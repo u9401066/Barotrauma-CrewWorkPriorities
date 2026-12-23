@@ -134,7 +134,7 @@ those never run in `cwp_board check`.
 
 | Part | What is checked (each can fail) |
 | --- | --- |
-| Domain (`DomainSmoke`) | The board invariants on the live snapshot; the clearing solved twice gives the same grants; **minds strength 0 equals neutral** on the live bids (and, at strength 0, the grants made this second equal a neutral replay); no player in the matrix; on ≤ 6 rows the assignment equals an exhaustive search; every lease's task forecast as staffed; the hull chart against an independent breadth-first search and never faster than a straight line |
+| Domain (`DomainSmoke`) | The board invariants on the live snapshot; the clearing solved twice gives the same grants; **minds strength 0 equals neutral** on the live bids (and, at strength 0, the grants made this second equal a neutral replay); no player in the matrix; on ≤ 6 rows the assignment equals an exhaustive search; every lease's task forecast as staffed; the hull chart against an independent breadth-first search (2.26.0: a door that opens from one side only is passed only from there) and never faster than a straight line |
 | Board (`BoardSmoke`) | Every lease's holder is alive, managed and on the roster; no bot with two exclusive leases or two tethers; no lease on a player; each bound objective's current priority is what the executor gives (< 60, ≤ 20 parked) and an urgent suit run is never lowered; no CWP objective left without its lease; no objective list changed inside a tick; the board's time within budget; every read-only `cwp_board` sub-command answers |
 | Roster (`RosterSmoke`) | Rows are the managed bots and the players, no duplicates, players never assignable; `PlayerWatch` sees every player the old checks (helm, periscopes, reactor) see; every fire-team member and duty holder has its lease and the other way round; a tethered bot is never refused a life by its tether alone while nobody else can take it; every "與舊判斷不一致" line of the round is explained |
 | Free tests (`SweepSmoke`) | Every site that asked this round is a converted one; the recorded old and new verdicts differ only where a tether, a lease or a player explains it; no far site called a warden free since its grant (except the life floor); every errand lease has its latch |
@@ -217,6 +217,8 @@ Since 2.22.4 the RESULT line also carries (each only when its part ran):
   for the garbage collector in ms, and MB allocated, a second), `jit_ms` (compiling inside CWP's calls, the whole round, ms),
   `patch_avg` (the sampled patches, not in `perf_avg`) and `trace_avg` (the trace and the incident log), ms a second; `warm` (the
   percent of CWP's methods that `<RuntimeFixes warmup>` had compiled when the round began; −1: it is off).
+- the longest call (2.26.0): `perf_max_jit` and `perf_max_gc`, what of `perf_max` was compiling and waiting for the garbage
+  collector, in ms; `perf_max=…@phase-3` is a phase of the second by its number (as in 「相位 3 火警與派工」).
 - machines: `l3_looser` (the bot machine looser than the old checks: must be 0), `mach_bad`, `mach_inv`, `lease_bad`,
   `ship_diff`.
 - incidents: `inc_breach`, `inc_fire`, `inc_unexplained` (unstaffed with no stated reason while someone was free).

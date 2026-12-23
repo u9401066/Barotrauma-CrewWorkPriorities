@@ -31,6 +31,7 @@ namespace CrewWorkPriorities
             public FightRoom fightTanks;
             public double LastBroken = double.NegativeInfinity;
             public int HolesMended;
+            public bool innerHolesSaid;
             public readonly List<Pool> pools = new List<Pool>();
             public readonly Dictionary<Hull, Pool> poolOf = new Dictionary<Hull, Pool>();
             public readonly HashSet<Hull> ballast = new HashSet<Hull>();

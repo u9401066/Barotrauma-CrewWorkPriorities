@@ -546,6 +546,8 @@
   <cwp.setting.sealguard.force>Ждать нельзя, если меньше (с)</cwp.setting.sealguard.force>
   <cwp.setting.sealguard.lastresort>Крайняя мера через (с)</cwp.setting.sealguard.lastresort>
   <cwp.setting.sealguard.maxwait>Задерживать не дольше (с)</cwp.setting.sealguard.maxwait>
+  <cwp.setting.sealguard.calmballast>Заваривать балласт в затишье боя</cwp.setting.sealguard.calmballast>
+  <cwp.setting.sealguard.calmballast.desc>Если идет бой, но врагов на борту нет, один бот заваривает пробоины в балластном отсеке или шлюзе, когда рядом с ними 10 секунд нет врагов и есть другие свободные руки. Выкл.: такие пробоины ждут конца боя.</cwp.setting.sealguard.calmballast.desc>
   <cwp.setting.sealguard.buoyancyrisk>Плавучесть под угрозой за (с)</cwp.setting.sealguard.buoyancyrisk>
   <cwp.setting.investigate.enabled>Включено</cwp.setting.investigate.enabled>
   <cwp.setting.investigate.enabled.desc>Боты ходят проверять дым и шум.</cwp.setting.investigate.enabled.desc>

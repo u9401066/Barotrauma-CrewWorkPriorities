@@ -251,7 +251,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A portal can be walked through: its door isn't stuck, jammed or impassable; a door-less opening is wide enough.</summary>
-        private static bool Passable(Gap g)
+        internal static bool Passable(Gap g)
         {
             var door = g.ConnectedDoor;
             if (door != null) { return !door.IsStuck && !door.IsJammed && !door.Impassable; }

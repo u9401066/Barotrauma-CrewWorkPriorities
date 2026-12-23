@@ -43,7 +43,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The 維生 domain's Respond cell: the air need when a known air countdown within the dispatch's horizon runs and a
         /// generator is out (beyond the horizon damage control itself counts no clock, so a slow drift starts nothing). A
-        /// generator nobody can be sent to is declared for every such room's countdown (one cause, one journal line).
+        /// generator nobody can be sent to is declared for every such room's countdown (one cause, one journal line); one without
+        /// power only once that is settled (2.26.0, <see cref="DamageControl.StarvedSettled"/>).
         /// </summary>
         internal static global::CrewWorkPriorities.Stage AirRespond(RespondContext c)
         {
@@ -95,6 +96,8 @@ namespace CrewWorkPriorities
                 }
                 else
                 {
+                    // 2.26.0: a second of low voltage is no power cut. A broken generator and one whose reactor is out don't wait (above).
+                    if (!broken && !DamageControl.StarvedSettled(item)) { continue; }
                     string why = !broken ? StarvedWords(item)
                         : !known ? "壞了但還沒人發現"
                         : DamageControl.WaitsForPumps(item) ? "壞了，可是泡在水裡要先抽水"
@@ -111,7 +114,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.6.1 (power-5): a starved generator in the air need's words, with the diagnosis' cause ("沒電（電源停了）");
-        /// "原因還沒判出" while the diagnosis has none (off, or not settled yet). The cause only, so the journal line is said once.
+        /// "原因還沒判出" while the diagnosis has none (off, or none found). The cause only, so the journal line is said once.
         /// </summary>
         private static string StarvedWords(Item item)
         {

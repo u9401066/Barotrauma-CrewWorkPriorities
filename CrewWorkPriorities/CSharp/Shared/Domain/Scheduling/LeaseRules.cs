@@ -231,6 +231,17 @@ namespace CrewWorkPriorities
         public static bool SkipsTenure(in WorkOffer offer) => offer.Critical || offer.Floor;
 
         /// <summary>
+        /// The current lease's minimum tenure keeps its bot from this offer. Never from an emergency or a floor
+        /// (<see cref="SkipsTenure"/>), and since 2.26.0 not from a gun while the lease is a chore of the board (a job of class
+        /// Support or lower: tidying, fetching a pistol, loading a rack): on 12-23 the best gunner sat out 15 s over a uniform
+        /// while crawlers came in. The worth is still compared, and care, life and ship work keep their tenure.
+        /// </summary>
+        public static bool TenureHolds(in WorkOffer offer, in LeaseRow current, double now) =>
+            !SkipsTenure(offer)
+            && !(offer.Key.Kind == WorkKind.Gun && current.Key.Kind == WorkKind.Job && current.Class >= WorkClass.Support)
+            && now - current.GrantedAt < MinTenure(current.Class);
+
+        /// <summary>
         /// A bot kept back on standby (a reserve) is taken off it for Life and Ship work, for work a player waits on
         /// (WorkNeeds.ForPlayer: the helm held while a player is outside) and for care (Treat, Carry, Help, any class: in
         /// 2.20.7 the damage reserve was only a number and a medic standing by its patients still answered a new one): the
@@ -251,7 +262,7 @@ namespace CrewWorkPriorities
         /// take (<paramref name="alternatives"/> 0), which drops the tether (never a cover request: a guard for someone else's
         /// work saves no life by itself); 4 a reserve (standby) needs a free bot, and a reserve
         /// yields only to Life, Ship, care and work for a player (<see cref="BreaksReserve"/>; "留著待命"); 5 no current lease: granted; 6 outside an emergency a lease inside its
-        /// minimum tenure is kept ("剛接手"; <see cref="SkipsTenure"/>), else the task must be worth more than the current one with its stick
+        /// minimum tenure is kept ("剛接手"; <see cref="TenureHolds"/>), else the task must be worth more than the current one with its stick
         /// (GrantAndPark; <see cref="HeldWorth"/>: the stick never crosses a class) or it is refused ("正在做更要緊的（X）").
         /// </summary>
         public static AdmitResult Admit(in WorkOffer offer, bool hasCurrent, in LeaseRow current, double now, float horizon,
@@ -297,7 +308,7 @@ namespace CrewWorkPriorities
             // 5. Nothing held.
             if (!hasC) { return new AdmitResult(AdmitVerdict.Grant, "有空"); }
             // 6. Tenure, then worth against the current lease with its stick.
-            if (!SkipsTenure(offer) && now - current.GrantedAt < MinTenure(current.Class)) { return new AdmitResult(AdmitVerdict.Refuse, "剛接手"); }
+            if (TenureHolds(offer, current, now)) { return new AdmitResult(AdmitVerdict.Refuse, "剛接手"); }
             if (WorthOf(offer, horizon) > HeldWorth(current))
             {
                 return new AdmitResult(AdmitVerdict.GrantAndPark, $"{WorkKinds.Label(offer.Key.Kind)}比較要緊，{currentLabel}暫停", current.Key);

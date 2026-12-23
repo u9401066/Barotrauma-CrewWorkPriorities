@@ -32,7 +32,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | Tag | In English | Key | Printed in |
 | --- | --- | --- | --- |
 | `[CWP 反應爐]` | reactor |  | `DamageControl/Reactor/ReactorFuel.OwnerReport.cs`, `DamageControl/Reactor/ReactorFuel.OwnerStep.cs` |
-| `[CWP 損管]` | damage control |  | `Crew/Awareness/Awareness.Stale.cs`, `DamageControl/Assessment/DamageControl.Station.cs`, `DamageControl/Assessment/DamageControl.cs`, `DamageControl/Dispatch/Dispatch.AirNeed.cs` and 7 more |
+| `[CWP 損管]` | damage control |  | `Crew/Awareness/Awareness.Stale.cs`, `DamageControl/Assessment/DamageControl.InnerHoles.cs`, `DamageControl/Assessment/DamageControl.Station.cs`, `DamageControl/Assessment/DamageControl.cs` and 8 more |
 | `[CWP 損管舊路徑]` | damage control, old path |  | no literal (printed through a variable) |
 | `[CWP 撤離]` | evacuation |  | `DamageControl/Doors/DoorControl.Fire.cs`, `DamageControl/Doors/DoorControl.cs`, `DamageControl/Pressure/PressureDoors.Compartments.cs`, `DamageControl/Pressure/PressureDoors.Jobs.cs` and 4 more |
 | `[CWP 收尾]` | recovery |  | `Board/Incidents/RecoveryBook.Lines.cs`, `Board/Incidents/RecoveryBook.Lists.cs`, `DamageControl/Doors/DoorControl.ShutLog.cs`, `DamageControl/Recovery/Recovery.Doors.cs` and 1 more |

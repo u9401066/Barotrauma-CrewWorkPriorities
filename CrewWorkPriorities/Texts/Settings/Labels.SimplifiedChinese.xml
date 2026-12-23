@@ -546,6 +546,8 @@
   <cwp.setting.sealguard.force>几秒内会失去就不等</cwp.setting.sealguard.force>
   <cwp.setting.sealguard.lastresort>最后手段等几秒</cwp.setting.sealguard.lastresort>
   <cwp.setting.sealguard.maxwait>被挡几秒后照补</cwp.setting.sealguard.maxwait>
+  <cwp.setting.sealguard.calmballast>战斗空档也补压载舱</cwp.setting.sealguard.calmballast>
+  <cwp.setting.sealguard.calmballast.desc>战斗中、没有人登舰时，压载舱和气闸的破洞附近 10 秒没有敌人、又还有人闲着，就派一个人去补。关：等整场打完才补。</cwp.setting.sealguard.calmballast.desc>
   <cwp.setting.sealguard.buoyancyrisk>几秒内失去浮力算危险</cwp.setting.sealguard.buoyancyrisk>
   <cwp.setting.investigate.enabled>启用</cwp.setting.investigate.enabled>
   <cwp.setting.investigate.enabled.desc>bot 去查看烟和声响。</cwp.setting.investigate.enabled.desc>

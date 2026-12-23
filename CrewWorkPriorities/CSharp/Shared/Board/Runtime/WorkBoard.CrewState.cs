@@ -120,6 +120,9 @@ namespace CrewWorkPriorities
             public int Recorded;
             public readonly Dictionary<WorkKey, double> declinedBefore = new Dictionary<WorkKey, double>();
             public readonly StringBuilder recordLine = new StringBuilder(4096);
+            public readonly StringBuilder recordWaiting = new StringBuilder();
+            public double recordDue;
+            public readonly HashSet<(int, WorkKey)> restBest = new HashSet<(int, WorkKey)>();
             public readonly HashSet<WorkKey> saidKeys = new HashSet<WorkKey>();
             public double leftAt = double.NegativeInfinity;
             public string silentSet = "";

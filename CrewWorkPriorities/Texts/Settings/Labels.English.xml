@@ -546,6 +546,8 @@
   <cwp.setting.sealguard.force>Can't wait under (s)</cwp.setting.sealguard.force>
   <cwp.setting.sealguard.lastresort>Last resort after (s)</cwp.setting.sealguard.lastresort>
   <cwp.setting.sealguard.maxwait>Held back for (s)</cwp.setting.sealguard.maxwait>
+  <cwp.setting.sealguard.calmballast>Weld ballast holes in the quiet part of a fight</cwp.setting.sealguard.calmballast>
+  <cwp.setting.sealguard.calmballast.desc>While a fight goes on and nobody has boarded, one bot welds the holes in a ballast tank or airlock when nothing hostile has been near them for 10 seconds and other hands are free. Off: such holes wait until the fight is over.</cwp.setting.sealguard.calmballast.desc>
   <cwp.setting.sealguard.buoyancyrisk>Buoyancy at risk within (s)</cwp.setting.sealguard.buoyancyrisk>
   <cwp.setting.investigate.enabled>Enabled</cwp.setting.investigate.enabled>
   <cwp.setting.investigate.enabled.desc>Bots go to look at smoke and noises.</cwp.setting.investigate.enabled.desc>

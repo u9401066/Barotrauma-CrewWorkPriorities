@@ -41,7 +41,8 @@ namespace CrewWorkPriorities
         private static ref double nextSolve => ref Mine.nextSolve;
         /// <summary>
         /// The earliest game time a floor draft or a holder's grace comes due (2.22.2 review fix: neither marks anything dirty,
-        /// so a quiet second waited for solvemax to draft a declined life or to end a lapsed grace).
+        /// so a quiet second waited for solvemax to draft a declined life or to end a lapsed grace), or a dead letter kept back for
+        /// its first seconds is said (2.26.0, FindDeadLetters).
         /// </summary>
         private static ref double timerDue => ref Mine.timerDue;
 

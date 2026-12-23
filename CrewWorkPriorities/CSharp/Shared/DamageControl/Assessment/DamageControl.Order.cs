@@ -159,6 +159,17 @@ namespace CrewWorkPriorities
         public static bool Covers(AIObjectiveRepairItems repair, Item item) =>
             repair.RelevantSkill.IsEmpty || item.Repairables.Any(r => r.RequiredSkills.Any(s => s.Identifier == repair.RelevantSkill));
 
+        /// <summary>
+        /// 2.26.0: vanilla's repairs of this bot would take the device: it is among the loop's targets (the reactor is kept off
+        /// everyone's but the power job's, so it isn't asked there), or the bot knows of it and the loop's own test passes. The loop
+        /// looks every one to ten seconds and is told of new devices every five: until then nobody "could repair" it, and on 12-23
+        /// F3 said so in red about the oxygen generator a second before the mechanic went.
+        /// </summary>
+        internal static bool CanTarget(Character bot, AIObjectiveRepairItems repairs, Item item) =>
+            IsReactor(item) || repairs.Targets.Contains(item) ||
+            (Awareness.Knows(bot, Awareness.Kind.Device, item) && bot.AIController is HumanAIController ai &&
+                !AIObjectiveRepairItems.NearlyFullCondition(item) && Compat.ViableForRepair(item, bot, ai, allowInAnySub: false, allowInFriendlySubs: false));
+
         public static float Success(Character bot, Item item) => item.Repairables.Average(r => r.DegreeOfSuccess(bot));
 
         public static int Ring(Hull hull) => hull != null && rings.TryGetValue(hull, out int ring) ? ring : -1;

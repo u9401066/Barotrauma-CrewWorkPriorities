@@ -315,7 +315,11 @@ namespace CrewWorkPriorities
             {
                 const string nothing = "沒得做了（被同一輪別的指派搶先，或工作撤回）";
                 Leases.Release(lease, LeaseEnd.Released, nothing);
-                if (quiet) { job.Ended?.Invoke(lease, LeaseEnd.Released, nothing); }
+                if (quiet)
+                {
+                    job.Ended?.Invoke(lease, LeaseEnd.Released, nothing);
+                    WithdrawFinished(lease.Key);
+                }
             }
             return act;
         }
@@ -327,10 +331,28 @@ namespace CrewWorkPriorities
             leased.Remove(lease);
             job.Ended?.Invoke(lease, end, why);
             // 2.22.7: the same end with its cause (the wave-2 sources set Closed; K2 counts it for the round line 雜務).
-            if (job.Closed == null) { return; }
-            var cause = Refine(lease.EndCause, lease.Objective, lease.Bot, lease.Key, GameClock.Now, ref why);
-            NoteEnd(job, cause, why);
-            job.Closed(lease.Bot, cause, why);
+            if (job.Closed != null)
+            {
+                var cause = Refine(lease.EndCause, lease.Objective, lease.Bot, lease.Key, GameClock.Now, ref why);
+                NoteEnd(job, cause, why);
+                job.Closed(lease.Bot, cause, why);
+            }
+            if (end != LeaseEnd.Reset) { WithdrawFinished(lease.Key); }
+        }
+
+        /// <summary>
+        /// 2.26.0: a run just ended and the job on its key says there is nothing left to do: withdrawn now, not at the next
+        /// <see cref="Tick"/>. The board solves before that, and on 12-23 it gave 37 of 147 grants for work already finished.
+        /// Asked last, once the feature's own Ended and Closed have cleared what Wanted reads, and of the job that is on the
+        /// key now (a source may have published it anew meanwhile). A key with more work stays: its Wanted holds.
+        /// </summary>
+        private static void WithdrawFinished(WorkKey key)
+        {
+            if (Of(key)?.Wanted is not Func<bool> wanted) { return; }
+            bool more;
+            try { more = wanted(); }
+            catch (Exception e) { ModLog.Error("BoardJobs.WithdrawFinished", e); return; }
+            if (!more) { Withdraw(key, "不需要了"); }
         }
 
         /// <summary>The job a live lease carries out (null: none).</summary>

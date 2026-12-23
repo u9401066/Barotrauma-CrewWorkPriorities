@@ -45,6 +45,19 @@ namespace CrewWorkPriorities
         private static bool Settled(StarvedLoad load, double now) =>
             load.LastSeen == starvedTickAt && load.Cause != StarvedCause.None && load.Cause != StarvedCause.SwitchedOff && now - load.CauseSince >= StarvedSettleCause;
 
+        /// <summary>
+        /// 2.26.0: that this load is starved may be said and declared (Dispatch.AirRespond): its cause, "none found" too, has held as
+        /// long as its own [CWP 電力] line waits, and the round's first seconds are over. On 12-23 the air need said "沒電（過載）"
+        /// three times after one second of low voltage, and none was one. A load the diagnosis isn't looking at (its switch off, a
+        /// decoration) has nothing to wait for.
+        /// </summary>
+        internal static bool StarvedSettled(Item item)
+        {
+            if (item == null || GameClock.Now - WorldState.RoundStart < StarvedSettleRound) { return false; }
+            if (!StarvedFresh || !starvedSeen.ContainsKey(item)) { return true; }
+            return starvedLoads.TryGetValue(item, out var load) && load.LastSeen == starvedTickAt && starvedTickAt - load.CauseSince >= StarvedSettleCause;
+        }
+
         /// <summary>A load <paramref name="reactor"/> feeds is starved because the source is down (settled, this tick).</summary>
         internal static bool SourceDownAt(Item reactor) => CauseAt(reactor, StarvedCause.SourceDown);
 

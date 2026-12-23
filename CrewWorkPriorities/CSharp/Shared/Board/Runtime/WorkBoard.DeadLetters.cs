@@ -13,6 +13,11 @@ namespace CrewWorkPriorities
     {
         /// <summary>A dead letter's line is said again at most this often per (key, reason).</summary>
         private const double DeadLetterRepeat = 60;
+        /// <summary>
+        /// 2.26.0: a Ship letter younger than this (seconds) is kept and counted, but neither printed nor asked about: the crew has
+        /// only just learnt of the task (12-23: red a second before the mechanic went). A life is said at once.
+        /// </summary>
+        private const double ShipLetterSettle = 2;
         /// <summary>Where a reason's kind ends.</summary>
         private static readonly char[] ReasonCut = { '：', '（' };
 
@@ -155,7 +160,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// §7.1: every live Life or Ship offer of a kind the board decides, with a clock, without holder and without a grant
         /// this solve (also one the feed blocks) is a dead letter, with the first reason that applies. A new one is counted;
-        /// its line (Key level, red) is said once per (key, reason kind) per minute.
+        /// its line (Key level, red) is said once per (key, reason kind) per minute, a Ship letter's first one after
+        /// <see cref="ShipLetterSettle"/>.
         /// </summary>
         private static void FindDeadLetters(double now)
         {
@@ -187,6 +193,13 @@ namespace CrewWorkPriorities
                 d.Site = offer.SiteHull;
                 d.Quiet = QuietLetter != null && QuietLetter(key);
                 d.Area = "查看";
+                if (layer == Layer.Ship && now - d.Since < ShipLetterSettle)
+                {
+                    // A quiet second has no solve, and this is asked after a solve only: without a time of its own the line, and the
+                    // question to the player whose order holds the only hand, waited for solvemax.
+                    timerDue = Math.Min(timerDue, d.Since + ShipLetterSettle);
+                    continue;
+                }
                 var said = (SaidKey(key), ReasonKind(reason));
                 if (deadSaid.TryGetValue(said, out double at) && (d.Quiet || now - at < DeadLetterRepeat)) { continue; }
                 deadSaid[said] = now;

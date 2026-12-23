@@ -37,7 +37,11 @@ namespace CrewWorkPriorities
         /// <summary>The module: the leases that end with a round and its &lt;Board&gt; settings (its 1 Hz decisions run from WorldState.Refreshed, see <see cref="Compute"/>; its actions from Heartbeat, see <see cref="Apply"/>).</summary>
         internal static Module Register() => new Module("工作板")
         {
-            Release = Leases.EndAll,
+            Release = () =>
+            {
+                Leases.EndAll();
+                SaveRecord();
+            },
             Sections = new[] { new SettingsSection("Board", Settings.Load) }
         };
 

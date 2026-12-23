@@ -1,11 +1,11 @@
-// 2.21.1 (Q2 lease core, review fixes 2): which leases the arrival watchdog watches, and why a holder isn't walking to its
-// site for now (a detour of the work, not being stuck). Split out of Leases.Watch.cs.
+// 2.21.1 (Q2 lease core, review fixes 2): which leases the arrival watchdog watches, where their holder has to go now, and why it
+// isn't walking there for now (a detour of the work, not being stuck). Split out of Leases.Watch.cs.
 using Barotrauma;
 using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The arrival watchdog's view of a holder off the way: what it watches, and the detours that aren't being stuck.</summary>
+    /// <summary>The arrival watchdog's view of a holder: what it watches, where the holder has to go, and the detours that aren't being stuck.</summary>
     internal static partial class Leases
     {
         /// <summary>The detour of a shared loop at work on another target of the same kind (another patient, fire, breach).</summary>
@@ -13,6 +13,33 @@ namespace CrewWorkPriorities
 
         /// <summary>The arrival watchdog watches this lease: an exclusive one, not Help (the smoke check asks the same).</summary>
         internal static bool Watches(BoardLease lease) => lease != null && lease.Hold == LeaseHold.Exclusive && lease.Kind != WorkKind.Help;
+
+        /// <summary>
+        /// 2.26.0: where the holder walks to now: the offer's site, or, once the thing to carry is on the bot, the place it goes
+        /// to (null: not known, so not measured). A carry's site is where the thing lay: every step of its second leg led away
+        /// from it, and all five "我過不去那邊，換人吧" of 12-22 and 12-23 came from bots on their way with the thing.
+        /// </summary>
+        private static Hull GoalOf(BoardLease lease, Character bot)
+        {
+            Item thing = null;
+            Hull to = null;
+            switch (lease.Objective)
+            {
+                case ICarryRun run:
+                    thing = run.Carried;
+                    to = run.CarriedTo;
+                    break;
+                case AIObjectiveMoveItem move:
+                    thing = move.TargetItem;
+                    to = move.TargetContainer?.Item.CurrentHull;
+                    break;
+                default:
+                    // Any other run about a thing: once the bot has it, nobody but the feature knows where it goes.
+                    if (lease.Kind == WorkKind.Job && lease.Key.Target is > 0 and <= ushort.MaxValue) { thing = Entity.FindEntityByID((ushort)lease.Key.Target) as Item; }
+                    break;
+            }
+            return thing != null && !thing.Removed && thing.GetRootInventoryOwner() == bot ? to : HullOf(lease.Offer.SiteHull);
+        }
 
         /// <summary>
         /// A lease whose objective is a vanilla loop that picks its own targets (Treat's RescueAll, the fire team's and the

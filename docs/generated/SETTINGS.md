@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-768 keys: Feature 320, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
+769 keys: Feature 321, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -199,7 +199,8 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<SealGuard force>` | Value | 90 | 0–600 | now / 立即 | Can't wait under (s) | 幾秒內會失去就不等 |  |
 | `<SealGuard lastresort>` | Value | 15 | 0–300 | now / 立即 | Last resort after (s) | 最後手段等幾秒 | lastresort：整艘船 force 秒內保不住又沒人有武器，幾秒後連沒武器的也派（0 = 永不） |
 | `<SealGuard maxwait>` | Value | 120 | 0–1800 | now / 立即 | Held back for (s) | 被擋幾秒後照補 |  |
-| `<SealGuard buoyancyrisk>` | Value | 300 | 0–3600 | now / 立即 | Buoyancy at risk within (s) | 幾秒內失去浮力算危險 | buoyancyrisk：全船幾秒內會失去浮力才算「浮力有危險」（壓載艙破洞才算進損管啟動、戰鬥中才照補） |
+| `<SealGuard calmballast>` | Feature | true |  | now / 立即 | Weld ballast holes in the quiet part of a fight | 戰鬥空檔也補壓載艙 | calmballast（2.26.0）：戰鬥中附近 10 秒沒有敵人、又還有人閒著時，派一個人去補壓載艙或氣閘（false = 等打完） |
+| `<SealGuard buoyancyrisk>` | Value | 300 | 0–3600 | now / 立即 | Buoyancy at risk within (s) | 幾秒內失去浮力算危險 | buoyancyrisk：全船幾秒內會失去浮力才算「浮力有危險」（壓載艙破洞才算進損管啟動、戰鬥中不等也不限一個人） |
 | `<Hazards enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 環境危害：各種可分開關 |
 | `<Hazards fire>` | Feature | true |  | now / 立即 | Fire | 火 |  |
 | `<Hazards pressure>` | Feature | true |  | now / 立即 | Pressure | 水壓 |  |

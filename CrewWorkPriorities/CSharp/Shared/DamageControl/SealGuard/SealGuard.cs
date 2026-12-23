@@ -17,7 +17,8 @@ namespace CrewWorkPriorities
     /// room held back too long) sends armed welders in, the crew calls for help when there are none, and unarmed ones go
     /// only when the sub itself is about to be lost. Each room takes a few welders (<see cref="Cap"/>: by its size, one
     /// for a ballast tank), a welder one room, ship-wide as many as vanilla lets join; the rest wait their turn.
-    /// Breaches that only cost buoyancy wait during a fight or while anything has a shorter clock, and don't start damage
+    /// Breaches that only cost buoyancy wait during a fight (2.26.0: but for one bot in one room where the fight isn't,
+    /// <see cref="LullRoom"/>) or while anything has a shorter clock, and don't start damage
     /// control unless the buoyancy is at risk. Enforced where vanilla asks whether a leak is a bot's target
     /// (AIObjectiveFixLeaks.IsValidTarget), so it holds with and without damage control; the dispatch gives its sealing
     /// job to the same bots. Players and bots under a player's order to fix leaks are never limited.
@@ -111,7 +112,8 @@ namespace CrewWorkPriorities
             var welders = Character.CharacterList.Where(c => Welder(c, toolsAboard)).ToList();
             var armed = welders.Where(RescueFight.Armed).ToHashSet();
             bool atRisk = AtRiskForRooms(now);
-            bool fighting = WorldState.InCombat || WorldState.Boarded;
+            bool boarded = WorldState.Boarded, fighting = WorldState.InCombat || boarded;
+            var lull = fighting && !boarded ? LullRoom(welders, now) : null;
             float other = DamageControl.Threats.Where(t => t.Kind != DamageControl.ThreatKind.Buoyancy).Select(t => t.Clock).DefaultIfEmpty(float.PositiveInfinity).Min();
             // The sub itself about to be lost: its buoyancy or depth, or its last dry rooms.
             bool shipAtStake = Math.Min(DamageControl.HullClock, DamageControl.FloodClock) < Settings.Force;
@@ -120,7 +122,7 @@ namespace CrewWorkPriorities
                 room.Ballast = !DamageControl.MeantDry(room.Hull);
                 room.Clock = room.Gaps.Min(g => DamageControl.BreachClock(g));
                 bool inside = now - room.InsideAt < DangerHold, outside = now - room.OutsideAt < DangerHold;
-                room.Deferred = Deferred(room.Ballast, atRisk, fighting, room.Clock, other, Dispatch.Settings.Horizon);
+                room.Deferred = Deferred(room.Ballast, atRisk, fighting && room != lull, room.Clock, other, Dispatch.Settings.Horizon);
                 float area = room.Hull.Rect.Width * room.Hull.Rect.Height / 10000f;
                 room.Cap = Cap(room.Ballast, area, room.Gaps.Count, room.Clock, atRisk, Settings.Ballast, Settings.Room, Settings.BigRoom, Settings.BigArea, Settings.Force);
                 int plain = Cap(room.Ballast, area, room.Gaps.Count, float.PositiveInfinity, atRisk, Settings.Ballast, Settings.Room, Settings.BigRoom, Settings.BigArea, Settings.Force);
@@ -137,6 +139,7 @@ namespace CrewWorkPriorities
                 room.Access = Decide(inside, outside, room.Deferred, clock, Settings.Force, armedWelder, shipAtStake, double.IsNaN(room.NoArmedSince) ? 0.0 : now - room.NoArmedSince, Settings.LastResort);
                 room.Occupied = Ordered(room);
                 room.Slots = Math.Max(0, Slots(room.Access, room.Cap, plain) - room.Occupied);
+                if (room == lull && !atRisk) { room.Slots = Math.Min(room.Slots, 1); }
             }
             // 2.25.2 (fightback): a room being hit right now waits while another can use the hand (SealGuard.UnderFire.cs).
             foreach (var room in rooms.Values.Where(WaitsForSalvo).ToList()) { room.Slots = Math.Min(room.Slots, AtWork(room)); }

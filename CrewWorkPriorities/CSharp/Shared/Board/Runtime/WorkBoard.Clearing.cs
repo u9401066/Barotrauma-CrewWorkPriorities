@@ -58,6 +58,7 @@ namespace CrewWorkPriorities
             BeginCells();
             var bots = Roster.Bots;
             bool small = bots.Count > 0 && bots.Count <= Settings.SmallCrew;
+            long part = Perf.Begin();
             foreach (var entry in WorkFeed.Live())
             {
                 // 2.21.1 (S1): an open, read-only offer is only seen (the backlog counts it), never bid on, granted or sequenced.
@@ -70,6 +71,7 @@ namespace CrewWorkPriorities
                 if (board) { boardOffers.Add(offer); }
                 if (board || small) { Bid(offer, spec, bots, consider: board); }
             }
+            Perf.End(bidPerf ??= Perf.Part("工作板：出價"), part);
             if (boardOffers.Count == 0)
             {
                 NoteTimers(now);
@@ -81,9 +83,12 @@ namespace CrewWorkPriorities
             // 2.22.2 (§5, §22 fix 2): the layered solve (Life, Ship, Rest) with the holders' grace (2.22.9: always; layers,
             // lives and helmhold retired), then 2.22.9's grant budget post-pass (WorkBoard.Budget.cs).
             BeforeSolve();
+            part = Perf.Begin();
             var plan = ClearingHouse.SolveLayered(boardOffers, layers, Roster.Rows, boardBids, leaseRows, now, declinedSince, Weights.Default, Graced(now), true);
             foreach (var note in plan.Notes) { Journal.Verbose(Journal.Board, note); }
             BudgetPass(plan);
+            Perf.End(matchPerf ??= Perf.Part("工作板：配對"), part);
+            part = Perf.Begin();
             for (int i = 0; i < plan.Grants.Count; i++)
             {
                 if (BudgetDropped(i)) { continue; }
@@ -93,6 +98,7 @@ namespace CrewWorkPriorities
                 try { Grant(g, bots); }
                 catch (Exception e) { Strike(g.Key.Kind, e); }
             }
+            Perf.End(grantPerf ??= Perf.Part("工作板：授予"), part);
             NoteTimers(now);
             Solved(plan, now);
         }

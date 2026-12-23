@@ -15,7 +15,8 @@ namespace CrewWorkPriorities
     /// (one-off status lines aren't lost in a burst), one that only means something right now ("fresh": "I'm going to
     /// the turret") and chatter up to <see cref="Policy.FreshWait"/>; longer than that it isn't said. Alerts and calls for help
     /// go out at once and drop the same bot's queued fresh lines on that topic (they'd come out stale, after the alert).
-    /// A queued line is only said if the bot can still talk then. Lines go out through <see cref="Character.Speak"/>
+    /// A queued line is only said if the bot can still talk then, and small talk only if no crisis began meanwhile (2.26.0).
+    /// Lines go out through <see cref="Character.Speak"/>
     /// with their id, so vanilla's own lines with that id still wait.
     /// </summary>
     internal static partial class Speech
@@ -279,10 +280,14 @@ namespace CrewWorkPriorities
                 var line = queue[i];
                 if (now < line.At) { continue; }
                 queue.RemoveAt(i--);
-                if (!CanSpeak(line.Bot))
+                bool mute = !CanSpeak(line.Bot);
+                // 2.26.0: small talk is asked about the crisis when it is accepted (Admit) and may wait 8 s: on 12-23 "I put the
+                // magazine into the cabinet" came out between "battle stations" and the alarm. What one player is told is no radio talk.
+                if (mute || (line.Kind == Talk.Chatter && line.To == null && Policy.Caps && Policy.InCrisis))
                 {
-                    // Knocked out meanwhile: not said, so the caller may say it again later.
-                    mutedStale++;
+                    // Not said, so the caller may say it again later.
+                    if (mute) { mutedStale++; }
+                    else { droppedChatter++; }
                     if (!line.Key.IsEmpty)
                     {
                         botUntil.Remove((line.Bot, line.Key));
@@ -319,6 +324,13 @@ namespace CrewWorkPriorities
             var key = id.ToIdentifier();
             crewUntil.Remove(key);
             foreach (var k in botUntil.Keys.Where(k => k.Item2 == key).ToList()) { botUntil.Remove(k); }
+        }
+
+        /// <summary>2.26.0: what the lines with this id were about is over: those still waiting for their turn aren't said (a request the player dropped).</summary>
+        internal static void Unsay(string id)
+        {
+            var key = id.ToIdentifier();
+            mutedStale += queue.RemoveAll(l => l.Key == key);
         }
 
         private static bool Allows(Talk kind) => Level switch

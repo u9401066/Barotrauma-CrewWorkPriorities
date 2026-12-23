@@ -359,6 +359,8 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **租約結束帶原因**：`Leases.End` 在排結束回呼之前設好 `BoardLease.EndCause`（暫停的 `Cause` 保留），所以擁有者（滅火隊、損管、關門、救治、差事）
   只罰 `EndCauses.Penalised` 的原因（沒出發、卡住、做不下去）。在場除了擁有者的判斷，還有原版目標的事件（`ObjectiveWatch`，只寫欄位）、
   到達看門狗和缺席預算；因為卡住而交出的人，30 秒內有別人能做就不會再拿到同一件事。
+  看門狗量的是「現在要走到哪裡」（2.26.0，`Leases.GoalOf`）：東西已經在手上時量到要放的地方（原版的 `AIObjectiveMoveItem`，
+  或功能自己的目標用 `ICarryRun` 說明），不是東西原本躺的地方。
 - **開放工作只供檢視**：`WorkOffer.Advisory`（key 的 slot 是 `WorkKey.OpenSlot`）把沒派到人的損管威脅和火掛上待辦，給人手不足和時鐘監看看；
   指派會跳過，`Leases.Ask`／`Award` 會拒絕（「只供檢視」）。`WorkOffer.Floor` 讓沒有時鐘的修理、關門照樣不能被拒絕。
 - **時鐘是真的或估的，不是編的**：`realclocks` 開時，修理和關門帶擁有者自己的時鐘（沒有東西會用完就是 ∞），加上 `WorkOffer.Floor`：
@@ -466,7 +468,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **風險上限**（`Risk.WithinCap`）：人命和船的工作最多 `min(20%, ½·可救的命)`，但不低於財產的 1%；財產和拾回 1%；已經沒救的不冒險。
   路上的風險連續 2 秒超過上限的 1.25 倍，執行器和 `Boarding.Watch` 就中止；`FailMemory` 讓那個 bot 30 秒內不再接這件事。
 - **分層精確求解**（`ClearingHouse.Layers`）：人命、船、其他，依序在上一層剩下的人裡各做一次匈牙利指派；任期和換手上限維持穩定，
-  緊急的不受限。
+  緊急的不受限；手上只是工作板雜務的人，任期也不擋他上砲位（2.26.0，`LeaseRules.TenureHolds`：`Admit` 和矩陣問同一條）。
 - **輸入。** `PathCache` 用原版 `PathFinder`，每個職類一個代表 bot，連同它的節點懲罰（CWP 的迴避規則經 `GetNodePenalty` 加入；查詢時
   不套用留在船內的屏障）；`HullChart.Seconds` 用走路或跑步速度把路線換成秒數。`HazardMap` 給每間艙房的風險項（水壓、溺水、缺氧、火、
   輻射、我方船和敵船上能打的敵人、我方砲塔射線）。`WorkBoard.Events` 遇到門、破洞、淹水、火、對接、射線和死亡就重算，至少每
@@ -719,7 +721,8 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **破洞和火災事故（`<IncidentFixes breach fire>`）**：潛艇上每個有已知外破口的艙、母港每個著火的艙各一份（`Breach.Feed`、
   `Fire.Feed`）：發現 → 沒人管或已派 → 處理中 → 控制住 → 恢復 → 結束 → 移除。沒人派的事故帶著負責功能寫明的原因
   （`Dispatch.WhyUnstaffed`、`FireFighting.WhyUnstaffed`，`Deferred`）；沒原因超過 30 秒（火 15 秒）就是紅字 I1
-  「沒人派也沒說原因」，I2 不管有原因的。無線電「[room]破了洞，現在沒人能去補」在沒人有空時就說（發現時也說，在工作板解題之前），
+  「沒人派也沒說原因」，I2 不管有原因的。逾時轉成沒人管的那行寫出原因（2.26.0，`Tracked.TimeoutWhy`，細節行），
+  回合結算把這種算成「先放著」，不算「沒人管」。無線電「[room]破了洞，現在沒人能去補」在沒人有空時就說（發現時也說，在工作板解題之前），
   真的說出口之後取代工作板的「沒人走得開」；它說不出口時才由工作板那句代替。每段沒人管的時間只說一句。
   重點行：開始、轉成沒人管、轉成控制住（每份最多 3 行）；其他是工作板細節。
 - **畫格驅動（`<RuntimeFixes framecap slicedms phasebudget patchclock>`；`slicer` 在 2.22.9 退役，一律開）**：見「遊戲進行中」。連續 3 秒超過預算的相位
@@ -1452,7 +1455,7 @@ flowchart TD
 | 病床、手術（Neurotrauma） | `Medical/Surgery`；資料：`medical.xml` 的 `<Station>`、`<Bed>`；誰送：`Surgery.Needs.cs`（`Decide`）、`Surgery.InPlace.cs`（先就地做什麼）；拖運：`AIObjectiveToBed`、`Surgery.Grip.cs`（照原版拖人的規則抓住病人、艙口、梯子）；開刀：`Surgery.Planner.cs`（做什麼）、`Surgery.Steps.cs`（步驟機）、`Surgery.Operate.cs`（誰做、門檻、接手縫合）、`Surgery.Operating.cs`（用物品、先裝好要裝的東西）、`AIObjectiveOperate`；資料：`<SurgeryRules>`、`<Open>`、`<Operation>`（`<Do loaded>`、`awake`） |
 | 破洞、維修、反應爐 | `DamageControl` |
 | 放哪根燃料棒（剩的先用、加在舊的旁邊）、把剩棒燒完、拿出來的收好 | `DamageControl/Reactor`：`ReactorFuel.Pick.cs`、`ReactorFuel.Burn.cs`（`WantsToBurn`）、`ReactorFuel.BurnUp.cs`、`ReactorFuel.Stow.cs` |
-| 誰去補哪一間的破洞、去幾個人（房間裡或破洞外的敵人、每間房的名額、延後的壓載艙） | `DamageControl/SealGuard`（`SealGuard.Rules.cs`：純規則；在 `TaskSpawner.FixLeaksValidPostfix` 和 `RepairRules` 執行） |
+| 誰去補哪一間的破洞、去幾個人（房間裡或破洞外的敵人、每間房的名額、延後的壓載艙、戰鬥空檔去補它的那一個人） | `DamageControl/SealGuard`（`SealGuard.Rules.cs`：純規則；`SealGuard.Lull.cs`：`calmballast`，2.26.0；在 `TaskSpawner.FixLeaksValidPostfix` 和 `RepairRules` 執行） |
 | 焊槍搆不到的破洞（光束實際的距離、等水位、泡沫、從船外焊、告訴船員） | `DamageControl/Repairs`：`WeldReach.Rules.cs`（計算和選方法）、`WeldReach.cs`（告訴 bot 的可及距離）、`WeldReach.Verdicts.cs`（判定和擱置）、`AIObjectiveOutsideWeld`；焊了沒進展的：`WeldWatch` |
 | 東西收在哪裡 | `Logistics/Storage`：`Storage.Plan.cs`（每類的主櫃）、`Storage.Home.cs`（`HomeFor`，所有收東西的路線都問它）、`Storage.Gather.cs`（集中）、`Storage.Refill.cs`（架子是不是真的會充） |
 | bot 身上的東西是誰要的、順手整理收回什麼 | `Logistics/Equipment/CarryLedger*.cs`（記錄、宣告、無主的、騰出位子）；退路的原因：`Logistics/Storage/Tidy.Kept.cs`（`KeptWhy`）；鎖定的常備武器：`Combat/Armory/Sidearm.Lock.cs` |

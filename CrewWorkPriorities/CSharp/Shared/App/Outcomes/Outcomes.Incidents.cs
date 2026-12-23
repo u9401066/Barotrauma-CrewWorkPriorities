@@ -20,8 +20,8 @@ namespace CrewWorkPriorities
         private static ref int unexplained => ref Mine.unexplained;
 
         /// <summary>
-        /// "事故：破洞 b（控制 bc、沒人管 bu）、火災 f（撲滅 fc、沒人管 fu）；沒說原因的沒人管 u" ("": both kinds off and none
-        /// this round). A kind switched off reads "關閉".
+        /// "事故：破洞 b（控制 bc、沒人管 bu、先放著 bw）、火災 f（撲滅 fc、沒人管 fu、先放著 fw）；沒說原因的沒人管 u" ("": both kinds
+        /// off and none this round; 先放著: nobody sent for a declared reason, 2.26.0). A kind switched off reads "關閉".
         /// </summary>
         internal static string HazardReport()
         {
@@ -33,8 +33,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>One kind's part of the round line.</summary>
-        private static string HazardPart(string name, string done, (int Begun, int Contained, int Unstaffed) c, bool on) =>
-            on || c.Begun > 0 ? $"{name} {c.Begun}（{done} {c.Contained}、沒人管 {c.Unstaffed}）" : $"{name} 關閉";
+        private static string HazardPart(string name, string done, (int Begun, int Contained, int Unstaffed, int Waited) c, bool on) =>
+            on || c.Begun > 0 ? $"{name} {c.Begun}（{done} {c.Contained}、沒人管 {c.Unstaffed}、先放著 {c.Waited}）" : $"{name} 關閉";
 
         /// <summary>The ASCII fields of the [CWP RESULT] line (" inc_breach=… inc_fire=… inc_unexplained=…").</summary>
         internal static string IncidentResultFields() =>
