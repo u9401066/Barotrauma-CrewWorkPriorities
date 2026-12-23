@@ -28,8 +28,13 @@ namespace CrewWorkPriorities
         public static bool Docked { get => Mine.Docked; private set => Mine.Docked = value; }
         /// <summary>The crew's main sub (null: none, in an editor or a mission without one).</summary>
         private static Submarine MainSub => Submarine.MainSub;
-        /// <summary>When this round started (when the crew got its new state).</summary>
+        /// <summary>When this round started (when the crew got its new state; 0: before CWP was loaded).</summary>
         public static double RoundStart => Mine.RoundStart;
+        /// <summary>
+        /// CWP was loaded into a round that already runs (a reload): its start is long past, not now. Otherwise the crew would give the
+        /// check before departure in the middle of the voyage (<see cref="Departure"/>'s first five minutes).
+        /// </summary>
+        internal static void JoinedRound() => Mine.RoundStart = 0;
 
         /// <summary>Seconds since the main sub left the dock (or since the round started undocked); 0 while docked.</summary>
         public static double UndockedFor => Docked || double.IsNaN(undockedSince) ? 0 : GameClock.Now - undockedSince;

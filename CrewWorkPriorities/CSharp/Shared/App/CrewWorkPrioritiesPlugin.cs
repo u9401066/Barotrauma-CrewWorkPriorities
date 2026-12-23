@@ -130,7 +130,11 @@ namespace CrewWorkPriorities
             // 2.22.2: the load lines are key lines (a bare "[CWP] …" line is Detail since the review fix of LogAreas.IsKeyTag).
             Config.Report(Config.Load());
             // 2.25.1: loaded into a round that already runs (a tutorial, a reload): its start, which decides, is past.
-            if (GameMain.GameSession?.IsRunning == true) { RoundGate.Check(); }
+            if (GameMain.GameSession?.IsRunning == true)
+            {
+                WorldState.JoinedRound();
+                RoundGate.Check();
+            }
             // 2.25.0 S1: what the player changed in the main menu goes into settings.xml; CWP's page in the game's Settings menu.
             MainMenuStore.Start();
 #if CLIENT
