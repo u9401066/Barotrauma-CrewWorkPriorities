@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Storage
     {
-        /// <summary>The bots' trips are read anew after this long (s); a decision made in between adds itself (<see cref="Promise"/>).</summary>
+        /// <summary>The bots' trips are read anew after this long (s), and at once when a trip of ours was added (Executor.Trips.Added).</summary>
         private const double ArrivalsEvery = 0.5;
         /// <summary>With every place spoken for, looked at again after this long (s): not a full cabinet, a moment's queue.</summary>
         internal const double PromisedWait = 15.0;
@@ -37,18 +37,44 @@ namespace CrewWorkPriorities
         /// <summary>By cabinet (the lists are reused).</summary>
         private static Dictionary<Item, List<Arrival>> arrivals => Mine.arrivals;
         private static ref double arrivalsNext => ref Mine.arrivalsNext;
+        /// <summary>How many trips had been added at the last look.</summary>
+        private static ref int arrivalsTrips => ref Mine.arrivalsTrips;
         /// <summary>Suits taken out of their locker: the locker, and until when its place is kept.</summary>
         private static Dictionary<Item, (Item Locker, double Until)> keptSlots => Mine.keptSlots;
         /// <summary>Cabinets the last <see cref="Candidates"/> left out only because their places are spoken for.</summary>
         private static ref int spokenFor => ref Mine.spokenFor;
 
-        /// <summary>The last answer for this item was "nowhere" only because every place for it is spoken for.</summary>
-        internal static bool RoomPromised(Item item) => HomeReason(item) == PromisedWhy;
+        /// <summary>Things with nowhere to go but places that are spoken for, and until when that answer stands.</summary>
+        private static Dictionary<Item, double> promised => Mine.promised;
 
-        /// <summary>The bots' live carries, read at most every <see cref="ArrivalsEvery"/>.</summary>
+        /// <summary>
+        /// The answer for this item less than <see cref="PromisedWait"/> ago was "nowhere", only because every place for it is spoken for.
+        /// Tidying, the floor sweep and vanilla's tidying (FloorSweep.Skipping) ask again after that: with a suit's place kept for ten
+        /// minutes, every idle bot would set out for the loose suits again and again.
+        /// </summary>
+        internal static bool RoomPromised(Item item) => promised.Count > 0 && item != null && promised.TryGetValue(item, out double until) && GameClock.Now < until;
+
+        /// <summary><see cref="Home"/> answered: only spoken-for places (<paramref name="spoken"/>), or anything else.</summary>
+        private static void NotePromised(Item item, bool spoken)
+        {
+            if (!spoken)
+            {
+                promised.Remove(item);
+                return;
+            }
+            if (promised.Count > 256) { promised.Clear(); }
+            promised[item] = GameClock.Now + PromisedWait;
+        }
+
+        /// <summary>
+        /// The bots' live carries, read every <see cref="ArrivalsEvery"/>, and after each trip that was added: once a boarding is over all
+        /// bots choose a cabinet for their rifle in one pass, each of them after the last one's trip was added.
+        /// </summary>
         private static void SeeArrivals(double now)
         {
+            if (arrivalsTrips != Executor.Trips.Added) { arrivalsNext = now; }
             if (!Cadence.Due(ref arrivalsNext, now, ArrivalsEvery)) { return; }
+            arrivalsTrips = Executor.Trips.Added;
             foreach (var list in arrivals.Values) { list.Clear(); }
             foreach (var c in Character.CharacterList)
             {
@@ -76,10 +102,12 @@ namespace CrewWorkPriorities
             list.Add(new Arrival(thing, by));
         }
 
-        /// <summary>The bot is about to carry this there: the place is spoken for at once, for whoever is asked before the next look.</summary>
-        internal static void Promise(Item cabinet, Item thing, Character bot)
+        /// <summary>
+        /// Vanilla was given this cabinet for the thing and makes its trip next (<see cref="FindContainerPrefix"/>): spoken for at once, for
+        /// whoever is asked before the next look. A trip of ours needs no such word.
+        /// </summary>
+        private static void Promise(Item cabinet, Item thing, Character bot)
         {
-            if (cabinet == null || thing == null || bot == null) { return; }
             SeeArrivals(GameClock.Now);
             Arrives(cabinet, thing, bot);
         }

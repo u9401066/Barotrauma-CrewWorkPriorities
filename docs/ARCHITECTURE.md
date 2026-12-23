@@ -1055,8 +1055,8 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   there (`Fetchable`). When a job wants the machine meanwhile, the fabricators' own clearing takes it out. A `StockMove` without a target
   that finds no place has failed.
 - **A place somebody is bringing something to is spoken for** (`Storage.Arriving.cs`). What is on its way is read from the bots' live
-  carries every 0.5 s, vanilla's tidying included (its attempt carries through a `MoveItem`), and a decision adds itself at once
-  (`Promise`). `HomeFor` leaves a cabinet out when its empty slots are no more than the arrivals that need one; with nothing but such
+  carries every 0.5 s, vanilla's tidying included (its attempt carries through a `MoveItem`), and again as soon as a trip was added
+  (`Executor.Trips.Added`): after a boarding all bots choose a cabinet for their rifle at once. `HomeFor` leaves a cabinet out when its empty slots are no more than the arrivals that need one; with nothing but such
   cabinets the thing waits 15 s ("空位都有人要放了"), and the shared "nowhere" memory never keeps it. A cabinet chosen a while ago is asked
   again before the trip, and a carry whose place is gone stops with the thing in hand, before vanilla drops it (`LostPlace`). A suit that
   is put on keeps its locker for ten minutes (`KeepSlot`).

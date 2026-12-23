@@ -190,7 +190,6 @@ namespace CrewWorkPriorities
             s.TimedOut = false;
             s.HeldSince = double.NaN;
             s.StartGap = Vector2.Distance(item.WorldPosition, target.WorldPosition);
-            Storage.Promise(target, item, bot);
             s.From = bag != null ? $"{bag.Name}裡" : $"地上（{Storage.HullName(item.CurrentHull)}）";
             Log.Detail(LogArea.Board, $"[CWP 雜務] 掃地 {bot.Name}（0 條命，雜務 {Settings.Priority:0} 點）：{s.From}的 {item.Name} → {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
             Speech.Say(bot, Talk.Chatter, Topic.Tidy, bag != null ? $"把{bag.Name}裡的{item.Name}收好。" : $"地上有{item.Name}，我收起來。", "cwpfloor", 300f);

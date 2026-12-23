@@ -34,6 +34,7 @@ namespace CrewWorkPriorities
                 public readonly Dictionary<AIObjectiveManager, List<Live>> live = new Dictionary<AIObjectiveManager, List<Live>>();
                 public readonly List<(Character Bot, TripEnding Ending)> unseen = new List<(Character, TripEnding)>();
                 public readonly Dictionary<ushort, double> refuseSaid = new Dictionary<ushort, double>();
+                public int Added;
                 public int Refused;
                 public int SilentReplaced;
                 public int PlaceFailures;

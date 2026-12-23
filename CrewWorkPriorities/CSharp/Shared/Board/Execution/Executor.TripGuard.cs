@@ -35,6 +35,8 @@ namespace CrewWorkPriorities
             /// <summary>When a refusal line was last printed per bot id.</summary>
             private static Dictionary<ushort, double> refuseSaid => Mine.refuseSaid;
 
+            /// <summary>Trips added this round: whoever keeps a list of what the bots are carrying reads it anew when this moved (2.26.0, Storage.Arriving).</summary>
+            internal static int Added { get => Mine.Added; private set => Mine.Added = value; }
             /// <summary>Trips refused this round (another job's objective of the type kept).</summary>
             internal static int Refused { get => Mine.Refused; private set => Mine.Refused = value; }
             /// <summary>Actuated CWP objectives (a board or legacy run's) replaced by one of their type this round (self-check 執行器 (b)).</summary>

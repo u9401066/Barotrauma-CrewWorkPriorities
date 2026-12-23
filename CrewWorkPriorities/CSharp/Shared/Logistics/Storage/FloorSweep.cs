@@ -246,6 +246,8 @@ namespace CrewWorkPriorities
             // FIXPLAN-1218 S7-1 (<StockFixes noplace>): the crew-wide "nowhere for this kind here" (Storage.NoPlace.cs), so
             // vanilla's cleanup stops walking to it as well; off: the sweep's own 3-minute kind wait below.
             if (Storage.KnownNoPlace(item)) { return true; }
+            // 2.26.0: every place for it is spoken for: not walked to just now either.
+            if (Storage.RoomPromised(item)) { return true; }
             if (skip.Count == 0 && prefabFails.Count == 0 && noPlace.Count == 0) { return false; }
             double now = GameClock.Now;
             // A kind with no cabinet at this place: vanilla would walk over, find none and give up, again and again.

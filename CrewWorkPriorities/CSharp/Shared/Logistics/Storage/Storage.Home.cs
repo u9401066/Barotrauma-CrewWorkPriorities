@@ -130,10 +130,12 @@ namespace CrewWorkPriorities
                 var best = Best(list);
                 WarnFew(item, place);
                 Reason(item, Explain(best, item));
+                NotePromised(item, false);
                 NoteCause(item, NoPlaceCause.None);
                 return best.Box;
             }
             Reason(item, why ?? "家裡沒有櫃子");
+            NotePromised(item, why == PromisedWhy);
             NoteCause(item, first);
             RememberNoPlace(item, places, first, second);
             return null;

@@ -108,11 +108,7 @@ namespace CrewWorkPriorities
             state.Want = state.WantTarget = null;
             state.WantBox = null;
             NoteTripItem(item);
-            if (target != null)
-            {
-                Storage.NoteDecision(bot, item, target);
-                Storage.Promise(target, item, bot);
-            }
+            if (target != null) { Storage.NoteDecision(bot, item, target); }
             CarryLedger.NoteReturn(bot, item, now);
             if (BoardJobs.Wave2) { Log.Detail(LogArea.Board, $"[CWP 雜務] 整理口袋 {bot.Name}（只給自己；{item.Name}{(target != null ? $" → {target.Name}" : "")}）", Color.LightBlue); }
             return act;

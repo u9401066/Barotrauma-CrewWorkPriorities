@@ -186,7 +186,6 @@ namespace CrewWorkPriorities
             m.TimedOut = false;
             m.HeldSince = double.NaN;
             m.StartGap = Microsoft.Xna.Framework.Vector2.Distance(m.Item.WorldPosition, m.To.Item.WorldPosition);
-            Promise(m.To.Item, m.Item, bot);
             SayStart(bot, m);
             return act;
         }
