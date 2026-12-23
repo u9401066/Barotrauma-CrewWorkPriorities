@@ -173,10 +173,14 @@ namespace CrewWorkPriorities
             var why = t.GaveUp ? Reason.Stalled : Why(a.Strength, row.Below, rate, Settings.Rise / 60f, left, row.Within,
                 exempt || MedicalKnowledge.WatchUnless(row, t.Patient.CharacterHealth));
             double recheck = row.Recheck > 0f ? row.Recheck : Settings.Recheck;
+            bool TooLittle(float strength) => strength < MedicalKnowledge.CareFrom(a, t.Patient.CharacterHealth);
             if (why == Reason.Watch && t.Watched && now - t.FromAt >= recheck)
             {
+                // 2.26.0: so little that nobody would treat it can't shrink by MinShrink either (an infection of 0.3, play 12-23):
+                // no verdict on it, the look starts anew.
+                if (TooLittle(t.FromStrength) && TooLittle(a.Strength)) { (t.FromAt, t.FromStrength) = (now, a.Strength); }
                 // Not smaller after a whole recheck: it isn't healing, and won't be watched again.
-                if (Stalled(t.FromStrength, a.Strength, now - t.FromAt, recheck)) { why = Reason.Stalled; t.GaveUp = true; }
+                else if (Stalled(t.FromStrength, a.Strength, now - t.FromAt, recheck)) { why = Reason.Stalled; t.GaveUp = true; }
                 else { (t.FromAt, t.FromStrength) = (now, a.Strength); }
             }
             if (why != Reason.Watch) { t.TreatAt = now; }
@@ -191,8 +195,12 @@ namespace CrewWorkPriorities
             {
                 watching[t.Patient] = Math.Max(watching.GetValueOrDefault(t.Patient) - 1, 0);
                 ended[t.Patient] = now;
-                turns++;
-                turned.Add((t.Patient, a, t));
+                // "Now to be treated" only of what will be: under that strength nothing follows.
+                if (!TooLittle(a.Strength))
+                {
+                    turns++;
+                    turned.Add((t.Patient, a, t));
+                }
             }
             (t.Watched, t.Why, t.Rate) = (watched, why, rate);
         }

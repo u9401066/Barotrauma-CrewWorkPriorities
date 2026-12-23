@@ -352,7 +352,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool NeedsCare(Affliction a, CharacterHealth health, Character rescuer = null)
         {
-            if (a.Prefab.IsBuff || Ignored(a.Identifier) || Of(a.Identifier) is not Condition k || k.Symptom || a.Strength < Math.Min(10f, EarliestFrom(k, health))) { return false; }
+            if (a.Prefab.IsBuff || Ignored(a.Identifier) || Of(a.Identifier) is not Condition k || k.Symptom || a.Strength < CareFrom(k, health)) { return false; }
             if (BloodBank.ExemptFrom(health.Character, a)) { return false; }
             // Being watched (Watch): it heals by itself, so it is no reason to go (unless the rescuer was ordered to).
             if (Watch.Watched(health.Character, a, rescuer)) { return false; }

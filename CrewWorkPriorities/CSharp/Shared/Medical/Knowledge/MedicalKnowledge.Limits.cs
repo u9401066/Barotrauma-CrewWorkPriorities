@@ -106,6 +106,12 @@ namespace CrewWorkPriorities
         private static float EarliestFrom(Condition k, CharacterHealth health = null) =>
             k.Remedies.Where(r => r.Source != Source.Declared && r.Effect > 0f && r.From > 0f).Select(r => FromOn(r, health)).DefaultIfEmpty(10f).Min();
 
+        /// <summary>From this strength on anybody would treat it (<see cref="NeedsCare(Character)"/>): 10, or earlier where an entry's from says so.</summary>
+        private static float CareFrom(Condition k, CharacterHealth health) => Math.Min(10f, EarliestFrom(k, health));
+
+        /// <summary>The same for an affliction on a patient (2.26.0: what the watch asks before it calls one "not healing").</summary>
+        internal static float CareFrom(Affliction a, CharacterHealth health) => Of(a.Identifier) is Condition k ? CareFrom(k, health) : 10f;
+
         /// <summary>
         /// 2.22.10.1 review round 6 (medical-r6-1): Neurotrauma doesn't hold a sign still under the chest needle, it swings it
         /// by about this much around the hold point (a tamponade 5.0/7.0 or 4.3/6.3 every 4 s, a pneumothorax 14-16).

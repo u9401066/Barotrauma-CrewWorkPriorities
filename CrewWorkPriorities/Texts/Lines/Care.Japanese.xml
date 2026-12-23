@@ -75,4 +75,6 @@
   <cwpline.care.need.rest>ベッドで安静にする必要があります</cwpline.care.need.rest>
   <!-- 2.26.0: an escort with everybody aboard, once a round. [names] the guests ("A, B and 3 others" when many). -->
   <cwpline.care.guests>今回は乗客を乗せています：[names]。誰か怪我をしたら、私のところへ寄こしてください。</cwpline.care.guests>
+  <!-- 2.26.0: a player's watched wounds got clearly worse since he was told (Watch.Say); [what] up to three of them by name. -->
+  <cwpline.care.mild.again>[player]、[what]は様子を見ています。今は薬はいりません。悪くなったらすぐ行きます。</cwpline.care.mild.again>
 </infotexts>

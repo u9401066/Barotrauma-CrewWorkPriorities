@@ -75,4 +75,6 @@
   <cwpline.care.need.rest>тебе нужен постельный режим</cwpline.care.need.rest>
   <!-- 2.26.0: an escort with everybody aboard, once a round. [names] the guests ("A, B and 3 others" when many). -->
   <cwpline.care.guests>С нами едут гости: [names]. Если кого-нибудь ранят, отправляйте ко мне.</cwpline.care.guests>
+  <!-- 2.26.0: a player's watched wounds got clearly worse since he was told (Watch.Say); [what] up to three of them by name. -->
+  <cwpline.care.mild.again>[player], слежу за тобой: [what]. Лекарства пока не нужны, станет хуже — сразу приду.</cwpline.care.mild.again>
 </infotexts>
