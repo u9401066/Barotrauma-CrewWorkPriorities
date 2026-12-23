@@ -33,6 +33,17 @@ namespace CrewWorkPriorities
             return 1f;
         }
 
+        /// <summary>The boat's emergency cabinets, spread over it on purpose.</summary>
+        private static readonly Identifier EmergencyCabinet = "supplycab".ToIdentifier();
+
+        /// <summary>
+        /// The item lies where the game says it belongs: a container of its first choice, or (2.26.1) an emergency cabinet its labels name at all.
+        /// It is neither misplaced nor scattered there, wherever the main cabinet of its kind stands: idle bots emptied every emergency
+        /// cabinet of a boat into the one by the dock within five minutes.
+        /// </summary>
+        private static bool InOwnPlace(ItemContainer container, Item item) =>
+            LabelHere(container, item) is float label && (label >= 5f || (label >= 2f && container.Item.HasTag(EmergencyCabinet)));
+
         private static float ZoneFactor(Box box, Zone want)
         {
             var have = box?.Zone ?? Zone.None;
