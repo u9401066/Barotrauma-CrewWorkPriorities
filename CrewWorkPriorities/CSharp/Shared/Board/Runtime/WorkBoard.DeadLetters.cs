@@ -193,7 +193,13 @@ namespace CrewWorkPriorities
                 d.Site = offer.SiteHull;
                 d.Quiet = QuietLetter != null && QuietLetter(key);
                 d.Area = "查看";
-                if (layer == Layer.Ship && now - d.Since < ShipLetterSettle) { continue; }
+                if (layer == Layer.Ship && now - d.Since < ShipLetterSettle)
+                {
+                    // A quiet second has no solve, and this is asked after a solve only: without a time of its own the line, and the
+                    // question to the player whose order holds the only hand, waited for solvemax.
+                    timerDue = Math.Min(timerDue, d.Since + ShipLetterSettle);
+                    continue;
+                }
                 var said = (SaidKey(key), ReasonKind(reason));
                 if (deadSaid.TryGetValue(said, out double at) && (d.Quiet || now - at < DeadLetterRepeat)) { continue; }
                 deadSaid[said] = now;
