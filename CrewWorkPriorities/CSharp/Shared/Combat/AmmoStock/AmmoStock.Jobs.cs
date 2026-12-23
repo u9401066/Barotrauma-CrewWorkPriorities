@@ -128,17 +128,17 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>The made boxes that wait in their machine for a place, as told in the log (once each).</summary>
+        /// <summary>The boxes that wait in their machine for a place, as told in the log (once each); out of it, forgotten (Survey).</summary>
         private static HashSet<Item> waiting => Mine.waiting;
 
         /// <summary>
         /// The kind furthest below its reserve gets a box: the recycle recipe (an empty box) first, a new box from
-        /// materials only with make="auto" and no empty box to use.
+        /// materials only with make="auto" and no empty box to use. 2.26.0: none while one of its boxes waits for a place.
         /// </summary>
         private static bool Make(Submarine mainSub, double now)
         {
             if (running != null || now < nextMake) { return false; }
-            var needy = kinds.Where(k => k.StoredShare + 0.5f <= k.Target).OrderBy(k => k.StoredShare / Math.Max(k.Target, 0.01f)).ToList();
+            var needy = kinds.Where(k => k.StoredShare + 0.5f <= k.Target && !AwaitsPlace(k)).OrderBy(k => k.StoredShare / Math.Max(k.Target, 0.01f)).ToList();
             if (needy.Count == 0) { return false; }
             var bot = PickBot(mainSub, null, crafter: true);
             if (bot == null) { return false; }

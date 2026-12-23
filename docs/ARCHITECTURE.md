@@ -1052,8 +1052,8 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   The zones' room and the main cabinets' free slots count the ordinary ones only, a mission's cargo with its slot not at all, and a
   cabinet counts when any bot of ours opens it. "Sell or scrap?" is asked in port only.
 - **A box of ammunition stays in the fabricator until it has a place** (`AmmoStock.CollectMade`); a loader that needs one takes it from
-  there (`Fetchable`). When a job wants the machine meanwhile, the fabricators' own clearing takes it out. A `StockMove` without a target
-  that finds no place has failed.
+  there (`Fetchable`), and no more of its kind is made while it waits. When a job wants the machine meanwhile, the fabricators' own
+  clearing takes it out. A `StockMove` without a target that finds no place has failed.
 - **A place somebody is bringing something to is spoken for** (`Storage.Arriving.cs`). What is on its way is read from the bots' live
   carries every 0.5 s, vanilla's tidying included (its attempt carries through a `MoveItem`), and again as soon as a trip was added
   (`Executor.Trips.Added`): after a boarding all bots choose a cabinet for their rifle at once. `HomeFor` leaves a cabinet out when its empty slots are no more than the arrivals that need one; with nothing but such

@@ -78,6 +78,7 @@ namespace CrewWorkPriorities
             }
             foreach (var item in seen.Keys.Where(i => i.Removed).ToList()) { seen.Remove(item); }
             made.RemoveWhere(i => i.Removed || !Fabrication.InFabricator(i));
+            waiting.RemoveWhere(i => i.Removed || !Fabrication.InFabricator(i));
         }
 
         /// <summary>
@@ -96,10 +97,21 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A spare for a loader: a free box, or (2.26.0) one we made that still waits in the machine for a place, unless the keeper is
-        /// fetching that one.
+        /// A spare for a loader: a free box, or (2.26.0) one we made or left in the machine for want of a place (one of the last round
+        /// too), unless the keeper is fetching that one.
         /// </summary>
-        private static bool Fetchable(Item box, Character bot = null) => Free(box, bot, fromFabricator: made.Contains(box) && job?.Item != box);
+        private static bool Fetchable(Item box, Character bot = null) =>
+            Free(box, bot, fromFabricator: (made.Contains(box) || waiting.Contains(box)) && job?.Item != box);
+
+        /// <summary>
+        /// A box of this kind waits in a machine for a place (2.26.0): no more of them for now. The output has one slot, so the next batch
+        /// would have the waiting box taken out, with nowhere to go.
+        /// </summary>
+        private static bool AwaitsPlace(Kind kind)
+        {
+            foreach (var box in waiting) { if (kind.Takes(box)) { return true; } }
+            return false;
+        }
 
         /// <summary>Lying around since at least <see cref="LooseGrace"/> s.</summary>
         private static bool Settled(Item item, double now)
