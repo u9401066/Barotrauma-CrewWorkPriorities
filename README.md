@@ -312,7 +312,8 @@ switch, with its default and note, is in the [settings reference](docs/generated
   for work nobody else can take. Ignore it, or type `!busy`. `!status` also lists who does what, you included.
 - **Your own language (2.24.0, first released in 2.25.2):** the bots' lines, the settings window and F3 follow each player's own
   game language, or the choice in the window's first row or with `!lang`: English, 繁體中文, 简体中文, 日本語 or Русский. The last
-  three have not been read by a native speaker yet, and much of F3's detail is still Chinese.
+  three have not been read by a native speaker yet. F3 has English and Chinese only (with Japanese or Russian you see English), and much
+  of its detail is still Chinese.
 - **In F3:** `[CWP 心智]`, `[CWP 船況]` (the ship's mode: docked, cruising, alert, combat, flooding, abandon).
 - **Off:** `<Speech enabled>` or `<Speech level>` (`off`, `quiet`, `normal`, `chatty`), `<Minds refuse>`,
   `<Awareness enabled>`, `<Partners asks share split>`, `<Speech perplayer>`.

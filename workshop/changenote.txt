@@ -14,7 +14,7 @@ Your crew
 - Bots stuck in wrecks and beacon stations should find their way out more often.
 
 You
-- Every player reads the bots, the settings and F3 in his own language: English, 繁體中文, 简体中文, 日本語, Русский.
+- Every player reads the bots and the settings in his own language: English, 繁體中文, 简体中文, 日本語, Русский. F3 is in English and Chinese only.
 - The settings are also in the game's own Settings > Mod Settings.
 - The freeze about a minute into every round should be gone, and the first round should stutter less.
 - PvP and the tutorials are left to the game.
@@ -44,7 +44,7 @@ Everything: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/
 - 卡在沉船和信標站裡的 bot，應該比較找得到路出來。
 
 你自己
-- 每個玩家看到的台詞、設定和 F3 都是自己的語言：English、繁體中文、简体中文、日本語、Русский。
+- 每個玩家看到的台詞和設定都是自己的語言：English、繁體中文、简体中文、日本語、Русский。F3 只有中文和英文。
 - 設定也放進遊戲自己的「設置 → 模組設置」。
 - 每回合開始約一分鐘的那一下卡頓應該不會再有了，第一回合也比較不會一頓一頓的。
 - PvP 和教學完全交給原版。
