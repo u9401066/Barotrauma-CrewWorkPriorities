@@ -23,6 +23,7 @@ namespace CrewWorkPriorities
             public readonly Dictionary<GearEntry, bool> medicalCache = new Dictionary<GearEntry, bool>();
             public int cacheVersion = -1;
             public readonly Dictionary<Character, double> nextWalk = new Dictionary<Character, double>();
+            public readonly Dictionary<Character, PutAway> putAway = new Dictionary<Character, PutAway>();
             public int walksAboard;
             public readonly List<Item> scanList = new List<Item>();
             public readonly Dictionary<CarryEntry, Stock> stocks = new Dictionary<CarryEntry, Stock>();

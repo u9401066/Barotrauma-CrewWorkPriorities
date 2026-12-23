@@ -174,6 +174,7 @@ namespace CrewWorkPriorities
             {
                 clutter.AddRange(OutsideLoad.NotNeeded(character, carried.Contains, null).Take(missing));
                 foreach (var item in clutter) { leftBehind.Add(item); }
+                Loadout.NotePutAway(character, clutter);
                 if (clutter.Count > 0) { Haul.Log(character, $"出去前留空位（現在 {OutsideLoad.FreePlaces(character)} 格，要 {Mining.Settings.FreeSlots} 格）：先把 {string.Join("、", clutter.Select(i => i.Name).Distinct())} 收回櫃子，採完再補上"); }
             }
             if (clutter.Count == 0) { return false; }

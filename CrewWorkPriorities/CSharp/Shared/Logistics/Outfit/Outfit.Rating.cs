@@ -30,6 +30,9 @@ namespace CrewWorkPriorities
             Enumerable.Range(0, ThreatMix.Everyday.Count).Select(i => (ThreatMix.Everyday.Id(i), ThreatMix.Everyday.Weight(i))).ToArray();
         private static readonly float ThreatTotal = ThreatWeights.Sum(t => t.weight);
 
+        /// <summary>The slot this is swapped in (null: nothing the outfit rating changes).</summary>
+        internal static InvSlotType? SlotOf(Item item) => item != null && Info(item).Slot is InvSlotType slot && slot != InvSlotType.None ? slot : null;
+
         /// <summary>What the prefab is worth when worn (measured once per round).</summary>
         private static WearInfo Info(Item item)
         {

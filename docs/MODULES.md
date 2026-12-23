@@ -886,7 +886,7 @@ Used by: App, App/Reports, Combat/AmmoStock, Combat/Husks, Dev, Logistics/Emptie
 
 | Class | What it does | Registers |
 |---|---|---|
-| `Loadout` (8 files) | What a bot carries and wears by its profile: fetched, kept filled, swapped for something better. One trip at a time. |  |
+| `Loadout` (9 files) | What a bot carries and wears by its profile: fetched, kept filled, swapped for something better. One trip at a time. |  |
 
 Uses: Board/Execution, Combat/Armory, Crew/HomeScope, Crew/Ledger, Crew/Situation, Crew/Speech, DamageControl/Assessment, Escort/Order, Foundation/Configuration, Foundation/Crews, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Hauling/Haul, Logistics/BulkHaul, Logistics/CombatGear, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Ownership, Logistics/Recharge, Logistics/Storage, Medical/Supplies, Teamwork/Lending, Work/Scheduling
 

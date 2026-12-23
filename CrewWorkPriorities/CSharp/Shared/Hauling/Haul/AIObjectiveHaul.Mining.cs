@@ -47,7 +47,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Put away to make room for the ore: not restocked until the order is over.</summary>
         private readonly HashSet<Item> leftBehind = new HashSet<Item>();
-        internal bool LeftBehind(CarryEntry entry) => leftBehind.Any(entry.Matches);
+        internal bool LeftBehind(CarryEntry entry) => !Resting && leftBehind.Any(entry.Matches);
 
         internal void Mine(Character orderGiver, Func<Item, bool> where, string label)
         {

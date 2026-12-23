@@ -106,6 +106,7 @@ namespace CrewWorkPriorities
             // the station side of it, and a walk aboard for the rest (Loadout.Home.cs).
             var at = GateFor(character);
             if (at == RestockAt.None) { return; }
+            AfterTrip(character, profile, state, now);
             if (Timed(PDive, () => DivingGear.Ensure(manager, character, now) || DivingGear.TryStowSuit(manager, character, now))) { return; }
             if (at == RestockAt.Aboard)
             {
