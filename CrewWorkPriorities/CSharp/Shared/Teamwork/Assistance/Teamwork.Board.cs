@@ -250,12 +250,16 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>Round start: the resupply jobs, and (2.22.9 recheck 2, r2b-1) the stretcher scan's last publishing pass.</summary>
+        /// <summary>
+        /// Round start: the resupply jobs, (2.22.9 recheck 2, r2b-1) the stretcher scan's last publishing pass and (2.26.0) the
+        /// running stretcher jobs' Carry tasks: they are kept by the patient's id, which someone else has in the new round.
+        /// </summary>
         private static void ResetBoard()
         {
             supplyBoard.Clear();
             supplyGone.Clear();
             carryPassAt = double.NaN;
+            carries.Clear();
         }
     }
 }
