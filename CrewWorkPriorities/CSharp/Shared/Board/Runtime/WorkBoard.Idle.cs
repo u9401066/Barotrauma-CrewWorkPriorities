@@ -46,7 +46,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Why the bot isn't doing this open task, as of the last solve (null: not a task of the board's, somebody's, or meant for
-        /// another). The words are the board's own; <paramref name="how"/> says how near it came.
+        /// another: pinned to him, or a caregiver's while this bot is none, 2.26.0). The words are the board's own;
+        /// <paramref name="how"/> says how near it came.
         /// </summary>
         internal static string WhyUndone(Character bot, FeedEntry entry, out Undone how)
         {
@@ -54,6 +55,8 @@ namespace CrewWorkPriorities
             var offer = entry.Offer;
             var key = offer.Key;
             if (offer.Advisory || (offer.PinnedTo != 0 && offer.PinnedTo != bot.ID) || !IsOn(key.Kind) || Leases.Holder(key)?.Bot != null) { return null; }
+            // On 12-23 a fifth of the crew's idle time read "the ward round: not a medic".
+            if ((offer.Needs & WorkNeeds.Caregiver) != 0 && !WorldState.IsCaregiver(bot)) { return null; }
             var spec = Executor.Spec(key.Kind);
             if (spec.Solver != KindSolver.Board) { return null; }
             if (entry.State == FeedState.Blocked) { return string.IsNullOrEmpty(entry.Why) ? "工作被擋住" : entry.Why; }
