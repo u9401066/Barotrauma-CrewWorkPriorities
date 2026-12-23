@@ -62,9 +62,9 @@ namespace CwpCrews
 
             // CWP132, CWP134
             foreach (var torn in Beside.Find(state.Facts, state.All.ToDictionary(v => v.Field))) { Problem("CWP132", "tools/crews/crews.txt", $"{torn}: say in crews.txt that both are shared, or keep both per crew."); }
-            foreach (var h in Holders.Find(state.Facts, state.Crew.Select(v => v.Field)).Where(h => !state.Lasts(h.Field) && !(h.Holder != null && state.Of(h.Holder).Crews && !state.Lasts(h.Holder))))
+            foreach (var h in Holders.Find(state).Where(h => h.Beyond && !state.Lasts(h.Field)))
             {
-                Problem("CWP134", state.Source.At(h.At), $"{h.By} keeps the object of {h.Field.Key} beyond the round, which gets a new one: ask the field each time, or make it \"session\" in tools/crews/rounds.txt.");
+                Problem("CWP134", state.Source.At(h.At), $"{h.By} keeps the object of {h.Field.Key} beyond the round, which gets a new one: ask the field each time (a lambda that names it does), or make it \"session\" in tools/crews/rounds.txt.");
             }
 
             // CWP136

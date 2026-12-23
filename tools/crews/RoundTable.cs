@@ -34,7 +34,7 @@ namespace CwpCrews
             File.WriteAllLines(Path.Combine(args[2], "lines.tsv"), lines, new UTF8Encoding(false));
 
             foreach (var root in rounds.Roots) { Console.WriteLine($"{root.Phase} 「{root.Module}」 {source.At(root.Given)} {FirstValue.Short(root.Given.ToString())}"); }
-            foreach (var h in Holders.Find(state.Facts, state.Crew.Select(v => v.Field))) { Console.WriteLine($"held elsewhere: {h.Field.Key} by {h.By} ({source.At(h.At)})"); }
+            foreach (var h in Holders.Find(state)) { Console.WriteLine($"held elsewhere: {h.Field.Key} by {h.By} ({source.At(h.At)}){(h.Beyond ? ", which outlives the round" : "")}"); }
             var afters = state.Crew.GroupBy(v => rounds.Final(v.Field, !state.Lasts(v.Field)).After).ToDictionary(g => g.Key, g => g.Count());
             Console.WriteLine($"ROUNDS fields={state.Crew.Count} {string.Join(" ", Enum.GetValues<After>().Select(a => $"{a.ToString().ToLowerInvariant()}={afters.GetValueOrDefault(a)}"))} steps: {string.Join(" ", rounds.Roots.GroupBy(r => r.Phase).Select(g => $"{g.Key}={g.Count()}"))} lines={statements.Count} at fault={statements.Count(s => s.Fault != null)}");
             return 0;

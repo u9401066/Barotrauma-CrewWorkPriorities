@@ -386,7 +386,9 @@ flowchart TD
   - **CWP131** a field that outlives the round without a reason, or stands in the other object than `rounds.txt` says;
   - **CWP132** a mark that every crew shares says a crew's own table is made (the second crew's never would be);
   - **CWP133** a state class without a slot of its own;
-  - **CWP134** something that outlives the round holds on to an object made anew each round: it would write where nobody reads;
+  - **CWP134** something that outlives the round holds on to an object made anew each round: it would write where nobody reads. An
+    object is followed through locals, parameters and what the mod's own objects keep; a delegate on it (`claims.Contains`) and a
+    lambda that caught it in a local hold it too, one that names the field asks each time;
   - **CWP135** a line in one of the two files for a field that is gone or needs none any more;
   - **CWP136** a field in a crew's object that is no crew's (`convert` takes it out again);
   - **CWP137** a first value that asks a crew's state: at a round's start that is still the last round's;

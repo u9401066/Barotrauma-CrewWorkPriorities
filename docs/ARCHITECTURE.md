@@ -245,7 +245,8 @@ sequenceDiagram
   one on a server). `Release` works on the old state: it takes back what that state put outside itself. `Reset` starts over what is
   there once for every crew. `Begin` works on the new state. When LuaCs unloads the mod, `Release` and `Reset` run once more.
 - **An old object talks to nobody.** What outlives the round (a static field, a `SessionState`, an object that vanilla keeps)
-  may not hold a list or table of a `CrewState`: it would go on writing where nobody reads.
+  may not hold a list or table of a `CrewState`: it would go on writing where nobody reads. A delegate on one (`claims.Contains`)
+  or a lambda that caught one in a local holds it just as well; a lambda that names the field asks each time.
 - **A first value** may ask the clock, the settings and the world, because it is worked out at each round's start. It may not
   ask a crew's state, its own included: that is still the last round's then.
 
