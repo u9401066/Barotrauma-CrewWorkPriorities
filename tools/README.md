@@ -206,7 +206,7 @@ else of the file.
 | File | What it is |
 | --- | --- |
 | `samples/evening-1222.tsv` | 12-22, version 2.23.0: five rounds, 42 min at sea and 77 docked, 8 to 10 bots, monsters only. The jobs' rates and lengths come from it. |
-| `samples/evening-1218.tsv` | 12-18, version 2.22.6: 53 min at sea, 8 bots, an enemy vessel, 60 breached rooms an hour, two flooding crises. |
+| `samples/evening-1218.tsv` | 12-18, version 2.22.6: 53 min at sea, 8 bots, one enemy vessel (47 rooms breached in nine minutes), three flooding crises (218 s together). |
 | `replay/boats/played.tsv`, `small.tsv`, `large.tsv` | The boat of both evenings (31 rooms), a small scout (16) and a large transport (33). |
 
 ## Reading a play log: digest.py
@@ -230,11 +230,11 @@ change of its texts can be seen in numbers. It reads the `[CWP 對話]` lines of
 the console leaves most of them out): lines per minute (all, in a fight, the fullest minute), **repeats** (the same line
 with names and numbers masked), **near repeats** (alike by 72 % or more within a topic: mostly one sentence with another item in
 it), how soon a line comes again, how many different lines there are per hundred, and the share and the repeats of each kind,
-topic and speaker, with the small talk among a fight's lines. Speakers are numbered unless `--names` is given.
+topic and speaker, with the small talk among a fight's lines. Only rounds count, from their first line to their last; the lobby between them doesn't. Speakers are numbered unless `--names` is given.
 
-| | 12-18 (2.22.6, 53 min, a hard fight) | 12-22 (2.23.0, 120 min) |
+| | 12-18 (2.22.6, 53 min, a hard fight) | 12-22 (2.23.0, 119 min) |
 | --- | --- | --- |
-| lines a minute (in a fight) | 6.6 (10.0) | 3.5 (9.5) |
+| lines a minute (in a fight) | 6.6 (9.7) | 3.5 (8.4) |
 | repeats + near repeats | 42 % + 20 % | 31 % + 18 % |
 | the same again within ten minutes | 49 % | 38 % |
 | different lines per hundred | 58 | 63 |

@@ -90,6 +90,9 @@ def main(args):
     if not args or args[0] in ('-h', '--help'):
         print(__doc__)
         return 2
+    if len(args) != 1 and not (len(args) == 3 and args[1] == '--write'):
+        print(f"BOAT one submarine file, and --write <file>: {' '.join(args)}")
+        return 2
     boat = Boat(args[0])
     text = '\n'.join('\t'.join(str(round(c)) if isinstance(c, float) else str(c) for c in row) for row in boat.rows()) + '\n'
     if '--write' in args:

@@ -24,6 +24,7 @@ STAMP = re.compile(r'^(?:\[\d+/\d+/\d+ )?(\d\d):(\d\d):(\d\d)(?:\.(\d+))?\]?\s+(
 SAID = re.compile(r'^\[CWP 對話\] (.+?)（([^（）・]+)・([^（）]+)）(?:（等了 (\d+) 秒）)?：(.*)$')
 NEAR, SOON = 0.72, 600.0
 FIGHT = ('戰鬥', '進水')
+OPTIONS = {'--names': 0, '--lines': 1}
 
 
 class Line:
@@ -36,8 +37,9 @@ class Log:
     def __init__(self, path):
         self.lines, self.seconds, self.fight = [], 0.0, 0.0
         self.rounds = []
-        names, start, now, mode, mode_at = set(), None, [], '', 0.0
-        day, last = 0, -1.0
+        # The round going on (None: the lobby, nothing counts), its lines, the ship's mode and since when.
+        self.start, self.now, self.mode, self.mode_at = None, [], '', 0.0
+        names, day, last = set(), 0, -1.0
         for raw in open(path, encoding='utf-8-sig', errors='replace'):
             m = STAMP.match(raw.rstrip('\n'))
             if not m:
@@ -47,14 +49,13 @@ class Log:
                 day, t = day + 86400, t + 86400
             last, text = t, m[5]
             if text.startswith('[CWP 回合] 開始'):
-                if start is not None:
-                    self.close(start, t, now)
-                start, now, mode = t, [], ''
+                self.close(t)
+                self.start = self.mode_at = t
+            elif text.startswith('[CWP 回合] 結束'):
+                self.close(t)
             elif text.startswith('[CWP 船況] 船況 全船：'):
                 found = re.search(r'(?:→|開始) ?([^（ ]+)', text)
-                if mode in FIGHT:
-                    self.fight += t - mode_at
-                mode, mode_at = found[1] if found else '', t
+                self.turn(t, found[1] if found else '')
             elif text.startswith('[CWP 追蹤] ') or text.startswith('[CWP 名冊] 船員 '):
                 who = re.match(r'(?:船員 )?([^\[：（]+)', text[9:])
                 if who:
@@ -64,19 +65,28 @@ class Log:
             if player:
                 names.add(player[1])
             m = SAID.match(text)
-            if m and start is not None:
+            if m and self.start is not None:
                 names.add(m[1])
-                now.append(Line(t, m[1], m[2], m[3], m[5].strip(), mode in FIGHT))
-        if start is not None:
-            self.close(start, last, now)
+                self.now.append(Line(t, m[1], m[2], m[3], m[5].strip(), self.mode in FIGHT))
+        self.close(last)
         self.names = sorted((n for n in names if len(n) > 1), key=len, reverse=True)
         for lines in self.rounds:
             self.compare(lines)
 
-    def close(self, start, end, lines):
-        self.seconds += end - start
-        self.rounds.append(lines)
-        self.lines += lines
+    def turn(self, t, mode):
+        """The ship's mode changes, or the round ends in it: a fight's time is counted up to here."""
+        if self.mode in FIGHT and self.start is not None:
+            self.fight += t - self.mode_at
+        self.mode, self.mode_at = mode, t
+
+    def close(self, t):
+        """The round is over: by its own line, by the next one's, or with the log."""
+        self.turn(t, '')
+        if self.start is not None:
+            self.seconds += t - self.start
+            self.rounds.append(self.now)
+            self.lines += self.now
+        self.start, self.now = None, []
 
     def mask(self, text):
         for n in self.names:
@@ -156,9 +166,20 @@ def main(args):
     if not args or args[0] in ('-h', '--help'):
         print(__doc__)
         return 2
-    names = '--names' in args
-    lines = int(args[args.index('--lines') + 1]) if '--lines' in args else 0
-    paths = [a for i, a in enumerate(args) if not a.startswith('--') and (i == 0 or args[i - 1] != '--lines')]
+    paths, given, rest = [], {}, list(args)
+    while rest:
+        a = rest.pop(0)
+        if not a.startswith('-'):
+            paths.append(a)
+        elif a not in OPTIONS or len(rest) < OPTIONS[a]:
+            print(f'TALK no such option, or its number is missing: {a}\n{__doc__}')
+            return 2
+        else:
+            given[a] = rest.pop(0) if OPTIONS[a] else '1'
+    if not paths or not given.get('--lines', '0').isdigit():
+        print(f'TALK a log, please, and a number after --lines\n{__doc__}')
+        return 2
+    names, lines = '--names' in given, int(given.get('--lines', '0'))
     logs = [Log(p) for p in paths]
     if not any(log.lines for log in logs):
         print('TALK no [CWP 對話] line in a round (the console leaves them out: read the mod\'s own log file, ConsoleLogs/cwp_*.log)')

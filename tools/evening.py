@@ -17,11 +17,15 @@ Rows of the facts file (tab separated, a row's first cell says what it is):
                                              that ended done and that failed within 2 s of being given, the points of the
                                              winning bid without its walk
   moves  <sea|dock> parks/h handovers/h expired/h grants/h
-  fight  count/h seconds25 seconds50 seconds75 share     share: of the time at sea
-  vessel count/h                                   enemy vessels met
-  hurt   count/h                                   patients the crew noted
+  fight  count/h seconds25 seconds50 seconds75 share     every fight, how long one without a vessel took (first shot to last calm), and the
+                                             share of the time at sea in a fight or the flooding it brought. Calm for less than
+                                             SAME_FIGHT seconds is the same fight
+  vessel count/h seconds rooms                     enemy vessels met (out of sight for less than SAME seconds: the same one); of a fight
+                                             with one, the seconds from its start to the last room breached, and the rooms breached
+  hurt   count/h                                   people in danger of their life; in danger again within SAME seconds: the same wound
   crisis seconds/h                                 the ship in its flooding crisis
-  breach count/h holes50 hand50 shut50 shut75      seconds from "seen" to the first hand sent and to shut
+  breach count/h holes50 hand50 shut50 shut75      rooms breached (tight and breached again: twice); seconds from "seen" to the first hand
+                                             sent and to shut. One still open when the round ends is counted, without a time
   flow   d10 d20 ... d90                           what one hole let in per second, as the damage lines said it (deciles)
   wear   count/h fixed25 fixed50 fixed75 share     devices reported for repair; share: condition left when reported
   arrive ratio count                               the way there as it was against its estimate (the round report's median)
@@ -52,6 +56,11 @@ FAMILIES = (
 )
 
 
+# The incidents and the ship's mode end and begin again while the thing itself goes on: a spell isn't another vessel, wound or fight.
+# (12-18: one vessel gone from sight for 18 s; one patient's danger noted twice within 5 s; shooting with half a minute of quiet.)
+SAME, SAME_FIGHT = 300.0, 60.0
+
+
 def family(label):
     for name, starts in FAMILIES:
         if label.startswith(starts):
@@ -76,7 +85,11 @@ class Round:
         self.start, self.end, self.bots = start, start, bots
         self.docked = 0.0
         self.mode, self.mode_at = '', start
-        self.fights, self.breaches, self.wear, self.shares, self.arrive, self.flows = [], [], [], [], [], []
+        self.spoken = {}     # when each enemy vessel and patient was last spoken of
+        self.fights = []     # [from, until]
+        self.shots = []      # when a vessel opened fire
+        self.breaches = []   # (since, holes, hand, lasted)
+        self.wear, self.shares, self.arrive, self.flows = [], [], [], []
         self.jobs = []       # (family, label, walk, points, held, done)
         self.counts = collections.Counter()
         self.trace = collections.defaultdict(list)
@@ -84,6 +97,38 @@ class Round:
     @property
     def place(self):
         return 'dock' if self.docked > (self.end - self.start) / 2 else 'sea'
+
+    def turn(self, t, mode):
+        """The ship's mode changes, or the round ends in it: what it was until now is counted."""
+        lasted, again = t - self.mode_at, bool(self.fights) and self.mode_at - self.fights[-1][1] < SAME_FIGHT
+        if self.mode == '靠港':
+            self.docked += lasted
+        elif self.mode == '戰鬥' or (self.mode == '進水' and again):
+            self.counts['alarm'] += lasted
+            if again:
+                self.fights[-1][1] = t
+            else:
+                self.fights.append([self.mode_at, t])
+        if self.mode == '進水':
+            self.counts['crisis'] += lasted
+        self.mode, self.mode_at = mode, t
+
+    def incident(self, t, who, what, said):
+        """A line about a vessel or a patient; one that begins is another one unless it was spoken of just now."""
+        if what == 'vessels' and '→ 交戰中' in said:
+            self.shots.append(t)
+        if said.startswith('開始') and t - self.spoken.get(who, float('-inf')) >= SAME:
+            self.counts[what] += 1
+        self.spoken[who] = t
+
+    def close(self, breach):
+        """The round is over (its line, the next round's, or the log's end): what still goes on ends here."""
+        self.turn(self.end, '')
+        self.breaches += [(at, holes, hand, None) for at, holes, hand in breach.values()]
+
+    def against(self, vessel):
+        """The fights with an enemy vessel's guns, or the others."""
+        return [f for f in self.fights if any(f[0] <= t <= f[1] for t in self.shots) == vessel]
 
 
 def read(path):
@@ -99,6 +144,8 @@ def read(path):
             day, t = day + 86400, t + 86400
         last, text = t, m[5]
         if text.startswith('[CWP 回合] 開始'):
+            if now:
+                now.close(breach)
             bots = re.search(r'bot (\d+)', text)
             now = Round(t, int(bots[1]) if bots else 0)
             rounds.append(now)
@@ -113,20 +160,14 @@ def read(path):
         now.end = t
         if text.startswith('[CWP 船況] 船況 全船：'):
             mode = re.search(r'(?:→|開始) ?([^（ ]+)', text)
-            mode = mode[1] if mode else ''
-            if now.mode == '靠港':
-                now.docked += t - now.mode_at
-            if now.mode == '戰鬥':
-                now.fights.append(t - now.mode_at)
-            if now.mode == '進水':
-                now.counts['crisis'] += t - now.mode_at
-            now.mode, now.mode_at = mode, t
+            now.turn(t, mode[1] if mode else '')
         elif text.startswith('[CWP 交班] '):
             leases(now, held, t, text[9:])
         elif text.startswith('[CWP 事故] 破洞 '):
             breaches(now, breach, t, text[12:])
-        elif text.startswith(('[CWP 事故] 敵船', '[CWP 事故] 傷患')) and '：開始' in text:
-            now.counts['vessels' if text[9:11] == '敵船' else 'hurt'] += 1
+        elif text.startswith(('[CWP 事故] 敵船', '[CWP 事故] 傷患')):
+            who, _, rest = text[9:].partition('：')
+            now.incident(t, who, 'vessels' if who.startswith('敵船') else 'hurt', rest)
         elif text.startswith('[CWP 事件] '):
             repairs(now, wear, t, text[9:])
         elif text.startswith('[CWP 損管] '):
@@ -136,9 +177,10 @@ def read(path):
             if who:
                 now.trace[who[1]].append((t, who[2] or ''))
         elif text.startswith('[CWP 回合] 結束'):
-            if now.mode == '靠港':
-                now.docked += t - now.mode_at
+            now.close(breach)
             now, ended = None, now
+    if now:
+        now.close(breach)
     return rounds
 
 
@@ -181,14 +223,15 @@ def breaches(now, open_, t, text):
             open_[room][2] = t - open_[room][0]
         if '已控制' in rest.split('（')[0].split('→')[-1] or '補好了' in rest:
             at, holes, hand = open_.pop(room)
-            now.breaches.append((holes, hand, t - at))
+            now.breaches.append((at, holes, hand, t - at))
 
 
 def repairs(now, open_, t, text):
     if text.startswith('新增待修'):
         for name, share in re.findall(r'([^、：]+#\d+)(?:@[^、]*?)? (\d+)%', text):
-            open_[name] = t
-            now.shares.append(int(share))
+            if name not in open_:
+                open_[name] = t
+                now.shares.append(int(share))
     elif text.startswith('已修好'):
         for name in re.findall(r'([^、：]+#\d+)', text):
             if name in open_:
@@ -230,14 +273,16 @@ def rows(rounds):
         out.append(['moves', place] + [round(c[k] / hours, 1) for k in ('parks', 'handovers', 'expired', 'grants')])
     sea = [r for r in rounds if r.place == 'sea']
     hours = max(1e-9, sum(r.end - r.start for r in sea) / 3600)
-    fights = [f for r in sea for f in r.fights]
-    out.append(['fight', round(len(fights) / hours, 1), *quarters(fights), round(sum(fights) / hours / 3600, 2)])
-    out.append(['vessel', round(sum(r.counts['vessels'] for r in sea) / hours, 1)])
+    out.append(['fight', round(sum(len(r.fights) for r in sea) / hours, 1), *quarters([until - at for r in sea for at, until in r.against(False)]),
+                round(sum(r.counts['alarm'] for r in sea) / hours / 3600, 2)])
+    hit = [[b[0] - at for b in r.breaches if at <= b[0] <= until] for r in sea for at, until in r.against(True)]
+    out.append(['vessel', round(sum(r.counts['vessels'] for r in sea) / hours, 1), round(statistics.median([max(h, default=0) for h in hit] or [0])),
+                round(statistics.median([len(h) for h in hit] or [0]))])
     out.append(['hurt', round(sum(r.counts['hurt'] for r in sea) / hours, 1)])
     out.append(['crisis', round(sum(r.counts['crisis'] for r in sea) / hours)])
     holes = [b for r in sea for b in r.breaches]
-    out.append(['breach', round(len(holes) / hours, 1), statistics.median([b[0] for b in holes] or [0]),
-                quarters([b[1] for b in holes if b[1] is not None])[1], *quarters([b[2] for b in holes])[1:]])
+    out.append(['breach', round(len(holes) / hours, 1), statistics.median([b[1] for b in holes] or [0]),
+                quarters([b[2] for b in holes if b[2] is not None])[1], *quarters([b[3] for b in holes if b[3] is not None])[1:]])
     flows = [f for r in sea for f in r.flows]
     out.append(['flow'] + ([round(d) for d in statistics.quantiles(flows, n=10)] if len(flows) > 9 else [0] * 9))
     wear = [w for r in sea for w in r.wear]
@@ -254,9 +299,12 @@ def main(args):
         print(__doc__)
         return 2
     to = None
-    if '--write' in args:
+    if '--write' in args[:-1]:
         at = args.index('--write')
         to, args = args[at + 1], args[:at] + args[at + 2:]
+    if not args or any(a.startswith('-') for a in args):
+        print(f"EVENING one or more logs, and --write <file>: {' '.join(args)}")
+        return 2
     found = [r for path in args for r in read(path)]
     if not found:
         print('EVENING no round with [CWP 回合] lines in the log')
