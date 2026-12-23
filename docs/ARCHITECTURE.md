@@ -700,7 +700,7 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-7.7 | 2.22.7 | a ruin is dead when no known live guardian and no occupied guardian shelter (Ref R87) | doc-only |
 | A-7.8 | 2.22.7 | a bundle is what `HowManyCanBePut` lets the carrier's free pockets take, weight ignored, at most one heavy suit, in hands (Ref R83) | doc-only |
 | A-7.9 | 2.22.7 | the battery target is 50 % charge (was A33), report only until 2.22.8 | doc-only |
-| A-7.10 | 2.22.7 | a zone is full below 10 % free slots (2.22.7 review: free again only past 15 %, `Storage.FreeAgainShare`) | code |
+| A-7.10 | 2.22.7 | a zone is full below 10 % free slots (2.22.7 review: free again only past 15 %, `Storage.FreeAgainShare`; 2.26.0: of the slots for ordinary things) | code |
 | A-7.11 | 2.22.7 | a player's body is a character a client controlled this round | doc-only |
 | A-7.12 | 2.22.7 | the store offer is the current location's cheapest store with stock (Ref R84) | doc-only |
 | A-7.13 | 2.22.7 | reserve lives per missing unit (suits 0.05, O2 0.02, welding fuel 0.02, others 0.005; `Weights`) | code |
@@ -1047,6 +1047,10 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
 - **A garment kept for a crewmate stays where it is** (`Outfit.Claimed`): gathering, the floor sweep and vanilla's tidying leave alone
   what somebody is about to put on. A fighter hands nothing over that costs it more than twice the margin, nor what would be kept for
   itself once it is off (`Outfit.Yield.cs`).
+- **Room is a slot for ordinary things** (`Storage.Slots.cs`, `Storage.Capacity.cs`). What a slot takes says it: vanilla names the size
+  tags (`smallitem`, `mediumitem`) or nothing; a slot for bags, a pallet, a rack for shells, weapons or suits names what it is for.
+  The zones' room and the main cabinets' free slots count the ordinary ones only, a mission's cargo with its slot not at all, and a
+  cabinet counts when any bot of ours opens it. "Sell or scrap?" is asked in port only.
 
 ## One owner per device (2.22.8)
 

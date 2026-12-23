@@ -15,45 +15,47 @@ namespace CrewWorkPriorities
     {
         /// <summary>Room on the part stacks per (place, zone) of the last count (units, not slots).</summary>
         private static Dictionary<(HomePlace, Zone), int> roomMerge => Mine.roomMerge;
-        /// <summary>The hoard count of the full line (reused).</summary>
-        private static readonly Dictionary<ItemPrefab, int> hoard = new Dictionary<ItemPrefab, int>();
+        /// <summary>The hoard count of the full line: slots and units by kind (reused).</summary>
+        private static readonly Dictionary<ItemPrefab, (int Slots, int Units)> hoard = new Dictionary<ItemPrefab, (int, int)>();
         /// <summary>The sale pile's tiers (SaleTier) and the least condition it takes (percent).</summary>
         private const int SaleTiers = 4;
         private const float SaleCondition = 90f;
 
         /// <summary>
-        /// Every cabinet and crate (not the sale pile or the decon bin) counted once: <see cref="roomCount"/> (free, total) and
-        /// <see cref="roomMerge"/> per zone for the usable fixed ones only. No LINQ.
+        /// Every usable fixed cabinet (not the sale pile or the decon bin) counted once: <see cref="roomCount"/> (free, total) and
+        /// <see cref="roomMerge"/> per zone. No LINQ.
         /// </summary>
         private static void CountRoom()
         {
             roomCount.Clear();
             roomMerge.Clear();
-            var sample = SampleBot();
             foreach (var box in boxes.Values)
             {
-                if (!RoomOf(box, out int free, out int merge)) { continue; }
-                if (box.Mobile || !Usable(box, sample)) { continue; }
+                if (box.Mobile || !RoomOf(box, out int free, out int total, out int merge) || !Usable(box)) { continue; }
                 var key = (box.Place, box.Zone);
                 roomCount.TryGetValue(key, out var c);
-                roomCount[key] = (c.Free + free, c.Total + box.Container.Inventory.Capacity);
+                roomCount[key] = (c.Free + free, c.Total + total);
                 roomMerge.TryGetValue(key, out int m);
                 roomMerge[key] = m + merge;
             }
         }
 
         /// <summary>
-        /// A cabinet's or crate's empty slots and the room on its part stacks (false: not counted: the sale pile, the decon bin).
-        /// The crates count for a place's room (HomeFor's last overflow is a crate holding the same thing), not for a zone's.
+        /// A cabinet's room: how many of its slots are for ordinary things (<see cref="Ordinary"/>; 2.26.0, until then its slots for
+        /// bags and whole pallets and shell racks counted too), how many of those are empty, and the room on its part stacks. What
+        /// belongs to a mission isn't counted, nor its slot (<see cref="NotOurs"/>). False: not counted at all: the sale pile, the bin.
         /// </summary>
-        private static bool RoomOf(Box box, out int free, out int merge)
+        private static bool RoomOf(Box box, out int free, out int total, out int merge)
         {
-            free = merge = 0;
+            free = total = merge = 0;
             if (box.Item.Removed || box.Container?.Inventory == null || IsSalePile(box.Item) || DeconBins.IsBin(box.Item)) { return false; }
             var inv = box.Container.Inventory;
             for (int i = 0; i < inv.Capacity; i++)
             {
+                if (!Ordinary(box.Container, i)) { continue; }
                 var it = inv.GetItemAt(i);
+                if (it != null && NotOurs(it)) { continue; }
+                total++;
                 if (it == null) { free++; }
                 else { merge += inv.HowManyCanBePut(it.Prefab, i, null); }
             }
@@ -62,16 +64,24 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The cabinet's slots are general room the crew can use: not a refill shelf or dock (their slots only top things up),
-        /// not a cold box, not NonInteractable, not burning, and for a bot at home (<paramref name="sample"/>, when there is one)
-        /// open to it (no ID lock it lacks) and out of a radiation source's reach.
+        /// not a cold box, not NonInteractable, not burning, and some bot of ours may open it, out of a radiation source's reach
+        /// (2.26.0: until then one bot's keys stood for everybody's, and the armory behind the guard's was "full" for good).
         /// </summary>
-        private static bool Usable(Box box, Character sample)
+        private static bool Usable(Box box)
         {
             var item = box.Item;
             if (item.NonInteractable || IsRefillerKind(item, false) || IsRefillerKind(item, true) || IsColdBox(item)) { return false; }
             var hull = item.CurrentHull;
             if (hull == null || hull.FireSources.Count > 0) { return false; }
-            return sample == null || (item.HasAccess(sample) && !Hazards.KeepsOut(sample, item.WorldPosition, hull));
+            bool anyone = false;
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.Removed || c.IsDead || !Config.IsManagedBot(c)) { continue; }
+                anyone = true;
+                if (Opens(c, item) && !Hazards.KeepsOut(c, item.WorldPosition, hull)) { return true; }
+            }
+            // No bot to ask: counted as it stands.
+            return !anyone;
         }
 
         /// <summary>A managed bot at home, standing in for the crew's access (null: none).</summary>
@@ -96,27 +106,33 @@ namespace CrewWorkPriorities
             return $"可用空格 {free}/{total}，還差 {need} 格" + (merge > 0 ? $"；同種疊上還放得下 {merge} 件" : "") + (most.Length > 0 ? $"；最多的是 {most}" : "");
         }
 
-        /// <summary>The kind with the most units in the zone's fixed cabinets at the place ("氧氣罐 ×94"); "" when empty.</summary>
+        /// <summary>
+        /// The kind that takes the most of the zone's room at the place ("氧氣罐 ×94"); "" when empty. 2.26.0: by slots, which are what
+        /// is short (100 units in one stack are no hoard), and never what belongs to a mission.
+        /// </summary>
         private static string Hoard(HomePlace place, Zone zone)
         {
             hoard.Clear();
             foreach (var box in boxes.Values)
             {
                 if (box.Mobile || box.Place != place || box.Zone != zone || box.Item.Removed || box.Container?.Inventory == null || IsSalePile(box.Item)) { continue; }
-                foreach (var it in box.Container.Inventory.AllItems)
+                var inv = box.Container.Inventory;
+                for (int i = 0; i < inv.Capacity; i++)
                 {
-                    hoard.TryGetValue(it.Prefab, out int n);
-                    hoard[it.Prefab] = n + 1;
+                    var it = inv.GetItemAt(i);
+                    if (it == null || NotOurs(it) || !Ordinary(box.Container, i)) { continue; }
+                    hoard.TryGetValue(it.Prefab, out var n);
+                    hoard[it.Prefab] = (n.Slots + 1, n.Units + inv.slots[i].Items.Count);
                 }
             }
             ItemPrefab top = null;
-            int most = 0;
+            var most = (Slots: 0, Units: 0);
             foreach (var pair in hoard)
             {
-                if (pair.Value > most) { top = pair.Key; most = pair.Value; }
+                if (pair.Value.CompareTo(most) > 0) { top = pair.Key; most = pair.Value; }
             }
             hoard.Clear();
-            return top == null ? "" : $"{top.Name} ×{most}";
+            return top == null ? "" : $"{top.Name} ×{most.Units}";
         }
 
         /// <summary>

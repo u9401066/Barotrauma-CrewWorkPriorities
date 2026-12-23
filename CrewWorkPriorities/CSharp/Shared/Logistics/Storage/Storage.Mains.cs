@@ -51,18 +51,23 @@ namespace CrewWorkPriorities
             return n;
         }
 
-        /// <summary>The cabinet's empty slots (0 when it is no usable general room: Storage.Capacity.Usable).</summary>
-        private static int FreeSlots(Box box, Character sample) => Usable(box, sample) ? MainEmpty(box) : 0;
+        /// <summary>The cabinet's empty slots (0 when it is no usable general room: Storage.Capacity.Usable, or this bot may not open it).</summary>
+        private static int FreeSlots(Box box, Character sample) => Usable(box) && (sample == null || box.Item.HasAccess(sample)) ? MainEmpty(box) : 0;
 
-        /// <summary>storage-3: the main's own empty slots, whoever may use them (a burning or locked main isn't "full").</summary>
+        /// <summary>
+        /// storage-3: the main's own empty slots, whoever may use them (a burning or locked main isn't "full"). 2.26.0: those for
+        /// ordinary things: with only slots for bags left it is full, and its kinds go to another. A weapon rack or a suit locker,
+        /// which has no others, by all it has.
+        /// </summary>
         private static int MainEmpty(Box box)
         {
             var inv = box.Container?.Inventory;
             if (inv == null) { return 0; }
+            bool any = SingleUse(box.Container);
             int free = 0;
             for (int i = 0; i < inv.Capacity; i++)
             {
-                if (inv.GetItemAt(i) == null) { free++; }
+                if (inv.GetItemAt(i) == null && (any || Ordinary(box.Container, i))) { free++; }
             }
             return free;
         }
