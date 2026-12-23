@@ -13,8 +13,9 @@ namespace CrewWorkPriorities
     /// the defibrillator, the oxygenite and the adrenaline for the crew; the medic took her on and gave up sixteen times in
     /// three minutes, and she died. Now everything asks <see cref="IsUrgent"/>: life-critical (down, out of breath,
     /// critical, dying or passing out within the forecast, Neurotrauma's acute signs), a husk infection that can be cured,
-    /// or the vitality below the kind's own bar; never while paused in a stasis bag. <see cref="UrgencyOf"/> says why, for
-    /// the log ("倒地／缺氧血症 100").
+    /// or the vitality below the kind's own bar; never while paused in a stasis bag, and (2.26.0) not for that bar alone while
+    /// every wound only heals by itself (<see cref="Watch.WatchOnly"/>). <see cref="UrgencyOf"/> says why, for the log
+    /// ("倒地／缺氧血症 100").
     /// </summary>
     internal static partial class Patients
     {
@@ -39,13 +40,28 @@ namespace CrewWorkPriorities
         /// Urgent: not in a stasis bag, and life-critical (<see cref="FirstAidRules.LifeCritical"/>: down, out of breath,
         /// critical, dying or passing out within the forecast, an acute Neurotrauma sign), infected by a husk while the cure
         /// is at hand, or below <see cref="UrgentVitality"/>. The one answer the dispatch, the gate, the retry, the
-        /// passengers' rationing and the reserve of last doses all use.
+        /// passengers' rationing and the reserve of last doses all use. 2.26.0: a player between the critical line and his own
+        /// bar who only has wounds that heal alone (<see cref="HealsAlone"/>) isn't urgent (play 12-23: at 71 % the alarm called
+        /// for a life in danger, while the watch gave him nothing, rightly: he was at 90 % after 46 seconds). Whoever bleeds hard
+        /// or fades is life-critical, which is asked first; nothing the watch asks asks this.
         /// </summary>
         internal static bool IsUrgent(Character c)
         {
             if (c == null || c.Removed || c.IsDead || c.CharacterHealth == null || Triage.Held(c)) { return false; }
-            return FirstAidRules.LifeCritical(c) || Husks.NeedsCure(c) || AIObjectiveRescueAll.GetVitalityFactor(c) < UrgentVitality(c);
+            if (FirstAidRules.LifeCritical(c) || Husks.NeedsCure(c)) { return true; }
+            float vitality = AIObjectiveRescueAll.GetVitalityFactor(c);
+            return vitality < UrgentVitality(c) && !(vitality >= CriticalVitality && HealsAlone(c) && !MedicalKnowledge.NeedsCareNow(c));
         }
+
+        /// <summary>
+        /// 2.26.0: wounds that are being watched and heal by themselves (<see cref="Watch.WatchOnly"/>) are all there is. A serious
+        /// sign beside them, or a hold that wears off, isn't always something to treat now, so the watch alone doesn't see it: a
+        /// scratch never makes such a patient less urgent, and the needle he will need is still "none aboard", not "being watched".
+        /// </summary>
+        internal static bool HealsAlone(Character c) => Watch.WatchOnly(c) && !Triage.Serious(c) && !Triage.WearingOff(c);
+
+        /// <summary>The wounds are left to heal: they heal alone and no life is at stake. What a refusal then says is "being watched".</summary>
+        internal static bool LeftToHeal(Character c) => HealsAlone(c) && !LifeAtStake(c);
 
         /// <summary>Why <see cref="IsUrgent"/> says so ("倒地／缺氧血症 100／生命 38%"), or null when not urgent.</summary>
         internal static string UrgencyOf(Character c)

@@ -73,4 +73,8 @@
   <cwpline.care.bed.call>[player], you [reason]. Lie down on the bed in [room], or stand within about 1.8 m of it in the same room; it's safer.</cwpline.care.bed.call>
   <cwpline.care.need.bed>have [what]</cwpline.care.need.bed>
   <cwpline.care.need.rest>need bed rest</cwpline.care.need.rest>
+  <!-- 2.26.0: an escort with everybody aboard, once a round. [names] the guests ("A, B and 3 others" when many). -->
+  <cwpline.care.guests>We have guests aboard: [names]. If one of them gets hurt, send them to me.</cwpline.care.guests>
+  <!-- 2.26.0: a player's watched wounds got clearly worse since he was told (Watch.Say); [what] up to three of them by name. -->
+  <cwpline.care.mild.again>[player], I'm keeping an eye on your [what]. No medicine for now. If it gets worse I'll come right away.</cwpline.care.mild.again>
 </infotexts>

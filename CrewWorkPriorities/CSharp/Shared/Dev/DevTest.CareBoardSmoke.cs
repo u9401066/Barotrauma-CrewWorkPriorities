@@ -38,14 +38,15 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 醫藥 (j) (2.22.6 recheck 4, r4b-1): with rescueboard on the board never blocks a Treat task, nor a Carry task while
-        /// Carry is on the board; a Blocked one is the owner path's block left from before the switch (null: none).
+        /// Carry is on the board; a Blocked one is the owner path's block left from before the switch (null: none). 2.26.0: an
+        /// advisory one is nobody's to take anyway; its block is the stated reason (Patients.PublishTreat).
         /// </summary>
         private static string StaleCareBlocks()
         {
             var stale = new List<string>();
             foreach (var e in WorkFeed.OfKind(WorkKind.Treat))
             {
-                if (e.State == FeedState.Blocked) { stale.Add($"{e.Offer.Label}：{e.Why}"); }
+                if (e.State == FeedState.Blocked && !e.Offer.Advisory) { stale.Add($"{e.Offer.Label}：{e.Why}"); }
             }
             if (Teamwork.CarryOnBoard)
             {

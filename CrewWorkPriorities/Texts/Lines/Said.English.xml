@@ -1947,10 +1947,10 @@
   <cwptext.95692d2a>nobody did anything</cwptext.95692d2a>
   <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
   <cwptext.1550fcac>We have to bring people back alive on this trip. Take [0] when you go out; do CPR, stop the bleeding and give blood where you find them, then drag them to the sub. [1]</cwptext.1550fcac>
-  <cwptext.29f670a6>We have [0] aboard.</cwptext.29f670a6>
   <cwptext.6df97ce4>No [0] aboard.</cwptext.6df97ce4>
   <cwptext.a79a129c>first aid supplies</cwptext.a79a129c>
   <cwptext.c0c92eaf>[0], if you go out to rescue someone, take [1]. Treat them where you find them, then drag them back. [2]</cwptext.c0c92eaf>
+  <cwptext.f1d352ba>[0] ([1] aboard)</cwptext.f1d352ba>
   <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
   <cwptext.6c547cb1> in [0]</cwptext.6c547cb1>
   <cwptext.914e6256> on a crewmate</cwptext.914e6256>
@@ -2168,6 +2168,7 @@
   <cwptext.ae061a38>nobody can go</cwptext.ae061a38>
   <cwptext.b9212dae>nobody who can leave the sub</cwptext.b9212dae>
   <cwptext.bb2d54d4>the roster doesn't allow it</cwptext.bb2d54d4>
+  <cwptext.ce774768>the wounds are being watched, no medicine for now</cwptext.ce774768>
   <cwptext.dd7f3519>the rules for passengers</cwptext.dd7f3519>
   <cwptext.f17fd2d0>doesn't know anyone is hurt</cwptext.f17fd2d0>
   <cwptext.f7a37421>no medic and no medbay</cwptext.f7a37421>

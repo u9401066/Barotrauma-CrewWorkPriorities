@@ -895,7 +895,9 @@
   <cwp.setting.rounds.players>プレイヤーも回診</cwp.setting.rounds.players>
   <cwp.setting.rounds.players.desc>プレイヤーも回診します。</cwp.setting.rounds.players.desc>
   <cwp.setting.rounds.passengers>乗客も回診</cwp.setting.rounds.passengers>
-  <cwp.setting.rounds.passengers.desc>乗組員の後に、乗客と住人も回診します。</cwp.setting.rounds.passengers.desc>
+  <cwp.setting.rounds.passengers.desc>乗客と住人も回診します。任務で守る人は、元気な乗組員より先です。</cwp.setting.rounds.passengers.desc>
+  <cwp.setting.rounds.alert>警戒中も回診を続ける</cwp.setting.rounds.alert>
+  <cwp.setting.rounds.alert.desc>脅威が見えているだけなら回診を続けます。戦闘、侵入、浸水、火災、損傷対応のときは中断します。</cwp.setting.rounds.alert.desc>
   <cwp.setting.bloodbank.enabled>有効</cwp.setting.bloodbank.enabled>
   <cwp.setting.bloodbank.enabled.desc>医者が採血して、艦内の血液パックを保ちます。</cwp.setting.bloodbank.enabled.desc>
   <cwp.setting.bloodbank.perperson>1人あたりのパック数</cwp.setting.bloodbank.perperson>

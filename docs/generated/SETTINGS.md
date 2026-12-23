@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-769 keys: Feature 321, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
+770 keys: Feature 322, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -320,7 +320,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Resuscitation cpr>` | Feature | true |  | now / 立即 | CPR | CPR | cpr：心跳停止（Neurotrauma）的人，或呼吸停止而沒有通氣（原版氧氣低於 50）的人，倒地時救護的人照原版的方式做 CPR（抓住病人、CPR 動作， Neurotrauma 的 CPR 才會作用），不管原版氧氣多少 |
 | `<Resuscitation lifefirst>` | Feature | true |  | now / 立即 | Life first | 救命優先 | lifefirst：心跳或呼吸停止時，只要拿得到（身上、病人身上、或船上能拿的地方）任何救命品，就只給救命品：治心跳停止、呼吸停止、心室顫動、缺氧血症、 氧氣不足的，以及失血 35 以上時的血袋和輸液 |
 | `<Resuscitation watch>` | Value | 10 | 0–120 | now / 立即 | No-CPR alert after (s) | 多久沒 CPR 就提醒（秒） | watch：倒地或心跳／呼吸停止的人有人在旁邊救，卻連續這麼多秒（預設 10 |
-| `<Resuscitation mission>` | Feature | true |  | now / 立即 | Announce rescue missions | 宣告救援任務 | mission：這一局有要把人活著帶回來的任務（護送、廢棄前哨的人質、NTCS Mission Expansion 的救援任務 ntme_crewrescue）時，開局約 20 秒醫官說一次 出去要帶什麼（依讀到的內容：最好的血袋、治心跳停止的藥、電擊器）、找到人先就地處理再拖回船，以及船上有幾個、缺什麼 |
+| `<Resuscitation mission>` | Feature | true |  | now / 立即 | Announce rescue missions | 宣告救援任務 | mission：這一局有要把人活著帶回來的任務（護送、廢棄前哨的人質、NTCS Mission Expansion 的救援任務 ntme_crewrescue）時，開局約 20 秒醫官說一次 出去要帶什麼（依讀到的內容：最好的血袋、治心跳停止的藥、電擊器 |
 | `<Resuscitation holdguns>` | Feature | true |  | now / 立即 | Medics stay off guns | 醫官不去開砲 | holdguns：醫官正在搶救危急的病人（船員、乘客、居民）時，砲位和職業設定的開砲不會把醫官拉走（搶救中斷後 15 秒內也一樣） |
 | `<Resuscitation runner>` | Feature | true |  | now / 立即 | Runner brings life-savers | 有人送救命品 | runner="true"：救的人留在病人旁邊繼續 CPR，請有空的隊友把救命品送過來（工作板開著時是工作板派的「幫忙拿東西」，沒開或幾秒內沒派人時直接找人 |
 | `<Resuscitation fetchwithin>` | Value | 15 | 0–60 | now / 立即 | Fetch it yourself within (s) | 幾秒內自己去拿 | fetchwithin="15"：自己來回在這麼多秒內，沒人能跑時就自己去（0 到 60）。 |
@@ -347,7 +347,8 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Rounds every>` | Value | 600 | 60–7200 | now / 立即 | Visit again after (s) | 多久後再看（秒） |  |
 | `<Rounds examine>` | Value | 3 | 1–30 | now / 立即 | Examine for (s) | 每人看幾秒 |  |
 | `<Rounds players>` | Feature | true |  | now / 立即 | Visit players | 也看玩家 | players="false" 不看玩家。 |
-| `<Rounds passengers>` | Feature | true |  | now / 立即 | Visit passengers | 也看乘客 | passengers（2.20.7，預設 true）：護送任務的乘客、會治療的居民（dwellers="care"）也巡，船上的先（不分船員乘客，近的先） |
+| `<Rounds passengers>` | Feature | true |  | now / 立即 | Visit passengers | 也看乘客 | passengers（2.20.7，預設 true）：護送任務的乘客、會治療的居民（dwellers="care"）也巡，船上的先 |
+| `<Rounds alert>` | Feature | true |  | now / 立即 | Carry on in an alert | 警戒時繼續巡房 | alert（2.26.0，預設 true）：巡到一半進入警戒（只是看到威脅）照樣巡完，戰鬥、登艦、進水、失火、損管時才停 |
 | `<BloodBank enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | enabled="true"：平時醫官自己抽血補血庫。 |
 | `<BloodBank perperson>` | Value | 2 | 0–10 | now / 立即 | Packs per person | 每人幾袋 |  |
 | `<BloodBank oneg>` | Value | 2 | 0–10 | now / 立即 | O- kept back | 保留幾袋 O- |  |

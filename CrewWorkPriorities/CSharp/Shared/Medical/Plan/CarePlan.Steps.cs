@@ -54,8 +54,9 @@ namespace CrewWorkPriorities
             plan.Life = offer.Class == WorkClass.Life;
             if (!plan.Life) { plan.LifeSince = double.NaN; }
             else if (double.IsNaN(plan.LifeSince)) { plan.LifeSince = now; }
-            // 2.22.9 (§3.8): an offer made advisory for the operation under way isn't a player's (recheck 3, r3b-1: someone at work on it).
-            plan.Advisory = offer.Advisory && !Surgery.HandsOn(plan.Patient);
+            // 2.22.9 (§3.8): an offer made advisory for the operation under way isn't a player's (recheck 3, r3b-1: someone at work on it),
+            // nor (2.26.0) is one that only waits for wounds to heal: its reason is on the feed (Patients.PublishTreat).
+            plan.Advisory = offer.Advisory && !Surgery.HandsOn(plan.Patient) && !Patients.OnlyWatched(plan.Patient);
             plan.Clock = offer.Clock;
             plan.Stake = offer.Stake.Explicit ? offer.Stake : Stakes.Default(offer, 0);
             SlowFacts(plan, now);

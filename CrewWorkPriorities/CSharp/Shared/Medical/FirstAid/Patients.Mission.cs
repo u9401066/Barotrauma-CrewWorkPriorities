@@ -10,8 +10,9 @@ namespace CrewWorkPriorities
     /// who turned terrorist is no passenger any more), abandoned outposts their hostages, and NTCS Mission Expansion's crew
     /// rescue (ntme_crewrescue, a wreck mission) spawns survivors from its "ntme_survivor" NPC and marks them escorted. Such
     /// a patient's treatment is never "kept for the crew" (<see cref="Passengers.Ration"/>): in play a rescued survivor
-    /// still had the anabolic steroids held back while her mission depended on her. <see cref="RescueMission"/> is the
-    /// mission of the round that brings people back alive, for the medic's brief.
+    /// still had the anabolic steroids held back while her mission depended on her. <see cref="RescueAhead"/> is the mission
+    /// of the round with someone still to be brought in alive, for the medic's brief (2.26.0: <see cref="SomeoneAway"/>; an
+    /// escort's people sit in our own boat from the start).
     /// </summary>
     internal static partial class Patients
     {
@@ -68,8 +69,35 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>A mission of the round that brings people back alive: escort, hostages, a crew rescue (null: none).</summary>
-        internal static Mission RescueMission() => Missions().FirstOrDefault(BringsBack);
+        /// <summary>A mission of the round whose people are still to be brought back alive: hostages, a crew rescue, an escort's guest who fell out (null: none).</summary>
+        internal static Mission RescueAhead() => Missions().FirstOrDefault(m => BringsBack(m) && SomeoneAway(m));
+
+        /// <summary>An escort with all its people at home (null: none).</summary>
+        internal static Mission EscortAboard() => Missions().FirstOrDefault(m => m is EscortMission && !SomeoneAway(m));
+
+        /// <summary>
+        /// 2.26.0: someone of the mission is still to be brought in. Vanilla puts an escort's people into the player's boat at the
+        /// start, so there it takes one who fell out; hostages wait in their outpost. Who a crew rescue looks for isn't known
+        /// before the wreck: always. Only for the brief: whose medicine isn't held back goes by <see cref="BringsBack"/>.
+        /// </summary>
+        internal static bool SomeoneAway(Mission m) =>
+            !(m is EscortMission || (m is AbandonedOutpostMission outpost && outpost.requireRescue.Count > 0)) || StillAway(m).Any();
+
+        /// <summary>
+        /// Those of an escort or of an outpost's hostages who are alive and not at home. A guest in a place docked to us isn't
+        /// away either (as vanilla counts them delivered), and one who turned on the crew is no guest any more; one only planned
+        /// to is counted, or the brief would give him away.
+        /// </summary>
+        internal static IEnumerable<Character> StillAway(Mission m)
+        {
+            IEnumerable<Character> people = m switch
+            {
+                EscortMission escort => escort.characters.Where(c => !c.HasTeamChange("terrorist") && c.Submarine?.DockedTo.Any(WorldState.IsCrewSub) != true),
+                AbandonedOutpostMission outpost => outpost.requireRescue,
+                _ => Enumerable.Empty<Character>(),
+            };
+            return people.Where(c => !c.Removed && !c.IsDead && !HomeScope.IsAtHome(c));
+        }
 
         /// <summary>Brings people back alive: an escort, an outpost's hostages, NTCS Mission Expansion's crew rescue, or a mission whose type or tags say rescue.</summary>
         internal static bool BringsBack(Mission m)

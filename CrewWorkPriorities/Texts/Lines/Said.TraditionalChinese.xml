@@ -1947,10 +1947,10 @@
   <cwptext.95692d2a>沒有人處理</cwptext.95692d2a>
   <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
   <cwptext.1550fcac>這趟要把人活著帶回來：出去救人帶[0]，找到人先就地 CPR、止血、輸血，再拖回船。[1]</cwptext.1550fcac>
-  <cwptext.29f670a6>船上有[0]。</cwptext.29f670a6>
   <cwptext.6df97ce4>船上沒有[0]。</cwptext.6df97ce4>
   <cwptext.a79a129c>急救用品</cwptext.a79a129c>
   <cwptext.c0c92eaf>[0]，出去救人的話帶[1]，找到人先就地處理再拖回來。[2]</cwptext.c0c92eaf>
+  <cwptext.f1d352ba>[0]（船上 [1]）</cwptext.f1d352ba>
   <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
   <cwptext.6c547cb1>的[0]</cwptext.6c547cb1>
   <cwptext.914e6256>隊友身上</cwptext.914e6256>
@@ -2168,6 +2168,7 @@
   <cwptext.ae061a38>沒有人能去</cwptext.ae061a38>
   <cwptext.b9212dae>沒有能出艙的人</cwptext.b9212dae>
   <cwptext.bb2d54d4>名冊不讓</cwptext.bb2d54d4>
+  <cwptext.ce774768>傷口在觀察，先不用藥</cwptext.ce774768>
   <cwptext.dd7f3519>乘客規則</cwptext.dd7f3519>
   <cwptext.f17fd2d0>不知道有人受傷</cwptext.f17fd2d0>
   <cwptext.f7a37421>沒有照護者也沒有醫務室</cwptext.f7a37421>

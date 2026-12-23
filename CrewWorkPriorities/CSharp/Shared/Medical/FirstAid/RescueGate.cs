@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
                 {
                     skipped++;
                     // Only what heals by itself (Watch): watched, not "nothing usable" (with the trend and how long it takes).
-                    if (Watch.WatchOnly(patient)) { Note(rescuer, patient, now, $"先觀察：{Watch.Text(patient)}"); }
+                    if (Patients.LeftToHeal(patient)) { Note(rescuer, patient, now, $"先觀察：{Watch.Text(patient)}", watched: true); }
                     else { Note(rescuer, patient, now, MissingHead + across, missing: true); }
                 }
             }
@@ -276,7 +276,7 @@ namespace CrewWorkPriorities
         /// <summary>The reason without its numbers (a strength that drifts isn't a new reason). Checked by cwp:selftest.</summary>
         internal static string NoteKey(string why) => new string((why ?? "").Where(ch => !char.IsDigit(ch)).ToArray());
 
-        private static void Note(Character rescuer, Character patient, double now, string why, bool missing = false)
+        private static void Note(Character rescuer, Character patient, double now, string why, bool missing = false, bool watched = false)
         {
             var key = (rescuer, patient);
             if (noted.TryGetValue(key, out double last) && now - last < NoteEvery) { return; }
@@ -290,7 +290,12 @@ namespace CrewWorkPriorities
             if (notedReason.TryGetValue(said, out double before) && now - before < ReasonEvery) { return; }
             if (notedReason.Count > 256) { notedReason.Clear(); }
             notedReason[said] = now;
-            Log.Line($"[CWP 急救] {rescuer.Name} 不去處理 {(rescuer == patient ? "自己" : patient.Name)}（生命 {AIObjectiveRescueAll.GetVitalityFactor(patient):0}%）：{why}", Color.Orange);
+            string who = rescuer == patient ? "自己" : patient.Name;
+            float vitality = AIObjectiveRescueAll.GetVitalityFactor(patient);
+            // 2.26.0: leaving a small wound to heal is as it should be, no problem for the player to look at. (Each line is written
+            // out in its own call: inspect.ps1 texts follows the words of a reason only a few steps from there.)
+            if (watched) { Log.Detail(LogArea.Medical, $"[CWP 急救] {rescuer.Name} 不去處理 {who}（生命 {vitality:0}%）：{why}", Color.LightBlue); }
+            else { Log.Problem(LogArea.Medical, $"[CWP 急救] {rescuer.Name} 不去處理 {who}（生命 {vitality:0}%）：{why}", Color.Orange); }
         }
 
         public static string Summary() =>

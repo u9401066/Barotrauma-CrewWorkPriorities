@@ -135,9 +135,17 @@ namespace CrewWorkPriorities
         /// 8M-8 (&lt;CareFixes bloodfit&gt;): not a blood pack, or one that fits the patient (BloodTypes.Fit; unknown: O- only).
         /// Review medical-6: with &lt;Medical safeblood&gt; off the bots give any pack, so every pack counts.
         /// </summary>
-        private static bool FitsBlood(Identifier item, Character patient) =>
-            !Fixes.CareBloodFit.On || !MedicalKnowledge.Settings.SafeBlood || !MedicalKnowledge.HasBloodTypes || !MedicalKnowledge.IsBloodPackItem(item) ||
-            BloodTypes.Fit(item, patient) > 0f;
+        private static bool FitsBlood(Identifier item, Character patient) => !TypeCounts(item) || BloodTypes.Fit(item, patient) > 0f;
+
+        /// <summary>
+        /// 2.26.0: the same rule for someone who isn't here (the rescue brief, Resuscitation.TakeAlong): by the known type of the
+        /// one to be brought back, or null when it isn't known or they are several (O- only).
+        /// </summary>
+        internal static bool FitsBloodType(Identifier item, string type) => !TypeCounts(item) || BloodTypes.FitFor(item, type) > 0f;
+
+        /// <summary>The item is a blood pack and the crew minds the types.</summary>
+        private static bool TypeCounts(Identifier item) =>
+            Fixes.CareBloodFit.On && MedicalKnowledge.Settings.SafeBlood && MedicalKnowledge.HasBloodTypes && MedicalKnowledge.IsBloodPackItem(item);
 
         /// <summary>The words of a remedy within reach that is not usable now: with bloodfit the threshold it waits for, else the finding's.</summary>
         private static string NotNowWords(Identifier item, MedicalKnowledge.Finding f, Character patient) =>

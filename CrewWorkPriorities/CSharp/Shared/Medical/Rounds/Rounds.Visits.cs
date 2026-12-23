@@ -116,7 +116,22 @@ namespace CrewWorkPriorities
             NextTarget(r, now);
         }
 
-        /// <summary>The nearest of those left becomes the target (<see cref="Next"/>), the sub's first; with nobody left the round is over.</summary>
+        /// <summary>Below this vitality somebody is looked at before the healthy ones.</summary>
+        private const float HurtBelow = 95f;
+
+        /// <summary>
+        /// 2.26.0: how much somebody needs the look (0 first): hurt (a wound being watched, vitality below <see cref="HurtBelow"/>,
+        /// or hit since the last visit), then who a mission needs alive, then the rest. A round is often cut short: play 12-23 saw
+        /// 3 of 13, none of them hurt, while the guests and the player who had been wounded waited.
+        /// </summary>
+        private static int Need(Character c)
+        {
+            if (Watch.Any(c) || AIObjectiveRescueAll.GetVitalityFactor(c) < HurtBelow) { return 0; }
+            if (InjuryLog.LastHitBy(c, out _, out double hit) && (!visited.TryGetValue(c, out var last) || hit > last.At)) { return 0; }
+            return Patients.MissionCritical(c) ? 1 : 2;
+        }
+
+        /// <summary>Of those left in the sub (then in our station) the ones who need it most, the nearest of them, become the target (<see cref="Need"/>, <see cref="Next"/>); with nobody left the round is over.</summary>
         private static void NextTarget(Round r, double now)
         {
             var medic = r.Medic;
@@ -126,8 +141,8 @@ namespace CrewWorkPriorities
                 r.Due.Remove(gone);
                 if (gone != medic && !gone.Removed && !gone.IsDead) { r.Missed.Add((gone.Name, Triage.Held(gone) ? "在停滯袋裡" : "不在船上了")); }
             }
-            // The sub's people first (crew and passengers alike, nearest first); those in our station (while it is home) after them (2.20.6).
-            var pool = HomeScope.SubFirst(r.Due, c => HomeScope.PlaceOf(c.Submarine));
+            // The sub's people first (crew and passengers alike); those in our station (while it is home) after them (2.20.6).
+            var pool = HomeScope.SubFirst(r.Due, c => HomeScope.PlaceOf(c.Submarine)).GroupBy(Need).OrderBy(g => g.Key).FirstOrDefault()?.ToList() ?? new List<Character>();
             int next = Next(pool.Select(c => ((int)c.ID, c.WorldPosition.X - medic.WorldPosition.X, c.WorldPosition.Y - medic.WorldPosition.Y)).ToList());
             r.Target = next < 0 ? null : pool[next];
             r.Spent = 0.0;

@@ -12,8 +12,8 @@ namespace CrewWorkPriorities
     /// patient already, so organ damage nothing aboard treats, an infection or internal bleeding that needs surgery was
     /// named to nobody until it was a crisis. Now, in quiet times (<see cref="Busy"/>), the crew's caregiver (the medic,
     /// or the acting medic) makes a round: everyone aboard our sub it hasn't visited for <see cref="Settings.Every"/>
-    /// seconds, nearest first (<see cref="AIObjectiveRounds"/> walks up and looks for <see cref="Settings.Examine"/>
-    /// seconds). A look with a charged scanner is an exam like the one made in passing (<see cref="Surgery.ExamineBy"/>:
+    /// seconds, the hurt first (2.26.0, <see cref="Need"/>), else nearest first (<see cref="AIObjectiveRounds"/> walks up and
+    /// looks for <see cref="Settings.Examine"/> seconds). A look with a charged scanner is an exam like the one made in passing (<see cref="Surgery.ExamineBy"/>:
     /// the beds, the operations and the report then know what only a scanner shows); without one it is a look at what
     /// shows anyway, and the log says so. What is found is said by the diagnosis line (<see cref="MedBrief.Examine"/>);
     /// a healthy crewmate costs no radio line. Anything more urgent interrupts (the objective ranks
@@ -40,8 +40,10 @@ namespace CrewWorkPriorities
             public static float Examine = 3f;
             /// <summary>Players are visited too (false: bots only).</summary>
             public static bool Players = true;
-            /// <summary>2.20.7: the passengers and the dwellers the crew treats are visited too, after the sub's crew (false: the crew only).</summary>
+            /// <summary>2.20.7: the passengers and the dwellers the crew treats are visited too (false: the crew only).</summary>
             public static bool Passengers = true;
+            /// <summary>2.26.0: a round under way goes on in an alert (false: only while the ship is calm, 2.25.2).</summary>
+            public static bool Alert = true;
 
             public static void Load(SectionReader r)
             {
@@ -51,6 +53,7 @@ namespace CrewWorkPriorities
                 Examine = r.Float("examine", 3f, 1f, 30f);
                 Players = r.Bool("players", true);
                 Passengers = r.Bool("passengers", true);
+                Alert = r.Bool("alert", true);
             }
         }
 

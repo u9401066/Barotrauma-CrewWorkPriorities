@@ -144,11 +144,9 @@
   <!-- Medical/FirstAid/Resuscitation.Cpr.cs -->
   <cwplog.d877e9fa>[0] 替 [1] 拿东西没拿到（[2]）：[3] 秒内只用身上的，其余时间 CPR</cwplog.d877e9fa>
   <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
-  <cwplog.01758931>没有认得的急救用品</cwplog.01758931>
   <cwplog.256398fe>｜缺：[0]</cwplog.256398fe>
-  <cwplog.29be49de>｜[0] 说</cwplog.29be49de>
-  <cwplog.5164840c>任务“[0]”要把人活着带回来[1] → 带 [2]；找到人先就地处理（CPR、止血、输血）再拖回船｜船上：[3][4][5]</cwplog.5164840c>
   <cwplog.ad4e19b1>，[0] 出去了</cwplog.ad4e19b1>
+  <cwplog.e3a447c7>任务“[0]”要把人活着带回来[1] → 带 [2]；找到人先就地处理（CPR、止血、输血）再拖回船[3]｜[4] 说</cwplog.e3a447c7>
   <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
   <cwplog.274bf0e2>，船上没有别人</cwplog.274bf0e2>
   <cwplog.30553611>，在码头另一侧</cwplog.30553611>

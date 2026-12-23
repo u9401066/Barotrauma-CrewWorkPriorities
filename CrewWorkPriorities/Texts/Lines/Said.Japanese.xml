@@ -1947,10 +1947,10 @@
   <cwptext.95692d2a>誰も処置していない</cwptext.95692d2a>
   <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
   <cwptext.1550fcac>今回は人を生きて連れ帰る必要があります。救助に出るときは[0]を持ち、見つけたらまずその場で心肺蘇生、止血、輸血をして、それから艦まで引きずってください。[1]</cwptext.1550fcac>
-  <cwptext.29f670a6>艦内に[0]があります。</cwptext.29f670a6>
   <cwptext.6df97ce4>艦内に[0]がありません。</cwptext.6df97ce4>
   <cwptext.a79a129c>応急処置用品</cwptext.a79a129c>
   <cwptext.c0c92eaf>[0]、救助に出るなら[1]を持って行ってください。見つけたらまずその場で処置し、それから引きずって戻ってください。[2]</cwptext.c0c92eaf>
+  <cwptext.f1d352ba>[0]（艦内に[1]）</cwptext.f1d352ba>
   <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
   <cwptext.6c547cb1>の[0]</cwptext.6c547cb1>
   <cwptext.914e6256>仲間の持ち物</cwptext.914e6256>
@@ -2168,6 +2168,7 @@
   <cwptext.ae061a38>行ける人がいない</cwptext.ae061a38>
   <cwptext.b9212dae>艦外に出られる人がいない</cwptext.b9212dae>
   <cwptext.bb2d54d4>名簿で許可されていない</cwptext.bb2d54d4>
+  <cwptext.ce774768>傷は様子見中で、薬はまだ使わない</cwptext.ce774768>
   <cwptext.dd7f3519>乗客に関する規則</cwptext.dd7f3519>
   <cwptext.f17fd2d0>負傷者がいることを知らない</cwptext.f17fd2d0>
   <cwptext.f7a37421>医者も医務室もない</cwptext.f7a37421>

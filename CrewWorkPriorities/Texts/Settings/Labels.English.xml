@@ -895,7 +895,9 @@
   <cwp.setting.rounds.players>Visit players</cwp.setting.rounds.players>
   <cwp.setting.rounds.players.desc>Players are visited too.</cwp.setting.rounds.players.desc>
   <cwp.setting.rounds.passengers>Visit passengers</cwp.setting.rounds.passengers>
-  <cwp.setting.rounds.passengers.desc>Passengers and residents are visited after the crew.</cwp.setting.rounds.passengers.desc>
+  <cwp.setting.rounds.passengers.desc>Passengers and residents are visited too; those a mission needs alive come before healthy crewmates.</cwp.setting.rounds.passengers.desc>
+  <cwp.setting.rounds.alert>Carry on in an alert</cwp.setting.rounds.alert>
+  <cwp.setting.rounds.alert.desc>A round under way goes on when a threat is only in sight; it stops for a fight, boarders, flooding, fire or damage control.</cwp.setting.rounds.alert.desc>
   <cwp.setting.bloodbank.enabled>Enabled</cwp.setting.bloodbank.enabled>
   <cwp.setting.bloodbank.enabled.desc>The medic draws blood to keep packs aboard.</cwp.setting.bloodbank.enabled.desc>
   <cwp.setting.bloodbank.perperson>Packs per person</cwp.setting.bloodbank.perperson>

@@ -895,7 +895,9 @@
   <cwp.setting.rounds.players>Навещать игроков</cwp.setting.rounds.players>
   <cwp.setting.rounds.players.desc>Игроков тоже навещают.</cwp.setting.rounds.players.desc>
   <cwp.setting.rounds.passengers>Навещать пассажиров</cwp.setting.rounds.passengers>
-  <cwp.setting.rounds.passengers.desc>Пассажиров и жителей навещают после команды.</cwp.setting.rounds.passengers.desc>
+  <cwp.setting.rounds.passengers.desc>Пассажиров и жителей тоже навещают; тех, кто нужен живым для задания, раньше здоровых товарищей.</cwp.setting.rounds.passengers.desc>
+  <cwp.setting.rounds.alert>Продолжать при тревоге</cwp.setting.rounds.alert>
+  <cwp.setting.rounds.alert.desc>Начатый обход идёт дальше, пока угроза только замечена; его останавливают бой, абордаж, затопление, пожар и борьба за живучесть.</cwp.setting.rounds.alert.desc>
   <cwp.setting.bloodbank.enabled>Включено</cwp.setting.bloodbank.enabled>
   <cwp.setting.bloodbank.enabled.desc>Медик берет кровь, чтобы на борту был запас.</cwp.setting.bloodbank.enabled.desc>
   <cwp.setting.bloodbank.perperson>Пакетов на человека</cwp.setting.bloodbank.perperson>

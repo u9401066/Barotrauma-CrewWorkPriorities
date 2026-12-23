@@ -1,8 +1,8 @@
 // 2.22.6 K3 (SPEC-2.22.6 §3.5, §4.3, P7; contract C0). With the board's jobs on, the ward round is
 // one Rest BoardJob (Sub = ErrandSource.WardRound 26, Target = the main sub; Upkeep class, 10 points: the default stake of its
 // class) published only while the ship is calm (ShipUnrest: ShipMode.Calm; the old flags with <MachineFixes shipmode> off,
-// through the App's hook) and the interval since the last round is over. The 2.22.5 caregiver rules are the appraisal
-// (a caregiver of ours at home, fit, no player order, no patient it could treat, no medical job of its own, no fresh standby,
+// through the App's hook), the interval since the last round is over and (2.26.0) someone is due. The 2.22.5 caregiver rules are
+// the appraisal (a caregiver of ours at home, fit, no player order, no patient it could treat, no medical job of its own, no fresh standby,
 // MayStart's chore and scanner graces, someone due) and its preference order is seconds (aboard the sub, a working scanner, a
 // real medic: APPROX A57). The grant starts the round with the lease's bot; the existing AIObjectiveRounds is made by the
 // actuator; the round's own step goes on with it (Rounds.Step) and its close ends the lease. 2.22.9 (D1): the 2.22.5 own pick
@@ -25,9 +25,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The App's answer for the ship part of the busy test (null: calm): ShipMode.Calm while the ship mode is live, the old
-        /// flags otherwise (App/ShipSignalSource, where lint R29 keeps them). Unset: the ship mode's own calm.
+        /// flags otherwise (App/ShipSignalSource, where lint R29 keeps them). True: for a round under way, which carries on in an
+        /// alert (2.26.0). Unset: the ship mode's own calm.
         /// </summary>
-        internal static Func<string> Unrest;
+        internal static Func<bool, string> Unrest;
 
         /// <summary>The round goes through the board: the board's jobs on (2.22.9, D1: off or isolated, no CWP round: vanilla).</summary>
         private static bool OnBoard => BoardJobs.On;
@@ -42,8 +43,8 @@ namespace CrewWorkPriorities
         /// <summary>Per caregiver: how many are due for its round, read at most once a second.</summary>
         private static Dictionary<Character, (double At, int Count)> dueCount => Mine.dueCount;
 
-        /// <summary>The ship part of the busy test: null when calm (P7), else why not.</summary>
-        private static string ShipUnrest() => Unrest != null ? Unrest() : ShipMode.Calm ? null : "船上不平靜";
+        /// <summary>The ship part of the busy test: null when calm (P7) or, with &lt;Rounds alert&gt; and a round under way, when nothing worse than an alert is on; else why not.</summary>
+        private static string ShipUnrest() => Unrest != null ? Unrest(Settings.Alert && round != null) : ShipMode.Calm ? null : "船上不平靜";
 
         /// <summary>Once a second from the board jobs' sources: the round's job while one may start, or while the granted one runs.</summary>
         internal static void Publish(double now)
@@ -54,8 +55,22 @@ namespace CrewWorkPriorities
                 if (roundLease != null && roundLease.Live) { PublishJob(); }
                 return;
             }
-            if (ShipUnrest() != null || now - lastStart < Settings.Interval) { return; }
+            if (ShipUnrest() != null || now - lastStart < Settings.Interval || !AnyDue(now)) { return; }
             PublishJob();
+        }
+
+        /// <summary>
+        /// 2.26.0: someone is due for a caregiver of ours at home (one who is busy counts too: then it really is work left lying).
+        /// Play 12-23 offered a round with nobody due for five minutes: "nobody does it", and in the end the medic, who alone can,
+        /// joked that nobody wanted it.
+        /// </summary>
+        private static bool AnyDue(double now)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (Config.IsManagedBot(c) && !c.IsDead && WorldState.IsCaregiver(c) && HomeScope.IsHome(c.Submarine) && DueCount(c, now) > 0) { return true; }
+            }
+            return false;
         }
 
         /// <summary>The round's offer this second (Upkeep, 10 points: Rest by its class's default stake; far work: it walks everywhere).</summary>
