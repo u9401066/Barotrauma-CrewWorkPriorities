@@ -204,7 +204,7 @@ namespace CrewWorkPriorities
                     Speech.Say(caller, Talk.Alert, Topic.Escort, Lines.Get("water.ask", "[charge]被[n]個敵人圍住，請求支援！", ("charge", charge.DisplayName), ("n", foeCount.ToString())),
                         $"cwpreinforceask{charge.ID}", null, Speech.LifeWarning, 30f, crew: true);
                 }
-                Speech.Say(bot, Talk.Report, Topic.Escort, Lines.Get("water.go", "收到，我帶武器出去支援[charge]！", ("charge", charge.DisplayName)), $"cwpreinforce{bot.ID}", 30f, fresh: true);
+                Speech.Say(bot, Talk.Report, Topic.Escort, Lines.Get("water.go", "我帶武器出去支援[charge]！", ("charge", charge.DisplayName)), $"cwpreinforce{charge.ID}", 30f, crew: true, fresh: true);
                 FiringLanes.Announce(bot, charge);
             }
             partyFoes.Clear();

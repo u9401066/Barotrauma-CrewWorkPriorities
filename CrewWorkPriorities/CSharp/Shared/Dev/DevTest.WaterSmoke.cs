@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     internal static partial class DevTest
     {
         /// <summary>The water lines' ids (§9).</summary>
-        private static readonly string[] WaterLineIds = { "water.ask", "water.go", "water.nobody" };
+        private static readonly string[] WaterLineIds = { "water.ask", "water.go", "water.off", "water.nobody" };
         /// <summary>A Boarding water lease younger than this is not asked for its objective (granted and bound in one call; margin).</summary>
         private const double WaterLeaseSettle = 3.0;
 
@@ -52,7 +52,7 @@ namespace CrewWorkPriorities
                     if (!Lines.HasIn(id, language) || text.Contains('[')) { missing.Add($"{language}：{id}"); }
                 }
             }
-            Check("開放水域台詞：求援、出發、派不出人三句在三種語言都有", missing.Count == 0, string.Join("、", missing));
+            Check("開放水域台詞：求援、出發、不用去了、派不出人四句在每種語言都有", missing.Count == 0, string.Join("、", missing));
         }
 
         /// <summary>

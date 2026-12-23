@@ -29,6 +29,8 @@ namespace CrewWorkPriorities
                 public bool Need;
             }
 
+            /// <summary>Scratch: the threats of the party member in the most trouble.</summary>
+            private static List<Character> foes => Mine.foes;
             /// <summary>Scratch: the players up out there this second.</summary>
             private static readonly List<Character> awake = new List<Character>();
             /// <summary>The members of each party of two or more, by member id (this tick): the first one carries the offers.</summary>
@@ -82,13 +84,16 @@ namespace CrewWorkPriorities
                 foreach (var c in party)
                 {
                     var r = ReadOf(c, reinforce, now);
-                    if (at == null || (r.Need && !worst.Need) || (r.Need == worst.Need && r.QRaw > worst.QRaw)) { (at, worst) = (c, r); }
+                    if (at != null && (!r.Need || worst.Need) && (r.Need != worst.Need || r.QRaw <= worst.QRaw)) { continue; }
+                    (at, worst) = (c, r);
+                    foes.Clear();
+                    foes.AddRange(seen);
                 }
                 for (int i = party.Count - 1; i > 0; i--)
                 {
                     var c = party[i];
                     if (!HeldFor(c) || !covers.TryGetValue(c.ID, out var cover) || cover.Episode == null) { continue; }
-                    if (worst.Need) { cover.Episode.LastNeed = now; }
+                    if (worst.Need) { cover.Episode.Needed(now, foes); }
                     var r = ReadOf(c, reinforce, now);
                     r.Need = false;
                     Offer(c, r, hands, false, stay, now);
@@ -107,16 +112,45 @@ namespace CrewWorkPriorities
                 return r;
             }
 
-            /// <summary>The charge's offers: published while he needs hands, held for a while after (no flap at the range's edge), else none.</summary>
+            /// <summary>
+            /// The charge's offers: published while he needs hands, held for a while after (no flap at the range's edge), else none. B10
+            /// (2.26.0): nothing is held once everything that made him need them is dead: on 12-23 two bots took their gear for a
+            /// shark that died 0.7 s after the grant, and were called off after 10 s.
+            /// </summary>
             private static void Offer(Character c, Reading r, int hands, bool fetch, string stay, double now)
             {
                 covers.TryGetValue(c.ID, out var cover);
-                bool hold = cover?.Episode != null && HeldFor(c) && now - cover.Episode.LastNeed < HoldNeed;
-                if (!r.Need && !hold) { return; }
+                bool over = !r.Need && cover?.Episode != null && cover.Episode.Over;
+                bool hold = cover?.Episode != null && HeldFor(c) && !over && now - cover.Episode.LastNeed < HoldNeed;
+                if (!r.Need && !hold)
+                {
+                    if (over) { CallOff(c, cover); }
+                    return;
+                }
                 float q = r.Need ? Math.Clamp(r.QRaw, MinQ, MaxQ) : cover.Episode.Q;
                 if (Players.Helpless(c) || r.MateDown) { q = Math.Max(q, DownedQ); }
                 // 2.22.6.1 H6 (boardwater): at an enemy vessel already contained, the stay window neither blocks nor recalls.
                 Publish(c, cover, q, r.QRaw, r.Threats, r.Need, Math.Max(1, hands), fetch, StayWaived(c) ? null : stay, now);
+            }
+
+            /// <summary>
+            /// B10: the cover ends (the sweep of this tick lets its holders go) before anybody has left the sub: the first of them says that
+            /// they stay in, if they had said that they were coming (<see cref="Episode.Said"/>). With one of them out there he sees them come.
+            /// </summary>
+            private static void CallOff(Character c, Cover cover)
+            {
+                if (!cover.Episode.Said) { return; }
+                cover.Episode.Said = false;
+                Character voice = null;
+                for (int i = 1; i <= cover.Hands; i++)
+                {
+                    var bot = Leases.Holder(KeyOf(c, i))?.Bot;
+                    if (bot == null) { continue; }
+                    if (Escort.IsAway(bot)) { return; }
+                    voice ??= bot;
+                }
+                if (voice == null) { return; }
+                Speech.Say(voice, Talk.Report, Topic.Escort, Lines.Get("water.off", "[charge]，危險過了，我們先不出去。", ("charge", Who(c))), $"cwpwateroff{c.ID}", 30f, crew: true, fresh: true);
             }
 
             /// <summary>

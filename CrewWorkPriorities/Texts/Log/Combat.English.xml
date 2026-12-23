@@ -92,6 +92,7 @@
   <!-- Combat/Boarding/Extract.cs -->
   <cwplog.52438d07>[0] is back from the enemy sub [1]</cwplog.52438d07>
   <!-- Combat/Boarding/RescueFight.cs -->
+  <cwplog.a4285aea>[0]: [1] is in [2], and so is [3] → clear the intruders first</cwplog.a4285aea>
   <cwplog.bbdedaee>[0]: [1] is next to [2] ([3]) → clear the intruders first, then let someone in to help</cwplog.bbdedaee>
   <!-- Combat/CloseCombat/CloseCombat.Discipline.cs -->
   <cwplog.727ab81a>[0] holds fire ([1], [2] m): [3]% chance to hit (spread ±[4]°, weapons skill [5]), waiting for it to come closer</cwplog.727ab81a>
@@ -108,6 +109,8 @@
   <cwplog.8adac245>within the blast</cwplog.8adac245>
   <cwplog.b3990b81>in the line of fire (people in the room, so strictly)</cwplog.b3990b81>
   <cwplog.c2b142a5>in the line of fire</cwplog.c2b142a5>
+  <!-- Combat/CloseCombat/CloseCombat.Guests.cs -->
+  <cwplog.4374c046>firing</cwplog.4374c046>
   <!-- Combat/CloseCombat/CloseCombat.Shooters.cs -->
   <cwplog.02dbbbb7>just hit a crewmate, holds fire for [0] s</cwplog.02dbbbb7>
   <cwplog.9a06d0d7>[0] are shooting already (at most [1] at the same target inside the sub)</cwplog.9a06d0d7>
@@ -115,7 +118,6 @@
   <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
   <cwplog.d5725f15>someone</cwplog.d5725f15>
   <!-- Combat/CloseCombat/CloseCombat.cs -->
-  <cwplog.4374c046>firing</cwplog.4374c046>
   <cwplog.6c252d10>swinging</cwplog.6c252d10>
   <cwplog.b17ebb02>close combat and lines of fire</cwplog.b17ebb02>
   <cwplog.bd781f40>[0] stops [1] ([2]): [3] [4]</cwplog.bd781f40>

@@ -92,6 +92,7 @@
   <!-- Combat/Boarding/Extract.cs -->
   <cwplog.52438d07>[0] 从敌船 [1] 救回来了</cwplog.52438d07>
   <!-- Combat/Boarding/RescueFight.cs -->
+  <cwplog.a4285aea>[0]：[1] 进了[2]，[3] 在里面 → 先清除入侵者</cwplog.a4285aea>
   <cwplog.bbdedaee>[0]：[1] 在 [2] 身边（[3]）→ 先清除入侵者，再让人进去救</cwplog.bbdedaee>
   <!-- Combat/CloseCombat/CloseCombat.Discipline.cs -->
   <cwplog.727ab81a>[0] 先不开火（[1]，[2] 米）：打得中的机会 [3]%（散布 ±[4]°、武器技能 [5]），等牠近一点</cwplog.727ab81a>
@@ -108,6 +109,8 @@
   <cwplog.8adac245>在爆炸范围内</cwplog.8adac245>
   <cwplog.b3990b81>在射线上（房间里人多，从严）</cwplog.b3990b81>
   <cwplog.c2b142a5>在射线上</cwplog.c2b142a5>
+  <!-- Combat/CloseCombat/CloseCombat.Guests.cs -->
+  <cwplog.4374c046>开火</cwplog.4374c046>
   <!-- Combat/CloseCombat/CloseCombat.Shooters.cs -->
   <cwplog.02dbbbb7>刚误伤过队友，先停火 [0] 秒</cwplog.02dbbbb7>
   <cwplog.9a06d0d7>已经有 [0] 人在打（同一只在船内最多 [1] 个射手）</cwplog.9a06d0d7>
@@ -115,7 +118,6 @@
   <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
   <cwplog.d5725f15>有人</cwplog.d5725f15>
   <!-- Combat/CloseCombat/CloseCombat.cs -->
-  <cwplog.4374c046>开火</cwplog.4374c046>
   <cwplog.6c252d10>挥击</cwplog.6c252d10>
   <cwplog.b17ebb02>近身战与射线</cwplog.b17ebb02>
   <cwplog.bd781f40>[0] 暂停[1]（[2]）：[3] [4]</cwplog.bd781f40>

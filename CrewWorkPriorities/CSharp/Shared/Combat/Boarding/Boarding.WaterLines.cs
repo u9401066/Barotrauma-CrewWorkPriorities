@@ -1,4 +1,4 @@
-// 2.22.5 K1 (SPEC-2.22.5 §3.1, §10.1): the water publisher's spells, lines and counts. The grant line and water.go, the
+// 2.22.5 K1 (SPEC-2.22.5 §3.1, §10.1): the water publisher's lines and counts. The grant line and water.go, the
 // dead-letter line (once per 30 s per charge) and water.nobody (Life, key water:<charge>, once per 60 s, after 5 s of dead
 // letter; not for the StayInside reason within 30 s of the window opening, when the enemy-vessel line already said "stay
 // inside": APPROX, the window's opening stands for that line), water.ask by an escort out with the charge, the take-over of a
@@ -10,43 +10,12 @@ using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The Boarding kind's water publisher: its spells, its lines, its counts.</summary>
+    /// <summary>The Boarding kind's water publisher: its lines and its counts.</summary>
     internal static partial class Boarding
     {
         /// <summary>The water publisher's lines and counts (2.22.5 §10).</summary>
         internal static partial class Water
         {
-            /// <summary>One charge's spell of needing help (from the first offer until its cover is dropped).</summary>
-            internal sealed class Episode
-            {
-                /// <summary>Game seconds the spell began.</summary>
-                public double Since;
-                /// <summary>Game seconds the rule last asked for help (q_raw &gt; 0, or down with a threat near).</summary>
-                public double LastNeed;
-                /// <summary>The offers' q now.</summary>
-                public float Q;
-                /// <summary>q_raw at the last reading (Σ weights − BoardThreat × fighters).</summary>
-                public float QRaw;
-                /// <summary>Threats near at the last reading.</summary>
-                public int Threats;
-                /// <summary>Someone was granted in this spell (counted once in <see cref="Covered"/>).</summary>
-                public bool Granted;
-                /// <summary>A dead letter is open now (counted once per run of it in <see cref="DeadLetters"/>).</summary>
-                public bool Dead;
-                /// <summary>water.ask was said (once per spell).</summary>
-                public bool Asked;
-                /// <summary>Game seconds of the last dead-letter journal line.</summary>
-                public double DeadNoted = double.NegativeInfinity;
-                /// <summary>Game seconds water.nobody was last said.</summary>
-                public double NobodySaid = double.NegativeInfinity;
-                /// <summary>The turret-lane hold at the last reading (FiringLanes.RescueHold; null: none).</summary>
-                public string Lane;
-                /// <summary>Game seconds of the last lane reading.</summary>
-                public double LaneAt = double.NegativeInfinity;
-                /// <summary>Where the charge was when the offers were last published (the self-check's (d)).</summary>
-                public Place Place = Place.Water;
-            }
-
             /// <summary>The rule's last reading of a charge (the shadow's comparison).</summary>
             private readonly struct Note
             {
@@ -315,8 +284,8 @@ namespace CrewWorkPriorities
             }
 
             /// <summary>
-            /// A water cover's grant (after Executor.Bind): counted once per spell, the journal line with the threats, q, the
-            /// rescuer's own risk and the cap (§10.1), and water.go.
+            /// A water cover's grant (after Executor.Bind): counted once per spell, the journal line with the threats, q, the rescuer's
+            /// own risk and the cap (§10.1), and water.go (B10: once per cover, and no "roger": nobody ordered it).
             /// </summary>
             internal static void Granted(BoardLease lease, Cover cover)
             {
@@ -332,10 +301,10 @@ namespace CrewWorkPriorities
                 float risk = RiskNow(lease);
                 var stake = lease.Offer.Stake;
                 float cap = Risk.Cap(WorkClass.Life, stake.Lives * stake.Q, Weights.Default);
-                Journal.Note(Tag, $"{charge.Name} {PlaceWords(charge)}（敵人：{ThreatWords(charge)}，q {stake.Q:0.00}）→ {bot.Name} 跟出去（自身風險 {risk:0.00}，上限 {cap:0.00}）", always: true);
-                Speech.Say(bot, Talk.Report, Topic.Escort, cover.Fetch ? Lines.Get("water.fetch", "[charge]倒在外面，我去把人帶回來！", ("charge", charge.DisplayName))
-                    : Lines.Get("water.go", "收到，我帶武器出去支援[charge]！", ("charge", Who(charge))),
-                    $"cwpreinforce{bot.ID}", null, stake, 30f, fresh: true);
+                Journal.Note(Tag, $"{charge.Name} {PlaceWords(charge)}（敵人：{ThreatWords(ep)}，q {stake.Q:0.00}）→ {bot.Name} 跟出去（自身風險 {risk:0.00}，上限 {cap:0.00}）", always: true);
+                bool said = Speech.Say(bot, Talk.Report, Topic.Escort, cover.Fetch ? Lines.Get("water.fetch", "[charge]倒在外面，我去把人帶回來！", ("charge", charge.DisplayName))
+                    : Lines.Get("water.go", "我帶武器出去支援[charge]！", ("charge", Who(charge))), $"cwpreinforce{charge.ID}", null, stake, 30f, crew: true, fresh: true);
+                if (said && ep != null) { ep.Said = true; }
             }
 
             /// <summary>
@@ -348,22 +317,20 @@ namespace CrewWorkPriorities
                 return why == HazardMap.BarredOutside;
             }
 
-            /// <summary>"2 隻 Crawler、1 人" (the cached threats within waterrange of the charge, up to 3 kinds).</summary>
-            private static string ThreatWords(Character charge)
+            /// <summary>"2 隻 Crawler、1 人" (the threats he needs help against, up to 3 kinds; "沒有": he only has to be fetched).</summary>
+            private static string ThreatWords(Episode ep)
             {
                 names.Clear();
-                float range = Fixes.WaterRange.Value * PixelsPerMetre;
-                float range2 = range * range;
-                for (int i = 0; i < threats.Count; i++)
+                for (int i = 0; i < (ep?.Near.Count ?? 0); i++)
                 {
-                    if (Vector2.DistanceSquared(where[i], charge.WorldPosition) > range2) { continue; }
-                    string name = threats[i].IsHuman ? "人" : threats[i].DisplayName;
+                    var threat = ep.Near[i];
+                    string name = threat.IsHuman ? "人" : threat.DisplayName;
                     int at = -1;
                     for (int k = 0; k < names.Count; k++) { if (names[k].Name == name) { at = k; break; } }
                     if (at >= 0) { names[at] = (name, names[at].Count + 1); }
                     else { names.Add((name, 1)); }
                 }
-                if (names.Count == 0) { return "—"; }
+                if (names.Count == 0) { return "沒有"; }
                 var text = new System.Text.StringBuilder();
                 for (int k = 0; k < names.Count && k < 3; k++)
                 {

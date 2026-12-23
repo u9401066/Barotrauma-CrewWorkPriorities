@@ -7,7 +7,8 @@
   <cwpline.vessel.retreat>It's too dangerous here, I'm heading back to our sub.</cwpline.vessel.retreat>
   <!-- 2.22.5 (C0 for K1, SPEC-2.22.5 §9): open-water backup. -->
   <cwpline.water.ask>[charge] is surrounded by [n] hostiles, we need backup!</cwpline.water.ask>
-  <cwpline.water.go>On it, heading out armed to back up [charge]!</cwpline.water.go>
+  <cwpline.water.go>Heading out armed to back up [charge]!</cwpline.water.go>
+  <cwpline.water.off>[charge], it's dealt with. We're staying aboard.</cwpline.water.off>
   <cwpline.water.nobody>[player], nobody aboard can come out to you ([why]). Fall back to the sub!</cwpline.water.nobody>
   <cwpline.water.why.stay>the stay-inside window: enemy turrets in range</cwpline.water.why.stay>
   <!-- 2.22.10 (C0, SPEC-2.22.10 §9): the open-water backup reasons as ids (K2 replaces the free-text why). -->
