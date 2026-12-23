@@ -425,7 +425,9 @@ order and a kind that is off.
   `Cause` is kept), so owners (fire team, dispatch, doors, Treat, errands) penalise only `EndCauses.Penalised` causes
   (no-show, stalled, failed). Presence is the owner's test plus vanilla's objective events (`ObjectiveWatch`, which only
   writes fields), the arrival watchdog and the absence budget; a holder handed over for being stuck isn't given the same
-  work for 30 s while someone else can do it.
+  work for 30 s while someone else can do it. The watchdog measures the walk to where the work leads now (2.26.0,
+  `Leases.GoalOf`): with the thing in hand, to where a carry goes (vanilla's `AIObjectiveMoveItem`, or a feature's objective
+  that says so through `ICarryRun`), not to where the thing lay.
 - **Open offers are read-only.** `WorkOffer.Advisory` (key slot `WorkKey.OpenSlot`) puts damage-control threats and
   fires nobody was sent to on the feed for the backlog and the clock watch; the clearing skips them and `Leases.Ask` /
   `Award` refuse them ("只供檢視"). `WorkOffer.Floor` keeps a clockless repair or door job undeclinable.
@@ -579,7 +581,8 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
 - **Layered exact solve** (`ClearingHouse.Layers`): Life, then Ship, then Rest, one Hungarian assignment per layer on
-  what the layers above left; tenure and the churn cap keep stability except for emergencies.
+  what the layers above left; tenure and the churn cap keep stability except for emergencies, and tenure doesn't keep a bot
+  at a board chore from a gun (2.26.0, `LeaseRules.TenureHolds`: `Admit` and the matrix ask the same rule).
 - **Inputs.** `PathCache` runs vanilla's `PathFinder` with one representative bot per class, its node penalties
   included (CWP's avoid rules join through `GetNodePenalty`; the stay-inside barrier is skipped while querying);
   `HullChart.Seconds` turns a route into seconds at walking or running speed. `HazardMap` gives the per-hull risk terms
@@ -894,7 +897,8 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   home hull on fire (`Breach.Feed`, `Fire.Feed`): Detected → Unstaffed or Assigned → Working → Contained → Recovered →
   Closed → Retired. A run nobody is sent to carries its owner's declared reason (`Dispatch.WhyUnstaffed`,
   `FireFighting.WhyUnstaffed`, `Deferred`); a run with no reason past 30 s (fire 15 s) is the red I1 line
-  「沒人派也沒說原因」, and I2 leaves runs with a reason alone. The radio line 「[room]破了洞，現在沒人能去補」 speaks as soon
+  「沒人派也沒說原因」, and I2 leaves runs with a reason alone. The timeout into Unstaffed names the reason (2.26.0,
+  `Tracked.TimeoutWhy`, a detail line), and the round's report counts such a run as 「先放著」, not 「沒人管」. The radio line 「[room]破了洞，現在沒人能去補」 speaks as soon
   as nobody is free (Detected too, before the board's solve) and, once really said, replaces the board's 「沒人走得開」;
   the board's line is the fallback where it could not speak. One line per spell with nobody on it. Key lines: begin, →Unstaffed, →Contained (at most 3 a run); the rest is
   Board detail.
@@ -1789,7 +1793,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | treatment beds, surgery (Neurotrauma) | `Medical/Surgery`; the data: `medical.xml` `<Station>`, `<Bed>`; who goes: `Surgery.Needs.cs` (`Decide`), `Surgery.InPlace.cs` (what is done first); the drag: `AIObjectiveToBed`, `Surgery.Grip.cs` (keeping hold by vanilla's drag rules, hatches, ladders); operating: `Surgery.Planner.cs` (what), `Surgery.Steps.cs` (the step machine), `Surgery.Operate.cs` (who, gates, close-up), `Surgery.Operating.cs` (using and loading the items), `AIObjectiveOperate`; the data: `<SurgeryRules>`, `<Open>`, `<Operation>` (`<Do loaded>`, `awake`) |
 | leaks, repairs, the reactor | `DamageControl` |
 | which fuel rod goes in (leftovers first, beside the old one), burning leftovers up, putting pulled rods away | `DamageControl/Reactor`: `ReactorFuel.Pick.cs`, `ReactorFuel.Burn.cs` (`WantsToBurn`), `ReactorFuel.BurnUp.cs`, `ReactorFuel.Stow.cs` |
-| who is sent to seal which breached room, and how many (hostiles in or at the room, welders per room, ballast that waits) | `DamageControl/SealGuard` (`SealGuard.Rules.cs`: the pure rules; enforced in `TaskSpawner.FixLeaksValidPostfix` and `RepairRules`) |
+| who is sent to seal which breached room, and how many (hostiles in or at the room, welders per room, ballast that waits, and the one bot for it in the quiet part of a fight) | `DamageControl/SealGuard` (`SealGuard.Rules.cs`: the pure rules; `SealGuard.Lull.cs`: `calmballast`, 2.26.0; enforced in `TaskSpawner.FixLeaksValidPostfix` and `RepairRules`) |
 | a breach the welders don't reach (the beam's real reach, water, foam, welding from outside, telling the crew) | `DamageControl/Repairs`: `WeldReach.Rules.cs` (the arithmetic and the choice), `WeldReach.cs` (the reach a bot is told), `WeldReach.Verdicts.cs` (what is decided and held), `AIObjectiveOutsideWeld`; a weld that makes no progress: `WeldWatch` |
 | where things are stored | `Logistics/Storage`: `Storage.Plan.cs` (each kind's main cabinet), `Storage.Home.cs` (`HomeFor`, asked by every put-away path), `Storage.Gather.cs` (gathering), `Storage.Refill.cs` (does a shelf really refill) |
 | what a bot carries and who wants it, what tidying gives back | `Logistics/Equipment/CarryLedger*.cs` (entries, claims, orphans, freeing a slot); the fallback reasons: `Logistics/Storage/Tidy.Kept.cs` (`KeptWhy`); the locked sidearm: `Combat/Armory/Sidearm.Lock.cs` |
