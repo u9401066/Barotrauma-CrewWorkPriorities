@@ -10,6 +10,6 @@
   <cwpline.care.elective.short>[player], само это не заживёт ([what]), нужна операция, но не хватает: [items]. Скажу, когда всё будет.</cwpline.care.elective.short>
   <cwpline.care.elective.nobody>[player], само это не заживёт ([what]), нужна операция, а на борту её никто не сделает. В порту обратись к врачу.</cwpline.care.elective.nobody>
   <cwpline.care.dressing.cast>[patient], кость срослась. Снимаю гипс.</cwpline.care.dressing.cast>
-  <cwpline.care.dressing.off>[patient], всё зажило. Снимаю старую повязку.</cwpline.care.dressing.off>
+  <cwpline.care.dressing.off>[patient], эта старая повязка больше не нужна. Сниму, ходить станет легче.</cwpline.care.dressing.off>
   <cwpline.care.dressing.fresh>[patient], повязка грязная. Сейчас сменю на чистую.</cwpline.care.dressing.fresh>
 </infotexts>

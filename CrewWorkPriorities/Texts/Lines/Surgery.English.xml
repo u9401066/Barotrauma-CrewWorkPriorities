@@ -10,6 +10,6 @@
   <cwpline.care.elective.short>[player], your [what] won't heal by itself, it takes an operation, but we're still short of [items]. I'll tell you when we have it all.</cwpline.care.elective.short>
   <cwpline.care.elective.nobody>[player], your [what] won't heal by itself, it takes an operation, and nobody aboard can do it. Have a doctor in port do it.</cwpline.care.elective.nobody>
   <cwpline.care.dressing.cast>[patient], the bone has healed. I'm taking the cast off.</cwpline.care.dressing.cast>
-  <cwpline.care.dressing.off>[patient], it's healed. I'm taking that old bandage off.</cwpline.care.dressing.off>
+  <cwpline.care.dressing.off>[patient], you don't need that old bandage any more. I'll take it off, walking will be easier.</cwpline.care.dressing.off>
   <cwpline.care.dressing.fresh>[patient], that bandage is dirty. Here's a clean one.</cwpline.care.dressing.fresh>
 </infotexts>

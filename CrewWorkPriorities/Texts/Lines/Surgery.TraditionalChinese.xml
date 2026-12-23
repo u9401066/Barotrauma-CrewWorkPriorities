@@ -10,6 +10,6 @@
   <cwpline.care.elective.short>[player]，你的[what]自己不會好，要開刀，可是船上還缺[items]。備齊了我再跟你說。</cwpline.care.elective.short>
   <cwpline.care.elective.nobody>[player]，你的[what]自己不會好，要開刀，可是船上沒有人能開。靠港的時候找醫生開吧。</cwpline.care.elective.nobody>
   <cwpline.care.dressing.cast>[patient]，骨頭長好了，石膏幫你拆掉。</cwpline.care.dressing.cast>
-  <cwpline.care.dressing.off>[patient]，傷好了，這條舊繃帶幫你拆掉。</cwpline.care.dressing.off>
+  <cwpline.care.dressing.off>[patient]，這條舊繃帶用不到了，幫你拆掉，走起來會輕鬆一點。</cwpline.care.dressing.off>
   <cwpline.care.dressing.fresh>[patient]，繃帶髒了，幫你換一條乾淨的。</cwpline.care.dressing.fresh>
 </infotexts>
