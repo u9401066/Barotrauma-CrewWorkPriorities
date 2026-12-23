@@ -13,6 +13,7 @@ before 2.6.0: Barotrauma 1.13). What every setting does is in the game's setting
 
 - With 2.26.0 the crew worked as if the mod were not there: LuaCs could not compile one line of it and left the whole mod out ("Compilation
   failed for assembly" in the console). Saves are not affected.
+- The self-check at the round's end no longer reports two of our patches on one method that are there on purpose.
 
 ### For developers
 
@@ -23,7 +24,8 @@ before 2.6.0: Barotrauma 1.13). What every setting does is in the game's setting
 ### Tested
 
 - Started in a separate copy of the game, on a test server with LuaCs and CWP and no other gameplay mod: it loads on the server and on the
-  client, and a round with six bots ran for several minutes without an exception. **Nobody has played it yet**, and it has not run with other mods.
+  client, and a round of 13 minutes with six bots ran and ended without an exception. CWP took 0.5 % of the server's time in it; it was a quiet
+  round without other mods, so that says little about a full evening. **Nobody has played it yet**, and it has not run with other mods.
 
 ## [2.26.0] - 2026-12-24
 

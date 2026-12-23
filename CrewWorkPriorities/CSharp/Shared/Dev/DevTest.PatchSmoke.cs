@@ -17,11 +17,12 @@ namespace CrewWorkPriorities
         /// The vanilla methods several CWP modules may still patch after M4 (SPEC-2.22.2 M4: the medical ones until 2.22.4;
         /// ADDENDUM C9 Inventory.PutItem's skipping prefixes; AIObjective.CalculatePriority left the list at the 2.22.2 merge,
         /// K4 having deleted the overhaul postfix, M5; AIObjectiveRescue.* and Item.ApplyTreatment left it at the 2.22.6 K2 merge:
-        /// one CWP host per method, RescuePatches and TreatPatches). "Type.*" allows every method of the type.
+        /// one CWP host per method, RescuePatches and TreatPatches). 2.26.0.1: AIObjectiveGetItem.FindTargetItem, SuitChoice for diving
+        /// gear and PreciousRounds after it for a turret's loader, never both for one search. "Type.*" allows every method of the type.
         /// </summary>
         private static readonly string[] MultiPatchAllowed =
         {
-            "AIObjectiveRescueAll.*", "Inventory.PutItem",
+            "AIObjectiveRescueAll.*", "Inventory.PutItem", "AIObjectiveGetItem.FindTargetItem",
         };
 
         /// <summary>The group "敵我、補丁與敵船".</summary>
