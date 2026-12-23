@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查、2.22.10.2 第三次複查、2.23.0 把哨站當家和「要玩家付出代價的事由玩家選」、2.25.2 一次發布、每個玩家自己的語言、平時帶手槍、倒下的玩家搬到病床、大家是同一隊、敵船船員的程度由玩家選、好幾組船員用一個引擎），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查、2.22.10.2 第三次複查、2.23.0 把哨站當家和「要玩家付出代價的事由玩家選」、2.25.2 一次發布、每個玩家自己的語言、平時帶手槍、倒下的玩家搬到病床、大家是同一隊、敵船船員的程度由玩家選、好幾組船員用一個引擎、自檢改在回合結束時自動跑與憲法 v1.0.3 修訂），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,21 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G57 - 2026-12-23 - The self-check runs by itself at the round's end only; constitution amendment v1.0.2 → v1.0.3
+
+- Context: since 2.21 the whole self-check ran about 60 s into every round, in one frame, and again at the round's end. The log of
+  12-22 (2.23.0) has what that cost: the game stood still for 1.43 s in the first round and 0.26 to 0.27 s in the others.
+- Options: keep it; spread it over many frames (its dearest part still takes about 60 ms in one frame); the round's end only.
+- Decision: the round's end only, by default. `<Board livecheck>` has the other two for an evening that needs them (`spread`: from
+  about 60 s in, a part at a time; `start`: as 2.25.2). `cwp_board check` by hand runs everything at any time, as before.
+- Amendment (Article 30): article changed: 21 (when the self-check runs by itself), both languages, with the version line and the
+  current-version line. Old **v1.0.2** → new **v1.0.3**, patch: a wording that no longer was true; no article added, removed or
+  reversed, the self-check and the owner's play stay the behaviour tests. Same commit: the verification bylaw (Article 5.2 and its
+  first diagram), both languages. AGENTS.md says nowhere when the self-check runs, so nothing changes there.
+- Consequences: a failure is seen at the end of a round instead of its first minute; when one is found, a red `[CWP 自檢]` line stands
+  before the round report. A round that ends because the program closes runs none and says so.
+- Status: done in 2.26.0, not played.
 
 ## G56 - 2026-12-23 - Several crews: one engine and tagged messages (2.26.0, 2.27.0)
 

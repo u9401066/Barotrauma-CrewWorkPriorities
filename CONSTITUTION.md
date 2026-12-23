@@ -4,7 +4,7 @@ The highest rules of the Crew Work Priorities (CWP) repository. Every contributo
 the bylaws in [.github/bylaws](.github/bylaws/) give the details, and the tools enforce what can be checked.
 [繁體中文](CONSTITUTION.zh-TW.md)
 
-Version **v1.0.2**, adopted 2026-12-18 (after the 2.22.6 release), amended 2026-12-21 (v1.0.1: Article 14's transition is done; v1.0.2: Articles 7.3, 10 and 13, the generated docs and the changelog history folder). How to change it: [Article 30](#article-30-amendments).
+Version **v1.0.3**, adopted 2026-12-18 (after the 2.22.6 release), amended 2026-12-21 (v1.0.1: Article 14's transition is done; v1.0.2: Articles 7.3, 10 and 13, the generated docs and the changelog history folder) and 2026-12-23 (v1.0.3: Article 21, when the self-check runs by itself). How to change it: [Article 30](#article-30-amendments).
 
 **Which rule wins when two disagree, and where is each one written?**
 
@@ -206,9 +206,9 @@ update (when every binding may break; run `publicize.ps1` first) or when the own
 
 ### Article 21: In-game checks and the owner's play
 
-There are no unit tests and no test-server suites by default. The in-game read-only self-check (`cwp_board check`, also
-run by itself about 60 s into each round and at its end) and the owner's own play are the behaviour tests. A
-test-server scenario is run only when the owner asks, following [TESTING](docs/TESTING.md#live-tests).
+There are no unit tests and no test-server suites by default. The in-game read-only self-check (it runs by itself at each
+round's end, and with `cwp_board check` at any time) and the owner's own play are the behaviour tests. A test-server
+scenario is run only when the owner asks, following [TESTING](docs/TESTING.md#live-tests).
 
 ### Article 22: Honest reports
 
@@ -270,4 +270,4 @@ same commit.
    added, **patch** for wording.
 3. Both language files, the affected bylaws and `AGENTS.md` change in the same commit, `docs(constitution): …`.
 
-Current version: **v1.0.2**.
+Current version: **v1.0.3**.
