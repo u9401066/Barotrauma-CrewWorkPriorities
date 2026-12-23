@@ -14,6 +14,8 @@ namespace CrewWorkPriorities
 
         private static Door BlockingDoor(Character character, SteeringPath path)
         {
+            // 2.26.1: the one its body is in, before the next one on its path (no waypoint names a docking port's hatch).
+            if (Doorways.HatchAround(character) is Door around && !around.CanBeTraversed) { return around; }
             if (path != null && !path.Unreachable)
             {
                 // The door may be the node just passed: vanilla counts it as reached once the bot is level with it.
@@ -124,6 +126,8 @@ namespace CrewWorkPriorities
 
         private static string CallForHelp(Character character, Door door)
         {
+            // Open by now: it isn't what holds the bot up, and nobody has to come and press its button.
+            if (door != null && door.CanBeTraversed) { door = null; }
             string place = character.CurrentHull?.DisplayName.Value ?? "艙外";
             Speech.Say(character, Talk.Help, Topic.SelfRescue, door != null ? $"我卡在{place}，{door.Item.Name}打不開，誰來幫我開一下？" : $"我卡在{place}過不去，需要幫忙！", "cwpstuckhelp", 60f);
             if (door != null) { BuddyAid.RequestDoor(character, door); }
