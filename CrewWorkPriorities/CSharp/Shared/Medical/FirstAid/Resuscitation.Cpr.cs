@@ -30,10 +30,10 @@ namespace CrewWorkPriorities
             public bool Life;
         }
 
-        private static readonly Dictionary<Character, List<Care>> careLog = new Dictionary<Character, List<Care>>();
+        private static Dictionary<Character, List<Care>> careLog => Mine.careLog;
         /// <summary>CPR seconds per patient and rescuer in the last minutes (sampled once a second).</summary>
-        private static readonly Dictionary<Character, List<(double At, Character By)>> cprSeen = new Dictionary<Character, List<(double, Character)>>();
-        private static readonly Dictionary<Character, double> cprNoted = new Dictionary<Character, double>();
+        private static Dictionary<Character, List<(double At, Character By)>> cprSeen => Mine.cprSeen;
+        private static Dictionary<Character, double> cprNoted => Mine.cprNoted;
         private const double CareSpan = 120.0, CprNoteEvery = 60.0, FetchFailedFor = 60.0;
 
         private static void ResetCare()

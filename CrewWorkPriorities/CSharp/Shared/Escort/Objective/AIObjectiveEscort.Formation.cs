@@ -175,7 +175,7 @@ namespace CrewWorkPriorities
         }
 
         private const double ClearAfter = 3.0;
-        private static readonly Dictionary<Character, Fight> fights = new Dictionary<Character, Fight>();
+        private static Dictionary<Character, Fight> fights => Mine.fights;
 
         /// <summary>Round start: forgets the fights and the round's counts (8C-6 gap entries, 8C-7 ammo drops).</summary>
         internal static void ResetFights()

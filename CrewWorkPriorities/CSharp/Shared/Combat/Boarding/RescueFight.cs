@@ -11,11 +11,11 @@ namespace CrewWorkPriorities
     /// anything else they'd do on their own; gunners at a turret post stay there while another armed crewmate can go.
     /// First aid follows once the room is clear.
     /// </summary>
-    internal static class RescueFight
+    internal static partial class RescueFight
     {
         internal static Module Register() => new Module("戰鬥救援") { Reset = Reset };
 
-        private static readonly HashSet<(Character, Character)> noted = new HashSet<(Character, Character)>();
+        private static HashSet<(Character, Character)> noted => Mine.noted;
 
         public static void Reset() => noted.Clear();
 

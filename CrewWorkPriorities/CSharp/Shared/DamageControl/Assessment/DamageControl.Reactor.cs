@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     internal static partial class DamageControl
     {
         /// <summary>When each reactor's hand was picked (it keeps the job a while).</summary>
-        private static readonly Dictionary<Item, double> handSince = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> handSince => Mine.handSince;
 
         public static ReactorNeed Need(Item reactor) => reactor != null && reactorNeeds.TryGetValue(reactor, out var need) ? need : ReactorNeed.None;
 

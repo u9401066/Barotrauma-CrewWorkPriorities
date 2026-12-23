@@ -41,9 +41,9 @@ namespace CrewWorkPriorities
         private const int SetForOthers = 8;
 
         /// <summary>Why the last answer for an item was what it was (or nothing), for the logs.</summary>
-        private static readonly Dictionary<Item, string> reasons = new Dictionary<Item, string>();
+        private static Dictionary<Item, string> reasons => Mine.reasons;
         /// <summary>A cabinet a bot found no way to, left out for that bot for a while.</summary>
-        private static readonly Dictionary<(Character, Item), double> unreachable = new Dictionary<(Character, Item), double>();
+        private static Dictionary<(Character, Item), double> unreachable => Mine.unreachable;
         private const double UnreachableTime = 600.0;
 
         /// <summary>

@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
     /// console lists the banned items aboard and where they are, and the medic may deconstruct one for an ingredient
     /// (MedicalCrafting, its other rules unchanged). Prefabs are never unregistered and recipes never hidden.
     /// </summary>
-    internal static class Bans
+    internal static partial class Bans
     {
         internal static Module Register() => new Module("禁用清單")
         {
@@ -38,9 +38,9 @@ namespace CrewWorkPriorities
         private const int Shown = 6, Places = 3;
 
         /// <summary>The round's line was said (or there was nothing to say).</summary>
-        private static bool announced;
+        private static ref bool announced => ref Mine.announced;
         /// <summary>Placements in containers skipped since the last round line, per item (loot regenerated mid-round too).</summary>
-        private static readonly Dictionary<Identifier, int> skipped = new Dictionary<Identifier, int>();
+        private static Dictionary<Identifier, int> skipped => Lasting.skipped;
 
         /// <summary>Round start: the rows are read again, and the round's line is said once more.</summary>
         public static void Reset()

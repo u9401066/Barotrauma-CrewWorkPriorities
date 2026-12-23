@@ -18,11 +18,11 @@ namespace CrewWorkPriorities
         /// <summary>The station's air is looked at this often.</summary>
         private const double AirInterval = 2.0;
 
-        private static readonly HashSet<Hull> warned = new HashSet<Hull>();
-        private static double nextAir;
+        private static HashSet<Hull> warned => Mine.warned;
+        private static ref double nextAir => ref Mine.nextAir;
         /// <summary>The station room with people and the least oxygen (any room when nobody is inside), for the reports.</summary>
-        private static Hull lowest;
-        private static int lowestPeople;
+        private static ref Hull lowest => ref Mine.lowest;
+        private static ref int lowestPeople => ref Mine.lowestPeople;
 
         private static void ResetAirWarn()
         {

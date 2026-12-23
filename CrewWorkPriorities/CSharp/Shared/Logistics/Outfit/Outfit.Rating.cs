@@ -118,9 +118,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The tables measured this round, per prefab.</summary>
-        private static readonly Dictionary<Identifier, ArmourTable> tables = new Dictionary<Identifier, ArmourTable>();
+        private static Dictionary<Identifier, ArmourTable> tables => Mine.tables;
         /// <summary>The round the rating caches belong to (<see cref="WorldState.RoundStart"/>).</summary>
-        private static double ratingRound = double.NaN;
+        private static ref double ratingRound => ref Mine.ratingRound;
 
         /// <summary>
         /// 2.21.3: the rating caches (tables, combat measures, prefab effects, the fighters' picks, logged notes) start over
@@ -194,7 +194,7 @@ namespace CrewWorkPriorities
             prefab?.ConfigElement?.Elements().FirstOrDefault(e => e.Name.LocalName.Equals("Wearable", StringComparison.OrdinalIgnoreCase));
 
         /// <summary>Affliction types by identifier, as the everyday threats look them up (the affliction's type, else the identifier).</summary>
-        private static readonly Dictionary<Identifier, Identifier> types = new Dictionary<Identifier, Identifier>();
+        private static Dictionary<Identifier, Identifier> types => Mine.types;
 
         /// <summary>
         /// The product of the matching modifiers on one affliction, each weighted by its sector (2.21.1's arithmetic). Known

@@ -29,14 +29,14 @@ namespace CrewWorkPriorities
         /// <summary>The combat measure per prefab this round (<see cref="CombatInfo"/>).</summary>
         private static readonly Dictionary<Identifier, WearInfo> combatInfos = new Dictionary<Identifier, WearInfo>();
         /// <summary>Items kept for a fighter (the fighter), worked out at <see cref="keptAt"/>.</summary>
-        private static readonly Dictionary<Item, Character> kept = new Dictionary<Item, Character>();
-        private static double keptAt = double.NegativeInfinity;
+        private static Dictionary<Item, Character> kept => Mine.kept;
+        private static ref double keptAt => ref Mine.keptAt;
         /// <summary>Working out the picks now (Candidate may ask KeptForFighters back: it answers no meanwhile).</summary>
-        private static bool keeping;
+        private static ref bool keeping => ref Mine.keeping;
         /// <summary>(crewmate, item) pairs already counted and logged as kept for the fighters this round.</summary>
-        private static readonly HashSet<(Character, Item)> keptNoted = new HashSet<(Character, Item)>();
+        private static HashSet<(Character, Item)> keptNoted => Mine.keptNoted;
         /// <summary>Fight ids whose mix was logged this round.</summary>
-        private static readonly HashSet<string> fightsLogged = new HashSet<string>();
+        private static HashSet<string> fightsLogged => Mine.fightsLogged;
 
         /// <summary>A new round (see <see cref="RatingRound"/>): nothing measured or kept, every line may be logged again.</summary>
         private static void ResetThreats()
@@ -270,6 +270,6 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Armour candidates worked out within the last second (who, yes or no, why).</summary>
-        private static readonly Dictionary<Character, (double At, bool Yes, string Why)> fighters = new Dictionary<Character, (double, bool, string)>();
+        private static Dictionary<Character, (double At, bool Yes, string Why)> fighters => Mine.fighters;
     }
 }

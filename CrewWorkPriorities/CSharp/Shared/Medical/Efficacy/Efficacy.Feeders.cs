@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The last applications this round (at most <see cref="AppliedKept"/>).</summary>
-        private static readonly List<Applied> applied = new List<Applied>();
+        private static List<Applied> applied => Mine.applied;
         private const int AppliedKept = 200;
 
         /// <summary>The last applications this round, oldest first.</summary>

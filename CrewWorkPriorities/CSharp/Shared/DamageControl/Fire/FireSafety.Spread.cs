@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     internal static partial class FireSafety
     {
         /// <summary>Rooms next to a known fire that its flames reached into at the last refresh.</summary>
-        private static readonly HashSet<Hull> reachedRooms = new HashSet<Hull>();
+        private static HashSet<Hull> reachedRooms => Mine.reachedRooms;
 
         /// <summary>
         /// Once a second, with the burning rooms the crew knows of: the rooms next to them that their flames reach into (and

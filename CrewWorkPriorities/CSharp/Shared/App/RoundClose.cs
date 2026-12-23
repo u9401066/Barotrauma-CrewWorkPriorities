@@ -13,10 +13,10 @@ namespace CrewWorkPriorities
     /// left ends here too, where vanilla calls neither: single player's Save &amp; Quit and Quit, closing the game, and a server
     /// that shuts down in mid-round. A hosting player who quits or closes his game does that to the server beside it.
     /// </summary>
-    internal static class RoundClose
+    internal static partial class RoundClose
     {
         /// <summary>This round's end was handled.</summary>
-        private static bool closed;
+        private static ref bool closed => ref Mine.closed;
 
         internal static Module Register() => new Module("回合收尾")
         {

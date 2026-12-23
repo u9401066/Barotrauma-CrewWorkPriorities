@@ -34,9 +34,9 @@ namespace CrewWorkPriorities
         private const float StationNoToolSeconds = 50f;
 
         /// <summary>&lt;BoardFixes weldboard&gt; as read at the round's first look (null: not read yet; Reset forgets it).</summary>
-        private static bool? boardSwitch;
+        private static ref bool? boardSwitch => ref Mine.boardSwitch;
         /// <summary>The foam grenades the board sent, by breach (the bot and its objective).</summary>
-        private static readonly Dictionary<Gap, (Character Bot, AIObjectiveFoamGrenade Objective)> boardFoams = new Dictionary<Gap, (Character, AIObjectiveFoamGrenade)>();
+        private static Dictionary<Gap, (Character Bot, AIObjectiveFoamGrenade Objective)> boardFoams => Mine.boardFoams;
         /// <summary>The roster's far-work need of an outside trip (a tethered bot, the reactor warden, stays aboard).</summary>
         private static readonly FreeNeed OutsideNeed = new FreeNeed(WorkKind.DamageDuty, WorkClass.Ship, float.NaN, null, FreeFlags.Far | FreeFlags.MainSub | FreeFlags.BothHands, FreeClaims.None);
 

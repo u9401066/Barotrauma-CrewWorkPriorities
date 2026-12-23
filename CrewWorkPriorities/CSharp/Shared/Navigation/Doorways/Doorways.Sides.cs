@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         /// <summary>No button room known (a button outside or carried).</summary>
         private static readonly Hull[] NoHulls = new Hull[0];
         /// <summary>Each door's button rooms (empty: no buttons; null entry never stored).</summary>
-        private static readonly Dictionary<Door, Hull[]> buttonHulls = new Dictionary<Door, Hull[]>();
+        private static Dictionary<Door, Hull[]> buttonHulls => Mine.buttonHulls;
 
         /// <summary>
         /// A walker in <paramref name="side"/> can open and pass <paramref name="door"/>: doorboard off, the door open or broken,

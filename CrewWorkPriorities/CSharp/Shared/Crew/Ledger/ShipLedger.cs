@@ -15,34 +15,34 @@ namespace CrewWorkPriorities
     /// readers between two seconds always see one whole second. It only keeps what the domains wrote: no game state is read
     /// here, so it can never become a second truth beside the clocks it copies (checked by P2's "帳本 = 舊時鐘").
     /// </summary>
-    internal static class ShipLedger
+    internal static partial class ShipLedger
     {
         /// <summary>The stocks being written this second.</summary>
-        private static readonly List<StockLevel> buildingStocks = new List<StockLevel>();
+        private static List<StockLevel> buildingStocks => Mine.buildingStocks;
         /// <summary>The countdowns being written this second.</summary>
-        private static readonly List<Countdown> buildingClocks = new List<Countdown>();
+        private static List<Countdown> buildingClocks => Mine.buildingClocks;
         /// <summary>The needs being raised this second (one per key: a key raised twice keeps the last).</summary>
-        private static readonly List<Need> buildingNeeds = new List<Need>();
+        private static List<Need> buildingNeeds => Mine.buildingNeeds;
         /// <summary>The declarations being made this second.</summary>
-        private static readonly List<Uncovered> buildingUncovered = new List<Uncovered>();
+        private static List<Uncovered> buildingUncovered => Mine.buildingUncovered;
         /// <summary>2.22.7: the stock targets being written this second (one per stock: the same id twice keeps the last).</summary>
-        private static readonly List<StockWant> buildingWants = new List<StockWant>();
+        private static List<StockWant> buildingWants => Mine.buildingWants;
 
         /// <summary>The last sealed stocks.</summary>
-        private static List<StockLevel> stocks = new List<StockLevel>();
+        private static ref List<StockLevel> stocks => ref Mine.stocks;
         /// <summary>The last sealed countdowns.</summary>
-        private static List<Countdown> clocks = new List<Countdown>();
+        private static ref List<Countdown> clocks => ref Mine.clocks;
         /// <summary>The last sealed countdowns the crew may act on (not Truth).</summary>
-        private static List<Countdown> known = new List<Countdown>();
+        private static ref List<Countdown> known => ref Mine.known;
         /// <summary>The last published needs.</summary>
-        private static List<Need> needs = new List<Need>();
+        private static ref List<Need> needs => ref Mine.needs;
         /// <summary>The last published declarations.</summary>
-        private static List<Uncovered> uncovered = new List<Uncovered>();
+        private static ref List<Uncovered> uncovered => ref Mine.uncovered;
         /// <summary>2.22.7: the last sealed stock targets.</summary>
-        private static List<StockWant> wants = new List<StockWant>();
+        private static ref List<StockWant> wants => ref Mine.wants;
 
         /// <summary>Game seconds of the sealed picture (NaN: nothing yet this round).</summary>
-        public static double At { get; private set; } = double.NaN;
+        public static double At { get => Mine.At; private set => Mine.At = value; }
 
         /// <summary>Every stock of the last second.</summary>
         public static IReadOnlyList<StockLevel> Stocks => stocks;
@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Game seconds of the picture being built.</summary>
-        private static double building = double.NaN;
+        private static ref double building => ref Mine.building;
 
         /// <summary>Writes a stock reading into this second's picture (a Detect stage, through its context).</summary>
         internal static void Stock(in StockLevel level) => buildingStocks.Add(level);

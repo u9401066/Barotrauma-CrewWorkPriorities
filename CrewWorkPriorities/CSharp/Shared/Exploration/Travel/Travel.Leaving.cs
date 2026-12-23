@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
             public double Until;
         }
 
-        private static readonly Dictionary<Character, NoExit> noExits = new Dictionary<Character, NoExit>();
+        private static Dictionary<Character, NoExit> noExits => Mine.noExits;
         /// <summary>The second failure is said with its reason; from then on each wait is twice the last one, up to this.</summary>
         private const int NoExitSay = 2;
         private const double NoExitLongest = 80.0;

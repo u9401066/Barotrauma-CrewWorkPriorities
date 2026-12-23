@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
         private const float ProgressPx = 50f;
         private const double NoProgress = 6.0;
 
-        private static double nextUpdate;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
 
         /// <summary>The room a suit is in (a cabinet's, or the room of whoever has it).</summary>
         private static Hull Place(Item item) =>

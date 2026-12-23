@@ -28,37 +28,37 @@ namespace CrewWorkPriorities
         private static readonly List<Door> keptDoors = new List<Door>();
 
         /// <summary>Survey: since when a hull's visit counts (its first probe, the run's start), by hull id.</summary>
-        private static readonly Dictionary<int, double> surveyFrom = new Dictionary<int, double>();
+        private static Dictionary<int, double> surveyFrom => Mine.surveyFrom;
         /// <summary>Extinguishers: the fire's Detected time, by the fire's hull id.</summary>
-        private static readonly Dictionary<int, double> extSince = new Dictionary<int, double>();
+        private static Dictionary<int, double> extSince => Mine.extSince;
         /// <summary>Suits: the earliest Detected time of the incidents whose suits are still out (NaN: none).</summary>
-        private static double suitsSince = double.NaN;
+        private static ref double suitsSince => ref Mine.suitsSince;
         /// <summary>Suits: the most worn since then (the item's "5" of 5/5).</summary>
-        private static int suitsWant;
+        private static ref int suitsWant => ref Mine.suitsWant;
         /// <summary>Reload: the most needy loaders seen (the item's want).</summary>
-        private static int reloadWant;
+        private static ref int reloadWant => ref Mine.reloadWant;
         /// <summary>Reload (r3a-1): since when no needy loader was servable and the keeper idle (NaN: not so now).</summary>
-        private static double reloadIdleSince = double.NaN;
+        private static ref double reloadIdleSince => ref Mine.reloadIdleSince;
         /// <summary>Reload (r4a-2): the needy loaders when the shortage was last given up (−1: none since; asked again unchanged, waived at once; r5a-2: forgotten by <see cref="WatchReload"/> once the count changes).</summary>
-        private static int reloadWaived = -1;
+        private static ref int reloadWaived => ref Mine.reloadWaived;
         /// <summary>Reload (r3a-1): the last probe (a gap, the list held, starts the shortage wait again).</summary>
-        private static double reloadProbedAt = double.NegativeInfinity;
+        private static ref double reloadProbedAt => ref Mine.reloadProbedAt;
         /// <summary>Reload (r3a-1): a probe gap longer than this (s) restarts the shortage wait (the probe runs once a second).</summary>
         private const double ReloadProbeGap = 5.0;
         /// <summary>The incident kinds on a room (their hulls are surveyed after a fight).</summary>
         private static readonly IncidentKind[] HazardKinds = { IncidentKind.Breach, IncidentKind.Fire };
         /// <summary>Scratch: rooms.</summary>
-        private static readonly List<Hull> rooms = new List<Hull>();
+        private static List<Hull> rooms => Mine.rooms;
         /// <summary>Scratch: logged shuts.</summary>
         private static readonly List<DoorControl.ShutEntry> logged = new List<DoorControl.ShutEntry>();
         /// <summary>Scratch: door ids already added.</summary>
         private static readonly HashSet<int> added = new HashSet<int>();
         /// <summary>Scratch: live incidents.</summary>
-        private static readonly List<(int Key, IncidentState State)> live = new List<(int, IncidentState)>();
+        private static List<(int Key, IncidentState State)> live => Mine.live;
         /// <summary>Scratch: the stock gaps.</summary>
         private static readonly List<StockGap> gaps = new List<StockGap>();
         /// <summary>Scratch: idle pumps.</summary>
-        private static readonly List<Pump> pumps = new List<Pump>();
+        private static List<Pump> pumps => Mine.pumps;
 
         /// <summary>A breach's items (§3.2): its room and the neighbours flooded with it.</summary>
         private static void BuildBreach(int key, double since, List<ChecklistItem> into)

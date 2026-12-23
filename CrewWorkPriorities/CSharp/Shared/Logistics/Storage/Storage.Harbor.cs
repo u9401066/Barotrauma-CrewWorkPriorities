@@ -15,11 +15,11 @@ namespace CrewWorkPriorities
         /// <summary>On a cabinet a player chose as a kind's main cabinet (cwp_storage home &lt;kind&gt; &lt;id&gt;); "auto" removes it.</summary>
         private static readonly Identifier PlayerHomeTag = "cwphomeset".ToIdentifier();
         /// <summary>Items whose decision line was said this stay (docked at home).</summary>
-        private static readonly HashSet<Item> saidThisStay = new HashSet<Item>();
+        private static HashSet<Item> saidThisStay => Mine.saidThisStay;
         /// <summary>Docked at home last step (a new stay clears <see cref="saidThisStay"/>).</summary>
-        private static bool stayJoined;
+        private static ref bool stayJoined => ref Mine.stayJoined;
         /// <summary>Misplaced things the last reshelve scan found for a bot (0: none, or it found nothing).</summary>
-        private static int lastFound;
+        private static ref int lastFound => ref Mine.lastFound;
 
         /// <summary>Round start (from Reset): the stay's lines and the backlog's source (idempotent).</summary>
         private static void ResetHarbor()

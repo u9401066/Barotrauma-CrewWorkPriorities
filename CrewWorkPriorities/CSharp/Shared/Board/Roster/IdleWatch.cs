@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     /// existed and nobody took it (with the reason of the task this bot came nearest to), and nothing useful to do. One bot counts
     /// once per look: the purpose first, then the open work.
     /// </summary>
-    internal static class IdleWatch
+    internal static partial class IdleWatch
     {
         /// <summary>Game seconds between looks.</summary>
         private const double Every = 2.0;
@@ -28,14 +28,21 @@ namespace CrewWorkPriorities
         /// <summary>Set by App/Wiring: why the bot stands idle on purpose (null: it doesn't).</summary>
         internal static Func<Character, string> OnPurpose = bot => null;
 
-        private static double nextLook, lastLook;
+        private static ref double nextLook => ref Mine.nextLook;
+        private static ref double lastLook => ref Mine.lastLook;
         /// <summary>Bot-seconds: all looked at, idle, and the idle ones' three parts.</summary>
-        private static double total, idle, purpose, open, nothing;
-        private static readonly Dictionary<string, double> purposes = new Dictionary<string, double>(), reasons = new Dictionary<string, double>(), tasks = new Dictionary<string, double>();
+        private static ref double total => ref Mine.total;
+        private static ref double idle => ref Mine.idle;
+        private static ref double purpose => ref Mine.purpose;
+        private static ref double open => ref Mine.open;
+        private static ref double nothing => ref Mine.nothing;
+        private static Dictionary<string, double> purposes => Mine.purposes;
+        private static Dictionary<string, double> reasons => Mine.reasons;
+        private static Dictionary<string, double> tasks => Mine.tasks;
         /// <summary>The open tasks of this look (reused).</summary>
-        private static readonly List<FeedEntry> undone = new List<FeedEntry>();
+        private static List<FeedEntry> undone => Mine.undone;
         /// <summary>Since when each bot has been idle beside open work, and when it was named.</summary>
-        private static readonly Dictionary<Character, (double Since, double Said)> beside = new Dictionary<Character, (double, double)>();
+        private static Dictionary<Character, (double Since, double Said)> beside => Mine.beside;
 
         /// <summary>The module: its own look every two seconds, and the round reset.</summary>
         internal static Module Register() => new Module("閒置統計")

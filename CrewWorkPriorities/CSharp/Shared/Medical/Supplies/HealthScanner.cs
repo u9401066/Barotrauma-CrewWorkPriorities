@@ -68,13 +68,14 @@ namespace CrewWorkPriorities
         /// <summary>Head protection worth wearing over nothing (Outfit's score).</summary>
         private const float HelmetMin = 3f;
 
-        private static readonly Dictionary<Character, double> nextScan = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> nextScan => Mine.nextScan;
         /// <summary>When each scanner was first seen needing a cell (2.21.1: the spares and carried ones, HealthScanner.Upkeep.cs; cleared once it has one).</summary>
-        private static readonly Dictionary<Item, double> flat = new Dictionary<Item, double>();
-        private static readonly Dictionary<ItemPrefab, bool> prefabScanner = new Dictionary<ItemPrefab, bool>();
+        private static Dictionary<Item, double> flat => Mine.flat;
+        private static Dictionary<ItemPrefab, bool> prefabScanner => Mine.prefabScanner;
         /// <summary>The last item each caregiver went for, and when (the same one isn't tried again within FailWait).</summary>
-        private static readonly Dictionary<Character, (Item Item, double At)> tried = new Dictionary<Character, (Item, double)>();
-        private static int fetched, helmets;
+        private static Dictionary<Character, (Item Item, double At)> tried => Mine.tried;
+        private static ref int fetched => ref Mine.fetched;
+        private static ref int helmets => ref Mine.helmets;
 
         public static void Reset()
         {
@@ -140,7 +141,7 @@ namespace CrewWorkPriorities
         internal static bool HelmetNeeded(Character c) => ForceHelmet ?? (WorldState.InCombat || WorldState.Boarded || (c != null && c.CurrentHull == null));
 
         /// <summary>For the test harness ("scanner helmet|nohelmet"): whether a helmet is needed, whatever the situation (null: the situation).</summary>
-        internal static bool? ForceHelmet;
+        internal static ref bool? ForceHelmet => ref Mine.ForceHelmet;
 
         /// <summary>
         /// A caregiver's scanner that needs a cell while a crewmate is already bringing one (Teamwork), for at most

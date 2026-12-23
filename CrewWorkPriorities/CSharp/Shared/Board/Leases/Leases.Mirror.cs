@@ -12,11 +12,11 @@ namespace CrewWorkPriorities
     internal static partial class Leases
     {
         /// <summary>The mirror's runs (built on first use; silent: the lease journal already says every write).</summary>
-        private static Tracked<LeasePhase, LeaseMove> mirror;
+        private static ref Tracked<LeasePhase, LeaseMove> mirror => ref Lasting.mirror;
         /// <summary>The (from, to) pairs already reported illegal this round (from × 8 + to).</summary>
-        private static readonly HashSet<int> illegalSaid = new HashSet<int>();
+        private static HashSet<int> illegalSaid => Mine.illegalSaid;
         /// <summary>The lease a mirror step is checking (the invariant reads its holder and site).</summary>
-        private static BoardLease checking;
+        private static ref BoardLease checking => ref Mine.checking;
 
         /// <summary>The mirror (the live check and the round line read it).</summary>
         internal static Tracked<LeasePhase, LeaseMove> Mirror => mirror ??= new Tracked<LeasePhase, LeaseMove>(LeaseMirror.Spec(), "租約")
@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
         };
 
         /// <summary>Lease state writes this round the mirror's table doesn't allow (applied anyway).</summary>
-        public static int IllegalWrites { get; private set; }
+        public static int IllegalWrites { get => Mine.IllegalWrites; private set => Mine.IllegalWrites = value; }
 
         /// <summary>
         /// Writes a lease's state, for <paramref name="why"/>. The write is always applied; with the lease mirrored, a move the

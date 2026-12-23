@@ -11,11 +11,11 @@ namespace CrewWorkPriorities
         internal static partial class Water
         {
             /// <summary>The fewest leaving from aboard since the spare hands went below zero (-1: not short now).</summary>
-            private static int leavingWhileShort = -1;
+            private static ref int leavingWhileShort => ref Mine.leavingWhileShort;
             /// <summary>2.22.9 review (experience-10): someone more was sent out while the ship was already short (null: never this round).</summary>
-            private static string sentWhileShort;
+            private static ref string sentWhileShort => ref Mine.sentWhileShort;
             /// <summary>2.22.9 recheck 2 (r2a-7): game seconds the current shortfall was first counted (NaN: not short now).</summary>
-            private static double shortSince = double.NaN;
+            private static ref double shortSince => ref Mine.shortSince;
 
             /// <summary>
             /// 2.22.9 K3 (SPEC-2.22.9 §10.3 留船 (b), for the live check): null while fine; else the words. Broken when someone

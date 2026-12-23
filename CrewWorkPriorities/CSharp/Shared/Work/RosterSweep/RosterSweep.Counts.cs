@@ -14,11 +14,11 @@ namespace CrewWorkPriorities
         /// <summary>The counters' size (ErrandSource values are below it).</summary>
         private const int SourceSlots = 64;
         /// <summary>Claims this round by source (Claim's calls, whatever the board answered).</summary>
-        private static readonly int[] claimsBy = new int[SourceSlots];
+        private static int[] claimsBy => Mine.claimsBy;
         /// <summary>Claims this round by source made while the source's 2.22.8 board path was on (the self-check's violations).</summary>
-        private static readonly int[] claimsOnBoardBy = new int[SourceSlots];
+        private static int[] claimsOnBoardBy => Mine.claimsOnBoardBy;
         /// <summary>The level the counts belong to (a new round starts them over).</summary>
-        private static Level countsOf;
+        private static ref Level countsOf => ref Mine.countsOf;
 
         /// <summary>Claims of <paramref name="source"/> this round made while its 2.22.8 board path was on (0: the 認領 b check holds).</summary>
         internal static int ClaimsOnBoard(ErrandSource source)

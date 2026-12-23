@@ -14,16 +14,16 @@ namespace CrewWorkPriorities
     /// wreck, ruin, beacon station…): vanilla's idle never looks for a room outside its own sub and skips wrecks and ruins
     /// altogether, so an escort dismissed in a wreck stood there for 2 and 6 minutes, the second time at 20 % air.
     /// </summary>
-    internal static class Stranded
+    internal static partial class Stranded
     {
         internal static Module Register() => new Module("自動回船") { Tick = Update, Reset = Reset };
 
         private const double Grace = 4.0;
         private const double Retry = 10.0;
 
-        private static readonly Dictionary<Character, double> outsideSince = new Dictionary<Character, double>();
-        private static readonly Dictionary<Character, double> idleSince = new Dictionary<Character, double>();
-        private static readonly Dictionary<Character, double> retry = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> outsideSince => Mine.outsideSince;
+        private static Dictionary<Character, double> idleSince => Mine.idleSince;
+        private static Dictionary<Character, double> retry => Mine.retry;
 
         /// <summary>Forgets who was out or idle since when.</summary>
         public static void Reset()

@@ -10,11 +10,11 @@ namespace CrewWorkPriorities
     /// campaign. Vanilla saves after the round's end (the way to the next level, Save &amp; Quit, the server's "save and end the
     /// round") and in no other case. The records are made at the round's end, before the map moves on and the sub is unloaded.
     /// </summary>
-    internal static class CampaignSave
+    internal static partial class CampaignSave
     {
         /// <summary>The ended round's writes, waiting for the save, and the session it was played in.</summary>
-        private static readonly List<Action> waiting = new List<Action>();
-        private static GameSession session;
+        private static List<Action> waiting => Lasting.waiting;
+        private static ref GameSession session => ref Lasting.session;
 
         internal static Module Register() => new Module("戰役紀錄")
         {

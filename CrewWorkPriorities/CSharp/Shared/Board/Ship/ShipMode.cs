@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     /// <see cref="Crisis"/> (the radio's D7 mode), <see cref="NeedsHands"/> (the station's hands), <see cref="Calm"/> and
     /// <see cref="Quiet"/> (the after-battle gates).
     /// </summary>
-    internal static class ShipMode
+    internal static partial class ShipMode
     {
         /// <summary>The journal tag of its lines ("[CWP 船況]", Comms area with SubAlert's lines).</summary>
         private const string Tag = "船況";
@@ -30,24 +30,24 @@ namespace CrewWorkPriorities
         public static Func<ShipSignals> Signals;
 
         /// <summary>The tracked run (built on first use, so it registers with the I2 monitor once).</summary>
-        private static Tracked<ShipModeState, ShipModeEvent> machine;
+        private static ref Tracked<ShipModeState, ShipModeEvent> machine => ref Lasting.machine;
         /// <summary>The last signals read.</summary>
-        private static ShipSignals last;
+        private static ref ShipSignals last => ref Mine.last;
         /// <summary>Since when the signals have called for a lower mode (NaN: they don't).</summary>
-        private static double quietSince = double.NaN;
+        private static ref double quietSince => ref Mine.quietSince;
         /// <summary>Game seconds of the last tick (−∞: none this round).</summary>
-        private static double tickedAt = double.NegativeInfinity;
+        private static ref double tickedAt => ref Mine.tickedAt;
         /// <summary>Seconds spent in each mode this round (index: ShipModeState).</summary>
-        private static readonly double[] seconds = new double[6];
+        private static double[] seconds => Mine.seconds;
         /// <summary>The shadow comparison's answers that disagreed at the last tick (bit 0 crisis, 1 hands, 2 quiet).</summary>
-        private static int disagreeing;
+        private static ref int disagreeing => ref Mine.disagreeing;
         /// <summary>2.22.10 (C0, SPEC-2.22.10 §3.6): every ShipGate's answer at the last tick (index: ShipGate).</summary>
-        private static readonly bool[] gates = new bool[(int)ShipGate.Calm + 1];
+        private static bool[] gates => Mine.gates;
         /// <summary>The signals of a quiet ship (no flag, no incident), for the gates before the first tick.</summary>
         private static readonly ShipSignals quietShip = new ShipSignals(false, false, false, false, false, false, false, false, false, false);
 
         /// <summary>The ship's mode now (Cruising until the machine runs).</summary>
-        public static ShipModeState Mode { get; private set; } = ShipModeState.Cruising;
+        public static ShipModeState Mode { get => Mine.Mode; private set => Mine.Mode = value; }
 
         /// <summary>
         /// The readers use the mode's answers: the mode ticked within the last 3 s (2.22.9: shipmode retired, always; a
@@ -56,16 +56,16 @@ namespace CrewWorkPriorities
         public static bool Live => GameClock.Now - tickedAt <= StaleAfter;
 
         /// <summary>Crisis for the radio (D7): Combat, Flooding or Abandon, an enemy vessel Detected..Recovered, or a dead letter.</summary>
-        public static bool Crisis { get; private set; }
+        public static bool Crisis { get => Mine.Crisis; private set => Mine.Crisis = value; }
 
         /// <summary>The sub needs its hands (the station gate): a hard mode, Alert with a fire or breach open, or the recall.</summary>
-        public static bool NeedsHands { get; private set; }
+        public static bool NeedsHands { get => Mine.NeedsHands; private set => Mine.NeedsHands = value; }
 
         /// <summary>Calm: docked or cruising with no incident open and no dead letter.</summary>
-        public static bool Calm { get; private set; } = true;
+        public static bool Calm { get => Mine.Calm; private set => Mine.Calm = value; }
 
         /// <summary>C0 addition, the after-battle gate (ShipModeRules.Quiet: AmmoStock and MedicalCrafting).</summary>
-        public static bool Quiet { get; private set; } = true;
+        public static bool Quiet { get => Mine.Quiet; private set => Mine.Quiet = value; }
 
         /// <summary>
         /// 2.22.10 recheck 2 (r2b-1): a gate's answer from the 2.22.3 flags, for while the mode is not <see cref="Live"/> (App/Wiring:
@@ -86,10 +86,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The shadow comparison's disagreements this round (each answer counted when it starts to differ).</summary>
-        public static int Disagreements { get; private set; }
+        public static int Disagreements { get => Mine.Disagreements; private set => Mine.Disagreements = value; }
 
         /// <summary>Transitions this round.</summary>
-        public static int Changes { get; private set; }
+        public static int Changes { get => Mine.Changes; private set => Mine.Changes = value; }
 
         /// <summary>Game seconds of the last tick (−∞: none this round), for the live check.</summary>
         internal static double TickedAt => tickedAt;

@@ -68,19 +68,21 @@ namespace CrewWorkPriorities
         /// the first two read the breach incidents' states instead of the timer and the offers; otherwise the 2.22.3 rules
         /// (2.22.9: &lt;IncidentFixes breach&gt; is retired, always on).
         /// </summary>
-        private static int sealSwitches, repairBeforeBreaches, secondPumpWaits;
+        private static ref int sealSwitches => ref Mine.sealSwitches;
+        private static ref int repairBeforeBreaches => ref Mine.repairBeforeBreaches;
+        private static ref int secondPumpWaits => ref Mine.secondPumpWaits;
 
         /// <summary>Seconds within which a welder's move to another breach counts as switching (2.22.3 rule, breach incidents off).</summary>
         private const double SwitchWindow = 30.0;
         /// <summary>Breaches without a hand that make a repair "first" (APPROX).</summary>
         private const int BreachesWaiting = 2;
         /// <summary>The breach each welder was last sent to, and when.</summary>
-        private static readonly Dictionary<Character, (Gap Gap, double At)> lastSeal = new Dictionary<Character, (Gap, double)>();
+        private static Dictionary<Character, (Gap Gap, double At)> lastSeal => Mine.lastSeal;
         /// <summary>Scratch of <see cref="BreachesWaitingNow"/>: the live breach incidents (hull ID, state).</summary>
         private static readonly List<(int Key, IncidentState State)> breachRuns = new List<(int, IncidentState)>();
 
         /// <summary>The breach incidents decided a regression count this round (the round line says so).</summary>
-        private static bool regressionByIncidents;
+        private static ref bool regressionByIncidents => ref Mine.regressionByIncidents;
 
         /// <summary>The breach incidents decide the regression counts: the book has one running.</summary>
         private static bool BreachStates

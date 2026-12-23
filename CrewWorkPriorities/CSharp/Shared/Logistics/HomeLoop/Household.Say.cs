@@ -13,9 +13,9 @@ namespace CrewWorkPriorities
         /// <summary>The step runs this often while docked at home (s).</summary>
         private const double StepEvery = 5.0;
         /// <summary>When the next step is due.</summary>
-        private static double nextStep;
+        private static ref double nextStep => ref Mine.nextStep;
         /// <summary>The stay (<see cref="HomeLoop.StayNumber"/>) whose docking line was dealt with (0: none).</summary>
-        private static int saidStay;
+        private static ref int saidStay => ref Mine.saidStay;
 
         /// <summary>The module: the step in the per-bot hook, and the round reset.</summary>
         internal static Module Register()

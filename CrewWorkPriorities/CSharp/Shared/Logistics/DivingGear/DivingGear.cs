@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
         internal const float OwnSoon = 60f;
         /// <summary>The own-room reason holds this long after it was last true (the bot walks out of the room to its suit).</summary>
         private const double OwnHold = 30.0;
-        private static int ownTrips;
+        private static ref int ownTrips => ref Mine.ownTrips;
         private static readonly Identifier MobileContainer = "mobilecontainer".ToIdentifier();
         private static readonly Identifier[] DivingTags = new[] { "diving", "deepdiving", "lightdiving" }.Select(s => s.ToIdentifier()).ToArray();
 
@@ -93,16 +93,16 @@ namespace CrewWorkPriorities
         /// <summary>Dev harness only: vanilla's own unequip is held back for this bot, as CWP's chores do in play.</summary>
         internal static Character TestBlockVanilla;
 
-        private static readonly Dictionary<Character, DiveState> states = new Dictionary<Character, DiveState>();
+        private static Dictionary<Character, DiveState> states => Mine.states;
 
         private const double RationInterval = 2.0;
         private const double RationNoteInterval = 60.0;
         private static readonly Identifier MechanicalSkill = "mechanical".ToIdentifier();
         /// <summary>Bots told to settle for a mask this flood: fewer free suits aboard than bots without one.</summary>
-        private static readonly HashSet<Character> rationed = new HashSet<Character>();
-        private static double nextRation;
-        private static double lastRationNote = double.NegativeInfinity;
-        private static string rationNote;
+        private static HashSet<Character> rationed => Mine.rationed;
+        private static ref double nextRation => ref Mine.nextRation;
+        private static ref double lastRationNote => ref Mine.lastRationNote;
+        private static ref string rationNote => ref Mine.rationNote;
 
         public static void Reset()
         {

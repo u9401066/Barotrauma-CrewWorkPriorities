@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
 
         private static readonly Identifier CarriedBox = "mobilecontainer".ToIdentifier();
         /// <summary>The backpack slots that may be cleared, by need (reused).</summary>
-        private static readonly List<(int Slot, Worth Worth)> clearable = new List<(int, Worth)>();
+        private static List<(int Slot, Worth Worth)> clearable => Mine.clearable;
 
         /// <summary>
         /// Room for <paramref name="wanted"/> in the backpack slots (true: there is, or it doesn't go into one), made slot by slot

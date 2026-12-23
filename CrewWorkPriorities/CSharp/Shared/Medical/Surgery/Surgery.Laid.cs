@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
         private const float LaidReach = 200f;
 
         /// <summary>The most planned tools one operation lost to its own fetches this round (the self-check 手術 (i), also after the operation).</summary>
-        internal static int WorstEvictions { get; private set; }
+        internal static int WorstEvictions { get => Mine.WorstEvictions; private set => Mine.WorstEvictions = value; }
 
         private static void ResetLaid() => WorstEvictions = 0;
 

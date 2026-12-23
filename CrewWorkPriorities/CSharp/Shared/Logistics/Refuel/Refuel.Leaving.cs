@@ -16,10 +16,10 @@ namespace CrewWorkPriorities
     internal static partial class Refuel
     {
         /// <summary>This second the station's machines are topped up to their leave level (<see cref="LeaveTime"/>).</summary>
-        private static bool leaving;
+        private static ref bool leaving => ref Mine.leaving;
         /// <summary>The recall this round was already told about (one line per recall).</summary>
-        private static bool recallSaid;
-        private static int toppedUp;
+        private static ref bool recallSaid => ref Mine.recallSaid;
+        private static ref int toppedUp => ref Mine.toppedUp;
 
         /// <summary>
         /// Top-ups are wanted now: the station looked after and joined, and either quiet (no fight, nobody aboard who

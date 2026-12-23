@@ -84,18 +84,20 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The obstacle clears under way (a stuck bot's self-rescue, not a chore: never on the board).</summary>
-        private static readonly List<ClearJob> clears = new List<ClearJob>();
-        private static readonly Dictionary<Item, double> looseSince = new Dictionary<Item, double>();
-        private static readonly Dictionary<Item, (double Until, int Failures)> skip = new Dictionary<Item, (double, int)>();
+        private static List<ClearJob> clears => Mine.clears;
+        private static Dictionary<Item, double> looseSince => Mine.looseSince;
+        private static Dictionary<Item, (double Until, int Failures)> skip => Mine.skip;
         /// <summary>Due: on the floor long enough (or in a duffel bag on the floor).</summary>
-        private static readonly List<Item> due = new List<Item>();
-        private static readonly Dictionary<ItemPrefab, (int Failures, double Until)> prefabFails = new Dictionary<ItemPrefab, (int, double)>();
+        private static List<Item> due => Mine.due;
+        private static Dictionary<ItemPrefab, (int Failures, double Until)> prefabFails => Lasting.prefabFails;
         /// <summary>Due items no cabinet has room for (the suit lockers full, say): told apart in the report.</summary>
-        private static readonly HashSet<Item> noRoom = new HashSet<Item>();
+        private static HashSet<Item> noRoom => Mine.noRoom;
         /// <summary>Kinds of item with no cabinet at a place, until when: one wait per kind and place, not per item.</summary>
-        private static readonly Dictionary<(ItemPrefab, HomePlace), double> noPlace = new Dictionary<(ItemPrefab, HomePlace), double>();
-        private static double nextScan, nextReport;
-        private static int swept, failed;
+        private static Dictionary<(ItemPrefab, HomePlace), double> noPlace => Mine.noPlace;
+        private static ref double nextScan => ref Mine.nextScan;
+        private static ref double nextReport => ref Mine.nextReport;
+        private static ref int swept => ref Mine.swept;
+        private static ref int failed => ref Mine.failed;
 
         public static void Reset()
         {

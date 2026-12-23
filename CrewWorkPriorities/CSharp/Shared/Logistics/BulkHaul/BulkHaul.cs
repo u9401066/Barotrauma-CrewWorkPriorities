@@ -128,15 +128,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The hauls under way or waiting.</summary>
-        private static readonly List<Haul> hauls = new List<Haul>();
+        private static List<Haul> hauls => Mine.hauls;
         /// <summary>Everything a haul counts on: its pieces and its crate.</summary>
-        private static readonly HashSet<Item> claims = new HashSet<Item>();
+        private static HashSet<Item> claims => Mine.claims;
         /// <summary>When the step and the look for piles are due.</summary>
-        private static double nextStep, nextFind;
+        private static ref double nextStep => ref Mine.nextStep;
+        private static ref double nextFind => ref Mine.nextFind;
         /// <summary>This round: hauls finished, pieces delivered, seconds worked, the one-by-one estimate for those pieces.</summary>
-        private static int finished, pieces;
+        private static ref int finished => ref Mine.finished;
+        private static ref int pieces => ref Mine.pieces;
         /// <summary>This round's seconds.</summary>
-        private static double worked, estimated;
+        private static ref double worked => ref Mine.worked;
+        private static ref double estimated => ref Mine.estimated;
 
         /// <summary>The switch and CWP are on, on the server.</summary>
         internal static bool On => Fixes.BulkHaul.On && Config.Enabled && Config.IsAuthority;

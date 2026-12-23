@@ -20,24 +20,24 @@ namespace CrewWorkPriorities
         private const double FuelOutAfter = 15.0;
 
         /// <summary>Crew members seen alive (a death is the change to dead).</summary>
-        private static readonly HashSet<Character> alive = new HashSet<Character>();
+        private static HashSet<Character> alive => Mine.alive;
         /// <summary>Crew members seen down (unconscious or incapacitated) and alive.</summary>
-        private static readonly HashSet<Character> down = new HashSet<Character>();
+        private static HashSet<Character> down => Mine.down;
         /// <summary>Rooms seen over <see cref="FloodedPercent"/>.</summary>
-        private static readonly HashSet<Hull> flooded = new HashSet<Hull>();
+        private static HashSet<Hull> flooded => Mine.flooded;
         /// <summary>Reactors seen with fuel this round.</summary>
-        private static readonly HashSet<Item> fueled = new HashSet<Item>();
+        private static HashSet<Item> fueled => Mine.fueled;
         /// <summary>Since when each reactor that had fuel has been out of it with a load (game seconds).</summary>
-        private static readonly Dictionary<Item, double> fuelOutSince = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> fuelOutSince => Mine.fuelOutSince;
         /// <summary>Deaths this round (name and mechanism) and how many times someone went down.</summary>
-        private static readonly List<(string Name, string Mechanism)> deaths = new List<(string, string)>();
+        private static List<(string Name, string Mechanism)> deaths => Mine.deaths;
         /// <summary>Times a crew member went down this round.</summary>
-        private static int downs;
+        private static ref int downs => ref Mine.downs;
         /// <summary>
         /// The next look is the round's first: rooms already flooded and crew already down (saved that way in a campaign) are
         /// its baseline, not losses of this round, as a reactor counts only once seen with fuel.
         /// </summary>
-        private static bool baseline = true;
+        private static ref bool baseline => ref Mine.baseline;
 
         /// <summary>Deaths and downs, flooded rooms, reactors out of fuel; the round's first look only takes the baseline.</summary>
         private static void WatchLosses(double now)

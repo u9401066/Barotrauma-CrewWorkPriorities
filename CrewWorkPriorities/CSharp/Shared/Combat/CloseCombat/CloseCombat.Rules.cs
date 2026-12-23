@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         };
 
         /// <summary>The last coordination log per (bot, rule) (10 s apart).</summary>
-        private static readonly Dictionary<(Character, Rule), double> coordLog = new Dictionary<(Character, Rule), double>();
+        private static Dictionary<(Character, Rule), double> coordLog => Mine.coordLog;
 
         /// <summary>A rule's word ("換近戰").</summary>
         internal static string WordOf(Rule rule) => Rules.First(r => r.Rule == rule).Word;

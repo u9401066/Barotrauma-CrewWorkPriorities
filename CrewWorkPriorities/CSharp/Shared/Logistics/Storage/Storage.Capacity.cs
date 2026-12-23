@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     internal static partial class Storage
     {
         /// <summary>Room on the part stacks per (place, zone) of the last count (units, not slots).</summary>
-        private static readonly Dictionary<(HomePlace, Zone), int> roomMerge = new Dictionary<(HomePlace, Zone), int>();
+        private static Dictionary<(HomePlace, Zone), int> roomMerge => Mine.roomMerge;
         /// <summary>The hoard count of the full line (reused).</summary>
         private static readonly Dictionary<ItemPrefab, int> hoard = new Dictionary<ItemPrefab, int>();
         /// <summary>The sale pile's tiers (SaleTier) and the least condition it takes (percent).</summary>

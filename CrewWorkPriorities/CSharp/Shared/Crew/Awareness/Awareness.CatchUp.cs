@@ -20,9 +20,9 @@ namespace CrewWorkPriorities
         private const double CatchUpNoteEvery = 60.0;
 
         /// <summary>When each crew member was last seen unconscious.</summary>
-        private static readonly Dictionary<Character, double> slept = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> slept => Mine.slept;
         /// <summary>When each bot's last "back in range" catch-up line was written.</summary>
-        private static readonly Dictionary<Character, double> caughtNoted = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> caughtNoted => Mine.caughtNoted;
 
         /// <summary>Forgets who slept and the catch-up lines (round start).</summary>
         private static void ResetKnowing()

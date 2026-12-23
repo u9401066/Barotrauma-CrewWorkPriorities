@@ -78,14 +78,14 @@ namespace CrewWorkPriorities
     /// The ship's event bus (SPEC-2.22.2 §2.8): a ring of the last 1024 events, main thread only, no allocation after start.
     /// Publish also marks the kind's dirty area (<see cref="Dirty"/>). A consumer reads with its own cursor.
     /// </summary>
-    internal static class ShipEvents
+    internal static partial class ShipEvents
     {
         /// <summary>How many events the ring keeps.</summary>
         public const int Capacity = 1024;
         /// <summary>The ring.</summary>
-        private static readonly ShipEvent[] ring = new ShipEvent[Capacity];
+        private static ShipEvent[] ring => Mine.ring;
         /// <summary>How many events were published since the round started (the next event's sequence number).</summary>
-        private static long published;
+        private static ref long published => ref Mine.published;
 
         /// <summary>Events published this round.</summary>
         public static long Published => published;

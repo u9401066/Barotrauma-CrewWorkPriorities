@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
         /// <summary>The words of &lt;Sidearm heavyfor&gt;.</summary>
         internal static readonly string[] DrawWords = { "boarding", "station", "escort", "enemy" };
         /// <summary>The bots told once that there is no pistol for them (kept until they have one).</summary>
-        private static readonly HashSet<Character> noPistol = new HashSet<Character>();
+        private static HashSet<Character> noPistol => Mine.noPistol;
 
         /// <summary>Weapons are handed out by tier.</summary>
         internal static bool Tiers => Settings.Enabled && Settings.Peace == "sidearm";

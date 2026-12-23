@@ -34,10 +34,11 @@ namespace CrewWorkPriorities
         private static readonly Identifier HuskGroup = "husk".ToIdentifier();
         private static readonly Identifier HuskInfection = "huskinfection".ToIdentifier();
         private static readonly Identifier FallbackCure = "calyxanide".ToIdentifier();
-        private static List<ItemPrefab> allCures, cures;
-        private static int curesVersion = -1;
+        private static ref List<ItemPrefab> allCures => ref Mine.allCures;
+        private static ref List<ItemPrefab> cures => ref Mine.cures;
+        private static ref int curesVersion => ref Mine.curesVersion;
         /// <summary>Which of <see cref="allCures"/> were banned when <see cref="cures"/> was made (one bit each).</summary>
-        private static long bannedCures;
+        private static ref long bannedCures => ref Mine.bannedCures;
 
         /// <summary>
         /// The husk cure(s): whatever treats the husk infection about as well as the best treatment (item catalog,
@@ -154,20 +155,25 @@ namespace CrewWorkPriorities
             public BoardLease Lease;
         }
 
-        private static double nextUpdate, nextStock, nextCraft;
-        private static double lastThreat = double.NegativeInfinity, lastMissing = double.NegativeInfinity;
-        private static bool briefed;
-        private static readonly Dictionary<Character, DownState> down = new Dictionary<Character, DownState>();
-        private static readonly Dictionary<Character, double> lastDownCall = new Dictionary<Character, double>();
-        private static readonly Dictionary<Character, InfectionState> infected = new Dictionary<Character, InfectionState>();
-        private static readonly HashSet<Character> needsCure = new HashSet<Character>();
-        private static readonly Dictionary<Character, (double Time, bool Value)> guns = new Dictionary<Character, (double, bool)>();
-        private static List<AfflictionPrefabHusk> huskAfflictions;
-        private static HashSet<ItemPrefab> relevant;
-        private static int cureAboard, cureReachable, antibiotics;
-        private static Job job;
-        private static Running running;
-        private static Fetch fetch;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double nextStock => ref Mine.nextStock;
+        private static ref double nextCraft => ref Mine.nextCraft;
+        private static ref double lastThreat => ref Mine.lastThreat;
+        private static ref double lastMissing => ref Mine.lastMissing;
+        private static ref bool briefed => ref Mine.briefed;
+        private static Dictionary<Character, DownState> down => Mine.down;
+        private static Dictionary<Character, double> lastDownCall => Mine.lastDownCall;
+        private static Dictionary<Character, InfectionState> infected => Mine.infected;
+        private static HashSet<Character> needsCure => Mine.needsCure;
+        private static Dictionary<Character, (double Time, bool Value)> guns => Mine.guns;
+        private static ref List<AfflictionPrefabHusk> huskAfflictions => ref Mine.huskAfflictions;
+        private static ref HashSet<ItemPrefab> relevant => ref Mine.relevant;
+        private static ref int cureAboard => ref Mine.cureAboard;
+        private static ref int cureReachable => ref Mine.cureReachable;
+        private static ref int antibiotics => ref Mine.antibiotics;
+        private static ref Job job => ref Mine.job;
+        private static ref Running running => ref Mine.running;
+        private static ref Fetch fetch => ref Mine.fetch;
 
         public static void Reset()
         {

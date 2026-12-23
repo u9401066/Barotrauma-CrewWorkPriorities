@@ -65,9 +65,10 @@ namespace CrewWorkPriorities
         }
 
         private static readonly string[] SurgicalStates = { "retractedskin", "drilledbones", "surgeryincision", "clampedbleeding" };
-        private static readonly Dictionary<Character, double> leftoverSaid = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> leftoverSaid => Mine.leftoverSaid;
         /// <summary>Patient and item pairs this round: treatments added for what Neurotrauma keeps from bots, and dropped.</summary>
-        private static readonly HashSet<(Character, Identifier)> added = new HashSet<(Character, Identifier)>(), dropped = new HashSet<(Character, Identifier)>();
+        private static HashSet<(Character, Identifier)> added => Mine.added;
+        private static HashSet<(Character, Identifier)> dropped => Mine.dropped;
 
         private static bool Active => Settings.Use && Config.Enabled && Config.IsAuthority;
 
@@ -312,7 +313,7 @@ namespace CrewWorkPriorities
 
         /// <summary>How long an answer of <see cref="NeedsCare(Character)"/> is kept (vanilla's rescuer asks every frame).</summary>
         private const double CareCacheTime = 0.5;
-        private static readonly Dictionary<Character, (double At, bool Value)> cared = new Dictionary<Character, (double, bool)>();
+        private static Dictionary<Character, (double At, bool Value)> cared => Mine.cared;
 
         /// <summary>
         /// Something on them a medic would treat: at least 10 strong, not a symptom, and something is known to treat it

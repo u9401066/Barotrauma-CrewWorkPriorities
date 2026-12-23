@@ -20,11 +20,12 @@ namespace CrewWorkPriorities
         private const double CheckedFor = 5.0;
 
         /// <summary>The sliced check's findings (null: none ready), for which kind of departure, and when it was done.</summary>
-        private static List<string> checkedStop, checkedNotice;
+        private static ref List<string> checkedStop => ref Mine.checkedStop;
+        private static ref List<string> checkedNotice => ref Mine.checkedNotice;
         /// <summary>The sliced check was for leaving port (true) or the round's start (false).</summary>
-        private static bool checkedPort;
+        private static ref bool checkedPort => ref Mine.checkedPort;
         /// <summary>Game seconds the sliced check finished.</summary>
-        private static double checkedAt = double.NegativeInfinity;
+        private static ref double checkedAt => ref Mine.checkedAt;
 
         /// <summary>Starts the sliced check (when none runs): its findings wait for <see cref="TakeChecked"/>.</summary>
         private static void StartCheck(bool port, double now)

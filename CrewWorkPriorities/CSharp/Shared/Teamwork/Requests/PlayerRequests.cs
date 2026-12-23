@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
         private const double ExpireAfter = 600.0;
 
         /// <summary>Game seconds of the last step.</summary>
-        private static double steppedAt = double.NegativeInfinity;
+        private static ref double steppedAt => ref Mine.steppedAt;
 
         /// <summary>Game seconds the module last stepped (the self check: the book is looked after).</summary>
         internal static double SteppedAt => steppedAt;

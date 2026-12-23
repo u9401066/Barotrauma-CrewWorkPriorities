@@ -88,10 +88,10 @@ namespace CrewWorkPriorities
             public BoardLease Lease;
         }
 
-        private static readonly Dictionary<(Character, Item), double> failed = new Dictionary<(Character, Item), double>();
-        private static readonly Dictionary<Character, double> ammoRetry = new Dictionary<Character, double>();
-        private static readonly HashSet<Character> short_ = new HashSet<Character>();
-        private static double nextReport;
+        private static Dictionary<(Character, Item), double> failed => Mine.failed;
+        private static Dictionary<Character, double> ammoRetry => Mine.ammoRetry;
+        private static HashSet<Character> short_ => Mine.short_;
+        private static ref double nextReport => ref Mine.nextReport;
 
         /// <summary>
         /// 2.22.8 K5 (ROADMAP W5, &lt;BoardFixes jobswave2&gt;): the weapon this bot failed to fetch is passed over for a while.

@@ -11,16 +11,16 @@ namespace CrewWorkPriorities
     internal static partial class Boarding
     {
         /// <summary>The last two grant times of each cover key (Boarding or Extract), for <see cref="CoverChurn"/>.</summary>
-        private static readonly Dictionary<WorkKey, (double Older, double Newer)> coverGrants = new Dictionary<WorkKey, (double, double)>();
+        private static Dictionary<WorkKey, (double Older, double Newer)> coverGrants => Mine.coverGrants;
 
         /// <summary>The last bound lease of each cover key: a grant after it ended because its holder could not cover is a hand-over, not churn.</summary>
-        private static readonly Dictionary<WorkKey, BoardLease> coverLast = new Dictionary<WorkKey, BoardLease>();
+        private static Dictionary<WorkKey, BoardLease> coverLast => Mine.coverLast;
 
         /// <summary>Grants of a cover key that were its third holder within 60 s this round (self-check 戰鬥協助 (b); 0: the rule holds).</summary>
-        internal static int CoverChurn { get; private set; }
+        internal static int CoverChurn { get => Mine.CoverChurn; private set => Mine.CoverChurn = value; }
 
         /// <summary>The last cover key that churned, in words ("" none).</summary>
-        internal static string CoverChurnLast { get; private set; } = "";
+        internal static string CoverChurnLast { get => Mine.CoverChurnLast; private set => Mine.CoverChurnLast = value; }
 
         /// <summary>
         /// A Boarding or Extract grant bound to its escort (called after Executor.Bind, so a grant that could not be sent is not a
@@ -64,13 +64,13 @@ namespace CrewWorkPriorities
         /// Other bots the cover's tenure kept off a holder's cover this round (8C-5): each (holder lease, bot) pair once, not each
         /// cell of each solve (review combat-6). The 戰鬥協助 round line reads it.
         /// </summary>
-        internal static int TenureKept { get; private set; }
+        internal static int TenureKept { get => Mine.TenureKept; private set => Mine.TenureKept = value; }
 
         /// <summary>The (holder lease, bot) pairs <see cref="TenureKept"/> has counted this round.</summary>
-        private static readonly HashSet<(BoardLease, Character)> tenureSeen = new HashSet<(BoardLease, Character)>();
+        private static HashSet<(BoardLease, Character)> tenureSeen => Mine.tenureSeen;
 
         /// <summary>Holders whose tenure ended early this round because they could no longer do the cover (review combat-2).</summary>
-        internal static int TenureReleased { get; private set; }
+        internal static int TenureReleased { get => Mine.TenureReleased; private set => Mine.TenureReleased = value; }
 
         /// <summary>Round start: the tenure counts forgotten.</summary>
         internal static void ResetTenure()

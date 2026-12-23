@@ -20,13 +20,17 @@ namespace CrewWorkPriorities
     internal static partial class Gunnery
     {
         /// <summary>The watch's lease, the next watcher's during a handover, the second gunner's.</summary>
-        private static BoardLease watchLease, incomingLease, mateLease;
+        private static ref BoardLease watchLease => ref Mine.watchLease;
+        private static ref BoardLease incomingLease => ref Mine.incomingLease;
+        private static ref BoardLease mateLease => ref Mine.mateLease;
         /// <summary>Since when the watch's / the next watcher's / the second gunner's lease was seen ended without its OnEnd (NaN: not).</summary>
-        private static double watchLostAt = double.NaN, incomingLostAt = double.NaN, mateLostAt = double.NaN;
+        private static ref double watchLostAt => ref Mine.watchLostAt;
+        private static ref double incomingLostAt => ref Mine.incomingLostAt;
+        private static ref double mateLostAt => ref Mine.mateLostAt;
         /// <summary>The objective each of our leases is bound to (rebound when the seat's task is replaced).</summary>
-        private static readonly Dictionary<BoardLease, AIObjective> bound = new Dictionary<BoardLease, AIObjective>();
+        private static Dictionary<BoardLease, AIObjective> bound => Mine.bound;
         /// <summary>Bots that wouldn't take the watch (the board refused them), until when they aren't asked again.</summary>
-        private static readonly Dictionary<Character, double> watchRefused = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> watchRefused => Mine.watchRefused;
         /// <summary>A lease the board ended is released by its OnEnd; past this without one, the seat is freed here.</summary>
         private const double LostGrace = 3.0;
         /// <summary>A hand the board refused for a turret isn't asked again for this long (its next scan).</summary>
@@ -45,7 +49,7 @@ namespace CrewWorkPriorities
         /// The watcher whose parked lease started a make-before-break hand-over: its lease ending (away past the expiry
         /// while the next one still walks) doesn't call the hand-over off, and no new lease is asked for it meanwhile.
         /// </summary>
-        private static Character leaving;
+        private static ref Character leaving => ref Mine.leaving;
 
         /// <summary>The Gun kind is on (not off, shadow or struck out).</summary>
         private static bool GunOn => WorkBoard.IsOn(WorkKind.Gun);

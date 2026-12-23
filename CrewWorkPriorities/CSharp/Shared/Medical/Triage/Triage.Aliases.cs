@@ -20,9 +20,10 @@ namespace CrewWorkPriorities
         /// <summary>Every row's identifier (an alias that is already a row is not added again).</summary>
         private static Identifier[] rowIds;
         /// <summary>The concept sets the rows were built from (a new round's sets are new arrays: the rows are built again).</summary>
-        private static Identifier[] bleedingSeen, organSeen;
+        private static ref Identifier[] bleedingSeen => ref Mine.bleedingSeen;
+        private static ref Identifier[] organSeen => ref Mine.organSeen;
         /// <summary>The rows in use (Signs while no adapter adds an alias).</summary>
-        private static Sign[] rows;
+        private static ref Sign[] rows => ref Mine.rows;
 
         /// <summary>
         /// The signs in use: <see cref="Signs"/> plus a row per affliction an adapter declared as bleeding or organ that is not a

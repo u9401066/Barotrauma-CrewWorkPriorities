@@ -26,11 +26,11 @@ namespace CrewWorkPriorities
         private static readonly Identifier MedicalTag = "medical".ToIdentifier();
         private static readonly Identifier DivingTag = "diving".ToIdentifier();
         /// <summary>Items brought home this round by role (Roles' order; the last slot: other items).</summary>
-        private static readonly int[] brought = new int[RoleCount];
+        private static int[] brought => Mine.brought;
         /// <summary>Salvage trips cut short because the vessel was no longer Closed (an enemy again).</summary>
-        private static int interrupted;
+        private static ref int interrupted => ref Mine.interrupted;
         /// <summary>Scratch: one vessel's candidates.</summary>
-        private static readonly List<Item> scratch = new List<Item>();
+        private static List<Item> scratch => Mine.scratch;
 
         /// <summary>Salvage runs: its switch (default off), the enemy-vessel incidents, and the board jobs.</summary>
         internal static bool On => Fixes.IncidentSalvage.On && Fixes.IncidentEnemyVessel.On && BoardJobs.On;

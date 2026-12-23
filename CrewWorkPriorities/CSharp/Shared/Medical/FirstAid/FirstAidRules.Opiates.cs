@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         // Neurotrauma CS (workshop 3744761298) ids: XML/Afflictions/Lungs.xml:5, Heart.xml:17, Blood.xml:11.
         private static readonly Identifier RespiratoryArrest = "respiratoryarrest".ToIdentifier(), CardiacArrest = "cardiacarrest".ToIdentifier(),
             Hypoxemia = "hypoxemia".ToIdentifier();
-        private static readonly Dictionary<Character, double> overdoseNoted = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> overdoseNoted => Mine.overdoseNoted;
 
         /// <summary>
         /// Vanilla only takes a little off a painkiller's score per point of overdose (morphine: -20 against +40 for pain),

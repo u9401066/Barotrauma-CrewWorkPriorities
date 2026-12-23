@@ -8,7 +8,7 @@ namespace CrewWorkPriorities
     /// <summary>Steering home along it.</summary>
     internal static partial class Trail
     {
-        private static readonly HashSet<AIObjectiveReturn> redirected = new HashSet<AIObjectiveReturn>();
+        private static HashSet<AIObjectiveReturn> redirected => Mine.redirected;
 
         /// <summary>
         /// Prefix of AIObjectiveReturn.FindAirlockHull. Vanilla takes a hull flagged as an airlock over any other way in,

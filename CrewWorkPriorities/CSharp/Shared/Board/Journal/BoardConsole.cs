@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
         public static Func<Action<string>, IEnumerator> CheckSteps = done => Array.Empty<object>().GetEnumerator();
 
         /// <summary>The check running now runs by itself (not typed): it lists nothing, only failures and the summary.</summary>
-        public static bool Automatic { get; private set; }
+        public static bool Automatic { get => Mine.Automatic; private set => Mine.Automatic = value; }
 
         /// <summary>The whole of <see cref="Check"/> run by itself (the round's end; WorkBoard's tick with livecheck="start").</summary>
         public static string CheckAutomatically()

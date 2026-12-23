@@ -30,9 +30,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The put-downs under way, per bot.</summary>
-        private static readonly Dictionary<Character, PutDown> putDowns = new Dictionary<Character, PutDown>();
+        private static Dictionary<Character, PutDown> putDowns => Mine.putDowns;
         /// <summary>Station items already named as sailing (one line each per round).</summary>
-        private static readonly HashSet<Item> sailSaid = new HashSet<Item>();
+        private static HashSet<Item> sailSaid => Mine.sailSaid;
 
         /// <summary>Round start.</summary>
         private static void ResetLeaving()

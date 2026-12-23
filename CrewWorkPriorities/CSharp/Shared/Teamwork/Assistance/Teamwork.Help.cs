@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
         private const float HelpWorkSeconds = 2f;
 
         /// <summary>&lt;BoardFixes helpboard&gt; as read at the round's first look (null: not read yet; Reset forgets it).</summary>
-        private static bool? helpSwitch;
+        private static ref bool? helpSwitch => ref Mine.helpSwitch;
 
         /// <summary>&lt;BoardFixes helpboard&gt;, latched for the round (a Restore switch applied at the next round; 2.22.9: no legacy round any more).</summary>
         internal static bool HelpSwitch => helpSwitch ??= Fixes.HelpBoard.On;
@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
         internal static bool HelpToVanilla => HelpSwitch && !BoardJobs.On;
 
         /// <summary>The kind of the job Start is registering now (the claim counter reads it while the claim is made).</summary>
-        private static Kind claimKind;
+        private static ref Kind claimKind => ref Mine.claimKind;
 
         /// <summary>
         /// 認領 (b): a Teamwork claim being made now is one helpboard moved to the board (a non-medical kind with the board on);
@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The needs by scan key.</summary>
-        private static readonly Dictionary<string, HelpNeed> helpNeeds = new Dictionary<string, HelpNeed>();
+        private static Dictionary<string, HelpNeed> helpNeeds => Mine.helpNeeds;
         /// <summary>Scan keys to forget (reused).</summary>
         private static readonly List<string> helpGone = new List<string>();
 
@@ -175,7 +175,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Patients whose busy runner was said (<see cref="NoteBusyRunner"/>): once per patient a round.</summary>
-        private static readonly HashSet<Character> busyRunnerSaid = new HashSet<Character>();
+        private static HashSet<Character> busyRunnerSaid => Mine.busyRunnerSaid;
 
         /// <summary>
         /// 2.22.10.2 K3 (F3): a runner the patient's wait was charged for (<see cref="RunWait"/>: a medic at work, a surgeon an

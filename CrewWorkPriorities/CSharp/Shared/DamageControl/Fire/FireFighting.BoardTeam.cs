@@ -18,32 +18,34 @@ namespace CrewWorkPriorities
         private const double DeadLetterAfter = 15.0;
 
         /// <summary>This second's bots that could join (the healthy test, FireSafety's fighters per room, minteam).</summary>
-        private static readonly List<Character> pool = new List<Character>();
+        private static List<Character> pool => Mine.pool;
         /// <summary>FireSafety.UpdateRooms's fighters per room: the pool's bots that may fight it (made once).</summary>
         private static readonly Func<Hull, int> PoolFighters = CountFighters;
         /// <summary>FireSafety.UpdateRooms's fighters with no fire: none (made once).</summary>
         private static readonly Func<Hull, int> NoFighters = h => 0;
         /// <summary>Since when each published (hull, slot) has had no hand (removed while held).</summary>
-        private static readonly Dictionary<int, double> unheldSince = new Dictionary<int, double>();
+        private static Dictionary<int, double> unheldSince => Mine.unheldSince;
         /// <summary>The (hull, slot) dead letters already written in this fire.</summary>
-        private static readonly HashSet<int> deadLettered = new HashSet<int>();
+        private static HashSet<int> deadLettered => Mine.deadLettered;
         /// <summary>The rooms burning at the last refresh (a new fire counts once).</summary>
-        private static readonly HashSet<Hull> wasAlight = new HashSet<Hull>();
+        private static HashSet<Hull> wasAlight => Mine.wasAlight;
         /// <summary>Scratch: this second's burning rooms as a set.</summary>
-        private static readonly HashSet<Hull> alightNow = new HashSet<Hull>();
+        private static HashSet<Hull> alightNow => Mine.alightNow;
         /// <summary>Scratch: keys of rooms no longer burning.</summary>
-        private static readonly List<int> coldKeys = new List<int>();
+        private static List<int> coldKeys => Mine.coldKeys;
         /// <summary>Each room's team as last written (the journal line on a change).</summary>
-        private static readonly Dictionary<Hull, int> teamSignature = new Dictionary<Hull, int>();
+        private static Dictionary<Hull, int> teamSignature => Mine.teamSignature;
         /// <summary>2.22.9 recheck 2 (r2a-1): rooms handed to vanilla, contained as "nobody can get there" while a bot could go, since when.</summary>
-        private static readonly Dictionary<Hull, double> noHandsSince = new Dictionary<Hull, double>();
+        private static Dictionary<Hull, double> noHandsSince => Mine.noHandsSince;
         /// <summary>Scratch: rooms whose vanilla-hands clock is dropped (no longer burning).</summary>
         private static readonly List<Hull> coldHulls = new List<Hull>();
         /// <summary>The dead letters' reasons this round, by reason.</summary>
-        private static readonly Dictionary<string, int> deadReasons = new Dictionary<string, int>();
+        private static Dictionary<string, int> deadReasons => Mine.deadReasons;
 
         /// <summary>The round's counts: fires, dead letters, ClaimBook holds found while the board decided.</summary>
-        private static int fires, unstaffed, claimsWhileBoard;
+        private static ref int fires => ref Mine.fires;
+        private static ref int unstaffed => ref Mine.unstaffed;
+        private static ref int claimsWhileBoard => ref Mine.claimsWhileBoard;
 
         /// <summary>
         /// 2.22.9 review (removal-1, D1): fireboard on but the FireTeam kind not on: the burning rooms for the clocks, no team,

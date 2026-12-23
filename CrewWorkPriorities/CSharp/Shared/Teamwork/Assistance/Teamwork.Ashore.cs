@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         /// <summary>Someone hostile this near (px) to the downed: nobody is sent.</summary>
         private const float AshoreHostile = 1500f;
         /// <summary>When the reason nobody goes was last written, per patient (s).</summary>
-        private static readonly Dictionary<Character, double> ashoreNoted = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> ashoreNoted => Mine.ashoreNoted;
 
         /// <summary>In a room of a friendly outpost that isn't ours, docked to our sub.</summary>
         internal static bool IsAshore(Character c) => Settings.Ashore && c?.CurrentHull?.Submarine is Submarine port &&

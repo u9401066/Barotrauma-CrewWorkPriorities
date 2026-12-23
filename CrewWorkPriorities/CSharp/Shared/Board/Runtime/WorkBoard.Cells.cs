@@ -28,25 +28,25 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Every bidder's cell this solve, blocked ones included (why, dead letters, the recorder).</summary>
-        private static readonly Dictionary<(int, WorkKey), CellTerms> cells = new Dictionary<(int, WorkKey), CellTerms>();
+        private static Dictionary<(int, WorkKey), CellTerms> cells => Mine.cells;
         /// <summary>Every bidder's appraisal this solve.</summary>
-        private static readonly Dictionary<(int, WorkKey), Appraisal> appraisals = new Dictionary<(int, WorkKey), Appraisal>();
+        private static Dictionary<(int, WorkKey), Appraisal> appraisals => Mine.appraisals;
         /// <summary>Each offer's resolved stake this solve.</summary>
-        private static readonly Dictionary<WorkKey, Stake> stakes = new Dictionary<WorkKey, Stake>();
+        private static Dictionary<WorkKey, Stake> stakes => Mine.stakes;
         /// <summary>Each board offer's layer this solve (the stake's, or Rest when no bot gains lives by doing it now).</summary>
-        private static readonly Dictionary<WorkKey, Layer> layers = new Dictionary<WorkKey, Layer>();
+        private static Dictionary<WorkKey, Layer> layers => Mine.layers;
         /// <summary>How many bots passed each offer's free test this solve (the dead letters' "nobody free").</summary>
-        private static readonly Dictionary<WorkKey, int> passed = new Dictionary<WorkKey, int>();
+        private static Dictionary<WorkKey, int> passed => Mine.passed;
         /// <summary>The bidders of one offer with their appraisal (reused).</summary>
-        private static readonly List<BidderCell> pending = new List<BidderCell>();
+        private static List<BidderCell> pending => Mine.pending;
         /// <summary>The appraisals of one offer's bidders, in order (reused).</summary>
         private static readonly List<Appraisal> offerAppraisals = new List<Appraisal>();
         /// <summary>The cells of one offer's bidders, in order (reused).</summary>
         private static readonly List<CellTerms> offerCells = new List<CellTerms>();
         /// <summary>The people aboard this solve (the stakes' nAboard).</summary>
-        private static int aboard;
+        private static ref int aboard => ref Mine.aboard;
         /// <summary>The earliest game time a live offer's chance starts to fall at its best bidder's arrival (§7.2 b).</summary>
-        private static double knee = double.PositiveInfinity;
+        private static ref double knee => ref Mine.knee;
 
         /// <summary>Every bidder's cell of the last solve (cwp_board why, the live check).</summary>
         internal static IReadOnlyDictionary<(int, WorkKey), CellTerms> LastCells => cells;

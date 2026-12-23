@@ -34,14 +34,14 @@ namespace CrewWorkPriorities
         internal static readonly Identifier Analyser = "bloodanalyzer".ToIdentifier();
         private static readonly Identifier DonorCard = "donorcard".ToIdentifier();
         /// <summary>Whose record no longer matched their blood this round (said once).</summary>
-        private static readonly HashSet<Character> stale = new HashSet<Character>();
+        private static HashSet<Character> stale => Mine.stale;
         /// <summary>The campaign record, by character (<see cref="Key"/>).</summary>
-        private static readonly Dictionary<string, string> known = new Dictionary<string, string>();
+        private static Dictionary<string, string> known => Mine.known;
         /// <summary>Tested this round but not for the record (passengers, outside a campaign, while testing).</summary>
-        private static readonly Dictionary<Character, string> thisRound = new Dictionary<Character, string>();
+        private static Dictionary<Character, string> thisRound => Mine.thisRound;
         /// <summary>The old shared file (by name, before 2.16.1): taken over into the campaign record when the name turns up there.</summary>
         private static Dictionary<string, string> oldByName;
-        private static string loadedFor;
+        private static ref string loadedFor => ref Mine.loadedFor;
 
         private static string Folder => HostFiles.Root; // 2.22.10 (V9, CWP123): the one builder of host paths
 

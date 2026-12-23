@@ -35,9 +35,9 @@ namespace CrewWorkPriorities
         /// they ran out together and one tick in ten seconds looked at every cabinet for every kind).
         /// </summary>
         private const double OpenersFor = 10.0, OpenersSpread = 4.0;
-        private static readonly Dictionary<(ItemPrefab, HomePlace), Openers> openers = new Dictionary<(ItemPrefab, HomePlace), Openers>();
+        private static Dictionary<(ItemPrefab, HomePlace), Openers> openers => Mine.openers;
         /// <summary>The kinds whose locked cabinets were named this round.</summary>
-        private static readonly HashSet<(ItemPrefab, HomePlace)> lockedSaid = new HashSet<(ItemPrefab, HomePlace)>();
+        private static HashSet<(ItemPrefab, HomePlace)> lockedSaid => Mine.lockedSaid;
 
         /// <summary>The bot may open a cabinet with room for this thing (or it isn't a question of a cabinet). A set lookup until the look runs out (<see cref="OpenersFor"/>).</summary>
         internal static bool MayPut(Character bot, Item item, double now) =>
@@ -176,7 +176,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The locked cabinets the crew has named this round.</summary>
-        private static readonly HashSet<Item> lockedTold = new HashSet<Item>();
+        private static HashSet<Item> lockedTold => Mine.lockedTold;
 
         /// <summary>Why a bot may not open it: told to leave it alone, or it asks for a card or can't be used.</summary>
         private static string WhyLocked(Item cabinet) =>

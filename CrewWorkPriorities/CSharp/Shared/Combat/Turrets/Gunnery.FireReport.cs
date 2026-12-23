@@ -21,11 +21,19 @@ namespace CrewWorkPriorities
         private const float AdviceGap = 60f;
 
         /// <summary>This round: rounds fired by us and at us, seconds under fire, of those with a gun manned (and with nobody at any gun although one reaches the attacker and there are hands: read from who really sits there), holes mended meanwhile, gunners called off for the leaks.</summary>
-        private static int roundsOut, roundsIn, mendedUnderFire, calledOff;
-        private static double secondsFire, secondsManned, secondsEmpty, stateAt = double.NegativeInfinity, losingSince = double.NaN, wayOutAt = double.NegativeInfinity;
-        private static int mendedFrom;
-        private static bool wayOutNamed;
-        private static string stateKey = "";
+        private static ref int roundsOut => ref Mine.roundsOut;
+        private static ref int roundsIn => ref Mine.roundsIn;
+        private static ref int mendedUnderFire => ref Mine.mendedUnderFire;
+        private static ref int calledOff => ref Mine.calledOff;
+        private static ref double secondsFire => ref Mine.secondsFire;
+        private static ref double secondsManned => ref Mine.secondsManned;
+        private static ref double secondsEmpty => ref Mine.secondsEmpty;
+        private static ref double stateAt => ref Mine.stateAt;
+        private static ref double losingSince => ref Mine.losingSince;
+        private static ref double wayOutAt => ref Mine.wayOutAt;
+        private static ref int mendedFrom => ref Mine.mendedFrom;
+        private static ref bool wayOutNamed => ref Mine.wayOutNamed;
+        private static ref string stateKey => ref Mine.stateKey;
 
         /// <summary>Gunners taken off a gun for the leaks under fire this round (0 but for a forecast that saves the ship).</summary>
         internal static int CalledOff => calledOff;

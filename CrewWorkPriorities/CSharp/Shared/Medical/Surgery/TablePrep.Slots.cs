@@ -24,9 +24,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The stocked slots by table prefab (read once a round).</summary>
-        private static readonly Dictionary<Identifier, Slot[]> slotsByPrefab = new Dictionary<Identifier, Slot[]>();
+        private static Dictionary<Identifier, Slot[]> slotsByPrefab => Mine.slotsByPrefab;
         /// <summary>Every identifier some table's stocked slot takes (Staged reads it).</summary>
-        private static readonly HashSet<Identifier> stockedIds = new HashSet<Identifier>();
+        private static HashSet<Identifier> stockedIds => Mine.stockedIds;
 
         /// <summary>
         /// The table's slots CWP stocks, into <paramref name="into"/> (cleared first): per slot the identifiers or tags that

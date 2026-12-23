@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
         // ---------------------------------------------------------------- patrol
 
         private const double CloseNowTime = 60.0;
-        private static double closeNowUntil;
+        private static ref double closeNowUntil => ref Mine.closeNowUntil;
 
         /// <summary>About to leave: open ways out are closed at once, at an outpost too (nobody walks in and out anymore).</summary>
         internal static void CloseNow(double now)

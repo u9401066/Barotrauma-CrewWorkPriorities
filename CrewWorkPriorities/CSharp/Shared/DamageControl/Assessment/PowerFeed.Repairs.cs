@@ -56,11 +56,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The blockers wanted lately.</summary>
-        private static readonly Dictionary<Item, Fix> fixes = new Dictionary<Item, Fix>();
+        private static Dictionary<Item, Fix> fixes => Mine.fixes;
         /// <summary>Blockers to forget (reused).</summary>
         private static readonly List<Item> forget = new List<Item>();
         /// <summary>Repairs asked, granted and finished this round.</summary>
-        private static int repairWants, repairGrants, repairsFixed;
+        private static ref int repairWants => ref Mine.repairWants;
+        private static ref int repairGrants => ref Mine.repairGrants;
+        private static ref int repairsFixed => ref Mine.repairsFixed;
 
         /// <summary>
         /// The dispatch's want (once a second per BrokenLink load with a broken blocker and no Device job): the blocker's job

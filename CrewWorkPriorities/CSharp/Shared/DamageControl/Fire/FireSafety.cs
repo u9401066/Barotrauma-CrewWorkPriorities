@@ -82,14 +82,17 @@ namespace CrewWorkPriorities
             public string Why = "";
         }
 
-        private static readonly Dictionary<Character, State> states = new Dictionary<Character, State>();
+        private static Dictionary<Character, State> states => Mine.states;
         /// <summary>Bots being taken out (looked up first thing in the hull safety patch, which runs very often).</summary>
-        private static readonly HashSet<Character> leaving = new HashSet<Character>();
+        private static HashSet<Character> leaving => Mine.leaving;
         /// <summary>Whether a flame reaches a bot along the rooms (vanilla's second test), for a fifth of a second.</summary>
-        private static readonly Dictionary<(Character, FireSource), (double At, bool Ok)> reaches = new Dictionary<(Character, FireSource), (double, bool)>();
-        private static readonly List<FireSource> fires = new List<FireSource>();
-        private static double firesAt = double.NegativeInfinity;
-        private static int escapes, refusals, touches, holds;
+        private static Dictionary<(Character, FireSource), (double At, bool Ok)> reaches => Mine.reaches;
+        private static List<FireSource> fires => Mine.fires;
+        private static ref double firesAt => ref Mine.firesAt;
+        private static ref int escapes => ref Mine.escapes;
+        private static ref int refusals => ref Mine.refusals;
+        private static ref int touches => ref Mine.touches;
+        private static ref int holds => ref Mine.holds;
 
         public static void Reset()
         {

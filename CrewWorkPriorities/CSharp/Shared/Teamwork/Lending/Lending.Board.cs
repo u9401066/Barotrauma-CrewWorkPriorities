@@ -55,9 +55,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The loan jobs made so far by borrower and kind.</summary>
-        private static readonly Dictionary<(Character Bot, string Key), LoanJob> loanJobs = new Dictionary<(Character, string), LoanJob>();
+        private static Dictionary<(Character Bot, string Key), LoanJob> loanJobs => Mine.loanJobs;
         /// <summary>A small number per kind key, so a borrower's kinds get distinct board keys.</summary>
-        private static readonly Dictionary<string, int> keyIds = new Dictionary<string, int>();
+        private static Dictionary<string, int> keyIds => Mine.keyIds;
 
         /// <summary>Round start: no loan job.</summary>
         private static void ResetJobs()
@@ -188,9 +188,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The lender <see cref="LendFilter"/> looks in (set around each FindItem).</summary>
-        private static Character fitsLender;
+        private static ref Character fitsLender => ref Mine.fitsLender;
         /// <summary>The loan <see cref="LendFilter"/> looks for (set around each FindItem).</summary>
-        private static LoanJob fitsJob;
+        private static ref LoanJob fitsJob => ref Mine.fitsJob;
         /// <summary>One item the lender may lend for the loan: it matches, legitimate, not in use, surplus when asked.</summary>
         private static readonly System.Func<Item, bool> LendFilter = i =>
             fitsJob != null && fitsJob.Match(i) && !i.Illegitimate && !InUse(fitsLender, i) && (!fitsJob.Surplus || IsSurplus(fitsLender, i));

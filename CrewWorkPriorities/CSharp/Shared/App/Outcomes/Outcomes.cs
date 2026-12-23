@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
         private const string Monitor = "結果監看";
 
         /// <summary>Game seconds of the next tick (2.22.10, R20: <see cref="Cadence.Due"/>; 0 at round start, no offset at 0.9 s).</summary>
-        private static double nextTick;
+        private static ref double nextTick => ref Mine.nextTick;
         /// <summary>
         /// The monitors run at every tick (cheap, and a down or a clock must be sampled each second). 2.22.4 recheck (r2a-5):
         /// close combat too: its windows (A5f 1.5 s, A5h 2-4 s, the unanswered hit 2 s, the shot memory 5 s) assume a look
@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
             ("不變式", WatchInvariants),
         };
         /// <summary>The next rotated monitor.</summary>
-        private static int turn;
+        private static ref int turn => ref Mine.turn;
         /// <summary>The monitors' perf part (they run inside WorldState's refresh, itself inside a feature's time).</summary>
         private static Perf.Slot perf;
 

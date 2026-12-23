@@ -11,7 +11,7 @@ namespace CrewWorkPriorities
     /// tools only work on what requires one: a cutter burns on them forever, they are picked by hand (a second or so).
     /// Some only look like minerals (monsters in disguise, targets for a drill station): they never come off.
     /// </summary>
-    internal static class Gathering
+    internal static partial class Gathering
     {
         internal static Module Register() => new Module("採集") { Reset = Reset };
 
@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Takes longer than this: not meant to come off at all ("infinity", 999).</summary>
         private const float MaxTime = 60f;
-        private static readonly Dictionary<ItemPrefab, Way> ways = new Dictionary<ItemPrefab, Way>();
+        private static Dictionary<ItemPrefab, Way> ways => Mine.ways;
 
         public static void Reset()
         {

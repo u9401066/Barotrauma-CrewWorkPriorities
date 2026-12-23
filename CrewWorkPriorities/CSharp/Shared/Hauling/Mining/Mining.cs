@@ -87,8 +87,8 @@ namespace CrewWorkPriorities
         // ---------------- which minerals ----------------
 
         private const double ScanInterval = 10.0;
-        private static readonly List<Item> minerals = new List<Item>();
-        private static double nextScan;
+        private static List<Item> minerals => Mine.minerals;
+        private static ref double nextScan => ref Mine.nextScan;
 
         public static void Reset()
         {

@@ -21,15 +21,29 @@ namespace CrewWorkPriorities
         /// <summary>At most this many crew members are named on a spoken line (the rest are "等 n 人").</summary>
         private const int SpokenNames = 4;
         /// <summary>The missing line and the left-behind line were said in this recall.</summary>
-        private static bool missingSaid, leftSaid;
+        private static ref bool missingSaid => ref Mine.missingSaid;
+        private static ref bool leftSaid => ref Mine.leftSaid;
         /// <summary>The round's counts: back aboard after a recall, named missing, by reason, outside at the undock.</summary>
-        private static int back, missing, downed, hurt, ordered, unreachable, danger, saving, busy, onTheWay, players, unknown, left;
+        private static ref int back => ref Mine.back;
+        private static ref int missing => ref Mine.missing;
+        private static ref int downed => ref Mine.downed;
+        private static ref int hurt => ref Mine.hurt;
+        private static ref int ordered => ref Mine.ordered;
+        private static ref int unreachable => ref Mine.unreachable;
+        private static ref int danger => ref Mine.danger;
+        private static ref int saving => ref Mine.saving;
+        private static ref int busy => ref Mine.busy;
+        private static ref int onTheWay => ref Mine.onTheWay;
+        private static ref int players => ref Mine.players;
+        private static ref int unknown => ref Mine.unknown;
+        private static ref int left => ref Mine.left;
         /// <summary>2.22.10 audit (reasons-3): this long (s) after the recall's start an ungranted bot reads 還在路上 (the board's next solves grant it).</summary>
         private const double JustCalled = 5.0;
         /// <summary>Self-check 出港 (a): a reachable bot with no order named 不明 (0: it held).</summary>
-        private static int unknownReachable;
+        private static ref int unknownReachable => ref Mine.unknownReachable;
         /// <summary>Scratch builders of the lines (reused; the lines are built once per recall).</summary>
-        private static readonly StringBuilder logged = new StringBuilder(), spoken = new StringBuilder();
+        private static StringBuilder logged => Mine.logged;
+        private static StringBuilder spoken => Mine.spoken;
 
         /// <summary>A new recall: its lines are not said yet.</summary>
         private static void NewRecall() => missingSaid = leftSaid = false;

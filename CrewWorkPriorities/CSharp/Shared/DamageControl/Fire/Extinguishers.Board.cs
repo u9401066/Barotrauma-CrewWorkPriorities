@@ -34,9 +34,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The offered swap (one at a time, as before).</summary>
-        private static readonly Due due = new Due();
+        private static Due due => Mine.due;
         /// <summary>One board job per bracket (made once; a bracket's key never changes).</summary>
-        private static readonly Dictionary<Item, BoardJob> bracketJobs = new Dictionary<Item, BoardJob>();
+        private static Dictionary<Item, BoardJob> bracketJobs => Mine.bracketJobs;
 
         /// <summary>Start's board branch: the pair is offered (no bot is picked here).</summary>
         private static void Offer(Item bracket, Item old, float has, Item spare, float priority, double now)

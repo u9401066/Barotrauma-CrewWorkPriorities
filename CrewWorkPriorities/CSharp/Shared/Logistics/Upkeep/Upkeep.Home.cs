@@ -9,9 +9,9 @@ namespace CrewWorkPriorities
     internal static partial class Upkeep
     {
         /// <summary>Overhaul targets the last scan found (0 when not docked, off, or home isn't quiet).</summary>
-        private static int overhaulTargets;
+        private static ref int overhaulTargets => ref Mine.overhaulTargets;
         /// <summary>Kinds of station spare a restock carry may start for (the last restock step).</summary>
-        private static int restockShort;
+        private static ref int restockShort => ref Mine.restockShort;
 
         /// <summary>Round start: the counters, and the backlog's sources (idempotent: the same names replace).</summary>
         private static void ResetHome()

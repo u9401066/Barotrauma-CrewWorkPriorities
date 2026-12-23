@@ -34,15 +34,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The selections by client (a client sends "" when none), in single player by the character.</summary>
-        private static readonly Dictionary<object, Selection> selections = new Dictionary<object, Selection>();
+        private static Dictionary<object, Selection> selections => Mine.selections;
         /// <summary>When each player's recipe was last helped automatically.</summary>
-        private static readonly Dictionary<(Character, uint), double> helped = new Dictionary<(Character, uint), double>();
+        private static Dictionary<(Character, uint), double> helped => Mine.helped;
 
         /// <summary>Client selections received this round, and how many failed the server's re-check (the self check reads them).</summary>
-        internal static int FabSelReceived { get; private set; }
+        internal static int FabSelReceived { get => Mine.FabSelReceived; private set => Mine.FabSelReceived = value; }
 
         /// <summary>Client selections the server's re-check refused (the fabricator not the player's, the recipe not the machine's).</summary>
-        internal static int FabSelRefused { get; private set; }
+        internal static int FabSelRefused { get => Mine.FabSelRefused; private set => Mine.FabSelRefused = value; }
 
         /// <summary>"!缺 [產品]": a FabHelp request for what the recipe lacks, into the fabricator's input while it is idle.</summary>
         private static void Need(ChatRequest req, Character player, Client client, Character named)

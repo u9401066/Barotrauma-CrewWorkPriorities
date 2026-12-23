@@ -31,18 +31,18 @@ namespace CrewWorkPriorities
         private const float ClearPriority = 30f;
         private const double ClearTimeout = 90.0;
 
-        private static readonly Dictionary<Fabricator, double> wanted = new Dictionary<Fabricator, double>();
-        private static readonly Dictionary<Item, double> seenInOutput = new Dictionary<Item, double>();
+        private static Dictionary<Fabricator, double> wanted => Mine.wanted;
+        private static Dictionary<Item, double> seenInOutput => Mine.seenInOutput;
         /// <summary>
         /// Our station's fabricators with a batch the crew started (2.20.6): what was in the output before, and what the crew's
         /// batches make there (only that, coming out after, is the crew's).
         /// </summary>
-        private static readonly Dictionary<Fabricator, (HashSet<Item> Before, HashSet<Identifier> Makes)> crewBatches =
-            new Dictionary<Fabricator, (HashSet<Item>, HashSet<Identifier>)>();
+        private static Dictionary<Fabricator, (HashSet<Item> Before, HashSet<Identifier> Makes)> crewBatches => Mine.crewBatches;
         /// <summary>The crew's batch in our station's fabricator is taken out after this long (nobody else comes for it).</summary>
         private const double StationLeftFor = 10.0;
-        private static double nextUpdate, nextStamp;
-        private static int cleared;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double nextStamp => ref Mine.nextStamp;
+        private static ref int cleared => ref Mine.cleared;
 
         public static void Reset()
         {

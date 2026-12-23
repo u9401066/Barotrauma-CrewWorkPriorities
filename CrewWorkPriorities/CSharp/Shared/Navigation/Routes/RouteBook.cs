@@ -57,14 +57,15 @@ namespace CrewWorkPriorities
         private const float SamePlace = 5f;
         private const double Settle = 3.0;
 
-        private static readonly List<Stretch> stretches = new List<Stretch>();
-        private static readonly Dictionary<EntityPair, float> costs = new Dictionary<EntityPair, float>();
-        private static bool resolved, dirty;
+        private static List<Stretch> stretches => Mine.stretches;
+        private static Dictionary<EntityPair, float> costs => Mine.costs;
+        private static ref bool resolved => ref Mine.resolved;
+        private static ref bool dirty => ref Mine.dirty;
         /// <summary>2.25.0: this round's book holds what the file had. Never written back without it.</summary>
-        private static bool read;
+        private static ref bool read => ref Mine.read;
         /// <summary>The subs whose entries have faded this round (<see cref="Age"/>).</summary>
-        private static readonly HashSet<string> aged = new HashSet<string>();
-        private static int stripped;
+        private static HashSet<string> aged => Mine.aged;
+        private static ref int stripped => ref Mine.stripped;
 
         private static bool On => SelfRescue.Settings.Routes && SelfRescue.Settings.Enabled;
 
@@ -208,8 +209,8 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static int saving;
-        private static readonly List<Stretch> off = new List<Stretch>();
+        private static ref int saving => ref Mine.saving;
+        private static List<Stretch> off => Mine.off;
 
         /// <summary>
         /// Prefix of Submarine.SaveToXElement, the one place a loaded sub is written (a SubmarineInfo made from a sub, TrySaveAs,

@@ -17,13 +17,13 @@ namespace CrewWorkPriorities
         /// <summary>The station's pens are looked up again this often (s).</summary>
         private const double PenInterval = 30.0;
 
-        private static readonly HashSet<Hull> pens = new HashSet<Hull>();
-        private static double pensUntil;
+        private static HashSet<Hull> pens => Mine.pens;
+        private static ref double pensUntil => ref Mine.pensUntil;
 
         /// <summary>What the station's dwellers are repairing or working at (2.22.1, SPEC §8.2), as of <see cref="residentsAt"/>.</summary>
-        private static readonly HashSet<Item> residentRepairs = new HashSet<Item>();
+        private static HashSet<Item> residentRepairs => Mine.residentRepairs;
         /// <summary>Game seconds of the last look at the dwellers (NegativeInfinity: none this round).</summary>
-        private static double residentsAt = double.NegativeInfinity;
+        private static ref double residentsAt => ref Mine.residentsAt;
 
         /// <summary>Round start: the station's pens are looked up again (the prefab kinds don't change), the dwellers' work too.</summary>
         private static void ResetHarbor()

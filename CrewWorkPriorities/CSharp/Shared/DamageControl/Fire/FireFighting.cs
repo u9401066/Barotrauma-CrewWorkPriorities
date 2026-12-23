@@ -50,14 +50,18 @@ namespace CrewWorkPriorities
         /// <summary>Fire-fighters stay assigned this long after the last flame (an overheating reactor relights it).</summary>
         private const double HoldTime = 10.0;
 
-        private static readonly List<Hull> burning = new List<Hull>();
-        private static readonly HashSet<Character> assigned = new HashSet<Character>();
+        private static List<Hull> burning => Mine.burning;
+        private static HashSet<Character> assigned => Mine.assigned;
         /// <summary>The hands each burning room gets (with fire safety), as worked out at the last refresh.</summary>
-        private static readonly Dictionary<Hull, int> teams = new Dictionary<Hull, int>();
-        private static readonly ConditionalWeakTable<AIObjective, object> tuned = new ConditionalWeakTable<AIObjective, object>();
+        private static Dictionary<Hull, int> teams => Mine.teams;
+        private static ConditionalWeakTable<AIObjective, object> tuned => Lasting.tuned;
         private static readonly object Marker = new object();
-        private static double lastFireTime = double.NegativeInfinity;
-        private static bool wasBurning, teamComplete, healthyCandidate, subFire, stationFire;
+        private static ref double lastFireTime => ref Mine.lastFireTime;
+        private static ref bool wasBurning => ref Mine.wasBurning;
+        private static ref bool teamComplete => ref Mine.teamComplete;
+        private static ref bool healthyCandidate => ref Mine.healthyCandidate;
+        private static ref bool subFire => ref Mine.subFire;
+        private static ref bool stationFire => ref Mine.stationFire;
 
         /// <summary>Someone for the fire team who isn't badly hurt (the badly hurt then leave fires to them).</summary>
         public static bool HasHealthyCandidate => healthyCandidate;

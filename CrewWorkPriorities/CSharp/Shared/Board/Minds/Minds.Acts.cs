@@ -55,15 +55,15 @@ namespace CrewWorkPriorities
             public double Until;
         }
 
-        private static readonly Dictionary<(int, WorkKey), DeclineRecord> declineLog = new Dictionary<(int, WorkKey), DeclineRecord>();
+        private static Dictionary<(int, WorkKey), DeclineRecord> declineLog => Mine.declineLog;
         /// <summary>Decline records journalled by Voice (bot id, key).</summary>
-        private static readonly HashSet<(int, WorkKey)> journalled = new HashSet<(int, WorkKey)>();
-        private static readonly Dictionary<(int, WorkKey), Pending> pending = new Dictionary<(int, WorkKey), Pending>();
+        private static HashSet<(int, WorkKey)> journalled => Mine.journalled;
+        private static Dictionary<(int, WorkKey), Pending> pending => Mine.pending;
         /// <summary>How long an act waits for the grant before it is forgotten (seconds).</summary>
         private const double PendingFor = 10.0;
 
         /// <summary>The smoke check asks verdicts without recording, saying or journalling anything.</summary>
-        internal static bool DryRun;
+        internal static ref bool DryRun => ref Mine.DryRun;
 
         /// <summary>The declines of this round (the latest per bot and task).</summary>
         internal static IEnumerable<DeclineRecord> Declines => declineLog.Values;

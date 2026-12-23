@@ -25,9 +25,9 @@ namespace CrewWorkPriorities
         /// <summary>The gaps of the sub's targets (filled each scan).</summary>
         private static readonly List<StockGap> subGaps = new List<StockGap>();
         /// <summary>Per target this stay: the most it may still move (the first surplus seen, less what moved).</summary>
-        private static readonly Dictionary<string, int> surplusLeft = new Dictionary<string, int>();
+        private static Dictionary<string, int> surplusLeft => Mine.surplusLeft;
         /// <summary>Surplus items not offered yet (the backlog's part).</summary>
-        private static int pendingSurplus;
+        private static ref int pendingSurplus => ref Mine.pendingSurplus;
 
         /// <summary>Round start.</summary>
         private static void ResetSurplus()
@@ -192,7 +192,7 @@ namespace CrewWorkPriorities
         private const string LedgerReader = "港口";
 
         /// <summary>The stay's targets already said to be capped at the station (one line each per stay).</summary>
-        private static readonly HashSet<string> cappedSaid = new HashSet<string>();
+        private static HashSet<string> cappedSaid => Mine.cappedSaid;
 
         /// <summary>
         /// 2.22.7 (12-18, S7-8, canisters-6; &lt;HomeFixes stationcap&gt;): the station already holds, usable (half full or more)

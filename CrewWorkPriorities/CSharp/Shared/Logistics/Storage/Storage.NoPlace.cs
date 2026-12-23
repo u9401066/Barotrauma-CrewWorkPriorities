@@ -30,17 +30,20 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The memory by (kind, home place).</summary>
-        private static readonly Dictionary<(ItemPrefab, HomePlace), NoPlaceEntry> noPlaceMemory = new Dictionary<(ItemPrefab, HomePlace), NoPlaceEntry>();
+        private static Dictionary<(ItemPrefab, HomePlace), NoPlaceEntry> noPlaceMemory => Mine.noPlaceMemory;
         /// <summary>The cause of the last null answer per item (None: it had a home).</summary>
-        private static readonly Dictionary<Item, NoPlaceCause> lastCause = new Dictionary<Item, NoPlaceCause>();
+        private static Dictionary<Item, NoPlaceCause> lastCause => Mine.lastCause;
         /// <summary>A cause counted for (kind, place) within the last minute (the round's counts are per kind and minute, not per ask).</summary>
-        private static readonly Dictionary<(ItemPrefab, HomePlace, NoPlaceCause), double> causeCounted = new Dictionary<(ItemPrefab, HomePlace, NoPlaceCause), double>();
+        private static Dictionary<(ItemPrefab, HomePlace, NoPlaceCause), double> causeCounted => Mine.causeCounted;
         /// <summary>The round's counts by cause (index = NoPlaceCause).</summary>
-        private static readonly int[] causeCounts = new int[9];
+        private static int[] causeCounts => Mine.causeCounts;
         /// <summary>The keys the step drops (reused).</summary>
-        private static readonly List<(ItemPrefab, HomePlace)> noPlaceDrop = new List<(ItemPrefab, HomePlace)>();
+        private static List<(ItemPrefab, HomePlace)> noPlaceDrop => Mine.noPlaceDrop;
         /// <summary>The round's memory: entries written, cleared by a put, cleared by room, vanilla's searches answered from it.</summary>
-        private static int remembered, forgotByPut, forgotByRoom, answeredFromMemory;
+        private static ref int remembered => ref Mine.remembered;
+        private static ref int forgotByPut => ref Mine.forgotByPut;
+        private static ref int forgotByRoom => ref Mine.forgotByRoom;
+        private static ref int answeredFromMemory => ref Mine.answeredFromMemory;
 
         private const double NoFitHold = 1200.0;
         private const double FullHold = 600.0;
@@ -338,9 +341,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The fixed cabinets per home place at the last map build (index = HomePlace).</summary>
-        private static readonly int[] placeBoxes = new int[3];
+        private static int[] placeBoxes => Mine.placeBoxes;
         /// <summary>The count under way (reused).</summary>
-        private static readonly int[] placeBoxesNow = new int[3];
+        private static int[] placeBoxesNow => Mine.placeBoxesNow;
 
         /// <summary>
         /// The map was built again (Storage.Map): a place whose cabinets changed in number (our station joined or left, a

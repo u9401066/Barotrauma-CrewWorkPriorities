@@ -24,39 +24,39 @@ namespace CrewWorkPriorities
         /// counts from there, a hold shorter than the walk turned it round in the corridor), and for how many updates its
         /// turret hasn't covered the lead.
         /// </summary>
-        private static double sectorMoveAt = double.NegativeInfinity;
-        private static int sectorOut;
+        private static ref double sectorMoveAt => ref Mine.sectorMoveAt;
+        private static ref int sectorOut => ref Mine.sectorOut;
         /// <summary>When the watch last moved to look ahead (its own clock: it never blocks a move for a threat).</summary>
-        private static double headingMoveAt = double.NegativeInfinity;
+        private static ref double headingMoveAt => ref Mine.headingMoveAt;
         /// <summary>The second gunner on a contact, its turret task (at the watch's priority), its own sector clock (arrival, as for the watch) and since when it has been working at something else (NaN: at its turret).</summary>
-        private static Character mate;
-        private static AIObjectiveOperateItem mateWatch;
-        private static double mateMoveAt = double.NegativeInfinity;
-        private static int mateOut;
-        private static double mateAway = double.NaN;
+        private static ref Character mate => ref Mine.mate;
+        private static ref AIObjectiveOperateItem mateWatch => ref Mine.mateWatch;
+        private static ref double mateMoveAt => ref Mine.mateMoveAt;
+        private static ref int mateOut => ref Mine.mateOut;
+        private static ref double mateAway => ref Mine.mateAway;
         /// <summary>
         /// 2.22.8 K5 (FIXPLAN-1218 8C-8, &lt;CombatFixes gunnergrace&gt;): seconds after a second gunner came off before another
         /// is picked, unless it came off for a hard reason (<see cref="mateEndFree"/>); 12-18 picked 9 in 16 s.
         /// </summary>
         private const double MateGrace = 10.0;
         /// <summary>8C-8: when the last second gunner came off, and whether a new one may start at once (down, ordered, a player took the seat).</summary>
-        private static double mateEndAt = double.NegativeInfinity;
-        private static bool mateEndFree;
+        private static ref double mateEndAt => ref Mine.mateEndAt;
+        private static ref bool mateEndFree => ref Mine.mateEndFree;
         /// <summary>8C-8: second gunners picked this round (the round line and the live check read it).</summary>
-        internal static int MatePicks { get; private set; }
+        internal static int MatePicks { get => Mine.MatePicks; private set => Mine.MatePicks = value; }
         /// <summary>8C-8: waits the grace held a new pick back this round, once per wait (review combat-5).</summary>
-        internal static int MateHeld { get; private set; }
+        internal static int MateHeld { get => Mine.MateHeld; private set => Mine.MateHeld = value; }
         /// <summary>8C-8: the mate end the last held wait was counted for.</summary>
-        private static double mateHeldFor = double.NaN;
+        private static ref double mateHeldFor => ref Mine.mateHeldFor;
         /// <summary>8C-8: when the last second gunner was picked.</summary>
-        private static double lastMatePick = double.NegativeInfinity;
+        private static ref double lastMatePick => ref Mine.lastMatePick;
         /// <summary>8C-8 (review combat-6): picks within 10 s of the previous one after a soft end (self-check 戰鬥協助 (a); 0: the rule held).</summary>
-        internal static int MateTooSoon { get; private set; }
+        internal static int MateTooSoon { get => Mine.MateTooSoon; private set => Mine.MateTooSoon = value; }
         /// <summary>8C-8: the shortest time between two second-gunner picks this round (s; +∞ under two picks).</summary>
-        internal static double MateShortest { get; private set; } = double.PositiveInfinity;
+        internal static double MateShortest { get => Mine.MateShortest; private set => Mine.MateShortest = value; }
         /// <summary>The watcher battle stations took over as a post, and its shift so far (it gets the watch back).</summary>
-        private static Character stoodDown;
-        private static double stoodStint;
+        private static ref Character stoodDown => ref Mine.stoodDown;
+        private static ref double stoodStint => ref Mine.stoodStint;
 
         private static void ResetSector()
         {

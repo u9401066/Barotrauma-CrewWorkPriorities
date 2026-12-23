@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
     /// longer reach without getting smaller, isn't counted per bot any more but judged there for the whole crew at once
     /// (2.20.0 held it after two finds, for three minutes: in play the bots came back to the same three holes 34 times).
     /// </summary>
-    internal static class WeldWatch
+    internal static partial class WeldWatch
     {
         internal static Module Register() => new Module("焊補進度") { Tick = Update, Reset = Reset };
 
@@ -34,11 +34,11 @@ namespace CrewWorkPriorities
             public float Best;
         }
 
-        private static readonly Dictionary<Character, State> states = new Dictionary<Character, State>();
-        private static readonly Dictionary<Gap, int> byGap = new Dictionary<Gap, int>();
+        private static Dictionary<Character, State> states => Mine.states;
+        private static Dictionary<Gap, int> byGap => Mine.byGap;
 
         /// <summary>Welds put down for no progress this round (for cwp_status and the test harness).</summary>
-        internal static int Stalls { get; private set; }
+        internal static int Stalls { get => Mine.Stalls; private set => Mine.Stalls = value; }
 
         public static void Reset()
         {

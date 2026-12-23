@@ -17,9 +17,9 @@ namespace CrewWorkPriorities
         private const double RetryAfter = 300.0;
         private const float TestPriority = 22f;
 
-        private static (Character Medic, AIObjectiveBloodTest Objective, double Started) test;
-        private static readonly Dictionary<Character, double> notBefore = new Dictionary<Character, double>();
-        private static double nextTest;
+        private static ref (Character Medic, AIObjectiveBloodTest Objective, double Started) test => ref Mine.test;
+        private static Dictionary<Character, double> notBefore => Mine.notBefore;
+        private static ref double nextTest => ref Mine.nextTest;
 
         private static void ResetTesting()
         {

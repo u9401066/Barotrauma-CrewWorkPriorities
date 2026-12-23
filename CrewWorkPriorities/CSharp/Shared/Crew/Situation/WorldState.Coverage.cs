@@ -7,9 +7,9 @@ namespace CrewWorkPriorities
     internal static partial class WorldState
     {
         // order -> covered for every option / order -> covered for at least one option / "order:option"
-        private static readonly HashSet<Identifier> coveredAll = new HashSet<Identifier>();
-        private static readonly HashSet<Identifier> coveredSome = new HashSet<Identifier>();
-        private static readonly HashSet<string> coveredKeys = new HashSet<string>();
+        private static HashSet<Identifier> coveredAll => Mine.coveredAll;
+        private static HashSet<Identifier> coveredSome => Mine.coveredSome;
+        private static HashSet<string> coveredKeys => Mine.coveredKeys;
 
         private static void Cover(Identifier order, Identifier option)
         {

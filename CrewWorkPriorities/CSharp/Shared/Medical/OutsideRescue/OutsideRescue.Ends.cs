@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
         /// with the outside.why.nobody line once while the same block lasts; cleared by a grant, by any other end or give-up, when
         /// the patient is no longer down outside with no run, with the machine off (PruneQuiet) and at round start.
         /// </summary>
-        private static readonly Dictionary<Character, string> nobodySaid = new Dictionary<Character, string>();
+        private static Dictionary<Character, string> nobodySaid => Mine.nobodySaid;
 
         /// <summary>
         /// The Going horizon with no grant in the stint (2.22.7 review rescue-3): give up as 'nobody can go' with the last block;

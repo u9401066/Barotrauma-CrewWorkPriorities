@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
             public BoardLease Lease;
         }
 
-        private static readonly Dictionary<Item, double> badSpares = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> badSpares => Mine.badSpares;
 
         private static AIObjectiveManager ManagerOf(Character c) => (c?.AIController as HumanAIController)?.ObjectiveManager;
 

@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     /// within <see cref="KeepGap"/>, staying out for <see cref="Pause"/> seconds. A downed player is dragged to a safe
     /// room by vanilla once reached.
     /// </summary>
-    internal static class RearAid
+    internal static partial class RearAid
     {
         internal static Module Register() => new Module("後排救護")
         {
@@ -39,9 +39,9 @@ namespace CrewWorkPriorities
         private const double CacheTime = 0.25;
         private const double StartForget = 5.0;
 
-        private static readonly Dictionary<Character, double> paused = new Dictionary<Character, double>();
-        private static readonly Dictionary<(Character, Character), (double Time, bool Result)> cache = new Dictionary<(Character, Character), (double Time, bool Result)>();
-        private static readonly Dictionary<Character, (Character Patient, double Seen)> started = new Dictionary<Character, (Character Patient, double Seen)>();
+        private static Dictionary<Character, double> paused => Mine.paused;
+        private static Dictionary<(Character, Character), (double Time, bool Result)> cache => Mine.cache;
+        private static Dictionary<Character, (Character Patient, double Seen)> started => Mine.started;
 
         public static void Reset()
         {

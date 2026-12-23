@@ -19,9 +19,9 @@ namespace CrewWorkPriorities
         private const string JobGroup = "關門保乾";
 
         /// <summary>The close lease on each door now, with the compartment rooms it was granted against.</summary>
-        private static readonly Dictionary<Door, (BoardLease Lease, HashSet<Hull> Rooms)> leasedDoors = new Dictionary<Door, (BoardLease, HashSet<Hull>)>();
+        private static Dictionary<Door, (BoardLease Lease, HashSet<Hull> Rooms)> leasedDoors => Mine.leasedDoors;
         /// <summary>Doors whose close was stopped for a passing reason (someone in the doorway, a player near): no failure kept.</summary>
-        private static readonly HashSet<Door> aborted = new HashSet<Door>();
+        private static HashSet<Door> aborted => Mine.aborted;
 
         /// <summary>The job's key on the board.</summary>
         private static WorkKey KeyOf(Door door) => new WorkKey(WorkKind.Job, door.Item.ID, (int)ErrandSource.PressureDoor);

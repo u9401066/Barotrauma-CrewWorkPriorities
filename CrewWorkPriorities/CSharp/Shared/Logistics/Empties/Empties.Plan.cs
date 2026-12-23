@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>When a working shelf or dock was last seen at each place (oxygen, battery).</summary>
-        private static readonly Dictionary<(HomePlace, bool), double> refillerSeen = new Dictionary<(HomePlace, bool), double>();
+        private static Dictionary<(HomePlace, bool), double> refillerSeen => Mine.refillerSeen;
         /// <summary>A place counts as refilling for this long after its last working shelf was seen (a short power dip sends nothing across the dock).</summary>
         private const double RefillerMemory = 90.0;
 
@@ -254,9 +254,9 @@ namespace CrewWorkPriorities
         private const int ShelfSlice = 16;
 
         /// <summary>The finished sliced survey (null: none) and when it finished.</summary>
-        private static List<(Item Item, Source From)> surveyed;
+        private static ref List<(Item Item, Source From)> surveyed => ref Mine.surveyed;
         /// <summary>Game seconds the sliced survey finished.</summary>
-        private static double surveyedAt = double.NegativeInfinity;
+        private static ref double surveyedAt => ref Mine.surveyedAt;
 
         /// <summary>
         /// A pass may start now: without the frame driver always (it surveys at once); with it, once a sliced survey is done

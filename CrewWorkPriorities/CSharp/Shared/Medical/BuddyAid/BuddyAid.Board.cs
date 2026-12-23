@@ -60,9 +60,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The air jobs by the one in need.</summary>
-        private static readonly Dictionary<Character, AirJob> airBoard = new Dictionary<Character, AirJob>();
+        private static Dictionary<Character, AirJob> airBoard => Mine.airBoard;
         /// <summary>The objective each live buddy aid grant runs, and what it is for.</summary>
-        private static readonly Dictionary<BoardLease, (Character Key, AIObjective Objective)> buddyGrants = new Dictionary<BoardLease, (Character, AIObjective)>();
+        private static Dictionary<BoardLease, (Character Key, AIObjective Objective)> buddyGrants => Mine.buddyGrants;
         /// <summary>Air jobs to forget this second (reused).</summary>
         private static readonly List<Character> airGone = new List<Character>();
 

@@ -27,19 +27,19 @@ namespace CrewWorkPriorities
         private static readonly IncidentState[] HazardOpen = { IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working };
 
         /// <summary>The tracked run (built on first use, so it registers with the I2 monitor once).</summary>
-        private static Tracked<StationDefenceState, StationDefenceEvent> machine;
+        private static ref Tracked<StationDefenceState, StationDefenceEvent> machine => ref Lasting.machine;
         private static Tracked<StationDefenceState, StationDefenceEvent> Machine =>
             machine ??= new Tracked<StationDefenceState, StationDefenceEvent>(StationDefenceMachine.Spec(), Tag) { KeyLines = true };
 
         /// <summary>When the next step is due.</summary>
-        private static double nextStep;
+        private static ref double nextStep => ref Mine.nextStep;
         /// <summary>Since when the state's own enemy has been gone (NaN: it is there).</summary>
-        private static double quietSince = double.NaN;
+        private static ref double quietSince => ref Mine.quietSince;
         /// <summary>The known intruders in the station this second (no vent pest: a nest is a chore, not an attack).</summary>
-        private static readonly List<Character> intruders = new List<Character>();
+        private static List<Character> intruders => Mine.intruders;
 
         /// <summary>Where the defence stands.</summary>
-        internal static StationDefenceState State { get; private set; } = StationDefenceState.Quiet;
+        internal static StationDefenceState State { get => Mine.State; private set => Mine.State = value; }
         /// <summary>The station is joined to the sub and &lt;Home&gt; is on: the crew defends it as home.</summary>
         private static bool AtHome => HomeScope.Station != null && HomeScope.IsHome(HomeScope.Station);
 

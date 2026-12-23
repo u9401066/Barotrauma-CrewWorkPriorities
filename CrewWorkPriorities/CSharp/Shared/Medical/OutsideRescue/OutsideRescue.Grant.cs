@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     internal static partial class OutsideRescue
     {
         /// <summary>The objective each live grant runs.</summary>
-        private static readonly Dictionary<BoardLease, AIObjectiveOutsideRescue> granted = new Dictionary<BoardLease, AIObjectiveOutsideRescue>();
+        private static Dictionary<BoardLease, AIObjectiveOutsideRescue> granted => Mine.granted;
 
         /// <summary>
         /// The grant: the outside.go line, the turret gunner told (FiringLanes.Announce), one key line, and the objective made by

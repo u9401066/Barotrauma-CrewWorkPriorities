@@ -10,9 +10,9 @@ namespace CrewWorkPriorities
     internal static partial class Loadout
     {
         private static readonly Identifier MedicalTag = "medical".ToIdentifier();
-        private static readonly Dictionary<(GearEntry entry, Identifier tool), Identifier[]> fillCache = new Dictionary<(GearEntry entry, Identifier tool), Identifier[]>();
-        private static readonly Dictionary<GearEntry, bool> medicalCache = new Dictionary<GearEntry, bool>();
-        private static int cacheVersion = -1;
+        private static Dictionary<(GearEntry entry, Identifier tool), Identifier[]> fillCache => Mine.fillCache;
+        private static Dictionary<GearEntry, bool> medicalCache => Mine.medicalCache;
+        private static ref int cacheVersion => ref Mine.cacheVersion;
 
         /// <summary>A carried item list made of medicine (bandages, morphine…).</summary>
         internal static bool IsMedical(GearEntry entry)

@@ -31,9 +31,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The site jobs by lead item id.</summary>
-        private static readonly BoardJobs.JobCache<SalvageOffer> siteOffers = new BoardJobs.JobCache<SalvageOffer>();
+        private static BoardJobs.JobCache<SalvageOffer> siteOffers => Mine.siteOffers;
         /// <summary>The enemy vessels' item jobs by item id.</summary>
-        private static readonly BoardJobs.JobCache<SalvageOffer> itemOffers = new BoardJobs.JobCache<SalvageOffer>();
+        private static BoardJobs.JobCache<SalvageOffer> itemOffers => Mine.itemOffers;
 
         /// <summary>One bundle's job (keyed by its lead item); <paramref name="bundle"/> is the publisher's scratch, copied in place.</summary>
         private static void OfferSite(Submarine site, List<Item> bundle)

@@ -79,11 +79,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The important loads starved now or within <see cref="StarvedForget"/> seconds.</summary>
-        private static readonly Dictionary<Item, StarvedLoad> starvedLoads = new Dictionary<Item, StarvedLoad>();
+        private static Dictionary<Item, StarvedLoad> starvedLoads => Mine.starvedLoads;
         /// <summary>Every important load the last tick looked at, and whether it was starved then (the live check compares).</summary>
-        private static readonly Dictionary<Item, bool> starvedSeen = new Dictionary<Item, bool>();
+        private static Dictionary<Item, bool> starvedSeen => Mine.starvedSeen;
         /// <summary>The round's said causes per load (the latest one each), for the round line.</summary>
-        private static readonly Dictionary<Item, StarvedCause> starvedRound = new Dictionary<Item, StarvedCause>();
+        private static Dictionary<Item, StarvedCause> starvedRound => Mine.starvedRound;
         /// <summary>Loads gone from the starved set this tick (reused list).</summary>
         private static readonly List<Item> starvedGone = new List<Item>();
         /// <summary>The grids <see cref="SupplyHasSource"/> has reached (reused).</summary>
@@ -91,9 +91,9 @@ namespace CrewWorkPriorities
         /// <summary>The grids still to look at (reused).</summary>
         private static readonly Queue<GridInfo> supplyQueue = new Queue<GridInfo>();
         /// <summary>When the last tick ran (NaN: not since the switch went on or the round began).</summary>
-        private static double starvedTickAt = double.NaN;
+        private static ref double starvedTickAt => ref Mine.starvedTickAt;
         /// <summary>The round the counts belong to (WorldState.RoundStart when they were started).</summary>
-        private static double starvedRoundOf = double.NaN;
+        private static ref double starvedRoundOf => ref Mine.starvedRoundOf;
 
         /// <summary>Once a second from Refresh, after ScanPower: classifies the starved important loads and says each new cause.</summary>
         internal static void StarvedTick()

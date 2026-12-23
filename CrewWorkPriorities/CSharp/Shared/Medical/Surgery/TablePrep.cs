@@ -34,7 +34,7 @@ namespace CrewWorkPriorities
         private static readonly Identifier TableTag = "operatingtable".ToIdentifier();
         private static readonly Identifier AssistantJob = "assistant".ToIdentifier();
         /// <summary>2.22.10.2 K2 (prepurgent): this pass prepares for a life waiting (outside peace; an assistant first).</summary>
-        private static bool urgent;
+        private static ref bool urgent => ref Mine.urgent;
 
         private sealed class Job
         {
@@ -46,10 +46,10 @@ namespace CrewWorkPriorities
             public double Since;
         }
 
-        private static Job job;
-        private static double next;
-        private static readonly Dictionary<Item, double> cooldown = new Dictionary<Item, double>();
-        private static readonly Dictionary<string, double> said = new Dictionary<string, double>();
+        private static ref Job job => ref Mine.job;
+        private static ref double next => ref Mine.next;
+        private static Dictionary<Item, double> cooldown => Mine.cooldown;
+        private static Dictionary<string, double> said => Mine.said;
 
         public static void Reset()
         {
@@ -132,8 +132,8 @@ namespace CrewWorkPriorities
             return surgical && TableRooms().Contains(item.CurrentHull);
         }
 
-        private static readonly HashSet<Hull> tableRooms = new HashSet<Hull>();
-        private static double tableRoomsAt = double.NegativeInfinity;
+        private static HashSet<Hull> tableRooms => Mine.tableRooms;
+        private static ref double tableRoomsAt => ref Mine.tableRoomsAt;
 
         /// <summary>The rooms with an operating table at home, kept 10 seconds.</summary>
         private static HashSet<Hull> TableRooms()

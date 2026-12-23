@@ -32,15 +32,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Every live lease, in grant order.</summary>
-        private static readonly List<BoardLease> all = new List<BoardLease>();
+        private static List<BoardLease> all => Mine.all;
         /// <summary>The live lease on each key (pinned keys are a bot's own, so one per key holds for every kind).</summary>
-        private static readonly Dictionary<WorkKey, BoardLease> byKey = new Dictionary<WorkKey, BoardLease>();
+        private static Dictionary<WorkKey, BoardLease> byKey => Mine.byKey;
         /// <summary>Each holder's live leases.</summary>
-        private static readonly Dictionary<Character, List<BoardLease>> byBot = new Dictionary<Character, List<BoardLease>>();
+        private static Dictionary<Character, List<BoardLease>> byBot => Mine.byBot;
         /// <summary>The last epoch of each key this round.</summary>
-        private static readonly Dictionary<WorkKey, int> epochs = new Dictionary<WorkKey, int>();
+        private static Dictionary<WorkKey, int> epochs => Mine.epochs;
         /// <summary>2.22.2 (C0): the last lease number this round (<see cref="BoardLease.Id"/>).</summary>
-        private static int lastId;
+        private static ref int lastId => ref Mine.lastId;
 
         /// <summary>
         /// 2.22.2 (C0, SPEC §2.5): asked before an owner's request is admitted: a reason the bot must not take this key now
@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
         private static readonly List<BoardLease> scratch = new List<BoardLease>();
 
         /// <summary>Live tethers (the executor's fast path: no tether, nothing to cap).</summary>
-        internal static int TetherCount { get; private set; }
+        internal static int TetherCount { get => Mine.TetherCount; private set => Mine.TetherCount = value; }
         /// <summary>Live leases.</summary>
         internal static int Count => all.Count;
         /// <summary>The live leases without a copy (iterate only where nothing can end a lease meanwhile).</summary>

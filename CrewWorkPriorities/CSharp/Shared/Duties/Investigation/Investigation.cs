@@ -44,9 +44,12 @@ namespace CrewWorkPriorities
         /// <summary>Seconds between updates.</summary>
         private const double UpdateInterval = 1.0;
         /// <summary>Who already went and couldn't look, per clue.</summary>
-        private static readonly Dictionary<Awareness.Clue, HashSet<Character>> tried = new Dictionary<Awareness.Clue, HashSet<Character>>();
-        private static double nextUpdate;
-        private static int sent, found, nothing, failed;
+        private static Dictionary<Awareness.Clue, HashSet<Character>> tried => Mine.tried;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int sent => ref Mine.sent;
+        private static ref int found => ref Mine.found;
+        private static ref int nothing => ref Mine.nothing;
+        private static ref int failed => ref Mine.failed;
 
         public static void Reset()
         {

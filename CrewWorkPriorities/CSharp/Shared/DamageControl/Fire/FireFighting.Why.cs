@@ -11,8 +11,8 @@ namespace CrewWorkPriorities
     internal static partial class FireFighting
     {
         /// <summary>The whole second <see cref="WorkingExtinguishers"/> was last counted, and its answer.</summary>
-        private static long extinguishersAt = -1;
-        private static int extinguishersWorking;
+        private static ref long extinguishersAt => ref Mine.extinguishersAt;
+        private static ref int extinguishersWorking => ref Mine.extinguishersWorking;
 
         /// <summary>
         /// Why no fire team lease is on hull <paramref name="hullId"/> although it burns, in plain words for the incident line

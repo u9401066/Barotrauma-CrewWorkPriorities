@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     internal static partial class MedBrief
     {
         /// <summary>Whom a ward round found lacking a medicine, and when it last looked.</summary>
-        private static readonly Dictionary<Character, double> examLacking = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> examLacking => Mine.examLacking;
         /// <summary>A round's finding is kept this long without another look (three rounds at the default pace).</summary>
         private const double ExamLackFor = 1800.0;
 

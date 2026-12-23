@@ -29,10 +29,11 @@ namespace CrewWorkPriorities
         private const float FloodSoon = 60f;
 
         /// <summary>Dev harness only: the rule off (the control run of cwp:scenario selfcare).</summary>
-        internal static bool TestOff;
+        internal static ref bool TestOff => ref Mine.TestOff;
 
-        private static readonly Dictionary<Character, string> waiting = new Dictionary<Character, string>();
-        private static int forSuit, forDuty;
+        private static Dictionary<Character, string> waiting => Mine.waiting;
+        private static ref int forSuit => ref Mine.forSuit;
+        private static ref int forDuty => ref Mine.forDuty;
 
         public static void Reset()
         {

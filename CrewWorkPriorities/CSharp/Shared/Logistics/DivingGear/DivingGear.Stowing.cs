@@ -227,11 +227,11 @@ namespace CrewWorkPriorities
         /// <summary>2.22.5 (K4): a deadline this long past is dropped (a suit kept on by an order doesn't keep the short wait for good).</summary>
         private const double DeadlineStale = 1800.0;
         /// <summary>2.22.5 (K4): the bots wearing a suit now, by what the stow check and recovery's sweep saw.</summary>
-        private static readonly Dictionary<Character, WornSuit> worn = new Dictionary<Character, WornSuit>();
+        private static Dictionary<Character, WornSuit> worn => Mine.worn;
         /// <summary>2.22.5 (K4): entries to drop after a sweep (reused).</summary>
         private static readonly List<Character> wornGone = new List<Character>();
         /// <summary>2.22.5 (K4): the deadline whose Detail line was said.</summary>
-        private static double deadlineSaid = double.NaN;
+        private static ref double deadlineSaid => ref Mine.deadlineSaid;
 
         /// <summary>2.22.5 (K4): the bot wears <paramref name="suit"/> (first seen now) or none (forgotten).</summary>
         private static void NoteWorn(Character character, Item suit, double now)

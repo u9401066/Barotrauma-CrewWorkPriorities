@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
     /// ledger), so what was packed and is no longer needed goes back instead of staying in the bag for good; an equip
     /// blocked by full slots packs one loose stack (<see cref="PackOne"/>).
     /// </summary>
-    internal static class Pockets
+    internal static partial class Pockets
     {
         internal static Module Register() => new Module("口袋收納") { Tick = Tick, Reset = Reset, Sections = new[] { new SettingsSection("Pockets", Settings.Load) } };
 
@@ -42,9 +42,9 @@ namespace CrewWorkPriorities
         private static readonly Identifier SmallItem = "smallitem".ToIdentifier();
         private static readonly Identifier MediumItem = "mediumitem".ToIdentifier();
 
-        private static readonly Dictionary<Character, double> next = new Dictionary<Character, double>();
-        private static readonly Dictionary<(Character, ItemPrefab), double> logged = new Dictionary<(Character, ItemPrefab), double>();
-        private static int packed;
+        private static Dictionary<Character, double> next => Mine.next;
+        private static Dictionary<(Character, ItemPrefab), double> logged => Mine.logged;
+        private static ref int packed => ref Mine.packed;
 
         public static void Reset()
         {

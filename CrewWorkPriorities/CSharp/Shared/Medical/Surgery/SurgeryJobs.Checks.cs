@@ -17,28 +17,28 @@ namespace CrewWorkPriorities
         private const double OfferSlack = 10.0;
 
         /// <summary>The round's dead-letter reasons (the round line's 原因), at most 16 kinds.</summary>
-        private static readonly Dictionary<string, int> noneWhy = new Dictionary<string, int>();
+        private static Dictionary<string, int> noneWhy => Mine.noneWhy;
         /// <summary>The self-check's surgery leases per patient (reused).</summary>
         private static readonly Dictionary<int, int> leasesPer = new Dictionary<int, int>();
         /// <summary>2.22.9 recheck 3 (r3b-1): since when each open incision with nobody at work has had its Treat offer withdrawn.</summary>
-        private static readonly Dictionary<Surgery.Op, double> bareSince = new Dictionary<Surgery.Op, double>();
+        private static Dictionary<Surgery.Op, double> bareSince => Mine.bareSince;
         /// <summary>The operations no longer in that state this pass (reused).</summary>
         private static readonly List<Surgery.Op> bareGone = new List<Surgery.Op>();
         /// <summary>Where a reason's words end.</summary>
         private static readonly char[] Cuts = { '：', '（', '；' };
 
         /// <summary>The round's surgery grants (RESULT surgery_leases).</summary>
-        internal static int RoundLeases { get; private set; }
+        internal static int RoundLeases { get => Mine.RoundLeases; private set => Mine.RoundLeases = value; }
         /// <summary>The round's closing grants.</summary>
-        internal static int RoundCloses { get; private set; }
+        internal static int RoundCloses { get => Mine.RoundCloses; private set => Mine.RoundCloses = value; }
         /// <summary>The round's dead letters, operate and close (RESULT surgery_none).</summary>
-        internal static int RoundNone { get; private set; }
+        internal static int RoundNone { get => Mine.RoundNone; private set => Mine.RoundNone = value; }
         /// <summary>The round's reactor hand-overs to an operation.</summary>
-        internal static int RoundHandoffs { get; private set; }
+        internal static int RoundHandoffs { get => Mine.RoundHandoffs; private set => Mine.RoundHandoffs = value; }
         /// <summary>2.22.9 review (board-1): open incisions left with the board's jobs not on (the radio call made, closing handed to vanilla).</summary>
-        internal static int RoundOffBoard { get; private set; }
+        internal static int RoundOffBoard { get => Mine.RoundOffBoard; private set => Mine.RoundOffBoard = value; }
         /// <summary>The operations whose off-board line was written (once per operation).</summary>
-        private static readonly HashSet<Surgery.Op> offNoted = new HashSet<Surgery.Op>();
+        private static HashSet<Surgery.Op> offNoted => Mine.offNoted;
 
         /// <summary>
         /// 2.22.9 review (board-1, experience-1): every second while the board's jobs are not on (off, shadow or isolated): an

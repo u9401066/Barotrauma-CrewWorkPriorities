@@ -71,16 +71,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Dev harness only: nothing is learnt (the scenarios set afflictions by hand).</summary>
-        internal static bool TestOff;
+        internal static ref bool TestOff => ref Mine.TestOff;
 
-        private static readonly List<Dose> doses = new List<Dose>();
-        private static readonly Dictionary<(Identifier Item, Identifier Affliction), Pair> pairs = new Dictionary<(Identifier, Identifier), Pair>();
-        private static readonly HashSet<(Identifier Item, Identifier Affliction)> useless = new HashSet<(Identifier, Identifier)>();
+        private static List<Dose> doses => Mine.doses;
+        private static Dictionary<(Identifier Item, Identifier Affliction), Pair> pairs => Mine.pairs;
+        private static HashSet<(Identifier Item, Identifier Affliction)> useless => Mine.useless;
         /// <summary>Per patient, affliction and limb health: the last application, and the natural course it was judged against.</summary>
-        private static readonly Dictionary<(Character, Identifier, int), (double At, float Rate)> lastGiven = new Dictionary<(Character, Identifier, int), (double, float)>();
+        private static Dictionary<(Character, Identifier, int), (double At, float Rate)> lastGiven => Mine.lastGiven;
         private static readonly Dictionary<Identifier, float> durations = new Dictionary<Identifier, float>();
-        private static double nextUpdate;
-        private static int worked, failed, unknown;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int worked => ref Mine.worked;
+        private static ref int failed => ref Mine.failed;
+        private static ref int unknown => ref Mine.unknown;
 
         /// <summary>Learning is on (the setting, the medical knowledge in use, where bots are simulated).</summary>
         internal static bool On => MedicalKnowledge.Settings.Learn && !TestOff && MedicalKnowledge.Settings.Use && Config.Enabled && Config.IsAuthority;

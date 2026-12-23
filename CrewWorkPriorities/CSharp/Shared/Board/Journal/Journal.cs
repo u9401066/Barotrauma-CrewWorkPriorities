@@ -55,11 +55,11 @@ namespace CrewWorkPriorities
         public static Func<AIObjective, string> Describe = DescribeVanilla;
 
         /// <summary>The last lines, oldest first.</summary>
-        private static readonly Queue<string> ring = new Queue<string>();
+        private static Queue<string> ring => Mine.ring;
         /// <summary>When each line was last printed (the repeat limit).</summary>
-        private static readonly Dictionary<string, double> printed = new Dictionary<string, double>();
+        private static Dictionary<string, double> printed => Mine.printed;
         /// <summary>Problem lines said this round.</summary>
-        private static readonly HashSet<string> problems = new HashSet<string>();
+        private static HashSet<string> problems => Mine.problems;
 
         /// <summary>One line "[CWP tag] text" to the console (and the ring buffer); <paramref name="always"/> ignores &lt;Board log&gt;.</summary>
         public static void Note(string tag, string text, bool always = false)

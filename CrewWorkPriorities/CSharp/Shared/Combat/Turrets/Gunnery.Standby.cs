@@ -16,10 +16,10 @@ namespace CrewWorkPriorities
     internal static partial class Gunnery
     {
         /// <summary>Caregivers whose care standby is on the board.</summary>
-        private static readonly HashSet<Character> careKeys = new HashSet<Character>();
+        private static HashSet<Character> careKeys => Mine.careKeys;
         /// <summary>Damage-reserve keys published (1..k), and the last "待命（損管）" line.</summary>
-        private static int reserveKeys;
-        private static string reserveNote;
+        private static ref int reserveKeys => ref Mine.reserveKeys;
+        private static ref string reserveNote => ref Mine.reserveNote;
         /// <summary>What the damage reserve is worth on the board (below a manned turret's hot value plus threat; a reserve yields to Ship and Life).</summary>
         private const float ReserveValue = 20f;
         /// <summary>What the care standby is worth (MedBrief's standby priority, as points).</summary>

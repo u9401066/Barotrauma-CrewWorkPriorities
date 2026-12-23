@@ -8,7 +8,7 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>Plain facts about our sub, known to anyone or not: which holes are leaks, which reactors run too hot.</summary>
-    internal static class ShipFacts
+    internal static partial class ShipFacts
     {
         /// <summary>Actually feeding the grid: on, fuelled, fission and turbine both up.</summary>
         public static bool IsProducing(Reactor reactor) =>
@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
 
         private static readonly FieldInfo OptimalTemperature = AccessTools.Field(typeof(Reactor), "optimalTemperature");
         /// <summary>Our working sub's reactors (collected by <see cref="WorldState.Refreshed"/>, with the power grid).</summary>
-        internal static readonly List<Reactor> Reactors = new List<Reactor>();
+        internal static List<Reactor> Reactors => Mine.Reactors;
 
         public static bool IsBreach(Gap gap) => IsLeak(gap) && !gap.IsRoomToRoom;
 

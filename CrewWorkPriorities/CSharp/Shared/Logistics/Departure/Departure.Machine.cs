@@ -32,23 +32,24 @@ namespace CrewWorkPriorities
         private const double ReadySlack = 2.0;
 
         /// <summary>The departure machine (Domain/Machines/DepartureMachine), built from &lt;Departure recallwait&gt; at the first use.</summary>
-        private static Tracked<DepartureState, DepartureEvent> machine;
+        private static ref Tracked<DepartureState, DepartureEvent> machine => ref Lasting.machine;
         /// <summary>The recall wait the machine was built with (a changed setting rebuilds it, as RecoveryBook does).</summary>
-        private static float machineWait = float.NaN;
+        private static ref float machineWait => ref Lasting.machineWait;
         /// <summary>Game seconds a player of the crew took a crew sub's helm, and since nobody holds it (NaN: not now).</summary>
-        private static double helmSince = double.NaN, noHelmSince = double.NaN;
+        private static ref double helmSince => ref Mine.helmSince;
+        private static ref double noHelmSince => ref Mine.noHelmSince;
         /// <summary>Game seconds the last departure ended (Ready, Recalling or Missing back to Idle); docking again resets it.</summary>
-        private static double recallEndedAt = double.NegativeInfinity;
+        private static ref double recallEndedAt => ref Mine.recallEndedAt;
         /// <summary>The outpost (or our station) the main sub is docked to, as of the last second (null: none).</summary>
-        private static Submarine port;
+        private static ref Submarine port => ref Mine.port;
         /// <summary>The port's name for the lines ("" before the first dock).</summary>
-        private static string portName = "";
+        private static ref string portName => ref Mine.portName;
         /// <summary>The departure's own perf slot (§11: ≤ 0.05 ms a second in port, nothing at sea).</summary>
         private static readonly Perf.Slot departurePerf = Perf.Own("出港");
         /// <summary>Self-check 出港 (c): seconds the machine sat in Ready with nobody at the helm past the release.</summary>
-        private static int readyWithoutHelm;
+        private static ref int readyWithoutHelm => ref Mine.readyWithoutHelm;
         /// <summary>The F3 line "the board's Job kind is off: the recall is vanilla's" was said (once until the kind is on again).</summary>
-        private static bool boardOffSaid;
+        private static ref bool boardOffSaid => ref Mine.boardOffSaid;
 
         /// <summary>
         /// The tracked departure machine (registered with MachineWatch, whose round reset forgets its run). A changed recall

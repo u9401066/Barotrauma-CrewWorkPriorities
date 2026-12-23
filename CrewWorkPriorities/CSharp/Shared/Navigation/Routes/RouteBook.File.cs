@@ -28,9 +28,9 @@ namespace CrewWorkPriorities
             public int Rounds;
         }
 
-        private static readonly List<Spot> spots = new List<Spot>();
+        private static List<Spot> spots => Mine.spots;
         /// <summary>The file was there and could not be read: it is not written over.</summary>
-        private static bool unreadable;
+        private static ref bool unreadable => ref Mine.unreadable;
 
         private static void Load()
         {

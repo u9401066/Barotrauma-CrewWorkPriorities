@@ -46,12 +46,14 @@ namespace CrewWorkPriorities
         /// <summary>The same for a remedy brought over the dock (asked from the rescue gate's look, every few seconds).</summary>
         private const double AcrossStale = 15.0;
 
-        private static readonly Dictionary<Character, Fetch> fetches = new Dictionary<Character, Fetch>();
+        private static Dictionary<Character, Fetch> fetches => Mine.fetches;
         /// <summary>When each rescuer last went for a life-saver itself for a patient (the smoke check: every such fetch is logged).</summary>
-        private static readonly Dictionary<(Character, Character), double> selfFetched = new Dictionary<(Character, Character), double>();
-        private static int runnersSent, selfFetches, callsMade;
+        private static Dictionary<(Character, Character), double> selfFetched => Mine.selfFetched;
+        private static ref int runnersSent => ref Mine.runnersSent;
+        private static ref int selfFetches => ref Mine.selfFetches;
+        private static ref int callsMade => ref Mine.callsMade;
         /// <summary>Each fetch a rescue started (its get-item), and whether its patient needed CPR then (the smoke check reads it).</summary>
-        private static readonly Dictionary<AIObjective, bool> fetchStarts = new Dictionary<AIObjective, bool>();
+        private static Dictionary<AIObjective, bool> fetchStarts => Mine.fetchStarts;
 
         private static void ResetRunner()
         {

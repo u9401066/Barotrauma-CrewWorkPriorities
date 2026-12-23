@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// - a bot that still hasn't started back leaves on its own while it can make it.
     /// Guards say when they are out of ammunition; when all of them are, the team is told to pull out.
     /// </summary>
-    internal static class Supplies
+    internal static partial class Supplies
     {
         internal static Module Register() => new Module("補給與撤退") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("Supplies", Settings.Load) } };
 
@@ -63,14 +63,15 @@ namespace CrewWorkPriorities
             public float Rate = DefaultRate;
         }
 
-        private static readonly Dictionary<Character, Gauge> gauges = new Dictionary<Character, Gauge>();
-        private static readonly Dictionary<string, double> called = new Dictionary<string, double>();
+        private static Dictionary<Character, Gauge> gauges => Mine.gauges;
+        private static Dictionary<string, double> called => Mine.called;
         /// <summary>Going back for air, with the seconds of air each had when it set off.</summary>
-        private static readonly Dictionary<Character, float> leaving = new Dictionary<Character, float>();
+        private static Dictionary<Character, float> leaving => Mine.leaving;
         /// <summary>This much more air than when it set off: someone gave it a tank.</summary>
         private const float MoreAir = 60f;
-        private static double nextUpdate;
-        private static int notices, left;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int notices => ref Mine.notices;
+        private static ref int left => ref Mine.left;
 
         public static void Reset()
         {
@@ -213,7 +214,7 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static readonly Dictionary<Character, (float Distance, double At)> progress = new Dictionary<Character, (float, double)>();
+        private static Dictionary<Character, (float Distance, double At)> progress => Mine.progress;
 
         /// <summary>The leader has got nearer to the sub over the last few seconds.</summary>
         private static bool HeadingHome(Character charge)

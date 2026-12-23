@@ -27,10 +27,10 @@ namespace CrewWorkPriorities
     /// Dirty versions (SPEC-2.22.2 §2.8): one counter per area, bumped by <see cref="ShipEvents.Publish"/> (or a direct
     /// <see cref="Mark"/>). A consumer keeps the version it last used and re-runs when the sum of its areas moved.
     /// </summary>
-    internal static class Dirty
+    internal static partial class Dirty
     {
         /// <summary>The counters, by bit of <see cref="DirtyArea"/>.</summary>
-        private static readonly long[] versions = new long[7];
+        private static long[] versions => Mine.versions;
 
         /// <summary>Bumps every area in <paramref name="area"/>.</summary>
         public static void Mark(DirtyArea area)

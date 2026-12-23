@@ -12,11 +12,11 @@ namespace CrewWorkPriorities
     internal static partial class InjuryLog
     {
         /// <summary>Recheck 3 (r3c-1): the victim of a DamageLimb running outside an attack (a blast), null when none.</summary>
-        private static Character directVictim;
+        private static ref Character directVictim => ref Mine.directVictim;
         /// <summary>The attacker of that DamageLimb.</summary>
-        private static Character directAttacker;
+        private static ref Character directAttacker => ref Mine.directAttacker;
         /// <summary>When it began (a stale pair from an original that threw doesn't count later).</summary>
-        private static double directAt = double.NegativeInfinity;
+        private static ref double directAt => ref Mine.directAt;
 
         /// <summary>
         /// Recheck 3 (r3c-1): a DamageLimb with an attacker and no attack around it (vanilla's Explosion damages each limb

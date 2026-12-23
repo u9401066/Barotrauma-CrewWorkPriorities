@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
         internal static string ConsentMode { get; private set; } = "lie";
 
         /// <summary>The question to each player.</summary>
-        private static readonly Dictionary<Character, PlayerQuestion> consents = new Dictionary<Character, PlayerQuestion>();
+        private static Dictionary<Character, PlayerQuestion> consents => Mine.consents;
 
         /// <summary>Reads &lt;Consent&gt;.</summary>
         private static void LoadConsent(SectionReader r) => ConsentMode = r.Choice("mode", "lie", "lie", "ask", "critical");

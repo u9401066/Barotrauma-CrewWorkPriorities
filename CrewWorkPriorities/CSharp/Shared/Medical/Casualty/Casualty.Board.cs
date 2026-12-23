@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     internal static partial class Casualty
     {
         /// <summary>When each bot's SeekCare task was last published (game seconds): kept up once a second.</summary>
-        private static readonly Dictionary<Character, double> seekPublished = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> seekPublished => Mine.seekPublished;
 
         /// <summary>The SeekCare task's key.</summary>
         internal static WorkKey SeekKey(Character c) => new WorkKey(WorkKind.SeekCare, c?.ID ?? 0);

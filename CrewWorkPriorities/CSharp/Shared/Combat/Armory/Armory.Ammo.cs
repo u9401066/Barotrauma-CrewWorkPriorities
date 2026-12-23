@@ -118,7 +118,7 @@ namespace CrewWorkPriorities
         }
 
         private const double AmmoListTime = 5.0;
-        private static readonly Dictionary<ItemPrefab, (double Time, List<Item> Items)> ammoLists = new Dictionary<ItemPrefab, (double, List<Item>)>();
+        private static Dictionary<ItemPrefab, (double Time, List<Item> Items)> ammoLists => Mine.ammoLists;
 
         /// <summary>
         /// The stored ammunition for this kind of weapon, whoever asks, a few seconds old (2.20.3: each bot rating each
@@ -142,7 +142,7 @@ namespace CrewWorkPriorities
         }
 
         private const double SupplyCacheTime = 2.0;
-        private static readonly Dictionary<(ItemPrefab, Character), (double Time, float Units)> supplyCache = new Dictionary<(ItemPrefab, Character), (double, float)>();
+        private static Dictionary<(ItemPrefab, Character), (double Time, float Units)> supplyCache => Mine.supplyCache;
 
         /// <summary>
         /// Ammo for this kind of weapon the bot could go and get: still shoots, on our sub, not in someone's hands or

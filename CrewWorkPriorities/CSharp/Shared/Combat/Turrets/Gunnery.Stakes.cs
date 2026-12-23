@@ -19,10 +19,10 @@ namespace CrewWorkPriorities
         internal const float PostClockSeconds = 60f;
 
         /// <summary>The post stakes were on at the last publish (the journal line is written when this changes).</summary>
-        private static bool postStakesWere;
+        private static ref bool postStakesWere => ref Mine.postStakesWere;
 
         /// <summary>When the Gun offers last started carrying the post stakes (NaN: not now; the self check looks at offers published since).</summary>
-        internal static double PostStakesSince { get; private set; } = double.NaN;
+        internal static double PostStakesSince { get => Mine.PostStakesSince; private set => Mine.PostStakesSince = value; }
 
         /// <summary>
         /// Post stakes decide now: ship mode live and in Combat (2.22.9: poststakes is retired, always on). 2.25.2: also while it

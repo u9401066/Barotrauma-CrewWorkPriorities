@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
         /// <summary>A pick is held this long after it was last the target of a search (the trip may be pre-empted for a while).</summary>
         private const double HoldTime = 90.0;
 
-        private static readonly Dictionary<Character, (Item Item, double At)> commits = new Dictionary<Character, (Item, double)>();
+        private static Dictionary<Character, (Item Item, double At)> commits => Mine.commits;
 
         /// <summary>The suit the bot holds on to (null: none, or no longer to be had). The smoke check reads it.</summary>
         internal static Item Committed(Character bot)

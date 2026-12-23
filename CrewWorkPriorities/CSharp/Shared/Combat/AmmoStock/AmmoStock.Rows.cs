@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     internal static partial class AmmoStock
     {
         /// <summary>Turret rows written this round (cwp_board, the self-check).</summary>
-        internal static int TurretRows { get; private set; }
+        internal static int TurretRows { get => Mine.TurretRows; private set => Mine.TurretRows = value; }
 
         /// <summary>After the survey: one ledger row per tracked turret (its loaders of a tracked kind).</summary>
         private static void WriteTurretRows(List<Gunnery.Gun> guns)

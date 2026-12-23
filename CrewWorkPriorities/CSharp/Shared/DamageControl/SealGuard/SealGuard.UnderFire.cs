@@ -20,8 +20,8 @@ namespace CrewWorkPriorities
         private const float VitalSoon = 60f;
 
         /// <summary>The vital rooms (looked up every few seconds: devices don't move).</summary>
-        private static readonly HashSet<Hull> vital = new HashSet<Hull>();
-        private static double vitalAt = double.NegativeInfinity;
+        private static HashSet<Hull> vital => Mine.vital;
+        private static ref double vitalAt => ref Mine.vitalAt;
 
         /// <summary>Under fire with the switch on.</summary>
         private static bool FightingBack => Gunnery.Balanced;

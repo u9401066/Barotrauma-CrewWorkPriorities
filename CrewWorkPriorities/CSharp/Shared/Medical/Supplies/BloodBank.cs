@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Who gave blood this round, and when (CWP's draws and anyone else's).</summary>
-        private static readonly Dictionary<Character, Donation> drawn = new Dictionary<Character, Donation>();
+        private static Dictionary<Character, Donation> drawn => Mine.drawn;
 
         public static void Reset()
         {

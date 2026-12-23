@@ -36,13 +36,13 @@ namespace CrewWorkPriorities
         /// <summary>A player in a room without air is told again at most this often.</summary>
         private const float TellEvery = 45f;
 
-        private static readonly Dictionary<Character, (Hull Hull, float Distance, double At)> airTargets = new Dictionary<Character, (Hull, float, double)>();
+        private static Dictionary<Character, (Hull Hull, float Distance, double At)> airTargets => Mine.airTargets;
         /// <summary>The room this module gave each rescue as its safe room (vanilla replaces it when its drag gives up).</summary>
-        private static readonly Dictionary<AIObjectiveRescue, Hull> assigned = new Dictionary<AIObjectiveRescue, Hull>();
-        private static readonly Dictionary<(Character, Hull), int> dragTries = new Dictionary<(Character, Hull), int>();
-        private static readonly Dictionary<(Character, Hull), double> blockedRooms = new Dictionary<(Character, Hull), double>();
-        private static readonly Dictionary<Character, double> dragSaid = new Dictionary<Character, double>();
-        private static int drags;
+        private static Dictionary<AIObjectiveRescue, Hull> assigned => Mine.assigned;
+        private static Dictionary<(Character, Hull), int> dragTries => Mine.dragTries;
+        private static Dictionary<(Character, Hull), double> blockedRooms => Mine.blockedRooms;
+        private static Dictionary<Character, double> dragSaid => Mine.dragSaid;
+        private static ref int drags => ref Mine.drags;
 
         private static void ResetAir()
         {

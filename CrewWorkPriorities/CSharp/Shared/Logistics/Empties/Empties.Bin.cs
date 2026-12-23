@@ -24,9 +24,9 @@ namespace CrewWorkPriorities
             "ammoboxcontainer", "railgunammocontainer", "oxygentankrefiller", "batterycellrecharger", "refuelableitem"
         }.Select(t => t.ToIdentifier()).ToArray();
 
-        private static readonly Dictionary<HomePlace, Item> chosenBins = new Dictionary<HomePlace, Item>();
-        private static readonly Dictionary<HomePlace, double> binCheckedAt = new Dictionary<HomePlace, double>();
-        private static bool binSettingMissSaid;
+        private static Dictionary<HomePlace, Item> chosenBins => Mine.chosenBins;
+        private static Dictionary<HomePlace, double> binCheckedAt => Mine.binCheckedAt;
+        private static ref bool binSettingMissSaid => ref Mine.binSettingMissSaid;
 
         private static void ResetBins()
         {
@@ -128,7 +128,7 @@ namespace CrewWorkPriorities
         internal static IEnumerable<KeyValuePair<HomePlace, Item>> Bins => chosenBins;
 
         /// <summary>The cabinets already said to take no small item this round (one line each).</summary>
-        private static readonly HashSet<Item> smallSaid = new HashSet<Item>();
+        private static HashSet<Item> smallSaid => Mine.smallSaid;
 
         /// <summary>
         /// 2.22.7 (12-18, S7-2): the cabinet's slot rules take a portable oxygen tank (any loaded item with the oxygensource and
@@ -144,7 +144,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The prefab <see cref="TakesSmall"/> tests with (found once per round).</summary>
-        private static ItemPrefab smallSample;
+        private static ref ItemPrefab smallSample => ref Mine.smallSample;
 
         /// <summary>A portable oxygen tank's prefab (oxygensource and smallitem), the refillable kind first; null: none loaded.</summary>
         private static ItemPrefab SmallSample()

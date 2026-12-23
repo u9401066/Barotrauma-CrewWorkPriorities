@@ -10,7 +10,7 @@ using System.Collections.Generic;
 namespace CrewWorkPriorities
 {
     /// <summary>Work aboard with everybody ashore at somebody else's outpost: a hand or two go back.</summary>
-    internal static class OutpostHands
+    internal static partial class OutpostHands
     {
         /// <summary>The board's source number (ErrandSource.BackAboard).</summary>
         private const int Source = (int)ErrandSource.BackAboard;
@@ -49,9 +49,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The rooms by entity id.</summary>
-        private static readonly Dictionary<int, Site> sites = new Dictionary<int, Site>();
+        private static Dictionary<int, Site> sites => Mine.sites;
         /// <summary>The rooms with work left lying this second, in the board's order (reused).</summary>
-        private static readonly List<Site> left = new List<Site>();
+        private static List<Site> left => Mine.left;
         private static readonly Func<Hull, bool> dryRoom = h => !h.IsWetRoom && h.WaterPercentage < 30f;
 
         /// <summary>The module: its round reset.</summary>

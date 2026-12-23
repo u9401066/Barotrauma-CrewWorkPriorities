@@ -19,32 +19,38 @@ namespace CrewWorkPriorities
         };
 
         /// <summary>Runs started this round per group (index of <see cref="ChoreGroups"/>; the last slot: any other group).</summary>
-        private static readonly int[] granted = new int[ChoreGroups.Length + 1];
+        private static int[] granted => Mine.granted;
         /// <summary>Ends this round: done, failed, taken away, stuck, other (unknown cause).</summary>
-        private static int endDone, endFailed, endTaken, endStuck, endOther;
+        private static ref int endDone => ref Mine.endDone;
+        private static ref int endFailed => ref Mine.endFailed;
+        private static ref int endTaken => ref Mine.endTaken;
+        private static ref int endStuck => ref Mine.endStuck;
+        private static ref int endOther => ref Mine.endOther;
         /// <summary>Wave-2 jobs admitted this second per source.</summary>
-        private static readonly Dictionary<int, int> admittedBySource = new Dictionary<int, int>();
+        private static Dictionary<int, int> admittedBySource => Mine.admittedBySource;
         /// <summary>Wave-2 jobs admitted this second in all.</summary>
-        private static int admitted;
+        private static ref int admitted => ref Mine.admitted;
         /// <summary>Wave-2 jobs refused by a cap this round, each key once (cwp_board, the round line; 2.22.7 review jobs-5).</summary>
         internal static int Capped => cappedKeys.Count;
         /// <summary>The keys a cap refused this round (counted once each; at most <see cref="CappedKeysMax"/> kept).</summary>
-        private static readonly HashSet<WorkKey> cappedKeys = new HashSet<WorkKey>();
+        private static HashSet<WorkKey> cappedKeys => Mine.cappedKeys;
         /// <summary>The most keys <see cref="cappedKeys"/> keeps (the count stops growing there).</summary>
         private const int CappedKeysMax = 4096;
         /// <summary>
         /// 2.22.7 review (jobs-5): since when each admitted key has been live with nobody carrying it out (first admitted, last
         /// admitted), so a key nobody takes cannot hold its source's slot forever.
         /// </summary>
-        private static readonly Dictionary<WorkKey, (double Since, double Seen)> liveSince = new Dictionary<WorkKey, (double, double)>();
+        private static Dictionary<WorkKey, (double Since, double Seen)> liveSince => Mine.liveSince;
         /// <summary>Keys resting after they held a slot <see cref="StarveAfter"/> seconds untaken while their source was capped.</summary>
-        private static readonly Dictionary<WorkKey, double> restUntil = new Dictionary<WorkKey, double>();
+        private static Dictionary<WorkKey, double> restUntil => Mine.restUntil;
         /// <summary>The sources a cap refused a key of this second and the last one.</summary>
-        private static readonly HashSet<int> cappedNow = new HashSet<int>(), cappedLast = new HashSet<int>();
+        private static HashSet<int> cappedNow => Mine.cappedNow;
+        private static HashSet<int> cappedLast => Mine.cappedLast;
         /// <summary>2.22.7 recheck 3 (r3a-3): the sources a cap refused a key that prevents lives of, this second and the last one.</summary>
-        private static readonly HashSet<int> cappedPreventNow = new HashSet<int>(), cappedPreventLast = new HashSet<int>();
+        private static HashSet<int> cappedPreventNow => Mine.cappedPreventNow;
+        private static HashSet<int> cappedPreventLast => Mine.cappedPreventLast;
         /// <summary>Scratch: keys to forget (no allocation per second).</summary>
-        private static readonly List<WorkKey> staleKeys = new List<WorkKey>();
+        private static List<WorkKey> staleKeys => Mine.staleKeys;
         /// <summary>A key live this long untaken, while its source has more jobs than slots, gives its slot up (s).</summary>
         private const double StarveAfter = 30.0;
         /// <summary>How long a key that gave its slot up stays off the board (s).</summary>

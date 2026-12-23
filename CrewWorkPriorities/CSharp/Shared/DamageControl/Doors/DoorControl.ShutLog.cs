@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
         private const double PlayerNearWindow = PlayerTouch.Window;
 
         /// <summary>The crew's shuts by door.</summary>
-        private static readonly Dictionary<Door, ShutRecord> shutLog = new Dictionary<Door, ShutRecord>();
+        private static Dictionary<Door, ShutRecord> shutLog => Mine.shutLog;
         /// <summary>Scratch: the doors whose records end this pass.</summary>
         private static readonly List<Door> shutGone = new List<Door>();
 

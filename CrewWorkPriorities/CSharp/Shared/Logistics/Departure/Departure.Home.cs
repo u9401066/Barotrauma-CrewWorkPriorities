@@ -29,23 +29,25 @@ namespace CrewWorkPriorities
         private const float AlongReach = 1000f;
 
         /// <summary>Game seconds the recall started.</summary>
-        private static double recallAt;
+        private static ref double recallAt => ref Mine.recallAt;
         /// <summary>The station things already put away (or tried) in this recall.</summary>
-        private static readonly HashSet<Item> leftTried = new HashSet<Item>();
+        private static HashSet<Item> leftTried => Mine.leftTried;
         /// <summary>
         /// The bots finishing a life-critical job first in this recall (said once each), with what it is (zh-TW) and whether it
         /// saves someone (a rescue or an oxygen swap; 2.22.10 audit reasons-4: a top-up, a station fire, leak or repair is
         /// station work, named 在忙別的).
         /// </summary>
-        private static readonly Dictionary<Character, (string What, bool Rescue)> staying = new Dictionary<Character, (string, bool)>();
+        private static Dictionary<Character, (string What, bool Rescue)> staying => Mine.staying;
         /// <summary>The sub's things already picked up (or tried) in this recall.</summary>
-        private static readonly HashSet<Item> alongTried = new HashSet<Item>();
+        private static HashSet<Item> alongTried => Mine.alongTried;
         /// <summary>Review cleanup-4: the station things counted as left behind in this recall (each once, after it really went).</summary>
-        private static readonly HashSet<Item> leftCounted = new HashSet<Item>();
+        private static HashSet<Item> leftCounted => Mine.leftCounted;
         /// <summary>Review cleanup-1: station things a drop could not free (stuck in a hand slot): they go aboard with the bot.</summary>
-        private static readonly HashSet<Item> leftStuck = new HashSet<Item>();
+        private static HashSet<Item> leftStuck => Mine.leftStuck;
         /// <summary>Recalls this round, station things put away, the sub's things taken along.</summary>
-        private static int recalls, leftBehind, takenAlong;
+        private static ref int recalls => ref Mine.recalls;
+        private static ref int leftBehind => ref Mine.leftBehind;
+        private static ref int takenAlong => ref Mine.takenAlong;
 
         /// <summary>The recall is on (the departure machine is Recalling or Missing): the walk aboard runs.</summary>
         internal static bool Recalling => RecallOn;

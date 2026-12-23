@@ -49,17 +49,18 @@ namespace CrewWorkPriorities
         /// 2.22.7 recheck 4 (r4a-1): bots kept off a site after a haul stopped aboard for air, by (bot, site) ID: until when, and
         /// the words (every bundle of the site, not only the one whose run stopped).
         /// </summary>
-        private static readonly Dictionary<(int Bot, int Site), (double Until, string Why)> airRest = new Dictionary<(int, int), (double, string)>();
+        private static Dictionary<(int Bot, int Site), (double Until, string Why)> airRest => Mine.airRest;
         /// <summary>The live site runs by lease.</summary>
-        private static readonly Dictionary<BoardLease, SiteRun> siteRuns = new Dictionary<BoardLease, SiteRun>();
+        private static Dictionary<BoardLease, SiteRun> siteRuns => Mine.siteRuns;
         /// <summary>Scratch: a site's candidates, best first.</summary>
-        private static readonly List<Item> siteFound = new List<Item>();
+        private static List<Item> siteFound => Mine.siteFound;
         /// <summary>Scratch: the items in live runs (never offered twice).</summary>
         private static readonly HashSet<Item> busy = new HashSet<Item>();
         /// <summary>Scratch: a bundle being built, and its fitted part at a grant.</summary>
-        private static readonly List<Item> bundle = new List<Item>(), fitted = new List<Item>();
+        private static readonly List<Item> fitted = new List<Item>();
+        private static List<Item> bundle => Mine.bundle;
         /// <summary>Items brought home from the sites this round (the round line's 帶回).</summary>
-        internal static int SiteBrought { get; private set; }
+        internal static int SiteBrought { get => Mine.SiteBrought; private set => Mine.SiteBrought = value; }
         private static readonly Perf.Slot sitePerf = Perf.Own("拾回");
 
         /// <summary>Live salvagers (site runs) on <paramref name="site"/>.</summary>

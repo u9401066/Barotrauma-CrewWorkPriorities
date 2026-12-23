@@ -81,20 +81,20 @@ namespace CrewWorkPriorities
             private const double StaySaidWindow = 30.0;
 
             /// <summary>The rule's last reading per charge id.</summary>
-            private static readonly Dictionary<int, Note> notes = new Dictionary<int, Note>();
+            private static Dictionary<int, Note> notes => Mine.notes;
             /// <summary>The live water leases (by id): their end may bring the holder home (<see cref="Ends"/>).</summary>
-            private static readonly HashSet<int> waterLeases = new HashSet<int>();
+            private static HashSet<int> waterLeases => Mine.waterLeases;
             /// <summary>Dead letters this round by the reason's kind (the round line's 最常見).</summary>
-            private static readonly Dictionary<string, int> reasons = new Dictionary<string, int>();
+            private static Dictionary<string, int> reasons => Mine.reasons;
             /// <summary>Scratch: threat names and counts for the grant line.</summary>
             private static readonly List<(string Name, int Count)> names = new List<(string, int)>();
             /// <summary>StayInside held at the last tick.</summary>
-            private static bool stayWas;
+            private static ref bool stayWas => ref Mine.stayWas;
             /// <summary>Game seconds the StayInside window last opened.</summary>
-            private static double stayOpenedAt = double.NegativeInfinity;
+            private static ref double stayOpenedAt => ref Mine.stayOpenedAt;
 
             /// <summary>water.nobody lines said this round (RESULT water_nobody).</summary>
-            internal static int Nobody { get; private set; }
+            internal static int Nobody { get => Mine.Nobody; private set => Mine.Nobody = value; }
 
             /// <summary>Notes when the StayInside window opens (water.nobody's one-message rule).</summary>
             private static void NoteStay(string stay, double now)

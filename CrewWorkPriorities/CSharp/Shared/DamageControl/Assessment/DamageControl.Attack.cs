@@ -30,31 +30,32 @@ namespace CrewWorkPriorities
         private const float SeepNoise = 1000f;
 
         /// <summary>Each known breach's inflow at the last look.</summary>
-        private static readonly Dictionary<Gap, float> holeFlow = new Dictionary<Gap, float>();
+        private static Dictionary<Gap, float> holeFlow => Mine.holeFlow;
         /// <summary>Every breach of the sub, known or not: how far it is open and when it last opened further. Only its age is read, never told to anyone.</summary>
-        private static readonly Dictionary<Gap, (float Open, double At)> wallOpen = new Dictionary<Gap, (float, double)>();
+        private static Dictionary<Gap, (float Open, double At)> wallOpen => Mine.wallOpen;
         /// <summary>Scratch: breaches no longer known.</summary>
         private static readonly List<Gap> holeGone = new List<Gap>();
         /// <summary>Scratch: the breaches of the tanks that aren't full.</summary>
-        private static readonly List<Gap> tankGaps = new List<Gap>();
+        private static List<Gap> tankGaps => Mine.tankGaps;
         /// <summary>When a breach of each room last opened further, and how much inflow was broken into it lately (fading as the rates).</summary>
-        private static readonly Dictionary<Hull, double> openedIn = new Dictionary<Hull, double>();
-        private static readonly Dictionary<Hull, float> hitIn = new Dictionary<Hull, float>();
-        private static float openedSum, mendedSum;
-        private static double attackAt = double.NaN;
+        private static Dictionary<Hull, double> openedIn => Mine.openedIn;
+        private static Dictionary<Hull, float> hitIn => Mine.hitIn;
+        private static ref float openedSum => ref Mine.openedSum;
+        private static ref float mendedSum => ref Mine.mendedSum;
+        private static ref double attackAt => ref Mine.attackAt;
         /// <summary>What the sub still takes before it is too heavy, negative once it is (UpdateClocks; infinite: not read yet).</summary>
-        private static float heavyBudget = float.PositiveInfinity;
+        private static ref float heavyBudget => ref Mine.heavyBudget;
         /// <summary>The breached tanks that aren't full, as one compartment that weighs but isn't a dry room lost (UpdateClocks).</summary>
-        private static FightRoom fightTanks;
+        private static ref FightRoom fightTanks => ref Mine.fightTanks;
 
         /// <summary>Inflow broken into the hull per second, and mended per second (averages over <see cref="RateSeconds"/>).</summary>
         internal static float BrokenRate => openedSum / RateSeconds;
         /// <summary>See <see cref="BrokenRate"/>.</summary>
         internal static float MendedRate => mendedSum / RateSeconds;
         /// <summary>When a known breach last opened further (−∞: not this round).</summary>
-        internal static double LastBroken { get; private set; } = double.NegativeInfinity;
+        internal static double LastBroken { get => Mine.LastBroken; private set => Mine.LastBroken = value; }
         /// <summary>Breaches sealed this round (known ones that closed).</summary>
-        internal static int HolesMended { get; private set; }
+        internal static int HolesMended { get => Mine.HolesMended; private set => Mine.HolesMended = value; }
 
         /// <summary>A breach of this room opened further within <paramref name="seconds"/>: it is being shot at.</summary>
         internal static bool BrokenLately(Hull hull, double seconds) => hull != null && openedIn.TryGetValue(hull, out double at) && GameClock.Now - at < seconds;

@@ -69,10 +69,10 @@ namespace CrewWorkPriorities
                 public double Started;
             }
 
-            private static readonly ConditionalWeakTable<AIObjective, TripEnding> endings = new ConditionalWeakTable<AIObjective, TripEnding>();
-            private static readonly Dictionary<AIObjectiveManager, List<Live>> live = new Dictionary<AIObjectiveManager, List<Live>>();
+            private static ConditionalWeakTable<AIObjective, TripEnding> endings => Lasting.endings;
+            private static Dictionary<AIObjectiveManager, List<Live>> live => Mine.live;
             /// <summary>Endings not yet printed by the trace, per bot (kept only while the trace is on).</summary>
-            private static readonly List<(Character Bot, TripEnding Ending)> unseen = new List<(Character, TripEnding)>();
+            private static List<(Character Bot, TripEnding Ending)> unseen => Mine.unseen;
             private static readonly TripEnding Running = new TripEnding { End = TripEnd.Running };
             private const int UnseenMax = 64;
 

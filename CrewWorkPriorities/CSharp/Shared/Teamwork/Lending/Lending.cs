@@ -64,12 +64,13 @@ namespace CrewWorkPriorities
             public BoardJob Job;
         }
 
-        private static readonly Dictionary<(Character Bot, string Key), Loan> loans = new Dictionary<(Character, string), Loan>();
-        private static readonly Dictionary<(Character Bot, string Key), double> refused = new Dictionary<(Character, string), double>();
-        private static readonly Dictionary<(Character Bot, string Key), double> asked = new Dictionary<(Character, string), double>();
-        private static readonly Dictionary<(Character Bot, string Key), double> nextRestock = new Dictionary<(Character, string), double>();
-        private static int lent, failed;
-        private static double nextUpdate;
+        private static Dictionary<(Character Bot, string Key), Loan> loans => Mine.loans;
+        private static Dictionary<(Character Bot, string Key), double> refused => Mine.refused;
+        private static Dictionary<(Character Bot, string Key), double> asked => Mine.asked;
+        private static Dictionary<(Character Bot, string Key), double> nextRestock => Mine.nextRestock;
+        private static ref int lent => ref Mine.lent;
+        private static ref int failed => ref Mine.failed;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
 
         public static void Reset()
         {

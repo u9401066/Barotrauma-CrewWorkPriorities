@@ -118,12 +118,12 @@ namespace CrewWorkPriorities
             public bool Guarded => Player || Config.IsManagedBot(User);
         }
 
-        private static readonly List<Lane> lanes = new List<Lane>();
-        private static readonly List<Turret> turrets = new List<Turret>();
-        private static double lanesAt = double.NegativeInfinity;
+        private static List<Lane> lanes => Mine.lanes;
+        private static List<Turret> turrets => Mine.turrets;
+        private static ref double lanesAt => ref Mine.lanesAt;
         /// <summary>2.22.2: which turrets had a lane at the last rebuild (a sum of their ids and the count), for LanesChanged.</summary>
-        private static long laneSet;
-        private static double turretsAt = double.NegativeInfinity;
+        private static ref long laneSet => ref Mine.laneSet;
+        private static ref double turretsAt => ref Mine.turretsAt;
 
         /// <summary>A new round: no lanes, the turrets looked up again.</summary>
         public static void Reset()

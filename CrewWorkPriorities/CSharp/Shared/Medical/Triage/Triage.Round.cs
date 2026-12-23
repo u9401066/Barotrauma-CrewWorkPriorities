@@ -46,33 +46,34 @@ namespace CrewWorkPriorities
         private const double HoldRestartWait = 30.0;
 
 #if SERVER
-        private static float holdUsed;
-        private static Character holdFor;
-        private static double holdWorkerSeen = double.NaN, nextHold;
-        private static int holdDoomed;
+        private static ref float holdUsed => ref Mine.holdUsed;
+        private static ref Character holdFor => ref Mine.holdFor;
+        private static ref double holdWorkerSeen => ref Mine.holdWorkerSeen;
+        private static ref double nextHold => ref Mine.nextHold;
+        private static ref int holdDoomed => ref Mine.holdDoomed;
         /// <summary>Players whose hold start was said in the chat since they went down (a restart is the journal's only).</summary>
-        private static readonly HashSet<Character> holdAnnounced = new HashSet<Character>();
+        private static HashSet<Character> holdAnnounced => Mine.holdAnnounced;
         /// <summary>Each player's last hold end since he went down: when and why (a restart waits; cleared once he is up).</summary>
-        private static readonly Dictionary<Character, (double At, string Why)> holdEnded = new Dictionary<Character, (double, string)>();
+        private static Dictionary<Character, (double At, string Why)> holdEnded => Mine.holdEnded;
         /// <summary>
         /// 2.22.10.1 review round 2 (round-r2-1): an end that may be followed by a restart ("noworker", "notsavable") waiting for
         /// its chat line: sent once <see cref="HoldRestartWait"/> s passed with no restart, dropped on a restart or once he is up.
         /// Review round 7 (round-r7-1): "up" after a said start waits too (a bounce); Quiet is since when he is up or vanilla's
         /// clock is stopped (NaN: down on it), and the entry goes only once that lasted <see cref="HoldRestartWait"/> s.
         /// </summary>
-        private static readonly Dictionary<Character, (double At, string End, double Quiet)> holdEndPending = new Dictionary<Character, (double, string, double)>();
+        private static Dictionary<Character, (double At, string End, double Quiet)> holdEndPending => Mine.holdEndPending;
         /// <summary>
         /// 2.22.10.1 review round 6 (round-r6-2): since when each player with a hold end or a said start is up again; his
         /// entries go only once he has stayed up <see cref="HoldRestartWait"/> s (vanilla's IsUnconscious is a plain
         /// vitality &lt;= 0, so treatment can lift him over 0 and let him fall again every few seconds).
         /// </summary>
-        private static readonly Dictionary<Character, double> holdUp = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> holdUp => Mine.holdUp;
         /// <summary>
         /// 2.22.10.1 review round 8 (round-r8-2): since when vanilla's clock is stopped (NaN: running), and a "stopped" end
         /// whose said starts are forgotten only once it stayed stopped <see cref="HoldRestartWait"/> s (another player's bounce).
         /// </summary>
-        private static double clockStoppedSince = double.NaN;
-        private static bool stoppedClear;
+        private static ref double clockStoppedSince => ref Mine.clockStoppedSince;
+        private static ref bool stoppedClear => ref Mine.stoppedClear;
 #endif
 
         /// <summary>Round start: no hold, the round's budget full.</summary>

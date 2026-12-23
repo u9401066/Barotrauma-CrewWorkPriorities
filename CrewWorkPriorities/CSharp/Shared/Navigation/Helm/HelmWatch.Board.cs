@@ -28,19 +28,21 @@ namespace CrewWorkPriorities
         private const float ApproachStep = 20f;
         private const double ApproachWindow = 3.0;
 
-        private static BoardLease helmLease;
-        private static WorkOffer offer;
-        private static bool offered;
+        private static ref BoardLease helmLease => ref Mine.helmLease;
+        private static ref WorkOffer offer => ref Mine.offer;
+        private static ref bool offered => ref Mine.offered;
         /// <summary>2.22.2 (§22 fix 3): the player is aboard another vessel or an outpost, not in the water: the "party" offer.</summary>
-        private static bool partyOffer;
-        private static double offeredSince = double.NaN, leaseLostAt = double.NaN;
-        private static string offerWhy = "";
-        private static (double At, float Dist, bool Shrank) approach = (double.NegativeInfinity, 0f, false);
+        private static ref bool partyOffer => ref Mine.partyOffer;
+        private static ref double offeredSince => ref Mine.offeredSince;
+        private static ref double leaseLostAt => ref Mine.leaseLostAt;
+        private static ref string offerWhy => ref Mine.offerWhy;
+        private static ref (double At, float Dist, bool Shrank) approach => ref Mine.approach;
         /// <summary>Since when the helmsman has been doing something else, and since when a player has been at the helm (the smoke check).</summary>
-        private static double awaySince = double.NaN, playerSince = double.NaN;
+        private static ref double awaySince => ref Mine.awaySince;
+        private static ref double playerSince => ref Mine.playerSince;
 
         /// <summary>A player of the crew is outside the sub right now (as of the last update): the stow trip waits for the helmsman.</summary>
-        internal static bool PlayerOutside { get; private set; }
+        internal static bool PlayerOutside { get => Mine.PlayerOutside; private set => Mine.PlayerOutside = value; }
 
         private static bool On => WorkBoard.IsOn(WorkKind.Helm);
 

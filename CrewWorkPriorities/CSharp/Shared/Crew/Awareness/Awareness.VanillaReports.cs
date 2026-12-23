@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A player asked for first aid for this outsider: a patient event while it lasts (<see cref="Asked"/>).</summary>
-        private static readonly Dictionary<Character, double> asked = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> asked => Mine.asked;
         /// <summary>A player's call keeps the one it was about a patient this long (then their wounds decide again).</summary>
         private const double AskHold = 120.0;
 

@@ -6,7 +6,7 @@
 namespace CrewWorkPriorities
 {
     /// <summary>The spoken words of a <see cref="WhyId"/> in the speech language (2.22.10 §3.7).</summary>
-    internal static class WhyWords
+    internal static partial class WhyWords
     {
         /// <summary>The line id of each reason for a dead letter (index: WhyId; "" for None).</summary>
         private static readonly string[] ids =
@@ -136,7 +136,7 @@ namespace CrewWorkPriorities
         public static string Person(WhyId why) => PersonId(why) is string id && id.Length > 0 ? Lines.Get(id, personZh[(int)why]) : Unnamed();
 
         /// <summary>2.22.10 K1: reasons asked for a spoken line without an id this round (self-check 文字 (a); must stay 0).</summary>
-        public static int NoneSpoken { get; private set; }
+        public static int NoneSpoken { get => Mine.NoneSpoken; private set => Mine.NoneSpoken = value; }
 
         /// <summary>A reason without an id was asked for a spoken line: counted, and nothing is said for it.</summary>
         private static string Unnamed()

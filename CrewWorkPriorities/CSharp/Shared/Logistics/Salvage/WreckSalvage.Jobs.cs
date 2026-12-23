@@ -25,19 +25,19 @@ namespace CrewWorkPriorities
         /// <summary>Weight of medicine and ammunition while the crew is short of them (MedBrief.MissingNow, AmmoStock's shortage).</summary>
         private const float ShortWeight = 2f;
         /// <summary>When each vessel's salvage began (its first offer).</summary>
-        private static readonly Dictionary<int, double> started = new Dictionary<int, double>();
+        private static Dictionary<int, double> started => Mine.started;
         /// <summary>Vessels whose salvage time ran out (said once).</summary>
-        private static readonly HashSet<int> timedOut = new HashSet<int>();
+        private static HashSet<int> timedOut => Mine.timedOut;
         /// <summary>The item each live salvage lease went for.</summary>
-        private static readonly Dictionary<BoardLease, Item> taking = new Dictionary<BoardLease, Item>();
+        private static Dictionary<BoardLease, Item> taking => Mine.taking;
         /// <summary>The vessel each live salvage lease is on (salvagehands counts per vessel).</summary>
-        private static readonly Dictionary<BoardLease, int> vesselOf = new Dictionary<BoardLease, int>();
+        private static Dictionary<BoardLease, int> vesselOf => Mine.vesselOf;
         /// <summary>Scratch: the live incidents.</summary>
         private static readonly List<(int Key, IncidentState State)> incidents = new List<(int, IncidentState)>();
         /// <summary>Scratch: a vessel's candidates.</summary>
-        private static readonly List<Item> found = new List<Item>();
+        private static List<Item> found => Mine.found;
         /// <summary>2.22.2 deep review 3: <see cref="AnyoneCanTake"/>'s answer per item until a time (it asks storage per bot).</summary>
-        private static readonly Dictionary<Item, (double Until, bool Can)> takeable = new Dictionary<Item, (double, bool)>();
+        private static Dictionary<Item, (double Until, bool Can)> takeable => Mine.takeable;
         /// <summary>Seconds an <see cref="AnyoneCanTake"/> answer is kept.</summary>
         private const double TakeableFor = 5.0;
 

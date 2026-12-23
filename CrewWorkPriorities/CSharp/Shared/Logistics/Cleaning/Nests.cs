@@ -77,13 +77,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The vents that can hold a nest, at home.</summary>
-        private static readonly List<Item> vents = new List<Item>();
+        private static List<Item> vents => Mine.vents;
         /// <summary>The nests there are now.</summary>
-        private static readonly List<Nest> nests = new List<Nest>();
-        private static double nextStep, nextLayout;
+        private static List<Nest> nests => Mine.nests;
+        private static ref double nextStep => ref Mine.nextStep;
+        private static ref double nextLayout => ref Mine.nextLayout;
         /// <summary>Nests burned out this round, tries that failed, seconds of flame.</summary>
-        private static int burned, failed;
-        private static float flameSeconds;
+        private static ref int burned => ref Mine.burned;
+        private static ref int failed => ref Mine.failed;
+        private static ref float flameSeconds => ref Mine.flameSeconds;
 
         /// <summary>The nests are the crew's work: the switch, and content that has nests.</summary>
         private static bool On => Fixes.HomeNests.On && VentFacts.Rule != null && Config.Enabled && Config.IsAuthority;

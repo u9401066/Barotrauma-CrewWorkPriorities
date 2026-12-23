@@ -15,9 +15,9 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class BuddyAid
     {
-        private static readonly Dictionary<Character, double> dragOutSaid = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> dragOutSaid => Mine.dragOutSaid;
         /// <summary>Drags out started per patient within the last minute: a way that keeps failing isn't tried forever.</summary>
-        private static readonly Dictionary<Character, (int Count, double Since)> dragOutTries = new Dictionary<Character, (int, double)>();
+        private static Dictionary<Character, (int Count, double Since)> dragOutTries => Mine.dragOutTries;
         private const int DragOutTries = 3;
 
         /// <summary>Down within the reach of a known source aboard that harms them.</summary>

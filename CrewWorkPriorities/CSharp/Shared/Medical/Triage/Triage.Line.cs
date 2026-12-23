@@ -9,7 +9,7 @@ namespace CrewWorkPriorities
     /// <summary>How long a patient can still be turned round (2.25.2).</summary>
     internal static partial class Triage
     {
-        private static readonly Dictionary<(Character, string), (double At, double Left)> lines = new Dictionary<(Character, string), (double, double)>();
+        private static Dictionary<(Character, string), (double At, double Left)> lines => Mine.lines;
 
         /// <summary>
         /// Seconds until Neurotrauma's bleeding, chest, heart, breath or brain numbers pass the point where the crew still turns

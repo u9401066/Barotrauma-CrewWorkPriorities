@@ -55,44 +55,46 @@ namespace CrewWorkPriorities
         private static readonly FieldInfo OverlapField = AccessTools.Field(typeof(Gap), "overlappingGapFlowRateReduction");
         private static readonly Identifier BallastTag = "ballast".ToIdentifier();
 
-        private static readonly List<Pool> pools = new List<Pool>();
-        private static readonly Dictionary<Hull, Pool> poolOf = new Dictionary<Hull, Pool>();
+        private static List<Pool> pools => Mine.pools;
+        private static Dictionary<Hull, Pool> poolOf => Mine.poolOf;
         /// <summary>Rooms meant to hold water: a pump in them is wired to fill it (<see cref="FillsByWire"/>) or tagged ballast (kept for the round).</summary>
-        private static readonly HashSet<Hull> ballast = new HashSet<Hull>();
+        private static HashSet<Hull> ballast => Mine.ballast;
         /// <summary>Why a room counts as ballast, for the self-test; and how often its pump was seen run by signals.</summary>
-        private static readonly Dictionary<Hull, string> ballastWhy = new Dictionary<Hull, string>();
-        private static readonly Dictionary<Hull, int> signalSeen = new Dictionary<Hull, int>();
+        private static Dictionary<Hull, string> ballastWhy => Mine.ballastWhy;
+        private static Dictionary<Hull, int> signalSeen => Mine.signalSeen;
         /// <summary>
         /// Pump.IsAutoControlled is only a 0.1 s lock after each signal: a pump wired to fill its room is seen doing so at
         /// every check, a pump behind a button almost never. This many sightings make it ballast.
         /// </summary>
         private const int SignalSightings = 3;
-        private static readonly Dictionary<Hull, (float Oxygen, double At, float Rate)> air = new Dictionary<Hull, (float, double, float)>();
-        internal static readonly List<Threat> Threats = new List<Threat>();
-        private static float batteryCharge, chargeRate, lastCharge = float.NaN;
-        private static double lastChargeAt;
+        private static Dictionary<Hull, (float Oxygen, double At, float Rate)> air => Mine.air;
+        internal static List<Threat> Threats => Mine.Threats;
+        private static ref float batteryCharge => ref Mine.batteryCharge;
+        private static ref float chargeRate => ref Mine.chargeRate;
+        private static ref float lastCharge => ref Mine.lastCharge;
+        private static ref double lastChargeAt => ref Mine.lastChargeAt;
 
         /// <summary>All dry rooms full at the known inflow (seconds).</summary>
-        public static float FloodClock { get; private set; } = float.PositiveInfinity;
+        public static float FloodClock { get => Mine.FloodClock; private set => Mine.FloodClock = value; }
         /// <summary>F2: the sub can't hold its depth any more (0: already too heavy).</summary>
-        public static float BuoyancyClock { get; private set; } = float.PositiveInfinity;
+        public static float BuoyancyClock { get => Mine.BuoyancyClock; private set => Mine.BuoyancyClock = value; }
         /// <summary>
         /// What the hull itself is losing: F2, or once already too heavy F3 (infinite unless it is sinking, design §2.2:
         /// too heavy but resting, or in the editor without a level, loses nothing more by more water).
         /// </summary>
         public static float HullClock => BuoyancyClock > 0f ? Math.Min(BuoyancyClock, CrushClock) : CrushClock;
         /// <summary>F3: too heavy and sinking: at its crush depth.</summary>
-        public static float CrushClock { get; private set; } = float.PositiveInfinity;
+        public static float CrushClock { get => Mine.CrushClock; private set => Mine.CrushClock = value; }
         /// <summary>B: the batteries run flat (infinite with reactor power).</summary>
-        public static float PowerClock { get; private set; } = float.PositiveInfinity;
+        public static float PowerClock { get => Mine.PowerClock; private set => Mine.PowerClock = value; }
         /// <summary>P′: the first thing power keeps going is lost after the batteries (infinite: power keeps nothing going).</summary>
-        public static float GuardedClock { get; private set; } = float.PositiveInfinity;
+        public static float GuardedClock { get => Mine.GuardedClock; private set => Mine.GuardedClock = value; }
         /// <summary>A: an occupied room runs out of air.</summary>
-        public static float AirClock { get; private set; } = float.PositiveInfinity;
-        public static string Guarded { get; private set; } = "";
+        public static float AirClock { get => Mine.AirClock; private set => Mine.AirClock = value; }
+        public static string Guarded { get => Mine.Guarded; private set => Mine.Guarded = value; }
         /// <summary>Known breaches into dry rooms, and into ballast/airlocks.</summary>
-        public static int DryBreaches { get; private set; }
-        public static int WetBreaches { get; private set; }
+        public static int DryBreaches { get => Mine.DryBreaches; private set => Mine.DryBreaches = value; }
+        public static int WetBreaches { get => Mine.WetBreaches; private set => Mine.WetBreaches = value; }
 
         internal static float FillSeconds(float volume, float water, float netInflow) =>
             netInflow <= 0f ? float.PositiveInfinity : Math.Max(0f, volume - water) / netInflow;

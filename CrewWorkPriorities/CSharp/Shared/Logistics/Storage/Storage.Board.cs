@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
         /// <summary>A wanted move no pass has found again for this long is dropped (two scans and a little).</summary>
         private const double WantFor = 2 * ScanInterval + 2.0;
         /// <summary>The ledger's sale-pile needs (reused).</summary>
-        private static readonly List<Need> saleNeeds = new List<Need>();
+        private static List<Need> saleNeeds => Mine.saleNeeds;
 
         /// <summary>
         /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt;, &lt;Storage enabled reshelve&gt;): the wanted moves as
@@ -137,13 +137,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The sale piles' boxes by home place (SaleBoxAt; rebuilt when a pile changes).</summary>
-        private static readonly Box[] saleBoxes = new Box[3];
+        private static Box[] saleBoxes => Mine.saleBoxes;
 
         /// <summary>2.22.7 review (ledger-1): the sale pile's moves are published now (the reshelving source runs on the board).</summary>
         internal static bool SalesRun => BoardJobs.Wave2 && Settings.Enabled && Settings.Reshelve && Config.Enabled && Config.IsAuthority;
 
         /// <summary>Game seconds a sale-pile move was last wanted (self-check 物流 (b); -infinity: none this round).</summary>
-        internal static double SaleWantAt { get; private set; } = double.NegativeInfinity;
+        internal static double SaleWantAt { get => Mine.SaleWantAt; private set => Mine.SaleWantAt = value; }
 
         /// <summary>One bot's cell: at the move's home place with a free pocket and access to the cabinet; the walk to it.</summary>
         private static Appraisal Appraise(Character bot, Move m)

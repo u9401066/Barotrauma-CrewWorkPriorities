@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         private const string BoardGroup = "關門";
 
         /// <summary>The board's live door leases granted from these rules, by door (Assigned reads it).</summary>
-        private static readonly Dictionary<Door, BoardLease> boardLeases = new Dictionary<Door, BoardLease>();
+        private static Dictionary<Door, BoardLease> boardLeases => Mine.boardLeases;
 
         /// <summary>Forgets the board's leases (round start).</summary>
         private static void ResetBoard() => boardLeases.Clear();

@@ -22,13 +22,14 @@ namespace CrewWorkPriorities
         private const double TickInterval = 5.0;
         private const double FreeLogHold = 60.0;
         private const double PruneInterval = 300.0;
-        private static double nextPrune;
-        private static readonly Dictionary<Character, double> nextTick = new Dictionary<Character, double>();
-        private static readonly Dictionary<Item, double> unequippedSince = new Dictionary<Item, double>();
-        private static readonly Dictionary<(Character, ItemPrefab), double> freeLogged = new Dictionary<(Character, ItemPrefab), double>();
-        private static int trimmed, freed;
+        private static ref double nextPrune => ref Mine.nextPrune;
+        private static Dictionary<Character, double> nextTick => Mine.nextTick;
+        private static Dictionary<Item, double> unequippedSince => Mine.unequippedSince;
+        private static Dictionary<(Character, ItemPrefab), double> freeLogged => Mine.freeLogged;
+        private static ref int trimmed => ref Mine.trimmed;
+        private static ref int freed => ref Mine.freed;
         /// <summary>Items whose letting go was logged (once each a round).</summary>
-        private static readonly HashSet<Item> trimLogged = new HashSet<Item>();
+        private static HashSet<Item> trimLogged => Mine.trimLogged;
 
         private static void ResetEquip()
         {

@@ -26,9 +26,9 @@ namespace CrewWorkPriorities
             public bool Duck;
         }
 
-        private static readonly Dictionary<Character, LaneMemo> laneMemo = new Dictionary<Character, LaneMemo>();
+        private static Dictionary<Character, LaneMemo> laneMemo => Mine.laneMemo;
         /// <summary>The checked UseWeapon of this frame took its lane verdict from the cache (the round is tested again).</summary>
-        private static bool firingFromMemo;
+        private static ref bool firingFromMemo => ref Mine.firingFromMemo;
 
         /// <summary>
         /// The crewmate in the lane or the blast of this shot (null: clear), with the reason text; from the cache when it is

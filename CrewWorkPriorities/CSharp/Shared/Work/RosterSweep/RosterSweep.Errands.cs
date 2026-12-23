@@ -59,9 +59,9 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static readonly Dictionary<WorkKey, Errand> errands = new Dictionary<WorkKey, Errand>();
+        private static Dictionary<WorkKey, Errand> errands => Mine.errands;
         /// <summary>Game seconds of the next look for cleared latches (<see cref="ReleaseCleared"/>).</summary>
-        private static double nextScan;
+        private static ref double nextScan => ref Mine.nextScan;
 
         /// <summary>
         /// Once a second (from the sites' free tests): a job whose owner cleared its latch lets its lease go, and one without

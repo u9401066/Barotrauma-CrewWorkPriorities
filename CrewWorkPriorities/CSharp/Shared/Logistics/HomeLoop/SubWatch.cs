@@ -22,19 +22,19 @@ namespace CrewWorkPriorities
         private const double PostEvery = 10.0;
 
         /// <summary>The post as last found (null: none) and when.</summary>
-        private static Hull post;
+        private static ref Hull post => ref Mine.post;
         /// <summary>When the post was last looked for.</summary>
-        private static double postAt = double.NegativeInfinity;
+        private static ref double postAt => ref Mine.postAt;
         /// <summary>Fit managed bots at home as of the last step (the watch needs <see cref="MinBots"/>).</summary>
-        internal static int Fit { get; private set; }
+        internal static int Fit { get => Mine.Fit; private set => Mine.Fit = value; }
         /// <summary>A watch is wanted now (docked or busy, the switch and the kind on, enough bots) as of the last step.</summary>
-        internal static bool Wanted { get; private set; }
+        internal static bool Wanted { get => Mine.Wanted; private set => Mine.Wanted = value; }
         /// <summary>Since when a wanted watch has had nobody aboard holding it (NaN: held, or not wanted).</summary>
-        internal static double MissingSince { get; private set; } = double.NaN;
+        internal static double MissingSince { get => Mine.MissingSince; private set => Mine.MissingSince = value; }
         /// <summary>Keep grants this round (cwp_home).</summary>
-        internal static int Grants { get; private set; }
+        internal static int Grants { get => Mine.Grants; private set => Mine.Grants = value; }
         /// <summary>"找不到值班的位置" was said this stay.</summary>
-        private static bool noPostSaid;
+        private static ref bool noPostSaid => ref Mine.noPostSaid;
 
         /// <summary>The Keep key on the main sub (empty without one).</summary>
         internal static WorkKey Key => Submarine.MainSub == null ? default : new WorkKey(WorkKind.Keep, Submarine.MainSub.ID, 0);

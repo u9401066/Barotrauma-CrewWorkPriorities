@@ -11,7 +11,7 @@ using System.Collections.Generic;
 namespace CrewWorkPriorities
 {
     /// <summary>The crew's lines on their way to the players: what each is made of until vanilla has sent it, and the swap per receiver.</summary>
-    internal static class SpokenLines
+    internal static partial class SpokenLines
     {
         /// <summary>A line given to vanilla: who says it, the text vanilla has, the text as built and what it is made of.</summary>
         private sealed class Sent
@@ -27,9 +27,9 @@ namespace CrewWorkPriorities
         /// <summary>At most this many lines wait for vanilla (a line waits a second at most).</summary>
         private const int Kept = 64;
 
-        private static readonly List<Sent> waiting = new List<Sent>();
+        private static List<Sent> waiting => Mine.waiting;
         /// <summary>The line vanilla is sending to the clients now.</summary>
-        private static Sent current;
+        private static ref Sent current => ref Mine.current;
 
         internal static Module Register() => new Module("各自的語言")
         {

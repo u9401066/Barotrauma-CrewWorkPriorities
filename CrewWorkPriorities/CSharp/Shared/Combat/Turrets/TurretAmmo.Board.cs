@@ -25,11 +25,11 @@ namespace CrewWorkPriorities
         private const float EmptyGunShare = 0.5f;
 
         /// <summary>The fight is on (read once per Update from the world state).</summary>
-        private static bool combat;
+        private static ref bool combat => ref Mine.combat;
         /// <summary>The gun the last Update found needing a run (on the board; null: none).</summary>
-        private static Gunnery.Gun pending;
+        private static ref Gunnery.Gun pending => ref Mine.pending;
         /// <summary>One board job per turret, with its label (made once); the run under way at the turret is the job's State.</summary>
-        private static readonly Dictionary<Item, (BoardJob Job, string Label)> turretJobs = new Dictionary<Item, (BoardJob, string)>();
+        private static Dictionary<Item, (BoardJob Job, string Label)> turretJobs => Mine.turretJobs;
 
         /// <summary>The run under way at <paramref name="turret"/> (null: none).</summary>
         private static Run RunOf(Item turret) => turret != null && turretJobs.TryGetValue(turret, out var e) ? e.Job.State as Run : null;

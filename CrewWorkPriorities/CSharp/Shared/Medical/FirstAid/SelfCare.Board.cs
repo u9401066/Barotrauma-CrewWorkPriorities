@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     internal static partial class SelfCare
     {
         /// <summary>When each bot's SelfCare task was last published (game seconds).</summary>
-        private static readonly Dictionary<Character, double> advised = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> advised => Mine.advised;
 
         /// <summary>Well enough to put its own care off: its mind's line with SelfCare on, else <see cref="DutyVitality"/> (2.20.7).</summary>
         internal static float DutyAt(Character c)

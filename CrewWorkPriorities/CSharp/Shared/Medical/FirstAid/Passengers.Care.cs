@@ -33,11 +33,11 @@ namespace CrewWorkPriorities
         private const int Listed = 4;
         private static readonly Identifier MedicalSkill = "medical".ToIdentifier();
 
-        private static readonly Dictionary<Character, Chart> charts = new Dictionary<Character, Chart>();
+        private static Dictionary<Character, Chart> charts => Mine.charts;
         /// <summary>Passenger and supply left for the crew (once each, for the summary).</summary>
-        private static readonly HashSet<(Character, Identifier)> keptFor = new HashSet<(Character, Identifier)>();
-        private static bool examining;
-        private static int examined;
+        private static HashSet<(Character, Identifier)> keptFor => Mine.keptFor;
+        private static ref bool examining => ref Mine.examining;
+        private static ref int examined => ref Mine.examined;
 
         private static void ResetCare()
         {
@@ -134,7 +134,7 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        private static readonly HashSet<Character> missionNoted = new HashSet<Character>();
+        private static HashSet<Character> missionNoted => Mine.missionNoted;
 
         /// <summary>
         /// From the ward round (2.20.7): the caregiver stands at a passenger or dweller it treats and looks them over as it

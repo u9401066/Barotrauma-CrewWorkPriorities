@@ -41,13 +41,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Each door's slot.</summary>
-        private static readonly Dictionary<Door, Slot> slots = new Dictionary<Door, Slot>();
+        private static Dictionary<Door, Slot> slots => Mine.slots;
         /// <summary>Scratch: one door's live intents for DoorRules.Pick.</summary>
-        private static readonly DoorIntent[] scratch = new DoorIntent[MaxIntents];
+        private static DoorIntent[] scratch => Mine.scratch;
         /// <summary>Scratch: doors to forget.</summary>
         private static readonly List<Door> drop = new List<Door>();
         /// <summary>&lt;BoardFixes doorboard&gt; as read at round start (null: not read yet this round).</summary>
-        private static bool? doorSwitch;
+        private static ref bool? doorSwitch => ref Mine.doorSwitch;
 
         /// <summary>&lt;BoardFixes doorboard&gt; as read at round start (applies next round, as jobswave2; 2.22.9: no legacy round any more).</summary>
         internal static bool SwitchOn => doorSwitch ??= Fixes.DoorBoard.On;
@@ -60,17 +60,17 @@ namespace CrewWorkPriorities
         internal static bool BoardDecides => SwitchOn && Config.IsAuthority && WorkBoard.IsOn(WorkKind.DoorJob);
 
         /// <summary>Doors offered this round (the round line's n).</summary>
-        internal static int Offered { get; private set; }
+        internal static int Offered { get => Mine.Offered; private set => Mine.Offered = value; }
         /// <summary>Of those, offers to close.</summary>
-        internal static int OfferedClose { get; private set; }
+        internal static int OfferedClose { get => Mine.OfferedClose; private set => Mine.OfferedClose = value; }
         /// <summary>Of those, offers to open.</summary>
-        internal static int OfferedOpen { get; private set; }
+        internal static int OfferedOpen { get => Mine.OfferedOpen; private set => Mine.OfferedOpen = value; }
         /// <summary>Doors whose intents disagreed this round (counted once per disagreement).</summary>
-        internal static int Conflicts { get; private set; }
+        internal static int Conflicts { get => Mine.Conflicts; private set => Mine.Conflicts = value; }
         /// <summary>Of those, won by a Life intent against a lower layer.</summary>
-        internal static int LifeWins { get; private set; }
+        internal static int LifeWins { get => Mine.LifeWins; private set => Mine.LifeWins = value; }
         /// <summary>Of those, a tie of layer and lives decided Close (D-8.4).</summary>
-        internal static int TieCloses { get; private set; }
+        internal static int TieCloses { get => Mine.TieCloses; private set => Mine.TieCloses = value; }
 
         /// <summary>Round start: no intents, no offers, the switch read again.</summary>
         internal static void Reset()

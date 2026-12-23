@@ -261,6 +261,6 @@ namespace CrewWorkPriorities
         private static string AfflictionName(Identifier id) => AfflictionPrefab.Prefabs.TryGet(id, out var p) ? p.Name.Value : id.Value;
 
         /// <summary>The sources that give something now (rebuilt with the list).</summary>
-        private static readonly HashSet<Item> sourceItems = new HashSet<Item>();
+        private static HashSet<Item> sourceItems => Mine.sourceItems;
     }
 }

@@ -57,9 +57,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The carries offered or under way, by key.</summary>
-        private static readonly Dictionary<WorkKey, Carry> carries = new Dictionary<WorkKey, Carry>();
+        private static Dictionary<WorkKey, Carry> carries => Mine.carries;
         /// <summary>Items set aside after a carry failed, until when.</summary>
-        private static readonly Dictionary<Item, double> carrySkip = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> carrySkip => Mine.carrySkip;
 
         /// <summary>Round start: no carries.</summary>
         private static void ResetCarries()

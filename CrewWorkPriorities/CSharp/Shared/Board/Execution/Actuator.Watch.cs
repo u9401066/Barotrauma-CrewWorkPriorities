@@ -46,13 +46,13 @@ namespace CrewWorkPriorities
         /// <summary>Counter: risk aborts (inside revoked).</summary>
         private const int RiskCount = 7;
         /// <summary>The counters per group.</summary>
-        private static readonly Dictionary<string, int[]> counts = new Dictionary<string, int[]>();
+        private static Dictionary<string, int[]> counts => Mine.counts;
         /// <summary>The runs looked at this second (reused).</summary>
         private static readonly List<ActRun> watching = new List<ActRun>();
         /// <summary>Non-actuated leases whose risk was noted once (§4.7: a Detail line only in 2.22.2).</summary>
-        private static readonly HashSet<int> riskNoted = new HashSet<int>();
+        private static HashSet<int> riskNoted => Mine.riskNoted;
         /// <summary>The longest a granted run waited for its objective (smoke: within 2 s), and runs checked.</summary>
-        internal static int Watched { get; private set; }
+        internal static int Watched { get => Mine.Watched; private set => Mine.Watched = value; }
 
         /// <summary>
         /// Once a second (Wiring, after the board's tick): every run's state. Completed → Done; abandoned → Unreachable when the

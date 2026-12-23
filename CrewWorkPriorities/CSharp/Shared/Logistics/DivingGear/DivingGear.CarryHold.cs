@@ -18,19 +18,19 @@ namespace CrewWorkPriorities
     internal static partial class DivingGear
     {
         /// <summary>Dive trips held for a kept carry this round (once per carry and bot; the 潛水裝 round line's n, RESULT suit_held).</summary>
-        internal static int CarryHolds { get; private set; }
+        internal static int CarryHolds { get => Mine.CarryHolds; private set => Mine.CarryHolds = value; }
 
         /// <summary>Holds that ended with the carry still under way but no longer in time (逾時放行: the round line's m).</summary>
-        internal static int CarryHoldsTimedOut { get; private set; }
+        internal static int CarryHoldsTimedOut { get => Mine.CarryHoldsTimedOut; private set => Mine.CarryHoldsTimedOut = value; }
 
         /// <summary>
         /// Self-check 潛水裝 (a) and (b) faults this round: a dive trip added while the hold applied, or a trip held while the
         /// carrier's own clock was shorter than the carry (must stay 0; each one is a Problem line).
         /// </summary>
-        internal static int CarryHoldFaults { get; private set; }
+        internal static int CarryHoldFaults { get => Mine.CarryHoldFaults; private set => Mine.CarryHoldFaults = value; }
 
         /// <summary>The last fault's words (null: none this round), for cwp_check.</summary>
-        internal static string CarryHoldFault { get; private set; }
+        internal static string CarryHoldFault { get => Mine.CarryHoldFault; private set => Mine.CarryHoldFault = value; }
 
         /// <summary>
         /// The trip (a tank swap when <paramref name="lowTank"/>, worn tank at <paramref name="level"/> %, else a suit or mask)

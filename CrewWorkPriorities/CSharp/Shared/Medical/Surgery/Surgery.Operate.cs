@@ -48,14 +48,17 @@ namespace CrewWorkPriorities
             public Character Hands => Closer ?? Surgeon;
         }
 
-        private static readonly Dictionary<Character, Op> ops = new Dictionary<Character, Op>();
+        private static Dictionary<Character, Op> ops => Mine.ops;
         /// <summary>No new operation for this patient before then (a refusal, a failure).</summary>
-        private static readonly Dictionary<Character, double> opCooldowns = new Dictionary<Character, double>();
-        private static readonly Dictionary<Character, string> opNotes = new Dictionary<Character, string>();
-        private static int opStarted, opDone, opAborted, opClosedUp;
-        private static double nextOperate;
+        private static Dictionary<Character, double> opCooldowns => Mine.opCooldowns;
+        private static Dictionary<Character, string> opNotes => Mine.opNotes;
+        private static ref int opStarted => ref Mine.opStarted;
+        private static ref int opDone => ref Mine.opDone;
+        private static ref int opAborted => ref Mine.opAborted;
+        private static ref int opClosedUp => ref Mine.opClosedUp;
+        private static ref double nextOperate => ref Mine.nextOperate;
         /// <summary>2.22.9 review (experience-3): the round's "surgery handed to vanilla" line was written (once per round).</summary>
-        private static bool offBoardSaid;
+        private static ref bool offBoardSaid => ref Mine.offBoardSaid;
         private static readonly Identifier Unconsciousness = "unconsciousness".ToIdentifier(), Analgesia = "analgesia".ToIdentifier(),
             SafeSurgery = "safesurgery".ToIdentifier(), Shock = "traumaticshock".ToIdentifier(), Overdose = "opiateoverdose".ToIdentifier(),
             CardiacArrest = "cardiacarrest".ToIdentifier();

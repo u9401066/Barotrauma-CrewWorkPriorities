@@ -55,18 +55,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Bot -> its fetch, and whom it is for (itself or a patient).</summary>
-        private static readonly Dictionary<Character, (AIObjective Objective, Character For)> fetching = new Dictionary<Character, (AIObjective, Character)>();
-        private static readonly Dictionary<Character, double> fetchRetry = new Dictionary<Character, double>();
+        private static Dictionary<Character, (AIObjective Objective, Character For)> fetching => Mine.fetching;
+        private static Dictionary<Character, double> fetchRetry => Mine.fetchRetry;
         /// <summary>Patient -> the dispenser walking over with a dose.</summary>
-        private static readonly Dictionary<Character, Job> jobs = new Dictionary<Character, Job>();
-        private static readonly Dictionary<(Character Dispenser, Character Patient), double> failed = new Dictionary<(Character, Character), double>();
-        private static readonly Dictionary<Character, double> playerNoted = new Dictionary<Character, double>();
-        private static readonly Dictionary<Character, double> organNoted = new Dictionary<Character, double>();
-        private static double nextUpdate;
-        private static bool wasThreat;
+        private static Dictionary<Character, Job> jobs => Mine.jobs;
+        private static Dictionary<(Character Dispenser, Character Patient), double> failed => Mine.failed;
+        private static Dictionary<Character, double> playerNoted => Mine.playerNoted;
+        private static Dictionary<Character, double> organNoted => Mine.organNoted;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref bool wasThreat => ref Mine.wasThreat;
 
         /// <summary>Husks are a danger to the crew right now.</summary>
-        public static bool Threat { get; private set; }
+        public static bool Threat { get => Mine.Threat; private set => Mine.Threat = value; }
 
         public static float TreatPriority(float infection) =>
             Math.Min(infection >= Serious ? Config.TopPriority + 0.6f : Config.TopPriority - 0.5f, AIObjectiveManager.LowestOrderPriority - 0.1f);

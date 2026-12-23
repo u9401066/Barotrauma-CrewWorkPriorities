@@ -42,24 +42,24 @@ namespace CrewWorkPriorities
         private const int MaxFailures = 3;
 
         /// <summary>The live jobs by key.</summary>
-        private static readonly Dictionary<WorkKey, HomeJob> jobs = new Dictionary<WorkKey, HomeJob>();
+        private static Dictionary<WorkKey, HomeJob> jobs => Mine.jobs;
         /// <summary>The same jobs in publish order (what <see cref="All"/> returns).</summary>
-        private static readonly List<HomeJob> list = new List<HomeJob>();
+        private static List<HomeJob> list => Mine.list;
         /// <summary>How often each key's objective gave up this round.</summary>
-        private static readonly Dictionary<WorkKey, int> failures = new Dictionary<WorkKey, int>();
+        private static Dictionary<WorkKey, int> failures => Mine.failures;
         /// <summary>The step's copy of the list (withdrawing while walking it).</summary>
         private static readonly List<HomeJob> scratch = new List<HomeJob>();
 
         /// <summary>Jobs published (new keys) this round (cwp_home).</summary>
-        internal static int Published;
+        internal static ref int Published => ref Mine.Published;
         /// <summary>Jobs whose objective completed this round (cwp_home).</summary>
-        internal static int Finished;
+        internal static ref int Finished => ref Mine.Finished;
         /// <summary>Jobs withdrawn this round (cwp_home).</summary>
-        internal static int Withdrawn;
+        internal static ref int Withdrawn => ref Mine.Withdrawn;
         /// <summary>Jobs given up after <see cref="MaxFailures"/> this round (cwp_home).</summary>
-        internal static int GivenUp;
+        internal static ref int GivenUp => ref Mine.GivenUp;
         /// <summary>Held jobs that ended Done this round, by their owner's mechanism words (the docked summary's "做完").</summary>
-        private static readonly Dictionary<string, int> doneBy = new Dictionary<string, int>();
+        private static Dictionary<string, int> doneBy => Mine.doneBy;
 
         /// <summary>Held jobs of this owner (Audit.Mechanism's words) that ended Done this round.</summary>
         internal static int DoneBy(string owner) => owner != null && doneBy.TryGetValue(owner, out int n) ? n : 0;

@@ -44,11 +44,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The jobs made so far by fabricator item id.</summary>
-        private static readonly BoardJobs.JobCache<Clearing> clearings = new BoardJobs.JobCache<Clearing>();
+        private static BoardJobs.JobCache<Clearing> clearings => Mine.clearings;
         /// <summary>The clearings due at the last scan (reused).</summary>
-        private static readonly List<Clearing> dueClears = new List<Clearing>();
+        private static List<Clearing> dueClears => Mine.dueClears;
         /// <summary>The clearing under way (one at a time; null: none).</summary>
-        private static Clearing clearing;
+        private static ref Clearing clearing => ref Mine.clearing;
 
         /// <summary>Round start: no clearing, no job.</summary>
         private static void ResetClears()

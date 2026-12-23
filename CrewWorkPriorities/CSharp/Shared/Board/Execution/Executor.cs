@@ -31,11 +31,11 @@ namespace CrewWorkPriorities
         /// <summary>Default specs of kinds nobody defined (made once, so <see cref="Spec"/> never allocates on the hot path).</summary>
         private static readonly Dictionary<WorkKind, KindSpec> defaults = new Dictionary<WorkKind, KindSpec>();
         /// <summary>Each bound objective's leases (one objective may carry several).</summary>
-        private static readonly Dictionary<AIObjective, List<BoardLease>> bound = new Dictionary<AIObjective, List<BoardLease>>();
+        private static Dictionary<AIObjective, List<BoardLease>> bound => Mine.bound;
         /// <summary>What Adjust last saw and gave for each bound objective (the smoke check compares it with the objective's priority).</summary>
-        private static readonly Dictionary<AIObjective, (float Ruled, float Result, bool Changed, double At)> last = new Dictionary<AIObjective, (float, float, bool, double)>();
+        private static Dictionary<AIObjective, (float Ruled, float Result, bool Changed, double At)> last => Mine.last;
         /// <summary>Objectives a lease was ever bound to this round, with the last lease (the orphan check).</summary>
-        private static readonly Dictionary<AIObjective, BoardLease> history = new Dictionary<AIObjective, BoardLease>();
+        private static Dictionary<AIObjective, BoardLease> history => Mine.history;
         /// <summary>Dead objectives to forget (reused).</summary>
         private static readonly List<AIObjective> dead = new List<AIObjective>();
         /// <summary>The executor's time (inside the priorities slot).</summary>

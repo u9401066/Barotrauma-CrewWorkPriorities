@@ -22,9 +22,10 @@ namespace CrewWorkPriorities
         private const double WarnAgain = 600.0;
 
         /// <summary>Per live rod in a reactor, %/s: kept across rounds so the port checklist knows the last voyage's burn.</summary>
-        private static float voyageRate;
-        private static double nextWarnCheck, warnedAt = double.NegativeInfinity;
-        private static float warnedLeft = float.PositiveInfinity;
+        private static ref float voyageRate => ref Lasting.voyageRate;
+        private static ref double nextWarnCheck => ref Mine.nextWarnCheck;
+        private static ref double warnedAt => ref Mine.warnedAt;
+        private static ref float warnedLeft => ref Mine.warnedLeft;
 
         internal sealed class Outlook
         {

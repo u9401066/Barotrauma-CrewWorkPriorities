@@ -23,23 +23,23 @@ namespace CrewWorkPriorities
         private const double MachineGap = 1.0;
 
         /// <summary>The tracker of every bot's run (built at the first round start, again when casualtysettle changed).</summary>
-        private static Tracked<CasualtyState, CasualtyEvent> tracker;
+        private static ref Tracked<CasualtyState, CasualtyEvent> tracker => ref Lasting.tracker;
         /// <summary>The settle time the tracker was built with.</summary>
-        private static float trackerSettle = float.NaN;
+        private static ref float trackerSettle => ref Lasting.trackerSettle;
         /// <summary>Who each live run is about (the Recover stage walks them), by entity id.</summary>
-        private static readonly Dictionary<int, Character> runners = new Dictionary<int, Character>();
+        private static Dictionary<int, Character> runners => Mine.runners;
         /// <summary>When each run was last stepped by the tick (the throttle).</summary>
-        private static readonly Dictionary<int, double> steppedAt = new Dictionary<int, double>();
+        private static Dictionary<int, double> steppedAt => Mine.steppedAt;
         /// <summary>Stranded bots whose way to the caregiver really failed (they asked for help; the Recover stage records the carry need).</summary>
-        private static readonly HashSet<int> blocked = new HashSet<int>();
+        private static HashSet<int> blocked => Mine.blocked;
         /// <summary>When each bot last went from settling back to work, and its vitality then (the flip check).</summary>
-        private static readonly Dictionary<int, (double At, float Vitality)> settled = new Dictionary<int, (double, float)>();
+        private static Dictionary<int, (double At, float Vitality)> settled => Mine.settled;
 
         /// <summary>Bots that went back to work and stepped back again within the settle time with no new damage, this round.</summary>
-        internal static int Flips { get; private set; }
+        internal static int Flips { get => Mine.Flips; private set => Mine.Flips = value; }
 
         /// <summary>The last flip, for the self check ("Liza（3 秒前回去工作，生命 66% → 66%）").</summary>
-        internal static string FlipSample { get; private set; } = "";
+        internal static string FlipSample { get => Mine.FlipSample; private set => Mine.FlipSample = value; }
 
         /// <summary>The spec's problem (null: it holds); the spec is built for this when no round has started yet.</summary>
         internal static string MachineProblem => tracker != null ? tracker.Problem : CasualtyMachine.Build(Fixes.CasualtySettle.Value).Validate();

@@ -11,7 +11,7 @@ namespace CrewWorkPriorities
     internal static partial class Departure
     {
         /// <summary>Whom the pilot heard about in this departure (true: that he is down).</summary>
-        private static readonly HashSet<(Character Who, bool Down)> pilotHeard = new HashSet<(Character, bool)>();
+        private static HashSet<(Character Who, bool Down)> pilotHeard => Mine.pilotHeard;
 
         /// <summary>Once a second while a departure runs and a player is at the helm: the names he hasn't heard yet.</summary>
         private static void TellPilot(Character pilot, DepartureState state)

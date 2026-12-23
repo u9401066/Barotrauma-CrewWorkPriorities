@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         /// <summary>A dweller the crew only gets air to keeps the life-saving care this long after their life was last at stake (no flicker at a threshold).</summary>
         internal const double LifeHold = 30.0;
 
-        private static readonly Dictionary<Character, double> lifeUntil = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> lifeUntil => Mine.lifeUntil;
 
         /// <summary>Forget the round's patients (from the passengers' reset).</summary>
         internal static void Reset()

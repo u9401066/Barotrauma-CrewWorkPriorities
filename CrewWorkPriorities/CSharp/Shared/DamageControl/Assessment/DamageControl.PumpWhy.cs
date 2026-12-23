@@ -14,9 +14,9 @@ namespace CrewWorkPriorities
         /// <summary>A pool's line is said again only after its reason changed, or after this long (s).</summary>
         private const double PumpSayEvery = 120.0;
         /// <summary>Per pool's main room: the reason last said and when.</summary>
-        private static readonly Dictionary<Hull, (string Why, double At)> pumpSaid = new Dictionary<Hull, (string, double)>();
+        private static Dictionary<Hull, (string Why, double At)> pumpSaid => Mine.pumpSaid;
         /// <summary>The round the pump lines belong to.</summary>
-        private static double pumpRoundOf = double.NaN;
+        private static ref double pumpRoundOf => ref Mine.pumpRoundOf;
 
         /// <summary>
         /// Why the pumps of <paramref name="hull"/>'s pool move no water, in a few Traditional Chinese words ("": none known, or

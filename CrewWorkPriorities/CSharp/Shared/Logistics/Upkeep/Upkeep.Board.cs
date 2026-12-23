@@ -24,9 +24,9 @@ namespace CrewWorkPriorities
         private const float SkillSeconds = 30f;
 
         /// <summary>The overhaul jobs made so far by device id.</summary>
-        private static readonly BoardJobs.JobCache<Job> overhaulJobs = new BoardJobs.JobCache<Job>();
+        private static BoardJobs.JobCache<Job> overhaulJobs => Mine.overhaulJobs;
         /// <summary>The devices the last scan offers to the board (reused).</summary>
-        private static readonly List<Job> overhaulDue = new List<Job>();
+        private static List<Job> overhaulDue => Mine.overhaulDue;
 
         /// <summary>
         /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt; and &lt;Upkeep enabled&gt;): the overhaul's due devices, the

@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
             return $"自己搬不動 {item.Name}（手上有東西或放不下）→ 請 {helper.Name} 來搬開";
         }
 
-        private static readonly System.Collections.Generic.Dictionary<string, double> batteryAsked = new System.Collections.Generic.Dictionary<string, double>();
+        private static System.Collections.Generic.Dictionary<string, double> batteryAsked => Mine.batteryAsked;
         private const double BatteryAskEvery = 5.0;
 
         /// <summary>

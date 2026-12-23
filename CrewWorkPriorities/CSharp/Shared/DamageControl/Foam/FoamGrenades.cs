@@ -62,17 +62,17 @@ namespace CrewWorkPriorities
             public bool Lapsed;
         }
 
-        private static Job job;
+        private static ref Job job => ref Mine.job;
         /// <summary>A breach out of the welders' reach that is to get a grenade of its own (<see cref="Request"/>).</summary>
-        private static Gap requested;
-        private static int requestTries;
+        private static ref Gap requested => ref Mine.requested;
+        private static ref int requestTries => ref Mine.requestTries;
         private const int MaxRequestTries = 3;
-        private static List<Gap> latest = new List<Gap>();
-        private static readonly List<(Vector2 Position, double Time)> recent = new List<(Vector2, double)>();
+        private static ref List<Gap> latest => ref Mine.latest;
+        private static List<(Vector2 Position, double Time)> recent => Mine.recent;
         private static readonly Dictionary<ItemPrefab, bool> prefabs = new Dictionary<ItemPrefab, bool>();
         private static int cacheVersion = -1;
-        private static double nextTry;
-        private static int failures;
+        private static ref double nextTry => ref Mine.nextTry;
+        private static ref int failures => ref Mine.failures;
         public static readonly Func<Item, bool> FreshGrenade = item => IsGrenade(item) && IsFresh(item);
 
         /// <summary>Just above closing doors and the bot's first task, below rescuing the downed, suiting up and orders.</summary>

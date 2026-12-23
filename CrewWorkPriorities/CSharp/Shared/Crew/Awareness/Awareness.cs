@@ -83,18 +83,18 @@ namespace CrewWorkPriorities
         };
         private static readonly string[] KindNames = { "火災", "破洞", "損壞裝置", "傷患", "入侵者", "反應爐過熱" };
 
-        private static readonly Dictionary<(Kind, Entity), Event> events = new Dictionary<(Kind, Entity), Event>();
-        private static readonly Dictionary<Hull, (float Water, float Oxygen, double Time)> observed = new Dictionary<Hull, (float, float, double)>();
-        private static readonly List<Character> crew = new List<Character>();
-        private static readonly Dictionary<Character, WifiComponent> radioOut = new Dictionary<Character, WifiComponent>();
-        private static readonly List<ItemComponent> detectors = new List<ItemComponent>();
-        private static readonly List<(Character Who, Event Event, string How)> finders = new List<(Character, Event, string)>();
-        private static readonly HashSet<Hull> seen = new HashSet<Hull>();
+        private static Dictionary<(Kind, Entity), Event> events => Mine.events;
+        private static Dictionary<Hull, (float Water, float Oxygen, double Time)> observed => Mine.observed;
+        private static List<Character> crew => Mine.crew;
+        private static Dictionary<Character, WifiComponent> radioOut => Mine.radioOut;
+        private static List<ItemComponent> detectors => Mine.detectors;
+        private static List<(Character Who, Event Event, string How)> finders => Mine.finders;
+        private static HashSet<Hull> seen => Mine.seen;
         private static readonly List<(Kind, Entity)> stale = new List<(Kind, Entity)>();
-        private static readonly List<(string Source, string What)> alarms = new List<(string, string)>();
-        private static double nextDetectorScan;
-        private static bool speaking;
-        private static bool saying;
+        private static List<(string Source, string What)> alarms => Mine.alarms;
+        private static ref double nextDetectorScan => ref Mine.nextDetectorScan;
+        private static ref bool speaking => ref Mine.speaking;
+        private static ref bool saying => ref Mine.saying;
 
         private sealed class Told
         {
@@ -108,12 +108,12 @@ namespace CrewWorkPriorities
         {
             "reportfire".ToIdentifier(), "requestfirstaid".ToIdentifier(), "reportintruders".ToIdentifier(),
         };
-        private static readonly Dictionary<Character, double> nextLineBy = new Dictionary<Character, double>();
-        private static readonly Dictionary<string, double> recentLines = new Dictionary<string, double>();
-        private static readonly List<string> oldLines = new List<string>();
-        private static double nextLine;
-        private static (Character Giver, Identifier Order, double Time) lastOrder;
-        private static int mutedLines;
+        private static Dictionary<Character, double> nextLineBy => Mine.nextLineBy;
+        private static Dictionary<string, double> recentLines => Mine.recentLines;
+        private static List<string> oldLines => Mine.oldLines;
+        private static ref double nextLine => ref Mine.nextLine;
+        private static ref (Character Giver, Identifier Order, double Time) lastOrder => ref Mine.lastOrder;
+        private static ref int mutedLines => ref Mine.mutedLines;
 
         /// <summary>Off: everything counts as known (old omniscient behaviour).</summary>
         public static bool Enabled => Settings.Enabled && Config.IsAuthority;

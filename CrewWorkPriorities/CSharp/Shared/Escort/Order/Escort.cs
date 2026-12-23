@@ -62,15 +62,15 @@ namespace CrewWorkPriorities
         /// <summary>A treatment the medic gave up on counts this long (someone drags instead).</summary>
         private const double GaveUpMemory = 30.0;
 
-        private static readonly Dictionary<Item, (Character Charge, double Time)> dropped = new Dictionary<Item, (Character, double)>();
-        private static readonly Dictionary<Item, double> looseSince = new Dictionary<Item, double>();
-        private static readonly Dictionary<Item, Character> claims = new Dictionary<Item, Character>();
-        private static readonly Dictionary<Character, double> downedSince = new Dictionary<Character, double>();
-        private static readonly Dictionary<Character, double> treatGaveUp = new Dictionary<Character, double>();
-        private static readonly List<Item> resources = new List<Item>();
-        private static double nextUpdate;
-        private static double nextResourceScan;
-        private static bool anyOut;
+        private static Dictionary<Item, (Character Charge, double Time)> dropped => Mine.dropped;
+        private static Dictionary<Item, double> looseSince => Mine.looseSince;
+        private static Dictionary<Item, Character> claims => Mine.claims;
+        private static Dictionary<Character, double> downedSince => Mine.downedSince;
+        private static Dictionary<Character, double> treatGaveUp => Mine.treatGaveUp;
+        private static List<Item> resources => Mine.resources;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double nextResourceScan => ref Mine.nextResourceScan;
+        private static ref bool anyOut => ref Mine.anyOut;
 
         public static void Reset()
         {
@@ -110,7 +110,7 @@ namespace CrewWorkPriorities
             return EscortRole.Assist;
         }
 
-        private static readonly Dictionary<Character, double> treatedAt = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> treatedAt => Mine.treatedAt;
         private const double TreatMemory = 20.0;
 
         /// <summary>Called for every bot from <see cref="Heartbeat.SortObjectivesPrefix"/>; runs twice a second.</summary>

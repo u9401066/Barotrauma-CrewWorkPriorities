@@ -42,20 +42,24 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The block tally per hull.</summary>
-        private static readonly Dictionary<Hull, BlockTally> tallies = new Dictionary<Hull, BlockTally>();
+        private static Dictionary<Hull, BlockTally> tallies => Mine.tallies;
         /// <summary>Each (bot, hull) cell this second (the keys of one hull share it; their slots differ only in the stake).</summary>
-        private static readonly Dictionary<(Character, Hull), Appraisal> cellCache = new Dictionary<(Character, Hull), Appraisal>();
+        private static Dictionary<(Character, Hull), Appraisal> cellCache => Mine.cellCache;
         /// <summary>The whole second <see cref="cellCache"/> is of.</summary>
-        private static long cellSecond = -1;
+        private static ref long cellSecond => ref Mine.cellSecond;
         /// <summary>When each board lease's run was last acted on (current or ranked at the team's priority).</summary>
-        private static readonly Dictionary<BoardLease, double> actingAt = new Dictionary<BoardLease, double>();
+        private static Dictionary<BoardLease, double> actingAt => Mine.actingAt;
         /// <summary>Scratch: leases to forget.</summary>
-        private static readonly List<BoardLease> actingGone = new List<BoardLease>();
+        private static List<BoardLease> actingGone => Mine.actingGone;
         /// <summary>The (hull, slot) grants already announced in this fire (cleared when the hull stops burning).</summary>
-        private static readonly HashSet<int> announced = new HashSet<int>();
+        private static HashSet<int> announced => Mine.announced;
 
         /// <summary>The round's counts: grants (all, second hand, third hand), hands that left the fire, ends without an extinguisher.</summary>
-        private static int granted, secondHands, thirdHands, leftFire, noGearEnds;
+        private static ref int granted => ref Mine.granted;
+        private static ref int secondHands => ref Mine.secondHands;
+        private static ref int thirdHands => ref Mine.thirdHands;
+        private static ref int leftFire => ref Mine.leftFire;
+        private static ref int noGearEnds => ref Mine.noGearEnds;
 
         /// <summary>
         /// One bot's appraisal of one FireTeam key: blocked by the failure memory (any slot of the hull, or no extinguisher to

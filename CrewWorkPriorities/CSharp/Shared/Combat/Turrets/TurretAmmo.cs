@@ -64,11 +64,11 @@ namespace CrewWorkPriorities
             public int Slot = -1;
         }
 
-        private static readonly Dictionary<Item, State> states = new Dictionary<Item, State>();
-        private static readonly Dictionary<Character, double> retries = new Dictionary<Character, double>();
-        private static readonly Dictionary<Identifier, (int fresh, int any)> spareCache = new Dictionary<Identifier, (int fresh, int any)>();
-        private static readonly HashSet<Item> loaders = new HashSet<Item>();
-        private static readonly HashSet<string> notes = new HashSet<string>();
+        private static Dictionary<Item, State> states => Mine.states;
+        private static Dictionary<Character, double> retries => Mine.retries;
+        private static Dictionary<Identifier, (int fresh, int any)> spareCache => Mine.spareCache;
+        private static HashSet<Item> loaders => Mine.loaders;
+        private static HashSet<string> notes => Mine.notes;
 
         public static void Reset()
         {

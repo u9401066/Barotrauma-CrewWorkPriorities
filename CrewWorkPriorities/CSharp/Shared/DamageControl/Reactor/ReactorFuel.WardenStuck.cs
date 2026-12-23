@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
         private const double NoRodFor = 15.0;
 
         /// <summary>Bots that couldn't do the warden's job, until when (game seconds).</summary>
-        private static readonly Dictionary<Character, double> stuck = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> stuck => Mine.stuck;
 
         /// <summary>The bot couldn't do the warden's job a moment ago (WardenCost: +infinity).</summary>
         private static bool Stuck(Character bot) => bot != null && stuck.TryGetValue(bot, out double until) && GameClock.Now < until;

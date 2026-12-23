@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         private const float DefaultFloor = 10f;
         /// <summary>How long a floor is kept before it is looked up again.</summary>
         private const double FloorLife = 60.0;
-        private static readonly Dictionary<WearEntry, (float Floor, double Until)> floors = new Dictionary<WearEntry, (float, double)>();
+        private static Dictionary<WearEntry, (float Floor, double Until)> floors => Mine.floors;
 
         /// <summary>A new round: floors are looked up again.</summary>
         private static void ResetProfile() => floors.Clear();

@@ -79,17 +79,17 @@ namespace CrewWorkPriorities
         private static readonly Identifier RuinGuardian = "ruinguardian".ToIdentifier();
 
         /// <summary>The sites by sub ID.</summary>
-        private static readonly Dictionary<int, Site> sites = new Dictionary<int, Site>();
+        private static Dictionary<int, Site> sites => Mine.sites;
         /// <summary>The same sites, for loops without a dictionary enumerator.</summary>
-        private static readonly List<Site> list = new List<Site>();
+        private static List<Site> list => Mine.list;
         /// <summary>Characters a client controlled this round (a player's body is never salvaged, A-7.11).</summary>
-        private static readonly HashSet<Character> played = new HashSet<Character>();
+        private static HashSet<Character> played => Mine.played;
         /// <summary>The last second a player held each item in a hand (the 60 s rule beside PlayerTouch's selections).</summary>
-        private static readonly Dictionary<Item, double> held = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> held => Mine.held;
         /// <summary>The last second our main sub moved at <see cref="MovingSpeed"/> or more.</summary>
-        private static double movedAt = double.NegativeInfinity;
+        private static ref double movedAt => ref Mine.movedAt;
         /// <summary>The previous tick (the bot-seconds' step).</summary>
-        private static double lastTick = double.NaN;
+        private static ref double lastTick => ref Mine.lastTick;
         /// <summary>The tick's own perf slot (§11: at most 0.1 ms a second).</summary>
         private static readonly Perf.Slot perf = Perf.Own("拾回地點");
 

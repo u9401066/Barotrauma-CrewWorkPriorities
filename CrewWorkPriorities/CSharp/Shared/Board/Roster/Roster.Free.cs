@@ -26,8 +26,7 @@ namespace CrewWorkPriorities
         /// The bots that pass a need's free test, per (class, key, the rest of the need) for the board tick (the declines are
         /// applied at count time, so a decline earlier in the same tick counts at once). Cleared by every refresh.
         /// </summary>
-        private static readonly Dictionary<(WorkClass, WorkKey, WorkKind, FreeFlags, FreeClaims, int, float), (double At, List<Character> Bots)> alternatives =
-            new Dictionary<(WorkClass, WorkKey, WorkKind, FreeFlags, FreeClaims, int, float), (double, List<Character>)>();
+        private static Dictionary<(WorkClass, WorkKey, WorkKind, FreeFlags, FreeClaims, int, float), (double At, List<Character> Bots)> alternatives => Mine.alternatives;
 
         /// <summary>Every named site that asked, with its last need (kept across rounds: it describes the code).</summary>
         private static readonly Dictionary<string, FreeNeed> sites = new Dictionary<string, FreeNeed>();

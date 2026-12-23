@@ -46,15 +46,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The move jobs by item id.</summary>
-        private static readonly Dictionary<int, MoveJob> moves = new Dictionary<int, MoveJob>();
+        private static Dictionary<int, MoveJob> moves => Mine.moves;
         /// <summary>The items whose move was published this second.</summary>
-        private static readonly HashSet<int> heardMoves = new HashSet<int>();
+        private static HashSet<int> heardMoves => Mine.heardMoves;
         /// <summary>Scratch: the jobs to forget.</summary>
         private static readonly List<int> staleJobs = new List<int>();
         /// <summary>2.23.1: why loose units stay where they lie, in words.</summary>
         private const string NoRoomWords = "船上能放它的櫃子都滿了或打不開：先空出位置或打開櫃子才收得進去";
         /// <summary>Items another planner has on its list (Fabrication.ClaimedItems), asked once per second when a move is looked for.</summary>
-        private static HashSet<Item> claimed;
+        private static ref HashSet<Item> claimed => ref Mine.claimed;
 
         /// <summary>The ledger's move and craft jobs open now (the domain's Respond count).</summary>
         internal static int LiveJobs => moves.Count + crafts.Count;

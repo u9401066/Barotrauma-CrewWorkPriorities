@@ -21,19 +21,19 @@ namespace CrewWorkPriorities
         private const int MaxKeys = 3;
 
         /// <summary>&lt;BoardFixes fireboard&gt; as read at round start (null: not read yet this round; D-8.22: a change applies next round).</summary>
-        private static bool? fireLatch;
+        private static ref bool? fireLatch => ref Mine.fireLatch;
         /// <summary>The published keys and their hull (kept while a lease holds the key).</summary>
-        private static readonly Dictionary<WorkKey, Hull> offered = new Dictionary<WorkKey, Hull>();
+        private static Dictionary<WorkKey, Hull> offered => Mine.offered;
         /// <summary>The keys published this second.</summary>
-        private static readonly HashSet<WorkKey> offeredNow = new HashSet<WorkKey>();
+        private static HashSet<WorkKey> offeredNow => Mine.offeredNow;
         /// <summary>Scratch: keys to withdraw.</summary>
         private static readonly List<WorkKey> offeredGone = new List<WorkKey>();
         /// <summary>The offer label per hull ("滅火隊@機艙"), built once.</summary>
-        private static readonly Dictionary<Hull, string> offerLabels = new Dictionary<Hull, string>();
+        private static Dictionary<Hull, string> offerLabels => Mine.offerLabels;
         /// <summary>Scratch: the rooms joined to a burning room by an open doorway.</summary>
         private static readonly List<Hull> neighbours = new List<Hull>();
         /// <summary>Each hull's reading at its last publish (the team's journal line).</summary>
-        private static readonly Dictionary<Hull, FireReading> readings = new Dictionary<Hull, FireReading>();
+        private static Dictionary<Hull, FireReading> readings => Mine.readings;
 
         /// <summary>One burning hull's share of this second's publish (recheck 2, r2b-2: the extinguishers are shared by need).</summary>
         private struct FirePlan
@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Scratch for <see cref="Publish"/> (grown, never shrunk; no list built per second).</summary>
-        private static FirePlan[] plans = new FirePlan[8];
+        private static ref FirePlan[] plans => ref Mine.plans;
 
         /// <summary>&lt;BoardFixes fireboard&gt; for this round (latched at round start, as jobswave2; 2.22.9: no legacy round any more).</summary>
         internal static bool FireBoardRound => fireLatch ??= Fixes.FireBoard.On;

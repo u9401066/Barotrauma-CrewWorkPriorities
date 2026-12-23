@@ -109,8 +109,8 @@ namespace CrewWorkPriorities
         }
 
         private static readonly Dictionary<Identifier, WearInfo> infos = new Dictionary<Identifier, WearInfo>();
-        private static readonly Dictionary<Character, State> states = new Dictionary<Character, State>();
-        private static (Identifier id, Identifier type, float weight)[] threats;
+        private static Dictionary<Character, State> states => Mine.states;
+        private static ref (Identifier id, Identifier type, float weight)[] threats => ref Mine.threats;
 
         /// <summary>A new round: nothing measured, no trips, no reservations.</summary>
         public static void Reset()
@@ -289,7 +289,7 @@ namespace CrewWorkPriorities
             states.Any(p => p.Key != character && p.Value.Objective?.Target == item) ||
             (reserved.TryGetValue(item, out var r) && r.By != character && !r.By.Removed && !r.By.IsDead && GameClock.Now < r.Until);
 
-        private static readonly Dictionary<Item, (Character By, double Until)> reserved = new Dictionary<Item, (Character, double)>();
+        private static Dictionary<Item, (Character By, double Until)> reserved => Mine.reserved;
 
         /// <summary>Someone other than <paramref name="character"/> is on the way to put it on (a bag, an escort's suit).</summary>
         internal static bool IsReserved(Item item, Character character) =>

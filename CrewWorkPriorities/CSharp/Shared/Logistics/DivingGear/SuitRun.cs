@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Dev harness only: the "off" control run.</summary>
-        internal static bool TestOff;
+        internal static ref bool TestOff => ref Mine.TestOff;
 
         internal static bool On => Settings.Enabled && !TestOff && Config.Enabled && Config.IsAuthority;
 
@@ -97,8 +97,11 @@ namespace CrewWorkPriorities
             public bool Active => Suit != null || Refuge != null;
         }
 
-        private static readonly Dictionary<Character, Plan> plans = new Dictionary<Character, Plan>();
-        private static int commits, switches, refuges, rejects;
+        private static Dictionary<Character, Plan> plans => Mine.plans;
+        private static ref int commits => ref Mine.commits;
+        private static ref int switches => ref Mine.switches;
+        private static ref int refuges => ref Mine.refuges;
+        private static ref int rejects => ref Mine.rejects;
 
         public static void Reset()
         {

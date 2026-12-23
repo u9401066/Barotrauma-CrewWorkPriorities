@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     {
         /// <summary>The door jobs' leases.</summary>
         // R36 kept doorboard 2.22.10
-        private static readonly ClaimBook book = new ClaimBook(WorkKind.DoorJob, Dropped);
+        private static ClaimBook book => Mine.book;
 
         /// <summary>The door jobs' leases (the smoke check compares them with the jobs).</summary>
         internal static ClaimBook DoorClaims => book; // R36 kept doorboard 2.22.10

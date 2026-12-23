@@ -20,27 +20,27 @@ namespace CrewWorkPriorities
     internal static partial class Departure
     {
         /// <summary>The crew outside the sub as of the last scan (bots and players; no dwellers), in the character list's order.</summary>
-        private static readonly List<Character> outside = new List<Character>();
+        private static List<Character> outside => Mine.outside;
         /// <summary>The same set, for the jobs' Wanted.</summary>
-        private static readonly HashSet<Character> outsideSet = new HashSet<Character>();
+        private static HashSet<Character> outsideSet => Mine.outsideSet;
         /// <summary>Everyone outside at some point of this recall and not back yet (the 回船 count).</summary>
-        private static readonly HashSet<Character> recalled = new HashSet<Character>();
+        private static HashSet<Character> recalled => Mine.recalled;
         /// <summary>Scratch: who of <see cref="recalled"/> came back this second (reused).</summary>
         private static readonly List<Character> cameBack = new List<Character>();
         /// <summary>Each bot's recall job of this recall (built once, republished every second).</summary>
-        private static readonly Dictionary<Character, BoardJob> recallJobs = new Dictionary<Character, BoardJob>();
+        private static Dictionary<Character, BoardJob> recallJobs => Mine.recallJobs;
         /// <summary>Each bot's last walk-aboard lease end this recall: its cause and words (the missing line's 走不到; review departure-5: trips and older recalls' leases are not recorded).</summary>
-        private static readonly Dictionary<Character, (EndCause Cause, string Why)> recallEnds = new Dictionary<Character, (EndCause, string)>();
+        private static Dictionary<Character, (EndCause Cause, string Why)> recallEnds => Mine.recallEnds;
         /// <summary>The bots the recall's appraisal found no way for, with the words (the missing line's 走不到).</summary>
-        private static readonly Dictionary<Character, string> noWay = new Dictionary<Character, string>();
+        private static Dictionary<Character, string> noWay => Mine.noWay;
         /// <summary>The lease each bot walks aboard under in this recall (its end is the missing line's 走不到).</summary>
-        private static readonly Dictionary<Character, BoardLease> walking = new Dictionary<Character, BoardLease>();
+        private static Dictionary<Character, BoardLease> walking => Mine.walking;
         /// <summary>A dry room to walk aboard to (made once).</summary>
         private static readonly Func<Hull, bool> dryRoom = h => !h.IsWetRoom && h.WaterPercentage < 30f;
         /// <summary>Recall jobs granted this round to a player or a bot under a player's order (self-check 出港 (b); 0: it held).</summary>
-        private static int grantedOrdered;
+        private static ref int grantedOrdered => ref Mine.grantedOrdered;
         /// <summary>2.22.10 audit (reasons-3): the bots this recall's appraisal found a way aboard for (the self-check's 走得到).</summary>
-        private static readonly HashSet<Character> reachable = new HashSet<Character>();
+        private static HashSet<Character> reachable => Mine.reachable;
 
         /// <summary>
         /// The crew outside the sub now (APPROX A-10.8): living humans of our crew, bots we run and players, never a dweller, in a

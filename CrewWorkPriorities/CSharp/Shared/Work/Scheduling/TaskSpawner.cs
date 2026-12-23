@@ -64,8 +64,8 @@ namespace CrewWorkPriorities
             public (AIObjectiveIdle.BehaviorType Behavior, Hull Hull, Hull Pinned)? TetherIdle;
         }
 
-        private static readonly Dictionary<Character, BotState> states = new Dictionary<Character, BotState>();
-        private static readonly HashSet<string> shadowWarnings = new HashSet<string>();
+        private static Dictionary<Character, BotState> states => Mine.states;
+        private static HashSet<string> shadowWarnings => Mine.shadowWarnings;
 
         public static void Reset()
         {

@@ -14,11 +14,14 @@ namespace CrewWorkPriorities
     internal static partial class Gunnery
     {
         /// <summary>The fight in progress: since when (first sighting), how it was seen, when a covering turret was first manned (NaN: not yet).</summary>
-        private static double fightFrom = double.NaN, fightReady = double.NaN, fightCalm = double.NaN;
-        private static string fightHow;
+        private static ref double fightFrom => ref Mine.fightFrom;
+        private static ref double fightReady => ref Mine.fightReady;
+        private static ref double fightCalm => ref Mine.fightCalm;
+        private static ref string fightHow => ref Mine.fightHow;
         /// <summary>Gunners moved from one turret to another this fight, and bots put at a turret.</summary>
-        private static int fightMoves, fightSeated;
-        private static readonly Dictionary<Character, int> fightMovesBy = new Dictionary<Character, int>();
+        private static ref int fightMoves => ref Mine.fightMoves;
+        private static ref int fightSeated => ref Mine.fightSeated;
+        private static Dictionary<Character, int> fightMovesBy => Mine.fightMovesBy;
 
         private static void ResetPlan()
         {

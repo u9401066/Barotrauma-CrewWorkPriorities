@@ -128,10 +128,10 @@ namespace CrewWorkPriorities
         /// <summary>8C-6: a swim in by an opening is under way (the next time the escort is in a room counts as an entry).</summary>
         private bool gapActive;
         /// <summary>Escorts that got into a charge's room by its opening this round (8C-6; entries, not attempts: review combat-6; the 戰鬥協助 round line reads it).</summary>
-        internal static int GapEntries { get; private set; }
+        internal static int GapEntries { get => Mine.GapEntries; private set => Mine.GapEntries = value; }
 
         /// <summary>2.22.10 live check (escortgap): swims that could not get in by the opening within GapTry this round.</summary>
-        internal static int GapGaveUp { get; private set; }
+        internal static int GapGaveUp { get => Mine.GapGaveUp; private set => Mine.GapGaveUp = value; }
 
         /// <summary>
         /// 2.22.8 K5 (FIXPLAN-1218 8C-6, &lt;CombatFixes escortgap&gt;): the escort is in the water (no room), the charge inside a

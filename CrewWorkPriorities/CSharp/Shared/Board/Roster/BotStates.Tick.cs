@@ -23,16 +23,16 @@ namespace CrewWorkPriorities
         /// <summary>The ids whose runs end this tick (reused).</summary>
         private static readonly List<int> gone = new List<int>();
         /// <summary>The bots already reported looser this round (one problem line each).</summary>
-        private static readonly HashSet<int> looserSaid = new HashSet<int>();
+        private static HashSet<int> looserSaid => Mine.looserSaid;
 
         /// <summary>The round's disagreements between the machine and the old checks: the state blocks where the old checks didn't (its dwell; edge-counted).</summary>
-        public static int Disagreements { get; private set; }
+        public static int Disagreements { get => Mine.Disagreements; private set => Mine.Disagreements = value; }
 
         /// <summary>The round's ticks where the state let a bot through that the old checks blocked, outside a dwell (should stay 0: the l3_looser field).</summary>
-        public static int Looser { get; private set; }
+        public static int Looser { get => Mine.Looser; private set => Mine.Looser = value; }
 
         /// <summary>The round's ticks that stepped the runs.</summary>
-        public static int Ticks { get; private set; }
+        public static int Ticks { get => Mine.Ticks; private set => Mine.Ticks = value; }
 
         /// <summary>
         /// Once a second after Roster.Refresh: begins a run for each managed bot the roster sees (in Free), steps it with the

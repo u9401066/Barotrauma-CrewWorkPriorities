@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
     /// offer twice is one task), and republish it every scan; a task not heard for its TTL expires. In-process,
     /// single-threaded (the game thread, from the 1 Hz board tick and the features' own updates), no persistence.
     /// </summary>
-    internal static class WorkFeed
+    internal static partial class WorkFeed
     {
         /// <summary>Live tasks at most; over it Chore and Upkeep go first, then Support and Station; never Life or Ship.</summary>
         public const int Cap = 256;
@@ -91,28 +91,28 @@ namespace CrewWorkPriorities
         public const int DeferredCap = 64;
 
         /// <summary>The entries by key (live ones and those kept one sweep after they ended).</summary>
-        private static readonly Dictionary<WorkKey, FeedEntry> entries = new Dictionary<WorkKey, FeedEntry>();
+        private static Dictionary<WorkKey, FeedEntry> entries => Mine.entries;
         /// <summary>The same entries in first-publish order.</summary>
-        private static readonly List<FeedEntry> order = new List<FeedEntry>();
+        private static List<FeedEntry> order => Mine.order;
         /// <summary>The subscribers, in subscription order.</summary>
         private static readonly List<Action<FeedEvent, FeedEntry>> listeners = new List<Action<FeedEvent, FeedEntry>>();
         /// <summary>Offers published by a subscriber during delivery.</summary>
-        private static readonly Queue<WorkOffer> deferred = new Queue<WorkOffer>();
+        private static Queue<WorkOffer> deferred => Mine.deferred;
         /// <summary>The sweep's expired entries (reused).</summary>
         private static readonly List<FeedEntry> sweepBuffer = new List<FeedEntry>();
         /// <summary>Depth of delivery in progress.</summary>
-        private static int delivering;
+        private static ref int delivering => ref Mine.delivering;
         /// <summary>The last publish sequence number.</summary>
-        private static long sequence;
+        private static ref long sequence => ref Mine.sequence;
         /// <summary>Live entries now.</summary>
-        private static int live;
+        private static ref int live => ref Mine.live;
 
         /// <summary>Publishes a subscriber made during delivery (deferred) since the round started.</summary>
-        internal static int DeferredCount { get; private set; }
+        internal static int DeferredCount { get => Mine.DeferredCount; private set => Mine.DeferredCount = value; }
         /// <summary>Publishes lost because the deferred queue was full, since the round started.</summary>
-        internal static int DeferredLost { get; private set; }
+        internal static int DeferredLost { get => Mine.DeferredLost; private set => Mine.DeferredLost = value; }
         /// <summary>Offers dropped over the cap since the round started.</summary>
-        internal static int DroppedCount { get; private set; }
+        internal static int DroppedCount { get => Mine.DroppedCount; private set => Mine.DroppedCount = value; }
 
         /// <summary>Upserts the task by its key and stamps it heard now.</summary>
         public static void Publish(in WorkOffer offer)

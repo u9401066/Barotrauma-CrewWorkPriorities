@@ -50,16 +50,16 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The downed on enemy vessels, by character id.</summary>
-        private static readonly Dictionary<int, Downed> downed = new Dictionary<int, Downed>();
+        private static Dictionary<int, Downed> downed => Mine.downed;
         /// <summary>Scratch: the patients to resolve this tick, with the outcome.</summary>
         private static readonly List<(int Id, WorkOutcome Outcome, string Why)> ending = new List<(int, WorkOutcome, string)>();
         /// <summary>The publish counter.</summary>
-        private static long tick;
+        private static ref long tick => ref Mine.tick;
 
         /// <summary>Extract leases granted this round (the round line).</summary>
-        internal static int Grants { get; private set; }
+        internal static int Grants { get => Mine.Grants; private set => Mine.Grants = value; }
         /// <summary>Patients brought home alive after a grant this round (the round line's 救回).</summary>
-        internal static int Rescued { get; private set; }
+        internal static int Rescued { get => Mine.Rescued; private set => Mine.Rescued = value; }
 
         /// <summary>Round start (Escort.Reset).</summary>
         internal static void Reset()

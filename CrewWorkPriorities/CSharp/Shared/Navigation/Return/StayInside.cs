@@ -37,28 +37,28 @@ namespace CrewWorkPriorities
         private const double CallAgain = 15.0;
 
         /// <summary>The fire window is open (see <see cref="Refresh"/>).</summary>
-        private static bool open;
+        private static ref bool open => ref Mine.open;
         /// <summary>When the window was last confirmed (the craft in range, or a hit from it).</summary>
-        private static double lastSign = double.NegativeInfinity;
+        private static ref double lastSign => ref Mine.lastSign;
         /// <summary>When the window opened.</summary>
-        private static double openedAt;
+        private static ref double openedAt => ref Mine.openedAt;
         /// <summary>When the armedwindow rule last shut the window for a settled craft (NaN: not this round).</summary>
-        private static double settledShutAt = double.NaN;
+        private static ref double settledShutAt => ref Mine.settledShutAt;
         /// <summary>The last reason, in words ("敵船 X 有砲塔，在 80 公尺內").</summary>
-        private static string why;
-        private static double nextCheck;
+        private static ref string why => ref Mine.why;
+        private static ref double nextCheck => ref Mine.nextCheck;
         /// <summary>Bots called in since the window opened (for its closing line).</summary>
-        private static int calledIn;
+        private static ref int calledIn => ref Mine.calledIn;
         /// <summary>Bots whose path outside was refused since the window opened (for its closing line).</summary>
-        private static readonly HashSet<Character> refused = new HashSet<Character>();
+        private static HashSet<Character> refused => Mine.refused;
         /// <summary>The bots kept in: managed, at home, not exempt, while the window is open.</summary>
-        private static readonly HashSet<Character> held = new HashSet<Character>();
+        private static HashSet<Character> held => Mine.held;
         /// <summary>When each bot was last called in.</summary>
-        private static readonly Dictionary<Character, double> called = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> called => Mine.called;
         /// <summary>The turrets of each hostile craft seen this round (looked up once per craft).</summary>
-        private static readonly Dictionary<Submarine, List<Item>> turrets = new Dictionary<Submarine, List<Item>>();
+        private static Dictionary<Submarine, List<Item>> turrets => Mine.turrets;
         /// <summary>The exemption each held-or-not bot was last noted with (one journal line per change).</summary>
-        private static readonly Dictionary<Character, string> exemptNoted = new Dictionary<Character, string>();
+        private static Dictionary<Character, string> exemptNoted => Mine.exemptNoted;
 
         /// <summary>A new round: the window shut, nobody held.</summary>
         public static void Reset()
@@ -250,13 +250,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Windows the armedwindow rule shut at once because the craft had settled (the 戰鬥協助 round line reads it).</summary>
-        internal static int SettledCloses { get; private set; }
+        internal static int SettledCloses { get => Mine.SettledCloses; private set => Mine.SettledCloses = value; }
 
         /// <summary>
         /// 2.22.10 live check (armedwindow): windows that opened again within stayhold of a settled close this round (the
         /// craft called settled fired, was manned or hit one of us again); 0 when the settle call held.
         /// </summary>
-        internal static int ReopenedSoon { get; private set; }
+        internal static int ReopenedSoon { get => Mine.ReopenedSoon; private set => Mine.ReopenedSoon = value; }
 
         /// <summary>
         /// 2.22.8 K5 (FIXPLAN-1218 8C-4, &lt;CombatFixes armedwindow&gt;): the craft's EnemyVessel incident is Contained, Recovered

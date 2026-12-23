@@ -61,11 +61,13 @@ namespace CrewWorkPriorities
             public BoardLease Lease;
         }
 
-        private static Job job;
-        private static readonly Dictionary<Item, double> skip = new Dictionary<Item, double>();
-        private static double nextUpdate, reportAt = double.PositiveInfinity;
-        private static bool wasBurning;
-        private static int filled, failed;
+        private static ref Job job => ref Mine.job;
+        private static Dictionary<Item, double> skip => Mine.skip;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double reportAt => ref Mine.reportAt;
+        private static ref bool wasBurning => ref Mine.wasBurning;
+        private static ref int filled => ref Mine.filled;
+        private static ref int failed => ref Mine.failed;
 
         public static void Reset()
         {
@@ -259,13 +261,13 @@ namespace CrewWorkPriorities
         /// <summary>2.22.5 (K4): a fire room recovery asked about within this long still has its brackets first (R8).</summary>
         private const double FireAskKeep = 10.0;
         /// <summary>2.22.5 (K4): the brackets of our subs (refreshed every <see cref="BracketRefresh"/> s while recovery is on).</summary>
-        private static readonly List<Item> watched = new List<Item>();
+        private static List<Item> watched => Mine.watched;
         /// <summary>2.22.5 (K4): each bracket's last look.</summary>
-        private static readonly Dictionary<Item, BracketWatch> bracketWatch = new Dictionary<Item, BracketWatch>();
+        private static Dictionary<Item, BracketWatch> bracketWatch => Mine.bracketWatch;
         /// <summary>2.22.5 (K4): the fire rooms recovery asked about (<see cref="Returns"/>) and when.</summary>
-        private static readonly Dictionary<Hull, double> fireRooms = new Dictionary<Hull, double>();
+        private static Dictionary<Hull, double> fireRooms => Mine.fireRooms;
         /// <summary>2.22.5 (K4): when the bracket list is due again.</summary>
-        private static double watchedUntil;
+        private static ref double watchedUntil => ref Mine.watchedUntil;
 
         /// <summary>2.22.5 (K4): forgets the brackets' looks and the fire rooms.</summary>
         private static void ResetReturns()

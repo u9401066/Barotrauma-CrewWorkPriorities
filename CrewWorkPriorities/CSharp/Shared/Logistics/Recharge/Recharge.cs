@@ -72,10 +72,11 @@ namespace CrewWorkPriorities
             public BoardLease Lease;
         }
 
-        private static Job job;
-        private static double nextScan;
-        private static readonly Dictionary<Item, double> skip = new Dictionary<Item, double>();
-        private static int swapped, failed;
+        private static ref Job job => ref Mine.job;
+        private static ref double nextScan => ref Mine.nextScan;
+        private static Dictionary<Item, double> skip => Mine.skip;
+        private static ref int swapped => ref Mine.swapped;
+        private static ref int failed => ref Mine.failed;
         /// <summary>2.21.1 (P2): the stored-gear search's and the fresh-cell search's parts of whatever slot runs them (cwp_perf).</summary>
         private static readonly Perf.Slot PStored = Perf.Part("補貨：找要換電池的裝備（掃描）"), PFresh = Perf.Part("補貨：找充飽的電池（掃描）");
 
@@ -158,7 +159,7 @@ namespace CrewWorkPriorities
         private static readonly Identifier MobileContainer = "mobilecontainer".ToIdentifier();
         private static readonly Identifier MobileBattery = "mobilebattery".ToIdentifier();
         private static List<ItemPrefab> batteryPrefabs;
-        private static readonly Dictionary<ItemPrefab, int> cellIndex = new Dictionary<ItemPrefab, int>();
+        private static Dictionary<ItemPrefab, int> cellIndex => Mine.cellIndex;
 
         /// <summary>
         /// A fresh one of the same kind that this gear takes: from the gear's own place (the sub's gear and what the bot

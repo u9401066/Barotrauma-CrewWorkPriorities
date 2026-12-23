@@ -35,17 +35,17 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Damage control's start's last reading, and the rooms' (for the self check: two decisions, one second).</summary>
-        internal static RiskRead StartRead { get; private set; } = new RiskRead(double.NegativeInfinity, false, false);
+        internal static RiskRead StartRead { get => Mine.StartRead; private set => Mine.StartRead = value; }
 
         /// <summary>The rooms' last reading.</summary>
-        internal static RiskRead RoomsRead { get; private set; } = new RiskRead(double.NegativeInfinity, false, false);
+        internal static RiskRead RoomsRead { get => Mine.RoomsRead; private set => Mine.RoomsRead = value; }
 
         /// <summary>The "照補" line was printed this sinking episode.</summary>
-        private static bool sinkingSaid;
+        private static ref bool sinkingSaid => ref Mine.sinkingSaid;
         /// <summary>A sinking episode ends after the sub hasn't sunk too heavy for this long (seconds; the ascend's episode gap).</summary>
         private const double SinkingEpisodeGap = 60.0;
         /// <summary>Since when the sub hasn't been sinking too heavy (NaN: it is).</summary>
-        private static double sinkingQuietSince = double.NaN;
+        private static ref double sinkingQuietSince => ref Mine.sinkingQuietSince;
 
         /// <summary>The rooms with known breaches as of the last refresh (for the self check).</summary>
         internal static IEnumerable<Room> Rooms => rooms.Values;

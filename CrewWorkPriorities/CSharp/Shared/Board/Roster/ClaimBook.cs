@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     /// restore switches until 2.22.10 decides, so the book stays for them (P2's use goes with P2).
     /// </summary>
     // R36 kept fireboard|doorboard 2.23
-    internal sealed class ClaimBook
+    internal sealed partial class ClaimBook
     {
         /// <summary>The same refusal line for a bot and a task at most this often (seconds).</summary>
         private const double NoteEvery = 30.0;
@@ -215,9 +215,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>2.22.8 (K4, 認領 a): holds this round by kind, and those made while the kind's spec in force was board-solved.</summary>
-        private static readonly Dictionary<WorkKind, (int All, int Solved)> holds = new Dictionary<WorkKind, (int, int)>();
+        private static Dictionary<WorkKind, (int All, int Solved)> holds => Mine.holds;
         /// <summary>The level the hold counts belong to (a new round starts them over).</summary>
-        private static Level holdsOf;
+        private static ref Level holdsOf => ref Mine.holdsOf;
 
         /// <summary>
         /// 2.22.8 (K4, SPEC-2.22.8 §10.3 認領 a): ClaimBook holds of <paramref name="kind"/> this round (every owner's book).

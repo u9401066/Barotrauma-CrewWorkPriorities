@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         /// <summary>The wait at the reactor never runs closer to the rod's end than this (s): the swap is one frame once there.</summary>
         internal const float HoldSafety = 8f;
 
-        private static readonly Dictionary<ItemPrefab, float> recycleMax = new Dictionary<ItemPrefab, float>();
+        private static Dictionary<ItemPrefab, float> recycleMax => Mine.recycleMax;
 
         /// <summary>
         /// Round start (2.21.1, E-06, &lt;StationFixes contentcache&gt;): the rods' recycle lines are read again from the loaded

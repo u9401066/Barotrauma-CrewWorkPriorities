@@ -43,8 +43,8 @@ namespace CrewWorkPriorities
 
         // Vanilla drops the order that a new one of the same kind replaces before it asks for the new one's objective, so
         // the running one can't be found among the orders anymore (a second order always started over, the first was lost).
-        private static readonly Dictionary<Character, AIObjectiveHaul> hauls = new Dictionary<Character, AIObjectiveHaul>();
-        internal static readonly Dictionary<Character, AIObjectiveHaul> Mines = new Dictionary<Character, AIObjectiveHaul>();
+        private static Dictionary<Character, AIObjectiveHaul> hauls => Mine.hauls;
+        internal static Dictionary<Character, AIObjectiveHaul> Mines => Mine.Mines;
         /// <summary>
         /// The bot finished this order itself. Vanilla's DismissSelf only takes it off the objective manager (and off the
         /// clients' crew list); the server's CharacterInfo keeps it, saves it and gives it again at every round start (a mining

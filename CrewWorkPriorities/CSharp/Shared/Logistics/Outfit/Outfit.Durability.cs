@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
         /// <summary>The status effects per prefab this round (a live item's, else the definition through vanilla's loader).</summary>
         private static readonly Dictionary<Identifier, List<StatusEffect>> prefabEffects = new Dictionary<Identifier, List<StatusEffect>>();
         /// <summary>Armour already reported worn out this round.</summary>
-        private static readonly HashSet<Item> wornOutNoted = new HashSet<Item>();
+        private static HashSet<Item> wornOutNoted => Mine.wornOutNoted;
 
         /// <summary>A new round (see <see cref="RatingRound"/>).</summary>
         private static void ResetDurability()

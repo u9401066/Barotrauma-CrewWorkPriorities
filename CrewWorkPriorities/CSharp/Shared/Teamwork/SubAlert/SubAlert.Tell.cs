@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         private const double ToldNoteEvery = 30.0;
 
         /// <summary>When each telling line (speaker, facts) was last written.</summary>
-        private static readonly Dictionary<string, double> toldNoted = new Dictionary<string, double>();
+        private static Dictionary<string, double> toldNoted => Mine.toldNoted;
 
         /// <summary>One fact said in the alert: what kind of event it is and what it is about.</summary>
         private readonly struct Fact

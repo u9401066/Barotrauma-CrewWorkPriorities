@@ -49,15 +49,15 @@ namespace CrewWorkPriorities
             public bool Fire;
         }
 
-        private static readonly Dictionary<Door, Job> jobs = new Dictionary<Door, Job>();
-        private static readonly Dictionary<Door, double> cooldown = new Dictionary<Door, double>();
-        private static readonly HashSet<Door> shut = new HashSet<Door>();
+        private static Dictionary<Door, Job> jobs => Mine.jobs;
+        private static Dictionary<Door, double> cooldown => Mine.cooldown;
+        private static HashSet<Door> shut => Mine.shut;
 
         /// <summary>Above the bot's first task (a few seconds' work that saves a room), below rescuing the downed and orders.</summary>
         public static float Priority => Math.Min(Config.TopPriority + 0.25f, AIObjectiveManager.LowestOrderPriority - 0.2f);
 
         /// <summary>Door jobs given up because the bot couldn't get to the button, this round (for the test harness).</summary>
-        internal static int Unreached { get; private set; }
+        internal static int Unreached { get => Mine.Unreached; private set => Mine.Unreached = value; }
 
         public static void Reset()
         {

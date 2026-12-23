@@ -51,8 +51,8 @@ namespace CrewWorkPriorities
         private const float HalfWay = 300f;
         private const float WorthNoting = 300f;
 
-        private static readonly ConditionalWeakTable<AIObjectiveGetItem, object> wrapped = new ConditionalWeakTable<AIObjectiveGetItem, object>();
-        private static readonly Dictionary<Character, Item> noted = new Dictionary<Character, Item>();
+        private static ConditionalWeakTable<AIObjectiveGetItem, object> wrapped => Lasting.wrapped;
+        private static Dictionary<Character, Item> noted => Mine.noted;
 
         /// <summary>Forgets the round's choices.</summary>
         public static void Reset()
@@ -83,8 +83,8 @@ namespace CrewWorkPriorities
             return cost;
         }
 
-        private static readonly HashSet<Item> keptForPlayers = new HashSet<Item>();
-        private static double keptAt = double.NegativeInfinity;
+        private static HashSet<Item> keptForPlayers => Mine.keptForPlayers;
+        private static ref double keptAt => ref Mine.keptAt;
 
         /// <summary>
         /// The best suits aboard (by price: a combat or abyss suit over a plain one, modded ones too), one per player aboard

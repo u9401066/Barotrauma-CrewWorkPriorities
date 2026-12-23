@@ -27,10 +27,10 @@ namespace CrewWorkPriorities
         /// <summary>Whether a prefab needs cold, read from its XML once.</summary>
         private static readonly Dictionary<ItemPrefab, bool> coldNeeds = new Dictionary<ItemPrefab, bool>();
         /// <summary>The refrigerated containers at home (rebuilt with the cabinet map).</summary>
-        private static readonly List<Item> coldBoxes = new List<Item>();
+        private static List<Item> coldBoxes => Mine.coldBoxes;
         /// <summary>Items <see cref="ColdWatch"/> named this stay (once each).</summary>
-        private static readonly HashSet<Item> coldSaid = new HashSet<Item>();
-        private static bool coldJoined;
+        private static HashSet<Item> coldSaid => Mine.coldSaid;
+        private static ref bool coldJoined => ref Mine.coldJoined;
 
         /// <summary>
         /// The item decays outside a refrigerated container: its XML has a Conditional on the containing item

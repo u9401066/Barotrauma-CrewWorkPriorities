@@ -36,15 +36,19 @@ namespace CrewWorkPriorities
         private const float PlayerBelow = 30f;
 
         /// <summary>When the carried scanners, the spares list and the no-cell line are due next / were said last.</summary>
-        private static double nextUpkeep, nextSpareList, lastNoCell = double.NegativeInfinity;
+        private static ref double nextUpkeep => ref Mine.nextUpkeep;
+        private static ref double nextSpareList => ref Mine.nextSpareList;
+        private static ref double lastNoCell => ref Mine.lastNoCell;
         /// <summary>The spares that need a cell, from the last look (<see cref="SpareListInterval"/>), the medbay's first.</summary>
-        private static readonly List<Item> needy = new List<Item>();
+        private static List<Item> needy => Mine.needy;
         /// <summary>The spares of <see cref="needy"/> that lie in the medbay.</summary>
-        private static readonly HashSet<Item> inMedbay = new HashSet<Item>();
+        private static HashSet<Item> inMedbay => Mine.inMedbay;
         /// <summary>When a cell was last asked for each player's scanner (<see cref="PlayerEvery"/>).</summary>
-        private static readonly Dictionary<Item, double> playerAsked = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> playerAsked => Mine.playerAsked;
         /// <summary>For cwp_status: the spares that run on a cell, those with a good one, and the cells put in on the spot.</summary>
-        private static int sparesTotal, sparesCharged, installed;
+        private static ref int sparesTotal => ref Mine.sparesTotal;
+        private static ref int sparesCharged => ref Mine.sparesCharged;
+        private static ref int installed => ref Mine.installed;
 
         private static void ResetUpkeep()
         {

@@ -21,13 +21,13 @@ namespace CrewWorkPriorities
         /// a search never touches the state of a path a bot is following (vanilla's objectives may search a bot's own finder
         /// from inside its update; ours can run from the same place without disturbing it).
         /// </summary>
-        private static PathFinder finder;
+        private static ref PathFinder finder => ref Mine.finder;
         /// <summary>Each room's anchor: the path waypoint nearest its centre (made per chart structure).</summary>
-        private static readonly Dictionary<int, WayPoint> anchors = new Dictionary<int, WayPoint>();
+        private static Dictionary<int, WayPoint> anchors => Mine.anchors;
         /// <summary>The ship's events read so far.</summary>
-        private static long cursor;
+        private static ref long cursor => ref Mine.cursor;
         /// <summary>The chart structure (docking) the routes belong to.</summary>
-        private static int structure;
+        private static ref int structure => ref Mine.structure;
         /// <summary>The events read by one sync (reused).</summary>
         private static readonly List<ShipEvent> events = new List<ShipEvent>();
         /// <summary>Routes dropped by one sync (reused).</summary>
@@ -39,9 +39,9 @@ namespace CrewWorkPriorities
         /// <summary>The outside nodes of the route being stored (reused).</summary>
         private static readonly List<Vector2> outsideNodes = new List<Vector2>();
         /// <summary>The frame the budget counts (Timing.TotalTime is one value per frame), its searches and its stopwatch ticks.</summary>
-        private static double frameAt = double.NaN;
-        private static int frameSearches;
-        private static long frameTicks;
+        private static ref double frameAt => ref Mine.frameAt;
+        private static ref int frameSearches => ref Mine.frameSearches;
+        private static ref long frameTicks => ref Mine.frameTicks;
 
         /// <summary>
         /// The per-frame pump (every managed bot's heartbeat): at most &lt;BoardFixes pathsperframe&gt; searches and
@@ -285,15 +285,15 @@ namespace CrewWorkPriorities
         /// <summary>Seconds between two audits (one compared route each, while bots hold leases).</summary>
         private const double AuditGap = 30;
         /// <summary>Misses in a row per room pair and class (cleared with the routes).</summary>
-        private static readonly Dictionary<(int, int, byte), int> misses = new Dictionary<(int, int, byte), int>();
+        private static Dictionary<(int, int, byte), int> misses => Mine.misses;
         /// <summary>The next audit's game time.</summary>
-        private static double nextAudit;
+        private static ref double nextAudit => ref Mine.nextAudit;
         /// <summary>The lease table index the next audit starts at (round-robin).</summary>
-        private static int auditAt;
+        private static ref int auditAt => ref Mine.auditAt;
         /// <summary>Routes dropped this round after <see cref="MissesToDrop"/> misses in a row.</summary>
-        internal static int Dropped { get; private set; }
+        internal static int Dropped { get => Mine.Dropped; private set => Mine.Dropped = value; }
         /// <summary>Comparisons with vanilla made this round (the audit and the live check).</summary>
-        internal static int Compared { get; private set; }
+        internal static int Compared { get => Mine.Compared; private set => Mine.Compared = value; }
 
         /// <summary>
         /// Counts one comparison: a miss (off by more than <see cref="MissPercent"/> % and <see cref="MissSlackSeconds"/> s)

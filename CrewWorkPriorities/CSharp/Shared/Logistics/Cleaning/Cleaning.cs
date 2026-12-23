@@ -75,26 +75,30 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Every room weighed so far, by hull.</summary>
-        private static readonly Dictionary<Hull, Room> rooms = new Dictionary<Hull, Room>();
+        private static Dictionary<Hull, Room> rooms => Mine.rooms;
         /// <summary>The rooms due now, the most pressing first.</summary>
-        private static readonly List<Room> due = new List<Room>();
+        private static List<Room> due => Mine.due;
         /// <summary>The dirty rooms where only what a bot can't clean is left.</summary>
-        private static readonly List<Room> left = new List<Room>();
+        private static List<Room> left => Mine.left;
         /// <summary>The rooms with a vent that can be infested, and the furnished ones (every <see cref="LayoutEvery"/> s).</summary>
-        private static readonly HashSet<Hull> ventRooms = new HashSet<Hull>(), furnished = new HashSet<Hull>();
+        private static HashSet<Hull> ventRooms => Mine.ventRooms;
+        private static HashSet<Hull> furnished => Mine.furnished;
         /// <summary>The rooms a pet was in at the last scan.</summary>
         private static readonly HashSet<Hull> petRooms = new HashSet<Hull>();
         /// <summary>The rooms seen flooded this stay.</summary>
-        private static readonly HashSet<Hull> flooded = new HashSet<Hull>();
+        private static HashSet<Hull> flooded => Mine.flooded;
         /// <summary>Scratch: rooms to forget.</summary>
         private static readonly List<Hull> gone = new List<Hull>();
-        private static double nextStep, nextScan, nextLayout;
-        private static int scans;
+        private static ref double nextStep => ref Mine.nextStep;
+        private static ref double nextScan => ref Mine.nextScan;
+        private static ref double nextLayout => ref Mine.nextLayout;
+        private static ref int scans => ref Mine.scans;
         /// <summary>Rooms cleaned this round, the liquid it took (percent of a bottle) and the seconds of work.</summary>
-        private static int cleaned;
-        private static float liquidUsed, workSeconds;
+        private static ref int cleaned => ref Mine.cleaned;
+        private static ref float liquidUsed => ref Mine.liquidUsed;
+        private static ref float workSeconds => ref Mine.workSeconds;
         /// <summary>What the last scan said, so a line is written only when it changes.</summary>
-        private static string said = "";
+        private static ref string said => ref Mine.said;
 
         /// <summary>The cleaning runs: the switch, and content that knows dirt.</summary>
         private static bool On => Fixes.HomeCleaning.On && VentFacts.Rule != null;

@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
     /// APPROX A14: a hit on the mount damages the turret item and can kill its operator through the breach; the operator sits
     /// at the controller inside the hull and is never aimed at.
     /// </summary>
-    internal static class TurretFirst
+    internal static partial class TurretFirst
     {
         /// <summary>One enemy turret that fired lately: the item, who operates it, seconds since its launch (EnemyVessel fills them).</summary>
         internal readonly struct Firing
@@ -66,17 +66,17 @@ namespace CrewWorkPriorities
         private const double SkipFor = 10.0;
 
         /// <summary>The firing enemy turrets of the vessels in Working (refreshed once a second).</summary>
-        private static readonly List<Firing> firing = new List<Firing>();
+        private static List<Firing> firing => Mine.firing;
         /// <summary>Our turrets' picks.</summary>
-        private static readonly Dictionary<Turret, Pick> picks = new Dictionary<Turret, Pick>();
+        private static Dictionary<Turret, Pick> picks => Mine.picks;
         /// <summary>Pairs (our turret, enemy turret) already journalled.</summary>
-        private static readonly HashSet<(int, int)> said = new HashSet<(int, int)>();
+        private static HashSet<(int, int)> said => Mine.said;
         /// <summary>When the list was last refreshed (a list older than <see cref="Stale"/> s is not used: the incident stopped feeding it).</summary>
-        private static double refreshedAt = double.NegativeInfinity;
+        private static ref double refreshedAt => ref Mine.refreshedAt;
         /// <summary>Seconds after which an unrefreshed list is ignored.</summary>
         private const double Stale = 2.0;
         /// <summary>Times one of our turrets took a firing turret this round (the live check reads it).</summary>
-        internal static int Pairings { get; private set; }
+        internal static int Pairings { get => Mine.Pairings; private set => Mine.Pairings = value; }
 
         /// <summary>Round start.</summary>
         internal static void Reset()
@@ -160,7 +160,7 @@ namespace CrewWorkPriorities
         /// <summary>A mount this near (m) to where a round first meets its sub's hull is on our side of it (APPROX A-25.21: it stands a little off the wall).</summary>
         private const float MountDepth = 3f;
         /// <summary>Per pair (our turret, enemy turret): whether the mount faces us, and when that was looked at (reused for 2 s).</summary>
-        private static readonly Dictionary<(int, int), (double At, bool Faces)> facing = new Dictionary<(int, int), (double, bool)>();
+        private static Dictionary<(int, int), (double At, bool Faces)> facing => Mine.facing;
 
         /// <summary>The line from our turret to the enemy's mount meets the enemy's own hull only at the mount: one on the far side of that hull can't be hit from here.</summary>
         private static bool Faces(Turret turret, Item mount)

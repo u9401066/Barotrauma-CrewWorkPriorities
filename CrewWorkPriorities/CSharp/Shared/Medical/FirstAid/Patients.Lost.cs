@@ -8,7 +8,7 @@ namespace CrewWorkPriorities
     internal static partial class Patients
     {
         /// <summary>The patients whose loss was recorded this round (once each: the near watch or the Treat task's end).</summary>
-        private static readonly HashSet<int> lostSaid = new HashSet<int>();
+        private static HashSet<int> lostSaid => Mine.lostSaid;
 
         /// <summary>
         /// The words of a lost patient's evidence, from the near-watch record when there is one (<paramref name="watched"/>;

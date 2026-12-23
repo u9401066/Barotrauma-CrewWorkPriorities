@@ -27,35 +27,37 @@ namespace CrewWorkPriorities
         internal const string PerfTick = "工作板";
 
         /// <summary>When the next tick may run (2.22.10, V1b: Cadence.DueNow, the board is life-critical: no first-run offset).</summary>
-        private static double nextTick;
+        private static ref double nextTick => ref Mine.nextTick;
         /// <summary>A tick is running (the re-entry guard).</summary>
-        private static bool computing;
+        private static ref bool computing => ref Mine.computing;
         /// <summary>The round's live check during play was queued.</summary>
-        private static bool liveChecked;
+        private static ref bool liveChecked => ref Mine.liveChecked;
         /// <summary>The round's mode line was said.</summary>
-        private static bool modeSaid;
+        private static ref bool modeSaid => ref Mine.modeSaid;
         /// <summary>Ticks over budget in a row.</summary>
-        private static int overBudget;
+        private static ref int overBudget => ref Mine.overBudget;
         /// <summary>The sequencer was skipped for the budget (said once a round).</summary>
-        private static bool budgetSaid;
+        private static ref bool budgetSaid => ref Mine.budgetSaid;
         /// <summary>Calls of Compute while it ran (re-entry from a refresh inside the tick).</summary>
-        internal static int Reentries { get; private set; }
+        internal static int Reentries { get => Mine.Reentries; private set => Mine.Reentries = value; }
         /// <summary>Ticks during which a bot's objective list changed (the tick must never mutate one).</summary>
-        internal static int Mutations { get; private set; }
+        internal static int Mutations { get => Mine.Mutations; private set => Mine.Mutations = value; }
         /// <summary>Ticks this round.</summary>
-        internal static int Ticks { get; private set; }
+        internal static int Ticks { get => Mine.Ticks; private set => Mine.Ticks = value; }
         /// <summary>
         /// Ticks over <see cref="TickBudgetMs"/> this round once it has settled (<see cref="SettleSeconds"/>; 2.23.1, before: Perf's
         /// 20 s warm-up, in which 32 of 41 ticks were over it on 12-22 while the whole station's work came onto the board).
         /// </summary>
-        internal static int SlowTicks { get; private set; }
+        internal static int SlowTicks { get => Mine.SlowTicks; private set => Mine.SlowTicks = value; }
         /// <summary>2.23.1: the board's cost is measured from this many seconds into the round (all the work is published, the routes are cached).</summary>
         internal const double SettleSeconds = 120.0;
         /// <summary>2.23.1: the settled ticks that only watched and those that solved, with their stopwatch ticks.</summary>
-        private static int quietTicks, solveTicks;
-        private static long quietTime, solveTime;
+        private static ref int quietTicks => ref Mine.quietTicks;
+        private static ref int solveTicks => ref Mine.solveTicks;
+        private static ref long quietTime => ref Mine.quietTime;
+        private static ref long solveTime => ref Mine.solveTime;
         /// <summary>This tick's second half solved (else nothing was due).</summary>
-        private static bool solved;
+        private static ref bool solved => ref Mine.solved;
         /// <summary>2.23.1: the settled ticks without and with a solve, and the average ms of each (0: none).</summary>
         internal static (int Quiet, double QuietMs, int Solves, double SolveMs) SettledCost
         {
@@ -66,24 +68,24 @@ namespace CrewWorkPriorities
             }
         }
         /// <summary>The last tick's milliseconds.</summary>
-        internal static double LastTickMs { get; private set; }
+        internal static double LastTickMs { get => Mine.LastTickMs; private set => Mine.LastTickMs = value; }
         /// <summary>2.22.4: this second's roster half ran and its solve half is still to come (phase 6, or right after on the lazy path).</summary>
-        private static bool solvePending;
+        private static ref bool solvePending => ref Mine.solvePending;
         /// <summary>2.22.4: the game time of the roster half the pending solve belongs to.</summary>
-        private static double solveAt;
+        private static ref double solveAt => ref Mine.solveAt;
         /// <summary>2.22.4: the current tick's stopwatch ticks so far (roster + solve).</summary>
-        private static long tickTicks;
+        private static ref long tickTicks => ref Mine.tickTicks;
 
         /// <summary>The last clearing's bids (board-solved kinds, and the advisory bids of the sequencer).</summary>
-        private static readonly List<BidRow> lastBids = new List<BidRow>();
+        private static List<BidRow> lastBids => Mine.lastBids;
         /// <summary>The last clearing's grants by key (runner-up for cwp_board why).</summary>
-        internal static readonly Dictionary<WorkKey, PlanGrant> LastGrants = new Dictionary<WorkKey, PlanGrant>();
+        internal static Dictionary<WorkKey, PlanGrant> LastGrants => Mine.LastGrants;
         /// <summary>The last agenda of the small crew (advisory: who / next).</summary>
-        internal static readonly List<AgendaRow> LastAgenda = new List<AgendaRow>();
+        internal static List<AgendaRow> LastAgenda => Mine.LastAgenda;
         /// <summary>The last backlog forecast.</summary>
-        internal static readonly List<BacklogRow> LastBacklog = new List<BacklogRow>();
+        internal static List<BacklogRow> LastBacklog => Mine.LastBacklog;
         /// <summary>Objective counts per bot at the tick's start (the mutation check).</summary>
-        private static readonly Dictionary<Character, int> objectiveCounts = new Dictionary<Character, int>();
+        private static Dictionary<Character, int> objectiveCounts => Mine.objectiveCounts;
 
         /// <summary>The last clearing's bids.</summary>
         internal static IReadOnlyList<BidRow> LastBids => lastBids;

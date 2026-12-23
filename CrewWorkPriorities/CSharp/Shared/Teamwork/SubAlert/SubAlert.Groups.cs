@@ -34,9 +34,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>This pass's listeners with news, and those for whom it is calm again (scratch).</summary>
-        private static readonly List<Listener> listeners = new List<Listener>();
+        private static List<Listener> listeners => Mine.listeners;
         /// <summary>For whom it is calm again: the player, and whether it is about the sub (else our station).</summary>
-        private static readonly List<(Character Player, bool AboutSub)> calmed = new List<(Character, bool)>();
+        private static List<(Character Player, bool AboutSub)> calmed => Mine.calmed;
 
         /// <summary>The listeners as groups: those away by party, the others by place.</summary>
         private static IEnumerable<List<Listener>> Groups()

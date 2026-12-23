@@ -29,15 +29,19 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The Seal runs by lease (forgotten at the lease's end).</summary>
-        private static readonly Dictionary<BoardLease, SealRun> sealRuns = new Dictionary<BoardLease, SealRun>();
+        private static Dictionary<BoardLease, SealRun> sealRuns => Mine.sealRuns;
         /// <summary>The breaches with a Seal offer this second (焊補 self-check a).</summary>
-        private static readonly HashSet<Gap> sealOffered = new HashSet<Gap>();
+        private static HashSet<Gap> sealOffered => Mine.sealOffered;
         /// <summary>W3 this round: welders zeroed; Seal runs sent outside; Seal runs that threw foam.</summary>
-        private static int weldersZeroed, sealOutside, sealFoam;
+        private static ref int weldersZeroed => ref Mine.weldersZeroed;
+        private static ref int sealOutside => ref Mine.sealOutside;
+        private static ref int sealFoam => ref Mine.sealFoam;
         /// <summary>焊補 self-checks this round: (a) breach-seconds with no Seal offer while weldboard decides; (c) stalls not ended Stalled.</summary>
-        private static int sealUnoffered, sealStallMissed;
+        private static ref int sealUnoffered => ref Mine.sealUnoffered;
+        private static ref int sealStallMissed => ref Mine.sealStallMissed;
         /// <summary>The last breach (a) or lease (c) that failed its check, in words ("" none).</summary>
-        private static string sealUnofferedLast = "", sealStallLast = "";
+        private static ref string sealUnofferedLast => ref Mine.sealUnofferedLast;
+        private static ref string sealStallLast => ref Mine.sealStallLast;
 
         /// <summary>W3 (RESULT welders_zeroed): Seal leases this round that ended with the holder's welding tool dry and the breach open.</summary>
         internal static int WeldersZeroed => weldersZeroed;

@@ -63,12 +63,12 @@ namespace CrewWorkPriorities
             public double LastCurrent;
         }
 
-        private static readonly Dictionary<Character, Job> jobs = new Dictionary<Character, Job>();
-        private static readonly Dictionary<Character, Job> rescuers = new Dictionary<Character, Job>();
-        private static readonly Dictionary<Character, (string Reason, double Until)> cooldowns = new Dictionary<Character, (string, double)>();
-        private static readonly Dictionary<Character, (string Reason, double Next)> waits = new Dictionary<Character, (string, double)>();
-        private static readonly Dictionary<Character, double> waitNoted = new Dictionary<Character, double>();
-        private static double nextUpdate;
+        private static Dictionary<Character, Job> jobs => Mine.jobs;
+        private static Dictionary<Character, Job> rescuers => Mine.rescuers;
+        private static Dictionary<Character, (string Reason, double Until)> cooldowns => Mine.cooldowns;
+        private static Dictionary<Character, (string Reason, double Next)> waits => Mine.waits;
+        private static Dictionary<Character, double> waitNoted => Mine.waitNoted;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
 
         /// <summary>Above dragging the downed inside (top + 0.75), below player orders.</summary>
         public static float Priority => Math.Min(Config.TopPriority + 0.75f, AIObjectiveManager.LowestOrderPriority - 0.1f);

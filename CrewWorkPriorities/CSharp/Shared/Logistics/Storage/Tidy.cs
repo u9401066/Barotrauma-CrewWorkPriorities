@@ -95,18 +95,18 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Item, double> Ignored = new Dictionary<Item, double>();
         }
 
-        private static readonly Dictionary<Character, State> states = new Dictionary<Character, State>();
+        private static Dictionary<Character, State> states => Mine.states;
         /// <summary>Items a player put into a bot's inventory, and which bot.</summary>
-        private static readonly Dictionary<Item, Character> given = new Dictionary<Item, Character>();
+        private static Dictionary<Item, Character> given => Mine.given;
 
         /// <summary>
         /// Kinds of item with no cabinet at a place, crew-wide, until when: one wait per kind and place, not per item
         /// (2.20.5: stray rounds in a bag were tried one round at a time, a failure every 10 s).
         /// </summary>
-        private static readonly Dictionary<(ItemPrefab, HomePlace), double> noPlace = new Dictionary<(ItemPrefab, HomePlace), double>();
+        private static Dictionary<(ItemPrefab, HomePlace), double> noPlace => Mine.noPlace;
 
         /// <summary>Empties handed to <see cref="Empties.Stow"/>, not handed again for a while.</summary>
-        private static readonly Dictionary<Item, double> toEmpties = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> toEmpties => Mine.toEmpties;
         private const double EmptiesHold = 120.0;
 
         public static void Reset()

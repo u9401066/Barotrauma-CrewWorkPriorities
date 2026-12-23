@@ -34,11 +34,11 @@ namespace CrewWorkPriorities
         /// <summary>The domains, in the order they run (App/Domains/DomainList).</summary>
         private static IReadOnlyList<ShipDomain> domains = Array.Empty<ShipDomain>();
         /// <summary>Each cell's last answer, [domain, stage].</summary>
-        private static Stage[,] last = new Stage[0, Stages];
+        private static ref Stage[,] last => ref Mine.last;
         /// <summary>Each cell's consecutive strikes, [domain, stage].</summary>
-        private static int[,] strikes = new int[0, Stages];
+        private static ref int[,] strikes => ref Mine.strikes;
         /// <summary>Game seconds of the last tick.</summary>
-        private static double lastTick = double.NegativeInfinity;
+        private static ref double lastTick => ref Mine.lastTick;
         /// <summary>The host's perf part.</summary>
         private static Perf.Slot perf;
 

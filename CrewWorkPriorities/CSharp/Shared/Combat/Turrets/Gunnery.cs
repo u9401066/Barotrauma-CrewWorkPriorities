@@ -86,10 +86,10 @@ namespace CrewWorkPriorities
             public double LeaseLostAt = double.NaN;
         }
 
-        private static readonly Dictionary<Character, Post> posts = new Dictionary<Character, Post>();
-        private static readonly HashSet<AIObjective> postObjectives = new HashSet<AIObjective>();
+        private static Dictionary<Character, Post> posts => Mine.posts;
+        private static HashSet<AIObjective> postObjectives => Mine.postObjectives;
         /// <summary>Managed crew left for damage control and first aid besides the gunners at their posts.</summary>
-        public static int Reserve { get; private set; }
+        public static int Reserve { get => Mine.Reserve; private set => Mine.Reserve = value; }
 
         internal sealed class Gun
         {
@@ -127,21 +127,22 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Hostiles outside the crew knows about (awareness on).</summary>
-        private static readonly Dictionary<Character, Contact> contacts = new Dictionary<Character, Contact>();
-        private static readonly Dictionary<Character, double> callouts = new Dictionary<Character, double>();
-        private static readonly List<Gun> guns = new List<Gun>();
-        private static readonly Dictionary<Item, double> failed = new Dictionary<Item, double>();
-        private static readonly Dictionary<Character, double> lastMove = new Dictionary<Character, double>();
-        private static double nextUpdate, nextScan;
-        private static Character watcher;
-        private static AIObjectiveOperateItem watch;
-        private static double awaySince = double.NaN;
-        private static string pending;
-        private static string lastNote;
+        private static Dictionary<Character, Contact> contacts => Mine.contacts;
+        private static Dictionary<Character, double> callouts => Mine.callouts;
+        private static List<Gun> guns => Mine.guns;
+        private static Dictionary<Item, double> failed => Mine.failed;
+        private static Dictionary<Character, double> lastMove => Mine.lastMove;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double nextScan => ref Mine.nextScan;
+        private static ref Character watcher => ref Mine.watcher;
+        private static ref AIObjectiveOperateItem watch => ref Mine.watch;
+        private static ref double awaySince => ref Mine.awaySince;
+        private static ref string pending => ref Mine.pending;
+        private static ref string lastNote => ref Mine.lastNote;
         /// <summary>Battle stations also before the first shot: a known hostile within a turret's range (held this long after).</summary>
         private const double AlertHold = 15.0;
-        private static double alertUntil = double.NegativeInfinity;
-        private static bool alerted;
+        private static ref double alertUntil => ref Mine.alertUntil;
+        private static ref bool alerted => ref Mine.alerted;
         /// <summary>Battle callouts: at most this often, the same side again only after BearingHold, at most MaxSides sides a line.</summary>
         private const double BattleCallGap = 6.0;
         private const double BearingHold = 25.0;
@@ -149,19 +150,19 @@ namespace CrewWorkPriorities
         /// <summary>No battle stations this long: the next fight starts with a new summary.</summary>
         private const double CalmReset = 20.0;
         /// <summary>Hostiles already called out (by the sonar or a battle callout), and when each side was last called out.</summary>
-        private static readonly HashSet<Character> reported = new HashSet<Character>();
-        private static readonly double[] sideSaid = new double[8];
-        private static bool stationsCalled;
-        private static double nextBattleCall;
-        private static double calmSince = double.NaN;
+        private static HashSet<Character> reported => Mine.reported;
+        private static double[] sideSaid => Mine.sideSaid;
+        private static ref bool stationsCalled => ref Mine.stationsCalled;
+        private static ref double nextBattleCall => ref Mine.nextBattleCall;
+        private static ref double calmSince => ref Mine.calmSince;
         /// <summary>Boss fight: a known boss within BossRange (held this long after it was last there).</summary>
         private const double BossHold = 20.0;
-        private static double bossUntil = double.NegativeInfinity;
-        private static Character boss;
-        private static readonly HashSet<Character> bossesCalled = new HashSet<Character>();
+        private static ref double bossUntil => ref Mine.bossUntil;
+        private static ref Character boss => ref Mine.boss;
+        private static HashSet<Character> bossesCalled => Mine.bossesCalled;
         /// <summary>More posts than needed since then: released only after <see cref="ReleaseDelay"/> (hostiles circle in and out of the arcs).</summary>
         private const double ReleaseDelay = 8.0;
-        private static double excessSince = double.NaN;
+        private static ref double excessSince => ref Mine.excessSince;
 
         public static void Reset()
         {

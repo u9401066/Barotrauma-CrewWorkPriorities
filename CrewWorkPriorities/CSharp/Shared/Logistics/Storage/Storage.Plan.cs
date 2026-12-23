@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
         }
 
         private const double PlanRetry = 30.0;
-        private static readonly Dictionary<(HomePlace, StoreKind), Plan> plans = new Dictionary<(HomePlace, StoreKind), Plan>();
+        private static Dictionary<(HomePlace, StoreKind), Plan> plans => Mine.plans;
         private static Identifier[] homeTags;
 
         /// <summary>The tag a kind's main cabinet carries.</summary>

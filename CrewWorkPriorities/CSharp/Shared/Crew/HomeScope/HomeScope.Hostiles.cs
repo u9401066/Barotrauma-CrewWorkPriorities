@@ -19,14 +19,14 @@ namespace CrewWorkPriorities
     {
         /// <summary>Someone who hit a crew member or a dweller counts as hostile in the station for this long (s), penned or not.</summary>
         private const double AttackMemory = 30.0;
-        private static readonly Dictionary<Character, double> attackedAt = new Dictionary<Character, double>();
-        private static readonly List<Character> stationIntruders = new List<Character>();
+        private static Dictionary<Character, double> attackedAt => Mine.attackedAt;
+        private static List<Character> stationIntruders => Mine.stationIntruders;
         /// <summary>
         /// 2.23.0 (&lt;HomeFixes stationdefence&gt;): creatures seen out of every room for <see cref="WildAfter"/> looks in a row
         /// this round, and the looks so far: one of them inside the station came in from the water, so it is no creature the
         /// station keeps (Home &amp; Harbor saves whatever creature is in it when the round ends, Ref R221). Before, a crawler that broke in was nobody's enemy until it had bitten someone.
         /// </summary>
-        private static readonly Dictionary<Character, int> outsideLooks = new Dictionary<Character, int>();
+        private static Dictionary<Character, int> outsideLooks => Mine.outsideLooks;
         /// <summary>Looks (seconds) out of every room before a creature counts as from the water (one just spawned or loaded has no room yet) (APPROX A-23.24).</summary>
         private const int WildAfter = 3;
         /// <summary>No creature is counted this long after the round starts (the station's saved ones are being placed).</summary>

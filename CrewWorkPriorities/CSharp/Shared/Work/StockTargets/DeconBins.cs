@@ -19,11 +19,12 @@ namespace CrewWorkPriorities
         /// <summary>The tag a bin carries (saved with the container).</summary>
         internal static readonly Identifier BinTag = "cwpdecon".ToIdentifier();
         /// <summary>The bins at home and the items waiting in them, as of the last look.</summary>
-        private static readonly List<Item> bins = new List<Item>(), waiting = new List<Item>();
+        private static List<Item> bins => Mine.bins;
+        private static List<Item> waiting => Mine.waiting;
         /// <summary>Items no deconstructor of ours can take apart (said once, left in the bin).</summary>
-        private static readonly HashSet<Item> cannot = new HashSet<Item>();
+        private static HashSet<Item> cannot => Mine.cannot;
         /// <summary>Game seconds of the last look (at most once a second).</summary>
-        private static double lookedAt = double.NegativeInfinity;
+        private static ref double lookedAt => ref Mine.lookedAt;
 
         /// <summary>The container is a designated deconstruct bin.</summary>
         public static bool IsBin(Item container) => container != null && !container.Removed && container.HasTag(BinTag);

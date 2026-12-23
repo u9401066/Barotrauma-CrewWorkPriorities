@@ -66,18 +66,19 @@ namespace CrewWorkPriorities
 
         private const double CheckInterval = 2.0;
 
-        private static readonly Dictionary<Character, float> lastNoted = new Dictionary<Character, float>();
+        private static Dictionary<Character, float> lastNoted => Mine.lastNoted;
         /// <summary>Who is treating which passenger right now (a new pair is logged once).</summary>
-        private static readonly HashSet<(Character Medic, Character Passenger)> treating = new HashSet<(Character, Character)>();
+        private static HashSet<(Character Medic, Character Passenger)> treating => Mine.treating;
         /// <summary>When each passenger or dweller got hurt this time (until they are well again), and which caregivers learned of it since.</summary>
-        private static readonly Dictionary<Character, double> hurtSince = new Dictionary<Character, double>();
-        private static readonly HashSet<(Character Medic, Character Patient)> learned = new HashSet<(Character, Character)>();
+        private static Dictionary<Character, double> hurtSince => Mine.hurtSince;
+        private static HashSet<(Character Medic, Character Patient)> learned => Mine.learned;
         /// <summary>Since when a hurt one has looked well (an injury ends only after <see cref="WellFor"/> s: no new "first injury" at every flicker).</summary>
-        private static readonly Dictionary<Character, double> wellSince = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> wellSince => Mine.wellSince;
         private const double WellFor = 30.0;
-        private static double nextCheck;
-        private static int treated, learnedCount;
-        private static double learnedSeconds;
+        private static ref double nextCheck => ref Mine.nextCheck;
+        private static ref int treated => ref Mine.treated;
+        private static ref int learnedCount => ref Mine.learnedCount;
+        private static ref double learnedSeconds => ref Mine.learnedSeconds;
 
         public static void Reset()
         {

@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
         /// <summary>A room counts as flooded (grown into, never a dry side) from this much water, in % as the crew knows it.</summary>
         private const float WetPercent = 70f;
         /// <summary>Recheck r5b-1: the missing forecast was said this round.</summary>
-        private static bool noForecastSaid;
+        private static ref bool noForecastSaid => ref Mine.noForecastSaid;
 
         /// <summary>
         /// 2.22.3 recheck (r5b-1): evacuate and the doorhorizon seeds read the suit run's pressure forecast (SuitRun's Sample,
@@ -59,15 +59,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The compartments this second.</summary>
-        private static readonly List<Compartment> compartments = new List<Compartment>();
+        private static List<Compartment> compartments => Mine.compartments;
         /// <summary>Each compartment room's compartment.</summary>
-        private static readonly Dictionary<Hull, Compartment> roomOf = new Dictionary<Hull, Compartment>();
+        private static Dictionary<Hull, Compartment> roomOf => Mine.roomOf;
         /// <summary>Each boundary door's entry.</summary>
-        private static readonly Dictionary<Door, Boundary> boundaries = new Dictionary<Door, Boundary>();
+        private static Dictionary<Door, Boundary> boundaries => Mine.boundaries;
         /// <summary>The boundary doors by the ids of the two rooms they join (both orders: a cached route's consecutive rooms).</summary>
-        private static readonly Dictionary<(int, int), Boundary> byPair = new Dictionary<(int, int), Boundary>();
+        private static Dictionary<(int, int), Boundary> byPair => Mine.byPair;
         /// <summary>The dry part reached from a dry room this second (worked out when asked).</summary>
-        private static readonly Dictionary<Hull, HashSet<Hull>> dryParts = new Dictionary<Hull, HashSet<Hull>>();
+        private static Dictionary<Hull, HashSet<Hull>> dryParts => Mine.dryParts;
 
         /// <summary>A room that may be part of a compartment: at home, not an airlock or other wet room.</summary>
         private static bool Member(Hull h) => h != null && !h.Removed && h.Submarine != null && HomeScope.IsHome(h.Submarine) && !h.IsWetRoom;

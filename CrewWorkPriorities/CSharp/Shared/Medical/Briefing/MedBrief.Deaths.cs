@@ -14,10 +14,10 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class MedBrief
     {
-        private static readonly Dictionary<Character, string> lastText = new Dictionary<Character, string>();
+        private static Dictionary<Character, string> lastText => Mine.lastText;
         /// <summary>The hurt passengers and dwellers: who they were ("乘客") and their state, as last seen alive.</summary>
-        private static readonly Dictionary<Character, (string Kind, string State, string Mission)> outsiders = new Dictionary<Character, (string, string, string)>();
-        private static double lastDeath = double.NegativeInfinity;
+        private static Dictionary<Character, (string Kind, string State, string Mission)> outsiders => Mine.outsiders;
+        private static ref double lastDeath => ref Mine.lastDeath;
         /// <summary>No all-clear this long after a death.</summary>
         internal const double DeathQuiet = 180.0;
 

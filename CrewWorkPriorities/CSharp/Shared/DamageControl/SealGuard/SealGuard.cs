@@ -56,13 +56,15 @@ namespace CrewWorkPriorities
         private static readonly Identifier FixLeaksId = "fixleaks".ToIdentifier();
         private static readonly Identifier WeldingTag = "weldingequipment".ToIdentifier();
 
-        private static readonly Dictionary<Hull, Room> rooms = new Dictionary<Hull, Room>();
-        private static readonly Dictionary<Gap, Room> byGap = new Dictionary<Gap, Room>();
-        private static readonly Dictionary<Character, Room> allotted = new Dictionary<Character, Room>();
-        private static readonly Dictionary<Character, (Room Room, double Since, double LiveAt)> watch = new Dictionary<Character, (Room, double, double)>();
-        private static readonly Dictionary<(Character, Hull), double> refused = new Dictionary<(Character, Hull), double>();
-        private static readonly Dictionary<(Character, Hull), double> barredSaid = new Dictionary<(Character, Hull), double>();
-        private static int held, turnedAway, released;
+        private static Dictionary<Hull, Room> rooms => Mine.rooms;
+        private static Dictionary<Gap, Room> byGap => Mine.byGap;
+        private static Dictionary<Character, Room> allotted => Mine.allotted;
+        private static Dictionary<Character, (Room Room, double Since, double LiveAt)> watch => Mine.watch;
+        private static Dictionary<(Character, Hull), double> refused => Mine.refused;
+        private static Dictionary<(Character, Hull), double> barredSaid => Mine.barredSaid;
+        private static ref int held => ref Mine.held;
+        private static ref int turnedAway => ref Mine.turnedAway;
+        private static ref int released => ref Mine.released;
 
         /// <summary>The guard decides: on, with the mod, where the bots are simulated (2.22.4: the dispatch can't be turned off any more).</summary>
         internal static bool On => Settings.Enabled && Config.Enabled && Config.IsAuthority;

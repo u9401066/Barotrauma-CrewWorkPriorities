@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
         internal const float SalvageTankFull = 80f;
 
         /// <summary>The salvage haul each bot runs (the latest; a finished or dropped one no longer counts).</summary>
-        private static readonly Dictionary<Character, AIObjectiveHaul> salvaging = new Dictionary<Character, AIObjectiveHaul>();
+        private static Dictionary<Character, AIObjectiveHaul> salvaging => Mine.salvaging;
 
         /// <summary>
         /// The salvage haul (§3.9 S2): an AIObjectiveHaul with exactly <paramref name="items"/> (no same-kind expansion) that suits

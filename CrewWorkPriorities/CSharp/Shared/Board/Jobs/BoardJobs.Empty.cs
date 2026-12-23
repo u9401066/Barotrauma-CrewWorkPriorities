@@ -21,10 +21,10 @@ namespace CrewWorkPriorities
         /// <summary>An empty grant this long ago says nothing about now.</summary>
         private const double EmptyMemory = 900.0;
         /// <summary>The needs whose last grants started nothing: how many, when last, and not offered until when.</summary>
-        private static readonly Dictionary<(WorkKey Key, object About), (int Count, double At, double Until)> emptied = new Dictionary<(WorkKey, object), (int, double, double)>();
+        private static Dictionary<(WorkKey Key, object About), (int Count, double At, double Until)> emptied => Mine.emptied;
 
         /// <summary>Grants this round that started nothing.</summary>
-        internal static int EmptyGrants { get; private set; }
+        internal static int EmptyGrants { get => Mine.EmptyGrants; private set => Mine.EmptyGrants = value; }
 
         /// <summary>The work, as it is offered now, may rest at all: a shared chore or help whose source has no wait of its own.</summary>
         private static bool MayRest(BoardJob job) => !job.OwnWait && job.Offer.Class >= WorkClass.Support && job.Offer.PinnedTo == 0;

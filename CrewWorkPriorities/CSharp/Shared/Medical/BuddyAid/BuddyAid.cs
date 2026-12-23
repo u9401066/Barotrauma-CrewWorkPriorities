@@ -74,8 +74,8 @@ namespace CrewWorkPriorities
             public double LastCurrent;
         }
 
-        private static readonly Dictionary<Character, Job> airJobs = new Dictionary<Character, Job>();
-        private static readonly Dictionary<Character, double> airCooldown = new Dictionary<Character, double>();
+        private static Dictionary<Character, Job> airJobs => Mine.airJobs;
+        private static Dictionary<Character, double> airCooldown => Mine.airCooldown;
 
         /// <summary>Above dragging the downed (top + 0.75): without air nothing else helps. Below player orders.</summary>
         public static float Priority => Math.Min(Config.TopPriority + 0.8f, AIObjectiveManager.LowestOrderPriority - 0.1f);

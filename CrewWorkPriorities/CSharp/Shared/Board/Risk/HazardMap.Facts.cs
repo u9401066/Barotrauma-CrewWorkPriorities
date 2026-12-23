@@ -75,15 +75,19 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The frame the caches below belong to.</summary>
-        private static double factsAt = double.NaN;
+        private static ref double factsAt => ref Mine.factsAt;
         /// <summary>Rooms read this frame.</summary>
-        private static readonly Dictionary<int, HullFacts> hulls = new Dictionary<int, HullFacts>();
+        private static Dictionary<int, HullFacts> hulls => Mine.hulls;
         /// <summary>Bots read this frame.</summary>
-        private static readonly Dictionary<int, BotFacts> bots = new Dictionary<int, BotFacts>();
+        private static Dictionary<int, BotFacts> bots => Mine.bots;
         /// <summary>Known hostiles per room this frame.</summary>
-        private static readonly Dictionary<int, int> hostiles = new Dictionary<int, int>();
+        private static Dictionary<int, int> hostiles => Mine.hostiles;
         /// <summary>The only conscious holder of each skill this frame (0: none or several), and the people aboard.</summary>
-        private static int soleMedical, soleMechanical, soleElectrical, soleHelm, aboard;
+        private static ref int soleMedical => ref Mine.soleMedical;
+        private static ref int soleMechanical => ref Mine.soleMechanical;
+        private static ref int soleElectrical => ref Mine.soleElectrical;
+        private static ref int soleHelm => ref Mine.soleHelm;
+        private static ref int aboard => ref Mine.aboard;
         private static readonly Identifier BurnId = "burn".ToIdentifier();
         private static readonly Identifier DamageType = "damage".ToIdentifier();
 
@@ -214,7 +218,7 @@ namespace CrewWorkPriorities
         internal const string ReserveConstant = "Weights.ReserveWeldFuelTanks";
 
         /// <summary>2.22.7 (K1): where the last welding fuel reserve came from (the want's source, or <see cref="ReserveConstant"/>; "": never read).</summary>
-        internal static string ReserveSource { get; private set; } = "";
+        internal static string ReserveSource { get => Mine.ReserveSource; private set => Mine.ReserveSource = value; }
 
         /// <summary>A room's hazards this frame.</summary>
         internal static HullFacts Facts(Hull hull)

@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
     }
 
     /// <summary>2.22.8 (§3.10): CWP's writes to single-writer devices, for invariant I7.</summary>
-    internal static class DeviceWrites
+    internal static partial class DeviceWrites
     {
         /// <summary>Seconds within which two different counted writers on one device clash.</summary>
         public const double ClashWindow = 1.0;
@@ -55,14 +55,14 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Device id → its last counted write.</summary>
-        private static readonly Dictionary<int, Last> last = new Dictionary<int, Last>();
+        private static Dictionary<int, Last> last => Mine.last;
         /// <summary>Clashes the monitor has not read yet.</summary>
-        private static readonly List<WriteClash> pending = new List<WriteClash>();
+        private static List<WriteClash> pending => Mine.pending;
 
         /// <summary>Writes recorded this round (counted or not).</summary>
-        internal static int Recorded { get; private set; }
+        internal static int Recorded { get => Mine.Recorded; private set => Mine.Recorded = value; }
         /// <summary>Clashes this round.</summary>
-        internal static int Clashes { get; private set; }
+        internal static int Clashes { get => Mine.Clashes; private set => Mine.Clashes = value; }
 
         /// <summary>
         /// Records a write to <paramref name="device"/> in <paramref name="domain"/> by <paramref name="writer"/> for

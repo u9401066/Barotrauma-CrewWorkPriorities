@@ -78,24 +78,28 @@ namespace CrewWorkPriorities
             public double Started, LastWorked;
         }
 
-        private static Round round;
+        private static ref Round round => ref Mine.round;
         /// <summary>When the round last looked at each crewmate, and whether that was an exam with a scanner.</summary>
-        private static readonly Dictionary<Character, (double At, bool Scanned)> visited = new Dictionary<Character, (double, bool)>();
+        private static Dictionary<Character, (double At, bool Scanned)> visited => Mine.visited;
         /// <summary>Not visited again before then (the caregiver couldn't get to them), and how often in a row that happened.</summary>
-        private static readonly Dictionary<Character, double> retry = new Dictionary<Character, double>();
-        private static readonly Dictionary<Character, int> misses = new Dictionary<Character, int>();
+        private static Dictionary<Character, double> retry => Mine.retry;
+        private static Dictionary<Character, int> misses => Mine.misses;
         /// <summary>When the last round started, the last step and the next one.</summary>
-        private static double lastStart, lastStep, nextStep;
+        private static ref double lastStart => ref Mine.lastStart;
+        private static ref double lastStep => ref Mine.lastStep;
+        private static ref double nextStep => ref Mine.nextStep;
         /// <summary>Why the caregiver has no time now (null: it has), as of the last step.</summary>
-        private static string busy;
-        private static int rounds, visits, found;
+        private static ref string busy => ref Mine.busy;
+        private static ref int rounds => ref Mine.rounds;
+        private static ref int visits => ref Mine.visits;
+        private static ref int found => ref Mine.found;
         /// <summary>
         /// The test harness: no rounds while another scenario runs (a round would take the medic away from the blood test
         /// or the scanner chore that scenario times). Cleared with every new game round.
         /// </summary>
-        internal static bool TestOff;
+        internal static ref bool TestOff => ref Mine.TestOff;
         /// <summary>How the last round ended (the console line), for cwp_status.</summary>
-        private static string lastClosing;
+        private static ref string lastClosing => ref Mine.lastClosing;
 
         public static void Reset()
         {

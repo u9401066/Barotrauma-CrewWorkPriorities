@@ -39,8 +39,7 @@ namespace CrewWorkPriorities
         private const double TouchedMemory = 30.0;
         private const float ShrunkShare = 0.7f;
 
-        private static readonly Dictionary<Character, (TouchVerdict Held, TouchVerdict Pending, double Since, double Last)> settled =
-            new Dictionary<Character, (TouchVerdict, TouchVerdict, double, double)>();
+        private static Dictionary<Character, (TouchVerdict Held, TouchVerdict Pending, double Since, double Last)> settled => Mine.settled;
 
         /// <summary>
         /// The verdict a hand acts on (<paramref name="fresh"/>: the latest one): towards staying away (Wait &lt; Touch &lt;
@@ -149,7 +148,7 @@ namespace CrewWorkPriorities
         internal static bool Goes(TouchVerdict verdict, bool touched, bool fresh) =>
             verdict == TouchVerdict.Stay || (verdict == TouchVerdict.Touch && !touched && !fresh);
 
-        private static readonly Dictionary<Character, (double At, TouchVerdict Verdict, bool Fresh)> touchNotes = new Dictionary<Character, (double, TouchVerdict, bool)>();
+        private static Dictionary<Character, (double At, TouchVerdict Verdict, bool Fresh)> touchNotes => Mine.touchNotes;
 
         /// <summary>
         /// The overheat hand's priority for running the reactor: as usual with the controls clear of the flames, unless a
@@ -190,7 +189,7 @@ namespace CrewWorkPriorities
             return result;
         }
 
-        private static readonly Dictionary<Character, (double At, bool Ok, float Seconds, bool Fire, double Noted)> crossings = new Dictionary<Character, (double, bool, float, bool, double)>();
+        private static Dictionary<Character, (double At, bool Ok, float Seconds, bool Fire, double Noted)> crossings => Mine.crossings;
 
         /// <summary>A crossing of the flames' reach is affordable: the bot holds out for it with <paramref name="margin"/> to spare (the blast escape's rule). Checked by cwp:selftest.</summary>
         internal static bool CrossOk(float life, float fireSeconds, float margin) => life - fireSeconds >= margin;

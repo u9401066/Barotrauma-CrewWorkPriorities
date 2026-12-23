@@ -54,10 +54,12 @@ namespace CrewWorkPriorities
         /// <summary>How old the stepped checklist may be for the check (Readiness's own cache).</summary>
         private const double ReadinessAge = 10.0;
 
-        private static double nextUpdate, lastReport = double.NegativeInfinity;
-        private static int reports;
-        private static bool wasPort, clean;
-        private static string lastText;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double lastReport => ref Mine.lastReport;
+        private static ref int reports => ref Mine.reports;
+        private static ref bool wasPort => ref Mine.wasPort;
+        private static ref bool clean => ref Mine.clean;
+        private static ref string lastText => ref Mine.lastText;
 
         public static void Reset()
         {

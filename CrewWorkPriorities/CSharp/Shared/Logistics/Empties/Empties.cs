@@ -31,11 +31,20 @@ namespace CrewWorkPriorities
         private const double StepInterval = 2.0;
         private const double SkipTime = 600.0;
 
-        private static double nextUpdate, nextRun, nextStep;
-        private static bool wasDocked;
-        private static readonly Dictionary<Item, double> skip = new Dictionary<Item, double>();
-        private static readonly Dictionary<Item, double> noted = new Dictionary<Item, double>();
-        private static int stowed, refilled, crossed, broughtBack, recycledItems, scrapped, binned, failures;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double nextRun => ref Mine.nextRun;
+        private static ref double nextStep => ref Mine.nextStep;
+        private static ref bool wasDocked => ref Mine.wasDocked;
+        private static Dictionary<Item, double> skip => Mine.skip;
+        private static Dictionary<Item, double> noted => Mine.noted;
+        private static ref int stowed => ref Mine.stowed;
+        private static ref int refilled => ref Mine.refilled;
+        private static ref int crossed => ref Mine.crossed;
+        private static ref int broughtBack => ref Mine.broughtBack;
+        private static ref int recycledItems => ref Mine.recycledItems;
+        private static ref int scrapped => ref Mine.scrapped;
+        private static ref int binned => ref Mine.binned;
+        private static ref int failures => ref Mine.failures;
 
         public static void Reset()
         {

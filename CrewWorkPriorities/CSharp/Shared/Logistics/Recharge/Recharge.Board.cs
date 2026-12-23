@@ -41,15 +41,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The offered gear by item.</summary>
-        private static readonly Dictionary<Item, Offered> offered = new Dictionary<Item, Offered>();
+        private static Dictionary<Item, Offered> offered => Mine.offered;
         /// <summary>The spare scanners' one shared job.</summary>
-        private static readonly Offered spareScanners = new Offered { Scanners = true, Label = "備用掃描器換電池" };
+        private static Offered spareScanners => Mine.spareScanners;
         /// <summary>The stored gear found by the last scan (reused).</summary>
-        private static readonly List<Item> storedFound = new List<Item>();
+        private static List<Item> storedFound => Mine.storedFound;
         /// <summary>Offers whose gear is gone (reused).</summary>
         private static readonly List<Item> offeredGone = new List<Item>();
         /// <summary>The next look at the bots' own gear.</summary>
-        private static double nextOwnLook;
+        private static ref double nextOwnLook => ref Mine.nextOwnLook;
 
         /// <summary>
         /// Once a second (BoardJobs.Sources): the gear the last look found, while no swap is under way and nobody is boarding

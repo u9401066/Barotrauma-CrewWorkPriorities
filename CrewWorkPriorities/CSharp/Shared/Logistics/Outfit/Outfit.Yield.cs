@@ -147,7 +147,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>When each worn item was last noted as not handed over (once in ten minutes per item).</summary>
-        private static readonly Dictionary<Item, double> unfairLogged = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> unfairLogged => Mine.unfairLogged;
 
         /// <summary>Logs that the bot keeps the item instead of handing it to <paramref name="other"/>, and why (fairyield).</summary>
         private static void NoteUnfair(Character character, Item item, Character other, string why, double now)
@@ -186,7 +186,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The items each bot left for a crewmate lately (so the line isn't repeated every scan).</summary>
-        private static readonly Dictionary<Item, double> leftLogged = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> leftLogged => Mine.leftLogged;
 
         /// <summary>Logs that the bot leaves the item for a crewmate (once in ten minutes per item).</summary>
         private static void NoteLeft(Character character, Item item, Character other, double now)

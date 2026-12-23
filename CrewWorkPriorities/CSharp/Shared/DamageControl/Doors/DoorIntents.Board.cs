@@ -37,18 +37,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The live grants by lease.</summary>
-        private static readonly Dictionary<BoardLease, Grant> grants = new Dictionary<BoardLease, Grant>();
+        private static Dictionary<BoardLease, Grant> grants => Mine.grants;
         /// <summary>When each door's "button only on the other side" line was last written.</summary>
-        private static readonly Dictionary<int, double> sideNoted = new Dictionary<int, double>();
+        private static Dictionary<int, double> sideNoted => Mine.sideNoted;
 
         /// <summary>Door jobs granted this round (the round line's n), to close and to open.</summary>
-        internal static int Granted { get; private set; }
+        internal static int Granted { get => Mine.Granted; private set => Mine.Granted = value; }
         /// <summary>Of those, to close.</summary>
-        internal static int GrantedClose { get; private set; }
+        internal static int GrantedClose { get => Mine.GrantedClose; private set => Mine.GrantedClose = value; }
         /// <summary>Of those, to open.</summary>
-        internal static int GrantedOpen { get; private set; }
+        internal static int GrantedOpen { get => Mine.GrantedOpen; private set => Mine.GrantedOpen = value; }
         /// <summary>Granted door jobs that ended with the door as wanted.</summary>
-        internal static int Done { get; private set; }
+        internal static int Done { get => Mine.Done; private set => Mine.Done = value; }
 
         /// <summary>The board's half of the round start.</summary>
         private static void ResetBoard()

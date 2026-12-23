@@ -73,14 +73,14 @@ namespace CrewWorkPriorities
         private const double LogRepeat = 10.0;
         private const double WarnRepeat = 10.0;
 
-        private static readonly Dictionary<Character, Dictionary<Character, double>> slots = new Dictionary<Character, Dictionary<Character, double>>();
-        private static readonly Dictionary<Character, double> lastLog = new Dictionary<Character, double>();
-        private static readonly Dictionary<Character, double> lastWarn = new Dictionary<Character, double>();
-        private static readonly Dictionary<ItemPrefab, float> blastRadius = new Dictionary<ItemPrefab, float>();
-        private static readonly Dictionary<Character, (double Since, double Last)> blocked = new Dictionary<Character, (double Since, double Last)>();
-        private static readonly Dictionary<Character, (double Since, double Last)> lineBlocked = new Dictionary<Character, (double Since, double Last)>();
-        private static readonly Dictionary<Character, double> lineLog = new Dictionary<Character, double>();
-        private static readonly Dictionary<Item, double> rockLog = new Dictionary<Item, double>();
+        private static Dictionary<Character, Dictionary<Character, double>> slots => Mine.slots;
+        private static Dictionary<Character, double> lastLog => Mine.lastLog;
+        private static Dictionary<Character, double> lastWarn => Mine.lastWarn;
+        private static Dictionary<ItemPrefab, float> blastRadius => Mine.blastRadius;
+        private static Dictionary<Character, (double Since, double Last)> blocked => Mine.blocked;
+        private static Dictionary<Character, (double Since, double Last)> lineBlocked => Mine.lineBlocked;
+        private static Dictionary<Character, double> lineLog => Mine.lineLog;
+        private static Dictionary<Item, double> rockLog => Mine.rockLog;
 
         public static void Reset()
         {

@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
         private const double InterruptHold = 60.0;
         /// <summary>Within this of the cabinet (pixels) a bot that still holds the item was there and couldn't put it in.</summary>
         private const float AtCabinet = 250f;
-        private static int gatherCursor;
+        private static ref int gatherCursor => ref Lasting.gatherCursor;
 
         /// <summary>The spread look's name: the module's, whose slot its time counts in.</summary>
         private const string GatherJob = "分區收納";
@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The finished spread look (null: none, or taken already).</summary>
-        private static GatherFind gathering;
+        private static ref GatherFind gathering => ref Mine.gathering;
 
         /// <summary>The spread look: its steps, then what it found is left for <see cref="TakeGather"/>.</summary>
         private static IEnumerator GatherPass(Character character)

@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
         private static readonly FreeNeed DutyNeed = new FreeNeed(WorkKind.DamageDuty, WorkClass.Ship, float.NaN, null, FreeFlags.MainSub | FreeFlags.Aboard, FreeClaims.Unfit | FreeClaims.FireTeam | FreeClaims.Post | FreeClaims.Leased);
 
         /// <summary>The players last counted welding per room (for the line on change).</summary>
-        private static readonly Dictionary<string, (int Players, double At)> welders = new Dictionary<string, (int, double)>();
+        private static Dictionary<string, (int Players, double At)> welders => Mine.welders;
 
         /// <summary>
         /// Players count in damage control now: the board active and the duties not in shadow (shadow is 2.20.7, and Active

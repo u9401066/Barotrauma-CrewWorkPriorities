@@ -58,9 +58,8 @@ namespace CrewWorkPriorities
             public readonly List<(double At, float Width)> Widths = new List<(double, float)>();
         }
 
-        private static readonly Dictionary<Hull, (string Kind, int Sprayers, int Target, int Cap, double SprayedFor)> verdicts =
-            new Dictionary<Hull, (string, int, int, int, double)>();
-        private static int flips;
+        private static Dictionary<Hull, (string Kind, int Sprayers, int Target, int Cap, double SprayedFor)> verdicts => Mine.verdicts;
+        private static ref int flips => ref Mine.flips;
 
         /// <summary>
         /// For the test harness: the first verdict on this room's fire (kind: 量測, 門, 沒人, 滅火器, 不夠). Forgotten once the

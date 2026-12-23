@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
         internal const float GunShare = 0.5f;
 
         /// <summary>The broken items a fighting gun hangs on this second.</summary>
-        private static readonly HashSet<Item> gunBlockers = new HashSet<Item>();
+        private static HashSet<Item> gunBlockers => Mine.gunBlockers;
 
         /// <summary>A fighting gun has no power because of this item (the dispatch prices its device job by it).</summary>
         internal static bool CutsGun(Item item) => gunBlockers.Count > 0 && gunBlockers.Contains(item);

@@ -66,15 +66,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The runs under way (and the stopped ones until the next watch).</summary>
-        private static readonly List<ActRun> runs = new List<ActRun>();
+        private static List<ActRun> runs => Mine.runs;
         /// <summary>The runs by their objective.</summary>
-        private static readonly Dictionary<AIObjective, ActRun> byObjective = new Dictionary<AIObjective, ActRun>();
+        private static Dictionary<AIObjective, ActRun> byObjective => Mine.byObjective;
         /// <summary>The runs by their lease.</summary>
-        private static readonly Dictionary<BoardLease, ActRun> byLease = new Dictionary<BoardLease, ActRun>();
+        private static Dictionary<BoardLease, ActRun> byLease => Mine.byLease;
         /// <summary>Make failures in a row per kind.</summary>
-        private static readonly Dictionary<WorkKind, int> misses = new Dictionary<WorkKind, int>();
+        private static Dictionary<WorkKind, int> misses => Mine.misses;
         /// <summary>Runs a new objective replaced (reused by Begin).</summary>
-        private static readonly List<ActRun> replaced = new List<ActRun>();
+        private static List<ActRun> replaced => Mine.replaced;
 
         /// <summary>
         /// Starts the lease's actuation when its kind has an Act and Act gives one (called from the kind's wrapped OnGrant at the

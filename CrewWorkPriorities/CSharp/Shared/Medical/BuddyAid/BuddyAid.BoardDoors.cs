@@ -36,11 +36,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The door jobs by the one stuck.</summary>
-        private static readonly Dictionary<Character, DoorJob> doorBoard = new Dictionary<Character, DoorJob>();
+        private static Dictionary<Character, DoorJob> doorBoard => Mine.doorBoard;
         /// <summary>Door jobs to forget this second (reused).</summary>
         private static readonly List<Character> doorGone = new List<Character>();
         /// <summary>Per bot: whether it has a cutter to hand or to fetch, read at most once a second.</summary>
-        private static readonly Dictionary<Character, (double At, bool Has)> cutters = new Dictionary<Character, (double, bool)>();
+        private static Dictionary<Character, (double At, bool Has)> cutters => Mine.cutters;
 
         /// <summary>The door requests' jobs this second (the 2.22.5 request checks; the request stays until the door is open).</summary>
         private static void PublishDoors(double now)

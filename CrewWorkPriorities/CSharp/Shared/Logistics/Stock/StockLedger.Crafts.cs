@@ -40,9 +40,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The craft jobs by fabricator item id.</summary>
-        private static readonly Dictionary<int, CraftJob> crafts = new Dictionary<int, CraftJob>();
+        private static Dictionary<int, CraftJob> crafts => Mine.crafts;
         /// <summary>The fabricators whose craft was published this second.</summary>
-        private static readonly HashSet<int> heardCrafts = new HashSet<int>();
+        private static HashSet<int> heardCrafts => Mine.heardCrafts;
         /// <summary>Scratch: fabricators already given a craft (granted or offered this second).</summary>
         private static readonly HashSet<Fabricator> takenFabs = new HashSet<Fabricator>();
 

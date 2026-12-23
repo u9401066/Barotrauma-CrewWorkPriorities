@@ -49,10 +49,10 @@ namespace CrewWorkPriorities
         private const double Forget = 120.0;
         /// <summary>Without power this long before a turret counts as unusable (capacitors refill between shots).</summary>
         private const double PowerHold = 5.0;
-        private static readonly List<Field> fields = new List<Field>();
-        private static readonly Dictionary<Item, double> noPowerSince = new Dictionary<Item, double>();
-        private static readonly Dictionary<Character, Request> requests = new Dictionary<Character, Request>();
-        private static double nextRefresh;
+        private static List<Field> fields => Mine.fields;
+        private static Dictionary<Item, double> noPowerSince => Mine.noPowerSince;
+        private static Dictionary<Character, Request> requests => Mine.requests;
+        private static ref double nextRefresh => ref Mine.nextRefresh;
         /// <summary>Test harness: every turret counts as unusable.</summary>
         internal static bool TestNoGuns;
 

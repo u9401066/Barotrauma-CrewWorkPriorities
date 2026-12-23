@@ -117,24 +117,27 @@ namespace CrewWorkPriorities
         /// <summary>How long the medic that pocketed a salvaged ingredient is waited for before another may plan.</summary>
         private const double CarrierHold = 180.0;
 
-        private static Job job;
+        private static ref Job job => ref Mine.job;
         /// <summary>
         /// The medic that pocketed what it salvaged goes on with that medicine itself: another one can't use what is in
         /// its pockets, would find the ingredient still missing and salvage again.
         /// </summary>
-        private static Character carrier;
-        private static double carrierUntil;
+        private static ref Character carrier => ref Mine.carrier;
+        private static ref double carrierUntil => ref Mine.carrierUntil;
         /// <summary>An ingredient being made for a medicine: nothing else starts until it is out.</summary>
-        private static Batch ingredient;
-        private static readonly Dictionary<Identifier, double> skip = new Dictionary<Identifier, double>();
+        private static ref Batch ingredient => ref Mine.ingredient;
+        private static Dictionary<Identifier, double> skip => Mine.skip;
         /// <summary>Batches of each kit item made this round (<see cref="MayStart"/>): turned up, not just started.</summary>
-        private static readonly Dictionary<Identifier, int> started = new Dictionary<Identifier, int>();
-        private static readonly Dictionary<Identifier, Batch> pending = new Dictionary<Identifier, Batch>();
+        private static Dictionary<Identifier, int> started => Mine.started;
+        private static Dictionary<Identifier, Batch> pending => Mine.pending;
         /// <summary>Why each medicine couldn't be planned, as last logged (said again only when it changes).</summary>
-        private static readonly Dictionary<Identifier, string> lacks = new Dictionary<Identifier, string>();
-        private static double nextUpdate;
-        private static int made, failed, salvaged, collected;
-        private static string lastShort;
+        private static Dictionary<Identifier, string> lacks => Mine.lacks;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int made => ref Mine.made;
+        private static ref int failed => ref Mine.failed;
+        private static ref int salvaged => ref Mine.salvaged;
+        private static ref int collected => ref Mine.collected;
+        private static ref string lastShort => ref Mine.lastShort;
 
         public static void Reset()
         {

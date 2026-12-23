@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
     internal static partial class TurretAmmo
     {
         /// <summary>The guns whose player was told that nothing is left ("dry:id", "low:id"), once each until it is loaded again.</summary>
-        private static readonly HashSet<string> toldEmpty = new HashSet<string>();
+        private static HashSet<string> toldEmpty => Mine.toldEmpty;
 
         /// <summary>The player at this turret's controls (null: none, or &lt;Partners ammo&gt; off).</summary>
         private static Character PlayerAt(Item turret) => Partners.Settings.Ammo ? PlayerWatch.AtItem(turret) : null;

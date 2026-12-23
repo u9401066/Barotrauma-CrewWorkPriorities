@@ -58,12 +58,12 @@ namespace CrewWorkPriorities
             ("Lending.FindLender", "借東西"), ("HuskMeds.Giver", "打抗生素"),
         };
 
-        private static readonly Dictionary<(string Site, ushort Bot), Verdict> verdicts = new Dictionary<(string, ushort), Verdict>();
-        private static readonly HashSet<string> asked = new HashSet<string>();
+        private static Dictionary<(string Site, ushort Bot), Verdict> verdicts => Mine.verdicts;
+        private static HashSet<string> asked => Mine.asked;
         /// <summary>The tether each site and bot was last told about: one line per tether, however often the old test flips.</summary>
-        private static readonly Dictionary<(string Site, ushort Bot), BoardLease> told = new Dictionary<(string, ushort), BoardLease>();
+        private static Dictionary<(string Site, ushort Bot), BoardLease> told => Mine.told;
         /// <summary>The level the records belong to: a new round starts them over (this helper has no module reset of its own).</summary>
-        private static Level recordsOf;
+        private static ref Level recordsOf => ref Mine.recordsOf;
 
         /// <summary>The last verdicts of this round, per site and bot id (the smoke check reads them).</summary>
         internal static IReadOnlyDictionary<(string Site, ushort Bot), Verdict> Verdicts

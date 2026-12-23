@@ -138,9 +138,11 @@ namespace CrewWorkPriorities
         /// <summary>An unchanged list is worked out again only this often (the reset on leaving still runs every 5 s).</summary>
         private const double RecheckInterval = 60.0;
 
-        private static double nextUpdate, nextCheck, lastReport = double.NegativeInfinity;
-        private static int reports;
-        private static string lastText;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double nextCheck => ref Mine.nextCheck;
+        private static ref double lastReport => ref Mine.lastReport;
+        private static ref int reports => ref Mine.reports;
+        private static ref string lastText => ref Mine.lastText;
 
         public static void Reset()
         {
@@ -206,8 +208,8 @@ namespace CrewWorkPriorities
         internal const string FuelPrefix = "燃料：";
 
         private const double ProblemsCache = 10.0;
-        private static List<string> cachedProblems;
-        private static double cachedAt = double.NegativeInfinity;
+        private static ref List<string> cachedProblems => ref Mine.cachedProblems;
+        private static ref double cachedAt => ref Mine.cachedAt;
 
         /// <summary>What's short right now (the departure check away from an outpost); worked out at most every 10 s.</summary>
         internal static List<string> Problems()

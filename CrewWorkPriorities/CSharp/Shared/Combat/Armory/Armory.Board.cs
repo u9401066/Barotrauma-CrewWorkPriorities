@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The wanted hand-overs by recipient.</summary>
-        private static readonly Dictionary<Character, Want> wants = new Dictionary<Character, Want>();
+        private static Dictionary<Character, Want> wants => Mine.wants;
 
         /// <summary>Quartermaster's board branch: the hand-over is wanted (the plan found it; the board picks the keyholder).</summary>
         private static void WantHandover(Character bot, ArmEntry arm, Item weapon)

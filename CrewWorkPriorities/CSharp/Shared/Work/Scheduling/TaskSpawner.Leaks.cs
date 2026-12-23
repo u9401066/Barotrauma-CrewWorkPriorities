@@ -18,9 +18,9 @@ namespace CrewWorkPriorities
         private const double LeakHold = Cooldowns.Unreachable;
         /// <summary>The words the failure memory keeps with a held leak.</summary>
         private const string LeakHeldWhy = "兩次都到不了";
-        private static readonly Dictionary<(Character, Gap), (int Count, double Last)> leakGiveUps = new Dictionary<(Character, Gap), (int, double)>();
+        private static Dictionary<(Character, Gap), (int Count, double Last)> leakGiveUps => Mine.leakGiveUps;
         /// <summary>Give-ups WeldWatch has counted already: the retry that finds them on the ignore list doesn't count them again.</summary>
-        private static readonly HashSet<(Character, Gap)> leakCounted = new HashSet<(Character, Gap)>();
+        private static HashSet<(Character, Gap)> leakCounted => Mine.leakCounted;
 
         /// <summary>
         /// Leaks a bot gave up on are retried during damage control — except one it gave up on twice (no path to it,

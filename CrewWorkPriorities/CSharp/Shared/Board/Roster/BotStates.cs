@@ -35,9 +35,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The tracked runs (built on first use: registers with MachineWatch once; its horizons are counted, not alarmed).</summary>
-        private static Tracked<BotState, BotEvent> machine;
+        private static ref Tracked<BotState, BotEvent> machine => ref Lasting.machine;
         /// <summary>Each tracked bot's last tick, by entity id.</summary>
-        private static readonly Dictionary<int, Seen> seen = new Dictionary<int, Seen>();
+        private static Dictionary<int, Seen> seen => Mine.seen;
 
         /// <summary>The tracked machine (the live check and the round line read it).</summary>
         internal static Tracked<BotState, BotEvent> Machine => machine ??= new Tracked<BotState, BotEvent>(BotMachine.Spec(), Journal.Roster)

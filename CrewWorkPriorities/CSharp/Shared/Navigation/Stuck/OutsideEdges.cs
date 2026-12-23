@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// direction it was going, for every managed bot's path, for edgememory seconds: the next way in, or the drag home,
     /// goes round another way. Said once per edge.
     /// </summary>
-    internal static class OutsideEdges
+    internal static partial class OutsideEdges
     {
         internal static Module Register() => new Module("船外卡點")
         {
@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
             public readonly HashSet<string> Bots = new HashSet<string>();
         }
 
-        private static readonly Dictionary<EntityPair, Edge> edges = new Dictionary<EntityPair, Edge>();
+        private static Dictionary<EntityPair, Edge> edges => Mine.edges;
 
         /// <summary>A new round: nothing avoided.</summary>
         public static void Reset() => edges.Clear();

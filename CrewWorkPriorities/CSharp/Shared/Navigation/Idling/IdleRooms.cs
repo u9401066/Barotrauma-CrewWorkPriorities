@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// characters), so an idle bot never blocks a body, and nobody is made to give way. Every few minutes the console's
     /// detail names who idles where.
     /// </summary>
-    internal static class IdleRooms
+    internal static partial class IdleRooms
     {
         internal static Module Register() => new Module("閒著的人待哪裡")
         {
@@ -49,10 +49,13 @@ namespace CrewWorkPriorities
             public float X = float.NaN;
         }
 
-        private static readonly Dictionary<Hull, float> rooms = new Dictionary<Hull, float>();
-        private static readonly Dictionary<Character, Stand> stands = new Dictionary<Character, Stand>();
-        private static double roomsAt = double.NegativeInfinity, nextReport;
-        private static int drawn, moved, most;
+        private static Dictionary<Hull, float> rooms => Mine.rooms;
+        private static Dictionary<Character, Stand> stands => Mine.stands;
+        private static ref double roomsAt => ref Mine.roomsAt;
+        private static ref double nextReport => ref Mine.nextReport;
+        private static ref int drawn => ref Mine.drawn;
+        private static ref int moved => ref Mine.moved;
+        private static ref int most => ref Mine.most;
 
         public static void Reset()
         {

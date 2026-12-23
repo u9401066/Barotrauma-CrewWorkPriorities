@@ -65,9 +65,9 @@ namespace CrewWorkPriorities
             public double First, Last;
         }
 
-        private static readonly Dictionary<Character, Streak> streaks = new Dictionary<Character, Streak>();
-        private static double nextUpdate;
-        private static int total;
+        private static Dictionary<Character, Streak> streaks => Mine.streaks;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int total => ref Mine.total;
 
         public static void Reset()
         {

@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     /// attacker (learnt, kept for <see cref="Settings.Memory"/> seconds). Managed bots swimming outside steer round them,
     /// swim out when they touch one, and the first one hurt says where.
     /// </summary>
-    internal static class LevelDangers
+    internal static partial class LevelDangers
     {
         internal static Module Register() => new Module("自動危險迴避")
         {
@@ -55,11 +55,12 @@ namespace CrewWorkPriorities
 
         private const float NearRange = 2500f;
         private const double NearEvery = 0.5;
-        private static readonly List<Spot> spots = new List<Spot>();
-        private static readonly Dictionary<Character, (double At, List<Spot> Near)> nearby = new Dictionary<Character, (double, List<Spot>)>();
-        private static readonly Dictionary<Character, double> touched = new Dictionary<Character, double>();
-        private static Level scanned;
-        private static int learnt, avoided;
+        private static List<Spot> spots => Mine.spots;
+        private static Dictionary<Character, (double At, List<Spot> Near)> nearby => Mine.nearby;
+        private static Dictionary<Character, double> touched => Mine.touched;
+        private static ref Level scanned => ref Mine.scanned;
+        private static ref int learnt => ref Mine.learnt;
+        private static ref int avoided => ref Mine.avoided;
 
         public static void Reset()
         {

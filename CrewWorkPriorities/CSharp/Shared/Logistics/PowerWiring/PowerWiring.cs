@@ -51,19 +51,19 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The jobs by device.</summary>
-        private static readonly Dictionary<Item, WireJob> jobs = new Dictionary<Item, WireJob>();
+        private static Dictionary<Item, WireJob> jobs => Mine.jobs;
         /// <summary>The devices without a wire that were put up this round, and when they were first seen.</summary>
-        private static readonly Dictionary<Item, double> fresh = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> fresh => Mine.fresh;
         /// <summary>Why a device isn't wired (said once in the console per reason; the household row).</summary>
-        private static readonly Dictionary<Item, string> refused = new Dictionary<Item, string>();
+        private static Dictionary<Item, string> refused => Mine.refused;
         /// <summary>The devices that stood in the station at the first look: not new, never wired without being asked.</summary>
-        private static readonly HashSet<ushort> known = new HashSet<ushort>();
+        private static HashSet<ushort> known => Mine.known;
         /// <summary>Scratch: devices to forget or offer.</summary>
         private static readonly List<Item> scratch = new List<Item>();
         /// <summary>The station the known devices are of.</summary>
-        private static Submarine station;
+        private static ref Submarine station => ref Mine.station;
         /// <summary>Game seconds of the next look (Cadence).</summary>
-        private static double nextLook;
+        private static ref double nextLook => ref Mine.nextLook;
 
         /// <summary>The crew may wire now: the switch, docked at home, no alarm, nobody called aboard.</summary>
         private static bool Open => Fixes.HomeWiring.On && Config.IsAuthority && HomeScope.Joined && HomeScope.Station != null && !HomeScope.Recall && !StationAlarm.On;

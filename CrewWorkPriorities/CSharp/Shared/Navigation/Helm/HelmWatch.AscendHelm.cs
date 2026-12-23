@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         private static readonly Identifier PrimaryNavTag = "primarynavterminal".ToIdentifier();
 
         /// <summary>Per helm item (entity id): its velocity_y_out reaches at least one pump (worked out once per round).</summary>
-        private static readonly Dictionary<int, bool> wiredHelms = new Dictionary<int, bool>();
+        private static Dictionary<int, bool> wiredHelms => Mine.wiredHelms;
 
         /// <summary>
         /// The main sub's helm, as <see cref="FindHelm"/> picks it (a working terminal on the sub, the primary one first, not

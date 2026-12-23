@@ -350,7 +350,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Give up heading inside and fight after this long outside.</summary>
         private const double OutsideRetreatLimit = 30.0;
-        private static readonly Dictionary<Character, (double Since, double Last)> outsideRetreat = new Dictionary<Character, (double, double)>();
+        private static Dictionary<Character, (double Since, double Last)> outsideRetreat => Mine.outsideRetreat;
 
         public static void Reset()
         {

@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The patients open with no operation of ours.</summary>
-        private static readonly Dictionary<Character, LeftCut> leftCuts = new Dictionary<Character, LeftCut>();
+        private static Dictionary<Character, LeftCut> leftCuts => Mine.leftCuts;
 
         /// <summary>Once a second from the operating pass: who is open, who touched them last, and whose closing is due.</summary>
         private static void WatchLeftCuts(double now)

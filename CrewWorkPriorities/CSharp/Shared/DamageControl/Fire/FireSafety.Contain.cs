@@ -19,9 +19,9 @@ namespace CrewWorkPriorities
         /// <summary>Leaving a contained compartment: above routine work and damage-control duties (shutting doors is 59.25), below orders and rescue.</summary>
         internal static float EvacuatePriority => DoorControl.Priority + 0.1f;
 
-        private static readonly HashSet<Hull> containedArea = new HashSet<Hull>();
-        private static readonly Dictionary<Character, double> stayNotes = new Dictionary<Character, double>();
-        private static int evacuated;
+        private static HashSet<Hull> containedArea => Mine.containedArea;
+        private static Dictionary<Character, double> stayNotes => Mine.stayNotes;
+        private static ref int evacuated => ref Mine.evacuated;
 
         private static void ResetContain()
         {

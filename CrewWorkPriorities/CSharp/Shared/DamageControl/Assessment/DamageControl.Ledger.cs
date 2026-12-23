@@ -22,9 +22,10 @@ namespace CrewWorkPriorities
     internal static partial class DamageControl
     {
         /// <summary>Each occupied dry room's air seconds as UpdateAir worked them out this second (their minimum is <see cref="AirClock"/>).</summary>
-        private static readonly List<(Hull Hull, float Seconds)> airSeconds = new List<(Hull, float)>();
+        private static List<(Hull Hull, float Seconds)> airSeconds => Mine.airSeconds;
         /// <summary>The space the dry rooms have left and their net inflow, as UpdateClocks worked them out for <see cref="FloodClock"/>.</summary>
-        private static float floodSpace, floodRate;
+        private static ref float floodSpace => ref Mine.floodSpace;
+        private static ref float floodRate => ref Mine.floodRate;
         /// <summary>2.22.4: the welding fuel's tag (vanilla's tanks and any mod's that burn in a welding tool).</summary>
         private static readonly Identifier WeldFuelTag = "weldingfuel".ToIdentifier();
         /// <summary>
@@ -33,13 +34,13 @@ namespace CrewWorkPriorities
         /// </summary>
         private const float WeldBurnPerSecond = 0.5f;
         /// <summary>When each writer last ran (game seconds; NaN: never), indexed by <see cref="LedgerPart"/>, for the live check.</summary>
-        private static readonly double[] ledgerRan = { double.NaN, double.NaN, double.NaN, double.NaN };
+        private static double[] ledgerRan => Mine.ledgerRan;
 
         /// <summary>The four ledger writers, for <see cref="LedgerRan"/>.</summary>
         internal enum LedgerPart { Flood = 0, Hull, Power, Air }
 
         /// <summary>Game seconds of the clocks' last update (NaN: none this round).</summary>
-        internal static double ClocksAt { get; private set; } = double.NaN;
+        internal static double ClocksAt { get => Mine.ClocksAt; private set => Mine.ClocksAt = value; }
 
         /// <summary>Game seconds a writer last ran (NaN: never): the live check compares only what was copied in the ledger's second.</summary>
         internal static double LedgerRan(LedgerPart part) => ledgerRan[(int)part];

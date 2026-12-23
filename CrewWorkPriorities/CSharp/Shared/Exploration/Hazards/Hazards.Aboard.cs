@@ -29,21 +29,23 @@ namespace CrewWorkPriorities
         /// <summary>Worn gear that takes this share of it: not kept out.</summary>
         private const float ShieldedBelow = 0.11f;
 
-        private static readonly Dictionary<ItemPrefab, SourceKind> sourceKinds = new Dictionary<ItemPrefab, SourceKind>();
-        private static readonly List<(Item Item, SourceKind Kind)> sources = new List<(Item, SourceKind)>();
-        private static readonly HashSet<Item> knownSources = new HashSet<Item>();
+        private static Dictionary<ItemPrefab, SourceKind> sourceKinds => Mine.sourceKinds;
+        private static List<(Item Item, SourceKind Kind)> sources => Mine.sources;
+        private static HashSet<Item> knownSources => Mine.knownSources;
         /// <summary>Each crewmate's strength of each watched affliction a second ago (2.21.1: per affliction, not only radiation).</summary>
-        private static readonly Dictionary<(Character, Identifier), float> doses = new Dictionary<(Character, Identifier), float>();
-        private static readonly Dictionary<string, string> aboardSaid = new Dictionary<string, string>();
+        private static Dictionary<(Character, Identifier), float> doses => Mine.doses;
+        private static Dictionary<string, string> aboardSaid => Mine.aboardSaid;
         /// <summary>Seconds in a row each crewmate's affliction has been rising; a place is learned (radiation only) from the third on.</summary>
-        private static readonly Dictionary<(Character, Identifier), int> streaks = new Dictionary<(Character, Identifier), int>();
+        private static Dictionary<(Character, Identifier), int> streaks => Mine.streaks;
         private const int LearnedStreak = 3;
         private static readonly Identifier Radiation = "radiationsickness".ToIdentifier();
-        private static double nextSourceList;
-        private static int sourcesFound, tripsDropped, left;
+        private static ref double nextSourceList => ref Mine.nextSourceList;
+        private static ref int sourcesFound => ref Mine.sourcesFound;
+        private static ref int tripsDropped => ref Mine.tripsDropped;
+        private static ref int left => ref Mine.left;
 
         /// <summary>Dev harness: one item taken for a source (the harness gives the radiation itself), and whether the crew knows it.</summary>
-        private static readonly Dictionary<Item, SourceKind> testSources = new Dictionary<Item, SourceKind>();
+        private static Dictionary<Item, SourceKind> testSources => Mine.testSources;
 
         internal static void TestSource(Item item, float radius, float perSecond)
         {

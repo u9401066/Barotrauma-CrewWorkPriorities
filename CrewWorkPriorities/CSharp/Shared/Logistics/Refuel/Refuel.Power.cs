@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
         /// <summary>A mark counts this long after the dispatch's last renewal (s).</summary>
         private const double PowerMarkFresh = 3.0;
         /// <summary>When each fuel generator was last marked as the stopped source of a starved load.</summary>
-        private static readonly Dictionary<Item, double> powerMarks = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> powerMarks => Mine.powerMarks;
 
         /// <summary>PowerFeed (Dispatch.PublishPowerFeed): <paramref name="generator"/> stopped and an important load starves for it.</summary>
         internal static void PowerStarved(Item generator, double now)

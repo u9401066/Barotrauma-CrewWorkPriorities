@@ -52,10 +52,13 @@ namespace CrewWorkPriorities
             public readonly List<string> Evacuated = new List<string>();
         }
 
-        private static readonly Dictionary<Item, Run> runs = new Dictionary<Item, Run>();
-        private static readonly Dictionary<Character, AIObjectiveLeaveBlast> escapes = new Dictionary<Character, AIObjectiveLeaveBlast>();
-        private static double nextUpdate;
-        private static int evacuations, warnings, doomed, trappedStarts;
+        private static Dictionary<Item, Run> runs => Mine.runs;
+        private static Dictionary<Character, AIObjectiveLeaveBlast> escapes => Mine.escapes;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int evacuations => ref Mine.evacuations;
+        private static ref int warnings => ref Mine.warnings;
+        private static ref int doomed => ref Mine.doomed;
+        private static ref int trappedStarts => ref Mine.trappedStarts;
         /// <summary>Nobody saving it this long: bots trapped behind the fire leave (the reactor's hand and the fire team after <see cref="HandHold"/>).</summary>
         private const double TrappedHold = 3.0, HandHold = 8.0;
 

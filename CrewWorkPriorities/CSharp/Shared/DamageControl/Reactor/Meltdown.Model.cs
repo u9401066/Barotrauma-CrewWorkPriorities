@@ -176,7 +176,7 @@ namespace CrewWorkPriorities
         private static float WalkOut(Character c, float distance, float reach) =>
             FireSafety.SecondsOut(Math.Max(0f, reach - distance) * Detour, c.AnimController.GetCurrentSpeed(useMaxSpeed: true));
 
-        private static readonly Dictionary<ItemPrefab, float> blasts = new Dictionary<ItemPrefab, float>();
+        private static Dictionary<ItemPrefab, float> blasts => Mine.blasts;
 
         /// <summary>
         /// How far the blast hurts: the widest explosion the item sets off when it breaks that does damage or burns

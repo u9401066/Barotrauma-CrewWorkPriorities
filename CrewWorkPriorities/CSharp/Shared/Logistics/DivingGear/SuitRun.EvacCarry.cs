@@ -30,13 +30,13 @@ namespace CrewWorkPriorities
     internal static partial class SuitRun
     {
         /// <summary>Carries kept through an evacuation this round (the 撤離 round line's c).</summary>
-        internal static int CarriesKept { get; private set; }
+        internal static int CarriesKept { get => Mine.CarriesKept; private set => Mine.CarriesKept = value; }
 
         /// <summary>Carries released by an evacuation this round (the 撤離 round line's dp).</summary>
-        internal static int CarriesDropped { get; private set; }
+        internal static int CarriesDropped { get => Mine.CarriesDropped; private set => Mine.CarriesDropped = value; }
 
         /// <summary>Carries released although their route led out in time at drag speed (self-check 撤離 (a): must stay 0).</summary>
-        internal static int DroppedInTime { get; private set; }
+        internal static int DroppedInTime { get => Mine.DroppedInTime; private set => Mine.DroppedInTime = value; }
 
         /// <summary>The character <paramref name="c"/> drags and that keeps it from running (null: none, or it may run).</summary>
         private static Character Dragged(Character c) => c?.SelectedCharacter is Character t && !c.CanRunWhileDragging() ? t : null;

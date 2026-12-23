@@ -85,27 +85,27 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Func<WorkKey, bool> QuietLetter;
         /// <summary>The open dead letters that are not quiet (r5b-1; counted after each solve).</summary>
-        private static int loudLetters;
+        private static ref int loudLetters => ref Mine.loudLetters;
 
         /// <summary>The open dead letters by key.</summary>
-        private static readonly Dictionary<WorkKey, DeadLetter> deadLetters = new Dictionary<WorkKey, DeadLetter>();
+        private static Dictionary<WorkKey, DeadLetter> deadLetters => Mine.deadLetters;
         /// <summary>When each (key, reason kind) was last said.</summary>
-        private static readonly Dictionary<(WorkKey, string), double> deadSaid = new Dictionary<(WorkKey, string), double>();
+        private static Dictionary<(WorkKey, string), double> deadSaid => Mine.deadSaid;
         /// <summary>Dead letters this round by their first reason's kind.</summary>
-        private static readonly Dictionary<string, int> deadReasons = new Dictionary<string, int>();
+        private static Dictionary<string, int> deadReasons => Mine.deadReasons;
         /// <summary>Keys seen as dead letters this solve (reused).</summary>
-        private static readonly HashSet<WorkKey> deadSeen = new HashSet<WorkKey>();
+        private static HashSet<WorkKey> deadSeen => Mine.deadSeen;
         /// <summary>Keys no longer dead (reused).</summary>
         private static readonly List<WorkKey> deadGone = new List<WorkKey>();
 
         /// <summary>Dead letters opened this round.</summary>
-        internal static int DeadCount { get; private set; }
+        internal static int DeadCount { get => Mine.DeadCount; private set => Mine.DeadCount = value; }
         /// <summary>Of them in the Life layer.</summary>
-        internal static int DeadLife { get; private set; }
+        internal static int DeadLife { get => Mine.DeadLife; private set => Mine.DeadLife = value; }
         /// <summary>Of them in the Ship layer.</summary>
-        internal static int DeadShip { get; private set; }
+        internal static int DeadShip { get => Mine.DeadShip; private set => Mine.DeadShip = value; }
         /// <summary>Dead letters found without a reason this round (the live check: must stay 0).</summary>
-        internal static int DeadWithoutReason { get; private set; }
+        internal static int DeadWithoutReason { get => Mine.DeadWithoutReason; private set => Mine.DeadWithoutReason = value; }
 
         /// <summary>A Life or Ship dead letter is open now (r5b-1: quiet ones don't count; 2.22.9: deadletter retired, always).</summary>
         internal static bool DeadLetterOpen() => loudLetters > 0;

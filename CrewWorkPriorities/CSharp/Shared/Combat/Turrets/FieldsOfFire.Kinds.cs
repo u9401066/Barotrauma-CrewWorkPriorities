@@ -117,7 +117,7 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static readonly Dictionary<Item, GunProfile> profiles = new Dictionary<Item, GunProfile>();
+        private static Dictionary<Item, GunProfile> profiles => Mine.profiles;
 
         /// <summary>The profile of one turret on our sub (cached until the round ends or the settings change).</summary>
         internal static GunProfile ProfileOf(Item item, Turret turret)

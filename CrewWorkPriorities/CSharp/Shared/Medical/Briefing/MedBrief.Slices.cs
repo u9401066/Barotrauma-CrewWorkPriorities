@@ -25,11 +25,11 @@ namespace CrewWorkPriorities
         private const string LookJob = "醫療回報";
 
         /// <summary>The finished look (null: none ready), whose it is, and when it finished.</summary>
-        private static List<Entry> looked;
+        private static ref List<Entry> looked => ref Mine.looked;
         /// <summary>The caregiver the finished look was made for.</summary>
-        private static Character lookedBy;
+        private static ref Character lookedBy => ref Mine.lookedBy;
         /// <summary>Game seconds the look finished.</summary>
-        private static double lookedAt = double.NegativeInfinity;
+        private static ref double lookedAt => ref Mine.lookedAt;
 
         /// <summary>Starts a look for <paramref name="medic"/> when none runs.</summary>
         private static void StartLook(Character medic)
@@ -39,9 +39,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The longest step of the look this round, in ms (醫藥 (g): under &lt;RuntimeFixes framecap&gt;).</summary>
-        internal static double LongestStepMs { get; private set; }
+        internal static double LongestStepMs { get => Mine.LongestStepMs; private set => Mine.LongestStepMs = value; }
         /// <summary>Steps of the look this round that took longer than the frame cap (醫藥 (g): 0).</summary>
-        internal static int StepsOverCap { get; private set; }
+        internal static int StepsOverCap { get => Mine.StepsOverCap; private set => Mine.StepsOverCap = value; }
         /// <summary>Stopwatch ticks to ms.</summary>
         private static readonly double msPerTick = 1000.0 / Stopwatch.Frequency;
 
@@ -109,11 +109,11 @@ namespace CrewWorkPriorities
             list.OrderByDescending(e => e.Down).ThenByDescending(e => e.Level).ThenBy(e => Triage.Rank(e.Patient)).ToList();
 
         /// <summary>2.22.8 (8M-12): the slowest step's patient and what it looked at ("Name／affliction"; null: none yet).</summary>
-        internal static string SlowestStep { get; private set; }
+        internal static string SlowestStep { get => Mine.SlowestStep; private set => Mine.SlowestStep = value; }
         /// <summary>2.22.8 (8M-12): steps this round not measured because the garbage collector ran during them.</summary>
-        internal static int StepsWithGc { get; private set; }
+        internal static int StepsWithGc { get => Mine.StepsWithGc; private set => Mine.StepsWithGc = value; }
         /// <summary>When the last over-cap line was written (at most one in 30 s).</summary>
-        private static double overCapSaidAt = double.NegativeInfinity;
+        private static ref double overCapSaidAt => ref Mine.overCapSaidAt;
 
         /// <summary>
         /// One step of the look ended (about to yield): its time counts for <see cref="LongestStepMs"/>, unless a gen-0
@@ -146,7 +146,7 @@ namespace CrewWorkPriorities
         }
 
         private const double BriefCache = 5.0;
-        private static readonly Dictionary<Character, (double At, Character Medic, long Print, MedicalKnowledge.BriefInfo Info)> briefs = new Dictionary<Character, (double, Character, long, MedicalKnowledge.BriefInfo)>();
+        private static Dictionary<Character, (double At, Character Medic, long Print, MedicalKnowledge.BriefInfo Info)> briefs => Mine.briefs;
 
         /// <summary>
         /// The medic's assessment of one patient, at most <see cref="BriefCache"/> seconds old (it asks vanilla once per finding).

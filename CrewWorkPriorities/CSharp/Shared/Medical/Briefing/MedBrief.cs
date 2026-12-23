@@ -71,11 +71,11 @@ namespace CrewWorkPriorities
             public List<Identifier> Missing = new List<Identifier>();
         }
 
-        private static readonly Dictionary<Character, (string Key, string Detail, double At)> diagnosed = new Dictionary<Character, (string, string, double)>();
-        private static readonly HashSet<Identifier> missingSaid = new HashSet<Identifier>();
+        private static Dictionary<Character, (string Key, string Detail, double At)> diagnosed => Mine.diagnosed;
+        private static HashSet<Identifier> missingSaid => Mine.missingSaid;
         /// <summary>What the patients of the last look lack, and when that was.</summary>
-        private static HashSet<Identifier> missingNow = new HashSet<Identifier>();
-        private static double missingAt = double.NegativeInfinity;
+        private static ref HashSet<Identifier> missingNow => ref Mine.missingNow;
+        private static ref double missingAt => ref Mine.missingAt;
         private const double MissingFor = 30.0;
 
         /// <summary>
@@ -85,17 +85,19 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static IReadOnlyCollection<Identifier> MissingNow =>
             Settings.Enabled && GameClock.Now - missingAt < MissingFor ? missingNow : (IReadOnlyCollection<Identifier>)Array.Empty<Identifier>();
-        private static string lastKey = "";
-        private static double lastAt = double.NegativeInfinity, nextUpdate;
-        private static int reports, diagnoses;
+        private static ref string lastKey => ref Mine.lastKey;
+        private static ref double lastAt => ref Mine.lastAt;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int reports => ref Mine.reports;
+        private static ref int diagnoses => ref Mine.diagnoses;
 
         /// <summary>Staying put: above tidying and stowing (the quiet first aid's place), below guns, repairs and real first aid.</summary>
         internal const float StandbyPriority = 44f;
         /// <summary>Where each caregiver stands by, and since when without a break.</summary>
-        private static readonly Dictionary<Character, (ISpatialEntity Place, double Since)> standby = new Dictionary<Character, (ISpatialEntity, double)>();
-        private static int standbys;
+        private static Dictionary<Character, (ISpatialEntity Place, double Since)> standby => Mine.standby;
+        private static ref int standbys => ref Mine.standbys;
         private const double StandbyHold = 15.0;
-        private static double standbyHold;
+        private static ref double standbyHold => ref Mine.standbyHold;
 
         /// <summary>Where this caregiver stays while nothing can be given (null: not standing by).</summary>
         internal static ISpatialEntity StandbyPlace(Character medic) =>

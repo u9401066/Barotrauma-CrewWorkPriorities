@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>2.22.2 (K4): labelled CWP objectives the rules skipped as no profile task this round (group 執行器 compares it with the stamps).</summary>
-        internal static int LabelledSkips { get; private set; }
+        internal static int LabelledSkips { get => Mine.LabelledSkips; private set => Mine.LabelledSkips = value; }
 
         /// <summary>Counts a skipped CWP objective that carries a crew-list label.</summary>
         private static void CountSkip(AIObjective objective)

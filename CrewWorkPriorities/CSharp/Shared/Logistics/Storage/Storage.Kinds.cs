@@ -8,7 +8,7 @@ namespace CrewWorkPriorities
     /// <summary>Which kind of stock an item is (the storage plan's key), the zone of each kind, and their names.</summary>
     internal static partial class Storage
     {
-        private static readonly Dictionary<ItemPrefab, StoreKind> itemKinds = new Dictionary<ItemPrefab, StoreKind>();
+        private static Dictionary<ItemPrefab, StoreKind> itemKinds => Mine.itemKinds;
         private static readonly string[] KindIds =
             { "medicine", "medicaldevice", "diving", "reactorfuel", "battery", "weapon", "ammo", "explosive", "tool", "weldingfuel", "material", "salvage", "food", "parts", "other" };
         private static readonly string[] KindNames =

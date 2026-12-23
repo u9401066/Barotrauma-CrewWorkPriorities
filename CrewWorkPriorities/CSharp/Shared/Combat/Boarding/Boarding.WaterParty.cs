@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
             /// <summary>Scratch: the players up out there this second.</summary>
             private static readonly List<Character> awake = new List<Character>();
             /// <summary>The members of each party of two or more, by member id (this tick): the first one carries the offers.</summary>
-            private static readonly Dictionary<int, List<Character>> parties = new Dictionary<int, List<Character>>();
+            private static Dictionary<int, List<Character>> parties => Mine.parties;
 
             /// <summary>The party this charge belongs to, the one who carries the offers first (null: he is alone).</summary>
             private static List<Character> PartyOf(Character c) => c != null && parties.TryGetValue(c.ID, out var party) ? party : null;

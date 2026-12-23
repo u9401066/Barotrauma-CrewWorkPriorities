@@ -32,11 +32,11 @@ namespace CrewWorkPriorities
             public double Until;
         }
 
-        private static readonly Dictionary<Item, Left> expected = new Dictionary<Item, Left>();
+        private static Dictionary<Item, Left> expected => Mine.expected;
         /// <summary>When medicine was first seen in a machine's output.</summary>
-        private static readonly Dictionary<Item, double> sitting = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> sitting => Mine.sitting;
         /// <summary>Not tried again before then (the trip failed, or the medic's pockets are full).</summary>
-        private static readonly Dictionary<Item, double> leftAlone = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> leftAlone => Mine.leftAlone;
 
         private static void ResetCollect()
         {

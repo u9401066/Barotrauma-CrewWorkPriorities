@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         private const double ReportEvery = 10.0;
 
         /// <summary>The report items' last answers and until when they hold.</summary>
-        private static readonly Dictionary<(RecoveryItemKind, int), (double Until, ItemProbe Probe)> reports = new Dictionary<(RecoveryItemKind, int), (double, ItemProbe)>();
+        private static Dictionary<(RecoveryItemKind, int), (double Until, ItemProbe Probe)> reports => Mine.reports;
 
         /// <summary>
         /// The items of one incident's checklist (§3.2 table): Breach and Fire by hull, EnemyVessel by sub;

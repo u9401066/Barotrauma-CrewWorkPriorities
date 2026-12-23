@@ -45,9 +45,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The jobs made so far by item id.</summary>
-        private static readonly BoardJobs.JobCache<Back> backs = new BoardJobs.JobCache<Back>();
+        private static BoardJobs.JobCache<Back> backs => Mine.backs;
         /// <summary>The candidates of the last scan (reused).</summary>
-        private static readonly List<Back> offered = new List<Back>();
+        private static List<Back> offered => Mine.offered;
 
         /// <summary>
         /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt;): the things of the other home place as board jobs while

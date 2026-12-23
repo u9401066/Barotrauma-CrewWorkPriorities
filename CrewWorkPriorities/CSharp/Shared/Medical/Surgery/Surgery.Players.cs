@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Each player's console state (at most one line a minute each).</summary>
-        private static readonly Dictionary<Character, PlayerNote> playerNotes = new Dictionary<Character, PlayerNote>();
+        private static Dictionary<Character, PlayerNote> playerNotes => Mine.playerNotes;
         /// <summary>How often a player's "not operated on" reason may reach the console (seconds).</summary>
         private const double PlayerNoteEvery = 60.0;
 

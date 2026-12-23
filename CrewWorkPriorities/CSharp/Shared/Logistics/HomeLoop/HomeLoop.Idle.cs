@@ -23,9 +23,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The bots' cleanup samples (at home only).</summary>
-        private static readonly Dictionary<Character, Spin> spins = new Dictionary<Character, Spin>();
+        private static Dictionary<Character, Spin> spins => Mine.spins;
         /// <summary>Since when each managed bot's current objective has been idle-like this stay (no entry: busy).</summary>
-        private static readonly Dictionary<Character, double> idleSince = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> idleSince => Mine.idleSince;
 
         /// <summary>
         /// While docked, an objective that only looks busy (vanilla's cleanup spinning on refused items) counts as idle for

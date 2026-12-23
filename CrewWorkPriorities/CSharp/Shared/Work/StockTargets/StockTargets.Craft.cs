@@ -19,9 +19,9 @@ namespace CrewWorkPriorities
         private const float SkillLine = 0.5f;
 
         /// <summary>What the short life-critical targets' batches need, per material, never more than there is (Reserved).</summary>
-        private static readonly Dictionary<Identifier, int> lifeReserve = new Dictionary<Identifier, int>();
+        private static Dictionary<Identifier, int> lifeReserve => Mine.lifeReserve;
         /// <summary>The last count's planning pass (the craft jobs and the players' orders use it).</summary>
-        private static Pass craftPass;
+        private static ref Pass craftPass => ref Mine.craftPass;
 
         /// <summary>One look at what may be crafted now: our fabricators, the bots at home, the materials they may use, the kit's floors.</summary>
         private sealed class Pass

@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The per-identifier slots of one pick (reused; picks don't nest).</summary>
-        private static Slots[] picked = new Slots[8];
+        private static ref Slots[] picked => ref Mine.picked;
 
         /// <summary>
         /// The CPR runner's pick (2.21.0 g2; 2.22.10.1 bringacross): on the patient's side the nearest copy of any of

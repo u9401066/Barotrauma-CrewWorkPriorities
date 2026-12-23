@@ -15,7 +15,7 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>Vanilla's firing position rating asked for our own submarine, a turret at a time.</summary>
-    internal static class FiringSpot
+    internal static partial class FiringSpot
     {
         /// <summary>An answer is kept this long (s); vanilla rates its own once a minute.</summary>
         private const double KeptFor = 60.0;
@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
             public Vector2? Best;
         }
 
-        private static readonly Dictionary<int, Rating> ratings = new Dictionary<int, Rating>();
+        private static Dictionary<int, Rating> ratings => Mine.ratings;
 
         /// <summary>Round start.</summary>
         internal static void Reset() => ratings.Clear();

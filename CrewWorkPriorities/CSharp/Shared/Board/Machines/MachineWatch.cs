@@ -36,10 +36,10 @@ namespace CrewWorkPriorities
     /// monitor asks which runs are past their timeout, the self check which specs don't validate, and the round start
     /// forgets every run (<see cref="ResetAll"/>, from DomainHost's round reset).
     /// </summary>
-    internal static class MachineWatch
+    internal static partial class MachineWatch
     {
         /// <summary>The registered machines (no field initializer: a feature's static tracker may register before this file's statics run).</summary>
-        private static List<ITracked> all;
+        private static ref List<ITracked> all => ref Lasting.all;
 
         /// <summary>Every registered machine.</summary>
         public static IReadOnlyList<ITracked> All => (IReadOnlyList<ITracked>)all ?? System.Array.Empty<ITracked>();

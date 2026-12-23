@@ -15,11 +15,11 @@ namespace CrewWorkPriorities
     {
         /// <summary>At most this many due items are tried in one look (each asks for a free bot).</summary>
         private const int BackTries = 3;
-        private static double nextBack;
+        private static ref double nextBack => ref Mine.nextBack;
         /// <summary>Since when each lent item has been due back (seen by the looks; the smoke check's "overdue").</summary>
-        private static readonly Dictionary<Item, double> dueSince = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> dueSince => Mine.dueSince;
         /// <summary>Why the last look didn't start a trip for each due item.</summary>
-        private static readonly Dictionary<Item, string> backWhy = new Dictionary<Item, string>();
+        private static Dictionary<Item, string> backWhy => Mine.backWhy;
 
         private static void ResetBack()
         {

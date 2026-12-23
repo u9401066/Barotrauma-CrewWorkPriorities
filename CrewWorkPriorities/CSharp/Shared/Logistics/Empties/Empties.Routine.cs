@@ -41,8 +41,8 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static Pass pass;
-        private static int passes;
+        private static ref Pass pass => ref Mine.pass;
+        private static ref int passes => ref Mine.passes;
 
         private static void ResetPass()
         {

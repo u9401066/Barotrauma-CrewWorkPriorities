@@ -28,8 +28,8 @@ namespace CrewWorkPriorities
         private const float HatchRange = 500f;
         /// <summary>How often the rule is asked for one bot (vanilla looked twice a second too).</summary>
         private const double LookInterval = 0.5;
-        private static readonly Dictionary<Character, double> lastFight = new Dictionary<Character, double>();
-        private static int kept;
+        private static Dictionary<Character, double> lastFight => Mine.lastFight;
+        private static ref int kept => ref Mine.kept;
         /// <summary>Tests only: off, as vanilla.</summary>
         internal static bool Gate = true;
 

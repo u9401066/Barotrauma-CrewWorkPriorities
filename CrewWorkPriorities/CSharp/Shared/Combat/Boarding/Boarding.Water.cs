@@ -33,42 +33,42 @@ namespace CrewWorkPriorities
             private const double HoldNeed = 10.0;
 
             /// <summary>The cached threats this second.</summary>
-            private static readonly List<Character> threats = new List<Character>();
+            private static List<Character> threats => Mine.threats;
             /// <summary>Each threat's weight in armed humans × BoardThreat (§3.1 Stake).</summary>
-            private static float[] weight = new float[16];
+            private static ref float[] weight => ref Mine.weight;
             /// <summary>Each threat's outside danger (§3.1 W3: CombatStrength / 5000, or WaterHumanDanger).</summary>
-            private static float[] danger = new float[16];
+            private static ref float[] danger => ref Mine.danger;
             /// <summary>Each threat's world position at the cache's build.</summary>
-            private static Vector2[] where = new Vector2[16];
+            private static ref Vector2[] where => ref Mine.where;
             /// <summary>Each threat's room (null in the water).</summary>
-            private static Hull[] hullOf = new Hull[16];
+            private static ref Hull[] hullOf => ref Mine.hullOf;
             /// <summary>The HazardMap query each threat was last counted in (each counts once per appraisal).</summary>
-            private static int[] counted = new int[16];
+            private static ref int[] counted => ref Mine.counted;
             /// <summary>The three threats nearest the charge being read (indices into the cache; -1 none).</summary>
-            private static readonly int[] nearest = new int[3];
+            private static int[] nearest => Mine.nearest;
             /// <summary>The distances² of <see cref="nearest"/>.</summary>
-            private static readonly float[] nearestD = new float[3];
+            private static float[] nearestD => Mine.nearestD;
             /// <summary>Scratch: the water covers the sweep drops this tick.</summary>
             private static readonly List<int> drop = new List<int>();
             /// <summary>The water publisher's tick counter.</summary>
-            private static long waterTick;
+            private static ref long waterTick => ref Mine.waterTick;
             /// <summary>The publisher was live at the last tick.</summary>
-            private static bool wasLive;
+            private static ref bool wasLive => ref Mine.wasLive;
             /// <summary>The perf slot (§11: ≤ 0.3 ms a second with ≤ 15 crew and ≤ 80 characters).</summary>
             private static readonly Perf.Slot perf = Perf.Own("開放水域");
 
             /// <summary>Game seconds of the last tick while waterparty was on (the self-check asks that it runs).</summary>
-            internal static double LastTick { get; private set; } = double.NaN;
+            internal static double LastTick { get => Mine.LastTick; private set => Mine.LastTick = value; }
             /// <summary>Game seconds the publisher last went live this round (NaN: not yet; the self-check's old-rule sorties).</summary>
-            internal static double LiveSince { get; private set; } = double.NaN;
+            internal static double LiveSince { get => Mine.LiveSince; private set => Mine.LiveSince = value; }
             /// <summary>Charges someone was granted to this round (the round line's 有人去).</summary>
-            public static int Covered { get; private set; }
+            public static int Covered { get => Mine.Covered; private set => Mine.Covered = value; }
             /// <summary>Water offers that went dead-letter this round (死信), one per spell.</summary>
-            public static int DeadLetters { get; private set; }
+            public static int DeadLetters { get => Mine.DeadLetters; private set => Mine.DeadLetters = value; }
             /// <summary>Disagreements of the old HelpRule shadow with the board this round (舊規則不同; Escort.ShadowHelp adds them through <see cref="NoteDiff"/>).</summary>
-            public static int Diff { get; private set; }
+            public static int Diff { get => Mine.Diff; private set => Mine.Diff = value; }
             /// <summary>Spells of a charge needing help this round (the round line's 求援 N).</summary>
-            internal static int Requests { get; private set; }
+            internal static int Requests { get => Mine.Requests; private set => Mine.Requests = value; }
 
             /// <summary>
             /// The water offers are published (W1): the board on for the Boarding kind, on the server. Escort.Reinforce skips

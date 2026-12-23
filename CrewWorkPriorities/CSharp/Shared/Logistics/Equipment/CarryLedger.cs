@@ -100,8 +100,9 @@ namespace CrewWorkPriorities
             public readonly List<CarryClaim> Claims = new List<CarryClaim>();
         }
 
-        private static readonly Dictionary<Item, Entry> entries = new Dictionary<Item, Entry>();
-        private static int recorded, claimed;
+        private static Dictionary<Item, Entry> entries => Lasting.entries;
+        private static ref int recorded => ref Mine.recorded;
+        private static ref int claimed => ref Mine.claimed;
 
         /// <summary>Forgets the round (from Tidy's reset).</summary>
         internal static void Reset()

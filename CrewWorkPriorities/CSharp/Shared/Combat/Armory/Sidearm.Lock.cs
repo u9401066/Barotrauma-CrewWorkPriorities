@@ -26,9 +26,9 @@ namespace CrewWorkPriorities
 
         private const double ReviewInterval = 10.0;
         private const int StreakNeeded = 2;
-        private static readonly Dictionary<Character, Locked> locks = new Dictionary<Character, Locked>();
-        private static readonly Dictionary<Character, double> nextReview = new Dictionary<Character, double>();
-        private static int switches;
+        private static Dictionary<Character, Locked> locks => Mine.locks;
+        private static Dictionary<Character, double> nextReview => Mine.nextReview;
+        private static ref int switches => ref Mine.switches;
 
         private static void ResetLocks()
         {

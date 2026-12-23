@@ -38,10 +38,10 @@ namespace CrewWorkPriorities
             public double Until;
         }
 
-        private static readonly Dictionary<Character, List<Block>> blocks = new Dictionary<Character, List<Block>>();
-        private static readonly Dictionary<Character, AIObjectiveBreach> breaches = new Dictionary<Character, AIObjectiveBreach>();
-        private static readonly Dictionary<Character, double> cooldowns = new Dictionary<Character, double>();
-        private static readonly Dictionary<Hull, bool> walkable = new Dictionary<Hull, bool>();
+        private static Dictionary<Character, List<Block>> blocks => Mine.blocks;
+        private static Dictionary<Character, AIObjectiveBreach> breaches => Mine.breaches;
+        private static Dictionary<Character, double> cooldowns => Mine.cooldowns;
+        private static Dictionary<Hull, bool> walkable => Mine.walkable;
 
         public static void Reset()
         {

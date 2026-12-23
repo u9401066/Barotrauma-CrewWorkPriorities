@@ -24,17 +24,17 @@ namespace CrewWorkPriorities
         private const double IdleAfterEmptyGrant = 30.0;
 
         /// <summary>The last ten-second look found work for the normal job.</summary>
-        private static bool normalWanted;
+        private static ref bool normalWanted => ref Mine.normalWanted;
         /// <summary>Some of that work is a patient's medicine now (a medic standing by or on its round may take it).</summary>
-        private static bool normalPatient;
+        private static ref bool normalPatient => ref Mine.normalPatient;
         /// <summary>The most urgent medicine's recipe (the appraisal's batch time; null: only something to take out).</summary>
-        private static FabricationRecipe normalRecipe;
+        private static ref FabricationRecipe normalRecipe => ref Mine.normalRecipe;
         /// <summary>The fabricators of the last look (the grant uses them).</summary>
-        private static List<Fabricator> boardFabs;
+        private static ref List<Fabricator> boardFabs => ref Mine.boardFabs;
         /// <summary>The deconstructors of the last look.</summary>
-        private static List<Deconstructor> boardDecons;
+        private static ref List<Deconstructor> boardDecons => ref Mine.boardDecons;
         /// <summary>The normal job is not offered before this (a grant found nothing to start).</summary>
-        private static double idleUntil;
+        private static ref double idleUntil => ref Mine.idleUntil;
 
         /// <summary>Once a second from the board jobs' sources: the normal job while it is wanted and quiet, and the crisis jobs.</summary>
         internal static void Publish(double now)

@@ -56,11 +56,13 @@ namespace CrewWorkPriorities
         /// cut item 5): the table is read by six files (the restock, the round and its jobs, the home backlog, the pause that
         /// puts the jobs back) and the overhaul's 2.22.8 board path has no round played yet.
         /// </summary>
-        private static readonly Dictionary<Character, Job> overhauls = new Dictionary<Character, Job>();
-        private static readonly Dictionary<Item, double> overhaulSkip = new Dictionary<Item, double>();
-        private static double nextOverhaulScan;
-        private static int overhauled, overhaulDropped;
-        private static string lastOverhaul, overhaulPaused;
+        private static Dictionary<Character, Job> overhauls => Mine.overhauls;
+        private static Dictionary<Item, double> overhaulSkip => Mine.overhaulSkip;
+        private static ref double nextOverhaulScan => ref Mine.nextOverhaulScan;
+        private static ref int overhauled => ref Mine.overhauled;
+        private static ref int overhaulDropped => ref Mine.overhaulDropped;
+        private static ref string lastOverhaul => ref Mine.lastOverhaul;
+        private static ref string overhaulPaused => ref Mine.overhaulPaused;
 
         private static void ResetOverhaul()
         {

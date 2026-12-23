@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     internal static partial class Recharge
     {
         /// <summary>The fresh-cell search's candidates (reused; ItemScan.Candidates clears it).</summary>
-        private static readonly List<Item> freshScratch = new List<Item>();
+        private static List<Item> freshScratch => Mine.freshScratch;
 
         /// <summary>Peace for the swaps: no fight and no damage control (outside it only a medic's own medical gear).</summary>
         private static bool Peace() => WorldState.Holds(Cond.Peace) && !DamageControl.Active;

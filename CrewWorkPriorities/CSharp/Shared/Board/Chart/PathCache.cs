@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
         /// True while the cache runs a vanilla path search: CWP's node-penalty postfixes must then have no side effect (no line,
         /// no count, no memory).
         /// </summary>
-        public static bool Querying { get; private set; }
+        public static bool Querying { get => Mine.Querying; private set => Mine.Querying = value; }
 
         /// <summary>A traveller without a suit (vanilla's path finder avoids flooded and crushing rooms and the outside for it).</summary>
         private const byte Plain = 0;
@@ -72,20 +72,25 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The routes by (from, to, class).</summary>
-        private static readonly Dictionary<(int, int, byte), Route> routes = new Dictionary<(int, int, byte), Route>();
+        private static Dictionary<(int, int, byte), Route> routes => Mine.routes;
         /// <summary>Requests for Life and Ship work (searched first).</summary>
-        private static readonly LinkedList<(int, int, byte)> urgent = new LinkedList<(int, int, byte)>();
+        private static LinkedList<(int, int, byte)> urgent => Mine.urgent;
         /// <summary>The other requests.</summary>
-        private static readonly LinkedList<(int, int, byte)> normal = new LinkedList<(int, int, byte)>();
+        private static LinkedList<(int, int, byte)> normal => Mine.normal;
         /// <summary>Every request waiting.</summary>
-        private static readonly HashSet<(int, int, byte)> queued = new HashSet<(int, int, byte)>();
+        private static HashSet<(int, int, byte)> queued => Mine.queued;
         /// <summary>Per bot this frame: its class and its walking and running speeds (px/s).</summary>
-        private static readonly Dictionary<int, (double At, byte Class, float Walk, float Run)> travellers = new Dictionary<int, (double, byte, float, float)>();
+        private static Dictionary<int, (double At, byte Class, float Walk, float Run)> travellers => Mine.travellers;
 
         /// <summary>Queries this round, answered from a route, searches made, unreachable answers, searches that failed.</summary>
-        private static int queries, hits, searches, unreachable, failed;
+        private static ref int queries => ref Mine.queries;
+        private static ref int hits => ref Mine.hits;
+        private static ref int searches => ref Mine.searches;
+        private static ref int unreachable => ref Mine.unreachable;
+        private static ref int failed => ref Mine.failed;
         /// <summary>The searches' total and longest milliseconds.</summary>
-        private static double searchMs, maxSearchMs;
+        private static ref double searchMs => ref Mine.searchMs;
+        private static ref double maxSearchMs => ref Mine.maxSearchMs;
 
         /// <summary>
         /// Seconds from <paramref name="bot"/> to the room <paramref name="toHull"/> by a cached vanilla route: the straight leg

@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
     /// 狀態鏡像 (2.22.5): the escort objective's phases and the reactor warden's states as validated, read-only machines, so
     /// the machine checker, the I2 monitor and cwp_board check see them like every other machine.
     /// </summary>
-    internal static class Mirrors
+    internal static partial class Mirrors
     {
         /// <summary>How often the sweep looks for runs whose objective vanilla dropped (seconds).</summary>
         private const double SweepEvery = 1.0;
@@ -32,25 +32,25 @@ namespace CrewWorkPriorities
         private const int WardenMachine = 1;
 
         /// <summary>The escort runs, by bot id (built on first use).</summary>
-        private static Tracked<EscortStep, EscortStepEvent> escort;
+        private static ref Tracked<EscortStep, EscortStepEvent> escort => ref Lasting.escort;
         /// <summary>The warden runs, by bot id (built on first use).</summary>
-        private static Tracked<WardenStep, WardenStepEvent> warden;
+        private static ref Tracked<WardenStep, WardenStepEvent> warden => ref Lasting.warden;
         /// <summary>The objective each escort run follows, by bot id.</summary>
-        private static readonly Dictionary<int, AIObjective> escortOf = new Dictionary<int, AIObjective>();
+        private static Dictionary<int, AIObjective> escortOf => Mine.escortOf;
         /// <summary>The objective each warden run follows, by bot id.</summary>
-        private static readonly Dictionary<int, AIObjective> wardenOf = new Dictionary<int, AIObjective>();
+        private static Dictionary<int, AIObjective> wardenOf => Mine.wardenOf;
         /// <summary>The (machine, from, to) moves already reported illegal this round (machine × 64 + from × 8 + to).</summary>
-        private static readonly HashSet<int> illegalSaid = new HashSet<int>();
+        private static HashSet<int> illegalSaid => Mine.illegalSaid;
         /// <summary>The sweep's scratch list of runs to end (reused).</summary>
         private static readonly List<int> gone = new List<int>();
         /// <summary>The sweep's next time (Cadence).</summary>
-        private static double nextSweep;
+        private static ref double nextSweep => ref Mine.nextSweep;
 
         /// <summary>Writes this round the table did not allow (both mirrors).</summary>
-        public static int Illegal { get; private set; }
+        public static int Illegal { get => Mine.Illegal; private set => Mine.Illegal = value; }
 
         /// <summary>2.22.5 review (wraps-2): the most runs past their state's horizon at one sweep this round (both mirrors).</summary>
-        public static int LateMost { get; private set; }
+        public static int LateMost { get => Mine.LateMost; private set => Mine.LateMost = value; }
 
         /// <summary>The escort mirror (null until the first escort write).</summary>
         internal static Tracked<EscortStep, EscortStepEvent> EscortRuns => escort;

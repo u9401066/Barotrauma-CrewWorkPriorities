@@ -69,21 +69,21 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The live holds per player.</summary>
-        private static readonly Dictionary<Character, Hold> holds = new Dictionary<Character, Hold>();
+        private static Dictionary<Character, Hold> holds => Mine.holds;
         /// <summary>Players whose hold ended this pass (scratch).</summary>
-        private static readonly List<Character> ended = new List<Character>();
+        private static List<Character> ended => Mine.ended;
         /// <summary>A controller item's turret (null cached too), built once per round per controller.</summary>
-        private static readonly Dictionary<Item, Item> turrets = new Dictionary<Item, Item>();
+        private static Dictionary<Item, Item> turrets => Mine.turrets;
         /// <summary>2.22.1 fabseen: a controller item's operated turret, lights left out (null cached too).</summary>
-        private static readonly Dictionary<Item, Item> operated = new Dictionary<Item, Item>();
+        private static Dictionary<Item, Item> operated => Mine.operated;
         /// <summary>Vanilla's searchlight tag.</summary>
         private static readonly Identifier SearchlightTag = "searchlight".ToIdentifier();
         /// <summary>A turret reloading this long (seconds) never fires: a light (the searchlight's 999999999).</summary>
         private const float LightReload = 100000f;
         /// <summary>Last time each journal line was written.</summary>
-        private static readonly Dictionary<string, double> notes = new Dictionary<string, double>();
+        private static Dictionary<string, double> notes => Mine.notes;
         /// <summary>Game seconds of the last read.</summary>
-        private static double refreshedAt = double.NegativeInfinity;
+        private static ref double refreshedAt => ref Mine.refreshedAt;
 
         /// <summary>Re-reads every player (Roster.Refresh, from the board's 1 Hz tick; on demand when stale).</summary>
         public static void Refresh()

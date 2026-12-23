@@ -16,10 +16,10 @@ namespace CrewWorkPriorities
         private const double IncomingTimeout = 90.0;
 
         /// <summary>The next watcher on the way to its turret while the old one keeps the watch (null: no handover under way).</summary>
-        private static Character incoming;
-        private static AIObjectiveOperateItem incomingWatch;
-        private static Gun incomingGun;
-        private static double incomingSince;
+        private static ref Character incoming => ref Mine.incoming;
+        private static ref AIObjectiveOperateItem incomingWatch => ref Mine.incomingWatch;
+        private static ref Gun incomingGun => ref Mine.incomingGun;
+        private static ref double incomingSince => ref Mine.incomingSince;
 
         private static void ResetHandover()
         {

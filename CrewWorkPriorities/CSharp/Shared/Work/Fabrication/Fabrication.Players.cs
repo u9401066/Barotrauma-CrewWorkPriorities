@@ -26,22 +26,21 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Outputs of a player's run (or made for a player's order), with the game second they came out.</summary>
-        private static readonly Dictionary<Item, double> playerMade = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> playerMade => Mine.playerMade;
         /// <summary>2.22.1: the player each of those outputs is for (who ran the machine, or whose order it was).</summary>
-        private static readonly Dictionary<Item, Character> madeFor = new Dictionary<Item, Character>();
+        private static Dictionary<Item, Character> madeFor => Mine.madeFor;
         /// <summary>Our handler on each fabricator's OnItemFabricated (removed again at the round's reset).</summary>
-        private static readonly Dictionary<Fabricator, Action<Item, Character>> listening = new Dictionary<Fabricator, Action<Item, Character>>();
+        private static Dictionary<Fabricator, Action<Item, Character>> listening => Mine.listening;
         /// <summary>Deconstructors a human player switched on: who, what lay in the output before, when last seen running.</summary>
-        private static readonly Dictionary<Deconstructor, (Character Player, HashSet<Item> Before, double Last)> playerRuns =
-            new Dictionary<Deconstructor, (Character, HashSet<Item>, double)>();
+        private static Dictionary<Deconstructor, (Character Player, HashSet<Item> Before, double Last)> playerRuns => Mine.playerRuns;
         /// <summary>The players' orders under way, by fabricator.</summary>
-        private static readonly Dictionary<Fabricator, OrderRun> orders = new Dictionary<Fabricator, OrderRun>();
+        private static Dictionary<Fabricator, OrderRun> orders => Mine.orders;
         /// <summary>A deconstructor run's outputs are still the player's this long after it stopped (the last items spawn a frame later).</summary>
         private const double RunTail = 5.0;
         /// <summary>A player's order marks outputs this long after its run started.</summary>
         private const double OrderFor = 600.0;
         /// <summary>Game seconds of the next look at the machines (once a second).</summary>
-        private static double nextListen;
+        private static ref double nextListen => ref Mine.nextListen;
 
         /// <summary>
         /// The item came out of a run a human player started, or was made for a player's order, within &lt;HomeFixes

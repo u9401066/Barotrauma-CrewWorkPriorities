@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
         /// <summary>The quiet stock letters' key sub (WorkKind.Restock's Sub is a HomeTask, never negative).</summary>
         private const int StockLetterSub = -1;
         /// <summary>The ledger's letters this solve (reused).</summary>
-        private static readonly List<StockLetter> stockLetters = new List<StockLetter>();
+        private static List<StockLetter> stockLetters => Mine.stockLetters;
 
         /// <summary>
         /// 2.22.8 (integrator, ROADMAP §2.22.8 "From 2.22.7 (review)", ARCHITECTURE 2.22.8 stock ledger; WorkBoard.QuietPosts): an Announce ledger row

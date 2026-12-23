@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
             public readonly List<Hull> Strip = new List<Hull>();
         }
 
-        private static readonly Dictionary<Character, Spot> spots = new Dictionary<Character, Spot>();
+        private static Dictionary<Character, Spot> spots => Mine.spots;
 
         /// <summary>The flame around someone who is down first, else the one whose edge is nearest.</summary>
         private static FireSource Target(List<FireSource> flames, float from, out Character patient)

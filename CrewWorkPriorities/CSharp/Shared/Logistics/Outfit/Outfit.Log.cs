@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     internal static partial class Outfit
     {
         /// <summary>Kinds of items already logged as never considered, with the reason.</summary>
-        private static readonly HashSet<(Identifier, string)> unfitLogged = new HashSet<(Identifier, string)>();
+        private static HashSet<(Identifier, string)> unfitLogged => Mine.unfitLogged;
 
         /// <summary>A new round: everything may be logged again.</summary>
         private static void ResetLog()

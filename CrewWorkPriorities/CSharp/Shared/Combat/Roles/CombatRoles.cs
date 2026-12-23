@@ -28,12 +28,12 @@ namespace CrewWorkPriorities
         private static readonly Identifier MechanicalSkill = "mechanical".ToIdentifier();
         private static readonly Identifier ElectricalSkill = "electrical".ToIdentifier();
 
-        private static readonly Dictionary<Character, (double At, bool Yes, string Why)> frontLine = new Dictionary<Character, (double, bool, string)>();
-        private static readonly Dictionary<Character, (double At, bool Yes)> armed = new Dictionary<Character, (double, bool)>();
-        private static readonly Dictionary<Character, (double At, List<Character> Who)> engagers = new Dictionary<Character, (double, List<Character>)>();
-        private static readonly Dictionary<(Character, Character), (double At, bool Sees)> sight = new Dictionary<(Character, Character), (double, bool)>();
-        private static (double At, Character Who) security = (double.NegativeInfinity, null);
-        private static (double At, int Rank) lowestRank = (double.NegativeInfinity, int.MaxValue);
+        private static Dictionary<Character, (double At, bool Yes, string Why)> frontLine => Mine.frontLine;
+        private static Dictionary<Character, (double At, bool Yes)> armed => Mine.armed;
+        private static Dictionary<Character, (double At, List<Character> Who)> engagers => Mine.engagers;
+        private static Dictionary<(Character, Character), (double At, bool Sees)> sight => Mine.sight;
+        private static ref (double At, Character Who) security => ref Mine.security;
+        private static ref (double At, int Rank) lowestRank => ref Mine.lowestRank;
 
         /// <summary>Round start (called by the close combat's reset): forgets every cache.</summary>
         internal static void Reset()

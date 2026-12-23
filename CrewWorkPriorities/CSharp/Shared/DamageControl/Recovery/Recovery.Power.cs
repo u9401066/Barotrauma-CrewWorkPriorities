@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
         private const int MaxSpells = 32;
 
         /// <summary>The blackout spells: start and end (NaN: still on).</summary>
-        private static readonly List<(double Start, double End)> spells = new List<(double, double)>();
+        private static List<(double Start, double End)> spells => Mine.spells;
 
         /// <summary>Once a second: a starved important load starts or extends a spell, none ends it; old spells are dropped.</summary>
         private static void WatchPower(double now)

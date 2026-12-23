@@ -48,9 +48,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The batteries looked at by key item.</summary>
-        private static readonly Dictionary<Item, Charge> charges = new Dictionary<Item, Charge>();
+        private static Dictionary<Item, Charge> charges => Mine.charges;
         /// <summary>Charge jobs published this second, granted and finished this round.</summary>
-        private static int chargeLive, chargeGrants, chargeDone;
+        private static ref int chargeLive => ref Mine.chargeLive;
+        private static ref int chargeGrants => ref Mine.chargeGrants;
+        private static ref int chargeDone => ref Mine.chargeDone;
 
         /// <summary>PowerFeed acts: &lt;ShipFixes powerfeed&gt; on, CWP on, the server (the starved diagnosis needs &lt;ShipFixes starvedwhy&gt;).</summary>
         internal static bool On => Fixes.ShipPowerFeed.On && Config.Enabled && Config.IsAuthority;
@@ -59,7 +61,7 @@ namespace CrewWorkPriorities
         internal static int ChargeJobs => chargeLive;
 
         /// <summary>The round the state belongs to (WorldState.RoundStart when it was started).</summary>
-        private static double roundOf = double.NaN;
+        private static ref double roundOf => ref Mine.roundOf;
 
         /// <summary>Publishes this second's repair jobs and battery charge jobs (a BoardJobs source).</summary>
         internal static void Batteries(double now)

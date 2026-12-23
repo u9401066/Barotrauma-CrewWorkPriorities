@@ -28,11 +28,11 @@ namespace CrewWorkPriorities
         private const float CalmTellGap = 8f;
 
         /// <summary>When each player was last told something.</summary>
-        private static readonly Dictionary<Character, double> toldAt = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> toldAt => Mine.toldAt;
         /// <summary>Lines said to single players this round by what they are about, those the gap or a fight held back, and the most in one minute.</summary>
-        private static readonly int[] told = new int[3];
-        private static readonly Queue<double> toldTimes = new Queue<double>();
-        private static int toldMost;
+        private static int[] told => Mine.told;
+        private static Queue<double> toldTimes => Mine.toldTimes;
+        private static ref int toldMost => ref Mine.toldMost;
 
         /// <summary>
         /// Says <paramref name="text"/> (with his name in it) to <paramref name="player"/> alone. True: said; false: it may not

@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
 
         // ---------------------------------------------------------------- the bot
 
-        private static readonly Dictionary<Character, (double At, float K)> burnFactors = new Dictionary<Character, (double, float)>();
+        private static Dictionary<Character, (double At, float K)> burnFactors => Mine.burnFactors;
 
         /// <summary>
         /// The share of a burn that gets through what the bot wears: each limb multiplies every burn modifier of its own
@@ -184,8 +184,8 @@ namespace CrewWorkPriorities
             public int Count;
         }
 
-        private static Spray spray;
-        private static double sprayAt = double.NegativeInfinity;
+        private static ref Spray spray => ref Mine.spray;
+        private static ref double sprayAt => ref Mine.sprayAt;
 
         internal static Spray Extinguishing()
         {

@@ -44,9 +44,9 @@ namespace CrewWorkPriorities
         /// <summary>A threat nearer to the hull than this (px) follows the sub: moving it is no help; and a move longer than this is no request.</summary>
         private const float AtTheHull = 800f, LongMove = 6000f, ShortMove = 300f;
 
-        private static bool atStations;
-        private static double unreachedSince = double.NaN;
-        private static Character unreached;
+        private static ref bool atStations => ref Mine.atStations;
+        private static ref double unreachedSince => ref Mine.unreachedSince;
+        private static ref Character unreached => ref Mine.unreached;
 
         /// <summary>Battle stations are up as of the last update.</summary>
         internal static bool AtStations => atStations;

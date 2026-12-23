@@ -17,9 +17,9 @@ namespace CrewWorkPriorities
             _ => 60.0,
         };
 
-        private static readonly Dictionary<(int, MindAct, WorkKey), double> voiced = new Dictionary<(int, MindAct, WorkKey), double>();
+        private static Dictionary<(int, MindAct, WorkKey), double> voiced => Mine.voiced;
         /// <summary>When each bot last said a decline on the radio, whatever the task (one a minute: several keys don't make several lines).</summary>
-        private static readonly Dictionary<int, double> declineSaid = new Dictionary<int, double>();
+        private static Dictionary<int, double> declineSaid => Mine.declineSaid;
         /// <summary>A bot says at most one decline line in this many seconds.</summary>
         private const double DeclineLineGap = 60.0;
 

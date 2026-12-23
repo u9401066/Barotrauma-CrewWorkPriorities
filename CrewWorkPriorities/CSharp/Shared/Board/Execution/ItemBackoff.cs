@@ -12,17 +12,17 @@ namespace CrewWorkPriorities
     /// The per-item back-off (2.22.10 §3.6): an item a job failed on is left alone for a while by the same purpose (a feature's
     /// ErrandSource or WorkKind value), whoever tries next; <see cref="FailMemory"/> stays the per-bot, per-task memory.
     /// </summary>
-    internal static class ItemBackoff
+    internal static partial class ItemBackoff
     {
         /// <summary>Drop past entries at most this often (seconds).</summary>
         private const double PurgeEvery = 30.0;
 
         /// <summary>Game seconds until which an item is left alone, by (purpose, item id).</summary>
-        private static readonly Dictionary<(int, ushort), double> until = new Dictionary<(int, ushort), double>();
+        private static Dictionary<(int, ushort), double> until => Mine.until;
         /// <summary>Entries past their time (reused by the purge).</summary>
         private static readonly List<(int, ushort)> stale = new List<(int, ushort)>();
         /// <summary>Game seconds of the last purge.</summary>
-        private static double lastPurge;
+        private static ref double lastPurge => ref Mine.lastPurge;
 
         /// <summary>
         /// A job of <paramref name="purpose"/> on <paramref name="item"/> ended with <paramref name="cause"/> at

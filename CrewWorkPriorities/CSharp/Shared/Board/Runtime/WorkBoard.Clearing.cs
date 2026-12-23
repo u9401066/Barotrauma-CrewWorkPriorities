@@ -16,32 +16,32 @@ namespace CrewWorkPriorities
         public const double DeclineVoiceGap = 120.0;
 
         /// <summary>The live offers of board-solved kinds that are on or in shadow (this tick).</summary>
-        private static readonly List<WorkOffer> boardOffers = new List<WorkOffer>();
+        private static List<WorkOffer> boardOffers => Mine.boardOffers;
         /// <summary>Every live unblocked offer (the sequencer's input).</summary>
-        private static readonly List<WorkOffer> allOffers = new List<WorkOffer>();
+        private static List<WorkOffer> allOffers => Mine.allOffers;
         /// <summary>The bids handed to the clearing house (board-solved only).</summary>
-        private static readonly List<BidRow> boardBids = new List<BidRow>();
+        private static List<BidRow> boardBids => Mine.boardBids;
         /// <summary>The live leases as rows (this tick).</summary>
-        private static readonly List<LeaseRow> leaseRows = new List<LeaseRow>();
+        private static List<LeaseRow> leaseRows => Mine.leaseRows;
         /// <summary>The bots that pass an offer's free test (reused).</summary>
-        private static readonly List<Character> candidates = new List<Character>();
+        private static List<Character> candidates => Mine.candidates;
         /// <summary>The finite bidders of one offer with their neutral bid and personal term (reused).</summary>
-        private static readonly List<(Character Bot, float Neutral, float Personal)> rowsNow = new List<(Character, float, float)>();
+        private static List<(Character Bot, float Neutral, float Personal)> rowsNow => Mine.rowsNow;
         /// <summary>Each bidder's verdict on each task (this tick), voiced when it wins.</summary>
-        private static readonly Dictionary<(int, WorkKey), MindVerdict> verdicts = new Dictionary<(int, WorkKey), MindVerdict>();
+        private static Dictionary<(int, WorkKey), MindVerdict> verdicts => Mine.verdicts;
         /// <summary>
         /// The bidders of an unheld task the board decides that were asked only dry (a bidder above them took it), with the
         /// alternatives they were asked with (this tick): one the plan picks anyway is asked for real at its grant.
         /// </summary>
-        private static readonly Dictionary<(int, WorkKey), int> askedDry = new Dictionary<(int, WorkKey), int>();
+        private static Dictionary<(int, WorkKey), int> askedDry => Mine.askedDry;
         /// <summary>Each bidder's seconds to each task (this tick), for the lines.</summary>
-        private static readonly Dictionary<(int, WorkKey), float> secondsTo = new Dictionary<(int, WorkKey), float>();
+        private static Dictionary<(int, WorkKey), float> secondsTo => Mine.secondsTo;
         /// <summary>When each bot last voiced its decline of each task.</summary>
-        private static readonly Dictionary<(int, WorkKey), double> declineSaid = new Dictionary<(int, WorkKey), double>();
+        private static Dictionary<(int, WorkKey), double> declineSaid => Mine.declineSaid;
         /// <summary>Who the shadow line last named for each key.</summary>
-        private static readonly Dictionary<WorkKey, int> shadowSaid = new Dictionary<WorkKey, int>();
+        private static Dictionary<WorkKey, int> shadowSaid => Mine.shadowSaid;
         /// <summary>Since when every feasible bidder has declined each key (the clearing house's floor clock, kept between solves).</summary>
-        private static readonly Dictionary<WorkKey, double> declinedSince = new Dictionary<WorkKey, double>();
+        private static Dictionary<WorkKey, double> declinedSince => Mine.declinedSince;
 
         /// <summary>Step 6: bids, the plan, the grants.</summary>
         private static void Clear(double now)
@@ -98,7 +98,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The layer each grant of the last solve was made in (layered solve only).</summary>
-        private static readonly Dictionary<WorkKey, Layer> grantLayers = new Dictionary<WorkKey, Layer>();
+        private static Dictionary<WorkKey, Layer> grantLayers => Mine.grantLayers;
         /// <summary>The layer of each grant of the last solve (the live check's layer order).</summary>
         internal static IReadOnlyDictionary<WorkKey, Layer> LastGrantLayers => grantLayers;
         /// <summary>
@@ -126,11 +126,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>2.22.10 (selfcheck-10): bids this round left out by <see cref="DockScope"/> (a station bot, per offer and tick).</summary>
-        internal static int DockScoped { get; private set; }
+        internal static int DockScoped { get => Mine.DockScoped; private set => Mine.DockScoped = value; }
         /// <summary>The station bots the last bidding pass left out (0: the scope did not act).</summary>
-        private static int scopedNow;
+        private static ref int scopedNow => ref Mine.scopedNow;
         /// <summary>The docked scope's F3 line was said this round (once).</summary>
-        private static bool dockScopeSaid;
+        private static ref bool dockScopeSaid => ref Mine.dockScopeSaid;
 
         /// <summary>
         /// 2.22.10 (SPEC-2.22.10 §3.8, selfcheck-10; APPROX A-10.10): while docked to our station and the ship is calm

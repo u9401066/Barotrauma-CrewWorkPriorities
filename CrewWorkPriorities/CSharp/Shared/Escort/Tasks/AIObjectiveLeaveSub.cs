@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
         public override bool ConcurrentObjectives => true;
 
         private const double LogInterval = 15.0;
-        private static readonly Dictionary<Character, (string Text, double At)> lastLog = new Dictionary<Character, (string, double)>();
+        private static Dictionary<Character, (string Text, double At)> lastLog => Mine.lastLog;
 
         internal static void ResetLog()
         {
@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
             heading.Clear();
         }
 
-        private static readonly Dictionary<Character, double> heading = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> heading => Mine.heading;
 
         /// <summary>On its way out of the sub it's in right now.</summary>
         internal static bool IsHeadingOut(Character c) => heading.TryGetValue(c, out double at) && GameClock.Now - at < 3.0;

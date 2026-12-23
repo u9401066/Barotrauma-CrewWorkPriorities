@@ -40,19 +40,20 @@ namespace CrewWorkPriorities
         private const double FreshFor = 1.5;
 
         /// <summary>This second's rows, bots first in list order, then the players.</summary>
-        private static readonly List<MemberRow> rows = new List<MemberRow>();
+        private static List<MemberRow> rows => Mine.rows;
         /// <summary>This second's managed bots.</summary>
-        private static readonly List<Character> bots = new List<Character>();
+        private static List<Character> bots => Mine.bots;
         /// <summary>This second's players (observed only).</summary>
-        private static readonly List<Character> players = new List<Character>();
+        private static List<Character> players => Mine.players;
         /// <summary>2.22.5: the row index of each of this second's bots, parallel to <see cref="bots"/> (players are in the rows between them).</summary>
-        private static readonly List<int> botRows = new List<int>();
+        private static List<int> botRows => Mine.botRows;
         /// <summary>Scratch lists for a scan when the rows are stale (reused, no allocation per call; one per caller, as one may run inside the other).</summary>
-        private static readonly List<Character> scanAlternatives = new List<Character>(), scanUntethered = new List<Character>();
+        private static List<Character> scanAlternatives => Mine.scanAlternatives;
+        private static List<Character> scanUntethered => Mine.scanUntethered;
         /// <summary>Game seconds of the last <see cref="Refresh"/> (−∞: never this round).</summary>
-        private static double refreshedAt = double.NegativeInfinity;
+        private static ref double refreshedAt => ref Mine.refreshedAt;
         /// <summary><see cref="Hands"/> as counted by the last refresh.</summary>
-        private static int handsCached;
+        private static ref int handsCached => ref Mine.handsCached;
 
         /// <summary>Rebuilds the rows (WorkBoard.Compute step 1, 1 Hz, after HomeScope's staffing; also caches Hands). PlayerWatch is re-read first.</summary>
         public static void Refresh()

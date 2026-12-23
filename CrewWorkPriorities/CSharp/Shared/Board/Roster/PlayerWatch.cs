@@ -38,13 +38,13 @@ namespace CrewWorkPriorities
         public static bool CountsInDamageControl = true;
 
         /// <summary>Some treatment by a player was reported this round (<see cref="NoteTreatment"/> is connected and ran).</summary>
-        public static bool TreatmentHooked { get; private set; }
+        public static bool TreatmentHooked { get => Mine.TreatmentHooked; private set => Mine.TreatmentHooked = value; }
 
         /// <summary>The last treatment each player applied: to whom and when (game seconds).</summary>
-        private static readonly Dictionary<Character, (Character Patient, double At)> treated = new Dictionary<Character, (Character, double)>();
+        private static Dictionary<Character, (Character Patient, double At)> treated => Mine.treated;
 
         /// <summary>2.25.2: when each player last used an item on himself.</summary>
-        private static readonly Dictionary<Character, double> selfTreated = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> selfTreated => Mine.selfTreated;
 
         /// <summary>A human player's living character (<see cref="Players.Is"/>), also one whose client left: never leased. What a player does is read of those present.</summary>
         public static bool IsHuman(Character c) => Players.Is(c);

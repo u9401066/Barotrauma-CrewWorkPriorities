@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         /// 2.22.2 review (spec-11, SPEC §3.5 row 4, report only): the round's item moves seen by the put observer, the
         /// baseline of 2.22.5's no-op guards ("物品移動 N 次/分" in the round's report).
         /// </summary>
-        internal static int Moves;
+        internal static ref int Moves => ref Mine.Moves;
 
         /// <summary>
         /// Postfix of Inventory.PutItem: a player's put into a home container (Storage), a player's gift into a bot's

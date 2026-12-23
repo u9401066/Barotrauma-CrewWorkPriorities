@@ -8,7 +8,7 @@ using System.Collections.Generic;
 namespace CrewWorkPriorities
 {
     /// <summary>The breach and fire incidents' shared reads and their player line (2.22.4).</summary>
-    internal static class HazardIncidents
+    internal static partial class HazardIncidents
     {
         /// <summary>The stake of the breach line, and of a fire line with nobody near (§9: Ship; exempt from the caps only while sinking).</summary>
         private static readonly Stake ShipWarning = new Stake(Layer.Ship, 1f, 1f, 0f);
@@ -16,15 +16,15 @@ namespace CrewWorkPriorities
         private const float LineCooldown = 60f;
 
         /// <summary>Each hull's managed bot whose current work aims at one of its outer gaps (vanilla FixLeak, with or without a lease).</summary>
-        private static readonly Dictionary<int, Character> weldAims = new Dictionary<int, Character>();
+        private static Dictionary<int, Character> weldAims => Mine.weldAims;
         /// <summary>Each hull's managed bot whose current work is its fire (vanilla ExtinguishFire).</summary>
-        private static readonly Dictionary<int, Character> fireAims = new Dictionary<int, Character>();
+        private static Dictionary<int, Character> fireAims => Mine.fireAims;
         /// <summary>Hulls where a player of the crew holds an extinguisher.</summary>
-        private static readonly HashSet<int> playerFires = new HashSet<int>();
+        private static HashSet<int> playerFires => Mine.playerFires;
         /// <summary>Scratch: the free bots of one free test.</summary>
         private static readonly List<Character> free = new List<Character>();
         /// <summary>The game second of the last read (both feeds call <see cref="Read"/>; the second one reads nothing).</summary>
-        private static double readAt = double.NaN;
+        private static ref double readAt => ref Mine.readAt;
 
         /// <summary>Round start: forgets the reads (the feeds' own memory is theirs).</summary>
         internal static void Reset()

@@ -27,7 +27,8 @@ namespace CrewWorkPriorities
         };
 
         private const double StepEvery = 1.0;
-        private static double nextStep, lastStep;
+        private static ref double nextStep => ref Mine.nextStep;
+        private static ref double lastStep => ref Mine.lastStep;
 
         public static void Reset()
         {
@@ -75,8 +76,8 @@ namespace CrewWorkPriorities
         internal static bool DockedSafe => WorldState.Docked && (WorldState.AtOutpost || WorldState.AtHome);
 
         /// <summary>The rooms of home a crew member has been in this stay (nothing is all-knowing: an overhaul looks at what was seen).</summary>
-        private static readonly HashSet<Hull> seenRooms = new HashSet<Hull>();
-        private static bool wasDocked;
+        private static HashSet<Hull> seenRooms => Mine.seenRooms;
+        private static ref bool wasDocked => ref Mine.wasDocked;
 
         /// <summary>Once a second: every room of home a crew member stands in counts as seen for this stay (forgotten on leaving).</summary>
         private static void SeeRooms()

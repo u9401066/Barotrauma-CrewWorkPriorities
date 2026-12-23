@@ -23,11 +23,11 @@ namespace CrewWorkPriorities
         /// <summary>The mechanism the D-03 lines name.</summary>
         private const string TidyMechanism = "順手整理";
         /// <summary>Each fire-team member's working extinguisher at the last look (the monitor).</summary>
-        private static readonly Dictionary<Character, Item> fireHeld = new Dictionary<Character, Item>();
+        private static Dictionary<Character, Item> fireHeld => Mine.fireHeld;
         /// <summary>Extinguishers a tidying trip set off with this round (the monitor names tidying for them).</summary>
-        private static readonly HashSet<Item> tidiedExtinguishers = new HashSet<Item>();
+        private static HashSet<Item> tidiedExtinguishers => Mine.tidiedExtinguishers;
         /// <summary>Bots whose tidying trip was called off for the fire (said once per bot per round).</summary>
-        private static readonly HashSet<Character> fireCallOffSaid = new HashSet<Character>();
+        private static HashSet<Character> fireCallOffSaid => Mine.fireCallOffSaid;
 
         /// <summary>Round start: forgets the monitor and the lines.</summary>
         private static void ResetFire()

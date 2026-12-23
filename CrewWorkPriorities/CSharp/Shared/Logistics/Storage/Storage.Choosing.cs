@@ -120,7 +120,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>When vanilla's own search was last left to (per item), and why: the hand-back is logged once a minute per item.</summary>
-        private static readonly Dictionary<Item, double> handedBack = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> handedBack => Mine.handedBack;
 
         /// <summary>
         /// Prefix of the static <see cref="HumanAIController.FindSuitableContainer(Character, Item, List{Item}, ref int, out Item)"/>

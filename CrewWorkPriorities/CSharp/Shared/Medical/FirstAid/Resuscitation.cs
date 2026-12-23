@@ -69,8 +69,9 @@ namespace CrewWorkPriorities
         /// <summary>An arrest from this strength on (Neurotrauma's own signs: <see cref="Triage.Signs"/>).</summary>
         private const float ArrestFrom = 0.5f;
         private const double Step = 1.0;
-        private static double nextUpdate;
-        private static int cprStarted, watchSaid;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int cprStarted => ref Mine.cprStarted;
+        private static ref int watchSaid => ref Mine.watchSaid;
 
         internal static void Reset()
         {

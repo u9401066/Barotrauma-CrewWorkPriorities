@@ -8,21 +8,21 @@ namespace CrewWorkPriorities
     /// <summary>The minds' clock: decay, what each bot perceives near it, the events features report, the floor watch.</summary>
     internal static partial class Minds
     {
-        private static readonly List<Character> tickBots = new List<Character>();
-        private static readonly List<Character> tickDown = new List<Character>();
-        private static readonly HashSet<int> downIds = new HashSet<int>();
+        private static List<Character> tickBots => Mine.tickBots;
+        private static List<Character> tickDown => Mine.tickDown;
+        private static HashSet<int> downIds => Mine.downIds;
         private static readonly List<Character> gone = new List<Character>();
         /// <summary>Friendly hits already appraised (victim, shooter) and when: one appraisal per pair every few seconds.</summary>
-        private static readonly Dictionary<(int, int), double> lastHit = new Dictionary<(int, int), double>();
+        private static Dictionary<(int, int), double> lastHit => Mine.lastHit;
         /// <summary>Since when every able bot has declined a task (the floor watch; the smoke check reads the worst).</summary>
-        private static readonly Dictionary<WorkKey, double> allDeclinedSince = new Dictionary<WorkKey, double>();
+        private static Dictionary<WorkKey, double> allDeclinedSince => Mine.allDeclinedSince;
         private static readonly HashSet<WorkKey> declinedKeys = new HashSet<WorkKey>();
         /// <summary>Game seconds each task was last seen held by a lease.</summary>
-        private static readonly Dictionary<WorkKey, double> heldAt = new Dictionary<WorkKey, double>();
+        private static Dictionary<WorkKey, double> heldAt => Mine.heldAt;
         private const double HitEvery = 5.0;
 
         /// <summary>The longest time this round a task stayed declined by every able bot (its label and seconds).</summary>
-        internal static (string Label, double Seconds) WorstAllDeclined;
+        internal static ref (string Label, double Seconds) WorstAllDeclined => ref Mine.WorstAllDeclined;
 
         /// <summary>One step: the strength, each bot's perception and decay, the acts waiting for a grant, the covers, the floor watch.</summary>
         private static void TickNow(double now)

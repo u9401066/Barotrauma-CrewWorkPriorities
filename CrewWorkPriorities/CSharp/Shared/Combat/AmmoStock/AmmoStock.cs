@@ -120,18 +120,21 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Boxes our batches produced, still waiting in a fabricator: collected without the usual wait.</summary>
-        private static readonly HashSet<Item> made = new HashSet<Item>();
-        private static readonly List<Kind> kinds = new List<Kind>();
-        private static readonly HashSet<Item> loaderItems = new HashSet<Item>();
-        private static readonly List<Item> empties = new List<Item>();
-        private static readonly Dictionary<Item, double> cooldown = new Dictionary<Item, double>();
-        private static readonly Dictionary<Item, double> seen = new Dictionary<Item, double>();
-        private static readonly Dictionary<Identifier, bool> takesBoxes = new Dictionary<Identifier, bool>();
-        private static Job job;
-        private static Running running;
-        private static double nextUpdate, nextMake, lastLedgerAt, lastShortNote;
-        private static string lastLedger;
-        private static bool outpostNoted;
+        private static HashSet<Item> made => Mine.made;
+        private static List<Kind> kinds => Mine.kinds;
+        private static HashSet<Item> loaderItems => Mine.loaderItems;
+        private static List<Item> empties => Mine.empties;
+        private static Dictionary<Item, double> cooldown => Mine.cooldown;
+        private static Dictionary<Item, double> seen => Mine.seen;
+        private static Dictionary<Identifier, bool> takesBoxes => Mine.takesBoxes;
+        private static ref Job job => ref Mine.job;
+        private static ref Running running => ref Mine.running;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double nextMake => ref Mine.nextMake;
+        private static ref double lastLedgerAt => ref Mine.lastLedgerAt;
+        private static ref double lastShortNote => ref Mine.lastShortNote;
+        private static ref string lastLedger => ref Mine.lastLedger;
+        private static ref bool outpostNoted => ref Mine.outpostNoted;
 
         public static void Reset()
         {

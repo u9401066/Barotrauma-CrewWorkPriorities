@@ -19,11 +19,11 @@ namespace CrewWorkPriorities
     internal static partial class CloseCombat
     {
         /// <summary>The bot whose UseWeapon is running this frame: its Use was just checked.</summary>
-        private static Character firing;
-        private static double firingAt;
+        private static ref Character firing => ref Mine.firing;
+        private static ref double firingAt => ref Mine.firingAt;
         /// <summary>The target of the checked UseWeapon (the round's record).</summary>
-        private static Character firingEnemy;
-        private static readonly Dictionary<Character, double> gateLog = new Dictionary<Character, double>();
+        private static ref Character firingEnemy => ref Mine.firingEnemy;
+        private static Dictionary<Character, double> gateLog => Mine.gateLog;
 
         public static bool UseWeaponPrefix(AIObjectiveCombat __instance)
         {

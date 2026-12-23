@@ -19,9 +19,9 @@ namespace CrewWorkPriorities
         private const double DuplicateAfter = 5.0;
 
         /// <summary>Each bot's current order objective, since when, and whether it was looked at.</summary>
-        private static readonly Dictionary<Character, (AIObjective Order, double Since, bool Checked)> orders = new Dictionary<Character, (AIObjective, double, bool)>();
+        private static Dictionary<Character, (AIObjective Order, double Since, bool Checked)> orders => Mine.orders;
         /// <summary>Since when each (bot, player, target) shared a breach or patient.</summary>
-        private static readonly Dictionary<(Character Bot, Character Player, Entity Target), double> shared = new Dictionary<(Character, Character, Entity), double>();
+        private static Dictionary<(Character Bot, Character Player, Entity Target), double> shared => Mine.shared;
         /// <summary>The pairs seen this second (scratch).</summary>
         private static readonly HashSet<(Character, Character, Entity)> sharedNow = new HashSet<(Character, Character, Entity)>();
 

@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         private const double WantForget = 30.0;
 
         /// <summary>The wants by patient.</summary>
-        private static readonly Dictionary<Character, OpWant> wants = new Dictionary<Character, OpWant>();
+        private static Dictionary<Character, OpWant> wants => Mine.wants;
         /// <summary>Wants to forget (reused).</summary>
         private static readonly List<Character> wantsGone = new List<Character>();
 

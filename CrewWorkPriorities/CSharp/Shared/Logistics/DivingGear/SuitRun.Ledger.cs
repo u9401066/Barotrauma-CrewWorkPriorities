@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
         /// <summary>A sample older than this many seconds is not this second's (the suit run samples once a second while it runs).</summary>
         private const double LedgerFresh = 2.0;
         /// <summary>Game seconds the writer last ran (NaN: never), for the live check.</summary>
-        private static double pressureRan = double.NaN;
+        private static ref double pressureRan => ref Mine.pressureRan;
 
         /// <summary>Game seconds <see cref="LedgerPressure"/> last ran (NaN: never).</summary>
         internal static double LedgerRan => pressureRan;

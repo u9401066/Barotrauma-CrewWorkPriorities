@@ -35,19 +35,20 @@ namespace CrewWorkPriorities
 
         /// <summary>The doses kept for the checks and the self-check (a ring, oldest overwritten).</summary>
         private const int Kept = 64;
-        private static readonly Entry[] ring = new Entry[Kept];
-        private static int next, count;
+        private static Entry[] ring => Mine.ring;
+        private static ref int next => ref Mine.next;
+        private static ref int count => ref Mine.count;
         /// <summary>Each patient's last dose (game seconds).</summary>
-        private static readonly Dictionary<Character, double> lastAt = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> lastAt => Mine.lastAt;
 
         /// <summary>Bot doses logged this round.</summary>
-        internal static int Logged { get; private set; }
+        internal static int Logged { get => Mine.Logged; private set => Mine.Logged = value; }
 
         /// <summary>
         /// Above 0 inside a CWP objective's own item use that is no rescue (the blood test, the blood draw, a husk dose): check
         /// (2) judges the rescuer's choice, so it skips these (recheck 2, r2c-3). Set around the ApplyTreatment call (synchronous).
         /// </summary>
-        internal static int OwnUse;
+        internal static ref int OwnUse => ref Mine.OwnUse;
 
         /// <summary>Clears the round (Efficacy's module reset).</summary>
         internal static void Reset()

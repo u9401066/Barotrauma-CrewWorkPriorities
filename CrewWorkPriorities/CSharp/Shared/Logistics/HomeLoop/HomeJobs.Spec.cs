@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         private static readonly int[] homeErrands = { 8, 12, 13, 14, 15, 16, 27 };
 
         /// <summary>Each granted lease's job (the job may already be off the registry when its end comes).</summary>
-        private static readonly Dictionary<BoardLease, HomeJob> held = new Dictionary<BoardLease, HomeJob>();
+        private static Dictionary<BoardLease, HomeJob> held => Mine.held;
 
         /// <summary>
         /// The board-solved spec of Deliver or Restock (registered in BoardKinds.Connect; 2.22.9: &lt;HomeFixes loop&gt; retired,

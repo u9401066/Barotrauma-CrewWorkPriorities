@@ -52,9 +52,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>How many of each this round (distinct patient, affliction, remedy and reason).</summary>
-        private static readonly int[] missCounts = new int[(int)Miss.Unreachable + 1];
+        private static int[] missCounts => Mine.missCounts;
         /// <summary>The cases counted this round.</summary>
-        private static readonly HashSet<(int Patient, Identifier Affliction, Identifier Item, Miss Why)> missSeen = new HashSet<(int, Identifier, Identifier, Miss)>();
+        private static HashSet<(int Patient, Identifier Affliction, Identifier Item, Miss Why)> missSeen => Mine.missSeen;
         /// <summary>Afflictions named in one line, remedies per affliction.</summary>
         private const int MissParts = 3, MissRemedies = 2;
 
@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
             (Fixes.CareBloodFit.On ? MedicalKnowledge.NotYet(item, f.Affliction, patient.CharacterHealth) : null) ?? f.Problem ?? "現在用不上";
 
         /// <summary>The copies of one remedy with their gates (reused: <see cref="Gate"/> and <see cref="HardGatedOnly"/> don't nest).</summary>
-        private static readonly List<(Item Item, SupplyMiss Why)> explained = new List<(Item, SupplyMiss)>();
+        private static List<(Item Item, SupplyMiss Why)> explained => Mine.explained;
 
         /// <summary>
         /// The first gate that stopped the remedy, and its words. 2.22.10.2 K1: the gate of each copy is the one supply rule's

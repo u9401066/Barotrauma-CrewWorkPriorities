@@ -9,11 +9,11 @@ namespace CrewWorkPriorities
     internal static partial class StationDefence
     {
         /// <summary>The guard rooms, the most valuable first: by the people, then by the reactor.</summary>
-        private static readonly List<Hull> posts = new List<Hull>();
+        private static List<Hull> posts => Mine.posts;
         /// <summary>Each fighter's guard room this second.</summary>
-        private static readonly Dictionary<Character, Hull> postOf = new Dictionary<Character, Hull>();
+        private static Dictionary<Character, Hull> postOf => Mine.postOf;
         /// <summary>Scratch: how many people who don't fight are in each of the station's rooms.</summary>
-        private static readonly Dictionary<Hull, int> people = new Dictionary<Hull, int>();
+        private static Dictionary<Hull, int> people => Mine.people;
 
         /// <summary>
         /// The room this bot stays in while it has nothing better to do (null: as usual): its guard room; or, once the station is

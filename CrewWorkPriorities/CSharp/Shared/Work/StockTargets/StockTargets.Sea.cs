@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
             !StockLedger.PlansAtSea || t.LifeCritical || t.Kind is StockKind.WeldFuel or StockKind.FuelRods ? 0 : (int)System.Math.Round(Fixes.SeaKeep.Value);
 
         /// <summary>What the ledger's crafts at sea made as an ingredient for a later step and no run has used yet.</summary>
-        private static readonly Dictionary<Identifier, int> seaMade = new Dictionary<Identifier, int>();
+        private static Dictionary<Identifier, int> seaMade => Mine.seaMade;
 
         /// <summary>
         /// The floor of one material at sea: <paramref name="keep"/>, of what was aboard anyway: what a plan makes for itself on the way,

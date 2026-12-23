@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     /// one dweller who has no workstation and is idling, below every order and emergency of theirs, withdrawn at any alert. They
     /// never touch the sub, a player's things, medicine or weapons (<see cref="MayTouch"/>); a cleaner may use the ethanol the station has to spare (Cleaning.Supply).
     /// </summary>
-    internal static class StationHands
+    internal static partial class StationHands
     {
         /// <summary>The module: once a second the chores given out are started, followed and taken back.</summary>
         internal static Module Register() => new Module("哨站幫手") { Tick = (m, c) => Update(), Reset = Reset };
@@ -52,15 +52,15 @@ namespace CrewWorkPriorities
         private const float ChoreRank = 3.5f;
 
         /// <summary>The chores given out.</summary>
-        private static readonly List<Hand> hands = new List<Hand>();
+        private static List<Hand> hands => Mine.hands;
         /// <summary>Who rests until when.</summary>
-        private static readonly Dictionary<Character, double> resting = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> resting => Mine.resting;
         /// <summary>Tags that wait until when (their objective couldn't be built, or nobody was there).</summary>
-        private static readonly Dictionary<string, double> waits = new Dictionary<string, double>();
+        private static Dictionary<string, double> waits => Mine.waits;
         /// <summary>When the step is due.</summary>
-        private static double nextStep;
+        private static ref double nextStep => ref Mine.nextStep;
         /// <summary>Chores taken this round.</summary>
-        private static int taken;
+        private static ref int taken => ref Mine.taken;
 
         /// <summary>Round start: nobody helps.</summary>
         private static void Reset()

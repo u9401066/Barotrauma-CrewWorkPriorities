@@ -45,18 +45,20 @@ namespace CrewWorkPriorities
         /// <summary>Just below the reactor's refuel: a swap that keeps people breathing outranks every chore and most work, never an order.</summary>
         internal static float CriticalPriority => ReactorFuel.Priority - 0.05f;
 
-        private static readonly List<Machine> machines = new List<Machine>();
+        private static List<Machine> machines => Mine.machines;
         /// <summary>Subs whose machines were listed once already: a machine found there later was attached during the visit (logged).</summary>
-        private static readonly HashSet<Submarine> scanned = new HashSet<Submarine>();
+        private static HashSet<Submarine> scanned => Mine.scanned;
         /// <summary>Every machine listed this round, so one listed again after the station left and came back isn't "new".</summary>
-        private static readonly HashSet<Item> known = new HashSet<Item>();
+        private static HashSet<Item> known => Mine.known;
         /// <summary>Per sub of home: someone breathes there, and a room with people (or next to them) is below &lt;Refuel critical&gt;.</summary>
-        private static readonly Dictionary<Submarine, (bool People, bool Failing)> air = new Dictionary<Submarine, (bool, bool)>();
-        private static double nextUpdate, nextFind;
+        private static Dictionary<Submarine, (bool People, bool Failing)> air => Mine.air;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double nextFind => ref Mine.nextFind;
         /// <summary>Since when the station counts for life support; NaN while it doesn't. The arrival report and "not burning" count from it.</summary>
-        private static double stationSince = double.NaN;
-        private static bool arrivalSaid;
-        private static int swapped, failedSwaps;
+        private static ref double stationSince => ref Mine.stationSince;
+        private static ref bool arrivalSaid => ref Mine.arrivalSaid;
+        private static ref int swapped => ref Mine.swapped;
+        private static ref int failedSwaps => ref Mine.failedSwaps;
 
         public static void Reset()
         {

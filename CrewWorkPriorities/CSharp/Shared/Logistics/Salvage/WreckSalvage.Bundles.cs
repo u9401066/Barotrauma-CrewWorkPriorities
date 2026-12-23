@@ -22,9 +22,9 @@ namespace CrewWorkPriorities
         private const float PointsPerLife = 100f;
 
         /// <summary>Scratch: the open stacks of a bundle being filled (prefab, units left in it).</summary>
-        private static readonly List<(ItemPrefab Prefab, int Left)> stacks = new List<(ItemPrefab, int)>();
+        private static List<(ItemPrefab Prefab, int Left)> stacks => Mine.stacks;
         /// <summary>Scratch: each candidate's value this publish (the sort reads it).</summary>
-        private static readonly Dictionary<Item, float> valueOf = new Dictionary<Item, float>();
+        private static Dictionary<Item, float> valueOf => Mine.valueOf;
         /// <summary>The sort by value, best first (one cached delegate).</summary>
         private static readonly Comparison<Item> ByValue = (a, b) => Value(b).CompareTo(Value(a));
 

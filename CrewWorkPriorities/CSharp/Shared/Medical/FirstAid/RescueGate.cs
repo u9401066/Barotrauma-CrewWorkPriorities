@@ -61,9 +61,11 @@ namespace CrewWorkPriorities
         private const double NoteEvery = 60.0;
         private const string MissingHead = "身上和船上拿得到的地方都沒有能用的東西";
 
-        private static readonly Dictionary<(Character, Character), (double At, bool Can)> cache = new Dictionary<(Character, Character), (double, bool)>();
-        private static readonly Dictionary<(Character, Character), double> noted = new Dictionary<(Character, Character), double>();
-        private static int skipped, waits, retries;
+        private static Dictionary<(Character, Character), (double At, bool Can)> cache => Mine.cache;
+        private static Dictionary<(Character, Character), double> noted => Mine.noted;
+        private static ref int skipped => ref Mine.skipped;
+        private static ref int waits => ref Mine.waits;
+        private static ref int retries => ref Mine.retries;
 
         public static void Reset()
         {
@@ -129,7 +131,7 @@ namespace CrewWorkPriorities
             return known.Can;
         }
 
-        private static readonly Dictionary<(Character, Character), double> retried = new Dictionary<(Character, Character), double>();
+        private static Dictionary<(Character, Character), double> retried => Mine.retried;
 
         /// <summary>
         /// From the first-aid dispatch (TaskSpawner), every few seconds for each patient on a rescuer's ignore list (vanilla
@@ -234,7 +236,7 @@ namespace CrewWorkPriorities
         /// <summary>Its current objective is combat (a self-loan waits: Lending's own rule keeps a fight from asking too).</summary>
         private static bool Fighting(Character bot) => (bot.AIController as HumanAIController)?.ObjectiveManager?.IsCurrentObjective<AIObjectiveCombat>() == true;
 
-        private static readonly Dictionary<Character, (double At, bool Can)> treatable = new Dictionary<Character, (double, bool)>();
+        private static Dictionary<Character, (double At, bool Can)> treatable => Mine.treatable;
 
         /// <summary>
         /// Someone could give this patient something now: a caregiver at home who can work (aboard, or in our station while it
@@ -283,7 +285,7 @@ namespace CrewWorkPriorities
         /// <summary>Look through the sub again on the next question (the test harness adds items within the second; SupplySource's index).</summary>
         internal static void ForgetAboard() => SupplySource.Forget();
 
-        private static readonly Dictionary<(Character, string), double> notedReason = new Dictionary<(Character, string), double>();
+        private static Dictionary<(Character, string), double> notedReason => Mine.notedReason;
         private const double ReasonEvery = 300.0;
 
         /// <summary>The reason without its numbers (a strength that drifts isn't a new reason). Checked by cwp:selftest.</summary>

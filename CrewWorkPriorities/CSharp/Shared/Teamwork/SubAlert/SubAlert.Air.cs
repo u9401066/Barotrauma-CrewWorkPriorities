@@ -50,20 +50,20 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>When each (kind, room) countdown was last seen running (its episode).</summary>
-        private static readonly Dictionary<(StockKind Kind, int Site), double> airSeen = new Dictionary<(StockKind, int), double>();
+        private static Dictionary<(StockKind Kind, int Site), double> airSeen => Mine.airSeen;
         /// <summary>Rooms whose console line was written this episode.</summary>
-        private static readonly HashSet<(StockKind Kind, int Site)> airNoted = new HashSet<(StockKind, int)>();
+        private static HashSet<(StockKind Kind, int Site)> airNoted => Mine.airNoted;
         /// <summary>Rooms whose radio line was said this episode.</summary>
-        private static readonly HashSet<(StockKind Kind, int Site)> airRadioed = new HashSet<(StockKind, int)>();
+        private static HashSet<(StockKind Kind, int Site)> airRadioed => Mine.airRadioed;
         /// <summary>
         /// 2.22.2 review (foundation-1): rooms whose radio line was not said (nobody could talk, or the line was held) and when
         /// it is tried again; the journal notes only the first miss of an episode.
         /// </summary>
-        private static readonly Dictionary<(StockKind Kind, int Site), double> airRetry = new Dictionary<(StockKind, int), double>();
+        private static Dictionary<(StockKind Kind, int Site), double> airRetry => Mine.airRetry;
         /// <summary>Seconds between tries of a radio line that was not said.</summary>
         private const double AirRetryGap = 5.0;
         /// <summary>The air and pressure items said this round (journal or alert), the latest last; bounded.</summary>
-        private static readonly List<AirItem> airItems = new List<AirItem>();
+        private static List<AirItem> airItems => Mine.airItems;
 
         /// <summary>The air and pressure items said this round (for the self check).</summary>
         internal static IReadOnlyList<AirItem> AirItems => airItems;

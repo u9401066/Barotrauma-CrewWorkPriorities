@@ -11,9 +11,9 @@ namespace CrewWorkPriorities
     {
         private const double ReachFor = 10.0;
         /// <summary>How many of the armed crew can open each cabinet, as of the last look.</summary>
-        private static readonly Dictionary<Item, (double Until, int Hands)> reachOf = new Dictionary<Item, (double, int)>();
+        private static Dictionary<Item, (double Until, int Hands)> reachOf => Mine.reachOf;
         /// <summary>The home places whose locked armory was named this round.</summary>
-        private static readonly HashSet<HomePlace> fewSaid = new HashSet<HomePlace>();
+        private static HashSet<HomePlace> fewSaid => Mine.fewSaid;
 
         /// <summary>
         /// How many bots with an &lt;Arm&gt; can open this cabinet, for a weapon or ammunition (between two cabinets of the same tier and

@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
         private enum Knife { None, Here, ByBed }
 
         /// <summary><see cref="KnifeFor"/>'s answers, a second old at most (every bot that could carry him asks).</summary>
-        private static readonly Dictionary<Character, (double At, Knife Where)> knives = new Dictionary<Character, (double, Knife)>();
+        private static Dictionary<Character, (double At, Knife Where)> knives => Mine.knives;
 
         /// <summary>
         /// An operation that can't wait (medical.xml urgent: an artery, the aorta, internal bleeding, the chest, a stroke), as far as

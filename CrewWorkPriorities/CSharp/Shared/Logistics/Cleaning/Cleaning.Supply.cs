@@ -22,20 +22,21 @@ namespace CrewWorkPriorities
         /// <summary>The cleaning liquids of the sprayers seen.</summary>
         private static readonly HashSet<Identifier> cleaners = new HashSet<Identifier>();
         /// <summary>The usable sprayers of the last scan, and the bottles free for cleaning at the last count (<see cref="CountBottles"/>).</summary>
-        private static readonly List<Item> sprayers = new List<Item>(), bottles = new List<Item>();
+        private static List<Item> sprayers => Mine.sprayers;
+        private static List<Item> bottles => Mine.bottles;
         /// <summary>Scratch: the bottles of one side of the dock.</summary>
         private static readonly List<Item> subBottles = new List<Item>(), stationBottles = new List<Item>();
         /// <summary>The station's refuelable devices, whatever they burn (<see cref="ReadLayout"/>, once a minute).</summary>
-        private static readonly List<Item> fuelMachines = new List<Item>();
+        private static List<Item> fuelMachines => Mine.fuelMachines;
         /// <summary>Scratch of the item scans.</summary>
-        private static readonly List<Item> found = new List<Item>();
+        private static List<Item> found => Mine.found;
         /// <summary>The stock row asked for while no sprayer is at home (empty: none asked for).</summary>
-        private static readonly List<StockTarget> sprayerRow = new List<StockTarget>();
+        private static List<StockTarget> sprayerRow => Mine.sprayerRow;
 
         /// <summary>What stops the cleaning ("" when nothing does).</summary>
-        private static string Lack = "";
+        private static ref string Lack => ref Mine.Lack;
         /// <summary>What is lacking is on its way without a player (the sprayer is being crafted).</summary>
-        private static bool LackIsQueued;
+        private static ref bool LackIsQueued => ref Mine.LackIsQueued;
 
         /// <summary>Round start: nothing found, nothing asked for (the prefabs' kinds don't change).</summary>
         private static void ResetSupply()

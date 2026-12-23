@@ -7,7 +7,7 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>Who goes to a patient: whether a medic is free for them, or the helper nearby should, and who treats whom right now.</summary>
-    internal static class MedicDuty
+    internal static partial class MedicDuty
     {
         /// <summary>Within this distance of the patient a medic takes over from a first-aider.</summary>
         private const float HandoffRange = 150f;
@@ -102,8 +102,8 @@ namespace CrewWorkPriorities
 
         /// <summary>Seconds a medic's urgent rescue keeps it from the guns after it last ran.</summary>
         private const double GunHold = 15.0;
-        private static readonly Dictionary<Character, (Character Patient, double At)> saving = new Dictionary<Character, (Character, double)>();
-        private static readonly Dictionary<Character, double> gunNoted = new Dictionary<Character, double>();
+        private static Dictionary<Character, (Character Patient, double At)> saving => Mine.saving;
+        private static Dictionary<Character, double> gunNoted => Mine.gunNoted;
 
         /// <summary>Forget the round's medics (from the resuscitation's reset).</summary>
         internal static void Reset()

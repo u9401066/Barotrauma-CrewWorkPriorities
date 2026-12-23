@@ -13,9 +13,9 @@ namespace CrewWorkPriorities
     {
         /// <summary>How often the character list is scanned for new characters (s).</summary>
         private const double SubscribeEvery = 1.0;
-        private static readonly HashSet<Character> subscribed = new HashSet<Character>();
+        private static HashSet<Character> subscribed => Mine.subscribed;
         private static readonly Character.OnDeathHandler OnDeath = Died;
-        private static double nextSubscribe;
+        private static ref double nextSubscribe => ref Mine.nextSubscribe;
 
         /// <summary>Subscribes every character not yet subscribed, at most once a second; drops the removed ones.</summary>
         private static void Subscribe(double now)

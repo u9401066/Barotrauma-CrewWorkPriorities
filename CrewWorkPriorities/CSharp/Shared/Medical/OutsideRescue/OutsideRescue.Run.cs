@@ -131,27 +131,27 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The live runs by patient.</summary>
-        private static readonly Dictionary<Character, Run> runs = new Dictionary<Character, Run>();
+        private static Dictionary<Character, Run> runs => Mine.runs;
         /// <summary>The live runs in begin order (stepped without allocating).</summary>
-        private static readonly List<Run> runList = new List<Run>();
+        private static List<Run> runList => Mine.runList;
         /// <summary>The runs stepped this second (a copy: a step may end its run).</summary>
         private static readonly List<Run> stepping = new List<Run>();
         /// <summary>The give-up reasons of this round and how often (the round line's most common one).</summary>
-        private static readonly Dictionary<string, int> giveUpWhy = new Dictionary<string, int>(StringComparer.Ordinal);
+        private static Dictionary<string, int> giveUpWhy => Mine.giveUpWhy;
 
         /// <summary>The machine's tracker (built on first use; rebuilt when coverwait changes).</summary>
-        private static Tracked<RescueRunState, RescueRunEvent> runMachine;
+        private static ref Tracked<RescueRunState, RescueRunEvent> runMachine => ref Lasting.runMachine;
         /// <summary>The cover wait <see cref="runMachine"/> was built with.</summary>
-        private static float runWait = float.NaN;
+        private static ref float runWait => ref Lasting.runWait;
 
         /// <summary>Runs begun with the machine this round (the round line's N).</summary>
-        internal static int RunCount { get; private set; }
+        internal static int RunCount { get => Mine.RunCount; private set => Mine.RunCount = value; }
         /// <summary>Runs that brought the patient in this round (a).</summary>
-        internal static int Brought { get; private set; }
+        internal static int Brought { get => Mine.Brought; private set => Mine.Brought = value; }
         /// <summary>Runs that waited for cover this round (w).</summary>
-        internal static int Waited { get; private set; }
+        internal static int Waited { get => Mine.Waited; private set => Mine.Waited = value; }
         /// <summary>Retries that went through an exit the run had given up (self-check 出艙救援 (c): must stay 0).</summary>
-        internal static int ExitReused { get; private set; }
+        internal static int ExitReused { get => Mine.ExitReused; private set => Mine.ExitReused = value; }
 
         /// <summary>The machine tracker; a changed coverwait rebuilds it at once, the runs carried over.</summary>
         private static Tracked<RescueRunState, RescueRunEvent> RunMachine(double now)

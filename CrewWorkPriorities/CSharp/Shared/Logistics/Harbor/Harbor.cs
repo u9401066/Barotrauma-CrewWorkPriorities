@@ -21,7 +21,8 @@ namespace CrewWorkPriorities
 
         /// <summary>The spares, surplus and tidy scans run this often (game seconds); the rest of the step once a second.</summary>
         private const double ScanEvery = 5.0;
-        private static double nextStep, nextScan;
+        private static ref double nextStep => ref Mine.nextStep;
+        private static ref double nextScan => ref Mine.nextScan;
 
         /// <summary>
         /// The docked summary (SPEC §8.4): "[CWP 母港] 停靠 12 分｜值班 Brady｜做完：…｜還缺：…｜要你決定：…｜要求 …". "" while

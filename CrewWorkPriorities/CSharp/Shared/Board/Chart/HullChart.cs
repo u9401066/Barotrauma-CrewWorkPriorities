@@ -38,28 +38,28 @@ namespace CrewWorkPriorities
         internal static Func<Door, Hull, bool> DoorSide = (door, hull) => true;
 
         /// <summary>The graph in use.</summary>
-        private static HullGraph graph = HullGraph.Empty;
+        private static ref HullGraph graph => ref Mine.graph;
         /// <summary>The rooms the graph knows (their chart keys, <see cref="KeyOf"/>: entity ids, or 8S-3's own keys).</summary>
-        private static readonly HashSet<int> known = new HashSet<int>();
+        private static HashSet<int> known => Mine.known;
         /// <summary>The subs in the chart (the main sub and what is docked to it), refreshed every check.</summary>
-        private static readonly List<Submarine> subs = new List<Submarine>();
+        private static List<Submarine> subs => Mine.subs;
         /// <summary>The topology signature the graph was built from (its lethal part).</summary>
-        private static int builtSignature;
+        private static ref int builtSignature => ref Mine.builtSignature;
         /// <summary>2.22.10: the soft part of the signature the graph was built from.</summary>
-        private static int builtSoft;
+        private static ref int builtSoft => ref Mine.builtSoft;
         /// <summary>2.22.10: the soft part last seen, and since when it has held (NaN: no soft change waiting).</summary>
-        private static int seenSoft;
+        private static ref int seenSoft => ref Mine.seenSoft;
         /// <summary>2.22.10: game seconds since which <see cref="seenSoft"/> has held unchanged.</summary>
-        private static double softSince = double.NaN;
+        private static ref double softSince => ref Mine.softSince;
         /// <summary>When it was last built.</summary>
-        private static double lastBuild = double.NegativeInfinity;
+        private static ref double lastBuild => ref Mine.lastBuild;
         /// <summary>Rebuilds this round.</summary>
-        private static int version;
+        private static ref int version => ref Mine.version;
         /// <summary>The round-start line was said.</summary>
-        private static bool announced;
+        private static ref bool announced => ref Mine.announced;
 
         /// <summary>The chart failed this round: every query uses the straight-line model (said once, no retry every second).</summary>
-        private static bool broken;
+        private static ref bool broken => ref Mine.broken;
 
         /// <summary>
         /// Checks the topology and rebuilds when it changed (the board's tick, whatever the board's mode). An exception
@@ -149,10 +149,10 @@ namespace CrewWorkPriorities
         /// which publishes DockingChanged (the path cache starts again). Not bumped by fires or water (those drop single
         /// routes through their events), so the cache isn't emptied every time a room's flags flip.
         /// </summary>
-        public static int Structure { get; private set; }
+        public static int Structure { get => Mine.Structure; private set => Mine.Structure = value; }
 
         /// <summary>The subs' ids at the last check (the docking structure).</summary>
-        private static int dockedSignature;
+        private static ref int dockedSignature => ref Mine.dockedSignature;
 
         /// <summary>Bumps <see cref="Structure"/> and publishes DockingChanged when the subs in the chart changed.</summary>
         private static void Docking()

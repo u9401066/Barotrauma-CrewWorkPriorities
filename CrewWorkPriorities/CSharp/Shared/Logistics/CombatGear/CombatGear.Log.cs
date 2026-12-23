@@ -71,13 +71,13 @@ namespace CrewWorkPriorities
             public int WornAtEnd, NotHomeAtEnd;
         }
 
-        private static Counts counts = new Counts();
+        private static ref Counts counts => ref Mine.counts;
         /// <summary>Lines said this fight (bot, line id, fight).</summary>
-        private static readonly HashSet<(Character, string, int)> said = new HashSet<(Character, string, int)>();
+        private static HashSet<(Character, string, int)> said => Mine.said;
         /// <summary>Refusal lines per bot and text: when last printed.</summary>
-        private static readonly Dictionary<(Character, string), double> refused = new Dictionary<(Character, string), double>();
+        private static Dictionary<(Character, string), double> refused => Mine.refused;
         /// <summary>Events since the monitors last read them.</summary>
-        private static readonly List<GearEvent> events = new List<GearEvent>();
+        private static List<GearEvent> events => Mine.events;
         private const double RefusalGap = 30.0;
 
         private static void ResetLog()

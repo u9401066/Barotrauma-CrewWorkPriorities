@@ -14,16 +14,16 @@ namespace CrewWorkPriorities
     internal static partial class RescueGate
     {
         /// <summary>This second's answers by (bot id, patient id).</summary>
-        private static readonly Dictionary<(ushort, ushort), bool> allowsCache = new Dictionary<(ushort, ushort), bool>(64);
+        private static Dictionary<(ushort, ushort), bool> allowsCache => Mine.allowsCache;
         /// <summary>The game second <see cref="allowsCache"/> belongs to.</summary>
-        private static long allowsSecond = long.MinValue;
+        private static ref long allowsSecond => ref Mine.allowsSecond;
         /// <summary>The failure memory's note count <see cref="allowsCache"/> was filled under.</summary>
-        private static int allowsNoted = -1;
+        private static ref int allowsNoted => ref Mine.allowsNoted;
 
         /// <summary>Answers from the cache this round.</summary>
-        internal static int CacheHits { get; private set; }
+        internal static int CacheHits { get => Mine.CacheHits; private set => Mine.CacheHits = value; }
         /// <summary>Questions to <see cref="AllowsCached"/> this round.</summary>
-        internal static int CacheAsks { get; private set; }
+        internal static int CacheAsks { get => Mine.CacheAsks; private set => Mine.CacheAsks = value; }
 
         /// <summary><see cref="Allows"/>, kept per (bot, patient) for the current game second (see the file's header).</summary>
         internal static bool AllowsCached(Character bot, Character patient)

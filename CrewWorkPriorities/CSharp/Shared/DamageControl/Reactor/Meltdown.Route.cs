@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal const float CrossSlack = 1f;
 
-        private static readonly HashSet<Hull> trapped = new HashSet<Hull>();
+        private static HashSet<Hull> trapped => Mine.trapped;
 
         /// <summary>A room within a running meltdown's blast whose every way out of it leads through fire (refreshed twice a second).</summary>
         internal static bool Trapped(Hull h) => h != null && trapped.Contains(h);
@@ -55,8 +55,8 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        private static readonly Dictionary<Hull, bool> burns = new Dictionary<Hull, bool>();
-        private static double burnsAt = double.NegativeInfinity;
+        private static Dictionary<Hull, bool> burns => Mine.burns;
+        private static ref double burnsAt => ref Mine.burnsAt;
 
         /// <summary>Fire in the room, or flames next door reaching into it (worked out at most four times a second per room).</summary>
         internal static bool Burning(Hull h)

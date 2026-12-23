@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         /// <summary>The report group of the pilot's jobs.</summary>
         internal const string LoadGroup = "裝填";
         /// <summary>The box each live swap lease went for (two bots never fetch the same one).</summary>
-        private static readonly Dictionary<BoardLease, Item> picked = new Dictionary<BoardLease, Item>();
+        private static Dictionary<BoardLease, Item> picked => Mine.picked;
 
         /// <summary>A live board swap is under way at this loader (the keeper's top-up leaves its boxes alone meanwhile).</summary>
         private static bool Swapping(Item loader)

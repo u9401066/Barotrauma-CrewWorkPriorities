@@ -22,19 +22,19 @@ namespace CrewWorkPriorities
         private const int RecordRestCells = 3;
 
         /// <summary>The round's record file (null: none yet).</summary>
-        private static string recordPath;
+        private static ref string recordPath => ref Mine.recordPath;
         /// <summary>Bytes written this round.</summary>
-        private static long recordBytes;
+        private static ref long recordBytes => ref Mine.recordBytes;
         /// <summary>The recorder stopped this round (the cap, or a write failed).</summary>
-        private static bool recordStopped;
+        private static ref bool recordStopped => ref Mine.recordStopped;
         /// <summary>Solves recorded this round.</summary>
-        internal static int Recorded { get; private set; }
+        internal static int Recorded { get => Mine.Recorded; private set => Mine.Recorded = value; }
         /// <summary>The decline clocks as they were before the solve (the replay starts from them).</summary>
-        private static readonly Dictionary<WorkKey, double> declinedBefore = new Dictionary<WorkKey, double>();
+        private static Dictionary<WorkKey, double> declinedBefore => Mine.declinedBefore;
         /// <summary>One offer's Rest cells by total (reused).</summary>
         private static readonly List<(int Bot, CellTerms Cell)> restCells = new List<(int, CellTerms)>();
         /// <summary>The line being written (reused).</summary>
-        private static readonly StringBuilder recordLine = new StringBuilder(4096);
+        private static StringBuilder recordLine => Mine.recordLine;
 
         /// <summary>Before the solve: no key in grace yet; the decline clocks it starts from (only while recording).</summary>
         private static void BeforeSolve()

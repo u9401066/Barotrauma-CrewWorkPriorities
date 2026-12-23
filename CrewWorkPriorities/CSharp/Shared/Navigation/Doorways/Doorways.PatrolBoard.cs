@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
         private const int CrewOpened = 1;
 
         /// <summary>Doors the crew opened during an incident and left open, closed again this round.</summary>
-        internal static int CrewOpenedClosed { get; private set; }
+        internal static int CrewOpenedClosed { get => Mine.CrewOpenedClosed; private set => Mine.CrewOpenedClosed = value; }
 
         /// <summary>The patrol's want for a way out open <paramref name="open"/> s with nobody using it.</summary>
         private static void WantPatrolClose(Door door, bool urgent, double open, double now)

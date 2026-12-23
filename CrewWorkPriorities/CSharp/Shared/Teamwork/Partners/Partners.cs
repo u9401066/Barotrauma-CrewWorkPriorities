@@ -53,9 +53,9 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static double nextUpdate;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
         /// <summary>The crew's players who are there and up, this second (reused).</summary>
-        private static readonly List<Character> players = new List<Character>();
+        private static List<Character> players => Mine.players;
 
         private static void Update()
         {

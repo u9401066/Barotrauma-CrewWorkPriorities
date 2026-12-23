@@ -48,11 +48,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The last scan's lines (the summary, the readiness lines and the smoke check read them).</summary>
-        private static readonly List<SpareLine> spareLines = new List<SpareLine>();
+        private static List<SpareLine> spareLines => Mine.spareLines;
         /// <summary>Each kind is short now ([0] fuel, [1] oxygen): an offered load is still wanted.</summary>
-        private static readonly bool[] sparesShort = new bool[2];
+        private static bool[] sparesShort => Mine.sparesShort;
         /// <summary>Spare items short and not offered yet (the backlog's part).</summary>
-        private static int pendingSpares;
+        private static ref int pendingSpares => ref Mine.pendingSpares;
 
         /// <summary>The last scan's station spares, per kind.</summary>
         internal static IReadOnlyList<SpareLine> SpareLines => spareLines;

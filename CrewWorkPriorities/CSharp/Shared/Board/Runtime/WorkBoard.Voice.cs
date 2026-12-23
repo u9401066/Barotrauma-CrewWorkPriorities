@@ -18,11 +18,11 @@ namespace CrewWorkPriorities
         /// <summary>2.25.2: he was asked, that is, the line was really said; App/Wiring.cs connects Partners.NoteAskedByBoard.</summary>
         internal static Action<Character> PlayerAsked = player => { };
         /// <summary>The critical keys of the last line said (a key not among them is new).</summary>
-        private static readonly HashSet<WorkKey> saidKeys = new HashSet<WorkKey>();
+        private static HashSet<WorkKey> saidKeys => Mine.saidKeys;
         /// <summary>When "[left]我先放著" was last said.</summary>
-        private static double leftAt = double.NegativeInfinity;
+        private static ref double leftAt => ref Mine.leftAt;
         /// <summary>The critical set nobody could say (its journal line written once).</summary>
-        private static string silentSet = "";
+        private static ref string silentSet => ref Mine.silentSet;
 
         /// <summary>
         /// Says the line for the first critical task: late (in the forecast with a scheduled bot) by that bot, else by a free bot

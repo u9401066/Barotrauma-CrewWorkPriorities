@@ -22,26 +22,26 @@ namespace CrewWorkPriorities
         private const float KeeperProfileBias = 10f;
 
         /// <summary>The bot a board grant runs the chain for (PickBot returns it; null: the old pick).</summary>
-        private static Character granted;
+        private static ref Character granted => ref Mine.granted;
         /// <summary>The grant's lease while the chain runs (Start takes it as the job's lease).</summary>
-        private static BoardLease grantLease;
+        private static ref BoardLease grantLease => ref Mine.grantLease;
         /// <summary>The keeper's job is not offered before this (a grant found nothing).</summary>
-        private static double keeperIdleUntil;
+        private static ref double keeperIdleUntil => ref Mine.keeperIdleUntil;
         /// <summary>2.23.1: the chain only looks whether it would start something (<see cref="HasWork"/>): nothing is started or said.</summary>
-        private static bool probing;
+        private static ref bool probing => ref Mine.probing;
         /// <summary>2.25.0: the look (<see cref="HasWork"/>) goes on, one bot a second: those still to be asked, the board's likeliest pick first.</summary>
-        private static readonly List<Character> keeperAsk = new List<Character>();
+        private static List<Character> keeperAsk => Mine.keeperAsk;
         /// <summary>2.25.0: those the last look or a grant found nothing for (its cabinet, the skill): the board doesn't pick them.</summary>
-        private static readonly HashSet<Character> keeperCant = new HashSet<Character>();
+        private static HashSet<Character> keeperCant => Mine.keeperCant;
         /// <summary>2.25.0: the bot the last look found something for (null: looked for nothing yet, or its find is used up).</summary>
-        private static Character keeperCan;
+        private static ref Character keeperCan => ref Mine.keeperCan;
         /// <summary>2.25.0: when it found it; nobody took the job for <see cref="KeeperLookFor"/> s: looked again.</summary>
-        private static double keeperFoundAt;
+        private static ref double keeperFoundAt => ref Mine.keeperFoundAt;
         private const double KeeperLookFor = 60.0;
         /// <summary>2.25.0: <see cref="nextMake"/> as it was when the look began (a bot that can't make anything must not stop the next one's look).</summary>
-        private static double keeperMake;
+        private static ref double keeperMake => ref Mine.keeperMake;
         /// <summary>The keeper's board job (made once).</summary>
-        private static BoardJob keeperJob;
+        private static ref BoardJob keeperJob => ref Mine.keeperJob;
 
         /// <summary>The keeper's work runs on the board (&lt;BoardFixes jobswave2&gt; and the board's jobs on).</summary>
         private static bool KeeperOnBoard => ChoreBoard.On;

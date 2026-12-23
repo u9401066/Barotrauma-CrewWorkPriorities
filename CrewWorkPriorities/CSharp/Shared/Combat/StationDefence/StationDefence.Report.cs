@@ -14,26 +14,28 @@ namespace CrewWorkPriorities
         private const int HouseOrder = 5;
 
         /// <summary>When this alarm began, and when intruders were first known in it (NaN: not yet).</summary>
-        private static double alarmSince = double.NaN, defendingSince = double.NaN;
+        private static ref double alarmSince => ref Mine.alarmSince;
+        private static ref double defendingSince => ref Mine.defendingSince;
         /// <summary>A fighter with a weapon has been seen in this alarm.</summary>
-        private static bool armedSeen;
+        private static ref bool armedSeen => ref Mine.armedSeen;
         /// <summary>This alarm saw an intruder (its end is said).</summary>
-        private static bool foughtInside;
+        private static ref bool foughtInside => ref Mine.foughtInside;
         /// <summary>The station's people and the crew in it seen alive during this alarm.</summary>
-        private static readonly HashSet<Character> dwellersSeen = new HashSet<Character>(), crewSeen = new HashSet<Character>();
+        private static HashSet<Character> dwellersSeen => Mine.dwellersSeen;
+        private static HashSet<Character> crewSeen => Mine.crewSeen;
         /// <summary>Scratch: those of a set who died.</summary>
         private static readonly List<Character> gone = new List<Character>();
 
         /// <summary>Alarms this round.</summary>
-        internal static int Alerts { get; private set; }
+        internal static int Alerts { get => Mine.Alerts; private set => Mine.Alerts = value; }
         /// <summary>The longest wait of this round from the first known intruder to an armed fighter (s; negative: none measured).</summary>
-        internal static double AlertToArmed { get; private set; } = -1.0;
+        internal static double AlertToArmed { get => Mine.AlertToArmed; private set => Mine.AlertToArmed = value; }
         /// <summary>The station's people who died during an alarm.</summary>
-        internal static int DwellersLost { get; private set; }
+        internal static int DwellersLost { get => Mine.DwellersLost; private set => Mine.DwellersLost = value; }
         /// <summary>Crew members who died in the station during an alarm.</summary>
-        internal static int CrewLost { get; private set; }
+        internal static int CrewLost { get => Mine.CrewLost; private set => Mine.CrewLost = value; }
         /// <summary>Withdrawals this round.</summary>
-        private static int withdrawals;
+        private static ref int withdrawals => ref Mine.withdrawals;
 
         /// <summary>Seconds this alarm has been on (0: none).</summary>
         internal static double AlarmFor(double now) => double.IsNaN(alarmSince) ? 0.0 : now - alarmSince;

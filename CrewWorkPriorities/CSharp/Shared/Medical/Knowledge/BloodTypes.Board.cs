@@ -20,11 +20,11 @@ namespace CrewWorkPriorities
         private const float TypingPoints = 10f;
 
         /// <summary>Whom the last look would test next (null: nobody, or not calm).</summary>
-        private static Character typingTarget;
+        private static ref Character typingTarget => ref Mine.typingTarget;
         /// <summary>Scratch: the medics able to test (<see cref="NextUntested"/>).</summary>
         private static readonly System.Collections.Generic.List<Character> testers = new System.Collections.Generic.List<Character>();
         /// <summary>The board lease the running test carries out (null: none).</summary>
-        private static BoardLease testLease;
+        private static ref BoardLease testLease => ref Mine.testLease;
 
         /// <summary>Once a second from the board jobs' sources: the one typing job while calm and nobody is being tested.</summary>
         internal static void Publish(double now)

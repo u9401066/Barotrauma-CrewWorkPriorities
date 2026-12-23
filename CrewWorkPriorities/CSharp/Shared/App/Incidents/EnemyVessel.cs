@@ -20,19 +20,19 @@ namespace CrewWorkPriorities
         private const IncidentKind Kind = IncidentKind.EnemyVessel;
 
         /// <summary>The vessels seen this round, by sub id.</summary>
-        private static readonly Dictionary<int, Vessel> vessels = new Dictionary<int, Vessel>();
+        private static Dictionary<int, Vessel> vessels => Mine.vessels;
         /// <summary>The vessels whose post-battle phase its owner said is done (K4 calls <see cref="Finish"/>).</summary>
-        private static readonly HashSet<int> done = new HashSet<int>();
+        private static HashSet<int> done => Mine.done;
         /// <summary>Scratch: the leases released while their vessel fires.</summary>
         private static readonly List<BoardLease> releasing = new List<BoardLease>();
         /// <summary>Seconds from a run's start to its first Contained (the round report).</summary>
-        private static readonly List<double> toContained = new List<double>();
+        private static List<double> toContained => Mine.toContained;
         /// <summary>Seconds from a run's start to its first Closed (the round report).</summary>
-        private static readonly List<double> toCleared = new List<double>();
+        private static List<double> toCleared => Mine.toCleared;
         /// <summary>The tick counter (a vessel not seen this tick is gone).</summary>
-        private static long tick;
+        private static ref long tick => ref Mine.tick;
         /// <summary>Runs begun this round.</summary>
-        internal static int Runs { get; private set; }
+        internal static int Runs { get => Mine.Runs; private set => Mine.Runs = value; }
 
         /// <summary>The vessels seen this round (read-only: the live check and the reactions).</summary>
         internal static IReadOnlyCollection<Vessel> Seen => vessels.Values;
@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The vessel being observed, for the book's reason callbacks (set only around one Observe call).</summary>
-        private static Vessel observing;
+        private static ref Vessel observing => ref Mine.observing;
         /// <summary>The book's begin reason (cached: no allocation per second).</summary>
         private static readonly Func<string> BeginsNow = () => observing != null ? Begins(observing) : "";
         /// <summary>The book's change reason (cached: no allocation per second).</summary>

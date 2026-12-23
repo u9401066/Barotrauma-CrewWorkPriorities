@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
         /// <summary>The same wall hit again within this many seconds is the same noise.</summary>
         private const double KnockMerge = 1.0;
 
-        private static readonly List<Noise> noises = new List<Noise>();
+        private static List<Noise> noises => Mine.noises;
         /// <summary>2.22.4: the open outer gaps whose open edge was published, with their room's id (a gap's own id is freed by vanilla).</summary>
         private static readonly Dictionary<Gap, int> openGaps = new Dictionary<Gap, int>();
         /// <summary>2.22.4: scratch, the gaps closed this sweep.</summary>

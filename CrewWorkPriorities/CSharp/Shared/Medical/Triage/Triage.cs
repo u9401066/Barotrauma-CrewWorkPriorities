@@ -73,12 +73,12 @@ namespace CrewWorkPriorities
         }
 
         private static readonly Outlook Fine = new Outlook();
-        private static readonly Dictionary<Character, Outlook> outlooks = new Dictionary<Character, Outlook>();
-        private static readonly Dictionary<Character, Track> tracks = new Dictionary<Character, Track>();
-        private static readonly Dictionary<Character, double> called = new Dictionary<Character, double>();
-        private static readonly List<Part> parts = new List<Part>();
-        private static double nextUpdate;
-        private static int urgentCalls;
+        private static Dictionary<Character, Outlook> outlooks => Mine.outlooks;
+        private static Dictionary<Character, Track> tracks => Mine.tracks;
+        private static Dictionary<Character, double> called => Mine.called;
+        private static List<Part> parts => Mine.parts;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int urgentCalls => ref Mine.urgentCalls;
 
         public static void Reset()
         {

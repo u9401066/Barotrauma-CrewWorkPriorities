@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
     internal static partial class StayInside
     {
         /// <summary>Welders turned back since the window opened (one journal line each).</summary>
-        private static readonly HashSet<Character> turnedBack = new HashSet<Character>();
+        private static HashSet<Character> turnedBack => Mine.turnedBack;
 
         /// <summary>Postfix of RepairTool.CrewAIOperate: a held welder at an outer breach, in water, outside its room → back in.</summary>
         public static void WeldPostfix(float deltaTime, Character character, AIObjectiveOperateItem objective)

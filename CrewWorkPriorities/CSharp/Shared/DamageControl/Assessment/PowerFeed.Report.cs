@@ -34,11 +34,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Starved episodes answered this round, by answer.</summary>
-        private static readonly int[] answers = new int[(int)Answer.Other + 1];
+        private static int[] answers => Mine.answers;
         /// <summary>Flood lines with no pumping this round (PumpWhy).</summary>
-        private static int pumpLines;
+        private static ref int pumpLines => ref Mine.pumpLines;
         /// <summary>Facts read for the self-check (reused; the self-check isn't a hot path).</summary>
-        private static readonly List<StarvedFact> checkFacts = new List<StarvedFact>();
+        private static List<StarvedFact> checkFacts => Mine.checkFacts;
 
         /// <summary>A starved episode answered (the dispatch: once per load and episode).</summary>
         internal static void Count(Answer answer) => answers[(int)answer]++;

@@ -73,21 +73,21 @@ namespace CrewWorkPriorities
         private static Delegate[] feeds = Array.Empty<Delegate>();
 
         /// <summary>The enemy vessel's tracked machine (built at its first incident, then kept: built once per process).</summary>
-        private static Tracked<IncidentState, IncidentEvent> enemy;
+        private static ref Tracked<IncidentState, IncidentEvent> enemy => ref Lasting.enemy;
         /// <summary>2.22.4: the breach incidents' tracked machine (built at first use, with its invariant).</summary>
-        private static Tracked<IncidentState, IncidentEvent> breach;
+        private static ref Tracked<IncidentState, IncidentEvent> breach => ref Lasting.breach;
         /// <summary>2.22.4: the fire incidents' tracked machine (built at first use, with its invariant).</summary>
-        private static Tracked<IncidentState, IncidentEvent> fire;
+        private static ref Tracked<IncidentState, IncidentEvent> fire => ref Lasting.fire;
         /// <summary>2.22.6 (C0): the casualty incidents' tracked machine (built at first use; excused while the plan gives a reason).</summary>
-        private static Tracked<IncidentState, IncidentEvent> casualty;
+        private static ref Tracked<IncidentState, IncidentEvent> casualty => ref Lasting.casualty;
         /// <summary>The live incidents by (kind, key).</summary>
-        private static readonly Dictionary<(IncidentKind, int), Run> runs = new Dictionary<(IncidentKind, int), Run>();
+        private static Dictionary<(IncidentKind, int), Run> runs => Mine.runs;
         /// <summary>Scratch for the runs that retire this tick.</summary>
         private static readonly List<(IncidentKind, int)> retiring = new List<(IncidentKind, int)>();
         /// <summary>The states an incident is open in (Detected..Working): <see cref="Open"/> reads them.</summary>
         private static readonly IncidentState[] OpenStates = { IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working };
         /// <summary>The tick counter.</summary>
-        private static long tick;
+        private static ref long tick => ref Mine.tick;
 
         /// <summary>The module: its round reset only.</summary>
         internal static Module Register() => new Module("事故")

@@ -42,19 +42,19 @@ namespace CrewWorkPriorities
         };
 
         /// <summary>The round-only override of &lt;Board mode&gt; (cwp_board on|off|shadow); null: the setting.</summary>
-        private static BoardMode? modeOverride;
+        private static ref BoardMode? modeOverride => ref Mine.modeOverride;
         /// <summary>Round-only overrides per kind (cwp_board on|off|shadow &lt;kind&gt;).</summary>
-        private static readonly Dictionary<WorkKind, BoardMode> kindOverride = new Dictionary<WorkKind, BoardMode>();
+        private static Dictionary<WorkKind, BoardMode> kindOverride => Mine.kindOverride;
         /// <summary>Exceptions in a row per kind (reset by a clean tick).</summary>
-        private static readonly Dictionary<WorkKind, int> strikes = new Dictionary<WorkKind, int>();
+        private static Dictionary<WorkKind, int> strikes => Mine.strikes;
         /// <summary>Kinds isolated for the round (handed to vanilla: <see cref="Isolate"/>).</summary>
-        private static readonly HashSet<WorkKind> struck = new HashSet<WorkKind>();
+        private static HashSet<WorkKind> struck => Mine.struck;
         /// <summary>Kinds that had an exception since the last tick.</summary>
-        private static readonly HashSet<WorkKind> struckThisTick = new HashSet<WorkKind>();
+        private static HashSet<WorkKind> struckThisTick => Mine.struckThisTick;
         /// <summary>Compute failed this many ticks in a row.</summary>
-        private static int computeFailures;
+        private static ref int computeFailures => ref Mine.computeFailures;
         /// <summary>The whole board struck out for the round.</summary>
-        private static bool boardStruck;
+        private static ref bool boardStruck => ref Mine.boardStruck;
 
         /// <summary>The mode in effect (the round-only override, else the setting).</summary>
         internal static BoardMode Mode => modeOverride ?? Settings.Mode;

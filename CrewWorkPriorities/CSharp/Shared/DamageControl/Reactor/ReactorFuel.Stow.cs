@@ -34,8 +34,10 @@ namespace CrewWorkPriorities
             public int Tries;
         }
 
-        private static readonly List<Stowing> stowing = new List<Stowing>();
-        private static int stowedHome, stowedEmpty, stowedLeft;
+        private static List<Stowing> stowing => Mine.stowing;
+        private static ref int stowedHome => ref Mine.stowedHome;
+        private static ref int stowedEmpty => ref Mine.stowedEmpty;
+        private static ref int stowedLeft => ref Mine.stowedLeft;
 
         private static void ResetStow()
         {

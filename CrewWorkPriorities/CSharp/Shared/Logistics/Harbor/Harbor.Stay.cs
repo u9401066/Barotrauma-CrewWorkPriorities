@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The stay now (On false: not docked at home).</summary>
-        private static Stay stay = new Stay();
+        private static ref Stay stay => ref Mine.stay;
         /// <summary>The gaps read for the summary (the sub's and the station's).</summary>
         private static readonly List<StockGap> summaryGaps = new List<StockGap>();
 
@@ -160,7 +160,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Scratch: the purchase list's lines for the summary.</summary>
-        private static readonly List<string> buyLines = new List<string>();
+        private static List<string> buyLines => Mine.buyLines;
 
         /// <summary>
         /// 2.22.7 K1 (SPEC-2.22.7 §3.4): the purchase list in the docked summary ("潛水衣 ×1、焊槍燃料 ×2", at most 4, no prices: our

@@ -28,19 +28,19 @@ namespace CrewWorkPriorities
         private const double Reread = 1.0;
 
         /// <summary>The last reading, the worst system first (empty: away, switched off, or no power device at all).</summary>
-        private static List<PowerSystem> last = new List<PowerSystem>();
+        private static ref List<PowerSystem> last => ref Mine.last;
         /// <summary>When it was made.</summary>
-        private static double readAt = double.NegativeInfinity;
+        private static ref double readAt => ref Mine.readAt;
         /// <summary>The verdict seen, since when, and the one last said this stay (null: none).</summary>
-        private static PowerVerdict seen;
-        private static double seenSince;
-        private static PowerVerdict? said;
+        private static ref PowerVerdict seen => ref Mine.seen;
+        private static ref double seenSince => ref Mine.seenSince;
+        private static ref PowerVerdict? said => ref Mine.said;
         /// <summary>Something wrong was said aloud and nothing since that it is over.</summary>
-        private static bool aloud;
+        private static ref bool aloud => ref Mine.aloud;
         /// <summary>The stay the memory belongs to.</summary>
-        private static int stay;
+        private static ref int stay => ref Mine.stay;
         /// <summary>When each player was last told at a panel.</summary>
-        private static readonly Dictionary<Character, double> toldAt = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> toldAt => Mine.toldAt;
 
         /// <summary>Docked at home with &lt;HomeFixes powersense&gt;.</summary>
         private static bool On => Fixes.PowerSense.On && Config.Enabled && HomeScope.Joined && HomeScope.Station != null;

@@ -47,9 +47,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The resupply jobs by caregiver.</summary>
-        private static readonly Dictionary<Character, SupplyJob> supplyBoard = new Dictionary<Character, SupplyJob>();
+        private static Dictionary<Character, SupplyJob> supplyBoard => Mine.supplyBoard;
         /// <summary>Caregivers whose job is to be forgotten (reused).</summary>
-        private static readonly List<Character> supplyGone = new List<Character>();
+        private static List<Character> supplyGone => Mine.supplyGone;
 
         /// <summary>Once a second from the board jobs' sources: a resupply job for each caregiver ScanMedic would serve.</summary>
         internal static void Publish(double now)

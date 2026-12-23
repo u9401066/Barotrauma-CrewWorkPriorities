@@ -28,11 +28,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The legacy runs under way.</summary>
-        private static readonly List<LegacyRun> legacyRuns = new List<LegacyRun>();
+        private static List<LegacyRun> legacyRuns => Mine.legacyRuns;
         /// <summary>The priority of a legacy run: none of its own (NaN), the trip table's or vanilla's stands (Actuator.FixedPriority).</summary>
         private static readonly Func<float> NoFixedPriority = () => float.NaN;
         /// <summary>&lt;BoardFixes jobswave2&gt; as read at round start (null: not read yet this round).</summary>
-        private static bool? wave2Switch;
+        private static ref bool? wave2Switch => ref Mine.wave2Switch;
 
         /// <summary>
         /// 2.22.7 review (jobs-3): the errand claim of a legacy run (App/Wiring sets it to RosterSweep.Claim, a layer above): the
@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
         internal static Action<Character, BoardJob, AIObjective, Action> LegacyClaim;
 
         /// <summary>Legacy picks this round that started a run (self-check 雜務 (a): 0 with jobswave2 on).</summary>
-        internal static int LegacyRuns { get; private set; }
+        internal static int LegacyRuns { get => Mine.LegacyRuns; private set => Mine.LegacyRuns = value; }
 
         /// <summary>&lt;BoardFixes jobswave2&gt; as read at round start (D-7.13: a change applies next round).</summary>
         internal static bool Wave2Switch => wave2Switch ??= Fixes.BoardJobsWave2.On;

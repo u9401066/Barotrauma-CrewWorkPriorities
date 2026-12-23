@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The draw or test wanted now (null: none).</summary>
-        private static Wanted want;
+        private static ref Wanted want => ref Mine.want;
 
         /// <summary>
         /// ShipMode.Crisis without the dead letters (a hard mode, Combat, Flooding, Abandon, or an enemy vessel open) while the

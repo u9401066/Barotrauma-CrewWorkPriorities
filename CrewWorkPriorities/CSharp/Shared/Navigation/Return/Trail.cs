@@ -93,14 +93,16 @@ namespace CrewWorkPriorities
             public double LastCall;
         }
 
-        private static readonly Dictionary<Character, string> lastSkip = new Dictionary<Character, string>();
+        private static Dictionary<Character, string> lastSkip => Mine.lastSkip;
 
-        private static readonly Dictionary<Character, Route> routes = new Dictionary<Character, Route>();
-        private static readonly Dictionary<Character, Steer> steering = new Dictionary<Character, Steer>();
+        private static Dictionary<Character, Route> routes => Mine.routes;
+        private static Dictionary<Character, Steer> steering => Mine.steering;
         /// <summary>Bots that used a route this trip (a "back aboard" line when they make it).</summary>
-        private static readonly HashSet<Character> guided = new HashSet<Character>();
-        private static double nextRecord;
-        private static int guidedTotal, arrivedTotal, stuckTotal;
+        private static HashSet<Character> guided => Mine.guided;
+        private static ref double nextRecord => ref Mine.nextRecord;
+        private static ref int guidedTotal => ref Mine.guidedTotal;
+        private static ref int arrivedTotal => ref Mine.arrivedTotal;
+        private static ref int stuckTotal => ref Mine.stuckTotal;
 
         public static void Reset()
         {

@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     /// asked once per docking; "!買" by a player who may spend the crew's money buys exactly that list through vanilla's
     /// store, "!不買" ends it for this docking. The question expires, and a list or price that changed is asked again.
     /// </summary>
-    internal static class Purchase
+    internal static partial class Purchase
     {
         /// <summary>The question stays open this long (s).</summary>
         private const double AskFor = 300.0;
@@ -54,16 +54,16 @@ namespace CrewWorkPriorities
         internal static bool On => Settings.Mode == "ask" && PurchaseList.On && Fixes.Requests.On && Config.IsAuthority;
 
         /// <summary>The question of this docking.</summary>
-        private static readonly PlayerQuestion question = new PlayerQuestion();
+        private static PlayerQuestion question => Mine.question;
         /// <summary>The lines asked about.</summary>
-        private static List<PurchaseLine> asked = new List<PurchaseLine>();
+        private static ref List<PurchaseLine> asked => ref Mine.asked;
         /// <summary>Who was sent the list asked about, and when: only they can say yes to it (by client; single player: by character).</summary>
-        private static readonly Dictionary<object, double> sent = new Dictionary<object, double>();
+        private static Dictionary<object, double> sent => Mine.sent;
         /// <summary>2.25.1: who of those who may spend said no to this question.</summary>
-        private static readonly HashSet<Character> refused = new HashSet<Character>();
+        private static HashSet<Character> refused => Mine.refused;
         /// <summary>Spent this docking; the players said no.</summary>
-        private static int spent;
-        private static bool declined;
+        private static ref int spent => ref Mine.spent;
+        private static ref bool declined => ref Mine.declined;
 
         /// <summary>
         /// The crew asks now (PurchaseList.Step, once per docking, in place of its advice line). False: the mode is off, or

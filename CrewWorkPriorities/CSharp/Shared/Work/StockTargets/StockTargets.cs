@@ -32,7 +32,9 @@ namespace CrewWorkPriorities
         private const double PlanEvery = 5.0;
 
         /// <summary>Game seconds of the next step, count and job pass.</summary>
-        private static double nextStep, nextCount, nextPlan;
+        private static ref double nextStep => ref Mine.nextStep;
+        private static ref double nextCount => ref Mine.nextCount;
+        private static ref double nextPlan => ref Mine.nextPlan;
 
         /// <summary>Every target's gap on a side as of the last count (met targets included); appended to <paramref name="into"/>.</summary>
         public static void Gaps(HomeSide side, List<StockGap> into)
@@ -114,7 +116,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Game seconds the board last refused a job of ours (HomeJobs.Publish false).</summary>
-        private static double refusedAt = double.NegativeInfinity;
+        private static ref double refusedAt => ref Mine.refusedAt;
 
         /// <summary>
         /// Why each open sub gap has nothing under way (null: a job of it is open or held, or a run makes it now), for the

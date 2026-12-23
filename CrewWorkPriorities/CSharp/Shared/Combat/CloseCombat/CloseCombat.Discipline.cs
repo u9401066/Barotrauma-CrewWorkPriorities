@@ -25,9 +25,9 @@ namespace CrewWorkPriorities
             public double Last, PauseUntil;
         }
 
-        private static readonly Dictionary<Character, Burst> bursts = new Dictionary<Character, Burst>();
-        private static readonly Dictionary<Character, float> lastChance = new Dictionary<Character, float>();
-        private static readonly Dictionary<Character, double> disciplineLog = new Dictionary<Character, double>();
+        private static Dictionary<Character, Burst> bursts => Mine.bursts;
+        private static Dictionary<Character, float> lastChance => Mine.lastChance;
+        private static Dictionary<Character, double> disciplineLog => Mine.disciplineLog;
         private const int ChanceSamples = 21;
         /// <summary>This close the trigger is pulled whatever the odds (px).</summary>
         private const float PointBlank = 250f;

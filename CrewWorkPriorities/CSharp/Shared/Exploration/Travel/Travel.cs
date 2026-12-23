@@ -74,11 +74,14 @@ namespace CrewWorkPriorities
             public FloorStep Step;
         }
 
-        private static ConditionalWeakTable<AIObjectiveGoTo, Exit> exits = new ConditionalWeakTable<AIObjectiveGoTo, Exit>();
-        private static readonly Dictionary<Character, Chase> chases = new Dictionary<Character, Chase>();
-        private static int leaves, trails, doorsOpened, outsideOpened;
+        private static ref ConditionalWeakTable<AIObjectiveGoTo, Exit> exits => ref Mine.exits;
+        private static Dictionary<Character, Chase> chases => Mine.chases;
+        private static ref int leaves => ref Mine.leaves;
+        private static ref int trails => ref Mine.trails;
+        private static ref int doorsOpened => ref Mine.doorsOpened;
+        private static ref int outsideOpened => ref Mine.outsideOpened;
         /// <summary>Out in the water: the sub each bot's current goal is in (null: in the water) and when that was.</summary>
-        private static readonly Dictionary<Character, (Submarine To, double At)> goals = new Dictionary<Character, (Submarine, double)>();
+        private static Dictionary<Character, (Submarine To, double At)> goals => Mine.goals;
 
         /// <summary>From <see cref="SelfRescue.NodePenaltyPostfix"/>: a bot in the water with its goal elsewhere doesn't go in there.</summary>
         internal static bool KeepsOutOf(Character bot, WayPoint node)
@@ -172,7 +175,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>When CWP last steered each bot's go-to instead of vanilla.</summary>
-        private static readonly Dictionary<Character, double> steeredAt = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> steeredAt => Mine.steeredAt;
 
         /// <summary>CWP steers the bot's go-to right now (within the last 1.5 s): vanilla's missing path isn't the bot's.</summary>
         internal static bool Steering(Character bot) => bot != null && steeredAt.TryGetValue(bot, out double at) && GameClock.Now - at < 1.5;

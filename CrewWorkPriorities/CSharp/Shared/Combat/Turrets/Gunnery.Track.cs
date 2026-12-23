@@ -20,9 +20,9 @@ namespace CrewWorkPriorities
         /// <summary>No sonar operator (a hostile the sonar doesn't show).</summary>
         private static readonly List<(Character who, Sonar sonar)> NoSonars = new List<(Character who, Sonar sonar)>();
         /// <summary>Leads already written as followed by their last seen position this round (one line each).</summary>
-        private static readonly HashSet<Character> staleNoted = new HashSet<Character>();
+        private static HashSet<Character> staleNoted => Mine.staleNoted;
         /// <summary>Hidden hostiles already written as skipped by the sonar this round (one line each).</summary>
-        private static readonly HashSet<Character> hiddenNoted = new HashSet<Character>();
+        private static HashSet<Character> hiddenNoted => Mine.hiddenNoted;
 
         /// <summary>Round start: forgets the round's lines.</summary>
         private static void ResetTrack()

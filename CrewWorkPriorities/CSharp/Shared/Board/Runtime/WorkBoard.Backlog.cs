@@ -18,11 +18,11 @@ namespace CrewWorkPriorities
         public const float ContinuousWork = 60f;
 
         /// <summary>The critical keys late or unstaffed at the last radio line.</summary>
-        private static string saidCritical = "";
+        private static ref string saidCritical => ref Mine.saidCritical;
         /// <summary>When the last radio line was said.</summary>
-        private static double saidAt = double.NegativeInfinity;
+        private static ref double saidAt => ref Mine.saidAt;
         /// <summary>The last [CWP 人手] line's set of keys (said when it changes).</summary>
-        private static string notedSet = "";
+        private static ref string notedSet => ref Mine.notedSet;
 
         /// <summary>
         /// Step 7: agendas and forecast for a small crew, then the journal and radio lines. A larger crew (2.21.1 4e; 2.22.9:

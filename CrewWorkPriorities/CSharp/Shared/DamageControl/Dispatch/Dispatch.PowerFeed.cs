@@ -21,17 +21,17 @@ namespace CrewWorkPriorities
     internal static partial class Dispatch
     {
         /// <summary>This second's settled starved loads (reused).</summary>
-        private static readonly List<StarvedFact> feedFacts = new List<StarvedFact>();
+        private static List<StarvedFact> feedFacts => Mine.feedFacts;
         /// <summary>Per load: the cause and episode start last answered (said once per load, cause and episode).</summary>
-        private static readonly Dictionary<Item, (StarvedCause Cause, double Since)> feedSaid = new Dictionary<Item, (StarvedCause, double)>();
+        private static Dictionary<Item, (StarvedCause Cause, double Since)> feedSaid => Mine.feedSaid;
         /// <summary>When each relay was last asked about.</summary>
-        private static readonly Dictionary<Item, double> relayAsked = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> relayAsked => Mine.relayAsked;
         /// <summary>An engineer first among the speakers (made once).</summary>
         private static readonly Func<Character, bool> EngineerFirst = IsEngineer;
         /// <summary>The round the feed's memory belongs to.</summary>
-        private static double feedRoundOf = double.NaN;
+        private static ref double feedRoundOf => ref Mine.feedRoundOf;
         /// <summary>2.22.8 review (governance-5): the "powerfeed on, starvedwhy off" line was said this round.</summary>
-        private static bool feedBlindSaid;
+        private static ref bool feedBlindSaid => ref Mine.feedBlindSaid;
 
         /// <summary>Publishes the PowerFeed answers of this second (hot path: no LINQ, no allocation).</summary>
         internal static void PublishPowerFeed(double now)
