@@ -5,12 +5,12 @@ Not run in the game yet: static checks, comparisons of the compiled code and mea
 - The short freeze about a minute into every round should be gone. It was CWP checking itself; it now does that when the round ends.
 - CWP gets itself ready in the background while you are in the lobby, so the first round of an evening should stutter less.
 - Counting supplies and finding a place for things take far less work.
-- A new round starts with new memory instead of clearing the old one value by value, so nothing of the last round is left over by mistake.
+- A new round starts with new memory instead of clearing the old one value by value, where one could be forgotten.
 - What the crew does, says and decides is meant to be the same as in 2.25.2. Your settings stay as they are.
 - Two new settings, best left alone: when the self-check runs, and the getting ready in the background.
 
-If another mod seems to have no effect on the bots, type cwp_compat in F3: it names what changed too late for CWP to notice, and says what to do.
-Coming from 2.23.0.1? You also get everything of 2.25.2: a crew that fights back, helps you, and speaks each player's own language.
+If another mod seems to have no effect on the bots, switch off "Prepare CWP before the round" (CWP settings, tab Comms) and enter the lobby again. cwp_compat in F3 lists what was changed so late that CWP may have missed it.
+Coming from 2.23.0.1? You also get everything of 2.25.2: a crew that fights back, helps you, and speaks each player's own language. If the mod doesn't load then, delete ModConfig.xml in its folder and tell us.
 Something odd that only shows in the second round of an evening? Please tell us, with the log.
 Your orders always win.
 Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
@@ -24,12 +24,12 @@ Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/m
 - 每回合開始約一分鐘時的那一下卡頓，應該不會再有了。那是 CWP 在檢查自己，現在改到回合結束時才做。
 - 你還在大廳時，CWP 就先在背景把自己準備好，當晚第一回合應該比較不會一頓一頓的。
 - 清點庫存、幫東西找位置，要做的事少很多。
-- 新回合直接用全新的記憶，不再把舊的數值一個一個清掉，也就不會漏清而留下上一回合的東西。
+- 新回合直接用全新的記憶，不再把舊的數值一個一個清掉，比較不會漏掉哪一個。
 - 船員做什麼、說什麼、怎麼決定，都應該和 2.25.2 一樣。你的設定不會變。
 - 多了兩個設定，平常不用動：自檢什麼時候跑、要不要先在背景準備。
 
-覺得別的模組對 bot 沒有作用時，在 F3 打 cwp_compat：它會列出改得太晚、CWP 可能看不到的地方，以及怎麼辦。
-從 2.23.0.1 更新的話，2.25.2 的內容也一起到：船員會還手、會幫你，每個人看到自己的語言。
+覺得別的模組對 bot 沒有作用時，把 CWP 設定「通訊」分頁的「開局前先準備好 CWP」關掉，再重新進大廳。在 F3 打 cwp_compat，會列出哪些地方改得太晚、CWP 可能看不到。
+從 2.23.0.1 更新的話，2.25.2 的內容也一起到：船員會還手、會幫你，每個人看到自己的語言。更新後模組如果沒載入，刪掉模組資料夾裡的 ModConfig.xml 並告訴我們。
 如果有怪事只在當晚第二回合才出現，請告訴我們，並附上紀錄檔。
 你的命令永遠優先。
 完整更新紀錄：https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md

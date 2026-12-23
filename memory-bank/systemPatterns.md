@@ -36,7 +36,8 @@ short memory of the patterns behind them.
   over what exists once, `Begin` does what a first value can't. A first value never asks a crew's state, and nothing that outlives the round keeps
   an object of a `CrewState`. New field: write it `private static`, `git add`, `inspect.ps1 crews convert <Class>`.
 - **A static list that holds items, people or subs is emptied after use**, not only before the next: a filter or scratch list nobody asks again
-  keeps a whole past round alive (found in 2.26.0: up to 3,131 items and both submarines of rounds long over).
+  keeps a whole past round alive (found offline while 2.26.0 was built, with made-up items: up to 3,131 items and both submarines of rounds
+  long over; mended before the release, 2.25.2 never had it).
 - **A spread job only reads.** Its owner applies the result at its next safe point, or never when the pass is dropped. One named exception: the
   gathering look may choose a kind's main cabinet (`Spread`).
 - **Ask a kind once, not each item:** a standing question about prefabs is an `ItemScan.PrefabFilter`; a whole pass over the items asks the kept

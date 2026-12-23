@@ -167,18 +167,19 @@ shipped; the owner tests in play.
   game.
   - [x] Step 1, the crews tool (E1): whose every static field is (`tools/crews`, `inspect.ps1 crews`), the ratchet CWP130, lint R42 for
     `Submarine.MainSub`.
-  - [x] Step 2, speed (E2): the stock count, the item walk, the gathering look, the power scan, the spare parts and the husk counts ask each
-    kind of item once; the old and the new build give the same answers on made-up worlds. The leftover stretcher jobs of the last round.
+  - [x] Step 2, speed (E2): the stock count, the item walk, the gathering look, the power scan, the spare parts and the husk counts no longer
+    ask the same question again and again (an item's kind, a cabinet's labels); the old and the new build give the same answers on made-up
+    worlds. The leftover stretcher jobs of the last round.
   - [x] An offline crew simulator and a talk meter (E3): `inspect.ps1 sim`, `tools/talk.py`; the result is G61.
   - [x] A meter that names the cause, the self-check at the round's end, CWP compiled before the round (H1 to H3; G57).
   - [x] Step 3, the conversion (`w2260-conv`): 3,041 fields of 200 classes into 226 state objects, `PROVE the same`; CWP130 is 0.
-  - [x] Step 4, new objects each round (`w2260-conv`): the hand-written resets are gone; `crews rounds` spoils 3,022 values and finds none
-    left over (G58).
+  - [x] Step 4, new objects each round (`w2260-conv`): the hand-written resets are gone (33 steps stay of 134 resets); `crews rounds`
+    spoils 3,014 values and finds only those left over that are meant to outlive a round (G58); CWP131 to CWP138 keep it so.
   - [x] Release documents (`w2260-docs`): constitution v1.0.3, version, changelog, ROADMAP, design page 2.26-CREWS, Workshop texts, cards, memory
-    bank.
-  - [ ] The last documents of `w2260-conv` (ARCHITECTURE, CONTRIBUTING, TESTING, bylaw architecture Article 9) for step 4; merge both
-    branches; the range gate from `v2.25.2`; push, tag, GitHub Release, install with the game closed; the owner's first evening (two
-    rounds).
+    bank; reviewed against the code. Those of the code itself (ARCHITECTURE, CONTRIBUTING, TESTING, AGENTS, bylaw architecture
+    Article 9) are on `w2260-conv`.
+  - [ ] Merge both branches; the range gate from `v2.25.2`; push, tag, GitHub Release, install with the game closed; the owner's first
+    evening (two rounds).
 
 - [x] **2.25.2: one release for everything since 2.23.0** (`dev-2.25`; G50-G54). Static checks before the release.
   - [x] Fixes of the 12-22 session (N1-N3): waypoints of sites joined, our sub's bad stretches remembered, idle crew spread; miners deliver

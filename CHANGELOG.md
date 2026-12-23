@@ -121,9 +121,9 @@ team's) can have its own later.
   ran a second time. `cwp_board check` still runs it whenever you like.
 - **The first round of an evening should stutter less.** The game compiles each part of a mod the first time it is used, in the middle of
   play. CWP now does that in the background once all mods are loaded, on the server or in single player: while you are still in the lobby, and
-  while the round loads. F3 says `[CWP] 預先編譯：…` when it is done.
-- **Less work all the time.** Counting supplies, finding a place for things, looking for unpowered machines and spare parts ask each kind of
-  item once instead of every item every time.
+  while the round loads. F3 says `[CWP] compiled ahead: … methods, … s` when it is done.
+- **Less work all the time.** Counting supplies, finding a place for things, checking the power and looking for spare parts no longer ask the
+  same question again and again (what kind of thing this is, what this cabinet takes).
 - **A new round starts with new memory.** Until now the old round's was cleared by hand, value by value, and a forgotten one could follow you
   into the next round. One such leftover is fixed with it: a stretcher job of the last round was closed once more in the next.
 - **Everything else is meant to be as in 2.25.2:** what the crew does, says and decides. Your settings carry over.
@@ -134,23 +134,26 @@ Best left alone:
 
 - **Automatic self-check** (tab Work board, `<Board livecheck>`): when it runs by itself. `end` (as shipped): when the round ends. `spread`: also from about a minute in, a
   part at a time. `start`: all at once after a minute, as before.
-- **Prepare CWP before the round** (tab Comms, `<RuntimeFixes warmup>`): on as shipped. Off: as before.
+- **Prepare CWP before the round** (tab Comms, `<RuntimeFixes warmup>`): on as shipped. Off: as before. A change counts from the next time
+  you enter a lobby or start a game.
 
 ### What to check first
 
-1. After loading: no red line that begins with `Crews.` under `[CWP 相容]`. One would mean that a feature is off because the game changed.
+1. After loading: no red line `[CWP 相容] red: Crews.…`. One would mean that a feature is off because the game changed.
 2. The first minutes of the first round: no freeze at about a minute.
-3. The round's end: `[CWP 回合] 自檢：…失敗 0`.
+3. The round's end: `[CWP 回合] 自檢：…失敗 0`, which means that the self-check found nothing wrong. `lc_fail=0` in the `[CWP RESULT]` line
+   says the same.
 4. **A second round on the same evening.** Something odd that shows only there is what we want to hear about: please send the log.
-5. Another mod seems to have no effect on the bots? Type `cwp_compat`. It names small game methods that were changed after CWP had begun
-   to prepare; `<RuntimeFixes warmup="false">` is the way back.
+5. Another mod seems to have no effect on the bots? Switch off **Prepare CWP before the round** and enter the lobby again. `cwp_compat` lists
+   the small game methods a mod changed so late that CWP may have missed it (the words are Traditional Chinese, the names are not).
 
 ### What was not tested
 
 - **Nothing of 2.26.0 has been played.** How much smoother it feels, and whether anything behaves differently, only a round can show.
 - That the crew does the same was checked outside the game: the move of its memory by comparing the compiled code method by method
-  (15,271 of 15,280 are identical, the other nine were read), the new round's start by filling 3,022 values with nonsense and looking
-  which of them a new round still had (none), and the faster counts by letting the old and the new build answer the same made-up worlds.
+  (15,271 of 15,280 are identical, the other nine were read), the new round's start by filling 3,014 values with nonsense and looking
+  which of them a new round still had (only those that are meant to outlive a round), and the faster counts by letting the old and the new
+  build answer the same made-up worlds.
 - All speed figures were measured outside the game too, on one computer with made-up stores. They say that the work became less, not how many
   milliseconds your round will save.
 - Moving the crew's memory costs a little by itself, by estimate about a millisecond per second at most.
@@ -166,16 +169,20 @@ Best left alone:
 
 ### For developers
 
-- The crew's state is no longer in static fields: 3,041 fields of 200 classes stand in 226 state objects (`Class.CrewState.cs`), written and
-  proven by a tool, `inspect.ps1 crews`. A round's start makes the round's objects anew instead of about 2,700 hand-written lines that set
-  them back. CWP130, the count of a crew's static fields, went from 3,041 to 0 and stays there. Why and how: [2.26-CREWS](docs/design/2.26-CREWS.md).
+- The crew's state is no longer in static fields: 3,041 fields of 200 classes were moved into state objects (`Class.CrewState.cs`; after the
+  clean-up 225 objects with 3,028 fields) by a tool, `inspect.ps1 crews`, which also compared the result with the old code. A round's start
+  makes the round's objects anew instead of about 2,700 hand-written lines that set them back. CWP130, the count of a crew's static fields,
+  went from 3,041 to 0 and stays there. Why and how: [2.26-CREWS](docs/design/2.26-CREWS.md).
 - Not quite the same as before, on purpose: whether the ship is docked, the outpost, who gives care and the power count start a round at
   their first values instead of the last round's, for up to a second, and a round too short for a self-check no longer reports the failures of
   the round before. An enemy vessel noticed in the round's first second stays known; it used to be forgotten and found again a second later.
 - Measured outside the game (.NET 8, one computer, 5,500 made-up items in 200 cabinets): the stock count took 5 to 10 ms and takes about 0.1; the look for
   things to gather took 33 to 42 ms in one frame and takes 6 to 13, spread over about ten.
-- `inspect.ps1 sim` plays simulated evenings with the mod's own rules, to try other values of the board's numbers. Its first result: the
-  shipped ones stay. `tools/talk.py` measures how the crew talks in a played log.
+- 17 modules had nothing left to register and went from the module list: `cwp_status` counts 128 on the server instead of 145. What their
+  classes do is still there.
+- `inspect.ps1 sim` plays simulated evenings, to try other values of the board's numbers: the mod's own code weighs and hands out the work,
+  the game around it is a rough stand-in. Its first result: the shipped ones stay. `tools/talk.py` measures how the crew talks in a played
+  log.
 - Lint R42 counts the places that name the game's one main sub; the count only falls. The self-check of `CrossesHome` went with its rule:
   vanilla never read the list it kept.
 

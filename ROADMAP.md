@@ -18,26 +18,25 @@ written here.
 flowchart LR
   subgraph A["2.26.0, built: the inside"]
     C1["Our crew: all its state<br/>in one set of objects"]
-    W["Once for the world:<br/>level, items, clock, settings, texts"]
+    W["Once for the world:<br/>level, items, clock,<br/>settings, texts"]
   end
   subgraph B["2.27.0, planned: the improved edition"]
-    T["Talk: more wordings, a memory<br/>of what happened"]
-    S["Ship life: supplies, missions,<br/>watches, a quiet boat"]
-    O["Medicine, other mods, speed,<br/>fixes from play"]
+    T["Talk: more wordings,<br/>a memory of what<br/>happened"]
+    S["Ship life: supplies,<br/>missions, watches,<br/>a quiet boat"]
+    O["Medicine, other mods,<br/>speed, fixes from play"]
   end
   subgraph C["2.28.0, planned: more than one crew"]
     C2["Crew 2: an enemy crew,<br/>or the other PvP team"]
-    M["Messages: what happened,<br/>whose it is, who knows of it"]
+    M["Messages: what happened,<br/>whose it is, who knows;<br/>each crew reads only<br/>what it knows"]
   end
-  C1 --> E["The same code:<br/>board, damage control, combat, medical"]
+  C1 --> E["The same code:<br/>board, damage control,<br/>combat, medical"]
   W --> E
   T --> E
   S --> E
   O --> E
   C2 --> E
-  M -->|"each crew reads only what it knows"| C1
-  M -->|"each crew reads only what it knows"| C2
-  PL["Players: counted and asked, never assigned"] -.-> E
+  M --> E
+  PL["Players: counted and<br/>asked, never assigned"] -.-> E
 ```
 
 **How does each version get from plan to your game, and what stops it?**
@@ -93,9 +92,10 @@ four steps, as built:
 1. **The tool, its table and two ratchets** (`inspect.ps1 crews`): which field belongs to a crew and which exists once, with the reason for
    each doubtful one. The count of a crew's static fields may only fall; it is 0 now. The places that name the game's one main sub are
    counted the same way, and wait for 2.28.0.
-2. **Speed:** the stock count, the item walk, the look for things to gather, the power scan and the spare parts ask each kind of item once.
-   The self-check left the round for its end, CWP is compiled in the background before the round, and a time table in the log says what a
-   slow frame was. Measured outside the game only; the goal, under 15 ms per second (12-22: 25 to 35), can only be read in a round.
+2. **Speed:** the stock count, the item walk, the look for things to gather, the power scan and the spare parts no longer ask the same
+   question again and again (an item's kind, a cabinet's labels). The self-check left the round for its end, CWP is compiled in the
+   background before the round, and a time table in the log says what a slow frame was. Measured outside the game only; the goal, under
+   15 ms per second (12-22: 25 to 35), can only be read in a round.
 3. **Converted by the tool,** the whole mod at once and proven on the compiled code instead of area by area: 3,041 fields of 200 classes in
    226 objects.
 4. **A new round makes new state objects** instead of about 2,700 lines that set the old ones back. The few things that must outlive a round

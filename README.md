@@ -112,11 +112,11 @@ The [architecture notes](docs/ARCHITECTURE.md) have the detail behind each box.
   folder first**. Your own settings live in `ModConfigs/CrewWorkPriorities/settings.xml` and survive the update. If old
   source files stay behind, the mod won't load.
 
-**Did it work?** When the game starts, the console shows `[CWP] 已載入設定 …` with the number of sections read and the
+**Did it work?** When the game starts, the console shows `[CWP] settings loaded: …` with the number of sections read and the
 warnings. Once the first round starts, `[CWP 相容]` lists any other mods that change the same methods. If both lines are
 missing, LuaCs isn't enabled or may not run C#. If it says `Compilation failed`, the game and LuaCs versions probably
-don't match. On a server or in single player, `[CWP] 預先編譯：…` appears a few seconds after you enter the lobby or the game: CWP
-got itself ready in the background, so that the first round doesn't have to (`<RuntimeFixes warmup>`).
+don't match. On a server or in single player, `[CWP] compiled ahead: … methods, … s` appears a few seconds after you enter the
+lobby or the game: CWP got itself ready in the background, so that the first round doesn't have to (`<RuntimeFixes warmup>`).
 
 | Way to play | What CWP does there (2.26.0) |
 | --- | --- |
@@ -362,7 +362,7 @@ applies and its labels: [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md)
 | `cwp_board` | The work board: open tasks, who holds what, what can't be covered. `who`, `why <bot \| task>` (the lives gained, what is subtracted, the runner-up), `log [n]`, `check` (the self-checks, read-only; also run at each round's end), `on`/`off`/`shadow [kind]`, `minds`, `trait <name> <trait>`, `record on\|off`, `dump` |
 | `cwp_config` | Your `ModConfigs` settings file: `get`, `set`, `reset <section>.<attribute>`, `schema`, `import <file>`, `preset vanilla\|balanced\|autonomy\|prev` |
 | `cwp_log` | Which console areas print detail; `cwp_log <area\|all> key\|detail\|off` |
-| `cwp_compat` | Which other mods (C# and Lua) change the same game methods, vanilla originals another mod skipped, small methods changed too late for CWP to notice (2.26.0), and each mod adapter's fixes |
+| `cwp_compat` | Which other mods (C# and Lua) change the same game methods, vanilla originals another mod skipped, small methods changed so late that CWP may have missed it (2.26.0), and each mod adapter's fixes |
 | `cwp_matrix` | The ship's capability matrix: 14 domains × prepare, detect, respond, recover, report; `cwp_matrix <domain or number>` prints a row's reasons |
 | `cwp_medical` | What CWP knows about every affliction (vanilla and mods), what treats it and where that knowledge comes from; the full list goes to `medical.txt` |
 | `cwp_meditems` | Every medical item of every mod and what CWP makes of it (`medical.xml`, Neurotrauma, declared, derived, avoided, with the reason); `cwp_meditems <filter>` |

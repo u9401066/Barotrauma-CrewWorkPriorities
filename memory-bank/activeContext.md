@@ -36,12 +36,14 @@
 
 - `dev-2.26`: the tool, speed, the simulator, the meter and the warm-up are merged there (37521bc5).
 - `w2260-conv` (from it): the conversion, the new round, ARCHITECTURE, CONTRIBUTING, TESTING, AGENTS, bylaw architecture Article 9. It has the
-  `CREWS` files; `w2260-docs` (from the same commit): everything else that is text. They touch no common file.
+  `CREWS` files; `w2260-docs` (from the same commit): everything else that is text. Both change the verification bylaw (two languages), in
+  different lines: its `tools/crews/` row is `w2260-conv`'s.
 - `main` / `release-X`: released versions; tags `vX` from `v2.22.6`, the newest is `v2.25.2`.
 
 ## Next action
 
-- `w2260-conv`: its documents still say that the resets set a `CrewState` back; step 4 changed that. Then merge both branches into `dev-2.26`.
+- Merge `w2260-conv` and `w2260-docs` into `dev-2.26`; read the numbers of `inspect.ps1 crews rounds` once more against the changelog (3,014
+  values, 225 objects, 3,028 fields).
 - The range gate from `v2.25.2`, push, tag `v2.26.0`, GitHub Release, install with the game closed. The owner uploads: the title typed in the
   game is exactly `Crew Work Priorities`; replace the gallery cards.
 - Read the 2.25.2 session's log, then the owner's first 2.26.0 evening.
