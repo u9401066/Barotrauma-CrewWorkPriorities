@@ -51,8 +51,8 @@ namespace CrewWorkPriorities
         public readonly Item Machine;
         /// <summary>How many were handed over (or found already with the player).</summary>
         public int Given { get; private set; }
-        /// <summary>How many went missing (taken by someone else, gone, or refused by the take gate at pick-up).</summary>
-        public int Lost { get; private set; }
+        /// <summary>The stacks that weren't had: taken by someone else, gone, refused by the take gate at pick-up, or given up on where they lie.</summary>
+        public readonly List<Item> Missed = new List<Item>();
         /// <summary>How many the player already had before the bot came (picked up by the player first).</summary>
         public int HadAlready { get; private set; }
         /// <summary>Where the last stack went.</summary>
@@ -176,7 +176,7 @@ namespace CrewWorkPriorities
                 if (root == character) { continue; }
                 if (item.Removed || root is Character)
                 {
-                    if (root == Recipient) { HadAlready++; } else { Lost++; }
+                    if (root == Recipient) { HadAlready++; } else { Missed.Add(item); }
                     pending.RemoveAt(i);
                 }
             }
@@ -184,7 +184,7 @@ namespace CrewWorkPriorities
             {
                 var item = carried[i];
                 if (!item.Removed && item.GetRootInventoryOwner() == character) { continue; }
-                if (!item.Removed && item.GetRootInventoryOwner() == Recipient) { HadAlready++; } else { Lost++; }
+                if (!item.Removed && item.GetRootInventoryOwner() == Recipient) { HadAlready++; } else { Missed.Add(item); }
                 carried.RemoveAt(i);
             }
         }
@@ -206,7 +206,7 @@ namespace CrewWorkPriorities
                 if (!mayTake(next))
                 {
                     pending.RemoveAt(0);
-                    Lost++;
+                    Missed.Add(next);
                     return;
                 }
                 origins[next] = next.ParentInventory;
@@ -217,7 +217,7 @@ namespace CrewWorkPriorities
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref get);
-                    if (pending.Remove(next)) { Lost++; }
+                    if (pending.Remove(next)) { Missed.Add(next); }
                 });
         }
 

@@ -38,6 +38,9 @@
   <cwpline.request.failed>[item]: донести не получилось ([why]). Лежит тут: [container]. Если еще нужно, попроси снова.</cwpline.request.failed>
   <cwpline.request.undelivered>[item]: донести не получилось ([why]). Если еще нужно, попроси снова.</cwpline.request.undelivered>
   <cwpline.request.scarce>Осталось только [n]; раньше об этом просит [other].</cwpline.request.scarce>
+  <cwpline.request.taken>[item]: все уже обещано: [other].</cwpline.request.taken>
+  <cwpline.request.noreach>[item]: все еще на месте, но нам не достать.</cwpline.request.noreach>
+  <cwpline.request.locked>[item]: лежит под замком ([container]), открыть некому.</cwpline.request.locked>
   <cwpline.request.short>[product]: материалов не хватает, нужно еще: [lack]. Остальное пока не трогаю.</cwpline.request.short>
   <cwpline.request.short.only>[product]: материалов не хватает, нужно еще: [lack].</cwpline.request.short.only>
   <cwpline.request.short.store>[product]: материалов не хватает, нужно еще: [lack]. Здесь в магазине это есть.</cwpline.request.short.store>

@@ -960,11 +960,11 @@ Used by: App, Combat/Turrets, Escort/Objective, Medical/Triage, Navigation/Helm,
 |---|---|---|
 | `AIObjectiveDeliver` (2 files) | 送東西給玩家 (2.22.1 P2): a Deliver lease's objective. Each stack is fetched with vanilla's get-item (that very item, not equipped), claimed in the carry ledger for "玩家要求" while carried, and handed over within reach of the player; the walk never goes outside. A player outside or out of reach is waited for `WaitFor` seconds, then the load goes back where it came from. The results stay on the objective for the request book to read. |  |
 | `DeliverWhere` | Where a delivered item went (the reply says it). |  |
-| `PlayerRequests` (9 files) | 玩家要求 (2.22.1, SPEC §5): a human player types "!拿 鋼 5" (or "!bring steel 5") and a free bot brings it; "!缺" at a fabricator brings what its recipe lacks. Requests become Deliver jobs on the board (HomeJobs), answered in chat. Everything runs on the server (or in single player); \<HomeFixes requests="false"> (or a legacy round) reads no chat at all: 2.22.0. | 玩家要求, tick, begin, `<HomeRequests>`, 1 patch |
+| `PlayerRequests` (10 files) | 玩家要求 (2.22.1, SPEC §5): a human player types "!拿 鋼 5" (or "!bring steel 5") and a free bot brings it; "!缺" at a fabricator brings what its recipe lacks. Requests become Deliver jobs on the board (HomeJobs), answered in chat. Everything runs on the server (or in single player); \<HomeFixes requests="false"> (or a legacy round) reads no chat at all: 2.22.0. | 玩家要求, tick, begin, `<HomeRequests>`, 1 patch |
 | `RefusedPickUp` | One pick-up by a managed bot that the take gate refused at that moment (I12). |  |
 | `RequestView` | One request as the I11 monitor and the self check see it. |  |
 
-Uses: Board/Chart, Board/Journal, Board/Leases, Board/Runtime, Crew/HomeScope, Crew/Identity, Crew/Ledger, Crew/Situation, Crew/Speech, Domain/Home, Domain/Scheduling, Foundation/Compatibility, Foundation/Configuration, Foundation/Crews, Foundation/Diagnostics, Foundation/Modules, Logistics/Equipment, Logistics/Harbor, Logistics/HomeLoop, Logistics/Ownership, Logistics/PowerWiring, Logistics/Purchase, Logistics/Storage, Medical/Surgery, Teamwork/Partners, Work/Fabrication, Work/StockTargets
+Uses: Board/Chart, Board/Journal, Board/Leases, Board/Runtime, Combat/Armory, Crew/HomeScope, Crew/Identity, Crew/Ledger, Crew/Situation, Crew/Speech, Domain/Home, Domain/Scheduling, Foundation/Compatibility, Foundation/Configuration, Foundation/Crews, Foundation/Diagnostics, Foundation/Modules, Logistics/Equipment, Logistics/Harbor, Logistics/HomeLoop, Logistics/Ownership, Logistics/PowerWiring, Logistics/Purchase, Logistics/Storage, Medical/Surgery, Teamwork/Partners, Work/Fabrication, Work/StockTargets
 
 Used by: App, App/Outcomes, Dev, Logistics/Harbor, Logistics/HomeLoop, Work/Fabrication
 
@@ -1004,7 +1004,7 @@ Used by: App, App/Outcomes, App/Reports, Combat/Turrets, DamageControl/Recovery,
 
 Uses: Board/Execution, Board/Jobs, Board/Leases, Board/Roster, Board/Ship, Combat/Husks, Combat/Roles, Combat/Turrets, Crew/HomeScope, Crew/Ledger, Crew/Situation, Crew/Speech, DamageControl/Dispatch, DamageControl/Fire, Domain/Gear, Domain/Home, Domain/Scheduling, Domain/Ship, Escort/Objective, Escort/Order, Escort/Tasks, Foundation/Compatibility/Facts, Foundation/Configuration, Foundation/Crews, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Logistics/CombatGear, Logistics/Equipment, Logistics/Storage, Work/Loadout, Work/RosterSweep
 
-Used by: App, App/Outcomes, App/Reports, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Roles, DamageControl/Reactor, Dev, Escort/Equipment, Escort/Objective, Escort/Tasks, Exploration/SiteWork, Logistics/CombatGear, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/Ownership, Logistics/Refuel, Logistics/Storage, Logistics/Supply, Logistics/Upkeep, Medical/Surgery, Teamwork/Assistance, Work/Fabrication, Work/Loadout
+Used by: App, App/Outcomes, App/Reports, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Roles, DamageControl/Reactor, Dev, Escort/Equipment, Escort/Objective, Escort/Tasks, Exploration/SiteWork, Logistics/CombatGear, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/Ownership, Logistics/Refuel, Logistics/Storage, Logistics/Supply, Logistics/Upkeep, Medical/Surgery, Teamwork/Assistance, Teamwork/Requests, Work/Fabrication, Work/Loadout
 
 ### Combat/Boarding
 

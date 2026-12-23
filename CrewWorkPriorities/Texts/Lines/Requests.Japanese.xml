@@ -38,6 +38,9 @@
   <cwpline.request.failed>[item]を届けられませんでした（[why]）。[container]に戻しました。まだ必要ならもう一度頼んでください。</cwpline.request.failed>
   <cwpline.request.undelivered>[item]を届けられませんでした（[why]）。まだ必要ならもう一度頼んでください。</cwpline.request.undelivered>
   <cwpline.request.scarce>残りは[n]個だけです。[other]が先に頼みました。</cwpline.request.scarce>
+  <cwpline.request.taken>[item]は先に頼んだ[other]に全部渡します。</cwpline.request.taken>
+  <cwpline.request.noreach>[item]はまだありますが、私たちには取れません。</cwpline.request.noreach>
+  <cwpline.request.locked>[item]は[container]の中ですが、鍵がかかっていて誰も開けられません。</cwpline.request.locked>
   <cwpline.request.short>[product]の材料が足りません。あと[lack]が必要です。ほかの材料はまだ運びません。</cwpline.request.short>
   <cwpline.request.short.only>[product]の材料が足りません。あと[lack]が必要です。</cwpline.request.short.only>
   <cwpline.request.short.store>[product]の材料が足りません。あと[lack]が必要です。ここの店で売っています。</cwpline.request.short.store>

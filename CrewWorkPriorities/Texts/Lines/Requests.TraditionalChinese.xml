@@ -38,6 +38,9 @@
   <cwpline.request.failed>[item] 送不過去（[why]），放回 [container] 了；需要再叫一次。</cwpline.request.failed>
   <cwpline.request.undelivered>[item]送不過去（[why]），需要的話再叫一次。</cwpline.request.undelivered>
   <cwpline.request.scarce>只剩 [n] 個，先給了 [other]。</cwpline.request.scarce>
+  <cwpline.request.taken>[item]都先給[other]了。</cwpline.request.taken>
+  <cwpline.request.noreach>[item]還在，但我們拿不到。</cwpline.request.noreach>
+  <cwpline.request.locked>[item]鎖在[container]裡，我們沒有人打得開。</cwpline.request.locked>
   <cwpline.request.short>[product]的料不夠，還差[lack]，其他的先不拿。</cwpline.request.short>
   <cwpline.request.short.only>[product]的料不夠，還差[lack]。</cwpline.request.short.only>
   <cwpline.request.short.store>[product]的料不夠，還差[lack]，這裡的商店有賣。</cwpline.request.short.store>

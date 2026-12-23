@@ -81,6 +81,10 @@ namespace CrewWorkPriorities
             public int Found;
             /// <summary>The stack is good enough (a recipe's condition range; null: any, the fuller first).</summary>
             public Func<Item, bool> Fits;
+            /// <summary>The stacks a load didn't get: not planned again.</summary>
+            public readonly HashSet<Item> Skip = new HashSet<Item>();
+            /// <summary>The stack is one to bring.</summary>
+            public bool Takes(Item item) => !Skip.Contains(item) && (Fits == null || Fits(item));
             /// <summary>No more source for it: no new loads.</summary>
             public bool Exhausted;
             /// <summary>Times a lost load was planned again (once at most).</summary>

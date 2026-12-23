@@ -308,7 +308,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The recipe can't be finished with what is aboard: one line that names what is missing, and the store when it sells all of
-        /// it here. Not said again for <see cref="AutoAgain"/> when every kind in it was named to him already (the journal has it).
+        /// it here; or that the one kind missing is aboard, in a container nobody of us can open. Not said again for <see cref="AutoAgain"/> when every kind in it was named to him already (the journal has it).
         /// </summary>
         private static void SayShort(Selection sel, Client client, List<Part> lacks, double now)
         {
@@ -319,7 +319,11 @@ namespace CrewWorkPriorities
             Journal.Note(Tag, $"{sel.Player.Name} 選了 {product}：還差 {lack.Zh} → 不送{(told ? "（剛說過）" : "")}");
             if (told) { return; }
             foreach (var part in missing) { lackSaid[(sel.Player, part.Prefab)] = now; }
-            string text = missing.All(p => SoldHere(p.Prefab, p.Want - p.Found))
+            var locked = new List<Item>();
+            if (missing.Count == 1) { Sources(missing[0].Prefab, missing[0].Takes, sel.Player, locked); }
+            string text = missing.Count == 1 && locked.Count >= missing[0].Want - missing[0].Found
+                ? Lines.Get("request.locked", "[item]鎖在[container]裡，我們沒有人打得開。", ("item", missing[0].Name), ("container", LockedIn(locked[0])))
+                : missing.All(p => SoldHere(p.Prefab, p.Want - p.Found))
                 ? Lines.Get("request.short.store", "[product]的料不夠，還差[lack]，這裡的商店有賣。", ("product", product), ("lack", lack.Said))
                 : lacks.Any(p => p.Found > 0)
                 ? Lines.Get("request.short", "[product]的料不夠，還差[lack]，其他的先不拿。", ("product", product), ("lack", lack.Said))
