@@ -93,7 +93,7 @@ never all of them by routine:
 | SAID (2.23.1) | A crew line (or a reason inside one) written as a Traditional Chinese literal without its text in `Texts/Lines/Said.*.xml`; since 2.24.0 also F3's problem and key lines (`Texts/Log`) and the words from `medical*.xml` that go into lines: reported at a commit, failing at the release gate |
 | HISTORY (2.22.10) | A changelog section in `docs/history/` that is not the tagged release's text, or a version listed twice |
 | STEAM (2.22.10) | A Workshop description or change note over 7,800 UTF-8 bytes, unbalanced BBCode, a preview over 1 MiB, or a GitHub about text over 350 characters or 20 topics |
-| DIAGRAMS (hook only) | A diagram source in `docs/diagrams/`, the theme or a diagram tool changed without the PNGs rendered again, a PNG or gallery card that is not the one in its manifest, or an image under `docs/images/` over 1 MiB (hashes only; `tools/render-diagrams.ps1` renders) |
+| DIAGRAMS (hook only) | A diagram source in `docs/diagrams/`, the theme or a diagram tool changed without the PNGs rendered again, a PNG, gallery card or picture story that is not the one in its manifest, a story drawn by an older `tools/make-scenes.py`, or an image under `docs/images/` over 1 MiB (hashes only; `tools/render-diagrams.ps1` renders) |
 
 After a game update, first run `publicize.ps1`, then `check-all.ps1`. While working, `inspect.ps1 check` is quicker
 (one build).

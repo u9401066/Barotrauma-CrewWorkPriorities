@@ -5,22 +5,20 @@
 #   python tools/make-preview.py            both
 #   python tools/make-preview.py --frame 5  only one frame of the animation (second 5) as tools/work/preview-frame.png
 #
+# The palette, the pen and the small person are drawing.py's, shared with make-scenes.py.
 # Needs Python 3.9+ with Pillow (pip install pillow) and Windows' fonts. The game and Steam take a preview of at most 1 MiB.
 import math, os, re, sys
-from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from drawing import *
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FONTS = os.path.join(os.environ.get('WINDIR', 'C:/Windows'), 'Fonts')
-SS, W, H, FPS, LOOP = 2, 640, 640, 8, 12.0
-BG, HULL, ROOM, LINE = (7, 20, 33), (20, 48, 66), (13, 34, 50), (58, 110, 128)
-INK, SOFT, MINT = (240, 248, 252), (160, 200, 208), (108, 236, 202)
-RED, GREEN, AMBER, WATER = (240, 92, 84), (92, 214, 128), (250, 184, 72), (48, 120, 190)
+W, H, FPS, LOOP = 640, 640, 8, 12.0
 CREW = {  # name: colour, English, Chinese, home (x, deck)
-    'mec': ((244, 146, 66), 'Mechanic', '技工', 262, 1),
-    'eng': ((246, 214, 80), 'Engineer', '工程師', 384, 0),
-    'med': ((238, 110, 130), 'Medic', '醫官', 312, 0),
-    'ast': ((120, 206, 120), 'Assistant', '助手', 392, 1),
-    'sec': ((96, 150, 246), 'Security', '保全', 540, 0),
+    'mec': (PEOPLE['mec'], 'Mechanic', '技工', 262, 1),
+    'eng': (PEOPLE['eng'], 'Engineer', '工程師', 384, 0),
+    'med': (PEOPLE['med'], 'Medic', '醫官', 312, 0),
+    'ast': (PEOPLE['ast'], 'Assistant', '助手', 392, 1),
+    'sec': (PEOPLE['sec'], 'Security', '保全', 540, 0),
 }
 FLOOR = (236, 376)
 LADDER = 346
@@ -35,31 +33,6 @@ CHORES = [('mec', 'Repairs', '保養'), ('med', 'Medical stock', '補藥品'), (
 CLEAR, SPEED = 9.0, 150.0
 CAPTIONS = [(0.0, 'Calm: the crew keeps house', '平時：船員顧家'), (1.6, 'Trouble: every job goes on one board', '出事：工作都上同一塊板'),
             (4.0, 'One job, one bot. Lives first.', '一件事一個人，人命優先'), (CLEAR, 'Done: back to the chores', '處理完，回去做家務')]
-
-
-def font(size, bold=False, cjk=False):
-    name = ('msjhbd.ttc' if bold else 'msjh.ttc') if cjk else ('segoeuib.ttf' if bold else 'segoeui.ttf')
-    return ImageFont.truetype(os.path.join(FONTS, name), int(size * SS))
-
-
-class Pen:
-    """Draws in 640-wide units on a supersampled image."""
-    def __init__(self, img): self.d = ImageDraw.Draw(img)
-    def box(self, x0, y0, x1, y1, fill=None, line=None, w=1, r=0):
-        self.d.rounded_rectangle([v * SS for v in (x0, y0, x1, y1)], radius=r * SS, fill=fill, outline=line, width=int(w * SS))
-    def dot(self, x, y, r, fill=None, line=None, w=1): self.d.ellipse([(x - r) * SS, (y - r) * SS, (x + r) * SS, (y + r) * SS], fill=fill, outline=line, width=int(w * SS))
-    def line(self, pts, fill, w=1): self.d.line([(x * SS, y * SS) for x, y in pts], fill=fill, width=int(w * SS), joint='curve')
-    def poly(self, pts, fill): self.d.polygon([(x * SS, y * SS) for x, y in pts], fill=fill)
-    def text(self, x, y, s, size, fill=INK, bold=False, anchor='lm'):
-        """Latin and Chinese runs each in their font; returns the width."""
-        runs = [(m.group(0), m.group(0)[0] > '\u2e7f') for m in re.finditer(r'[\u2e80-\uffff]+|[^\u2e80-\uffff]+', s)]
-        total = sum(self.d.textlength(t, font=font(size, bold, c)) for t, c in runs) / SS
-        x -= total / 2 if anchor[0] == 'm' else total if anchor[0] == 'r' else 0
-        for t, c in runs:
-            f = font(size, bold, c)
-            self.d.text((x * SS, y * SS), t, font=f, fill=fill, anchor='lm')
-            x += self.d.textlength(t, font=f) / SS
-        return total
 
 
 def route(x0, d0, x1, d1):
@@ -102,17 +75,6 @@ def where(who, t):
     return (x + 8 * math.sin(calm / 1.5 * math.tau), y, 0 < calm < 1.5, False)
 
 
-def figure(p, x, y, col, t, walking=False, working=False, down=False):
-    if down:
-        p.box(x - 20, y - 11, x + 8, y - 2, fill=col, r=4); p.dot(x + 15, y - 7, 6.5, fill=(245, 214, 188)); return
-    swing = 5 * math.sin(t * 14) if walking else 0
-    p.line([(x - 3, y - 14), (x - 4 + swing, y - 1)], (34, 50, 66), 4.5); p.line([(x + 3, y - 14), (x + 4 - swing, y - 1)], (34, 50, 66), 4.5)
-    p.box(x - 8, y - 33, x + 8, y - 12, fill=col, r=5)
-    arm = 3 * math.sin(t * 18) if working else 0
-    p.line([(x + 5, y - 28), (x + (15 if working else 11), y - (24 if working else 16) + arm)], col, 4.5)
-    p.dot(x, y - 41, 8, fill=(245, 214, 188)); p.box(x - 8.5, y - 50, x + 8.5, y - 42, fill=col, r=4)
-
-
 def scene(p, t):
     p.box(16, 100, 624, 388, fill=HULL, line=LINE, w=2, r=34)
     names = [['Reactor 反應爐', 'Command 指揮室', 'Weapons 砲塔'], ['Storage 倉庫', 'Med bay 醫療艙', 'Engine 引擎室']]
@@ -123,17 +85,17 @@ def scene(p, t):
     done = {j[1]: times(j)[1] for j in JOBS}; arrive = {j[1]: times(j)[0] for j in JOBS}
     # furniture
     glow = AMBER if 2.8 <= t < done['eng'] and int(t * 5) % 2 else MINT
-    p.box(44, FLOOR[0] - 62, 96, FLOOR[0], fill=(36, 74, 92), line=glow, w=2, r=6); p.dot(70, FLOOR[0] - 34, 13, fill=glow)
-    p.box(226, FLOOR[0] - 26, 262, FLOOR[0], fill=(36, 74, 92), r=4); p.box(230, FLOOR[0] - 46, 258, FLOOR[0] - 28, fill=(40, 96, 104), line=MINT, r=3)
-    p.box(576, FLOOR[0] - 58, 604, FLOOR[0], fill=(36, 74, 92), r=4); p.line([(590, FLOOR[0] - 50), (606, FLOOR[0] - 66)], SOFT, 5)
+    p.box(44, FLOOR[0] - 62, 96, FLOOR[0], fill=DEVICE, line=glow, w=2, r=6); p.dot(70, FLOOR[0] - 34, 13, fill=glow)
+    p.box(226, FLOOR[0] - 26, 262, FLOOR[0], fill=DEVICE, r=4); p.box(230, FLOOR[0] - 46, 258, FLOOR[0] - 28, fill=(40, 96, 104), line=MINT, r=3)
+    p.box(576, FLOOR[0] - 58, 604, FLOOR[0], fill=DEVICE, r=4); p.line([(590, FLOOR[0] - 50), (606, FLOOR[0] - 66)], SOFT, 5)
     for k in range(3): p.box(40 + 20 * k, FLOOR[1] - 18, 57 + 20 * k, FLOOR[1], fill=(86, 104, 112), r=2)
     p.box(228, FLOOR[1] - 18, 252, FLOOR[1] - 10, fill=(214, 228, 232), r=2); p.line([(232, FLOOR[1] - 10), (232, FLOOR[1])], SOFT, 2); p.line([(248, FLOOR[1] - 10), (248, FLOOR[1])], SOFT, 2)
-    p.box(560, FLOOR[1] - 52, 604, FLOOR[1], fill=(36, 74, 92), r=6); p.dot(582, FLOOR[1] - 26, 15, line=SOFT, w=3); a = t * 5
+    p.box(560, FLOOR[1] - 52, 604, FLOOR[1], fill=DEVICE, r=6); p.dot(582, FLOOR[1] - 26, 15, line=SOFT, w=3); a = t * 5
     for k in range(3): p.line([(582, FLOOR[1] - 26), (582 + 13 * math.cos(a + k * 2.094), FLOOR[1] - 26 + 13 * math.sin(a + k * 2.094))], SOFT, 3)
     p.line([(LADDER - 8, FLOOR[0]), (LADDER - 8, FLOOR[1])], LINE, 2.5); p.line([(LADDER + 8, FLOOR[0]), (LADDER + 8, FLOOR[1])], LINE, 2.5)
     for y in range(FLOOR[0] + 8, FLOOR[1], 13): p.line([(LADDER - 8, y), (LADDER + 8, y)], LINE, 2)
     # the player: counted, never assigned
-    figure(p, 254 + 14, FLOOR[0], (190, 130, 236), t); p.box(251, FLOOR[0] - 76, 285, FLOOR[0] - 57, fill=(190, 130, 236), r=5); p.text(268, FLOOR[0] - 67, 'YOU 你', 9.5, BG, True, 'mm')
+    figure(p, 254 + 14, FLOOR[0], PEOPLE['you'], t); p.box(251, FLOOR[0] - 76, 285, FLOOR[0] - 57, fill=PEOPLE['you'], r=5); p.text(268, FLOOR[0] - 67, 'YOU 你', 9.5, BG, True, 'mm')
     # breach and water
     if 1.6 <= t < CLEAR:
         end = done['mec']; level = 44 * min(1, (t - 1.6) / 2.2) if t < arrive['mec'] else 44 * max(0, 1 - (t - arrive['mec']) / (end - arrive['mec']))
@@ -142,13 +104,13 @@ def scene(p, t):
             p.poly(top + [(610, FLOOR[1]), (424, FLOOR[1])], WATER)
         if t < end:
             p.poly([(534, FLOOR[1] - 124), (546, FLOOR[1] - 116), (556, FLOOR[1] - 124)], BG)
-            p.line([(545, FLOOR[1] - 118), (538, FLOOR[1] - 80), (536, FLOOR[1] - level)], (110, 180, 236), 5)
+            p.line([(545, FLOOR[1] - 118), (538, FLOOR[1] - 80), (536, FLOOR[1] - level)], SPRAY, 5)
     # fire
     if 2.4 <= t < done['ast']:
         k = min(1, (t - 2.4) / 1.0) if t < arrive['ast'] else max(.15, 1 - (t - arrive['ast']) / (done['ast'] - arrive['ast']))
         for i in range(4):
             x = 46 + 14 * i; h = k * (34 + 9 * math.sin(t * 13 + i * 2))
-            p.poly([(x - 8, FLOOR[1] - 16), (x + 1, FLOOR[1] - 16 - h), (x + 9, FLOOR[1] - 16)], (244, 120, 50)); p.poly([(x - 4, FLOOR[1] - 16), (x + 1, FLOOR[1] - 16 - h * .55), (x + 5, FLOOR[1] - 16)], (252, 214, 90))
+            p.poly([(x - 8, FLOOR[1] - 16), (x + 1, FLOOR[1] - 16 - h), (x + 9, FLOOR[1] - 16)], FIRE); p.poly([(x - 4, FLOOR[1] - 16), (x + 1, FLOOR[1] - 16 - h * .55), (x + 5, FLOOR[1] - 16)], FLAME)
     # crew
     for who, (col, *_rest) in CREW.items():
         if who == 'sec' and 2.0 <= t < done['med']: figure(p, 552, FLOOR[0], col, t, down=True); continue
@@ -208,10 +170,9 @@ def still(version):
 
 
 def palette():
-    row, dark = (18, 44, 60), (36, 74, 92)
-    crew = [c[0] for c in CREW.values()] + [(190, 130, 236)]
-    flat = [BG, HULL, ROOM, LINE, INK, SOFT, MINT, RED, GREEN, AMBER, WATER, row, (11, 29, 43), dark, (86, 104, 112), (245, 214, 188), (244, 120, 50), (252, 214, 90), (110, 180, 236), (34, 50, 66), (214, 228, 232)] + crew
-    mix = lambda a, b, k: tuple(round(x + (y - x) * k) for x, y in zip(a, b))
+    row, dark = (18, 44, 60), DEVICE
+    crew = [c[0] for c in CREW.values()] + [PEOPLE['you']]
+    flat = [BG, HULL, ROOM, LINE, INK, SOFT, MINT, RED, GREEN, AMBER, WATER, row, (11, 29, 43), dark, (86, 104, 112), SKIN, FIRE, FLAME, SPRAY, SHOE, (214, 228, 232)] + crew
     out = list(flat)
     for c in crew + [MINT, RED, GREEN, AMBER]: out += [mix(ROOM, c, .5), mix(row, c, .5)]
     for c in (INK, SOFT): out += [mix(BG, c, k) for k in (.25, .5, .75)] + [mix(row, c, k) for k in (.33, .66)]

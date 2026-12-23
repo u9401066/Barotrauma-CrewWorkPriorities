@@ -1,0 +1,9 @@
+# docs/images/scenes/scenes.tsv: written by tools/make-scenes.py, checked by the pre-commit hook (DIAGRAMS).
+# file<TAB>key (sha256 over the hashes of tools/make-scenes.py, tools/drawing.py, tools/scenes/replay.tsv, tools/replay/boats/played.tsv)<TAB>bytes<TAB>width x height
+breach-in-a-fight.png	932242959ac0d4b347cd5bffab73af6248ab4b9430396b71d128731d801009e1	813854	1920x1080
+breach.gif	932242959ac0d4b347cd5bffab73af6248ab4b9430396b71d128731d801009e1	969434	960x540
+broken-ribs.png	932242959ac0d4b347cd5bffab73af6248ab4b9430396b71d128731d801009e1	642653	1920x1080
+replay.png	932242959ac0d4b347cd5bffab73af6248ab4b9430396b71d128731d801009e1	622746	1920x1080
+you-are-down.png	932242959ac0d4b347cd5bffab73af6248ab4b9430396b71d128731d801009e1	683543	1920x1080
+you-at-the-fabricator.png	932242959ac0d4b347cd5bffab73af6248ab4b9430396b71d128731d801009e1	544314	1920x1080
+you-at-the-gun.png	932242959ac0d4b347cd5bffab73af6248ab4b9430396b71d128731d801009e1	664006	1920x1080

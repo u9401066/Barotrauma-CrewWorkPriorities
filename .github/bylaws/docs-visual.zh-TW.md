@@ -17,6 +17,8 @@ flowchart LR
     IMG -->|tools/make-cards.ps1| CARD["docs/images/cards/*.png<br/>＋ cards.tsv，1920x1080"]
     IMG --> DG["hook 的 DIAGRAMS 檢查：<br/>雜湊、尺寸、不超過 1 MiB"]
     CARD --> DG
+    STORY["tools/make-scenes.py、drawing.py、<br/>scenes/replay.tsv"] --> SCN["docs/images/scenes/*.png、breach.gif<br/>＋ scenes.tsv"]
+    SCN --> DG
 ```
 
 **依什麼順序更新文件裡的圖？什麼時候要停？**
@@ -110,3 +112,18 @@ pre-commit hook 的 `VISUALDOCS` 檢查只讀改過的登記文件（暫存的�
 5. 看得清楚：圖上的字在 1920x1080 卡片上至少 12 px 高（`make-cards.ps1` 會印出字的大小，低於這個值會警告）。太密做不到的圖，
    拆成兩個原始檔，各有自己的卡片。
 4. 算繪圖不是重點文件，不需要問句；顯示它的重點文件仍然要有自己的兩張 Mermaid 圖（第 2 條）。
+
+## 第 9 條：圖畫故事
+
+1. 故事（`docs/images/scenes/*.png`，1920x1080，四格）、真實回合的重播（`replay.png`）和會動的故事（`breach.gif`，960x540）
+   畫的是船員會做的事。`tools/make-scenes.py` 用簡單的形狀畫出來，畫圖的共用程式在 `tools/drawing.py`，`make-preview.py` 也用它。
+   不複製遊戲或其他模組的圖片、貼圖、標誌。
+2. 它們絕不是示範（第 6 條）。每張圖自己寫著「Illustration, not gameplay｜示意圖，不是遊戲畫面」。
+3. 每一格畫的都是那次提交的船員真的會做的事；說的話是 `Texts/Lines` 裡的句子，最多縮短。行為改了、哪一格變成錯的，就在同一個提交
+   重畫（第 5 條）。
+4. 重播只畫 `tools/scenes/replay.tsv` 從一回合的紀錄抄下來的東西：誰、在哪一間、幾點。紀錄沒說在哪一間的人不畫，紀錄沒寫的事圖上
+   會說明。玩家寫成「YOU｜你」（第 6 條第 3 項）。
+5. 每張圖都有英文和繁體中文；圖說和對話在 1920x1080 的頁面上至少 22 px，名稱和標籤至少 17 px。文字超出格子、圖片超過 1 MiB，
+   工具都會停下來。
+6. 畫圖用的東西改了，圖和 `docs/images/scenes/scenes.tsv` 就一起重做、一起提交。`DIAGRAMS` 檢查只拿每張圖的鍵（畫圖程式、共用程式、
+   `replay.tsv` 和潛艇房間合起來的 SHA-256）、位元組數和尺寸去比對清單，從不畫圖。圖上沒寫版本，所以只改版本號不用重畫。

@@ -18,6 +18,8 @@ flowchart LR
     IMG -->|tools/make-cards.ps1| CARD["docs/images/cards/*.png<br/>+ cards.tsv, 1920x1080"]
     IMG --> DG["DIAGRAMS check in the hook:<br/>hashes, sizes, at most 1 MiB"]
     CARD --> DG
+    STORY["tools/make-scenes.py, drawing.py,<br/>scenes/replay.tsv"] --> SCN["docs/images/scenes/*.png, breach.gif<br/>+ scenes.tsv"]
+    SCN --> DG
 ```
 
 **In what order do I update a doc's diagrams, and when must I stop?**
@@ -126,3 +128,19 @@ Mermaid preview; the reviewer checks that the pictures match the steps.
    below it). A diagram too dense for that is split into two sources, each with its own card.
 4. Rendered diagrams are not key docs and need no question line; a key doc that shows one still has its own two
    Mermaid diagrams (Article 2).
+
+## Article 9: Picture stories
+
+1. The stories (`docs/images/scenes/*.png`, 1920x1080, four panels), the replay of a real round (`replay.png`) and the moving
+   story (`breach.gif`, 960x540) show what the crew does. `tools/make-scenes.py` draws them from simple shapes with the helpers in
+   `tools/drawing.py`, which it shares with `make-preview.py`. No picture, texture or logo of the game or of a mod is copied.
+2. They are never a demo (Article 6). Each says "Illustration, not gameplay｜示意圖，不是遊戲畫面" in the picture itself.
+3. Every panel shows something the crew does at the commit it is part of; what is said is a line of `Texts/Lines`, shortened at
+   most. A behaviour change that makes a panel wrong redraws it in the same commit (Article 5).
+4. The replay draws only what `tools/scenes/replay.tsv` took from a round's log: who, in which room, when. Nobody stands in a
+   room the log doesn't name, and the picture says what the log doesn't tell. The player is "YOU｜你" (Article 6, 3).
+5. English and Traditional Chinese in every picture, captions and speech at least 22 px on the 1920x1080 page, names and
+   labels at least 17 px. The script stops at a text that leaves its panel and at a picture over 1 MiB.
+6. The pictures and `docs/images/scenes/scenes.tsv` are committed with a change to anything they are drawn from. `DIAGRAMS`
+   compares each picture's key (a SHA-256 over the script, the helpers, `replay.tsv` and the submarine's rooms), bytes and size
+   with its row; it never draws. They name no version, so a version bump alone doesn't redraw them.

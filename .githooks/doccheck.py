@@ -26,9 +26,11 @@ tree; None when the file does not exist), and returns (good, summary, details).
            text UTF-8 without a BOM, CRLF -> LF), the bytes and size of docs/images/<name>.png, which exists, and the
            Mermaid scale; every card docs/images/cards/<name>.png (tools/make-cards.ps1) is 1920x1080 and has its row in
            docs/images/cards/cards.tsv with the card key (the same inputs and make-cards.ps1); no row without its source or
-           card; every PNG under docs/images is a PNG of at most 1 MiB (Workshop images and the README's). It compares
-           hashes and never renders (no browser in a hook): a changed source, theme or tool is rendered again by hand and
-           committed with its PNGs.
+           card; every picture story docs/images/scenes/<name>.png|gif (tools/make-scenes.py) has its row in
+           docs/images/scenes/scenes.tsv with the key of what draws it, its bytes and its size (a PNG is 1920x1080); every
+           PNG and GIF under docs/images is one, of at most 1 MiB (Workshop images and the README's). It compares hashes and
+           never renders (no browser in a hook): a changed source, theme or tool is rendered again by hand and committed with
+           its pictures.
 """
 import hashlib
 import os
@@ -364,6 +366,10 @@ IMAGE_BYTES = 1024 * 1024
 DIAGRAM_THEME = 'tools/diagrams/theme.json'
 RENDERER = 'tools/render-diagrams.ps1'
 CARD_MAKER = 'tools/make-cards.ps1'
+SCENES = 'docs/images/scenes/'
+SCENE_MANIFEST = 'docs/images/scenes/scenes.tsv'
+# What the picture stories are drawn from, in the order tools/make-scenes.py hashes it (its SOURCES).
+SCENE_SOURCES = ('tools/make-scenes.py', 'tools/drawing.py', 'tools/scenes/replay.tsv', 'tools/replay/boats/played.tsv')
 
 
 def source_hash(data):
@@ -382,6 +388,13 @@ def _png_size(data):
     if data is None or len(data) < 24 or not data.startswith(b'\x89PNG\r\n\x1a\n') or data[12:16] != b'IHDR':
         return None
     return struct.unpack('>II', data[16:24])
+
+
+def _image_size(path, data):
+    """(width, height) of a PNG or, for a .gif path, a GIF; None when data is not one."""
+    if not path.lower().endswith('.gif'):
+        return _png_size(data)
+    return struct.unpack('<HH', data[6:10]) if data is not None and len(data) > 10 and data[:4] == b'GIF8' else None
 
 
 def _manifest(get, path, problems, scale=False):
@@ -405,11 +418,12 @@ def _manifest(get, path, problems, scale=False):
 def check_diagrams(get):
     """DIAGRAMS: every docs/diagrams/<name>.mmd rendered and committed with its PNG (docs/images/diagrams.tsv has its row,
     the source's hash, the PNG's bytes and size); every card in docs/images/cards made from the current source
-    (cards.tsv) and 1920x1080; every PNG under docs/images a PNG of at most 1 MiB. Compares hashes only, never renders."""
+    (cards.tsv) and 1920x1080; every picture story the one its row in scenes.tsv says, drawn by the current tools; every
+    PNG and GIF under docs/images one of at most 1 MiB. Compares hashes only, never renders."""
     problems = []
     sources = {p[len(DIAGRAM_SOURCES):-4]: p for p in _tracked(DIAGRAM_SOURCES)
                if p.endswith('.mmd') and '/' not in p[len(DIAGRAM_SOURCES):]}
-    images = [p for p in _tracked(IMAGES) if p.lower().endswith('.png')]
+    images = [p for p in _tracked(IMAGES) if p.lower().endswith(('.png', '.gif'))]
     rows = _manifest(get, DIAGRAM_MANIFEST, problems, scale=True) if (sources or get(DIAGRAM_MANIFEST) is not None) else {}
     theme, renderer, maker = get(DIAGRAM_THEME), get(RENDERER), get(CARD_MAKER)
     if sources and get(DIAGRAM_MANIFEST) is None:
@@ -457,15 +471,32 @@ def check_diagrams(get):
         if size is not None and size != CARD_SIZE:
             problems.append(f'{cards[name]}: {size[0]}x{size[1]}, a card is {CARD_SIZE[0]}x{CARD_SIZE[1]}')
     problems += [f'{CARD_MANIFEST}: {name} has no card PNG (make it again to drop the row)' for name in sorted(card_rows) if name not in cards]
+    scenes = {p[len(SCENES):]: p for p in images if p.startswith(SCENES)}
+    scene_rows = _manifest(get, SCENE_MANIFEST, problems) if (scenes or get(SCENE_MANIFEST) is not None) else {}
+    drawn = _key([get(p) for p in SCENE_SOURCES])
+    for name in sorted(scenes):
+        row, data, again = scene_rows.get(name), get(scenes[name]), f'python tools/make-scenes.py {name[:-4]}'
+        size = _image_size(name, data)
+        if data is None or size is None:
+            continue  # deleted, or reported below with every image
+        if row is None:
+            problems.append(f'{scenes[name]}: not in {SCENE_MANIFEST} (made by hand? {again})')
+        elif row[0] != drawn:
+            problems.append(f'{scenes[name]}: {", ".join(SCENE_SOURCES)}: one of them changed since it was drawn ({again})')
+        elif (len(data), '%dx%d' % size) != row[1:]:
+            problems.append(f'{scenes[name]}: {len(data)} bytes {size[0]}x{size[1]}, the manifest says {row[1]} bytes {row[2]} ({again})')
+        if name.endswith('.png') and size != CARD_SIZE:
+            problems.append(f'{scenes[name]}: {size[0]}x{size[1]}, a gallery picture is {CARD_SIZE[0]}x{CARD_SIZE[1]}')
+    problems += [f'{SCENE_MANIFEST}: {name} has no picture (make them again to drop the row)' for name in sorted(scene_rows) if name not in scenes]
     total = 0
     for path in images:
         data = get(path)
         if data is None:
             continue
         total += len(data)
-        if _png_size(data) is None:
-            problems.append(f'{path} is not a PNG')
+        if _image_size(path, data) is None:
+            problems.append(f'{path} is not a ' + ('GIF' if path.lower().endswith('.gif') else 'PNG'))
         if len(data) > IMAGE_BYTES:
             problems.append(f'{path}: {len(data)} bytes, over 1 MiB (Steam and the game refuse larger images)')
     return (not problems, f'DIAGRAMS sources={len(sources)} rendered={len([n for n in sources if n in rows])} cards={len(cards)} '
-            f'images={len(images)} ({total // 1024} KiB) problems={len(problems)}', problems)
+            f'scenes={len(scenes)} images={len(images)} ({total // 1024} KiB) problems={len(problems)}', problems)

@@ -1,0 +1,37 @@
+# The stretch of a real round that make-scenes.py draws as docs/images/scenes/replay.png: CWP 2.25.2, 2026-12-23, 21:16:00 to
+# 21:18:40, K-01 Nautilus, 10 bots and 1 player, read by hand from the round's log ([CWP ...] lines) and its solve record.
+# Times and rooms are the log's; the gunners sit at their guns' periscopes (their places are the submarine file's). Where in a
+# room somebody stood is not in the log: the drawing only puts him in that room. Bots by the names the game gave them, the player
+# as "YOU". The rooms' sizes come from tools/replay/boats/played.tsv (the same submarine, other ids: a room is named by a point in it).
+#   span    from  to
+#   room    x  y  where its name goes  name                 x, y: a point inside the room
+#   gun     x  y  up(1) or down(-1)  aim in degrees         a deck gun
+#   person  colour  event  x  y  how far aside his name  name  what he does
+#   event   number  from  to  colour  English  Chinese
+span	21:16:00	21:18:40
+room	-816	48	left	Reactor 反應爐
+room	639	216	out	Upper docking port 上層對接艙口
+room	1112	-8	left	Gunnery 槍炮庫
+room	1216	272	left	Command room 指揮室
+room	1512	-234	right	Med bay 醫療艙
+room	-1496	0	left	Engine room 引擎艙
+gun	-631	330	1	200
+gun	981	440	1	-8
+gun	-863	-452	-1	150
+gun	1358	-520	-1	14
+person	sec	1	1175	-8	32	Jina	scope
+person	ast	2	1079	-8	-14	Alexia	scope
+person	eng	4	-725	48	0	Sabrina	fuel
+person	you	1	1190	272	-22	YOU 你	helm
+person	ast	7	1330	272	30	Artie 阿蒂	helm
+person	med	6	838	-8	-28	Lindy, Darwin	stitch
+person	mec	8	620	432	0	Brady	weld
+person	you	7	-420	440	0	YOU 你	outside
+event	1	21:16:09	21:16:13	sec	Crawlers at 32 and 45 m: Alexia and Jina go to the guns.	爬行者在 32 和 45 公尺：Alexia、Jina 上砲。
+event	2	21:16:19	21:16:33	ast	Alexia shoots three. The last one from 45 m away.	Alexia 打死三隻，最後一隻在 45 公尺外。
+event	3	21:16:29	21:16:33	hole	Two holes up here. In a fight they wait: eight stand by.	上面破兩個洞。交戰中先不補，八人待命。
+event	4	21:16:36	21:16:40	eng	The fuel rod is at 1%. Sabrina adds a new one, 4 s.	燃料棒剩 1%。Sabrina 加一根新的，4 秒。
+event	5	21:16:43	21:16:51	foe	One is aboard. Four hold their fire: YOU are in the line.	一隻進了船。四個人先停火：你在射線上。
+event	6	21:16:50	21:17:06	med	A passenger is hurt. Lindy has him stitched up in 16 s.	乘客受傷。Lindy 16 秒就幫他縫好。
+event	7	21:17:50	21:17:58	you	YOU go outside. Artie takes the helm to hold her still.	你出艙了。阿蒂去駕駛台把船穩住。
+event	8	21:18:01	21:18:18	mec	Four holes by now. Brady alone seals them all in 17 s.	洞變成四個。Brady 一個人 17 秒全補好。

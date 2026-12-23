@@ -87,7 +87,7 @@ flowchart TD
 | SAID（2.23.1） | 直接用繁體中文寫在程式裡的台詞（或台詞裡的原因）在 `Texts/Lines/Said.*.xml` 沒有譯文；2.24.0 起也包括 F3 的問題和重點行（`Texts/Log`）和 `medical*.xml` 裡會進到台詞的字：提交時只回報，發行關卡會擋下 |
 | HISTORY（2.22.10） | `docs/history/` 的更新紀錄段落和發布標籤時的原文不同，或某個版本出現兩次 |
 | STEAM（2.22.10） | 工作坊說明或更新說明超過 7,800 個 UTF-8 位元組、BBCode 沒配對、預覽圖超過 1 MiB、GitHub 簡介超過 350 字或 20 個主題 |
-| DIAGRAMS（只在 hook） | `docs/diagrams/` 的圖表原始檔、主題或圖表工具改了卻沒重新算繪 PNG、PNG 或圖庫卡片不是清單記錄的那張，或 `docs/images/` 底下的圖片超過 1 MiB（只比對雜湊；算繪由 `tools/render-diagrams.ps1` 做） |
+| DIAGRAMS（只在 hook） | `docs/diagrams/` 的圖表原始檔、主題或圖表工具改了卻沒重新算繪 PNG、PNG、圖庫卡片或圖畫故事不是清單記錄的那張、故事是舊的 `tools/make-scenes.py` 畫的，或 `docs/images/` 底下的圖片超過 1 MiB（只比對雜湊；算繪由 `tools/render-diagrams.ps1` 做） |
 
 遊戲更新後，請先執行 `publicize.ps1`，再執行 `check-all.ps1`。開發途中用 `inspect.ps1 check` 比較快（只建置一次）。
 
