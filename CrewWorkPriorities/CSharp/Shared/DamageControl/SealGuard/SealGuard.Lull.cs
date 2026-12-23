@@ -16,15 +16,22 @@ namespace CrewWorkPriorities
         private const double QuietAfter = 10.0;
         /// <summary>The welders free now before one is spared for a hole that only costs buoyancy.</summary>
         private const int SpareWelders = 2;
+        /// <summary>
+        /// A creature the crew knows of is at the hull within this (s, the guns' own estimate: one that isn't closing in counts at 1 m/s):
+        /// nobody is sent in, and who is in there comes out at the second figure.
+        /// </summary>
+        private const float ComesWithin = 25f, OutWithin = 12f;
 
         /// <summary>
         /// The one room whose harmless holes are sealed although there is a fight (null: none; not asked with boarders aboard): the
         /// room undisturbed (<see cref="Undisturbed"/>), a welder who knows of the hole and has a way back out of there (<see cref="WayBack"/>), and another
-        /// one free. The room that has its welder keeps him; else the one with the most holes.
+        /// one free; and no known creature about to reach the hull (12-23: the boarding was over two seconds after the gunner had called a
+        /// hammerhead at 74 m). The room that has its welder keeps him; else the one with the most holes.
         /// </summary>
         private static Room LullRoom(List<Character> welders, double now)
         {
             if (!Settings.CalmBallast) { return null; }
+            Gunnery.MonsterLead(out float arrival);
             Room best = null;
             bool bestHas = false;
             foreach (var room in rooms.Values)
@@ -32,7 +39,7 @@ namespace CrewWorkPriorities
                 if (DamageControl.MeantDry(room.Hull) || !Undisturbed(room, now)) { continue; }
                 // He isn't called back half done because the last other hand was needed elsewhere.
                 bool has = allotted.ContainsValue(room);
-                if ((!has && welders.Count < SpareWelders) || !welders.Any(w => Reaches(w, room) && WayBack(room, w))) { continue; }
+                if (arrival < (has ? OutWithin : ComesWithin) || (!has && welders.Count < SpareWelders) || !welders.Any(w => Reaches(w, room) && WayBack(room, w))) { continue; }
                 if (best != null && (bestHas != has ? bestHas : best.Gaps.Count != room.Gaps.Count ? best.Gaps.Count > room.Gaps.Count : best.Hull.ID < room.Hull.ID)) { continue; }
                 best = room;
                 bestHas = has;
