@@ -2022,9 +2022,10 @@
   <!-- Medical/Knowledge/MedicalKnowledge.Brief.cs -->
   <cwptext.00666c68>[0]（医者の手が空いたら作ります）</cwptext.00666c68>
   <cwptext.0ea5b3be>。前哨基地でも売っています</cwptext.0ea5b3be>
-  <cwptext.46db745c>先に[0]、次に[1]</cwptext.46db745c>
   <cwptext.5fc05263>作れないので、前哨基地で買う必要があります</cwptext.5fc05263>
   <cwptext.606a0913>[0]分間に[1]回意識を失った</cwptext.606a0913>
+  <cwptext.631e6891>（先に[0]、次に[1][2]）</cwptext.631e6891>
+  <cwptext.64c0454e>（[0]を使用[1]）</cwptext.64c0454e>
   <cwptext.79f9e9f5>[0]×[1]（艦内に[2]）</cwptext.79f9e9f5>
   <cwptext.7e40c948>製薬機</cwptext.7e40c948>
   <cwptext.cb083fdb>[0]で製作可能：[1][2]</cwptext.cb083fdb>

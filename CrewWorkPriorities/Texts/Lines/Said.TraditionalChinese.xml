@@ -2022,9 +2022,10 @@
   <!-- Medical/Knowledge/MedicalKnowledge.Brief.cs -->
   <cwptext.00666c68>[0]（醫官有空就做）</cwptext.00666c68>
   <cwptext.0ea5b3be>；站點也有賣</cwptext.0ea5b3be>
-  <cwptext.46db745c>先用[0]，再用[1]</cwptext.46db745c>
   <cwptext.5fc05263>做不出來，要到站點買</cwptext.5fc05263>
   <cwptext.606a0913>[0] 分鐘內昏迷 [1] 次</cwptext.606a0913>
+  <cwptext.631e6891>（先用[0]，再用[1][2]）</cwptext.631e6891>
+  <cwptext.64c0454e>（用[0][1]）</cwptext.64c0454e>
   <cwptext.79f9e9f5>[0]×[1]（船上 [2]）</cwptext.79f9e9f5>
   <cwptext.7e40c948>醫療加工台</cwptext.7e40c948>
   <cwptext.cb083fdb>[0]可做：[1][2]</cwptext.cb083fdb>

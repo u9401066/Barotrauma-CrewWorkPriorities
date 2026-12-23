@@ -2022,9 +2022,10 @@
   <!-- Medical/Knowledge/MedicalKnowledge.Brief.cs -->
   <cwptext.00666c68>[0] (медик изготовит, когда освободится)</cwptext.00666c68>
   <cwptext.0ea5b3be>; продается и на аванпостах</cwptext.0ea5b3be>
-  <cwptext.46db745c>сначала [0], потом [1]</cwptext.46db745c>
   <cwptext.5fc05263>изготовить нельзя, нужно купить на аванпосте</cwptext.5fc05263>
   <cwptext.606a0913>потерь сознания [1] за [0] мин</cwptext.606a0913>
+  <cwptext.631e6891> (сначала [0], потом [1][2])</cwptext.631e6891>
+  <cwptext.64c0454e> (применить: [0][1])</cwptext.64c0454e>
   <cwptext.79f9e9f5>[0] ×[1] (на борту [2])</cwptext.79f9e9f5>
   <cwptext.7e40c948>медицинский фабрикатор</cwptext.7e40c948>
   <cwptext.cb083fdb>[0], можно изготовить: [1][2]</cwptext.cb083fdb>

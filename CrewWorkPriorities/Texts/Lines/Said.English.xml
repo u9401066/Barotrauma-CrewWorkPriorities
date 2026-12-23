@@ -2022,9 +2022,10 @@
   <!-- Medical/Knowledge/MedicalKnowledge.Brief.cs -->
   <cwptext.00666c68>[0] (the medic makes it when free)</cwptext.00666c68>
   <cwptext.0ea5b3be>; outposts sell it too</cwptext.0ea5b3be>
-  <cwptext.46db745c>[0] first, then [1]</cwptext.46db745c>
   <cwptext.5fc05263>can't be made, has to be bought at an outpost</cwptext.5fc05263>
   <cwptext.606a0913>passed out [1] times in [0] minutes</cwptext.606a0913>
+  <cwptext.631e6891> ([0] first, then [1][2])</cwptext.631e6891>
+  <cwptext.64c0454e> (use [0][1])</cwptext.64c0454e>
   <cwptext.79f9e9f5>[0] ×[1] ([2] aboard)</cwptext.79f9e9f5>
   <cwptext.7e40c948>the medical fabricator</cwptext.7e40c948>
   <cwptext.cb083fdb>[0] can make it: [1][2]</cwptext.cb083fdb>
