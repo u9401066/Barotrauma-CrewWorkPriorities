@@ -165,8 +165,8 @@ Slicer off (or the driver not running): the 2.22.3 lazy chain, WorldState.Refres
 ```
 
 - **The order matters.** What comes first gets the bot first, so `ModuleList.cs` is the only place that decides it.
-  Two patches on the same method normally have an explicit `priority`. The exception is `AIObjectiveGoTo.Act`, where
-  `Travel` has to come before `Scooters`; that's noted in the list.
+  Two patches on the same method normally have an explicit `priority`. Where one feature's part has to follow another's, one
+  patch calls both: on `AIObjectiveGoTo.Act`, `Travel.GoToActPrefix` steers first and then asks `Scooters`.
 - **Hooks are called for every bot.** Most of them still do their work for the whole crew at once, every second or so
   (`Update()` with its own timer). Those that take the bot as a parameter work on that bot.
 - **The situation** (`WorldState`) is refreshed once a second. With the slicer on (2.22.4, the default) the frame driver
@@ -241,7 +241,7 @@ sequenceDiagram
   to survive (`CarryLedger.entries`).
 - **No round has to end for one to start.** A crash back to the lobby, a save loaded in the middle of a round and a new
   campaign all come through the same start, which asks nothing of the old round.
-- **The three steps of a module** are for the few things a new object can't do, and most modules have none of them (31 of 128 have
+- **The three steps of a module** are for the few things a new object can't do, and most modules have none of them (31 of 126 have
   one on a server). `Release` works on the old state: it takes back what that state put outside itself. `Reset` starts over what is
   there once for every crew. `Begin` works on the new state. When LuaCs unloads the mod, `Release` and `Reset` run once more.
 - **An old object talks to nobody.** What outlives the round (a static field, a `SessionState`, an object that vanilla keeps)

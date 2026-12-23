@@ -12,15 +12,11 @@ namespace CrewWorkPriorities
     /// and put it away under it every half second, CWP's own routes (<see cref="Drive"/>) used 6 m and 3 m, the escort's
     /// follow put it away on arrival: at each hand-over between them the scooter flipped (13 times in one trip, 9 of them
     /// within a second), and every time the guard's gun went into its slot. Now all of them ask the same rule with
-    /// hysteresis and a minimum hold, and vanilla's go-to never decides on its own for a managed bot.
+    /// hysteresis and a minimum hold, and vanilla's go-to never decides on its own for a managed bot (<see cref="GoToPrefix"/>,
+    /// from Travel.GoToActPrefix, after the site steering).
     /// </summary>
     internal static partial class Scooters
     {
-        internal static Module Register() => new Module("助推器")
-        {
-            // 2.22.2 M4: the scooter choice runs inside Travel.GoToActPrefix (the one AIObjectiveGoTo.Act prefix), after the site steering.
-        };
-
         /// <summary>After a fight the next one often follows: the gun stays in hand this long.</summary>
         private const double AfterFight = 6.0;
         /// <summary>Around a hatch there is no room for one (it pushes the bot into the hull).</summary>

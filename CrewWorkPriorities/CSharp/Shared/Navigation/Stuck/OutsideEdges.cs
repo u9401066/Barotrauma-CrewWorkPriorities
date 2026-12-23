@@ -14,15 +14,10 @@ namespace CrewWorkPriorities
     /// lower-left pulse laser (whose StaticBody the swimmer has to pass). When Unstuck gives up on a bot outside, the edge it
     /// was on (the one into the node it was heading for, and on from it) becomes dear (<see cref="Penalty"/>) in the
     /// direction it was going, for every managed bot's path, for edgememory seconds: the next way in, or the drag home,
-    /// goes round another way. Said once per edge.
+    /// goes round another way. Said once per edge. The cost is added in SuitRun.PathCostPostfix, the one postfix on the path's cost.
     /// </summary>
     internal static partial class OutsideEdges
     {
-        internal static Module Register() => new Module("船外卡點")
-        {
-            // 2.22.2 M4: the remembered-edge cost runs third inside SuitRun.PathCostPostfix (one GetNodePenalty postfix).
-        };
-
         /// <summary>An avoided edge costs this much more (more than any lane or vanilla's lethal pressure; with no other way it is still taken).</summary>
         private const float Penalty = 2000f;
 

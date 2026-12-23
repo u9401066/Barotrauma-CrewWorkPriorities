@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// The module (醫療用品製作). 2.22.10.2 K5: its tick also runs the outpost clinic's advice (OutpostClinic.Step, its own
-        /// switch &lt;CareFixes clinic&gt; and cadence), and its reset resets that.
+        /// switch &lt;CareFixes clinic&gt; and cadence).
         /// </summary>
         internal static Module Register() => new Module("醫療用品製作")
         {

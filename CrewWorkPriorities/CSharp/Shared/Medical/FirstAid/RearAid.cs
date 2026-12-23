@@ -19,6 +19,8 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("後排救護")
         {
+            // Empty, but it has to stand in the list: the merged patch runs this class's part only when it finds a module of this name
+            // (RescuePatches.OwnerNames).
             // Medics still reach a wounded player while the enemies keep their distance: 2.22.6 K2 (SPEC-2.22.6 §3.9),
             // RescuePriorityPrefix is called from the merged GetPriority patch (Medical/Patches/RescuePatches).
             // 2.22.2 M4: the unsafe-room exemption runs inside FireSafety.ReactorIgnoreUnsafePostfix (one postfix on the getter).

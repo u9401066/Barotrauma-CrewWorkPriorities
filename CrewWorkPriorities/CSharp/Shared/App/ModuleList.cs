@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
             FiringLanes.Register(),
             Trail.Register(),
 
-            // Exploring. Travel before Scooters below: both hook AIObjectiveGoTo.Act, in this order.
+            // Exploring.
             Travel.Register(),
             // 2.23.1: a site's waypoints joined up (for the round only), and off the groups that can't be.
             RouteMend.Register(),
@@ -110,8 +110,6 @@ namespace CrewWorkPriorities
 
             // Getting through, and putting things where they belong.
             Unstuck.Register(),
-            // 2.22.0.2: an outside edge Unstuck gave up on is avoided by everyone's paths for a while.
-            OutsideEdges.Register(),
             // 2.23.1: our own sub's stretches that keep catching bots, over rounds, and the player's changes (cwp_route).
             RouteBook.Register(),
             Doorways.Register(),
@@ -162,7 +160,6 @@ namespace CrewWorkPriorities
             InjuryLog.Register(),
             Toolkit.Register(),
             Lights.Register(),
-            Scooters.Register(),
             // The suit run first: SuitChoice's log leaves out the suit it has given the bot.
             SuitRun.Register(),
             SuitChoice.Register(),
