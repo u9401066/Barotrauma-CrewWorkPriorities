@@ -210,8 +210,9 @@ flowchart LR
   fails when it is used; two classes with one slot stop the load (`Crews`, `Foundation/Crews`).
 - **What it costs**, measured on the real builds as LuaCs compiles and loads them (.NET 8, Ryzen 9 3900X): 0.6 to 2.9 ns
   more per call of a small method that uses state, 0.4 to 0.7 ns more per element in a loop that asks for it each time, 25 ms
-  more at the load, 168 KB per crew. `var s = Mine;` once before a loop saves the loop's part. No loop of today is worth it:
-  the hottest patch (the path cost, per edge) went from 37 to 40 ns.
+  more at the load, 168 KB per crew; all the new objects of a round take 0.1 ms (the first time 0.7 to 0.9 ms). `var s = Mine;`
+  once before a loop saves the loop's part. No loop of today is worth it: the hottest patch (the path cost, per edge) went from
+  37 to 40 ns.
 
 **What happens when a round starts, in which order, and which object does the code see?**
 
