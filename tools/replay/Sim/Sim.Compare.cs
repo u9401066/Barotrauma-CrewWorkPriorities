@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
         {
             Console.WriteLine($"\n  {set.Name}: change against now, evening by evening{"",-3} (** clear, * a hint; good + or bad -)");
             Console.WriteLine($"  {"",-38} {"all",18} {"evenings +/-",13} {string.Join(" ", situations.Select((_, s) => $"{(char)('A' + s),12}"))}");
-            int better = 0, worse = 0, hints = 0;
+            int better = 0, worse = 0, hints = 0, moved = 0;
             var against = new List<string>();
             var leans = new List<string>();
             foreach (var f in SimFigure.All)
@@ -84,6 +84,7 @@ namespace CrewWorkPriorities
                 var all = new Shift(Enumerable.Range(0, situations.Count).SelectMany(Pairs));
                 var each = Enumerable.Range(0, situations.Count).Select(s => new Shift(Pairs(s))).ToList();
                 Console.WriteLine($"  {f.Name,-38} {Mark(all, f),18} {all.Higher + "/" + all.Lower,13} {string.Join(" ", each.Select(x => $"{Mark(x, f),12}"))}");
+                moved += all.Higher + all.Lower;
                 if (!f.Decides) { continue; }
                 if (all.Gain(f) >= Clear) { better++; } else if (all.Gain(f) >= Hint) { hints++; }
                 if (all.Gain(f) <= -Hint) { worse++; against.Add(f.Name); }
@@ -95,8 +96,9 @@ namespace CrewWorkPriorities
                     leans.Add($"{f.Name} in {(char)('A' + s)}");
                 }
             }
-            string words = better > 0 && worse == 0 && leans.Count == 0 ? "CLEARLY BETTER here: check it with other seeds (--from) before believing it"
-                : better > 0 ? $"a trade: better in {better} of the deciding figures, but worse or leaning worse: {string.Join(", ", against.Concat(leans))}"
+            string words = moved == 0 ? "changes nothing at all here: the simulator can't judge it (what it acts on is missing or a stand-in)"
+                : better > 0 && worse == 0 && leans.Count == 0 ? "CLEARLY BETTER here: check it with other seeds (--from) before believing it"
+                : better > 0 ? $"a trade: better in {better} of the deciding figures, but {(against.Count > 0 ? "worse" : "leaning worse (it may be chance: try other seeds)")}: {string.Join(", ", against.Concat(leans))}"
                 : worse > 0 ? $"WORSE in {string.Join(", ", against)}" : (hints > 0 ? "no clear difference (a hint of better)" : "no clear difference")
                 + (leans.Count > 0 ? $"; leans worse: {string.Join(", ", leans)}" : "");
             Console.WriteLine($"  => {set.Name}: {words}");

@@ -1,6 +1,6 @@
 # Tools
 
-PowerShell scripts, a small .NET tool and a Python script for checking CWP. PowerShell 7 is recommended;
+PowerShell scripts, two small .NET tools and Python scripts for checking and tuning CWP. PowerShell 7 is recommended;
 `check-all.ps1` also runs in Windows PowerShell 5.1. Paths default to a standard Steam install. If yours is different,
 set `BAROTRAUMA_DIR`, `LUACS_DIR` (the LuaCs workshop folder) or `CSC_DLL` (Roslyn's `csc.dll` from a .NET SDK).
 Generated files go to `work/` (git-ignored).
@@ -145,6 +145,70 @@ and R38 (9 sites, each with its reason in ROADMAP 2.23).
 `<BoardFixes record="true">`, printing `REPLAY solves=N differ=…`. It is for calibrating the weights offline; it is not a
 test suite. `-Weights` overrides `Weights` fields by name.
 
+## The crew simulator: replay/Sim/ (2.26)
+
+`inspect.ps1 sim` plays whole evenings of a boat, its crew and what goes wrong, second by second, with the mod's own `Domain`
+code deciding. It is for tuning: does another value of a parameter help, over many evenings, by more than chance? It is no
+check, never a gate and not in the hook, and what it finds is a reason to look or to try it in play, not a proof.
+
+**What decides in a simulated evening, and what only stands in for the game?**
+
+```mermaid
+flowchart LR
+    subgraph IN["Measured, numbers only"]
+        BOAT["replay/boats/*.tsv<br/>rooms, ways, devices (boats.py)"]
+        EVE["samples/evening-*.tsv<br/>rates and times of a played log (evening.py)"]
+    end
+    subgraph REAL["The mod's Domain code"]
+        COST["cost model, layers, assignment,<br/>lease rules, HullGraph walks"]
+        CARE["patients (LifeLine, CareStakes),<br/>fires (FireStake), guns or leaks (FightSeats)"]
+    end
+    subgraph STAND["Stand-ins, named in every report"]
+        BOARD["solve gate, lease sweep, stakes of holes and devices,<br/>who sits at which gun, watch, repairs in passing, players"]
+        PHYS["water, fire, wear, stores, blows"]
+    end
+    BOAT --> BOARD
+    EVE --> PHYS
+    PHYS --> BOARD
+    BOARD --> COST
+    BOARD --> CARE
+    COST --> OUT["figures per evening:<br/>compare, sweep, calibrate"]
+    CARE --> OUT
+```
+
+| Command | What it does |
+| --- | --- |
+| `.\inspect.ps1 sim run [--boat played --crew 10 --evening 1218 --seed 1 --lines 80] [set]` | One evening told as a timeline, with its figures. For looking at how something comes about, never for judging a value. |
+| `.\inspect.ps1 sim compare <set> [<set> ...]` | Each set against the present parameters: 3 boats × 3 kinds of evening × 24 seeds, about 5 s per set on 16 threads. A set is `Key=value` or `name:Key=value,Key=value`. `--kinds 1` adds the table per kind of task. |
+| `.\inspect.ps1 sim sweep <Key=v1,v2,...>` | The same for the values of one parameter. |
+| `.\inspect.ps1 sim calibrate` | The played evenings beside simulated ones with the same boat, crew and minutes, and where the simulator is wrong. Look at it before believing anything else, and again after changing the simulator. |
+| `.\inspect.ps1 sim params [part]` | What can be set, with the present value: every weight of `Weights.cs`, the holder's stick, the tenures, the reserve. |
+
+**Reading a comparison.** Every set plays the same evenings (what comes up depends on the seed only), so each figure is
+compared evening by evening. `**` is a difference of three standard errors or more, `*` of two; many figures are looked at
+together, so one `*` alone means nothing. The first seven figures decide (boat, water, crew, too late, first hand,
+done, guns). A set is called better only when a deciding figure is clearly better, none is worse and no single situation leans the
+other way; one that moves no figure at all can't be judged here. **Then run it again with other seeds** (`--from 1001`): the best of ten tries always looks good.
+
+**What it can't say.** Every report ends with the list: what is the mod's code, what stands in, what is missing (minds,
+boarders, going outside, doors, surgery, ...), what is a guess. Docked time isn't worth reading, and small crews and crises are
+less busy than in play (`sim calibrate`). A few constants can't be tried because the rules read them inside
+(`ClearingHouse.ChurnCap`, `ClearingHouse.Horizon`, `LeaseRules.ClockLead`, `ClockWorth`). A surprising result was more than once a fault
+of a stand-in (hands kept in reserve once stood still while idle ones wandered, so a reserve looked harmful): run
+`sim run`, find the case, and only then believe it.
+
+**Another evening or boat.** `python -I tools/evening.py <log> --write tools/samples/evening-<date>.tsv` reads the mod's own log
+file (`ConsoleLogs/cwp_*.log`) into rates, times and shares; only numbers and the names of job families are written, no
+person's name, no text. `--evening <date>` then uses its dangers, `<date>x3` three times as many. `python -I tools/boats.py <file.sub> --write
+tools/replay/boats/<name>.tsv` measures a submarine file: room sizes, where rooms meet, device kinds by component, nothing
+else of the file.
+
+| File | What it is |
+| --- | --- |
+| `samples/evening-1222.tsv` | 12-22, version 2.23.0: five rounds, 42 min at sea and 77 docked, 8 to 10 bots, monsters only. The jobs' rates and lengths come from it. |
+| `samples/evening-1218.tsv` | 12-18, version 2.22.6: 53 min at sea, 8 bots, an enemy vessel, 60 breached rooms an hour, two flooding crises. |
+| `replay/boats/played.tsv`, `small.tsv`, `large.tsv` | The boat of both evenings (31 rooms), a small scout (16) and a large transport (33). |
+
 ## Reading a play log: digest.py
 
 `python -I tools/digest.py <log> [<log> ...]` reads console or server logs (`ConsoleLogs`, the dedicated server's
@@ -158,6 +222,22 @@ in older logs at vanilla's `Round started.`. Standard library only; no JSON outp
 | --- | --- |
 | `samples/digest-sample.txt` | 290 lines cut from a real 2.20.7 play log (two rounds, the 164.8 ms hitch), **de-identified**: every player name is `Player1…`, every bot or NPC name `Bot1…`. The repository is public: a new sample must be de-identified the same way before it is committed. |
 | `samples/digest-format.txt` | Synthetic lines in the exact formats 2.21.1 prints (`[CWP 回合]`, `[CWP 例外]`, `[CWP 稽核]`, `[CWP RESULT]`), so a change to one of them that the digest no longer reads fails the hook's `DIGEST` check (and `check-all`). |
+
+## The talk meter: talk.py (2.26)
+
+`python -I tools/talk.py [--lines 20] [--names] <log> [<log> ...]` measures how the crew talked in a played log, one column per log, so a
+change of its texts can be seen in numbers. It reads the `[CWP 對話]` lines of the mod's own log file (`ConsoleLogs/cwp_*.log`;
+the console leaves most of them out): lines per minute (all, in a fight, the fullest minute), **repeats** (the same line
+with names and numbers masked), **near repeats** (alike by 72 % or more within a topic: mostly one sentence with another item in
+it), how soon a line comes again, how many different lines there are per hundred, and the share and the repeats of each kind,
+topic and speaker, with the small talk among a fight's lines. Speakers are numbered unless `--names` is given.
+
+| | 12-18 (2.22.6, 53 min, a hard fight) | 12-22 (2.23.0, 120 min) |
+| --- | --- | --- |
+| lines a minute (in a fight) | 6.6 (10.0) | 3.5 (9.5) |
+| repeats + near repeats | 42 % + 20 % | 31 % + 18 % |
+| the same again within ten minutes | 49 % | 38 % |
+| different lines per hundred | 58 | 63 |
 
 ## The lines written as literals (2.23.1, 2.24.0)
 
@@ -195,6 +275,7 @@ Checks that need to understand the code. The tool itself is in `inspect/` and is
 | `inspect.ps1 weapons [out.tsv]` | 2.25.0: the tier (sidearm, heavy, special, melee) of every weapon of vanilla and of every installed mod, with the reason and the numbers, made by the mod's own reader and rule (`tools/weapons` compiles them); prints the counts per package and the 20 most doubtful, writes the table to `work/weapons.tsv`. A report, not a check: run it after a weapon mod was added or updated. In a round `cwp_weapons` shows the same for the loaded mods. |
 | `inspect.ps1 replay <record_*.jsonl> [-Weights <file>]` | Builds and runs the replay runner (above). |
 | `inspect.ps1 fight [facts.tsv]` | 2.25.2: the balance between the guns and the leaks (`Domain/Ship/FightRepair`, compiled into `replay/`), three parts, exit 1 when one fails: the situations of `samples/fight.tsv` (seconds of the 12-18 fight and made-up ones, compartments and all, each with the hands at guns a player would expect); 20,000 mixed situations searched for a crew at the guns while fewer guns would have kept the ship, a flooded or overweight ship called afloat, or holes nobody is on; and the closed loop (`replay/Fight.Loop.cs`): 2,304 runs of 240 s with irregular salvos, counting seat changes, call-offs and ships lost against the fixed shares of 2.25.1. About 12 s. Run it after changing the rule or what it is told. |
+| `inspect.ps1 sim run\|compare\|sweep\|calibrate\|params` | 2.26: the crew simulator (above): parameters tried over many simulated evenings. A tool, never a check. |
 | `inspect.ps1 compare old.dll new.dll [renames.txt]` | Compares two builds method by method, to check a refactoring. |
 | `inspect.ps1 registry [order]` | Lists what each feature registers. `order` shows it in the order it runs instead. |
 | `inspect.ps1 bands <dll> [reference dir]` | The priority table read from a build's IL (2.22.0): every float constant in [40, 70) used as an objective priority, by value, with its name in `Foundation/Priorities/Bands.cs` and where it's used; the sums on the `toppriority` setting; the other floats in that range by count. Pass `tools\work\pub` as the reference dir so vanilla's parameter names resolve. A report: exit code 0. |
