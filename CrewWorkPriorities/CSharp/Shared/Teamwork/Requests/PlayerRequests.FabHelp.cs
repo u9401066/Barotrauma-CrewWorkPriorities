@@ -342,7 +342,11 @@ namespace CrewWorkPriorities
             {
                 if (r.Closed || r.AutoRecipe == null) { continue; }
                 bool still = selections.TryGetValue((object)r.Client ?? r.Player, out var sel) && sel.Recipe == r.AutoRecipe && AtFabricator(r.Player) == sel.Fabricator;
-                if (!still) { Close(r, "玩家換了配方或離開加工台"); }
+                if (still) { continue; }
+                Close(r, "玩家換了配方或離開加工台");
+                // 2.26.0 (F3): "I'll get the batteries" seven seconds after he moved on helps nobody. Only here: what ends a request
+                // by itself ("nothing here", "waited too long") is queued a moment before and has to be said.
+                Speech.Unsay($"cwp.request.{r.Serial}");
             }
         }
     }
