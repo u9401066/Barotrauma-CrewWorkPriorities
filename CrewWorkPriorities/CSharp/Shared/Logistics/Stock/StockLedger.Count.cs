@@ -118,6 +118,7 @@ namespace CrewWorkPriorities
             {
                 Decide(row, now);
                 Say(row, now);
+                SayPlaces(row);
             }
             order.Sort(byOrder);
             Usage(now);
@@ -172,7 +173,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The row's rate (the campaign's history, else StockRules.DefaultRate; 0 for the station's side and with no history kept),
         /// lead (hours, 0 in port), reorder point (rate × lead + base), top-up (max(base, ⌈rate × trip⌉ + extra)) and its whole-unit
-        /// target and missing count for this mode (APPROX A-7.2).
+        /// target and missing count for this mode (APPROX A-7.2). 2.26.0: what lasts and lies about aboard isn't missing
+        /// (<see cref="LooseOnes"/>); <see cref="Row.Have"/> stays what is stocked: the surplus, and with it a sale, reads it.
         /// </summary>
         private static void Arithmetic(Row row, bool port, float trip, bool used)
         {
@@ -183,8 +185,15 @@ namespace CrewWorkPriorities
             row.Reorder = StockMath.ReorderPoint(row.Rate, row.Lead, row.Base);
             row.TopUp = StockMath.Want(row.Base, row.Rate, trip, row.Extra);
             row.Want = port ? (int)Math.Ceiling(row.TopUp) : (int)Math.Floor(row.Reorder + 0.5f);
-            row.Missing = Math.Max(0, row.Want - (int)Math.Floor(row.Have));
+            row.Missing = Math.Max(0, row.Want - (int)Math.Floor(row.Have) - LooseOnes(row));
         }
+
+        /// <summary>
+        /// Units of a lasting stock (suits) that lie about aboard: they are here, and putting them away is the floor sweep's; 0 for
+        /// anything else, whose loose units the ledger moves itself (play 12-23: "10/12", "restocked 12/12", "11/12" within four
+        /// minutes, about 16 suits that never left the boat: the line followed the tidying).
+        /// </summary>
+        private static int LooseOnes(Row row) => StockRules.Lasting(row.Id.Kind) ? row.Count?.Loose.Count ?? 0 : 0;
 
         /// <summary>The row's level and target as written each second (the target in the kind's unit: points for welding fuel).</summary>
         private static void Finish(Row row, float scale, double now)

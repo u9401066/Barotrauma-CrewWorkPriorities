@@ -57,9 +57,27 @@ namespace CrewWorkPriorities
             else { Log.Detail(LogArea.Logistics, $"[CWP {Tag}] {text}"); }
         }
 
-        /// <summary>The have in words (the battery in percent).</summary>
+        /// <summary>
+        /// Once a round, in the log: more suits than places for them, so some of them lie on the floor whatever the crew does. (A row with
+        /// loose units of a lasting stock; the places are the fixed cabinets' slots that take one.)
+        /// </summary>
+        private static void SayPlaces(Row row)
+        {
+            int loose = LooseOnes(row);
+            if (loose == 0 || placesSaid || row.Side != HomeSide.Sub || row.Count.Loose[0]?.Prefab is not ItemPrefab sample) { return; }
+            int all = (int)Math.Floor(row.Have) + loose, places = Storage.PlacesFor(sample, HomePlace.Sub);
+            if (places == 0 || all <= places) { return; }
+            placesSaid = true;
+            Log.Detail(LogArea.Logistics, $"[CWP {Tag}] {row.Label} {all} 套、放得下 {places} 套：{all - places} 套只能放地上");
+        }
+
+        /// <summary><see cref="SayPlaces"/> has spoken this round.</summary>
+        private static ref bool placesSaid => ref Mine.placesSaid;
+
+        /// <summary>The have in words (the battery in percent; what lasts with what lies about: "10＋散落 6").</summary>
         private static string HaveText(Row row) =>
-            row.Id.Kind == StockKind.Battery ? $"{Percent(row.Have, row.Capacity)}%" : row.Have.ToString("0.#");
+            row.Id.Kind == StockKind.Battery ? $"{Percent(row.Have, row.Capacity)}%"
+            : LooseOnes(row) is > 0 and int loose ? $"{row.Have:0.#}＋散落 {loose}" : row.Have.ToString("0.#");
 
         /// <summary>The whole-unit target in words (the battery's in percent).</summary>
         private static string WantText(Row row) =>

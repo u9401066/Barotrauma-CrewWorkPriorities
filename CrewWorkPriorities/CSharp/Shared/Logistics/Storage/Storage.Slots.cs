@@ -41,6 +41,26 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// How many things like <paramref name="sample"/> the place's fixed cabinets hold: their slots that take it, empty or with one of
+        /// the same kind of stock in them (a crate on the crate shelf takes a suit's place).
+        /// </summary>
+        internal static int PlacesFor(ItemPrefab sample, HomePlace place)
+        {
+            EnsureMap(GameClock.Now);
+            var kind = KindOf(sample);
+            int n = 0;
+            foreach (var box in boxes.Values)
+            {
+                if (box.Mobile || box.Place != place || box.Item.Removed || box.Container?.Inventory is not ItemInventory inv || IsSalePile(box.Item) || DeconBins.IsBin(box.Item)) { continue; }
+                for (int i = 0; i < inv.Capacity; i++)
+                {
+                    if (box.Container.CanBeContained(sample, i) && (inv.GetItemAt(i) is not Item there || KindOf(there.Prefab) == kind)) { n++; }
+                }
+            }
+            return n;
+        }
+
+        /// <summary>
         /// The mission's cargo, or something else that isn't ours to sell. The tag as well: an outpost of our own team makes the game call
         /// nothing illegitimate.
         /// </summary>

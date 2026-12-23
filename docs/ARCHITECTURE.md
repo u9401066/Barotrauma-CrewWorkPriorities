@@ -1059,6 +1059,9 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   cabinets the thing waits 15 s ("空位都有人要放了"), and the shared "nowhere" memory never keeps it. A cabinet chosen a while ago is asked
   again before the trip, and a carry whose place is gone stops with the thing in hand, before vanilla drops it (`LostPlace`). A suit that
   is put on keeps its locker for ten minutes (`KeepSlot`).
+- **Suits that lie about are aboard** (`StockLedger.LooseOnes`). For a stock that lasts, loose units aren't missing: no move, no purchase
+  advice, and the line says "10＋散落 6/12". `Have` stays what is stocked, for the surplus. More suits than places is written once a round
+  (`Storage.PlacesFor`).
 - **How a carry ended is said as it was.** Somebody else has the thing: `EndCause.Taken`, no failure of the holder's
   (`Actuator.Watch.cs`). It lies in a container: no placing failure (`Executor.Trips.InPlace`). Vanilla gave it up: at which step, how far
   from what. A cabinet is left out for that bot for ten minutes when there was no way to it or the bot really walked with the thing,
