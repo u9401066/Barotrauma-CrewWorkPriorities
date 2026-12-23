@@ -73,7 +73,7 @@
   <cwpline.care.need.bed>有[what]</cwpline.care.need.bed>
   <cwpline.care.need.rest>需要卧床休息</cwpline.care.need.rest>
   <!-- 2.26.0: an escort with everybody aboard, once a round. [names] the guests ("A, B and 3 others" when many). -->
-  <cwpline.care.guests>这趟有客人同行：[names]。谁受伤了就叫他来找我。</cwpline.care.guests>
+  <cwpline.care.guests>这趟有乘客同行：[names]。谁受伤了就叫他来找我。</cwpline.care.guests>
   <!-- 2.26.0: a player's watched wounds got clearly worse since he was told (Watch.Say); [what] up to three of them by name. -->
   <cwpline.care.mild.again>[player]，你的[what]我看着，现在不用药；变严重我马上过去。</cwpline.care.mild.again>
 </infotexts>

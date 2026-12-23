@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
         {
             if (Patients.EscortAboard() == null || Passengers.Aboard().ToList() is not { Count: > 0 } guests ||
                 Briefer() is not Character speaker || !WorldState.IsCaregiver(speaker)) { return false; }
-            Speech.Say(speaker, Talk.Report, Topic.Medic, Lines.Get("care.guests", "這趟有客人同行：[names]。誰受傷了就叫他來找我。", ("names", Party.Names(guests))), "cwpguests", 300f, crew: true);
+            Speech.Say(speaker, Talk.Report, Topic.Medic, Lines.Get("care.guests", "這趟有乘客同行：[names]。誰受傷了就叫他來找我。", ("names", Party.Names(guests))), "cwpguests", 300f, crew: true);
             return true;
         }
 
