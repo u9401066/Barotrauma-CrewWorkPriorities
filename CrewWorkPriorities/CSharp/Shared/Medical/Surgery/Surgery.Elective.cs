@@ -162,7 +162,13 @@ namespace CrewWorkPriorities
         private static ref double nextTell => ref Mine.nextTell;
 
         /// <summary>A bed need that is only an operation that can wait.</summary>
-        private static bool Waits(Need need) => need?.Surgical == true && MedicalKnowledge.ElectiveOperation(need.Cause) && !MedicalKnowledge.AwakeOperation(need.Cause);
+        private static bool Waits(Need need) => need?.Surgical == true && MayWait(need.Cause);
+
+        private static bool MayWait(Affliction a) => MedicalKnowledge.ElectiveOperation(a) && !MedicalKnowledge.AwakeOperation(a);
+
+        /// <summary>The first operation he needs that can't wait, as far as the crew knows (null: none).</summary>
+        private static Need PressingNeed(Character p) =>
+            MedicalKnowledge.SurgicalNeeds(p, null, Examined(p)).FirstOrDefault(a => !MayWait(a)) is Affliction a ? SurgicalNeed(p, a) : null;
 
         /// <summary>
         /// Once per stay, in calm: what he has, that it won't heal, and what it takes: a surgeon is ready, something is missing, or nobody

@@ -154,8 +154,7 @@ namespace CrewWorkPriorities
             if (need == null && (surgery || awakeOnly) && MedicalKnowledge.SurgicalNeeds(patient, viewer, scans)
                 .FirstOrDefault(x => surgery || MedicalKnowledge.AwakeOperation(x) || (CalledFor(patient) && MedicalKnowledge.ElectiveOperation(x))) is Affliction a)
             {
-                var limb = patient.CharacterHealth.GetAfflictionLimb(a);
-                need = new Need { Cause = a, Surgical = true, MaxEta = Settings.SurgeryEta, WhyWhat = a.Prefab.Name.Value, Why = $"要開刀：{a.Prefab.Name.Value}{(limb != null && a.Prefab.LimbSpecific ? $"（{MedicalKnowledge.MainLimb(limb.type)}）" : "")}" };
+                need = SurgicalNeed(patient, a);
             }
             needs[key] = (now, need);
             return need;

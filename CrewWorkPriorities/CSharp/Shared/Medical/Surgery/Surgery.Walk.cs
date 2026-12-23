@@ -76,6 +76,8 @@ namespace CrewWorkPriorities
             {
                 if (!Patients.IsPlayerPatient(p) || !Patients.IsCrew(p) || p.IsIncapacitated || p.CurrentHull == null || InZone(p)) { continue; }
                 var need = NeedOf(p, null, Examined(p), Settings.SurgeryMode != "off");
+                // 2.26.0: what can wait never hides what can't: broken ribs come before an abdominal infection in the order of the operations.
+                if (Settings.Elective && Waits(need) && PressingNeed(p) is Need pressing) { need = pressing; }
                 // 2.22.10.1 (<CareFixes wearoff>): a held sign that wears off is the need to name, with its deadline.
                 var lapse = Triage.LapseOf(p);
                 var held = Settings.SurgeryMode != "off" && lapse is Triage.Lapse l ? LapseNeed(p, l) : null;
@@ -172,6 +174,14 @@ namespace CrewWorkPriorities
 
         /// <summary>The speech key of a deadline line (the bed call that carries it, or <see cref="Renew"/>): one per player and stage.</summary>
         private static string LapseKey(Character p, string stage) => $"cwplapse{p.ID}{stage}";
+
+        /// <summary>The need of an operation for this affliction.</summary>
+        private static Need SurgicalNeed(Character patient, Affliction a)
+        {
+            var limb = patient.CharacterHealth.GetAfflictionLimb(a);
+            string name = a.Prefab.Name.Value;
+            return new Need { Cause = a, Surgical = true, MaxEta = Settings.SurgeryEta, WhyWhat = name, Why = $"要開刀：{name}{(limb != null && a.Prefab.LimbSpecific ? $"（{MedicalKnowledge.MainLimb(limb.type)}）" : "")}" };
+        }
 
         /// <summary>
         /// 2.22.10.1 (&lt;CareFixes wearoff&gt;): the surgical need of a held sign that wears off (an operation is written for it at
