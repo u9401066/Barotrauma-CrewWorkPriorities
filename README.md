@@ -195,10 +195,10 @@ switch, with its default and note, is in the [settings reference](docs/generated
 - **When you go down (2.25.2):** first aid where you lie, then bots carry you to a bed or operating table, if there is time for
   the trip and the operation and the way is safe; a torn aorta or carotid artery, a cardiac arrest or heavy internal bleeding is
   treated where you lie. Bots and passengers get the same rule. Someone down in a wreck, a ruin or a friendly outpost is fetched.
-- **What can wait (2.26.0, with Neurotrauma):** broken ribs, neck or skull under a bandage are named by the ward round as held for
-  now, and operated on in port when it is calm and everything is aboard, one patient at a time, never at sea; your own you are only told
-  about. Old bandages and the casts of healed limbs come off on the ward round, because they slow their wearer for good. The round
-  sees the hurt first and goes on when a threat is only in sight.
+- **What can wait (2.26.0, with Neurotrauma):** broken ribs or a broken neck under a bandage are named by the ward round as held for
+  now. In port, when it is calm and everything is aboard, the medic calls one bot at a time to the bed for broken ribs, neck or
+  skull, never at sea; about your own you are only told. Old bandages and the casts of healed limbs come off on the ward round,
+  because they slow their wearer for good. The round sees the hurt first and goes on when a threat is only in sight.
 - **When you are the medic (2.25.2):** a bot brings what you lack and tells you what saves the life; your CPR counts, and an
   operation you walk away from is closed after asking you.
 - **The surgeon:** on a dying patient only the life-saving operations; the operation goes on in an arrest
@@ -427,13 +427,15 @@ What such a log holds, drawn: 160 seconds of a round played with 2.25.2, from `t
 - **The owner's rounds:** 2.22.6 was played in three rounds (12-18); those rounds drove 2.22.6.1 to 2.22.8. One round on
   2.22.10 (12-21) drove 2.22.10.1, 2.22.10.2 and the station parts of 2.23.0. 2.23.0 was played for one evening (12-22, five rounds,
   one player with 8 to 10 bots, hosted from the game); that drove 2.25.2. 2.25.2 was played in two rounds (12-23, 9 minutes at sea with
-  fights and 23 docked, one player with ten bots): nobody died or went down, no exception, and 53 smaller faults, repaired in 2.26.0.
+  fights and 23 docked, one player with ten bots): nobody died or went down, no exception, and many smaller faults: 53 are
+  repaired in 2.26.0, the rest are planned for later.
   **2.26.0 itself has not been run in the game.** How it was checked instead is in the [changelog](CHANGELOG.md#what-was-not-tested).
 - **Speed, measured in those two rounds:** CWP 2.25.2 took 3.6 % (at sea) and 3.8 % (docked) of the server's time with ten bots; during the second
   one other programs were busy on the same PC. The goal is under 1.5 %, and it was not reached. 2.26.0 does less work per second; how much less in play is not
   measured yet.
-- **Never confirmed in game:** what is new in 2.26.0; of 2.25.2 being carried to a bed, and guns against repairs under an enemy submarine's fire; the departure recall, operating in an arrest, a station under attack, hauls by
-  crate, burning nests, buying and wiring; hostile outposts, Thalamus and automatic turrets. Every session so far had one player hosting a campaign: several players at once,
+- **Never confirmed in game:** what is new in 2.26.0; of 2.25.2 being carried to a bed, the help for a player at a gun or a patient, and guns against
+  repairs under an enemy submarine's fire; the departure recall, operating in an arrest, a station under attack, hauls by crate,
+  burning nests, buying and wiring; hostile outposts, Thalamus and automatic turrets. Every session so far had one player hosting a campaign: several players at once,
   single player and a dedicated server are checked in the code only. For anything else, see [COMPATIBILITY](docs/COMPATIBILITY.md#not-tested--limits).
 
 Found a problem? Please [open an issue](https://github.com/u9401066/Barotrauma-CrewWorkPriorities/issues/new/choose) and

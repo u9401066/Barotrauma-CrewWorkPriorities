@@ -274,7 +274,7 @@ hook 會擋下的：屬於船員隊伍的 static 欄位（`CWP130`）、留到�
 
 1. 更新 `CrewWorkPriorities/filelist.xml` 的版本（`modversion`）。版本號是 `主版.次版.修訂`；已發布版本的緊急修正再加第四碼（`2.22.0.2`）。如果已在更新的遊戲版本上測過，也更新 `gameversion`。
 2. 把變更寫進 `CHANGELOG.md`、`CHANGELOG.zh-TW.md`、`workshop/changenote.txt` 和 `priorities.xml` 裡的說明。
-   `CHANGELOG` 保留新版和前一版（目前這條線有總覽的話也留著）；更舊的段落原文搬到 `docs/history/`（HISTORY 檢查會和標籤比對）。更新說明**只寫這一版**，
+   `CHANGELOG` 保留新版和前一版（目前這條線有總覽的話也留著）；更舊的段落原文搬到 `docs/history/`（HISTORY 檢查會和標籤比對）。更新說明寫**上次上傳到 Steam 之後的內容**（一版或好幾版），
    和工作坊說明一樣不超過 7,800 個 UTF-8 位元組（STEAM 檢查）。需要時，也更新兩份 README、`docs/COMPATIBILITY*.md`、
    工作坊說明和 `workshop/github-about.txt`，並執行 `.\inspect.ps1 docs`。
 3. 提交（`chore(X.Y.Z): …`），再在乾淨的工作目錄上，對這個版本改過的所有檔案跑 hook：

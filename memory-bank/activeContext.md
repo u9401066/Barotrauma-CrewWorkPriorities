@@ -34,7 +34,8 @@
 - [ ] Known, for 2.27.0: foam grenades hardly ever thrown since 2.22.8, no outside weld in calm since 2.22.9, three settings of the outpost's restock
   without effect.
 - [ ] Three values kept over a round "for now" (`rounds.txt`: `smokeQuietUntil`, `gatherCursor`, `devicesSaid`).
-- [ ] Never played: a downed player carried to a bed, an enemy submarine's fire, several players at once, single player, a dedicated server, a recall at an
+- [ ] Never played: a downed player carried to a bed, the help for a player at a gun or a patient, an enemy submarine's fire, several players at once,
+  single player, a dedicated server, a recall at an
   outpost, a clinic, an operation in an arrest, a station under attack.
 
 ## Branches

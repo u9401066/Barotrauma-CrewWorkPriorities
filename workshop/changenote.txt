@@ -1,6 +1,6 @@
 2.26.0, with everything of 2.25.2 (Steam had 2.23.0.1 until now)
 
-2.25.2 was played in two rounds: nobody died, nothing crashed, and 53 smaller faults they showed are repaired here. 2.26.0 itself has not been played yet. Please back up your save first.
+2.25.2 was played in two rounds: nobody died, nothing crashed, and 53 smaller faults they showed are repaired here. What did not come up in them, like being carried to a bed, nobody has seen in play yet, and 2.26.0 itself has not been played. Please back up your save first.
 
 Your crew
 - In a fight it shoots back and repairs at the same time.
@@ -8,10 +8,10 @@ Your crew
 - When you treat someone, sit at a gun or steer, bots bring what you lack, tell you what matters and ask you for help. They never assign you.
 - Pistols in peace; rifles and heavier weapons wait in the armory until they are needed.
 - The good turret rounds (physicorium and the like) are kept for bosses and enemy vessels.
-- With Neurotrauma: broken ribs, neck and skull are named and, in port, operated on. Old bandages and casts come off, they slow people down.
+- With Neurotrauma: broken ribs, neck and skull are operated on in port. Old bandages and casts come off, they slow people down.
 - Pick a recipe at the fabricator: a bot brings the missing parts and puts them in, or tells you what can't be had.
 - In a fight nobody tidies up, and what you put down stays there for a while.
-- Bots stuck in wrecks and beacon stations find their way out more often.
+- Bots stuck in wrecks and beacon stations should find their way out more often.
 
 You
 - Every player reads the bots, the settings and F3 in his own language: English, 繁體中文, 简体中文, 日本語, Русский.
@@ -30,7 +30,7 @@ Everything: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/
 
 2.26.0，連同 2.25.2 的全部內容（Steam 上原本是 2.23.0.1）
 
-2.25.2 實際玩了兩局：沒有人死、沒有當掉，看到的小毛病這一版修了 53 項。2.26.0 本身還沒有人玩過，請先備份存檔。
+2.25.2 實際玩了兩局：沒有人死、沒有當掉，看到的小毛病這一版修了 53 項。那兩局沒遇到的事（像是把你搬到病床）還沒有人看過，2.26.0 本身也還沒有人玩過，請先備份存檔。
 
 你的船員
 - 打起來時一邊還擊、一邊搶修。
@@ -38,10 +38,10 @@ Everything: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/
 - 你在治療、坐砲位、開船時，bot 會拿你缺的東西來、告訴你要緊的事、請你幫忙，但不會指派你。
 - 平時帶手槍；步槍和更重的武器留在軍械庫，需要時才去拿。
 - 好的砲塔彈藥（剛素彈這類）留給 BOSS 和敵船，打小怪先裝普通彈。
-- 有 Neurotrauma 時：肋骨、頸椎、顱骨斷了會說出來，靠港時開刀治好；會讓人走得慢的舊繃帶和石膏也會拆掉。
+- 有 Neurotrauma 時：肋骨、頸椎、顱骨斷了，靠港時開刀治好；會讓人走得慢的舊繃帶和石膏也會拆掉。
 - 在加工台選好配方，bot 會把缺的材料拿來放進去；湊不齊就直接說還差什麼。
 - 戰鬥時沒人收東西，你剛放下的也先不碰。
-- 卡在沉船和信標站裡的 bot，比較找得到路出來。
+- 卡在沉船和信標站裡的 bot，應該比較找得到路出來。
 
 你自己
 - 每個玩家看到的台詞、設定和 F3 都是自己的語言：English、繁體中文、简体中文、日本語、Русский。

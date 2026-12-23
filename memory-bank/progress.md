@@ -184,7 +184,7 @@ shipped; the owner tests in play.
   - [x] The good turret rounds kept for bosses and enemy vessels (`<PreciousRounds>`, the owner's report; G64, G65); merged.
   - [x] Picture stories for the Workshop page and the README (`tools/make-scenes.py`); merged.
   - [x] Release documents, second time (`w2260-docs2`): the changelog with the repairs, 2.22.9 to 2.23.0.1 moved to `docs/history/`, change note, README,
-    ROADMAP, TESTING's fifteen rows, design page, memory bank.
+    ROADMAP, TESTING's fifteen rows, design page, memory bank. Read again by a second reader against the code and the logs of 12-22 and 12-23.
   - [ ] The last repairs of the code; the range gate from `v2.25.2`; push, tag, GitHub Release, install with the game closed; the owner's first
     evening (two rounds).
 

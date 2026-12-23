@@ -19,8 +19,8 @@ before the first round.
 
 **Wounded and medicine** (bones and bandages: with Neurotrauma)
 
-- Broken ribs, neck or skull under a bandage are no longer "nothing wrong": the medic says it only holds for now, what has to follow and what is missing.
-- New: docked and in calm, the crew operates on such bones, one patient at a time. Never at sea; what saves a life is still done anywhere. About your own you are only told, once per stay; walk to the bed if you want it done.
+- Broken ribs or a broken neck under a bandage are no longer "nothing wrong": the medic says it only holds for now, what has to follow and what is missing.
+- New: docked and in calm, broken ribs, neck and skull are operated on, one bot at a time. No bot is called for it at sea; what saves a life is still done anywhere. About your own you are only told, about once a round: walk to the bed when you want it done.
 - New: old bandages and the casts of healed limbs come off on the ward round, yours too. They slowed people for good: 10 % per bandage, 20 % for a cast on a leg.
 - Wounds that only need time no longer raise "life in danger, nothing usable". You hear about yours when they matter, and again when they get clearly worse.
 - The rescue brief comes only when somebody has to be brought in, says how many of each thing are aboard and names only blood that fits. On an escort the medic says who travels with you.
@@ -35,19 +35,19 @@ before the first round.
 - One sighting is one call, and battle stations no longer names something 267 m away.
 - New: an armed passenger holds his fire while one of us is in the way. A hit on you by a passenger counts as friendly fire.
 - No more rifles handed out after the last boarder is dead, no rifle swapped for a nearly empty pistol, no two guards after the same gun.
-- When the threat to you outside is dead, your cover is called off and says so. "I'm with you" now means that the bot really is out there.
+- When what threatened you outside is dead, your cover is called off and says so. "I'm with you" now means that the bot really is out there.
 - The radio no longer calls for the rescue of a passenger who isn't hurt, or passes a gunshot on as an explosion.
 
 **Breaches and the ship**
 
 - New: in the quiet part of a fight one bot welds the holes in ballast tanks and airlocks, when nothing hostile was near for 10 s, others are free and there is a way back out.
 - "No power, nobody sent" and "nobody can repair this" come only when it is so, no longer in the first second.
-- Every ten minutes in calm somebody really walks the ship and looks for worn devices. Until now that round ended as soon as it began.
+- Every ten minutes in calm somebody really walks the ship and looks for worn devices. Until now that round was usually over as soon as it began.
 
 **Stores**
 
 - In a fight nobody tidies up, and what you have just put down stays there for 20 s. Whoever has a job does the job first.
-- A place in a cabinet is promised only once, so nobody arrives at a full one. A diving suit keeps its place while somebody wears it.
+- A place in a cabinet is promised only once, so nobody arrives at a full one. A diving suit keeps its place in the locker for ten minutes while somebody wears it.
 - "The lockers are full" counts only room that takes ordinary things, and never the mission's own cargo. "Sell or scrap?" is asked in port only.
 - A new box of turret ammunition waits in the fabricator until there is a place for it; a gun that needs one gets it straight from there.
 - A guard no longer gives away the best uniform, and diving suits lying about count as aboard.
@@ -107,7 +107,7 @@ All on as shipped, in the settings window (ESC). Off is what 2.25.2 did.
   ([which](ROADMAP.md#left-for-later-by-2260)).
 - 101 patches on 98 game methods on the server (99 on 97 before the good rounds). `cwp_status` counts 127 modules on a server, 145 in 2.25.2: 19 had
   nothing left to register, one is new.
-- `[CWP RESULT]` keeps its fields and gets more after them: `frame_16`, `frame_lost`, `start_16`, `start_max`, `gc_ms`, `mb_s`, `jit_ms`,
+- `[CWP RESULT]` keeps its fields and gets new ones, two of them in the middle, so read it by name: `frame_16`, `frame_lost`, `start_16`, `start_max`, `gc_ms`, `mb_s`, `jit_ms`,
   `patch_avg`, `trace_avg`, `warm`, `perf_max_jit`, `perf_max_gc`. The log file has a time table, `[CWP 量測]`, every 10 minutes and at the round's end.
 - New tools: `inspect.ps1 sim` plays simulated evenings to try other values of the board's numbers (first result: the shipped ones stay),
   `tools/talk.py` measures how the crew talks, `tools/make-scenes.py` draws the picture stories. Lint R42 counts the places that name the game's
@@ -119,12 +119,14 @@ All on as shipped, in the settings window (ESC). Off is what 2.25.2 did.
   seconds, metres and prices behind the new rules are estimates.
 - That the crew's new memory works like the old was checked outside the game: 15,271 of 15,280 compiled methods were identical right after the
   move and the other nine were read; a new round kept none of 3,014 values filled with nonsense but those meant to outlive it.
-- **Speed.** Measured in play: 2.25.2 took 3.6 % of the server's time in the first round (at sea, with fights) and 3.8 % in the second (docked), with ten
-  bots. The goal is under 1.5 % and was not reached. For 2.26.0 there are only offline figures, on made-up stores: the stock count 0.1 ms
-  instead of 5 to 10, the look for things to gather 6 to 13 ms over about ten frames instead of 33 to 42 in one.
+- **Speed.** Measured in play: 2.25.2 took 3.6 % of the server's time in the first round (at sea, with fights) and 3.8 % in the second (docked, while other
+  programs were busy on the same PC), with ten bots. The goal is under 1.5 % and was not reached. For 2.26.0 there are only offline
+  figures, on made-up stores: the stock count 0.1 ms instead of 5 to 10, the look for things to gather 6 to 13 ms over about ten
+  frames instead of 33 to 42 in one.
 - No native speaker has read the new Japanese and Russian lines.
 - **Known, not repaired yet:** the crew has hardly ever thrown a foam grenade since 2.22.8, and since 2.22.9 nobody goes for a hole that only an outside weld
-  reaches while the ship is calm. Both are planned for [2.27.0](ROADMAP.md#2270-the-improved-edition).
+  reaches while the ship is calm. The three settings about restocking the outpost (`<Upkeep restock restockextra restockpriority>`) change nothing. All of it is
+  planned for [2.27.0](ROADMAP.md#2270-the-improved-edition).
 
 **Happens once, when you update**
 
