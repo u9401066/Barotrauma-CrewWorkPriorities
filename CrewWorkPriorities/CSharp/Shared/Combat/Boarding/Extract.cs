@@ -61,16 +61,6 @@ namespace CrewWorkPriorities
         /// <summary>Patients brought home alive after a grant this round (the round line's 救回).</summary>
         internal static int Rescued { get => Mine.Rescued; private set => Mine.Rescued = value; }
 
-        /// <summary>Round start (Escort.Reset).</summary>
-        internal static void Reset()
-        {
-            downed.Clear();
-            ending.Clear();
-            tick = 0;
-            Grants = 0;
-            Rescued = 0;
-        }
-
         /// <summary>The Extract key of a patient.</summary>
         internal static WorkKey KeyOf(Character patient) => new WorkKey(WorkKind.Extract, patient?.ID ?? 0);
 

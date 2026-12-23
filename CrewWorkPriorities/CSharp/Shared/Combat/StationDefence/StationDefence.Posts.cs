@@ -26,8 +26,8 @@ namespace CrewWorkPriorities
             return postOf.TryGetValue(bot, out var hull) && !hull.Removed ? hull : null;
         }
 
-        /// <summary>Round start: no posts.</summary>
-        private static void ResetPosts()
+        /// <summary>No posts.</summary>
+        private static void ClearPosts()
         {
             posts.Clear();
             postOf.Clear();
@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void StepPosts()
         {
-            ResetPosts();
+            ClearPosts();
             if (State != StationDefenceState.Defend || Withdrawing || !AtHome || intruders.Count == 0 || fighters.Count == 0) { return; }
             var from = HomeScope.RoomOf(intruders[0]);
             if (from == null) { return; }

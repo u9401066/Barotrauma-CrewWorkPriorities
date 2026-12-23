@@ -78,17 +78,6 @@ namespace CrewWorkPriorities
         /// <summary>Times one of our turrets took a firing turret this round (the live check reads it).</summary>
         internal static int Pairings { get => Mine.Pairings; private set => Mine.Pairings = value; }
 
-        /// <summary>Round start.</summary>
-        internal static void Reset()
-        {
-            firing.Clear();
-            picks.Clear();
-            said.Clear();
-            facing.Clear();
-            Pairings = 0;
-            refreshedAt = double.NegativeInfinity;
-        }
-
         /// <summary>Starts this second's list (EnemyVessel.Feed): forgets last second's firing turrets.</summary>
         internal static void Clear()
         {

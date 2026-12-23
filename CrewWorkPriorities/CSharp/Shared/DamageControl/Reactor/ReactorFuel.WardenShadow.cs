@@ -20,13 +20,6 @@ namespace CrewWorkPriorities
         /// <summary>When the shadow's console line may be written next (Cadence.Due; −∞: at once).</summary>
         private static ref double shadowNext => ref Mine.shadowNext;
 
-        /// <summary>Round start: no stretch open, the line may be said at once.</summary>
-        private static void ResetShadow()
-        {
-            shadowYielding.Clear();
-            shadowNext = double.NegativeInfinity;
-        }
-
         /// <summary>
         /// After the warden's assessment of <paramref name="watch"/>: with a warden minding it or wanted (<paramref name="minded"/>)
         /// and no danger by today's rule, damage control at level 1 with a breach into a dry room is a stretch the 2.21.2 rule

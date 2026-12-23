@@ -257,22 +257,5 @@ namespace CrewWorkPriorities
             if (held.Kind != WorkKind.DamageDuty) { return StationLeaseSeconds; }
             return held.Offer.HasClock && held.Offer.Clock < SealGuard.Settings.Force ? 4f * StationLeaseSeconds : 2f * StationLeaseSeconds;
         }
-
-        /// <summary>Round start: no fire, nothing measured.</summary>
-        private static void ResetBalance()
-        {
-            lastIncoming = monsterAt = double.NegativeInfinity;
-            reachedAt.Clear();
-            enemyTurrets.Clear();
-            monsterLeft.Clear();
-            monsterWork = monsterDone = gunSpent = 0f;
-            facts = default;
-            forecast = default;
-            fireSince = balanceAt = double.NaN;
-            underFire = callOff = false;
-            seats = default;
-            seatsWanted = 0;
-            ResetFireReport();
-        }
     }
 }

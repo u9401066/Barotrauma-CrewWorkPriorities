@@ -39,8 +39,8 @@ namespace CrewWorkPriorities
         /// <summary>Why each bot's fight waits now, as last said (one detail line per change).</summary>
         private static Dictionary<Character, string> heldWhy => Mine.heldWhy;
 
-        /// <summary>Round start, or the alarm over: nobody waits.</summary>
-        private static void ResetForce()
+        /// <summary>The alarm is over: no sides, nobody waits.</summary>
+        private static void ForgetForce()
         {
             fighters.Clear();
             armedFighters = 0;

@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
         /// <summary>APPROX: seconds added for a bot in our station without a welder (PickOutside's 5000 px: aboard first).</summary>
         private const float StationNoToolSeconds = 50f;
 
-        /// <summary>&lt;BoardFixes weldboard&gt; as read at the round's first look (null: not read yet; Reset forgets it).</summary>
+        /// <summary>&lt;BoardFixes weldboard&gt; as read at the round's first look (null: not read yet).</summary>
         private static ref bool? boardSwitch => ref Mine.boardSwitch;
         /// <summary>The foam grenades the board sent, by breach (the bot and its objective).</summary>
         private static Dictionary<Gap, (Character Bot, AIObjectiveFoamGrenade Objective)> boardFoams => Mine.boardFoams;
@@ -239,13 +239,6 @@ namespace CrewWorkPriorities
             if (bot == null || fix?.Leak == null || LeakTool(bot) is not Barotrauma.Items.Components.RepairTool tool) { return; }
             float d = Vector2.Distance(fix.Leak.WorldPosition, bot.AnimController.AimSourceWorldPos);
             Stalled(bot, fix, tool, d, ordered: false);
-        }
-
-        /// <summary>Round start (Reset): the latch and the board's grenades.</summary>
-        private static void ResetBoard()
-        {
-            boardSwitch = null;
-            boardFoams.Clear();
         }
     }
 }

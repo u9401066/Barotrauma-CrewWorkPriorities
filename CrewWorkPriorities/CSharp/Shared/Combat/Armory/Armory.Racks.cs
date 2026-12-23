@@ -29,16 +29,6 @@ namespace CrewWorkPriorities
         private static ref int rackLoaded => ref Mine.rackLoaded;
         private static ref int rackDone => ref Mine.rackDone;
 
-        private static void ResetRacks()
-        {
-            nextRack = 0;
-            rackWeapon = rackRounds = null;
-            rackJob = null;
-            rackTrip = null;
-            rackFailed.Clear();
-            racked = rackLoaded = rackDone = 0;
-        }
-
         private static string RackText() => $"重火力 {racked} 把（上膛 {rackLoaded}）";
 
         /// <summary>Counts the heavy weapons in the cabinets and picks the best one to load.</summary>

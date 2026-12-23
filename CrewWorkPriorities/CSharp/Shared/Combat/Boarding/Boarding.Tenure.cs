@@ -72,16 +72,6 @@ namespace CrewWorkPriorities
         /// <summary>Holders whose tenure ended early this round because they could no longer do the cover (review combat-2).</summary>
         internal static int TenureReleased { get => Mine.TenureReleased; private set => Mine.TenureReleased = value; }
 
-        /// <summary>Round start: the tenure counts forgotten.</summary>
-        internal static void ResetTenure()
-        {
-            TenureKept = TenureReleased = CoverChurn = 0;
-            CoverChurnLast = "";
-            tenureSeen.Clear();
-            coverGrants.Clear();
-            coverLast.Clear();
-        }
-
         /// <summary>
         /// 2.22.8 K5 (FIXPLAN-1218 8C-5, &lt;IncidentFixes covertenure&gt;): why <paramref name="bot"/> may not take the cover
         /// <paramref name="key"/> (Boarding or Extract) from its live holder now: the holder keeps it for LeaseRules.CoverTenure

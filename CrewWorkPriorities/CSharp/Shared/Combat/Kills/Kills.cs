@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("擊殺歡呼")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
+            Release = Unhook,
             Sections = new[] { new SettingsSection("Kills", Settings.Load) },
             // 2.22.2 M4: no patch on Character.Kill; every character's Character.OnDeath is subscribed (Kills.Deaths), which
             // vanilla's Kill invokes once, after CauseOfDeath is set and before its talents and achievements (Character.cs Kill :5593, OnDeath invoked :5706 @ v1.15.40.0, Ref R120).
@@ -68,14 +68,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, Streak> streaks => Mine.streaks;
         private static ref double nextUpdate => ref Mine.nextUpdate;
         private static ref int total => ref Mine.total;
-
-        public static void Reset()
-        {
-            ResetDeaths();
-            streaks.Clear();
-            nextUpdate = 0;
-            total = 0;
-        }
 
         /// <summary>Vanilla's line about the same kill.</summary>
         internal static bool Replaces(string id) =>

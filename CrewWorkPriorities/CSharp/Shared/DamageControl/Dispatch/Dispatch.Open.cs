@@ -27,16 +27,6 @@ namespace CrewWorkPriorities
         /// <summary>Players and ordered bots on the reactor this second (its quota is taken: the power job is covered).</summary>
         private static ref int openOccupied => ref Mine.openOccupied;
 
-        /// <summary>Forgets the open offers (round start; the feed forgets its own entries).</summary>
-        private static void ResetOpen()
-        {
-            openKeys.Clear();
-            openNow.Clear();
-            openBuilt.Clear();
-            openJobs = new List<Job>();
-            openOccupied = 0;
-        }
-
         /// <summary>Keeps this second's jobs (one per threat, in its order) for the open offers.</summary>
         private static void KeepJobs(List<Job> jobs, int occupied)
         {

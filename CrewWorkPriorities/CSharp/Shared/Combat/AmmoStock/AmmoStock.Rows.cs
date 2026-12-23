@@ -66,8 +66,5 @@ namespace CrewWorkPriorities
             }
             return n;
         }
-
-        /// <summary>Round start: the row count forgotten.</summary>
-        private static void ResetRows() => TurretRows = 0;
     }
 }

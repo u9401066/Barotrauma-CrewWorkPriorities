@@ -217,18 +217,6 @@ namespace CrewWorkPriorities
             return !doubtful || crossed;
         }
 
-        private static void ResetFire()
-        {
-            shutBy.Clear();
-            shutPath.Clear();
-            shutSide.Clear();
-            pressureShut.Clear();
-            reopenSaid.Clear();
-            fireNotes.Clear();
-            doorsInFlames.Clear();
-            doorsCutOff.Clear();
-        }
-
         /// <summary>
         /// Every open boundary door of the contained compartments whose buttons are all in the flames' reach, kept with the
         /// time it first was; a door that is shut, clear again or no longer on a boundary is dropped. It only ever grew

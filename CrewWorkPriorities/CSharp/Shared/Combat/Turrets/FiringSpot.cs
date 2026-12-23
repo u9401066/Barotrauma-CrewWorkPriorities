@@ -32,9 +32,6 @@ namespace CrewWorkPriorities
 
         private static Dictionary<int, Rating> ratings => Mine.ratings;
 
-        /// <summary>Round start.</summary>
-        internal static void Reset() => ratings.Clear();
-
         /// <summary>
         /// Goes on with the rating of <paramref name="enemy"/> by one turret. True once it is there: <paramref name="best"/> is the place
         /// (world position; null: none of our guns would reach it from anywhere around it, or it can't be told).

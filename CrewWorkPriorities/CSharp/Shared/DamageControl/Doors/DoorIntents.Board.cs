@@ -50,14 +50,6 @@ namespace CrewWorkPriorities
         /// <summary>Granted door jobs that ended with the door as wanted.</summary>
         internal static int Done { get => Mine.Done; private set => Mine.Done = value; }
 
-        /// <summary>The board's half of the round start.</summary>
-        private static void ResetBoard()
-        {
-            grants.Clear();
-            sideNoted.Clear();
-            Granted = GrantedClose = GrantedOpen = Done = 0;
-        }
-
         /// <summary>
         /// The board-solved DoorJob spec, in force while <see cref="BoardDecides"/> (App/BoardKinds defines it after the default
         /// spec). The objective keeps its own priority (DoorControl.Priority or the plan's): no band of its own.

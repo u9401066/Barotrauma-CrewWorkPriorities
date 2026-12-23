@@ -22,7 +22,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("火場安全")
         {
             Tick = Tick,
-            Reset = Reset,
             Sections = new[] { new SettingsSection("FireSafety", Settings.Load) },
             Patches = p =>
             {
@@ -93,24 +92,6 @@ namespace CrewWorkPriorities
         private static ref int refusals => ref Mine.refusals;
         private static ref int touches => ref Mine.touches;
         private static ref int holds => ref Mine.holds;
-
-        public static void Reset()
-        {
-            states.Clear();
-            leaving.Clear();
-            reaches.Clear();
-            fires.Clear();
-            firesAt = double.NegativeInfinity;
-            burnFactors.Clear();
-            touchNotes.Clear();
-            settled.Clear();
-            crossings.Clear();
-            spots.Clear();
-            spray = default;
-            sprayAt = double.NegativeInfinity;
-            escapes = refusals = touches = holds = 0;
-            ResetRooms();
-        }
 
         /// <summary>Every flame aboard any sub, refreshed at most five times a second.</summary>
         internal static List<FireSource> Fires()

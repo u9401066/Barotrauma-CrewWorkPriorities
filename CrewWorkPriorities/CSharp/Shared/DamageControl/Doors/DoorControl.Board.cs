@@ -21,9 +21,6 @@ namespace CrewWorkPriorities
         /// <summary>The board's live door leases granted from these rules, by door (Assigned reads it).</summary>
         private static Dictionary<Door, BoardLease> boardLeases => Mine.boardLeases;
 
-        /// <summary>Forgets the board's leases (round start).</summary>
-        private static void ResetBoard() => boardLeases.Clear();
-
         /// <summary>The flood rule's want for <paramref name="door"/> (between <paramref name="wet"/> and <paramref name="dry"/>).</summary>
         private static void WantFloodClose(Door door, Hull wet, Hull dry, double now)
         {

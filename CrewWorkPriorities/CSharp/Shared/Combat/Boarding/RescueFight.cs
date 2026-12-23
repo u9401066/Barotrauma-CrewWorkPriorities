@@ -13,11 +13,9 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class RescueFight
     {
-        internal static Module Register() => new Module("戰鬥救援") { Reset = Reset };
+        internal static Module Register() => new Module("戰鬥救援");
 
         private static HashSet<(Character, Character)> noted => Mine.noted;
-
-        public static void Reset() => noted.Clear();
 
         public static bool Urgent(AIObjectiveFightIntruders fight, Character bot)
         {

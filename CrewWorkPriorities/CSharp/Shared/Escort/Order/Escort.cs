@@ -82,10 +82,6 @@ namespace CrewWorkPriorities
             treatedAt.Clear();
             resources.Clear();
             ResetReinforce();
-            // 2.22.2 (§20): the boarding and extraction publishers (their board kinds, which run on this module's escort
-            // objective, are defined once in App/BoardKinds.Connect).
-            Boarding.Reset();
-            Extract.Reset();
             nextUpdate = 0.0;
             nextResourceScan = 0.0;
             anyOut = false;

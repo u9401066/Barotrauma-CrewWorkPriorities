@@ -148,15 +148,5 @@ namespace CrewWorkPriorities
             stored.Clear();
             GrenadeStored(stored);
         }
-
-        /// <summary>The method's memory forgotten (round start).</summary>
-        private static void ResetMethod()
-        {
-            weldLatch = null;
-            boardRuns.Clear();
-            stored.Clear();
-            storedNext = 0.0;
-            ErrandsWhileWeldBoard = 0;
-        }
     }
 }

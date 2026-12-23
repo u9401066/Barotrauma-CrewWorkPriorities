@@ -133,14 +133,5 @@ namespace CrewWorkPriorities
             airStartAt = now;
             AirNeedLast = (generator, kind, now);
         }
-
-        /// <summary>Round start: no need raised.</summary>
-        private static void ResetAirNeed()
-        {
-            airStartAt = double.NegativeInfinity;
-            airCannotSaid.Clear();
-            airClocks.Clear();
-            AirNeedLast = (null, RemedyKind.None, double.NegativeInfinity);
-        }
     }
 }

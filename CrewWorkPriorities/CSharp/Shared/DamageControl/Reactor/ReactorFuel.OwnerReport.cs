@@ -187,14 +187,5 @@ namespace CrewWorkPriorities
             }
             return spent && live;
         }
-
-        /// <summary>Round start: the owner's counts forgotten.</summary>
-        private static void ResetOwnerReport()
-        {
-            ownerGrants = autoDone = yields = playerKept = nonOwnerZero = unheldSeconds = 0;
-            System.Array.Clear(modeStarts, 0, modeStarts.Length);
-            nonOwnerAt.Clear();
-            idleSince.Clear();
-        }
     }
 }

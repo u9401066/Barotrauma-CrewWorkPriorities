@@ -264,12 +264,5 @@ namespace CrewWorkPriorities
             Log(done ? $"[CWP 彈藥庫存] {lease.Bot.Name}：{box.Name} 裝好了（工作板）" : $"[CWP 彈藥庫存] {lease.Bot.Name}：{box.Name} 沒裝成（{(string.IsNullOrEmpty(why) ? end.ToString() : why)}）",
                 done ? Color.LightGreen : Color.Orange);
         }
-
-        /// <summary>Round start: forgets the reserved boxes.</summary>
-        private static void ResetBoard()
-        {
-            picked.Clear();
-            ResetKeeper();
-        }
     }
 }

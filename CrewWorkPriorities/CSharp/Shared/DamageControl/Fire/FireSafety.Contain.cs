@@ -23,13 +23,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, double> stayNotes => Mine.stayNotes;
         private static ref int evacuated => ref Mine.evacuated;
 
-        private static void ResetContain()
-        {
-            containedArea.Clear();
-            stayNotes.Clear();
-            evacuated = 0;
-        }
-
         /// <summary>Every room of every compartment being shut in right now (rebuilt once a second).</summary>
         internal static IReadOnlyCollection<Hull> ContainedArea => containedArea;
 

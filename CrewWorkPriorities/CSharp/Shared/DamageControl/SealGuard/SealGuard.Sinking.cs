@@ -99,13 +99,5 @@ namespace CrewWorkPriorities
                 $"{string.Join("、", ballast.Take(3).Select(r => $"{Storage.HullName(r.Hull)} 破洞 {r.Gaps.Count}"))}" +
                 $"{(oldRule ? "" : $"；舊規則看 {Settings.Buoyancy:0} 秒線會延後")}）（機制：補洞安全）", always: true);
         }
-
-        /// <summary>Round start: no readings, no line said.</summary>
-        private static void ResetSinking()
-        {
-            StartRead = RoomsRead = new RiskRead(double.NegativeInfinity, false, false);
-            sinkingSaid = false;
-            sinkingQuietSince = double.NaN;
-        }
     }
 }

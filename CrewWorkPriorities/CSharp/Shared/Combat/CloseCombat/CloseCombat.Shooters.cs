@@ -26,13 +26,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, (double At, Hull A, Hull B, int Count)> crowdCache => Mine.crowdCache;
         private static Dictionary<Character, double> shooterLog => Mine.shooterLog;
 
-        private static void ResetShooters()
-        {
-            shooters.Clear();
-            crowdCache.Clear();
-            shooterLog.Clear();
-        }
-
         /// <summary>
         /// A managed bot may fire at a hostile inside the sub: it holds a shooter's slot already (<paramref name="mine"/>),
         /// the hostile has hold of it or goes for it (<paramref name="selfDefence"/>), or fewer than

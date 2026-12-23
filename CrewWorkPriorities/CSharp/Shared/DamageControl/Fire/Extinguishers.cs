@@ -18,7 +18,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("滅火器整備")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Extinguishers", Settings.Load) }
         };
 
@@ -68,19 +67,6 @@ namespace CrewWorkPriorities
         private static ref bool wasBurning => ref Mine.wasBurning;
         private static ref int filled => ref Mine.filled;
         private static ref int failed => ref Mine.failed;
-
-        public static void Reset()
-        {
-            job = null;
-            skip.Clear();
-            ResetReturns();
-            ResetBoard();
-            ResetFetch();
-            nextUpdate = 0;
-            reportAt = double.PositiveInfinity;
-            wasBurning = false;
-            filled = failed = 0;
-        }
 
         private static IEnumerable<Item> Brackets() =>
             Item.ItemList.Where(i => !i.Removed && i.HasTag(Holder) && WorldState.IsCrewSub(i.Submarine) && i.GetComponent<ItemContainer>()?.Inventory != null);
@@ -269,8 +255,8 @@ namespace CrewWorkPriorities
         /// <summary>2.22.5 (K4): when the bracket list is due again.</summary>
         private static ref double watchedUntil => ref Mine.watchedUntil;
 
-        /// <summary>2.22.5 (K4): forgets the brackets' looks and the fire rooms.</summary>
-        private static void ResetReturns()
+        /// <summary>2.22.5 (K4): the switch is off: the brackets' looks and the fire rooms are forgotten.</summary>
+        private static void ForgetReturns()
         {
             watched.Clear();
             bracketWatch.Clear();
@@ -286,7 +272,7 @@ namespace CrewWorkPriorities
         {
             if (!Fixes.IncidentRecovery.On)
             {
-                if (bracketWatch.Count > 0 || watched.Count > 0) { ResetReturns(); }
+                if (bracketWatch.Count > 0 || watched.Count > 0) { ForgetReturns(); }
                 return;
             }
             if (now >= watchedUntil)

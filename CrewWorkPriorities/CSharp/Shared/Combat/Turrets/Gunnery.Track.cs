@@ -24,13 +24,6 @@ namespace CrewWorkPriorities
         /// <summary>Hidden hostiles already written as skipped by the sonar this round (one line each).</summary>
         private static HashSet<Character> hiddenNoted => Mine.hiddenNoted;
 
-        /// <summary>Round start: forgets the round's lines.</summary>
-        private static void ResetTrack()
-        {
-            staleNoted.Clear();
-            hiddenNoted.Clear();
-        }
-
         /// <summary>How long a contact tells where to look: trackseconds, never under ContactMemory (2.22.9: track is retired, always on).</summary>
         private static double TrackHorizon => Math.Max(Fixes.TrackSeconds.Value, ContactMemory);
 

@@ -40,14 +40,6 @@ namespace CrewWorkPriorities
         /// <summary>Seconds this alarm has been on (0: none).</summary>
         internal static double AlarmFor(double now) => double.IsNaN(alarmSince) ? 0.0 : now - alarmSince;
 
-        /// <summary>Round start: no counts, nobody seen.</summary>
-        private static void ResetReport()
-        {
-            EndAlarm();
-            Alerts = DwellersLost = CrewLost = withdrawals = 0;
-            AlertToArmed = -1.0;
-        }
-
         /// <summary>The alarm is over: its own memory goes.</summary>
         private static void EndAlarm()
         {
@@ -55,7 +47,7 @@ namespace CrewWorkPriorities
             armedSeen = foughtInside = false;
             dwellersSeen.Clear();
             crewSeen.Clear();
-            ResetForce();
+            ForgetForce();
         }
 
         /// <summary>The state changed: the counts and one radio line per change that matters to a player.</summary>

@@ -44,13 +44,9 @@ namespace CrewWorkPriorities
             return ProxyClock(hull, out _);
         }
 
-        /// <summary>Forgets the clocks and the item tables (round start).</summary>
-        private static void ResetClocks()
+        /// <summary>A round starts: what the prefabs do in a fire is read again when mods have made the table long.</summary>
+        private static void TrimFireFacts()
         {
-            clocks.Clear();
-            clockNoted.Clear();
-            hazards.Clear();
-            hazardsAt = double.NegativeInfinity;
             if (fireFacts.Count > 512) { fireFacts.Clear(); }
         }
 

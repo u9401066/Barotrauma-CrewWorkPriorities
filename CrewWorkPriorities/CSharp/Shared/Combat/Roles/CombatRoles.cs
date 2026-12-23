@@ -35,17 +35,6 @@ namespace CrewWorkPriorities
         private static ref (double At, Character Who) security => ref Mine.security;
         private static ref (double At, int Rank) lowestRank => ref Mine.lowestRank;
 
-        /// <summary>Round start (called by the close combat's reset): forgets every cache.</summary>
-        internal static void Reset()
-        {
-            frontLine.Clear();
-            armed.Clear();
-            engagers.Clear();
-            sight.Clear();
-            security = (double.NegativeInfinity, null);
-            lowestRank = (double.NegativeInfinity, int.MaxValue);
-        }
-
         /// <summary>In a room of our home (our sub, or our station's rooms while joined): A and B act only there.</summary>
         internal static bool Inside(Character c) => c != null && c.CurrentHull != null && HomeScope.IsAtHome(c);
 

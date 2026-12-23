@@ -66,17 +66,6 @@ namespace CrewWorkPriorities
         /// <summary>The watcher's shift time at the last "nobody can take over" line (NaN: not said this shift).</summary>
         private static ref double stayNoted => ref Mine.stayNoted;
 
-        private static void ResetRotation()
-        {
-            stood.Clear();
-            offAt.Clear();
-            stint = 0.0;
-            lastTally = double.NaN;
-            lastAlarm = double.NegativeInfinity;
-            lastChangeTry = double.NegativeInfinity;
-            stayNoted = double.NaN;
-        }
-
         /// <summary>
         /// Who takes the watch next: of the free hands with a share, the least watch time divided by the share; level ones
         /// by the longest off watch, then the nearest. A zero share only when no free hand has one. -1: nobody (the

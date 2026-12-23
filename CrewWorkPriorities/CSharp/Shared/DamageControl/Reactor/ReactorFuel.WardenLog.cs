@@ -113,14 +113,6 @@ namespace CrewWorkPriorities
         /// <summary>A rod burning out this much before its safe time counts as a miss (the 1 Hz tick sees a death up to a second late).</summary>
         private const double ClockSlack = 2.0;
 
-        private static void ResetWardenLog()
-        {
-            records.Clear();
-            clockMisses.Clear();
-            stretches = recalls = swapCount = lateSwaps = earlySwaps = dangerFallbacks = fallbacks = reliefs = clockDeaths = 0;
-            pulledSum = holdSeconds = 0f;
-        }
-
         /// <summary>
         /// Smoke: the safe clock against the game. Every second promises the critical rod lasts at least its safe seconds; while
         /// the rods in the reactor and its control mode stay the same, the latest such promise stands, and a rod that burns

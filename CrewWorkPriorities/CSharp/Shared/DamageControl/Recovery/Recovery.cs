@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
         {
             if (!Fixes.IncidentRecovery.On)
             {
-                if (spells.Count > 0 || doneQueue.Count > 0 || surveyAsk.Count > 0) { ResetState(); }
+                if (spells.Count > 0 || doneQueue.Count > 0 || surveyAsk.Count > 0) { ForgetAll(); }
                 return;
             }
             WatchPower(now);
@@ -92,18 +92,8 @@ namespace CrewWorkPriorities
             AskSurvey(now);
         }
 
-        /// <summary>Round start (DoorControl.Reset): the restores, the lines, the blackouts, the items' memory and the round counts.</summary>
-        internal static void Reset()
-        {
-            ResetState();
-            DoorsRestored = 0;
-            PlayerSkipped = 0;
-            Restores.Clear();
-            skipped.Clear();
-        }
-
-        /// <summary>Everything kept between seconds is forgotten (the round start, the switch off).</summary>
-        private static void ResetState()
+        /// <summary>The switch is off: everything kept between seconds is forgotten.</summary>
+        private static void ForgetAll()
         {
             reports.Clear();
             spells.Clear();

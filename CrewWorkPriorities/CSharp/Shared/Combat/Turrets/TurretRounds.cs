@@ -170,7 +170,7 @@ namespace CrewWorkPriorities
         internal static XElement ProjectileElement(ItemPrefab prefab) =>
             prefab?.ConfigElement?.Element?.Elements().FirstOrDefault(e => Named(e, "Projectile"));
 
-        /// <summary>Round start (the firing lanes' reset): forgets the reaches and what an ammo prefab spawns.</summary>
+        /// <summary>Round start (the firing lanes' module): forgets the reaches and what an ammo prefab spawns.</summary>
         internal static void Reset()
         {
             reachCache.Clear();

@@ -212,15 +212,5 @@ namespace CrewWorkPriorities
             if (weldersZeroed == 0 && sealOutside == 0 && sealFoam == 0) { return ""; }
             return $"焊料用完 {weldersZeroed}；船外焊 {sealOutside}、泡沫 {sealFoam}";
         }
-
-        /// <summary>Round start: the Seal runs and counts.</summary>
-        private static void ResetSeal()
-        {
-            sealRuns.Clear();
-            sealOffered.Clear();
-            weldersZeroed = sealOutside = sealFoam = 0;
-            sealUnoffered = sealStallMissed = 0;
-            sealUnofferedLast = sealStallLast = "";
-        }
     }
 }

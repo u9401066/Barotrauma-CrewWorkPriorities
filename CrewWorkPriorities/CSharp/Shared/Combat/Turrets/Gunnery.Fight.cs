@@ -23,21 +23,6 @@ namespace CrewWorkPriorities
         private static ref int fightSeated => ref Mine.fightSeated;
         private static Dictionary<Character, int> fightMovesBy => Mine.fightMovesBy;
 
-        private static void ResetPlan()
-        {
-            fightFrom = fightReady = fightCalm = double.NaN;
-            fightHow = null;
-            fightMoves = fightSeated = 0;
-            fightMovesBy.Clear();
-            ResetSector();
-            planGuns = new List<Gun>();
-            planBots = new List<Character>();
-            planGunViews = new List<PlanGun>();
-            planHands = new List<PlanHand>();
-            planSeats = 0;
-            planResult = System.Array.Empty<int>();
-        }
-
         /// <summary>
         /// Points the bot's turret task at another turret and remembers when (the hold); counted for the fight. The one
         /// way the 2.20.7 gunnery moves a gunner.

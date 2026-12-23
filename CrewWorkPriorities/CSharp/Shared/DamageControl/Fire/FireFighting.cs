@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("滅火")
         {
-            Reset = Reset,
+            Reset = TrimFireFacts,
             Sections = new[] { new SettingsSection("FireTeam", Settings.Load) },
             Patches = p =>
             {
@@ -97,18 +97,6 @@ namespace CrewWorkPriorities
 
         /// <summary>A fallback fire-fighting entry the bot runs anyway because it was picked for the fire (the 2.20.7 team only: the board's hands run AIObjectiveFireTeam).</summary>
         public static bool Wants(Character character, TaskEntry entry) => entry.Order == ExtinguishFires && assigned.Contains(character) && !BoardDecides;
-
-        public static void Reset()
-        {
-            burning.Clear();
-            assigned.Clear();
-            teams.Clear();
-            lastFireTime = double.NegativeInfinity;
-            wasBurning = teamComplete = healthyCandidate = subFire = stationFire = false;
-            ResetLeases();
-            ResetClocks();
-            ResetBoard();
-        }
 
         /// <summary>
         /// Once a second (Wiring): the burning rooms, the team, (2.21.1) the fires' clocks, and (2.21.0, claims on) the team's

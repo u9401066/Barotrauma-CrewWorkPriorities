@@ -140,8 +140,5 @@ namespace CrewWorkPriorities
             h.Lease = null;
             Leases.Release(lease, LeaseEnd.Released, "代領結束");
         }
-
-        /// <summary>Round start: the board's side forgotten.</summary>
-        private static void ResetBoard() => wants.Clear();
     }
 }

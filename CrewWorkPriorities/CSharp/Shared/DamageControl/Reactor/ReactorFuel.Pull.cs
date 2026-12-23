@@ -22,15 +22,6 @@ namespace CrewWorkPriorities
         private static Dictionary<ItemPrefab, float> recycleMax => Mine.recycleMax;
 
         /// <summary>
-        /// Round start (2.21.1, E-06, &lt;StationFixes contentcache&gt;): the rods' recycle lines are read again from the loaded
-        /// content (a mod changed in the main menu without a restart is seen; 2.22.9: contentcache retired, always on).
-        /// </summary>
-        private static void ResetContent()
-        {
-            recycleMax.Clear();
-        }
-
-        /// <summary>
         /// The highest condition (%) a recycle recipe takes this rod at: a recipe (any prefab's, any mod's) that requires this
         /// very prefab with usecondition="false" and a maxcondition below 1 (vanilla: fuelrod, maxcondition 0.1 → 10 %).
         /// NaN when there is none.

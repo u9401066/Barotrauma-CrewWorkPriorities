@@ -222,16 +222,5 @@ namespace CrewWorkPriorities
             j.Lease = null;
             Leases.Release(lease, LeaseEnd.Released, "彈藥庫存工作結束");
         }
-
-        /// <summary>Round start: the keeper's board side forgotten.</summary>
-        private static void ResetKeeper()
-        {
-            granted = null;
-            grantLease = null;
-            probing = false;
-            EndLook();
-            keeperIdleUntil = 0;
-            keeperJob = null;
-        }
     }
 }

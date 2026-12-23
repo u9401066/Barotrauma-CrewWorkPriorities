@@ -42,12 +42,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The ASCII fields of the [CWP RESULT] line: " shared=n sealsafety=s" (replaces 2.22.4's oldpath=).</summary>
         internal static string SharedFields() => $" shared={SharedSeconds} sealsafety={SealSafetySeconds}";
-
-        /// <summary>Round start: both counts back to zero (Dispatch's reset, via ResetActuate).</summary>
-        private static void ResetShared()
-        {
-            SharedSeconds = SealSafetySeconds = 0;
-            sharedAt = sealSafetyAt = -1;
-        }
     }
 }

@@ -79,13 +79,5 @@ namespace CrewWorkPriorities
             if (item.Container != null && item.Container.HasTag(Tags.DontTakeItems)) { return false; }
             return HomeScope.IsHome(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine);
         }
-
-        /// <summary>The fetch tables forgotten (round start).</summary>
-        private static void ResetFetch()
-        {
-            fetchable.Clear();
-            fetchCache.Clear();
-            fetchSecond = -1;
-        }
     }
 }

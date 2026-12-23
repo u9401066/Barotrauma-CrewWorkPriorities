@@ -53,16 +53,6 @@ namespace CrewWorkPriorities
         /// <summary>The wait after the alarm before the weapons go back: &lt;Armory returnafter&gt;, longer after a flap.</summary>
         private static double ReturnWait => flapped ? Math.Max(Settings.ReturnAfter, Fixes.GearFlapQuiet.Value) : Settings.ReturnAfter;
 
-        private static void ResetDraw()
-        {
-            cause = DrawCause.None;
-            lastDraw = lastAlarm = lastReturn = double.NegativeInfinity;
-            flapped = false;
-            drawn = calledOff = stayed = 0;
-            staySaid.Clear();
-            ResetRacks();
-        }
-
         /// <summary>
         /// Why weapons are handed out now: intruders inside (always; whether heavy ones is <see cref="HeavyNow"/>'s), the
         /// station's alarm, a hostile craft closing or docked, a bot ordered to fight.

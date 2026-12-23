@@ -29,13 +29,17 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class ReactorFuel
     {
-        internal static Module Register() => new Module("燃料管理")
+        internal static Module Register()
         {
-            Tick = (m, c) => Update(),
-            Reset = Reset,
-            Sections = new[] { new SettingsSection("ReactorFuel", Settings.Load) },
-            Patches = p => p.Patch(typeof(Reactor), nameof(Reactor.Update), typeof(ReactorFuel), prefix: nameof(BalancePrefix), args: new[] { typeof(float), typeof(Camera) })
-        };
+            // 2.22.8 (integrator, TESTING 2.22.8 焊補/認領): the rod errand's board path for 認領 (b): with the owner on, a rod claim is a fault.
+            RosterSweep.BoardPath(ErrandSource.ReactorRod, RodOnBoard);
+            return new Module("燃料管理")
+            {
+                Tick = (m, c) => Update(),
+                Sections = new[] { new SettingsSection("ReactorFuel", Settings.Load) },
+                Patches = p => p.Patch(typeof(Reactor), nameof(Reactor.Update), typeof(ReactorFuel), prefix: nameof(BalancePrefix), args: new[] { typeof(float), typeof(Camera) }),
+            };
+        }
 
         internal static readonly Identifier FuelTag = "reactorfuel".ToIdentifier();
         private static readonly Identifier AvailableFuelProperty = "availablefuel".ToIdentifier();
@@ -136,25 +140,6 @@ namespace CrewWorkPriorities
 
         /// <summary>Above the battle stations and the ammo runs (a blackout stops the turrets too), below suiting up in a flood.</summary>
         internal static float Priority => Math.Min(Config.TopPriority + 0.4f, AIObjectiveManager.LowestOrderPriority - 0.2f);
-
-        public static void Reset()
-        {
-            watches.Clear();
-            ResetWarning();
-            jobs.Clear();
-            badSpares.Clear();
-            heats.Clear();
-            stationReactors.Clear();
-            nextUpdate = nextScan = 0;
-            swapped = relieved = failedSwaps = balanced = burnedUp = besides = cleared = 0;
-            balanceNote = 0;
-            ResetBurnUp();
-            ResetStow();
-            ResetWarden();
-            ResetContent();
-            ResetShadow();
-            ResetOwner();
-        }
 
         /// <summary>The bot is on its way with a fuel rod (or to take one out).</summary>
         internal static bool IsRefueling(Character c) => c != null && jobs.Values.Any(j => j.Bot == c);

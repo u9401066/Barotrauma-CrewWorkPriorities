@@ -36,13 +36,6 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool PlayersCount => WorkBoard.Active && !WorkBoard.IsShadow(WorkKind.DamageDuty) && PlayerWatch.CountsInDamageControl;
 
-        /// <summary>Forgets the welder lines and the open offers (round start).</summary>
-        private static void ResetLeases()
-        {
-            welders.Clear();
-            ResetOpen();
-        }
-
         /// <summary>
         /// The hands a threat's job gets: the pumps' quota, the seal guard's allotment for a breach job, else the threat's
         /// own; with players counting, minus the players welding its breaches (never below 0, journalled when it changes).

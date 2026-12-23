@@ -326,17 +326,5 @@ namespace CrewWorkPriorities
             foreach (var c in duties.Keys.Where(c => !leased.Contains(c)).ToList()) { duties.Remove(c); }
             return given;
         }
-
-        /// <summary>Forgets the board's offers and counts (round start); withdraws nothing (the feed is reset with the round).</summary>
-        private static void ResetBoard()
-        {
-            offered.Clear();
-            offeredNow.Clear();
-            handOf.Clear();
-            leased.Clear();
-            boardUrgent = false;
-            actingAt.Clear();
-            ResetActuate();
-        }
     }
 }

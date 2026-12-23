@@ -58,23 +58,6 @@ namespace CrewWorkPriorities
         private static ref Character stoodDown => ref Mine.stoodDown;
         private static ref double stoodStint => ref Mine.stoodStint;
 
-        private static void ResetSector()
-        {
-            sectorMoveAt = headingMoveAt = mateMoveAt = double.NegativeInfinity;
-            sectorOut = mateOut = 0;
-            mateAway = double.NaN;
-            mateEndAt = double.NegativeInfinity;
-            mateEndFree = false;
-            MatePicks = MateHeld = MateTooSoon = 0;
-            mateHeldFor = double.NaN;
-            lastMatePick = double.NegativeInfinity;
-            MateShortest = double.PositiveInfinity;
-            mate = null;
-            mateWatch = null;
-            stoodDown = null;
-            stoodStint = 0.0;
-        }
-
         /// <summary>The guns as the sector rule sees them for <paramref name="bot"/>: free (not the other watch gunner's), covering the lead after the walk, the walk.</summary>
         private static List<SectorGun> SectorView(Character bot, double now, Gun other)
         {
@@ -334,7 +317,7 @@ namespace CrewWorkPriorities
             Keep(incoming, incomingWatch, incomingGun);
             Keep(mate, mateWatch, GunOf(mateWatch));
             if (watcher == null && incoming == null && mate == null) { return; }
-            ResetHandover();
+            EndHandover();
             // 2.21.0: the second gunner's seat lease (Gun sub 1) goes now, as ReturnToWatch drops a post's: left live, it would
             // be the "current" lease that refuses the post's own Gun lease ("剛接手") and pulls the seated gunner off its turret.
             Drop(ref mateLease, LeaseEnd.Released, "轉為戰鬥崗位");

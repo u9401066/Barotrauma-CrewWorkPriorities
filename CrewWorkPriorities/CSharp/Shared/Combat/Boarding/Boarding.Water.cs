@@ -1,5 +1,5 @@
 // contract 2.22.5 C0 (SPEC-2.22.5 §3.1 W1/W3, §4.3); 2.22.5 K1: written. Frozen surface: Tick, Danger, Covered, DeadLetters,
-// Diff, Covers, Reset and Boarding.Armed. Wiring: Tick in phase 4 after ShipMode.Tick (App/Wiring.cs IncidentsAndShipMode, both
+// Diff, Covers and Boarding.Armed. Wiring: Tick in phase 4 after ShipMode.Tick (App/Wiring.cs IncidentsAndShipMode, both
 // slicer modes), Danger as HazardMap.HostileOutside (App/RiskSources.cs). It does not depend on enemyvessel. 2.22.9 (D1):
 // waterparty is retired, always on; with the Boarding kind or the board off the offers are swept and vanilla acts.
 // Ref R48 (EventManager.cs:1081–1104 @ v1.15.40.0: a monster of CombatStrength < 20 is ignored; its outside danger is
@@ -305,31 +305,6 @@ namespace CrewWorkPriorities
             /// charge: at an enemy vessel Contained or later, StayInside's window does not block his cover or call its holders in.
             /// </summary>
             internal static bool StayWaived(Character charge) => Fixes.BoardWater.On && StayInside.BoardSortieMayGo(charge);
-
-            /// <summary>Round start: forgets the cache, the notes, the ship's reading and the counts (Boarding.Reset calls it, after its covers).</summary>
-            public static void Reset()
-            {
-                threats.Clear();
-                drop.Clear();
-                notes.Clear();
-                parties.Clear();
-                awake.Clear();
-                waterLeases.Clear();
-                reasons.Clear();
-                exits.Clear();
-                spareAt = double.NaN;
-                ResetShort();
-                waterTick = 0;
-                LastTick = LiveSince = double.NaN;
-                wasLive = stayWas = false;
-                stayOpenedAt = double.NegativeInfinity;
-                Covered = 0;
-                DeadLetters = 0;
-                Diff = 0;
-                Requests = 0;
-                Nobody = 0;
-                names.Clear();
-            }
         }
 
         /// <summary>2.22.5 (C0): carries a ranged weapon with rounds (the kit reading, at most a second old; without the suit test).</summary>

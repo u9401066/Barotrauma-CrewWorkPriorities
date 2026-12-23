@@ -242,16 +242,5 @@ namespace CrewWorkPriorities
         private static bool Triaged(Character bot, Item item) =>
             (bot?.AIController as HumanAIController)?.ObjectiveManager.GetObjective<AIObjectiveRepairItems>() is AIObjectiveRepairItems repairs &&
             DamageControl.NextOutage(item, bot, repairs) != null;
-
-        /// <summary>Forgets who was sent where (round start).</summary>
-        private static void ResetActuate()
-        {
-            ResetShared();
-            lastSeal.Clear();
-            sealSwitches = repairBeforeBreaches = secondPumpWaits = 0;
-            regressionByIncidents = false;
-            breachRuns.Clear();
-            ResetSeal();
-        }
     }
 }

@@ -21,12 +21,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, double> replanned => Mine.replanned;
         private static Dictionary<Character, double> laneNoted => Mine.laneNoted;
 
-        private static void ResetCrew()
-        {
-            replanned.Clear();
-            laneNoted.Clear();
-        }
-
         /// <summary>Per bot from the heartbeat: out in the water in a lane → say it to the player, plan again, come in.</summary>
         private static void Tick(AIObjectiveManager manager, Character bot)
         {

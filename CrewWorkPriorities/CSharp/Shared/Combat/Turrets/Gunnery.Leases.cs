@@ -62,27 +62,6 @@ namespace CrewWorkPriorities
         /// <summary>Why the posts are let go now (null: they may stay), the round line's words.</summary>
         private static string PostsOffWhy => Settings.CombatGunners <= 0 ? "已關閉" : !GunOn ? "砲位交給原版（工作板的砲位沒開）" : null;
 
-        private static void ResetBoard()
-        {
-            leaving = null;
-            watchOffered = false;
-            watchLease = incomingLease = mateLease = null;
-            watchLostAt = incomingLostAt = mateLostAt = double.NaN;
-            bound.Clear();
-            watchRefused.Clear();
-            refused.Clear();
-            gunOffers.Clear();
-            published.Clear();
-            careKeys.Clear();
-            reserveKeys = 0;
-            reserveNote = null;
-            approach.Clear();
-            awayFrom.Clear();
-            standIns.Clear();
-            playerSince.Clear();
-            planHolders = 0;
-        }
-
         /// <summary>A Gun key: the turret (its item's id); Sub 1 is the second gunner's seat.</summary>
         private static WorkKey GunKey(Gun g, int sub = 0) => new WorkKey(WorkKind.Gun, g?.Item?.ID ?? 0, sub);
 

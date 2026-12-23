@@ -82,6 +82,8 @@ namespace CwpCrews
                 }
             }
             if (AskedAnew(f)) { return Say(Class.Crew, "state", 3, "worked out anew at every round's start"); }
+            // "TestOff": play only reads it.
+            if (f.State == "CrewState" && f.References.Any(r => r.Dev && (r.Use & (Use.Write | Use.Mutate)) != 0)) { return Say(Class.Crew, "state", 3, "the test harness sets it, for a round"); }
             if (Constant(f) is Verdict c) { return c; }
 
             var t = f.Type;
@@ -107,7 +109,8 @@ namespace CwpCrews
                 if (settingsType && foreign.All(r => r.Method.ContainingType.Name is "Settings" or "Fixes" || r.Method.Name.Contains("Default"))) { return Say(Class.Shared, "setting", 2, "in the settings class"); }
             }
             if (changes.Count > 0 && !f.Once && changes.All(r => r.Method != null && facts.Loads.Contains(r.Method))) { return Say(Class.Shared, "setting", 3, "written by the settings' reader"); }
-            if (changes.Count > 0 && changes.All(r => r.Method == null || facts.Wires.Contains(r.Method)) && !Contents(t).Any(inside.Changing) && inside.Changed(f, within: true) == null) { return Say(Class.Shared, "wiring", 2, "filled once at start-up"); }
+            // By the name of the method that writes it: no evidence against a field that has been a crew's.
+            if (f.State != "CrewState" && changes.Count > 0 && changes.All(r => r.Method == null || facts.Wires.Contains(r.Method)) && !Contents(t).Any(inside.Changing) && inside.Changed(f, within: true) == null) { return Say(Class.Shared, "wiring", 2, "filled once at start-up"); }
 
             switch (f.Area)
             {

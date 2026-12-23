@@ -56,14 +56,6 @@ namespace CrewWorkPriorities
                     leavingWhileShort = leaving;
                 }
             }
-
-            /// <summary>Round start: forgets the shortfall watch (<see cref="Reset"/> calls it).</summary>
-            private static void ResetShort()
-            {
-                leavingWhileShort = -1;
-                sentWhileShort = null;
-                shortSince = double.NaN;
-            }
         }
     }
 }

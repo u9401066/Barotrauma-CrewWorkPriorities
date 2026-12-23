@@ -24,7 +24,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("近身戰與射線")
         {
-            Reset = Reset,
             // 2.21.3: the stand-aside latches, once a second (2.22.2: the only part of the coordination's tick left).
             Tick = AsideStep,
             // Also switches the rear aid (rearaid attribute).
@@ -81,27 +80,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, (double Since, double Last)> lineBlocked => Mine.lineBlocked;
         private static Dictionary<Character, double> lineLog => Mine.lineLog;
         private static Dictionary<Item, double> rockLog => Mine.rockLog;
-
-        public static void Reset()
-        {
-            slots.Clear();
-            lastLog.Clear();
-            lastWarn.Clear();
-            blastRadius.Clear();
-            blocked.Clear();
-            lineBlocked.Clear();
-            lineLog.Clear();
-            rockLog.Clear();
-            lineCache.Clear();
-            gateLog.Clear();
-            ResetDiscipline();
-            firing = null;
-            ResetShooters();
-            ResetShots();
-            ResetAside();
-            ResetGate();
-            CombatRoles.Reset();
-        }
 
         /// <summary>Tests: how often the trigger was let go or pulled, and why (null: not counting).</summary>
         internal static Dictionary<string, int> Trace;

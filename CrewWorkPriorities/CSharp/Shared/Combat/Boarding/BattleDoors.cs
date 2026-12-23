@@ -24,7 +24,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("戰備水密門")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("BattleDoors", Settings.Load) }
         };
 
@@ -67,17 +66,6 @@ namespace CrewWorkPriorities
         private static ref double nextUpdate => ref Mine.nextUpdate;
         private static ref int closedTotal => ref Mine.closedTotal;
         private static ref int reopenedTotal => ref Mine.reopenedTotal;
-
-        public static void Reset()
-        {
-            shut.Clear();
-            pending.Clear();
-            kept.Clear();
-            active = false;
-            fightSince = quietSince = double.NaN;
-            nextUpdate = 0;
-            closedTotal = reopenedTotal = 0;
-        }
 
         public static void Update()
         {

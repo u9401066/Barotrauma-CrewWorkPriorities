@@ -30,13 +30,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, double> nextReview => Mine.nextReview;
         private static ref int switches => ref Mine.switches;
 
-        private static void ResetLocks()
-        {
-            locks.Clear();
-            nextReview.Clear();
-            switches = 0;
-        }
-
         /// <summary>The bot's locked sidearm (null: none, or &lt;Sidearm lock="false"&gt;).</summary>
         internal static Item LockOf(Character bot) => bot != null && locks.TryGetValue(bot, out var l) ? l.Weapon : null;
 

@@ -72,16 +72,6 @@ namespace CrewWorkPriorities
         /// <summary>Of those, a tie of layer and lives decided Close (D-8.4).</summary>
         internal static int TieCloses { get => Mine.TieCloses; private set => Mine.TieCloses = value; }
 
-        /// <summary>Round start: no intents, no offers, the switch read again.</summary>
-        internal static void Reset()
-        {
-            slots.Clear();
-            drop.Clear();
-            doorSwitch = null;
-            Offered = OfferedClose = OfferedOpen = Conflicts = LifeWins = TieCloses = 0;
-            ResetBoard();
-        }
-
         /// <summary>A publisher's want for <paramref name="door"/> now, without a walker (BattleDoors' remote write).</summary>
         internal static void Want(Door door, in DoorIntent intent) => Want(door, intent, null);
 

@@ -89,25 +89,6 @@ namespace CrewWorkPriorities
         /// <summary>Boarding leases granted this round (the round line).</summary>
         internal static int Grants { get => Mine.Grants; private set => Mine.Grants = value; }
 
-        /// <summary>Round start: forgets the covered players, the samples and the counts (Escort.Reset).</summary>
-        internal static void Reset()
-        {
-            covers.Clear();
-            samples.Clear();
-            dropping.Clear();
-            kits.Clear();
-            overSince.Clear();
-            said.Clear();
-            tick = 0;
-            Grants = 0;
-            ResetTenure();
-            vesselAt = watchedAt = double.NaN;
-            armed.Clear();
-            guns.Clear();
-            // 2.22.5 (W1): the water publisher's cache, spells and counts.
-            Water.Reset();
-        }
-
         /// <summary>
         /// Once a second (EnemyVessel.Feed): every player of ours who wants cover gets his offers (blocked while the vessel's
         /// turrets fire); a player who no longer does has them resolved. Off (the Boarding kind or the board): nothing is

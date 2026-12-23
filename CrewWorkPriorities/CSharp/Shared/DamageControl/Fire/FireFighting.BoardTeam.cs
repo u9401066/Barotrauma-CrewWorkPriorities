@@ -359,19 +359,5 @@ namespace CrewWorkPriorities
                 foreach (var id in coldKeys) { unheldSince.Remove(id); }
             }
         }
-
-        /// <summary>The board team's memory forgotten (round start).</summary>
-        private static void ResetBoardTeam()
-        {
-            pool.Clear();
-            unheldSince.Clear();
-            deadLettered.Clear();
-            wasAlight.Clear();
-            alightNow.Clear();
-            teamSignature.Clear();
-            noHandsSince.Clear();
-            deadReasons.Clear();
-            fires = unstaffed = claimsWhileBoard = 0;
-        }
     }
 }

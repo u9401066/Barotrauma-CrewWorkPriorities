@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class FoamGrenades
     {
-        internal static Module Register() => new Module("泡沫手榴彈") { Reset = Reset, Sections = new[] { new SettingsSection("FoamGrenade", Settings.Load) } };
+        internal static Module Register() => new Module("泡沫手榴彈") { Sections = new[] { new SettingsSection("FoamGrenade", Settings.Load) } };
 
         /// <summary>&lt;FoamGrenade&gt;: foam grenades at a cluster of breaches (off unless the element is there).</summary>
         internal static class Settings
@@ -77,18 +77,6 @@ namespace CrewWorkPriorities
 
         /// <summary>Just above closing doors and the bot's first task, below rescuing the downed, suiting up and orders.</summary>
         public static float Priority => Math.Min(Config.TopPriority + 0.3f, AIObjectiveManager.LowestOrderPriority - 0.2f);
-
-        public static void Reset()
-        {
-            job = null;
-            requested = null;
-            requestTries = 0;
-            latest = new List<Gap>();
-            recent.Clear();
-            nextTry = 0.0;
-            failures = 0;
-            ResetMethod();
-        }
 
         public static bool IsGrenade(Item item)
         {

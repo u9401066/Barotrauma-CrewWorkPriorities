@@ -20,7 +20,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("砲塔值班")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             // 2.22.2 M2: far fire is deleted; an old <FarFire> element is read as retired (one "已移除" note, no unknown-element warning).
             Sections = new[] { new SettingsSection("Gunnery", Settings.Load), new SettingsSection("FarFire", r => r.Retire("enabled", "arrival", "drag", "railgun")) },
             // 2.22.2 M3: the one turret policy on Turret.CrewAIOperate (Gunnery.Sweep.cs): TurretAmmo's dry-gunner wait first,
@@ -163,49 +162,6 @@ namespace CrewWorkPriorities
         /// <summary>More posts than needed since then: released only after <see cref="ReleaseDelay"/> (hostiles circle in and out of the arcs).</summary>
         private const double ReleaseDelay = 8.0;
         private static ref double excessSince => ref Mine.excessSince;
-
-        public static void Reset()
-        {
-            // 2.22.2 (§20.4): the firing turrets and our turrets' picks.
-            TurretFirst.Reset();
-            guns.Clear();
-            failed.Clear();
-            lastMove.Clear();
-            contacts.Clear();
-            callouts.Clear();
-            nextUpdate = nextScan = 0;
-            watcher = null;
-            watch = null;
-            awaySince = double.NaN;
-            pending = null;
-            lastNote = null;
-            alertUntil = double.NegativeInfinity;
-            alerted = false;
-            reported.Clear();
-            Array.Fill(sideSaid, double.NegativeInfinity);
-            stationsCalled = false;
-            nextBattleCall = 0;
-            calmSince = double.NaN;
-            bossUntil = double.NegativeInfinity;
-            boss = null;
-            bossesCalled.Clear();
-            ResetTrack();
-            excessSince = double.NaN;
-            posts.Clear();
-            postObjectives.Clear();
-            Reserve = 0;
-            ResetRotation();
-            ResetHandover();
-            ResetLead();
-            ResetPlan();
-            ResetBoard();
-            ResetStakes();
-            ResetBalance();
-            ResetSpotting();
-            FiringSpot.Reset();
-            TurretAmmo.Reset();
-            AmmoStock.Reset();
-        }
 
         /// <summary>The watch's turret task, the next watcher's on its way during a handover, or the second gunner's (all at the watch's priority).</summary>
         public static bool IsWatch(AIObjective objective) => objective != null && (objective == watch || objective == incomingWatch || objective == mateWatch);

@@ -76,12 +76,5 @@ namespace CrewWorkPriorities
         {
             if (bot != null) { laneMemo.Remove(bot); }
         }
-
-        /// <summary>Round start.</summary>
-        private static void ResetGate()
-        {
-            laneMemo.Clear();
-            firingFromMemo = false;
-        }
     }
 }

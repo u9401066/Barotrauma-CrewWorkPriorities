@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class FieldsOfFire
     {
-        internal static Module Register() => new Module("射界") { Reset = Reset, Sections = new[] { new SettingsSection("FieldsOfFire", Settings.Load) } };
+        internal static Module Register() => new Module("射界") { Sections = new[] { new SettingsSection("FieldsOfFire", Settings.Load) } };
 
         /// <summary>How good the cover is: nobody can, the battle stations would send someone (or are on the way), someone is at it.</summary>
         internal enum Cover { None, Mannable, Manned }
@@ -55,15 +55,6 @@ namespace CrewWorkPriorities
         private static ref double nextRefresh => ref Mine.nextRefresh;
         /// <summary>Test harness: every turret counts as unusable.</summary>
         internal static bool TestNoGuns;
-
-        public static void Reset()
-        {
-            fields.Clear();
-            noPowerSince.Clear();
-            requests.Clear();
-            profiles.Clear();
-            nextRefresh = 0;
-        }
 
         private static void Refresh(double now)
         {

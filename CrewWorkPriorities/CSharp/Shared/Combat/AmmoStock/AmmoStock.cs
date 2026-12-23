@@ -136,26 +136,6 @@ namespace CrewWorkPriorities
         private static ref string lastLedger => ref Mine.lastLedger;
         private static ref bool outpostNoted => ref Mine.outpostNoted;
 
-        public static void Reset()
-        {
-            ShortageText = null;
-            kinds.Clear();
-            loaderItems.Clear();
-            empties.Clear();
-            cooldown.Clear();
-            seen.Clear();
-            made.Clear();
-            takesBoxes.Clear();
-            job = null;
-            running = null;
-            nextUpdate = nextMake = lastLedgerAt = 0;
-            lastShortNote = double.NegativeInfinity;
-            lastLedger = null;
-            outpostNoted = false;
-            ResetBoard();
-            ResetRows();
-        }
-
         /// <summary>
         /// 2.22.2 review (spec-6, §19.4/§23.1 item 3, switch &lt;IncidentFixes checklist&gt;): the enemy vessel is held off or
         /// beaten (Contained, Recovered, or Closed: deep review 3, a won fight does not end the calm) and the board is calm

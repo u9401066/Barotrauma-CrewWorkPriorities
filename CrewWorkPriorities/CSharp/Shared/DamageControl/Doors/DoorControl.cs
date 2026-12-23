@@ -59,22 +59,6 @@ namespace CrewWorkPriorities
         /// <summary>Door jobs given up because the bot couldn't get to the button, this round (for the test harness).</summary>
         internal static int Unreached { get => Mine.Unreached; private set => Mine.Unreached = value; }
 
-        public static void Reset()
-        {
-            jobs.Clear();
-            cooldown.Clear();
-            shut.Clear();
-            Unreached = 0;
-            ResetFire();
-            ResetLeases();
-            // 2.22.5 (K2): the shut log and recovery's own round state (its door restores, the done lines, the blackouts).
-            ResetShutLog();
-            Recovery.Reset();
-            // 2.22.8 (K2): the door intents, their offers and grants, and the board's own door leases.
-            DoorIntents.Reset();
-            ResetBoard();
-        }
-
         /// <summary>
         /// Called once per second from <see cref="DamageControl.Refresh"/>: the door jobs, then (2.21.0, claims on) their leases.
         /// 2.22.10 (K3, SPEC-2.22.10 §3.11, D-10.15): recovery's own tick left this method; App/Wiring.IncidentsAndShipMode runs

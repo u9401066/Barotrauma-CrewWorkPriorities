@@ -31,13 +31,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Item, double> relievedAt => Mine.relievedAt;
         private static Dictionary<Item, double> nextBurnUp => Mine.nextBurnUp;
 
-        private static void ResetBurnUp()
-        {
-            burnTried.Clear();
-            relievedAt.Clear();
-            nextBurnUp.Clear();
-        }
-
         /// <summary>
         /// A leftover rod: with &lt;ReactorFuel leftovers&gt;, one a reactor may be fed from (loose at home or in one of our
         /// bots' pockets, fuel left) with less than "fresh" left; otherwise 2.20.6/phase A's: loose aboard, above its recycle

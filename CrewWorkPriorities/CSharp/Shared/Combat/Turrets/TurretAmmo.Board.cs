@@ -160,13 +160,5 @@ namespace CrewWorkPriorities
         {
             if (RunOf(turret) is Run run && run.Lease == lease) { run.Lease = null; }
         }
-
-        /// <summary>Round start: the board's side forgotten.</summary>
-        private static void ResetBoard()
-        {
-            pending = null;
-            combat = false;
-            turretJobs.Clear();
-        }
     }
 }

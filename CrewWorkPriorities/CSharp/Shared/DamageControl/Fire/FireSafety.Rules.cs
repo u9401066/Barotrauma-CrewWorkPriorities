@@ -24,18 +24,6 @@ namespace CrewWorkPriorities
         private static Dictionary<(Character, Hull), double> refusedAt => Mine.refusedAt;
         private static readonly MethodInfo SafetySetter = AccessTools.PropertySetter(typeof(HumanAIController), nameof(HumanAIController.CurrentHullSafety));
 
-        private static void ResetRooms()
-        {
-            reachedRooms.Clear();
-            rooms.Clear();
-            containing.Clear();
-            checks.Clear();
-            refusedAt.Clear();
-            verdicts.Clear();
-            flips = 0;
-            ResetContain();
-        }
-
         /// <summary>A burning room the crew can't win: nobody goes in, and its doors get shut (<see cref="DoorControl"/>).</summary>
         internal static bool Containing(Hull hull) => hull != null && containing.Contains(hull);
 

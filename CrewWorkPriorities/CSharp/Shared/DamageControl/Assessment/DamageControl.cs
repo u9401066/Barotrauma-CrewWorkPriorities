@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class DamageControl
     {
-        internal static Module Register() => new Module("損管") { Reset = Reset, Sections = new[] { new SettingsSection("Crisis", Settings.Load) } };
+        internal static Module Register() => new Module("損管") { Sections = new[] { new SettingsSection("Crisis", Settings.Load) } };
 
         public enum ReactorNeed { None, NoPower, Overheat }
 
@@ -140,45 +140,6 @@ namespace CrewWorkPriorities
         private static ref double lastCrisis => ref Mine.lastCrisis;
         /// <summary>Water volume, time and smoothed net inflow (volume/s) per room, while damage control is on.</summary>
         private static Dictionary<Hull, (float Water, double Time, float Rate)> inflow => Mine.inflow;
-
-        public static void Reset()
-        {
-            lastTrigger = double.NegativeInfinity;
-            lastFlood = double.NegativeInfinity;
-            lastCrisis = double.NegativeInfinity;
-            CrisisEnded = double.NegativeInfinity;
-            TestCrisisUntil = 0.0;
-            Level = 0;
-            CrisisReason = "";
-            inflow.Clear();
-            Active = false;
-            SealTail = false;
-            tailSince = double.NaN;
-            KnownBreaches = new List<Gap>();
-            Flooding = false;
-            BaseSealed = true;
-            DoorControl.Reset();
-            rings.Clear();
-            emergency.Clear();
-            ShipFacts.Reactors.Clear();
-            reactorNeeds.Clear();
-            reactorHands.Clear();
-            handSince.Clear();
-            devices.Clear();
-            batteries.Clear();
-            loads.Clear();
-            bridges.Clear();
-            brokenLinks.Clear();
-            supplyPath.Clear();
-            gridParent.Clear();
-            pathSignature = 0;
-            nextPathScan = 0.0;
-            outages.Clear();
-            claims.Clear();
-            deferred.Clear();
-            ResetClocks();
-            ResetStation();
-        }
 
         public static void Refresh()
         {

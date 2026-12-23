@@ -21,7 +21,8 @@ namespace CrewWorkPriorities
         private static ref Gun incomingGun => ref Mine.incomingGun;
         private static ref double incomingSince => ref Mine.incomingSince;
 
-        private static void ResetHandover()
+        /// <summary>Nobody is on the way any more.</summary>
+        private static void EndHandover()
         {
             incoming = null;
             incomingWatch = null;
@@ -77,7 +78,7 @@ namespace CrewWorkPriorities
             // 2.21.0: the next watcher's lease ends here (seated), before the watch's own is asked for it after the update;
             // two live Watch leases on one bot could get the new one refused and the finished hand-over undone.
             Drop(ref incomingLease, LeaseEnd.Released, "接班完成");
-            ResetHandover();
+            EndHandover();
             Release(null);
             if (Assign(bot, gun, prefab, now))
             {
@@ -106,7 +107,7 @@ namespace CrewWorkPriorities
                 }
             }
             if (reason != null) { Log($"[CWP] 值班交接取消：{reason}", Color.Orange); }
-            ResetHandover();
+            EndHandover();
         }
     }
 }

@@ -37,13 +37,6 @@ namespace CrewWorkPriorities
         private const float AutomaticReload = 0.25f;
         private const double BurstGap = 0.5;
 
-        private static void ResetDiscipline()
-        {
-            bursts.Clear();
-            lastChance.Clear();
-            disciplineLog.Clear();
-        }
-
         /// <summary>Fire (pure): whatever has hold of the bot, anything at arm's length, else only a shot likely enough to land. Checked by cwp:selftest.</summary>
         internal static bool FireRule(float chance, float minHit, float distance, bool onMe) => onMe || distance < PointBlank || chance >= minHit;
 

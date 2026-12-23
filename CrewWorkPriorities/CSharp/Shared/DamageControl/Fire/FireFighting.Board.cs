@@ -326,18 +326,5 @@ namespace CrewWorkPriorities
             }
             return parked;
         }
-
-        /// <summary>The board's offers, readings and latch forgotten (round start); the feed is reset with the round.</summary>
-        private static void ResetBoard()
-        {
-            fireLatch = null;
-            offered.Clear();
-            offeredNow.Clear();
-            offeredGone.Clear();
-            offerLabels.Clear();
-            readings.Clear();
-            ResetAppraise();
-            ResetBoardTeam();
-        }
     }
 }

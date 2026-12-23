@@ -17,8 +17,8 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class PressureDoors
     {
-        /// <summary>The module "撤離關門": its round state is forgotten at the round start.</summary>
-        internal static Module Register() => new Module("撤離關門") { Reset = Reset };
+        /// <summary>The module "撤離關門".</summary>
+        internal static Module Register() => new Module("撤離關門");
 
         /// <summary>APPROX A17: a player this near a boundary door (px, either side) keeps it from being closed (D3).</summary>
         internal const float PlayerRadius = 300f;
@@ -66,21 +66,6 @@ namespace CrewWorkPriorities
         /// <summary>The round's counts: doors closed by the jobs, D3 shouts said (a player in the compartment).</summary>
         private static ref int closedCount => ref Mine.closedCount;
         private static ref int shoutCount => ref Mine.shoutCount;
-
-        /// <summary>Round start: no compartments, no holds, no jobs, no counts.</summary>
-        private static void Reset()
-        {
-            Clear();
-            notes.Clear();
-            seen.Clear();
-            touched.Clear();
-            leasedDoors.Clear();
-            aborted.Clear();
-            heldSince.Clear();
-            heldDoors.Clear();
-            closedCount = shoutCount = 0;
-            noForecastSaid = false;
-        }
 
         /// <summary>The rules stopped (the switch off, damage control over): this second's sets and the holds' times emptied.</summary>
         private static void Clear()

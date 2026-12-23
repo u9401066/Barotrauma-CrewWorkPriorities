@@ -26,7 +26,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("焊補可及")
         {
             Tick = Update,
-            Reset = Reset,
             Sections = new[] { new SettingsSection("WeldReach", Settings.Load) },
             Patches = p => p.Patch(typeof(RepairTool), "CalculateReach", typeof(WeldReach), postfix: nameof(ReachPostfix))
         };
@@ -73,24 +72,6 @@ namespace CrewWorkPriorities
         internal static int[] ByMethod => Mine.ByMethod;
 
         internal static bool On => Settings.Enabled && Config.Enabled && Config.IsAuthority;
-
-        public static void Reset()
-        {
-            extensions.Clear();
-            watches.Clear();
-            verdicts.Clear();
-            distrusted.Clear();
-            hazardNoted.Clear();
-            foamed.Clear();
-            told.Clear();
-            trials.Clear();
-            ResetOutside();
-            ResetBoard();
-            nextReview = 0.0;
-            TestBeamCap = 0f;
-            Extended = Judged = 0;
-            Array.Clear(ByMethod, 0, ByMethod.Length);
-        }
 
         /// <summary>The welding tool the bot's leak fixing uses (the precious ones only in a crisis, <see cref="Precious"/>).</summary>
         internal static RepairTool LeakTool(Character c) => Precious.FindLeakTool(c?.Inventory, WeldingTag, true)?.GetComponent<RepairTool>();

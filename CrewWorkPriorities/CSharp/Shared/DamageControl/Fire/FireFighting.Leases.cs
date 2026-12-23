@@ -44,15 +44,6 @@ namespace CrewWorkPriorities
         /// <summary>The fire team's leases (the smoke check compares them with the team).</summary>
         internal static ClaimBook TeamClaims => book; // R36 kept fireboard 2.22.10
 
-        /// <summary>Forgets the leases (round start: the board forgets its own).</summary>
-        private static void ResetLeases()
-        {
-            book.Clear();
-            offers.Clear();
-            lost.Clear();
-            yielding.Clear();
-        }
-
         /// <summary>The board took this bot off the team a moment ago (claims on): it isn't added back yet.</summary>
         private static bool LostLease(Character c) =>
             lost.Count > 0 && lost.TryGetValue(c, out double at) && GameClock.Now - at < LostFor && WorkBoard.IsOn(WorkKind.FireTeam);

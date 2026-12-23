@@ -32,8 +32,8 @@ namespace CrewWorkPriorities
         private static List<(int Key, IncidentState State)> vessels => Mine.vessels;
         private static readonly List<Entity> goneAway = new List<Entity>();
 
-        /// <summary>Round start or the defence off: no enemy known outside, none ignored.</summary>
-        private static void ResetOutside()
+        /// <summary>Not at home, or the defence off: no enemy known outside, none ignored.</summary>
+        private static void ForgetOutside()
         {
             approach.Clear();
             raisedBy.Clear();
@@ -52,7 +52,7 @@ namespace CrewWorkPriorities
         {
             if (!AtHome)
             {
-                ResetOutside();
+                ForgetOutside();
                 return null;
             }
             string words = null;

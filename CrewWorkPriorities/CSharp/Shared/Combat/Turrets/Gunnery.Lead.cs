@@ -42,17 +42,6 @@ namespace CrewWorkPriorities
         /// <summary>A lead threat seen fresh this update (<see cref="leadFresh"/>): what alarms, drafts and the battle watch go by.</summary>
         private static bool FreshLead => lead != null && leadFresh;
 
-        private static void ResetLead()
-        {
-            lead = null;
-            leadFresh = false;
-            leadVelocity = Vector2.Zero;
-            leadArrival = 0f;
-            leadPos = Vector2.Zero;
-            leadBig = false;
-            lastLead = double.NegativeInfinity;
-        }
-
         /// <summary>How much a hostile counts: combat strength / 100 (0.5..20) times its turret priority (at most 3).</summary>
         private static float Weight(Character enemy)
         {

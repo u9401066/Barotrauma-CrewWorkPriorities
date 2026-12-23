@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Meltdown
     {
-        internal static Module Register() => new Module("熔毀撤離") { Tick = Tick, Reset = Reset, Sections = new[] { new SettingsSection("Meltdown", Settings.Load) } };
+        internal static Module Register() => new Module("熔毀撤離") { Tick = Tick, Sections = new[] { new SettingsSection("Meltdown", Settings.Load) } };
 
         /// <summary>Above player orders (60-70) and the hold out of a fire (80), below the way out of the flames (95) and vanilla's fleeing (100).</summary>
         internal const float EscapePriority = 94f;
@@ -66,17 +66,6 @@ namespace CrewWorkPriorities
         internal static int Evacuations => evacuations;
         internal static int DoomedCount => doomed;
         internal static int TrappedStarts => trappedStarts;
-
-        public static void Reset()
-        {
-            runs.Clear();
-            escapes.Clear();
-            blasts.Clear();
-            trapped.Clear();
-            burns.Clear();
-            nextUpdate = 0.0;
-            evacuations = warnings = doomed = trappedStarts = 0;
-        }
 
         /// <summary>This reactor is running up to a meltdown the crew knows about (the leave-the-blast job holds until it isn't).</summary>
         internal static bool Running(Item reactor) => reactor != null && runs.ContainsKey(reactor);

@@ -73,15 +73,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static int HeldLevel(int raw, int shown, double sinceShownSeen, double hold) => raw >= shown || sinceShownSeen >= hold ? raw : shown;
 
-        private static void ResetStation()
-        {
-            stationBreaches.Clear();
-            stationTrouble.Clear();
-            StationFlooded = StationLevelNow = stationWasLevel = 0;
-            stationLevelAt = 0;
-            StationSuitUp = false;
-        }
-
         /// <summary>Once a second from <see cref="Refresh"/>, after the sub's own state: the station's, while it is home.</summary>
         private static void RefreshStation()
         {

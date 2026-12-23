@@ -189,22 +189,5 @@ namespace CrewWorkPriorities
             }
             return Math.Min(n, most);
         }
-
-        /// <summary>Round start: the rates and counts start over.</summary>
-        private static void ResetAttack()
-        {
-            holeFlow.Clear();
-            holeGone.Clear();
-            openedIn.Clear();
-            wallOpen.Clear();
-            tankGaps.Clear();
-            hitIn.Clear();
-            fightTanks = default;
-            openedSum = mendedSum = 0f;
-            heavyBudget = float.PositiveInfinity;
-            attackAt = double.NaN;
-            LastBroken = double.NegativeInfinity;
-            HolesMended = 0;
-        }
     }
 }

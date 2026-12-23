@@ -20,7 +20,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("受傷紀錄")
         {
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Injuries", Settings.Load) },
             Patches = p =>
             {
@@ -89,22 +88,6 @@ namespace CrewWorkPriorities
 
         /// <summary>Friendly hits this round (the close combat's rules and the test harness read it).</summary>
         internal static int FriendlyHits { get => Mine.FriendlyHits; private set => Mine.FriendlyHits = value; }
-
-        public static void Reset()
-        {
-            current = null;
-            currentVictim = currentAttacker = null;
-            directVictim = directAttacker = null;
-            tallies.Clear();
-            friendly.Clear();
-            lastBy.Clear();
-            hostileHit.Clear();
-            hitFrom.Clear();
-            crewHits.Clear();
-            lastCrewHit.Clear();
-            logged = 0;
-            FriendlyHits = 0;
-        }
 
         /// <summary>The attack being applied (ApplyAttack prefix): its victim and attacker too (8C-9, review combat-1).</summary>
         public static void AttackPrefix(Character __instance, Character attacker, Attack attack)

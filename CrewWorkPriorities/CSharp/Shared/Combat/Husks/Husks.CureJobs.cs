@@ -119,13 +119,5 @@ namespace CrewWorkPriorities
         {
             if (lease != null && lease.Live) { Leases.Release(lease, LeaseEnd.Released, why); }
         }
-
-        /// <summary>Round start: the board's side forgotten.</summary>
-        private static void ResetCureBoard()
-        {
-            cureDue = false;
-            cureWaiting = false;
-            cureJob = null;
-        }
     }
 }

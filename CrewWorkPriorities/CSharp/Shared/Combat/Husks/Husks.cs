@@ -18,7 +18,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("畫皮")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Husks", Settings.Load) },
             Patches = p =>
             {
@@ -174,27 +173,6 @@ namespace CrewWorkPriorities
         private static ref Job job => ref Mine.job;
         private static ref Running running => ref Mine.running;
         private static ref Fetch fetch => ref Mine.fetch;
-
-        public static void Reset()
-        {
-            nextUpdate = nextStock = nextCraft = 0;
-            lastThreat = lastMissing = double.NegativeInfinity;
-            briefed = false;
-            down.Clear();
-            lastDownCall.Clear();
-            infected.Clear();
-            needsCure.Clear();
-            guns.Clear();
-            huskAfflictions = null;
-            relevant = null;
-            allCures = cures = null;
-            cureAboard = cureReachable = antibiotics = 0;
-            job = null;
-            running = null;
-            fetch = null;
-            ResetCureBoard();
-            HuskMeds.Reset();
-        }
 
         private static bool Active => Config.Enabled && Settings.Enabled && Config.IsAuthority;
 

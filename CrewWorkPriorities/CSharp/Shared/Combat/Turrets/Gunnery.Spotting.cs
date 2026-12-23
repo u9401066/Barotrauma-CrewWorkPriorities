@@ -180,13 +180,5 @@ namespace CrewWorkPriorities
 
         /// <summary>Metres between two points, for a line.</summary>
         internal static string Far(Vector2 from, Vector2 to) => $"{Vector2.Distance(from, to) * Physics.DisplayToRealWorldRatio:0}";
-
-        /// <summary>Round start.</summary>
-        private static void ResetSpotting()
-        {
-            atStations = false;
-            unreachedSince = double.NaN;
-            unreached = null;
-        }
     }
 }

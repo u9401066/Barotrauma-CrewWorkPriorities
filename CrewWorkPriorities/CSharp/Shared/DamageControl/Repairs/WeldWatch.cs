@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class WeldWatch
     {
-        internal static Module Register() => new Module("焊補進度") { Tick = Update, Reset = Reset };
+        internal static Module Register() => new Module("焊補進度") { Tick = Update };
 
         /// <summary>Seconds within twice the reach without the gap getting smaller.</summary>
         internal const double Stall = 15.0;
@@ -39,13 +39,6 @@ namespace CrewWorkPriorities
 
         /// <summary>Welds put down for no progress this round (for cwp_status and the test harness).</summary>
         internal static int Stalls { get => Mine.Stalls; private set => Mine.Stalls = value; }
-
-        public static void Reset()
-        {
-            states.Clear();
-            byGap.Clear();
-            Stalls = 0;
-        }
 
         /// <summary>For the test harness: how often a weld on this gap was put down.</summary>
         internal static int StallsAt(Gap gap) => gap != null && byGap.TryGetValue(gap, out int n) ? n : 0;

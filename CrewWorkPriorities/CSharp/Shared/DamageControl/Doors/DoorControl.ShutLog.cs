@@ -260,12 +260,5 @@ namespace CrewWorkPriorities
             }
             foreach (var door in shutGone) { shutLog.Remove(door); }
         }
-
-        /// <summary>Round start: the log is forgotten.</summary>
-        private static void ResetShutLog()
-        {
-            shutLog.Clear();
-            shutGone.Clear();
-        }
     }
 }

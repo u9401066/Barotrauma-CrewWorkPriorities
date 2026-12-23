@@ -74,19 +74,6 @@ namespace CrewWorkPriorities
         /// <summary>Below battle stations, ammo runs and fighting boarders: prevention never pulls a bot off the line.</summary>
         public static float PreventPriority => Math.Min(Config.TopPriority - 1f, AIObjectiveManager.LowestOrderPriority - 0.1f);
 
-        public static void Reset()
-        {
-            fetching.Clear();
-            fetchRetry.Clear();
-            jobs.Clear();
-            failed.Clear();
-            playerNoted.Clear();
-            organNoted.Clear();
-            nextUpdate = 0.0;
-            wasThreat = false;
-            Threat = false;
-        }
-
         internal static bool IsAntibiotic(Item item) =>
             item != null && !item.Removed && item.Condition > 0f && Settings.Items.Any(id => item.Prefab.Identifier == id || item.HasTag(id));
 

@@ -79,16 +79,6 @@ namespace CrewWorkPriorities
         private const double AsideGap = 1.0;
         private static Perf.Slot asidePerf;
 
-        /// <summary>Forgets the latches (round start).</summary>
-        private static void ResetAside()
-        {
-            aside.Clear();
-            reLatch.Clear();
-            noMeleeAt.Clear();
-            coordLog.Clear();
-            nextAside = 0;
-        }
-
         /// <summary>The module's tick (per bot, from vanilla's sort): the latches once a second for the whole crew.</summary>
         public static void AsideStep(AIObjectiveManager manager, Character bot)
         {

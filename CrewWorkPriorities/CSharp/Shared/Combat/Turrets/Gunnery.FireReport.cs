@@ -225,16 +225,5 @@ namespace CrewWorkPriorities
             int mended = mendedUnderFire + (underFire ? Math.Max(0, DamageControl.HolesMended - mendedFrom) : 0);
             return $"攻防：挨打 {secondsFire:0} 秒，其中有人在砲位 {secondsManned:0} 秒{(secondsEmpty >= 1.0 ? $"、該有人卻沒人 {secondsEmpty:0} 秒" : "")}；我方 {roundsOut} 發、敵船 {roundsIn} 發；挨打時補好 {mended} 個洞；為搶修撤下砲手 {calledOff} 人次";
         }
-
-        /// <summary>Round start.</summary>
-        private static void ResetFireReport()
-        {
-            roundsOut = roundsIn = mendedUnderFire = calledOff = mendedFrom = 0;
-            secondsFire = secondsManned = secondsEmpty = 0.0;
-            stateAt = wayOutAt = double.NegativeInfinity;
-            losingSince = double.NaN;
-            wayOutNamed = false;
-            stateKey = "";
-        }
     }
 }

@@ -47,17 +47,6 @@ namespace CrewWorkPriorities
         /// <summary>Held tries further apart than this (s) are two presses (TryLaunch is asked every frame while held).</summary>
         private const double PressGap = 0.5;
 
-        private static void ResetGuard()
-        {
-            holdCache.Clear();
-            told.Clear();
-            holdNoted.Clear();
-            lastHeld.Clear();
-            shooed.Clear();
-            gateCache.Clear();
-            heldPlayer = heldBot = 0;
-        }
-
         /// <summary>2.22.6.1 H5 (laneshoo): a shot of this turret was held within <see cref="FireMemory"/> s (its lane stays in use).</summary>
         private static bool HeldLately(Turret gun) =>
             Fixes.LaneShoo.On && lastHeld.TryGetValue(gun, out double at) && GameClock.Now - at < FireMemory;

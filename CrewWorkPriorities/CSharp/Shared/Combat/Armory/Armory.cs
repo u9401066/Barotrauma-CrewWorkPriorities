@@ -17,7 +17,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("被登艦配槍")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             // The weapon rules go into the item catalog, which is rebuilt right after them.
             Sections = new[] { new SettingsSection("Armory", Settings.Load) { BeforeCatalog = true } },
             // Ammo-aware weapon choice in a fight (an empty gun with nothing to reload it is worth nothing) runs last inside
@@ -94,29 +93,6 @@ namespace CrewWorkPriorities
 
         public static int SpareWeapons { get => Mine.SpareWeapons; private set => Mine.SpareWeapons = value; }
         public static int LockedWeapons { get => Mine.LockedWeapons; private set => Mine.LockedWeapons = value; }
-
-        public static void Reset()
-        {
-            nextPlan = 0;
-            ResetLoose();
-            wasBoarded = false;
-            pending.Clear();
-            issued.Clear();
-            failed.Clear();
-            ammo.Clear();
-            shortfalls.Clear();
-            reported.Clear();
-            SpareWeapons = 0;
-            LockedWeapons = 0;
-            SortieTopUps = 0;
-            sortieAmmo.Clear();
-            handovers.Clear();
-            ResetBoard();
-            ResetDraw();
-            lockedAnnounced = false;
-            supplyCache.Clear();
-            ammoLists.Clear();
-        }
 
         private static AIObjectiveManager ManagerOf(Character c) => (c?.AIController as HumanAIController)?.ObjectiveManager;
 

@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class SealGuard
     {
-        internal static Module Register() => new Module("補洞安全") { Reset = Reset, Sections = new[] { new SettingsSection("SealGuard", Settings.Load) } };
+        internal static Module Register() => new Module("補洞安全") { Sections = new[] { new SettingsSection("SealGuard", Settings.Load) } };
 
         /// <summary>One room with known breaches, as of the last refresh.</summary>
         internal sealed class Room
@@ -68,20 +68,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The guard decides: on, with the mod, where the bots are simulated (2.22.4: the dispatch can't be turned off any more).</summary>
         internal static bool On => Settings.Enabled && Config.Enabled && Config.IsAuthority;
-
-        public static void Reset()
-        {
-            rooms.Clear();
-            byGap.Clear();
-            allotted.Clear();
-            watch.Clear();
-            refused.Clear();
-            barredSaid.Clear();
-            held = turnedAway = released = 0;
-            vital.Clear();
-            vitalAt = double.NegativeInfinity;
-            ResetSinking();
-        }
 
         /// <summary>Once a second, after damage control's clocks and before the dispatch (Wiring).</summary>
         public static void Refresh()

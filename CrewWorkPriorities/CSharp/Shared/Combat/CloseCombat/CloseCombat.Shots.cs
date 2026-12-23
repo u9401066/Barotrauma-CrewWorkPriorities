@@ -18,9 +18,6 @@ namespace CrewWorkPriorities
         /// <summary>Recent shots: who, at whom, when, from where, and the crewmate wrapped up with the target then.</summary>
         private static List<(Character Shooter, Character Enemy, double At, Vector2 From, Character Tangled)> shots => Mine.shots;
 
-        /// <summary>Forgets the shots (round start).</summary>
-        private static void ResetShots() => shots.Clear();
-
         /// <summary>
         /// A round left for <paramref name="enemy"/> (RangedUsePrefix, once per round: the checked frame or the held key): the
         /// shot is kept for the monitors, and a crewmate wrapped up with the target at that moment is IA1's counter "纏鬥中擊發"

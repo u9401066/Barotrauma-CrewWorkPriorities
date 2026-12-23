@@ -174,28 +174,6 @@ namespace CrewWorkPriorities
             return BreachInflow(gap.Size, gap.Open) * (1f - overlap);
         }
 
-        private static void ResetClocks()
-        {
-            pools.Clear();
-            poolOf.Clear();
-            ballast.Clear();
-            ballastWhy.Clear();
-            signalSeen.Clear();
-            air.Clear();
-            Threats.Clear();
-            breachClocks.Clear();
-            lastCharge = float.NaN;
-            chargeRate = 0f;
-            FloodClock = BuoyancyClock = CrushClock = PowerClock = GuardedClock = AirClock = float.PositiveInfinity;
-            Guarded = "";
-            DryBreaches = WetBreaches = 0;
-            // 2.22.0 (M1): what the ship's ledger copies (DamageControl.Ledger.cs).
-            airSeconds.Clear();
-            floodSpace = floodRate = 0f;
-            ResetAttack();
-            ClocksAt = double.NaN;
-        }
-
         private static void UpdateClocks(List<Gap> breaches, double now)
         {
             var all = Hull.HullList.Where(h => WorldState.IsCrewSub(h.Submarine)).ToList();

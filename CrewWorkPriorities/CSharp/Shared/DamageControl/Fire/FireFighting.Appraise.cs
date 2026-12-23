@@ -291,17 +291,5 @@ namespace CrewWorkPriorities
             Speech.Say(lease.Bot, Talk.Alert, Topic.Damage, text, slot == 0 ? "cwpfireteam.go" : "cwpfireteam.more", slot == 0 ? speechKey : speechKey + ":" + slot,
                 lease.Offer.Stake, 10f, fresh: true);
         }
-
-        /// <summary>The appraisal's and the grants' memory forgotten (round start).</summary>
-        private static void ResetAppraise()
-        {
-            tallies.Clear();
-            cellCache.Clear();
-            cellSecond = -1;
-            actingAt.Clear();
-            actingGone.Clear();
-            announced.Clear();
-            granted = secondHands = thirdHands = leftFire = noGearEnds = 0;
-        }
     }
 }

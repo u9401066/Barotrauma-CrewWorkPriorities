@@ -43,26 +43,17 @@ namespace CrewWorkPriorities
         /// <summary>The station is joined to the sub and &lt;Home&gt; is on: the crew defends it as home.</summary>
         private static bool AtHome => HomeScope.Station != null && HomeScope.IsHome(HomeScope.Station);
 
-        /// <summary>The module: a 1 Hz step from any bot's sort, the round reset, the household row.</summary>
+        /// <summary>The module: a 1 Hz step from any bot's sort, the household row.</summary>
         internal static Module Register()
         {
             Household.Register("哨站警報", HouseOrder, HouseLine);
             return new Module("哨站防守")
             {
                 Tick = (m, c) => Update(),
-                Reset = Reset,
             };
         }
 
-        /// <summary>Round start: quiet, no enemy, no counts.</summary>
-        private static void Reset()
-        {
-            Stand();
-            nextStep = 0;
-            ResetReport();
-        }
-
-        /// <summary>Back to quiet with nothing left of the alarm (the round's start, the switch off, a step that failed): no posts, no sides, no one ignored.</summary>
+        /// <summary>Back to quiet with nothing left of the alarm (the switch off, a step that failed): no posts, no sides, no one ignored.</summary>
         private static void Stand()
         {
             machine?.End(Key);
@@ -72,8 +63,8 @@ namespace CrewWorkPriorities
             intruders.Clear();
             EndWithdrawal();
             EndAlarm();
-            ResetPosts();
-            ResetOutside();
+            ClearPosts();
+            ForgetOutside();
         }
 
         /// <summary>Once a second; off or failing, the alarm is never left on (the chores wait for it).</summary>

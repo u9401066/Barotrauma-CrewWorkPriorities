@@ -30,12 +30,10 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Round start: every subscription is taken back.</summary>
-        private static void ResetDeaths()
+        /// <summary>The last round goes, or CWP is unloaded: our handler comes off every character it is on.</summary>
+        private static void Unhook()
         {
             foreach (var c in subscribed) { if (c != null) { c.OnDeath -= OnDeath; } }
-            subscribed.Clear();
-            nextSubscribe = 0;
         }
     }
 }

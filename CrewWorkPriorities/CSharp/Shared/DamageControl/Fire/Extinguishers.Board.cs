@@ -122,13 +122,5 @@ namespace CrewWorkPriorities
             job.Lease = null;
             Follow(GameClock.Now, ended: true);
         }
-
-        /// <summary>Round start: the board's side forgotten.</summary>
-        private static void ResetBoard()
-        {
-            due.Live = false;
-            due.Bracket = due.Old = due.Spare = null;
-            bracketJobs.Clear();
-        }
     }
 }

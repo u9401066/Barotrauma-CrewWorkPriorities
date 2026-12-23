@@ -118,12 +118,5 @@ namespace CrewWorkPriorities
             Log($"[CWP 燃料] {text}", Color.Orange);
             Speech.Say(Speech.Anyone(c => Speech.IsJob(c, "engineer")), Talk.Report, Topic.Readiness, text, "cwpfuellow", 120f, crew: true);
         }
-
-        private static void ResetWarning()
-        {
-            nextWarnCheck = 0;
-            warnedAt = double.NegativeInfinity;
-            warnedLeft = float.PositiveInfinity;
-        }
     }
 }

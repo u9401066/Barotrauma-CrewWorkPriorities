@@ -30,12 +30,6 @@ namespace CrewWorkPriorities
             return looseList;
         }
 
-        private static void ResetLoose()
-        {
-            looseList.Clear();
-            looseAt = double.NegativeInfinity;
-        }
-
         internal static bool IsLoose(Item item)
         {
             if (item.Removed || item.Condition <= 0f || item.Illegitimate || !Weapons.IsWeapon(item)) { return false; }

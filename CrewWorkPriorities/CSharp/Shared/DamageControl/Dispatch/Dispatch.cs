@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Dispatch
     {
-        internal static Module Register() => new Module("損管調度") { Reset = Reset, Sections = new[] { new SettingsSection("Dispatch", Settings.Load) } };
+        internal static Module Register() => new Module("損管調度") { Sections = new[] { new SettingsSection("Dispatch", Settings.Load) } };
 
         private const double ThreatLogInterval = 5.0;
         private static readonly Identifier FixLeaksId = "fixleaks".ToIdentifier();
@@ -62,18 +62,6 @@ namespace CrewWorkPriorities
         /// blood for a patient (59) isn't given one meanwhile (<see cref="BloodBank.FetchingFor"/>).
         /// </summary>
         internal static float DutyPriority => Math.Min(Config.TopPriority + 0.15f, AIObjectiveManager.LowestOrderPriority - 0.3f);
-
-        public static void Reset()
-        {
-            duties.Clear();
-            Stage = lastTop = lastPlan = "";
-            HullFirst = false;
-            lastThreatLog = double.NegativeInfinity;
-            plans = changes = 0;
-            ResetLeases();
-            ResetAirNeed();
-            ResetBoard();
-        }
 
         internal static Duty DutyOf(Character c, out Item item)
         {

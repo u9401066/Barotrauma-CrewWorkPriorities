@@ -55,12 +55,5 @@ namespace CrewWorkPriorities
                 ? $"戰鬥：砲位和舵位改算全船層（每座砲 {w.PostShareGun:0.##}×船上人數、舵 {w.PostShareHelm:0.##}×船上人數，時鐘 {PostClockSeconds:0} 秒或敵人到達）"
                 : "戰鬥結束：砲位和舵位回到平常的份量");
         }
-
-        /// <summary>Round start: the stakes start off.</summary>
-        private static void ResetStakes()
-        {
-            postStakesWere = false;
-            PostStakesSince = double.NaN;
-        }
     }
 }

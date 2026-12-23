@@ -70,17 +70,6 @@ namespace CrewWorkPriorities
         private static HashSet<Item> loaders => Mine.loaders;
         private static HashSet<string> notes => Mine.notes;
 
-        public static void Reset()
-        {
-            states.Clear();
-            ResetBoard();
-            retries.Clear();
-            spareCache.Clear();
-            loaders.Clear();
-            notes.Clear();
-            toldEmpty.Clear();
-        }
-
         private static float RunPriority => Gunnery.Settings.CombatPriority - 0.1f;
 
         /// <summary>Empty with no ammo left aboard and nobody bringing any: no point manning it.</summary>

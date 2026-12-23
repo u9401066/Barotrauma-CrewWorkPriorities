@@ -30,15 +30,6 @@ namespace CrewWorkPriorities
         /// <summary>Just above the bot's first task and the foam grenade, below rescues, suiting up and orders.</summary>
         internal static float OutsidePriority => Math.Min(Config.TopPriority + 0.35f, AIObjectiveManager.LowestOrderPriority - 0.15f);
 
-        private static void ResetOutside()
-        {
-            outside = null;
-            outsideFor = null;
-            outsideNext = 0.0;
-            outsideLapsed = false;
-            trips = sealedOutside = 0;
-        }
-
         /// <summary>On a trip to weld from outside (getting ready, out there, on its way back).</summary>
         internal static bool OutsideWelder(Character c) => c != null && outside != null && outside.Welder == c && !outside.Finished && !outside.Abandon;
 

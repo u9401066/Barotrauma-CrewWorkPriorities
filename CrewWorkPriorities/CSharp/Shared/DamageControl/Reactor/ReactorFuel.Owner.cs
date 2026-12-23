@@ -338,15 +338,6 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>Round start: the switch read again, the seats and counts forgotten (the watches go with ReactorFuel.Reset).</summary>
-        private static void ResetOwner()
-        {
-            ownerSwitch = null;
-            ResetOwnerReport();
-            // 2.22.8 (integrator, TESTING 2.22.8 焊補/認領): the rod errand's board path for 認領 (b): with the owner on, a rod claim is a fault.
-            RosterSweep.BoardPath(ErrandSource.ReactorRod, RodOnBoard);
-        }
-
         /// <summary>The rod errand's 2.22.8 board path is on: the owner carries the swap on its lease.</summary>
         private static bool RodOnBoard() => OwnerOn;
     }

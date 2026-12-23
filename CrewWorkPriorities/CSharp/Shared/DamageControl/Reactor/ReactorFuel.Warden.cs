@@ -192,13 +192,5 @@ namespace CrewWorkPriorities
             if (LeaseLive(w)) { Leases.Release(w.Lease, end, why); }
             else { Forget(w, why); }
         }
-
-        /// <summary>Round start: no warden, no record.</summary>
-        private static void ResetWarden()
-        {
-            wardens.Clear();
-            stuck.Clear();
-            ResetWardenLog();
-        }
     }
 }
