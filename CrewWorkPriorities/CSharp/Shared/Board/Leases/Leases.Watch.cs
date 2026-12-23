@@ -226,16 +226,24 @@ namespace CrewWorkPriorities
         /// it, its own need, a shared loop at work on another target, other work vanilla ranked higher) sets out again when
         /// it is back on the way; a shared loop on the lease's own target is measured as usual. A stuck holder
         /// nobody else could replace keeps the task (one shadow line): "換人吧" would be untrue and the same bot would get it back.
+        /// 2.26.0: measured is the walk to where the work leads now (<see cref="GoalOf"/>: with the thing in hand, to where it
+        /// goes), and a run that is over (its end is seen after this sweep) is nobody's delay.
         /// </summary>
         private static void Watchdog(BoardLease lease, Character bot, AIObjectiveManager manager, double now)
         {
             if (!Watches(lease)) { return; }
-            var site = HullOf(lease.Offer.SiteHull);
-            if (site == null) { lease.WatchSite = 0; return; }
+            if (lease.Objective is AIObjective run && (run.IsCompleted || run.Abandon)) { return; }
+            var site = GoalOf(lease, bot);
+            if (site == null)
+            {
+                if (lease.WatchSite != 0) { lease.TripBroken = true; }
+                lease.WatchSite = 0;
+                return;
+            }
             float walk = HullChart.Seconds(bot, site);
             if (lease.WatchSite != site.ID)
             {
-                // The site moved under a lease already measured (not the first look after the grant or a resume).
+                // The goal moved under a lease already measured (not the first look after the grant or a resume).
                 if (lease.WatchSite != 0) { lease.TripBroken = true; }
                 SetOut(lease, site.ID, walk, now);
                 return;
@@ -270,7 +278,12 @@ namespace CrewWorkPriorities
             Stalled(lease);
             End(lease, LeaseEnd.Expired, $"卡住：{seen}", silent: false, EndCause.Stalled, Audit.Mechanism.Watchdog, Journal.VerbHanded);
             string text = Lines.Get("board.stalled", "我過不去那邊，換人吧。");
-            WorkBoard.Defer(bot, () => Speech.Say(bot, Talk.Help, Topic.Board, text, "cwpstalled", 60f));
+            // Said after the job's own end has run: a job that is done or gone by then (BoardJobs.WithdrawFinished) needs nobody else.
+            WorkBoard.Defer(bot, () =>
+            {
+                if (lease.Kind == WorkKind.Job && BoardJobs.Of(lease.Key) == null) { return; }
+                Speech.Say(bot, Talk.Help, Topic.Board, text, "cwpstalled", 60f);
+            });
         }
 
         /// <summary>

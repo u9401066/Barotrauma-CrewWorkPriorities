@@ -8,7 +8,7 @@ namespace CrewWorkPriorities
     /// K3.3): a recipient with no room for it is no failure: the item goes into its cabinet in the room, else down at the
     /// recipient's feet, kept for them from the floor sweep and vanilla's cleanup (<see cref="SetDown"/>).
     /// </summary>
-    internal sealed class AIObjectiveHandOver : AIObjective
+    internal sealed class AIObjectiveHandOver : AIObjective, ICarryRun
     {
         private const float HandRange = 130f;
 
@@ -18,6 +18,10 @@ namespace CrewWorkPriorities
 
         public readonly Item Item;
         public readonly Character Recipient;
+        /// <summary>What it carries (the board's arrival watchdog).</summary>
+        Item ICarryRun.Carried => Item;
+        /// <summary>To where the recipient stands now.</summary>
+        Hull ICarryRun.CarriedTo => Recipient?.CurrentHull;
         public bool Done { get; private set; }
         /// <summary>2.22.10.2 K3: where the item went when the recipient had no room for it, in words (null: into their inventory, or not yet).</summary>
         public string SetDown { get; private set; }
