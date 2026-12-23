@@ -286,7 +286,7 @@
   <cwp.setting.preciousrounds.enabled>Включено</cwp.setting.preciousrounds.enabled>
   <cwp.setting.preciousrounds.enabled.desc>Снаряды для турелей из инопланетных материалов или в несколько раз дороже обычных берегут для боссов и вражеских подлодок; в остальное время сначала заряжают обычные. Если других нет, их используют, а то, что зарядил игрок, остается. Выкл.: как в ванильной игре, первым заряжают лучший снаряд, кто бы ни был снаружи.</cwp.setting.preciousrounds.enabled.desc>
   <cwp.setting.preciousrounds.putback>Убирать их, когда спокойно</cwp.setting.preciousrounds.putback>
-  <cwp.setting.preciousrounds.putback.desc>Когда снова спокойно, ценные снаряды, заряженные командой, меняют на обычные и возвращают на полку. Заряженное игроком не трогают.</cwp.setting.preciousrounds.putback.desc>
+  <cwp.setting.preciousrounds.putback.desc>Когда снова спокойно, ценные снаряды, заряженные командой, меняют на обычные и возвращают на полку. Заряженное игроком остается. Заряженное до версии 2.26.0 считается заряженным командой: свои снаряды зарядите ещё раз.</cwp.setting.preciousrounds.putback.desc>
   <cwp.setting.armory.enabled>Включено</cwp.setting.armory.enabled>
   <cwp.setting.armory.enabled.desc>Включает и выключает выдачу оружия при вторжении.</cwp.setting.armory.enabled.desc>
   <cwp.setting.armory.mincombat>Наименьшая боевая ценность оружия</cwp.setting.armory.mincombat>

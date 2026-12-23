@@ -286,7 +286,7 @@
   <cwp.setting.preciousrounds.enabled>启用</cwp.setting.preciousrounds.enabled>
   <cwp.setting.preciousrounds.enabled.desc>外星材料做的、或比普通弹贵很多的炮塔弹药，留给 BOSS 和敌船；其他时候先装普通弹。船上没别的弹时照用，玩家自己放进去的也不动。关闭＝原版：不管外面是什么，最好的先装。</cwp.setting.preciousrounds.enabled.desc>
   <cwp.setting.preciousrounds.putback>平静时换回来</cwp.setting.preciousrounds.putback>
-  <cwp.setting.preciousrounds.putback.desc>平静之后，把船员装进炮里的好弹换成普通弹，收回架子。玩家自己放的不动。</cwp.setting.preciousrounds.putback.desc>
+  <cwp.setting.preciousrounds.putback.desc>平静之后，把船员装进炮里的好弹换成普通弹，收回架子。玩家自己放的不动。2.26.0 以前装着的都当作船员放的，想留着就再放一次。</cwp.setting.preciousrounds.putback.desc>
   <cwp.setting.armory.enabled>启用</cwp.setting.armory.enabled>
   <cwp.setting.armory.enabled.desc>入侵配枪的总开关。</cwp.setting.armory.enabled.desc>
   <cwp.setting.armory.mincombat>算武器的最低战斗值</cwp.setting.armory.mincombat>

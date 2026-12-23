@@ -286,7 +286,7 @@
   <cwp.setting.preciousrounds.enabled>Enabled</cwp.setting.preciousrounds.enabled>
   <cwp.setting.preciousrounds.enabled.desc>Turret rounds made of alien material, or many times the price of a plain one, are kept for bosses and enemy vessels; otherwise plain ones are loaded first. With nothing else left they are used, and what a player loads stays in. Off: vanilla loads the best round first, whatever is outside.</cwp.setting.preciousrounds.enabled.desc>
   <cwp.setting.preciousrounds.putback>Put them back in calm</cwp.setting.preciousrounds.putback>
-  <cwp.setting.preciousrounds.putback.desc>When it is calm again, precious rounds the crew loaded are changed for plain ones and go back to their shelf. Never what a player loaded.</cwp.setting.preciousrounds.putback.desc>
+  <cwp.setting.preciousrounds.putback.desc>When it is calm again, precious rounds the crew loaded are changed for plain ones and go back to their shelf. What a player loads stays. Rounds loaded before 2.26.0 are taken for the crew's: load yours once more.</cwp.setting.preciousrounds.putback.desc>
   <cwp.setting.armory.enabled>Enabled</cwp.setting.armory.enabled>
   <cwp.setting.armory.enabled.desc>Turns armory on or off.</cwp.setting.armory.enabled.desc>
   <cwp.setting.armory.mincombat>Least combat value of a weapon</cwp.setting.armory.mincombat>
