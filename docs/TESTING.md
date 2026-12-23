@@ -125,8 +125,9 @@ already says whether something is wrong. A round that ends because the program c
 also ran about 60 s in, all in one frame, which stopped the game for 0.26 to 1.4 s; since 2.26.0
 `<Board livecheck>` decides: `end` (the default, the round's end only), `spread` (from about 60 s in as well, a part at a
 time in the frames' headroom; the dearest part still takes about 60 ms in one frame), `start` (as 2.25.2). `spread` is for
-evenings in which a failure should still be looked at while the round runs. Under the dev harness, `cwp:selftest` runs the same checks plus the parts that change
-the round (a real order, a mode round trip off and on, a fault injected into a lease, a temporary flag on a turret);
+evenings in which a failure should still be looked at while the round runs.
+
+Under the dev harness, `cwp:selftest` runs the same checks plus the parts that change the round (a real order, a mode round trip off and on, a fault injected into a lease, a temporary flag on a turret);
 those never run in `cwp_board check`.
 
 | Part | What is checked (each can fail) |
@@ -521,6 +522,17 @@ On the logs of 12-18 and 12-22 the rules would have said at most 17 lines in a r
 | (alone) Go down inside a town's outpost, the sub docked | `[CWP 協作] 傷患後送：… （倒在據點裡）`, a bot carries you to the medbay; no guard reacts |
 | A at the sonar, B at a gun | B alone hears A's new contacts |
 | A and B out, A with two escorts, walk 30 m apart | One escort goes with B, says so, comes back when you meet |
+
+### What to look at in the first 2.26.0 round: the meter, the self-check, the compiling
+
+| Look at | It should say | If not |
+| --- | --- | --- |
+| F3, some seconds after a lobby or a single-player game was entered | `[CWP] 預先編譯：N 個方法，S 秒`, before the round when the lobby took longer than S. RESULT `warm=` is the percent that was done when the round began | `warm=-1`: it was off, or never started (it only runs on the server or in single player) |
+| Second 60 of each round | Nothing: no freeze, no `[CWP 自檢]` line. That line comes at the round's end, and `lc_fail`/`lc_none` in RESULT are not −1 | A freeze there: `<Board livecheck>` is not `end` |
+| The first 20 s of the evening's first round | `start_max`, `start_16` and `jit_ms` clearly under those of a round with `warmup="false"` (12-22, 2.23.0: a frame of 120.9 ms at second 21; compiling was not measured) | The first round starts worse than before: play one with `<RuntimeFixes warmup="false">` and compare |
+| `[CWP 量測]` in the log file, every 600 s and before RESULT | The rows of the features add up to 功能; most of a slow frame's time is explained by its longest call, 編譯, 垃圾回收 or its number of calls | A slow frame with none of the four: the time is in code without a slot of its own |
+
+Compare `frame_max` with older versions only where the self-check didn't run in play: until 2.25.2 it was the self-check's frame.
 
 ## Checking a refactoring
 
