@@ -325,9 +325,8 @@ per use of a generic type, and the game's own methods, still compile when they f
 
 ### Lines to look for in the first 2.22.9 rounds
 
-2.22.9 has only been through the offline checks (the pre-commit hook's selected checks) and one review round on the
-whole; it has never run in the game. The owner has not played 2.22.8 either, so a round on 2.22.9 is also the first
-evidence for the 53 kept restore switches. Play a voyage with a fight, a fire, a breach, a casualty who needs surgery
+2.22.9 was never played by itself; what it changed has been in every round since (12-21 on 2.22.10, 12-22 on 2.23.0, 12-23 on
+2.25.2), and not everything below came up in them. Best is a voyage with a fight, a fire, a breach, a casualty who needs surgery
 (Neurotrauma), a water rescue or reinforcement sortie, and a flooding room while a bot drags someone. Send the round
 lines 工作板, 手術, 留船, 潛水裝, 駕駛 and 損管, the `cwp_board check` result and the `[CWP RESULT]` line (new fields
 `shared sealsafety board_vanilla surgery_leases surgery_none keepaboard_cut helm_none retired_keys suit_held`; `oldpath`
@@ -353,9 +352,8 @@ deleted fallback (`cwp_board legacy`, 舊路徑, back to 2.20.7).
 
 ### Lines to look for in the first 2.22.10 rounds
 
-2.22.10 has only been through the pre-commit hook's selected checks; it has never run in the game, and neither have
-2.22.8 and 2.22.9. A round on 2.22.10 is the first evidence for the 48 restore switches kept to 2.23 too. Play a voyage
-that docks at an outpost and at your station, with crew ashore when you take the helm, plus a fight, a fire, a breach and
+2.22.10 was played in one round (12-21), later versions in seven; the departure recall has not come up in any of them. Play a
+voyage that docks at an outpost and at your station, with crew ashore when you take the helm, plus a fight, a fire, a breach and
 a casualty. Send the round lines 出港, 效能, 庫存 and the 2.22.9 ones, the `cwp_board check` result and the
 `[CWP RESULT]` line (new fields `recalls recall_back recall_missing recall_left recall_unknown timers_peak why_none
 invariant_fail dock_scoped`).
@@ -387,7 +385,7 @@ round-start line's keys need no part: it is built from the switches themselves.
 
 ### Lines to look for in the first 2.22.10.2 rounds
 
-2.22.10.2 has only been through the pre-commit hook's selected checks; it has never run in the game. It needs a round
+2.22.10.2 was never played by itself; it has been in the seven rounds since (12-22 and 12-23), and nobody went down in them. It needs a round
 with Neurotrauma where someone is badly hurt (a tamponade or a pneumothorax is the case that matters), a round docked at
 an outpost with a clinic while a bot is hurt, and a docking at your station. Send the 手術, 手術台, 協作, 醫藥 and 庫存
 lines, the `cwp_board check` result and the `[CWP RESULT]` line.
@@ -426,7 +424,8 @@ and skill hints read from Neurotrauma), and 手術 gains the table prep check `�
 
 ### Lines to look for in the first 2.23.0 rounds: household and station power
 
-Not run in the game yet. Dock at your own Home & Harbor station, best with a generator that is empty or too small.
+On 12-22 the household list and the station's power verdict came as written here; the other rows are not confirmed. Dock at your own Home & Harbor
+station, best with a generator that is empty or too small.
 
 | What changed (switch) | Look for |
 | --- | --- |
@@ -440,7 +439,7 @@ Not run in the game yet. Dock at your own Home & Harbor station, best with a gen
 `cwp_board check` 電力 adds (e): the devices' draws added up against vanilla's own grid load, for grids without a relay.
 ### Lines to look for in the first 2.23.0 rounds: cleaning and nests
 
-Offline checks only; never run in the game. Dock at your own Home & Harbor station (4 modules or more for nests) after a
+On 12-22 one room was cleaned; a nest has never been seen. Dock at your own Home & Harbor station (4 modules or more for nests) after a
 trip, with a pet or an oil-stained machine room. The `infestvent` console command (a cheat of the DLC) makes a nest at once.
 
 | What changed (switch) | Look for |
@@ -474,7 +473,7 @@ shipped: with the defaults none of the lines below appears. Turn one on in the s
 ### What to look at in the first 2.25.0 session: the game's Settings menu
 
 Only the pre-commit hook's selected checks ran, and LuaCs's own parser offline on `ModConfig.xml` and `Config/MainMenu.xml`;
-none of this has run in a game.
+on 12-23 two settings changed in the main menu reached the game. The other rows are not confirmed.
 
 | Where | What to look at |
 | --- | --- |
@@ -514,7 +513,7 @@ Written from the code, not played. Alone, only the rows marked (alone) can happe
 
 ### What to look at in the first 2.25.2 session: bots as teammates (`<Partners>`)
 
-Written from the code, not played. Every word to a player is `[CWP 對話] <bot>（…）→ <player>：…` in F3; the round line `搭檔：對單一玩家說 N 句（…），最忙的一分鐘 M 句`.
+Written from the code; in the two rounds of 12-23 none of these lines came up. Every word to a player is `[CWP 對話] <bot>（…）→ <player>：…` in F3; the round line `搭檔：對單一玩家說 N 句（…），最忙的一分鐘 M 句`.
 On the logs of 12-18 and 12-22 the rules would have said at most 17 lines in a round of 53 minutes and 3 in the busiest minute.
 
 | Do | Look for |
@@ -550,7 +549,7 @@ Nothing of 2.26.0 has been played. These fifteen matter most; the figures come a
 | Broken ribs, neck or skull (`<Surgery elective>`): in a test game, vanilla's `giveaffliction fracturedribs 100 <bot>` | The ward round names them: `[CWP 醫療] … 確診 …：… 100（已暫時處置，之後要開刀打骨釘，還缺…）`, never `都沒有狀況`. In port, everything there: `[CWP 手術] 不急的刀：叫 … 到 … 的病床`, then the usual operation lines. Never at sea, unless he goes down | `[CWP 病床] … 不送病床：…要開刀，但…` says what is in the way; `cwp_status`'s bed line too |
 | Old dressings on the ward round (`<Medical dressings>`) | `[CWP 巡房] … 替 … 整理舊敷料：左腳的 … 拆掉`. A bandage that holds broken ribs stays. The hurt come first in `看了 … 人（…）` | `… 的舊敷料可以拆了，但 … 身上沒有…`: the caregiver carries neither shears nor a surgical kit |
 | A fight, and what you put down (`<FloorSweep vanillawaits>`) | No `cleanupitems` while 船況 is 戰鬥, and none within 20 s of your putting a thing down; in the log file `[CWP 地板] X 不收 Y（剛放下的）：停下原版的收拾`, or `（別人在收了）` | More than two bots still jump up for one thing |
-| Cabinets, and the new box of turret ammunition | `滿了或不見了` and `放不進` at most twice a round (7 on 12-23), `exec_placefail` under 5 (14). A box without a place: `… 先留在…裡（…）` once, later `從加工台取出 …` | A full cabinet at the end of a walk, or a new box on the floor |
+| Cabinets, and the new box of turret ammunition | `滿了或不見了` and `放不進` at most twice a round (7 on 12-23), `exec_placefail` under 5 (14). A box without a place: `… 先留在…裡（…）` once, later `從…取出 … 收進 …` | A full cabinet at the end of a walk, or a new box on the floor |
 | F3 in a fight | At most about 30 orange and red lines (64 on 12-23). `卡住：前往` only for a walk to a site, never for a bot that carries the thing. Each `沒電（…）：沒派人` has a `[CWP 電力]` line of the same machine within 3 s | A red `修不了這個`, and within 2 s somebody repairs it |
 
 Smaller: from minute 10 in calm `開始保養巡檢（第 1 輪）：船上 N 間` with N above 5; no `不是醫官` in the round line 閒置; once a round `內牆破洞 N 處`
