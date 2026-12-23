@@ -1,35 +1,57 @@
-2.26.0: The same crew, lighter to run
+2.26.0, with everything of 2.25.2 (Steam had 2.23.0.1 until now)
 
-Not run in the game yet: static checks, comparisons of the compiled code and measurements outside the game only. Please back up your save first.
+2.25.2 was played in two rounds: nobody died, nothing crashed, and 53 smaller faults they showed are repaired here. 2.26.0 itself has not been played yet. Please back up your save first.
 
-- The short freeze about a minute into every round should be gone. It was CWP checking itself; it now does that when the round ends.
-- CWP gets itself ready in the background while you are in the lobby, so the first round of an evening should stutter less.
-- Counting supplies and finding a place for things take far less work.
-- A new round starts with new memory instead of clearing the old one value by value, where one could be forgotten.
-- What the crew does, says and decides is meant to be the same as in 2.25.2. Your settings stay as they are.
-- Two new settings, best left alone: when the self-check runs, and the getting ready in the background.
+Your crew
+- In a fight it shoots back and repairs at the same time.
+- Go down, and bots carry you to a bed when there is time and the way is safe.
+- When you treat someone, sit at a gun or steer, bots bring what you lack, tell you what matters and ask you for help. They never assign you.
+- Pistols in peace; rifles and heavier weapons wait in the armory until they are needed.
+- The good turret rounds (physicorium and the like) are kept for bosses and enemy vessels.
+- With Neurotrauma: broken ribs, neck and skull are named and, in port, operated on. Old bandages and casts come off, they slow people down.
+- Pick a recipe at the fabricator: a bot brings the missing parts and puts them in, or tells you what can't be had.
+- In a fight nobody tidies up, and what you put down stays there for a while.
+- Bots stuck in wrecks and beacon stations find their way out more often.
 
-If another mod seems to have no effect on the bots, switch off "Prepare CWP before the round" (CWP settings, tab Comms) and enter the lobby again. cwp_compat in F3 lists what was changed so late that CWP may have missed it.
-Coming from 2.23.0.1? You also get everything of 2.25.2: a crew that fights back, helps you, and speaks each player's own language. If the mod doesn't load then, delete ModConfig.xml in its folder and tell us.
+You
+- Every player reads the bots, the settings and F3 in his own language: English, 繁體中文, 简体中文, 日本語, Русский.
+- The settings are also in the game's own Settings > Mod Settings.
+- The freeze about a minute into every round should be gone, and the first round should stutter less.
+- PvP and the tutorials are left to the game.
+
+Once, after updating: good rounds already in the guns are swapped out in the first calm minutes, yours too. Load them again and they stay.
+If the mod doesn't load, delete ModConfig.xml in its folder and tell us.
+If another mod seems to have no effect on the bots, switch off "Prepare CWP before the round" (CWP settings, tab Comms).
 Something odd that only shows in the second round of an evening? Please tell us, with the log.
-Your orders always win.
-Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
+Your orders always win. Every new behaviour has its own switch.
+Everything: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
 
 ----
 
-2.26.0：船員一樣，跑起來更輕
+2.26.0，連同 2.25.2 的全部內容（Steam 上原本是 2.23.0.1）
 
-還沒在遊戲裡跑過，只有靜態檢查、編譯後程式的比對，和遊戲外的測量。請先備份存檔。
+2.25.2 實際玩了兩局：沒有人死、沒有當掉，看到的小毛病這一版修了 53 項。2.26.0 本身還沒有人玩過，請先備份存檔。
 
-- 每回合開始約一分鐘時的那一下卡頓，應該不會再有了。那是 CWP 在檢查自己，現在改到回合結束時才做。
-- 你還在大廳時，CWP 就先在背景把自己準備好，當晚第一回合應該比較不會一頓一頓的。
-- 清點庫存、幫東西找位置，要做的事少很多。
-- 新回合直接用全新的記憶，不再把舊的數值一個一個清掉，比較不會漏掉哪一個。
-- 船員做什麼、說什麼、怎麼決定，都應該和 2.25.2 一樣。你的設定不會變。
-- 多了兩個設定，平常不用動：自檢什麼時候跑、要不要先在背景準備。
+你的船員
+- 打起來時一邊還擊、一邊搶修。
+- 你倒下時，來得及、路上也安全，bot 就把你搬到病床。
+- 你在治療、坐砲位、開船時，bot 會拿你缺的東西來、告訴你要緊的事、請你幫忙，但不會指派你。
+- 平時帶手槍；步槍和更重的武器留在軍械庫，需要時才去拿。
+- 好的砲塔彈藥（剛素彈這類）留給 BOSS 和敵船，打小怪先裝普通彈。
+- 有 Neurotrauma 時：肋骨、頸椎、顱骨斷了會說出來，靠港時開刀治好；會讓人走得慢的舊繃帶和石膏也會拆掉。
+- 在加工台選好配方，bot 會把缺的材料拿來放進去；湊不齊就直接說還差什麼。
+- 戰鬥時沒人收東西，你剛放下的也先不碰。
+- 卡在沉船和信標站裡的 bot，比較找得到路出來。
 
-覺得別的模組對 bot 沒有作用時，把 CWP 設定「通訊」分頁的「開局前先準備好 CWP」關掉，再重新進大廳。在 F3 打 cwp_compat，會列出哪些地方改得太晚、CWP 可能看不到。
-從 2.23.0.1 更新的話，2.25.2 的內容也一起到：船員會還手、會幫你，每個人看到自己的語言。更新後模組如果沒載入，刪掉模組資料夾裡的 ModConfig.xml 並告訴我們。
-如果有怪事只在當晚第二回合才出現，請告訴我們，並附上紀錄檔。
-你的命令永遠優先。
-完整更新紀錄：https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md
+你自己
+- 每個玩家看到的台詞、設定和 F3 都是自己的語言：English、繁體中文、简体中文、日本語、Русский。
+- 設定也放進遊戲自己的「設置 → 模組設置」。
+- 每回合開始約一分鐘的那一下卡頓應該不會再有了，第一回合也比較不會一頓一頓的。
+- PvP 和教學完全交給原版。
+
+更新後會發生一次：已經裝在砲裡的好彈，第一段平靜時間會被換下來，你裝的也一樣；再裝一次就會留著。
+模組如果沒載入，刪掉模組資料夾裡的 ModConfig.xml，並告訴我們。
+覺得別的模組對 bot 沒有作用，就把 CWP 設定「通訊」分頁的「開局前先準備好 CWP」關掉。
+只在當晚第二回合才出現的怪事，請告訴我們，並附上紀錄檔。
+你的命令永遠優先。每個新行為都有自己的開關。
+完整內容：https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md
