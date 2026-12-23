@@ -85,10 +85,11 @@ namespace CrewWorkPriorities
         private static bool Worth => Gunnery.BossActive || IncidentBook.Open(IncidentKind.EnemyVessel);
 
         /// <summary>
-        /// The one question: this round stays on its shelf for now, for this loader. It is precious, nothing out there is worth it, and the
-        /// gun has something plainer left, in its loaders or aboard.
+        /// The one question: this round stays on its shelf for now, for this loader. It is precious, nothing out there is worth it, and a
+        /// plainer one is aboard to go in instead. With none, the empty slot gets it: a plain shell already in the rack is no reason to go
+        /// into the next fight with the other five slots empty.
         /// </summary>
-        internal static bool Kept(ItemContainer loader, Item round) => On && round?.Prefab != null && IsPrecious(loader, round.Prefab) && !Worth && HasPlain(loader, LeftIn(loader));
+        internal static bool Kept(ItemContainer loader, Item round) => On && round?.Prefab != null && IsPrecious(loader, round.Prefab) && !Worth && PlainAboard(loader);
 
         /// <summary><see cref="Kept(ItemContainer, Item)"/> for a round in a loader.</summary>
         internal static bool Kept(Item loaded) => loaded.ParentInventory is ItemInventory inside && Kept(inside.Container, loaded);
@@ -96,24 +97,27 @@ namespace CrewWorkPriorities
         /// <summary>The peace stock's: not counted as a spare and never made without a player asking, whatever is out there.</summary>
         internal static bool Saved(ItemContainer loader, ItemPrefab round) => On && IsPrecious(loader, round);
 
-        /// <summary>A plain round to shoot: in one of the gun's loaders, or a spare aboard.</summary>
-        private static bool HasPlain(ItemContainer loader, (bool Plain, bool Dry) gun) => gun.Plain || StockOf(loader).Plain.Exists(i => !i.Removed);
+        /// <summary>A plain spare aboard for this loader.</summary>
+        private static bool PlainAboard(ItemContainer loader) => StockOf(loader).Plain.Exists(i => !i.Removed);
 
         /// <summary>
         /// What the gun of this loader has left in all its loaders (two on one gun fire in turn), <paramref name="besides"/> left out: a
-        /// plain round, and whether it runs dry: nothing worth a shot in it, or one last shell.
+        /// plain round; whether it runs dry: nothing worth a shot in it, or one last shell; and whether it is less than half full.
         /// </summary>
-        private static (bool Plain, bool Dry) LeftIn(ItemContainer loader, Item besides = null)
+        private static (bool Plain, bool Dry, bool Low) LeftIn(ItemContainer loader, Item besides = null)
         {
             bool plain = false, box = false;
-            int usable = 0;
+            int usable = 0, slots = 0;
+            float load = 0f;
             void Look(ItemContainer l)
             {
+                slots += l.Capacity;
                 if (l.Item.Condition <= 0f) { return; }
                 foreach (var item in l.Inventory.AllItems)
                 {
                     if (item == besides || item.ConditionPercentage < Gunnery.Settings.LowAmmo) { continue; }
                     usable++;
+                    load += Math.Min(item.ConditionPercentage, 100f) / 100f;
                     box |= !Judge(l, item.Prefab).OneShot;
                     plain |= IsPlain(l, item);
                 }
@@ -127,7 +131,7 @@ namespace CrewWorkPriorities
                     if (other != loader) { Look(other); }
                 }
             }
-            return (plain, usable == 0 || (usable == 1 && !box));
+            return (plain, usable == 0 || (usable == 1 && !box), load < TurretAmmo.LowShare * slots);
         }
 
         /// <summary>What the gun needs now from somebody who looks for a round for it.</summary>
@@ -136,7 +140,7 @@ namespace CrewWorkPriorities
             var gun = LeftIn(loader);
             if (Worth) { return gun.Dry ? PreciousRule.Moment.WorthDry : PreciousRule.Moment.Worth; }
             if (gun.Dry) { return TurretAmmo.Fighting ? PreciousRule.Moment.Dry : PreciousRule.Moment.Quiet; }
-            return HasPlain(loader, gun) ? PreciousRule.Moment.Shooting : PreciousRule.Moment.Quiet;
+            return PlainAboard(loader) ? PreciousRule.Moment.Shooting : PreciousRule.Moment.Quiet;
         }
 
         /// <summary>Usable, not precious, and not held back by its author (a rope shell is no answer to a hungry crawler).</summary>
@@ -204,7 +208,7 @@ namespace CrewWorkPriorities
                 if (rank <= 0f || !On) { return rank; }
                 var now = MomentOf(loader);
                 // Vanilla leaves out only loaders of the very same kind: a gun with another one would lose its plain round to this one.
-                if (item.Container is Item holder && holder != loader.Item && FeedsTurret(holder)) { return rank * PreciousRule.FromOtherGun(now); }
+                if (item.Container is Item holder && holder != loader.Item && FeedsTurret(holder)) { return LeftIn(loader).Dry ? rank * PreciousRule.FromOtherGun(now) : 0f; }
                 var round = Judge(loader, item.Prefab);
                 float share = PreciousRule.Share(round.Precious, round.Better, round.HeldBack, item.Prefab.BotPriority, now);
                 // Vanilla halves every kind but the spent one still in the loader: with the gun dry that is no reason to walk farther.
@@ -214,8 +218,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Postfix of AIObjectiveLoadItem.IsValidContainable (the "load items" order and the profiles' loading task, which fill a rack with
-        /// whatever lies nearest and never ask for a rank): a kept round is no choice while the gun still shoots plain ones, or while this bot
-        /// can take a plain one itself; with something worth it out there a plain one is none while it can take a better one.
+        /// whatever lies nearest and never ask for a rank; nobody else fills a shell rack in calm): a kept round is no choice while this bot
+        /// can take a plain one itself, nor in a fight while the gun is half full with a plain one left (<see cref="Waits"/>); one its author
+        /// holds back (a nuclear shell) not beside a plain one at all; with something worth it out there a plain one is none while it can take
+        /// a better one.
         /// </summary>
         public static void ContainablePostfix(AIObjectiveLoadItem __instance, Item item, ref bool __result)
         {
@@ -231,7 +237,9 @@ namespace CrewWorkPriorities
                 // What it already carries to the gun goes in, whoever came or left meanwhile (vanilla would drop it on the way).
                 if (item == __instance.targetItem && item.IsOwnedBy(bot)) { return; }
                 var gun = worth ? default : LeftIn(loader);
-                __result = !(gun.Plain && !(gun.Dry && TurretAmmo.Fighting)) && !CanTake(__instance, worth ? StockOf(loader).Good : StockOf(loader).Plain, loader, worth);
+                bool fight = TurretAmmo.Fighting;
+                bool enough = gun.Plain && !(fight && gun.Dry) && (round.HeldBack || (fight && !gun.Low));
+                __result = !enough && !CanTake(__instance, worth ? StockOf(loader).Good : StockOf(loader).Plain, loader, worth);
             }
             catch (Exception e) { ModLog.Error("PreciousRounds.Containable", e); }
         }

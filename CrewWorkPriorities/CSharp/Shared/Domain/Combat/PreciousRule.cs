@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
         {
             /// <summary>It is empty and nobody shoots, or nothing plainer is aboard: plain rounds first, the kept ones after all.</summary>
             Quiet,
-            /// <summary>It still shoots, and something plainer is in it or aboard: no kept round for now.</summary>
+            /// <summary>It still shoots, and something plainer is aboard: no kept round for now.</summary>
             Shooting,
             /// <summary>A fight, and it is empty or at its last shell: the nearest round (killing what threatens us comes before saving).</summary>
             Dry,

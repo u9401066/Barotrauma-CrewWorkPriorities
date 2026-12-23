@@ -25,8 +25,7 @@ namespace CrewWorkPriorities
             }
             if (by.IsPlayer || !Config.IsManagedBot(by) || GameClock.Now - worthAt < OnTheWay || !Kept(loader, round)) { return; }
             // The gun ran dry in a fight: the nearest round was right. Plain ones only behind a door this bot can't open: it had nothing else.
-            var gun = LeftIn(loader, besides: round);
-            if ((gun.Dry && TurretAmmo.Fighting) || (!gun.Plain && !StockOf(loader).Plain.Exists(i => !i.Removed && i.HasAccess(by)))) { return; }
+            if ((TurretAmmo.Fighting && LeftIn(loader, besides: round).Dry) || !StockOf(loader).Plain.Exists(i => !i.Removed && i.HasAccess(by))) { return; }
             Wasted++;
             WastedLast = $"{by.Name}：{round.Name} → {loader.Item.Name}";
             Log.Key(LogArea.Combat, $"[CWP] 彈藥：{by.Name} 把好彈 {round.Name} 裝進了 {loader.Item.Name}（外面沒有值得的目標，船上還有普通彈）");
@@ -75,11 +74,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The runner's: only precious spares are left while the gun still has plain rounds: those are shot first, nobody runs yet. At its
-        /// last shell somebody does: no gun stands empty to save a round.
+        /// The runner's: only precious spares are left while the gun still has plain rounds: those are shot first, nobody runs yet. Below
+        /// half a load somebody does, one shell a trip: a gun with one last shell was fed too late (killing comes before saving); for what
+        /// its author holds back (a nuclear shell) only at that last one.
         /// </summary>
-        internal static bool Waits(ItemContainer loader) =>
-            loader != null && On && !Worth && LeftIn(loader) is { Plain: true, Dry: false } && StockOf(loader) is Stock s && s.Plain.Count == 0 && s.Good.Count > 0;
+        internal static bool Waits(ItemContainer loader)
+        {
+            if (loader == null || !On || Worth) { return false; }
+            var gun = LeftIn(loader);
+            if (!gun.Plain || gun.Dry) { return false; }
+            var stock = StockOf(loader);
+            return stock.Plain.Count == 0 && stock.Good.Count > 0 && !(gun.Low && stock.Good.Exists(i => !i.Removed && !Judge(loader, i.Prefab).HeldBack));
+        }
 
         /// <summary>The runner says that he brings the good rounds, once a fight (false: he doesn't, or it was said).</summary>
         internal static bool Say(Character runner, ItemContainer loader, string gun) =>

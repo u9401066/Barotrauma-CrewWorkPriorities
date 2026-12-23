@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
         // first inside Gunnery.TurretPolicyPrefix (one prefix on Turret.CrewAIOperate), no patch and no module of its own.
 
         /// <summary>A manned turret below this share of a full load (or with a spent loader) gets a runner.</summary>
-        private const float LowShare = 0.5f;
+        internal const float LowShare = 0.5f;
         /// <summary>A dry gunner waits this long for the runner before reloading itself.</summary>
         private const double RunnerWait = 25.0;
         /// <summary>After a failed run no new runner for that turret this long (the gunner reloads itself).</summary>
