@@ -92,6 +92,8 @@ namespace CrewWorkPriorities
 
         /// <summary>Perf sub-slots.</summary>
         private static Perf.Slot tickPerf, rosterPerf, chartPerf, mindsPerf, solvePerf, sweepPerf, invariantsPerf, eventsPerf;
+        /// <summary>2.26.0: what a solve is made of: the bids, the clearing house, the grants, the recorder (the rest: dead letters, the backlog).</summary>
+        private static Perf.Slot bidPerf, matchPerf, grantPerf, recordPerf;
 
         /// <summary>
         /// The 1 Hz decision step for the lazy path (2.22.4 §4.3): <see cref="ComputeRoster"/> then <see cref="ComputeSolve"/>.

@@ -3,7 +3,8 @@
 // ModConfigs/CrewWorkPriorities/board/record_<yyyyMMdd_HHmmss>.jsonl: the primitives of the solve (offers with their stake,
 // rows, leases, the decline clocks, the keys in their holder's grace, every feasible cell's appraisal; Rest cells only the
 // best three per offer), the grants and the dead letters. Not the computed values: the replay computes them again with
-// the mod's own Domain code. 20 MB per round at most.
+// the mod's own Domain code. 20 MB per round at most. 2.26.0: the lines wait in memory and are written together
+// (RecordHold, RecordEvery, the round's end), not one file opened, written and closed inside each solve (0.38 ms on 12-23).
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -20,10 +21,14 @@ namespace CrewWorkPriorities
         private const long RecordCap = 20L * 1024 * 1024;
         /// <summary>Rest-layer cells kept per offer (the best by total).</summary>
         private const int RecordRestCells = 3;
+        /// <summary>2.26.0: this many characters waiting are written at once.</summary>
+        private const int RecordHold = 256 * 1024;
+        /// <summary>2.26.0: ... and whatever waits, this often (game seconds): what a crash loses at most.</summary>
+        private const double RecordEvery = 30.0;
 
         /// <summary>The round's record file (null: none yet).</summary>
         private static ref string recordPath => ref Mine.recordPath;
-        /// <summary>Bytes written this round.</summary>
+        /// <summary>Bytes recorded this round (written, or waiting to be).</summary>
         private static ref long recordBytes => ref Mine.recordBytes;
         /// <summary>The recorder stopped this round (the cap, or a write failed).</summary>
         private static ref bool recordStopped => ref Mine.recordStopped;
@@ -31,10 +36,18 @@ namespace CrewWorkPriorities
         internal static int Recorded { get => Mine.Recorded; private set => Mine.Recorded = value; }
         /// <summary>The decline clocks as they were before the solve (the replay starts from them).</summary>
         private static Dictionary<WorkKey, double> declinedBefore => Mine.declinedBefore;
-        /// <summary>One offer's Rest cells by total (reused).</summary>
-        private static readonly List<(int Bot, CellTerms Cell)> restCells = new List<(int, CellTerms)>();
+        /// <summary>The solve's Rest cells by total (reused).</summary>
+        private static readonly List<(int Bot, WorkKey Key, float Total)> restCells = new List<(int, WorkKey, float)>();
+        /// <summary>How many cells of each Rest offer are kept so far (reused).</summary>
+        private static readonly Dictionary<WorkKey, int> restKept = new Dictionary<WorkKey, int>();
+        /// <summary>The Rest cells this line keeps (<see cref="BestRest"/>).</summary>
+        private static HashSet<(int, WorkKey)> restBest => Mine.restBest;
         /// <summary>The line being written (reused).</summary>
         private static StringBuilder recordLine => Mine.recordLine;
+        /// <summary>The lines not written yet.</summary>
+        private static StringBuilder recordWaiting => Mine.recordWaiting;
+        /// <summary>When the waiting lines are written at the latest.</summary>
+        private static ref double recordDue => ref Mine.recordDue;
 
         /// <summary>Before the solve: no key in grace yet; the decline clocks it starts from (only while recording).</summary>
         private static void BeforeSolve()
@@ -50,6 +63,7 @@ namespace CrewWorkPriorities
         {
             Fixes.Record.Value = on;
             if (on) { recordStopped = false; }
+            else { SaveRecord(); }
             return on ? $"錄製求解：開（{RecordFolder()}）" : $"錄製求解：關（這回合錄了 {Recorded} 次）";
         }
 
@@ -60,8 +74,10 @@ namespace CrewWorkPriorities
         private static void Record(ClearingPlan plan, double now)
         {
             if (!Fixes.Record.On || recordStopped) { return; }
+            long recording = Perf.Begin();
             try
             {
+                BestRest();
                 recordLine.Clear();
                 recordLine.Append("{\"t\":").Append(Num(now)).Append(",\"n\":").Append(aboard);
                 // 2.22.9: lives and layers are retired (always on); the fields stay for the replay tool's format.
@@ -109,13 +125,14 @@ namespace CrewWorkPriorities
                         .Append(",\"layer\":").Append(i < plan.Layers.Count ? (int)plan.Layers[i] : (int)Layer.Rest).Append('}');
                 }
                 recordLine.Append("]}\n");
-                Write(recordLine.ToString());
+                Keep(now);
             }
             catch (Exception e)
             {
                 recordStopped = true;
                 ModLog.Error("工作板：錄製求解", e);
             }
+            finally { Perf.End(recordPerf ??= Perf.Part("工作板：錄製"), recording); }
         }
 
         /// <summary>One offer of the record: what rebuilds the WorkOffer and its stake.</summary>
@@ -138,7 +155,7 @@ namespace CrewWorkPriorities
         {
             if (!appraisals.TryGetValue((b.MemberId, b.Key), out var a)) { return first; }
             var layer = layers.TryGetValue(b.Key, out var l) ? l : Layer.Rest;
-            if (layer == Layer.Rest && !AmongBest(b.MemberId, b.Key)) { return first; }
+            if (layer == Layer.Rest && !restBest.Contains((b.MemberId, b.Key))) { return first; }
             var p = a.Parts;
             recordLine.Append(first ? "" : ",").Append("{\"m\":").Append(b.MemberId).Append(",\"k\":").Append(Key(b.Key)).Append(",\"tau\":").Append(Num(a.Seconds))
                 .Append(",\"exact\":").Append(a.ExactPath ? "true" : "false").Append(",\"r\":").Append(Num(a.Risk))
@@ -151,36 +168,73 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>Whether a Rest cell is among its offer's best <see cref="RecordRestCells"/> by total.</summary>
-        private static bool AmongBest(int bot, WorkKey key)
+        /// <summary>
+        /// The best <see cref="RecordRestCells"/> cells by total of every Rest offer, worked out once for the line (2.26.0: every
+        /// bid went through all cells and sorted its offer's again).
+        /// </summary>
+        private static void BestRest()
         {
             restCells.Clear();
-            foreach (var pair in cells) { if (pair.Key.Item2.Equals(key)) { restCells.Add((pair.Key.Item1, pair.Value)); } }
-            restCells.Sort((x, y) => y.Cell.Total.CompareTo(x.Cell.Total));
-            for (int i = 0; i < restCells.Count && i < RecordRestCells; i++) { if (restCells[i].Bot == bot) { return true; } }
-            return false;
+            restKept.Clear();
+            restBest.Clear();
+            foreach (var pair in cells)
+            {
+                var key = pair.Key.Item2;
+                if (!layers.TryGetValue(key, out var layer) || layer == Layer.Rest) { restCells.Add((pair.Key.Item1, key, pair.Value.Total)); }
+            }
+            restCells.Sort((x, y) => y.Total.CompareTo(x.Total));
+            foreach (var (bot, key, _) in restCells)
+            {
+                restKept.TryGetValue(key, out int kept);
+                if (kept >= RecordRestCells) { continue; }
+                restKept[key] = kept + 1;
+                restBest.Add((bot, key));
+            }
         }
 
-        /// <summary>Appends a line to the round's file (one line when the cap stops it).</summary>
-        private static void Write(string text)
+        /// <summary>The finished line joins those waiting for the round's file (one journal line when the cap stops the recorder).</summary>
+        private static void Keep(double now)
         {
             if (recordPath == null)
             {
                 string folder = RecordFolder();
                 Directory.CreateDirectory(folder);
                 recordPath = Path.Combine(folder, $"record_{DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture)}.jsonl");
+                recordDue = now + RecordEvery;
                 Journal.Note(Journal.Board, $"錄製求解：寫到 {recordPath}", always: true);
             }
-            long bytes = Encoding.UTF8.GetByteCount(text);
+            long bytes = 0;
+            foreach (var chunk in recordLine.GetChunks()) { bytes += Encoding.UTF8.GetByteCount(chunk.Span); }
             if (recordBytes + bytes > RecordCap)
             {
                 recordStopped = true;
                 Journal.Note(Journal.Board, $"錄製求解：這回合已滿 {RecordCap / (1024 * 1024)} MB，停止（錄了 {Recorded} 次）", always: true);
+                SaveRecord();
                 return;
             }
-            File.AppendAllText(recordPath, text, new UTF8Encoding(false));
+            recordWaiting.Append(recordLine);
             recordBytes += bytes;
             Recorded++;
+            if (recordWaiting.Length < RecordHold && now < recordDue) { return; }
+            recordDue = now + RecordEvery;
+            SaveRecord();
+        }
+
+        /// <summary>
+        /// 2.26.0: writes the waiting lines into the round's file: when enough wait or some have waited long enough, when the
+        /// recorder stops, at the round's end (App/RoundClose) and once more before the round's state goes (the module's Release).
+        /// </summary>
+        internal static void SaveRecord()
+        {
+            if (recordWaiting.Length == 0 || recordPath == null) { return; }
+            string text = recordWaiting.ToString();
+            recordWaiting.Clear();
+            try { File.AppendAllText(recordPath, text, new UTF8Encoding(false)); }
+            catch (Exception e)
+            {
+                recordStopped = true;
+                ModLog.Error("工作板：錄製求解", e);
+            }
         }
 
         /// <summary>A key as JSON: [kind, target, sub].</summary>
