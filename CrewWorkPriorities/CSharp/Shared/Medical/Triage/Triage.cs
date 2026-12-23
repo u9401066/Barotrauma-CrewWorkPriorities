@@ -126,11 +126,24 @@ namespace CrewWorkPriorities
         /// Down, badly hurt, bleeding hard, about to pass out, or critical by Neurotrauma's signs (not while paused in a
         /// stasis bag).
         /// </summary>
-        internal static bool Critical(Character c) => !Held(c) && (c.Bleeding > HeavyBleeding || CriticalBesidesBleeding(c));
+        internal static bool Critical(Character c) =>
+            !Held(c) && (c.IsIncapacitated || c.Bleeding > HeavyBleeding || AIObjectiveRescueAll.GetVitalityFactor(c) < Patients.CriticalVitality || Urgent(c) || VitalsOf(c).Critical);
 
-        /// <summary>2.26.1: critical by more than bleeding hard: a dressing alone doesn't answer it (<see cref="SelfAid"/>: only then a painkiller).</summary>
-        internal static bool CriticalBesidesBleeding(Character c) =>
-            !Held(c) && (c.IsIncapacitated || AIObjectiveRescueAll.GetVitalityFactor(c) < Patients.CriticalVitality || Urgent(c) || VitalsOf(c).Critical);
+        /// <summary>
+        /// 2.26.1: critical by nothing but bleeding hard: a dressing answers it (<see cref="SelfAid"/>: no painkiller). Not asked of vanilla's
+        /// factor: it takes off twice the bleeding, so a bot at 95 % that bleeds 25 reads as badly hurt. The health it has left, less
+        /// what the factor counts by its strength (a poison) and the breath it is short of, is still that of somebody well.
+        /// </summary>
+        internal static bool OnlyBleeds(Character c)
+        {
+            if (Held(c) || c.IsIncapacitated || c.Bleeding <= HeavyBleeding || Urgent(c) || VitalsOf(c).Critical) { return false; }
+            float rest = c.HealthPercentage + Math.Min(c.Oxygen, 0f);
+            foreach (var a in AIObjectiveRescueAll.GetTreatableAfflictions(c, ignoreTreatmentThreshold: true))
+            {
+                if (a.Prefab.AfflictionType != AfflictionPrefab.BleedingType && a.Strength > a.Prefab.TreatmentThreshold && !a.Prefab.VitalityLossRequiredForTreatment) { rest -= a.Strength; }
+            }
+            return rest >= Patients.CriticalVitality;
+        }
 
         /// <summary>
         /// Who first: the smaller number. Dying: the seconds left. Then passing out, then the rest by their vitality now.

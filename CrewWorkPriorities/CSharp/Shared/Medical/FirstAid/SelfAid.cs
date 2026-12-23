@@ -13,8 +13,9 @@ namespace CrewWorkPriorities
     /// vanilla picks treatments (predicted effects included, so no overdosing). It never goes looking for items.
     /// A bot running out of air (no air to breathe and oxygen at or below 50%) uses oxygen medicine such as liquid
     /// oxygenite to buy time, at most every <see cref="HypoxiaInterval"/> seconds.
-    /// 2.26.1: bleeding hard, it stops the bleeding first; one that is critical by nothing else takes no opiate (in play a miner at 87 %
-    /// with a cut took morphine, and the bandage 18 s later, by then with an overdose of 9).
+    /// 2.26.1: one that is critical by nothing but its bleeding (<see cref="Triage.OnlyBleeds"/>) stops that first and takes no opiate (in play
+    /// a miner at 87 % with a cut took morphine, and the bandage 18 s later, by then with an overdose of 9). Any other goes on taking
+    /// what helps most: with little health left, short of air or poisoned, no dressing comes before what keeps it awake.
     /// </summary>
     internal static partial class SelfAid
     {
@@ -46,9 +47,10 @@ namespace CrewWorkPriorities
             nextUse[character] = now + Interval;
             Item item = null;
             Limb limb = null;
-            if (character.Bleeding > Triage.HeavyBleeding) { item = PickTreatment(character, a => a.Prefab.AfflictionType == AfflictionPrefab.BleedingType, opiates: false, out limb); }
+            bool bleeds = !suffocating && Triage.OnlyBleeds(character);
+            if (bleeds) { item = PickTreatment(character, a => a.Prefab.AfflictionType == AfflictionPrefab.BleedingType, opiates: false, out limb); }
             // Only short of air: only oxygen medicine (the others score below zero against hypoxia).
-            item ??= PickTreatment(character, a => critical || a == hypoxia, opiates: !critical || Triage.CriticalBesidesBleeding(character), out limb);
+            item ??= PickTreatment(character, a => critical || a == hypoxia, opiates: !bleeds, out limb);
             if (item == null) { return; }
             if (!critical) { nextUse[character] = now + HypoxiaInterval; }
             string name = item.Name;
