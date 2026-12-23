@@ -12,7 +12,7 @@ use it is in the generated [module index](MODULES.md); how to change things is i
 - Its clock is `GameClock.Now` (`Foundation/Modules`, 2.25.1), which stands still while a single-player game is paused; the
   frame hook does nothing then but write the log file. On a server nothing pauses.
 - It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (99 patches on 97
-  methods on a server in 2.25.2; 90 on 88 in 2.22.6.1; 89 on 87 in 2.22.6: the medical same-method merges; 98 in 2.22.2; 124 on 94 before) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
+  methods on a server in 2.26.0; 90 on 88 in 2.22.6.1; 89 on 87 in 2.22.6: the medical same-method merges; 98 in 2.22.2; 124 on 94 before) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
   game content.
 - Everything is a **feature** that registers itself: its patches, its hook, what it does when a round starts and its
   settings. Features are isolated: one failing doesn't stop the others.
