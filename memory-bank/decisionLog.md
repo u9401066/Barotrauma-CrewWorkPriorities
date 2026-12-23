@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查、2.22.10.2 第三次複查、2.23.0 把哨站當家和「要玩家付出代價的事由玩家選」、2.25.2 一次發布、每個玩家自己的語言、平時帶手槍、倒下的玩家搬到病床、大家是同一隊、敵船船員的程度由玩家選、好幾組船員用一個引擎、自檢改在回合結束時自動跑與憲法 v1.0.3 修訂），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查、2.22.10.2 第三次複查、2.23.0 把哨站當家和「要玩家付出代價的事由玩家選」、2.25.2 一次發布、每個玩家自己的語言、平時帶手槍、倒下的玩家搬到病床、大家是同一隊、敵船船員的程度由玩家選、好幾組船員用一個引擎、自檢改在回合結束時自動跑與憲法 v1.0.3 修訂、狀態放進物件而且每回合全新、離線執行不寫進擁有者的資料夾、2.27.0 改成改進優化版而敵船船員和 PvP 移到 2.28.0、模擬器的結論是數值不改），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,62 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G61 - 2026-12-23 - The simulator's first result: the shipped constants stay
+
+- Context: the board's numbers (how much a holder's own job counts, how long it is safe from a better candidate, what waiting costs) are
+  estimates. 2.26.0's offline crew simulator can try others: 9 situations (three boats, three kinds of evening), up to 160 evenings each, every
+  set dealt the same evenings.
+- What was tried: `Stick` × 0, 0.5, 2, 4; `Tenure` × 0, 2, 3; `LaterByShip` 10, 60, 120 (shipped: 30); `SolveMax` 1, 15 (shipped: 5); a fixed
+  reserve of 0 to 3 hands instead of the gunnery's own rule.
+- Decision: all stay as shipped. No other value was clearly better; most were worse or no different, and what looked good with one set of
+  seeds turned round with the next. A fixed reserve of 0 to 2 kept more guns manned and lost more boats; 3 was worse in both.
+- Seen, not taken: choosing the reserve by the way alone, not by repair skill, brought the first hand to urgent work about 0.7 s sooner on
+  average, while one of the nine situations leaned towards more deaths. An idea for 2.27.0's tuning, not a decision.
+- Limits: a simulated evening is calmer than a played one (`sim calibrate` says where), and it has no boarders, no trips outside, no surgery. The
+  result says "no reason to change", not "best". No simulator result blocks or releases a version.
+- Status: done; run again when the rules or the played logs change.
+
+## G60 - 2026-12-23 - 2.27.0 is the improved edition; enemy crews and PvP move to 2.28.0
+
+- Context: on 2026-12-23 the owner asked for a fuller, improved 2.27: not only speed and structure, but play fixes, more mods, more ship keeping
+  and simulation, immersion (also for players without those mods), recommended mods, more text, and talk that sounds less like a machine.
+- Decision: 2.27.0 is that edition: talk with several wordings and a book of facts the crew remembers, ship life, medicine, other mods, play
+  fixes, speed. The enemy crews' skill (G55) and PvP move to 2.28.0. The simulator may be used for tuning and must not hold up the building.
+- Consequences: G55 and G56 keep their content with the new number. Limits set with it: no feelings are saved, only facts; every new behaviour
+  has a switch; an integration costs nothing without its mod; new lines in five languages. Out of 2.27.0, among others: a watch bill,
+  towing wrecks, a Lua interface for other mods.
+- Status: decided; planned in packages, not begun in this repository.
+
+## G59 - 2026-12-23 - An offline run never writes into the owner's folder
+
+- Context: code of the mod run outside the game (a benchmark, a comparison) wrote real log files into the owner's
+  `ModConfigs/CrewWorkPriorities/logs`. Only ten are kept, so ten made-up ones pushed the log of the evening of 12-22 out.
+- Decision: such a run turns the log file off or points the game's save folder at a scratch folder **before** the first line of CWP's code, and
+  compares the owner's folder before and after.
+- Consequences: a pattern in systemPatterns. The made-up files are gone, two logs of 12-22 came back from a copy; older ones, if there were any, are
+  lost.
+- Status: in force.
+
+## G58 - 2026-12-23 - A crew's state stands in objects, and a new round makes new ones (2.26.0, steps 3 and 4 of G56)
+
+- Context: G56 chose one engine whose state belongs to the crew it acts for. Open were: by area or at once, what outlives a round, and whether
+  the resets stay.
+- Decision:
+  - All at once instead of area by area, by the tool, which converts and proves the whole source in one run (`crews prove`, on the compiled
+    code): 3,041 fields of 200 classes, 226 objects.
+  - Two lives and no third: `CrewState` for a round, `SessionState` from load to unload with a reason in `rounds.txt`.
+  - A round's start makes every `CrewState` anew and exchanges them in one assignment. The hand-written resets go; what a class put outside
+    itself is given back in `Release`, what exists once starts over in `Reset`, what a first value can't do is done in `Begin`.
+  - A state that can't be made (a game type gone after an update) is left out and said in red: one feature fails, as before, not the mod.
+  - CWP130 is 0 and stays there: a crew's state in a static field stops the commit.
+- Differences accepted: what WorldState and DamageControl counted starts at its first value instead of the last round's, for up to a second; a
+  round too short for a self-check no longer reports the last one's failures; an enemy vessel noticed in the first second stays known.
+- Not changed on purpose: three values 2.25.2 forgot to reset and that would change behaviour (`smokeQuietUntil`, `gatherCursor`,
+  `devicesSaid`) are kept over the round "for now".
+- Consequences: 0.6 to 2.9 ns more per call of a small method, measured offline; at most about 1 ms per second in play by estimate. Architecture bylaw
+  Article 9. The design page: `docs/design/2.26-CREWS.md`.
+- Status: done in 2.26.0 (`w2260-conv`), not played.
 
 ## G57 - 2026-12-23 - The self-check runs by itself at the round's end only; constitution amendment v1.0.2 → v1.0.3
 
@@ -34,8 +90,8 @@ first. A change to the constitution is recorded here before it is made. Newest f
   stream of messages tagged with whose it is and who knows of it; a crew reads only what it knows, so an enemy never knows more than
   its own people. Without a crew at an entry CWP does nothing and says so in red, never "ours" by default.
 - Consequences: 2.26.0 is steps 1 to 4 (tool and ratchets, speed, conversion by area, new objects instead of resets) with unchanged
-  behaviour; the second crew comes in 2.27.0, first watching only. Expected cost of the first part: 0.3 to 1.2 ms per second, an estimate.
-- Status: decided, not begun in this repository.
+  behaviour; the second crew comes in 2.27.0 (since G60: 2.28.0), first watching only. Expected cost of the first part: 0.3 to 1.2 ms per second, an estimate.
+- Status: steps 1 to 4 done in 2.26.0 (G58), not played; the second crew moved to 2.28.0 (G60).
 
 ## G55 - 2026-12-23 - How well enemy crews work together is the player's choice, shipped as vanilla
 
@@ -43,7 +99,7 @@ first. A change to the constitution is recorded here before it is made. Newest f
 - Decision: a setting (`<EnemyCrew skill="vanilla|trained|veteran">`, planned), default vanilla: then CWP touches nothing of theirs. Better
   teamwork only, never better aim, knowledge or numbers. Human crews of enemy submarines; the host decides in multiplayer.
 - Consequences: planned for 2.27.0 with PvP, on G56's engine; nothing of it is in 2.25.2. Until then CWP stays off in PvP.
-- Status: decided, open.
+- Status: decided, open; moved to 2.28.0 on 2026-12-23 (G60).
 
 ## G54 - 2026-12-23 - Everyone aboard is part of one team; players are asked, never assigned
 
