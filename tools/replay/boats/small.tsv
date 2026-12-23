@@ -1,0 +1,73 @@
+# Room sizes, ways and device kinds of one submarine (tools/boats.py describes the rows).
+room	64	56	272	464	240	1
+room	89	-472	24	1136	256	0
+room	90	-296	272	240	240	1
+room	91	504	24	816	256	0
+room	205	664	-248	304	288	0
+room	206	216	-248	592	288	0
+room	207	-456	-248	752	288	0
+room	208	-1440	-8	128	192	0
+room	209	-1600	-24	192	160	0
+room	210	-1208	16	336	240	0
+room	211	-1032	-248	400	288	1
+room	385	1136	24	448	256	0
+room	386	1536	8	352	224	0
+room	387	1536	-248	352	288	0
+room	389	1088	-248	544	288	1
+room	878	-1464	-192	464	176	0
+way	89	91	88	0	1
+way	210	89	-1048	0	1
+way	64	91	208	128	1
+way	91	206	384	-128	1
+way	90	64	-168	256	1
+way	206	205	520	-288	1
+way	210	211	-1136	-128	1
+way	89	211	-864	-120	1
+way	91	385	904	0	1
+way	385	389	1040	-128	1
+way	386	387	1632	-128	1
+way	385	386	1352	0	1
+way	386	387	1488	-120	1
+way	385	389	1184	-120	1
+way	209	208	-1504	-24	0
+way	209	878	-1592	-104	0
+way	91	389	864	-120	1
+way	207	206	-72	-288	1
+way	208	210	-1376	-8	0
+way	210	878	-1312	-104	0
+way	208	878	-1440	-104	0
+device	battery	89	-252	-67
+device	battery	89	-172	-67
+device	battery	206	222	-352
+device	battery	206	286	-352
+device	engine	878	-1602	-208
+device	gun	89	-480	54
+device	gun	89	-290	54
+device	helm	89	-800	28
+device	junction	206	28	-298
+device	junction	206	28	-234
+device	junction	206	92	-298
+device	junction	206	92	-234
+device	junction	206	156	-234
+device	junction	206	220	-234
+device	junction	206	284	-234
+device	junction	207	-724	-234
+device	oxygen	205	697	-297
+device	pump	90	-299	172
+device	pump	206	457	-372
+device	pump	207	-727	-372
+device	pump	211	-958	-344
+device	pump	387	1449	-372
+device	pump	389	1159	-344
+device	pump	878	-1399	-260
+device	reactor	207	-556	-300
+device	store	64	-70	242
+device	store	89	-419	-28
+device	store	91	758	-14
+device	store	207	-372	-289
+device	store	208	-1390	-14
+device	store	210	-1284	-14
+device	store	385	1251	-22
+device	store	386	1420	-28
+device	store	387	1668	-274
+device	store	878	-1298	-218
