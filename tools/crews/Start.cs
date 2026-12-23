@@ -34,7 +34,14 @@ namespace CwpCrews
         {
             public readonly Assembly Mod;
 
-            public Build(string name, string file, string[] folders) => Mod = new Beside(name, folders).LoadFromAssemblyPath(Path.GetFullPath(file));
+            public Build(string name, string file, string[] folders)
+            {
+                Mod = new Beside(name, folders).LoadFromAssemblyPath(Path.GetFullPath(file));
+                // The mod's log goes into the player's own folder, and a new file there pushes out the oldest of the ten that are kept: off
+                // before its first line.
+                object log = Mod.GetType("CrewWorkPriorities.Fixes").GetField("LogFile", Any).GetValue(null);
+                log.GetType().GetField("Value", Any).SetValue(log, false);
+            }
 
             /// <summary>The crew's objects, asked anew each time: a new round exchanges them.</summary>
             public Array Now
