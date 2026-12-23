@@ -50,6 +50,12 @@ namespace CrewWorkPriorities
             finally { Automatic = false; }
         }
 
+        /// <summary>This summary line of a check says that something failed.</summary>
+        internal static bool Failed(string line) => line != null && !line.Contains("失敗 0");
+
+        /// <summary>The summary line of a check that ran by itself, red when something failed.</summary>
+        internal static void SayCheck(string line) => Journal.Line(line, bad: Failed(line));
+
         /// <summary>The console's tag.</summary>
         private const string Tag = "[CWP 工作板] ";
 

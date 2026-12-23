@@ -300,9 +300,8 @@ namespace CrewWorkPriorities
         {
             if (liveChecked || Settings.LiveCheck == "end" || Submarine.MainSub == null || now - WorldState.RoundStart < LiveCheckAt) { return; }
             liveChecked = true;
-            static void Say(string line) => Journal.Line(line, bad: line != null && !line.Contains("失敗 0"));
-            if (Settings.LiveCheck == "spread" && Spread.Active) { Spread.Add(LiveCheckJob, () => BoardConsole.CheckSteps(Say), LiveCheckMs, LiveCheckFresh); }
-            else { Defer(null, () => Say(BoardConsole.CheckAutomatically())); }
+            if (Settings.LiveCheck == "spread" && Spread.Active) { Spread.Add(LiveCheckJob, () => BoardConsole.CheckSteps(BoardConsole.SayCheck), LiveCheckMs, LiveCheckFresh); }
+            else { Defer(null, () => BoardConsole.SayCheck(BoardConsole.CheckAutomatically())); }
         }
 
         /// <summary>

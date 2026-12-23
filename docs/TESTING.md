@@ -53,7 +53,7 @@ flowchart TD
     RL -->|"yes"| RG["Commit chore(X.Y.Z), then on the clean tree<br/>sh .githooks/pre-commit --range previous tag..HEAD"]
     RG -->|"tree not clean, a check failed or skipped"| F
     RG -->|"failed=0 and skipped=0"| PL["The owner plays a round"]
-    PL --> LG["Read the log: digest.py, the RESULT line,<br/>red [CWP 自檢] and [CWP 稽核] lines"]
+    PL --> LG["Read the log: digest.py, the RESULT line,<br/>red [CWP 測試], [CWP 自檢]<br/>and [CWP 稽核] lines"]
     LG -->|"red line or failed check"| F
     LG -->|"clean"| OK["Report which checks ran; never claim a full pass"]
 ```
@@ -120,7 +120,9 @@ Since 2.21.3 each part below runs in its own try: a part with neither a pass nor
 anywhere while a part runs is one failure naming the part. The check has its own perf slot (`自檢`).
 
 It also runs **by itself at the end of every round**, for the round report, so the first session with a new version
-already says whether something is wrong. A round that ends because the program closes runs none: the report says
+already says whether something is wrong. There its summary is a line of that report, `[CWP 回合] 自檢：2.21 檢查：…失敗 N`. Only when
+something failed do red lines come before the report: `[CWP 測試] 失敗：…` for each failure and, since 2.26.0, the summary again
+as `[CWP 自檢] …`. A round that ends because the program closes runs none: the report says
 `自檢：伺服器正在關，沒有跑`, and `[CWP RESULT]` has `lc_fail=-1 lc_none=-1` (not run is not zero failures). Until 2.25.2 it
 also ran about 60 s in, all in one frame, which stopped the game for 0.26 to 1.4 s; since 2.26.0
 `<Board livecheck>` decides: `end` (the default, the round's end only), `spread` (from about 60 s in as well, a part at a
@@ -529,7 +531,8 @@ On the logs of 12-18 and 12-22 the rules would have said at most 17 lines in a r
 | --- | --- | --- |
 | F3, some seconds after a lobby or a single-player game was entered | `[CWP] 預先編譯：N 個方法，S 秒`, before the round when the lobby took longer than S. RESULT `warm=` is the percent that was done when the round began | `warm=-1`: it was off, or never started (it only runs on the server or in single player) |
 | `[CWP 相容]` at the first round's start, or `cwp_compat` | No 「CWP 開始預先編譯後才被改的小方法」 | A mod changed the game after its loading. Where its effect is missing on the bots, play with `<RuntimeFixes warmup="false">`, and report the names |
-| Second 60 of each round | Nothing: no freeze, no `[CWP 自檢]` line. That line comes at the round's end, and `lc_fail`/`lc_none` in RESULT are not −1 | A freeze there: `<Board livecheck>` is not `end` |
+| Second 60 of each round | Nothing: no freeze, no summary of the self-check | A freeze there: `<Board livecheck>` is not `end` |
+| The round's end | `[CWP 回合] 自檢：2.21 檢查：…失敗 N`, and `lc_fail`/`lc_none` in RESULT are not −1. When N is not 0, red lines stand before the report: `[CWP 測試] 失敗：…` for each, then `[CWP 自檢] …失敗 N`. When it is 0 there is no `[CWP 自檢]` line | No such line: the round ended with the program closing (`自檢：伺服器正在關，沒有跑`), or `<Audit>` is off |
 | The first 20 s of the evening's first round | `start_max`, `start_16` and `jit_ms` clearly under those of a round with `warmup="false"` (12-22, 2.23.0: a frame of 120.9 ms at second 21; compiling was not measured) | The first round starts worse than before: play one with `<RuntimeFixes warmup="false">` and compare |
 | `[CWP 量測]` in the log file, every 600 s and before RESULT | The rows of the features add up to 功能; most of a slow frame's time is explained by its longest call, 編譯, 垃圾回收 or its number of calls | A slow frame with none of the four: the time is in code without a slot of its own |
 
