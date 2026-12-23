@@ -77,7 +77,7 @@ namespace CrewWorkPriorities
                 stateAt = now;
                 stateKey = key;
                 CrewWorkPriorities.Log.Key(LogArea.Combat, $"[CWP 攻防] 砲 {manned}{FixedWords()}（送彈 {runners}）、補洞 {menders}" +
-                    $"｜船殼每秒掉 {DamageControl.BrokenRate:0}、補 {DamageControl.MendedRate:0}（{WaterWords()}）｜{AttackerWords(now)}｜預估 {ForecastWords()}", Color.Orange);
+                    $"｜船殼每秒掉 {DamageControl.BrokenRate:0}、補 {DamageControl.MendedRate:0}（{WaterWords()}）｜{AttackerWords(now)}｜預估 {ForecastWords()}", Color.LightBlue);
             }
             // Docked, nobody can take her anywhere.
             if (WorldState.Docked) { return; }

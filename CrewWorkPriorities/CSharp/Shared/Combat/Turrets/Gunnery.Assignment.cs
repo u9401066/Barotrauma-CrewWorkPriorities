@@ -129,12 +129,12 @@ namespace CrewWorkPriorities
             if (!Move(gunner, bestFrom.Objective, bestTo, prefab, now)) { return; }
             if (other == null)
             {
-                Log($"[CWP] 砲手調度：{gunner.Name}（武器 {gunner.GetSkillLevel(WeaponsSkill):0}）{bestFrom.Name} → {bestTo.Name}（威脅 {threatFrom:0.#} → {threatTo:0.#}）", Color.Orange);
+                Log($"[CWP] 砲手調度：{gunner.Name}（武器 {gunner.GetSkillLevel(WeaponsSkill):0}）{bestFrom.Name} → {bestTo.Name}（威脅 {threatFrom:0.#} → {threatTo:0.#}）", Color.LightBlue);
                 return;
             }
             Move(other, bestTo.Objective, bestFrom, prefab, now);
             Log($"[CWP] 砲手調度：{gunner.Name}（武器 {gunner.GetSkillLevel(WeaponsSkill):0}）↔ {other.Name}（武器 {other.GetSkillLevel(WeaponsSkill):0}）：" +
-                $"{gunner.Name} 去 {bestTo.Name}（威脅 {threatTo:0.#}），{other.Name} 去 {bestFrom.Name}（威脅 {threatFrom:0.#}）", Color.Orange);
+                $"{gunner.Name} 去 {bestTo.Name}（威脅 {threatTo:0.#}），{other.Name} 去 {bestFrom.Name}（威脅 {threatFrom:0.#}）", Color.LightBlue);
         }
 
         /// <summary>Seated at the turret, not moved recently, and not pinned to tagged turrets by its profile.</summary>

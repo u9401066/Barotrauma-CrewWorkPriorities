@@ -116,7 +116,7 @@ namespace CrewWorkPriorities
                 var bot = PickGunner(crew, gun, now);
                 if (bot == null || !AddPost(bot, gun, prefab, now)) { continue; }
                 Log($"[CWP] 戰鬥崗位：{bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）→ {gun.Name}（{(gun.Threat >= MinThreat ? $"威脅 {gun.Threat:0.#}" : gun.Facing < MinFacing && FieldsOfFire.Asked(gun) ? "掩護船外工作的人" : $"射界有敵蹤 {gun.Facing:0.#}，還沒進射程")}）" +
-                    $"｜可用 {crew.Count} 人，要上砲 {target} 座（有敵蹤的砲塔 {wanted.Count}），留 {Math.Max(0, crew.Count - target)} 人{ReserveWhy()}", Color.Orange);
+                    $"｜可用 {crew.Count} 人，要上砲 {target} 座（有敵蹤的砲塔 {wanted.Count}），留 {Math.Max(0, crew.Count - target)} 人{ReserveWhy()}", Color.LightBlue);
                 SayPost(bot, gun, mainSub);
             }
         }
@@ -158,7 +158,7 @@ namespace CrewWorkPriorities
                 alertUntil = now + AlertHold;
                 if (!alerted && !WorldState.InCombat)
                 {
-                    Log($"[CWP] 戒備：{hot.Name} 射程內有 {hot.Lead?.DisplayName ?? "敵人"}（還沒開火）→ 戰鬥崗位上砲", Color.Orange);
+                    Log($"[CWP] 戒備：{hot.Name} 射程內有 {hot.Lead?.DisplayName ?? "敵人"}（還沒開火）→ 戰鬥崗位上砲", Color.LightBlue);
                 }
                 alerted = true;
             }

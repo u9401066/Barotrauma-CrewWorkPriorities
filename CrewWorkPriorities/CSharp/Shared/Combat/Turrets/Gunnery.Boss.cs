@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
             float strength = nearest.Params.AI?.CombatStrength ?? 0f;
             string where = Where(nearest, mainSub);
             string text = $"大型怪物！{where}有 {nearest.DisplayName}，全員就戰鬥崗位，先穿好潛水衣！";
-            Log($"[CWP] BOSS 戰：{nearest.DisplayName}（戰力 {strength:0}、生命 {nearest.MaxVitality:0}）在{where} → 能瞄準它的砲塔全部上人、崗位不撤、只留一人補洞、全員先穿潛水衣", Color.Orange);
+            Log($"[CWP] BOSS 戰：{nearest.DisplayName}（戰力 {strength:0}、生命 {nearest.MaxVitality:0}）在{where} → 能瞄準它的砲塔全部上人、崗位不撤、只留一人補洞、全員先穿潛水衣", Color.LightBlue);
             reported.Add(nearest);
             sideSaid[Side(nearest, mainSub)] = now;
             // This was the battle stations call: the summary would only repeat it; hostiles called out from now on are new ones.

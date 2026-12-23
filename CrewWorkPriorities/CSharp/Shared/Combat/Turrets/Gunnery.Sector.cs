@@ -149,7 +149,7 @@ namespace CrewWorkPriorities
             var gun = HandOver(bot, prefab, now, keepSeat: true, to: target);
             if (gun == null) { return false; }
             Log($"[CWP 射界] 值班交接：敵蹤（{LeadText(mainSub)}）→ {bot.Name}（武器 {best:0}）去 {gun.Name}，" +
-                $"{old.Name}（武器 {mine:0}）在 {own?.Name ?? "砲塔"} 等他坐好再下來", Color.Orange);
+                $"{old.Name}（武器 {mine:0}）在 {own?.Name ?? "砲塔"} 等他坐好再下來", Color.LightBlue);
             Speech.Say(bot, Talk.Report, Topic.Gunnery, $"有敵蹤，我去{gun.Name}！", "cwpwatchcontact", 30f);
             return incoming != null;
         }
@@ -204,7 +204,7 @@ namespace CrewWorkPriorities
             gun.Gunner = bot;
             gun.Objective = created;
             Drafted(bot, now);
-            Log($"[CWP 射界] 敵蹤：{why}，第二砲手 {bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）去 {gun.Name}｜{LeadText(Submarine.MainSub)}", Color.Orange);
+            Log($"[CWP 射界] 敵蹤：{why}，第二砲手 {bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）去 {gun.Name}｜{LeadText(Submarine.MainSub)}", Color.LightBlue);
             Speech.Say(bot, Talk.Report, Topic.Gunnery, $"有敵蹤，我去{gun.Name}幫忙！", "cwpwatchcontact", 30f);
         }
 
@@ -267,6 +267,10 @@ namespace CrewWorkPriorities
             reason.StartsWith("傷勢嚴重", StringComparison.Ordinal) || reason.StartsWith("玩家在用", StringComparison.Ordinal) ||
             reason.StartsWith("砲塔暫時不能用", StringComparison.Ordinal);
 
+        /// <summary>The second gunner lost its seat: the board ended or refused its lease, or the turret can't be reached or used.</summary>
+        private static bool SeatLost(string reason) =>
+            reason == "租約結束" || reason == "到不了砲塔" || reason.StartsWith("沒接", StringComparison.Ordinal) || reason.StartsWith("砲塔暫時不能用", StringComparison.Ordinal);
+
         /// <summary>The second gunner comes off (in peace its turret task goes, so other work can have it at once).</summary>
         private static void ReleaseMate(string reason)
         {
@@ -282,8 +286,8 @@ namespace CrewWorkPriorities
             if (reason != null)
             {
                 string line = $"[CWP 射界] 第二砲手 {mate.Name} 從 {gun?.Name ?? "砲塔"} 下來（{reason}）";
-                // 8C-8: a release is a problem-level line (it used to scroll by as a calm green one among the picks).
-                if (Fixes.CombatGunnerGrace.On) { CrewWorkPriorities.Log.Problem(LogArea.Combat, line, Color.Orange); }
+                // 8C-8: a seat lost, or not granted, is a problem; a contact gone or other work is an ordinary end.
+                if (Fixes.CombatGunnerGrace.On && SeatLost(reason)) { CrewWorkPriorities.Log.Problem(LogArea.Combat, line, Color.Orange); }
                 else { Log(line, Color.LightGreen); }
             }
             mateEndAt = GameClock.Now;
@@ -327,7 +331,7 @@ namespace CrewWorkPriorities
             watch = null;
             awaySince = double.NaN;
             lastNote = null;
-            if (turned.Count > 0) { Log($"[CWP 射界] 戰鬥崗位：值班的人留在原來的砲塔，轉為崗位（{string.Join("、", turned)}）", Color.Orange); }
+            if (turned.Count > 0) { Log($"[CWP 射界] 戰鬥崗位：值班的人留在原來的砲塔，轉為崗位（{string.Join("、", turned)}）", Color.LightBlue); }
         }
 
         /// <summary>Battle stations stand down: the watcher they took over gets the watch back where it sits (its shift goes on).</summary>

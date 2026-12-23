@@ -255,7 +255,7 @@ namespace CrewWorkPriorities
                 if (feasible.Count == 0 || feasible.Any(x => !Minds.Declined(x.Bot, GunKey(gun)))) { continue; }
                 var pick = feasible.OrderBy(x => x.Draft + x.Walk[g]).First();
                 if (!Seat(pick.Bot, gun, prefab, now, board: true, "每個人都不想去，指派最不排斥的", draft: true)) { continue; }
-                Log($"[CWP] 戰鬥崗位：{pick.Bot.Name} 被指派到 {gun.Name}（{SeatWhy(gun, hot)}；能去的人都推辭了）", Color.Orange);
+                Log($"[CWP] 戰鬥崗位：{pick.Bot.Name} 被指派到 {gun.Name}（{SeatWhy(gun, hot)}；能去的人都推辭了）", Color.LightBlue);
                 SayPost(pick.Bot, gun, mainSub);
                 return;
             }

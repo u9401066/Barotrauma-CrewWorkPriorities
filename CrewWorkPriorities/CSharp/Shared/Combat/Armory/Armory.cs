@@ -117,7 +117,7 @@ namespace CrewWorkPriorities
                 if (boarded)
                 {
                     string who = string.Join(", ", WorldState.Intruders.Take(5).Select(c => c.DisplayName));
-                    Log.Line($"[CWP] 入侵警報：船內有 {WorldState.Intruders.Count} 個敵人（{who}），開始配發武器", Color.Orange);
+                    Log.Key(LogArea.Combat, $"[CWP] 入侵警報：船內有 {WorldState.Intruders.Count} 個敵人（{who}），開始配發武器", Color.LightBlue);
                 }
                 else
                 {

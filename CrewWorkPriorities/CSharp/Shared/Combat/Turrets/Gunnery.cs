@@ -282,7 +282,8 @@ namespace CrewWorkPriorities
         private static float Distance(Character bot, Item target) =>
             Math.Abs(bot.WorldPosition.X - target.WorldPosition.X) + Math.Abs(bot.WorldPosition.Y - target.WorldPosition.Y) * 2f;
 
-        private static void Log(string message, Color color) => CrewWorkPriorities.Log.Line(message, color);
+        /// <summary>An ordinary order of the turrets (who goes where, who comes off): detail. What the host should know goes to Log.Problem, Log.Key or Note.</summary>
+        private static void Log(string message, Color color) => CrewWorkPriorities.Log.Detail(LogArea.Combat, message, color);
 
         /// <summary>Logs a recurring state once, until something changes.</summary>
         private static void Note(string message, Color color)

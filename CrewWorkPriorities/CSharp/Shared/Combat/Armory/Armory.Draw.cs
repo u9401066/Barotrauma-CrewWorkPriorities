@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
             }
             if (next != DrawCause.None)
             {
-                Log.Key(LogArea.Combat, $"[CWP 軍械] {CauseWord(next)} → {(HeavyNow ? "開軍械庫：來得及的人去拿重火力，來不及的先用手槍" : "只發手槍（<Sidearm heavyfor> 沒有這一項）")}（架上 {RackText()}）", Color.Orange);
+                Log.Key(LogArea.Combat, $"[CWP 軍械] {CauseWord(next)} → {(HeavyNow ? "開軍械庫：來得及的人去拿重火力，來不及的先用手槍" : "只發手槍（<Sidearm heavyfor> 沒有這一項）")}（架上 {RackText()}）", Color.LightBlue);
                 return;
             }
             foreach (var pair in pending)

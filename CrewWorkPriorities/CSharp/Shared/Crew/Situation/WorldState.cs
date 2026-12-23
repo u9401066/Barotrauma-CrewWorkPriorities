@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
                 if (combat != null && double.IsNaN(fightStart))
                 {
                     fightStart = GameClock.Now;
-                    Log.Problem(LogArea.Other, $"[CWP] 進入戰鬥：{combat}", Color.Orange);
+                    Log.Key(LogArea.Other, $"[CWP] 進入戰鬥：{combat}", Color.LightBlue);
                 }
                 else if (!double.IsNaN(fightStart) && GameClock.Now - lastCombatTime >= CombatQuietLog)
                 {

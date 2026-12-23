@@ -197,7 +197,7 @@ namespace CrewWorkPriorities
                 // beside the escort, not under it), so "the escort is current" would end a sortie in the middle of the fight.
                 ClaimSortie(sortie, ai.ObjectiveManager);
                 float meters = Vector2.Distance(bot.WorldPosition, charge.WorldPosition) / 100f;
-                CrewWorkPriorities.Log.Line($"[CWP 增援] {charge.Name} {why} → 派 {bot.Name} 帶武器出艙（{meters:0} 公尺，武器 {bot.GetSkillLevel(Tags.WeaponsSkill):0}）", Color.Orange);
+                CrewWorkPriorities.Log.Line($"[CWP 增援] {charge.Name} {why} → 派 {bot.Name} 帶武器出艙（{meters:0} 公尺，武器 {bot.GetSkillLevel(Tags.WeaponsSkill):0}）", Color.LightBlue);
                 // 2.22.5 (SPEC-2.22.5 §5 K1 task 4): the lines from Lines (water.ask, water.go), as the board's water path says them.
                 if (caller != null && caller.IsBot)
                 {
@@ -240,7 +240,7 @@ namespace CrewWorkPriorities
             sorties.Remove(bot);
             s.Objective.Abandon = true;
             manager?.Objectives.Remove(s.Objective);
-            Log(bot, $"不再陪著 {s.Charge?.Name ?? "?"}（{why}），撤回船上", Color.Orange);
+            Log(bot, $"不再陪著 {s.Charge?.Name ?? "?"}（{why}），撤回船上");
             Stranded.SendHome(manager, bot, $"撤出（{why}）", Lines.Get("vessel.retreat", "這裡太危險，我先回船上。"));
         }
 
@@ -272,7 +272,7 @@ namespace CrewWorkPriorities
             if (sorties.TryGetValue(bot, out var old)) { old.Objective.Abandon = true; }
             var sortie = StartSortie(bot, ai.ObjectiveManager, charge, medic ? MedicOption : GuardOption, board: true, GameClock.Now);
             sortie.Vessel = vessel;
-            Log(bot, $"{(medic ? "救護" : "護衛")} {charge.Name}（{reason}，工作板）", Color.Orange);
+            Log(bot, $"{(medic ? "救護" : "護衛")} {charge.Name}（{reason}，工作板）");
             if (!medic) { FiringLanes.Announce(bot, charge); }
             return sortie.Objective;
         }

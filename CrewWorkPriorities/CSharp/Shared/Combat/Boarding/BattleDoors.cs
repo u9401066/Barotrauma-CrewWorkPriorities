@@ -139,7 +139,7 @@ namespace CrewWorkPriorities
                 Log.Line("[CWP 水密門] 進入戰鬥（敵人在船外）：船內的門都已經關著", Color.LightBlue);
                 return;
             }
-            Log.Line($"[CWP 水密門] 進入戰鬥（敵人在船外）→ 關上 {closed} 扇艙間的門{(pending.Count > 0 ? $"，{pending.Count} 扇有人站在門口，等一下再關" : "")}", Color.Orange);
+            Log.Key(LogArea.Combat, $"[CWP 水密門] 進入戰鬥（敵人在船外）→ 關上 {closed} 扇艙間的門{(pending.Count > 0 ? $"，{pending.Count} 扇有人站在門口，等一下再關" : "")}", Color.LightBlue);
             Speech.Say(Speech.Anyone(c => Speech.IsJob(c, "captain") || Speech.IsJob(c, "securityofficer")), Talk.Alert, Topic.Doors,
                 "戰鬥警報！水密門關閉，過門記得隨手關。", "cwpbattledoors", 120f, crew: true);
         }
