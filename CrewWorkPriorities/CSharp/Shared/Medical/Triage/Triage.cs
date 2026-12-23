@@ -126,8 +126,11 @@ namespace CrewWorkPriorities
         /// Down, badly hurt, bleeding hard, about to pass out, or critical by Neurotrauma's signs (not while paused in a
         /// stasis bag).
         /// </summary>
-        internal static bool Critical(Character c) =>
-            !Held(c) && (c.IsIncapacitated || c.Bleeding > HeavyBleeding || AIObjectiveRescueAll.GetVitalityFactor(c) < Patients.CriticalVitality || Urgent(c) || VitalsOf(c).Critical);
+        internal static bool Critical(Character c) => !Held(c) && (c.Bleeding > HeavyBleeding || CriticalBesidesBleeding(c));
+
+        /// <summary>2.26.1: critical by more than bleeding hard: a dressing alone doesn't answer it (<see cref="SelfAid"/>: only then a painkiller).</summary>
+        internal static bool CriticalBesidesBleeding(Character c) =>
+            !Held(c) && (c.IsIncapacitated || AIObjectiveRescueAll.GetVitalityFactor(c) < Patients.CriticalVitality || Urgent(c) || VitalsOf(c).Critical);
 
         /// <summary>
         /// Who first: the smaller number. Dying: the seconds left. Then passing out, then the rest by their vitality now.

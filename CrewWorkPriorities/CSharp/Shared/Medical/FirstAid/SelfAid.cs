@@ -1,5 +1,6 @@
 using Barotrauma;
 using Microsoft.Xna.Framework;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -12,6 +13,8 @@ namespace CrewWorkPriorities
     /// vanilla picks treatments (predicted effects included, so no overdosing). It never goes looking for items.
     /// A bot running out of air (no air to breathe and oxygen at or below 50%) uses oxygen medicine such as liquid
     /// oxygenite to buy time, at most every <see cref="HypoxiaInterval"/> seconds.
+    /// 2.26.1: bleeding hard, it stops the bleeding first; one that is critical by nothing else takes no opiate (in play a miner at 87 %
+    /// with a cut took morphine, and the bandage 18 s later, by then with an overdose of 9).
     /// </summary>
     internal static partial class SelfAid
     {
@@ -41,8 +44,11 @@ namespace CrewWorkPriorities
 
             if (nextUse.Count > 256) { nextUse.Clear(); }
             nextUse[character] = now + Interval;
+            Item item = null;
+            Limb limb = null;
+            if (character.Bleeding > Triage.HeavyBleeding) { item = PickTreatment(character, a => a.Prefab.AfflictionType == AfflictionPrefab.BleedingType, opiates: false, out limb); }
             // Only short of air: only oxygen medicine (the others score below zero against hypoxia).
-            var item = PickTreatment(character, critical ? null : hypoxia, out Limb limb);
+            item ??= PickTreatment(character, a => critical || a == hypoxia, opiates: !critical || Triage.CriticalBesidesBleeding(character), out limb);
             if (item == null) { return; }
             if (!critical) { nextUse[character] = now + HypoxiaInterval; }
             string name = item.Name;
@@ -54,8 +60,8 @@ namespace CrewWorkPriorities
             Speech.Say(character, Talk.Report, Topic.SelfAid, critical ? $"我傷得很重，先用{name}自救！" : $"快沒氧氣了，先用{name}撐一下！", "cwpselfaid", 30f, fresh: true);
         }
 
-        /// <summary>Mirrors AIObjectiveRescue.GiveTreatment, restricted to the bot's own inventory (and to one affliction if given).</summary>
-        private static Item PickTreatment(Character character, Affliction only, out Limb limb)
+        /// <summary>Mirrors AIObjectiveRescue.GiveTreatment, restricted to the bot's own inventory, to the afflictions asked for and, without <paramref name="opiates"/>, to what is none.</summary>
+        private static Item PickTreatment(Character character, Func<Affliction, bool> treats, bool opiates, out Limb limb)
         {
             limb = null;
             Item best = null;
@@ -63,13 +69,13 @@ namespace CrewWorkPriorities
             var health = character.CharacterHealth;
             foreach (var affliction in AIObjectiveRescue.GetSortedAfflictions(character, excludeBuffs: true))
             {
-                if (only != null && affliction != only) { continue; }
+                if (!treats(affliction)) { continue; }
                 var afflictionLimb = health.GetAfflictionLimb(affliction);
                 health.GetSuitableTreatments(suitabilities, character, afflictionLimb,
                     ignoreHiddenAfflictions: false, checkTreatmentThreshold: true, checkTreatmentSuggestionThreshold: false, predictFutureDuration: 10f);
                 foreach (var pair in suitabilities)
                 {
-                    if (pair.Value <= 0f) { continue; }
+                    if (pair.Value <= 0f || (!opiates && FirstAidRules.IsOpiate(pair.Key))) { continue; }
                     var item = AIObjectiveRescue.FindMedicalItem(character.Inventory, pair.Key);
                     if (item == null) { continue; }
                     float total = pair.Value * affliction.Prefab.GetTreatmentSuitability(item);
