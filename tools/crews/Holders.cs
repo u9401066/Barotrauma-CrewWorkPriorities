@@ -12,7 +12,7 @@ namespace CwpCrews
     /// the old round's object, so both must live equally long. An object is followed from where the field is asked:
     ///   "settings.extra = rows", rows.Add(claims), and a method that does that with what it is handed;
     ///   "Hauled = claims.Contains": the delegate holds the object it is called on;
-    ///   "var list = hauls; Register(() => list.Count)": the lambda holds what it caught.
+    ///   "var list = hauls; Register(() => list.Count)": the lambda (or a local function) holds what it caught.
     /// Who only uses it on the spot holds nothing (list.Any(claims.Contains)), and neither does a lambda that names the field: it asks
     /// each time. Not followed: what a method gives back, and the things that stand in a list.
     /// </summary>
@@ -88,7 +88,7 @@ namespace CwpCrews
             _ => null,
         };
 
-        /// <summary>Who keeps what a local or a parameter holds: any use of it, and any lambda that caught it.</summary>
+        /// <summary>Who keeps what a local or a parameter holds: any use of it, and any lambda or local function that caught it.</summary>
         private (string By, SyntaxNode At, bool Beyond)? Kept(ISymbol name)
         {
             name = name.OriginalDefinition;
@@ -102,6 +102,8 @@ namespace CwpCrews
                 {
                     var caught = use.Ancestors().TakeWhile(x => x != code).OfType<AnonymousFunctionExpressionSyntax>().LastOrDefault(l => !name.DeclaringSyntaxReferences.Any(r => l.Span.Contains(r.Span)));
                     var by = Fate(caught ?? (ExpressionSyntax)use);
+                    // Caught by a local function: whoever is given that one has it.
+                    if (by?.Beyond != true && use.Ancestors().TakeWhile(x => x != code).OfType<LocalFunctionStatementSyntax>().LastOrDefault(l => !name.DeclaringSyntaxReferences.Any(r => l.Span.Contains(r.Span))) is { } function) { by = Kept(model.GetDeclaredSymbol(function)) ?? by; }
                     if (by?.Beyond == true) { return by; }
                     found ??= by;
                 }
