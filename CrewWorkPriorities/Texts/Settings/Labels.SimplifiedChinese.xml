@@ -753,6 +753,8 @@
   <cwp.setting.floorsweep.enabled.desc>地上的东西捡起来收好。</cwp.setting.floorsweep.enabled.desc>
   <cwp.setting.floorsweep.priority>优先级</cwp.setting.floorsweep.priority>
   <cwp.setting.floorsweep.settle>放多久才算（秒）</cwp.setting.floorsweep.settle>
+  <cwp.setting.floorsweep.vanillawaits>原版收拾也照规矩</cwp.setting.floorsweep.vanillawaits>
+  <cwp.setting.floorsweep.vanillawaits.desc>战斗时没人收东西；刚放下的、别人正在收的也不碰。关掉＝照原版。</cwp.setting.floorsweep.vanillawaits.desc>
   <cwp.setting.storage.enabled>启用</cwp.setting.storage.enabled>
   <cwp.setting.storage.enabled.desc>东西收进该区的柜子。</cwp.setting.storage.enabled.desc>
   <cwp.setting.storage.reshelve>归位</cwp.setting.storage.reshelve>

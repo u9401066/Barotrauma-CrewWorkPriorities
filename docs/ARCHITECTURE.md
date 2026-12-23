@@ -1037,6 +1037,14 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
 - **Home facts.** `HomeFacts` holds the Home & Harbor machine types and pest tag that its adapter declares
   (`Integrations/HomeAndHarbor`); the home code asks it and names nothing of the mod (R26 = 0).
 
+### Tidying after the round of 12-23 (2.26.0)
+
+- **The game's own tidying keeps our rules** (`FloorSweep.Vanilla.cs`, `<FloorSweep vanillawaits>`). `AIObjectiveCleanupItems`, and what
+  an idle bot picks up in its room, pause while `ShipGate.Chores` is shut (a fight, boarders, damage control) and leave alone what has
+  lain there for less than `settle`, what a player had in hand since then, and what another bot or the sweep's run is putting away. Asked
+  in vanilla's target filter, and every 2 s of the attempts under way, because the loop keeps a target it knows (R166). An order to
+  clean up goes by none of it.
+
 ## One owner per device (2.22.8)
 
 The fire team, the doors, the reactor, the starved loads and the breaches each got one owner granted by the work board;
@@ -1312,8 +1320,9 @@ flowchart LR
 - **What to buy** is read from the content (`HomeCatalog`, filled by the Home & Harbor adapter): `PowerBook.Cheapest` picks the
   cheapest set of sources that covers the shortage from those whose research is done, else names the research. Without a
   catalog only the shortage and what could be switched off are said.
-- **A granted chore is not starved by tidying.** At home, vanilla's cleanup of a bot that holds a board chore (a `Job` lease) is
-  capped one below that chore (`HomeLoop.CleanupCap`; until 2.22.10.2 only Deliver and Restock leases had it). An empty
+- **A granted chore is not starved by tidying.** Vanilla's cleanup of a bot that holds a board chore (a `Job` lease) is
+  capped one below that chore (`HomeLoop.CleanupCap`; until 2.22.10.2 only Deliver and Restock leases had it, at sea none before
+  2.26.0). An empty
   generator that starves important loads is refuelled at priority 45 or more; the swap's 150 s count only the seconds
   worked at it, and a holder pulled away for 30 s (10 s for life support) hands it on.
 

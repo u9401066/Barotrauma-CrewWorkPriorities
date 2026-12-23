@@ -4326,8 +4326,10 @@
          記錄看「[CWP 掃描器]」，cwp_status 的「健康掃描器：…備用 有電 n/m」 -->
   <Scanner enabled="true" priority="21" helmet="true" wait="90" spares="true" below="80" players="true" />
   <!-- 地板巡查：平時有空的 bot 把地上放了 settle 秒以上的東西（原版清理不收的模組物品、行李袋裡的東西）收進櫃子
-       （2.20.7：自己走去 <Storage> 指定的櫃子，不再交給原版；沒有櫃子放得下的那一種東西整批等，不是一件一件試） -->
-  <FloorSweep enabled="true" priority="35" settle="20" />
+       （2.20.7：自己走去 <Storage> 指定的櫃子，不再交給原版；沒有櫃子放得下的那一種東西整批等，不是一件一件試）
+       vanillawaits（2.26.0，12-23 遊戲紀錄：72 次原版收拾有 38 次在戰鬥中，玩家剛放下的水下推進器一秒後就被拿走）：原版的「整理物品」和閒著時順手撿的，
+         跟船員自己的雜務守一樣的規矩：戰鬥、有人登艦、損管時先停；放下不到 settle 秒的、別人正在收的不碰。你下令的整理照做。false＝照原版 -->
+  <FloorSweep enabled="true" priority="35" settle="20" vanillawaits="true" />
   <!-- 常備武器：平時每個有 <Arm> 的人（順位 maxrank 以內）身上帶一把武器（放背包格，照彈藥齊備度挑），ammo = 備幾份彈藥；
        武器不夠時順位前面的先拿；收納不會收走它，登艦時配發的那把留著當常備武器
        lock（2.20.7）：鎖定一把，只在不見了、壞了、沒彈藥，或另一把連續兩次高出 margin% 時才換；其他武器收回櫃子（false = 2.20.6）

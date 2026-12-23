@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-768 keys: Feature 320, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
+769 keys: Feature 321, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -675,6 +675,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<FloorSweep enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 地板巡查：平時有空的 bot 把地上放了 settle 秒以上的東西（原版清理不收的模組物品、行李袋裡的東西）收進櫃子 （2.20.7：自己走去 &lt;Storage&gt; 指定的櫃子，不再交給原版 |
 | `<FloorSweep priority>` | Value | 35 | 1–? | now / 立即 | Priority | 優先度 |  |
 | `<FloorSweep settle>` | Value | 20 | 0–600 | now / 立即 | Settle (s) | 放多久才算（秒） |  |
+| `<FloorSweep vanillawaits>` | Feature | true |  | now / 立即 | The game's tidying keeps our rules | 原版收拾也照規矩 | vanillawaits（2.26.0，12-23 遊戲紀錄：72 次原版收拾有 38 次在戰鬥中，玩家剛放下的水下推進器一秒後就被拿走）：原版的「整理物品」和閒著時順手撿的， 跟船員自己的雜務守一樣的規矩：戰鬥、有人登艦、損管時先停 |
 | `<Storage enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 分區收納：櫃子依位置分區（醫療/工作檯/工程/主控/出入口/軍械/貨艙），收東西放進該區 |
 | `<Storage reshelve>` | Feature | true |  | now / 立即 | Reshelve | 歸位 | reshelve：平時把放錯區的搬回去 （2.20.7）homes：每類東西一個主櫃，收東西、歸位、騰位都問同一個判斷（false = 2.20.6 的選法） |
 | `<Storage reshelvepriority>` | Value | 12 | 1–? | now / 立即 | Reshelve priority | 歸位的優先度 |  |

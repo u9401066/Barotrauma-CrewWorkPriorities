@@ -753,6 +753,8 @@
   <cwp.setting.floorsweep.enabled.desc>Items left on the floor are picked up and stored.</cwp.setting.floorsweep.enabled.desc>
   <cwp.setting.floorsweep.priority>Priority</cwp.setting.floorsweep.priority>
   <cwp.setting.floorsweep.settle>Settle (s)</cwp.setting.floorsweep.settle>
+  <cwp.setting.floorsweep.vanillawaits>The game's tidying keeps our rules</cwp.setting.floorsweep.vanillawaits>
+  <cwp.setting.floorsweep.vanillawaits.desc>In a fight nobody tidies up, and what was just put down or is being fetched by someone else stays where it is. Off: the game's own way.</cwp.setting.floorsweep.vanillawaits.desc>
   <cwp.setting.storage.enabled>Enabled</cwp.setting.storage.enabled>
   <cwp.setting.storage.enabled.desc>Items go to the cabinets of their zone.</cwp.setting.storage.enabled.desc>
   <cwp.setting.storage.reshelve>Reshelve</cwp.setting.storage.reshelve>

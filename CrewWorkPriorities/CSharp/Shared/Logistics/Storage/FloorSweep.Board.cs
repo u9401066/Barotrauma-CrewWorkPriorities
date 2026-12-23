@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
                     FillCarried();
                 }
                 // 2.23.1: not while somebody else is putting it away, nor when no bot of ours may open a cabinet with room for it.
-                if (carriedNow.Contains(item) || !Storage.AnyoneMayPut(item, now)) { continue; }
+                if (carriedNow.ContainsKey(item) || !Storage.AnyoneMayPut(item, now)) { continue; }
                 var s = StateOf(item);
                 var hull = item.CurrentHull ?? item.Container?.CurrentHull;
                 s.Job.Offer = BoardJobs.ChoreOffer(item.ID, Source, s.Label, "FloorSweep", Settings.Priority, WorkClass.Chore, hull);
@@ -83,8 +83,8 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>What some bot is putting away now (<see cref="FillCarried"/>; reused).</summary>
-        private static HashSet<Item> carriedNow => Mine.carriedNow;
+        /// <summary>What some bot is putting away now, and who (<see cref="FillCarried"/>; reused).</summary>
+        private static Dictionary<Item, Character> carriedNow => Mine.carriedNow;
 
         /// <summary>
         /// What some bot is putting away now: a move or tidying trip on its list, and the attempt it is on. Not what vanilla's
@@ -95,19 +95,20 @@ namespace CrewWorkPriorities
         private static void FillCarried()
         {
             carriedNow.Clear();
+            carriedAt = GameClock.Now;
             foreach (var c in Character.CharacterList)
             {
                 if (c.Removed || c.IsDead || c.AIController is not HumanAIController ai) { continue; }
-                foreach (var o in ai.ObjectiveManager.Objectives) { AddCarried(o); }
-                for (var o = ai.ObjectiveManager.CurrentObjective; o != null; o = o.CurrentSubObjective) { AddCarried(o); }
+                foreach (var o in ai.ObjectiveManager.Objectives) { AddCarried(o, c); }
+                for (var o = ai.ObjectiveManager.CurrentObjective; o != null; o = o.CurrentSubObjective) { AddCarried(o, c); }
             }
         }
 
-        /// <summary>The item this one objective puts away, if it is one that does.</summary>
-        private static void AddCarried(AIObjective o)
+        /// <summary>The item this one objective of the bot's puts away, if it is one that does (two bots on one thing: the first counts).</summary>
+        private static void AddCarried(AIObjective o, Character bot)
         {
-            if (o is AIObjectiveCleanupItem cleanup && cleanup.item != null) { carriedNow.Add(cleanup.item); }
-            else if (o is AIObjectiveMoveItem move && move.TargetItem != null) { carriedNow.Add(move.TargetItem); }
+            if (o is AIObjectiveCleanupItem cleanup && cleanup.item != null) { carriedNow.TryAdd(cleanup.item, bot); }
+            else if (o is AIObjectiveMoveItem move && move.TargetItem != null) { carriedNow.TryAdd(move.TargetItem, bot); }
         }
 
         /// <summary>The board key of an item's sweep.</summary>

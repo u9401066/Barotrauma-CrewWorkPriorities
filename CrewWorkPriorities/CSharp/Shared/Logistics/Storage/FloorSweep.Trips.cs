@@ -62,7 +62,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Vanilla's cleanup keeps an attempt it already started after its target turns invalid (the loop's IsValidTarget,
         /// Ref R166): every <see cref="KeepGuardEvery"/> s a managed bot's running attempt on a <see cref="Kept"/> item not yet
-        /// picked up is stopped (one picked up is the carry ledger's: it keeps an operation's tool, CarryLedger.KeptBy).
+        /// picked up is stopped (one picked up is the carry ledger's: it keeps an operation's tool, CarryLedger.KeptBy). 2.26.0: also
+        /// one on what our own chores would leave alone now (<see cref="StopsFor"/>).
         /// </summary>
         private static void GuardKept(double now)
         {
@@ -74,9 +75,13 @@ namespace CrewWorkPriorities
                 {
                     if (o is not AIObjectiveCleanupItem attempt) { continue; }
                     var item = attempt.item;
-                    if (attempt.Abandon || attempt.IsCompleted || item == null || item.GetRootInventoryOwner() is Character || !Kept(item)) { break; }
+                    if (attempt.Abandon || attempt.IsCompleted || item == null || item.GetRootInventoryOwner() is Character) { break; }
+                    bool kept = Kept(item);
+                    string why = kept ? KeptWords(item) : StopsFor(ai.ObjectiveManager, attempt, c, now);
+                    if (why == null) { break; }
+                    attempts.Remove(attempt); // stopped by us: no spin of vanilla's (FloorSweep.Harbor.cs)
                     attempt.Abandon = true;
-                    Log.Key(LogArea.Logistics, $"[CWP 地板] {c.Name} 不收 {item.Name}（{KeptWords(item)}）：停下原版的收拾", Color.Orange);
+                    Log.As(kept ? LogLevel.Key : LogLevel.Detail, LogArea.Logistics, $"[CWP 地板] {c.Name} 不收 {item.Name}（{why}）：停下原版的收拾", Color.Orange);
                     break;
                 }
             }
