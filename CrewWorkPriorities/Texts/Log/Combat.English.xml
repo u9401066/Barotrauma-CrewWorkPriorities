@@ -66,8 +66,8 @@
   <cwplog.e02689ef>has no usable ammo aboard</cwplog.e02689ef>
   <!-- Combat/Armory/Sidearm.Tier.cs -->
   <cwplog.1bbefeca>the other [0] are all in cabinets nobody can open</cwplog.1bbefeca>
-  <cwplog.79475372>no spare pistol aboard</cwplog.79475372>
   <cwplog.c2e55bef>[0] should carry a pistol in peace, but [1] → keeps [2] for now ([3])</cwplog.c2e55bef>
+  <cwplog.cbdcd929>no spare pistol aboard with enough rounds</cwplog.cbdcd929>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
   <cwplog.b446dea8>[0] didn't get [1] (no way through, or taken) → looking for another</cwplog.b446dea8>
   <!-- Combat/Boarding/BattleDoors.cs -->

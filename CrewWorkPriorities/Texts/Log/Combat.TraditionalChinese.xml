@@ -66,8 +66,8 @@
   <cwplog.e02689ef>船上沒有能用的彈藥</cwplog.e02689ef>
   <!-- Combat/Armory/Sidearm.Tier.cs -->
   <cwplog.1bbefeca>剩下的 [0] 把都在打不開的櫃子裡</cwplog.1bbefeca>
-  <cwplog.79475372>船上沒有空著的手槍</cwplog.79475372>
   <cwplog.c2e55bef>[0] 平時該帶手槍，但[1] → 先留著 [2]（[3]）</cwplog.c2e55bef>
+  <cwplog.cbdcd929>船上沒有空著、子彈又夠的手槍</cwplog.cbdcd929>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
   <cwplog.b446dea8>[0] 沒拿到 [1]（路線不通或被拿走）→ 先找別把</cwplog.b446dea8>
   <!-- Combat/Boarding/BattleDoors.cs -->

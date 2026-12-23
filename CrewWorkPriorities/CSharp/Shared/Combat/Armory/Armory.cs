@@ -84,8 +84,9 @@ namespace CrewWorkPriorities
         /// <summary>2.21.3 review fix 2: the armory would issue to this bot (it is on, and the bot has no player order: Distribute skips those).</summary>
         internal static bool WouldIssueTo(Character bot) => Settings.Enabled && !Escort.HasActiveOrders(ManagerOf(bot));
 
-        /// <summary>2.21.3 review fix 2: the weapon is already promised to a bot (pending or being handed over).</summary>
-        internal static bool Promised(Item weapon) => weapon != null && (pending.Values.Any(p => p.Weapon == weapon) || handovers.Values.Any(h => h.Weapon == weapon));
+        /// <summary>2.21.3 review fix 2: the weapon is already promised to a bot (pending or being handed over), other than <paramref name="but"/>.</summary>
+        internal static bool Promised(Item weapon, Character but = null) => weapon != null &&
+            (pending.Any(p => p.Key != but && p.Value.Weapon == weapon) || handovers.Any(h => h.Key != but && h.Value.Weapon == weapon));
         private static Dictionary<(Character, Item), double> failed => Mine.failed;
         private static Dictionary<Character, AmmoState> ammo => Mine.ammo;
         private static Dictionary<Character, string> shortfalls => Mine.shortfalls;
@@ -159,9 +160,10 @@ namespace CrewWorkPriorities
                     failed[(bot, p.Weapon)] = now + FailCooldown;
                     Log.Line($"[CWP] {bot.Name} 沒拿到 {p.Weapon.Name}（路線不通或被上鎖？），改找其他武器", Color.Orange);
                 }
-                else
+                else if (Drawing && !Cleared)
                 {
-                    // Taken off the queue by something more urgent (suiting up for the flood): not the weapon's fault.
+                    // Taken off the queue by something more urgent (suiting up for the flood): not the weapon's fault. Called off because
+                    // the enemy is gone or the alarm is over: nothing is handed out later, and the trip's own end says why.
                     Log.Line($"[CWP] {bot.Name} 領 {p.Weapon.Name} 被更急的事打斷 → 稍後重新配發", Color.LightBlue);
                 }
             }

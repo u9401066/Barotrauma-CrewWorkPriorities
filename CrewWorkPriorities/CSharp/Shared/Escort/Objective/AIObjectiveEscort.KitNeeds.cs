@@ -104,14 +104,22 @@ namespace CrewWorkPriorities
         private bool IsSpareTank(Item i) =>
             i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= SpareTankMin && (i.Container == null || i.Container.HasTag("mobilecontainer".ToIdentifier()));
 
-        /// <summary>B14 (2.26.0): the weapons other escorts are out to fetch. On 12-23 two guards went for one rifle, and the second found it gone and lost 10 s.</summary>
+        /// <summary>
+        /// B14 (2.26.0): the weapons other escorts are out to fetch. On 12-23 two guards went for one rifle, and the second found it gone and
+        /// lost 10 s. One that left without it, or couldn't get at it and waits, holds it back from nobody.
+        /// </summary>
         private HashSet<Item> SpokenFor()
         {
             var taken = new HashSet<Item>();
+            double now = GameClock.Now;
             foreach (var c in Character.CharacterList)
             {
-                if (c == character || !Config.IsManagedBot(c) || Escort.Of(c) is not AIObjectiveEscort other || other.Abandon) { continue; }
-                foreach (var need in other.lastNeeds) { if (need.Specific != null && need.Have() < need.Count) { taken.Add(need.Specific); } }
+                if (c == character || !Config.IsManagedBot(c) || Escort.Of(c) is not AIObjectiveEscort other || other.Abandon || Escort.IsAway(c)) { continue; }
+                foreach (var need in other.lastNeeds)
+                {
+                    if (need.Specific == null || need.Have() >= need.Count || (other.kitBackoff.TryGetValue(need.Key, out var wait) && now < wait.NextTry)) { continue; }
+                    taken.Add(need.Specific);
+                }
             }
             return taken;
         }
@@ -144,7 +152,8 @@ namespace CrewWorkPriorities
             var spoken = SpokenFor();
             foreach (var item in Item.ItemList)
             {
-                if (!Armory.IsLoose(item) || Armory.IsIssued(item) || spoken.Contains(item) || Armory.Promised(item) || Sidearm.Reserved(item)) { continue; }
+                // Promised to somebody else: the one this bot was just fetching when it was sent out is still its own.
+                if (!Armory.IsLoose(item) || Armory.IsIssued(item) || spoken.Contains(item) || Armory.Promised(item, character) || Sidearm.Reserved(item, character)) { continue; }
                 var info = Weapons.Get(item);
                 // Empty with nothing to feed it within reach: not worth taking out.
                 float score = Armory.DrawScore(character, item, held, WeaponScore(item, info), threshold - heldScore, Auto);

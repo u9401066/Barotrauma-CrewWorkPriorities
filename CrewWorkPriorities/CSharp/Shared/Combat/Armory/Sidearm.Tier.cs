@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
         private static void NoteNoPistol(Character bot, Item held, int locked)
         {
             if (!Tiers || !noPistol.Add(bot)) { return; }
-            Log.Key(LogArea.Combat, $"[CWP 常備] {bot.Name} 平時該帶手槍，但{(locked > 0 ? $"剩下的 {locked} 把都在打不開的櫃子裡" : "船上沒有空著的手槍")} → 先留著 {held.Name}（{Weapons.TierWord(Weapons.Get(held).Tier)}）");
+            Log.Key(LogArea.Combat, $"[CWP 常備] {bot.Name} 平時該帶手槍，但{(locked > 0 ? $"剩下的 {locked} 把都在打不開的櫃子裡" : "船上沒有空著、子彈又夠的手槍")} → 先留著 {held.Name}（{Weapons.TierWord(Weapons.Get(held).Tier)}）");
         }
 
         /// <summary>For the status line: pistols worn, and what heavy weapons are drawn for.</summary>

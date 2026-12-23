@@ -42,15 +42,15 @@ namespace CrewWorkPriorities
             if (handWants.TryGetValue(bot, out var hand) && hand.Job != null) { hand.Job.State = null; }
         }
 
-        /// <summary>Another trip under way fetches this weapon.</summary>
-        internal static bool Reserved(Item item) => Reserved(ownWants, item) || Reserved(handWants, item);
+        /// <summary>Another trip under way fetches this weapon (not one for <paramref name="but"/>).</summary>
+        internal static bool Reserved(Item item, Character but = null) => Reserved(ownWants, item, but) || Reserved(handWants, item, but);
 
-        /// <summary><see cref="Reserved(Item)"/> in one wants table.</summary>
-        private static bool Reserved(Dictionary<Character, Want> table, Item item)
+        /// <summary><see cref="Reserved(Item, Character)"/> in one wants table.</summary>
+        private static bool Reserved(Dictionary<Character, Want> table, Item item, Character but)
         {
             foreach (var w in table.Values)
             {
-                if (w.Job?.State is Job j && j.Gun == item) { return true; }
+                if (w.Bot != but && w.Job?.State is Job j && j.Gun == item) { return true; }
             }
             return false;
         }
