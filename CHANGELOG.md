@@ -31,9 +31,9 @@ assigning them. Your orders always win. Since 2.22.9, **switching a feature off 
 ### The switches that remain
 
 The full list with defaults, ranges and notes is [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md). At
-2.25.2: 320 Feature switches (false = vanilla, or for a later refinement the version before it), 381 values, 17 operations settings
+2.26.0: 320 Feature switches (false = vanilla, or for a later refinement the version before it), 382 values, 18 operations settings
 and **48 kept restore switches** on the tab 進階（暫留，2.23 決定）, whose false branch still runs the 2.22.8 behaviour. They were kept
-because the owner had not played a round on 2.22.8 or 2.22.9 (D-10.1); 2.23.0 and 2.25.2 removed none, they are still undecided. Five former restore switches
+because the owner had not played a round on 2.22.8 or 2.22.9 (D-10.1); 2.23.0, 2.25.2 and 2.26.0 removed none, they are still undecided. Five former restore switches
 became Features in 2.22.10 (D-10.2): `<HomeFixes stationadvice endtags widthfold stationpatient>` and
 `<CombatFixes armoryammo>`. New in 2.22.10: `<Departure recall="true" recallwait="90">` and `<BoardFixes dockscope="true">`.
 New in 2.22.10.1: four Features, `<CareFixes bringacross wearoff roundclock holdround>` (all true).
@@ -45,6 +45,7 @@ New in 2.25.2: 21 Features, `<CombatFixes fightback laneplayers>`, `<Partners me
 `<Surgery carryplayers>`, `<Teamwork ashore>`, `<Speech perplayer>`, `<StockFixes assign armorykey>`, `<Sites mend offisland>`,
 `<SelfRescue routes>`, `<Doorways idlespread>`, `<BoardFixes idlewalk>`, `<HomeFixes outposthands>` (true) and `<Sidearm guards>`
 (false); the values `<Sidearm peace heavyfor>`, `<StockFixes seakeep>`, `<Partners gap>`; and `<RuntimeFixes modsettings>`.
+New in 2.26.0: the value `<Board livecheck>` and `<RuntimeFixes warmup>`, no Feature.
 
 ### The commands that matter
 
@@ -72,6 +73,7 @@ New in 2.25.2: 21 Features, `<CombatFixes fightback laneplayers>`, `<Partners me
 | 2.21.0 one language for every bot line (`<Speech language>`) | 2.25.2: each player's own language (`<Speech perplayer>`, `!lang`) |
 | 2.9.0 everybody carries the best weapon in peace | 2.25.2: a pistol; heavy weapons wait in the armory (`<Sidearm peace>`) |
 | Fixed shares of guns and repairs under fire (`<Gunnery repairshare crisisshare>`) | 2.25.2: a forecast splits the hands (`<CombatFixes fightback>`) |
+| 2.21.0 the self-check by itself about 60 s into every round | 2.26.0: at the round's end only (`<Board livecheck>`) |
 
 ### Removed settings
 
@@ -103,6 +105,79 @@ Dropped from the retire table in 2.22.10 (D-10.23): the twelve `<CombatFixes>` k
 patches in 2.22.2 (meleeassist, assistrange, meleestick, callback, callbackhurt, standoff, standoffrange, backoff, flank,
 flanktime, retarget, holdsee) and `<Dispatch enabled>`. An old file that still names one gets the generic
 unknown-attribute warning, one line per key per load.
+
+## [2.26.0] - 2026-12-23
+
+The same crew, lighter to run. This version changes how CWP works inside, not what the crew does: the game should stop less, and CWP has
+less to do every second. What the crew remembers of a round is kept in a new way, so that a second crew (an enemy's, or the other PvP
+team's) can have its own later.
+
+**Tested: never run in game.** What was done instead is under [What was not tested](#what-was-not-tested). Back up your save before the first round.
+
+### What you notice
+
+- **The short freeze about a minute into every round should be gone.** It was CWP checking itself: on 12-22 the game stood still for
+  1.4 seconds in the first round and about a quarter of a second in the others. The check now runs when the round ends, where it already
+  ran a second time. `cwp_board check` still runs it whenever you like.
+- **The first round of an evening should stutter less.** The game compiles each part of a mod the first time it is used, in the middle of
+  play. CWP now does that in the background once all mods are loaded, on the server or in single player: while you are still in the lobby, and
+  while the round loads. F3 says `[CWP] 預先編譯：…` when it is done.
+- **Less work all the time.** Counting supplies, finding a place for things, looking for unpowered machines and spare parts ask each kind of
+  item once instead of every item every time.
+- **A new round starts with new memory.** Until now the old round's was cleared by hand, value by value, and a forgotten one could follow you
+  into the next round. One such leftover is fixed with it: a stretcher job of the last round was closed once more in the next.
+- **Everything else is meant to be as in 2.25.2:** what the crew does, says and decides. Your settings carry over.
+
+### Two new settings
+
+Best left alone:
+
+- **Automatic self-check** (tab Work board, `<Board livecheck>`): when it runs by itself. `end` (as shipped): when the round ends. `spread`: also from about a minute in, a
+  part at a time. `start`: all at once after a minute, as before.
+- **Prepare CWP before the round** (tab Comms, `<RuntimeFixes warmup>`): on as shipped. Off: as before.
+
+### What to check first
+
+1. After loading: no red line that begins with `Crews.` under `[CWP 相容]`. One would mean that a feature is off because the game changed.
+2. The first minutes of the first round: no freeze at about a minute.
+3. The round's end: `[CWP 回合] 自檢：…失敗 0`.
+4. **A second round on the same evening.** Something odd that shows only there is what we want to hear about: please send the log.
+5. Another mod seems to have no effect on the bots? Type `cwp_compat`. It names small game methods that were changed after CWP had begun
+   to prepare; `<RuntimeFixes warmup="false">` is the way back.
+
+### What was not tested
+
+- **Nothing of 2.26.0 has been played.** How much smoother it feels, and whether anything behaves differently, only a round can show.
+- That the crew does the same was checked outside the game: the move of its memory by comparing the compiled code method by method
+  (15,271 of 15,280 are identical, the other nine were read), the new round's start by filling 3,022 values with nonsense and looking
+  which of them a new round still had (none), and the faster counts by letting the old and the new build answer the same made-up worlds.
+- All speed figures were measured outside the game too, on one computer with made-up stores. They say that the work became less, not how many
+  milliseconds your round will save.
+- Moving the crew's memory costs a little by itself, by estimate about a millisecond per second at most.
+
+### For modders
+
+- A mod that patches the game **while it loads** works as before. One that patches later (at the round's start, by a timer) may find that CWP
+  no longer sees its change in very small methods, because .NET has already built them into CWP's own. `cwp_compat` and the report at the first
+  round's start name these methods.
+- `[CWP RESULT]` keeps its fields and gets more after them: `frame_16`, `frame_lost`, `start_16`, `start_max`, `gc_ms`, `mb_s`, `jit_ms`,
+  `patch_avg`, `trace_avg`, `warm`. The log file has a time table, `[CWP 量測]`, every 10 minutes and at the round's end, and a slow frame says
+  whether it was CWP's work, compiling or the garbage collector.
+
+### For developers
+
+- The crew's state is no longer in static fields: 3,041 fields of 200 classes stand in 226 state objects (`Class.CrewState.cs`), written and
+  proven by a tool, `inspect.ps1 crews`. A round's start makes the round's objects anew instead of about 2,700 hand-written lines that set
+  them back. CWP130, the count of a crew's static fields, went from 3,041 to 0 and stays there. Why and how: [2.26-CREWS](docs/design/2.26-CREWS.md).
+- Not quite the same as before, on purpose: whether the ship is docked, the outpost, who gives care and the power count start a round at
+  their first values instead of the last round's, for up to a second, and a round too short for a self-check no longer reports the failures of
+  the round before.
+- Measured outside the game (.NET 8, one computer, 5,500 made-up items in 200 cabinets): the stock count took 5 to 10 ms and takes about 0.1; the look for
+  things to gather took 33 to 42 ms in one frame and takes 6 to 13, spread over about ten.
+- `inspect.ps1 sim` plays simulated evenings with the mod's own rules, to try other values of the board's numbers. Its first result: the
+  shipped ones stay. `tools/talk.py` measures how the crew talks in a played log.
+- Lint R42 counts the places that name the game's one main sub; the count only falls. The self-check of `CrossesHome` went with its rule:
+  vanilla never read the list it kept.
 
 ## [2.25.2] - 2026-12-23
 
