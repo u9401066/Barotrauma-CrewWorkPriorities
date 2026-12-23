@@ -231,7 +231,8 @@ namespace CrewWorkPriorities
                 Note($"[CWP 收納] {what}：{item.Name} → {Where(job.To)}（{Name(job.To.Zone)}）", Color.LightGreen, change: false);
                 return;
             }
-            if (!job.TimedOut && BoardJobs.Interrupted(cause))
+            // 2.26.0: somebody else has it (EndCause.Taken): no failure either, and nothing lies on the floor.
+            if (!job.TimedOut && (BoardJobs.Interrupted(cause) || cause == EndCause.Taken))
             {
                 skip[item] = now + InterruptHold;
                 Note($"[CWP 收納] {(job.Gather ? "集中" : "歸位")}被打斷：{job.Bot?.Name} / {item.Name}（{reason}）→ 之後再搬", Color.LightBlue, change: false);
@@ -251,7 +252,7 @@ namespace CrewWorkPriorities
                 job.To.Container?.Inventory?.CanBePut(item) == true)
             {
                 // Never got there although the cabinet still has room: no way to it for this bot.
-                MarkUnreachable(job.Bot, job.To.Item);
+                LeaveOut(job.Bot, job.To.Item, cause, job.HeldSince);
                 why = $"走不到 {Where(job.To)}，這個櫃子先不給 {job.Bot.Name} 用";
             }
             else if (job.To.Item.Removed || job.To.Container?.Inventory?.CanBePut(item) != true)

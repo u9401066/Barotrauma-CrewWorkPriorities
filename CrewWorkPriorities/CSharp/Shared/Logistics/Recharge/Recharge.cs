@@ -244,7 +244,8 @@ namespace CrewWorkPriorities
             }
             job = null;
             // 2.22.7: a board grant is let go (no longer the job, so its Ended finds nothing); a lease that ended already is not live.
-            if (current.Lease != null && current.Lease.Live) { Leases.Release(current.Lease, LeaseEnd.Released, "換電池換氧氣結束"); }
+            // 2.26.0: swapped is done (the round report counted it as snatched away).
+            if (current.Lease != null && current.Lease.Live) { Leases.Release(current.Lease, current.Objective.Swapped ? LeaseEnd.Done : LeaseEnd.Released, "換電池換氧氣結束"); }
             if (current.Objective.Swapped)
             {
                 swapped++;

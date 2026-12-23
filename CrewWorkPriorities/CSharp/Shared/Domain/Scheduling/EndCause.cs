@@ -49,7 +49,10 @@ namespace CrewWorkPriorities
         NoPlace,
         /// <summary>2.22.7 (C0, §3.7): an item kind kept failing (FloorSweep's prefab fails; Cooldowns.PrefabFails). Never a lease's end.</summary>
         PrefabFails,
-        /// <summary>2.22.7 (C0, §3.7): someone else took it first (Extinguishers; Cooldowns.Taken). Never a lease's end.</summary>
+        /// <summary>
+        /// 2.22.7 (C0, §3.7): someone else took it first (Extinguishers; Cooldowns.Taken). 2.26.0: also a lease's end, when somebody else
+        /// has the thing the holder was to carry (Actuator.Watch).
+        /// </summary>
         Taken,
         /// <summary>2.22.7 (C0, §3.7): a spare that doesn't fit or is spent (Refuel; Cooldowns.BadSpare). Never a lease's end.</summary>
         BadSpare,

@@ -106,9 +106,10 @@ namespace CrewWorkPriorities
                 return;
             }
             bool onBot = item.GetRootInventoryOwner() == bot;
-            if ((!s.TimedOut && BoardJobs.Interrupted(cause)) || !ShipMode.Gate(ShipGate.Chores))
+            if ((!s.TimedOut && (BoardJobs.Interrupted(cause) || cause == EndCause.Taken)) || !ShipMode.Gate(ShipGate.Chores))
             {
-                // Called away: no penalty; on the bot it is tidying's, on the floor it stays due.
+                // Called away, or somebody else has it (2.26.0: until then "couldn't be put away", three minutes' wait and a mark against
+                // the kind): no penalty; on the bot it is tidying's, on the floor it stays due.
                 Log.Detail(LogArea.Logistics, $"[CWP 地板] {bot.Name} 收{s.From}的 {item.Name} 被打斷（{why}）→ " + (onBot ? "還在身上，收納會再處理" : "之後再收"), Color.LightBlue);
                 return;
             }
@@ -116,7 +117,7 @@ namespace CrewWorkPriorities
             if (onBot && s.Target != null && Storage.Settings.Homes)
             {
                 // Picked up, not put in: the cabinet's fault, not the item's. Tidying puts it away (elsewhere).
-                Log.Key(LogArea.Logistics, $"[CWP 地板] {bot.Name} 沒收好 {item.Name}（還在身上，收納會再處理；{CabinetTrouble(bot, s.Target, item, s.StartGap)}）", Color.Orange);
+                Log.Key(LogArea.Logistics, $"[CWP 地板] {bot.Name} 沒收好 {item.Name}（還在身上，收納會再處理；{CabinetTrouble(bot, s, cause)}）", Color.Orange);
                 return;
             }
             Backoff(item, bot, now - s.Started < QuickFail, now, onBot, why);
@@ -193,18 +194,20 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Why the cabinet didn't take what the bot carried there: full or gone, or no way to it (then left out for that bot).
-        /// FIXPLAN-1218 S7-1 (&lt;StockFixes noplace&gt;): stopped far away but closer than the item lay (<paramref name="startGap"/>):
+        /// FIXPLAN-1218 S7-1 (&lt;StockFixes noplace&gt;): stopped far away but closer than the item lay (<see cref="Sweep.StartGap"/>):
         /// on its way, not lost, so the cabinet is not left out.
         /// </summary>
-        private static string CabinetTrouble(Character bot, Item target, Item item, float startGap)
+        private static string CabinetTrouble(Character bot, Sweep s, EndCause cause)
         {
+            Item target = s.Target, item = s.Item;
+            float startGap = s.StartGap;
             if (target.Removed || target.GetComponent<ItemContainer>()?.Inventory?.CanBePut(item) != true) { return $"{target.Name} 滿了或不見了"; }
             float gap = Vector2.Distance(bot.WorldPosition, target.WorldPosition);
             if (gap > AtCabinet && !Storage.GotNoCloser(bot, target, startGap))
             {
                 return $"還在路上（離 {target.Name} 從 {startGap / 100f:0} 公尺走到 {gap / 100f:0} 公尺），這個櫃子照樣可用";
             }
-            Storage.MarkUnreachable(bot, target);
+            Storage.LeaveOut(bot, target, cause, s.HeldSince);
             return gap > AtCabinet
                 ? $"走不到 {target.Name} @ {Storage.HullName(target.CurrentHull)}，這個櫃子先不給 {bot.Name} 用"
                 : $"到了 {target.Name} 卻放不進去，這個櫃子先不給 {bot.Name} 用";

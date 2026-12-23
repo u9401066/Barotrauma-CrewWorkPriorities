@@ -50,6 +50,8 @@ namespace CrewWorkPriorities
             public bool TimedOut;
             /// <summary>FIXPLAN-1218 S7-1: how far the cabinet was from the item when the run started (pixels).</summary>
             public float StartGap;
+            /// <summary>2.26.0: since when the bot has had the thing in hand (seen once a second; NaN: not yet).</summary>
+            public double HeldSince;
         }
 
         /// <summary>The jobs made so far by item id.</summary>
@@ -186,6 +188,7 @@ namespace CrewWorkPriorities
             s.Objective = objective;
             s.Started = now;
             s.TimedOut = false;
+            s.HeldSince = double.NaN;
             s.StartGap = Vector2.Distance(item.WorldPosition, target.WorldPosition);
             s.From = bag != null ? $"{bag.Name}裡" : $"地上（{Storage.HullName(item.CurrentHull)}）";
             Log.Detail(LogArea.Board, $"[CWP 雜務] 掃地 {bot.Name}（0 條命，雜務 {Settings.Priority:0} 點）：{s.From}的 {item.Name} → {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
@@ -197,6 +200,7 @@ namespace CrewWorkPriorities
         private static string AbortSweep(Sweep s)
         {
             if (s.Bot == null) { return null; }
+            if (double.IsNaN(s.HeldSince) && s.Item.GetRootInventoryOwner() == s.Bot) { s.HeldSince = GameClock.Now; }
             if (!s.Bot.IsBot || !WorldState.IsAvailable(s.Bot)) { return "人走不開"; }
             if (!ShipMode.Gate(ShipGate.Chores)) { return "不是平時了"; }
             if (GameClock.Now - s.Started >= JobTimeout)

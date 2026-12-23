@@ -167,11 +167,21 @@ namespace CrewWorkPriorities
                     SilentReplaced++;
                     Audit.Count("執行器", "被同類取代");
                 }
-                else if (end == TripEnd.Abandoned && info.Kind is GearKind.Stow or GearKind.Return or GearKind.Stock && !StoppedByActuator(objective))
+                else if (end == TripEnd.Abandoned && info.Kind is GearKind.Stow or GearKind.Return or GearKind.Stock && !StoppedByActuator(objective) && !InPlace(objective))
                 {
                     PlaceFailures++;
                     Audit.Count("執行器", "放置失敗");
                 }
+            }
+
+            /// <summary>
+            /// 2.26.0 (play 12-23: 14 counted, two of them rifles that hung in their cabinet): what the trip carried lies in a container
+            /// and on nobody, or somebody else has it: nothing failed to be put away.
+            /// </summary>
+            private static bool InPlace(AIObjective objective)
+            {
+                if (objective is not AIObjectiveMoveItem move || move.TargetItem is not Item thing || thing.Removed) { return false; }
+                return thing.GetRootInventoryOwner() is Character holder ? holder != move.character : thing.Container != null;
             }
 
             /// <summary>

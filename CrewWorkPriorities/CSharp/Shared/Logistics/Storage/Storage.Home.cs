@@ -45,6 +45,10 @@ namespace CrewWorkPriorities
         /// <summary>A cabinet a bot found no way to, left out for that bot for a while.</summary>
         private static Dictionary<(Character, Item), double> unreachable => Mine.unreachable;
         private const double UnreachableTime = 600.0;
+        /// <summary>2.26.0: ... or for this long, when vanilla gave up at once: no way it looked for, more likely a moment's trouble.</summary>
+        private const double UnreachableBrief = 45.0;
+        /// <summary>The bot was on its way with the thing for at least this long (s) before it gave up.</summary>
+        private const double WalkedFor = 2.0;
 
         /// <summary>
         /// The container <paramref name="item"/> belongs in, for <paramref name="bot"/> to put it into now; null: nowhere
@@ -65,14 +69,23 @@ namespace CrewWorkPriorities
         internal static string HomeReason(Item item) => item != null && reasons.TryGetValue(item, out var why) ? why : "";
 
         /// <summary>A bot found no way to this cabinet: it is left out of that bot's answers for 10 minutes.</summary>
-        internal static void MarkUnreachable(Character bot, Item cabinet)
+        internal static void MarkUnreachable(Character bot, Item cabinet, double seconds = UnreachableTime)
         {
             if (bot == null || cabinet == null) { return; }
             if (unreachable.Count > 256) { unreachable.Clear(); }
-            unreachable[(bot, cabinet)] = GameClock.Now + UnreachableTime;
+            unreachable[(bot, cabinet)] = GameClock.Now + seconds;
         }
 
-        /// <summary>This bot found no way to this cabinet (or machine) less than 10 minutes ago (<see cref="MarkUnreachable"/>).</summary>
+        /// <summary>
+        /// A trip with something in hand didn't get it into this cabinet: left out for that bot, for 10 minutes only when there was no
+        /// way (<paramref name="cause"/>) or the bot really walked (<paramref name="heldSince"/>: since when it had the thing; NaN: not
+        /// seen with it), else for 45 s. 2.26.0 (play 12-23: given up after a second and then avoided for ten minutes, while another
+        /// bot used the cabinet a minute later).
+        /// </summary>
+        internal static void LeaveOut(Character bot, Item cabinet, EndCause cause, double heldSince) =>
+            MarkUnreachable(bot, cabinet, cause == EndCause.Unreachable || GameClock.Now - heldSince > WalkedFor ? UnreachableTime : UnreachableBrief);
+
+        /// <summary>This bot found no way to this cabinet (or machine) a while ago (<see cref="MarkUnreachable"/>).</summary>
         internal static bool Unreachable(Character bot, Item cabinet) => unreachable.TryGetValue((bot, cabinet), out double until) && GameClock.Now < until;
 
         private static void Reason(Item item, string why)

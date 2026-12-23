@@ -1053,6 +1053,10 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   cabinet counts when any bot of ours opens it. "Sell or scrap?" is asked in port only.
 - **A box of ammunition stays in the fabricator until it has a place** (`AmmoStock.CollectMade`); a loader that needs one takes it from
   there (`Fetchable`). Only a full output is emptied all the same. A `StockMove` without a target that finds no place has failed.
+- **How a carry ended is said as it was.** Somebody else has the thing: `EndCause.Taken`, no failure of the holder's
+  (`Actuator.Watch.cs`). It lies in a container: no placing failure (`Executor.Trips.InPlace`). Vanilla gave it up: at which step, how far
+  from what. A cabinet is left out for that bot for ten minutes when there was no way to it or the bot really walked with the thing,
+  else for 45 s (`Storage.LeaveOut`).
 
 ## One owner per device (2.22.8)
 

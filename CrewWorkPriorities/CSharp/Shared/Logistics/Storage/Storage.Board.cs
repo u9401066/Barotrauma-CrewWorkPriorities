@@ -184,6 +184,7 @@ namespace CrewWorkPriorities
             m.Objective = objective;
             m.Started = now;
             m.TimedOut = false;
+            m.HeldSince = double.NaN;
             m.StartGap = Microsoft.Xna.Framework.Vector2.Distance(m.Item.WorldPosition, m.To.Item.WorldPosition);
             SayStart(bot, m);
             return act;
@@ -193,6 +194,7 @@ namespace CrewWorkPriorities
         private static string AbortMove(Move m)
         {
             if (m.Bot == null) { return null; }
+            if (double.IsNaN(m.HeldSince) && m.Item.GetRootInventoryOwner() == m.Bot) { m.HeldSince = GameClock.Now; }
             var manager = (m.Bot.AIController as HumanAIController)?.ObjectiveManager;
             bool running = manager != null && m.Bot.IsBot && WorldState.IsAvailable(m.Bot);
             if (running && GameClock.Now - m.Started < MoveTimeout) { return null; }
