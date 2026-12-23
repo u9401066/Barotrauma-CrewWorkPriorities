@@ -10,8 +10,16 @@
 
 ![示意動畫，不是遊戲畫面：工作上同一塊板，一件事一個人](workshop/preview.gif)
 
-**目錄：**[這是什麼](#這是什麼) · [需求與安裝](#需求與安裝) · [各系統的船員](#各系統的船員) · [工作板](#工作板) · [圖解](#圖解) ·
+**目錄：**[看起來像這樣](#看起來像這樣) · [這是什麼](#這是什麼) · [需求與安裝](#需求與安裝) · [各系統的船員](#各系統的船員) · [工作板](#工作板) · [圖解](#圖解) ·
 [設定](#設定) · [主控台指令](#主控台指令) · [怎麼看一回合](#怎麼看一回合) · [測試狀況](#測試狀況) · [開發](#開發)
+
+## 看起來像這樣
+
+![示意圖，不是遊戲畫面：爬行者來襲，對接艙口破了洞，旁邊沒有敵人之後一個人去焊，砲繼續打](docs/images/scenes/breach.gif)
+
+畫出來的「交戰中的破洞」。其他圖畫故事（示意圖，不是遊戲畫面）：[你在船外倒下的時候](docs/images/scenes/you-are-down.png) ·
+[你坐砲位的時候](docs/images/scenes/you-at-the-gun.png) · [你在加工台的時候](docs/images/scenes/you-at-the-fabricator.png) ·
+[斷了肋骨](docs/images/scenes/broken-ribs.png) · [真實回合重播](docs/images/scenes/replay.png)。
 
 ## 這是什麼
 
@@ -152,6 +160,8 @@ CWP 不改任何遊戲內容，模組的武器、藥品、裝備都依它們的�
   `<BoardFixes reactorowner>`。
 
 ### 醫療
+
+[![示意圖，不是遊戲畫面：兩個帶武器的人出來支援你，你倒下就帶你回船，先就地急救，路上安全了再送去病床](docs/images/scenes/you-are-down.png)](docs/images/scenes/you-are-down.png)
 
 - **bot 做什麼：**每個傷患一份救治計畫：下一步、誰去，沒人去時寫一個原因，也告訴在等的玩家。工作板挑誰治療、誰搬運；每條命
   都算 1，救治者的技能算成重試次數。CPR 和救命藥就地施救；只有一個人時，他繼續 CPR，另一個人去拿腎上腺素。手術的主刀和縫合
@@ -325,6 +335,10 @@ CWP 不改任何遊戲內容，模組的武器、藥品、裝備都依它們的�
 `[CWP 稽核]`，每行寫出是哪個機制動的手。自檢（`cwp_board check`，以及回合結束時自動跑一次）只印失敗和一行總結。回報一回合時
 請貼這些行。每個標籤屬於 `cwp_log` 的哪一區在 [docs/generated/F3-TAGS.md](docs/generated/F3-TAGS.md)，怎麼讀報告在
 [測試說明](docs/TESTING.zh-TW.md)。`python -I tools/digest.py <紀錄檔>` 會把長長的紀錄整理成每回合一段摘要。
+
+一份紀錄裡有什麼，畫出來就像這樣：2.25.2 實際玩的一回合裡的 160 秒，資料在 `tools/scenes/replay.tsv`。
+
+[![依真實回合的紀錄繪製，不是截圖：潛艇的房間、誰在哪裡做了什麼、時間軸上的八件事](docs/images/scenes/replay.png)](docs/images/scenes/replay.png)
 
 ## 測試狀況
 
