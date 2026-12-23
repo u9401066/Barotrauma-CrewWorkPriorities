@@ -19,6 +19,7 @@ namespace CrewWorkPriorities
         {
             "Docked it is far too idle: vanilla's own tidying (11 % of the bots' time on 12-22), hauling between boat and station (9 %) and standing by a",
             "  patient (7 %) aren't simulated. Say nothing about docked time from it.",
+            "At sea on a calm evening it is about ten points too idle: tidying, hauling and escorts again (some 10 % of the bots' time on 12-22).",
             "Grants and hand-overs were higher in play: 2.22.6 and 2.23.0 passed jobs to and fro (mended in 2.23.1 to 2.25.0), and jobs failed after the way too.",
             "With an enemy vessel the played crew was busier (25 % idle): boarders, escorts and going outside are missing. Hands are found too easily: a hole got",
             "  its first hand after 17 s in play, here at once. Differences between parameters are therefore smaller here than in a real crisis.",
