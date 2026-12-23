@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
             public bool Awake;
             /// <summary>
             /// 2.26.0 (X1): can wait, and never heals by itself (broken ribs, neck, skull): an awake bot of the crew is called to the table for
-            /// it when everything is quiet (&lt;Surgery elective&gt;, Surgery.Elective.cs).
+            /// it when the boat is docked and calm (&lt;Surgery elective&gt;, Surgery.Elective.cs).
             /// </summary>
             public bool Elective;
             public readonly List<OpStepRow> Steps = new List<OpStepRow>();

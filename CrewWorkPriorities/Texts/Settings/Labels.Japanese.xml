@@ -964,7 +964,7 @@
   <cwp.setting.surgery.carryplayers>倒れたプレイヤー：ベッドまで運ぶ？</cwp.setting.surgery.carryplayers>
   <cwp.setting.surgery.carryplayers.desc>オン（初期値）：あなたが倒れると、ボットはその場で止血と心肺蘇生を行い、運んでも持ちこたえられ、道が安全なら、最寄りのベッドか手術台のそばまで運びます。オフ：運ばずにその場で治療と手術を行い、近くのプレイヤーにだけ運ぶよう頼みます。</cwp.setting.surgery.carryplayers.desc>
   <cwp.setting.surgery.elective>急がない手術</cwp.setting.surgery.elective>
-  <cwp.setting.surgery.elective.desc>平穏なとき（できれば寄港中）、必要な物がそろっていれば、肋骨・首・頭蓋骨を骨折したボットを一人ずつベッドに呼んで手術します。プレイヤーには寄港ごとに一度だけ知らせます。オフ：倒れた人だけを手術します。</cwp.setting.surgery.elective.desc>
+  <cwp.setting.surgery.elective.desc>寄港中で平穏なとき、必要な物がそろっていれば、肋骨・首・頭蓋骨を骨折したボットを一人ずつベッドに呼んで手術します。航海中は呼びません。プレイヤーには寄港ごとに一度だけ知らせます。オフ：倒れた人だけを手術します。</cwp.setting.surgery.elective.desc>
   <cwp.setting.triage.enabled>有効</cwp.setting.triage.enabled>
   <cwp.setting.triage.enabled.desc>どれだけ早く悪化するかで、患者の順番を決めます。</cwp.setting.triage.enabled.desc>
   <cwp.setting.triage.soon>緊急とみなす時間（秒）</cwp.setting.triage.soon>

@@ -87,9 +87,8 @@ namespace CrewWorkPriorities
             public int called;
             public int calledOff;
             public readonly Dictionary<(Character, Identifier), bool> toldWaits = new Dictionary<(Character, Identifier), bool>();
-            public bool? stayDocked;
+            public bool inPort;
             public double nextTell;
-            public double calmAt = double.NaN;
         }
     }
 }

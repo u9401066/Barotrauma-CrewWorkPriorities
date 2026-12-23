@@ -1,7 +1,8 @@
-// 2.26.0 (package E, X1): operations that can wait for a quiet hour. Broken ribs, a broken neck and a broken skull never heal by themselves
-// in Neurotrauma, and only an operation on someone down was ever done for them: a crew member kept his broken ribs for three evenings. The
-// walk to the bed, the surgeon's grant, the operation and leaving the bed are the ones of every awake patient (Surgery.Walk.cs, SurgeryJobs,
-// AIObjectiveOperate); here is only who is called and when, one at a time, and what calls it off again. When: Surgery.ElectiveGates.cs.
+// 2.26.0 (package E, X1): operations that can wait until the boat is in port. Broken ribs, a broken neck and a broken skull never heal by
+// themselves in Neurotrauma, and only an operation on someone down was ever done for them: a crew member kept his broken ribs for three
+// evenings. The walk to the bed, the surgeon's grant, the operation and leaving the bed are the ones of every awake patient
+// (Surgery.Walk.cs, SurgeryJobs, AIObjectiveOperate); here is only who is called and when, one at a time, and what calls it off again.
+// When: Surgery.ElectiveGates.cs.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
@@ -44,7 +45,7 @@ namespace CrewWorkPriorities
         /// <summary>Once a second, before the walks: the one called is followed; with nobody called, every <see cref="CallEvery"/> s the next one.</summary>
         private static void ElectiveStep(double now)
         {
-            KeepCalm(now);
+            KeepStay();
             if (call != null)
             {
                 Follow(now);
@@ -59,7 +60,7 @@ namespace CrewWorkPriorities
             var waiting = Character.CharacterList.Where(c => Callable(c, now)).Select(c => (Patient: c, Cause: ElectiveCause(c))).Where(x => x.Cause != null)
                 .OrderBy(x => MedicalKnowledge.OpOrder(x.Cause)).ThenBy(x => x.Patient.ID).ToList();
             if (waiting.Count == 0) { return; }
-            callWait = NotNow(now) ?? MedicNeeded(null, now);
+            callWait = NotNow() ?? MedicNeeded(null, now);
             if (callWait != null) { return; }
             foreach (var (p, cause) in waiting)
             {
@@ -81,7 +82,7 @@ namespace CrewWorkPriorities
             called++;
             ForgetNeeds(p);
             Log.Key(LogArea.Medical, $"[CWP 手術] 不急的刀：叫 {p.Name} 到 {Room(bed.Hull)} 的病床（{cause.Prefab.Name.Value}；{surgeon.Name} 開，東西都有）", Color.LightGreen);
-            Speech.Say(surgeon, Talk.Report, Topic.Medic, Lines.Get("care.elective.call", "[patient]，現在沒事，到[room]來，我把你的[what]治好。",
+            Speech.Say(surgeon, Talk.Report, Topic.Medic, Lines.Get("care.elective.call", "[patient]，趁現在靠港沒事，到[room]來，我把你的[what]治好。",
                 ("patient", p.DisplayName), ("room", Room(bed.Hull)), ("what", cause.Prefab.Name.Value)), $"cwpelective{p.ID}", 60f);
         }
 
@@ -125,7 +126,7 @@ namespace CrewWorkPriorities
             if (JobOf(p) is not Job job || job.How != How.Walk || !MedicalKnowledge.ElectiveOperation(job.Need?.Cause)) { return; }
             EndJob(job, $"不急的刀先不開（{why}）");
             Speech.Say(Speech.CanSpeak(surgeon) ? surgeon : p, Talk.Report, Topic.Medic,
-                Lines.Get("care.elective.off", "[patient]的刀先不開，有別的事，等平靜了再說。", ("patient", p.DisplayName)), $"cwpelectiveoff{p.ID}", 60f);
+                Lines.Get("care.elective.off", "[patient]的刀先不開，有別的事，晚點再說。", ("patient", p.DisplayName)), $"cwpelectiveoff{p.ID}", 60f);
         }
 
         private static void Over(double rest, double now)
@@ -150,11 +151,11 @@ namespace CrewWorkPriorities
         // ---- a player's own ----
 
         /// <summary>
-        /// What a player was told this stay (a stay ends with the round, with docking and with casting off); false: only that something is
-        /// missing for it, so he still hears it when everything is there.
+        /// What a player was told this stay (a new one starts with the round and with docking, <see cref="KeepStay"/>); false: only that
+        /// something is missing for it, so he still hears it when everything is there.
         /// </summary>
         private static Dictionary<(Character, Identifier), bool> toldWaits => Mine.toldWaits;
-        private static ref bool? stayDocked => ref Mine.stayDocked;
+        private static ref bool inPort => ref Mine.inPort;
         private static ref double nextTell => ref Mine.nextTell;
 
         /// <summary>A bed need that is only an operation that can wait.</summary>
@@ -162,14 +163,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Once per stay, in calm: what he has, that it won't heal, and what it takes: a surgeon is ready, something is missing, or nobody
-        /// aboard can do it. He is only told: operated on when he comes to the bed, as ever.
+        /// aboard can do it. He is only told: operated on when he comes to the bed, as ever, in port or at sea.
         /// </summary>
         private static void TellElective(Character p, Character speaker, Need need, double now)
         {
             var key = (p, need.Cause.Identifier);
             // R20 hold: the surgeons and the stock are asked every 10 s at most
             bool told = toldWaits.TryGetValue(key, out bool all);
-            if ((told && all) || double.IsNaN(calmAt) || now < nextTell || Untimely(p, now)) { return; }
+            if ((told && all) || !ShipMode.Gate(ShipGate.Calm) || now < nextTell || Untimely(p, now)) { return; }
             nextTell = now + CallEvery;
             var bed = BedFor(p, null, out _, need);
             var surgeon = bed != null ? SurgeonFor(p) : null;
@@ -190,11 +191,11 @@ namespace CrewWorkPriorities
                 text = Lines.Get("care.elective.short", "[player]，你的[what]自己不會好，要開刀，可是船上還缺[items]。備齊了我再跟你說。",
                     ("player", p.DisplayName), ("what", what), ("items", items));
             }
-            // Somebody could, only not at this moment: told when he is free.
-            else if (bed != null && AnySurgeon(need.Cause)) { return; }
+            // Somebody could, only not at this moment (busy, or every bed taken): told when it can be done.
+            else if (AnySurgeon(need.Cause)) { return; }
             else
             {
-                text = Lines.Get("care.elective.nobody", "[player]，你的[what]自己不會好，要開刀，可是船上沒有人能開。下次進港找個會開刀的醫生吧。", ("player", p.DisplayName), ("what", what));
+                text = Lines.Get("care.elective.nobody", "[player]，你的[what]自己不會好，要開刀，可是船上沒有人能開。靠港的時候找醫生開吧。", ("player", p.DisplayName), ("what", what));
             }
             if (!Speech.Say(speaker, Talk.Report, Topic.Medic, text, $"cwpelective{p.ID}", 0f)) { return; }
             toldWaits[key] = lacks.Count == 0;

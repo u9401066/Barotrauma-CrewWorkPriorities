@@ -9,7 +9,7 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Open cases: what is only held for now, and the operations that can wait for a quiet hour (2.26.0, X1).</summary>
+    /// <summary>Open cases: what is only held for now, and the operations that can wait until the boat is in port (2.26.0, X1).</summary>
     internal static partial class MedicalKnowledge
     {
         /// <summary>
@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The affliction is one an operation cures that can wait (&lt;Operation elective="true"&gt;, from its strength on): an awake bot is
-        /// called to the table for it when everything is quiet (Surgery.Elective.cs).
+        /// called to the table for it when the boat is docked and calm (Surgery.Elective.cs).
         /// </summary>
         internal static bool ElectiveOperation(Affliction a) => a != null && Operations.Any(o => o.Elective && a.Strength >= o.From && o.Afflictions.Contains(a.Identifier));
 

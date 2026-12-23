@@ -368,7 +368,7 @@
     <Operation id="artery" name="動脈修補" affliction="arterialcut" limb="own" rank="5" urgent="true" awake="true" note="止血帶可以暫時撐住（約 5 分鐘內要開刀）；縫合時也會拆掉止血帶" />
     <!-- 骨內固定：鑽骨（+15/秒，等到 99）→ 骨釘（一盒用 4 次）。頭部一次清掉顱骨和頸椎骨折；縫合會把鑽骨一起清掉，所以骨釘一定在縫合前 -->
     <!-- elective（2.26.0，<Surgery elective>）：不急、但自己永遠不會好（Neurotrauma：骨折每秒 +4 到 100，不會退）。以前只有倒下的人才會開到，
-         肋骨斷了的船員包著繃帶走了三個晚上。平靜的時候 bot 會叫清醒的船員到病床旁開（一次一個、東西都齊了才叫，第一刀之前有急事就取消）。 -->
+         肋骨斷了的船員包著繃帶走了三個晚上。靠港平靜的時候會叫清醒的 bot 到病床旁開（一次一個、東西都齊了才叫，第一刀之前有急事就取消）。 -->
     <Operation id="skull" name="顱骨、頸椎內固定" affliction="fracturedskull,fracturedneck" from="5" limb="head" rank="6" elective="true">
       <Do item="surgicaldrill" state="drilledbones" skill="45" safe="true" label="鑽骨" />
       <Do item="osteosynthesisimplants" cures="fracturedskull,fracturedneck" skill="45" label="骨內固定" />
@@ -466,7 +466,7 @@
                note="先止痛（analgesia ≥ 1）或讓病人昏迷（unconsciousness ≥ 0.1），否則工具沒有作用；撐開、鑽骨、鋸骨時病人要在病床或手術台 2 公尺內（safesurgery）或真的昏迷，否則創傷性休克（麻醉藥不算）；技能看醫療 30。CWP 2.19 起倒下要開刀的人會被拖到病床旁（&lt;Surgery surgery=&quot;downed&quot;&gt;）；2.19.1 起 &lt;Surgery operate=&quot;true&quot;&gt; 時 bot 照上面的 &lt;Operation&gt; 開刀" />
     <Procedure id="骨折內固定" steps="開刀 → surgicaldrill（鑽骨，≥99）→ osteosynthesisimplants → suture" note="技能看醫療 45（沒裝 NT Surgery Plus 時）" />
     <Procedure id="四肢骨折" steps="繃帶（bandaged）→ gypsum（石膏，醫療 40）→ 每秒 −1/3 自行癒合 → traumashears 拆石膏" note="沒有夾板；新的骨折會拆掉石膏" />
-    <Procedure id="肋骨、頸椎骨折" steps="繃帶（暫時，擋住氣胸、頭部內傷與脊髓損傷）→ 平靜時開刀 → surgicaldrill → osteosynthesisimplants → suture" note="骨折每秒 +4，不會自己好" />
+    <Procedure id="肋骨、頸椎骨折" steps="繃帶（暫時，擋住氣胸、頭部內傷與脊髓損傷）→ 靠港平靜時開刀 → surgicaldrill → osteosynthesisimplants → suture" note="骨折每秒 +4，不會自己好" />
     <Procedure id="傷口感染" steps="髒繃帶換新的（只在有傷口或感染的部位）→ ointment 或 antibleeding3（或裝了 antiseptic 的 antisepticspray）→ 敗血症時 antibiotics"
                note="新鮮的繃帶、藥膏和免疫力讓感染退；髒繃帶超過 10 會讓它變重；感染 50 以上會引發敗血症；敗血症會造成壞疽，壞疽只能截肢" />
     <Procedure id="氣胸、心包填塞" steps="needle（氣胸 15 起、心包填塞 5 起；只能壓住）→ 軀幹開刀 → drainage → suture" note="針頭要醫療 20；沒有這兩種病時插針反而造成氣胸" />

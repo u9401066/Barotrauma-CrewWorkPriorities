@@ -168,7 +168,8 @@ namespace CrewWorkPriorities
                 if (c == medic || c.Removed || c.IsDead || !Patients.IsCrew(c)) { continue; }
                 foreach (var a in MedicalKnowledge.SurgicalNeeds(c, medic, Surgery.Examined(c)))
                 {
-                    if (!MedicalKnowledge.ElectiveOperation(a) || MedicalKnowledge.BriefOf(c, medic)?.Conditions.Contains(a.Identifier) == true) { continue; }
+                    // Below 20 (its first five seconds) the assessment leaves out what costs no vitality.
+                    if (a.Strength < 20f || !MedicalKnowledge.ElectiveOperation(a) || MedicalKnowledge.BriefOf(c, medic)?.Conditions.Contains(a.Identifier) == true) { continue; }
                     Add(ref bad, $"(g) {c.Name} 的 {a.Prefab.Name.Value} 要開刀，醫官的評估卻沒有提到");
                 }
             }

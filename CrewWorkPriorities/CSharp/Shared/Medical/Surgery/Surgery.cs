@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
             public static bool Prep = true;
             /// <summary>2.25.1: bots carry a downed player to a bed or operating table (false: treated and operated on where he lies).</summary>
             public static bool CarryPlayers = true;
-            /// <summary>2.26.0: in a quiet hour an awake bot is called to the table for broken ribs, neck or skull (false: 2.25.2, never).</summary>
+            /// <summary>2.26.0: docked and calm, an awake bot is called to the table for broken ribs, neck or skull (false: 2.25.2, never).</summary>
             public static bool Elective = true;
 
             public static void Load(SectionReader r)

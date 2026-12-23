@@ -371,7 +371,7 @@ namespace CrewWorkPriorities
             {
                 bool allowed = Settings.Procedures == null || Settings.Procedures.Contains(o.Id);
                 yield return $"  <Operation {o.Id}> {o.Name}：{string.Join(",", o.Afflictions)} ≥{o.From:0}（{o.Limb}）{(o.Steps.Count > 0 ? $" → {string.Join(" → ", o.Steps.Select(s => s.Label))}" : "，撐開後縫合")}" +
-                    $"{(o.Urgent ? "，急" : o.Elective ? "，可以等到平靜時" : "")}{(o.Unless.Length > 0 ? $"，{o.Unless} 開著時不做" : "")}{(allowed ? "" : "，沒開放")}";
+                    $"{(o.Urgent ? "，急" : o.Elective ? "，可以等到靠港" : "")}{(o.Unless.Length > 0 ? $"，{o.Unless} 開著時不做" : "")}{(allowed ? "" : "，沒開放")}";
             }
         }
     }

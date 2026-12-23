@@ -964,7 +964,7 @@
   <cwp.setting.surgery.carryplayers>倒下的玩家：搬到病床嗎</cwp.setting.surgery.carryplayers>
   <cwp.setting.surgery.carryplayers.desc>開（出廠值）：你倒下時，bot 先就地止血和 CPR，撐得到而且路上安全就把你搬到最近的病床或手術台旁。關：不搬，就地治療和開刀，只請附近的玩家幫忙搬。</cwp.setting.surgery.carryplayers.desc>
   <cwp.setting.surgery.elective>不急的刀</cwp.setting.surgery.elective>
-  <cwp.setting.surgery.elective.desc>平靜的時候（靠港最好），東西都齊了，就叫肋骨、頸椎或顱骨骨折的 bot 到病床旁開刀，一次一個。玩家每次停靠只告訴一次，想開再來。關：這些只替倒下的人開。</cwp.setting.surgery.elective.desc>
+  <cwp.setting.surgery.elective.desc>靠港而且平靜的時候，東西都齊了，就叫肋骨、頸椎或顱骨骨折的 bot 到病床旁開刀，一次一個；在海上不叫。玩家每次停靠只告訴一次，想開再來。關：這些只替倒下的人開。</cwp.setting.surgery.elective.desc>
   <cwp.setting.triage.enabled>啟用</cwp.setting.triage.enabled>
   <cwp.setting.triage.enabled.desc>照多快會惡化排病人的先後。</cwp.setting.triage.enabled.desc>
   <cwp.setting.triage.soon>幾秒內會昏迷算危急</cwp.setting.triage.soon>

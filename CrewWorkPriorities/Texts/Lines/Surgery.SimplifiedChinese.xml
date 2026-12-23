@@ -4,11 +4,11 @@
   <cwpline.surgery.cutinarrest>继续 CPR，别停！我现在就替[patient]引流，这是让心跳回来的唯一办法。</cwpline.surgery.cutinarrest>
   <cwpline.surgery.cutinarrest.breath>继续 CPR，别停！我现在就替[patient]引流，这是让呼吸回来的唯一办法。</cwpline.surgery.cutinarrest.breath>
   <!-- 2.26.0: operations that can wait (Surgery.Elective.cs) and old dressings on the ward round (Rounds.Dressings.cs). [what] is the affliction's game name, [items] what is missing, [room] where the bed is. -->
-  <cwpline.care.elective.call>[patient]，现在没事，到[room]来，我把你的[what]治好。</cwpline.care.elective.call>
-  <cwpline.care.elective.off>[patient]的手术先不做，有别的事，等平静了再说。</cwpline.care.elective.off>
+  <cwpline.care.elective.call>[patient]，趁现在靠港没事，到[room]来，我把你的[what]治好。</cwpline.care.elective.call>
+  <cwpline.care.elective.off>[patient]的手术先不做，有别的事，晚点再说。</cwpline.care.elective.off>
   <cwpline.care.elective.player>[player]，你的[what]自己不会好，要开刀。不急，想开的时候到[room]的病床旁，我们就帮你开。</cwpline.care.elective.player>
   <cwpline.care.elective.short>[player]，你的[what]自己不会好，要开刀，可是船上还缺[items]。备齐了我再跟你说。</cwpline.care.elective.short>
-  <cwpline.care.elective.nobody>[player]，你的[what]自己不会好，要开刀，可是船上没有人能开。下次进港找个会开刀的医生吧。</cwpline.care.elective.nobody>
+  <cwpline.care.elective.nobody>[player]，你的[what]自己不会好，要开刀，可是船上没有人能开。靠港的时候找医生开吧。</cwpline.care.elective.nobody>
   <cwpline.care.dressing.cast>[patient]，骨头长好了，石膏帮你拆掉。</cwpline.care.dressing.cast>
   <cwpline.care.dressing.off>[patient]，伤好了，这条旧绷带帮你拆掉。</cwpline.care.dressing.off>
   <cwpline.care.dressing.fresh>[patient]，绷带脏了，帮你换一条干净的。</cwpline.care.dressing.fresh>
