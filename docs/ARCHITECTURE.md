@@ -1684,6 +1684,8 @@ flowchart TD
 - **An operation a player left open** (`Surgery.LeftOpen.cs`): after 60 s without his touch (30 s when he is more than
   10 s away, 15 s when nobody is there to go on) he is asked, 15 s later the closing is on the board as a close-only operation; his hands
   on the patient or an item of his before the first stitch take it back. His own wound counts the same: what he uses on himself is his work.
+  2.26.0: a round that ends during an operation that could have waited closes the open limb before the save (`RoundClose.Run`,
+  `Surgery.RoundEnding`); a bot found open in the first 10 s of a round is closed at once.
 - **The pilot.** In port, a life of the crew in our station passes the recall while the sub is docked (`HomeScope.StationGate`), and
   the pilot hears who is down or still out (`Departure.Pilot.cs`). At sea he hears it when he sails off (`HelmWatch.PlayersOut.cs`).
 

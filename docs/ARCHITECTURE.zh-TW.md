@@ -1343,6 +1343,7 @@ flowchart TD
   危急或倒下的一起救。他做的 CPR 算數：心跳停止時的開刀、看護紀錄、醫官自己去拿藥都看得到（`Resuscitation.PlayerCpr.cs`）。
 - **玩家開到一半的刀**（`Surgery.LeftOpen.cs`）：60 秒沒有碰（人在 10 秒路程外時 30 秒，沒有人能繼續時 15 秒）先問他，再過 15 秒把「只縫合」的工作放上工作板；
   第一針之前他又去碰病人或用了東西，就還給他。開自己的刀也一樣：他用在自己身上的東西就是他的工作。
+  2.26.0：不急的刀開到一半回合就結束時，存檔前先把打開的部位縫好（`RoundClose.Run`、`Surgery.RoundEnding`）；回合前 10 秒就發現身上開著的 bot，馬上派人縫。
 - **駕駛的人**：停靠時，哨站裡我方船員的命在離港前不受召回限制（`HomeScope.StationGate`），並告訴駕駛誰倒下、誰還在外面（`Departure.Pilot.cs`）；
   航行中他把船開走時也會說（`HelmWatch.PlayersOut.cs`）。
 
