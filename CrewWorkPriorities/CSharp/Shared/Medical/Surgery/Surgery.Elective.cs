@@ -100,7 +100,8 @@ namespace CrewWorkPriorities
             }
             var op = OpOf(p);
             call.Begun |= op != null;
-            if (op != null && (op.Progress.Opened.Count > 0 || op.Finished)) { return; }
+            // Under the knife, or meanwhile it saves his life (a cut artery on top of the ribs): not ours to stop.
+            if (op != null && (op.Progress.Opened.Count > 0 || op.Finished || op.Plan.Urgent)) { return; }
             if (op == null && call.Begun)
             {
                 // Cured: his next need, if any, is a call of its own. Given up: not again for a while.
@@ -122,6 +123,8 @@ namespace CrewWorkPriorities
             var surgeon = call.Surgeon;
             calledOff++;
             Over(rest, now);
+            // A want stays good for a few seconds: the board would still grant it.
+            if (wants.TryGetValue(p, out var want) && !want.Life) { wants.Remove(p); }
             Log.Detail(LogArea.Medical, $"[CWP 手術] 不急的刀先不開：{p.Name}（{why}）", Color.LightBlue);
             if (JobOf(p) is not Job job || job.How != How.Walk || !MedicalKnowledge.ElectiveOperation(job.Need?.Cause)) { return; }
             EndJob(job, $"不急的刀先不開（{why}）");
