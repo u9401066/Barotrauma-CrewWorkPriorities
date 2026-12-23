@@ -119,7 +119,7 @@ namespace CrewWorkPriorities
                 var to = cand[plan[i]];
                 if (!Move(bots[i], post.Objective, to, prefab, now)) { continue; }
                 string why = !Aims(from) ? $"{from.Name} 打不到任何已知敵人" : $"威脅 {from.Threat:0.#} → {to.Threat:0.#}";
-                Log($"[CWP 射界] 砲位調整：{bots[i].Name}（武器 {bots[i].GetSkillLevel(WeaponsSkill):0}）{from.Name} → {to.Name}（{why}，走約 {hands[i].Walk[plan[i]]:0} 秒）", Color.Orange);
+                Log($"[CWP 射界] 砲位調整：{bots[i].Name}（武器 {bots[i].GetSkillLevel(WeaponsSkill):0}）{from.Name} → {to.Name}（{why}，走約 {hands[i].Walk[plan[i]]:0} 秒）", Color.LightBlue);
             }
             for (int i = holders; i < bots.Count; i++)
             {
@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
                 if (board) { DropReserve(bot, "人手不夠，先上砲"); }
                 if (!Seat(bot, gun, prefab, now, board, $"{SeatWhy(gun, hot)}，{seat}", draft: false)) { continue; }
                 Log($"[CWP] 戰鬥崗位：{bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）→ {gun.Name}（{SeatWhy(gun, hot)}，{seat}）" +
-                    $"｜可用 {crew.Count} 人，要上砲 {seats} 座（有敵蹤的砲塔 {wanted.Count}、已在崗位 {kept}），留 {Math.Max(0, crew.Count - seats)} 人{ReserveWhy()}", Color.Orange);
+                    $"｜可用 {crew.Count} 人，要上砲 {seats} 座（有敵蹤的砲塔 {wanted.Count}、已在崗位 {kept}），留 {Math.Max(0, crew.Count - seats)} 人{ReserveWhy()}", Color.LightBlue);
                 SayPost(bot, gun, mainSub);
             }
             // 2.21.0: a wanted turret every feasible hand declined gets the least unwilling one (the draft floor).

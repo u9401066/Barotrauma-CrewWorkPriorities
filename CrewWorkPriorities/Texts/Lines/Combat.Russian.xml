@@ -40,4 +40,6 @@
   <cwpline.fight.dir.downleft>влево и вниз</cwpline.fight.dir.downleft>
   <cwpline.fight.dir.down>вниз</cwpline.fight.dir.down>
   <cwpline.fight.dir.downright>вправо и вниз</cwpline.fight.dir.downright>
+  <!-- 2.26.0 (B11): an intruder in a guest's room; nobody there needs a rescue. -->
+  <cwpline.combat.guard>[enemy] в отсеке: [room]. Там [who], сначала убираем врага!</cwpline.combat.guard>
 </infotexts>

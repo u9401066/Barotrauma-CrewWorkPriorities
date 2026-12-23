@@ -124,7 +124,7 @@ namespace CrewWorkPriorities
                     now - h.Started < HandoverLimit && !h.Lapsed && !h.Keyholder.IsDead && !pair.Key.IsDead && !pair.Key.Removed;
                 if (running) { continue; }
                 handovers.Remove(pair.Key);
-                LetGoHandover(h);
+                LetGoHandover(h, done: !h.Weapon.Removed && h.Weapon.GetRootInventoryOwner() == pair.Key);
                 if (manager != null && manager.Objectives.Contains(h.Objective)) { manager.Objectives.Remove(h.Objective); }
                 if (!h.Weapon.Removed && h.Weapon.GetRootInventoryOwner() == pair.Key)
                 {

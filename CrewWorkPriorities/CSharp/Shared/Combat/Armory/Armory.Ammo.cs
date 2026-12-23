@@ -93,10 +93,11 @@ namespace CrewWorkPriorities
                 var state = pair.Value;
                 if (state.Objective is not AIObjectiveGetItem trip || state.Gun == null || state.Gun.Removed || ManagerOf(bot) is not AIObjectiveManager m || !m.Objectives.Contains(trip)) { continue; }
                 if (Weapons.Get(state.Gun) is not WeaponInfo info || Dry(state.Gun, bot, info)) { continue; }
-                string why = trip.TargetItem is Item rounds ? WhyLate(bot, rounds) : CombatRoles.Engaged(bot, out _) ? "敵人到了" : null;
+                string why = trip.TargetItem is Item rounds ? WhyLate(bot, rounds) : Cleared ? "敵人清掉了" : CombatRoles.Engaged(bot, out _) ? "敵人到了" : null;
                 if (why == null) { continue; }
+                Executor.Trips.Drop(m, trip, Cleared ? TripEnd.Pruned : TripEnd.Preempted, why);
+                if (Cleared) { continue; }
                 calledOff++;
-                Executor.Trips.Drop(m, trip, TripEnd.Preempted, why);
                 NoteStay(bot, state.Gun, $"不去拿備彈了，{why}");
             }
         }

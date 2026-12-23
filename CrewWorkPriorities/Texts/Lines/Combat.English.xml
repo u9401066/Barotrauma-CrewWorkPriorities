@@ -41,4 +41,6 @@
   <cwpline.fight.dir.downleft>down and to the left</cwpline.fight.dir.downleft>
   <cwpline.fight.dir.down>down</cwpline.fight.dir.down>
   <cwpline.fight.dir.downright>down and to the right</cwpline.fight.dir.downright>
+  <!-- 2.26.0 (B11): an intruder in a guest's room; nobody there needs a rescue. -->
+  <cwpline.combat.guard>[enemy] in [room], and [who] is in there. Clear the room first!</cwpline.combat.guard>
 </infotexts>

@@ -71,15 +71,24 @@ namespace CrewWorkPriorities
             return Choose(bot, arm, inv, now, false, out pool, out locked);
         }
 
-        /// <summary>A loose weapon the search may take: with <paramref name="pistol"/> only one worn in peace, never a special one.</summary>
-        private static bool Sought(Character bot, ArmEntry arm, Item item, bool pistol) =>
-            !Tiers || (pistol ? Wears(bot, arm, item) : Weapons.Get(item)?.Tier != WeaponTier.Special || Named(arm, item));
+        /// <summary>
+        /// A loose weapon the search may take: with <paramref name="pistol"/> only one worn in peace, never a special one. B13 (2.26.0):
+        /// for a bot that carries a loaded weapon (<paramref name="armed"/>) also only a pistol with a full load aboard: on 12-23 an
+        /// assistant put back a rifle with 3.8 loads for a pistol with 0.3, and the loaded pistols behind the lock were never brought
+        /// because that one counted as "there is one to be had". Whoever has nothing still takes it.
+        /// </summary>
+        private static bool Sought(Character bot, ArmEntry arm, Item item, bool pistol, bool armed) =>
+            !Tiers || (pistol ? Wears(bot, arm, item) && !(armed && Armory.Rounds(item, bot, Weapons.Get(item), canFetch: true) < 1f)
+                : Weapons.Get(item)?.Tier != WeaponTier.Special || Named(arm, item));
+
+        /// <summary>The bot carries a weapon that is loaded.</summary>
+        private static bool HasLoaded(Character bot, ArmEntry arm) => Held(bot, arm) is Item held && Weapons.Get(held) is WeaponInfo info && Armory.IsLoaded(held, bot, info);
 
         /// <summary>A bot keeps its heavier weapon because there is no pistol for it: said once in the journal.</summary>
         private static void NoteNoPistol(Character bot, Item held, int locked)
         {
             if (!Tiers || !noPistol.Add(bot)) { return; }
-            Log.Key(LogArea.Combat, $"[CWP 常備] {bot.Name} 平時該帶手槍，但{(locked > 0 ? $"剩下的 {locked} 把都在打不開的櫃子裡" : "船上沒有空著的手槍")} → 先留著 {held.Name}（{Weapons.TierWord(Weapons.Get(held).Tier)}）");
+            Log.Key(LogArea.Combat, $"[CWP 常備] {bot.Name} 平時該帶手槍，但{(locked > 0 ? $"剩下的 {locked} 把都在打不開的櫃子裡" : "船上沒有空著、子彈又夠的手槍")} → 先留著 {held.Name}（{Weapons.TierWord(Weapons.Get(held).Tier)}）");
         }
 
         /// <summary>For the status line: pistols worn, and what heavy weapons are drawn for.</summary>

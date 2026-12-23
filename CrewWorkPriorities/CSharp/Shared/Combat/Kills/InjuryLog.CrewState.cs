@@ -32,6 +32,7 @@ namespace CrewWorkPriorities
             public readonly List<(Character By, Character Victim, double At, bool Melee)> crewHits = new List<(Character, Character, double, bool)>();
             public readonly Dictionary<Character, (Character By, double At, float Metres)> lastCrewHit = new Dictionary<Character, (Character, double, float)>();
             public int FriendlyHits;
+            public int GuestHits;
         }
     }
 }

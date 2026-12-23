@@ -164,10 +164,11 @@ namespace CrewWorkPriorities
         {
             Item weapon = null;
             float bestScore = Useless;
+            bool armed = pistol && HasLoaded(bot, arm);
             foreach (var item in Armory.LooseWeapons(now))
             {
                 if (!Armory.IsLoose(item) || Armory.IsIssued(item) || Reserved(item) || Precious.IsPrecious(item)) { continue; }
-                if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Armory.IsLocked(item, bot) || !Sought(bot, arm, item, pistol)) { continue; }
+                if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Armory.IsLocked(item, bot) || !Sought(bot, arm, item, pistol, armed)) { continue; }
                 if (Failed(bot, item, now)) { continue; }
                 if (Armory.Rated(arm, item, bot, Settings.Ammo, canFetch: true) is not float score || score <= bestScore) { continue; }
                 weapon = item;
@@ -257,19 +258,19 @@ namespace CrewWorkPriorities
                 else if (TripOf(bot) is Job job)
                 {
                     ClearTrip(bot);
-                    LetGo(job, "人不在了");
+                    LetGo(job, "人不在了", done: false);
                 }
             }
             settling.Clear();
         }
 
-        /// <summary>A trip's board lease, if still live, is let go (out of the table first, so its Ended finds nothing).</summary>
-        private static void LetGo(Job job, string why)
+        /// <summary>A trip's board lease, if still live, is let go (out of the table first, so its Ended finds nothing); <paramref name="done"/>: it brought what it went for, so the round line counts it as done and not as snatched away.</summary>
+        private static void LetGo(Job job, string why, bool done)
         {
             var lease = job?.Lease;
             if (lease == null || !lease.Live) { return; }
             job.Lease = null;
-            Leases.Release(lease, LeaseEnd.Released, why);
+            Leases.Release(lease, done ? LeaseEnd.Done : LeaseEnd.Released, why);
         }
 
         /// <summary>A bot's objective manager (null: not a human AI).</summary>

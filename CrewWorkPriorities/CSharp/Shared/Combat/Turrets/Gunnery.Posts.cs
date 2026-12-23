@@ -56,8 +56,11 @@ namespace CrewWorkPriorities
             wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g) && FieldsOfFire.Asked(g)));
             // 2.20.7: also the turrets that can aim at the lead threat, at any distance (manned before it comes in).
             if (Settings.Plan && FreshLead) { wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g) && CoversLead(g, 0f))); }
+            // B4 (2.26.0): a gunner whose turret nothing is in the arc of any more keeps it for ColdTime, and must not use up the
+            // place of one that can reach the enemy: a gun stood empty for 7 to 12 s on 12-23. Not while damage control needs the hands.
+            int warm = !balanced && DamageControl.Level == 0 ? posts.Values.Count(p => !wanted.Contains(p.Gun) && Warm(p.Gun, now)) : 0;
             // Hostiles out of every turret's arc for a moment: keep the posts as they are.
-            int target = wanted.Count == 0 ? posts.Count : Math.Min(Math.Min(wanted.Count, Math.Max(1, crew.Count - reserve)), Settings.CombatGunners);
+            int target = wanted.Count == 0 ? posts.Count : Math.Min(Math.Min(wanted.Count + warm, Math.Max(1, crew.Count - reserve)), Settings.CombatGunners);
             // A boss circles in and out of the arcs: the posts stay (a crisis still takes hands for the repairs).
             if (BossActive && DamageControl.Level < 2) { target = Math.Max(target, Math.Min(posts.Count, Math.Max(1, crew.Count - reserve))); }
             if (balanced)
@@ -116,7 +119,7 @@ namespace CrewWorkPriorities
                 var bot = PickGunner(crew, gun, now);
                 if (bot == null || !AddPost(bot, gun, prefab, now)) { continue; }
                 Log($"[CWP] 戰鬥崗位：{bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）→ {gun.Name}（{(gun.Threat >= MinThreat ? $"威脅 {gun.Threat:0.#}" : gun.Facing < MinFacing && FieldsOfFire.Asked(gun) ? "掩護船外工作的人" : $"射界有敵蹤 {gun.Facing:0.#}，還沒進射程")}）" +
-                    $"｜可用 {crew.Count} 人，要上砲 {target} 座（有敵蹤的砲塔 {wanted.Count}），留 {Math.Max(0, crew.Count - target)} 人{ReserveWhy()}", Color.Orange);
+                    $"｜可用 {crew.Count} 人，要上砲 {target} 座（有敵蹤的砲塔 {wanted.Count}），留 {Math.Max(0, crew.Count - target)} 人{ReserveWhy()}", Color.LightBlue);
                 SayPost(bot, gun, mainSub);
             }
         }
@@ -158,7 +161,7 @@ namespace CrewWorkPriorities
                 alertUntil = now + AlertHold;
                 if (!alerted && !WorldState.InCombat)
                 {
-                    Log($"[CWP] 戒備：{hot.Name} 射程內有 {hot.Lead?.DisplayName ?? "敵人"}（還沒開火）→ 戰鬥崗位上砲", Color.Orange);
+                    Log($"[CWP] 戒備：{hot.Name} 射程內有 {hot.Lead?.DisplayName ?? "敵人"}（還沒開火）→ 戰鬥崗位上砲", Color.LightBlue);
                 }
                 alerted = true;
             }

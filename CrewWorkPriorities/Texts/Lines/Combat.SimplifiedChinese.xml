@@ -41,4 +41,6 @@
   <cwpline.fight.dir.downleft>左下方</cwpline.fight.dir.downleft>
   <cwpline.fight.dir.down>下方</cwpline.fight.dir.down>
   <cwpline.fight.dir.downright>右下方</cwpline.fight.dir.downright>
+  <!-- 2.26.0 (B11): an intruder in a guest's room; nobody there needs a rescue. -->
+  <cwpline.combat.guard>[enemy]进了[room]，[who]在里面，先清掉敌人！</cwpline.combat.guard>
 </infotexts>

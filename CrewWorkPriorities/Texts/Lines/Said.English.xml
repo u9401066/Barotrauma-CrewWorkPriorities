@@ -464,6 +464,8 @@
   <!-- Combat/Turrets/Gunnery.Lead.cs -->
   <cwptext.88f22a26>[0], [1]</cwptext.88f22a26>
   <cwptext.9f756282>no known enemies</cwptext.9f756282>
+  <!-- Combat/Turrets/Gunnery.Leases.cs -->
+  <cwptext.d188a210>the seat is empty</cwptext.d188a210>
   <!-- Combat/Turrets/Gunnery.Posts.cs -->
   <cwptext.35ceda0b>vitality [0]%</cwptext.35ceda0b>
   <cwptext.78eed717>, [1] on the [0]</cwptext.78eed717>

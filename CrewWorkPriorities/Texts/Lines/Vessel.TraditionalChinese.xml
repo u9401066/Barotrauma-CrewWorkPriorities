@@ -7,7 +7,8 @@
   <cwpline.vessel.retreat>這裡太危險，我先回船上。</cwpline.vessel.retreat>
   <!-- 2.22.5 (C0 for K1, SPEC-2.22.5 §9): open-water backup. -->
   <cwpline.water.ask>[charge]被[n]個敵人圍住，請求支援！</cwpline.water.ask>
-  <cwpline.water.go>收到，我帶武器出去支援[charge]！</cwpline.water.go>
+  <cwpline.water.go>我帶武器出去支援[charge]！</cwpline.water.go>
+  <cwpline.water.off>[charge]，危險過了，我們先不出去。</cwpline.water.off>
   <cwpline.water.nobody>[player]，船上派不出人去支援你（[why]），先往船上撤！</cwpline.water.nobody>
   <cwpline.water.why.stay>不出艙的時段（敵船砲塔在射程內）</cwpline.water.why.stay>
   <!-- 2.22.10 (C0, SPEC-2.22.10 §9): the open-water backup reasons as ids (K2 replaces the free-text why). -->

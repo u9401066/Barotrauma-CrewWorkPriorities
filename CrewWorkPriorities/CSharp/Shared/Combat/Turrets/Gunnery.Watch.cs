@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
             {
                 if (gun != null) { failed[gun.Item] = now + FailCooldown; }
                 string why = gun == null ? "到不了砲塔" : LostReason(gun, watcher);
-                Log($"[CWP] 砲塔值班：{watcher.Name} @ {gun?.Name ?? "砲塔"} 值不了班（{why}），重新安排", Color.Orange);
+                Log($"[CWP] 砲塔值班：{watcher.Name} @ {gun?.Name ?? "砲塔"} 值不了班（{why}），重新安排", Color.LightBlue);
                 // Off watch like any other end: when it came off counts for the roster, the turret's marks are cleared.
                 Release(null);
                 return;

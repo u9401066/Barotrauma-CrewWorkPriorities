@@ -51,8 +51,8 @@ namespace CrewWorkPriorities
             var pool = Item.ItemList.Where(i => !reserved.Contains(i) && IsLoose(i)).ToList();
             var locked = new HashSet<Item>();
 
-            // Pass 0 arms everyone who has nothing; pass 1 hands out upgrades with what is left.
-            for (int pass = 0; pass < 2; pass++)
+            // Pass 0 arms everyone who has nothing; pass 1 hands out upgrades with what is left (none once the enemy is gone).
+            for (int pass = 0; pass < (Cleared ? 1 : 2); pass++)
             {
                 foreach (var (bot, arm, manager) in bots)
                 {
@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
 
             foreach (var (bot, arm, manager) in bots)
             {
-                if (pending.ContainsKey(bot)) { continue; }
+                if (Cleared || pending.ContainsKey(bot)) { continue; }
                 var held = BestHeld(bot, arm, out _);
                 if (held != null) { EnsureAmmo(bot, arm, manager, held, now); }
             }
@@ -121,6 +121,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void SortieTopUp(double now)
         {
+            // B9: the enemy is gone, so no more rounds are fetched (CallOffRounds would turn the bot round again).
+            if (Cleared) { sortieAmmo.Clear(); }
             foreach (var (bot, arm, manager) in sortieAmmo)
             {
                 var escort = Escort.AutoOf(bot);

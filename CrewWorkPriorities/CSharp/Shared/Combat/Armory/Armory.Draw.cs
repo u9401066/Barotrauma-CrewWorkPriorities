@@ -47,6 +47,15 @@ namespace CrewWorkPriorities
         /// <summary>Weapons are being handed out. (What the ship was at this plan is <see cref="wasBoarded"/>.)</summary>
         private static bool Drawing => cause != DrawCause.None;
 
+        /// <summary>
+        /// B9 (2.26.0): the intruders the crew knew of are dealt with, though the ship still counts as boarded for some seconds. Nobody goes for
+        /// a better weapon or more rounds any more, and who is on the way turns round; whoever has nothing at all is still armed. On 12-23
+        /// two rifles were handed out half a second after the last intruder's death, and one was back 78 s later. Not for the
+        /// station's alarm: it ends by itself, and a moment without a known intruder isn't its end. Each is asked again: the situation is
+        /// worked out once a second, and those two rifles were handed out while the dead one still stood in its list.
+        /// </summary>
+        private static bool Cleared => cause == DrawCause.Boarding && !WorldState.Intruders.Any(HomeScope.HostileHere);
+
         /// <summary>A trip's condition: in a boarding the engine drops it when that is over; else the armory does (<see cref="NoteCause"/>).</summary>
         private static Cond DrawCond => cause is DrawCause.Boarding or DrawCause.Station && wasBoarded ? Cond.Boarded : Cond.None;
 
@@ -103,7 +112,7 @@ namespace CrewWorkPriorities
             }
             if (next != DrawCause.None)
             {
-                Log.Key(LogArea.Combat, $"[CWP 軍械] {CauseWord(next)} → {(HeavyNow ? "開軍械庫：來得及的人去拿重火力，來不及的先用手槍" : "只發手槍（<Sidearm heavyfor> 沒有這一項）")}（架上 {RackText()}）", Color.Orange);
+                Log.Key(LogArea.Combat, $"[CWP 軍械] {CauseWord(next)} → {(HeavyNow ? "開軍械庫：來得及的人去拿重火力，來不及的先用手槍" : "只發手槍（<Sidearm heavyfor> 沒有這一項）")}（架上 {RackText()}）", Color.LightBlue);
                 return;
             }
             foreach (var pair in pending)
@@ -180,7 +189,7 @@ namespace CrewWorkPriorities
         /// <summary><see cref="LateFor"/>'s answers of this plan, by cabinet.</summary>
         private static Dictionary<(Character, Item), (double At, string Why)> lateCache => Mine.lateCache;
 
-        /// <summary>Once a second: a trip for a better weapon the enemy would beat after all is called off; the bot fights with what it has.</summary>
+        /// <summary>Once a second: a trip for a better weapon the enemy would beat after all is called off (the bot fights with what it has), and every one once the enemy is gone.</summary>
         private static void CallOffLate(double now)
         {
             if (!Sidearm.Tiers || !wasBoarded) { return; }
@@ -191,8 +200,9 @@ namespace CrewWorkPriorities
                 var p = pair.Value;
                 if (!p.Upgrade || p.Weapon.Removed || ManagerOf(bot) is not AIObjectiveManager m || !m.Objectives.Contains(p.Objective)) { continue; }
                 if (WhyLate(bot, p.Weapon) is not string why) { continue; }
+                Executor.Trips.Drop(m, p.Objective, Cleared ? TripEnd.Pruned : TripEnd.Preempted, why);
+                if (Cleared) { continue; }
                 calledOff++;
-                Executor.Trips.Drop(m, p.Objective, TripEnd.Preempted, why);
                 NoteStay(bot, null, $"不去拿 {p.Weapon.Name} 了，{why}");
             }
         }
@@ -200,6 +210,7 @@ namespace CrewWorkPriorities
         /// <summary>Why the bot, on its way to the thing, should turn round now (null: it goes on, or has it already).</summary>
         private static string WhyLate(Character bot, Item item) =>
             item.Removed || item.GetRootInventoryOwner() == bot ? null :
+            Cleared ? "敵人清掉了" :
             CombatRoles.Engaged(bot, out _) ? "敵人到了" :
             !ContactClock.StillInTime(CombatGear.Eta(bot, item), ArmMargin, CombatGear.IntruderContact(bot, item)) ? "敵人會先到" :
             !CombatGear.RouteClear(bot, item) ? "路上有敵人" : null;

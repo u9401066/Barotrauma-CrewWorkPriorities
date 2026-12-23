@@ -2,6 +2,7 @@
 // close edges as GapChanged events (Ref R16: Map/Gap.cs IsRoomToRoom, Open; Ref R41: Structure.SetDamage creates a
 // section's gap and removes it when welded under 10 % damage).
 using Barotrauma;
+using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -100,8 +101,11 @@ namespace CrewWorkPriorities
             {
                 if (!Settings.Enabled || !Config.IsAuthority) { return; }
                 // Mods play sounds and flashes through harmless explosions: nothing hurt, nothing pushed, nothing to hear.
+                // B12 (2.26.0): a gun's recoil is one too, with a push (vanilla's 1 to 5): a crossbow shot was passed on as a blast to ten people
+                // (12-23). Told by what made it, not by the push: a weak real blast stays audible.
                 var attack = __instance.Attack;
-                if (__instance.force <= 0f && (attack == null || (attack.Afflictions.Count == 0 && attack.StructureDamage <= 0f && attack.ItemDamage <= 0f))) { return; }
+                bool harmless = attack == null || (attack.Afflictions.Count == 0 && attack.StructureDamage <= 0f && attack.ItemDamage <= 0f);
+                if (harmless && (__instance.force <= 0f || (damageSource is Item gun && (gun.GetComponent<RangedWeapon>() != null || gun.GetComponent<Turret>() != null)))) { return; }
                 // Out in the water it's the fight's business; at home (our station too while it is home), nobody knows yet what it did.
                 var hull = Hull.FindHull(worldPosition);
                 if (hull?.Submarine == null || !HomeScope.IsHome(hull.Submarine)) { return; }

@@ -154,6 +154,11 @@ namespace CrewWorkPriorities
                 case Phase.Gather:
                 case Phase.Follow:
                     TrackHaul();
+                    if (withYouDue && Escort.IsAway(character) && Vector2.DistanceSquared(character.WorldPosition, charge.WorldPosition) < WithYouRange * WithYouRange)
+                    {
+                        withYouDue = false;
+                        SayWithYou();
+                    }
                     job = PickFieldJob(now, away);
                     break;
                 default:
@@ -161,6 +166,13 @@ namespace CrewWorkPriorities
                     break;
             }
         }
+
+        /// <summary>B10 (2.26.0): the crew's own escort has set out and hasn't said that it is with him: said once it is out there and this near (px). On 12-23 a bot said so from inside the boat.</summary>
+        private bool withYouDue;
+        private const float WithYouRange = 3000f;
+
+        private void SayWithYou() =>
+            Speech.Say(character, Talk.Report, Topic.Escort, $"{Charge?.DisplayName}，我跟著你（{Escort.RoleName(Role)}）。", $"cwpescortgo{character.ID}", 30f);
 
         /// <summary>Aboard but on the way out: in a room with a door to the sea, or just suited up (not during a flood).</summary>
         private bool Leaving(Character charge, double now)
@@ -220,7 +232,9 @@ namespace CrewWorkPriorities
                     if (!wasOut)
                     {
                         departureTaken = false;
-                        Speech.Say(character, Talk.Report, Topic.Escort, $"{Charge?.DisplayName}，我跟著你（{Escort.RoleName(Role)}）。", $"cwpescortgo{character.ID}", 30f);
+                        // An ordered escort answers the order here (already equipped, it is the only answer); the crew's own waits until it is so.
+                        withYouDue = Auto;
+                        if (!Auto) { SayWithYou(); }
                         Escort.Log(character, $"跟著 {Charge?.Name} 出去（{Escort.RoleName(Role)}{KitShortfall()}）");
                     }
                     wasOut = true;

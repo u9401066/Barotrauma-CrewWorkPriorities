@@ -106,7 +106,7 @@ namespace CrewWorkPriorities
                     incomingGun.Objective = null;
                 }
             }
-            if (reason != null) { Log($"[CWP] 值班交接取消：{reason}", Color.Orange); }
+            if (reason != null) { Log($"[CWP] 值班交接取消：{reason}", Color.LightBlue); }
             EndHandover();
         }
     }

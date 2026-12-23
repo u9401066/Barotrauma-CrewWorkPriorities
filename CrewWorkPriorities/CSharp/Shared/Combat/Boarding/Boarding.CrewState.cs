@@ -50,6 +50,8 @@ namespace CrewWorkPriorities
                 public Vector2[] where = new Vector2[16];
                 public Hull[] hullOf = new Hull[16];
                 public int[] counted = new int[16];
+                public readonly List<Character> seen = new List<Character>();
+                public readonly List<Character> foes = new List<Character>();
                 public readonly int[] nearest = new int[3];
                 public readonly float[] nearestD = new float[3];
                 public long waterTick;

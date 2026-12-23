@@ -132,7 +132,8 @@ namespace CrewWorkPriorities
                 var bot = __instance.character;
                 var enemy = __instance.Enemy;
                 var weapon = __instance.Weapon;
-                if (enemy == null || weapon == null || !Config.IsManagedBot(bot)) { return true; }
+                if (enemy == null || weapon == null) { return true; }
+                if (!Config.IsManagedBot(bot)) { return GuestMayFire(__instance, bot, enemy, weapon); }
                 double now = GameClock.Now;
                 var component = __instance.WeaponComponent;
                 // A round that can't reach the enemy is ammo thrown away (out in the open water by default).
@@ -196,14 +197,7 @@ namespace CrewWorkPriorities
                     // A permitted frame: the round itself is recorded where it leaves (RangedUsePrefix, CloseCombat.Gate.cs).
                     return true;
                 }
-                if (!blocked.TryGetValue(bot, out var since) || now - since.Last > StandGrace) { since.Since = now; }
-                blocked[bot] = (since.Since, now);
-                // Vanilla's blocked-shot handling, but stand up first: once up the shot may clear a crouched crewmate.
-                // 2.22.2 M1: a tangle too (2.21.3's standoff is gone; vanilla's follow shrinks to BlockedDistance, 300-390 px:
-                // AIObjectiveCombat.cs Engage @ v1.15.40.0, ds_all.cs 78726).
-                if (now - since.Since >= StandGrace) { __instance.isAimBlocked = true; }
-                __instance.allowCrouching = false;
-                __instance.standUpTimer = 5f;
+                HoldAim(__instance, bot, now);
                 Hold(bot, blocker, enemy, "開火", reason, duck, now);
                 return false;
             }
@@ -212,6 +206,20 @@ namespace CrewWorkPriorities
                 ModLog.Error("CloseCombat.UseWeapon", e);
                 return true;
             }
+        }
+
+        /// <summary>
+        /// Somebody is in the way: vanilla's blocked-shot handling, but stand up first (once up the shot may clear a crouched crewmate).
+        /// 2.22.2 M1: a tangle too (2.21.3's standoff is gone; vanilla's follow shrinks to BlockedDistance, 300-390 px:
+        /// AIObjectiveCombat.cs Engage @ v1.15.40.0, ds_all.cs 78726).
+        /// </summary>
+        private static void HoldAim(AIObjectiveCombat fight, Character bot, double now)
+        {
+            if (!blocked.TryGetValue(bot, out var since) || now - since.Last > StandGrace) { since.Since = now; }
+            blocked[bot] = (since.Since, now);
+            if (now - since.Since >= StandGrace) { fight.isAimBlocked = true; }
+            fight.allowCrouching = false;
+            fight.standUpTimer = 5f;
         }
 
         // ---------- feedback ----------
@@ -224,7 +232,8 @@ namespace CrewWorkPriorities
                 string who = friend == bot ? "自己" : friend.Name;
                 Log.Line($"[CWP 友傷] {bot.Name} 暫停{action}（{enemy.DisplayName}）：{who} {reason}", Color.Yellow);
             }
-            if (!Settings.Warn || friend == bot || friend.IsBot || !friend.IsHuman) { return; }
+            // A guest (CloseCombat.Guests.cs) says nothing on our radio; our own bots warn the player in the same second.
+            if (!Settings.Warn || friend == bot || friend.IsBot || !friend.IsHuman || !Config.IsManagedBot(bot)) { return; }
             if (bot.IsIncapacitated || !bot.CanSpeak) { return; }
             // One bot warns a given player at a time, however many are held up by them.
             if (lastWarn.TryGetValue(friend, out double warned) && now - warned < WarnRepeat) { return; }

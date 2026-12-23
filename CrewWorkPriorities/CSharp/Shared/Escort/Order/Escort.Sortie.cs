@@ -234,13 +234,13 @@ namespace CrewWorkPriorities
             var sortie = StartSortie(bot, manager, charge, GuardOption, board: false, now);
             NoteSend(now, gap: call.Gap);
             float meters = Vector2.Distance(bot.WorldPosition, charge.WorldPosition) / 100f;
-            CrewWorkPriorities.Log.Key(LogArea.Combat, $"[CWP 增援] {charge.Name} {call.Why} → 派 {bot.Name} 帶武器出艙（{meters:0} 公尺，武器 {bot.GetSkillLevel(Tags.WeaponsSkill):0}；工作板）", Color.Orange);
+            CrewWorkPriorities.Log.Key(LogArea.Combat, $"[CWP 增援] {charge.Name} {call.Why} → 派 {bot.Name} 帶武器出艙（{meters:0} 公尺，武器 {bot.GetSkillLevel(Tags.WeaponsSkill):0}；工作板）", Color.LightBlue);
             if (call.Caller != null && call.Caller.IsBot)
             {
                 Speech.Say(call.Caller, Talk.Alert, Topic.Escort, Lines.Get("water.ask", "[charge]被[n]個敵人圍住，請求支援！", ("charge", charge.DisplayName), ("n", call.Foes.ToString())),
                     $"cwpreinforceask{charge.ID}", null, Speech.LifeWarning, 30f, crew: true);
             }
-            Speech.Say(bot, Talk.Report, Topic.Escort, Lines.Get("water.go", "收到，我帶武器出去支援[charge]！", ("charge", charge.DisplayName)), $"cwpreinforce{bot.ID}", 30f, fresh: true);
+            Speech.Say(bot, Talk.Report, Topic.Escort, Lines.Get("water.go", "我帶武器出去支援[charge]！", ("charge", charge.DisplayName)), $"cwpreinforce{charge.ID}", 30f, crew: true, fresh: true);
             FiringLanes.Announce(bot, charge);
             return sortie.Objective;
         }

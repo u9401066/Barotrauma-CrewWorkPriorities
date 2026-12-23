@@ -332,6 +332,8 @@
   <cwp.setting.closecombat.toolsdown.desc>房里有队友时，焊枪和切割器不当武器。</cwp.setting.closecombat.toolsdown.desc>
   <cwp.setting.closecombat.tooclose>队友太近不开火</cwp.setting.closecombat.tooclose>
   <cwp.setting.closecombat.tooclose.desc>队友跟敌人缠在一起或就在枪口前时不开火。</cwp.setting.closecombat.tooclose.desc>
+  <cwp.setting.closecombat.guests>乘客开枪也看队友</cwp.setting.closecombat.guests>
+  <cwp.setting.closecombat.guests.desc>船上带枪的乘客，射线或爆炸范围里有我们的人就先不开火。</cwp.setting.closecombat.guests.desc>
   <cwp.setting.closecombat.rearaid>后排救护</cwp.setting.closecombat.rearaid>
   <cwp.setting.closecombat.rearaid.desc>敌人够远时，医护仍上前治疗战线后的玩家。</cwp.setting.closecombat.rearaid.desc>
   <cwp.setting.husks.enabled>启用</cwp.setting.husks.enabled>

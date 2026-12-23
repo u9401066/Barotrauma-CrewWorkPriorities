@@ -44,6 +44,8 @@ namespace CrewWorkPriorities
             private static ref Hull[] hullOf => ref Mine.hullOf;
             /// <summary>The HazardMap query each threat was last counted in (each counts once per appraisal).</summary>
             private static ref int[] counted => ref Mine.counted;
+            /// <summary>Scratch: the threats of the charge being read.</summary>
+            private static List<Character> seen => Mine.seen;
             /// <summary>The three threats nearest the charge being read (indices into the cache; -1 none).</summary>
             private static int[] nearest => Mine.nearest;
             /// <summary>The distances² of <see cref="nearest"/>.</summary>
@@ -192,6 +194,7 @@ namespace CrewWorkPriorities
                 sum = 0f;
                 int n = 0;
                 nearest[0] = nearest[1] = nearest[2] = -1;
+                seen.Clear();
                 for (int i = 0; i < threats.Count; i++)
                 {
                     // APPROX (A29): a threat within range counts as known to the crew (no line-of-sight test).
@@ -199,6 +202,7 @@ namespace CrewWorkPriorities
                     if (d2 > range2 && !(rooms && LinkedOpen(hull, hullOf[i]))) { continue; }
                     sum += weight[i];
                     n++;
+                    seen.Add(threats[i]);
                     Nearest(i, d2);
                 }
                 fighters = 0;
@@ -243,7 +247,7 @@ namespace CrewWorkPriorities
                 cover.Blocked = false;
                 cover.WaterTick = waterTick;
                 cover.Fetch = fetch;
-                if (need) { ep.LastNeed = now; }
+                if (need) { ep.Needed(now, seen); }
                 ep.Q = q;
                 ep.QRaw = qRaw;
                 ep.Threats = n;

@@ -464,6 +464,8 @@
   <!-- Combat/Turrets/Gunnery.Lead.cs -->
   <cwptext.88f22a26>[0], [1]</cwptext.88f22a26>
   <cwptext.9f756282>врагов не видно</cwptext.9f756282>
+  <!-- Combat/Turrets/Gunnery.Leases.cs -->
+  <cwptext.d188a210>место освободилось</cwptext.d188a210>
   <!-- Combat/Turrets/Gunnery.Posts.cs -->
   <cwptext.35ceda0b>живучесть [0]%</cwptext.35ceda0b>
   <cwptext.78eed717>, [0] — [1]</cwptext.78eed717>

@@ -60,7 +60,8 @@ namespace CrewWorkPriorities
                 if (!Active || !Settings.Gate || character == null || __instance?.Item == null) { return true; }
                 bool managed = Config.IsManagedBot(character);
                 bool checkedNow = firing == character && firingAt == GameClock.Now;
-                if (!managed || __instance.ReloadTimer > 0f) { return true; }
+                if (__instance.ReloadTimer > 0f) { return true; }
+                if (!managed) { return !IsGuest(character) || GuestRound(character, __instance, checkedNow, ref __result); }
                 // A round is about to leave: the pause between bursts holds it, whichever way the trigger was pulled.
                 if (checkedNow)
                 {
@@ -77,14 +78,7 @@ namespace CrewWorkPriorities
                     return true;
                 }
                 var weapon = __instance.Item;
-                AIObjectiveCombat combat = null;
-                if (character.AIController is HumanAIController hai)
-                {
-                    foreach (var o in hai.ObjectiveManager.GetActiveObjectives<AIObjectiveCombat>())
-                    {
-                        if (o.Weapon == weapon && o.Enemy != null && !o.Enemy.Removed && !o.Abandon) { combat = o; break; }
-                    }
-                }
+                var combat = FightWith(character, weapon);
                 string why = null;
                 switch (GateRule(managed, checkedNow, false, combat != null))
                 {
@@ -94,11 +88,7 @@ namespace CrewWorkPriorities
                     case "check":
                         var enemy = combat.Enemy;
                         why = Settings.FireLine != "off" ? FireLineBlocked(character, enemy, weapon, __instance) : null;
-                        if (why == null)
-                        {
-                            var blocker = LaneBlocked(character, enemy, weapon, __instance, 0f, out _) ?? InBlast(character, enemy, BlastRadius(__instance));
-                            if (blocker != null) { why = $"{(blocker == character ? "自己" : blocker.Name)} 在射線上或爆炸範圍內"; }
-                        }
+                        why ??= InTheWay(character, enemy, __instance);
                         break;
                 }
                 if (why == null)
@@ -109,22 +99,46 @@ namespace CrewWorkPriorities
                     return true;
                 }
                 Count("按鍵擊發被擋");
-                character.ClearInput(InputType.Shoot);
-                __result = false;
-                double now = GameClock.Now;
-                if (!gateLog.TryGetValue(character, out double last) || now - last >= LogRepeat)
-                {
-                    if (gateLog.Count > 64) { gateLog.Clear(); }
-                    gateLog[character] = now;
-                    Log.Line($"[CWP 友傷] {character.Name} 的 {weapon.Name} 沒有擊發：{why}", Color.Yellow);
-                }
-                return false;
+                return Withhold(character, weapon, why, ref __result);
             }
             catch (Exception e)
             {
                 ModLog.Error("CloseCombat.RangedUse", e);
                 return true;
             }
+        }
+
+        /// <summary>The fight this one has with this weapon in hand (null: none, the trigger is only still held).</summary>
+        private static AIObjectiveCombat FightWith(Character character, Item weapon)
+        {
+            if (character.AIController is not HumanAIController hai) { return null; }
+            foreach (var o in hai.ObjectiveManager.GetActiveObjectives<AIObjectiveCombat>())
+            {
+                if (o.Weapon == weapon && o.Enemy != null && !o.Enemy.Removed && !o.Abandon) { return o; }
+            }
+            return null;
+        }
+
+        /// <summary>Who of ours this round would go past or blow up, in words (null: nobody).</summary>
+        private static string InTheWay(Character character, Character enemy, RangedWeapon gun)
+        {
+            var blocker = LaneBlocked(character, enemy, gun.Item, gun, 0f, out _) ?? InBlast(character, enemy, BlastRadius(gun));
+            return blocker == null ? null : $"{(blocker == character ? "自己" : blocker.Name)} 在射線上或爆炸範圍內";
+        }
+
+        /// <summary>The round stays in the barrel: the key is let go, and F3 says why (at most every <see cref="LogRepeat"/> s per shooter). Always false.</summary>
+        private static bool Withhold(Character character, Item weapon, string why, ref bool result)
+        {
+            character.ClearInput(InputType.Shoot);
+            result = false;
+            double now = GameClock.Now;
+            if (!gateLog.TryGetValue(character, out double last) || now - last >= LogRepeat)
+            {
+                if (gateLog.Count > 64) { gateLog.Clear(); }
+                gateLog[character] = now;
+                Log.Line($"[CWP 友傷] {character.Name} 的 {weapon.Name} 沒有擊發：{why}", Color.Yellow);
+            }
+            return false;
         }
 
         /// <summary>True: the round may go. False: between two bursts (the key is let go, nothing is fired).</summary>
