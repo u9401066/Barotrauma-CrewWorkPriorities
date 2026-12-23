@@ -1645,8 +1645,6 @@
   <cwptext.9a2dc3b6>этой машиной пользоваться нельзя</cwptext.9a2dc3b6>
   <cwptext.cf2b9c8d>меняет кто-то другой</cwptext.cf2b9c8d>
   <cwptext.f0c44bf3>[0], заправка: [1]</cwptext.f0c44bf3>
-  <!-- Logistics/Refuel/Refuel.Home.cs -->
-  <cwptext.c33364df>заправка перед отплытием</cwptext.c33364df>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwptext.069aa4cf>внутри [0], этому там не место</cwptext.069aa4cf>
   <cwptext.0819d900>Все на подлодку или наденьте маски!</cwptext.0819d900>
@@ -1665,6 +1663,8 @@
   <cwptext.7a99f22b>не горит</cwptext.7a99f22b>
   <cwptext.901545dd>расход еще не измерен</cwptext.901545dd>
   <cwptext.fd45fb90>примерно [0] мин</cwptext.fd45fb90>
+  <!-- Logistics/Refuel/Refuel.cs -->
+  <cwptext.c33364df>заправка перед отплытием</cwptext.c33364df>
   <!-- Logistics/Salvage/WreckSalvage.Jobs.cs -->
   <cwptext.2854505d>ванильная игра не дает это взять</cwptext.2854505d>
   <cwptext.58fd6811>тяжелый скафандр пришлось бы нести через воду (ванильная игра отказывается)</cwptext.58fd6811>
@@ -1782,9 +1782,6 @@
   <cwptext.61b7b8d8>[0]: пока оставлю, у меня полная сумка.</cwptext.61b7b8d8>
   <!-- Logistics/Upkeep/Upkeep.Board.cs -->
   <cwptext.63c5a03c>ремонт: [0]</cwptext.63c5a03c>
-  <!-- Logistics/Upkeep/Upkeep.Home.cs -->
-  <cwptext.973da20e>пополнение станции</cwptext.973da20e>
-  <cwptext.a3d61201>ремонт</cwptext.a3d61201>
   <!-- Logistics/Upkeep/Upkeep.Overhaul.cs -->
   <cwptext.1616646a>до той подлодки не добраться</cwptext.1616646a>
   <cwptext.5385499a>есть приказ, другое дело или нельзя отойти</cwptext.5385499a>
@@ -1809,6 +1806,8 @@
   <cwptext.ee458df7>есть дело поважнее</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>лишнее с подлодки перенесут при обходе</cwptext.244a2d6d>
+  <cwptext.973da20e>пополнение станции</cwptext.973da20e>
+  <cwptext.a3d61201>ремонт</cwptext.a3d61201>
   <cwptext.dcb6f5ff>перенесите немного с подлодки перед отплытием (&lt;Upkeep restock&gt; выключено)</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->
   <cwptext.4e906102>Медицинский доклад: смерть, [0][1][2]. Последнее состояние: [3]</cwptext.4e906102>

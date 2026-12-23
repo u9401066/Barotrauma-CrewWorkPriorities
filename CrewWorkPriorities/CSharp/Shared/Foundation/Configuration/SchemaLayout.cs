@@ -122,6 +122,8 @@ namespace CrewWorkPriorities
             // 2.25.0 (W2, W3): the cabinets players set, the armory's key holders first, an idle bot's longer walk and the hands sent back
             // aboard from an outpost are new behaviour (false: none of their code runs). Their sections' tabs; read at use time.
             "stockfixes.assign", "stockfixes.armorykey", "boardfixes.idlewalk", "homefixes.outposthands",
+            // 2.26.0 (F2): no half recipe at the fabricator (false: what there is is brought); HomeFixes' tab, read at each look.
+            "homefixes.fabwhole",
         };
 
         /// <summary>

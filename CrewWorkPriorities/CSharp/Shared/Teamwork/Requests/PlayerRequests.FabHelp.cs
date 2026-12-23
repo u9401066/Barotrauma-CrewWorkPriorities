@@ -3,6 +3,8 @@
 // (Fabricator.RefreshAvailableIngredients and CanBeFabricated, Fabricator.cs:802-883, 928-987): the input container, linked
 // containers (a linked deconstructor's output) and what they hold, and the inventory of the player at it; each required item
 // greedily in vanilla's order (fewest kinds first, then the larger amount), condition within the recipe's range.
+// 2.26.0 (F2, <HomeFixes fabwhole>): the automatic help counts first what the crew could bring. On 12-23 nine of the eleven
+// recipes a player looked at could not be finished, and bots ran for the rest of them all the same.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Barotrauma.Networking;
@@ -17,6 +19,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>The same recipe of the same player is helped automatically at most this often (seconds).</summary>
         private const double AutoAgain = 300.0;
+        /// <summary>A recipe the crew can't complete is looked at again this often while it stays selected (seconds): somebody may have bought or made the rest.</summary>
+        private const double ShortAgain = 60.0;
         /// <summary>Kinds of a tag ingredient looked at for the one to bring (the most reachable of them).</summary>
         private const int KindsLooked = 12;
 
@@ -31,12 +35,17 @@ namespace CrewWorkPriorities
             public FabricationRecipe Recipe;
             /// <summary>Game seconds it was first reported.</summary>
             public double Since;
+            /// <summary>Not looked at before (<see cref="ShortAgain"/> after something was missing).</summary>
+            public double NotBefore;
         }
 
         /// <summary>The selections by client (a client sends "" when none), in single player by the character.</summary>
         private static Dictionary<object, Selection> selections => Mine.selections;
         /// <summary>When each player's recipe was last helped automatically.</summary>
         private static Dictionary<(Character, uint), double> helped => Mine.helped;
+
+        /// <summary>When each player was last told that this kind is missing (once per <see cref="AutoAgain"/>, whatever the recipe).</summary>
+        private static Dictionary<(Character, ItemPrefab), double> lackSaid => Mine.lackSaid;
 
         /// <summary>Client selections received this round, and how many failed the server's re-check (the self check reads them).</summary>
         internal static int FabSelReceived { get => Mine.FabSelReceived; private set => Mine.FabSelReceived = value; }
@@ -76,30 +85,22 @@ namespace CrewWorkPriorities
                 Tell(client, Lines.Get("request.fabask", "要做什麼？!缺 潛水衣"));
                 return;
             }
-            Help(player, client, named, fab, recipe, auto: false);
+            var lacks = Lacks(recipe, Available(fab, player), player);
+            if (lacks.Count == 0) { Tell(client, Lines.Get("request.fabnone", "[item] 的材料都齊了。", ("item", recipe.TargetItem.Name.Value))); }
+            else { Help(player, client, named, fab, recipe, lacks, auto: false); }
         }
 
-        /// <summary>Opens a FabHelp request for the recipe's lack (false: nothing lacks; said when asked).</summary>
-        private static bool Help(Character player, Client client, Character named, Item fab, FabricationRecipe recipe, bool auto)
+        /// <summary>Opens a FabHelp request for what the recipe lacks.</summary>
+        private static void Help(Character player, Client client, Character named, Item fab, FabricationRecipe recipe, List<Part> lacks, bool auto)
         {
-            var lacks = Lacks(recipe, fab, player);
-            if (lacks.Count == 0)
-            {
-                if (!auto) { Tell(client, Lines.Get("request.fabnone", "[item] 的材料都齊了。", ("item", recipe.TargetItem.Name.Value))); }
-                return false;
-            }
             var r = NewRequest(player, client, HomeTask.FabHelp, named, GameClock.Now);
             r.Fabricator = fab != null && !HomeScope.IsHarborMachine(fab) ? fab : null;
             r.AtFabricator = fab != null;
             if (auto) { r.AutoRecipe = recipe; }
-            foreach (var (need, prefab, count) in lacks)
-            {
-                r.Parts.Add(new Part { Prefab = prefab, Name = prefab.Name.Value, Want = count, Fits = i => need.MatchesItem(i) && need.IsConditionSuitable(i.ConditionPercentage) });
-            }
+            r.Parts.AddRange(lacks);
             Journal.Note(Tag, $"#{r.Serial} {player.Name} {(auto ? "選了" : "缺")} {recipe.TargetItem.Name.Value}：{r.Words}");
             Plan(r);
             CloseIfDone(r);
-            return true;
         }
 
         /// <summary>The fabricator the player has open (primary, then secondary selection); null: none.</summary>
@@ -121,30 +122,60 @@ namespace CrewWorkPriorities
         private static bool Suits(FabricationRecipe recipe, Item fab) =>
             recipe.SuitableFabricatorIdentifiers.Length == 0 || recipe.SuitableFabricatorIdentifiers.Any(id => fab.Prefab.Identifier == id || fab.HasTag(id));
 
-        /// <summary>What the recipe lacks at this fabricator for this player: each short required item, the kind to bring, how many.</summary>
-        private static List<(FabricationRecipe.RequiredItem Need, ItemPrefab Prefab, int Count)> Lacks(FabricationRecipe recipe, Item fab, Character player)
+        /// <summary>
+        /// What the recipe lacks beside what is at hand: for each short required item the kind to bring and how many, with how many of
+        /// it the crew could bring now (<see cref="Part.Found"/>). No stack counts twice: not what is at hand already (the
+        /// cabinet linked to the fabricator is both), nor what an earlier item takes. Where one kind of a tag doesn't suffice,
+        /// the next kind fills it up.
+        /// </summary>
+        private static List<Part> Lacks(FabricationRecipe recipe, List<Item> atHand, Character player)
         {
-            var available = Available(fab, player);
+            var here = new HashSet<Item>(atHand);
             var used = new HashSet<Item>();
-            var lacks = new List<(FabricationRecipe.RequiredItem, ItemPrefab, int)>();
+            var spoken = new HashSet<Item>(atHand);
+            var lacks = new List<Part>();
             foreach (var need in recipe.RequiredItems.OrderBy(r => r.ItemPrefabs.Count()).ThenByDescending(r => r.Amount))
             {
-                int found = 0;
-                foreach (var item in available)
+                int left = need.Amount;
+                foreach (var item in atHand)
                 {
-                    if (found >= need.Amount) { break; }
+                    if (left == 0) { break; }
                     if (used.Contains(item) || !need.MatchesItem(item) || !need.IsConditionSuitable(item.ConditionPercentage)) { continue; }
                     used.Add(item);
-                    found++;
+                    left--;
                 }
-                if (found >= need.Amount) { continue; }
-                var bring = BestKind(need);
-                if (bring != null) { lacks.Add((need, bring, need.Amount - found)); }
+                Part first = null;
+                while (left > 0)
+                {
+                    var (kind, stacks) = BestKind(need, spoken, player);
+                    int got = Math.Min(left, stacks.Count);
+                    if (kind == null) { break; }
+                    if (got == 0 && first != null)
+                    {
+                        first.Want += left;
+                        break;
+                    }
+                    var part = new Part
+                    {
+                        Prefab = kind,
+                        Name = kind.Name.Value,
+                        Want = got > 0 ? got : left,
+                        Found = got,
+                        Fits = i => !here.Contains(i) && need.MatchesItem(i) && need.IsConditionSuitable(i.ConditionPercentage),
+                    };
+                    first ??= part;
+                    lacks.Add(part);
+                    spoken.UnionWith(stacks.Take(got));
+                    left -= part.Want;
+                }
             }
             return lacks;
         }
 
-        /// <summary>The ingredients vanilla would see: the input, linked containers (a deconstructor's output) and their contents, the player's inventory.</summary>
+        /// <summary>All of it can be brought.</summary>
+        private static bool Whole(List<Part> lacks) => lacks.All(p => p.Found >= p.Want);
+
+        /// <summary>The ingredients vanilla would see: the input, linked containers he can open (a deconstructor's output) and their contents, the player's inventory.</summary>
         private static List<Item> Available(Item fab, Character player)
         {
             var list = new List<Item>();
@@ -154,7 +185,9 @@ namespace CrewWorkPriorities
             {
                 foreach (var linked in fab.linkedTo.OfType<Item>())
                 {
-                    var box = linked.GetComponent<Deconstructor>()?.OutputContainer ?? linked.GetComponent<ItemContainer>();
+                    var box = linked.GetComponent<ItemContainer>();
+                    if (box == null || (player != null && !box.HasRequiredItems(player, addMessage: false))) { continue; }
+                    if (linked.GetComponent<Deconstructor>() is Deconstructor de) { box = de.OutputContainer; }
                     if (box?.Inventory != null) { list.AddRange(box.Inventory.AllItems); }
                 }
             }
@@ -166,19 +199,17 @@ namespace CrewWorkPriorities
             return list;
         }
 
-        /// <summary>The kind to bring for a required item: of its kinds, the one with the most stacks the crew can reach.</summary>
-        private static ItemPrefab BestKind(FabricationRecipe.RequiredItem need)
+        /// <summary>The kind to bring for a required item: of its kinds, the one with the most stacks the crew could bring that aren't spoken for, and those stacks.</summary>
+        private static (ItemPrefab Kind, List<Item> Stacks) BestKind(FabricationRecipe.RequiredItem need, HashSet<Item> spoken, Character player)
         {
             ItemPrefab best = null;
-            int most = -1;
+            var most = new List<Item>();
             foreach (var prefab in need.ItemPrefabs.Where(p => p != null).Take(KindsLooked))
             {
-                // 2.22.4 (K1, cut item 3): the snapshot's own list of the prefab (the same items the index's candidates kept).
-                var pool = OfPrefab(prefab);
-                int n = pool.Count(i => i.Prefab == prefab && !i.Removed && !(i.GetRootInventoryOwner() is Character));
-                if (n > most) { best = prefab; most = n; }
+                var stacks = Sources(prefab, i => !spoken.Contains(i) && need.MatchesItem(i) && need.IsConditionSuitable(i.ConditionPercentage), player);
+                if (best == null || stacks.Count > most.Count) { (best, most) = (prefab, stacks); }
             }
-            return best ?? need.FirstMatchingPrefab;
+            return (best, most);
         }
 
         /// <summary>
@@ -242,6 +273,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Automatic help (once a second): a recipe left selected for &lt;HomeFixes fabdwell&gt; seconds by a player still at that
         /// fabricator, lacking ingredients, with no open help for the player: a FabHelp request, once per recipe per 5 minutes.
+        /// 2.26.0 (&lt;HomeFixes fabwhole&gt;): only for a recipe that can be finished with what the crew can bring; for another
+        /// one nobody goes, and he hears once what is missing (<see cref="SayShort"/>).
         /// </summary>
         private static void AutoHelp(double now)
         {
@@ -255,13 +288,43 @@ namespace CrewWorkPriorities
                     selections.Remove(who);
                     continue;
                 }
-                if (now - sel.Since < Fixes.FabDwell.Value) { continue; }
+                if (now - sel.Since < Fixes.FabDwell.Value || now < sel.NotBefore) { continue; }
                 if (book.Any(r => !r.Closed && r.Player == sel.Player && r.Task == HomeTask.FabHelp)) { continue; }
                 var key = (sel.Player, sel.Recipe.RecipeHash);
                 if (helped.TryGetValue(key, out double at) && now - at < AutoAgain) { continue; }
+                var lacks = Lacks(sel.Recipe, Available(sel.Fabricator, sel.Player), sel.Player);
+                bool learned = sel.Fabricator.GetComponent<Fabricator>()?.MissingRequiredRecipe(sel.Recipe, sel.Player) != true;
+                if (Fixes.FabWhole.On && (!learned || !Whole(lacks)))
+                {
+                    // A recipe nobody of us knows yet is made of no materials at all: nobody goes, and the game's window says why.
+                    sel.NotBefore = now + ShortAgain;
+                    if (learned) { SayShort(sel, who as Client, lacks, now); }
+                    continue;
+                }
                 helped[key] = now;
-                Help(sel.Player, who as Client, null, sel.Fabricator, sel.Recipe, auto: true);
+                if (lacks.Count > 0) { Help(sel.Player, who as Client, null, sel.Fabricator, sel.Recipe, lacks, auto: true); }
             }
+        }
+
+        /// <summary>
+        /// The recipe can't be finished with what is aboard: one line that names what is missing, and the store when it sells all of
+        /// it here. Not said again for <see cref="AutoAgain"/> when every kind in it was named to him already (the journal has it).
+        /// </summary>
+        private static void SayShort(Selection sel, Client client, List<Part> lacks, double now)
+        {
+            var missing = lacks.Where(p => p.Found < p.Want).ToList();
+            string product = sel.Recipe.TargetItem.Name.Value;
+            var lack = Listed(missing.Select(p => (p.Name, p.Want - p.Found)));
+            bool told = missing.All(p => lackSaid.TryGetValue((sel.Player, p.Prefab), out double at) && now - at < AutoAgain);
+            Journal.Note(Tag, $"{sel.Player.Name} 選了 {product}：還差 {lack.Zh} → 不送{(told ? "（剛說過）" : "")}");
+            if (told) { return; }
+            foreach (var part in missing) { lackSaid[(sel.Player, part.Prefab)] = now; }
+            string text = missing.All(p => SoldHere(p.Prefab, p.Want - p.Found))
+                ? Lines.Get("request.short.store", "[product]的料不夠，還差[lack]，這裡的商店有賣。", ("product", product), ("lack", lack.Said))
+                : lacks.Any(p => p.Found > 0)
+                ? Lines.Get("request.short", "[product]的料不夠，還差[lack]，其他的先不拿。", ("product", product), ("lack", lack.Said))
+                : Lines.Get("request.short.only", "[product]的料不夠，還差[lack]。", ("product", product), ("lack", lack.Said));
+            Voice(sel.Player, client, null, "cwp.request.short", text, fresh: true);
         }
 
         /// <summary>

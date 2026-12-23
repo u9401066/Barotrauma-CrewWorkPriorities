@@ -35,6 +35,8 @@
   <cwplog.6919980d>second</cwplog.6919980d>
   <cwplog.6aee82be>requests</cwplog.6aee82be>
   <cwplog.ba5706c5>spotter</cwplog.ba5706c5>
+  <!-- Teamwork/Requests/PlayerRequests.Book.cs -->
+  <cwplog.89d1b809>#[0] [1] still has [2] ×[3] in hand (for [4] s) and never handed it over; it goes back first</cwplog.89d1b809>
   <!-- Teamwork/SubAlert/SubAlert.Air.cs -->
   <cwplog.4ccdb13f>[0] couldn't say it, trying again later</cwplog.4ccdb13f>
   <cwplog.635ea3dc>[0] ([1] people in there) (by: sub alert)</cwplog.635ea3dc>

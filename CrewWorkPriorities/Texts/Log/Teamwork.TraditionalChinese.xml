@@ -35,6 +35,8 @@
   <cwplog.6919980d>副手</cwplog.6919980d>
   <cwplog.6aee82be>請求</cwplog.6aee82be>
   <cwplog.ba5706c5>觀測手</cwplog.ba5706c5>
+  <!-- Teamwork/Requests/PlayerRequests.Book.cs -->
+  <cwplog.89d1b809>#[0] [1] 還拿著 [2] ×[3]（拿到 [4] 秒），一直沒交出去，先收回去</cwplog.89d1b809>
   <!-- Teamwork/SubAlert/SubAlert.Air.cs -->
   <cwplog.4ccdb13f>[0] 沒說出口，稍後再試</cwplog.4ccdb13f>
   <cwplog.635ea3dc>[0]（[1] 人在裡面）（機制：船況通報）</cwplog.635ea3dc>

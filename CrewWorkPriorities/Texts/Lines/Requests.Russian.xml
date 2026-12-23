@@ -36,7 +36,11 @@
   <cwpline.request.returned>[player]: уже слишком далеко, [item] снова тут: [container].</cwpline.request.returned>
   <cwpline.request.retry>[item]: в этот раз донести не получилось ([why]). Пока лежит тут: [container], скоро попробую снова.</cwpline.request.retry>
   <cwpline.request.failed>[item]: донести не получилось ([why]). Лежит тут: [container]. Если еще нужно, попроси снова.</cwpline.request.failed>
+  <cwpline.request.undelivered>[item]: донести не получилось ([why]). Если еще нужно, попроси снова.</cwpline.request.undelivered>
   <cwpline.request.scarce>Осталось только [n]; раньше об этом просит [other].</cwpline.request.scarce>
+  <cwpline.request.short>[product]: материалов не хватает, нужно еще: [lack]. Остальное пока не трогаю.</cwpline.request.short>
+  <cwpline.request.short.only>[product]: материалов не хватает, нужно еще: [lack].</cwpline.request.short.only>
+  <cwpline.request.short.store>[product]: материалов не хватает, нужно еще: [lack]. Здесь в магазине это есть.</cwpline.request.short.store>
   <cwpline.request.status>Дом: [mode]; дела: [backlog]; твои просьбы: [n].</cwpline.request.status>
   <cwpline.request.store>На станции есть в продаже: [item].</cwpline.request.store>
   <cwpline.request.unknown>Не нашлось ничего похожего на «[query]».</cwpline.request.unknown>

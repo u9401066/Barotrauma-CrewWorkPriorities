@@ -36,7 +36,11 @@
   <cwpline.request.returned>[player] went out of reach; [item] went back into the [container].</cwpline.request.returned>
   <cwpline.request.retry>The [item] didn't get there this time ([why]); I put it back in [container] and will try again shortly.</cwpline.request.retry>
   <cwpline.request.failed>Couldn't get the [item] to you ([why]); it's back in [container]. Ask again if you still need it.</cwpline.request.failed>
+  <cwpline.request.undelivered>Couldn't get the [item] to you ([why]). Ask again if you still need it.</cwpline.request.undelivered>
   <cwpline.request.scarce>Only [n] left; [other] asked first.</cwpline.request.scarce>
+  <cwpline.request.short>Not enough for the [product]: still short of [lack]. I'll leave the rest where it is.</cwpline.request.short>
+  <cwpline.request.short.only>Not enough for the [product]: still short of [lack].</cwpline.request.short.only>
+  <cwpline.request.short.store>Not enough for the [product]: still short of [lack]. The store here sells it.</cwpline.request.short.store>
   <cwpline.request.status>Home: [mode]; to do: [backlog]; your requests: [n].</cwpline.request.status>
   <cwpline.request.store>The station sells [item].</cwpline.request.store>
   <cwpline.request.unknown>Can't find anything called "[query]".</cwpline.request.unknown>

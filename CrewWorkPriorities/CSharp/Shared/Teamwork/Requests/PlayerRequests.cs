@@ -155,7 +155,7 @@ namespace CrewWorkPriorities
             // A "!做" order's delivery whose output never became free to take (taken by someone, still in the machine).
             if (!r.Closed && r.Order != null && !LoadsOf(r).Any() && waited >= ExpireAfter)
             {
-                SayTo(r, null, "request.orderlost", "做好的 [item] 沒辦法送過去，在加工台或櫃子裡找找。", ("item", r.Words));
+                SayTo(r, null, "request.orderlost", "做好的 [item] 沒辦法送過去，在加工台或櫃子裡找找。", ("item", r.Spoken));
                 r.Reasoned = true;
                 Close(r, "做好的找不到");
                 return;
@@ -164,17 +164,17 @@ namespace CrewWorkPriorities
             if (!r.AckSaid && double.IsNaN(r.RepliedAt) && waited >= AckAfter)
             {
                 r.AckSaid = true;
-                Tell(r, Lines.Get("request.ack", "收到：[item]，等有空的人。", ("item", r.Words)));
+                Tell(r, Lines.Get("request.ack", "收到：[item]，等有空的人。", ("item", r.Spoken)));
             }
             if (!r.BusySaid && waited >= BusyAfter)
             {
                 r.BusySaid = true;
                 r.Reasoned = true;
-                SayTo(r, null, "request.busy", "大家都在忙更急的事，[item] 等一下。", ("item", r.Words));
+                SayTo(r, null, "request.busy", "大家都在忙更急的事，[item] 等一下。", ("item", r.Spoken));
             }
             if (waited >= ExpireAfter)
             {
-                SayTo(r, null, "request.expired", "[item] 等太久了，先取消；需要再叫一次。", ("item", r.Words));
+                SayTo(r, null, "request.expired", "[item] 等太久了，先取消；需要再叫一次。", ("item", r.Spoken));
                 Close(r, "等太久");
             }
         }

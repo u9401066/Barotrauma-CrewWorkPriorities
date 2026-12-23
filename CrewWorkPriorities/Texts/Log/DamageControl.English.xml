@@ -185,7 +185,6 @@
   <cwplog.51f19af0>The suit routes (&lt;SuitRun enabled&gt;) are off, no pressure forecast → [0]</cwplog.51f19af0>
   <cwplog.82fed691>nobody gets out early[0]</cwplog.82fed691>
   <!-- DamageControl/Pressure/PressureDoors.Jobs.cs -->
-  <cwplog.54429a1d>closing doors on evacuation</cwplog.54429a1d>
   <cwplog.92206efe>[0] is clear → shut the door to keep it dry: [1] ([2] people on the dry side, [3] lives on the sub) → [4]</cwplog.92206efe>
   <cwplog.d7bb2186>[0] shut [1] (keeping it dry)</cwplog.d7bb2186>
   <!-- DamageControl/Pressure/PressureDoors.Players.cs -->

@@ -60,8 +60,10 @@ namespace CrewWorkPriorities
             /// <summary>2.22.1: a "!做" order's output being brought (its outputs are added as they come out; null: asked by name).</summary>
             public ItemPrefab Order;
 
-            /// <summary>What it asks for, in words ("鋼 ×5", "鋼 ×2、銅 ×1").</summary>
+            /// <summary>What it asks for, in words, for the journal ("鋼 ×5", "鋼 ×2、銅 ×1").</summary>
             public string Words => string.Join("、", Parts.Select(p => $"{p.Name} ×{p.Want}"));
+            /// <summary>The same for a line that is said: what is brought, never "×0" of what nobody found.</summary>
+            public string Spoken => Listed(Parts.Select(p => (p.Name, p.Want))).Said;
         }
 
         /// <summary>One kind of item in a request.</summary>
@@ -75,6 +77,8 @@ namespace CrewWorkPriorities
             public int Want;
             /// <summary>How many arrived (or the player already had).</summary>
             public int Delivered;
+            /// <summary>A recipe's part: how many of them could be brought when its recipe was looked at (<see cref="Lacks"/>).</summary>
+            public int Found;
             /// <summary>The stack is good enough (a recipe's condition range; null: any, the fuller first).</summary>
             public Func<Item, bool> Fits;
             /// <summary>No more source for it: no new loads.</summary>
@@ -131,6 +135,11 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>"鐵 ×9、塑膠": each kind once, "×n" from two on, none that isn't there.</summary>
+        private static Worded Listed(IEnumerable<(string Name, int Count)> kinds) =>
+            Worded.Join("、", ", ", kinds.Where(k => k.Count > 0).GroupBy(k => k.Name).Select(g => (Name: g.Key, Count: g.Sum(k => k.Count)))
+                .Select(k => (Worded)(k.Count > 1 ? $"{k.Name} ×{k.Count}" : k.Name)));
+
         /// <summary>A new request in the book (the oldest closed one goes when the book is full).</summary>
         private static Request NewRequest(Character player, Client client, HomeTask task, Character named, double now)
         {
@@ -163,10 +172,19 @@ namespace CrewWorkPriorities
             Journal.Note(Tag, $"#{r.Serial} {r.Player?.Name}：{r.Words} → {r.Outcome}");
         }
 
-        /// <summary>Ends one load: withdrawn from the board and its objective stopped.</summary>
+        /// <summary>A load carried this long (s) with everything in hand should have been handed over: said in red when it ends so.</summary>
+        private const double HeldTooLong = 60.0;
+
+        /// <summary>Ends one load: withdrawn from the board and its objective stopped (what it still holds is noted first).</summary>
         private static void EndLoad(Load load, string why)
         {
             if (load.Finished) { return; }
+            if (load.Objective is AIObjectiveDeliver run && !run.Finished && run.Holding > 0)
+            {
+                string who = load.Bot?.Name, item = load.Part.Name;
+                if (run.HeldFor < HeldTooLong) { Journal.Note(Tag, $"#{load.Request.Serial} {who} 還拿著 {item} ×{run.Holding}（拿到 {run.HeldFor:0} 秒），先收回去"); }
+                else { Log.Problem(LogArea.Home, $"[CWP 玩家要求] #{load.Request.Serial} {who} 還拿著 {item} ×{run.Holding}（拿到 {run.HeldFor:0} 秒），一直沒交出去，先收回去"); }
+            }
             load.Finished = true;
             load.Objective?.Stop(why);
             HomeJobs.Withdraw(load.Key, why);

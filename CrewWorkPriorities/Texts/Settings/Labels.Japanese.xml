@@ -135,6 +135,8 @@
   <cwp.setting.homefixes.requests.desc>「!bring steel 5」のようなプレイヤーのチャット依頼に、ボットがアイテムを届けて応えます。</cwp.setting.homefixes.requests.desc>
   <cwp.setting.homefixes.fabhelp>組立機の不足材料を届ける</cwp.setting.homefixes.fabhelp>
   <cwp.setting.homefixes.fabhelp.desc>「!need」と入力するか、組立機に材料不足のレシピを表示したままにすると、足りない物をボットが届けます。</cwp.setting.homefixes.fabhelp.desc>
+  <cwp.setting.homefixes.fabwhole>材料がそろうときだけ運ぶ</cwp.setting.homefixes.fabwhole>
+  <cwp.setting.homefixes.fabwhole.desc>選んだレシピの材料が艦内でそろわないとき、足りない物とここの店で売っているかどうかだけを伝え、一部だけを運ぶことはしません。「!need」と入力すれば、ある分だけ運びます。オフ：いつもある分だけ運びます。</cwp.setting.homefixes.fabwhole.desc>
   <cwp.setting.homefixes.widthfold>全角のチャットコマンドを読む</cwp.setting.homefixes.widthfold>
   <cwp.setting.homefixes.widthfold.desc>チャットコマンドの全角の文字、数字、記号（！ｂｒｉｎｇ　ｓｔｅｅｌ　５ など）を、CWPが半角に直して読みます。専用サーバーは通常の変換を行わないためです。オフ：バニラ（変換なし。専用サーバーは全角のコマンドを読めません）。</cwp.setting.homefixes.widthfold.desc>
   <cwp.setting.homefixes.deliverpriority>届け物の優先度</cwp.setting.homefixes.deliverpriority>

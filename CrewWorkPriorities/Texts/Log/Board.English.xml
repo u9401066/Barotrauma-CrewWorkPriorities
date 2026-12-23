@@ -132,7 +132,6 @@
   <!-- Board/Roster/BotStates.Tick.cs -->
   <cwplog.43cd7585>The state machine is laxer than the old test: [0] machine=[1], old=blocked ([2])</cwplog.43cd7585>
   <!-- Board/Roster/BotStates.cs -->
-  <cwplog.00e899e0>crew state machine</cwplog.00e899e0>
   <cwplog.24119bbf>crew member [0] → free, but a player's order still stands</cwplog.24119bbf>
   <cwplog.36413aed>escaping</cwplog.36413aed>
   <cwplog.9a7fd4a7>crew member [0] → working, but without a lease</cwplog.9a7fd4a7>
@@ -168,7 +167,6 @@
   <cwplog.d2da121a>off (failed repeatedly, vanilla handles it this round)</cwplog.d2da121a>
   <cwplog.ffe806b0>shadow</cwplog.ffe806b0>
   <!-- Board/Ship/ShipMode.cs -->
-  <cwplog.0c0f4f63>ship state</cwplog.0c0f4f63>
   <cwplog.307f9895>→ sailing, but incidents are still open (enemy sub engaged [0], fire [1], breach [2])</cwplog.307f9895>
   <cwplog.892aae30>ship state: reading signals</cwplog.892aae30>
 </infotexts>
