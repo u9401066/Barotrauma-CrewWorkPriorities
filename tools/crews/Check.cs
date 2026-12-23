@@ -45,6 +45,7 @@ namespace CwpCrews
                 problems.Add("  What to do, the first that fits: keep it in an object there is one of per thing (the job, the lease, the objective); put it into its class's CrewState");
                 problems.Add("  (git add the change, then \"inspect.ps1 crews convert <Class>\" does it, also for a class that has none yet; one that must outlive the round needs its reason in rounds.txt first); or, when it is the world's, a prefab's or the mod's own and not a crew's,");
                 problems.Add("  add a line with the reason to tools/crews/crews.txt (shared, or helper for a scratch buffer). The number in ratchet.txt is only ever lowered, by the integrator.");
+                foreach (var guess in statics.Where(v => !v.Crews)) { problems.Add($"  only a guess, so convert leaves it until you say whose it is: {guess.Field.Key} ({guess.Why}). {Convert.Whose}"); }
             }
 
             // CWP131, CWP135: a field is new each round, or says why it isn't; no line is left over.
@@ -69,7 +70,7 @@ namespace CwpCrews
             // CWP136
             foreach (var v in state.All.Where(v => v.Field.State.Length > 0 && !v.Crews))
             {
-                Problem("CWP136", At(v.Field), $"{v.Field.Key} stands in {v.Field.State}, one per crew, but it is no crew's: {v.Why}. \"inspect.ps1 crews convert {v.Field.Outer.Name}\" makes it a static field again; if it is a crew's after all, say so in tools/crews/crews.txt.");
+                Problem("CWP136", At(v.Field), $"{v.Field.Key} stands in {v.Field.State}, one per crew, but it is no crew's: {v.Why}. \"inspect.ps1 crews convert {v.Field.Outer.Name}\" makes it a static field again; if it is a crew's after all, say so: {Convert.Whose}.");
             }
 
             // CWP137

@@ -15,28 +15,43 @@ namespace CwpCrews
         /// <summary>(the field, whose first value asks, and the crew's field it comes to, through these methods).</summary>
         public static IEnumerable<(Field Field, Field Asked, string Through)> Find(State state)
         {
+            var asking = Asking(state);
+            foreach (var v in state.Crew.Where(v => v.Field.State.Length > 0))
+            {
+                if (Of(state, asking, v.Field) is (Field asked, string through)) { yield return (v.Field, asked, through); }
+            }
+        }
+
+        /// <summary>The methods that touch a crew's field, each with the first.</summary>
+        public static Dictionary<IMethodSymbol, Field> Asking(State state)
+        {
             var asking = new Dictionary<IMethodSymbol, Field>(SymbolEqualityComparer.Default);
             foreach (var v in state.Crew)
             {
                 foreach (var r in v.Field.References.Where(r => r.Method != null)) { asking.TryAdd(r.Method, v.Field); }
             }
-            foreach (var v in state.Crew.Where(v => v.Field.State.Length > 0 && v.Field.Initializer != null))
+            return asking;
+        }
+
+        /// <summary>The crew's field that this one's first value comes to (null: none), wherever this one stands.</summary>
+        public static (Field Asked, string Through)? Of(State state, Dictionary<IMethodSymbol, Field> asking, Field field)
+        {
+            if (field.Initializer == null) { return null; }
+            var model = state.Source.Model(field.Initializer.SyntaxTree);
+            foreach (var node in field.Initializer.DescendantNodesAndSelf(n => n is not AnonymousFunctionExpressionSyntax))
             {
-                var model = state.Source.Model(v.Field.Initializer.SyntaxTree);
-                foreach (var node in v.Field.Initializer.DescendantNodesAndSelf(n => n is not AnonymousFunctionExpressionSyntax))
+                var symbol = node is SimpleNameSyntax or BaseObjectCreationExpressionSyntax ? model.GetSymbolInfo(node).Symbol?.OriginalDefinition : null;
+                if (symbol == null || !state.Source.Ours(symbol)) { continue; }
+                if (state.Facts.Fields.TryGetValue(symbol, out var direct) && state.Of(direct).Crews) { return (direct, ""); }
+                var method = symbol switch
                 {
-                    var symbol = node is SimpleNameSyntax or BaseObjectCreationExpressionSyntax ? model.GetSymbolInfo(node).Symbol?.OriginalDefinition : null;
-                    if (symbol == null || !state.Source.Ours(symbol)) { continue; }
-                    if (state.Facts.Fields.TryGetValue(symbol, out var direct) && state.Of(direct).Crews) { yield return (v.Field, direct, ""); break; }
-                    var method = symbol switch
-                    {
-                        IMethodSymbol m when node is BaseObjectCreationExpressionSyntax || Called(node) => (m.ReducedFrom ?? m).OriginalDefinition,
-                        IPropertySymbol p => p.GetMethod,
-                        _ => null,
-                    };
-                    if (method != null && Reach(state.Facts, asking, method) is (Field asked, IMethodSymbol by)) { yield return (v.Field, asked, $" in {by.ContainingType.Name}.{by.Name}"); break; }
-                }
+                    IMethodSymbol m when node is BaseObjectCreationExpressionSyntax || Called(node) => (m.ReducedFrom ?? m).OriginalDefinition,
+                    IPropertySymbol p => p.GetMethod,
+                    _ => null,
+                };
+                if (method != null && Reach(state.Facts, asking, method) is (Field asked, IMethodSymbol by)) { return (asked, $" in {by.ContainingType.Name}.{by.Name}"); }
             }
+            return null;
         }
 
         private static bool Called(SyntaxNode name) =>

@@ -31,12 +31,14 @@ namespace CwpCrews
     {
         private readonly Facts facts;
         private readonly Inside inside;
+        private readonly Decisions decisions;
         private readonly List<(Class Class, string Pattern, string Why)> rules = new List<(Class, string, string)>();
         public readonly HashSet<string> Used = new HashSet<string>();
 
-        public Classifier(Facts facts, string rulesFile)
+        public Classifier(Facts facts, string rulesFile, Decisions decisions)
         {
             this.facts = facts;
+            this.decisions = decisions;
             inside = new Inside(facts);
             if (rulesFile == null || !File.Exists(rulesFile)) { return; }
             foreach (var raw in File.ReadAllLines(rulesFile))
@@ -54,6 +56,8 @@ namespace CwpCrews
         public Verdict Of(Field f)
         {
             var v = Judge(f);
+            // Only a guess that it is everyone's: the line that keeps it from round to round says whose it is.
+            if (v.Class == Class.Shared && v.Sure == 1 && decisions.Session(f)) { v = Say(Class.Crew, "rule", 3, "rounds.txt keeps it for the session"); }
             v.Field = f;
             v.Life = f.State switch { "CrewState" => "round", "SessionState" => "session", _ => "" };
             return v;
@@ -82,6 +86,7 @@ namespace CwpCrews
                 }
             }
             if (AskedAnew(f)) { return Say(Class.Crew, "state", 3, "worked out anew at every round's start"); }
+            if (AsksClock(f)) { return Say(Class.Crew, "state", 2, "its first value asks the clock: static, it is the time of the class's first use, whatever round it is"); }
             // "TestOff": play only reads it.
             if (f.State == "CrewState" && f.References.Any(r => r.Dev && (r.Use & (Use.Write | Use.Mutate)) != 0)) { return Say(Class.Crew, "state", 3, "the test harness sets it, for a round"); }
             if (Constant(f) is Verdict c) { return c; }
@@ -167,6 +172,10 @@ namespace CwpCrews
         /// <summary>A CrewState's first value that asks something ("GameClock.Now"): another one each round, though nothing else may ever set it.</summary>
         private bool AskedAnew(Field f) => f.State == "CrewState" && f.Initializer != null && f.Initializer.DescendantNodesAndSelf(n => n is not AnonymousFunctionExpressionSyntax)
             .Any(n => n is InvocationExpressionSyntax || n is SimpleNameSyntax && facts.Source.Model(n.SyntaxTree).GetSymbolInfo(n).Symbol is IPropertySymbol);
+
+        /// <summary>A static field "= GameClock.Now + 30.0": meant for the start of a round, and worked out once. (The engine's own aside, which convert leaves too.)</summary>
+        private bool AsksClock(Field f) => f.State.Length == 0 && f.Initializer != null && f.Area is not ("Dev" or "Domain" or "Foundation") && f.Initializer.DescendantNodesAndSelf(n => n is not AnonymousFunctionExpressionSyntax).OfType<SimpleNameSyntax>()
+            .Any(n => n.Parent is MemberAccessExpressionSyntax m && m.Name == n && facts.Source.Model(n.SyntaxTree).GetSymbolInfo(n).Symbol?.ContainingType?.Name == "GameClock");
 
         /// <summary>Never changes after it is made.</summary>
         private Verdict Constant(Field f)

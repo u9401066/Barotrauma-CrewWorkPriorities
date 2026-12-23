@@ -212,8 +212,10 @@ flowchart TD
     R -->|yes| L["SessionState: a session line with<br/>the reason in rounds.txt"]
 ```
 
-For the last two, write an ordinary `private static` field, `git add` it and run `.\inspect.ps1 crews convert <Class>`: it
-moves the field into `Class.CrewState.cs`, leaves the property in its place and proves that nothing else changed. By hand it
+For the last two, write an ordinary `private static` field (and its line in `rounds.txt`, when it must outlive the round),
+`git add` both and run `.\inspect.ps1 crews convert <Class>`: it moves the field into `Class.CrewState.cs`, leaves the property in
+its place and proves that nothing else changed. A table asked only by a name or a number could be a cache for everyone, so
+`convert` first wants to know: its `session` line, or a `crew` line in `crews.txt` when every round starts without it. By hand it
 is the same two lines, the field in `CrewState` and `private static ref double next => ref Mine.next;` in the class (a
 `readonly` list or table: `private static List<Item> found => Mine.found;`). A static field of the crew's is refused by the
 hook (`CWP130`), and so are a field that outlives the round without a reason (`CWP131`), a first value that asks a crew's state

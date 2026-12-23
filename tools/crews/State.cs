@@ -26,8 +26,8 @@ namespace CwpCrews
         public State(string rsp, string folder)
         {
             Facts = new Facts(new Source(rsp));
-            Classifier = new Classifier(Facts, Path.Combine(folder, "crews.txt"));
             Decisions = new Decisions(Path.Combine(folder, "rounds.txt"));
+            Classifier = new Classifier(Facts, Path.Combine(folder, "crews.txt"), Decisions);
             All = Facts.Fields.Values.Select(Classifier.Of).OrderBy(v => v.Field.File, StringComparer.Ordinal).ThenBy(v => v.Field.Line).ThenBy(v => v.Field.Key, StringComparer.Ordinal).ToList();
             Crew = All.Where(v => v.Crews).ToList();
             verdicts = All.ToDictionary(v => v.Field);

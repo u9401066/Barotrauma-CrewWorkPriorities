@@ -171,7 +171,12 @@ if ($Command -eq 'crews') {
             $converted
             if ($did -ne 0) { exit 1 }
             # Nothing moved: the builds kept earlier stay. Taken now, they would hold whatever was changed since, and prove would call it the same.
-            if ($converted[-1] -match 'moved=0 changed place=0 moved back=0') { Remove-Item -Recurse -Force $kept; 'nothing to convert: no file changed'; exit 0 }
+            if ($converted[-1] -match 'moved=0 changed place=0 moved back=0') {
+                Remove-Item -Recurse -Force $kept
+                if ($converted[-1] -notmatch ' left=0 ') { 'nothing moved, no file changed: the lines "left" say why, and what to do'; exit 1 }
+                'nothing to convert: no file changed'
+                exit 0
+            }
             $before = Join-Path $crewsOut 'before'
             Remove-Item -Recurse -Force $before -ErrorAction SilentlyContinue
             Move-Item $kept $before

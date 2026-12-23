@@ -195,8 +195,9 @@ flowchart TD
     R -->|是| L["SessionState：在 rounds.txt<br/>加一行 session 和理由"]
 ```
 
-最後兩種照平常寫一個 `private static` 欄位，`git add` 後執行 `.\inspect.ps1 crews convert <類別>`：它把欄位搬進 `Class.CrewState.cs`，
-原處留下同名的屬性，並證明其他部分沒有變。自己寫也是同樣兩行：`CrewState` 裡的欄位，和類別裡的
+最後兩種照平常寫一個 `private static` 欄位（要留到下一回合的，連同 `rounds.txt` 裡的那一行），`git add` 後執行
+`.\inspect.ps1 crews convert <類別>`：它把欄位搬進 `Class.CrewState.cs`，原處留下同名的屬性，並證明其他部分沒有變。只用名稱或編號查的表
+可能是大家共用的快取，所以 `convert` 要先知道它是誰的：`session` 那一行，或（每回合重新開始的）在 `crews.txt` 加一行 `crew`。自己寫也是同樣兩行：`CrewState` 裡的欄位，和類別裡的
 `private static ref double next => ref Mine.next;`（`readonly` 的清單或表：`private static List<Item> found => Mine.found;`）。
 hook 會擋下的：屬於船員隊伍的 static 欄位（`CWP130`）、留到下一回合卻沒寫理由的欄位（`CWP131`）、去問船員隊伍狀態的初始值（`CWP137`），
 以及在 `Release`、`Reset`、`Begin` 裡設定本來就會換新的東西（`CWP138`）。原理見
