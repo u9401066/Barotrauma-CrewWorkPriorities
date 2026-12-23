@@ -25,9 +25,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The App's answer for the ship part of the busy test (null: calm): ShipMode.Calm while the ship mode is live, the old
-        /// flags otherwise (App/ShipSignalSource, where lint R29 keeps them). Unset: the ship mode's own calm.
+        /// flags otherwise (App/ShipSignalSource, where lint R29 keeps them). True: for a round under way, which carries on in an
+        /// alert (2.26.0). Unset: the ship mode's own calm.
         /// </summary>
-        internal static Func<string> Unrest;
+        internal static Func<bool, string> Unrest;
 
         /// <summary>The round goes through the board: the board's jobs on (2.22.9, D1: off or isolated, no CWP round: vanilla).</summary>
         private static bool OnBoard => BoardJobs.On;
@@ -42,8 +43,8 @@ namespace CrewWorkPriorities
         /// <summary>Per caregiver: how many are due for its round, read at most once a second.</summary>
         private static Dictionary<Character, (double At, int Count)> dueCount => Mine.dueCount;
 
-        /// <summary>The ship part of the busy test: null when calm (P7), else why not.</summary>
-        private static string ShipUnrest() => Unrest != null ? Unrest() : ShipMode.Calm ? null : "船上不平靜";
+        /// <summary>The ship part of the busy test: null when calm (P7) or, with &lt;Rounds alert&gt; and a round under way, when nothing worse than an alert is on; else why not.</summary>
+        private static string ShipUnrest() => Unrest != null ? Unrest(Settings.Alert && round != null) : ShipMode.Calm ? null : "船上不平靜";
 
         /// <summary>Once a second from the board jobs' sources: the round's job while one may start, or while the granted one runs.</summary>
         internal static void Publish(double now)

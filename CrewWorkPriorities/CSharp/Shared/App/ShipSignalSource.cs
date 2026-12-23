@@ -118,11 +118,19 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.6 (SPEC-2.22.6 P7, §3.5; NOTES-K3 §2.1): the ship part of the ward round's busy test (null: calm). While the
         /// ship mode is live: ShipMode.Calm. Otherwise the old flags in their 2.22.5 order (Rounds.Busy's first four words).
+        /// 2.26.0: a round <paramref name="underWay"/> is held only by a fight, flooding, an evacuation, boarders, damage control
+        /// or a fire aboard, not by a threat in sight (play 12-23: 3 of 13 seen in four minutes, 54 seconds of them at work).
         /// Rounds.Unrest (App/Wiring.cs); here because lint R29 allows the old flags only in this file.
         /// </summary>
-        internal static string RoundsUnrest() => ShipMode.Live
-            ? (ShipMode.Calm ? null : "船上不平靜")
-            : WorldState.InCombat ? "戰鬥中" : WorldState.Boarded ? "有敵人登艦" : DamageControl.Active ? "損管中" : FireFighting.Active ? "船上失火" : null;
+        internal static string RoundsUnrest(bool underWay)
+        {
+            if (ShipMode.Live)
+            {
+                if (ShipMode.Calm) { return null; }
+                if (!underWay || ShipMode.Mode is ShipModeState.Combat or ShipModeState.Flooding or ShipModeState.Abandon) { return "船上不平靜"; }
+            }
+            return WorldState.InCombat ? "戰鬥中" : WorldState.Boarded ? "有敵人登艦" : DamageControl.Active ? "損管中" : FireFighting.Active ? "船上失火" : null;
+        }
 
         /// <summary>A fire incident is open (Detected..Working) in a room of one of our subs (not the joined station).</summary>
         private static bool SubFireOpen()

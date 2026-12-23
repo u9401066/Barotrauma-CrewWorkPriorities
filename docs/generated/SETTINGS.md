@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-768 keys: Feature 320, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
+769 keys: Feature 321, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -346,7 +346,8 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Rounds every>` | Value | 600 | 60–7200 | now / 立即 | Visit again after (s) | 多久後再看（秒） |  |
 | `<Rounds examine>` | Value | 3 | 1–30 | now / 立即 | Examine for (s) | 每人看幾秒 |  |
 | `<Rounds players>` | Feature | true |  | now / 立即 | Visit players | 也看玩家 | players="false" 不看玩家。 |
-| `<Rounds passengers>` | Feature | true |  | now / 立即 | Visit passengers | 也看乘客 | passengers（2.20.7，預設 true）：護送任務的乘客、會治療的居民（dwellers="care"）也巡，船上的先（不分船員乘客，近的先） |
+| `<Rounds passengers>` | Feature | true |  | now / 立即 | Visit passengers | 也看乘客 | passengers（2.20.7，預設 true）：護送任務的乘客、會治療的居民（dwellers="care"）也巡，船上的先 |
+| `<Rounds alert>` | Feature | true |  | now / 立即 | Carry on in an alert | 警戒時繼續巡房 | alert（2.26.0，預設 true）：巡到一半進入警戒（只是看到威脅）照樣巡完，戰鬥、登艦、進水、失火、損管時才停 |
 | `<BloodBank enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | enabled="true"：平時醫官自己抽血補血庫。 |
 | `<BloodBank perperson>` | Value | 2 | 0–10 | now / 立即 | Packs per person | 每人幾袋 |  |
 | `<BloodBank oneg>` | Value | 2 | 0–10 | now / 立即 | O- kept back | 保留幾袋 O- |  |

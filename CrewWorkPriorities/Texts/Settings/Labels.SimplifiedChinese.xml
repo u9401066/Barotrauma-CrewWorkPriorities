@@ -893,7 +893,9 @@
   <cwp.setting.rounds.players>也看玩家</cwp.setting.rounds.players>
   <cwp.setting.rounds.players.desc>玩家也巡。</cwp.setting.rounds.players.desc>
   <cwp.setting.rounds.passengers>也看乘客</cwp.setting.rounds.passengers>
-  <cwp.setting.rounds.passengers.desc>看完船员再看乘客和居民。</cwp.setting.rounds.passengers.desc>
+  <cwp.setting.rounds.passengers.desc>乘客和居民也看；任务要救的人比没事的船员先看。</cwp.setting.rounds.passengers.desc>
+  <cwp.setting.rounds.alert>警戒时继续巡房</cwp.setting.rounds.alert>
+  <cwp.setting.rounds.alert.desc>巡到一半看到威胁照样巡完；战斗、登舰、进水、失火、损管时才停。</cwp.setting.rounds.alert.desc>
   <cwp.setting.bloodbank.enabled>启用</cwp.setting.bloodbank.enabled>
   <cwp.setting.bloodbank.enabled.desc>医官抽血，保持船上的血袋。</cwp.setting.bloodbank.enabled.desc>
   <cwp.setting.bloodbank.perperson>每人几袋</cwp.setting.bloodbank.perperson>
