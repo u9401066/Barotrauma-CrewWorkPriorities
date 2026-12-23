@@ -91,12 +91,5 @@ namespace CrewWorkPriorities
                 if (w.Seq > after) { into.Add(w); }
             }
         }
-
-        /// <summary>Round start: forgets the writes.</summary>
-        internal static void Reset()
-        {
-            ring.Clear();
-            total = 0;
-        }
     }
 }

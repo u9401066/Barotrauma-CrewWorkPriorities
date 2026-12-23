@@ -339,15 +339,6 @@ namespace CrewWorkPriorities
         /// <summary>Forgets the misses (the routes were dropped).</summary>
         private static void ClearMisses() => misses.Clear();
 
-        /// <summary>Round start: the audit's clock and counters from zero.</summary>
-        private static void ResetAudit()
-        {
-            misses.Clear();
-            nextAudit = 0;
-            auditAt = 0;
-            Dropped = Compared = 0;
-        }
-
         /// <summary>Closed doors on a path.</summary>
         private static int DoorsOn(SteeringPath path)
         {

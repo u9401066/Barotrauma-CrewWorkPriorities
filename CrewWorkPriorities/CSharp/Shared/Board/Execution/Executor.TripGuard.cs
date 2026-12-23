@@ -252,8 +252,8 @@ namespace CrewWorkPriorities
                 if (roundSeen && double.IsNaN(roundEndedAt)) { roundEndedAt = GameClock.Now; }
             }
 
-            /// <summary>Round start (ResetEndings): the counters start again, the placing failures kept as the next baseline.</summary>
-            private static void ResetGuard()
+            /// <summary>The last round goes: its placing failures and its length are what the next one's are compared with.</summary>
+            internal static void KeepBaseline()
             {
                 if (roundSeen)
                 {
@@ -261,12 +261,7 @@ namespace CrewWorkPriorities
                     double ended = double.IsNaN(roundEndedAt) ? GameClock.Now : roundEndedAt;
                     lastRoundHours = (ended - roundStartedAt) / 3600.0;
                 }
-                roundEndedAt = double.NaN;
                 roundSeen = true;
-                Refused = 0;
-                SilentReplaced = 0;
-                PlaceFailures = 0;
-                refuseSaid.Clear();
             }
         }
     }

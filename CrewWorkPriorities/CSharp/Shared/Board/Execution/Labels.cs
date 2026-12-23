@@ -94,8 +94,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The objective carries a CWP label (it was stamped).</summary>
         internal static bool IsStamped(AIObjective objective) => objective != null && originals.TryGetValue(objective, out _);
-
-        /// <summary>Round start: the count (the table's entries go with their objectives).</summary>
-        internal static void Reset() => Stamped = 0;
     }
 }

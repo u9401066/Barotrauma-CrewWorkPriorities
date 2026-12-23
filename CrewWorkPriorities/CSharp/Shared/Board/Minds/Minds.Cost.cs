@@ -30,16 +30,6 @@ namespace CrewWorkPriorities
         internal static string RoundCost() =>
             declineCount.Count == 0 && draftedCount + volunteerCount + reluctantCount == 0 && Strength <= 0f ? null : CostLine();
 
-        /// <summary>Round start: the counts start over.</summary>
-        private static void ResetCost()
-        {
-            declineCount.Clear();
-            declinedOpen.Clear();
-            draftedCount = volunteerCount = reluctantCount = takenCount = endedUntaken = 0;
-            takenSeconds = 0.0;
-            slowestTaken = (0.0, null);
-        }
-
         /// <summary>An act said (VoiceNow, once per hold): counted, a decline also starts its task's wait for a taker.</summary>
         private static void CountAct(in MindVerdict verdict, in WorkOffer offer, double now)
         {

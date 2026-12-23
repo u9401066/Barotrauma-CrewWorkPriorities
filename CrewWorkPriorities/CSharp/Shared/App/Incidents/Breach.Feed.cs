@@ -58,19 +58,6 @@ namespace CrewWorkPriorities
         /// <summary>2.22.4 review (incidents-10): the hull's run retired at the feed's last read (its next run begins at the next read).</summary>
         internal static bool RetiredAtRead(int hullId) => retiredAtRead.Contains(hullId);
 
-        /// <summary>Round start: forgets this second's reads.</summary>
-        internal static void Reset()
-        {
-            known.Clear();
-            open.Clear();
-            keys.Clear();
-            live.Clear();
-            leasedAt.Clear();
-            handAtRead.Clear();
-            retiredAtRead.Clear();
-            observingLease = null;
-        }
-
         /// <summary>
         /// Once a second (IncidentBook.Tick; 2.22.9: always, breach retired): each hull's breach signals to the
         /// book (§3.4), then its "nobody can get to it" line when that holds (§9).

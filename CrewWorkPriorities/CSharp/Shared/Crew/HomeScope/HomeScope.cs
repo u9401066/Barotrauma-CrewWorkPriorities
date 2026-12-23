@@ -33,7 +33,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("家園範圍")
         {
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Home", Settings.Load) }
         };
 
@@ -73,20 +72,6 @@ namespace CrewWorkPriorities
         /// seconds while joined; a glance at the nav terminal doesn't count).
         /// </summary>
         internal static bool LeavingSoon => Recall;
-
-        public static void Reset()
-        {
-            Station = null;
-            Joined = StationLife = CrewInStation = wasJoined = Recall = false;
-            crewSeen = double.NegativeInfinity;
-            nextFind = nextPrune = 0;
-            origins.Clear();
-            unrecordedSaid = undockedThisRound = lentSaid = false;
-            EndTagged = false;
-            ResetHarbor();
-            ResetHostiles();
-            ResetStaffing();
-        }
 
         /// <summary>The general tier: the crew sub, or our own station while it is joined (and &lt;Home enabled&gt;).</summary>
         internal static bool IsHome(Submarine s) => s != null && Home(WorldState.IsCrewSub(s), Settings.Enabled, s == Station, Joined);

@@ -136,15 +136,5 @@ namespace CrewWorkPriorities
             }
             return most;
         }
-
-        /// <summary>Round start: forgets everything.</summary>
-        public static void Reset()
-        {
-            entries.Clear();
-            stale.Clear();
-            Refusals = 0;
-            Noted = 0;
-            lastPurge = 0;
-        }
     }
 }

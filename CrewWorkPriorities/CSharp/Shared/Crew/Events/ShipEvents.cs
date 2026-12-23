@@ -127,14 +127,6 @@ namespace CrewWorkPriorities
         /// <summary>The module: its round reset only (published by the packages' own files).</summary>
         internal static Module Register() => new Module("船上事件")
         {
-            Reset = Reset,
         };
-
-        /// <summary>Round start: forgets every event (cursors from before read nothing).</summary>
-        internal static void Reset()
-        {
-            published = 0;
-            Dirty.Reset();
-        }
     }
 }

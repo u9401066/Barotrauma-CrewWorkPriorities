@@ -20,7 +20,6 @@ namespace CrewWorkPriorities
 
         internal static Module Register() => new Module("回合收尾")
         {
-            Reset = () => closed = false,
             Patches = p =>
             {
 #if CLIENT

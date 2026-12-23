@@ -49,8 +49,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The character has a round-only override (cwp_board trait).</summary>
         public static bool Overridden(Character c) => c?.Name != null && overrides.ContainsKey(c.Name);
-
-        /// <summary>Forgets the round's overrides.</summary>
-        public static void Reset() => overrides.Clear();
     }
 }

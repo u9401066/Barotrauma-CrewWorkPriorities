@@ -147,18 +147,5 @@ namespace CrewWorkPriorities
         /// <summary>Deaths this round in words for the round report ("Bot1（救治）、…"; "沒有").</summary>
         private static string DeathWords() =>
             deaths.Count == 0 ? "沒有" : string.Join("、", deaths.Take(6).Select(d => $"{d.Name}（{d.Mechanism}）")) + (deaths.Count > 6 ? $" 等 {deaths.Count} 人" : "");
-
-        /// <summary>Forgets the round's losses.</summary>
-        private static void ResetLosses()
-        {
-            alive.Clear();
-            down.Clear();
-            flooded.Clear();
-            fueled.Clear();
-            fuelOutSince.Clear();
-            deaths.Clear();
-            downs = 0;
-            baseline = true;
-        }
     }
 }

@@ -144,8 +144,5 @@ namespace CrewWorkPriorities
             NoneSpoken++;
             return "";
         }
-
-        /// <summary>Round start (WorkBoard's reset): the count starts over.</summary>
-        internal static void Reset() => NoneSpoken = 0;
     }
 }

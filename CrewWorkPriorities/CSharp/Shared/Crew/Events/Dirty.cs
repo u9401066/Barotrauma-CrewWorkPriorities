@@ -51,8 +51,5 @@ namespace CrewWorkPriorities
             }
             return sum;
         }
-
-        /// <summary>Round start: every version back to 0.</summary>
-        internal static void Reset() => System.Array.Clear(versions, 0, versions.Length);
     }
 }

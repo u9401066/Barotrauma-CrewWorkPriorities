@@ -87,13 +87,5 @@ namespace CrewWorkPriorities
             var hull = lease.Bot?.CurrentHull;
             return hull != null && hull.ID == lease.Offer.SiteHull ? null : $"{lease.Label}：→ 照做，但 {lease.Bot?.Name ?? "?"} 不在工作的房間";
         }
-
-        /// <summary>Round start: the round's reports start over (the runs end with their leases, and MachineWatch forgets them).</summary>
-        internal static void MirrorReset()
-        {
-            illegalSaid.Clear();
-            IllegalWrites = 0;
-            checking = null;
-        }
     }
 }

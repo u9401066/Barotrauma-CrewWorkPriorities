@@ -46,14 +46,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool StationPatients => true;
 
-        /// <summary>Round start: no one has attacked anyone, nobody is in the station.</summary>
-        private static void ResetHostiles()
-        {
-            attackedAt.Clear();
-            stationIntruders.Clear();
-            outsideLooks.Clear();
-        }
-
         /// <summary>
         /// The one hostility rule at home, on plain values (checked by cwp:selftest): outside our station's rooms whatever
         /// vanilla's hostility says (true here: the caller asked it first); in them, someone who attacked a crew member or

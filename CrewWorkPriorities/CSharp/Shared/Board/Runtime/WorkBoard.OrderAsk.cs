@@ -102,14 +102,5 @@ namespace CrewWorkPriorities
             }
             return null;
         }
-
-        /// <summary>Forgets the round's questions (with the dead letters).</summary>
-        private static void ResetOrderAsk()
-        {
-            orderAsked.Clear();
-            orderTried.Clear();
-            orderAskedAt.Clear();
-            OrderAsks = 0;
-        }
     }
 }

@@ -68,13 +68,5 @@ namespace CrewWorkPriorities
             }
             missLooked = true;
         }
-
-        /// <summary>Round start: the misses.</summary>
-        internal static void ResetMisses()
-        {
-            missWatched.Clear();
-            missLooked = false;
-            floodMisses = unsent = 0;
-        }
     }
 }

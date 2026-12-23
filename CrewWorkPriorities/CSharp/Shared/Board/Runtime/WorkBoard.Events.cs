@@ -184,23 +184,5 @@ namespace CrewWorkPriorities
             leaseIds.Clear();
             foreach (int id in leasesNow) { leaseIds.Add(id); }
         }
-
-        /// <summary>Forgets the events' memory (round start).</summary>
-        private static void ResetEvents()
-        {
-            hullStates.Clear();
-            gapStates.Clear();
-            feedVersions.Clear();
-            leaseIds.Clear();
-            feedNow.Clear();
-            leasesNow.Clear();
-            feedGone.Clear();
-            intsGone.Clear();
-            rosterHash = 0;
-            solvedVersion = -1;
-            nextSolve = 0;
-            timerDue = double.PositiveInfinity;
-            Solves = SolvesSkipped = SolvesByEvent = SolvesByKnee = SolvesByTime = 0;
-        }
     }
 }

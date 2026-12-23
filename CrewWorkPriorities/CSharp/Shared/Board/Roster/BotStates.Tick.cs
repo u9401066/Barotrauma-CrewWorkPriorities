@@ -140,16 +140,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The first old check that blocks, in words.</summary>
         private static string OldWords(in BotSignals s) => s.Down ? "倒地" : s.Ordered ? OrderedNow : s.Unfit ? UnfitNow : ReflexNow;
-
-        /// <summary>Forgets the round's counts.</summary>
-        private static void ResetCounts()
-        {
-            Disagreements = 0;
-            Looser = 0;
-            Ticks = 0;
-            present.Clear();
-            gone.Clear();
-            looserSaid.Clear();
-        }
     }
 }

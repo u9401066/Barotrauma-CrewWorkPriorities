@@ -168,14 +168,14 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Ends everything (board or kind switched off, three strikes, round end): each lease's spec.OnEnd(LeaseEnd.Reset) and
-        /// Ended run, each in its own try/catch, so bound CWP objectives, carry claims and the owners' flags are cleared; at
-        /// round start (nothing live) it only forgets.
+        /// The last round goes, or CWP is unloaded: every lease still live ends. Each one's spec.OnEnd(LeaseEnd.Reset) and Ended run
+        /// now, each in its own try/catch, on the state they belong to: they take CWP's objectives off the bots and put down what was
+        /// claimed. (A board switched off in play goes through <see cref="ReleaseWhere"/>.)
         /// </summary>
-        public static void Reset()
+        public static void EndAll()
         {
             var ending = all.ToArray();
-            Forget();
+            Detach();
             foreach (var lease in ending)
             {
                 // The board's reset, not a mechanism acting on one lease: the cause only, no audit count.
@@ -186,10 +186,6 @@ namespace CrewWorkPriorities
                 try { lease.Ended?.Invoke(lease, LeaseEnd.Reset, "重置"); }
                 catch (Exception e) { ModLog.Error($"工作板重置（{WorkKinds.Label(lease.Kind)}）", e); }
             }
-            epochs.Clear();
-            lastId = 0;
-            ForgetStalled();
-            MirrorReset();
         }
 
         /// <summary>
@@ -208,21 +204,17 @@ namespace CrewWorkPriorities
             foreach (var l in chosen) { End(l, end, why, silent: false, cause); }
         }
 
-        /// <summary>Clears the tables without callbacks.</summary>
-        private static void Forget()
+        /// <summary>None of them is live any more; their callbacks come after this.</summary>
+        private static void Detach()
         {
             foreach (var l in all)
             {
                 MirrorEnd(l);
                 l.Live = false;
                 l.EndedAt = GameClock.Now;
-                // Reset's OnEnd and Ended run right after: they read the objective the lease ran.
+                // OnEnd and Ended run right after: they read the objective the lease ran.
                 Executor.Detach(l);
             }
-            all.Clear();
-            byKey.Clear();
-            byBot.Clear();
-            TetherCount = 0;
         }
 
         /// <summary>The bot's live exclusive or reserve lease that isn't parked, other than <paramref name="except"/> (Admit's "current").</summary>

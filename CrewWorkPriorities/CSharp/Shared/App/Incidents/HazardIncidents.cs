@@ -26,16 +26,6 @@ namespace CrewWorkPriorities
         /// <summary>The game second of the last read (both feeds call <see cref="Read"/>; the second one reads nothing).</summary>
         private static ref double readAt => ref Mine.readAt;
 
-        /// <summary>Round start: forgets the reads (the feeds' own memory is theirs).</summary>
-        internal static void Reset()
-        {
-            weldAims.Clear();
-            fireAims.Clear();
-            playerFires.Clear();
-            free.Clear();
-            readAt = double.NaN;
-        }
-
         /// <summary>Once a second (the first feed to ask): who aims at which hazard, and the players holding an extinguisher.</summary>
         internal static void Read(double now)
         {

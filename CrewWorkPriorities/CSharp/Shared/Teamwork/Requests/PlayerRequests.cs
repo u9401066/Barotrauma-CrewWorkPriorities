@@ -190,7 +190,6 @@ namespace CrewWorkPriorities
             ResetFabHelp();
             ResetNames();
             ResetWatch();
-            TakeGate.Reset();
             TakeGate.Journaled = text => Journal.Note(Tag, text);
             steppedAt = double.NegativeInfinity;
             HomeBacklog.Register("玩家要求", () => Open);

@@ -87,19 +87,6 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Forgets the crew lists and the snapshots.</summary>
-        private static void ResetCrew()
-        {
-            crew.Clear();
-            bots.Clear();
-            idle.Clear();
-            idleOrdered.Clear();
-            players.Clear();
-            aims.Clear();
-            snapshots.Clear();
-            rawBots = rawPlayers = rawHumans = 0;
-        }
-
         /// <summary>The bot's objective manager (null: not a human AI).</summary>
         private static AIObjectiveManager Manager(Character c) => (c?.AIController as HumanAIController)?.ObjectiveManager;
 

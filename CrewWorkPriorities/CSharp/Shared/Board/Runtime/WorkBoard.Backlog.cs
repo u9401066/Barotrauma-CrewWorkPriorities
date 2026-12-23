@@ -187,14 +187,5 @@ namespace CrewWorkPriorities
             }
             return words.Count == 0 ? "無" : string.Join("、", words);
         }
-
-        /// <summary>Forgets the backlog's memory (round start).</summary>
-        private static void ResetBacklog()
-        {
-            saidCritical = "";
-            saidAt = double.NegativeInfinity;
-            notedSet = "";
-            ResetVoice();
-        }
     }
 }

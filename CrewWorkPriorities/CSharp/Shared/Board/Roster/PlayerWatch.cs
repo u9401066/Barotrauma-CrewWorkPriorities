@@ -213,18 +213,5 @@ namespace CrewWorkPriorities
             }
             return null;
         }
-
-        /// <summary>Forgets the holds, the treatments and the turret map (round start).</summary>
-        public static void Reset()
-        {
-            holds.Clear();
-            treated.Clear();
-            selfTreated.Clear();
-            turrets.Clear();
-            notes.Clear();
-            operated.Clear();
-            TreatmentHooked = false;
-            refreshedAt = double.NegativeInfinity;
-        }
     }
 }

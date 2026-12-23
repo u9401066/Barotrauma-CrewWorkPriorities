@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Incidents
     {
-        internal static Module Register() => new Module("事件紀錄") { Reset = Reset };
+        internal static Module Register() => new Module("事件紀錄");
 
         private const double UpdateInterval = 2.0;
         private const double CrewRepeat = 30.0;
@@ -44,17 +44,6 @@ namespace CrewWorkPriorities
         private static ref double hullLoggedAt => ref Mine.hullLoggedAt;
         private static ref double repairLoggedAt => ref Mine.repairLoggedAt;
         private static ref double crisisLoggedAt => ref Mine.crisisLoggedAt;
-
-        public static void Reset()
-        {
-            nextUpdate = 0;
-            hullLoggedAt = repairLoggedAt = crisisLoggedAt = double.NegativeInfinity;
-            entries.Clear();
-            deaths.Clear();
-            deviceStates.Clear();
-            fueledReactors.Clear();
-            hullSummary = gapSummary = repairKey = crisisKey = null;
-        }
 
         /// <summary>The bots looked at this update (reused: no list per update).</summary>
         private static readonly List<Character> bots = new List<Character>();

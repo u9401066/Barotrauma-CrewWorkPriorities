@@ -122,21 +122,7 @@ namespace CrewWorkPriorities
             return manager != null && Roster.Ordered(manager) ? $"船員 {bot.Name} → 有空，但玩家命令還在" : null;
         }
 
-        /// <summary>The module: its round reset.</summary>
-        internal static Module Register() => new Module("船員狀態機")
-        {
-            Reset = Reset,
-        };
-
-        /// <summary>Round start: forgets the runs' extras and the counts (the runs themselves are forgotten by MachineWatch.ResetAll).</summary>
-        private static void Reset()
-        {
-            if (machine != null)
-            {
-                foreach (var key in seen.Keys) { machine.End(key); }
-            }
-            seen.Clear();
-            ResetCounts();
-        }
+        /// <summary>The module.</summary>
+        internal static Module Register() => new Module("船員狀態機");
     }
 }

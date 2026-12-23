@@ -12,13 +12,6 @@ namespace CrewWorkPriorities
         private static Dictionary<(Character, string), double> endingSaid => Mine.endingSaid;
         private const double EndingHold = 30.0;
 
-        public static void ResetTrace()
-        {
-            lastTrace.Clear();
-            endingSaid.Clear();
-            Executor.Trips.ResetEndings();
-        }
-
         public static string ToggleTrace()
         {
             Config.Trace = !Config.Trace;

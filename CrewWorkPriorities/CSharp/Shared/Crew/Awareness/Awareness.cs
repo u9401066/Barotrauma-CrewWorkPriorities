@@ -20,7 +20,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("感知")
         {
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Awareness", Settings.Load) },
             Patches = p =>
             {
@@ -118,7 +117,8 @@ namespace CrewWorkPriorities
         /// <summary>Off: everything counts as known (old omniscient behaviour).</summary>
         public static bool Enabled => Settings.Enabled && Config.IsAuthority;
 
-        public static void Reset()
+        /// <summary>Awareness was switched off, or there is no main sub: nothing is known any more.</summary>
+        private static void ForgetAll()
         {
             events.Clear();
             observed.Clear();
@@ -134,9 +134,9 @@ namespace CrewWorkPriorities
             dwellers.Clear();
             dwellerReports = 0;
             asked.Clear();
-            ResetAir();
-            ResetKnowing();
-            ResetStale();
+            ForgetAir();
+            ForgetSlept();
+            ForgetStale();
         }
 
         /// <summary>
@@ -181,7 +181,7 @@ namespace CrewWorkPriorities
         {
             if (!Enabled || Submarine.MainSub == null)
             {
-                if (events.Count > 0 || observed.Count > 0) { Reset(); }
+                if (events.Count > 0 || observed.Count > 0) { ForgetAll(); }
                 return;
             }
             double now = GameClock.Now;

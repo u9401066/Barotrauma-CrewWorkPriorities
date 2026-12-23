@@ -161,13 +161,5 @@ namespace CrewWorkPriorities
             }
             return best;
         }
-
-        /// <summary>Forgets who said what (round start).</summary>
-        private static void ResetVoice()
-        {
-            saidKeys.Clear();
-            leftAt = double.NegativeInfinity;
-            silentSet = "";
-        }
     }
 }

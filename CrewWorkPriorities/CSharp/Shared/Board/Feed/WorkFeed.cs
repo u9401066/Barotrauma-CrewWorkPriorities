@@ -217,8 +217,8 @@ namespace CrewWorkPriorities
             sweepBuffer.Clear();
         }
 
-        /// <summary>Forgets everything (round start, board off).</summary>
-        public static void Reset()
+        /// <summary>Nothing is offered any more: the board is off.</summary>
+        public static void Clear()
         {
             entries.Clear();
             order.Clear();

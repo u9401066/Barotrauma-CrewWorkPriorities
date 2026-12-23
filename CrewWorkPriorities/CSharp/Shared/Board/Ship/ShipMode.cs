@@ -193,25 +193,7 @@ namespace CrewWorkPriorities
         /// <summary>The seconds spent in a mode this round.</summary>
         internal static double SecondsIn(ShipModeState m) => seconds[(int)m];
 
-        /// <summary>The module: its round reset.</summary>
-        internal static Module Register() => new Module("全船狀態")
-        {
-            Reset = Reset,
-        };
-
-        /// <summary>Round start: back to Cruising, the counts and the seconds start over (the run is begun at the first tick).</summary>
-        private static void Reset()
-        {
-            Mode = ShipModeState.Cruising;
-            Crisis = NeedsHands = false;
-            Calm = Quiet = true;
-            quietSince = double.NaN;
-            tickedAt = double.NegativeInfinity;
-            last = default;
-            disagreeing = 0;
-            Disagreements = Changes = 0;
-            Array.Clear(seconds, 0, seconds.Length);
-            machine?.End(Key);
-        }
+        /// <summary>The module.</summary>
+        internal static Module Register() => new Module("全船狀態");
     }
 }

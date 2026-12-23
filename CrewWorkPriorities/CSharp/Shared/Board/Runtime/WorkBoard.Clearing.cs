@@ -336,29 +336,6 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Forgets the clearing's round memory.</summary>
-        private static void ResetClearing()
-        {
-            boardOffers.Clear();
-            allOffers.Clear();
-            boardBids.Clear();
-            leaseRows.Clear();
-            candidates.Clear();
-            DockScoped = 0;
-            scopedNow = 0;
-            dockScopeSaid = false;
-            verdicts.Clear();
-            askedDry.Clear();
-            secondsTo.Clear();
-            declineSaid.Clear();
-            shadowSaid.Clear();
-            declinedSince.Clear();
-            grantLayers.Clear();
-            holderBlockedSince.Clear();
-            graceKeys.Clear();
-            ResetCells();
-        }
-
         /// <summary>A layer in words (grant lines, why).</summary>
         internal static string LayerWords(Layer layer) => layer == Layer.Life ? "人命層" : layer == Layer.Ship ? "船層" : "其他層";
     }

@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
         /// <summary>Releases everything (the kind switched off, the claims ended); the owner keeps its 2.20.7 state.</summary>
         public void ReleaseAll(LeaseEnd end, string why) => ReleaseUnless(_ => false, end, why);
 
-        /// <summary>Forgets every lease without releasing (round start: the board forgets its leases itself).</summary>
+        /// <summary>Forgets every lease without releasing (the board has ended them itself).</summary>
         public void Clear()
         {
             held.Clear();

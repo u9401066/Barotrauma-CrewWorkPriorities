@@ -376,13 +376,5 @@ namespace CrewWorkPriorities
             foreach (var o in dead) { history.Remove(o); }
             dead.Clear();
         }
-
-        /// <summary>Forgets every binding (round start).</summary>
-        internal static void Reset()
-        {
-            bound.Clear();
-            last.Clear();
-            history.Clear();
-        }
     }
 }

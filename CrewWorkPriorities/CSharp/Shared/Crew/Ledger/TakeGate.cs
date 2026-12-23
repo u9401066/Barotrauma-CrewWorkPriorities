@@ -107,15 +107,6 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>Round start: no refusals said, the players' selections read again.</summary>
-        public static void Reset()
-        {
-            told.Clear();
-            open.Clear();
-            openAt = double.NegativeInfinity;
-            Refused = 0;
-        }
-
         /// <summary>The facts about the item (away from home only who holds it and who has it open).</summary>
         private static TakeFacts Facts(Item item, bool home)
         {

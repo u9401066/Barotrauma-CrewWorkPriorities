@@ -89,11 +89,8 @@ namespace CrewWorkPriorities
         /// <summary>The tick counter.</summary>
         private static ref long tick => ref Mine.tick;
 
-        /// <summary>The module: its round reset only.</summary>
-        internal static Module Register() => new Module("事故")
-        {
-            Reset = Reset,
-        };
+        /// <summary>The module.</summary>
+        internal static Module Register() => new Module("事故");
 
         /// <summary>
         /// A source reports one incident's signals this tick: a run begins when it is present and none is live; the rules give
@@ -141,7 +138,7 @@ namespace CrewWorkPriorities
             tick++;
             if (!Enabled(IncidentKind.EnemyVessel) && !Enabled(IncidentKind.Breach) && !Enabled(IncidentKind.Fire) && !Enabled(IncidentKind.Casualty))
             {
-                if (runs.Count > 0) { Reset(); }
+                if (runs.Count > 0) { ForgetAll(); }
                 return;
             }
             EndDisabled();
@@ -251,15 +248,15 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Round start (and every switch off): forgets every incident and the round's hazard counts.</summary>
-        private static void Reset()
+        /// <summary>Every switch is off: every incident and the round's hazard counts are forgotten.</summary>
+        private static void ForgetAll()
         {
             enemy?.Reset();
             breach?.Reset();
             fire?.Reset();
             casualty?.Reset();
             runs.Clear();
-            ResetHazards();
+            ForgetHazards();
         }
     }
 }

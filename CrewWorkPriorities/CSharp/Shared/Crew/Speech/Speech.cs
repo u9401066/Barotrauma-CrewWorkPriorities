@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("對話")
         {
             Tick = (m, c) => Flush(),
-            Reset = Reset,
+            Reset = Lines.Forget,
             Sections = new[] { new SettingsSection("Speech", Load) },
             // Vanilla lines every bot says about the same thing go out once for the crew (after the other prefixes,
             // so the hold only starts for a line nothing else held back).
@@ -106,23 +106,6 @@ namespace CrewWorkPriorities
         private static ref int mutedQuiet => ref Mine.mutedQuiet;
         /// <summary>Our own lines going out (not subject to the vanilla dedupe).</summary>
         private static ref bool sending => ref Mine.sending;
-
-        public static void Reset()
-        {
-            queue.Clear();
-            botUntil.Clear();
-            crewUntil.Clear();
-            botFree.Clear();
-            crewFree = chatterFree = 0;
-            Array.Clear(said, 0, said.Length);
-            Array.Clear(topicSaid, 0, topicSaid.Length);
-            mutedRepeat = mutedBusy = mutedLevel = mutedTopic = mutedStale = mutedVanilla = mutedQuiet = 0;
-            crewLineSaid.Clear();
-            quietSaid.Clear();
-            Lines.Forget();
-            ResetCaps();
-            ResetTold();
-        }
 
         /// <summary>&lt;Speech&gt; in priorities.xml.</summary>
         public static void Load(SectionReader r)

@@ -344,19 +344,5 @@ namespace CrewWorkPriorities
             foreach (var pair in deadReasons) { if (pair.Value > most) { most = pair.Value; top = pair.Key; } }
             return $"死信 {DeadCount}（人命 {DeadLife}、船 {DeadShip}）｜最常見原因：{top} {most} 次";
         }
-
-        /// <summary>Forgets the dead letters (round start).</summary>
-        private static void ResetDeadLetters()
-        {
-            deadLetters.Clear();
-            deadSaid.Clear();
-            deadReasons.Clear();
-            deadSeen.Clear();
-            deadGone.Clear();
-            posts.Clear();
-            loudLetters = 0;
-            DeadCount = DeadLife = DeadShip = DeadWithoutReason = 0;
-            ResetOrderAsk();
-        }
     }
 }

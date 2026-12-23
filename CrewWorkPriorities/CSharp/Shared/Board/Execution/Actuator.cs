@@ -312,23 +312,14 @@ namespace CrewWorkPriorities
         /// <summary>The report's group of a leased kind.</summary>
         private static string GroupOf(WorkKind kind) => kind == WorkKind.DamageDuty ? DamageGroup : WorkKinds.Label(kind);
 
-        /// <summary>The module: the round reset of the actuator, the failure memory and the board's jobs.</summary>
+        /// <summary>The module: what the next round's self check compares its trips with.</summary>
         internal static Module Register() => new Module("執行器")
         {
-            Reset = () => { Reset(); FailMemory.Reset(); ItemBackoff.Clear(); Labels.Reset(); BoardJobs.Reset(); RoundReset?.Invoke(); },
+            Release = Executor.Trips.KeepBaseline,
+            Reset = () => RoundReset?.Invoke(),
         };
 
         /// <summary>The features' round resets that ride on this module (App connects them: the checklist, salvage, the misses).</summary>
         internal static Action RoundReset;
-
-        /// <summary>Round start: forgets every run, the strikes and the counts.</summary>
-        public static void Reset()
-        {
-            runs.Clear();
-            byObjective.Clear();
-            byLease.Clear();
-            misses.Clear();
-            ResetWatch();
-        }
     }
 }

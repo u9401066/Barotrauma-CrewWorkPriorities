@@ -67,9 +67,6 @@ namespace CrewWorkPriorities
             return people.Count <= NamesSaid ? list : Lines.Get("players.more", "[list]等 [n] 人", ("list", list), ("n", people.Count.ToString()));
         }
 
-        /// <summary>Round start: no pairs.</summary>
-        internal static void Reset() => links.Clear();
-
         /// <summary>The pair belongs together now (remembered for the wider edge).</summary>
         private static bool Together(Character a, Character b)
         {

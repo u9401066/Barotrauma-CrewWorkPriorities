@@ -86,7 +86,8 @@ namespace CrewWorkPriorities
             Audit.Report("路網", RouteMend.RoundLine);
             return new Module("結果監看")
             {
-                Reset = Reset,
+                // The last live check's answer, which the round's end reports.
+                Reset = DevTest.ForgetLive,
             };
         }
 
@@ -152,20 +153,6 @@ namespace CrewWorkPriorities
         {
             try { run(); }
             catch (Exception e) { ModLog.Error($"結果監看：{what}", e); }
-        }
-
-        /// <summary>Round start: forgets the monitors' memory.</summary>
-        private static void Reset()
-        {
-            nextTick = 0;
-            turn = 0;
-            DevTest.ForgetLive();
-            ResetCrew();
-            ResetClocks();
-            ResetLosses();
-            ResetOrders();
-            ResetCloseCombat();
-            ResetInvariants();
         }
     }
 }

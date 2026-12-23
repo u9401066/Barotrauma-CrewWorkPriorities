@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
             catch (Exception e)
             {
                 ModLog.Error("海圖", e);
-                Reset();
+                Forget();
                 broken = true;
                 Journal.Problem($"海圖出錯，本回合改用直線距離：{e.GetType().Name} {e.Message}");
             }
@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
             var main = Submarine.MainSub;
             if (main == null)
             {
-                if (graph != HullGraph.Empty) { Reset(); }
+                if (graph != HullGraph.Empty) { Forget(); }
                 return;
             }
             subs.Clear();
@@ -187,8 +187,8 @@ namespace CrewWorkPriorities
             return Query(a, from, b, to, suited);
         }
 
-        /// <summary>Forgets the graph (round start; the next round tries the chart again).</summary>
-        public static void Reset()
+        /// <summary>Forgets the graph: it failed, or there is no main sub any more. (The next round tries the chart again, in a new state.)</summary>
+        private static void Forget()
         {
             broken = false;
             graph = HullGraph.Empty;
@@ -201,7 +201,7 @@ namespace CrewWorkPriorities
             version = 0;
             announced = false;
             dockedSignature = 0;
-            ResetKeys();
+            ForgetKeys();
         }
 
         /// <summary>The graph's answer when it knows both rooms (positions relative to the main sub, which moves as one), else straight.</summary>

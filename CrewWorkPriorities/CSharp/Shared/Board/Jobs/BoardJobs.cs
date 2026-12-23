@@ -338,18 +338,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The report's group of a job's lease (the job's own, else 工作).</summary>
         internal static string GroupOf(BoardLease lease) => (OfLease(lease) ?? Of(lease.Key))?.Group is string g && g.Length > 0 ? g : WorkKinds.Label(WorkKind.Job);
-
-        /// <summary>Round start: forgets the jobs (the feed forgets its own entries).</summary>
-        public static void Reset()
-        {
-            jobs.Clear();
-            leased.Clear();
-            heard.Clear();
-            gone.Clear();
-            Published = 0;
-            Withdrawn = 0;
-            ResetEmpty();
-            ResetLegacy();
-        }
     }
 }

@@ -212,21 +212,5 @@ namespace CrewWorkPriorities
                 if (k > 0f && !float.IsInfinity(k)) { knee = Math.Min(knee, now + k); }
             }
         }
-
-        /// <summary>Forgets the cells (round start).</summary>
-        private static void ResetCells()
-        {
-            cells.Clear();
-            appraisals.Clear();
-            stakes.Clear();
-            layers.Clear();
-            passed.Clear();
-            pending.Clear();
-            offerAppraisals.Clear();
-            offerCells.Clear();
-            aboard = 0;
-            knee = double.PositiveInfinity;
-            HazardMap.ResetFacts();
-        }
     }
 }

@@ -77,17 +77,6 @@ namespace CrewWorkPriorities
         /// <summary>Bots on a station target right now (other than <paramref name="except"/>).</summary>
         internal static int StationWorkers(Character except = null) => stationWorkers.Count - (except != null && stationWorkers.Contains(except) ? 1 : 0);
 
-        private static void ResetStaffing()
-        {
-            stationWorkers.Clear();
-            workerSince.Clear();
-            subRepairIdle.Clear();
-            refusalSaid.Clear();
-            aboardHands = refusals = 0;
-            KeepParked = KeepYielding = null;
-            subRepairs = subLeaks = subPatients = SubRefuelOpen = false;
-        }
-
         /// <summary>Once a second from <see cref="WorldState.Refresh"/>, after awareness: the counts the gate reads. Nothing without a station.</summary>
         internal static void RefreshStaffing(Submarine mainSub)
         {

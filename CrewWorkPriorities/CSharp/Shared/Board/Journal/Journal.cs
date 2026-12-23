@@ -134,15 +134,6 @@ namespace CrewWorkPriorities
             return lines;
         }
 
-        /// <summary>Forgets the lines (round start).</summary>
-        public static void Reset()
-        {
-            ring.Clear();
-            printed.Clear();
-            problems.Clear();
-            ForgetPeople();
-        }
-
         /// <summary>Keeps a line in the ring with the round's clock in front.</summary>
         private static void Store(string line)
         {

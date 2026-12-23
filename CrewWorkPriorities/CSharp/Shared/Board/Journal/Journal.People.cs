@@ -98,13 +98,6 @@ namespace CrewWorkPriorities
             if (bot != null) { lastEvent[bot] = (what ?? "", why ?? "", GameClock.Now); }
         }
 
-        /// <summary>Forgets the per-person records (round start).</summary>
-        private static void ForgetPeople()
-        {
-            lastEvent.Clear();
-            declines.Clear();
-        }
-
         /// <summary>"燃料留守（反應爐，最快 75 秒，栓繩 45 秒）" or what the bot does without a lease.</summary>
         private static string NowWords(Character bot, AIObjectiveManager manager)
         {

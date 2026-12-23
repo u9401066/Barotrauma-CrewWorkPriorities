@@ -203,17 +203,5 @@ namespace CrewWorkPriorities
             }
             return sb.Append('"').ToString();
         }
-
-        /// <summary>Forgets the round's record (a new file next round).</summary>
-        private static void ResetRecord()
-        {
-            recordPath = null;
-            recordBytes = 0;
-            recordStopped = false;
-            Recorded = 0;
-            declinedBefore.Clear();
-            restCells.Clear();
-            recordLine.Clear();
-        }
     }
 }

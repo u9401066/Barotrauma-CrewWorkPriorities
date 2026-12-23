@@ -1,5 +1,5 @@
 // contract 2.22.0 (base commit), filled by P3 invariants. Connected by the base: Outcomes.Tick runs WatchInvariants,
-// Outcomes.Reset calls ResetInvariants, Outcomes.Register registers InvariantReport. The monitors are in this folder:
+// Outcomes.Register registers InvariantReport. The monitors are in this folder:
 // Outcomes.ClockOwner.cs (I1), Outcomes.Progress.cs (I2), Outcomes.PlayerFirst.cs (I5).
 using System.Collections.Generic;
 using System.Linq;
@@ -75,16 +75,6 @@ namespace CrewWorkPriorities
                 list.Add((m.Id, m.Words, t.Looked, t.Inputs));
             }
             return list;
-        }
-
-        /// <summary>Round start: the monitors and the round's counts forget.</summary>
-        private static void ResetInvariants()
-        {
-            violated.Clear();
-            invariantTotals.Clear();
-            invariantTicks = 0;
-            invariantsAt = double.NegativeInfinity;
-            foreach (var monitor in Monitors) { monitor.Reset(); }
         }
     }
 }

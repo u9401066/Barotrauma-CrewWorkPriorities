@@ -50,9 +50,6 @@ namespace CrewWorkPriorities
             stalled[(lease.Bot.ID, lease.Key)] = now;
         }
 
-        /// <summary>Forgets the stuck hand-overs (round start).</summary>
-        private static void ForgetStalled() => stalled.Clear();
-
         /// <summary>
         /// Sets the lease's <see cref="BoardLease.EndCause"/> before its end callbacks are queued (4c) and counts it for the round
         /// report under the mechanism that ended it.

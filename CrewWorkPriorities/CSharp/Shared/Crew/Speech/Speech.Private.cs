@@ -99,14 +99,5 @@ namespace CrewWorkPriorities
             int all = told[0] + told[1] + told[2];
             return all == 0 ? "" : $"搭檔：對單一玩家說 {all} 句（人命 {told[(int)Word.Life]}、他的砲 {told[(int)Word.Gun]}、其他 {told[(int)Word.Other]}），最忙的一分鐘 {toldMost} 句";
         }
-
-        /// <summary>Round start: nobody told anything.</summary>
-        private static void ResetTold()
-        {
-            toldAt.Clear();
-            toldTimes.Clear();
-            System.Array.Clear(told, 0, told.Length);
-            toldMost = 0;
-        }
     }
 }

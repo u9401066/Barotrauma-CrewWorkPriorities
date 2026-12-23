@@ -24,8 +24,8 @@ namespace CrewWorkPriorities
         /// <summary>When each bot's last "back in range" catch-up line was written.</summary>
         private static Dictionary<Character, double> caughtNoted => Mine.caughtNoted;
 
-        /// <summary>Forgets who slept and the catch-up lines (round start).</summary>
-        private static void ResetKnowing()
+        /// <summary>Forgets who slept and the catch-up lines.</summary>
+        private static void ForgetSlept()
         {
             slept.Clear();
             caughtNoted.Clear();

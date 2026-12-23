@@ -123,7 +123,7 @@ namespace CrewWorkPriorities
             kind == IncidentKind.EnemyVessel ? (0, 0, 0) : (begun[(int)kind], contained[(int)kind], unstaffed[(int)kind]);
 
         /// <summary>2.22.4: the hazard counts and their tracked machines' round counts start again.</summary>
-        private static void ResetHazards()
+        private static void ForgetHazards()
         {
             Array.Clear(begun, 0, begun.Length);
             Array.Clear(contained, 0, contained.Length);

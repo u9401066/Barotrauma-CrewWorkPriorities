@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
         /// <summary>The vessels seen this round (read-only: the live check and the reactions).</summary>
         internal static IReadOnlyCollection<Vessel> Seen => vessels.Values;
 
-        /// <summary>Round start: forgets every vessel and the report's numbers (called from Escort.Reset, a K3 module).</summary>
+        /// <summary>Round start: forgets every vessel and the report's numbers (from Outcomes.ResetCloseCombat).</summary>
         internal static void Reset()
         {
             vessels.Clear();

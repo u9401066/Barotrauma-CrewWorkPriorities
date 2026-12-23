@@ -106,14 +106,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The bot can't run its own Apply any more (removed, dead, no AI).</summary>
         private static bool Gone(Character bot) => bot == null || bot.Removed || bot.IsDead || bot.AIController is not HumanAIController;
-
-        /// <summary>Forgets the queue (round start).</summary>
-        private static void ClearQueue()
-        {
-            queue.Clear();
-            running.Clear();
-            wideDue = false;
-            Applied = 0;
-        }
     }
 }

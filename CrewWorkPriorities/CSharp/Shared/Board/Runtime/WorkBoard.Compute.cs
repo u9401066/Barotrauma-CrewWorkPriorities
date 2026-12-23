@@ -116,7 +116,7 @@ namespace CrewWorkPriorities
             {
                 // CWP switched off mid-round: no lease or task outlives it (the callbacks still run at Heartbeat's Apply).
                 if (!computing && Leases.Count > 0) { Leases.ReleaseWhere(null, LeaseEnd.Reset, "CWP 停用"); }
-                if (!computing && WorkFeed.Count > 0) { WorkFeed.Reset(); }
+                if (!computing && WorkFeed.Count > 0) { WorkFeed.Clear(); }
                 return;
             }
             if (computing) { Reentries++; return; }
@@ -141,7 +141,7 @@ namespace CrewWorkPriorities
                 {
                     // Switched off by a settings reload (cwp_board off and the strikes release at once): nothing stays held.
                     if (Leases.Count > 0) { Leases.ReleaseWhere(null, LeaseEnd.Reset, "工作板沒開"); }
-                    if (WorkFeed.Count > 0) { WorkFeed.Reset(); }
+                    if (WorkFeed.Count > 0) { WorkFeed.Clear(); }
                     return;
                 }
                 CountObjectives(before: true);
@@ -334,38 +334,6 @@ namespace CrewWorkPriorities
             long t = Perf.Begin();
             try { step(); }
             finally { Perf.End(slot ??= (name == PerfTick ? Perf.Of(name) : Perf.Part(name)), t); }
-        }
-
-        /// <summary>Forgets the tick's state (round start).</summary>
-        private static void ResetTick()
-        {
-            nextTick = 0.0;
-            computing = false;
-            solvePending = false;
-            solveAt = 0;
-            tickTicks = 0;
-            liveChecked = false;
-            modeSaid = false;
-            overBudget = 0;
-            budgetSaid = false;
-            Reentries = Mutations = Ticks = SlowTicks = quietTicks = solveTicks = 0;
-            quietTime = solveTime = 0;
-            solved = false;
-            LastTickMs = 0;
-            lastBids.Clear();
-            LastGrants.Clear();
-            LastAgenda.Clear();
-            LastBacklog.Clear();
-            objectiveCounts.Clear();
-            ResetBacklog();
-            ResetClearing();
-            // 2.22.2 (K2): the events, the dead letters and the recorder start again (2.22.9 K1: the shadow appraisal is gone).
-            ResetEvents();
-            ResetDeadLetters();
-            // 2.22.10 (§3.7): the spoken reasons without an id are counted per round.
-            WhyWords.Reset();
-            ResetRecord();
-            ResetBudget();
         }
     }
 }

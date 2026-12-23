@@ -25,15 +25,6 @@ namespace CrewWorkPriorities
         /// <summary>Game seconds of the last look at the dwellers (NegativeInfinity: none this round).</summary>
         private static ref double residentsAt => ref Mine.residentsAt;
 
-        /// <summary>Round start: the station's pens are looked up again (the prefab kinds don't change), the dwellers' work too.</summary>
-        private static void ResetHarbor()
-        {
-            pens.Clear();
-            pensUntil = 0;
-            residentRepairs.Clear();
-            residentsAt = double.NegativeInfinity;
-        }
-
         /// <summary>
         /// 2.22.1 (SPEC §8.2): a dweller of our station (Home &amp; Harbor's FriendlyNPC residents, never our crew) is on its way
         /// to repair this device, repairing it, or has it selected: the crew's overhaul leaves it to them. Residents repair

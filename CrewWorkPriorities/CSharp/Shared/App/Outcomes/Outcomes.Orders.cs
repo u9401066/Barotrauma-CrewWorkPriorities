@@ -80,13 +80,5 @@ namespace CrewWorkPriorities
             // One case per player (its weld or patient against the bots' aims); the input: every player alive, before the team filter.
             Audit.Watched(Monitor, "重複監看", players.Count, rawPlayers);
         }
-
-        /// <summary>Forgets the orders and the shared targets.</summary>
-        private static void ResetOrders()
-        {
-            orders.Clear();
-            shared.Clear();
-            sharedNow.Clear();
-        }
     }
 }

@@ -204,20 +204,5 @@ namespace CrewWorkPriorities
             }
             return scratch;
         }
-
-        /// <summary>Forgets the rows, the recorded verdicts and the caches (round start); the list of sites stays (it describes the code, not the round).</summary>
-        public static void Reset()
-        {
-            rows.Clear();
-            bots.Clear();
-            botRows.Clear();
-            players.Clear();
-            scanAlternatives.Clear();
-            scanUntethered.Clear();
-            refreshedAt = double.NegativeInfinity;
-            handsCached = 0;
-            alternatives.Clear();
-            PlayerWatch.Reset();
-        }
     }
 }

@@ -165,7 +165,6 @@ namespace CrewWorkPriorities
             // 2.22.7 (C0): the salvage sites and the stock ledger start again each round.
             SalvageSites.Reset();
             StockLedger.Reset();
-            Outcomes.ResetMisses();
         }
 
         /// <summary>

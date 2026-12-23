@@ -48,7 +48,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("閒置統計")
         {
             Tick = (manager, bot) => Look(),
-            Reset = Reset,
         };
 
         /// <summary>RESULT: idle, idle beside open work and resting on purpose, in percent of the crew's time (-1: nothing seen).</summary>
@@ -155,19 +154,6 @@ namespace CrewWorkPriorities
             string Part(string name, double part, string words) => $"｜{name} {Percent(part, idle)}%{(words.Length > 0 ? $"（{words}）" : "")}";
             string left = open > 0.0 ? Top(reasons, 5) + "；放著的 " + Top(tasks, 5) : "";
             return line + "，其中" + Part("沒有事可做", nothing, "").Substring(1) + Part("有事沒人接", open, left) + Part("刻意待著", purpose, Top(purposes, 4));
-        }
-
-        /// <summary>Round start.</summary>
-        private static void Reset()
-        {
-            nextLook = 0.0;
-            lastLook = GameClock.Now;
-            total = idle = purpose = open = nothing = 0.0;
-            purposes.Clear();
-            reasons.Clear();
-            tasks.Clear();
-            undone.Clear();
-            beside.Clear();
         }
     }
 }

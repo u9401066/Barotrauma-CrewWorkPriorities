@@ -365,7 +365,7 @@ namespace CrewWorkPriorities
             if (!double.IsNaN(list.ArmAgain) && !(state.HasValue && Open(state.Value))) { Arm(list.Kind, list.Key, list.ArmAgain, now, "上一張清單完成時事故又控制了"); }
         }
 
-        /// <summary>Every list ends at once (the switch off, the round start): nothing is said or counted.</summary>
+        /// <summary>Every list ends at once (the switch off): nothing is said or counted.</summary>
         private static void EndAll()
         {
             if (machine != null)

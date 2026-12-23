@@ -21,8 +21,8 @@ namespace CrewWorkPriorities
         /// <summary>Per room, the sighting whose expiry was written ("不知道").</summary>
         private static Dictionary<Hull, double> unknownNoted => Mine.unknownNoted;
 
-        /// <summary>Forgets the stale-room lines (round start).</summary>
-        private static void ResetStale()
+        /// <summary>Forgets the stale-room lines.</summary>
+        private static void ForgetStale()
         {
             heldNoted.Clear();
             unknownNoted.Clear();

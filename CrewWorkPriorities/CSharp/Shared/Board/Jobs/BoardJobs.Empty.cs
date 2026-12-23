@@ -57,12 +57,5 @@ namespace CrewWorkPriorities
             emptied[key] = (count, now, now + wait);
             if (wait > 0.0) { Journal.Verbose(Journal.Board, $"{job.Offer.Label}：連續 {count} 次派了人卻沒有能做的 → {wait:0} 秒內不再提出"); }
         }
-
-        /// <summary>Round start: forgets the empty grants.</summary>
-        private static void ResetEmpty()
-        {
-            emptied.Clear();
-            EmptyGrants = 0;
-        }
     }
 }

@@ -67,12 +67,5 @@ namespace CrewWorkPriorities
             if (isolatedWhileOn > 0) { (bad ??= new List<string>()).Add($"{isolatedWhileOn} 個租約以「交給原版」結束時種類仍開著"); }
             return bad == null ? null : "[CWP 工作板] 舊路徑：" + string.Join("；", bad);
         }
-
-        /// <summary>Round start: no kind is isolated.</summary>
-        private static void ResetIsolated()
-        {
-            isolations.Clear();
-            isolatedWhileOn = 0;
-        }
     }
 }

@@ -16,10 +16,11 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class DomainHost
     {
-        /// <summary>The host's own module: the round reset (no hook, no patch, no settings).</summary>
+        /// <summary>The host's own module: the shared walks of the items and the players' touches start over, and the machines forget their runs (no hook, no patch, no settings).</summary>
         internal static Module Register() => new Module("全船領域")
         {
-            Reset = Reset,
+            Reset = () => { ItemScan.Reset(); PlayerTouch.Reset(); },
+            Begin = MachineWatch.ForgetRuns,
         };
 
         /// <summary>Consecutive strikes that take a cell out for the round.</summary>
@@ -125,18 +126,5 @@ namespace CrewWorkPriorities
             ShipStage.Recover => d.Recover(new RecoverContext(now, d.Name)),
             _ => d.Report(new ReportContext(now, d.Name)),
         };
-
-        /// <summary>Round start: every cell answers afresh, no strike carries over; the ledger, the scan, the touches, the writes and every tracked machine's runs are forgotten.</summary>
-        private static void Reset()
-        {
-            last = new Stage[domains.Count, Stages];
-            strikes = new int[domains.Count, Stages];
-            lastTick = double.NegativeInfinity;
-            ShipLedger.Reset();
-            ItemScan.Reset();
-            PlayerTouch.Reset();
-            Actuate.Reset();
-            MachineWatch.ResetAll();
-        }
     }
 }

@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
 
         internal static Module Register() => new Module("各自的語言")
         {
-            Reset = Reset,
+            Reset = () => { PhraseBook.Forget(); PlayerLanguages.Forget(); },
 #if SERVER
             Patches = p =>
             {
@@ -42,14 +42,6 @@ namespace CrewWorkPriorities
             },
 #endif
         };
-
-        private static void Reset()
-        {
-            waiting.Clear();
-            current = null;
-            PhraseBook.Forget();
-            PlayerLanguages.Forget();
-        }
 
         /// <summary>
         /// A line about to be handed to vanilla (<paramref name="speaker"/> null: a server message to everyone): the text in the

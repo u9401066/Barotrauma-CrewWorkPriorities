@@ -7,7 +7,7 @@ namespace CrewWorkPriorities
     /// <summary>cwp_status: the settings in use, every feature's own line, what each bot is doing and what it would do next.</summary>
     internal static partial class Reports
     {
-        internal static Module Register() => new Module("工作追蹤") { Reset = ResetTrace };
+        internal static Module Register() => new Module("工作追蹤");
 
         public static string Status()
         {

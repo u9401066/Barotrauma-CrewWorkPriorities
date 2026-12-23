@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
     /// <summary>Per-second cache of situation flags and of which tasks the available crew already covers.</summary>
     internal static partial class WorldState
     {
-        internal static Module Register() => new Module("世界狀態") { Reset = Reset };
+        internal static Module Register() => new Module("世界狀態");
 
         private const double RefreshInterval = 1.0;
         /// <summary>Keep the boarding alert up briefly after the last intruder is gone (they hop between hulls).</summary>
@@ -28,8 +28,8 @@ namespace CrewWorkPriorities
         /// <summary>Hostiles aboard, hostiles near the sub with a turret in use, or crew outside seeing hostiles.</summary>
         public static bool InCombat { get => Mine.InCombat; private set => Mine.InCombat = value; }
         public static bool Docked { get => Mine.Docked; private set => Mine.Docked = value; }
-        /// <summary>When this round started (the world state was reset).</summary>
-        public static double RoundStart { get => Mine.RoundStart; private set => Mine.RoundStart = value; }
+        /// <summary>When this round started (when the crew got its new state).</summary>
+        public static double RoundStart => Mine.RoundStart;
 
         /// <summary>Seconds since the main sub left the dock (or since the round started undocked); 0 while docked.</summary>
         public static double UndockedFor => Docked || double.IsNaN(undockedSince) ? 0 : GameClock.Now - undockedSince;
@@ -48,23 +48,6 @@ namespace CrewWorkPriorities
         public static IReadOnlyList<Character> AvailableMedics => availableMedics;
         /// <summary>With no medic available: the first-aider with the best medical skill stands in as the medic.</summary>
         public static Character ActingMedic { get => Mine.ActingMedic; private set => Mine.ActingMedic = value; }
-
-        public static void Reset()
-        {
-            RoundStart = GameClock.Now;
-            nextRefresh = 0;
-            lastIntruderTime = double.NegativeInfinity;
-            lastCombatTime = double.NegativeInfinity;
-            fightStart = double.NaN;
-            undockedSince = double.NaN;
-            InCombat = false;
-            AtHome = false;
-            LastBoardedTime = double.NegativeInfinity;
-            Boarded = false;
-            intruders.Clear();
-            ActingMedic = null;
-            Party.Reset();
-        }
 
         /// <summary>
         /// After every refresh: what else is worked out once a second from the new situation (damage control, the fire

@@ -86,8 +86,8 @@ namespace CrewWorkPriorities
             Log.Key(LogArea.Board, $"[CWP 工作板] 自檢：海圖 ID 撞號（港口通道）：{clashes} 間和別的房間同號，海圖把它們當成同一間（dockhulls 關閉）", Color.Orange);
         }
 
-        /// <summary>Round start: the synthetic keys and the line (with <see cref="Reset"/>).</summary>
-        private static void ResetKeys()
+        /// <summary>The synthetic keys and the line (with <see cref="Forget"/>).</summary>
+        private static void ForgetKeys()
         {
             freedKeys.Clear();
             freedHulls.Clear();

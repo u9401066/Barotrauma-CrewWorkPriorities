@@ -172,19 +172,5 @@ namespace CrewWorkPriorities
         /// <summary>Self-check 留船 (a): null when every solve kept each budget group within its cap; else the failure line.</summary>
         internal static string BudgetCheck() =>
             BudgetOver == 0 ? null : $"[CWP 工作板] 預算：{BudgetOver} 次求解超過上限（{budgetOverWhy}）";
-
-        /// <summary>Round start: the budget's counters and reused lists.</summary>
-        private static void ResetBudget()
-        {
-            budgetGrants.Clear();
-            budgetCaps.Clear();
-            budgetDrop.Clear();
-            droppedGroup.Clear();
-            droppedKeys.Clear();
-            System.Array.Clear(budgetCuts, 0, budgetCuts.Length);
-            BudgetCuts = 0;
-            BudgetOver = 0;
-            budgetOverWhy = null;
-        }
     }
 }

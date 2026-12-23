@@ -184,21 +184,5 @@ namespace CrewWorkPriorities
             admittedBySource.Clear();
             admitted = 0;
         }
-
-        /// <summary>Round start: the counters start again (from ResetLegacy).</summary>
-        private static void ResetChores()
-        {
-            System.Array.Clear(granted, 0, granted.Length);
-            endDone = endFailed = endTaken = endStuck = endOther = 0;
-            admittedBySource.Clear();
-            admitted = 0;
-            cappedKeys.Clear();
-            liveSince.Clear();
-            restUntil.Clear();
-            cappedNow.Clear();
-            cappedLast.Clear();
-            cappedPreventNow.Clear();
-            cappedPreventLast.Clear();
-        }
     }
 }

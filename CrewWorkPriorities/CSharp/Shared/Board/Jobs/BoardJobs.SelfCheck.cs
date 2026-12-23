@@ -56,12 +56,5 @@ namespace CrewWorkPriorities
             liveCarried.AddRange(carried);
             return Executor.Trips.OutsideTable(liveCarried);
         }
-
-        /// <summary>Round start: the carried objectives are forgotten (from ResetLegacy).</summary>
-        private static void ResetSelfCheck()
-        {
-            carried.Clear();
-            liveCarried.Clear();
-        }
     }
 }

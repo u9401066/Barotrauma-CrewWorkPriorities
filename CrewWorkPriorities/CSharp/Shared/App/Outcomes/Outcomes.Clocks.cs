@@ -86,17 +86,6 @@ namespace CrewWorkPriorities
             WatchHazards(now);
         }
 
-        /// <summary>Forgets the clock watch's memory.</summary>
-        private static void ResetClocks()
-        {
-            unheldSince.Clear();
-            seenClocks.Clear();
-            feedDuties.Clear();
-            threatsSeen.Clear();
-            threatRooms.Clear();
-            ResetHazardWatch();
-        }
-
         /// <summary>One candidate: carried, or how long without a holder, and the alarm when (a) or (b) holds.</summary>
         private static void Consider(string key, bool carried, double now, WorkClass cls, float left, Hull site, string label, string mechanism)
         {

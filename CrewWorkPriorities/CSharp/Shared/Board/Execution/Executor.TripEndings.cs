@@ -76,14 +76,6 @@ namespace CrewWorkPriorities
             private static readonly TripEnding Running = new TripEnding { End = TripEnd.Running };
             private const int UnseenMax = 64;
 
-            /// <summary>A new round: nothing of the last one is tracked (from the trace module's reset).</summary>
-            internal static void ResetEndings()
-            {
-                live.Clear();
-                unseen.Clear();
-                ResetGuard();
-            }
-
             /// <summary>Starts tracking a managed objective; the ones vanilla is about to drop for it are recorded as replaced.</summary>
             private static void Track(AIObjectiveManager manager, AIObjective objective, TripInfo info, bool guarded)
             {

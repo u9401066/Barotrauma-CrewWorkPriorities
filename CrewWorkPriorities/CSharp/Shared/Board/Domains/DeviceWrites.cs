@@ -91,14 +91,5 @@ namespace CrewWorkPriorities
             into.AddRange(pending);
             pending.Clear();
         }
-
-        /// <summary>Round start: forgets every record.</summary>
-        public static void Reset()
-        {
-            last.Clear();
-            pending.Clear();
-            Recorded = 0;
-            Clashes = 0;
-        }
     }
 }

@@ -19,7 +19,6 @@ namespace CrewWorkPriorities
         /// <summary>The module: its round reset, its &lt;Minds&gt; settings and the order-acknowledgement patch (WP7).</summary>
         internal static Module Register() => new Module("心智")
         {
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Minds", Settings.Load) },
             // A player's order is answered in character: vanilla's affirmative line is replaced only when ours can be said
             // now (never dropped). 2.22.2 M4: runs inside Escort's one SetOrder patch, after its dismissal check (Escort.Patches.cs).
@@ -136,31 +135,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The Cover kind's spec (a bot going along with a crewmate into a room with a known hostile).</summary>
         public static KindSpec CoverSpec() => BuildCoverSpec();
-
-        /// <summary>Back to rest for everyone (round start): minds, covers, round-only overrides.</summary>
-        public static void Reset()
-        {
-            minds.Clear();
-            covers.Clear();
-            pending.Clear();
-            voiced.Clear();
-            declineSaid.Clear();
-            lastHit.Clear();
-            declineLog.Clear();
-            journalled.Clear();
-            allDeclinedSince.Clear();
-            ending.Clear();
-            heldAt.Clear();
-            unknownSaid.Clear();
-            WorstAllDeclined = (null, 0.0);
-            RoundStrength = float.NaN;
-            strength = 0f;
-            strengthAt = double.NegativeInfinity;
-            strengthLine = null;
-            acks = 0;
-            ResetCost();
-            TraitSource.Reset();
-            traitVersion++;
-        }
     }
 }

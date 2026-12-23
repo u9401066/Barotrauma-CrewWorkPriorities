@@ -236,15 +236,6 @@ namespace CrewWorkPriorities
             foreach (var key in old) { events.Remove(key); }
         }
 
-        /// <summary>Round start: the events, the cap windows and the counts start over.</summary>
-        private static void ResetCaps()
-        {
-            events.Clear();
-            botTimes.Clear();
-            shipTimes.Clear();
-            capSaid = exemptLife = exemptSink = exemptReply = droppedSame = droppedBot = droppedShip = droppedUntimely = droppedChatter = 0;
-        }
-
         /// <summary>
         /// The round line "[CWP 回合] 台詞：說出 N｜省略 M（同一件事 a、每人上限 b、全船上限 c、不合時宜 d）｜豁免 e（人命 x、下沉 y、回答玩家 z）"
         /// (N counts every line said, exempt ones included); null with speechcaps off (the base counted none of it).

@@ -20,7 +20,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("路徑快取")
         {
             Tick = (m, c) => Pump(),
-            Reset = Reset,
         };
 
         /// <summary>
@@ -150,7 +149,7 @@ namespace CrewWorkPriorities
             return route;
         }
 
-        /// <summary>Drops every cached route and request (a docking change; round start).</summary>
+        /// <summary>Drops every cached route and request (a docking change, events lost).</summary>
         public static void Clear()
         {
             routes.Clear();
@@ -159,23 +158,6 @@ namespace CrewWorkPriorities
             queued.Clear();
             anchors.Clear();
             ClearMisses();
-        }
-
-        /// <summary>Round start: nothing cached, a new path finder on first use, the counters from zero.</summary>
-        private static void Reset()
-        {
-            Clear();
-            travellers.Clear();
-            finder = null;
-            Querying = false;
-            cursor = ShipEvents.Published;
-            structure = HullChart.Structure;
-            frameAt = double.NaN;
-            frameSearches = 0;
-            frameTicks = 0;
-            queries = hits = searches = unreachable = failed = 0;
-            searchMs = maxSearchMs = 0;
-            ResetAudit();
         }
 
         /// <summary>"路徑快取：查 N 次、命中 h%、搜尋 K 次（平均 a 毫秒、最長 b 毫秒）、到不了 u、失敗 f[、核對 c 次、重找 d 條]" (empty: never asked).</summary>

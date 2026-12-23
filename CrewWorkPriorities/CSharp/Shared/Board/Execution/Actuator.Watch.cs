@@ -372,14 +372,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The live runs (smoke checks; read-only).</summary>
         internal static IReadOnlyList<ActRun> Runs => runs;
-
-        /// <summary>Forgets the counts and the noted risks (round start).</summary>
-        private static void ResetWatch()
-        {
-            counts.Clear();
-            watching.Clear();
-            riskNoted.Clear();
-            Watched = 0;
-        }
     }
 }

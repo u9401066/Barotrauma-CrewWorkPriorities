@@ -50,14 +50,6 @@ namespace CrewWorkPriorities
         /// <summary>Live entries (cwp_board, the self-checks).</summary>
         internal static int Count => until.Count;
 
-        /// <summary>Forgets every item (the round reset, with FailMemory's).</summary>
-        public static void Clear()
-        {
-            until.Clear();
-            stale.Clear();
-            lastPurge = 0;
-        }
-
         /// <summary>Drops the entries past their time.</summary>
         private static void Purge(double now)
         {

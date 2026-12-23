@@ -201,15 +201,5 @@ namespace CrewWorkPriorities
             }
             return null;
         }
-
-        /// <summary>Round start: the legacy runs and counter start again, the switch is read again (called from Reset).</summary>
-        internal static void ResetLegacy()
-        {
-            LegacyRuns = 0;
-            legacyRuns.Clear();
-            wave2Switch = null;
-            ResetChores();
-            ResetSelfCheck();
-        }
     }
 }

@@ -162,18 +162,5 @@ namespace CrewWorkPriorities
             needs = new List<Need>(buildingNeeds);
             uncovered = new List<Uncovered>(buildingUncovered);
         }
-
-        /// <summary>Round start: forgets everything.</summary>
-        internal static void Reset()
-        {
-            Begin(double.NaN);
-            stocks = new List<StockLevel>();
-            clocks = new List<Countdown>();
-            known = new List<Countdown>();
-            needs = new List<Need>();
-            uncovered = new List<Uncovered>();
-            wants = new List<StockWant>();
-            At = double.NaN;
-        }
     }
 }

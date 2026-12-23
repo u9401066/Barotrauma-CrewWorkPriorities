@@ -54,11 +54,8 @@ namespace CrewWorkPriorities
         /// <summary>The tick counter (an item is probed once per tick however many checklists list it).</summary>
         private static ref long tick => ref Mine.tick;
 
-        /// <summary>The module: its round reset.</summary>
-        internal static Module Register() => new Module("收尾")
-        {
-            Reset = Reset,
-        };
+        /// <summary>The module.</summary>
+        internal static Module Register() => new Module("收尾");
 
         /// <summary>
         /// Once a second (phase 4, after ShipMode.Tick; the lazy chain at the same point): open a checklist per incident that
@@ -133,23 +130,6 @@ namespace CrewWorkPriorities
                 if (machine != null && machine.TryGet(list.Run, out var run) && run.State != RecoveryState.Complete && run.State != RecoveryState.Retired) { live++; }
             }
             return $"收尾：事故 {Opened}，完成 {Completed}、逾時放棄 {GaveUp}、進行中 {live}{(TopStuck.Length > 0 ? $"（最常卡：{TopStuck}）" : "")}";
-        }
-
-        /// <summary>Round start: forgets every checklist and the counts; the machine is rebuilt when recoverydeadline changed.</summary>
-        public static void Reset()
-        {
-            EndAll();
-            Opened = 0;
-            Completed = 0;
-            Overdue = 0;
-            GaveUp = 0;
-            TopStuck = "";
-            Array.Clear(stuck, 0, stuck.Length);
-            covered.Clear();
-            MaxUnquiet = 0;
-            for (int i = 0; i < lastContained.Length; i++) { lastContained[i] = -1; }
-            if (machine != null && machineDeadline != Fixes.RecoveryDeadline.Value) { BuildMachine(Fixes.RecoveryDeadline.Value); }
-            else { machine?.Reset(); }
         }
 
         /// <summary>The run key of an incident: its kind in the high bits, its entity id (a ushort) in the low 16.</summary>

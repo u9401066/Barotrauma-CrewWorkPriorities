@@ -90,16 +90,5 @@ namespace CrewWorkPriorities
             if (free.Count > NamedFree) { sb.Append($" 等 {free.Count} 人"); }
             return sb.ToString();
         }
-
-        /// <summary>Round start: forgets the I1 spells and the count, and the incident feeds' memory (App's own round reset).</summary>
-        private static void ResetHazardWatch()
-        {
-            hazardRuns.Clear();
-            unexplainedSaid.Clear();
-            unexplained = 0;
-            HazardIncidents.Reset();
-            Breach.Reset();
-            Fire.Reset();
-        }
     }
 }

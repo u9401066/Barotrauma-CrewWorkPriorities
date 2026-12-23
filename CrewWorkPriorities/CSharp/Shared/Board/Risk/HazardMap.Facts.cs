@@ -277,16 +277,5 @@ namespace CrewWorkPriorities
             }
             return through;
         }
-
-        /// <summary>Round start: nothing cached.</summary>
-        internal static void ResetFacts()
-        {
-            factsAt = double.NaN;
-            hulls.Clear();
-            bots.Clear();
-            hostiles.Clear();
-            soleMedical = soleMechanical = soleElectrical = soleHelm = aboard = 0;
-            ReserveSource = "";
-        }
     }
 }

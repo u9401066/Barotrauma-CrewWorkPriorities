@@ -34,10 +34,10 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class WorkBoard
     {
-        /// <summary>The module: what it forgets between rounds and its &lt;Board&gt; settings (its 1 Hz decisions run from WorldState.Refreshed, see <see cref="Compute"/>; its actions from Heartbeat, see <see cref="Apply"/>).</summary>
+        /// <summary>The module: the leases that end with a round and its &lt;Board&gt; settings (its 1 Hz decisions run from WorldState.Refreshed, see <see cref="Compute"/>; its actions from Heartbeat, see <see cref="Apply"/>).</summary>
         internal static Module Register() => new Module("工作板")
         {
-            Reset = Reset,
+            Release = Leases.EndAll,
             Sections = new[] { new SettingsSection("Board", Settings.Load) }
         };
 
@@ -134,7 +134,7 @@ namespace CrewWorkPriorities
             {
                 modeOverride = mode;
                 if (mode != BoardMode.On) { Leases.ReleaseWhere(null, LeaseEnd.Reset, mode == BoardMode.Off ? "工作板關閉" : "工作板改為影子模式"); }
-                if (mode == BoardMode.Off) { WorkFeed.Reset(); }
+                if (mode == BoardMode.Off) { WorkFeed.Clear(); }
                 if (mode == BoardMode.On && boardStruck) { boardStruck = false; computeFailures = 0; }
                 string line = $"[CWP 工作板] 本回合：{ModeLine()}（重開回合後照 priorities.xml）";
                 Journal.Note(Journal.Board, line.Substring("[CWP 工作板] ".Length), always: true);
@@ -253,28 +253,6 @@ namespace CrewWorkPriorities
             foreach (var l in Leases.Table) { s.Leases.Add(l.ToRow()); }
             s.Bids.AddRange(lastBids);
             return s;
-        }
-
-        /// <summary>Forgets everything (round start): feed, leases, roster, chart, journal, strikes, the round's switches.</summary>
-        public static void Reset()
-        {
-            Leases.Reset();
-            ClearQueue();
-            WorkFeed.Reset();
-            Executor.Reset();
-            HullChart.Reset();
-            Journal.Reset();
-            Roster.Reset();
-            PlayerWatch.Reset();
-            modeOverride = null;
-            kindOverride.Clear();
-            strikes.Clear();
-            struck.Clear();
-            struckThisTick.Clear();
-            computeFailures = 0;
-            boardStruck = false;
-            ResetTick();
-            ResetIsolated();
         }
     }
 }

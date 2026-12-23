@@ -58,10 +58,9 @@ namespace CrewWorkPriorities
         /// <summary>The warden mirror (null until the first warden write).</summary>
         internal static Tracked<WardenStep, WardenStepEvent> WardenRuns => warden;
 
-        /// <summary>The module: its round reset and the sweep that ends the runs of dropped objectives.</summary>
+        /// <summary>The module: the sweep that ends the runs of dropped objectives.</summary>
         internal static Module Register() => new Module("狀態鏡像")
         {
-            Reset = Reset,
             Tick = (manager, character) => Sweep(GameClock.Now),
         };
 
@@ -184,19 +183,6 @@ namespace CrewWorkPriorities
                 if (orders[i].Objective == objective) { return true; }
             }
             return false;
-        }
-
-        /// <summary>Round start: forgets every run and the count (MachineWatch resets the trackers themselves as well).</summary>
-        public static void Reset()
-        {
-            Illegal = 0;
-            LateMost = 0;
-            illegalSaid.Clear();
-            escortOf.Clear();
-            wardenOf.Clear();
-            escort?.Reset();
-            warden?.Reset();
-            nextSweep = 0;
         }
     }
 }
