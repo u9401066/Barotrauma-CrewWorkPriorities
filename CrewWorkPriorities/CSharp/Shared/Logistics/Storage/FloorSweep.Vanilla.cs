@@ -29,14 +29,18 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string LeavesAlone(Item item, Character bot, double now)
         {
-            if (!VanillaKeepsRules || !Config.IsManagedBot(bot) || Ordered(bot)) { return null; }
+            if (!VanillaKeepsRules || !Config.IsManagedBot(bot) || ByOrder(item, bot)) { return null; }
             if (!ShipMode.Gate(ShipGate.Chores)) { return "現在不收東西"; }
             if (item.ParentInventory != null) { return null; }
             return JustPutDown(item, now) ? "剛放下的" : OthersCarry(item, bot, now) ? "別人在收了" : null;
         }
 
-        /// <summary>A player told the bot to clean up.</summary>
-        private static bool Ordered(Character bot) => (bot.AIController as HumanAIController)?.ObjectiveManager.HasOrder<AIObjectiveCleanupItems>() == true;
+        /// <summary>
+        /// A player's word: he told the bot to clean up, or marked the thing for the deconstructor. The order to deconstruct asks this
+        /// same filter of vanilla's; its tidying refuses a marked thing earlier, so one that gets here is always that order's.
+        /// </summary>
+        private static bool ByOrder(Item item, Character bot) =>
+            Item.DeconstructItems.Contains(item) || (bot.AIController as HumanAIController)?.ObjectiveManager.HasOrder<AIObjectiveCleanupItems>() == true;
 
         /// <summary>
         /// It has lain there for less than &lt;FloorSweep settle&gt;, or a player had it in hand since then. What the floor scan (every
