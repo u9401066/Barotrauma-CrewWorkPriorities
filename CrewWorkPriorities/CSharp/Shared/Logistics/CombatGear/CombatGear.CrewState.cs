@@ -25,6 +25,7 @@ namespace CrewWorkPriorities
             public readonly List<GearEvent> events = new List<GearEvent>();
             public bool t1;
             public bool t2;
+            public bool craftComes;
             public bool t3;
             public double lastT2 = double.NegativeInfinity;
             public double lastT3 = double.NegativeInfinity;

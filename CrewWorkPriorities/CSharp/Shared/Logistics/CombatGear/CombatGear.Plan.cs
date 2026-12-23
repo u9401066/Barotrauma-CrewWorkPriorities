@@ -77,20 +77,17 @@ namespace CrewWorkPriorities
             var near = Gunnery.HostileCraftNear(Fixes.GearApproachWindow.Value * Gunnery.MinClosing, out bool docked, PostBattle.Cleared);
             lingering = WorldState.InCombat ? "還在交戰" : near == null ? null : docked ? "敵船靠上來了" : "敵船還在附近";
             if (lingering != null) { lastLinger = now; }
-            if (!t1 && Fixes.GearApproach.On && Gunnery.HostileCraft(out float eta, PostBattle.Cleared) is Submarine closing && eta <= Fixes.GearApproachWindow.Value)
+            float eta = 0f;
+            var closing = Fixes.GearApproach.On ? Gunnery.HostileCraft(out eta, PostBattle.Cleared) : null;
+            if (eta > Fixes.GearApproachWindow.Value) { closing = null; }
+            craftComes = closing != null || (Fixes.GearApproach.On && docked);
+            if (!t1 && craftComes)
             {
                 t2 = true;
-                craft = closing;
-                craftEta = eta;
-                lastT2 = now;
-            }
-            // Docked or latched with known hostiles aboard: they board any moment (contact = the boarding lag), so the
-            // fetches go on instead of ending as "警報解除" at the moment of contact (review fix 2).
-            else if (!t1 && Fixes.GearApproach.On && docked)
-            {
-                t2 = true;
-                craft = near;
-                craftEta = 0f;
+                // Docked or latched with known hostiles aboard: they board any moment (contact = the boarding lag), so the
+                // fetches go on instead of ending as "警報解除" at the moment of contact (review fix 2).
+                craft = closing ?? near;
+                craftEta = closing != null ? eta : 0f;
                 lastT2 = now;
             }
             if (Fixes.GearAlarm.On && Gunnery.MonsterLead(out float arrival))
@@ -324,6 +321,10 @@ namespace CrewWorkPriorities
 
         /// <summary>A hostile craft closing on us or docked to us (T2; the armory draws its heavy weapons then, 2.25.0).</summary>
         internal static bool Approach => t2;
+
+        /// <summary>2.26.0: the same while intruders are aboard, when <see cref="Approach"/> says nothing (the armory: is the last one's death the end?).</summary>
+        internal static bool MoreToCome => craftComes;
+        private static ref bool craftComes => ref Mine.craftComes;
 
         /// <summary>The way to the item keeps clear of every intruder's room (no intruder: yes).</summary>
         internal static bool Avoids(Character f, Item item) => !t1 || RouteClear(f, item);
