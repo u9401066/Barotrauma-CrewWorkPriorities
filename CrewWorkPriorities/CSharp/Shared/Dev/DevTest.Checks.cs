@@ -223,7 +223,7 @@ namespace CrewWorkPriorities
             MovementChecks();
             // 2.20.6's review fixes at home (DevTest.HomeReviewChecks): the cap keeps the first, the watch only for those leaving
             // the sub, stale sub repairs, patients on the life tier, air rooms, the level hold, the carry-back, spares, dwellers,
-            // the reveal across the dock, the crew's batches, the turrets, the fire team.
+            // the crew's batches, the turrets, the fire team.
             HomeReviewChecks();
             UpkeepSmoke(); // 2.20.7's home upkeep on the real devices, machines, spares and reactors (DevTest.UpkeepSmoke)
             // 2.20.5's watchful waiting and the reserve of last doses (DevTest.WatchChecks): trends, the verdict, the fold.

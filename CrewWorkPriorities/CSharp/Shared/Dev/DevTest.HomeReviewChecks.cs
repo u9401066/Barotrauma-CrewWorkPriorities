@@ -3,15 +3,15 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The self-test's part for 2.20.6's review fixes at home: who keeps a station job when the cap or the sub watch is hit,
     /// which open sub repairs hold the station's, who is a patient where, which rooms count for the air, the station's
-    /// level holding, the carry-back's walks, where spares may come from, the dwellers' things, the reveal across the dock,
-    /// the crew's batches in a station fabricator, the turrets and the fire team. All pure, so they run without the DLC and
-    /// without a round.
+    /// level holding, the carry-back's walks, where spares may come from, the dwellers' things, the crew's
+    /// batches in a station fabricator, the turrets and the fire team. All pure, so they run without the DLC and without a
+    /// round.
     /// </summary>
     internal static partial class DevTest
     {
         private static void HomeReviewChecks()
         {
-            const HomePlace Sub = HomePlace.Sub, Station = HomePlace.Station, Away = HomePlace.Away;
+            const HomePlace Sub = HomePlace.Sub, Station = HomePlace.Station;
 
             // The station gate: (life-critical, sub has the same kind, workers counted, cap, aboard, watch, sub needs hands, recall, in station, incumbent).
             Check("哨站門檻：上限 2、已經有 3 人在做 → 先來的 2 人繼續，最後來的放下（不是全部一起放下）",
@@ -63,11 +63,6 @@ namespace CrewWorkPriorities
                 !HomeScope.GuardRefuses(false, false, Sub, Station) && HomeScope.GuardRefuses(false, true, Sub, Station));
             Check("物歸原處：居民身上沒有紀錄的東西算居民所在的地方；從居民手上拿的也是",
                 HomeScope.ResolveOrigin(null, false, Station) == Station && HomeScope.TakenRecord(null, null, false, false, false, Station) == Station);
-
-            // The reveal across the dock: (the bot's side, the target's side).
-            Check("原版裝填：船上的人不裝哨站的機器、哨站裡的人不裝船上的；同一邊、外面照舊",
-                HomeScope.CrossesHome(Sub, Station) && HomeScope.CrossesHome(Station, Sub) &&
-                !HomeScope.CrossesHome(Sub, Sub) && !HomeScope.CrossesHome(Station, Station) && !HomeScope.CrossesHome(Away, Station) && !HomeScope.CrossesHome(Sub, Away));
 
             // The crew's batch in a station fabricator: (recorded, already in the output, what the crew's batches make).
             Check("製造：哨站製造機裡只有船員這批做出來的算船員的；原本就在輸出格的、別的東西不算",

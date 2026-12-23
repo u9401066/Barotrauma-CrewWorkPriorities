@@ -203,13 +203,6 @@ namespace CrewWorkPriorities
             blocked || oxygen < breathe ? float.PositiveInfinity : distance + (samePlace ? 0f : SamePlaceBonus);
 
         /// <summary>
-        /// Working from one home place on the other's machine with what is fetched where the bot stands (checked by
-        /// cwp:selftest): the bot on the sub and the target in our station, or the reverse. Away is never home's business.
-        /// </summary>
-        internal static bool CrossesHome(HomePlace botSide, HomePlace targetSide) =>
-            botSide != HomePlace.Away && targetSide != HomePlace.Away && botSide != targetSide;
-
-        /// <summary>
         /// A crew member hurt or down is a patient the crew can know of here (checked by cwp:selftest): on a crew sub; in our
         /// station while it is home; and down or out of breath there on the life tier too (the station counts for life
         /// support), so a player left in an undocked station who collapses still gets air.
