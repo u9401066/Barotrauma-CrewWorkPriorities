@@ -358,7 +358,7 @@ applies and its labels: [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md)
 | Command | What it shows |
 | --- | --- |
 | `cwp_status` | What each bot is doing and will do next, what it carries, jobs nobody covers, whether every feature is working, and the audit of this round |
-| `cwp_board` | The work board: open tasks, who holds what, what can't be covered. `who`, `why <bot \| task>` (the lives gained, what is subtracted, the runner-up), `log [n]`, `check` (the self-checks, read-only; also run about 60 s into each round and at its end), `on`/`off`/`shadow [kind]`, `minds`, `trait <name> <trait>`, `record on\|off`, `dump` |
+| `cwp_board` | The work board: open tasks, who holds what, what can't be covered. `who`, `why <bot \| task>` (the lives gained, what is subtracted, the runner-up), `log [n]`, `check` (the self-checks, read-only; also run at each round's end), `on`/`off`/`shadow [kind]`, `minds`, `trait <name> <trait>`, `record on\|off`, `dump` |
 | `cwp_config` | Your `ModConfigs` settings file: `get`, `set`, `reset <section>.<attribute>`, `schema`, `import <file>`, `preset vanilla\|balanced\|autonomy\|prev` |
 | `cwp_log` | Which console areas print detail; `cwp_log <area\|all> key\|detail\|off` |
 | `cwp_compat` | Which other mods (C# and Lua) change the same game methods, vanilla originals another mod skipped, and each mod adapter's fixes |
@@ -383,7 +383,7 @@ applies and its labels: [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md)
 
 Every round ends with a short report: `[CWP 回合]` lines (one part per system, such as 出港, 手術, 庫存 and 效能) and one
 `[CWP RESULT]` line. `[CWP 稽核]` lines appear only when something goes wrong, each naming the mechanism that acted. The
-self-checks (`cwp_board check`, and once by themselves about 60 s in) print only failures and one summary line. Paste
+self-checks (`cwp_board check`, and by themselves at the round's end) print only failures and one summary line. Paste
 those lines when you report a round. Which tag belongs to which `cwp_log` area is in
 [docs/generated/F3-TAGS.md](docs/generated/F3-TAGS.md), and how to read the report is in
 [TESTING](docs/TESTING.md#the-round-report-and-the-audit-2213). `python -I tools/digest.py <log>` turns a long log into one

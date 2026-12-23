@@ -77,6 +77,7 @@ namespace CrewWorkPriorities
             // The minds' appraisal of a boss fight (Board can't name Combat).
             Minds.Boss = () => Gunnery.Boss;
             BoardConsole.Check = DevTest.LiveCheck;
+            BoardConsole.CheckSteps = DevTest.LiveSteps;
         }
 
         /// <summary>The board jobs' sources, once a second (BoardJobs.Tick): the ammo pilot, the post-battle checklist, wreck salvage.</summary>

@@ -1873,7 +1873,7 @@
       也算救命；病因還在時不把有效的藥學成無效；手術拿器械整段有時限；事件日誌先說 CWP 自己的理由（不再一律「不符原版急救條件」）。
   新設定：<Medical verify="true">、<Hazards emitters="true">；medical.xml 的 <Treat type except>。
   舊做法：verify="false"、emitters="false"（cwp_board legacy（2.22.9 起退役） 本回合也關掉這兩項）；想停用某一行 type 就刪掉，或寫同一個物品、同一個病症的 from="999"。
-  測試方式：cwp_board check（每回合開始約 60 秒也會自動跑）多一組「醫藥」檢查（S1–S4），失敗的會寫出物品、病症和套件；
+  測試方式：cwp_board check（回合結束時也會自動跑；2.26.0 起回合中不跑，見 <Board livecheck>）多一組「醫藥」檢查（S1–S4），失敗的會寫出物品、病症和套件；
     全部清單寫到 medcheck.txt（和 cwp_meditems 的 meditems.txt 同一個資料夾）。cwp_medical 有「依類型套用」「宣告不實」兩段。這一版還沒在遊戲裡跑過。
 
   ======== 2.21.0 ========
@@ -1900,7 +1900,7 @@
     · strikes：同一種工作連續出錯幾次，本回合那一種就交給原版，紅字說明；工作板本身連續 3 次出錯就整個交給原版。
     · log：changes（拿到、暫停、繼續、結束、拒絕、人手）、all（再加上每一拍的細節）、off（只有紅字）。
     · 指令：cwp_board（總覽）、who（每個人在做什麼、下一件、性格）、why <名字>、log [行數]、on|off|shadow [種類]（本回合）、
-      legacy（2.22.9 起退役：只回答一行說明）、check（2.21 自檢，只讀；每回合開始約 60 秒也會自動跑一次，只印失敗和一行總結）、
+      legacy（2.22.9 起退役：只回答一行說明）、check（2.21 自檢，只讀；回合結束時也會自動跑一次，2.26.0 起回合中不跑，見 <Board livecheck>；只印失敗和一行總結）、
       minds <0..1>、trait <名字> <特質>、dump（把工作板寫成 JSON 檔，在 ModConfigs/CrewWorkPriorities）。cwp_status 每個 bot 多一行「工作板：…」。
     · 關掉就是原版：mode="off" = 工作板不派工，原版行為；kinds 拿掉一種 = 那種交給原版；players="false" = 損管不看玩家。
 
@@ -1999,7 +1999,7 @@
     舊做法：<Empties scrap="off" origintags="false" backevery="0">。
 
   測試：cwp_board check（不用 devtest.flag，只讀）在這一局跑每一部分的檢查（工作板純邏輯、工作板、名冊、判斷點、救治、砲位、心智、燃料留守、
-    射界、安全拆解和哨站氧氣瓶），只印失敗和一行「[CWP 自檢] 2.21 檢查：通過 N、失敗 M」；每回合開始約 60 秒自動跑一次。
+    射界、安全拆解和哨站氧氣瓶），只印失敗和一行「[CWP 自檢] 2.21 檢查：通過 N、失敗 M」；回合結束時自動跑一次（2.26.0 起回合中不跑，見 <Board livecheck>）。
     cwp:selftest（開發用）跑同樣的檢查再加上會改動回合的部分。都還沒在遊戲裡跑過。
 
   ======== 2.21.3 ========
@@ -3281,8 +3281,11 @@
        strikes：同一種連續出錯（或連續建不起原版目標）幾次，本回合就把那一種工作交給原版；log：changes/all/off。
        mode：on＝工作板派工；shadow＝只算不做，原版行動；off＝原版（2.22.9 起關掉就是原版，不再回到舊版）。
        某一種從 kinds 拿掉或列在 shadow：那一種交給原版。cwp_board legacy 已在 2.22.9 退役（只回一行說明）。
-       注意：job 不開時 CWP 的手術、縫合也不做（工作板決定誰開刀；傷口開著時仍用無線電求助）。 -->
-  <Board mode="on" kinds="treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel,keep,deliver,restock,job,boarding,extract" shadow="" players="true" backlog="true" backloggap="30" smallcrew="6" strikes="3" log="changes" />
+       注意：job 不開時 CWP 的手術、縫合也不做（工作板決定誰開刀；傷口開著時仍用無線電求助）。
+       livecheck（2.26.0）：自檢（cwp_board check）什麼時候自動跑。end（預設）＝只在回合結束時，回合中不頓；
+         spread＝開局約 60 秒起一組一組分散在各格畫面跑（最貴的一組仍約 60 毫秒，會頓一下），結束時再跑一次，想在回合中就看到失敗時用；
+         start＝照 2.25.2，開局約 60 秒一次跑完（會停 0.3 到 1.4 秒），結束時再跑一次。改了馬上生效；自己打 cwp_board check 隨時可以跑。 -->
+  <Board mode="on" kinds="treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel,keep,deliver,restock,job,boarding,extract" shadow="" players="true" backlog="true" backloggap="30" smallcrew="6" strikes="3" log="changes" livecheck="end" />
 
   <!-- 稽核（2.21.3）：只讀，不改任何 bot 的行為。回合開始印一行（版本、船、bot／玩家人數、所有開關）；回合中有異常才印【失手】【傷亡】【命令】【重複】【例外】【時鐘沒人扛】【不一致】【影子】，
        每一行都寫出是哪個機制做的決定（例如「機制：損管派工」）；回合結束印 6–8 行 [CWP 回合] 和一行 [CWP RESULT]（可以直接貼給開發者）。

@@ -23,7 +23,7 @@ flowchart LR
         CA["tools/check-all.ps1, by hand<br/>only after a game or LuaCs update,<br/>or when the owner asks"]
     end
     subgraph P["A real round: your crew, sub and mods"]
-        SC["cwp_board check<br/>read-only, also by itself about 60 s in"]
+        SC["cwp_board check<br/>read-only, also by itself at the round's end"]
         RR["[CWP 回合] round report,<br/>[CWP 稽核] audit lines, [CWP RESULT]"]
     end
     L["ConsoleLogs/DebugConsoleLog_*.txt<br/>(the Server one when you host)"]
@@ -117,11 +117,15 @@ naming the bot, task, item, turret or room) and one summary line:
 
 Since 2.21.3 each part below runs in its own try: a part with neither a pass nor a failure is listed as "沒對象"
 (nothing to check in this round, e.g. far fire without a hostile), and an exception, a board strike or an error caught
-anywhere while a part runs is one failure naming the part. The check has its own perf slot (`自檢`) and runs again at
-the round's end for the round report.
+anywhere while a part runs is one failure naming the part. The check has its own perf slot (`自檢`).
 
-It also runs **by itself once per round, about 60 s after the start**, so the first session with a new version already
-says whether something is wrong. Under the dev harness, `cwp:selftest` runs the same checks plus the parts that change
+It also runs **by itself at the end of every round**, for the round report, so the first session with a new version
+already says whether something is wrong. A round that ends because the program closes runs none: the report says
+`自檢：伺服器正在關，沒有跑`, and `[CWP RESULT]` has `lc_fail=-1 lc_none=-1` (not run is not zero failures). Until 2.25.2 it
+also ran about 60 s in, all in one frame, which stopped the game for 0.26 to 1.4 s; since 2.26.0
+`<Board livecheck>` decides: `end` (the default, the round's end only), `spread` (from about 60 s in as well, a part at a
+time in the frames' headroom; the dearest part still takes about 60 ms in one frame), `start` (as 2.25.2). `spread` is for
+evenings in which a failure should still be looked at while the round runs. Under the dev harness, `cwp:selftest` runs the same checks plus the parts that change
 the round (a real order, a mode round trip off and on, a fault injected into a lease, a temporary flag on a turret);
 those never run in `cwp_board check`.
 
@@ -145,7 +149,7 @@ those never run in `cwp_board check`.
 
 ### The self-check groups as they are (2.22.10.2)
 
-`cwp_board check` (and the automatic run about 60 s in) runs these groups in order; each prints only its failures, and
+`cwp_board check` (and the automatic run at the round's end) runs these groups in order; each prints only its failures, and
 the summary line counts passes, groups with nothing to check (沒對象) and failures. A group named in an older version's
 first-round section that is not here was folded into one of these.
 

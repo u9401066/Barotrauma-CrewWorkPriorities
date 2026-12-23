@@ -146,8 +146,9 @@ LuaCs think (once per server tick, 2.22.4) → FrameDriver.Frame: one phase per 
  5 工作板：名冊  WorkBoard.ComputeRoster (steps 1-5 below), BotStates.Tick (L3, stricter only)
  6 工作板：求解  WorkBoard.ComputeSolve (steps 6-9), Actuator.Watch
  7 結果監看      Outcomes.Slice: crew, clocks, losses and close combat every second, one other monitor in rotation (deferrable)
- spread jobs     the item walk, the empties survey, the departure check, the medical look, the storage's gathering look (2.26.0): a
-                 step at a time, never past the frame cap (the medical look one affliction a step since 2.22.6: A28 closed)
+ spread jobs     the item walk, the empties survey, the departure check, the medical look, the storage's gathering look (2.26.0), the
+                 self-check with <Board livecheck="spread"> (2.26.0, a part a step): a step at a time, never past the frame cap
+                 (the medical look one affliction a step since 2.22.6: A28 closed)
 Slicer off (or the driver not running): the 2.22.3 lazy chain, WorldState.Refresh (once a second, on the first request)
  → Refreshed: DamageControl, SealGuard, FireFighting, Dispatch, DomainHost.Tick, IncidentBook.Tick, ShipMode.Tick, then
  WorkBoard.Compute (with BotStates.Tick), then Outcomes.Tick. Inside WorkBoard.Compute either way:
@@ -159,7 +160,7 @@ Slicer off (or the driver not running): the 2.22.3 lazy chain, WorldState.Refres
  6 clearing              board-solved kinds: bids (walk, value, clock, the mind's term) → ClearingHouse.Solve → grants
  7 sequencer             crews of ≤ 6 bots: each bot's next three tasks; late or unstaffed work → [CWP 人手], radio line
  8 invariants            BoardInvariants.Check, a problem line once per text per round
- 9 live check            once a round, about 60 s in: cwp_board check
+ 9 live check            only with <Board livecheck="spread"> or "start" (2.26.0), about 60 s in: cwp_board check
 ```
 
 - **The order matters.** What comes first gets the bot first, so `ModuleList.cs` is the only place that decides it.
@@ -1048,7 +1049,7 @@ stationpatient, armoryammo; D-10.2), and 48 stay to 2.23 with their reasons in `
 ### The invariants and their checks
 
 Each invariant has a check that can fail (Constitution Art. 15). Static checks run in the pre-commit hook when the staged
-files select them; the runtime self-checks print only on failure (`cwp_board check`, and once about 60 s into a round).
+files select them; the runtime self-checks print only on failure (`cwp_board check`, and by itself at the round's end).
 
 | # | Invariant | Static check | Self-check |
 | --- | --- | --- | --- |

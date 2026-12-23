@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-766 keys: Feature 320, Ops 17, Value 381, Restore 48; 48 kept restore switches, 100 retired keys (both below).
+767 keys: Feature 320, Ops 17, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -62,6 +62,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Board smallcrew>` | Value | 6 | 1–16 | now / 立即 | Small crew size | 小船人數 |  |
 | `<Board strikes>` | Value | 3 | 1–10 | now / 立即 | Errors before vanilla takes over (this round) | 連續出錯幾次本回合交給原版 | strikes：同一種連續出錯（或連續建不起原版目標）幾次，本回合就把那一種工作交給原版 |
 | `<Board log>` | Value | changes | changes, all, off | now / 立即 | Board log | 工作板紀錄 | log：changes/all/off。 |
+| `<Board livecheck>` | Value | end | end, spread, start | now / 立即 | Automatic self-check | 自動自檢的時間 | livecheck（2.26.0）：自檢（cwp_board check）什麼時候自動跑。 |
 | `<Awareness enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 感知：bot 只處理船員看到、聽到、被告知、警報或技能察覺的事 |
 | `<Awareness hearing>` | Value | 600 | 0–5000 | now / 立即 | Hearing range | 聽覺範圍 |  |
 | `<Awareness shout>` | Value | 800 | 0–5000 | now / 立即 | Shout range | 喊叫範圍 |  |

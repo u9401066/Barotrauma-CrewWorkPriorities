@@ -267,6 +267,7 @@
   <cwp.setting.board.smallcrew>少人数とみなす人数</cwp.setting.board.smallcrew>
   <cwp.setting.board.strikes>バニラに任せるまでのエラー回数（ラウンド内）</cwp.setting.board.strikes>
   <cwp.setting.board.log>ボードのログ</cwp.setting.board.log>
+  <cwp.setting.board.livecheck>自動セルフチェックの時期</cwp.setting.board.livecheck>
   <cwp.setting.ammostock.enabled>有効</cwp.setting.ammostock.enabled>
   <cwp.setting.ammostock.enabled.desc>弾薬の備蓄のオン・オフ。</cwp.setting.ammostock.enabled.desc>
   <cwp.setting.ammostock.merge>使いかけの箱をまとめる</cwp.setting.ammostock.merge>
@@ -1268,6 +1269,7 @@
   <cwp.choice.critical>危険時のみ</cwp.choice.critical>
   <cwp.choice.downed>倒れた人</cwp.choice.downed>
   <cwp.choice.emergency>緊急時</cwp.choice.emergency>
+  <cwp.choice.end>ラウンド終了時</cwp.choice.end>
   <cwp.choice.full>完全</cwp.choice.full>
   <cwp.choice.line>性格に合わせて</cwp.choice.line>
   <cwp.choice.never>しない</cwp.choice.never>
@@ -1285,6 +1287,8 @@
   <cwp.choice.sidearm>拳銃</cwp.choice.sidearm>
   <cwp.choice.skill>スキルに従う</cwp.choice.skill>
   <cwp.choice.spent>使い切った物</cwp.choice.spent>
+  <cwp.choice.spread>ラウンド中、フレームごとに少しずつ</cwp.choice.spread>
+  <cwp.choice.start>開始1分後に一度に</cwp.choice.start>
   <cwp.choice.unconscious>意識のない人</cwp.choice.unconscious>
   <cwp.choice.vanilla>バニラ</cwp.choice.vanilla>
   <cwp.setting.purchase.mode>不足品の購入</cwp.setting.purchase.mode>

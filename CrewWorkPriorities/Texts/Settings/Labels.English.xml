@@ -267,6 +267,7 @@
   <cwp.setting.board.smallcrew>Small crew size</cwp.setting.board.smallcrew>
   <cwp.setting.board.strikes>Errors before vanilla takes over (this round)</cwp.setting.board.strikes>
   <cwp.setting.board.log>Board log</cwp.setting.board.log>
+  <cwp.setting.board.livecheck>Automatic self-check</cwp.setting.board.livecheck>
   <cwp.setting.ammostock.enabled>Enabled</cwp.setting.ammostock.enabled>
   <cwp.setting.ammostock.enabled.desc>Turns ammo stock on or off.</cwp.setting.ammostock.enabled.desc>
   <cwp.setting.ammostock.merge>Merge partial boxes</cwp.setting.ammostock.merge>
@@ -1268,6 +1269,7 @@
   <cwp.choice.critical>Critical only</cwp.choice.critical>
   <cwp.choice.downed>Downed</cwp.choice.downed>
   <cwp.choice.emergency>Emergency</cwp.choice.emergency>
+  <cwp.choice.end>At the round's end</cwp.choice.end>
   <cwp.choice.full>Full</cwp.choice.full>
   <cwp.choice.line>In character</cwp.choice.line>
   <cwp.choice.never>Never</cwp.choice.never>
@@ -1285,6 +1287,8 @@
   <cwp.choice.sidearm>A pistol</cwp.choice.sidearm>
   <cwp.choice.skill>By skill</cwp.choice.skill>
   <cwp.choice.spent>Spent</cwp.choice.spent>
+  <cwp.choice.spread>During the round, a bit per frame</cwp.choice.spread>
+  <cwp.choice.start>A minute in, all at once</cwp.choice.start>
   <cwp.choice.unconscious>Unconscious</cwp.choice.unconscious>
   <cwp.choice.vanilla>Vanilla</cwp.choice.vanilla>
   <cwp.setting.purchase.mode>Buy what is missing</cwp.setting.purchase.mode>

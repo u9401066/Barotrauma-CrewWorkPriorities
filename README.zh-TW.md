@@ -297,7 +297,7 @@ CWP 不改任何遊戲內容，模組的武器、藥品、裝備都依它們的�
 | 指令 | 顯示什麼 |
 | --- | --- |
 | `cwp_status` | 每個 bot 正在做和接下來要做的事、帶著什麼、沒人顧的工作、每個功能是否正常，以及本回合的稽核 |
-| `cwp_board` | 工作板：待辦、誰拿著什麼、什麼顧不到。`who`、`why <bot \| 工作>`（多救回多少、扣掉什麼、第二名）、`log [n]`、`check`（自檢，唯讀；每回合開始約 60 秒和結束時也會自己跑）、`on`/`off`/`shadow [類別]`、`minds`、`trait <名字> <個性>`、`record on\|off`、`dump` |
+| `cwp_board` | 工作板：待辦、誰拿著什麼、什麼顧不到。`who`、`why <bot \| 工作>`（多救回多少、扣掉什麼、第二名）、`log [n]`、`check`（自檢，唯讀；每回合結束時也會自己跑）、`on`/`off`/`shadow [類別]`、`minds`、`trait <名字> <個性>`、`record on\|off`、`dump` |
 | `cwp_config` | 你的 `ModConfigs` 設定檔：`get`、`set`、`reset <段>.<屬性>`、`schema`、`import <檔案>`、`preset vanilla\|balanced\|autonomy\|prev` |
 | `cwp_log` | 哪些主控台區域印細節；`cwp_log <區\|all> key\|detail\|off` |
 | `cwp_compat` | 哪些其他模組（C# 和 Lua）改了同樣的遊戲方法、被其他模組跳過的原版方法、每個模組轉接的修正 |
@@ -321,7 +321,7 @@ CWP 不改任何遊戲內容，模組的武器、藥品、裝備都依它們的�
 ## 怎麼看一回合
 
 每回合結束時有一份短報告：`[CWP 回合]` 幾行（每個系統一段，例如出港、手術、庫存、效能）和一行 `[CWP RESULT]`。出問題時才會有
-`[CWP 稽核]`，每行寫出是哪個機制動的手。自檢（`cwp_board check`，以及開局約 60 秒自動跑一次）只印失敗和一行總結。回報一回合時
+`[CWP 稽核]`，每行寫出是哪個機制動的手。自檢（`cwp_board check`，以及回合結束時自動跑一次）只印失敗和一行總結。回報一回合時
 請貼這些行。每個標籤屬於 `cwp_log` 的哪一區在 [docs/generated/F3-TAGS.md](docs/generated/F3-TAGS.md)，怎麼讀報告在
 [測試說明](docs/TESTING.zh-TW.md)。`python -I tools/digest.py <紀錄檔>` 會把長長的紀錄整理成每回合一段摘要。
 

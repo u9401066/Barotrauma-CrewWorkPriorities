@@ -28,6 +28,11 @@ namespace CrewWorkPriorities
             public static int Strikes = 3;
             /// <summary>Journal lines in the console: "changes" (grants, ends, declines, backlog), "all" (every tick's notes) or "off".</summary>
             public static string Log = "changes";
+            /// <summary>
+            /// 2.26.0: when the self-check runs by itself: "end" (at the round's end), "spread" (from about 60 s in, a group at a time in the
+            /// frames' headroom, and at the end), "start" (2.25.2: about 60 s in, all of it in one frame, and at the end).
+            /// </summary>
+            public static string LiveCheck = "end";
 
             /// <summary>Reads &lt;Board&gt; (missing element or attribute: the defaults above; unknown kind words are warnings).</summary>
             public static void Load(SectionReader r)
@@ -45,6 +50,7 @@ namespace CrewWorkPriorities
                 SmallCrew = r.Int("smallcrew", 6, 1, 16);
                 Strikes = r.Int("strikes", 3, 1, 10);
                 Log = r.Choice("log", "changes", "changes", "all", "off");
+                LiveCheck = r.Choice("livecheck", "end", "end", "spread", "start");
             }
 
             /// <summary>Reads a list of kind words into <paramref name="into"/>; absent: <paramref name="defaults"/> (or empty).</summary>

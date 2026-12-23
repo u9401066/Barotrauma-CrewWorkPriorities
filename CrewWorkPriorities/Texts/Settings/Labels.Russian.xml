@@ -267,6 +267,7 @@
   <cwp.setting.board.smallcrew>Размер малой команды</cwp.setting.board.smallcrew>
   <cwp.setting.board.strikes>Ошибок до передачи ванильной игре (в этом раунде)</cwp.setting.board.strikes>
   <cwp.setting.board.log>Журнал доски</cwp.setting.board.log>
+  <cwp.setting.board.livecheck>Автоматическая самопроверка</cwp.setting.board.livecheck>
   <cwp.setting.ammostock.enabled>Включено</cwp.setting.ammostock.enabled>
   <cwp.setting.ammostock.enabled.desc>Включает и выключает запас боеприпасов.</cwp.setting.ammostock.enabled.desc>
   <cwp.setting.ammostock.merge>Объединять неполные ящики</cwp.setting.ammostock.merge>
@@ -1268,6 +1269,7 @@
   <cwp.choice.critical>Только в критических случаях</cwp.choice.critical>
   <cwp.choice.downed>Упавшие</cwp.choice.downed>
   <cwp.choice.emergency>Чрезвычайная ситуация</cwp.choice.emergency>
+  <cwp.choice.end>В конце раунда</cwp.choice.end>
   <cwp.choice.full>Полностью</cwp.choice.full>
   <cwp.choice.line>С характером</cwp.choice.line>
   <cwp.choice.never>Никогда</cwp.choice.never>
@@ -1285,6 +1287,8 @@
   <cwp.choice.sidearm>Пистолет</cwp.choice.sidearm>
   <cwp.choice.skill>По навыку</cwp.choice.skill>
   <cwp.choice.spent>Отработанные</cwp.choice.spent>
+  <cwp.choice.spread>Во время раунда, понемногу за кадр</cwp.choice.spread>
+  <cwp.choice.start>Через минуту, всё сразу</cwp.choice.start>
   <cwp.choice.unconscious>Без сознания</cwp.choice.unconscious>
   <cwp.choice.vanilla>Ванильный</cwp.choice.vanilla>
   <cwp.setting.purchase.mode>Покупать недостающее</cwp.setting.purchase.mode>

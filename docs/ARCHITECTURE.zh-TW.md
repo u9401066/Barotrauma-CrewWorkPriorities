@@ -135,7 +135,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
  5 工作板：名冊  WorkBoard.ComputeRoster（下面 1–5 步）、BotStates.Tick（L3，只會更嚴）
  6 工作板：求解  WorkBoard.ComputeSolve（6–9 步）、Actuator.Watch
  7 結果監看      Outcomes.Slice：名單、時鐘、傷亡、近身協同每秒看，其他監看輪流每秒一個（可延後）
- 分段工作        物品掃描、空罐盤點、出航檢查、醫療回報、找散落的庫存來集中（2.26.0）：一次一步，不超過畫格上限（2.22.6 起醫療回報一步一個病症：A28 結案）
+ 分段工作        物品掃描、空罐盤點、出航檢查、醫療回報、找散落的庫存來集中（2.26.0）、<Board livecheck="spread"> 時的自檢（2.26.0，一步一組）：一次一步，不超過畫格上限（2.22.6 起醫療回報一步一個病症：A28 結案）
 分段關掉（或驅動沒在跑）時：2.22.3 的懶惰鏈，WorldState.Refresh（每秒一次，第一個需要的人觸發）
  → Refreshed：DamageControl、SealGuard、FireFighting、Dispatch、DomainHost.Tick、IncidentBook.Tick、ShipMode.Tick，
  再 WorkBoard.Compute（含 BotStates.Tick），最後 Outcomes.Tick。兩種方式 WorkBoard.Compute 裡面都是：
@@ -147,7 +147,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
  6 指派                  工作板決定的種類：出價（路程、價值、時鐘、性格項）→ ClearingHouse.Solve → 給租約
  7 排序                  6 個 bot 以下：每個 bot 接下來三件事；會遲到、沒人做 → [CWP 人手]、無線電
  8 不變量                BoardInvariants.Check，同一句每回合只寫一次
- 9 回合中檢查            每回合約 60 秒時：cwp_board check
+ 9 回合中檢查            只在 <Board livecheck="spread"> 或 "start" 時（2.26.0），約 60 秒：cwp_board check
 ```
 
 - **順序很重要**：排在前面的功能先決定這個 bot 要做什麼，所以順序只由 `ModuleList.cs` 決定。兩個補丁改到同一個方法時，
@@ -820,7 +820,7 @@ D1：2.20.7 的路徑都沒了。P1/P2、`cwp_board legacy`、`Roster.Verdicts`�
 ### 不變式和它們的檢查
 
 每個不變式都有一個會失敗的檢查（憲法第 15 條）。靜態檢查在 pre-commit hook 依暫存檔案選到時跑；執行時的自檢只在失敗時印出
-（`cwp_board check`，以及開局約 60 秒一次）。
+（`cwp_board check`，以及回合結束時自動一次）。
 
 | # | 不變式 | 靜態檢查 | 自檢 |
 | --- | --- | --- | --- |
