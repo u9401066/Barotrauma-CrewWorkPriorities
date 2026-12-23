@@ -76,8 +76,23 @@ namespace CrewWorkPriorities
             }
 
             /// <summary>
-            /// <paramref name="o"/> is a live CWP objective of another job (not the same trip again: same kind and label), with the
-            /// rank it holds now: a trip's recorded priority (PriorityFor), an actuated one's own.
+            /// A new trip of this type and rank would be refused now: the bot is on another job's that ranks as high (the guard's own test,
+            /// for a type of which vanilla keeps one). 2.26.1: asked before the trip is offered; at a round's start the board granted the
+            /// standing weapon every second or two to bots that were still restocking, and each grant was refused.
+            /// </summary>
+            internal static bool Kept<T>(AIObjectiveManager manager, float priority) where T : AIObjective
+            {
+                if (!Guarded || manager == null) { return false; }
+                foreach (var o in manager.Objectives)
+                {
+                    if (o.GetType() == typeof(T) && LiveOther(o, null, out float rank) && priority <= rank) { return true; }
+                }
+                return false;
+            }
+
+            /// <summary>
+            /// <paramref name="o"/> is a live CWP objective of another job (not the same trip again: same kind and label; null: any trip),
+            /// with the rank it holds now: a trip's recorded priority (PriorityFor), an actuated one's own.
             /// </summary>
             private static bool LiveOther(AIObjective o, TripInfo info, out float rank)
             {
@@ -85,7 +100,7 @@ namespace CrewWorkPriorities
                 if (o.Abandon || o.IsCompleted) { return false; }
                 if (table.TryGetValue(o, out var other))
                 {
-                    if (endings.TryGetValue(o, out _) || (other.Kind == info.Kind && other.Label == info.Label)) { return false; }
+                    if (endings.TryGetValue(o, out _) || (info != null && other.Kind == info.Kind && other.Label == info.Label)) { return false; }
                     rank = PriorityFor(other);
                     return true;
                 }
@@ -169,7 +184,8 @@ namespace CrewWorkPriorities
                 double now = GameClock.Now;
                 if (bot == null || (refuseSaid.TryGetValue(bot.ID, out double said) && now - said < RefuseLineEvery)) { return; }
                 refuseSaid[bot.ID] = now;
-                Log.Problem(LogArea.Board, $"[CWP 執行器] {bot.Name} 的 {Describe(keep)} 被同類目標取代（{info.Describe()}）→ 拒絕（Outranked）");
+                // 2.26.1: a detail: what the bot was on goes on, and the refused trip is offered again. The round's count is in the audit.
+                Log.Detail(LogArea.Board, $"[CWP 執行器] {bot.Name} 的 {Describe(keep)} 被同類目標取代（{info.Describe()}）→ 拒絕（Outranked）");
             }
 
             /// <summary>An ending was recorded: a silent replacement of an actuated objective, a placing trip abandoned.</summary>

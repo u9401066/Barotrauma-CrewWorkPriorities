@@ -240,6 +240,7 @@
   <!-- Combat/Armory/Sidearm.Board.cs -->
   <cwptext.0c58beb0>standing ammo: [0]</cwptext.0c58beb0>
   <cwptext.3b5a51c6>bring [0] a weapon: [1]</cwptext.3b5a51c6>
+  <cwptext.5b079db0>finishing the trip in hand first</cwptext.5b079db0>
   <cwptext.a4406320>standing weapon: [0] takes [1]</cwptext.a4406320>
   <cwptext.a803b94f>can't open that cabinet</cwptext.a803b94f>
   <!-- Combat/Armory/Sidearm.Trip.cs -->

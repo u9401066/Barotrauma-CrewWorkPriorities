@@ -42,7 +42,6 @@
   <cwplog.c9531578>沒有進展</cwplog.c9531578>
   <cwplog.ea06332f>被拿掉</cwplog.ea06332f>
   <!-- Board/Execution/Executor.TripGuard.cs -->
-  <cwplog.a6d45e20>[0] 的 [1] 被同類目標取代（[2]）→ 拒絕（Outranked）</cwplog.a6d45e20>
   <cwplog.eb8fab3c>[0] 還在做</cwplog.eb8fab3c>
   <!-- Board/Execution/Executor.Trips.cs -->
   <cwplog.4d09469b>讓給優先度 [0] 以上的差事</cwplog.4d09469b>

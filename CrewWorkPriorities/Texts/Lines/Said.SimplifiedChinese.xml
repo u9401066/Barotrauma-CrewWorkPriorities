@@ -240,6 +240,7 @@
   <!-- Combat/Armory/Sidearm.Board.cs -->
   <cwptext.0c58beb0>常备弹药：[0]</cwptext.0c58beb0>
   <cwptext.3b5a51c6>拿武器给 [0]：[1]</cwptext.3b5a51c6>
+  <cwptext.5b079db0>手上那趟先拿完</cwptext.5b079db0>
   <cwptext.a4406320>常备武器：[0] 拿 [1]</cwptext.a4406320>
   <cwptext.a803b94f>打不开那个柜子</cwptext.a803b94f>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
