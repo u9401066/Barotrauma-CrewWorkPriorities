@@ -315,8 +315,8 @@ a single line. Player, item and room names come from the game or the mods and ar
    to a released version adds a fourth number (`2.22.0.2`). If you've tested a newer game version, update
    `gameversion` too.
 2. Describe the changes in `CHANGELOG.md`, `CHANGELOG.zh-TW.md`, `workshop/changenote.txt` and the notes in
-   `priorities.xml`. `CHANGELOG.md` keeps the roll-up, the new release and the one before; move the older section to
-   `docs/history/` unchanged (the HISTORY check compares it with the tag). The change note holds **this release only**
+   `priorities.xml`. `CHANGELOG.md` keeps the new release and the one before (and the current line's
+   roll-up, when it has one); move the older section to `docs/history/` unchanged (the HISTORY check compares it with the tag). The change note holds **this release only**
    and, like the workshop description, stays within 7,800 UTF-8 bytes (the STEAM check). If needed, update the READMEs,
    `docs/COMPATIBILITY*.md`, the workshop description and `workshop/github-about.txt`, and run `.\inspect.ps1 docs`.
 3. Commit (`chore(X.Y.Z): …`), then, on the clean working tree, run the hook over everything the version changed:
