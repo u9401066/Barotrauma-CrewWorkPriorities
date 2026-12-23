@@ -2,6 +2,7 @@
 // runner of its own when the other one is busy at another turret (one at a time was the rule for all: his gun waited for a gun that
 // still fired); and when nothing is left aboard he hears it, with a gun that still has some and hits what is out there.
 using Barotrauma;
+using Barotrauma.Items.Components;
 using System.Collections.Generic;
 
 namespace CrewWorkPriorities
@@ -20,11 +21,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The runner tells the player at the gun that the ammunition is on its way, and nobody else (true: a player sits there; the
-        /// run's F3 line stands for the words when he was told something a moment ago).
+        /// run's F3 line stands for the words when he was told something a moment ago). 2.26.0: once a fight that it is the good rounds that
+        /// come, for what is out there (not to an empty gun: the nearest ones may go in first).
         /// </summary>
-        private static bool TellRunner(Character runner, Item turret, string gunName, float share)
+        private static bool TellRunner(Character runner, Item turret, ItemContainer loader, string gunName, float share)
         {
             if (PlayerAt(turret) is not Character p) { return false; }
+            if (!IsEmpty(turret) && PreciousRounds.Calls(loader) && Speech.Tell(runner, p, Word.Gun, Topic.Ammo,
+                Lines.Get("partner.ammo.good", "[player]，這個值得！我把好彈送去[gun]，你繼續打！", ("player", p.DisplayName), ("gun", gunName)), $"cwpgoodfor{turret.ID}", 300f)) { return true; }
             Speech.Tell(runner, p, Word.Gun, Topic.Ammo, IsEmpty(turret)
                 ? Lines.Get("partner.ammo.empty", "[player]，[gun]空了，我馬上拿彈藥過去！", ("player", p.DisplayName), ("gun", gunName))
                 : Lines.Get("partner.ammo.low", "[player]，[gun]剩 [pct]%，我去拿彈藥，你繼續打！", ("player", p.DisplayName), ("gun", gunName), ("pct", $"{share * 100f:0}")),

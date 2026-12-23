@@ -19,6 +19,7 @@
   <cwpline.partner.sonar>[player], [finder] видит на сонаре: [enemy], [m] м [dir]!</cwpline.partner.sonar>
   <!-- The ammunition of a player's gun. -->
   <cwpline.partner.ammo.low>[player], [gun]: осталось [pct]%. Я за боеприпасами, стреляй дальше!</cwpline.partner.ammo.low>
+  <cwpline.partner.ammo.good>[player], на это не жалко! Несу хорошие снаряды: [gun]. Стреляй дальше!</cwpline.partner.ammo.good>
   <cwpline.partner.ammo.empty>[player], [gun]: пусто. Сейчас принесу боеприпасы!</cwpline.partner.ammo.empty>
   <cwpline.partner.ammo.none>[player], [gun]: запаса на борту больше нет. Береги то, что осталось.</cwpline.partner.ammo.none>
   <cwpline.partner.ammo.dry>[player], [gun]: пусто, и на борту ничего нет. Сидеть там больше незачем.</cwpline.partner.ammo.dry>

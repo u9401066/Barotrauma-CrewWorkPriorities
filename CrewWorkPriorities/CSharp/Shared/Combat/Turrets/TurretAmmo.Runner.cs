@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
             }
             string who = gunner?.Name ?? "砲手";
             Log($"[CWP] 彈藥：{bot.Name} 送彈藥到 {gunName}（剩 {s.Share * 100f:0}%，船上備彈 {s.Spare}，{who} 繼續射擊）{(lease != null ? "（工作板）" : "")}", Color.LightBlue);
-            if (!TellRunner(bot, turret, gunName, s.Share) && !PreciousRounds.Say(bot, loader, gunName)) { Speech.Say(bot, Talk.Report, Topic.Ammo, $"我去幫{turret.Name}補彈藥！", "cwpammo", 15f, fresh: true); }
+            if (!TellRunner(bot, turret, loader, gunName, s.Share) && !PreciousRounds.Say(bot, loader, gunName)) { Speech.Say(bot, Talk.Report, Topic.Ammo, $"我去幫{turret.Name}補彈藥！", "cwpammo", 15f, fresh: true); }
             return true;
         }
 

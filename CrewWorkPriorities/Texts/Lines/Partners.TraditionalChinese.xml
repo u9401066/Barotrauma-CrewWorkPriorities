@@ -19,6 +19,7 @@
   <cwpline.partner.sonar>[player]，[finder]在聲納上看到[enemy]，[dir] [m] 公尺！</cwpline.partner.sonar>
   <!-- The ammunition of a player's gun. -->
   <cwpline.partner.ammo.low>[player]，[gun]剩 [pct]%，我去拿彈藥，你繼續打！</cwpline.partner.ammo.low>
+  <cwpline.partner.ammo.good>[player]，這個值得！我把好彈送去[gun]，你繼續打！</cwpline.partner.ammo.good>
   <cwpline.partner.ammo.empty>[player]，[gun]空了，我馬上拿彈藥過去！</cwpline.partner.ammo.empty>
   <cwpline.partner.ammo.none>[player]，[gun]的備彈用完了，剩下的省著打。</cwpline.partner.ammo.none>
   <cwpline.partner.ammo.dry>[player]，[gun]打空了，船上也沒有備彈，這座不用守了。</cwpline.partner.ammo.dry>

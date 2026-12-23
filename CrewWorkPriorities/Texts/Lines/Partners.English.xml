@@ -19,6 +19,7 @@
   <cwpline.partner.sonar>[player], [finder] has [enemy] on the sonar, [m] m [dir]!</cwpline.partner.sonar>
   <!-- The ammunition of a player's gun. -->
   <cwpline.partner.ammo.low>[player], [gun] is down to [pct]%. I'll get ammo, keep firing!</cwpline.partner.ammo.low>
+  <cwpline.partner.ammo.good>[player], that one's worth it! I'm bringing the good rounds to [gun], keep firing!</cwpline.partner.ammo.good>
   <cwpline.partner.ammo.empty>[player], [gun] is empty. I'm bringing ammo right now!</cwpline.partner.ammo.empty>
   <cwpline.partner.ammo.none>[player], there's no more ammo aboard for [gun]. Make the rest count.</cwpline.partner.ammo.none>
   <cwpline.partner.ammo.dry>[player], [gun] is empty and there's nothing aboard for it. No use staying there.</cwpline.partner.ammo.dry>

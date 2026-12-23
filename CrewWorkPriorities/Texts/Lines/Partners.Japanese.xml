@@ -19,6 +19,7 @@
   <cwpline.partner.sonar>[player]、[finder]のソナーに[enemy]、[dir] [m] m！</cwpline.partner.sonar>
   <!-- The ammunition of a player's gun. -->
   <cwpline.partner.ammo.low>[player]、[gun]は残り [pct]%。弾は取ってくるから撃ち続けて！</cwpline.partner.ammo.low>
+  <cwpline.partner.ammo.good>[player]、あれは使う価値がある！いい弾を[gun]に持っていくから撃ち続けて！</cwpline.partner.ammo.good>
   <cwpline.partner.ammo.empty>[player]、[gun]が空だ。すぐ弾を持っていく！</cwpline.partner.ammo.empty>
   <cwpline.partner.ammo.none>[player]、[gun]の予備弾はもうない。残りは大事に使って。</cwpline.partner.ammo.none>
   <cwpline.partner.ammo.dry>[player]、[gun]は撃ち尽くした。艦内に予備もないから、もうそこにいなくていい。</cwpline.partner.ammo.dry>
