@@ -172,6 +172,9 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool StartRoundFor(Character walker, double now)
         {
+            // 2.26.0 (play 12-23): on the board nobody had listed the rooms yet, so the ten-minute round was granted and had none to walk,
+            // unless recovery had asked about one before.
+            FillWalkable();
             var rooms = Hull.HullList.Where(h => WorldState.IsCrewSub(h.Submarine) && Walkable(walker, h)).ToList();
             int subRooms = rooms.Count;
             var station = HomeScope.Station;
