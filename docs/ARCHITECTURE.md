@@ -805,7 +805,9 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
 - **The frame driver (`<RuntimeFixes framecap slicedms phasebudget patchclock>`; `slicer` retired in 2.22.9, always on).** See "While playing". A phase
   over budget three seconds running is deferred to every 5th second (only phase 7 may be; its every-second core still
   runs). Spread jobs: a pass left half done for more than 0.5 s (the slicer or the driver went off) is dropped and counted
-  stale, never finished with old reads.
+  stale, never finished with old reads. A job only reads the game; its owner applies what it found. One exception (2.26.0):
+  the storage's gathering look may choose a kind's main cabinet (`Storage.PlanFor` tags it, as at every put-away), which
+  stays when the pass is dropped.
 - **Old damage paths.** P0 (2.17.1's base-first order and its `Dispatch.enabled` switch, out of the retire table since 2.22.10, D-10.23) was deleted in 2.22.4 (D1): all three of
   the user's round logs (p1217, p1217b, p1217c) print 94 / 125 / 139 「[CWP 損管] 指派：」 lines, which only the
   `Dispatch.enabled=true` branch prints, and no settings override existed, so P0 never ran. P1 (`<ActuatorFixes damage>` off:

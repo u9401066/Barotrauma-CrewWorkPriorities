@@ -88,7 +88,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The stack this bot should gather next: the biggest step toward home (main cabinet first), nearest the bot. One stack
         /// per kind of item and cabinet is looked at, <see cref="GatherBudget"/> per scan, the cabinets in turns, <see cref="GatherSlice"/>
-        /// per step. What was moved between two steps is left out.
+        /// per step. What was moved between two steps is left out. A kind without a main cabinet yet gets it here, as with every
+        /// put-away (<see cref="PlanFor"/> tags the cabinet): that choice stands, also when the look is dropped half done.
         /// </summary>
         private static IEnumerable<int> GatherSteps(Character character, GatherFind find)
         {
