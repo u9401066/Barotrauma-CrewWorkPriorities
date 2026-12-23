@@ -59,7 +59,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 出艙救援]` | outside rescue |  | `Medical/OutsideRescue/AIObjectiveOutsideRescue.cs`, `Medical/OutsideRescue/OutsideRescue.Board.cs`, `Medical/OutsideRescue/OutsideRescue.Ends.cs`, `Medical/OutsideRescue/OutsideRescue.Grant.cs` and 1 more |
 | `[CWP 巡房]` | ward round |  | `Medical/Rounds/Rounds.Board.cs`, `Medical/Rounds/Rounds.Visits.cs` |
 | `[CWP 後排救護]` | rear-line care |  | `Medical/FirstAid/RearAid.cs` |
-| `[CWP 急救]` | first aid |  | `Medical/FirstAid/FirstAidRules.Held.cs`, `Medical/FirstAid/MedicDuty.cs`, `Medical/FirstAid/RescueGate.cs`, `Medical/FirstAid/Resuscitation.Across.cs` and 8 more |
+| `[CWP 急救]` | first aid |  | `Medical/FirstAid/FirstAidRules.Held.cs`, `Medical/FirstAid/MedicDuty.cs`, `Medical/FirstAid/RescueGate.cs`, `Medical/FirstAid/Resuscitation.Across.cs` and 9 more |
 | `[CWP 手術]` | surgery |  | `Medical/Surgery/AIObjectiveOperate.cs`, `Medical/Surgery/Surgery.Arrest.cs`, `Medical/Surgery/Surgery.BedRange.cs`, `Medical/Surgery/Surgery.Board.cs` and 13 more |
 | `[CWP 手術台]` | operating table |  | `Medical/Surgery/TablePrep.cs` |
 | `[CWP 掃描器]` | scanner |  | `Medical/Supplies/HealthScanner.Choice.cs`, `Medical/Supplies/HealthScanner.Upkeep.cs` |
