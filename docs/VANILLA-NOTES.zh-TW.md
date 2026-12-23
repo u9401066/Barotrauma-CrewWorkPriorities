@@ -61,6 +61,9 @@ flowchart TD
 - **一次只有一趟**：`AddObjective` 會移除所有同類型的工作（例如 `ContainItem`）。允許同時有多個的類型（例如 `GetItem`），
   則會在 `IsDuplicate` 判斷相同時移除第一個；預設只比較選項。所以第二趟通常會取代第一趟，一律使用 `Executor.Trips`（2.22.7；以前叫 `Managed`）：
   `<BoardFixes jobswave2>` 開著時，會丟掉別的工作還在跑的目標的行程會被拒絕（Ref R78）。
+- **裝填和整理不需要通報：** `AIObjectiveLoadItems`、`AIObjectiveCleanupItems`、`AIObjectiveChargeBatteries`、`AIObjectivePumpWater`、
+  `AIObjectiveGardening` 的 `RequireReports` 都是 false，而且 `ReportedTargets` 只有 `FindTargets` 和 `AddTarget` 會讀（1.15.41 伺服器和客戶端的 IL）。
+  把目標放進或不放進那份清單，對它們都沒有作用；要擋一個目標，得在它們的 `IsValidTarget` 擋。
 - **`AIObjectiveGoTo` 每一幀都清掉 `SelectedSecondaryItem`**（梯子除外），但不清 `SelectedCharacter`：bot 可以拖著人走到任何地方。
 - **上層工作會等子工作**：不是並行的工作有子工作時只執行那個子工作，自己的 `Act` 不會被呼叫，`CheckObjectiveState` 也要等到沒有子工作才執行。
   做不完（`Abandon`）的子工作會讓上層工作一起放棄（`AbandonWhenCannotCompleteSubObjectives`，預設開）。`OnSelected` 會呼叫
