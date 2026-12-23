@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Per item kind: does it fit one of the listed machines, whose kinds are in <see cref="fitsSomeOf"/> (2.26.0: every item in
-        /// the world was asked for every machine, 5 to 10 ms in one call; the answer changes only with the machines' kinds).
+        /// the world was asked for every machine, in a benchmark 2.9 ms a call; the answer changes only with the machines' kinds).
         /// </summary>
         private static readonly Dictionary<ItemPrefab, bool> fitsSome = new Dictionary<ItemPrefab, bool>();
         private static readonly HashSet<ItemPrefab> fitsSomeOf = new HashSet<ItemPrefab>();

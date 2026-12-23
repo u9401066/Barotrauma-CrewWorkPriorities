@@ -24,8 +24,8 @@ namespace CrewWorkPriorities
             private readonly bool noBanned;
             /// <summary>
             /// The tags by which an item counts when its prefab doesn't pass (null: not known, every item with a tag of its own is a
-            /// candidate). In the played rounds four of ten items had one (a sub file keeps the tags its items were saved with), so
-            /// every loadout scan tested some 2,350 items of which hardly any could be the entry's.
+            /// candidate). Many items have one (a sub file keeps the tags its items were saved with): on 12-22 the two rounds whose
+            /// report says it had 2,345 and 2,350 candidates in the last loadout scan, of which few can be the entry's.
             /// </summary>
             private readonly Identifier[] tags;
             /// <summary>Per buffer: the shelves that passed, and how many of its shelves were asked.</summary>

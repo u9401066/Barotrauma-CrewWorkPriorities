@@ -44,8 +44,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// <see cref="FindMisplaced"/> for the board: a refill is wanted at once; else the gathering look starts, spread over frames
-        /// (2.26.0: it was the longest single call of the played evening of 12-22, 25 to 73 ms). What it finds is wanted when it
-        /// ends, some frames later than before; who carries it is the board's. False: this bot carries nothing itself.
+        /// (2.26.0: probably what made most of the restock pass's longest calls, <see cref="Look"/>'s file). What it finds is wanted
+        /// when it ends, some frames later than before; who carries it is the board's. False: this bot carries nothing itself.
         /// </summary>
         private static bool LookForBoard(Character character, double now)
         {

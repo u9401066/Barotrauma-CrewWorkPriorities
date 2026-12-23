@@ -7,8 +7,8 @@
 // front buffer, a complete walk about 1 s old at most plus the pass (a pass longer than 2 s is counted stale; a front older
 // than 10 s is refreshed at once). Slicer off or driver not running: the 2.22.3 lazy walk (the first read in a new second
 // walks now), through the same buffers.
-// 2.26.0: the walk itself was CWP's largest single cost (played 12-22): what it works out about an item (its buckets, a tag of
-// its own) is kept until the item's tags or components change (ItemScan.Known.cs).
+// 2.26.0: the walk itself was one of CWP's two largest costs (ItemScan.Known.cs): what it works out about an item (its buckets,
+// a tag of its own) is kept until the item's tags or components change.
 using Barotrauma;
 using System;
 using System.Collections;

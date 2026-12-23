@@ -1,6 +1,7 @@
-// 2.26.0 (speed, no change of behaviour): the longest single calls of the played evening of 12-22 (25 to 73 ms, 工作排程與補貨) were
-// the gathering look: for up to 40 stacks, every cabinet of the home was asked every question again, most of them by vanilla once
-// per slot of the cabinet, with 15 MB of garbage. The same questions in a cheaper order, each asked once: same answers.
+// 2.26.0 (speed, no change of behaviour): in 6 of the 13 performance lines of the played evening of 12-22 the longest call was the
+// restock pass (排程：補貨、穿戴與收納, 22 to 73 ms). The log says no more; a benchmark points to the gathering look at its end (200
+// cabinets: 21 to 42 ms and 15 MB of garbage in one call): for up to 40 stacks, every cabinet of the home was asked every question
+// again, most of them by vanilla once per slot of the cabinet. The same questions in a cheaper order, each asked once: same answers.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System.Collections.Generic;

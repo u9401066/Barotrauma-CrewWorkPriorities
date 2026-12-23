@@ -1,6 +1,7 @@
 // 2.26.0 (speed, no change of behaviour): what the walk works out about an item, kept between walks. The played evening of
-// 12-22 named 物品快照 as the largest single share of CWP's time; nearly all of it was asking each item's components for eleven
-// types and each of its tags whether the prefab has it, once a second, for answers that change a few times a round.
+// 12-22 named 物品快照 as the largest share of CWP's time in 5 of its 13 performance lines (工作排程與補貨 in 6). The walk asked each
+// item's components for eleven types and each of its tags whether the prefab has it, once a second, for answers that change a
+// few times a round: in a benchmark that was half of the walk with 4,000 items, and more with 8,000.
 // Exact, not approximate: an item's tags change only with Item.TagsVersion (vanilla counts every change there for this use), and
 // components are only ever added to an item (Item.AddComponent), so their count tells.
 using Barotrauma;
