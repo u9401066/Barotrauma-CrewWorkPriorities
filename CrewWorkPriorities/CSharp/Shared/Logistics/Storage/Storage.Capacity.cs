@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The cabinet's slots are general room the crew can use: not a refill shelf or dock (their slots only top things up),
         /// not a cold box, not NonInteractable, not burning, and some bot of ours may open it, out of a radiation source's reach
-        /// (2.26.0: until then one bot's keys stood for everybody's, and the armory behind the guard's was "full" for good).
+        /// (2.26.0: until then one bot's keys stood for everybody's, and the armory's cabinets behind the guard's key weren't counted).
         /// </summary>
         private static bool Usable(Box box)
         {

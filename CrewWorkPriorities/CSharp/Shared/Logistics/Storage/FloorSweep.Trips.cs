@@ -81,7 +81,8 @@ namespace CrewWorkPriorities
                     if (why == null) { break; }
                     attempts.Remove(attempt); // stopped by us: no spin of vanilla's (FloorSweep.Harbor.cs)
                     attempt.Abandon = true;
-                    Log.As(kept ? LogLevel.Key : LogLevel.Detail, LogArea.Logistics, $"[CWP 地板] {c.Name} 不收 {item.Name}（{why}）：停下原版的收拾", Color.Orange);
+                    if (kept) { Log.Key(LogArea.Logistics, $"[CWP 地板] {c.Name} 不收 {item.Name}（{why}）：停下原版的收拾", Color.Orange); }
+                    else { Log.Detail(LogArea.Logistics, $"[CWP 地板] {c.Name} 不收 {item.Name}（{why}）：停下原版的收拾", Color.LightGray); }
                     break;
                 }
             }

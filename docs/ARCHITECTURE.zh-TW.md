@@ -1474,7 +1474,7 @@ flowchart TD
 | 放哪根燃料棒（剩的先用、加在舊的旁邊）、把剩棒燒完、拿出來的收好 | `DamageControl/Reactor`：`ReactorFuel.Pick.cs`、`ReactorFuel.Burn.cs`（`WantsToBurn`）、`ReactorFuel.BurnUp.cs`、`ReactorFuel.Stow.cs` |
 | 誰去補哪一間的破洞、去幾個人（房間裡或破洞外的敵人、每間房的名額、延後的壓載艙） | `DamageControl/SealGuard`（`SealGuard.Rules.cs`：純規則；在 `TaskSpawner.FixLeaksValidPostfix` 和 `RepairRules` 執行） |
 | 焊槍搆不到的破洞（光束實際的距離、等水位、泡沫、從船外焊、告訴船員） | `DamageControl/Repairs`：`WeldReach.Rules.cs`（計算和選方法）、`WeldReach.cs`（告訴 bot 的可及距離）、`WeldReach.Verdicts.cs`（判定和擱置）、`AIObjectiveOutsideWeld`；焊了沒進展的：`WeldWatch` |
-| 東西收在哪裡 | `Logistics/Storage`：`Storage.Plan.cs`（每類的主櫃）、`Storage.Home.cs`（`HomeFor`，所有收東西的路線都問它）、`Storage.Gather.cs`（集中）、`Storage.Refill.cs`（架子是不是真的會充） |
+| 東西收在哪裡 | `Logistics/Storage`：`Storage.Plan.cs`（每類的主櫃）、`Storage.Home.cs`（`HomeFor`，所有收東西的路線都問它）、`Storage.Arriving.cs`（有人正要放的位子）、`Storage.Slots.cs`（什麼算空位）、`Storage.Gather.cs`（集中）、`Storage.Refill.cs`（架子是不是真的會充） |
 | bot 身上的東西是誰要的、順手整理收回什麼 | `Logistics/Equipment/CarryLedger*.cs`（記錄、宣告、無主的、騰出位子）；退路的原因：`Logistics/Storage/Tidy.Kept.cs`（`KeptWhy`）；鎖定的常備武器：`Combat/Armory/Sidearm.Lock.cs` |
 | 用完的氧氣瓶、電池、燃料棒、燃料罐去哪（充、回收、空罐箱） | `Logistics/Empties`：`Empties.Plan.cs`（唯一的決定）、`Empties.Routine.cs`（日常）、`Empties.Bin.cs`、`Empties.Recycle.cs` |
 | 大批空罐用箱子搬；幫忙的居民（2.23.0） | `Logistics/BulkHaul`，算術在 `Domain/Home/BulkRules.cs`；`Logistics/HomeLoop/StationHands.cs` |

@@ -1,8 +1,8 @@
 // contract 2.22.7 C0 (SPEC-2.22.7 §3.2 Storage row, §3.6, A-7.10, §4.3; the spec's "StorageRoom" is this Storage part by the
 // Type.Part.cs rule); body K2. K1's ledger counts the Storage rows through RoomRows. Every 30 s (Cadence) the fixed cabinets
 // of each zone at each home place (Storage.Map's boxes) are counted: empty slots against all slots (APPROX A-7.10: an empty
-// slot is room for any of the zone's kinds; a part stack is not counted; 2.26.0: only slots for ordinary things, Storage.Slots.cs). A zone is full below Weights.StorageFreeShare
-// (10 %). The sale pile is the container the players tag with cwp_storage sale <id> (cwpsale, saved with the container like
+// slot is room for any of the zone's kinds; a part stack is not counted; 2.26.0: only slots for ordinary things,
+// Storage.Slots.cs). A zone is full below Weights.StorageFreeShare (10 %). The sale pile is the container the players tag with cwp_storage sale <id> (cwpsale, saved with the container like
 // cwpdecon; DeconBins.Command is the model); nothing else is ever put there and nothing is taken out of it. Console noise
 // (B6): the [CWP 收納] lines print (Key) only when something changes (a zone fills or frees up, a new kind with no cabinet);
 // the rest go to the journal (Detail) and are counted, with one digest line per 10 minutes. <StockFixes storage> off: no
