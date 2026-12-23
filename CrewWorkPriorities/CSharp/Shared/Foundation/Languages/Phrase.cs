@@ -74,41 +74,42 @@ namespace CrewWorkPriorities
         /// The text in a language: the template's text there (else in its fallback, else English, else as built), with every
         /// value in that language too when it is a phrase or a text CWP knows; else as it is.
         /// </summary>
-        public string In(string language)
+        /// <param name="set">Which texts its values are looked up in: what the crew says, or that and the console's own (a line of F3).</param>
+        public string In(string language, PhraseTexts.Set set = PhraseTexts.Set.Said)
         {
             if (nesting >= Deepest) { return Text; }
             nesting++;
-            try { return Build(language); }
+            try { return Build(language, set); }
             finally { nesting--; }
         }
 
         /// <summary>The text in a language when its template has one there; null when only its words could tell.</summary>
-        internal string Known(string language) => template != null && instead == null && Form(language) != null ? In(language) : null;
+        internal string Known(string language, PhraseTexts.Set set = PhraseTexts.Set.Said) => template != null && instead == null && Form(language) != null ? In(language, set) : null;
 
         /// <summary>How deep phrases are inside each other now, on this thread: past <see cref="Deepest"/> the text as built is taken.</summary>
         [ThreadStatic] private static int nesting;
         private const int Deepest = 12;
 
         /// <summary><see cref="In"/>'s work.</summary>
-        private string Build(string language)
+        private string Build(string language, PhraseTexts.Set set)
         {
-            if (parts != null) { return Joined(language); }
+            if (parts != null) { return Joined(language, set); }
             if (instead != null)
             {
-                string reason = PhraseTexts.Value(template, language);
-                return HasIdeograph(reason) && !Languages.IsCjk(language) ? instead.In(language) : reason;
+                string reason = PhraseTexts.Value(template, language, set: set);
+                return HasIdeograph(reason) && !Languages.IsCjk(language) ? instead.In(language, set) : reason;
             }
-            if (template == null) { return PhraseTexts.Value(Text, language); }
+            if (template == null) { return PhraseTexts.Value(Text, language, set: set); }
             string form = Form(language);
             // The literal has no text of its own (a new one, or its values are texts of the code): by its words.
-            if (form == null) { return PhraseTexts.Value(Text, language, remembered: false); }
+            if (form == null) { return PhraseTexts.Value(Text, language, remembered: false, set: set); }
             var said = new (string Key, string Value)[values.Length];
             // A value inside the tag ("[CWP [0]] [1]") is the tag's: never translated.
             string tagged = template.Substring(0, id == null ? TagLength(template) : 0);
             for (int i = 0; i < said.Length; i++)
             {
                 bool inTag = tagged.Length > 0 && tagged.Contains($"[{values[i].Key}]", StringComparison.Ordinal);
-                said[i] = (values[i].Key, inTag ? values[i].Value : values[i].Made?.In(language) ?? PhraseTexts.Value(values[i].Value, language));
+                said[i] = (values[i].Key, inTag ? values[i].Value : values[i].Made?.In(language, set) ?? PhraseTexts.Value(values[i].Value, language, set: set));
             }
             if (!Languages.IsCjk(language)) { Part(form, said); }
             return PhraseTexts.Tidy(Fill(form, said), language);
@@ -130,14 +131,14 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The parts of a row in a language, with its mark between them (none: a space after a sentence, where the language writes one).</summary>
-        private string Joined(string language)
+        private string Joined(string language, PhraseTexts.Set set)
         {
             string mark = Languages.IsCjk(language) ? cjkMark : otherMark;
             var sb = new StringBuilder();
             foreach (var part in parts)
             {
                 if (sb.Length > 0) { sb.Append(mark); }
-                PhraseTexts.Append(sb, part.In(language), mark.Length == 0 && sb.Length > 0, language);
+                PhraseTexts.Append(sb, part.In(language, set), mark.Length == 0 && sb.Length > 0, language);
             }
             return PhraseTexts.Tidy(sb.ToString(), language);
         }

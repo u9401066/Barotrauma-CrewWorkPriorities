@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A remembered phrase of a text or of a part of it, in a language; null: none.</summary>
-        private static string Remembered(string text, string language)
+        private static string Remembered(string text, string language, Set set)
         {
             string real = Unshaped(text);
             var phrase = PhraseBook.Find(real);
@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
             var kept = numbers;
             bool was = exact;
             numbers = null;
-            try { return phrase.In(language); }
+            try { return phrase.In(language, set); }
             finally { (numbers, exact) = (kept, was); }
         }
     }

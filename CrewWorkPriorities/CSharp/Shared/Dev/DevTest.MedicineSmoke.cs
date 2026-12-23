@@ -13,7 +13,8 @@ namespace CrewWorkPriorities
     /// for only treats its user. Each item here is compared along two independent ways or with what happened this round:
     /// "really lowers" is read from the game's own loaded StatusEffect objects (an item's instance, or its prefab's
     /// definition loaded by vanilla's loader), never from CWP's XML reading.
-    /// S1 every harmful affliction has a treatment that works and that CWP uses (or a &lt;Chronic&gt;); S2 what is listed
+    /// S1 every harmful affliction has a treatment that works and that CWP uses (or a &lt;Chronic&gt;; without Neurotrauma, one the game itself
+    /// has no treatment for is only noted in the file, 2.26.1); S2 what is listed
     /// works: (a) a declaration CWP uses lowers it, (b) one CWP put aside really doesn't, (c) a row expanded by type or
     /// derived lowers it, (d) a Neurotrauma-coded item with a row for K is listed for every harmful affliction of type K;
     /// S3 each crewmate's missing list; S4 the applications this round (the right affliction, limb and patient); S6 (only
@@ -29,6 +30,7 @@ namespace CrewWorkPriorities
             var harmful = conds.Values.Where(c => !c.Prefab.IsBuff && !c.Symptom && !MedicalKnowledge.Ignored(c.Prefab.Identifier) && !MedicalKnowledge.HeldAffliction(c.Prefab.Identifier) &&
                 (c.Danger > 0f || Triage.SignIds.Contains(c.Prefab.Identifier.Value) || (NtBridge.Present && NtBridge.Affliction(c.Prefab.Identifier.Value) != null && c.Matters))).ToList();
             var s1 = new List<string>();
+            var none = new List<string>();
             foreach (var c in harmful)
             {
                 var id = c.Prefab.Identifier;
@@ -36,9 +38,12 @@ namespace CrewWorkPriorities
                 if (MedicalKnowledge.ChronicCovers(c.Prefab)) { continue; }
                 var listed = c.Remedies.Where(r => r.Effect > 0f).ToList();
                 if (listed.Any(r => r.From < 999f && !MedicalKnowledge.NoUse(r.Item, id, null, null) && Works(r, c.Prefab))) { continue; }
+                // Never treated by the game (drunk: the threshold is above the greatest strength), or no item says it treats it (chem withdrawal).
+                if (!NtBridge.Present && (listed.Count == 0 || c.Prefab.TreatmentThreshold > c.Prefab.MaxStrength)) { none.Add(id.Value); continue; }
                 s1.Add($"醫藥：{c.Prefab.Name.Value}[{id}]（{c.Mod}）沒有任何真的有效、CWP 會用的治法（列出的：{(listed.Count == 0 ? "無" : string.Join("、", listed.Take(4).Select(r => $"{MedName(r.Item)}＝{Why(r, c.Prefab)}")))}）");
             }
-            Sweep("醫藥 S1 每個有害病症都有治法", s1, harmful.Count, "種");
+            Sweep("醫藥 S1 每個有害病症都有治法", s1, harmful.Count - none.Count, "種");
+            if (none.Count > 0) { report.Add($"# 遊戲本身就沒有治法的病症：{string.Join("、", none)}"); }
             var s2 = new List<string>();
             int pairs = 0, coded = 0, byType = 0, unbacked = 0;
             foreach (var c in conds.Values)

@@ -30,15 +30,18 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The line in the console's language; as written when that is Traditional Chinese, unknown, or anything fails. By what it
         /// was built from (hundredths of a millisecond); a problem or key line that was put together otherwise also by its words
-        /// (2.25.0: only then, it takes milliseconds), a detail line (thousands a round, no texts of their own yet) not.
+        /// (2.25.0: only then, it takes milliseconds), a detail line (thousands a round, no texts of their own yet) not. What a helper puts into
+        /// its own line ("[CWP 搬運] name：text") is one of the console's texts too: looked up among the crew's words alone, it came out half
+        /// Chinese, half English (2.26.1).
         /// </summary>
         private static string InConsoleLanguage(LogLevel level, string text)
         {
             if (!Languages.ConsoleTranslated) { return text; }
             try
             {
-                string language = Languages.Console, said = PhraseBook.Find(text)?.Known(language);
-                if (said == null && level is LogLevel.Problem or LogLevel.Key) { said = PhraseTexts.Value(text, language, set: PhraseTexts.Set.Log); }
+                bool shown = level is LogLevel.Problem or LogLevel.Key;
+                string language = Languages.Console, said = PhraseBook.Find(text)?.Known(language, shown ? PhraseTexts.Set.Log : PhraseTexts.Set.Said);
+                if (said == null && shown) { said = PhraseTexts.Value(text, language, set: PhraseTexts.Set.Log); }
                 return string.IsNullOrEmpty(said) ? text : said;
             }
             catch (Exception) { return text; }

@@ -33,12 +33,15 @@ namespace CrewWorkPriorities
         internal static class Settings
         {
             public static Identifier[] Items = Array.Empty<Identifier>();
+            /// <summary>What the shipped list names of other mods (EK Mods' foam sprayer and its canisters).</summary>
+            private static readonly Identifier[] OtherMods = { "ekutility_metalfoam_gun".ToIdentifier(), "ekutility_metalfoam_tank".ToIdentifier() };
 
             public static void Load(SectionReader r)
             {
                 r.Known("items");
                 var items = r.All.SelectMany(p => Config.SplitIds(p.Attribute("items")?.Value)).Distinct().ToArray();
-                Config.WarnUnknownItems(items, "Precious", "Precious", r.Warnings);
+                // A name the shipped list has for another mod is no typing mistake: said to everybody without that mod at every start (2.26.1).
+                Config.WarnUnknownItems(items.Except(OtherMods), "Precious", "Precious", r.Warnings);
                 Items = items;
                 ClearCache();
             }

@@ -141,7 +141,7 @@ namespace CrewWorkPriorities
             var raw = new Looked { Said = text, Cost = loose * RawCost, Loose = loose };
             // A name first: it is never words of a sentence, and with no translation it stays as it is.
             if (GameNames.In(text, language) is string name) { return new Looked { Said = name }; }
-            string whole = Template(Phrase.Key(text), language) ?? (remembered ? Remembered(text, language) : null);
+            string whole = Template(Phrase.Key(text), language) ?? (remembered ? Remembered(text, language, set) : null);
             if (whole != null) { return whole == text ? raw : new Looked { Said = whole }; }
             if (depth >= Deepest || work >= MostWork) { return raw; }
             if (text.IndexOf('\n') >= 0) { return Apart(text, '\n', language, set, depth); }
