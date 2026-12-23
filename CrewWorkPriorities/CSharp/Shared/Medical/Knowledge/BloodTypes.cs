@@ -24,6 +24,8 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("血型")
         {
             Reset = Reset,
+            // This campaign's file, before anybody is asked about.
+            Begin = Load,
             Tick = (m, c) => Testing(),
             // 2.22.6 K2 (SPEC-2.22.6 §3.9): TreatmentPrefix/Postfix are called from the merged Item.ApplyTreatment patch at
             // Normal (Medical/Patches/TreatPatches).
@@ -62,7 +64,6 @@ namespace CrewWorkPriorities
             thisRound.Clear();
             stale.Clear();
             loadedFor = null;
-            Load();
             ResetTesting();
         }
 

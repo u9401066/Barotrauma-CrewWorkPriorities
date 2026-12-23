@@ -25,8 +25,8 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Character, (double At, bool Scanned)> visited = new Dictionary<Character, (double, bool)>();
             public readonly Dictionary<Character, double> retry = new Dictionary<Character, double>();
             public readonly Dictionary<Character, int> misses = new Dictionary<Character, int>();
-            public double lastStart;
-            public double lastStep;
+            public double lastStart = GameClock.Now;
+            public double lastStep = GameClock.Now;
             public double nextStep;
             public string busy;
             public int rounds;

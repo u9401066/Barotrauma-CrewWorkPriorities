@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
             public double nextUpdate;
             public double nextMake;
             public double lastLedgerAt;
-            public double lastShortNote;
+            public double lastShortNote = double.NegativeInfinity;
             public string lastLedger;
             public bool outpostNoted;
         }

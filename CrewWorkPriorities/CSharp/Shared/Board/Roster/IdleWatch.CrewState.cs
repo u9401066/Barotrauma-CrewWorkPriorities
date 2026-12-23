@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         {
             public const int Slot = 92;
             public double nextLook;
-            public double lastLook;
+            public double lastLook = GameClock.Now;
             public double total;
             public double idle;
             public double purpose;

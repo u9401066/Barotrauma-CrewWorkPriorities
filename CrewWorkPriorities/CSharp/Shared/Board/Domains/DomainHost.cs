@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
         /// <summary>Game seconds of the last tick (−infinity: none this round).</summary>
         public static double LastTick => lastTick;
 
-        /// <summary>Once, at start-up (Wiring): the domains to run.</summary>
+        /// <summary>Once, at start-up (Wiring): the domains to run. The crew's first state may be made already, for no domain; a round's is made for these.</summary>
         public static void Use(IReadOnlyList<ShipDomain> list)
         {
             domains = list ?? Array.Empty<ShipDomain>();

@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
             public double tickedAt = double.NegativeInfinity;
             public readonly double[] seconds = new double[6];
             public int disagreeing;
-            public readonly bool[] gates = new bool[(int)ShipGate.Calm + 1];
+            public readonly bool[] gates = GatesOf(ShipModeState.Cruising, quietShip, new bool[(int)ShipGate.Calm + 1]);
             public ShipModeState Mode = ShipModeState.Cruising;
             public bool Crisis;
             public bool NeedsHands;

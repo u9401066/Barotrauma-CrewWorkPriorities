@@ -8,7 +8,7 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Runs the features without knowing them: installs their patches, clears them between rounds and gives each its turn
+    /// Runs the features without knowing them: installs their patches, starts every round with them and gives each its turn
     /// per bot, one failing doesn't stop the others. Which features there are, and in which order: App/ModuleList.cs.
     /// </summary>
     internal static class Modules
@@ -70,12 +70,35 @@ namespace CrewWorkPriorities
             return patcher.Applied;
         }
 
-        public static void ResetAll()
+        /// <summary>
+        /// A round starts (LuaCs's "roundStart": vanilla has made the level, the subs and the crew): the modules let go of the last
+        /// round on its own state, the crew gets a new state, and the modules begin on that. The order is the meaning: what a
+        /// Release puts into the round's state is lost, and a Begin finds nothing of the last round. Whether that one ever ended
+        /// makes no difference.
+        /// </summary>
+        public static void NewRound()
+        {
+            LetGo();
+            Crews.NewRound();
+            Each(m => m.Begin);
+        }
+
+        /// <summary>
+        /// The last round goes: what its state holds outside itself, then what is there once for every crew. Also when CWP is
+        /// unloaded, and then nothing comes after it.
+        /// </summary>
+        public static void LetGo()
+        {
+            Each(m => m.Release);
+            Each(m => m.Reset);
+        }
+
+        /// <summary>One step of the round's start, for every module that has it, in order; one failing doesn't stop the others.</summary>
+        private static void Each(Func<Module, Action> step)
         {
             foreach (var module in All)
             {
-                if (module.Reset == null) { continue; }
-                try { module.Reset(); }
+                try { step(module)?.Invoke(); }
                 catch (Exception e) { Fail(module, "重置", e); }
             }
         }

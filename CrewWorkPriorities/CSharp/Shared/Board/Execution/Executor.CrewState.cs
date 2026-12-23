@@ -39,6 +39,7 @@ namespace CrewWorkPriorities
                 public int PlaceFailures;
                 public readonly List<AIObjective> atRisk = new List<AIObjective>();
                 public double roundEndedAt = double.NaN;
+                public double roundStartedAt = GameClock.Now;
             }
 
             /// <summary>What the crew the mod acts for now keeps from round to round (<see cref="Crews"/>).</summary>
@@ -52,7 +53,6 @@ namespace CrewWorkPriorities
                 public int PlaceFailuresLast = -1;
                 public bool roundSeen;
                 public readonly ConditionalWeakTable<AIObjective, object> refusedAdds = new ConditionalWeakTable<AIObjective, object>();
-                public double roundStartedAt;
                 public double lastRoundHours;
                 public readonly ConditionalWeakTable<AIObjective, TripInfo> table = new ConditionalWeakTable<AIObjective, TripInfo>();
             }

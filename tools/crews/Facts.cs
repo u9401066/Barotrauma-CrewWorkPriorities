@@ -256,7 +256,7 @@ namespace CwpCrews
                 if (type?.Name == "Module" && made.Initializer != null)
                 {
                     Modules.Add(made);
-                    foreach (var a in made.Initializer.Expressions.OfType<AssignmentExpressionSyntax>().Where(a => a.Left.ToString() == "Reset"))
+                    foreach (var a in made.Initializer.Expressions.OfType<AssignmentExpressionSyntax>().Where(a => a.Left.ToString() is "Release" or "Reset" or "Begin"))
                     {
                         if (a.Right is LambdaExpressionSyntax lambda)
                         {

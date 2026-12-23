@@ -26,9 +26,9 @@ namespace CrewWorkPriorities
             public string gapSummary;
             public string repairKey;
             public string crisisKey;
-            public double hullLoggedAt;
-            public double repairLoggedAt;
-            public double crisisLoggedAt;
+            public double hullLoggedAt = double.NegativeInfinity;
+            public double repairLoggedAt = double.NegativeInfinity;
+            public double crisisLoggedAt = double.NegativeInfinity;
         }
     }
 }

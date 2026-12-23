@@ -21,6 +21,7 @@ namespace CrewWorkPriorities
         {
             Tick = (m, c) => Update(),
             Reset = Reset,
+            Begin = Begin,
             Patches = p => p.Patch(typeof(Submarine), "SaveToXElement", typeof(RouteBook), prefix: nameof(SavePrefix), finalizer: nameof(SaveFinalizer), args: new[] { typeof(System.Xml.Linq.XElement) })
         };
 
@@ -69,7 +70,7 @@ namespace CrewWorkPriorities
 
         private static bool On => SelfRescue.Settings.Routes && SelfRescue.Settings.Enabled;
 
-        /// <summary>A new round: the book is read again, its points are found once the sub is here.</summary>
+        /// <summary>A new round.</summary>
         public static void Reset()
         {
             Unlink();
@@ -79,6 +80,11 @@ namespace CrewWorkPriorities
             aged.Clear();
             resolved = dirty = read = false;
             stripped = 0;
+        }
+
+        /// <summary>A round starts: the book is read again, its points are found once the sub is here.</summary>
+        private static void Begin()
+        {
             if (On && Config.IsAuthority) { Load(); }
         }
 

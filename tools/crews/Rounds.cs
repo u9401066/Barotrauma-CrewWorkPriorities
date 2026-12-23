@@ -7,7 +7,18 @@ using System.Linq;
 
 namespace CwpCrews
 {
-    /// <summary>What a reset does to a field.</summary>
+    /// <summary>The three steps of a round's start that a module can have, in the order they run. Between the last two the crew gets its new state.</summary>
+    internal enum Phase
+    {
+        /// <summary>On the old state: what it put outside itself is taken back.</summary>
+        Release,
+        /// <summary>What is there once for every crew starts over.</summary>
+        Reset,
+        /// <summary>On the new state: what its first values can't do.</summary>
+        Begin,
+    }
+
+    /// <summary>What a step does to a field.</summary>
     internal enum Doing
     {
         /// <summary>Gives it exactly its first value.</summary>
@@ -18,22 +29,20 @@ namespace CwpCrews
         Part,
     }
 
-    /// <summary>How a field stands when every reset of the round has run.</summary>
+    /// <summary>How a field stands when a round has started.</summary>
     internal enum After
     {
+        /// <summary>Its first value, in a new object.</summary>
+        New,
+        /// <summary>In a new object, and a Begin has put something into it since.</summary>
+        Begun,
         /// <summary>As the last round left it.</summary>
-        Untouched,
-        /// <summary>Exactly its first value.</summary>
-        First,
-        /// <summary>Another value, on every way.</summary>
-        Set,
-        /// <summary>Set, or changed in part, on some ways only.</summary>
-        Sometimes,
-        /// <summary>As the last round left it, until the code that uses it notices the new round itself and gives it its first value.</summary>
-        Late,
+        Kept,
+        /// <summary>As the last round left it, but for what the start's steps do to it.</summary>
+        Changed,
     }
 
-    /// <summary>One thing a reset does, in the order it does them.</summary>
+    /// <summary>One thing a step does, in the order it does them.</summary>
     internal abstract class Step { public SyntaxNode At; }
 
     /// <summary>Something besides setting fields: it stays when the setting goes.</summary>
@@ -65,9 +74,10 @@ namespace CwpCrews
     }
 
     /// <summary>
-    /// The round's resets, followed statement by statement in the order they run (ModuleList), as Modules.ResetAll does at the
-    /// start of a round. For each field: does the round start with exactly the value the mod was loaded with? Then a new state
-    /// object does the same and the line can go. What isn't seen to be so is said, never assumed.
+    /// What a round's start does, followed statement by statement in the order Modules.NewRound runs it: every module's Release,
+    /// then every Reset, then the crew's new state, then every Begin. A field of a CrewState has its first value again whatever
+    /// the last round left in it; what is asked here is what the steps do besides, and whether they do anything that a new object
+    /// makes needless or throws away. What isn't seen to be so is said, never assumed.
     /// </summary>
     internal sealed partial class Rounds
     {
@@ -76,7 +86,15 @@ namespace CwpCrews
         {
             public readonly List<Step> Steps = new List<Step>();
             public IEnumerable<Effect> Effects => Steps.OfType<Effect>();
-            public IEnumerable<Work> Works => Steps.OfType<Work>();
+        }
+
+        /// <summary>One module's step: what it is set to ("Release = EndAll", a lambda), and what that does.</summary>
+        internal sealed class Root
+        {
+            public string Module;
+            public Phase Phase;
+            public ExpressionSyntax Given;
+            public Body Body = new Body();
         }
 
         private readonly Facts facts;
@@ -87,12 +105,10 @@ namespace CwpCrews
         private readonly HashSet<IMethodSymbol> open = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
         private readonly Dictionary<IMethodSymbol, HashSet<Field>> writes = new Dictionary<IMethodSymbol, HashSet<Field>>(SymbolEqualityComparer.Default);
 
-        /// <summary>The resets in the order they run: the module's name and what its Reset does.</summary>
-        public readonly List<(string Module, SyntaxNode Node, Body Body)> Roots = new List<(string, SyntaxNode, Body)>();
-        /// <summary>Everything that happens to each field, in order.</summary>
-        private readonly Dictionary<Field, List<Effect>> of = new Dictionary<Field, List<Effect>>();
-        /// <summary>What the resets call that isn't a reset and may write a field after its last setting.</summary>
-        private readonly Dictionary<Field, string> doubts = new Dictionary<Field, string>();
+        /// <summary>The steps in the order they run.</summary>
+        public readonly List<Root> Roots = new List<Root>();
+        /// <summary>Everything that happens to each field, in order, and in which step.</summary>
+        private readonly Dictionary<Field, List<(Phase Phase, Step Step)>> of = new Dictionary<Field, List<(Phase, Step)>>();
 
         public Rounds(Facts facts)
         {
@@ -107,77 +123,43 @@ namespace CwpCrews
                     if (r.Method != null && (r.Use & (Use.Write | Use.Mutate)) != 0) { Written(r.Method).Add(field); }
                 }
             }
-            foreach (var made in Ordered())
+            var modules = Ordered().ToList();
+            foreach (var phase in Enum.GetValues<Phase>())
             {
-                var model = source.Model(made.SyntaxTree);
-                var reset = made.Initializer.Expressions.OfType<AssignmentExpressionSyntax>().FirstOrDefault(a => a.Left.ToString() == "Reset")?.Right;
-                if (reset == null) { continue; }
-                string name = made.ArgumentList?.Arguments.FirstOrDefault()?.Expression is LiteralExpressionSyntax l ? l.Token.ValueText : "?";
-                var body = new Body();
-                if (reset is LambdaExpressionSyntax lambda) { Walk(lambda.Body, true, body, model); }
-                else if (model.GetSymbolInfo(reset).Symbol is IMethodSymbol method) { Add(body, method.OriginalDefinition, true); }
-                else { body.Steps.Add(new Work { At = reset, Words = "not followed: " + FirstValue.Short(reset.ToString()) }); }
-                Roots.Add((name, made, body));
-            }
-            Marks();
-            foreach (var step in Roots.SelectMany(root => root.Body.Steps))
-            {
-                if (step is Effect e)
+                foreach (var made in modules)
                 {
-                    if (!of.TryGetValue(e.Field, out var list)) { of[e.Field] = list = new List<Effect>(); }
-                    list.Add(e);
-                    if (e.Sure && e.Doing != Doing.Part) { doubts.Remove(e.Field); }
-                }
-                else if (step is Work { Target: not null } w)
-                {
-                    foreach (var (f, where) in MayWrite(w.Target)) { if (of.ContainsKey(f)) { doubts.TryAdd(f, $"{w.Target.ContainingType.Name}.{w.Target.Name}, called at {source.At(w.At)}, may write it after that (in {where.ContainingType.Name}.{where.Name})"); } }
+                    var given = made.Initializer.Expressions.OfType<AssignmentExpressionSyntax>().FirstOrDefault(a => a.Left.ToString() == phase.ToString())?.Right;
+                    if (given == null) { continue; }
+                    var model = source.Model(made.SyntaxTree);
+                    var root = new Root { Module = made.ArgumentList?.Arguments.FirstOrDefault()?.Expression is LiteralExpressionSyntax l ? l.Token.ValueText : "?", Phase = phase, Given = given };
+                    if (given is LambdaExpressionSyntax lambda) { Walk(lambda.Body, true, root.Body, model); }
+                    else if (model.GetSymbolInfo(given).Symbol is IMethodSymbol method) { Add(root.Body, method.OriginalDefinition, true); }
+                    else { root.Body.Steps.Add(new Work { At = given, Words = "not followed: " + FirstValue.Short(given.ToString()) }); }
+                    Roots.Add(root);
                 }
             }
-        }
+            foreach (var root in Roots)
+            {
+                foreach (var step in root.Body.Steps)
+                {
+                    if (step is Effect e) { Note(e.Field); }
+                    // "machine?.Reset()", and whatever else a call may write that isn't gone into.
+                    if (step is Work w)
+                    {
+                        if (w.On != null) { Note(w.On); }
+                        if (w.Target != null) { foreach (var f in MayWrite(w.Target).Keys) { Note(f); } }
+                    }
 
-        /// <summary>
-        /// "if (countsOf != level) { countsOf = level; counts.Clear(); }": a class without a reset of its own that notices the new
-        /// round by a mark. What it sets back there on every way is as good as reset; the mark goes with it.
-        /// </summary>
-        private void Marks()
-        {
-            foreach (var mark in facts.Fields.Values)
-            {
-                foreach (var r in mark.References.Where(r => !r.Dev && r.Use == Use.Write && r.Method != null && !bodies.ContainsKey(r.Method)))
-                {
-                    var set = r.Node.Ancestors().OfType<AssignmentExpressionSyntax>().FirstOrDefault();
-                    if (set?.Parent is not ExpressionStatementSyntax { Parent: BlockSyntax block } statement || !IsRound(set.Right) || CodeOf(r.Method) is not SyntaxNode code) { continue; }
-                    // The mark is asked in the same method: "mark != level", "ReferenceEquals(level, mark)".
-                    if (!mark.References.Any(o => o.Use == Use.Read && code.Span.Contains(o.Node.Span) && o.Node.SyntaxTree == code.SyntaxTree)) { continue; }
-                    var body = new Body();
-                    var statements = block.Parent is IfStatementSyntax ? block.Statements.ToList() : block.Statements.Where(s => s.SpanStart >= statement.SpanStart).ToList();
-                    bool sure = true;
-                    foreach (var s in statements) { sure = Walk(s, sure, body, source.Model(block.SyntaxTree)); }
-                    string where = $"{r.Method.ContainingType.Name}.{r.Method.Name}, {source.At(set)}";
-                    late.TryAdd(mark, where);
-                    foreach (var e in body.Effects.Where(e => e.Sure && e.Doing == Doing.First)) { late.TryAdd(e.Field, where); }
+                    void Note(Field f)
+                    {
+                        if (!of.TryGetValue(f, out var list)) { of[f] = list = new List<(Phase, Step)>(); }
+                        list.Add((root.Phase, step));
+                    }
                 }
             }
         }
 
-        /// <summary>Level.Loaded, WorldState.RoundStart, the game session, or a local holding one: another one each round.</summary>
-        private bool IsRound(ExpressionSyntax value)
-        {
-            var name = value is MemberAccessExpressionSyntax m ? m.Name : value as SimpleNameSyntax;
-            var symbol = name == null ? null : source.Model(value.SyntaxTree).GetSymbolInfo(name).Symbol;
-            if (symbol is ILocalSymbol local && local.DeclaringSyntaxReferences[0].GetSyntax() is VariableDeclaratorSyntax { Initializer: not null } v) { return IsRound(v.Initializer.Value); }
-            return symbol?.ContainingType?.Name + "." + symbol?.Name is "Level.Loaded" or "WorldState.RoundStart" or "GameMain.GameSession";
-        }
-
-        private readonly Dictionary<Field, string> late = new Dictionary<Field, string>();
-
-        /// <summary>Where the class itself notices the new round and sets the field back; null: nowhere.</summary>
-        public string LateAt(Field field) => late.TryGetValue(field, out var where) ? where : null;
-
-        /// <summary>What may still write the field after its last setting, in words; null: nothing found.</summary>
-        public string Doubt(Field field) => doubts.TryGetValue(field, out var words) ? words : null;
-
-        /// <summary>The modules with a reset, as ModuleList names them; any other after them.</summary>
+        /// <summary>The modules, as ModuleList names them; any other after them.</summary>
         private IEnumerable<BaseObjectCreationExpressionSyntax> Ordered()
         {
             var order = new Dictionary<ISymbol, int>(SymbolEqualityComparer.Default);
@@ -190,41 +172,13 @@ namespace CwpCrews
                 .OrderBy(m => order.TryGetValue(m.By, out int at) ? at : int.MaxValue).Select(m => m.m);
         }
 
-        /// <summary>Everything the resets do to the field, in order.</summary>
-        public IReadOnlyList<Effect> Of(Field field) => of.TryGetValue(field, out var list) ? list : Array.Empty<Effect>();
-
-        /// <summary>
-        /// How the field stands after all of it, and what decided that. Once a reset has surely set a field, what the resets do to
-        /// it later is work of theirs that stays and finds the same value in a new object: First or Set is final.
-        /// </summary>
-        public (After After, Effect By) Final(Field field)
+        /// <summary>How the field stands when the round has started, and the first step that made it so (null: none).</summary>
+        /// <param name="renewed">It stands in a CrewState: what was done to it before the new objects is gone with the old one.</param>
+        public (After After, Step By) Final(Field field, bool renewed)
         {
-            Effect by = null, set = null;
-            var places = new HashSet<int>();
-            foreach (var e in Of(field))
-            {
-                if (e.Sure && e.Doing == Doing.First) { return (After.First, e); }
-                if (e.Sure && e.Doing == Doing.Set && e.Assigned) { set = e; }
-                if (e.Sure && e.Place >= 0 && places.Add(e.Place) && first.Length(field) == places.Count) { return (After.First, e); }
-                by = e;
-            }
-            if (set != null) { return (After.Set, set); }
-            return late.ContainsKey(field) ? (After.Late, null) : (by == null ? After.Untouched : After.Sometimes, by);
+            var by = of.TryGetValue(field, out var list) ? list.FirstOrDefault(s => !renewed || s.Phase == Phase.Begin).Step : null;
+            return (renewed ? by == null ? After.New : After.Begun : by == null ? After.Kept : After.Changed, by);
         }
-
-        /// <summary>What the resets do to the field after they set it back (a file read into it again), in words; null: nothing.</summary>
-        public string Then(Field field)
-        {
-            var (after, by) = Final(field);
-            var later = after is After.First or After.Set ? Of(field).SkipWhile(e => e != by).Skip(1).Where(e => e.Doing != Doing.First).Select(e => $"{e.Words} ({source.At(e.At)})").Distinct().Take(2).ToList() : null;
-            return later is { Count: > 0 } ? string.Join("; ", later) : null;
-        }
-
-        /// <summary>
-        /// What must be decided by a person (rounds.txt): the round doesn't surely start the field anew, so a new object each
-        /// round could be a change.
-        /// </summary>
-        public bool Open(Field field) => Final(field).After is After.Untouched or After.Sometimes;
 
         // ---- one method ----
 

@@ -142,7 +142,7 @@ namespace CrewWorkPriorities
             public double alertUntil = double.NegativeInfinity;
             public bool alerted;
             public readonly HashSet<Character> reported = new HashSet<Character>();
-            public readonly double[] sideSaid = new double[8];
+            public readonly double[] sideSaid = Enumerable.Repeat(double.NegativeInfinity, 8).ToArray();
             public bool stationsCalled;
             public double nextBattleCall;
             public double calmSince = double.NaN;

@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
             public double undockedSince = double.NaN;
             public bool InCombat;
             public bool Docked;
-            public double RoundStart;
+            public double RoundStart = GameClock.Now;
             public bool AtOutpost;
             public bool AtHome;
             public bool Boarded;

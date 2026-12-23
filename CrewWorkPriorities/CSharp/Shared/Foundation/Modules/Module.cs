@@ -4,7 +4,7 @@ using System;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// One feature of CWP: the vanilla methods it patches, what it forgets between rounds and what it does every time
+    /// One feature of CWP: the vanilla methods it patches, what it does when a round starts and what it does every time
     /// a bot re-ranks its work. Each feature's class makes its own in Register(), App/ModuleList.cs puts them in order,
     /// and the plugin, the round start and the per-bot hook go through <see cref="Modules"/>.
     /// </summary>
@@ -12,7 +12,16 @@ namespace CrewWorkPriorities
     {
         public readonly string Name;
         public Action<Patcher> Patches;
+        /// <summary>
+        /// A round starts, on the crew's old state: takes back what that state put outside itself (a handler on a character, a
+        /// lease, a row in the shared settings) and keeps for the session what the next round needs of the last. Also when CWP is
+        /// unloaded. The state itself is set back by nobody: <see cref="Crews.NewRound"/> makes it anew.
+        /// </summary>
+        public Action Release;
+        /// <summary>A round starts: what is there once, whatever crews there are, starts over (the log's and the meter's counts, the engine, what is read from the prefabs). Also when CWP is unloaded.</summary>
         public Action Reset;
+        /// <summary>A round starts, on the crew's new state: what its first values can't do (a file read, the machines that live on without their runs).</summary>
+        public Action Begin;
         /// <summary>Called from <see cref="AIObjectiveManager.SortObjectives"/> per bot, in list order.</summary>
         public Action<AIObjectiveManager, Character> Tick;
         /// <summary>Its elements in priorities.xml, read by <see cref="Config.Load"/>.</summary>

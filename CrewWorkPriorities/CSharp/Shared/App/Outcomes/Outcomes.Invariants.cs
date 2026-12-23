@@ -13,8 +13,8 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Outcomes
     {
-        /// <summary>The monitors, in the order they run (built here: their constructors read nothing of another file).</summary>
-        private static List<InvariantMonitor> Monitors => Lasting.Monitors;
+        /// <summary>The monitors, in the order they run: new ones each round, so what they remember goes with them.</summary>
+        private static List<InvariantMonitor> Monitors => Mine.Monitors;
         /// <summary>This second's violations (scratch, reused).</summary>
         private static List<Violation> violations => Mine.violations;
         /// <summary>The round's violation keys per invariant ("I1" → keys).</summary>

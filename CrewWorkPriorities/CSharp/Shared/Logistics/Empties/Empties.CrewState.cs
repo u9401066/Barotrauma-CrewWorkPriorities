@@ -52,7 +52,7 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Item, string> scrapRefused = new Dictionary<Item, string>();
             public readonly Dictionary<Item, (double Until, string Why)> scrapHeld = new Dictionary<Item, (double, string)>();
             public double nextUpdate;
-            public double nextRun;
+            public double nextRun = GameClock.Now + FirstRun;
             public double nextStep;
             public bool wasDocked;
             public readonly Dictionary<Item, double> skip = new Dictionary<Item, double>();

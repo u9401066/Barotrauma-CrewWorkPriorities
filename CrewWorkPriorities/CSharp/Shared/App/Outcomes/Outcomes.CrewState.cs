@@ -68,15 +68,6 @@ namespace CrewWorkPriorities
             public double startedAt;
             public double nextTick;
             public int turn;
-        }
-
-        /// <summary>What the crew the mod acts for now keeps from round to round (<see cref="Crews"/>).</summary>
-        private static SessionState Lasting => System.Runtime.CompilerServices.Unsafe.As<SessionState>(Crews.Now[SessionState.Slot]);
-
-        /// <summary>One crew's, from load to unload.</summary>
-        private sealed class SessionState : ModuleState
-        {
-            public const int Slot = 123;
             public readonly List<InvariantMonitor> Monitors = new List<InvariantMonitor>
             {
                 new ClockOwnerMonitor(),

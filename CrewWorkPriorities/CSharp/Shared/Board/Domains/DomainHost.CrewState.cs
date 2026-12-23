@@ -14,8 +14,8 @@ namespace CrewWorkPriorities
         private sealed class CrewState : ModuleState
         {
             public const int Slot = 45;
-            public Stage[,] last = new Stage[0, Stages];
-            public int[,] strikes = new int[0, Stages];
+            public Stage[,] last = new Stage[domains.Count, Stages];
+            public int[,] strikes = new int[domains.Count, Stages];
             public double lastTick = double.NegativeInfinity;
         }
     }

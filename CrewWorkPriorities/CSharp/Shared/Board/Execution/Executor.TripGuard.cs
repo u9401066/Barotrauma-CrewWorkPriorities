@@ -238,7 +238,7 @@ namespace CrewWorkPriorities
             }
 
             /// <summary>When this round started and how long the last one ran (hours), for <see cref="PlaceFailuresBaseline"/>.</summary>
-            private static ref double roundStartedAt => ref Lasting.roundStartedAt;
+            private static ref double roundStartedAt => ref Mine.roundStartedAt;
             private static ref double lastRoundHours => ref Lasting.lastRoundHours;
             /// <summary>When the round last ended (NaN: not since it started), so the lobby's time is not the round's.</summary>
             private static ref double roundEndedAt => ref Mine.roundEndedAt;
@@ -262,7 +262,6 @@ namespace CrewWorkPriorities
                     lastRoundHours = (ended - roundStartedAt) / 3600.0;
                 }
                 roundEndedAt = double.NaN;
-                roundStartedAt = GameClock.Now;
                 roundSeen = true;
                 Refused = 0;
                 SilentReplaced = 0;

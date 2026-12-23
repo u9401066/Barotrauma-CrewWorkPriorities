@@ -18,8 +18,8 @@ namespace CrewWorkPriorities
             public const int Slot = 120;
             public bool pestsFight;
             public bool othersFight;
-            public double fightAt;
-            public double pestAt;
+            public double fightAt = double.NegativeInfinity;
+            public double pestAt = double.NegativeInfinity;
             public readonly List<Item> tools = new List<Item>();
             public readonly List<Item> blasts = new List<Item>();
             public readonly List<Item> found = new List<Item>();

@@ -14,8 +14,10 @@ namespace CwpCrews
     ///   start old.dll converted.dll reference-folder…    every field's first value in the old build beside the new one's, whether it
     ///       is a static field or stands in a crew's object, in either; a second crew is made too, and must share no list, table or
     ///       object with the first but the few that never change (Harmless).
-    ///   dirty build.dll resets.tsv reference-folder…     the other way to ask what "resets" proves from the source: every value
-    ///       of the crew's state is spoiled, the modules' Reset is run, and what the proof calls set back must be at its first value.
+    ///   dirty build.dll rounds.tsv reference-folder…     asks the build what "rounds" says from the source: every value of the crew's
+    ///       state is spoiled, Modules.NewRound is run, as LuaCs's "roundStart" does, and then every field of a CrewState must be a
+    ///       fresh object's, and not the old one's list or table, and every field of a SessionState what it was; but for those the
+    ///       modules' own steps change, which are named.
     /// </summary>
     internal static class Start
     {
@@ -31,12 +33,21 @@ namespace CwpCrews
         private sealed class Build
         {
             public readonly Assembly Mod;
-            public readonly Array Now;
 
-            public Build(string name, string file, string[] folders)
+            public Build(string name, string file, string[] folders) => Mod = new Beside(name, folders).LoadFromAssemblyPath(Path.GetFullPath(file));
+
+            /// <summary>The crew's objects, asked anew each time: a new round exchanges them.</summary>
+            public Array Now
             {
-                Mod = new Beside(name, folders).LoadFromAssemblyPath(Path.GetFullPath(file));
-                Now = (Array)Mod.GetType("CrewWorkPriorities.Crews")?.GetField("Now", Any).GetValue(null);
+                get => (Array)Mod.GetType("CrewWorkPriorities.Crews")?.GetField("Now", Any).GetValue(null);
+                set => Mod.GetType("CrewWorkPriorities.Crews").GetField("Now", Any).SetValue(null, value);
+            }
+
+            /// <summary>Runs one of the mod's own static methods; null, or why it threw.</summary>
+            public string Run(string type, string method)
+            {
+                Quietly(() => Mod.GetType("CrewWorkPriorities." + type).GetMethod(method, Any).Invoke(null, null), out string why);
+                return why;
             }
 
             /// <summary>Every field of the mod's classes that has a value when the mod is loaded: the static ones, and a crew's.</summary>
@@ -70,6 +81,7 @@ namespace CwpCrews
         {
             public Type Owner;
             public FieldInfo Field;
+            public bool Round => In?.GetType().Name == "CrewState";
             /// <summary>The crew's object it stands in (null: static).</summary>
             public object In;
             public string Name => Field.Name[0] == '<' ? Field.Name.Substring(1, Field.Name.IndexOf('>') - 1) : Field.Name;
@@ -106,48 +118,66 @@ namespace CwpCrews
         public static int Dirty(string[] args)
         {
             var folders = args.Skip(2).ToArray();
-            var fresh = new Build("fresh", args[0], folders);
-            var used = new Build("used", args[0], folders);
-            // No campaign's file is looked for while testing; the resets write none.
-            Quietly(() => used.Of("Config", "Testing").Value = true, out _);
-            // The mod's own start: which modules there are, what the layers hand each other.
-            Quietly(() => used.Mod.GetType("CrewWorkPriorities.Wiring").GetMethod("Connect", Any).Invoke(null, null), out string wiring);
-            var spoiled = new Dictionary<string, (Place Now, Place Then, string Again)>();
-            var left = new List<string>();
-            foreach (var row in File.ReadLines(args[1]).Skip(1).Select(l => l.Split('\t')).Where(r => r[1] == "first"))
+            Build fresh = new Build("fresh", args[0], folders), used = new Build("used", args[0], folders);
+            foreach (var build in new[] { fresh, used })
             {
-                int dot = row[0].LastIndexOf('.');
-                Place now = used.Of(row[0].Substring(0, dot), row[0].Substring(dot + 1)), then = fresh.Of(row[0].Substring(0, dot), row[0].Substring(dot + 1));
-                string why = "it isn't in the build";
-                // Spoiled only counts when it shows.
-                if (now != null && then != null && Quietly(() => Spoil(now), out why) && Text(now.Value) != Text(then.Value)) { spoiled[row[0]] = (now, then, row[7]); }
-                else { left.Add($"{row[0]}: {why?.Trim() ?? "another value doesn't show"}"); }
+                // No campaign's file is looked for while testing; a round's start writes none.
+                build.Of("Config", "Testing").Value = true;
+                // The mod's own start: which modules there are, what the layers hand each other.
+                if (build.Run("Wiring", "Connect") is string wiring) { Console.WriteLine("Wiring.Connect threw: " + wiring); }
             }
-            int ran = 0;
+            // Made as while the mod loads, when there is no crew yet: a first value that asks for one can't be worked out.
+            fresh.Now = null;
+            fresh.Now = (Array)fresh.Mod.GetType("CrewWorkPriorities.Crews").GetMethod("Make", Any).Invoke(null, null);
+
+            var steps = File.ReadLines(args[1]).Skip(1).Select(l => l.Split('\t')).ToDictionary(r => r[0], r => (After: r[2], By: r[5], What: r[6]));
+            var before = new Dictionary<string, (Place At, object Was, string Text)>();
+            var left = new List<string>();
+            var not = new List<string>();
+            int spoiled = 0;
+            foreach (var place in used.Places().Where(p => p.In != null).ToList())
+            {
+                if (fresh.Of(fresh.Mod.GetType(place.Owner.FullName), place.Name) is not Place { In: not null } first) { not.Add($"{place.Key} can't be made without a crew"); continue; }
+                if (!steps.TryGetValue(place.Key, out var step)) { left.Add($"{place.Key}: not in the table"); continue; }
+                // What the steps work on is left as it is: they could do nothing with what isn't one of its kind.
+                string why = null;
+                if (step.After != "changed" && Quietly(() => Spoil(place), out why) && Text(place.Value) != Text(first.Value)) { spoiled++; }
+                else if (step.After != "changed") { left.Add($"{place.Key}: {why?.Trim() ?? "another value doesn't show"}"); }
+                before[place.Key] = (place, place.Value, Text(place.Value));
+            }
+            string start = used.Run("Modules", "NewRound");
+
+            int made = 0, begun = 0, kept = 0, changed = 0;
+            foreach (var (key, (old, was, text)) in before)
+            {
+                Place now = used.Of(used.Mod.GetType(old.Owner.FullName), old.Name), first = fresh.Of(fresh.Mod.GetType(old.Owner.FullName), old.Name);
+                string a = Text(now.Value), step = steps[key].After;
+                bool same = ReferenceEquals(was, now.Value) && was != null && was is not string && !old.Field.FieldType.IsValueType && was is not Array { Length: 0 };
+                if (old.Round)
+                {
+                    if (ReferenceEquals(old.In, now.In) || same && !Harmless.ContainsKey(key)) { not.Add($"{key}: still the last round's object"); }
+                    else if (a == Text(first.Value)) { made++; }
+                    else if (step == "begun") { begun++; Console.WriteLine($"put in by a Begin  {key}: {steps[key].What} ({steps[key].By})"); }
+                    else { not.Add($"{key}: first {Text(first.Value)} / when the round has started {a}"); }
+                }
+                else if (!ReferenceEquals(old.In, now.In)) { not.Add($"{key}: the session's object was exchanged"); }
+                else if (a == text && (same || was == null || old.Field.FieldType.IsValueType || was is string or Array)) { kept++; }
+                else if (step == "changed") { changed++; Console.WriteLine($"changed by a step  {key}: {steps[key].What} ({steps[key].By})"); }
+                else { not.Add($"{key}: was {text} / when the round has started {a}"); }
+            }
             var threw = new List<string>();
             foreach (var module in (IEnumerable)used.Mod.GetType("CrewWorkPriorities.Modules").GetProperty("All", Any).GetValue(null))
             {
-                var reset = (Delegate)module.GetType().GetField("Reset", Any).GetValue(module);
-                if (reset == null) { continue; }
-                ran++;
-                if (!Quietly(() => reset.DynamicInvoke(), out string why)) { threw.Add($"{module.GetType().GetField("Name", Any).GetValue(module)}: {why}"); }
-            }
-            int back = 0, again = 0;
-            var not = new List<string>();
-            foreach (var (name, (now, then, set)) in spoiled)
-            {
-                string a = Text(then.Value), b = Text(now.Value);
-                if (a == b) { back++; }
-                else if (set.Length > 0) { again++; Console.WriteLine($"set again by the resets  {name}: {set}"); }
-                else { not.Add($"{name}: first {a} / after the resets {b}"); }
+                object Of(string field) => module.GetType().GetField(field, Any).GetValue(module);
+                if ((int)Of("Errors") > 0) { threw.Add($"{Of("Name")}: {Of("LastError")}"); }
             }
             foreach (var l in left.Take(40)) { Console.WriteLine("couldn't be spoiled  " + l); }
-            foreach (var t in threw) { Console.WriteLine("a reset threw (what it had set back until then counts)  " + t); }
-            foreach (var n in not) { Console.WriteLine("not set back  " + n); }
-            if (wiring != null) { Console.WriteLine("Wiring.Connect threw: " + wiring); }
-            Console.WriteLine($"DIRTY spoiled={spoiled.Count} (couldn't be: {left.Count}) in a crew's objects={spoiled.Values.Count(s => s.Now.In != null)} resets run={ran} threw={threw.Count} set back={back} and set again={again} not={not.Count}");
+            foreach (var t in threw) { Console.WriteLine("a step threw (outside the game, on spoiled values)  " + t); }
+            foreach (var n in not) { Console.WriteLine("not as a new round has it  " + n); }
+            if (start != null) { Console.WriteLine("Modules.NewRound threw: " + start); }
+            Console.WriteLine($"DIRTY spoiled={spoiled} (couldn't be: {left.Count}) new={made} begun={begun} session kept={kept} changed={changed} steps threw={threw.Count} not={not.Count}");
             // A check that looked at next to nothing is no check.
-            if (ran == 0 || spoiled.Count == 0 || left.Count * 50 > spoiled.Count) { Console.WriteLine("DIRTY too little of it could be asked: this shows nothing"); return 1; }
+            if (start != null || made == 0 || kept == 0 || left.Count * 50 > spoiled) { Console.WriteLine("DIRTY too little of it could be asked: this shows nothing"); return 1; }
             return not.Count == 0 ? 0 : 1;
         }
 
@@ -170,6 +200,7 @@ namespace CwpCrews
             if (value is Array array)
             {
                 if (array.Length == 0) { throw new InvalidOperationException("an empty array"); }
+                if (array.Rank > 1) { array.SetValue(Other(array.GetType().GetElementType(), array.GetValue(new int[array.Rank])), new int[array.Rank]); return; }
                 for (int i = 0; i < array.Length; i++)
                 {
                     if (array.GetValue(i) is ICollection list) { Fill(list); } else { array.SetValue(Other(array.GetType().GetElementType(), array.GetValue(i)), i); }
@@ -179,11 +210,15 @@ namespace CwpCrews
             else { place.Value = Other(place.Field.FieldType, value); }
         }
 
-        /// <summary>One thing more in a list or table.</summary>
+        /// <summary>One thing more in a list or table; an object of the mod's own gets another number, or its first list one thing more.</summary>
         private static void Fill(object list)
         {
-            var add = list.GetType().GetMethods().Where(m => m.Name is "Add" or "Enqueue" or "Push" or "Append" && m.GetParameters().Length is 1 or 2).OrderBy(m => m.GetParameters().Length).First(m => m.Name != "Append" || m.GetParameters()[0].ParameterType == typeof(string));
-            add.Invoke(list, add.GetParameters().Select(p => Other(p.ParameterType, null)).ToArray());
+            var add = list.GetType().GetMethods().Where(m => m.Name is "Add" or "Enqueue" or "Push" or "Append" or "AddLast" && m.GetParameters().Length is 1 or 2 && !m.GetParameters()[0].ParameterType.Name.StartsWith("LinkedListNode"))
+                .OrderBy(m => m.GetParameters().Length).FirstOrDefault(m => m.Name != "Append" || m.GetParameters()[0].ParameterType == typeof(string));
+            if (add != null && list is IEnumerable or System.Text.StringBuilder) { add.Invoke(list, add.GetParameters().Select(p => Other(p.ParameterType, null)).ToArray()); return; }
+            var fields = list.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            if (fields.FirstOrDefault(f => f.FieldType.IsPrimitive) is FieldInfo number) { number.SetValue(list, Other(number.FieldType, number.GetValue(list))); }
+            else { Fill(fields.First(f => typeof(IEnumerable).IsAssignableFrom(f.FieldType) && f.FieldType != typeof(string)).GetValue(list)); }
         }
 
         /// <summary>A value that isn't the one given.</summary>

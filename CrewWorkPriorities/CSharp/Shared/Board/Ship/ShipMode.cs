@@ -136,14 +136,15 @@ namespace CrewWorkPriorities
             NeedsHands = ShipModeRules.NeedsHands(Mode, s);
             Calm = ShipModeRules.Calm(Mode, s);
             Quiet = ShipModeRules.Quiet(Mode, s);
-            FillGates(Mode, s);
+            GatesOf(Mode, s, gates);
             Compare(s);
         }
 
         /// <summary>2.22.10 (C0, §3.6): every gate's answer for this mode and these signals (a loop over a fixed array, no allocation).</summary>
-        private static void FillGates(ShipModeState mode, in ShipSignals s)
+        private static bool[] GatesOf(ShipModeState mode, in ShipSignals s, bool[] into)
         {
-            for (int i = 0; i < gates.Length; i++) { gates[i] = ShipModeRules.Gate((ShipGate)i, mode, s); }
+            for (int i = 0; i < into.Length; i++) { into[i] = ShipModeRules.Gate((ShipGate)i, mode, s); }
+            return into;
         }
 
         /// <summary>The journal's reason of a change: the event and what holds it ("Engaged：敵船交戰中"); null without an event.</summary>
@@ -210,7 +211,6 @@ namespace CrewWorkPriorities
             disagreeing = 0;
             Disagreements = Changes = 0;
             Array.Clear(seconds, 0, seconds.Length);
-            FillGates(ShipModeState.Cruising, quietShip);
             machine?.End(Key);
         }
     }

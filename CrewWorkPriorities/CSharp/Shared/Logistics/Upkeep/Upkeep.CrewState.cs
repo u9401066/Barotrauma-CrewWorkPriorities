@@ -45,7 +45,7 @@ namespace CrewWorkPriorities
             public Walk walk;
             public readonly Dictionary<Character, double> lastWalked = new Dictionary<Character, double>();
             public readonly HashSet<Hull> walkable = new HashSet<Hull>();
-            public double lastRoundStart;
+            public double lastRoundStart = GameClock.Now;
             public int rounds;
             public int roomsSeen;
             public int roundFinds;
@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
             public readonly BoardJobs.JobCache<RestockCarry> restockJobs = new BoardJobs.JobCache<RestockCarry>();
             public RestockCarry restockWant;
             public double nextStep;
-            public double lastStep;
+            public double lastStep = GameClock.Now;
             public readonly HashSet<Hull> seenRooms = new HashSet<Hull>();
             public bool wasDocked;
         }

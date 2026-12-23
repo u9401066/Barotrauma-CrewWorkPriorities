@@ -12,8 +12,8 @@ namespace CwpCrews
 {
     /// <summary>
     /// convert compile.rsp tools/crews Shared-folder [Class | Area/ …]: moves the crew's fields of the named classes or areas
-    /// (none named: of all; inspect.ps1 asks for "all") out of the static fields into objects, one per class and crew, in Class.CrewState.cs: CrewState, made
-    /// anew each round, and SessionState for what rounds.txt keeps for the session. Where a field was declared a property of the
+    /// (none named: of all; inspect.ps1 asks for "all") out of the static fields into objects, one per class and crew, in Class.CrewState.cs: CrewState, new
+    /// each round, and SessionState for what rounds.txt keeps for the session. Where a field was declared a property of the
     /// same name stays ("static ref double next => ref Mine.next;"), so no use of it changes. Comments, order and everything
     /// else stay as they are; what can't be converted is left alone and said. The Shared folder is changed in place.
     ///

@@ -22,8 +22,8 @@ param([Parameter(Position = 0)][string]$Command = 'check', [switch]$NoBuild, [sw
 #                           above has its CREWS line: static fields that hold a crew's state may only become fewer (-Since <revision>
 #                           names the new ones against that revision; the hook gives it). Commands:
 #       fields              work\crews\fields.tsv: every static field, whose it is and why
-#       resets              work\crews\resets.tsv, lines.tsv: what the round's resets do, field by field and line by line; then the
-#                           same asked of the build (every value spoiled, the resets run, the first values compared)
+#       rounds              work\crews\rounds.tsv, lines.tsv: what a round's start makes of every crew's field, and what each step does; then the
+#                           same asked of the build (every value spoiled, a new round started, every field compared with a fresh one)
 #       convert Class | Area/ ... | all   moves a crew's fields into its CrewState and SessionState, builds both sides and proves
 #                           that nothing else changed. In place: the source must be committed or staged first, and "all" must be said.
 #       prove               the proof again (after a change by hand), against the builds of before the last convert that moved something
@@ -136,15 +136,15 @@ if ($Command -eq 'crews') {
     $what = if ($Rest.Count -gt 0) { $Rest[0] } else { '' }
     [string[]]$more = @($Rest | Select-Object -Skip 1)
     $rsp = Join-Path $Work 'csc_luacs_DedicatedServer.rsp'
-    if ($what -in 'fields', 'resets', 'cost', 'lookups' -and -not $NoBuild) { Invoke-Build 'DedicatedServer' }
+    if ($what -in 'fields', 'rounds', 'cost', 'lookups' -and -not $NoBuild) { Invoke-Build 'DedicatedServer' }
     switch ($what) {
         'fields' { & dotnet $crewsExe fields $rsp $crewsProject (Join-Path $crewsOut 'fields.tsv'); exit $LASTEXITCODE }
         'cost' { & dotnet $crewsExe cost $rsp $crewsProject (Join-Path $crewsOut 'patches.tsv'); exit $LASTEXITCODE }
         'lookups' { & dotnet $crewsExe lookups $rsp (Join-Path $PSScriptRoot 'hotpaths.txt'); exit $LASTEXITCODE }
-        'resets' {
-            & dotnet $crewsExe resets $rsp $crewsProject $crewsOut
+        'rounds' {
+            & dotnet $crewsExe rounds $rsp $crewsProject $crewsOut
             if ($LASTEXITCODE -ne 0) { exit 1 }
-            & dotnet --roll-forward LatestMajor $crewsExe dirty (Join-Path $Work 'cwp_luacs_DedicatedServer.dll') (Join-Path $crewsOut 'resets.tsv') (Join-Path $Work 'pub') (Join-Path $LuaCsWorkshop 'Windows\Server') $Game
+            & dotnet --roll-forward LatestMajor $crewsExe dirty (Join-Path $Work 'cwp_luacs_DedicatedServer.dll') (Join-Path $crewsOut 'rounds.tsv') (Join-Path $Work 'pub') (Join-Path $LuaCsWorkshop 'Windows\Server') $Game
             exit $LASTEXITCODE
         }
         'convert' {
@@ -180,7 +180,7 @@ if ($Command -eq 'crews') {
             Test-CrewsConversion
             exit $script:proved
         }
-        default { 'crews fields | resets | convert Class | Area/ ... | all | prove | cost | lookups'; exit 2 }
+        default { 'crews fields | rounds | convert Class | Area/ ... | all | prove | cost | lookups'; exit 2 }
     }
 }
 # 2.22.10 (C0): deadcode compiles the server's and the client's builds (the rsp files build.ps1 writes).
