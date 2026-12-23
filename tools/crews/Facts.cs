@@ -57,10 +57,10 @@ namespace CwpCrews
 
     /// <summary>
     /// Every static field with every place that touches it, and the call graph between the mod's methods. A field convert has
-    /// moved into a CrewState or SessionState is found through the property it left behind, so every command gives the same
-    /// answer before and after a conversion.
+    /// moved into a CrewState or SessionState is found through the property it left behind (and past it, in code that asks the
+    /// object itself), so every command gives the same answer before and after a conversion.
     /// </summary>
-    internal sealed class Facts
+    internal sealed partial class Facts
     {
         public readonly Source Source;
         public readonly Dictionary<ISymbol, Field> Fields = new Dictionary<ISymbol, Field>(SymbolEqualityComparer.Default);
@@ -72,13 +72,18 @@ namespace CwpCrews
         /// <summary>The places that name one of the mod's own properties.</summary>
         private readonly Dictionary<IPropertySymbol, List<SyntaxNode>> asked = new Dictionary<IPropertySymbol, List<SyntaxNode>>(SymbolEqualityComparer.Default);
         public IEnumerable<SyntaxNode> UsesOf(IPropertySymbol property) => asked.TryGetValue(property.OriginalDefinition, out var list) ? list : Enumerable.Empty<SyntaxNode>();
+        /// <summary>The same for its methods (called or handed on).</summary>
+        private readonly Dictionary<IMethodSymbol, List<SimpleNameSyntax>> methods = new Dictionary<IMethodSymbol, List<SimpleNameSyntax>>(SymbolEqualityComparer.Default);
+        public IEnumerable<SimpleNameSyntax> UsesOf(IMethodSymbol method) => methods.TryGetValue(method.OriginalDefinition, out var list) ? list : Enumerable.Empty<SimpleNameSyntax>();
+        /// <summary>The same for the fields of the mod's objects.</summary>
+        private readonly Dictionary<IFieldSymbol, List<SimpleNameSyntax>> held = new Dictionary<IFieldSymbol, List<SimpleNameSyntax>>(SymbolEqualityComparer.Default);
+        public IEnumerable<SimpleNameSyntax> UsesOf(IFieldSymbol field) => held.TryGetValue(field.OriginalDefinition, out var list) ? list : Enumerable.Empty<SimpleNameSyntax>();
+        /// <summary>A moved field asked for past its property ("var s = Mine; … s.next").</summary>
+        private readonly Dictionary<ISymbol, Field> past = new Dictionary<ISymbol, Field>(SymbolEqualityComparer.Default);
         public readonly Dictionary<IPropertySymbol, int> PropertySites = new Dictionary<IPropertySymbol, int>(SymbolEqualityComparer.Default);
         public readonly HashSet<IMethodSymbol> Resets = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
         public readonly HashSet<IMethodSymbol> Loads = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
         public readonly HashSet<IMethodSymbol> Wires = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
-        private static readonly HashSet<string> KeyCalls = new HashSet<string> { "TryGetValue", "ContainsKey", "Contains", "GetValueOrDefault", "GetOrCreateValue", "GetValue", "TryAdd", "AddOrUpdate" };
-        private static readonly HashSet<string> KeyChanges = new HashSet<string> { "Add", "Remove", "TryAdd", "GetOrCreateValue", "GetValue", "AddOrUpdate", "UnionWith", "ExceptWith" };
-        private static readonly HashSet<string> ListChanges = new HashSet<string> { "Add", "AddRange", "Insert", "Remove", "RemoveAt", "RemoveAll", "RemoveRange", "RemoveWhere", "Sort", "Reverse", "Enqueue", "Dequeue", "Push", "Pop", "Clear", "UnionWith", "ExceptWith", "IntersectWith", "Append", "AppendLine", "Set", "SetAll", "TrimExcess", "Fill" };
 
         public Facts(Source source)
         {
@@ -89,7 +94,9 @@ namespace CwpCrews
                 foreach (var symbol in type.GetMembers().OfType<IFieldSymbol>())
                 {
                     if (symbol.IsConst || type.TypeKind == TypeKind.Enum || symbol.IsStatic == (state != null)) { continue; }
-                    ISymbol seen = state != null ? type.ContainingType.GetMembers(symbol.Name).OfType<IPropertySymbol>().FirstOrDefault() : symbol.AssociatedSymbol ?? symbol;
+                    // A moved field is found through its property; one written into the state by hand may have none.
+                    ISymbol facade = state != null ? type.ContainingType.GetMembers(symbol.Name).OfType<IPropertySymbol>().FirstOrDefault() : null;
+                    ISymbol seen = facade ?? symbol.AssociatedSymbol ?? symbol;
                     var where = seen?.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax();
                     if (where == null) { continue; }
                     var field = new Field { Symbol = symbol, Seen = seen, Outer = Source.Outer(symbol), State = state ?? "" };
@@ -99,6 +106,7 @@ namespace CwpCrews
                     if (state != null) { where = symbol.DeclaringSyntaxReferences[0].GetSyntax(); }
                     field.Initializer = where is VariableDeclaratorSyntax v ? v.Initializer?.Value : where is PropertyDeclarationSyntax p ? p.Initializer?.Value : null;
                     Fields[seen] = field;
+                    if (facade != null) { past[symbol] = field; }
                 }
             }
             names = new HashSet<string>(Fields.Keys.Select(k => k.Name));
@@ -115,11 +123,22 @@ namespace CwpCrews
                     if (!asked.TryGetValue(p, out var list)) { asked[p] = list = new List<SyntaxNode>(); }
                     list.Add(at);
                 }
+                foreach (var (m, at) in part.Named)
+                {
+                    if (!methods.TryGetValue(m, out var list)) { methods[m] = list = new List<SimpleNameSyntax>(); }
+                    list.Add(at);
+                }
+                foreach (var (f, at) in part.Held)
+                {
+                    if (!held.TryGetValue(f, out var list)) { held[f] = list = new List<SimpleNameSyntax>(); }
+                    list.Add(at);
+                }
                 Resets.UnionWith(part.Resets);
                 Loads.UnionWith(part.Loads);
                 inResetLambda.UnionWith(part.InResetLambda);
                 Modules.AddRange(part.Modules);
             }
+            var named = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
             foreach (var type in source.Types())
             {
                 foreach (var method in type.GetMembers().OfType<IMethodSymbol>())
@@ -128,8 +147,8 @@ namespace CwpCrews
                     if (method.IsStatic && method.Parameters.Length == 0 && method.ReturnsVoid && (method.Name.StartsWith("Reset") || method.Name.StartsWith("NewRound") || method.Name == "RoundStarted")) { Resets.Add(method); }
                     if (method.Parameters.Any(p => p.Type.Name is "SectionReader")) { Loads.Add(method); }
                     // The settings' edit path writes them too.
-                    if (method.MethodKind == MethodKind.StaticConstructor) { Wires.Add(method); }
-                    if (method.Name is "Connect" or "Register" or "Use" or "Bind" or "BindSettings" or "Initialize" || type.Name is "Wiring" or "BoardKinds" or "RosterClaims" or "DomainList") { Wires.Add(method); }
+                    if (method.MethodKind == MethodKind.StaticConstructor || type.Name is "Wiring" or "BoardKinds" or "RosterClaims" or "DomainList" or "ModuleList" or "CrewWorkPrioritiesPlugin") { Wires.Add(method); }
+                    else if (method.Name is "Connect" or "Use" or "Bind" or "BindSettings" or "Initialize" || method.Name.StartsWith("Register")) { named.Add(method); }
                 }
             }
             // "if (level is not the one I counted for) { forget; }": a round reset made in place.
@@ -143,6 +162,10 @@ namespace CwpCrews
             }
             Spread(Resets, m => m.Name.StartsWith("Reset") || m.Name.StartsWith("Clear") || m.Name.StartsWith("Forget") || m.Name.StartsWith("NewRound") || m.Name.StartsWith("RoundStart"), 6);
             Spread(Loads, m => m.Name.StartsWith("Load") || m.Name.StartsWith("Read") || m.Name.StartsWith("Parse") || m.Name.StartsWith("Apply"), 4);
+            // By its name start-up's; but "Register(bot, key)" that is called while playing is not.
+            bool AtStart(IMethodSymbol m) => m == null || named.Contains(m) || Wires.Contains(m) || Resets.Contains(m) || Loads.Contains(m);
+            while (Calls.Where(c => !AtStart(c.Key)).SelectMany(c => c.Value).Where(named.Contains).ToList() is { Count: > 0 } played) { named.ExceptWith(played); }
+            Wires.UnionWith(named);
         }
 
         /// <summary>"CrewState" or "SessionState" when convert made this class, null for any other.</summary>
@@ -189,6 +212,8 @@ namespace CwpCrews
             public readonly List<(IMethodSymbol, IMethodSymbol)> Calls = new List<(IMethodSymbol, IMethodSymbol)>();
             public readonly List<IMethodSymbol> Invoked = new List<IMethodSymbol>(), Handed = new List<IMethodSymbol>(), Resets = new List<IMethodSymbol>(), Loads = new List<IMethodSymbol>();
             public readonly List<(IPropertySymbol, SyntaxNode)> Asked = new List<(IPropertySymbol, SyntaxNode)>();
+            public readonly List<(IMethodSymbol, SimpleNameSyntax)> Named = new List<(IMethodSymbol, SimpleNameSyntax)>();
+            public readonly List<(IFieldSymbol, SimpleNameSyntax)> Held = new List<(IFieldSymbol, SimpleNameSyntax)>();
             public readonly List<SyntaxNode> InResetLambda = new List<SyntaxNode>();
             public readonly List<BaseObjectCreationExpressionSyntax> Modules = new List<BaseObjectCreationExpressionSyntax>();
             private readonly Source source;
@@ -205,8 +230,10 @@ namespace CwpCrews
                         if (facts.names.Contains(name.Identifier.ValueText))
                         {
                             var symbol = model.GetSymbolInfo(name).Symbol;
-                            if (symbol is IFieldSymbol or IPropertySymbol or IEventSymbol && facts.Fields.TryGetValue(symbol.OriginalDefinition, out var field) && !InNameof(name))
+                            if (symbol is IFieldSymbol or IPropertySymbol or IEventSymbol && (facts.Fields.TryGetValue(symbol.OriginalDefinition, out var field) || facts.past.TryGetValue(symbol.OriginalDefinition, out field)) && !InNameof(name))
                             {
+                                // Its own property ("=> ref Mine.x") is no use of it.
+                                if (facts.past.ContainsKey(symbol.OriginalDefinition) && field.Seen.DeclaringSyntaxReferences.Any(r => r.SyntaxTree == tree && r.Span.Contains(name.Span))) { continue; }
                                 References.Add((field, new Reference { Method = MethodOf(model, name), Use = UseOf(name, field), Node = name, Dev = dev && field.Area != "Dev" }));
                                 continue;
                             }
@@ -273,6 +300,7 @@ namespace CwpCrews
                     if (property.SetMethod != null) { Call(from, property.SetMethod); }
                     return;
                 }
+                if (symbol is IFieldSymbol { IsStatic: false } own && source.Ours(own)) { Held.Add(((IFieldSymbol)own.OriginalDefinition, name)); return; }
                 if (symbol is not IMethodSymbol method || !source.Ours(method)) { return; }
                 method = (method.ReducedFrom ?? method).OriginalDefinition;
                 var caller = MethodOf(model, name);
@@ -280,6 +308,7 @@ namespace CwpCrews
                 SyntaxNode at = name.Parent is MemberAccessExpressionSyntax m && m.Name == name ? m : name.Parent is MemberBindingExpressionSyntax b ? b : name;
                 bool invoked = at.Parent is InvocationExpressionSyntax i && i.Expression == at;
                 (invoked ? Invoked : Handed).Add(method);
+                Named.Add((method, name));
             }
         }
 
@@ -301,88 +330,5 @@ namespace CwpCrews
             }
             return null;
         }
-
-        private static Use UseOf(SimpleNameSyntax name, Field field)
-        {
-            ExpressionSyntax at = name;
-            while (at.Parent is MemberAccessExpressionSyntax up && up.Name == at || at.Parent is ParenthesizedExpressionSyntax || at.Parent is PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression })
-            {
-                at = (ExpressionSyntax)at.Parent;
-            }
-            bool table = IsTable(field.Type);
-            switch (at.Parent)
-            {
-                case AssignmentExpressionSyntax a when a.Left == at: return a.IsKind(SyntaxKind.SimpleAssignmentExpression) ? Use.Write : Use.Update | Use.Write | Use.Read;
-                case PostfixUnaryExpressionSyntax: return Use.Update | Use.Write | Use.Read;
-                case PrefixUnaryExpressionSyntax p when p.IsKind(SyntaxKind.PreIncrementExpression) || p.IsKind(SyntaxKind.PreDecrementExpression): return Use.Update | Use.Write | Use.Read;
-                case ArgumentSyntax { RefKindKeyword: { RawKind: not 0 } } r when !r.RefKindKeyword.IsKind(SyntaxKind.InKeyword): return Use.Ref | Use.Write | Use.Read;
-                case ArgumentSyntax { Parent: TupleExpressionSyntax { Parent: AssignmentExpressionSyntax t } tuple } when t.Left == tuple: return Use.Write;
-                case ElementAccessExpressionSyntax e when e.Expression == at:
-                    bool set = e.Parent is AssignmentExpressionSyntax ea && ea.Left == e || e.Parent is PostfixUnaryExpressionSyntax || e.Parent is PrefixUnaryExpressionSyntax || e.Parent is ArgumentSyntax { RefKindKeyword: { RawKind: not 0 } };
-                    // A struct or an object in the array changed in place.
-                    bool deep = e.Parent is MemberAccessExpressionSyntax em && em.Parent is AssignmentExpressionSyntax da && da.Left == em;
-                    return Use.ByKey | (set || (deep && field.Type is IArrayTypeSymbol) ? Use.Mutate : Use.Read);
-                case ForEachStatementSyntax f when f.Expression == at: return Prunes(f, name) ? Use.Prune : Use.Whole;
-                case MemberAccessExpressionSyntax m when m.Expression == at: return MemberUse(m.Name.Identifier.ValueText, m, table, field, name);
-                case ConditionalAccessExpressionSyntax c when c.Expression == at:
-                    var binding = c.WhenNotNull.DescendantNodesAndSelf().OfType<MemberBindingExpressionSyntax>().FirstOrDefault();
-                    return binding != null ? MemberUse(binding.Name.Identifier.ValueText, binding, table, field, name) : Use.Read;
-            }
-            // Array.Clear(x, …), Array.Fill(x, …): emptied.
-            if (at.Parent is ArgumentSyntax { Parent: { Parent: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax array } call } } given && IsArrayClass(array.Expression))
-            {
-                if (array.Name.Identifier.ValueText is "Clear" or "Fill" && call.ArgumentList.Arguments[0] == given) { return Use.Mutate | Use.Clear; }
-                if (array.Name.Identifier.ValueText is "Sort" or "Copy" or "Resize") { return Use.Mutate; }
-            }
-            if (field.Type.IsValueType || field.Type.SpecialType == SpecialType.System_String || field.Type.TypeKind == TypeKind.Delegate) { return Use.Read; }
-            // null tests don't hand the object on.
-            if (at.Parent is BinaryExpressionSyntax or IsPatternExpressionSyntax) { return Use.Read; }
-            return IsCollection(field.Type) ? Use.Escape : Use.Read;
-        }
-
-        /// <summary>"Array" or "System.Array".</summary>
-        internal static bool IsArrayClass(ExpressionSyntax e) => e.ToString() is "Array" or "System.Array";
-
-        private static Use MemberUse(string member, ExpressionSyntax access, bool table, Field field, SyntaxNode name)
-        {
-            if (!IsCollection(field.Type))
-            {
-                // x.Y = …: the object the field holds is changed in place.
-                return access.Parent is AssignmentExpressionSyntax a && a.Left == access || access.Parent is PostfixUnaryExpressionSyntax ? Use.Mutate | Use.Read : Use.Read;
-            }
-            if (member == "Clear") { return Use.Mutate | Use.Clear; }
-            if (member is "RemoveAll" or "RemoveWhere") { return Use.Mutate | Use.Prune; }
-            // if (x.Count > 200) { x.Clear(); }: a cap, not an answer.
-            if (member == "Count" && access.Parent is BinaryExpressionSyntax { Right: LiteralExpressionSyntax cap } && int.TryParse(cap.Token.ValueText, out int limit) && limit >= 32) { return Use.Prune; }
-            if (table)
-            {
-                if (KeyChanges.Contains(member)) { return Use.ByKey | Use.Mutate; }
-                if (KeyCalls.Contains(member)) { return Use.ByKey | Use.Read; }
-                // x.Keys.Where(…).ToList().ForEach(k => x.Remove(k)): the same.
-                if (access.Ancestors().OfType<InvocationExpressionSyntax>().Any(i => i.Expression is MemberAccessExpressionSyntax { Name: { Identifier: { ValueText: "ForEach" } } } && i.ArgumentList.ToString().Contains(((SimpleNameSyntax)name).Identifier.ValueText + ".Remove("))) { return Use.Prune; }
-                // foreach (var dead in x.Keys.Where(…).ToList()) { x.Remove(dead); }
-                var loop = access.Ancestors().OfType<ForEachStatementSyntax>().FirstOrDefault(f => f.Expression.Span.Contains(access.Span));
-                if (loop != null && Prunes(loop, name)) { return Use.Prune; }
-                return Use.Whole;
-            }
-            if (ListChanges.Contains(member)) { return Use.Mutate; }
-            return Use.Whole;
-        }
-
-        /// <summary>The loop's body only throws entries of the same collection out (and frees what hung on them).</summary>
-        private static bool Prunes(ForEachStatementSyntax loop, SyntaxNode name)
-        {
-            var body = loop.Statement is BlockSyntax b ? b.Statements.ToList() : new List<StatementSyntax> { loop.Statement };
-            return body.Count <= 3 && body.Any(s => s.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>().Any(i =>
-                i.Expression is MemberAccessExpressionSyntax { Name: { Identifier: { ValueText: "Remove" } } } m && m.Expression.ToString().EndsWith(((SimpleNameSyntax)name).Identifier.ValueText))) &&
-                !loop.Statement.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any();
-        }
-
-        public static bool IsTable(ITypeSymbol type) => type is INamedTypeSymbol n && n.TypeArguments.Length > 0 &&
-            n.Name is "Dictionary" or "HashSet" or "SortedDictionary" or "SortedSet" or "ConditionalWeakTable" or "IReadOnlyDictionary" or "IDictionary" or "ConcurrentDictionary";
-
-        public static bool IsCollection(ITypeSymbol type) => type is IArrayTypeSymbol || IsTable(type) || type is INamedTypeSymbol n &&
-            (n.Name is "List" or "Queue" or "Stack" or "LinkedList" or "StringBuilder" or "BitArray" or "ImmutableArray" or "ImmutableHashSet" or "ImmutableDictionary" ||
-             n.SpecialType != SpecialType.System_String && n.AllInterfaces.Any(i => i.SpecialType == SpecialType.System_Collections_IEnumerable));
     }
 }

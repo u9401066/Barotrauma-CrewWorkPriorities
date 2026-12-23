@@ -32,12 +32,14 @@ namespace CwpCrews
     internal sealed class Classifier
     {
         private readonly Facts facts;
+        private readonly Inside inside;
         private readonly List<(Class Class, string Pattern, string Why)> rules = new List<(Class, string, string)>();
         public readonly HashSet<string> Used = new HashSet<string>();
 
         public Classifier(Facts facts, string rulesFile)
         {
             this.facts = facts;
+            inside = new Inside(facts);
             if (rulesFile == null || !File.Exists(rulesFile)) { return; }
             foreach (var raw in File.ReadAllLines(rulesFile))
             {
@@ -107,17 +109,21 @@ namespace CwpCrews
                 if (settingsType && foreign.All(r => r.Method.ContainingType.Name is "Settings" or "Fixes" || r.Method.Name.Contains("Default"))) { return Say(Class.Shared, "setting", 2, "in the settings class"); }
             }
             if (changes.Count > 0 && !f.Once && changes.All(r => r.Method != null && facts.Loads.Contains(r.Method))) { return Say(Class.Shared, "setting", 3, "written by the settings' reader"); }
-            if (changes.Count > 0 && changes.All(r => r.Method == null || facts.Wires.Contains(r.Method))) { return Say(Class.Shared, "wiring", 2, "filled once at start-up"); }
+            if (changes.Count > 0 && changes.All(r => r.Method == null || facts.Wires.Contains(r.Method)) && !Contents(t).Any(inside.Changing) && inside.Changed(f, within: true) == null) { return Say(Class.Shared, "wiring", 2, "filled once at start-up"); }
 
             switch (f.Area)
             {
                 case "Dev": return Say(Class.Shared, "engine", 2, "the test harness");
                 case "Domain": return Say(Class.Helper, "constant", 3, "Domain keeps no state (lint R13)");
                 case "Foundation" when f.File.Contains("/Items/"): return Say(Class.Shared, "catalogue", 3, "what items are good for (prefabs, the same for everyone)");
+                case "Foundation" when changes.Count > 0 && Aboard(t) is ITypeSymbol aboard: return Say(Class.Crew, "state", 1, $"in the engine, but it holds a {aboard.Name}");
                 case "Foundation": return Say(Class.Shared, "engine", 2, "the engine: settings, log, measuring, compatibility");
             }
 
             if (Scratch(f, outside) is string buffer) { return Say(Class.Helper, "scratch", f.Symbol.DeclaredAccessibility == Accessibility.Private ? 3 : 2, buffer); }
+
+            if (changes.Count == 0 && Facts.IsCollection(t) && Contents(t).Any(inside.Changing)) { return Say(Class.Crew, "state", 1, $"what stands in it is a {Contents(t).First(inside.Changing).Name}, which changes"); }
+            if (changes.Count == 0 && inside.Changed(f) is Microsoft.CodeAnalysis.SyntaxNode there) { return Say(Class.Crew, "state", 1, $"nothing sets it, but what stands in it is changed (or can't be followed) at {facts.Source.At(there)}"); }
 
             if (Facts.IsTable(t))
             {
@@ -132,8 +138,12 @@ namespace CwpCrews
                     if (entity is "a person" or "an objective") { return Say(Class.Entity, "keyed-person", 3, $"asked only by {entity}"); }
                     return Say(Class.Entity, "keyed-thing", 2, $"asked only by {entity}: two crews at the same {entity.Split(' ').Last()} would share the entry");
                 }
-                if (keys.All(k => k.Name.EndsWith("Prefab") || k.Name == "Type") && !reset) { return Say(Class.Shared, "cache", 3, "by prefab, kept between rounds"); }
-                if (keys.All(k => k.Name.EndsWith("Prefab") || k.Name == "Type")) { return Say(Class.Crew, "state", 2, "by prefab, but forgotten each round"); }
+                // A fact about a prefab is the same for everyone; a set ("said already"), a time or somebody beside it is not such a fact.
+                var given = ((INamedTypeSymbol)t).TypeArguments.Skip(1).ToList();
+                bool prefabs = keys.All(k => k.Name.EndsWith("Prefab") || k.Name == "Type");
+                if (prefabs && !reset && (given.Count == 0 || given.Any(g => g.SpecialType == SpecialType.System_Double || Aboard(g) != null || inside.Changing(g)))) { return Say(Class.Crew, "state", 2, "by prefab, but no fact about the prefab"); }
+                if (prefabs && !reset) { return Say(Class.Shared, "cache", 3, "by prefab, kept between rounds"); }
+                if (prefabs) { return Say(Class.Crew, "state", 2, "by prefab, but forgotten each round"); }
                 if (!reset && outside.Any(r => (r.Use & Use.Clear) != 0 && r.Method != null && !facts.Loads.Contains(r.Method))) { return Say(Class.Crew, "state", 2, "emptied while playing: true for a while only"); }
                 if (!reset && !whole) { return Say(Class.Shared, "cache", 1, "by a name or number, never forgotten: a cache?"); }
                 return Say(Class.Crew, "state", reset ? 3 : 2, reset ? "forgotten each round" : "changes while playing");
@@ -142,12 +152,13 @@ namespace CwpCrews
             if (t.Name is "MethodInfo" or "FieldInfo" or "PropertyInfo" or "Type" or "Assembly" or "ConstructorInfo") { return Say(Class.Shared, "cache", 3, "reflection on code that is loaded once"); }
             // An object of the mod's own that can change itself (a state machine's runs, a job cache, a claim book): state, however
             // its field looks and though nothing sets the field.
-            if (facts.Source.Ours(t) && t.TypeKind == TypeKind.Class && !Frozen(t as INamedTypeSymbol)) { return Say(Class.Crew, "state", 2, reset ? "forgotten each round" : $"holds a {t.Name}, which changes"); }
-            if (changes.Count == 0 && Facts.IsCollection(t) && Contents(t).Any(Changing)) { return Say(Class.Crew, "state", 1, $"what stands in it is a {Contents(t).First(Changing).Name}, which changes"); }
+            if (facts.Source.Ours(t) && t.TypeKind == TypeKind.Class && inside.Changing(t)) { return Say(Class.Crew, "state", 2, reset ? "forgotten each round" : $"holds a {t.Name}, which changes"); }
             // Handed on before anything is in it: what it is handed to fills it.
             if (changes.Count == 0 && Facts.IsCollection(t) && !Filled(f.Initializer) && outside.Any(r => (r.Use & Use.Escape) != 0)) { return Say(Class.Crew, "state", 1, $"handed on empty, filled there: {Where(outside, Use.Escape)}"); }
             if (changes.Count == 0) { return Say(Class.Helper, "constant", 2, "nothing changes it"); }
-            if (!reset && writes.Count > 0 && writes.All(r => Lazy(r)) && !changes.Any(r => (r.Use & Use.Write) == 0 && !Lazy(r))) { return Say(Class.Shared, "cache", 2, "made once, on the first use"); }
+            // "if (x == null) { x = …; }" is a cache only of what is there for everyone and all the time. The first bot found, or the
+            // plan made once, looks the same: it would be the last round's in the next one, and the first crew's for the second.
+            if (!reset && writes.Count > 0 && writes.All(r => Lazy(r)) && !changes.Any(r => (r.Use & Use.Write) == 0 && !Lazy(r)) && Timeless(t)) { return Say(Class.Shared, "cache", 2, "made once, on the first use"); }
             if (reset) { return Say(Class.Crew, "state", 3, "forgotten each round"); }
             return Recomputed(f) ? Say(Class.Crew, "state", 3, "made anew while playing") : Say(Class.Crew, "state", 2, "changes while playing, no reset found");
         }
@@ -161,7 +172,7 @@ namespace CwpCrews
             if (t.ContainingType?.Name == "Fixes" || f.Holder.Name == "Fixes") { return Say(Class.Shared, "setting", 3, "a switch or number of the settings"); }
             if (t.IsValueType || t.SpecialType == SpecialType.System_String || t.Name is "Identifier" or "Regex" or "FieldInfo" or "MethodInfo" or "PropertyInfo" or "ConstructorInfo" or "Type" or "Random")
             {
-                return Real(f).Any(r => (r.Use & Use.Mutate) != 0) ? null : Say(Class.Helper, "constant", 3, "readonly value");
+                return Real(f).Any(r => (r.Use & Use.Mutate) != 0) || inside.Changed(f) != null ? null : Say(Class.Helper, "constant", 3, "readonly value");
             }
             if (t.TypeKind == TypeKind.Delegate) { return Say(Class.Helper, "constant", 3, "a readonly delegate"); }
             bool filled = Filled(f.Initializer);
@@ -170,27 +181,30 @@ namespace CwpCrews
             {
                 if (changed) { return null; }
                 // The table never changes, but what stands in it does (the audit's monitors, each with its own counts).
-                if (filled && Contents(t).Any(Changing)) { return null; }
+                if (filled && (Contents(t).Any(inside.Changing) || inside.Changed(f) != null)) { return null; }
                 if (filled) { return Say(Class.Helper, "constant", 3, "a table filled where it is declared, nothing changes it"); }
                 // Empty at first, not changed by name: changed through an alias, or a dead field.
                 return Real(f).Any(r => (r.Use & Use.Escape) != 0) ? null : Say(Class.Helper, "constant", 2, "nothing changes it");
             }
             // An object of the mod's own (a spec, a rule set): state only if its class can change.
-            if (!changed && t is INamedTypeSymbol own && Frozen(own)) { return Say(Class.Helper, "constant", 3, "a readonly object that can't change"); }
+            if (!changed && t is INamedTypeSymbol own && !inside.Changing(own) && inside.Frozen(own)) { return Say(Class.Helper, "constant", 3, "a readonly object that can't change"); }
             if (!facts.Source.Ours(t) && !changed) { return Say(Class.Helper, "constant", 2, "a readonly object of the game or .NET"); }
             return null;
         }
 
         private static IEnumerable<ITypeSymbol> Contents(ITypeSymbol t) => t is IArrayTypeSymbol array ? new[] { array.ElementType } : t is INamedTypeSymbol n ? n.TypeArguments : Enumerable.Empty<ITypeSymbol>();
 
-        /// <summary>A class of the mod's own whose objects (or those of a class made from it) can change after they are made.</summary>
-        private bool Changing(ITypeSymbol t) => t is INamedTypeSymbol { TypeKind: TypeKind.Class } own && facts.Source.Ours(own) && (!Frozen(own) || facts.Source.Types().Any(d => SymbolEqualityComparer.Default.Equals(d.BaseType, own) && !Frozen(d)));
+        /// <summary>What a type names that belongs to a round and somebody in it: a person, a thing, a room, a sub, a level; null: nothing of the kind.</summary>
+        private static ITypeSymbol Aboard(ITypeSymbol t, int depth = 0) => t == null || depth > 4 || t.TypeKind == TypeKind.Delegate ? null :
+            EntityKind(t) != null || t.Name is "Level" or "GameSession" or "Mission" or "Order" or "CharacterHealth" or "WayPoint" || t.BaseType?.Name == "Mission" ? t :
+            (t is INamedTypeSymbol { IsTupleType: true } tuple ? tuple.TupleElements.Select(e => e.Type) : Contents(t)).Select(p => Aboard(p, depth + 1)).FirstOrDefault(a => a != null);
+
+        /// <summary>There for everyone and all the time: a prefab, a name, a piece of code; lists and tables of those.</summary>
+        private static bool Timeless(ITypeSymbol t) => t.SpecialType == SpecialType.System_String || t.Name is "Identifier" or "Regex" or "Type" or "Assembly" or "MethodInfo" or "FieldInfo" or "PropertyInfo" or "ConstructorInfo" or "XElement" ||
+            t.Name.EndsWith("Prefab") || Facts.IsCollection(t) && Contents(t).Any() && Contents(t).All(Timeless);
 
         /// <summary>if (x.Count > 200) { x.Clear(); }.</summary>
         private static bool Capped(Reference r) => r.Node.Ancestors().OfType<IfStatementSyntax>().FirstOrDefault()?.Condition.ToString().Contains(".Count >") ?? false;
-
-        private bool Frozen(INamedTypeSymbol type) =>
-            type != null && facts.Source.Ours(type) && type.GetMembers().OfType<IFieldSymbol>().Where(m => !m.IsStatic).All(m => m.IsReadOnly || m.IsConst);
 
         private static bool Filled(ExpressionSyntax e) => e switch
         {

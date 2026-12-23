@@ -137,7 +137,7 @@ prints `RATCHET R14=n/base …` before the `LINT` line. The rules are described 
 | Rule | Counts | C0 baseline |
 | --- | --- | --- |
 | R42 | `Submarine.MainSub` (or `MainSubs`) outside `Dev/`: each crew has a main sub of its own. The message names the new lines and what to ask instead | 200 |
-| CWP130 | static fields that hold a crew's state, or are only guessed to be the world's. It needs types, so `inspect.ps1 check` counts it (the `CREWS` line), against the same `ratchet.txt`; the message names the new fields and the three ways out | 3038 |
+| CWP130 | static fields that hold a crew's state, or are only guessed to be the world's. It needs types, so `inspect.ps1 check` counts it (the `CREWS` line), against the same `ratchet.txt`; the message names the new fields and the three ways out | 3039 |
 
 A ratchet that reaches 0 becomes a hard rule at the release that gets it there (the integrator converts it, never a
 package). **2.22.10 settle:** R18, R20, R25, R26, R28, R30, R31, R33-R37 and R39 are hard rules now (`HARD` in
@@ -246,7 +246,7 @@ flowchart LR
     SRC["CSharp/Shared<br/>every static field and its uses"] --> CL{"whose is it?"}
     TXT["crews/crews.txt<br/>what the code can't show"] --> CL
     CL -->|"settings, prefabs, the world,<br/>the mod itself, constants"| ST["stays static"]
-    CL -->|"a crew's, or in doubt"| RS{"does the round's reset<br/>surely set it back?"}
+    CL -->|"a crew's, or in doubt<br/>(a list in an array, the first bot found)"| RS{"does the round's reset<br/>surely set it back?"}
     RS -->|"yes: proven line by line"| CS["CrewState<br/>new each round"]
     RS -->|"no"| DEC["crews/rounds.txt<br/>round or session, with the reason"]
     DEC -->|round| CS
@@ -272,7 +272,7 @@ flowchart TD
 
 | Command (`.\inspect.ps1 crews …`) | What it does |
 | --- | --- |
-| `fields` | `work/crews/fields.tsv`: every static field with its class (`Crew`, `Entity`: a crew's state asked only by its key, `Shared`, `Helper`), how sure that is (3 sure, 1 a guess: look at it), what a round does to it, where it is and why. Also which are set at start-up (a second crew would miss that). |
+| `fields` | `work/crews/fields.tsv`: every static field of the server build with its class (`Crew`, `Entity`: a crew's state asked only by its key, `Shared`, `Helper`), how sure that is (3 sure, 1 a guess: look at it), what a round does to it, where it is and why. Also which are set at start-up (a second crew would miss that). |
 | `resets` | Follows every module's `Reset` in `ModuleList`'s order, statement by statement. `work/crews/resets.tsv`: per field `first` (surely set back to exactly its first value), `set` (to another value, always), `late` (its class notices the new round itself), `sometimes`, `untouched`, and the decision. `work/crews/lines.tsv`: per statement whether a new object makes it needless (`goes`), or it stays: `before` the new objects are made (it works on what the old round left), `after` (it puts something into the new round's state that a new object hasn't: "x = now", "round++", "kinds.Add(7)", or takes such a thing back), or `both` (it does both: split it, or look). Then the same is asked of the build, converted or not: every value is spoiled, the resets run, and what the proof calls `first` must be back. When next to nothing could be spoiled, that is a failure, not a pass. |
 | `convert <Class \| Area/ … \| all>` | Moves the fields of the named classes or areas into `Class.CrewState.cs`, builds both sides and runs the proof. It changes the source where it stands, so the source must be committed first and everything is only converted when you say `all`. It can be run again at any time, on newer source too: a class that has its objects gets its new fields added, a field whose decision changed moves between the two, slots keep their numbers, and with nothing to do no file is written. What it can't move it leaves and names. |
 | `prove` | The proof alone, against the builds `convert` kept in `work/crews/before` (after a change by hand). |

@@ -34,6 +34,8 @@ shared RescuePatches.owners RescuePatches.resolvedFrom RescuePatches.MissingOwne
 shared WorkFeed.listeners | who listens to every feed; registered once (a listener gets the current crew)
 
 # E1 (2.26.0), looked at by hand while the resets were proven:
+shared FrameDriver.armedSub | the one frame hook runs for the round of the host's game; it goes through the crews itself
+shared ModList.told | a player is told once which mods are missing, whatever crew he is in
 shared RoundGate | takes the mod's patches off for a round and puts them back: there is one mod
 shared MainMenuStore.declared | what Config/MainMenu.xml declares
 shared PlayerLanguages | a player reads his language whatever crew he is in, and the file is one
