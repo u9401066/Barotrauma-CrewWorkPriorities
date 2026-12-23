@@ -269,8 +269,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Chance of success on the job's device: at the reactor's controls, or repairing it. 0 when vanilla's repairs wouldn't
-        /// work on it (<see cref="RepairChance"/>): its repair task doesn't cover the device, the device isn't among its
-        /// targets, or it is below vanilla's 0.4 and nobody is forced to (live run 128: a captain given a junction box).
+        /// work on it (<see cref="RepairChance"/>): its repair task doesn't cover the device, wouldn't take it as a target
+        /// (<see cref="DamageControl.CanTarget"/>), or it is below vanilla's 0.4 and nobody is forced to (live run 128: a captain given a junction box).
         /// </summary>
         private static float Skill(Character c, Job job)
         {
@@ -283,9 +283,7 @@ namespace CrewWorkPriorities
             if (!item.Repairables.Any()) { return 0.5f; }
             var repairs = (c.AIController as HumanAIController)?.ObjectiveManager.GetObjective<AIObjectiveRepairItems>();
             if (repairs == null || !DamageControl.Covers(repairs, item)) { return 0f; }
-            // The reactor is kept off everyone's repair targets but the power job's (KeepsOffReactor): not asked there.
-            bool target = DamageControl.IsReactor(item) || repairs.Targets.Contains(item);
-            return RepairChance(DamageControl.Success(c, item), target, DamageControl.IsEmergency(item));
+            return RepairChance(DamageControl.Success(c, item), DamageControl.CanTarget(c, repairs, item), DamageControl.IsEmergency(item));
         }
 
         /// <summary>
