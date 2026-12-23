@@ -22,7 +22,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("血庫")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("BloodBank", Settings.Load) },
             // 2.22.6 K2 (SPEC-2.22.6 §3.9): DrawPrefix/Postfix are called from the merged Item.ApplyTreatment patch at
             // VeryHigh (Medical/Patches/TreatPatches).
@@ -115,12 +114,6 @@ namespace CrewWorkPriorities
 
         /// <summary>Who gave blood this round, and when (CWP's draws and anyone else's).</summary>
         private static Dictionary<Character, Donation> drawn => Mine.drawn;
-
-        public static void Reset()
-        {
-            drawn.Clear();
-            ResetDrawing();
-        }
 
         /// <summary>
         /// A donor whose blood loss isn't treated now: drawn within &lt;BloodBank cooldown&gt; seconds, no more blood loss than a

@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class TablePrep
     {
-        internal static Module Register() => new Module("手術台整備") { Tick = (m, c) => Update(), Reset = Reset };
+        internal static Module Register() => new Module("手術台整備") { Tick = (m, c) => Update() };
 
         private const double Interval = 10.0;
         private const double JobLimit = 150.0;
@@ -50,18 +50,6 @@ namespace CrewWorkPriorities
         private static ref double next => ref Mine.next;
         private static Dictionary<Item, double> cooldown => Mine.cooldown;
         private static Dictionary<string, double> said => Mine.said;
-
-        public static void Reset()
-        {
-            job = null;
-            next = 0.0;
-            tableRooms.Clear();
-            tableRoomsAt = double.NegativeInfinity;
-            cooldown.Clear();
-            said.Clear();
-            ResetSlots();
-            urgent = false;
-        }
 
         private static void Update()
         {

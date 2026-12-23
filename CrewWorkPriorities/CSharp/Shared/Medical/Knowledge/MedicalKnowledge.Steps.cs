@@ -50,16 +50,6 @@ namespace CrewWorkPriorities
         /// <summary>Patient and item pairs this round that were given as a step.</summary>
         private static HashSet<(Character, Identifier)> stepped => Mine.stepped;
 
-        private static void ResetSteps()
-        {
-            stepCache.Clear();
-            signed.Clear();
-            stepNoted.Clear();
-            stepped.Clear();
-            makerItems.Clear();
-            stepAfflictions.Clear();
-        }
-
         /// <summary>Ask again for this patient (the test harness changes afflictions, skills and items within the frame).</summary>
         private static void ForgetSteps(Character c)
         {

@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class HealthScanner
     {
-        internal static Module Register() => new Module("健康掃描器") { Tick = (m, c) => Upkeep(), Reset = Reset, Sections = new[] { new SettingsSection("Scanner", Settings.Load) } };
+        internal static Module Register() => new Module("健康掃描器") { Tick = (m, c) => Upkeep(), Sections = new[] { new SettingsSection("Scanner", Settings.Load) } };
 
         /// <summary>&lt;Scanner&gt;: which scanner a caregiver keeps, and its battery.</summary>
         internal static class Settings
@@ -76,17 +76,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, (Item Item, double At)> tried => Mine.tried;
         private static ref int fetched => ref Mine.fetched;
         private static ref int helmets => ref Mine.helmets;
-
-        public static void Reset()
-        {
-            nextScan.Clear();
-            flat.Clear();
-            tried.Clear();
-            ForceHelmet = null;
-            prefabScanner.Clear();
-            fetched = helmets = 0;
-            ResetUpkeep();
-        }
 
         // ---------------------------------------------------------------- what an item is
 

@@ -50,16 +50,6 @@ namespace CrewWorkPriorities
         private static ref int sparesCharged => ref Mine.sparesCharged;
         private static ref int installed => ref Mine.installed;
 
-        private static void ResetUpkeep()
-        {
-            nextUpkeep = nextSpareList = 0.0;
-            lastNoCell = double.NegativeInfinity;
-            needy.Clear();
-            inMedbay.Clear();
-            playerAsked.Clear();
-            sparesTotal = sparesCharged = installed = 0;
-        }
-
         /// <summary>
         /// Runs on a cell and needs one: its cell slot is empty (and has room), or the cell in it is below
         /// <see cref="Settings.Below"/> (<paramref name="spent"/>: that cell; null for an empty slot).

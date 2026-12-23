@@ -308,16 +308,5 @@ namespace CrewWorkPriorities
             if (grant.Objective.IsCompleted) { airCooldown[patient] = now + GivenCooldown; }
             else if (grant.Objective is AIObjectiveBuddyAir air && air.Failed) { airCooldown[patient] = now + FailCooldown; }
         }
-
-        /// <summary>Round start: the board's air and door jobs and grants.</summary>
-        private static void ResetBoard()
-        {
-            airBoard.Clear();
-            airGone.Clear();
-            buddyGrants.Clear();
-            doorBoard.Clear();
-            doorGone.Clear();
-            cutters.Clear();
-        }
     }
 }

@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Watch
     {
-        internal static Module Register() => new Module("先觀察再治療") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("Watch", Settings.Load) } };
+        internal static Module Register() => new Module("先觀察再治療") { Tick = (m, c) => Update(), Sections = new[] { new SettingsSection("Watch", Settings.Load) } };
 
         /// <summary>&lt;Watch&gt;: watching small wounds that heal by themselves, and the reserve of last doses.</summary>
         internal static class Settings
@@ -98,19 +98,6 @@ namespace CrewWorkPriorities
         private static ref int turns => ref Mine.turns;
 
         internal static bool On => Settings.Enabled && !TestOff && Config.Enabled && Config.IsAuthority;
-
-        public static void Reset()
-        {
-            tracks.Clear();
-            watching.Clear();
-            ended.Clear();
-            turned.Clear();
-            nextUpdate = 0.0;
-            healed = turns = 0;
-            TestOff = false;
-            ResetSaid();
-            ResetReserve();
-        }
 
         /// <summary>
         /// From the per-bot tick: once a second, samples every listed affliction on the crew and decides. While treatments

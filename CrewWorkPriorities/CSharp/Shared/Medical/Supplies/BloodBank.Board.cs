@@ -176,8 +176,5 @@ namespace CrewWorkPriorities
             nextUpdate = System.Math.Min(nextUpdate, GameClock.Now + 1.0);
             Log.Detail(LogArea.Medical, $"[CWP 血庫] {j.Medic.Name} 先放下「{j.What}」：工作板收回（{why}）", Color.LightBlue);
         }
-
-        /// <summary>Round start: the board's side forgotten.</summary>
-        private static void ResetBoard() => want = null;
     }
 }

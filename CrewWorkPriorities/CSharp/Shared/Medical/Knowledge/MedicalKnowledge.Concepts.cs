@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
             return best;
         }
 
-        /// <summary>Round start: the sets are built again from this round's declarations.</summary>
-        internal static void ResetConcepts() => conceptSets.Clear();
+        /// <summary>A round starts: the sets are built again from this round's declarations.</summary>
+        private static void ForgetConcepts() => conceptSets.Clear();
     }
 }

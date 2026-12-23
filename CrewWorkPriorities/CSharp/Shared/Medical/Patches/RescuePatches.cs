@@ -34,7 +34,7 @@ namespace CrewWorkPriorities
         /// <summary>The module: both merged classes' patches (this one's and <see cref="TreatPatches"/>'), and the memo's round reset.</summary>
         internal static Module Register() => new Module("醫療補丁")
         {
-            Reset = Reset,
+            Reset = MemoSuitable.Reset,
             Patches = p =>
             {
                 Resolve(true);
@@ -147,9 +147,6 @@ namespace CrewWorkPriorities
                 Log.Problem(LogArea.Safety, $"[CWP 醫療補丁] 找不到模組「{missing}」：合併補丁裡它們的部分不會執行（模組改名了？）", Color.Red);
             }
         }
-
-        /// <summary>Round start: the memo of the suitable treatments starts empty.</summary>
-        private static void Reset() => MemoSuitable.Reset();
 
         /// <summary>One old body threw: said and counted as its own patch's error would have been (ModLog), the others go on.</summary>
         private static void Failed(string where, Exception e) => ModLog.Error(where, e);

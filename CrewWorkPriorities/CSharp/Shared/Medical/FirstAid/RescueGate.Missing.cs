@@ -80,13 +80,6 @@ namespace CrewWorkPriorities
             return why;
         }
 
-        /// <summary>Clears the round's counts (Outcomes at the round start).</summary>
-        internal static void ResetMissing()
-        {
-            System.Array.Clear(missCounts, 0, missCounts.Length);
-            missSeen.Clear();
-        }
-
         /// <summary>
         /// 「撕裂傷 14 → 繃帶 船上 6（觀察中，剛受傷）｜High-Grade Medical Kit 1（留給危急的人）；…」 for the afflictions nothing is
         /// given for (null: none found). <paramref name="count"/>: add the cases to the round's counts.

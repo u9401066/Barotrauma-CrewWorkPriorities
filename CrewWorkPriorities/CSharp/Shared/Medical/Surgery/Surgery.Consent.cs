@@ -168,8 +168,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The operation he agreed to began: the word is used up (the next one is asked again).</summary>
         private static void ConsentUsed(Character p) => consents.Remove(p);
-
-        /// <summary>Round start: no questions.</summary>
-        private static void ResetConsent() => consents.Clear();
     }
 }

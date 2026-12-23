@@ -272,13 +272,5 @@ namespace CrewWorkPriorities
             }
             return OutsideWhy.None;
         }
-
-        /// <summary>Round start: the runs, the grants and the round's counts.</summary>
-        private static void ResetBoard()
-        {
-            ResetRuns();
-            granted.Clear();
-            exits.Clear();
-        }
     }
 }

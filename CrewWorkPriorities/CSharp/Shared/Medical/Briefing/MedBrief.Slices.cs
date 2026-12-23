@@ -178,18 +178,5 @@ namespace CrewWorkPriorities
             if (briefs.Count > 64) { briefs.Clear(); }
             briefs[patient] = (GameClock.Now, medic, Fixes.Snapshot.On ? MedStock.Fingerprint(patient) : 0L, info);
         }
-
-        /// <summary>Round start: no look carried over, the step times at zero.</summary>
-        private static void ResetLook()
-        {
-            looked = null;
-            lookedBy = null;
-            lookedAt = double.NegativeInfinity;
-            LongestStepMs = 0;
-            StepsOverCap = 0;
-            SlowestStep = null;
-            StepsWithGc = 0;
-            overCapSaidAt = double.NegativeInfinity;
-        }
     }
 }

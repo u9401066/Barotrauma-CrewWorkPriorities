@@ -55,14 +55,6 @@ namespace CrewWorkPriorities
         /// <summary>Each fetch a rescue started (its get-item), and whether its patient needed CPR then (the smoke check reads it).</summary>
         private static Dictionary<AIObjective, bool> fetchStarts => Mine.fetchStarts;
 
-        private static void ResetRunner()
-        {
-            fetches.Clear();
-            selfFetched.Clear();
-            fetchStarts.Clear();
-            runnersSent = selfFetches = callsMade = 0;
-        }
-
         /// <summary>The Help task's key for a patient.</summary>
         internal static WorkKey HelpKey(Character patient) => new WorkKey(WorkKind.Help, patient?.ID ?? 0);
 

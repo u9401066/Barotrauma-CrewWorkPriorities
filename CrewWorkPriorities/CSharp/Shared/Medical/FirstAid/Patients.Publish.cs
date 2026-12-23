@@ -23,17 +23,6 @@ namespace CrewWorkPriorities
         /// <summary>Per urgent patient: since when a free crewmate stood in the same room (NaN: none), when someone last treated them (NaN: nobody yet), who, and when first seen urgent.</summary>
         private static Dictionary<Character, (double FreeSince, double TreatedAt, string Free, double FirstSeen)> nearWatch => Mine.nearWatch;
 
-        /// <summary>Forgets the board's medical state (round start, from Resuscitation.Reset).</summary>
-        internal static void ResetBoard()
-        {
-            careOffers.Clear();
-            careGone.Clear();
-            nearWatch.Clear();
-            orderWatch.Clear();
-            ResetTreat();
-            ResetDuplicates();
-        }
-
         /// <summary>
         /// Hurt enough for first aid (the dispatch's rule, TaskSpawner.Targets, and the Treat publisher's): down, below the
         /// care threshold for this rescuer (any managed bot: null), something a known treatment covers (Neurotrauma), a

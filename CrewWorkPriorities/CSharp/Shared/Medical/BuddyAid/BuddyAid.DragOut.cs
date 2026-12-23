@@ -50,12 +50,5 @@ namespace CrewWorkPriorities
             Speech.Say(rescuer, Talk.Report, Topic.Buddy, $"{patient.DisplayName}倒在{hazard.Reason}旁邊，我先把他拖出來！", $"cwpdragout{patient.ID}", 30f, crew: true);
             return true;
         }
-
-        /// <summary>The drag-out lines said this round (reset with the drags to air).</summary>
-        private static void ResetDragOut()
-        {
-            dragOutSaid.Clear();
-            dragOutTries.Clear();
-        }
     }
 }

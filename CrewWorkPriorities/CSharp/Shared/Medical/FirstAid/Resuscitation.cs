@@ -73,20 +73,6 @@ namespace CrewWorkPriorities
         private static ref int cprStarted => ref Mine.cprStarted;
         private static ref int watchSaid => ref Mine.watchSaid;
 
-        internal static void Reset()
-        {
-            nextUpdate = 0.0;
-            cprStarted = watchSaid = 0;
-            MedicalKnowledge.ResetConcepts();
-            ResetCare();
-            ResetWatch();
-            ResetMission();
-            ResetRunner();
-            lifeCuts.Clear();
-            Patients.ResetBoard();
-            MedicDuty.Reset();
-        }
-
         /// <summary>From the per-bot tick: once a second the care log, the watch and the mission brief.</summary>
         internal static void Update()
         {

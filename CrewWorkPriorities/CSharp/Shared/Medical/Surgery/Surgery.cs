@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("病床與手術")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
+            Release = LetGoOfPatients,
             Sections = new[] { new SettingsSection("Surgery", Settings.Load), new SettingsSection("Consent", LoadConsent) },
             // 2.22.6 K2 (SPEC-2.22.6 §3.9): RescueActPrefix, GiveTreatmentPostfix and RescuePriorityPostfix are called from the
             // merged AIObjectiveRescue patches (Medical/Patches/RescuePatches), in their old order.
@@ -169,29 +169,10 @@ namespace CrewWorkPriorities
         private static ref double nextGuard => ref Mine.nextGuard;
         private static ref double nextStations => ref Mine.nextStations;
 
-        public static void Reset()
+        /// <summary>The last round goes, or CWP is unloaded in mid-round: nobody is dragged, led or kept in a bed by a job that is no more.</summary>
+        private static void LetGoOfPatients()
         {
             foreach (var job in jobs.Values.ToList()) { ReleaseAll(job); }
-            jobs.Clear();
-            cooldowns.Clear();
-            recalls.Clear();
-            notes.Clear();
-            printed.Clear();
-            examined.Clear();
-            decisions.Clear();
-            needs.Clear();
-            routes.Clear();
-            ForgetInPlace(null);
-            stations.Clear();
-            kinds.Clear();
-            suspectSaid.Clear();
-            heldSaid.Clear();
-            fetchNoted.Clear();
-            failures.Clear();
-            ResetOps();
-            ResetCarryPlayers();
-            dragged = stretchered = walked = stopped = failed = dropped = released = 0;
-            nextTick = nextGuard = nextStations = 0;
         }
 
         /// <summary>Beds are in use: switched on, CWP on and in charge, and medical.xml knows a station (Neurotrauma).</summary>

@@ -68,27 +68,6 @@ namespace CrewWorkPriorities
         internal const float UrgentPriority = AIObjectiveManager.EmergencyObjectivePriority - 2f;
         internal const float OpenPriority = AIObjectiveManager.EmergencyObjectivePriority - 1f;
 
-        private static void ResetOps()
-        {
-            ops.Clear();
-            opCooldowns.Clear();
-            opNotes.Clear();
-            ResetPlayerNotes();
-            toldNoOp.Clear();
-            promises.Clear();
-            ResetStationCare();
-            handoffs.Clear();
-            bedPulls.Clear();
-            ResetWants();
-            ResetConsent();
-            ResetLeftCuts();
-            SurgeryJobs.Reset();
-            ResetSupply();
-            opStarted = opDone = opAborted = opClosedUp = 0;
-            nextOperate = 0;
-            offBoardSaid = false;
-        }
-
         /// <summary>Someone is being operated on (or left open) by our bots: nobody drags them, nobody else operates.</summary>
         internal static bool Operating(Character p) => p != null && ops.ContainsKey(p);
 

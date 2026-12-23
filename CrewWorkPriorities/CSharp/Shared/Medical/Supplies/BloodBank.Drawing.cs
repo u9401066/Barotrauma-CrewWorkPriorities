@@ -71,21 +71,6 @@ namespace CrewWorkPriorities
         private static ref int failedCount => ref Mine.failedCount;
         private static ref int playerDraws => ref Mine.playerDraws;
 
-        private static void ResetDrawing()
-        {
-            job = null;
-            draws.Clear();
-            passengerDrawn.Clear();
-            asked.Clear();
-            untestable.Clear();
-            unreachable.Clear();
-            nextUpdate = nextStart = 0;
-            disabled = lastWhy = null;
-            drawnCount = emergencyCount = passengerCount = failedCount = playerDraws = 0;
-            canTreat.Clear();
-            ResetBoard();
-        }
-
         /// <summary>
         /// This medic is getting blood for this patient right now (testing a type or drawing, not done yet): its first aid
         /// for them waits meanwhile if there's nothing else to give (FirstAidRules), else it outranked the draw.

@@ -24,12 +24,6 @@ namespace CrewWorkPriorities
         private static Dictionary<(int Bot, int Hull), double> coverSaid => Mine.coverSaid;
         private static ref bool basicSaid => ref Mine.basicSaid;
 
-        private static void ResetTreat()
-        {
-            coverSaid.Clear();
-            basicSaid = false;
-        }
-
         /// <summary>The bot's rescue loop (the order's when it has one, else its own).</summary>
         internal static AIObjectiveRescueAll RescueAllOf(HumanAIController ai) =>
             ai?.ObjectiveManager.CurrentOrders.Select(o => o.Objective).OfType<AIObjectiveRescueAll>().FirstOrDefault() ?? ai?.ObjectiveManager.GetObjective<AIObjectiveRescueAll>();

@@ -42,14 +42,6 @@ namespace CrewWorkPriorities
             return string.Join("、", parts);
         }
 
-        private static void ResetChecks()
-        {
-            System.Array.Clear(wrong, 0, wrong.Length);
-            lastWrong.Clear();
-            printed.Clear();
-            Wrong = 0;
-        }
-
         /// <summary>
         /// One violation of check <paramref name="check"/>: counted, and a red line with the dose quoted (<paramref name="quoted"/>:
         /// the 8M-1 line, or the patient's last one for a check with no dose of its own).

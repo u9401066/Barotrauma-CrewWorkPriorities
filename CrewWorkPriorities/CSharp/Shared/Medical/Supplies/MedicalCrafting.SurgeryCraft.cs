@@ -126,14 +126,5 @@ namespace CrewWorkPriorities
             surgeryMissing.Clear();
             return misses;
         }
-
-        /// <summary>Round start: no pair said yet.</summary>
-        private static void ResetSurgeryCraft()
-        {
-            surgeryPlans.Clear();
-            surgeryMissing.Clear();
-            surgeryFed.Clear();
-            surgeryWanted.Clear();
-        }
     }
 }

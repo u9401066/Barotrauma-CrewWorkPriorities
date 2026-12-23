@@ -52,12 +52,11 @@ namespace CrewWorkPriorities
                 NtBridge.Affliction(d.Affliction.Value) == null; // null without its assembly (2.22.10, §3.10)
         }
 
-        /// <summary>A new round: the afflictions' effects are loaded again, and the log of applications starts over.</summary>
+        /// <summary>A new round: the afflictions' effects are loaded again.</summary>
         private static void ResetFeeders()
         {
             feeders.Clear();
             feedersBuilt = false;
-            applied.Clear();
         }
 
         /// <summary>One application by a managed bot, for the self-test (MedicineSmoke S4).</summary>

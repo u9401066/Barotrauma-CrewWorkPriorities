@@ -1,7 +1,7 @@
 // contract 2.22.6 C0 (SPEC-2.22.6 §3.1, §4.3); filled by K1. The signatures are frozen: K3 (the outside rescue) and K4 (the
 // crisis craft, the evacuation carry) read LifeOf, ClockOf, Why and LifeBlocks. Tick is called from Patients.PublishCare
-// (Resuscitation's 1 Hz update, §3.1: the order of work in a second does not move) while <CareFixes careplan> is on; Reset rides
-// on the board's round reset (App/BoardKinds.RoundReset). Hot path (tools/hotpaths.txt): Tick has no LINQ, no lambda and no
+// (Resuscitation's 1 Hz update, §3.1: the order of work in a second does not move) while <CareFixes careplan> is on.
+// Hot path (tools/hotpaths.txt): Tick has no LINQ, no lambda and no
 // allocation of its own (the plans and their lists are pooled; the words are built only when a plan's reason changes).
 // Parts: CarePlan.Steps.cs (the present steps, the skill and the deferred reader), CarePlan.Explain.cs (the one block reason
 // and its words, the plan line, the care.nobody line), CarePlan.Deferred.cs (the CareFollowUp jobs, the Life blocks for K4's
@@ -271,20 +271,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The commonest block reason this round (the round line's 「最常見原因」; "" none).</summary>
         public static string TopReason { get => Mine.TopReason; private set => Mine.TopReason = value; }
-
-        /// <summary>Round start: forgets every plan and count.</summary>
-        public static void Reset()
-        {
-            Clear();
-            roundPatients.Clear();
-            reasons.Clear();
-            ResetFacts();
-            ResetFollowUps();
-            ResetChecks();
-            PatientCount = 0;
-            Plans = 0;
-            DeadLetters = 0;
-            TopReason = "";
-        }
     }
 }

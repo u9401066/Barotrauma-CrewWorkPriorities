@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Casualty
     {
-        internal static Module Register() => new Module("傷兵後送") { Tick = Update, Reset = Reset };
+        internal static Module Register() => new Module("傷兵後送") { Tick = Update, Begin = SettleTracker };
 
         internal const float WoundedVitality = 30f;
         private const float RecoveredVitality = 50f;
@@ -57,14 +57,6 @@ namespace CrewWorkPriorities
         private static HashSet<Character> lightDuty => Mine.lightDuty;
         /// <summary>Waiting by the medic with nothing to be given: this long, then light duty.</summary>
         internal const double LightDutyAfter = 45.0;
-
-        public static void Reset()
-        {
-            states.Clear();
-            lightDuty.Clear();
-            ResetBoard();
-            ResetMachine();
-        }
 
         /// <summary>Off duty by its signs, but nothing aboard treats them: on light duty (for the reports).</summary>
         internal static bool OnLightDuty(Character c) => c != null && lightDuty.Contains(c);

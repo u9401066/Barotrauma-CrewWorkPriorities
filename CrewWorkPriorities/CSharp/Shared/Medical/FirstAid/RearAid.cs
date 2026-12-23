@@ -19,7 +19,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("後排救護")
         {
-            Reset = Reset,
             // Medics still reach a wounded player while the enemies keep their distance: 2.22.6 K2 (SPEC-2.22.6 §3.9),
             // RescuePriorityPrefix is called from the merged GetPriority patch (Medical/Patches/RescuePatches).
             // 2.22.2 M4: the unsafe-room exemption runs inside FireSafety.ReactorIgnoreUnsafePostfix (one postfix on the getter).
@@ -42,13 +41,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, double> paused => Mine.paused;
         private static Dictionary<(Character, Character), (double Time, bool Result)> cache => Mine.cache;
         private static Dictionary<Character, (Character Patient, double Seen)> started => Mine.started;
-
-        public static void Reset()
-        {
-            paused.Clear();
-            cache.Clear();
-            started.Clear();
-        }
 
         /// <summary>
         /// A patient the bot may reach although enemies are around (false when there's no fight nearby): the player, or

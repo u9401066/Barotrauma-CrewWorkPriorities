@@ -96,15 +96,6 @@ namespace CrewWorkPriorities
             return b.ToString();
         }
 
-        /// <summary>The round's counts and reasons from zero.</summary>
-        private static void ResetRound()
-        {
-            noneWhy.Clear();
-            offNoted.Clear();
-            bareSince.Clear();
-            RoundLeases = RoundCloses = RoundNone = RoundHandoffs = RoundOffBoard = 0;
-        }
-
         /// <summary>
         /// 手術 self-check (§10.3), null when it holds: (a) at most one surgery lease (operate or closing) per patient; (b) no
         /// Treat lease on a patient being operated on (someone at work on it, Surgery.AtWork) for more than <see cref="TreatGrace"/>

@@ -124,12 +124,5 @@ namespace CrewWorkPriorities
             }
             return open;
         }
-
-        /// <summary>Round start: nobody left open.</summary>
-        private static void ResetLeftCuts()
-        {
-            leftCuts.Clear();
-            knownCuts.Clear();
-        }
     }
 }

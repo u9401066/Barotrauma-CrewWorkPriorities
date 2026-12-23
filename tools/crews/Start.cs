@@ -221,6 +221,9 @@ namespace CwpCrews
             else { Fill(fields.First(f => typeof(IEnumerable).IsAssignableFrom(f.FieldType) && f.FieldType != typeof(string)).GetValue(list)); }
         }
 
+        /// <summary>What was made to spoil with: a weak table would lose it whenever the memory is cleaned up.</summary>
+        private static readonly List<object> held = new List<object>();
+
         /// <summary>A value that isn't the one given.</summary>
         private static object Other(Type type, object than)
         {
@@ -234,6 +237,7 @@ namespace CwpCrews
             if (type.IsAbstract && type.Assembly.GetTypes().FirstOrDefault(t => !t.IsAbstract && !t.ContainsGenericParameters && type.IsAssignableFrom(t)) is Type one) { type = one; }
             if (typeof(Delegate).IsAssignableFrom(type) || type.IsAbstract) { throw new InvalidOperationException($"no {type.Name} can be made"); }
             var made = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(type);
+            held.Add(made);
             if (type.IsValueType)
             {
                 foreach (var f in type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Where(f => f.FieldType.IsPrimitive).Take(1)) { f.SetValue(made, Other(f.FieldType, f.GetValue(made))); }

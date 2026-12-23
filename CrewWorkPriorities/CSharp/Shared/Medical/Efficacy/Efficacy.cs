@@ -23,17 +23,13 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("無效治療")
         {
-            // 2.22.8 (8M-1, 8M-2): the dose log's watch and round reset ride on this module (DoseLog.cs).
+            // 2.22.8 (8M-1, 8M-2): the dose log's watch rides on this module (DoseLog.cs).
             Tick = (m, c) =>
             {
                 Update();
                 DoseLog.Tick();
             },
-            Reset = () =>
-            {
-                Reset();
-                DoseLog.Reset();
-            },
+            Reset = Reset,
             // Before Neurotrauma's own prefix (Normal), which runs the item's code: the strengths read here are from before
             // it. Before NeurotraumaCare's too, which moves a treatment with no limb to the torso: the limb as vanilla gave it
             // tells which affliction it was for. 2.22.6 K2 (SPEC-2.22.6 §3.9): TreatmentPrefix is called first from the merged
@@ -93,16 +89,10 @@ namespace CrewWorkPriorities
         /// <summary>This item was learnt not to help with this affliction this round.</summary>
         internal static bool Useless(Identifier item, Identifier affliction) => useless.Count > 0 && useless.Contains((item, affliction));
 
-        public static void Reset()
+        /// <summary>A round starts: what the items and afflictions do is read again from this round's prefabs (what was learnt goes with the crew's state).</summary>
+        private static void Reset()
         {
-            doses.Clear();
-            pairs.Clear();
-            useless.Clear();
-            lastGiven.Clear();
             durations.Clear();
-            nextUpdate = 0.0;
-            worked = failed = unknown = 0;
-            TestOff = false;
             ResetOrigins();
             ResetFeeders();
         }

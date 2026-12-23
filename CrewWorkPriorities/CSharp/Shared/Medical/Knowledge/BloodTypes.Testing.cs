@@ -21,14 +21,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, double> notBefore => Mine.notBefore;
         private static ref double nextTest => ref Mine.nextTest;
 
-        private static void ResetTesting()
-        {
-            test = default;
-            notBefore.Clear();
-            nextTest = 0;
-            ResetBoard();
-        }
-
         /// <summary>
         /// A medic is out testing someone for this module (the blood bank then doesn't send one of its own: vanilla keeps
         /// one objective of a type per bot, and a second test would replace the first).

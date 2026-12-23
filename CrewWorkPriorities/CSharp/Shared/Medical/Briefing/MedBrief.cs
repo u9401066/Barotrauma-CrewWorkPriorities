@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class MedBrief
     {
-        internal static Module Register() => new Module("醫療回報") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("MedReport", Settings.Load) } };
+        internal static Module Register() => new Module("醫療回報") { Tick = (m, c) => Update(), Sections = new[] { new SettingsSection("MedReport", Settings.Load) } };
 
         /// <summary>&lt;MedReport&gt;: what the medic says about the crew's health.</summary>
         internal static class Settings
@@ -165,24 +165,6 @@ namespace CrewWorkPriorities
             string where = place is Item bed ? $"{Storage.HullName(bed.CurrentHull)}的{bed.Name}旁" : $"{(place as Character)?.DisplayName}旁邊";
             Log.Line($"[CWP 醫療] {medic.Name} 沒有能給的藥（{string.Join("、", serious.Take(3).Select(e => e.Patient.Name))}）→ 在{where}待命，有藥了就治", Color.LightBlue);
             Speech.Say(medic, Talk.Report, Topic.Medic, $"這些傷病我現在沒有藥能治，我在{where}待命，藥一到就處理。", "cwpmedstandby", 300f);
-        }
-
-        public static void Reset()
-        {
-            standby.Clear();
-            briefs.Clear();
-            ResetDeaths();
-            examLacking.Clear();
-            standbys = 0;
-            diagnosed.Clear();
-            missingSaid.Clear();
-            missingNow = new HashSet<Identifier>();
-            missingAt = double.NegativeInfinity;
-            lastKey = "";
-            lastAt = double.NegativeInfinity;
-            nextUpdate = 0.0;
-            reports = diagnoses = 0;
-            ResetLook();
         }
 
         /// <summary>Who assesses and talks: a caregiver who can speak (the medic first; aboard, then at home in our station, then away), else anyone who can.</summary>

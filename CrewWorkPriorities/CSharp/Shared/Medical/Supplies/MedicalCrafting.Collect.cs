@@ -38,13 +38,6 @@ namespace CrewWorkPriorities
         /// <summary>Not tried again before then (the trip failed, or the medic's pockets are full).</summary>
         private static Dictionary<Item, double> leftAlone => Mine.leftAlone;
 
-        private static void ResetCollect()
-        {
-            expected.Clear();
-            sitting.Clear();
-            leftAlone.Clear();
-        }
-
         /// <summary>A job of ours leaves this in that machine: taken out as soon as it is there.</summary>
         private static void Expect(Item machine, ItemPrefab prefab, bool patient, double until) =>
             expected[machine] = new Left { Prefab = prefab, Patient = patient, Until = until };

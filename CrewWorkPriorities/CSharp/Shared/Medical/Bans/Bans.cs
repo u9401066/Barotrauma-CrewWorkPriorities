@@ -22,7 +22,8 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("禁用清單")
         {
-            Reset = Reset,
+            // The rows are read again: the packs enabled may have changed.
+            Reset = ItemBans.Reset,
             Tick = (m, c) => Announce(),
             Sections = new[] { new SettingsSection("Bans", ItemBans.Settings.Load) },
             Patches = p =>
@@ -41,13 +42,6 @@ namespace CrewWorkPriorities
         private static ref bool announced => ref Mine.announced;
         /// <summary>Placements in containers skipped since the last round line, per item (loot regenerated mid-round too).</summary>
         private static Dictionary<Identifier, int> skipped => Lasting.skipped;
-
-        /// <summary>Round start: the rows are read again, and the round's line is said once more.</summary>
-        public static void Reset()
-        {
-            ItemBans.Reset();
-            announced = false;
-        }
 
         /// <summary>The stores' test of what they sell: not a banned item (the server's stock only; clients get it with the save).</summary>
         public static void BoughtPostfix(ItemPrefab __instance, ref bool __result)

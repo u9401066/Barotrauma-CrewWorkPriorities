@@ -17,7 +17,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("出艙救援")
         {
-            Reset = Reset,
             Patches = p =>
             {
                 p.Patch(typeof(HumanoidAnimController), "DragCharacter", typeof(OutsideRescue), postfix: nameof(DragPostfix), args: new[] { typeof(Character), typeof(float) });
@@ -72,17 +71,6 @@ namespace CrewWorkPriorities
 
         /// <summary>Above dragging the downed inside (top + 0.75), below player orders.</summary>
         public static float Priority => Math.Min(Config.TopPriority + 0.75f, AIObjectiveManager.LowestOrderPriority - 0.1f);
-
-        public static void Reset()
-        {
-            jobs.Clear();
-            rescuers.Clear();
-            cooldowns.Clear();
-            waits.Clear();
-            waitNoted.Clear();
-            nextUpdate = 0.0;
-            ResetBoard();
-        }
 
         /// <summary>The bot is on an outside rescue (suiting up, going out, dragging in).</summary>
         public static bool IsRescuer(Character bot) =>

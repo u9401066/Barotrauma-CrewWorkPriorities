@@ -160,8 +160,6 @@ namespace CrewWorkPriorities
         {
             PostBattle.Reset();
             WreckSalvage.Reset();
-            // 2.22.6 (C0): the care plans start again each round.
-            CarePlan.Reset();
             // 2.22.7 (C0): the salvage sites and the stock ledger start again each round.
             SalvageSites.Reset();
             StockLedger.Reset();

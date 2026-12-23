@@ -38,7 +38,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("急救不空轉")
         {
-            Reset = Reset,
             Sections = new[] { new SettingsSection("RescueGate", Settings.Load) },
             // 2.22.6 K2 (SPEC-2.22.6 §3.9): AbandonPostfix is called from the merged OnAbandon patch (Medical/Patches/RescuePatches).
         };
@@ -66,20 +65,6 @@ namespace CrewWorkPriorities
         private static ref int skipped => ref Mine.skipped;
         private static ref int waits => ref Mine.waits;
         private static ref int retries => ref Mine.retries;
-
-        public static void Reset()
-        {
-            pauseSince.Clear();
-            ResetCache();
-            cache.Clear();
-            treatable.Clear();
-            noted.Clear();
-            notedReason.Clear();
-            SupplySource.Reset();
-            retried.Clear();
-            skipped = waits = retries = 0;
-            ResetMissing();
-        }
 
         /// <summary>From the first-aid target check, once it said yes: whether this managed bot really goes.</summary>
         internal static bool Allow(Character rescuer, Character patient) => Verdict(rescuer, patient, quiet: Quiet);

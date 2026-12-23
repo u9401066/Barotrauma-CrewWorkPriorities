@@ -221,17 +221,5 @@ namespace CrewWorkPriorities
             }
             return false;
         }
-
-        /// <summary>Round start: the supply records (with ResetOps).</summary>
-        private static void ResetSupply()
-        {
-            missing.Clear();
-            gatePassed.Clear();
-            gateSurgeon = null;
-            surgeryTools.Clear();
-            ResetLaid();
-            urgentSaid.Clear();
-            fetchSaid.Clear();
-        }
     }
 }

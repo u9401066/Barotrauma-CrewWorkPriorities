@@ -213,16 +213,5 @@ namespace CrewWorkPriorities
             Wait(j, now + ShortRetry);
             Log.Detail(LogArea.Medical, $"[CWP 醫療] {j.Bot.Name} 先放下「{Verb(j.Kind)} {Name(j.Item)}」：工作板收回（{why}），{ShortRetry:0} 秒後再看", Color.LightBlue);
         }
-
-        /// <summary>Round start: the board's side forgotten.</summary>
-        private static void ResetBoard()
-        {
-            normalWanted = normalPatient = false;
-            normalRecipe = null;
-            boardFabs = null;
-            boardDecons = null;
-            idleUntil = 0;
-            ResetCrisis();
-        }
     }
 }

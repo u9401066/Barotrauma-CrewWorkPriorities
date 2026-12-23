@@ -231,8 +231,5 @@ namespace CrewWorkPriorities
 
         /// <summary>A bot that can work: there, alive and not down.</summary>
         private static bool Up(Character c) => c != null && !c.Removed && !c.IsDead && !c.IsIncapacitated;
-
-        /// <summary>Round start: the wants forgotten.</summary>
-        private static void ResetWants() => wants.Clear();
     }
 }

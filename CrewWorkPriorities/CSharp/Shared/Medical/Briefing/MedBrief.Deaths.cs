@@ -21,13 +21,6 @@ namespace CrewWorkPriorities
         /// <summary>No all-clear this long after a death.</summary>
         internal const double DeathQuiet = 180.0;
 
-        private static void ResetDeaths()
-        {
-            lastText.Clear();
-            outsiders.Clear();
-            lastDeath = double.NegativeInfinity;
-        }
-
         /// <summary>The all-clear may be said (pure): not right after someone died. Checked by cwp:selftest.</summary>
         internal static bool AllClearAllowed(double sinceDeath) => sinceDeath >= DeathQuiet;
 

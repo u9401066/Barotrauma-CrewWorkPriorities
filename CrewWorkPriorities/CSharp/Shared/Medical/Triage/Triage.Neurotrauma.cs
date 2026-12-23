@@ -140,17 +140,6 @@ namespace CrewWorkPriorities
         /// <summary>Still off duty although the sign isn't rising right now. Checked by cwp:selftest.</summary>
         internal static bool StaysOff(bool serious, double sinceOff, double hold) => serious && sinceOff < hold;
 
-        private static void ResetVitals()
-        {
-            offDutyAt.Clear();
-            vitals.Clear();
-            signHistory.Clear();
-            lastSaid.Clear();
-            lastSaidAt.Clear();
-            faints.Clear();
-            wasDown.Clear();
-        }
-
         /// <summary>When each crewmate passed out with vitality left (the last <see cref="FaintSpan"/> seconds), and who was down a second ago.</summary>
         private static Dictionary<Character, List<double>> faints => Mine.faints;
         private static HashSet<Character> wasDown => Mine.wasDown;

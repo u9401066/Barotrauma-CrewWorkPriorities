@@ -19,12 +19,6 @@ namespace CrewWorkPriorities
         private static HashSet<Character> wasWatching => Mine.wasWatching;
         private static Dictionary<Character, double> begunSaid => Mine.begunSaid;
 
-        private static void ResetSaid()
-        {
-            wasWatching.Clear();
-            begunSaid.Clear();
-        }
-
         /// <summary>From <see cref="Update"/>: the watches that began and turned this second, one line per patient.</summary>
         private static void Speak(double now)
         {

@@ -25,15 +25,6 @@ namespace CrewWorkPriorities
         private static HashSet<(Character, Identifier)> keptFor => Mine.keptFor;
         private static ref int keptTimes => ref Mine.keptTimes;
 
-        private static void ResetReserve()
-        {
-            counted.Clear();
-            asked.Clear();
-            countedAt = double.NegativeInfinity;
-            keptFor.Clear();
-            keptTimes = 0;
-        }
-
         /// <summary>How many are aboard (MedicalKnowledge.CountAboard), at most a second old.</summary>
         private static int Aboard(Identifier item)
         {

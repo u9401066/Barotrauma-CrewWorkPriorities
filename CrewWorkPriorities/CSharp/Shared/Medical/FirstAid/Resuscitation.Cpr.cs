@@ -36,14 +36,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, double> cprNoted => Mine.cprNoted;
         private const double CareSpan = 120.0, CprNoteEvery = 60.0, FetchFailedFor = 60.0;
 
-        private static void ResetCare()
-        {
-            careLog.Clear();
-            cprSeen.Clear();
-            cprNoted.Clear();
-            lifeNoted.Clear();
-        }
-
         /// <summary>
         /// Prefix of AIObjectiveRescue.GiveTreatment: vanilla's timer before it runs (above 0: it only counts down this time).
         /// When it decides and has nothing to give or that it may fetch (<see cref="Gives"/>) for a patient who needs CPR while

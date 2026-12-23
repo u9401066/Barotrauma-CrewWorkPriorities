@@ -38,11 +38,6 @@ namespace CrewWorkPriorities
                 Update();
                 OutpostClinic.Step();
             },
-            Reset = () =>
-            {
-                Reset();
-                OutpostClinic.Reset();
-            },
         };
 
         private const double UpdateInterval = 10.0;
@@ -138,25 +133,6 @@ namespace CrewWorkPriorities
         private static ref int salvaged => ref Mine.salvaged;
         private static ref int collected => ref Mine.collected;
         private static ref string lastShort => ref Mine.lastShort;
-
-        public static void Reset()
-        {
-            job = null;
-            ingredient = null;
-            carrier = null;
-            skip.Clear();
-            started.Clear();
-            pending.Clear();
-            lacks.Clear();
-            ResetSalvage();
-            ResetCollect();
-            planPass = null;
-            ResetPlans();
-            ResetBoard();
-            nextUpdate = 0;
-            made = failed = salvaged = collected = 0;
-            lastShort = null;
-        }
 
         /// <summary>
         /// Nothing aboard that comes before medicine: no fight, no boarders, no damage control, no fire. A job under way

@@ -371,26 +371,5 @@ namespace CrewWorkPriorities
             ExitReused++;
             Log.Problem(LogArea.Medical, $"[CWP 出艙救援] {objective.Rescuer.Name} 又走了換路前失敗的出口 {Storage.HullName(exit)}（救 {objective.Patient?.Name}）");
         }
-
-        /// <summary>Round start: the runs, the machine's runs and the round's counts.</summary>
-        private static void ResetRuns()
-        {
-            runs.Clear();
-            runList.Clear();
-            stepping.Clear();
-            giveUpWhy.Clear();
-            quiet.Clear();
-            nobodySaid.Clear();
-            beatenCover.Clear();
-            outUnderCover.Clear();
-            runMachine?.Reset();
-            RunCount = 0;
-            Brought = 0;
-            Waited = 0;
-            ExitReused = 0;
-            Retries = 0;
-            GaveUp = 0;
-            Silent = 0;
-        }
     }
 }

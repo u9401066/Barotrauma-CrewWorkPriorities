@@ -65,17 +65,10 @@ namespace CrewWorkPriorities
             if (tracker.Problem != null) { Log.Problem(LogArea.Medical, $"[CWP 傷兵] 狀態機不成立：{tracker.Problem} → 不用狀態機，照 2.21.3", Color.Red); }
         }
 
-        /// <summary>Round start: the runs and records are forgotten; the tracker is rebuilt when casualtysettle changed since it was built.</summary>
-        private static void ResetMachine()
+        /// <summary>A round starts: the tracker is built with this round's casualtysettle, once and when it changed. (Its runs are forgotten with every machine's, MachineWatch.ForgetRuns.)</summary>
+        private static void SettleTracker()
         {
-            runners.Clear();
-            steppedAt.Clear();
-            settled.Clear();
-            blocked.Clear();
-            Flips = 0;
-            FlipSample = "";
             if (tracker == null || trackerSettle != Fixes.CasualtySettle.Value) { BuildTracker(Fixes.CasualtySettle.Value); }
-            else { tracker.Reset(); }
         }
 
         /// <summary>Recovered for the machine: the 2.21.3 rule, and the vitality at the bot's own wounded line plus the margin (hysteresis).</summary>

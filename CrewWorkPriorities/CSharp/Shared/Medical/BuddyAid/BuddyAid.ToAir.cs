@@ -44,17 +44,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, double> dragSaid => Mine.dragSaid;
         private static ref int drags => ref Mine.drags;
 
-        private static void ResetAir()
-        {
-            airTargets.Clear();
-            assigned.Clear();
-            dragTries.Clear();
-            blockedRooms.Clear();
-            dragSaid.Clear();
-            ResetDragOut();
-            drags = 0;
-        }
-
         /// <summary>No air to breathe: the head under water, or the room below vanilla's 30 % where breath runs out. Checked by cwp:selftest.</summary>
         internal static bool Airless(float hullOxygen, bool headInWater) => headInWater || hullOxygen < LowAir;
 

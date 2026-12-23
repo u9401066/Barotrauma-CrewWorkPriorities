@@ -27,8 +27,6 @@ namespace CrewWorkPriorities
         private const double SayEvery = 60.0;
         private const int Listed = 3;
 
-        private static void ResetWatch() => vigils.Clear();
-
         private static void WatchPatients(double now)
         {
             foreach (var p in vigils.Keys.Where(c => c.Removed || c.IsDead).ToList()) { vigils.Remove(p); }

@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Rounds
     {
-        internal static Module Register() => new Module("巡房") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("Rounds", Settings.Load) } };
+        internal static Module Register() => new Module("巡房") { Tick = (m, c) => Update(), Sections = new[] { new SettingsSection("Rounds", Settings.Load) } };
 
         /// <summary>&lt;Rounds&gt;: the caregiver's rounds in quiet times.</summary>
         internal static class Settings
@@ -100,22 +100,6 @@ namespace CrewWorkPriorities
         internal static ref bool TestOff => ref Mine.TestOff;
         /// <summary>How the last round ended (the console line), for cwp_status.</summary>
         private static ref string lastClosing => ref Mine.lastClosing;
-
-        public static void Reset()
-        {
-            round = null;
-            visited.Clear();
-            retry.Clear();
-            misses.Clear();
-            // The first round comes an interval into the game round: the caregiver gets its gear (the scanner) first.
-            lastStart = lastStep = GameClock.Now;
-            nextStep = 0.0;
-            busy = null;
-            TestOff = false;
-            lastClosing = null;
-            rounds = visits = found = 0;
-            ResetBoard();
-        }
 
         /// <summary>From the per-bot tick; steps once a second for the whole crew.</summary>
         public static void Update()

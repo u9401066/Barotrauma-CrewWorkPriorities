@@ -145,13 +145,5 @@ namespace CrewWorkPriorities
             c != patient && Sides.IsCrew(c) && HomeScope.IsAtHome(c) && c.SelectedCharacter == null && WorldState.HasHands(c, both: true) &&
             PlayerWatch.Doing(c) is not (PlayerDoing.Helm or PlayerDoing.Turret or PlayerDoing.Reactor) &&
             Vector2.Distance(c.WorldPosition, patient.WorldPosition) <= AskCarryRange;
-
-        /// <summary>Round start: nobody waits for a carrier.</summary>
-        private static void ResetCarryPlayers()
-        {
-            carryDue.Clear();
-            carryAsked.Clear();
-            knives.Clear();
-        }
     }
 }

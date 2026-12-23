@@ -25,15 +25,6 @@ namespace CrewWorkPriorities
         /// <summary>The Treat leases looked at in the last second (the monitor's "看了幾件").</summary>
         internal static int CaregiversWatched { get => Mine.CaregiversWatched; private set => Mine.CaregiversWatched = value; }
 
-        /// <summary>Forgets the round's records (round start).</summary>
-        private static void ResetDuplicates()
-        {
-            twoSeen.Clear();
-            twoSaid.Clear();
-            lostSaid.Clear();
-            CaregiversWatched = 0;
-        }
-
         /// <summary>For the smoke check: the patients that had two caregivers for over 5 s this round ("Carlton：Jina（救治租約）、Brady（…）").</summary>
         internal static List<string> TwoCaregivers() => twoSaid.Values.ToList();
 

@@ -23,13 +23,6 @@ namespace CrewWorkPriorities
 
         private static Dictionary<Character, double> lifeUntil => Mine.lifeUntil;
 
-        /// <summary>Forget the round's patients (from the passengers' reset).</summary>
-        internal static void Reset()
-        {
-            lifeUntil.Clear();
-            ResetMissions();
-        }
-
         /// <summary>
         /// Below this vitality the patient is urgent: the player's 75 (vanilla's own line for real wounds), a passenger's or
         /// dweller's &lt;Passengers urgent&gt;, the crew's <see cref="CriticalVitality"/>. Never below the critical line:

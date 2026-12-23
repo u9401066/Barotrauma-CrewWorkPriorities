@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
             Config.Loaded = () =>
             {
                 TaskSpawner.Reset();
-                MedicalKnowledge.Reset();
+                MedicalKnowledge.BuildAgain();
                 // The sources aboard are read again by the reloaded <Hazards emitters> (2.21.3 review fix 2).
                 Hazards.SourcesChanged();
                 // 2.22.2 review (consistency-4): an <Integrations> switch applies now, not at the next round start.

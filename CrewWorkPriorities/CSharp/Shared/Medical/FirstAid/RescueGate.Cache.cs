@@ -54,14 +54,5 @@ namespace CrewWorkPriorities
         {
             if (bot != null && patient != null) { allowsCache.Remove((bot.ID, patient.ID)); }
         }
-
-        /// <summary>Round start: nothing kept, the counters at zero.</summary>
-        private static void ResetCache()
-        {
-            allowsCache.Clear();
-            allowsSecond = long.MinValue;
-            allowsNoted = -1;
-            CacheHits = CacheAsks = 0;
-        }
     }
 }

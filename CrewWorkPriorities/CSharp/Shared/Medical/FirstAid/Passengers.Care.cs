@@ -39,15 +39,6 @@ namespace CrewWorkPriorities
         private static ref bool examining => ref Mine.examining;
         private static ref int examined => ref Mine.examined;
 
-        private static void ResetCare()
-        {
-            charts.Clear();
-            keptFor.Clear();
-            missionNoted.Clear();
-            examining = false;
-            examined = 0;
-        }
-
         /// <summary>A medic has looked this passenger over (the first look happens even with nothing to give).</summary>
         internal static bool Charted(Character p) => charts.ContainsKey(p);
 

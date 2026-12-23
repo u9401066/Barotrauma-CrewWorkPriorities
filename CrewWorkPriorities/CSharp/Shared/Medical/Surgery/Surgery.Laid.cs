@@ -41,8 +41,6 @@ namespace CrewWorkPriorities
         /// <summary>The most planned tools one operation lost to its own fetches this round (the self-check 手術 (i), also after the operation).</summary>
         internal static int WorstEvictions { get => Mine.WorstEvictions; private set => Mine.WorstEvictions = value; }
 
-        private static void ResetLaid() => WorstEvictions = 0;
-
         /// <summary>The operation only closes what is open now: a close-up, or one that was stopped.</summary>
         private static bool Closing(Op op) => op.Progress.CloseOnly || op.Progress.Aborting != null;
 

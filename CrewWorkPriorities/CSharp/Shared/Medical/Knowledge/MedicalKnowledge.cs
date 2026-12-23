@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("醫療知識")
         {
-            Reset = Reset,
+            Reset = () => { ForgetTables(); ForgetConcepts(); },
             Sections = new[] { new SettingsSection("Medical", Settings.Load) },
             Patches = p =>
             {
@@ -139,15 +139,27 @@ namespace CrewWorkPriorities
         private static readonly HashSet<Identifier> bloodPacks = new HashSet<Identifier>();
         private static bool built;
 
-        public static void Reset()
+        /// <summary>The tables are built again at the next question, from what is loaded then: the same for every crew.</summary>
+        private static void ForgetTables()
         {
             built = false;
+            makerItems.Clear();
+            stepAfflictions.Clear();
+            EffectScan.Reset();
+        }
+
+        /// <summary>The settings were read again, or a switch was turned, in mid-round: the tables are built again, and what the crew worked out from them.</summary>
+        public static void BuildAgain()
+        {
+            ForgetTables();
             leftoverSaid.Clear();
             added.Clear();
             dropped.Clear();
             cared.Clear();
-            ResetSteps();
-            EffectScan.Reset();
+            stepCache.Clear();
+            signed.Clear();
+            stepNoted.Clear();
+            stepped.Clear();
         }
 
         public static IReadOnlyDictionary<Identifier, Condition> Conditions

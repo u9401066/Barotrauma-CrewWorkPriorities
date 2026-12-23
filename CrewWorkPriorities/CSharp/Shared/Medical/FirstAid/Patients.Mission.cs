@@ -85,8 +85,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The mission's name as the game shows it.</summary>
         internal static string Name(Mission m) => m?.Name?.Value is string name && name.Length > 0 ? name : m?.Prefab?.Identifier.Value ?? "?";
-
-        /// <summary>Forget the round's missions (from the passengers' reset).</summary>
-        internal static void ResetMissions() => missionCache.Clear();
     }
 }

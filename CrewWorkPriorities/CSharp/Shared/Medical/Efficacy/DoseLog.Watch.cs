@@ -58,16 +58,6 @@ namespace CrewWorkPriorities
         /// <summary>Worn-needle warnings this round (not violations).</summary>
         internal static int Warnings { get => Mine.Warnings; private set => Mine.Warnings = value; }
 
-        private static void ResetWatch()
-        {
-            nextWatch = 0.0;
-            since.Clear();
-            said.Clear();
-            hadNeedle.Clear();
-            arrests.Clear();
-            Warnings = 0;
-        }
-
         /// <summary>From Efficacy's module tick (each managed bot's update): every <see cref="WatchStep"/> s, the checks over time.</summary>
         internal static void Tick()
         {

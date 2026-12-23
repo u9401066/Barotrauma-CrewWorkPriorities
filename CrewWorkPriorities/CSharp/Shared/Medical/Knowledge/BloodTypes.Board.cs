@@ -135,13 +135,5 @@ namespace CrewWorkPriorities
             testLease = null;
             if (lease != null && lease.Live) { Leases.Release(lease, LeaseEnd.Released, why); }
         }
-
-        /// <summary>Round start: the board's side forgotten.</summary>
-        private static void ResetBoard()
-        {
-            typingTarget = null;
-            testLease = null;
-            testers.Clear();
-        }
     }
 }

@@ -191,14 +191,5 @@ namespace CrewWorkPriorities
             Close(why);
             lastStart = double.NegativeInfinity;
         }
-
-        /// <summary>Round start: the grant and the per-caregiver timers.</summary>
-        private static void ResetBoard()
-        {
-            roundLease = null;
-            flatAt.Clear();
-            choreAt.Clear();
-            dueCount.Clear();
-        }
     }
 }

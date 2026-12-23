@@ -225,13 +225,6 @@ namespace CrewWorkPriorities
         /// <summary>The patient's deadline for the board: the death forecast or, sooner, a hold's lapse or (a downed player) the round's end.</summary>
         internal static double Deadline(Character c) => Math.Min(Of(c).Death, Math.Min(LapseClock(c), RoundLeft(c)));
 
-        /// <summary>Round start.</summary>
-        private static void ResetLapse()
-        {
-            needleSeen.Clear();
-            counted.Clear();
-        }
-
         /// <summary>Forget this patient's latched signs (Triage.Forget: the test harness sets afflictions within the frame).</summary>
         private static void ForgetLapse(Character c) => counted.Remove(c);
     }

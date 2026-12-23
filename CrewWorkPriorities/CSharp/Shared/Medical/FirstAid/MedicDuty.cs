@@ -105,13 +105,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, (Character Patient, double At)> saving => Mine.saving;
         private static Dictionary<Character, double> gunNoted => Mine.gunNoted;
 
-        /// <summary>Forget the round's medics (from the resuscitation's reset).</summary>
-        internal static void Reset()
-        {
-            saving.Clear();
-            gunNoted.Clear();
-        }
-
         /// <summary>Who the bot is currently treating (null if it isn't doing first aid right now).</summary>
         public static Character RescueTarget(HumanAIController ai) =>
             ai.ObjectiveManager.CurrentObjective is AIObjectiveRescueAll all && all.SubObjectives.FirstOrDefault() is AIObjectiveRescue rescue

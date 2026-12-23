@@ -338,14 +338,6 @@ namespace CrewWorkPriorities
             planTexts[item] = (ItemPrefab.Prefabs.TryGet(item, out var prefab) ? PlanNow(item, prefab, now) : null, now);
         }
 
-        /// <summary>The round's plans are forgotten.</summary>
-        private static void ResetPlans()
-        {
-            planTexts.Clear();
-            planWanted.Clear();
-            planStepAt = double.NaN;
-        }
-
         /// <summary>The plan for one item, worked out now (the shared pass is reused for <see cref="PlanKeep"/> seconds).</summary>
         private static string PlanNow(Identifier item, ItemPrefab prefab, double now)
         {

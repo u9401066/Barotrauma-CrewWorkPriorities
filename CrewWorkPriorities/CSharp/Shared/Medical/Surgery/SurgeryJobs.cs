@@ -386,14 +386,5 @@ namespace CrewWorkPriorities
             foreach (int id in gone) { records.Remove(id); }
             gone.Clear();
         }
-
-        /// <summary>Round start (Surgery's reset): records, tethers and the round's counts forgotten.</summary>
-        internal static void Reset()
-        {
-            records.Clear();
-            offeredAt = double.NaN;
-            tethers.Clear();
-            ResetRound();
-        }
     }
 }

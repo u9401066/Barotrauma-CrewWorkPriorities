@@ -166,13 +166,5 @@ namespace CrewWorkPriorities
             }
             return key.ToString();
         }
-
-        /// <summary>Round start: the station waits (with ResetOps).</summary>
-        private static void ResetStationCare()
-        {
-            stationWaits.Clear();
-            stationDone.Clear();
-            StationReasons = 0;
-        }
     }
 }

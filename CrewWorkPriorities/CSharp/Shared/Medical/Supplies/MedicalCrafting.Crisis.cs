@@ -275,23 +275,5 @@ namespace CrewWorkPriorities
             craftTimes[(recipe, bot)] = (now + LookKeep, seconds);
             return seconds;
         }
-
-        /// <summary>Round start: the crisis side forgotten (the counters too).</summary>
-        private static void ResetCrisis()
-        {
-            looks.Clear();
-            craftTimes.Clear();
-            blocks.Clear();
-            recheck.Clear();
-            offered.Clear();
-            notOffered.Clear();
-            crisisBatches.Clear();
-            ResetSurgeryCraft();
-            batchesGone.Clear();
-            crisisFabs = null;
-            crisisDecons = null;
-            machinesNext = 0;
-            CrisisCrafts = CrisisWrong = 0;
-        }
     }
 }

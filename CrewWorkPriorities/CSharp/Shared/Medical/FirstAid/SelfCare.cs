@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class SelfCare
     {
-        internal static Module Register() => new Module("傷勢讓路") { Reset = Reset };
+        internal static Module Register() => new Module("傷勢讓路");
 
         /// <summary>Well enough to put its own care off for a duty: vitality (vanilla's measure) at least this much and the profile's selfcare.</summary>
         internal const float DutyVitality = 60f;
@@ -34,14 +34,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, string> waiting => Mine.waiting;
         private static ref int forSuit => ref Mine.forSuit;
         private static ref int forDuty => ref Mine.forDuty;
-
-        public static void Reset()
-        {
-            waiting.Clear();
-            forSuit = forDuty = 0;
-            TestOff = false;
-            advised.Clear();
-        }
 
         /// <summary>
         /// Its own wounds wait for the diving suit: not urgent, no heavy bleeding (vanilla ranks that 90, above the suit),

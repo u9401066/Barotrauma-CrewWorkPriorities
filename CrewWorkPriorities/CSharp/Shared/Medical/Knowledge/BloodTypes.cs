@@ -23,7 +23,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("血型")
         {
-            Reset = Reset,
             // This campaign's file, before anybody is asked about.
             Begin = Load,
             Tick = (m, c) => Testing(),
@@ -57,14 +56,6 @@ namespace CrewWorkPriorities
                 if (string.IsNullOrEmpty(save)) { return null; }
                 return Path.Combine(Folder, $"bloodtypes_{(GameMain.NetworkMember != null ? "mp_" : "")}{Path.GetFileNameWithoutExtension(save)}.xml");
             }
-        }
-
-        public static void Reset()
-        {
-            thisRound.Clear();
-            stale.Clear();
-            loadedFor = null;
-            ResetTesting();
         }
 
         /// <summary>Per character, like NT Medical Records: a renamed or same-named character keeps its own.</summary>

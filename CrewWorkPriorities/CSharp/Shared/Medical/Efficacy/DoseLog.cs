@@ -50,17 +50,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static ref int OwnUse => ref Mine.OwnUse;
 
-        /// <summary>Clears the round (Efficacy's module reset).</summary>
-        internal static void Reset()
-        {
-            System.Array.Clear(ring, 0, ring.Length);
-            next = count = 0;
-            lastAt.Clear();
-            Logged = 0;
-            ResetChecks();
-            ResetWatch();
-        }
-
         /// <summary>When this patient was last given something by a bot (−infinity: never this round).</summary>
         internal static double LastDoseAt(Character patient) =>
             patient != null && lastAt.TryGetValue(patient, out double at) ? at : double.NegativeInfinity;

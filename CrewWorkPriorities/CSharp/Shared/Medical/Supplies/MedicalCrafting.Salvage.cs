@@ -28,14 +28,6 @@ namespace CrewWorkPriorities
         private static HashSet<Identifier> barren => Mine.barren;
         private static ref double nextTrack => ref Mine.nextTrack;
 
-        private static void ResetSalvage()
-        {
-            handled.Clear();
-            givenUp.Clear();
-            barren.Clear();
-            nextTrack = 0;
-        }
-
         /// <summary>
         /// A run that really failed: that item isn't tried again this round, unless the medic has it back in its pockets
         /// (it only waited too long); a kind the machine handed back isn't tried at all.

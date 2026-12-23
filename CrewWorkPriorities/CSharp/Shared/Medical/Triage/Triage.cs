@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Triage
     {
-        internal static Module Register() => new Module("傷勢預測") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("Triage", Settings.Load) } };
+        internal static Module Register() => new Module("傷勢預測") { Tick = (m, c) => Update(), Sections = new[] { new SettingsSection("Triage", Settings.Load) } };
 
         /// <summary>Bleeding this hard is treated as badly hurt, whoever it is.</summary>
         internal const float HeavyBleeding = 10f;
@@ -79,21 +79,6 @@ namespace CrewWorkPriorities
         private static List<Part> parts => Mine.parts;
         private static ref double nextUpdate => ref Mine.nextUpdate;
         private static ref int urgentCalls => ref Mine.urgentCalls;
-
-        public static void Reset()
-        {
-            outlooks.Clear();
-            exposures.Clear();
-            tracks.Clear();
-            called.Clear();
-            parts.Clear();
-            lines.Clear();
-            nextUpdate = 0.0;
-            urgentCalls = 0;
-            ResetVitals();
-            ResetLapse();
-            ResetRound();
-        }
 
         // ---------------------------------------------------------------- asking
 

@@ -47,13 +47,6 @@ namespace CrewWorkPriorities
         /// <summary>NT_vanillaSkillCheck read once a round (-1 not yet, 0 off, 1 on).</summary>
         private static ref int ntVanilla => ref Mine.ntVanilla;
 
-        /// <summary>Round start: the facts are read again.</summary>
-        private static void ResetFacts()
-        {
-            facts.Clear();
-            ntVanilla = -1;
-        }
-
         /// <summary>The plan from this second's Treat task: class, clock, stake, the slow facts, the steps and the next one.</summary>
         private static void Build(Plan plan, in WorkOffer offer, double now)
         {

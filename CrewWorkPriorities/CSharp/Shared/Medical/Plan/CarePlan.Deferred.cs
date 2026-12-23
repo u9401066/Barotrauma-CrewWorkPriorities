@@ -42,19 +42,6 @@ namespace CrewWorkPriorities
         /// <summary>Follow-up grants that reached the patient this round (the round line's 完成 y).</summary>
         internal static int FollowUpsDone { get => Mine.FollowUpsDone; private set => Mine.FollowUpsDone = value; }
 
-        /// <summary>Round start: the follow-up jobs are forgotten (the board forgets their offers).</summary>
-        private static void ResetFollowUps()
-        {
-            followJobs.Clear();
-            followEnded.Clear();
-            vanillaTakes.Clear();
-            visited.Clear();
-            published.Clear();
-            reached.Clear();
-            FollowUps = 0;
-            FollowUpsDone = 0;
-        }
-
         /// <summary>
         /// A plan whose Treat task is gone: kept as a follow-up while the patient lives, is ours, and has a deferred step that
         /// isn't the surgeon's (read again with the slow facts); its steps and its one reason are kept up as for any plan.

@@ -76,24 +76,6 @@ namespace CrewWorkPriorities
         private static ref bool stoppedClear => ref Mine.stoppedClear;
 #endif
 
-        /// <summary>Round start: no hold, the round's budget full.</summary>
-        private static void ResetRound()
-        {
-#if SERVER
-            holdUsed = 0f;
-            holdFor = null;
-            holdWorkerSeen = double.NaN;
-            nextHold = 0.0;
-            holdDoomed = 0;
-            holdAnnounced.Clear();
-            holdEnded.Clear();
-            holdEndPending.Clear();
-            holdUp.Clear();
-            clockStoppedSince = double.NaN;
-            stoppedClear = false;
-#endif
-        }
-
         /// <summary>
         /// Seconds until vanilla ends the round because every player is down (+infinity: not counting, this one isn't a
         /// connected player's character down but alive, &lt;CareFixes roundclock&gt; off, or not the server).

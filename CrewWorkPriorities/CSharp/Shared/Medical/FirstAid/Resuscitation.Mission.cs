@@ -31,16 +31,6 @@ namespace CrewWorkPriorities
         /// <summary>When each player last had the reminder (2.25.1: each has his own; before, one player's kept it from the others).</summary>
         private static Dictionary<Character, double> outingTold => Mine.outingTold;
 
-        private static void ResetMission()
-        {
-            roundStart = double.NaN;
-            lastOuting = double.NegativeInfinity;
-            briefed = false;
-            briefMission = null;
-            outside.Clear();
-            outingTold.Clear();
-        }
-
         private static void MissionBrief(double now)
         {
             if (Submarine.MainSub == null) { return; }

@@ -23,7 +23,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("乘客照護")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Passengers", Settings.Load) }
         };
 
@@ -79,21 +78,6 @@ namespace CrewWorkPriorities
         private static ref int treated => ref Mine.treated;
         private static ref int learnedCount => ref Mine.learnedCount;
         private static ref double learnedSeconds => ref Mine.learnedSeconds;
-
-        public static void Reset()
-        {
-            lastNoted.Clear();
-            dwellerNoted.Clear();
-            treating.Clear();
-            hurtSince.Clear();
-            learned.Clear();
-            wellSince.Clear();
-            nextCheck = 0;
-            treated = learnedCount = 0;
-            learnedSeconds = 0.0;
-            ResetCare();
-            Patients.Reset();
-        }
 
         /// <summary>An escort-mission passenger of this round, or an abandoned outpost's hostage (<see cref="Patients.Hostage"/>), alive and not hostile.</summary>
         internal static bool IsPassenger(Character c) =>

@@ -73,8 +73,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The wounded bot's seek objective (null: it isn't seeking care): the board SeekCare lease binds it (2.22.6 §3.3).</summary>
         internal static AIObjectiveSeekCare SeekOf(Character c) => c != null && states.TryGetValue(c, out var state) ? state.Seek : null;
-
-        /// <summary>Forgets the published tasks (round start).</summary>
-        private static void ResetBoard() => seekPublished.Clear();
     }
 }

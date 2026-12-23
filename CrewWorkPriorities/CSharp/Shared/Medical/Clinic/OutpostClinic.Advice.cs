@@ -231,14 +231,5 @@ namespace CrewWorkPriorities
             if (logged.Count > 0) { logged.Clear(); }
             if (queuedSaid.Count > 0) { queuedSaid.Clear(); }
         }
-
-        /// <summary>Round start: nothing named, the first look at once.</summary>
-        internal static void Reset()
-        {
-            said.Clear();
-            logged.Clear();
-            queuedSaid.Clear();
-            next = 0;
-        }
     }
 }

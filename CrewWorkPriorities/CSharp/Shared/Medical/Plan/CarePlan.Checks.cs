@@ -32,17 +32,6 @@ namespace CrewWorkPriorities
         /// <summary>The first such key's words ("" none).</summary>
         internal static string CarrySourceSample { get => Mine.CarrySourceSample; private set => Mine.CarrySourceSample = value; }
 
-        /// <summary>Round start: the checks' memory and counts.</summary>
-        private static void ResetChecks()
-        {
-            carrySources.Clear();
-            taskEnded.Clear();
-            checkRuns.Clear();
-            treatLeases.Clear();
-            CarrySourceFlips = 0;
-            CarrySourceSample = "";
-        }
-
         /// <summary>The plan of a patient id (null: none), for the casualty feed.</summary>
         internal static Plan OfId(int id) => plans.TryGetValue(id, out var plan) && plan.Patient != null ? plan : null;
 

@@ -103,12 +103,5 @@ namespace CrewWorkPriorities
             }
             return false;
         }
-
-        /// <summary>Round start: the slots are read again (content packages may have changed).</summary>
-        private static void ResetSlots()
-        {
-            slotsByPrefab.Clear();
-            stockedIds.Clear();
-        }
     }
 }
