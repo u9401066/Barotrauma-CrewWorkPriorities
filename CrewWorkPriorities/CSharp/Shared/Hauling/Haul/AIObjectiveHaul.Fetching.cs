@@ -46,6 +46,10 @@ namespace CrewWorkPriorities
                 RemoveSubObjective(ref fetch);
                 return false;
             }
+            stallItem = null;
+            ClearJobs(null);
+            // From far off the first tries say nothing about the vein (12-24: four pieces given up 17 s after the hatch, got by the next bot).
+            if (!IsSalvage && TryLater(item, SkipRange)) { return true; }
             double until = GameClock.Now + ItemCooldown;
             int near = 0;
             foreach (var i in queue)
@@ -55,8 +59,6 @@ namespace CrewWorkPriorities
                 near++;
             }
             failed[item] = until;
-            stallItem = null;
-            ClearJobs(null);
             Haul.Log(character, $"游不到 {item.Name}（離 {Vector2.Distance(character.WorldPosition, item.WorldPosition) / 100f:0} 公尺，直線和照路點都試過）→ 跳過{(near > 1 ? $"它和旁邊的 {near - 1} 件" : "")}", Color.Orange);
             return true;
         }

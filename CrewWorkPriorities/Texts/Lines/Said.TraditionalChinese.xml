@@ -1147,6 +1147,8 @@
   <cwptext.340a9fd2>[0]礦採完了，採下 [1] 個，收好 [2] 件。[3]</cwptext.340a9fd2>
   <cwptext.3b9a08e0>[0][1]，我先不採了。</cwptext.3b9a08e0>
   <cwptext.574279f1>[0]東西搬完了，收好 [1] 件。</cwptext.574279f1>
+  <cwptext.9a5d9d51>[0]收好 [1] 件。[2]</cwptext.9a5d9d51>
+  <cwptext.d8242ec1>[0]採下 [1] 個，收好 [2] 件。[3][4]</cwptext.d8242ec1>
   <!-- Hauling/Haul/AIObjectiveHaul.Mining.cs -->
   <cwptext.31c32b25>氧氣剩 [0]%</cwptext.31c32b25>
   <cwptext.4cc09660>礦</cwptext.4cc09660>

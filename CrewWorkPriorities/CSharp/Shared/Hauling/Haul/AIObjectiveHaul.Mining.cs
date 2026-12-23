@@ -105,7 +105,7 @@ namespace CrewWorkPriorities
                     else { HeadHome($"氧氣剩 {level:0}%", now, danger: false); }
                 }
                 if (!goHome) { return false; }
-                ClearJobs(home);
+                // Return drops the other jobs itself: dropped here, the way out of a wreck began anew every frame and never went anywhere.
                 Return();
                 return true;
             }

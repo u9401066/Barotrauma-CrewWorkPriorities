@@ -210,6 +210,9 @@ namespace CrewWorkPriorities
                     return;
                 }
                 RemoveSubObjective(ref goTo);
+                // Right outside the hatch: the way out is done, or it would pull outwards against the way in.
+                if (leave != null) { leftBy = Exit; }
+                RemoveSubObjective(ref leave);
                 character.SelectCharacter(Patient);
                 wasHolding = true;
                 if (destination == null) { Log.Line($"[CWP 出艙救援] {character.Name} 抓住了 {Patient.Name}，往船內拖", Color.LightGreen); }

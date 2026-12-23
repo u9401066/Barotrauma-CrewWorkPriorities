@@ -51,8 +51,9 @@ namespace CrewWorkPriorities
                 return;
             }
             var hull = HomeHull();
-            if (hull == null) { return; }
             ClearJobs(home);
+            if (hull == null) { return; }
+            if (home != null && home.Target != hull) { RemoveSubObjective(ref home); }
             TryAddSubObjective(ref home,
                 () => new AIObjectiveGoTo(hull, character, objectiveManager, repeat: false, getDivingGearIfNeeded: true, priorityModifier: 1f, minimumCloseEnoughDistance: 200f)
                 {
@@ -145,7 +146,7 @@ namespace CrewWorkPriorities
             if (noCabinet.Add(item)) { Haul.Log(character, $"{item.Name} 試了 {failures} 次都收不進櫃子 → 帶到乾燥的房間放下", Color.Orange); }
         }
 
-        /// <summary>The way in it is heading for, chosen again after this (s).</summary>
+        /// <summary>The way in it is heading for is looked at again after this (s).</summary>
         private const double EntryAge = 5.0;
         /// <summary>A way in it couldn't get to: another one for this long (s).</summary>
         private const double EntryRest = 60.0;
@@ -153,13 +154,23 @@ namespace CrewWorkPriorities
         private double entryAt = double.NegativeInfinity;
         private readonly Dictionary<Hull, double> badEntries = new Dictionary<Hull, double>();
 
-        /// <summary>A way into our main sub nearest to the bot (it swims through the gap; vanilla manages the last few metres).</summary>
+        /// <summary>
+        /// A way into our main sub nearest to the bot (it swims through the gap; vanilla manages the last few metres). It keeps to the one it is
+        /// on the way to while that is one. All of them resting: the nearest is tried again, never a room without a way in (the path ends in the
+        /// water under it, and the bot hangs there). Such a room only when the sub has no way in at all.
+        /// </summary>
         private Hull HomeHull()
         {
             double now = GameClock.Now;
             if (entry != null && !entry.Removed && now - entryAt < EntryAge) { return entry; }
             entryAt = now;
-            entry = Haul.EntryHull(character, h => !(badEntries.TryGetValue(h, out double until) && now < until)) ?? Haul.EntryHull(character);
+            if (entry != null && !entry.Removed && home != null && AIObjectiveLeaveSub.WayThrough(entry, character)) { return entry; }
+            entry = Haul.EntryHull(character, h => !(badEntries.TryGetValue(h, out double until) && now < until));
+            if (badEntries.Count > 0 && (entry == null || !AIObjectiveLeaveSub.WayThrough(entry, character)))
+            {
+                badEntries.Clear();
+                entry = Haul.EntryHull(character);
+            }
             return entry;
         }
 
@@ -211,13 +222,20 @@ namespace CrewWorkPriorities
                 return;
             }
             var (taken, left) = CutElsewhere();
-            // One it failed at first and got later isn't missing.
-            int missed = failed.Keys.Count(i => !handled.Contains(i));
+            // One it failed at first and got later isn't missing, nor one somebody else has; what it cut loose and left is counted in left.
+            int missed = failed.Keys.Count(i => !handled.Contains(i) && !cutLoose.Contains(i) && !i.Removed && Fetchable(i));
             string what = mining ? $"採礦{(why == null ? "完成" : "結束")}（{siteLabel ?? "指定的礦"}）：採下 {mined} 個" : "搬運完成：";
             string summary = $"{what}{(mining ? "，" : "")}收好 {stowed} 件{(dropped > 0 ? $"、{dropped} 件沒櫃子放得下放在地上" : "")}{(taken > 0 ? $"、{taken} 個被別人拿走" : "")}{(left > 0 ? $"、{left} 個還在外面" : "")}{(missed > 0 ? $"、{missed} 件拿不到或採不到" : "")}{(why == null ? "" : $"｜{why}")}";
             Haul.Log(character, summary, why == null ? null : Color.Orange);
             string name = giver != null ? giver.DisplayName + "，" : "";
-            Speech.Say(character, Talk.Report, Topic.Escort, why != null ? $"{name}{why}，我先不採了。" : mining ? $"{name}礦採完了，採下 {mined} 個，收好 {stowed} 件。{(taken > 0 ? Lines.Get("mine.taken", "其中 [n] 個別人拿走了。", ("n", $"{taken}")) : "")}" : $"{name}東西搬完了，收好 {stowed} 件。", $"cwphauldone{character.ID}", 10f);
+            // "Mined out" only when it is: with pieces left there the player would take it for done and move on.
+            string still = missed + left > 0 ? Lines.Get("mine.missed", "還有 [n] 個我拿不到，還留在那裡。", ("n", $"{missed + left}")) : null;
+            string others = taken > 0 ? Lines.Get("mine.taken", "其中 [n] 個別人拿走了。", ("n", $"{taken}")) : "";
+            Speech.Say(character, Talk.Report, Topic.Escort,
+                why != null ? $"{name}{why}，我先不採了。"
+                : still != null ? (mining ? $"{name}採下 {mined} 個，收好 {stowed} 件。{others}{still}" : $"{name}收好 {stowed} 件。{still}")
+                : mining ? $"{name}礦採完了，採下 {mined} 個，收好 {stowed} 件。{others}" : $"{name}東西搬完了，收好 {stowed} 件。",
+                $"cwphauldone{character.ID}", 10f);
             // The order is done: back to the one it had before (an escort carries on escorting).
             var order = objectiveManager.CurrentOrders.FirstOrDefault(o => o?.Objective == this);
             if (order != null) { Haul.OrderDone(character, objectiveManager, order); }

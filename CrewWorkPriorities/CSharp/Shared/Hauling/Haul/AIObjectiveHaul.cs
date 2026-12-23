@@ -209,16 +209,24 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The nearest thing on the list; without a cutter that works, a mineral only once nothing is left to take by hand.</summary>
+        /// <summary>The next thing on the list; one it found no way to a moment ago (<see cref="TryLater"/>) only when there is nothing else.</summary>
         private Item NextItem(double now)
         {
             Adopt();
+            // Gone from where it lay (picked up by someone, put into a cabinet): off the list.
+            queue.RemoveAll(i => !Wanted(i) && i.GetRootInventoryOwner() != character);
+            return Nearest(now, resting: false) ?? Nearest(now, resting: true);
+        }
+
+        /// <summary>The nearest thing on the list; without a cutter that works, a mineral only once nothing is left to take by hand.</summary>
+        private Item Nearest(double now, bool resting)
+        {
             Item best = null, ore = null;
             float bestDistance = float.MaxValue, oreDistance = float.MaxValue;
             foreach (var i in queue)
             {
                 if (failed.TryGetValue(i, out double until) && now < until) { continue; }
-                if (!Wanted(i)) { continue; }
+                if (!Wanted(i) || (farRest.TryGetValue(i, out double rest) && now < rest) != resting) { continue; }
                 float d = Vector2.DistanceSquared(i.WorldPosition, character.WorldPosition);
                 if (NeedsCutter(i))
                 {
@@ -234,8 +242,6 @@ namespace CrewWorkPriorities
                     bestDistance = d;
                 }
             }
-            // Gone from where it lay (picked up by someone, put into a cabinet): off the list.
-            queue.RemoveAll(i => !Wanted(i) && i.GetRootInventoryOwner() != character);
             if (ore == null) { return best; }
             return best == null || (oreDistance < bestDistance && Cutters.CanCut(character)) ? ore : best;
         }

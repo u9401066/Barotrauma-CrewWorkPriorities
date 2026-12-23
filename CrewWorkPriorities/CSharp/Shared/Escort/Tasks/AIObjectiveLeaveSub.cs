@@ -151,11 +151,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// In the water but not clear of the way out yet (<see cref="IsOut"/>; at most <see cref="OutTime"/>). Whoever sent the bot out waits for
-        /// this before it steers for its goal: a miner swam for the ore as soon as it was through the hatch, vanilla's way led back in, and it
-        /// went from the airlock to a hatch it can't open and back, every 30 s without an end (the Typhon, 12-24).
+        /// In the water but not clear of the way out yet (<see cref="IsOut"/>; at most <see cref="OutTime"/>), or shutting it for those still in
+        /// there (<see cref="ShutBehind"/>, 12 s). Whoever sent the bot out waits for this before it steers for its goal: a miner swam for the ore
+        /// as soon as it was through the hatch, vanilla's way led back in, and it went from the airlock to a hatch it can't open and back, every
+        /// 30 s without an end (the Typhon, 12-24).
         /// </summary>
-        internal bool Clearing => !finished && !shutting && exitGap != null && character.CurrentHull == null;
+        internal bool Clearing => !finished && exitGap != null && character.CurrentHull == null;
 
         private const float ClearOf = 220f;
         private const double OutTime = 4.0;
@@ -241,7 +242,10 @@ namespace CrewWorkPriorities
             // In the exit room: open the way and swim out through it.
             if (!hasArrived) { arrived = now; }
             var door = gap.ConnectedDoor;
-            if (door != null && !door.IsOpen && !door.IsBroken)
+            bool shut = door != null && !door.IsOpen && !door.IsBroken;
+            // Out already, and the door shut behind it (it does that itself a metre out): on, not back to the button.
+            bool behind = shut && character.CurrentHull == null;
+            if (shut && !behind)
             {
                 if (character.CurrentHull == exitHull && Travel.WaitForOthers(character, exitHull))
                 {
@@ -293,7 +297,7 @@ namespace CrewWorkPriorities
             lastPressed = null;
             RemoveSubObjective(ref goTo);
             Vector2 outside = gap.WorldPosition + Outward(gap, exitHull) * 250f;
-            if (!HumanAIController.SteerThroughGap(gap, outside, deltaTime, -1f, false))
+            if (behind || !HumanAIController.SteerThroughGap(gap, outside, deltaTime, -1f, false))
             {
                 Vector2 direction = outside - character.WorldPosition;
                 if (direction.LengthSquared() > 1f) { SteeringManager.SteeringManual(deltaTime, Vector2.Normalize(direction)); }

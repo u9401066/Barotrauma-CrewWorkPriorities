@@ -28,6 +28,7 @@
   <cwpline.storage.zone.armory>军械</cwpline.storage.zone.armory>
   <cwpline.storage.zone.cargo>货舱</cwpline.storage.zone.cargo>
   <cwpline.mine.none>附近没有看到矿，有的话我再去采。</cwpline.mine.none>
+  <cwpline.mine.missed>还有 [n] 个我拿不到，还留在那里。</cwpline.mine.missed>
   <cwpline.mine.taken>其中 [n] 个别人拿走了。</cwpline.mine.taken>
   <cwpline.storage.kind.medicine>药品</cwpline.storage.kind.medicine>
   <cwpline.storage.kind.medicaldevice>医疗器材</cwpline.storage.kind.medicaldevice>

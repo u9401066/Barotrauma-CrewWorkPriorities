@@ -28,6 +28,7 @@
   <cwpline.storage.zone.armory>武器庫</cwpline.storage.zone.armory>
   <cwpline.storage.zone.cargo>貨物室</cwpline.storage.zone.cargo>
   <cwpline.mine.none>近くに鉱石は見当たらない。見つかったら採りに行く。</cwpline.mine.none>
+  <cwpline.mine.missed>あと [n] 個は手が届かず、そこに残っている。</cwpline.mine.missed>
   <cwpline.mine.taken>うち [n] 個は他の人が持っていった。</cwpline.mine.taken>
   <cwpline.storage.kind.medicine>薬品</cwpline.storage.kind.medicine>
   <cwpline.storage.kind.medicaldevice>医療器具</cwpline.storage.kind.medicaldevice>

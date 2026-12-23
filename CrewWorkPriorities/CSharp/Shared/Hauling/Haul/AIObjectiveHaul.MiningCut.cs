@@ -67,12 +67,31 @@ namespace CrewWorkPriorities
 
         /// <summary>Beside a mineral it can't see this long: the rock is in between (s).</summary>
         private const float HiddenTime = 25f;
-        /// <summary>From far off: tried this often before it's left, and again after this (s) while others are taken.</summary>
+        /// <summary>From far off: tried this often before it's left; in between it rests this long (s) while there are others to take.</summary>
         private const int FarTries = 3;
         private const double FarRetry = 20.0;
         private readonly Dictionary<Item, int> farTries = new Dictionary<Item, int>();
+        private readonly Dictionary<Item, double> farRest = new Dictionary<Item, double>();
         private Item hiddenItem;
         private float hiddenFor;
+
+        /// <summary>
+        /// No way to it from far off, though the piece beside it can be got to (12-24, always the uppermost of four): those first, and this one
+        /// again soon, when the bot is there; alone it is tried again at once (<see cref="NextItem"/>). The try counts for everything within
+        /// <paramref name="around"/> of it too. False: tried often enough, or it isn't far.
+        /// </summary>
+        private bool TryLater(Item item, float around = 0f)
+        {
+            foreach (var i in queue)
+            {
+                if (i == item || Vector2.DistanceSquared(i.WorldPosition, item.WorldPosition) < around * around) { farTries[i] = farTries.TryGetValue(i, out int tries) ? tries + 1 : 1; }
+            }
+            if (!farTries.TryGetValue(item, out int tried) || tried >= FarTries || Vector2.DistanceSquared(character.WorldPosition, item.WorldPosition) <= CutRange * CutRange * 4f) { return false; }
+            double now = GameClock.Now;
+            farRest[item] = now + FarRetry;
+            if (Nearest(now, resting: false) is Item other && !Mining.TooDeep(character, other)) { Haul.Log(character, $"{item.Name} 還找不到路過去 → 先採旁邊的，到了那裡再試"); }
+            return true;
+        }
 
         /// <summary>The mineral, or its face just in front of the rock (<see cref="Mining.FaceInSight"/>), is in sight.</summary>
         private bool InView(Item mineral) => character.CanSeeTarget(mineral) || Mining.FaceInSight(character.AnimController.AimSourceWorldPos, mineral.WorldPosition);
@@ -140,20 +159,8 @@ namespace CrewWorkPriorities
                     onAbandon: () =>
                     {
                         RemoveSubObjective(ref fetch);
-                        double at = GameClock.Now;
-                        // No way found from far off, though the piece beside it can be got to (12-24, always the uppermost of four): those first,
-                        // and this one again soon, when the bot is there. Alone it is tried again at once.
-                        farTries.TryGetValue(target, out int tries);
-                        farTries[target] = ++tries;
-                        bool far = Vector2.DistanceSquared(character.WorldPosition, target.WorldPosition) > CutRange * CutRange * 4f;
-                        if (far && tries < FarTries)
-                        {
-                            bool others = queue.Any(i => i != target && Fetchable(i) && !(failed.TryGetValue(i, out double until) && at < until));
-                            failed[target] = others ? at + FarRetry : at;
-                            if (others) { Haul.Log(character, $"{target.Name} 還找不到路過去 → 先採旁邊的，到了那裡再試"); }
-                            return;
-                        }
-                        failed[target] = at + ItemCooldown;
+                        if (TryLater(target)) { return; }
+                        failed[target] = GameClock.Now + ItemCooldown;
                         Haul.Log(character, $"到不了 {target.Name} → 採別的", Color.Orange);
                     });
                 return;

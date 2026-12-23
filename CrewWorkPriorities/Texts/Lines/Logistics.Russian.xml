@@ -28,6 +28,7 @@
   <cwpline.storage.zone.armory>арсенал</cwpline.storage.zone.armory>
   <cwpline.storage.zone.cargo>грузовой отсек</cwpline.storage.zone.cargo>
   <cwpline.mine.none>Поблизости руды не видно. Появится — займусь.</cwpline.mine.none>
+  <cwpline.mine.missed>До остальных не добраться, лежат там же: [n].</cwpline.mine.missed>
   <cwpline.mine.taken>Из них кто-то другой забрал: [n].</cwpline.mine.taken>
   <cwpline.storage.kind.medicine>лекарства</cwpline.storage.kind.medicine>
   <cwpline.storage.kind.medicaldevice>медицинские приборы</cwpline.storage.kind.medicaldevice>
