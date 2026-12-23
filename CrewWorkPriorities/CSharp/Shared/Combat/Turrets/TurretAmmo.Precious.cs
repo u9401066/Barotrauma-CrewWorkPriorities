@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool IsSpare(Item it, ImmutableHashSet<Identifier> ids)
         {
-            if (it.Removed || it.Condition <= 0f || it.Illegitimate || !it.HasIdentifierOrTags(ids)) { return false; }
+            if (it.Removed || it.Condition <= 0f || HomeScope.NotOurs(it) || !it.HasIdentifierOrTags(ids)) { return false; }
             if (it.Container is Item parent && (loaders.Contains(parent) || parent.HasTag(AmmoSource) || parent.HasTag(DepthChargeSource))) { return false; }
             var root = it.GetRootInventoryOwner();
             if (root is Character holder && (!holder.IsBot || holder.IsDead || !Sides.IsCrew(holder))) { return false; }

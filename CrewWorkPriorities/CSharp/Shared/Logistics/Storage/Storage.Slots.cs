@@ -9,7 +9,6 @@ namespace CrewWorkPriorities
     internal static partial class Storage
     {
         private static readonly Identifier SmallItemTag = "smallitem".ToIdentifier(), MediumItemTag = "mediumitem".ToIdentifier();
-        private static readonly Identifier CargoMissionTag = "cargomission".ToIdentifier();
 
         /// <summary>
         /// The slot takes ordinary things. Vanilla writes the size of everything that goes into any cabinet as a tag (smallitem,
@@ -59,11 +58,5 @@ namespace CrewWorkPriorities
             }
             return n;
         }
-
-        /// <summary>
-        /// The mission's cargo, or something else that isn't ours to sell. The tag as well: an outpost of our own team makes the game call
-        /// nothing illegitimate.
-        /// </summary>
-        private static bool NotOurs(Item item) => item.Illegitimate || item.HasTag(CargoMissionTag);
     }
 }

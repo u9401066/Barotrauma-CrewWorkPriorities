@@ -132,7 +132,7 @@ namespace CrewWorkPriorities
             }
             return new SupplyFacts(
                 broken: item.Removed || item.Condition <= 0f,
-                illegitimate: item.Illegitimate,
+                illegitimate: HomeScope.NotOurs(item),
                 locked: locked,
                 noAccess: noAccess,
                 banned: ItemBans.Banned(item.Prefab),
@@ -153,7 +153,7 @@ namespace CrewWorkPriorities
         private static SupplyMiss? HardGate(Item item, Character runner)
         {
             if (item.Removed || item.Condition <= 0f) { return SupplyMiss.Broken; }
-            if (item.Illegitimate) { return SupplyMiss.Stolen; }
+            if (HomeScope.NotOurs(item)) { return SupplyMiss.Stolen; }
             if (item.ParentInventory?.Locked == true) { return SupplyMiss.Locked; }
             if (runner != null && Armory.IsLocked(item, runner)) { return SupplyMiss.NoAccess; }
             return ItemBans.Banned(item.Prefab) ? SupplyMiss.Banned : (SupplyMiss?)null;

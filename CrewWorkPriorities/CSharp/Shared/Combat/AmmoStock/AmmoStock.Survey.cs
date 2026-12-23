@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
             foreach (var item in Item.ItemList)
             {
                 // Cargo-mission ammo is delivered, not used: not counted, merged or loaded.
-                if (item.Removed || item.Illegitimate || !IsBox(item)) { continue; }
+                if (item.Removed || HomeScope.NotOurs(item) || !IsBox(item)) { continue; }
                 var root = item.GetRootInventoryOwner();
                 // In a player's or a stranger's hands: not ours to count or move.
                 if (root is Character holder && (!holder.IsBot || holder.IsDead || !holder.OnOurTeam())) { continue; }

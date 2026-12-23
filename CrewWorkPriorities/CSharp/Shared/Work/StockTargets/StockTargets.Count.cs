@@ -222,7 +222,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Usable(StockTarget t, Item item)
         {
-            if (item == null || item.Removed || item.Illegitimate || !PrefabMay(t, item.Prefab)) { return false; }
+            if (item == null || item.Removed || HomeScope.NotOurs(item) || !PrefabMay(t, item.Prefab)) { return false; }
             float percent = item.ConditionPercentage;
             if (t.Variant.Length > 0) { return item.Condition > 0f; }
             return t.Kind switch

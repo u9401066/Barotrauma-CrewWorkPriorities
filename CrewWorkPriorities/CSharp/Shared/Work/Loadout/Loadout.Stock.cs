@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
             stock.Free = 0;
             foreach (var item in Scan(entry, fill: false))
             {
-                if (!entry.Matches(item) || item.Illegitimate) { continue; }
+                if (!entry.Matches(item) || HomeScope.NotOurs(item)) { continue; }
                 var root = item.GetRootInventoryOwner();
                 if (root is Character || !WorldState.IsCrewSub(item.Submarine ?? root?.Submarine)) { continue; }
                 stock.Free++;
@@ -182,7 +182,7 @@ namespace CrewWorkPriorities
             if (!fill && entry is WearEntry wear && !wear.FitsSlot(item)) { return false; }
             // A precious tool counts only when listed by its identifier.
             if (!fill && Precious.IsPrecious(item) && !entry.Items.Contains(item.Prefab.Identifier)) { return false; }
-            return !item.Illegitimate;
+            return !HomeScope.NotOurs(item);
         }
     }
 }

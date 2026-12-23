@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// A cabinet's room: how many of its slots are for ordinary things (<see cref="Ordinary"/>; 2.26.0, until then its slots for
         /// bags and whole pallets and shell racks counted too), how many of those are empty, and the room on its part stacks. What
-        /// belongs to a mission isn't counted, nor its slot (<see cref="NotOurs"/>). False: not counted at all: the sale pile, the bin.
+        /// belongs to a mission isn't counted, nor its slot (<see cref="HomeScope.NotOurs"/>). False: not counted at all: the sale pile, the bin.
         /// </summary>
         private static bool RoomOf(Box box, out int free, out int total, out int merge)
         {
@@ -54,7 +54,7 @@ namespace CrewWorkPriorities
             {
                 if (!Ordinary(box.Container, i)) { continue; }
                 var it = inv.GetItemAt(i);
-                if (it != null && NotOurs(it)) { continue; }
+                if (it != null && HomeScope.NotOurs(it)) { continue; }
                 total++;
                 if (it == null) { free++; }
                 else { merge += inv.HowManyCanBePut(it.Prefab, i, null); }
@@ -120,7 +120,7 @@ namespace CrewWorkPriorities
                 for (int i = 0; i < inv.Capacity; i++)
                 {
                     var it = inv.GetItemAt(i);
-                    if (it == null || NotOurs(it) || !Ordinary(box.Container, i)) { continue; }
+                    if (it == null || HomeScope.NotOurs(it) || !Ordinary(box.Container, i)) { continue; }
                     hoard.TryGetValue(it.Prefab, out var n);
                     hoard[it.Prefab] = (n.Slots + 1, n.Units + inv.slots[i].Items.Count);
                 }

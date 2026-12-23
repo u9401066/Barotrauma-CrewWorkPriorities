@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool IsRestockSource(Item item, Character character, DrawNeed need, HomePlace consumer, int sourceLeft, int sourceReserve, bool consumerHasUsable)
         {
-            if (item == null || item.Removed || item.Illegitimate || character == null || ItemBans.Banned(item.Prefab)) { return false; }
+            if (item == null || item.Removed || HomeScope.NotOurs(item) || character == null || ItemBans.Banned(item.Prefab)) { return false; }
             var root = item.GetRootInventoryOwner();
             if (root is Character holder && holder != character) { return false; }
             var lying = HomeScope.PlaceOf(item.Submarine ?? root?.Submarine);

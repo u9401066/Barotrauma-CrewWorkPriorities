@@ -155,10 +155,12 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A stack a bot may take for the player: lying in the sub (or our station at home), in storage or loose, not on anyone,
-        /// not in a resident's machine, not loaded into a device or a tool or suit, and allowed by the take gate.
+        /// not in a resident's machine, not loaded into a device or a tool or suit, not the mission's cargo (three copper out of a crate, and a
+        /// delivery of 98 % fails at the end), and allowed by the take gate.
         /// </summary>
         private static bool SourceOk(Item item, Character player)
         {
+            if (HomeScope.NotOurs(item)) { return false; }
             if (item.GetComponent<Pickable>() == null || item.GetRootInventoryOwner() is Character) { return false; }
             if (item.GetComponent<Holdable>() is Holdable held && held.Attached) { return false; }
             var place = HomeScope.PlaceOf((item.RootContainer ?? item).Submarine);

@@ -349,7 +349,7 @@ namespace CrewWorkPriorities
         private static bool OursToTake(Item item, Character character)
         {
             // Cargo-mission items and outpost goods: vanilla bots of the crew never take them (stealing; delivery fails).
-            if (item.Illegitimate) { return false; }
+            if (HomeScope.NotOurs(item)) { return false; }
             var root = item.GetRootInventoryOwner();
             if (root is Character holder && holder != character) { return false; }
             var sub = item.Submarine ?? root?.Submarine;
