@@ -3,6 +3,7 @@
 // had no job. Waiting is right when something is at the hole (12-09: seven bots were sent into a ballast tank with a creature in it, one
 // died of it) and wrong when nothing is.
 using Barotrauma;
+using Barotrauma.Items.Components;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -45,9 +46,23 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// From the room back to where the bot is now there is a way in the hull chart: no jammed door, none whose button is only on
-        /// the other side, no fire the crew knows of (as for someone in a suit: the welder puts one on for the water).
+        /// the other side, no fire the crew knows of (as for someone in a suit: the welder puts one on for the water). The room's own
+        /// doors are asked here: the chart takes it that everyone can leave the room he is in, and a tank's hatch with its only
+        /// button outside is the one that matters.
         /// </summary>
-        private static bool WayBack(Room room, Character bot) =>
-            bot.CurrentHull == room.Hull || !float.IsInfinity(HullChart.Seconds(room.Hull.WorldPosition, bot.WorldPosition, suited: true));
+        private static bool WayBack(Room room, Character bot)
+        {
+            if (bot.CurrentHull == room.Hull) { return true; }
+            foreach (var gap in room.Hull.ConnectedGaps)
+            {
+                if (!gap.IsRoomToRoom || !HullChart.Passable(gap) || (gap.ConnectedDoor is Door door && !HullChart.DoorSide(door, room.Hull))) { continue; }
+                foreach (var linked in gap.linkedTo)
+                {
+                    if (linked is not Hull next || next == room.Hull) { continue; }
+                    if (next == bot.CurrentHull || !float.IsInfinity(HullChart.Seconds(next.WorldPosition, bot.WorldPosition, suited: true))) { return true; }
+                }
+            }
+            return false;
+        }
     }
 }
