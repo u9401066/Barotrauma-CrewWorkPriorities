@@ -10,14 +10,17 @@ namespace CrewWorkPriorities
         private static HashSet<Identifier> coveredAll => Mine.coveredAll;
         private static HashSet<Identifier> coveredSome => Mine.coveredSome;
         private static HashSet<string> coveredKeys => Mine.coveredKeys;
+        /// <summary>The orders covered by somebody who can turn to a repair now (<see cref="MayRepairNow"/>).</summary>
+        private static HashSet<Identifier> coveredNow => Mine.coveredNow;
 
         /// <summary>The crew was looked at this round: every look notes since when the sub is undocked.</summary>
         private static bool Looked => !double.IsNaN(undockedSince);
 
-        private static void Cover(Identifier order, Identifier option)
+        private static void Cover(Identifier order, Identifier option, bool now)
         {
             if (order.IsEmpty) { return; }
             coveredSome.Add(order);
+            if (now) { coveredNow.Add(order); }
             if (option.IsEmpty) { coveredAll.Add(order); }
             else { coveredKeys.Add($"{order}:{option}"); }
         }
@@ -40,11 +43,19 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Some available bot is assigned this order (profile, job or player order), whatever the option. Before the round's first look
-        /// yes, as in <see cref="IsCovered"/>: a mechanic told that there is no electrician would take the electrical work, and keep the
-        /// device he began (TaskSpawner.HelpOther).
+        /// Somebody who can turn to a repair now has this kind of repairs (profile, job or player order), whatever the option. Before the round's
+        /// first look yes, as in <see cref="IsCovered"/>: a mechanic told that there is no electrician would take the electrical work, and keep
+        /// the device he began (TaskSpawner.HelpOther).
         /// </summary>
-        public static bool Covers(Identifier order) => !Looked || coveredSome.Contains(order);
+        public static bool CoversRepair(Identifier order) => !Looked || coveredNow.Contains(order);
+
+        /// <summary>
+        /// This bot can turn to a repair now: available, in a room, and under no order but one to repair (a resting order has priority 0). The
+        /// only mechanic out mining on an order still counted as the one for the oxygen generator, and it ran down to 8 % with four hands idle
+        /// (12-24). The other tasks' coverage (<see cref="IsCovered"/>) doesn't ask this.
+        /// </summary>
+        internal static bool MayRepairNow(Character c, AIObjectiveManager manager) =>
+            IsAvailable(c) && c.CurrentHull != null && (manager.CurrentOrder is not AIObjective order || order is AIObjectiveRepairItems || order.Priority <= 0f);
 
         public static bool Holds(Cond when)
         {

@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
                 if (!own.IsEmpty)
                 {
                     var other = own == Mechanical ? Electrical : Mechanical;
-                    bool otherCovered = WorldState.Covers(own == Mechanical ? RepairElectrical : RepairMechanical);
+                    bool otherCovered = WorldState.CoversRepair(own == Mechanical ? RepairElectrical : RepairMechanical);
                     bool help = otherCovered && HelpOther(repair, character, own, other);
                     if (help && repair.RelevantSkill == own && (!helpNoted.TryGetValue(character, out double noted) || GameClock.Now >= noted))
                     {

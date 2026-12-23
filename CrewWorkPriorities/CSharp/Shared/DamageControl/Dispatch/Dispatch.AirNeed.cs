@@ -97,7 +97,8 @@ namespace CrewWorkPriorities
                 else
                 {
                     // 2.26.0: a second of low voltage is no power cut. A broken generator and one whose reactor is out don't wait (above).
-                    if (!broken && !DamageControl.StarvedSettled(item)) { continue; }
+                    // 2.26.1: nor is a reactor its keeper is just powering up: he is at it (said in every round's first seconds).
+                    if (!broken && (!DamageControl.StarvedSettled(item) || PoweringUp(item.Submarine))) { continue; }
                     string why = !broken ? StarvedWords(item)
                         : !known ? "壞了但還沒人發現"
                         : DamageControl.WaitsForPumps(item) ? "壞了，可是泡在水裡要先抽水"
@@ -110,6 +111,16 @@ namespace CrewWorkPriorities
                 }
             }
             return global::CrewWorkPriorities.Stage.Partial(Note, raised);
+        }
+
+        /// <summary>A reactor of this sub has a keeper who is powering it up.</summary>
+        private static bool PoweringUp(Submarine sub)
+        {
+            foreach (var item in ItemScan.Of(ScanBucket.Reactor))
+            {
+                if (!item.Removed && item.Submarine == sub && ReactorOwner.Mode(item) == ReactorMode.PowerUp && ReactorOwner.Of(item) != null) { return true; }
+            }
+            return false;
         }
 
         /// <summary>

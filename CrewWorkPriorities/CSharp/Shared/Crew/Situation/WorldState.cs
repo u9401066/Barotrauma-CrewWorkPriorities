@@ -150,6 +150,7 @@ namespace CrewWorkPriorities
             coveredAll.Clear();
             coveredSome.Clear();
             coveredKeys.Clear();
+            coveredNow.Clear();
             availableMedics.Clear();
             caregivers.Clear();
             Character acting = null;
@@ -164,9 +165,10 @@ namespace CrewWorkPriorities
                     acting = c;
                 }
 
+                bool repairs = MayRepairNow(c, ai.ObjectiveManager);
                 foreach (var order in ai.ObjectiveManager.CurrentOrders)
                 {
-                    if (order != null) { Cover(order.Identifier, order.Option); }
+                    if (order != null) { Cover(order.Identifier, order.Option, repairs); }
                 }
 
                 var profile = Config.GetProfile(c);
@@ -175,14 +177,14 @@ namespace CrewWorkPriorities
                     // Fallback entries never count, otherwise a bot covering a gap would hide the gap.
                     foreach (var task in profile.Tasks)
                     {
-                        if (Holds(task.When)) { Cover(task.Order, task.Option); }
+                        if (Holds(task.When)) { Cover(task.Order, task.Option, repairs); }
                     }
                 }
                 else if (c.Info?.Job?.Prefab != null)
                 {
                     foreach (var auto in c.Info.Job.Prefab.AutonomousObjectives)
                     {
-                        Cover(auto.Identifier, auto.Option);
+                        Cover(auto.Identifier, auto.Option, repairs);
                     }
                 }
             }

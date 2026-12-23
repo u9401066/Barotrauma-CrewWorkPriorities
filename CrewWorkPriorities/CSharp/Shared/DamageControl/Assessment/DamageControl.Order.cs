@@ -54,13 +54,13 @@ namespace CrewWorkPriorities
             return dry;
         }
 
-        /// <summary>Critical devices that no available bot is skilled enough to repair on its own.</summary>
+        /// <summary>Critical devices that nobody who can turn to a repair now (<see cref="WorldState.MayRepairNow"/>) is skilled enough to repair on its own.</summary>
         private static void FindEmergencies()
         {
             var crew = new List<(Character Bot, AIObjectiveRepairItems Repair)>();
             foreach (var c in Character.CharacterList)
             {
-                if (!c.IsBot || !WorldState.IsAvailable(c) || c.AIController is not HumanAIController ai) { continue; }
+                if (!c.IsBot || c.AIController is not HumanAIController ai || !WorldState.MayRepairNow(c, ai.ObjectiveManager)) { continue; }
                 var manager = ai.ObjectiveManager;
                 var repair = manager.CurrentOrder as AIObjectiveRepairItems ?? manager.GetObjective<AIObjectiveRepairItems>();
                 if (repair != null) { crew.Add((c, repair)); }

@@ -19,6 +19,7 @@ namespace CrewWorkPriorities
             public readonly HashSet<Identifier> coveredAll = new HashSet<Identifier>();
             public readonly HashSet<Identifier> coveredSome = new HashSet<Identifier>();
             public readonly HashSet<string> coveredKeys = new HashSet<string>();
+            public readonly HashSet<Identifier> coveredNow = new HashSet<Identifier>();
             public double nextRefresh;
             public double lastIntruderTime = double.NegativeInfinity;
             public double lastCombatTime = double.NegativeInfinity;
