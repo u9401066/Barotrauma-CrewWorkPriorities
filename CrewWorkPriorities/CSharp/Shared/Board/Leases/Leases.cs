@@ -175,7 +175,13 @@ namespace CrewWorkPriorities
         public static void EndAll()
         {
             var ending = all.ToArray();
-            Detach();
+            // All of them out of the tables first: a callback that asks what a bot still holds finds none, as when one lease ends (End).
+            // Unbound, but OnEnd and Ended still read the objective the lease ran.
+            foreach (var lease in ending)
+            {
+                Remove(lease);
+                Executor.Detach(lease);
+            }
             foreach (var lease in ending)
             {
                 // The board's reset, not a mechanism acting on one lease: the cause only, no audit count.
@@ -202,19 +208,6 @@ namespace CrewWorkPriorities
                 if (which == null || which(l)) { chosen.Add(l); }
             }
             foreach (var l in chosen) { End(l, end, why, silent: false, cause); }
-        }
-
-        /// <summary>None of them is live any more; their callbacks come after this.</summary>
-        private static void Detach()
-        {
-            foreach (var l in all)
-            {
-                MirrorEnd(l);
-                l.Live = false;
-                l.EndedAt = GameClock.Now;
-                // OnEnd and Ended run right after: they read the objective the lease ran.
-                Executor.Detach(l);
-            }
         }
 
         /// <summary>The bot's live exclusive or reserve lease that isn't parked, other than <paramref name="except"/> (Admit's "current").</summary>
