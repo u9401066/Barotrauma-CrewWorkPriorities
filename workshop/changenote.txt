@@ -1,6 +1,6 @@
-2.26.0, with everything of 2.25.2 (Steam had 2.23.0.1 until now)
+2.26.0.1, with everything of 2.25.2 and 2.26.0 (Steam had 2.23.0.1 until now)
 
-2.25.2 was played in two rounds: nobody died, nothing crashed, and 53 smaller faults they showed are repaired here. What did not come up in them, like being carried to a bed, nobody has seen in play yet, and 2.26.0 itself has not been played. Please back up your save first.
+2.25.2 was played in two rounds: nobody died, nothing crashed, and 53 smaller faults they showed are repaired here. What did not come up in them, like being carried to a bed, nobody has seen in play yet, and this version has only run for a few minutes on a test server. Please back up your save first.
 
 Your crew
 - In a fight it shoots back and repairs at the same time.
@@ -28,9 +28,9 @@ Everything: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/
 
 ----
 
-2.26.0，連同 2.25.2 的全部內容（Steam 上原本是 2.23.0.1）
+2.26.0.1，連同 2.25.2 和 2.26.0 的全部內容（Steam 上原本是 2.23.0.1）
 
-2.25.2 實際玩了兩局：沒有人死、沒有當掉，看到的小毛病這一版修了 53 項。那兩局沒遇到的事（像是把你搬到病床）還沒有人看過，2.26.0 本身也還沒有人玩過，請先備份存檔。
+2.25.2 實際玩了兩局：沒有人死、沒有當掉，看到的小毛病這一版修了 53 項。那兩局沒遇到的事（像是把你搬到病床）還沒有人看過，這一版也只在測試伺服器上跑過幾分鐘，請先備份存檔。
 
 你的船員
 - 打起來時一邊還擊、一邊搶修。

@@ -5,6 +5,26 @@ there word for word, with [the 2.22 line in one page](docs/history/CHANGELOG-2.2
 before 2.6.0: Barotrauma 1.13). What every setting does is in the game's settings window and in `priorities.xml` (Traditional Chinese).
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.26.0.1] - 2026-12-24
+
+**2.26.0 does not start in the game. Take this version.** It has everything listed under 2.26.0 below.
+
+### Fixed
+
+- With 2.26.0 the crew worked as if the mod were not there: LuaCs could not compile one line of it and left the whole mod out ("Compilation
+  failed for assembly" in the console). Saves are not affected.
+
+### For developers
+
+- The offline build now compiles a second time with the compiler LuaCs itself ships (`tools/luacsc`, run by `tools/build.ps1`, so by the
+  pre-commit hook too). LuaCs 1.0.125 uses Roslyn 4.14, the build used the SDK's older one. In a tuple the two read
+  `load < TurretAmmo.LowShare * slots` differently: one as a comparison, the other as a declaration.
+
+### Tested
+
+- Started in a separate copy of the game, on a test server with LuaCs and CWP and no other gameplay mod: it loads on the server and on the
+  client, and a round with six bots ran for several minutes without an exception. **Nobody has played it yet**, and it has not run with other mods.
+
 ## [2.26.0] - 2026-12-24
 
 Two rounds of 2.25.2 were played on 12-23, one player with ten bots. Nobody died or went down and nothing crashed, but many small things went

@@ -57,4 +57,49 @@ if (($exit -ne 0 -or -not (Test-Path -LiteralPath $dll)) -and $errors.Count -eq 
 $warnings = $lines | Where-Object { $_ -match 'warning CS' -and $_ -match [regex]::Escape($srcDir) }
 $errors | Select-Object -First 40
 if ($ShowWarnings) { $warnings | Select-Object -First 30 }
+# 2.26.0.1: once more with the compiler LuaCs itself ships (tools\luacsc). It is another version of Roslyn than the SDK's and
+# decides whether the mod loads in the game: 2.26.0 was fine for csc and could not be loaded.
+if (@($errors).Count -eq 0 -and $RefSet -eq 'luacs') {
+    $roslyn = Join-Path $LuaCsInstalled "Windows\$side"
+    $tool = Join-Path $Work 'luacsc'
+    $toolDll = Join-Path $tool 'cwp-luacsc.dll'
+    $toolSource = Join-Path $PSScriptRoot 'luacsc\Program.cs'
+    $toolKey = (Get-FileHash $toolSource).Hash + ' ' + (@('Microsoft.CodeAnalysis.dll', 'Microsoft.CodeAnalysis.CSharp.dll') | ForEach-Object { if (Test-Path "$roslyn\$_") { (Get-FileHash "$roslyn\$_").Hash } else { 'missing' } }) -join ' '
+    $keyFile = Join-Path $tool 'key.txt'
+    if (-not (Test-Path $toolDll) -or -not (Test-Path $keyFile) -or (Get-Content $keyFile -Raw).Trim() -ne $toolKey) {
+        Remove-Item -Recurse -Force $tool -ErrorAction SilentlyContinue
+        New-Item -ItemType Directory -Force $tool | Out-Null
+        Copy-Item "$roslyn\Microsoft.CodeAnalysis.dll", "$roslyn\Microsoft.CodeAnalysis.CSharp.dll", "$Game\System.Collections.Immutable.dll", "$Game\System.Reflection.Metadata.dll" $tool -ErrorAction SilentlyContinue
+        $toolRefs = @(Get-ChildItem "$Game\System*.dll" | Where-Object { $_.Name -notmatch 'Native' } | ForEach-Object { "-r:`"$($_.FullName)`"" }) + "-r:`"$Game\mscorlib.dll`"", "-r:`"$Game\netstandard.dll`""
+        $toolRsp = Join-Path $tool 'tool.rsp'
+        [IO.File]::WriteAllLines($toolRsp, [string[]](@('-nostdlib', '-target:exe', '-langversion:10', '-nowarn:CS1701,CS1702,CS1705', "-out:`"$toolDll`"", "-r:`"$tool\Microsoft.CodeAnalysis.dll`"", "-r:`"$tool\Microsoft.CodeAnalysis.CSharp.dll`"") + $toolRefs + "`"$toolSource`""))
+        $made = @(& dotnet $Csc -noconfig "@$toolRsp" 2>&1 | ForEach-Object { "$_" })
+        if ($LASTEXITCODE -ne 0) { $made | Where-Object { $_ -match 'error' } | Select-Object -First 5; Remove-Item $toolDll -ErrorAction SilentlyContinue }
+        else {
+            [IO.File]::WriteAllText((Join-Path $tool 'cwp-luacsc.runtimeconfig.json'), '{"runtimeOptions":{"tfm":"net8.0","rollForward":"Major","framework":{"name":"Microsoft.NETCore.App","version":"8.0.0"}}}')
+            # Two of the libraries are newer than the ones of .NET 8: only with their versions in a deps file does dotnet take the copies here.
+            $libs = 'Microsoft.CodeAnalysis', 'Microsoft.CodeAnalysis.CSharp', 'System.Collections.Immutable', 'System.Reflection.Metadata'
+            $runs = [ordered]@{ 'cwp-luacsc/1.0.0' = @{ runtime = @{ 'cwp-luacsc.dll' = @{} } } }
+            $known = [ordered]@{ 'cwp-luacsc/1.0.0' = @{ type = 'project'; serviceable = $false; sha512 = '' } }
+            foreach ($lib in $libs) {
+                $version = [Reflection.AssemblyName]::GetAssemblyName("$tool\$lib.dll").Version.ToString()
+                $file = (Get-Item "$tool\$lib.dll").VersionInfo.FileVersion
+                $runs["$lib/$version"] = @{ runtime = @{ "$lib.dll" = @{ assemblyVersion = $version; fileVersion = $file } } }
+                $known["$lib/$version"] = @{ type = 'reference'; serviceable = $false; sha512 = '' }
+            }
+            $deps = [ordered]@{ runtimeTarget = @{ name = '.NETCoreApp,Version=v8.0'; signature = '' }; targets = @{ '.NETCoreApp,Version=v8.0' = $runs }; libraries = $known }
+            [IO.File]::WriteAllText((Join-Path $tool 'cwp-luacsc.deps.json'), ($deps | ConvertTo-Json -Depth 8))
+            [IO.File]::WriteAllText($keyFile, $toolKey)
+        }
+    }
+    if (Test-Path $toolDll) {
+        $second = @(& dotnet $toolDll $response $define 2>&1 | ForEach-Object { "$_" })
+        $code = $LASTEXITCODE
+        $said = $second | Where-Object { $_ -like 'LUACSC *' } | Select-Object -Last 1
+        if ($code -ne 0 -or -not $said) { $errors = @($second | Where-Object { $_ -match 'error' -and $_ -notlike 'LUACSC *' }); if ($errors.Count -eq 0) { $errors = @("LuaCs's compiler failed (exit code $code)") + $second } }
+        if ($said) { $said }
+    }
+    else { $errors = @("LuaCs's compiler could not be used (looked in $roslyn)") }
+    $errors | Select-Object -First 40
+}
 "BUILD $Target refs=$RefSet files=$($src.Count - 1) errors=$(@($errors).Count) warnings=$(@($warnings).Count) -> $dll"

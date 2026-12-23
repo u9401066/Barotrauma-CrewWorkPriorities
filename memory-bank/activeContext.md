@@ -4,7 +4,9 @@
 
 ## Current focus
 
-- **2.26.0** (2026-12-24): a new inside, and the repairs of 12-23. **Nothing of it has run in a game.**
+- **2.26.0.1** (2026-12-24): 2.26.0 was released and did not load (LuaCs's compiler refused one line that the SDK's took); found by the first start in a
+  copy of the game, repaired the same hour. `build.ps1` compiles with LuaCs's compiler too now. It loads on both sides and ran a short test round.
+- **2.26.0** (2026-12-24): a new inside, and the repairs of 12-23. **Nobody has played it yet.**
   - State (G56, G58): `Foundation/Crews` (`Crews.Now`, `Crews.NewRound`), `Class.CrewState.cs`; a round's start is `Release`, `Reset`, the exchange,
     `Begin`. Reviewed after the conversion (12 findings, all fixed: docked is asked of the ship, nothing counts as uncovered before the first look,
     leases leave the tables before their end is told, CWP134 follows delegates, lambdas and local functions).

@@ -131,7 +131,8 @@ namespace CrewWorkPriorities
                     if (other != loader) { Look(other); }
                 }
             }
-            return (plain, usable == 0 || (usable == 1 && !box), load < TurretAmmo.LowShare * slots);
+            bool low = load < TurretAmmo.LowShare * slots; // not inside the tuple: LuaCs's compiler reads "load<...* slots" there as a declaration
+            return (plain, usable == 0 || (usable == 1 && !box), low);
         }
 
         /// <summary>What the gun needs now from somebody who looks for a round for it.</summary>

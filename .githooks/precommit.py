@@ -586,7 +586,7 @@ def select(scope):
         return [p for p in paths if any(rx.search(t) for t in texts(p))]
 
     tools_build = [p for p in files if p in ('tools/build.ps1', 'tools/env.ps1', 'tools/inspect.ps1', 'tools/structure.txt')
-                   or p.startswith('tools/inspect/')]
+                   or p.startswith(('tools/inspect/', 'tools/luacsc/'))]
     # 2.26.0 (E1): the crews tool with its two lists, and its ratchet (CWP130 in ratchet.txt): the INSPECT check's CREWS line.
     inspect_inputs = [p for p in files if p in ('tools/patchlist.txt', 'docs/MODULES.md', 'tools/bindcheck.ps1', 'tools/ratchet.txt')
                       or p.startswith('tools/crews/')]

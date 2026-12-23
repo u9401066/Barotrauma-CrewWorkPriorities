@@ -51,6 +51,8 @@ flowchart TD
 - **舊檔案也會一起編譯**。搬移或改名後，如果安裝的模組裡還留著舊檔，同一個型別就會定義兩次。`install-to-game.ps1` 會移除舊檔。
 - **LuaCs 會自動加入** `Barotrauma`、`Barotrauma.LuaCs`、`Barotrauma.LuaCs.Compatibility` 和 `System.Reflection` 的
   `global using`，並把 `GameMain.LuaCs` 換成 `LuaCsSetup.Instance`。`build.ps1` 也會這樣做。
+- **LuaCs 用自己附的 Roslyn 編譯**（LuaCs 1.0.125 是 4.14），不是 SDK 的。同一行程式兩邊可能讀成不同意思，所以 `build.ps1` 會再用 LuaCs 的編一次
+  （`tools/luacsc`）。少了這一步，2.26.0 檢查全過，卻載入不了。
 - **Lua 模組在回合開始時才安裝補丁**，之前還看不出它們改了哪些方法。
 - **讀遊戲語言以外的文字**可以用 `TextManager.TextPacks[語言]`（public），但讀一個還沒載入的文字包的 `TextPack.Texts` 會當場載入它，
   每個檔案在主控台印一行。走過另一種語言的每個文字包，就會把原版那一種語言的文字檔全部載入。`Lines`（2.21.0）只看 CWP 自己的文字包，

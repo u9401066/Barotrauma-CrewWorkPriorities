@@ -57,6 +57,8 @@ flowchart TD
   `install-to-game.ps1` removes them.
 - **LuaCs adds** `global using` lines for `Barotrauma`, `Barotrauma.LuaCs`, `Barotrauma.LuaCs.Compatibility` and
   `System.Reflection`, and replaces `GameMain.LuaCs` with `LuaCsSetup.Instance`. `build.ps1` does the same.
+- **LuaCs compiles with its own Roslyn** (4.14 in LuaCs 1.0.125), not with the SDK's. The two can read the same line differently, so `build.ps1`
+  compiles a second time with LuaCs's (`tools/luacsc`). Without that, 2.26.0 passed every check and did not load.
 - **Lua mods install their patches when the round starts.** Before that, you can't see which methods they change.
 - **Texts in a language other than the game's** are reachable through `TextManager.TextPacks[language]` (public), but
   reading `TextPack.Texts` of a pack that isn't loaded loads it on the spot, with a console line per file. Going through
