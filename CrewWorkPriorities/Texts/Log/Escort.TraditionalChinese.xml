@@ -73,8 +73,6 @@
   <cwplog.a86aa080>大型生物 [0]（生命 [1]）在 [2] 公尺外，沒有攻擊就不主動打</cwplog.a86aa080>
   <cwplog.a8955f3f>[0] 靠近，但自己[1] → 不迎擊</cwplog.a8955f3f>
   <cwplog.c23bb60d>[0] 麻痹 [1]（[2]），離船約 [3] 公尺，隊上沒有解藥 → 叫大家回船</cwplog.c23bb60d>
-  <!-- Escort/Objective/AIObjectiveEscort.cs -->
-  <cwplog.0ab19386>陪同中的戰鬥</cwplog.0ab19386>
   <!-- Escort/Order/Escort.Reinforce.cs -->
   <cwplog.09937a4f>[0] [1]，先不派人：[2]（lanerescue）</cwplog.09937a4f>
   <cwplog.3576af77>敵人 [0] 隻，能打的只有 [1] 人</cwplog.3576af77>

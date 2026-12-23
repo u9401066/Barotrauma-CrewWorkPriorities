@@ -1645,8 +1645,6 @@
   <cwptext.9a2dc3b6>用不了這台機器</cwptext.9a2dc3b6>
   <cwptext.cf2b9c8d>別人在換</cwptext.cf2b9c8d>
   <cwptext.f0c44bf3>[0]換燃料：[1]</cwptext.f0c44bf3>
-  <!-- Logistics/Refuel/Refuel.Home.cs -->
-  <cwptext.c33364df>離家補滿</cwptext.c33364df>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwptext.069aa4cf>裡面是 [0]，不該放這裡</cwptext.069aa4cf>
   <cwptext.0819d900>大家回船上或戴面罩！</cwptext.0819d900>
@@ -1665,6 +1663,8 @@
   <cwptext.7a99f22b>沒在燒</cwptext.7a99f22b>
   <cwptext.901545dd>耗用還沒量到</cwptext.901545dd>
   <cwptext.fd45fb90>約 [0] 分鐘</cwptext.fd45fb90>
+  <!-- Logistics/Refuel/Refuel.cs -->
+  <cwptext.c33364df>離家補滿</cwptext.c33364df>
   <!-- Logistics/Salvage/WreckSalvage.Jobs.cs -->
   <cwptext.2854505d>原版不讓拿</cwptext.2854505d>
   <cwptext.58fd6811>重潛水衣要走水路（原版會放棄）</cwptext.58fd6811>
@@ -1782,9 +1782,6 @@
   <cwptext.61b7b8d8>背包滿了，[0]先不拿。</cwptext.61b7b8d8>
   <!-- Logistics/Upkeep/Upkeep.Board.cs -->
   <cwptext.63c5a03c>整修：[0]</cwptext.63c5a03c>
-  <!-- Logistics/Upkeep/Upkeep.Home.cs -->
-  <cwptext.973da20e>哨站補貨</cwptext.973da20e>
-  <cwptext.a3d61201>整修</cwptext.a3d61201>
   <!-- Logistics/Upkeep/Upkeep.Overhaul.cs -->
   <cwptext.1616646a>走不到那艘</cwptext.1616646a>
   <cwptext.5385499a>有命令、在忙或走不開</cwptext.5385499a>
@@ -1809,6 +1806,8 @@
   <cwptext.ee458df7>在做更重要的事</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>保養會從船上多的搬過去</cwptext.244a2d6d>
+  <cwptext.973da20e>哨站補貨</cwptext.973da20e>
+  <cwptext.a3d61201>整修</cwptext.a3d61201>
   <cwptext.dcb6f5ff>出港前從船上搬一些過去（&lt;Upkeep restock&gt; 關著）</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->
   <cwptext.4e906102>醫療回報：[0] 死亡[1][2]。最後的狀況：[3]</cwptext.4e906102>
@@ -2057,6 +2056,8 @@
   <cwptext.c5f5cb3e>引流：軀幹開刀撐開後</cwptext.c5f5cb3e>
   <!-- Medical/Knowledge/MedicalKnowledge.Obtain.cs -->
   <cwptext.34c95601>CWP 不知道船上有什麼能治，我先處理別的；請告訴我們要用什麼</cwptext.34c95601>
+  <!-- Medical/Knowledge/MedicalKnowledge.OpenCase.cs -->
+  <cwptext.881b6a45>，還缺[0]</cwptext.881b6a45>
   <!-- Medical/Knowledge/MedicalKnowledge.Operations.cs -->
   <cwptext.dc8b9bf1>bot 不做的手術</cwptext.dc8b9bf1>
   <cwptext.f0712198>縫合</cwptext.f0712198>
@@ -2341,6 +2342,9 @@
   <cwptext.573caa6b>[0] 不在（[1]）</cwptext.573caa6b>
   <cwptext.ad68d727>[0] 開的，沒有縫</cwptext.ad68d727>
   <cwptext.e60bca37>不是能縫合的船員</cwptext.e60bca37>
+  <!-- Medical/Surgery/Surgery.ElectiveGates.cs -->
+  <cwptext.d93b3a09>沒有 bot 會做的術式</cwptext.d93b3a09>
+  <cwptext.e23bbe16>沒有醫官</cwptext.e23bbe16>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>等了 [0] 分鐘沒人來開刀，我先回去工作。</cwptext.9851edea>
   <!-- Medical/Surgery/Surgery.Needs.cs -->
@@ -2391,8 +2395,6 @@
   <cwptext.a9d10079>沒有病人</cwptext.a9d10079>
   <cwptext.b6a54632>[0]只照顧到送空氣、救命（dwellers），不開刀</cwptext.b6a54632>
   <cwptext.bdea70ba>[0]的[1]要開刀，但[2]，[3]。</cwptext.bdea70ba>
-  <cwptext.d93b3a09>沒有 bot 會做的術式</cwptext.d93b3a09>
-  <cwptext.e23bbe16>沒有醫官</cwptext.e23bbe16>
   <cwptext.ee8df85d>CWP 不替[0]開刀（&lt;Surgery outsiders="false"&gt;）</cwptext.ee8df85d>
   <cwptext.fd2319e5>只能先就地處理</cwptext.fd2319e5>
   <!-- Medical/Surgery/Surgery.Planner.cs -->

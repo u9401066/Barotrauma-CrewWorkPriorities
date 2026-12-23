@@ -161,8 +161,6 @@
   <cwplog.6341ca49>東西</cwplog.6341ca49>
   <cwplog.7d63a39a>救命的藥</cwplog.7d63a39a>
   <cwplog.a57c2bd8>[0] [1] [2] [3] 秒沒有 CPR、沒有給[4]、也沒有去拿｜[5]｜[6] 在旁邊（最近一分鐘：[7]）</cwplog.a57c2bd8>
-  <!-- Medical/FirstAid/SelfCare.Board.cs -->
-  <cwplog.9e58111c>傷勢讓路</cwplog.9e58111c>
   <!-- Medical/Knowledge/AIObjectiveBloodTest.cs -->
   <cwplog.30d5a35a>拿不到能用的血液分析儀</cwplog.30d5a35a>
   <cwplog.c6b18a83>分析儀沒有結果</cwplog.c6b18a83>
@@ -355,6 +353,10 @@
   <cwplog.72abe634>[0] 不要開刀：[1]（[2] 分鐘內不再問）</cwplog.72abe634>
   <cwplog.8119d189>問 [0] 同不同意開刀：[1]（[2] 分鐘內有效[3]）</cwplog.8119d189>
   <cwplog.cc79c369>[0] 同意開刀：[1]（[2] 分鐘內、只算這次）</cwplog.cc79c369>
+  <!-- Medical/Surgery/Surgery.Elective.cs -->
+  <cwplog.b3501c93>不急的刀：叫 [0] 到 [1] 的病床（[2]；[3] 開，東西都有）</cwplog.b3501c93>
+  <!-- Medical/Surgery/Surgery.ElectiveGates.cs -->
+  <cwplog.15b4f2df>他要先急救</cwplog.15b4f2df>
   <!-- Medical/Surgery/Surgery.Fetch.cs -->
   <cwplog.12c79d09>沒帶手術包</cwplog.12c79d09>
   <cwplog.22e8a762>去拿 [0] [1] 次，拿到的都不是它</cwplog.22e8a762>

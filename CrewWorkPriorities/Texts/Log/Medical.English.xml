@@ -161,8 +161,6 @@
   <cwplog.6341ca49>anything</cwplog.6341ca49>
   <cwplog.7d63a39a>life-saving medicine</cwplog.7d63a39a>
   <cwplog.a57c2bd8>[0] [1] [2]: [3] s without CPR, without [4] and nobody fetching it | [5] | [6] next to them (last minute: [7])</cwplog.a57c2bd8>
-  <!-- Medical/FirstAid/SelfCare.Board.cs -->
-  <cwplog.9e58111c>casualties first</cwplog.9e58111c>
   <!-- Medical/Knowledge/AIObjectiveBloodTest.cs -->
   <cwplog.30d5a35a>no working blood analyzer to be had</cwplog.30d5a35a>
   <cwplog.c6b18a83>the analyzer gave no result</cwplog.c6b18a83>
@@ -355,6 +353,10 @@
   <cwplog.72abe634>[0] doesn't want surgery: [1] (not asked again for [2] minutes)</cwplog.72abe634>
   <cwplog.8119d189>Asking [0] about surgery: [1] (valid for [2] minutes[3])</cwplog.8119d189>
   <cwplog.cc79c369>[0] agrees to surgery: [1] (within [2] minutes, this once)</cwplog.cc79c369>
+  <!-- Medical/Surgery/Surgery.Elective.cs -->
+  <cwplog.b3501c93>operation that can wait: [0] called to the bed in [1] ([2]; [3] operates, everything is there)</cwplog.b3501c93>
+  <!-- Medical/Surgery/Surgery.ElectiveGates.cs -->
+  <cwplog.15b4f2df>needs first aid first</cwplog.15b4f2df>
   <!-- Medical/Surgery/Surgery.Fetch.cs -->
   <cwplog.12c79d09>no surgical kit on them</cwplog.12c79d09>
   <cwplog.22e8a762>went for [0] [1] times and never came back with it</cwplog.22e8a762>

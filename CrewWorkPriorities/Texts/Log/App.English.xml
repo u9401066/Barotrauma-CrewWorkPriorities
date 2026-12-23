@@ -72,8 +72,6 @@
   <cwplog.08353acc>maintenance</cwplog.08353acc>
   <!-- App/Heartbeat.cs -->
   <cwplog.b985eff0>main loop</cwplog.b985eff0>
-  <!-- App/Incidents/HazardIncidents.cs -->
-  <cwplog.0449cb4a>incidents</cwplog.0449cb4a>
   <!-- App/Incidents/Incidents.Crew.cs -->
   <cwplog.2f84f2d8>critical</cwplog.2f84f2d8>
   <cwplog.d0a05735>serious</cwplog.d0a05735>
@@ -83,7 +81,6 @@
   <cwplog.468f2248>update</cwplog.468f2248>
   <cwplog.953077d9>no fuel</cwplog.953077d9>
   <!-- App/Incidents/Incidents.cs -->
-  <cwplog.03e243de>event record</cwplog.03e243de>
   <cwplog.4ecb9f57> and more ([0] rooms in all)</cwplog.4ecb9f57>
   <!-- App/Outcomes/Outcomes.Actuator.cs -->
   <cwplog.0744fc50>[0] is more than half flooded ([1]%): [2] was free and could take damage control but wasn't sent ([3])</cwplog.0744fc50>
@@ -230,8 +227,6 @@
   <cwplog.cf4613d6>finishing</cwplog.cf4613d6>
   <cwplog.d211761a>order</cwplog.d211761a>
   <cwplog.dd59c145>clock</cwplog.dd59c145>
-  <!-- App/Reports/Reports.cs -->
-  <cwplog.97b83e50>work tracking</cwplog.97b83e50>
   <!-- App/RoundClose.cs -->
   <cwplog.149ccffa>waypoints put back</cwplog.149ccffa>
   <cwplog.232e0f97>route memory</cwplog.232e0f97>

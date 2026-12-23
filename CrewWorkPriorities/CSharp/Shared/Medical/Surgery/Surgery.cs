@@ -78,6 +78,8 @@ namespace CrewWorkPriorities
             public static bool Prep = true;
             /// <summary>2.25.1: bots carry a downed player to a bed or operating table (false: treated and operated on where he lies).</summary>
             public static bool CarryPlayers = true;
+            /// <summary>2.26.0: in a quiet hour an awake bot is called to the table for broken ribs, neck or skull (false: 2.25.2, never).</summary>
+            public static bool Elective = true;
 
             public static void Load(SectionReader r)
             {
@@ -114,6 +116,7 @@ namespace CrewWorkPriorities
                 Players = r.Bool("players", true);
                 Prep = r.Bool("prep", true);
                 CarryPlayers = r.Bool("carryplayers", true);
+                Elective = r.Bool("elective", true);
             }
         }
 
@@ -204,6 +207,7 @@ namespace CrewWorkPriorities
                 }
                 Examine(now);
                 Jobs(now);
+                ElectiveStep(now);
                 if (Settings.Walk) { Walks(now); }
                 if (Settings.TellPlayers) { CallPlayers(now); }
                 AskPlayersToCarry(now);
@@ -266,7 +270,7 @@ namespace CrewWorkPriorities
             var moving = jobs.Values.Where(j => j.Stage == Stage.Moving)
                 .Select(j => j.Carrier != null ? $"{j.Carrier.Name} 把 {j.Patient.Name} 拖去病床" : $"{j.Patient.Name} 等人拖去病床").ToList();
             return $"病床：{stations.Count} 張（{string.Join("、", beds)}）｜送上床：醫官拖 {dragged}、擔架 {stretchered}、自己走 {walked}、中途停 {stopped}、失敗 {failed}、放下 {dropped}、放開 {released}" +
-                $"{(parked.Count > 0 ? $"｜在床邊：{string.Join("、", parked)}" : "")}{(moving.Count > 0 ? $"｜正在：{string.Join("、", moving)}" : "")}{OpSummary()}";
+                $"{(parked.Count > 0 ? $"｜在床邊：{string.Join("、", parked)}" : "")}{(moving.Count > 0 ? $"｜正在：{string.Join("、", moving)}" : "")}{OpSummary()}{ElectiveSummary()}";
         }
 
         /// <summary>

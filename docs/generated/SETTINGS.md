@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-768 keys: Feature 320, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
+769 keys: Feature 321, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -392,6 +392,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Surgery arrestfirst>` | Feature | true |  | now / 立即 | Arrest first | 先救心肺停止 |  |
 | `<Surgery players>` | Feature | true |  | now / 立即 | Operate on players | 玩家也動手術 |  |
 | `<Surgery prep>` | Feature | true |  | now / 立即 | Prepare operating tables | 整備手術台 |  |
+| `<Surgery elective>` | Feature | true |  | now / 立即 | Operations that can wait | 不急的刀 |  |
 | `<Triage enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 傷勢預測：soon 幾秒內會昏迷算危急 |
 | `<Triage soon>` | Value | 60 | 10–300 | now / 立即 | Urgent within (s) | 幾秒內會昏迷算危急 |  |
 | `<Triage horizon>` | Value | 180 | 60–600 | now / 立即 | Forecast horizon (s) | 預測多遠（秒） |  |

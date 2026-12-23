@@ -1645,8 +1645,6 @@
   <cwptext.9a2dc3b6>этой машиной пользоваться нельзя</cwptext.9a2dc3b6>
   <cwptext.cf2b9c8d>меняет кто-то другой</cwptext.cf2b9c8d>
   <cwptext.f0c44bf3>[0], заправка: [1]</cwptext.f0c44bf3>
-  <!-- Logistics/Refuel/Refuel.Home.cs -->
-  <cwptext.c33364df>заправка перед отплытием</cwptext.c33364df>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwptext.069aa4cf>внутри [0], этому там не место</cwptext.069aa4cf>
   <cwptext.0819d900>Все на подлодку или наденьте маски!</cwptext.0819d900>
@@ -1665,6 +1663,8 @@
   <cwptext.7a99f22b>не горит</cwptext.7a99f22b>
   <cwptext.901545dd>расход еще не измерен</cwptext.901545dd>
   <cwptext.fd45fb90>примерно [0] мин</cwptext.fd45fb90>
+  <!-- Logistics/Refuel/Refuel.cs -->
+  <cwptext.c33364df>заправка перед отплытием</cwptext.c33364df>
   <!-- Logistics/Salvage/WreckSalvage.Jobs.cs -->
   <cwptext.2854505d>ванильная игра не дает это взять</cwptext.2854505d>
   <cwptext.58fd6811>тяжелый скафандр пришлось бы нести через воду (ванильная игра отказывается)</cwptext.58fd6811>
@@ -1782,9 +1782,6 @@
   <cwptext.61b7b8d8>[0]: пока оставлю, у меня полная сумка.</cwptext.61b7b8d8>
   <!-- Logistics/Upkeep/Upkeep.Board.cs -->
   <cwptext.63c5a03c>ремонт: [0]</cwptext.63c5a03c>
-  <!-- Logistics/Upkeep/Upkeep.Home.cs -->
-  <cwptext.973da20e>пополнение станции</cwptext.973da20e>
-  <cwptext.a3d61201>ремонт</cwptext.a3d61201>
   <!-- Logistics/Upkeep/Upkeep.Overhaul.cs -->
   <cwptext.1616646a>до той подлодки не добраться</cwptext.1616646a>
   <cwptext.5385499a>есть приказ, другое дело или нельзя отойти</cwptext.5385499a>
@@ -1809,6 +1806,8 @@
   <cwptext.ee458df7>есть дело поважнее</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>лишнее с подлодки перенесут при обходе</cwptext.244a2d6d>
+  <cwptext.973da20e>пополнение станции</cwptext.973da20e>
+  <cwptext.a3d61201>ремонт</cwptext.a3d61201>
   <cwptext.dcb6f5ff>перенесите немного с подлодки перед отплытием (&lt;Upkeep restock&gt; выключено)</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->
   <cwptext.4e906102>Медицинский доклад: смерть, [0][1][2]. Последнее состояние: [3]</cwptext.4e906102>
@@ -2057,6 +2056,8 @@
   <cwptext.c5f5cb3e>дренаж: после вскрытия торса</cwptext.c5f5cb3e>
   <!-- Medical/Knowledge/MedicalKnowledge.Obtain.cs -->
   <cwptext.34c95601>CWP не знает, что на борту от этого помогает, пока займусь другим; скажите, чем лечить</cwptext.34c95601>
+  <!-- Medical/Knowledge/MedicalKnowledge.OpenCase.cs -->
+  <cwptext.881b6a45>, не хватает: [0]</cwptext.881b6a45>
   <!-- Medical/Knowledge/MedicalKnowledge.Operations.cs -->
   <cwptext.dc8b9bf1>операция, которую боты не делают</cwptext.dc8b9bf1>
   <cwptext.f0712198>зашивание</cwptext.f0712198>
@@ -2341,6 +2342,9 @@
   <cwptext.573caa6b>[0]: уже нет ([1])</cwptext.573caa6b>
   <cwptext.ad68d727>разрез от игрока [0], не зашито</cwptext.ad68d727>
   <cwptext.e60bca37>не умеет зашивать</cwptext.e60bca37>
+  <!-- Medical/Surgery/Surgery.ElectiveGates.cs -->
+  <cwptext.d93b3a09>нет операции, которую умеет бот</cwptext.d93b3a09>
+  <cwptext.e23bbe16>нет медика</cwptext.e23bbe16>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>Жду операцию уже [0] мин, никто не пришел, возвращаюсь к работе.</cwptext.9851edea>
   <!-- Medical/Surgery/Surgery.Needs.cs -->
@@ -2391,8 +2395,6 @@
   <cwptext.a9d10079>нет пациента</cwptext.a9d10079>
   <cwptext.b6a54632>[0]: положены только воздух и спасение жизни (dwellers), без операций</cwptext.b6a54632>
   <cwptext.bdea70ba>[0]: нужна операция, [1], но [2], [3].</cwptext.bdea70ba>
-  <cwptext.d93b3a09>нет операции, которую умеет бот</cwptext.d93b3a09>
-  <cwptext.e23bbe16>нет медика</cwptext.e23bbe16>
   <cwptext.ee8df85d>[0]: таких CWP не оперирует (&lt;Surgery outsiders="false"&gt;)</cwptext.ee8df85d>
   <cwptext.fd2319e5>пока можно только лечить на месте</cwptext.fd2319e5>
   <!-- Medical/Surgery/Surgery.Planner.cs -->

@@ -1645,8 +1645,6 @@
   <cwptext.9a2dc3b6>can't use this machine</cwptext.9a2dc3b6>
   <cwptext.cf2b9c8d>someone else is swapping it</cwptext.cf2b9c8d>
   <cwptext.f0c44bf3>[0], refuel: [1]</cwptext.f0c44bf3>
-  <!-- Logistics/Refuel/Refuel.Home.cs -->
-  <cwptext.c33364df>fill up before leaving</cwptext.c33364df>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwptext.069aa4cf> holds [0], which doesn't belong there</cwptext.069aa4cf>
   <cwptext.0819d900>Everyone back to the sub or put on a mask!</cwptext.0819d900>
@@ -1665,6 +1663,8 @@
   <cwptext.7a99f22b>not burning</cwptext.7a99f22b>
   <cwptext.901545dd>consumption not measured yet</cwptext.901545dd>
   <cwptext.fd45fb90>about [0] min</cwptext.fd45fb90>
+  <!-- Logistics/Refuel/Refuel.cs -->
+  <cwptext.c33364df>fill up before leaving</cwptext.c33364df>
   <!-- Logistics/Salvage/WreckSalvage.Jobs.cs -->
   <cwptext.2854505d>vanilla doesn't let it be taken</cwptext.2854505d>
   <cwptext.58fd6811>a heavy suit has to go through water (vanilla gives up)</cwptext.58fd6811>
@@ -1782,9 +1782,6 @@
   <cwptext.61b7b8d8>My bag is full, leaving [0] for now.</cwptext.61b7b8d8>
   <!-- Logistics/Upkeep/Upkeep.Board.cs -->
   <cwptext.63c5a03c>refit: [0]</cwptext.63c5a03c>
-  <!-- Logistics/Upkeep/Upkeep.Home.cs -->
-  <cwptext.973da20e>restock the station</cwptext.973da20e>
-  <cwptext.a3d61201>refit</cwptext.a3d61201>
   <!-- Logistics/Upkeep/Upkeep.Overhaul.cs -->
   <cwptext.1616646a>can't get to that sub</cwptext.1616646a>
   <cwptext.5385499a>under orders, busy or can't get away</cwptext.5385499a>
@@ -1809,6 +1806,8 @@
   <cwptext.ee458df7>on something more important</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>the maintenance round will bring the sub's spare ones over</cwptext.244a2d6d>
+  <cwptext.973da20e>restock the station</cwptext.973da20e>
+  <cwptext.a3d61201>refit</cwptext.a3d61201>
   <cwptext.dcb6f5ff>bring some over from the sub before leaving (&lt;Upkeep restock&gt; is off)</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->
   <cwptext.4e906102>Medical report: [0] died[1][2]. Last condition: [3]</cwptext.4e906102>
@@ -2057,6 +2056,8 @@
   <cwptext.c5f5cb3e>drainage: after opening the torso</cwptext.c5f5cb3e>
   <!-- Medical/Knowledge/MedicalKnowledge.Obtain.cs -->
   <cwptext.34c95601>CWP knows of nothing aboard that treats this, I'll do other things first; tell us what to use</cwptext.34c95601>
+  <!-- Medical/Knowledge/MedicalKnowledge.OpenCase.cs -->
+  <cwptext.881b6a45>, still short of [0]</cwptext.881b6a45>
   <!-- Medical/Knowledge/MedicalKnowledge.Operations.cs -->
   <cwptext.dc8b9bf1>an operation bots don't do</cwptext.dc8b9bf1>
   <cwptext.f0712198>stitches</cwptext.f0712198>
@@ -2341,6 +2342,9 @@
   <cwptext.573caa6b>[0] is gone ([1])</cwptext.573caa6b>
   <cwptext.ad68d727>[0] cut them open and didn't close them</cwptext.ad68d727>
   <cwptext.e60bca37>not a crewmate who can stitch</cwptext.e60bca37>
+  <!-- Medical/Surgery/Surgery.ElectiveGates.cs -->
+  <cwptext.d93b3a09>no operation a bot can do</cwptext.d93b3a09>
+  <cwptext.e23bbe16>no medic</cwptext.e23bbe16>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>Waited [0] minutes for surgery and nobody came, going back to work.</cwptext.9851edea>
   <!-- Medical/Surgery/Surgery.Needs.cs -->
@@ -2391,8 +2395,6 @@
   <cwptext.a9d10079>no patient</cwptext.a9d10079>
   <cwptext.b6a54632>a [0] only gets air and life saving (dwellers), no surgery</cwptext.b6a54632>
   <cwptext.bdea70ba>[0] needs surgery for [1], but [2], [3].</cwptext.bdea70ba>
-  <cwptext.d93b3a09>no operation a bot can do</cwptext.d93b3a09>
-  <cwptext.e23bbe16>no medic</cwptext.e23bbe16>
   <cwptext.ee8df85d>CWP doesn't operate on a [0] (&lt;Surgery outsiders="false"&gt;)</cwptext.ee8df85d>
   <cwptext.fd2319e5>all we can do is treat them on the spot</cwptext.fd2319e5>
   <!-- Medical/Surgery/Surgery.Planner.cs -->

@@ -88,6 +88,12 @@ namespace CrewWorkPriorities
                 var speaker = Character.CharacterList.Where(m => Config.IsManagedBot(m) && WorldState.IsCaregiver(m) && WorldState.IsAvailable(m))
                     .OrderBy(m => Vector2.DistanceSquared(m.WorldPosition, p.WorldPosition)).FirstOrDefault();
                 if (speaker == null) { continue; }
+                // 2.26.0 (<Surgery elective>): what can wait is told once a stay, not every five minutes.
+                if (Settings.Elective && lapse == null && Waits(need))
+                {
+                    TellElective(p, speaker, need, now);
+                    continue;
+                }
                 if (need == null || BedFor(p, null, out _, need) is not Station bed)
                 {
                     Renew(p, speaker, lapse, now);

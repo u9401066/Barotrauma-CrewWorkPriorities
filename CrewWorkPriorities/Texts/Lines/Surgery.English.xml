@@ -3,4 +3,10 @@
 <infotexts language="English" nowhitespace="false">
   <cwpline.surgery.cutinarrest>Keep up the CPR, don't stop! I'm draining [patient] now; it's the only way to get the heart going again.</cwpline.surgery.cutinarrest>
   <cwpline.surgery.cutinarrest.breath>Keep up the CPR, don't stop! I'm draining [patient] now; it's the only way to get the breathing going again.</cwpline.surgery.cutinarrest.breath>
+  <!-- 2.26.0: operations that can wait (Surgery.Elective.cs). [what] is the affliction's game name, [items] what is missing, [room] where the bed is. -->
+  <cwpline.care.elective.call>[patient], it's quiet now. Come to [room] and I'll fix your [what].</cwpline.care.elective.call>
+  <cwpline.care.elective.off>[patient]'s operation will have to wait, something came up. Later, when it's calm.</cwpline.care.elective.off>
+  <cwpline.care.elective.player>[player], your [what] won't heal by itself, it takes an operation. No rush: come to the bed in [room] whenever you like and we'll do it.</cwpline.care.elective.player>
+  <cwpline.care.elective.short>[player], your [what] won't heal by itself, it takes an operation, but we're still short of [items]. I'll tell you when we have it all.</cwpline.care.elective.short>
+  <cwpline.care.elective.nobody>[player], your [what] won't heal by itself, it takes an operation, and nobody aboard can do it. Let's look for a doctor who can at the next port.</cwpline.care.elective.nobody>
 </infotexts>

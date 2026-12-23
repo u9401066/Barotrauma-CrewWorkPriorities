@@ -159,7 +159,7 @@
     任何人的急救都不用這些物品（例如原版會拿縫線在開刀途中把人縫起來）；開刀的醫官自己直接用，不受影響。
   <Open item="物品ID" state="病症ID" skill="技能" safe="true" label="名稱" />：打開一個部位的步驟，照順序（切開 → 止血 → 撐開），
     每一步等 state 到 ready 再做下一步。safe="true"：病人要在病床旁（safesurgery 30 以上）或真的昏迷（unconsciousness 0.1 以上）才做。
-  <Operation id="代號" name="名稱" affliction="病症ID,…" from="強度" limb="torso|head|own" rank="順序" urgent="true" unless="Neurotrauma 設定" without="病症ID,…" awake="true" note="說明">
+  <Operation id="代號" name="名稱" affliction="病症ID,…" from="強度" limb="torso|head|own" rank="順序" urgent="true" unless="Neurotrauma 設定" without="病症ID,…" awake="true" elective="true" note="說明">
     <Do item="物品ID" state="病症ID" skill="技能" safe="true" label="名稱" />（做出一個狀態，例如鑽骨，等它到 ready）
     <Do item="物品ID" cures="病症ID,…" skill="技能" until="強度" repeat="次數" label="名稱" />（治好 cures，直到低於 until；最多用 repeat 次）
     <Do item="物品ID" loaded="物品ID" state="病症ID" cures="病症ID,…" label="名稱" />（2.20.0：state 和 cures 都寫＝那個狀態本身就是治療，
@@ -173,6 +173,8 @@
     （2.20.5；以前針頭壓在 15 的氣胸、強度只有 1 的主動脈破裂、20 以下的內出血都不算）。
     awake（2.20.0）：不能等的。清醒的 bot 有這個病症（到 from）時自己走到病床旁等開刀，<Surgery surgery="downed"> 也一樣（off 或 operate="false" 才不走）；
       一樣要醫官的掃描器看過才知道（看不到的病症）。沒寫 awake 的術式照 <Surgery surgery>：downed 只處理倒下的人。
+    elective（2.26.0）：可以等，但自己不會好的（肋骨、頸椎、顱骨骨折）。船上平靜、醫官沒別人要治、東西都齊的時候，叫清醒的 bot 到病床旁開，
+      一次一個（<Surgery elective="true">）。玩家只告訴一次，不會來抓你。
     鋸骨、器官刀、器官移植、多功能手術刀一律不做，寫了也不讀。
 -->
 <Medical>

@@ -15,6 +15,12 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class MedicalKnowledge
     {
+        private static readonly string[] SurgicalStates = { "retractedskin", "drilledbones", "surgeryincision", "clampedbleeding" };
+
+        /// <summary>Needs an opened patient: surgery comes first.</summary>
+        internal static bool IsSurgical(Remedy r) =>
+            Split(r.Requires).Any(id => SurgicalStates.Contains(id.Value)) || r.Skill.StartsWith("surgery", StringComparison.OrdinalIgnoreCase);
+
         /// <summary>One step of an operation: an item used on the opened limb.</summary>
         internal sealed class OpStepRow
         {
@@ -58,6 +64,11 @@ namespace CrewWorkPriorities
             /// of "off" (the abdominal infection never heals and turns into sepsis).
             /// </summary>
             public bool Awake;
+            /// <summary>
+            /// 2.26.0 (X1): can wait, and never heals by itself (broken ribs, neck, skull): an awake bot of the crew is called to the table for
+            /// it when everything is quiet (&lt;Surgery elective&gt;, Surgery.Elective.cs).
+            /// </summary>
+            public bool Elective;
             public readonly List<OpStepRow> Steps = new List<OpStepRow>();
             public float Skill => Steps.Select(s => s.Skill).DefaultIfEmpty(0f).Max();
         }
@@ -213,7 +224,7 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>&lt;Operation id name affliction from limb rank urgent unless without awake note&gt; &lt;Do … /&gt; &lt;/Operation&gt;</summary>
+        /// <summary>&lt;Operation id name affliction from limb rank urgent unless without awake elective note&gt; &lt;Do … /&gt; &lt;/Operation&gt;</summary>
         private static void OperationElement(XElement e)
         {
             string limb = ((string)e.Attribute("limb") ?? "own").Trim().ToLowerInvariant();
@@ -229,6 +240,7 @@ namespace CrewWorkPriorities
                 Unless = ((string)e.Attribute("unless") ?? "").Trim(),
                 Without = Ids(e, "without"),
                 Awake = string.Equals((string)e.Attribute("awake"), "true", StringComparison.OrdinalIgnoreCase),
+                Elective = string.Equals((string)e.Attribute("elective"), "true", StringComparison.OrdinalIgnoreCase),
                 Note = (string)e.Attribute("note") ?? "",
             };
             if (op.Id.Length == 0 || op.Afflictions.Length == 0)

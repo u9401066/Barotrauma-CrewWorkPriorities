@@ -80,6 +80,16 @@ namespace CrewWorkPriorities
             public double nextTick;
             public double nextGuard;
             public double nextStations;
+            public Call call;
+            public double nextCall = GameClock.Now + CallGap;
+            public readonly Dictionary<Character, double> callRest = new Dictionary<Character, double>();
+            public string callWait;
+            public int called;
+            public int calledOff;
+            public readonly Dictionary<(Character, Identifier), bool> toldWaits = new Dictionary<(Character, Identifier), bool>();
+            public bool? stayDocked;
+            public double nextTell;
+            public double calmAt = double.NaN;
         }
     }
 }

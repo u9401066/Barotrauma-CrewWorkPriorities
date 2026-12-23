@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
         /// (c) an open incision with no hands for <see cref="NoneAfter"/> s has a closer lease or a dead-letter reason; (d) the
         /// surgery prompt's speaker (8M-10, Surgery.SurgeonFor) is the lease holder when one exists; (e) a want is offered
         /// (the board's sources call <see cref="Offer"/>); (f) with the board's jobs not on, an incision open past
-        /// <see cref="NoneAfter"/> s got the radio call (2.22.9 review, board-1).
+        /// <see cref="NoneAfter"/> s got the radio call (2.22.9 review, board-1); (g) an injury waiting for an operation is named (<see cref="Unnamed"/>).
         /// </summary>
         internal static string Check(double now)
         {
@@ -150,7 +150,28 @@ namespace CrewWorkPriorities
                 }
             }
             Bare(now, ref bad);
+            Unnamed(ref bad);
             return bad?.ToString();
+        }
+
+        /// <summary>
+        /// 手術 (g), 2.26.0: what only an operation cures, can wait and is seen by the crew is named in the medic's assessment. Two ways to one
+        /// answer: the beds' needs (SurgicalNeeds) and the ward round's brief, which until 2.26.0 left out broken ribs under a bandage.
+        /// </summary>
+        private static void Unnamed(ref StringBuilder bad)
+        {
+            Character medic = null;
+            foreach (var c in WorldState.caregivers) { if (Config.IsManagedBot(c)) { medic = c; break; } }
+            if (medic == null) { return; }
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == medic || c.Removed || c.IsDead || !Patients.IsCrew(c)) { continue; }
+                foreach (var a in MedicalKnowledge.SurgicalNeeds(c, medic, Surgery.Examined(c)))
+                {
+                    if (!MedicalKnowledge.ElectiveOperation(a) || MedicalKnowledge.BriefOf(c, medic)?.Conditions.Contains(a.Identifier) == true) { continue; }
+                    Add(ref bad, $"(g) {c.Name} 的 {a.Prefab.Name.Value} 要開刀，醫官的評估卻沒有提到");
+                }
+            }
         }
 
         /// <summary>

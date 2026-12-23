@@ -961,6 +961,8 @@
   <cwp.setting.surgery.prep.desc>In peace the operating tables get a gas tank and a filter, and a kit nearby.</cwp.setting.surgery.prep.desc>
   <cwp.setting.surgery.carryplayers>Downed players: carry them to a bed?</cwp.setting.surgery.carryplayers>
   <cwp.setting.surgery.carryplayers.desc>On (as shipped): when you go down, bots stop the bleeding and do CPR where you lie, then carry you to the nearest bed or operating table if you can survive the trip and the way is safe. Off: you are treated and operated on where you lie, and only a player nearby is asked to carry you.</cwp.setting.surgery.carryplayers.desc>
+  <cwp.setting.surgery.elective>Operations that can wait</cwp.setting.surgery.elective>
+  <cwp.setting.surgery.elective.desc>In a quiet hour, best in port, an awake bot with broken ribs, neck or skull is called to the bed and operated on, one at a time, when everything it takes is aboard. Players are only told, once per stay. Off: only those who go down are operated on for it.</cwp.setting.surgery.elective.desc>
   <cwp.setting.triage.enabled>Enabled</cwp.setting.triage.enabled>
   <cwp.setting.triage.enabled.desc>Patients are ranked by how soon they get worse.</cwp.setting.triage.enabled.desc>
   <cwp.setting.triage.soon>Urgent within (s)</cwp.setting.triage.soon>

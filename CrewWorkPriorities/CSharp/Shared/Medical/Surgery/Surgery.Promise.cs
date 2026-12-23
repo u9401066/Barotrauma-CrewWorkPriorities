@@ -39,14 +39,28 @@ namespace CrewWorkPriorities
             if (!Settings.Operate || !SurgeryJobs.On || MedicalKnowledge.SurgeryRules is not MedicalKnowledge.SurgeryRulesRow rules) { return null; }
             if (!Capabilities.Has(Capability.Surgery)) { return null; }
             var plan = PlanFor(Findings(p, Examined(p)), MedicalKnowledge.Operations, SettingOn, Settings.Procedures);
-            if (plan.Empty) { return null; }
+            return plan.Empty ? null : NearestSurgeon(p, plan, rules, null, out _);
+        }
+
+        /// <summary>
+        /// Of the managed caregivers who can work, the one with the shortest walk to <paramref name="p"/> that passes <see cref="SurgeonGate"/>
+        /// for <paramref name="plan"/>, and <paramref name="also"/> for what it could then do (2.26.0; why not, null: fine). Null with the first refusal.
+        /// </summary>
+        private static Character NearestSurgeon(Character p, OpPlan plan, MedicalKnowledge.SurgeryRulesRow rules, System.Func<Character, OpPlan, string> also, out string why)
+        {
+            why = null;
             Character best = null;
             float bestSeconds = float.MaxValue;
             foreach (var m in Character.CharacterList)
             {
                 if (m == p || !Config.IsManagedBot(m) || !WorldState.IsCaregiver(m) || !WorldState.IsAvailable(m)) { continue; }
                 float s = HullChart.Seconds(m, p.CurrentHull);
-                if (s >= bestSeconds || SurgeonGate(m, p, plan, rules, out _) != null) { continue; }
+                if (s >= bestSeconds) { continue; }
+                if ((SurgeonGate(m, p, plan, rules, out var able) ?? also?.Invoke(m, able)) is string no)
+                {
+                    why ??= $"{m.Name}：{no}";
+                    continue;
+                }
                 (best, bestSeconds) = (m, s);
             }
             return best;
