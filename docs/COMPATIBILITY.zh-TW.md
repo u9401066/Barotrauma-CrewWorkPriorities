@@ -23,7 +23,7 @@ flowchart LR
         VC["物品、病症、<br/>指令、潛艇"]
     end
     subgraph C["CWP（伺服器或單人遊戲）"]
-        CP["99 個 Harmony 補丁<br/>（tools/patchlist.txt）"]
+        CP["101 個 Harmony 補丁<br/>（tools/patchlist.txt）"]
         CR["依功能辨識：<br/>ItemCatalog、Weapons、medical.xml"]
         CI["Integrations 轉接：<br/>Integrations/（模組）/integration.xml，<br/>每個一個開關"]
         CC["相容性報告：<br/>[CWP 相容]、cwp_compat"]
@@ -53,7 +53,7 @@ flowchart LR
 - **依功能辨識模組內容，不靠名稱。** 武器看元件和彈藥需求（照原版的讀法，`tags=` 也讀）、藥品看治療資料、潛水裝和氧氣瓶看標籤、
   櫃子看裝什麼和放在哪、出口看門和開口。`cwp_catalog` 會輸出每個物品被歸成什麼；辨識錯的武器用 `priorities.xml` 的 `<Weapon>` 修正。
   每個部分的細節和哪些不是自動的：[其他模組的物品](MOD-ITEMS.zh-TW.md)。
-- **只改行為，補丁彼此隔離。** 99 個 Harmony 補丁改到 97 個原版方法（2.26.0，`tools/patchlist.txt`；遊戲本體 100 個），幾乎都只針對 bot 行為（工作優先度與條件、戰鬥、急救、移動、收納）。
+- **只改行為，補丁彼此隔離。** 101 個 Harmony 補丁改到 98 個原版方法（2.26.0，`tools/patchlist.txt`；遊戲本體 102 個），幾乎都只針對 bot 行為（工作優先度與條件、戰鬥、急救、移動、收納）。
   某個功能出錯會被記錄下來，不影響其他功能；某個原版方法不存在了只停用那一個補丁。
 - **只在伺服器端執行。** 全部在模擬 bot 的那一端（伺服器或單人遊戲）；只在用戶端的模組（畫面、HUD、效能外掛）碰不到它。
 - **每個功能都能關**（該段 `enabled="false"`），跟別的模組打架時可以只關那一部分。
