@@ -21,7 +21,8 @@ namespace CrewWorkPriorities
             "STAND-INS (written after the code above Domain, or guessed): the board's solve gate and lease sweep, the stakes of holes, devices and posts, who",
             "  sits at which gun, the reserve's size, the watch, vanilla's repair loop, players; water, fire, wear and stores as simple rates.",
             "MISSING: minds (nobody declines), boarders, going outside, doors, oxygen, suits, stretchers, orders, surgery, a hand's thinking time.",
-            "GUESSES: fires (neither played evening had one), how grave a wound is, how strong monsters are, what players do by themselves, how fast stores go.",
+            "GUESSES: fires (neither played evening had one), how grave a wound is, how strong monsters are, what players do by themselves, how fast stores go,",
+            "  that a chore, a look or a stock job somebody left has to be begun anew.",
         };
 
         /// <summary>The commands' words.</summary>
@@ -33,7 +34,20 @@ namespace CrewWorkPriorities
             "  calibrate                        the played evening beside the simulated one\n" +
             "  params [part of a name]          what can be set, with the present value\n" +
             "options: --boat small,played,large  --crew 4,10  --players 1  --evening 1222,1218,1218x3 (whose dangers: calm, an enemy vessel; x3: three times as many)\n" +
-            "         --minutes 60  --seeds 24  --from 1  --seed 1  --lines 80  --kinds 1 (every kind of task under a comparison)";
+            "         --minutes 60  --seeds 24  --from 1  --seed 1  --lines 80  --kinds 1 (every kind of task under a comparison)\n" +
+            "         --fails 1 (jobs fail the moment they are given as often as in the played version; calibrate does it by itself)";
+
+        /// <summary>The options of a situation, and the commands with those each takes and the words after it: anything else is a slip, and a slip must not run something else than asked.</summary>
+        private static readonly string[] Situation = { "boat", "crew", "players", "evening", "minutes", "fails" };
+        private static readonly Dictionary<string, (string[] Options, int Words)> Takes = new Dictionary<string, (string[], int)>
+        {
+            ["run"] = (Situation.Append("seed").Append("lines").ToArray(), 1),
+            ["compare"] = (Situation.Append("seeds").Append("from").Append("kinds").ToArray(), int.MaxValue),
+            ["sweep"] = (Situation.Append("seeds").Append("from").Append("kinds").ToArray(), 1),
+            // The boat's evenings with the crew and the minutes they had.
+            ["calibrate"] = (new[] { "boat", "players", "evening", "fails", "seeds" }, 0),
+            ["params"] = (Array.Empty<string>(), 1),
+        };
 
         /// <summary>The command line; 0 when it ran, 2 on a usage error.</summary>
         internal static int Run(string[] args)
@@ -43,25 +57,34 @@ namespace CrewWorkPriorities
             args = args.Select(a => a.Trim().Replace(' ', ',')).ToArray();
             try
             {
+                string command = args[0].ToLowerInvariant();
+                if (!Takes.TryGetValue(command, out var takes)) { return Fail("no such command: " + args[0]); }
                 var free = new List<string>();
                 var options = new Dictionary<string, string>();
                 for (int i = 1; i < args.Length; i++)
                 {
-                    if (args[i].StartsWith("--", StringComparison.Ordinal) && i + 1 < args.Length) { options[args[i].Substring(2)] = args[++i]; }
-                    else { free.Add(args[i]); }
+                    if (!args[i].StartsWith('-')) { free.Add(args[i]); continue; }
+                    string name = args[i].TrimStart('-');
+                    if (!takes.Options.Contains(name)) { return Fail($"{command} has no option {args[i]}{(takes.Options.Length > 0 ? $" (it takes --{string.Join(", --", takes.Options)})" : "")}"); }
+                    if (i + 1 >= args.Length) { return Fail($"{args[i]} needs a value"); }
+                    if (!options.TryAdd(name, args[++i])) { return Fail($"--{name} twice"); }
                 }
-                return args[0].ToLowerInvariant() switch
+                if (free.Count > takes.Words) { return Fail($"{command} doesn't take \"{free[takes.Words]}\""); }
+                return command switch
                 {
                     "run" => Tell(options, free),
                     "compare" => Compare(options, free.Select(SimTuning.Parse).ToList()),
                     "sweep" => Compare(options, Values(free)),
                     "calibrate" => Calibrate(options),
-                    "params" => Params(free.FirstOrDefault() ?? ""),
-                    _ => Fail("no such command: " + args[0]),
+                    _ => Params(free.FirstOrDefault() ?? ""),
                 };
             }
-            catch (Exception e) when (e is ArgumentException || e is FormatException || e is IOException || e is KeyNotFoundException) { return Fail(e.Message); }
+            catch (Exception e) when (e is ArgumentException || e is FormatException || e is OverflowException || e is IOException || e is KeyNotFoundException) { return Fail(e.Message); }
         }
+
+        /// <summary>A whole number of the options, at least <paramref name="least"/>.</summary>
+        private static int Whole(Dictionary<string, string> options, string key, int otherwise, int least = 1) =>
+            !options.TryGetValue(key, out string v) ? otherwise : int.Parse(v, CultureInfo.InvariantCulture) is int n && n >= least ? n : throw new ArgumentException($"--{key} {v}: at least {least}");
 
         private static int Fail(string why)
         {
@@ -88,8 +111,9 @@ namespace CrewWorkPriorities
         private static List<SimOptions> Situations(Dictionary<string, string> options, string boats, string crews, string evenings)
         {
             string Of(string key, string otherwise) => options.TryGetValue(key, out string v) ? v : otherwise;
-            float F(string v) => float.Parse(v, CultureInfo.InvariantCulture);
-            var facts = Of("evening", evenings).Split(',').Select(e => e.Split('x')).Select(e => (Name: e[0], Danger: e.Length > 1 ? F(e[1]) : 1f,
+            float F(string v) => float.Parse(v, CultureInfo.InvariantCulture) is float f && f >= 0f && f < 1e6f ? f : throw new ArgumentException("not a size: " + v);
+            int minutes = Whole(options, "minutes", 60), players = Whole(options, "players", 1, 0);
+            var facts = Of("evening", evenings).Split(',').Select(e => e.Split('x', 2)).Select(e => (Name: e[0], Danger: e.Length > 1 ? F(e[1]) : 1f,
                 Facts: e[0] == Jobs ? SimFacts.Load(Evening(Jobs)) : SimFacts.Load(Evening(Jobs), dangers: Evening(e[0])))).ToList();
             var boatNames = Of("boat", boats).Split(',');
             var crewSizes = Of("crew", crews).Split(',');
@@ -102,8 +126,8 @@ namespace CrewWorkPriorities
                 {
                     foreach (var evening in facts)
                     {
-                        var s = new SimOptions { Boat = boat, Facts = evening.Facts, Evening = evening.Name, Crew = (int)F(crew), Players = (int)F(Of("players", "1")), Danger = evening.Danger, Fails = F(Of("fails", "0")) };
-                        float scale = F(Of("minutes", "60")) / s.Legs.Sum(l => l.Minutes);
+                        var s = new SimOptions { Boat = boat, Facts = evening.Facts, Evening = evening.Name, Crew = int.Parse(crew, CultureInfo.InvariantCulture) is int c && c > 0 ? c : throw new ArgumentException("no bot in the crew"), Players = players, Danger = evening.Danger, Fails = F(Of("fails", "0")) };
+                        float scale = minutes / s.Legs.Sum(l => l.Minutes);
                         s.Legs = s.Legs.Select(l => (l.Dock, l.Minutes * scale)).ToList();
                         list.Add(s);
                     }
@@ -117,8 +141,7 @@ namespace CrewWorkPriorities
         {
             var s = Situations(options, "played", "10", "1218")[0];
             s.Log = true;
-            int seed = options.TryGetValue("seed", out string v) ? int.Parse(v, CultureInfo.InvariantCulture) : 1;
-            int lines = options.TryGetValue("lines", out v) ? int.Parse(v, CultureInfo.InvariantCulture) : 80;
+            int seed = Whole(options, "seed", 1), lines = Whole(options, "lines", 80, 0);
             var tuning = free.Count > 0 ? SimTuning.Parse(free[0]) : new SimTuning();
             var run = new SimRun(s, tuning, seed);
             var m = run.Play();

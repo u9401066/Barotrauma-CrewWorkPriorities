@@ -39,7 +39,14 @@ namespace CrewWorkPriorities
             l.Live = false;
             dirty = true;
             if (l.Hand.Doing == l) { l.Hand.Doing = null; l.Hand.IdleSince = now; }
-            if (!done && !l.Task.Standing) { Meter.ForNothing(l); }
+            if (!done && !l.Task.Standing) { Leave(l); }
+        }
+
+        /// <summary>A hand leaves a task undone for good (not to come back, as from a parked lease): what doesn't keep starts over for the next one.</summary>
+        private void Leave(SimLease l)
+        {
+            Meter.ForNothing(l);
+            if (!l.Task.Keeps) { l.Task.Left = l.Task.Whole; }
         }
 
         /// <summary>The lease stands back for a more urgent one.</summary>
@@ -55,7 +62,7 @@ namespace CrewWorkPriorities
         {
             float estimate = l.Task.Kind == SimKind.Reserve ? 0f : Way(l.Hand, l.Task.Room, l.Task.X, l.Task.Y);
             l.Way = float.IsInfinity(estimate) ? 60f : estimate;
-            l.WayLeft = l.Way * facts.Arrive * (0.67f + 0.66f * dice.Next(SimStream.Walk, l.Task.Id, l.Hand.Id));
+            l.WayLeft = l.Way * facts.Arrive * (0.67f + 0.66f * dice.Next(SimStream.Walk, l.Task.Luck, l.Hand.Id));
             l.State = LeaseState.Travelling;
         }
 
@@ -67,6 +74,7 @@ namespace CrewWorkPriorities
                 if (!l.Live) { continue; }
                 if (l.Task.Over || !Able(l.Hand)) { End(l, false); continue; }
                 l.LastBeat = now;
+                if (PlayerDoes(l.Task)) { Meter.PlayerTook++; End(l, false); continue; }
                 if (l.State != LeaseState.Parked) { continue; }
                 if (now - l.ParkedAt > 600.0) { End(l, false); continue; }
                 if (l.ParkedBy is { Live: true } || Current(l.Hand) != null) { continue; }
@@ -193,6 +201,8 @@ namespace CrewWorkPriorities
             leases.Add(l);
             hand.Doing = l;
             if (double.IsNaN(task.Sent)) { task.Sent = now; Meter.ToSent[(int)task.Kind].Add(now - task.Born); }
+            if (task.Kind == SimKind.Seal && breached[task.Room] is { Sent: false } room) { breached[task.Room] = (room.Since, true); Meter.RoomSent.Add(now - room.Since); }
+            if (task.Kind == SimKind.Repair) { Meter.Passing++; }
             bool small = task.Kind is SimKind.Chore or SimKind.Stock or SimKind.Look or SimKind.Repair or SimKind.Reserve;
             if (!small) { Say($"{hand.Name} takes {Label(task)}, {l.WayLeft:0} s away{(current != null ? $" (leaves {Label(current.Task)})" : "")}"); }
             return l;
@@ -203,7 +213,7 @@ namespace CrewWorkPriorities
         {
             string family = t.Kind == SimKind.Chore ? "chore" : t.Kind == SimKind.Stock && t.Store < 0 ? "stock" : null;
             var f = family == null ? null : facts.Of(docked ? "dock" : "sea", family);
-            if (f == null || dice.Next(SimStream.Fail, t.Id, t.Failed) >= f.AtOnce * o.Fails) { return false; }
+            if (f == null || dice.Next(SimStream.Fail, t.Luck, t.Failed) >= f.AtOnce * o.Fails) { return false; }
             keptOff[(hand.Id, t.Id)] = now + Cooldowns.Failed;
             if (++t.Failed >= 8) { Finish(t, done: false); }
             return true;

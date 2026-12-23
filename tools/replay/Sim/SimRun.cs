@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         private readonly List<SimHand> hands = new List<SimHand>();
         private readonly List<SimTask> tasks = new List<SimTask>();
         private HullGraph chart;
-        private int chartVersion, nextTask = 1000;
+        private int chartVersion, nextTask;
         private double now, end;
         private bool docked;
 
@@ -32,12 +32,15 @@ namespace CrewWorkPriorities
         {
             (o, boat, tune, facts, dice) = (options, options.Boat, tuning, options.Facts, new SimDice(seed));
             Meter = new SimMeter();
+            nextTask = tuning.FirstNumber;
             cond = Enumerable.Repeat(1f, boat.Devices.Length).ToArray();
             water = new float[boat.Pools];
             fire = new float[boat.Rooms.Length];
             inflow = new float[boat.Pools];
             boxes = boat.Devices.Where(d => d.Kind == "junction").Select(d => d.Id).ToArray();
             reactor = Array.FindIndex(boat.Devices, d => d.Kind == "reactor");
+            reported = new double[boat.Devices.Length];
+            breached = new (double, bool)?[boat.Rooms.Length];
             Muster();
             Redraw();
         }
@@ -84,6 +87,7 @@ namespace CrewWorkPriorities
             }
             Meter.Seconds = Math.Min(now, end);
             foreach (var t in tasks) { if (!t.Over && !t.Standing) { Meter.Left(t, now); } }
+            foreach (var b in breached) { if (b is { } room) { Meter.RoomShut.Add(now - room.Since); } }
             return Meter;
         }
 
@@ -109,10 +113,19 @@ namespace CrewWorkPriorities
         private bool Able(SimHand h) => Able(h, now);
         private int Aboard => hands.Count(h => !h.Dead);
 
-        /// <summary>A new task at a place, on the list and in the count.</summary>
-        private SimTask Add(SimKind kind, int room, float x, float y, float left, float points = 0f, double deadline = double.PositiveInfinity)
+        /// <summary>
+        /// A new task at a place, on the list and in the count. What its dice are drawn by is <paramref name="what"/> (the device, the patient; its
+        /// place, when none is given) and <paramref name="when"/> (now; for what the crew itself begins, a longer spell, so a second more or less doesn't deal anew).
+        /// </summary>
+        private SimTask Add(SimKind kind, int room, float x, float y, float left, float points = 0f, double deadline = double.PositiveInfinity, int what = -1, double when = double.NaN)
         {
-            var t = new SimTask { Id = nextTask++, Kind = kind, Room = room, X = x, Y = y, Born = now, Left = left, Points = points, Deadline = deadline };
+            var t = new SimTask
+            {
+                Id = nextTask, Kind = kind, Room = room, X = x, Y = y, Born = now, Left = left, Whole = left, Points = points, Deadline = deadline,
+                Luck = (((long)(double.IsNaN(when) ? now : when) * 32L + (int)kind) * 1000L + (what >= 0 ? what : room)) * 10000L + (what >= 0 ? 0 : (int)x & 8191),
+                Urgent = kind is SimKind.Seal or SimKind.Fire or SimKind.Device or SimKind.Rods || (kind == SimKind.Care && !double.IsInfinity(deadline)),
+            };
+            nextTask += tune.NumberStep;
             tasks.Add(t);
             dirty = true;
             if (!t.Standing) { Meter.Came(kind); }
@@ -129,6 +142,11 @@ namespace CrewWorkPriorities
             {
                 t.Done = now;
                 if (!t.Standing) { Meter.Finished(t); }
+            }
+            if (t.Kind == SimKind.Seal && breached[t.Room] is { } room && !tasks.Any(x => !x.Over && x.Kind == SimKind.Seal && x.Room == t.Room))
+            {
+                Meter.RoomShut.Add(now - room.Since);
+                breached[t.Room] = null;
             }
             foreach (var l in leases.Where(l => l.Live && l.Task == t).ToList()) { End(l, done && (by == null || l.Hand == by || t.Kind == SimKind.Fire)); }
             if (by is { Player: true }) { (by.Doing, by.IdleSince) = (null, now); }
@@ -157,10 +175,16 @@ namespace CrewWorkPriorities
         private void Act(SimHand h)
         {
             if (h.Dead) { return; }
-            if (!Able(h)) { h.Doing = null; Meter.Second(h, SimDoing.Down); return; }
+            if (!Able(h))
+            {
+                if (h.Player && h.Doing != null) { Leave(h.Doing); }
+                h.Doing = null;
+                Meter.Second(h, SimDoing.Down);
+                return;
+            }
             var l = h.Player ? h.Doing : Current(h);
             // Somebody else was faster than the player.
-            if (h.Player && l != null && l.Task.Over) { Meter.ForNothing(l); (l, h.IdleSince) = (null, now); }
+            if (h.Player && l != null && l.Task.Over) { (l, h.IdleSince) = (null, now); }
             h.Doing = l;
             if (l == null || l.Task.Over)
             {
@@ -177,11 +201,11 @@ namespace CrewWorkPriorities
                 l.WayLeft -= 1f;
                 l.Walked += 1f;
                 Meter.Second(h, SimDoing.Walking);
+                if (!h.Player && l.Task.Standing) { Meter.ToPost++; }
                 if (l.WayLeft > 0f) { return; }
                 (h.Room, h.X, h.Y) = (l.Task.Room, l.Task.X, l.Task.Y);
                 l.State = LeaseState.Working;
                 if (double.IsNaN(l.Task.First)) { l.Task.First = now; Meter.Hand(l.Task); }
-                if (h.Player) { PlayerThere(l); }
                 return;
             }
             l.Worked += 1f;
@@ -189,12 +213,12 @@ namespace CrewWorkPriorities
             Work(h, l);
         }
 
-        /// <summary>Somebody with nothing to do for a while is somewhere else (idle bots wander).</summary>
+        /// <summary>Somebody with nothing to do for a while is somewhere else (idle bots wander); where, depends on the half minute and not on the second.</summary>
         private void Stroll(SimHand h)
         {
             if (now - h.IdleSince < 30.0) { return; }
             h.IdleSince = now;
-            int r = (int)(dice.Next(SimStream.Stroll, (long)now, h.Id) * boat.Rooms.Length);
+            int r = (int)(dice.Next(SimStream.Stroll, (long)(now / 30.0), h.Id) * boat.Rooms.Length);
             if (boat.Rooms[r].Tank || fire[r] > 0f || float.IsInfinity(chart.Seconds(h.Room, h.X, h.Y, r, boat.Rooms[r].X, boat.Rooms[r].Y, false))) { return; }
             (h.Room, h.X, h.Y) = (r, boat.Rooms[r].X, boat.Rooms[r].Y);
         }
@@ -248,6 +272,7 @@ namespace CrewWorkPriorities
                 t.Patient.Wound = null;
                 if (double.IsPositiveInfinity(t.Patient.DownUntil)) { t.Patient.DownUntil = now + RecoverSeconds; }
             }
+            if (t.Device != null && t.Kind is SimKind.Device or SimKind.Repair) { Meter.Whole.Add(now - reported[t.Device.Id]); }
             if (t.Store >= 0) { store[t.Store] += tune.W.LedgerUnitsPerJob; }
             if (t.Kind == SimKind.Rods) { rodsUntil = now + RodSeconds; Use(SimStore.Rods, 1f); }
         }

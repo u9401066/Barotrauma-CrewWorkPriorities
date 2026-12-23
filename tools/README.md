@@ -179,16 +179,26 @@ flowchart LR
 | Command | What it does |
 | --- | --- |
 | `.\inspect.ps1 sim run [--boat played --crew 10 --evening 1218 --seed 1 --lines 80] [set]` | One evening told as a timeline, with its figures. For looking at how something comes about, never for judging a value. |
-| `.\inspect.ps1 sim compare <set> [<set> ...]` | Each set against the present parameters: 3 boats × 3 kinds of evening × 24 seeds, about 5 s per set on 16 threads. A set is `Key=value` or `name:Key=value,Key=value`. `--kinds 1` adds the table per kind of task. |
+| `.\inspect.ps1 sim compare <set> [<set> ...]` | Each set against the present parameters: 3 boats × 3 kinds of evening × 24 seeds, 5 to 8 s per set on 16 threads. A set is `Key=value` or `name:Key=value,Key=value`. `--kinds 1` adds the table per kind of task. |
 | `.\inspect.ps1 sim sweep <Key=v1,v2,...>` | The same for the values of one parameter. |
 | `.\inspect.ps1 sim calibrate` | The played evenings beside simulated ones with the same boat, crew and minutes, and where the simulator is wrong. Look at it before believing anything else, and again after changing the simulator. |
 | `.\inspect.ps1 sim params [part]` | What can be set, with the present value: every weight of `Weights.cs`, the holder's stick, the tenures, the reserve. |
 
-**Reading a comparison.** Every set plays the same evenings (what comes up depends on the seed only), so each figure is
-compared evening by evening. `**` is a difference of three standard errors or more, `*` of two; many figures are looked at
-together, so one `*` alone means nothing. The first seven figures decide (boat, water, crew, too late, first hand,
-done, guns). A set is called better only when a deciding figure is clearly better, none is worse and no single situation leans the
-other way; one that moves no figure at all can't be judged here. **Then run it again with other seeds** (`--from 1001`): the best of ten tries always looks good.
+**Reading a comparison.** Every set is dealt the same evenings: when something wears down, somebody is hurt or an enemy comes,
+how strong it is and how long a hand takes for a given way depend on the seed and on what, where and when, never on how much the
+crew did before. What the crew does still changes the evening, as it should: an enemy silenced sooner makes fewer holes. So each
+figure is compared evening by evening. The line `Dealt the same: … moved 0 of 36 evenings` is that premise, tried every time with a
+set that changes nothing but the tasks' numbers; if it moves anything, the comparison stops there, because chance would answer
+instead of the parameter. `**` is a difference of three standard errors or more, `*` of two; many figures are looked at together,
+so one `*` alone means nothing. The first seven figures decide (boat, water, crew, too late, first hand, done, guns). A set is
+called better only when a deciding figure is clearly better, none is worse and no single situation leans the other way; one that
+moves no figure at all can't be judged here. **Then run it again with other seeds** (`--from 1001`): the best of ten tries always
+looks good, and what turns round with the seeds is no finding, better or worse.
+
+Some figures need a word. *Urgent work* is holes, fires, broken devices, fuel rods and patients who had a clock when they were
+hurt; a patient who dies counts with the time he waited. *Work for nothing* is the bots' way to a task they didn't finish, and
+their work where the next one begins anew (chores, looks, stock); a hole half shut, a device half mended and a wound half dressed
+keep what was done. *Idle* leaves out the hands kept in reserve; `calibrate` adds them, because the played log calls both idle.
 
 **What it can't say.** Every report ends with the list: what is the mod's code, what stands in, what is missing (minds,
 boarders, going outside, doors, surgery, ...), what is a guess. Docked time isn't worth reading, and small crews and crises are

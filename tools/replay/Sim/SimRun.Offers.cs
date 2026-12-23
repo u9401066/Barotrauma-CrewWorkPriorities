@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
             var w = tune.W;
             foreach (var t in tasks)
             {
-                if (t.Over || now - t.Born < KnownAfter) { continue; }
+                if (t.Over || now - t.Born < KnownAfter || PlayerDoes(t)) { continue; }
                 switch (t.Kind)
                 {
                     case SimKind.Seal: OfferHole(t, w); break;

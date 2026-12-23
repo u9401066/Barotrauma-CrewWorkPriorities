@@ -1,6 +1,6 @@
-// The crew simulator: parameter sets against the present one. Every set plays the same evenings (the dice depend on the seed, not
-// on what the crew did), so the differences are taken evening by evening; a difference counts when it is well beyond its own
-// scatter. Many figures and sets are looked at together, so "clear" asks for three standard errors, not two.
+// The crew simulator: parameter sets against the present one. Every set is dealt the same evening (the dice depend on the seed and on
+// what, where and when, not on how many tasks there were before), so the differences are taken evening by evening; a difference counts
+// when it is well beyond its own scatter. Many figures and sets are looked at together, so "clear" asks for three standard errors, not two.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -44,8 +44,7 @@ namespace CrewWorkPriorities
         private static int Compare(Dictionary<string, string> options, List<SimTuning> sets)
         {
             if (sets.Count == 0) { return Fail("compare what?"); }
-            int seeds = options.TryGetValue("seeds", out string v) ? int.Parse(v, CultureInfo.InvariantCulture) : 24;
-            int from = options.TryGetValue("from", out v) ? int.Parse(v, CultureInfo.InvariantCulture) : 1;
+            int seeds = Whole(options, "seeds", 24), from = Whole(options, "from", 1);
             if (seeds < 8) { return Fail("a comparison needs at least 8 seeds: one evening says nothing"); }
             var situations = Situations(options, "played,small,large", "10,4,16", "1222,1218,1218x3");
             sets.Insert(0, new SimTuning());
@@ -53,18 +52,35 @@ namespace CrewWorkPriorities
             var all = Play(sets, situations, from, seeds);
             Console.WriteLine($"SIM compare: {sets.Count} sets x {situations.Count} situations x {seeds} seeds ({from}-{from + seeds - 1}), {situations[0].Legs.Sum(l => l.Minutes):0}-minute evenings, {clock.Elapsed.TotalSeconds:0} s");
             for (int s = 0; s < situations.Count; s++) { Console.WriteLine($"  {(char)('A' + s)}: {situations[s].Words}"); }
+            if (!Paired(all[0], situations, from)) { return 1; }
             Console.WriteLine($"\n  now{"",-36} {string.Join(" ", situations.Select((_, s) => $"{(char)('A' + s),16}"))}   (mean, and where 8 of 10 evenings lie)");
             foreach (var f in SimFigure.All)
             {
                 Console.WriteLine($"  {f.Name,-38} {string.Join(" ", situations.Select((_, s) => $"{Spread(all[0][s].Select(f.Of).Where(x => !double.IsNaN(x)).ToList(), f.Format),16}"))}");
             }
             for (int i = 1; i < sets.Count; i++) { Verdict(sets[i], all[0], all[i], situations); }
-            if (options.ContainsKey("kinds"))
+            if (Whole(options, "kinds", 0, 0) > 0)
             {
                 for (int i = 0; i < sets.Count; i++) { Console.Write($"\n  {sets[i].Name}, all situations:"); Kinds(all[i].SelectMany(m => m).ToList()); }
             }
             Foot();
             return 0;
+        }
+
+        /// <summary>
+        /// The premise of the comparison, tried each time on the first seeds: the present parameters with other task numbers (SimTuning.Sham) must
+        /// play the same evenings to the last figure. If not, chance hangs on something the crew's doings change, and every difference below is noise.
+        /// </summary>
+        private static bool Paired(SimMeter[][] now, IReadOnlyList<SimOptions> situations, int from)
+        {
+            int seeds = Math.Min(4, now[0].Length), moved = 0;
+            var sham = Play(new[] { SimTuning.Sham() }, situations, from, seeds)[0];
+            for (int s = 0; s < situations.Count; s++)
+            {
+                for (int i = 0; i < seeds; i++) { moved += SimFigure.All.Any(f => !f.Of(now[s][i]).Equals(f.Of(sham[s][i]))) ? 1 : 0; }
+            }
+            Console.WriteLine($"  Dealt the same: a set that only numbers its tasks otherwise moved {moved} of {situations.Count * seeds} evenings{(moved == 0 ? "" : ". NOT PAIRED: chance hangs on what the crew does (SimTask.Luck, SimDice); no comparison is worth reading")}");
+            return moved == 0;
         }
 
         /// <summary>"12.3 (8-20)".</summary>

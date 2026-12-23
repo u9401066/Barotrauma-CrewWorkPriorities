@@ -17,10 +17,10 @@ namespace CrewWorkPriorities
             public bool Silent => !double.IsNaN(SilentAt);
             /// <summary>Gun-seconds left and at the start, what one gun-second really does.</summary>
             public float Work, Whole, Effect;
-            /// <summary>An enemy vessel (else monsters); seconds between its blows; the chance that one makes a hole, and hits somebody there.</summary>
+            /// <summary>An enemy vessel (else monsters); seconds between its blows; the chance that one lands elsewhere than the last, makes a hole, and hits somebody there.</summary>
             public bool Vessel;
             public int Pace;
-            public float HoleChance, HitChance;
+            public float MoveChance, HoleChance, HitChance;
             /// <summary>The room it is at now.</summary>
             public int Room;
         }
@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
         private SimFight fight;
         /// <summary>Seconds at battle stations after the attacker is silent.</summary>
         private const double Settles = 30.0;
-        private int nextComing, blows;
+        private int nextComing;
         private double lastBlow = double.NegativeInfinity;
         /// <summary>Inflow opened lately (a 30 s average, as the game measures it).</summary>
         private float opened;
@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
                     case "upkeep": Job(SimKind.Chore, "upkeep", n); break;
                     case "look": Job(SimKind.Look, "look", n); break;
                     case "asked": if (o.Players > 0) { Job(SimKind.Asked, "player", n); } break;
-                    case "care": Wound(hands[(int)(dice.Next(SimStream.Pick, n) * hands.Count)], 0f, n); break;
+                    case "care": Wound(hands[(int)(dice.Next(SimStream.Pick, n) * hands.Count)], 0f); break;
                     case "wear": Wear(n); break;
                     case "fire": Ignite((int)(dice.Next(SimStream.Pick, n) * boat.Rooms.Length)); break;
                     case "fight": Attack(n, vessel: false); break;
@@ -111,25 +111,37 @@ namespace CrewWorkPriorities
             return all.Length == 0 ? null : all[(int)(u * all.Length)];
         }
 
-        /// <summary>A fight begins (one at a time: another one coming during it makes it longer).</summary>
+        /// <summary>A fight begins (one at a time: more of the same make it longer, a vessel coming to a fight with monsters takes it over with what is left of them).</summary>
         private void Attack(int n, bool vessel)
         {
             float D(int i) => dice.Next(SimStream.Fight, n, i);
-            // An enemy vessel: four to seven turrets of 60 gun-seconds (Gunnery.Balance's TurretWork); 12-18 had about 25 breached rooms per
-            // vessel, blows of uneven pace as in samples/fight.tsv, and our guns did it little harm (70 rounds against 366).
-            // Monsters: half a hole per fight on 12-22; their strength from the fights' length.
+            // An enemy vessel: four to seven turrets of 60 gun-seconds (Gunnery.Balance's TurretWork). Monsters: GUESS, 12 to 57 of them.
             float work = vessel ? 240f + 180f * D(1) : 12f + 45f * D(1);
-            if (fight != null) { fight.Work += work; fight.Whole += work; fight.GiveUp = Math.Max(fight.GiveUp, now) + 60.0; fight.Vessel |= vessel; fight.SilentAt = double.NaN; return; }
-            fight = new SimFight
+            if (fight != null && (fight.Vessel || !vessel))
             {
-                Vessel = vessel, Seen = now, Contact = now + 8.0 + 20.0 * D(2), Work = work, Whole = work, Effect = vessel ? 0.1f + 0.4f * D(3) : 0.3f + 0.6f * D(3),
-                Pace = vessel ? 4 + (int)(6 * D(4)) : 6 + (int)(6 * D(4)), HoleChance = vessel ? 0.65f : 0.3f, HitChance = vessel ? 0.4f : 0.02f, Room = (int)(D(6) * boat.Rooms.Length),
-            };
-            Meter.Fights++;
-            fight.GiveUp = fight.Contact + (vessel ? 420.0 : dice.Quartiles(SimStream.Hold, n, facts.FightSeconds) * 1.5);
+                fight.Work += work;
+                fight.Whole += work;
+                (fight.GiveUp, fight.SilentAt) = (Math.Max(fight.GiveUp, now) + 60.0, double.NaN);
+                return;
+            }
+            work += fight?.Work ?? 0f;
             var guns = boat.Devices.Where(d => d.Kind == "gun").OrderBy(d => dice.Next(SimStream.Fight, n, 100 + d.Id)).ToList();
             reach.Clear();
             reach.AddRange(guns.Take(Math.Max(1, (int)Math.Ceiling(guns.Count * (0.3f + 0.4f * D(7))))));
+            // What our rounds do is not logged, how long the fights took is: with a middling hand at every gun in reach the attacker lasts as long
+            // as the played ones (the one vessel of 12-18: a third more or less, a guess), and it is gone after one and a half times that.
+            float lasts = vessel ? facts.VesselSeconds * (0.67f + 0.67f * D(3)) : Math.Max(15f, dice.Quartiles(SimStream.Hold, n, facts.FightSeconds) - (float)Settles - 15f);
+            fight = new SimFight
+            {
+                Vessel = vessel, Seen = now, Contact = now + 8.0 + 20.0 * D(2), Work = work, Whole = work, Effect = work / (lasts * 0.9f * Math.Max(1, reach.Count)),
+                // As many breached rooms as the played vessel made (it shot at another room nearly every time; monsters stay where they gnaw).
+                Pace = vessel ? 3 + (int)(4 * D(4)) : 6 + (int)(6 * D(4)), MoveChance = vessel ? 0.8f : 0.3f, HoleChance = vessel ? 1f : 0.3f, HitChance = vessel ? 0.4f : 0.02f,
+                Room = (int)(D(6) * boat.Rooms.Length),
+            };
+            // Above the plain share (1.3, set by sim calibrate): some blows find the room open already, and fewer turrets shoot towards the end.
+            if (vessel) { fight.HoleChance = 1.3f * fight.Pace * facts.VesselRooms / Math.Max(1f, facts.VesselSeconds); }
+            Meter.Fights++;
+            fight.GiveUp = fight.Contact + 1.5 * lasts;
             seats = default;
             (shown, spent) = (0f, 0f);
             Say($"{(vessel ? "enemy vessel" : "monsters")} seen, at the hull in {fight.Contact - now:0} s, {reach.Count} gun{(reach.Count == 1 ? "" : "s")} reach");
@@ -143,7 +155,7 @@ namespace CrewWorkPriorities
             if (fight.Silent)
             {
                 // The ship's mode settles some seconds after the last shot (12-22: 43 s from engaged to calm, the shooting less).
-                if (now - fight.SilentAt >= Settles) { fight = null; reach.Clear(); }
+                if (now - fight.SilentAt >= Settles) { if (!fight.Vessel) { Meter.FightLasted.Add(now - fight.Seen); } fight = null; reach.Clear(); }
                 return;
             }
             foreach (var l in leases)
@@ -161,21 +173,27 @@ namespace CrewWorkPriorities
                 return;
             }
             if (now < fight.Contact || (long)now % fight.Pace != 0) { return; }
-            int b = blows++;
             float D(int i) => dice.Next(SimStream.Salvo, (long)now, i);
             lastBlow = now;
-            if (D(0) < 0.3f) { fight.Room = (int)(D(1) * boat.Rooms.Length); }
+            if (D(0) < fight.MoveChance) { fight.Room = (int)(D(1) * boat.Rooms.Length); }
             var room = boat.Rooms[fight.Room];
             // Fewer turrets left, fewer blows that tell.
             float left = fight.Vessel ? 0.3f + 0.7f * fight.Work / fight.Whole : 1f;
             if (D(2) < fight.HoleChance * left)
             {
-                var t = Add(SimKind.Seal, fight.Room, room.X + (D(3) - 0.5f) * room.W * 0.9f, room.Y, WeldSeconds);
-                t.Flow = HoleFlow(D(4));
-                // Most holes are small: on 12-22 a hand on the spot needed 2 to 4 s of the 8 a whole section takes.
-                t.Size = 0.2f + 0.8f * D(9) * D(9);
-                opened += t.Flow;
-                Say($"a hole in {room.Name}, {t.Flow:0}/s");
+                if (breached[fight.Room] == null) { breached[fight.Room] = (now, false); Meter.Breached++; }
+                // How many at once: of the 71 breaches of both evenings 43 were one hole, 21 two, 7 three to ten.
+                int holes = D(10) < 0.6f ? 1 : D(10) < 0.9f ? 2 : 4;
+                for (int i = 0; i < holes; i++)
+                {
+                    float E(int k) => D(20 + 10 * i + k);
+                    var t = Add(SimKind.Seal, fight.Room, room.X + (E(3) - 0.5f) * room.W * 0.9f, room.Y, WeldSeconds);
+                    t.Flow = HoleFlow(E(4));
+                    // Most holes are small: on 12-22 a hand on the spot needed 2 to 4 s of the 8 a whole section takes.
+                    t.Size = 0.2f + 0.8f * E(9) * E(9);
+                    opened += t.Flow;
+                    Say($"a hole in {room.Name}, {t.Flow:0}/s");
+                }
             }
             if (D(5) < 0.25f * left)
             {
@@ -191,7 +209,7 @@ namespace CrewWorkPriorities
             foreach (var h in hands)
             {
                 if (h.Dead || boat.Rooms[h.Room].Pool != room.Pool || dice.Next(SimStream.Hit, (long)now, h.Id) >= fight.HitChance) { continue; }
-                Wound(h, dice.Next(SimStream.Wound, (long)now, h.Id) * (fight.Vessel ? 1f : 0.85f), b * 100 + h.Id);
+                Wound(h, dice.Next(SimStream.Wound, (long)now, h.Id) * (fight.Vessel ? 1f : 0.85f));
             }
         }
 
@@ -206,7 +224,7 @@ namespace CrewWorkPriorities
         /// Somebody is hurt. GUESS: up to 0.7 a wound that can wait, up to 0.93 a bleeding one with a clock, beyond a torn vessel,
         /// down at once. How long there is comes from the mod's own run of Neurotrauma's numbers (Domain/Medical/LifeLine).
         /// </summary>
-        private void Wound(SimHand h, float grave, long n)
+        private void Wound(SimHand h, float grave)
         {
             if (h.Dead || h.Wound != null) { return; }
             var signs = new LifeSigns { Oxygen = 100f, Pressure = 100f };
@@ -214,7 +232,7 @@ namespace CrewWorkPriorities
             if (clock) { (signs.Bleeding, signs.Arteries) = (60f + 200f * (grave - 0.7f), 1); }
             if (down) { (signs.Loss, signs.Arteries) = (20f, 2); }
             double seconds = clock ? LifeLine.Seconds(signs) : double.PositiveInfinity;
-            var t = Add(SimKind.Care, h.Room, h.X, h.Y, tune.W.WorkTreat, clock ? 400f : 40f, now + seconds);
+            var t = Add(SimKind.Care, h.Room, h.X, h.Y, tune.W.WorkTreat, clock ? 400f : 40f, now + seconds, what: h.Id);
             t.Patient = h;
             h.Wound = t;
             Meter.Clocked += clock ? 1 : 0;

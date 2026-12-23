@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
         /// <summary>A hand at a gun: the post's offer (Gunnery.PostOffer and .Stakes), asked for through the lease rules.</summary>
         private SimLease Seat(SimHand h, SimDevice g)
         {
-            var t = tasks.FirstOrDefault(t => !t.Over && t.Kind == SimKind.Gun && t.Device == g) ?? Add(SimKind.Gun, g.Room, g.X, g.Y, 0f);
+            var t = tasks.FirstOrDefault(t => !t.Over && t.Kind == SimKind.Gun && t.Device == g) ?? Add(SimKind.Gun, g.Room, g.X, g.Y, 0f, what: g.Id, when: fight.Seen);
             t.Device = g;
             var w = tune.W;
             // The planner takes a hand off its reserve before it sends it (Gunnery.DropReserve).
@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
             var next = hands.Where(h => !h.Player && Able(h) && Current(h) == null && h != soleMedic).OrderBy(h => h.Stood).ThenByDescending(h => h.Weapons).FirstOrDefault();
             if (g == null || next == null) { return; }
             if (watch != null) { Finish(watch, done: true); }
-            var t2 = Add(SimKind.Watch, g.Room, g.X, g.Y, 0f);
+            var t2 = Add(SimKind.Watch, g.Room, g.X, g.Y, 0f, what: g.Id, when: Math.Floor(now / Shift) * Shift);
             t2.Device = g;
             Take(next, t2, new WorkOffer(t2.Key(), "", "", 5f, siteHull: g.Room + 1, cls: WorkClass.Station, continuity: Continuity.Continuous), null);
         }
@@ -152,16 +152,17 @@ namespace CrewWorkPriorities
         private void Helm()
         {
             var helm = Array.Find(boat.Devices, d => d.Kind == "helm");
-            bool wanted = helm != null && !docked && !(hands.Any(h => h.Player && Able(h) && h.Doing == null) && dice.Next(SimStream.Player, (long)(now / 300.0), 9000) < 0.5f);
+            double spell = Math.Floor(now / 300.0);
+            bool wanted = helm != null && !docked && !(hands.Any(h => h.Player && Able(h) && h.Doing == null) && dice.Next(SimStream.Player, (long)spell, 9000) < 0.5f);
             var t = tasks.FirstOrDefault(t => !t.Over && t.Kind == SimKind.Helm);
-            if (wanted && t == null) { Add(SimKind.Helm, helm.Room, helm.X, helm.Y, 0f).Device = helm; }
+            if (wanted && t == null) { Add(SimKind.Helm, helm.Room, helm.X, helm.Y, 0f, what: helm.Id, when: spell * 300.0).Device = helm; }
             else if (!wanted && t != null) { Finish(t, done: true); }
         }
 
         /// <summary>A worn device is mended by the nearest skilled hand with nothing better to do, the reserve's too (vanilla's repair loop: above chores, below posts).</summary>
         private void Passing()
         {
-            foreach (var t in tasks.Where(t => !t.Over && t.Kind == SimKind.Repair && now - t.Born >= KnownAfter && HolderOf(t.Key()) == null).ToList())
+            foreach (var t in tasks.Where(t => !t.Over && t.Kind == SimKind.Repair && now - t.Born >= KnownAfter && HolderOf(t.Key()) == null && !PlayerDoes(t)).ToList())
             {
                 foreach (var h in hands.Where(h => !h.Player && Able(h) && h.Engineering >= 40f && (Current(h) is not SimLease l || l.Class >= WorkClass.Support || l.Task.Kind == SimKind.Reserve)).OrderBy(h => Way(h, t.Room, t.X, t.Y)).ToList())
                 {
@@ -180,7 +181,8 @@ namespace CrewWorkPriorities
                 if (all.Count == 0) { continue; }
                 var urgent = all.Where(t => t.Kind is SimKind.Seal or SimKind.Fire or SimKind.Device or SimKind.Rods || !double.IsInfinity(t.Deadline)).OrderBy(t => t.Deadline).ToList();
                 bool sees = urgent.Count > 0 && dice.Next(SimStream.Player, (long)now, 100 + h.Id) < 0.7f;
-                var pick = sees ? urgent[0] : all[(int)(dice.Next(SimStream.Player, (long)now, 200 + h.Id) * all.Count)];
+                // Each task draws its own lot, so one task more on the list doesn't change which of the others he picks.
+                var pick = sees ? urgent[0] : all.OrderBy(t => dice.Next(SimStream.Player, t.Luck, (int)now * 1000 + 200 + h.Id)).First();
                 var l = new SimLease { Key = pick.Key(), Task = pick, Hand = h, GrantedAt = now };
                 SetOut(l);
                 h.Doing = l;
@@ -188,15 +190,15 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>A player is at it: whoever held it is free (PlayerWatch); a fire takes both.</summary>
-        private void PlayerThere(SimLease l)
+        /// <summary>
+        /// A player is at work on it, and that is enough: nobody is asked, and whoever held it is free (Patients.PlayerHolds; Dispatch.HandsFor takes a
+        /// welding player off the hands a hole gets; vanilla's repair gives a device up to a player). A fire and a patient whose clock runs take both.
+        /// </summary>
+        private bool PlayerDoes(SimTask t)
         {
-            if (l.Task.Kind == SimKind.Fire) { return; }
-            foreach (var other in leases.Where(x => x.Live && x.Task == l.Task).ToList())
-            {
-                Meter.PlayerTook++;
-                End(other, false);
-            }
+            if (t.Kind == SimKind.Fire || (t.Kind == SimKind.Care && !double.IsInfinity(t.Deadline))) { return false; }
+            foreach (var h in hands) { if (h.Player && h.Doing is { State: LeaseState.Working } l && l.Task == t && Able(h)) { return true; } }
+            return false;
         }
     }
 }

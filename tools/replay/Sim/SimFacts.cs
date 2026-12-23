@@ -30,9 +30,11 @@ namespace CrewWorkPriorities
         public readonly Dictionary<string, float[]> Places = new Dictionary<string, float[]>(), Moves = new Dictionary<string, float[]>();
         /// <summary>Fights (enemy vessels in them too), enemy vessels, patients noted, breaches and worn devices per hour at sea; the share of the time at sea in a fight; seconds an hour in a flooding crisis.</summary>
         public float Fights, Vessels, Hurt, Breaches, Wear, FightShare, Crisis;
+        /// <summary>A fight with an enemy vessel: seconds from its start to the last room it breached, and the rooms it breached.</summary>
+        public float VesselSeconds, VesselRooms;
         /// <summary>What one hole lets in per second, in deciles.</summary>
         public float[] Flow = new float[9];
-        /// <summary>Seconds of a fight; seconds until a worn device was whole again.</summary>
+        /// <summary>Seconds of a fight without a vessel; seconds until a worn device was whole again.</summary>
         public SimQuartiles FightSeconds, WearFixed;
         /// <summary>Breaches: holes (median), seconds to the first hand (median), to shut (median and third quartile).</summary>
         public float BreachHoles, BreachHand, BreachShut, BreachShutLate;
@@ -73,7 +75,7 @@ namespace CrewWorkPriorities
                     case "moves": f.Moves[c[1]] = new[] { F(2), F(3), F(4), F(5) }; break;
                     case "job" when !dangers: f.Jobs[(c[1], c[2])] = new SimJobFacts { PerHour = F(3), Walk = Q(4), Held = Q(7), Done = F(10), AtOnce = F(11), Points = F(12) }; break;
                     case "fight": (f.Fights, f.FightSeconds, f.FightShare) = (F(1), Q(2), F(5)); break;
-                    case "vessel": f.Vessels = F(1); break;
+                    case "vessel": (f.Vessels, f.VesselSeconds, f.VesselRooms) = (F(1), F(2), F(3)); break;
                     case "hurt": f.Hurt = F(1); break;
                     case "crisis": f.Crisis = F(1); break;
                     case "flow": f.Flow = c.Skip(1).Select((_, i) => F(i + 1)).ToArray(); break;

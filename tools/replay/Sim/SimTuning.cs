@@ -1,5 +1,6 @@
 // The crew simulator: one set of parameters. Weights are overridden by name, as in the replay runner. The stick and the tenure
-// are constants of LeaseRules, so another value is not put into the rule but told to it through what it reads, exactly:
+// are constants of LeaseRules, so another value is not put into the rule but told to it through what it reads. That is exact but for
+// rounding, and rounding decides only between equal bids, which Stick=0 makes possible (nothing then sets the holder apart):
 //   stick s in place of the rule's r: the holder's bid b becomes b(1+s)/(1+r) (b(1-s)/(1-r) below 0), since the matrix adds r|b|,
 //     and the held lease's worth above its class the same, since HeldWorth multiplies it by 1+r;
 //   tenure T in place of the rule's R: the lease is said to be granted T-R later, since the rules only ask now - granted < R.
@@ -31,6 +32,11 @@ namespace CrewWorkPriorities
         public float ReserveValue = 20f, ReserveSkill = 1f;
         /// <summary>Seconds between two solves at most when nothing moved (BoardFixes solvemax).</summary>
         public float SolveMax = 5f;
+        /// <summary>The first task's number and the step to the next one: they mean nothing, and <see cref="Sham"/> shows that nothing hangs on them.</summary>
+        public int FirstNumber = 1000, NumberStep = 1;
+
+        /// <summary>The present parameters under another name, with other task numbers: must play the very same evenings, or the sets of a comparison aren't dealt the same.</summary>
+        public static SimTuning Sham() => new SimTuning { Name = "sham", FirstNumber = 7001, NumberStep = 3 };
 
         /// <summary>The simulator's own keys, for the help and the errors.</summary>
         public static readonly string[] Keys = { "Stick", "StickWalk", "StickWork", "Tenure", "TenureLife", "TenureShip", "TenureStation", "TenureOther", "Reserve", "ReserveValue", "ReserveSkill", "SolveMax" };
@@ -122,7 +128,10 @@ namespace CrewWorkPriorities
         }
     }
 
-    /// <summary>Chance by seed, stream and count: what one parameter set does never changes what another one is dealt.</summary>
+    /// <summary>
+    /// Chance by seed, stream and count, never by a running number: the count is a second, an arrival's number or a task's <see cref="SimTask.Luck"/>, so one
+    /// task more or less in one parameter set doesn't deal another everything after it anew (Sim.Paired tries it before every comparison).
+    /// </summary>
     internal readonly struct SimDice
     {
         private readonly ulong seed;

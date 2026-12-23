@@ -37,7 +37,11 @@ namespace CrewWorkPriorities
         private readonly int reactor;
         private readonly float[] cond, water, fire, inflow, store = (float[])StoreStart.Clone();
         private double rodsUntil = RodSeconds;
-        private int heavy;
+        private int heavy, swaps;
+        /// <summary>How often each store ran low; when each device was reported; each room's breach: since when, and whether somebody was sent (null: tight).</summary>
+        private readonly int[] lows = new int[StoreStart.Length];
+        private readonly double[] reported;
+        private readonly (double Since, bool Sent)?[] breached;
 
         /// <summary>Takes from a store; false: not enough (then the work goes slowly or not at all).</summary>
         private bool Use(SimStore s, float amount)
@@ -61,9 +65,10 @@ namespace CrewWorkPriorities
                 if (!dead || open.Kind == SimKind.Device) { return; }
                 Finish(open, done: false);
             }
+            else { reported[d.Id] = now; }
             // The clocks of a dead device: the air of the boat (about 1,000 s on 12-22), the batteries (GUESS: 300 s).
             double clock = !dead ? double.PositiveInfinity : d.Kind == "oxygen" ? 1000.0 : d.Kind is "reactor" or "junction" ? 300.0 : double.PositiveInfinity;
-            var t = Add(dead ? SimKind.Device : SimKind.Repair, d.Room, d.X, d.Y, 0f, dead ? 300f : 53f, now + clock);
+            var t = Add(dead ? SimKind.Device : SimKind.Repair, d.Room, d.X, d.Y, 0f, dead ? 300f : 53f, now + clock, what: d.Id);
             t.Device = d;
             if (dead) { Say($"the {d.Kind} in {boat.Rooms[d.Room].Name} is broken"); }
         }
@@ -96,7 +101,7 @@ namespace CrewWorkPriorities
             if (rodsUntil - now <= RodNotice && !tasks.Any(t => !t.Over && t.Kind == SimKind.Rods) && reactor >= 0 && store[(int)SimStore.Rods] >= 1f && !docked)
             {
                 var d = boat.Devices[reactor];
-                Add(SimKind.Rods, d.Room, d.X, d.Y, 8f, 300f, Math.Max(now + 1.0, rodsUntil));
+                Add(SimKind.Rods, d.Room, d.X, d.Y, 8f, 300f, Math.Max(now + 1.0, rodsUntil), when: swaps++);
             }
             if (docked) { rodsUntil = Math.Max(rodsUntil, now + RodSeconds / 2); }
             foreach (var t in tasks)
@@ -112,7 +117,7 @@ namespace CrewWorkPriorities
             {
                 if (store[s] >= StoreLow[s] || tasks.Any(t => !t.Over && t.Store == s)) { continue; }
                 int at = Array.FindIndex(boat.Devices, d => d.Kind == "fabricator") is int f && f >= 0 ? f : 0;
-                var t2 = Add(SimKind.Stock, boat.Devices[at].Room, boat.Devices[at].X, boat.Devices[at].Y, 40f, 30f);
+                var t2 = Add(SimKind.Stock, boat.Devices[at].Room, boat.Devices[at].X, boat.Devices[at].Y, 40f, 30f, what: s, when: lows[s]++);
                 t2.Store = s;
                 Say($"low on {((SimStore)s).ToString().ToLowerInvariant()}");
             }
@@ -126,6 +131,7 @@ namespace CrewWorkPriorities
             Meter.CrewLost++;
             Say($"{h.Name} dies");
             foreach (var l in leases.Where(l => l.Live && l.Hand == h).ToList()) { End(l, false); }
+            Meter.Left(t, now);
             Finish(t, done: false);
         }
 
@@ -203,10 +209,10 @@ namespace CrewWorkPriorities
                 foreach (var h in hands.Where(h => h.Room == r && !h.Dead))
                 {
                     if (h.Doing?.Task != t && Able(h) && boat.Ways.FirstOrDefault(w => w.A == r || w.B == r) is { } way && way.A != way.B) { (h.Room, h.X, h.Y) = (way.A == r ? way.B : way.A, way.X, way.Y); }
-                    if (dice.Next(SimStream.Hit, (long)now, 500 + h.Id) < 0.01f) { Wound(h, 0.5f + 0.4f * dice.Next(SimStream.Wound, (long)now, 500 + h.Id), 0); }
+                    if (dice.Next(SimStream.Hit, (long)now, 500 + h.Id) < 0.01f) { Wound(h, 0.5f + 0.4f * dice.Next(SimStream.Wound, (long)now, 500 + h.Id)); }
                 }
                 // Out of oxygen (GUESS: three minutes in a shut room).
-                if (now - t.Born > 180.0) { fire[r] = 0f; Redraw(); Finish(t, done: false); }
+                if (now - t.Born > 180.0) { fire[r] = 0f; Redraw(); Meter.Left(t, now); Finish(t, done: false); }
             }
         }
     }

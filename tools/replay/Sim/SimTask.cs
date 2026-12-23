@@ -9,10 +9,14 @@ namespace CrewWorkPriorities
     /// <summary>One thing to do.</summary>
     internal sealed class SimTask
     {
-        /// <summary>Its number (the target of its key).</summary>
+        /// <summary>Its number (the target of its key). Nothing is drawn by it: it counts every task before, so it depends on what the crew did.</summary>
         public int Id;
+        /// <summary>What its dice are drawn by: what came up, where and when, whichever set is played (SimRun.Add).</summary>
+        public long Luck;
         /// <summary>Its kind.</summary>
         public SimKind Kind;
+        /// <summary>A hole, a fire, something broken or about to run out, a wound that had a clock when it came up (stopping the bleeding ends the clock, not the kind of work it was).</summary>
+        public bool Urgent;
         /// <summary>The room (index) and place.</summary>
         public int Room;
         public float X, Y;
@@ -23,8 +27,8 @@ namespace CrewWorkPriorities
         public bool Missed;
         /// <summary>It is over: done, lost or gone.</summary>
         public bool Over;
-        /// <summary>Seconds of work left for a hand of middling skill; what it is worth in points.</summary>
-        public float Left, Points;
+        /// <summary>Seconds of work left for a hand of middling skill, and in whole; what it is worth in points.</summary>
+        public float Left, Whole, Points;
         /// <summary>A hole: what is left of it (1: as it was made), its inflow per second when made, its size against a wall section's whole opening.</summary>
         public float Open = 1f, Flow, Size = 1f;
         /// <summary>Hands it can use (a fire).</summary>
@@ -54,8 +58,8 @@ namespace CrewWorkPriorities
             _ => new WorkKey(WorkKind.Job, Id),
         };
 
-        /// <summary>Work put in stays when the hand leaves (a hole half shut, a device half mended); else the next one starts over.</summary>
-        public bool Keeps => Kind is SimKind.Seal or SimKind.Fire or SimKind.Device or SimKind.Repair or SimKind.Rods;
+        /// <summary>Work put in stays when the hand leaves (a hole half shut, a device half mended, a wound half dressed); else the next one starts over (SimRun.Leave).</summary>
+        public bool Keeps => Kind is SimKind.Seal or SimKind.Fire or SimKind.Device or SimKind.Repair or SimKind.Rods or SimKind.Care;
         /// <summary>Someone sits or stands there until told otherwise; it is never "done".</summary>
         public bool Standing => Kind is SimKind.Gun or SimKind.Watch or SimKind.Helm or SimKind.Reserve;
     }
@@ -110,8 +114,6 @@ namespace CrewWorkPriorities
         public float WayLeft, Way;
         /// <summary>Hand-seconds walked and worked for it.</summary>
         public float Walked, Worked;
-        /// <summary>Its number (the dice of its walk).</summary>
-        public int Number;
 
         /// <summary>As the rules read it.</summary>
         public LeaseRow Row() => new LeaseRow(Key, Hand.Id, Class, Hold, State, GrantedAt, LastBeat, Worth);
