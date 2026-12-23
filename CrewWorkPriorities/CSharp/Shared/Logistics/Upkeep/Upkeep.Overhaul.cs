@@ -271,6 +271,9 @@ namespace CrewWorkPriorities
             if (job.Bot == null || bot != job.Bot) { return; }
             job.Bot = null;
             job.Objective = null;
+            // 2.26.0: done or given up, it is due no more (the scan of every 5 s puts it back if it is): the board asks right after this
+            // whether the job is still wanted, and on 12-23 a device at 100 % was given out once more.
+            overhaulDue.Remove(job);
             bool held = overhauls.TryGetValue(bot, out var mine) && mine == job;
             if (held) { overhauls.Remove(bot); }
             var item = job.Item;
