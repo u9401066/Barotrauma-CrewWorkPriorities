@@ -115,15 +115,34 @@ namespace CrewWorkPriorities
                 how = "";
                 return true;
             }
-            if (KitFor(m, item))
-            {
-                if (!m.CanInteractWith(p, 200f)) { how = "手術包要 2 公尺內看得到病人"; return false; }
-                if (NtBridge.KitTool(item.Value, m, p, limb, out string why)) { how = "（手術包）"; return true; }
-                how = why;
-                return false;
-            }
+            return UseKit(m, p, item, limb, out how);
+        }
+
+        /// <summary>The kit's tool on this limb, as the kit's button does it (<see cref="KitFor"/>); false with why. Nobody asks for sight of himself.</summary>
+        private static bool UseKit(Character m, Character p, Identifier item, Limb limb, out string how)
+        {
             how = $"沒有{ItemName(item)}";
+            if (!KitFor(m, item)) { return false; }
+            if (m != p && !m.CanInteractWith(p, 200f)) { how = "手術包要 2 公尺內看得到病人"; return false; }
+            if (NtBridge.KitTool(item.Value, m, p, limb, out string why)) { how = "（手術包）"; return true; }
+            how = why;
             return false;
+        }
+
+        /// <summary>This caregiver has the tool on it now: the item, or a kit that stands in for it (the ward round's shears, 2.26.0).</summary>
+        internal static bool AtHand(Character m, Identifier item) => CarriedUsable(m, item) || KitFor(m, item);
+
+        /// <summary>One use of a tool on a limb outside an operation: the item carried, else the kit's (2.26.0, the ward round's dressings).</summary>
+        internal static bool UseTool(Character m, Character p, Identifier item, LimbType limbType, out string how)
+        {
+            how = "";
+            if (p.AnimController?.GetLimb(limbType) is not Limb limb || limb.IsSevered) { how = $"沒有{LimbName(limbType)}"; return false; }
+            if (m.Inventory?.FindItem(i => i.Prefab.Identifier == item && i.Condition > 0f, recursive: true) is not Item own) { return UseKit(m, p, item, limb, out how); }
+            // Not a rescuer's choice of medicine: the dose checks leave it out, as the blood draw's.
+            DoseLog.OwnUse++;
+            try { own.ApplyTreatment(m, p, limb); }
+            finally { DoseLog.OwnUse--; }
+            return true;
         }
 
         /// <summary>

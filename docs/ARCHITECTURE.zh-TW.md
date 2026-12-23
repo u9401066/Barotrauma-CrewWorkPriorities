@@ -1450,6 +1450,7 @@ flowchart TD
 | 船內同一隻敵人幾個 bot 開槍、人多的房間的射線規則 | `Combat/CloseCombat/CloseCombat.Shooters.cs`（配合 `Lanes`、`Risk`） |
 | 病床、手術（Neurotrauma） | `Medical/Surgery`；資料：`medical.xml` 的 `<Station>`、`<Bed>`；誰送：`Surgery.Needs.cs`（`Decide`）、`Surgery.InPlace.cs`（先就地做什麼）；拖運：`AIObjectiveToBed`、`Surgery.Grip.cs`（照原版拖人的規則抓住病人、艙口、梯子）；開刀：`Surgery.Planner.cs`（做什麼）、`Surgery.Steps.cs`（步驟機）、`Surgery.Operate.cs`（誰做、門檻、接手縫合）、`Surgery.Operating.cs`（用物品、先裝好要裝的東西）、`AIObjectiveOperate`；資料：`<SurgeryRules>`、`<Open>`、`<Operation>`（`<Do loaded>`、`awake`、`elective`）；可以等到平靜時再開的（2.26.0）：`Surgery.Elective.cs`（叫誰、什麼時候取消）、`Surgery.ElectiveGates.cs`（什麼時候） |
 | 只是暫時撐著的傷，照實說出來（2.26.0） | `Medical/Knowledge/MedicalKnowledge.OpenCase.cs`；那台刀還缺什麼：`Surgery.Lacks`（`Surgery.Supply.cs`） |
+| 舊繃帶和石膏（2.26.0） | 規則：`Domain/Medical/DressingRules.cs`；資料：`medical.xml` 的 `<Dressing>`、`<Undress>`（`MedicalKnowledge.Dressings.cs`）；巡房時做：`Medical/Rounds/Rounds.Dressings.cs` |
 | 破洞、維修、反應爐 | `DamageControl` |
 | 放哪根燃料棒（剩的先用、加在舊的旁邊）、把剩棒燒完、拿出來的收好 | `DamageControl/Reactor`：`ReactorFuel.Pick.cs`、`ReactorFuel.Burn.cs`（`WantsToBurn`）、`ReactorFuel.BurnUp.cs`、`ReactorFuel.Stow.cs` |
 | 誰去補哪一間的破洞、去幾個人（房間裡或破洞外的敵人、每間房的名額、延後的壓載艙） | `DamageControl/SealGuard`（`SealGuard.Rules.cs`：純規則；在 `TaskSpawner.FixLeaksValidPostfix` 和 `RepairRules` 執行） |

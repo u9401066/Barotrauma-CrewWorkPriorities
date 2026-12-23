@@ -876,6 +876,8 @@
   <cwp.setting.medical.derivedweight>推定したアイテムの重み</cwp.setting.medical.derivedweight>
   <cwp.setting.medical.verify>治療を検証</cwp.setting.medical.verify>
   <cwp.setting.medical.verify.desc>治療を選ぶ前に、実際の効果と照らし合わせて確認します。</cwp.setting.medical.verify.desc>
+  <cwp.setting.medical.dressings>古い包帯とギプス</cwp.setting.medical.dressings>
+  <cwp.setting.medical.dressings.desc>平穏なときの回診で、不要になった汚れた包帯を外し、傷があれば新しいものに替え、骨折が治ったギプスを外します。どれも着けている間ずっと歩みが遅くなります。骨折を支えているものはそのままです。オフ：2.25.2 と同じ。</cwp.setting.medical.dressings.desc>
   <cwp.setting.medical.caregivers>医療担当の決め方</cwp.setting.medical.caregivers>
   <cwp.setting.outsiderescue.enabled>有効</cwp.setting.outsiderescue.enabled>
   <cwp.setting.outsiderescue.enabled.desc>ボットが、艦の外で倒れている人を救助します。</cwp.setting.outsiderescue.enabled.desc>

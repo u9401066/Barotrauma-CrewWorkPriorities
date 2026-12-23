@@ -876,6 +876,8 @@
   <cwp.setting.medical.derivedweight>Вес определенных предметов</cwp.setting.medical.derivedweight>
   <cwp.setting.medical.verify>Проверять лечение</cwp.setting.medical.verify>
   <cwp.setting.medical.verify.desc>Прежде чем выбрать лечение, проверяется, что оно делает на самом деле.</cwp.setting.medical.verify.desc>
+  <cwp.setting.medical.dressings>Старые повязки и гипс</cwp.setting.medical.dressings>
+  <cwp.setting.medical.dressings.desc>На обходе в спокойное время ненужную грязную повязку снимают, повязку на ране меняют, гипс с зажившей конечности снимают: из-за них человек всё время ходит медленнее. То, что держит сломанные кости, остаётся. Выкл.: как в 2.25.2.</cwp.setting.medical.dressings.desc>
   <cwp.setting.medical.caregivers>Кто считается медиком</cwp.setting.medical.caregivers>
   <cwp.setting.outsiderescue.enabled>Включено</cwp.setting.outsiderescue.enabled>
   <cwp.setting.outsiderescue.enabled.desc>Боты спасают тех, кто без сознания снаружи подлодки.</cwp.setting.outsiderescue.enabled.desc>

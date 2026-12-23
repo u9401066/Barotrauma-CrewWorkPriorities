@@ -3,10 +3,13 @@
 <infotexts language="Japanese" nowhitespace="true">
   <cwpline.surgery.cutinarrest>心肺蘇生を続けて、止めないで！今から[patient]のドレナージをします。心臓を再び動かすにはこれしかありません。</cwpline.surgery.cutinarrest>
   <cwpline.surgery.cutinarrest.breath>心肺蘇生を続けて、止めないで！今から[patient]のドレナージをします。呼吸を戻すにはこれしかありません。</cwpline.surgery.cutinarrest.breath>
-  <!-- 2.26.0: operations that can wait (Surgery.Elective.cs). [what] is the affliction's game name, [items] what is missing, [room] where the bed is. -->
+  <!-- 2.26.0: operations that can wait (Surgery.Elective.cs) and old dressings on the ward round (Rounds.Dressings.cs). [what] is the affliction's game name, [items] what is missing, [room] where the bed is. -->
   <cwpline.care.elective.call>[patient]、今は落ち着いています。[room]に来てください。[what]を治しましょう。</cwpline.care.elective.call>
   <cwpline.care.elective.off>[patient]の手術は後回しにします。急用が入りました。落ち着いたらやりましょう。</cwpline.care.elective.off>
   <cwpline.care.elective.player>[player]、[what]は放っておいても治りません。手術が必要です。急ぎではないので、受ける気になったら[room]のベッドのそばへ来てください。</cwpline.care.elective.player>
   <cwpline.care.elective.short>[player]、[what]は放っておいても治りません。手術が必要ですが、[items]が足りません。そろったら知らせます。</cwpline.care.elective.short>
   <cwpline.care.elective.nobody>[player]、[what]は放っておいても治りません。手術が必要ですが、できる人が乗っていません。次の港で執刀できる医者を探しましょう。</cwpline.care.elective.nobody>
+  <cwpline.care.dressing.cast>[patient]、骨はもうくっついています。ギプスを外しますね。</cwpline.care.dressing.cast>
+  <cwpline.care.dressing.off>[patient]、もう治っていますね。この古い包帯は外します。</cwpline.care.dressing.off>
+  <cwpline.care.dressing.fresh>[patient]、包帯が汚れています。きれいなものに替えますね。</cwpline.care.dressing.fresh>
 </infotexts>

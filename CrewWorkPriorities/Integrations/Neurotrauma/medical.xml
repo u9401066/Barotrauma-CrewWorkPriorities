@@ -222,6 +222,19 @@
            forbids="plastercast,tourniqueted" strict="true" effect="100" kit="false" note="會連石膏、止血帶一起剪掉；醫療 10 檢定失敗會割傷" />
     <Treat item="divingknife" affliction="bandageddirty" ifany="infectedwound,lacerations,gunshotwound,bitewounds,explosiondamage,burn,foreignbody"
            forbids="tourniqueted" strict="true" effect="50" kit="false" note="會連止血帶一起割掉；醫療 30 檢定失敗會割傷" />
+    <!-- 舊敷料（2.26.0，<Medical dressings>，巡房時；依反編譯的 Neurotrauma CS 2.1.1 核對：NTAfflictionsToAdd.cs 的 bandaged、bandageddirty、
+         plastercast，NTItemsData.cs 的 traumashears、divingknife）：每個有繃帶的部位（乾淨的、髒的都算）走路慢 10%，腿上的石膏慢 20%，
+         兩者都不會自己掉：打完仗的船員就這樣永遠慢下去。底下沒有要它的東西就拆；底下有傷口的換一條乾淨的。
+         撐著肋骨、頸椎、脫臼、還沒好的骨折的不拆：撐著什麼從上面 <Treat> 的 given、requires 讀，不另外寫。
+         髒繃帶照樣撐得住肋骨和頸椎，那個部位沒有傷口時也不會造成感染，所以只是撐著的不換（換了只是多用一條繃帶）。
+         from：到這個強度才算舊（沒寫：不算舊，只是可以一起拆）；under：那個部位有這些（1 以上）就還要它；fresh：換新後的狀態。 -->
+    <Dressing affliction="bandageddirty" from="10" under="infectedwound,lacerations,gunshotwound,bitewounds,explosiondamage,burn,foreignbody,bleeding,arterialcut,fracturedextremity" fresh="bandaged" />
+    <Dressing affliction="bandaged" under="infectedwound,lacerations,gunshotwound,bitewounds,explosiondamage,burn,foreignbody,bleeding,arterialcut,fracturedextremity" />
+    <Dressing affliction="plastercast" from="1" under="fracturedextremity,dislocation" />
+    <!-- 拆的工具：一剪就是那個部位全部（止血帶沒有寫在上面，所以有止血帶的部位不剪）。技能檢定是機率，失敗會出血 +15、割傷 +10，所以技能夠的人才拆。
+         手術包有創傷剪的按鈕，帶著手術包也算。 -->
+    <Undress item="traumashears" takes="bandaged,bandageddirty,tourniqueted,plastercast" skill="10" />
+    <Undress item="divingknife" takes="bandaged,bandageddirty,tourniqueted" skill="30" />
     <!-- 噴霧器宣告能治傷口感染（45），但要先裝消毒水 antiseptic 才有作用（NTItemsData.cs antisepticspray：空的只會讓自己冷卻 2 秒），bot 不會裝；
          清腹腔時裝的是食鹽水。from="999"：這個宣告不算（2.20.5：開完刀身上只有噴霧器的醫官會對著感染的傷口空噴）。 -->
     <Treat item="antisepticspray" affliction="infectedwound" from="999" effect="1" kit="false" note="要先裝消毒水才有用，bot 不裝；感染用藥膏或抗生素膠" />

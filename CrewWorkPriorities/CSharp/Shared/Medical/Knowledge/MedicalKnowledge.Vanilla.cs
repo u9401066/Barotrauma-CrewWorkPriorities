@@ -57,6 +57,7 @@ namespace CrewWorkPriorities
                 Salvage = r.Bool("salvage", true);
                 SalvageMax = r.Float("salvagemax", 300f, 0f, 100000f);
                 SalvageWait = r.Float("salvagewait", 300f, 0f, 3600f);
+                LoadDressings(r);
                 LoadLearning(r);
                 LoadDerivation(r);
                 Verify = r.Bool("verify", true); // 2.21.1 醫療 hotfix

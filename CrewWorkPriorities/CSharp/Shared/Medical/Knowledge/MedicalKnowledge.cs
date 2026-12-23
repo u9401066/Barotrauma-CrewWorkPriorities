@@ -189,6 +189,7 @@ namespace CrewWorkPriorities
             producers.Clear();
             ResetSalvage();
             ResetBeds();
+            ResetDressings();
             devices.Clear();
             ResetDerived();
             ResetBans();

@@ -876,6 +876,8 @@
   <cwp.setting.medical.derivedweight>推断物品的权重</cwp.setting.medical.derivedweight>
   <cwp.setting.medical.verify>验证疗效</cwp.setting.medical.verify>
   <cwp.setting.medical.verify.desc>选用前先验证治疗真的有效。</cwp.setting.medical.verify.desc>
+  <cwp.setting.medical.dressings>拆旧绷带和石膏</cwp.setting.medical.dressings>
+  <cwp.setting.medical.dressings.desc>平静时巡房顺便做：没有用的脏绷带拆掉、底下有伤口的换新、骨折好了的石膏拆掉；它们会让人一直走得比较慢。撑着骨折的不动。关：照 2.25.2。</cwp.setting.medical.dressings.desc>
   <cwp.setting.medical.caregivers>谁当医护</cwp.setting.medical.caregivers>
   <cwp.setting.outsiderescue.enabled>启用</cwp.setting.outsiderescue.enabled>
   <cwp.setting.outsiderescue.enabled.desc>bot 去船外救倒下的人。</cwp.setting.outsiderescue.enabled.desc>

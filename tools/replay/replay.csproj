@@ -20,7 +20,7 @@
     <TieredCompilationQuickJitForLoops>false</TieredCompilationQuickJitForLoops>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Runner.cs;Fight.cs;Fight.Loop.cs;Sim\*.cs" />
+    <Compile Include="Runner.cs;Fight.cs;Fight.Loop.cs;Dressings.cs;Sim\*.cs" />
     <Compile Include="..\..\CrewWorkPriorities\CSharp\Shared\Domain\**\*.cs" />
   </ItemGroup>
 </Project>

@@ -376,7 +376,8 @@ flowchart TD
   (10 and 30) as a chance, and failing cuts the patient (bleeding +15, lacerations +10).
 - **Every Neurotrauma bandage gets dirty:** `bandaged` wears off (0.1 a second or faster) and turns into `bandageddirty`,
   which grows again; a dirty bandage still counts as a bandage for a fracture, a dislocation and the ribs. Only above 10,
-  and only where there's a wound or an infection, does it make the infection worse.
+  and only where there's a wound or an infection, does it make the infection worse. Each bandaged limb, clean or dirty,
+  makes its wearer walk 10 % slower and a cast on a leg 20 % (multiplied; `slowdown` shows the sum), and neither ever comes off by itself.
 - **The limb of a limb affliction is the first limb of that limb health:** `GetAfflictionLimb` walks `Limbs` in ID order,
   so an affliction on a leg comes back as the thigh (`LeftThigh`, ID 6, before `LeftLeg`, ID 7); an arm's comes back as
   the arm. Name limbs as Neurotrauma does (`HF.NormalizeLimbType`) when logging or comparing.

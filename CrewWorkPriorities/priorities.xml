@@ -4083,8 +4083,13 @@
        2.21.1 醫療 hotfix：verify="true"：物品自己宣告能治、但它自己的效果不降那個病症的（例如 DSW 急救包對縫合後的傷口），bot 不用；
          效果只作用在使用的人自己身上的（例如 UNSC Hemostatic Foam），只用在自己身上，不拿去治別人、也不說缺它。
          Neurotrauma 程式處理的物品照宣告用；medical.xml 寫了同一個物品、同一個病症的 <Treat> 時以那一行為準。cwp_medical 的「宣告不實」列出全部。
-         false：照 2.21.0（只停用這一局學到沒效的）。 -->
-  <Medical enabled="true" safeblood="true" leftovers="true" kit="2" craft="true" steps="true" chains="true" salvage="true" salvagemax="300" salvagewait="300" learn="true" foreignweight="0.6" settle="8" derive="true" derivedweight="0.5" caregivers="profile" verify="true" />
+         false：照 2.21.0（只停用這一局學到沒效的）。
+       2.26.0：dressings="true"：醫官巡房時順便處理舊敷料（要平靜；自己身上的也看）。Neurotrauma 裡每個包著繃帶的部位走路慢 10%（髒的也是）、
+         腿上的石膏慢 20%，而且永遠不會自己掉：打過幾場仗的船員就這樣一直慢下去。髒繃帶底下沒有傷口、感染、骨折就拆掉；底下有的換一條乾淨的
+         （醫官身上有、而且船上的比船員人數多才換，每個人至少留一條）；骨折好了的石膏拆掉。撐著肋骨、頸椎、脫臼的最後一條不拆，髒的也不換（一樣撐得住）；
+         還沒好的骨折的石膏、有止血帶的部位都不動。用身上的手術包、創傷剪（醫療 10 以上）或潛水刀（醫療 30 以上，拆不了石膏）；技能不夠會割傷人，所以不做。
+         玩家也算（會跟你說一聲），乘客不算。主控台「[CWP 巡房] … 整理舊敷料：…」。false：照 2.25.2（只有底下有傷口時，急救才換）。 -->
+  <Medical enabled="true" safeblood="true" leftovers="true" kit="2" craft="true" steps="true" chains="true" salvage="true" salvagemax="300" salvagewait="300" learn="true" foreignweight="0.6" settle="8" derive="true" derivedweight="0.5" caregivers="profile" verify="true" dressings="true" />
   <!-- 海上血庫（只有裝了 Neurotrauma 時有作用；沒裝時什麼都不做，原版不變）。Neurotrauma 底下船上做不出任何血袋，
        唯一能一直補血的方法是用空血袋（emptybloodpack）抽船員的血。cwp_status、cwp_medical、cwp_ready 都有「血庫」一行。
        捐血者保護（不管 enabled，玩家自己抽的也算）：抽血後 cooldown 秒內（預設 600），只要失血 ≤ 35、沒有出血、
