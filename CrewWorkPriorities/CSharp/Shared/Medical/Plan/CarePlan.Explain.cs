@@ -46,6 +46,7 @@ namespace CrewWorkPriorities
             TreatBar.Unaware => "不知道有人受傷",
             TreatBar.BackOff => "剛才拿了沒去",
             TreatBar.Gate => "身上和拿得到的地方沒有能用的",
+            TreatBar.Watching => "傷口在觀察，先不用藥",
             TreatBar.Station => "哨站的規則不讓去",
             TreatBar.NotCaregiver => "不是照護者",
             TreatBar.Passenger => "乘客規則",
@@ -237,13 +238,13 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A reason's kind for the round's tally: its words up to the first "（" after the source word; for a missing remedy the
-        /// source word alone (its words carry the affliction's strength, which moves).
+        /// source word alone (its words carry the affliction's strength, which moves), for one that waits the affliction's name.
         /// </summary>
         private static string ReasonKind(string why, CareBlock block)
         {
             if (block == CareBlock.Missing) { return SourceWord(block); }
-            int cut = why.IndexOf('（');
-            return cut > 0 ? why.Substring(0, cut) : why;
+            int arrow = why.IndexOf(" → ", StringComparison.Ordinal), cut = why.IndexOf('（');
+            return arrow > 0 ? RescueGate.NoteKey(why.Substring(0, arrow)).TrimEnd() : cut > 0 ? why.Substring(0, cut) : why;
         }
 
         /// <summary>
@@ -255,7 +256,7 @@ namespace CrewWorkPriorities
         private static CareBlock BlockOf(string reason)
         {
             if (string.Equals(reason, BarWords(TreatBar.Unaware), StringComparison.Ordinal)) { return CareBlock.Unaware; }
-            if (string.Equals(reason, BarWords(TreatBar.Station), StringComparison.Ordinal)) { return CareBlock.Held; }
+            if (string.Equals(reason, BarWords(TreatBar.Station), StringComparison.Ordinal) || string.Equals(reason, BarWords(TreatBar.Watching), StringComparison.Ordinal)) { return CareBlock.Held; }
             return CareBlock.Board;
         }
 
@@ -331,11 +332,11 @@ namespace CrewWorkPriorities
                 }
             }
             words = plan.MissingWhy;
-            // 2.22.8 missingnow (FIXPLAN-1218 8M-9): what it names is aboard and only waits (given, a temporary measure on, too
-            // early) and no life-saver is missing: not 「缺藥」; the surgery's own reason when it has one, else the board's.
+            // 2.22.8 missingnow (FIXPLAN-1218 8M-9): what it names is aboard and only waits, and no life-saver is missing: not 「缺藥」;
+            // the surgery's own reason, else (2.26.0) those words: the board only knew "nothing usable" (12-22, ribs with their dressing on).
             if (Fixes.CareMissingNow.On && plan.MissingAboard && plan.Missing.Count == 0)
             {
-                words = Surgery.LastOpNote(plan.Patient);
+                words = Surgery.LastOpNote(plan.Patient) ?? plan.MissingWhy;
                 return false;
             }
             return true;
@@ -354,7 +355,7 @@ namespace CrewWorkPriorities
                 if (plan.DeferredSaid.Add(d.Affliction)) { SayDeferred(plan, d.Then, d.Surgical); }
             }
             bool waiting = plan.Why != null && plan.Block != CareBlock.Player && (double.IsNaN(plan.NoHolderSince) || now - plan.NoHolderSince < ReasonAfter);
-            bool changed = plan.Next != plan.SaidNext || !string.Equals(plan.Why, plan.SaidWhy, StringComparison.Ordinal);
+            bool changed = plan.Next != plan.SaidNext || (!string.Equals(plan.Why, plan.SaidWhy, StringComparison.Ordinal) && RescueGate.NoteKey(plan.Why) != RescueGate.NoteKey(plan.SaidWhy));
             if (changed && !waiting && now - plan.SaidAt >= LineGap && plan.Next != null)
             {
                 plan.SaidNext = plan.Next;

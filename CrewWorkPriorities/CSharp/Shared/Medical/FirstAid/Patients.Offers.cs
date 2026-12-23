@@ -32,23 +32,39 @@ namespace CrewWorkPriorities
         /// 2.22.9 (§3.8, D-9.10): advisory too while the patient is being operated on, so Treat and Operate never compete
         /// (recheck 3, r3b-1: only while someone is at work on it, Surgery.AtWork; an incision left alone keeps its Treat). 2.22.10.2
         /// C0 (SPEC K2.5): asked through Surgery.HandsOn, which K2 narrows to the hands at the patient (fetching tools doesn't count).
+        /// 2.26.0: and while all their wounds are only being watched (<see cref="OnlyWatched"/>).
         /// </summary>
         internal static bool BoardOffer(Character p, out WorkOffer offer)
         {
             if (!TreatOffer(p, out offer)) { return false; }
-            if (PlayerHolds(p, out _) || Surgery.HandsOn(p)) { offer = Advisory(offer); }
+            if (PlayerHolds(p, out _) || Surgery.HandsOn(p) || OnlyWatched(p)) { offer = Advisory(offer); }
             return true;
         }
+
+        /// <summary>
+        /// 2.26.0: nothing for a bot to do at this patient: every wound is being watched (<see cref="Watch"/>) and nothing else asks
+        /// for a hand (no life at stake, no serious sign, no hold to renew, no "treat everyone" after a battle, no player's call
+        /// for them, no incision to close). Their Treat task is then no work left undone: advisory, with the watch as its stated
+        /// reason (<see cref="PublishTreat"/>). A medic under a player's order treats them all the same (it watches nothing).
+        /// </summary>
+        internal static bool OnlyWatched(Character p) =>
+            Watch.WatchOnly(p) && !LifeAtStake(p) && !Triage.Serious(p) && !Triage.WearingOff(p) && !PostBattle.RaisesCare(p) && !Awareness.Asked(p) &&
+            Surgery.OpOf(p) is not { Open: true };
 
         /// <summary>The same offer, read-only on the board (WorkOffer.Advisory).</summary>
         private static WorkOffer Advisory(in WorkOffer o) =>
             new WorkOffer(o.Key, o.Label, o.Source, o.Value, o.Clock, o.SiteHull, o.Class, o.Needs, o.Continuity, o.PinnedTo, o.MaxHands, o.Ttl,
                 o.Hard, o.Floor, advisory: true, stake: o.Stake);
 
-        /// <summary>Publishes one Treat task and remembers it (the owner's queue, CareOffer, the smoke checks).</summary>
+        /// <summary>
+        /// Publishes one Treat task and remembers it (the owner's queue, CareOffer, the smoke checks). 2.26.0: one that only waits
+        /// for wounds to heal carries that as its reason, so the board says "先不用藥" and not "nobody does it".
+        /// </summary>
         internal static void PublishTreat(Character p, in WorkOffer offer)
         {
             WorkFeed.Publish(offer);
+            bool waits = offer.Advisory && Leases.Holder(offer.Key) == null && OnlyWatched(p);
+            WorkFeed.Block(offer.Key, waits ? CarePlan.BarWords(TreatBar.Watching) : null, WhyId.Rule);
             careOffers[p.ID] = (p, offer);
         }
 

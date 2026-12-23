@@ -102,6 +102,16 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// <see cref="NeedsCare(Character)"/> as of this instant (2.26.0): the kept answer may be from before the wound just dealt,
+        /// and whoever says that nobody's life is at stake (Patients.IsUrgent) has to know that wound.
+        /// </summary>
+        internal static bool NeedsCareNow(Character c)
+        {
+            if (c != null && cared.TryGetValue(c, out var known) && known.At != GameClock.Now) { cared.Remove(c); }
+            return NeedsCare(c);
+        }
+
+        /// <summary>
         /// For the reserve of last doses: everything there (<paramref name="limb"/>; null: the whole patient) the item would
         /// treat is on the watch list and minor by its trend (<see cref="Watch.MinorNow"/>: below the level where it turns
         /// harmful, not rising or getting there soon, no unless, not stalled). Nothing it treats there: not minor (it is

@@ -252,9 +252,21 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// All the patient needs is being watched: something is, and nothing else needs care (MedicalKnowledge.NeedsCare
-        /// leaves out what is watched). The medic doesn't stand by for them, and a rescue of them is done.
+        /// leaves out what is watched). The medic doesn't stand by for them, a rescue of them is done, and (2.26.0) their
+        /// vitality alone is no life in danger (Patients.IsUrgent).
         /// </summary>
-        internal static bool WatchOnly(Character patient) => Any(patient) && !MedicalKnowledge.NeedsCare(patient);
+        internal static bool WatchOnly(Character patient) => On && (Any(patient) || LooksOver(patient)) && !MedicalKnowledge.NeedsCare(patient);
+
+        /// <summary>
+        /// Nothing watched yet: a wound of this very second isn't sampled, so it is looked at now (<see cref="TrackOf"/>), or a
+        /// fresh scratch would be a life in danger until the next sampling. True: something is watched now.
+        /// </summary>
+        private static bool LooksOver(Character patient)
+        {
+            if (patient?.CharacterHealth == null || !MedicalKnowledge.HasWatchRows) { return false; }
+            foreach (var a in patient.CharacterHealth.GetAllAfflictions()) { TrackOf(patient, a); }
+            return Any(patient);
+        }
 
         /// <summary>A watch on the patient turned to "treat" at or after <paramref name="since"/>.</summary>
         internal static bool EndedAfter(Character patient, double since) => patient != null && ended.TryGetValue(patient, out double at) && at >= since;
