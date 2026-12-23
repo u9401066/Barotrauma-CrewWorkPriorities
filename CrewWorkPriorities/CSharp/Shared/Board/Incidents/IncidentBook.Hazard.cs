@@ -19,8 +19,10 @@ namespace CrewWorkPriorities
         private static int[] begun => Mine.begun;
         /// <summary>Runs contained this round (once per run), by kind.</summary>
         private static int[] contained => Mine.contained;
-        /// <summary>Runs ever unstaffed this round (once per run), by kind.</summary>
+        /// <summary>Runs ever unstaffed this round without a declared reason (once per run), by kind.</summary>
         private static int[] unstaffed => Mine.unstaffed;
+        /// <summary>2.26.0: runs unstaffed this round for a declared reason only (once per run), by kind.</summary>
+        private static int[] waited => Mine.waited;
 
         /// <summary>
         /// 2.22.4 (§3.4): a breach or fire feed reports one hull's signals this tick: a run begins when it is present and none
@@ -64,7 +66,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The round's counts of one change: contained (it reached Contained, or it went with the hull's outer gaps closed or
-        /// its fire out by someone else's hand) and unstaffed, each once per run.
+        /// its fire out by someone else's hand) and unstaffed, each once per run. 2.26.0: one the crew left alone for a declared
+        /// reason ("只影響浮力，先處理別的") waited, until nobody is on it without one.
         /// </summary>
         private static void Counted(Run run, IncidentEvent? ev, IncidentState to, bool truthContained)
         {
@@ -73,11 +76,17 @@ namespace CrewWorkPriorities
                 run.Contained = true;
                 contained[(int)run.Kind]++;
             }
-            if (!run.Unstaffed && to == IncidentState.Unstaffed)
+            if (to != IncidentState.Unstaffed || run.Unstaffed) { return; }
+            if (run.Deferred != null)
             {
-                run.Unstaffed = true;
-                unstaffed[(int)run.Kind]++;
+                if (!run.Waited) { waited[(int)run.Kind]++; }
+                run.Waited = true;
+                return;
             }
+            if (run.Waited) { waited[(int)run.Kind]--; }
+            run.Waited = false;
+            run.Unstaffed = true;
+            unstaffed[(int)run.Kind]++;
         }
 
         /// <summary>2.22.4: the declared reason nobody is sent to this incident as its feed last reported it (null: none, or no such incident).</summary>
@@ -118,9 +127,9 @@ namespace CrewWorkPriorities
             return n;
         }
 
-        /// <summary>2.22.4: this round's runs of a kind: begun, contained, ever unstaffed (the round line).</summary>
-        public static (int Begun, int Contained, int Unstaffed) Counts(IncidentKind kind) =>
-            kind == IncidentKind.EnemyVessel ? (0, 0, 0) : (begun[(int)kind], contained[(int)kind], unstaffed[(int)kind]);
+        /// <summary>2.22.4: this round's runs of a kind: begun, contained, ever unstaffed, and left waiting for a declared reason (the round line).</summary>
+        public static (int Begun, int Contained, int Unstaffed, int Waited) Counts(IncidentKind kind) =>
+            kind == IncidentKind.EnemyVessel ? (0, 0, 0, 0) : (begun[(int)kind], contained[(int)kind], unstaffed[(int)kind], waited[(int)kind]);
 
         /// <summary>2.22.4: the hazard counts and their tracked machines' round counts start again.</summary>
         private static void ForgetHazards()
@@ -128,6 +137,7 @@ namespace CrewWorkPriorities
             Array.Clear(begun, 0, begun.Length);
             Array.Clear(contained, 0, contained.Length);
             Array.Clear(unstaffed, 0, unstaffed.Length);
+            Array.Clear(waited, 0, waited.Length);
         }
 
         /// <summary>

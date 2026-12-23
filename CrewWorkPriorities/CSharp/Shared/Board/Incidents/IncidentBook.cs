@@ -43,8 +43,10 @@ namespace CrewWorkPriorities
             public string Who = "";
             /// <summary>2.22.4: it was contained (reached Contained, or the hazard went with nobody's run on it).</summary>
             public bool Contained;
-            /// <summary>2.22.4: it was ever unstaffed.</summary>
+            /// <summary>2.22.4: it was ever unstaffed (2.26.0: without a declared reason).</summary>
             public bool Unstaffed;
+            /// <summary>2.26.0: it was unstaffed for a declared reason only, so far (<see cref="Deferred"/>).</summary>
+            public bool Waited;
             /// <summary>2.22.4: its "nobody can get to it" line was said (once per run).</summary>
             public bool Said;
             /// <summary>
@@ -224,8 +226,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Tracked<IncidentState, IncidentEvent> MachineOf(IncidentKind kind) => kind switch
         {
-            IncidentKind.Breach => breach ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.Breach(), "事故") { KeyLines = true, KeyStep = HazardKeyStep, Check = BreachCheck, Excused = BreachExcused },
-            IncidentKind.Fire => fire ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.Fire(), "事故") { KeyLines = true, KeyStep = HazardKeyStep, Check = FireCheck, Excused = FireExcused },
+            IncidentKind.Breach => breach ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.Breach(), "事故") { KeyLines = true, KeyStep = HazardKeyStep, Check = BreachCheck, Excused = BreachExcused, TimeoutWhy = key => Deferred(IncidentKind.Breach, key) },
+            IncidentKind.Fire => fire ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.Fire(), "事故") { KeyLines = true, KeyStep = HazardKeyStep, Check = FireCheck, Excused = FireExcused, TimeoutWhy = key => Deferred(IncidentKind.Fire, key) },
             IncidentKind.Casualty => casualty ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.Casualty(), "事故") { KeyLines = true, KeyStep = HazardKeyStep, Excused = CasualtyExcused },
             _ => enemy ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.EnemyVessel(Fixes.SalvageTime.Value), "事故") { KeyLines = true },
         };

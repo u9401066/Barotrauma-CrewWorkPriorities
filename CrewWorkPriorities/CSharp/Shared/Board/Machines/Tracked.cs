@@ -6,6 +6,7 @@
 // 2.22.4 review (machines-2, incidents-3): Excused, a run its owner declared a reason for (a hazard nobody is sent to on
 // purpose) is not raised by I2; the spec and the machine checker are unchanged. (experience-5) KeyStep: which changes of a
 // KeyLines machine stay key lines (the rest Board detail), at most KeyCap a run and the first of a same-second chain only.
+// 2.26.0: TimeoutWhy, that same declared reason in the line of the timeout it explains.
 using System;
 using System.Collections.Generic;
 
@@ -121,6 +122,12 @@ namespace CrewWorkPriorities
         public Func<int, bool> Excused { get; init; }
 
         /// <summary>
+        /// 2.26.0: why this key's run was let run into its timeout (null or empty: no reason, "逾時" alone): it stands in the line
+        /// ("逾時：只影響浮力，先處理別的"), and a wait on purpose is detail, not a key line.
+        /// </summary>
+        public Func<int, string> TimeoutWhy { get; init; }
+
+        /// <summary>
         /// 2.22.4 K2: no journal line of its own (the lease mirror: the lease's own journal already says every write, so
         /// the mirror would only say it twice). Violations and illegal writes are still reported.
         /// </summary>
@@ -184,8 +191,9 @@ namespace CrewWorkPriorities
             if (!Silent)
             {
                 if (!timedOut && whyOf != null) { why = whyOf(next); }
-                string cause = timedOut ? "逾時" : string.IsNullOrEmpty(why) ? ev?.ToString() ?? "" : why;
-                Journal.Note(tag, $"{Spec.Name} {e.Who}：{Spec.Words(e.Run.State)} → {Spec.Words(next)}（{cause}）", IsKey(ref e, next, now));
+                string meant = timedOut ? TimeoutWhy?.Invoke(key) ?? "" : "";
+                string cause = meant.Length > 0 ? $"逾時：{meant}" : timedOut ? "逾時" : string.IsNullOrEmpty(why) ? ev?.ToString() ?? "" : why;
+                Journal.Note(tag, $"{Spec.Name} {e.Who}：{Spec.Words(e.Run.State)} → {Spec.Words(next)}（{cause}）", meant.Length == 0 && IsKey(ref e, next, now));
             }
             e.ChangedAt = now;
             if (Check != null)

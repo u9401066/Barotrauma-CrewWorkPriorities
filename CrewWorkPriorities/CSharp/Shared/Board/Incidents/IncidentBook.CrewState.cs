@@ -17,6 +17,7 @@ namespace CrewWorkPriorities
             public readonly int[] begun = new int[KindCount];
             public readonly int[] contained = new int[KindCount];
             public readonly int[] unstaffed = new int[KindCount];
+            public readonly int[] waited = new int[KindCount];
             public readonly Dictionary<(IncidentKind, int), Run> runs = new Dictionary<(IncidentKind, int), Run>();
             public long tick;
         }
