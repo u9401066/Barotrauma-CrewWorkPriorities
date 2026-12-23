@@ -119,8 +119,10 @@ namespace CrewWorkPriorities
                 var list = Candidates(item, bot, place, origin, ignored, null);
                 if (list.Count == 0)
                 {
+                    // 2.26.0: there is room, others are bringing something for all of it: said so, and never a fact for the shared memory.
+                    if (spokenFor > 0) { why = PromisedWhy; }
                     // 2.22.7 review (experience-6): the cause only with <StockFixes noplace> (off: no search, no counts).
-                    var cause = Fixes.StockNoPlace.On ? CauseOf(item, bot, place) : NoPlaceCause.None;
+                    var cause = !Fixes.StockNoPlace.On ? NoPlaceCause.None : spokenFor > 0 ? NoPlaceCause.Other : CauseOf(item, bot, place);
                     if (p == 0) { first = cause; } else { second = cause; }
                     why ??= NoPlace(item, place, cause, bot);
                     continue;
@@ -163,11 +165,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Every cabinet of <paramref name="place"/> that would take <paramref name="item"/> now, ranked. <paramref name="at"/>:
-        /// pretend the item lies there (no room needed in it; the smoke check); otherwise the cabinet it lies in counts so.
+        /// pretend the item lies there (no room needed in it; the smoke check); otherwise the cabinet it lies in counts so. 2.26.0: a
+        /// cabinet whose places others are already bringing something for is left out (<see cref="Leaves"/>, <see cref="spokenFor"/>).
         /// </summary>
         private static List<Candidate> Candidates(Item item, Character bot, HomePlace place, HomePlace origin, List<Item> ignored, Box at)
         {
             var result = new List<Candidate>();
+            spokenFor = 0;
+            SeeArrivals(GameClock.Now);
             var kind = KindOf(item.Prefab);
             var plan = PlanFor(place, kind, item);
             var zone = plan.Zone;
@@ -195,6 +200,7 @@ namespace CrewWorkPriorities
                     bool inside = item.Container == refiller;
                     if (c?.Inventory == null || !c.ShouldBeContained(item, out _) || (!inside && !c.Inventory.CanBePut(item))) { continue; }
                     var box = boxes.TryGetValue(refiller, out var b) ? b : new Box { Item = refiller, Container = c, Zone = Zone.None, Place = place, Why = battery ? "充電" : "充氣" };
+                    if (!inside && !Leaves(box, item, bot)) { spokenFor++; continue; }
                     result.Add(new Candidate { Box = box, Tier = -1, Label = 2, Distance = Stretch(box), Legacy = 80f * LegacyDistance(bot, refiller) });
                 }
             }
@@ -219,6 +225,7 @@ namespace CrewWorkPriorities
                 if (crate && !inside && Fixes.CleanupCrates.On && box.Item.HasTag(Tags.AllowCleanup)) { crate = false; }
                 if (label < 0 && !crate) { continue; }
                 if (!Searchable(box.Item, bot, item, ignored, origin, place) || Unreachable(bot, box.Item)) { continue; }
+                if (!inside && !Leaves(box, item, bot)) { spokenFor++; continue; }
                 if (crate)
                 {
                     result.Add(new Candidate { Box = box, Tier = 6, Same = same, Distance = Stretch(box), Legacy = 0.05f * LegacyDistance(bot, box.Item) });

@@ -219,6 +219,13 @@ namespace CrewWorkPriorities
                 var target = Storage.HomeFor(item, character);
                 if (target == null)
                 {
+                    if (Storage.RoomPromised(item))
+                    {
+                        // 2.26.0: others are bringing something for every place left: a moment, not ten minutes, and nothing to say.
+                        if (state.Ignored.Count > 64) { state.Ignored.Clear(); }
+                        state.Ignored[item] = now + Storage.PromisedWait;
+                        continue;
+                    }
                     if (shared)
                     {
                         // The place's cause is in the memory (until a put or room); the bot's own (locked, no way) waits here.

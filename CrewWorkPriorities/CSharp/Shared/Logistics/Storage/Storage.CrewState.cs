@@ -29,6 +29,10 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Item, double> handedBack = new Dictionary<Item, double>();
             public readonly List<Item> coldBoxes = new List<Item>();
             public readonly HashSet<Item> coldSaid = new HashSet<Item>();
+            public readonly Dictionary<Item, List<Arrival>> arrivals = new Dictionary<Item, List<Arrival>>();
+            public double arrivalsNext = double.NegativeInfinity;
+            public readonly Dictionary<Item, (Item Locker, double Until)> keptSlots = new Dictionary<Item, (Item, double)>();
+            public int spokenFor;
             public bool coldJoined;
             public GatherFind gathering;
             public readonly HashSet<Item> saidThisStay = new HashSet<Item>();

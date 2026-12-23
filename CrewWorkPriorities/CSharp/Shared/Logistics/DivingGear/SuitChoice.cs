@@ -153,6 +153,8 @@ namespace CrewWorkPriorities
             Hold(bot, target, find);
             if (noted.TryGetValue(bot, out var last) && last == target) { return; }
             noted[bot] = target;
+            // 2.26.0: its place in the locker stays its own for a while (a loose suit was hung up there meanwhile).
+            if (target.Container is Item locker) { Storage.KeepSlot(locker, target, GameClock.Now + 600.0); }
             // The suit run logs its own choice (with the way there and how soon the rooms turn deadly).
             if (SuitRun.Committed(bot) == target) { return; }
             bool heavy = target.HasTag(Tags.HeavyDivingGear);

@@ -75,6 +75,17 @@ namespace CrewWorkPriorities
             var item = state.Want;
             var target = state.WantTarget;
             if (target != null && (target.Removed || state.WantBox == null)) { return null; }
+            // 2.26.0: chosen up to two scans ago: gone, or spoken for by now, and another is asked for before anybody sets out.
+            if (target != null && !Storage.HasPlace(state.WantBox, item, bot))
+            {
+                state.WantBox = Storage.HomeFor(item, bot);
+                state.WantTarget = target = state.WantBox?.Item;
+                if (target == null)
+                {
+                    state.Want = null;
+                    return null;
+                }
+            }
             AIObjective objective = target == null
                 ? new AIObjectiveCleanupItem(item, bot, manager)
                 : new AIObjectiveMoveItem(bot, item, manager, null, state.WantBox)
@@ -97,7 +108,11 @@ namespace CrewWorkPriorities
             state.Want = state.WantTarget = null;
             state.WantBox = null;
             NoteTripItem(item);
-            if (target != null) { Storage.NoteDecision(bot, item, target); }
+            if (target != null)
+            {
+                Storage.NoteDecision(bot, item, target);
+                Storage.Promise(target, item, bot);
+            }
             CarryLedger.NoteReturn(bot, item, now);
             if (BoardJobs.Wave2) { Log.Detail(LogArea.Board, $"[CWP 雜務] 整理口袋 {bot.Name}（只給自己；{item.Name}{(target != null ? $" → {target.Name}" : "")}）", Color.LightBlue); }
             return act;
@@ -105,10 +120,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The run's own stop after 180 s: a timeout while it was the bot's current work (a failure), else it waited behind
-        /// other work all that time (called away, not a failure).
+        /// other work all that time (called away, not a failure). 2.26.0: or its place is gone: it keeps the thing.
         /// </summary>
         private static string AbortTidy(State state)
         {
+            if (state.Objective != null && Storage.LostPlace(state.Target, state.Item, state.Bot) is string lost) { return lost; }
             if (state.Objective == null || GameClock.Now - state.Started < TripTimeout) { return null; }
             var manager = (state.Bot?.AIController as HumanAIController)?.ObjectiveManager;
             state.TimedOut = manager?.CurrentObjective == state.Objective;

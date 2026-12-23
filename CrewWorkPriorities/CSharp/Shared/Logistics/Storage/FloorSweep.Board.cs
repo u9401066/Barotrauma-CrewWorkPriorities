@@ -164,7 +164,7 @@ namespace CrewWorkPriorities
             var target = PlaceFor(bot, item, now);
             if (target == null)
             {
-                if (Storage.Settings.Homes) { FailMemory.Note(bot, KeyOf(item), EndCause.NoPlace, now, "沒有地方放", (float)FailBackoff); }
+                if (Storage.Settings.Homes && !Storage.RoomPromised(item)) { FailMemory.Note(bot, KeyOf(item), EndCause.NoPlace, now, "沒有地方放", (float)FailBackoff); }
                 return null;
             }
             var bag = item.ParentInventory != null ? item.Container : null;
@@ -190,19 +190,21 @@ namespace CrewWorkPriorities
             s.TimedOut = false;
             s.HeldSince = double.NaN;
             s.StartGap = Vector2.Distance(item.WorldPosition, target.WorldPosition);
+            Storage.Promise(target, item, bot);
             s.From = bag != null ? $"{bag.Name}裡" : $"地上（{Storage.HullName(item.CurrentHull)}）";
             Log.Detail(LogArea.Board, $"[CWP 雜務] 掃地 {bot.Name}（0 條命，雜務 {Settings.Priority:0} 點）：{s.From}的 {item.Name} → {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
             Speech.Say(bot, Talk.Chatter, Topic.Tidy, bag != null ? $"把{bag.Name}裡的{item.Name}收好。" : $"地上有{item.Name}，我收起來。", "cwpfloor", 300f);
             return act;
         }
 
-        /// <summary>The run's own stop: the bot no longer free (called away), the peace gone, or 120 s (a timeout: a failure).</summary>
+        /// <summary>The run's own stop: the bot no longer free (called away), the peace gone, its place gone (2.26.0), or 120 s (a timeout: a failure).</summary>
         private static string AbortSweep(Sweep s)
         {
             if (s.Bot == null) { return null; }
             if (double.IsNaN(s.HeldSince) && s.Item.GetRootInventoryOwner() == s.Bot) { s.HeldSince = GameClock.Now; }
             if (!s.Bot.IsBot || !WorldState.IsAvailable(s.Bot)) { return "人走不開"; }
             if (!ShipMode.Gate(ShipGate.Chores)) { return "不是平時了"; }
+            if (Storage.LostPlace(s.Target, s.Item, s.Bot) is string lost) { return lost; }
             if (GameClock.Now - s.Started >= JobTimeout)
             {
                 s.TimedOut = true;
@@ -240,12 +242,19 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The cabinet the item goes to for this bot (Storage.ContainerFor); none: the kind waits at this place (no cabinet for
-        /// it) or the item waits (nowhere else to put it), as the old pick did. Null: not now.
+        /// it) or the item waits (nowhere else to put it), as the old pick did. Null: not now. 2.26.0: every place spoken for by what
+        /// others bring: this item waits a moment, no more (<see cref="Storage.RoomPromised"/>).
         /// </summary>
         private static Item PlaceFor(Character character, Item item, double now)
         {
             var place = HomeScope.PlaceOf(item.Submarine);
             var container = Storage.ContainerFor(character, item);
+            if (container == null && Storage.RoomPromised(item))
+            {
+                noRoom.Remove(item);
+                skip[item] = (now + Storage.PromisedWait, skip.TryGetValue(item, out var before) ? before.Failures : 0);
+                return null;
+            }
             if (container == null) { noRoom.Add(item); } else { noRoom.Remove(item); }
             if (container == null && Storage.Settings.Homes)
             {
