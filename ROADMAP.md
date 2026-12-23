@@ -1,36 +1,40 @@
 # Roadmap
 
-What comes after 2.25.2, in order, and what each step changes for the crew. What has shipped is in the
+What comes after 2.26.0, in order, and what each step changes for the crew. What has shipped is in the
 [CHANGELOG](CHANGELOG.md); the reasoning behind the 2.22 line is the [2.22 design](docs/design/2.22-DESIGN.zh-TW.md)
 (Traditional Chinese). [繁體中文](ROADMAP.zh-TW.md)
 
-**Status (2026-12-23):** 2.25.2 is done: one release for everything built since 2.23.0 (2.23.1, 2.24.0, 2.25.0 and 2.25.1 were never
-released on their own). It has had static checks and three rounds of review, and has **not been run in the game yet**. The owner
-played 2.23.0 on 12-22 (one evening, one player with bots); what that evening showed is in 2.25.2. Next is a played round of 2.25.2,
-then 2.26.0. Version numbers below are plans, not promises: an item moves when a review or a played round says it is not ready, and
-the move is written here.
+**Status (2026-12-23):** 2.26.0 is built: the same crew on an inside that several crews can share, and less work for the server. It has been
+compared and measured outside the game and has **not been run in the game yet**. The owner played 2.23.0 on 12-22 and began the first
+session on 2.25.2 on 12-23; its log is not evaluated yet. Next is a played round of 2.26.0, two rounds in one evening above all, then 2.27.0.
+Version numbers below are plans, not promises: an item moves when a review or a played round says it is not ready, and the move is
+written here.
 
 ## At a glance
 
-**What do the next versions change inside CWP, and what stays as it is?**
+**What do the next versions change, and what stays as it is?**
 
 ```mermaid
 flowchart LR
-  subgraph N["2.25.2: one crew"]
-    ST["The crew's state:<br/>static fields all over the code"]
-  end
-  subgraph A["2.26.0: one engine, still one crew"]
-    C1["Crew 1: all its state<br/>in one set of objects"]
+  subgraph A["2.26.0, built: the inside"]
+    C1["Our crew: all its state<br/>in one set of objects"]
     W["Once for the world:<br/>level, items, clock, settings, texts"]
   end
-  subgraph B["2.27.0: more than one crew"]
+  subgraph B["2.27.0, planned: the improved edition"]
+    T["Talk: more wordings, a memory<br/>of what happened"]
+    S["Ship life: supplies, missions,<br/>watches, a quiet boat"]
+    O["Medicine, other mods, speed,<br/>fixes from play"]
+  end
+  subgraph C["2.28.0, planned: more than one crew"]
     C2["Crew 2: an enemy crew,<br/>or the other PvP team"]
     M["Messages: what happened,<br/>whose it is, who knows of it"]
   end
-  ST -->|"moved by a tool, behaviour unchanged"| C1
   C1 --> E["The same code:<br/>board, damage control, combat, medical"]
-  C2 --> E
   W --> E
+  T --> E
+  S --> E
+  O --> E
+  C2 --> E
   M -->|"each crew reads only what it knows"| C1
   M -->|"each crew reads only what it knows"| C2
   PL["Players: counted and asked, never assigned"] -.-> E
@@ -52,7 +56,7 @@ flowchart TD
   T --> G{"Game closed?"}
   G -->|no| W["Wait, install later"] --> I
   G -->|yes| I["install-to-game.ps1"]
-  I --> P["Owner plays: cwp_board check ~60 s in,<br/>[CWP 回合] at the end"]
+  I --> P["Owner plays: at the round's end [CWP 回合]<br/>with the self-check; cwp_board check any time"]
   U["Game or LuaCs update"] --> CA["Manual full run:<br/>publicize.ps1, then check-all.ps1"]
 ```
 
@@ -77,22 +81,54 @@ flowchart TD
 | 2.23.0 | 2026-12-22 | The station is home: household list, station power advice, station defence with an order of answers, cleaning and nests, hauls by crate, residents' help; buying, consent and wiring as the player's choices |
 | 2.23.0.1 | 2026-12-23 | Hotfix: the Steam copy finds its own settings, medical data and presets |
 | 2.25.2 | 2026-12-23 | The crew as teammates: fights back while it repairs, helps and asks players, carries the downed to a bed; every player's own language (five); pistols in peace; routes; every way to play checked in the code |
+| 2.26.0 | 2026-12-23 | The same crew on a new inside: its state in objects, one set per crew, new each round; less work per second, no self-check in the middle of a round, CWP compiled before the round |
 
 ## 2.26.0: one engine for several crews
 
-**Nothing changes for the player.** Today CWP is written for one crew: about 2,900 static fields hold what that crew knows and does. 2.26.0 moves what
-belongs to a crew into objects, one set per crew, so the same code can later work for a second one. The design and the plan are
-written, and a tool has converted a copy of the whole mod: 2,931 fields, 0 build errors, compared method by method with the original.
-Four steps, each of which leaves the mod working:
+**Built (2026-12-23), not played.** What a player may notice is in the [CHANGELOG](CHANGELOG.md); how it works is in the
+[2.26 design](docs/design/2.26-CREWS.md). CWP was written for one crew: 3,041 static fields held what that crew knew and did. They now
+stand in objects, one set per crew, so the same code can later work for a second one. What the crew does is meant to be unchanged. The
+four steps, as built:
 
-1. **The tool, its table and two ratchets** go into the repository (which field belongs to a crew, which exists once).
-2. **Speed:** the stock recount over the item buckets, and one key struct for the paired keys asked every frame. First one round with
-   `cwp_perf`: on 12-22 CWP cost 25 to 35 ms per second, the goal is under 15.
-3. **Convert, one area at a time:** Combat, DamageControl, Medical, Logistics, Board, the rest. Each is proven the same with one crew.
-4. **A new round makes new state objects** instead of resetting old ones. This ends the bugs where a reset forgot a field; a field that
-   nobody reset until now is decided one by one and gets its own changelog line when that changes something.
+1. **The tool, its table and two ratchets** (`inspect.ps1 crews`): which field belongs to a crew and which exists once, with the reason for
+   each doubtful one. The count of a crew's static fields may only fall; it is 0 now. The places that name the game's one main sub are
+   counted the same way, and wait for 2.28.0.
+2. **Speed:** the stock count, the item walk, the look for things to gather, the power scan and the spare parts ask each kind of item once.
+   The self-check left the round for its end, CWP is compiled in the background before the round, and a time table in the log says what a
+   slow frame was. Measured outside the game only; the goal, under 15 ms per second (12-22: 25 to 35), can only be read in a round.
+3. **Converted by the tool,** the whole mod at once and proven on the compiled code instead of area by area: 3,041 fields of 200 classes in
+   226 objects.
+4. **A new round makes new state objects** instead of about 2,700 lines that set the old ones back. The few things that must outlive a round
+   say so with a reason; three are kept only because forgetting them would change what the crew does, and are decided later.
 
-## 2.27.0: enemy crews and PvP
+Beside it: an offline crew simulator for trying other values of the board's numbers (its first answer: the shipped ones stay) and a meter for
+how the crew talks.
+
+## 2.27.0: the improved edition
+
+Asked for by the owner on 2026-12-23: better play in every corner, built on what 2.26.0 changed inside. **Plans, not promises**; each new behaviour gets a
+switch, every line five languages, and a mod that isn't installed costs nothing.
+
+- **Talk with less of the machine in it.** The most heard sentences get several wordings, chosen without repeats. Whoever knows the subject
+  speaks, routine gets quiet, long reports shrink to a line with the full page in `!status`. In a fight still only the shortest words that matter.
+- **A crew that remembers.** One book of what happened (facts only, kept with the campaign): talk after a fight, silence after a loss, a word
+  of thanks, a look back at the next docking, `!log`.
+- **Ship life:** one hand per worn device, and the helmsman stays at the helm; topping up at sea what loses its strength; how long supplies last,
+  by what was really used; kit and one line to fit the mission; somebody at the sonar when no player is; running quietly, on your order only;
+  what the station needs; a break when docked.
+- **Medicine:** a medical report that doesn't change its mind, medicines by their names, organs and gel packs that stay cold because
+  somebody changes the battery of their box, people brought home from a wreck treated like crew, a downed player who is spoken to.
+- **Other mods:** calm animals left alone and mines not taken for bosses, guns ranked by what they do, any reactor known as one, powered suits
+  only as a last resort, a folder for facts players add, notes on mods that need a setting, a page of recommended mods.
+- **Fixes from play:** a change of hands that doesn't end the job, asking before a player's things are moved, saying who can open a locked cabinet.
+- **Speed:** all crew-wide timers in one sweep with a budget, the slow walks taken apart, a shorter settings window (common, all, changed).
+
+Order: shared contracts first, then the packages side by side, texts, review, tuning with the simulator and the talk meter. What isn't ready
+moves to 2.27.1.
+
+## 2.28.0: enemy crews and PvP
+
+Planned for 2.27.0 until 2026-12-23, when the owner asked for the improved edition first.
 
 - **How well enemy crews work together is your choice** (planned: `<EnemyCrew skill="vanilla|trained|veteran">` on the tab Your call),
   **shipped as vanilla**, where CWP touches nothing. Trained: guns stay manned and fed, the holes that sink them come first. Veteran:
@@ -100,7 +136,16 @@ Four steps, each of which leaves the mod working:
   human crews of enemy submarines; in multiplayer the host decides.
 - **PvP:** two player crews, each with its own ship, knowledge, chat and report. Until then CWP stays off in PvP.
 - What it takes: "ours" and the main submarine asked of the current crew, every entry from the game knowing whose it is, one stream of
-  messages tagged with whose they are and who knows of them. First a second crew that only watches and logs, then one that acts.
+  messages tagged with whose they are and who knows of them. First a second crew that only watches and logs, then one that acts
+  ([what is missing](docs/design/2.26-CREWS.md#6-what-a-second-crew-still-needs-planned-for-2280)).
+
+## Left for later by 2.26.0
+
+- **What only a played round can show:** whether the first round stutters less, what CWP costs per second now, whether a second round of the
+  same evening is as normal as the first, whether a mod that changes the game late loses its effect on the bots.
+- **Three values kept over a round "for now"** (`tools/crews/rounds.txt`): how long noses stay quiet after a smoke, at which cabinet
+  gathering goes on, whether the worn devices were already named in this port. New each round would be cleaner, and a change of behaviour.
+- **The client's own static fields** (about 65: the settings window, the language choice): not converted, and no second crew needs them.
 
 ## Left for later by 2.25.2
 
@@ -215,7 +260,7 @@ Packages of SPEC-2.22.10: K1 board core, K2 medical/combat stations/navigation, 
 
 **Left for later by 2.23.0, with reasons.**
 
-- **The 48 kept restore switches:** still undecided (D-10.1); 2.23.0 and 2.25.2 removed none.
+- **The 48 kept restore switches:** still undecided (D-10.1); 2.23.0, 2.25.2 and 2.26.0 removed none.
 - **The station's own guns by the crew:** vanilla's station commander orders the residents; taking them over needs a rule for
   who mans them.
 - **Moving the wounded who can walk, and residents, to safety in an attack:** they are told or left to their own objectives.
@@ -313,9 +358,8 @@ cleanupcrates: their false runs an older rule). The 48: jobswave2, fireboard, do
 
 From the design's gap list, not yet ordered:
 
-- A mission status line and gear chosen by mission (C5).
-- A sonar watch when nobody sits at the sonar (C6).
-- Rest and shifts, fatigue across rounds (C8).
+- Gear and a line chosen by mission (C5), a sonar watch when nobody sits at the sonar (C6): planned for 2.27.0.
+- Shifts, fatigue across rounds (C8); of it only a break when docked is planned for 2.27.0.
 - The outpost's stock estimated while away from home (C9).
 - Economy: read money and the shop, advice only (no trading for you).
 - Bigger crews: a scheduler beyond 6 bots, measured first (B14).
