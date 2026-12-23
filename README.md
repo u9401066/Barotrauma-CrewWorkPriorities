@@ -374,7 +374,7 @@ page (`docs/images/cards/`). The Mermaid sources, with the files each was checke
 - **Off means vanilla.** Every behaviour has its own switch, and its note in `priorities.xml` says what false does. The
   root `enabled` is the master switch, applied at the next round start. `<Board mode="off" />` hands the whole work board
   to vanilla.
-- **Kept switches:** the tab **進階（暫留，2.23 決定）** lists 48 restore switches that are still undecided. Their false
+- **Kept switches:** the tab **Advanced (kept until 2.23 decides)** lists 48 restore switches that are still undecided. Their false
   branch runs the 2.22.8 behaviour. Switches retired in earlier versions are always on, and an old settings file that
   still sets one gets one note per server start.
 - **A quieter console:** only problems and key lines print by default. `cwp_log <area> detail` opens an area's detail

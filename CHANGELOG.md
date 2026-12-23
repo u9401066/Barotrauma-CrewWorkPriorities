@@ -21,7 +21,7 @@ before the first round.
 
 - Broken ribs or a broken neck under a bandage are no longer "nothing wrong": the medic says it only holds for now, what has to follow and what is missing.
 - New: docked and in calm, broken ribs, neck and skull are operated on, one bot at a time. No bot is called for it at sea; what saves a life is still done anywhere. About your own you are only told, about once a round and only when you need nothing more urgent: walk to the bed when you want it done. When nobody aboard can operate, you hear that the clinic in port doesn't treat it and that somebody with medical skill has to be hired. When the round ends during such an operation, the wound is closed first.
-- New: old bandages and the casts of healed limbs come off on the ward round, yours too, and you are told. They slowed people for good: 10 % per bandage, 20 % for a cast on a leg.
+- New: old bandages and the casts of healed limbs come off on the ward round, yours too, and you are told. The medic needs something to cut them with, a surgical kit for one. They slowed people for good: 10 % per bandage, 20 % for a cast on a leg.
 - Wounds that only need time no longer raise "life in danger, nothing usable". You hear about yours when they matter, and again when they get clearly worse.
 - The rescue brief comes only when somebody has to be brought in, says how many of each thing are aboard and names only blood that fits. On an escort the medic says which passengers travel with you.
 - The ward round sees the hurt first, then those a mission needs alive, and goes on when a threat is only in sight.
@@ -32,10 +32,10 @@ before the first round.
 - A gunner goes to the gun at once when something comes in, and finishes tidying later.
 - A gun that reaches the enemy no longer stands empty while another gunner sits at one with no target. "I'm on my way" is said only when the seat is really his.
 - "Our guns can't hit it" is called only for an attacker somebody sees, and only when it lasts. The crew stays ready for 20 s after the last new hole.
-- One sighting is one call, and battle stations no longer names something 267 m away.
+- One sighting is one call. Battle stations names what is close, and something far away only when nothing closer is known.
 - New: an armed passenger holds his fire while one of us is in the way. A hit on you by a passenger counts as friendly fire.
 - No more rifles handed out after the last boarder is dead (unless an enemy vessel lies alongside or is closing in), no rifle swapped for a nearly empty pistol, no two guards after the same gun.
-- When what threatened you outside is dead, your cover is called off and says so. "I'm with you" now means that the bot really is out there.
+- When what threatened you outside is dead, your cover is called off, and a bot that hasn't left the boat yet says that it stays in. "I'm with you" from a bot that comes without your order now means that it really is out there.
 - The radio no longer calls for the rescue of a passenger who isn't hurt, or passes a gunshot on as an explosion.
 
 **Breaches and the ship**
@@ -47,12 +47,12 @@ before the first round.
 **Stores**
 
 - In a fight nobody tidies up, and what you have just put down stays there for 20 s. Whoever has a job does the job first.
-- A place in a cabinet is promised only once, so nobody arrives at a full one. A diving suit keeps its place in the locker for ten minutes while somebody wears it.
+- A place in a cabinet is promised only once, so it should hardly ever be full when somebody gets there. A diving suit keeps its place in the locker for ten minutes while somebody wears it.
 - "The lockers are full" counts only room that takes ordinary things, and never the mission's own cargo. "Sell or scrap?" is asked in port only.
 - A new box of turret ammunition waits in the fabricator until there is a place for it; a gun that needs one gets it straight from there. When something else has to be made in that machine, it is taken out first.
 - The mission's cargo is no recipe part, restock or crew material any more. Until now a bot that fetched materials for you could take them out of a mission's crate. At your own station a few jobs still can ([which](ROADMAP.md#left-for-later-by-2260)).
 - A guard no longer gives away the best uniform, and diving suits lying about count as aboard.
-- Medicine with no room in the medbay goes into a cabinet the medic can open, not into the weapon safe.
+- Medicine with no room in the medbay goes into a cabinet the medic can open, and into the weapon safe only when no such cabinet has room.
 
 **Help at the fabricator**
 
@@ -66,7 +66,7 @@ before the first round.
 **Talk and F3**
 
 - Three untrue lines are gone: "I can't get through" while carrying the thing there, "I'll get the batteries" after you moved on, "I know this device better" about a repair just being finished.
-- When you are using the only fabricator, the crew no longer says that it can't make turret ammunition or lacks the blueprint.
+- When turret ammunition is short and you are using the only fabricator, the crew says that the machine is in use, not that it can't make any or lacks the blueprint.
 - Small talk that was waiting for its turn isn't said once a fight has started.
 - In F3 orange and red are only for what you should look at. The round report no longer calls a breach the crew left for later "nobody took care of it".
 
@@ -75,7 +75,7 @@ before the first round.
 - The freeze about a minute into every round should be gone (1.6 and 0.4 s on 12-23). It was CWP checking itself; that now happens when the round ends.
 - The first round of an evening should stutter less: CWP is compiled in the background while you are in the lobby and the round loads.
 - Counting the stock, finding a place for things and checking the power are much less work. What that saves in play is not measured yet.
-- A new round starts with new memory, so nothing the crew forgot to clear follows you into it.
+- A new round starts with new memory, so what the crew forgot to clear no longer follows you into it, but for [three small things](ROADMAP.md#left-for-later-by-2260).
 
 ### New switches
 
