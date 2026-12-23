@@ -499,7 +499,7 @@ R38_ADD = re.compile(r'\.AddObjective\(')
 R38_TAGS = ('// V1 reflex:', '// V1 order:', '// V1 grant:')
 # Methods and properties (a data field named Quiet is not a ship question, also when it lives in a CrewState and is reached
 # through "=> ref Mine.Quiet": 2.26.0).
-R39_MEMBER = re.compile(r'\bbool\s+(?:Calm|Quiet|Crisis)\b\s*(?:\(|=>(?!\s*(?:ref\s+)?(?:Mine|Lasting)\.)|\{|$)')
+R39_MEMBER = re.compile(r'\bbool\s+(Calm|Quiet|Crisis)\b\s*(?:\(|=>(?!\s*ref\s+(?:Mine|Lasting)\.\1\s*;)|\{|$)')
 # 2.22.10.2 (K1): R40, a supply decision outside the one supply source (see the header).
 R40_SCAN = re.compile(r'\bItem\.ItemList\b|\bItemScan\.(?:World\b|ByPrefab\(|Tagged\()')
 R40_DECIDE = re.compile(r'\.ParentInventory\??\.Locked\b|\bArmory\.IsLocked\(|\bHomeScope\.(?:RescueSource|RescueAcross|MayDraw)\(|\bLoadout\.IsRestockSource\(|\.Illegitimate\b')
