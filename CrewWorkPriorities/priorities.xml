@@ -4571,7 +4571,8 @@
        2.26.0：guests（預設 true）船上帶槍的乘客（護送任務的人）開槍前也看射線和爆炸範圍裡有沒有我們的人，有就先不開；false = 原版（只看一條線） -->
   <CloseCombat enabled="true" warn="true" meleeslots="1" risk="0.05" playerrisk="0" closerange="300" gate="true" discipline="true" minhit="0.15" turretmargin="250" pierce="true" rearaid="true" fireline="outside" roomshooters="2" crowd="3" crowdrisk="0.02" toolsdown="true" tooclose="true" guests="true" />
   <!-- 出艙救援：倒在船外的隊友由一名 bot 穿潛水衣出艙拖回船內；range = 離主艦多遠內才救，hostilegap = 傷患附近多遠內有敵人就先等 -->
-  <!-- 自動危險迴避（2.20.4）：船外會傷人的地形和受過傷的位置，bot 自動繞開；margin 多留的距離、memory 受傷位置記幾秒、radius 受傷位置算多大（像素） -->
+  <!-- 自動危險迴避（2.20.4）：船外會傷人的地形和受過傷的位置，bot 自動繞開；margin 多留的距離、memory 受傷位置記幾秒、radius 受傷位置算多大（像素）。
+       2.26.1：洞穴裡一碰就碎的水晶、冰刺也算，只從旁邊繞過，不會往回推；bot 要去的東西旁邊的不管 -->
   <Dangers enabled="true" margin="150" memory="600" radius="150" />
   <OutsideRescue enabled="true" range="15000" hostilegap="1500" grip="true" fullphysics="true" />
   <!-- 陪同出艙（指令輪盤 → 移動 → 陪同出艙 → 依職業/護衛/救護/助手）：你出艙時跟著你，護衛打怪、救護治療、助手撿東西採礦，回船後收好戰利品 -->

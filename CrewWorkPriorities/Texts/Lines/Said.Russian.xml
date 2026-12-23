@@ -240,6 +240,7 @@
   <!-- Combat/Armory/Sidearm.Board.cs -->
   <cwptext.0c58beb0>боеприпасы при себе: [0]</cwptext.0c58beb0>
   <cwptext.3b5a51c6>[0]: принести оружие, [1]</cwptext.3b5a51c6>
+  <cwptext.5b079db0>сначала закончит начатое дело</cwptext.5b079db0>
   <cwptext.a4406320>оружие при себе: [0] берет: [1]</cwptext.a4406320>
   <cwptext.a803b94f>тот шкаф не открыть</cwptext.a803b94f>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
