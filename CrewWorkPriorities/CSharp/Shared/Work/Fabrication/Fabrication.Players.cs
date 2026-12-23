@@ -49,6 +49,29 @@ namespace CrewWorkPriorities
         internal static bool PlayerMade(Item item) =>
             item != null && playerMade.TryGetValue(item, out double at) && GameClock.Now - at < Fixes.PlayerHold.Value;
 
+        /// <summary>On a recipe part the crew put into a machine for a player (kept in the save: what he leaves there outlives the round).</summary>
+        private static readonly Identifier BroughtTag = "cwpbrought".ToIdentifier();
+
+        /// <summary>2.26.0: a delivery went into this machine's input for a player (AIObjectiveDeliver).</summary>
+        internal static void NoteBrought(Item item)
+        {
+            if (!item.HasTag(BroughtTag)) { item.AddTag(BroughtTag); }
+        }
+
+        /// <summary>
+        /// 2.26.0: nothing of a player's is in the input: it is empty, or holds only parts the crew had brought him and he went on without.
+        /// Once the take gate lets them go they are materials like any other: a batch uses them, or the game puts out the one in its
+        /// way. Until then three copper in the only fabricator stopped the crew's crafting there for the rest of the voyage.
+        /// </summary>
+        internal static bool InputFree(Fabricator fab)
+        {
+            foreach (var item in fab.InputContainer.Inventory.AllItems)
+            {
+                if (!item.HasTag(BroughtTag) || TakeGate.Judge(item) != PlayerFirstVerdict.Free) { return false; }
+            }
+            return true;
+        }
+
         /// <summary>The player an output of <see cref="PlayerMade"/> is for (null: none known).</summary>
         internal static Character MadeFor(Item item) => item != null && madeFor.TryGetValue(item, out var who) ? who : null;
 

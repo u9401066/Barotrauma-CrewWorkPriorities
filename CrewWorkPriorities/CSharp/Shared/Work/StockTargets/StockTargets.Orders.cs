@@ -81,11 +81,30 @@ namespace CrewWorkPriorities
                 if (!plan.Ok) { continue; }
                 var step = plan.Steps[0];
                 var recipe = (FabricationRecipe)step.Recipe.Tag;
-                var fab = free.FirstOrDefault(f => !Fabrication.OutputBlocked(f, recipe) && pass.Crafters.Any(b => CanMake(f, recipe, b)));
+                var fab = IdleFor(free, recipe, pass);
                 if (fab == null) { continue; }
                 var job = new StockJob { Key = CraftKey(fab), Task = HomeTask.Craft, Fab = fab, Recipe = recipe, Order = order, Final = step.Item == order.Prefab.Identifier };
                 if (OfferCraft(job, HomeValue.OfRequest(false), () => orders.Contains(order) && order.Left > 0)) { free.Remove(fab); }
             }
+        }
+
+        /// <summary>
+        /// The first of these idle machines some bot at home can run the recipe at (null: none). One that is only kept from it by the finished
+        /// things in its output (a box of turret ammunition waits there for a place, 2.26.0) is wanted: Fabrication's clearing takes
+        /// them out, and a later look finds it free. Before, "all busy, when one is free" was said of a machine that stood still.
+        /// </summary>
+        private static Fabricator IdleFor(List<Fabricator> free, FabricationRecipe recipe, Pass pass)
+        {
+            Fabricator blocked = null;
+            foreach (var f in free)
+            {
+                bool full = Fabrication.OutputBlocked(f, recipe);
+                if ((full && blocked != null) || !pass.Crafters.Any(b => CanMake(f, recipe, b))) { continue; }
+                if (!full) { return f; }
+                blocked = f;
+            }
+            if (blocked != null) { Fabrication.Want(blocked); }
+            return null;
         }
 
         /// <summary>Once a second: an order whose player is gone (dead, removed, left) or that is older than 15 minutes is dropped, and so is a finished one.</summary>

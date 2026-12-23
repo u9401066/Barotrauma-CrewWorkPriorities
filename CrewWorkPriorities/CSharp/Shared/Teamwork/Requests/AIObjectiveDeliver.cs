@@ -264,6 +264,7 @@ namespace CrewWorkPriorities
                 // What lies in an input or at the player's feet is theirs now: the take gate holds it as a player's move
                 // (<HomeFixes playerhold>), so the floor sweep or the station's tidying never carries the delivery off.
                 if (where != DeliverWhere.Inventory) { Ownership.NoteGiven(item, Recipient); }
+                if (where == DeliverWhere.Input) { Fabrication.NoteBrought(item); }
                 Given++;
                 Where = where;
                 CarryLedger.Release(character, item, LedgerOwner);

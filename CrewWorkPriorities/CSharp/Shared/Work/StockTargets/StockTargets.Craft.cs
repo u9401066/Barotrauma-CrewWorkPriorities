@@ -52,14 +52,15 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Why the fabricator can't take a craft now (null: it can): busy, unpowered (Powered.HasPower: the grid's voltage, also
-        /// while idle), something in its input, a player at it or a player's touch within playerhold, another bot on its way.
+        /// while idle), something in its input (2.26.0: but what the crew brought there for a player who has left), a player at it or a
+        /// player's touch within playerhold, another bot on its way.
         /// </summary>
         internal static string WhyBusy(Fabricator f, double now, out bool player)
         {
             player = false;
             if (f.fabricatedItem != null) { return "正在做別的東西"; }
             if (!f.HasPower) { return "沒電"; }
-            if (!f.InputContainer.Inventory.IsEmpty()) { return "輸入格有東西"; }
+            if (!Fabrication.InputFree(f)) { return "輸入格有東西"; }
             if (PlayerAt(f.Item)) { player = true; return "玩家正在用"; }
             if (PlayerTouch.Since(f.Item, now) < Fixes.PlayerHold.Value) { player = true; return "玩家剛用過"; }
             if (Skipped(f.Item, now)) { return "剛才沒做成"; }
@@ -253,7 +254,7 @@ namespace CrewWorkPriorities
                 if (StockRules.ToCraft(row.Gap.Missing, row.Loose.Count, row.Gap.Drawable, making) <= 0) { continue; }
                 var step = row.Plan.Steps[0];
                 var recipe = (FabricationRecipe)step.Recipe.Tag;
-                var fab = free.FirstOrDefault(f => !Fabrication.OutputBlocked(f, recipe) && pass.Crafters.Any(b => CanMake(f, recipe, b)));
+                var fab = IdleFor(free, recipe, pass);
                 if (fab == null)
                 {
                     row.Why = free.Count == 0 ? "加工台都在忙或玩家在用" : "空著的加工台做不了（輸出格滿、配方或技能）";

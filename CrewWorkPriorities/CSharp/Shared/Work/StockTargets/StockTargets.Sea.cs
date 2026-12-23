@@ -7,6 +7,7 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -92,21 +93,10 @@ namespace CrewWorkPriorities
                 why = "材料還在做";
                 return false;
             }
-            bool anyFree = false;
-            foreach (var f in pass.Fabs)
-            {
-                if (taken != null && taken.Contains(f)) { continue; }
-                if (WhyBusy(f, now, out _) != null) { continue; }
-                anyFree = true;
-                if (Fabrication.OutputBlocked(f, recipe)) { continue; }
-                foreach (var bot in pass.Crafters)
-                {
-                    if (!CanMake(f, recipe, bot)) { continue; }
-                    fab = f;
-                    return true;
-                }
-            }
-            why = anyFree ? "空著的加工台做不了（輸出格滿、配方或技能）" : "加工台都在忙或玩家在用";
+            var free = pass.Fabs.Where(f => taken?.Contains(f) != true && WhyBusy(f, now, out _) == null).ToList();
+            fab = IdleFor(free, recipe, pass);
+            if (fab != null) { return true; }
+            why = free.Count > 0 ? "空著的加工台做不了（輸出格滿、配方或技能）" : "加工台都在忙或玩家在用";
             return false;
         }
 
