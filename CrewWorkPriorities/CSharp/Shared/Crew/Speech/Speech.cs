@@ -326,6 +326,13 @@ namespace CrewWorkPriorities
             foreach (var k in botUntil.Keys.Where(k => k.Item2 == key).ToList()) { botUntil.Remove(k); }
         }
 
+        /// <summary>2.26.0: what the lines with this id were about is over: those still waiting for their turn aren't said (a request the player dropped).</summary>
+        internal static void Unsay(string id)
+        {
+            var key = id.ToIdentifier();
+            mutedStale += queue.RemoveAll(l => l.Key == key);
+        }
+
         private static bool Allows(Talk kind) => Level switch
         {
             SpeechLevel.Off => false,
