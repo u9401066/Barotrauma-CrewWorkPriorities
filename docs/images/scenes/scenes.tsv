@@ -1,9 +1,9 @@
 # docs/images/scenes/scenes.tsv: written by tools/make-scenes.py, checked by the pre-commit hook (DIAGRAMS).
 # file<TAB>key (sha256 over the hashes of tools/make-scenes.py, tools/drawing.py, tools/scenes/replay.tsv, tools/replay/boats/played.tsv)<TAB>bytes<TAB>width x height
-breach-in-a-fight.png	00564df9664c5d53584cce78872685a4bcaa71b2d9133bf5e95e464f3eb0e80d	818288	1920x1080
-breach.gif	00564df9664c5d53584cce78872685a4bcaa71b2d9133bf5e95e464f3eb0e80d	910739	960x540
-broken-ribs.png	00564df9664c5d53584cce78872685a4bcaa71b2d9133bf5e95e464f3eb0e80d	688184	1920x1080
-replay.png	00564df9664c5d53584cce78872685a4bcaa71b2d9133bf5e95e464f3eb0e80d	642308	1920x1080
-you-are-down.png	00564df9664c5d53584cce78872685a4bcaa71b2d9133bf5e95e464f3eb0e80d	695301	1920x1080
-you-at-the-fabricator.png	00564df9664c5d53584cce78872685a4bcaa71b2d9133bf5e95e464f3eb0e80d	563218	1920x1080
-you-at-the-gun.png	00564df9664c5d53584cce78872685a4bcaa71b2d9133bf5e95e464f3eb0e80d	681976	1920x1080
+breach-in-a-fight.png	74217b3e2f27ef19da8500940ba044d23857c6a5dba9b9b6c930ab8c85f3c5dc	818288	1920x1080
+breach.gif	74217b3e2f27ef19da8500940ba044d23857c6a5dba9b9b6c930ab8c85f3c5dc	910739	960x540
+broken-ribs.png	74217b3e2f27ef19da8500940ba044d23857c6a5dba9b9b6c930ab8c85f3c5dc	692405	1920x1080
+replay.png	74217b3e2f27ef19da8500940ba044d23857c6a5dba9b9b6c930ab8c85f3c5dc	642308	1920x1080
+you-are-down.png	74217b3e2f27ef19da8500940ba044d23857c6a5dba9b9b6c930ab8c85f3c5dc	695301	1920x1080
+you-at-the-fabricator.png	74217b3e2f27ef19da8500940ba044d23857c6a5dba9b9b6c930ab8c85f3c5dc	563218	1920x1080
+you-at-the-gun.png	74217b3e2f27ef19da8500940ba044d23857c6a5dba9b9b6c930ab8c85f3c5dc	681976	1920x1080

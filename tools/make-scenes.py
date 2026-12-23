@@ -348,7 +348,7 @@ def ribs_story():
         p.shade([(346, 262), (452, 214), (452, 312)], MINT, .3); p.shade([(478, 262), (640, 104), (640, 292)], MINT, .16)
         person(p, 470, FLOOR - 6, 1.95, 'ast', 'stand', face=-1, mood='alarm', hands=((-6, 44), (6, 48)), lean=-4)
         ribs(p, 726, 196, 120); tag(p, 726, 346, 'Broken ribs 肋骨骨折', RED, 22)
-        say(p, 330, 10, "Something's wrong with you.\nI'm telling everyone!", '你身上有狀況，我報給大家！', (262, 176))
+        say(p, 330, 10, 'Diagnosis: Brady, broken ribs.\nHeld for now, needs surgery.', '確診：Brady 肋骨骨折，\n先撐著，之後要開刀。', (262, 176), 24)
     def two(p):
         room(p, 0, 0, AW, FLOOR, (18, 50, 66), lamp=False); p.box(0, 24, 118, FLOOR, fill=(30, 66, 80)); station_window(p, 232, 158, 54)
         p.box(20, 104, 102, FLOOR, fill=(66, 96, 108), line=BG, w=3, r=12); p.box(34, 122, 88, FLOOR - 4, fill=(96, 154, 160), r=8); tag(p, 150, 62, 'Docked 靠港中', GREEN, 21)
