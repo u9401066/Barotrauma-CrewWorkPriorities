@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         public int Solves, Grants, Handovers, Parks, Resumed, PlayerTook;
         /// <summary>Wounds with a clock; seconds the boat was too heavy or a dry compartment full.</summary>
         public int Clocked, Crisis;
-        /// <summary>Seconds of work that lacked fuel, ammunition or medicine.</summary>
+        /// <summary>Hand-seconds of work that lacked fuel, ammunition or medicine.</summary>
         public int WentWithout;
         /// <summary>Fights: their number, their seconds, gun-seconds that could have been manned, that were; seconds at battle stations (some after a fight too).</summary>
         public int Fights, FightSeconds, GunsWanted, GunsManned, Alarmed;

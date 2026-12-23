@@ -47,7 +47,9 @@ namespace CrewWorkPriorities
                         // StockLedger.Jobs: a missing unit is worth its reserve lives, beside the job's points.
                         float missing = t.Store < 0 ? 0f : Math.Max(0f, StoreLow[t.Store] - store[t.Store]);
                         float saves = t.Store == (int)SimStore.WeldFuel ? w.ReserveLivesWeldFuel : w.ReserveLivesOther;
-                        if (!alarm) { Offer(t, 0, 10f, float.PositiveInfinity, WorkClass.Upkeep, new Stake(Layer.Rest, 0f, 0f, t.Left, missing * saves, t.Points)); }
+                        // Rounds are carried in a fight too (TurretAmmo's runner); everything else waits for quiet.
+                        bool rounds = t.Store == (int)SimStore.Ammunition;
+                        if (!alarm || rounds) { Offer(t, 0, 10f, float.PositiveInfinity, rounds && alarm ? WorkClass.Station : WorkClass.Upkeep, new Stake(Layer.Rest, 0f, 0f, t.Left, missing * saves, t.Points)); }
                         break;
                     case SimKind.Look: Offer(t, 0, 10f, float.PositiveInfinity, WorkClass.Upkeep, new Stake(Layer.Rest, 0f, 0f, w.DefaultWork, points: t.Points)); break;
                     case SimKind.Asked: Offer(t, 0, t.Points, float.PositiveInfinity, WorkClass.Support, null, needs: WorkNeeds.ForPlayer); break;

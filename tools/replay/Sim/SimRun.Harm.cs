@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
         private const float GunSecondsPerBox = 60f;
         private static readonly float Fade = MathF.Exp(-1f / 30f);
         /// <summary>What is aboard at the start, and when to make more (GUESS; welding fuel's is Weights.ReserveWeldFuelTanks).</summary>
-        private static readonly float[] StoreStart = { 5f, 10f, 10f, 4f }, StoreLow = { 2f, 4f, 4f, 2f };
+        private static readonly float[] StoreStart = { 5f, 10f, 20f, 4f }, StoreLow = { 2f, 4f, 8f, 2f };
 
         private readonly int[] boxes;
         private readonly int reactor;

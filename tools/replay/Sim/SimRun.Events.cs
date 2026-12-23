@@ -116,12 +116,13 @@ namespace CrewWorkPriorities
         {
             float D(int i) => dice.Next(SimStream.Fight, n, i);
             // An enemy vessel: four to seven turrets of 60 gun-seconds (Gunnery.Balance's TurretWork); 12-18 had about 25 breached rooms per
-            // vessel, blows of uneven pace as in samples/fight.tsv. Monsters: half a hole per fight on 12-22; their strength from the fights' length.
+            // vessel, blows of uneven pace as in samples/fight.tsv, and our guns did it little harm (70 rounds against 366).
+            // Monsters: half a hole per fight on 12-22; their strength from the fights' length.
             float work = vessel ? 240f + 180f * D(1) : 12f + 45f * D(1);
             if (fight != null) { fight.Work += work; fight.Whole += work; fight.GiveUp = Math.Max(fight.GiveUp, now) + 60.0; fight.Vessel |= vessel; fight.SilentAt = double.NaN; return; }
             fight = new SimFight
             {
-                Vessel = vessel, Seen = now, Contact = now + 8.0 + 20.0 * D(2), Work = work, Whole = work, Effect = 0.3f + 0.6f * D(3),
+                Vessel = vessel, Seen = now, Contact = now + 8.0 + 20.0 * D(2), Work = work, Whole = work, Effect = vessel ? 0.1f + 0.4f * D(3) : 0.3f + 0.6f * D(3),
                 Pace = vessel ? 4 + (int)(6 * D(4)) : 6 + (int)(6 * D(4)), HoleChance = vessel ? 0.65f : 0.3f, HitChance = vessel ? 0.4f : 0.02f, Room = (int)(D(6) * boat.Rooms.Length),
             };
             Meter.Fights++;
