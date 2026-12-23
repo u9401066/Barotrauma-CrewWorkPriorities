@@ -9,6 +9,7 @@
   <cwpline.care.elective.player>[player]、[what]は放っておいても治りません。手術が必要です。急ぎではないので、受ける気になったら[room]のベッドのそばへ来てください。</cwpline.care.elective.player>
   <cwpline.care.elective.short>[player]、[what]は放っておいても治りません。手術が必要ですが、[items]が足りません。そろったら知らせます。</cwpline.care.elective.short>
   <cwpline.care.elective.nobody>[player]、[what]は放っておいても治りません。手術が必要ですが、できる人が乗っていません。寄港したら医者に頼みましょう。</cwpline.care.elective.nobody>
+  <cwpline.care.elective.hire>[player]、[what]は放っておいても治りません。手術が必要ですが、できる人が乗っていませんし、港の診療所でも治せません。医療スキルの高い人を雇いましょう。</cwpline.care.elective.hire>
   <cwpline.care.dressing.cast>[patient]、骨はもうくっついています。ギプスを外しますね。</cwpline.care.dressing.cast>
   <cwpline.care.dressing.off>[patient]、この古い包帯はもう要りません。外しますね。歩くのが楽になりますよ。</cwpline.care.dressing.off>
   <cwpline.care.dressing.fresh>[patient]、包帯が汚れています。きれいなものに替えますね。</cwpline.care.dressing.fresh>

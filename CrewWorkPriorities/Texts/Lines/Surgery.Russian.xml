@@ -9,6 +9,7 @@
   <cwpline.care.elective.player>[player], само это не заживёт ([what]), нужна операция. Не к спеху: когда решишься, подойди к койке ([room]), всё сделаем.</cwpline.care.elective.player>
   <cwpline.care.elective.short>[player], само это не заживёт ([what]), нужна операция, но не хватает: [items]. Скажу, когда всё будет.</cwpline.care.elective.short>
   <cwpline.care.elective.nobody>[player], само это не заживёт ([what]), нужна операция, а на борту её никто не сделает. В порту обратись к врачу.</cwpline.care.elective.nobody>
+  <cwpline.care.elective.hire>[player], само это не заживёт ([what]), нужна операция. На борту её никто не сделает, а в портовой клинике такое не лечат. Надо нанять кого-нибудь с хорошими навыками медицины.</cwpline.care.elective.hire>
   <cwpline.care.dressing.cast>[patient], кость срослась. Снимаю гипс.</cwpline.care.dressing.cast>
   <cwpline.care.dressing.off>[patient], эта старая повязка больше не нужна. Сниму, ходить станет легче.</cwpline.care.dressing.off>
   <cwpline.care.dressing.fresh>[patient], повязка грязная. Сейчас сменю на чистую.</cwpline.care.dressing.fresh>

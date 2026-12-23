@@ -202,9 +202,15 @@ namespace CrewWorkPriorities
             }
             // Somebody could, only not at this moment (busy, or every bed taken): told when it can be done.
             else if (AnySurgeon(need.Cause)) { return; }
-            else
+            // The clinic in port heals only what its affliction allows: not Neurotrauma's broken ribs, neck and skull.
+            else if (need.Cause.Prefab.HealableInMedicalClinic)
             {
                 text = Lines.Get("care.elective.nobody", "[player]，你的[what]自己不會好，要開刀，可是船上沒有人能開。靠港的時候找醫生開吧。", ("player", p.DisplayName), ("what", what));
+            }
+            else
+            {
+                text = Lines.Get("care.elective.hire", "[player]，你的[what]自己不會好，要開刀，可是船上沒有人會開，港口的診所也不治這個。得請一個醫療技能夠的人上船。",
+                    ("player", p.DisplayName), ("what", what));
             }
             if (!Speech.Say(speaker, Talk.Report, Topic.Medic, text, $"cwpelective{p.ID}", 0f)) { return; }
             toldWaits[key] = lacks.Count == 0;
