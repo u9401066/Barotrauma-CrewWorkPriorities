@@ -57,8 +57,9 @@ namespace CrewWorkPriorities
         {
             var a = f.Affliction;
             bool sign = signs.Ids.Contains(a.Identifier.Value);
-            // Worth a line: one of the vital signs, something a medic treats, or what medical.xml has a note for.
-            if (!sign && !f.Watched && !NeedsCare(a, patient.CharacterHealth) && Chronic(a) == null) { return; }
+            // Worth a line: one of the vital signs, something a medic treats, or what medical.xml has a note for. 2.26.0: or what is only
+            // held for now (OpenCase: broken ribs under a bandage), which NeedsCare leaves out because nobody has to go there.
+            if (!sign && !f.Watched && !NeedsCare(a, patient.CharacterHealth) && Chronic(a) == null && !OpenCase(a, patient.CharacterHealth)) { return; }
             if (Of(a.Identifier) is Condition c && c.Hidden && !sign && !scanned) { return; }
             string plan = !f.Item.IsEmpty ? (f.Then.IsEmpty ? $"用{ShortName(f.Item)}" : $"先用{ShortName(f.Item)}，再用{ShortName(f.Then)}") : f.Problem;
             // 2.21.1: a known source aboard keeps giving it (an Ignis Latex Canister): treating alone can't keep up.

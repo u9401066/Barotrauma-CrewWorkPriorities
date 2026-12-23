@@ -1,0 +1,24 @@
+# Old dressings (tools/inspect.ps1 dressings; Domain/Medical/DressingRules.cs on the rows of Integrations/Neurotrauma/medical.xml). Tab separated.
+# On the body: affliction@limb=strength, without a limb for one on none. Expected, in the order legs, arms, torso, head: off, change,
+# notool (could come off, but the caregiver has no tool or not the skill for it); "-": nothing.
+name	on the body	tools at hand with the skill for them	expected
+12-23 crew 1, a healed cast	slowdown=20 plastercast@rightleg=100	traumashears,divingknife	rightleg:plastercast:off
+12-23 crew 2	slowdown=10 bandageddirty@rightleg=100	traumashears,divingknife	rightleg:bandageddirty:off
+12-23 crew 4, broken ribs and a healed cast	fracturedribs=100 chestpain=100 slowdown=28 bandageddirty@torso=100 plastercast@leftleg=100	traumashears,divingknife	leftleg:plastercast:off
+12-23 crew 5	slowdown=10 bandageddirty@leftleg=100	traumashears,divingknife	leftleg:bandageddirty:off
+12-23 crew 7, both arms	slowdown=19 bandageddirty@leftarm=100 bandageddirty@rightarm=100	traumashears,divingknife	leftarm:bandageddirty:off rightarm:bandageddirty:off
+ribs, two dirty bandages: one stays	fracturedribs=100 bandageddirty@torso=100 bandageddirty@leftleg=50	traumashears,divingknife	leftleg:bandageddirty:off
+ribs, the only bandage over a cut: changed, never off	fracturedribs=100 bandageddirty@torso=100 lacerations@torso=8	traumashears,divingknife	torso:bandageddirty:change
+neck, a clean one on the arm holds it	fracturedneck=100 bandaged@leftarm=30 bandageddirty@leftleg=50	traumashears,divingknife	leftleg:bandageddirty:off
+neck, no other bandage	fracturedneck=100 bandageddirty@head=50	traumashears,divingknife	-
+the cast of a broken leg	fracturedextremity@leftleg=40 plastercast@leftleg=100	traumashears,divingknife	-
+a healed cast, only a knife	plastercast@leftleg=100	divingknife	leftleg:notool
+a healed cast, a burn under the bandage on it	plastercast@leftleg=100 bandageddirty@leftleg=40 burn@leftleg=12	traumashears,divingknife	leftleg:bandageddirty:change
+a dislocation: a dirty bandage holds as well	dislocation@rightarm=30 bandageddirty@rightarm=40	traumashears,divingknife	-
+a tourniquet on a cut artery	tourniqueted@leftleg=100 arterialcut@leftleg=50 bandageddirty@leftleg=40	traumashears,divingknife	leftleg:bandageddirty:change
+a forgotten tourniquet: not this rule's	tourniqueted@leftleg=100 bandageddirty@leftleg=40	traumashears,divingknife	-
+a broken arm without a cast: a clean one, for the cast	fracturedextremity@leftarm=60 bandageddirty@leftarm=60	traumashears,divingknife	leftarm:bandageddirty:change
+nothing under it, no tool or no skill	bandageddirty@leftleg=100	-	leftleg:notool
+only just dirty	bandageddirty@leftleg=4	traumashears,divingknife	-
+a cut almost gone	bandageddirty@leftleg=60 lacerations@leftleg=0.4	traumashears,divingknife	leftleg:bandageddirty:off
+a clean one	bandaged@leftleg=40	traumashears,divingknife	-

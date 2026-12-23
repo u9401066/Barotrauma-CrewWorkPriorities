@@ -2056,6 +2056,8 @@
   <cwptext.c5f5cb3e>引流：躯干开刀撑开后</cwptext.c5f5cb3e>
   <!-- Medical/Knowledge/MedicalKnowledge.Obtain.cs -->
   <cwptext.34c95601>CWP 不知道船上有什么能治，我先处理别的；请告诉我们要用什么</cwptext.34c95601>
+  <!-- Medical/Knowledge/MedicalKnowledge.OpenCase.cs -->
+  <cwptext.881b6a45>，还缺[0]</cwptext.881b6a45>
   <!-- Medical/Knowledge/MedicalKnowledge.Operations.cs -->
   <cwptext.dc8b9bf1>bot 不做的手术</cwptext.dc8b9bf1>
   <cwptext.f0712198>缝合</cwptext.f0712198>
@@ -2341,6 +2343,9 @@
   <cwptext.573caa6b>[0] 不在（[1]）</cwptext.573caa6b>
   <cwptext.ad68d727>[0] 开的，没有缝</cwptext.ad68d727>
   <cwptext.e60bca37>不是能缝合的船员</cwptext.e60bca37>
+  <!-- Medical/Surgery/Surgery.ElectiveGates.cs -->
+  <cwptext.d93b3a09>没有 bot 会做的术式</cwptext.d93b3a09>
+  <cwptext.e23bbe16>没有医官</cwptext.e23bbe16>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>等了 [0] 分钟没人来开刀，我先回去工作。</cwptext.9851edea>
   <!-- Medical/Surgery/Surgery.Needs.cs -->
@@ -2391,8 +2396,6 @@
   <cwptext.a9d10079>没有病人</cwptext.a9d10079>
   <cwptext.b6a54632>[0]只照顾到送空气、救命（dwellers），不开刀</cwptext.b6a54632>
   <cwptext.bdea70ba>[0]的[1]要开刀，但[2]，[3]。</cwptext.bdea70ba>
-  <cwptext.d93b3a09>没有 bot 会做的术式</cwptext.d93b3a09>
-  <cwptext.e23bbe16>没有医官</cwptext.e23bbe16>
   <cwptext.ee8df85d>CWP 不替[0]开刀（&lt;Surgery outsiders="false"&gt;）</cwptext.ee8df85d>
   <cwptext.fd2319e5>只能先就地处理</cwptext.fd2319e5>
   <!-- Medical/Surgery/Surgery.Planner.cs -->

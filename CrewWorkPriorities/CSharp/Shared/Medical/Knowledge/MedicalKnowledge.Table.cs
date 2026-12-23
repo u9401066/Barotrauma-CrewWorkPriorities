@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     /// later step requires), what never to use (&lt;Avoid&gt;), when nobody treats (&lt;Hold&gt;), what isn't a problem
     /// (&lt;Ignore&gt;), what only a hospital cures (&lt;Chronic&gt;), what may be deconstructed for an ingredient
     /// (&lt;Salvage&gt;), what heals by itself while it is small (&lt;Watch&gt;), corrections to what is derived from
-    /// an item's own effects (&lt;Derive&gt;), items banned from the game (&lt;Ban&gt;, read by ItemBans) and procedures. A wrong id or element is reported (cwp_medical), the rest is still read.
+    /// an item's own effects (&lt;Derive&gt;), old dressings and what takes them off (&lt;Dressing&gt;, &lt;Undress&gt;), items banned from the game (&lt;Ban&gt;, read by ItemBans) and procedures. A wrong id or element is reported (cwp_medical), the rest is still read.
     /// </summary>
     internal static partial class MedicalKnowledge
     {
@@ -71,6 +71,8 @@ namespace CrewWorkPriorities
                         case "SurgeryRules": SurgeryRulesElement(e); break;
                         case "Open": OpenElement(e); break;
                         case "Operation": OperationElement(e); break;
+                        case "Dressing": DressingElement(e); break;
+                        case "Undress": UndressElement(e); break;
                         case "Chronic": ChronicElement(e); break;
                         case "Salvage": SalvageElement(e); break;
                         case "Watch": WatchElement(e); break;

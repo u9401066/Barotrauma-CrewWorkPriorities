@@ -245,6 +245,10 @@
   <!-- Medical/Rounds/Rounds.Board.cs -->
   <cwplog.447890dd>, with a working health scanner</cwplog.447890dd>
   <cwplog.b9bb2ca6>[0] starts a ward round: [1] to see ([2][3])[4] (work board)</cwplog.b9bb2ca6>
+  <!-- Medical/Rounds/Rounds.Dressings.cs -->
+  <cwplog.812b6d03>fresh one for [0] ([1])</cwplog.812b6d03>
+  <cwplog.82ec5791>[0] sees to the old dressings of [1]: [2]</cwplog.82ec5791>
+  <cwplog.f282e6be>[0]: [1] off[2]</cwplog.f282e6be>
   <!-- Medical/Supplies/AIObjectiveDrawBlood.cs -->
   <cwplog.04f9b37b>another look before drawing blood: [0]</cwplog.04f9b37b>
   <cwplog.7e105046>another look before drawing blood: the medic [0]</cwplog.7e105046>
@@ -351,6 +355,10 @@
   <cwplog.72abe634>[0] doesn't want surgery: [1] (not asked again for [2] minutes)</cwplog.72abe634>
   <cwplog.8119d189>Asking [0] about surgery: [1] (valid for [2] minutes[3])</cwplog.8119d189>
   <cwplog.cc79c369>[0] agrees to surgery: [1] (within [2] minutes, this once)</cwplog.cc79c369>
+  <!-- Medical/Surgery/Surgery.Elective.cs -->
+  <cwplog.b3501c93>operation that can wait: [0] called to the bed in [1] ([2]; [3] operates, everything is there)</cwplog.b3501c93>
+  <!-- Medical/Surgery/Surgery.ElectiveGates.cs -->
+  <cwplog.15b4f2df>needs first aid first</cwplog.15b4f2df>
   <!-- Medical/Surgery/Surgery.Fetch.cs -->
   <cwplog.12c79d09>no surgical kit on them</cwplog.12c79d09>
   <cwplog.22e8a762>went for [0] [1] times and never came back with it</cwplog.22e8a762>

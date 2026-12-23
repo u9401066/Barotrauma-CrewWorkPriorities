@@ -79,6 +79,7 @@ namespace CrewWorkPriorities
             misses.Remove(p);
             visits++;
             if (finding != null) { found++; }
+            Dressings(medic, p); // 2.26.0 (Rounds.Dressings.cs): old bandages, casts of healed limbs
             if (Patients.IsPlayerPatient(p) && !p.IsIncapacitated)
             {
                 // Only promised when it is: a finding already said isn't radioed again.

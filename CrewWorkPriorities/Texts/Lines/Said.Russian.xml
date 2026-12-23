@@ -2056,6 +2056,8 @@
   <cwptext.c5f5cb3e>дренаж: после вскрытия торса</cwptext.c5f5cb3e>
   <!-- Medical/Knowledge/MedicalKnowledge.Obtain.cs -->
   <cwptext.34c95601>CWP не знает, что на борту от этого помогает, пока займусь другим; скажите, чем лечить</cwptext.34c95601>
+  <!-- Medical/Knowledge/MedicalKnowledge.OpenCase.cs -->
+  <cwptext.881b6a45>, не хватает: [0]</cwptext.881b6a45>
   <!-- Medical/Knowledge/MedicalKnowledge.Operations.cs -->
   <cwptext.dc8b9bf1>операция, которую боты не делают</cwptext.dc8b9bf1>
   <cwptext.f0712198>зашивание</cwptext.f0712198>
@@ -2341,6 +2343,9 @@
   <cwptext.573caa6b>[0]: уже нет ([1])</cwptext.573caa6b>
   <cwptext.ad68d727>разрез от игрока [0], не зашито</cwptext.ad68d727>
   <cwptext.e60bca37>не умеет зашивать</cwptext.e60bca37>
+  <!-- Medical/Surgery/Surgery.ElectiveGates.cs -->
+  <cwptext.d93b3a09>нет операции, которую умеет бот</cwptext.d93b3a09>
+  <cwptext.e23bbe16>нет медика</cwptext.e23bbe16>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>Жду операцию уже [0] мин, никто не пришел, возвращаюсь к работе.</cwptext.9851edea>
   <!-- Medical/Surgery/Surgery.Needs.cs -->
@@ -2391,8 +2396,6 @@
   <cwptext.a9d10079>нет пациента</cwptext.a9d10079>
   <cwptext.b6a54632>[0]: положены только воздух и спасение жизни (dwellers), без операций</cwptext.b6a54632>
   <cwptext.bdea70ba>[0]: нужна операция, [1], но [2], [3].</cwptext.bdea70ba>
-  <cwptext.d93b3a09>нет операции, которую умеет бот</cwptext.d93b3a09>
-  <cwptext.e23bbe16>нет медика</cwptext.e23bbe16>
   <cwptext.ee8df85d>[0]: таких CWP не оперирует (&lt;Surgery outsiders="false"&gt;)</cwptext.ee8df85d>
   <cwptext.fd2319e5>пока можно только лечить на месте</cwptext.fd2319e5>
   <!-- Medical/Surgery/Surgery.Planner.cs -->

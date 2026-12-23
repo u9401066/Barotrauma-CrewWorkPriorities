@@ -3,4 +3,13 @@
 <infotexts language="English" nowhitespace="false">
   <cwpline.surgery.cutinarrest>Keep up the CPR, don't stop! I'm draining [patient] now; it's the only way to get the heart going again.</cwpline.surgery.cutinarrest>
   <cwpline.surgery.cutinarrest.breath>Keep up the CPR, don't stop! I'm draining [patient] now; it's the only way to get the breathing going again.</cwpline.surgery.cutinarrest.breath>
+  <!-- 2.26.0: operations that can wait (Surgery.Elective.cs) and old dressings on the ward round (Rounds.Dressings.cs). [what] is the affliction's game name, [items] what is missing, [room] where the bed is. -->
+  <cwpline.care.elective.call>[patient], we're in port and it's quiet. Come to [room] and I'll fix your [what].</cwpline.care.elective.call>
+  <cwpline.care.elective.off>[patient]'s operation will have to wait, something came up. We'll do it later.</cwpline.care.elective.off>
+  <cwpline.care.elective.player>[player], your [what] won't heal by itself, it takes an operation. No rush: come to the bed in [room] whenever you like and we'll do it.</cwpline.care.elective.player>
+  <cwpline.care.elective.short>[player], your [what] won't heal by itself, it takes an operation, but we're still short of [items]. I'll tell you when we have it all.</cwpline.care.elective.short>
+  <cwpline.care.elective.nobody>[player], your [what] won't heal by itself, it takes an operation, and nobody aboard can do it. Have a doctor in port do it.</cwpline.care.elective.nobody>
+  <cwpline.care.dressing.cast>[patient], the bone has healed. I'm taking the cast off.</cwpline.care.dressing.cast>
+  <cwpline.care.dressing.off>[patient], you don't need that old bandage any more. I'll take it off, walking will be easier.</cwpline.care.dressing.off>
+  <cwpline.care.dressing.fresh>[patient], that bandage is dirty. Here's a clean one.</cwpline.care.dressing.fresh>
 </infotexts>

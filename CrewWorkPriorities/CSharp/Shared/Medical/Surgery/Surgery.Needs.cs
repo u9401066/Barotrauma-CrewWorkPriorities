@@ -149,10 +149,10 @@ namespace CrewWorkPriorities
                 if (need != null) { break; }
             }
             // Surgery: what only it cures; for the conscious with surgery="downed" still what an operation says not to wait
-            // with (<Operation awake="true">: the abdominal infection), while bots operate.
+            // with (<Operation awake="true">: the abdominal infection), while bots operate; 2.26.0: and what can wait, once called for it.
             bool awakeOnly = !surgery && !down && Settings.SurgeryMode != "off" && Settings.Operate;
-            if (need == null && (surgery || awakeOnly) &&
-                MedicalKnowledge.SurgicalNeeds(patient, viewer, scans).FirstOrDefault(x => surgery || MedicalKnowledge.AwakeOperation(x)) is Affliction a)
+            if (need == null && (surgery || awakeOnly) && MedicalKnowledge.SurgicalNeeds(patient, viewer, scans)
+                .FirstOrDefault(x => surgery || MedicalKnowledge.AwakeOperation(x) || (CalledFor(patient) && MedicalKnowledge.ElectiveOperation(x))) is Affliction a)
             {
                 var limb = patient.CharacterHealth.GetAfflictionLimb(a);
                 need = new Need { Cause = a, Surgical = true, MaxEta = Settings.SurgeryEta, WhyWhat = a.Prefab.Name.Value, Why = $"要開刀：{a.Prefab.Name.Value}{(limb != null && a.Prefab.LimbSpecific ? $"（{MedicalKnowledge.MainLimb(limb.type)}）" : "")}" };

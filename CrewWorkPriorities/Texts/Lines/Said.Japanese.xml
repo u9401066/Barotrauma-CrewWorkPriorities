@@ -2056,6 +2056,8 @@
   <cwptext.c5f5cb3e>ドレナージ：胴体を切開した後</cwptext.c5f5cb3e>
   <!-- Medical/Knowledge/MedicalKnowledge.Obtain.cs -->
   <cwptext.34c95601>艦内に治療できる物が見当たりません。先に別の作業をします。何を使えばいいか教えてください</cwptext.34c95601>
+  <!-- Medical/Knowledge/MedicalKnowledge.OpenCase.cs -->
+  <cwptext.881b6a45>、[0]が足りません</cwptext.881b6a45>
   <!-- Medical/Knowledge/MedicalKnowledge.Operations.cs -->
   <cwptext.dc8b9bf1>ボットが行わない手術</cwptext.dc8b9bf1>
   <cwptext.f0712198>縫合</cwptext.f0712198>
@@ -2341,6 +2343,9 @@
   <cwptext.573caa6b>[0]がいなくなった（[1]）</cwptext.573caa6b>
   <cwptext.ad68d727>[0]が切開し、縫合していない</cwptext.ad68d727>
   <cwptext.e60bca37>縫合できる仲間ではない</cwptext.e60bca37>
+  <!-- Medical/Surgery/Surgery.ElectiveGates.cs -->
+  <cwptext.d93b3a09>ボットにできる手術がない</cwptext.d93b3a09>
+  <cwptext.e23bbe16>医者がいない</cwptext.e23bbe16>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>手術を[0]分待ちましたが誰も来ないので、仕事に戻ります。</cwptext.9851edea>
   <!-- Medical/Surgery/Surgery.Needs.cs -->
@@ -2391,8 +2396,6 @@
   <cwptext.a9d10079>患者がいない</cwptext.a9d10079>
   <cwptext.b6a54632>[0]には空気の供給と救命だけを行い（dwellers）、手術はしない</cwptext.b6a54632>
   <cwptext.bdea70ba>[0]は[1]の手術が必要ですが、[2]。[3]。</cwptext.bdea70ba>
-  <cwptext.d93b3a09>ボットにできる手術がない</cwptext.d93b3a09>
-  <cwptext.e23bbe16>医者がいない</cwptext.e23bbe16>
   <cwptext.ee8df85d>CWPは[0]を手術しない（&lt;Surgery outsiders="false"&gt;）</cwptext.ee8df85d>
   <cwptext.fd2319e5>その場で手当てすることしかできません</cwptext.fd2319e5>
   <!-- Medical/Surgery/Surgery.Planner.cs -->

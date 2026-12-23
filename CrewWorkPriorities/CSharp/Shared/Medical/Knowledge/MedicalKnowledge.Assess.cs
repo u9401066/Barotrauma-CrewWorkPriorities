@@ -153,6 +153,7 @@ namespace CrewWorkPriorities
                     : o.Late != null ? $"超過 {o.Late.UpTo:0}，{ShortName(o.Late.Item)}沒用了{(helping.Any(IsSurgical) ? "，要開刀" : "")}"
                     : o.Forbidden != null ? $"有{ForbiddenNames(o.Forbidden, health)}，不能用{ShortName(o.Forbidden.Item)}"
                     : helping.Any(IsSurgical) ? "要開刀" : "現在用不上";
+                AddLacking(finding, patient, medic, held: o.Waiting != null && OnlyHeld(o.Waiting));
             }
             return finding;
         }

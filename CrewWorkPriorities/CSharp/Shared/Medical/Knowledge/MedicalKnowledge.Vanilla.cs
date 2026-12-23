@@ -57,6 +57,7 @@ namespace CrewWorkPriorities
                 Salvage = r.Bool("salvage", true);
                 SalvageMax = r.Float("salvagemax", 300f, 0f, 100000f);
                 SalvageWait = r.Float("salvagewait", 300f, 0f, 3600f);
+                LoadDressings(r);
                 LoadLearning(r);
                 LoadDerivation(r);
                 Verify = r.Bool("verify", true); // 2.21.1 醫療 hotfix
@@ -64,7 +65,6 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static readonly string[] SurgicalStates = { "retractedskin", "drilledbones", "surgeryincision", "clampedbleeding" };
         private static Dictionary<Character, double> leftoverSaid => Mine.leftoverSaid;
         /// <summary>Patient and item pairs this round: treatments added for what Neurotrauma keeps from bots, and dropped.</summary>
         private static HashSet<(Character, Identifier)> added => Mine.added;
@@ -230,10 +230,6 @@ namespace CrewWorkPriorities
             Build();
             return bloodPacks.Contains(item);
         }
-
-        /// <summary>Needs an opened patient: surgery comes first.</summary>
-        internal static bool IsSurgical(Remedy r) =>
-            Split(r.Requires).Any(id => SurgicalStates.Contains(id.Value)) || r.Skill.StartsWith("surgery", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>When a managed rescuer is done: what is left that it can't treat, said once in a while per patient.</summary>
         public static void RescueDonePostfix(AIObjectiveRescue __instance, bool __result)

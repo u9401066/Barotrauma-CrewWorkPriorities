@@ -245,6 +245,10 @@
   <!-- Medical/Rounds/Rounds.Board.cs -->
   <cwplog.447890dd>，带着能用的健康扫描器</cwplog.447890dd>
   <cwplog.b9bb2ca6>[0] 开始巡房：要看 [1] 人（[2][3]）[4]（工作板）</cwplog.b9bb2ca6>
+  <!-- Medical/Rounds/Rounds.Dressings.cs -->
+  <cwplog.812b6d03>[0]的 [1] 换新</cwplog.812b6d03>
+  <cwplog.82ec5791>[0] 替 [1] 整理旧敷料：[2]</cwplog.82ec5791>
+  <cwplog.f282e6be>[0]的 [1] 拆掉[2]</cwplog.f282e6be>
   <!-- Medical/Supplies/AIObjectiveDrawBlood.cs -->
   <cwplog.04f9b37b>抽之前再看一次：[0]</cwplog.04f9b37b>
   <cwplog.7e105046>抽之前再看一次：医官[0]</cwplog.7e105046>
@@ -351,6 +355,10 @@
   <cwplog.72abe634>[0] 不要开刀：[1]（[2] 分钟内不再问）</cwplog.72abe634>
   <cwplog.8119d189>问 [0] 同不同意开刀：[1]（[2] 分钟内有效[3]）</cwplog.8119d189>
   <cwplog.cc79c369>[0] 同意开刀：[1]（[2] 分钟内、只算这次）</cwplog.cc79c369>
+  <!-- Medical/Surgery/Surgery.Elective.cs -->
+  <cwplog.b3501c93>不急的刀：叫 [0] 到 [1] 的病床（[2]；[3] 开，东西都有）</cwplog.b3501c93>
+  <!-- Medical/Surgery/Surgery.ElectiveGates.cs -->
+  <cwplog.15b4f2df>他要先急救</cwplog.15b4f2df>
   <!-- Medical/Surgery/Surgery.Fetch.cs -->
   <cwplog.12c79d09>没带手术包</cwplog.12c79d09>
   <cwplog.22e8a762>去拿 [0] [1] 次，拿到的都不是它</cwplog.22e8a762>

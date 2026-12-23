@@ -222,6 +222,19 @@
            forbids="plastercast,tourniqueted" strict="true" effect="100" kit="false" note="會連石膏、止血帶一起剪掉；醫療 10 檢定失敗會割傷" />
     <Treat item="divingknife" affliction="bandageddirty" ifany="infectedwound,lacerations,gunshotwound,bitewounds,explosiondamage,burn,foreignbody"
            forbids="tourniqueted" strict="true" effect="50" kit="false" note="會連止血帶一起割掉；醫療 30 檢定失敗會割傷" />
+    <!-- 舊敷料（2.26.0，<Medical dressings>，巡房時；依反編譯的 Neurotrauma CS 2.1.1 核對：NTAfflictionsToAdd.cs 的 bandaged、bandageddirty、
+         plastercast，NTItemsData.cs 的 traumashears、divingknife）：每個有繃帶的部位（乾淨的、髒的都算）走路慢 10%，腿上的石膏慢 20%，
+         兩者都不會自己掉：打完仗的船員就這樣永遠慢下去。底下沒有要它的東西就拆；底下有傷口的換一條乾淨的。
+         撐著肋骨、頸椎、脫臼、還沒好的骨折的不拆：撐著什麼從上面 <Treat> 的 given、requires 讀，不另外寫。
+         髒繃帶照樣撐得住肋骨和頸椎，那個部位沒有傷口時也不會造成感染，所以只是撐著的不換（換了只是多用一條繃帶）。
+         from：到這個強度才算舊（沒寫：不算舊，只是可以一起拆）；under：那個部位有這些（1 以上）就還要它；fresh：換新後的狀態。 -->
+    <Dressing affliction="bandageddirty" from="10" under="infectedwound,lacerations,gunshotwound,bitewounds,explosiondamage,burn,foreignbody,bleeding,arterialcut,fracturedextremity" fresh="bandaged" />
+    <Dressing affliction="bandaged" under="infectedwound,lacerations,gunshotwound,bitewounds,explosiondamage,burn,foreignbody,bleeding,arterialcut,fracturedextremity" />
+    <Dressing affliction="plastercast" from="1" under="fracturedextremity,dislocation" />
+    <!-- 拆的工具：一剪就是那個部位全部（止血帶沒有寫在上面，所以有止血帶的部位不剪）。技能檢定是機率，失敗會出血 +15、割傷 +10，所以技能夠的人才拆。
+         手術包有創傷剪的按鈕，帶著手術包也算。 -->
+    <Undress item="traumashears" takes="bandaged,bandageddirty,tourniqueted,plastercast" skill="10" />
+    <Undress item="divingknife" takes="bandaged,bandageddirty,tourniqueted" skill="30" />
     <!-- 噴霧器宣告能治傷口感染（45），但要先裝消毒水 antiseptic 才有作用（NTItemsData.cs antisepticspray：空的只會讓自己冷卻 2 秒），bot 不會裝；
          清腹腔時裝的是食鹽水。from="999"：這個宣告不算（2.20.5：開完刀身上只有噴霧器的醫官會對著感染的傷口空噴）。 -->
     <Treat item="antisepticspray" affliction="infectedwound" from="999" effect="1" kit="false" note="要先裝消毒水才有用，bot 不裝；感染用藥膏或抗生素膠" />
@@ -354,11 +367,13 @@
          urgent（2.20.5）：沒上止血帶的動脈出血每秒失血 1.5，現在算危急的生命徵象；開刀就是治療，不能排在「手上沒東西可給」的急救後面。 -->
     <Operation id="artery" name="動脈修補" affliction="arterialcut" limb="own" rank="5" urgent="true" awake="true" note="止血帶可以暫時撐住（約 5 分鐘內要開刀）；縫合時也會拆掉止血帶" />
     <!-- 骨內固定：鑽骨（+15/秒，等到 99）→ 骨釘（一盒用 4 次）。頭部一次清掉顱骨和頸椎骨折；縫合會把鑽骨一起清掉，所以骨釘一定在縫合前 -->
-    <Operation id="skull" name="顱骨、頸椎內固定" affliction="fracturedskull,fracturedneck" from="5" limb="head" rank="6">
+    <!-- elective（2.26.0，<Surgery elective>）：不急、但自己永遠不會好（Neurotrauma：骨折每秒 +4 到 100，不會退）。以前只有倒下的人才會開到，
+         肋骨斷了的船員包著繃帶走了三個晚上。靠港平靜的時候會叫清醒的 bot 到病床旁開（一次一個、東西都齊了才叫，第一刀之前有急事就取消）。 -->
+    <Operation id="skull" name="顱骨、頸椎內固定" affliction="fracturedskull,fracturedneck" from="5" limb="head" rank="6" elective="true">
       <Do item="surgicaldrill" state="drilledbones" skill="45" safe="true" label="鑽骨" />
       <Do item="osteosynthesisimplants" cures="fracturedskull,fracturedneck" skill="45" label="骨內固定" />
     </Operation>
-    <Operation id="ribs" name="肋骨內固定" affliction="fracturedribs" from="5" limb="torso" rank="7">
+    <Operation id="ribs" name="肋骨內固定" affliction="fracturedribs" from="5" limb="torso" rank="7" elective="true">
       <Do item="surgicaldrill" state="drilledbones" skill="45" safe="true" label="鑽骨" />
       <Do item="osteosynthesisimplants" cures="fracturedribs" skill="45" label="骨內固定" />
     </Operation>
@@ -451,7 +466,7 @@
                note="先止痛（analgesia ≥ 1）或讓病人昏迷（unconsciousness ≥ 0.1），否則工具沒有作用；撐開、鑽骨、鋸骨時病人要在病床或手術台 2 公尺內（safesurgery）或真的昏迷，否則創傷性休克（麻醉藥不算）；技能看醫療 30。CWP 2.19 起倒下要開刀的人會被拖到病床旁（&lt;Surgery surgery=&quot;downed&quot;&gt;）；2.19.1 起 &lt;Surgery operate=&quot;true&quot;&gt; 時 bot 照上面的 &lt;Operation&gt; 開刀" />
     <Procedure id="骨折內固定" steps="開刀 → surgicaldrill（鑽骨，≥99）→ osteosynthesisimplants → suture" note="技能看醫療 45（沒裝 NT Surgery Plus 時）" />
     <Procedure id="四肢骨折" steps="繃帶（bandaged）→ gypsum（石膏，醫療 40）→ 每秒 −1/3 自行癒合 → traumashears 拆石膏" note="沒有夾板；新的骨折會拆掉石膏" />
-    <Procedure id="肋骨、頸椎骨折" steps="繃帶（暫時，擋住氣胸、頭部內傷與脊髓損傷）→ 開刀 → surgicaldrill → osteosynthesisimplants → suture" note="骨折每秒 +4，不會自己好" />
+    <Procedure id="肋骨、頸椎骨折" steps="繃帶（暫時，擋住氣胸、頭部內傷與脊髓損傷）→ 靠港平靜時開刀 → surgicaldrill → osteosynthesisimplants → suture" note="骨折每秒 +4，不會自己好" />
     <Procedure id="傷口感染" steps="髒繃帶換新的（只在有傷口或感染的部位）→ ointment 或 antibleeding3（或裝了 antiseptic 的 antisepticspray）→ 敗血症時 antibiotics"
                note="新鮮的繃帶、藥膏和免疫力讓感染退；髒繃帶超過 10 會讓它變重；感染 50 以上會引發敗血症；敗血症會造成壞疽，壞疽只能截肢" />
     <Procedure id="氣胸、心包填塞" steps="needle（氣胸 15 起、心包填塞 5 起；只能壓住）→ 軀幹開刀 → drainage → suture" note="針頭要醫療 20；沒有這兩種病時插針反而造成氣胸" />

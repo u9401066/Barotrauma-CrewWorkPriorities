@@ -2056,6 +2056,8 @@
   <cwptext.c5f5cb3e>drainage: after opening the torso</cwptext.c5f5cb3e>
   <!-- Medical/Knowledge/MedicalKnowledge.Obtain.cs -->
   <cwptext.34c95601>CWP knows of nothing aboard that treats this, I'll do other things first; tell us what to use</cwptext.34c95601>
+  <!-- Medical/Knowledge/MedicalKnowledge.OpenCase.cs -->
+  <cwptext.881b6a45>, still short of [0]</cwptext.881b6a45>
   <!-- Medical/Knowledge/MedicalKnowledge.Operations.cs -->
   <cwptext.dc8b9bf1>an operation bots don't do</cwptext.dc8b9bf1>
   <cwptext.f0712198>stitches</cwptext.f0712198>
@@ -2341,6 +2343,9 @@
   <cwptext.573caa6b>[0] is gone ([1])</cwptext.573caa6b>
   <cwptext.ad68d727>[0] cut them open and didn't close them</cwptext.ad68d727>
   <cwptext.e60bca37>not a crewmate who can stitch</cwptext.e60bca37>
+  <!-- Medical/Surgery/Surgery.ElectiveGates.cs -->
+  <cwptext.d93b3a09>no operation a bot can do</cwptext.d93b3a09>
+  <cwptext.e23bbe16>no medic</cwptext.e23bbe16>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>Waited [0] minutes for surgery and nobody came, going back to work.</cwptext.9851edea>
   <!-- Medical/Surgery/Surgery.Needs.cs -->
@@ -2391,8 +2396,6 @@
   <cwptext.a9d10079>no patient</cwptext.a9d10079>
   <cwptext.b6a54632>a [0] only gets air and life saving (dwellers), no surgery</cwptext.b6a54632>
   <cwptext.bdea70ba>[0] needs surgery for [1], but [2], [3].</cwptext.bdea70ba>
-  <cwptext.d93b3a09>no operation a bot can do</cwptext.d93b3a09>
-  <cwptext.e23bbe16>no medic</cwptext.e23bbe16>
   <cwptext.ee8df85d>CWP doesn't operate on a [0] (&lt;Surgery outsiders="false"&gt;)</cwptext.ee8df85d>
   <cwptext.fd2319e5>all we can do is treat them on the spot</cwptext.fd2319e5>
   <!-- Medical/Surgery/Surgery.Planner.cs -->

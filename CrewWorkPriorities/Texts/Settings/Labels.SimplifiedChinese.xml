@@ -878,6 +878,8 @@
   <cwp.setting.medical.derivedweight>推断物品的权重</cwp.setting.medical.derivedweight>
   <cwp.setting.medical.verify>验证疗效</cwp.setting.medical.verify>
   <cwp.setting.medical.verify.desc>选用前先验证治疗真的有效。</cwp.setting.medical.verify.desc>
+  <cwp.setting.medical.dressings>拆旧绷带和石膏</cwp.setting.medical.dressings>
+  <cwp.setting.medical.dressings.desc>平静时巡房顺便做：没有用的脏绷带拆掉、底下有伤口的换新、骨折好了的石膏拆掉；它们会让人一直走得比较慢。撑着骨折的不动。关：照 2.25.2。</cwp.setting.medical.dressings.desc>
   <cwp.setting.medical.caregivers>谁当医护</cwp.setting.medical.caregivers>
   <cwp.setting.outsiderescue.enabled>启用</cwp.setting.outsiderescue.enabled>
   <cwp.setting.outsiderescue.enabled.desc>bot 去船外救倒下的人。</cwp.setting.outsiderescue.enabled.desc>
@@ -965,6 +967,8 @@
   <cwp.setting.surgery.prep.desc>平时帮手术台放气瓶和滤网，旁边放手术包。</cwp.setting.surgery.prep.desc>
   <cwp.setting.surgery.carryplayers>倒下的玩家：搬到病床吗</cwp.setting.surgery.carryplayers>
   <cwp.setting.surgery.carryplayers.desc>开（出厂值）：你倒下时，bot 先就地止血和 CPR，撑得到而且路上安全就把你搬到最近的病床或手术台旁。关：不搬，就地治疗和开刀，只请附近的玩家帮忙搬。</cwp.setting.surgery.carryplayers.desc>
+  <cwp.setting.surgery.elective>不急的手术</cwp.setting.surgery.elective>
+  <cwp.setting.surgery.elective.desc>靠港而且平静的时候，东西都齐了，就叫肋骨、颈椎或颅骨骨折的 bot 到病床旁开刀，一次一个；在海上不叫。玩家每次停靠只告诉一次，想开再来。关：这些只替倒下的人开。</cwp.setting.surgery.elective.desc>
   <cwp.setting.triage.enabled>启用</cwp.setting.triage.enabled>
   <cwp.setting.triage.enabled.desc>照多快会恶化排病人的先后。</cwp.setting.triage.enabled.desc>
   <cwp.setting.triage.soon>几秒内会昏迷算危急</cwp.setting.triage.soon>

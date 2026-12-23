@@ -3,4 +3,13 @@
 <infotexts language="Russian" nowhitespace="false">
   <cwpline.surgery.cutinarrest>Реанимацию не прекращать! [patient]: сейчас ставлю дренаж, иначе сердце не запустить.</cwpline.surgery.cutinarrest>
   <cwpline.surgery.cutinarrest.breath>Реанимацию не прекращать! [patient]: сейчас ставлю дренаж, иначе дыхание не вернуть.</cwpline.surgery.cutinarrest.breath>
+  <!-- 2.26.0: operations that can wait (Surgery.Elective.cs) and old dressings on the ward round (Rounds.Dressings.cs). [what] is the affliction's game name, [items] what is missing, [room] where the bed is. -->
+  <cwpline.care.elective.call>[patient], мы в порту, сейчас тихо. Подойди к койке ([room]), займусь твоей травмой: [what].</cwpline.care.elective.call>
+  <cwpline.care.elective.off>[patient]: с операцией придётся подождать, есть дело поважнее. Вернёмся к ней позже.</cwpline.care.elective.off>
+  <cwpline.care.elective.player>[player], само это не заживёт ([what]), нужна операция. Не к спеху: когда решишься, подойди к койке ([room]), всё сделаем.</cwpline.care.elective.player>
+  <cwpline.care.elective.short>[player], само это не заживёт ([what]), нужна операция, но не хватает: [items]. Скажу, когда всё будет.</cwpline.care.elective.short>
+  <cwpline.care.elective.nobody>[player], само это не заживёт ([what]), нужна операция, а на борту её никто не сделает. В порту обратись к врачу.</cwpline.care.elective.nobody>
+  <cwpline.care.dressing.cast>[patient], кость срослась. Снимаю гипс.</cwpline.care.dressing.cast>
+  <cwpline.care.dressing.off>[patient], эта старая повязка больше не нужна. Сниму, ходить станет легче.</cwpline.care.dressing.off>
+  <cwpline.care.dressing.fresh>[patient], повязка грязная. Сейчас сменю на чистую.</cwpline.care.dressing.fresh>
 </infotexts>

@@ -159,6 +159,52 @@ namespace CrewWorkPriorities
             return into.Count;
         }
 
+        /// <summary>
+        /// 2.26.0 (X1): what the operation for this one affliction still lacks aboard, into <paramref name="into"/>, however busy or skilled the
+        /// surgeons are now: the instruments (two or more of a missing kit's: the kit), what it uses up, a suture, a painkiller. Never what only
+        /// lies on the other side of the dock. The same supply question as the surgeon's gate (<see cref="SurgeonGate"/>).
+        /// </summary>
+        internal static int Lacks(Character p, Character m, Affliction a, List<Identifier> into)
+        {
+            into.Clear();
+            var rules = MedicalKnowledge.SurgeryRules;
+            if (rules == null || p == null || m == null || !Settings.Operate || !Capabilities.Has(Capability.Surgery)) { return 0; }
+            var limb = a.Prefab.LimbSpecific ? p.CharacterHealth.GetAfflictionLimb(a)?.type ?? LimbType.None : LimbType.None;
+            var plan = PlanFor(new[] { new Finding(a.Identifier, a.Strength, limb) }, MedicalKnowledge.Operations, SettingOn, Settings.Procedures);
+            if (plan.Empty) { return 0; }
+            var ask = AskFor(m, p, plan);
+            bool kit = KitAboard(m, rules, ask);
+            int kitTools = 0;
+            foreach (var (id, count) in ItemsFor(plan, rules))
+            {
+                bool inKit = rules.KitTools.Contains(id) && NtBridge.HasKitTool(id.Value);
+                if ((inKit && kit) || SupplySource.Count(id, ask) >= count || AcrossTheDock(id, ask)) { continue; }
+                into.Add(id);
+                if (inKit && Settings.Kit && !rules.Kit.IsEmpty) { kitTools++; }
+            }
+            if (kitTools > 1)
+            {
+                into.RemoveAll(rules.KitTools.Contains);
+                into.Insert(0, rules.Kit);
+            }
+            if (!NumbOk(MedicalKnowledge.Strongest(p, Analgesia), MedicalKnowledge.Strongest(p, Unconsciousness), StartBar(p)) && Painkiller(m, p, carriedOnly: false) == null &&
+                FirstAidRules.AnaesthesiaBar(p.CharacterHealth) == null && FirstPainkiller(m, rules) is Identifier pain && !AcrossTheDock(pain, ask))
+            {
+                into.Add(pain);
+            }
+            return into.Count;
+        }
+
+        /// <summary>A usable copy lies on the other side of the dock only: brought over, not missing.</summary>
+        private static bool AcrossTheDock(Identifier id, in SupplyAsk ask)
+        {
+            SupplySource.Explain(id, ask, explained);
+            bool across = false;
+            foreach (var (_, why) in explained) { across |= why == SupplyMiss.OtherSide; }
+            explained.Clear();
+            return across;
+        }
+
         /// <summary>2.25.0: a caregiver's gate for this patient passed after <paramref name="at"/>, or the operation is under way: nothing is missing any more.</summary>
         internal static bool Supplied(Character p, double at) => OpOf(p) != null || (gatePassed.TryGetValue(p, out double passed) && passed > at);
 

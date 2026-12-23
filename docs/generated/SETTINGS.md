@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-770 keys: Feature 322, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
+772 keys: Feature 324, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -335,6 +335,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Medical salvage>` | Feature | true |  | now / 立即 | Salvage ingredients | 拆東西取材料 | salvage="true"：缺的材料可以拿 medical.xml &lt;Salvage&gt; 列的東西去分解機拆出來時，醫官會去拆、把材料帶回來再合成。 |
 | `<Medical salvagemax>` | Value | 300 | 0–100000 | now / 立即 | Most value to salvage | 最多拆多貴的東西 | salvagemax="300"：底價超過這個數字的東西不拆（列了也不拆 |
 | `<Medical salvagewait>` | Value | 300 | 0–3600 | now / 立即 | Leave players' items (s) | 玩家的東西多久不碰（秒） | salvagewait="300"：玩家身上拿過的東西、船員（bot 也算）從船外帶回來的東西，離手或上船後這麼多秒內不拆（0 到 3600 |
+| `<Medical dressings>` | Feature | true |  | now / 立即 | Old bandages and casts | 拆舊繃帶和石膏 | dressings="true"：醫官巡房時順便處理舊敷料（要平靜 |
 | `<Medical learn>` | Feature | true |  | now / 立即 | Learn from treatments | 從治療學習 | learn="true"：bot 每次用藥後看有沒有效 |
 | `<Medical foreignweight>` | Value | 0.6 | 0–1 | now / 立即 | Other mods' item weight | 其他模組物品的權重 | foreignweight="0.6"：其他模組的醫療物品（沒有經過 Neurotrauma 核對的）和已知的物品（medical.xml、Neurotrauma 的）治同一個病症時， 它的得分最多是已知物品的這麼多倍，身上有已知的就先用已知的（0 到 1 |
 | `<Medical settle>` | Value | 8 | 4–30 | now / 立即 | Judge after (s) | 幾秒後判斷效果 | settle="8"：用藥後等幾秒再看有沒有效（4 到 30 |
@@ -394,6 +395,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Surgery arrestfirst>` | Feature | true |  | now / 立即 | Arrest first | 先救心肺停止 |  |
 | `<Surgery players>` | Feature | true |  | now / 立即 | Operate on players | 玩家也動手術 |  |
 | `<Surgery prep>` | Feature | true |  | now / 立即 | Prepare operating tables | 整備手術台 |  |
+| `<Surgery elective>` | Feature | true |  | now / 立即 | Operations that can wait | 不急的刀 |  |
 | `<Triage enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 傷勢預測：soon 幾秒內會昏迷算危急 |
 | `<Triage soon>` | Value | 60 | 10–300 | now / 立即 | Urgent within (s) | 幾秒內會昏迷算危急 |  |
 | `<Triage horizon>` | Value | 180 | 60–600 | now / 立即 | Forecast horizon (s) | 預測多遠（秒） |  |

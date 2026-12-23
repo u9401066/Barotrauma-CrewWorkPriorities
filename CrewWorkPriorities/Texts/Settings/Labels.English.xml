@@ -878,6 +878,8 @@
   <cwp.setting.medical.derivedweight>Derived item weight</cwp.setting.medical.derivedweight>
   <cwp.setting.medical.verify>Verify treatments</cwp.setting.medical.verify>
   <cwp.setting.medical.verify.desc>A treatment is checked against what it really does before it is chosen.</cwp.setting.medical.verify.desc>
+  <cwp.setting.medical.dressings>Old bandages and casts</cwp.setting.medical.dressings>
+  <cwp.setting.medical.dressings.desc>On the ward round, in calm: a dirty bandage nothing needs comes off, one over a wound is changed, the cast of a healed limb comes off. Each slows its wearer for good. What holds broken bones stays. Off: as in 2.25.2.</cwp.setting.medical.dressings.desc>
   <cwp.setting.medical.caregivers>Caregivers by</cwp.setting.medical.caregivers>
   <cwp.setting.outsiderescue.enabled>Enabled</cwp.setting.outsiderescue.enabled>
   <cwp.setting.outsiderescue.enabled.desc>Bots rescue the downed outside the sub.</cwp.setting.outsiderescue.enabled.desc>
@@ -965,6 +967,8 @@
   <cwp.setting.surgery.prep.desc>In peace the operating tables get a gas tank and a filter, and a kit nearby.</cwp.setting.surgery.prep.desc>
   <cwp.setting.surgery.carryplayers>Downed players: carry them to a bed?</cwp.setting.surgery.carryplayers>
   <cwp.setting.surgery.carryplayers.desc>On (as shipped): when you go down, bots stop the bleeding and do CPR where you lie, then carry you to the nearest bed or operating table if you can survive the trip and the way is safe. Off: you are treated and operated on where you lie, and only a player nearby is asked to carry you.</cwp.setting.surgery.carryplayers.desc>
+  <cwp.setting.surgery.elective>Operations that can wait</cwp.setting.surgery.elective>
+  <cwp.setting.surgery.elective.desc>Docked and in calm, an awake bot with broken ribs, neck or skull is called to the bed and operated on, one at a time, when everything it takes is aboard; never at sea. Players are only told, once per stay. Off: only those who go down are operated on for it.</cwp.setting.surgery.elective.desc>
   <cwp.setting.triage.enabled>Enabled</cwp.setting.triage.enabled>
   <cwp.setting.triage.enabled.desc>Patients are ranked by how soon they get worse.</cwp.setting.triage.enabled.desc>
   <cwp.setting.triage.soon>Urgent within (s)</cwp.setting.triage.soon>

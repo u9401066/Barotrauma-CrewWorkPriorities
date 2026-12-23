@@ -4095,8 +4095,13 @@
        2.21.1 醫療 hotfix：verify="true"：物品自己宣告能治、但它自己的效果不降那個病症的（例如 DSW 急救包對縫合後的傷口），bot 不用；
          效果只作用在使用的人自己身上的（例如 UNSC Hemostatic Foam），只用在自己身上，不拿去治別人、也不說缺它。
          Neurotrauma 程式處理的物品照宣告用；medical.xml 寫了同一個物品、同一個病症的 <Treat> 時以那一行為準。cwp_medical 的「宣告不實」列出全部。
-         false：照 2.21.0（只停用這一局學到沒效的）。 -->
-  <Medical enabled="true" safeblood="true" leftovers="true" kit="2" craft="true" steps="true" chains="true" salvage="true" salvagemax="300" salvagewait="300" learn="true" foreignweight="0.6" settle="8" derive="true" derivedweight="0.5" caregivers="profile" verify="true" />
+         false：照 2.21.0（只停用這一局學到沒效的）。
+       2.26.0：dressings="true"：醫官巡房時順便處理舊敷料（要平靜；自己身上的也看）。Neurotrauma 裡每個包著繃帶的部位走路慢 10%（髒的也是）、
+         腿上的石膏慢 20%，而且永遠不會自己掉：打過幾場仗的船員就這樣一直慢下去。髒繃帶底下沒有傷口、感染、骨折就拆掉；底下有的換一條乾淨的
+         （醫官身上有、而且船上的比船員人數多才換，每個人至少留一條）；骨折好了的石膏拆掉。撐著肋骨、頸椎、脫臼的最後一條不拆，髒的也不換（一樣撐得住）；
+         還沒好的骨折的石膏、有止血帶的部位都不動。用身上的手術包、創傷剪（醫療 10 以上）或潛水刀（醫療 30 以上，拆不了石膏）；技能不夠會割傷人，所以不做。
+         玩家也算（會跟你說一聲），乘客不算。主控台「[CWP 巡房] … 整理舊敷料：…」。false：照 2.25.2（只有底下有傷口時，急救才換）。 -->
+  <Medical enabled="true" safeblood="true" leftovers="true" kit="2" craft="true" steps="true" chains="true" salvage="true" salvagemax="300" salvagewait="300" learn="true" foreignweight="0.6" settle="8" derive="true" derivedweight="0.5" caregivers="profile" verify="true" dressings="true" />
   <!-- 海上血庫（只有裝了 Neurotrauma 時有作用；沒裝時什麼都不做，原版不變）。Neurotrauma 底下船上做不出任何血袋，
        唯一能一直補血的方法是用空血袋（emptybloodpack）抽船員的血。cwp_status、cwp_medical、cwp_ready 都有「血庫」一行。
        捐血者保護（不管 enabled，玩家自己抽的也算）：抽血後 cooldown 秒內（預設 600），只要失血 ≤ 35、沒有出血、
@@ -4224,7 +4229,7 @@
   <Surgery enabled="true" ventilate="true" shock="true" surgery="downed" walk="true" lie="true" stretcher="true"
            fullphysics="true" tellplayers="true" reach="0.75" keep="0.9" margin="20" wait="180" recall="600" cooldown="60" surgeryeta="60"
            operate="true" inplace="unconscious" skillopen="30" skilldeep="45" procedures="all" kit="true" closeup="true" closeupdelay="6" shockabort="25" maxattempts="2"
-           outsiders="true" arrestfirst="true" players="true" prep="true" carryplayers="true" />
+           outsiders="true" arrestfirst="true" players="true" prep="true" carryplayers="true" elective="true" />
   <!-- 2.21.2：players（預設 true）：玩家在家裡的病床或手術台旁（同一間、約 1.8 公尺內，不用躺上去：Neurotrauma 的床和手術台給 200 px 內的人
          safesurgery；2.22.10.2 更正舊說明），或已經倒下時，醫官也替玩家開刀（倒下的先搬到床邊，見 carryplayers），
          關卡和船員一樣（技能、器械、止痛或昏迷、戰鬥中不開…）；玩家走開就中止並先縫合。12-10 船長腹腔感染到 100、敗血症 98 都沒人開刀，
@@ -4236,6 +4241,13 @@
          這些放在手術台那間的東西，整理收納不會再搬走。
          一次一件、只在平時（2.22.10.2 <CareFixes prepurgent>：有人等救命刀時不等平時，被登艦除外，先找助手）；
          船上沒有的東西每 10 分鐘說一次（寫出是手術台的第幾格）。主控台「[CWP 手術台] …」。false：照舊不準備。
+       elective（2.26.0，預設 true，要 walk 和 operate）：可以等、但自己永遠不會好的刀（medical.xml <Operation elective="true">：肋骨、頸椎、顱骨骨折）。
+         以前只有倒下的人才會開到：有人包著繃帶、斷著肋骨走了三個晚上。現在靠港而且平靜時（在海上不開；救命的刀照舊，哪裡都開），
+         醫官沒有別人要治、有人能開而且有空、器械、骨釘、縫線、止痛藥都齊、病床有空，就叫一個 bot 過去開，一次一個，頸椎和顱骨先。
+         第一刀之前有任何急事（警報、有人受傷、你的命令、要出港）就取消，他回去做事；下刀以後照原本的規則開完或縫好。沒開成 10 分鐘後再說，被打斷 2 分鐘後再說。
+         缺東西時巡房和醫療回報會說出來，照一般缺藥的規則做或建議買。
+         你自己的：每次停靠只告訴你一次是什麼、要什麼（海上新受的傷當下說一次），想開再到病床旁，不會來抓你；乘客和居民照舊。
+         主控台「[CWP 手術] 不急的刀：…」，cwp_status 的病床行。false：照 2.25.2（清醒的不叫，玩家每 5 分鐘提醒一次）。
        -->
   <!-- 上面 <Surgery> 的 2.20.7 新設定：
        outsiders（預設 true）：倒地的乘客、居民（dwellers="care"；任務的倖存者也是乘客）也開刀，關卡和船員一樣（技能、器械、縫線、止痛、病床、戰鬥…）；

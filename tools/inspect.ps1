@@ -35,6 +35,8 @@ param([Parameter(Position = 0)][string]$Command = 'check', [switch]$NoBuild, [sw
 # 2.25.2: .\inspect.ps1 fight [facts.tsv] - the guns/leaks balance (Domain/Ship/FightRepair) on tools\samples\fight.tsv, exit 1 on a bad row.
 if ($Command -eq 'fight') { $file = if ($Rest.Count -gt 0) { $Rest[0] } else { Join-Path $PSScriptRoot 'samples\fight.tsv' }; $Command = 'replay'; $Rest = @('fight', $file) }
 if ($Command -eq 'machines') { $Command = 'replay'; $Rest = @('machines') }
+# 2.26.0: .\inspect.ps1 dressings - which old bandages and casts come off (Domain/Medical/DressingRules) on tools\samples\dressings.tsv, exit 1 on a difference.
+if ($Command -eq 'dressings') { $Command = 'replay'; $Rest = @('dressings', (Join-Path $ModSource 'Integrations\Neurotrauma\medical.xml'), (Join-Path $PSScriptRoot 'samples\dressings.tsv')) }
 # 2.26: .\inspect.ps1 sim run|compare|sweep|calibrate|params ... - the crew simulator (tools\replay\Sim): an evening of a boat and its crew
 #   with the mod's own Domain rules, for trying parameters over many seeds. A tool, never a check. .\inspect.ps1 sim shows its words.
 if ($Command -eq 'sim') { $Command = 'replay'; $Rest = @('sim') + $Rest }

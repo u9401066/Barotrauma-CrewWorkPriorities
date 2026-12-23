@@ -878,6 +878,8 @@
   <cwp.setting.medical.derivedweight>Вес определенных предметов</cwp.setting.medical.derivedweight>
   <cwp.setting.medical.verify>Проверять лечение</cwp.setting.medical.verify>
   <cwp.setting.medical.verify.desc>Прежде чем выбрать лечение, проверяется, что оно делает на самом деле.</cwp.setting.medical.verify.desc>
+  <cwp.setting.medical.dressings>Старые повязки и гипс</cwp.setting.medical.dressings>
+  <cwp.setting.medical.dressings.desc>На обходе в спокойное время ненужную грязную повязку снимают, повязку на ране меняют, гипс с зажившей конечности снимают: из-за них человек всё время ходит медленнее. То, что держит сломанные кости, остаётся. Выкл.: как в 2.25.2.</cwp.setting.medical.dressings.desc>
   <cwp.setting.medical.caregivers>Кто считается медиком</cwp.setting.medical.caregivers>
   <cwp.setting.outsiderescue.enabled>Включено</cwp.setting.outsiderescue.enabled>
   <cwp.setting.outsiderescue.enabled.desc>Боты спасают тех, кто без сознания снаружи подлодки.</cwp.setting.outsiderescue.enabled.desc>
@@ -965,6 +967,8 @@
   <cwp.setting.surgery.prep.desc>В спокойное время в операционные столы ставят баллон и фильтр, а рядом кладут хирургический набор.</cwp.setting.surgery.prep.desc>
   <cwp.setting.surgery.carryplayers>Игрок без сознания: нести к койке?</cwp.setting.surgery.carryplayers>
   <cwp.setting.surgery.carryplayers.desc>Вкл. (исходное значение): если вы без сознания, боты на месте останавливают кровь и проводят реанимацию, а затем несут вас к ближайшей койке или операционному столу, если вы выдержите дорогу и путь безопасен. Выкл.: лечат и оперируют там, где вы лежите, а перенести просят только игрока поблизости.</cwp.setting.surgery.carryplayers.desc>
+  <cwp.setting.surgery.elective>Операции, которые могут подождать</cwp.setting.surgery.elective>
+  <cwp.setting.surgery.elective.desc>В порту, в спокойное время, бота со сломанными рёбрами, шеей или черепом зовут к койке и оперируют, по одному, если всё нужное есть на борту; в море не зовут. Игроку говорят только один раз за стоянку. Выкл.: это оперируют только тем, кто упал.</cwp.setting.surgery.elective.desc>
   <cwp.setting.triage.enabled>Включено</cwp.setting.triage.enabled>
   <cwp.setting.triage.enabled.desc>Очередность пациентов зависит от того, как скоро им станет хуже.</cwp.setting.triage.enabled.desc>
   <cwp.setting.triage.soon>Срочно, если в пределах (с)</cwp.setting.triage.soon>

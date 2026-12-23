@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
             gateNeed = 1;
             gateSurgeon = m; // 2.22.10.2 recheck 2 (r2a-4): MissingFor asks as this surgeon
             // 2.22.10.2 K2: a kit the way Neurotrauma asks for one (NtBridge.KitCarried: a mod's kit too), or one to fetch.
-            bool kit = Settings.Kit && !rules.Kit.IsEmpty && (NtBridge.KitCarried(m) || SupplySource.Has(rules.Kit, ask));
+            bool kit = KitAboard(m, rules, ask);
             bool Has(Identifier i)
             {
                 if (SupplySource.Has(i, ask) || (kit && rules.KitTools.Contains(i) && NtBridge.HasKitTool(i.Value))) { return true; }
@@ -81,6 +81,21 @@ namespace CrewWorkPriorities
             }
             gateMissing.Clear();
             return Missed(p, null);
+        }
+
+        /// <summary>A surgical kit on this medic or to be had, whose tools stand in for the real ones.</summary>
+        private static bool KitAboard(Character m, MedicalKnowledge.SurgeryRulesRow rules, in SupplyAsk ask) =>
+            Settings.Kit && !rules.Kit.IsEmpty && (NtBridge.KitCarried(m) || SupplySource.Has(rules.Kit, ask));
+
+        /// <summary>The mildest painkiller of &lt;SurgeryRules&gt; this medic gives for sure, aboard or not (null: none).</summary>
+        private static Identifier? FirstPainkiller(Character m, MedicalKnowledge.SurgeryRulesRow rules)
+        {
+            var makers = MedicalKnowledge.ProducersOf(Analgesia);
+            foreach (var (id, _) in rules.Painkillers.OrderBy(x => x.Value))
+            {
+                if (!ItemBans.Banned(id) && makers.FirstOrDefault(r => r.Item == id) is { } maker && MedicalKnowledge.Sure(maker, m)) { return id; }
+            }
+            return null;
         }
 
         /// <summary>
