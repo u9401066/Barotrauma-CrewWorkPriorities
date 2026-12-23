@@ -175,12 +175,13 @@ namespace CrewWorkPriorities
             if (entry != null && !entry.Removed && now - entryAt < EntryAge) { return entry; }
             entryAt = now;
             if (entry != null && !entry.Removed && home != null && AIObjectiveLeaveSub.WayThrough(entry, character)) { return entry; }
-            entry = Haul.EntryHull(character, h => !(badEntries.TryGetValue(h, out double until) && now < until));
-            if (badEntries.Count > 0 && (entry == null || !AIObjectiveLeaveSub.WayThrough(entry, character)))
+            entry = Haul.EntryHull(character, h => !(badEntries.TryGetValue(h, out double until) && now < until) && AIObjectiveLeaveSub.WayThrough(h, character));
+            if (entry == null && badEntries.Count > 0)
             {
                 badEntries.Clear();
-                entry = Haul.EntryHull(character);
+                entry = Haul.EntryHull(character, h => AIObjectiveLeaveSub.WayThrough(h, character));
             }
+            entry ??= Haul.EntryHull(character);
             return entry;
         }
 
