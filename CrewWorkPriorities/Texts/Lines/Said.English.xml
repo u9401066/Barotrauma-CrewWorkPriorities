@@ -2353,7 +2353,6 @@
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>Waited [0] minutes for surgery and nobody came, going back to work.</cwptext.9851edea>
   <!-- Medical/Surgery/Surgery.Needs.cs -->
-  <cwptext.15fb6a93>needs surgery: [0][1]</cwptext.15fb6a93>
   <cwptext.3ada593d>[0] is on it</cwptext.3ada593d>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwptext.33388bb0>in a stasis bag, outside or not crew</cwptext.33388bb0>
@@ -2451,6 +2450,7 @@
   <cwptext.9db83839>[0] ([1], already on the clinic's list, nothing urgent)</cwptext.9db83839>
   <cwptext.b65b2981>[0] (not urgent, lives first)</cwptext.b65b2981>
   <!-- Medical/Surgery/Surgery.Walk.cs -->
+  <cwptext.15fb6a93>needs surgery: [0][1]</cwptext.15fb6a93>
   <cwptext.7221e894>needs surgery: [0]</cwptext.7221e894>
   <cwptext.aa17aa47>nobody can operate now ([0])</cwptext.aa17aa47>
   <cwptext.c6d77d80>vitality 0%, can't move</cwptext.c6d77d80>

@@ -177,13 +177,6 @@
   <!-- Foundation/Modules/Patcher.cs -->
   <cwplog.5e1cd1c8>this</cwplog.5e1cd1c8>
   <cwplog.71ec173b>Can't find [0].[1], that part of [2] is off (another game version?)</cwplog.71ec173b>
-  <!-- Foundation/Modules/Phases.cs -->
-  <cwplog.04d36135>, from now on every [0] s until it is within its budget</cwplog.04d36135>
-  <cwplog.0b9dd0dc>situation</cwplog.0b9dd0dc>
-  <cwplog.6a2ca302>damage assessment</cwplog.6a2ca302>
-  <cwplog.8c0a3b83>Phase "[0]" went over its budget for [1] s ([2] ms; now [3])[4]</cwplog.8c0a3b83>
-  <cwplog.a3fb9cff>fires and dispatch</cwplog.a3fb9cff>
-  <cwplog.c41ee7bd> (lives or the sub depend on it, not put off)</cwplog.c41ee7bd>
   <!-- Foundation/Modules/Spread.cs -->
   <cwplog.249039bd>sliced work "[0]"</cwplog.249039bd>
   <!-- Foundation/Profiles/ProfileParser.cs -->

@@ -2353,7 +2353,6 @@
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>等了 [0] 分钟没人来开刀，我先回去工作。</cwptext.9851edea>
   <!-- Medical/Surgery/Surgery.Needs.cs -->
-  <cwptext.15fb6a93>要开刀：[0][1]</cwptext.15fb6a93>
   <cwptext.3ada593d>[0] 正在处理</cwptext.3ada593d>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwptext.33388bb0>停滞袋、船外或不是船员</cwptext.33388bb0>
@@ -2451,6 +2450,7 @@
   <cwptext.9db83839>[0]（[1]，已在诊所排了，不急的刀不开）</cwptext.9db83839>
   <cwptext.b65b2981>[0]（不急，先救命）</cwptext.b65b2981>
   <!-- Medical/Surgery/Surgery.Walk.cs -->
+  <cwptext.15fb6a93>要开刀：[0][1]</cwptext.15fb6a93>
   <cwptext.7221e894>要开刀：[0]</cwptext.7221e894>
   <cwptext.aa17aa47>现在没人能开（[0]）</cwptext.aa17aa47>
   <cwptext.c6d77d80>生命 0%，动不了</cwptext.c6d77d80>

@@ -177,13 +177,6 @@
   <!-- Foundation/Modules/Patcher.cs -->
   <cwplog.5e1cd1c8>此</cwplog.5e1cd1c8>
   <cwplog.71ec173b>找不到 [0].[1]，[2]功能的这部分停用（游戏版本不同？）</cwplog.71ec173b>
-  <!-- Foundation/Modules/Phases.cs -->
-  <cwplog.04d36135>，之后每 [0] 秒跑一次直到回到预算内</cwplog.04d36135>
-  <cwplog.0b9dd0dc>情势</cwplog.0b9dd0dc>
-  <cwplog.6a2ca302>损管评估</cwplog.6a2ca302>
-  <cwplog.8c0a3b83>相位“[0]”连续 [1] 秒超过预算（[2] 毫秒；这次 [3]）[4]</cwplog.8c0a3b83>
-  <cwplog.a3fb9cff>火警与派工</cwplog.a3fb9cff>
-  <cwplog.c41ee7bd>（攸关人命或船，不延后）</cwplog.c41ee7bd>
   <!-- Foundation/Modules/Spread.cs -->
   <cwplog.249039bd>分格工作“[0]”</cwplog.249039bd>
   <!-- Foundation/Profiles/ProfileParser.cs -->

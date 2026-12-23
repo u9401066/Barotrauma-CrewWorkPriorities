@@ -2353,7 +2353,6 @@
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>手術を[0]分待ちましたが誰も来ないので、仕事に戻ります。</cwptext.9851edea>
   <!-- Medical/Surgery/Surgery.Needs.cs -->
-  <cwptext.15fb6a93>要手術：[0][1]</cwptext.15fb6a93>
   <cwptext.3ada593d>[0]が対応中</cwptext.3ada593d>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwptext.33388bb0>停滞バッグの中、艦外、または乗組員ではない</cwptext.33388bb0>
@@ -2451,6 +2450,7 @@
   <cwptext.9db83839>[0]（[1]、診療所の予定に入っている、急ぎではない）</cwptext.9db83839>
   <cwptext.b65b2981>[0]（急ぎではない、救命が先）</cwptext.b65b2981>
   <!-- Medical/Surgery/Surgery.Walk.cs -->
+  <cwptext.15fb6a93>要手術：[0][1]</cwptext.15fb6a93>
   <cwptext.7221e894>要手術：[0]</cwptext.7221e894>
   <cwptext.aa17aa47>今は手術できる人がいない（[0]）</cwptext.aa17aa47>
   <cwptext.c6d77d80>活力0%で動けません</cwptext.c6d77d80>

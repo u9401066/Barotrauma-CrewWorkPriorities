@@ -2353,7 +2353,6 @@
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>Жду операцию уже [0] мин, никто не пришел, возвращаюсь к работе.</cwptext.9851edea>
   <!-- Medical/Surgery/Surgery.Needs.cs -->
-  <cwptext.15fb6a93>нужна операция: [0][1]</cwptext.15fb6a93>
   <cwptext.3ada593d>[0] уже занимается</cwptext.3ada593d>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwptext.33388bb0>в стазис-мешке, снаружи или не из команды</cwptext.33388bb0>
@@ -2451,6 +2450,7 @@
   <cwptext.9db83839>[0] ([1], уже в очереди клиники, не срочно)</cwptext.9db83839>
   <cwptext.b65b2981>[0] (не срочно, сначала жизнь)</cwptext.b65b2981>
   <!-- Medical/Surgery/Surgery.Walk.cs -->
+  <cwptext.15fb6a93>нужна операция: [0][1]</cwptext.15fb6a93>
   <cwptext.7221e894>нужна операция: [0]</cwptext.7221e894>
   <cwptext.aa17aa47>сейчас оперировать некому ([0])</cwptext.aa17aa47>
   <cwptext.c6d77d80>живучесть 0%, двигаться не может</cwptext.c6d77d80>

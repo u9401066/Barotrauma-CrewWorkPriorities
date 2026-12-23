@@ -388,6 +388,7 @@
   <cwplog.fd198626>[0] 拿 [1] 時把要用的 [2] 擠掉了 → 之後先騰位置、先拿手術包（&lt;CareFixes makeroom&gt;）</cwplog.fd198626>
   <cwplog.fd3ab865>[0] 身上沒有空位 → 把 [1] 放在 [2] 旁邊，從那裡拿來用（&lt;CareFixes makeroom&gt;）</cwplog.fd3ab865>
   <!-- Medical/Surgery/Surgery.LeftOpen.cs -->
+  <cwplog.38865e67>回合結束，[0] 的刀還沒開完 → 先縫好再走，沒治好的下次再開</cwplog.38865e67>
   <cwplog.3b7c3919>[0] 開到一半，</cwplog.3b7c3919>
   <cwplog.5b4885e1>[0] 身上的切口開著，[1][2] 秒沒有人碰 → [3]</cwplog.5b4885e1>
   <cwplog.60a97746>[0] 的切口沒有人收（[1]）→ 派人縫合</cwplog.60a97746>

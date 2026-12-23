@@ -388,6 +388,7 @@
   <cwplog.fd198626>[0] pushed out [2], still needed, when taking [1] → makes room and takes the surgical kit first from now on (&lt;CareFixes makeroom&gt;)</cwplog.fd198626>
   <cwplog.fd3ab865>[0] has no free slot → puts [1] beside [2] and uses it from there (&lt;CareFixes makeroom&gt;)</cwplog.fd3ab865>
   <!-- Medical/Surgery/Surgery.LeftOpen.cs -->
+  <cwplog.38865e67>The round ended while [0] was still being operated on → stitched up before we leave; whatever isn't cured gets another operation later</cwplog.38865e67>
   <cwplog.3b7c3919>[0] stopped halfway, </cwplog.3b7c3919>
   <cwplog.5b4885e1>[0] is cut open, [1]nobody has touched them for [2] s → [3]</cwplog.5b4885e1>
   <cwplog.60a97746>nobody closed [0]'s incision ([1]) → someone is sent to close it</cwplog.60a97746>

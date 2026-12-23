@@ -137,10 +137,8 @@
   <!-- Board/Roster/IdleWatch.cs -->
   <cwplog.1be0eb87>idle time count</cwplog.1be0eb87>
   <!-- Board/Runtime/WorkBoard.Compute.cs -->
-  <cwplog.000c81eb>work board: roster</cwplog.000c81eb>
   <cwplog.53133d30>A decision step of the work board changed a bot's list of goals (only the apply step may)</cwplog.53133d30>
   <cwplog.63de13c5>Mode: [0]</cwplog.63de13c5>
-  <cwplog.b51d2711>work board: solving</cwplog.b51d2711>
   <cwplog.cbfb9774>Invariant: [0]</cwplog.cbfb9774>
   <!-- Board/Runtime/WorkBoard.DeadLetters.cs -->
   <cwplog.25252c5d>[1] s left and nobody can go: [2]: [3]</cwplog.25252c5d>
