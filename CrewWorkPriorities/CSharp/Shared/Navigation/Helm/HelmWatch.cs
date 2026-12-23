@@ -143,8 +143,9 @@ namespace CrewWorkPriorities
             // A crisis needs every hand (the autopilot holds on its own); don't send someone just to call them back.
             bool crisis = DamageControl.Level >= 2 && !WorldState.InCombat;
             string why = outside != null ? $"{OutNames()} 在船外" : "玩家離開駕駛台、船還在動";
-            // 2.21.0: the helm on the work board while it needs a hand (the board picks who goes: Granted).
-            if (Settings.Crew && !crisis) { Publish(outside, why, now); }
+            // 2.21.0: the helm on the work board while it needs a hand (the board picks who goes: Granted). Not while nobody gets to it: the board
+            // gave it out every second or two all the same, and bots said they'd go and stayed (2.26.1).
+            if (Settings.Crew && !crisis && (helmsman != null || now >= failedUntil)) { Publish(outside, why, now); }
             else { Unpublish(); }
             // 2.22.9 K3 (D1): the Helm kind off, in shadow or isolated: no bot is seated; one the board seated leaves (vanilla
             // acts: a steer order, or the captain's own job objective; the autopilot's hold above stays).
@@ -190,7 +191,9 @@ namespace CrewWorkPriorities
             string why = null;
             // 2.22.2 (§22): each release says whether it was forced (down, order, unfit, or the ship's own need) for the churn count.
             if (manager == null || !helmsman.IsBot || !WorldState.IsAvailable(helmsman)) { why = $"{helmsman?.Name} 無法行動"; Forced(HandOver.Down); }
-            else if (watch == null || watch.Abandon || !manager.Objectives.Contains(watch)) { why = "到不了駕駛台"; failedUntil = now + FailCooldown; Forced(HandOver.Other); }
+            else if (watch == null || watch.Abandon || watch.IsCompleted) { why = "到不了駕駛台"; failedUntil = now + FailCooldown; Forced(HandOver.Other); }
+            // Only gone from its list: vanilla makes the list anew when an order is dismissed. It can get there: given out again at once.
+            else if (!manager.Objectives.Contains(watch)) { why = "他的工作清單重排過，掌舵不在裡面了"; Forced(HandOver.Other); }
             else if (manager.CurrentOrder != null || Escort.HasActiveOrders(manager)) { why = $"{helmsman.Name} 有指令"; Forced(HandOver.Order); }
             else if (Casualty.IsWounded(helmsman) || Triage.OffDuty(helmsman))
             {
