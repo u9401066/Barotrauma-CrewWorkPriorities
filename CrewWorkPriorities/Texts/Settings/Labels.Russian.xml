@@ -757,6 +757,8 @@
   <cwp.setting.floorsweep.enabled.desc>Вещи, оставленные на полу, подбирают и убирают.</cwp.setting.floorsweep.enabled.desc>
   <cwp.setting.floorsweep.priority>Приоритет</cwp.setting.floorsweep.priority>
   <cwp.setting.floorsweep.settle>Сколько должно пролежать (с)</cwp.setting.floorsweep.settle>
+  <cwp.setting.floorsweep.vanillawaits>Уборка игры по нашим правилам</cwp.setting.floorsweep.vanillawaits>
+  <cwp.setting.floorsweep.vanillawaits.desc>В бою никто не убирает; только что положенное и то, за чем уже идёт другой, не трогают. Выкл.: как в самой игре.</cwp.setting.floorsweep.vanillawaits.desc>
   <cwp.setting.storage.enabled>Включено</cwp.setting.storage.enabled>
   <cwp.setting.storage.enabled.desc>Предметы убирают в шкафы своей зоны.</cwp.setting.storage.enabled.desc>
   <cwp.setting.storage.reshelve>Возвращать в свою зону</cwp.setting.storage.reshelve>

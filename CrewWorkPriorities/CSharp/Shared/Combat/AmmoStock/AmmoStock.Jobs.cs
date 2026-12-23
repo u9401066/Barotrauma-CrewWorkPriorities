@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
                         if (current != null && current.ConditionPercentage >= Gunnery.Settings.LowAmmo) { continue; }
                         int slot = i;
                         var fresh = kind.Stored
-                            .Where(b => b.ConditionPercentage >= FreshShare && Free(b) && (current == null ? loader.CanBeContained(b, slot) : loader.CanBeContained(b)))
+                            .Where(b => b.ConditionPercentage >= FreshShare && Fetchable(b) && (current == null ? loader.CanBeContained(b, slot) : loader.CanBeContained(b)))
                             .OrderByDescending(b => current != null && b.Prefab == current.Prefab)
                             .ThenByDescending(b => kind.Stored.Count(o => o.Prefab == b.Prefab))
                             .ThenByDescending(b => b.ConditionPercentage)
@@ -96,7 +96,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A box we made (or someone left) in a fabricator's output: to where storage puts it (<see cref="Storage.HomeFor"/>,
-        /// 2.20.7: the turret ammo's main cabinet or shelf, the one answer every put-away path asks), else vanilla's cleanup.
+        /// 2.20.7: the turret ammo's main cabinet or shelf, the one answer every put-away path asks). 2.26.0 (play 12-23): with no
+        /// place for it, it stays in the machine until there is one (it lay on the floor for four minutes, and the job said "done"). The
+        /// output has one slot: when a job wants the machine meanwhile, Fabrication's clearing takes the box out (Fabrication.Want).
         /// </summary>
         private static bool CollectMade(Submarine mainSub, double now)
         {
@@ -111,7 +113,12 @@ namespace CrewWorkPriorities
                     var bot = PickBot(mainSub, item);
                     if (bot == null) { return false; }
                     var home = Storage.HomeFor(item, bot);
-                    string where = home != null ? $"{home.Item.Name} @ {Storage.HullName(home.Item.CurrentHull)}" : "彈藥架（原版找）";
+                    if (home == null)
+                    {
+                        if (waiting.Add(item)) { Log($"[CWP 彈藥庫存] {item.Name} 先留在{fab.Item.Name}裡（{Storage.HomeReason(item)}）", Color.LightBlue); }
+                        continue;
+                    }
+                    string where = $"{home.Item.Name} @ {Storage.HullName(home.Item.CurrentHull)}";
                     Start(bot, new AIObjectiveStockMove(bot, ManagerOf(bot), item, home), $"從{fab.Item.Name}取出 {item.Name} 收進 {where}", item, now,
                         say: $"把{fab.Item.Name}做好的{item.Name}收好。");
                     if (!probing) { job.Feeds = true; }
@@ -121,14 +128,17 @@ namespace CrewWorkPriorities
             return false;
         }
 
+        /// <summary>The boxes that wait in their machine for a place, as told in the log (once each); out of it, forgotten (Survey).</summary>
+        private static HashSet<Item> waiting => Mine.waiting;
+
         /// <summary>
         /// The kind furthest below its reserve gets a box: the recycle recipe (an empty box) first, a new box from
-        /// materials only with make="auto" and no empty box to use.
+        /// materials only with make="auto" and no empty box to use. 2.26.0: none while one of its boxes waits for a place.
         /// </summary>
         private static bool Make(Submarine mainSub, double now)
         {
             if (running != null || now < nextMake) { return false; }
-            var needy = kinds.Where(k => k.StoredShare + 0.5f <= k.Target).OrderBy(k => k.StoredShare / Math.Max(k.Target, 0.01f)).ToList();
+            var needy = kinds.Where(k => k.StoredShare + 0.5f <= k.Target && !AwaitsPlace(k)).OrderBy(k => k.StoredShare / Math.Max(k.Target, 0.01f)).ToList();
             if (needy.Count == 0) { return false; }
             var bot = PickBot(mainSub, null, crafter: true);
             if (bot == null) { return false; }

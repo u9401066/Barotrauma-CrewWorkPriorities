@@ -419,6 +419,10 @@
   <cwplog.d126ce9a>[0] 不收 [1]（[2]）：停下原版的收拾</cwplog.d126ce9a>
   <cwplog.e1fdec65>還在路上（離 [0] 從 [1] 公尺走到 [2] 公尺），這個櫃子照樣可用</cwplog.e1fdec65>
   <cwplog.f77fa5a3>走不到 [0] @ [1]，這個櫃子先不給 [2] 用</cwplog.f77fa5a3>
+  <!-- Logistics/Storage/FloorSweep.Vanilla.cs -->
+  <cwplog.11adc4fa>剛放下的</cwplog.11adc4fa>
+  <cwplog.1ad5780e>別人在收了</cwplog.1ad5780e>
+  <cwplog.665bb429>現在不收東西</cwplog.665bb429>
   <!-- Logistics/Storage/FloorSweep.cs -->
   <cwplog.03ef5e15>擋路（[0]）</cwplog.03ef5e15>
   <cwplog.98f13960>地板巡查</cwplog.98f13960>

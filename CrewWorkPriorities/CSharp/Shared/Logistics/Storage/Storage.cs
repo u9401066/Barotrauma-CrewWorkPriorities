@@ -102,6 +102,8 @@ namespace CrewWorkPriorities
             public string Toward;
             /// <summary>FIXPLAN-1218 S7-1: how far the target was from the item when the run started (pixels).</summary>
             public float StartGap;
+            /// <summary>2.26.0: since when the bot has had the thing in hand (seen once a second; NaN: not yet).</summary>
+            public double HeldSince;
         }
 
         private static Dictionary<Item, Box> boxes => Mine.boxes;

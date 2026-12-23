@@ -50,6 +50,8 @@ namespace CrewWorkPriorities
             public bool TimedOut;
             /// <summary>FIXPLAN-1218 S7-1: how far the cabinet was from the item when the run started (pixels).</summary>
             public float StartGap;
+            /// <summary>2.26.0: since when the bot has had the thing in hand (seen once a second; NaN: not yet).</summary>
+            public double HeldSince;
         }
 
         /// <summary>The jobs made so far by item id.</summary>
@@ -75,7 +77,7 @@ namespace CrewWorkPriorities
                     FillCarried();
                 }
                 // 2.23.1: not while somebody else is putting it away, nor when no bot of ours may open a cabinet with room for it.
-                if (carriedNow.Contains(item) || !Storage.AnyoneMayPut(item, now)) { continue; }
+                if (carriedNow.ContainsKey(item) || !Storage.AnyoneMayPut(item, now)) { continue; }
                 var s = StateOf(item);
                 var hull = item.CurrentHull ?? item.Container?.CurrentHull;
                 s.Job.Offer = BoardJobs.ChoreOffer(item.ID, Source, s.Label, "FloorSweep", Settings.Priority, WorkClass.Chore, hull);
@@ -83,8 +85,8 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>What some bot is putting away now (<see cref="FillCarried"/>; reused).</summary>
-        private static HashSet<Item> carriedNow => Mine.carriedNow;
+        /// <summary>What some bot is putting away now, and who (<see cref="FillCarried"/>; reused).</summary>
+        private static Dictionary<Item, Character> carriedNow => Mine.carriedNow;
 
         /// <summary>
         /// What some bot is putting away now: a move or tidying trip on its list, and the attempt it is on. Not what vanilla's
@@ -95,19 +97,20 @@ namespace CrewWorkPriorities
         private static void FillCarried()
         {
             carriedNow.Clear();
+            carriedAt = GameClock.Now;
             foreach (var c in Character.CharacterList)
             {
                 if (c.Removed || c.IsDead || c.AIController is not HumanAIController ai) { continue; }
-                foreach (var o in ai.ObjectiveManager.Objectives) { AddCarried(o); }
-                for (var o = ai.ObjectiveManager.CurrentObjective; o != null; o = o.CurrentSubObjective) { AddCarried(o); }
+                foreach (var o in ai.ObjectiveManager.Objectives) { AddCarried(o, c); }
+                for (var o = ai.ObjectiveManager.CurrentObjective; o != null; o = o.CurrentSubObjective) { AddCarried(o, c); }
             }
         }
 
-        /// <summary>The item this one objective puts away, if it is one that does.</summary>
-        private static void AddCarried(AIObjective o)
+        /// <summary>The item this one objective of the bot's puts away, if it is one that does (two bots on one thing: the first counts).</summary>
+        private static void AddCarried(AIObjective o, Character bot)
         {
-            if (o is AIObjectiveCleanupItem cleanup && cleanup.item != null) { carriedNow.Add(cleanup.item); }
-            else if (o is AIObjectiveMoveItem move && move.TargetItem != null) { carriedNow.Add(move.TargetItem); }
+            if (o is AIObjectiveCleanupItem cleanup && cleanup.item != null) { carriedNow.TryAdd(cleanup.item, bot); }
+            else if (o is AIObjectiveMoveItem move && move.TargetItem != null) { carriedNow.TryAdd(move.TargetItem, bot); }
         }
 
         /// <summary>The board key of an item's sweep.</summary>
@@ -161,7 +164,7 @@ namespace CrewWorkPriorities
             var target = PlaceFor(bot, item, now);
             if (target == null)
             {
-                if (Storage.Settings.Homes) { FailMemory.Note(bot, KeyOf(item), EndCause.NoPlace, now, "沒有地方放", (float)FailBackoff); }
+                if (Storage.Settings.Homes && !Storage.RoomPromised(item)) { FailMemory.Note(bot, KeyOf(item), EndCause.NoPlace, now, "沒有地方放", (float)FailBackoff); }
                 return null;
             }
             var bag = item.ParentInventory != null ? item.Container : null;
@@ -185,6 +188,7 @@ namespace CrewWorkPriorities
             s.Objective = objective;
             s.Started = now;
             s.TimedOut = false;
+            s.HeldSince = double.NaN;
             s.StartGap = Vector2.Distance(item.WorldPosition, target.WorldPosition);
             s.From = bag != null ? $"{bag.Name}裡" : $"地上（{Storage.HullName(item.CurrentHull)}）";
             Log.Detail(LogArea.Board, $"[CWP 雜務] 掃地 {bot.Name}（0 條命，雜務 {Settings.Priority:0} 點）：{s.From}的 {item.Name} → {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
@@ -192,12 +196,14 @@ namespace CrewWorkPriorities
             return act;
         }
 
-        /// <summary>The run's own stop: the bot no longer free (called away), the peace gone, or 120 s (a timeout: a failure).</summary>
+        /// <summary>The run's own stop: the bot no longer free (called away), the peace gone, its place gone (2.26.0), or 120 s (a timeout: a failure).</summary>
         private static string AbortSweep(Sweep s)
         {
             if (s.Bot == null) { return null; }
+            if (double.IsNaN(s.HeldSince) && s.Item.GetRootInventoryOwner() == s.Bot) { s.HeldSince = GameClock.Now; }
             if (!s.Bot.IsBot || !WorldState.IsAvailable(s.Bot)) { return "人走不開"; }
             if (!ShipMode.Gate(ShipGate.Chores)) { return "不是平時了"; }
+            if (Storage.LostPlace(s.Target, s.Item, s.Bot) is string lost) { return lost; }
             if (GameClock.Now - s.Started >= JobTimeout)
             {
                 s.TimedOut = true;
@@ -223,8 +229,8 @@ namespace CrewWorkPriorities
             if (item == null || item.Removed || (skip.TryGetValue(item, out var s) && now < s.Until)) { return false; }
             // 2.22.7 review (jobs-4): a unit the stock ledger moves is the ledger's (never two bots after one item).
             if (StockLedger.MoveLive(item)) { return false; }
-            // 2.22.10.2 K3: kept since the scan (an operation began, a hand-over set it down there).
-            if (Kept(item)) { return false; }
+            // 2.22.10.2 K3: kept since the scan (an operation began, a hand-over set it down there). 2.26.0: clothes kept for a crewmate.
+            if (Kept(item) || Outfit.ReservedBy(item) != null) { return false; }
             if (prefabFails.TryGetValue(item.Prefab, out var pf) && now < pf.Until) { return false; }
             bool inBag = item.ParentInventory != null;
             if (inBag && !(item.Container is Item holder && holder.HasTag(DespawnContainer) && holder.ParentInventory == null)) { return false; }
@@ -235,12 +241,19 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The cabinet the item goes to for this bot (Storage.ContainerFor); none: the kind waits at this place (no cabinet for
-        /// it) or the item waits (nowhere else to put it), as the old pick did. Null: not now.
+        /// it) or the item waits (nowhere else to put it), as the old pick did. Null: not now. 2.26.0: every place spoken for by what
+        /// others bring: this item waits a moment, no more (<see cref="Storage.RoomPromised"/>).
         /// </summary>
         private static Item PlaceFor(Character character, Item item, double now)
         {
             var place = HomeScope.PlaceOf(item.Submarine);
             var container = Storage.ContainerFor(character, item);
+            if (container == null && Storage.RoomPromised(item))
+            {
+                noRoom.Remove(item);
+                skip[item] = (now + Storage.PromisedWait, skip.TryGetValue(item, out var before) ? before.Failures : 0);
+                return null;
+            }
             if (container == null) { noRoom.Add(item); } else { noRoom.Remove(item); }
             if (container == null && Storage.Settings.Homes)
             {

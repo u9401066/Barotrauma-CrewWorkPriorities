@@ -45,9 +45,9 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The move can still be made: the thing where it was found, and room where it goes.</summary>
+        /// <summary>The move can still be made: the thing where it was found, and room where it goes that nobody else is about to fill.</summary>
         private static bool StillFits(Move m) =>
-            (m.Item.Container == m.From.Item || m.Item.RootContainer == m.From.Item) && !m.To.Item.Removed && m.To.Container?.Inventory?.CanBePut(m.Item) == true;
+            (m.Item.Container == m.From.Item || m.Item.RootContainer == m.From.Item) && HasPlace(m.To.Container, m.Item, m.Bot);
 
         /// <summary>Moves under way (by <paramref name="bot"/>; null: by anyone).</summary>
         private static int Running(Character bot)
@@ -167,7 +167,7 @@ namespace CrewWorkPriorities
             if (manager == null || m.Bot != null || !ShipMode.Gate(ShipGate.Chores) || !moves.Contains(m)) { return null; }
             if (Running(null) >= MaxMoves || bot.Inventory is not CharacterInventory inv || !HasFreeSlot(inv) || DivingGear.OrderKeepsGear(manager)) { return null; }
             if (!(m.Item.Container == m.From.Item || m.Item.RootContainer == m.From.Item) || !m.From.Item.HasAccess(bot) || !m.From.Item.IsInteractable(bot)) { return null; }
-            if (!Movable(m.Item, bot, now) || m.To.Item.Removed || m.To.Container?.Inventory?.CanBePut(m.Item) != true) { return null; }
+            if (!Movable(m.Item, bot, now) || !HasPlace(m.To.Container, m.Item, bot)) { return null; }
             var objective = new AIObjectiveMoveItem(bot, m.Item, manager, null, m.To.Container)
             {
                 TakeWholeStack = true,
@@ -184,15 +184,21 @@ namespace CrewWorkPriorities
             m.Objective = objective;
             m.Started = now;
             m.TimedOut = false;
+            m.HeldSince = double.NaN;
             m.StartGap = Microsoft.Xna.Framework.Vector2.Distance(m.Item.WorldPosition, m.To.Item.WorldPosition);
             SayStart(bot, m);
             return act;
         }
 
-        /// <summary>The run's own stop: the bot no longer free (called away) or 120 s (a timeout while it was its current work: a failure).</summary>
+        /// <summary>
+        /// The run's own stop: the bot no longer free (called away), no place left for what it carries (2.26.0: it keeps it), or 120 s (a
+        /// timeout while it was its current work: a failure).
+        /// </summary>
         private static string AbortMove(Move m)
         {
             if (m.Bot == null) { return null; }
+            if (double.IsNaN(m.HeldSince) && m.Item.GetRootInventoryOwner() == m.Bot) { m.HeldSince = GameClock.Now; }
+            if (LostPlace(m.To.Item, m.Item, m.Bot) is string lost) { return lost; }
             var manager = (m.Bot.AIController as HumanAIController)?.ObjectiveManager;
             bool running = manager != null && m.Bot.IsBot && WorldState.IsAvailable(m.Bot);
             if (running && GameClock.Now - m.Started < MoveTimeout) { return null; }

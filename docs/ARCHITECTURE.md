@@ -704,7 +704,7 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-7.7 | 2.22.7 | a ruin is dead when no known live guardian and no occupied guardian shelter (Ref R87) | doc-only |
 | A-7.8 | 2.22.7 | a bundle is what `HowManyCanBePut` lets the carrier's free pockets take, weight ignored, at most one heavy suit, in hands (Ref R83) | doc-only |
 | A-7.9 | 2.22.7 | the battery target is 50 % charge (was A33), report only until 2.22.8 | doc-only |
-| A-7.10 | 2.22.7 | a zone is full below 10 % free slots (2.22.7 review: free again only past 15 %, `Storage.FreeAgainShare`) | code |
+| A-7.10 | 2.22.7 | a zone is full below 10 % free slots (2.22.7 review: free again only past 15 %, `Storage.FreeAgainShare`; 2.26.0: of the slots for ordinary things) | code |
 | A-7.11 | 2.22.7 | a player's body is a character a client controlled this round | doc-only |
 | A-7.12 | 2.22.7 | the store offer is the current location's cheapest store with stock (Ref R84) | doc-only |
 | A-7.13 | 2.22.7 | reserve lives per missing unit (suits 0.05, O2 0.02, welding fuel 0.02, others 0.005; `Weights`) | code |
@@ -1042,6 +1042,39 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
 - **Home facts.** `HomeFacts` holds the Home & Harbor machine types and pest tag that its adapter declares
   (`Integrations/HomeAndHarbor`); the home code asks it and names nothing of the mod (R26 = 0).
 
+### Tidying after the round of 12-23 (2.26.0)
+
+- **The game's own tidying keeps our rules** (`FloorSweep.Vanilla.cs`, `<FloorSweep vanillawaits>`). `AIObjectiveCleanupItems`, and what
+  an idle bot picks up in its room, pause while `ShipGate.Chores` is shut (a fight, boarders, damage control) and leave alone what has
+  lain there for less than `settle`, what a player had in hand since then, and what another bot or the sweep's run is putting away. Asked
+  in vanilla's target filter, and every 2 s of the attempts under way, because the loop keeps a target it knows (R166). An order to
+  clean up, and what a player marked for the deconstructor, go by none of it.
+- **A garment kept for a crewmate stays where it is** (`Outfit.Claimed`): gathering, the floor sweep and vanilla's tidying leave alone
+  what somebody is about to put on. A fighter hands nothing over that costs it more than twice the margin, nor what would be kept for
+  itself once it is off (`Outfit.Yield.cs`).
+- **Room is a slot for ordinary things** (`Storage.Slots.cs`, `Storage.Capacity.cs`). What a slot takes says it: vanilla names the size
+  tags (`smallitem`, `mediumitem`) or nothing; a slot for bags, a pallet, a rack for shells, weapons or suits names what it is for.
+  The zones' room and the main cabinets' free slots count the ordinary ones only, a mission's cargo with its slot not at all, and a
+  cabinet counts when any bot of ours opens it. "Sell or scrap?" is asked in port only.
+- **A box of ammunition stays in the fabricator until it has a place** (`AmmoStock.CollectMade`); a loader that needs one takes it from
+  there (`Fetchable`), and no more of its kind is made while it waits. When a job wants the machine meanwhile, the fabricators' own
+  clearing takes it out. A `StockMove` without a target that finds no place has failed.
+- **What finds no room in its own zone goes where its users can open it** (`Storage.MostOpen`, under `<StockFixes armorykey>`): between
+  two such cabinets of the same rank, the one at least half of them can open. For medicine and medical devices that is who treats.
+- **A place somebody is bringing something to is spoken for** (`Storage.Arriving.cs`). What is on its way is read from the bots' live
+  carries every 0.5 s, vanilla's tidying included (its attempt carries through a `MoveItem`), and again as soon as a trip was added
+  (`Executor.Trips.Added`): after a boarding all bots choose a cabinet for their rifle at once. `HomeFor` leaves a cabinet out when its empty slots are no more than the arrivals that need one; with nothing but such
+  cabinets the thing waits 15 s ("空位都有人要放了"), and the shared "nowhere" memory never keeps it. A cabinet chosen a while ago is asked
+  again before the trip, and a carry whose place is gone stops with the thing in hand, before vanilla drops it (`LostPlace`). A suit that
+  is put on keeps its locker for ten minutes (`KeepSlot`).
+- **Suits that lie about are aboard** (`StockLedger.LooseOnes`). For a stock that lasts, loose units aren't missing: no move, no purchase
+  advice, and the line says "10＋散落 6/12". `Have` stays what is stocked, for the surplus. More suits than places is written once a round
+  (`Storage.PlacesFor`).
+- **How a carry ended is said as it was.** Somebody else has the thing: `EndCause.Taken`, no failure of the holder's
+  (`Actuator.Watch.cs`). It lies in a container: no placing failure (`Executor.Trips.InPlace`). Vanilla gave it up: at which step, how far
+  from what. A cabinet is left out for that bot for ten minutes when there was no way to it or the bot really walked with the thing,
+  else for 45 s (`Storage.LeaveOut`).
+
 ## One owner per device (2.22.8)
 
 The fire team, the doors, the reactor, the starved loads and the breaches each got one owner granted by the work board;
@@ -1317,8 +1350,9 @@ flowchart LR
 - **What to buy** is read from the content (`HomeCatalog`, filled by the Home & Harbor adapter): `PowerBook.Cheapest` picks the
   cheapest set of sources that covers the shortage from those whose research is done, else names the research. Without a
   catalog only the shortage and what could be switched off are said.
-- **A granted chore is not starved by tidying.** At home, vanilla's cleanup of a bot that holds a board chore (a `Job` lease) is
-  capped one below that chore (`HomeLoop.CleanupCap`; until 2.22.10.2 only Deliver and Restock leases had it). An empty
+- **A granted chore is not starved by tidying.** Vanilla's cleanup of a bot that holds a board chore (a `Job` lease) is
+  capped one below that chore (`HomeLoop.CleanupCap`; until 2.22.10.2 only Deliver and Restock leases had it, at sea none before
+  2.26.0). An empty
   generator that starves important loads is refuelled at priority 45 or more; the swap's 150 s count only the seconds
   worked at it, and a holder pulled away for 30 s (10 s for life support) hands it on.
 
@@ -1798,7 +1832,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | which fuel rod goes in (leftovers first, beside the old one), burning leftovers up, putting pulled rods away | `DamageControl/Reactor`: `ReactorFuel.Pick.cs`, `ReactorFuel.Burn.cs` (`WantsToBurn`), `ReactorFuel.BurnUp.cs`, `ReactorFuel.Stow.cs` |
 | who is sent to seal which breached room, and how many (hostiles in or at the room, welders per room, ballast that waits, and the one bot for it in the quiet part of a fight) | `DamageControl/SealGuard` (`SealGuard.Rules.cs`: the pure rules; `SealGuard.Lull.cs`: `calmballast`, 2.26.0; enforced in `TaskSpawner.FixLeaksValidPostfix` and `RepairRules`) |
 | a breach the welders don't reach (the beam's real reach, water, foam, welding from outside, telling the crew) | `DamageControl/Repairs`: `WeldReach.Rules.cs` (the arithmetic and the choice), `WeldReach.cs` (the reach a bot is told), `WeldReach.Verdicts.cs` (what is decided and held), `AIObjectiveOutsideWeld`; a weld that makes no progress: `WeldWatch` |
-| where things are stored | `Logistics/Storage`: `Storage.Plan.cs` (each kind's main cabinet), `Storage.Home.cs` (`HomeFor`, asked by every put-away path), `Storage.Gather.cs` (gathering), `Storage.Refill.cs` (does a shelf really refill) |
+| where things are stored | `Logistics/Storage`: `Storage.Plan.cs` (each kind's main cabinet), `Storage.Home.cs` (`HomeFor`, asked by every put-away path), `Storage.Arriving.cs` (places that are spoken for), `Storage.Slots.cs` (what is room), `Storage.Gather.cs` (gathering), `Storage.Refill.cs` (does a shelf really refill) |
 | what a bot carries and who wants it, what tidying gives back | `Logistics/Equipment/CarryLedger*.cs` (entries, claims, orphans, freeing a slot); the fallback reasons: `Logistics/Storage/Tidy.Kept.cs` (`KeptWhy`); the locked sidearm: `Combat/Armory/Sidearm.Lock.cs` |
 | where spent tanks, cells, rods and fuel tanks go (refill, recycle, the empties bin) | `Logistics/Empties`: `Empties.Plan.cs` (the one decision), `Empties.Routine.cs` (the daily pass), `Empties.Bin.cs`, `Empties.Recycle.cs` |
 | large piles of them by crate; residents who lend a hand (2.23.0) | `Logistics/BulkHaul`, the arithmetic in `Domain/Home/BulkRules.cs`; `Logistics/HomeLoop/StationHands.cs` |

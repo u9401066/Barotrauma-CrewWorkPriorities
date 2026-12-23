@@ -260,9 +260,10 @@ namespace CrewWorkPriorities
                     : -Vector2.Distance(l.Bot.WorldPosition, item.WorldPosition) / DistanceScale,
                 Done = l => Arrived(mj),
                 // 2.22.10.2 recheck 3 (r3a-1, SPEC K3.2): Free only stops new moves; a granted one whose unit, not yet picked up,
-                // an operation or a hand-over now keeps is stopped too (as FloorSweep.GuardKept); MoveEnded notes it.
+                // an operation or a hand-over now keeps is stopped too (as FloorSweep.GuardKept); MoveEnded notes it. 2.26.0: and one
+                // whose place is gone, with the unit in hand (MoveEnded has it stored elsewhere), before vanilla drops it there.
                 Abort = l => !ShipMode.Gate(ShipGate.Ledger) ? "船上有狀況" :
-                    item.GetRootInventoryOwner() is not Character && FloorSweep.Kept(item) ? "開刀或交接要用" : null,
+                    item.GetRootInventoryOwner() is not Character && FloorSweep.Kept(item) ? "開刀或交接要用" : Storage.LostPlace(home.Item, item, l.Bot),
                 StallAfter = Weights.Default.DefaultWork * 6f,
             };
         }

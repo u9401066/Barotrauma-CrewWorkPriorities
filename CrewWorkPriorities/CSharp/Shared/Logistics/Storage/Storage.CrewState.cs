@@ -29,6 +29,12 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Item, double> handedBack = new Dictionary<Item, double>();
             public readonly List<Item> coldBoxes = new List<Item>();
             public readonly HashSet<Item> coldSaid = new HashSet<Item>();
+            public readonly Dictionary<Item, List<Arrival>> arrivals = new Dictionary<Item, List<Arrival>>();
+            public double arrivalsNext = double.NegativeInfinity;
+            public int arrivalsTrips;
+            public readonly Dictionary<Item, (Item Locker, double Until)> keptSlots = new Dictionary<Item, (Item, double)>();
+            public int spokenFor;
+            public readonly Dictionary<Item, double> promised = new Dictionary<Item, double>();
             public bool coldJoined;
             public GatherFind gathering;
             public readonly HashSet<Item> saidThisStay = new HashSet<Item>();
@@ -54,6 +60,7 @@ namespace CrewWorkPriorities
             public readonly int[] placeBoxesNow = new int[3];
             public readonly Dictionary<(HomePlace, StoreKind), Plan> plans = new Dictionary<(HomePlace, StoreKind), Plan>();
             public readonly Dictionary<Item, (double Until, int Hands)> reachOf = new Dictionary<Item, (double, int)>();
+            public readonly Dictionary<(Item, bool), (double Until, bool Most)> openTo = new Dictionary<(Item, bool), (double, bool)>();
             public readonly HashSet<HomePlace> fewSaid = new HashSet<HomePlace>();
             public readonly List<StockLevel> roomRows = new List<StockLevel>();
             public readonly Dictionary<(HomePlace, Zone), (int Free, int Total)> roomCount = new Dictionary<(HomePlace, Zone), (int, int)>();

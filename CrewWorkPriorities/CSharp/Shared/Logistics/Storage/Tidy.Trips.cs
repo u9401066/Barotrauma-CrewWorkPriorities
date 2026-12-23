@@ -32,6 +32,11 @@ namespace CrewWorkPriorities
             if (item == null || item.Removed) { return; }
             if (item.GetRootInventoryOwner() != character)
             {
+                if (cause == EndCause.Taken)
+                {
+                    Log.Detail(LogArea.Logistics, $"[CWP] {character.Name} 不用收 {item.Name} 了：{why}", Color.LightBlue);
+                    return;
+                }
                 if (item.ParentInventory == null && target != null)
                 {
                     // Vanilla's contain step drops what doesn't fit when it gets there (another bot filled the cabinet first).
@@ -75,12 +80,12 @@ namespace CrewWorkPriorities
                     Log.Detail(LogArea.Logistics, $"[CWP] {character.Name} 收 {item.Name} 還沒走到 {target.Name}（{why}；比出發時近）→ 這個櫃子照樣可用，之後再收", Color.LightBlue);
                     return;
                 }
-                Storage.MarkUnreachable(character, target);
+                Storage.LeaveOut(character, target, cause, state.Started);
                 reason = $"走不到 {target.Name} @ {Storage.HullName(target.CurrentHull)}（{why}）→ 這個櫃子先不用，換下一個";
             }
             else
             {
-                Storage.MarkUnreachable(character, target);
+                Storage.LeaveOut(character, target, cause, state.Started);
                 reason = $"到了 {target.Name} 卻放不進去（{why}）→ 這個櫃子先不用，換下一個";
             }
             Log.Key(LogArea.Logistics, $"[CWP] {character.Name} 收不好 {item.Name}（{reason}）", Color.Orange);

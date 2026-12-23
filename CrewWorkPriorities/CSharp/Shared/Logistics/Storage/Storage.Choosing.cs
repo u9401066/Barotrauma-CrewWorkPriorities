@@ -190,6 +190,7 @@ namespace CrewWorkPriorities
                 }
                 suitableContainer = best;
                 __result = true;
+                Promise(best, containableItem, character);
                 if (containableItem.HasTag(PlacedTag)) { containableItem.RemoveTag(PlacedTag); }
                 LogDecision(character, containableItem, best, now);
                 return false;
@@ -219,7 +220,8 @@ namespace CrewWorkPriorities
             if (handedBack.TryGetValue(item, out double last) && now - last < DecisionLogHold) { return; }
             if (handedBack.Count > 512) { handedBack.Clear(); }
             handedBack[item] = now;
-            if (SaidThisStay(item)) { return; }
+            // 2.26.0: every place is spoken for: a moment's matter, no kind without a cabinet.
+            if (RoomPromised(item) || SaidThisStay(item)) { return; }
             // 2.22.7 (B6): a kind with no cabinet is said the first time this round; after that only in the journal.
             Note($"[CWP 收納] {character.Name} 沒有地方收 {item.Name}（{HomeReason(item)}）：不交給原版亂塞", Color.Orange, change: NewHomeless(item));
         }

@@ -16,6 +16,17 @@ namespace CrewWorkPriorities
     /// <summary>The executor's trip guard (2.22.7 §3.8) and its self-check readings.</summary>
     internal static partial class Executor
     {
+        /// <summary>
+        /// The thing an objective brings somewhere, and where to: a move (vanilla's, ours, the ammo keeper's) or only its second half, putting
+        /// it in (a weapon going back to its cabinet). (null, null) for anything else; no place named: null.
+        /// </summary>
+        internal static (Item Thing, Barotrauma.Items.Components.ItemContainer To) CarryOf(AIObjective o) => o switch
+        {
+            AIObjectiveMoveItem move => (move.TargetItem, move.TargetContainer),
+            AIObjectiveContainItem contain => (contain.item ?? contain.ItemToContain, contain.container),
+            _ => (null, null)
+        };
+
         /// <summary>The trip table's no-silent-replace rule and counters.</summary>
         internal static partial class Trips
         {
@@ -24,6 +35,8 @@ namespace CrewWorkPriorities
             /// <summary>When a refusal line was last printed per bot id.</summary>
             private static Dictionary<ushort, double> refuseSaid => Mine.refuseSaid;
 
+            /// <summary>Trips added this round: whoever keeps a list of what the bots are carrying reads it anew when this moved (2.26.0, Storage.Arriving).</summary>
+            internal static int Added { get => Mine.Added; private set => Mine.Added = value; }
             /// <summary>Trips refused this round (another job's objective of the type kept).</summary>
             internal static int Refused { get => Mine.Refused; private set => Mine.Refused = value; }
             /// <summary>Actuated CWP objectives (a board or legacy run's) replaced by one of their type this round (self-check 執行器 (b)).</summary>
@@ -167,11 +180,22 @@ namespace CrewWorkPriorities
                     SilentReplaced++;
                     Audit.Count("執行器", "被同類取代");
                 }
-                else if (end == TripEnd.Abandoned && info.Kind is GearKind.Stow or GearKind.Return or GearKind.Stock && !StoppedByActuator(objective))
+                else if (end == TripEnd.Abandoned && info.Kind is GearKind.Stow or GearKind.Return or GearKind.Stock && !StoppedByActuator(objective) && !InPlace(objective))
                 {
                     PlaceFailures++;
                     Audit.Count("執行器", "放置失敗");
                 }
+            }
+
+            /// <summary>
+            /// 2.26.0 (play 12-23: 14 counted, two of them rifles that hung in their cabinet): what the trip carried lies in a container
+            /// and on nobody, or somebody else has it: nothing failed to be put away.
+            /// </summary>
+            private static bool InPlace(AIObjective objective)
+            {
+                var (thing, _) = CarryOf(objective);
+                if (thing == null || thing.Removed) { return false; }
+                return thing.GetRootInventoryOwner() is Character holder ? holder != objective.character : thing.Container != null;
             }
 
             /// <summary>

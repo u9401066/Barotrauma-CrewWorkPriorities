@@ -32,6 +32,7 @@ namespace CrewWorkPriorities
             public string ShortageText;
             public int TurretRows;
             public readonly HashSet<Item> made = new HashSet<Item>();
+            public readonly HashSet<Item> waiting = new HashSet<Item>();
             public readonly List<Kind> kinds = new List<Kind>();
             public readonly HashSet<Item> loaderItems = new HashSet<Item>();
             public readonly List<Item> empties = new List<Item>();

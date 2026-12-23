@@ -757,6 +757,8 @@
   <cwp.setting.floorsweep.enabled.desc>床に残された物を拾って収納します。</cwp.setting.floorsweep.enabled.desc>
   <cwp.setting.floorsweep.priority>優先度</cwp.setting.floorsweep.priority>
   <cwp.setting.floorsweep.settle>対象にするまでの時間（秒）</cwp.setting.floorsweep.settle>
+  <cwp.setting.floorsweep.vanillawaits>ゲーム標準の片付けも同じ決まりで</cwp.setting.floorsweep.vanillawaits>
+  <cwp.setting.floorsweep.vanillawaits.desc>戦闘中は誰も片付けません。置いたばかりの物、ほかの人が取りに向かっている物には触りません。オフ：ゲーム標準のまま。</cwp.setting.floorsweep.vanillawaits.desc>
   <cwp.setting.storage.enabled>有効</cwp.setting.storage.enabled>
   <cwp.setting.storage.enabled.desc>アイテムを、その区画のキャビネットに入れます。</cwp.setting.storage.enabled.desc>
   <cwp.setting.storage.reshelve>棚に戻す</cwp.setting.storage.reshelve>

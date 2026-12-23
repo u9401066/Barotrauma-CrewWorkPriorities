@@ -46,6 +46,7 @@ namespace CrewWorkPriorities
             public readonly Dictionary<int, (Item Turret, int Have, int Want, double At)> turrets = new Dictionary<int, (Item, int, int, double)>();
             public double CountedAt = double.NaN;
             public int Crew;
+            public bool placesSaid;
         }
     }
 }

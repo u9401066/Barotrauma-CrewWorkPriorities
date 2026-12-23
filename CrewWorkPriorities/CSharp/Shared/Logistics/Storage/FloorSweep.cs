@@ -45,12 +45,15 @@ namespace CrewWorkPriorities
             public static float Priority = 35f;
             /// <summary>Seconds an item lies on the floor before it counts (not just put down for a moment).</summary>
             public static float Settle = 20f;
+            /// <summary>2.26.0: the game's own tidying pauses with our chores and leaves alone what was just put down or somebody else fetches.</summary>
+            public static bool VanillaWaits = true;
 
             public static void Load(SectionReader r)
             {
                 Enabled = r.Bool("enabled", true);
                 Priority = r.Priority("priority", 35f);
                 Settle = r.Float("settle", 20f, 0f, 600f);
+                VanillaWaits = r.Bool("vanillawaits", true);
             }
         }
 
@@ -243,6 +246,8 @@ namespace CrewWorkPriorities
             // FIXPLAN-1218 S7-1 (<StockFixes noplace>): the crew-wide "nowhere for this kind here" (Storage.NoPlace.cs), so
             // vanilla's cleanup stops walking to it as well; off: the sweep's own 3-minute kind wait below.
             if (Storage.KnownNoPlace(item)) { return true; }
+            // 2.26.0: every place for it is spoken for: not walked to just now either.
+            if (Storage.RoomPromised(item)) { return true; }
             if (skip.Count == 0 && prefabFails.Count == 0 && noPlace.Count == 0) { return false; }
             double now = GameClock.Now;
             // A kind with no cabinet at this place: vanilla would walk over, find none and give up, again and again.
@@ -256,7 +261,8 @@ namespace CrewWorkPriorities
         /// bot can reach it, one that breaks when picked up) is skipped by vanilla's cleanup as well: in one session
         /// the bots set off for the same Barracuda Skin every minute or two for an hour. Whatever &lt;FloorSweep&gt; says, the
         /// ownership boundary: nothing of the other home place (vanilla would store it where it lies) and no pen's food. 2.22.10.2
-        /// K3: nor a surgery tool an operation keeps or what a hand-over set down for its recipient (<see cref="Kept"/>).
+        /// K3: nor a surgery tool an operation keeps or what a hand-over set down for its recipient (<see cref="Kept"/>). 2.26.0: nor
+        /// what our own chores would leave alone now (<see cref="LeavesAlone"/>).
         /// </summary>
         public static void CleanupTargetPostfix(Item item, Character character, ref bool __result)
         {
@@ -268,6 +274,8 @@ namespace CrewWorkPriorities
                 if (__result && Config.Enabled && Hazards.CarriesSource(item)) { __result = false; } // 2.21.1: an Ignis Latex Canister or what holds it
                 if (__result && Config.Enabled && Config.IsAuthority && HarborRefuses(item, character)) { __result = false; } // 2.22.1: the spin, a player's thing (at home)
                 if (__result && Config.Enabled && Config.IsAuthority && Kept(item)) { __result = false; } // 2.22.10.2 K3: an operation's tool, a set-down hand-over (Ref R166)
+                if (__result && Config.Enabled && Config.IsAuthority && Outfit.Claimed(item, character) && !ByOrder(item, character)) { __result = false; } // 2.26.0: clothes a crewmate is about to put on
+                if (__result && LeavesAlone(item, character, GameClock.Now) != null) { __result = false; } // 2.26.0: <FloorSweep vanillawaits>
             }
             catch (Exception e) { ModLog.Error("FloorSweep.CleanupTarget", e); }
         }
@@ -330,7 +338,7 @@ namespace CrewWorkPriorities
         private static bool Carried(Item item)
         {
             FillCarried();
-            return carriedNow.Contains(item);
+            return carriedNow.ContainsKey(item);
         }
 
         public static string Summary()

@@ -576,7 +576,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 | A-7.7 | 2.22.7 | 沒有已知活著的守衛、沒有守衛艙有人，就算死的遺跡（Ref R87） | doc-only |
 | A-7.8 | 2.22.7 | 一趟的量＝`HowManyCanBePut` 讓搬的人空口袋放得下的，不算重量，最多一件重型潛水衣、用手抱（Ref R83） | doc-only |
 | A-7.9 | 2.22.7 | 電池目標 50%（原 A33），2.22.8 前只回報 | doc-only |
-| A-7.10 | 2.22.7 | 空位不到 10% 算滿（2.22.7 審查：超過 15% 才算有空位，`Storage.FreeAgainShare`） | code |
+| A-7.10 | 2.22.7 | 空位不到 10% 算滿（2.22.7 審查：超過 15% 才算有空位，`Storage.FreeAgainShare`；2.26.0：只看收一般東西的格子） | code |
 | A-7.11 | 2.22.7 | 玩家的遺體＝這回合有玩家操控過的角色 | doc-only |
 | A-7.12 | 2.22.7 | 商店價格取這個地點有貨的最便宜商店（Ref R84） | doc-only |
 | A-7.13 | 2.22.7 | 每缺一件的保留人命值（潛水衣 0.05、氧氣 0.02、焊料 0.02、其他 0.005；`Weights`） | code |
@@ -816,6 +816,29 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   其他用 `Haul.ForSalvage`（穿裝備、重型潛水衣用手抱、回家收好、氧氣低就回船）。`WreckSalvage.Aftercare` 把被叫回的人手上的東西放下並計數。
 - **母港事實**：`HomeFacts` 放 Home & Harbor 轉接（`Integrations/HomeAndHarbor`）宣告的機器類型和害蟲標籤；母港程式只問它，不寫模組的名稱（R26＝0）。
 
+### 12-23 那一局之後的收納（2.26.0）
+
+- **原版收拾也照規矩**（`FloorSweep.Vanilla.cs`，`<FloorSweep vanillawaits>`）。`AIObjectiveCleanupItems` 和閒著的 bot 在房間裡順手撿的，在
+  `ShipGate.Chores` 關著時（戰鬥、有人登艦、損管）先停；放下不到 `settle` 秒的、這段時間玩家拿過的、別人或掃地工作正在收的都不碰。
+  在原版挑目標時問，另外每 2 秒問一次正在做的，因為原版的迴圈會留著它認得的目標（R166）。玩家下令的整理、玩家標記要拆解的東西不受影響。
+- **留給隊友的衣服不動**（`Outfit.Claimed`）：有人正要去穿的，集中、掃地和原版收拾都不碰。前線的人不讓出會少超過兩倍 margin 分的東西，
+  也不讓出脫下來還是會留給自己的（`Outfit.Yield.cs`）。
+- **空位是收一般東西的格子**（`Storage.Slots.cs`、`Storage.Capacity.cs`）。格子收什麼自己會說：原版寫大小標籤（`smallitem`、`mediumitem`）或什麼都不寫；
+  只收背包的格子、棧板、砲彈架、武器架、潛水衣櫃寫的是它的用途。各區的空位和主櫃的空格只算一般的，任務的貨連格子一起不算，
+  任何一個 bot 打得開的櫃子就算。「要賣掉或拆掉嗎」只在靠港時問。
+- **做好的彈藥箱留在加工台裡，直到有地方放**（`AmmoStock.CollectMade`）；裝填器缺的時候直接從那裡拿（`Fetchable`），它在等的時候同一種先不再做。這時有別的工作要用那台機器，由清製造機的工作取出來。
+  沒有目標櫃子的 `StockMove` 找不到地方放就是失敗。
+- **自己那一區放不下的，放到用它的人打得開的櫃子**（`Storage.MostOpen`，跟著 `<StockFixes armorykey>`）：同一級的兩個別區櫃子，先選用它的人一半以上打得開的；
+  藥和醫療器材看會治療的人。
+- **有人正要放東西的位子算有人的**（`Storage.Arriving.cs`）。正在路上的東西每 0.5 秒從 bot 手上的搬運讀一次，原版的收拾也算（它也是用 `MoveItem` 搬），
+  一有人排了新的行程就馬上重讀（`Executor.Trips.Added`）：登艦結束後大家會同時替手上的步槍找櫃子。空格不比要來的多，`HomeFor` 就跳過那個櫃子；只剩這種櫃子時那件東西等 15 秒（「空位都有人要放了」），
+  全船共用的「沒地方放」記憶不記這種情形。早先選好的櫃子出發前再問一次；位子沒了的搬運就停下、東西留在手上，不讓原版走到了才丟地上（`LostPlace`）。
+  穿上的潛水衣，櫃子的位子替它留 10 分鐘（`KeepSlot`）。
+- **散落的潛水衣算船上有的**（`StockLedger.LooseOnes`）。用不掉的東西，散落的不算缺：不排搬運、不建議買，寫「10＋散落 6/12」。`Have` 仍是收好的數量，
+  算多出來的用它。套數比放得下的多時，每回合寫一次（`Storage.PlacesFor`）。
+- **搬運怎麼結束就怎麼說。** 東西在別人身上：`EndCause.Taken`，不算他失敗（`Actuator.Watch.cs`）；東西在櫃子裡：不算放置失敗（`Executor.Trips.InPlace`）；
+  原版自己放棄：寫是拿的時候還是放的時候、離什麼多遠。走不到、或真的拿著走過一段的，那個櫃子 10 分鐘不給他用，其他情形只有 45 秒（`Storage.LeaveOut`）。
+
 ## 每個裝置一個主人（2.22.8）
 
 救火隊、門、反應爐、缺電的負載和破洞，各自只有一個由工作板授予的主人；2.22.7 的舊路留在開關後面
@@ -1045,8 +1068,8 @@ flowchart LR
 - **一次兩種語言。** 每個詞句是一個 `Worded`（`Crew/Speech/Worded.cs`）：主控台用繁體中文，無線電和「!狀態」用說話的語言（`HouseRow.Said`）。
 - **要買什麼**從遊戲內容讀（`HomeCatalog`，由 Home & Harbor 的轉接程式填）：`PowerBook.Cheapest` 從研究已完成的電源裡挑蓋得過缺口的最便宜組合，
   沒有就說要先做哪個研究。沒有設備目錄時只說缺多少、可以先關掉什麼。
-- **接了的雜務不會被整理搶走。** 在家時，手上有工作板雜務（`Job` 租約）的人，原版「整理物品」的優先度壓在那件雜務之下
-  （`HomeLoop.CleanupCap`；到 2.22.10.2 為止只有「送」和「補庫存」有這個上限）。讓重要設備沒電的空發電機，換燃料的優先度至少 45；
+- **接了的雜務不會被整理搶走。** 手上有工作板雜務（`Job` 租約）的人，原版「整理物品」的優先度壓在那件雜務之下
+  （`HomeLoop.CleanupCap`；到 2.22.10.2 為止只有「送」和「補庫存」有這個上限，2.26.0 起在海上也有）。讓重要設備沒電的空發電機，換燃料的優先度至少 45；
   換燃料的 150 秒只算真的在做的時間，被別的事拖住 30 秒（維生 10 秒）就換人。
 
 近似：缺電的電網先留自己的電，後面的就沒有；原版是兩邊的電壓一起掉（合起來缺的一樣多）；材料一律用基本價，不扣現有的；每個模組的上限當成還能放一個模組的量。
@@ -1459,7 +1482,7 @@ flowchart TD
 | 放哪根燃料棒（剩的先用、加在舊的旁邊）、把剩棒燒完、拿出來的收好 | `DamageControl/Reactor`：`ReactorFuel.Pick.cs`、`ReactorFuel.Burn.cs`（`WantsToBurn`）、`ReactorFuel.BurnUp.cs`、`ReactorFuel.Stow.cs` |
 | 誰去補哪一間的破洞、去幾個人（房間裡或破洞外的敵人、每間房的名額、延後的壓載艙、戰鬥空檔去補它的那一個人） | `DamageControl/SealGuard`（`SealGuard.Rules.cs`：純規則；`SealGuard.Lull.cs`：`calmballast`，2.26.0；在 `TaskSpawner.FixLeaksValidPostfix` 和 `RepairRules` 執行） |
 | 焊槍搆不到的破洞（光束實際的距離、等水位、泡沫、從船外焊、告訴船員） | `DamageControl/Repairs`：`WeldReach.Rules.cs`（計算和選方法）、`WeldReach.cs`（告訴 bot 的可及距離）、`WeldReach.Verdicts.cs`（判定和擱置）、`AIObjectiveOutsideWeld`；焊了沒進展的：`WeldWatch` |
-| 東西收在哪裡 | `Logistics/Storage`：`Storage.Plan.cs`（每類的主櫃）、`Storage.Home.cs`（`HomeFor`，所有收東西的路線都問它）、`Storage.Gather.cs`（集中）、`Storage.Refill.cs`（架子是不是真的會充） |
+| 東西收在哪裡 | `Logistics/Storage`：`Storage.Plan.cs`（每類的主櫃）、`Storage.Home.cs`（`HomeFor`，所有收東西的路線都問它）、`Storage.Arriving.cs`（有人正要放的位子）、`Storage.Slots.cs`（什麼算空位）、`Storage.Gather.cs`（集中）、`Storage.Refill.cs`（架子是不是真的會充） |
 | bot 身上的東西是誰要的、順手整理收回什麼 | `Logistics/Equipment/CarryLedger*.cs`（記錄、宣告、無主的、騰出位子）；退路的原因：`Logistics/Storage/Tidy.Kept.cs`（`KeptWhy`）；鎖定的常備武器：`Combat/Armory/Sidearm.Lock.cs` |
 | 用完的氧氣瓶、電池、燃料棒、燃料罐去哪（充、回收、空罐箱） | `Logistics/Empties`：`Empties.Plan.cs`（唯一的決定）、`Empties.Routine.cs`（日常）、`Empties.Bin.cs`、`Empties.Recycle.cs` |
 | 大批空罐用箱子搬；幫忙的居民（2.23.0） | `Logistics/BulkHaul`，算術在 `Domain/Home/BulkRules.cs`；`Logistics/HomeLoop/StationHands.cs` |

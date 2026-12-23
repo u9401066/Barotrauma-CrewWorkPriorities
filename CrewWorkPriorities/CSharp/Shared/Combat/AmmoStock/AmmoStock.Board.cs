@@ -173,7 +173,7 @@ namespace CrewWorkPriorities
             float bestDistance = float.PositiveInfinity;
             foreach (var box in kind.Stored)
             {
-                if (box.ConditionPercentage < FreshShare || !Free(box, bot) || picked.ContainsValue(box)) { continue; }
+                if (box.ConditionPercentage < FreshShare || !Fetchable(box, bot) || picked.ContainsValue(box)) { continue; }
                 if (!(current == null ? loader.CanBeContained(box, slot) : loader.CanBeContained(box))) { continue; }
                 float distance = bot == null ? 0f : Distance(bot, box);
                 if (distance >= bestDistance && best != null) { continue; }

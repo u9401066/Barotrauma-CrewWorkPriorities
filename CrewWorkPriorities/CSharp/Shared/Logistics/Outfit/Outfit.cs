@@ -282,10 +282,16 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>Someone else is on the way to put it on, or it is reserved for someone else.</summary>
-        private static bool Claimed(Item item, Character character) =>
-            states.Any(p => p.Key != character && p.Value.Objective?.Target == item) ||
-            (reserved.TryGetValue(item, out var r) && r.By != character && !r.By.Removed && !r.By.IsDead && GameClock.Now < r.Until);
+        /// <summary>Someone else is on the way to put it on, or it is reserved for someone else. No allocation (2.26.0: asked for every loose thing).</summary>
+        internal static bool Claimed(Item item, Character character)
+        {
+            if (IsReserved(item, character)) { return true; }
+            foreach (var p in states)
+            {
+                if (p.Value.Objective?.Target == item && p.Key != character) { return true; }
+            }
+            return false;
+        }
 
         private static Dictionary<Item, (Character By, double Until)> reserved => Mine.reserved;
 

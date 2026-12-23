@@ -47,18 +47,19 @@ namespace CrewWorkPriorities
         /// The cap on vanilla's cleanup (PriorityRules) for a bot holding a Deliver or Restock lease while docked: &lt;HomeFixes
         /// jobpriority&gt; − 1, so the spin doesn't pre-empt the home job. 2.23.0 (K1, play 12-21): the same for a board chore (a Job
         /// lease: a generator's fuel, a tank, a sweep), one below its own objective: the profile's tidying (about 41) kept a
-        /// bot off the swap it had been granted (30) until its time was up. NaN: no cap (another objective, an order, no such lease).
+        /// bot off the swap it had been granted (30) until its time was up. 2.26.0: a board chore's cap at sea too (play 12-23: a
+        /// turret's refill waited 11 s behind the tidying and lost to the next fight). NaN: no cap (another objective, an order, no such lease).
         /// </summary>
         internal static float CleanupCap(AIObjective objective)
         {
-            if (objective is not AIObjectiveCleanupItems || Mode == HomeMode.Away) { return float.NaN; }
+            if (objective is not AIObjectiveCleanupItems) { return float.NaN; }
             var bot = objective.character;
             var manager = objective.objectiveManager;
             if (manager == null || manager.IsOrder(objective) || !Config.IsManagedBot(bot)) { return float.NaN; }
             var lease = Leases.Of(bot);
             if (lease == null) { return float.NaN; }
-            if (lease.Kind == WorkKind.Deliver || lease.Kind == WorkKind.Restock) { return Fixes.HomeJobPriority.Value - 1f; }
-            return lease.Kind == WorkKind.Job ? BelowJob(lease.Objective, manager) : float.NaN;
+            if (lease.Kind == WorkKind.Job) { return BelowJob(lease.Objective, manager); }
+            return Mode != HomeMode.Away && lease.Kind is WorkKind.Deliver or WorkKind.Restock ? Fixes.HomeJobPriority.Value - 1f : float.NaN;
         }
 
         /// <summary>One below a granted chore's objective while it is alive on the bot (NaN: gone, given up, or ranked at the bottom).</summary>

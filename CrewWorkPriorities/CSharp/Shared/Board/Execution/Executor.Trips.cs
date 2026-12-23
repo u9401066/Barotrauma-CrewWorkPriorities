@@ -117,6 +117,7 @@ namespace CrewWorkPriorities
                 // under the guard preempted by a trip that outranks it.
                 Track(manager, objective, info, guarded);
                 manager.AddObjective(objective);
+                Added++;
                 return true;
             }
 

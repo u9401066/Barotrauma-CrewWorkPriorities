@@ -419,6 +419,10 @@
   <cwplog.d126ce9a>[0] doesn't take [1] ([2]): vanilla's tidying stopped</cwplog.d126ce9a>
   <cwplog.e1fdec65>still on the way ([1] m to [2] m from [0]), the cabinet stays in use</cwplog.e1fdec65>
   <cwplog.f77fa5a3>can't get to [0] @ [1], not using that cabinet for [2] for now</cwplog.f77fa5a3>
+  <!-- Logistics/Storage/FloorSweep.Vanilla.cs -->
+  <cwplog.11adc4fa>just put down</cwplog.11adc4fa>
+  <cwplog.1ad5780e>somebody else is on it</cwplog.1ad5780e>
+  <cwplog.665bb429>no tidying now</cwplog.665bb429>
   <!-- Logistics/Storage/FloorSweep.cs -->
   <cwplog.03ef5e15>in the way ([0])</cwplog.03ef5e15>
   <cwplog.98f13960>floor patrol</cwplog.98f13960>

@@ -19,7 +19,8 @@ namespace CrewWorkPriorities
         {
             public const int Slot = 71;
             public readonly BoardJobs.JobCache<Sweep> sweeps = new BoardJobs.JobCache<Sweep>();
-            public readonly HashSet<Item> carriedNow = new HashSet<Item>();
+            public readonly Dictionary<Item, Character> carriedNow = new Dictionary<Item, Character>();
+            public double carriedAt = double.NegativeInfinity;
             public readonly Dictionary<Item, (int Count, double Last)> spins = new Dictionary<Item, (int, double)>();
             public readonly Dictionary<Item, double> spinOut = new Dictionary<Item, double>();
             public readonly List<Item> stationDue = new List<Item>();
