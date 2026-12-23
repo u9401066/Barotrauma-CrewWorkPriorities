@@ -66,6 +66,8 @@ namespace CrewWorkPriorities
                 if (ai != null && ai.UnreachableHulls.Contains(hull)) { continue; }
                 var gap = SeaGap(hull, holes: !ours);
                 if (gap == null) { continue; }
+                // Known from here: no need to walk there first and find it can't be opened.
+                if (ours && !DoorControl.CanOpen(gap.ConnectedDoor, character)) { continue; }
                 if (!ours && hull != prefer && !LocalPath.LeadsOut(gap, Outward(gap, hull))) { continue; }
                 float score = hull == prefer ? 0f : Vector2.Distance(gap.WorldPosition, goal) + Vector2.Distance(gap.WorldPosition, character.WorldPosition) * 0.5f +
                     (ours && !ClearFrom(gap, hull, goal) ? BlockedExit : 0f);

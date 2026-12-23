@@ -38,6 +38,7 @@ namespace CrewWorkPriorities
 
         private void Return()
         {
+            if (ClearingOut()) { return; }
             // Out of a wreck first; out in the water, home (rock in the way: the route module steers).
             if (character.CurrentHull != null && !HomeScope.IsHome(character.Submarine) &&
                 !(character.Submarine != null && Submarine.MainSub != null && character.Submarine.IsConnectedTo(Submarine.MainSub)))
@@ -62,7 +63,12 @@ namespace CrewWorkPriorities
                     requiredCondition = () => character.CurrentHull != null && WorldState.IsCrewSub(character.Submarine)
                 },
                 onCompleted: () => RemoveSubObjective(ref home),
-                onAbandon: () => RemoveSubObjective(ref home));
+                onAbandon: () =>
+                {
+                    RemoveSubObjective(ref home);
+                    badEntries[hull] = GameClock.Now + EntryRest;
+                    entry = null;
+                });
         }
 
         private void Stow()
@@ -139,8 +145,23 @@ namespace CrewWorkPriorities
             if (noCabinet.Add(item)) { Haul.Log(character, $"{item.Name} 試了 {failures} 次都收不進櫃子 → 帶到乾燥的房間放下", Color.Orange); }
         }
 
+        /// <summary>The way in it is heading for, chosen again after this (s).</summary>
+        private const double EntryAge = 5.0;
+        /// <summary>A way in it couldn't get to: another one for this long (s).</summary>
+        private const double EntryRest = 60.0;
+        private Hull entry;
+        private double entryAt = double.NegativeInfinity;
+        private readonly Dictionary<Hull, double> badEntries = new Dictionary<Hull, double>();
+
         /// <summary>A way into our main sub nearest to the bot (it swims through the gap; vanilla manages the last few metres).</summary>
-        private Hull HomeHull() => Haul.EntryHull(character.WorldPosition);
+        private Hull HomeHull()
+        {
+            double now = GameClock.Now;
+            if (entry != null && !entry.Removed && now - entryAt < EntryAge) { return entry; }
+            entryAt = now;
+            entry = Haul.EntryHull(character, h => !(badEntries.TryGetValue(h, out double until) && now < until)) ?? Haul.EntryHull(character);
+            return entry;
+        }
 
         /// <summary>A waypoint on the floor of the room, near its middle (not at a door or ladder); else the room.</summary>
         private static ISpatialEntity Spot(Hull room)
@@ -190,8 +211,10 @@ namespace CrewWorkPriorities
                 return;
             }
             var (taken, left) = CutElsewhere();
+            // One it failed at first and got later isn't missing.
+            int missed = failed.Keys.Count(i => !handled.Contains(i));
             string what = mining ? $"採礦{(why == null ? "完成" : "結束")}（{siteLabel ?? "指定的礦"}）：採下 {mined} 個" : "搬運完成：";
-            string summary = $"{what}{(mining ? "，" : "")}收好 {stowed} 件{(dropped > 0 ? $"、{dropped} 件沒櫃子放得下放在地上" : "")}{(taken > 0 ? $"、{taken} 個被別人拿走" : "")}{(left > 0 ? $"、{left} 個還在外面" : "")}{(failed.Count > 0 ? $"、{failed.Count} 件拿不到或採不到" : "")}{(why == null ? "" : $"｜{why}")}";
+            string summary = $"{what}{(mining ? "，" : "")}收好 {stowed} 件{(dropped > 0 ? $"、{dropped} 件沒櫃子放得下放在地上" : "")}{(taken > 0 ? $"、{taken} 個被別人拿走" : "")}{(left > 0 ? $"、{left} 個還在外面" : "")}{(missed > 0 ? $"、{missed} 件拿不到或採不到" : "")}{(why == null ? "" : $"｜{why}")}";
             Haul.Log(character, summary, why == null ? null : Color.Orange);
             string name = giver != null ? giver.DisplayName + "，" : "";
             Speech.Say(character, Talk.Report, Topic.Escort, why != null ? $"{name}{why}，我先不採了。" : mining ? $"{name}礦採完了，採下 {mined} 個，收好 {stowed} 件。{(taken > 0 ? Lines.Get("mine.taken", "其中 [n] 個別人拿走了。", ("n", $"{taken}")) : "")}" : $"{name}東西搬完了，收好 {stowed} 件。", $"cwphauldone{character.ID}", 10f);

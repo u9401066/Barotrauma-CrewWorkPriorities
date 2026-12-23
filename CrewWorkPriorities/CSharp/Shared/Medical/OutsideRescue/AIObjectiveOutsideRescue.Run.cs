@@ -142,6 +142,8 @@ namespace CrewWorkPriorities
         private bool LeaveBy(double now)
         {
             var exit = Exit;
+            // Clear of the hatch first, or the way to the patient leads back in through it.
+            if (exit != null && leftBy != exit && leave != null && subObjectives.Contains(leave) && leave.Clearing) { return true; }
             if (exit == null || leftBy == exit || character.CurrentHull == null || !HomeScope.IsHome(character.Submarine))
             {
                 RemoveSubObjective(ref leave);

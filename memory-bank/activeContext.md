@@ -4,6 +4,9 @@
 
 ## Current focus
 
+- **2.26.1** (2026-12-24, not released yet): what the first starts in a copy of the game showed. `AIObjectiveLeaveSub.Clearing` (clear of the hatch
+  before steering for the goal), `DoorControl.HandWorked`/`CanOpen`/`NodePenaltyPostfix` (a sea hatch without a button is no way, vanilla thinks it
+  is), `Haul.EntryHull(bot)`, `Mining.FaceInSight`/`StandSpot`. Mining works from the order to the cabinet on the Typhon.
 - **2.26.0.1** (2026-12-24): 2.26.0 was released and did not load (LuaCs's compiler refused one line that the SDK's took); found by the first start in a
   copy of the game, repaired the same hour. `build.ps1` compiles with LuaCs's compiler too now. It loads on both sides and ran a short test round.
 - **2.26.0** (2026-12-24): a new inside, and the repairs of 12-23. **Nobody has played it yet.**

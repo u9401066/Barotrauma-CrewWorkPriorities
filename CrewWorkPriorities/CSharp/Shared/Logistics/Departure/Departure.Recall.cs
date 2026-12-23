@@ -208,7 +208,7 @@ namespace CrewWorkPriorities
         private static BoardJob JobFor(Character c)
         {
             if (recallJobs.TryGetValue(c, out var job)) { return job; }
-            var room = Haul.EntryHull(c.WorldPosition, dryRoom) ?? Haul.EntryHull(c.WorldPosition);
+            var room = Haul.EntryHull(c, dryRoom) ?? Haul.EntryHull(c);
             if (room == null)
             {
                 noWay[c] = "找不到船上的房間";

@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
             var (label, priority, medical) = Lacking(character, profile, state, now);
             if (label == null) { return false; }
             nextWalk[character] = now + WalkAboardEvery;
-            var room = Haul.EntryHull(character.WorldPosition, h => !h.IsWetRoom && h.WaterPercentage < 30f) ?? Haul.EntryHull(character.WorldPosition);
+            var room = Haul.EntryHull(character, h => !h.IsWetRoom && h.WaterPercentage < 30f) ?? Haul.EntryHull(character);
             if (room == null) { return false; }
             var walk = new AIObjectiveGoTo(room, character, manager, repeat: false, getDivingGearIfNeeded: false, priorityModifier: 1f, minimumCloseEnoughDistance: 150f)
             {

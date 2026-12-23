@@ -37,6 +37,7 @@
   <cwplog.8aa925cd>the same mining order again (while waiting for enemies to leave) → no more waiting, this order no longer keeps them on the sub or sends them back because of enemies (vanilla's self-defence and flight stay)</cwplog.8aa925cd>
   <!-- Hauling/Haul/AIObjectiveHaul.MiningCut.cs -->
   <cwplog.b58f28ca>can't get to [0] → mines something else</cwplog.b58f28ca>
+  <cwplog.f496f477>[0] has rock in front of it → another one first</cwplog.f496f477>
   <cwplog.f9c33a58>[0] is too deep for the diving suit → skipped</cwplog.f9c33a58>
   <!-- Hauling/Haul/AIObjectiveHaul.MiningPrepare.cs -->
   <cwplog.0378401d>bag</cwplog.0378401d>

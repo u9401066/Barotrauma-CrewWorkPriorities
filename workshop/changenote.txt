@@ -1,6 +1,6 @@
-2.26.0.1, with everything of 2.25.2 and 2.26.0 (Steam had 2.23.0.1 until now)
+2.26.1, with everything since 2.23.0.1 (Steam had 2.23.0.1 until now)
 
-2.25.2 was played in two rounds: nobody died, nothing crashed, and 53 smaller faults they showed are repaired here. What did not come up in them, like being carried to a bed, nobody has seen in play yet, and this version has only run for a few minutes on a test server. Please back up your save first.
+2.25.2 was played in two rounds: nobody died, nothing crashed, and 53 smaller faults they showed are repaired here. What did not come up in them, like being carried to a bed, nobody has seen in play yet, and this version has only run in short rounds on a test server. Please back up your save first.
 
 Your crew
 - In a fight it shoots back and repairs at the same time.
@@ -12,6 +12,7 @@ Your crew
 - Pick a recipe at the fabricator: a bot brings the missing parts and puts them in, or tells you what can't be had.
 - In a fight nobody tidies up, and what you put down stays there for a while.
 - Bots stuck in wrecks and beacon stations should find their way out more often.
+- Miners get out, cut the ore and come home by a door they can open.
 
 You
 - Every player reads the bots and the settings in his own language: English, 繁體中文, 简体中文, 日本語, Русский. F3 is in English and Chinese only.
@@ -28,9 +29,9 @@ Everything: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/
 
 ----
 
-2.26.0.1，連同 2.25.2 和 2.26.0 的全部內容（Steam 上原本是 2.23.0.1）
+2.26.1，包含 2.23.0.1 之後的全部內容（Steam 上原本是 2.23.0.1）
 
-2.25.2 實際玩了兩局：沒有人死、沒有當掉，看到的小毛病這一版修了 53 項。那兩局沒遇到的事（像是把你搬到病床）還沒有人看過，這一版也只在測試伺服器上跑過幾分鐘，請先備份存檔。
+2.25.2 實際玩了兩局：沒有人死、沒有當掉，看到的小毛病這一版修了 53 項。那兩局沒遇到的事（像是把你搬到病床）還沒有人看過，這一版也只在測試伺服器上跑過幾個短回合，請先備份存檔。
 
 你的船員
 - 打起來時一邊還擊、一邊搶修。
@@ -42,6 +43,7 @@ Everything: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/
 - 在加工台選好配方，bot 會把缺的材料拿來放進去；湊不齊就直接說還差什麼。
 - 戰鬥時沒人收東西，你剛放下的也先不碰。
 - 卡在沉船和信標站裡的 bot，應該比較找得到路出來。
+- 採礦的 bot 出得去、切得到礦，也會從打得開的門回船。
 
 你自己
 - 每個玩家看到的台詞和設定都是自己的語言：English、繁體中文、简体中文、日本語、Русский。F3 只有中文和英文。

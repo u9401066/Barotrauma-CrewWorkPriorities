@@ -175,7 +175,7 @@ namespace CrewWorkPriorities
         private static Actuation Go(Character bot, Hull room)
         {
             if (!Ashore || bot.IsPlayer) { return null; }
-            var entry = Haul.EntryHull(bot.WorldPosition, dryRoom) ?? room;
+            var entry = Haul.EntryHull(bot, dryRoom) ?? room;
             Log.Detail(LogArea.Home, $"[CWP 出港] {bot.Name} 從據點回船做事（{Storage.HullName(room)}有沒人做的工作，船上能做事的 {Aboard()} 人）");
             Speech.Say(bot, Talk.Chatter, Topic.Work, Lines.Get("home.backaboard", "船上還有事沒人做，我先回去。"), "cwpbackaboard", 300f);
             return new Actuation

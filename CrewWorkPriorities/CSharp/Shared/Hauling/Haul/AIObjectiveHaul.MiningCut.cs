@@ -65,8 +65,20 @@ namespace CrewWorkPriorities
         /// <summary>Loose, or a mineral still stuck to the rock.</summary>
         private static bool Fetchable(Item item) => Haul.Loose(item) || Escort.IsAttachedMineral(item);
 
+        /// <summary>Beside a mineral it can't see this long: the rock is in between (s).</summary>
+        private const float HiddenTime = 25f;
+        /// <summary>From far off: tried this often before it's left, and again after this (s) while others are taken.</summary>
+        private const int FarTries = 3;
+        private const double FarRetry = 20.0;
+        private readonly Dictionary<Item, int> farTries = new Dictionary<Item, int>();
+        private Item hiddenItem;
+        private float hiddenFor;
+
+        /// <summary>The mineral, or its face just in front of the rock (<see cref="Mining.FaceInSight"/>), is in sight.</summary>
+        private bool InView(Item mineral) => character.CanSeeTarget(mineral) || Mining.FaceInSight(character.AnimController.AimSourceWorldPos, mineral.WorldPosition);
+
         /// <summary>Over to the mineral, then the cutter on it; cut loose, it's fetched like any other item.</summary>
-        private void Cut(Item item)
+        private void Cut(Item item, float deltaTime)
         {
             if (Mining.TooDeep(character, item))
             {
@@ -98,22 +110,50 @@ namespace CrewWorkPriorities
                 }
                 tool = cutter.GetComponent<RepairTool>();
             }
-            bool near = Vector2.DistanceSquared(character.WorldPosition, item.WorldPosition) < CutRange * CutRange && character.CanSeeTarget(item);
+            bool close = Vector2.DistanceSquared(character.WorldPosition, item.WorldPosition) < CutRange * CutRange;
+            bool near = close && InView(item);
             if (!near && cut == null)
             {
+                // Beside it with the rock in between: only so long, then another one.
+                if (hiddenItem != item) { hiddenItem = item; hiddenFor = 0f; }
+                if (close && (hiddenFor += deltaTime) > HiddenTime)
+                {
+                    hiddenItem = null;
+                    RemoveSubObjective(ref fetch);
+                    failed[item] = GameClock.Now + ItemCooldown;
+                    Haul.Log(character, $"{item.Name} 前面有岩壁擋著 → 採別的", Color.Orange);
+                    return;
+                }
                 ClearJobs(fetch);
                 if (fetch != null && fetchTarget != item) { RemoveSubObjective(ref fetch); }
                 fetchTarget = item;
                 var target = item;
                 TryAddSubObjective(ref fetch,
-                    () => new AIObjectiveEscortReach(character, objectiveManager, target,
-                        () => Vector2.DistanceSquared(character.WorldPosition, target.WorldPosition) < CutRange * CutRange * 0.8f && character.CanSeeTarget(target),
-                        () => true, TravelTimeout, 150f) { PathOutside = character.CanSeeTarget(target) == otherSteering },
+                    () =>
+                    {
+                        ISpatialEntity spot = Mining.StandSpot(character, target);
+                        return new AIObjectiveEscortReach(character, objectiveManager, spot ?? target,
+                            () => Vector2.DistanceSquared(character.WorldPosition, target.WorldPosition) < CutRange * CutRange * 0.8f && InView(target),
+                            () => true, TravelTimeout, spot == null ? 150f : 40f) { PathOutside = InView(target) == otherSteering };
+                    },
                     onCompleted: () => RemoveSubObjective(ref fetch),
                     onAbandon: () =>
                     {
                         RemoveSubObjective(ref fetch);
-                        failed[target] = GameClock.Now + ItemCooldown;
+                        double at = GameClock.Now;
+                        // No way found from far off, though the piece beside it can be got to (12-24, always the uppermost of four): those first,
+                        // and this one again soon, when the bot is there. Alone it is tried again at once.
+                        farTries.TryGetValue(target, out int tries);
+                        farTries[target] = ++tries;
+                        bool far = Vector2.DistanceSquared(character.WorldPosition, target.WorldPosition) > CutRange * CutRange * 4f;
+                        if (far && tries < FarTries)
+                        {
+                            bool others = queue.Any(i => i != target && Fetchable(i) && !(failed.TryGetValue(i, out double until) && at < until));
+                            failed[target] = others ? at + FarRetry : at;
+                            if (others) { Haul.Log(character, $"{target.Name} 還找不到路過去 → 先採旁邊的，到了那裡再試"); }
+                            return;
+                        }
+                        failed[target] = at + ItemCooldown;
                         Haul.Log(character, $"到不了 {target.Name} → 採別的", Color.Orange);
                     });
                 return;

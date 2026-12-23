@@ -187,7 +187,7 @@ namespace CrewWorkPriorities
 
         /// <summary>A dry, unburnt room of the sub to come in by, nearest the dock (the recall's own choice).</summary>
         private static Hull RoomAboard(Character c) =>
-            Haul.EntryHull(c.WorldPosition, h => !h.IsWetRoom && h.WaterPercentage < 30f && h.FireSources.Count == 0) ?? Haul.EntryHull(c.WorldPosition);
+            Haul.EntryHull(c, h => !h.IsWetRoom && h.WaterPercentage < 30f && h.FireSources.Count == 0) ?? Haul.EntryHull(c);
 
         /// <summary>The run to a room and its risk within the class's cap for <paramref name="lives"/> at stake.</summary>
         private static Appraisal Walk(Character bot, Hull to, WorkClass cls, float lives, float work)

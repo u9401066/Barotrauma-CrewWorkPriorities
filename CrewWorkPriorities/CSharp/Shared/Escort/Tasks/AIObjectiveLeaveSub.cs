@@ -150,6 +150,13 @@ namespace CrewWorkPriorities
                 Vector2.DistanceSquared(character.WorldPosition, exitGap.WorldPosition) > ClearOf * ClearOf;
         }
 
+        /// <summary>
+        /// In the water but not clear of the way out yet (<see cref="IsOut"/>; at most <see cref="OutTime"/>). Whoever sent the bot out waits for
+        /// this before it steers for its goal: a miner swam for the ore as soon as it was through the hatch, vanilla's way led back in, and it
+        /// went from the airlock to a hatch it can't open and back, every 30 s without an end (the Typhon, 12-24).
+        /// </summary>
+        internal bool Clearing => !finished && !shutting && exitGap != null && character.CurrentHull == null;
+
         private const float ClearOf = 220f;
         private const double OutTime = 4.0;
         private double outSince = double.NaN;

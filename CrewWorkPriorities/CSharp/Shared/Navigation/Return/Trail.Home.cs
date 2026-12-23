@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
                 foreach (var hull in Hull.HullList)
                 {
                     if (hull.Removed || hull.Submarine == null || !WorldState.IsCrewSub(hull.Submarine) || !Escort.IsExit(hull)) { continue; }
-                    if (unreachable != null && unreachable.Contains(hull)) { continue; }
+                    if ((unreachable != null && unreachable.Contains(hull)) || !DoorControl.CanOpen(AIObjectiveLeaveSub.SeaGap(hull)?.ConnectedDoor, bot)) { continue; }
                     // The sub it was ordered back to first; a docked shuttle of ours only if that one has no way in.
                     float score = Vector2.Distance(hull.WorldPosition, bot.WorldPosition) + (hull.Submarine == target ? 0f : 100000f);
                     if (score >= bestScore) { continue; }

@@ -1,4 +1,5 @@
 using Barotrauma;
+using Barotrauma.Items.Components;
 using System;
 using System.Linq;
 
@@ -62,7 +63,9 @@ namespace CrewWorkPriorities
         // Hull.IsAirlock can't be trusted (vanilla sets it for every hull once any airlock-tagged item exists elsewhere).
         private static bool IsAirlockRoom(Hull hull) => hull.RoomName != null && hull.RoomName.Contains("airlock", StringComparison.OrdinalIgnoreCase);
 
-        private static bool HasSeaDoor(Hull hull) => hull.ConnectedGaps.Any(g => !g.IsRoomToRoom && g.ConnectedDoor != null);
+        /// <summary>A door or hatch to the sea that somebody can open, or that is open (not a docking port's hatch: <see cref="DoorControl.HandWorked"/>).</summary>
+        private static bool HasSeaDoor(Hull hull) =>
+            hull.ConnectedGaps.Any(g => !g.IsRoomToRoom && g.ConnectedDoor is Door door && (door.IsOpen || door.IsBroken || DoorControl.HandWorked(door)));
 
         /// <summary>A gap to the sea placed in the editor (not a hole in a wall), big enough to swim through and open.</summary>
         private static bool HasSeaOpening(Hull hull) =>

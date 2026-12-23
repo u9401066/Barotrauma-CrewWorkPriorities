@@ -31,6 +31,7 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Door, Job> jobs = new Dictionary<Door, Job>();
             public readonly Dictionary<Door, double> cooldown = new Dictionary<Door, double>();
             public readonly HashSet<Door> shut = new HashSet<Door>();
+            public readonly Dictionary<Door, (bool Works, double At)> handWorked = new Dictionary<Door, (bool, double)>();
             public int Unreached;
         }
     }

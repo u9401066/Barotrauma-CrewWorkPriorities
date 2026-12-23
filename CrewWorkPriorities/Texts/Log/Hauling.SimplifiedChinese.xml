@@ -37,6 +37,7 @@
   <cwplog.8aa925cd>同样的采矿指令又下了一次（还在等敌人离开）→ 不等了，这个指令不再因为敌人留在船上或回船（原版的自卫、逃跑照常）</cwplog.8aa925cd>
   <!-- Hauling/Haul/AIObjectiveHaul.MiningCut.cs -->
   <cwplog.b58f28ca>到不了 [0] → 采别的</cwplog.b58f28ca>
+  <cwplog.f496f477>[0] 前面有岩壁挡着 → 采别的</cwplog.f496f477>
   <cwplog.f9c33a58>[0] 太深，潜水服受不了 → 跳过</cwplog.f9c33a58>
   <!-- Hauling/Haul/AIObjectiveHaul.MiningPrepare.cs -->
   <cwplog.0378401d>背包</cwplog.0378401d>

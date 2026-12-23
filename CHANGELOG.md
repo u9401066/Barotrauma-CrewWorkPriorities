@@ -5,6 +5,32 @@ there word for word, with [the 2.22 line in one page](docs/history/CHANGELOG-2.2
 before 2.6.0: Barotrauma 1.13). What every setting does is in the game's settings window and in `priorities.xml` (Traditional Chinese).
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.26.1] - 2026-12-24
+
+What the first rounds in the real game showed, on a test server with the Typhon, six bots and no other gameplay mods: a miner never got out,
+and when it did, never got home.
+
+### Fixed
+
+**Mining and everybody outside the boat**
+
+- A miner sent out by the airlock no longer turns straight round, goes back in and starts again, every 30 seconds without an end. It swims clear
+  of the hatch first. The same mistake was in outside welding and in the rescue of somebody outside, and is repaired there too.
+- **The way home no longer leads to a hatch nobody can open.** The hatch of a docking port has no button; the game takes it for a way in all
+  the same, and a bot hung under it with the ore until its air ran low. This holds for every bot that comes home from the water, whatever took
+  it out: mining, rescue, guard duty, the recall before departure.
+- Ore that sits half in the rock is cut at once. The miner looked for the middle of the piece, which the rock hides, and waited beside it for
+  two minutes. It now goes to the side that faces the water.
+- When it finds no way to one piece from afar, it takes those beside it first and comes back to that one, instead of leaving it.
+- A bot that wants to leave no longer walks to a hatch it can't open to find that out there.
+
+### Seen in the test rounds
+
+- Mining, from the order to the last piece in the cabinet: under two minutes, four pieces of four, 45 m from the boat. Before: none.
+- A crewmate went down in engineering; the nearest one carried them up to the medbay and treated them, and they stood up 24 seconds later.
+- Two guards went out with the player, with suits, guns and lamps they fetched themselves. When crawlers came, the turret and a guard fired.
+- **Not tested:** other boats, other mods, a round with a player who plays. The numbers in the rules are estimates.
+
 ## [2.26.0.1] - 2026-12-24
 
 **2.26.0 does not start in the game. Take this version.** It has everything listed under 2.26.0 below.

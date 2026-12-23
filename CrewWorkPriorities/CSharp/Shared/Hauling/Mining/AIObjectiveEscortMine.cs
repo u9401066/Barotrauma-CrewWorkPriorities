@@ -144,14 +144,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Nothing solid between the aim point and just in front of the mineral (it sits against the rock).</summary>
-        private bool Clear(Vector2 target)
-        {
-            Vector2 from = character.AnimController.AimSourceWorldPos;
-            Vector2 back = from - target;
-            if (back.LengthSquared() < 1f) { return true; }
-            Vector2 front = target + Vector2.Normalize(back) * 40f;
-            return Submarine.CheckVisibility(ConvertUnits.ToSimUnits(from), ConvertUnits.ToSimUnits(front), ignoreLevel: false, ignoreSubs: false, ignoreSensors: true) == null;
-        }
+        private bool Clear(Vector2 target) => Mining.FaceInSight(character.AnimController.AimSourceWorldPos, target);
 
         private void Aim(Vector2 target)
         {

@@ -52,6 +52,8 @@ namespace CrewWorkPriorities
         private static Dictionary<Door, Job> jobs => Mine.jobs;
         private static Dictionary<Door, double> cooldown => Mine.cooldown;
         private static HashSet<Door> shut => Mine.shut;
+        /// <summary>Doors with a button (<see cref="HandWorked"/>), and when that was looked up.</summary>
+        private static Dictionary<Door, (bool Works, double At)> handWorked => Mine.handWorked;
 
         /// <summary>Above the bot's first task (a few seconds' work that saves a room), below rescuing the downed and orders.</summary>
         public static float Priority => Math.Min(Config.TopPriority + 0.25f, AIObjectiveManager.LowestOrderPriority - 0.2f);
@@ -297,6 +299,52 @@ namespace CrewWorkPriorities
                 .ThenBy(b => Vector2.DistanceSquared(b.Item.WorldPosition, character.WorldPosition))
                 .Select(b => b.Item)
                 .FirstOrDefault();
+        }
+
+        /// <summary>The bot gets through this door: no door there, open or broken, or it has a button this bot may use.</summary>
+        internal static bool CanOpen(Door door, Character bot) => door == null || door.IsOpen || door.IsBroken || FindButton(door, bot, null) != null;
+
+        /// <summary>Wires seldom change: a door's buttons are counted again after this (s).</summary>
+        private const double WiringAge = 60.0;
+
+        /// <summary>
+        /// Somebody can open it by hand, whoever: built-in buttons or one near it (or it opens for whoever comes near). The hatch of a docking port has none, only docking opens
+        /// it: no way out, and no way in for a miner, who hung under it with the ore (the Typhon, 12-24).
+        /// </summary>
+        internal static bool HandWorked(Door door)
+        {
+            if (door.HasIntegratedButtons) { return true; }
+            double now = GameClock.Now;
+            if (handWorked.TryGetValue(door, out var known) && now - known.At < WiringAge) { return known.Works; }
+            bool works = Controllers(door).Count > 0 || door.Item.GetDirectlyConnectedComponent<MotionSensor>() != null;
+            handWorked[door] = (works, now);
+            return works;
+        }
+
+        /// <summary>
+        /// IndoorsSteeringManager.GetNodePenalty: a shut door to the sea nobody can open is no way. Vanilla (CanAccessDoor) takes a door
+        /// without any button for one that may be passed, and on some boats the waypoint in the water is joined straight to the one in the
+        /// room, the hatch between them on neither (the Typhon's lower docking port): every way home from below led there, and the bot hung
+        /// under it. Called by SuitRun.PathCostPostfix, the one postfix on the path's cost.
+        /// </summary>
+        internal static void NodePenaltyPostfix(Character bot, PathNode node, PathNode nextNode, ref float? result)
+        {
+            if (!result.HasValue || node?.Waypoint is not WayPoint from || nextNode?.Waypoint is not WayPoint to) { return; }
+            try
+            {
+                var door = to.ConnectedDoor;
+                if (door == null)
+                {
+                    // Between the water and a room, past no door the path knows of.
+                    if ((from.CurrentHull == null) == (to.CurrentHull == null) || from.ConnectedGap != null || to.ConnectedGap != null) { return; }
+                    var room = from.CurrentHull ?? to.CurrentHull;
+                    if (room.ConnectedGaps.Any(g => !g.IsRoomToRoom && g.ConnectedDoor != null) && !Escort.IsExit(room) && Config.IsManagedBot(bot)) { result = null; }
+                    return;
+                }
+                if (door.CanBeTraversed || door.LinkedGap == null || door.LinkedGap.IsRoomToRoom) { return; }
+                if (Config.IsManagedBot(bot) && !HandWorked(door)) { result = null; }
+            }
+            catch (Exception e) { ModLog.Error("DoorControl.NodePenalty", e); }
         }
 
         /// <summary>The buttons near the door wired or linked to it (toggle, set_state).</summary>

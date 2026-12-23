@@ -1,4 +1,5 @@
 using Barotrauma;
+using FarseerPhysics;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -101,6 +102,49 @@ namespace CrewWorkPriorities
                 minerals.AddRange(Item.ItemList.Where(Escort.IsMineral));
             }
             return minerals.Where(i => !i.Removed && i.ParentInventory == null && i.CurrentHull == null && (i.Submarine == null));
+        }
+
+        /// <summary>This far before a mineral's middle its face lies (it sits half in the rock).</summary>
+        private const float FaceOut = 40f;
+        /// <summary>A bot cuts from about this far away.</summary>
+        private const float StandOff = 140f;
+
+        /// <summary>
+        /// The mineral's face is in sight from here: nothing solid up to just in front of it. Vanilla's CanSeeTarget looks for its
+        /// middle, which lies in the rock: a miner waited two minutes beside one it could have cut (12-24).
+        /// </summary>
+        internal static bool FaceInSight(Vector2 from, Vector2 mineral)
+        {
+            Vector2 back = from - mineral;
+            if (back.LengthSquared() < FaceOut * FaceOut) { return true; }
+            Vector2 front = mineral + Vector2.Normalize(back) * FaceOut;
+            return Submarine.CheckVisibility(ConvertUnits.ToSimUnits(from), ConvertUnits.ToSimUnits(front), ignoreLevel: false, ignoreSubs: false, ignoreSensors: true) == null;
+        }
+
+        /// <summary>
+        /// Where to cut a mineral from: open water on the side it looks out to, with room for a body and its face in sight, the nearest
+        /// to the bot. Null: none found (rock all round, or no level).
+        /// </summary>
+        internal static OrderTarget StandSpot(Character bot, Item mineral)
+        {
+            var level = Level.Loaded;
+            if (level == null || mineral == null) { return null; }
+            Vector2 at = mineral.WorldPosition;
+            Vector2? best = null;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < 24; i++)
+            {
+                float angle = MathHelper.TwoPi * i / 24f;
+                var out1 = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+                var across = new Vector2(-out1.Y, out1.X) * 60f;
+                Vector2 spot = at + out1 * StandOff;
+                float distance = Vector2.DistanceSquared(spot, bot.WorldPosition);
+                if (distance >= bestDistance) { continue; }
+                if (level.IsPositionInsideWall(spot) || level.IsPositionInsideWall(spot + across) || level.IsPositionInsideWall(spot - across) || !FaceInSight(spot, at)) { continue; }
+                best = spot;
+                bestDistance = distance;
+            }
+            return best is Vector2 found ? new OrderTarget(found, null) : null;
         }
 
         /// <summary>Deeper than the suit it wears can take.</summary>

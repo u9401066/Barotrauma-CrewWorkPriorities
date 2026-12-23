@@ -63,6 +63,7 @@ namespace CrewWorkPriorities
 
         private void Fetch(Item item, float deltaTime)
         {
+            if (ClearingOut()) { return; }
             if (character.CurrentHull == null || Escort.IsExit(character.CurrentHull))
             {
                 if (Vector2.DistanceSquared(character.WorldPosition, item.WorldPosition) < CutRange * CutRange) { stalledFor = 0f; }
@@ -89,7 +90,7 @@ namespace CrewWorkPriorities
             }
             if (Escort.IsAttachedMineral(item))
             {
-                Cut(item);
+                Cut(item, deltaTime);
                 return;
             }
             ClearJobs(fetch);
@@ -107,6 +108,14 @@ namespace CrewWorkPriorities
                     failed[it] = GameClock.Now + ItemCooldown;
                     Haul.Log(character, $"拿不到 {it.Name}（{Where(it)}，游不過去或被擋住）→ 先搬別的", Color.Orange);
                 });
+        }
+
+        /// <summary>Just out of a hatch and not clear of it yet: that first (<see cref="AIObjectiveLeaveSub.Clearing"/>).</summary>
+        private bool ClearingOut()
+        {
+            if (leave == null || !subObjectives.Contains(leave) || !leave.Clearing) { return false; }
+            ClearJobs(leave);
+            return true;
         }
 
         /// <summary>Aboard without a diving suit: gets one (true while it does).</summary>

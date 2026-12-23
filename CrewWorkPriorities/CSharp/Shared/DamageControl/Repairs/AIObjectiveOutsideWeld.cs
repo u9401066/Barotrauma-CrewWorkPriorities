@@ -158,6 +158,8 @@ namespace CrewWorkPriorities
             }
             RemoveSubObjective(ref refuel);
             if (!tripStarted && !Prepare()) { return; }
+            // Clear of the hatch first, or the way to the hole leads back in through it.
+            if (leave != null && subObjectives.Contains(leave) && leave.Clearing) { return; }
             if (character.CurrentHull != null)
             {
                 welding = false;
