@@ -32,7 +32,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("協作")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Teamwork", Settings.Load) }
         };
 
@@ -80,21 +79,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Item, (Character To, double At)> delivered => Mine.delivered;
         private const double DeliveredHold = 300.0;
         private static ref double nextUpdate => ref Mine.nextUpdate;
-
-        public static void Reset()
-        {
-            jobs.Clear();
-            cooldown.Clear();
-            delivered.Clear();
-            batteryAsked.Clear();
-            ashoreNoted.Clear();
-            Array.Clear(done, 0, done.Length);
-            Array.Clear(failed, 0, failed.Length);
-            clearRequests = 0;
-            nextUpdate = 0;
-            ResetBoard();
-            ResetHelp();
-        }
 
         /// <summary>Supplies and carrying: right after the bot's first task (below rescuing the downed and orders).</summary>
         internal static float SupplyPriority => Config.TopPriority - Config.Step * 0.5f;

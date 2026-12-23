@@ -50,14 +50,6 @@ namespace CrewWorkPriorities
         /// <summary>The clearing under way (one at a time; null: none).</summary>
         private static ref Clearing clearing => ref Mine.clearing;
 
-        /// <summary>Round start: no clearing, no job.</summary>
-        private static void ResetClears()
-        {
-            clearing = null;
-            clearings.Clear();
-            dueClears.Clear();
-        }
-
         /// <summary>
         /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt;): the due clearings (found every 5 s by
         /// <see cref="ScanClears"/>) as board jobs, none while one runs. No allocation once a fabricator's job exists.

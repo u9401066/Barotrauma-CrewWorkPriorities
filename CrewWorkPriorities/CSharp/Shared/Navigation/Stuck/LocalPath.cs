@@ -81,13 +81,6 @@ namespace CrewWorkPriorities
             return result;
         }
 
-        public static void Reset()
-        {
-            leadsOut.Clear();
-            ways.Clear();
-            found = missing = 0;
-        }
-
         public static string Summary() => $"近距離找路：找到 {found} 次、沒有路 {missing} 次";
 
         internal static void Cancel(Character bot) => ways.Remove(bot);

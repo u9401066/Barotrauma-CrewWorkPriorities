@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Lending
     {
-        internal static Module Register() => new Module("借用") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("Lending", Settings.Load) } };
+        internal static Module Register() => new Module("借用") { Tick = (m, c) => Update(), Sections = new[] { new SettingsSection("Lending", Settings.Load) } };
 
         /// <summary>&lt;Lending&gt;: crewmates lend each other what isn't in any cabinet.</summary>
         internal static class Settings
@@ -71,17 +71,6 @@ namespace CrewWorkPriorities
         private static ref int lent => ref Mine.lent;
         private static ref int failed => ref Mine.failed;
         private static ref double nextUpdate => ref Mine.nextUpdate;
-
-        public static void Reset()
-        {
-            loans.Clear();
-            refused.Clear();
-            asked.Clear();
-            nextRestock.Clear();
-            ResetJobs();
-            lent = failed = 0;
-            nextUpdate = 0;
-        }
 
         /// <summary>
         /// Asks for something <paramref name="match"/> fits (called again until it's there or nobody has one).

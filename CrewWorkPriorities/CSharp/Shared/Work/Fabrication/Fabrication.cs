@@ -20,7 +20,13 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Fabrication
     {
-        internal static Module Register() => new Module("製造管理") { Tick = (m, c) => Update(), Reset = Reset };
+        internal static Module Register()
+        {
+            // What a player made, or had made, is his for a while: the take gate asks.
+            TakeGate.PlayerMade = PlayerMade;
+            TakeGate.MadeFor = MadeFor;
+            return new Module("製造管理") { Tick = (m, c) => Update(), Release = Unhook };
+        }
 
         private static readonly Identifier DontTakeItems = "donttakeitems".ToIdentifier();
         private const double UpdateInterval = 5.0;
@@ -43,17 +49,6 @@ namespace CrewWorkPriorities
         private static ref double nextUpdate => ref Mine.nextUpdate;
         private static ref double nextStamp => ref Mine.nextStamp;
         private static ref int cleared => ref Mine.cleared;
-
-        public static void Reset()
-        {
-            wanted.Clear();
-            seenInOutput.Clear();
-            crewBatches.Clear();
-            ResetClears();
-            nextUpdate = nextStamp = 0;
-            cleared = 0;
-            ResetPlayers();
-        }
 
         internal static bool InFabricator(Item item) => item.Container?.GetComponent<Fabricator>() != null;
 

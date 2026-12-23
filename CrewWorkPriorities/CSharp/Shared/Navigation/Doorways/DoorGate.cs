@@ -65,18 +65,6 @@ namespace CrewWorkPriorities
         /// <summary>The last such clash in words (null: none).</summary>
         internal static string TwoWritersSample { get => Mine.TwoWritersSample; private set => Mine.TwoWritersSample = value; }
 
-        /// <summary>Round start: no presses, no lines, no counts.</summary>
-        internal static void Reset()
-        {
-            lastPress.Clear();
-            playerSaid.Clear();
-            refuseNoted.Clear();
-            lastWrite.Clear();
-            Pressing = false;
-            RefusedPlayer = RefusedWinner = TwoWriters = 0;
-            TwoWritersSample = null;
-        }
-
         /// <summary>
         /// Presses <paramref name="button"/> (a door or a button that works one) for <paramref name="bot"/> as
         /// <paramref name="writer"/>; true when the press happened.

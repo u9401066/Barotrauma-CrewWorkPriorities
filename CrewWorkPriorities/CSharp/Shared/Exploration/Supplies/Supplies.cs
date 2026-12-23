@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Supplies
     {
-        internal static Module Register() => new Module("補給與撤退") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("Supplies", Settings.Load) } };
+        internal static Module Register() => new Module("補給與撤退") { Tick = (m, c) => Update(), Sections = new[] { new SettingsSection("Supplies", Settings.Load) } };
 
         /// <summary>&lt;Supplies&gt;: the point of no return of a team outside.</summary>
         internal static class Settings
@@ -72,16 +72,6 @@ namespace CrewWorkPriorities
         private static ref double nextUpdate => ref Mine.nextUpdate;
         private static ref int notices => ref Mine.notices;
         private static ref int left => ref Mine.left;
-
-        public static void Reset()
-        {
-            gauges.Clear();
-            called.Clear();
-            leaving.Clear();
-            progress.Clear();
-            nextUpdate = 0.0;
-            notices = left = 0;
-        }
 
         public static string Summary() => !Settings.Enabled ? "補給與撤退：關閉" :
             $"補給與撤退：提醒 {notices} 次、自己先回船 {left} 次" + (leaving.Count > 0 ? $"（{string.Join("、", leaving.Keys.Select(c => c.Name))} 正在回船）" : "");

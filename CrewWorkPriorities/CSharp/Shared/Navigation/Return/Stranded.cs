@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Stranded
     {
-        internal static Module Register() => new Module("自動回船") { Tick = Update, Reset = Reset };
+        internal static Module Register() => new Module("自動回船") { Tick = Update };
 
         private const double Grace = 4.0;
         private const double Retry = 10.0;
@@ -24,14 +24,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, double> outsideSince => Mine.outsideSince;
         private static Dictionary<Character, double> idleSince => Mine.idleSince;
         private static Dictionary<Character, double> retry => Mine.retry;
-
-        /// <summary>Forgets who was out or idle since when.</summary>
-        public static void Reset()
-        {
-            outsideSince.Clear();
-            idleSince.Clear();
-            retry.Clear();
-        }
 
         /// <summary>Called per bot from <see cref="Heartbeat.SortObjectivesPrefix"/>.</summary>
         public static void Update(AIObjectiveManager manager, Character bot)

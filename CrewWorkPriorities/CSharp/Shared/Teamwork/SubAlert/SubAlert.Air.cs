@@ -194,16 +194,5 @@ namespace CrewWorkPriorities
             }
             return said;
         }
-
-        /// <summary>Round start: no episodes, no items.</summary>
-        private static void ResetAir()
-        {
-            airSeen.Clear();
-            airNoted.Clear();
-            airRadioed.Clear();
-            airRetry.Clear();
-            airItems.Clear();
-            airWatched.Clear();
-        }
     }
 }

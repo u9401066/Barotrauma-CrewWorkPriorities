@@ -62,15 +62,6 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Round start: forgets the bins and what can't be taken apart (StockTargets.Reset calls it).</summary>
-        internal static void Reset()
-        {
-            bins.Clear();
-            waiting.Clear();
-            cannot.Clear();
-            lookedAt = double.NegativeInfinity;
-        }
-
         /// <summary>
         /// At most once a second: the bins among the fixed containers at home (ItemScan) and what lies in them that can be
         /// taken apart. Off, or away from home: none.

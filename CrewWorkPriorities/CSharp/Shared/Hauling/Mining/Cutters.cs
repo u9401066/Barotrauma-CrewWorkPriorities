@@ -30,12 +30,6 @@ namespace CrewWorkPriorities
         private static Dictionary<ItemPrefab, float> drains => Mine.drains;
         private static Dictionary<ItemPrefab, (bool Found, double Until)> aboard => Mine.aboard;
 
-        internal static void Reset()
-        {
-            drains.Clear();
-            aboard.Clear();
-        }
-
         /// <summary>
         /// Gets minerals off the rock and fits into a slot. Not weapons that count as cutting equipment (flamers), nor
         /// rigs worn on the back and held in both hands (they'd take the place of the bag).

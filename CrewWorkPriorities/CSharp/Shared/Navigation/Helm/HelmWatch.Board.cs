@@ -60,19 +60,6 @@ namespace CrewWorkPriorities
             OnEnd = Ended,
         };
 
-        private static void ResetBoard()
-        {
-            helmLease = null;
-            offered = false;
-            offeredSince = leaseLostAt = double.NaN;
-            offerWhy = "";
-            partyOffer = false;
-            noneSaid = false;
-            approach = (double.NegativeInfinity, 0f, false);
-            awaySince = playerSince = double.NaN;
-            PlayerOutside = false;
-        }
-
         /// <summary>
         /// The helm on the board: value 300 with a player outside (its clock that player's air, when known), else 40;
         /// Station class, continuous, in the helm's room. Computed also in shadow mode. 2.22.2 (§22 fix 3, helmhold): the

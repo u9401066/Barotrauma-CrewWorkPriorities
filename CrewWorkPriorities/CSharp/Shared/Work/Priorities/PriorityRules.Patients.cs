@@ -49,12 +49,5 @@ namespace CrewWorkPriorities
         {
             if (Labels.IsStamped(objective)) { LabelledSkips++; }
         }
-
-        /// <summary>Round start: the reused list and the count.</summary>
-        private static void ResetPatients()
-        {
-            others.Clear();
-            LabelledSkips = 0;
-        }
     }
 }

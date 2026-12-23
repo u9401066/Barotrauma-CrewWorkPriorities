@@ -1,5 +1,5 @@
 // 2.22.1 P3: who started each fabricator and deconstructor run (SPEC §5.6 playerMade): a run a human player started marks
-// its outputs for <HomeFixes playerhold> seconds (TakeGate.PlayerMade is set to PlayerMade here); a player's "!做" order
+// its outputs for <HomeFixes playerhold> seconds (TakeGate.PlayerMade is set to PlayerMade when the module registers); a player's "!做" order
 // marks the outputs of the run made for them the same way and is announced once.
 using Barotrauma;
 using Barotrauma.Items.Components;
@@ -134,18 +134,10 @@ namespace CrewWorkPriorities
                 ("player", order.Player.Name), ("item", item.Name), ("machine", fab.Item.Name)), "cwpstockready", 10f);
         }
 
-        /// <summary>Round start: our handlers come off the fabricators, the records go; TakeGate asks <see cref="PlayerMade"/>.</summary>
-        private static void ResetPlayers()
+        /// <summary>The last round goes, or CWP is unloaded: our handlers come off the fabricators.</summary>
+        private static void Unhook()
         {
             foreach (var (fab, handler) in listening) { fab.OnItemFabricated -= handler; }
-            listening.Clear();
-            playerMade.Clear();
-            madeFor.Clear();
-            playerRuns.Clear();
-            orders.Clear();
-            nextListen = 0;
-            TakeGate.PlayerMade = PlayerMade;
-            TakeGate.MadeFor = MadeFor;
         }
     }
 }

@@ -168,17 +168,6 @@ namespace CrewWorkPriorities
             lastFeasible.Remove(key);
         }
 
-        /// <summary>Every run ends (the round over).</summary>
-        private static void EndRuns()
-        {
-            clueRuns?.Reset();
-            surveyJobs.Clear();
-            runKeys.Clear();
-            runClues.Clear();
-            lastBlock.Clear();
-            lastFeasible.Clear();
-        }
-
         /// <summary>The job's key: the clue's number under ErrandSource.Investigation (the live check reads it too).</summary>
         internal static WorkKey KeyOf(Awareness.Clue clue) => new WorkKey(WorkKind.Job, clue.Id, (int)ErrandSource.Investigation);
 
@@ -373,17 +362,6 @@ namespace CrewWorkPriorities
             {
                 if (clueRuns != null && clueRuns.TryGet(key, out var run)) { into.Add((key, runClues[key], run.State, run.Since)); }
             }
-        }
-
-        /// <summary>Round start: forgets the counts, the runs and the surveys.</summary>
-        internal static void ResetBoard()
-        {
-            ClueCount = 0;
-            Looked = 0;
-            Expired = 0;
-            EndRuns();
-            seenAt.Clear();
-            surveys.Clear();
         }
     }
 }

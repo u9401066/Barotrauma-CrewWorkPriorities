@@ -44,7 +44,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("門口禮讓與巡艙口")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Doorways", Settings.Load) },
             Patches = p =>
             {
@@ -124,34 +123,6 @@ namespace CrewWorkPriorities
         private static ref double nextUpdate => ref Mine.nextUpdate;
         private static ref int closed => ref Mine.closed;
         private static ref int failed => ref Mine.failed;
-
-        public static void Reset()
-        {
-            opened.Clear();
-            openable.Clear();
-            Trace = false;
-            waitSince.Clear();
-            buttonDoors.Clear();
-            doorButtons.Clear();
-            buttonHulls.Clear();
-            // 2.22.8 (K2): the gate's presses and the door sources start again each round.
-            DoorGate.Reset();
-            DoorTouch.Reset();
-            notes.Clear();
-            unusedSince.Clear();
-            jobs.Clear();
-            cooldown.Clear();
-            sides.Clear();
-            passed.Clear();
-            behind.Clear();
-            nextLook.Clear();
-            narrow.Clear();
-            caught.Clear();
-            sensorWait.Clear();
-            nextUpdate = closeNowUntil = nextNarrow = 0;
-            closedBehind = wedged = 0;
-            held = wrongButton = seaDoor = tooFar = redirected = closed = failed = Changes = CrewOpenedClosed = 0;
-        }
 
         /// <summary>The door itself, or the one this button works (the nearest if it works several).</summary>
         private static Door DoorOf(Item item)

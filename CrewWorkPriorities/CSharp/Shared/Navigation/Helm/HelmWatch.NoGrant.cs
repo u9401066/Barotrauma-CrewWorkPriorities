@@ -110,12 +110,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The round's words: "駕駛沒派到人 n 次（交給原版）" ("" with none).</summary>
         internal static string NoGrantSummary() => NoGrants == 0 ? "" : $"駕駛沒派到人 {NoGrants} 次（交給原版）";
-
-        /// <summary>Round start: the count (the stretch flag is cleared by ResetBoard).</summary>
-        private static void ResetNoGrant()
-        {
-            NoGrants = 0;
-            noneWhy.Clear();
-        }
     }
 }

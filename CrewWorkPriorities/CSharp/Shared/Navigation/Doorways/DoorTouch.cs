@@ -84,23 +84,6 @@ namespace CrewWorkPriorities
         /// <summary>Job writes that moved a door a player had moved within DoorRules.TouchSeconds: self-check 門 (b), 0 expected.</summary>
         internal static int TouchViolations { get => Mine.TouchViolations; private set => Mine.TouchViolations = value; }
 
-        /// <summary>Round start: no presses, no marks, no counts.</summary>
-        internal static void Reset()
-        {
-            for (int i = 0; i < Ring; i++)
-            {
-                pressItem[i] = null;
-                pressUser[i] = null;
-            }
-            for (int i = 0; i < MaxItems; i++) { walkItem[i] = null; }
-            pressNext = 0;
-            marks.Clear();
-            gateBot = null;
-            gateDepth = 0;
-            SignalPlayer = SignalBot = SignalAuto = SignalUnknown = 0;
-            Unexplained = UnexplainedDoor = TouchViolations = 0;
-        }
-
         /// <summary>The last change of <paramref name="door"/>: its source and when (NaN: none seen this round). True: one was seen.</summary>
         internal static bool Last(Door door, out DoorSource source, out double at)
         {

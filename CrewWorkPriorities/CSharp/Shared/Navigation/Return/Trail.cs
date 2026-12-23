@@ -21,7 +21,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("回航路線")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Trail", Settings.Load) },
             // Ordered back: our sub's way in, not the outpost's airlock.
             Patches = p => p.Patch(typeof(AIObjectiveReturn), "FindAirlockHull", typeof(Trail), prefix: nameof(FindAirlockPrefix), args: Type.EmptyTypes)
@@ -103,18 +102,6 @@ namespace CrewWorkPriorities
         private static ref int guidedTotal => ref Mine.guidedTotal;
         private static ref int arrivedTotal => ref Mine.arrivedTotal;
         private static ref int stuckTotal => ref Mine.stuckTotal;
-
-        public static void Reset()
-        {
-            routes.Clear();
-            steering.Clear();
-            chase.Clear();
-            guided.Clear();
-            redirected.Clear();
-            lastSkip.Clear();
-            nextRecord = 0.0;
-            guidedTotal = arrivedTotal = stuckTotal = 0;
-        }
 
         /// <summary>Tests: whether this module is steering the bot home right now, else why it isn't.</summary>
         internal static string DebugState(Character bot) =>

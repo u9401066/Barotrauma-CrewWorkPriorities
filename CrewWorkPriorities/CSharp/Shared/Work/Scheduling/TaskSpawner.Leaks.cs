@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
             return g.Count >= 2;
         }
 
-        private static void ResetLeaks()
+        private static void ForgetLeaks()
         {
             leakGiveUps.Clear();
             leakCounted.Clear();

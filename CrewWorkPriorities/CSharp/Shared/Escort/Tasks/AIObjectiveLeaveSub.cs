@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal sealed partial class AIObjectiveLeaveSub : AIObjective
     {
-        internal static Module Register() => new Module("出艙") { Reset = ResetLog };
+        internal static Module Register() => new Module("出艙");
 
         private const double WalkLimit = 90.0;
         private const double OutLimit = 30.0;
@@ -41,12 +41,6 @@ namespace CrewWorkPriorities
 
         private const double LogInterval = 15.0;
         private static Dictionary<Character, (string Text, double At)> lastLog => Mine.lastLog;
-
-        internal static void ResetLog()
-        {
-            lastLog.Clear();
-            heading.Clear();
-        }
 
         private static Dictionary<Character, double> heading => Mine.heading;
 

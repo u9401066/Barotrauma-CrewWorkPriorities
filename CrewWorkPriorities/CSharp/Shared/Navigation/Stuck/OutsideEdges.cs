@@ -20,7 +20,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("船外卡點")
         {
-            Reset = Reset,
             // 2.22.2 M4: the remembered-edge cost runs third inside SuitRun.PathCostPostfix (one GetNodePenalty postfix).
         };
 
@@ -39,9 +38,6 @@ namespace CrewWorkPriorities
         }
 
         private static Dictionary<EntityPair, Edge> edges => Mine.edges;
-
-        /// <summary>A new round: nothing avoided.</summary>
-        public static void Reset() => edges.Clear();
 
         /// <summary>
         /// From <see cref="Unstuck"/> when it gives up on a bot out in the water: the edge into the node it was heading for

@@ -177,16 +177,6 @@ namespace CrewWorkPriorities
         private const double ClearAfter = 3.0;
         private static Dictionary<Character, Fight> fights => Mine.fights;
 
-        /// <summary>Round start: forgets the fights and the round's counts (8C-6 gap entries, 8C-7 ammo drops).</summary>
-        internal static void ResetFights()
-        {
-            fights.Clear();
-            GapEntries = 0;
-            GapGaveUp = 0;
-            AmmoDrops = 0;
-            AmmoDropsUnfed = 0;
-        }
-
         /// <summary>"右下方 12 公尺", seen from the charge (that's who has to look there).</summary>
         private static string Where(Character charge, Character enemy) =>
             $"{Gunnery.Bearing(enemy.WorldPosition - charge.WorldPosition)} {Vector2.Distance(enemy.WorldPosition, charge.WorldPosition) / 100f:0} 公尺";

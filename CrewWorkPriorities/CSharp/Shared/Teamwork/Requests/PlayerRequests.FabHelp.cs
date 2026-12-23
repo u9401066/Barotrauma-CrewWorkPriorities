@@ -278,14 +278,5 @@ namespace CrewWorkPriorities
                 if (!still) { Close(r, "玩家換了配方或離開加工台"); }
             }
         }
-
-        /// <summary>Round start: no selections, nothing helped.</summary>
-        private static void ResetFabHelp()
-        {
-            selections.Clear();
-            helped.Clear();
-            FabSelReceived = 0;
-            FabSelRefused = 0;
-        }
     }
 }

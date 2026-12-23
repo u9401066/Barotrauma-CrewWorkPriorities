@@ -82,15 +82,5 @@ namespace CrewWorkPriorities
 
         /// <summary>Changes this round and the unforced ones within a minute (the live check).</summary>
         internal static (int Changes, int Quick) Churn => (changes, QuickChanges);
-
-        /// <summary>Round start.</summary>
-        private static void ResetChurn()
-        {
-            lastHelmsman = 0;
-            lastChange = double.NegativeInfinity;
-            lastCause = HandOver.None;
-            changes = byDown = byOrder = byUnfit = byOther = 0;
-            QuickChanges = 0;
-        }
     }
 }

@@ -119,14 +119,5 @@ namespace CrewWorkPriorities
             if (askedFor.Count > 64) { askedFor.Clear(); }
             askedFor[about] = now;
         }
-
-        private static void ResetAsks()
-        {
-            askedAt.Clear();
-            busyUntil.Clear();
-            askedFor.Clear();
-            emptySince = double.NaN;
-            emptyGun = null;
-        }
     }
 }

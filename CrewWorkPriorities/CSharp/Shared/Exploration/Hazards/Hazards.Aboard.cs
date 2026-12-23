@@ -70,20 +70,6 @@ namespace CrewWorkPriorities
             nextSourceList = 0.0;
         }
 
-        private static void ResetAboard()
-        {
-            testSources.Clear();
-            sourceKinds.Clear();
-            sources.Clear();
-            knownSources.Clear();
-            sourceItems.Clear();
-            doses.Clear();
-            streaks.Clear();
-            aboardSaid.Clear();
-            nextSourceList = 0.0;
-            sourcesFound = tripsDropped = left = 0;
-        }
-
         /// <summary>Radiation sickness on them now.</summary>
         internal static float Dose(Character c) => c?.CharacterHealth?.GetAfflictionStrengthByIdentifier(Radiation, allowLimbAfflictions: false) ?? 0f;
 

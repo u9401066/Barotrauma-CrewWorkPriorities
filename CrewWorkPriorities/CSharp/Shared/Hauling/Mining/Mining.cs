@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Mining
     {
-        internal static Module Register() => new Module("採礦") { Reset = Reset, Sections = new[] { new SettingsSection("Mining", Settings.Load) } };
+        internal static Module Register() => new Module("採礦") { Sections = new[] { new SettingsSection("Mining", Settings.Load) } };
 
         internal static readonly Identifier OrderId = "cwpmine".ToIdentifier();
         private static readonly Identifier SubOption = "sub".ToIdentifier();
@@ -89,12 +89,6 @@ namespace CrewWorkPriorities
         private const double ScanInterval = 10.0;
         private static List<Item> minerals => Mine.minerals;
         private static ref double nextScan => ref Mine.nextScan;
-
-        public static void Reset()
-        {
-            minerals.Clear();
-            nextScan = 0;
-        }
 
         /// <summary>Every mineral in the level, stuck to the rock or cut loose.</summary>
         internal static IEnumerable<Item> Minerals()

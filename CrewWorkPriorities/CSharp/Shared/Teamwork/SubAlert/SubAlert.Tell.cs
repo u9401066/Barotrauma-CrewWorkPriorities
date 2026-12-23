@@ -39,9 +39,6 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Forgets the telling lines (round start).</summary>
-        private static void ResetTold() => toldNoted.Clear();
-
         /// <summary>Adds the facts of one part of the alert (each target once).</summary>
         private static void AddFacts(List<Fact> facts, Awareness.Kind kind, IEnumerable<Entity> targets)
         {

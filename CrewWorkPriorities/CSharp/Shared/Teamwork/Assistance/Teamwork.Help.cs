@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
         /// <summary>Seconds of the work at the end (APPROX: a hand-over, a repair's start, picking the obstacle up).</summary>
         private const float HelpWorkSeconds = 2f;
 
-        /// <summary>&lt;BoardFixes helpboard&gt; as read at the round's first look (null: not read yet; Reset forgets it).</summary>
+        /// <summary>&lt;BoardFixes helpboard&gt; as read at the round's first look (null: not read yet).</summary>
         private static ref bool? helpSwitch => ref Mine.helpSwitch;
 
         /// <summary>&lt;BoardFixes helpboard&gt;, latched for the round (a Restore switch applied at the next round; 2.22.9: no legacy round any more).</summary>
@@ -281,15 +281,6 @@ namespace CrewWorkPriorities
                     return objective;
                 },
             };
-        }
-
-        /// <summary>Round start: the needs and the latch.</summary>
-        private static void ResetHelp()
-        {
-            helpNeeds.Clear();
-            helpGone.Clear();
-            helpSwitch = null;
-            busyRunnerSaid.Clear();
         }
     }
 }

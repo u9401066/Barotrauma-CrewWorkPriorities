@@ -20,7 +20,8 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("船內路線記憶")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
+            // The links it put between vanilla's waypoints, when CWP goes in mid-round (a round's end takes them out before the save).
+            Release = Unlink,
             Begin = Begin,
             Patches = p => p.Patch(typeof(Submarine), "SaveToXElement", typeof(RouteBook), prefix: nameof(SavePrefix), finalizer: nameof(SaveFinalizer), args: new[] { typeof(System.Xml.Linq.XElement) })
         };
@@ -69,18 +70,6 @@ namespace CrewWorkPriorities
         private static ref int stripped => ref Mine.stripped;
 
         private static bool On => SelfRescue.Settings.Routes && SelfRescue.Settings.Enabled;
-
-        /// <summary>A new round.</summary>
-        public static void Reset()
-        {
-            Unlink();
-            stretches.Clear();
-            spots.Clear();
-            costs.Clear();
-            aged.Clear();
-            resolved = dirty = read = false;
-            stripped = 0;
-        }
 
         /// <summary>A round starts: the book is read again, its points are found once the sub is here.</summary>
         private static void Begin()

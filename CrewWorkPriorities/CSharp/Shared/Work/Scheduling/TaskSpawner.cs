@@ -18,7 +18,6 @@ namespace CrewWorkPriorities
             return new Module("工作排程與補貨")
             {
                 Tick = (m, c) => EnsureTasks(m, c, force: false),
-                Reset = Reset,
                 // A leak a bot couldn't reach twice is left alone for a while (vanilla forgets its ignore list on every reselect).
                 Patches = p => p.Patch(typeof(AIObjectiveFixLeaks), nameof(AIObjectiveFixLeaks.IsValidTarget), typeof(TaskSpawner),
                     postfix: nameof(FixLeaksValidPostfix), args: new[] { typeof(Gap), typeof(Character), typeof(bool) })
@@ -67,13 +66,14 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, BotState> states => Mine.states;
         private static HashSet<string> shadowWarnings => Mine.shadowWarnings;
 
-        public static void Reset()
+        /// <summary>The settings were read again: every bot's work is planned from the start.</summary>
+        public static void PlanAgain()
         {
             states.Clear();
             shadowWarnings.Clear();
             helpNoted.Clear();
-            ResetLeaks();
-            Loadout.Reset();
+            ForgetLeaks();
+            Loadout.Forget();
         }
 
         /// <summary>Drops the job's delayed vanilla objectives so the profile fully defines the bot's work.</summary>

@@ -59,13 +59,6 @@ namespace CrewWorkPriorities
         /// <summary>A small number per kind key, so a borrower's kinds get distinct board keys.</summary>
         private static Dictionary<string, int> keyIds => Mine.keyIds;
 
-        /// <summary>Round start: no loan job.</summary>
-        private static void ResetJobs()
-        {
-            loanJobs.Clear();
-            keyIds.Clear();
-        }
-
         /// <summary>
         /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt; and &lt;Lending enabled&gt;): the loans asked for lately as
         /// board jobs, not in a fight or with boarders aboard (as 2.22.6). No allocation once a loan's job exists.

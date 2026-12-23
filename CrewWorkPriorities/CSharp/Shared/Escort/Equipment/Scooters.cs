@@ -18,7 +18,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("助推器")
         {
-            Reset = Reset,
             // 2.22.2 M4: the scooter choice runs inside Travel.GoToActPrefix (the one AIObjectiveGoTo.Act prefix), after the site steering.
         };
 
@@ -32,15 +31,6 @@ namespace CrewWorkPriorities
         private static ref int kept => ref Mine.kept;
         /// <summary>Tests only: off, as vanilla.</summary>
         internal static bool Gate = true;
-
-        /// <summary>Forgets the round's fights, hands and recorded changes.</summary>
-        public static void Reset()
-        {
-            lastFight.Clear();
-            hands.Clear();
-            flips.Clear();
-            kept = quick = 0;
-        }
 
         /// <summary>For cwp_status.</summary>
         internal static string Summary() => $"助推器：該用槍或在艙口時沒拿出來 {kept} 次｜拿出又收起不到 2 秒 {quick} 次";

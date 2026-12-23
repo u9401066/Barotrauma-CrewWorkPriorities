@@ -22,7 +22,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("駕駛值班")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Helm", Settings.Load) }
         };
 
@@ -64,22 +63,6 @@ namespace CrewWorkPriorities
         /// <summary>Where our hold keeps the sub (vanilla's steer objective resets it to "here" when created).</summary>
         private static ref Vector2 holdPos => ref Mine.holdPos;
         private static ref string lastNote => ref Mine.lastNote;
-
-        public static void Reset()
-        {
-            helmsman = null;
-            watch = null;
-            helm = null;
-            lastPlayerAt = double.NegativeInfinity;
-            nextUpdate = failedUntil = 0;
-            holdSet = false;
-            lastNote = null;
-            ResetBoard();
-            ResetAscend();
-            ResetChurn();
-            ResetNoGrant();
-            ResetPlayersOut();
-        }
 
         public static bool IsWatch(AIObjective objective) => objective != null && objective == watch;
 

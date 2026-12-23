@@ -13,19 +13,13 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Gathering
     {
-        internal static Module Register() => new Module("採集") { Reset = Reset };
+        internal static Module Register() => new Module("採集");
 
         internal enum Way { None, Hand, Tool }
 
         /// <summary>Takes longer than this: not meant to come off at all ("infinity", 999).</summary>
         private const float MaxTime = 60f;
         private static Dictionary<ItemPrefab, Way> ways => Mine.ways;
-
-        public static void Reset()
-        {
-            ways.Clear();
-            Cutters.Reset();
-        }
 
         /// <summary>The same for every item of a kind: read once.</summary>
         internal static Way WayOf(Item item)

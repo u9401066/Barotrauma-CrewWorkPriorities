@@ -20,7 +20,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("敵船開火不出艙")
         {
             Tick = Tick,
-            Reset = Reset,
             Patches = p =>
             {
                 // 2.22.2 M4: the outside-step refusal runs first inside SuitRun.PathCostPostfix (one GetNodePenalty postfix).
@@ -59,25 +58,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Submarine, List<Item>> turrets => Mine.turrets;
         /// <summary>The exemption each held-or-not bot was last noted with (one journal line per change).</summary>
         private static Dictionary<Character, string> exemptNoted => Mine.exemptNoted;
-
-        /// <summary>A new round: the window shut, nobody held.</summary>
-        public static void Reset()
-        {
-            open = false;
-            lastSign = double.NegativeInfinity;
-            why = null;
-            nextCheck = 0;
-            calledIn = 0;
-            refused.Clear();
-            held.Clear();
-            called.Clear();
-            turrets.Clear();
-            exemptNoted.Clear();
-            turnedBack.Clear();
-            SettledCloses = 0;
-            ReopenedSoon = 0;
-            settledShutAt = double.NaN;
-        }
 
         /// <summary>Why nobody goes outside now (null: the window is shut). Outside welding asks it.</summary>
         internal static string Holds => open ? $"敵船在開火範圍內（{why}）" : null;

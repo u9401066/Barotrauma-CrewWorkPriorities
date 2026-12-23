@@ -19,7 +19,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("自動危險迴避")
         {
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Dangers", Settings.Load) },
             // 2.22.2 M4: the steering runs inside FireSafety.BotUpdatePostfix (the one HumanAIController.Update postfix), second.
         };
@@ -61,15 +60,6 @@ namespace CrewWorkPriorities
         private static ref Level scanned => ref Mine.scanned;
         private static ref int learnt => ref Mine.learnt;
         private static ref int avoided => ref Mine.avoided;
-
-        public static void Reset()
-        {
-            spots.Clear();
-            nearby.Clear();
-            touched.Clear();
-            scanned = null;
-            learnt = avoided = 0;
-        }
 
         public static string Summary() =>
             !Settings.Enabled ? "自動危險迴避：關閉" : $"自動危險迴避：地圖上會傷人的地形 {spots.Count(s => double.IsInfinity(s.Until))} 處、受傷後記下 {learnt} 處、繞開 {avoided} 次";

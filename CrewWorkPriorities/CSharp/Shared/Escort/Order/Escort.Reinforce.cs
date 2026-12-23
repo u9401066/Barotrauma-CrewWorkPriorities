@@ -80,19 +80,6 @@ namespace CrewWorkPriorities
             return n;
         }
 
-        /// <summary>Round start: the sorties, the needs, the send timers, the shadow (2.22.5).</summary>
-        private static void ResetReinforce()
-        {
-            sorties.Clear();
-            lastNeed.Clear();
-            nextSend.Clear();
-            noneNoted.Clear();
-            sortieWalk.Clear();
-            partyFoes.Clear();
-            ResetShadow();
-            ResetSortieCalls();
-        }
-
         /// <summary>
         /// Why a party out there needs hands from the sub (null: it copes). <paramref name="fighters"/>: guards able and
         /// with rounds, plus the one escorted if up. Checked by cwp:selftest.

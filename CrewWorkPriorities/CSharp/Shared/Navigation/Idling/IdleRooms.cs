@@ -21,7 +21,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("閒著的人待哪裡")
         {
             Tick = (m, c) => Report(),
-            Reset = Reset,
             Patches = p =>
             {
                 p.Patch(typeof(AIObjectiveIdle), "FindTargetHulls", typeof(IdleRooms), postfix: nameof(TargetHullsPostfix));
@@ -56,15 +55,6 @@ namespace CrewWorkPriorities
         private static ref int drawn => ref Mine.drawn;
         private static ref int moved => ref Mine.moved;
         private static ref int most => ref Mine.most;
-
-        public static void Reset()
-        {
-            rooms.Clear();
-            stands.Clear();
-            roomsAt = double.NegativeInfinity;
-            nextReport = 0.0;
-            drawn = moved = most = 0;
-        }
 
         private static bool Concerns(Character bot) => bot != null && Doorways.Settings.IdleSpread && Config.Enabled && Config.IsAuthority && Config.IsManagedBot(bot);
 

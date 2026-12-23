@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Haul
     {
-        internal static Module Register() => new Module("搬運") { Reset = Reset };
+        internal static Module Register() => new Module("搬運");
 
         internal static readonly Identifier OrderId = "cwphaul".ToIdentifier();
         /// <summary>Loose items of the same kind this close to the one ordered come along.</summary>
@@ -64,13 +64,6 @@ namespace CrewWorkPriorities
         /// <summary>The bot's haul (or mining) that is still going on, replaced just now.</summary>
         internal static AIObjectiveHaul Running(Dictionary<Character, AIObjectiveHaul> list, Character bot) =>
             list.TryGetValue(bot, out var haul) && !haul.IsCompleted && !haul.Abandon && GameClock.Now - haul.LastUpdate < StillRunning ? haul : null;
-
-        public static void Reset()
-        {
-            hauls.Clear();
-            Mines.Clear();
-            salvaging.Clear();
-        }
 
         /// <summary>Another hauler or miner is on its way to it right now.</summary>
         internal static bool TargetedByOther(Item item, Character bot) =>

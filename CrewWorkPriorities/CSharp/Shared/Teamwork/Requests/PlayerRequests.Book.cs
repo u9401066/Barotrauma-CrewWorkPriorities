@@ -196,14 +196,5 @@ namespace CrewWorkPriorities
         /// <summary>The player is still someone to bring things to: alive, connected, on our team.</summary>
         private static bool Here(Character player) =>
             Players.Present(player) && Sides.IsCrew(player);
-
-        /// <summary>Round start: an empty book.</summary>
-        private static void ResetBook()
-        {
-            book.Clear();
-            loads.Clear();
-            orderClients.Clear();
-            serial = 0;
-        }
     }
 }

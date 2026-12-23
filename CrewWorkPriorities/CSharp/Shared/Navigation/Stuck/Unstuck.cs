@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Unstuck
     {
-        internal static Module Register() => new Module("卡住偵測") { Tick = Update, Reset = Reset };
+        internal static Module Register() => new Module("卡住偵測") { Tick = Update };
 
         private const double Window = 8.0;
         private const double FollowWindow = 4.0;
@@ -38,15 +38,6 @@ namespace CrewWorkPriorities
         }
 
         private static Dictionary<Character, State> states => Mine.states;
-
-        public static void Reset()
-        {
-            states.Clear();
-            spots.Clear();
-            hotspots.Clear();
-            noPathLogged.Clear();
-            silences.Clear();
-        }
 
         public static void Update(AIObjectiveManager manager, Character character)
         {

@@ -27,7 +27,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("陪同出艙")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Escort", Settings.Load) },
             Patches = p =>
             {
@@ -71,21 +70,6 @@ namespace CrewWorkPriorities
         private static ref double nextUpdate => ref Mine.nextUpdate;
         private static ref double nextResourceScan => ref Mine.nextResourceScan;
         private static ref bool anyOut => ref Mine.anyOut;
-
-        public static void Reset()
-        {
-            dropped.Clear();
-            looseSince.Clear();
-            claims.Clear();
-            downedSince.Clear();
-            treatGaveUp.Clear();
-            treatedAt.Clear();
-            resources.Clear();
-            ResetReinforce();
-            nextUpdate = 0.0;
-            nextResourceScan = 0.0;
-            anyOut = false;
-        }
 
         internal static string RoleName(EscortRole role) => role switch
         {

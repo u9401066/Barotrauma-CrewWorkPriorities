@@ -71,8 +71,8 @@ namespace CrewWorkPriorities
         private static double nextLook, nextWater;
         private static int sites, found, floating;
 
-        /// <summary>A new round: the last one's subs are gone with their points; whatever is left is undone.</summary>
-        public static void Reset()
+        /// <summary>A new round, or CWP is unloaded: the last one's subs are gone with their points; whatever is left is undone.</summary>
+        private static void Reset()
         {
             Undo();
             ResetOffIsland();

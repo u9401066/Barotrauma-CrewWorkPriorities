@@ -103,8 +103,8 @@ namespace CrewWorkPriorities
         /// <summary>cwp_status: how often a bot in the station walked aboard for its gear (nothing if never).</summary>
         internal static string HomeSummary() => walksAboard > 0 ? $"｜從哨站回船補給 {walksAboard} 次" : "";
 
-        /// <summary>A new round: no waits, no count.</summary>
-        private static void ResetHome()
+        /// <summary>No waits, no count.</summary>
+        private static void ForgetWalks()
         {
             nextWalk.Clear();
             walksAboard = 0;

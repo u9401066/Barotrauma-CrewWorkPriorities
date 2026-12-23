@@ -293,14 +293,5 @@ namespace CrewWorkPriorities
             }
             return null;
         }
-
-        /// <summary>Forgets the candidates (round start; a settings reload changes the aliases).</summary>
-        private static void ResetNames()
-        {
-            candidates = null;
-            prefabsById.Clear();
-            reach.Clear();
-            reachAt = double.NegativeInfinity;
-        }
     }
 }

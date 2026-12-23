@@ -27,7 +27,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("環境危害")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Hazards", Settings.Load) },
             Patches = p => p.Patch(typeof(ElectricalDischarger), "Discharge", typeof(Hazards), postfix: nameof(DischargePostfix), args: Type.EmptyTypes)
         };
@@ -121,20 +120,6 @@ namespace CrewWorkPriorities
         private static ref int found => ref Mine.found;
         private static ref int holds => ref Mine.holds;
         private static ref int escapes => ref Mine.escapes;
-
-        public static void Reset()
-        {
-            hazards.Clear();
-            remembered.Clear();
-            items.Clear();
-            waits.Clear();
-            wounds.Clear();
-            called.Clear();
-            depthCalled.Clear();
-            ResetAboard();
-            nextScan = 0.0;
-            found = holds = escapes = 0;
-        }
 
         public static string Summary() => !Settings.Enabled ? "環境危害：關閉" :
             $"環境危害：目前 {hazards.Count} 處{(hazards.Count > 0 ? $"（{string.Join("、", hazards.Select(h => h.Reason).Distinct().Take(4))}）" : "")}｜發現 {found} 處、停在邊緣 {holds} 次、退出來 {escapes} 次{AboardSummary()}";

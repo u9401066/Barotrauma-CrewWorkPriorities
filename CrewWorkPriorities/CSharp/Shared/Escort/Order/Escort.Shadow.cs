@@ -230,18 +230,5 @@ namespace CrewWorkPriorities
             }
             return n;
         }
-
-        /// <summary>Round start: the shadow's spells and the send counts (ResetReinforce).</summary>
-        private static void ResetShadow()
-        {
-            nextShadow = 0;
-            disagreeing.Clear();
-            disagreeNow.Clear();
-            parties.Clear();
-            partyGroup.Clear();
-            OwnSends = 0;
-            GapSends = 0;
-            LastSendAt = double.NaN;
-        }
     }
 }

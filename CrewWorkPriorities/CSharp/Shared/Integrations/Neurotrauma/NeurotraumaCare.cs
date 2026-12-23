@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("Neurotrauma 急救")
         {
-            Reset = Reset,
+            Reset = NtContract.Reset,
             // The contract check (NtContract): said once a round, from the first bot tick.
             Tick = (m, c) => NtContract.Once(),
             // 2.22.3: its settings are in the window's 相容與安全 tab.
@@ -59,17 +59,6 @@ namespace CrewWorkPriorities
         private static ref bool announced => ref Mine.announced;
 
         public static bool Present => NtBridge.Present;
-
-        public static void Reset()
-        {
-            restored.Clear();
-            NtContract.Reset();
-            limbs = 0;
-            announced = false;
-            futile.Clear();
-            breathFlights.Clear();
-            futileCare.Clear();
-        }
 
         public static void TargetPostfix(AIObjectiveRescueAll __instance, Character target, ref bool __result)
         {

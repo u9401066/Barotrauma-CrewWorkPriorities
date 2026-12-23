@@ -18,7 +18,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("游泳")
         {
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Swimming", Settings.Load) },
             Patches = p =>
             {
@@ -51,8 +50,6 @@ namespace CrewWorkPriorities
 
         private static Dictionary<Character, double> nextLook => Mine.nextLook;
         private static bool broken;
-
-        public static void Reset() => nextLook.Clear();
 
         private static bool Applies(Character c) =>
             !broken && Settings.Enabled && Config.Enabled && c != null && c.AnimController != null && c.AnimController.InWater &&

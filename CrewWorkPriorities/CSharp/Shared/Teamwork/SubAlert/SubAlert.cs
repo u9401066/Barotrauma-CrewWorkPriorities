@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class SubAlert
     {
-        internal static Module Register() => new Module("船況通報") { Tick = (m, c) => Update(), Reset = Reset };
+        internal static Module Register() => new Module("船況通報") { Tick = (m, c) => Update() };
 
         private const double Interval = 2.0;
         private const double RepeatUrgent = 60.0;
@@ -44,17 +44,6 @@ namespace CrewWorkPriorities
         /// <summary>How long after "someone is on the way" the live check looks again (s).</summary>
         private const double PromiseCheck = 60.0;
         private static ref double nextUpdate => ref Mine.nextUpdate;
-
-        public static void Reset()
-        {
-            said.Clear();
-            nextUpdate = 0.0;
-            StableHeld = 0;
-            HoldingBroken = 0;
-            promised.Clear();
-            ResetTold();
-            ResetAir();
-        }
 
         public static void Update()
         {

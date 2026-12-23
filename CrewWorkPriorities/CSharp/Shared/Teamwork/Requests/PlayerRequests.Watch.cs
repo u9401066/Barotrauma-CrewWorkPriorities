@@ -159,12 +159,5 @@ namespace CrewWorkPriorities
             var current = (bot.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective;
             return current == null ? "原版" : "原版：" + Journal.Describe(current);
         }
-
-        /// <summary>Round start: no refused pick-ups.</summary>
-        private static void ResetWatch()
-        {
-            grabs.Clear();
-            RefusedPickUps = 0;
-        }
     }
 }

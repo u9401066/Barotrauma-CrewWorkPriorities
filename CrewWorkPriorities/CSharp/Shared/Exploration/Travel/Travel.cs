@@ -19,7 +19,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("地點移動")
         {
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Sites", Settings.Load) },
             Patches = p =>
             {
@@ -88,25 +87,6 @@ namespace CrewWorkPriorities
         {
             if (goals.Count == 0 || !Settings.Leave || node?.CurrentHull == null || bot.CurrentHull != null || !goals.TryGetValue(bot, out var goal) || GameClock.Now - goal.At > 1.0) { return false; }
             return WorldState.IsSite(node.Submarine) && node.Submarine != goal.To && (goal.To == null || !goal.To.IsConnectedTo(node.Submarine));
-        }
-
-        public static void Reset()
-        {
-            exits = new ConditionalWeakTable<AIObjectiveGoTo, Exit>();
-            chases.Clear();
-            noExits.Clear();
-            goals.Clear();
-            chasing.Clear();
-            locks.Clear();
-            gathering.Clear();
-            LocalPath.Reset();
-            shutSaid.Clear();
-            steeredAt.Clear();
-            pressedAt.Clear();
-            doorSaid.Clear();
-            doorSkip.Clear();
-            ownerSaid.Clear();
-            leaves = trails = doorsOpened = outsideOpened = 0;
         }
 
         /// <summary>For cwp_status.</summary>

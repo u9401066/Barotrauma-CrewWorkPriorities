@@ -284,20 +284,5 @@ namespace CrewWorkPriorities
         {
             if (ascending && now - ascendStageAt > AscendStale) { StopAscend("全船領域沒有再呼叫上浮", hold: true, now); }
         }
-
-        /// <summary>Round start: no ascend, no episode, no player.</summary>
-        private static void ResetAscend()
-        {
-            ascending = false;
-            ascendSince = notSinkingSince = episodeQuietSince = double.NaN;
-            ascendStageAt = playerLastAt = settledAt = double.NegativeInfinity;
-            ascendHelm = null;
-            ascendTarget = Vector2.Zero;
-            startSaid = handBackSaid = cannotSaid = false;
-            cannotJournaled = null;
-            ascendBlock = "";
-            lastAscendWrite = (double.NegativeInfinity, true);
-            wiredHelms.Clear();
-        }
     }
 }

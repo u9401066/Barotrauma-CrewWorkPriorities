@@ -69,12 +69,5 @@ namespace CrewWorkPriorities
                 if (Config.IsManagedBot(c) && !c.IsDead && !c.Removed && InWater(c) && !WorldState.Unplaced(c) && Escort.DistanceToCrewSub(c.WorldPosition) <= Escort.Settings.ReinforceRange) { playersOut.Add(c); }
             }
         }
-
-        /// <summary>Round start: nobody out, nobody told.</summary>
-        private static void ResetPlayersOut()
-        {
-            playersOut.Clear();
-            pilotTold.Clear();
-        }
     }
 }

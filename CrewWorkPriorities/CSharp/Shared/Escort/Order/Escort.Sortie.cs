@@ -256,12 +256,5 @@ namespace CrewWorkPriorities
             if (bot == null) { return; }
             if (!sorties.TryGetValue(bot, out var s) || s.Charge != call.Charge) { FailMemory.Note(bot, lease.Key, EndCause.Done, GameClock.Now, "增援結束"); }
         }
-
-        /// <summary>Round start: the calls.</summary>
-        private static void ResetSortieCalls()
-        {
-            sortieCalls.Clear();
-            sortieGone.Clear();
-        }
     }
 }
