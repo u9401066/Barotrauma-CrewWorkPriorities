@@ -16,6 +16,17 @@ namespace CrewWorkPriorities
     /// <summary>The executor's trip guard (2.22.7 §3.8) and its self-check readings.</summary>
     internal static partial class Executor
     {
+        /// <summary>
+        /// The thing an objective brings somewhere, and where to: a move (vanilla's, ours, the ammo keeper's) or only its second half, putting
+        /// it in (a weapon going back to its cabinet). (null, null) for anything else; no place named: null.
+        /// </summary>
+        internal static (Item Thing, Barotrauma.Items.Components.ItemContainer To) CarryOf(AIObjective o) => o switch
+        {
+            AIObjectiveMoveItem move => (move.TargetItem, move.TargetContainer),
+            AIObjectiveContainItem contain => (contain.item ?? contain.ItemToContain, contain.container),
+            _ => (null, null)
+        };
+
         /// <summary>The trip table's no-silent-replace rule and counters.</summary>
         internal static partial class Trips
         {
@@ -180,8 +191,9 @@ namespace CrewWorkPriorities
             /// </summary>
             private static bool InPlace(AIObjective objective)
             {
-                if (objective is not AIObjectiveMoveItem move || move.TargetItem is not Item thing || thing.Removed) { return false; }
-                return thing.GetRootInventoryOwner() is Character holder ? holder != move.character : thing.Container != null;
+                var (thing, _) = CarryOf(objective);
+                if (thing == null || thing.Removed) { return false; }
+                return thing.GetRootInventoryOwner() is Character holder ? holder != objective.character : thing.Container != null;
             }
 
             /// <summary>

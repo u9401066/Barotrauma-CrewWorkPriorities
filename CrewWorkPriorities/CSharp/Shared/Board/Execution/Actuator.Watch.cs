@@ -117,15 +117,14 @@ namespace CrewWorkPriorities
             }
             if (o.Abandon)
             {
-                var move = o as AIObjectiveMoveItem;
                 // 2.26.0 (play 12-23): somebody else has the thing: he was quicker, the holder failed at nothing (as with a repair above).
-                if (move?.TargetItem is Item thing && !thing.Removed && thing.GetRootInventoryOwner() is Character other && other != bot && !other.IsDead)
+                if (Executor.CarryOf(o).Thing is Item thing && !thing.Removed && thing.GetRootInventoryOwner() is Character other && other != bot && !other.IsDead)
                 {
                     Finish(run, LeaseEnd.Released, EndCause.Taken, $"被 {other.Name} 拿走了");
                     return;
                 }
                 bool unreachable = (bot.AIController as HumanAIController)?.PathSteering?.CurrentPath?.Unreachable == true;
-                Finish(run, LeaseEnd.Expired, unreachable ? EndCause.Unreachable : EndCause.Failed, unreachable ? "原版走不到" : "原版放棄了" + MoveStep(move, bot));
+                Finish(run, LeaseEnd.Expired, unreachable ? EndCause.Unreachable : EndCause.Failed, unreachable ? "原版走不到" : "原版放棄了" + CarryStep(o, bot));
                 return;
             }
             if (run.Manager == null || !run.Manager.Objectives.Contains(o)) { Finish(run, LeaseEnd.Expired, EndCause.Failed, RemovedWhy); return; }
@@ -152,11 +151,12 @@ namespace CrewWorkPriorities
         /// Where vanilla gave a carry up: at which step, how far from what ("" for anything else). 2.26.0: vanilla never says why, and two
         /// of the round of 12-23 stayed open for it.
         /// </summary>
-        private static string MoveStep(AIObjectiveMoveItem move, Character bot)
+        private static string CarryStep(AIObjective o, Character bot)
         {
-            if (move?.TargetItem is not Item thing) { return ""; }
-            bool placing = move.TargetContainer != null && (move.ContainObjective != null || thing.GetRootInventoryOwner() == bot);
-            var goal = placing ? move.TargetContainer.Item : thing;
+            var (thing, to) = Executor.CarryOf(o);
+            if (thing == null) { return ""; }
+            bool placing = to != null && ((o as AIObjectiveMoveItem)?.ContainObjective != null || thing.GetRootInventoryOwner() == bot);
+            var goal = placing ? to.Item : thing;
             float metres = Microsoft.Xna.Framework.Vector2.Distance(bot.WorldPosition, goal.WorldPosition) / 100f;
             return $"（{(placing ? "放的時候" : "拿的時候")}，離 {goal.Name} {metres:0} 公尺）";
         }
