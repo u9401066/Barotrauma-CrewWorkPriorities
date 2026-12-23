@@ -1,8 +1,8 @@
 // 2.22.6 K3 (SPEC-2.22.6 §3.5, §4.3, P7; contract C0). With the board's jobs on, the ward round is
 // one Rest BoardJob (Sub = ErrandSource.WardRound 26, Target = the main sub; Upkeep class, 10 points: the default stake of its
 // class) published only while the ship is calm (ShipUnrest: ShipMode.Calm; the old flags with <MachineFixes shipmode> off,
-// through the App's hook) and the interval since the last round is over. The 2.22.5 caregiver rules are the appraisal
-// (a caregiver of ours at home, fit, no player order, no patient it could treat, no medical job of its own, no fresh standby,
+// through the App's hook), the interval since the last round is over and (2.26.0) someone is due. The 2.22.5 caregiver rules are
+// the appraisal (a caregiver of ours at home, fit, no player order, no patient it could treat, no medical job of its own, no fresh standby,
 // MayStart's chore and scanner graces, someone due) and its preference order is seconds (aboard the sub, a working scanner, a
 // real medic: APPROX A57). The grant starts the round with the lease's bot; the existing AIObjectiveRounds is made by the
 // actuator; the round's own step goes on with it (Rounds.Step) and its close ends the lease. 2.22.9 (D1): the 2.22.5 own pick
@@ -55,8 +55,22 @@ namespace CrewWorkPriorities
                 if (roundLease != null && roundLease.Live) { PublishJob(); }
                 return;
             }
-            if (ShipUnrest() != null || now - lastStart < Settings.Interval) { return; }
+            if (ShipUnrest() != null || now - lastStart < Settings.Interval || !AnyDue(now)) { return; }
             PublishJob();
+        }
+
+        /// <summary>
+        /// 2.26.0: someone is due for a caregiver of ours at home (one who is busy counts too: then it really is work left lying).
+        /// Play 12-23 offered a round with nobody due for five minutes: "nobody does it", and in the end the medic, who alone can,
+        /// joked that nobody wanted it.
+        /// </summary>
+        private static bool AnyDue(double now)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (Config.IsManagedBot(c) && !c.IsDead && WorldState.IsCaregiver(c) && HomeScope.IsHome(c.Submarine) && DueCount(c, now) > 0) { return true; }
+            }
+            return false;
         }
 
         /// <summary>The round's offer this second (Upkeep, 10 points: Rest by its class's default stake; far work: it walks everywhere).</summary>

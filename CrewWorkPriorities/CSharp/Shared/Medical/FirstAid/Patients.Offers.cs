@@ -43,8 +43,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.26.0: nothing for a bot to do at this patient: the wounds are left to heal (<see cref="LeftToHeal"/>) and nothing else
-        /// asks for a hand (no "treat everyone" after a battle, no player's call for them, no incision to close). Their Treat task is then no work left undone: advisory, with the watch as its stated
-        /// reason (<see cref="PublishTreat"/>). A medic under a player's order treats them all the same (it watches nothing).
+        /// asks for a hand (no "treat everyone" after a battle, no player's call for them, no incision to close). Their Treat task
+        /// is then no work left undone: advisory, with the watch as its stated reason (<see cref="PublishTreat"/>). A medic under
+        /// a player's order treats them all the same (it watches nothing).
         /// </summary>
         internal static bool OnlyWatched(Character p) =>
             LeftToHeal(p) && !PostBattle.RaisesCare(p) && !Awareness.Asked(p) && Surgery.OpOf(p) is not { Open: true };
