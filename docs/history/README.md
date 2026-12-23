@@ -2,14 +2,15 @@
 
 [繁體中文](README.zh-TW.md)
 
-Since 2.22.10 the root `CHANGELOG.md` holds only the current line: the 2.22 roll-up ("the 2.22 line in one page"), the
-newest release and the one before it. Everything older was moved here **verbatim** from the `v2.22.9` tag (Constitution
-Art. 13, v1.0.2: a published section is never rewritten, only moved verbatim to docs/history/). The files keep the Keep a Changelog layout, one
-`## [x.y.z] - date` section per release, newest first (Ref R142).
+The root `CHANGELOG.md` holds only the newest release and the one before it. Everything older was moved here **verbatim** (Constitution
+Art. 13: a published section is never rewritten, only moved verbatim to docs/history/): 2.22.8 and older in 2.22.10, 2.22.9 to 2.23.0.1 and
+"the 2.22 line in one page" in 2.26.0. The files keep the Keep a Changelog layout, one `## [x.y.z] - date` section per release, newest first
+(Ref R142).
 
 | File | What it holds |
 | --- | --- |
-| [CHANGELOG-2.22.md](CHANGELOG-2.22.md) | 2.22.0 to 2.22.8 |
+| [CHANGELOG-2.23.md](CHANGELOG-2.23.md) | 2.23.0 and 2.23.0.1 |
+| [CHANGELOG-2.22.md](CHANGELOG-2.22.md) | the 2.22 line in one page (the roll-up, as of 2.25.2), then 2.22.0 to 2.22.10.2 |
 | [CHANGELOG-2.20-2.21.md](CHANGELOG-2.20-2.21.md) | 2.20.0 to 2.21.3 |
 | [CHANGELOG-2.1-2.19.md](CHANGELOG-2.1-2.19.md) | 2.1.0 to 2.19.1, and the short "Earlier" note |
 | [TESTING-first-rounds.md](TESTING-first-rounds.md) | the "lines to look for in the first rounds" of 2.21.3 to 2.22.8, moved from `docs/TESTING.md` |

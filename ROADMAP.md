@@ -4,11 +4,11 @@ What comes after 2.26.0, in order, and what each step changes for the crew. What
 [CHANGELOG](CHANGELOG.md); the reasoning behind the 2.22 line is the [2.22 design](docs/design/2.22-DESIGN.zh-TW.md)
 (Traditional Chinese). [繁體中文](ROADMAP.zh-TW.md)
 
-**Status (2026-12-23):** 2.26.0 is built: the same crew on an inside that several crews can share, and less work for the server. It has been
-compared and measured outside the game and has **not been run in the game yet**. The owner played 2.23.0 on 12-22 and began the first
-session on 2.25.2 on 12-23; its log is not evaluated yet. Next is a played round of 2.26.0, two rounds in one evening above all, then 2.27.0.
-Version numbers below are plans, not promises: an item moves when a review or a played round says it is not ready, and the move is
-written here.
+**Status (2026-12-24):** 2.26.0 is built: the same crew on an inside that several crews can share, less work for the server, and the repairs of
+what the first two rounds of 2.25.2 showed. It has **not been played yet**. 2.25.2 was played on 12-23, 9 minutes at sea with fights and 23
+docked: no death, no exception, and 3.6 to 3.8 % of the server's time with ten bots, where the goal is under 1.5 %. Next is a played evening of
+2.26.0, two rounds in a row above all, then 2.27.0. Version numbers below are plans, not promises: an item moves when a review or a played round
+says it is not ready, and the move is written here.
 
 ## At a glance
 
@@ -16,14 +16,16 @@ written here.
 
 ```mermaid
 flowchart LR
-  subgraph A["2.26.0, built: the inside"]
+  subgraph A["2.26.0, built: the inside, and repairs"]
     C1["Our crew: all its state<br/>in one set of objects"]
     W["Once for the world:<br/>level, items, clock,<br/>settings, texts"]
+    X["53 repairs from two<br/>played rounds; good turret<br/>rounds kept for bosses"]
   end
   subgraph B["2.27.0, planned: the improved edition"]
     T["Talk: more wordings,<br/>a memory of what<br/>happened"]
     S["Ship life: supplies,<br/>missions, watches,<br/>a quiet boat"]
-    O["Medicine, other mods,<br/>speed, fixes from play"]
+    O["Medicine, other mods,<br/>the right round for<br/>the target"]
+    Z["Speed, and one answer<br/>per question: less code<br/>(second half in 2.27.1)"]
   end
   subgraph C["2.28.0, planned: more than one crew"]
     C2["Crew 2: an enemy crew,<br/>or the other PvP team"]
@@ -34,6 +36,8 @@ flowchart LR
   T --> E
   S --> E
   O --> E
+  X --> E
+  Z --> E
   C2 --> E
   M --> E
   PL["Players: counted and<br/>asked, never assigned"] -.-> E
@@ -80,29 +84,29 @@ flowchart TD
 | 2.23.0 | 2026-12-22 | The station is home: household list, station power advice, station defence with an order of answers, cleaning and nests, hauls by crate, residents' help; buying, consent and wiring as the player's choices |
 | 2.23.0.1 | 2026-12-23 | Hotfix: the Steam copy finds its own settings, medical data and presets |
 | 2.25.2 | 2026-12-23 | The crew as teammates: fights back while it repairs, helps and asks players, carries the downed to a bed; every player's own language (five); pistols in peace; routes; every way to play checked in the code |
-| 2.26.0 | 2026-12-23 | The same crew on a new inside: its state in objects, one set per crew, new each round; less work per second, no self-check in the middle of a round, CWP compiled before the round |
+| 2.26.0 | 2026-12-24 | A new inside: the crew's state in objects, one set per crew, new each round; less work per second, no self-check in play. And the repairs from the first two rounds of 2.25.2: wounds, guns, breaches, stores, the fabricator, F3 |
 
-## 2.26.0: one engine for several crews
+## 2.26.0: one engine for several crews, and the repairs of 12-23
 
-**Built (2026-12-23), not played.** What a player may notice is in the [CHANGELOG](CHANGELOG.md); how it works is in the
-[2.26 design](docs/design/2.26-CREWS.md). CWP was written for one crew: 3,041 static fields held what that crew knew and did. They now
-stand in objects, one set per crew, so the same code can later work for a second one. What the crew does is meant to be unchanged. The
-four steps, as built:
+**Built (2026-12-24), not played.** What a player notices is in the [CHANGELOG](CHANGELOG.md).
 
-1. **The tool, its table and two ratchets** (`inspect.ps1 crews`): which field belongs to a crew and which exists once, with the reason for
-   each doubtful one. The count of a crew's static fields may only fall; it is 0 now. The places that name the game's one main sub are
-   counted the same way, and wait for 2.28.0.
-2. **Speed:** the stock count, the item walk, the look for things to gather, the power scan and the spare parts no longer ask the same
-   question again and again (an item's kind, a cabinet's labels). The self-check left the round for its end, CWP is compiled in the
-   background before the round, and a time table in the log says what a slow frame was. Measured outside the game only; the goal, under
-   15 ms per second (12-22: 25 to 35), can only be read in a round.
-3. **Converted by the tool,** the whole mod at once and proven on the compiled code instead of area by area: 3,041 fields of 200 classes in
-   226 objects.
-4. **A new round makes new state objects** instead of about 2,700 lines that set the old ones back. The few things that must outlive a round
-   say so with a reason; three are kept only because forgetting them would change what the crew does, and are decided later.
+**The inside.** CWP was written for one crew: 3,041 static fields held what that crew knew and did. They now stand in objects, one set per crew, so
+the same code can later work for a second one ([the 2.26 design](docs/design/2.26-CREWS.md)). As built:
 
-Beside it: an offline crew simulator for trying other values of the board's numbers (its first answer: the shipped ones stay) and a meter for
-how the crew talks.
+1. **The tool, its table and two ratchets** (`inspect.ps1 crews`): which field belongs to a crew and which exists once. The count of a crew's static
+   fields is 0 and may not rise. The places that name the game's one main sub are counted the same way, and wait for 2.28.0.
+2. **Speed:** the stock count, the item walk, the look for things to gather, the power scan and the spare parts no longer ask the same question again
+   and again. The self-check left the round for its end, CWP is compiled in the background before the round, and a time table in the log says what a
+   slow frame was. Measured outside the game only.
+3. **Converted by the tool,** the whole mod at once and proven on the compiled code: 3,041 fields of 200 classes.
+4. **A new round makes new state objects** instead of about 2,700 lines that set the old ones back.
+
+**The repairs.** 53 items from the logs and the save of the two rounds, built in packages, each read again by a second reader: board and ship (14), guns
+and fight (16), medicine (6), stores (10), broken bones and old dressings (2), help at the fabricator (5). Asked for by the owner beside them: the
+good turret rounds are kept for bosses and enemy vessels.
+
+Beside it: an offline crew simulator for trying other values of the board's numbers (its first answer: the shipped ones stay), a meter for how the
+crew talks, and picture stories that show what the crew does.
 
 ## 2.27.0: the improved edition
 
@@ -118,13 +122,29 @@ switch, every line five languages, and a mod that isn't installed costs nothing.
   what the station needs; a break when docked.
 - **Medicine:** a medical report that doesn't change its mind, medicines by their names, organs and gel packs that stay cold because
   somebody changes the battery of their box, people brought home from a wreck treated like crew, a downed player who is spoken to.
+- **The right round for the target:** a gunner facing a shelled creature or an enemy hull calls for the round that does more to it, and a free hand
+  brings it. He never stops shooting for it, and nobody free means no swap. At your gun you are asked first.
 - **Other mods:** calm animals left alone and mines not taken for bosses, guns ranked by what they do, any reactor known as one, powered suits
-  only as a last resort, a folder for facts players add, notes on mods that need a setting, a page of recommended mods.
+  only as a last resort, a folder for facts players add, notes on mods that need a setting, a page of recommended mods and a table of what CWP
+  makes of each installed one.
 - **Fixes from play:** a change of hands that doesn't end the job, asking before a player's things are moved, saying who can open a locked cabinet.
-- **Speed:** all crew-wide timers in one sweep with a budget, the slow walks taken apart, a shorter settings window (common, all, changed).
+- **Speed** (goal: under 1.5 % of the server's time, never reached yet): all crew-wide timers in one sweep with a budget. In calm, docked and with
+  nobody hurt, that sweep runs at a third of its pace and goes back to full pace in the second something happens; docked and idle should cost less than
+  half of sailing (on 12-23 it cost more). The slow walks through all items are taken apart, the armory's look for ammunition first. What to do
+  about the board's own solve (2.6 ms on average, the limit is 2) is decided on 2.26.0's table, not before. Numbers published are measured in a
+  played round, never offline.
+- **Slimming: one answer per question.** Of about 165,000 lines that run in play, by estimate 6,300 are old ways beside new ones, or one rule written
+  several times. The first half goes in 2.27.0: old ways nobody can reach, checks that can't fail, the test harness out of the shipped mod
+  (13,470 lines that never run in play), and, if the owner agrees, the 48 kept restore switches. It also mends what piling up had broken: foam grenades
+  (hardly thrown since 2.22.8), the outside weld in calm (nobody sent since 2.22.9), the three settings for restocking the outpost, and bots sent to a patient
+  who then don't treat. The new features bring about 10,000 lines back.
 
-Order: shared contracts first, then the packages side by side, texts, review, tuning with the simulator and the talk meter. What isn't ready
-moves to 2.27.1.
+Order: the deletions first, then shared contracts, the packages side by side, texts, review, tuning with the simulator and the talk meter. What isn't
+ready moves to 2.27.1.
+
+**2.27.1: the second half of the slimming,** after a played round with a stay at the station: one carrier for "take this there" (written seven times
+today), one cleaner for one floor, one seat at a gun, the station's jobs on the board, one answer to "is it calm". The reactor's warden
+only with the owner's yes.
 
 ## 2.28.0: enemy crews and PvP
 
@@ -141,8 +161,10 @@ Planned for 2.27.0 until 2026-12-23, when the owner asked for the improved editi
 
 ## Left for later by 2.26.0
 
-- **What only a played round can show:** whether the first round stutters less, what CWP costs per second now, whether a second round of the
-  same evening is as normal as the first, whether a mod that changes the game late loses its effect on the bots.
+- **What only a played round can show:** whether the repairs hold ([the fifteen that matter most](docs/TESTING.md#what-to-look-at-in-the-first-2260-round)),
+  whether the first round stutters less, what CWP costs per second now, whether a second round of the same evening is as normal as the first.
+- **Answers that wait for the owner:** may the crew refill or recycle empty things a player put away; may it ask its questions at any friendly
+  outpost; should somebody stand at the inner door when an outer hatch has a hole.
 - **Three values kept over a round "for now"** (`tools/crews/rounds.txt`): how long noses stay quiet after a smoke, at which cabinet
   gathering goes on, whether the worn devices were already named in this port. New each round would be cleaner, and a change of behaviour.
 - **The client's own static fields** (about 65: the settings window, the language choice): not converted, and no second crew needs them.
@@ -160,7 +182,7 @@ Planned for 2.27.0 until 2026-12-23, when the owner asked for the improved editi
 
 ## 2.22.8: fire team, doors, the reactor's single owner
 
-**Released (2026-12-21).** What changed is in the [CHANGELOG](CHANGELOG.md). Everything
+**Released (2026-12-21).** What changed is in the [2.22 changelog](docs/history/CHANGELOG-2.22.md). Everything
 planned here was built (packages K1-K6, decisions D-8.1 to D-8.41), with these deliberate cuts: `AIObjectiveSwapRod`
 stays the owner's rod executor (D-8.32), `ClaimBook` stays for the legacy switches (D-8.17), and foam is not a fire
 method (D-8.34). The review's leftovers moved to 2.22.9 (marked "from 2.22.8").
@@ -182,7 +204,7 @@ method (D-8.34). The review's leftovers moved to 2.22.9 (marked "from 2.22.8").
 
 ## 2.22.9: remove the old paths and the restore switches (D1)
 
-**Released 2026-12-21.** What changed is in the [CHANGELOG](CHANGELOG.md). D2 was met by
+**Released 2026-12-21.** What changed is in the [2.22 changelog](docs/history/CHANGELOG-2.22.md). D2 was met by
 the 12-18 rounds on 2.22.6 (P1 0 s, P2 0, executor fallbacks 0; the 2.22.7 and 2.22.8 entries were wrong to say no round
 had been played). The owner has not played 2.22.8, so the spec's fallback applied: only the restore switches with round
 evidence were retired.
@@ -202,7 +224,7 @@ evidence were retired.
 
 ## 2.22.10: consolidation
 
-**Released 2026-12-21.** What changed is in the [CHANGELOG](CHANGELOG.md): the departure recall (B7) at any outpost as
+**Released 2026-12-21.** What changed is in the [2.22 changelog](docs/history/CHANGELOG-2.22.md): the departure recall (B7) at any outpost as
 board jobs, the invariants and their self-checks, reason ids in three languages, the timers on `Cadence`, the
 allocation-free ledger recount, the generated docs and the CHANGELOG split. Batch B (D-10.1): none of the 53 kept switches
 was retired, 5 became Features (D-10.2), 48 wait for 2.23. Every item that did not make it is under 2.23 below with its
@@ -260,7 +282,8 @@ Packages of SPEC-2.22.10: K1 board core, K2 medical/combat stations/navigation, 
 
 **Left for later by 2.23.0, with reasons.**
 
-- **The 48 kept restore switches:** still undecided (D-10.1); 2.23.0, 2.25.2 and 2.26.0 removed none.
+- **The 48 kept restore switches:** still undecided (D-10.1); 2.23.0, 2.25.2 and 2.26.0 removed none. The seven rounds played on
+  12-22 and 12-23 never fell back to an old way; the proposal is to remove them all in 2.27.0.
 - **The station's own guns by the crew:** vanilla's station commander orders the residents; taking them over needs a rule for
   who mans them.
 - **Moving the wounded who can walk, and residents, to safety in an attack:** they are told or left to their own objectives.

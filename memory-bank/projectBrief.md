@@ -14,7 +14,7 @@ rework of how NPC crewmates see, decide and act.
 - Acts only where bots are simulated: the server, or single player. Everyone needs the mod (orders and texts).
 - Changes behaviour through Harmony patches on vanilla methods and vanilla objectives (some subclassed); overrides no
   game content.
-- Current version: **2.26.0** (2026-12-23), for game 1.15.40.0 and LuaCs 1.0.125.
+- Current version: **2.26.0** (2026-12-24), for game 1.15.40.0 and LuaCs 1.0.125.
 
 ## Scope
 

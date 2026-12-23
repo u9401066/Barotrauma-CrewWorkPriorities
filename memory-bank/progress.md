@@ -1,6 +1,6 @@
 # Progress
 
-> 中文摘要：CWP 的進度表：已完成的版本（每版一行，最新發布的是 2.25.2）、進行中的 2.26.0（一個引擎、好幾組船員：狀態放進物件、每回合全新、速度；做完了，等合併、範圍檢查、發布和第一局）、之後的 2.27.0（改進優化版）和 2.28.0（敵船船員和 PvP）。
+> 中文摘要：CWP 的進度表：已完成的版本（每版一行，最新發布的是 2.25.2）、進行中的 2.26.0（一個引擎、好幾組船員，加上 2.25.2 頭兩局的修正；全部合併了，等範圍檢查、發布和第一局）、之後的 2.27.0（改進優化版）和 2.28.0（敵船船員和 PvP）。
 
 Updated on every important operation, first of all the Memory Bank files (order: progress > activeContext > decisionLog).
 The full notes per version are in [CHANGELOG](../CHANGELOG.md); the plan is in [ROADMAP](../ROADMAP.md).
@@ -14,8 +14,8 @@ shipped; the owner tests in play.
 
 - [x] **2.25.2** (2026-12-23, tag `v2.25.2` = 9444350e) One release for everything since 2.23.0 (2.23.1, 2.24.0, 2.25.0, 2.25.1 and 2.25.2;
   G50-G54): fighting back while repairing, the crew as the players' teammates, the downed carried to a bed, each player's own language, pistols
-  in peace, joined waypoints. Static checks before the release. **The first session on it began on 12-23** (hosted, one player with ten bots);
-  its log is not evaluated yet.
+  in peace, joined waypoints. Static checks before the release. **Played on 12-23** in two rounds (hosted, one player with ten bots; 9 min at sea, 23 min
+  docked): no death, no exception; 3.6 and 3.8 % of the server's time. 53 items to repair, all in 2.26.0.
 
 ### 2.23 line: the station is home
 
@@ -163,8 +163,8 @@ shipped; the owner tests in play.
 
 ## Doing
 
-- [ ] **2.26.0: one engine for several crews, the same crew** (`dev-2.26`; G56-G59, G61). Compared and measured offline; nothing of it has run in a
-  game.
+- [ ] **2.26.0: one engine for several crews, and the repairs of 12-23** (`dev-2.26`; G56-G59, G61-G67). Compared and measured offline; nothing of it
+  has run in a game.
   - [x] Step 1, the crews tool (E1): whose every static field is (`tools/crews`, `inspect.ps1 crews`), the ratchet CWP130, lint R42 for
     `Submarine.MainSub`.
   - [x] Step 2, speed (E2): the stock count, the item walk, the gathering look, the power scan, the spare parts and the husk counts no longer
@@ -178,7 +178,14 @@ shipped; the owner tests in play.
   - [x] Release documents (`w2260-docs`): constitution v1.0.3, version, changelog, ROADMAP, design page 2.26-CREWS, Workshop texts, cards, memory
     bank; reviewed against the code. Those of the code itself (ARCHITECTURE, CONTRIBUTING, TESTING, AGENTS, bylaw architecture
     Article 9) are on `w2260-conv`.
-  - [ ] Merge both branches; the range gate from `v2.25.2`; push, tag, GitHub Release, install with the game closed; the owner's first
+  - [x] The conversion reviewed: 12 findings and two more, fixed on `w2260-conv`; `crews rounds` again 3,014 spoiled, none left; merged.
+  - [x] The two played rounds of 2.25.2 evaluated (12-23): 53 items, by the owner's word all into 2.26.0. Built and read again as packages A (board, ship:
+    14), B (guns, fight: 16), C (medicine: 6), D (stores: 10), E (broken bones, dressings: 2), G (the fabricator: 5); merged.
+  - [x] The good turret rounds kept for bosses and enemy vessels (`<PreciousRounds>`, the owner's report; G64, G65); merged.
+  - [x] Picture stories for the Workshop page and the README (`tools/make-scenes.py`); merged.
+  - [x] Release documents, second time (`w2260-docs2`): the changelog with the repairs, 2.22.9 to 2.23.0.1 moved to `docs/history/`, change note, README,
+    ROADMAP, TESTING's fifteen rows, design page, memory bank. Read again by a second reader against the code and the logs of 12-22 and 12-23.
+  - [ ] The last repairs of the code; the range gate from `v2.25.2`; push, tag, GitHub Release, install with the game closed; the owner's first
     evening (two rounds).
 
 - [x] **2.25.2: one release for everything since 2.23.0** (`dev-2.25`; G50-G54). Static checks before the release.
@@ -193,7 +200,7 @@ shipped; the owner tests in play.
   - [x] Fighting back while repairing; the crew as teammates of the players; the downed fetched out of a friendly outpost.
   - [x] Review rounds 1 to 3 (seven reports), their findings fixed; those on the fight under fire are finished on their own branch.
   - [x] Release documents: changelog, README, ROADMAP, memory bank, Workshop texts, version, gallery cards.
-  - [x] The last combat fixes merged (9444350e); pushed, tag `v2.25.2`, installed; the owner's first session began on 12-23.
+  - [x] The last combat fixes merged (9444350e); pushed, tag `v2.25.2`, installed; the owner's first two rounds on 12-23.
 
 - [x] **2.22.10.2: the life-critical medic** (`dev-2.22`; SPEC-2.22.10.2, G44; the owner's new behaviour in an
   X.Y.Z.N version, Art. 11 deviation recorded).
@@ -234,8 +241,8 @@ shipped; the owner tests in play.
 
 ## Next
 
-- [ ] **2.27.0** The improved edition: talk, ship life, medicine, other mods, speed, fixes from play (G60, ROADMAP). Shared contracts first, then
-  the packages side by side.
+- [ ] **2.27.0** The improved edition: talk, ship life, medicine, the right round for the target, other mods, speed, slimming (G60, G68, ROADMAP). Deletions
+  first, then shared contracts, then the packages side by side. **2.27.1:** the second half of the slimming, after a round with a stay at the station.
 - [ ] **2.28.0** The enemy crews' skill as the player's choice, shipped as vanilla, and PvP (G55, G56, G60).
 - [ ] The leftovers of 2.25.2 (what only play can show, native readers), the 48 kept switches, Gun/Watch on the
   board, S2 (R38/R23) and the older lists: see ROADMAP.

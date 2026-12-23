@@ -274,6 +274,9 @@ Since 2.23.0 also: `station_alerts` (alarms at our station), `alert_to_armed_s` 
 armed fighter; −1: none), `dwellers_lost` and `crew_lost_station` (deaths during an alarm), `order_inversions` (I13: more
 urgent work, worth more to the board for that bot too, waiting over 30 s while it did less urgent work).
 
+Since 2.26.0 the round lines also say: 雜務 `結束：完成、失敗、被搶、交出、被打斷、卡住` (until 2.25.2 被搶 also held what was handed over or broken
+off), 事故 `沒人管` and `先放著` apart (left for later with a reason), and `誤傷 n 次、客人打到我們 n 次`.
+
 The last line is pure ASCII, so it survives any console encoding. During the round the audit (`<Audit>`) prints red or
 orange `[CWP 稽核]【…】` lines, each once per round and each naming the mechanism that acted (`（機制：…）`):
 
@@ -322,9 +325,8 @@ per use of a generic type, and the game's own methods, still compile when they f
 
 ### Lines to look for in the first 2.22.9 rounds
 
-2.22.9 has only been through the offline checks (the pre-commit hook's selected checks) and one review round on the
-whole; it has never run in the game. The owner has not played 2.22.8 either, so a round on 2.22.9 is also the first
-evidence for the 53 kept restore switches. Play a voyage with a fight, a fire, a breach, a casualty who needs surgery
+2.22.9 was never played by itself; what it changed has been in every round since (12-21 on 2.22.10, 12-22 on 2.23.0, 12-23 on
+2.25.2), and not everything below came up in them. Best is a voyage with a fight, a fire, a breach, a casualty who needs surgery
 (Neurotrauma), a water rescue or reinforcement sortie, and a flooding room while a bot drags someone. Send the round
 lines 工作板, 手術, 留船, 潛水裝, 駕駛 and 損管, the `cwp_board check` result and the `[CWP RESULT]` line (new fields
 `shared sealsafety board_vanilla surgery_leases surgery_none keepaboard_cut helm_none retired_keys suit_held`; `oldpath`
@@ -350,9 +352,8 @@ deleted fallback (`cwp_board legacy`, 舊路徑, back to 2.20.7).
 
 ### Lines to look for in the first 2.22.10 rounds
 
-2.22.10 has only been through the pre-commit hook's selected checks; it has never run in the game, and neither have
-2.22.8 and 2.22.9. A round on 2.22.10 is the first evidence for the 48 restore switches kept to 2.23 too. Play a voyage
-that docks at an outpost and at your station, with crew ashore when you take the helm, plus a fight, a fire, a breach and
+2.22.10 was played in one round (12-21), later versions in seven; the departure recall has not come up in any of them. Play a
+voyage that docks at an outpost and at your station, with crew ashore when you take the helm, plus a fight, a fire, a breach and
 a casualty. Send the round lines 出港, 效能, 庫存 and the 2.22.9 ones, the `cwp_board check` result and the
 `[CWP RESULT]` line (new fields `recalls recall_back recall_missing recall_left recall_unknown timers_peak why_none
 invariant_fail dock_scoped`).
@@ -384,7 +385,7 @@ round-start line's keys need no part: it is built from the switches themselves.
 
 ### Lines to look for in the first 2.22.10.2 rounds
 
-2.22.10.2 has only been through the pre-commit hook's selected checks; it has never run in the game. It needs a round
+2.22.10.2 was never played by itself; it has been in the seven rounds since (12-22 and 12-23), and nobody went down in them. It needs a round
 with Neurotrauma where someone is badly hurt (a tamponade or a pneumothorax is the case that matters), a round docked at
 an outpost with a clinic while a bot is hurt, and a docking at your station. Send the 手術, 手術台, 協作, 醫藥 and 庫存
 lines, the `cwp_board check` result and the `[CWP RESULT]` line.
@@ -423,7 +424,8 @@ and skill hints read from Neurotrauma), and 手術 gains the table prep check `�
 
 ### Lines to look for in the first 2.23.0 rounds: household and station power
 
-Not run in the game yet. Dock at your own Home & Harbor station, best with a generator that is empty or too small.
+On 12-22 the household list and the station's power verdict came as written here; the other rows are not confirmed. Dock at your own Home & Harbor
+station, best with a generator that is empty or too small.
 
 | What changed (switch) | Look for |
 | --- | --- |
@@ -437,7 +439,7 @@ Not run in the game yet. Dock at your own Home & Harbor station, best with a gen
 `cwp_board check` 電力 adds (e): the devices' draws added up against vanilla's own grid load, for grids without a relay.
 ### Lines to look for in the first 2.23.0 rounds: cleaning and nests
 
-Offline checks only; never run in the game. Dock at your own Home & Harbor station (4 modules or more for nests) after a
+On 12-22 one room was cleaned; a nest has never been seen. Dock at your own Home & Harbor station (4 modules or more for nests) after a
 trip, with a pet or an oil-stained machine room. The `infestvent` console command (a cheat of the DLC) makes a nest at once.
 
 | What changed (switch) | Look for |
@@ -471,7 +473,7 @@ shipped: with the defaults none of the lines below appears. Turn one on in the s
 ### What to look at in the first 2.25.0 session: the game's Settings menu
 
 Only the pre-commit hook's selected checks ran, and LuaCs's own parser offline on `ModConfig.xml` and `Config/MainMenu.xml`;
-none of this has run in a game.
+on 12-23 two settings changed in the main menu reached the game. The other rows are not confirmed.
 
 | Where | What to look at |
 | --- | --- |
@@ -511,7 +513,7 @@ Written from the code, not played. Alone, only the rows marked (alone) can happe
 
 ### What to look at in the first 2.25.2 session: bots as teammates (`<Partners>`)
 
-Written from the code, not played. Every word to a player is `[CWP 對話] <bot>（…）→ <player>：…` in F3; the round line `搭檔：對單一玩家說 N 句（…），最忙的一分鐘 M 句`.
+Written from the code; in the two rounds of 12-23 none of these lines came up. Every word to a player is `[CWP 對話] <bot>（…）→ <player>：…` in F3; the round line `搭檔：對單一玩家說 N 句（…），最忙的一分鐘 M 句`.
 On the logs of 12-18 and 12-22 the rules would have said at most 17 lines in a round of 53 minutes and 3 in the busiest minute.
 
 | Do | Look for |
@@ -528,24 +530,41 @@ On the logs of 12-18 and 12-22 the rules would have said at most 17 lines in a r
 | A at the sonar, B at a gun | B alone hears A's new contacts |
 | A and B out, A with two escorts, walk 30 m apart | One escort goes with B, says so, comes back when you meet |
 
-### What to look at in the first 2.26.0 round: the meter, the self-check, the compiling
+### What to look at in the first 2.26.0 round
+
+Nothing of 2.26.0 has been played. These fifteen matter most; the figures come after them.
+
+| Look at | It should say | If not |
+| --- | --- | --- |
+| The load, then the whole evening ([the crew's state in objects](ARCHITECTURE.md#where-state-lives-2260)) | `[CWP 相容] 綁定 N/N`, and no red `Crews.…` line | Red `Crews.<class>`: a type of the game is gone, that feature is off |
+| Second 60 of each round, and its end | Nothing at second 60: no freeze, no summary. At the end `[CWP 回合] 自檢：2.21 檢查：…失敗 N`, and `lc_fail`/`lc_none` in RESULT are not −1. When N is not 0, red lines stand before the report: `[CWP 測試] 失敗：…` for each, then `[CWP 自檢] …失敗 N` | A freeze: `<Board livecheck>` is not `end`. No line at the end: the program closed (`自檢：伺服器正在關，沒有跑`), or `<Audit>` is off |
+| The evening's second round, and one after a crash to the lobby or a save loaded in the middle of a round | As normal as the first. `cwp_status` says `模組：127 個，都正常` on a server. Nobody keeps the last round's task, patient or post; one kill is cheered once. Starting in port, the log has no `[CWP 掌舵] 自動駕駛改為原地待命` in the first seconds | A line said twice: a handler of the last round is still on. A feature silent from the second round on: something still holds the last round's object. A red `模組「…」重置`: a step of that module threw. Report it with the log |
+| Help at the fabricator: pick a recipe the crew can complete, then one it can't (`<HomeFixes fabwhole>`) | "…I'll get…", then "… is in the …" (`放進 … 了`), and the parts are in the machine. For the other one line, `…的料不夠，還差…`, and nobody runs | `[CWP 玩家要求] #n … 還拿著 …（拿到 60 秒 or more）`: the hand-over is still out of reach. A line about parts after `玩家換了配方或離開加工台` |
+| The first contact while somebody tidies | From `有敵蹤` to the second gunner in the seat under 5 s (10 and 20 on 12-23). Every "I'm on my way to help" follows `拿到｜第二砲手` within a second | `沒接（剛接手）` for a gun after 集中, 掃地, 整理口袋 or 配槍. `沒人做：<gun>` for longer than a second while something is in its reach |
+| Small creatures, with an alien shell or a physicorium box aboard (`<PreciousRounds>`) | Once a round `[CWP] 彈藥：好彈留給 BOSS 和敵船，平常先裝普通彈；…`. Plain rounds are fired; about a minute into a calm stretch `[CWP 彈藥庫存] … 換成 …，好彈收回去`. A boss or an enemy vessel: `… 值得用好彈`, and the next load is a good one | `[CWP] 彈藥：… 把好彈 … 裝進了 …`: a way into the gun that nobody asks the rule about; the line names the bot and the round |
+| The death of the last boarder, and of what threatened you outside | No `配槍：` upgrade and no `補彈藥` trip starts after it, not even in the same second. From the kill to `不需要支援了` within about 2 s, and a bot says that they stay aboard | `敵人：—` in `[CWP 登艦]`: the cover runs for something that is dead |
+| An armed passenger and one of us in his line (`<CloseCombat guests>`; compare with it off) | `[CWP 友傷] <passenger> 暫停開火`, and the round report ends with `客人打到我們 0 次` | He never fires in a fight: held back too much |
+| A hole in a ballast tank or airlock in a fight (`<SealGuard calmballast>`) | Within about 20 s of `入侵解除`, while 船況 is still 戰鬥: `…：補洞 X（這間最多 1 人）` | Somebody sent although the line of that room says `裡面有` or `破洞外面有`: report it, one life was lost to that once |
+| You, wounded, with nothing worse than wounds that heal by themselves | One `[CWP 對話]` line to you within 2 s of a wound that matters, none for a scratch. The report says at most `沒人治：規則：傷口在觀察，先不用藥` | `傷患 …：開始 察覺`, or `身上和拿得到的地方沒有能用的`. For a held tamponade or pneumothorax without a needle it must be `缺藥`, never `傷口在觀察` |
+| Broken ribs, neck or skull (`<Surgery elective>`): in a test game, vanilla's `giveaffliction fracturedribs 100 <bot>` | The ward round names them: `[CWP 醫療] … 確診 …：… 100（已暫時處置，之後要開刀打骨釘，還缺…）`, never `都沒有狀況`. In port, everything there: `[CWP 手術] 不急的刀：叫 … 到 … 的病床`, then the usual operation lines. Never at sea, unless he goes down | `[CWP 病床] … 不送病床：…要開刀，但…` says what is in the way; `cwp_status`'s bed line too |
+| Old dressings on the ward round (`<Medical dressings>`) | `[CWP 巡房] … 替 … 整理舊敷料：左腳的 … 拆掉`. A bandage that holds broken ribs stays. The hurt come first in `看了 … 人（…）` | `… 的舊敷料可以拆了，但 … 身上沒有…`: the caregiver carries neither shears nor a surgical kit |
+| A fight, and what you put down (`<FloorSweep vanillawaits>`) | No `cleanupitems` while 船況 is 戰鬥, and none within 20 s of your putting a thing down; in the log file `[CWP 地板] X 不收 Y（剛放下的）：停下原版的收拾`, or `（別人在收了）` | More than two bots still jump up for one thing |
+| Cabinets, and the new box of turret ammunition | `滿了或不見了` and `放不進` at most twice a round (7 on 12-23), `exec_placefail` under 5 (14). A box without a place: `… 先留在…裡（…）` once, later `從…取出 … 收進 …` | A full cabinet at the end of a walk, or a new box on the floor |
+| F3 in a fight | At most about 30 orange and red lines (64 on 12-23). `卡住：前往` only for a walk to a site, never for a bot that carries the thing. Each `沒電（…）：沒派人` has a `[CWP 電力]` line of the same machine within 3 s | A red `修不了這個`, and within 2 s somebody repairs it |
+
+Smaller: from minute 10 in calm `開始保養巡檢（第 1 輪）：船上 N 間` with N above 5; no `不是醫官` in the round line 閒置; once a round `內牆破洞 N 處`
+(how open the holes between two rooms are, to decide whether they need a rule).
+
+**The figures.** Compare speed only with a round during which nothing else runs on the PC.
 
 | Look at | It should say | If not |
 | --- | --- | --- |
 | F3, some seconds after a lobby or a single-player game was entered | `[CWP] 預先編譯：N 個方法，S 秒`, before the round when the lobby took longer than S. RESULT `warm=` is the percent that was done when the round began | `warm=-1`: it was off, or never started (it only runs on the server or in single player) |
 | `[CWP 相容]` at the first round's start, or `cwp_compat` | No 「CWP 開始預先編譯後才被改的小方法」 | A mod changed the game after its loading. Where its effect is missing on the bots, play with `<RuntimeFixes warmup="false">`, and report the names |
-| Second 60 of each round | Nothing: no freeze, no summary of the self-check | A freeze there: `<Board livecheck>` is not `end` |
-| The round's end | `[CWP 回合] 自檢：2.21 檢查：…失敗 N`, and `lc_fail`/`lc_none` in RESULT are not −1. When N is not 0, red lines stand before the report: `[CWP 測試] 失敗：…` for each, then `[CWP 自檢] …失敗 N`. When it is 0 there is no `[CWP 自檢]` line | No such line: the round ended with the program closing (`自檢：伺服器正在關，沒有跑`), or `<Audit>` is off |
-| Seconds 0 to 20 of the evening's first round: `start_max`, `start_16`, and `jit_ms` (the whole round) | Clearly under those of an evening's first round played with `<RuntimeFixes warmup="false">`. Nothing measured this stretch before 2.26.0, so no older log has a figure for it: a high `start_max` alone says nothing about the warm-up (the first scans are in it) | Not lower than with `warmup="false"`: the compiling ahead does not help here |
-| The seconds right after them, the frames of 畫格 … 最慢 (`frame_max`), not `start_max` | Here older logs can be compared: on 12-22 (2.23.0) second 21 had frames of 120.9 and 70.7 ms. Shorter now, with little 編譯 in their words | Mostly 編譯: the warm-up came too late (`warm=`). Mostly one named call: that feature's own work, which no compiling ahead shortens |
-| The crew's state in objects ([why](ARCHITECTURE.md#where-state-lives-2260)): the load's `[CWP 相容] 綁定 N/N`, then the whole evening, its second round above all | No red `Crews.…` line. The crew does and says what it did in 2.25.2; the cost per second (`cwp_perf`; 25 to 35 ms on 12-22) is higher by no more than about 1 ms, the other 2.26.0 changes aside | Red `Crews.<class>`: a type of the game is gone, that feature is off |
-| The evening's second round, and one after a crash to the lobby or a save loaded in the middle of a round: it starts with new state ([in which order](ARCHITECTURE.md#where-state-lives-2260)) | As normal as the first. `cwp_status` says `模組：126 個，都正常` on a server. Nobody keeps the last round's task, patient or post; one kill is cheered once; the self-check has no failure the first round hadn't. Starting in port, the log has no `[CWP 掌舵] 自動駕駛改為原地待命` in the first seconds | A line said twice: a handler of the last round is still on. A feature silent from the second round on: something still holds the last round's object. A red `模組「…」重置`: a step of that module threw, `cwp_status` names it too. Report it with the log |
-| Broken ribs, neck or skull (`<Surgery elective>`): in a test game, vanilla's `giveaffliction fracturedribs 100 <bot>` | The ward round names them: `[CWP 醫療] … 確診 …：… 100（已暫時處置，之後要開刀打骨釘，還缺…）`, never 「都沒有狀況」. In port, everything there: `[CWP 手術] 不急的刀：叫 … 到 … 的病床`, then the usual operation lines. Never at sea, unless he goes down. The self-check's 手術 (g) finds none unnamed | `[CWP 病床] … 不送病床：…要開刀，但…` says what is in the way; `cwp_status`'s bed line too |
-| Old dressings on the ward round (`<Medical dressings>`) | `[CWP 巡房] … 替 … 整理舊敷料：左腳的 … 拆掉`. A bandage that holds broken ribs stays | `… 的舊敷料可以拆了，但 … 身上沒有…`: the caregiver carries neither shears nor a surgical kit |
-| `[CWP 量測]` in the log file, every 600 s and before RESULT | The rows of the features add up to 功能; most of a slow frame's time is explained by its longest call, 編譯, 垃圾回收 or its number of calls | A slow frame with none of the four: the time is in code without a slot of its own |
-| The first small creatures of the evening, with an alien shell or a physicorium box aboard (`<PreciousRounds>`) | Once a round `[CWP] 彈藥：好彈留給 BOSS 和敵船，平常先裝普通彈；…` with what is kept. The gunners fire plain rounds (a good one only when a gun runs dry in the fight and it lies clearly nearer); about a minute into a calm stretch `[CWP 彈藥庫存] … 換成 …，好彈收回去`. When a boss or an enemy vessel comes: `… 值得用好彈` and the next load is a good one | `[CWP] 彈藥：… 把好彈 … 裝進了 …`: a way into the gun that nobody asks the rule about; the line names the bot and the round |
-
-Compare `frame_max` with older versions only where the self-check didn't run in play: up to and including 2.25.2 it was the self-check's frame.
+| `perf_avg`, `perf_slow` | Under the 36.4 (at sea) and 38.1 ms a second (docked) of 2.25.2 on 12-23. The goal is 15, and 2.26.0 alone is not expected to reach it | Higher: the crew's state in objects costs about 1 ms by estimate, more than that is a fault |
+| Seconds 0 to 20 of the evening's first round: `start_max`, `start_16`, and `jit_ms` (the whole round) | Clearly under those of an evening's first round played with `<RuntimeFixes warmup="false">`. No version before 2.26.0 measured this stretch: a high `start_max` alone says nothing about the warm-up (the first scans are in it) | Not lower than with `warmup="false"`: the compiling ahead does not help here |
+| The seconds right after them, the frames of 畫格 … 最慢 (`frame_max`), not `start_max` | On 12-22 (2.23.0) second 21 had frames of 120.9 and 70.7 ms. Shorter now, with little 編譯 in their words. Up to and including 2.25.2 `frame_max` was the self-check's frame where that ran in play | Mostly 編譯: the warm-up came too late (`warm=`). Mostly one named call: that feature's own work, which no compiling ahead shortens |
+| `[CWP 量測]` in the log file, every 600 s and before RESULT | The rows of the features add up to 功能; 出價, 配對, 授予 and 錄製 under 工作板：求解 say what a solve costs (2.6 ms on average on 12-23, the limit is 2); most of a slow frame's time is explained by its longest call, 編譯, 垃圾回收 or its number of calls | A slow frame with none of the four: the time is in code without a slot of its own |
 
 ## Checking a refactoring
 

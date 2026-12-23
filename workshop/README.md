@@ -6,7 +6,7 @@ The owner publishes (Constitution Art. 26); this page is the checklist.
 | File | What it is | Limit |
 | --- | --- | --- |
 | `description.bbcode` | the Workshop page: the README's structure in short form, each line in English with its Traditional Chinese line under it | at most 7,800 UTF-8 bytes |
-| `changenote.txt` | **this release only** (English, then Traditional Chinese), with a link to the full changelog on GitHub; the history is `CHANGELOG.md` and `docs/history/`, not this file | at most 7,800 UTF-8 bytes |
+| `changenote.txt` | **what is new since the last upload to Steam** (English, then Traditional Chinese; for 2.26.0 that is 2.25.2 and 2.26.0), with a link to the full changelog on GitHub; the history is `CHANGELOG.md` and `docs/history/`, not this file | at most 7,800 UTF-8 bytes |
 | `github-about.txt` | the GitHub repository's description and topics, applied by the owner with `gh repo edit` | description at most 350 characters, 1-20 topics |
 | `preview.gif` | the animated preview, a diagram drawn by `tools/make-preview.py` (640x640), not gameplay | a GIF of at most 1 MiB |
 | `../CrewWorkPriorities/PreviewImage.png` | the still preview in the mod folder, drawn by the same script (1280x720) | a PNG of at most 1 MiB |
@@ -41,7 +41,7 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
    - Preview: Browse, file type *All files*, `workshop/preview.gif` (or `PreviewImage.png`); without choosing one an update
      keeps the old preview. The gallery images and screenshots are added on the Workshop page (below)
    - Visibility: **Unlisted / Friends only** for the first upload; test it, then switch to Public on the workshop page.
-   - Change notes: paste `workshop/changenote.txt` (this release only)
+   - Change notes: paste `workshop/changenote.txt`
 4. After the first upload, the game writes the workshop id (`steamworkshopid`) into its copy of `filelist.xml`. Copy that
    attribute into the repository's `filelist.xml` and commit it, so later updates go to the same item.
    (`tools/sync-from-game.ps1` also works if the repository has no newer changes.)
@@ -50,6 +50,21 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
    package got another name than the texts expect). Then start a round and look for `[CWP] 已載入設定：…` and `[CWP 相容]`.
 6. The GitHub description: `gh repo edit --description "<the description line of github-about.txt>"` and
    `--add-topic <topic>` for each topic.
+
+## What to upload for 2.26.0
+
+Steam has 2.23.0.1; 2.25.2 was released on GitHub only. So nearly everything on the page is new:
+
+| # | What | From |
+| --- | --- | --- |
+| 1 | The mod itself, title exactly `Crew Work Priorities` | `LocalMods/CrewWorkPriorities`, after `tools/install-to-game.ps1` (2.26.0) |
+| 2 | Change note, 2.25.2 and 2.26.0 in one | `workshop/changenote.txt` |
+| 3 | Description, with two pictures: push `main` to GitHub first, they are read from there | `workshop/description.bbcode` |
+| 4 | Preview | `workshop/preview.gif` |
+| 5 | Gallery: six picture stories (new), then the thirteen cards (their footer says 2.26.0) in place of the old ones, in the order below | `docs/images/scenes/`, `docs/images/cards/` |
+| 6 | The GitHub description | `workshop/github-about.txt` |
+
+After the first played evening of 2.26.0: the testing line in the description.
 
 ## Gallery images
 

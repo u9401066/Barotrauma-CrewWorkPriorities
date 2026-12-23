@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查、2.22.10.2 第三次複查、2.23.0 把哨站當家和「要玩家付出代價的事由玩家選」、2.25.2 一次發布、每個玩家自己的語言、平時帶手槍、倒下的玩家搬到病床、大家是同一隊、敵船船員的程度由玩家選、好幾組船員用一個引擎、自檢改在回合結束時自動跑與憲法 v1.0.3 修訂、狀態放進物件而且每回合全新、離線執行不寫進擁有者的資料夾、2.27.0 改成改進優化版而敵船船員和 PvP 移到 2.28.0、模擬器的結論是數值不改），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查、2.22.10.2 第三次複查、2.23.0 把哨站當家和「要玩家付出代價的事由玩家選」、2.25.2 一次發布、每個玩家自己的語言、平時帶手槍、倒下的玩家搬到病床、大家是同一隊、敵船船員的程度由玩家選、好幾組船員用一個引擎、自檢改在回合結束時自動跑與憲法 v1.0.3 修訂、狀態放進物件而且每回合全新、離線執行不寫進擁有者的資料夾、2.27.0 改成改進優化版而敵船船員和 PvP 移到 2.28.0、模擬器的結論是數值不改、暫時撐著的傷算還沒處理完、不急的刀只在靠港開、先把敵人打死再省彈藥、好彈看來源和價錢而且不改任何 prefab、一個空位只答應一次、湊不齊的配方沒人白跑、瘦身和速度排進 2.27.0、更新紀錄根目錄只放兩版），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,74 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G69 - 2026-12-24 - The root changelog holds two releases; the 2.22 roll-up is history
+
+- Context: with 2.26.0 the root changelog would have held nine releases under "the 2.22 line in one page". Article 10: the current line's roll-up, the
+  newest release and the one before it.
+- Decision: 2.22.9 to 2.22.10.2 with the roll-up went to `docs/history/CHANGELOG-2.22`, 2.23.0 and 2.23.0.1 to a new `CHANGELOG-2.23`, word for word as at
+  `v2.25.2`. The 2.26 line gets a roll-up when it has more than one release.
+- Status: done in 2.26.0.
+
+## G68 - 2026-12-23 - Slimming and speed are fixed parts of 2.27.0
+
+- Context: the owner asked why so much code is needed and whether it piles up. Counted and read: about 6,300 of 165,000 lines that run in play are old
+  ways beside new ones or one rule written several times (an estimate); 13,470 lines of test harness ship and never run in play. Speed: 3.6 and
+  3.8 % of the server's time on 12-23, the goal of 1.5 % never reached.
+- Decision: 2.27.0 deletes and repairs first (old ways, checks that can't fail, the harness out of the package, foam and the outside weld, one verdict per
+  bot and patient), so that nothing new is built on what goes; merging several owners into one is 2.27.1, after a played round with a stay at the
+  station. Calm is made cheaper (timers at a third of their pace while docked and quiet). A published speed figure is always one measured in a played
+  round of that version.
+- Open: the 48 kept switches and the reactor's warden need the owner's yes.
+- Status: decided; planned.
+
+## G67 - 2026-12-23 - Nobody runs for half a recipe
+
+- Context: browsing recipes for 6 s each sent bots for parts of eleven of them; nine couldn't be finished with what was aboard.
+- Decision: automatic help counts first. Short of something, nobody goes, and one line says what is missing and whether the store here sells it. A typed
+  `!need` still brings what there is. `<HomeFixes fabwhole>`, on; off is 2.25.2.
+- Status: done in 2.26.0, not played.
+
+## G66 - 2026-12-23 - A place is promised once
+
+- Context: 7 of 14 failed trips of 12-23 arrived at a cabinet whose last slot had been taken on the way; the game then drops the thing.
+- Decision: whoever chooses a cabinet counts what is on its way there (CWP's trips and the game's own), read from the live objectives, never from a book of its
+  own. "Spoken for" is not "full": it is asked again after 15 s and never remembered as a full cabinet. A worn diving suit keeps its place for ten minutes.
+- Consequences: `Storage.Arriving`; the same counting of real room (no bag slots, pallets, shell racks, never the mission's cargo).
+- Status: done in 2.26.0, not played.
+
+## G65 - 2026-12-23 - Precious rounds are known by origin and price; no prefab value is changed
+
+- Context: vanilla ranks a turret's rounds by `botpriority` alone, so the best round went to the first crawler. Changing that value would have been
+  short, and would have reached enemy crews, other mods and everything after a crash.
+- Decision: a round is precious when its recipe needs alien material (or a part made of it), or when one shot costs at least 4 times the plain shot of the
+  same loader and the box at least 250 marks. The rule is asked where a bot looks for a round. The author's own "last" (0.5 or less) stays.
+- Consequences: `Domain` rule plus two patches; 76 of 186 rounds in the owner's mods, by an offline list. What a player loads is his. Which round is best
+  against which target is 2.27.0.
+- Status: done in 2.26.0, not played.
+
+## G64 - 2026-12-23 - Killing comes before saving ammunition
+
+- Context: the owner, on keeping the good rounds: calling for other rounds is fine, but when nobody can change them, killing the enemy comes first.
+- Decision: a gun that is empty or at its last shot in a fight takes the nearest round, precious or not; a plain one wins only when it is about 10 m
+  farther at most. Nobody waits, nobody leaves a gun for a better round. This stands above every later rule about ammunition.
+- Status: in force from 2.26.0.
+
+## G63 - 2026-12-23 - Operations that can wait are done in port only
+
+- Context: broken ribs, neck and skull never heal by themselves and nobody awake was ever called to the table. Built first: in port, or at sea after two
+  calm minutes. The owner chose port only.
+- Decision: docked, calm, no departure begun, everything aboard, one patient at a time; called off up to the first cut. Players are told once a stay, never
+  called. An emergency is operated on anywhere, as before. `<Surgery elective>`, on.
+- Status: done in 2.26.0, not played.
+
+## G62 - 2026-12-23 - A temporary hold is an open case, not a cure
+
+- Context: a bandage holds broken ribs, so the treatment counted as given and the ward round said "nothing wrong" for three evenings.
+- Decision: a treatment with a `then` stays open until the `then` is done: it is named, its supplies count as needed, and it leads to the operation. No
+  switch, a repair. In the same spirit old dressings come off (`<Medical dressings>`): Neurotrauma slows by 10 % for every bandaged limb, fresh or
+  dirty, so changing them wouldn't help.
+- Status: done in 2.26.0, not played.
 
 ## G61 - 2026-12-23 - The simulator's first result: the shipped constants stay
 

@@ -1,62 +1,66 @@
 # Active Context
 
-> 中文摘要：目前的焦點：2.26.0（船員一樣，裡面換成以後好幾組船員都能用的架構：狀態放進物件、每回合全新；伺服器要做的事變少；自檢改到回合結束；回合前先編譯）。程式在 dev-2.26 和 w2260-conv，文件在 w2260-docs，等合併、範圍檢查、發布和作者的第一局；之後是 2.27.0（改進優化版）。
+> 中文摘要：目前的焦點：2.26.0（裡面換成好幾組船員都能用的架構，加上 2.25.2 頭兩局找到的 53 項修正和「好彈留著」）全部合併在 dev-2.26，等最後的修正、文件、範圍檢查、發布，和作者的第一個晚上；還沒有人玩過。之後是 2.27.0（說話、船上生活、醫療、其他模組、換對的彈藥、速度、瘦身）。
 
 ## Current focus
 
-- **2.26.0** (2026-12-23): the same crew on a new inside. Nothing of it has run in a game.
-  - State (G56, G58): `Foundation/Crews` (`Crews.Now`, `Crews.NewRound`), `Class.CrewState.cs` with `CrewState` (`Mine`, a round) and
-    `SessionState` (`Lasting`, load to unload); a round's start is `Release`, `Reset`, the exchange, `Begin` (`Modules.NewRound`).
-  - Speed: `ItemScan.PrefabFilter`, `Storage.Look` (the gathering look, a spread job), `EntityPair`, the power scan and the spare parts.
-  - Out of play (G57): the self-check at the round's end, `<Board livecheck>`; `WarmUp`, `<RuntimeFixes warmup>`, and the small methods another
-    mod changed after it began, in `cwp_compat`.
-  - The meter: `Perf.Cost`, `[CWP 量測]` in the log file every 10 minutes and at the round's end, new fields after the old ones in RESULT.
-  - Tools: `inspect.ps1 crews` and `sim`, `tools/talk.py`, `evening.py`, `boats.py`.
-- **After it: 2.27.0**, the improved edition the owner asked for on 2026-12-23 (G60), then **2.28.0**, enemy crews and PvP. The plan and the
-  packages' specs of 2.27.0 are written, not yet in this repository.
+- **2.26.0** (2026-12-24): a new inside, and the repairs of 12-23. **Nothing of it has run in a game.**
+  - State (G56, G58): `Foundation/Crews` (`Crews.Now`, `Crews.NewRound`), `Class.CrewState.cs`; a round's start is `Release`, `Reset`, the exchange,
+    `Begin`. Reviewed after the conversion (12 findings, all fixed: docked is asked of the ship, nothing counts as uncovered before the first look,
+    leases leave the tables before their end is told, CWP134 follows delegates, lambdas and local functions).
+  - Speed and the self-check out of play (G57), the warm-up, the meter: measured offline only.
+  - The repairs, merged as packages: A board and ship (14), B guns and fight (16), C medicine (6), D stores (10), E broken bones and old
+    dressings (2), G help at the fabricator (5); beside them the good turret rounds (`<PreciousRounds>`). Each package was read again against the
+    logs and the decompiled game. Decisions G62 to G67.
+- **State of play after 12-23.** Two rounds of 2.25.2 (one player with ten bots, about 77 mods, Neurotrauma): 9 min at sea with
+  crawlers and a boarder, 23 min docked. Nobody died or went down, no exception, the audit clean. 36.4 and 38.1 ms per second (3.6 and 3.8 %; the goal is
+  under 1.5 %). Worst: eleven recipes picked, no part delivered; 38 of 72 of the game's own tidying runs in a fight; one crew member with broken
+  ribs for three evenings and "nothing wrong" at every ward round.
+- **After it: 2.27.0** (G60, G68), then 2.28.0, enemy crews and PvP. The packages' specs of 2.27.0 are written, not in this repository.
 
 ## Relevant files
 
-- `CHANGELOG.md` / `CHANGELOG.zh-TW.md` [2.26.0]: what a player notices, what to check first, what was not tested.
-- `docs/design/2.26-CREWS.md`: why, the two kinds of state, how a round starts, adding a field, what a second crew needs.
-- `docs/TESTING.md`, "What to look at in the first 2.26.0 round"; `tools/README.md`: the crews tool, the crew simulator, the talk meter.
-- `tools/crews/crews.txt` (whose a field is) and `rounds.txt` (what outlives a round, and why).
+- `CHANGELOG.md` / `CHANGELOG.zh-TW.md` [2.26.0]; older releases and the 2.22 roll-up are in `docs/history/` (G69).
+- `docs/TESTING.md`, "What to look at in the first 2.26.0 round": the fifteen that matter most, then the figures.
+- `docs/design/2.26-CREWS.md`; `tools/crews/crews.txt` (whose a field is) and `rounds.txt` (what outlives a round, and why).
 
 ## Open questions
 
-- [ ] The first 2.26.0 evening: no red `Crews.…` line at the load; no freeze at second 60; `lc_fail=0` in RESULT; the second round as normal as
-  the first; what `[CWP 量測]` says CWP costs per second (12-22: 25 to 35 ms; the goal is under 15); `start_max` with and without `warmup`.
-- [ ] The first 2.25.2 session (began on 12-23): its log decides whether something of 2.25.2 has to be mended before 2.27.0.
+- [ ] The first 2.26.0 evening: the fifteen rows of TESTING; above all the fabricator, a gun in under 5 s, no tidying in a fight, the second round.
+- [ ] What 2.26.0 costs per second in play (offline figures say only that the work is less), and what a solve is made of (`[CWP 量測]`).
+- [ ] For the owner: may the crew refill or recycle empties a player put away; may it ask its questions at any friendly outpost; somebody at the inner door
+  when an outer hatch has a hole; the 48 kept switches (proposal: all go in 2.27.0); the reactor's warden (proposal: a simpler rule).
+- [ ] Built against the word of the notes, on purpose: a player's own old bandage is cut too, and he is told (`Rounds.Dressings`, one line to change).
+- [ ] Known, for 2.27.0: foam grenades hardly ever thrown since 2.22.8, no outside weld in calm since 2.22.9, three settings of the outpost's restock
+  without effect.
 - [ ] Three values kept over a round "for now" (`rounds.txt`: `smokeQuietUntil`, `gatherCursor`, `devicesSaid`).
-- [ ] The 48 kept restore switches (D-10.1): still undecided.
-- [ ] Never played: several players at once, single player, a dedicated server, a recall at an outpost, a clinic, an operation in an
-  arrest, a station under attack.
+- [ ] Never played: a downed player carried to a bed, the help for a player at a gun or a patient, an enemy submarine's fire, several players at once,
+  single player, a dedicated server, a recall at an
+  outpost, a clinic, an operation in an arrest, a station under attack.
 
 ## Branches
 
-- `dev-2.26`: the tool, speed, the simulator, the meter and the warm-up are merged there (37521bc5).
-- `w2260-conv` (from it): the conversion, the new round, ARCHITECTURE, CONTRIBUTING, TESTING, AGENTS, bylaw architecture Article 9. It has the
-  `CREWS` files; `w2260-docs` (from the same commit): everything else that is text. Both change the verification bylaw (two languages), in
-  different lines: its `tools/crews/` row is `w2260-conv`'s.
+- `dev-2.26` (5032dde4): everything of 2.26.0 merged. Last repairs to the code are made there.
+- `w2260-docs2` (from it): changelog and history, README, ROADMAP, TESTING, COMPATIBILITY's patch count, design page, Workshop texts, memory bank.
 - `main` / `release-X`: released versions; tags `vX` from `v2.22.6`, the newest is `v2.25.2`.
 
 ## Next action
 
-- Merge `w2260-conv` and `w2260-docs` into `dev-2.26`; read the numbers of `inspect.ps1 crews rounds` once more against the changelog (3,014
-  values, 225 objects, 3,028 fields).
-- The range gate from `v2.25.2`, push, tag `v2.26.0`, GitHub Release, install with the game closed. The owner uploads: the title typed in the
-  game is exactly `Crew Work Priorities`; replace the gallery cards.
-- Read the 2.25.2 session's log, then the owner's first 2.26.0 evening.
+- Merge `w2260-docs2`; in ARCHITECTURE the patch and module counts (101 patches on 98 methods, 127 modules on a server) and the link to the design page.
+- After the last merge: `inspect.ps1 update`, `docs`, `texts`; the counts in README, changelog and TESTING once more against the generated files.
+- The range gate from `v2.25.2`, push, tag `v2.26.0`, GitHub Release, install with the game closed. The owner uploads
+  (`workshop/README.md`, "What to upload for 2.26.0").
+- The owner's first evening, two rounds in a row; read the log against TESTING.
 
 ## Context
 
 - Docs and `check-all.ps1` name game 1.15.40.0 and LuaCs 1.0.125; the game installed here is 1.15.41 since 2026-12-23 (Ref R260). After any
   game or LuaCs update: `publicize.ps1`, then the manual full run `check-all.ps1`, because an update can make the installed CWP fail
   to compile and the whole mod is then off.
-- An offline run of CWP's code never writes into the owner's folder (systemPatterns): on 12-23 ten made-up log files pushed the log of 12-22
-  out of `ModConfigs/CrewWorkPriorities/logs`; they are removed, and two logs of that evening came back from a copy.
+- An offline run of CWP's code never writes into the owner's folder (G59, systemPatterns).
+- A speed figure of a played round counts only when nothing else runs on the PC: builds ran during the second round of 12-23.
 - Releases are pushed and installed only with the game closed; the owner tests in play and reports back.
 
 ## Updated
 
-2026-12-23
+2026-12-24
