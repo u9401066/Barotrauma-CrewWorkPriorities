@@ -120,7 +120,8 @@ namespace CrewWorkPriorities
             private static void Offer(Character c, Reading r, int hands, bool fetch, string stay, double now)
             {
                 covers.TryGetValue(c.ID, out var cover);
-                bool over = !r.Need && cover?.Episode != null && cover.Episode.Over;
+                // Something else is near, though he copes with it: held as before, and nobody says that it is over.
+                bool over = !r.Need && r.Threats == 0 && cover?.Episode != null && cover.Episode.Over;
                 bool hold = cover?.Episode != null && HeldFor(c) && !over && now - cover.Episode.LastNeed < HoldNeed;
                 if (!r.Need && !hold)
                 {
@@ -150,7 +151,9 @@ namespace CrewWorkPriorities
                     voice ??= bot;
                 }
                 if (voice == null) { return; }
-                Speech.Say(voice, Talk.Report, Topic.Escort, Lines.Get("water.off", "[charge]，危險過了，我們先不出去。", ("charge", Who(c))), $"cwpwateroff{c.ID}", 30f, crew: true, fresh: true);
+                bool said = Speech.Say(voice, Talk.Report, Topic.Escort, Lines.Get("water.off", "[charge]，危險過了，我們先不出去。", ("charge", Who(c))), $"cwpwateroff{c.ID}", 30f, crew: true, fresh: true);
+                // He was told that nobody comes: when somebody does come after all, he hears that too, however soon.
+                if (said) { Speech.Forget($"cwpreinforce{c.ID}"); }
             }
 
             /// <summary>
