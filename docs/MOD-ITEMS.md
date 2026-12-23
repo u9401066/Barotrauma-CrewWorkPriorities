@@ -400,7 +400,7 @@ wrong ids in `medical.xml` (`cwp_medical`); items aboard that irradiate from ins
   each; a turret without a linked controller is not manned. Re-scanned every 10 s.
 - **Beds for surgery** (Neurotrauma only): an item whose `OnNotContained` or `Always` effect on `NearbyCharacters`
   gives the `<Station state>` of `medical.xml` is a bed, whatever its name, with that effect's range, in the same room.
-- **Lockers:** section 6. **Exits:** doors and hatches to the sea, undocked docking ports, open shafts.
+- **Lockers:** section 6. **Exits:** doors and hatches to the sea with a button, open shafts (not a docking port's hatch: only docking opens it).
 - **Docked subs** of the same team that aren't outposts count as part of the crew's sub.
 - **Outposts** never count as the crew's sub. At the crew's own Home & Harbor station (`<Home>`, `<Refuel>`; 2.20.5's
   `<HomePort>` is still read), every machine tagged `refuelableitem` whose fuel slot lets bots refill it (oxygen

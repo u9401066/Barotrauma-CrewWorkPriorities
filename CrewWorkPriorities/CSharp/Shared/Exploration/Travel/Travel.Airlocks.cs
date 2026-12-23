@@ -35,7 +35,11 @@ namespace CrewWorkPriorities
             {
                 var door = gap.ConnectedDoor;
                 if (door == null || door.IsBroken) { continue; }
-                if (!gap.IsRoomToRoom) { outer ??= door; }
+                if (!gap.IsRoomToRoom)
+                {
+                    // Two doors to the sea: the one that is open or has a button, not the hatch of a docking port beside it.
+                    if (!door.Impassable && (outer == null || AIObjectiveLeaveSub.SeaDoorRank(door, bot) < AIObjectiveLeaveSub.SeaDoorRank(outer, bot))) { outer = door; }
+                }
                 else if (!door.HasIntegratedButtons && DoorControl.FindButton(door, bot, room) == null)
                 {
                     inner = true;

@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
         /// Not vanilla's Hull.IsAirlock: it is set for every room once any airlock-tagged item is somewhere else.
         /// </summary>
         internal static bool Settled(Hull hull) =>
-            OutsideRescue.Livable(hull) && !hull.IsWetRoom && hull.WaterPercentage < 10f && !Escort.IsExit(hull);
+            OutsideRescue.Livable(hull) && !hull.IsWetRoom && hull.WaterPercentage < 10f && !Escort.BySea(hull);
 
         /// <summary>Inside, in a proper room (or inside long enough with none to be had, or the settle step switched off).</summary>
         private bool Done()
@@ -146,7 +146,7 @@ namespace CrewWorkPriorities
             foreach (var hull in Hull.HullList)
             {
                 if (hull.Removed || !HomeScope.IsHome(hull.Submarine) || bad.Contains(hull) || hull.FireSources.Count > 0) { continue; }
-                float score = RoomScore(Vector2.Distance(hull.WorldPosition, character.WorldPosition), Escort.IsExit(hull), !WorldState.IsCrewSub(hull.Submarine));
+                float score = RoomScore(Vector2.Distance(hull.WorldPosition, character.WorldPosition), AIObjectiveLeaveSub.WayThrough(hull, character), !WorldState.IsCrewSub(hull.Submarine));
                 if (score < bestScore)
                 {
                     best = hull;

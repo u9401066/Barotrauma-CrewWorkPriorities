@@ -212,7 +212,7 @@ the same way:
   sub; a player's `!cabinet weapons` at the open cabinet or `cwp_storage home` changes it), and one plain cabinet by the workshop is the empties bin (`<Empties bin>`).
 - **Turrets** are scanned with their periscopes or controllers, loaders and firing arcs (re-scanned every 10 s); the
   watch and battle stations use whatever the sub has.
-- **Ways out**: doors and hatches to the sea, docking ports that aren't docked, moonpools and open shafts.
+- **Ways out**: doors and hatches to the sea that have a button (also one that works the airlock's other door), moonpools and open shafts. Not the hatch of a docking port: only docking opens it.
 - Reactors, pumps, oxygen generators and suit lockers are found by their components, not by names.
 - Submarines docked to yours on the same team (shuttles, drones) count as part of the crew's sub for storage and
   turrets.

@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
             foreach (var hull in Hull.HullList)
             {
                 if (hull.Removed || !WorldState.IsCrewSub(hull.Submarine) || (also != null && !also(hull))) { continue; }
-                float d = Vector2.DistanceSquared(hull.WorldPosition, from) + (Escort.IsExit(hull) && DoorControl.CanOpen(AIObjectiveLeaveSub.SeaGap(hull)?.ConnectedDoor, bot) ? 0f : 4000f * 4000f);
+                float d = Vector2.DistanceSquared(hull.WorldPosition, from) + (AIObjectiveLeaveSub.WayThrough(hull, bot) ? 0f : 4000f * 4000f);
                 if (d < bestDistance)
                 {
                     best = hull;

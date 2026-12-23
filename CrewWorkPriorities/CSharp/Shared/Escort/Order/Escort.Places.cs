@@ -48,11 +48,18 @@ namespace CrewWorkPriorities
             !inRoom || !(crewSub || ownStation || (friendlyOutpost && !outposts));
 
         /// <summary>
-        /// A way out of the sub, whatever the design: a room named an airlock (inner and outer door), one with a door or
-        /// hatch to the sea (top hatch, side hatch, an undocked docking port), or a permanent opening with no door at all
-        /// (a moonpool, an open shaft).
+        /// A way out of the sub that somebody can take, whatever the design: a room with a door or hatch to the sea (top hatch, side hatch) that
+        /// opens by hand or stands open, or with a permanent opening and no door at all (a moonpool, an open shaft). A room named an airlock with
+        /// nothing but a docking port's hatch is none (2.26.1); with no sea door known (docked) its name counts. Whether one bot can take it:
+        /// <see cref="AIObjectiveLeaveSub.WayThrough"/>; whether the sea is behind one of its doors, whoever opens it: <see cref="BySea"/>.
         /// </summary>
-        internal static bool IsExit(Hull hull) => hull != null && (IsAirlockRoom(hull) || HasSeaDoor(hull) || HasSeaOpening(hull));
+        internal static bool IsExit(Hull hull) => hull != null && (HasSeaDoor(hull) || HasSeaOpening(hull) || (IsAirlockRoom(hull) && !AtSeaDoor(hull)));
+
+        /// <summary>
+        /// A room between the sub and the sea: an airlock by name, one with any door or hatch to the sea (a docking port's too), or an opening. Its
+        /// inner doors are kept shut, nothing is put down there, and water in it is no flood.
+        /// </summary>
+        internal static bool BySea(Hull hull) => hull != null && (IsAirlockRoom(hull) || AtSeaDoor(hull) || HasSeaOpening(hull));
 
         /// <summary>
         /// The charge is on the way out: in an airlock, or suited up next to a door or opening to the sea. A hatch room
@@ -65,7 +72,9 @@ namespace CrewWorkPriorities
 
         /// <summary>A door or hatch to the sea that somebody can open, or that is open (not a docking port's hatch: <see cref="DoorControl.HandWorked"/>).</summary>
         private static bool HasSeaDoor(Hull hull) =>
-            hull.ConnectedGaps.Any(g => !g.IsRoomToRoom && g.ConnectedDoor is Door door && (door.IsOpen || door.IsBroken || DoorControl.HandWorked(door)));
+            hull.ConnectedGaps.Any(g => !g.IsRoomToRoom && g.ConnectedDoor is Door door && (door.CanBeTraversed || DoorControl.HandWorked(door)));
+
+        private static bool AtSeaDoor(Hull hull) => hull.ConnectedGaps.Any(g => !g.IsRoomToRoom && g.ConnectedDoor != null);
 
         /// <summary>A gap to the sea placed in the editor (not a hole in a wall), big enough to swim through and open.</summary>
         private static bool HasSeaOpening(Hull hull) =>

@@ -18,14 +18,14 @@ namespace CrewWorkPriorities
         {
             if (door?.LinkedGap is not Gap gap || !gap.IsRoomToRoom) { return false; }
             var hulls = gap.linkedTo.OfType<Hull>().ToList();
-            return hulls.Count == 2 && Escort.IsExit(hulls[0]) != Escort.IsExit(hulls[1]);
+            return hulls.Count == 2 && Escort.BySea(hulls[0]) != Escort.BySea(hulls[1]);
         }
 
         /// <summary>A docking port in use: people walk through it, and the port works the door itself.</summary>
         private static bool IsDocked(Door door) => DockingPort.List.Any(p => p != null && p.Docked && (p.Door == door ||
             (p.Item.Submarine == door.Item.Submarine && Vector2.DistanceSquared(p.Item.WorldPosition, door.Item.WorldPosition) < 300f * 300f)));
 
-        private static Hull Inside(Door door) => door.LinkedGap?.linkedTo.OfType<Hull>().OrderBy(h => Escort.IsExit(h) ? 1 : 0).FirstOrDefault();
+        private static Hull Inside(Door door) => door.LinkedGap?.linkedTo.OfType<Hull>().OrderBy(h => Escort.BySea(h) ? 1 : 0).FirstOrDefault();
 
         internal static string Label(Door door) => $"{Storage.HullName(Inside(door) ?? door.Item.CurrentHull)}的{door.Item.Name}#{door.Item.ID}";
 
@@ -124,7 +124,7 @@ namespace CrewWorkPriorities
             bool threat = Character.CharacterList.Any(c => HomeScope.HostileHere(c) && !c.IsIncapacitated && c.Enabled && c.CurrentHull == null &&
                 Vector2.DistanceSquared(c.WorldPosition, at) < ThreatRange * ThreatRange);
             var room = Inside(door);
-            urgent = threat || (room != null && !room.IsWetRoom && !Escort.IsExit(room));
+            urgent = threat || (room != null && !room.IsWetRoom && !Escort.BySea(room));
             if (outside == null) { return null; }
             if (SealedFlooded(room)) { return $"過渡艙淹滿、內門關著，派人進去會讓水灌進來，等 {outside.Name} 回來再關"; }
             // They may be on their way back to this one; with a hostile about only whoever is right there counts.

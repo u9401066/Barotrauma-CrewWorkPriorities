@@ -1,4 +1,5 @@
 using Barotrauma;
+using Barotrauma.Items.Components;
 using FarseerPhysics;
 using Microsoft.Xna.Framework;
 using System;
@@ -11,12 +12,35 @@ namespace CrewWorkPriorities
     internal sealed partial class AIObjectiveLeaveSub
     {
         /// <summary>
-        /// The sea door, hatch or opening of a way out (a broken door is an open one). Out of a wreck or a ruin a hole in
-        /// the wall big enough to swim through counts too.
+        /// The sea door, hatch or opening of a way out (a broken door is an open one). Of several doors one that is open, then one that can be
+        /// opened (by <paramref name="bot"/>; none given: by anybody): the Dugong's only airlock has a docking hatch nobody can open beside its
+        /// door, and the first one found shut everybody in. Out of a wreck or a ruin a hole in the wall big enough to swim through counts too.
         /// </summary>
-        internal static Gap SeaGap(Hull hull, bool holes = false) =>
-            hull.ConnectedGaps.FirstOrDefault(g => !g.IsRoomToRoom && g.ConnectedDoor != null) ??
-            hull.ConnectedGaps.FirstOrDefault(g => !g.IsRoomToRoom && g.ConnectedDoor == null && (holes || g.ConnectedWall == null) && g.Open > 0.5f && g.Size >= 50f && Passable(g));
+        internal static Gap SeaGap(Hull hull, bool holes = false, Character bot = null)
+        {
+            Gap best = null;
+            int bestRank = int.MaxValue;
+            foreach (var g in hull.ConnectedGaps)
+            {
+                if (g.IsRoomToRoom || g.ConnectedDoor is not Door door || door.Impassable) { continue; }
+                int rank = SeaDoorRank(door, bot);
+                if (rank >= bestRank) { continue; }
+                best = g;
+                bestRank = rank;
+            }
+            if (bestRank < Shut) { return best; }
+            return hull.ConnectedGaps.FirstOrDefault(g => !g.IsRoomToRoom && g.ConnectedDoor == null && (holes || g.ConnectedWall == null) && g.Open > 0.5f && g.Size >= 50f && Passable(g)) ?? best;
+        }
+
+        /// <summary>The rank of a sea door that can't be opened (<see cref="SeaDoorRank"/>).</summary>
+        private const int Shut = 2;
+
+        /// <summary>How good a door to the sea is as a way: 0 open or broken, 1 it can be opened (by the bot; none given: by anybody), <see cref="Shut"/> not.</summary>
+        internal static int SeaDoorRank(Door door, Character bot) =>
+            door.CanBeTraversed ? 0 : (bot == null ? DoorControl.HandWorked(door) : DoorControl.CanOpen(door, bot)) ? 1 : Shut;
+
+        /// <summary>A way out or in that this bot can take: an exit, and its sea door is open or the bot can open it. The one test for every way out of home and back.</summary>
+        internal static bool WayThrough(Hull hull, Character bot) => Escort.IsExit(hull) && DoorControl.CanOpen(SeaGap(hull, bot: bot)?.ConnectedDoor, bot);
 
         /// <summary>Nothing solid across the opening (a ruin's openings can have a wall right behind them).</summary>
         private static bool Passable(Gap gap)
@@ -64,7 +88,7 @@ namespace CrewWorkPriorities
                 bool home = hull.Submarine == sub || (HomeScope.IsHome(hull.Submarine) && HomeScope.IsHome(sub));
                 if (!ExitAllowed(ours, Escort.IsExit(hull), home, hull.Submarine == sub)) { continue; }
                 if (ai != null && ai.UnreachableHulls.Contains(hull)) { continue; }
-                var gap = SeaGap(hull, holes: !ours);
+                var gap = SeaGap(hull, holes: !ours, bot: character);
                 if (gap == null) { continue; }
                 // Known from here: no need to walk there first and find it can't be opened.
                 if (ours && !DoorControl.CanOpen(gap.ConnectedDoor, character)) { continue; }

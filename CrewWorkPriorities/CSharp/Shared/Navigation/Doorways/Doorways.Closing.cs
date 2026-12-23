@@ -95,7 +95,8 @@ namespace CrewWorkPriorities
                 {
                     if (d?.Item == null || d.Item.Removed || !d.IsHorizontal || !d.IsClosed || d.IsBroken || d.IsStuck || d.IsJammed) { continue; }
                     Vector2 off = bot.WorldPosition - d.Item.WorldPosition;
-                    if (Math.Abs(off.Y) < CaughtHalf && Math.Abs(off.X) < AcrossHalf) { hatch = d; break; }
+                    // A docking port's hatch holds nobody: whoever hangs under it is outside, and opening it lets the sea in (2.26.1).
+                    if (Math.Abs(off.Y) < CaughtHalf && Math.Abs(off.X) < AcrossHalf && !(IsWayOut(d) && !DoorControl.HandWorked(d))) { hatch = d; break; }
                 }
             }
             if (hatch == null || (bot.AnimController.Collider?.LinearVelocity.Length() ?? 0f) > CaughtSpeed)
@@ -113,7 +114,8 @@ namespace CrewWorkPriorities
             caught[bot] = (hatch, state.Since, now + PressInterval);
             var button = Buttons(hatch).Where(b => !b.Removed && CanPress(bot, b)).OrderBy(b => Vector2.DistanceSquared(b.WorldPosition, bot.WorldPosition)).FirstOrDefault();
             if (button != null && !bot.LockHands) { DoorGate.Press(button, bot, DoorWriter.Reflex); }
-            else if (now - state.Since >= CaughtForce) { DoorGate.Set(hatch, true, DoorWriter.Reflex, "夾在艙口"); }
+            // Never a hatch to the sea from the water: the room behind it may be dry.
+            else if (now - state.Since >= CaughtForce && !(IsWayOut(hatch) && bot.CurrentHull == null)) { DoorGate.Set(hatch, true, DoorWriter.Reflex, "夾在艙口"); }
             else { return; }
             wedged++;
             Log.Line($"[CWP 艙門] {bot.Name} 被 {Label(hatch)} 夾住 → {(button != null ? $"按 {button.Name}#{button.ID} 打開" : "碰不到按鈕，直接打開")}脫身", Color.Orange);
@@ -174,7 +176,7 @@ namespace CrewWorkPriorities
         /// water through.
         /// </summary>
         private static bool SealedFlooded(Hull room) =>
-            room != null && Escort.IsExit(room) && room.WaterPercentage > 40f &&
+            room != null && Escort.BySea(room) && room.WaterPercentage > 40f &&
             room.ConnectedGaps.Where(g => g.IsRoomToRoom).All(g => g.ConnectedDoor is Door d ? d.IsClosed && !d.IsBroken : g.Open < 0.1f);
     }
 }

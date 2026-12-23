@@ -156,7 +156,7 @@ namespace CrewWorkPriorities
             final = true;
             if (door?.Item == null || door.Item.Removed) { return "門不見了"; }
             if (door.IsBroken || door.IsJammed || door.IsStuck) { return "門壞了/卡住"; }
-            if (!TwoRooms(door, out var a, out var b) || !ShipFacts.HomeDoor(door) || a.IsWetRoom || b.IsWetRoom || Escort.IsExit(a) || Escort.IsExit(b)) { return "通往船外"; }
+            if (!TwoRooms(door, out var a, out var b) || !ShipFacts.HomeDoor(door) || a.IsWetRoom || b.IsWetRoom || Escort.BySea(a) || Escort.BySea(b)) { return "通往船外"; }
             if (PlayerWorked(door, shutAt, now)) { return "玩家動過"; }
             final = false;
             if (door.IsOpen) { return "已經開著"; }

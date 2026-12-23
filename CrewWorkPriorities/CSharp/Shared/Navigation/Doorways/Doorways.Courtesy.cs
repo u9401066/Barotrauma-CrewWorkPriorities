@@ -47,11 +47,12 @@ namespace CrewWorkPriorities
         /// <summary>
         /// A door whose state changes the crew's routes: stuck or jammed, or one a crew bot can't open when closed (vanilla's
         /// IndoorsSteeringManager.CanAccessDoor, as the path's GetSingleNodePenalty asks; APPROX: without the button side). An
-        /// opened door is judged by its last closed state (unknown: restricts).
+        /// opened door is judged by its last closed state (unknown: restricts). A sea hatch nobody can open always does: vanilla passes it, the
+        /// path's cost doesn't (<see cref="DoorControl.NodePenaltyPostfix"/>).
         /// </summary>
         private static bool Restricts(Door door)
         {
-            if (door.IsStuck || door.IsJammed) { return true; }
+            if (door.IsStuck || door.IsJammed || (IsWayOut(door) && !DoorControl.HandWorked(door))) { return true; }
             if (door.IsOpen) { return !(openable.TryGetValue(door, out bool was) && was); }
             bool can = CrewCanOpen(door);
             openable[door] = can;

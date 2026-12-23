@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
 
             if (FireFighting.Active) { stop.Add("船上有火"); }
             if (DamageControl.Breaches > 0) { stop.Add($"船殼破洞 {DamageControl.Breaches} 個"); }
-            var flooded = Hull.HullList.Where(h => !h.Removed && WorldState.IsCrewSub(h.Submarine) && !h.IsWetRoom && !Escort.IsExit(h) && h.WaterPercentage > FloodedPercent)
+            var flooded = Hull.HullList.Where(h => !h.Removed && WorldState.IsCrewSub(h.Submarine) && !h.IsWetRoom && !Escort.BySea(h) && h.WaterPercentage > FloodedPercent)
                 .Select(Storage.HullName).Distinct().ToList();
             if (flooded.Count > 0) { stop.Add($"淹水：{string.Join("、", flooded.Take(4))}"); }
             yield return 0;
