@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
         /// <summary>A gun offer lives this long without a republish (two updates).</summary>
         private const float OfferTtl = 4f;
         /// <summary>What the watch is worth while nothing is known out there (a lookout, below any real work).</summary>
-        private const float QuietWatchValue = 5f;
+        private const float QuietWatchValue = LeaseRules.QuietWatch;
         /// <summary>Drafting a bot that holds a Station lease (the helm) costs this many seconds.</summary>
         private const float StationLeaseSeconds = 15f;
 

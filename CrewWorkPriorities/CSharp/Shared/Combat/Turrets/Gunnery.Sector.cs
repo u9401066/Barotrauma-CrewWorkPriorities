@@ -147,9 +147,18 @@ namespace CrewWorkPriorities
             }
             var target = Covering(watcher, now, GunOf(mateWatch));
             if (target == null || Walk(bot, target) + Settings.SwitchCost >= Walk(watcher, target)) { return false; }
+            // 2.26.0: the board first, then the task and the sentence, as for the second gunner (StartMate).
+            var lease = AskNextWatch(bot, target, null, now, out string refusal);
+            if (lease == null && refusal != null)
+            {
+                Journal.Note(Journal.Handover, $"值班：{bot.Name} 沒接（{refusal}），{watcher.Name} 繼續值班");
+                return false;
+            }
             var old = watcher;
             var gun = HandOver(bot, prefab, now, keepSeat: true, to: target);
-            if (gun == null) { return false; }
+            if (gun == null) { Drop(ref lease, LeaseEnd.Released, "到不了砲塔"); return false; }
+            incomingLease = lease;
+            BindTo(lease, incomingWatch);
             Log($"[CWP 射界] 值班交接：敵蹤（{LeadText(mainSub)}）→ {bot.Name}（武器 {best:0}）去 {gun.Name}，" +
                 $"{old.Name}（武器 {mine:0}）在 {own?.Name ?? "砲塔"} 等他坐好再下來", Color.LightBlue);
             Speech.Say(bot, Talk.Report, Topic.Gunnery, $"有敵蹤，我去{gun.Name}！", "cwpwatchcontact", 30f, fresh: true);

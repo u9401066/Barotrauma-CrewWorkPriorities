@@ -199,13 +199,22 @@ namespace CrewWorkPriorities
             {
                 case Seat_Lost: CancelIncoming($"{incoming.Name} 的租約結束，{watcher?.Name} 繼續值班"); break;
                 case Seat_Ask:
-                    var lease = Ask(WorkKind.Watch, incoming, WatchOffer(incomingGun, 1), WatchNeed, $"接班：{incomingGun?.Name ?? "砲塔"}", incomingWatch, draft: false, out string why);
+                    var lease = AskNextWatch(incoming, incomingGun, incomingWatch, now, out string why);
                     if (lease != null) { incomingLease = lease; break; }
                     if (why == null) { break; }
-                    watchRefused[incoming] = now + WatchRefuseHold;
                     CancelIncoming($"{incoming.Name} 沒接（{why}），{watcher?.Name} 繼續值班");
                     break;
             }
+        }
+
+        /// <summary>Asks for the next watcher's lease of a handover (bound to its task when it has one). Refused (<paramref name="why"/> set): the bot isn't picked again for a while.</summary>
+        private static BoardLease AskNextWatch(Character bot, Gun gun, AIObjective objective, double now, out string why)
+        {
+            var offer = WatchOffer(gun, 1);
+            Publish(offer);
+            var lease = Ask(WorkKind.Watch, bot, offer, WatchNeed, $"接班：{gun?.Name ?? "砲塔"}", objective, draft: false, out why);
+            if (lease == null && why != null) { watchRefused[bot] = now + WatchRefuseHold; }
+            return lease;
         }
 
         /// <summary>

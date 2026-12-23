@@ -232,14 +232,20 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The current lease's minimum tenure keeps its bot from this offer. Never from an emergency or a floor
-        /// (<see cref="SkipsTenure"/>), and since 2.26.0 not from a gun while the lease is a chore of the board (a job of class
+        /// (<see cref="SkipsTenure"/>), and since 2.26.0 not from a gun, or from the watch with something known out there
+        /// (<see cref="QuietWatch"/>), while the lease is a chore of the board (a job of class
         /// Support or lower: tidying, fetching a pistol, loading a rack): on 12-23 the best gunner sat out 15 s over a uniform
         /// while crawlers came in. The worth is still compared, and care, life and ship work keep their tenure.
         /// </summary>
         public static bool TenureHolds(in WorkOffer offer, in LeaseRow current, double now) =>
             !SkipsTenure(offer)
-            && !(offer.Key.Kind == WorkKind.Gun && current.Key.Kind == WorkKind.Job && current.Class >= WorkClass.Support)
+            && !(AtTheGuns(offer) && current.Key.Kind == WorkKind.Job && current.Class >= WorkClass.Support)
             && now - current.GrantedAt < MinTenure(current.Class);
+
+        /// <summary>What a watch is worth while nothing is known out there (its publisher raises it on a contact): a change of shift waits for a chore.</summary>
+        public const float QuietWatch = 5f;
+
+        private static bool AtTheGuns(in WorkOffer offer) => offer.Key.Kind == WorkKind.Gun || (offer.Key.Kind == WorkKind.Watch && offer.Value > QuietWatch);
 
         /// <summary>
         /// A bot kept back on standby (a reserve) is taken off it for Life and Ship work, for work a player waits on
