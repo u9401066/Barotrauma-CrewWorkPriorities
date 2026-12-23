@@ -139,7 +139,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The chart on this sub: the rooms a plain traveller can't reach from the first room, by name (the chart's Dijkstra
         /// against a plain search over the same portals, two paths); 20 room pairs: no walk shorter than the straight
-        /// line, finite exactly when the search reaches it, the same both ways when neither room is deadly.
+        /// line, finite exactly when the search reaches it, the same both ways when neither room is deadly (2.26.0: asked only of a
+        /// chart without a one-way door; with one, the way back may rightly be another or none).
         /// </summary>
         private static void DomainChartChecks(HullGraph graph)
         {
@@ -154,6 +155,7 @@ namespace CrewWorkPriorities
                 if (chart != search) { issues.Add($"{DomainRoom(r.Id)}：海圖說{(chart ? "走得到" : "走不到")}，逐間搜尋說{(search ? "走得到" : "走不到")}"); }
             }
             int pairs = 0;
+            bool oneWay = graph.Portals.Any(g => g.Passable && g.OpenAB != g.OpenBA);
             for (int k = 0; pairs < 20 && k < rooms.Length * 4; k++)
             {
                 var p = rooms[k % rooms.Length];
@@ -165,7 +167,7 @@ namespace CrewWorkPriorities
                 bool reached = DomainReach(graph, p.Id).Contains(q.Id);
                 if (there < straight - 1e-3f) { issues.Add($"{DomainRoom(p.Id)} → {DomainRoom(q.Id)}：{there:0.0} 秒，比直線 {straight:0.0} 秒還短"); }
                 if (float.IsPositiveInfinity(there) == reached) { issues.Add($"{DomainRoom(p.Id)} → {DomainRoom(q.Id)}：海圖 {there:0.0} 秒，搜尋說{(reached ? "走得到" : "走不到")}"); }
-                if (!p.DeadlyPlain && !q.DeadlyPlain && !float.IsPositiveInfinity(there))
+                if (!oneWay && !p.DeadlyPlain && !q.DeadlyPlain && !float.IsPositiveInfinity(there))
                 {
                     float back = graph.Seconds(q.Id, q.X, q.Y, p.Id, p.X, p.Y, false);
                     if (Math.Abs(back - there) > 0.01f + 0.01f * there) { issues.Add($"{DomainRoom(p.Id)} ↔ {DomainRoom(q.Id)}：去 {there:0.0} 秒、回 {back:0.0} 秒"); }
@@ -176,7 +178,11 @@ namespace CrewWorkPriorities
             if (!liveRun) { Log($"海圖：房間 {rooms.Length}、通道 {graph.PortalCount}，走不到：{names}"); }
         }
 
-        /// <summary>Rooms a plain traveller reaches from a room: a breadth-first search over the passable portals, never through or into a deadly room.</summary>
+        /// <summary>
+        /// Rooms a plain traveller reaches from a room: a breadth-first search over the passable portals, never through or into a deadly
+        /// room, and (2.26.0) through a door only from the side it opens, but for the first room's own, which anyone may leave (the
+        /// chart's rule, HullGraph.Seconds). On 12-23 a station's armoury, locked from outside, was three red lines a check.
+        /// </summary>
         private static HashSet<int> DomainReach(HullGraph graph, int from)
         {
             var known = new Dictionary<int, RoomRow>();
@@ -193,7 +199,8 @@ namespace CrewWorkPriorities
                 {
                     if (!g.Passable || !known.ContainsKey(g.A) || !known.ContainsKey(g.B) || g.A == g.B) { continue; }
                     int next = g.A == at ? g.B : g.B == at ? g.A : 0;
-                    if (next == 0 || known[next].DeadlyPlain || !seen.Add(next)) { continue; }
+                    bool opens = at == from || (at == g.A ? g.OpenAB : g.OpenBA);
+                    if (next == 0 || !opens || known[next].DeadlyPlain || !seen.Add(next)) { continue; }
                     queue.Enqueue(next);
                 }
             }
