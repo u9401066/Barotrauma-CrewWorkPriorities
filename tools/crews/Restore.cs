@@ -16,7 +16,7 @@ namespace CwpCrews
     /// when it is made (the start command asks that).
     /// restore plain.dll out.dll on the old build only writes it with the same branch forms.
     /// </summary>
-    internal static class Restore
+    internal static partial class Restore
     {
         private sealed class Facade { public FieldDefinition Static; public bool Ref; }
 
@@ -74,6 +74,7 @@ namespace CwpCrews
                     foreach (var accessor in new[] { property.GetMethod, property.SetMethod }.Where(m => m != null)) { Mark(module, accessor); }
                 }
                 owner.NestedTypes.Remove(state);
+                Keep(state, owner);
             }
             foreach (var own in module.Types.Where(t => t.Name is "Crews" or "ModuleState").ToList()) { module.Types.Remove(own); }
             // Both builds with long branches only: their short forms depend on distances.
@@ -254,7 +255,7 @@ namespace CwpCrews
         }
 
         /// <summary>How much is on the stack before each instruction.</summary>
-        private static Dictionary<Instruction, int> Depths(MethodBody body)
+        internal static Dictionary<Instruction, int> Depths(MethodBody body)
         {
             var depth = new Dictionary<Instruction, int>();
             var open = new Stack<(Instruction, int)>();
@@ -281,7 +282,7 @@ namespace CwpCrews
             return depth;
         }
 
-        private static int Pops(Instruction i)
+        internal static int Pops(Instruction i)
         {
             if (i.OpCode == OpCodes.Dup) { return 1; }
             if (i.OpCode == OpCodes.Ret) { return 0; }
@@ -296,7 +297,7 @@ namespace CwpCrews
             }
         }
 
-        private static int Pushes(Instruction i)
+        internal static int Pushes(Instruction i)
         {
             if (i.OpCode == OpCodes.Dup) { return 2; }
             if (i.OpCode == OpCodes.Newobj) { return 1; }
@@ -347,33 +348,6 @@ namespace CwpCrews
                 Remove(il, body, mine);
                 Become(use, use.OpCode == OpCodes.Stfld ? OpCodes.Stsfld : use.OpCode == OpCodes.Ldflda ? OpCodes.Ldsflda : OpCodes.Ldsfld, direct[field.DeclaringType.FullName + "::" + field.Name]);
             }
-        }
-
-        /// <summary>ldarg.0; …; stfld x in CrewState's constructor becomes …; stsfld x in the class's static constructor.</summary>
-        private static void FirstValues(TypeDefinition state, Dictionary<string, FieldDefinition> direct)
-        {
-            var from = state.Methods.First(m => m.IsConstructor && !m.IsStatic).Body;
-            var end = from.Instructions.First(i => i.OpCode == OpCodes.Call && i.Operand is MethodReference { Name: ".ctor" } m && m.DeclaringType.Name == "ModuleState").Previous;
-            var owner = state.DeclaringType;
-            var first = from.Instructions.TakeWhile(i => i != end).ToList();
-            if (first.Count == 0) { return; }
-            var to = owner.Methods.FirstOrDefault(m => m.IsConstructor && m.IsStatic);
-            if (to == null)
-            {
-                to = new MethodDefinition(".cctor", MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName, owner.Module.TypeSystem.Void);
-                to.Body.Instructions.Add(Instruction.Create(OpCodes.Ret));
-                owner.Methods.Add(to);
-            }
-            // The start of each value: the "this" its store takes.
-            var depth = Depths(from);
-            foreach (var start in first.Where(i => i.OpCode == OpCodes.Ldarg_0 && depth[i] == 0).ToList()) { Remove(from.GetILProcessor(), from, start); first.Remove(start); }
-            foreach (var i in first)
-            {
-                if (i.OpCode == OpCodes.Stfld && i.Operand is FieldReference f && direct.TryGetValue(f.DeclaringType.FullName + "::" + f.Name, out var field)) { Become(i, OpCodes.Stsfld, field); }
-            }
-            foreach (var v in from.Variables) { to.Body.Variables.Add(v); }
-            int at = 0;
-            foreach (var i in first) { from.Instructions.Remove(i); to.Body.Instructions.Insert(at++, i); }
         }
 
         private static OpCode Long(OpCode o) => o.Code switch

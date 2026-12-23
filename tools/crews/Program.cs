@@ -13,6 +13,7 @@ namespace CwpCrews
         private static int Main(string[] args)
         {
             Console.OutputEncoding = new UTF8Encoding(false);
+            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
             switch (args.Length > 0 ? args[0] : "")
             {
                 case "check": return Check.Run(args[1..]);

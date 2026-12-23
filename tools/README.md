@@ -298,10 +298,13 @@ flowchart TD
   more, all of the settings window and the language choice (`App/Settings`): one player's own. `convert` and `prove` compare
   the compiled code of both builds, but the first values only of the server's.
 - **What the proof rests on.** `restore` turns every property access of the new build back into the static field and moves the
-  first values back; `inspect compare` and then `waits` (the same instructions but for where a value waits, a local or the
-  stack) must find no difference; `start` loads both builds beside the game's assemblies, on the .NET the game brings, and
-  compares every first value, and that a second crew shares no list or object with the first. The premise is one crew: then
-  `Crews.Now` is set once. What a second crew does is not shown by any of this.
+  first values back. `inspect compare` must then find no member gone, new or of another shape. The methods it calls changed are
+  judged by `waits`: the same instructions, and each given the same values, which are followed through locals and stack (a value
+  stored through a reference waits in a local where it waited on the stack); so another local read, another jump or another
+  lambda is a difference. The first values a constructor gives are compared field by field. `start` loads both builds beside the
+  game's assemblies, on the .NET the game brings, and compares the first value of every static field, moved or not; a second crew
+  may share no list or object with the first, but for empty arrays and the few named with their reason in `Start.cs`. The premise
+  is one crew: then `Crews.Now` is set once. What a second crew does is not shown by any of this.
 
 ## Installing and syncing
 
