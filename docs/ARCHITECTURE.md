@@ -398,7 +398,10 @@ place; it moves no existing decision.
   takes a need as work yet (2.22.2 and later); 2.22.0's behaviour changes still act through the existing paths.
 - **`ItemScan`** walks `Item.ItemList` at most once a second into buckets (pumps, oxygen generators, power containers,
   reactors, helms, junction boxes, doors), so a new per-second reader doesn't add a walk; the live check compares every
-  bucket with a direct count.
+  bucket with a direct count. 2.26.0: what the walk works out about an item (its buckets, whether it has a tag of its own) is
+  kept until the item's `TagsVersion` or its number of components changes, and a question about prefabs that is asked again and
+  again (a stock target, a loadout entry, a tag) is an `ItemScan.PrefabFilter`: each prefab is asked once a round, and a scan
+  reads only the prefabs that passed. Both are exact; only the ban list is asked at every scan.
 - **Device writes go through `Actuate`.** `Actuate.May(item)` is false while a human player used the device within
   `PlayerTouch.Window` (10 s); every write CWP makes to a device (the ascend, HelmWatch's hold) is recorded with
   `Actuate.Wrote` (who, why, whether it was said first) for the I5 monitor.

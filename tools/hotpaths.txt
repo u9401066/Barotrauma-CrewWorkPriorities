@@ -63,6 +63,9 @@ StockLedger.Count
 SalvageSites.Tick
 BoardJobs.Publish
 ItemScan.Candidates
+# 2.26.0 (E2): the item walk and the scans by a kept prefab filter.
+ItemScan.Walk
+ItemScan.OfPrefabs
 # 2.22.8 (C0, SPEC-2.22.8 §4.4, §11): the four 2.22.8 publishers (K1 FireTeam, K2 doors, K3 the reactor's owner and PowerFeed),
 # the door source trace on the SetState prefix path (K2) and the door gate's records (complete in C0).
 FireFighting.Publish

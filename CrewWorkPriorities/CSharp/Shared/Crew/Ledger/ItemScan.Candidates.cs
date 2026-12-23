@@ -18,7 +18,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// Clears <paramref name="into"/> and fills it with the items a scan has to look at: those of every prefab
-        /// <paramref name="prefabMay"/> passes, and every other item carrying a tag its prefab lacks. Returns the count.
+        /// <paramref name="prefabMay"/> passes, and every other item carrying a tag its prefab lacks. Returns the count. For a
+        /// question asked once in a while; one asked again and again is a <see cref="PrefabFilter"/> (2.26.0).
         /// </summary>
         internal static int Candidates(Func<ItemPrefab, bool> prefabMay, List<Item> into)
         {
@@ -27,13 +28,12 @@ namespace CrewWorkPriorities
             if (prefabMay == null) { return 0; }
             if (Fresh())
             {
-                foreach (var pair in front.ByPrefab)
+                foreach (var shelf in front.Shelves)
                 {
-                    var list = pair.Value;
-                    if (list.Count == 0 || !prefabMay(list[0].Prefab)) { continue; }
-                    for (int i = 0; i < list.Count; i++)
+                    if (shelf.Items.Count == 0 || !prefabMay(shelf.Prefab)) { continue; }
+                    foreach (var item in shelf.Items)
                     {
-                        if (!list[i].Removed) { into.Add(list[i]); }
+                        if (!item.Removed) { into.Add(item); }
                     }
                 }
                 foreach (var item in front.ExtraTagged)
@@ -60,44 +60,38 @@ namespace CrewWorkPriorities
             if (into == null) { return 0; }
             into.Clear();
             if (entry == null) { return 0; }
-            if (Fresh())
+            // A settings load makes new entries: the old ones' filters go.
+            if (entriesOf != Config.Version)
             {
-                foreach (var pair in front.ByPrefab)
-                {
-                    var list = pair.Value;
-                    if (list.Count == 0 || !EntryOrFill(entry, fill, list[0].Prefab)) { continue; }
-                    for (int i = 0; i < list.Count; i++)
-                    {
-                        if (!list[i].Removed) { into.Add(list[i]); }
-                    }
-                }
-                foreach (var item in front.ExtraTagged)
-                {
-                    if (!item.Removed && !EntryOrFill(entry, fill, item.Prefab)) { into.Add(item); }
-                }
-                return into.Count;
+                entriesOf = Config.Version;
+                entryFilters.Clear();
+                fillFilters.Clear();
             }
-            foreach (var item in World)
+            var filters = fill ? fillFilters : entryFilters;
+            if (!filters.TryGetValue(entry, out var filter))
             {
-                if (item == null || item.Removed || item.Prefab == null) { continue; }
-                if (EntryOrFill(entry, fill, item.Prefab) || OwnTag(item)) { into.Add(item); }
+                filters[entry] = filter = new PrefabFilter(fill ? p => FillMay(entry, p) : p => EntryMay(entry, p), noBanned: !fill);
             }
-            return into.Count;
+            return Candidates(filter, into);
         }
 
-        /// <summary>The prefab could be the entry's (or, with <paramref name="fill"/>, one of its fills): ItemIndex's EntryMay and FillMay.</summary>
-        private static bool EntryOrFill(GearEntry entry, bool fill, ItemPrefab prefab)
+        /// <summary>The loadout entries' filters (what they list, what fills them), and the settings version they are of.</summary>
+        private static readonly Dictionary<GearEntry, PrefabFilter> entryFilters = new Dictionary<GearEntry, PrefabFilter>(), fillFilters = new Dictionary<GearEntry, PrefabFilter>();
+        private static int entriesOf = -1;
+
+        /// <summary>The prefab could be one of the entry's fills.</summary>
+        private static bool FillMay(GearEntry entry, ItemPrefab prefab)
         {
-            if (prefab == null) { return false; }
-            if (fill)
+            foreach (var id in entry.Fill)
             {
-                foreach (var id in entry.Fill)
-                {
-                    if (prefab.Identifier == id || prefab.Tags.Contains(id)) { return true; }
-                }
-                return false;
+                if (prefab.Identifier == id || prefab.Tags.Contains(id)) { return true; }
             }
-            if (ItemBans.Banned(prefab)) { return false; }
+            return false;
+        }
+
+        /// <summary>The prefab could be the entry's: listed, or an equivalent treatment (a banned one is left out by the filter).</summary>
+        private static bool EntryMay(GearEntry entry, ItemPrefab prefab)
+        {
             foreach (var id in entry.Items)
             {
                 if (prefab.Identifier == id || prefab.Tags.Contains(id)) { return true; }
