@@ -140,6 +140,12 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
   R41 error    Timing.TotalTime and TotalTimeUnpaused only in Foundation/Modules/GameClock.cs: vanilla's TotalTime runs on while
                a single-player game is paused, so jobs ended as stuck and questions ran out in the pause menu. GameClock.Now is
                CWP's clock; GameClock.Real for what goes on in a pause (the console's budget); GameClock.Since asks a vanilla field kept in TotalTime.
+2.26.0 (one engine, several crews; E1):
+  R42 ratchet  Submarine.MainSub (or MainSubs) outside Dev/: the game has one "main sub", but with two crews each has its own
+               (an enemy's, the other PvP team's), so code that names it can only ever act for ours. Take the sub you are given
+               (a parameter, the bot's, the item's or the room's Submarine), ask HomeScope or WorldState.IsCrewSub. Comments and
+               strings do not count. Its sister, the static fields that hold a crew's state (CWP130), needs types: it is
+               inspect.ps1 check's CREWS line (tools/crews).
 2.22.10 settle (SPEC-2.22.10 §3.2, D-10.22, acceptance S2): the ratchets at 0 are hard rules (HARD below): any site is an
   error in a whole-source run and in a scoped run, and they have no baseline in tools/ratchet.txt (kept there as history
   comments): R18 R20 R25 R26 R28 R30 R31 R33 R34 R35 R36 R37 R39. Their exemption tags stay ("// R20 instance:"/"hold:",
@@ -491,11 +497,20 @@ R37_TAG = '// R37 nt-presence:'
 # replaces any objective of the same type, so a direct add outside the executor bypasses the board (V1).
 R38_ADD = re.compile(r'\.AddObjective\(')
 R38_TAGS = ('// V1 reflex:', '// V1 order:', '// V1 grant:')
-R39_MEMBER = re.compile(r'\bbool\s+(?:Calm|Quiet|Crisis)\b\s*(?:\(|=>|\{|$)')  # methods and properties (a data field named Quiet is not a ship question)
+# Methods and properties (a data field named Quiet is not a ship question, also when it lives in a CrewState and is reached
+# through "=> ref Mine.Quiet": 2.26.0).
+R39_MEMBER = re.compile(r'\bbool\s+(?:Calm|Quiet|Crisis)\b\s*(?:\(|=>(?!\s*(?:ref\s+)?(?:Mine|Lasting)\.)|\{|$)')
 # 2.22.10.2 (K1): R40, a supply decision outside the one supply source (see the header).
 R40_SCAN = re.compile(r'\bItem\.ItemList\b|\bItemScan\.(?:World\b|ByPrefab\(|Tagged\()')
 R40_DECIDE = re.compile(r'\.ParentInventory\??\.Locked\b|\bArmory\.IsLocked\(|\bHomeScope\.(?:RescueSource|RescueAcross|MayDraw)\(|\bLoadout\.IsRestockSource\(|\.Illegitimate\b')
 R40_PATHS = ('Logistics/Supply/', 'Domain/Supply/')
+# 2.26.0 (E1): R42, the one "main sub" of the game (see the header).
+R42_MAINSUB = re.compile(r'\bSubmarine\.MainSubs?\b')
+# What to do instead, said with a ratchet that went up.
+HINTS = {
+    'R42': "a second crew has a main sub of its own: take the sub you are given (a parameter, the bot's, the item's or the room's "
+           'Submarine), or ask HomeScope / WorldState.IsCrewSub',
+}
 # A new ratchet whose baseline the integrator sets at the package's merge: counted, not compared, in a whole-source run.
 PENDING_BASELINE = ()  # empty: R40's baseline was set at the 2.22.10.2 merges
 
@@ -552,8 +567,8 @@ except OSError:
     pass
 def scan(file_list, read):
     """The ratchet counts and the line rules of these files (read(path) gives a text, or None to skip the file)."""
-    counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31', 'R33', 'R34', 'R35', 'R36', 'R37', 'R38', 'R39', 'R40')}
-    r28_where, errs, hot_found = [], [], set()
+    counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31', 'R33', 'R34', 'R35', 'R36', 'R37', 'R38', 'R39', 'R40', 'R42')}
+    r28_where, errs, hot_found, sites = [], [], set(), {}
     for path, name in file_list:
         text = read(path)
         if text is None:
@@ -593,6 +608,9 @@ def scan(file_list, read):
                 counts['R39'] += 1
             if r40_scans and R40_DECIDE.search(bare):
                 counts['R40'] += 1
+            if not r.startswith('Dev/') and R42_MAINSUB.search(bare):
+                counts['R42'] += len(R42_MAINSUB.findall(bare))
+                sites.setdefault('R42', []).append((r, n, line.strip()))
             if not (r.startswith('Crew/Situation/WorldState') or r == 'App/ShipSignalSource.cs'):
                 counts['R29'] += len(R29_FLAGS.findall(bare))
             if R30_LEASE.search(bare) and r != 'Board/Leases/Leases.Mirror.cs':
@@ -657,7 +675,7 @@ def scan(file_list, read):
             if arrow != -1 and (brace == -1 or arrow < brace):
                 n_hot -= 1  # the expression body's own arrow
             counts['R19'] += max(0, n_hot)
-    return counts, r28_where, errs, hot_found
+    return counts, r28_where, errs, hot_found, sites
 
 
 def read_old(path):
@@ -672,7 +690,24 @@ def read_old(path):
 # 2.22.10 settle: the zero-baseline rules are errors (see the header); counted like the ratchets, never compared.
 HARD = ('R18', 'R20', 'R25', 'R26', 'R28', 'R30', 'R31', 'R33', 'R34', 'R35', 'R36', 'R37', 'R39')
 
-counts, r28_where, errs, hot_found = scan(files, read_new)
+
+def hint(rule):
+    return f'. {HINTS[rule]}' if rule in HINTS else ''
+
+
+def new_sites(rule, before):
+    """The lines of a rule with a hint that no changed file had before."""
+    had = [text for _, _, text in before.get(rule, [])]
+    out = []
+    for path, n, text in sites.get(rule, []):
+        if text in had:
+            had.remove(text)
+        else:
+            out.append(f'  new: {path}:{n}: {text}')
+    return out
+
+
+counts, r28_where, errs, hot_found, sites = scan(files, read_new)
 findings.extend(errs)
 for rule in HARD:
     if counts[rule] > 0:
@@ -692,19 +727,20 @@ if not SCOPED:
         elif base is None:
             findings.append(f'{rule} tools/ratchet.txt: no baseline for {rule} (count now {counts[rule]})')
         elif counts[rule] > base:
-            findings.append(f'{rule} ratchet: {counts[rule]} > baseline {base} in tools/ratchet.txt (the count may only fall)')
+            findings.append(f'{rule} ratchet: {counts[rule]} > baseline {base} in tools/ratchet.txt (the count may only fall)' + hint(rule))
             if rule == 'R28':
                 findings.extend(r28_where[:20])
     print('RATCHET ' + ' '.join(f'{k}={counts[k]}/{baselines.get(k, "hard" if k in HARD else "?")}' for k in sorted(counts)))
 elif OLD_DIR:
     # The same counts over the old versions of the changed files (a deleted file counts here only, a new one only above).
     old_files = sorted((os.path.join(src, *r.split('/')), r.rsplit('/', 1)[-1]) for r in listed if r.endswith('.cs'))
-    old_counts, _, _, old_hot = scan(old_files, read_old)
+    old_counts, _, _, old_hot, old_sites = scan(old_files, read_old)
     for entry in sorted(old_hot - hot_found):
         findings.append(f'R19 tools/hotpaths.txt: {entry} not found (renamed or merged? update hotpaths.txt)')
     for rule in sorted(r for r in counts if r not in HARD):
         if counts[rule] > old_counts[rule]:
-            findings.append(f'{rule} ratchet: {old_counts[rule]} -> {counts[rule]} in the changed files (the count may only fall)')
+            findings.append(f'{rule} ratchet: {old_counts[rule]} -> {counts[rule]} in the changed files (the count may only fall)' + hint(rule))
+            findings.extend(new_sites(rule, old_sites))
             if rule == 'R28':
                 findings.extend(r28_where[:20])
     print('RATCHET delta ' + ' '.join(f'{k}={counts[k] - old_counts[k]:+d}' for k in sorted(counts)))
