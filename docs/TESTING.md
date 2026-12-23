@@ -80,7 +80,7 @@ never all of them by routine:
 | Four builds: server and client, against LuaCs's references and the installed game | Code that only compiles with one of them |
 | Binding check | Vanilla types and members that exist in LuaCs's references but not in the installed game (a `MissingMethodException` in play) |
 | Patch check | Patched methods that don't exist, have different argument types, or have parameters with other names |
-| `inspect.ps1 check` | Patches that don't match `patchlist.txt`, name the wrong class, or belong to a feature missing from `ModuleList`. Also calls to a higher layer, classes spread over several folders, wrong file names, files that are too long, missing or doubled summaries, and an outdated module index. Since 2.26.0 also static fields that would make two crews share one state, and fields the next round would find as the last one left them (the `CREWS` line). |
+| `inspect.ps1 check` | Patches that don't match `patchlist.txt`, name the wrong class, or belong to a feature missing from `ModuleList`. Also calls to a higher layer, classes spread over several folders, wrong file names, files that are too long, missing or doubled summaries, and an outdated module index. Since 2.26.0 also static fields that would make two crews share one state, and what a new round makes of the crew's state (the `CREWS` line). |
 | `lint_cwp.py` | Mistakes that once made it into a release |
 | XML | Files that can't be read |
 | `digest.py --selftest` (2.21.3) | The log digest no longer reproducing the known numbers of its samples (a de-identified cut of a real 2.20.7 log, and the 2.21.3 line formats) |
@@ -535,7 +535,8 @@ On the logs of 12-18 and 12-22 the rules would have said at most 17 lines in a r
 | The round's end | `[CWP 回合] 自檢：2.21 檢查：…失敗 N`, and `lc_fail`/`lc_none` in RESULT are not −1. When N is not 0, red lines stand before the report: `[CWP 測試] 失敗：…` for each, then `[CWP 自檢] …失敗 N`. When it is 0 there is no `[CWP 自檢]` line | No such line: the round ended with the program closing (`自檢：伺服器正在關，沒有跑`), or `<Audit>` is off |
 | Seconds 0 to 20 of the evening's first round: `start_max`, `start_16`, and `jit_ms` (the whole round) | Clearly under those of an evening's first round played with `<RuntimeFixes warmup="false">`. Nothing measured this stretch before 2.26.0, so no older log has a figure for it: a high `start_max` alone says nothing about the warm-up (the first scans are in it) | Not lower than with `warmup="false"`: the compiling ahead does not help here |
 | The seconds right after them, the frames of 畫格 … 最慢 (`frame_max`), not `start_max` | Here older logs can be compared: on 12-22 (2.23.0) second 21 had frames of 120.9 and 70.7 ms. Shorter now, with little 編譯 in their words | Mostly 編譯: the warm-up came too late (`warm=`). Mostly one named call: that feature's own work, which no compiling ahead shortens |
-| The crew's state in objects ([why](ARCHITECTURE.md#where-state-lives-2260)): the load's `[CWP 相容] 綁定 N/N`, then the whole evening, its second round above all | No red `Crews.…` line. The crew does and says what it did in 2.25.2; the cost per second (`cwp_perf`; 25 to 35 ms on 12-22) is higher by no more than about 1 ms, the other 2.26.0 changes aside | Red `Crews.<class>`: a type of the game is gone, that feature is off. Something odd in the second round only: report it with the log, a value was not forgotten |
+| The crew's state in objects ([why](ARCHITECTURE.md#where-state-lives-2260)): the load's `[CWP 相容] 綁定 N/N`, then the whole evening, its second round above all | No red `Crews.…` line. The crew does and says what it did in 2.25.2; the cost per second (`cwp_perf`; 25 to 35 ms on 12-22) is higher by no more than about 1 ms, the other 2.26.0 changes aside | Red `Crews.<class>`: a type of the game is gone, that feature is off |
+| The evening's second round, and one after a crash to the lobby or a save loaded in the middle of a round: it starts with new state ([in which order](ARCHITECTURE.md#where-state-lives-2260)) | As normal as the first. `cwp_status` says `模組：128 個，都正常` on a server. Nobody keeps the last round's task, patient or post; one kill is cheered once; the self-check has no failure the first round hadn't | A line said twice: a handler of the last round is still on. A feature silent from the second round on: something still holds the last round's object. A red `模組「…」重置`: a step of that module threw, `cwp_status` names it too. Report it with the log |
 | `[CWP 量測]` in the log file, every 600 s and before RESULT | The rows of the features add up to 功能; most of a slow frame's time is explained by its longest call, 編譯, 垃圾回收 or its number of calls | A slow frame with none of the four: the time is in code without a slot of its own |
 
 Compare `frame_max` with older versions only where the self-check didn't run in play: until 2.25.2 it was the self-check's frame.
@@ -571,7 +572,7 @@ OldClass -> NewClass
   those classes.
 - **Everything else** (`CHANGED`, `GONE`, `NEW`, `SHAPE`) needs an explanation, or it's a mistake.
 
-`inspect.ps1 registry order` lists all hooks, resets, settings sections and patches in the order they run. Save the
+`inspect.ps1 registry order` lists all hooks, what each module does when a round starts, settings sections and patches in the order they run. Save the
 output before and after to see whether anything moved.
 
 ## Live tests

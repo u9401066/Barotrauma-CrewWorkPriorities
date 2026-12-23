@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
         /// <summary>Since when each bot has been idle beside open work, and when it was named.</summary>
         private static Dictionary<Character, (double Since, double Said)> beside => Mine.beside;
 
-        /// <summary>The module: its own look every two seconds, and the round reset.</summary>
+        /// <summary>The module: its own look every two seconds.</summary>
         internal static Module Register() => new Module("閒置統計")
         {
             Tick = (manager, bot) => Look(),

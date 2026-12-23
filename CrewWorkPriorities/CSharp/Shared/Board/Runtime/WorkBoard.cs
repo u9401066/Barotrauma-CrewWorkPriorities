@@ -1,5 +1,5 @@
 // contract 2.21.0 (base commit, revision 2), filled by WP2 core-runtime: modes and switches (round-only overrides of
-// <Board>), per-kind strikes, Guard, the snapshot and the round reset. Compute: WorkBoard.Compute.cs; the clearing:
+// <Board>), per-kind strikes, Guard and the snapshot. Compute: WorkBoard.Compute.cs; the clearing:
 // WorkBoard.Clearing.cs; the backlog: WorkBoard.Backlog.cs; Apply and the queue: WorkBoard.Apply.cs.
 using Barotrauma;
 using System;

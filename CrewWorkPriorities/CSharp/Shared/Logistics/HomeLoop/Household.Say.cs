@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
         /// <summary>The stay (<see cref="HomeLoop.StayNumber"/>) whose docking line was dealt with (0: none).</summary>
         private static ref int saidStay => ref Mine.saidStay;
 
-        /// <summary>The module: the step in the per-bot hook, and the round reset.</summary>
+        /// <summary>The module: the step in the per-bot hook.</summary>
         internal static Module Register()
         {
             RegisterRows();

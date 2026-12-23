@@ -11,7 +11,7 @@
 - 它的時鐘是 `GameClock.Now`（`Foundation/Modules`，2.25.1），單人遊戲暫停時停住；那時每一格的掛鉤只寫紀錄檔。伺服器不會暫停。
 - 用 [Harmony](https://harmony.pardeike.net/) 補丁改變 bot 的行為（2.25.2 在伺服器上有 99 個補丁、97 個原版方法；2.22.6.1 是 90 個、88 個；2.22.6 是 89 個、87 個：醫療的同方法合併；2.22.2 是 98 個；之前 124 個、94 個），
   並讓 bot 執行原版的工作目標（其中一些是自己的子類別）。不覆寫任何遊戲內容。
-- 每項功能都會**自己登錄**：補丁、定期呼叫的函式、回合之間要清掉的資料，以及設定。功能之間彼此隔離，一個出錯不會影響其他功能。
+- 每項功能都會**自己登錄**：補丁、定期呼叫的函式、回合開始時要做的事，以及設定。功能之間彼此隔離，一個出錯不會影響其他功能。
 - 2.21.0 起，**誰做什麼**由**工作板**決定：功能把要做的事公告出來，每件事用一個有人盯著的租約交給一個 bot（見[工作板](#工作板2210)）。
 - 原始碼分成**六層**。每個資料夾只能用同一層和下層的程式，不能用上層的。`tools/inspect.ps1 check` 會照 `tools/structure.txt` 的分層自動檢查。
 
@@ -88,7 +88,7 @@ flowchart TB
 
 ### 每回合開始
 
-`Modules.ResetAll` 清掉每個功能記住的東西，接著相容性報告列出改到同一個原版方法的其他模組。
+`Modules.NewRound` 替船員隊伍換一份新的物件，裝這一回合要記住的所有東西（[做法](#狀態放在哪裡2260)），接著相容性報告列出改到同一個原版方法的其他模組。
 Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 
 ### 遊戲進行中
@@ -178,20 +178,50 @@ flowchart LR
     NOW --> SS
     CODE --> THING["一件事一個：<br/>BoardLease、BoardJob、工作目標"]
     CODE --> ONCE["static，大家共用一份：<br/>設定、prefab、ItemScan、PlayerTouch、<br/>RouteMend、模組本身"]
-    RESET["roundStart：Modules.ResetAll"] -.->|"還原"| CS
-    LOAD["載入：Wiring.Connect"] -.->|"兩種都做一次"| NOW
+    ROUND["每回合開始：<br/>Crews.NewRound"] -.->|"換一個新的"| CS
+    LOAD["載入：Wiring.Connect"] -.->|"兩種都做出第一個"| NOW
 ```
 
-- **只有一隊時什麼都沒變。** `Crews.Now` 只在模組載入時、在遊戲自己的執行緒上設定一次，之後不再變；`inspect.ps1 crews prove` 逐一方法
-  證明轉換後的程式做的事相同。CWP 的其他執行緒（`WarmUp`、`GameNames`）不碰任何一隊的狀態。
-- **回合開始仍然靠重置。** 物件在載入時做好，每個模組的 `Reset` 把自己的 `CrewState` 還原，和 static 欄位時一樣。「新回合就做新物件、
-  只做還原的重置刪掉」是下一步；每個欄位能不能這樣做寫在 `tools/crews/rounds.txt`。
-- **初始值不能去問會變的東西**，也不能問某一隊的東西：全部在載入時一起做好。
+- **只有一隊時什麼都沒變。** `Crews.Now` 只在遊戲自己的執行緒上設定：模組載入時一次，每回合開始時一次，每次都整組一起換。
+  CWP 的其他執行緒（`WarmUp`、`GameNames`）不碰任何一隊的狀態。
+- **新回合就換新的 `CrewState`**，每個類別都是；`SessionState` 留著。所以沒有類別要自己還原欄位，也就不會有漏掉的。回合開始時的值
+  如果和平常的初始值不同，直接寫在初始值裡（`next = GameClock.Now + 30.0`）。
 - **做不出來的狀態**（遊戲更新後少了某個型別）會是一行紅色的綁定訊息，只有那個類別用到時失敗；兩個類別用同一個 slot 則整個模組不載入
   （`Crews`，`Foundation/Crews`）。
 - **代價**，用 LuaCs 編譯和載入的方式量真正的版本（.NET 8，Ryzen 9 3900X）：用到狀態的小方法每次呼叫多 0.6 到 2.9 奈秒，每次都去取的迴圈
-  每個元素多 0.4 到 0.7 奈秒，134 個重置和以前一樣快，載入多 25 毫秒，每隊 168 KB。迴圈前先寫 `var s = Mine;` 可以省掉迴圈那部分；
+  每個元素多 0.4 到 0.7 奈秒，載入多 25 毫秒，每隊 168 KB。迴圈前先寫 `var s = Mine;` 可以省掉迴圈那部分；
   目前沒有值得這樣做的迴圈：最忙的補丁（路徑成本，每條邊一次）從 37 變成 40 奈秒。
+
+**回合開始時依序發生什麼？程式看到的是哪一個物件？**
+
+```mermaid
+sequenceDiagram
+    participant V as 原版
+    participant P as 補丁、報告
+    participant M as Modules.NewRound
+    participant O as 舊的 CrewState
+    participant N as 新的 CrewState
+    V->>P: 上一回合結束、存檔、大廳、地圖
+    P->>O: 讀和寫
+    V->>P: 做出關卡、潛艇、船員和身上的東西
+    P->>O: 寫：馬上就會消失，放在 SessionState 才會留下
+    V->>M: LuaCs roundStart
+    M->>O: 1. 每個 Release：解除掛勾、結束租約、替下一回合留下數字
+    M->>M: 2. 每個 Reset：不管有幾隊都只有一份的東西
+    M->>N: 3. Crews.NewRound：初始值；SessionState 不動
+    M->>N: 4. 每個 Begin：初始值做不到的事
+    V->>P: 開始玩這一回合
+    P->>N: 讀和寫
+```
+
+- **換的時刻**是 LuaCs 的 `roundStart`，這時原版已經把回合做好了。在那之前跑的程式，包括兩回合之間的，用的都是舊物件。
+  補丁在原版替船員穿裝備時記下的東西，要放在 `SessionState` 才留得住（`CarryLedger.entries`）。
+- **不需要上一回合先結束。** 當掉回到大廳、回合中途讀檔、開新戰役，都走同一個開頭，而且不向舊回合要任何東西。
+- **模組的三個步驟**只給新物件做不到的少數事情，大多數模組一個都沒有（伺服器上 128 個裡有 31 個有）。`Release` 處理舊狀態：把它放到外面的東西收回來。
+  `Reset` 讓「所有船員共用一份」的東西重新開始。`Begin` 處理新狀態。LuaCs 卸載模組時，`Release` 和 `Reset` 會再跑一次。
+- **舊物件不再和任何人說話。** 活得比回合久的東西（static 欄位、`SessionState`、原版留著的物件）不能拿著 `CrewState` 的清單或表，
+  否則會一直寫到沒有人讀的地方。
+- **初始值**可以問時鐘、設定和世界，因為每回合開始時才算；不能問船員隊伍的狀態，包括自己類別的：那時還是上一回合的。
 
 新欄位該用哪一種：[CONTRIBUTING](../CONTRIBUTING.zh-TW.md#新的欄位放哪裡2260)。工具證明了什麼、怎麼執行：
 [船員隊伍工具](../tools/README.md#the-crews-tool-crews-2260)。
@@ -1345,7 +1375,7 @@ flowchart TD
 
 | 宣告在 | 接到 | 原因 |
 | --- | --- | --- |
-| `Config.Loaded` | `TaskSpawner.Reset` | 設定更新後重新安排 bot 的工作 |
+| `Config.Loaded` | `TaskSpawner.PlanAgain` | 設定更新後重新安排 bot 的工作 |
 | `WorldState.Refreshed` | 先 `DamageControl.Refresh`，再 `SealGuard.Refresh`、`FireFighting.Refresh`，最後 `Dispatch.Refresh` | 都要依最新狀況計算，而且順序固定（補洞安全要損管的時鐘，損管調度的「封破洞」只派給補洞安全分到房間的人，滅火班看的是上一秒的損管指派） |
 | `WorldState.StaysHostile` | `Husks.StaysHostile` | 昏迷的畫皮還會爬起來 |
 | `Awareness.CareThreshold` | `Patients.CareThreshold` | 生命低於多少需要治療 |

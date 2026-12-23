@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Minds
     {
-        /// <summary>The module: its round reset, its &lt;Minds&gt; settings and the order-acknowledgement patch (WP7).</summary>
+        /// <summary>The module: its &lt;Minds&gt; settings and the order-acknowledgement patch (WP7).</summary>
         internal static Module Register() => new Module("心智")
         {
             Sections = new[] { new SettingsSection("Minds", Settings.Load) },

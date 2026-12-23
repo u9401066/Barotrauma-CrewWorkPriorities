@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
         private static Dictionary<Item, double> playerMade => Mine.playerMade;
         /// <summary>2.22.1: the player each of those outputs is for (who ran the machine, or whose order it was).</summary>
         private static Dictionary<Item, Character> madeFor => Mine.madeFor;
-        /// <summary>Our handler on each fabricator's OnItemFabricated (removed again at the round's reset).</summary>
+        /// <summary>Our handler on each fabricator's OnItemFabricated (taken off again when the round goes: <see cref="Unhook"/>).</summary>
         private static Dictionary<Fabricator, Action<Item, Character>> listening => Mine.listening;
         /// <summary>Deconstructors a human player switched on: who, what lay in the output before, when last seen running.</summary>
         private static Dictionary<Deconstructor, (Character Player, HashSet<Item> Before, double Last)> playerRuns => Mine.playerRuns;

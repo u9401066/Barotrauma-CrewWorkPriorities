@@ -14,7 +14,7 @@ use it is in the generated [module index](MODULES.md); how to change things is i
 - It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (99 patches on 97
   methods on a server in 2.25.2; 90 on 88 in 2.22.6.1; 89 on 87 in 2.22.6: the medical same-method merges; 98 in 2.22.2; 124 on 94 before) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
   game content.
-- Everything is a **feature** that registers itself: its patches, its hook, what it forgets between rounds and its
+- Everything is a **feature** that registers itself: its patches, its hook, what it does when a round starts and its
   settings. Features are isolated: one failing doesn't stop the others.
 - Since 2.21.0, **who does what** is decided on the **work board**: features publish their work, and each task is
   granted to one bot as a watched lease (see [The work board](#the-work-board-2210)).
@@ -98,8 +98,9 @@ Once all mods have loaded, `Config.Load` reads `priorities.xml` and builds the i
 
 ### At the start of each round
 
-`Modules.ResetAll` clears what every feature remembers. After that, the compatibility report lists other mods that patch
-the same methods. It waits until then because Lua mods only install their patches at that point.
+`Modules.NewRound` gives the crew a new object for everything it remembers for a round ([how](#where-state-lives-2260)).
+After that, the compatibility report lists other mods that patch the same methods. It waits until then because Lua mods only
+install their patches at that point.
 
 ### While playing
 
@@ -196,23 +197,56 @@ flowchart LR
     NOW --> SS
     CODE --> THING["one per thing:<br/>BoardLease, BoardJob, an objective"]
     CODE --> ONCE["static, once for everyone:<br/>settings, prefabs, ItemScan, PlayerTouch,<br/>RouteMend, the mod itself"]
-    RESET["roundStart: Modules.ResetAll"] -.->|"sets back"| CS
-    LOAD["load: Wiring.Connect"] -.->|"makes both, once"| NOW
+    ROUND["every round's start:<br/>Crews.NewRound"] -.->|"a new one"| CS
+    LOAD["load: Wiring.Connect"] -.->|"makes the first of both"| NOW
 ```
 
-- **With one crew nothing changes.** `Crews.Now` is set once, on the game's thread, while the mod loads, and never again;
-  `inspect.ps1 crews prove` shows method by method that the converted code does the same. CWP's other threads
-  (`WarmUp`, `GameNames`) ask for nothing of a crew's.
-- **The round still resets.** The objects are made at load and each module's `Reset` sets its `CrewState` back, as it did
-  with static fields. A new round making new objects, and the resets that only did that going, is the next step;
-  `tools/crews/rounds.txt` says for every field whether it may.
-- **A first value may not ask for anything that changes** or that is a crew's: all of them are made together, at load.
+- **With one crew nothing changes.** `Crews.Now` is only set on the game's own thread, while the mod loads and at each round's
+  start, always all of it at once. CWP's other threads (`WarmUp`, `GameNames`) ask for nothing of a crew's.
+- **A new round makes a new `CrewState`** of every class; a `SessionState` stays. So no class sets its fields back, and none can
+  forget to: a value that has to be something else at a round's start than at its first use says so in its first value
+  (`next = GameClock.Now + 30.0`).
 - **A state that can't be made** (a type of the game is gone after an update) is a red binding line, and only its class
   fails when it is used; two classes with one slot stop the load (`Crews`, `Foundation/Crews`).
 - **What it costs**, measured on the real builds as LuaCs compiles and loads them (.NET 8, Ryzen 9 3900X): 0.6 to 2.9 ns
-  more per call of a small method that uses state, 0.4 to 0.7 ns more per element in a loop that asks for it each time, all
-  134 resets as fast as before, 25 ms more at the load, 168 KB per crew. `var s = Mine;` once before a loop saves the loop's
-  part. No loop of today is worth it: the hottest patch (the path cost, per edge) went from 37 to 40 ns.
+  more per call of a small method that uses state, 0.4 to 0.7 ns more per element in a loop that asks for it each time, 25 ms
+  more at the load, 168 KB per crew. `var s = Mine;` once before a loop saves the loop's part. No loop of today is worth it:
+  the hottest patch (the path cost, per edge) went from 37 to 40 ns.
+
+**What happens when a round starts, in which order, and which object does the code see?**
+
+```mermaid
+sequenceDiagram
+    participant V as vanilla
+    participant P as patches, reports
+    participant M as Modules.NewRound
+    participant O as old CrewState
+    participant N as new CrewState
+    V->>P: the last round's end, the save, the lobby, the map
+    P->>O: read and write
+    V->>P: makes the level, the subs, the crew and their things
+    P->>O: write: gone in a moment, unless it stands in a SessionState
+    V->>M: LuaCs roundStart
+    M->>O: 1. every Release: unhook, end leases, keep a figure for the next round
+    M->>M: 2. every Reset: what is there once, whatever crews there are
+    M->>N: 3. Crews.NewRound: first values, SessionStates kept
+    M->>N: 4. every Begin: what a first value can't do
+    V->>P: the round is played
+    P->>N: read and write
+```
+
+- **The moment** is LuaCs's `roundStart`, which comes after vanilla has made the round. Whatever runs earlier, between two
+  rounds too, works on the old objects. What a patch notes while vanilla dresses the crew has to stand in a `SessionState`
+  to survive (`CarryLedger.entries`).
+- **No round has to end for one to start.** A crash back to the lobby, a save loaded in the middle of a round and a new
+  campaign all come through the same start, which asks nothing of the old round.
+- **The three steps of a module** are for the few things a new object can't do, and most modules have none of them (31 of 128 have
+  one on a server). `Release` works on the old state: it takes back what that state put outside itself. `Reset` starts over what is
+  there once for every crew. `Begin` works on the new state. When LuaCs unloads the mod, `Release` and `Reset` run once more.
+- **An old object talks to nobody.** What outlives the round (a static field, a `SessionState`, an object that vanilla keeps)
+  may not hold a list or table of a `CrewState`: it would go on writing where nobody reads.
+- **A first value** may ask the clock, the settings and the world, because it is worked out at each round's start. It may not
+  ask a crew's state, its own included: that is still the last round's then.
 
 Which one a new field needs: [CONTRIBUTING](../CONTRIBUTING.md#where-do-i-put-a-new-field-2260). What the tool proves and
 how it is run: [the crews tool](../tools/README.md#the-crews-tool-crews-2260).
@@ -1673,7 +1707,7 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 
 | Declared in | Connected to | Why |
 | --- | --- | --- |
-| `Config.Loaded` | `TaskSpawner.Reset` | New settings: plan the bots' work again |
+| `Config.Loaded` | `TaskSpawner.PlanAgain` | New settings: plan the bots' work again |
 | `WorldState.Refreshed` | `DamageControl.Refresh`, then `SealGuard.Refresh`, `FireFighting.Refresh`, `Dispatch.Refresh` | All are worked out from the new situation, in this order (the seal guard needs damage control's clocks, the dispatch gives its sealing job to the seal guard's welders, the fire teams read last second's damage-control jobs) |
 | `WorldState.StaysHostile` | `Husks.StaysHostile` | An unconscious husk gets back up |
 | `Awareness.CareThreshold` | `Patients.CareThreshold` | From which vitality on someone needs care |

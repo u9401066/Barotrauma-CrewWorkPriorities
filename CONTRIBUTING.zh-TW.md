@@ -115,7 +115,7 @@ Steam、LuaCs 或 SDK 裝在別的位置時，請設定 `BAROTRAUMA_DIR`、`LUAC
 
 每項功能都是一個靜態類別，放在所屬領域的資料夾。下面是完整的範例，可以通過所有檢查。
 它數的次數屬於船員隊伍，所以 `said` 放在它的 `CrewState`：先寫成 `private static int said;`，再用 `.\inspect.ps1 crews convert Thanks`
-搬過去，這個指令也會寫好 `Thanks.CrewState.cs`（[新的欄位放哪裡](#新的欄位放哪裡2260)）。
+搬過去，這個指令也會寫好 `Thanks.CrewState.cs`（[新的欄位放哪裡](#新的欄位放哪裡2260)）。每回合開始都換新的物件，所以這裡不用把次數歸零。
 
 ```csharp
 using Barotrauma;
@@ -128,7 +128,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("道謝")
         {
-            Reset = () => said = 0,
             Sections = new[] { new SettingsSection("Thanks", Settings.Load) },
             Patches = p => p.Patch(typeof(AIObjectiveRescue), "OnCompleted", typeof(Thanks), postfix: nameof(TreatedPostfix))
         };
@@ -169,7 +168,8 @@ namespace CrewWorkPriorities
 1. **放在適合的位置**，這裡是 `Medical/Thanks/Thanks.cs`。類別要有 `/// <summary>`，它會出現在模組索引裡。
 2. **登錄功能**。`Register()` 會回傳一個 `Module`，名稱會顯示在報告中（和其他遊戲內文字一樣用繁體中文）。只寫需要的部分：
    - `Tick`：每次有 bot 重新排序工作時都會呼叫。請使用自己的計時器，每秒被呼叫幾百次都算正常。
-   - `Reset`：每回合開始時呼叫，清掉只屬於上一回合的資料。忘了清，問題可能到第二回合才出現。
+   - `Release`、`Reset`、`Begin`：只給「換新物件」做不到的事，大多數功能都不需要。`Release` 處理上一回合的狀態，把它放到外面的東西
+     收回來，例如掛在角色上的處理函式、租約。`Reset` 讓所有船員共用一份的東西重新開始。`Begin` 處理新的狀態，例如讀檔。
    - `Sections`：你在 `priorities.xml` 裡用的元素。沒有登錄的元素會被當成打錯字。
    - `Patches`：見下方說明。
 3. **加進 `App/ModuleList.cs`**。位置決定 `Tick` 的順序，只有當功能會決定 bot 下一步要做什麼時，順序才重要。
@@ -191,15 +191,19 @@ flowchart TD
     T -->|否| W{"不管替哪一隊做事都一樣？<br/>設定、prefab、世界、模組本身"}
     W -->|是| S["static 欄位；CREWS 檢查看不出來時，<br/>在 crews.txt 加一行 shared 和理由"]
     W -->|"否，是船員隊伍的"| R{"要留到下一回合？"}
-    R -->|否| C["CrewState，並由模組的<br/>Reset 還原"]
+    R -->|否| C["CrewState：每回合<br/>從初始值開始"]
     R -->|是| L["SessionState：在 rounds.txt<br/>加一行 session 和理由"]
 ```
 
 最後兩種照平常寫一個 `private static` 欄位，`git add` 後執行 `.\inspect.ps1 crews convert <類別>`：它把欄位搬進 `Class.CrewState.cs`，
 原處留下同名的屬性，並證明其他部分沒有變。自己寫也是同樣兩行：`CrewState` 裡的欄位，和類別裡的
 `private static ref double next => ref Mine.next;`（`readonly` 的清單或表：`private static List<Item> found => Mine.found;`）。
-屬於船員隊伍的 static 欄位，hook 會擋下（`CWP130`）；沒有任何重置會還原的也會（`CWP131`）。原理見
+hook 會擋下的：屬於船員隊伍的 static 欄位（`CWP130`）、留到下一回合卻沒寫理由的欄位（`CWP131`）、去問船員隊伍狀態的初始值（`CWP137`），
+以及在 `Release`、`Reset`、`Begin` 裡設定本來就會換新的東西（`CWP138`）。原理見
 [狀態放在哪裡](docs/ARCHITECTURE.zh-TW.md#狀態放在哪裡2260)。
+
+欄位在回合開始時該是什麼，就寫成它的初始值；初始值可以問時鐘、設定或世界：`next = GameClock.Now + 30.0`。需要在**遊戲進行中**忘掉
+東西時（設定改了、停靠了），另外寫一個方法，名稱說明它做什麼（`PlanAgain`、`ForgetWalks`），不要叫 `Reset`。
 
 ### 可以少走冤枉路的規則
 

@@ -65,7 +65,7 @@ flowchart TD
 ## 第 4 條：功能自己登錄
 
 1. 功能是所屬領域資料夾裡的靜態類別。`Register()` 回傳一個 `Module`，名稱是報告裡顯示的（繁體中文），只放需要的東西：
-   `Tick`、`Reset`、`Sections`（它在 `priorities.xml` 的元素）、`Patches`。
+   `Tick`、`Release`／`Reset`／`Begin`（第 9 條）、`Sections`（它在 `priorities.xml` 的元素）、`Patches`。
 2. 列進 `App/ModuleList.cs`。位置決定它的 `Tick` 什麼時候跑；清單不排序。
 3. 補丁只能透過 `p.Patch`，第三個參數必須是放補丁方法的類別。補丁方法自己接住例外（`ModLog.Error`）。
 4. 設定寫進 `priorities.xml` 的說明（說明加上一行註解起來的預設值），而且可以關掉。
@@ -113,6 +113,9 @@ lint R14）、戰鬥模式和衣物（lint R15、R16）、bot 有沒有空（`Ro
    [CONTRIBUTING](../../CONTRIBUTING.zh-TW.md#新的欄位放哪裡2260)。
 2. static 欄位只放「不管替哪一隊做事都只有一份」的東西：設定、prefab 和其他模組是什麼、世界、模組本身。`tools/ratchet.txt` 的
    `CWP130` 是 0，而且不再調高：用 static 欄位記船員隊伍的狀態，提交會被擋下。
-3. `CrewState` 由所屬模組的 `Reset` 還原；必須留到下一回合的，在 `rounds.txt` 寫明，附理由。
-4. 狀態的初始值不問會變的東西，也不問任何一隊的東西。只有遊戲自己的執行緒碰船員隊伍的狀態，只有 `Crews` 建立這些物件。
+3. 新回合就換新的 `CrewState`（`Crews.NewRound`），沒有東西需要還原。必須留到下一回合的，在 `rounds.txt` 寫明，附理由。模組的
+   `Release`（舊狀態）、`Reset`（所有船員共用一份的東西）、`Begin`（新狀態）只放新物件做不到的事（`CWP138`）。活得比回合久的東西
+   不能拿著 `CrewState` 裡的物件。
+4. 狀態的初始值可以問時鐘、設定和世界，不能問任何一隊的狀態（`CWP137`）。只有遊戲自己的執行緒碰船員隊伍的狀態，只有 `Crews`
+   建立這些物件。
 5. 改變狀態的存放方式時，用 `inspect.ps1 crews prove` 檢查（`PROVE the same`，或逐一說明差異）。

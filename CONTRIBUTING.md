@@ -124,7 +124,8 @@ that says why, and a `Co-Authored-By:` line when an AI helped write the change.
 
 A feature is a static class in the folder of its area. This one is complete and passes the checks. What it counts is the crew's,
 so `said` stands in its `CrewState`: written as `private static int said;`, then moved by `.\inspect.ps1 crews convert Thanks`,
-which also writes `Thanks.CrewState.cs` ([where a new field goes](#where-do-i-put-a-new-field-2260)).
+which also writes `Thanks.CrewState.cs` ([where a new field goes](#where-do-i-put-a-new-field-2260)). A new round starts with a new
+object, so nothing here sets the count back.
 
 ```csharp
 using Barotrauma;
@@ -137,7 +138,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("道謝")
         {
-            Reset = () => said = 0,
             Sections = new[] { new SettingsSection("Thanks", Settings.Load) },
             Patches = p => p.Patch(typeof(AIObjectiveRescue), "OnCompleted", typeof(Thanks), postfix: nameof(TreatedPostfix))
         };
@@ -180,8 +180,9 @@ namespace CrewWorkPriorities
 2. **Register it.** `Register()` returns a `Module` with the name shown in reports (Traditional Chinese, like all in-game
    text). Include only what you need:
    - `Tick`: called whenever a bot re-ranks its work. Use your own timer; hundreds of calls a second are normal.
-   - `Reset`: forget everything that belongs to the round, called when one starts. Forgotten state leads to bugs
-     that only show up in the second round.
+   - `Release`, `Reset`, `Begin`: only for what a new round's new object can't do; most features have none of them. `Release`
+     works on the old round's state and takes back what it put outside itself: a handler on a character, a lease. `Reset`
+     starts over what is there once for every crew. `Begin` works on the new state: reading a file, for example.
    - `Sections`: your elements in `priorities.xml`. An element that isn't listed is reported as a typo.
    - `Patches`: see below.
 3. **Add it to `App/ModuleList.cs`.** The position decides when its `Tick` runs. It only matters if your feature
@@ -207,7 +208,7 @@ flowchart TD
     T -->|no| W{"the same whoever works for whom?<br/>settings, prefabs, the world, the mod itself"}
     W -->|yes| S["a static field; when the CREWS check<br/>can't see it: a shared line with<br/>the reason in crews.txt"]
     W -->|"no, it is the crew's"| R{"must it outlive the round?"}
-    R -->|no| C["CrewState, and the module's<br/>Reset sets it back"]
+    R -->|no| C["CrewState: every round starts<br/>with its first value"]
     R -->|yes| L["SessionState: a session line with<br/>the reason in rounds.txt"]
 ```
 
@@ -215,8 +216,13 @@ For the last two, write an ordinary `private static` field, `git add` it and run
 moves the field into `Class.CrewState.cs`, leaves the property in its place and proves that nothing else changed. By hand it
 is the same two lines, the field in `CrewState` and `private static ref double next => ref Mine.next;` in the class (a
 `readonly` list or table: `private static List<Item> found => Mine.found;`). A static field of the crew's is refused by the
-hook (`CWP130`), one that nothing sets back too (`CWP131`). How it works:
+hook (`CWP130`), and so are a field that outlives the round without a reason (`CWP131`), a first value that asks a crew's state
+(`CWP137`) and a line in `Release`, `Reset` or `Begin` that sets what is new anyway (`CWP138`). How it works:
 [Where state lives](docs/ARCHITECTURE.md#where-state-lives-2260).
+
+What a field has to be when a round starts is its first value, and that may ask the clock, the settings or the world:
+`next = GameClock.Now + 30.0`. A feature that must forget something **while playing** (the settings changed, the ship docked) has a
+method for that, named after what it does (`PlanAgain`, `ForgetWalks`), not `Reset`.
 
 ### Rules that save trouble
 

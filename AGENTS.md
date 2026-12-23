@@ -51,7 +51,7 @@ from the repository root (Git Bash).
 | `.\inspect.ps1 deadcode [out.md]` | When cleaning up: members with no reference in the server or the client build (a report; a text search cannot prove a shared name unused). |
 | `git add …`, then `sh .githooks/pre-commit` (or `git commit`, which runs it) | **Before saying you're done.** The hook selects its checks from the staged files only and ends with a `PRECOMMIT selected=… results=… ok=… failed=… skipped=…` line; every selected check must pass, and a `skipped` one is reported as skipped. `--dry-run` shows the selection. |
 | `sh .githooks/pre-commit --range <previous tag>..HEAD` | The release gate, after the release commit: the same hook over the version's changed files, e.g. `v2.22.6..HEAD`. It stops when the working tree is not clean and needs `failed=0` and `skipped=0` (in range mode a skipped check counts as failed). |
-| `.\inspect.ps1 crews fields \| resets \| convert <Class> \| prove` | 2.26.0, one engine and several crews: whose every static field is, what a round's resets surely set back, and moving a class's state into its `CrewState` with the proof that nothing else changed ([how](tools/README.md#the-crews-tool-crews-2260)). |
+| `.\inspect.ps1 crews fields \| rounds \| convert <Class> \| prove` | 2.26.0, one engine and several crews: whose every static field is, what a new round makes of it, and moving a class's state into its `CrewState` with the proof that nothing else changed ([how](tools/README.md#the-crews-tool-crews-2260)). |
 | `.\inspect.ps1 compare <old.dll> <new.dll> [renames.txt]` | After a refactoring. Explain every difference ([how](docs/TESTING.md#checking-a-refactoring)). |
 | `.\inspect.ps1 sim compare <Key=value>` | To see what another value of a weight would do over many simulated evenings ([the crew simulator](tools/README.md#the-crew-simulator-replaysim-226)). A tool for tuning: never a check, and its answer is a reason to try it in play, not a proof. |
 | `.\publicize.ps1`, then `.\check-all.ps1` | **Only** after a game or LuaCs update (every binding may break), or when the owner asks. Must end with `CHECK OK`. Not routine, not the release gate. |
@@ -89,8 +89,11 @@ a selected run a full pass.
   `CrewState` (for a round) or `SessionState` (load to unload), reached by a property of its name
   ([how, and which one](CONTRIBUTING.md#where-do-i-put-a-new-field-2260)): write a static field, `git add`, `inspect.ps1 crews
   convert <Class>`. The world's and the prefabs' stay static, with a `shared` line and the reason in `tools/crews/crews.txt` when
-  the check asks. A field no round reset sets back needs a line in `tools/crews/rounds.txt`. `inspect.ps1 check`'s `CREWS` line
-  (CWP130, now 0, to CWP136) and lint R42 (`Submarine.MainSub`, which only falls) hold the counts.
+  the check asks. **A new round makes a new `CrewState`** (`Crews.NewRound`): never write a line that sets one back; what a field
+  must be at a round's start is its first value, and a field that has to outlive the round needs a `session` line with the reason
+  in `tools/crews/rounds.txt`. A module's `Release` (old state), `Reset` (what is there once) and `Begin` (new state) are for what
+  a new object can't do. `inspect.ps1 check`'s `CREWS` line (CWP130, now 0, to CWP138) and lint R42 (`Submarine.MainSub`, which
+  only falls) hold all this.
 - **One writer per contested state (2.21.3):** `AIObjectiveCombat.Mode` is written only by `CloseCombat.StandAside.cs` and
   `Casualty.cs` (lint R15); `Outfit.PutOn`/`Outfit.TakeOffInto` are called only by `AIObjectiveChangeClothes.cs` and
   `CombatGear.Restore.cs` (lint R16).

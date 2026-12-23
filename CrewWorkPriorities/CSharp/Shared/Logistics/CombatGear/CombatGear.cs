@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class CombatGear
     {
-        /// <summary>The module: a 1 Hz update from any bot's sort, the round reset, the round report line.</summary>
+        /// <summary>The module: a 1 Hz update from any bot's sort, the round report line.</summary>
         internal static Module Register()
         {
             Audit.Report(Mechanism, RoundLine);

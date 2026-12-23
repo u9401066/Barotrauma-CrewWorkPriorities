@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
         {
             /// <summary>The bot.</summary>
             public Character Bot;
-            /// <summary>Its numbers (reset with the round).</summary>
+            /// <summary>Its numbers (new with the round).</summary>
             public readonly MindState State = new MindState();
             /// <summary>The trait identifier it uses (lower case; empty: none).</summary>
             public string Trait = "";

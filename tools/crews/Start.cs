@@ -67,7 +67,7 @@ namespace CwpCrews
                 if (owner == null) { return null; }
                 if ((owner.GetField(name, Any) ?? owner.GetField($"<{name}>k__BackingField", Any)) is { IsStatic: true } field) { return new Place { Owner = owner, Field = field }; }
                 var state = owner.GetNestedTypes(Any).FirstOrDefault(t => IsState(t) && t.GetField(name, Any) != null);
-                return state == null ? null : new Place { Owner = owner, Field = state.GetField(name, Any), In = Now.GetValue(Slot(state)) };
+                return state == null ? null : new Place { Owner = owner, Field = state.GetField(name, Any), In = Now.GetValue(Slot(state)), State = state.Name };
             }
 
             public Place Of(string type, string name) => Of(Mod.GetType("CrewWorkPriorities." + type.Replace('.', '+')), name);
@@ -81,8 +81,9 @@ namespace CwpCrews
         {
             public Type Owner;
             public FieldInfo Field;
-            public bool Round => In?.GetType().Name == "CrewState";
-            /// <summary>The crew's object it stands in (null: static).</summary>
+            /// <summary>"CrewState", "SessionState", or null: a static field.</summary>
+            public string State;
+            /// <summary>The crew's object it stands in (null: static, or the object couldn't be made).</summary>
             public object In;
             public string Name => Field.Name[0] == '<' ? Field.Name.Substring(1, Field.Name.IndexOf('>') - 1) : Field.Name;
             public string Key => Owner.FullName.Substring("CrewWorkPriorities.".Length).Replace('+', '.') + "." + Name;
@@ -121,8 +122,9 @@ namespace CwpCrews
             Build fresh = new Build("fresh", args[0], folders), used = new Build("used", args[0], folders);
             foreach (var build in new[] { fresh, used })
             {
-                // No campaign's file is looked for while testing; a round's start writes none.
+                // No campaign's file is looked for while testing, and not the player's route book either; a round's start writes none.
                 build.Of("Config", "Testing").Value = true;
+                build.Of("SelfRescue.Settings", "Routes").Value = false;
                 // The mod's own start: which modules there are, what the layers hand each other.
                 if (build.Run("Wiring", "Connect") is string wiring) { Console.WriteLine("Wiring.Connect threw: " + wiring); }
             }
@@ -135,9 +137,10 @@ namespace CwpCrews
             var left = new List<string>();
             var not = new List<string>();
             int spoiled = 0;
-            foreach (var place in used.Places().Where(p => p.In != null).ToList())
+            foreach (var place in used.Places().Where(p => p.State != null).ToList())
             {
-                if (fresh.Of(fresh.Mod.GetType(place.Owner.FullName), place.Name) is not Place { In: not null } first) { not.Add($"{place.Key} can't be made without a crew"); continue; }
+                var first = fresh.Of(fresh.Mod.GetType(place.Owner.FullName), place.Name);
+                if (place.In == null || first.In == null) { not.Add($"{place.Key}: its {place.State} can't be made while there is no crew"); continue; }
                 if (!steps.TryGetValue(place.Key, out var step)) { left.Add($"{place.Key}: not in the table"); continue; }
                 // What the steps work on is left as it is: they could do nothing with what isn't one of its kind.
                 string why = null;
@@ -153,7 +156,7 @@ namespace CwpCrews
                 Place now = used.Of(used.Mod.GetType(old.Owner.FullName), old.Name), first = fresh.Of(fresh.Mod.GetType(old.Owner.FullName), old.Name);
                 string a = Text(now.Value), step = steps[key].After;
                 bool same = ReferenceEquals(was, now.Value) && was != null && was is not string && !old.Field.FieldType.IsValueType && was is not Array { Length: 0 };
-                if (old.Round)
+                if (old.State == "CrewState")
                 {
                     if (ReferenceEquals(old.In, now.In) || same && !Harmless.ContainsKey(key)) { not.Add($"{key}: still the last round's object"); }
                     else if (a == Text(first.Value)) { made++; }

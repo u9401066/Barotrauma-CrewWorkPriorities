@@ -21,6 +21,7 @@ namespace CwpCrews
     ///   CWP135  a rule or decision for a field that is gone or no longer needs one
     ///   CWP136  a field in a crew's object that is no crew's, by crews.txt or by its uses
     ///   CWP137  a first value that asks for a crew's state, which is the last round's then
+    ///   CWP138  a line of a module's Release, Reset or Begin that is needless, lost, or in the wrong one of the three
     /// "since" (a git revision, HEAD when left out) only names the new fields in CWP130's message.
     /// </summary>
     internal static class Check
@@ -75,6 +76,12 @@ namespace CwpCrews
             foreach (var (field, asked, through) in Asks.Find(state))
             {
                 Problem("CWP137", $"{state.Source.At(field.Initializer)}", $"the first value of {field.Key} asks {asked.Key}{through}. It is worked out while the new round's objects are made, when a crew's state is still the last round's (and there is none while the mod loads). Set it in the module's Begin, or work it out on the first use.");
+            }
+
+            // CWP138
+            foreach (var s in state.Statements.Where(s => s.Fault != null))
+            {
+                Problem("CWP138", state.Source.At(s.Node), $"\"{FirstValue.Short(s.Node.ToString())}\" in {s.Of}, which runs in {s.Phase} when a round starts: {s.Fault}.");
             }
 
             // CWP133

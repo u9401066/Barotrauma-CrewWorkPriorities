@@ -72,8 +72,8 @@ so a game type there breaks the replay build.
 ## Article 4: Features register themselves
 
 1. A feature is a static class in the folder of its area. `Register()` returns a `Module` with the name shown in reports
-   (Traditional Chinese) and only what it needs: `Tick`, `Reset`, `Sections` (its elements in `priorities.xml`),
-   `Patches`.
+   (Traditional Chinese) and only what it needs: `Tick`, `Release`/`Reset`/`Begin` (Article 9), `Sections` (its elements in
+   `priorities.xml`), `Patches`.
 2. It is listed in `App/ModuleList.cs`. The position decides when its `Tick` runs; the list is never sorted.
 3. Patches go through `p.Patch` only, and the third argument is the class that contains the patch methods. Patch methods
    catch their own exceptions (`ModLog.Error`).
@@ -129,7 +129,9 @@ tag) run their old pick only when their own switch is false; 2.22.10 decides the
    field needs: [CONTRIBUTING](../../CONTRIBUTING.md#where-do-i-put-a-new-field-2260).
 2. A static field holds only what is there once whoever works for whom: settings, what prefabs and other mods are, the world,
    the mod itself. `CWP130` in `tools/ratchet.txt` is 0 and stays there: a crew's state in a static field stops the commit.
-3. `CrewState` is set back by its module's `Reset`; what must outlive the round says so in `rounds.txt`, with the reason.
-4. A state's first value asks for nothing that changes and for nothing of a crew's. Only the game's own thread touches a crew's
-   state, and only `Crews` makes the objects.
+3. A new round makes a new `CrewState` (`Crews.NewRound`): nothing sets one back. What must outlive the round says so in
+   `rounds.txt`, with the reason. A module's `Release` (old state), `Reset` (what is there once for every crew) and `Begin` (new
+   state) hold only what a new object can't do (`CWP138`). Nothing that outlives the round holds an object of a `CrewState`.
+4. A state's first value may ask the clock, the settings and the world, never a crew's state (`CWP137`). Only the game's own
+   thread touches a crew's state, and only `Crews` makes the objects.
 5. A change to how state is held is checked with `inspect.ps1 crews prove` (`PROVE the same`, or every difference explained).

@@ -52,7 +52,7 @@ namespace CrewWorkPriorities
         private static ref bool boardOffSaid => ref Mine.boardOffSaid;
 
         /// <summary>
-        /// The tracked departure machine (registered with MachineWatch, whose round reset forgets its run). A changed recall
+        /// The tracked departure machine (registered with MachineWatch, which forgets its run when a round starts). A changed recall
         /// wait builds a new one only between departures (Idle): a running recall keeps its wait (review departure-7: no run
         /// dropped without its end, no second recall line), and the old tracker leaves MachineWatch (one 出港 entry).
         /// </summary>

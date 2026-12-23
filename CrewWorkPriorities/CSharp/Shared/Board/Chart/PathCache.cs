@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class PathCache
     {
-        /// <summary>The module: the per-frame pump (its time is the perf slot "路徑快取") and the round reset.</summary>
+        /// <summary>The module: the per-frame pump (its time is the perf slot "路徑快取").</summary>
         internal static Module Register() => new Module("路徑快取")
         {
             Tick = (m, c) => Pump(),

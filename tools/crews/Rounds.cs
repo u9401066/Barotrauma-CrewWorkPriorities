@@ -60,7 +60,7 @@ namespace CwpCrews
     {
         public Field Field;
         public Doing Doing;
-        /// <summary>On every way through the resets (nothing throws).</summary>
+        /// <summary>On every way through the steps (nothing throws).</summary>
         public bool Sure;
         /// <summary>For <see cref="Doing.Set"/> and <see cref="Doing.Part"/>: what it is given or what is done to it.</summary>
         public string Words;

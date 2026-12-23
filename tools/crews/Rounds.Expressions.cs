@@ -6,10 +6,10 @@ using System.Linq;
 
 namespace CwpCrews
 {
-    /// <summary>The expressions of a reset: what is set, emptied, changed or called.</summary>
+    /// <summary>The expressions of a step: what is set, emptied, changed or called.</summary>
     internal sealed partial class Rounds
     {
-        /// <summary>What only asks: no work of the reset's own.</summary>
+        /// <summary>What only asks: no work of the step's own.</summary>
         private static readonly HashSet<string> Asking = new HashSet<string>
         {
             "Clear", "Fill", "ToList", "ToArray", "Where", "Select", "Any", "All", "Count", "Contains", "ContainsKey", "TryGetValue", "IsNaN", "ForEach",
@@ -149,7 +149,7 @@ namespace CwpCrews
 
         private static bool Same(ExpressionSyntax on, SimpleNameSyntax name) => on == name || on is MemberAccessExpressionSyntax m && m.Name == name;
 
-        /// <summary>A reset, or another part of the class that resets, is gone into. Anything else is work of its own, and what it may write is a doubt.</summary>
+        /// <summary>A method that sets back or forgets, or another part of the step's own class, is gone into. Anything else is work of its own; what it may write is asked of the call graph.</summary>
         private void Follow(IMethodSymbol target, SyntaxNode at, bool sure, Body body)
         {
             bool reset = facts.Resets.Contains(target) || target.Name.Contains("Reset") || target.Name.StartsWith("Clear") || target.Name.StartsWith("Forget") || target.MethodKind == MethodKind.PropertySet ||
