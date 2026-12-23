@@ -33,12 +33,23 @@ namespace CrewWorkPriorities
             _ => Vector2.DistanceSquared(character.WorldPosition, target.WorldPosition) < HandRange * HandRange,
         };
 
-        /// <summary>A walk ended: there, or (vanilla also ends one at a thing it can't use) the patience runs on, so no walk starts over for ever.</summary>
+        /// <summary>A walk ended: there, or (vanilla also ends one at a thing it can't use) as a failed one: the patience runs, the next walk waits a little.</summary>
         private void Arrived(ISpatialEntity target)
         {
+            if (Near(target))
+            {
+                RemoveSubObjective(ref goTo);
+                waitSince = double.NaN;
+            }
+            else { WalkFailed(); }
+        }
+
+        /// <summary>No way there for now: the patience starts, the next walk comes after <see cref="RetryWalk"/>.</summary>
+        private void WalkFailed()
+        {
             RemoveSubObjective(ref goTo);
-            if (Near(target)) { waitSince = double.NaN; }
-            else if (double.IsNaN(waitSince)) { waitSince = GameClock.Now; }
+            nextWalk = GameClock.Now + RetryWalk;
+            if (double.IsNaN(waitSince)) { waitSince = GameClock.Now; }
         }
 
         /// <summary>
@@ -92,10 +103,11 @@ namespace CrewWorkPriorities
             }
             if (!Near(home))
             {
+                if (GameClock.Now < nextWalk) { return; }
                 TryAddSubObjective(ref goTo,
                     () => new AIObjectiveGoTo(home, character, objectiveManager, repeat: false, getDivingGearIfNeeded: false, priorityModifier: 1f,
                         minimumCloseEnoughDistance: HandRange * 0.6f) { AllowGoingOutside = false, SpeakIfFails = false, DebugLogWhenFails = false },
-                    onCompleted: () => RemoveSubObjective(ref goTo),
+                    onCompleted: () => Arrived(home),
                     onAbandon: () =>
                     {
                         RemoveSubObjective(ref goTo);

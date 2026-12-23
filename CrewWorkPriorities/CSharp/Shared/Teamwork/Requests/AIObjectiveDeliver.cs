@@ -237,7 +237,7 @@ namespace CrewWorkPriorities
             if (outside || now < nextWalk)
             {
                 if (double.IsNaN(waitSince)) { waitSince = now; }
-                if (now - waitSince > WaitFor) { StartReturn("玩家走遠了"); }
+                if (now - waitSince > WaitFor) { StartReturn(outside ? "玩家走遠了" : "走不到玩家那裡"); }
                 return;
             }
             TryAddSubObjective(ref goTo,
@@ -250,12 +250,7 @@ namespace CrewWorkPriorities
                 },
                 // A walk that got there clears an earlier failed one: only a run of failures for WaitFor sends the load back.
                 onCompleted: () => Arrived(target),
-                onAbandon: () =>
-                {
-                    RemoveSubObjective(ref goTo);
-                    nextWalk = GameClock.Now + RetryWalk;
-                    if (double.IsNaN(waitSince)) { waitSince = GameClock.Now; }
-                });
+                onAbandon: WalkFailed);
             if (!double.IsNaN(waitSince) && now - waitSince > WaitFor) { StartReturn("走不到玩家那裡"); }
         }
 
@@ -277,10 +272,10 @@ namespace CrewWorkPriorities
             if (carried.Count == 0 && pending.Count == 0) { Finish(""); }
         }
 
-        /// <summary>One stack: the helped fabricator's input, the inventory, an idle machine the player has open, the feet.</summary>
+        /// <summary>One stack: the helped fabricator's input (while that is the place to go: never from beside a player who walked off), the inventory, an idle machine the player has open, the feet.</summary>
         private DeliverWhere Put(Item item)
         {
-            if (Machine != null && IdleInput(Machine) is ItemContainer help && help.Inventory.TryPutItem(item, character))
+            if (UseMachine() && IdleInput(Machine).Inventory.TryPutItem(item, character))
             {
                 IntoMachine = Machine;
                 return DeliverWhere.Input;

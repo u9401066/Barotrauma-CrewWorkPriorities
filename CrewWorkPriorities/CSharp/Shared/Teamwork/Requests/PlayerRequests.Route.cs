@@ -251,8 +251,8 @@ namespace CrewWorkPriorities
         {
             var r = load.Request;
             if (load.Finished || r.Closed || !Here(r.Player) || (bot?.AIController as HumanAIController)?.ObjectiveManager is not AIObjectiveManager manager) { return null; }
-            // 2.26.0 (F4): the last run's result is read within the second (Track): what it missed must not be fetched once more before that.
-            if (load.Objective is AIObjectiveDeliver last && last.Finished && last.Missed.Count > 0) { return null; }
+            // 2.26.0 (F4): the last run's result is read within the second (Track): what it missed or took back must not be fetched once more before that.
+            if (load.Objective is AIObjectiveDeliver last && last.Finished && (last.Missed.Count > 0 || last.WentBack)) { return null; }
             if (load.Objective != null && !load.Objective.Finished && load.Bot == bot) { return load.Objective; }
             var player = r.Player;
             var objective = new AIObjectiveDeliver(bot, manager, load.Items, player, r.Task == HomeTask.FabHelp ? r.Fabricator : null,
