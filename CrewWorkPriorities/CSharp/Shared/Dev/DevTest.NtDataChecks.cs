@@ -123,7 +123,7 @@ namespace CrewWorkPriorities
                 bool handled = row || Derivation.Coded(id) || MedicalKnowledge.DeadDeclared.Any(d => d.Item == id) || !MedicalKnowledge.Allowed(id);
                 if (!handled) { loose.Add(id.Value); }
             }
-            if (listed.Count > 0) { Log($"Neurotrauma 自己的宣告對不上載入的病症：{string.Join("、", listed)}", Color.Orange); }
+            if (listed.Count > 0) { Log($"Neurotrauma 自己的宣告對不上載入的病症：{string.Join("、", listed)}"); }
             Check("Neurotrauma 自己宣告對不上的物品都有處理（medical.xml 的列、它的程式、或依效果補上）", loose.Count == 0, string.Join("、", loose));
         }
     }

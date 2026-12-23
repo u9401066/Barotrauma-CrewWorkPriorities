@@ -371,10 +371,12 @@ namespace CrewWorkPriorities
             }
             if (now < nextReport) { return; }
             nextReport = now + 60.0;
-            string line = WindowLine(now);
+            string line = WindowLine(now, out bool high);
             if (line == null) { return; }
             nextReport = now + ReportInterval;
-            Log.Line(line, Color.Orange);
+            // 2.26.0: a warning only when the share itself is high; a few slow calls are for whoever reads the log.
+            if (high) { Log.Problem(LogArea.Report, line, Color.Orange); }
+            else { Log.Detail(LogArea.Report, line); }
             StartWindow(now);
         }
 

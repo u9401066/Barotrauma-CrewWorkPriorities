@@ -167,7 +167,8 @@ namespace CrewWorkPriorities
             if (said[i]) { return; }
             said[i] = true;
             string defer = deferrable[i] ? $"，之後每 {DeferEvery} 秒跑一次直到回到預算內" : "（攸關人命或船，不延後）";
-            Log.Problem(LogArea.Report, $"[CWP 效能] 相位「{names[i]}」連續 {StreakLimit} 秒超過預算（{budget:0.0} 毫秒；這次 {ms:0.0}）{defer}", Color.Orange);
+            // 2.26.0: a detail: nobody in the round can act on it, and the [CWP 量測] table and the RESULT line carry the phases' figures.
+            Log.Detail(LogArea.Report, $"[CWP 效能] 相位「{names[i]}」連續 {StreakLimit} 秒超過預算（{budget:0.0} 毫秒；這次 {ms:0.0}）{defer}");
         }
 
         /// <summary>The slowest phase this round (its name and ms; "" and 0 when none ran after the warm-up).</summary>

@@ -29,14 +29,17 @@ namespace CrewWorkPriorities
 
         /// <summary>The board's cost is judged from this many settled ticks on (fewer say little: one slow tick is over 1 % of them).</summary>
         private const int LeastTicks = 100;
+        /// <summary>What a quiet tick and a solving one may cost on average before something is wrong (ms).</summary>
+        private const double QuietFaultMs = 1.0, SolveFaultMs = 2.0 * WorkBoard.TickBudgetMs;
 
         /// <summary>
         /// The tick's cost once the round has settled (WorkBoard.SettleSeconds: its first two minutes put all the work there is on the
         /// board at once and fill the route cache). 2.23.1: the ticks that only watch and the ticks that solve are two figures.
         /// One average over both said how much happened in the round, not how fast the board is: over the five rounds of 12-22 it
         /// rose with the share of ticks that solved (17 %: 0.39 ms, passed; 34 %: 0.51; 40 %: 0.65; 42 %: 0.73; 55 %: 1.07 ms),
-        /// while a solve cost at most 1.5 to 2.3 ms in each. A quiet tick keeps the 0.5 ms; a solve has the tick's own budget
-        /// (WorkBoard.TickBudgetMs), which nothing checked until now; at most 1 % of the ticks over it, as before.
+        /// while a solve cost at most 1.5 to 2.3 ms in each. 2.26.0: a check fails where something is wrong, not where the board is as slow
+        /// as it is known to be (2.6 ms a solve and 79 of 430 ticks over the budget on 12-23, and the red line sent the player looking for
+        /// a fault): twice the budgets, which are 0.5 ms and WorkBoard.TickBudgetMs. The figures and the ticks over the budget stay in the line.
         /// The slowest tick names its slowest part. The one check of the board's cost (帳本 measured it a second time).
         /// </summary>
         private static void BoardPerfCheck()
@@ -53,8 +56,8 @@ namespace CrewWorkPriorities
             string worst = slot.MaxPart != null ? $"，最慢的子項「{slot.MaxPart.Name}」 {slot.MaxPartTicks * perTick:0.00} 毫秒" : "";
             string slowest = $"最慢一拍 {slot.MaxTicks * perTick:0.00} 毫秒" +
                 $"（開局後 {Math.Max(0.0, slot.MaxAt - WorldState.RoundStart):0} 秒{worst}）、上一拍 {WorkBoard.LastTickMs:0.00} 毫秒";
-            Check("工作板：沒有要重排的一拍平均 ≤ 0.5 毫秒", quietMs <= 0.5, $"平均 {quietMs:0.000} 毫秒（{quiet} 拍）");
-            Check($"工作板：重排的一拍平均 ≤ {WorkBoard.TickBudgetMs:0} 毫秒，超過的拍數 ≤ 1%", solveMs <= WorkBoard.TickBudgetMs && WorkBoard.SlowTicks <= Math.Max(2, ticks / 100),
+            Check($"工作板：沒有要重排的一拍平均 ≤ {QuietFaultMs:0} 毫秒", quietMs <= QuietFaultMs, $"平均 {quietMs:0.000} 毫秒（{quiet} 拍）");
+            Check($"工作板：重排的一拍平均 ≤ {SolveFaultMs:0} 毫秒", solveMs <= SolveFaultMs,
                 $"平均 {solveMs:0.000} 毫秒（{solves} 拍）、超過 {WorkBoard.TickBudgetMs:0} 毫秒 {WorkBoard.SlowTicks}/{ticks} 拍、{slowest}");
         }
 

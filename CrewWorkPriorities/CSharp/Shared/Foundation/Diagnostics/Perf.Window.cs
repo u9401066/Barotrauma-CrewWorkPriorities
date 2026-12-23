@@ -27,17 +27,19 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The window's line when it had too much (a share of at least <see cref="HighShare"/> % or 5 calls over 8 ms), else
         /// null: "[CWP 效能] 最近 600 秒：CWP 用掉伺服器 1.2% 的時間（最多的是「…」）；單次最長 47.1 毫秒（「…」，最慢的子項「…」
-        /// 40.2 毫秒，編譯佔 20.1 毫秒），超過 8 毫秒的有 20 次。cwp_perf 看各功能".
+        /// 40.2 毫秒，編譯佔 20.1 毫秒），超過 8 毫秒的有 20 次。cwp_perf 看各功能". <paramref name="high"/>: the share is what was too much.
         /// </summary>
-        private static string WindowLine(double now)
+        private static string WindowLine(double now, out bool high)
         {
+            high = false;
             double seconds = now - windowSince;
             if (seconds < 1.0) { return null; }
             var top = slots.Values.Where(s => !s.Detail);
             long ticks = top.Sum(s => s.Ticks - s.WindowTicks0);
             long slow = top.Sum(s => s.Slow - s.WindowSlow0);
             double share = ticks * msPerTick / (seconds * 1000.0) * 100.0;
-            if (share < HighShare && slow < 5) { return null; }
+            high = share >= HighShare;
+            if (!high && slow < 5) { return null; }
             var most = top.OrderByDescending(s => s.Ticks - s.WindowTicks0).First();
             var worst = top.Where(s => !s.Diagnostic).OrderByDescending(s => s.WindowMax).First();
             string part = worst.WindowPart != null ? $"，最慢的子項「{worst.WindowPart.Name}」 {worst.WindowPartTicks * msPerTick:0.0} 毫秒" : "";
