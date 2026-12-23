@@ -16,7 +16,7 @@ flowchart LR
         GAME["Installed game and LuaCs<br/>tools/work/pub"] --> ALL["tools/check-all.ps1<br/>manual full run"]
     end
     subgraph LIVE["In the owner's round"]
-        BC["cwp_board check<br/>read-only, also about 60 s in<br/>and at the round's end"]
+        BC["cwp_board check<br/>read-only, at any time; runs<br/>by itself at the round's end"]
         RR["F3 console: CWP 回合, CWP RESULT,<br/>CWP 稽核, journal lines"]
         LOG["ConsoleLogs"] --> DG["tools/digest.py summary"]
     end
@@ -122,8 +122,10 @@ Its result, with the game and LuaCs versions, goes into `memory-bank/progress.md
 
 1. There are no unit tests. No test restates the code's own logic; a check compares two independent paths or reads what
    really happened in the round. A check that cannot fail is removed.
-2. `cwp_board check` runs the read-only checks against the owner's real round; it also runs by itself about 60 s into
-   each round and at its end. Its summary line is `[CWP 自檢] … 失敗 0` when nothing failed.
+2. `cwp_board check` runs the read-only checks against the owner's real round at any time; its summary line is
+   `[CWP 自檢] … 失敗 0` when nothing failed. They also run by themselves at each round's end, with the summary in the round
+   report (`[CWP 回合] 自檢：… 失敗 0`), and not while the round is played: up to and including 2.25.2 they also ran about
+   60 s in, which stopped the game for a moment (`<Board livecheck>` brings that back for an evening that needs it).
 3. The round report (`[CWP 回合]`, `[CWP RESULT]`, `[CWP 稽核]`) and the journal say what happened;
    `python -I tools/digest.py <log>` summarises a log.
 4. The owner tests in play. Test-server scenarios (`devtest.flag`, `cwp:scenario`) are not run by default; only when the

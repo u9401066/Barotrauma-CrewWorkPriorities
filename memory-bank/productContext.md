@@ -22,8 +22,8 @@
 ## Testing policy
 
 No logic-mirroring unit tests and no test-server suites by default (decision G6). Offline checks run through the
-pre-commit hook, selected from the changed files; the in-game read-only self-check `cwp_board check` runs about 60 s
-into each round; the owner tests in play, and every release note says what was not tested.
+pre-commit hook, selected from the changed files; the in-game read-only self-check runs by itself at each
+round's end and with `cwp_board check` at any time; the owner tests in play, and every release note says what was not tested.
 
 ## The problem
 

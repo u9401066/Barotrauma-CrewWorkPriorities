@@ -51,9 +51,11 @@ flowchart LR
 
 ## Runtime
 
-- **Start-up:** `Wiring.Connect` hands `ModuleList` to the engine; `Modules.PatchAll` installs patches (a missing vanilla
-  method skips only its own patch); `Config.Load` reads the settings once all mods are loaded.
-- **Each round:** `Modules.ResetAll`; the compatibility report; `cwp_board check` about 60 s in.
+- **Start-up:** `Wiring.Connect` makes the crew's state objects (`Crews`) and hands `ModuleList` to the engine; `Modules.PatchAll` installs patches (a missing vanilla
+  method skips only its own patch); `Config.Load` reads the settings once all mods are loaded; then `WarmUp` compiles CWP's methods on two
+  background threads (2.26.0, server or single player).
+- **Each round:** `Modules.NewRound` (2.26.0): every module's `Release` and `Reset`, new `CrewState` objects, every `Begin`; the compatibility
+  report. The self-check runs by itself at the round's end only (`<Board livecheck>`, G57).
 - **Each second:** the frame driver (`FrameDriver`, 2.22.4) runs 8 phases, one per server tick, with a 6 ms frame cap:
   item snapshot, situation, damage control, domains and incidents, ship mode, board compute (roster, hull chart, feed,
   leases, minds, clearing, sequencer, invariants), outcomes. Decide, then apply: `WorkBoard.Compute` only queues;
@@ -94,7 +96,8 @@ flowchart TD
 
 ## Where state lives
 
-- In memory only, cleared each round (`Modules.ResetAll`), except: the combat-gear tag `cwpcombatgear` on worn armour,
+- In objects, one per class and crew (`Crews.Now`, 2.26.0): `CrewState` lives for a round, `SessionState` from load to unload; static fields hold
+  only what is there once ([2.26-CREWS](../docs/design/2.26-CREWS.md)). Nothing of it is kept on disk, except: the combat-gear tag `cwpcombatgear` on worn armour,
   blood types per campaign (never written under the test flag), from 2.22.7 the D8 consumption file on the host, and from 2.25.2
   `routes.xml` (bad stretches of our own subs), `language.txt` and `player-languages.txt` in `ModConfigs/CrewWorkPriorities`, and the
   cabinet tags `cwphome:<kind>`, `cwphomeset`, `cwphomeonly` in the sub's save. The sub's waypoints are never saved changed.
@@ -122,9 +125,8 @@ flowchart TD
 
 ## Planned changes
 
-- 2.26.0 (G56): the state of a crew moves from static fields into objects, one set per crew, reached under the old names; the code acts for
-  "the crew now", set at every entry from the game. Things of the world (level, items, clock, settings, texts, log) stay single.
-  `Domain` is not touched. Behaviour unchanged.
-- 2.27.0 (G55, G56): a second crew (an enemy crew, the other PvP team) on the same engine; events tagged with whose they are and who knows
-  of them.
+- 2.27.0 (G60): the improved edition. New shared parts: lines as families with several wordings and an owner by trade, the crew's book of facts
+  (kept with the campaign), one table of job kinds, one budgeted sweep for the crew-wide timers.
+- 2.28.0 (G55, G56): a second crew (an enemy crew, the other PvP team) on the same engine: a crew object that "ours" is asked of, every entry
+  from the game says whose it is, what is there once runs once for the world, events tagged with whose they are and who knows of them.
 - `ClaimBook` and the rod swap outside `AIObjectiveSwap` go with the kept restore switches (D-8.17, D-8.32), which are undecided.

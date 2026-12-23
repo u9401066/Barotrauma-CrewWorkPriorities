@@ -1,37 +1,35 @@
-2.25.2: Your crew fights back, and helps you
+2.26.0: The same crew, lighter to run
 
-Not run in the game yet: static checks and three reviews only. Please back up your save first.
+Not run in the game yet: static checks, comparisons of the compiled code and measurements outside the game only. Please back up your save first.
 
-- Under fire the crew splits its hands between guns and leaks instead of leaving the guns.
-- Treating someone? A bot brings what you lack. At a gun? You hear what it can hit. The crew asks, never orders; !busy stops it.
-- Go down at home and bots carry you to a bed when there is time and the way is safe (switch on the tab Your call). Someone down in a wreck, ruin or friendly outpost is fetched.
-- Every player reads the crew in his own language: English, 繁體中文, 简体中文, 日本語, Русский (first row of the settings window, or !lang). The last three were not read by a native speaker yet; many F3 details are still Chinese.
-- Pistols in peace, heavy weapons in the armory until needed. !cabinet weapons says what a cabinet is for.
-- All settings also in Settings > Mod Settings (in a lobby or a round).
-- Dead-end waypoints in wrecks and beacon stations are joined; bad spots of your own sub are remembered.
-- Chat commands work in single player. PvP and tutorials are left to the game.
-- Fixed: the medic swapping tools without end, jobs changing hands every second, miners stuck at the hatch.
+- The short freeze about a minute into every round should be gone. It was CWP checking itself; it now does that when the round ends.
+- CWP gets itself ready in the background while you are in the lobby, so the first round of an evening should stutter less.
+- Counting supplies and finding a place for things take far less work.
+- A new round starts with new memory instead of clearing the old one value by value, where one could be forgotten.
+- What the crew does, says and decides is meant to be the same as in 2.25.2. Your settings stay as they are.
+- Two new settings, best left alone: when the self-check runs, and the getting ready in the background.
 
-If the mod doesn't load, delete ModConfig.xml in its folder and tell us.
+If another mod seems to have no effect on the bots, switch off "Prepare CWP before the round" (CWP settings, tab Comms) and enter the lobby again. cwp_compat in F3 lists what was changed so late that CWP may have missed it.
+Coming from 2.23.0.1? You also get everything of 2.25.2: a crew that fights back, helps you, and speaks each player's own language. If the mod doesn't load then, delete ModConfig.xml in its folder and tell us.
+Something odd that only shows in the second round of an evening? Please tell us, with the log.
 Your orders always win.
 Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
 
 ----
 
-2.25.2：船員會還手，也會幫你
+2.26.0：船員一樣，跑起來更輕
 
-還沒在遊戲裡跑過，只有靜態檢查和三輪審查。請先備份存檔。
+還沒在遊戲裡跑過，只有靜態檢查、編譯後程式的比對，和遊戲外的測量。請先備份存檔。
 
-- 挨打時，船員把人手分給開砲和補洞，不再丟下砲位。
-- 你在治療時，bot 把缺的東西拿來；你坐在砲位時，告訴你打得到什麼。只請求、不命令，打「!沒空」就不找你。
-- 你在家裡倒下時，來得及、路上也安全，bot 就把你搬到病床（開關在「你決定」分頁）。倒在沉船、遺跡或友善據點裡的人會有人去接。
-- 每位玩家用自己的語言看船員的話：英文、繁中、簡中、日文、俄文（設定視窗第一列，或「!語言」）。後三種還沒有母語者看過；很多 F3 細節仍是中文。
-- 平時帶手槍，重火力留在軍械庫，需要時才拿。「!櫃子 武器」指定櫃子放什麼。
-- 完整設定也在「設置 → 模組設置」（大廳或回合中）。
-- 沉船和信標站不相連的路點會接起來；自己船上常卡人的地方會記得。
-- 單人遊戲也能用聊天指令。PvP 和教學完全交給原版。
-- 修正：醫官不停換器械、同一件工作每秒換人、採礦的人卡在艙口。
+- 每回合開始約一分鐘時的那一下卡頓，應該不會再有了。那是 CWP 在檢查自己，現在改到回合結束時才做。
+- 你還在大廳時，CWP 就先在背景把自己準備好，當晚第一回合應該比較不會一頓一頓的。
+- 清點庫存、幫東西找位置，要做的事少很多。
+- 新回合直接用全新的記憶，不再把舊的數值一個一個清掉，比較不會漏掉哪一個。
+- 船員做什麼、說什麼、怎麼決定，都應該和 2.25.2 一樣。你的設定不會變。
+- 多了兩個設定，平常不用動：自檢什麼時候跑、要不要先在背景準備。
 
-如果模組沒載入，刪掉模組資料夾裡的 ModConfig.xml 並告訴我們。
+覺得別的模組對 bot 沒有作用時，把 CWP 設定「通訊」分頁的「開局前先準備好 CWP」關掉，再重新進大廳。在 F3 打 cwp_compat，會列出哪些地方改得太晚、CWP 可能看不到。
+從 2.23.0.1 更新的話，2.25.2 的內容也一起到：船員會還手、會幫你，每個人看到自己的語言。更新後模組如果沒載入，刪掉模組資料夾裡的 ModConfig.xml 並告訴我們。
+如果有怪事只在當晚第二回合才出現，請告訴我們，並附上紀錄檔。
 你的命令永遠優先。
 完整更新紀錄：https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md

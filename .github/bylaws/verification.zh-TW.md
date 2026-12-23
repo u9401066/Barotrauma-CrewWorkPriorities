@@ -16,7 +16,7 @@ flowchart LR
         GAME["安裝的遊戲和 LuaCs<br/>tools/work/pub"] --> ALL["tools/check-all.ps1<br/>手動完整檢查"]
     end
     subgraph LIVE["在擁有者的回合裡"]
-        BC["cwp_board check<br/>唯讀，開局約 60 秒<br/>和回合結束時也會跑"]
+        BC["cwp_board check<br/>唯讀，隨時可以跑；<br/>回合結束時自動跑一次"]
         RR["F3 主控台：CWP 回合、CWP RESULT、<br/>CWP 稽核、紀錄行"]
         LOG["ConsoleLogs"] --> DG["tools/digest.py 摘要"]
     end
@@ -115,8 +115,9 @@ sh .githooks/pre-commit --range v2.22.6..HEAD    # 在 Git Bash，從儲存庫�
 ## 第 5 條：在遊戲裡
 
 1. 沒有單元測試。不寫重述程式自身邏輯的測試；檢查要比較兩條獨立的路，或讀回合裡真正發生的事。不可能失敗的檢查要刪掉。
-2. `cwp_board check` 對擁有者真正的回合跑唯讀檢查；每回合開始約 60 秒和回合結束時也會自己跑。沒有失敗時摘要行是
-   `[CWP 自檢] … 失敗 0`。
+2. `cwp_board check` 對擁有者真正的回合跑唯讀檢查，隨時可以打；沒有失敗時摘要行是 `[CWP 自檢] … 失敗 0`。每回合結束時也會自己跑，
+   摘要寫在回合報告裡（`[CWP 回合] 自檢：… 失敗 0`）；回合進行中不跑。到 2.25.2 為止，開局約 60 秒也會跑一次，遊戲會停一下；
+   哪天需要在回合中就看到結果，用 `<Board livecheck>` 打開。
 3. 回合報告（`[CWP 回合]`、`[CWP RESULT]`、`[CWP 稽核]`）和紀錄說明發生了什麼；`python -I tools/digest.py <紀錄>` 可以摘要一份紀錄。
 4. 擁有者在遊玩中測試。測試伺服器情境（`devtest.flag`、`cwp:scenario`）預設不跑；只在擁有者要求時，照
    [TESTING](../../docs/TESTING.zh-TW.md) 的安全步驟跑（關閉遊戲、備份、沙盒模式、絕不載入戰役、結束後還原、確認簡化物理那一行）。

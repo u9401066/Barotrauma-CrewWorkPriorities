@@ -57,7 +57,7 @@ flowchart LR
   what they hold and where they are, exits by doors and openings. `cwp_catalog` writes how every item was classified;
   `<Weapon>` in `priorities.xml` fixes a misrecognised weapon. Every area in detail, with what isn't automatic:
   [MOD-ITEMS](MOD-ITEMS.md).
-- **Behaviour only, in isolated patches.** 99 Harmony patches on 97 game methods (2.25.2, `tools/patchlist.txt`; the game client 100), nearly all bot behaviour (objective priorities and
+- **Behaviour only, in isolated patches.** 99 Harmony patches on 97 game methods (2.26.0, `tools/patchlist.txt`; the game client 100), nearly all bot behaviour (objective priorities and
   validity, combat, rescue, steering, storage). A feature's error is caught and logged without stopping the others;
   a game method that no longer exists only disables that one patch.
 - **Server-side.** All of it runs where the bots are simulated (the server, or single player). Client-only mods

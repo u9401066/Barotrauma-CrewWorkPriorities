@@ -1,13 +1,13 @@
 # System Patterns
 
-> 中文摘要：CWP 反覆使用的做法：程式規則（工作板發布、租約、日誌、一個狀態一個寫入者、純 Domain）、版本號與提交格式、以及驗證方式（pre-commit 只跑選到的檢查、不跑 CI、遊戲內自檢）。
+> 中文摘要：CWP 反覆使用的做法：程式規則（工作板發布、租約、日誌、一個狀態一個寫入者、純 Domain、狀態放在每回合全新的物件裡）、版本號與提交格式、以及驗證方式（pre-commit 只跑選到的檢查、不跑 CI、遊戲內自檢、離線執行不寫進擁有者的資料夾）。
 
 The binding rules are in `CONSTITUTION.md`, `.github/bylaws/`, `AGENTS.md` and `CONTRIBUTING.md`; this file is the
 short memory of the patterns behind them.
 
 ## Code patterns
 
-- **Register, don't wire by hand.** A feature registers its patches, hook, round reset and settings in `Register()` and
+- **Register, don't wire by hand.** A feature registers its patches, hook, steps at a round's start and settings in `Register()` and
   is listed in `App/ModuleList.cs`; the order there is the run order, never sorted.
 - **Patches through `p.Patch` only**, the third argument the class holding the patch methods. Patch methods catch their
   own exceptions. `tools/patchlist.txt` and `docs/MODULES.md` are generated (`inspect.ps1 update`), never hand-edited.
@@ -30,6 +30,18 @@ short memory of the patterns behind them.
 - **Other mods only in `Integrations/`** (lint R26): one adapter per mod; in-memory fixes only for clear defects against
   the mod's declared intent, logged and switchable; never balance changes.
 - **`Domain` is pure:** plain values, the time as a parameter, no mutable static state (`inspect structure`, lint R13).
+- **State objects (2.26.0, G58).** What a class remembers about the crew stands in its nested `CrewState` (`Mine`: new at every round's start)
+  or, with a reason in `tools/crews/rounds.txt`, `SessionState` (`Lasting`: from load to unload), found through `Crews.Now`; one per thing stands in the
+  thing; a static field holds only what is there once. Nobody writes a reset: `Release` gives back what a class put outside itself, `Reset` starts
+  over what exists once, `Begin` does what a first value can't. A first value never asks a crew's state, and nothing that outlives the round keeps
+  an object of a `CrewState`. New field: write it `private static`, `git add`, `inspect.ps1 crews convert <Class>`.
+- **A static list that holds items, people or subs is emptied after use**, not only before the next: a filter or scratch list nobody asks again
+  keeps a whole past round alive (found offline while 2.26.0 was built, with made-up items: up to 3,131 items and both submarines of rounds
+  long over; mended before the release, 2.25.2 never had it).
+- **A spread job only reads.** Its owner applies the result at its next safe point, or never when the pass is dropped. One named exception: the
+  gathering look may choose a kind's main cabinet (`Spread`).
+- **Ask a kind once, not each item:** a standing question about prefabs is an `ItemScan.PrefabFilter`; a whole pass over the items asks the kept
+  buckets first. Faster code shows by the same answers of the old and the new build on made-up worlds, not by timing alone.
 - **Numbers are named:** priority bands in `Foundation/Priorities/Bands.cs` (CWP100), cost-model numbers in
   `Domain/Scheduling/Weights.cs` (CWP102); estimates are marked APPROX with an id (A1...) and listed in ARCHITECTURE.
 - **Files:** `Type.cs` or `Type.Part.cs`, at most 400 lines, one folder per class, a `/// <summary>` on each.
@@ -73,11 +85,16 @@ a `Co-Authored-By` trailer when an AI co-authored. Older commits use `2.22.6: ..
 - **`tools/check-all.ps1` is a manual full run,** only after a game or LuaCs update (every binding may break; run
   `publicize.ps1` first) or when the owner asks.
 - **No logic-mirroring unit tests; no test-server suites by default.** Checks compare two independent paths or read
-  what happened in a real round. In-game read-only self-checks: `cwp_board check` (about 60 s into each round). The
-  owner tests in play; every report says what was not tested.
+  what happened in a real round. In-game read-only self-checks: `cwp_board check` at any time, by themselves
+  only at each round's end (G57). The owner tests in play; every report says what was not tested.
 - **Reproducible cases are kept,** never thrown away: a de-identified log cut in `tools/samples/` (players `Player1...`,
   bots `Bot1...`, no paths with user names), a `tools/replay` fixture, or an in-game self-check group.
-- **A refactoring is proven** with `inspect.ps1 compare old.dll new.dll [renames.txt]`, every difference explained.
+- **A refactoring is proven** with `inspect.ps1 compare old.dll new.dll [renames.txt]`, every difference explained; a change to how state is held
+  with `inspect.ps1 crews prove` and `crews rounds`.
+- **An offline run never writes into the owner's ModConfigs folder (G59).** Turn the log file off, or point the game's save folder at a scratch folder,
+  before the first line of CWP's code runs; compare the owner's folder before and after.
+- **Measured outside the game is said so.** Offline milliseconds are no promise for a round; `cwp_perf` and `[CWP 量測]` decide.
+- **The simulator tunes, it never judges:** `inspect.ps1 sim` gives a reason to try a value in play; it is no check and no gate (G61).
 
 ## Docs
 

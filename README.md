@@ -112,12 +112,13 @@ The [architecture notes](docs/ARCHITECTURE.md) have the detail behind each box.
   folder first**. Your own settings live in `ModConfigs/CrewWorkPriorities/settings.xml` and survive the update. If old
   source files stay behind, the mod won't load.
 
-**Did it work?** When the game starts, the console shows `[CWP] 已載入設定 …` with the number of sections read and the
+**Did it work?** When the game starts, the console shows `[CWP] settings loaded: …` with the number of sections read and the
 warnings. Once the first round starts, `[CWP 相容]` lists any other mods that change the same methods. If both lines are
 missing, LuaCs isn't enabled or may not run C#. If it says `Compilation failed`, the game and LuaCs versions probably
-don't match.
+don't match. On a server or in single player, `[CWP] compiled ahead: … methods, … s` appears a few seconds after you enter the
+lobby or the game: CWP got itself ready in the background, so that the first round doesn't have to (`<RuntimeFixes warmup>`).
 
-| Way to play | What CWP does there (2.25.2) |
+| Way to play | What CWP does there (2.26.0) |
 | --- | --- |
 | Single player: campaign, missions, sandbox | On; the chat commands are answered in the chat box |
 | Hosted from the game, alone or with friends | On; the host and players with every permission change the settings |
@@ -350,7 +351,7 @@ page (`docs/images/cards/`). The Mermaid sources, with the files each was checke
 - **A quieter console:** only problems and key lines print by default. `cwp_log <area> detail` opens an area's detail
   lines, and every line is still written to `ModConfigs/CrewWorkPriorities/logs`.
 
-At 2.25.2 there are 320 feature switches, 381 values, 17 for upkeep and the 48 kept ones. Every key, its kind, default, range, when it
+At 2.26.0 there are 320 feature switches, 382 values, 18 for upkeep and the 48 kept ones. Every key, its kind, default, range, when it
 applies and its labels: [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md).
 
 ## Console commands
@@ -361,7 +362,7 @@ applies and its labels: [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md)
 | `cwp_board` | The work board: open tasks, who holds what, what can't be covered. `who`, `why <bot \| task>` (the lives gained, what is subtracted, the runner-up), `log [n]`, `check` (the self-checks, read-only; also run at each round's end), `on`/`off`/`shadow [kind]`, `minds`, `trait <name> <trait>`, `record on\|off`, `dump` |
 | `cwp_config` | Your `ModConfigs` settings file: `get`, `set`, `reset <section>.<attribute>`, `schema`, `import <file>`, `preset vanilla\|balanced\|autonomy\|prev` |
 | `cwp_log` | Which console areas print detail; `cwp_log <area\|all> key\|detail\|off` |
-| `cwp_compat` | Which other mods (C# and Lua) change the same game methods, vanilla originals another mod skipped, and each mod adapter's fixes |
+| `cwp_compat` | Which other mods (C# and Lua) change the same game methods, vanilla originals another mod skipped, small methods changed so late that CWP may have missed it (2.26.0), and each mod adapter's fixes |
 | `cwp_matrix` | The ship's capability matrix: 14 domains × prepare, detect, respond, recover, report; `cwp_matrix <domain or number>` prints a row's reasons |
 | `cwp_medical` | What CWP knows about every affliction (vanilla and mods), what treats it and where that knowledge comes from; the full list goes to `medical.txt` |
 | `cwp_meditems` | Every medical item of every mod and what CWP makes of it (`medical.xml`, Neurotrauma, declared, derived, avoided, with the reason); `cwp_meditems <filter>` |
@@ -374,7 +375,7 @@ applies and its labels: [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md)
 | `cwp_weapons` | Every weapon with its tier (worn in peace, kept in the armory, never without being told, melee) and why; `cwp_weapons <words>` filters |
 | `cwp_carry` | What each bot carries and who wants it; `cwp_carry <name>` for one bot |
 | `cwp_ready` | What's missing before departure: fuel, ammo, diving gear, medicine, repairs |
-| `cwp_perf` | How much server time each feature takes |
+| `cwp_perf` | How much server time each feature takes; the same table goes into the log file every 10 minutes and at the round's end (`[CWP 量測]`) |
 | `cwp_catalog` | Writes `catalog.txt`: how every item was classified, modded ones included |
 | `cwp_trace` | Job tracking on or off: every change of job, and why nobody handles a problem |
 | `cwp_reload` | Loads the settings again |
@@ -396,10 +397,10 @@ summary per round.
   files touch ([how](docs/TESTING.md#offline-checks)). There is no CI.
 - **The owner's rounds:** 2.22.6 was played in three rounds (12-18); those rounds drove 2.22.6.1 to 2.22.8. One round on
   2.22.10 (12-21) drove 2.22.10.1, 2.22.10.2 and the station parts of 2.23.0. 2.23.0 was played for one evening (12-22, five rounds,
-  one player with 8 to 10 bots, hosted from the game); that drove 2.25.2. **Nothing new in 2.25.2 has been run in the game yet**,
-  only through the static checks and three rounds of review. The
-  self-check lines and the round report are how the first rounds of a version are read.
-- **Never seen in game:** everything new in 2.25.2; the departure recall, operating in an arrest, a station under attack, hauls by
+  one player with 8 to 10 bots, hosted from the game); that drove 2.25.2. The first session on 2.25.2 began on 12-23; its log is
+  not evaluated yet. **Nothing of 2.26.0 has been run in the game.** That it does the same as 2.25.2 was compared outside the
+  game, on the compiled code and on made-up stores and items, and so was its speed ([changelog](CHANGELOG.md)). The self-check lines and the round report are how the first rounds of a version are read.
+- **Never confirmed in game:** what is new in 2.25.2 and 2.26.0; the departure recall, operating in an arrest, a station under attack, hauls by
   crate, burning nests, buying and wiring; hostile outposts, Thalamus and automatic turrets. Every session so far had one player hosting a campaign: several players at once,
   single player and a dedicated server are checked in the code only. For anything else, see [COMPATIBILITY](docs/COMPATIBILITY.md#not-tested--limits).
 
