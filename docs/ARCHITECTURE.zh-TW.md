@@ -817,6 +817,8 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **原版收拾也照規矩**（`FloorSweep.Vanilla.cs`，`<FloorSweep vanillawaits>`）。`AIObjectiveCleanupItems` 和閒著的 bot 在房間裡順手撿的，在
   `ShipGate.Chores` 關著時（戰鬥、有人登艦、損管）先停；放下不到 `settle` 秒的、這段時間玩家拿過的、別人或掃地工作正在收的都不碰。
   在原版挑目標時問，另外每 2 秒問一次正在做的，因為原版的迴圈會留著它認得的目標（R166）。玩家下令的整理不受影響。
+- **留給隊友的衣服不動**（`Outfit.Claimed`）：有人正要去穿的，集中、掃地和原版收拾都不碰。前線的人不讓出會少超過兩倍 margin 分的東西，
+  也不讓出脫下來還是會留給自己的（`Outfit.Yield.cs`）。
 
 ## 每個裝置一個主人（2.22.8）
 

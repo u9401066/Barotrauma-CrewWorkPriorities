@@ -272,6 +272,7 @@ namespace CrewWorkPriorities
                 if (__result && Config.Enabled && Hazards.CarriesSource(item)) { __result = false; } // 2.21.1: an Ignis Latex Canister or what holds it
                 if (__result && Config.Enabled && Config.IsAuthority && HarborRefuses(item, character)) { __result = false; } // 2.22.1: the spin, a player's thing (at home)
                 if (__result && Config.Enabled && Config.IsAuthority && Kept(item)) { __result = false; } // 2.22.10.2 K3: an operation's tool, a set-down hand-over (Ref R166)
+                if (__result && Config.Enabled && Config.IsAuthority && Outfit.Claimed(item, character)) { __result = false; } // 2.26.0: clothes a crewmate is about to put on
                 if (__result && LeavesAlone(item, character, GameClock.Now) != null) { __result = false; } // 2.26.0: <FloorSweep vanillawaits>
             }
             catch (Exception e) { ModLog.Error("FloorSweep.CleanupTarget", e); }

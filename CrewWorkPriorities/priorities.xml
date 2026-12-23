@@ -3484,7 +3484,8 @@
        2.22.0.1 hotfix：fairyield：平時換裝把身上的東西讓給隊友時，自己換上的要差不多（最多少 2 倍 margin 分或原本的四分之一），
          不然只有自己不是前線、而且隊友多得的分數至少是自己少掉的兩倍才讓；脫下來會留給前線的人（firstpick）、隊友根本拿不到的也不讓
          （12-17：助手把 Combat Engineer（19.8 分）換成司務長服裝（2.8 分）讓給技師，技師因為 firstpick 拿不到，被收進軍械庫，助手後來穿著司務長服裝陣亡）；
-         放在地上留給隊友時也不留給拿不到的人。不讓時寫一行 [CWP 換裝] …不把 X 讓給 Y：原因（fairyield）。false＝2.22.0。 -->
+         放在地上留給隊友時也不留給拿不到的人。2.26.0（12-23：保全把 33.5 分的制服換成 25.4 分的讓給助手，那件之後誰都不能穿、四個人搬來搬去）：
+         前線的人最多只能少 2 倍 margin 分；脫下來還是會留給自己的不讓；留給隊友的衣服，歸位、掃地和原版收拾都不碰。不讓時寫一行 [CWP 換裝] …不把 X 讓給 Y：原因（fairyield）。false＝2.22.0。 -->
   <GearFixes approach="true" approachwindow="120" alarm="false" margin="8" maxtrip="40" gainmin="8" combatslow="0.45" priority="59.5" restoreafter="90" flapwindow="60" flapquiet="240" brokenat="5" />
 
   <!-- 船況修正（2.22.0）：ballastsinking：船已經過重、正在下沉時，壓載艙和氣閘的破洞算「浮力有危險」，照補、不延後（以前只看 300 秒內會不會失去浮力，

@@ -224,8 +224,8 @@ namespace CrewWorkPriorities
             if (item == null || item.Removed || (skip.TryGetValue(item, out var s) && now < s.Until)) { return false; }
             // 2.22.7 review (jobs-4): a unit the stock ledger moves is the ledger's (never two bots after one item).
             if (StockLedger.MoveLive(item)) { return false; }
-            // 2.22.10.2 K3: kept since the scan (an operation began, a hand-over set it down there).
-            if (Kept(item)) { return false; }
+            // 2.22.10.2 K3: kept since the scan (an operation began, a hand-over set it down there). 2.26.0: clothes kept for a crewmate.
+            if (Kept(item) || Outfit.ReservedBy(item) != null) { return false; }
             if (prefabFails.TryGetValue(item.Prefab, out var pf) && now < pf.Until) { return false; }
             bool inBag = item.ParentInventory != null;
             if (inBag && !(item.Container is Item holder && holder.HasTag(DespawnContainer) && holder.ParentInventory == null)) { return false; }

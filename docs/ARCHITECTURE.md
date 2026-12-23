@@ -1044,6 +1044,9 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   lain there for less than `settle`, what a player had in hand since then, and what another bot or the sweep's run is putting away. Asked
   in vanilla's target filter, and every 2 s of the attempts under way, because the loop keeps a target it knows (R166). An order to
   clean up goes by none of it.
+- **A garment kept for a crewmate stays where it is** (`Outfit.Claimed`): gathering, the floor sweep and vanilla's tidying leave alone
+  what somebody is about to put on. A fighter hands nothing over that costs it more than twice the margin, nor what would be kept for
+  itself once it is off (`Outfit.Yield.cs`).
 
 ## One owner per device (2.22.8)
 

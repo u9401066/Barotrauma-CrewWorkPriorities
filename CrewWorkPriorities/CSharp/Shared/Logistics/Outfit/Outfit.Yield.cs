@@ -80,6 +80,12 @@ namespace CrewWorkPriorities
                 if (to == null) { continue; }
                 var (alternative, score) = BestOther(character, slot, worn, floors[slot], state, now);
                 if (alternative == null || best - (open[slot] - score) < 2f * Settings.Margin) { continue; }
+                // 2.26.0 (play 12-23): the fighter it would be kept for may be the giver itself (WouldKeep leaves out who wears it).
+                if (Fighter(character, out _) && CombatProtection(worn, ThreatMix.Boarders) > CombatProtection(alternative, ThreatMix.Boarders) + 1f)
+                {
+                    NoteUnfair(character, worn, to, "脫下來還是會留給自己", now);
+                    continue;
+                }
                 if (Unfair(character, open[slot], score, best, to) is string why)
                 {
                     NoteUnfair(character, worn, to, $"{why}（換成 {alternative.Name}）", now);
@@ -96,14 +102,16 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.0.1 (fairyield): why handing the worn item over would leave the bot much worse off (null: fair). Fair when the
-        /// replacement is comparable (it loses at most twice the margin or <see cref="FairShare"/> of <paramref name="from"/>);
+        /// replacement is comparable: it loses at most twice the margin, or, for one that is no fighter, <see cref="FairShare"/> of
+        /// <paramref name="from"/> (2.26.0; the share came first, and a guard gave its uniform away for 8.1 of 33.5 points);
         /// otherwise only when the bot is no fighter and the crewmate gains at least twice what the bot loses.
         /// </summary>
         private static string Unfair(Character character, float from, float to, float gain, Character other)
         {
             float loss = from - to;
-            if (loss <= System.Math.Max(2f * Settings.Margin, FairShare * System.Math.Max(from, 0f))) { return null; }
+            if (loss <= 2f * Settings.Margin) { return null; }
             if (Fighter(character, out _)) { return $"自己是前線，換下來少 {loss:0.0} 分"; }
+            if (loss <= FairShare * System.Math.Max(from, 0f)) { return null; }
             return gain < 2f * loss ? $"{other.Name} 只多 {gain:0.0} 分，自己少 {loss:0.0} 分（{from:0.0}→{to:0.0}）" : null;
         }
 
