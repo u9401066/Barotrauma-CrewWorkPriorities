@@ -80,7 +80,7 @@ never all of them by routine:
 | Four builds: server and client, against LuaCs's references and the installed game | Code that only compiles with one of them |
 | Binding check | Vanilla types and members that exist in LuaCs's references but not in the installed game (a `MissingMethodException` in play) |
 | Patch check | Patched methods that don't exist, have different argument types, or have parameters with other names |
-| `inspect.ps1 check` | Patches that don't match `patchlist.txt`, name the wrong class, or belong to a feature missing from `ModuleList`. Also calls to a higher layer, classes spread over several folders, wrong file names, files that are too long, missing or doubled summaries, and an outdated module index. |
+| `inspect.ps1 check` | Patches that don't match `patchlist.txt`, name the wrong class, or belong to a feature missing from `ModuleList`. Also calls to a higher layer, classes spread over several folders, wrong file names, files that are too long, missing or doubled summaries, and an outdated module index. Since 2.26.0 also static fields that would make two crews share one state, and fields the next round would find as the last one left them (the `CREWS` line). |
 | `lint_cwp.py` | Mistakes that once made it into a release |
 | XML | Files that can't be read |
 | `digest.py --selftest` (2.21.3) | The log digest no longer reproducing the known numbers of its samples (a de-identified cut of a real 2.20.7 log, and the 2.21.3 line formats) |
@@ -518,6 +518,8 @@ OldClass -> NewClass
 
 - **Nothing to check:** things the compiler numbers by position (lambdas, closures, local functions) are compared by
   content. Private and internal count as the same.
+- **A class moved into its `CrewState`** (2.26.0): `inspect.ps1 crews convert` does the whole comparison itself, first undoing
+  the move in the compiled code ([the crews tool](../tools/README.md#the-crews-tool-crews-2260)); its last line is `PROVE the same`.
 - **`order`:** a class's field initializers come out in a different order. **`moved`:** static initializers moved to
   another class along with their fields. Both are harmless as long as no initializer reads another field, so check
   those classes.

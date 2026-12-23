@@ -1,0 +1,52 @@
+# 2.26.0: what the code alone can't show about a static field that changes. Read by inspect.ps1 check (the CREWS line) and by
+# every inspect.ps1 crews command; the design is "one engine, several crews": what belongs to a crew moves into an object per crew.
+# One rule per line:
+#   shared|helper|crew|entity <Type | Type.field | Folder/ | Folder/File.cs> … | why
+#     shared  there once, whoever works for whom: the world, prefabs, other mods, texts, the mod itself
+#     helper  a fixed or empty answer, or a scratch buffer: nothing of it lives on
+#     crew    a crew's state (what the tool can't decide counts as this: only needed against a wrong guess)
+#     entity  a crew's state asked only by its key
+# The most exact pattern wins; a rule never turns a constant into state. A new rule needs its reason, like an exception in
+# structure.txt: a crew's state called shared mixes two crews without a word, a shared one kept per crew only costs memory.
+
+# The world exists once, whoever looks at it. Their refresh must run once per second for the world, not once per crew.
+shared ItemScan | one walk over Item.ItemList serves every crew; each crew filters by its own subs
+shared PlayerTouch | what human players did to a device; both crews respect it
+shared Senses.smoke Senses.lastSmoke Senses.spreads Senses.openGaps | the physics of smoke and sound; who knows it is Awareness's business (Senses.noises is the crew's: only noises aboard our subs are kept)
+shared RouteMend | the level's waypoint islands, joined once for everyone (vanilla's graph is one)
+# Not LevelDangers.spots: beside the level's own spots it keeps the ones a crew learned by getting hurt.
+
+# What prefabs, texts and other mods are: the same for everyone, made again only when settings or mods change.
+shared Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs Integrations/Neurotrauma/NtBridge.cs Integrations/Neurotrauma/NtBridge.Kit.cs NtContract Integrations | what another mod offers
+shared Lines | texts
+shared EffectScan | what an item's effects do, read from its prefab
+shared TurretRounds | which round fits which turret prefab
+shared Derivation | medicine derived from the prefabs
+shared Medical/Knowledge/MedicalKnowledge.Bans.cs Medical/Knowledge/MedicalKnowledge.Beds.cs Medical/Knowledge/MedicalKnowledge.Concepts.cs Medical/Knowledge/MedicalKnowledge.Derived.cs Medical/Knowledge/MedicalKnowledge.DoseAudit.cs Medical/Knowledge/MedicalKnowledge.Fixes.cs Medical/Knowledge/MedicalKnowledge.Limits.cs Medical/Knowledge/MedicalKnowledge.NtData.cs Medical/Knowledge/MedicalKnowledge.Operations.cs Medical/Knowledge/MedicalKnowledge.Producers.cs Medical/Knowledge/MedicalKnowledge.Salvage.cs Medical/Knowledge/MedicalKnowledge.Verify.cs Medical/Knowledge/MedicalKnowledge.Watch.cs Medical/Knowledge/MedicalKnowledge.cs | medical.xml and the prefabs
+shared Outfit.prefabEffects Outfit.conditionDependent Outfit.infos Outfit.combatInfos Outfit.probes | what a garment is, by prefab
+shared Efficacy.origins Efficacy.treatable Efficacy.feeders Efficacy.feedersBuilt Efficacy.durations | read from affliction prefabs
+
+# A memo of a vanilla answer: it depends on what was asked, not on who works for whom.
+shared MemoSuitable | vanilla's treatment list, by the asked health's fingerprint
+
+# The mod itself: its patches, its module list, what is registered once at start-up.
+shared RescuePatches.owners RescuePatches.resolvedFrom RescuePatches.MissingOwners RosterSweep.ownerPaths Outcomes.friendlyHooked | set up once for the mod, not for a crew
+shared WorkFeed.listeners | who listens to every feed; registered once (a listener gets the current crew)
+
+# E1 (2.26.0), looked at by hand while the resets were proven:
+shared RoundGate | takes the mod's patches off for a round and puts them back: there is one mod
+shared MainMenuStore.declared | what Config/MainMenu.xml declares
+shared PlayerLanguages | a player reads his language whatever crew he is in, and the file is one
+shared HomeAndHarbor.reader | how to read a field of the other mod's class
+shared Swimming.broken | a game field that isn't there is missing for everyone
+shared FireFighting.fireFacts FoamGrenades.cacheVersion Cleaning.cleaners | what a prefab does
+shared MedicalKnowledge.devices MedicalKnowledge.reusable MedicalKnowledge.reusableRows MedicalKnowledge.unknownSaid | medical.xml and the prefabs, read anew each round by Build
+shared BloodTypes.oldByName | the record of before 2.16.1, read once from its file
+shared PlayerRequests.pickableElements PlayerRequests.Aliases | the game's component names; the other names in priorities.xml
+shared Executor.specs Executor.defaults | the kinds' rules, given once at start-up by App/BoardKinds
+shared Roster.leasedWords Roster.sites | words per kind of work; the free test each call site asks with
+shared CloseCombat.Trace | the test harness's count (null outside it)
+helper Executor.Trips.Running Gunnery.NoSonars SupplySource.none MedicalKnowledge.NoSteps Triage.NoVitals Triage.Fine Doorways.NoHulls | the answer "none": read, never written
+helper Triage.Signs | the table of signs: read, never written
+helper Resuscitation.Section | the registration of its settings
+shared IncidentBook.feeds | the sources App/Wiring gave, split one by one beside IncidentBook.feedsOf: kept per crew, a second crew's would stay empty, because the mark says they are split

@@ -1,0 +1,133 @@
+# 2.26.0 (E1): what becomes, at a new round, of the crew's fields that no round reset surely sets back to their first value.
+# Read by inspect.ps1 check and by inspect.ps1 crews resets, which prove every other field line by line (the last run's table:
+# tools\work\crews\resets.tsv). One decision per line:
+#   round|session <Type.field> … | why
+#     round    lives in CrewState: a new object at every round start
+#     session  lives in SessionState: one object per crew from load to unload
+# A field is listed when the round's resets don't touch it, touch it on some ways only, or empty something that wasn't empty at
+# first; a field the resets do set may be listed as session when it must outlive the round (a "round" needs no line then).
+# "round" is only given where the crew does the same as before: nothing of the old round was read, or nothing but words.
+# Where that isn't so, the field stays (session) and says so with "for now:"; making it "round" is a change of behaviour of its own.
+# The round's resets run in LuaCs's roundStart hook, after vanilla has made the level, the subs, the crew and what they carry: what
+# a patch noted while that happened must survive the hook, so it is session.
+
+# ---- kept for the session: meant to outlive a round ----
+
+session Executor.Trips.PlaceFailuresLast Executor.Trips.lastRoundHours Executor.Trips.roundSeen Executor.Trips.roundStartedAt | the last round's placing failures and length are the self check's baseline; ResetGuard works them out from the old round, so it runs before the new objects are made
+session ReactorFuel.voyageRate | the last voyage's burn, for the checklist in port (its comment says so)
+session Awareness.lastClueId | never reset on purpose: a clue's number is not given twice in a session
+session FloorSweep.prefabFails | what couldn't be stowed gets one try in the next round, not three; Reset lowers the counts, so it runs before and keeps them
+session CampaignSave.waiting CampaignSave.session | the ended round's writes wait here for the save, between two rounds
+session CarryLedger.entries | the crew gets its things before the roundStart hook: those entries stay, Prune drops the old round's
+session Bans.skipped | counted while the round's containers are filled, before the hook; said and emptied by the first line after it
+session SurgicalStock.rows SurgicalStock.reports SurgicalStock.appliedTo SurgicalStock.applied | mirror what stands in StockTargets.Settings, which lives on and holds the rows list itself (lastExtra)
+session Outcomes.Monitors | the audit's monitors, made once; ResetInvariants calls each one's Reset, which stays
+
+# The state machines are built once per process on purpose (their comments): a spec is checked when it is built, and every machine
+# registers in MachineWatch.all. All of them or none: a machine kept while the list is new is watched by nobody. Their runs are
+# forgotten by Tracked.Reset / End and MachineWatch.ResetAll, which stay.
+session MachineWatch.all IncidentBook.enemy IncidentBook.breach IncidentBook.fire IncidentBook.casualty Leases.mirror Mirrors.escort Mirrors.warden BotStates.machine ShipMode.machine StationDefence.machine | a state machine, built once; its runs are forgotten by its reset
+session RecoveryBook.machine RecoveryBook.machineDeadline Investigation.clueRuns Investigation.clueHorizon Departure.machine Departure.machineWait Casualty.tracker Casualty.trackerSettle OutsideRescue.runMachine OutsideRescue.runWait | a state machine and the setting it was built with: built again only when the setting changed
+
+# Weak tables: an entry lives as long as its objective. Nothing piles up, and an objective made while the round was being set up
+# keeps its entry.
+session Executor.Trips.table Executor.Trips.endings Executor.Trips.refusedAdds Labels.originals FireFighting.tuned SuitChoice.wrapped FloorSweep.attempts | weak: an entry goes with its objective
+
+# ---- kept for now: the reset forgot them, and forgetting them would change what the crew does or says ----
+
+session Awareness.smokeQuietUntil | for now: a smoke clue closed within 60 s before the next round keeps the noses quiet there too; round would let them smell at once
+session Storage.gatherCursor | for now: the gathering goes on at the cabinet number where the last round stopped; round would begin at the first
+session Readiness.devicesSaid | for now: the list of devices said in the last port isn't said in the next one when the round starts docked; round would say it
+
+# ---- new each round ----
+
+# Worked out again every second (or whenever asked) and only read after that. Until the first time, the last round's number could be
+# read for a moment; now it is the first value.
+round WorldState.Docked WorldState.AtOutpost WorldState.coveredAll WorldState.coveredSome WorldState.coveredKeys WorldState.availableMedics WorldState.caregivers | WorldState.Compute works it out every second
+round DamageControl.fuelAboard DamageControl.ReactorBroken DamageControl.ReactorOnline DamageControl.hasReactor DamageControl.Battery DamageControl.batteryCharge | ScanPower works it out every second, before UpdatePower and the clocks read it
+round DamageControl.Breaches DamageControl.FloodedRooms DamageControl.StaleRooms | DamageControl.Refresh counts them every second
+round DamageControl.starvedSeen | StarvedTick empties and fills it; only the live check asks
+round DamageControl.ledgerRan SuitRun.pressureRan ShipSignalSource.EngagedSeenAt | a time only the live checks compare with now
+round PowerFeed.gunBlockers | FeedGuns empties and fills it every second
+round Awareness.crew Awareness.radioOut Awareness.seen Awareness.finders Awareness.alarms | Refresh gathers them anew every second (crew also when it is empty)
+round Minds.tickBots Minds.tickDown Minds.downIds | TickNow empties and fills them before anything asks
+round HomeBacklog.faults StationPower.parts StationPower.partOf StationPower.links StationPower.brokenBoxes | emptied at the start of every read
+round Storage.roomMerge | CountRoom empties and fills it with roomCount; only words read it
+round FloorSweep.carriedNow CarePlan.seen | emptied and filled at the start of each look
+round Leases.travelling | counted by each sweep for the watchdog's line
+round WorkBoard.InvariantFailures | the last check's number in the RESULT line; a round too short for a check reported the last round's, now 0
+round StationAlarm.On | the reset's Stand() says Set(false), which is the first value
+round ConsumptionFile.loaded ConsumptionFile.entries ConsumptionFile.trips ConsumptionFile.Ok ConsumptionFile.loadFailed | Load, called right after the resets, sets them all from the campaign's files
+round Outcomes.startSaid Outcomes.endSaid Outcomes.startedAt | RoundStarted, called right after the resets, sets them
+round SubAlert.listeners SubAlert.calmed | Update empties and fills them
+
+# An answer kept for a moment, with the time it was given; nothing of it is taken for true in another second.
+round Dispatch.weldToolsAt Dispatch.weldTools FireFighting.extinguishersAt FireFighting.extinguishersWorking | a count and the whole second it was made in
+round Dispatch.urgentAt Dispatch.urgentNow | an answer for half a second
+round Resuscitation.arrestSeenAt Resuscitation.arrestSeen Resuscitation.saverSeen ReactorFuel.regularHands MedicalKnowledge.obtainAt MedicalKnowledge.obtainRanks | an answer for one second
+round Meltdown.burnsAt | an answer for a quarter of a second, per room of the old sub
+round SuitChoice.keptAt SuitChoice.keptForPlayers Refuel.stationRefillAt Refuel.stationRefills | an answer for five seconds, about the old round's things
+round Armory.lateCache | half a plan's length, by bot and cabinet of the old round
+round Patients.memoBot Patients.memoKey Patients.memoAt Patients.memo MedicalKnowledge.asked | the answer to the last question, taken only at the same instant
+round Patients.tallies | by patient id; a tally of an earlier round is refused by its time and its solve already
+
+# Beside a field the reset does set back: read only while that one says there is something.
+round Husks.curesVersion Husks.bannedCures | read only beside allCures and cures, which the reset sets to null
+round AmmoStock.keeperFoundAt AmmoStock.keeperMake | read only beside keeperCan and keeperAsk, which the reset empties
+round Gunnery.incomingSince | read only while someone is incoming, which the reset clears
+round MedicalCrafting.planPassAt MedicalCrafting.carrierUntil | read only beside planPass and carrier, which the reset sets to null
+round MedBrief.standbyHold | read only for a medic in standby, which the reset empties
+round Readiness.cachedAt Departure.checkedPort | read only beside cachedProblems and checkedAt, which the reset clears
+round Cleaning.residentSince StayInside.openedAt StockLedger.lastMode PlayerRequests.candidatesFolded | read only beside residentWork, the open window, modeSeen and candidates, which the reset clears
+round DamageControl.lastChargeAt | read only beside lastCharge, which the reset sets to NaN
+round DoorTouch.pressAt DoorTouch.walkDepth | read only where pressItem and walkItem hold something, which the reset empties
+round Boarding.Water.weight Boarding.Water.danger Boarding.Water.where Boarding.Water.hullOf Boarding.Water.counted | read only up to the number of threats of this build of the cache
+round HelmWatch.offer HelmWatch.holdPos HelmWatch.noGrantWhy | set when the helm is offered, held or asked about, before anything reads it
+round RouteBook.unreadable | Load sets it; nothing is written without a Load (read is false)
+round Triage.rows Triage.bleedingSeen Triage.organSeen Triage.sampled | built again when the concept sets are new, which they are each round; what follows from them is emptied by the reset
+round BloodTypes.known | the reset forgets which file was read, so Load empties it and reads this campaign's again
+
+# Memories about people and things of the old round, which don't exist in the new one.
+round SelfAid.nextUse FirstAidRules.heldSaid FirstAidRules.overdoseNoted | by person: when he may help himself again, when a line was last said about him
+round DivingGear.worn DivingGear.deadlineSaid | the bots in a suit, filled by the first sweep; the deadline already noted
+round Outfit.unfairLogged | by garment: a log line at most once in ten minutes
+round DeviceWrites.last DeviceWrites.pending DeviceWrites.Recorded DeviceWrites.Clashes | the single-writer monitor's Reset empties them (Outcomes.ResetInvariants calls it through the monitors, which the tool doesn't follow)
+round Outcomes.gearOff Outcomes.gearSince Outcomes.gearBlind Outcomes.gearRound CombatGear.Round | the monitor forgets when CombatGear.Round changed; new together, the marks still differ (Round++ stays)
+round Purchase.question | Clear() gives all of the question back
+round Ownership.backs Empties.emptyJobs Fabrication.clearings FloorSweep.sweeps Upkeep.overhaulJobs Upkeep.restockJobs WreckSalvage.siteOffers WreckSalvage.itemOffers | JobCache.Clear() empties the jobs and sets the trim's clock back: all it holds
+round DoorControl.book FireFighting.book | ClaimBook.Clear() empties all it keeps about leases
+round Extinguishers.due Recharge.spareScanners | the one offer, reused: the reset says "none", and Offer / Look write the rest before it is live
+round CarePlan.plans CarePlan.pool | the reset closes every plan (back to its first values, into the pool) and empties the table
+round Surgery.treatingFirst Surgery.airwayFirst | the reset's ForgetInPlace(null) empties both
+round Cleaning.sprayerRow | the reset's WantSprayer(false) empties it and takes the row out of StockTargets.Settings: it has to run on the old object, before the new ones are made
+round Rounds.roundJob | the board's job of the ward round: only what is set again with every offer
+
+# Numbers that only have to differ, or grow, within a round; everything that remembers one is new or emptied with it.
+round WorkFeed.sequence | the order of the offers of this round's feed
+round IncidentBook.tick RecoveryBook.tick | "seen in this second" of the round's incidents and checklists
+round HazardMap.HostileQuery | which query counted a threat last (Boarding.Water.counted, new too)
+round HullChart.Structure | the chart's number, which PathCache remembers; its reset takes the new one over
+round Minds.traitVersion | the reset's ++ stays: a new mind has version -1
+round ShipEvents.ring | read only up to the number of events published, which the reset sets to 0
+round Loadout.cacheVersion StockTargets.slots StockTargets.slotsFor | caches by settings and target list, built again when they are asked
+
+# Set around one call, or right before the one scan that reads it.
+round Breach.observing Breach.observed EnemyVessel.observing Fire.observed Casualty.observing Casualty.observingHand Casualty.observingWhy Casualty.observed | what the incident book is being told about, for its callbacks
+round Minds.DryRun BoardConsole.Automatic RescueGate.Quiet Resuscitation.Probing MedicalKnowledge.lookingUp DoseLog.OwnUse | true (or above 0) during one call only
+round Awareness.speaking Awareness.saying Speech.sending Outfit.keeping | true during one call only
+round CloseCombat.firingAt CloseCombat.firingEnemy InjuryLog.directAt | a shot or a wound between a patch's prefix and the next patch, by the same instant
+round Boarding.Water.spare Boarding.Water.aboard | SpareHands counts both before it answers
+round Dispatch.whyHull Dispatch.whyGaps DoorTouch.gateWriter Teamwork.claimKind Lending.fitsLender Lending.fitsJob Storage.salesAt StockTargets.scanTarget StockTargets.scanMaterial | what is being asked about, set right before
+round Surgery.gateNeed Surgery.gateMissing | SurgeonGate sets them before Missed and MissWords read them
+round RouteBook.saving RouteBook.off | around vanilla's save
+round Outfit.LastPockets | what the last change of clothes moved, read by the same call
+
+# Scratch: emptied (or written) before or after every use; kept only so that no list is made anew.
+round DamageDomain.items Outcomes.violations Actuator.replaced Executor.Trips.atRisk RecoveryBook.incidents BoardJobs.staleKeys PlayerWatch.ended WorkBoard.rowsNow | scratch
+round BoardKinds.stockLetters Boarding.Water.nearest Boarding.Water.nearestD StationDefence.vessels StationDefence.outside Awareness.oldLines DamageControl.walkFrom DamageControl.walkQueue | scratch
+round Dispatch.idlePumps Dispatch.feedFacts DoorIntents.scratch FireFighting.plans FireFighting.coldKeys Recovery.rooms Recovery.live Recovery.pumps Cleaning.found Nests.found | scratch
+round Departure.logged Departure.spoken Readiness.buyLines Harbor.buyLines Empties.ledgerNeeds Recharge.freshScratch PostBattle.pumps StockLedger.scratchRows StockLedger.spent | scratch
+round SurgicalStock.fresh SurgicalStock.freshReports SurgicalStock.slots SurgicalStock.slotRows SurgicalStock.opItems Storage.saleNeeds Storage.noPlaceDrop Storage.placeBoxesNow SupplySource.picked Upkeep.askWalkers | scratch
+round RescueGate.explained SelfAid.suitabilities OutsideRescue.quietGone MedicalCrafting.crisisLeases MedicalCrafting.surgeryMore Surgery.fetchList Surgery.clearable Surgery.explained | scratch
+round Teamwork.runnerLeases PlayerRequests.prefabScratch StockTargets.countScratch StockTargets.rodScratch StockTargets.stationScratch | scratch
+round Recovery.nextAsk | when the survey is asked next, at most 15 s ahead; at a round's start there is nothing to ask for

@@ -74,6 +74,7 @@ The selection table is in [tools/README](../../tools/README.md#the-pre-commit-ho
 | `*.xml`; scripts in `tools/` or `.githooks/` | `XML`; `SCRIPTS` |
 | `*.cs` under `CrewWorkPriorities/CSharp/Shared` | `GREPS` (A4, A8), `LINT` on those files with their ratchets, `BUILD DedicatedServer` + `INSPECT`, `SAID` (2.23.1; also for `Texts/Lines/Said.*` and `medical*.xml`), `BINDCHECK`, and `CHECKPATCH` when patches are touched |
 | client code (`CSharp/Client`, `#if CLIENT`) | also `BUILD Barotrauma` |
+| `tools/crews/`, `tools/ratchet.txt` (2.26.0) | `BUILD DedicatedServer` + `INSPECT`, whose `CREWS` line says whose every static field is and that a crew's become fewer (CWP130 to CWP135) |
 | `CSharp/Shared/Domain/`, `tools/replay/` (what the replay build compiles) | `MACHINES` |
 | settings code (`Foundation/Configuration/`, `SchemaLayout*.cs`, a feature's `*.Settings.cs`, or a `.cs` with `new SettingsSection(`, `Fixes.Add…(`, `new SettingInfo` or a reader call such as `r.Bool("…")`), `Texts/Settings/`, a mod `medical*.xml` | `SETTINGS` (labels, and every `fix=` names a live switch) |
 | `docs/generated/`, settings and machine code, `Texts/Settings/`, the hand docs DOCGEN reads, any mod `.cs`/`.lua` with a `[CWP ` tag, `Journal.Note(`, a `Ref Rn` cite or `new SettingsSection(` (2.22.10) | `DOCGEN` (`inspect.ps1 docs -Check`: generated docs equal the code; hand docs name live settings; the A-list and references match) |

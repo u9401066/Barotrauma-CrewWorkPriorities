@@ -187,6 +187,9 @@ namespace CrewWorkPriorities
 - **拿放東西都透過 `Managed` 安排**，不要直接用原版的 `AddObjective`，否則新的一趟會取代 bot 正在做的事。
 - **說話一律用 `Speech.Say`**，並給一個識別碼（`cwp…`），系統才能避免重複。
 - **不要往上層呼叫**。下層真的需要某個功能時，請看[程式架構](docs/ARCHITECTURE.zh-TW.md#下層呼叫上層)。
+- **船員做的事不要再用新的 static 欄位記**（2.26.0）。放在「一件事一個」的物件裡（工作、租約、目標），或放進該類別的 `CrewState`；
+  static 欄位會讓兩隊船員共用。`inspect.ps1 check` 的 `CREWS` 會計數、列出新增的欄位並說明有哪些做法，沒有任何回合重置會還原的欄位
+  也會列出（[船員隊伍工具](tools/README.md#the-crews-tool-crews-2260)）。`Submarine.MainSub` 也一樣（lint R42）：用傳進來的潛艇，或問 `HomeScope`。
 - **決定也要寫進紀錄**，不要只記錄錯誤。例如 `[CWP 滅火] … → …`，說明發生什麼事和原因。大部分問題都是從玩家的紀錄找到的。
 
 ### 修改原版方法

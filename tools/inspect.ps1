@@ -1,4 +1,5 @@
-﻿param([string]$Command = 'check', [switch]$NoBuild, [switch]$ServerOnly, [switch]$Check, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest = @())
+﻿[CmdletBinding(PositionalBinding = $false)]
+param([Parameter(Position = 0)][string]$Command = 'check', [switch]$NoBuild, [switch]$ServerOnly, [switch]$Check, [string]$Since = 'HEAD', [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest = @())
 # Checks of the source and the builds that need a compiler (the tool in tools\inspect, built when its source changed).
 #   .\inspect.ps1 check     the structure (structure.txt), the module index (docs\MODULES.md) and patchlist.txt against the
 #                           source; the pre-commit hook's INSPECT check and part of check-all.ps1. Builds first (-NoBuild: use the last builds). 2.22.3: the client
@@ -17,6 +18,17 @@
 #   .\inspect.ps1 texts     2.23.1 (L1): work\texts.tsv, every Traditional Chinese literal that reaches a player (inspect\Texts.cs), for
 #                           python tools\texts.py (translations of the crew's lines). Builds first (-NoBuild: use the last builds;
 #                           -ServerOnly: without the client's build).
+#   .\inspect.ps1 crews <command>   2.26.0 (E1): one engine, several crews (tools\crews; tools\README.md, "The crews tool"). The check
+#                           above has its CREWS line: static fields that hold a crew's state may only become fewer (-Since <revision>
+#                           names the new ones against that revision; the hook gives it). Commands:
+#       fields              work\crews\fields.tsv: every static field, whose it is and why
+#       resets              work\crews\resets.tsv, lines.tsv: what the round's resets do, field by field and line by line; then the
+#                           same asked of the build (every value spoiled, the resets run, the first values compared)
+#       convert Class | Area/ ... | all   moves a crew's fields into its CrewState and SessionState, builds both sides and proves
+#                           that nothing else changed. In place: the source must be committed first, and "all" must be said.
+#       prove               the proof again, against the builds convert kept (after a change by hand)
+#       cost | lookups      the numbers behind the design: what explicit crews would change and what every patch finds a crew by;
+#                           by-key lookups in the hot paths
 . "$PSScriptRoot\env.ps1"
 # 2.22.4 (C0, §3.1): .\inspect.ps1 machines — the static machine checker (tools\replay's machines mode over MachineCatalog.All):
 #   "MACHINES specs=N states=S edges=E ignored=I problems=P", exit 1 on a problem; the pre-commit hook runs it (MACHINES) when Domain\ or tools\replay changes, and check-all runs it.
@@ -69,6 +81,87 @@ if (-not (Test-Path $exe) -or (Get-Item $exe).LastWriteTime -lt $newest) {
     if ($LASTEXITCODE -ne 0) { $log; 'INSPECT build failed'; exit 1 }
 }
 $source = Join-Path $ModSource 'CSharp\Shared'
+# 2.26.0 (E1): the crews tool, built like the inspect tool when its source changed.
+$crewsProject = Join-Path $PSScriptRoot 'crews'
+$crewsOut = Join-Path $Work 'crews'
+$crewsExe = Join-Path $crewsOut 'cwp-crews.dll'
+function Update-CrewsTool {
+    $changed = (Get-ChildItem $crewsProject -File | Where-Object { $_.Extension -in '.cs', '.csproj', '.props' } | Sort-Object LastWriteTime | Select-Object -Last 1).LastWriteTime
+    if ((Test-Path $crewsExe) -and (Get-Item $crewsExe).LastWriteTime -ge $changed) { return }
+    $log = & dotnet build $crewsProject -c Release -v q -nologo -o $crewsOut "-p:RoslynDir=$(Split-Path $Csc)" "-p:GameDir=$Game" 2>&1
+    if ($LASTEXITCODE -ne 0) { $log | Out-Host; 'CREWS build failed' | Out-Host; exit 1 }
+}
+function Invoke-Build([string[]]$Targets) {
+    foreach ($target in $Targets) {
+        $build = @(& "$PSScriptRoot\build.ps1" -Target $target)
+        if ($build[-1] -notmatch 'errors=0') { $build | Out-Host; exit 1 }
+        $build[-1] | Out-Host
+    }
+}
+# The two builds convert kept against the last ones: undone in the compiled code (restore), compared method by method (compare, then
+# waits for what differs only in where a value waits), and every first value (start; on the .NET the game brings).
+function Test-CrewsConversion {
+    $pub = Join-Path $Work 'pub'
+    $before = Join-Path $crewsOut 'before'
+    $failed = 0
+    foreach ($target in 'DedicatedServer', 'Barotrauma') {
+        $name = "cwp_luacs_$target.dll"
+        & dotnet $crewsExe restore (Join-Path $before $name) (Join-Path $crewsOut "before.$target.dll") $pub | Out-Null
+        & dotnet $crewsExe restore (Join-Path $Work $name) (Join-Path $crewsOut "after.$target.dll") $pub | Select-Object -Last 5
+        if ($LASTEXITCODE -ne 0) { $failed = 1 }
+        "-- $target, the conversion undone, against the build before:"
+        # First values in another order are as harmless here as start says; the methods called changed are looked at by waits.
+        & dotnet $exe compare (Join-Path $crewsOut "before.$target.dll") (Join-Path $crewsOut "after.$target.dll") | Where-Object { $_ -notmatch '^order ' }
+        & dotnet $crewsExe waits (Join-Path $crewsOut "before.$target.dll") (Join-Path $crewsOut "after.$target.dll")
+        if ($LASTEXITCODE -ne 0) { $failed = 1 }
+    }
+    & dotnet --roll-forward LatestMajor $crewsExe start (Join-Path $before 'cwp_luacs_DedicatedServer.dll') (Join-Path $Work 'cwp_luacs_DedicatedServer.dll') $pub (Join-Path $LuaCsWorkshop 'Windows\Server') $Game
+    if ($LASTEXITCODE -ne 0) { $failed = 1 }
+    if ($failed) { 'PROVE differences: explain each one (tools\README.md, "The crews tool")' } else { 'PROVE the same' }
+    $script:proved = $failed
+}
+if ($Command -eq 'crews') {
+    Update-CrewsTool
+    $what = if ($Rest.Count -gt 0) { $Rest[0] } else { '' }
+    [string[]]$more = @($Rest | Select-Object -Skip 1)
+    $rsp = Join-Path $Work 'csc_luacs_DedicatedServer.rsp'
+    if ($what -in 'fields', 'resets', 'cost', 'lookups' -and -not $NoBuild) { Invoke-Build 'DedicatedServer' }
+    switch ($what) {
+        'fields' { & dotnet $crewsExe fields $rsp $crewsProject (Join-Path $crewsOut 'fields.tsv'); exit $LASTEXITCODE }
+        'cost' { & dotnet $crewsExe cost $rsp $crewsProject (Join-Path $crewsOut 'patches.tsv'); exit $LASTEXITCODE }
+        'lookups' { & dotnet $crewsExe lookups $rsp (Join-Path $PSScriptRoot 'hotpaths.txt'); exit $LASTEXITCODE }
+        'resets' {
+            & dotnet $crewsExe resets $rsp $crewsProject $crewsOut
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            & dotnet --roll-forward LatestMajor $crewsExe dirty (Join-Path $Work 'cwp_luacs_DedicatedServer.dll') (Join-Path $crewsOut 'resets.tsv') (Join-Path $Work 'pub') (Join-Path $LuaCsWorkshop 'Windows\Server') $Game
+            exit $LASTEXITCODE
+        }
+        'convert' {
+            # It changes the source where it stands: never everything because a name was forgotten.
+            if ($more.Count -eq 0) { 'STOP name the classes or areas to convert (crews convert SealGuard Combat/), or say all'; exit 2 }
+            if ($more -contains 'all') { $more = @() }
+            $open = @(& git -C $Repo status --porcelain -- 'CrewWorkPriorities/CSharp' 2>$null)
+            if ($open.Count -gt 0) { "STOP $($open.Count) changed file(s) under CrewWorkPriorities/CSharp: commit them first, so that the conversion is a change of its own"; exit 1 }
+            Invoke-Build 'DedicatedServer', 'Barotrauma'
+            $before = Join-Path $crewsOut 'before'
+            New-Item -ItemType Directory -Force $before | Out-Null
+            Copy-Item (Join-Path $Work 'cwp_luacs_DedicatedServer.dll'), (Join-Path $Work 'cwp_luacs_Barotrauma.dll') $before -Force
+            $converted = @(& dotnet $crewsExe convert $rsp $crewsProject $source @more)
+            $converted
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            if ($converted[-1] -match 'moved=0 changed place=0') { 'nothing to convert: no file changed'; exit 0 }
+            Invoke-Build 'DedicatedServer', 'Barotrauma'
+            Test-CrewsConversion
+            exit $script:proved
+        }
+        'prove' {
+            if (-not $NoBuild) { Invoke-Build 'DedicatedServer', 'Barotrauma' }
+            Test-CrewsConversion
+            exit $script:proved
+        }
+        default { 'crews fields | resets | convert Class | Area/ ... | all | prove | cost | lookups'; exit 2 }
+    }
+}
 # 2.22.10 (C0): deadcode compiles the server's and the client's builds (the rsp files build.ps1 writes).
 if ($Command -eq 'deadcode') {
     if (-not $NoBuild) {
@@ -109,6 +202,12 @@ if ($Command -in 'check', 'update') {
     # 2.22.3 (C0): the client's build has the same structure rules (layers, names, summaries); no index for it ("-").
     if (-not $ServerOnly) {
         & dotnet $exe structure (Join-Path $Work 'csc_luacs_Barotrauma.rsp') (Join-Path $PSScriptRoot 'structure.txt') '-'
+        if ($LASTEXITCODE -ne 0) { $failed = 1 }
+    }
+    # 2.26.0 (E1): whose every static field is, that a crew's become fewer, and what a new round makes of them (tools\crews).
+    if ($Command -eq 'check') {
+        Update-CrewsTool
+        & dotnet $crewsExe check (Join-Path $Work 'csc_luacs_DedicatedServer.rsp') $crewsProject (Join-Path $PSScriptRoot 'ratchet.txt') $Repo $Since
         if ($LASTEXITCODE -ne 0) { $failed = 1 }
     }
     exit [int]($failed -ne 0)
