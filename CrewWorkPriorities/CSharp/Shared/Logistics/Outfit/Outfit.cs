@@ -182,7 +182,7 @@ namespace CrewWorkPriorities
                 // 2.21.3 C (firstpick): a fighter's top pick for a fight is left to that fighter.
                 if (KeptForFighters(item, character)) { continue; }
                 float score = Score(character, item, info);
-                if (score - current <= Threshold(info.Slot, current)) { continue; }
+                if (score - current <= Threshold(info.Slot, current) || ProfilesChoice(profile, info.Slot, inv.GetItemInLimbSlot(info.Slot), item)) { continue; }
                 if (Unfit(character, info) is string why)
                 {
                     NoteUnfit(character, item, why);
@@ -201,7 +201,7 @@ namespace CrewWorkPriorities
                 Begin(manager, character, state, option.item, option.slot, open[option.slot], option.score, null);
                 return true;
             }
-            return TryYield(manager, character, inv, open, floors, state, now);
+            return TryYield(manager, character, profile, inv, open, floors, state, now);
         }
 
         /// <summary>Starts the trip to put <paramref name="target"/> on (handing the worn one to <paramref name="yieldTo"/>, if given).</summary>

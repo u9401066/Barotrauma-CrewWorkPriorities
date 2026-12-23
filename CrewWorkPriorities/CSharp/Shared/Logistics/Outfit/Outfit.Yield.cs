@@ -54,7 +54,7 @@ namespace CrewWorkPriorities
         /// Hands a worn item over: the crewmate who gains most from it, and this bot's best other choice for the slot; only
         /// if the crewmate gains at least twice the margin more than the bot loses. True if the trip started.
         /// </summary>
-        private static bool TryYield(AIObjectiveManager manager, Character character, CharacterInventory inv, Dictionary<InvSlotType, float> open,
+        private static bool TryYield(AIObjectiveManager manager, Character character, Profile profile, CharacterInventory inv, Dictionary<InvSlotType, float> open,
             Dictionary<InvSlotType, float> floors, State state, double now)
         {
             if (!Settings.Yield) { return false; }
@@ -78,8 +78,11 @@ namespace CrewWorkPriorities
                     best = gain;
                 }
                 if (to == null) { continue; }
-                var (alternative, score) = BestOther(character, slot, worn, floors[slot], state, now);
+                var (alternative, score) = BestOther(character, profile, slot, worn, floors[slot], state, now);
                 if (alternative == null || best - (open[slot] - score) < 2f * Settings.Margin) { continue; }
+                // 2.26.1: what it would put on instead does nearly as well for the crewmate: he takes that one himself (a guard went to change one
+                // body armour for another, 26.8 for 26.8, to hand over the first).
+                if (KeptAgainst(alternative, to) == null && Gain(to, alternative, Info(alternative), now) is float direct && direct > best - 2f * Settings.Margin) { continue; }
                 // 2.26.0 (play 12-23): the fighter it would be kept for may be the giver itself (WouldKeep leaves out who wears it).
                 if (Fighter(character, out _) && CombatProtection(worn, ThreatMix.Boarders) > CombatProtection(alternative, ThreatMix.Boarders) + 1f)
                 {
@@ -165,7 +168,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The bot's best choice for the slot besides what it wears (null if there's none it may take).</summary>
-        private static (Item Item, float Score) BestOther(Character character, InvSlotType slot, Item worn, float floor, State state, double now)
+        private static (Item Item, float Score) BestOther(Character character, Profile profile, InvSlotType slot, Item worn, float floor, State state, double now)
         {
             Item best = null;
             float bestScore = float.MinValue;
@@ -174,7 +177,7 @@ namespace CrewWorkPriorities
                 if (item.Removed || item == worn) { continue; }
                 var info = Info(item);
                 if (info.Slot != slot || info.Protection < floor - 0.01f || !Candidate(character, item, state, now) || Unfit(character, info) != null) { continue; }
-                if (Claimed(item, character) || WantedByOther(item, character)) { continue; }
+                if (ProfilesChoice(profile, slot, worn, item) || Claimed(item, character) || WantedByOther(item, character)) { continue; }
                 // 2.21.3 review fix 2: nor a fighter's first pick (firstpick, as the direct options: else the yield took it).
                 if (KeptForFighters(item, character)) { continue; }
                 float score = Score(character, item, info);
