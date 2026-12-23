@@ -74,7 +74,7 @@ The selection table is in [tools/README](../../tools/README.md#the-pre-commit-ho
 | `*.xml`; scripts in `tools/` or `.githooks/` | `XML`; `SCRIPTS` |
 | `*.cs` under `CrewWorkPriorities/CSharp/Shared` | `GREPS` (A4, A8), `LINT` on those files with their ratchets, `BUILD DedicatedServer` + `INSPECT`, `SAID` (2.23.1; also for `Texts/Lines/Said.*` and `medical*.xml`), `BINDCHECK`, and `CHECKPATCH` when patches are touched |
 | client code (`CSharp/Client`, `#if CLIENT`) | also `BUILD Barotrauma` |
-| `tools/crews/`, `tools/ratchet.txt` (2.26.0) | `BUILD DedicatedServer` + `INSPECT`, whose `CREWS` line says whose every static field is and that none of them holds a crew's state (CWP130 and the CWP13x rules after it) |
+| `tools/crews/`, `tools/ratchet.txt` (2.26.0) | `BUILD DedicatedServer` + `INSPECT`, whose `CREWS` line says whose every static field is and that a crew's become fewer (CWP130 to CWP136) |
 | `CSharp/Shared/Domain/`, `tools/replay/` (what the replay build compiles) | `MACHINES` |
 | settings code (`Foundation/Configuration/`, `SchemaLayout*.cs`, a feature's `*.Settings.cs`, or a `.cs` with `new SettingsSection(`, `Fixes.Add…(`, `new SettingInfo` or a reader call such as `r.Bool("…")`), `Texts/Settings/`, a mod `medical*.xml` | `SETTINGS` (labels, and every `fix=` names a live switch) |
 | `docs/generated/`, settings and machine code, `Texts/Settings/`, the hand docs DOCGEN reads, any mod `.cs`/`.lua` with a `[CWP ` tag, `Journal.Note(`, a `Ref Rn` cite or `new SettingsSection(` (2.22.10) | `DOCGEN` (`inspect.ps1 docs -Check`: generated docs equal the code; hand docs name live settings; the A-list and references match) |
@@ -124,8 +124,8 @@ Its result, with the game and LuaCs versions, goes into `memory-bank/progress.md
    really happened in the round. A check that cannot fail is removed.
 2. `cwp_board check` runs the read-only checks against the owner's real round at any time; its summary line is
    `[CWP 自檢] … 失敗 0` when nothing failed. They also run by themselves at each round's end, with the summary in the round
-   report (`[CWP 回合] 自檢：… 失敗 0`), and not while the round is played: until 2.25.2 they also ran about 60 s in, which
-   stopped the game for a moment (`<Board livecheck>` brings that back for an evening that needs it).
+   report (`[CWP 回合] 自檢：… 失敗 0`), and not while the round is played: up to and including 2.25.2 they also ran about
+   60 s in, which stopped the game for a moment (`<Board livecheck>` brings that back for an evening that needs it).
 3. The round report (`[CWP 回合]`, `[CWP RESULT]`, `[CWP 稽核]`) and the journal say what happened;
    `python -I tools/digest.py <log>` summarises a log.
 4. The owner tests in play. Test-server scenarios (`devtest.flag`, `cwp:scenario`) are not run by default; only when the

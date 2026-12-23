@@ -71,7 +71,7 @@ flowchart TD
 | `*.xml`；`tools/` 或 `.githooks/` 裡的腳本 | `XML`；`SCRIPTS` |
 | `CrewWorkPriorities/CSharp/Shared` 底下的 `*.cs` | `GREPS`（A4、A8）、對這些檔案跑 `LINT` 和棘輪、`BUILD DedicatedServer` + `INSPECT`、`SAID`（2.23.1；`Texts/Lines/Said.*` 和 `medical*.xml` 也會選到）、`BINDCHECK`，碰到補丁時加 `CHECKPATCH` |
 | 客戶端程式（`CSharp/Client`、`#if CLIENT`） | 再加 `BUILD Barotrauma` |
-| `tools/crews/`、`tools/ratchet.txt`（2.26.0） | `BUILD DedicatedServer` + `INSPECT`，其中 `CREWS` 那一行說明每個 static 欄位屬於誰、沒有一個記著船員隊伍的狀態（CWP130 和後面的 CWP13x） |
+| `tools/crews/`、`tools/ratchet.txt`（2.26.0） | `BUILD DedicatedServer` + `INSPECT`，其中 `CREWS` 那一行說明每個 static 欄位屬於誰、屬於船員隊伍的只能越來越少（CWP130 到 CWP136） |
 | `CSharp/Shared/Domain/`、`tools/replay/`（重播建置會編譯的部分） | `MACHINES` |
 | 設定相關程式（`Foundation/Configuration/`、`SchemaLayout*.cs`、功能的 `*.Settings.cs`，或含有 `new SettingsSection(`、`Fixes.Add…(`、`new SettingInfo`、`r.Bool("…")` 這類讀取呼叫的 `.cs`）、`Texts/Settings/`、模組的 `medical*.xml` | `SETTINGS`（標籤，以及每個 `fix=` 都指向現存開關） |
 | `docs/generated/`、設定和狀態機的程式、`Texts/Settings/`、DOCGEN 讀的手寫文件、含 `[CWP ` 標籤、`Journal.Note(`、`Ref Rn` 或 `new SettingsSection(` 的模組 `.cs`／`.lua`（2.22.10） | `DOCGEN`（`inspect.ps1 docs -Check`：產生的文件等於程式；手寫文件提到的設定存在；A 清單和參考資料對得上） |
@@ -116,7 +116,7 @@ sh .githooks/pre-commit --range v2.22.6..HEAD    # 在 Git Bash，從儲存庫�
 
 1. 沒有單元測試。不寫重述程式自身邏輯的測試；檢查要比較兩條獨立的路，或讀回合裡真正發生的事。不可能失敗的檢查要刪掉。
 2. `cwp_board check` 對擁有者真正的回合跑唯讀檢查，隨時可以打；沒有失敗時摘要行是 `[CWP 自檢] … 失敗 0`。每回合結束時也會自己跑，
-   摘要寫在回合報告裡（`[CWP 回合] 自檢：… 失敗 0`）；回合進行中不跑。2.25.2 以前開局約 60 秒也會跑一次，遊戲會停一下；
+   摘要寫在回合報告裡（`[CWP 回合] 自檢：… 失敗 0`）；回合進行中不跑。到 2.25.2 為止，開局約 60 秒也會跑一次，遊戲會停一下；
    哪天需要在回合中就看到結果，用 `<Board livecheck>` 打開。
 3. 回合報告（`[CWP 回合]`、`[CWP RESULT]`、`[CWP 稽核]`）和紀錄說明發生了什麼；`python -I tools/digest.py <紀錄>` 可以摘要一份紀錄。
 4. 擁有者在遊玩中測試。測試伺服器情境（`devtest.flag`、`cwp:scenario`）預設不跑；只在擁有者要求時，照

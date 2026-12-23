@@ -51,7 +51,7 @@ first. A change to the constitution is recorded here before it is made. Newest f
   the resets stay.
 - Decision:
   - All at once instead of area by area, by the tool, which converts and proves the whole source in one run (`crews prove`, on the compiled
-    code): 3,041 fields of 200 classes, 226 objects.
+    code): 3,041 fields of 200 classes, 226 objects (225 with 3,028 fields after the clean-up of step 4).
   - Two lives and no third: `CrewState` for a round, `SessionState` from load to unload with a reason in `rounds.txt`.
   - A round's start makes every `CrewState` anew and exchanges them in one assignment. The hand-written resets go; what a class put outside
     itself is given back in `Release`, what exists once starts over in `Reset`, what a first value can't do is done in `Begin`.
@@ -72,10 +72,12 @@ first. A change to the constitution is recorded here before it is made. Newest f
 - Options: keep it; spread it over many frames (its dearest part still takes about 60 ms in one frame); the round's end only.
 - Decision: the round's end only, by default. `<Board livecheck>` has the other two for an evening that needs them (`spread`: from
   about 60 s in, a part at a time; `start`: as 2.25.2). `cwp_board check` by hand runs everything at any time, as before.
-- Amendment (Article 30): article changed: 21 (when the self-check runs by itself), both languages, with the version line and the
-  current-version line. Old **v1.0.2** → new **v1.0.3**, patch: a wording that no longer was true; no article added, removed or
-  reversed, the self-check and the owner's play stay the behaviour tests. Same commit: the verification bylaw (Article 5.2 and its
-  first diagram), both languages. AGENTS.md says nowhere when the self-check runs, so nothing changes there.
+- Amendment (Article 30): articles changed: 21 (when the self-check runs by itself) and 5 (a feature registers its steps at a
+  round's start, if it needs any, no longer a "round reset": since G58 nothing sets a crew's state back), both languages, with the
+  version line and the current-version line. Old **v1.0.2** → new **v1.0.3**, patch: wordings that no longer were true; no article
+  added, removed or reversed, the self-check and the owner's play stay the behaviour tests. With it: the verification bylaw
+  (Article 5.2 and its first diagram), both languages; for Article 5 the architecture bylaw (Articles 4 and 9) and AGENTS.md, both
+  on `w2260-conv`. AGENTS.md says nowhere when the self-check runs.
 - Consequences: a failure is seen at the end of a round instead of its first minute; when one is found, a red `[CWP 自檢]` line stands
   before the round report. A round that ends because the program closes runs none and says so.
 - Status: done in 2.26.0, not played.

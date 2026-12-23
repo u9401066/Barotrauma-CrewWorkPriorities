@@ -4,7 +4,7 @@ The highest rules of the Crew Work Priorities (CWP) repository. Every contributo
 the bylaws in [.github/bylaws](.github/bylaws/) give the details, and the tools enforce what can be checked.
 [繁體中文](CONSTITUTION.zh-TW.md)
 
-Version **v1.0.3**, adopted 2026-12-18 (after the 2.22.6 release), amended 2026-12-21 (v1.0.1: Article 14's transition is done; v1.0.2: Articles 7.3, 10 and 13, the generated docs and the changelog history folder) and 2026-12-23 (v1.0.3: Article 21, when the self-check runs by itself). How to change it: [Article 30](#article-30-amendments).
+Version **v1.0.3**, adopted 2026-12-18 (after the 2.22.6 release), amended 2026-12-21 (v1.0.1: Article 14's transition is done; v1.0.2: Articles 7.3, 10 and 13, the generated docs and the changelog history folder) and 2026-12-23 (v1.0.3: Article 21, when the self-check runs by itself; Article 5, a round's start). How to change it: [Article 30](#article-30-amendments).
 
 **Which rule wins when two disagree, and where is each one written?**
 
@@ -73,9 +73,9 @@ state. `inspect.ps1 structure` and lint R13 check it.
 
 ### Article 5: Features register themselves
 
-Every feature registers its patches, hook, round reset and settings in `Register()` and is listed in
-`App/ModuleList.cs`, whose order is deliberate. Patches go through `p.Patch` only. A failing feature never stops the
-others.
+Every feature registers its patches, hook, steps at a round's start (if it needs any) and settings in `Register()` and is
+listed in `App/ModuleList.cs`, whose order is deliberate. Patches go through `p.Patch` only. A failing feature never stops
+the others.
 
 ### Article 6: What bots may do
 
