@@ -18,7 +18,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// From <see cref="Finish"/>: the old dressings of the crew member just looked at, and the caregiver's own, whom no round visits.
         /// Players too, always told: first aid changes theirs without a question as well, and with less than 10 in medicine he would cut
-        /// himself doing it. Only in calm: a round may go on in an alert, a bandage off can wait.
+        /// himself doing it. When he can't be told now (something was said to him a moment ago), it waits for the next round. Only in calm: a
+        /// round may go on in an alert, a bandage off can wait.
         /// </summary>
         private static void Dressings(Character medic, Character p)
         {
@@ -26,10 +27,13 @@ namespace CrewWorkPriorities
             try
             {
                 Redress(medic, medic);
-                if (Patients.IsCrew(p) && !Surgery.SurgeryStatesOn(p)) { Redress(medic, p); }
+                if (Patients.IsCrew(p) && !Surgery.SurgeryStatesOn(p) && (!Patients.IsPlayerPatient(p) || Hears(medic, p))) { Redress(medic, p); }
             }
             catch (Exception e) { ModLog.Error("Rounds.Dressings", e); }
         }
+
+        /// <summary>The player can be told something now, by her.</summary>
+        private static bool Hears(Character medic, Character p) => Speech.MayTell(p, Word.Other, GameClock.Now) && Speech.Hears(medic, p);
 
         private static void Redress(Character medic, Character p)
         {
@@ -69,7 +73,8 @@ namespace CrewWorkPriorities
             if (done.Count > 0)
             {
                 Log.Key(LogArea.Medical, $"[CWP 巡房] {medic.Name} 替 {p.Name} 整理舊敷料：{string.Join("、", done)}", Color.LightGreen);
-                if (Patients.IsPlayerPatient(p)) { Speech.Say(medic, Talk.Chatter, Topic.Medic, line, $"cwpdressing{p.ID}", 0f); }
+                // To him alone: as small talk it was dropped after any other small talk of the last half minute.
+                if (Patients.IsPlayerPatient(p)) { Speech.Tell(medic, p, Word.Other, Topic.Medic, line, "cwpdressing", 0f); }
                 else if (medic != p) { Speech.Say(medic, Talk.Chatter, Topic.Medic, line, $"cwpdressing{kind}", DressingLineEvery, crew: true); }
             }
             if (lacking is LimbType left)
