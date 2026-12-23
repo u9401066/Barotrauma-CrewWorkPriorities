@@ -160,7 +160,7 @@ namespace CrewWorkPriorities
         private static void Cancel(Character player, Client client)
         {
             var mine = book.Where(r => !r.Closed && r.Player == player).ToList();
-            foreach (var r in mine) { Close(r, "玩家取消"); }
+            foreach (var r in mine) { Drop(r, "玩家取消"); }
             Tell(client, mine.Count > 0 ? Lines.Get("request.cancel", "取消了 [n] 件要求。", ("n", mine.Count.ToString()))
                 : Lines.Get("request.cancelnone", "沒有要取消的要求。"));
         }

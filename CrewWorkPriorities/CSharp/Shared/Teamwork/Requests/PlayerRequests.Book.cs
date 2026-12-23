@@ -176,6 +176,17 @@ namespace CrewWorkPriorities
             Journal.Note(Tag, $"#{r.Serial} {r.Player?.Name}：{r.Words} → {r.Outcome}");
         }
 
+        /// <summary>
+        /// Closes what the player himself gave up (he moved on, or cancelled it), and its lines still waiting for their turn aren't
+        /// said (2.26.0, F3): "I'll get the batteries" seven seconds later helps nobody. Not in <see cref="Close"/>: what ends a
+        /// request by itself ("nothing here", "waited too long") is queued a moment before and has to be said.
+        /// </summary>
+        private static void Drop(Request r, string outcome)
+        {
+            Close(r, outcome);
+            Speech.Unsay($"cwp.request.{r.Serial}");
+        }
+
         /// <summary>A load carried this long (s) with everything in hand should have been handed over: said in red when it ends so.</summary>
         private const double HeldTooLong = 60.0;
 

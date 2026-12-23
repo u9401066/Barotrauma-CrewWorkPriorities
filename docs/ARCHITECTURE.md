@@ -551,7 +551,9 @@ for the next trip and on the players' work. Everything is switched in `<HomeFixe
   `StockTargets.TryCraftFor`; `Fabrication.Made` opens its delivery when the output comes out. The optional client Lua
   sends `cwp.fabsel` (the selected recipe), re-checked on the server; an automatic help is withdrawn when the selection
   changes, and (`fabwhole`, 2.26.0) only begun for a recipe the crew can complete: otherwise it says what is missing. What
-  lies in the fabricator, in the cabinets linked to it and on the player is there already, never something to fetch.
+  lies in the fabricator, in the cabinets linked to it and on the player is there already, never something to fetch; what
+  he has just made and left in its output isn't called missing. A `!need` typed for what the automatic help is bringing
+  already is that same request: no second set, and it isn't withdrawn any more.
 - **Stock targets** (`Work/StockTargets`): `<HomeStock>` over `StockRules.Defaults`, counted every 5 s by the stock ledger (2.22.7; `ItemScan`, `ItemIndex` was deleted);
   gaps close by shelving loose items, drawing the station's spares above its reserve, then crafting
   (`CraftPlanner`, the life-critical reserve; a make whose recipes come out unusable is not crafted). `DeconBins` runs

@@ -21,8 +21,6 @@ namespace CrewWorkPriorities
         private const double AutoAgain = 300.0;
         /// <summary>A recipe the crew can't complete is looked at again this often while it stays selected (seconds): somebody may have bought or made the rest.</summary>
         private const double ShortAgain = 60.0;
-        /// <summary>Kinds of a tag ingredient looked at for the one to bring (the most reachable of them).</summary>
-        private const int KindsLooked = 12;
 
         /// <summary>What a client reported its player has selected at a fabricator (re-checked on the server).</summary>
         private sealed class Selection
@@ -85,9 +83,27 @@ namespace CrewWorkPriorities
                 Tell(client, Lines.Get("request.fabask", "要做什麼？!缺 潛水衣"));
                 return;
             }
+            if (Adopt(recipe, player)) { return; }
             var lacks = Lacks(recipe, Available(fab, player), player);
             if (lacks.Count == 0) { Tell(client, Lines.Get("request.fabnone", "[item] 的材料都齊了。", ("item", recipe.TargetItem.Name.Value))); }
             else { Help(player, client, named, fab, recipe, lacks, auto: false); }
+        }
+
+        /// <summary>
+        /// The automatic help is at this product already: what he typed is that help, no second set of the same parts. Asked for
+        /// now, it isn't withdrawn any more when he moves on.
+        /// </summary>
+        private static bool Adopt(FabricationRecipe recipe, Character player)
+        {
+            var r = book.Find(q => !q.Closed && q.Player == player && q.AutoRecipe?.TargetItem == recipe.TargetItem && LoadsOf(q).Any());
+            if (r == null) { return false; }
+            r.AutoRecipe = null;
+            r.AckSaid = true;
+            string rest = Listed(r.Parts.Select(p => (p.Name, p.Want - p.Delivered))).Said;
+            var carrier = LoadsOf(r).Select(l => l.Bot).FirstOrDefault(b => b != null);
+            if (carrier != null) { SayTo(r, carrier, "request.fabgo", "我去拿 [lack]。", ("lack", rest)); }
+            else { Tell(r, Lines.Get("request.ack", "收到：[item]，等有空的人。", ("item", rest))); }
+            return true;
         }
 
         /// <summary>Opens a FabHelp request for what the recipe lacks.</summary>
@@ -199,17 +215,22 @@ namespace CrewWorkPriorities
             return list;
         }
 
-        /// <summary>The kind to bring for a required item: of its kinds, the one with the most stacks the crew could bring that aren't spoken for, and those stacks.</summary>
+        /// <summary>
+        /// The kind to bring for a required item: of its kinds, the one with the most stacks the crew could bring that aren't
+        /// spoken for, and those stacks; with none, the kind the recipe itself shows. Every kind something exists of is looked
+        /// at: "an empty ammunition box" is over a hundred kinds with some mods, and the one aboard may be any of them.
+        /// </summary>
         private static (ItemPrefab Kind, List<Item> Stacks) BestKind(FabricationRecipe.RequiredItem need, HashSet<Item> spoken, Character player)
         {
             ItemPrefab best = null;
             var most = new List<Item>();
-            foreach (var prefab in need.ItemPrefabs.Where(p => p != null).Take(KindsLooked))
+            foreach (var prefab in need.ItemPrefabs)
             {
+                if (prefab == null || OfPrefab(prefab).Count == 0) { continue; }
                 var stacks = Sources(prefab, i => !spoken.Contains(i) && need.MatchesItem(i) && need.IsConditionSuitable(i.ConditionPercentage), player);
-                if (best == null || stacks.Count > most.Count) { (best, most) = (prefab, stacks); }
+                if (stacks.Count > most.Count) { (best, most) = (prefab, stacks); }
             }
-            return (best, most);
+            return (best ?? (ItemPrefab.Prefabs.TryGet(need.DefaultItem, out ItemPrefab shown) ? shown : need.FirstMatchingPrefab), most);
         }
 
         /// <summary>
@@ -292,13 +313,24 @@ namespace CrewWorkPriorities
                 if (book.Any(r => !r.Closed && r.Player == sel.Player && r.Task == HomeTask.FabHelp)) { continue; }
                 var key = (sel.Player, sel.Recipe.RecipeHash);
                 if (helped.TryGetValue(key, out double at) && now - at < AutoAgain) { continue; }
-                var lacks = Lacks(sel.Recipe, Available(sel.Fabricator, sel.Player), sel.Player);
-                bool learned = sel.Fabricator.GetComponent<Fabricator>()?.MissingRequiredRecipe(sel.Recipe, sel.Player) != true;
+                var machine = sel.Fabricator.GetComponent<Fabricator>();
+                var atHand = Available(sel.Fabricator, sel.Player);
+                var lacks = Lacks(sel.Recipe, atHand, sel.Player);
+                // A recipe nobody of us knows yet is made of no materials at all: nobody goes, and the game's window says why.
+                bool learned = machine?.MissingRequiredRecipe(sel.Recipe, sel.Player) != true;
                 if (Fixes.FabWhole.On && (!learned || !Whole(lacks)))
                 {
-                    // A recipe nobody of us knows yet is made of no materials at all: nobody goes, and the game's window says why.
                     sel.NotBefore = now + ShortAgain;
-                    if (learned) { SayShort(sel, who as Client, lacks, now); }
+                    if (!learned) { continue; }
+                    // What he has just made lies in the machine's output. The game takes nothing from there, but he sees it: not
+                    // "missing". Looked at again soon, he will take it out.
+                    if (machine?.OutputContainer?.Inventory is Inventory made && made.AllItems.Any())
+                    {
+                        atHand.AddRange(made.AllItems);
+                        lacks = Lacks(sel.Recipe, atHand, sel.Player);
+                    }
+                    if (Whole(lacks)) { sel.NotBefore = now + Fixes.FabDwell.Value; }
+                    else { SayShort(sel, who as Client, lacks, now); }
                     continue;
                 }
                 helped[key] = now;
@@ -344,10 +376,7 @@ namespace CrewWorkPriorities
                 if (r.Closed || r.AutoRecipe == null) { continue; }
                 bool still = selections.TryGetValue((object)r.Client ?? r.Player, out var sel) && sel.Recipe == r.AutoRecipe && AtFabricator(r.Player) == sel.Fabricator;
                 if (still) { continue; }
-                Close(r, "玩家換了配方或離開加工台");
-                // 2.26.0 (F3): "I'll get the batteries" seven seconds after he moved on helps nobody. Only here: what ends a request
-                // by itself ("nothing here", "waited too long") is queued a moment before and has to be said.
-                Speech.Unsay($"cwp.request.{r.Serial}");
+                Drop(r, "玩家換了配方或離開加工台");
             }
         }
     }
