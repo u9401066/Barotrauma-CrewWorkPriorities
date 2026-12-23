@@ -56,8 +56,11 @@ namespace CrewWorkPriorities
             wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g) && FieldsOfFire.Asked(g)));
             // 2.20.7: also the turrets that can aim at the lead threat, at any distance (manned before it comes in).
             if (Settings.Plan && FreshLead) { wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g) && CoversLead(g, 0f))); }
+            // B4 (2.26.0): a gunner whose turret nothing is in the arc of any more keeps it for ColdTime, and must not use up the
+            // place of one that can reach the enemy: a gun stood empty for 7 to 12 s on 12-23. Not while damage control needs the hands.
+            int warm = !balanced && DamageControl.Level == 0 ? posts.Values.Count(p => !wanted.Contains(p.Gun) && Warm(p.Gun, now)) : 0;
             // Hostiles out of every turret's arc for a moment: keep the posts as they are.
-            int target = wanted.Count == 0 ? posts.Count : Math.Min(Math.Min(wanted.Count, Math.Max(1, crew.Count - reserve)), Settings.CombatGunners);
+            int target = wanted.Count == 0 ? posts.Count : Math.Min(Math.Min(wanted.Count + warm, Math.Max(1, crew.Count - reserve)), Settings.CombatGunners);
             // A boss circles in and out of the arcs: the posts stay (a crisis still takes hands for the repairs).
             if (BossActive && DamageControl.Level < 2) { target = Math.Max(target, Math.Min(posts.Count, Math.Max(1, crew.Count - reserve))); }
             if (balanced)

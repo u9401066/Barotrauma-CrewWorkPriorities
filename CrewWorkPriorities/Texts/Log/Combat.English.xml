@@ -76,8 +76,6 @@
   <cwplog.7c9e53b2>combat bulkheads</cwplog.7c9e53b2>
   <cwplog.92e17253>, [0] have someone standing in them and are shut later</cwplog.92e17253>
   <!-- Combat/Boarding/Boarding.Board.cs -->
-  <cwplog.51f9dde0>boarding cover for [0]</cwplog.51f9dde0>
-  <cwplog.c894dc10>support outside for [0]</cwplog.c894dc10>
   <cwplog.cba1c131>[0] is on the enemy sub [1] [2] ([3] enemies: [4]) → [5] follow ([6]; own risk [7])</cwplog.cba1c131>
   <!-- Combat/Boarding/Boarding.WaterLines.cs -->
   <cwplog.5ffee19c> ×</cwplog.5ffee19c>
@@ -86,7 +84,6 @@
   <!-- Combat/Boarding/Boarding.cs -->
   <cwplog.50bac460>enemy sub</cwplog.50bac460>
   <!-- Combat/Boarding/Extract.Board.cs -->
-  <cwplog.0ef7672f>dragging [0] out of the enemy sub</cwplog.0ef7672f>
   <cwplog.1542d4ef>[0] is down on the enemy sub [1] [2] (enemies [3]) → [4]</cwplog.1542d4ef>
   <cwplog.40161571>go and help</cwplog.40161571>
   <cwplog.57c01f27>drag them out</cwplog.57c01f27>
@@ -95,7 +92,6 @@
   <!-- Combat/Boarding/Extract.cs -->
   <cwplog.52438d07>[0] is back from the enemy sub [1]</cwplog.52438d07>
   <!-- Combat/Boarding/RescueFight.cs -->
-  <cwplog.649791b0>combat rescue</cwplog.649791b0>
   <cwplog.bbdedaee>[0]: [1] is next to [2] ([3]) → clear the intruders first, then let someone in to help</cwplog.bbdedaee>
   <!-- Combat/CloseCombat/CloseCombat.Discipline.cs -->
   <cwplog.727ab81a>[0] holds fire ([1], [2] m): [3]% chance to hit (spread ±[4]°, weapons skill [5]), waiting for it to come closer</cwplog.727ab81a>
@@ -202,20 +198,13 @@
   <!-- Combat/Turrets/FiringLanes.cs -->
   <cwplog.a214419d>muzzle</cwplog.a214419d>
   <cwplog.f0b89dd0>muzzle lines</cwplog.f0b89dd0>
-  <!-- Combat/Turrets/Gunnery.Assignment.cs -->
-  <cwplog.747c8520>gunners swapped: [0] (weapons [1]) ↔ [2] (weapons [3]): [4] to [5] (threat [6]), [7] to [8] (threat [9])</cwplog.747c8520>
-  <cwplog.e31414ad>gunners moved: [0] (weapons [1]) [2] → [3] (threat [4] → [5])</cwplog.e31414ad>
   <!-- Combat/Turrets/Gunnery.Board.cs -->
   <cwplog.0096528f>lease over</cwplog.0096528f>
   <cwplog.9e3f6259>got a player's order</cwplog.9e3f6259>
   <cwplog.a0529219>turret watch paused: [0] is dealing with [1], nobody free to take over</cwplog.a0529219>
   <cwplog.a08e04a7>a player took over</cwplog.a08e04a7>
-  <cwplog.afb323a6>[0]: [1], [2] stays on watch</cwplog.afb323a6>
   <cwplog.b35f580e>called to something else ([0])</cwplog.b35f580e>
-  <!-- Combat/Turrets/Gunnery.Boss.cs -->
-  <cwplog.08590fcf>boss fight: [0] (strength [1], health [2]) at [3] → every turret that can aim at it is manned and stays manned, one person on leaks, everyone puts on a diving suit first</cwplog.08590fcf>
   <!-- Combat/Turrets/Gunnery.Draft.cs -->
-  <cwplog.03b423e9>battle stations: [0] was assigned to [1] ([2]; everyone who could go declined)</cwplog.03b423e9>
   <cwplog.04f3a7c2>can't get to the turret</cwplog.04f3a7c2>
   <cwplog.ce9fe8e7>turret watch</cwplog.ce9fe8e7>
   <!-- Combat/Turrets/Gunnery.FireReport.cs -->
@@ -226,7 +215,7 @@
   <cwplog.1e45e5a7>the guns that reach it have no power</cwplog.1e45e5a7>
   <cwplog.20ff59d1>the attacker has stopped firing</cwplog.20ff59d1>
   <cwplog.28264f12>holes [0], inflow [1]/s, those compartments' pumps [2]/s[3][4]</cwplog.28264f12>
-  <cwplog.31f3d62a>the ship is forecast to go first ([0]; broken per second [1], mended [2])</cwplog.31f3d62a>
+  <cwplog.31dfef71>the ship is forecast to go first ([0]; inflow newly broken per second [1], mended [2])</cwplog.31dfef71>
   <cwplog.3cb9e5e3>none of our guns reaches the attacker</cwplog.3cb9e5e3>
   <cwplog.3ef9c388>, [0] compartments flooded</cwplog.3ef9c388>
   <cwplog.4267db39> (players [0])</cwplog.4267db39>
@@ -235,69 +224,37 @@
   <cwplog.6dc2ec15>[0], the ship holds</cwplog.6dc2ec15>
   <cwplog.75ae1e95>the guns that reach it have no ammunition</cwplog.75ae1e95>
   <cwplog.7b05db9d>how much of the attacker is left isn't known</cwplog.7b05db9d>
+  <cwplog.8f8b3315>guns [0][1] (ammunition runners [2]), other hands [3] | inflow newly broken per second [4], mended [5] (30 s average); [6] | [7] | forecast: [8]</cwplog.8f8b3315>
   <cwplog.9631468b>[0], the ship goes first in about [1] s</cwplog.9631468b>
   <cwplog.9983850b> (under orders [0])</cwplog.9983850b>
   <cwplog.9cddb46e> (players [0], under orders [1])</cwplog.9cddb46e>
   <cwplog.ac2dc229>[0] → the players were told to head [1][2][3]</cwplog.ac2dc229>
   <cwplog.b2e3949c>[0], the ship gets too heavy or loses a compartment but holds</cwplog.b2e3949c>
-  <cwplog.de689d9d>guns [0][1] (ammunition runners [2]), on the leaks [3] | hull per second: broken [4], mended [5] ([6]) | [7] | forecast: [8]</cwplog.de689d9d>
   <cwplog.dfa834cb>; nobody is steering, the autopilot moves that way first</cwplog.dfa834cb>
   <cwplog.e21dbcff>, too heavy after [0] more</cwplog.e21dbcff>
   <cwplog.ea74f4e9>can't see who is attacking</cwplog.ea74f4e9>
-  <cwplog.eaf4b57c>under fire: [0]</cwplog.eaf4b57c>
   <cwplog.eb9ee2d3>the attacker can't be silenced within [0] s</cwplog.eb9ee2d3>
   <cwplog.ec45c586>no gun of ours can shoot back</cwplog.ec45c586>
   <!-- Combat/Turrets/Gunnery.Handover.cs -->
-  <cwplog.12b87729>[0] [1], [2] stays on watch</cwplog.12b87729>
   <cwplog.212bb38d>can't act</cwplog.212bb38d>
-  <cwplog.6e1df092>not there after [0] s</cwplog.6e1df092>
-  <cwplog.f284c7ae>watch hand-over cancelled: [0]</cwplog.f284c7ae>
   <!-- Combat/Turrets/Gunnery.Leases.cs -->
-  <cwplog.23295cae>[0] didn't take it ([1]), [2] stays on watch</cwplog.23295cae>
   <cwplog.38e756fe>turrets left to vanilla (the board's turrets are off)</cwplog.38e756fe>
   <cwplog.9b1f9cb8>not taken ([0])</cwplog.9b1f9cb8>
   <cwplog.eb32dc4e>a player is using [0]</cwplog.eb32dc4e>
   <cwplog.f134f6f9>switched off</cwplog.f134f6f9>
-  <cwplog.fae5ea29>the lease of [0] is over, [1] stays on watch</cwplog.fae5ea29>
   <!-- Combat/Turrets/Gunnery.Plan.cs -->
-  <cwplog.0d24f04c>threat [0] → [1]</cwplog.0d24f04c>
-  <cwplog.17131e5c>enemy in its arc [0], not in range yet</cwplog.17131e5c>
-  <cwplog.2922e0d9>[0] can't hit any known enemy</cwplog.2922e0d9>
-  <cwplog.5f080404>battle stations: [0] (weapons [1]) → [2] ([3], [4]) | [5] can go, [6] turrets to man (enemies in sight of [7], [8] manned already), keeping [9] for [10]</cwplog.5f080404>
-  <cwplog.6268131a>threat [0]</cwplog.6268131a>
-  <cwplog.932c302b>gun seats changed: [0] (weapons [1]) [2] → [3] ([4], about [5] s on foot)</cwplog.932c302b>
-  <cwplog.96041afa>about [0] s on foot</cwplog.96041afa>
-  <cwplog.9f70a97d>can hit the leading enemy, not in range yet</cwplog.9f70a97d>
   <cwplog.9fce59fc>planning error: [0] has [1] seats ([2])</cwplog.9fce59fc>
-  <cwplog.f58cc78b>on that one already</cwplog.f58cc78b>
-  <cwplog.fe6dca38>covering people working outside</cwplog.fe6dca38>
   <!-- Combat/Turrets/Gunnery.Posts.cs -->
-  <cwplog.306d0ff9>boss fight, one person on leaks</cwplog.306d0ff9>
-  <cwplog.4e421464>boss fight and critical damage control</cwplog.4e421464>
-  <cwplog.5c1d0a60>battle stations: [0] (weapons [1]) → [2] ([3]) | [4] can go, [5] turrets to man (enemies in sight of [6]), keeping [7] for [8]</cwplog.5c1d0a60>
-  <cwplog.7e094f62>alert: [1] within range of [0] (not firing yet) → battle stations, man the turrets</cwplog.7e094f62>
-  <cwplog.87328311>critical damage control</cwplog.87328311>
-  <cwplog.97e0f5e7>the turret has no ammo, loading failed</cwplog.97e0f5e7>
   <cwplog.e5487ab4>someone hurt needs the medic</cwplog.e5487ab4>
-  <cwplog.eee908e8>damage control and first aid</cwplog.eee908e8>
-  <cwplog.fbc28bf6>standby (the sub isn't damaged, at least one stays ready)</cwplog.fbc28bf6>
-  <!-- Combat/Turrets/Gunnery.Rotation.cs -->
-  <cwplog.1816c037>watch hand-over: enemies → [0] (weapons [1]) takes over from [2] (weapons [3]) | [4]</cwplog.1816c037>
-  <cwplog.f007746e>turret relief: [0] has been on watch for [1] min and nobody can take over (busy, under orders, hurt or no turret to use), stays on, next try in [2] s</cwplog.f007746e>
   <!-- Combat/Turrets/Gunnery.Sector.cs -->
   <cwplog.27c8e429>badly hurt, gets treated first</cwplog.27c8e429>
   <cwplog.51fbc34a>the turret can't be used now (fire, flooding or no oxygen)</cwplog.51fbc34a>
   <cwplog.7f31bbac>no enemy for [0] s</cwplog.7f31bbac>
-  <cwplog.89fee383>[0] stays at [1] (can hit it)</cwplog.89fee383>
-  <cwplog.8aa87f88>watch hand-over: enemies ([0]) → [1] (weapons [2]) goes to [3], [4] (weapons [5]) stays at [6] until he is seated</cwplog.8aa87f88>
-  <cwplog.b1f8e832>enemies: [0], second gunner [1] (weapons [2]) goes to [3] | [4]</cwplog.b1f8e832>
-  <cwplog.cbfca408>battle stations: those on watch stay at their turrets and man them ([0])</cwplog.cbfca408>
   <cwplog.eb683e70>The second gunner [0] leaves [1] ([2])</cwplog.eb683e70>
   <!-- Combat/Turrets/Gunnery.Standby.cs -->
   <cwplog.d76ac214>medical report</cwplog.d76ac214>
   <!-- Combat/Turrets/Gunnery.Watch.cs -->
   <cwplog.107bc847>turret watch: no bot can stand watch now (all under a player's orders, unable to act or without a turret)</cwplog.107bc847>
-  <cwplog.30f19428>turret watch: [0] can't stand watch at [1] ([2]), planning again</cwplog.30f19428>
   <cwplog.33da59c3>[0] is no longer managed by this mod</cwplog.33da59c3>
   <cwplog.53d8ef21>[0] is badly hurt ([1]) and gets treated first</cwplog.53d8ef21>
   <cwplog.7db28697>[0] can't act</cwplog.7db28697>
@@ -310,7 +267,6 @@
   <!-- Combat/Turrets/TurretAmmo.cs -->
   <cwplog.31c9e075>ammo: [0] at [1]%, no spare ammo found aboard</cwplog.31c9e075>
   <cwplog.70720765>doing something more urgent instead</cwplog.70720765>
-  <cwplog.aa011723>turret ammunition runs</cwplog.aa011723>
   <cwplog.b0ae32a0>ammo: [0] is out of ammo and there's none aboard (nobody is sent to this turret for now)</cwplog.b0ae32a0>
   <cwplog.d47b404d>, the gunner loads when it's empty</cwplog.d47b404d>
   <cwplog.d611f639>ammo: [0] didn't bring any to [1] ([2])[3]</cwplog.d611f639>

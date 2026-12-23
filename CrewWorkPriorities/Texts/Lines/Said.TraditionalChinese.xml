@@ -464,6 +464,8 @@
   <!-- Combat/Turrets/Gunnery.Lead.cs -->
   <cwptext.88f22a26>[0] 方位 [1]</cwptext.88f22a26>
   <cwptext.9f756282>沒有已知敵蹤</cwptext.9f756282>
+  <!-- Combat/Turrets/Gunnery.Leases.cs -->
+  <cwptext.d188a210>座位空了</cwptext.d188a210>
   <!-- Combat/Turrets/Gunnery.Posts.cs -->
   <cwptext.35ceda0b>生命 [0]%</cwptext.35ceda0b>
   <cwptext.78eed717>，[0]方有[1]</cwptext.78eed717>
@@ -1645,8 +1647,6 @@
   <cwptext.9a2dc3b6>用不了這台機器</cwptext.9a2dc3b6>
   <cwptext.cf2b9c8d>別人在換</cwptext.cf2b9c8d>
   <cwptext.f0c44bf3>[0]換燃料：[1]</cwptext.f0c44bf3>
-  <!-- Logistics/Refuel/Refuel.Home.cs -->
-  <cwptext.c33364df>離家補滿</cwptext.c33364df>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwptext.069aa4cf>裡面是 [0]，不該放這裡</cwptext.069aa4cf>
   <cwptext.0819d900>大家回船上或戴面罩！</cwptext.0819d900>
@@ -1665,6 +1665,8 @@
   <cwptext.7a99f22b>沒在燒</cwptext.7a99f22b>
   <cwptext.901545dd>耗用還沒量到</cwptext.901545dd>
   <cwptext.fd45fb90>約 [0] 分鐘</cwptext.fd45fb90>
+  <!-- Logistics/Refuel/Refuel.cs -->
+  <cwptext.c33364df>離家補滿</cwptext.c33364df>
   <!-- Logistics/Salvage/WreckSalvage.Jobs.cs -->
   <cwptext.2854505d>原版不讓拿</cwptext.2854505d>
   <cwptext.58fd6811>重潛水衣要走水路（原版會放棄）</cwptext.58fd6811>
@@ -1782,9 +1784,6 @@
   <cwptext.61b7b8d8>背包滿了，[0]先不拿。</cwptext.61b7b8d8>
   <!-- Logistics/Upkeep/Upkeep.Board.cs -->
   <cwptext.63c5a03c>整修：[0]</cwptext.63c5a03c>
-  <!-- Logistics/Upkeep/Upkeep.Home.cs -->
-  <cwptext.973da20e>哨站補貨</cwptext.973da20e>
-  <cwptext.a3d61201>整修</cwptext.a3d61201>
   <!-- Logistics/Upkeep/Upkeep.Overhaul.cs -->
   <cwptext.1616646a>走不到那艘</cwptext.1616646a>
   <cwptext.5385499a>有命令、在忙或走不開</cwptext.5385499a>
@@ -1809,6 +1808,8 @@
   <cwptext.ee458df7>在做更重要的事</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>保養會從船上多的搬過去</cwptext.244a2d6d>
+  <cwptext.973da20e>哨站補貨</cwptext.973da20e>
+  <cwptext.a3d61201>整修</cwptext.a3d61201>
   <cwptext.dcb6f5ff>出港前從船上搬一些過去（&lt;Upkeep restock&gt; 關著）</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->
   <cwptext.4e906102>醫療回報：[0] 死亡[1][2]。最後的狀況：[3]</cwptext.4e906102>

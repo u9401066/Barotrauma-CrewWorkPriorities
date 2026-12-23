@@ -48,6 +48,8 @@ namespace CrewWorkPriorities
         internal static int MateHeld { get => Mine.MateHeld; private set => Mine.MateHeld = value; }
         /// <summary>8C-8: the mate end the last held wait was counted for.</summary>
         private static ref double mateHeldFor => ref Mine.mateHeldFor;
+        /// <summary>B3 (2.26.0): a hand the board refused as second gunner of a turret, until when that pair isn't asked again (its own list: a post at the same turret stays open to him).</summary>
+        private static Dictionary<(Character Bot, Item Gun), double> mateRefused => Mine.mateRefused;
         /// <summary>8C-8: when the last second gunner was picked.</summary>
         private static ref double lastMatePick => ref Mine.lastMatePick;
         /// <summary>8C-8 (review combat-6): picks within 10 s of the previous one after a soft end (self-check 戰鬥協助 (a); 0: the rule held).</summary>
@@ -139,7 +141,7 @@ namespace CrewWorkPriorities
                     Note($"[CWP 射界] 敵蹤：{watcher.Name} 在 {own.Name} 打得到 {LeadText(mainSub)}；沒有第二座打得到的空砲塔給 {bot.Name}", Color.LightBlue);
                     return false;
                 }
-                if (MateResting(bot, now)) { return false; }
+                if (!WorthMate(second) || MateResting(bot, now) || (mateRefused.TryGetValue((bot, second.Item), out double until) && now < until)) { return false; }
                 StartMate(bot, second, prefab, now, $"{watcher.Name} 留在 {own.Name}（打得到）");
                 return false;
             }
@@ -150,7 +152,7 @@ namespace CrewWorkPriorities
             if (gun == null) { return false; }
             Log($"[CWP 射界] 值班交接：敵蹤（{LeadText(mainSub)}）→ {bot.Name}（武器 {best:0}）去 {gun.Name}，" +
                 $"{old.Name}（武器 {mine:0}）在 {own?.Name ?? "砲塔"} 等他坐好再下來", Color.LightBlue);
-            Speech.Say(bot, Talk.Report, Topic.Gunnery, $"有敵蹤，我去{gun.Name}！", "cwpwatchcontact", 30f);
+            Speech.Say(bot, Talk.Report, Topic.Gunnery, $"有敵蹤，我去{gun.Name}！", "cwpwatchcontact", 30f, fresh: true);
             return incoming != null;
         }
 
@@ -182,14 +184,43 @@ namespace CrewWorkPriorities
             return true;
         }
 
+        /// <summary>B5 (2.26.0): seconds until the lead threat reaches the hull within which it is worth a second gunner (a guess: one that isn't closing in counts at 1 m/s).</summary>
+        private const float MateArrival = 45f;
+
+        /// <summary>
+        /// B5: a second gunner is called for a lead threat that comes in, or that this turret can hit already. On 12-23 two were
+        /// taken off their work for creatures that swam away, at 162 and 113 m.
+        /// </summary>
+        private static bool WorthMate(Gun gun) =>
+            leadArrival <= MateArrival || Vector2.Distance(leadPos, gun.Item.WorldPosition) <= Math.Max(gun.Turret.AIRange, 1000f) * ThreatReach;
+
+        /// <summary>
+        /// The second gunner: the board is asked before anybody is told, as for a post (<see cref="Seat"/>). Refused: no task, no
+        /// sentence, no grace, one journal line, and the pair isn't asked for <see cref="MateGrace"/> seconds (on 12-23 two said
+        /// "I'm on my way" in the instant they were refused). No answer (the board failed): seated without a lease.
+        /// </summary>
         private static void StartMate(Character bot, Gun gun, OrderPrefab prefab, double now, string why)
         {
+            var offer = OfferFor(gun, 1, WatchValue(gun));
+            Publish(offer);
+            var lease = Ask(WorkKind.Gun, bot, offer, GunNeed(SiteOf(gun)), $"第二砲手：{gun.Name}", null, draft: false, out string refusal);
+            if (lease == null && refusal != null)
+            {
+                if (mateRefused.Count > 32) { mateRefused.Clear(); }
+                mateRefused[(bot, gun.Item)] = now + MateGrace;
+                Resolve(GunKey(gun, 1), "座位空了");
+                Journal.Note(Journal.Handover, $"砲位 {gun.Name}：{bot.Name} 沒接第二砲手（{refusal}）");
+                return;
+            }
             var manager = ManagerOf(bot);
             if (manager == null || Create(bot, manager, gun, prefab) is not AIObjectiveOperateItem created)
             {
                 failed[gun.Item] = now + FailCooldown;
+                Drop(ref lease, LeaseEnd.Released, "到不了砲塔");
                 return;
             }
+            mateLease = lease;
+            BindTo(lease, created);
             DropTurretTasks(bot, manager, created);
             MatePicks++;
             double since = now - lastMatePick;
@@ -205,7 +236,7 @@ namespace CrewWorkPriorities
             gun.Objective = created;
             Drafted(bot, now);
             Log($"[CWP 射界] 敵蹤：{why}，第二砲手 {bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）去 {gun.Name}｜{LeadText(Submarine.MainSub)}", Color.LightBlue);
-            Speech.Say(bot, Talk.Report, Topic.Gunnery, $"有敵蹤，我去{gun.Name}幫忙！", "cwpwatchcontact", 30f);
+            Speech.Say(bot, Talk.Report, Topic.Gunnery, $"有敵蹤，我去{gun.Name}幫忙！", "cwpwatchcontact", 30f, fresh: true);
         }
 
         /// <summary>

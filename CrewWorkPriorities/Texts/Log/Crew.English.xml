@@ -6,8 +6,6 @@
   <cwplog.83238ce8>Alert: [0] → everyone on the sub knows</cwplog.83238ce8>
   <cwplog.b4d6180d>perception</cwplog.b4d6180d>
   <cwplog.de348239>casualty</cwplog.de348239>
-  <!-- Crew/Events/ShipEvents.cs -->
-  <cwplog.0c8ece1f>events aboard</cwplog.0c8ece1f>
   <!-- Crew/HomeScope/HomeScope.Origin.cs -->
   <cwplog.61757f86>The round ended docked to [0]: [1] things on the other side are marked on the item (carried ones count as the sub's) and brought back next round</cwplog.61757f86>
   <cwplog.72282bd3> (marked on the item, brought back on the next visit)</cwplog.72282bd3>
@@ -21,7 +19,6 @@
   <!-- Crew/Senses/Senses.cs -->
   <cwplog.90f6330c>senses</cwplog.90f6330c>
   <!-- Crew/Situation/WorldState.cs -->
-  <cwplog.17194ac4>world state</cwplog.17194ac4>
   <cwplog.4aa28886>Battle: [0]</cwplog.4aa28886>
   <cwplog.5191e99c>No doctor able to act, [0] (medical [1]) stands in</cwplog.5191e99c>
   <cwplog.76787ad3>[0] saw enemies outside</cwplog.76787ad3>

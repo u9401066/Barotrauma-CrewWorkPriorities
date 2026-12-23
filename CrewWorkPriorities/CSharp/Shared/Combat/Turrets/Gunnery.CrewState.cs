@@ -58,6 +58,7 @@ namespace CrewWorkPriorities
             public double secondsEmpty;
             public double stateAt = double.NegativeInfinity;
             public double losingSince = double.NaN;
+            public double stuckSince = double.NaN;
             public double wayOutAt = double.NegativeInfinity;
             public int mendedFrom;
             public bool wayOutNamed;
@@ -110,6 +111,7 @@ namespace CrewWorkPriorities
             public int MateHeld;
             public double mateHeldFor = double.NaN;
             public double lastMatePick = double.NegativeInfinity;
+            public readonly Dictionary<(Character Bot, Item Gun), double> mateRefused = new Dictionary<(Character, Item), double>();
             public int MateTooSoon;
             public double MateShortest = double.PositiveInfinity;
             public Character stoodDown;

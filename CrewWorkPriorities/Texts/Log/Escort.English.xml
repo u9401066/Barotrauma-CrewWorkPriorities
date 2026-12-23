@@ -73,20 +73,13 @@
   <cwplog.a86aa080>the big creature [0] (health [1]) is [2] m away; not attacked unless it attacks</cwplog.a86aa080>
   <cwplog.a8955f3f>[0] is near, but [1] themselves → doesn't engage</cwplog.a8955f3f>
   <cwplog.c23bb60d>[0] paralysis [1] ([2]), about [3] m from the sub, no antidote in the team → calls everyone back to the sub</cwplog.c23bb60d>
-  <!-- Escort/Objective/AIObjectiveEscort.cs -->
-  <cwplog.0ab19386>combat while escorting</cwplog.0ab19386>
   <!-- Escort/Order/Escort.Reinforce.cs -->
   <cwplog.09937a4f>[0] [1], nobody sent for now: [2] (lanerescue)</cwplog.09937a4f>
   <cwplog.3576af77>[0] enemies, only [1] who can fight</cwplog.3576af77>
   <cwplog.4735f91b>[0] down, with enemies beside</cwplog.4735f91b>
-  <cwplog.541c5571>[0] [1] ([2], work board)</cwplog.541c5571>
-  <cwplog.63e3801a>the work board's lease is gone</cwplog.63e3801a>
-  <cwplog.8cea9c8c>[0] [1] → [2] goes out armed ([3] m, weapon [4])</cwplog.8cea9c8c>
   <cwplog.a1da2e29>down, with enemies beside</cwplog.a1da2e29>
   <cwplog.a613b1e2>[0] [1], but nobody to send: [2]</cwplog.a613b1e2>
-  <cwplog.e80cd425>the work board's lease is over: [0]</cwplog.e80cd425>
   <cwplog.eb4352f3>there are hands, but no suit to wear</cwplog.eb4352f3>
-  <cwplog.f1f24645>no longer with [0] ([1]), going back to the sub</cwplog.f1f24645>
   <cwplog.f4c18467>nobody idle</cwplog.f4c18467>
   <!-- Escort/Order/Escort.Sortie.cs -->
   <cwplog.19bd85cf>[0] [1] → [2] goes out armed ([3] m, weapon [4]; work board)</cwplog.19bd85cf>

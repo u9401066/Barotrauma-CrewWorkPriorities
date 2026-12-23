@@ -235,7 +235,7 @@ namespace CrewWorkPriorities
             var gun = HandOver(bot, prefab, now, keepSeat: false);
             if (gun == null) { return true; }
             Log($"[CWP] 值班交接：敵蹤 → 換上 {bot.Name}（武器 {best:0}），{old.Name}（武器 {mine:0}）下來｜{gun.Name}", Color.LightBlue);
-            Speech.Say(bot, Talk.Report, Topic.Gunnery, $"有敵蹤，{gun.Name}換我來！", "cwpwatchcontact", 30f);
+            Speech.Say(bot, Talk.Report, Topic.Gunnery, $"有敵蹤，{gun.Name}換我來！", "cwpwatchcontact", 30f, fresh: true);
             return true;
         }
 

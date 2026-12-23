@@ -113,7 +113,8 @@ namespace CrewWorkPriorities
         {
             if (bot == null) { return float.PositiveInfinity; }
             if (offer.Key.Sub == 0) { return bot.ID == offer.PinnedTo ? 0f : float.PositiveInfinity; }
-            if (posts.ContainsKey(bot) || bot == watcher || bot == incoming || bot == mate) { return float.PositiveInfinity; }
+            // B15 (2.26.0): the last one is somebody his own profile seated (the doctor, 12-23): he lost the standby twice and got it back.
+            if (posts.ContainsKey(bot) || bot == watcher || bot == incoming || bot == mate || IsGunner(bot)) { return float.PositiveInfinity; }
             float skill = Math.Max(bot.GetSkillLevel(MechanicalSkill), bot.GetSkillLevel(ElectricalSkill));
             float cost = Math.Max(0f, Math.Min(100f, 100f - skill));
             return NeverSeated(bot) ? cost : cost + 100f;

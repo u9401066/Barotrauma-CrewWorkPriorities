@@ -6,8 +6,6 @@
   <cwplog.83238ce8>警报：[0] → 船上的人都知道了</cwplog.83238ce8>
   <cwplog.b4d6180d>感知</cwplog.b4d6180d>
   <cwplog.de348239>伤员</cwplog.de348239>
-  <!-- Crew/Events/ShipEvents.cs -->
-  <cwplog.0c8ece1f>船上事件</cwplog.0c8ece1f>
   <!-- Crew/HomeScope/HomeScope.Origin.cs -->
   <cwplog.61757f86>回合结束时还停靠在 [0]：[1] 件放在另一边的东西记在物品上（带在身上的算船上），下一回合带回</cwplog.61757f86>
   <cwplog.72282bd3>（已记在物品上，下次回家带回）</cwplog.72282bd3>
@@ -21,7 +19,6 @@
   <!-- Crew/Senses/Senses.cs -->
   <cwplog.90f6330c>感官</cwplog.90f6330c>
   <!-- Crew/Situation/WorldState.cs -->
-  <cwplog.17194ac4>世界状态</cwplog.17194ac4>
   <cwplog.4aa28886>进入战斗：[0]</cwplog.4aa28886>
   <cwplog.5191e99c>没有可行动的医师，由 [0]（医疗 [1]）代理医师</cwplog.5191e99c>
   <cwplog.76787ad3>[0] 在船外发现敌人</cwplog.76787ad3>
