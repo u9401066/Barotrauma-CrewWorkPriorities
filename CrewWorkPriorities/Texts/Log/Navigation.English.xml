@@ -98,7 +98,6 @@
   <cwplog.ebfe808e>[0] is open already</cwplog.ebfe808e>
   <!-- Navigation/Stuck/OutsideEdges.cs -->
   <cwplog.091ee26e>, also those dragging someone</cwplog.091ee26e>
-  <cwplog.f34d7603>stuck spots outside</cwplog.f34d7603>
   <cwplog.fe36953f>[0] can't get past [1]#[2][3] outside ([4] s) → everyone's way outside avoids that stretch for [5] s and takes another way in[6] (outsideedge)</cwplog.fe36953f>
   <!-- Navigation/Stuck/SelfRescue.Cutting.cs -->
   <cwplog.41409bbe>no usable plasma cutter carried (it needs an oxygen tank), calling for help on the radio</cwplog.41409bbe>

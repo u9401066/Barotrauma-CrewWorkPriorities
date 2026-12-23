@@ -132,7 +132,6 @@
   <!-- Board/Roster/BotStates.Tick.cs -->
   <cwplog.43cd7585>状态机比旧判断松：[0] 状态机=[1]、旧=挡下（[2]）</cwplog.43cd7585>
   <!-- Board/Roster/BotStates.cs -->
-  <cwplog.00e899e0>船员状态机</cwplog.00e899e0>
   <cwplog.24119bbf>船员 [0] → 有空，但玩家命令还在</cwplog.24119bbf>
   <cwplog.36413aed>正在逃生</cwplog.36413aed>
   <cwplog.9a7fd4a7>船员 [0] → 工作中，但没有租约</cwplog.9a7fd4a7>
@@ -168,7 +167,6 @@
   <cwplog.d2da121a>关（连续出错，本回合交给原版）</cwplog.d2da121a>
   <cwplog.ffe806b0>影子</cwplog.ffe806b0>
   <!-- Board/Ship/ShipMode.cs -->
-  <cwplog.0c0f4f63>全船状态</cwplog.0c0f4f63>
   <cwplog.307f9895>→ 航行，但还有事故开着（敌船交战 [0]、火 [1]、破洞 [2]）</cwplog.307f9895>
   <cwplog.892aae30>全船状态：读讯号</cwplog.892aae30>
 </infotexts>

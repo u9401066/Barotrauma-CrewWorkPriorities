@@ -8,8 +8,6 @@
   <cwplog.53da627a>[0]：助推器不到 [1] 秒就[2]（不该发生：有别的地方在抢着拿）</cwplog.53da627a>
   <cwplog.a014cbe6>收起又拿出来</cwplog.a014cbe6>
   <cwplog.f57b86f6>拿出又收起来</cwplog.f57b86f6>
-  <!-- Escort/Equipment/Scooters.cs -->
-  <cwplog.c21b9d51>助推器</cwplog.c21b9d51>
   <!-- Escort/Objective/AIObjectiveEscort.Air.cs -->
   <cwplog.403b378e>氧气剩 [0]% 且没有备用瓶（用完会自己回船换）</cwplog.403b378e>
   <cwplog.76ce9fc2>没办法帮 [0] 换氧气罐</cwplog.76ce9fc2>
@@ -73,8 +71,6 @@
   <cwplog.a86aa080>大型生物 [0]（生命 [1]）在 [2] 米外，没有攻击就不主动打</cwplog.a86aa080>
   <cwplog.a8955f3f>[0] 靠近，但自己[1] → 不迎击</cwplog.a8955f3f>
   <cwplog.c23bb60d>[0] 麻痹 [1]（[2]），离船约 [3] 米，队上没有解药 → 叫大家回船</cwplog.c23bb60d>
-  <!-- Escort/Objective/AIObjectiveEscort.cs -->
-  <cwplog.0ab19386>陪同中的战斗</cwplog.0ab19386>
   <!-- Escort/Order/Escort.Reinforce.cs -->
   <cwplog.09937a4f>[0] [1]，先不派人：[2]（lanerescue）</cwplog.09937a4f>
   <cwplog.3576af77>敌人 [0] 只，能打的只有 [1] 人</cwplog.3576af77>

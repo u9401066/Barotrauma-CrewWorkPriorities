@@ -72,8 +72,6 @@
   <cwplog.08353acc>保养</cwplog.08353acc>
   <!-- App/Heartbeat.cs -->
   <cwplog.b985eff0>主回圈</cwplog.b985eff0>
-  <!-- App/Incidents/HazardIncidents.cs -->
-  <cwplog.0449cb4a>事故</cwplog.0449cb4a>
   <!-- App/Incidents/Incidents.Crew.cs -->
   <cwplog.2f84f2d8>危急</cwplog.2f84f2d8>
   <cwplog.d0a05735>严重</cwplog.d0a05735>
@@ -83,7 +81,6 @@
   <cwplog.468f2248>更新</cwplog.468f2248>
   <cwplog.953077d9>没燃料</cwplog.953077d9>
   <!-- App/Incidents/Incidents.cs -->
-  <cwplog.03e243de>事件纪录</cwplog.03e243de>
   <cwplog.4ecb9f57> 等 [0] 间</cwplog.4ecb9f57>
   <!-- App/Outcomes/Outcomes.Actuator.cs -->
   <cwplog.0744fc50>[0] 淹过一半（[1]%）：[2] 有空、有损管任务能接却没派（[3]）</cwplog.0744fc50>
@@ -230,8 +227,6 @@
   <cwplog.cf4613d6>收尾</cwplog.cf4613d6>
   <cwplog.d211761a>命令</cwplog.d211761a>
   <cwplog.dd59c145>时钟</cwplog.dd59c145>
-  <!-- App/Reports/Reports.cs -->
-  <cwplog.97b83e50>工作追踪</cwplog.97b83e50>
   <!-- App/RoundClose.cs -->
   <cwplog.149ccffa>路网还原</cwplog.149ccffa>
   <cwplog.232e0f97>路线记忆</cwplog.232e0f97>

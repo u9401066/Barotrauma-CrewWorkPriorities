@@ -1645,8 +1645,6 @@
   <cwptext.9a2dc3b6>この機械は使えない</cwptext.9a2dc3b6>
   <cwptext.cf2b9c8d>他の人が交換中</cwptext.cf2b9c8d>
   <cwptext.f0c44bf3>[0]の燃料交換：[1]</cwptext.f0c44bf3>
-  <!-- Logistics/Refuel/Refuel.Home.cs -->
-  <cwptext.c33364df>出発前の補充</cwptext.c33364df>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwptext.069aa4cf>違う物（[0]）が入っている</cwptext.069aa4cf>
   <cwptext.0819d900>全員、艦に戻るかマスクを着けてください！</cwptext.0819d900>
@@ -1665,6 +1663,8 @@
   <cwptext.7a99f22b>燃焼していない</cwptext.7a99f22b>
   <cwptext.901545dd>消費量は未計測</cwptext.901545dd>
   <cwptext.fd45fb90>約[0]分</cwptext.fd45fb90>
+  <!-- Logistics/Refuel/Refuel.cs -->
+  <cwptext.c33364df>出発前の補充</cwptext.c33364df>
   <!-- Logistics/Salvage/WreckSalvage.Jobs.cs -->
   <cwptext.2854505d>バニラでは持ち出せない</cwptext.2854505d>
   <cwptext.58fd6811>重い潜水服は水中を運ぶ必要がある（バニラでは諦める）</cwptext.58fd6811>
@@ -1782,9 +1782,6 @@
   <cwptext.61b7b8d8>バッグがいっぱいなので、[0]は後にします。</cwptext.61b7b8d8>
   <!-- Logistics/Upkeep/Upkeep.Board.cs -->
   <cwptext.63c5a03c>整備：[0]</cwptext.63c5a03c>
-  <!-- Logistics/Upkeep/Upkeep.Home.cs -->
-  <cwptext.973da20e>基地の補充</cwptext.973da20e>
-  <cwptext.a3d61201>整備</cwptext.a3d61201>
   <!-- Logistics/Upkeep/Upkeep.Overhaul.cs -->
   <cwptext.1616646a>その船まで行けない</cwptext.1616646a>
   <cwptext.5385499a>指示を受けているか、手が離せない</cwptext.5385499a>
@@ -1809,6 +1806,8 @@
   <cwptext.ee458df7>もっと重要な仕事をしている</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>保守で艦の余りを運びます</cwptext.244a2d6d>
+  <cwptext.973da20e>基地の補充</cwptext.973da20e>
+  <cwptext.a3d61201>整備</cwptext.a3d61201>
   <cwptext.dcb6f5ff>出港前に艦から少し運んでください（&lt;Upkeep restock&gt; がオフ）</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->
   <cwptext.4e906102>医療報告：[0]が死亡[1][2]。最後の状態：[3]</cwptext.4e906102>
