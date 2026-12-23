@@ -78,7 +78,7 @@ flowchart TD
 | `Texts/`、`tools/texts-families.txt`、呼叫 `Lines.` 的 `.cs`（2.22.10） | `TEXTS`（`Texts/Languages.xml` 的語言、同樣的 id 和佔位符、沒有沒用的 id） |
 | `CHANGELOG*.md`、`docs/history/`（2.22.10） | `HISTORY`（搬過去的段落和標籤逐位元組相同；每個版本一次；最新標籤的每個版本都還找得到） |
 | `workshop/`、預覽圖（2.22.10） | `STEAM`（工作坊文字的大小、預覽圖、GitHub 說明） |
-| `docs/diagrams/`、`docs/images/`、`tools/diagrams/`、`render-diagrams.ps1`、`make-cards.ps1` | `DIAGRAMS`（每個圖表原始檔都算繪過：涵蓋原始檔、主題和算繪工具的算繪鍵記在 `docs/images/diagrams.tsv`，PNG 和卡片都是最新的；每張圖片不超過 1 MiB；只比對雜湊，不算繪） |
+| `docs/diagrams/`、`docs/images/`、`tools/diagrams/`、`render-diagrams.ps1`、`make-cards.ps1`、`make-scenes.py`、`drawing.py`、`tools/scenes/` | `DIAGRAMS`（每個圖表原始檔都算繪過：涵蓋原始檔、主題和算繪工具的算繪鍵記在 `docs/images/diagrams.tsv`，PNG 和卡片都是最新的；每張圖畫故事都是 `docs/images/scenes/scenes.tsv` 記錄的那張；每張圖片不超過 1 MiB；只比對雜湊，不算繪） |
 | `tools/digest.py`、`tools/samples/` | `DIGEST` |
 | `lint_cwp.py`、`ratchet.txt`、`hotpaths.txt`、某個 `Integrations/*/integration.xml` | 對整個原始碼跑 `LINT` |
 | 從不 | `HARMONY`、`PUB`、對安裝遊戲的建置、檢查每一個 XML、以及（linter 和它的清單沒改時）對整個原始碼跑 lint：只在 `check-all.ps1` |

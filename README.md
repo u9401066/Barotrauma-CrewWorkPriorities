@@ -13,10 +13,19 @@ part is vanilla again.
 
 ![A diagram of the mod at work, not gameplay: jobs go on one board and each gets one bot](workshop/preview.gif)
 
-**Contents:** [What it is](#what-it-is) · [Requirements and installation](#requirements-and-installation) ·
-[The crew by ship system](#the-crew-by-ship-system) · [The work board](#the-work-board) · [Diagrams](#diagrams) ·
-[Settings](#settings) · [Console commands](#console-commands) · [Reading a round](#reading-a-round) ·
-[What has been tested](#what-has-been-tested) · [Development](#development)
+**Contents:** [What it looks like](#what-it-looks-like) · [What it is](#what-it-is) ·
+[Requirements and installation](#requirements-and-installation) · [The crew by ship system](#the-crew-by-ship-system) ·
+[The work board](#the-work-board) · [Diagrams](#diagrams) · [Settings](#settings) · [Console commands](#console-commands) ·
+[Reading a round](#reading-a-round) · [What has been tested](#what-has-been-tested) · [Development](#development)
+
+## What it looks like
+
+![Illustration, not gameplay: crawlers attack, a hole opens in the cargo hold, one bot welds it once nothing is near while the gun keeps firing](docs/images/scenes/breach.gif)
+
+A breach in a fight, drawn. More picture stories (illustrations, not gameplay):
+[when you go down outside](docs/images/scenes/you-are-down.png) · [you at the gun](docs/images/scenes/you-at-the-gun.png) ·
+[you at the fabricator](docs/images/scenes/you-at-the-fabricator.png) · [broken ribs](docs/images/scenes/broken-ribs.png) ·
+[a real round, replayed](docs/images/scenes/replay.png).
 
 ## What it is
 
@@ -170,6 +179,8 @@ switch, with its default and note, is in the [settings reference](docs/generated
   switch `<BoardFixes reactorowner>`.
 
 ### Medical
+
+[![Illustration, not gameplay: two armed bots come out to you, bring you in when you go down, give first aid on the spot and take you to the bed once the way is safe](docs/images/scenes/you-are-down.png)](docs/images/scenes/you-are-down.png)
 
 - **What the bots do:** each casualty has one care plan: the next step, who goes, and, when nobody comes, one reason,
   also told to a player who waits. The board picks who treats and who carries. Every life weighs 1, and the carer's
@@ -389,6 +400,10 @@ those lines when you report a round. Which tag belongs to which `cwp_log` area i
 [docs/generated/F3-TAGS.md](docs/generated/F3-TAGS.md), and how to read the report is in
 [TESTING](docs/TESTING.md#the-round-report-and-the-audit-2213). `python -I tools/digest.py <log>` turns a long log into one
 summary per round.
+
+What such a log holds, drawn: 160 seconds of a round played with 2.25.2, from `tools/scenes/replay.tsv`.
+
+[![Drawn from the log of a real round, not a screenshot: the submarine's rooms, who did what where, and eight events on a timeline](docs/images/scenes/replay.png)](docs/images/scenes/replay.png)
 
 ## What has been tested
 

@@ -10,7 +10,9 @@ The owner publishes (Constitution Art. 26); this page is the checklist.
 | `github-about.txt` | the GitHub repository's description and topics, applied by the owner with `gh repo edit` | description at most 350 characters, 1-20 topics |
 | `preview.gif` | the animated preview, a diagram drawn by `tools/make-preview.py` (640x640), not gameplay | a GIF of at most 1 MiB |
 | `../CrewWorkPriorities/PreviewImage.png` | the still preview in the mod folder, drawn by the same script (1280x720) | a PNG of at most 1 MiB |
-| `../docs/images/cards/*.png` | the gallery images: one card per rendered diagram (see [Gallery images](#gallery-images)) | 1920x1080, at most 1 MiB each |
+| `../docs/images/scenes/*.png` | the gallery's first images: five picture stories and the replay of a real round, drawn by `tools/make-scenes.py` (see [Gallery images](#gallery-images)) | 1920x1080, at most 1 MiB each |
+| `../docs/images/scenes/breach.gif` | the moving story, shown in the description and the READMEs | 960x540, a GIF of at most 1 MiB |
+| `../docs/images/cards/*.png` | the gallery images after them: one card per rendered diagram | 1920x1080, at most 1 MiB each |
 
 The pre-commit hook's STEAM check enforces the limits whenever one of these files is staged. Steam keeps at most 8,000
 characters of a description or a change note (Ref R141); 7,800 bytes stays under that whether Steam counts characters
@@ -52,25 +54,35 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
 ## Gallery images
 
 The game's publish tab takes only the preview. The gallery is edited on the Workshop item's page in Steam: **Add/edit
-images & videos**, upload the cards in the order below, then save. Each card is a 1920x1080 PNG
-under 1 MiB, made from a rendered diagram and labelled "Diagram / 示意圖": drawings of the code at that version, never
-screenshots (Constitution Art. 24, [bylaw docs-visual](../.github/bylaws/docs-visual.md) Article 8).
+images & videos**, upload the pictures in the order below, then save: the stories first, because they show what the crew
+does, then the diagrams, which show how it is decided. Each is a 1920x1080 PNG under 1 MiB. The stories say "Illustration,
+not gameplay" and the cards "Diagram / 示意圖": drawings of what the code does at that version, never screenshots
+(Constitution Art. 24, [bylaw docs-visual](../.github/bylaws/docs-visual.md) Articles 8 and 9).
 
-| Order | Card | Title | 標題 |
+| Order | Picture | Title | 標題 |
 | --- | --- | --- | --- |
-| 1 | `docs/images/cards/work-board.png` | How one task reaches one bot | 一件工作怎麼交到一個船員手上 |
-| 2 | `docs/images/cards/work-board-lease.png` | The life of a lease | 租約的一生 |
-| 3 | `docs/images/cards/architecture.png` | How CWP is built | CWP 的架構 |
-| 4 | `docs/images/cards/entry-points.png` | How the game calls in | 遊戲如何呼叫進來 |
-| 5 | `docs/images/cards/medical-care.png` | Medical care with Neurotrauma | Neurotrauma 醫療照護 |
-| 6 | `docs/images/cards/medical-surgery.png` | Carry, surgery and the round clock | 搬運、手術與回合鐘 |
-| 7 | `docs/images/cards/combat.png` | Combat and damage control | 戰鬥與損管 |
-| 8 | `docs/images/cards/home-port.png` | Home port and outposts | 母港與哨站 |
-| 9 | `docs/images/cards/station-home.png` | The station is home | 把哨站當家 |
-| 10 | `docs/images/cards/logistics.png` | Supplies and equipment | 物資與裝備 |
-| 11 | `docs/images/cards/state-machines.png` | The ship's state machines | 船上的狀態機 |
-| 12 | `docs/images/cards/crew-machines.png` | The crew's state machines | 船員的狀態機 |
-| 13 | `docs/images/cards/compatibility.png` | Working with other mods | 與其他模組相容 |
+| 1 | `docs/images/scenes/breach-in-a-fight.png` | A breach in a fight | 交戰中的破洞 |
+| 2 | `docs/images/scenes/you-are-down.png` | When you go down out there | 你在船外倒下的時候 |
+| 3 | `docs/images/scenes/you-at-the-gun.png` | You at the gun | 你坐砲位的時候 |
+| 4 | `docs/images/scenes/you-at-the-fabricator.png` | You at the fabricator | 你在加工台的時候 |
+| 5 | `docs/images/scenes/broken-ribs.png` | Broken ribs, looked after | 斷了肋骨，有人顧到好 |
+| 6 | `docs/images/scenes/replay.png` | A real round, replayed | 真實回合重播 |
+| 7 | `docs/images/cards/work-board.png` | How one task reaches one bot | 一件工作怎麼交到一個船員手上 |
+| 8 | `docs/images/cards/work-board-lease.png` | The life of a lease | 租約的一生 |
+| 9 | `docs/images/cards/architecture.png` | How CWP is built | CWP 的架構 |
+| 10 | `docs/images/cards/entry-points.png` | How the game calls in | 遊戲如何呼叫進來 |
+| 11 | `docs/images/cards/medical-care.png` | Medical care with Neurotrauma | Neurotrauma 醫療照護 |
+| 12 | `docs/images/cards/medical-surgery.png` | Carry, surgery and the round clock | 搬運、手術與回合鐘 |
+| 13 | `docs/images/cards/combat.png` | Combat and damage control | 戰鬥與損管 |
+| 14 | `docs/images/cards/home-port.png` | Home port and outposts | 母港與哨站 |
+| 15 | `docs/images/cards/station-home.png` | The station is home | 把哨站當家 |
+| 16 | `docs/images/cards/logistics.png` | Supplies and equipment | 物資與裝備 |
+| 17 | `docs/images/cards/state-machines.png` | The ship's state machines | 船上的狀態機 |
+| 18 | `docs/images/cards/crew-machines.png` | The crew's state machines | 船員的狀態機 |
+| 19 | `docs/images/cards/compatibility.png` | Working with other mods | 與其他模組相容 |
+
+The stories carry no version and are drawn again only when what they show changes (`python tools\make-scenes.py`, then commit
+`docs/images/scenes/`); replace them in the gallery then.
 
 Each card's diagram text is at least 12 px high on the 1920x1080 card (`make-cards.ps1` prints it and warns below 12 px);
 a diagram too dense for that is split in two, as the work board, the architecture, medical care and the state machines
@@ -80,13 +92,13 @@ are. The footer says the CWP version from `filelist.xml`: **at a version bump, m
 The description's languages line follows `CrewWorkPriorities/Texts/Languages.xml`, and says which texts no native speaker has read; its
 testing line says plainly when the version has not been played yet: change it once it has.
 
-The description shows two of the rendered diagrams (`docs/images/<name>.png`, not the cards): work-board after the
-introduction and medical-care after the crew list (the diagrams are labelled in both languages; more would push the
-description over 7,800 bytes, so the other diagrams are gallery cards). Steam
-shows a description image about 630 px wide, too small to read a diagram, so each is a link to its full-size PNG:
-`[url=<png>][img]<png>[/img][/url]`, with `<png>` =
-`https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/<name>.png`. Those links read the `main` branch on GitHub, so push the release before pasting the description; a
-diagram that is not on `main` yet shows as a broken image.
+The description shows two pictures: the moving story `docs/images/scenes/breach.gif` after the introduction and
+`docs/images/scenes/you-are-down.png` after the crew list (both languages are in the pictures; more would push the description
+over 7,800 bytes, so the other stories and the diagrams are gallery images). Steam shows a description image about 630 px wide:
+the GIF is readable at that size, the story is a link to its full-size PNG, `[url=<png>][img]<png>[/img][/url]`. The addresses
+are `https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/scenes/<name>`: they read the
+`main` branch on GitHub, so push the release before pasting the description; a picture that is not on `main` yet shows as a
+broken image.
 
 **When a diagram changes** (its source in `docs/diagrams/`, from the repository root, Windows PowerShell):
 

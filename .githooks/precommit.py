@@ -624,9 +624,10 @@ def select(scope):
     lines_files += [p for p in any_text(cs, re.compile(r'\bLines\.')) if p not in lines_files]
     history = [p for p in files if re.match(r'^CHANGELOG(\.zh-TW)?\.md$', p) or p.startswith('docs/history/') or p == '.githooks/doccheck.py']
     steam = [p for p in files if p.startswith('workshop/') or p in ('CrewWorkPriorities/PreviewImage.png', '.githooks/doccheck.py')]
-    # The diagram sources, their PNGs and cards, the manifests and the two tools that write them (bylaw docs-visual, Art. 8).
-    diagrams = [p for p in files if p.startswith(('docs/diagrams/', 'docs/images/', 'tools/diagrams/'))
-                or p in ('tools/render-diagrams.ps1', 'tools/make-cards.ps1', '.githooks/doccheck.py')]
+    # The diagram sources, their PNGs and cards, the manifests and the two tools that write them (bylaw docs-visual, Art. 8);
+    # the picture stories, their manifest and what draws them (Art. 9).
+    diagrams = [p for p in files if p.startswith(('docs/diagrams/', 'docs/images/', 'tools/diagrams/', 'tools/scenes/'))
+                or p in ('tools/render-diagrams.ps1', 'tools/make-cards.ps1', '.githooks/doccheck.py') + doccheck.SCENE_SOURCES]
 
     get = scope.new  # staged: the index (every path, changed or not); range: the working tree
 
