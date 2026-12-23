@@ -114,7 +114,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A bot goes for this suit in its locker: the place stays the suit's until <paramref name="until"/>, or the loose suits would be
-        /// hung up there while he wears his own, and his would have none (16 suits, 10 places).
+        /// hung up there while he wears his own, and his would have none (16 suits, 10 places). The same for a good round that changes
+        /// places with a plain one off a full shelf (AmmoStock.Precious.cs).
         /// </summary>
         internal static void KeepSlot(Item locker, Item suit, double until)
         {

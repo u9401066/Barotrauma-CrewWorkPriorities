@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
             // 2.22.7 (K4): the keeper's own work as one shared job (AmmoStock.Keeper.cs), before the swaps' gate.
             PublishKeeper(now);
             if (!OnBoard || !ShipMode.Gate(ShipGate.Chores)) { return; }
-            PublishPutBack(); // 2.26.0 (AmmoStock.Precious.cs)
+            PublishPutBack(now); // 2.26.0 (AmmoStock.Precious.cs)
             float bonus = PostBattle.Points();
             foreach (var kind in kinds)
             {

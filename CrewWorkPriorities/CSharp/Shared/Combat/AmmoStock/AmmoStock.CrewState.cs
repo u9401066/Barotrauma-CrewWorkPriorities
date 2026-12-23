@@ -47,6 +47,7 @@ namespace CrewWorkPriorities
             public double lastShortNote = double.NegativeInfinity;
             public string lastLedger;
             public bool outpostNoted;
+            public double placeLook;
         }
     }
 }
