@@ -1309,7 +1309,7 @@ What is broken and how bad it is; leaks, fires, doors, the reactor and repairs.
 
 | Class | What it does | Registers |
 |---|---|---|
-| `DamageControl` (18 files) | Damage control after a disaster (reactor destroyed, hull breached, flooding): revive the downed first, then whatever is lost soonest by its clock (a pool of dry rooms filling, the sub's buoyancy, power, a meltdown, air; `Dispatch` gives out the jobs). 2.17.1's base-first order (seal a dry base, then reclaim outward) was deleted in 2.22.4 (D1); the rooms' rings from the base remain only as the A5/A6 distance weight (P1). | 損管, `<Crisis>` |
+| `DamageControl` (19 files) | Damage control after a disaster (reactor destroyed, hull breached, flooding): revive the downed first, then whatever is lost soonest by its clock (a pool of dry rooms filling, the sub's buoyancy, power, a meltdown, air; `Dispatch` gives out the jobs). 2.17.1's base-first order (seal a dry base, then reclaim outward) was deleted in 2.22.4 (D1); the rooms' rings from the base remain only as the A5/A6 distance weight (P1). | 損管, `<Crisis>` |
 | `PowerFeed` (5 files) | 2.22.8 (K3): PowerFeed's battery charging (\<ShipFixes powerfeed>). |  |
 | `StarvedCause` | Why an important load is starved (2.22.3 §3.10); None when it isn't. |  |
 | `StarvedFact` | One starved important load as PowerFeed sees it (a copy of this tick's diagnosis). |  |
