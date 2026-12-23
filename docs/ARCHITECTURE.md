@@ -263,11 +263,19 @@ call of a slot is `Perf.Now()`, never `Perf.Begin()`. The log file gets it all a
 
 **Compiled before the round (2.26.0, `<RuntimeFixes warmup>`).** LuaCs loads mods collectible, and .NET compiles such code
 fully the first time each method runs, on the game's thread, every time the mod is loaded: about 26,000 methods. `WarmUp`
-(`Foundation/Modules`, an ordinary object the plugin holds) compiles them in the background instead: started last in
-`OnLoadCompleted`, on the server or for a single-player session (a multiplayer client decides nothing), two threads below
+(`Foundation/Modules`, an ordinary object the plugin holds) compiles them in the background instead: started in the first frame
+after the load, on the server or for a single-player session (a multiplayer client decides nothing), two threads below
 normal priority, the largest methods first, the test harness last. It runs none of them and no static constructor. It goes on
 while the round loads and runs, since what it leaves over falls on the game's thread; `Dispose` stops it before anything else.
 `Perf.Compiled` tells the table how far it is.
+
+**Why not in `OnLoadCompleted`:** .NET puts small game methods (up to 128 bytes of code) into the CWP method that calls them,
+about 1,000 different ones, and compiles a mod's method only once. Harmony marks a method it has patched, so that one stays a call;
+a patch made after the compiling is never seen by CWP's code. LuaCs runs the Lua mods' scripts, which patch the game, after every
+C# mod's `OnLoadCompleted`, in the same call; the first frame comes after both. A patch another mod makes later still (at
+`roundStart`, in a timer) can be bypassed: without the compiling ahead it would only have to come before the CWP method's first
+run. The compatibility report names such methods (`CompatReport.PatchedLate`: at the first round's start, and `cwp_compat`), and
+`warmup="false"` is the way back. So nothing may start the compiling earlier.
 
 ## The work board (2.21.0)
 

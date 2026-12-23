@@ -1,6 +1,8 @@
 // 2.26.0 (H3): CWP compiled before the round. LuaCs loads mods collectible, and .NET compiles such code fully the first time each
 // method runs (no quick first version: dotnet/runtime v8.0.0, src/coreclr/vm/codeversion.cpp, CodeVersionManager::
-// IsMethodSupported), on the thread that runs it: the game's.
+// IsMethodSupported), on the thread that runs it: the game's. Once is also the limit: a small game method that is put into a CWP
+// method's code stays there as it was, so nothing may be compiled before the other mods have patched the game (who starts it when:
+// CrewWorkPrioritiesPlugin.StartWarmUp; what comes later still: CompatReport).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

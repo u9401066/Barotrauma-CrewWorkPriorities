@@ -528,6 +528,7 @@ On the logs of 12-18 and 12-22 the rules would have said at most 17 lines in a r
 | Look at | It should say | If not |
 | --- | --- | --- |
 | F3, some seconds after a lobby or a single-player game was entered | `[CWP] 預先編譯：N 個方法，S 秒`, before the round when the lobby took longer than S. RESULT `warm=` is the percent that was done when the round began | `warm=-1`: it was off, or never started (it only runs on the server or in single player) |
+| `[CWP 相容]` at the first round's start, or `cwp_compat` | No 「CWP 開始預先編譯後才被改的小方法」 | A mod changed the game after its loading. Where its effect is missing on the bots, play with `<RuntimeFixes warmup="false">`, and report the names |
 | Second 60 of each round | Nothing: no freeze, no `[CWP 自檢]` line. That line comes at the round's end, and `lc_fail`/`lc_none` in RESULT are not −1 | A freeze there: `<Board livecheck>` is not `end` |
 | The first 20 s of the evening's first round | `start_max`, `start_16` and `jit_ms` clearly under those of a round with `warmup="false"` (12-22, 2.23.0: a frame of 120.9 ms at second 21; compiling was not measured) | The first round starts worse than before: play one with `<RuntimeFixes warmup="false">` and compare |
 | `[CWP 量測]` in the log file, every 600 s and before RESULT | The rows of the features add up to 功能; most of a slow frame's time is explained by its longest call, 編譯, 垃圾回收 or its number of calls | A slow frame with none of the four: the time is in code without a slot of its own |

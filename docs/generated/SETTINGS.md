@@ -725,7 +725,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<RuntimeFixes phasebudget>` | Value | 2 | 0.5–8 | now / 立即 | Phase budget (ms) | 每段預算（毫秒） |  |
 | `<RuntimeFixes framecap>` | Value | 6 | 2–16 | now / 立即 | CWP time per frame (ms) | 每格畫面 CWP 最多（毫秒） |  |
 | `<RuntimeFixes slicedms>` | Value | 1 | 0.25–4 | now / 立即 | Spread job time per frame (ms) | 每個攤開的工作每格畫面（毫秒） |  |
-| `<RuntimeFixes warmup>` | Ops | true |  | next launch / 重開遊戲 | Prepare CWP before the round | 開局前先準備好 CWP | warmup（2.26.0）：模組載入後，先在背景（兩個低優先權的執行緒）把 CWP 的程式全部編譯好，只在做決定的那一邊：伺服器，或單人遊戲。 |
+| `<RuntimeFixes warmup>` | Ops | true |  | next launch / 重開遊戲 | Prepare CWP before the round | 開局前先準備好 CWP | warmup（2.26.0）：所有模組載入後，先在背景（兩個低優先權的執行緒）把 CWP 的程式全部編譯好，只在做決定的那一邊：伺服器，或單人遊戲。 |
 | `<RuntimeFixes settingsmenu>` | Ops | true |  | next launch / 重開遊戲 | Settings window in pause menu | 暫停選單的設定視窗 | settingsmenu（2.22.3）：暫停選單裡的「CWP 設定」按鈕 |
 | `<RuntimeFixes modsettings>` | Ops | true |  | next launch / 重開遊戲 | Settings window in the Mod Settings tab | 模組設定分頁裡的設定視窗 | modsettings（2.25.0）：同一個視窗也放在遊戲自己的「設定」裡的「模組設定」分頁（進入大廳或開始遊戲後） |
 | `<ShipFixes starvedwhy>` | Ops | true |  | now / 立即 | Power shortage diagnosis | 缺電原因診斷 | starvedwhy：重要設備開著卻沒電時，寫出一個原因（沒電源、電源停了、過載、斷線、繼電器開著、不明），本身只診斷 |
