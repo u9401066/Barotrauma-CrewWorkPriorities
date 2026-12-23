@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
     /// <summary>Cures: counted, crafted, fetched.</summary>
     internal static partial class Husks
     {
-        /// <summary>Scratch: the items <see cref="Count"/> looks at.</summary>
+        /// <summary>Scratch: the items <see cref="Count"/> looks at (emptied after it).</summary>
         private static readonly List<Item> countScratch = new List<Item>();
         /// <summary>The cures' prefabs (<see cref="IsCure"/>; 2.26.0: before, every item in the world was asked).</summary>
         private static readonly ItemScan.PrefabFilter cureItems = new ItemScan.PrefabFilter(p => AllCures.Any(c => c.Identifier == p.Identifier), noBanned: true, Array.Empty<Identifier>());
@@ -35,6 +35,7 @@ namespace CrewWorkPriorities
                 // 2.22.7 recheck 3 (r3b-1): Collect's candidate (any bot): a finished one waits in one of our fabricators.
                 else if (holder == null && item.ParentInventory?.Locked == false && Fabrication.Ours(item)) { cureWaiting = true; }
             }
+            countScratch.Clear();
         }
 
         /// <summary>Not illegitimate, and with one of our living crew (<paramref name="holder"/>) or on a crew sub.</summary>

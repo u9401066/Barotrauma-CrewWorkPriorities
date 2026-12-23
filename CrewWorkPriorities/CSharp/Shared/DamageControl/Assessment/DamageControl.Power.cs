@@ -11,7 +11,7 @@ namespace CrewWorkPriorities
     {
         /// <summary>The parts of the power scan (<see cref="Part"/>), by their buckets.</summary>
         private static readonly int PowerParts = ItemScan.MaskOf(ScanBucket.Reactor, ScanBucket.PowerTransfer, ScanBucket.PowerContainer, ScanBucket.Pump, ScanBucket.OxygenGenerator);
-        /// <summary>Where fuel rods can be found (<see cref="FuelTag"/>; made on first use), and the scratch list of that look.</summary>
+        /// <summary>Where fuel rods can be found (<see cref="FuelTag"/>; made on first use), and the scratch list of that look (emptied after it).</summary>
         private static ItemScan.PrefabFilter fuelRods;
         private static readonly List<Item> rodScratch = new List<Item>();
 
@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
             float charge = 0f, capacity = 0f;
             foreach (var item in Item.ItemList)
             {
-                // 2.26.0: the parts first (one item in twenty is one), then whose it is.
+                // 2.26.0: the parts first (few items are one), then whose it is.
                 if (item.Removed || !ItemScan.Is(item, PowerParts) || !WorldState.IsCrewSub(item.Submarine) || WorldState.IsDecor(item)) { continue; }
                 var info = Describe(item);
                 switch (info.Part)
@@ -70,6 +70,7 @@ namespace CrewWorkPriorities
                     break;
                 }
             }
+            rodScratch.Clear();
             Battery = capacity > 0f ? charge / capacity : -1f;
             batteryCharge = charge;
             ScanSupplyPaths();

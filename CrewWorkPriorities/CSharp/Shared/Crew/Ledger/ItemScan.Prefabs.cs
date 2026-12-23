@@ -104,15 +104,17 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>Round start: nothing kept from the last round's world.</summary>
+        /// <summary>
+        /// Round start: nothing kept from the last round's world. The shelves are emptied before they go: a <see cref="PrefabFilter"/>
+        /// has those that passed it until it is asked again, which may be never.
+        /// </summary>
         private static void ResetPrefabs()
         {
             foreach (var b in new[] { front, back })
             {
+                BeginPrefabs(b);
                 b.ByPrefab.Clear();
                 b.Shelves.Clear();
-                b.ExtraTagged.Clear();
-                b.OwnTags.Clear();
                 b.PrefabsBuilt = false;
             }
             tagged.Clear();

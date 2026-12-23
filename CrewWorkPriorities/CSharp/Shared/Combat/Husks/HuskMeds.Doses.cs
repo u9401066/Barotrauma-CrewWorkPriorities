@@ -20,10 +20,11 @@ namespace CrewWorkPriorities
                 if (root is Character holder) { if (holder.IsBot && holder.OnOurTeam() && !holder.IsDead) { count++; } continue; }
                 if (WorldState.IsCrewSub(item.Submarine ?? root?.Submarine)) { count++; }
             }
+            stockScratch.Clear();
             return count;
         }
 
-        /// <summary>Scratch: the items <see cref="Stock"/> looks at.</summary>
+        /// <summary>Scratch: the items <see cref="Stock"/> looks at (emptied after it: the next husks may be rounds away).</summary>
         private static readonly List<Item> stockScratch = new List<Item>();
         /// <summary>The antibiotics' prefabs, and the setting they are of.</summary>
         private static ItemScan.PrefabFilter antibiotics;
