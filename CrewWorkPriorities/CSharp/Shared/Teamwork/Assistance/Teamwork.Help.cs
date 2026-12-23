@@ -217,11 +217,17 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>A board-granted take-over: vanilla's single repair (TakeOverActuation), the fixer handed over (Dispatch.HandOver).</summary>
+        /// <summary>A board-granted take-over: vanilla's single repair (TakeOverActuation), the fixer handed over (Dispatch.HandOver). Null: it isn't needed any more (<see cref="StillHelps"/>), nothing said.</summary>
         private static Actuation ActTakeOver(HelpNeed need, Character helper)
         {
             var item = need.Target;
             var fixer = need.Client;
+            if (!StillHelps(item, fixer))
+            {
+                // The need lives on for HelpFresh after the last scan that saw it: over now, so it isn't handed to the next one either.
+                need.Seen = double.NegativeInfinity;
+                return null;
+            }
             var act = TakeOverActuation(helper, item);
             var make = act.Make;
             act.Make = (l, manager) =>
