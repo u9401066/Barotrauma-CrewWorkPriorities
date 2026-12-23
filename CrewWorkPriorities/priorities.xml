@@ -3899,7 +3899,8 @@
        （ballastwelders 壓載艙/氣閘、roomwelders 乾艙、bigroomwelders 大房間，bigroom 幾平方公尺以上算大），全船最多 maxwelders 人；
        force 秒內會失去的不等敵人、不限人數（一洞一人最多 5）；乾艙被敵人擋 maxwait 秒後帶武器的照補；
        lastresort：整艘船 force 秒內保不住又沒人有武器，幾秒後連沒武器的也派（0 = 永不）；
-       buoyancyrisk：全船幾秒內會失去浮力才算「浮力有危險」（壓載艙破洞才算進損管啟動、戰鬥中才照補）；enabled="false" 照 2.19.1 -->
+       calmballast（2.26.0）：戰鬥中附近 10 秒沒有敵人、又還有人閒著時，派一個人去補壓載艙或氣閘（false = 等打完）；
+       buoyancyrisk：全船幾秒內會失去浮力才算「浮力有危險」（壓載艙破洞才算進損管啟動、戰鬥中不等也不限一個人）；enabled="false" 照 2.19.1 -->
   <SealGuard enabled="true" reach="4" ballastwelders="1" roomwelders="2" bigroomwelders="3" bigroom="25" maxwelders="6" force="90" maxwait="120" lastresort="15" calmballast="true" buoyancyrisk="300" />
   <!-- 焊補可及（2.20.1）：照焊槍光束實際的距離焊（原版少算約 60px，挑高的房間天花板焊不到）；光束也搆不到的只判定一次、全船擱置並選方法：
        maxwait 秒內水會淹到游得上去就等水位；foam 危急時丟泡沫手榴彈；outside 派人穿潛水衣從船外焊（船速 ≤ maxspeed 公尺/秒、
