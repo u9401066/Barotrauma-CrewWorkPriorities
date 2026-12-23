@@ -32,6 +32,8 @@ namespace CrewWorkPriorities
             public static float LastResort = 15f;
             /// <summary>A dry room held back by a hostile this many seconds counts as out of time: armed welders go in (0: never).</summary>
             public static float MaxWait = 120f;
+            /// <summary>2.26.0: in the quiet part of a fight one bot seals a ballast tank or airlock with nothing hostile near (off: they wait until it is over).</summary>
+            public static bool CalmBallast = true;
             /// <summary>The buoyancy is at risk when the sub loses it (or its depth) within this many seconds.</summary>
             public static float Buoyancy = 300f;
 
@@ -47,6 +49,7 @@ namespace CrewWorkPriorities
                 Force = r.Float("force", 90f, 0f, 600f);
                 LastResort = r.Float("lastresort", 15f, 0f, 300f);
                 MaxWait = r.Float("maxwait", 120f, 0f, 1800f);
+                CalmBallast = r.Bool("calmballast", true);
                 Buoyancy = r.Float("buoyancyrisk", 300f, 0f, 3600f);
             }
         }

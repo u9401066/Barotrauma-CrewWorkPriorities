@@ -546,6 +546,8 @@
   <cwp.setting.sealguard.force>待てない残り時間（秒）</cwp.setting.sealguard.force>
   <cwp.setting.sealguard.lastresort>最後の手段までの時間（秒）</cwp.setting.sealguard.lastresort>
   <cwp.setting.sealguard.maxwait>待たせる最長時間（秒）</cwp.setting.sealguard.maxwait>
+  <cwp.setting.sealguard.calmballast>戦闘の合間にバラスト室も溶接</cwp.setting.sealguard.calmballast>
+  <cwp.setting.sealguard.calmballast.desc>戦闘中で乗り込まれていないとき、バラスト室やエアロックの穴の近くに10秒間敵がおらず、ほかにも手が空いていれば、1人が溶接に行きます。オフ：戦闘が終わるまで待ちます。</cwp.setting.sealguard.calmballast.desc>
   <cwp.setting.sealguard.buoyancyrisk>浮力が危ないとみなす時間（秒）</cwp.setting.sealguard.buoyancyrisk>
   <cwp.setting.investigate.enabled>有効</cwp.setting.investigate.enabled>
   <cwp.setting.investigate.enabled.desc>ボットが煙や物音を確かめに行きます。</cwp.setting.investigate.enabled.desc>
