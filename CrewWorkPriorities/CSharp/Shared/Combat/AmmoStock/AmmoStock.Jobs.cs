@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
                         if (current != null && current.ConditionPercentage >= Gunnery.Settings.LowAmmo) { continue; }
                         int slot = i;
                         var fresh = kind.Stored
-                            .Where(b => b.ConditionPercentage >= FreshShare && Free(b) && (current == null ? loader.CanBeContained(b, slot) : loader.CanBeContained(b)))
+                            .Where(b => b.ConditionPercentage >= FreshShare && Fetchable(b) && (current == null ? loader.CanBeContained(b, slot) : loader.CanBeContained(b)))
                             .OrderByDescending(b => current != null && b.Prefab == current.Prefab)
                             .ThenByDescending(b => kind.Stored.Count(o => o.Prefab == b.Prefab))
                             .ThenByDescending(b => b.ConditionPercentage)
@@ -96,7 +96,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A box we made (or someone left) in a fabricator's output: to where storage puts it (<see cref="Storage.HomeFor"/>,
-        /// 2.20.7: the turret ammo's main cabinet or shelf, the one answer every put-away path asks), else vanilla's cleanup.
+        /// 2.20.7: the turret ammo's main cabinet or shelf, the one answer every put-away path asks). 2.26.0 (play 12-23): with no
+        /// place for it, it stays in the machine until there is one (it lay on the floor for four minutes, and the job said "done");
+        /// only a full output is emptied all the same, or the machine would make nothing more.
         /// </summary>
         private static bool CollectMade(Submarine mainSub, double now)
         {
@@ -111,6 +113,7 @@ namespace CrewWorkPriorities
                     var bot = PickBot(mainSub, item);
                     if (bot == null) { return false; }
                     var home = Storage.HomeFor(item, bot);
+                    if (home == null && !output.IsFull()) { continue; }
                     string where = home != null ? $"{home.Item.Name} @ {Storage.HullName(home.Item.CurrentHull)}" : "彈藥架（原版找）";
                     Start(bot, new AIObjectiveStockMove(bot, ManagerOf(bot), item, home), $"從{fab.Item.Name}取出 {item.Name} 收進 {where}", item, now,
                         say: $"把{fab.Item.Name}做好的{item.Name}收好。");

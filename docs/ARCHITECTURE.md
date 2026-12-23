@@ -1051,6 +1051,8 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   tags (`smallitem`, `mediumitem`) or nothing; a slot for bags, a pallet, a rack for shells, weapons or suits names what it is for.
   The zones' room and the main cabinets' free slots count the ordinary ones only, a mission's cargo with its slot not at all, and a
   cabinet counts when any bot of ours opens it. "Sell or scrap?" is asked in port only.
+- **A box of ammunition stays in the fabricator until it has a place** (`AmmoStock.CollectMade`); a loader that needs one takes it from
+  there (`Fetchable`). Only a full output is emptied all the same. A `StockMove` without a target that finds no place has failed.
 
 ## One owner per device (2.22.8)
 

@@ -172,11 +172,8 @@ namespace CrewWorkPriorities
             // To where storage puts it (2.20.7: the one answer of every put-away path), vanilla's own search if none.
             TryAddSubObjective(ref stow, () => new AIObjectiveCleanupItem(Item, character, objectiveManager) { PreferredContainer = Storage.HomeFor(Item, character) },
                 onCompleted: () => IsCompleted = true,
-                onAbandon: () =>
-                {
-                    if (Item.IsOwnedBy(character)) { Item.Drop(character); }
-                    IsCompleted = true;
-                });
+                // 2.26.0: no place for it is no success (it was dropped, and the keeper's log said "done").
+                onAbandon: () => Fail($"沒有地方放 {Item.Name}", Item));
         }
 
         public override void Reset()

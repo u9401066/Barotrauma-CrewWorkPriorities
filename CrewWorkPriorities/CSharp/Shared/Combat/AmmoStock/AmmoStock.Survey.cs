@@ -95,6 +95,12 @@ namespace CrewWorkPriorities
             return bot == null || !Armory.IsLocked(item, bot);
         }
 
+        /// <summary>
+        /// A spare for a loader: a free box, or (2.26.0) one we made that still waits in the machine for a place, unless the keeper is
+        /// fetching that one.
+        /// </summary>
+        private static bool Fetchable(Item box, Character bot = null) => Free(box, bot, fromFabricator: made.Contains(box) && job?.Item != box);
+
         /// <summary>Lying around since at least <see cref="LooseGrace"/> s.</summary>
         private static bool Settled(Item item, double now)
         {
