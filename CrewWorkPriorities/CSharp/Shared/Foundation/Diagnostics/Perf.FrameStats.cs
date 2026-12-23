@@ -1,5 +1,5 @@
-// 2.26.0 (H1): the round's CWP frames, counted. The first seconds are kept apart from the rest instead of being thrown away (second
-// 21 of the evening of 12-22 had frames of 120.9 and 70.7 ms, and no line said so).
+// 2.26.0 (H1): the meter of the round's CWP frames. The first 20 seconds, which until 2.25.2 were in no figure of it, are kept apart from
+// the rest. So a frame is in one of the two only: second 21 of the evening of 12-22 (120.9 and 70.7 ms) would be in the rest again.
 using Barotrauma;
 using System.Collections.Generic;
 
