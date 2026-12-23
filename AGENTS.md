@@ -85,10 +85,12 @@ a selected run a full pass.
   `Foundation/Modules/GameClock.cs`. `GameClock.Since(x)` asks a vanilla field kept in `TotalTime` (`Item.SpawnTime`,
   `Character.LastDamageTime`; check the decompile for a new one); `GameClock.Real` is only for what goes on in a pause (the
   console's line budget). Files and the network use the wall clock.
-- **A crew's state is no new static field (2.26.0).** Keep it in the job, lease or objective it belongs to, or in the class's
-  `CrewState`; the world's and the prefabs' get a `shared` line with the reason in `tools/crews/crews.txt`. A field no round
-  reset sets back needs a line in `tools/crews/rounds.txt`. `inspect.ps1 check`'s `CREWS` line (CWP130 to CWP136) and lint R42
-  (`Submarine.MainSub`) hold the counts, which only fall.
+- **A crew's state is never a static field (2.26.0).** It stands in the job, lease or objective it belongs to, or in the class's
+  `CrewState` (for a round) or `SessionState` (load to unload), reached by a property of its name
+  ([how, and which one](CONTRIBUTING.md#where-do-i-put-a-new-field-2260)): write a static field, `git add`, `inspect.ps1 crews
+  convert <Class>`. The world's and the prefabs' stay static, with a `shared` line and the reason in `tools/crews/crews.txt` when
+  the check asks. A field no round reset sets back needs a line in `tools/crews/rounds.txt`. `inspect.ps1 check`'s `CREWS` line
+  (CWP130, now 0, to CWP136) and lint R42 (`Submarine.MainSub`, which only falls) hold the counts.
 - **One writer per contested state (2.21.3):** `AIObjectiveCombat.Mode` is written only by `CloseCombat.StandAside.cs` and
   `Casualty.cs` (lint R15); `Outfit.PutOn`/`Outfit.TakeOffInto` are called only by `AIObjectiveChangeClothes.cs` and
   `CombatGear.Restore.cs` (lint R16).

@@ -25,7 +25,7 @@ param([Parameter(Position = 0)][string]$Command = 'check', [switch]$NoBuild, [sw
 #       resets              work\crews\resets.tsv, lines.tsv: what the round's resets do, field by field and line by line; then the
 #                           same asked of the build (every value spoiled, the resets run, the first values compared)
 #       convert Class | Area/ ... | all   moves a crew's fields into its CrewState and SessionState, builds both sides and proves
-#                           that nothing else changed. In place: the source must be committed first, and "all" must be said.
+#                           that nothing else changed. In place: the source must be committed or staged first, and "all" must be said.
 #       prove               the proof again (after a change by hand), against the builds of before the last convert that moved something
 #       cost | lookups      the numbers behind the design: what explicit crews would change and what every patch finds a crew by;
 #                           by-key lookups in the hot paths
@@ -151,14 +151,17 @@ if ($Command -eq 'crews') {
             # It changes the source where it stands: never everything because a name was forgotten.
             if ($more.Count -eq 0) { 'STOP name the classes or areas to convert (crews convert SealGuard Combat/), or say all'; exit 2 }
             if ($more -contains 'all') { $more = @() }
-            $open = @(& git -C $Repo status --porcelain -- 'CrewWorkPriorities/CSharp' 2>$null)
-            if ($open.Count -gt 0) { "STOP $($open.Count) changed file(s) under CrewWorkPriorities/CSharp: commit them first, so that the conversion is a change of its own"; exit 1 }
+            # Committed or staged: what git diff then shows is the conversion and nothing else. Staged is enough, because the hook refuses
+            # to commit the new static field this is asked to move (CWP130).
+            $open = @(& git -C $Repo status --porcelain -- 'CrewWorkPriorities/CSharp' 2>$null | Where-Object { $_[1] -ne ' ' })
+            if ($open.Count -gt 0) { "STOP $($open.Count) changed file(s) under CrewWorkPriorities/CSharp: git add them first, so that git diff shows the conversion alone"; exit 1 }
             Invoke-Build 'DedicatedServer', 'Barotrauma'
             $kept = Join-Path $crewsOut 'before.new'
             Remove-Item -Recurse -Force $kept -ErrorAction SilentlyContinue
             New-Item -ItemType Directory -Force $kept | Out-Null
             Copy-Item (Join-Path $Work 'cwp_luacs_DedicatedServer.dll'), (Join-Path $Work 'cwp_luacs_Barotrauma.dll') $kept
-            Set-Content (Join-Path $kept 'from.txt') (& git -C $Repo log -1 '--format=%h %s')
+            $staged = if (@(& git -C $Repo diff --cached --name-only -- 'CrewWorkPriorities/CSharp').Count -gt 0) { ' + what is staged' } else { '' }
+            Set-Content (Join-Path $kept 'from.txt') "$(& git -C $Repo log -1 '--format=%h %s')$staged"
             $converted = @(& dotnet $crewsExe convert $rsp $crewsProject $source @more)
             $did = $LASTEXITCODE
             $converted

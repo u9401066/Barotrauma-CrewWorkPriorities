@@ -113,7 +113,9 @@ Steam、LuaCs 或 SDK 裝在別的位置時，請設定 `BAROTRAUMA_DIR`、`LUAC
 
 ## 新增功能
 
-每項功能都是一個靜態類別，放在所屬領域的資料夾。下面是完整的範例，可以通過所有檢查：
+每項功能都是一個靜態類別，放在所屬領域的資料夾。下面是完整的範例，可以通過所有檢查。
+它數的次數屬於船員隊伍，所以 `said` 放在它的 `CrewState`：先寫成 `private static int said;`，再用 `.\inspect.ps1 crews convert Thanks`
+搬過去，這個指令也會寫好 `Thanks.CrewState.cs`（[新的欄位放哪裡](#新的欄位放哪裡2260)）。
 
 ```csharp
 using Barotrauma;
@@ -122,7 +124,7 @@ using System;
 namespace CrewWorkPriorities
 {
     /// <summary>A bot that was just treated thanks whoever did it.</summary>
-    internal static class Thanks
+    internal static partial class Thanks
     {
         internal static Module Register() => new Module("道謝")
         {
@@ -144,7 +146,7 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static int said;
+        private static ref int said => ref Mine.said;
 
         /// <summary>For cwp_status.</summary>
         internal static string Summary() => $"道謝 {said} 次";
@@ -178,6 +180,27 @@ namespace CrewWorkPriorities
    `tools/samples`（附預期結果），不要寫用完就丟的腳本。不要寫重複程式邏輯的單元測試。只有要求在伺服器上跑時，
    才在 `Dev/DevTest.Scenarios.cs` 加情境（最好附 `off` 對照）。
 
+### 新的欄位放哪裡？（2.26.0）
+
+**有個值會在遊戲中改變：它是誰的，該放哪裡？**
+
+```mermaid
+flowchart TD
+    F["一個會變的新值"] --> T{"每個 bot、工作、租約、<br/>目標或裝置各一個？"}
+    T -->|"是，而且已有這種物件"| O["放進那個物件的欄位"]
+    T -->|否| W{"不管替哪一隊做事都一樣？<br/>設定、prefab、世界、模組本身"}
+    W -->|是| S["static 欄位；CREWS 檢查看不出來時，<br/>在 crews.txt 加一行 shared 和理由"]
+    W -->|"否，是船員隊伍的"| R{"要留到下一回合？"}
+    R -->|否| C["CrewState，並由模組的<br/>Reset 還原"]
+    R -->|是| L["SessionState：在 rounds.txt<br/>加一行 session 和理由"]
+```
+
+最後兩種照平常寫一個 `private static` 欄位，`git add` 後執行 `.\inspect.ps1 crews convert <類別>`：它把欄位搬進 `Class.CrewState.cs`，
+原處留下同名的屬性，並證明其他部分沒有變。自己寫也是同樣兩行：`CrewState` 裡的欄位，和類別裡的
+`private static ref double next => ref Mine.next;`（`readonly` 的清單或表：`private static List<Item> found => Mine.found;`）。
+屬於船員隊伍的 static 欄位，hook 會擋下（`CWP130`）；沒有任何重置會還原的也會（`CWP131`）。原理見
+[狀態放在哪裡](docs/ARCHITECTURE.zh-TW.md#狀態放在哪裡2260)。
+
 ### 可以少走冤枉路的規則
 
 - **只在模擬 bot 的那一端執行**：檢查 `Config.IsAuthority` 和 `Config.Enabled`；判斷 bot 用 `Config.IsManagedBot`。
@@ -187,9 +210,8 @@ namespace CrewWorkPriorities
 - **拿放東西都透過 `Managed` 安排**，不要直接用原版的 `AddObjective`，否則新的一趟會取代 bot 正在做的事。
 - **說話一律用 `Speech.Say`**，並給一個識別碼（`cwp…`），系統才能避免重複。
 - **不要往上層呼叫**。下層真的需要某個功能時，請看[程式架構](docs/ARCHITECTURE.zh-TW.md#下層呼叫上層)。
-- **船員做的事不要再用新的 static 欄位記**（2.26.0）。放在「一件事一個」的物件裡（工作、租約、目標），或放進該類別的 `CrewState`；
-  static 欄位會讓兩隊船員共用。`inspect.ps1 check` 的 `CREWS` 會計數、列出新增的欄位並說明有哪些做法，沒有任何回合重置會還原的欄位
-  也會列出（[船員隊伍工具](tools/README.md#the-crews-tool-crews-2260)）。`Submarine.MainSub` 也一樣（lint R42）：用傳進來的潛艇，或問 `HomeScope`。
+- **船員做的事不要用 static 欄位記**（2.26.0）：兩隊船員會共用它（[該放哪裡](#新的欄位放哪裡2260)）。`Submarine.MainSub` 也一樣
+  （lint R42）：用傳進來的潛艇，或問 `HomeScope`。
 - **決定也要寫進紀錄**，不要只記錄錯誤。例如 `[CWP 滅火] … → …`，說明發生什麼事和原因。大部分問題都是從玩家的紀錄找到的。
 
 ### 修改原版方法

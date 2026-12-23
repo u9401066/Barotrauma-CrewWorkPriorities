@@ -45,7 +45,6 @@ namespace CwpCrews
                 foreach (var owner in module.GroupBy(f => f.Holder, SymbolEqualityComparer.Default)) { MakePartial(root, (INamedTypeSymbol)owner.Key, state.Source); }
                 files++;
             }
-            if (work.Count > 0) { WriteCrews(root); }
             foreach (var s in said) { Console.WriteLine("left  " + s); }
             foreach (var f in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories).Where(f => File.ReadLines(f).Count() > 400)) { Console.WriteLine($"long  {Path.GetRelativePath(root, f)}: {File.ReadLines(f).Count()} lines (split it by hand)"); }
             Console.WriteLine($"CONVERT fields moved={work.Count(f => f.State.Length == 0)} changed place={work.Count(f => f.State.Length > 0 && Should(f) != null)} moved back={work.Count(f => Should(f) == null)} left={said.Count} classes={files} declaration lines rewritten={lines}");

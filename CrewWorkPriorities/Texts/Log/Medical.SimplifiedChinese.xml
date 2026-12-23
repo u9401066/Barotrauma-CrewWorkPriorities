@@ -155,6 +155,7 @@
   <cwplog.31f3d7ec>，叫了 [0] 秒没人来</cwplog.31f3d7ec>
   <cwplog.3636fa55>，很近</cwplog.3636fa55>
   <cwplog.b653c7a0>[0]：没人能帮忙拿 [1]，自己去拿（来回约 [2] 秒[3]）</cwplog.b653c7a0>
+  <!-- Medical/FirstAid/Resuscitation.RunnerTask.cs -->
   <cwplog.c0fd015f>[0] 从码头另一侧拿 [1] 给 [2]（[3] 要用，约 [4] 秒）</cwplog.c0fd015f>
   <!-- Medical/FirstAid/Resuscitation.Watch.cs -->
   <cwplog.6341ca49>东西</cwplog.6341ca49>

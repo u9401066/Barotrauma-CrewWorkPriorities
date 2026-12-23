@@ -41,7 +41,7 @@ namespace CwpCrews
                 foreach (var v in added ?? statics.Take(0)) { problems.Add($"  new: {At(v.Field)} {v.Field.Key} ({v.Why})"); }
                 if (added == null) { problems.Add("  (git can't say which are new: compare inspect.ps1 crews fields of both versions)"); }
                 problems.Add("  What to do, the first that fits: keep it in an object there is one of per thing (the job, the lease, the objective); put it into its class's CrewState");
-                problems.Add("  (\"inspect.ps1 crews convert <Class>\" does it, also for a class that has none yet); or, when it is the world's, a prefab's or the mod's own and not a crew's,");
+                problems.Add("  (git add the change, then \"inspect.ps1 crews convert <Class>\" does it, also for a class that has none yet); or, when it is the world's, a prefab's or the mod's own and not a crew's,");
                 problems.Add("  add a line with the reason to tools/crews/crews.txt (shared, or helper for a scratch buffer). The number in ratchet.txt is only ever lowered, by the integrator.");
             }
 

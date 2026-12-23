@@ -88,7 +88,7 @@ commands, LuaCs hooks, Harmony patches, the think hook and the settings files th
 `CrewWorkPrioritiesPlugin.Initialize`:
 
 1. `Wiring.Connect` hands the list of features (`ModuleList`) to the engine (`Modules`) and connects the calls from lower
-   to upper layers.
+   to upper layers. On the way the crew's state objects are made (`Crews`, [below](#where-state-lives-2260)).
 2. `Modules.PatchAll` installs every feature's patches. If a vanilla method is missing in this version of the game, only
    that one patch is skipped, with a line in the console.
 3. The console commands (`cwp_status`…) and the round-start hook are added, and the test harness starts if its flag file
@@ -176,6 +176,46 @@ Slicer off (or the driver not running): the 2.22.3 lazy chain, WorldState.Refres
 - **Decide, then apply.** `WorldState.Refresh` is also reached from inside vanilla's loops (a target filter asks for the
   situation), so `WorkBoard.Compute` only decides and queues; the objectives are created, bound and removed in
   `WorkBoard.Apply`, at the start of that bot's next sort, where nothing iterates over them.
+
+## Where state lives (2.26.0)
+
+What a class remembers about the crew stands in an object, one per class and crew, not in static fields: a second crew (an
+enemy's, the other PvP team's) then has its own, and no code has to be written twice. Where a field was declared stands a
+property of the same name, so the code that uses it reads as before.
+
+**Where does a value that changes live, how does the code reach it, and who forgets it?**
+
+```mermaid
+flowchart LR
+    CODE["the code of a class,<br/>nextUpdate = now + 1"] -->|"the property nextUpdate<br/>leads to Mine.nextUpdate"| NOW["Crews.Now[Slot]<br/>the crew the mod acts for"]
+    subgraph CREW["one of each per crew (Class.CrewState.cs)"]
+        CS["CrewState, by Mine<br/>timers, plans, counts, lists"]
+        SS["SessionState, by Lasting<br/>the last round's figures, state machines"]
+    end
+    NOW --> CS
+    NOW --> SS
+    CODE --> THING["one per thing:<br/>BoardLease, BoardJob, an objective"]
+    CODE --> ONCE["static, once for everyone:<br/>settings, prefabs, ItemScan, PlayerTouch,<br/>RouteMend, the mod itself"]
+    RESET["roundStart: Modules.ResetAll"] -.->|"sets back"| CS
+    LOAD["load: Wiring.Connect"] -.->|"makes both, once"| NOW
+```
+
+- **With one crew nothing changes.** `Crews.Now` is set once, on the game's thread, while the mod loads, and never again;
+  `inspect.ps1 crews prove` shows method by method that the converted code does the same. CWP's other threads
+  (`WarmUp`, `GameNames`) ask for nothing of a crew's.
+- **The round still resets.** The objects are made at load and each module's `Reset` sets its `CrewState` back, as it did
+  with static fields. A new round making new objects, and the resets that only did that going, is the next step;
+  `tools/crews/rounds.txt` says for every field whether it may.
+- **A first value may not ask for anything that changes** or that is a crew's: all of them are made together, at load.
+- **A state that can't be made** (a type of the game is gone after an update) is a red binding line, and only its class
+  fails when it is used; two classes with one slot stop the load (`Crews`, `Foundation/Crews`).
+- **What it costs**, measured on the real builds as LuaCs compiles and loads them (.NET 8, Ryzen 9 3900X): 0.6 to 2.9 ns
+  more per call of a small method that uses state, 0.4 to 0.7 ns more per element in a loop that asks for it each time, all
+  134 resets as fast as before, 25 ms more at the load, 168 KB per crew. `var s = Mine;` once before a loop saves the loop's
+  part. No loop of today is worth it: the hottest patch (the path cost, per edge) went from 37 to 40 ns.
+
+Which one a new field needs: [CONTRIBUTING](../CONTRIBUTING.md#where-do-i-put-a-new-field-2260). What the tool proves and
+how it is run: [the crews tool](../tools/README.md#the-crews-tool-crews-2260).
 
 ## Main ideas
 

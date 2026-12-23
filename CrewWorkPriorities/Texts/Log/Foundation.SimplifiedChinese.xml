@@ -136,6 +136,8 @@
   <cwplog.acaf97e5>settings.xml 写不进去（[0]）；没有换：settings.xml 没动，[1]</cwplog.acaf97e5>
   <cwplog.dd7f95a4>settings.xml 读不到（[0]）；没有换，两个档都没动</cwplog.dd7f95a4>
   <cwplog.ecafcbff>settings.prev.xml 读不到（[0]）；没有换，两个档都没动</cwplog.ecafcbff>
+  <!-- Foundation/Crews/Crews.cs -->
+  <cwplog.e67d74d2>（[0]）→ 停用：用到它的功能</cwplog.e67d74d2>
   <!-- Foundation/Diagnostics/Audit.Record.cs -->
   <cwplog.142bae5d>没有细节</cwplog.142bae5d>
   <cwplog.2677f26d>失去</cwplog.2677f26d>

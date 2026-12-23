@@ -324,9 +324,10 @@ Checks that need to understand the code. The tool itself is in `inspect/` and is
 
 ## The crews tool: crews/ (2.26.0)
 
-CWP keeps the state of "the" crew in about 3,000 static fields. For a second crew (an enemy's, the other PvP team's) each
-class's state moves into an object, one per crew: `CrewState`, made anew at every round start, and `SessionState` for what
-outlives a round. Where a field was declared, a property of the same name stays (`private static ref double next => ref
+CWP kept the state of "the" crew in about 3,000 static fields. For a second crew (an enemy's, the other PvP team's) each
+class's state moved into an object, one per crew: `CrewState` for a round and `SessionState` for what outlives one
+([where state lives](../docs/ARCHITECTURE.md#where-state-lives-2260)). They are made at load; that a round start makes new
+`CrewState`s, instead of the resets setting them back, comes next, and `rounds.txt` holds its decisions. Where a field was declared, a property of the same name stays (`private static ref double next => ref
 Mine.next;`), so nothing that uses it changes. The tool says which fields those are, proves what a round's resets do to
 them, moves them, and proves that nothing else changed. It works on the compiler's model of the source, like `inspect/`.
 
@@ -338,7 +339,7 @@ flowchart LR
     TXT["crews/crews.txt<br/>what the code can't show"] --> CL
     CL -->|"settings, prefabs, the world,<br/>the mod itself, constants"| ST["stays static"]
     CL -->|"a crew's, or in doubt<br/>(a list in an array, the first bot found)"| RS{"does the round's reset<br/>surely set it back?"}
-    RS -->|"yes: proven line by line"| CS["CrewState<br/>new each round"]
+    RS -->|"yes: proven line by line"| CS["CrewState<br/>for a round"]
     RS -->|"no"| DEC["crews/rounds.txt<br/>round or session, with the reason"]
     DEC -->|round| CS
     DEC -->|session| SS["SessionState<br/>from load to unload"]
@@ -349,25 +350,27 @@ flowchart LR
 ```mermaid
 flowchart TD
     A["change the code, git add"] --> C["INSPECT: the CREWS line"]
-    C -->|"CWP130: more static fields hold a crew's state"| F1["an object there is one of per thing;<br/>or inspect.ps1 crews convert Class;<br/>or a shared / helper line in crews.txt"]
+    C -->|"CWP130: a static field holds a crew's state"| F1{"what is it?"}
+    F1 -->|"one per job, lease, objective;<br/>or the world's, a prefab's"| F3["a field there;<br/>or a line in crews.txt"]
+    F3 --> C
+    F1 -->|"the crew's"| V["inspect.ps1 crews convert Class"]
     C -->|"CWP131: no reset sets it back"| F2["set it back in Reset,<br/>or a line in rounds.txt"]
-    F1 --> C
     F2 --> C
     C -->|"problems=0"| OK["commit"]
-    OK --> V["inspect.ps1 crews convert Class"]
-    V -->|"uncommitted changes"| S1["STOP: commit first"]
+    V -->|"changes not staged"| S1["STOP: git add first"]
     V -->|"nothing to move"| S3["no file changes, and the builds<br/>prove compares with stay the old ones"]
     V --> B["build both sides, undo the change in the compiled code,<br/>compare every method and every first value"]
     B -->|"PROVE differences"| S2["Stop: explain each one, or fix it"]
-    B -->|"PROVE the same"| U["inspect.ps1 update, split a file over 400 lines, commit"]
+    B -->|"PROVE the same"| U["inspect.ps1 update, split a file over 400 lines, git add"]
+    U --> C
 ```
 
 | Command (`.\inspect.ps1 crews …`) | What it does |
 | --- | --- |
 | `fields` | `work/crews/fields.tsv`: every static field of the server build with its class (`Crew`, `Entity`: a crew's state asked only by its key, `Shared`, `Helper`), how sure that is (3 sure, 1 a guess: look at it), what a round does to it, where it is and why. Also which are set at start-up (a second crew would miss that). |
 | `resets` | Follows every module's `Reset` in `ModuleList`'s order, statement by statement. `work/crews/resets.tsv`: per field `first` (surely set back to exactly its first value), `set` (to another value, always), `late` (its class notices the new round itself), `sometimes`, `untouched`, and the decision. `work/crews/lines.tsv`: per statement whether a new object makes it needless (`goes`), or it stays: `before` the new objects are made (it works on what the old round left), `after` (it puts something into the new round's state that a new object hasn't: "x = now", "round++", "kinds.Add(7)", or takes such a thing back), or `both` (it does both: split it, or look). Then the same is asked of the build, converted or not: every value is spoiled, the resets run, and what the proof calls `first` must be back. When next to nothing could be spoiled, that is a failure, not a pass. |
-| `convert <Class \| Area/ … \| all>` | Moves the fields of the named classes or areas into `Class.CrewState.cs`, builds both sides and runs the proof. It changes the source where it stands, so the source must be committed first and everything is only converted when you say `all`. It can be run again at any time, on newer source too: a class that has its objects gets its new fields added, a field whose decision changed moves between the two, one that is no crew's any more (a new line in `crews.txt`) becomes a static field again, slots keep their numbers, whatever else somebody wrote into `Class.CrewState.cs` stays, and with nothing to do no file is written. What it can't move it leaves and names. |
-| `prove` | The proof alone, after a change by hand: against the builds in `work/crews/before`, those of the source before the last conversion that moved something (its first line names the commit). |
+| `convert <Class \| Area/ … \| all>` | Moves the fields of the named classes or areas into `Class.CrewState.cs`, builds both sides and runs the proof. It changes the source where it stands, so the source must be committed or staged first (`git diff` then shows the conversion alone) and everything is only converted when you say `all`. It can be run again at any time, on newer source too: a class that has its objects gets its new fields added, a field whose decision changed moves between the two, one that is no crew's any more (a new line in `crews.txt`) becomes a static field again, slots keep their numbers, whatever else somebody wrote into `Class.CrewState.cs` stays, and with nothing to do no file is written. What it can't move it leaves and names. |
+| `prove` | The proof alone, after a change by hand: against the builds in `work/crews/before`, those of the source before the last conversion that moved something (its first line names the commit, and whether something was staged on top). |
 | `cost`, `lookups` | The numbers behind the design: what handing the crew on explicitly would change, and by what every patch finds a crew; by-key lookups in the hot paths. |
 
 - **`crews.txt`** (by hand): `shared|helper|crew|entity <Type | Type.field | Folder/ | file> … | why`. In doubt a field counts as
@@ -375,7 +378,7 @@ flowchart TD
 - **`rounds.txt`** (by hand): `round|session <Type.field> … | why`, one decision for every crew's field the resets don't surely
   set back. "round" is only given where the crew does the same as before; "for now:" marks a field that is kept only because
   forgetting it would change what the crew does.
-- **What `check` finds** (`PROBLEM CWPnnn`): **CWP130** the ratchet above; **CWP131** a crew's field no reset surely sets back,
+- **What `check` finds** (`PROBLEM CWPnnn`): **CWP130** a crew's state in a static field (a ratchet, at 0 since every class is converted); **CWP131** a crew's field no reset surely sets back,
   without a decision (the next round would start with what the last one left: a whole class of past bugs); **CWP132** a mark
   that every crew shares says a crew's own table is made (the second crew's never would be); **CWP133** a state class without
   a slot of its own; **CWP134** something that outlives the round holds on to an object made anew each round; **CWP135** a line

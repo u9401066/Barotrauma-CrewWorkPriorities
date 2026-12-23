@@ -122,7 +122,9 @@ that says why, and a `Co-Authored-By:` line when an AI helped write the change.
 
 ## Adding a feature
 
-A feature is a static class in the folder of its area. This one is complete and passes the checks:
+A feature is a static class in the folder of its area. This one is complete and passes the checks. What it counts is the crew's,
+so `said` stands in its `CrewState`: written as `private static int said;`, then moved by `.\inspect.ps1 crews convert Thanks`,
+which also writes `Thanks.CrewState.cs` ([where a new field goes](#where-do-i-put-a-new-field-2260)).
 
 ```csharp
 using Barotrauma;
@@ -131,7 +133,7 @@ using System;
 namespace CrewWorkPriorities
 {
     /// <summary>A bot that was just treated thanks whoever did it.</summary>
-    internal static class Thanks
+    internal static partial class Thanks
     {
         internal static Module Register() => new Module("道謝")
         {
@@ -153,7 +155,7 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static int said;
+        private static ref int said => ref Mine.said;
 
         /// <summary>For cwp_status.</summary>
         internal static string Summary() => $"道謝 {said} 次";
@@ -194,6 +196,28 @@ namespace CrewWorkPriorities
    unit tests that repeat the logic. A server scenario (`Dev/DevTest.Scenarios.cs`, ideally with an `off` control) only
    when a server run is asked for.
 
+### Where do I put a new field? (2.26.0)
+
+**A value changes while playing: whose is it, and where does it go?**
+
+```mermaid
+flowchart TD
+    F["a new value that changes"] --> T{"one per bot, task, lease,<br/>objective or device?"}
+    T -->|"yes, and such an object exists"| O["a field of that object"]
+    T -->|no| W{"the same whoever works for whom?<br/>settings, prefabs, the world, the mod itself"}
+    W -->|yes| S["a static field; when the CREWS check<br/>can't see it: a shared line with<br/>the reason in crews.txt"]
+    W -->|"no, it is the crew's"| R{"must it outlive the round?"}
+    R -->|no| C["CrewState, and the module's<br/>Reset sets it back"]
+    R -->|yes| L["SessionState: a session line with<br/>the reason in rounds.txt"]
+```
+
+For the last two, write an ordinary `private static` field, `git add` it and run `.\inspect.ps1 crews convert <Class>`: it
+moves the field into `Class.CrewState.cs`, leaves the property in its place and proves that nothing else changed. By hand it
+is the same two lines, the field in `CrewState` and `private static ref double next => ref Mine.next;` in the class (a
+`readonly` list or table: `private static List<Item> found => Mine.found;`). A static field of the crew's is refused by the
+hook (`CWP130`), one that nothing sets back too (`CWP131`). How it works:
+[Where state lives](docs/ARCHITECTURE.md#where-state-lives-2260).
+
 ### Rules that save trouble
 
 - **Only act where bots are simulated:** check `Config.IsAuthority` and `Config.Enabled`. For bots, use
@@ -206,11 +230,9 @@ namespace CrewWorkPriorities
 - **Speak through `Speech.Say`,** with an identifier (`cwp…`) so repeats are held back.
 - **Don't call upwards.** If a lower layer needs a feature, see
   [the architecture notes](docs/ARCHITECTURE.md#calls-from-a-lower-to-an-upper-layer).
-- **No new static field for what the crew does** (2.26.0). Keep it in an object there is one of per thing (the job, the lease,
-  the objective) or in the class's `CrewState`; two crews would share a static one. `inspect.ps1 check` (`CREWS`) counts them,
-  names new ones and says the ways out, also for a field no round reset sets back
-  ([the crews tool](tools/README.md#the-crews-tool-crews-2260)). The same for `Submarine.MainSub` (lint R42): take the sub you
-  are given, or ask `HomeScope`.
+- **No static field for what the crew does** (2.26.0): two crews would share it
+  ([where it goes](#where-do-i-put-a-new-field-2260)). The same for `Submarine.MainSub` (lint R42): take the sub you are given,
+  or ask `HomeScope`.
 - **Log decisions, not just errors:** a line like `[CWP 滅火] … → …` saying what happened and why. Most bugs are found
   in players' logs.
 

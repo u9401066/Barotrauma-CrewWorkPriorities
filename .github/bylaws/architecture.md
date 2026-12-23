@@ -120,3 +120,16 @@ switch, board code in an owner runs inside `WorkBoard.Guard(kind, board)` (repea
 for the round), and a fix to existing behaviour replaces the old code directly, with callers, settings notes and docs
 updated in the same commit. The restore switches still kept (`Fixes.KeptRestore`, lint R36's `// R36 kept <key> 2.22.10`
 tag) run their old pick only when their own switch is false; 2.22.10 decides them.
+
+## Article 9: State belongs to a crew (2.26.0)
+
+1. What a class remembers about the crew stands in its `CrewState` (for a round) or `SessionState` (from load to unload), one
+   object per class and crew, found through `Crews.Now`; what there is one of per thing stands in that thing (the job, the
+   lease, the objective). How it works: [ARCHITECTURE](../../docs/ARCHITECTURE.md#where-state-lives-2260); which one a new
+   field needs: [CONTRIBUTING](../../CONTRIBUTING.md#where-do-i-put-a-new-field-2260).
+2. A static field holds only what is there once whoever works for whom: settings, what prefabs and other mods are, the world,
+   the mod itself. `CWP130` in `tools/ratchet.txt` is 0 and stays there: a crew's state in a static field stops the commit.
+3. `CrewState` is set back by its module's `Reset`; what must outlive the round says so in `rounds.txt`, with the reason.
+4. A state's first value asks for nothing that changes and for nothing of a crew's. Only the game's own thread touches a crew's
+   state, and only `Crews` makes the objects.
+5. A change to how state is held is checked with `inspect.ps1 crews prove` (`PROVE the same`, or every difference explained).

@@ -78,22 +78,22 @@ namespace CrewWorkPriorities
         {
             public const int Slot = 123;
             public readonly List<InvariantMonitor> Monitors = new List<InvariantMonitor>
-        {
-            new ClockOwnerMonitor(),
-            new ProgressMonitor(),
-            new PlayerFirstMonitor(),
-            // 2.22.1 母港自主: I6 on the home targets (庫存有路), I9 and I10 (在家不閒, 留船值班),
-            // I11 and I12 (有求必應, 不拿玩家的東西).
-            new HomeStockMonitor(),
-            new HomeIdleMonitor(),
-            new SubWatchMonitor(),
-            new RequestAnsweredMonitor(),
-            new PlayerThingsMonitor(),
-            // 2.22.8 (C0, SPEC-2.22.8 §3.10): I7 單一寫入者 (doors and the reactor; Outcomes.SingleWriter.cs).
-            new SingleWriterMonitor(),
-            // 2.23.0 (K2): I13 應變順序, the order of answers at home (Outcomes.StationDefence.cs).
-            new ResponseOrderMonitor(),
-        };
+            {
+                new ClockOwnerMonitor(),
+                new ProgressMonitor(),
+                new PlayerFirstMonitor(),
+                // 2.22.1 母港自主: I6 on the home targets (庫存有路), I9 and I10 (在家不閒, 留船值班),
+                // I11 and I12 (有求必應, 不拿玩家的東西).
+                new HomeStockMonitor(),
+                new HomeIdleMonitor(),
+                new SubWatchMonitor(),
+                new RequestAnsweredMonitor(),
+                new PlayerThingsMonitor(),
+                // 2.22.8 (C0, SPEC-2.22.8 §3.10): I7 單一寫入者 (doors and the reactor; Outcomes.SingleWriter.cs).
+                new SingleWriterMonitor(),
+                // 2.23.0 (K2): I13 應變順序, the order of answers at home (Outcomes.StationDefence.cs).
+                new ResponseOrderMonitor(),
+            };
         }
     }
 }

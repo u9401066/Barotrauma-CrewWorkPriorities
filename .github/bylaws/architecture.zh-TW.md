@@ -104,3 +104,15 @@ lint R14）、戰鬥模式和衣物（lint R15、R16）、bot 有沒有空（`Ro
 和有遊戲紀錄佐證的還原開關。關掉就是原版：功能有自己的功能開關，功能裡的工作板程式在 `WorkBoard.Guard(kind, board)` 裡面跑
 （連續出錯時本回合把那一種交給原版），修正既有行為直接取代舊程式，呼叫端、設定說明和文件在同一個提交裡更新。還暫留的
 還原開關（`Fixes.KeptRestore`，lint R36 的 `// R36 kept <key> 2.22.10` 標記）只有自己是 false 時才跑舊的挑人，由 2.22.10 決定。
+
+## 第 9 條：狀態屬於一隊船員（2.26.0）
+
+1. 一個類別替船員隊伍記住的東西放在它的 `CrewState`（一回合）或 `SessionState`（從載入到卸載），每個類別、每隊各一個物件，經由
+   `Crews.Now` 取得；一件事一個的東西放在那件事裡（工作、租約、目標）。原理見
+   [ARCHITECTURE](../../docs/ARCHITECTURE.zh-TW.md#狀態放在哪裡2260)，新欄位該用哪一種見
+   [CONTRIBUTING](../../CONTRIBUTING.zh-TW.md#新的欄位放哪裡2260)。
+2. static 欄位只放「不管替哪一隊做事都只有一份」的東西：設定、prefab 和其他模組是什麼、世界、模組本身。`tools/ratchet.txt` 的
+   `CWP130` 是 0，而且不再調高：用 static 欄位記船員隊伍的狀態，提交會被擋下。
+3. `CrewState` 由所屬模組的 `Reset` 還原；必須留到下一回合的，在 `rounds.txt` 寫明，附理由。
+4. 狀態的初始值不問會變的東西，也不問任何一隊的東西。只有遊戲自己的執行緒碰船員隊伍的狀態，只有 `Crews` 建立這些物件。
+5. 改變狀態的存放方式時，用 `inspect.ps1 crews prove` 檢查（`PROVE the same`，或逐一說明差異）。

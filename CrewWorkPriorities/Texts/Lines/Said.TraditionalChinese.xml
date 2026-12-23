@@ -1607,8 +1607,9 @@
   <cwptext.407808ec>是別人身上的</cwptext.407808ec>
   <cwptext.90fd5bf9>沒有要換的備用掃描器</cwptext.90fd5bf9>
   <cwptext.aa550117>換電池：[0]</cwptext.aa550117>
-  <cwptext.c8e02f36>備用掃描器換電池</cwptext.c8e02f36>
   <cwptext.df8ecdcf>手上沒空或不在家</cwptext.df8ecdcf>
+  <!-- Logistics/Recharge/Recharge.CrewState.cs -->
+  <cwptext.c8e02f36>備用掃描器換電池</cwptext.c8e02f36>
   <!-- Logistics/Recharge/Recharge.Start.cs -->
   <cwptext.1fac34b5>[0]的[1]快沒了，我換一個。</cwptext.1fac34b5>
   <cwptext.3d187b1e>換電池</cwptext.3d187b1e>
@@ -1953,11 +1954,14 @@
   <cwptext.c0c92eaf>[0]，出去救人的話帶[1]，找到人先就地處理再拖回來。[2]</cwptext.c0c92eaf>
   <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
   <cwptext.6c547cb1>的[0]</cwptext.6c547cb1>
+  <cwptext.914e6256>隊友身上</cwptext.914e6256>
+  <cwptext.ff2fcade>拿到了</cwptext.ff2fcade>
+  <cwptext.ff7afb3e>沒有拿得到的救命品</cwptext.ff7afb3e>
+  <!-- Medical/FirstAid/Resuscitation.RunnerTask.cs -->
   <cwptext.7025698c>工作板的幫忙交給原版</cwptext.7025698c>
   <cwptext.70ca8805>bringacross 關了</cwptext.70ca8805>
   <cwptext.7901a13c>不用 CPR 了</cwptext.7901a13c>
   <cwptext.7bca3bc3>過世了</cwptext.7bca3bc3>
-  <cwptext.914e6256>隊友身上</cwptext.914e6256>
   <cwptext.a3a093fc>碼頭分開了</cwptext.a3a093fc>
   <cwptext.bed353a4>幫忙拿 [0] 給 [1]（[2]）</cwptext.bed353a4>
   <cwptext.eb19f5be>[0] 要的在碼頭另一側</cwptext.eb19f5be>
@@ -1965,8 +1969,6 @@
   <cwptext.f686f121>救的人離開了</cwptext.f686f121>
   <cwptext.f84d2b72>不用再送了</cwptext.f84d2b72>
   <cwptext.fd21b549>[0] CPR 中</cwptext.fd21b549>
-  <cwptext.ff2fcade>拿到了</cwptext.ff2fcade>
-  <cwptext.ff7afb3e>沒有拿得到的救命品</cwptext.ff7afb3e>
   <!-- Medical/FirstAid/Resuscitation.Watch.cs -->
   <cwptext.173faa69>[0] 抓著人</cwptext.173faa69>
   <cwptext.1bf7aa4d>[0] 不在旁邊</cwptext.1bf7aa4d>

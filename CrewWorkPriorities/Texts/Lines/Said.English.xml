@@ -1607,8 +1607,9 @@
   <cwptext.407808ec>someone else carries it</cwptext.407808ec>
   <cwptext.90fd5bf9>no spare scanner needs one</cwptext.90fd5bf9>
   <cwptext.aa550117>new battery: [0]</cwptext.aa550117>
-  <cwptext.c8e02f36>new battery for the spare scanner</cwptext.c8e02f36>
   <cwptext.df8ecdcf>hands full or not at home</cwptext.df8ecdcf>
+  <!-- Logistics/Recharge/Recharge.CrewState.cs -->
+  <cwptext.c8e02f36>new battery for the spare scanner</cwptext.c8e02f36>
   <!-- Logistics/Recharge/Recharge.Start.cs -->
   <cwptext.1fac34b5>My [0] is low on [1], swapping it.</cwptext.1fac34b5>
   <cwptext.3d187b1e>new battery</cwptext.3d187b1e>
@@ -1953,11 +1954,14 @@
   <cwptext.c0c92eaf>[0], if you go out to rescue someone, take [1]. Treat them where you find them, then drag them back. [2]</cwptext.c0c92eaf>
   <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
   <cwptext.6c547cb1> in [0]</cwptext.6c547cb1>
+  <cwptext.914e6256> on a crewmate</cwptext.914e6256>
+  <cwptext.ff2fcade>got it</cwptext.ff2fcade>
+  <cwptext.ff7afb3e>no life saver within reach</cwptext.ff7afb3e>
+  <!-- Medical/FirstAid/Resuscitation.RunnerTask.cs -->
   <cwptext.7025698c>vanilla handles the board's help jobs</cwptext.7025698c>
   <cwptext.70ca8805>bringacross is off</cwptext.70ca8805>
   <cwptext.7901a13c>no CPR needed any more</cwptext.7901a13c>
   <cwptext.7bca3bc3>passed away</cwptext.7bca3bc3>
-  <cwptext.914e6256> on a crewmate</cwptext.914e6256>
   <cwptext.a3a093fc>undocked</cwptext.a3a093fc>
   <cwptext.bed353a4>help: bring [0] to [1] ([2])</cwptext.bed353a4>
   <cwptext.eb19f5be>what [0] needs is across the dock</cwptext.eb19f5be>
@@ -1965,8 +1969,6 @@
   <cwptext.f686f121>the rescuer left</cwptext.f686f121>
   <cwptext.f84d2b72>no need to bring it any more</cwptext.f84d2b72>
   <cwptext.fd21b549>[0] is doing CPR</cwptext.fd21b549>
-  <cwptext.ff2fcade>got it</cwptext.ff2fcade>
-  <cwptext.ff7afb3e>no life saver within reach</cwptext.ff7afb3e>
   <!-- Medical/FirstAid/Resuscitation.Watch.cs -->
   <cwptext.173faa69>[0] is holding them</cwptext.173faa69>
   <cwptext.1bf7aa4d>[0] isn't next to them</cwptext.1bf7aa4d>

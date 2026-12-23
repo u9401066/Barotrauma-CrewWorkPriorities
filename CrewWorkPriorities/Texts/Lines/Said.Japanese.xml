@@ -1607,8 +1607,9 @@
   <cwptext.407808ec>他の人が持っている</cwptext.407808ec>
   <cwptext.90fd5bf9>交換が必要な予備のスキャナーがない</cwptext.90fd5bf9>
   <cwptext.aa550117>バッテリー交換：[0]</cwptext.aa550117>
-  <cwptext.c8e02f36>予備のスキャナーのバッテリー交換</cwptext.c8e02f36>
   <cwptext.df8ecdcf>手がふさがっているか、基地にいない</cwptext.df8ecdcf>
+  <!-- Logistics/Recharge/Recharge.CrewState.cs -->
+  <cwptext.c8e02f36>予備のスキャナーのバッテリー交換</cwptext.c8e02f36>
   <!-- Logistics/Recharge/Recharge.Start.cs -->
   <cwptext.1fac34b5>[0]の[1]が残りわずかなので、交換します。</cwptext.1fac34b5>
   <cwptext.3d187b1e>バッテリー交換</cwptext.3d187b1e>
@@ -1953,11 +1954,14 @@
   <cwptext.c0c92eaf>[0]、救助に出るなら[1]を持って行ってください。見つけたらまずその場で処置し、それから引きずって戻ってください。[2]</cwptext.c0c92eaf>
   <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
   <cwptext.6c547cb1>の[0]</cwptext.6c547cb1>
+  <cwptext.914e6256>仲間の持ち物</cwptext.914e6256>
+  <cwptext.ff2fcade>受け取った</cwptext.ff2fcade>
+  <cwptext.ff7afb3e>手の届く救命用品がない</cwptext.ff7afb3e>
+  <!-- Medical/FirstAid/Resuscitation.RunnerTask.cs -->
   <cwptext.7025698c>ボードの手伝いの仕事はバニラに任せる</cwptext.7025698c>
   <cwptext.70ca8805>bringacross がオフ</cwptext.70ca8805>
   <cwptext.7901a13c>もう心肺蘇生は必要ない</cwptext.7901a13c>
   <cwptext.7bca3bc3>亡くなった</cwptext.7bca3bc3>
-  <cwptext.914e6256>仲間の持ち物</cwptext.914e6256>
   <cwptext.a3a093fc>ドッキング解除</cwptext.a3a093fc>
   <cwptext.bed353a4>手伝い：[0]を[1]に届ける（[2]）</cwptext.bed353a4>
   <cwptext.eb19f5be>[0]に必要な物はドッキングの反対側にある</cwptext.eb19f5be>
@@ -1965,8 +1969,6 @@
   <cwptext.f686f121>救助者が離れた</cwptext.f686f121>
   <cwptext.f84d2b72>もう届ける必要がない</cwptext.f84d2b72>
   <cwptext.fd21b549>[0]が心肺蘇生中</cwptext.fd21b549>
-  <cwptext.ff2fcade>受け取った</cwptext.ff2fcade>
-  <cwptext.ff7afb3e>手の届く救命用品がない</cwptext.ff7afb3e>
   <!-- Medical/FirstAid/Resuscitation.Watch.cs -->
   <cwptext.173faa69>[0]が患者をつかんでいる</cwptext.173faa69>
   <cwptext.1bf7aa4d>[0]がそばにいない</cwptext.1bf7aa4d>

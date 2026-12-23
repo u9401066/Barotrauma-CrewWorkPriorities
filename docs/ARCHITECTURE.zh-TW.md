@@ -79,7 +79,8 @@ flowchart TB
 
 `CrewWorkPrioritiesPlugin.Initialize`：
 
-1. `Wiring.Connect` 把功能清單（`ModuleList`）交給引擎（`Modules`），並接好下層對上層的呼叫。
+1. `Wiring.Connect` 把功能清單（`ModuleList`）交給引擎（`Modules`），並接好下層對上層的呼叫。船員隊伍的狀態物件也在這時做好
+   （`Crews`，[見下方](#狀態放在哪裡2260)）。
 2. `Modules.PatchAll` 安裝每個功能的補丁。這個遊戲版本找不到某個原版方法時，只會略過那一個補丁，並在主控台說明。
 3. 加入主控台指令（`cwp_status` 等）和回合開始時的處理。有測試旗標檔時，也會啟動測試通道。
 
@@ -158,6 +159,42 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   第一個需要的功能觸發更新，然後 `Refreshed` 依序跑損管、補洞安全、滅火班、損管調度、領域和事故，最後是工作板的計算。
 - **先決定，再套用**：原版的迴圈裡也會呼叫 `WorldState.Refresh`（目標過濾要問狀況），所以 `WorkBoard.Compute` 只做決定、排進佇列；
   工作目標在 `WorkBoard.Apply` 建立、綁定、移除，也就是那個 bot 下一次排序一開始、沒有任何迴圈在走訪它們的時候。
+
+## 狀態放在哪裡（2.26.0）
+
+一個類別替船員隊伍記住的東西，放在「每個類別、每隊各一個」的物件裡，不放在 static 欄位：以後的第二隊（敵方船員、PvP 的另一隊）就有
+自己的一份，程式不用寫兩次。原本宣告欄位的地方改成同名的屬性，用到它的程式讀起來和以前一樣。
+
+**會變的值放在哪裡、程式怎麼找到它、誰負責忘掉它？**
+
+```mermaid
+flowchart LR
+    CODE["類別的程式，<br/>nextUpdate = now + 1"] -->|"屬性 nextUpdate<br/>指向 Mine.nextUpdate"| NOW["Crews.Now[Slot]<br/>模組現在代表的那一隊"]
+    subgraph CREW["每隊各一份（Class.CrewState.cs）"]
+        CS["CrewState，用 Mine 取得<br/>計時、計畫、次數、清單"]
+        SS["SessionState，用 Lasting 取得<br/>上一回合的數字、狀態機"]
+    end
+    NOW --> CS
+    NOW --> SS
+    CODE --> THING["一件事一個：<br/>BoardLease、BoardJob、工作目標"]
+    CODE --> ONCE["static，大家共用一份：<br/>設定、prefab、ItemScan、PlayerTouch、<br/>RouteMend、模組本身"]
+    RESET["roundStart：Modules.ResetAll"] -.->|"還原"| CS
+    LOAD["載入：Wiring.Connect"] -.->|"兩種都做一次"| NOW
+```
+
+- **只有一隊時什麼都沒變。** `Crews.Now` 只在模組載入時、在遊戲自己的執行緒上設定一次，之後不再變；`inspect.ps1 crews prove` 逐一方法
+  證明轉換後的程式做的事相同。CWP 的其他執行緒（`WarmUp`、`GameNames`）不碰任何一隊的狀態。
+- **回合開始仍然靠重置。** 物件在載入時做好，每個模組的 `Reset` 把自己的 `CrewState` 還原，和 static 欄位時一樣。「新回合就做新物件、
+  只做還原的重置刪掉」是下一步；每個欄位能不能這樣做寫在 `tools/crews/rounds.txt`。
+- **初始值不能去問會變的東西**，也不能問某一隊的東西：全部在載入時一起做好。
+- **做不出來的狀態**（遊戲更新後少了某個型別）會是一行紅色的綁定訊息，只有那個類別用到時失敗；兩個類別用同一個 slot 則整個模組不載入
+  （`Crews`，`Foundation/Crews`）。
+- **代價**，用 LuaCs 編譯和載入的方式量真正的版本（.NET 8，Ryzen 9 3900X）：用到狀態的小方法每次呼叫多 0.6 到 2.9 奈秒，每次都去取的迴圈
+  每個元素多 0.4 到 0.7 奈秒，134 個重置和以前一樣快，載入多 25 毫秒，每隊 168 KB。迴圈前先寫 `var s = Mine;` 可以省掉迴圈那部分；
+  目前沒有值得這樣做的迴圈：最忙的補丁（路徑成本，每條邊一次）從 37 變成 40 奈秒。
+
+新欄位該用哪一種：[CONTRIBUTING](../CONTRIBUTING.zh-TW.md#新的欄位放哪裡2260)。工具證明了什麼、怎麼執行：
+[船員隊伍工具](../tools/README.md#the-crews-tool-crews-2260)。
 
 ## 核心概念
 
