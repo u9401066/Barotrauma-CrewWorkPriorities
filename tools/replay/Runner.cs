@@ -41,6 +41,8 @@ namespace CrewWorkPriorities
             }
             // 2.25.2: the balance between the guns and the leaks on written-down situations (Fight.cs).
             if (args.Length >= 1 && args[0].Equals("fight", StringComparison.OrdinalIgnoreCase)) { return Fight.Run(args.Length > 1 ? args[1] : null); }
+            // 2.26: the crew simulator, a tool for tuning (Sim/Sim.cs).
+            if (args.Length >= 1 && args[0].Equals("sim", StringComparison.OrdinalIgnoreCase)) { return Sim.Run(args.Skip(1).ToArray()); }
             if (args.Length < 1 || !File.Exists(args[0]))
             {
                 Console.WriteLine("REPLAY usage: inspect.ps1 replay <record_*.jsonl> [-Weights <weights.xml>]");
