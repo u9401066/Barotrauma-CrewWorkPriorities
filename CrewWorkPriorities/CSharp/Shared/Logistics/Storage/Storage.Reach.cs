@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Weapons and ammunition stored where the crew that would use them can open the cabinet.</summary>
+    /// <summary>Weapons and ammunition, and whatever finds no room in its own zone, stored where the crew that would use them can open the cabinet.</summary>
     internal static partial class Storage
     {
         private const double ReachFor = 10.0;
@@ -29,6 +29,33 @@ namespace CrewWorkPriorities
             if (reachOf.Count > 256) { reachOf.Clear(); }
             reachOf[cabinet] = (now + ReachFor, hands);
             return hands;
+        }
+
+        /// <summary>Whether most of a cabinet's users can open it, as of the last look (true: those who treat, false: all bots).</summary>
+        private static Dictionary<(Item, bool), (double Until, bool Most)> openTo => Mine.openTo;
+
+        /// <summary>
+        /// 2.26.0 (play 12-23: the blood analyser went into the weapon safe, the nearest cabinet left; the medic can't open it): at least
+        /// half of those who use the kind can open this cabinet: who treats, for medicine and medical devices, every bot of ours
+        /// otherwise. Asked only between cabinets outside the kind's zone (<see cref="Candidates"/>), kept <see cref="ReachFor"/> s.
+        /// </summary>
+        private static bool MostOpen(Item cabinet, StoreKind kind)
+        {
+            if (!Fixes.ArmoryKey.On) { return false; }
+            bool care = kind is StoreKind.Medicine or StoreKind.MedicalDevice;
+            double now = GameClock.Now;
+            if (openTo.TryGetValue((cabinet, care), out var known) && now < known.Until) { return known.Most; }
+            int users = 0, hands = 0;
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.Removed || c.IsDead || !Config.IsManagedBot(c) || (care && !WorldState.IsCaregiver(c))) { continue; }
+                users++;
+                if (cabinet.HasAccess(c)) { hands++; }
+            }
+            bool most = hands * 2 >= users;
+            if (openTo.Count > 256) { openTo.Clear(); }
+            openTo[(cabinet, care)] = (now + ReachFor, most);
+            return most;
         }
 
         /// <summary>One of our bots that would fetch a weapon.</summary>

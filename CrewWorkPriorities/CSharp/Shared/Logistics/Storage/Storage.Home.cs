@@ -29,7 +29,10 @@ namespace CrewWorkPriorities
             public int Label;
             /// <summary>How many of this item the cabinet holds (the item itself included when it is in there).</summary>
             public int Same;
-            /// <summary>2.25.0: weapons and ammunition: how many of the armed crew can open it (<see cref="Reach"/>).</summary>
+            /// <summary>
+            /// 2.25.0: weapons and ammunition: how many of the armed crew can open it (<see cref="Reach"/>). 2.26.0: anything else, in a
+            /// cabinet outside its zone: 1 when most of its users can (<see cref="MostOpen"/>).
+            /// </summary>
             public int Reach;
             /// <summary>Distance from the main cabinet (or the zone's device), stretched by at most 10% by the bot's own distance.</summary>
             public float Distance;
@@ -240,7 +243,8 @@ namespace CrewWorkPriorities
                     : box.Zone == Zone.None || Fallback(zone, box.Zone) ? 4
                     : 5;
                 int tier = set == Assigned.ForOthers ? SetForOthers : box == plan.Main || set == Assigned.ForThis ? 0 : label >= 2 && mainLabel < 2 ? 1 : natural;
-                result.Add(new Candidate { Box = box, Tier = tier, Natural = natural, Label = label, Same = same, Reach = Reach(box.Item, kind), Distance = Stretch(box), Legacy = Settings.Homes ? 0f : LegacyScore(box, item, bot, inside, label) });
+                int reach = kind is StoreKind.Weapon or StoreKind.Ammo ? Reach(box.Item, kind) : natural >= 4 && MostOpen(box.Item, kind) ? 1 : 0;
+                result.Add(new Candidate { Box = box, Tier = tier, Natural = natural, Label = label, Same = same, Reach = reach, Distance = Stretch(box), Legacy = Settings.Homes ? 0f : LegacyScore(box, item, bot, inside, label) });
             }
             // The item's own label beats a main cabinet not labelled for it (a poison among the medicine goes to the toxin
             // cabinet, a suit to a suit locker): while such a cabinet takes it, the main one is just a cabinet of its zone.

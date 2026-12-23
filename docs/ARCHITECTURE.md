@@ -1054,6 +1054,8 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
 - **A box of ammunition stays in the fabricator until it has a place** (`AmmoStock.CollectMade`); a loader that needs one takes it from
   there (`Fetchable`), and no more of its kind is made while it waits. When a job wants the machine meanwhile, the fabricators' own
   clearing takes it out. A `StockMove` without a target that finds no place has failed.
+- **What finds no room in its own zone goes where its users can open it** (`Storage.MostOpen`, under `<StockFixes armorykey>`): between
+  two such cabinets of the same rank, the one at least half of them can open. For medicine and medical devices that is who treats.
 - **A place somebody is bringing something to is spoken for** (`Storage.Arriving.cs`). What is on its way is read from the bots' live
   carries every 0.5 s, vanilla's tidying included (its attempt carries through a `MoveItem`), and again as soon as a trip was added
   (`Executor.Trips.Added`): after a boarding all bots choose a cabinet for their rifle at once. `HomeFor` leaves a cabinet out when its empty slots are no more than the arrivals that need one; with nothing but such
