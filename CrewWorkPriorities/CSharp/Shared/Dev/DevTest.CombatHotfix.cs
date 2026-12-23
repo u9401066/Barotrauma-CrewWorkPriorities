@@ -25,6 +25,8 @@ namespace CrewWorkPriorities
             bool At(Vector2 p, float blast)
             {
                 lane.Blast = blast;
+                // 2.26.1: the lane without the loaded round's length, as its shapes are placed here.
+                lane.Tail = 0f;
                 return lane.HoldsCapsule(p - lane.Dir * 5f, p + lane.Dir * 5f, r);
             }
             var wrong = new List<string>();

@@ -153,8 +153,9 @@
   <cwplog.9cb36b26>injury record</cwplog.9cb36b26>
   <cwplog.b1a6cf07>[0]'s attack</cwplog.b1a6cf07>
   <cwplog.b6cb050c>on [0]</cwplog.b6cb050c>
+  <cwplog.bb270043>; [0], [1] m off the line of fire</cwplog.bb270043>
   <cwplog.be1a73c3>fighting [0] ([1] m from the shooter)</cwplog.be1a73c3>
-  <cwplog.ca89a198> | friendly fire notice: [0]</cwplog.ca89a198>
+  <cwplog.c96ab95f> | friendly fire notice: [0][1]</cwplog.c96ab95f>
   <cwplog.d632faa8> | [1] times in [0] s</cwplog.d632faa8>
   <cwplog.ffac8448>Friendly fire!</cwplog.ffac8448>
   <!-- Combat/Kills/Kills.cs -->

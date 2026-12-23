@@ -69,6 +69,8 @@ namespace CrewWorkPriorities
             public Vector2 Muzzle;
             /// <summary>2.22.6.1 H5: the round's damaging blast (px; unknown round: <see cref="UnknownExtra"/>), the only reach behind the muzzle.</summary>
             public float Blast;
+            /// <summary>2.26.1: half the round's length (px): it appears with its middle at the muzzle, so its rear is this far behind (<see cref="TailOf"/>).</summary>
+            public float Tail;
             /// <summary>2.22.6.1 H5: built with muzzlefrom on (from <see cref="Muzzle"/>; else from <see cref="From"/> as 2.22.6).</summary>
             public bool FromMuzzle;
             /// <summary>The barrel's direction (world, unit).</summary>
@@ -88,7 +90,7 @@ namespace CrewWorkPriorities
             /// 2.22.6.1 H5: from the muzzle, behind it only within the blast and never behind the pivot.
             /// </summary>
             public bool Contains(Vector2 point) => FromMuzzle
-                ? InCone(point, Muzzle, Dir, Length, Margin + BodyAllowance, Widen, out _, Math.Min(Blast, Lead))
+                ? InCone(point, Muzzle, Dir, Length, Margin + BodyAllowance, Widen, out _, Math.Min(Math.Max(Blast, Tail), Lead))
                 : InCone(point, From, Dir, Length, Margin + BodyAllowance, Widen, out _);
 
             /// <summary>
@@ -96,11 +98,11 @@ namespace CrewWorkPriorities
             /// how far along (2.22.6.1 H5: from the muzzle, negative behind it).
             /// </summary>
             public bool Holds(Character c, out float along) => FromMuzzle
-                ? CloseCombat.LimbsInLane(c, From, Muzzle, Dir, Length, Margin, Blast, Widen, out along)
+                ? CloseCombat.LimbsInLane(c, From, Muzzle, Dir, Length, Margin, Blast, Tail, Widen, out along)
                 : CloseCombat.LimbsInCone(c, From, Dir, Length, Margin, Widen, out along);
 
             /// <summary>2.22.6.1 H5: one capsule (a limb) against the muzzle lane (the live self-check's shapes).</summary>
-            public bool HoldsCapsule(Vector2 a, Vector2 b, float radius) => CloseCombat.CapsuleInLane(a, b, radius, From, Muzzle, Dir, Length, Margin, Blast, Widen);
+            public bool HoldsCapsule(Vector2 a, Vector2 b, float radius) => CloseCombat.CapsuleInLane(a, b, radius, From, Muzzle, Dir, Length, Margin, Blast, Tail, Widen);
 
             /// <summary>How far the muzzle is ahead of the pivot along the lane (px, at least 0).</summary>
             public float Lead => Math.Max(Vector2.Dot(Muzzle - From, Dir), 0f);
@@ -292,6 +294,7 @@ namespace CrewWorkPriorities
                 FromMuzzle = fromMuzzle,
                 Muzzle = fromMuzzle ? SpawnPoint(gun, pivot) : pivot,
                 Blast = fromMuzzle ? BlastOf(gun) : 0f,
+                Tail = fromMuzzle ? TailOf(gun) : 0f,
                 Dir = SafeDir(gun.GetFiringDirection()),
                 Length = Math.Max(length, 0f),
                 Margin = Fixes.LaneWidth.Value * PxPerMetre + RoundExtra(gun),
@@ -315,7 +318,7 @@ namespace CrewWorkPriorities
             return reach.Travel > 0f ? reach.Travel : UnknownTravel;
         }
 
-        private static readonly Dictionary<ItemPrefab, float> extraCache = new Dictionary<ItemPrefab, float>();
+        private static readonly Dictionary<ItemPrefab, (float Side, float Tail)> extraCache = new Dictionary<ItemPrefab, (float, float)>();
 
         /// <summary>
         /// What the loaded round adds to the lane's half-width (px): its own collider across its flight (a hitscan beam is a
@@ -325,16 +328,7 @@ namespace CrewWorkPriorities
         /// one actually loaded (<see cref="TurretRounds.RoundOf"/>); unknown (nothing loaded or recognised): 1.5 m, as much
         /// as the pulse laser's blast, a conservative default for a turret that may still fire.
         /// </summary>
-        internal static float RoundExtra(Turret gun)
-        {
-            var round = TurretRounds.RoundOf(gun);
-            if (round == null) { return UnknownExtra; }
-            if (extraCache.TryGetValue(round, out float extra)) { return extra; }
-            extra = ColliderHalfWidth(round) + CloseCombat.BlastRadiusOf(round);
-            if (extraCache.Count > 64) { extraCache.Clear(); }
-            extraCache[round] = extra;
-            return extra;
-        }
+        internal static float RoundExtra(Turret gun) => TurretRounds.RoundOf(gun) is ItemPrefab round ? SizeOf(round).Side : UnknownExtra;
 
         /// <summary>The extra half-width assumed for a round nothing is known of (px).</summary>
         private const float UnknownExtra = 150f;

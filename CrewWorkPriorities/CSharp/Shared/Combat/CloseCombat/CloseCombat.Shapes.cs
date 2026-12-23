@@ -89,13 +89,13 @@ namespace CrewWorkPriorities
         /// reaches into a turret's lane measured from where the round leaves (<see cref="CapsuleInLane"/>); <paramref
         /// name="along"/>: the nearest limb centre's distance along the lane from <paramref name="muzzle"/> (negative: behind it).
         /// </summary>
-        internal static bool LimbsInLane(Character c, Vector2 pivot, Vector2 muzzle, Vector2 dir, float length, float margin, float blast, float widen, out float along)
+        internal static bool LimbsInLane(Character c, Vector2 pivot, Vector2 muzzle, Vector2 dir, float length, float margin, float blast, float tail, float widen, out float along)
         {
             along = float.MaxValue;
             bool hit = false;
             foreach (var (_, p, q, r) in Shapes(c, capRadius: false))
             {
-                if (!CapsuleInLane(p, q, r, pivot, muzzle, dir, length, margin, blast, widen)) { continue; }
+                if (!CapsuleInLane(p, q, r, pivot, muzzle, dir, length, margin, blast, tail, widen)) { continue; }
                 hit = true;
                 along = Math.Min(along, Vector2.Dot((p + q) / 2f - muzzle, dir));
             }
@@ -106,13 +106,14 @@ namespace CrewWorkPriorities
         /// 2.22.6.1 H5: one capsule (segment pq, radius r) against the muzzle lane: the band forward of <paramref name="muzzle"/>
         /// (<paramref name="margin"/> + t·<paramref name="widen"/> wide, from one radius behind it to <paramref name="length"/>),
         /// or, for a round with a blast, within the blast of the muzzle itself (a round that bursts as it leaves); nothing
-        /// whose axis lies wholly behind the pivot's plane counts.
+        /// whose axis lies wholly behind the pivot's plane counts. 2.26.1: the band begins <paramref name="tail"/> behind the muzzle, where
+        /// the round's rear half is when it appears there.
         /// </summary>
-        internal static bool CapsuleInLane(Vector2 p, Vector2 q, float r, Vector2 pivot, Vector2 muzzle, Vector2 dir, float length, float margin, float blast, float widen)
+        internal static bool CapsuleInLane(Vector2 p, Vector2 q, float r, Vector2 pivot, Vector2 muzzle, Vector2 dir, float length, float margin, float blast, float tail, float widen)
         {
             if (Math.Max(Vector2.Dot(p - pivot, dir), Vector2.Dot(q - pivot, dir)) < 0f) { return false; }
             float sec = (float)Math.Sqrt(1f + widen * widen);
-            if (Touches(p - muzzle, q - muzzle, dir, widen, margin + r * sec, length + r, -r)) { return true; }
+            if (Touches(p - muzzle, q - muzzle, dir, widen, margin + r * sec, length + r, -r - tail)) { return true; }
             return blast > 0f && SegmentDistance(p, q, muzzle) < blast + r;
         }
 

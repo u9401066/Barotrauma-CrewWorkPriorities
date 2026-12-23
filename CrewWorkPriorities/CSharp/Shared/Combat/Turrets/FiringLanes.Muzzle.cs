@@ -1,5 +1,5 @@
 // 2.22.6.1 hotfix H5 (FIXPLAN-1218 §1 H5; <CombatFixes muzzlefrom lanewall>): where a turret's round leaves, what shields a
-// crewmate from it, and the bot gunner's gate on the same lane. ColliderHalfWidth and Attr moved here unchanged from
+// crewmate from it, and the bot gunner's gate on the same lane. ColliderHalf (then ColliderHalfWidth) and Attr moved here from
 // FiringLanes.cs (its 400-line limit).
 using Barotrauma;
 using Barotrauma.Items.Components;
@@ -38,6 +38,23 @@ namespace CrewWorkPriorities
         {
             var round = TurretRounds.RoundOf(gun);
             return round == null ? UnknownExtra : CloseCombat.BlastRadiusOf(round);
+        }
+
+        /// <summary>
+        /// 2.26.1: how far behind the muzzle the round reaches when it leaves (px; nothing known of it or a hitscan ray: 0). A coilgun bolt is
+        /// 0.85 m long and hit the player who floated beside the barrel's end, just behind the muzzle, where the lane saw nobody.
+        /// </summary>
+        internal static float TailOf(Turret gun) => TurretRounds.RoundOf(gun) is ItemPrefab round ? SizeOf(round).Tail : 0f;
+
+        /// <summary>What a round adds to the lane: across its flight, its collider and its blast; behind the muzzle, half its length.</summary>
+        private static (float Side, float Tail) SizeOf(ItemPrefab round)
+        {
+            if (extraCache.TryGetValue(round, out var size)) { return size; }
+            var (across, lengthwise) = ColliderHalf(round);
+            size = (across + CloseCombat.BlastRadiusOf(round), lengthwise);
+            if (extraCache.Count > 64) { extraCache.Clear(); }
+            extraCache[round] = size;
+            return size;
         }
 
         /// <summary>
@@ -115,26 +132,26 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A round's collider across its flight (px): from its &lt;Body&gt; (radius, or the short side of width × height, as
+        /// Half a round's collider across its flight and along it (px): from its &lt;Body&gt; (radius, or the short side of width × height, as
         /// it flies along its long side), times the item's scale; 0 for a hitscan round or one without a body.
         /// </summary>
-        private static float ColliderHalfWidth(ItemPrefab round)
+        private static (float Across, float Along) ColliderHalf(ItemPrefab round)
         {
             var root = round.ConfigElement?.Element;
-            if (root == null) { return 0f; }
+            if (root == null) { return default; }
             foreach (var e in root.Elements())
             {
                 if (e.Name.LocalName.Equals("Projectile", StringComparison.OrdinalIgnoreCase) &&
                     string.Equals(e.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals("hitscan", StringComparison.OrdinalIgnoreCase))?.Value, "true", StringComparison.OrdinalIgnoreCase))
                 {
-                    return 0f;
+                    return default;
                 }
             }
             var body = root.Elements().FirstOrDefault(e => e.Name.LocalName.Equals("Body", StringComparison.OrdinalIgnoreCase));
-            if (body == null) { return 0f; }
-            float radius = Attr(body, "radius"), width = Attr(body, "width"), height = Attr(body, "height");
+            if (body == null) { return default; }
+            float radius = Attr(body, "radius"), width = Attr(body, "width"), height = Attr(body, "height"), scale = round.Scale > 0f ? round.Scale : 1f;
             float half = radius > 0f ? radius : (width > 0f && height > 0f ? Math.Min(width, height) / 2f : Math.Max(width, height) / 2f);
-            return half * (round.Scale > 0f ? round.Scale : 1f);
+            return (half * scale, (Math.Max(width, height) / 2f + radius) * scale);
         }
 
         private static float Attr(System.Xml.Linq.XElement e, string name)
