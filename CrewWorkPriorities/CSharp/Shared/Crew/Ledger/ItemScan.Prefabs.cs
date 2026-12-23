@@ -16,6 +16,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>Tag → items of the front walk, filled on demand (emptied when a walk is swapped in).</summary>
         private static readonly Dictionary<Identifier, List<Item>> tagged = new Dictionary<Identifier, List<Item>>();
+        /// <summary>Tag → the prefabs that have it.</summary>
+        private static readonly Dictionary<Identifier, PrefabFilter> tagFilters = new Dictionary<Identifier, PrefabFilter>();
 
         /// <summary>The whole item list: the one direct access for what isn't converted yet and for the switch-off path (lint R17).</summary>
         public static List<Item> World => Item.ItemList;
@@ -27,7 +29,7 @@ namespace CrewWorkPriorities
         public static IReadOnlyList<Item> ByPrefab(Identifier prefab)
         {
             if (!Fresh()) { return Array.Empty<Item>(); }
-            return front.ByPrefab.TryGetValue(prefab, out var list) ? list : (IReadOnlyList<Item>)Array.Empty<Item>();
+            return front.ByPrefab.TryGetValue(prefab, out var shelf) ? shelf.Items : (IReadOnlyList<Item>)Array.Empty<Item>();
         }
 
         /// <summary>The items of a prefab as of the last walk.</summary>
@@ -42,13 +44,14 @@ namespace CrewWorkPriorities
             if (!Fresh()) { return Array.Empty<Item>(); }
             if (tagged.TryGetValue(tag, out var list)) { return list; }
             list = new List<Item>();
-            foreach (var pair in front.ByPrefab)
+            if (!tagFilters.TryGetValue(tag, out var filter)) { tagFilters[tag] = filter = new PrefabFilter(p => p.Tags.Contains(tag), noBanned: false); }
+            foreach (var shelf in filter.Shelves()) { list.AddRange(shelf.Items); }
+            if (front.OwnTags.Contains(tag))
             {
-                if (pair.Value.Count > 0 && pair.Value[0].Prefab.Tags.Contains(tag)) { list.AddRange(pair.Value); }
-            }
-            foreach (var item in front.ExtraTagged)
-            {
-                if (!item.Prefab.Tags.Contains(tag) && item.HasTag(tag)) { list.Add(item); }
+                foreach (var item in front.ExtraTagged)
+                {
+                    if (!item.Prefab.Tags.Contains(tag) && item.HasTag(tag)) { list.Add(item); }
+                }
             }
             return tagged[tag] = list;
         }
@@ -67,18 +70,25 @@ namespace CrewWorkPriorities
         /// <summary>Starts a walk's prefab tables; nothing sorted with the switch off.</summary>
         private static void BeginPrefabs(Buffer b)
         {
-            foreach (var list in b.ByPrefab.Values) { list.Clear(); }
+            foreach (var shelf in b.Shelves) { shelf.Items.Clear(); }
             b.ExtraTagged.Clear();
+            b.OwnTags.Clear();
             b.PrefabsBuilt = Snapshot;
         }
 
-        /// <summary>Sorts one item by its prefab and notes a tag of its own.</summary>
-        private static void AddPrefab(Buffer b, Item item)
+        /// <summary>Sorts one item by its prefab and notes the tags of its own (<paramref name="ownTags"/>; null: none).</summary>
+        private static void AddPrefab(Buffer b, Item item, Identifier[] ownTags)
         {
             if (item.Prefab == null) { return; }
-            if (!b.ByPrefab.TryGetValue(item.Prefab.Identifier, out var list)) { b.ByPrefab[item.Prefab.Identifier] = list = new List<Item>(); }
-            list.Add(item);
-            if (OwnTag(item)) { b.ExtraTagged.Add(item); }
+            if (!b.ByPrefab.TryGetValue(item.Prefab.Identifier, out var shelf))
+            {
+                b.ByPrefab[item.Prefab.Identifier] = shelf = new Shelf(item.Prefab);
+                b.Shelves.Add(shelf);
+            }
+            shelf.Items.Add(item);
+            if (ownTags == null) { return; }
+            b.ExtraTagged.Add(item);
+            foreach (var tag in ownTags) { b.OwnTags.Add(tag); }
         }
 
         /// <summary>The item carries a tag its prefab hasn't (then no prefab test may leave it out).</summary>
@@ -94,16 +104,21 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>Round start: nothing kept from the last round's world.</summary>
+        /// <summary>
+        /// Round start: nothing kept from the last round's world. The shelves are emptied before they go: a <see cref="PrefabFilter"/>
+        /// has those that passed it until it is asked again, which may be never.
+        /// </summary>
         private static void ResetPrefabs()
         {
-            front.ByPrefab.Clear();
-            front.ExtraTagged.Clear();
-            front.PrefabsBuilt = false;
-            back.ByPrefab.Clear();
-            back.ExtraTagged.Clear();
-            back.PrefabsBuilt = false;
+            foreach (var b in new[] { front, back })
+            {
+                BeginPrefabs(b);
+                b.ByPrefab.Clear();
+                b.Shelves.Clear();
+                b.PrefabsBuilt = false;
+            }
             tagged.Clear();
+            rounds++;
         }
     }
 }

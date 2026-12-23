@@ -9,17 +9,39 @@ namespace CrewWorkPriorities
     internal static partial class HuskMeds
     {
         /// <summary>Antibiotics our crew can get at: on board in cabinets or the floor, or carried by a bot.</summary>
-        private static int Stock(Submarine mainSub)
+        private static int Stock()
         {
             int count = 0;
-            foreach (var item in Item.ItemList)
+            ItemScan.CandidatesNow(Antibiotics, stockScratch);
+            foreach (var item in stockScratch)
             {
                 if (!IsAntibiotic(item) || item.Illegitimate) { continue; }
                 var root = item.GetRootInventoryOwner();
                 if (root is Character holder) { if (holder.IsBot && holder.OnOurTeam() && !holder.IsDead) { count++; } continue; }
                 if (WorldState.IsCrewSub(item.Submarine ?? root?.Submarine)) { count++; }
             }
+            stockScratch.Clear();
             return count;
+        }
+
+        /// <summary>Scratch: the items <see cref="Stock"/> looks at (emptied after it: the next husks may be rounds away).</summary>
+        private static readonly List<Item> stockScratch = new List<Item>();
+        /// <summary>The antibiotics' prefabs, and the setting they are of.</summary>
+        private static ItemScan.PrefabFilter antibiotics;
+        private static Identifier[] antibioticsOf;
+
+        /// <summary>Where an antibiotic can be found (2.26.0: before, every item in the world was asked, once a second): the caller asks <see cref="IsAntibiotic"/>.</summary>
+        internal static ItemScan.PrefabFilter Antibiotics
+        {
+            get
+            {
+                if (antibiotics == null || antibioticsOf != Settings.Items)
+                {
+                    var ids = antibioticsOf = Settings.Items;
+                    antibiotics = new ItemScan.PrefabFilter(p => ids.Any(id => p.Identifier == id || p.Tags.Contains(id)), noBanned: false, ids);
+                }
+                return antibiotics;
+            }
         }
 
         /// <summary>Gets a dose to the one who needs it; true if one is now committed to them.</summary>

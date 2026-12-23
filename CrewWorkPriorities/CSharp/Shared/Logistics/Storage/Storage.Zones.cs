@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
         {
             if (item.GetComponent<Fabricator>() != null)
             {
-                bool medical = item.Prefab.Identifier.Value.Contains("medical", StringComparison.OrdinalIgnoreCase) || item.HasTag("medicalfabricator".ToIdentifier());
+                bool medical = item.Prefab.Identifier.Value.Contains("medical", StringComparison.OrdinalIgnoreCase) || item.HasTag(MedicalFabricatorTag);
                 return (medical ? Zone.Medical : Zone.Workshop, 2);
             }
             if (item.GetComponent<Deconstructor>() != null) { return (Zone.Workshop, 2); }
@@ -89,15 +89,24 @@ namespace CrewWorkPriorities
             if (item.GetComponent<Steering>() != null) { return (Zone.Bridge, 2); }
             if (item.GetComponent<DockingPort>() != null) { return (Zone.Airlock, 2); }
             if (item.GetComponent<ItemContainer>() == null) { return (Zone.None, 0); }
-            if (item.HasTag("medcontainer".ToIdentifier()) || item.HasTag("toxcontainer".ToIdentifier())) { return (Zone.Medical, 1); }
-            if (item.HasTag("divingsuitcontainer".ToIdentifier()) || item.HasTag("oxygentankcontainer".ToIdentifier())) { return (Zone.Airlock, 1); }
-            if (item.HasTag("weaponholder".ToIdentifier()) || item.HasTag("securecontainer".ToIdentifier()) ||
-                item.HasTag("ammoboxcontainer".ToIdentifier()) || item.HasTag("railgunammocontainer".ToIdentifier()))
-            {
-                return (Zone.Armory, 1);
-            }
+            if (AnyTag(item, MedicalBoxTags)) { return (Zone.Medical, 1); }
+            if (AnyTag(item, DivingBoxTags)) { return (Zone.Airlock, 1); }
+            if (AnyTag(item, WeaponBoxTags)) { return (Zone.Armory, 1); }
             return (Zone.None, 0);
         }
+
+        /// <summary>The item carries one of the tags.</summary>
+        private static bool AnyTag(Item item, Identifier[] tags)
+        {
+            foreach (var tag in tags) { if (item.HasTag(tag)) { return true; } }
+            return false;
+        }
+
+        // The tags DeviceZone asks (made once: it is asked of every cabinet for every item put away).
+        private static readonly Identifier MedicalFabricatorTag = "medicalfabricator".ToIdentifier();
+        private static readonly Identifier[] MedicalBoxTags = { "medcontainer".ToIdentifier(), "toxcontainer".ToIdentifier() };
+        private static readonly Identifier[] DivingBoxTags = { "divingsuitcontainer".ToIdentifier(), "oxygentankcontainer".ToIdentifier() };
+        private static readonly Identifier[] WeaponBoxTags = { "weaponholder".ToIdentifier(), "securecontainer".ToIdentifier(), "ammoboxcontainer".ToIdentifier(), "railgunammocontainer".ToIdentifier() };
 
         private static readonly Identifier[] StorageTags =
             new[] { "container", "locker", "crate", "cargocontainer", "suppliescontainer", "weaponholder" }.Select(t => t.ToIdentifier()).ToArray();

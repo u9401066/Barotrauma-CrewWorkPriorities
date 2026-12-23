@@ -68,6 +68,8 @@ namespace CrewWorkPriorities
             ResetPower();
             spares.Clear();
             fitCache.Clear();
+            fitsSome.Clear();
+            fitsSomeOf.Clear();
             ResetAirWarn();
             nextUpdate = nextFind = 0;
             stationSince = double.NaN;

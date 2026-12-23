@@ -81,6 +81,10 @@ namespace CrewWorkPriorities
             !Armory.IsIssued(item) && !Armory.InsideWeapon(item) && !Hazards.CarriesSource(item) && !Empties.InBin(item) && item.ConditionPercentage >= 50f &&
             item.Container?.GetComponent<Turret>() == null && item.Container?.GetComponent<Reactor>() == null;
 
+        /// <summary>The tags <see cref="SurplusMatch"/> asks each cabinet item for (made once, not for each item).</summary>
+        private static readonly Identifier suitTag = "deepdiving".ToIdentifier(), weldTag = "weldingfuel".ToIdentifier(), foamTag = "fireextinguisher".ToIdentifier(),
+            rodTag = "reactorfuel".ToIdentifier(), cellTag = "mobilebattery".ToIdentifier();
+
         /// <summary>
         /// The item counts for this target by what it is (vanilla's tags; any mod using them): suits "deepdiving" worn as a
         /// suit, tanks "oxygensource", welding fuel "weldingfuel", extinguishers "fireextinguisher", rods "reactorfuel",
@@ -94,12 +98,12 @@ namespace CrewWorkPriorities
             if (target.Variant.Length > 0) { return item.Prefab.Identifier == target.Variant; }
             return target.Kind switch
             {
-                StockKind.Suits => item.HasTag("deepdiving".ToIdentifier()) && item.GetComponent<Wearable>() != null,
+                StockKind.Suits => item.HasTag(suitTag) && item.GetComponent<Wearable>() != null,
                 StockKind.O2Tanks => item.HasTag(Tags.OxygenSource),
-                StockKind.WeldFuel => item.HasTag("weldingfuel".ToIdentifier()),
-                StockKind.Extinguish => item.HasTag("fireextinguisher".ToIdentifier()),
-                StockKind.FuelRods => item.HasTag("reactorfuel".ToIdentifier()),
-                StockKind.Cells => item.HasTag("mobilebattery".ToIdentifier()),
+                StockKind.WeldFuel => item.HasTag(weldTag),
+                StockKind.Extinguish => item.HasTag(foamTag),
+                StockKind.FuelRods => item.HasTag(rodTag),
+                StockKind.Cells => item.HasTag(cellTag),
                 _ => false,
             };
         }

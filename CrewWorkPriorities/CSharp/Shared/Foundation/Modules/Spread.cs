@@ -11,9 +11,11 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The spread jobs (2.22.4 §3.6): big scans (ItemScan, the departure check, the readiness list, the medical report, the
-    /// empties survey) as stepped enumerators, one MoveNext slice at a time, each with its own ms budget per frame, run by the
-    /// frame driver only in the headroom under the frame cap, in turn (the job that waited longest first). A job only reads:
-    /// what it found is applied by its owner at its next safe point (a module beat, a phase).
+    /// empties survey; 2.26.0 the storage's gathering look) as stepped enumerators, one MoveNext slice at a time, each with
+    /// its own ms budget per frame, run by the frame driver only in the headroom under the frame cap, in turn (the job that
+    /// waited longest first). A job only reads the game: what it found is applied by its owner at its next safe point (a
+    /// module beat, a phase), or not at all when the pass is dropped. One exception: the gathering look may choose a kind's
+    /// main cabinet (a tag on it, as every put-away does), and that stays when the pass is dropped.
     /// </summary>
     internal static class Spread
     {

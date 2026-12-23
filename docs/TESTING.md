@@ -1043,7 +1043,7 @@ These mistakes have led to wrong conclusions before:
   `cwp_status`), flood a station room with someone inside (station suits for the people there, the sub's suits stay for
   the sub), let a bot swim back with the station's hatch nearer, and craft with every sub fabricator busy (the batch in the
   station's, taken out after about 10 s, `[CWP 製造] … 取出`).
-- **Review fixes at home** (2.20.6; `HomeReviewChecks` in `cwp:selftest`, 19 checks; no scenario of its own): over the
+- **Review fixes at home** (2.20.6; `HomeReviewChecks` in `cwp:selftest`, 18 checks; no scenario of its own): over the
   station's cap the first to come keep their jobs and only the last puts it down (`StationGate` with the workers counted
   ahead of an incumbent, `StartedBefore`), the sub watch only asked of a bot leaving the sub (`MayStaff`: one in the
   station or already on a station job isn't stopped by it), which open sub repairs hold the station's (`SubWorkHolds`:
@@ -1053,10 +1053,9 @@ These mistakes have led to wrong conclusions before:
   sub can spare (`Ownership.CarryBackNeedsSpare`: not for a bot in the station walking a sub thing home or putting away
   what it carries), what spares may be taken from (`Storage.SpareHolder`: never a machine they feed such as the station's
   oxygen dispenser, nor someone's gear), the dwellers' things (`GuardRefuses` lets dwellers store their own; what a
-  dweller carries belongs where the dweller is), the reveal to vanilla's loading across the dock (`CrossesHome`), what of a
-  station fabricator's output is the crew's (`Fabrication.CrewMade`), where turrets never aim (`Gunnery.Sheltered`: our
-  subs and our own docked station only; another outpost as in 2.20.5), and the fire team by the side that can fetch an
-  extinguisher (`BotScore`). All pure, with or without the DLC; they also ran once outside the game against the built DLL
+  dweller carries belongs where the dweller is), what of a station fabricator's output is the crew's
+  (`Fabrication.CrewMade`), where turrets never aim (`Gunnery.Sheltered`: our subs and our own docked station only;
+  another outpost as in 2.20.5), and the fire team by the side that can fetch an extinguisher (`BotScore`). All pure, with or without the DLC; they also ran once outside the game against the built DLL
   (62 assertions, all passing). Nothing of it ran in the game: put more bots on station work than `stationhands` allows
   and see only the last one stop; let a player choke in a station without masks while the sub has them (a bot from the
   sub's side brings one, no 2-minute wait); undock leaving a player in the station and let them collapse there (air help

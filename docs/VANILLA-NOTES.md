@@ -69,6 +69,10 @@ flowchart TD
   that allow several (such as `GetItem`), it removes the first one if `IsDuplicate` says it's the same, which by default
   only compares their option. So a second trip usually replaces the first. Always use `Executor.Trips` (2.22.7; `Managed`
   before): with `<BoardFixes jobswave2>` it refuses a trip that would silently drop another job's live objective (Ref R78).
+- **Loading and cleaning up need no report:** `AIObjectiveLoop.RequireReports` is false in `AIObjectiveLoadItems`,
+  `AIObjectiveCleanupItems`, `AIObjectiveChargeBatteries`, `AIObjectivePumpWater` and `AIObjectiveGardening`, and only
+  `FindTargets` and `AddTarget` ever read `ReportedTargets` (IL of 1.15.41, server and client). What is put on that list, or
+  left out of it, changes nothing for them; a target is refused in their `IsValidTarget`.
 - **`AIObjectiveGoTo` clears `SelectedSecondaryItem` every frame** (unless it's a ladder), but not `SelectedCharacter`:
   a bot can walk anywhere while still dragging someone.
 - **A parent waits for its sub-objective:** a non-concurrent objective with a sub-objective runs only that one; its own

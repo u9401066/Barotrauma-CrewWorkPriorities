@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
         private const double Settle = 3.0;
 
         private static readonly List<Stretch> stretches = new List<Stretch>();
-        private static readonly Dictionary<(WayPoint, WayPoint), float> costs = new Dictionary<(WayPoint, WayPoint), float>();
+        private static readonly Dictionary<EntityPair, float> costs = new Dictionary<EntityPair, float>();
         private static bool resolved, dirty;
         /// <summary>2.25.0: this round's book holds what the file had. Never written back without it.</summary>
         private static bool read;

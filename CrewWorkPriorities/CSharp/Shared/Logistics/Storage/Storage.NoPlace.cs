@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
                 any++;
                 if (!Takes(box, item, zone)) { continue; }
                 fit++;
-                if (box != here && !box.Container.Inventory.CanBePut(item)) { continue; }
+                if (box != here && !HasRoom(box.Container, item)) { continue; }
                 var hull = box.Item.CurrentHull;
                 if (hull == null || hull.FireSources.Count > 0 || FireSafety.InDanger(box.Item.WorldPosition, FireSafety.Settings.Standoff, hull) ||
                     Hazards.KeepsOut(bot, box.Item.WorldPosition, hull)) { fire++; }

@@ -49,6 +49,7 @@ namespace CrewWorkPriorities
             if (character.Inventory is not CharacterInventory inv || !HasFreeSlot(inv) || DivingGear.OrderKeepsGear(manager)) { return false; }
             nextScan = now + (current == null || current is AIObjectiveIdle ? Settings.IdleScan : ScanInterval);
             EnsureMap(now);
+            if (wave2 && Settings.Homes && Spread.Active) { return LookForBoard(character, now); }
             var job = FindMisplaced(character, now);
             lastFound = job == null ? 0 : 1;
             if (job == null) { return false; }
@@ -319,7 +320,7 @@ namespace CrewWorkPriorities
         {
             // Topping up spent tanks and cells comes first: the next one to grab one gets a full one.
             if (FindRefill(character, now) is Move refill) { return refill; }
-            if (Settings.Homes) { return Settings.Gather ? FindGather(character, now) : null; }
+            if (Settings.Homes) { return Settings.Gather ? FindGather(character) : null; }
             Move best = null;
             float bestDistance = float.MaxValue;
             var place = HomeScope.PlaceOf(character.Submarine);

@@ -193,12 +193,15 @@ namespace CrewWorkPriorities
                 bool inside = box == here;
                 // How many of this item the cabinet holds with the item's stack counted where it is (or pretended to be).
                 bool reallyIn = item.Container == box.Item;
-                int count = box.Container.Inventory.AllItems.Count(i => i.Prefab == item.Prefab);
+                int count = CountIn(box.Container.Inventory, item.Prefab, out int empty);
+                // 2.26.0: full, and nothing of the kind in it: nothing can go in (two kinds never share a slot), whatever its rules.
+                if (!inside && count == 0 && empty < 0) { continue; }
+                if (!TakesKind(box.Container, item)) { continue; }
                 int same = inside == reallyIn ? count : inside ? count + StackOf(item) : Math.Max(0, count - StackOf(item));
                 // The cabinet's own rules first (cheap), then where it is (fire, radiation, the ownership boundary, access).
-                int label = box.Mobile ? -1 : LabelClass(box, item, bot, zone, inside);
+                int label = box.Mobile ? -1 : LabelClass(box, item, bot, zone, inside, empty);
                 // A crate takes only what it already holds, as the last overflow.
-                bool crate = box.Mobile && same > 0 && (inside || box.Container.Inventory.CanBePut(item)) && box.Container.ShouldBeContained(item, out _);
+                bool crate = box.Mobile && same > 0 && (inside || Fits(box.Container.Inventory, item, empty)) && box.Container.ShouldBeContained(item, out _);
                 // 2.22.7 (12-18, S7-7, <HomeFixes cleanupcrates>): never a crate vanilla's cleanup empties (allowcleanup).
                 if (crate && !inside && Fixes.CleanupCrates.On && box.Item.HasTag(Tags.AllowCleanup)) { crate = false; }
                 if (label < 0 && !crate) { continue; }
@@ -215,7 +218,7 @@ namespace CrewWorkPriorities
                     : box.Zone == Zone.None || Fallback(zone, box.Zone) ? 4
                     : 5;
                 int tier = set == Assigned.ForOthers ? SetForOthers : box == plan.Main || set == Assigned.ForThis ? 0 : label >= 2 && mainLabel < 2 ? 1 : natural;
-                result.Add(new Candidate { Box = box, Tier = tier, Natural = natural, Label = label, Same = same, Reach = Reach(box.Item, kind), Distance = Stretch(box), Legacy = LegacyScore(box, item, bot, inside, label) });
+                result.Add(new Candidate { Box = box, Tier = tier, Natural = natural, Label = label, Same = same, Reach = Reach(box.Item, kind), Distance = Stretch(box), Legacy = Settings.Homes ? 0f : LegacyScore(box, item, bot, inside, label) });
             }
             // The item's own label beats a main cabinet not labelled for it (a poison among the medicine goes to the toxin
             // cabinet, a suit to a suit locker): while such a cabinet takes it, the main one is just a cabinet of its zone.
@@ -236,13 +239,13 @@ namespace CrewWorkPriorities
         /// How the cabinet's labels take the item: 3 restricted to it, 2 its primary label, 1 secondary, no preference or a
         /// fallback locker, 0 it takes it although the labels don't list it (a general cabinet of no other zone's device),
         /// -1 it doesn't (no access, no room unless the item is already <paramref name="inside"/>, its rules refuse it).
+        /// <paramref name="empty"/>: a slot known to be empty (-1: none known).
         /// </summary>
-        private static int LabelClass(Box box, Item item, Character bot, Zone zone, bool inside)
+        private static int LabelClass(Box box, Item item, Character bot, Zone zone, bool inside, int empty = -1)
         {
             var c = box.Container;
-            if (c?.Inventory == null || !box.Item.HasAccess(bot)) { return -1; }
-            if (!inside && !c.Inventory.CanBePut(item)) { return -1; }
-            if (!c.ShouldBeContained(item, out bool restricted)) { return -1; }
+            if (c?.Inventory == null || (!inside && !Fits(c.Inventory, item, empty))) { return -1; }
+            if (!c.ShouldBeContained(item, out bool restricted) || !Look.Access(box.Item, bot)) { return -1; }
             if (restricted) { return 3; }
             if (item.IsContainerPreferred(c, out bool defined, out bool secondary)) { return defined && !secondary ? 2 : 1; }
             if (box.Item.HasTag(Tags.FallbackLocker)) { return 1; }

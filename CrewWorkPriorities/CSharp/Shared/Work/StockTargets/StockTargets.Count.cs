@@ -95,11 +95,12 @@ namespace CrewWorkPriorities
             return total == 0 ? "" : $"用完的燃料棒 {total}（放進拆解箱就會拆）";
         }
 
-        /// <summary>The target's have counted now through the index (the live check compares it with its own walk of every item).</summary>
+        /// <summary>The target's have counted now as the count does it (the live check compares it with its own walk of every item).</summary>
         internal static int HaveNow(StockTarget t)
         {
             var list = new List<Item>();
-            Candidates(t, list);
+            int index = ReferenceEquals(slotsFor, Settings.Targets) ? slotsFor.FindIndex(x => x.Key == t.Key && x.Also == t.Also) : -1;
+            if (index >= 0) { ItemsOf(index, t, list); } else { Candidates(t, list); }
             return list.Count(i => SpotOf(t, i) == Spot.SubStocked);
         }
 
@@ -146,12 +147,8 @@ namespace CrewWorkPriorities
         private static readonly List<Item> rodScratch = new List<Item>();
         /// <summary>The target <see cref="mayTarget"/> asks about (set right before each scan; the scan doesn't keep the test).</summary>
         private static StockTarget scanTarget;
-        /// <summary>The material <see cref="mayMaterial"/> asks about (set right before each scan).</summary>
-        private static Identifier scanMaterial;
         /// <summary>The prefab test of the target being scanned, made once (no delegate per scan).</summary>
         private static readonly Func<ItemPrefab, bool> mayTarget = p => PrefabMay(scanTarget, p);
-        /// <summary>The prefab test of the material being scanned, made once.</summary>
-        private static readonly Func<ItemPrefab, bool> mayMaterial = p => p.Identifier == scanMaterial;
 
         /// <summary>
         /// The items whose prefab can be the target's, into <paramref name="into"/> (cleared first): a superset tested item by
@@ -163,19 +160,11 @@ namespace CrewWorkPriorities
             ItemScan.Candidates(mayTarget, into);
         }
 
-        /// <summary>
-        /// The items of one material, into a new list. 2.22.7 review (ledger-3): ItemScan.Candidates is a superset (every item
-        /// with a tag of its own, such as a player's placing, comes with it), so each one is tested again by its identifier.
-        /// </summary>
+        /// <summary>The items of one material, into a new list.</summary>
         private static List<Item> MaterialsOf(Identifier id)
         {
             var list = new List<Item>();
-            scanMaterial = id;
-            ItemScan.Candidates(mayMaterial, list);
-            for (int i = list.Count - 1; i >= 0; i--)
-            {
-                if (list[i].Prefab?.Identifier != id) { list.RemoveAt(i); }
-            }
+            ItemScan.OfPrefab(id, list);
             return list;
         }
 
@@ -183,9 +172,11 @@ namespace CrewWorkPriorities
         /// The prefab can be one of the target's (by its tags and the catalog's roles; a named target by identifier or tag, or by
         /// one of its <see cref="StockTarget.Also"/> names: 2.22.10.2 K5, the table's filter slot).
         /// </summary>
-        internal static bool PrefabMay(StockTarget t, ItemPrefab p)
+        internal static bool PrefabMay(StockTarget t, ItemPrefab p) => p != null && !ItemBans.Banned(p) && KindMay(t, p);
+
+        /// <summary><see cref="PrefabMay"/> without the ban list: the part that stays the same all round.</summary>
+        private static bool KindMay(StockTarget t, ItemPrefab p)
         {
-            if (p == null || ItemBans.Banned(p)) { return false; }
             if (t.Variant.Length > 0)
             {
                 if (Named(p, t.Variant)) { return true; }
@@ -211,7 +202,16 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The prefab is <paramref name="name"/> by identifier or carries it as a tag.</summary>
-        private static bool Named(ItemPrefab p, string name) => name.Length > 0 && (p.Identifier == name || p.Tags.Contains(name.ToIdentifier()));
+        private static bool Named(ItemPrefab p, string name) => name.Length > 0 && (p.Identifier == name || p.Tags.Contains(IdOf(name)));
+
+        /// <summary>
+        /// The targets' names as identifiers, each made once (2.26.0: vanilla's ToIdentifier makes three objects and hashes the
+        /// word, and the count asked it for every prefab and item).
+        /// </summary>
+        private static readonly Dictionary<string, Identifier> ids = new Dictionary<string, Identifier>(StringComparer.Ordinal);
+
+        /// <summary>A target's name as an identifier.</summary>
+        private static Identifier IdOf(string name) => ids.TryGetValue(name, out var id) ? id : ids[name] = name.ToIdentifier();
 
         /// <summary>The fire extinguisher's tag (vanilla tools.xml).</summary>
         private static readonly Identifier ExtinguisherTag = "fireextinguisher".ToIdentifier();

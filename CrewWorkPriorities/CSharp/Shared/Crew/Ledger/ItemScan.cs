@@ -7,11 +7,13 @@
 // front buffer, a complete walk about 1 s old at most plus the pass (a pass longer than 2 s is counted stale; a front older
 // than 10 s is refreshed at once). Slicer off or driver not running: the 2.22.3 lazy walk (the first read in a new second
 // walks now), through the same buffers.
+// 2.26.0: the walk itself was one of CWP's two largest costs (ItemScan.Known.cs): what it works out about an item (its buckets,
+// a tag of its own) is kept until the item's tags or components change.
 using Barotrauma;
-using Barotrauma.Items.Components;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Numerics;
 
 namespace CrewWorkPriorities
 {
@@ -52,12 +54,18 @@ namespace CrewWorkPriorities
         /// <summary>One walk's results: the buckets, the prefab tables, and the list it walked (the self-check's direct count).</summary>
         private sealed class Buffer
         {
+            /// <summary>Which of the two buffers it is (0 or 1): a <see cref="PrefabFilter"/> keeps its answers per buffer.</summary>
+            public readonly int Index;
             /// <summary>One list per bucket.</summary>
             public readonly List<Item>[] Buckets = NewBuckets();
-            /// <summary>The items of each prefab.</summary>
-            public readonly Dictionary<Identifier, List<Item>> ByPrefab = new Dictionary<Identifier, List<Item>>();
+            /// <summary>The items of each prefab, and the same shelves in the order the round first saw them.</summary>
+            public readonly Dictionary<Identifier, Shelf> ByPrefab = new Dictionary<Identifier, Shelf>();
+            /// <summary>The shelves of <see cref="ByPrefab"/> in order; only added to within a round.</summary>
+            public readonly List<Shelf> Shelves = new List<Shelf>();
             /// <summary>Items with a tag their prefab doesn't have.</summary>
             public readonly List<Item> ExtraTagged = new List<Item>();
+            /// <summary>The tags those items have on their own (2.26.0).</summary>
+            public readonly HashSet<Identifier> OwnTags = new HashSet<Identifier>();
             /// <summary>The walk sorted by prefab (false with the snapshot switch off).</summary>
             public bool PrefabsBuilt;
             /// <summary>Game seconds the walk's copy of the item list was taken (NaN: none).</summary>
@@ -68,6 +76,23 @@ namespace CrewWorkPriorities
             public Item[] Source = Array.Empty<Item>();
             /// <summary>How many entries of <see cref="Source"/> are this walk's.</summary>
             public int Count;
+            /// <summary>The highest creation number among its items (2.26.0: a later one was made after the walk's copy).</summary>
+            public ulong Newest;
+
+            /// <summary>An empty buffer.</summary>
+            public Buffer(int index) { Index = index; }
+        }
+
+        /// <summary>One prefab's items as of a walk (emptied and filled again by each one).</summary>
+        internal sealed class Shelf
+        {
+            /// <summary>The prefab.</summary>
+            public readonly ItemPrefab Prefab;
+            /// <summary>Its items, in the item list's order.</summary>
+            public readonly List<Item> Items = new List<Item>();
+
+            /// <summary>The prefab's shelf, empty.</summary>
+            public Shelf(ItemPrefab prefab) { Prefab = prefab; }
         }
 
         /// <summary>The job's name (its time counts under the ledger's item snapshot).</summary>
@@ -80,9 +105,9 @@ namespace CrewWorkPriorities
         private const double FrontCeiling = 10.0;
 
         /// <summary>What readers see.</summary>
-        private static Buffer front = new Buffer();
+        private static Buffer front = new Buffer(0);
         /// <summary>What the next walk fills.</summary>
-        private static Buffer back = new Buffer();
+        private static Buffer back = new Buffer(1);
 
         /// <summary>A rescan is due after this many game seconds.</summary>
         private const double Interval = 1.0;
@@ -164,6 +189,7 @@ namespace CrewWorkPriorities
             b.Count = items.Count;
             b.At = now;
             b.Scanned = 0;
+            b.Newest = 0;
         }
 
         /// <summary>Sorts the copied items [from, to) of a walk into the buckets (and by prefab).</summary>
@@ -173,26 +199,10 @@ namespace CrewWorkPriorities
             {
                 var item = b.Source[n];
                 if (item == null || item.Removed) { continue; }
-                if (b.PrefabsBuilt) { AddPrefab(b, item); }
-                bool container = false, pickable = false;
-                foreach (var component in item.Components)
-                {
-                    switch (component)
-                    {
-                        case Pump: Add(b, ScanBucket.Pump, item); break;
-                        case OxygenGenerator: Add(b, ScanBucket.OxygenGenerator, item); break;
-                        case PowerContainer: Add(b, ScanBucket.PowerContainer, item); break;
-                        case Reactor: Add(b, ScanBucket.Reactor, item); break;
-                        case Steering: Add(b, ScanBucket.Steering, item); break;
-                        case PowerTransfer: Add(b, ScanBucket.PowerTransfer, item); break;
-                        case Door: Add(b, ScanBucket.Door, item); break;
-                        case Fabricator: Add(b, ScanBucket.Fabricator, item); break;
-                        case Deconstructor: Add(b, ScanBucket.Deconstructor, item); break;
-                        case ItemContainer: container = true; break;
-                        case Pickable: pickable = true; break;
-                    }
-                }
-                if (container && !pickable) { Add(b, ScanBucket.FixedContainer, item); }
+                if (item.CreationIndex > b.Newest) { b.Newest = item.CreationIndex; }
+                ref readonly var known = ref Look(item);
+                if (b.PrefabsBuilt) { AddPrefab(b, item, known.OwnTags); }
+                for (int left = known.Buckets; left != 0; left &= left - 1) { b.Buckets[BitOperations.TrailingZeroCount(left)].Add(item); }
             }
         }
 
@@ -202,13 +212,6 @@ namespace CrewWorkPriorities
             (front, back) = (back, front);
             tagged.Clear();
             Version++;
-        }
-
-        /// <summary>Adds an item to a bucket once (an item with two components of one bucket is listed once).</summary>
-        private static void Add(Buffer b, ScanBucket bucket, Item item)
-        {
-            var list = b.Buckets[(int)bucket];
-            if (list.Count == 0 || list[list.Count - 1] != item) { list.Add(item); }
         }
 
         /// <summary>
@@ -230,6 +233,7 @@ namespace CrewWorkPriorities
                 b.Count = 0;
                 Array.Clear(b.Source, 0, b.Source.Length);
             }
+            ResetKnown();
             ResetPrefabs();
         }
 

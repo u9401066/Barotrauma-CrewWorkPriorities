@@ -247,7 +247,6 @@ CHOOSERS = {
     'AmmoStock.Jobs.cs': ['ShelveEmpty', 'ShelfTakes'],
     'Armory.Returning.cs': ['ReturnWeapons'],
     'Extinguishers.cs': ['Start'],
-    'TaskSpawner.Targets.cs': ['RevealTargets'],
     'Fabrication.cs': ['Usable'],
     'MedicalCrafting.Salvage.cs': ['WhyKept'],
     'Ownership.cs': ['PutPrefix', 'Refuses'],

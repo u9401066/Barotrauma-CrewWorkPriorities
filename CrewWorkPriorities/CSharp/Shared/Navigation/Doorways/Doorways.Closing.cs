@@ -25,8 +25,9 @@ namespace CrewWorkPriorities
             public int Presses;
         }
 
-        private static readonly Dictionary<(Door, Character), int> sides = new Dictionary<(Door, Character), int>();
-        private static readonly Dictionary<(Door, Character), double> passed = new Dictionary<(Door, Character), double>();
+        // By the door's item and the bot.
+        private static readonly Dictionary<EntityPair, int> sides = new Dictionary<EntityPair, int>();
+        private static readonly Dictionary<EntityPair, double> passed = new Dictionary<EntityPair, double>();
         private static readonly Dictionary<Character, Passage> behind = new Dictionary<Character, Passage>();
         private static readonly Dictionary<Character, double> nextLook = new Dictionary<Character, double>();
         private static readonly List<Door> narrow = new List<Door>();
@@ -52,7 +53,7 @@ namespace CrewWorkPriorities
                 }
                 foreach (var door in narrow)
                 {
-                    var key = (door, bot);
+                    var key = new EntityPair(door.Item, bot);
                     Vector2 d = bot.WorldPosition - door.Item.WorldPosition;
                     if (Math.Abs(door.IsHorizontal ? d.Y : d.X) > PassAlong || Math.Abs(door.IsHorizontal ? d.X : d.Y) > AcrossHalf)
                     {

@@ -147,7 +147,7 @@ namespace CrewWorkPriorities
         private static bool Takes(Box box, Item item, Zone zone)
         {
             var c = box.Container;
-            if (c == null || !c.CanBeContained(item) || !c.ShouldBeContained(item, out _)) { return false; }
+            if (c == null || !TakesKind(c, item) || !c.CanBeContained(item) || !c.ShouldBeContained(item, out _)) { return false; }
             if (item.IsContainerPreferred(c, out bool defined, out _) || !defined || box.Item.HasTag(Tags.FallbackLocker)) { return true; }
             if (AssignedFor(box, KindOf(item.Prefab)) == Assigned.ForThis) { return true; }
             var (deviceZone, _) = DeviceZone(box.Item);

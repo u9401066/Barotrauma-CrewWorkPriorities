@@ -134,6 +134,7 @@ namespace CrewWorkPriorities
             mapJoined = false;
             mapUntil = double.NegativeInfinity;
             nextScan = 0;
+            gathering = null;
             moves.Clear();
             zoned = moved = failedMoves = refills = gathered = 0;
             itemKinds.Clear();

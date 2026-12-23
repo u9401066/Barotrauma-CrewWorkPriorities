@@ -121,7 +121,7 @@ flowchart TD
     P6 -.->|"any phase over budget 3 s running"| OB["「相位…超過預算」 (I8); only phase 7 is deferred<br/>to every 5th second, its core still runs"]
     P6 -.->|"an invariant broken"| IV["Problem line, once per text per round"]
     MT -.->|"a feature's hook throws"| EX["Caught per feature, the others go on;<br/>cwp_status counts it, the first 3 printed in full"]
-    P7 -.->|"spread jobs between phases"| SJ["Item walk, empties, departure, medical look:<br/>never past framecap; a pass half done for > 0.5 s<br/>is dropped as stale"]
+    P7 -.->|"spread jobs between phases"| SJ["Item walk, empties, departure, medical look, gathering look:<br/>never past framecap; a pass half done for > 0.5 s<br/>is dropped as stale"]
 ```
 
 ```text
@@ -146,8 +146,8 @@ LuaCs think (once per server tick, 2.22.4) → FrameDriver.Frame: one phase per 
  5 工作板：名冊  WorkBoard.ComputeRoster (steps 1-5 below), BotStates.Tick (L3, stricter only)
  6 工作板：求解  WorkBoard.ComputeSolve (steps 6-9), Actuator.Watch
  7 結果監看      Outcomes.Slice: crew, clocks, losses and close combat every second, one other monitor in rotation (deferrable)
- spread jobs     the item walk, the empties survey, the departure check, the medical look: a step at a time, never
-                 past the frame cap (the medical look one affliction a step since 2.22.6: A28 closed)
+ spread jobs     the item walk, the empties survey, the departure check, the medical look, the storage's gathering look (2.26.0): a
+                 step at a time, never past the frame cap (the medical look one affliction a step since 2.22.6: A28 closed)
 Slicer off (or the driver not running): the 2.22.3 lazy chain, WorldState.Refresh (once a second, on the first request)
  → Refreshed: DamageControl, SealGuard, FireFighting, Dispatch, DomainHost.Tick, IncidentBook.Tick, ShipMode.Tick, then
  WorkBoard.Compute (with BotStates.Tick), then Outcomes.Tick. Inside WorkBoard.Compute either way:
@@ -398,7 +398,10 @@ place; it moves no existing decision.
   takes a need as work yet (2.22.2 and later); 2.22.0's behaviour changes still act through the existing paths.
 - **`ItemScan`** walks `Item.ItemList` at most once a second into buckets (pumps, oxygen generators, power containers,
   reactors, helms, junction boxes, doors), so a new per-second reader doesn't add a walk; the live check compares every
-  bucket with a direct count.
+  bucket with a direct count. 2.26.0: what the walk works out about an item (its buckets, whether it has a tag of its own) is
+  kept until the item's `TagsVersion` or its number of components changes, and a question about prefabs that is asked again and
+  again (a stock target, a loadout entry, a tag) is an `ItemScan.PrefabFilter`: each prefab is asked once a round, and a scan
+  reads only the prefabs that passed. Both are exact; only the ban list is asked at every scan.
 - **Device writes go through `Actuate`.** `Actuate.May(item)` is false while a human player used the device within
   `PlayerTouch.Window` (10 s); every write CWP makes to a device (the ascend, HelmWatch's hold) is recorded with
   `Actuate.Wrote` (who, why, whether it was said first) for the I5 monitor.
@@ -802,7 +805,9 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
 - **The frame driver (`<RuntimeFixes framecap slicedms phasebudget patchclock>`; `slicer` retired in 2.22.9, always on).** See "While playing". A phase
   over budget three seconds running is deferred to every 5th second (only phase 7 may be; its every-second core still
   runs). Spread jobs: a pass left half done for more than 0.5 s (the slicer or the driver went off) is dropped and counted
-  stale, never finished with old reads.
+  stale, never finished with old reads. A job only reads the game; its owner applies what it found. One exception (2.26.0):
+  the storage's gathering look may choose a kind's main cabinet (`Storage.PlanFor` tags it, as at every put-away), which
+  stays when the pass is dropped.
 - **Old damage paths.** P0 (2.17.1's base-first order and its `Dispatch.enabled` switch, out of the retire table since 2.22.10, D-10.23) was deleted in 2.22.4 (D1): all three of
   the user's round logs (p1217, p1217b, p1217c) print 94 / 125 / 139 「[CWP 損管] 指派：」 lines, which only the
   `Dispatch.enabled=true` branch prints, and no settings override existed, so P0 never ran. P1 (`<ActuatorFixes damage>` off:

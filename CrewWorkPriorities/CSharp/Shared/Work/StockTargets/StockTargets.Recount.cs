@@ -22,6 +22,8 @@ namespace CrewWorkPriorities
             public readonly Row[] Rows = { new Row(), new Row(), new Row() };
             /// <summary>The ledger's row the next ledger count fills (0 or 1).</summary>
             public int Turn;
+            /// <summary>The target's prefabs (made once: a target of the same list keeps its question).</summary>
+            public ItemScan.PrefabFilter Prefabs;
         }
 
         /// <summary>The pool, by the target's index in <see cref="slotsFor"/>.</summary>
@@ -67,11 +69,29 @@ namespace CrewWorkPriorities
             for (int i = 0; i < stationScratch.Count; i++) { into.Add(Given(stationScratch[i], into)); }
         }
 
+        /// <summary>
+        /// The items the count looks at for the target at <paramref name="index"/>, into <paramref name="into"/> (cleared first): those
+        /// of its prefabs. 2.26.0: without the other items with a tag of their own, which <see cref="Candidates"/> adds: Usable,
+        /// Spent and PartlyFull all ask <see cref="PrefabMay"/> of the item's prefab first, so none of them ever counted.
+        /// </summary>
+        private static void ItemsOf(int index, StockTarget t, List<Item> into)
+        {
+            var s = SlotsAt(index);
+            s.Prefabs ??= new ItemScan.PrefabFilter(p => KindMay(t, p), noBanned: true);
+            ItemScan.OfPrefabs(s.Prefabs, into);
+        }
+
+        /// <summary>The pool's place for the target at <paramref name="index"/>.</summary>
+        private static RowSlots SlotsAt(int index)
+        {
+            while (slots.Count <= index) { slots.Add(new RowSlots()); }
+            return slots[index];
+        }
+
         /// <summary>A pooled row for the target at <paramref name="index"/>, emptied (the ledger's next in turn, or the docked view's).</summary>
         private static Row PooledRow(int index, StockTarget t, bool own)
         {
-            while (slots.Count <= index) { slots.Add(new RowSlots()); }
-            var s = slots[index];
+            var s = SlotsAt(index);
             Row row;
             if (own) { row = s.Rows[2]; }
             else
@@ -126,7 +146,7 @@ namespace CrewWorkPriorities
         {
             var row = PooledRow(index, t, own);
             int have = 0;
-            Candidates(t, countScratch);
+            ItemsOf(index, t, countScratch);
             for (int i = 0; i < countScratch.Count; i++)
             {
                 var item = countScratch[i];

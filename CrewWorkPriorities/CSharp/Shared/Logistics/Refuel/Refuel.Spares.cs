@@ -39,15 +39,32 @@ namespace CrewWorkPriorities
             sparesAt = now;
             spares.Clear();
             if (machines.Count == 0) { return; }
+            if (!fitsSomeOf.SetEquals(machines.Select(m => m.Item.Prefab)))
+            {
+                fitsSome.Clear();
+                fitsSomeOf.Clear();
+                fitsSomeOf.UnionWith(machines.Select(m => m.Item.Prefab));
+            }
             foreach (var item in Item.ItemList)
             {
-                if (item.Removed || !machines.Any(m => Fits(m, item.Prefab))) { continue; }
+                if (item.Removed || !FitsSome(item.Prefab)) { continue; }
                 if (item.Illegitimate || item.GetRootInventoryOwner() is Character || !HomeScope.IsLifeHome(item.Submarine)) { continue; }
                 if (!Storage.HoldsSpares(item.Container)) { continue; }
                 var origin = HomeScope.Origin(item, quiet: true);
                 spares.Add(new Spare { Item = item, Place = origin == HomePlace.Away ? HomeScope.PlaceOf(item.Submarine) : origin });
             }
         }
+
+        /// <summary>
+        /// Per item kind: does it fit one of the listed machines, whose kinds are in <see cref="fitsSomeOf"/> (2.26.0: every item in
+        /// the world was asked for every machine, in a benchmark 2.9 ms a call; the answer changes only with the machines' kinds).
+        /// </summary>
+        private static readonly Dictionary<ItemPrefab, bool> fitsSome = new Dictionary<ItemPrefab, bool>();
+        private static readonly HashSet<ItemPrefab> fitsSomeOf = new HashSet<ItemPrefab>();
+
+        /// <summary>This kind of item fits one of the listed machines.</summary>
+        private static bool FitsSome(ItemPrefab prefab) =>
+            fitsSome.TryGetValue(prefab, out bool fits) ? fits : fitsSome[prefab] = machines.Any(m => Fits(m, prefab));
 
         /// <summary>
         /// The best spare for this machine (<paramref name="bot"/>: one it may take; null: any, to know whether there is one):
