@@ -26,6 +26,8 @@ namespace CrewWorkPriorities
         /// <summary>Hostiles aboard, hostiles near the sub with a turret in use, or crew outside seeing hostiles.</summary>
         public static bool InCombat { get => Mine.InCombat; private set => Mine.InCombat = value; }
         public static bool Docked { get => Mine.Docked; private set => Mine.Docked = value; }
+        /// <summary>The crew's main sub (null: none, in an editor or a mission without one).</summary>
+        private static Submarine MainSub => Submarine.MainSub;
         /// <summary>When this round started (when the crew got its new state).</summary>
         public static double RoundStart => Mine.RoundStart;
 
@@ -94,7 +96,7 @@ namespace CrewWorkPriorities
         private static void Compute()
         {
 
-            var mainSub = Submarine.MainSub;
+            var mainSub = MainSub;
             Docked = mainSub != null && mainSub.DockedTo.Any();
             if (Docked) { undockedSince = double.PositiveInfinity; }
             else if (double.IsNaN(undockedSince) || double.IsPositiveInfinity(undockedSince)) { undockedSince = GameClock.Now; }
@@ -211,7 +213,7 @@ namespace CrewWorkPriorities
         public static bool IsAvailable(Character c)
         {
             if (!IsAble(c)) { return false; }
-            var mainSub = Submarine.MainSub;
+            var mainSub = MainSub;
             if (c.Submarine == null || mainSub == null) { return true; }
             return c.Submarine == mainSub || c.Submarine.IsConnectedTo(mainSub);
         }

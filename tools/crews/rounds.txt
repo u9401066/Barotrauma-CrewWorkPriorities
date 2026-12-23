@@ -8,8 +8,9 @@
 # while that happened is gone with the old object, so what must survive it is session.
 # Which fields 2.25.2 never set back, and why nothing of the last round was read in them, is written in this file's version of 49da4266
 # (its "round" lines). Two were read after all, for a moment: WorldState's docked, outpost, cover and caregivers and DamageControl's power and counts,
-# until the first second of the new round had worked them out (now the first values, as in the first round after the load); and the
-# RESULT line of a round too short for a check gave the last round's number of failed checks (now 0).
+# until the first second of the new round had worked them out (now docked and outpost ask the ship, no gap in the cover is filled before the first
+# look, and the others have their first values); and the RESULT line of a round too short for a check gave the last round's number of
+# failed checks (now 0).
 
 # ---- meant to outlive a round ----
 

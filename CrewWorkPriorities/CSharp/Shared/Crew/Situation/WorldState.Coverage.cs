@@ -11,6 +11,9 @@ namespace CrewWorkPriorities
         private static HashSet<Identifier> coveredSome => Mine.coveredSome;
         private static HashSet<string> coveredKeys => Mine.coveredKeys;
 
+        /// <summary>The crew was looked at this round: every look notes since when the sub is undocked.</summary>
+        private static bool Looked => !double.IsNaN(undockedSince);
+
         private static void Cover(Identifier order, Identifier option)
         {
             if (order.IsEmpty) { return; }
@@ -23,8 +26,13 @@ namespace CrewWorkPriorities
         private static readonly Identifier RepairMechanical = "repairmechanical".ToIdentifier();
         private static readonly Identifier RepairElectrical = "repairelectrical".ToIdentifier();
 
+        /// <summary>
+        /// Some available bot has this work. Before the round's first look nobody is known to be missing, so no gap is filled: the extra
+        /// objectives would stay with the bots that re-rank in that eighth of a second, for the whole round and with nothing to do.
+        /// </summary>
         public static bool IsCovered(TaskEntry entry)
         {
+            if (!Looked) { return true; }
             if (coveredAll.Contains(entry.Order)) { return true; }
             // A mechanic plus an engineer together cover "repair everything".
             if (entry.Order == RepairSystems && coveredAll.Contains(RepairMechanical) && coveredAll.Contains(RepairElectrical)) { return true; }
