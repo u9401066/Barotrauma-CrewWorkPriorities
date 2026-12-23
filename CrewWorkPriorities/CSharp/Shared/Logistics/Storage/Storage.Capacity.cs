@@ -77,10 +77,10 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (c.Removed || c.IsDead || !Config.IsManagedBot(c)) { continue; }
-                anyone = true;
+                anyone |= HomeScope.IsHome(c.Submarine);
                 if (Opens(c, item) && !Hazards.KeepsOut(c, item.WorldPosition, hull)) { return true; }
             }
-            // No bot to ask: counted as it stands.
+            // No bot at home to ask: counted as it stands.
             return !anyone;
         }
 
