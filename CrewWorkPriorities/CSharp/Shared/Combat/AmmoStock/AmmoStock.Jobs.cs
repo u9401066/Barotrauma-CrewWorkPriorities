@@ -97,8 +97,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// A box we made (or someone left) in a fabricator's output: to where storage puts it (<see cref="Storage.HomeFor"/>,
         /// 2.20.7: the turret ammo's main cabinet or shelf, the one answer every put-away path asks). 2.26.0 (play 12-23): with no
-        /// place for it, it stays in the machine until there is one (it lay on the floor for four minutes, and the job said "done");
-        /// only a full output is emptied all the same, or the machine would make nothing more.
+        /// place for it, it stays in the machine until there is one (it lay on the floor for four minutes, and the job said "done"). The
+        /// output has one slot: when a job wants the machine meanwhile, Fabrication's clearing takes the box out (Fabrication.Want).
         /// </summary>
         private static bool CollectMade(Submarine mainSub, double now)
         {
@@ -113,8 +113,12 @@ namespace CrewWorkPriorities
                     var bot = PickBot(mainSub, item);
                     if (bot == null) { return false; }
                     var home = Storage.HomeFor(item, bot);
-                    if (home == null && !output.IsFull()) { continue; }
-                    string where = home != null ? $"{home.Item.Name} @ {Storage.HullName(home.Item.CurrentHull)}" : "彈藥架（原版找）";
+                    if (home == null)
+                    {
+                        if (waiting.Add(item)) { Log($"[CWP 彈藥庫存] {item.Name} 先留在{fab.Item.Name}裡（{Storage.HomeReason(item)}）", Color.LightBlue); }
+                        continue;
+                    }
+                    string where = $"{home.Item.Name} @ {Storage.HullName(home.Item.CurrentHull)}";
                     Start(bot, new AIObjectiveStockMove(bot, ManagerOf(bot), item, home), $"從{fab.Item.Name}取出 {item.Name} 收進 {where}", item, now,
                         say: $"把{fab.Item.Name}做好的{item.Name}收好。");
                     if (!probing) { job.Feeds = true; }
@@ -123,6 +127,9 @@ namespace CrewWorkPriorities
             }
             return false;
         }
+
+        /// <summary>The made boxes that wait in their machine for a place, as told in the log (once each).</summary>
+        private static HashSet<Item> waiting => Mine.waiting;
 
         /// <summary>
         /// The kind furthest below its reserve gets a box: the recycle recipe (an empty box) first, a new box from
