@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     {
         /// <summary>The state line at most this often (s), and at least this often while under fire.</summary>
         private const double StateGap = 4.0, StateAgain = 15.0;
-        /// <summary>A forecast that loses the ship must hold this long before it is called out.</summary>
+        /// <summary>A forecast that loses the ship, or an attacker none of our guns reaches, must hold this long before it is called out.</summary>
         private const double LosingHold = 6.0;
         /// <summary>The players are told the way out at most this often (s).</summary>
         private const float AdviceGap = 60f;
@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
         private static ref double secondsEmpty => ref Mine.secondsEmpty;
         private static ref double stateAt => ref Mine.stateAt;
         private static ref double losingSince => ref Mine.losingSince;
+        /// <summary>Since when an attacker we see has been out of every gun's reach while it hits us (NaN: it isn't).</summary>
+        private static ref double stuckSince => ref Mine.stuckSince;
         private static ref double wayOutAt => ref Mine.wayOutAt;
         private static ref int mendedFrom => ref Mine.mendedFrom;
         private static ref bool wayOutNamed => ref Mine.wayOutNamed;
@@ -57,7 +59,7 @@ namespace CrewWorkPriorities
         private static void EndFire()
         {
             mendedUnderFire += Math.Max(0, DamageControl.HolesMended - mendedFrom);
-            losingSince = double.NaN;
+            losingSince = stuckSince = double.NaN;
             stateKey = "";
             if (Fixes.FightBack.On) { CrewWorkPriorities.Log.Key(LogArea.Combat, $"[CWP 攻防] {FireHold:0} 秒沒再挨打 → 回到平常的分配（砲位、損管各照原本的規則）", Color.LightGreen); }
         }
@@ -76,13 +78,17 @@ namespace CrewWorkPriorities
             {
                 stateAt = now;
                 stateKey = key;
-                CrewWorkPriorities.Log.Key(LogArea.Combat, $"[CWP 攻防] 砲 {manned}{FixedWords()}（送彈 {runners}）、補洞 {menders}" +
-                    $"｜船殼每秒掉 {DamageControl.BrokenRate:0}、補 {DamageControl.MendedRate:0}（{WaterWords()}）｜{AttackerWords(now)}｜預估 {ForecastWords()}", Color.LightBlue);
+                CrewWorkPriorities.Log.Key(LogArea.Combat, $"[CWP 攻防] 砲 {manned}{FixedWords()}（送彈 {runners}）、其餘人手 {menders}" +
+                    $"｜每秒新破的進水量 {DamageControl.BrokenRate:0}、補掉 {DamageControl.MendedRate:0}（30 秒平均）；{WaterWords()}｜{AttackerWords(now)}｜預估 {ForecastWords()}", Color.LightBlue);
             }
             // Docked, nobody can take her anywhere.
             if (WorldState.Docked) { return; }
-            bool stuck = !losing && facts.GunsReach + facts.GunsFixed == 0 && facts.Attacker != FightAttacker.Silent && DamageControl.BrokenRate > 0f;
-            if ((losing && now - losingSince >= LosingHold) || stuck) { WayOut(mainSub, losing, now); }
+            // B6 (2.26.0): only for an attacker somebody sees, and once it lasts. On 12-23 the call came in the first second of a
+            // fight the guns won 1.5 s later, and its direction from another creature; an attacker nobody sees has the knock line.
+            bool stuck = !losing && facts.GunsReach + facts.GunsFixed == 0 && facts.Attacker == FightAttacker.Known && DamageControl.BrokenRate > 0f;
+            if (!stuck) { stuckSince = double.NaN; }
+            else if (double.IsNaN(stuckSince)) { stuckSince = now; }
+            if ((losing && now - losingSince >= LosingHold) || (stuck && now - stuckSince >= LosingHold)) { WayOut(mainSub, losing, now); }
         }
 
         /// <summary>Who holds the guns the balance doesn't move: "（玩家 1、有命令的 1）".</summary>
@@ -180,7 +186,7 @@ namespace CrewWorkPriorities
             if (Speech.Say(speaker, Talk.Alert, Topic.Damage, text, "cwpfightout", AdviceGap, crew: true))
             {
                 (wayOutAt, wayOutNamed) = (now, outside.Length > 0);
-                string cause = losing ? $"預估船先撐不住（{ForecastWords()}，每秒掉 {DamageControl.BrokenRate:0}、補 {DamageControl.MendedRate:0}）" : WhyWords(now);
+                string cause = losing ? $"預估船先撐不住（{ForecastWords()}，每秒新破的進水量 {DamageControl.BrokenRate:0}、補掉 {DamageControl.MendedRate:0}）" : WhyWords(now);
                 CrewWorkPriorities.Log.Key(LogArea.Combat, $"[CWP 攻防] {cause} → 已告訴玩家往{Bearing(to)}方開{(steers ? "，沒人開船，自動駕駛先往那邊移" : "")}{(outside.Length > 0 ? "，並提醒還有人在船外" : "")}", Color.Red);
             }
         }

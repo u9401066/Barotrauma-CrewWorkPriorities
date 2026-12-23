@@ -102,7 +102,10 @@ namespace CrewWorkPriorities
             float dt = double.IsNaN(balanceAt) ? 0f : (float)Math.Clamp(now - balanceAt, 0.0, 5.0);
             balanceAt = now;
             WatchMonsters(mainSub, now);
-            bool fire = now - lastIncoming < FireHold || (now - DamageControl.LastBroken < FireHold && (now - monsterAt < MonsterHold || TurretsAble(now) > 0));
+            // B7 (2.26.0): an attacker the crew tracks is needed to begin, not to go on: on 12-23 the crew stood down 6 s after the
+            // last hit, because nobody saw the crawler that was in the boat 4 s later.
+            bool broken = now - DamageControl.LastBroken < FireHold;
+            bool fire = now - lastIncoming < FireHold || (broken && (underFire || now - monsterAt < MonsterHold || TurretsAble(now) > 0));
             if (fire != underFire)
             {
                 underFire = fire;
@@ -113,6 +116,8 @@ namespace CrewWorkPriorities
                 foreach (int key in enemyTurrets.Keys.ToList()) { var v = enemyTurrets[key]; enemyTurrets[key] = (v.Now, v.Now, v.At); }
                 if (!fire) { EndFire(); }
             }
+            // B6 (2.26.0): what a gun had in reach just before the first hit counts too, else a fight begins with "no gun of ours reaches it".
+            foreach (var g in guns) { if (g.Threat >= MinThreat) { reachedAt[g.Item] = now; } }
             if (!underFire) { return; }
             // Only a gun that could shoot has spent its seconds: an empty or powerless one says nothing about what our fire does.
             int manned = guns.Count(g => (g.Busy || Seated(g) != null) && ReachesNow(g, now) && Shoots(g));

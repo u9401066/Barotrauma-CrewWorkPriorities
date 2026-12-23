@@ -59,7 +59,6 @@ namespace CrewWorkPriorities
                 contacts.Remove(gone);
                 reported.Remove(gone);
             }
-            Callout(mainSub, now);
         }
 
         private static (Character by, string how) Spotter(Character enemy, List<(Character who, Sonar sonar)> sonars,
@@ -99,29 +98,49 @@ namespace CrewWorkPriorities
             return (null, null);
         }
 
-        /// <summary>The sonar operator calls out new contacts: a bot on the radio; a player's are called to the other players at the guns (2.25.2: Partners), the bots know them anyway.</summary>
-        private static void Callout(Submarine mainSub, double now)
+        /// <summary>
+        /// The sonar operator calls out new contacts: a bot on the radio; a player's are called to the other players at the guns (2.25.2:
+        /// Partners), the bots know them anyway. B8 (2.26.0): one sighting is one call. What a battle call has named isn't
+        /// called again, the bots' new contacts are one line by whoever sees the nearest (two of them spoke in one instant), and while
+        /// the battle stations (<paramref name="stations"/>) have still to say where the enemy is, nobody speaks before them.
+        /// </summary>
+        private static void Callout(Submarine mainSub, bool stations, double now)
         {
-            foreach (var group in contacts.Where(kv => kv.Value.Caller != null).GroupBy(kv => kv.Value.Caller).ToList())
+            foreach (var pair in contacts) { if (pair.Value.Caller != null && reported.Contains(pair.Key)) { pair.Value.Caller = null; } }
+            var pending = contacts.Where(kv => kv.Value.Caller != null).OrderBy(kv => Vector2.DistanceSquared(kv.Key.WorldPosition, mainSub.WorldPosition)).ToList();
+            foreach (var group in pending.Where(kv => !kv.Value.Caller.IsBot).GroupBy(kv => kv.Value.Caller)) { Call(group.ToList()); }
+            if (stations && Settings.Callouts && !stationsCalled) { return; }
+            // A bot's contact out of sight again, or in a fight too far away to matter, waits until it is back.
+            var ours = pending.Where(kv => kv.Value.Caller?.IsBot == true && Known(kv.Key, now) && (!stations || WorthNaming(kv.Key, mainSub, now))).ToList();
+            if (ours.Count > 0) { Call(ours); }
+
+            void Call(List<KeyValuePair<Character, Contact>> group)
             {
-                var caller = group.Key;
-                if (callouts.TryGetValue(caller, out double next) && now < next) { continue; }
+                var (nearest, seen) = (group[0].Key, group[0].Value);
+                var caller = seen.Caller;
+                if (callouts.TryGetValue(caller, out double next) && now < next) { return; }
                 callouts[caller] = now + CalloutInterval;
-                string via = group.Any(kv => kv.Value.CallVia == "聲納") ? "聲納" : "潛望鏡";
+                string via = seen.CallVia == "聲納" ? "聲納" : "潛望鏡";
                 foreach (var kv in group) { kv.Value.Caller = null; }
-                var list = group.Select(kv => kv.Key).OrderBy(e => Vector2.DistanceSquared(e.WorldPosition, mainSub.WorldPosition)).ToList();
-                string what = list.Count == 1 ? list[0].DisplayName : $"{list.Count} 個目標，最近的是 {list[0].DisplayName}";
-                string where = Where(list[0], mainSub);
+                string what = group.Count == 1 ? nearest.DisplayName : $"{group.Count} 個目標，最近的是 {nearest.DisplayName}";
+                string where = Where(nearest, mainSub);
                 Log($"[CWP] {via}：{caller.Name} 發現 {what}（{where}）", Color.LightBlue);
                 if (caller.IsBot && WorldState.IsAvailable(caller) &&
                     Speech.Say(caller, Talk.Alert, Topic.Contact, $"{via}發現{what}，在{where}！", "cwpsonar", 0f))
                 {
-                    foreach (var e in list) { reported.Add(e); }
-                    sideSaid[Side(list[0], mainSub)] = now;
+                    foreach (var kv in group) { reported.Add(kv.Key); }
+                    sideSaid[Side(nearest, mainSub)] = now;
                 }
-                else if (caller.IsPlayer) { Partners.SonarContact(caller, list[0], list.Count, mainSub); }
+                else if (caller.IsPlayer) { Partners.SonarContact(caller, nearest, group.Count, mainSub); }
             }
         }
+
+        /// <summary>A hostile seen just now is named on the radio in a fight within this many metres, one out of sight within the second (guesses, 2.26.0).</summary>
+        private const float NameSeen = 150f, NameLost = 60f;
+
+        /// <summary>B8 (2.26.0): near enough to be named in a fight. On 12-23 the call to battle stations sent everybody's eyes to a creature 267 m away, last seen 40 s before.</summary>
+        private static bool WorthNaming(Character enemy, Submarine mainSub, double now) =>
+            Meters(enemy, mainSub) <= (!Awareness.Enabled || Known(enemy, now) ? NameSeen : NameLost);
 
         /// <summary>Direction and distance from the sub, e.g. "左下方 45 公尺".</summary>
         private static string Where(Character enemy, Submarine mainSub) =>
@@ -161,16 +180,19 @@ namespace CrewWorkPriorities
             var known = Character.CharacterList.Where(e => Outside(e) &&
                 (aware ? Tracked(e, now) : Vector2.Distance(e.WorldPosition, mainSub.WorldPosition) <= Sonar.DefaultSonarRange)).ToList();
             if (known.Count == 0) { return; }
+            // B8 (2.26.0): only who matters to this fight is named; who is left out stays unreported and is called when it comes near.
+            var named = known.Where(e => WorthNaming(e, mainSub, now)).ToList();
             string head;
             List<IGrouping<int, Character>> sides;
             if (!stationsCalled)
             {
                 head = WorldState.InCombat ? "戰鬥崗位！" : "戒備！";
-                sides = known.GroupBy(e => Side(e, mainSub)).ToList();
+                if (named.Count == 0) { named.Add(known.OrderBy(e => Meters(e, mainSub)).First()); }
+                sides = named.GroupBy(e => Side(e, mainSub)).ToList();
             }
             else
             {
-                var fresh = known.Where(e => !reported.Contains(e)).ToList();
+                var fresh = named.Where(e => !reported.Contains(e)).ToList();
                 if (fresh.Count == 0) { return; }
                 // More from a side just called out: nothing new to say.
                 foreach (var e in fresh) { reported.Add(e); }
@@ -182,7 +204,7 @@ namespace CrewWorkPriorities
             string text = head + string.Join("、", sides.Take(MaxSides).Select(g => Describe(g, mainSub))) +
                 (sides.Count > MaxSides ? $"，另外還有 {sides.Count - MaxSides} 個方向" : "") + "！";
             stationsCalled = true;
-            foreach (var e in known) { reported.Add(e); }
+            foreach (var e in named) { reported.Add(e); }
             foreach (var g in sides) { sideSaid[g.Key] = now; }
             nextBattleCall = now + BattleCallGap;
             var nearest = sides[0].OrderBy(e => Meters(e, mainSub)).First();
