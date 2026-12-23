@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
             foreach (var box in boxes.Values)
             {
                 if (box.Place != place || box.Mobile || box.Item.Removed || box.Container?.Inventory == null || box.Item == item.Container) { continue; }
-                if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item) || !box.Container.Inventory.CanBePut(item) || !Takes(box, item, zone)) { continue; }
+                if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item) || !HasRoom(box.Container, item) || !Takes(box, item, zone)) { continue; }
                 yield return box.Item;
             }
         }

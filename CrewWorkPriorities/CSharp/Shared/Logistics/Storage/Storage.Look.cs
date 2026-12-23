@@ -77,6 +77,16 @@ namespace CrewWorkPriorities
         private static bool Fits(Inventory inv, Item item, int empty) => (empty >= 0 && inv.CanBePutInSlot(item, empty)) || inv.CanBePut(item);
 
         /// <summary>
+        /// The container has room for the item: vanilla's Inventory.CanBePut, its answer in every case. Vanilla goes through all slots
+        /// and asks each one's labels first; a full cabinet, or one for other things (most of a home's), is told apart without that.
+        /// </summary>
+        private static bool HasRoom(ItemContainer container, Item item)
+        {
+            int count = CountIn(container.Inventory, item.Prefab, out int empty);
+            return (count > 0 || empty >= 0) && TakesKind(container, item) && Fits(container.Inventory, item, empty);
+        }
+
+        /// <summary>
         /// Some slot of the container is for this kind of thing (vanilla's containable labels). False: neither ShouldBeContained nor
         /// CanBePut can say yes. Vanilla asks the same labels again for each of the cabinet's slots; they are asked once here (a
         /// container with sub-containers has several sets: left to vanilla).

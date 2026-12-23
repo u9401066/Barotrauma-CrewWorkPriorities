@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
         /// <summary>Vanilla's label score for putting <paramref name="item"/> into <paramref name="container"/> (0 = can't).</summary>
         private static float Label(ItemContainer container, Item item, Character character)
         {
-            if (container == null || !container.Item.HasAccess(character) || !container.Inventory.CanBePut(item)) { return 0f; }
+            if (container == null || !HasRoom(container, item) || !container.Item.HasAccess(character)) { return 0f; }
             var root = container.Item.RootContainer ?? container.Item;
             if (root.GetComponent<Fabricator>() != null || root.GetComponent<Deconstructor>() != null) { return 0f; }
             if (!container.ShouldBeContained(item, out bool restricted)) { return 0f; }
