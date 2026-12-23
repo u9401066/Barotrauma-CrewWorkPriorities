@@ -1,6 +1,7 @@
 // The crew simulator: parameter sets against the present one. Every set is dealt the same evening (the dice depend on the seed and on
 // what, where and when, not on how many tasks there were before), so the differences are taken evening by evening; a difference counts
-// when it is well beyond its own scatter. Many figures and sets are looked at together, so "clear" asks for three standard errors, not two.
+// when it is well beyond its own scatter. Many figures and sets are looked at together, so "clear" asks for three standard errors, not
+// two, for better and for worse alike: one of the seven deciding figures is two standard errors worse by chance in about every sixth set.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -91,9 +92,9 @@ namespace CrewWorkPriorities
         {
             Console.WriteLine($"\n  {set.Name}: change against now, evening by evening{"",-3} (** clear, * a hint; good + or bad -)");
             Console.WriteLine($"  {"",-38} {"all",18} {"evenings +/-",13} {string.Join(" ", situations.Select((_, s) => $"{(char)('A' + s),12}"))}");
-            int better = 0, worse = 0, hints = 0, moved = 0;
-            var against = new List<string>();
-            var leans = new List<string>();
+            int better = 0, hints = 0, moved = 0;
+            var worse = new List<string>();
+            var perhaps = new List<string>();
             foreach (var f in SimFigure.All)
             {
                 IEnumerable<(double, double)> Pairs(int s) => now[s].Zip(mine[s], (a, b) => (f.Of(a), f.Of(b)));
@@ -103,20 +104,20 @@ namespace CrewWorkPriorities
                 moved += all.Higher + all.Lower;
                 if (!f.Decides) { continue; }
                 if (all.Gain(f) >= Clear) { better++; } else if (all.Gain(f) >= Hint) { hints++; }
-                if (all.Gain(f) <= -Hint) { worse++; against.Add(f.Name); }
+                if (all.Gain(f) <= -Clear) { worse.Add(f.Name); } else if (all.Gain(f) <= -Hint) { perhaps.Add(f.Name); }
                 for (int s = 0; s < each.Count; s++)
                 {
                     var were = now[s].Select(f.Of).Where(x => !double.IsNaN(x)).ToList();
                     bool large = were.Count > 0 && Math.Abs(each[s].Mean) > Large * Math.Abs(were.Average());
                     if (each[s].Gain(f) > (large ? -AgainstLarge : -Against)) { continue; }
-                    leans.Add($"{f.Name} in {(char)('A' + s)}");
+                    perhaps.Add($"{f.Name} in {(char)('A' + s)}");
                 }
             }
             string words = moved == 0 ? "changes nothing at all here: the simulator can't judge it (what it acts on is missing or a stand-in)"
-                : better > 0 && worse == 0 && leans.Count == 0 ? "CLEARLY BETTER here: check it with other seeds (--from) before believing it"
-                : better > 0 ? $"a trade: better in {better} of the deciding figures, but {(against.Count > 0 ? "worse" : "leaning worse (it may be chance: try other seeds)")}: {string.Join(", ", against.Concat(leans))}"
-                : worse > 0 ? $"WORSE in {string.Join(", ", against)}" : (hints > 0 ? "no clear difference (a hint of better)" : "no clear difference")
-                + (leans.Count > 0 ? $"; leans worse: {string.Join(", ", leans)}" : "");
+                : better > 0 && worse.Count + perhaps.Count == 0 ? "CLEARLY BETTER here: check it with other seeds (--from) before believing it"
+                : (worse.Count > 0 ? $"{(better > 0 ? $"a trade: better in {better} of the deciding figures, but worse" : "WORSE")} in {string.Join(", ", worse)}"
+                    : better > 0 ? $"better in {better} of the deciding figures" : hints > 0 ? "no clear difference (a hint of better)" : "no clear difference")
+                + (perhaps.Count > 0 ? $"; perhaps worse, perhaps chance (try other seeds): {string.Join(", ", perhaps)}" : "");
             Console.WriteLine($"  => {set.Name}: {words}");
         }
 

@@ -191,8 +191,8 @@ figure is compared evening by evening. The line `Dealt the same: … moved 0 of 
 set that changes nothing but the tasks' numbers; if it moves anything, the comparison stops there, because chance would answer
 instead of the parameter. `**` is a difference of three standard errors or more, `*` of two; many figures are looked at together,
 so one `*` alone means nothing. The first seven figures decide (boat, water, crew, too late, first hand, done, guns). A set is
-called better only when a deciding figure is clearly better, none is worse and no single situation leans the other way; one that
-moves no figure at all can't be judged here. **Then run it again with other seeds** (`--from 1001`): the best of ten tries always
+called better only when a deciding figure is clearly better, none is worse and no single situation leans the other way, and worse
+only when a deciding figure is clearly worse; one that moves no figure at all can't be judged here. **Then run it again with other seeds** (`--from 1001`): the best of ten tries always
 looks good, and what turns round with the seeds is no finding, better or worse.
 
 Some figures need a word. *Urgent work* is holes, fires, broken devices, fuel rods and patients who had a clock when they were
