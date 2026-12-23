@@ -24,6 +24,18 @@ namespace CrewWorkPriorities
         /// <summary>Game seconds of the next table.</summary>
         private static double nextTable;
 
+        /// <summary>
+        /// 2.26.0 (H3): the methods compiled ahead of the round so far, and all of them (null: nothing compiles them ahead). Set by the
+        /// plugin when it starts the <see cref="WarmUp"/>.
+        /// </summary>
+        internal static Func<(int Done, int All)?> Compiled = () => null;
+
+        /// <summary>The percent of them that was compiled when the round began (-1: nothing compiles them ahead).</summary>
+        private static int compiledAtStart = -1;
+
+        /// <summary>Round start: how far the compiling had come.</summary>
+        private static void NoteCompiled() => compiledAtStart = Compiled() is (int done, int all) ? (all > 0 ? (int)(100L * done / all) : 0) : -1;
+
         /// <summary>The columns of <see cref="Row"/>.</summary>
         private const string Columns = "功能｜毫秒/秒｜次數｜平均微秒｜最長毫秒（第幾秒；哪一段；編譯；回收）｜超過 8 毫秒｜KB/秒｜回收 毫秒/秒";
 
@@ -72,6 +84,7 @@ namespace CrewWorkPriorities
             var sb = new StringBuilder("[CWP 量測] ");
             sb.Append($"第 {since - roundAt:0} 到 {now - roundAt:0} 秒｜功能 {Share(now) * 10.0:0.00} 毫秒/秒｜{DiagnosticWords(now)}｜抽樣的補丁 {Patches(seconds):0.00}（不在功能內）");
             sb.Append($"｜配置 {spent.Bytes / MegaByte / seconds:0.00} MB/秒、回收停頓 {spent.PauseMs / seconds:0.00} 毫秒/秒｜編譯 {spent.JitMs:0} 毫秒");
+            sb.Append(Compiled() is (int done, int all) ? $"｜預先編譯 {done}/{all}（開局時 {compiledAtStart}%）" : "｜預先編譯 沒有開");
             sb.Append($"\n畫格：超過 8 毫秒 {round.Over8}、超過 16.7 毫秒 {round.Over16}、超過 250 毫秒 {round.Lost}{Slowest(round)}");
             AddStart(sb);
             sb.Append('\n').Append(Columns);
@@ -126,7 +139,8 @@ namespace CrewWorkPriorities
         /// The ASCII fields of the [CWP RESULT] line made from the table's figures, each with a leading space: frame_16 (frames over
         /// 16.7 ms), frame_lost (over 250 ms), start_16 and start_max (the first seconds' frames over 16.7 ms and the slowest, ms), gc_ms and
         /// mb_s (pauses and MB allocated a second), jit_ms (compiling inside CWP's calls, the whole round, ms), patch_avg (the sampled
-        /// patches) and trace_avg (the trace and the incident log), ms a second. A round shorter than the warm-up has no figure a second.
+        /// patches) and trace_avg (the trace and the incident log), ms a second; warm (the percent of CWP's methods compiled when the round
+        /// began, -1: not compiled ahead). A round shorter than the warm-up has no figure a second.
         /// </summary>
         internal static string CostFields()
         {
@@ -135,11 +149,11 @@ namespace CrewWorkPriorities
             if (warm) { all.Add(SpentAtStart()); }
             string frames = string.Format(CultureInfo.InvariantCulture, " frame_16={0} frame_lost={1} start_16={2} start_max={3:0.0}",
                 FrameMark.Round.Over16, FrameMark.Round.Lost, FrameMark.Start.Over16, FrameMark.Start.Worst);
-            string jit = string.Format(CultureInfo.InvariantCulture, " jit_ms={0:0}", all.JitMs);
-            if (!warm) { return frames + jit; }
+            string jit = string.Format(CultureInfo.InvariantCulture, " jit_ms={0:0}", all.JitMs), ahead = string.Format(CultureInfo.InvariantCulture, " warm={0}", compiledAtStart);
+            if (!warm) { return frames + jit + ahead; }
             double seconds = Math.Max(GameClock.Now - since, 1.0);
             return frames + string.Format(CultureInfo.InvariantCulture, " gc_ms={0:0.00} mb_s={1:0.00}", spent.PauseMs / seconds, spent.Bytes / MegaByte / seconds) + jit +
-                string.Format(CultureInfo.InvariantCulture, " patch_avg={0:0.00} trace_avg={1:0.00}", Patches(seconds), (Trace.Ticks + IncidentLog.Ticks) * msPerTick / seconds);
+                string.Format(CultureInfo.InvariantCulture, " patch_avg={0:0.00} trace_avg={1:0.00}", Patches(seconds), (Trace.Ticks + IncidentLog.Ticks) * msPerTick / seconds) + ahead;
         }
     }
 }

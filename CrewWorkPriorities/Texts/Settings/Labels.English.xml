@@ -163,6 +163,8 @@
   <cwp.setting.runtimefixes.settingsmenu.desc>The CWP Settings button in the pause menu, and on a server the settings window for everyone who joins. Takes effect at the next launch of the game or server; cwp_config keeps working.</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>Settings window in the Mod Settings tab</cwp.setting.runtimefixes.modsettings>
   <cwp.setting.runtimefixes.modsettings.desc>The same window in the game's own Settings menu, tab Mod Settings, once you are in a lobby or a game. Takes effect the next time you enter a lobby or start a game.</cwp.setting.runtimefixes.modsettings.desc>
+  <cwp.setting.runtimefixes.warmup>Prepare CWP before the round</cwp.setting.runtimefixes.warmup>
+  <cwp.setting.runtimefixes.warmup.desc>CWP's code is compiled in the background while you are in the lobby or the level loads. Off: during play, each part when it is first needed, which shows as short hitches. Takes effect the next time you enter a lobby or start a game.</cwp.setting.runtimefixes.warmup.desc>
   <cwp.setting.safetyfixes.modlist>Mod list check</cwp.setting.safetyfixes.modlist>
   <cwp.setting.safetyfixes.modlist.desc>The enabled mods are recorded; one missing since last time is said in red.</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>Items from missing mods</cwp.setting.safetyfixes.unknownitems>

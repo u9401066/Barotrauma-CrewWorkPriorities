@@ -261,6 +261,14 @@ least half of it; and a slow frame says why: how many calls it had, the longest 
 call of a slot is `Perf.Now()`, never `Perf.Begin()`. The log file gets it all as a table, `[CWP 量測]`
 ([how to read it](TESTING.md#the-performance-table-2260)).
 
+**Compiled before the round (2.26.0, `<RuntimeFixes warmup>`).** LuaCs loads mods collectible, and .NET compiles such code
+fully the first time each method runs, on the game's thread, every time the mod is loaded: about 26,000 methods. `WarmUp`
+(`Foundation/Modules`, an ordinary object the plugin holds) compiles them in the background instead: started last in
+`OnLoadCompleted`, on the server or for a single-player session (a multiplayer client decides nothing), two threads below
+normal priority, the largest methods first, the test harness last. It runs none of them and no static constructor. It goes on
+while the round loads and runs, since what it leaves over falls on the game's thread; `Dispose` stops it before anything else.
+`Perf.Compiled` tells the table how far it is.
+
 ## The work board (2.21.0)
 
 Before 2.21.0 every feature chose its own bot with its own "is this bot free?" test (about 110 of them), so features
@@ -1625,7 +1633,7 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `WorldState.Refreshed` (after the dispatch) | `DomainHost.Tick` | The ship's domains and the ledger, from this second's clocks, before the board (2.22.0) |
 | `WorldState.Refreshed` (last) | `WorkBoard.Compute` | The board's tick runs on the fresh situation, after the dispatch (2.21.0) |
 | `DomainHost.Use` | `DomainList.Create` (`App/Domains`) | The board's layer runs the 14 domains without naming a feature (2.22.0) |
-| `Board`'s delegates (`KindSpec` per kind, `BoardConsole.Check`, `Minds.Boss`, `Journal.Describe`) | `App/BoardKinds.cs` | The board never names a feature: each kind's spec (need, cost, presence, grant/park/end), the live checks, the boss for the minds, the names of CWP trips in the journal (the legacy round was deleted in 2.22.9) |
+| `Board`'s delegates (`KindSpec` per kind, `BoardConsole.Check`, `BoardConsole.CheckSteps` (2.26.0), `Minds.Boss`, `Journal.Describe`) | `App/BoardKinds.cs` | The board never names a feature: each kind's spec (need, cost, presence, grant/park/end), the live checks, the boss for the minds, the names of CWP trips in the journal (the legacy round was deleted in 2.22.9) |
 | `Roster.KeptAtPost` (default: nobody is kept) | `Gunnery.KeptAtPost` in `App/RosterClaims.cs` | A gunner whose gun reaches the attacker isn't called to other work of the ship under fire (2.25.2) |
 | `Roster` claims and refusals (`RosterClaims.Connect`, `Roster.TetherRefused`) | `App/RosterClaims.cs` | What the features claim (fire team, duties, escort, reflexes) for the roster's free test; the warden's "我在顧反應爐，走不開。" (`ReactorFuel.SayFar`) |
 | `HomeScope.Tethered` | `Roster.TetherReason` | A tethered bot (the warden) refuses ordinary station work |
@@ -1649,6 +1657,8 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `BoardJobs.Sources` (2.22.8 additions) | `Teamwork.HelpJobs` (with `Escort.PublishSorties`), `PowerFeed.Batteries` | The help jobs and battery charging are board jobs (2.22.8) |
 | `BoardJobs.Suspended` (2.23.0) | `StationDefence.Suspends` | The board's chores stop while our station is under attack or being cleared; power, doors, ammunition and care go on |
 | `BoardJobs.Sources` (2.23.0 addition) | `StationDefence.Publish` | The walks aboard and the carries out of a station the crew can't hold |
+
+| `Perf.Compiled` (2.26.0; default: nothing compiles ahead) | `WarmUp.Progress`, by the plugin | The performance table and `warm=` say how much of CWP was compiled before the round |
 
 Add one only if moving the shared part down doesn't make sense. A fact usually belongs in `Crew`, and a decision in the
 feature that makes it. That's how `ShipFacts` was split off from `DamageControl`, and `MedicDuty` from `WorldState`.

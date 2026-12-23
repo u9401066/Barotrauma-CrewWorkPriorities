@@ -12,6 +12,9 @@ namespace CrewWorkPriorities
     /// </summary>
     public class CrewWorkPrioritiesPlugin : IAssemblyPlugin
     {
+        /// <summary>2.26.0 (H3): the compiling ahead of the round, from the load to its end or the unload (null: not started).</summary>
+        private WarmUp warmUp;
+
         public void Initialize()
         {
             Wiring.Connect();
@@ -87,7 +90,7 @@ namespace CrewWorkPriorities
         /// between their polls. 2.22.4 (§3.6): then the frame driver, inside the frame mark. Added at load and again at every
         /// round start (idempotent by identifier: a LuaCs reset clears the hooks).
         /// </summary>
-        private static void AddThink()
+        private void AddThink()
         {
             // Ref R36: LuaCs 1.0.125 EventService.Add stores by identifier (re-adding replaces), EventService.Reset clears.
             LuaCsSetup.Instance.Hook.Add("think", "cwp.think", (object[] args) =>
@@ -100,6 +103,7 @@ namespace CrewWorkPriorities
 #endif
                     GameNames.Look();
                     if (!Config.IsAuthority) { return null; }
+                    SayWarmUp();
                     ModList.Tick();
                     LogFile.Tick();
                     // 2.25.1: LuaCs calls this in a pause too (single player); the crew's clock stands still then (GameClock).
@@ -134,6 +138,37 @@ namespace CrewWorkPriorities
             Compat.BindSettings();
             Log.Line(Bindings.Line(), Bindings.Failed == 0 ? Color.LightGreen : Color.Red);
             Bindings.SayFailures();
+            StartWarmUp();
+        }
+
+        /// <summary>
+        /// 2.26.0 (H3): starts compiling CWP in the background: last, when every module is registered, the settings are read and nothing
+        /// of the load is left to do. Only where CWP decides: the server always, a game only for a single-player session (LuaCs
+        /// loads mods when one is entered; a hosting player's own game is a client and would compile what it never runs). It never
+        /// throws into the game's loading.
+        /// </summary>
+        private void StartWarmUp()
+        {
+            if (!Fixes.Precompile.On || !Config.Enabled) { return; }
+#if CLIENT
+            if (GameMain.NetworkMember != null || GameMain.GameSession == null || PlayMode.LeftAlone) { return; }
+#endif
+            try
+            {
+                var work = new WarmUp(last: typeof(DevTest));
+                work.Start();
+                warmUp = work;
+                Perf.Compiled = () => work.Progress;
+            }
+            catch (System.Exception e) { ModLog.Error("預先編譯", e); }
+        }
+
+        /// <summary>Says once that the compiling is done.</summary>
+        private void SayWarmUp()
+        {
+            if (warmUp == null || !warmUp.Finished(out int count, out int missed, out double seconds)) { return; }
+            string left = missed > 0 ? $"（{missed} 個沒成功，第一次用到時再編譯）" : "";
+            Log.Key(LogArea.Other, $"[CWP] 預先編譯：{count} 個方法，{seconds:0.0} 秒{left}", Color.LightGreen);
         }
 
         public void PreInitPatching() { }
@@ -151,6 +186,8 @@ namespace CrewWorkPriorities
 
         public void Dispose()
         {
+            // 2.26.0 (H3): first, the assembly can't be unloaded while a thread is in it.
+            warmUp?.Stop();
 #if CLIENT
             // 2.25.0 S1: vanilla's Settings menu keeps no page (and no reference) of an unloaded CWP.
             ModSettingsTab.Stop();

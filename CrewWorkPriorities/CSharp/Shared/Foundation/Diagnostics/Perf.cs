@@ -186,6 +186,7 @@ namespace CrewWorkPriorities
                 slot.StartTicks = 0;
                 slot.StartCost = default;
             }
+            NoteCompiled();
             // 2.22.2 (K1, §9.1): the console's round counters start with the round too.
             LogConsole.ResetRound();
             // 2.22.4 (K1, §3.6, §11): the frame meter and the frame driver start with the round (armed for this round's sub).

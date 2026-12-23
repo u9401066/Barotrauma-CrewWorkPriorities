@@ -163,6 +163,8 @@
   <cwp.setting.runtimefixes.settingsmenu.desc>ポーズメニューの「CWP設定」ボタンと、サーバーでは参加者全員の設定ウィンドウ。次回のゲームまたはサーバーの起動時に有効。cwp_config は引き続き使えます。</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>MOD設定タブの設定ウィンドウ</cwp.setting.runtimefixes.modsettings>
   <cwp.setting.runtimefixes.modsettings.desc>同じウィンドウをゲーム本体の「設定」のMOD設定タブにも出します（ロビーかゲームに入ってから）。次にロビーに入るかゲームを始めたときに有効になります。</cwp.setting.runtimefixes.modsettings.desc>
+  <cwp.setting.runtimefixes.warmup>ラウンド前にCWPを準備</cwp.setting.runtimefixes.warmup>
+  <cwp.setting.runtimefixes.warmup.desc>ロビーにいる間やレベルの読み込み中に、CWPのコードを裏でコンパイルしておきます。オフ：プレイ中に初めて使う時にコンパイルするため、短い引っかかりが出ます。次にロビーに入るかゲームを始めた時に反映されます。</cwp.setting.runtimefixes.warmup.desc>
   <cwp.setting.safetyfixes.modlist>MODリストの確認</cwp.setting.safetyfixes.modlist>
   <cwp.setting.safetyfixes.modlist.desc>有効なMODを記録し、前回から見つからなくなったものを赤で知らせます。</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>見つからないMODのアイテム</cwp.setting.safetyfixes.unknownitems>

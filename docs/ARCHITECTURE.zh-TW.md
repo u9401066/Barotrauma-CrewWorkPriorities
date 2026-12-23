@@ -225,6 +225,12 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 慢畫格寫出原因：有幾件、最長的是哪一件、編譯、回收。不是某個項目的計時用 `Perf.Now()`，不要用 `Perf.Begin()`。
 全部以一張表寫進紀錄檔，標籤 `[CWP 量測]`（[怎麼看](TESTING.zh-TW.md#效能表2260)）。
 
+**開局前先編譯（2.26.0，`<RuntimeFixes warmup>`）**：LuaCs 載入的模組可以卸載，.NET 對這種程式是每個方法第一次執行時才完整編譯，而且在遊戲的
+主執行緒上，每次載入模組都要重來：約 26,000 個方法。`WarmUp`（`Foundation/Modules`，由外掛物件持有的一般物件）改在背景先編譯好：在
+`OnLoadCompleted` 的最後才開始，只在伺服器或單人遊戲（多人遊戲的玩家端不做決定），兩個低於一般優先權的執行緒，大的方法先做，測試工具最後。
+它不執行任何一個方法，也不執行靜態建構式。關卡載入和回合中繼續做，因為剩下的都會落到遊戲的主執行緒上；`Dispose` 第一件事就是停掉它。
+`Perf.Compiled` 讓效能表知道做到哪裡。
+
 ## 工作板（2.21.0）
 
 2.21.0 以前，每個功能用自己的「這個 bot 有沒有空」挑人（約 110 處），所以不同功能會搶同一個 bot、沒有任何地方記錄誰在忙什麼，
@@ -1305,7 +1311,7 @@ flowchart TD
 | `WorldState.Refreshed`（損管調度之後） | `DomainHost.Tick` | 全船領域和帳本，用這一秒的時鐘，排在工作板前面（2.22.0） |
 | `WorldState.Refreshed`（最後） | `WorkBoard.Compute` | 工作板在最新狀況上計算，排在損管調度後面（2.21.0） |
 | `DomainHost.Use` | `DomainList.Create`（`App/Domains`） | 工作板這一層跑 14 個領域，但不直接叫功能的名字（2.22.0） |
-| `Board` 的委派（每種工作的 `KindSpec`、`BoardConsole.Check`、`Minds.Boss`、`Journal.Describe`） | `App/BoardKinds.cs` | 工作板從不直接叫功能：每種工作的規格（需求、成本、在場、拿到／暫停／結束）、回合中檢查、給心智看的 BOSS、紀錄裡 CWP 行程的名稱（legacy 回合 2.22.9 刪了） |
+| `Board` 的委派（每種工作的 `KindSpec`、`BoardConsole.Check`、`BoardConsole.CheckSteps`（2.26.0）、`Minds.Boss`、`Journal.Describe`） | `App/BoardKinds.cs` | 工作板從不直接叫功能：每種工作的規格（需求、成本、在場、拿到／暫停／結束）、回合中檢查、給心智看的 BOSS、紀錄裡 CWP 行程的名稱（legacy 回合 2.22.9 刪了） |
 | `Roster.KeptAtPost`（預設：不留任何人） | `App/RosterClaims.cs` 的 `Gunnery.KeptAtPost` | 挨打時，砲打得到對方的砲手不會被叫去做船上別的事（2.25.2） |
 | `Roster` 的認領和回絕（`RosterClaims.Connect`、`Roster.TetherRefused`） | `App/RosterClaims.cs` | 各功能的認領（滅火隊、損管任務、陪同、反射）給名冊的空閒判斷用；留守的人說「我在顧反應爐，走不開。」（`ReactorFuel.SayFar`） |
 | `HomeScope.Tethered` | `Roster.TetherReason` | 被栓住的 bot（燃料留守）不接一般的哨站工作 |
@@ -1329,6 +1335,7 @@ flowchart TD
 | `WorkBoard.PlayerFor`（2.25.2；預設：沒有人） | `Partners.AskedByBoard` | 工作板的「沒人走得開」指名問有空的玩家 |
 | `BoardJobs.Suspended`（2.23.0） | `StationDefence.Suspends` | 哨站遇襲或清理時，工作板上的雜事停；電力、門、彈藥和救治照做 |
 | `BoardJobs.Sources`（2.23.0 新增） | `StationDefence.Publish` | 守不住哨站時，走回船上和把倒下的人拖回去 |
+| `Perf.Compiled`（2.26.0；預設：沒有先編譯） | `WarmUp.Progress`，由外掛物件接上 | 效能表和 `warm=` 說明 CWP 有多少在回合前編譯好 |
 
 只有在共用的部分不適合往下層移時，才新增這種接線。通常「事實」放在 `Crew`，「決定」留在做決定的功能裡。
 `ShipFacts` 就是這樣從 `DamageControl` 拆出來的，`MedicDuty` 則是從 `WorldState` 拆出來的。

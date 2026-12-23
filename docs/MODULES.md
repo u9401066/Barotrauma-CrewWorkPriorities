@@ -490,6 +490,7 @@ Used by: App, Board/Journal, Crew/Speech, DamageControl/Repairs, Foundation/Comp
 | `Phase` | The eight phases of the 1 Hz world chain, at k/8 s within each second (2.22.4 §3.6). |  |
 | `Phases` | The phase table: what each phase runs, its ms budget and whether it may be deferred (never Life/Ship work), and this round's figures per phase (longest run, runs over budget, the I8 streaks, deferral). Run by `FrameDriver`. |  |
 | `Spread` | The spread jobs (2.22.4 §3.6): big scans (ItemScan, the departure check, the readiness list, the medical report, the empties survey; 2.26.0 the storage's gathering look, the self-check) as stepped enumerators, one MoveNext slice at a time, each with its own ms budget per frame, run by the frame driver only in the headroom under the frame cap, in turn (the job that waited longest first). A job only reads: what it found is applied by its owner at its next safe point (a module beat, a phase). |  |
+| `WarmUp` | Compiles this assembly's methods on two background threads below normal priority, the largest first, so a short lobby loses only the small ones. It runs none of them, and no static constructor either. An ordinary object, held by the plugin that is loaded; it goes on while the round loads and runs, because what it leaves is compiled in the round, on the game's thread. Its threads touch nothing of CWP but this object, and nothing they do can reach the game as an exception. |  |
 
 Uses: Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics
 

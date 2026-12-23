@@ -38,8 +38,11 @@
   <cwplog.e55a6e90>电池充电工作</cwplog.e55a6e90>
   <cwplog.eba1e76f>血库工作</cwplog.eba1e76f>
   <!-- App/CrewWorkPrioritiesPlugin.cs -->
+  <cwplog.006b8cf4>（[0] 个没成功，第一次用到时再编译）</cwplog.006b8cf4>
   <cwplog.0eccd3e5>相容性报告会在第一回合开始时列出（Lua 模组那时才装好补丁）；cwp_compat 随时可看</cwplog.0eccd3e5>
   <cwplog.2b8b9671>消耗纪录读取</cwplog.2b8b9671>
+  <cwplog.6dccb14d>预先编译：[0] 个方法，[1] 秒[2]</cwplog.6dccb14d>
+  <cwplog.6f96f58b>预先编译</cwplog.6f96f58b>
   <cwplog.723583bf>物品目录：扫描 [0] 个物品（含模组），依功能分类；cwp_catalog 可输出检查</cwplog.723583bf>
   <!-- App/Domains/CombatDomain.cs -->
   <cwplog.ab8e4237>战斗</cwplog.ab8e4237>

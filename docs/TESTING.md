@@ -212,7 +212,8 @@ Since 2.22.4 the RESULT line also carries (each only when its part ran):
   over 16.7 ms: the server runs late; over 250 ms: the game throws the time away), `start_16` and `start_max` (the same for the
   round's first 20 s, which every other figure leaves out: frames over 16.7 ms, the slowest in ms), `gc_ms` and `mb_s` (waiting
   for the garbage collector in ms, and MB allocated, a second), `jit_ms` (compiling inside CWP's calls, the whole round, ms),
-  `patch_avg` (the sampled patches, not in `perf_avg`) and `trace_avg` (the trace and the incident log), ms a second.
+  `patch_avg` (the sampled patches, not in `perf_avg`) and `trace_avg` (the trace and the incident log), ms a second; `warm` (the
+  percent of CWP's methods that `<RuntimeFixes warmup>` had compiled when the round began; −1: it is off).
 - machines: `l3_looser` (the bot machine looser than the old checks: must be 0), `mach_bad`, `mach_inv`, `lease_bad`,
   `ship_diff`.
 - incidents: `inc_breach`, `inc_fire`, `inc_unexplained` (unstaffed with no stated reason while someone was free).
@@ -304,12 +305,14 @@ only with `cwp_log report detail`): what each feature cost. The figures count fr
 
 | Line | What it says |
 | --- | --- |
-| Head | From and to which second; 功能: all features together, ms a second (`perf_avg`); 自檢, 工作追蹤 and 事件紀錄, each on its own (diagnostics, not in 功能); 抽樣的補丁: the patches timed one call in 16 (not in 功能, because they also run inside features); MB allocated and ms waited for the garbage collector a second; ms spent compiling |
+| Head | From and to which second; 功能: all features together, ms a second (`perf_avg`); 自檢, 工作追蹤 and 事件紀錄, each on its own (diagnostics, not in 功能); 抽樣的補丁: the patches timed one call in 16 (not in 功能, because they also run inside features); MB allocated and ms waited for the garbage collector a second; ms spent compiling; 預先編譯: methods compiled in the background so far, of all, and how many percent when the round began |
 | 畫格 | CWP's frames over 8, 16.7 and 250 ms, and the three slowest with their reason: 「第 N 秒 X 毫秒（主迴圈：K 件，最長「…」Y；編譯 Z；垃圾回收 G；配置 M MB）」. K counts the calls of 0.1 ms or more: many with a small longest one are a pile-up, one is one long call |
 | 前 20 秒 | The same for the round's first seconds, which no other figure contains, with the compiling and the three dearest features |
 | A row | ms a second, calls, µs a call, the longest call (at which second; the innermost part that holds at least half of it; how much of it was compiling, and waiting for the garbage collector), calls over 8 ms, KB and ms of collecting a second. `└` marks a part of a feature: its time is in the feature's row already. A row is written from 0.05 ms a second or a longest call of 4 ms; the last row adds up the rest |
 
-A long call whose time is mostly 編譯 happens once per start of the mod and is no fault of the feature it is named with.
+A long call whose time is mostly 編譯 happens once per start of the mod and is no fault of the feature it is named with. With
+`<RuntimeFixes warmup>` most of it is done before the round (the line `[CWP] 預先編譯：…` says when), but not all: code .NET makes
+per use of a generic type, and the game's own methods, still compile when they first run.
 
 ### Lines to look for in the first 2.22.9 rounds
 

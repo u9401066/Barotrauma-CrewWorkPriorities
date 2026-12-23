@@ -34,6 +34,8 @@ namespace CrewWorkPriorities
             "runtimefixes.modsettings",
             // 2.22.4 (SPEC-2.22.4 §8): the unsampled patch timing is a diagnostic.
             "runtimefixes.patchclock",
+            // 2.26.0 (H3): when CWP's code is compiled; what the crew does is the same.
+            "runtimefixes.warmup",
             // 2.22.7 (C0, SPEC-2.22.7 §4.4, §8): the host-side consumption file is upkeep of the host's disk, not an older path.
             "stockfixes.persist",
         };
@@ -129,6 +131,8 @@ namespace CrewWorkPriorities
         private static readonly HashSet<string> nextLaunch = new HashSet<string>(StringComparer.Ordinal)
         {
             "contentfixes.wearables", "contentfixes.skillaliases", "runtimefixes.settingsmenu", "runtimefixes.modsettings",
+            // 2.26.0 (H3): read once, when CWP is loaded.
+            "runtimefixes.warmup",
         };
 
         /// <summary>
