@@ -23,7 +23,7 @@ W, H, HEAD, GAP, SLANT, STRIP = 1920, 1080, 92, 14, 14, 78
 PW, PH = 946, (H - HEAD - 2 * GAP) // 2          # a panel with its slanted edge
 AW, AH = PW, PH - STRIP                          # the picture in it, under the caption
 FLOOR = AH - 20
-DARK, TEAL = (18, 34, 50), (8, 98, 112)
+DARK, TEAL, PALE = (18, 34, 50), (8, 98, 112), mix(SOFT, PAPER, .3)
 
 
 # ---- the page ----
@@ -39,14 +39,14 @@ def caption(p, time, en, zh, width=PW, inset=0):
     """The strip over a panel: when, and what happens."""
     p.box(0, 0, width, STRIP, fill=(10, 28, 42)); p.box(0, STRIP - 3, width, STRIP, fill=LINE); x = 16 + inset
     n = p.width(time, 25, True) + 26; p.box(x, 18, x + n, 58, fill=MINT, r=9); p.text(x + n / 2, 37, time, 25, BG, True, 'mm'); x += n + 16
-    room_for(max(p.width(en, 27, True), p.width(zh, 26)) + x, width - 14, en); p.text(x, 23, en, 27, INK, True); p.text(x, 54, zh, 26, SOFT)
+    room_for(max(p.width(en, 27, True), p.width(zh, 26, True)) + x, width - 14, en); p.text(x, 23, en, 27, INK, True); p.text(x, 54, zh, 26, PALE, True)
 
 
 def room_for(need, there, what):
     if need > there: raise SystemExit(f'make-scenes: "{what}" needs {need:.0f}, there are {there:.0f}')
 
 
-def say(p, x, y, en, zh, to=None, size=25, bounds=(0, 0, AW, AH)):
+def say(p, x, y, en, zh, to=None, size=27, bounds=(0, 0, AW, AH)):
     """A speech bubble with its top middle at x, y; its tail points at to. English above, Chinese below."""
     a, b = en.split('\n'), zh.split('\n'); lh = size * 1.27
     w = max([p.width(s, size, True) for s in a] + [p.width(s, size, True) for s in b]) + 38; h = lh * (len(a) + len(b)) + 24
@@ -118,7 +118,7 @@ def held(kind, **o):
         elif kind == 'shell':
             c = o.get('col', STEEL); g.shape([(u - 14, v + 3), (u + 20, v + 3), (u + 31, v + 10), (u + 20, v + 17), (u - 14, v + 17)], c, 1.6).flush(); g.limb([(u - 8, v + 3), (u - 8, v + 17)], 4, mix(c, BG, .5)).limb([(u + 15, v + 4), (u + 15, v + 16)], 3, PAPER).flush(0)
         elif kind == 'bars':
-            for i, j in ((0, 0), (0, 8), (3, 16)): g.shape([(u - 13 + i, v - 2 + j), (u + 20 - i, v - 2 + j), (u + 17 - i, v + 4 + j), (u - 10 + i, v + 4 + j)], o.get('col', (222, 132, 76)), 1).flush(1.6)
+            for j in (0, 11): g.shape([(u - 11, v - 3 + j), (u + 20, v - 3 + j), (u + 24, v + 6 + j), (u - 15, v + 6 + j)], o.get('col', (222, 132, 76)), 1).flush(1.8)
         elif kind == 'scanner': g.shape([(u - 5, v - 7), (u + 15, v - 7), (u + 15, v + 17), (u - 5, v + 17)], (226, 234, 238), 2.5).flush(); g.shape([(u - 2, v + 1), (u + 12, v + 1), (u + 12, v + 14), (u - 2, v + 14)], (34, 92, 104), 1).flush(0); g.limb([(u, v + 7), (u + 4, v + 7), (u + 6, v + 12), (u + 8, v + 3), (u + 11, v + 7)], 1.7, MINT).flush(0)
         elif kind == 'kit': g.shape([(u - 13, v - 25), (u + 13, v - 25), (u + 13, v - 6), (u - 13, v - 6)], PAPER, 3).limb([(u - 5, v - 5), (u, v), (u + 5, v - 5)], 3, STEEL).flush(); g.limb([(u - 6, v - 15), (u + 6, v - 15)], 4, RED).limb([(u, v - 21), (u, v - 9)], 4, RED).flush(0)
         elif kind == 'wrench': g.limb([(u - 6, v - 9), (u + 8, v + 15)], 5, STEEL).limb([(u + 4, v + 20), (u + 8, v + 14), (u + 15, v + 16)], 5, STEEL).flush()
@@ -187,15 +187,16 @@ def recipe(p, x, y, name_en, name_zh, rows, w=300):
     return h
 
 
-def ribs(p, x, y, r=84, broken=True):
-    """What the scanner sees."""
+def ribs(p, x, y, r=84, broken=True, pins=0):
+    """What the scanner sees; pins: how many of the two broken ones are pinned."""
     p.dot(x, y, r + 5, fill=BG); p.dot(x, y, r, fill=(12, 48, 62), line=MINT, w=4); bone = (214, 238, 240)
     p.line([(x, y - r * .66), (x, y + r * .66)], bone, 9)
     for i in range(4):
         v = y - r * .48 + i * r * .29; n = r * (.5 + .13 * (1 - abs(i - 1.5) / 1.5))
         for s in (-1, 1):
             pts = [(x + s * n * math.sin(a / 10 * math.pi * .78) , v - r * .06 + r * .23 * (a / 10) ** 1.4) for a in range(11)]
-            if broken and s == 1 and i in (1, 2):
+            if s == 1 and 0 < i <= pins: p.line(pts, bone, 7); a, b = pts[2], (pts[7][0], pts[7][1] - 4); p.line([a, b], BG, 19); p.line([a, b], MINT, 13); [p.dot(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, 3.2, fill=BG) for k in (.14, .5, .86)]
+            elif broken and s == 1 and i in (1, 2):
                 p.line(pts[:6], RED, 7); p.line([(a + 7, b + 9) for a, b in pts[6:]], RED, 7); a, b = pts[6]; star(p, a + 6, b + 3, 15, FLAME, 6, 20)
             else: p.line(pts, bone, 7)
 
@@ -236,27 +237,32 @@ FLIGHT = .22
 def ease(u): u = min(1, max(0, u)); return u * u * (3 - 2 * u)
 
 
+def crates(p, x, floor):
+    """The cargo in the hold: two boxes at its inner wall."""
+    for a, b, w, h, c in ((x, floor, 44, 32, (150, 110, 66)), (x - 6, floor - 32, 32, 24, (96, 124, 136))): p.box(a - w / 2, b - h, a + w / 2, b, fill=mix(c, HULL, .3), line=BG, w=2.4, r=3); p.line([(a - w / 2 + 5, b - h / 2), (a + w / 2 - 5, b - h / 2)], mix(c, BG, .35), 3)
+
+
 def prey(t):
     """Where the three monsters are: name -> (x, y, facing, turn, biting, hurt) while they can be seen."""
     out = {}
     def add(name, dead, x, y, turn, bite=False):
         if t < dead: out[name] = (x, y, -1 if name != 'c' else 1, turn, bite, any(n == name and 0 <= t - s - FLIGHT < .25 for s, n in SHOTS))
-        elif t < dead + 2.2: u = t - dead; out[name] = (x + 14 * u * (1 if name != 'c' else -1), y - 16 * u, -1 if name != 'c' else 1, turn + 80 * u, False, True)
+        elif t < dead + 2.2: u = t - dead; out[name] = (x + 95 * u * (1 if name != 'c' else -1), y - 26 * u, -1 if name != 'c' else 1, turn + 26 * u, False, True)
     u = ease(t / 2.6); add('b', 2.6, 900 - 330 * u, 20 + 62 * u + 8 * math.sin(t * 3), -12)
     u = ease((t - .6) / 2.5)
     if t > .6: add('a', HIT_A, 1010 - 168 * u + 4 * math.sin(t * 9) * (t > 3.1), 150 + 146 * u, 14 * (1 - u), 3.0 < t < HIT_A)
     u = ease((t - 7.0) / 3.0)
-    if t > 7.0: add('c', 10.22, -70 + 360 * u * .55, 8 + 70 * u, 12)
+    if t > 7.0: add('c', 10.22, -150 + 160 * u, -2 + 68 * u, 13)
     return out
 
 
 def breach(q, t, names=(0, 1, 2), tags=True):
     """The whole scene at second t in a picture 960 wide; the ship is cut open, the sea is above and to the right of it."""
-    sea(q, -80, -120, 1060, 520, 0, 5); beasts = prey(t)
+    sea(q, -190, -120, 1060, 520, 0, 5); beasts = prey(t)
     # the hull and three rooms
     q.box(20, 142, 822, 418, fill=BG, r=34); q.box(23, 145, 819, 415, fill=HULL, line=LINE, w=3.4, r=31); rivets(q, 60, 790, 157, mix(LINE, SOFT, .2), 30); rivets(q, 60, 790, 404, mix(LINE, BG, .2), 30)
-    room(q, 44, CEIL, 336, DECK, (18, 50, 68)); room(q, 354, CEIL, 566, DECK, (18, 46, 62)); room(q, 584, CEIL, 796, DECK, (14, 40, 58), lamp=t < 3 or t > SEALED)
-    for i in names: q.text((60, 370, 600)[i], CEIL + 38, ('Guns 砲位', 'Amidships 中層', 'Docking port 對接艙口')[i], 17.5, SOFT)
+    room(q, 44, CEIL, 336, DECK, (18, 50, 68)); room(q, 354, CEIL, 566, DECK, (18, 46, 62)); room(q, 584, CEIL, 796, DECK, (14, 40, 58), lamp=t < 3 or t > SEALED); crates(q, 612, DECK)
+    for i in names: q.text((60, 370, 590)[i], CEIL + 38, ('Guns 砲位', 'Amidships 中層', 'Cargo hold 貨艙')[i], 18, PALE, True)
     open_ = 3.0 <= t < SEALED; wet = 0 if t < 3 else 66 * ease((t - 3) / 3) if t < 9 else 66 * (1 - ease((t - 9) / 2.4))
     if 3 <= t < SEALED: q.shade([(584, CEIL), (796, CEIL), (796, DECK), (584, DECK)], RED, .11); q.glow(690, 200, 40, RED, .8); q.box(675, 192, 705, 199, fill=RED, r=3)
     # the hole in the outer wall
@@ -306,7 +312,7 @@ def spots(q, x, t, walking, home):
     """The mechanic: waits by the door, goes in when it is clear, welds, comes back."""
     if walking: return person(q, x, DECK - 5, 1.2, 'mec', 'stand', suit=True, t=t, walk=t * 1.7, face=-1 if home else 1, hold=held('torch'), hands=((6, 44), (18, 44)), mood='glad' if home else 'grit')
     if IN <= t < SEALED: return person(q, x, DECK - 5, 1.2, 'mec', 'weld', suit=True, t=t, mood='grit', hold=held('torch'), hands=((10, 58), (21, 63)))
-    if t >= SEALED and x > 700: return person(q, x, DECK - 5, 1.2, 'mec', 'cheer', suit=True, mood='glad', t=t, hands=((8, 40), (24, 92)))
+    if t >= SEALED and x > 700: return person(q, x, DECK - 5, 1.2, 'mec', 'cheer', suit=True, mood='glad', t=t, hands=((-27, 84), (40, 70)))
     return person(q, x, DECK - 5, 1.2, 'mec', 'ready', suit=True, t=t, mood='alarm' if 3 <= t < HIT_A else 'calm', hold=held('torch'), hands=((14, 46), (19, 42)))
 
 
@@ -317,15 +323,15 @@ def curve(a, b, c, n=14):
 
 def breach_story():
     def one(p):
-        q = look(p, -92, 4, 1.13); breach(q, 1.8, (0, 1))
-        say(p, 168, 12, 'Battle stations!\nCrawlers, upper right!', '戰鬥崗位！\n右上方有爬行者！', seen(p, q, (184, 256))); sound(p, 588, 132, 'BOOM!', '轟！', 46)
+        q = look(p, -166, 36, 1.08); breach(q, 2.46, (1,))
+        say(p, 168, 10, 'Battle stations!\nCrawlers, upper right!', '戰鬥崗位！\n右上方有爬行者！', seen(p, q, (184, 256))); sound(p, 622, 34, 'BOOM!', '轟！', 46)
     def two(p):
-        q = look(p, 330, 108, 1.47); breach(q, 4.1); say(p, 262, 10, "There's one right by the leak.\nLeaving it for now!", '破洞外還有一隻，先不補！', seen(p, q, (512, 270))); sound(p, 812, 148, 'CRACK!', '喀啦！', 44, (255, 150, 130), 8)
+        q = look(p, 330, 116, 1.4); breach(q, 4.1, ()); p.text(378, 162, 'Cargo hold 貨艙', 24, PALE, True); say(p, 262, 8, "There's one right by the leak.\nLeaving it for now!", '破洞外還有一隻，先不補！', seen(p, q, (512, 270))); sound(p, 806, 126, 'CRACK!', '喀啦！', 44, (255, 150, 130), 8)
     def three(p):
-        q = look(p, 0, 30, .985); breach(q, 9.36); tag(p, 456, 208, 'Standing by 待命', MINT, 18); tag(p, 734, 208, 'One welds 一個人補', AMBER, 18)
-        say(p, 560, 10, 'Beautiful! Got one from 24 m away!', '漂亮！在 24 公尺外打死一隻！', seen(p, q, (205, 262)))
+        q = look(p, -132, 8, .97); breach(q, 9.42); tag(p, *seen(p, q, (420, 238)), 'Standing by 待命', MINT, 18); tag(p, 822, seen(p, q, (0, 238))[1], 'One welds 一個人補', AMBER, 18)
+        say(p, 620, 8, 'Beautiful! Got one from 24 m away!', '漂亮！在 24 公尺外打死一隻！', seen(p, q, (205, 262)))
     def four(p):
-        q = look(p, 262, 108, 1.47); breach(q, 11.3, ()); say(p, 520, 22, 'Done cleaning up after the breach!', '對接艙口破洞，收尾完成！', seen(p, q, (726, 276)))
+        q = look(p, 268, 116, 1.4); breach(q, 10.8, (1,)); say(p, 700, 8, 'Done cleaning up after the breach!', '貨艙破洞，收尾完成！', seen(p, q, (738, 268)))
     return page('A breach in a fight', '交戰中的破洞', [
         ('0:00', 'The guns open up.', '砲位先開火。', one),
         ('0:12', 'A hole, and one is still at it: nobody goes in.', '破了洞，外面還有一隻：先不派人進去。', two),
@@ -339,8 +345,9 @@ def ribs_story():
     def one(p):
         room(p, 0, 0, AW, FLOOR, (18, 50, 66)); bed(p, 128, FLOOR, 180)
         person(p, 250, FLOOR - 6, 1.95, 'med', 'point', hands=((8, 40), (38, 54)), hold=held('scanner'), mood='busy')
-        g = person(p, 470, FLOOR - 6, 1.95, 'ast', 'stand', face=-1, mood='alarm', hands=((-6, 44), (6, 48)), lean=-4)
-        p.shade([(338, 262), (650, 110), (650, 300)], MINT, .16); ribs(p, 712, 198, 118); tag(p, 712, 344, 'Broken ribs 肋骨骨折', RED, 21)
+        p.shade([(346, 262), (452, 214), (452, 312)], MINT, .3); p.shade([(478, 262), (640, 104), (640, 292)], MINT, .16)
+        person(p, 470, FLOOR - 6, 1.95, 'ast', 'stand', face=-1, mood='alarm', hands=((-6, 44), (6, 48)), lean=-4)
+        ribs(p, 726, 196, 120); tag(p, 726, 346, 'Broken ribs 肋骨骨折', RED, 22)
         say(p, 330, 10, "Something's wrong with you.\nI'm telling everyone!", '你身上有狀況，我報給大家！', (262, 176))
     def two(p):
         room(p, 0, 0, AW, FLOOR, (18, 50, 66), lamp=False); p.box(0, 24, 118, FLOOR, fill=(30, 66, 80)); station_window(p, 232, 158, 54)
@@ -348,15 +355,15 @@ def ribs_story():
         g = person(p, 400, FLOOR - 6, 1.95, 'ast', 'stand', walk=.12, mood='calm', hands=((8, 47), (10, 44)), lean=5); speed(p, 330, 250, 3, 46)
         for i in range(4): p.poly([(486 + i * 34, 330), (500 + i * 34, 338), (486 + i * 34, 346)], mix(ROOM, MINT, .4 + .18 * i))
         bed(p, 730, FLOOR, 244, 70); surgeon_lamp(p, 730, 0, 160); person(p, 880, FLOOR - 6, 1.95, 'med', 'stand', face=-1, mood='glad', hands=((-10, 36), (26, 66)))
-        say(p, 560, 10, "It's quiet now. Come to the med bay\nand I'll fix your ribs.", '現在沒事，到醫療艙來，我把你的肋骨治好。', (862, 176), 24)
+        say(p, 560, 10, "It's quiet now. Come to the med bay\nand I'll fix your ribs.", '現在沒事，到醫療艙來，我把你的肋骨治好。', (862, 176), 26)
     def three(p):
         room(p, 0, 0, AW, FLOOR, (20, 56, 70), lamp=False); surgeon_lamp(p, 436, 0, 74)
         person(p, 566, FLOOR - 6, 1.95, 'med', 'operate', face=-1, mood='busy', hold=held('knife'), hands=((36, 71), (41, 69)), lean=6)
         bed(p, 480, FLOOR, 330, 92); lying(p, 470, FLOOR - 92, 1.75, 'ast', -1, 'calm', hands=((-10, 34), (-8, 30)))
         arm = Rig(p, 566, FLOOR - 6, 1.95, -1); arm.limb([(6, 52), (24, 50), (40, 70)], 9, PEOPLE['med']); held('knife')(arm, (41, 70), None); arm.disc(40, 70, 5, SKIN).flush()  # over the patient
-        person(p, 770, FLOOR - 6, 1.95, 'sec', 'carry', face=-1, hands=((20, 46), (22, 44)), hold=held('kit'))
+        ribs(p, 794, 226, 104, True, 1); tag(p, 794, 358, 'Pinned 釘好 1/2', MINT, 20)
         p.box(96, 236, 214, 250, fill=STEEL, line=BG, w=2.6, r=4); p.line([(108, 250), (108, FLOOR)], STEEL, 6); p.line([(202, 250), (202, FLOOR)], STEEL, 6); syringe(p, 158, 196, 1.25); tag(p, 156, 284, 'Painkiller 止痛', GREEN, 20)
-        say(p, 736, 10, "Brady needs surgery, I'll do it.", 'Brady 要開刀，我來。', (556, 180))
+        say(p, 716, 8, "Brady needs surgery, I'll do it.", 'Brady 要開刀，我來。', (556, 180))
     def four(p):
         room(p, 0, 0, AW, FLOOR, (18, 50, 66)); ribs(p, 142, 180, 96, False); p.dot(222, 246, 27, fill=GREEN, line=BG, w=4); p.line([(208, 246), (219, 258), (237, 233)], BG, 7)
         person(p, 372, FLOOR - 6, 1.95, 'med', 'stand', mood='glad', hands=((-12, 36), (26, 78)))
@@ -381,7 +388,7 @@ def gun_story():
         p.shade([(352, 236), (cx - 120, cy - 128), (cx - 120, cy + 128)], MINT, .12)
         scope(p, 330, 0, 228, 1.55); stool(p, 270, FLOOR, 1.7); person(p, 268, FLOOR - 10, 1.9, 'you', 'scope', mood='grit', hip=24, feet=((12, -3), (18, -3))); you(p, 262, 160)
         person(p, 96, FLOOR - 6, 1.95, 'sec', 'point', mood='alarm', hands=((-12, 36), (30, 60)))
-        say(p, 214, 8, 'Crawler, 55 m, lower right.\nYour gun reaches it!', '右下方 55 公尺，爬行者，你那座打得到！', (100, 178), 22)
+        say(p, 214, 8, 'Crawler, 55 m, lower right.\nYour gun reaches it!', '右下方 55 公尺，爬行者，你那座打得到！', (100, 178), 24)
     def two(p):
         room(p, 0, 0, AW, FLOOR, (18, 50, 68)); p.box(690, 96, 900, FLOOR, fill=DEVICE, line=BG, w=3, r=12); p.box(712, 118, 878, 196, fill=(8, 24, 36), line=RED, w=3, r=8); p.text(795, 140, 'AMMO 彈藥', 21, SOFT, True, 'mm'); p.box(728, 160, 862, 180, fill=BG, r=5); p.box(728, 160, 755, 180, fill=RED, r=5); tag(p, 795, 226, '20 %', RED, 22); p.box(716, 262, 874, 330, fill=(10, 28, 40), line=AMBER, w=3, r=7)
         scope(p, 226, 0, 228, 1.55); stool(p, 166, FLOOR, 1.7); person(p, 164, FLOOR - 10, 1.9, 'you', 'scope', mood='grit', hip=24, feet=((12, -3), (18, -3))); you(p, 156, 160)
@@ -391,17 +398,18 @@ def gun_story():
         sea(p, 0, 0, AW, AH, 0, 11); crawler(p, 846, 92, 1.0, -1, -8, .6); a, b = turret(p, 150, 322, -21, 1.75, 0); hull_floor(p, 0, 330, 326, 90)
         for i in range(15): u = i / 15; v = u + .034; f = lambda s: (a + (790 - a) * s, b + (100 - b) * s); p.line([f(u), f(v)], RED if .38 < u < .68 else SOFT, 5)
         person(p, 566, 296, 1.6, 'mec', 'swim', turn=-16, suit=True, mood='alarm', face=-1, hands=((38, 86), (-34, 82)), feet=((-12, 4), (8, 0))); bubbles(p, 520, 120, 1.2, 8, 90)
-        p.dot(a + 32, b - 60, 33, fill=BG); p.dot(a + 32, b - 60, 29, fill=RED); p.box(a + 14, b - 66, a + 50, b - 54, fill=PAPER, r=3); tag(p, a + 26, b + 50, 'Shot held 先不發', RED, 20)
+        p.dot(a + 32, b - 60, 33, fill=BG); p.dot(a + 32, b - 60, 29, fill=RED); p.box(a + 14, b - 66, a + 50, b - 54, fill=PAPER, r=3); tag(p, a + 26, b + 50, 'Shot held 先不發', RED, 20); you(p, 78, 240)
         say(p, 300, 10, "I'm in front of your gun,\nhold fire!", '我在砲口前面，先別開砲！', (520, 158))
     def four(p):
-        sea(p, 0, 0, AW, AH, 0, 21, (18, 62, 96), (5, 16, 32)); leviathan(p, 806, 150, 1.12, -1, .4); m = turret(p, 300, 250, -18, 1.35, 1.0, col=(176, 156, 206)); hull_floor(p, 0, 540, 254, 150)
-        room(p, 26, 288, 526, 410, (18, 50, 68), lamp=False, seams=False); f = lambda s: (m[0] + (650 - m[0]) * s, m[1] + (128 - m[1]) * s)
-        p.glow(*f(.62), 60, (206, 150, 255), .9); tracer(p, m, f(1), .62, (214, 160, 255), .4)
-        for i in range(3): p.box(226 + i * 34, 352, 252 + i * 34, 396, fill=STEEL, line=BG, w=2, r=5)
-        for i in range(2): p.glow(406 + i * 34, 374, 34, (206, 150, 255), .7); p.box(394 + i * 34, 352, 420 + i * 34, 396, fill=(196, 140, 246), line=BG, w=2, r=5)
-        tag(p, 272, 328, 'Plain 一般彈', STEEL, 17); tag(p, 430, 328, 'Kept 留著的', (206, 160, 255), 17)
-        person(p, 118, 404, 1.02, 'eng', 'stand', walk=.13, face=-1, mood='grit', hands=((26, 44), (22, 40)), hold=held('shell', col=(196, 140, 246)))
-        say(p, 200, 8, "That one's worth it!\nBringing the good rounds!", '這個值得！我把好彈送過去！', (120, 296))
+        sea(p, 0, 0, AW, AH, 0, 21, (18, 62, 96), (5, 16, 32)); leviathan(p, 846, 150, 1.06, -1, .4); gun = 428; m = turret(p, gun, 250, -20, 1.3, 1.0, col=(176, 156, 206)); hull_floor(p, 0, 560, 254, 150); good = (196, 140, 246)
+        room(p, 26, 288, 546, 410, (18, 50, 68), lamp=False, seams=False); f = lambda s: (m[0] + (690 - m[0]) * s, m[1] + (128 - m[1]) * s)
+        p.glow(*f(.72), 60, (206, 150, 255), .9); tracer(p, m, f(1), .72, (214, 160, 255), .4)
+        for i in range(3): p.box(64 + i * 26, 350, 84 + i * 26, 394, fill=STEEL, line=BG, w=2, r=5)
+        for i in range(2): p.glow(221 + i * 28, 372, 32, (206, 150, 255), .7); p.box(210 + i * 28, 350, 232 + i * 28, 394, fill=good, line=BG, w=2, r=5)
+        tag(p, 100, 327, 'Plain 一般彈', STEEL, 17); tag(p, 235, 327, 'Kept 留著的', (206, 160, 255), 17)
+        person(p, 338, 404, 1.02, 'eng', 'stand', walk=.13, mood='grit', hands=((26, 44), (22, 40)), hold=held('shell', col=good)); speed(p, 306, 356, 2, 26)
+        scope(p, gun + 32, 288, 338, .8); stool(p, gun, 404, .95); person(p, gun - 1, 400, 1.02, 'you', 'scope', mood='grit', hip=24, feet=((12, -3), (18, -3))); you(p, 500, 352)
+        say(p, 190, 8, "That one's worth it!\nBringing the good rounds!", '這個值得！我把好彈送過去！', (338, 300))
     return page('You at the gun', '你坐砲位的時候', [
         ('0:00', 'A crewmate calls the targets your gun reaches.', '隊友幫你報你打得到的目標。', one),
         ('0:15', 'You keep firing, someone brings the next box.', '你繼續打，下一箱彈藥有人送來。', two),
@@ -418,19 +426,19 @@ def fabricator_story():
     def one(p):
         room(p, 0, 0, AW, FLOOR, (20, 52, 62)); fabricator(p, 470, FLOOR, 1.12); person(p, 330, FLOOR - 6, 1.95, 'you', 'point', mood='busy', hands=((-10, 36), (30, 60))); you(p, 318, 150)
         recipe(p, 620, 84, 'Your recipe', '你的配方', [(IRON, 'Iron', '鐵', 1, 1), (COPPER, 'Copper', '銅', 0, 2)], 304); p.shade([(540, 180), (618, 96), (618, 216)], MINT, .18)
-        person(p, 122, FLOOR - 6, 1.95, 'ast', 'stand', mood='glad', hands=((-12, 36), (24, 70))); say(p, 172, 14, "I'll get copper ×2.", '我去拿 銅 ×2。', (128, 172))
+        person(p, 122, FLOOR - 6, 1.95, 'ast', 'stand', mood='glad', hands=((-12, 36), (24, 70))); say(p, 172, 14, "I'll get copper ×2.", '我去拿銅 ×2。', (128, 172))
     def two(p):
         room(p, 0, 0, AW, FLOOR, (20, 52, 62)); cabinet(p, 116, FLOOR, 128, 232, True, [[(150, 90, 70)] * 3, [COPPER] * 2, [IRON] * 4, [(196, 170, 90)] * 2], 'Stores 倉庫')
         person(p, 420, FLOOR - 6, 1.95, 'ast', 'stand', walk=.13, mood='grit', hands=((28, 50), (24, 42)), hold=held('bars'), lean=9); speed(p, 340, 214, 6, 92)
         fabricator(p, 806, FLOOR, 1.0); person(p, 676, FLOOR - 6, 1.95, 'you', 'ready', mood='calm'); you(p, 668, 150); sound(p, 420, 116, 'DASH!', '衝！', 44, MINT)
     def three(p):
-        room(p, 0, 0, AW, FLOOR, (20, 52, 62)); fabricator(p, 520, FLOOR, 1.3, True); person(p, 684, FLOOR - 6, 1.95, 'ast', 'point', face=-1, mood='glad', hands=((26, 34), (33, 29)), hold=held('bars')); person(p, 356, FLOOR - 6, 1.95, 'you', 'point', mood='glad', hands=((-26, 78), (37, 62))); you(p, 338, 142)
+        room(p, 0, 0, AW, FLOOR, (20, 52, 62)); fabricator(p, 520, FLOOR, 1.3, True); person(p, 684, FLOOR - 6, 1.95, 'ast', 'point', face=-1, mood='glad', hands=((24, 40), (30, 27))); person(p, 356, FLOOR - 6, 1.95, 'you', 'point', mood='glad', hands=((-26, 78), (37, 62))); you(p, 338, 142)
         say(p, 760, 12, 'Copper ×2 is\nin the fabricator.', '銅 ×2 放進加工台了。', (690, 172))
     def four(p):
         room(p, 0, 0, AW, FLOOR, (20, 52, 62)); fabricator(p, 500, FLOOR, 1.12); person(p, 360, FLOOR - 6, 1.95, 'you', 'ready', mood='calm'); you(p, 350, 152)
         recipe(p, 628, 150, 'Another one', '另一個配方', [(COPPER, 'Copper', '銅', 2, 2), (PLASTIC, 'Plastic', '塑膠', 0, 1)], 300); p.shade([(570, 226), (626, 162), (626, 282)], RED, .16)
-        person(p, 116, FLOOR - 6, 1.95, 'eng', 'stand', mood='calm', hands=((-22, 52), (24, 54))); say(p, 306, 10, "Still short of plastic ×1.\nThe store here sells it.", '還差塑膠 ×1，這裡的商店有賣。', (138, 172))
-        p.box(774, 340, 784, FLOOR, fill=(92, 58, 36)); p.box(704, 306, 854, 354, fill=(120, 74, 44), line=BG, w=3, r=6); p.text(779, 330, 'STORE 商店', 22, FLAME, True, 'mm')
+        person(p, 116, FLOOR - 6, 1.95, 'eng', 'stand', mood='calm', hands=((-22, 52), (24, 54))); say(p, 306, 10, "Still short of plastic ×1.\nThe store here sells it.", '還差塑膠 ×1，這裡的商店有賣。', (138, 172), 25)
+        station_window(p, 690, 339, 34); p.box(746, 316, 896, 362, fill=(120, 74, 44), line=BG, w=3, r=6); p.text(821, 339, 'STORE 商店', 22, FLAME, True, 'mm')
     return page('You at the fabricator', '你在加工台的時候', [
         ('0:00', 'You pick a recipe. Two parts are missing.', '你選了配方，還缺兩份料。', one),
         ('0:06', 'Whoever is free gets them. You stay where you are.', '有空的人去拿，你不用離開。', two),
@@ -460,12 +468,12 @@ def down_story():
         g = person(p, 300, 330, 1.55, 'sec', 'swim', turn=44, face=-1, suit=True, mood='grit', hands=((26, 74), (-36, 50)), feet=((-9, 0), (7, 9)))
         x, y = grip(g.hand, 1.55, 1, -84, (18, 98)); person(p, x, y, 1.55, 'you', 'swim', turn=-84, face=1, suit=True, mood='out', hands=((14, 94), (18, 98)), feet=((-6, 0), (8, 3))); you(p, x + 40, y - 96)
         person(p, 660, 250, 1.55, 'ast', 'aim', turn=8, suit=True, mood='grit', hold=held('gun'), feet=((-10, 6), (8, 0))); tracer(p, (736, 158), (852, 128), .7, FLAME, .5); star(p, 738, 158, 24, FLAME, 8); crawler(p, 868, 118, .9, -1, -6, .9, True, True); bubbles(p, 620, 330, .9, 9, 100)
-        say(p, 330, 8, "You're down out there.\nI'll bring you back!", '你倒在外面，我去把人帶回來！', g.top)
+        say(p, 350, 8, "You're down out there.\nI'll bring you back!", '你倒在外面，我去把人帶回來！', g.top)
     def three(p):
         room(p, 0, 0, AW, FLOOR, (16, 46, 62)); flood(p, 0, AW, FLOOR - 20, FLOOR, 0, .5); p.box(20, 92, 104, FLOOR, fill=(58, 86, 98), line=BG, w=3, r=10); p.box(36, 112, 88, FLOOR - 4, fill=(26, 84, 110), r=8); tag(p, 112, 62, 'Airlock 氣閘', SOFT, 19)
         person(p, 360, FLOOR - 24, 1.85, 'med', 'press', mood='grit', hands=((31, 20), (28, 20)), lean=30, hip=18); lying(p, 412, FLOOR - 4, 1.7, 'you', -1, hands=((-12, 30), (-13, 34))); you(p, 236, 314); sound(p, 566, 262, 'CPR!', '', 42, RED)
         person(p, 800, FLOOR - 6, 1.95, 'eng', 'stand', walk=.13, face=-1, mood='grit', hands=((26, 48), (24, 42)), hold=held('kit'), lean=7); speed(p, 876, 226, 5, 60, -1)
-        say(p, 530, 8, "I can't leave the CPR.\nBring me adrenaline!", '我在 CPR 走不開，幫我拿腎上腺素過來！', (436, 206), 24)
+        say(p, 530, 8, "I can't leave the CPR.\nBring me adrenaline!", '我在 CPR 走不開，幫我拿腎上腺素過來！', (436, 206), 26)
     def four(p):
         room(p, 0, 0, AW, FLOOR, (20, 56, 70)); tag(p, 130, 62, 'Way is safe 路上安全', GREEN, 19); bed(p, 700, FLOOR, 250, 72); surgeon_lamp(p, 700, 0, 66); person(p, 872, FLOOR - 6, 1.95, 'med', 'ready', face=-1, mood='calm', hold=held('bandage'))
         g = person(p, 440, FLOOR - 6, 1.95, 'sec', 'stand', walk=.62, face=1, mood='grit', hands=((-26, 27), (-30, 29)), lean=12); lying(p, grip(g.hand, 1.7, -1, -90, (22, 96))[0], FLOOR - 8, 1.7, 'you', 1, 'out', hands=((18, 92), (22, 96))); you(p, 170, 304)
@@ -487,14 +495,15 @@ TELL = [(0, '0:00', 'The guns open up.', '砲位先開火。'), (3.0, '0:12', 'A
 
 def moment(t):
     """One frame of breach.gif."""
-    img = Image.new('RGB', (FW * SS, FH * SS), BG); p = Pen(img); q = look(p, 0, -16, 1.0); breach(q, t, names=(0, 1, 2)); at = lambda x, y: seen(p, q, (x, y)); inside = (0, 0, FW, FH - FS)
-    if .4 <= t < 2.7: say(p, 108, 8, 'Battle stations!', '戰鬥崗位！', at(178, 256), 21, bounds=inside)
-    if 3.4 <= t < 6.0: say(p, 440, 8, "There's one right by the leak.\nLeaving it for now!", '破洞外還有一隻，先不補！', at(520, 262), 21, bounds=inside)
-    if 7.9 <= t < SEALED: tag(p, 430, 259, 'Standing by 待命', MINT, 17); tag(p, 690, 259, 'One welds 一個人補', AMBER, 17)
-    if 10.7 <= t < 12.6: say(p, 420, 24, 'Beautiful! Got one!', '漂亮！打死一隻！', at(206, 256), 21, bounds=inside)
+    img = Image.new('RGB', (FW * SS, FH * SS), BG); p = Pen(img); q = look(p, -46, -34, .95); breach(q, t, names=(0, 1, 2)); at = lambda x, y: seen(p, q, (x, y)); inside = (0, 0, FW, FH - FS)
+    if .4 <= t < 2.7: say(p, 108, 8, 'Battle stations!', '戰鬥崗位！', at(178, 256), 22, bounds=inside)
+    if 3.4 <= t < 6.0: say(p, 440, 8, "There's one right by the leak.\nLeaving it for now!", '破洞外還有一隻，先不補！', at(520, 262), 22, bounds=inside)
+    if 7.9 <= t < SEALED: tag(p, *at(420, 238), 'Standing by 待命', MINT, 17); tag(p, *at(716, 238), 'One welds 一個人補', AMBER, 17)
+    if 6.4 <= t < 7.8: say(p, 420, 24, 'Beautiful! Got one!', '漂亮！打死一隻！', at(206, 256), 22, bounds=inside)
+    if 10.8 <= t < 12.7: say(p, 730, 8, 'Done cleaning up after the breach!', '貨艙破洞，收尾完成！', at(738 - 224 * ease((t - 11.6) / 1.2), 266), 22, bounds=inside)
     _, time, en, zh = [c for c in TELL if t >= c[0]][-1]
     p.box(0, FH - FS, FW, FH, fill=(10, 28, 42)); p.box(0, FH - FS, FW, FH - FS + 3, fill=LINE); n = p.width(time, 25, True) + 26; p.box(18, FH - 82, 18 + n, FH - 42, fill=MINT, r=9); p.text(18 + n / 2, FH - 63, time, 25, BG, True, 'mm')
-    p.text(n + 36, FH - 76, en, 26, INK, True); p.text(n + 36, FH - 45, zh, 24, SOFT); p.text(FW - 16, FH - 13, NOTE, 15.5, SOFT, False, 'rm')
+    p.text(n + 36, FH - 76, en, 26, INK, True); p.text(n + 36, FH - 45, zh, 24, PALE, True); p.text(FW - 16, FH - 13, NOTE, 15.5, SOFT, False, 'rm')
     return img.resize((FW, FH), Image.LANCZOS)
 
 
@@ -514,7 +523,7 @@ def film(out):
     for f in frames:
         flat = f.quantize(palette=pal, dither=Image.Dither.NONE); pic = Image.frombytes('L', f.size, flat.tobytes()).point([*range(255), 0]); flat = flat.convert('RGB')
         if shown:  # what is the same, or as good as the same, is left see-through
-            r, g, b = ImageChops.difference(flat, shown).split(); same = ImageChops.lighter(ImageChops.lighter(r, g), b).point([255] * 10 + [0] * 246)
+            r, g, b = ImageChops.difference(flat, shown).split(); same = ImageChops.lighter(ImageChops.lighter(r, g), b).point([255] * 5 + [0] * 251)
             pic.paste(255, (0, 0), same); flat.paste(shown, (0, 0), same)
         shown = flat; keep = Image.frombytes('P', f.size, pic.tobytes()); keep.putpalette(table + [255, 0, 255]); done.append(keep)
     done[0].save(out, save_all=True, append_images=done[1:], duration=int(1000 / FPS), loop=0, optimize=False, disposal=1, transparency=255)
@@ -593,8 +602,9 @@ def replay():
         label(*at, n, name)
     a, b, c, d = box(home(1112, -8)); crawler(p, c - 74, d - 30, .5, -1, 0, .7, True); number(c - 22, d - 72, '5', 13)
     a, b, c, d = box(home(600, 432)); number(c + 32, b - 5, '3', 13); p.text(c + 52, b - 5, 'holes 破洞 ×2 → ×4', 18, SPRAY, True)
-    for v in (0, 1, 2, 3): star(p, a + 9 + (v % 2) * (c - a - 18), b + 26 + 16 * v, 9, SPRAY, 5, 20 * v)
-    p.text(24, 584, "Rooms and times are the log's.", 18, SOFT); p.text(24, 606, 'Where in the room is not in it.', 18, SOFT); p.text(24, 628, '房間和時間照紀錄；站在哪個位置，紀錄沒寫。', 17.5, SOFT)
+    for x, y, way in ((a, b + 22, 1), (c, b + 30, -1), (a, b + 56, 1), (c, b + 74, -1)):  # water comes in through the hull
+        p.poly([(x - way * 9, y - 8), (x + way * 2, y - 6), (x - way, y), (x + way * 3, y + 6), (x - way * 9, y + 9)], (32, 108, 148)); spray = curve((x - way * 4, y), (x + way * 13, y - 2), (x + way * 17, y + 17), 8); p.line(spray, SPRAY, 4); p.line(spray, PAPER, 1.4)
+    p.shade([(12, 564), (430, 564), (430, 641), (12, 641)], BG, .8); p.text(24, 580, 'Times and rooms are from the log.', 18, PALE); p.text(24, 602, 'It does not say where in a room somebody stood.', 18, PALE); p.text(24, 626, '時間和房間照紀錄；站在房間的哪裡，紀錄沒寫。', 18, PALE)
     # the clock
     sec = lambda c: sum(int(v) * m for v, m in zip(c.split(':'), (3600, 60, 1))); t0, t1 = (sec(c) for c in rows(data, 'span')[0]); T = lambda c: 60 + (sec(c) - t0) / (t1 - t0) * 1800
     p.box(0, 646, W, H, fill=BG); p.box(0, 645, W, 648, fill=LINE); p.box(60, 692, 1860, 698, fill=(30, 66, 84), r=3)
@@ -603,10 +613,10 @@ def replay():
     for n, e in events.items(): number(T(e[1]), 671, n)
     for i, (n, e) in enumerate(events.items()):
         x, y = 12 + i % 4 * 475, 730 + i // 4 * 174; p.box(x, y, x + 467, y + 168, fill=(13, 36, 52), line=mix(kind[e[3]], BG, .45), w=2.4, r=13); number(x + 30, y + 27, n); p.text(x + 56, y + 27, e[1] + (f' → {e[2]}' if e[2] != e[1] else ''), 20.5, kind[e[3]], True)
-        a = wrap(p, e[4], 24, 442, True); b = wrap(p, e[5], 22, 436); room_for(len(a) + len(b), 4, e[4]); v = y + 59
-        for z in a: p.text(x + 15, v, z, 24, INK, True); v += 28
-        v += 2
-        for z in b: p.text(x + 15, v, z, 22, SOFT); v += 26
+        a = wrap(p, e[4], 26, 442, True); b = wrap(p, e[5], 23, 442, True); room_for(len(a) * 31 + len(b) * 28, 114, e[4]); v = y + 62
+        for z in a: p.text(x + 15, v, z, 26, INK, True); v += 31
+        v += 3
+        for z in b: p.text(x + 15, v, z, 23, PALE, True); v += 28
     return img.resize((W, H), Image.LANCZOS)
 
 

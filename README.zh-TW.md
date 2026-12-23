@@ -15,7 +15,7 @@
 
 ## 看起來像這樣
 
-![示意圖，不是遊戲畫面：爬行者來襲，對接艙口破了洞，旁邊沒有敵人之後一個人去焊，砲繼續打](docs/images/scenes/breach.gif)
+![示意圖，不是遊戲畫面：爬行者來襲，貨艙破了洞，旁邊沒有敵人之後一個人去焊，砲繼續打](docs/images/scenes/breach.gif)
 
 畫出來的「交戰中的破洞」。其他圖畫故事（示意圖，不是遊戲畫面）：[你在船外倒下的時候](docs/images/scenes/you-are-down.png) ·
 [你坐砲位的時候](docs/images/scenes/you-at-the-gun.png) · [你在加工台的時候](docs/images/scenes/you-at-the-fabricator.png) ·

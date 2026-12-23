@@ -20,7 +20,7 @@ part is vanilla again.
 
 ## What it looks like
 
-![Illustration, not gameplay: crawlers attack, a hole opens in the docking port, one bot welds it once nothing is near while the gun keeps firing](docs/images/scenes/breach.gif)
+![Illustration, not gameplay: crawlers attack, a hole opens in the cargo hold, one bot welds it once nothing is near while the gun keeps firing](docs/images/scenes/breach.gif)
 
 A breach in a fight, drawn. More picture stories (illustrations, not gameplay):
 [when you go down outside](docs/images/scenes/you-are-down.png) · [you at the gun](docs/images/scenes/you-at-the-gun.png) ·
