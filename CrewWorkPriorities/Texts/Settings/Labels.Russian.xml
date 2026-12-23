@@ -332,6 +332,8 @@
   <cwp.setting.closecombat.toolsdown.desc>Сварочный аппарат и резак не используются как оружие, пока в том же помещении есть свои.</cwp.setting.closecombat.toolsdown.desc>
   <cwp.setting.closecombat.tooclose>Не стрелять мимо своего вплотную</cwp.setting.closecombat.tooclose>
   <cwp.setting.closecombat.tooclose.desc>Никогда не стрелять, если свой сцепился с целью или стоит прямо перед дулом.</cwp.setting.closecombat.tooclose.desc>
+  <cwp.setting.closecombat.guests>Пассажиры тоже следят за линией огня</cwp.setting.closecombat.guests>
+  <cwp.setting.closecombat.guests.desc>Вооруженный пассажир на борту не стреляет, пока на линии огня или в зоне взрыва есть свои.</cwp.setting.closecombat.guests.desc>
   <cwp.setting.closecombat.rearaid>Помощь в тылу</cwp.setting.closecombat.rearaid>
   <cwp.setting.closecombat.rearaid.desc>Медики продолжают лечить игрока позади линии боя, пока враг достаточно далеко.</cwp.setting.closecombat.rearaid.desc>
   <cwp.setting.husks.enabled>Включено</cwp.setting.husks.enabled>

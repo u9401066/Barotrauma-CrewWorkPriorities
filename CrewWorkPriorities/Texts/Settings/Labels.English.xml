@@ -332,6 +332,8 @@
   <cwp.setting.closecombat.toolsdown.desc>A welder or cutter is not used as a weapon while a crewmate shares the room.</cwp.setting.closecombat.toolsdown.desc>
   <cwp.setting.closecombat.tooclose>Never fire past a close crewmate</cwp.setting.closecombat.tooclose>
   <cwp.setting.closecombat.tooclose.desc>Never fire with a crewmate tangled with the target or right in front of the muzzle.</cwp.setting.closecombat.tooclose.desc>
+  <cwp.setting.closecombat.guests>Passengers watch their line of fire too</cwp.setting.closecombat.guests>
+  <cwp.setting.closecombat.guests.desc>An armed passenger aboard holds his fire while one of ours is in the line or the blast.</cwp.setting.closecombat.guests.desc>
   <cwp.setting.closecombat.rearaid>Rear aid</cwp.setting.closecombat.rearaid>
   <cwp.setting.closecombat.rearaid.desc>Medics still treat a player behind the line while the enemy is far enough.</cwp.setting.closecombat.rearaid.desc>
   <cwp.setting.husks.enabled>Enabled</cwp.setting.husks.enabled>

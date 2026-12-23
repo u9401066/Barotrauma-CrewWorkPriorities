@@ -332,6 +332,8 @@
   <cwp.setting.closecombat.toolsdown.desc>同じ部屋に仲間がいる間は、溶接工具やカッターを武器として使いません。</cwp.setting.closecombat.toolsdown.desc>
   <cwp.setting.closecombat.tooclose>至近の仲間越しに撃たない</cwp.setting.closecombat.tooclose>
   <cwp.setting.closecombat.tooclose.desc>仲間が標的ともつれているときや、銃口のすぐ前にいるときは決して撃ちません。</cwp.setting.closecombat.tooclose.desc>
+  <cwp.setting.closecombat.guests>乗客も射線を確認する</cwp.setting.closecombat.guests>
+  <cwp.setting.closecombat.guests.desc>武器を持った乗客も、射線上や爆発範囲に仲間がいる間は撃ちません。</cwp.setting.closecombat.guests.desc>
   <cwp.setting.closecombat.rearaid>後方での手当て</cwp.setting.closecombat.rearaid>
   <cwp.setting.closecombat.rearaid.desc>敵が十分に離れていれば、医者は前線の後ろにいるプレイヤーの治療を続けます。</cwp.setting.closecombat.rearaid.desc>
   <cwp.setting.husks.enabled>有効</cwp.setting.husks.enabled>

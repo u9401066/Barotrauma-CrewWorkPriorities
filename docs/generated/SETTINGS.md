@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-768 keys: Feature 320, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
+769 keys: Feature 321, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -469,6 +469,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<CloseCombat crowdrisk>` | Value | 0.02 | 0–1 | now / 立即 | Risk in a crowd | 人多時可接受的誤傷機率 |  |
 | `<CloseCombat toolsdown>` | Feature | true |  | now / 立即 | No tools as weapons near crew | 隊友在旁不用工具當武器 | toolsdown 房間裡有別的船員時焊槍、切割器不當武器 |
 | `<CloseCombat tooclose>` | Feature | true |  | now / 立即 | Never fire past a close crewmate | 隊友太近不開火 | tooclose（預設 true）隊友跟目標纏在一起、或在槍口前 3 公尺內時一發都不開（不看射擊錐） |
+| `<CloseCombat guests>` | Feature | true |  | now / 立即 | Passengers watch their line of fire too | 乘客開槍也看隊友 | guests（預設 true）船上帶槍的乘客（護送任務的人）開槍前也看射線和爆炸範圍裡有沒有我們的人，有就先不開 |
 | `<CloseCombat rearaid>` | Feature | true |  | now / 立即 | Rear aid | 後排救護 | rearaid：敵人離得夠遠時，醫護仍上前治療戰線後的玩家 |
 | `<Kills enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 擊殺歡呼：說出打死哪一隻、離多遠 |
 | `<Kills players>` | Feature | true |  | now / 立即 | Cheer players' kills | 玩家擊殺也歡呼 | players 玩家打死的也歡呼，merge 幾秒內的合成一句 |

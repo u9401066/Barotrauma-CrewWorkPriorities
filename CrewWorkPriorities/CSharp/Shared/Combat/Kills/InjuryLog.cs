@@ -88,6 +88,11 @@ namespace CrewWorkPriorities
 
         /// <summary>Friendly hits this round (the close combat's rules and the test harness read it).</summary>
         internal static int FriendlyHits { get => Mine.FriendlyHits; private set => Mine.FriendlyHits = value; }
+        /// <summary>B2 (2.26.0): hits of a guest aboard on the crew this round.</summary>
+        internal static int GuestHits { get => Mine.GuestHits; private set => Mine.GuestHits = value; }
+
+        /// <summary>The round report's line: the crew's hits on its own, and the guests' on the crew.</summary>
+        internal static string RoundLine() => Settings.Enabled ? $"誤傷 {FriendlyHits} 次、客人打到我們 {GuestHits} 次" : "";
 
         /// <summary>The attack being applied (ApplyAttack prefix): its victim and attacker too (8C-9, review combat-1).</summary>
         public static void AttackPrefix(Character __instance, Character attacker, Attack attack)
@@ -144,8 +149,12 @@ namespace CrewWorkPriorities
                 // below need a human (an attacking one for an enemy victim, a human victim of ours): nothing else gets past them.
                 if (!victim.IsHuman && attacker?.IsHuman != true) { return; }
                 var source = current?.SourceItem;
+                // B2 (2.26.0): the guests of the ship (an escort mission's own): what hurts them is written down as for the crew, and what they do
+                // to us is friendly fire. A guest's bolt read as an enemy's hit, and nobody could find out who had wounded one of them.
+                bool guest = Passengers.IsOrWasPassenger(victim) && HomeScope.IsAtHome(victim);
+                bool byGuest = attacker != null && attacker != victim && Passengers.IsOrWasPassenger(attacker);
                 // 2.21.3: the crew's hits on an enemy (who hit what, melee or not), nothing logged.
-                if (!Sides.IsCrew(victim))
+                if (!Sides.IsCrew(victim) && !guest)
                 {
                     if (attacker != null && attacker != victim && attacker.IsHuman && Sides.IsCrew(attacker) && __result.Damage > 0f) { CrewHit(attacker, victim, source); }
                     return;
@@ -174,12 +183,14 @@ namespace CrewWorkPriorities
                 }
                 tally.Hits++;
                 tally.Damage += __result.Damage;
-                bool friendlyFire = attacker != null && attacker != victim && attacker.IsHuman && attacker.TeamID == victim.TeamID;
+                bool byCrew = attacker != null && attacker != victim && Sides.IsCrew(attacker);
+                bool friendlyFire = attacker != null && attacker != victim && attacker.IsHuman && (attacker.TeamID == victim.TeamID || byGuest || (guest && byCrew));
                 if (attacker != null && attacker != victim)
                 {
                     if (lastBy.Count > 128) { lastBy.Clear(); }
                     lastBy[victim] = (attacker, attacker.Name, weapon, friendlyFire, now);
-                    if (!Sides.IsCrew(attacker))
+                    // Who hurt the crew among its enemies (a guest is none, and a guest isn't crew): the stand-aside rule, surgery and the vessels read it.
+                    if (!byCrew && !byGuest && !guest)
                     {
                         if (hostileHit.Count > 128) { hostileHit.Clear(); }
                         hostileHit[victim] = (attacker, now);
@@ -188,13 +199,15 @@ namespace CrewWorkPriorities
                         hitFrom[(victim, attacker)] = (now, MeleeHit(attacker, victim, source));
                     }
                 }
-                if (friendlyFire)
+                // 2.22.2 M3: the shooter's kept lane verdict goes at once (CloseCombat.GateCache.cs), a guest's too.
+                if (friendlyFire) { CloseCombat.ForgetGate(attacker); }
+                if (byGuest && !guest) { GuestHits++; }
+                // The counts, the minds and the close combat's monitor are about the crew's own hits on the crew.
+                if (friendlyFire && !byGuest && !guest)
                 {
                     FriendlyHits++;
                     friendly.Add((attacker, victim, now));
                     if (friendly.Count > 200) { friendly.RemoveAt(0); }
-                    // 2.22.2 M3: the shooter's kept lane verdict goes at once (CloseCombat.GateCache.cs).
-                    CloseCombat.ForgetGate(attacker);
                     // 2.21.0 minds: the victim's stress, and its trust in a shooting bot (a player: stress only).
                     Minds.Feel(victim, MindEvent.FriendlyHit, attacker);
                     // 2.21.3: the close combat's monitor, in the hit's own frame (its own try: a listener never breaks the log).
@@ -359,7 +372,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled) { return "受傷紀錄：關閉"; }
             var pairs = friendly.GroupBy(f => (f.Shooter, f.Victim)).Select(g => $"{g.Key.Shooter?.Name}→{g.Key.Victim?.Name} ×{g.Count()}").Take(5).ToList();
-            return $"受傷紀錄：本回合 {logged} 筆、誤傷 {FriendlyHits} 次{(pairs.Count > 0 ? $"（{string.Join("、", pairs)}）" : "")}";
+            return $"受傷紀錄：本回合 {logged} 筆、誤傷 {FriendlyHits} 次{(pairs.Count > 0 ? $"（{string.Join("、", pairs)}）" : "")}、客人打到我們 {GuestHits} 次";
         }
     }
 }
