@@ -39,8 +39,12 @@ namespace CrewWorkPriorities
             return entry.Option.IsEmpty ? coveredSome.Contains(entry.Order) : coveredKeys.Contains($"{entry.Order}:{entry.Option}");
         }
 
-        /// <summary>Some available bot is assigned this order (profile, job or player order), whatever the option.</summary>
-        public static bool Covers(Identifier order) => coveredSome.Contains(order);
+        /// <summary>
+        /// Some available bot is assigned this order (profile, job or player order), whatever the option. Before the round's first look
+        /// yes, as in <see cref="IsCovered"/>: a mechanic told that there is no electrician would take the electrical work, and keep the
+        /// device he began (TaskSpawner.HelpOther).
+        /// </summary>
+        public static bool Covers(Identifier order) => !Looked || coveredSome.Contains(order);
 
         public static bool Holds(Cond when)
         {
