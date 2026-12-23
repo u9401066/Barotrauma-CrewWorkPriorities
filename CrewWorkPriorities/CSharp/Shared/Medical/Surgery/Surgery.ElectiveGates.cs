@@ -69,27 +69,29 @@ namespace CrewWorkPriorities
             surgeon = null;
             bed = null;
             if (Off(p, GameClock.Now) is string off) { return off; }
-            if (Roster.WhyNot(p, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Rounds.Priority, null, FreeFlags.Aboard, FreeClaims.Unfit | FreeClaims.Escape | FreeClaims.Leased)) is string busy)
+            bed = BedFor(p, p, out string noBed, new Need { Cause = cause, Surgical = true });
+            if (bed == null) { return noBed; }
+            // With the bed's room: the reactor's warden doesn't leave it for this.
+            if (Roster.WhyNot(p, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Rounds.Priority, bed.Hull, FreeFlags.Aboard, FreeClaims.Unfit | FreeClaims.Escape | FreeClaims.Leased)) is string busy)
             {
                 return $"他{busy}";
             }
-            bed = BedFor(p, p, out string noBed, new Need { Cause = cause, Surgical = true });
-            if (bed == null) { return noBed; }
             if (Eta(p, bed) > Settings.SurgeryEta) { return "離病床太遠"; }
             var rules = MedicalKnowledge.SurgeryRules;
             // The plan the operating pass will make by the bed: not what a player has queued at the clinic.
             var plan = ClinicQueued(p, PlanFor(Findings(p, Examined(p)), MedicalKnowledge.Operations, SettingOn, Settings.Procedures));
             if (!plan.Ops.Any(o => Cures(o, cause))) { return string.Join("；", plan.Skipped.DefaultIfEmpty("沒有 bot 會做的術式")); }
-            surgeon = NearestSurgeon(p, plan, rules, (m, able) => SurgeonBusy(m, p, able, cause), out string none);
+            var room = bed.Hull;
+            surgeon = NearestSurgeon(p, plan, rules, (m, able) => SurgeonBusy(m, room, able, cause), out string none);
             return surgeon == null ? none ?? "沒有醫官" : null;
         }
 
         /// <summary>The surgeon passes the gate, but not with this operation (an implant is missing), or it has better things to do (null: ready).</summary>
-        private static string SurgeonBusy(Character m, Character p, OpPlan able, Affliction cause)
+        private static string SurgeonBusy(Character m, Hull room, OpPlan able, Affliction cause)
         {
             if (!able.Ops.Any(o => Cures(o, cause))) { return string.Join("；", able.Skipped); }
             if (Rounds.Holds(m)) { return "在巡房"; }
-            return Roster.WhyNot(m, new FreeNeed(WorkKind.Job, WorkClass.Support, Rounds.Priority + 1f, p.CurrentHull, FreeFlags.Aboard | FreeFlags.BothHands,
+            return Roster.WhyNot(m, new FreeNeed(WorkKind.Job, WorkClass.Support, Rounds.Priority + 1f, room, FreeFlags.Aboard | FreeFlags.BothHands,
                 FreeClaims.Unfit | FreeClaims.Escape | FreeClaims.Leased));
         }
 
