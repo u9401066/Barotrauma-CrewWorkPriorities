@@ -176,6 +176,8 @@ Best left alone:
 - Not quite the same as before, on purpose: whether the ship is docked, the outpost, who gives care and the power count start a round at
   their first values instead of the last round's, for up to a second, and a round too short for a self-check no longer reports the failures of
   the round before. An enemy vessel noticed in the round's first second stays known; it used to be forgotten and found again a second later.
+- Still as before, for now: three small values that 2.25.2 forgot to clear go on into the next round, because clearing them would change what the
+  crew does or says ([which ones](ROADMAP.md#left-for-later-by-2260)).
 - Measured outside the game (.NET 8, one computer, 5,500 made-up items in 200 cabinets): the stock count took 5 to 10 ms and takes about 0.1; the look for
   things to gather took 33 to 42 ms in one frame and takes 6 to 13, spread over about ten.
 - 17 modules had nothing left to register and went from the module list: `cwp_status` counts 128 on the server instead of 145. What their
