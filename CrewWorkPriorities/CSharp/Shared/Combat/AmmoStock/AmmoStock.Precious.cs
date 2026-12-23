@@ -14,6 +14,8 @@ namespace CrewWorkPriorities
         /// <summary>Once a second, beside the swaps: one job per loader with a precious round in it and a plain one aboard to take its place.</summary>
         private static void PublishPutBack()
         {
+            // With <Storage> off vanilla tidies, and to it a loader with a free slot is the round's shelf: it would go straight back.
+            if (!Storage.Settings.Enabled) { return; }
             foreach (var g in Gunnery.Guns)
             {
                 foreach (var loader in TurretAmmo.Loaders(g.Item))

@@ -8,6 +8,7 @@ using Barotrauma;
 using Barotrauma.Items.Components;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -35,7 +36,7 @@ namespace CrewWorkPriorities
                     slots += loader.Capacity;
                     loaded += Usable(loader);
                     float share = (float)loader.Capacity / kind.Slots;
-                    spare += kind.Stored.Count * share;
+                    spare += kind.Stored.Count(b => !PreciousRounds.Saved(loader, b.Prefab)) * share;
                     reserve += kind.Target * share;
                 }
                 if (!any) { continue; }

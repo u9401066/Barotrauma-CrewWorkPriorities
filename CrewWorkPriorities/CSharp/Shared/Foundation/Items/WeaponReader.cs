@@ -121,6 +121,13 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>2.26.0: what a round does where it hits, its blast included, and how far that blast reaches (px), counted as for <see cref="Read"/>.</summary>
+        public static (float Hit, float Blast) Shot(XElement round, Func<string, bool> wound)
+        {
+            var r = Round(round, wound);
+            return (r.Hit, r.Blast);
+        }
+
         /// <summary>One round's harm: its hit (every pellet), its damaging blast, what it does to walls, fire.</summary>
         private static RoundTraits Round(XElement item, Func<string, bool> wound)
         {

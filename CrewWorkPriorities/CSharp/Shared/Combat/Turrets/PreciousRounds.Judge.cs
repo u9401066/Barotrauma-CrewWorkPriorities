@@ -18,9 +18,30 @@ namespace CrewWorkPriorities
         /// <summary>What one shot takes of a round that is gone with it (%).</summary>
         private const float WholeRound = 100f;
 
-        /// <summary>The verdict per loader and round prefab, and the price of a share of the plain round per loader prefab.</summary>
-        private static readonly Dictionary<(ItemPrefab Loader, ItemPrefab Round), bool> verdicts = new Dictionary<(ItemPrefab Loader, ItemPrefab Round), bool>();
-        private static readonly Dictionary<ItemPrefab, float> plainShots = new Dictionary<ItemPrefab, float>();
+        /// <summary>What a round is for one kind of loader (whatever is out there now, and whatever the switch says).</summary>
+        private readonly struct Verdict
+        {
+            /// <summary>Too good for small fry.</summary>
+            public readonly bool Precious;
+            /// <summary>...and the one to bring for what is worth it: no gravity shell, no nuclear one.</summary>
+            public readonly bool Better;
+            /// <summary>Its author holds it back, or it is a nuclear one he gave no rank: no plain round, and never brought first.</summary>
+            public readonly bool HeldBack;
+            /// <summary>Gone with its shot (a shell; a box has many).</summary>
+            public readonly bool OneShot;
+
+            public Verdict(bool precious, bool better, bool heldBack, bool oneShot)
+            {
+                Precious = precious;
+                Better = better;
+                HeldBack = heldBack;
+                OneShot = oneShot;
+            }
+        }
+
+        /// <summary>The verdict per loader and round prefab, and the plain round per loader prefab: the price of a share of it, and how hard it hits.</summary>
+        private static readonly Dictionary<(ItemPrefab Loader, ItemPrefab Round), Verdict> verdicts = new Dictionary<(ItemPrefab Loader, ItemPrefab Round), Verdict>();
+        private static readonly Dictionary<ItemPrefab, (float Price, float Hit)> plainShots = new Dictionary<ItemPrefab, (float Price, float Hit)>();
         /// <summary>The rounds a loader prefab takes, as a standing question to the item scan.</summary>
         private static readonly Dictionary<ItemPrefab, ItemScan.PrefabFilter> rounds = new Dictionary<ItemPrefab, ItemScan.PrefabFilter>();
 
@@ -32,14 +53,21 @@ namespace CrewWorkPriorities
             rounds.Clear();
         }
 
-        /// <summary>Too good for small fry in this loader's gun (whatever is out there now, and whatever the switch says).</summary>
-        private static bool IsPrecious(ItemContainer loader, ItemPrefab round)
+        /// <summary>What this round is for this loader's gun.</summary>
+        private static Verdict Judge(ItemContainer loader, ItemPrefab round)
         {
             var key = (loader.Item.Prefab, round);
-            if (verdicts.TryGetValue(key, out bool yes)) { return yes; }
-            float price = round.DefaultPrice?.Price ?? 0f;
-            return verdicts[key] = PreciousRule.IsPrecious(AlienMade(round, 0), price, price * ShotTakes(round), PlainShot(loader));
+            if (verdicts.TryGetValue(key, out var known)) { return known; }
+            float price = round.DefaultPrice?.Price ?? 0f, takes = ShotTakes(round), rank = round.BotPriority;
+            var plain = PlainShot(loader);
+            bool precious = PreciousRule.IsPrecious(AlienMade(round, 0), price, price * takes, plain.Price);
+            var shot = Weapons.Shot(TurretRounds.ProjectileOf(round));
+            bool heldBack = PreciousRule.IsHeldBack(rank, shot.Blast);
+            return verdicts[key] = new Verdict(precious, PreciousRule.IsBetter(precious, heldBack, rank, shot.Hit, plain.Hit), heldBack, takes >= WholeRound);
         }
+
+        /// <summary>Too good for small fry in this loader's gun.</summary>
+        private static bool IsPrecious(ItemContainer loader, ItemPrefab round) => Judge(loader, round).Precious;
 
         /// <summary>An alien material itself (vanilla files it under both), or something no recipe makes without one.</summary>
         private static bool AlienMade(ItemPrefab prefab, int depth)
@@ -86,19 +114,23 @@ namespace CrewWorkPriorities
             return most > 0f ? most : WholeRound;
         }
 
-        /// <summary>The cheapest shot the loader takes that anybody can make (no blueprint, nothing to pay): price × share of the box (0: none).</summary>
-        private static float PlainShot(ItemContainer loader)
+        /// <summary>The cheapest shot the loader takes that anybody can make (no blueprint, nothing to pay): price × share of the box (0: none), and its hit.</summary>
+        private static (float Price, float Hit) PlainShot(ItemContainer loader)
         {
             var kind = loader.Item.Prefab;
-            if (plainShots.TryGetValue(kind, out float least)) { return least; }
+            if (plainShots.TryGetValue(kind, out var known)) { return known; }
+            float least = 0f;
+            ItemPrefab plain = null;
             foreach (var p in ItemPrefab.Prefabs)
             {
                 float price = p.DefaultPrice?.Price ?? 0f;
                 if (price <= 0f || !Takes(loader.ContainableItemIdentifiers, p) || !Ordinary(p)) { continue; }
                 float shot = price * ShotTakes(p);
-                if (least <= 0f || shot < least) { least = shot; }
+                if (plain != null && shot >= least) { continue; }
+                least = shot;
+                plain = p;
             }
-            return plainShots[kind] = least;
+            return plainShots[kind] = (least, plain == null ? 0f : Weapons.Shot(TurretRounds.ProjectileOf(plain)).Hit);
         }
 
         /// <summary>A fabricator makes it for anybody.</summary>

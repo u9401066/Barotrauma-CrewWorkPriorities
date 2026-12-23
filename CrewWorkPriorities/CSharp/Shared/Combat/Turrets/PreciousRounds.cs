@@ -13,8 +13,9 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// 好彈留著: precious turret rounds (<see cref="PreciousRule"/>: alien material, or dear shot for shot) are kept for a boss or an enemy
-    /// vessel. Otherwise the bots load plain rounds first; with none left, the precious ones after all. The one question, <see cref="Kept"/>,
-    /// is asked by vanilla's reloading, vanilla's loading order, the runner (<see cref="TurretAmmo"/>) and the peace stock
+    /// vessel. Otherwise the bots load plain rounds first; with none left, the precious ones after all, and for a gun that runs dry in a
+    /// fight the nearest: the owner's "還是以殺敵人為主". What the gun needs (<see cref="MomentOf"/>, <see cref="Kept(ItemContainer, Item)"/>) is
+    /// asked by vanilla's reloading, vanilla's loading order, the runner (<see cref="TurretAmmo"/>) and the peace stock
     /// (<see cref="AmmoStock"/>). What a player puts into a gun stays there.
     /// </summary>
     internal static partial class PreciousRounds
@@ -85,9 +86,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The one question: this round stays on its shelf for now, for this loader. It is precious, nothing out there is worth it, and the
-        /// gun has something plainer left, in the loader or aboard.
+        /// gun has something plainer left, in its loaders or aboard.
         /// </summary>
-        internal static bool Kept(ItemContainer loader, Item round) => On && round?.Prefab != null && IsPrecious(loader, round.Prefab) && !Worth && HasPlain(loader);
+        internal static bool Kept(ItemContainer loader, Item round) => On && round?.Prefab != null && IsPrecious(loader, round.Prefab) && !Worth && HasPlain(loader, LeftIn(loader));
 
         /// <summary><see cref="Kept(ItemContainer, Item)"/> for a round in a loader.</summary>
         internal static bool Kept(Item loaded) => loaded.ParentInventory is ItemInventory inside && Kept(inside.Container, loaded);
@@ -95,21 +96,52 @@ namespace CrewWorkPriorities
         /// <summary>The peace stock's: not counted as a spare and never made without a player asking, whatever is out there.</summary>
         internal static bool Saved(ItemContainer loader, ItemPrefab round) => On && IsPrecious(loader, round);
 
-        /// <summary>A plain round to shoot: in the loader, or a spare aboard.</summary>
-        private static bool HasPlain(ItemContainer loader) => PlainLoaded(loader) || StockOf(loader).Plain.Exists(i => !i.Removed);
+        /// <summary>A plain round to shoot: in one of the gun's loaders, or a spare aboard.</summary>
+        private static bool HasPlain(ItemContainer loader, (bool Plain, bool Dry) gun) => gun.Plain || StockOf(loader).Plain.Exists(i => !i.Removed);
 
-        private static bool PlainLoaded(ItemContainer loader)
+        /// <summary>
+        /// What the gun of this loader has left in all its loaders (two on one gun fire in turn), <paramref name="besides"/> left out: a
+        /// plain round, and whether it runs dry: nothing worth a shot in it, or one last shell.
+        /// </summary>
+        private static (bool Plain, bool Dry) LeftIn(ItemContainer loader, Item besides = null)
         {
-            foreach (var item in loader.Inventory.AllItems)
+            bool plain = false, box = false;
+            int usable = 0;
+            void Look(ItemContainer l)
             {
-                if (IsPlain(loader, item)) { return true; }
+                if (l.Item.Condition <= 0f) { return; }
+                foreach (var item in l.Inventory.AllItems)
+                {
+                    if (item == besides || item.ConditionPercentage < Gunnery.Settings.LowAmmo) { continue; }
+                    usable++;
+                    box |= !Judge(l, item.Prefab).OneShot;
+                    plain |= IsPlain(l, item);
+                }
             }
-            return false;
+            Look(loader);
+            foreach (var e in loader.Item.linkedTo)
+            {
+                if (e is not Item gun || gun.GetComponent<Turret>() == null) { continue; }
+                foreach (var other in TurretAmmo.Loaders(gun))
+                {
+                    if (other != loader) { Look(other); }
+                }
+            }
+            return (plain, usable == 0 || (usable == 1 && !box));
+        }
+
+        /// <summary>What the gun needs now from somebody who looks for a round for it.</summary>
+        private static PreciousRule.Moment MomentOf(ItemContainer loader)
+        {
+            var gun = LeftIn(loader);
+            if (Worth) { return gun.Dry ? PreciousRule.Moment.WorthDry : PreciousRule.Moment.Worth; }
+            if (gun.Dry) { return TurretAmmo.Fighting ? PreciousRule.Moment.Dry : PreciousRule.Moment.Quiet; }
+            return HasPlain(loader, gun) ? PreciousRule.Moment.Shooting : PreciousRule.Moment.Quiet;
         }
 
         /// <summary>Usable, not precious, and not held back by its author (a rope shell is no answer to a hungry crawler).</summary>
         private static bool IsPlain(ItemContainer loader, Item item) =>
-            item.ConditionPercentage >= Gunnery.Settings.LowAmmo && item.Prefab.BotPriority > PreciousRule.HeldBack && !IsPrecious(loader, item.Prefab);
+            item.ConditionPercentage >= Gunnery.Settings.LowAmmo && Judge(loader, item.Prefab) is { Precious: false, HeldBack: false };
 
         /// <summary>The spares aboard for this kind of loader, at most <see cref="LookEvery"/> s old.</summary>
         private static Stock StockOf(ItemContainer loader)
@@ -169,13 +201,21 @@ namespace CrewWorkPriorities
             public float Of(Item item)
             {
                 float rank = vanilla?.Invoke(item) ?? 1f;
-                return rank <= 0f || !On ? rank : rank * PreciousRule.Share(IsPrecious(loader, item.Prefab), item.Prefab.BotPriority, Worth);
+                if (rank <= 0f || !On) { return rank; }
+                var now = MomentOf(loader);
+                // Vanilla leaves out only loaders of the very same kind: a gun with another one would lose its plain round to this one.
+                if (item.Container is Item holder && holder != loader.Item && FeedsTurret(holder)) { return rank * PreciousRule.FromOtherGun(now); }
+                var round = Judge(loader, item.Prefab);
+                float share = PreciousRule.Share(round.Precious, round.Better, round.HeldBack, item.Prefab.BotPriority, now);
+                // Vanilla halves every kind but the spent one still in the loader: with the gun dry that is no reason to walk farther.
+                return now is PreciousRule.Moment.Dry or PreciousRule.Moment.WorthDry ? share : rank * share;
             }
         }
 
         /// <summary>
         /// Postfix of AIObjectiveLoadItem.IsValidContainable (the "load items" order and the profiles' loading task, which fill a rack with
-        /// whatever lies nearest): a kept round isn't one of its choices.
+        /// whatever lies nearest and never ask for a rank): a kept round is no choice while the gun still shoots plain ones, or while this bot
+        /// can take a plain one itself; with something worth it out there a plain one is none while it can take a better one.
         /// </summary>
         public static void ContainablePostfix(AIObjectiveLoadItem __instance, Item item, ref bool __result)
         {
@@ -183,9 +223,27 @@ namespace CrewWorkPriorities
             try
             {
                 var loader = __instance.ItemContainer;
-                if (loader?.Item != null && Config.IsManagedBot(__instance.character) && FeedsTurret(loader.Item) && Kept(loader, item)) { __result = false; }
+                var bot = __instance.character;
+                if (loader?.Item == null || !Config.IsManagedBot(bot) || !FeedsTurret(loader.Item)) { return; }
+                var round = Judge(loader, item.Prefab);
+                bool worth = Worth;
+                if (worth ? round.Better : !round.Precious) { return; }
+                // What it already carries to the gun goes in, whoever came or left meanwhile (vanilla would drop it on the way).
+                if (item == __instance.targetItem && item.IsOwnedBy(bot)) { return; }
+                var gun = worth ? default : LeftIn(loader);
+                __result = !(gun.Plain && !(gun.Dry && TurretAmmo.Fighting)) && !CanTake(__instance, worth ? StockOf(loader).Good : StockOf(loader).Plain, loader, worth);
             }
             catch (Exception e) { ModLog.Error("PreciousRounds.Containable", e); }
+        }
+
+        /// <summary>This bot could take one of these spares for its loader now (vanilla's own test: access, hands, nobody else's).</summary>
+        private static bool CanTake(AIObjectiveLoadItem objective, List<Item> spares, ItemContainer loader, bool better)
+        {
+            foreach (var spare in spares)
+            {
+                if ((!better || Judge(loader, spare.Prefab).Better) && objective.IsValidContainable(spare)) { return true; }
+            }
+            return false;
         }
 
         /// <summary>A turret's loader: marked as one, or linked to a turret.</summary>

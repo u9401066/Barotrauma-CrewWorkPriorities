@@ -24,8 +24,9 @@ namespace CrewWorkPriorities
                 else { round.RemoveTag(OwnTag); }
             }
             if (by.IsPlayer || !Config.IsManagedBot(by) || GameClock.Now - worthAt < OnTheWay || !Kept(loader, round)) { return; }
-            // Plain ones only behind a door this bot can't open: it had nothing else.
-            if (!PlainLoaded(loader) && !StockOf(loader).Plain.Exists(i => !i.Removed && i.HasAccess(by))) { return; }
+            // The gun ran dry in a fight: the nearest round was right. Plain ones only behind a door this bot can't open: it had nothing else.
+            var gun = LeftIn(loader, besides: round);
+            if ((gun.Dry && TurretAmmo.Fighting) || (!gun.Plain && !StockOf(loader).Plain.Exists(i => !i.Removed && i.HasAccess(by)))) { return; }
             Wasted++;
             WastedLast = $"{by.Name}：{round.Name} → {loader.Item.Name}";
             Log.Key(LogArea.Combat, $"[CWP] 彈藥：{by.Name} 把好彈 {round.Name} 裝進了 {loader.Item.Name}（外面沒有值得的目標，船上還有普通彈）");
@@ -68,14 +69,17 @@ namespace CrewWorkPriorities
             if (loader == null || !On || !Worth) { return false; }
             foreach (var item in StockOf(loader).Good)
             {
-                if (!item.Removed && PreciousRule.Better(true, item.Prefab.BotPriority)) { return true; }
+                if (!item.Removed && Judge(loader, item.Prefab).Better) { return true; }
             }
             return false;
         }
 
-        /// <summary>The runner's: only precious spares are left while the loader still has plain rounds: those are shot first, nobody runs yet.</summary>
+        /// <summary>
+        /// The runner's: only precious spares are left while the gun still has plain rounds: those are shot first, nobody runs yet. At its
+        /// last shell somebody does: no gun stands empty to save a round.
+        /// </summary>
         internal static bool Waits(ItemContainer loader) =>
-            loader != null && On && !Worth && PlainLoaded(loader) && StockOf(loader) is Stock s && s.Plain.Count == 0 && s.Good.Count > 0;
+            loader != null && On && !Worth && LeftIn(loader) is { Plain: true, Dry: false } && StockOf(loader) is Stock s && s.Plain.Count == 0 && s.Good.Count > 0;
 
         /// <summary>The runner says that he brings the good rounds, once a fight (false: he doesn't, or it was said).</summary>
         internal static bool Say(Character runner, ItemContainer loader, string gun) =>

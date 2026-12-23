@@ -7,6 +7,9 @@ namespace CrewWorkPriorities
     /// <summary>What counts as a spare round aboard.</summary>
     internal static partial class TurretAmmo
     {
+        /// <summary>A fight is on, as of the last look at the guns (<see cref="Update"/>, every 2 s).</summary>
+        internal static bool Fighting => combat;
+
         /// <summary>
         /// Ammunition a loader that takes <paramref name="ids"/> could get: something left in it, ours, aboard our subs, not in a turret's
         /// loader already nor in a player's or a stranger's hands.

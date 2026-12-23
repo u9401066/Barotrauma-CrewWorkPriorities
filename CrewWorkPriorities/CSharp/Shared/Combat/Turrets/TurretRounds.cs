@@ -178,6 +178,9 @@ namespace CrewWorkPriorities
             spawnedRound.Clear();
         }
 
+        /// <summary>What this ammunition fires: itself, or what its box spawns (null: not known). 2.26.0.</summary>
+        internal static ItemPrefab ProjectileOf(ItemPrefab ammo) => ProjectileElement(ammo) != null ? ammo : Spawned(ammo);
+
         /// <summary>The projectile an ammo box spawns when used (its &lt;SpawnItem&gt;), cached per box prefab.</summary>
         private static ItemPrefab Spawned(ItemPrefab ammo)
         {
