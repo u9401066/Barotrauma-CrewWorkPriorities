@@ -49,6 +49,20 @@ namespace CrewWorkPriorities
             return ref k;
         }
 
+        /// <summary>
+        /// The item belongs to one of the buckets of <paramref name="mask"/> (<see cref="MaskOf"/>), as it is now: for a look through the
+        /// item list itself that wants a few kinds of device out of thousands of items (about 10 ns an item).
+        /// </summary>
+        internal static bool Is(Item item, int mask) => (Look(item).Buckets & mask) != 0;
+
+        /// <summary>Several buckets as one mask for <see cref="Is"/>.</summary>
+        internal static int MaskOf(params ScanBucket[] buckets)
+        {
+            int mask = 0;
+            foreach (var bucket in buckets) { mask |= 1 << (int)bucket; }
+            return mask;
+        }
+
         /// <summary>The tags the item carries that its prefab hasn't; null: none.</summary>
         private static Identifier[] OwnTagsOf(Item item)
         {

@@ -9,6 +9,13 @@ namespace CrewWorkPriorities
     /// <summary>Power: what the grid delivers, and the devices on the way from the reactor.</summary>
     internal static partial class DamageControl
     {
+        /// <summary>The parts of the power scan (<see cref="Part"/>), by their buckets.</summary>
+        private static readonly int PowerParts = ItemScan.MaskOf(ScanBucket.Reactor, ScanBucket.PowerTransfer, ScanBucket.PowerContainer, ScanBucket.Pump, ScanBucket.OxygenGenerator);
+        /// <summary>Where fuel rods can be found (<see cref="FuelTag"/>; made on first use), and the scratch list of that look.</summary>
+        private static ItemScan.PrefabFilter fuelRods;
+        private static readonly List<Item> rodScratch = new List<Item>();
+
+        /// <summary>Our power parts as they are now, and whether there is a usable rod aboard outside a reactor.</summary>
         private static void ScanPower()
         {
             ReactorBroken = ReactorOnline = hasReactor = fuelAboard = false;
@@ -20,7 +27,8 @@ namespace CrewWorkPriorities
             float charge = 0f, capacity = 0f;
             foreach (var item in Item.ItemList)
             {
-                if (item.Removed || !WorldState.IsCrewSub(item.Submarine) || WorldState.IsDecor(item)) { continue; }
+                // 2.26.0: the parts first (one item in twenty is one), then whose it is.
+                if (item.Removed || !ItemScan.Is(item, PowerParts) || !WorldState.IsCrewSub(item.Submarine) || WorldState.IsDecor(item)) { continue; }
                 var info = Describe(item);
                 switch (info.Part)
                 {
@@ -50,9 +58,16 @@ namespace CrewWorkPriorities
                         loads.Add(item);
                         continue;
                 }
-                if (item.Condition > 0f && item.HasTag(FuelTag) && item.Container?.GetComponent<Reactor>() == null)
+            }
+            fuelRods ??= new ItemScan.PrefabFilter(p => p.Tags.Contains(FuelTag), noBanned: false, new[] { FuelTag });
+            ItemScan.CandidatesNow(fuelRods, rodScratch);
+            foreach (var rod in rodScratch)
+            {
+                if (rod.Condition > 0f && rod.HasTag(FuelTag) && WorldState.IsCrewSub(rod.Submarine) && !WorldState.IsDecor(rod) && Describe(rod).Part == Part.Other &&
+                    rod.Container?.GetComponent<Reactor>() == null)
                 {
                     fuelAboard = true;
+                    break;
                 }
             }
             Battery = capacity > 0f ? charge / capacity : -1f;
