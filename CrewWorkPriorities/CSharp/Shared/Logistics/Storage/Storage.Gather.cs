@@ -1,6 +1,7 @@
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -25,43 +26,116 @@ namespace CrewWorkPriorities
         private const float AtCabinet = 250f;
         private static int gatherCursor;
 
+        /// <summary>The spread look's name: the module's, whose slot its time counts in.</summary>
+        private const string GatherJob = "分區收納";
+        /// <summary>Stacks looked at between two looks at the job's clock.</summary>
+        private const int GatherSlice = 4;
+        /// <summary>A look that takes longer than this (s) is counted stale.</summary>
+        private const double GatherFresh = 5.0;
+
+        /// <summary>What a gathering look found.</summary>
+        private sealed class GatherFind
+        {
+            /// <summary>The best move so far (null: none).</summary>
+            public Move Best;
+            /// <summary>The look went through to its end (false: the bot left or the cabinets' map was made anew meanwhile).</summary>
+            public bool Whole;
+        }
+
+        /// <summary>
+        /// <see cref="FindMisplaced"/> for the board: a refill is wanted at once; else the gathering look starts, spread over frames
+        /// (2.26.0: it was the longest single call of the played evening of 12-22, 25 to 73 ms). What it finds is wanted when it
+        /// ends, some frames later than before; who carries it is the board's. False: this bot carries nothing itself.
+        /// </summary>
+        private static bool LookForBoard(Character character, double now)
+        {
+            var refill = FindRefill(character, now);
+            lastFound = refill == null ? 0 : 1;
+            if (refill != null) { Want(refill, now); }
+            else if (Settings.Gather && !Spread.Running(GatherJob)) { Spread.Add(GatherJob, () => GatherPass(character), 0f, GatherFresh); }
+            return false;
+        }
+
+        /// <summary>The finished spread look (null: none, or taken already).</summary>
+        private static GatherFind gathering;
+
+        /// <summary>The spread look: its steps, then what it found is left for <see cref="TakeGather"/>.</summary>
+        private static IEnumerator GatherPass(Character character)
+        {
+            var find = new GatherFind();
+            foreach (var _ in GatherSteps(character, find)) { yield return null; }
+            gathering = find;
+        }
+
+        /// <summary>The module's next beat after a spread look: its move is wanted if it can still be made.</summary>
+        private static void TakeGather(double now)
+        {
+            if (gathering is not GatherFind find) { return; }
+            gathering = null;
+            if (!find.Whole) { return; }
+            lastFound = find.Best == null ? 0 : 1;
+            if (find.Best != null && StillFits(find.Best) && !Busy(find.Best.Item) && Running(null) < MaxMoves) { Want(find.Best, now); }
+        }
+
+        /// <summary>The whole look now (without the board, or without the frame driver).</summary>
+        private static Move FindGather(Character character)
+        {
+            var find = new GatherFind();
+            foreach (var _ in GatherSteps(character, find)) { }
+            return find.Best;
+        }
+
         /// <summary>
         /// The stack this bot should gather next: the biggest step toward home (main cabinet first), nearest the bot. One stack
-        /// per kind of item and cabinet is looked at, <see cref="GatherBudget"/> per scan, the cabinets in turns.
+        /// per kind of item and cabinet is looked at, <see cref="GatherBudget"/> per scan, the cabinets in turns, <see cref="GatherSlice"/>
+        /// per step. What was moved between two steps is left out.
         /// </summary>
-        private static Move FindGather(Character character, double now)
+        private static IEnumerable<int> GatherSteps(Character character, GatherFind find)
         {
             // The bot's own place only: the station's chores are the station's (its staffing is HomeScope's).
             var place = HomeScope.PlaceOf(character.Submarine);
             var list = boxes.Values.Where(b => b.Place == place && !b.Item.Removed && b.Container?.Inventory != null).ToList();
-            if (list.Count == 0) { return null; }
-            var targets = new HashSet<Item>(moves.Select(m => m.To.Item));
-            Move best = null;
+            double map = mapUntil;
+            var at = character.WorldPosition;
             float bestGain = 0f, bestDistance = float.MaxValue;
-            int looked = 0;
-            for (int n = 0; n < list.Count && looked < GatherBudget; n++)
+            int looked = 0, pause = GatherSlice;
+            try
             {
-                var from = list[(gatherCursor + n) % list.Count];
-                // 2.25.0: a locked cabinet is left as it is, unless the players set it (then what isn't meant for it comes out).
-                if ((from.Item.HasTag(SecureTag) && !IsAssigned(from.Item)) || !from.Item.HasAccess(character) || !from.Item.IsInteractable(character)) { continue; }
-                var seen = new HashSet<ItemPrefab>();
-                foreach (var item in from.Container.Inventory.AllItems.ToList())
+                Look.Begin(character, place);
+                for (int n = 0; n < list.Count && looked < GatherBudget; n++)
                 {
-                    if (!seen.Add(item.Prefab) || Empties.InBin(item) || !Movable(item, character, now) || Busy(item) || NeedsRefill(item, out _)) { continue; }
-                    looked++;
-                    var step = GatherStep(item, character, from);
-                    if (step == null) { continue; }
-                    var (to, gain, toward) = step.Value;
-                    if (targets.Contains(to.Item)) { continue; }
-                    float distance = Vector2.Distance(character.WorldPosition, from.Item.WorldPosition);
-                    if (gain < bestGain || (gain == bestGain && distance >= bestDistance)) { continue; }
-                    bestGain = gain;
-                    bestDistance = distance;
-                    best = new Move { Item = item, From = from, To = to, Want = HomeZone(item.Prefab), Gather = true, Count = StackOf(item), Toward = toward };
+                    var from = list[(gatherCursor + n) % list.Count];
+                    // 2.25.0: a locked cabinet is left as it is, unless the players set it (then what isn't meant for it comes out).
+                    if ((from.Item.HasTag(SecureTag) && !IsAssigned(from.Item)) || !Look.Access(from.Item, character) || !from.Item.IsInteractable(character)) { continue; }
+                    var seen = new HashSet<ItemPrefab>();
+                    foreach (var item in from.Container.Inventory.AllItems.ToList())
+                    {
+                        if (looked >= pause)
+                        {
+                            pause = looked + GatherSlice;
+                            Look.End();
+                            yield return looked;
+                            if (character.Removed || character.CurrentHull == null || HomeScope.PlaceOf(character.Submarine) != place || mapUntil != map) { yield break; }
+                            Look.Begin(character, place);
+                        }
+                        if (item.Container != from.Item || !seen.Add(item.Prefab)) { continue; }
+                        if (Empties.InBin(item) || !Movable(item, character, GameClock.Now) || Busy(item) || NeedsRefill(item, out _)) { continue; }
+                        looked++;
+                        var step = GatherStep(item, character, from);
+                        if (step == null) { continue; }
+                        var (to, gain, toward) = step.Value;
+                        if (moves.Exists(m => m.To.Item == to.Item)) { continue; }
+                        float distance = Vector2.Distance(at, from.Item.WorldPosition);
+                        if (gain < bestGain || (gain == bestGain && distance >= bestDistance)) { continue; }
+                        bestGain = gain;
+                        bestDistance = distance;
+                        find.Best = new Move { Item = item, From = from, To = to, Want = HomeZone(item.Prefab), Gather = true, Count = StackOf(item), Toward = toward };
+                    }
+                    if (n == list.Count - 1 || looked >= GatherBudget) { gatherCursor = (gatherCursor + n + 1) % list.Count; }
                 }
-                if (n == list.Count - 1 || looked >= GatherBudget) { gatherCursor = (gatherCursor + n + 1) % list.Count; }
+                find.Whole = true;
             }
-            return best;
+            finally { Look.End(); }
         }
 
         /// <summary>
@@ -123,6 +197,7 @@ namespace CrewWorkPriorities
         {
             StepHarbor();
             double now = GameClock.Now;
+            TakeGather(now);
             // 2.22.7 (K2): the zones' room every 30 s; the moves end through their board jobs (Storage.Board.cs: Closed).
             StepRoom(now);
             DropStale(now);

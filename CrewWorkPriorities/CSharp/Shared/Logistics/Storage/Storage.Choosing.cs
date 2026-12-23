@@ -72,14 +72,26 @@ namespace CrewWorkPriorities
         private static bool Searchable(Item i, Character character, Item item, IEnumerable<Item> ignored, HomePlace origin, HomePlace? place = null)
         {
             if (!HomeScope.MayStore(origin, i)) { return false; }
-            if (i == item || i.RootContainer == item || i.Removed || i.Illegitimate) { return false; }
+            if (i == item || i.RootContainer == item || (ignored != null && ignored.Contains(i)) || !Look.Open(i, character, place)) { return false; }
+            if (place != null) { return true; }
+            var sub = item.Submarine ?? character.Submarine;
+            return sub == null || sub.IsEntityFoundOnThisSub(i, includingConnectedSubs: true);
+        }
+
+        /// <summary>
+        /// The part of <see cref="Searchable"/> that doesn't depend on the item: the container is there, open to the bot, no bin or
+        /// pile of the players', out of the fire and of what irradiates, at <paramref name="place"/> (if given) and within reach.
+        /// </summary>
+        private static bool OpenTo(Item i, Character character, HomePlace? place)
+        {
+            if (i.Removed || i.Illegitimate) { return false; }
             // A duffel bag left on the floor is to be emptied (the floor sweep does), never filled.
             if (i.HasTag(DespawnContainer) || (i.RootContainer?.HasTag(DespawnContainer) ?? false)) { return false; }
             // 2.22.1: the players' deconstruct bin is theirs to fill: what a bot put there would be taken apart.
             if (DeconBins.IsBin(i) || (i.RootContainer is Item rootBin && DeconBins.IsBin(rootBin))) { return false; }
             // 2.22.7 (§3.6): the players' sale pile likewise (only its own moves fill it; never ordinary stock).
             if (IsSalePile(i) || (i.RootContainer is Item rootPile && IsSalePile(rootPile))) { return false; }
-            if (!i.IsInteractable(character) || (ignored != null && ignored.Contains(i))) { return false; }
+            if (!i.IsInteractable(character)) { return false; }
             if (i.Submarine == null || !character.IsAllowedToInteractWithItemsOnSub(i.Submarine) || i.CurrentHull == null || i.Condition <= 0f) { return false; }
             // Not into a burning room or the flames' reach (the floor sweep's rule): live run 128, a spent fuel rod was taken to
             // the storage in the burning reactor room and the bot was caught in the flames there.
@@ -90,11 +102,6 @@ namespace CrewWorkPriorities
             {
                 var here = character.Submarine;
                 if (HomeScope.PlaceOf(i.Submarine) != wanted || here == null || (i.Submarine != here && !here.IsConnectedTo(i.Submarine))) { return false; }
-            }
-            else
-            {
-                var sub = item.Submarine ?? character.Submarine;
-                if (sub != null && !sub.IsEntityFoundOnThisSub(i, includingConnectedSubs: true)) { return false; }
             }
             if (character.IsItemTakenBySomeoneElse(i)) { return false; }
             var owner = i.GetRootInventoryOwner();

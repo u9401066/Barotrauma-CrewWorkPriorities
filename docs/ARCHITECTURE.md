@@ -121,7 +121,7 @@ flowchart TD
     P6 -.->|"any phase over budget 3 s running"| OB["「相位…超過預算」 (I8); only phase 7 is deferred<br/>to every 5th second, its core still runs"]
     P6 -.->|"an invariant broken"| IV["Problem line, once per text per round"]
     MT -.->|"a feature's hook throws"| EX["Caught per feature, the others go on;<br/>cwp_status counts it, the first 3 printed in full"]
-    P7 -.->|"spread jobs between phases"| SJ["Item walk, empties, departure, medical look:<br/>never past framecap; a pass half done for > 0.5 s<br/>is dropped as stale"]
+    P7 -.->|"spread jobs between phases"| SJ["Item walk, empties, departure, medical look, gathering look:<br/>never past framecap; a pass half done for > 0.5 s<br/>is dropped as stale"]
 ```
 
 ```text
@@ -146,8 +146,8 @@ LuaCs think (once per server tick, 2.22.4) → FrameDriver.Frame: one phase per 
  5 工作板：名冊  WorkBoard.ComputeRoster (steps 1-5 below), BotStates.Tick (L3, stricter only)
  6 工作板：求解  WorkBoard.ComputeSolve (steps 6-9), Actuator.Watch
  7 結果監看      Outcomes.Slice: crew, clocks, losses and close combat every second, one other monitor in rotation (deferrable)
- spread jobs     the item walk, the empties survey, the departure check, the medical look: a step at a time, never
-                 past the frame cap (the medical look one affliction a step since 2.22.6: A28 closed)
+ spread jobs     the item walk, the empties survey, the departure check, the medical look, the storage's gathering look (2.26.0): a
+                 step at a time, never past the frame cap (the medical look one affliction a step since 2.22.6: A28 closed)
 Slicer off (or the driver not running): the 2.22.3 lazy chain, WorldState.Refresh (once a second, on the first request)
  → Refreshed: DamageControl, SealGuard, FireFighting, Dispatch, DomainHost.Tick, IncidentBook.Tick, ShipMode.Tick, then
  WorkBoard.Compute (with BotStates.Tick), then Outcomes.Tick. Inside WorkBoard.Compute either way:

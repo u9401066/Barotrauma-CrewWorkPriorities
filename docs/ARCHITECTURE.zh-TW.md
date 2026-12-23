@@ -110,7 +110,7 @@ flowchart TD
     P6 -.->|"任一相位連續 3 秒超過預算"| OB["「相位…超過預算」（I8）；只有相位 7 會延到<br/>每 5 秒一次，它的每秒核心照跑"]
     P6 -.->|"不變量不成立"| IV["問題行，同一句每回合只寫一次"]
     MT -.->|"某個功能的函式丟出例外"| EX["每個功能各自攔截，其他照跑；<br/>cwp_status 計數，前 3 次印完整內容"]
-    P7 -.->|"相位之間的分段工作"| SJ["物品掃描、空罐盤點、出航檢查、醫療回報：<br/>不超過 framecap；做到一半超過 0.5 秒<br/>就當過期丟掉"]
+    P7 -.->|"相位之間的分段工作"| SJ["物品掃描、空罐盤點、出航檢查、醫療回報、庫存集中：<br/>不超過 framecap；做到一半超過 0.5 秒<br/>就當過期丟掉"]
 ```
 
 ```text
@@ -135,7 +135,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
  5 工作板：名冊  WorkBoard.ComputeRoster（下面 1–5 步）、BotStates.Tick（L3，只會更嚴）
  6 工作板：求解  WorkBoard.ComputeSolve（6–9 步）、Actuator.Watch
  7 結果監看      Outcomes.Slice：名單、時鐘、傷亡、近身協同每秒看，其他監看輪流每秒一個（可延後）
- 分段工作        物品掃描、空罐盤點、出航檢查、醫療回報：一次一步，不超過畫格上限（2.22.6 起醫療回報一步一個病症：A28 結案）
+ 分段工作        物品掃描、空罐盤點、出航檢查、醫療回報、找散落的庫存來集中（2.26.0）：一次一步，不超過畫格上限（2.22.6 起醫療回報一步一個病症：A28 結案）
 分段關掉（或驅動沒在跑）時：2.22.3 的懶惰鏈，WorldState.Refresh（每秒一次，第一個需要的人觸發）
  → Refreshed：DamageControl、SealGuard、FireFighting、Dispatch、DomainHost.Tick、IncidentBook.Tick、ShipMode.Tick，
  再 WorkBoard.Compute（含 BotStates.Tick），最後 Outcomes.Tick。兩種方式 WorkBoard.Compute 裡面都是：

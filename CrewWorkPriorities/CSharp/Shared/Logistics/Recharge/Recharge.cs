@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
         internal static Item SpentIn(Item gear, out bool battery)
         {
             battery = false;
-            if (gear == null || gear.Removed || gear.GetComponent<Pickable>() == null || gear.HasTag("mobilecontainer".ToIdentifier())) { return null; }
+            if (gear == null || gear.Removed || gear.GetComponent<Pickable>() == null || gear.HasTag(MobileContainer)) { return null; }
             var container = gear.GetComponent<ItemContainer>();
             if (container?.Inventory == null || Storage.IsStorage(gear)) { return null; }
             // A scanner's cell has its own threshold (2.21.1, <Scanner below>): a player scans a cell down in minutes.
@@ -124,7 +124,7 @@ namespace CrewWorkPriorities
         {
             if (gear == null || gear.Removed) { return false; }
             var cells = CellContainer(gear);
-            return WantsCell(gear.GetComponent<Pickable>() != null && !gear.HasTag("mobilecontainer".ToIdentifier()) && !Storage.IsStorage(gear),
+            return WantsCell(gear.GetComponent<Pickable>() != null && !gear.HasTag(MobileContainer) && !Storage.IsStorage(gear),
                 gear.GetComponent<Powered>() != null || HealthScanner.IsScanner(gear), cells != null, HealthScanner.Battery(gear) != null,
                 cells != null && cells.Inventory.AllItems.Count() < cells.Capacity);
         }
@@ -154,6 +154,8 @@ namespace CrewWorkPriorities
             return index < 0 ? null : gear.GetComponents<ItemContainer>().ElementAtOrDefault(index);
         }
 
+        /// <summary>A bag or a toolbelt (asked of every item in the world by the stored gear's scan: made once).</summary>
+        private static readonly Identifier MobileContainer = "mobilecontainer".ToIdentifier();
         private static readonly Identifier MobileBattery = "mobilebattery".ToIdentifier();
         private static List<ItemPrefab> batteryPrefabs;
         private static readonly Dictionary<ItemPrefab, int> cellIndex = new Dictionary<ItemPrefab, int>();
@@ -174,7 +176,7 @@ namespace CrewWorkPriorities
             // Not one that is in use in other gear (a suit's tank, a lamp's cell): loose, on a shelf/dock, in a cabinet or a bag.
             // Any shelf or dock of its kind, working or not: a full cell in a dock with no power (a blackout) is still full.
             var holder = candidate.Container;
-            if (!(holder == null || Storage.IsStorageLike(holder) || Storage.IsRefillerKind(holder, battery) || holder.HasTag("mobilecontainer".ToIdentifier()))) { return false; }
+            if (!(holder == null || Storage.IsStorageLike(holder) || Storage.IsRefillerKind(holder, battery) || holder.HasTag(MobileContainer))) { return false; }
             // 2.22.7 review (jobs-6): never one a player has, has open or just put down (TakeGate), unless the bot carries it already.
             return candidate.GetRootInventoryOwner() == character || TakeGate.Judge(candidate) == PlayerFirstVerdict.Free;
         }
