@@ -9,6 +9,8 @@
   is), `Haul.EntryHull(bot)`, `Mining.FaceInSight`/`StandSpot`. Mining works from the order to the cabinet on the Typhon. Reviewed after that; the repairs
   have not run in the game: one test for a way out or in (`AIObjectiveLeaveSub.SeaGap`/`WayThrough`, `DoorControl.SeaDoors.cs`; `Escort.IsExit` = somebody
   can take it, `Escort.BySea` = the sea is behind one of its doors), `AIObjectiveHaul.TryLater`, `WorldState.MayRepairNow`, F3's own texts inside its lines.
+  The last look before the release: the button found by going back along a sea door's signal (`DoorControl.WayButton`) is only for getting through; the
+  door patrol shutting such a door by it would have let the airlock's water in over and over (Royal Honk 2 and eight more).
   Left for 2.27.0: a hatch no waypoint names at all (12 of 250 boats), the wrong door blamed by `SelfRescue`, crystals in caves, the stowed masks.
 - **2.26.0.1** (2026-12-24): 2.26.0 was released and did not load (LuaCs's compiler refused one line that the SDK's took); found by the first start in a
   copy of the game, repaired the same hour. `build.ps1` compiles with LuaCs's compiler too now. It loads on both sides and ran a short test round.

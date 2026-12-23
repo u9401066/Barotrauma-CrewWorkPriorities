@@ -36,6 +36,10 @@ namespace CrewWorkPriorities
         /// <summary>Doesn't go into a cabinet: down in a dry room.</summary>
         private readonly HashSet<Item> noCabinet = new HashSet<Item>();
 
+        /// <summary>No way out of the wreck found: looked for again after this (s).</summary>
+        private const double LeaveRetry = 6.0;
+        private double nextLeave;
+
         private void Return()
         {
             if (ClearingOut()) { return; }
@@ -44,10 +48,16 @@ namespace CrewWorkPriorities
                 !(character.Submarine != null && Submarine.MainSub != null && character.Submarine.IsConnectedTo(Submarine.MainSub)))
             {
                 ClearJobs(leave);
+                // R20 instance: this haul's next look for a way out of a wreck (none found: it looked, and said so, every frame)
+                if (GameClock.Now < nextLeave) { return; }
                 TryAddSubObjective(ref leave,
                     () => new AIObjectiveLeaveSub(character, objectiveManager, () => Submarine.MainSub?.WorldPosition ?? character.WorldPosition, null, $"帶著 {carried.Count} 件回船"),
                     onCompleted: () => RemoveSubObjective(ref leave),
-                    onAbandon: () => RemoveSubObjective(ref leave));
+                    onAbandon: () =>
+                    {
+                        RemoveSubObjective(ref leave);
+                        nextLeave = GameClock.Now + LeaveRetry;
+                    });
                 return;
             }
             var hull = HomeHull();

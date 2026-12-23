@@ -39,8 +39,13 @@ namespace CrewWorkPriorities
         internal static int SeaDoorRank(Door door, Character bot) =>
             door.CanBeTraversed ? 0 : (bot == null ? DoorControl.HandWorked(door) : DoorControl.CanOpen(door, bot)) ? 1 : Shut;
 
-        /// <summary>A way out or in that this bot can take: an exit, and its sea door is open or the bot can open it. The one test for every way out of home and back.</summary>
-        internal static bool WayThrough(Hull hull, Character bot) => Escort.IsExit(hull) && DoorControl.CanOpen(SeaGap(hull, bot: bot)?.ConnectedDoor, bot);
+        /// <summary>
+        /// A way out or in that this bot can take: an exit, and its sea door is open or the bot can open it. The one test for every way out of home
+        /// and back. A room only named an airlock (the Dugong's "airlock access", a docked airlock) has no door to swim in by: it counts for a bot
+        /// in a room, not for one in the water.
+        /// </summary>
+        internal static bool WayThrough(Hull hull, Character bot) =>
+            Escort.IsExit(hull) && (SeaGap(hull, bot: bot) is Gap gap ? DoorControl.CanOpen(gap.ConnectedDoor, bot) : bot.CurrentHull != null);
 
         /// <summary>Nothing solid across the opening (a ruin's openings can have a wall right behind them).</summary>
         private static bool Passable(Gap gap)

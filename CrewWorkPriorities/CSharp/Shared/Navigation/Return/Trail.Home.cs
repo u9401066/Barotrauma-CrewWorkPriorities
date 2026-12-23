@@ -14,8 +14,8 @@ namespace CrewWorkPriorities
         /// Prefix of AIObjectiveReturn.FindAirlockHull. Vanilla takes a hull flagged as an airlock over any other way in,
         /// on any friendly sub; many subs (K-01 Nautilus) have none flagged (Hull.IsAirlock is unreliable), so a bot
         /// ordered back out in the water swims to the level's outpost airlock instead, out of radio range, while the
-        /// player waits aboard. A managed bot heads for the nearest way in (a room with a door or hatch to the sea, or
-        /// one named an airlock) of the sub it was ordered back to.
+        /// player waits aboard. A managed bot heads for the nearest way in it can open
+        /// (<see cref="AIObjectiveLeaveSub.WayThrough"/>) of the sub it was ordered back to.
         /// </summary>
         public static bool FindAirlockPrefix(AIObjectiveReturn __instance, ref Hull __result)
         {
@@ -31,9 +31,11 @@ namespace CrewWorkPriorities
                 foreach (var hull in Hull.HullList)
                 {
                     if (hull.Removed || hull.Submarine == null || !WorldState.IsCrewSub(hull.Submarine) || (unreachable != null && unreachable.Contains(hull))) { continue; }
-                    if (!AIObjectiveLeaveSub.WayThrough(hull, bot)) { continue; }
-                    // The sub it was ordered back to first; a docked shuttle of ours only if that one has no way in.
-                    float score = Vector2.Distance(hull.WorldPosition, bot.WorldPosition) + (hull.Submarine == target ? 0f : 100000f);
+                    if (!Escort.BySea(hull)) { continue; }
+                    // The sub it was ordered back to first; a docked shuttle of ours only if that one has no way in. A door this bot can't open
+                    // last, never left to vanilla: it would swim to the level's outpost.
+                    float score = Vector2.Distance(hull.WorldPosition, bot.WorldPosition) + (hull.Submarine == target ? 0f : 100000f) +
+                        (AIObjectiveLeaveSub.WayThrough(hull, bot) ? 0f : 1000000f);
                     if (score >= bestScore) { continue; }
                     best = hull;
                     bestScore = score;

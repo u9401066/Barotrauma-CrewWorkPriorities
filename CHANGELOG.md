@@ -33,7 +33,9 @@ and when it did, never got home. Then what a review of these repairs found, in t
 - Once outside it goes on, and doesn't turn back to the button of the door that has just shut behind it.
 - Whoever leaves a wreck by an airlock with linked doors shuts the outer one for those still inside. Miners and haulers didn't.
 - A bot that wants to leave no longer walks to a hatch it can't open to find that out there.
-- Nobody hanging under a hatch from outside forces it open any more. On some boats that could have let the sea into a dry room.
+- A bot hanging under a hatch from outside forces it open only when it is on its way in, and never a docking port's. On some boats that could have
+  let the sea into a dry room.
+- When a bot ordered back can't open any way in, it still waits at its own boat. It never swims off to the level's outpost.
 
 **The crew aboard**
 

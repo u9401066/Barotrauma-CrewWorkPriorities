@@ -203,7 +203,7 @@ namespace CrewWorkPriorities
                 Fail("門壞了或卡死");
                 return;
             }
-            button ??= preferred is Item p && !p.Removed ? p : DoorControl.FindButton(Door, character, dry);
+            button ??= preferred is Item p && !p.Removed ? p : Opens ? DoorControl.WayButton(Door, character, dry) : DoorControl.FindButton(Door, character, dry);
             if (button == null)
             {
                 Fail("找不到按得到的開關");
@@ -265,7 +265,7 @@ namespace CrewWorkPriorities
                 Abandon = true;
                 return;
             }
-            button ??= DoorControl.FindButton(Door, character, dry);
+            button ??= DoorControl.WayButton(Door, character, dry);
             if (button == null)
             {
                 // No button the helper may use (an ID-locked door): cut only for a crewmate stuck outside.

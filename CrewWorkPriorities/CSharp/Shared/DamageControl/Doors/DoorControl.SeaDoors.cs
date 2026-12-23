@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool CanOpen(Door door, Character bot) =>
             door == null || (!door.Impassable && (door.IsOpen || door.IsBroken ||
-                (!door.IsStuck && !door.IsJammed && HandWorked(door) && FindButton(door, bot, null) != null)));
+                (!door.IsStuck && !door.IsJammed && HandWorked(door) && WayButton(door, bot, null) != null)));
 
         /// <summary>Wires seldom change: a door's buttons are counted again after this (s).</summary>
         private const double WiringAge = 60.0;
@@ -30,10 +30,21 @@ namespace CrewWorkPriorities
             if (door.HasIntegratedButtons) { return true; }
             double now = GameClock.Now;
             if (handWorked.TryGetValue(door, out var known) && now - known.At < WiringAge) { return known.Works; }
-            bool works = Controllers(door).Count > 0 || door.Item.GetDirectlyConnectedComponent<MotionSensor>() != null;
+            bool works = Controllers(door).Count > 0 || Fed(door).Count > 0 || door.Item.GetDirectlyConnectedComponent<MotionSensor>() != null;
             handWorked[door] = (works, now);
             return works;
         }
+
+        /// <summary>
+        /// What to press to get through a shut door: <see cref="FindButton"/>'s, else for a door to the sea one its signal comes from. Only for
+        /// whoever wants through, never to shut it: that button opens the airlock's inner door, the sea in it runs into the boat, somebody shuts
+        /// the inner door, the outer one opens again, and so on.
+        /// </summary>
+        internal static Item WayButton(Door door, Character bot, Hull from, ICollection<Item> skip = null) =>
+            door.HasIntegratedButtons || Controllers(door).Count > 0 ? FindButton(door, bot, from, skip) : Pick(Fed(door), door, bot, from, skip);
+
+        /// <summary>The buttons near a door to the sea that its signal comes from (<see cref="Feeding"/>).</summary>
+        private static List<Controller> Fed(Door door) => Doorways.IsWayOut(door) ? Near(door, Feeding(door)) : new List<Controller>();
 
         /// <summary>
         /// The buttons a door's signal comes from: backwards from its own inputs through logic, relays and other doors. The game's search stops at

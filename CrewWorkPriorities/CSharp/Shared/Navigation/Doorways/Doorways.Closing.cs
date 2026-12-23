@@ -114,11 +114,19 @@ namespace CrewWorkPriorities
             caught[bot] = (hatch, state.Since, now + PressInterval);
             var button = Buttons(hatch).Where(b => !b.Removed && CanPress(bot, b)).OrderBy(b => Vector2.DistanceSquared(b.WorldPosition, bot.WorldPosition)).FirstOrDefault();
             if (button != null && !bot.LockHands) { DoorGate.Press(button, bot, DoorWriter.Reflex); }
-            // Never a hatch to the sea from the water: the room behind it may be dry.
-            else if (now - state.Since >= CaughtForce && !(IsWayOut(hatch) && bot.CurrentHull == null)) { DoorGate.Set(hatch, true, DoorWriter.Reflex, "夾在艙口"); }
+            // A hatch to the sea from the water only for one on its way in: the room behind it may be dry.
+            else if (now - state.Since >= CaughtForce && (!IsWayOut(hatch) || bot.CurrentHull != null || ComingHome(bot))) { DoorGate.Set(hatch, true, DoorWriter.Reflex, "夾在艙口"); }
             else { return; }
             wedged++;
             Log.Line($"[CWP 艙門] {bot.Name} 被 {Label(hatch)} 夾住 → {(button != null ? $"按 {button.Name}#{button.ID} 打開" : "碰不到按鈕，直接打開")}脫身", Color.Orange);
+        }
+
+        /// <summary>It is heading for a room of home, or for something or somebody in one.</summary>
+        private static bool ComingHome(Character bot)
+        {
+            var target = ((bot.AIController as HumanAIController)?.ObjectiveManager.GetActiveObjective() as AIObjectiveGoTo)?.Target;
+            var room = target as Hull ?? (target as Item)?.CurrentHull ?? (target as Character)?.CurrentHull;
+            return room != null && HomeScope.IsHome(room.Submarine);
         }
 
         private static void CloseBehind(Character bot, Passage passage, double now)

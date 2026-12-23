@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
             var skip = new List<Item>();
             for (int i = 0; i < 8; i++)
             {
-                var button = DoorControl.FindButton(door, bot, null, skip);
+                var button = DoorControl.WayButton(door, bot, null, skip);
                 if (button == null) { return null; }
                 if (Hull.FindHull(button.WorldPosition, null, useWorldCoordinates: true) == null &&
                     Vector2.DistanceSquared(button.WorldPosition, door.Item.WorldPosition) < 500f * 500f) { return button; }
@@ -139,7 +139,7 @@ namespace CrewWorkPriorities
                 Said(bot, door, "shut", now, $"{door.Item.Submarine.Info?.Name} 的 {door.Item.Name} 焊死或卡死了，從外面打不開 → 等 {LeaderName(bot)} 從裡面開，或回來帶路", Color.Orange);
                 return false;
             }
-            var button = outside ? OutsideButton(door, bot) : DoorControl.FindButton(door, bot, bot.CurrentHull);
+            var button = outside ? OutsideButton(door, bot) : DoorControl.WayButton(door, bot, bot.CurrentHull);
             if (button == null)
             {
                 if (outside) { Said(bot, door, "nobutton", now, $"{door.Item.Submarine.Info?.Name} 的 {door.Item.Name} 外面沒有開關，從外面打不開 → 等 {LeaderName(bot)} 開門或回來帶路", Color.Orange); }

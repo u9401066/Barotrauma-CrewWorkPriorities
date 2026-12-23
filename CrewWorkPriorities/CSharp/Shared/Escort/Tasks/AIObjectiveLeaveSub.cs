@@ -254,12 +254,12 @@ namespace CrewWorkPriorities
                     SteeringManager.Reset();
                     return;
                 }
-                var button = DoorControl.FindButton(door, character, exitHull, wrongButtons);
+                var button = DoorControl.WayButton(door, character, exitHull, wrongButtons);
                 if (button == null && wrongButtons.Count > 0)
                 {
                     // Every one tried: round again (the door may have been held shut by someone else meanwhile).
                     wrongButtons.Clear();
-                    button = DoorControl.FindButton(door, character, exitHull);
+                    button = DoorControl.WayButton(door, character, exitHull);
                 }
                 if (button == null)
                 {
@@ -282,7 +282,7 @@ namespace CrewWorkPriorities
                 RemoveSubObjective(ref goTo);
                 if ((pressTimer -= deltaTime) <= 0f)
                 {
-                    if (lastPressed == button && wrongButtons.Add(button) && DoorControl.FindButton(door, character, exitHull, wrongButtons) is Item other)
+                    if (lastPressed == button && wrongButtons.Add(button) && DoorControl.WayButton(door, character, exitHull, wrongButtons) is Item other)
                     {
                         Escort.Log(character, $"按了 {button.Name} 但 {door.Item.Name} 沒開（大概是另一扇門的開關）→ 改按 {other.Name}", Color.LightBlue);
                         lastPressed = null;

@@ -288,7 +288,11 @@ namespace CrewWorkPriorities
         public static Item FindButton(Door door, Character character, Hull dry, ICollection<Item> skip = null)
         {
             if (door.HasIntegratedButtons) { return door.HasAccess(character) && (skip == null || !skip.Contains(door.Item)) ? door.Item : null; }
-            var buttons = Controllers(door);
+            return Pick(Controllers(door), door, character, dry, skip);
+        }
+
+        private static Item Pick(List<Controller> buttons, Door door, Character character, Hull dry, ICollection<Item> skip)
+        {
             bool hatch = door.IsHorizontal;
             float doorPos = hatch ? door.Item.WorldPosition.Y : door.Item.WorldPosition.X;
             Vector2 side = dry?.WorldPosition ?? character.WorldPosition;
@@ -301,7 +305,7 @@ namespace CrewWorkPriorities
                 .FirstOrDefault();
         }
 
-        /// <summary>The buttons near the door wired or linked to it (toggle, set_state); for a door to the sea without any, those its signal comes from (<see cref="Feeding"/>).</summary>
+        /// <summary>The buttons near the door wired or linked to it (toggle, set_state).</summary>
         private static List<Controller> Controllers(Door door)
         {
             var buttons = door.Item.GetConnectedComponents<Controller>(recursive: true, connectionFilter: c => c.Name is "toggle" or "set_state");
@@ -309,8 +313,7 @@ namespace CrewWorkPriorities
             {
                 if (linked is Item item && item.GetComponent<Controller>() is Controller controller && !buttons.Contains(controller)) { buttons.Add(controller); }
             }
-            var near = Near(door, buttons);
-            return near.Count == 0 && Doorways.IsWayOut(door) ? Near(door, Feeding(door)) : near;
+            return Near(door, buttons);
         }
 
         private static List<Controller> Near(Door door, List<Controller> buttons) =>
