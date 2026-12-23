@@ -59,7 +59,9 @@ namespace CwpCrews
         public bool Assigned;
         /// <summary>For Part: only this place of the array gets its first value (-1: not that).</summary>
         public int Place = -1;
-        public Effect With(bool sure) => sure || !Sure ? this : new Effect { Field = Field, Doing = Doing, At = At, Words = Words, Assigned = Assigned, Place = Place };
+        /// <summary>For Part: only takes something out, which does nothing to an empty list.</summary>
+        public bool Takes;
+        public Effect With(bool sure) => sure || !Sure ? this : new Effect { Field = Field, Doing = Doing, At = At, Words = Words, Assigned = Assigned, Place = Place, Takes = Takes };
     }
 
     /// <summary>
@@ -282,6 +284,10 @@ namespace CwpCrews
                         var f = uses[x is MemberAccessExpressionSyntax m ? m.Name : x].Field;
                         body.Steps.Add(new Effect { Field = f, Sure = sure, At = x, Doing = first.StartsEmpty(f) ? Doing.First : Doing.Set, Words = $"emptied (first value: {FirstValue.Words(f)})" });
                     }
+                    return sure;
+                case ForEachStatementSyntax each when Emptying(each) && uses.TryGetValue(each.Expression is MemberAccessExpressionSyntax of ? of.Name : each.Expression, out var lists) && lists.Field.Type is IArrayTypeSymbol:
+                    // foreach (var keys in openKeys) { keys.Clear(); }: an array of lists, each emptied.
+                    body.Steps.Add(new Effect { Field = lists.Field, Sure = sure, At = each, Doing = !Regrown(lists.Field) && first.StartsWithEmpties(lists.Field) ? Doing.First : Doing.Set, Words = $"each emptied (first value: {FirstValue.Words(lists.Field)})" });
                     return sure;
                 case CommonForEachStatementSyntax f:
                     Walk(f.Expression, sure, body, model);

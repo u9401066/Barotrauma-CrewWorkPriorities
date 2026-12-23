@@ -39,9 +39,19 @@ namespace CwpCrews
         }
 
         /// <summary>The field's first value is a new collection with nothing in it, so emptying it gives the first value back.</summary>
-        public bool StartsEmpty(Field field)
+        public bool StartsEmpty(Field field) => Empty(field.Initializer);
+
+        /// <summary>The field's first value is an array of new collections with nothing in them ("{ new List&lt;int&gt;(), new List&lt;int&gt;() }").</summary>
+        public bool StartsWithEmpties(Field field) => (field.Initializer switch
         {
-            switch (field.Initializer)
+            ArrayCreationExpressionSyntax a => a.Initializer,
+            ImplicitArrayCreationExpressionSyntax i => i.Initializer,
+            _ => field.Initializer as InitializerExpressionSyntax,
+        })?.Expressions is { Count: > 0 } lists && lists.All(Empty);
+
+        private bool Empty(ExpressionSyntax value)
+        {
+            switch (value)
             {
                 case BaseObjectCreationExpressionSyntax made:
                     return (made.Initializer == null || made.Initializer.Expressions.Count == 0) &&

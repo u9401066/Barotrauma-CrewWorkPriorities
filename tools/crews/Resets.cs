@@ -10,7 +10,7 @@ namespace CwpCrews
     /// <summary>
     /// resets compile.rsp tools/crews out-folder: what the round's resets do, proven field by field (resets.tsv) and line by line
     /// (lines.tsv), and what that means when a new round makes new state objects: which lines go, which stay and on which side of
-    /// the new objects, and which fields need a decision (rounds.txt).
+    /// the new objects (or both, then a person looks), and which fields need a decision (rounds.txt).
     /// </summary>
     internal static class Resets
     {
@@ -34,19 +34,19 @@ namespace CwpCrews
             var statements = rounds.Statements(renewed.Contains).GroupBy(s => s.Of).Where(g => g.Any(s => s.Fields.Any(crew.Contains))).SelectMany(g => g).ToList();
             var also = rounds.AlsoCalled();
             var lines = new List<string> { "reset\tline\twhat\twhy\tstatement" };
-            lines.AddRange(statements.Select(s => string.Join("\t", s.Of, s.Line switch { Rounds.Line.Goes => "goes", Rounds.Line.After => "after", _ => "before" }, source.At(s.Node), s.Why, FirstValue.Short(s.Node.ToString()))));
+            lines.AddRange(statements.Select(s => string.Join("\t", s.Of, s.Line.ToString().ToLowerInvariant(), source.At(s.Node), s.Why, FirstValue.Short(s.Node.ToString()))));
             Directory.CreateDirectory(args[2]);
             File.WriteAllLines(Path.Combine(args[2], "resets.tsv"), fields, new UTF8Encoding(false));
             File.WriteAllLines(Path.Combine(args[2], "lines.tsv"), lines, new UTF8Encoding(false));
 
-            foreach (var g in statements.Where(s => s.Line != Rounds.Line.Goes).GroupBy(s => s.Of)) { Console.WriteLine($"stays {g.Key}: " + string.Join("; ", g.Select(s => $"[{(s.Line == Rounds.Line.After ? "after" : "before")}] {Source.Line(s.Node)} {s.Why}"))); }
+            foreach (var g in statements.Where(s => s.Line != Rounds.Line.Goes).GroupBy(s => s.Of)) { Console.WriteLine($"stays {g.Key}: " + string.Join("; ", g.Select(s => $"[{s.Line.ToString().ToLowerInvariant()}] {Source.Line(s.Node)} {s.Why}"))); }
             foreach (var (m, by) in also.Where(p => statements.Any(s => s.Of == $"{Source.Chain(p.Key.ContainingType)}.{p.Key.Name}")).OrderBy(p => $"{p.Key.ContainingType.Name}.{p.Key.Name}", StringComparer.Ordinal)) { Console.WriteLine($"also called while playing: {m.ContainingType.Name}.{m.Name} by {by}"); }
             foreach (var h in Holders.Find(state.Facts, state.Crew.Select(v => v.Field))) { Console.WriteLine($"held elsewhere: {h.Field.Key} by {h.By} ({source.At(h.At)})"); }
             foreach (var v in state.Crew.Where(v => rounds.Doubt(v.Field) != null)) { Console.WriteLine($"doubt: {v.Field.Key}: {rounds.Doubt(v.Field)}"); }
 
             var afters = state.Crew.GroupBy(v => rounds.Final(v.Field).After).ToDictionary(g => g.Key, g => g.Count());
             var bodies = statements.GroupBy(s => s.Of).ToList();
-            Console.WriteLine($"LINES of a crew's round resets: methods={bodies.Count} (all lines go: {bodies.Count(g => g.All(s => s.Line == Rounds.Line.Goes))}) lines={statements.Count} go={statements.Count(s => s.Line == Rounds.Line.Goes)} stay before={statements.Count(s => s.Line == Rounds.Line.Before)} after={statements.Count(s => s.Line == Rounds.Line.After)}");
+            Console.WriteLine($"LINES of a crew's round resets: methods={bodies.Count} (all lines go: {bodies.Count(g => g.All(s => s.Line == Rounds.Line.Goes))}) lines={statements.Count} go={statements.Count(s => s.Line == Rounds.Line.Goes)} stay before={statements.Count(s => s.Line == Rounds.Line.Before)} after={statements.Count(s => s.Line == Rounds.Line.After)} both={statements.Count(s => s.Line == Rounds.Line.Both)}");
             Console.WriteLine($"RESETS fields={state.Crew.Count} {string.Join(" ", Enum.GetValues<After>().Select(a => $"{Words(a)}={afters.GetValueOrDefault(a)}"))} decided round={state.Decisions.All.Count(d => !d.Value.Session)} session={state.Decisions.All.Count(d => d.Value.Session)}");
             return 0;
         }

@@ -42,7 +42,8 @@ namespace CwpCrews
                     return;
                 case BaseObjectCreationExpressionSyntax made when model.GetSymbolInfo(made).Symbol is IMethodSymbol constructor && source.Ours(constructor) && !constructor.IsImplicitlyDeclared:
                     foreach (var child in node.ChildNodes()) { Expression(child, sure, body, model); }
-                    body.Steps.Add(new Work { At = made, Words = "makes a " + constructor.ContainingType.Name, Target = constructor.OriginalDefinition });
+                    // One that only keeps what it is given ("new RiskRead(now, false)") is a value.
+                    if (MayWrite(constructor.OriginalDefinition).Count > 0 || constructor.DeclaringSyntaxReferences.Any(r => r.GetSyntax().DescendantNodes().Any(n => n is InvocationExpressionSyntax))) { body.Steps.Add(new Work { At = made, Words = "makes a " + constructor.ContainingType.Name, Target = constructor.OriginalDefinition }); }
                     return;
                 case SimpleNameSyntax name:
                     Name(name, sure, body);
@@ -102,9 +103,17 @@ namespace CwpCrews
         {
             if (!uses.TryGetValue(name, out var use) || (use.Use & (Use.Write | Use.Mutate | Use.Prune)) == 0) { return; }
             var f = use.Field;
+            // "if (jobs.Count > 200)" only asks.
+            if (use.Use == Use.Prune && (name.Parent is MemberAccessExpressionSyntax whole && whole.Name == name ? whole.Parent : name.Parent) is MemberAccessExpressionSyntax { Name: { Identifier: { ValueText: "Count" } } }) { return; }
             var call = name.Ancestors().TakeWhile(n => n is not StatementSyntax).OfType<InvocationExpressionSyntax>().FirstOrDefault();
             Effect Made(Doing doing, string words, bool assigned = false) => new Effect { Field = f, Sure = sure, At = (SyntaxNode)call ?? name, Doing = doing, Words = words, Assigned = assigned };
-            if ((use.Use & Use.Clear) == 0) { body.Steps.Add(Made(Doing.Part, FirstValue.Short((call ?? name.Ancestors().OfType<ExpressionSyntax>().LastOrDefault(e => e.Span.Length < 200) ?? name).ToString()))); return; }
+            if ((use.Use & Use.Clear) == 0)
+            {
+                var part = Made(Doing.Part, FirstValue.Short((call ?? name.Ancestors().OfType<ExpressionSyntax>().LastOrDefault(e => e.Span.Length < 200) ?? name).ToString()));
+                part.Takes = Receiver(call) is ExpressionSyntax on && Same(on, name) && call.Expression.DescendantNodesAndSelf().OfType<SimpleNameSyntax>().Last().Identifier.ValueText is "Remove" or "RemoveAll" or "RemoveWhere" or "RemoveAt" or "RemoveRange" or "Dequeue" or "Pop" or "ExceptWith" or "IntersectWith" or "TrimExcess";
+                body.Steps.Add(part);
+                return;
+            }
             if (call?.Expression is MemberAccessExpressionSyntax { Name: { Identifier: { ValueText: var fill } } } array && Facts.IsArrayClass(array.Expression))
             {
                 var arguments = call.ArgumentList.Arguments;
@@ -125,9 +134,20 @@ namespace CwpCrews
             if (symbol.MethodKind == MethodKind.DelegateInvoke) { Delegate(call, sure, body, model); return; }
             var target = (symbol.ReducedFrom ?? symbol).OriginalDefinition;
             if (source.Ours(target)) { Follow(target, call, sure, body); return; }
-            if (Asking.Contains(symbol.Name)) { return; }
+            // "kinds.Add(7)" is what is done to the field (seen at its name), no work besides.
+            if (Asking.Contains(symbol.Name) || Receiver(call) is ExpressionSyntax held && uses.TryGetValue(held is MemberAccessExpressionSyntax m ? m.Name : held, out var use) && (use.Use & (Use.Mutate | Use.Prune)) != 0) { return; }
             body.Steps.Add(new Work { At = call, Words = "calls " + FirstValue.Short(call.ToString()) });
         }
+
+        /// <summary>What a method is called on ("x.Add(1)", "x?.Add(1)"); null: nothing.</summary>
+        private static ExpressionSyntax Receiver(InvocationExpressionSyntax call) => call?.Expression switch
+        {
+            MemberAccessExpressionSyntax m => m.Expression,
+            MemberBindingExpressionSyntax => call.Ancestors().OfType<ConditionalAccessExpressionSyntax>().First(c => c.WhenNotNull.Span.Contains(call.Span)).Expression,
+            _ => null,
+        };
+
+        private static bool Same(ExpressionSyntax on, SimpleNameSyntax name) => on == name || on is MemberAccessExpressionSyntax m && m.Name == name;
 
         /// <summary>A reset, or another part of the class that resets, is gone into. Anything else is work of its own, and what it may write is a doubt.</summary>
         private void Follow(IMethodSymbol target, SyntaxNode at, bool sure, Body body)
@@ -136,12 +156,7 @@ namespace CwpCrews
                 Source.Outer(target).Name == at.Ancestors().OfType<BaseTypeDeclarationSyntax>().LastOrDefault()?.Identifier.ValueText;
             if (reset && target.IsStatic && CodeOf(target) != null && !open.Contains(target)) { Add(body, target, sure); return; }
             // jobs.Clear(), machine?.Reset(): on the object a field holds.
-            var on = (at as InvocationExpressionSyntax)?.Expression switch
-            {
-                MemberAccessExpressionSyntax m => m.Expression,
-                MemberBindingExpressionSyntax => at.Ancestors().OfType<ConditionalAccessExpressionSyntax>().First(c => c.WhenNotNull.Span.Contains(at.Span)).Expression,
-                _ => null,
-            };
+            var on = Receiver(at as InvocationExpressionSyntax);
             var held = on is MemberAccessExpressionSyntax inner ? inner.Name : on as SimpleNameSyntax;
             body.Steps.Add(new Work { At = at, Words = $"calls {target.ContainingType.Name}.{target.Name}", Target = target, On = !target.IsStatic && held != null && uses.TryGetValue(held, out var use) ? use.Field : null });
         }
