@@ -212,7 +212,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// One batch of the step's recipe at the nearest fabricator that is free: the medicine itself, or an ingredient
-        /// for it. Returns why it couldn't start (null: the medic is on its way).
+        /// for it. Returns why it couldn't start (null: the medic is on its way). 2.26.0: not at a machine somebody has open, nor with what a
+        /// player has his hand on (the parts just put into it for him); a crisis has its own rule (<see cref="Untouched"/>).
         /// </summary>
         private static string StartBatch(Target t, CraftPlanner.Plan plan, CraftPlanner.Step step, Pass pass, HumanAIController ai, double now, out bool busy, bool crisis = false)
         {
@@ -220,13 +221,13 @@ namespace CrewWorkPriorities
             var medic = pass.Medic;
             var recipe = (FabricationRecipe)step.Recipe.Tag;
             var makers = Fabrication.Makers(pass.Fabs, recipe, medic).Where(f => WorthStarting(f.GetRequiredTime(recipe, medic))).ToList();
-            var free = makers.Where(f => f.fabricatedItem == null).ToList();
+            var free = makers.Where(f => f.fabricatedItem == null && (crisis || !Fabrication.Selected(f))).ToList();
             if (free.Count == 0)
             {
                 busy = makers.Count > 0;
                 return Fabrication.WhyNot(pass.Fabs, recipe, medic) ?? "沒有能用的製造機";
             }
-            var pool = Fabrication.Pool(medic, recipe.RequiredItems.SelectMany(r => r.ItemPrefabs).ToHashSet(), pass.Limits(t));
+            var pool = Fabrication.Pool(medic, recipe.RequiredItems.SelectMany(r => r.ItemPrefabs).ToHashSet(), pass.Limits(t), i => crisis || TakeGate.Judge(i) == PlayerFirstVerdict.Free);
             foreach (var fab in free)
             {
                 // What sits in this fabricator's own output goes first: taking it out is what frees the output for the batch.

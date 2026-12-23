@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Someone has the fabricator open (a player at it: left alone). No allocation.</summary>
-        private static bool Selected(Fabricator fab)
+        internal static bool Selected(Fabricator fab)
         {
             foreach (var c in Character.CharacterList)
             {

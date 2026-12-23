@@ -2668,6 +2668,7 @@
   <!-- Work/Fabrication/Fabrication.cs -->
   <cwptext.cf802c98>the fabricator can't be used</cwptext.cf802c98>
   <cwptext.d5f4780d>no fabricator aboard that can make it</cwptext.d5f4780d>
+  <cwptext.da070047>someone is using the fabricator</cwptext.da070047>
   <cwptext.f8590028>nobody has learned the recipe</cwptext.f8590028>
   <!-- Work/Loadout/Loadout.Home.cs -->
   <cwptext.1e87c9a5>board and get [0]</cwptext.1e87c9a5>

@@ -1,6 +1,7 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -187,19 +188,21 @@ namespace CrewWorkPriorities
             if (makers.All(f => !f.Item.IsInteractable(bot))) { return "製造機不能用"; }
             if (makers.All(f => f.fabricatedItem != null)) { return "製造機正在做別的東西"; }
             if (makers.Any(f => f.fabricatedItem == null && OutputBlocked(f, recipe))) { return "製造機輸出格滿了（等人取出）"; }
+            if (makers.All(f => f.fabricatedItem != null || Selected(f))) { return "有人在用製造機"; }
             return null;
         }
 
         /// <summary>
         /// Ingredients the bot may use: its own, or loose/stored on our sub and not locked away, own and nearest first.
         /// <paramref name="limit"/>: at most this many of a prefab (0: none; the medical kit keeps what it needs itself).
+        /// <paramref name="may"/>: asked of each before the limit counts it (2.26.0).
         /// </summary>
-        internal static List<Item> Pool(Character bot, HashSet<ItemPrefab> wanted, IReadOnlyDictionary<ItemPrefab, int> limit = null)
+        internal static List<Item> Pool(Character bot, HashSet<ItemPrefab> wanted, IReadOnlyDictionary<ItemPrefab, int> limit = null, Func<Item, bool> may = null)
         {
             var list = new List<Item>();
             foreach (var item in Item.ItemList)
             {
-                if (wanted.Contains(item.Prefab) && Usable(item, bot)) { list.Add(item); }
+                if (wanted.Contains(item.Prefab) && Usable(item, bot) && may?.Invoke(item) != false) { list.Add(item); }
             }
             var sorted = list
                 .OrderBy(i => i.GetRootInventoryOwner() == bot ? 0 : 1)

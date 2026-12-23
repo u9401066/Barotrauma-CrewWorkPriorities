@@ -227,7 +227,9 @@ namespace CrewWorkPriorities
                     firstMissing ??= $"{(recycle ? "回收" : "新做")} {recipe.TargetItem.Name.Value} 缺 {string.Join("、", lacking.Select(Describe))}";
                 }
             }
-            missing = !anyFab ? "加工台不能做（或缺藍圖）" : firstMissing ?? "缺材料";
+            // 2.26.0: a machine that is only busy, or that somebody stands at, is no missing blueprint: the player hears this in the departure check.
+            string occupied = anyFab ? null : recipes.Where(r => Fabrication.Makers(fabs, r, bot).Count > 0).Select(r => Fabrication.WhyNot(fabs, r, bot)).FirstOrDefault(w => w != null);
+            missing = !anyFab ? occupied ?? "加工台不能做（或缺藍圖）" : firstMissing ?? "缺材料";
             return null;
         }
 
