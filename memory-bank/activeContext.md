@@ -6,7 +6,10 @@
 
 - **2.26.1** (2026-12-24, not released yet): what the first starts in a copy of the game showed. `AIObjectiveLeaveSub.Clearing` (clear of the hatch
   before steering for the goal), `DoorControl.HandWorked`/`CanOpen`/`NodePenaltyPostfix` (a sea hatch without a button is no way, vanilla thinks it
-  is), `Haul.EntryHull(bot)`, `Mining.FaceInSight`/`StandSpot`. Mining works from the order to the cabinet on the Typhon.
+  is), `Haul.EntryHull(bot)`, `Mining.FaceInSight`/`StandSpot`. Mining works from the order to the cabinet on the Typhon. Reviewed after that; the repairs
+  have not run in the game: one test for a way out or in (`AIObjectiveLeaveSub.SeaGap`/`WayThrough`, `DoorControl.SeaDoors.cs`; `Escort.IsExit` = somebody
+  can take it, `Escort.BySea` = the sea is behind one of its doors), `AIObjectiveHaul.TryLater`, `WorldState.MayRepairNow`, F3's own texts inside its lines.
+  Left for 2.27.0: a hatch no waypoint names at all (12 of 250 boats), the wrong door blamed by `SelfRescue`, crystals in caves, the stowed masks.
 - **2.26.0.1** (2026-12-24): 2.26.0 was released and did not load (LuaCs's compiler refused one line that the SDK's took); found by the first start in a
   copy of the game, repaired the same hour. `build.ps1` compiles with LuaCs's compiler too now. It loads on both sides and ran a short test round.
 - **2.26.0** (2026-12-24): a new inside, and the repairs of 12-23. **Nobody has played it yet.**

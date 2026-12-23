@@ -8,7 +8,7 @@ before 2.6.0: Barotrauma 1.13). What every setting does is in the game's setting
 ## [2.26.1] - 2026-12-24
 
 What the first rounds in the real game showed, on a test server with the Typhon, six bots and no other gameplay mods: a miner never got out,
-and when it did, never got home.
+and when it did, never got home. Then what a review of these repairs found, in the code, the logs and the files of 250 boats.
 
 ### Fixed
 
@@ -18,18 +18,44 @@ and when it did, never got home.
   of the hatch first. The same mistake was in outside welding and in the rescue of somebody outside, and is repaired there too.
 - **The way home no longer leads to a hatch nobody can open.** The hatch of a docking port has no button; the game takes it for a way in all
   the same, and a bot hung under it with the ore until its air ran low. This holds for every bot that comes home from the water, whatever took
-  it out: mining, rescue, guard duty, the recall before departure.
+  it out: mining, rescue, guard duty, the recall before departure. It holds too where the room is called an airlock.
+- **Bots leave a Dugong again, and other boats like it.** Its only airlock has a docking hatch beside the door; bots looked at the hatch, found no
+  button and stayed aboard. They take the door now. An outer door that has no button of its own because it opens when the inner one shuts (the
+  Royal Honk 2 and others) counts as one they can open.
+- Some boats have a shut hatch on the way home that their waypoints don't tell of, so nobody presses its button. Bots take another way in if there
+  is one.
 - Ore that sits half in the rock is cut at once. The miner looked for the middle of the piece, which the rock hides, and waited beside it for
   two minutes. It now goes to the side that faces the water.
-- When it finds no way to one piece from afar, it takes those beside it first and comes back to that one, instead of leaving it.
+- When it finds no way to one piece from afar, it takes those beside it first and comes back to that one, instead of leaving it. The same when it
+  got stuck on the way: before, it gave up the whole deposit after half a minute and went home with nothing. Now it tries three times.
+- "The deposit is mined out" is only said when it is. With pieces left the miner says how many it couldn't get.
+- A bot in a wreck that is low on air or has a hostile near really leaves the wreck. It chose its way out anew all the time and never set off.
+- Once outside it goes on, and doesn't turn back to the button of the door that has just shut behind it.
+- Whoever leaves a wreck by an airlock with linked doors shuts the outer one for those still inside. Miners and haulers didn't.
 - A bot that wants to leave no longer walks to a hatch it can't open to find that out there.
+- Nobody hanging under a hatch from outside forces it open any more. On some boats that could have let the sea into a dry room.
+
+**The crew aboard**
+
+- While the only mechanic is out on your order (mining, guarding), the engineer repairs the oxygen generator and the other machines. Nobody did: it
+  ran down to 8 % with four hands idle.
+- The helm: dismiss the bot that steers, and somebody takes over at once, not a minute later. And while nobody can get there, nobody says "I'll do
+  it" every few seconds any more.
+
+**The F3 console**
+
+- For players who don't read Chinese: many red, orange and key lines were half English, half Chinese though their translation was there.
+- No orange warning at every start for not having EK Mods, no red failures at the round's end for what the game itself doesn't treat (only without
+  Neurotrauma), and no "the air is running out, nobody sent" while a bot is just starting the reactor.
 
 ### Seen in the test rounds
 
 - Mining, from the order to the last piece in the cabinet: under two minutes, four pieces of four, 45 m from the boat. Before: none.
 - A crewmate went down in engineering; the nearest one carried them up to the medbay and treated them, and they stood up 24 seconds later.
 - Two guards went out with the player, with suits, guns and lamps they fetched themselves. When crawlers came, the turret and a guard fired.
-- **Not tested:** other boats, other mods, a round with a player who plays. The numbers in the rules are estimates.
+- **Not tested:** other boats, other mods, a round with a player who plays. The numbers in the rules are estimates. What the review added after these
+  rounds (the Dugong's airlock, the three tries, leaving a wreck, everything under "The crew aboard" and "The F3 console") was checked against the
+  game's code and the boats' files only and has not run in the game.
 
 ## [2.26.0.1] - 2026-12-24
 
