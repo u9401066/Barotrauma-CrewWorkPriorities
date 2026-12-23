@@ -68,6 +68,8 @@ namespace CrewWorkPriorities
             // 2.22.7 cold-3 (<HomeFixes endtags>): a round ending docked writes the origin tags before the save and before
             // the end's live check reads them.
             Step("回合結束記原處", HomeScope.RoundEnding);
+            // 2.26.0: nobody is saved cut open for an operation that could have waited.
+            Step("回合結束縫合", Surgery.RoundEnding);
             Step("路線記憶", RouteBook.RoundEnding);
             Step("錄製求解", WorkBoard.SaveRecord);
             Outcomes.RoundEnded(hurry);

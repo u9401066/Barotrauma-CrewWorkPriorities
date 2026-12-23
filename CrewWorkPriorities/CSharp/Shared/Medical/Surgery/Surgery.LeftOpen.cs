@@ -19,6 +19,8 @@ namespace CrewWorkPriorities
         private const double LeftGrace = 15.0;
         /// <summary>Near: the patient's room, or this short a walk from it (s).</summary>
         private const float NearWalk = 10f;
+        /// <summary>A bot found open this early in a round was open when the last one ended (s): nobody cuts anybody that soon.</summary>
+        private const double CarriedOver = 10.0;
 
         /// <summary>One patient open with no operation of ours.</summary>
         private sealed class LeftCut
@@ -47,7 +49,12 @@ namespace CrewWorkPriorities
                     leftCuts.Remove(p);
                     continue;
                 }
-                if (!leftCuts.TryGetValue(p, out var cut)) { leftCuts[p] = cut = new LeftCut { Touched = now }; }
+                if (!leftCuts.TryGetValue(p, out var cut))
+                {
+                    leftCuts[p] = cut = new LeftCut { Touched = now };
+                    // 2.26.0: left at once: away from the bed every second costs him, and nobody is coming back to him.
+                    if (now - WorldState.RoundStart < CarriedOver && Config.IsManagedBot(p)) { (cut.Touched, cut.AskedAt) = (now - LeftAfter, now); }
+                }
                 var last = PlayerWatch.LastTreated(p, out double at);
                 if (last != null && at >= cut.Touched) { (cut.By, cut.Touched) = (last, at); }
                 if (PlayerWatch.HandsOn(p) is Character hands) { (cut.By, cut.Touched) = (hands, now); }
@@ -110,6 +117,29 @@ namespace CrewWorkPriorities
             Finish(op, "玩家在處理");
             ops.Remove(op.Patient);
             return true;
+        }
+
+        /// <summary>
+        /// The round ends during an operation (2.26.0; in port the map's button asks nobody at the table). The save keeps the open limb and
+        /// the next round knows of no operation: he would stand somewhere aboard, awake and cut open, in growing shock, for ribs that could
+        /// have waited. So the last stitch comes first: what a suture takes off a limb of ours comes off here, before the save, and what he
+        /// came for is still there next time. An operation that saves his life and isn't done stays open as before: its cure needs that limb.
+        /// </summary>
+        internal static void RoundEnding()
+        {
+            if (!Config.IsAuthority) { return; }
+            foreach (var op in ops.Values)
+            {
+                var p = op.Patient;
+                if (p == null || p.Removed || p.IsDead || p.CharacterHealth is not CharacterHealth health || !SurgeryStatesOn(p)) { continue; }
+                if (op.Plan.Urgent && !op.Finished && op.Progress.Aborting == null) { continue; }
+                foreach (var a in health.GetAllAfflictions())
+                {
+                    if (a.Strength <= 0f || !MedicalKnowledge.SurgeryStates.Contains(a.Identifier.Value)) { continue; }
+                    if (op.Progress.Opened.Contains(Normalise(health.GetAfflictionLimb(a)?.type ?? LimbType.None))) { a.SetStrength(0f); }
+                }
+                Log.Key(LogArea.Medical, $"[CWP 手術] 回合結束，{p.Name} 的刀還沒開完 → 先縫好再走，沒治好的下次再開", Microsoft.Xna.Framework.Color.LightBlue);
+            }
         }
 
         /// <summary>The limbs open now by the opening steps' own states (drilled bones alone are no open wound a suture closes).</summary>
