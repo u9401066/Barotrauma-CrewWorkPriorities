@@ -13,12 +13,15 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class HomeLoop
     {
-        /// <summary>The module: its once-a-second step and its round reset (switches and numbers in &lt;HomeFixes&gt;).</summary>
-        internal static Module Register() => new Module("母港自主")
+        /// <summary>The module: its once-a-second step and the home jobs' part of the backlog (switches and numbers in &lt;HomeFixes&gt;).</summary>
+        internal static Module Register()
         {
-            Tick = Tick,
-            Reset = Reset,
-        };
+            HomeBacklog.Register("家裡的工作", () => HomeJobs.All.Count);
+            return new Module("母港自主")
+            {
+                Tick = Tick,
+            };
+        }
 
         /// <summary>The step runs this often (game seconds).</summary>
         private const double StepEvery = 1.0;
@@ -149,24 +152,6 @@ namespace CrewWorkPriorities
             Journal.Note(Audit.Mechanism.HomePort, $"{HomeModes.Words(old)} → {HomeModes.Words(mode)}（{why}）", always: !spell);
             if (mode == HomeMode.Leaving) { HomeJobs.WithdrawWhere(j => j.Place == HomePlace.Station, "要出港了"); }
             else if (mode == HomeMode.Away) { HomeJobs.WithdrawWhere(j => j.Offer.Key.Kind == WorkKind.Restock, "離港了"); }
-        }
-
-        /// <summary>Round start: away, not resting, no jobs, no watch, no samples; the home jobs registered with the backlog.</summary>
-        private static void Reset()
-        {
-            Mode = Stay = HomeMode.Away;
-            Resting = false;
-            nextStep = 0;
-            dockedAt = double.NaN;
-            busyAt = double.NegativeInfinity;
-            busyWhy = "";
-            StayNumber = 0;
-            ModeAt = SteppedAt = double.NegativeInfinity;
-            HomeJobs.Reset();
-            SubWatch.Reset();
-            ResetRest();
-            ResetIdle();
-            HomeBacklog.Register("家裡的工作", () => HomeJobs.All.Count);
         }
     }
 }

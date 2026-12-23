@@ -1,6 +1,6 @@
 // 2.22.7 (K3, SPEC-2.22.7 §3.9 S1, rules 1-6; A-7.6, A-7.7): the wrecks and ruins the crew has stood in this round, whether
 // each may be salvaged now, and its hands and bot-seconds. <IncidentFixes salvagewrecks> (default off). App/BoardKinds wires
-// Tick into the actuator's 1 Hz monitors and Reset into the round reset; App/Outcomes prints RoundLine as 拾回 (the round
+// Tick into the actuator's 1 Hz monitors; App/Outcomes prints RoundLine as 拾回 (the round
 // line and the self-check are in SalvageSites.Report.cs).
 // Ref R82: the dead-wreck test is vanilla's own (EventManager.cs:605 @ v1.15.40.0 (0d8280eb13):
 // s.Info.IsWreck && (s.WreckAI == null || !s.WreckAI.IsAlive); Submarine.cs:477 WreckAI). Derived (the same test).
@@ -276,18 +276,6 @@ namespace CrewWorkPriorities
             if (sub?.Info?.DisplayName?.Value is string shown && shown.Length > 0) { return shown; }
             if (sub?.Info?.Name is string name && name.Length > 0) { return name; }
             return Kind(Sides.PlaceOf(sub));
-        }
-
-        /// <summary>Round start: forgets the sites, the players' bodies and hands, our sub's motion.</summary>
-        internal static void Reset()
-        {
-            sites.Clear();
-            list.Clear();
-            played.Clear();
-            held.Clear();
-            movedAt = double.NegativeInfinity;
-            lastTick = double.NaN;
-            ResetReport();
         }
     }
 }

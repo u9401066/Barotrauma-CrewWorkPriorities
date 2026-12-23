@@ -222,17 +222,5 @@ namespace CrewWorkPriorities
             profileRooms.Clear();
             idleSince.Clear();
         }
-
-        /// <summary>Round start: the rest state and the counts.</summary>
-        private static void ResetRest()
-        {
-            emptySince = double.NaN;
-            restSaidAt = double.NegativeInfinity;
-            dockRoom = null;
-            dockRoomAt = double.NegativeInfinity;
-            profileRooms.Clear();
-            RestPeriods = RestLines = LinesThisPeriod = 0;
-            ShortestLineGap = double.PositiveInfinity;
-        }
     }
 }

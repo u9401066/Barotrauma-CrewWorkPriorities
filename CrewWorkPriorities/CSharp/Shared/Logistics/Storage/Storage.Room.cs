@@ -331,21 +331,6 @@ namespace CrewWorkPriorities
         /// <summary>RESULT storage_lines: [CWP 收納] lines printed this round.</summary>
         internal static int LinesPrinted => linesPrinted;
 
-        /// <summary>Round start (Storage.Reset): the room's counts and lines start again.</summary>
-        private static void ResetRoom()
-        {
-            roomRows.Clear();
-            roomCount.Clear();
-            fullZones.Clear();
-            homelessSaid.Clear();
-            roomNext = digestNext = 0.0;
-            linesPrinted = linesQuiet = quietSinceDigest = 0;
-            zonesFilled = toSalePile = 0;
-            SaleWantAt = double.NegativeInfinity;
-            Array.Clear(saleBoxes, 0, saleBoxes.Length);
-            soldSince.Clear();
-        }
-
         /// <summary>The items in a container (the sale pile's line).</summary>
         private static int CountIn(Item container)
         {

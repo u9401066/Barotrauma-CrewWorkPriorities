@@ -65,25 +65,6 @@ namespace CrewWorkPriorities
         internal static float RecallPriority(Character c) =>
             GameClock.Now - recallAt < CriticalGrace ? Math.Min(Config.TopPriority + 0.2f, AIObjectiveManager.LowestOrderPriority - 0.25f) : AIObjectiveManager.LowestOrderPriority - 0.1f;
 
-        /// <summary>Round start: the recall's state, its sets and counts.</summary>
-        private static void ResetRecall()
-        {
-            ResetMachine();
-            recallAt = 0;
-            leftTried.Clear();
-            leftCounted.Clear();
-            leftStuck.Clear();
-            staying.Clear();
-            alongTried.Clear();
-            outside.Clear();
-            outsideSet.Clear();
-            recalled.Clear();
-            ClearJobs();
-            ResetMissing();
-            recalls = leftBehind = takenAlong = 0;
-            HomeScope.Recall = false;
-        }
-
         /// <summary>
         /// At our station: one station thing the bot carries goes back into a station container (a trip, at most
         /// <see cref="PutAwayLimit"/> s, then it goes down where the bot is), or down on the floor at once when no container

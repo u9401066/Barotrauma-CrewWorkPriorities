@@ -76,25 +76,6 @@ namespace CrewWorkPriorities
         private static ref string roundBusy => ref Mine.roundBusy;
         private static ref string lastRoundLine => ref Mine.lastRoundLine;
 
-        private static void ResetRound()
-        {
-            walk = null;
-            roundJob = null;
-            roundDue = false;
-            lastWalked.Clear();
-            walkable.Clear();
-            // The first round comes an interval into the game round.
-            lastRoundStart = GameClock.Now;
-            rounds = roomsSeen = roundFinds = 0;
-            roundBusy = lastRoundLine = null;
-            askedFirst.Clear();
-            askedAt = double.NegativeInfinity;
-            askedWhy = null;
-            visitedAt.Clear();
-            firstDue.Clear();
-            FirstVisited = 0;
-        }
-
         /// <summary>This bot has a round under way (its objective lives).</summary>
         internal static bool RoundHolds(Character c) => walk != null && walk.Walker == c;
 

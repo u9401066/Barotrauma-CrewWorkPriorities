@@ -29,14 +29,6 @@ namespace CrewWorkPriorities
         /// <summary>Bots whose tidying trip was called off for the fire (said once per bot per round).</summary>
         private static HashSet<Character> fireCallOffSaid => Mine.fireCallOffSaid;
 
-        /// <summary>Round start: forgets the monitor and the lines.</summary>
-        private static void ResetFire()
-        {
-            fireHeld.Clear();
-            tidiedExtinguishers.Clear();
-            fireCallOffSaid.Clear();
-        }
-
         /// <summary>An extinguisher with something in it.</summary>
         private static bool WorkingExtinguisher(Item item) => item != null && !item.Removed && item.Condition > 0f && item.HasTag(Tags.FireExtinguisher);
 

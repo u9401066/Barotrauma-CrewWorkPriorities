@@ -19,26 +19,20 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Upkeep
     {
-        internal static Module Register() => new Module("家裡的保養")
+        internal static Module Register()
         {
-            Tick = (m, c) => Update(),
-            Reset = Reset,
-            Sections = new[] { new SettingsSection("Upkeep", Settings.Load) }
-        };
+            HomeBacklog.Register("整修", () => OverhaulLeft);
+            HomeBacklog.Register("哨站補貨", () => RestockLeft);
+            return new Module("家裡的保養")
+            {
+                Tick = (m, c) => Update(),
+                Sections = new[] { new SettingsSection("Upkeep", Settings.Load) }
+            };
+        }
 
         private const double StepEvery = 1.0;
         private static ref double nextStep => ref Mine.nextStep;
         private static ref double lastStep => ref Mine.lastStep;
-
-        public static void Reset()
-        {
-            nextStep = 0;
-            lastStep = GameClock.Now;
-            ResetOverhaul();
-            ResetRound();
-            ResetRestock();
-            ResetHome();
-        }
 
         /// <summary>From the per-bot hook; steps once a second for the whole crew.</summary>
         public static void Update()

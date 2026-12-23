@@ -250,12 +250,5 @@ namespace CrewWorkPriorities
             }
             return null;
         }
-
-        /// <summary>Round start: no reads, the calm grace starts over.</summary>
-        private static void ResetLines()
-        {
-            reads.Clear();
-            unCalmAt = double.NegativeInfinity;
-        }
     }
 }

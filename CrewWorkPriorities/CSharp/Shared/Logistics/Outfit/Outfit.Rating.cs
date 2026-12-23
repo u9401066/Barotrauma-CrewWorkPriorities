@@ -119,22 +119,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The tables measured this round, per prefab.</summary>
         private static Dictionary<Identifier, ArmourTable> tables => Mine.tables;
-        /// <summary>The round the rating caches belong to (<see cref="WorldState.RoundStart"/>).</summary>
-        private static ref double ratingRound => ref Mine.ratingRound;
-
-        /// <summary>
-        /// 2.21.3: the rating caches (tables, combat measures, prefab effects, the fighters' picks, logged notes) start over
-        /// each round without a Reset hook of their own: the content may have changed (a mod update without a restart).
-        /// </summary>
-        private static void RatingRound()
-        {
-            if (ratingRound == WorldState.RoundStart) { return; }
-            ratingRound = WorldState.RoundStart;
-            tables.Clear();
-            types.Clear();
-            ResetThreats();
-            ResetDurability();
-        }
 
         /// <summary>The armour table of a prefab (cached per round): every affliction of <see cref="ThreatMix.AllIds"/> and any asked later.</summary>
         internal static ArmourTable ModifiersOf(ItemPrefab prefab) => ModifiersOf(prefab, null);
@@ -146,7 +130,6 @@ namespace CrewWorkPriorities
         /// </summary>
         private static ArmourTable ModifiersOf(ItemPrefab prefab, Wearable instance)
         {
-            RatingRound();
             if (prefab == null) { return new ArmourTable(); }
             if (tables.TryGetValue(prefab.Identifier, out var table)) { return table; }
             table = new ArmourTable();

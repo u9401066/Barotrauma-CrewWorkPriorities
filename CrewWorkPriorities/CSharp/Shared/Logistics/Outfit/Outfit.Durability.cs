@@ -31,14 +31,6 @@ namespace CrewWorkPriorities
         /// <summary>Armour already reported worn out this round.</summary>
         private static HashSet<Item> wornOutNoted => Mine.wornOutNoted;
 
-        /// <summary>A new round (see <see cref="RatingRound"/>).</summary>
-        private static void ResetDurability()
-        {
-            conditionDependent.Clear();
-            prefabEffects.Clear();
-            wornOutNoted.Clear();
-        }
-
         /// <summary>Condition as a fraction 0..1 of the item's maximum (no maximum: 1).</summary>
         internal static float ConditionFraction(Item item) =>
             item == null || !(item.MaxCondition > 0f) ? 1f : Math.Clamp(item.Condition / item.MaxCondition, 0f, 1f);
@@ -65,7 +57,6 @@ namespace CrewWorkPriorities
         {
             how = null;
             if (prefab == null) { return false; }
-            RatingRound();
             if (conditionDependent.TryGetValue(prefab.Identifier, out how)) { return how != null; }
             foreach (var se in EffectsOf(prefab, instance))
             {
@@ -111,7 +102,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static List<StatusEffect> EffectsOf(ItemPrefab prefab, Item instance)
         {
-            RatingRound();
             if (prefab == null) { return new List<StatusEffect>(); }
             if (prefabEffects.TryGetValue(prefab.Identifier, out var known)) { return known; }
             var list = new List<StatusEffect>();

@@ -20,9 +20,6 @@ namespace CrewWorkPriorities
         private const double FloorLife = 60.0;
         private static Dictionary<WearEntry, (float Floor, double Until)> floors => Mine.floors;
 
-        /// <summary>A new round: floors are looked up again.</summary>
-        private static void ResetProfile() => floors.Clear();
-
         /// <summary>
         /// Left to the profile (its &lt;Wear&gt; holds for the slot and has something aboard, or the worn item is one it
         /// lists) or not ours to take off. <paramref name="floor"/>: the least protection a replacement needs (0: none).

@@ -179,8 +179,5 @@ namespace CrewWorkPriorities
             }
             WreckSalvage.CheckSitesVisited(check);
         }
-
-        /// <summary>Round start: the round line's count (the sites are forgotten by Reset).</summary>
-        private static void ResetReport() => budgetsOut = 0;
     }
 }

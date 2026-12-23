@@ -27,13 +27,6 @@ namespace CrewWorkPriorities
         private static ref double fightAt => ref Mine.fightAt;
         private static ref double pestAt => ref Mine.pestAt;
 
-        /// <summary>Round start: no fight.</summary>
-        private static void ResetFight()
-        {
-            pestsFight = othersFight = false;
-            fightAt = pestAt = double.NegativeInfinity;
-        }
-
         /// <summary>
         /// The fight under way is the vent pests' alone: burning the nest is the answer to it, so the combat it holds up stops
         /// neither the burner nor its cover.

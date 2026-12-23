@@ -64,14 +64,6 @@ namespace CrewWorkPriorities
         /// <summary>When the ledger is read next.</summary>
         private static ref double nextLedger => ref Mine.nextLedger;
 
-        /// <summary>Round start: no job, no want.</summary>
-        private static void ResetJobs()
-        {
-            emptyJobs.Clear();
-            wants.Clear();
-            nextLedger = 0;
-        }
-
         /// <summary>
         /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt; and &lt;Empties enabled&gt;): the ledger's needs (every
         /// 10 s), then the wants still fresh as board jobs; the routine's only while no routine trip runs. No allocation once

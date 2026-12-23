@@ -20,7 +20,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("珍貴工具")
         {
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Precious", Settings.Load) { Merged = true } },
             Patches = p =>
             {
@@ -70,12 +69,6 @@ namespace CrewWorkPriorities
         public static bool Allowed => DamageControl.Level >= 2;
 
         public static void ClearCache() => prefabs.Clear();
-
-        public static void Reset()
-        {
-            homes.Clear();
-            wasCrisis = false;
-        }
 
         public static bool IsPrecious(Item item)
         {

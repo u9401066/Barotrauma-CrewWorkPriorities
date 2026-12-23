@@ -21,12 +21,15 @@ namespace CrewWorkPriorities
         /// <summary>The household list's place of the open question.</summary>
         private const int HouseOrder = 510;
 
-        /// <summary>The module: its settings and round reset.</summary>
-        internal static Module Register() => new Module("代為採購")
+        /// <summary>The module: its settings and the household row.</summary>
+        internal static Module Register()
         {
-            Reset = Reset,
-            Sections = new[] { new SettingsSection("Purchase", Settings.Load) },
-        };
+            Household.Register("採購", HouseOrder, Row);
+            return new Module("代為採購")
+            {
+                Sections = new[] { new SettingsSection("Purchase", Settings.Load) },
+            };
+        }
 
         /// <summary>&lt;Purchase&gt;: whether to ask, the limits, and what is bought.</summary>
         internal static class Settings
@@ -251,19 +254,12 @@ namespace CrewWorkPriorities
             asked = new List<PurchaseLine>();
         }
 
-        /// <summary>Not docked at a store any more (or the round starts): the next docking asks afresh.</summary>
+        /// <summary>Not docked at a store any more : the next docking asks afresh.</summary>
         internal static void NewStay()
         {
             Close();
             spent = 0;
             declined = false;
-        }
-
-        /// <summary>Round start.</summary>
-        private static void Reset()
-        {
-            NewStay();
-            Household.Register("採購", HouseOrder, Row);
         }
     }
 }

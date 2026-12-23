@@ -138,12 +138,5 @@ namespace CrewWorkPriorities
             }
             if (gone != null) { foreach (var c in gone) { idleSince.Remove(c); spins.Remove(c); } }
         }
-
-        /// <summary>Round start: no samples.</summary>
-        private static void ResetIdle()
-        {
-            spins.Clear();
-            idleSince.Clear();
-        }
     }
 }

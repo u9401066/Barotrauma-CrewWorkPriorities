@@ -90,14 +90,5 @@ namespace CrewWorkPriorities
             Journal.Note("事故", $"戰後：{LastLine}");
             Audit.Count("戰後", "清單");
         }
-
-        /// <summary>Round start.</summary>
-        internal static void Reset()
-        {
-            last.Clear();
-            incidents.Clear();
-            Lists = 0;
-            LastLine = "";
-        }
     }
 }

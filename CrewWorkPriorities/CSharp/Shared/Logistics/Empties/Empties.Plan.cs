@@ -351,13 +351,5 @@ namespace CrewWorkPriorities
                 yield return 0;
             }
         }
-
-        /// <summary>Round start: no survey carried over.</summary>
-        private static void ResetSurvey()
-        {
-            Spread.Drop(SurveyJob);
-            surveyed = null;
-            surveyedAt = double.NegativeInfinity;
-        }
     }
 }

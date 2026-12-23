@@ -46,8 +46,5 @@ namespace CrewWorkPriorities
             foreach (var machine in machines) { if (machine.Item.ID == machineId) { return PowerDrawDue(machine, false, now); } }
             return false;
         }
-
-        /// <summary>Round start: no marks.</summary>
-        private static void ResetPower() => powerMarks.Clear();
     }
 }

@@ -26,19 +26,10 @@ namespace CrewWorkPriorities
         private static Dictionary<Item, (Character Bot, double At)> gearOff => Mine.gearOff;
         /// <summary>Since when a record has looked wrong (a grace of 2 s for the feature's own 1 Hz recheck).</summary>
         private static Dictionary<(Character, InvSlotType, string), double> gearSince => Mine.gearSince;
-        /// <summary>The combat loadout's round these memories are of.</summary>
-        private static ref int gearRound => ref Mine.gearRound;
 
         /// <summary>The monitors' second: the events first, then the records and the world.</summary>
         private static void WatchGear(double now)
         {
-            if (gearRound != CombatGear.Round)
-            {
-                gearRound = CombatGear.Round;
-                gearOff.Clear();
-                gearSince.Clear();
-                gearBlind = default;
-            }
             var events = CombatGear.TakeEvents();
             GearEvents(events, now);
             var records = CombatGear.Records.ToList();

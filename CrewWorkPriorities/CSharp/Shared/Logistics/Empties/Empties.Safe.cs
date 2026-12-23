@@ -219,17 +219,6 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>
-        /// Forgets the content facts and the verdicts (each round: content packages may change between rounds, and the
-        /// prefab objects with them); gathered again on the first spent thing that could be scrap.
-        /// </summary>
-        private static void ResetSafe()
-        {
-            scrapFacts = null;
-            safeOf.Clear();
-            factErrors.Clear();
-        }
-
         /// <summary>For the smoke check: the prefabs whose definition the content facts could not read (gathering them first).</summary>
         internal static IReadOnlyList<string> FactErrors()
         {

@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("地板巡查")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
+            Release = KeepLastTry,
             Sections = new[] { new SettingsSection("FloorSweep", Settings.Load) },
             Patches = p =>
             {
@@ -99,26 +99,17 @@ namespace CrewWorkPriorities
         private static ref int swept => ref Mine.swept;
         private static ref int failed => ref Mine.failed;
 
-        public static void Reset()
+        /// <summary>
+        /// The last round goes: what couldn't be stowed in it gets one try in the new one, not three (2.20.3: the same skins and
+        /// nests cost three trips each at the start of every round).
+        /// </summary>
+        private static void KeepLastTry()
         {
-            clears.Clear();
-            sweeps.Clear();
-            looseSince.Clear();
-            skip.Clear();
-            due.Clear();
-            // What couldn't be stowed last round gets one try in the new one, not three (2.20.3: the same skins and nests
-            // cost three trips each at the start of every round).
             foreach (var prefab in prefabFails.Keys.ToList())
             {
                 if (prefabFails[prefab].Failures >= PrefabFailLimit) { prefabFails[prefab] = (PrefabFailLimit - 1, 0.0); }
                 else { prefabFails.Remove(prefab); }
             }
-            noRoom.Clear();
-            noPlace.Clear();
-            setAside.Clear();
-            nextScan = nextReport = nextKeepGuard = 0.0;
-            swept = failed = 0;
-            ResetHarbor();
         }
 
         // ---------------------------------------------------------------- scan and settle

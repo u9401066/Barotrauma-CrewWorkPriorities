@@ -50,19 +50,6 @@ namespace CrewWorkPriorities
         /// <summary>The refusal and abort reason of armour whose room is dangerous (scenario gaps, row 17).</summary>
         private const string DangerRoom = "東西在危險房間";
 
-        private static void ResetPlan()
-        {
-            t1 = t2 = t3 = inFight = false;
-            lastT2 = lastT3 = lastAny = lastLinger = double.NegativeInfinity;
-            lingering = null;
-            craftEta = alarmArrival = float.PositiveInfinity;
-            craft = null;
-            mix = ThreatMix.Everyday;
-            fightId = 0;
-            pool.Clear();
-            poolAt = double.NegativeInfinity;
-        }
-
         /// <summary>A trigger holds now (T1, T2 or T3).</summary>
         internal static bool Triggered => t1 || t2 || t3;
 
@@ -72,10 +59,10 @@ namespace CrewWorkPriorities
         /// <summary>Why the fight isn't over though nobody is aboard (null: it is): the crew in combat, a hostile craft docked or near.</summary>
         internal static string Lingering => lingering;
 
-        /// <summary>The quiet the bot's change back waits for (Q; flapquiet after a flap; the test value when set).</summary>
+        /// <summary>The quiet the bot's change back waits for (Q; flapquiet after a flap).</summary>
         internal static float QuietNeeded(Character bot) =>
             ContactClock.Quiet(Fixes.GearRestoreAfter.Value, Armory.Settings.ReturnAfter, Fixes.GearFlapQuiet.Value,
-                bot != null && restored.TryGetValue(bot, out var r) && r.Flap, TestQuiet);
+                bot != null && restored.TryGetValue(bot, out var r) && r.Flap);
 
         /// <summary>The triggers this second, and the fight they belong to.</summary>
         private static void Triggers(double now)
@@ -313,7 +300,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static float ContactFor(Character f, Item item)
         {
-            if (TestContact >= 0f) { return TestContact; }
             if (t1) { return IntruderContact(f, item); }
             if (t2) { return ContactClock.FromArrival(craftEta); }
             if (t3) { return ContactClock.FromArrival(alarmArrival); }

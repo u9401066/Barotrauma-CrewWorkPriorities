@@ -17,14 +17,14 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Nests
     {
-        /// <summary>The module: its step and its round reset (the switch is &lt;HomeFixes nests&gt;).</summary>
+        /// <summary>The module: its step and the household row (the switch is &lt;HomeFixes nests&gt;).</summary>
         internal static Module Register()
         {
             Audit.Report("蟲巢", RoundLine);
+            Household.Register("蟲巢", HouseOrder, HouseRowNow);
             return new Module("清蟲巢")
             {
                 Tick = (m, c) => Update(),
-                Reset = Reset,
             };
         }
 
@@ -98,19 +98,6 @@ namespace CrewWorkPriorities
                 if ((nest.Burner == bot || nest.Guard == bot) && HomeScope.PlaceOf(nest.Hull.Submarine) == HomePlace.Station) { return true; }
             }
             return false;
-        }
-
-        /// <summary>Round start: no vents, no nests; the household row is registered (the same place replaces).</summary>
-        private static void Reset()
-        {
-            nextStep = nextLayout = 0;
-            vents.Clear();
-            nests.Clear();
-            burned = failed = 0;
-            flameSeconds = 0f;
-            ResetTools();
-            ResetFight();
-            Household.Register("蟲巢", HouseOrder, HouseRowNow);
         }
 
         /// <summary>Every <see cref="ReadEvery"/> s: the vents read, the nests kept up to date, the tools looked up while there is one.</summary>

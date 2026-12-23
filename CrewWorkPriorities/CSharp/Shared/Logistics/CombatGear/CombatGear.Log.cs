@@ -80,14 +80,6 @@ namespace CrewWorkPriorities
         private static List<GearEvent> events => Mine.events;
         private const double RefusalGap = 30.0;
 
-        private static void ResetLog()
-        {
-            counts = new Counts();
-            said.Clear();
-            refused.Clear();
-            events.Clear();
-        }
-
         /// <summary>A console line of this feature.</summary>
         private static void Log(string text, Color? color = null) => CrewWorkPriorities.Log.Line(text, color ?? Color.LightSkyBlue);
 

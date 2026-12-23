@@ -86,13 +86,6 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static void ResetCold()
-        {
-            coldBoxes.Clear();
-            coldSaid.Clear();
-            coldJoined = false;
-        }
-
         /// <summary>
         /// The candidates for something that needs cold: every refrigerated container of <paramref name="place"/> that takes it
         /// now, tier -1. Where it stands is asked of its outermost container (fire, radiation, the ownership boundary, access:

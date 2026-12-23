@@ -370,17 +370,5 @@ namespace CrewWorkPriorities
                 foreach (var key in noPlaceDrop) { noPlaceMemory.Remove(key); }
             }
         }
-
-        /// <summary>Round start (Storage.Reset): the memory, causes and counts start again.</summary>
-        private static void ResetNoPlace()
-        {
-            noPlaceMemory.Clear();
-            ResetAccess();
-            lastCause.Clear();
-            causeCounted.Clear();
-            Array.Clear(causeCounts, 0, causeCounts.Length);
-            Array.Clear(placeBoxes, 0, placeBoxes.Length);
-            remembered = forgotByPut = forgotByRoom = answeredFromMemory = 0;
-        }
     }
 }

@@ -51,15 +51,6 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Dictionary<ItemPrefab, (double Until, string Why)> noBatch => Mine.noBatch;
 
-        private static void ResetRecycle()
-        {
-            running.Clear();
-            made.Clear();
-            noBatch.Clear();
-            recycleOf.Clear();
-            recycleIndex = null;
-        }
-
         /// <summary>
         /// A recycle batch for this spent item now (null with the reason): &lt;Empties recycle="auto"&gt;, its recipe, a free
         /// fabricator that makes it for this bot, and every ingredient for at least one set with the item itself in it.

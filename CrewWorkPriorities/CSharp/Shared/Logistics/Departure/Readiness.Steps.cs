@@ -96,13 +96,5 @@ namespace CrewWorkPriorities
             stepping = null;
             return false;
         }
-
-        /// <summary>Round start: no build carried over.</summary>
-        private static void ResetSteps()
-        {
-            stepping = null;
-            stepProblems = stepAll = null;
-            lastStep = double.NaN;
-        }
     }
 }

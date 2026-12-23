@@ -24,7 +24,6 @@ namespace CrewWorkPriorities
             return new Module("家務清單")
             {
                 Tick = (manager, bot) => Step(),
-                Reset = Reset,
             };
         }
 
@@ -99,13 +98,5 @@ namespace CrewWorkPriorities
             HouseBy.Queued => Worded.Line("house.by.queued", "排隊"),
             _ => Worded.Line("house.by.player", "要你決定"),
         };
-
-        /// <summary>Round start: nothing said, no power read.</summary>
-        private static void Reset()
-        {
-            nextStep = 0;
-            saidStay = 0;
-            StationPower.Reset();
-        }
     }
 }

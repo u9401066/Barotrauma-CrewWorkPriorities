@@ -153,14 +153,5 @@ namespace CrewWorkPriorities
 
         /// <summary>2.22.7 (K3): one slot's word (the last: other items).</summary>
         internal static string RoleWord(int role) => role < Roles.Length ? Word(Roles[role]) : Word(ItemRole.None);
-
-        /// <summary>Round start.</summary>
-        internal static void Reset()
-        {
-            System.Array.Clear(brought, 0, brought.Length);
-            interrupted = 0;
-            scratch.Clear();
-            ResetJobs();
-        }
     }
 }

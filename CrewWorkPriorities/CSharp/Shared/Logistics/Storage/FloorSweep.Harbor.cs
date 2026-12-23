@@ -61,16 +61,6 @@ namespace CrewWorkPriorities
         /// <summary>The items left out of vanilla's cleanup for spinning (the smoke check asks the filter about them).</summary>
         internal static IEnumerable<Item> SpunOutItems => spinOut.Where(p => GameClock.Now < p.Value).Select(p => p.Key);
 
-        /// <summary>Round start (from Reset).</summary>
-        private static void ResetHarbor()
-        {
-            spins.Clear();
-            spinOut.Clear();
-            stationDue.Clear();
-            crateHome.Clear();
-            spinJoined = false;
-        }
-
         /// <summary>
         /// Postfix of AIObjectiveCleanupItems.ObjectiveConstructor (the loop making one attempt): its start, where the item is.
         /// </summary>

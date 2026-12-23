@@ -20,14 +20,16 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Cleaning
     {
-        /// <summary>The module: its step and its round reset (the switch is &lt;HomeFixes cleaning&gt;).</summary>
+        /// <summary>The module: its step, the household row, and the stock row it takes back (the switch is &lt;HomeFixes cleaning&gt;).</summary>
         internal static Module Register()
         {
             Audit.Report("清潔", RoundLine);
+            Household.Register("髒污", HouseOrder, HouseRowNow);
             return new Module("打掃")
             {
                 Tick = (m, c) => Update(),
-                Reset = Reset,
+                // The row it put into the stock settings goes out of them again: they outlive the round, the list it stands in doesn't.
+                Release = () => WantSprayer(false),
             };
         }
 
@@ -102,25 +104,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The cleaning runs: the switch, and content that knows dirt.</summary>
         private static bool On => Fixes.HomeCleaning.On && VentFacts.Rule != null;
-
-        /// <summary>Round start: nothing known, nobody cleaning; the household row and the backlog are registered (the same name replaces).</summary>
-        private static void Reset()
-        {
-            nextStep = nextScan = nextLayout = 0;
-            scans = cleaned = 0;
-            liquidUsed = workSeconds = 0f;
-            said = "";
-            rooms.Clear();
-            due.Clear();
-            left.Clear();
-            ventRooms.Clear();
-            furnished.Clear();
-            petRooms.Clear();
-            flooded.Clear();
-            ResetSupply();
-            ResetJobs();
-            Household.Register("髒污", HouseOrder, HouseRowNow);
-        }
 
         /// <summary>Once a second: the jobs under way; every <see cref="ScanEvery"/> s the rooms, the tools and new jobs while docked at home.</summary>
         private static void Update()

@@ -21,7 +21,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("物歸原處")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Patches = p =>
             {
                 // Where an item came from: every put into an inventory (a character's or a container's) ends here.
@@ -43,16 +42,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Item, double> playerTouched => Mine.playerTouched;
         /// <summary>2.22.1: which player last took or put the item somewhere (a player's request lifts only their own hold).</summary>
         private static Dictionary<Item, Character> playerToucher => Mine.playerToucher;
-
-        public static void Reset()
-        {
-            refusalLogged.Clear();
-            refused = 0;
-            Moves = 0;
-            playerTouched.Clear();
-            playerToucher.Clear();
-            ResetCarryBack();
-        }
 
         /// <summary>A player took or put this item somewhere this round (into an inventory, a container, a hand), or carries it now.</summary>
         internal static bool PlayerTouched(Item item) =>

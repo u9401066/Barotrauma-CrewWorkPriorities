@@ -61,13 +61,6 @@ namespace CrewWorkPriorities
         /// <summary>Items set aside after a carry failed, until when.</summary>
         private static Dictionary<Item, double> carrySkip => Mine.carrySkip;
 
-        /// <summary>Round start: no carries.</summary>
-        private static void ResetCarries()
-        {
-            carries.Clear();
-            carrySkip.Clear();
-        }
-
         /// <summary>Some carry already has this item (no two loads take the same thing).</summary>
         private static bool Claimed(Item item) => carries.Values.Any(c => c.Items.Contains(item));
 

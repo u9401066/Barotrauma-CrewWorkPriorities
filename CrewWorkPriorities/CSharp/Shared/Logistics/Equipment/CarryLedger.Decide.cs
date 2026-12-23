@@ -43,13 +43,6 @@ namespace CrewWorkPriorities
         private static ref int shadowed => ref Mine.shadowed;
         private const double LogHold = 600.0;
 
-        private static void ResetDecisions()
-        {
-            logged.Clear();
-            nextSummary.Clear();
-            returned = shadowed = 0;
-        }
-
         /// <summary>
         /// Every stack tidying can see on the bot, one per slot (its first item): the backpack slots first, then the bags
         /// (<see cref="Pockets.Bags"/>) and the bags found inside those (a toolbox in the backpack), in the order they sit.

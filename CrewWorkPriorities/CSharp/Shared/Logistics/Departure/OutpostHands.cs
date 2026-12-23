@@ -57,11 +57,6 @@ namespace CrewWorkPriorities
         /// <summary>The module: its round reset.</summary>
         internal static Module Register() => new Module("據點派人回船")
         {
-            Reset = () =>
-            {
-                sites.Clear();
-                left.Clear();
-            }
         };
 
         /// <summary>Docked at a friendly outpost that isn't ours, nobody recalled yet.</summary>

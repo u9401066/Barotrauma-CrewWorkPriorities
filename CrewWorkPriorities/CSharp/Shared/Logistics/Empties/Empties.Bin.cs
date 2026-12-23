@@ -28,15 +28,6 @@ namespace CrewWorkPriorities
         private static Dictionary<HomePlace, double> binCheckedAt => Mine.binCheckedAt;
         private static ref bool binSettingMissSaid => ref Mine.binSettingMissSaid;
 
-        private static void ResetBins()
-        {
-            chosenBins.Clear();
-            binCheckedAt.Clear();
-            binSettingMissSaid = false;
-            smallSaid.Clear();
-            smallSample = null;
-        }
-
         /// <summary>The empties bin of a home place (null: none there, or the place isn't home now).</summary>
         internal static Item BinOf(HomePlace place)
         {

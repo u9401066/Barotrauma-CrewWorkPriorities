@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
     internal static partial class StationHands
     {
         /// <summary>The module: once a second the chores given out are started, followed and taken back.</summary>
-        internal static Module Register() => new Module("哨站幫手") { Tick = (m, c) => Update(), Reset = Reset };
+        internal static Module Register() => new Module("哨站幫手") { Tick = (m, c) => Update() };
 
         /// <summary>One chore in a dweller's hands.</summary>
         private sealed class Hand
@@ -61,16 +61,6 @@ namespace CrewWorkPriorities
         private static ref double nextStep => ref Mine.nextStep;
         /// <summary>Chores taken this round.</summary>
         private static ref int taken => ref Mine.taken;
-
-        /// <summary>Round start: nobody helps.</summary>
-        private static void Reset()
-        {
-            hands.Clear();
-            resting.Clear();
-            waits.Clear();
-            nextStep = 0;
-            taken = 0;
-        }
 
         /// <summary>
         /// Offers one chore near <paramref name="near"/>; true: a dweller took it. <paramref name="tag"/> names the chore (one

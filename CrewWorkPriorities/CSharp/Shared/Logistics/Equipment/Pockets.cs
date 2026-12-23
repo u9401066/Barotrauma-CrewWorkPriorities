@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Pockets
     {
-        internal static Module Register() => new Module("口袋收納") { Tick = Tick, Reset = Reset, Sections = new[] { new SettingsSection("Pockets", Settings.Load) } };
+        internal static Module Register() => new Module("口袋收納") { Tick = Tick, Sections = new[] { new SettingsSection("Pockets", Settings.Load) } };
 
         /// <summary>&lt;Pockets&gt;: managed bots use the bags they carry.</summary>
         internal static class Settings
@@ -45,13 +45,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, double> next => Mine.next;
         private static Dictionary<(Character, ItemPrefab), double> logged => Mine.logged;
         private static ref int packed => ref Mine.packed;
-
-        public static void Reset()
-        {
-            next.Clear();
-            logged.Clear();
-            packed = 0;
-        }
 
         /// <summary>Per bot, from the objective sort (cheap: every couple of seconds).</summary>
         public static void Tick(AIObjectiveManager manager, Character character)

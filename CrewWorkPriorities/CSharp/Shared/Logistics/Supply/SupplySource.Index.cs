@@ -21,14 +21,6 @@ namespace CrewWorkPriorities
         /// <summary>The empty answer (no allocation).</summary>
         private static readonly List<Item> none = new List<Item>();
 
-        /// <summary>Round start (RescueGate.Reset): the index, the claims and the self-check's memory.</summary>
-        internal static void Reset()
-        {
-            index.Clear();
-            indexAt = double.NegativeInfinity;
-            ResetClaims();
-        }
-
         /// <summary>Look through the sub again on the next question (the test harness adds items within the second).</summary>
         internal static void Forget()
         {

@@ -20,7 +20,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("潛水裝選擇")
         {
             Tick = Tick,
-            Reset = Reset,
             Sections = new[] { new SettingsSection("SuitChoice", Settings.Load) },
             Patches = p => p.Patch(typeof(AIObjectiveGetItem), "FindTargetItem", typeof(SuitChoice), prefix: nameof(FindTargetPrefix))
         };
@@ -53,13 +52,6 @@ namespace CrewWorkPriorities
 
         private static ConditionalWeakTable<AIObjectiveGetItem, object> wrapped => Lasting.wrapped;
         private static Dictionary<Character, Item> noted => Mine.noted;
-
-        /// <summary>Forgets the round's choices.</summary>
-        public static void Reset()
-        {
-            noted.Clear();
-            commits.Clear();
-        }
 
         internal static float Air(Item gear) =>
             gear.OwnInventory?.AllItems.Where(i => i.HasTag(Tags.OxygenSource)).Select(i => i.ConditionPercentage).DefaultIfEmpty(0f).Max() ?? 0f;

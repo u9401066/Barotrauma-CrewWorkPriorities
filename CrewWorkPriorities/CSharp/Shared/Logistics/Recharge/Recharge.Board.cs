@@ -221,16 +221,5 @@ namespace CrewWorkPriorities
 
         /// <summary>A bot's objective manager (null: not a human AI).</summary>
         private static AIObjectiveManager ManagerOf(Character c) => (c?.AIController as HumanAIController)?.ObjectiveManager;
-
-        /// <summary>Round start: the board's side forgotten.</summary>
-        private static void ResetBoard()
-        {
-            offered.Clear();
-            storedFound.Clear();
-            offeredGone.Clear();
-            spareScanners.Live = false;
-            spareScanners.Job = null;
-            nextOwnLook = 0;
-        }
     }
 }

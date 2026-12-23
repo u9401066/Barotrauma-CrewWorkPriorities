@@ -316,10 +316,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("執行器")
         {
             Release = Executor.Trips.KeepBaseline,
-            Reset = () => RoundReset?.Invoke(),
         };
-
-        /// <summary>The features' round resets that ride on this module (App connects them: the checklist, salvage, the misses).</summary>
-        internal static Action RoundReset;
     }
 }

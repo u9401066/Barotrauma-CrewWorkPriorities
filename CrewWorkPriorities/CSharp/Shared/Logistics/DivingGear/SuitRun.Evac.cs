@@ -86,16 +86,6 @@ namespace CrewWorkPriorities
         private static HashSet<Character> evacCleared => Mine.evacCleared;
         private static HashSet<Character> evacHeld => Mine.evacHeld;
 
-        /// <summary>Round start: no episodes, no counts.</summary>
-        private static void ResetEvac()
-        {
-            evacs.Clear();
-            evacTold.Clear();
-            evacLogged.Clear();
-            foreach (var set in new[] { evacSent, evacInTime, evacTooLate, evacCleared, evacHeld }) { set.Clear(); }
-            ResetCarry();
-        }
-
         /// <summary>A key line the first time for this (bot, room, ordered) this round, a detail line after.</summary>
         private static void EvacLog(Character c, Hull room, bool ordered, string text, Color color)
         {

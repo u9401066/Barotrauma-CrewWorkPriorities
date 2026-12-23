@@ -221,8 +221,5 @@ namespace CrewWorkPriorities
             string line = Lines.Get("evac.carry", "[room]快撐不住了，我帶著[patient]一起撤！", ("room", room), ("patient", e.Carried.Name));
             Speech.Say(c, Talk.Report, Topic.Diving, line, "cwpevaccarry", $"evaccarry:{c.ID}:{e.Room?.ID ?? 0}", new Stake(Layer.Ship, 2f, 1f, 0f), 60f);
         }
-
-        /// <summary>Round start: the counters.</summary>
-        private static void ResetCarry() => CarriesKept = CarriesDropped = DroppedInTime = 0;
     }
 }

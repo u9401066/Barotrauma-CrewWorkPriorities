@@ -328,19 +328,6 @@ namespace CrewWorkPriorities
             return null;
         }
 
-        /// <summary>Round start: the departure's driver state (the machine's run is forgotten too).</summary>
-        private static void ResetMachine()
-        {
-            helmSince = noHelmSince = double.NaN;
-            recallEndedAt = double.NegativeInfinity;
-            port = null;
-            portName = "";
-            readyWithoutHelm = 0;
-            pilotHeard.Clear();
-            boardOffSaid = false;
-            machine?.Reset();
-        }
-
         /// <summary>Self-check 出港 (c): the times Ready stood with nobody at the helm past the release (0: it held).</summary>
         internal static int ReadyWithoutHelm => readyWithoutHelm;
 

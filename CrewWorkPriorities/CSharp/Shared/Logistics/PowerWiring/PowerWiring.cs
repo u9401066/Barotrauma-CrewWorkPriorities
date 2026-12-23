@@ -17,12 +17,15 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class PowerWiring
     {
-        /// <summary>The module: a look every 5 s, round reset.</summary>
-        internal static Module Register() => new Module("接線幫手")
+        /// <summary>The module: a look every 5 s, the household row.</summary>
+        internal static Module Register()
         {
-            Tick = (m, c) => Tick(),
-            Reset = Reset,
-        };
+            Household.Register("接線", HouseOrder, Row);
+            return new Module("接線幫手")
+            {
+                Tick = (m, c) => Tick(),
+            };
+        }
 
         /// <summary>Seconds between two looks at the station's devices.</summary>
         private const double LookEvery = 5.0;
@@ -302,17 +305,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The journal's tag.</summary>
         private const string Tag = "接線";
-
-        /// <summary>Round start: nothing known, the household row registered.</summary>
-        private static void Reset()
-        {
-            jobs.Clear();
-            fresh.Clear();
-            refused.Clear();
-            known.Clear();
-            station = null;
-            nextLook = 0;
-            Household.Register("接線", HouseOrder, Row);
-        }
     }
 }

@@ -49,7 +49,6 @@ namespace CrewWorkPriorities
             return new Module("戰備換裝")
             {
                 Tick = (m, c) => Update(),
-                Reset = Reset,
             };
         }
 
@@ -125,30 +124,6 @@ namespace CrewWorkPriorities
         internal const float ContactRange = 300f;
 
         private static ref double nextUpdate => ref Mine.nextUpdate;
-        /// <summary>Dev hooks: a contact clock (s) used instead of the real one, and the quiet Q (s) used instead of the settings' (negative: off).</summary>
-        internal static ref float TestContact => ref Mine.TestContact;
-        internal static ref float TestQuiet => ref Mine.TestQuiet;
-        /// <summary>The round counter (the monitors forget their memory when it changes).</summary>
-        internal static int Round { get => Mine.Round; private set => Mine.Round = value; }
-
-        /// <summary>
-        /// A new round: the records are dropped; armour the everyday swaps can't see that is still on carries its mark into
-        /// the new round, where <see cref="Adopt"/> makes it a change back again (review fix 1).
-        /// </summary>
-        private static void Reset()
-        {
-            records.Clear();
-            skipped.Clear();
-            restored.Clear();
-            swapped.Clear();
-            steps.Clear();
-            ResetPlan();
-            ResetGuards();
-            ResetLog();
-            nextUpdate = 0;
-            TestContact = TestQuiet = -1f;
-            Round++;
-        }
 
         /// <summary>The live records (read-only view for the monitors and the live check).</summary>
         internal static IReadOnlyCollection<GearRecord> Records => records.Values;

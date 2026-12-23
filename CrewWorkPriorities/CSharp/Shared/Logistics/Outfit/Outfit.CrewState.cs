@@ -21,7 +21,6 @@ namespace CrewWorkPriorities
             public readonly HashSet<(Identifier, string)> unfitLogged = new HashSet<(Identifier, string)>();
             public readonly Dictionary<WearEntry, (float Floor, double Until)> floors = new Dictionary<WearEntry, (float, double)>();
             public readonly Dictionary<Identifier, ArmourTable> tables = new Dictionary<Identifier, ArmourTable>();
-            public double ratingRound = double.NaN;
             public readonly Dictionary<Identifier, Identifier> types = new Dictionary<Identifier, Identifier>();
             public readonly List<(Item Item, ItemInventory From, ItemInventory To)> LastPockets = new List<(Item, ItemInventory, ItemInventory)>();
             public readonly Dictionary<Item, Character> kept = new Dictionary<Item, Character>();

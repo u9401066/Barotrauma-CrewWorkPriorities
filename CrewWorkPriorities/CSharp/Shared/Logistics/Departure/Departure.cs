@@ -20,7 +20,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("出航安全檢查")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Departure", Settings.Load) }
         };
 
@@ -60,17 +59,6 @@ namespace CrewWorkPriorities
         private static ref bool wasPort => ref Mine.wasPort;
         private static ref bool clean => ref Mine.clean;
         private static ref string lastText => ref Mine.lastText;
-
-        public static void Reset()
-        {
-            nextUpdate = 0;
-            lastReport = double.NegativeInfinity;
-            reports = 0;
-            wasPort = clean = false;
-            lastText = null;
-            ResetRecall();
-            ResetChecked();
-        }
 
         public static void Update()
         {

@@ -20,13 +20,6 @@ namespace CrewWorkPriorities
         /// <summary>Items said kept for a guard this fight (one line each).</summary>
         private static HashSet<(Item, int)> guardSaid => Mine.guardSaid;
 
-        /// <summary>Forgets the guards' waits (round start).</summary>
-        private static void ResetGuards()
-        {
-            guardWaits.Clear();
-            guardSaid.Clear();
-        }
-
         /// <summary>
         /// The items kept this second for security bots that may armour but are held back only by arming, a more urgent
         /// objective, or a trip of their own under way (each one's best gain per free slot, not in <paramref name="taken"/>).

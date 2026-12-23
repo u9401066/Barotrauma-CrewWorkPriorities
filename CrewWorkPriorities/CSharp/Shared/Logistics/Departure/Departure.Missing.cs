@@ -51,15 +51,6 @@ namespace CrewWorkPriorities
         /// <summary>Docked (again): the left-behind line may be said once for the next undock.</summary>
         private static void NewDock() => leftSaid = false;
 
-        /// <summary>Round start: the counts and the self-check.</summary>
-        private static void ResetMissing()
-        {
-            missingSaid = leftSaid = false;
-            back = missing = downed = hurt = ordered = unreachable = danger = saving = busy = onTheWay = players = unknown = left = 0;
-            unknownReachable = 0;
-            grantedOrdered = 0;
-        }
-
         /// <summary>One crew member of this recall came back aboard.</summary>
         private static void NoteBack(Character c)
         {

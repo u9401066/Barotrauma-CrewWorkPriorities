@@ -241,17 +241,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The bot's objective manager (null: not an AI human).</summary>
         private static AIObjectiveManager ManagerOf(Character c) => (c?.AIController as HumanAIController)?.ObjectiveManager;
-
-        /// <summary>Round start: no jobs, no counts.</summary>
-        internal static void Reset()
-        {
-            jobs.Clear();
-            list.Clear();
-            failures.Clear();
-            scratch.Clear();
-            held.Clear();
-            doneBy.Clear();
-            Published = Finished = Withdrawn = GivenUp = 0;
-        }
     }
 }

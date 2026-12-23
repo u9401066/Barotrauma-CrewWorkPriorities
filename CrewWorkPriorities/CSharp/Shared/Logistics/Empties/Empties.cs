@@ -18,12 +18,15 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Empties
     {
-        internal static Module Register() => new Module("空罐回收")
+        internal static Module Register()
         {
-            Tick = (m, c) => Update(),
-            Reset = Reset,
-            Sections = new[] { new SettingsSection("Empties", Settings.Load) }
-        };
+            HomeBacklog.Register("空罐", () => DueCount);
+            return new Module("空罐回收")
+            {
+                Tick = (m, c) => Update(),
+                Sections = new[] { new SettingsSection("Empties", Settings.Load) }
+            };
+        }
 
         private const double UpdateInterval = 1.0;
         /// <summary>The first round of the routine this long after the round starts or the sub docks.</summary>
@@ -45,25 +48,6 @@ namespace CrewWorkPriorities
         private static ref int scrapped => ref Mine.scrapped;
         private static ref int binned => ref Mine.binned;
         private static ref int failures => ref Mine.failures;
-
-        public static void Reset()
-        {
-            nextUpdate = nextStep = 0;
-            nextRun = GameClock.Now + FirstRun;
-            wasDocked = false;
-            skip.Clear();
-            noted.Clear();
-            stowed = refilled = crossed = broughtBack = recycledItems = scrapped = binned = failures = 0;
-            ResetTrips();
-            ResetJobs();
-            ResetPass();
-            ResetSurvey();
-            ResetBins();
-            ResetRecycle();
-            ResetBack();
-            ResetSafe();
-            refillerSeen.Clear();
-        }
 
         /// <summary>
         /// Takes over a spent or empty item the bot holds (refill, recycle, scrap, the bin, else its own cabinet) with a trip

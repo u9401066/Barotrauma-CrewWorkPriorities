@@ -371,23 +371,5 @@ namespace CrewWorkPriorities
 
         /// <summary>A live site run is on <paramref name="site"/> (self-check 拾回 (b), (c)).</summary>
         internal static bool AnyRunOn(Submarine site) => HandsOn(site) > 0;
-
-        /// <summary>Round start (from ResetJobs).</summary>
-        private static void ResetSites()
-        {
-            siteRuns.Clear();
-            airRest.Clear();
-            siteFound.Clear();
-            busy.Clear();
-            bundle.Clear();
-            fitted.Clear();
-            stacks.Clear();
-            valueOf.Clear();
-            afters.Clear();
-            siteOffers.Clear();
-            itemOffers.Clear();
-            SiteBrought = 0;
-            ResetReturn();
-        }
     }
 }

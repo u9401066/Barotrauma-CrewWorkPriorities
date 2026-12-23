@@ -173,15 +173,5 @@ namespace CrewWorkPriorities
             }
             return worst;
         }
-
-        /// <summary>Round start: the keep state (with <see cref="Reset"/>).</summary>
-        private static void ResetKeep()
-        {
-            yieldFor = null;
-            absentSaid = null;
-            lastGrantAt = prevGrantAt = double.NegativeInfinity;
-            lastHolder = null;
-            Rebinds = 0;
-        }
     }
 }

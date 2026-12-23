@@ -25,13 +25,16 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Refuel
     {
-        internal static Module Register() => new Module("機器換燃料")
+        internal static Module Register()
         {
-            Tick = (m, c) => Update(),
-            Reset = Reset,
-            // <HomePort> after <Refuel> (and after <Home>, an earlier module): the old values only fill in what the new don't set.
-            Sections = new[] { new SettingsSection("Refuel", Settings.Load), new SettingsSection("HomePort", LegacySettings.Load) }
-        };
+            HomeBacklog.Register("離家補滿", () => TopUpLeft);
+            return new Module("機器換燃料")
+            {
+                Tick = (m, c) => Update(),
+                // <HomePort> after <Refuel> (and after <Home>, an earlier module): the old values only fill in what the new don't set.
+                Sections = new[] { new SettingsSection("Refuel", Settings.Load), new SettingsSection("HomePort", LegacySettings.Load) }
+            };
+        }
 
         private const double UpdateInterval = 1.0;
         /// <summary>
@@ -59,29 +62,6 @@ namespace CrewWorkPriorities
         private static ref bool arrivalSaid => ref Mine.arrivalSaid;
         private static ref int swapped => ref Mine.swapped;
         private static ref int failedSwaps => ref Mine.failedSwaps;
-
-        public static void Reset()
-        {
-            machines.Clear();
-            scanned.Clear();
-            known.Clear();
-            air.Clear();
-            badSpares.Clear();
-            ResetPower();
-            spares.Clear();
-            fitCache.Clear();
-            fitsSome.Clear();
-            fitsSomeOf.Clear();
-            ResetAirWarn();
-            nextUpdate = nextFind = 0;
-            stationSince = double.NaN;
-            sparesAt = double.NegativeInfinity;
-            arrivalSaid = false;
-            swapped = failedSwaps = toppedUp = 0;
-            leaving = recallSaid = false;
-            HomeScope.SubRefuelOpen = false;
-            ResetHome();
-        }
 
         public static void Update()
         {

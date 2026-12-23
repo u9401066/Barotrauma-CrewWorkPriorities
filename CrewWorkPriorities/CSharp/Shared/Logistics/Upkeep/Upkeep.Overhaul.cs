@@ -64,19 +64,6 @@ namespace CrewWorkPriorities
         private static ref string lastOverhaul => ref Mine.lastOverhaul;
         private static ref string overhaulPaused => ref Mine.overhaulPaused;
 
-        private static void ResetOverhaul()
-        {
-            overhauls.Clear();
-            overhaulSkip.Clear();
-            seenRooms.Clear();
-            wasDocked = false;
-            nextOverhaulScan = 0;
-            overhaulJobs.Clear();
-            overhaulDue.Clear();
-            overhauled = overhaulDropped = 0;
-            lastOverhaul = overhaulPaused = null;
-        }
-
         /// <summary>This bot is on an overhaul (the smoke check).</summary>
         internal static bool Overhauling(Character bot) => bot != null && overhauls.ContainsKey(bot);
 

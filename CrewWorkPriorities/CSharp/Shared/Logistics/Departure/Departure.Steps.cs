@@ -58,13 +58,6 @@ namespace CrewWorkPriorities
             return usable;
         }
 
-        /// <summary>Round start: no check carried over.</summary>
-        private static void ResetChecked()
-        {
-            checkedStop = checkedNotice = null;
-            checkedAt = double.NegativeInfinity;
-        }
-
         /// <summary>
         /// The check's reads, a step at a time: the doors to the sea; who is not aboard or out cold; fire, breaches and water;
         /// the reactors; the wounded and the batteries; the extinguishers and the station; the readiness problems away from port.

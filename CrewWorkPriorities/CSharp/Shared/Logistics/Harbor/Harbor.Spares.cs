@@ -57,14 +57,6 @@ namespace CrewWorkPriorities
         /// <summary>The last scan's station spares, per kind.</summary>
         internal static IReadOnlyList<SpareLine> SpareLines => spareLines;
 
-        /// <summary>Round start.</summary>
-        private static void ResetSpares()
-        {
-            spareLines.Clear();
-            sparesShort[0] = sparesShort[1] = false;
-            pendingSpares = 0;
-        }
-
         /// <summary>
         /// The spares target of one kind: the station row's count for this many machines, the reserve, and this stay's
         /// swaps × <see cref="UseFactor"/> (rounded up).

@@ -70,14 +70,5 @@ namespace CrewWorkPriorities
             tankFound.Clear();
             return fullTankAboard;
         }
-
-        /// <summary>The round's counters start again (from Reset).</summary>
-        private static void ResetReturn()
-        {
-            TurnedHome = 0;
-            fullTankAboard = false;
-            tankScanNext = 0;
-            tankFound.Clear();
-        }
     }
 }

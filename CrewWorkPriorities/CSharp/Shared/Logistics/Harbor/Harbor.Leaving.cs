@@ -34,13 +34,6 @@ namespace CrewWorkPriorities
         /// <summary>Station items already named as sailing (one line each per round).</summary>
         private static HashSet<Item> sailSaid => Mine.sailSaid;
 
-        /// <summary>Round start.</summary>
-        private static void ResetLeaving()
-        {
-            putDowns.Clear();
-            sailSaid.Clear();
-        }
-
         /// <summary>Once a second: on the recall, the station's things carried by our bots go down in the station.</summary>
         private static void StepLeaving(double now)
         {

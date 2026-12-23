@@ -31,16 +31,6 @@ namespace CrewWorkPriorities
         private static ref int returned => ref Mine.returned;
         private static ref int failedTrips => ref Mine.failedTrips;
 
-        private static void ResetCarryBack()
-        {
-            trip = null;
-            skip.Clear();
-            backs.Clear();
-            offered.Clear();
-            nextScan = nextStamp = 0;
-            returned = failedTrips = 0;
-        }
-
         /// <summary>
         /// From the per-bot hook: what the crew's bots carry with no record is stamped as the sub's (the rule for an
         /// unrecorded carried thing, made explicit so a vanilla drop in the station keeps it). 2.22.7: the run under way ends

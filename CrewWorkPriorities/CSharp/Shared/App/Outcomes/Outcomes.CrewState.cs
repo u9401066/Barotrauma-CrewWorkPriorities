@@ -44,7 +44,6 @@ namespace CrewWorkPriorities
             public int rawHumans;
             public readonly Dictionary<Item, (Character Bot, double At)> gearOff = new Dictionary<Item, (Character, double)>();
             public readonly Dictionary<(Character, InvSlotType, string), double> gearSince = new Dictionary<(Character, InvSlotType, string), double>();
-            public int gearRound = -1;
             public (Submarine Sub, double Since, bool Noted) gearBlind;
             public readonly HashSet<(IncidentKind, int, double)> unexplainedSaid = new HashSet<(IncidentKind, int, double)>();
             public int unexplained;

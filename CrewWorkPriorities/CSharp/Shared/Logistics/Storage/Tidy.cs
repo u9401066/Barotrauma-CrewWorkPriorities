@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("順手整理")
         {
-            Reset = Reset,
+            Release = CarryLedger.Prune,
             // The carry ledger: vanilla's re-equip list and the 10-minute line, per bot.
             Tick = CarryLedger.Tick,
             Sections = new[] { new SettingsSection("Tidy", Settings.Load), new SettingsSection("Carry", CarryLedger.Settings.Load) },
@@ -108,16 +108,6 @@ namespace CrewWorkPriorities
         /// <summary>Empties handed to <see cref="Empties.Stow"/>, not handed again for a while.</summary>
         private static Dictionary<Item, double> toEmpties => Mine.toEmpties;
         private const double EmptiesHold = 120.0;
-
-        public static void Reset()
-        {
-            states.Clear();
-            given.Clear();
-            noPlace.Clear();
-            toEmpties.Clear();
-            ResetFire();
-            CarryLedger.Reset();
-        }
 
         /// <summary>A player dragged an item into a bot's inventory: the bot keeps it (2.22.2 M4: called by Ownership.PutPostfix).</summary>
         internal static void GivenPostfix(CharacterInventory __instance, Item item, Character user, bool __result)

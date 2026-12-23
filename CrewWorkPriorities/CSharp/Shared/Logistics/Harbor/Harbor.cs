@@ -12,12 +12,15 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Harbor
     {
-        /// <summary>The module: its step and round reset (switches and numbers in &lt;HomeFixes&gt;).</summary>
-        internal static Module Register() => new Module("哨站管理")
+        /// <summary>The module: its step and its part of the backlog (switches and numbers in &lt;HomeFixes&gt;).</summary>
+        internal static Module Register()
         {
-            Tick = (m, c) => Update(),
-            Reset = Reset,
-        };
+            HomeBacklog.Register("哨站", () => Open);
+            return new Module("哨站管理")
+            {
+                Tick = (m, c) => Update(),
+            };
+        }
 
         /// <summary>The spares, surplus and tidy scans run this often (game seconds); the rest of the step once a second.</summary>
         private const double ScanEvery = 5.0;
@@ -35,19 +38,6 @@ namespace CrewWorkPriorities
         /// the offers) for the backlog's "哨站"; the offered ones count as home jobs ("家裡的工作"), not twice.
         /// </summary>
         public static int Open => pendingSpares + pendingSurplus + pendingTidy;
-
-        /// <summary>Round start: forgets the carries, this stay's use and the summary's state; registers the backlog source.</summary>
-        private static void Reset()
-        {
-            nextStep = nextScan = 0;
-            ResetCarries();
-            ResetSpares();
-            ResetSurplus();
-            ResetTidy();
-            ResetLeaving();
-            ResetStay();
-            HomeBacklog.Register("哨站", () => Open);
-        }
 
         /// <summary>Once a second: the stay, the carries, the departure; every few seconds the scans that offer jobs while docked.</summary>
         private static void Update()

@@ -284,12 +284,5 @@ namespace CrewWorkPriorities
                 problems.Add($"手術耗材列開著，庫存帳沒有 {NameOf(rules.Close)} 的列");
             }
         }
-
-        /// <summary>Round start: the rows are looked for again at the first count (the targets in force stay until then).</summary>
-        internal static void Reset()
-        {
-            next = 0;
-            countedOn = true;
-        }
     }
 }

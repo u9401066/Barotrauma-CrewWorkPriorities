@@ -55,13 +55,6 @@ namespace CrewWorkPriorities
         /// <summary>Another errand than <paramref name="key"/> holds the item.</summary>
         private static bool ClaimedByOther(Item item, WorkKey key) => claims.Count > 0 && Claimed(item, out var by) && !by.Equals(key);
 
-        /// <summary>Round start: no claims, nothing said.</summary>
-        private static void ResetClaims()
-        {
-            claims.Clear();
-            checkSaid.Clear();
-        }
-
         /// <summary>
         /// Watches a fetch of a judged copy (a get-item or a hand-over): when it is abandoned while the copy is still there and free,
         /// and vanilla's own search gates refuse it (<see cref="VanillaRefuses"/>), the rule let through what vanilla can't take:

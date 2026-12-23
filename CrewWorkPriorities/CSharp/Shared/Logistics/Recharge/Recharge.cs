@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Recharge
     {
-        internal static Module Register() => new Module("隨手充電換氣") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("Recharge", Settings.Load) } };
+        internal static Module Register() => new Module("隨手充電換氣") { Tick = (m, c) => Update(), Sections = new[] { new SettingsSection("Recharge", Settings.Load) } };
 
         /// <summary>&lt;Recharge&gt;: swap spent tanks/cells in gear that's stored or carried.</summary>
         internal static class Settings
@@ -79,17 +79,6 @@ namespace CrewWorkPriorities
         private static ref int failed => ref Mine.failed;
         /// <summary>2.21.1 (P2): the stored-gear search's and the fresh-cell search's parts of whatever slot runs them (cwp_perf).</summary>
         private static readonly Perf.Slot PStored = Perf.Part("補貨：找要換電池的裝備（掃描）"), PFresh = Perf.Part("補貨：找充飽的電池（掃描）");
-
-        public static void Reset()
-        {
-            job = null;
-            nextScan = 0;
-            skip.Clear();
-            swapped = failed = 0;
-            ResetBoard();
-            // 2.21.1 (E-06; contentcache retired 2.22.9, always on): which cell a prefab takes is read again from the loaded content each round.
-            cellIndex.Clear();
-        }
 
         /// <summary>
         /// The spent tank or cell inside portable gear (not a bag, a cabinet or a shelf): the gear uses what it holds.

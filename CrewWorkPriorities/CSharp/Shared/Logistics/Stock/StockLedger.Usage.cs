@@ -164,18 +164,5 @@ namespace CrewWorkPriorities
             int c = (b.UsedCalm + b.UsedIncident).CompareTo(a.UsedCalm + a.UsedIncident);
             return c != 0 ? c : string.CompareOrdinal(a.Label, b.Label);
         }
-
-        /// <summary>Round start: nothing used, restored or watched.</summary>
-        private static void ResetUsage()
-        {
-            seaSeconds = 0;
-            watchedAt = double.NaN;
-            modeSeen = false;
-            RoundFrom = double.NaN;
-            Array.Clear(episodes, 0, episodes.Length);
-            Array.Clear(restored, 0, restored.Length);
-            salvaged.Clear();
-            materials.Clear();
-        }
     }
 }

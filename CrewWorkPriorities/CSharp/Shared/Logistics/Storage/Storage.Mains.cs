@@ -216,14 +216,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The round line's part: main cabinets re-chosen; "" when none.</summary>
         private static string MainsRound() => mainsRepicked > 0 ? $"；換主櫃 {mainsRepicked}" : "";
-
-        /// <summary>Round start (Storage.Reset).</summary>
-        private static void ResetMains()
-        {
-            mainFullSince.Clear();
-            lastRepick.Clear();
-            mainsRepicked = 0;
-            mainsStepAt = double.NaN;
-        }
     }
 }

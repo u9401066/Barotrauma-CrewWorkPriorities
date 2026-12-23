@@ -15,7 +15,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("潛水裝")
         {
-            Reset = Reset,
             Patches = p =>
             {
                 p.Patch(typeof(HumanAIController), nameof(HumanAIController.NeedsDivingGear), typeof(DivingGear), postfix: nameof(NeedsSuitPostfix));
@@ -103,17 +102,6 @@ namespace CrewWorkPriorities
         private static ref double nextRation => ref Mine.nextRation;
         private static ref double lastRationNote => ref Mine.lastRationNote;
         private static ref string rationNote => ref Mine.rationNote;
-
-        public static void Reset()
-        {
-            states.Clear();
-            rationed.Clear();
-            ownTrips = 0;
-            ResetCarryHold();
-            nextRation = 0.0;
-            lastRationNote = double.NegativeInfinity;
-            rationNote = null;
-        }
 
         private static DiveState Get(Character character)
         {

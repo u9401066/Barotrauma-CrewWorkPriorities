@@ -65,12 +65,5 @@ namespace CrewWorkPriorities
                     ("cabinet", most.Name), ("room", room), ("n", hands.ToString())),
                 $"cwpstoragefew{(int)place}", 600f, crew: true);
         }
-
-        /// <summary>Round start.</summary>
-        private static void ResetReach()
-        {
-            reachOf.Clear();
-            fewSaid.Clear();
-        }
     }
 }

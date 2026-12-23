@@ -51,20 +51,6 @@ namespace CrewWorkPriorities
         private static ref string restockNote => ref Mine.restockNote;
         private static ref string lastRestock => ref Mine.lastRestock;
 
-        private static void ResetRestock()
-        {
-            trip = null;
-            restockWant = null;
-            restockJobs.Clear();
-            nextRestock = 0;
-            restockSkip.Clear();
-            series.Clear();
-            restockSaid.Clear();
-            ingredient.Clear();
-            restocked = 0;
-            restockNote = lastRestock = null;
-        }
-
         /// <summary>
         /// Why a kind of the station's spares isn't restocked now (null: a carry may start), with what the sub keeps of it:
         /// enough there (or filled up), nothing of the sub's that counts there, or the sub has no surplus above what it keeps.

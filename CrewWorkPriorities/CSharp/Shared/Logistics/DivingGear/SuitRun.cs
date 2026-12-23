@@ -23,7 +23,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("潛水衣路線")
         {
             Tick = Tick,
-            Reset = Reset,
             Sections = new[] { new SettingsSection("SuitRun", Settings.Load) },
             Patches = p =>
             {
@@ -102,21 +101,6 @@ namespace CrewWorkPriorities
         private static ref int switches => ref Mine.switches;
         private static ref int refuges => ref Mine.refuges;
         private static ref int rejects => ref Mine.rejects;
-
-        public static void Reset()
-        {
-            plans.Clear();
-            roomStates.Clear();
-            ownRates.Clear();
-            breachInflow.Clear();
-            enterable.Clear();
-            sampledAt = double.NegativeInfinity;
-            nextUpdate = 0.0;
-            commits = switches = refuges = rejects = 0;
-            ResetEvac();
-            // A control run cut short by a new round must not leave the run off for every later one (review).
-            TestOff = false;
-        }
 
         /// <summary>The suit this bot is committed to (null: none).</summary>
         internal static Item Committed(Character c) => c != null && plans.TryGetValue(c, out var p) ? p.Suit : null;

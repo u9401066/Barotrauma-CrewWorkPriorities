@@ -27,9 +27,11 @@ namespace CwpCrews
                 case PostfixUnaryExpressionSyntax: return Use.Update | Use.Write | Use.Read;
                 case PrefixUnaryExpressionSyntax p when p.IsKind(SyntaxKind.PreIncrementExpression) || p.IsKind(SyntaxKind.PreDecrementExpression): return Use.Update | Use.Write | Use.Read;
                 case ArgumentSyntax { RefKindKeyword: { RawKind: not 0 } } r when !r.RefKindKeyword.IsKind(SyntaxKind.InKeyword): return Use.Ref | Use.Write | Use.Read;
+                // "ref var box = ref boxes[i]": what is done through the reference isn't followed.
+                case RefExpressionSyntax: return Use.Ref | Use.Write | Use.Read;
                 case ArgumentSyntax { Parent: TupleExpressionSyntax { Parent: AssignmentExpressionSyntax t } tuple } when t.Left == tuple: return Use.Write;
                 case ElementAccessExpressionSyntax e when e.Expression == at:
-                    bool set = e.Parent is AssignmentExpressionSyntax ea && ea.Left == e || e.Parent is PostfixUnaryExpressionSyntax || e.Parent is PrefixUnaryExpressionSyntax || e.Parent is ArgumentSyntax { RefKindKeyword: { RawKind: not 0 } };
+                    bool set = e.Parent is AssignmentExpressionSyntax ea && ea.Left == e || e.Parent is PostfixUnaryExpressionSyntax || e.Parent is PrefixUnaryExpressionSyntax || e.Parent is RefExpressionSyntax || e.Parent is ArgumentSyntax { RefKindKeyword: { RawKind: not 0 } };
                     // A struct or an object in the array changed in place.
                     bool deep = e.Parent is MemberAccessExpressionSyntax em && em.Parent is AssignmentExpressionSyntax da && da.Left == em;
                     // kinds[k].Add(x), kinds[k][i] = x: the list in it changed in place.

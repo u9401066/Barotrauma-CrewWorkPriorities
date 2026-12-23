@@ -45,9 +45,6 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Character, (double At, bool Flap)> restored = new Dictionary<Character, (double, bool)>();
             public readonly HashSet<(Character, InvSlotType, int)> swapped = new HashSet<(Character, InvSlotType, int)>();
             public double nextUpdate;
-            public float TestContact = -1f;
-            public float TestQuiet = -1f;
-            public int Round;
         }
     }
 }

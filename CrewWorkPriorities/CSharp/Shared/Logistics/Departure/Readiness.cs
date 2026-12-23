@@ -25,7 +25,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("出港前整備")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Readiness", Settings.Load) }
         };
 
@@ -143,17 +142,6 @@ namespace CrewWorkPriorities
         private static ref double lastReport => ref Mine.lastReport;
         private static ref int reports => ref Mine.reports;
         private static ref string lastText => ref Mine.lastText;
-
-        public static void Reset()
-        {
-            nextUpdate = 0;
-            nextCheck = 0;
-            lastReport = double.NegativeInfinity;
-            reports = 0;
-            lastText = null;
-            cachedProblems = null;
-            ResetSteps();
-        }
 
         public static void Update()
         {

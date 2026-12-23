@@ -158,13 +158,5 @@ namespace CrewWorkPriorities
                 : global::CrewWorkPriorities.Lines.Get("stock.advise.noprice", "船上缺[items]，價格讀不到，看看這裡的商店有沒有。", ("items", items));
             Speech.Say(speaker, Talk.Chatter, Topic.Readiness, text, "cwpstockadvise", 600f, crew: true);
         }
-
-        /// <summary>Round start: a new stay.</summary>
-        internal static void Reset()
-        {
-            staySince = double.NaN;
-            said = false;
-            scratch.Clear();
-        }
     }
 }

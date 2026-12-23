@@ -220,14 +220,5 @@ namespace CrewWorkPriorities
 
         /// <summary>A living player of ours who is there.</summary>
         private static bool IsPlayer(Character c) => Players.Present(c) && Sides.IsCrew(c);
-
-        /// <summary>Round start: nothing read, nothing said.</summary>
-        internal static void Reset()
-        {
-            last = new List<PowerSystem>();
-            readAt = double.NegativeInfinity;
-            (seen, seenSince, said, aloud, stay) = (PowerVerdict.Fine, 0.0, null, false, 0);
-            toldAt.Clear();
-        }
     }
 }

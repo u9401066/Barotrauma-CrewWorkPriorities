@@ -38,17 +38,6 @@ namespace CrewWorkPriorities
         /// <summary>What is lacking is on its way without a player (the sprayer is being crafted).</summary>
         private static ref bool LackIsQueued => ref Mine.LackIsQueued;
 
-        /// <summary>Round start: nothing found, nothing asked for (the prefabs' kinds don't change).</summary>
-        private static void ResetSupply()
-        {
-            sprayers.Clear();
-            bottles.Clear();
-            fuelMachines.Clear();
-            Lack = "";
-            LackIsQueued = false;
-            WantSprayer(false);
-        }
-
         /// <summary>The prefab is a sprayer with a cleaning liquid.</summary>
         private static bool IsSprayer(ItemPrefab prefab)
         {

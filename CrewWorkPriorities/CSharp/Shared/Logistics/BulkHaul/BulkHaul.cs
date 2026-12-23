@@ -21,11 +21,15 @@ namespace CrewWorkPriorities
     internal static partial class BulkHaul
     {
         /// <summary>The module, after the empties (whose survey names the piles).</summary>
-        internal static Module Register() => new Module("大批搬運")
+        internal static Module Register()
         {
-            Tick = (m, c) => Update(),
-            Reset = Reset,
-        };
+            HomeBacklog.Register("大批搬運", () => hauls.Count(h => !h.AwaitsMachine));
+            Household.Register(Household.EmptiesName, 80, Row);
+            return new Module("大批搬運")
+            {
+                Tick = (m, c) => Update(),
+            };
+        }
 
         /// <summary>The console tag.</summary>
         private const string Tag = "回收";
@@ -143,20 +147,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The switch and CWP are on, on the server.</summary>
         internal static bool On => Fixes.BulkHaul.On && Config.Enabled && Config.IsAuthority;
-
-        /// <summary>Round start: nothing under way.</summary>
-        private static void Reset()
-        {
-            hauls.Clear();
-            claims.Clear();
-            runs.Clear();
-            rest.Clear();
-            nextStep = nextFind = 0;
-            finished = pieces = 0;
-            worked = estimated = 0;
-            HomeBacklog.Register("大批搬運", () => hauls.Count(h => !h.AwaitsMachine));
-            Household.Register(Household.EmptiesName, 80, Row);
-        }
 
         /// <summary>
         /// The item belongs to a haul (a piece waiting or in the crate, or the crate): nobody else tidies, sorts, moves or marks it

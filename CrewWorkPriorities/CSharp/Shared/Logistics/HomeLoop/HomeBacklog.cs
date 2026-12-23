@@ -1,4 +1,4 @@
-// 2.22.1 P1 home loop. The sources register from their owners' Register() or Reset (P1: the home jobs, from HomeLoop.Reset;
+// 2.22.1 P1 home loop. The sources register from their owners' Register() (P1: the home jobs, from HomeLoop;
 // P4: the 2.20.7 errand features' counters; P2: the open requests; P3: the closable gaps and the decon bin). The live check
 // reads Faults.
 using System;

@@ -31,16 +31,6 @@ namespace CrewWorkPriorities
         /// <summary>Items whose letting go was logged (once each a round).</summary>
         private static HashSet<Item> trimLogged => Mine.trimLogged;
 
-        private static void ResetEquip()
-        {
-            trimLogged.Clear();
-            nextPrune = 0;
-            nextTick.Clear();
-            unequippedSince.Clear();
-            freeLogged.Clear();
-            trimmed = freed = 0;
-        }
-
         /// <summary>Per bot, from the objective sort (every few seconds): vanilla's re-equip list, and the 10-minute line.</summary>
         internal static void Tick(AIObjectiveManager manager, Character bot)
         {

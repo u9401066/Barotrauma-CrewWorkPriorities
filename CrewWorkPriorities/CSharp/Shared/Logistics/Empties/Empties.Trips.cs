@@ -46,15 +46,6 @@ namespace CrewWorkPriorities
         /// <summary>2.21.0 g4: an item whose scrap was refused at the machine isn't sent there again for a while, and why.</summary>
         private static Dictionary<Item, (double Until, string Why)> scrapHeld => Mine.scrapHeld;
 
-        /// <summary>Round start: no trip, no scrap refusal or hold.</summary>
-        private static void ResetTrips()
-        {
-            tripJobs.Clear();
-            routineTrip = null;
-            scrapRefused.Clear();
-            scrapHeld.Clear();
-        }
-
         /// <summary>
         /// A free hand at home for something at <paramref name="near"/>: a managed bot, available, idle or on something
         /// ranked below the empties, no CWP trip of its own, no order, not a gunner, firefighter, helper or rescuer, hands and

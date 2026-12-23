@@ -45,9 +45,6 @@ namespace CrewWorkPriorities
         /// <summary>The gaps read for the summary (the sub's and the station's).</summary>
         private static readonly List<StockGap> summaryGaps = new List<StockGap>();
 
-        /// <summary>Round start: no stay.</summary>
-        private static void ResetStay() => stay = new Stay();
-
         /// <summary>Once a second: a stay starts at the docking and ends at the undocking; the docked line once the loop is docked.</summary>
         private static void StepStay(double now)
         {

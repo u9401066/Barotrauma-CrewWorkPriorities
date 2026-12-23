@@ -170,19 +170,5 @@ namespace CrewWorkPriorities
             if (!WorkBoard.IsOn(WorkKind.Keep)) { return "工作板沒有值班"; }
             return Fit < MinBots ? $"能做事的 bot 不到 {MinBots} 個" : "剛靠港";
         }
-
-        /// <summary>Round start: no post, no watch, no counts.</summary>
-        internal static void Reset()
-        {
-            post = null;
-            postAt = double.NegativeInfinity;
-            Fit = 0;
-            Wanted = false;
-            MissingSince = double.NaN;
-            Grants = 0;
-            noPostSaid = false;
-            current = null;
-            ResetKeep();
-        }
     }
 }

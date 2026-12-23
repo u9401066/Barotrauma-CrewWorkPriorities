@@ -20,9 +20,6 @@ namespace CrewWorkPriorities
         private static readonly Identifier MedicalTag = "medical".ToIdentifier();
         private static readonly Identifier AmmoTag = "handheldammo".ToIdentifier();
 
-        /// <summary>The probes are looked up again (the content may have changed).</summary>
-        private static void ResetProbes() => probes = null;
-
         /// <summary>Counts the item's slots by kind into <paramref name="info"/>.</summary>
         private static void MeasureSlots(WearInfo info, Item item)
         {

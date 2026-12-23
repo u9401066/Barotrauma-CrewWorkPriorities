@@ -241,24 +241,5 @@ namespace CrewWorkPriorities
         /// <summary>A target's stock id: its kind, the station's entity on the station's side (0: the sub), its variant.</summary>
         internal static StockId IdOf(StockTarget t) =>
             new StockId(t.Kind, t.Side == HomeSide.Station ? HomeScope.Station?.ID ?? 1 : 0, t.Variant.Length > 0 ? t.Variant : null);
-
-        /// <summary>Round start: no rows, no turrets, no jobs, no use, no lines (the history file is ConsumptionFile's).</summary>
-        internal static void Reset()
-        {
-            byId.Clear();
-            order.Clear();
-            counted.Clear();
-            turrets.Clear();
-            CountedAt = HaveAt = double.NaN;
-            Crew = 0;
-            nextCount = nextSlow = 0;
-            fuelMemoAt = double.NaN;
-            fuelMemo = false;
-            ResetJobs();
-            ResetUsage();
-            ResetLines();
-            PurchaseList.Reset();
-            SurgicalStock.Reset();
-        }
     }
 }

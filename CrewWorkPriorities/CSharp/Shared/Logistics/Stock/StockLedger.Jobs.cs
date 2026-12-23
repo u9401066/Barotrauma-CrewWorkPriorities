@@ -310,15 +310,5 @@ namespace CrewWorkPriorities
             foreach (int id in staleJobs) { crafts.Remove(id); }
             staleJobs.Clear();
         }
-
-        /// <summary>Round start: no jobs.</summary>
-        private static void ResetJobs()
-        {
-            moves.Clear();
-            crafts.Clear();
-            heardMoves.Clear();
-            heardCrafts.Clear();
-            claimed = null;
-        }
     }
 }

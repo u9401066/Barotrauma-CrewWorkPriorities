@@ -21,13 +21,6 @@ namespace CrewWorkPriorities
         /// <summary>Why the last look didn't start a trip for each due item.</summary>
         private static Dictionary<Item, string> backWhy => Mine.backWhy;
 
-        private static void ResetBack()
-        {
-            nextBack = 0;
-            dueSince.Clear();
-            backWhy.Clear();
-        }
-
         /// <summary>
         /// Every &lt;Empties backevery&gt; seconds outside a round of the routine: the first lent item due back that has a bot
         /// and a way home gets its trip (<see cref="TryOne"/> with <see cref="Source.Away"/>). True: a trip started.

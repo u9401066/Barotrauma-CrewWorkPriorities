@@ -33,14 +33,6 @@ namespace CrewWorkPriorities
         private static List<Item> found => Mine.found;
         private static ref double nextTools => ref Mine.nextTools;
 
-        /// <summary>Round start: looked up again (the prefabs' kinds don't change).</summary>
-        private static void ResetTools()
-        {
-            tools.Clear();
-            blasts.Clear();
-            nextTools = 0;
-        }
-
         /// <summary>Every <see cref="ToolsEvery"/> s while there is a nest: the tools and what may explode.</summary>
         private static void StepTools(double now)
         {

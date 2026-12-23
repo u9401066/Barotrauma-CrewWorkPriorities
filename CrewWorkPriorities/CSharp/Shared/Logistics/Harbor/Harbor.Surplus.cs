@@ -29,15 +29,6 @@ namespace CrewWorkPriorities
         /// <summary>Surplus items not offered yet (the backlog's part).</summary>
         private static ref int pendingSurplus => ref Mine.pendingSurplus;
 
-        /// <summary>Round start.</summary>
-        private static void ResetSurplus()
-        {
-            subGaps.Clear();
-            surplusLeft.Clear();
-            cappedSaid.Clear();
-            pendingSurplus = 0;
-        }
-
         /// <summary>A target's key ("Suits:" or "Medicine:antibiotics").</summary>
         private static string TargetKey(StockTarget t) => $"{t.Kind}:{t.Variant}";
 

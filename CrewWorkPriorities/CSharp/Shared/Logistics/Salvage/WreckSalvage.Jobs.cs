@@ -335,18 +335,5 @@ namespace CrewWorkPriorities
 
         /// <summary>For the live check: every item a live salvage lease went for, with its vessel's state now.</summary>
         internal static IEnumerable<KeyValuePair<BoardLease, Item>> Taking => taking;
-
-        /// <summary>Round start.</summary>
-        private static void ResetJobs()
-        {
-            started.Clear();
-            timedOut.Clear();
-            taking.Clear();
-            vesselOf.Clear();
-            incidents.Clear();
-            found.Clear();
-            takeable.Clear();
-            ResetSites();
-        }
     }
 }

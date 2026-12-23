@@ -195,14 +195,5 @@ namespace CrewWorkPriorities
             }
             return false;
         }
-
-        /// <summary>Round start.</summary>
-        private static void ResetAccess()
-        {
-            openers.Clear();
-            lockedSaid.Clear();
-            lockedTold.Clear();
-            ResetReach();
-        }
     }
 }

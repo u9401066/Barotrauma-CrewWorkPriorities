@@ -38,17 +38,6 @@ namespace CrewWorkPriorities
         /// <summary>Fight ids whose mix was logged this round.</summary>
         private static HashSet<string> fightsLogged => Mine.fightsLogged;
 
-        /// <summary>A new round (see <see cref="RatingRound"/>): nothing measured or kept, every line may be logged again.</summary>
-        private static void ResetThreats()
-        {
-            combatInfos.Clear();
-            kept.Clear();
-            keptAt = double.NegativeInfinity;
-            keptNoted.Clear();
-            fightsLogged.Clear();
-            fighters.Clear();
-        }
-
         /// <summary>
         /// The item measured for a fight: Outfit's own measure when it handles the item in peace, else (an item a hand slot
         /// also takes) the same measure by the wearable component's slots only. Slot None: never a combat pick.
@@ -57,7 +46,6 @@ namespace CrewWorkPriorities
         {
             var info = Info(item);
             if (info.Slot != InvSlotType.None) { return info; }
-            RatingRound();
             if (combatInfos.TryGetValue(item.Prefab.Identifier, out var combat)) { return combat; }
             var wearable = item.GetComponent<Wearable>();
             combat = wearable == null ? info : Measure(item, wearable.AllowedSlots);
@@ -151,7 +139,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static ThreatMix FightMix(IEnumerable<Character> known, string fight)
         {
-            RatingRound();
             var parts = new List<(ThreatMix, float)>();
             int humans = 0, husks = 0, others = 0;
             foreach (var h in known ?? Enumerable.Empty<Character>())
@@ -180,7 +167,6 @@ namespace CrewWorkPriorities
         internal static bool KeptForFighters(Item item, Character character)
         {
             if (item == null || character == null || keeping) { return false; }
-            RatingRound();
             if (Fighter(character, out _)) { return false; }
             double now = GameClock.Now;
             if (now - keptAt >= KeptInterval) { RefreshKept(now); }

@@ -21,15 +21,6 @@ namespace CrewWorkPriorities
         /// <summary>Misplaced things the last reshelve scan found for a bot (0: none, or it found nothing).</summary>
         private static ref int lastFound => ref Mine.lastFound;
 
-        /// <summary>Round start (from Reset): the stay's lines and the backlog's source (idempotent).</summary>
-        private static void ResetHarbor()
-        {
-            saidThisStay.Clear();
-            stayJoined = false;
-            lastFound = 0;
-            HomeBacklog.Register("收納", () => MovesLeft);
-        }
-
         /// <summary>Once a second from Update: a stay at home ending forgets the lines said in it.</summary>
         private static void StepHarbor()
         {

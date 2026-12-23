@@ -13,15 +13,6 @@ namespace CrewWorkPriorities
         /// <summary>Kinds of station spare a restock carry may start for (the last restock step).</summary>
         private static ref int restockShort => ref Mine.restockShort;
 
-        /// <summary>Round start: the counters, and the backlog's sources (idempotent: the same names replace).</summary>
-        private static void ResetHome()
-        {
-            overhaulTargets = 0;
-            restockShort = 0;
-            HomeBacklog.Register("整修", () => OverhaulLeft);
-            HomeBacklog.Register("哨站補貨", () => RestockLeft);
-        }
-
         /// <summary>The home backlog: devices below the overhaul line someone could start on, plus the overhauls under way.</summary>
         internal static int OverhaulLeft => overhaulTargets + overhauls.Count;
 

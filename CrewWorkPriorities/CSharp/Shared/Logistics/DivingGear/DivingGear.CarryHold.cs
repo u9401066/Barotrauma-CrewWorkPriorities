@@ -93,12 +93,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The [CWP RESULT] field: " suit_held=n".</summary>
         internal static string CarryHoldFields() => $" suit_held={CarryHolds}";
-
-        /// <summary>Round start: the hold's counts.</summary>
-        private static void ResetCarryHold()
-        {
-            CarryHolds = CarryHoldsTimedOut = CarryHoldFaults = 0;
-            CarryHoldFault = null;
-        }
     }
 }

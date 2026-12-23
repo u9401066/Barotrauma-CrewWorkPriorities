@@ -20,13 +20,6 @@ namespace CrewWorkPriorities
         private static ref int lastRods => ref Mine.lastRods;
         private static ref int lastLeft => ref Mine.lastLeft;
 
-        /// <summary>Round start (from ResetPass): the counters, and the backlog's source (idempotent: the same name replaces).</summary>
-        private static void ResetHome()
-        {
-            lastWaiting = lastRods = lastLeft = 0;
-            HomeBacklog.Register("空罐", () => DueCount);
-        }
-
         /// <summary>A pass ended: what it left waiting, the rods it couldn't place, everything it left.</summary>
         private static void NotePass(int waiting, int rods, int left)
         {

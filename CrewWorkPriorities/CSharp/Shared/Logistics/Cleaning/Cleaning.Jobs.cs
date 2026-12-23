@@ -48,16 +48,6 @@ namespace CrewWorkPriorities
         /// <summary>Times a resident took a room this round.</summary>
         private static ref int helped => ref Mine.helped;
 
-        /// <summary>Round start: no jobs, no helper.</summary>
-        private static void ResetJobs()
-        {
-            jobs.Clear();
-            scratch.Clear();
-            resident = null;
-            residentWork = null;
-            helped = 0;
-        }
-
         /// <summary>Who is cleaning now (null: nobody).</summary>
         private static string Working
         {

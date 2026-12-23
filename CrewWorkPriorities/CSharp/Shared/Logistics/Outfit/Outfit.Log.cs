@@ -16,13 +16,6 @@ namespace CrewWorkPriorities
         /// <summary>Kinds of items already logged as never considered, with the reason.</summary>
         private static HashSet<(Identifier, string)> unfitLogged => Mine.unfitLogged;
 
-        /// <summary>A new round: everything may be logged again.</summary>
-        private static void ResetLog()
-        {
-            unfitLogged.Clear();
-            leftLogged.Clear();
-        }
-
         /// <summary>Logs the outcome of a finished swap; a failed item is skipped for a while, a changed slot holds.</summary>
         internal static void Settle(AIObjectiveManager manager, Character character, double now)
         {
