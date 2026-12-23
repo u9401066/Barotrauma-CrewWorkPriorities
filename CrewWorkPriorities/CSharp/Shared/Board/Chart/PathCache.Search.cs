@@ -65,10 +65,10 @@ namespace CrewWorkPriorities
             if (queued.Count == 0) { return; }
             while (frameSearches < perFrame && frameTicks < budget && Dequeue(out var key))
             {
-                long started = Perf.Begin();
+                long started = Perf.Now();
                 frameSearches++;
                 Search(key, now);
-                long took = Perf.Begin() - started;
+                long took = Perf.Now() - started;
                 frameTicks += took;
                 double ms = took * 1000.0 / Stopwatch.Frequency;
                 searchMs += ms;
@@ -328,9 +328,9 @@ namespace CrewWorkPriorities
                 if (bot == null || bot.IsPlayer || lease.Offer.SiteHull <= 0 || bot.CurrentHull == null || bot.CurrentHull.ID == lease.Offer.SiteHull) { continue; }
                 if (Leases.HullOf(lease.Offer.SiteHull) is not Hull site) { continue; }
                 auditAt = (auditAt + tried + 1) % Math.Max(1, table.Count);
-                long started = Perf.Begin();
+                long started = Perf.Now();
                 Verify(bot, site, out _, out _);
-                frameTicks += Perf.Begin() - started;
+                frameTicks += Perf.Now() - started;
                 frameSearches++;
                 return;
             }

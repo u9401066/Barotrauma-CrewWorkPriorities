@@ -154,6 +154,8 @@
   <cwplog.537c8fb8>[0]（第 [1] 次）：[2] [3][4]</cwplog.537c8fb8>
   <!-- Foundation/Diagnostics/Perf.Window.cs -->
   <cwplog.042e7cb1>，最慢的子项“[0]” [1] 毫秒</cwplog.042e7cb1>
+  <cwplog.7bd79008>，垃圾回收占 [0] 毫秒</cwplog.7bd79008>
+  <cwplog.d14168c5>，编译占 [0] 毫秒</cwplog.d14168c5>
   <cwplog.f8b9591f>最近 [0] 秒：CWP 用掉服务器 [1]% 的时间（最多的是“[2]”）；单次最长 [3] 毫秒（“[4]”[5]），超过 [6] 毫秒的有 [7] 次。cwp_perf 看各功能</cwplog.f8b9591f>
   <!-- Foundation/Items/ItemCatalog.cs -->
   <cwplog.922654df>物品目录：[0] 分类失败：[1]</cwplog.922654df>

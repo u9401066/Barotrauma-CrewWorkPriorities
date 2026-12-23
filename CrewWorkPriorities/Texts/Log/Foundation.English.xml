@@ -154,6 +154,8 @@
   <cwplog.537c8fb8>[0] (time [1]): [2] [3][4]</cwplog.537c8fb8>
   <!-- Foundation/Diagnostics/Perf.Window.cs -->
   <cwplog.042e7cb1>, slowest part "[0]" [1] ms</cwplog.042e7cb1>
+  <cwplog.7bd79008>; [0] ms of it garbage collection</cwplog.7bd79008>
+  <cwplog.d14168c5>; [0] ms of it compiling</cwplog.d14168c5>
   <cwplog.f8b9591f>last [0] s: CWP used [1]% of the server's time (most of it "[2]"); longest single run [3] ms ("[4]"[5]), [7] over [6] ms. cwp_perf shows each feature</cwplog.f8b9591f>
   <!-- Foundation/Items/ItemCatalog.cs -->
   <cwplog.922654df>Item catalogue: can't sort [0]: [1]</cwplog.922654df>

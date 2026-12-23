@@ -153,7 +153,7 @@ namespace CrewWorkPriorities
             {
                 computing = false;
                 Perf.End(tickPerf ??= Perf.Of(PerfTick), started);
-                tickTicks += Perf.Begin() - started;
+                tickTicks += Perf.Now() - started;
                 if (!solvePending) { FinishTick(); }
             }
         }
@@ -189,7 +189,7 @@ namespace CrewWorkPriorities
             {
                 computing = false;
                 Perf.End(tickPerf ??= Perf.Of(PerfTick), started, call: false);
-                tickTicks += Perf.Begin() - started;
+                tickTicks += Perf.Now() - started;
                 FinishTick();
             }
         }

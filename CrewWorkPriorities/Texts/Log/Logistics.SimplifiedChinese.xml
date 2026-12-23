@@ -453,6 +453,7 @@
   <cwplog.1dbcd0b9>[0]被打断：[1] / [2]（[3]）→ 之后再搬</cwplog.1dbcd0b9>
   <cwplog.23214f9b>[0]没完成：[1] / [2]（[3]；[4]）→ [5]</cwplog.23214f9b>
   <cwplog.42978de4>放在地上</cwplog.42978de4>
+  <cwplog.91c6e4ef>分区收纳</cwplog.91c6e4ef>
   <cwplog.b6dbca94>腾位完成</cwplog.b6dbca94>
   <cwplog.c4f478e3>搬去待售柜</cwplog.c4f478e3>
   <cwplog.c5b8cf69>集中完成</cwplog.c5b8cf69>
@@ -492,8 +493,6 @@
   <cwplog.0409e6e7>近 10 分钟 [0] 行收纳细节只记在日志（cwp_log 打开物流看得到）</cwplog.0409e6e7>
   <cwplog.4bc1c30b>[0]（[1]）有空位了（可用空格 [2]/[3]）</cwplog.4bc1c30b>
   <cwplog.72238d01>[0]（[1]）满了（[2]）→ [3]</cwplog.72238d01>
-  <!-- Logistics/Storage/Storage.cs -->
-  <cwplog.91c6e4ef>分区收纳</cwplog.91c6e4ef>
   <!-- Logistics/Storage/Tidy.Fire.cs -->
   <cwplog.59198426>灭火中收起灭火器：[0] 的 [1]（[2]%）进了 [3] @ [4]，火还在烧</cwplog.59198426>
   <cwplog.9f1a21e3>顺手整理</cwplog.9f1a21e3>

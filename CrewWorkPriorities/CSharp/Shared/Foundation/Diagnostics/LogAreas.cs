@@ -106,7 +106,8 @@ namespace CrewWorkPriorities
             Put(LogArea.Comms, "對話", "感知", "線索", "船況", "通報", "台詞");
             // 2.22.3 (C0): 設定選單 (the settings window, client console) with 設定.
             Put(LogArea.Safety, "相容", "整合", "模組安全", "設定", "設定選單", "例外");
-            Put(LogArea.Report, "回合", "RESULT", "自檢", "效能", "稽核", "追蹤", "測試", "事件", "紀錄");
+            // 2.26.0: 量測 (the performance table, Perf.Table.cs; detail, so no key tag, and not 效能: digest.py counts those as warnings).
+            Put(LogArea.Report, "回合", "RESULT", "自檢", "效能", "稽核", "追蹤", "測試", "事件", "紀錄", "量測");
             return t;
         }
 

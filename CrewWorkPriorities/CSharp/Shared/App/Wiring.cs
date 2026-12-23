@@ -188,6 +188,8 @@ namespace CrewWorkPriorities
         private static readonly Perf.Slot ownerPerf = Perf.Own("反應爐主人");
         /// <summary>2.22.8 (C0, §11): PowerFeed's perf slot.</summary>
         private static readonly Perf.Slot feedPerf = Perf.Own("缺電處理");
+        /// <summary>2.26.0: the parts of the fourth phase that had no name (it was the slowest one in four of five rounds of 12-22).</summary>
+        private static readonly Perf.Slot bookPart = Perf.Part("事故簿"), modePart = Perf.Part("船的模式"), recoveryPart = Perf.Part("收尾：每秒");
 
         /// <summary>
         /// 2.22.8 (C0, SPEC-2.22.8 §6): the FireTeam offers (K1), the door decisions (K2), the reactor's owner (K3) and PowerFeed
@@ -237,10 +239,14 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void IncidentsAndShipMode()
         {
+            long started = Perf.Begin();
             try { IncidentBook.Tick(); }
             catch (System.Exception e) { ModLog.Error("事故簿", e); }
+            finally { Perf.End(bookPart, started); }
+            started = Perf.Begin();
             try { ShipMode.Tick(); }
             catch (System.Exception e) { ModLog.Error("船的模式", e); }
+            finally { Perf.End(modePart, started); }
             // 2.22.5 (C0, SPEC-2.22.5 §3.1 "Publisher placement", §6): the open-water threat cache and offers (K1; solved in phase
             // 6 of the same second), then recovery's checklists (K2), each in its own try like the two above. Both slicer modes
             // run this method (Phase.Domains and the lazy chain), so slicer=false calls them at the same point.
@@ -254,8 +260,10 @@ namespace CrewWorkPriorities
             // checklists; authority only.
             if (Config.IsAuthority)
             {
+                started = Perf.Begin();
                 try { Recovery.Tick(now); }
                 catch (System.Exception e) { ModLog.Error("收尾", e); }
+                finally { Perf.End(recoveryPart, started); }
             }
         }
     }

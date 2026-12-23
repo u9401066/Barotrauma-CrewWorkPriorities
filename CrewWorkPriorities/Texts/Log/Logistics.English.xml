@@ -453,6 +453,7 @@
   <cwplog.1dbcd0b9>[0] was interrupted: [1] / [2] ([3]) → goes on later</cwplog.1dbcd0b9>
   <cwplog.23214f9b>[0] wasn't finished: [1] / [2] ([3]; [4]) → [5]</cwplog.23214f9b>
   <cwplog.42978de4>put on the floor</cwplog.42978de4>
+  <cwplog.91c6e4ef>storage by zone</cwplog.91c6e4ef>
   <cwplog.b6dbca94>room made</cwplog.b6dbca94>
   <cwplog.c4f478e3>moved to the for-sale cabinet</cwplog.c4f478e3>
   <cwplog.c5b8cf69>put together</cwplog.c5b8cf69>
@@ -492,8 +493,6 @@
   <cwplog.0409e6e7>[0] lines of tidying detail in the last 10 minutes are only in the log file (cwp_log logistics detail shows them)</cwplog.0409e6e7>
   <cwplog.4bc1c30b>[0] ([1]) has room again ([2]/[3] slots free)</cwplog.4bc1c30b>
   <cwplog.72238d01>[0] ([1]) is full ([2]) → [3]</cwplog.72238d01>
-  <!-- Logistics/Storage/Storage.cs -->
-  <cwplog.91c6e4ef>storage by zone</cwplog.91c6e4ef>
   <!-- Logistics/Storage/Tidy.Fire.cs -->
   <cwplog.59198426>Extinguisher put away during a fire: [1] ([2]%) of [0] went into [3] @ [4] and the fire still burns</cwplog.59198426>
   <cwplog.9f1a21e3>tidying on the way</cwplog.9f1a21e3>

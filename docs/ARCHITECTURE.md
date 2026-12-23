@@ -255,7 +255,11 @@ reported too. Saving the file reloads it within a few seconds, and `Config.Loade
 3. **Missing vanilla methods** switch off only their own patch, and `cwp_status` reports it.
 
 **Performance.** `Perf` times every hook and the busiest patches. `cwp_perf` shows the cost per second and the longest
-single run.
+single run. Since 2.26.0 every timed call also keeps what of it was compiling (a method's first run) and waiting for the
+garbage collector, and what it allocated (`Perf.Cost`); the part named with a longest call is the innermost one that holds at
+least half of it; and a slow frame says why: how many calls it had, the longest one, compiling, collecting. A clock that is no
+call of a slot is `Perf.Now()`, never `Perf.Begin()`. The log file gets it all as a table, `[CWP 量測]`
+([how to read it](TESTING.md#the-performance-table-2260)).
 
 ## The work board (2.21.0)
 

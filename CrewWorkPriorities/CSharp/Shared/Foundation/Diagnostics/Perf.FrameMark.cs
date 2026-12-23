@@ -3,8 +3,7 @@
 // Timing.TotalTime once per tick before the bots and the think hook, ds_all.cs:31027-31044) together with the frame driver's
 // count (paused single player keeps the time but still ticks). A frame's CWP time is the union of its spans (the Heartbeat's
 // CWP part, the think hook's driver) and, with <RuntimeFixes patchclock>, the timed patch calls outside them; the 20 s warm-up
-// is left out (Perf.Warm). Sampled patches are left out without the patch clock (APPROX A24).
-using System.Collections.Generic;
+// is counted on its own (2.26.0, FrameMark.Start). Sampled patches are left out without the patch clock (APPROX A24).
 using System.Diagnostics;
 
 namespace CrewWorkPriorities
@@ -20,10 +19,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static class FrameMark
         {
-            /// <summary>A frame over this many ms is a slow frame (half a 60 Hz frame).</summary>
-            private const double SlowFrameMs = 8.0;
-            /// <summary>Slow frames named in the round line at most.</summary>
-            private const int NamedSlow = 3;
+            /// <summary>A call shorter than this many ms isn't counted among a frame's (<see cref="Called"/>).</summary>
+            private const double CountedMs = 0.1;
             /// <summary>Disjoint intervals kept per frame for the union (more: added without merging).</summary>
             private const int UnionCap = 16;
 
@@ -46,12 +43,18 @@ namespace CrewWorkPriorities
             /// <summary>Perf time pushed on the ring inside the open span and not taken by an enclosing call (the self-check).</summary>
             internal static long Inside;
 
-            /// <summary>The round's slowest frame after the warm-up, in ticks.</summary>
-            private static long worstTicks;
-            /// <summary>The round's frames over 8 ms after the warm-up.</summary>
-            private static int slow;
-            /// <summary>The first slow frames, named ("第 312 秒 11.4 毫秒（工作板：求解）").</summary>
-            private static readonly List<string> slowNamed = new List<string>();
+            /// <summary>2.26.0: this frame's calls of features (and diagnostic runs) of 0.1 ms or more.</summary>
+            private static int calls;
+            /// <summary>The longest of them, and its time.</summary>
+            private static Slot longest;
+            private static long longestTicks;
+            /// <summary>2.26.0: the compiling, collecting and bytes of this frame's spans, and the counters when the open one began.</summary>
+            private static Cost frameCost, spanCost;
+
+            /// <summary>The round's frames after the warm-up (2.26.0: with its three slowest; before, the first three slow ones).</summary>
+            internal static FrameStats Round { get; private set; } = new FrameStats();
+            /// <summary>2.26.0: the warm-up's frames (the round's first seconds).</summary>
+            internal static FrameStats Start { get; private set; } = new FrameStats();
             /// <summary>The round's spans' ticks and the Perf time inside them, after the warm-up (the self-check's two paths).</summary>
             private static long spanTotal, timedTotal;
             /// <summary>The round's measured spans after the warm-up.</summary>
@@ -67,6 +70,7 @@ namespace CrewWorkPriorities
                 if (Depth++ > 0) { return; }
                 Roll();
                 Inside = 0;
+                spanCost = Cost.Now();
                 spanStart = Stopwatch.GetTimestamp();
             }
 
@@ -77,6 +81,7 @@ namespace CrewWorkPriorities
                 if (--Depth > 0) { return; }
                 long end = Stopwatch.GetTimestamp();
                 Add(spanStart, end);
+                frameCost.Add(Cost.Since(spanCost));
                 if (!warm) { return; }
                 spans++;
                 spanTotal += end - spanStart;
@@ -88,6 +93,17 @@ namespace CrewWorkPriorities
 
             /// <summary>The frame driver ran this phase in the current frame (named when the frame is slow).</summary>
             internal static void Note(string what) => frameLabel = what;
+
+            /// <summary>
+            /// 2.26.0: a feature's call (its own time, as its slot counts it) ended inside a span. Many calls and a small longest one are a
+            /// pile-up, one call is one long call: the two need different cures.
+            /// </summary>
+            internal static void Called(Slot slot, long took)
+            {
+                if (Depth == 0 || took * msPerTick < CountedMs) { return; }
+                calls++;
+                if (took > longestTicks) { longest = slot; longestTicks = took; }
+            }
 
             /// <summary>
             /// A timed CWP call outside every span (the patch clock: the priority patch, the sampled patches) adds its interval
@@ -113,10 +129,10 @@ namespace CrewWorkPriorities
             internal static double ElapsedMs => (frameTicks + (Depth > 0 ? Stopwatch.GetTimestamp() - spanStart : 0L)) * msPerTick;
 
             /// <summary>The round's slowest CWP frame after the warm-up, ms (RESULT frame_max).</summary>
-            public static double WorstMs => System.Math.Max(worstTicks, warm ? frameTicks : 0L) * msPerTick;
+            public static double WorstMs => System.Math.Max(Round.Worst, warm ? frameTicks * msPerTick : 0.0);
 
             /// <summary>The round's CWP frames over 8 ms after the warm-up (RESULT frame_slow).</summary>
-            public static int Slow => slow;
+            public static int Slow => Round.Over8;
 
             /// <summary>The round's mean of phase 5 + phase 6 of the same second, ms (RESULT board_avg).</summary>
             public static double BoardAvgMs => boardCount == 0 ? 0.0 : boardSum / boardCount;
@@ -124,32 +140,44 @@ namespace CrewWorkPriorities
             /// <summary>The round's largest phase 5 + phase 6 of the same second, ms (RESULT board_max).</summary>
             public static double BoardMaxMs => boardMax;
 
-            /// <summary>The first slow frames, named (at most three).</summary>
-            internal static IReadOnlyList<string> SlowFrames => slowNamed;
-
             /// <summary>The self-check's figures after the warm-up: spans measured, their time and the Perf time inside them, ms.</summary>
             internal static (long Spans, double SpanMs, double TimedMs) Check => (spans, spanTotal * msPerTick, timedTotal * msPerTick);
 
-            /// <summary>A new frame when the game time or the driver's count changed: the last one is judged (after the warm-up).</summary>
+            /// <summary>A new frame when the game time or the driver's count changed: the last one is judged.</summary>
             private static void Roll()
             {
                 double now = GameClock.Now;
                 if (now == frameTime && serial == frameSerial) { return; }
-                if (warm && frameTicks > 0)
+                if (frameTicks > 0)
                 {
-                    if (frameTicks > worstTicks) { worstTicks = frameTicks; }
+                    var stats = warm ? Round : Start;
                     double ms = frameTicks * msPerTick;
-                    if (ms > SlowFrameMs)
-                    {
-                        slow++;
-                        if (slowNamed.Count < NamedSlow) { slowNamed.Add($"第 {System.Math.Max(0.0, frameTime - roundAt):0} 秒 {ms:0.0} 毫秒（{frameLabel ?? "主迴圈"}）"); }
-                    }
+                    if (stats.Count(ms)) { stats.Name(ms, Words(ms)); }
                 }
                 frameTime = now;
                 frameSerial = serial;
+                NewFrame();
+            }
+
+            /// <summary>The frame's figures from zero.</summary>
+            private static void NewFrame()
+            {
                 frameTicks = 0;
                 unionCount = 0;
                 frameLabel = null;
+                calls = 0;
+                longest = null;
+                longestTicks = 0;
+                frameCost = default;
+            }
+
+            /// <summary>A slow frame and why (2.26.0): "第 312 秒 41.4 毫秒（主迴圈：23 件，最長「畫皮」9.8；編譯 20.1；垃圾回收 3.0；配置 2.4 MB）".</summary>
+            private static string Words(double ms)
+            {
+                string what = calls == 0 ? "" : $"：{calls} 件，最長「{longest.Name}」{longestTicks * msPerTick:0.0}";
+                string jit = frameCost.JitMs >= 1.0 ? $"；編譯 {frameCost.JitMs:0.0}" : "", pause = frameCost.PauseMs >= 1.0 ? $"；垃圾回收 {frameCost.PauseMs:0.0}" : "";
+                string bytes = frameCost.Bytes >= MegaByte ? $"；配置 {frameCost.Bytes / MegaByte:0.0} MB" : "";
+                return $"第 {System.Math.Max(0.0, frameTime - roundAt):0} 秒 {ms:0.0} 毫秒（{frameLabel ?? "主迴圈"}{what}{jit}{pause}{bytes}）";
             }
 
             /// <summary>Adds an interval to the frame's union: intervals that ended inside it (nested calls) are merged into it.</summary>
@@ -178,12 +206,9 @@ namespace CrewWorkPriorities
                 Inside = 0;
                 frameTime = double.NaN;
                 frameSerial = -1;
-                frameTicks = 0;
-                unionCount = 0;
-                frameLabel = null;
-                worstTicks = 0;
-                slow = 0;
-                slowNamed.Clear();
+                NewFrame();
+                Round = new FrameStats();
+                Start = new FrameStats();
                 spanTotal = timedTotal = spans = 0;
                 boardCount = 0;
                 boardSum = boardMax = 0.0;
