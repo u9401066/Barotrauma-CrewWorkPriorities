@@ -77,15 +77,16 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The brief (<paramref name="player"/>: the one heading out, the reminder): each thing once, what is aboard with its
-        /// number, what isn't in a sentence of its own. False: nobody to say it.
+        /// The brief (<paramref name="player"/>: the one heading out, the reminder): each thing once, what is aboard with how many
+        /// there are (in words: "take O- ×19" would ask him to carry nineteen), what isn't in a sentence of its own. False:
+        /// nobody to say it.
         /// </summary>
         private static bool Brief(Mission mission, Character player)
         {
             if (Briefer() is not Character speaker) { return false; }
             var away = Patients.StillAway(mission).Take(2).ToList();
             var take = TakeAlong(away.Count == 1 ? BloodTypes.Known(away[0]) : null);
-            var have = take.Where(t => t.Aboard > 0).Select(t => $"{t.Name} ×{t.Aboard}").ToList();
+            var have = take.Where(t => t.Aboard > 0).Select(t => $"{t.Name}（船上 {t.Aboard}）").ToList();
             var missing = take.Where(t => t.Aboard == 0).Select(t => t.Name).ToList();
             string names = have.Count > 0 ? string.Join("、", have) : "急救用品";
             CrewWorkPriorities.Log.Line($"[CWP 急救] 任務「{Patients.Name(mission)}」要把人活著帶回來{(player != null ? $"，{player.Name} 出去了" : "")} → 帶 {names}；找到人先就地處理（CPR、止血、輸血）再拖回船" +

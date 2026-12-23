@@ -1947,6 +1947,7 @@
   <cwptext.422db601>心肺蘇生[0]秒（[1]）</cwptext.422db601>
   <cwptext.95692d2a>誰も処置していない</cwptext.95692d2a>
   <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
+  <cwptext.f1d352ba>[0]（艦内に[1]）</cwptext.f1d352ba>
   <cwptext.1550fcac>今回は人を生きて連れ帰る必要があります。救助に出るときは[0]を持ち、見つけたらまずその場で心肺蘇生、止血、輸血をして、それから艦まで引きずってください。[1]</cwptext.1550fcac>
   <cwptext.6df97ce4>艦内に[0]がありません。</cwptext.6df97ce4>
   <cwptext.a79a129c>応急処置用品</cwptext.a79a129c>
