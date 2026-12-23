@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
             public readonly HashSet<string> Bots = new HashSet<string>();
         }
 
-        private static readonly Dictionary<(WayPoint From, WayPoint To), Edge> edges = new Dictionary<(WayPoint, WayPoint), Edge>();
+        private static readonly Dictionary<EntityPair, Edge> edges = new Dictionary<EntityPair, Edge>();
 
         /// <summary>A new round: nothing avoided.</summary>
         public static void Reset() => edges.Clear();

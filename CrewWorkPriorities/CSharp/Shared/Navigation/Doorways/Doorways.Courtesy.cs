@@ -195,7 +195,7 @@ namespace CrewWorkPriorities
             if (pressed == door.Item || Path(user) is not SteeringPath path || InTheWay(door, user, path)) { return null; }
             if (door.IsOpen)
             {
-                if (passed.TryGetValue((door, user), out double at) && GameClock.Now - at < BehindTime) { return null; }
+                if (passed.TryGetValue((door.Item, user), out double at) && GameClock.Now - at < BehindTime) { return null; }
                 // Closing behind itself: one of the nodes it passed last.
                 for (int i = Math.Max(path.CurrentIndex - 4, 0); i < path.CurrentIndex && i < path.Nodes.Count; i++)
                 {
