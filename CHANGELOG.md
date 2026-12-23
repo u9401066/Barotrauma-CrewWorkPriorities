@@ -171,7 +171,7 @@ Best left alone:
   them back. CWP130, the count of a crew's static fields, went from 3,041 to 0 and stays there. Why and how: [2.26-CREWS](docs/design/2.26-CREWS.md).
 - Not quite the same as before, on purpose: whether the ship is docked, the outpost, who gives care and the power count start a round at
   their first values instead of the last round's, for up to a second, and a round too short for a self-check no longer reports the failures of
-  the round before.
+  the round before. An enemy vessel noticed in the round's first second stays known; it used to be forgotten and found again a second later.
 - Measured outside the game (.NET 8, one computer, 5,500 made-up items in 200 cabinets): the stock count took 5 to 10 ms and takes about 0.1; the look for
   things to gather took 33 to 42 ms in one frame and takes 6 to 13, spread over about ten.
 - `inspect.ps1 sim` plays simulated evenings with the mod's own rules, to try other values of the board's numbers. Its first result: the
