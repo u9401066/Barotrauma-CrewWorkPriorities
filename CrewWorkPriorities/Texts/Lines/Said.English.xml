@@ -196,6 +196,9 @@
   <cwptext.a36ac8cd>someone else is doing it</cwptext.a36ac8cd>
   <cwptext.ca27df7f>its present job can't use it (cabinet or skill)</cwptext.ca27df7f>
   <cwptext.e2cad9ed>ammo stock: sort, refill, make ammo</cwptext.e2cad9ed>
+  <!-- Combat/AmmoStock/AmmoStock.Precious.cs -->
+  <cwptext.6a5e8f9a>no plain round to put in instead</cwptext.6a5e8f9a>
+  <cwptext.d90f6e66>ammunition: plain rounds back into [0]</cwptext.d90f6e66>
   <!-- Combat/AmmoStock/AmmoStock.Report.cs -->
   <cwptext.61185f4a>We're in port, remember to buy ammo: [0]</cwptext.61185f4a>
   <cwptext.d143b81c>[0]: only [1] boxes in reserve (target [2], [3])</cwptext.d143b81c>

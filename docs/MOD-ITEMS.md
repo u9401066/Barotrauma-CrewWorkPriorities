@@ -203,6 +203,18 @@ recycles empty boxes with any recipe that takes an empty box (condition at most 
 only with `make="auto"` and no empty box to recycle, keeps `reserve` boxes per loader slot, and scraps empty supply
 crates at the deconstructor (`scrapcrates`).
 
+**Rounds kept for something big (2.26.0, `<PreciousRounds>`).** Vanilla loads the round with the highest `botpriority`,
+whatever is outside, and its loading order the nearest one. CWP keeps a round for a boss or an enemy vessel when every
+recipe for it needs an item filed as `category="Material,Alien"` (physicorium, dementonite, fulgurium and incendium; also
+one step further down, as in a nuclear shell), or when one shot costs at least 4 times the cheapest shot the same loader
+takes that needs no blueprint, and the box or shell costs at least 250 marks. A shot's share of a box is read from the
+box's `OnUse` effect (`condition="-0.5"`: 200 shots). `botpriority="0.5"` or less stays what it is, the last choice. The
+round goes in when a boss or an enemy vessel is about, when nothing else is left, when the gun runs dry in a fight and it is
+clearly nearer than a plain one, or when a player loads it. For a boss the crew fetches the kept rounds with a `botpriority` above
+1; without one, those that hit at least 1.1 times as hard as that cheapest shot (its afflictions and its burst together). A round
+whose burst reaches 1,000 px or more counts as a nuclear one: without a `botpriority` it gets vanilla's 0.2 for those. A mod's
+plain rounds need nothing; if a cheap round is kept by mistake, its price is far above the plain one's.
+
 **What the fire rules read from a weapon.** The barrel position and rotation, vanilla's skill-dependent spread, the
 projectile's own spread and pellet count, its hitscan range, `friendlyfire="false"` (such rounds pass teammates),
 how many targets it pierces, and the largest damaging explosion of the loaded round. A weapon firing a round every

@@ -265,6 +265,15 @@
   <cwplog.e4790df1>刚离港</cwplog.e4790df1>
   <cwplog.ef25928c>重伤</cwplog.ef25928c>
   <cwplog.f6b90916>[0] 是医官，有伤员要看</cwplog.f6b90916>
+  <!-- Combat/Turrets/PreciousRounds.Crew.cs -->
+  <cwplog.3b721ae3>弹药：[0] 把好弹 [1] 装进了 [2]（外面没有值得的目标，船上还有普通弹）</cwplog.3b721ae3>
+  <cwplog.5ce29e9a>弹药：好弹留给 BOSS 和敌船，平常先装普通弹；[0]</cwplog.5ce29e9a>
+  <cwplog.70912476>弹药：没有值得用好弹的目标了，接下来先装普通弹；[0]</cwplog.70912476>
+  <cwplog.a22949cd>船上现在没有好弹</cwplog.a22949cd>
+  <cwplog.dc093236>弹药：[0] 值得用好弹，炮塔接下来先装：[1]</cwplog.dc093236>
+  <cwplog.fdd00518>（[0] 在炮里）</cwplog.fdd00518>
+  <!-- Combat/Turrets/PreciousRounds.cs -->
+  <cwplog.0a0acae7>好弹留着</cwplog.0a0acae7>
   <!-- Combat/Turrets/TurretAmmo.Runner.cs -->
   <cwplog.f5836a88>弹药：[0] 剩 [1]%，没人有空送，炮手打完自己装</cwplog.f5836a88>
   <!-- Combat/Turrets/TurretAmmo.cs -->

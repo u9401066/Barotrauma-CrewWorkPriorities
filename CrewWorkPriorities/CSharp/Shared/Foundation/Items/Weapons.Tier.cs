@@ -81,6 +81,9 @@ namespace CrewWorkPriorities
         private static bool IsWound(string id) =>
             AfflictionPrefab.Prefabs.TryGet(id.ToIdentifier(), out var a) && (a.AfflictionType == DamageType || a.AfflictionType == BurnType);
 
+        /// <summary>2.26.0: what a round does where it hits, and how far its blast reaches (px; <see cref="WeaponReader.Shot"/>).</summary>
+        internal static (float Hit, float Blast) Shot(ItemPrefab round) => round?.ConfigElement?.Element is XElement x ? WeaponReader.Shot(x, IsWound) : default;
+
         /// <summary>The counts by tier of the weapons that are handed out, with the doubtful ones: the table's first lines.</summary>
         internal static string TierCounts(IReadOnlyCollection<WeaponInfo> all) =>
             string.Join("、", all.Where(w => w.IsWeapon).GroupBy(w => w.Tier).OrderBy(g => g.Key).Select(g => $"{TierWord(g.Key)} {g.Count()}")) +

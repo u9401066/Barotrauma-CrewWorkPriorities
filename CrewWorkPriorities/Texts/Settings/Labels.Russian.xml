@@ -283,6 +283,10 @@
   <cwp.setting.ammostock.scrapcrates>Разбирать пустые ящики</cwp.setting.ammostock.scrapcrates>
   <cwp.setting.ammostock.scrapcrates.desc>Пустые ящики, оставленные на полу, относят на разборку.</cwp.setting.ammostock.scrapcrates.desc>
   <cwp.setting.ammostock.priority>Приоритет</cwp.setting.ammostock.priority>
+  <cwp.setting.preciousrounds.enabled>Включено</cwp.setting.preciousrounds.enabled>
+  <cwp.setting.preciousrounds.enabled.desc>Снаряды для турелей из инопланетных материалов или в несколько раз дороже обычных берегут для боссов и вражеских подлодок; в остальное время сначала заряжают обычные. Если других нет, их используют, а то, что зарядил игрок, остается. Выкл.: как в ванильной игре, первым заряжают лучший снаряд, кто бы ни был снаружи.</cwp.setting.preciousrounds.enabled.desc>
+  <cwp.setting.preciousrounds.putback>Убирать их, когда спокойно</cwp.setting.preciousrounds.putback>
+  <cwp.setting.preciousrounds.putback.desc>Когда снова спокойно, ценные снаряды, заряженные командой, меняют на обычные и возвращают на полку. Заряженное игроком не трогают.</cwp.setting.preciousrounds.putback.desc>
   <cwp.setting.armory.enabled>Включено</cwp.setting.armory.enabled>
   <cwp.setting.armory.enabled.desc>Включает и выключает выдачу оружия при вторжении.</cwp.setting.armory.enabled.desc>
   <cwp.setting.armory.mincombat>Наименьшая боевая ценность оружия</cwp.setting.armory.mincombat>
@@ -1230,6 +1234,7 @@
   <cwp.section.partners>Напарники игроков</cwp.section.partners>
   <cwp.section.passengers>Пассажиры</cwp.section.passengers>
   <cwp.section.pockets>Карманы</cwp.section.pockets>
+  <cwp.section.preciousrounds>Беречь ценные снаряды</cwp.section.preciousrounds>
   <cwp.section.reactorfuel>Топливо реактора</cwp.section.reactorfuel>
   <cwp.section.readiness>Готовность к рейсу</cwp.section.readiness>
   <cwp.section.recharge>Замена баллонов и аккумуляторов</cwp.section.recharge>

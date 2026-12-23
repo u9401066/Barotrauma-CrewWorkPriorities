@@ -196,6 +196,9 @@
   <cwptext.a36ac8cd>别人在做</cwptext.a36ac8cd>
   <cwptext.ca27df7f>现在的工作它做不了（柜子或技能）</cwptext.ca27df7f>
   <cwptext.e2cad9ed>弹药库存：整理、补箱、做弹药</cwptext.e2cad9ed>
+  <!-- Combat/AmmoStock/AmmoStock.Precious.cs -->
+  <cwptext.6a5e8f9a>没有可换的普通弹</cwptext.6a5e8f9a>
+  <cwptext.d90f6e66>弹药：[0] 换回普通弹</cwptext.d90f6e66>
   <!-- Combat/AmmoStock/AmmoStock.Report.cs -->
   <cwptext.61185f4a>靠港了，记得补炮弹：[0]</cwptext.61185f4a>
   <cwptext.d143b81c>[0] 备用只剩 [1] 箱（目标 [2]，[3]）</cwptext.d143b81c>

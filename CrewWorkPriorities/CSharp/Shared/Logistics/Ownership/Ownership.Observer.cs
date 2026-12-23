@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
             {
                 if (item == null || __instance == null) { return; }
                 if (Fixes.SafetySkippedOriginal.On && item.ParentInventory != __instance) { return; }
-                if (__instance is ItemInventory container) { Storage.PlayerPutPostfix(container, item, user, true); }
+                if (__instance is ItemInventory container) { Storage.PlayerPutPostfix(container, item, user, true); PreciousRounds.Put(container, item, user); }
                 else if (__instance is CharacterInventory pockets) { Tidy.GivenPostfix(pockets, item, user, true); }
                 if (Config.IsAuthority)
                 {

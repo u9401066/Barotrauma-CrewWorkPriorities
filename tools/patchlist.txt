@@ -47,6 +47,8 @@ ItemPrefab|CanBeBoughtFrom|StoreInfo,PriceInfo&|Bans|postfix=BoughtPostfix
 Location|UpdateStores|*|Bans|prefix=UpdateStoresPrefix
 AutoItemPlacer|CreateItems|*|Bans|prefix=CreateItemsPrefix
 Turret|CrewAIOperate|*|Gunnery|prefix=TurretPolicyPrefix;postfix=SweepPostfix
+AIObjectiveGetItem|FindTargetItem|*|PreciousRounds|prefix=FindTargetPrefix
+AIObjectiveLoadItem|IsValidContainable|*|PreciousRounds|postfix=ContainablePostfix
 AIObjectiveCombat|get_TargetEliminated|*|Husks|postfix=TargetEliminatedPostfix
 AIObjectiveCombat|OnCompleted|*|Husks|prefix=CombatCompletedPrefix
 AIObjectiveFightIntruders|IsValidTarget|Character,Character,Boolean|Husks|postfix=FightIntrudersValidPostfix

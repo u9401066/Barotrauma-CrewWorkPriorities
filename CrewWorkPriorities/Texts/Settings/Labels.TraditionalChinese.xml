@@ -283,6 +283,10 @@
   <cwp.setting.ammostock.scrapcrates>拆掉空貨箱</cwp.setting.ammostock.scrapcrates>
   <cwp.setting.ammostock.scrapcrates.desc>地上的空貨箱拿去拆。</cwp.setting.ammostock.scrapcrates.desc>
   <cwp.setting.ammostock.priority>優先度</cwp.setting.ammostock.priority>
+  <cwp.setting.preciousrounds.enabled>啟用</cwp.setting.preciousrounds.enabled>
+  <cwp.setting.preciousrounds.enabled.desc>外星材料做的、或比普通彈貴很多的砲塔彈藥，留給 BOSS 和敵船；其他時候先裝普通彈。船上沒別的彈時照用，玩家自己放進去的也不動。關閉＝原版：不管外面是什麼，最好的先裝。</cwp.setting.preciousrounds.enabled.desc>
+  <cwp.setting.preciousrounds.putback>平靜時換回來</cwp.setting.preciousrounds.putback>
+  <cwp.setting.preciousrounds.putback.desc>平靜之後，把船員裝進砲裡的好彈換成普通彈，收回架子。玩家自己放的不動。</cwp.setting.preciousrounds.putback.desc>
   <cwp.setting.armory.enabled>啟用</cwp.setting.armory.enabled>
   <cwp.setting.armory.enabled.desc>入侵配槍的總開關。</cwp.setting.armory.enabled.desc>
   <cwp.setting.armory.mincombat>算武器的最低戰鬥值</cwp.setting.armory.mincombat>
@@ -1230,6 +1234,7 @@
   <cwp.section.partners>玩家搭檔</cwp.section.partners>
   <cwp.section.passengers>乘客</cwp.section.passengers>
   <cwp.section.pockets>口袋收納</cwp.section.pockets>
+  <cwp.section.preciousrounds>好彈留著</cwp.section.preciousrounds>
   <cwp.section.reactorfuel>反應爐燃料</cwp.section.reactorfuel>
   <cwp.section.readiness>出港前整備</cwp.section.readiness>
   <cwp.section.recharge>充電換氣</cwp.section.recharge>

@@ -85,6 +85,8 @@ namespace CrewWorkPriorities
             // What the turrets cover outside (asked before a hostile out there keeps someone aboard).
             FieldsOfFire.Register(),
             AmmoStock.Register(),
+            // 2.26.0: which rounds are kept for a boss or an enemy vessel (asked by the runner and the stock above).
+            PreciousRounds.Register(),
             Husks.Register(),
             // 2.23.0 (K2): our station under attack (sets StationAlarm, which the home chores ask).
             StationDefence.Register(),

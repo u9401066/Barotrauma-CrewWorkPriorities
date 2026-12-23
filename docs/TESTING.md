@@ -174,6 +174,7 @@ first-round section that is not here was folded into one of these.
 | 不變式, 出港, 計時器, 文字 | 2.22.10 | V1-V4, the departure recall, `Cadence` timers, spoken reason ids (see the 2.22.10 first-round section) |
 | 物資, NT 契約 (and new 手術 lines) | 2.22.10.2 | The one supply rule (locked, other side, by a hazard, in someone's hands; the runner fetched the very copy that was judged), Neurotrauma's tables as the source (kit tools, `surgerytool` tags, medical.xml ids, skill hints); 手術 adds the table prep two-path check ("物資規則說 X 能拿，整備卻找不到") |
 | 守站 | 2.23.0 | (a) the station's alarm is on exactly while the defence isn't quiet, never with `<HomeFixes stationdefence>` off; (b) five seconds into an alarm nobody holds a home stock job or a chore |
+| 好彈 | 2.26.0 | With no boss and no enemy vessel about and plain rounds aboard, no bot put a precious round into a turret (a round already on its way when the boss left doesn't count, nor one for a gun that ran dry in a fight) |
 
 **When `近身協同`, `戰備換裝` or `裝備評分` is red:** the line names the bot, item or room. These features have run
 once, on the test server before the post-run fixes (see [the first run](#the-first-run-game-115381)); run
@@ -542,6 +543,7 @@ On the logs of 12-18 and 12-22 the rules would have said at most 17 lines in a r
 | Broken ribs, neck or skull (`<Surgery elective>`): in a test game, vanilla's `giveaffliction fracturedribs 100 <bot>` | The ward round names them: `[CWP 醫療] … 確診 …：… 100（已暫時處置，之後要開刀打骨釘，還缺…）`, never 「都沒有狀況」. In port, everything there: `[CWP 手術] 不急的刀：叫 … 到 … 的病床`, then the usual operation lines. Never at sea, unless he goes down. The self-check's 手術 (g) finds none unnamed | `[CWP 病床] … 不送病床：…要開刀，但…` says what is in the way; `cwp_status`'s bed line too |
 | Old dressings on the ward round (`<Medical dressings>`) | `[CWP 巡房] … 替 … 整理舊敷料：左腳的 … 拆掉`. A bandage that holds broken ribs stays | `… 的舊敷料可以拆了，但 … 身上沒有…`: the caregiver carries neither shears nor a surgical kit |
 | `[CWP 量測]` in the log file, every 600 s and before RESULT | The rows of the features add up to 功能; most of a slow frame's time is explained by its longest call, 編譯, 垃圾回收 or its number of calls | A slow frame with none of the four: the time is in code without a slot of its own |
+| The first small creatures of the evening, with an alien shell or a physicorium box aboard (`<PreciousRounds>`) | Once a round `[CWP] 彈藥：好彈留給 BOSS 和敵船，平常先裝普通彈；…` with what is kept. The gunners fire plain rounds (a good one only when a gun runs dry in the fight and it lies clearly nearer); about a minute into a calm stretch `[CWP 彈藥庫存] … 換成 …，好彈收回去`. When a boss or an enemy vessel comes: `… 值得用好彈` and the next load is a good one | `[CWP] 彈藥：… 把好彈 … 裝進了 …`: a way into the gun that nobody asks the rule about; the line names the bot and the round |
 
 Compare `frame_max` with older versions only where the self-check didn't run in play: up to and including 2.25.2 it was the self-check's frame.
 

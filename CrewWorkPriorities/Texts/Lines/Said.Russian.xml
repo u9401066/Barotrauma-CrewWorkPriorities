@@ -196,6 +196,9 @@
   <cwptext.a36ac8cd>этим занят кто-то другой</cwptext.a36ac8cd>
   <cwptext.ca27df7f>для нынешнего дела не подходит (шкаф или навык)</cwptext.ca27df7f>
   <cwptext.e2cad9ed>запас боеприпасов: сортировка, пополнение, изготовление</cwptext.e2cad9ed>
+  <!-- Combat/AmmoStock/AmmoStock.Precious.cs -->
+  <cwptext.6a5e8f9a>нет обычных на замену</cwptext.6a5e8f9a>
+  <cwptext.d90f6e66>боеприпасы: [0], обратно на обычные</cwptext.d90f6e66>
   <!-- Combat/AmmoStock/AmmoStock.Report.cs -->
   <cwptext.61185f4a>Мы в порту, не забудь купить боеприпасы: [0]</cwptext.61185f4a>
   <cwptext.d143b81c>[0]: в запасе только [1] ящ. (цель [2], [3])</cwptext.d143b81c>

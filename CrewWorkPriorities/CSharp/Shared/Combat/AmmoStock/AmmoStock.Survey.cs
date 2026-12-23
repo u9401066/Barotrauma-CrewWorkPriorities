@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
             foreach (var kind in kinds)
             {
                 kind.LoadedShare = kind.Loaded.Sum(b => Math.Min(b.ConditionPercentage, 100f)) / 100f;
-                kind.StoredShare = kind.Stored.Sum(b => Math.Min(b.ConditionPercentage, 100f)) / 100f;
+                kind.StoredShare = kind.Stored.Where(b => !PreciousRounds.Saved(kind.Loaders[0], b.Prefab)).Sum(b => Math.Min(b.ConditionPercentage, 100f)) / 100f;
                 kind.Partial = kind.Stored.Count(b => !b.IsFullCondition);
             }
             foreach (var item in seen.Keys.Where(i => i.Removed).ToList()) { seen.Remove(item); }

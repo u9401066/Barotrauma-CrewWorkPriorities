@@ -10,7 +10,8 @@ namespace CrewWorkPriorities
         private static string KindText(Kind k)
         {
             string partial = k.Partial > 1 ? $"，其中 {k.Partial} 箱沒滿" : "";
-            return $"{k.Name} 裝填 {k.LoadedShare:0.#}/{k.Slots}｜備用 {k.StoredShare:0.#} 箱（目標 {k.Target:0.#}{partial}）";
+            string good = k.Stored.Count(b => PreciousRounds.Saved(k.Loaders[0], b.Prefab)) is int n && n > 0 ? $"，另外留著好彈 {n} 箱" : "";
+            return $"{k.Name} 裝填 {k.LoadedShare:0.#}/{k.Slots}｜備用 {k.StoredShare:0.#} 箱（目標 {k.Target:0.#}{partial}）{good}";
         }
 
         /// <summary>The stock in the console when it changes (at most every <see cref="LedgerInterval"/> s).</summary>

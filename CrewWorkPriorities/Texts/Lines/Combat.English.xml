@@ -24,6 +24,8 @@
   <cwpline.combat.arm.dry>[name], your gun is empty. Getting you the [item] from the [where]!</cwpline.combat.arm.dry>
   <cwpline.combat.arm.fetch>Getting the [item] from the [where]!</cwpline.combat.arm.fetch>
   <cwpline.combat.arm.return>The [item] is back in the [where].</cwpline.combat.arm.return>
+  <!-- 2.26.0: the runner brings the precious rounds; [gun] the turret -->
+  <cwpline.combat.ammo.good>That one is worth it! I'm bringing the good rounds to [gun]!</cwpline.combat.ammo.good>
   <!-- 2.25.2: under fire, the way out ([sec] seconds the ship still has, [dir] one of the directions below) -->
   <cwpline.fight.losing>We won't last more than about [sec] seconds like this! Whoever has the helm, pull away, head [dir]! Keep the guns and the welding going; if we can't hold her, get ready to abandon ship!</cwpline.fight.losing>
   <cwpline.fight.losing.helm>We won't last more than about [sec] seconds like this! I'm taking the sub [dir] to get some distance. Keep the guns and the welding going; if we can't hold her, get ready to abandon ship!</cwpline.fight.losing.helm>

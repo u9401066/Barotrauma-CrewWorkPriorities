@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-775 keys: Feature 327, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
+777 keys: Feature 329, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -508,6 +508,8 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Gunnery switchcost>` | Value | 8 | 0–120 | now / 立即 | Turret change cost (s) | 換砲塔的成本（秒） |  |
 | `<Gunnery sectorhold>` | Value | 10 | 0–120 | now / 立即 | Sector hold (s) | 換區後維持幾秒 |  |
 | `<Gunnery second>` | Feature | true |  | now / 立即 | Second gunner | 第二砲手 | second 有敵蹤時派第二砲手 |
+| `<PreciousRounds enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 好彈留著（2.26.0）：外星材料做的、或貴很多的砲塔彈藥留給 BOSS 和敵船，平常先裝普通彈 |
+| `<PreciousRounds putback>` | Feature | true |  | now / 立即 | Put them back in calm | 平靜時換回來 | putback：平靜時把 bot 裝進砲裡的好彈換回普通彈。 |
 
 ## Logistics / 後勤
 

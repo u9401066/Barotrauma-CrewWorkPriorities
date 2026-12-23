@@ -283,6 +283,10 @@
   <cwp.setting.ammostock.scrapcrates>空のクレートを分解</cwp.setting.ammostock.scrapcrates>
   <cwp.setting.ammostock.scrapcrates.desc>床に残された空のクレートを分解に回します。</cwp.setting.ammostock.scrapcrates.desc>
   <cwp.setting.ammostock.priority>優先度</cwp.setting.ammostock.priority>
+  <cwp.setting.preciousrounds.enabled>有効</cwp.setting.preciousrounds.enabled>
+  <cwp.setting.preciousrounds.enabled.desc>異星の素材で作られた砲弾や、普通の弾の何倍もする砲弾を、ボスと敵艦のために取っておきます。それ以外は普通の弾から装填します。ほかに弾がなければ使い、プレイヤーが装填した弾はそのまま残します。オフ：バニラどおり、外に何がいても一番いい弾から装填します。</cwp.setting.preciousrounds.enabled.desc>
+  <cwp.setting.preciousrounds.putback>落ち着いたら戻す</cwp.setting.preciousrounds.putback>
+  <cwp.setting.preciousrounds.putback.desc>戦いが終わって落ち着いたら、クルーが装填した貴重な弾を普通の弾に入れ替え、棚に戻します。プレイヤーが装填した弾には触りません。</cwp.setting.preciousrounds.putback.desc>
   <cwp.setting.armory.enabled>有効</cwp.setting.armory.enabled>
   <cwp.setting.armory.enabled.desc>武器庫のオン・オフ。</cwp.setting.armory.enabled.desc>
   <cwp.setting.armory.mincombat>武器とみなす最低の戦闘値</cwp.setting.armory.mincombat>
@@ -1230,6 +1234,7 @@
   <cwp.section.partners>プレイヤーの相棒</cwp.section.partners>
   <cwp.section.passengers>乗客</cwp.section.passengers>
   <cwp.section.pockets>持ち物の収納</cwp.section.pockets>
+  <cwp.section.preciousrounds>いい弾を取っておく</cwp.section.preciousrounds>
   <cwp.section.reactorfuel>原子炉の燃料</cwp.section.reactorfuel>
   <cwp.section.readiness>出港準備</cwp.section.readiness>
   <cwp.section.recharge>充電と酸素の交換</cwp.section.recharge>

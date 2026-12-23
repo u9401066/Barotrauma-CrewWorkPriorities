@@ -44,6 +44,7 @@ namespace CrewWorkPriorities
             // 2.22.7 (K4): the keeper's own work as one shared job (AmmoStock.Keeper.cs), before the swaps' gate.
             PublishKeeper(now);
             if (!OnBoard || !ShipMode.Gate(ShipGate.Chores)) { return; }
+            PublishPutBack(); // 2.26.0 (AmmoStock.Precious.cs)
             float bonus = PostBattle.Points();
             foreach (var kind in kinds)
             {
@@ -173,7 +174,7 @@ namespace CrewWorkPriorities
             float bestDistance = float.PositiveInfinity;
             foreach (var box in kind.Stored)
             {
-                if (box.ConditionPercentage < FreshShare || !Fetchable(box, bot) || picked.ContainsValue(box)) { continue; }
+                if (box.ConditionPercentage < FreshShare || !Fetchable(box, bot) || picked.ContainsValue(box) || PreciousRounds.Kept(loader, box)) { continue; }
                 if (!(current == null ? loader.CanBeContained(box, slot) : loader.CanBeContained(box))) { continue; }
                 float distance = bot == null ? 0f : Distance(bot, box);
                 if (distance >= bestDistance && best != null) { continue; }

@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
         {
             foreach (var kind in kinds.OrderBy(k => k.LoadedShare / Math.Max(k.Slots, 1)))
             {
-                foreach (var target in kind.Loaded.Where(b => Combinable(b) && b.ConditionPercentage <= 100f - TopUpGap && !Cooling(b) && !Cooling(b.Container) && !Swapping(b.Container)).OrderBy(b => b.ConditionPercentage))
+                foreach (var target in kind.Loaded.Where(b => Combinable(b) && b.ConditionPercentage <= 100f - TopUpGap && !Cooling(b) && !Cooling(b.Container) && !Swapping(b.Container) && !PreciousRounds.Kept(b)).OrderBy(b => b.ConditionPercentage))
                 {
                     var source = kind.Stored.Where(b => b.Prefab == target.Prefab && !b.IsFullCondition && Free(b)).OrderBy(b => b.ConditionPercentage).FirstOrDefault();
                     if (source == null) { continue; }
@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
                         if (current != null && current.ConditionPercentage >= Gunnery.Settings.LowAmmo) { continue; }
                         int slot = i;
                         var fresh = kind.Stored
-                            .Where(b => b.ConditionPercentage >= FreshShare && Fetchable(b) && (current == null ? loader.CanBeContained(b, slot) : loader.CanBeContained(b)))
+                            .Where(b => b.ConditionPercentage >= FreshShare && Fetchable(b) && !PreciousRounds.Kept(loader, b) && (current == null ? loader.CanBeContained(b, slot) : loader.CanBeContained(b)))
                             .OrderByDescending(b => current != null && b.Prefab == current.Prefab)
                             .ThenByDescending(b => kind.Stored.Count(o => o.Prefab == b.Prefab))
                             .ThenByDescending(b => b.ConditionPercentage)
@@ -196,7 +196,7 @@ namespace CrewWorkPriorities
             missing = null;
             // The kinds of box this loader takes that can be made: the one we use most first, special ones (recipe needed) last.
             var prefabs = ItemPrefab.Prefabs
-                .Where(p => p.Tags.Contains(AmmoBoxTag) && kind.Takes(p) && p.FabricationRecipes.Count > 0)
+                .Where(p => p.Tags.Contains(AmmoBoxTag) && kind.Takes(p) && p.FabricationRecipes.Count > 0 && !PreciousRounds.Saved(kind.Loaders[0], p))
                 .OrderByDescending(p => kind.Stored.Count(b => b.Prefab == p) + kind.Loaded.Count(b => b.Prefab == p))
                 .ThenBy(p => p.FabricationRecipes.Values.Any(r => r.RequiresRecipe) ? 1 : 0)
                 .ToList();

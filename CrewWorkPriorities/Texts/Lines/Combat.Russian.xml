@@ -23,6 +23,8 @@
   <cwpline.combat.arm.dry>[name], у тебя кончились патроны. Несу: [item] ([where])!</cwpline.combat.arm.dry>
   <cwpline.combat.arm.fetch>Беру оружие: [item] ([where])!</cwpline.combat.arm.fetch>
   <cwpline.combat.arm.return>Оружие на месте: [item] ([where]).</cwpline.combat.arm.return>
+  <!-- 2.26.0: the runner brings the precious rounds; [gun] the turret -->
+  <cwpline.combat.ammo.good>Вот на это не жалко! Несу хорошие снаряды: [gun]!</cwpline.combat.ammo.good>
   <!-- 2.25.2: under fire, the way out ([sec] seconds the ship still has, [dir] one of the directions below) -->
   <cwpline.fight.losing>Так мы продержимся не дольше [sec] с! Кто у штурвала, уводите подлодку [dir]! Орудия и сварку не бросать; если не удержим, готовьтесь покинуть подлодку!</cwpline.fight.losing>
   <cwpline.fight.losing.helm>Так мы продержимся не дольше [sec] с! Увожу подлодку [dir], чтобы разорвать дистанцию. Орудия и сварку не бросать; если не удержим, готовьтесь покинуть подлодку!</cwpline.fight.losing.helm>
