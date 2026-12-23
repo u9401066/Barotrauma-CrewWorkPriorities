@@ -20,8 +20,8 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
    `sh .githooks/pre-commit --range <previous release tag>..HEAD` on a clean working tree ends with `failed=0` and
    `skipped=0` ([verification bylaw](../.github/bylaws/verification.md), Article 3). `tools/check-all.ps1` is run only
    after a game or LuaCs update, or when the owner asks; the [live tests](../docs/TESTING.md#live-tests) only when the
-   owner asks. The owner has played the version (`cwp_board check` about 60 s into a round, the `[CWP 回合]` lines at
-   its end).
+   owner asks. The owner has played the version (the `[CWP 回合]` lines at a round's end, the self-check's among
+   them: `[CWP 回合] 自檢：…`).
 2. Make the gallery cards again so their footer says this version
    (`powershell.exe -NoProfile -File tools\make-cards.ps1`, see [Gallery images](#gallery-images)) and commit them. If
    the features changed, redraw the preview into the repository:

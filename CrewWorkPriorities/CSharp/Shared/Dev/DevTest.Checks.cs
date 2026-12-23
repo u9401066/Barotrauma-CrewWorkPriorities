@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
         {
             // 2.22.6.1 (R1, selfcheck-7): the same failure (name and detail) twice in one live check counts and prints once
             // (a doubled hull id made one check fail twice and doubled lc_fail; the cause itself is 2.22.8's).
-            if (!ok && liveRun && !liveFailures.Add($"{name}|{detail}")) { return; }
+            if (!ok && live != null && !live.Seen.Add($"{name}|{detail}")) { return; }
             if (ok) { pass++; } else { fail++; }
             // 2.21.0: cwp_board check (DevTest.LiveCheck) prints only the failures.
             if (ok && liveRun) { return; }

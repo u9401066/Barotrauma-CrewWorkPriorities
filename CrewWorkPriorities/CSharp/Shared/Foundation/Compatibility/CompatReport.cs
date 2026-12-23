@@ -26,6 +26,10 @@ namespace CrewWorkPriorities
 
         private static readonly List<(MethodBase Method, string Module)> targets = new List<(MethodBase, string)>();
         private static bool reported;
+        /// <summary>2.26.0 (H3): what was patched when CWP began to be compiled ahead of the round (null: it isn't, or not yet).</summary>
+        private static HashSet<MethodBase> patchedThen;
+        /// <summary>.NET 8 puts a method of up to this many bytes of code into its callers (JitExtDefaultPolicyMaxIL), a longer one only when told to.</summary>
+        private const int Inlined = 128;
 
         /// <summary>2.22.0: the vanilla methods CWP patched, each with the first module that did (the binding self check reads Harmony's table for them).</summary>
         internal static IReadOnlyList<(MethodBase Method, string Module)> Targets => targets;
@@ -35,6 +39,12 @@ namespace CrewWorkPriorities
         {
             if (method != null && !targets.Any(t => t.Method == method)) { targets.Add((method, module)); }
         }
+
+        /// <summary>
+        /// 2.26.0 (H3): CWP is compiled from now on (<see cref="WarmUp"/>), small game methods inside the CWP methods that call them.
+        /// Those patched already are safe (Harmony marks them); one patched later is named (<see cref="PatchedLate"/>).
+        /// </summary>
+        internal static void NoteCompiling() => patchedThen = new HashSet<MethodBase>(Harmony.GetAllPatchedMethods());
 
         internal static void RoundStarted()
         {
@@ -111,8 +121,41 @@ namespace CrewWorkPriorities
                 sb.Append($"\n  同一個類別的其他方法（不同方法，通常不衝突）：");
                 foreach (var line in nearLines.Distinct().Take(20)) { sb.Append('\n').Append("  ").Append(line); }
             }
+            var late = PatchedLate(lua);
+            if (late.Count > 0)
+            {
+                sb.Append($"\n  CWP 開始預先編譯後才被改的小方法（CWP 編譯好的部分可能仍跑原本的版本；那個模組的效果沒作用在 bot 身上時，把 <RuntimeFixes warmup> 設成 false）：{string.Join("；", late)}");
+            }
             sb.Append($"\n  其他模組另外改了 {otherMethods} 個和 CWP 無關的原版方法；Lua 檔 {luaFiles} 個（{luaPackages} 個模組）都已讀過。");
             return sb.ToString();
+        }
+
+        /// <summary>2.26.0 (H3): the game methods small enough to be inside CWP's compiled code that another mod patched after it was made, with who did.</summary>
+        private static List<string> PatchedLate(Dictionary<string, HashSet<string>> lua)
+        {
+            var found = new List<string>();
+            if (patchedThen == null) { return found; }
+            foreach (var method in Harmony.GetAllPatchedMethods())
+            {
+                if (patchedThen.Contains(method) || !MayBeInlined(method)) { continue; }
+                var others = Others(method);
+                if (others.Count == 0) { continue; }
+                var who = lua.TryGetValue(Key(method), out var mods) ? mods.Select(m => $"{m}（Lua）") : others.Select(o => o.Owner).Distinct();
+                found.Add($"{Key(method)} ← {string.Join("、", who)}");
+            }
+            return found;
+        }
+
+        /// <summary>.NET may put this method into its callers' code (by its size and its own marks; it says no to some of them for other reasons).</summary>
+        private static bool MayBeInlined(MethodBase method)
+        {
+            try
+            {
+                var marks = method.GetMethodImplementationFlags();
+                if (marks.HasFlag(MethodImplAttributes.NoInlining)) { return false; }
+                return marks.HasFlag(MethodImplAttributes.AggressiveInlining) || method.GetMethodBody()?.GetILAsByteArray()?.Length <= Inlined;
+            }
+            catch (Exception) { return false; }
         }
 
         private static string Key(MethodBase method) => $"{method.DeclaringType?.Name}.{method.Name}";

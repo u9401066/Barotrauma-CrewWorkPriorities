@@ -453,6 +453,7 @@
   <cwplog.1dbcd0b9>[0]被打斷：[1] / [2]（[3]）→ 之後再搬</cwplog.1dbcd0b9>
   <cwplog.23214f9b>[0]沒完成：[1] / [2]（[3]；[4]）→ [5]</cwplog.23214f9b>
   <cwplog.42978de4>放在地上</cwplog.42978de4>
+  <cwplog.91c6e4ef>分區收納</cwplog.91c6e4ef>
   <cwplog.b6dbca94>騰位完成</cwplog.b6dbca94>
   <cwplog.c4f478e3>搬去待售櫃</cwplog.c4f478e3>
   <cwplog.c5b8cf69>集中完成</cwplog.c5b8cf69>
@@ -492,8 +493,6 @@
   <cwplog.0409e6e7>近 10 分鐘 [0] 行收納細節只記在日誌（cwp_log 打開物流看得到）</cwplog.0409e6e7>
   <cwplog.4bc1c30b>[0]（[1]）有空位了（可用空格 [2]/[3]）</cwplog.4bc1c30b>
   <cwplog.72238d01>[0]（[1]）滿了（[2]）→ [3]</cwplog.72238d01>
-  <!-- Logistics/Storage/Storage.cs -->
-  <cwplog.91c6e4ef>分區收納</cwplog.91c6e4ef>
   <!-- Logistics/Storage/Tidy.Fire.cs -->
   <cwplog.59198426>滅火中收起滅火器：[0] 的 [1]（[2]%）進了 [3] @ [4]，火還在燒</cwplog.59198426>
   <cwplog.9f1a21e3>順手整理</cwplog.9f1a21e3>

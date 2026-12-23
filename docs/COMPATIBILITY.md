@@ -64,7 +64,9 @@ flowchart LR
   (rendering, HUD, performance plugins) don't touch it.
 - **Every feature can be switched off** (`enabled="false"` in its section) if it clashes with another mod.
 - **Compatibility report.** At the first round start: `[CWP 相容] CWP 改了 87 個原版方法；…` lists other mods (C# and
-  Lua) that patch the same methods; `cwp_compat` shows it any time.
+  Lua) that patch the same methods; `cwp_compat` shows it any time. Since 2.26.0 it also names the small game methods
+  another mod changed after CWP began to be compiled ahead (「CWP 開始預先編譯後才被改的小方法」): CWP may not see that change;
+  `<RuntimeFixes warmup="false">` is the way back. A mod that patches while it loads is not affected.
 - **What a save keeps.** Item tags only: `cwphome:` (a kind's main cabinet), `cwpemptybin`, `cwpplayerplaced` and, since
   2.21.0, `cwporigin_station` / `cwporigin_sub` (station tanks still on the wrong side at undocking; `<Empties
   origintags="false">` writes none). Vanilla ignores unknown tags. The personality trait is read, never written; minds,

@@ -58,6 +58,8 @@ flowchart LR
 - **只在伺服器端執行。** 全部在模擬 bot 的那一端（伺服器或單人遊戲）；只在用戶端的模組（畫面、HUD、效能外掛）碰不到它。
 - **每個功能都能關**（該段 `enabled="false"`），跟別的模組打架時可以只關那一部分。
 - **相容性報告。** 第一回合開始時 `[CWP 相容] CWP 改了 87 個原版方法；…` 列出改到同一個方法的其他模組（C# 和 Lua），`cwp_compat` 隨時可看。
+  2.26.0 起也列出「CWP 開始預先編譯後才被改的小方法」：CWP 可能看不到那個改動，`<RuntimeFixes warmup="false">` 可以退回。
+  載入時就裝好補丁的模組不受影響。
 - **存檔裡留下什麼。** 只有物品標籤：`cwphome:`（每類的主櫃）、`cwpemptybin`、`cwpplayerplaced`，以及 2.21.0 起的 `cwporigin_station`／`cwporigin_sub`
   （離港時還放錯邊的哨站氧氣瓶；`<Empties origintags="false">` 就不寫）。原版會忽略不認得的標籤。性格特質只讀不寫；心智、租約、工作板每回合都從空的開始。
 

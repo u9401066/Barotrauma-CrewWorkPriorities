@@ -163,6 +163,8 @@
   <cwp.setting.runtimefixes.settingsmenu.desc>暂停菜单里的「CWP 设置」按钮；在服务器上也是所有加入者的设置窗口。下次启动游戏或服务器才生效；cwp_config 照样能用。</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>模组设置分页里的设置窗口</cwp.setting.runtimefixes.modsettings>
   <cwp.setting.runtimefixes.modsettings.desc>同一个窗口也放在游戏自己的「设置」里的「模组设置」分页（进入大厅或开始游戏后）。下次进大厅或开始游戏才生效。</cwp.setting.runtimefixes.modsettings.desc>
+  <cwp.setting.runtimefixes.warmup>开局前先准备好 CWP</cwp.setting.runtimefixes.warmup>
+  <cwp.setting.runtimefixes.warmup.desc>在大厅和关卡加载时，先在后台把 CWP 的程序编译好。关：玩的时候第一次用到才编译，会一顿一顿的。下次进大厅或开始游戏才生效。</cwp.setting.runtimefixes.warmup.desc>
   <cwp.setting.safetyfixes.modlist>模组清单比对</cwp.setting.safetyfixes.modlist>
   <cwp.setting.safetyfixes.modlist.desc>记下启用的模组；上次有、这次没有的用红字说。</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>存档里没载入的物品</cwp.setting.safetyfixes.unknownitems>
@@ -267,6 +269,7 @@
   <cwp.setting.board.smallcrew>小船人数</cwp.setting.board.smallcrew>
   <cwp.setting.board.strikes>连续出错几次本回合交给原版</cwp.setting.board.strikes>
   <cwp.setting.board.log>工作板记录</cwp.setting.board.log>
+  <cwp.setting.board.livecheck>自动自检的时间</cwp.setting.board.livecheck>
   <cwp.setting.ammostock.enabled>启用</cwp.setting.ammostock.enabled>
   <cwp.setting.ammostock.enabled.desc>弹药库存的总开关。</cwp.setting.ammostock.enabled.desc>
   <cwp.setting.ammostock.merge>合并残弹</cwp.setting.ammostock.merge>
@@ -1268,6 +1271,7 @@
   <cwp.choice.critical>只在危急时</cwp.choice.critical>
   <cwp.choice.downed>倒地的</cwp.choice.downed>
   <cwp.choice.emergency>紧急时</cwp.choice.emergency>
+  <cwp.choice.end>回合结束时</cwp.choice.end>
   <cwp.choice.full>完整</cwp.choice.full>
   <cwp.choice.line>带性格的回答</cwp.choice.line>
   <cwp.choice.never>从不</cwp.choice.never>
@@ -1285,6 +1289,8 @@
   <cwp.choice.sidearm>手枪</cwp.choice.sidearm>
   <cwp.choice.skill>照技能</cwp.choice.skill>
   <cwp.choice.spent>用完的</cwp.choice.spent>
+  <cwp.choice.spread>回合中，分散在各帧</cwp.choice.spread>
+  <cwp.choice.start>开局一分钟，一次跑完</cwp.choice.start>
   <cwp.choice.unconscious>昏迷的</cwp.choice.unconscious>
   <cwp.choice.vanilla>原版</cwp.choice.vanilla>
   <cwp.setting.purchase.mode>代为采购</cwp.setting.purchase.mode>

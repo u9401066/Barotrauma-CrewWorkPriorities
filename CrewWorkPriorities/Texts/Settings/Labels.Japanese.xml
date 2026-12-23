@@ -163,6 +163,8 @@
   <cwp.setting.runtimefixes.settingsmenu.desc>ポーズメニューの「CWP設定」ボタンと、サーバーでは参加者全員の設定ウィンドウ。次回のゲームまたはサーバーの起動時に有効。cwp_config は引き続き使えます。</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>MOD設定タブの設定ウィンドウ</cwp.setting.runtimefixes.modsettings>
   <cwp.setting.runtimefixes.modsettings.desc>同じウィンドウをゲーム本体の「設定」のMOD設定タブにも出します（ロビーかゲームに入ってから）。次にロビーに入るかゲームを始めたときに有効になります。</cwp.setting.runtimefixes.modsettings.desc>
+  <cwp.setting.runtimefixes.warmup>ラウンド前にCWPを準備</cwp.setting.runtimefixes.warmup>
+  <cwp.setting.runtimefixes.warmup.desc>ロビーにいる間やレベルの読み込み中に、CWPのコードを裏でコンパイルしておきます。オフ：プレイ中に初めて使う時にコンパイルするため、短い引っかかりが出ます。次にロビーに入るかゲームを始めた時に反映されます。</cwp.setting.runtimefixes.warmup.desc>
   <cwp.setting.safetyfixes.modlist>MODリストの確認</cwp.setting.safetyfixes.modlist>
   <cwp.setting.safetyfixes.modlist.desc>有効なMODを記録し、前回から見つからなくなったものを赤で知らせます。</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>見つからないMODのアイテム</cwp.setting.safetyfixes.unknownitems>
@@ -267,6 +269,7 @@
   <cwp.setting.board.smallcrew>少人数とみなす人数</cwp.setting.board.smallcrew>
   <cwp.setting.board.strikes>バニラに任せるまでのエラー回数（ラウンド内）</cwp.setting.board.strikes>
   <cwp.setting.board.log>ボードのログ</cwp.setting.board.log>
+  <cwp.setting.board.livecheck>自動セルフチェックの時期</cwp.setting.board.livecheck>
   <cwp.setting.ammostock.enabled>有効</cwp.setting.ammostock.enabled>
   <cwp.setting.ammostock.enabled.desc>弾薬の備蓄のオン・オフ。</cwp.setting.ammostock.enabled.desc>
   <cwp.setting.ammostock.merge>使いかけの箱をまとめる</cwp.setting.ammostock.merge>
@@ -1268,6 +1271,7 @@
   <cwp.choice.critical>危険時のみ</cwp.choice.critical>
   <cwp.choice.downed>倒れた人</cwp.choice.downed>
   <cwp.choice.emergency>緊急時</cwp.choice.emergency>
+  <cwp.choice.end>ラウンド終了時</cwp.choice.end>
   <cwp.choice.full>完全</cwp.choice.full>
   <cwp.choice.line>性格に合わせて</cwp.choice.line>
   <cwp.choice.never>しない</cwp.choice.never>
@@ -1285,6 +1289,8 @@
   <cwp.choice.sidearm>拳銃</cwp.choice.sidearm>
   <cwp.choice.skill>スキルに従う</cwp.choice.skill>
   <cwp.choice.spent>使い切った物</cwp.choice.spent>
+  <cwp.choice.spread>ラウンド中、フレームごとに少しずつ</cwp.choice.spread>
+  <cwp.choice.start>開始1分後に一度に</cwp.choice.start>
   <cwp.choice.unconscious>意識のない人</cwp.choice.unconscious>
   <cwp.choice.vanilla>バニラ</cwp.choice.vanilla>
   <cwp.setting.purchase.mode>不足品の購入</cwp.setting.purchase.mode>

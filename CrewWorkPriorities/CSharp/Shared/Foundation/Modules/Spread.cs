@@ -11,16 +11,16 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The spread jobs (2.22.4 §3.6): big scans (ItemScan, the departure check, the readiness list, the medical report, the
-    /// empties survey; 2.26.0 the storage's gathering look) as stepped enumerators, one MoveNext slice at a time, each with
-    /// its own ms budget per frame, run by the frame driver only in the headroom under the frame cap, in turn (the job that
+    /// empties survey; 2.26.0 the storage's gathering look and the self-check) as stepped enumerators, one MoveNext slice at a
+    /// time, each with its own ms budget per frame, run by the frame driver only in the headroom under the frame cap, in turn (the job that
     /// waited longest first). A job only reads the game: what it found is applied by its owner at its next safe point (a
     /// module beat, a phase), or not at all when the pass is dropped. One exception: the gathering look may choose a kind's
     /// main cabinet (a tag on it, as every put-away does), and that stays when the pass is dropped.
     /// </summary>
     internal static class Spread
     {
-        /// <summary>The most jobs at once (more is a programming error: the extra one is refused and said).</summary>
-        private const int Capacity = 8;
+        /// <summary>The most jobs at once (more is a programming error: the extra one is refused and said). 2.26.0: 12, before 8; seven names are in use.</summary>
+        private const int Capacity = 12;
         /// <summary>The freshness window when the owner names none (s): the item scan's.</summary>
         private const double DefaultFresh = 2.0;
         /// <summary>

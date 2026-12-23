@@ -15,8 +15,12 @@ namespace CrewWorkPriorities
     {
         /// <summary>Seconds between two ticks at least (a forced WorldState refresh doesn't tick the board twice).</summary>
         public const double TickGap = 0.9;
-        /// <summary>The live check runs once this many seconds into the round.</summary>
+        /// <summary>With &lt;Board livecheck="spread"&gt; or "start" the live check runs once this many seconds into the round.</summary>
         public const double LiveCheckAt = 60.0;
+        /// <summary>The spread check's job, its ms per frame, and the seconds it may take (59 groups; the dearest takes about 60 ms, in one frame).</summary>
+        private const string LiveCheckJob = "自檢";
+        private const float LiveCheckMs = 1f;
+        private const double LiveCheckFresh = 600.0;
         /// <summary>A tick over this many milliseconds counts against the budget (two in a row skip the sequencer once).</summary>
         public const double TickBudgetMs = 2.0;
         /// <summary>Perf slot of the whole tick.</summary>
@@ -26,7 +30,7 @@ namespace CrewWorkPriorities
         private static double nextTick;
         /// <summary>A tick is running (the re-entry guard).</summary>
         private static bool computing;
-        /// <summary>The round's live check was queued.</summary>
+        /// <summary>The round's live check during play was queued.</summary>
         private static bool liveChecked;
         /// <summary>The round's mode line was said.</summary>
         private static bool modeSaid;
@@ -149,7 +153,7 @@ namespace CrewWorkPriorities
             {
                 computing = false;
                 Perf.End(tickPerf ??= Perf.Of(PerfTick), started);
-                tickTicks += Perf.Begin() - started;
+                tickTicks += Perf.Now() - started;
                 if (!solvePending) { FinishTick(); }
             }
         }
@@ -185,7 +189,7 @@ namespace CrewWorkPriorities
             {
                 computing = false;
                 Perf.End(tickPerf ??= Perf.Of(PerfTick), started, call: false);
-                tickTicks += Perf.Begin() - started;
+                tickTicks += Perf.Now() - started;
                 FinishTick();
             }
         }
@@ -287,16 +291,17 @@ namespace CrewWorkPriorities
             foreach (var p in BoardInvariants.Check(Snapshot())) { Journal.Problem($"不變量：{p}"); }
         }
 
-        /// <summary>Step 9: the round's live check once, about a minute in (queued: it runs at a safe point and prints its line).</summary>
+        /// <summary>
+        /// Step 9: the round's live check during play, once, about a minute in, when &lt;Board livecheck&gt; asks for one (2.26.0: by
+        /// default it runs at the round's end only, Outcomes.RoundEnded: in one go it stopped the game for 0.26 to 1.4 s). "spread": a
+        /// group at a step beside the other spread jobs; "start", or no frame driver: queued, all at once at a safe point.
+        /// </summary>
         private static void ScheduleLiveCheck(double now)
         {
-            if (liveChecked || Submarine.MainSub == null || now - WorldState.RoundStart < LiveCheckAt) { return; }
+            if (liveChecked || Settings.LiveCheck == "end" || Submarine.MainSub == null || now - WorldState.RoundStart < LiveCheckAt) { return; }
             liveChecked = true;
-            Defer(null, () =>
-            {
-                string line = BoardConsole.CheckAutomatically();
-                Journal.Line(line, bad: line != null && !line.Contains("失敗 0"));
-            });
+            if (Settings.LiveCheck == "spread" && Spread.Active) { Spread.Add(LiveCheckJob, () => BoardConsole.CheckSteps(BoardConsole.SayCheck), LiveCheckMs, LiveCheckFresh); }
+            else { Defer(null, () => BoardConsole.SayCheck(BoardConsole.CheckAutomatically())); }
         }
 
         /// <summary>

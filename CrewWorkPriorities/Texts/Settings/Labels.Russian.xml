@@ -163,6 +163,8 @@
   <cwp.setting.runtimefixes.settingsmenu.desc>Кнопка «Настройки CWP» в меню паузы, а на сервере — окно настроек для всех, кто подключился. Подействует при следующем запуске игры или сервера; cwp_config продолжает работать.</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>Окно настроек на вкладке «Настройки модов»</cwp.setting.runtimefixes.modsettings>
   <cwp.setting.runtimefixes.modsettings.desc>То же окно в меню настроек самой игры, на вкладке настроек модов, когда вы в лобби или в игре. Вступает в силу при следующем входе в лобби или запуске игры.</cwp.setting.runtimefixes.modsettings.desc>
+  <cwp.setting.runtimefixes.warmup>Подготовить CWP до раунда</cwp.setting.runtimefixes.warmup>
+  <cwp.setting.runtimefixes.warmup.desc>Код CWP компилируется в фоне, пока вы в лобби или загружается уровень. Выкл.: каждая часть компилируется в игре при первом использовании, из-за чего бывают короткие рывки. Вступает в силу при следующем входе в лобби или запуске игры.</cwp.setting.runtimefixes.warmup.desc>
   <cwp.setting.safetyfixes.modlist>Проверка списка модов</cwp.setting.safetyfixes.modlist>
   <cwp.setting.safetyfixes.modlist.desc>Включенные моды записываются; о том, которого с прошлого раза не хватает, говорится красным.</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>Предметы из отсутствующих модов</cwp.setting.safetyfixes.unknownitems>
@@ -267,6 +269,7 @@
   <cwp.setting.board.smallcrew>Размер малой команды</cwp.setting.board.smallcrew>
   <cwp.setting.board.strikes>Ошибок до передачи ванильной игре (в этом раунде)</cwp.setting.board.strikes>
   <cwp.setting.board.log>Журнал доски</cwp.setting.board.log>
+  <cwp.setting.board.livecheck>Автоматическая самопроверка</cwp.setting.board.livecheck>
   <cwp.setting.ammostock.enabled>Включено</cwp.setting.ammostock.enabled>
   <cwp.setting.ammostock.enabled.desc>Включает и выключает запас боеприпасов.</cwp.setting.ammostock.enabled.desc>
   <cwp.setting.ammostock.merge>Объединять неполные ящики</cwp.setting.ammostock.merge>
@@ -1268,6 +1271,7 @@
   <cwp.choice.critical>Только в критических случаях</cwp.choice.critical>
   <cwp.choice.downed>Упавшие</cwp.choice.downed>
   <cwp.choice.emergency>Чрезвычайная ситуация</cwp.choice.emergency>
+  <cwp.choice.end>В конце раунда</cwp.choice.end>
   <cwp.choice.full>Полностью</cwp.choice.full>
   <cwp.choice.line>С характером</cwp.choice.line>
   <cwp.choice.never>Никогда</cwp.choice.never>
@@ -1285,6 +1289,8 @@
   <cwp.choice.sidearm>Пистолет</cwp.choice.sidearm>
   <cwp.choice.skill>По навыку</cwp.choice.skill>
   <cwp.choice.spent>Отработанные</cwp.choice.spent>
+  <cwp.choice.spread>Во время раунда, понемногу за кадр</cwp.choice.spread>
+  <cwp.choice.start>Через минуту, всё сразу</cwp.choice.start>
   <cwp.choice.unconscious>Без сознания</cwp.choice.unconscious>
   <cwp.choice.vanilla>Ванильный</cwp.choice.vanilla>
   <cwp.setting.purchase.mode>Покупать недостающее</cwp.setting.purchase.mode>

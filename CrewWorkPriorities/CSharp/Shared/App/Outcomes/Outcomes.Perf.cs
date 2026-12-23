@@ -12,8 +12,8 @@ namespace CrewWorkPriorities
         private const string DepartPerf = "出航安全檢查";
 
         /// <summary>
-        /// The round line of the frame driver ("" before Perf's warm-up ended): "最慢畫格 X 毫秒、超過 8 毫秒 N 格（the first
-        /// three named）；工作板 平均 a / 最慢 b 毫秒；出航檢查 最慢 c；相位最慢「P」d；退回舊路 L；過期 S", then the phases over
+        /// The round line of the frame driver ("" before Perf's warm-up ended): "最慢畫格 X 毫秒、超過 8 毫秒 N 格（the three slowest,
+        /// each with why）；工作板 平均 a / 最慢 b 毫秒；出航檢查 最慢 c；相位最慢「P」d；退回舊路 L；過期 S", then the phases over
         /// budget and deferred, the patch clock, and the slicer when off (A17). Prefixed 「效能：」 by the report.
         /// </summary>
         internal static string FrameReport()
@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
             if (!Perf.Warm) { return ""; }
             var sb = new StringBuilder();
             sb.Append($"最慢畫格 {Perf.FrameMark.WorstMs:0.0} 毫秒、超過 8 毫秒 {Perf.FrameMark.Slow} 格");
-            if (Perf.FrameMark.SlowFrames.Count > 0) { sb.Append($"（{string.Join("、", Perf.FrameMark.SlowFrames)}）"); }
+            if (Perf.FrameMark.Round.Slowest.Count > 0) { sb.Append($"（{string.Join("、", Perf.FrameMark.Round.Slowest)}）"); }
             sb.Append($"；工作板 平均 {Perf.FrameMark.BoardAvgMs:0.00} / 最慢 {Perf.FrameMark.BoardMaxMs:0.00} 毫秒");
             sb.Append($"；出航檢查 最慢 {Perf.MaxMs(DepartPerf):0.0} 毫秒");
             var (phase, phaseMs) = Phases.Slowest();
@@ -43,7 +43,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The ASCII fields of the [CWP RESULT] line, each with a leading space: frame_max (ms), frame_slow (frames over 8 ms),
         /// phase_max (the slowest phase's run, ms), lazy (lazy chain runs), board_avg and board_max (phase 5 + phase 6 of one
-        /// cycle, or the lazy tick, ms), depart_max (the Departure check's longest call or slice, ms). After Perf's warm-up.
+        /// cycle, or the lazy tick, ms), depart_max (the Departure check's longest call or slice, ms). After Perf's warm-up. 2.26.0: then
+        /// what the table counts (Perf.CostFields).
         /// </summary>
         internal static string FrameResultFields()
         {
@@ -51,7 +52,7 @@ namespace CrewWorkPriorities
             return string.Format(CultureInfo.InvariantCulture,
                 " frame_max={0:0.0} frame_slow={1} phase_max={2:0.0} lazy={3} board_avg={4:0.00} board_max={5:0.00} depart_max={6:0.0}",
                 Perf.FrameMark.WorstMs, Perf.FrameMark.Slow, phaseMs, FrameDriver.LazyRuns, Perf.FrameMark.BoardAvgMs,
-                Perf.FrameMark.BoardMaxMs, Perf.MaxMs(DepartPerf));
+                Perf.FrameMark.BoardMaxMs, Perf.MaxMs(DepartPerf)) + Perf.CostFields();
         }
     }
 }

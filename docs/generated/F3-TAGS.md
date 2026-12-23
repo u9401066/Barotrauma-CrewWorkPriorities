@@ -3,7 +3,7 @@
 
 Every `[CWP <tag>]` CWP prints, by the log area `cwp_log <area> key|detail|off` and `<Logging detail>` open (`Foundation/Diagnostics/LogAreas.cs`). **Key** tags print by default; the others are detail lines of their area (every line also goes to the log file). The lines follow the player's language, the tags stay as they are. 每個 `[CWP 標籤]` 屬於哪一區、預設是否顯示、在哪些檔案印出；內容跟著玩家的語言，標籤不變。
 
-143 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
+144 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
 
 Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報告`, `效能`, `自檢`, `手術`, `留船`, `潛水裝`, `駕駛`, `出港`, `庫存`.
 
@@ -193,11 +193,12 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | --- | --- | --- | --- |
 | `[CWP 事件]` | events |  | `App/Incidents/Incidents.cs` |
 | `[CWP 回合]` | round | key | `App/Outcomes/Outcomes.Round.cs`, `App/RoundClose.cs`, `Crew/Speech/Speech.Events.cs`, `DamageControl/Assessment/DamageControl.Starved.cs` and 5 more |
-| `[CWP 效能]` | performance | key | `Dev/DevTest.PerfSmoke.cs`, `Foundation/Diagnostics/Perf.Window.cs`, `Foundation/Diagnostics/Perf.cs`, `Foundation/Modules/FrameDriver.cs` and 1 more |
+| `[CWP 效能]` | performance | key | `Dev/DevTest.PerfSmoke.cs`, `Foundation/Diagnostics/Perf.Table.cs`, `Foundation/Diagnostics/Perf.Window.cs`, `Foundation/Modules/FrameDriver.cs` and 1 more |
 | `[CWP 測試]` | test |  | `Dev/DevTest.OpsSmoke.cs`, `Dev/DevTest.cs` |
 | `[CWP 稽核]` | audit |  | `App/Outcomes/Outcomes.Actuator.cs`, `Foundation/Diagnostics/Audit.Record.cs`, `Foundation/Diagnostics/Audit.cs` |
 | `[CWP 紀錄]` | records |  | `Foundation/Diagnostics/LogFile.cs` |
 | `[CWP 自檢]` | self-check | key | `Board/Journal/BoardConsole.cs`, `Dev/DevTest.LiveCheck.cs`, `Logistics/Departure/Departure.Machine.cs`, `Logistics/Departure/Departure.Missing.cs` and 2 more |
 | `[CWP 追蹤]` | tracking |  | `App/Reports/Reports.Trace.cs` |
+| `[CWP 量測]` |  |  | `Foundation/Diagnostics/Perf.Table.cs` |
 
 `[CWP RESULT]` is the round's last line (pure ASCII, Report area, key). Fields `tools/digest.py` reads besides exc/inv: `board_vanilla`, `surgery_leases`, `surgery_none`, `keepaboard_cut`, `helm_none`, `retired_keys`, `suit_held`, `recalls`, `recall_back`, `recall_missing`, `recall_left`, `recall_unknown`, `timers_peak`, `why_none`, `invariant_fail`, `dock_scoped`.

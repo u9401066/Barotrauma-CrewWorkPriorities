@@ -3,6 +3,7 @@
 // says so). The dump: BoardConsole.Dump.cs.
 using Barotrauma;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,7 +14,7 @@ namespace CrewWorkPriorities
     /// cwp_board: the board as text. No argument: the open tasks, the leases, the backlog line. "who": one line per crew
     /// member. "why &lt;name | key&gt;": that bot's reasons, or a task's (2.22.2: the cost model's terms, BoardConsole.Why.cs). "log [n]": the journal. "on|off|shadow [kind]": the switches at run time.
     /// "legacy" (2.22.9 D1): retired, it says so (switching a feature off is vanilla now). "check": the read-only live checks of 2.21 on
-    /// this round (also run once about 60 s into each round). "minds …" and "trait …": handed to the minds (Minds.Command).
+    /// this round (also run by itself at the round's end; 2.26.0: during play only with &lt;Board livecheck&gt;). "minds …" and "trait …": handed to the minds (Minds.Command).
     /// "dump": the snapshot as JSON next to the console logs. "record on|off" (2.22.2): the solve recorder.
     /// </summary>
     internal static partial class BoardConsole
@@ -24,16 +25,36 @@ namespace CrewWorkPriorities
         /// </summary>
         public static Func<string> Check = () => "[CWP 自檢] 這個版本還沒有工作板的自檢";
 
-        /// <summary>The check running now is the automatic one about 60 s into the round (not typed): it lists nothing, only failures and the summary.</summary>
+        /// <summary>
+        /// 2.26.0: the same checks a group at a step, for a spread job (&lt;Board livecheck="spread"&gt;); the last step hands the summary
+        /// line on. Connected like <see cref="Check"/>.
+        /// </summary>
+        public static Func<Action<string>, IEnumerator> CheckSteps = done => Array.Empty<object>().GetEnumerator();
+
+        /// <summary>The check running now runs by itself (not typed): it lists nothing, only failures and the summary.</summary>
         public static bool Automatic { get; private set; }
 
-        /// <summary>The automatic run of <see cref="Check"/> (WorkBoard's tick, once a round).</summary>
+        /// <summary>The whole of <see cref="Check"/> run by itself (the round's end; WorkBoard's tick with livecheck="start").</summary>
         public static string CheckAutomatically()
         {
+            string line = null;
+            RunAutomatically(() => line = Check());
+            return line;
+        }
+
+        /// <summary>Runs <paramref name="check"/> (a whole check, or one step) as one that wasn't typed.</summary>
+        internal static void RunAutomatically(Action check)
+        {
             Automatic = true;
-            try { return Check(); }
+            try { check(); }
             finally { Automatic = false; }
         }
+
+        /// <summary>This summary line of a check says that something failed.</summary>
+        internal static bool Failed(string line) => line != null && !line.Contains("失敗 0");
+
+        /// <summary>The summary line of a check that ran by itself, red when something failed.</summary>
+        internal static void SayCheck(string line) => Journal.Line(line, bad: Failed(line));
 
         /// <summary>The console's tag.</summary>
         private const string Tag = "[CWP 工作板] ";

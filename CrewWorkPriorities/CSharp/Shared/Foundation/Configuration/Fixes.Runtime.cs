@@ -32,6 +32,12 @@ namespace CrewWorkPriorities
         /// <summary>slicedms (2.22.4 K1): ms per frame for each spread job.</summary>
         public static readonly Number SlicedMs = AddNumber("RuntimeFixes", "slicedms", 1f, 0.25f, 4f);
         /// <summary>
+        /// warmup (2.26.0 H3): CWP's methods are compiled in the background from the first frame after the load on (WarmUp), where CWP
+        /// decides: the server, or single player. Read then. Off: each compiles when it first runs, on the game's thread, in the round
+        /// (the way back when another mod patches a small game method later than that, <see cref="CompatReport"/>).
+        /// </summary>
+        public static readonly Switch Precompile = Add("RuntimeFixes", "warmup", true, "預先編譯");
+        /// <summary>
         /// settingsmenu (2.22.3 C0, SPEC §6; K1): the "CWP 設定" button in the pause menu on this machine (read per machine at
         /// launch, the server too since the 2.22.3 review: it answers reason=disabled when its own was off at launch).
         /// </summary>

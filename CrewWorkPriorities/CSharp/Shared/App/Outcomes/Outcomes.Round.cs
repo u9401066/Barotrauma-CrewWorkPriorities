@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
             endSaid = true;
             SayStart(force: true);
             var lines = new List<string>();
-            string live = Part("自檢", () => hurry ? "自檢：伺服器正在關，沒有跑" : Submarine.MainSub == null ? "自檢：沒有潛艇，沒有跑" : "自檢：" + StripTag(BoardConsole.CheckAutomatically()));
+            string live = Part("自檢", () => hurry ? "自檢：伺服器正在關，沒有跑" : Submarine.MainSub == null ? "自檢：沒有潛艇，沒有跑" : "自檢：" + StripTag(LastCheck()));
             double seconds = GameClock.Now - startedAt;
             lines.Add(Part("結束", () => $"結束：CWP {Version()}｜船 {Submarine.MainSub?.Info?.Name ?? "沒有"}｜長 {(int)(seconds / 60)} 分 {(int)(seconds % 60)} 秒｜bot {bots.Count}、玩家 {players.Count}"));
             lines.Add(live);
@@ -79,7 +79,20 @@ namespace CrewWorkPriorities
             foreach (var (what, make) in OpsRoundLines) { lines.Add(Part(what, () => StripTag(make()))); }
             foreach (var line in lines.Where(l => !string.IsNullOrEmpty(l))) { Print($"[CWP 回合] {line}"); }
             if (Part("相容", Compat.SkipLine) is { Length: > 0 } skips) { Print(skips); }
+            // 2.26.0: the last table; into the log file, so a round cut off later still has it (under a millisecond, also in a hurry).
+            Perf.SayTable();
             Print(Part("RESULT", ResultLine));
+        }
+
+        /// <summary>
+        /// The live check of the round's end. 2.26.0 (H2): when something failed its own red [CWP 自檢] line says so too, before the report
+        /// (which has one colour): until 2.25.2 the check at second 60 did, and by default there is none any more.
+        /// </summary>
+        private static string LastCheck()
+        {
+            string line = BoardConsole.CheckAutomatically();
+            if (BoardConsole.Failed(line)) { BoardConsole.SayCheck(line); }
+            return line;
         }
 
         /// <summary>One part of the report; an exception becomes the part's line and ModLog's count.</summary>

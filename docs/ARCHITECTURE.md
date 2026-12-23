@@ -146,8 +146,9 @@ LuaCs think (once per server tick, 2.22.4) → FrameDriver.Frame: one phase per 
  5 工作板：名冊  WorkBoard.ComputeRoster (steps 1-5 below), BotStates.Tick (L3, stricter only)
  6 工作板：求解  WorkBoard.ComputeSolve (steps 6-9), Actuator.Watch
  7 結果監看      Outcomes.Slice: crew, clocks, losses and close combat every second, one other monitor in rotation (deferrable)
- spread jobs     the item walk, the empties survey, the departure check, the medical look, the storage's gathering look (2.26.0): a
-                 step at a time, never past the frame cap (the medical look one affliction a step since 2.22.6: A28 closed)
+ spread jobs     the item walk, the empties survey, the departure check, the medical look, the storage's gathering look (2.26.0), the
+                 self-check with <Board livecheck="spread"> (2.26.0, a part a step): a step at a time, never past the frame cap
+                 (the medical look one affliction a step since 2.22.6: A28 closed)
 Slicer off (or the driver not running): the 2.22.3 lazy chain, WorldState.Refresh (once a second, on the first request)
  → Refreshed: DamageControl, SealGuard, FireFighting, Dispatch, DomainHost.Tick, IncidentBook.Tick, ShipMode.Tick, then
  WorkBoard.Compute (with BotStates.Tick), then Outcomes.Tick. Inside WorkBoard.Compute either way:
@@ -159,7 +160,7 @@ Slicer off (or the driver not running): the 2.22.3 lazy chain, WorldState.Refres
  6 clearing              board-solved kinds: bids (walk, value, clock, the mind's term) → ClearingHouse.Solve → grants
  7 sequencer             crews of ≤ 6 bots: each bot's next three tasks; late or unstaffed work → [CWP 人手], radio line
  8 invariants            BoardInvariants.Check, a problem line once per text per round
- 9 live check            once a round, about 60 s in: cwp_board check
+ 9 live check            only with <Board livecheck="spread"> or "start" (2.26.0), about 60 s in: cwp_board check
 ```
 
 - **The order matters.** What comes first gets the bot first, so `ModuleList.cs` is the only place that decides it.
@@ -254,7 +255,27 @@ reported too. Saving the file reloads it within a few seconds, and `Config.Loade
 3. **Missing vanilla methods** switch off only their own patch, and `cwp_status` reports it.
 
 **Performance.** `Perf` times every hook and the busiest patches. `cwp_perf` shows the cost per second and the longest
-single run.
+single run. Since 2.26.0 every timed call also keeps what of it was compiling (a method's first run) and waiting for the
+garbage collector, and what it allocated (`Perf.Cost`); the part named with a longest call is the innermost one that holds at
+least half of it; and a slow frame says why: how many calls it had, the longest one, compiling, collecting. A clock that is no
+call of a slot is `Perf.Now()`, never `Perf.Begin()`. The log file gets it all as a table, `[CWP 量測]`
+([how to read it](TESTING.md#the-performance-table-2260)).
+
+**Compiled before the round (2.26.0, `<RuntimeFixes warmup>`).** LuaCs loads mods collectible, and .NET compiles such code
+fully the first time each method runs, on the game's thread, every time the mod is loaded: about 26,000 methods. `WarmUp`
+(`Foundation/Modules`, an ordinary object the plugin holds) compiles them in the background instead: started in the first frame
+after the load, on the server or for a single-player session (a multiplayer client decides nothing), two threads below
+normal priority, the largest methods first, the test harness last. It runs none of them and no static constructor. It goes on
+while the round loads and runs, since what it leaves over falls on the game's thread; `Dispose` stops it before anything else.
+`Perf.Compiled` tells the table how far it is.
+
+**Why not in `OnLoadCompleted`:** .NET puts small game methods (up to 128 bytes of code) into the CWP method that calls them,
+about 1,000 different ones, and compiles a mod's method only once. Harmony marks a method it has patched, so that one stays a call;
+a patch made after the compiling is never seen by CWP's code. LuaCs runs the Lua mods' scripts, which patch the game, after every
+C# mod's `OnLoadCompleted`, in the same call; the first frame comes after both. A patch another mod makes later still (at
+`roundStart`, in a timer) can be bypassed: without the compiling ahead it would only have to come before the CWP method's first
+run. The compatibility report names such methods (`CompatReport.PatchedLate`: at the first round's start, and `cwp_compat`), and
+`warmup="false"` is the way back. So nothing may start the compiling earlier.
 
 ## The work board (2.21.0)
 
@@ -1050,7 +1071,7 @@ stationpatient, armoryammo; D-10.2), and 48 stay to 2.23 with their reasons in `
 ### The invariants and their checks
 
 Each invariant has a check that can fail (Constitution Art. 15). Static checks run in the pre-commit hook when the staged
-files select them; the runtime self-checks print only on failure (`cwp_board check`, and once about 60 s into a round).
+files select them; the runtime self-checks print only on failure (`cwp_board check`, and by itself at the round's end).
 
 | # | Invariant | Static check | Self-check |
 | --- | --- | --- | --- |
@@ -1622,7 +1643,7 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `WorldState.Refreshed` (after the dispatch) | `DomainHost.Tick` | The ship's domains and the ledger, from this second's clocks, before the board (2.22.0) |
 | `WorldState.Refreshed` (last) | `WorkBoard.Compute` | The board's tick runs on the fresh situation, after the dispatch (2.21.0) |
 | `DomainHost.Use` | `DomainList.Create` (`App/Domains`) | The board's layer runs the 14 domains without naming a feature (2.22.0) |
-| `Board`'s delegates (`KindSpec` per kind, `BoardConsole.Check`, `Minds.Boss`, `Journal.Describe`) | `App/BoardKinds.cs` | The board never names a feature: each kind's spec (need, cost, presence, grant/park/end), the live checks, the boss for the minds, the names of CWP trips in the journal (the legacy round was deleted in 2.22.9) |
+| `Board`'s delegates (`KindSpec` per kind, `BoardConsole.Check`, `BoardConsole.CheckSteps` (2.26.0), `Minds.Boss`, `Journal.Describe`) | `App/BoardKinds.cs` | The board never names a feature: each kind's spec (need, cost, presence, grant/park/end), the live checks, the boss for the minds, the names of CWP trips in the journal (the legacy round was deleted in 2.22.9) |
 | `Roster.KeptAtPost` (default: nobody is kept) | `Gunnery.KeptAtPost` in `App/RosterClaims.cs` | A gunner whose gun reaches the attacker isn't called to other work of the ship under fire (2.25.2) |
 | `Roster` claims and refusals (`RosterClaims.Connect`, `Roster.TetherRefused`) | `App/RosterClaims.cs` | What the features claim (fire team, duties, escort, reflexes) for the roster's free test; the warden's "我在顧反應爐，走不開。" (`ReactorFuel.SayFar`) |
 | `HomeScope.Tethered` | `Roster.TetherReason` | A tethered bot (the warden) refuses ordinary station work |
@@ -1646,6 +1667,8 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `BoardJobs.Sources` (2.22.8 additions) | `Teamwork.HelpJobs` (with `Escort.PublishSorties`), `PowerFeed.Batteries` | The help jobs and battery charging are board jobs (2.22.8) |
 | `BoardJobs.Suspended` (2.23.0) | `StationDefence.Suspends` | The board's chores stop while our station is under attack or being cleared; power, doors, ammunition and care go on |
 | `BoardJobs.Sources` (2.23.0 addition) | `StationDefence.Publish` | The walks aboard and the carries out of a station the crew can't hold |
+
+| `Perf.Compiled` (2.26.0; default: nothing compiles ahead) | `WarmUp.Progress`, by the plugin | The performance table and `warm=` say how much of CWP was compiled before the round |
 
 Add one only if moving the shared part down doesn't make sense. A fact usually belongs in `Crew`, and a decision in the
 feature that makes it. That's how `ShipFacts` was split off from `DamageControl`, and `MedicDuty` from `WorldState`.

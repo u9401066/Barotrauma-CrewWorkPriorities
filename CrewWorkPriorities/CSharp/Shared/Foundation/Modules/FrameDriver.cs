@@ -144,7 +144,7 @@ namespace CrewWorkPriorities
             try { run(); }
             catch (System.Exception e) { ModLog.Error($"相位「{Phases.Name(phase)}」", e); }
             finally { Perf.End(Phases.Slot(phase), begin); }
-            double ms = (Perf.Begin() - begin) * msPerTick;
+            double ms = (Perf.Now() - begin) * msPerTick;
             bool warm = Perf.Warm;
             Phases.Ran(phase, ms, now, warm);
             Perf.FrameMark.Note(Phases.Name(phase));

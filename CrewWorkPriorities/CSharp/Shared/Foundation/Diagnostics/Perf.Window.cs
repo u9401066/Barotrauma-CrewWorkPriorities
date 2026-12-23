@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The window's line when it had too much (a share of at least <see cref="HighShare"/> % or 5 calls over 8 ms), else
         /// null: "[CWP 效能] 最近 600 秒：CWP 用掉伺服器 1.2% 的時間（最多的是「…」）；單次最長 47.1 毫秒（「…」，最慢的子項「…」
-        /// 40.2 毫秒），超過 8 毫秒的有 20 次。cwp_perf 看各功能".
+        /// 40.2 毫秒，編譯佔 20.1 毫秒），超過 8 毫秒的有 20 次。cwp_perf 看各功能".
         /// </summary>
         private static string WindowLine(double now)
         {
@@ -41,6 +41,9 @@ namespace CrewWorkPriorities
             var most = top.OrderByDescending(s => s.Ticks - s.WindowTicks0).First();
             var worst = top.Where(s => !s.Diagnostic).OrderByDescending(s => s.WindowMax).First();
             string part = worst.WindowPart != null ? $"，最慢的子項「{worst.WindowPart.Name}」 {worst.WindowPartTicks * msPerTick:0.0} 毫秒" : "";
+            // 2.26.0: and its cause, when a millisecond or more of it was no work of the feature's.
+            if (worst.WindowCost.JitMs >= 1.0) { part += $"，編譯佔 {worst.WindowCost.JitMs:0.0} 毫秒"; }
+            if (worst.WindowCost.PauseMs >= 1.0) { part += $"，垃圾回收佔 {worst.WindowCost.PauseMs:0.0} 毫秒"; }
             return $"[CWP 效能] 最近 {seconds:0} 秒：CWP 用掉伺服器 {share:0.0}% 的時間（最多的是「{most.Name}」）；單次最長 {worst.WindowMax * msPerTick:0.0} 毫秒（「{worst.Name}」{part}），" +
                 $"超過 {SlowMs:0} 毫秒的有 {slow} 次。cwp_perf 看各功能";
         }
@@ -55,6 +58,7 @@ namespace CrewWorkPriorities
                 slot.WindowSlow0 = slot.Slow;
                 slot.WindowMax = slot.WindowPartTicks = 0;
                 slot.WindowPart = null;
+                slot.WindowCost = default;
             }
         }
 
@@ -73,8 +77,8 @@ namespace CrewWorkPriorities
         private const double TargetShare = 1.5;
 
         /// <summary>
-        /// The round report's perf line (2.22.2, SPEC §3.1 split): "效能：正式 平均每秒 X 毫秒（Y%）、自檢 Z 毫秒｜單次最長 A 毫秒
-        /// （「slot」，最慢的子項…，開局後第 t 秒）｜超過 8 毫秒 N 次｜每秒世界：情勢 最慢 B 毫秒、連鎖 最慢 C 毫秒（預算 2）、超預算 D 次｜
+        /// The round report's perf line (2.22.2, SPEC §3.1 split; 2.26.0: the trace and the incident log by name, they hid in 自檢):
+        /// "效能：正式 平均每秒 X 毫秒（Y%）、自檢 Z、工作追蹤 T、事件紀錄 I 毫秒｜單次最長 A 毫秒（「slot」，最慢的子項…，開局後第 t 秒）｜超過 8 毫秒 N 次｜每秒世界：情勢 最慢 B 毫秒、連鎖 最慢 C 毫秒（預算 2）、超預算 D 次｜
         /// 目標 &lt;1.5%：達成/未達"; "還在暖機" for a round shorter than the warm-up. The slicer's phases and lazy count are 2.22.4.
         /// </summary>
         internal static string RoundLine()
@@ -83,7 +87,7 @@ namespace CrewWorkPriorities
             double now = GameClock.Now;
             var worst = slots.Values.Where(s => !s.Detail && !s.Diagnostic && s.Calls > 0).OrderByDescending(s => s.MaxTicks).FirstOrDefault();
             double share = Share(now);
-            var sb = new StringBuilder($"效能：正式 平均每秒 {share * 10.0:0.00} 毫秒（{share:0.00}%）、自檢 {DiagnosticShare(now) * 10.0:0.00} 毫秒｜");
+            var sb = new StringBuilder($"效能：正式 平均每秒 {share * 10.0:0.00} 毫秒（{share:0.00}%）、{DiagnosticWords(now)} 毫秒｜");
             if (worst == null) { sb.Append("沒有計時的呼叫"); }
             else
             {
