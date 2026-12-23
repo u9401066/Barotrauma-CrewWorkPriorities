@@ -1,6 +1,6 @@
 # Progress
 
-> 中文摘要：CWP 的進度表：已完成的版本（每版一行，最新發布的是 2.25.2）、進行中的 2.26.0（一個引擎、好幾組船員，加上 2.25.2 頭兩局的修正；全部合併了，等範圍檢查、發布和第一局）、之後的 2.27.0（改進優化版）和 2.28.0（敵船船員和 PvP）。
+> 中文摘要：CWP 的進度表：已完成的版本（每版一行，最新發布的是 2.25.2）、進行中的 2.26.0（一個引擎、好幾組船員，加上 2.25.2 頭兩局的修正；全部合併，最後審查也做完了，等範圍檢查、發布和第一局）、之後的 2.27.0（改進優化版）和 2.28.0（敵船船員和 PvP）。
 
 Updated on every important operation, first of all the Memory Bank files (order: progress > activeContext > decisionLog).
 The full notes per version are in [CHANGELOG](../CHANGELOG.md); the plan is in [ROADMAP](../ROADMAP.md).
@@ -185,8 +185,13 @@ shipped; the owner tests in play.
   - [x] Picture stories for the Workshop page and the README (`tools/make-scenes.py`); merged.
   - [x] Release documents, second time (`w2260-docs2`): the changelog with the repairs, 2.22.9 to 2.23.0.1 moved to `docs/history/`, change note, README,
     ROADMAP, TESTING's fifteen rows, design page, memory bank. Read again by a second reader against the code and the logs of 12-22 and 12-23.
-  - [ ] The last repairs of the code; the range gate from `v2.25.2`; push, tag, GitHub Release, install with the game closed; the owner's first
-    evening (two rounds).
+  - [x] The final review of everything together: 19 findings, all true of the code, and two more from a last look; 21 commits on `dev-2.26`
+    (5032dde4..024faf18), mostly where one package got in another's way. Three were in 2.25.2 too: the mission's cargo taken as a recipe
+    part, a batch begun at a fabricator somebody has open, a gunner who says he comes before the board gave him the watch. They are not in the 53,
+    which are what the two rounds showed.
+  - [x] The documents corrected after it; the counts against the generated files (101 patches on 98 methods, 127 modules on a server, 32 of them
+    with a round step, 777 settings).
+  - [ ] Release: the range gate from `v2.25.2`; push, tag, GitHub Release, install with the game closed; the owner's first evening (two rounds).
 
 - [x] **2.25.2: one release for everything since 2.23.0** (`dev-2.25`; G50-G54). Static checks before the release.
   - [x] Fixes of the 12-22 session (N1-N3): waypoints of sites joined, our sub's bad stretches remembered, idle crew spread; miners deliver

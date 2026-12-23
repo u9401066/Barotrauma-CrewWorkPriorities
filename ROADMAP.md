@@ -4,8 +4,8 @@ What comes after 2.26.0, in order, and what each step changes for the crew. What
 [CHANGELOG](CHANGELOG.md); the reasoning behind the 2.22 line is the [2.22 design](docs/design/2.22-DESIGN.zh-TW.md)
 (Traditional Chinese). [繁體中文](ROADMAP.zh-TW.md)
 
-**Status (2026-12-24):** 2.26.0 is built: the same crew on an inside that several crews can share, less work for the server, and the repairs of
-what the first two rounds of 2.25.2 showed. It has **not been played yet**. 2.25.2 was played on 12-23, 9 minutes at sea with fights and 23
+**Status (2026-12-24):** 2.26.0 is built and has had its final review: an inside that several crews can share, less work for the server, good turret
+rounds kept for the big targets, and the repairs of what the first two rounds of 2.25.2 showed. It has **not been played yet**. 2.25.2 was played on 12-23, 9 minutes at sea with fights and 23
 docked: no death, no exception, and 3.6 to 3.8 % of the server's time with ten bots, where the goal is under 1.5 %. Next is a played evening of
 2.26.0, two rounds in a row above all, then 2.27.0. Version numbers below are plans, not promises: an item moves when a review or a played round
 says it is not ready, and the move is written here.
@@ -103,7 +103,8 @@ the same code can later work for a second one ([the 2.26 design](docs/design/2.2
 
 **The repairs.** 53 items from the logs and the save of the two rounds, built in packages, each read again by a second reader: board and ship (14), guns
 and fight (16), medicine (6), stores (10), broken bones and old dressings (2), help at the fabricator (5). Asked for by the owner beside them: the
-good turret rounds are kept for bosses and enemy vessels.
+good turret rounds are kept for bosses and enemy vessels. A final review of everything together then repaired where the packages got in each
+other's way (21 commits), and a few older faults: a bot could, for one, take the parts for your recipe out of a mission's crate.
 
 Beside it: an offline crew simulator for trying other values of the board's numbers (its first answer: the shipped ones stay), a meter for how the
 crew talks, and picture stories that show what the crew does.
@@ -165,6 +166,8 @@ Planned for 2.27.0 until 2026-12-23, when the owner asked for the improved editi
   whether the first round stutters less, what CWP costs per second now, whether a second round of the same evening is as normal as the first.
 - **Answers that wait for the owner:** may the crew refill or recycle empty things a player put away; may it ask its questions at any friendly
   outpost; should somebody stand at the inner door when an outer hatch has a hole.
+- **The mission's cargo at an outpost of our own team** (for 2.27.0): the game doesn't mark it there, so the search for fuel rods, weapons,
+  extinguishers and tanks, and the sweeping of the floor, can still take it. Recipes and restocking no longer do.
 - **Three values kept over a round "for now"** (`tools/crews/rounds.txt`): how long noses stay quiet after a smoke, at which cabinet
   gathering goes on, whether the worn devices were already named in this port. New each round would be cleaner, and a change of behaviour.
 - **The client's own static fields** (about 65: the settings window, the language choice): not converted, and no second crew needs them.

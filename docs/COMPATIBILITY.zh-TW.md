@@ -19,7 +19,7 @@ LuaCs 在遊戲啟動時用它自帶的遊戲參考編譯 CWP。遊戲或 LuaCs 
 ```mermaid
 flowchart LR
     subgraph V["Barotrauma（原版）"]
-        VM["97 個遊戲方法"]
+        VM["98 個遊戲方法"]
         VC["物品、病症、<br/>指令、潛艇"]
     end
     subgraph C["CWP（伺服器或單人遊戲）"]

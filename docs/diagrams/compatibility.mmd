@@ -9,8 +9,8 @@
 %%   Medical/Knowledge/MedicalKnowledge.Table.cs (a Pack is read only when Config.AnyEnabled(mod))
 %%   Foundation/Compatibility/ContentFixes*.cs, CompatReport.cs (Harmony patch info + Lua Hook.Patch scan), Compat.Skips.cs
 %%   (SkipPolicy Expected / Guard / Observe, Seen(__runOriginal)), Bindings.cs ([CWP 相容] 綁定 N/N)
-%%   Foundation/Items/ItemCatalog.cs, Weapons.cs; tools/patchlist.txt (2.25.2: 99 server patches on 97 methods, 72 with a
-%%   postfix, 27 prefix, finalizer or transpiler only); tools/lint_cwp.py R26 (no mod identifier outside Integrations/)
+%%   Foundation/Items/ItemCatalog.cs, Weapons.cs; tools/patchlist.txt (2.26.0: 101 server patches on 98 methods, 73 with a
+%%   postfix, 28 prefix, finalizer or transpiler only); tools/lint_cwp.py R26 (no mod identifier outside Integrations/)
 %% No colours (theme only).
 flowchart TB
     %% Column 1: other mods' content, read by what it does
@@ -43,7 +43,7 @@ flowchart TB
     FACTS --> FEAT
 
     %% Column 3: patches on the same vanilla methods
-    CP["CWP: 99 Harmony<br/>patches on 97 methods,<br/>72 with a postfix<br/>tools/patchlist.txt"]
+    CP["CWP: 101 Harmony<br/>patches on 98 methods,<br/>73 with a postfix<br/>tools/patchlist.txt"]
     OP["Other mods' patches<br/>C# Harmony,<br/>Lua Hook.Patch<br/>其他模組的補丁"]
     VM["Vanilla methods<br/>原版方法"]
     BIND["Binding check at load<br/>[CWP 相容] 綁定 N/N:<br/>a missing target turns<br/>off only its part"]

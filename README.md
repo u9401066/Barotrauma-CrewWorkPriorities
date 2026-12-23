@@ -148,7 +148,7 @@ switch, with its default and note, is in the [settings reference](docs/generated
 
 - **What the bots do:** leaks are sealed from the most important rooms outward, from inside where the welder reaches and else from
   outside. A sub that is too heavy and sinking gets its ballast breaches sealed too. In the quiet part of a fight one bot
-  welds the hole in a ballast tank or airlock, when nothing is near it and there is a way back out (2.26.0).
+  welds the hole in a ballast tank or airlock, when nothing is near it or on its way to the hull and there is a way back out (2.26.0).
   A bot without a suit leaves a room before it turns deadly. The doors of a flooding compartment close once nobody
   unprotected is left inside, and never on a player. One decision per door weighs flood, fire, pressure, reopening,
   patrol, rescue and battle, and a door a player moved is left alone. While an enemy shoots, vital rooms come first and welding
@@ -223,8 +223,9 @@ switch, with its default and note, is in the [settings reference](docs/generated
   mend it, and splits its hands between guns and leaks. The aim is that a gun that reaches the attacker stays manned and fed,
   unless leaving it is what saves the ship. If the ship would go first, you hear which way to pull away.
 - **Good rounds are kept (2.26.0):** turret rounds made of alien material (physicorium and the like) or many times the price of a
-  plain one wait for bosses and enemy vessels; small creatures get plain ones. A gun about to run dry takes whatever is nearest,
-  and what you load stays in. Which ones count is read from recipe and price, mods' rounds included.
+  plain one wait for bosses and enemy vessels; small creatures get plain ones. With no plain round left on the shelves, a good one
+  fills an empty slot in calm, and in a fight is brought once the gun is less than half full; a gun about to run dry takes the nearest.
+  What you load stays in (rounds loaded before 2.26.0 come out once). Which ones count is read from recipe and price, mods' rounds included.
 - **You at a gun (2.25.2):** you hear what that gun can hit, where and how far, and when ammunition is coming.
 - **Weapons by tier (2.25.2):** in peace the crew wears pistols; rifles, shotguns and submachine guns wait loaded in the armory and
   are fetched when enemies board, the station is attacked, someone goes outside with you, a hostile craft closes in or you order a
@@ -257,7 +258,8 @@ switch, with its default and note, is in the [settings reference](docs/generated
   to say yourself what it is for. Bots clear the floor, recharge tanks and batteries, and recycle empties and spent rods; six or
   more empties with the same way out go in one crate. At sea 6 of every material are left for you and for repairs. In a fight
   nobody tidies up, and what you have just put down stays where it is for 20 seconds (2.26.0). When the lockers are full, sellable
-  surplus goes to a sale pile you name with `cwp_storage sale`; you are asked in port, and the mission's cargo is never touched.
+  surplus goes to a sale pile you name with `cwp_storage sale`; you are asked in port. The mission's cargo is not sold, nor used as
+  material (2.26.0).
 - **In F3:** `[CWP 庫存]`, `[CWP 收納]`, `[CWP 回收]`, and the round line 庫存.
 - **Off:** `<StockFixes ledger>`, `<Storage enabled>`, `<Refuel enabled>`, `<Recharge enabled>`, `<Empties enabled>`,
   `<StockFixes bulkhaul>` (the crates), `<StockFixes assign>` (your cabinets), `<FloorSweep vanillawaits>` (the game's own tidying).
@@ -272,6 +274,7 @@ switch, with its default and note, is in the [settings reference](docs/generated
   never take what you hold, have open, or just put down or made.
 - **You at a fabricator:** pick a recipe, and a free bot brings the missing parts and puts them into the machine. When what is aboard can't
   complete it, nobody runs: you hear what is missing and whether the store here sells it (2.26.0; in 2.25.2 no delivery arrived).
+  While you have the machine open, nobody makes anything else in it, unless a life hangs on it.
 - **The station as a home (2.23.0):** `!status` lists what the ship and the station need and who does it: the crew now,
   queued, or you. The crew says whether the station's power is enough and what to add, cleans rooms before pests nest in
   their vents, burns nests out, and idle residents help with hauling and cleaning. When the station is attacked, chores stop

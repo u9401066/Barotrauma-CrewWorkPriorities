@@ -1,6 +1,6 @@
 # Active Context
 
-> 中文摘要：目前的焦點：2.26.0（裡面換成好幾組船員都能用的架構，加上 2.25.2 頭兩局找到的 53 項修正和「好彈留著」）全部合併在 dev-2.26，等最後的修正、文件、範圍檢查、發布，和作者的第一個晚上；還沒有人玩過。之後是 2.27.0（說話、船上生活、醫療、其他模組、換對的彈藥、速度、瘦身）。
+> 中文摘要：目前的焦點：2.26.0（裡面換成好幾組船員都能用的架構，加上 2.25.2 頭兩局找到的 53 項修正和「好彈留著」）全部合併在 dev-2.26，最後審查（21 個提交）和文件都做完了，等範圍檢查、發布，和作者的第一個晚上；還沒有人玩過。之後是 2.27.0（說話、船上生活、醫療、其他模組、換對的彈藥、速度、瘦身）。
 
 ## Current focus
 
@@ -12,6 +12,7 @@
   - The repairs, merged as packages: A board and ship (14), B guns and fight (16), C medicine (6), D stores (10), E broken bones and old
     dressings (2), G help at the fabricator (5); beside them the good turret rounds (`<PreciousRounds>`). Each package was read again against the
     logs and the decompiled game. Decisions G62 to G67.
+  - The final review of everything together is done: 19 findings and two more, fixed in 21 commits (5032dde4..024faf18). Release is next.
 - **State of play after 12-23.** Two rounds of 2.25.2 (one player with ten bots, about 77 mods, Neurotrauma): 9 min at sea with
   crawlers and a boarder, 23 min docked. Nobody died or went down, no exception, the audit clean. 36.4 and 38.1 ms per second (3.6 and 3.8 %; the goal is
   under 1.5 %). Worst: eleven recipes picked, no part delivered; 38 of 72 of the game's own tidying runs in a fight; one crew member with broken
@@ -33,6 +34,10 @@
 - [ ] Built against the word of the notes, on purpose: a player's own old bandage is cut too, and he is told (`Rounds.Dressings`, one line to change).
 - [ ] Known, for 2.27.0: foam grenades hardly ever thrown since 2.22.8, no outside weld in calm since 2.22.9, three settings of the outpost's restock
   without effect.
+- [ ] Guesses of the final review that only play can judge: nobody into a ballast tank with a creature 25 s from the hull, out at 12 s; good rounds
+  brought below half a load; the board's self-check at 1 and 4 ms; no medicine for the stock while anybody has the fabricator open.
+- [ ] For 2.27.0: at an outpost of our own team fuel rods, weapons, extinguishers, tanks and the floor sweep may still take the mission's cargo
+  (they ask `Illegitimate`, not `HomeScope.NotOurs`).
 - [ ] Three values kept over a round "for now" (`rounds.txt`: `smokeQuietUntil`, `gatherCursor`, `devicesSaid`).
 - [ ] Never played: a downed player carried to a bed, the help for a player at a gun or a patient, an enemy submarine's fire, several players at once,
   single player, a dedicated server, a recall at an
@@ -40,14 +45,11 @@
 
 ## Branches
 
-- `dev-2.26` (5032dde4): everything of 2.26.0 merged. Last repairs to the code are made there.
-- `w2260-docs2` (from it): changelog and history, README, ROADMAP, TESTING, COMPATIBILITY's patch count, design page, Workshop texts, memory bank.
+- `dev-2.26`: everything of 2.26.0, with the final review (024faf18) and the documents (4d43f19c, corrected after it).
 - `main` / `release-X`: released versions; tags `vX` from `v2.22.6`, the newest is `v2.25.2`.
 
 ## Next action
 
-- Merge `w2260-docs2`; in ARCHITECTURE the patch and module counts (101 patches on 98 methods, 127 modules on a server) and the link to the design page.
-- After the last merge: `inspect.ps1 update`, `docs`, `texts`; the counts in README, changelog and TESTING once more against the generated files.
 - The range gate from `v2.25.2`, push, tag `v2.26.0`, GitHub Release, install with the game closed. The owner uploads
   (`workshop/README.md`, "What to upload for 2.26.0").
 - The owner's first evening, two rounds in a row; read the log against TESTING.

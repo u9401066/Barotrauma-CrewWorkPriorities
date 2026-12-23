@@ -7,7 +7,7 @@ Your crew
 - Go down, and bots carry you to a bed when there is time and the way is safe.
 - When you treat someone, sit at a gun or steer, bots bring what you lack, tell you what matters and ask you for help. They never assign you.
 - Pistols in peace; rifles and heavier weapons wait in the armory until they are needed.
-- The good turret rounds (physicorium and the like) are kept for bosses and enemy vessels.
+- The good turret rounds (physicorium and the like) are kept for bosses and enemy vessels, as long as plain ones are aboard.
 - With Neurotrauma: broken ribs, neck and skull are operated on in port. Old bandages and casts come off, they slow people down.
 - Pick a recipe at the fabricator: a bot brings the missing parts and puts them in, or tells you what can't be had.
 - In a fight nobody tidies up, and what you put down stays there for a while.
@@ -37,7 +37,7 @@ Everything: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/
 - 你倒下時，來得及、路上也安全，bot 就把你搬到病床。
 - 你在治療、坐砲位、開船時，bot 會拿你缺的東西來、告訴你要緊的事、請你幫忙，但不會指派你。
 - 平時帶手槍；步槍和更重的武器留在軍械庫，需要時才去拿。
-- 好的砲塔彈藥（剛素彈這類）留給 BOSS 和敵船，打小怪先裝普通彈。
+- 好的砲塔彈藥（剛素彈這類）留給 BOSS 和敵船；船上還有普通彈時，打小怪先裝普通彈。
 - 有 Neurotrauma 時：肋骨、頸椎、顱骨斷了，靠港時開刀治好；會讓人走得慢的舊繃帶和石膏也會拆掉。
 - 在加工台選好配方，bot 會把缺的材料拿來放進去；湊不齊就直接說還差什麼。
 - 戰鬥時沒人收東西，你剛放下的也先不碰。

@@ -11,8 +11,8 @@ use it is in the generated [module index](MODULES.md); how to change things is i
 - It only acts where the bots are simulated: on the server, or in single player (`Config.IsAuthority`).
 - Its clock is `GameClock.Now` (`Foundation/Modules`, 2.25.1), which stands still while a single-player game is paused; the
   frame hook does nothing then but write the log file. On a server nothing pauses.
-- It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (99 patches on 97
-  methods on a server in 2.26.0; 90 on 88 in 2.22.6.1; 89 on 87 in 2.22.6: the medical same-method merges; 98 in 2.22.2; 124 on 94 before) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
+- It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (101 patches on 98
+  methods on a server in 2.26.0, 102 on 99 in the game client; 99 on 97 in 2.25.2; 90 on 88 in 2.22.6.1; 89 on 87 in 2.22.6: the medical same-method merges; 98 in 2.22.2; 124 on 94 before) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
   game content.
 - Everything is a **feature** that registers itself: its patches, its hook, what it does when a round starts and its
   settings. Features are isolated: one failing doesn't stop the others.
@@ -46,7 +46,7 @@ flowchart TB
     L3 -->|"may use"| L2
     L2 -->|"may use"| L1
     L6 -.->|"Wiring.Connect fills the delegates<br/>a lower layer declares"| L3
-    L5 -->|"Harmony patches on 97 methods<br/>(installed by Modules.PatchAll)"| G1
+    L5 -->|"Harmony patches on 98 methods<br/>(installed by Modules.PatchAll)"| G1
     G1 -->|"SortObjectives prefix"| L6
     G2 -->|"FrameDriver.Frame: one phase a tick"| L2
     L4 -->|"WorkBoard.Apply: create, bind,<br/>remove objectives"| G1
@@ -171,7 +171,7 @@ Slicer off (or the driver not running): the 2.22.3 lazy chain, WorldState.Refres
   (`Update()` with its own timer). Those that take the bot as a parameter work on that bot.
 - **The situation** (`WorldState`) is refreshed once a second. With the slicer on (2.22.4, the default) the frame driver
   runs it as phase 1 and the rest of the old chain as phases 2-7, one per server tick, in the same order (decide, then
-  apply, is unchanged); a phase over its budget three seconds running prints 「相位…超過預算」 (I8). With the slicer off it
+  apply, is unchanged); a phase over its budget three seconds running writes 「相位…超過預算」 (I8; a detail line since 2.26.0). With the slicer off it
   is the 2.22.3 chain: refreshed on the first request, then `Refreshed` runs damage control, the seal guard, the fire
   teams, the dispatch, the domains and incidents, and last the work board's tick.
 - **Decide, then apply.** `WorldState.Refresh` is also reached from inside vanilla's loops (a target filter asks for the
@@ -241,7 +241,7 @@ sequenceDiagram
   to survive (`CarryLedger.entries`).
 - **No round has to end for one to start.** A crash back to the lobby, a save loaded in the middle of a round and a new
   campaign all come through the same start, which asks nothing of the old round.
-- **The three steps of a module** are for the few things a new object can't do, and most modules have none of them (31 of 126 have
+- **The three steps of a module** are for the few things a new object can't do, and most modules have none of them (32 of 127 have
   one on a server). `Release` works on the old state: it takes back what that state put outside itself. `Reset` starts over what is
   there once for every crew. `Begin` works on the new state. When LuaCs unloads the mod, `Release` and `Reset` run once more.
 - **An old object talks to nobody.** What outlives the round (a static field, a `SessionState`, an object that vanilla keeps)
@@ -251,7 +251,8 @@ sequenceDiagram
   ask a crew's state, its own included: that is still the last round's then.
 
 Which one a new field needs: [CONTRIBUTING](../CONTRIBUTING.md#where-do-i-put-a-new-field-2260). What the tool proves and
-how it is run: [the crews tool](../tools/README.md#the-crews-tool-crews-2260).
+how it is run: [the crews tool](../tools/README.md#the-crews-tool-crews-2260). Why it was done this way, how it was checked and what a
+second crew still needs: [2.26-CREWS](design/2.26-CREWS.md).
 
 ## Main ideas
 
@@ -588,7 +589,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
 - **Layered exact solve** (`ClearingHouse.Layers`): Life, then Ship, then Rest, one Hungarian assignment per layer on
   what the layers above left; tenure and the churn cap keep stability except for emergencies, and tenure doesn't keep a bot
-  at a board chore from a gun (2.26.0, `LeaseRules.TenureHolds`: `Admit` and the matrix ask the same rule).
+  at a board chore from a gun, nor from the watch with something known out there (2.26.0, `LeaseRules.TenureHolds`: `Admit` and the matrix ask the same rule).
 - **Inputs.** `PathCache` runs vanilla's `PathFinder` with one representative bot per class, its node penalties
   included (CWP's avoid rules join through `GetNodePenalty`; the stay-inside barrier is skipped while querying);
   `HullChart.Seconds` turns a route into seconds at walking or running speed. `HazardMap` gives the per-hull risk terms
@@ -1054,6 +1055,9 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   lain there for less than `settle`, what a player had in hand since then, and what another bot or the sweep's run is putting away. Asked
   in vanilla's target filter, and every 2 s of the attempts under way, because the loop keeps a target it knows (R166). An order to
   clean up, and what a player marked for the deconstructor, go by none of it.
+- **The mission's cargo is nobody's material** (`HomeScope.NotOurs`: vanilla's `Illegitimate`, or its tag, because an outpost of our own team
+  makes the game call nothing illegitimate). Recipes, restocking, the supply rule, the stock counts and the turrets' ammunition ask it. Others,
+  among them fuel rods, weapons, extinguishers, tanks and the floor sweep, still ask `Illegitimate` alone (planned for 2.27.0).
 - **A garment kept for a crewmate stays where it is** (`Outfit.Claimed`): gathering, the floor sweep and vanilla's tidying leave alone
   what somebody is about to put on. A fighter hands nothing over that costs it more than twice the margin, nor what would be kept for
   itself once it is off (`Outfit.Yield.cs`).

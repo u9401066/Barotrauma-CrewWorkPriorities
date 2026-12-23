@@ -20,27 +20,27 @@ before the first round.
 **Wounded and medicine** (bones and bandages: with Neurotrauma)
 
 - Broken ribs or a broken neck under a bandage are no longer "nothing wrong": the medic says it only holds for now, what has to follow and what is missing.
-- New: docked and in calm, broken ribs, neck and skull are operated on, one bot at a time. No bot is called for it at sea; what saves a life is still done anywhere. About your own you are only told, about once a round: walk to the bed when you want it done.
-- New: old bandages and the casts of healed limbs come off on the ward round, yours too. They slowed people for good: 10 % per bandage, 20 % for a cast on a leg.
+- New: docked and in calm, broken ribs, neck and skull are operated on, one bot at a time. No bot is called for it at sea; what saves a life is still done anywhere. About your own you are only told, about once a round and only when you need nothing more urgent: walk to the bed when you want it done. When nobody aboard can operate, you hear that the clinic in port doesn't treat it and that somebody with medical skill has to be hired. When the round ends during such an operation, the wound is closed first.
+- New: old bandages and the casts of healed limbs come off on the ward round, yours too, and you are told. They slowed people for good: 10 % per bandage, 20 % for a cast on a leg.
 - Wounds that only need time no longer raise "life in danger, nothing usable". You hear about yours when they matter, and again when they get clearly worse.
-- The rescue brief comes only when somebody has to be brought in, says how many of each thing are aboard and names only blood that fits. On an escort the medic says who travels with you.
+- The rescue brief comes only when somebody has to be brought in, says how many of each thing are aboard and names only blood that fits. On an escort the medic says which passengers travel with you.
 - The ward round sees the hurt first, then those a mission needs alive, and goes on when a threat is only in sight.
 
 **Guns and fights**
 
-- New: the good turret rounds (physicorium and other alien material, and very expensive ones) are kept for bosses and enemy vessels. A gun about to run dry still takes whatever is nearest: killing comes before saving.
+- New: the good turret rounds (physicorium and other alien material, and very expensive ones) are kept for bosses and enemy vessels. With no plain round left on the shelves, a good one fills an empty slot in calm, and in a fight is brought once the gun is less than half full. A gun about to run dry takes whatever is nearest: killing comes before saving. When a boss or an enemy vessel is worth them, the runner tells you at your gun that he is bringing them.
 - A gunner goes to the gun at once when something comes in, and finishes tidying later.
 - A gun that reaches the enemy no longer stands empty while another gunner sits at one with no target. "I'm on my way" is said only when the seat is really his.
 - "Our guns can't hit it" is called only for an attacker somebody sees, and only when it lasts. The crew stays ready for 20 s after the last new hole.
 - One sighting is one call, and battle stations no longer names something 267 m away.
 - New: an armed passenger holds his fire while one of us is in the way. A hit on you by a passenger counts as friendly fire.
-- No more rifles handed out after the last boarder is dead, no rifle swapped for a nearly empty pistol, no two guards after the same gun.
+- No more rifles handed out after the last boarder is dead (unless an enemy vessel lies alongside or is closing in), no rifle swapped for a nearly empty pistol, no two guards after the same gun.
 - When what threatened you outside is dead, your cover is called off and says so. "I'm with you" now means that the bot really is out there.
 - The radio no longer calls for the rescue of a passenger who isn't hurt, or passes a gunshot on as an explosion.
 
 **Breaches and the ship**
 
-- New: in the quiet part of a fight one bot welds the holes in ballast tanks and airlocks, when nothing hostile was near for 10 s, others are free and there is a way back out.
+- New: in the quiet part of a fight one bot welds the holes in ballast tanks and airlocks, when nothing hostile was near for 10 s, others are free and there is a way back out. Nobody goes in when a creature the crew knows of can be at the hull within 25 s, and the welder comes out at 12 s.
 - "No power, nobody sent" and "nobody can repair this" come only when it is so, no longer in the first second.
 - Every ten minutes in calm somebody really walks the ship and looks for worn devices. Until now that round was usually over as soon as it began.
 
@@ -49,7 +49,8 @@ before the first round.
 - In a fight nobody tidies up, and what you have just put down stays there for 20 s. Whoever has a job does the job first.
 - A place in a cabinet is promised only once, so nobody arrives at a full one. A diving suit keeps its place in the locker for ten minutes while somebody wears it.
 - "The lockers are full" counts only room that takes ordinary things, and never the mission's own cargo. "Sell or scrap?" is asked in port only.
-- A new box of turret ammunition waits in the fabricator until there is a place for it; a gun that needs one gets it straight from there.
+- A new box of turret ammunition waits in the fabricator until there is a place for it; a gun that needs one gets it straight from there. When something else has to be made in that machine, it is taken out first.
+- The mission's cargo is no recipe part, restock or crew material any more. Until now a bot that fetched materials for you could take them out of a mission's crate. At your own station a few jobs still can ([which](ROADMAP.md#left-for-later-by-2260)).
 - A guard no longer gives away the best uniform, and diving suits lying about count as aboard.
 - Medicine with no room in the medbay goes into a cabinet the medic can open, not into the weapon safe.
 
@@ -59,10 +60,13 @@ before the first round.
 - When what is aboard can't complete your recipe, nobody runs for half of it. You hear what is missing, and whether the store here sells it. `!need` still brings what there is.
 - Any kind of empty ammunition box is found, what lies in the linked cabinet counts as there, and a second `!need` doesn't bring a second set.
 - For a locked cabinet somebody goes who can open it. If nobody can, you hear where the things are locked up.
+- Nobody makes ammunition or medicine for the stock, or recycles anything, at a fabricator you have open, nor with the parts just brought to you. Only what a life hangs on goes ahead.
+- Parts the crew brought you and you left in the machine don't block it: after about two minutes they are materials like any other.
 
 **Talk and F3**
 
 - Three untrue lines are gone: "I can't get through" while carrying the thing there, "I'll get the batteries" after you moved on, "I know this device better" about a repair just being finished.
+- When you are using the only fabricator, the crew no longer says that it can't make turret ammunition or lacks the blueprint.
 - Small talk that was waiting for its turn isn't said once a fight has started.
 - In F3 orange and red are only for what you should look at. The round report no longer calls a breach the crew left for later "nobody took care of it".
 
@@ -80,7 +84,7 @@ All on as shipped, in the settings window (ESC). Off is what 2.25.2 did.
 | Tab | Name in the window | Key | What it decides |
 | --- | --- | --- | --- |
 | Combat | Keep the good rounds: Enabled | `<PreciousRounds enabled>` | Off: vanilla, the best round first, whatever is outside |
-| Combat | Keep the good rounds: Put them back in calm | `<PreciousRounds putback>` | Good rounds the crew loaded go back to the shelf after a calm minute; yours stay |
+| Combat | Keep the good rounds: Put them back in calm | `<PreciousRounds putback>` | In calm (a minute after a boss or an enemy vessel has gone) good rounds the crew loaded go back to the shelf; without a plain one aboard or a place on a shelf they stay in the gun. Yours always stay |
 | Combat | Passengers watch their line of fire too | `<CloseCombat guests>` | Armed passengers |
 | Damage control | Weld ballast holes in the quiet part of a fight | `<SealGuard calmballast>` | Off: they wait until the fight is over |
 | Medical | Operations that can wait | `<Surgery elective>` | Broken ribs, neck, skull, in port |
@@ -115,8 +119,8 @@ All on as shipped, in the settings window (ESC). Off is what 2.25.2 did.
 
 ### What was not tested
 
-- **Nothing of 2.26.0 has run in a game.** Each repair was read by a second reader against the log of the two rounds and the decompiled game. The
-  seconds, metres and prices behind the new rules are estimates.
+- **Nothing of 2.26.0 has run in a game.** Each repair was read by a second reader against the log of the two rounds and the decompiled game, and at
+  the end all of them together: where they got in each other's way is fixed too. The seconds, metres and prices behind the new rules are estimates.
 - That the crew's new memory works like the old was checked outside the game: 15,271 of 15,280 compiled methods were identical right after the
   move and the other nine were read; a new round kept none of 3,014 values filled with nonsense but those meant to outlive it.
 - **Speed.** Measured in play: 2.25.2 took 3.6 % of the server's time in the first round (at sea, with fights) and 3.8 % in the second (docked, while other

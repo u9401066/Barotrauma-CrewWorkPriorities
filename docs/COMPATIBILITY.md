@@ -20,7 +20,7 @@ CWP stops loading the console shows `Package Error: Crew Work Priorities: Compil
 ```mermaid
 flowchart LR
     subgraph V["Barotrauma (vanilla)"]
-        VM["97 game methods"]
+        VM["98 game methods"]
         VC["Items, afflictions,<br/>orders, submarines"]
     end
     subgraph C["CWP (server or single player)"]
