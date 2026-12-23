@@ -48,13 +48,7 @@ namespace CrewWorkPriorities
         {
             get
             {
-                if (allCures == null || curesVersion != ItemCatalog.Version)
-                {
-                    allCures = ItemCatalog.BestTreatments(HuskInfection);
-                    curesVersion = ItemCatalog.Version;
-                    if (allCures.Count == 0 && ItemPrefab.Prefabs.TryGet(FallbackCure, out ItemPrefab fallback)) { allCures.Add(fallback); }
-                    cures = null;
-                }
+                var allCures = AllCures;
                 // The ban list is read again each round (and on a reload): asked every time, without allocating.
                 long banned = 0;
                 for (int i = 0; i < allCures.Count && i < 64; i++) { if (ItemBans.Banned(allCures[i])) { banned |= 1L << i; } }
@@ -65,6 +59,22 @@ namespace CrewWorkPriorities
                     relevant = null;
                 }
                 return cures;
+            }
+        }
+
+        /// <summary>The cures, banned ones too (worked out again when the item catalog is rebuilt).</summary>
+        private static List<ItemPrefab> AllCures
+        {
+            get
+            {
+                if (allCures == null || curesVersion != ItemCatalog.Version)
+                {
+                    allCures = ItemCatalog.BestTreatments(HuskInfection);
+                    curesVersion = ItemCatalog.Version;
+                    if (allCures.Count == 0 && ItemPrefab.Prefabs.TryGet(FallbackCure, out ItemPrefab fallback)) { allCures.Add(fallback); }
+                    cures = null;
+                }
+                return allCures;
             }
         }
 

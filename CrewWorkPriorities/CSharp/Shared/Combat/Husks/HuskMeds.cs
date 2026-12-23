@@ -110,7 +110,8 @@ namespace CrewWorkPriorities
             bool husks = HusksNear(mainSub);
             var needs = Needs(husks, now, out int infected);
             Threat = infected > 0 || husks;
-            int stock = Stock(mainSub);
+            // Counted only when something below asks (2.26.0).
+            int stock = Threat != wasThreat || needs.Count > 0 ? Stock() : 0;
             if (Threat != wasThreat)
             {
                 wasThreat = Threat;

@@ -10,25 +10,39 @@ namespace CrewWorkPriorities
     /// <summary>Cures: counted, crafted, fetched.</summary>
     internal static partial class Husks
     {
+        /// <summary>Scratch: the items <see cref="Count"/> looks at.</summary>
+        private static readonly List<Item> countScratch = new List<Item>();
+        /// <summary>The cures' prefabs (<see cref="IsCure"/>; 2.26.0: before, every item in the world was asked).</summary>
+        private static readonly ItemScan.PrefabFilter cureItems = new ItemScan.PrefabFilter(p => AllCures.Any(c => c.Identifier == p.Identifier), noBanned: true, Array.Empty<Identifier>());
+
+        /// <summary>The cures and the antibiotics aboard or on our crew now.</summary>
         private static void Count()
         {
             cureAboard = cureReachable = antibiotics = 0;
             cureWaiting = false;
-            foreach (var item in Item.ItemList)
+            ItemScan.CandidatesNow(HuskMeds.Antibiotics, countScratch);
+            foreach (var item in countScratch)
             {
-                if (item.Removed || item.Condition <= 0f || item.Illegitimate) { continue; }
-                bool cure = IsCure(item.Prefab);
-                if (!cure && !HuskMeds.IsAntibiotic(item)) { continue; }
-                var root = item.GetRootInventoryOwner();
-                var holder = root as Character;
-                if (holder != null ? holder.IsDead || !holder.OnOurTeam() : !WorldState.IsCrewSub(item.Submarine ?? root?.Submarine)) { continue; }
-                if (!cure) { antibiotics++; continue; }
+                if (HuskMeds.IsAntibiotic(item) && !IsCure(item.Prefab) && OnOurSide(item, out _)) { antibiotics++; }
+            }
+            ItemScan.CandidatesNow(cureItems, countScratch);
+            foreach (var item in countScratch)
+            {
+                if (item.Condition <= 0f || !IsCure(item.Prefab) || !OnOurSide(item, out var holder)) { continue; }
                 cureAboard++;
                 // Vanilla never takes from a fabricator ("don't take" tag); a finished one is collected first.
                 if (holder == null ? !Fabrication.InFabricator(item) : holder.IsBot) { cureReachable++; }
                 // 2.22.7 recheck 3 (r3b-1): Collect's candidate (any bot): a finished one waits in one of our fabricators.
                 else if (holder == null && item.ParentInventory?.Locked == false && Fabrication.Ours(item)) { cureWaiting = true; }
             }
+        }
+
+        /// <summary>Not illegitimate, and with one of our living crew (<paramref name="holder"/>) or on a crew sub.</summary>
+        private static bool OnOurSide(Item item, out Character holder)
+        {
+            var root = item.GetRootInventoryOwner();
+            holder = root as Character;
+            return !item.Illegitimate && (holder != null ? !holder.IsDead && holder.OnOurTeam() : WorldState.IsCrewSub(item.Submarine ?? root?.Submarine));
         }
 
         private static string PlanText(Plan plan)

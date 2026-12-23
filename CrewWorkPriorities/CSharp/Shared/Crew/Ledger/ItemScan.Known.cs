@@ -6,10 +6,11 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>What the walk knows about each item: its buckets and whether it carries a tag of its own.</summary>
+    /// <summary>What the walk knows about each item: its buckets and the tags of its own.</summary>
     internal static partial class ItemScan
     {
         /// <summary>One item's answers, and what they were worked out from.</summary>
@@ -23,8 +24,8 @@ namespace CrewWorkPriorities
             public int Components;
             /// <summary>One bit per <see cref="ScanBucket"/> it belongs to.</summary>
             public int Buckets;
-            /// <summary>It carries a tag its prefab hasn't.</summary>
-            public bool OwnTag;
+            /// <summary>The tags it carries that its prefab hasn't (null: none).</summary>
+            public Identifier[] OwnTags;
         }
 
         /// <summary>By entity id (vanilla's ids are 16 bits and used again after a removal: the owner is checked).</summary>
@@ -42,10 +43,19 @@ namespace CrewWorkPriorities
                     TagsVersion = item.TagsVersion,
                     Components = item.Components.Count,
                     Buckets = BucketsOf(item),
-                    OwnTag = item.Prefab != null && OwnTag(item),
+                    OwnTags = OwnTagsOf(item),
                 };
             }
             return ref k;
+        }
+
+        /// <summary>The tags the item carries that its prefab hasn't; null: none.</summary>
+        private static Identifier[] OwnTagsOf(Item item)
+        {
+            if (item.Prefab == null || !OwnTag(item)) { return null; }
+            var own = new List<Identifier>();
+            foreach (var tag in item.GetTags()) { if (!item.Prefab.Tags.Contains(tag)) { own.Add(tag); } }
+            return own.ToArray();
         }
 
         /// <summary>The buckets the item belongs to by its components, one bit each.</summary>

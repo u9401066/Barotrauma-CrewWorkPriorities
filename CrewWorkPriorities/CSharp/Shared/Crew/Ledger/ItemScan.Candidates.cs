@@ -70,7 +70,8 @@ namespace CrewWorkPriorities
             var filters = fill ? fillFilters : entryFilters;
             if (!filters.TryGetValue(entry, out var filter))
             {
-                filters[entry] = filter = new PrefabFilter(fill ? p => FillMay(entry, p) : p => EntryMay(entry, p), noBanned: !fill);
+                filters[entry] = filter = fill ? new PrefabFilter(p => FillMay(entry, p), noBanned: false, entry.Fill)
+                    : new PrefabFilter(p => EntryMay(entry, p), noBanned: true, entry.Items);
             }
             return Candidates(filter, into);
         }

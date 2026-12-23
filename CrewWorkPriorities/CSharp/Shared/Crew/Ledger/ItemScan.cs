@@ -64,6 +64,8 @@ namespace CrewWorkPriorities
             public readonly List<Shelf> Shelves = new List<Shelf>();
             /// <summary>Items with a tag their prefab doesn't have.</summary>
             public readonly List<Item> ExtraTagged = new List<Item>();
+            /// <summary>The tags those items have on their own (2.26.0).</summary>
+            public readonly HashSet<Identifier> OwnTags = new HashSet<Identifier>();
             /// <summary>The walk sorted by prefab (false with the snapshot switch off).</summary>
             public bool PrefabsBuilt;
             /// <summary>Game seconds the walk's copy of the item list was taken (NaN: none).</summary>
@@ -74,6 +76,8 @@ namespace CrewWorkPriorities
             public Item[] Source = Array.Empty<Item>();
             /// <summary>How many entries of <see cref="Source"/> are this walk's.</summary>
             public int Count;
+            /// <summary>The highest creation number among its items (2.26.0: a later one was made after the walk's copy).</summary>
+            public ulong Newest;
 
             /// <summary>An empty buffer.</summary>
             public Buffer(int index) { Index = index; }
@@ -185,6 +189,7 @@ namespace CrewWorkPriorities
             b.Count = items.Count;
             b.At = now;
             b.Scanned = 0;
+            b.Newest = 0;
         }
 
         /// <summary>Sorts the copied items [from, to) of a walk into the buckets (and by prefab).</summary>
@@ -194,8 +199,9 @@ namespace CrewWorkPriorities
             {
                 var item = b.Source[n];
                 if (item == null || item.Removed) { continue; }
+                if (item.CreationIndex > b.Newest) { b.Newest = item.CreationIndex; }
                 ref readonly var known = ref Look(item);
-                if (b.PrefabsBuilt) { AddPrefab(b, item, known.OwnTag); }
+                if (b.PrefabsBuilt) { AddPrefab(b, item, known.OwnTags); }
                 for (int left = known.Buckets; left != 0; left &= left - 1) { b.Buckets[BitOperations.TrailingZeroCount(left)].Add(item); }
             }
         }

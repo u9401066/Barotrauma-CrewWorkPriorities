@@ -46,9 +46,12 @@ namespace CrewWorkPriorities
             list = new List<Item>();
             if (!tagFilters.TryGetValue(tag, out var filter)) { tagFilters[tag] = filter = new PrefabFilter(p => p.Tags.Contains(tag), noBanned: false); }
             foreach (var shelf in filter.Shelves()) { list.AddRange(shelf.Items); }
-            foreach (var item in front.ExtraTagged)
+            if (front.OwnTags.Contains(tag))
             {
-                if (!item.Prefab.Tags.Contains(tag) && item.HasTag(tag)) { list.Add(item); }
+                foreach (var item in front.ExtraTagged)
+                {
+                    if (!item.Prefab.Tags.Contains(tag) && item.HasTag(tag)) { list.Add(item); }
+                }
             }
             return tagged[tag] = list;
         }
@@ -69,11 +72,12 @@ namespace CrewWorkPriorities
         {
             foreach (var shelf in b.Shelves) { shelf.Items.Clear(); }
             b.ExtraTagged.Clear();
+            b.OwnTags.Clear();
             b.PrefabsBuilt = Snapshot;
         }
 
-        /// <summary>Sorts one item by its prefab and notes a tag of its own (<paramref name="ownTag"/>).</summary>
-        private static void AddPrefab(Buffer b, Item item, bool ownTag)
+        /// <summary>Sorts one item by its prefab and notes the tags of its own (<paramref name="ownTags"/>; null: none).</summary>
+        private static void AddPrefab(Buffer b, Item item, Identifier[] ownTags)
         {
             if (item.Prefab == null) { return; }
             if (!b.ByPrefab.TryGetValue(item.Prefab.Identifier, out var shelf))
@@ -82,7 +86,9 @@ namespace CrewWorkPriorities
                 b.Shelves.Add(shelf);
             }
             shelf.Items.Add(item);
-            if (ownTag) { b.ExtraTagged.Add(item); }
+            if (ownTags == null) { return; }
+            b.ExtraTagged.Add(item);
+            foreach (var tag in ownTags) { b.OwnTags.Add(tag); }
         }
 
         /// <summary>The item carries a tag its prefab hasn't (then no prefab test may leave it out).</summary>
@@ -106,6 +112,7 @@ namespace CrewWorkPriorities
                 b.ByPrefab.Clear();
                 b.Shelves.Clear();
                 b.ExtraTagged.Clear();
+                b.OwnTags.Clear();
                 b.PrefabsBuilt = false;
             }
             tagged.Clear();

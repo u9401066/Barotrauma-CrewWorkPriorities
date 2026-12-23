@@ -22,6 +22,12 @@ namespace CrewWorkPriorities
             private readonly Func<ItemPrefab, bool> may;
             /// <summary>A banned prefab doesn't pass (<see cref="ItemBans"/>, asked at every scan).</summary>
             private readonly bool noBanned;
+            /// <summary>
+            /// The tags by which an item counts when its prefab doesn't pass (null: not known, every item with a tag of its own is a
+            /// candidate). In the played rounds four of ten items had one (a sub file keeps the tags its items were saved with), so
+            /// every loadout scan tested some 2,350 items of which hardly any could be the entry's.
+            /// </summary>
+            private readonly Identifier[] tags;
             /// <summary>Per buffer: the shelves that passed, and how many of its shelves were asked.</summary>
             private readonly List<Shelf>[] passed = { new List<Shelf>(), new List<Shelf>() };
             private readonly int[] asked = new int[2];
@@ -30,11 +36,15 @@ namespace CrewWorkPriorities
             /// <summary>The round and the catalog the answers are from.</summary>
             private int round = -1, catalog = -1;
 
-            /// <summary>A filter for one question; <paramref name="noBanned"/>: what is banned at the time of a scan doesn't pass.</summary>
-            public PrefabFilter(Func<ItemPrefab, bool> may, bool noBanned)
+            /// <summary>
+            /// A filter for one question; <paramref name="noBanned"/>: what is banned at the time of a scan doesn't pass;
+            /// <paramref name="tags"/>: the only tags of its own by which another item could be one (null: any).
+            /// </summary>
+            public PrefabFilter(Func<ItemPrefab, bool> may, bool noBanned, Identifier[] tags = null)
             {
                 this.may = may;
                 this.noBanned = noBanned;
+                this.tags = tags;
             }
 
             /// <summary>The prefab passes now, asked directly.</summary>
@@ -56,8 +66,30 @@ namespace CrewWorkPriorities
                 }
             }
 
-            /// <summary>The prefab has a shelf whose items <see cref="AddItems"/> takes now (asked right after it).</summary>
-            public bool Taken(ItemPrefab prefab) => yes.Contains(prefab) && Allowed(prefab);
+            /// <summary>The front walk's items with a tag of their own that counts and a prefab <see cref="AddItems"/> left out (called right after it).</summary>
+            public void AddOwnTagged(List<Item> into)
+            {
+                if (tags != null && !AnyoneHas()) { return; }
+                foreach (var item in front.ExtraTagged)
+                {
+                    if (item.Removed || (tags != null && !Has(item)) || (yes.Contains(item.Prefab) && Allowed(item.Prefab))) { continue; }
+                    into.Add(item);
+                }
+            }
+
+            /// <summary>Some item of the front walk has one of the tags on its own.</summary>
+            private bool AnyoneHas()
+            {
+                foreach (var tag in tags) { if (front.OwnTags.Contains(tag)) { return true; } }
+                return false;
+            }
+
+            /// <summary>The item has one of the tags.</summary>
+            private bool Has(Item item)
+            {
+                foreach (var tag in tags) { if (item.HasTag(tag)) { return true; } }
+                return false;
+            }
 
             /// <summary>The front walk's shelves that pass the question, bans aside; the ones not asked yet are asked first.</summary>
             public List<Shelf> Shelves()
@@ -129,16 +161,31 @@ namespace CrewWorkPriorities
             if (Fresh())
             {
                 filter.AddItems(into);
-                foreach (var item in front.ExtraTagged)
-                {
-                    if (!item.Removed && !filter.Taken(item.Prefab)) { into.Add(item); }
-                }
+                filter.AddOwnTagged(into);
                 return into.Count;
             }
             foreach (var item in World)
             {
                 if (item == null || item.Removed || item.Prefab == null) { continue; }
                 if (filter.Passes(item.Prefab) || OwnTag(item)) { into.Add(item); }
+            }
+            return into.Count;
+        }
+
+        /// <summary>
+        /// <see cref="Candidates(PrefabFilter, List{Item})"/> and what was made since the front walk copied the item list: for a count
+        /// that must see a thing as soon as it exists, as one that goes through the item list itself does. Vanilla adds a new item
+        /// at the list's end, so the ones made since are its last ones.
+        /// </summary>
+        internal static int CandidatesNow(PrefabFilter filter, List<Item> into)
+        {
+            Candidates(filter, into);
+            if (!Snapshot) { return into.Count; }
+            var world = World;
+            for (int i = world.Count - 1; i >= 0 && world[i].CreationIndex > front.Newest; i--)
+            {
+                var item = world[i];
+                if (!item.Removed && item.Prefab != null && (filter.Passes(item.Prefab) || OwnTag(item))) { into.Add(item); }
             }
             return into.Count;
         }
