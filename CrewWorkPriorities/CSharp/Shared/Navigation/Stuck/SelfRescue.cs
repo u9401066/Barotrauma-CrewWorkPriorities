@@ -67,8 +67,8 @@ namespace CrewWorkPriorities
             // the boat, and four crewmates left their posts to press that one's button: neither, another way in.
             if (door != null && door.LinkedGap?.IsRoomToRoom == false && !door.IsBroken && !DoorControl.HandWorked(door))
             {
-                if (!OutOfAir(character)) { return BlockEdge(character, path, out string shut) ? $"{Name(door)} 只有對接時才開，{shut} 對他封鎖 {Settings.BlockSeconds:0} 秒，改走別的入口" : null; }
-                // Its air runs out: the hull, as for any other way in that is shut.
+                if (!OutOfAir(character) && BlockEdge(character, path, out string shut)) { return $"{Name(door)} 只有對接時才開，{shut} 對他封鎖 {Settings.BlockSeconds:0} 秒，改走別的入口"; }
+                // Its air runs out, or there is no path to take another way on: as for any other way in that is shut, the hull or a call.
                 door = null;
             }
             // Running out of air outside (or stuck there again and again): flooding a dry room is the lesser evil.

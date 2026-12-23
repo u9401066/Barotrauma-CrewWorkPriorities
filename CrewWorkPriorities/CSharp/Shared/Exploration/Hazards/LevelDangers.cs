@@ -131,8 +131,9 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled || victim == null || victim.CurrentHull != null || victim.Submarine != null) { return; }
             double now = GameClock.Now;
             Vector2 at = victim.WorldPosition;
-            // Known already (the level's own, or learnt a moment ago).
-            if (spots.Any(s => s.Trigger == null && now < s.Until && Vector2.DistanceSquared(s.At, at) < (s.Radius + Settings.Margin) * (s.Radius + Settings.Margin))) { return; }
+            // Known already (the level's own, or learnt a moment ago). A shard counts until it has burst, and it is this very burst: learnt as a
+            // spot it would push everybody back from there for ten minutes, also from the ore beside it.
+            if (spots.Any(s => !Spent(s) && now < s.Until && Vector2.DistanceSquared(s.At, at) < (s.Radius + Settings.Margin) * (s.Radius + Settings.Margin))) { return; }
             spots.RemoveAll(s => now >= s.Until);
             if (spots.Count(s => !double.IsInfinity(s.Until)) >= 64) { return; }
             spots.Add(new Spot { At = at, Radius = Settings.LearntRadius, Name = what, Until = now + Settings.Memory });
