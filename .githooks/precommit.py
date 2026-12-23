@@ -453,9 +453,10 @@ def check_said(client, strict):
     return ok_if(p.returncode == 0 or (not strict and summary.startswith('SAID ')), summary, [x.strip() for x in lines[:-1]])
 
 
-def check_build(client, bind, patch, strict=False):
+def check_build(client, bind, patch, strict=False, since='HEAD'):
     """One build per target against LuaCs's references (what the game compiles), inspect check on it, then bindcheck and
-    checkpatch on the built dll. Returns a list of (name, Result)."""
+    checkpatch on the built dll. `since`: the revision the change starts from (2.26.0: the CREWS line names the static fields
+    added after it). Returns a list of (name, Result)."""
     targets = ['DedicatedServer'] + (['Barotrauma'] if client else [])
     names = [f'BUILD {t}' for t in targets] + ['INSPECT', 'SAID'] + (['BINDCHECK'] if bind else []) + (['CHECKPATCH'] if patch else [])
     gone = missing('build-server', 'game-server', *(['build-client', 'game-client'] if client else []))
@@ -471,8 +472,8 @@ def check_build(client, bind, patch, strict=False):
         results.append((f'BUILD {t}', ok_if(good, line, out[-40:])))
     if not built:
         return results + [(n, Result('skipped', 'not run: the build failed')) for n in names[len(targets):]]
-    code, out = ps("& \"$Repo\\tools\\inspect.ps1\" check -NoBuild" + ('' if client else ' -ServerOnly') + '; exit $LASTEXITCODE')
-    summary = '; '.join(dict.fromkeys(x for x in out if re.match(r'^(PATCHLIST|STRUCTURE|RULES)\b', x))) or (out[-1] if out else 'no output')
+    code, out = ps("& \"$Repo\\tools\\inspect.ps1\" check -NoBuild -Since {since}".format(since=since) + ('' if client else ' -ServerOnly') + '; exit $LASTEXITCODE')
+    summary = '; '.join(dict.fromkeys(x for x in out if re.match(r'^(PATCHLIST|STRUCTURE|RULES|CREWS)\b', x))) or (out[-1] if out else 'no output')
     results.append(('INSPECT', ok_if(code == 0, f'inspect check ({"server and client" if client else "server only"}): {summary}', out[-40:])))
     results.append(('SAID', check_said(client, strict)))
     if bind:
@@ -586,7 +587,9 @@ def select(scope):
 
     tools_build = [p for p in files if p in ('tools/build.ps1', 'tools/env.ps1', 'tools/inspect.ps1', 'tools/structure.txt')
                    or p.startswith('tools/inspect/')]
-    inspect_inputs = [p for p in files if p in ('tools/patchlist.txt', 'docs/MODULES.md', 'tools/bindcheck.ps1')]
+    # 2.26.0 (E1): the crews tool with its two lists, and its ratchet (CWP130 in ratchet.txt): the INSPECT check's CREWS line.
+    inspect_inputs = [p for p in files if p in ('tools/patchlist.txt', 'docs/MODULES.md', 'tools/bindcheck.ps1', 'tools/ratchet.txt')
+                      or p.startswith('tools/crews/')]
     client_files = [p for p in cs if p.startswith(CSHARP + 'Client/')] + any_text(cs, CLIENT_IF)
     patch_files = any_text(cs, PATCH_RX) + [p for p in files if p in ('tools/patchlist.txt', 'tools/checkpatch.ps1')]
     bind = bool(cs) or bool(has & {'tools/bindcheck.ps1', 'tools/build.ps1', 'tools/env.ps1'})
@@ -676,7 +679,7 @@ def select(scope):
     if build_why:
         client = bool(client_files) or bool(tools_build) or bool(said)
         reason = n(build_why) + ('; client build: ' + n(client_files or tools_build or said) if client else '; server only')
-        sel.append(('BUILD', reason, lambda: check_build(client, bind, bool(patch_files), not scope.staged)))
+        sel.append(('BUILD', reason, lambda: check_build(client, bind, bool(patch_files), not scope.staged, scope.old_rev or 'HEAD')))
     return sel
 
 

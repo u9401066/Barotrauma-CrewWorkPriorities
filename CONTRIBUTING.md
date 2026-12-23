@@ -206,6 +206,11 @@ namespace CrewWorkPriorities
 - **Speak through `Speech.Say`,** with an identifier (`cwp…`) so repeats are held back.
 - **Don't call upwards.** If a lower layer needs a feature, see
   [the architecture notes](docs/ARCHITECTURE.md#calls-from-a-lower-to-an-upper-layer).
+- **No new static field for what the crew does** (2.26.0). Keep it in an object there is one of per thing (the job, the lease,
+  the objective) or in the class's `CrewState`; two crews would share a static one. `inspect.ps1 check` (`CREWS`) counts them,
+  names new ones and says the ways out, also for a field no round reset sets back
+  ([the crews tool](tools/README.md#the-crews-tool-crews-2260)). The same for `Submarine.MainSub` (lint R42): take the sub you
+  are given, or ask `HomeScope`.
 - **Log decisions, not just errors:** a line like `[CWP 滅火] … → …` saying what happened and why. Most bugs are found
   in players' logs.
 

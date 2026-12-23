@@ -89,7 +89,7 @@ The selection table (`select()` in `.githooks/precommit.py` is the same table in
 | `DIGEST` | `digest.py`, `samples/` | `digest.py --selftest` on both samples |
 | `SETTINGS` | `CSharp/Shared/Foundation/Configuration/`, a `SchemaLayout*.cs`, a feature's `*.Settings.cs`, a `.cs` under `CSharp/Shared` whose old or new text has `new SettingsSection(`, `Fixes.Add(`/`AddKept(`/`AddNumber(`, `new SettingInfo` or a reader call (`r.Bool("…")`, `Float`, `Int`, `Choice`, `Ids`, `Text`, `Priority`); `Texts/Settings/`, `settings_labels.py`, `inspect/Settings.cs`; a mod `medical*.xml` (2.22.10) | `inspect.ps1 settings`, then `settings_labels.py` (2.22.10 review: also every `fix=` of a medical XML names a live fix switch) |
 | `MACHINES` | `CSharp/Shared/Domain/`, `replay/` (what `replay.csproj` compiles; the checker runs `Domain/Machines/MachineCatalog.All()`) | `inspect.ps1 machines` (builds `replay/`, runs the static machine checker) |
-| `BUILD DedicatedServer` + `INSPECT` | any `.cs` under `CrewWorkPriorities/CSharp`; `build.ps1`, `env.ps1`, `inspect.ps1`, `inspect/`, `structure.txt`, `patchlist.txt`, `docs/MODULES.md`, `bindcheck.ps1`, `checkpatch.ps1` | one build against LuaCs's references, then `inspect.ps1 check -NoBuild -ServerOnly` (patch list, structure, module index, semantic rules) |
+| `BUILD DedicatedServer` + `INSPECT` | any `.cs` under `CrewWorkPriorities/CSharp`; `build.ps1`, `env.ps1`, `inspect.ps1`, `inspect/`, `structure.txt`, `patchlist.txt`, `docs/MODULES.md`, `bindcheck.ps1`, `checkpatch.ps1`; `crews/`, `ratchet.txt` (2.26.0) | one build against LuaCs's references, then `inspect.ps1 check -NoBuild -ServerOnly` (patch list, structure, module index, semantic rules, and the crews' state: [the crews tool](#the-crews-tool-crews-2260)) |
 | `BUILD Barotrauma` (client) | a changed `.cs` under `CSharp/Client` or with an `#if`/`#elif` naming `CLIENT` (old or new version); `build.ps1`, `env.ps1`, `inspect.ps1`, `inspect/`, `structure.txt` | the client build too, and `inspect.ps1 check -NoBuild` checks both structures |
 | `SAID` (2.23.1) | whatever selects `BUILD`; `Texts/Lines/Said.*.xml`, `texts.py`, a `medical*.xml` (then the client build too) | `inspect.ps1 texts -NoBuild`, then `texts.py check`: every line written as a Traditional Chinese literal has its text in the complete languages of `Texts/Languages.xml` (a `complete="lines"` one: without F3's lines), no text is left of a literal that is gone, no `[number]` its source lacks. What is missing is **reported** at a commit (the line is said in Traditional Chinese until then) and fails in range mode |
 | `BINDCHECK` | any `.cs` under `CSharp`; `bindcheck.ps1`, `build.ps1`, `env.ps1` | `bindcheck.ps1` on each dll just built |
@@ -131,6 +131,13 @@ prints `RATCHET R14=n/base …` before the `LINT` line. The rules are described 
 | R37 | `NtBridge.Present` outside `Integrations/` and `Dev/` not tagged `// R37 nt-presence:` (ask `Capabilities.Has` instead) | 25 |
 | R38 | `.AddObjective(` outside `Board/Execution/` and `Dev/` not tagged `// V1 reflex:`, `// V1 order:` or `// V1 grant:` (the board is the one broker, V1) | 31 |
 | R39 | a bool method or property named `Calm`, `Quiet` or `Crisis` outside `Board/Ship/` and `Domain/Ship/` (the ship-wide questions are `ShipMode`'s) | 13 |
+
+2.26.0 adds two for "one engine, several crews": a second crew can only work if nothing says "the" crew.
+
+| Rule | Counts | C0 baseline |
+| --- | --- | --- |
+| R42 | `Submarine.MainSub` (or `MainSubs`) outside `Dev/`: each crew has a main sub of its own. The message names the new lines and what to ask instead | 200 |
+| CWP130 | static fields that hold a crew's state, or are only guessed to be the world's. It needs types, so `inspect.ps1 check` counts it (the `CREWS` line), against the same `ratchet.txt`; the message names the new fields and the three ways out | 3039 |
 
 A ratchet that reaches 0 becomes a hard rule at the release that gets it there (the integrator converts it, never a
 package). **2.22.10 settle:** R18, R20, R25, R26, R28, R30, R31, R33-R37 and R39 are hard rules now (`HARD` in
@@ -277,7 +284,7 @@ Checks that need to understand the code. The tool itself is in `inspect/` and is
 
 | Command | What it does |
 | --- | --- |
-| `inspect.ps1 check` | Checks the source against `patchlist.txt`, `structure.txt` and `docs/MODULES.md`, and runs the semantic rules below. Part of `check-all.ps1` and of the hook. Builds first; `-NoBuild` uses the last builds; `-ServerOnly` (2.22.7) builds and checks the server build alone. |
+| `inspect.ps1 check` | Checks the source against `patchlist.txt`, `structure.txt` and `docs/MODULES.md`, runs the semantic rules below and (2.26.0) looks at whose every static field is (the `CREWS` line, [below](#the-crews-tool-crews-2260)). Part of `check-all.ps1` and of the hook. Builds first; `-NoBuild` uses the last builds; `-ServerOnly` (2.22.7) builds and checks the server build alone; `-Since <revision>` (2.26.0; the hook gives it) names the static fields that are new against that revision instead of `HEAD`. |
 | `inspect.ps1 update` | Rewrites `patchlist.txt` and `docs/MODULES.md` from the source. Use it after intended changes, then look at the diff. |
 | `inspect.ps1 docs [-Check]` | 2.22.10: writes the generated docs: `inspect settings` (the key list, `work/settings.tsv`), `replay machines --diagrams` (the machine dump, `work/machines.json`), then `python -I tools/docgen.py <repo> <tsv>`, which writes `docs/generated/SETTINGS.md`, `MACHINES.md` and `F3-TAGS.md`, and through `mainmenu.py` (2.25.0) the settings the game's main menu shows: `CrewWorkPriorities/Config/MainMenu.xml` and `Texts/MainMenu/*.xml`. Run it after adding or relabelling a setting. `-Check` writes nothing and fails on a difference or a problem (the hook's DOCGEN). Never edit a generated doc by hand. |
 | `inspect.ps1 deadcode [out.md]` | 2.22.10: builds the server and the client and lists the methods, properties, fields, types and enum values with no reference in either build (`inspect/DeadCode.cs`; overrides, Harmony hosts and the like are left out). A report, never a failure: reflection targets and XML-named members still need a human reading before anything is deleted. `-NoBuild` uses the last builds. |
@@ -287,6 +294,7 @@ Checks that need to understand the code. The tool itself is in `inspect/` and is
 | `inspect.ps1 fight [facts.tsv]` | 2.25.2: the balance between the guns and the leaks (`Domain/Ship/FightRepair`, compiled into `replay/`), three parts, exit 1 when one fails: the situations of `samples/fight.tsv` (seconds of the 12-18 fight and made-up ones, compartments and all, each with the hands at guns a player would expect); 20,000 mixed situations searched for a crew at the guns while fewer guns would have kept the ship, a flooded or overweight ship called afloat, or holes nobody is on; and the closed loop (`replay/Fight.Loop.cs`): 2,304 runs of 240 s with irregular salvos, counting seat changes, call-offs and ships lost against the fixed shares of 2.25.1. About 12 s. Run it after changing the rule or what it is told. |
 | `inspect.ps1 sim run\|compare\|sweep\|calibrate\|params` | 2.26: the crew simulator (above): parameters tried over many simulated evenings. A tool, never a check. |
 | `inspect.ps1 compare old.dll new.dll [renames.txt]` | Compares two builds method by method, to check a refactoring. |
+| `inspect.ps1 crews fields \| resets \| convert <Class \| Area/ … \| all> \| prove \| cost \| lookups` | 2.26.0: from one crew to several: [the crews tool](#the-crews-tool-crews-2260). |
 | `inspect.ps1 registry [order]` | Lists what each feature registers. `order` shows it in the order it runs instead. |
 | `inspect.ps1 bands <dll> [reference dir]` | The priority table read from a build's IL (2.22.0): every float constant in [40, 70) used as an objective priority, by value, with its name in `Foundation/Priorities/Bands.cs` and where it's used; the sums on the `toppriority` setting; the other floats in that range by count. Pass `tools\work\pub` as the reference dir so vanilla's parameter names resolve. A report: exit code 0. |
 
@@ -313,6 +321,81 @@ Checks that need to understand the code. The tool itself is in `inspect/` and is
   reasons (currently none).
 - `patchlist.txt` is generated. Each line is
   `vanilla type|method|argument types (* = any)|class with the patch|prefix=…;postfix=…`.
+
+## The crews tool: crews/ (2.26.0)
+
+CWP keeps the state of "the" crew in about 3,000 static fields. For a second crew (an enemy's, the other PvP team's) each
+class's state moves into an object, one per crew: `CrewState`, made anew at every round start, and `SessionState` for what
+outlives a round. Where a field was declared, a property of the same name stays (`private static ref double next => ref
+Mine.next;`), so nothing that uses it changes. The tool says which fields those are, proves what a round's resets do to
+them, moves them, and proves that nothing else changed. It works on the compiler's model of the source, like `inspect/`.
+
+**Which static field goes where, and who decides it?**
+
+```mermaid
+flowchart LR
+    SRC["CSharp/Shared<br/>every static field and its uses"] --> CL{"whose is it?"}
+    TXT["crews/crews.txt<br/>what the code can't show"] --> CL
+    CL -->|"settings, prefabs, the world,<br/>the mod itself, constants"| ST["stays static"]
+    CL -->|"a crew's, or in doubt<br/>(a list in an array, the first bot found)"| RS{"does the round's reset<br/>surely set it back?"}
+    RS -->|"yes: proven line by line"| CS["CrewState<br/>new each round"]
+    RS -->|"no"| DEC["crews/rounds.txt<br/>round or session, with the reason"]
+    DEC -->|round| CS
+    DEC -->|session| SS["SessionState<br/>from load to unload"]
+```
+
+**I added a static field, or I convert a class: what happens, and where does it stop?**
+
+```mermaid
+flowchart TD
+    A["change the code, git add"] --> C["INSPECT: the CREWS line"]
+    C -->|"CWP130: more static fields hold a crew's state"| F1["an object there is one of per thing;<br/>or inspect.ps1 crews convert Class;<br/>or a shared / helper line in crews.txt"]
+    C -->|"CWP131: no reset sets it back"| F2["set it back in Reset,<br/>or a line in rounds.txt"]
+    F1 --> C
+    F2 --> C
+    C -->|"problems=0"| OK["commit"]
+    OK --> V["inspect.ps1 crews convert Class"]
+    V -->|"uncommitted changes"| S1["STOP: commit first"]
+    V -->|"nothing to move"| S3["no file changes, and the builds<br/>prove compares with stay the old ones"]
+    V --> B["build both sides, undo the change in the compiled code,<br/>compare every method and every first value"]
+    B -->|"PROVE differences"| S2["Stop: explain each one, or fix it"]
+    B -->|"PROVE the same"| U["inspect.ps1 update, split a file over 400 lines, commit"]
+```
+
+| Command (`.\inspect.ps1 crews …`) | What it does |
+| --- | --- |
+| `fields` | `work/crews/fields.tsv`: every static field of the server build with its class (`Crew`, `Entity`: a crew's state asked only by its key, `Shared`, `Helper`), how sure that is (3 sure, 1 a guess: look at it), what a round does to it, where it is and why. Also which are set at start-up (a second crew would miss that). |
+| `resets` | Follows every module's `Reset` in `ModuleList`'s order, statement by statement. `work/crews/resets.tsv`: per field `first` (surely set back to exactly its first value), `set` (to another value, always), `late` (its class notices the new round itself), `sometimes`, `untouched`, and the decision. `work/crews/lines.tsv`: per statement whether a new object makes it needless (`goes`), or it stays: `before` the new objects are made (it works on what the old round left), `after` (it puts something into the new round's state that a new object hasn't: "x = now", "round++", "kinds.Add(7)", or takes such a thing back), or `both` (it does both: split it, or look). Then the same is asked of the build, converted or not: every value is spoiled, the resets run, and what the proof calls `first` must be back. When next to nothing could be spoiled, that is a failure, not a pass. |
+| `convert <Class \| Area/ … \| all>` | Moves the fields of the named classes or areas into `Class.CrewState.cs`, builds both sides and runs the proof. It changes the source where it stands, so the source must be committed first and everything is only converted when you say `all`. It can be run again at any time, on newer source too: a class that has its objects gets its new fields added, a field whose decision changed moves between the two, one that is no crew's any more (a new line in `crews.txt`) becomes a static field again, slots keep their numbers, whatever else somebody wrote into `Class.CrewState.cs` stays, and with nothing to do no file is written. What it can't move it leaves and names. |
+| `prove` | The proof alone, after a change by hand: against the builds in `work/crews/before`, those of the source before the last conversion that moved something (its first line names the commit). |
+| `cost`, `lookups` | The numbers behind the design: what handing the crew on explicitly would change, and by what every patch finds a crew; by-key lookups in the hot paths. |
+
+- **`crews.txt`** (by hand): `shared|helper|crew|entity <Type | Type.field | Folder/ | file> … | why`. In doubt a field counts as
+  a crew's: a crew's state called shared mixes two crews without a word, the other way round only costs memory.
+- **`rounds.txt`** (by hand): `round|session <Type.field> … | why`, one decision for every crew's field the resets don't surely
+  set back. "round" is only given where the crew does the same as before; "for now:" marks a field that is kept only because
+  forgetting it would change what the crew does.
+- **What `check` finds** (`PROBLEM CWPnnn`): **CWP130** the ratchet above; **CWP131** a crew's field no reset surely sets back,
+  without a decision (the next round would start with what the last one left: a whole class of past bugs); **CWP132** a mark
+  that every crew shares says a crew's own table is made (the second crew's never would be); **CWP133** a state class without
+  a slot of its own; **CWP134** something that outlives the round holds on to an object made anew each round; **CWP135** a line
+  in one of the two files for a field that is gone or needs none any more; **CWP136** a field in a crew's object that is no
+  crew's (`convert` takes it out again).
+- **What counts as a constant.** A readonly list, table or object only when nothing changes what stands in it. The value is
+  followed through locals, loops, lambdas, parameters and the mod's own fields and methods; what can't be followed counts as
+  changed. "Made once, on the first use" is a cache only for what is there for everyone (prefabs, names, reflection): the first
+  bot found is a crew's.
+- **Only the server build is read** for the table, the ratchet and what the resets do. The client build has 65 static fields
+  more, all of the settings window and the language choice (`App/Settings`): one player's own. `convert` and `prove` compare
+  the compiled code of both builds, but the first values only of the server's.
+- **What the proof rests on.** `restore` turns every property access of the new build back into the static field and moves the
+  first values back. `inspect compare` must then find no member gone, new or of another shape. The methods it calls changed are
+  judged by `waits`: the same instructions, and each given the same values, which are followed through locals and stack (a value
+  stored through a reference waits in a local where it waited on the stack); so another local read, another jump or another
+  lambda is a difference. The first values a constructor gives are compared field by field. `start` loads both builds beside the
+  game's assemblies, on the .NET the game brings, and compares the first value of every static field, moved or not; a second crew
+  may share no list or object with the first, but for empty arrays and the few named with their reason in `Start.cs`. The premise
+  is one crew: then `Crews.Now` is set once. What a second crew does is not shown by any of this.
 
 ## Installing and syncing
 

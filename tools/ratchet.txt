@@ -9,6 +9,8 @@ R23 2     # Leases.Request( outside Board/ (K4 lowers by the Dispatch sites; tar
 R29 152   # the old ship flags (WorldState.InCombat/Boarded, DamageControl.Active, FireFighting.Active) outside WorldState and App/ShipSignalSource.cs (2.22.4 C0; recorded after the K2 merge: 177, can only go down; 2.22.6 K3 merge: the ward round's flags -> 173; 2.22.7 K4 merge: TurretAmmo reads InCombat once -> 170; K3 merge: CombatGear.Fighting -> 169; 2.22.10 merges -> 152)
 R38 9     # .AddObjective( outside Board/Execution/ and Dev/ not tagged "// V1 reflex:"/"// V1 order:"/"// V1 grant:" (2.22.10 C0: 38 sites, 7 tagged -> 31; owner picks become BoardJobs; target 0; 2.22.10 merges: K3 9, K2 11, K1 tags -> 9 left, each listed with its reason in ROADMAP.md 2.23 "The 9 untagged AddObjective sites (R38)")
 R40 73    # a supply decision of its own (a lock or ownership test in a file that scans the item list) outside Logistics/Supply/ and Domain/Supply/ (2.22.10.2 K1: 85 at C0 -> 73 at K1; baseline set at the 2.22.10.2 merges; target: down as callers move to SupplySource)
+R42 200   # Submarine.MainSub(s) outside Dev/: with two crews each has a main sub of its own (2.26.0 E1: 200 at C0; step 5 of the crews plan turns it into the crew's own)
+CWP130 3041  # static fields that hold a crew's state, or are only guessed to be the world's (read by inspect.ps1 check, tools/crews; 2.26.0 E1: 3039 at C0, 3041 with E2's three crew fields; falls as inspect.ps1 crews convert moves them into the CrewState objects)
 
 # 2.22.10 settle (SPEC-2.22.10 §3.2, D-10.22, S2): the ratchets at 0 are hard rules in lint_cwp.py (HARD: any site is an
 # error, no baseline). Their last baseline lines, kept as history:

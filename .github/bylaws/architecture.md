@@ -108,7 +108,9 @@ initializer never reads a field in another file (LuaCs doesn't order the files).
 4. is never added only to make the check pass, and is removed in the change that makes it unnecessary.
 
 The same holds for raising a lint ratchet in `tools/ratchet.txt`: only the integrator edits it at a merge, and only
-downwards.
+downwards. A line in `tools/crews/crews.txt` or `rounds.txt` (2.26.0: whose state a static field holds, what a new round makes
+of it) says a fact about the field, with its reason on the line; one that isn't true just to pass the check is such an
+exception too, and worse: two crews would share the state without a word.
 
 ## Article 8: Direct rewrite and the 2.22.9 removal
 
