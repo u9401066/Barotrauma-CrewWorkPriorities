@@ -52,7 +52,7 @@ flowchart TD
   T --> G{"遊戲關了嗎？"}
   G -->|沒有| W["等，之後再安裝"] --> I
   G -->|關了| I["install-to-game.ps1"]
-  I --> P["作者實際玩：回合結束看 [CWP 回合]，自檢也在裡面；<br/>隨時可以打 cwp_board check"]
+  I --> P["作者實際玩：回合結束<br/>看 [CWP 回合]，含自檢；<br/>隨時可以打<br/>cwp_board check"]
   U["遊戲或 LuaCs 更新"] --> CA["手動全部檢查：<br/>先 publicize.ps1，再 check-all.ps1"]
 ```
 

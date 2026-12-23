@@ -55,7 +55,7 @@ flowchart TD
   T --> G{"Game closed?"}
   G -->|no| W["Wait, install later"] --> I
   G -->|yes| I["install-to-game.ps1"]
-  I --> P["Owner plays: at the round's end [CWP 回合]<br/>with the self-check; cwp_board check any time"]
+  I --> P["Owner plays: [CWP 回合]<br/>at the round's end, with<br/>the self-check; cwp_board<br/>check at any time"]
   U["Game or LuaCs update"] --> CA["Manual full run:<br/>publicize.ps1, then check-all.ps1"]
 ```
 
