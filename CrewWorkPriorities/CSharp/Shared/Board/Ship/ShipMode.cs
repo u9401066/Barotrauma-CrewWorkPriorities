@@ -192,8 +192,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The seconds spent in a mode this round.</summary>
         internal static double SecondsIn(ShipModeState m) => seconds[(int)m];
-
-        /// <summary>The module.</summary>
-        internal static Module Register() => new Module("全船狀態");
     }
 }

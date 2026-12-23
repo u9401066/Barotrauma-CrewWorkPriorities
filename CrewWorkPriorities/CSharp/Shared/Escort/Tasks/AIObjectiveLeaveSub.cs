@@ -16,8 +16,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal sealed partial class AIObjectiveLeaveSub : AIObjective
     {
-        internal static Module Register() => new Module("出艙");
-
         private const double WalkLimit = 90.0;
         private const double OutLimit = 30.0;
         /// <summary>How long it waits for a linked airlock's inner door, and how often it looks for a way again.</summary>

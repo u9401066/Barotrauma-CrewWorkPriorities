@@ -98,7 +98,6 @@ namespace CrewWorkPriorities
         /// <summary>The jobs registered this round that are still known (the smoke check).</summary>
         internal static List<ErrandRow> Errands()
         {
-            Fresh();
             var rows = new List<ErrandRow>(errands.Count);
             foreach (var e in errands.Values) { rows.Add(new ErrandRow(e.Key, e.Bot, e.Label, e.Lease, e.Refused, SafeHeld(e), e.Since, e.ClearedAt)); }
             return rows;
@@ -127,7 +126,6 @@ namespace CrewWorkPriorities
         private static void Register(Character bot, WorkKey key, string label, string module, WorkClass cls, Hull site, AIObjective objective,
             Func<bool> held, Action lapse, Func<bool> working)
         {
-            Fresh();
             if (errands.Count > 64) { Prune(); }
             // The same bot asked again for the same key: a heartbeat of the lease it has (its callbacks are this entry's).
             if (!errands.TryGetValue(key, out var e) || e.Bot != bot || e.Lease == null)

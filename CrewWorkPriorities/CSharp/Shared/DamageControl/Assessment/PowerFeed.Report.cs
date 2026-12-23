@@ -103,13 +103,5 @@ namespace CrewWorkPriorities
                 else if (charge.Headroom < 0f) { problems.Add($"電力 (c)：反應爐沒有餘量（{charge.Headroom:0} kW）還有 {charge.Item.Name} 的充電工作"); }
             }
         }
-
-        /// <summary>Round start: the counts forgotten.</summary>
-        private static void ResetReport()
-        {
-            System.Array.Clear(answers, 0, answers.Length);
-            pumpLines = 0;
-            checkFacts.Clear();
-        }
     }
 }

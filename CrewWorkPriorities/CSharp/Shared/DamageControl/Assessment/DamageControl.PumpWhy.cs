@@ -15,8 +15,6 @@ namespace CrewWorkPriorities
         private const double PumpSayEvery = 120.0;
         /// <summary>Per pool's main room: the reason last said and when.</summary>
         private static Dictionary<Hull, (string Why, double At)> pumpSaid => Mine.pumpSaid;
-        /// <summary>The round the pump lines belong to.</summary>
-        private static ref double pumpRoundOf => ref Mine.pumpRoundOf;
 
         /// <summary>
         /// Why the pumps of <paramref name="hull"/>'s pool move no water, in a few Traditional Chinese words ("": none known, or
@@ -59,11 +57,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void PumpLines(double now)
         {
-            if (pumpRoundOf != WorldState.RoundStart)
-            {
-                pumpRoundOf = WorldState.RoundStart;
-                pumpSaid.Clear();
-            }
             for (int i = 0; i < pools.Count; i++)
             {
                 var pool = pools[i];

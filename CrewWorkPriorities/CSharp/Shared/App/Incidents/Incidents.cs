@@ -13,8 +13,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Incidents
     {
-        internal static Module Register() => new Module("事件紀錄");
-
         private const double UpdateInterval = 2.0;
         private const double CrewRepeat = 30.0;
         private const double HullInterval = 30.0;

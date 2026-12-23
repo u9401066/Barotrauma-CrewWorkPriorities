@@ -39,7 +39,6 @@ namespace CrewWorkPriorities
             public readonly List<StarvedFact> feedFacts = new List<StarvedFact>();
             public readonly Dictionary<Item, (StarvedCause Cause, double Since)> feedSaid = new Dictionary<Item, (StarvedCause, double)>();
             public readonly Dictionary<Item, double> relayAsked = new Dictionary<Item, double>();
-            public double feedRoundOf = double.NaN;
             public bool feedBlindSaid;
             public readonly Dictionary<BoardLease, double> actingAt = new Dictionary<BoardLease, double>();
             public readonly Dictionary<BoardLease, SealRun> sealRuns = new Dictionary<BoardLease, SealRun>();

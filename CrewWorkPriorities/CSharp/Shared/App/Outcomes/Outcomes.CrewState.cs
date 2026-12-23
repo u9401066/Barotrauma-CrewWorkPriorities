@@ -27,7 +27,6 @@ namespace CrewWorkPriorities
             public readonly HashSet<string> seenClocks = new HashSet<string>();
             public readonly HashSet<int> threatRooms = new HashSet<int>();
             public double coordLast = double.NegativeInfinity;
-            public Level coordLevel;
             public readonly List<(Character Shooter, Character Victim, Character Enemy, float ToEnemy)> friendlyHits = new List<(Character, Character, Character, float)>();
             public readonly Dictionary<(Character, Character), double> unretreated = new Dictionary<(Character, Character), double>();
             public readonly Dictionary<(Character, Character), double> unanswered = new Dictionary<(Character, Character), double>();

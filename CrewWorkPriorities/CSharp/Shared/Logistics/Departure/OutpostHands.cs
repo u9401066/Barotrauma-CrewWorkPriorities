@@ -54,11 +54,6 @@ namespace CrewWorkPriorities
         private static List<Site> left => Mine.left;
         private static readonly Func<Hull, bool> dryRoom = h => !h.IsWetRoom && h.WaterPercentage < 30f;
 
-        /// <summary>The module: its round reset.</summary>
-        internal static Module Register() => new Module("據點派人回船")
-        {
-        };
-
         /// <summary>Docked at a friendly outpost that isn't ours, nobody recalled yet.</summary>
         private static bool Ashore => Fixes.OutpostHands.On && Config.Enabled && WorldState.AtOutpost && WorldState.Docked && !HomeScope.Joined && !Departure.Recalling;
 

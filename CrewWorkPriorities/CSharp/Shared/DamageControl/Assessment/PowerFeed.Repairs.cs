@@ -224,14 +224,5 @@ namespace CrewWorkPriorities
         {
             foreach (var fix in fixes.Values) { fix.Offered = false; }
         }
-
-        /// <summary>Round start: the repairs and their counts forgotten.</summary>
-        private static void ResetRepairs()
-        {
-            fixes.Clear();
-            forget.Clear();
-            repairWants = repairGrants = repairsFixed = 0;
-            ResetReport();
-        }
     }
 }

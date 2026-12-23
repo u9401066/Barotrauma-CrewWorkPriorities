@@ -14,8 +14,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal sealed partial class AIObjectiveEscort : AIObjective
     {
-        internal static Module Register() => new Module("陪同中的戰鬥");
-
         public enum Phase { Idle, Prepare, Standby, Gather, Follow, Return }
         private enum Job { None, Follow, Kit, Treat, Drag, Hold, Pickup, Mine, GiveAir, Unload, Home, Suit, Avoid }
 

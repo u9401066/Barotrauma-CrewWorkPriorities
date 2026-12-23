@@ -28,21 +28,12 @@ namespace CrewWorkPriorities
         private static Dictionary<Item, double> relayAsked => Mine.relayAsked;
         /// <summary>An engineer first among the speakers (made once).</summary>
         private static readonly Func<Character, bool> EngineerFirst = IsEngineer;
-        /// <summary>The round the feed's memory belongs to.</summary>
-        private static ref double feedRoundOf => ref Mine.feedRoundOf;
         /// <summary>2.22.8 review (governance-5): the "powerfeed on, starvedwhy off" line was said this round.</summary>
         private static ref bool feedBlindSaid => ref Mine.feedBlindSaid;
 
         /// <summary>Publishes the PowerFeed answers of this second (hot path: no LINQ, no allocation).</summary>
         internal static void PublishPowerFeed(double now)
         {
-            if (feedRoundOf != WorldState.RoundStart)
-            {
-                feedRoundOf = WorldState.RoundStart;
-                feedSaid.Clear();
-                relayAsked.Clear();
-                feedBlindSaid = false;
-            }
             if (!PowerFeed.On) { return; }
             if (!Fixes.StarvedWhy.On && !feedBlindSaid)
             {

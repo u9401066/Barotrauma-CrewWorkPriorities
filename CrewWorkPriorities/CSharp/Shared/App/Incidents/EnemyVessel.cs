@@ -37,18 +37,6 @@ namespace CrewWorkPriorities
         /// <summary>The vessels seen this round (read-only: the live check and the reactions).</summary>
         internal static IReadOnlyCollection<Vessel> Seen => vessels.Values;
 
-        /// <summary>Round start: forgets every vessel and the report's numbers (from Outcomes.ResetCloseCombat).</summary>
-        internal static void Reset()
-        {
-            vessels.Clear();
-            done.Clear();
-            releasing.Clear();
-            toContained.Clear();
-            toCleared.Clear();
-            tick = 0;
-            Runs = 0;
-        }
-
         /// <summary>
         /// The owner of the post-battle phase (K4's checklist and salvage) says the vessel's phase is done: its Closed run
         /// retires at the next observation (IncidentSignals.Done).

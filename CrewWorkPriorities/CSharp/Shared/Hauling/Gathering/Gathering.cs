@@ -13,8 +13,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Gathering
     {
-        internal static Module Register() => new Module("採集");
-
         internal enum Way { None, Hand, Tool }
 
         /// <summary>Takes longer than this: not meant to come off at all ("infinity", 999).</summary>

@@ -10,8 +10,6 @@ namespace CrewWorkPriorities
     /// <summary>Per-second cache of situation flags and of which tasks the available crew already covers.</summary>
     internal static partial class WorldState
     {
-        internal static Module Register() => new Module("世界狀態");
-
         private const double RefreshInterval = 1.0;
         /// <summary>Keep the boarding alert up briefly after the last intruder is gone (they hop between hulls).</summary>
         private const double BoardedHoldTime = 10.0;

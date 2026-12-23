@@ -216,37 +216,24 @@ namespace CrewWorkPriorities
 
         /// <summary>2.22.8 (K4, 認領 a): holds this round by kind, and those made while the kind's spec in force was board-solved.</summary>
         private static Dictionary<WorkKind, (int All, int Solved)> holds => Mine.holds;
-        /// <summary>The level the hold counts belong to (a new round starts them over).</summary>
-        private static ref Level holdsOf => ref Mine.holdsOf;
 
         /// <summary>
         /// 2.22.8 (K4, SPEC-2.22.8 §10.3 認領 a): ClaimBook holds of <paramref name="kind"/> this round (every owner's book).
         /// </summary>
-        internal static int HoldsThisRound(WorkKind kind) => FreshHolds() && holds.TryGetValue(kind, out var n) ? n.All : 0;
+        internal static int HoldsThisRound(WorkKind kind) => holds.TryGetValue(kind, out var n) ? n.All : 0;
 
         /// <summary>
         /// 認領 (a): holds of <paramref name="kind"/> this round made while the kind's spec in force was board-solved (the board
         /// picks; a claim then is a second picker: fireboard, doorboard, damageboard on). 0: the check holds.
         /// </summary>
-        internal static int HoldsWhileSolved(WorkKind kind) => FreshHolds() && holds.TryGetValue(kind, out var n) ? n.Solved : 0;
+        internal static int HoldsWhileSolved(WorkKind kind) => holds.TryGetValue(kind, out var n) ? n.Solved : 0;
 
         /// <summary>Counts one hold. No allocation once the kind is known.</summary>
         private static void CountHold(WorkKind kind)
         {
-            FreshHolds();
             holds.TryGetValue(kind, out var n);
             bool solved = Executor.Spec(kind).Solver == KindSolver.Board;
             holds[kind] = (n.All + 1, n.Solved + (solved ? 1 : 0));
-        }
-
-        /// <summary>A new round (another level loaded) starts the counts over; always true (for the accessors' expressions).</summary>
-        private static bool FreshHolds()
-        {
-            var level = Level.Loaded;
-            if (ReferenceEquals(level, holdsOf)) { return true; }
-            holdsOf = level;
-            holds.Clear();
-            return true;
         }
 
         /// <summary>A lease's task in words: its feed entry's label, else the kind's name.</summary>

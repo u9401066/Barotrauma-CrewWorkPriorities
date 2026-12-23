@@ -123,10 +123,5 @@ namespace CrewWorkPriorities
             ShipEventKind.DockingChanged => DirtyArea.Crew | DirtyArea.Board,
             _ => DirtyArea.Board,
         };
-
-        /// <summary>The module: its round reset only (published by the packages' own files).</summary>
-        internal static Module Register() => new Module("船上事件")
-        {
-        };
     }
 }

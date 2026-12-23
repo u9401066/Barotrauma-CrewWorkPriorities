@@ -145,14 +145,6 @@ namespace CrewWorkPriorities
                 foreach (int t in stale) { byTarget.Remove(t); }
                 stale.Clear();
             }
-
-            /// <summary>Forgets everything (round start).</summary>
-            public void Clear()
-            {
-                byTarget.Clear();
-                stale.Clear();
-                nextTrim = 0.0;
-            }
         }
     }
 }

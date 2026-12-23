@@ -121,8 +121,5 @@ namespace CrewWorkPriorities
             var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
             return manager != null && Roster.Ordered(manager) ? $"船員 {bot.Name} → 有空，但玩家命令還在" : null;
         }
-
-        /// <summary>The module.</summary>
-        internal static Module Register() => new Module("船員狀態機");
     }
 }

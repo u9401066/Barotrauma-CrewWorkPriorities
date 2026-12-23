@@ -89,9 +89,6 @@ namespace CrewWorkPriorities
         /// <summary>The tick counter.</summary>
         private static ref long tick => ref Mine.tick;
 
-        /// <summary>The module.</summary>
-        internal static Module Register() => new Module("事故");
-
         /// <summary>
         /// A source reports one incident's signals this tick: a run begins when it is present and none is live; the rules give
         /// the event; the machine steps (an event or its timeout). Ignored while &lt;IncidentFixes enemyvessel&gt; is off.

@@ -58,13 +58,11 @@ namespace CrewWorkPriorities
             public readonly double[] ledgerRan = { double.NaN, double.NaN, double.NaN, double.NaN };
             public double ClocksAt = double.NaN;
             public readonly Dictionary<Hull, (string Why, double At)> pumpSaid = new Dictionary<Hull, (string, double)>();
-            public double pumpRoundOf = double.NaN;
             public readonly Dictionary<Item, double> handSince = new Dictionary<Item, double>();
             public readonly Dictionary<Item, StarvedLoad> starvedLoads = new Dictionary<Item, StarvedLoad>();
             public readonly Dictionary<Item, bool> starvedSeen = new Dictionary<Item, bool>();
             public readonly Dictionary<Item, StarvedCause> starvedRound = new Dictionary<Item, StarvedCause>();
             public double starvedTickAt = double.NaN;
-            public double starvedRoundOf = double.NaN;
             public readonly Dictionary<Item, PowerWalk> starvedWalks = new Dictionary<Item, PowerWalk>();
             public readonly Dictionary<Connection, Connection> walkFrom = new Dictionary<Connection, Connection>();
             public readonly Queue<Connection> walkQueue = new Queue<Connection>();

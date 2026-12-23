@@ -21,8 +21,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class SelfCare
     {
-        internal static Module Register() => new Module("傷勢讓路");
-
         /// <summary>Well enough to put its own care off for a duty: vitality (vanilla's measure) at least this much and the profile's selfcare.</summary>
         internal const float DutyVitality = 60f;
         /// <summary>The bot's pool of dry rooms full within this many seconds counts as its room flooding.</summary>

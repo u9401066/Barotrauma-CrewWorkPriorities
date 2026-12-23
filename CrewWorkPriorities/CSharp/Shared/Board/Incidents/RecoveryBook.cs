@@ -54,9 +54,6 @@ namespace CrewWorkPriorities
         /// <summary>The tick counter (an item is probed once per tick however many checklists list it).</summary>
         private static ref long tick => ref Mine.tick;
 
-        /// <summary>The module.</summary>
-        internal static Module Register() => new Module("收尾");
-
         /// <summary>
         /// Once a second (phase 4, after ShipMode.Tick; the lazy chain at the same point): open a checklist per incident that
         /// reached Contained, build the signals, step each run, probe its open items, complete or give up. Only while

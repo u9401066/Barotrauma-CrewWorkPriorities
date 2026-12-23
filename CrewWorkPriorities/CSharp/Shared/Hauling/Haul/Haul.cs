@@ -19,8 +19,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Haul
     {
-        internal static Module Register() => new Module("搬運");
-
         internal static readonly Identifier OrderId = "cwphaul".ToIdentifier();
         /// <summary>Loose items of the same kind this close to the one ordered come along.</summary>
         internal const float SameKindRange = 600f;

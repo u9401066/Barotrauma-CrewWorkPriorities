@@ -92,22 +92,11 @@ namespace CrewWorkPriorities
         private static readonly Queue<GridInfo> supplyQueue = new Queue<GridInfo>();
         /// <summary>When the last tick ran (NaN: not since the switch went on or the round began).</summary>
         private static ref double starvedTickAt => ref Mine.starvedTickAt;
-        /// <summary>The round the counts belong to (WorldState.RoundStart when they were started).</summary>
-        private static ref double starvedRoundOf => ref Mine.starvedRoundOf;
 
         /// <summary>Once a second from Refresh, after ScanPower: classifies the starved important loads and says each new cause.</summary>
         internal static void StarvedTick()
         {
             if (!Config.IsAuthority) { return; }
-            if (starvedRoundOf != WorldState.RoundStart)
-            {
-                // A new round (WorldState's reset set a new start; DamageControl.Reset is the integrator's): start over.
-                starvedRoundOf = WorldState.RoundStart;
-                starvedLoads.Clear();
-                starvedRound.Clear();
-                starvedWalks.Clear();
-                starvedTickAt = double.NaN;
-            }
             starvedSeen.Clear();
             if (!Fixes.StarvedWhy.On)
             {
@@ -213,7 +202,7 @@ namespace CrewWorkPriorities
         /// <summary>The round's line ("缺電：k 台（沒電源 a、電源停 b、過載 c、斷線 d、繼電器 e、不明 f）"); null when none or switched off.</summary>
         internal static string StarvedRoundLine()
         {
-            if (!Fixes.StarvedWhy.On || starvedRound.Count == 0 || starvedRoundOf != WorldState.RoundStart) { return null; }
+            if (!Fixes.StarvedWhy.On || starvedRound.Count == 0) { return null; }
             var counts = new int[(int)StarvedCause.SwitchedOff + 1];
             foreach (var cause in starvedRound.Values) { counts[(int)cause]++; }
             return $"[CWP 回合] 缺電：{starvedRound.Count} 台（沒電源 {counts[(int)StarvedCause.NoSource]}、電源停 {counts[(int)StarvedCause.SourceDown]}、" +

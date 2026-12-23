@@ -17,9 +17,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class PressureDoors
     {
-        /// <summary>The module "撤離關門".</summary>
-        internal static Module Register() => new Module("撤離關門");
-
         /// <summary>APPROX A17: a player this near a boundary door (px, either side) keeps it from being closed (D3).</summary>
         internal const float PlayerRadius = 300f;
         /// <summary>APPROX A17: a player's use of a door counts this many seconds (D3).</summary>

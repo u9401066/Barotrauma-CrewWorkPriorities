@@ -3,9 +3,9 @@ using System.Collections.Generic;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Every feature, in the order their per-bot hooks run (<see cref="Module.Tick"/>: what comes first gets the bot
-    /// first), they are reset, read their settings and install their patches. What a feature registers is in its own
-    /// class, in Register(). A new feature: write its Register(), then add it here.
+    /// Every feature that registers anything, in the order their per-bot hooks run (<see cref="Module.Tick"/>: what comes first
+    /// gets the bot first), they start a round, read their settings and install their patches. What a feature registers is in its
+    /// own class, in Register(). A new feature: write its Register(), then add it here; one that is only called by others needs none.
     /// </summary>
     internal static class ModuleList
     {
@@ -33,25 +33,16 @@ namespace CrewWorkPriorities
             // 2.24.0: every player is sent the crew's lines in his own language (the chat's per-receiver hook).
             SpokenLines.Register(),
             // 2.21.0: the crew work board (feed, roster, leases, chart, journal; its tick runs last in WorldState.Refreshed)
-            // and the NPCs' minds. No per-bot hook: listed here for their round reset, their settings and the minds' patch.
+            // and the NPCs' minds. No per-bot hook: listed here for the leases that end with a round, their settings and the minds' patch.
             WorkBoard.Register(),
             // 2.22.2: the board's path cache (vanilla's own PathFinder, a few searches per frame within 1 ms).
             PathCache.Register(),
             Minds.Register(),
-            // 2.22.0: the ship's domains' host (the ledger, the item scan, the tracked machines): its round reset only.
+            // 2.22.0: the ship's domains' host (the ledger, the item scan, the tracked machines): what of it starts over with a round.
             DomainHost.Register(),
-            // 2.22.2: the ship's event bus and dirty versions, the incident book (L1), the actuator and the failure memory:
-            // their round resets only (the book and the actuator tick in WorldState.Refreshed, App/Wiring.cs).
-            ShipEvents.Register(),
-            IncidentBook.Register(),
+            // 2.22.2: the actuator (it ticks in WorldState.Refreshed, App/Wiring.cs): the last round's trips, kept to compare with.
             Actuator.Register(),
-            // 2.22.4: the ship mode (L0) and the crew members' machines (L3): their round resets only (the mode and the machines
-            // tick in WorldState.Refreshed or the frame driver's phases, App/Wiring.cs). 2.22.9 (K4): OldPathMeter is deleted.
-            ShipMode.Register(),
-            BotStates.Register(),
-            // 2.22.5 (C0): recovery's checklists and the escort/warden mirrors: their round resets only (the checklists tick in
-            // the phase-4 chain, App/Wiring.cs; the mirrors are stepped by their features' writes).
-            RecoveryBook.Register(),
+            // 2.22.5 (C0): the escort/warden mirrors, stepped by their features' writes: the sweep that ends dropped runs.
             Mirrors.Register(),
             // 2.25.0 (W3): how much of the crew's time is idle, and why (read only).
             IdleWatch.Register(),
@@ -60,7 +51,6 @@ namespace CrewWorkPriorities
             TaskSpawner.Register(),
             Fabrication.Register(),
             SelfAid.Register(),
-            SelfCare.Register(),
             // Before the priority rules: how long each bot has been in the flames, and taking it out, the same re-rank;
             // then who still goes to a reactor about to melt down, and taking the others out of its blast.
             FireSafety.Register(),
@@ -94,7 +84,6 @@ namespace CrewWorkPriorities
             Gunnery.Register(),
             // What the turrets cover outside (asked before a hostile out there keeps someone aboard).
             FieldsOfFire.Register(),
-            TurretAmmo.Register(),
             AmmoStock.Register(),
             Husks.Register(),
             // 2.23.0 (K2): our station under attack (sets StationAlarm, which the home chores ask).
@@ -102,9 +91,7 @@ namespace CrewWorkPriorities
 
             // Outside: the escort order and what hangs on it, and who has to get home.
             Escort.Register(),
-            Haul.Register(),
             Mining.Register(),
-            AIObjectiveLeaveSub.Register(),
             SubAlert.Register(),
             Stranded.Register(),
             StayInside.Register(),
@@ -174,9 +161,7 @@ namespace CrewWorkPriorities
             Kills.Register(),
             InjuryLog.Register(),
             Toolkit.Register(),
-            Gathering.Register(),
             Lights.Register(),
-            AIObjectiveEscort.Register(),
             Scooters.Register(),
             // The suit run first: SuitChoice's log leaves out the suit it has given the bot.
             SuitRun.Register(),
@@ -186,7 +171,6 @@ namespace CrewWorkPriorities
             Passengers.Register(),
             Readiness.Register(),
             Departure.Register(),
-            OutpostHands.Register(),
             HelmWatch.Register(),
             BattleDoors.Register(),
 
@@ -206,22 +190,16 @@ namespace CrewWorkPriorities
             Tidy.Register(),
             CloseCombat.Register(),
             RearAid.Register(),
-            WorldState.Register(),
             Perf.Register(),
-            Reports.Register(),
-            Incidents.Register(),
             BuddyAid.Register(),
             OutsideRescue.Register(),
             Outfit.Register(),
             // 2.21.3 (P0 #19): the combat loadout, after Outfit and the armory (its trips and the everyday swaps share one clothes trip).
             CombatGear.Register(),
             DamageControl.Register(),
-            // 2.22.3: keeping dry rooms dry (the flooding compartments' boundary doors; updated from DamageControl.Refresh).
-            PressureDoors.Register(),
             SealGuard.Register(),
             Dispatch.Register(),
             FoamGrenades.Register(),
-            RescueFight.Register(),
             Casualty.Register(),
             Triage.Register(),
             // Small wounds that heal by themselves: their trends and verdicts (after the forecast, before the report reads them).

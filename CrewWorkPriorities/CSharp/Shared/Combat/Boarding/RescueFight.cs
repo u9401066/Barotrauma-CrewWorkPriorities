@@ -13,8 +13,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class RescueFight
     {
-        internal static Module Register() => new Module("戰鬥救援");
-
         private static HashSet<(Character, Character)> noted => Mine.noted;
 
         public static bool Urgent(AIObjectiveFightIntruders fight, Character bot)

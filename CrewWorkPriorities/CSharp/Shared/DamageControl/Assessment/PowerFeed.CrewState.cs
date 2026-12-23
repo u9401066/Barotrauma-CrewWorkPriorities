@@ -19,7 +19,6 @@ namespace CrewWorkPriorities
             public int chargeLive;
             public int chargeGrants;
             public int chargeDone;
-            public double roundOf = double.NaN;
             public readonly HashSet<Item> gunBlockers = new HashSet<Item>();
             public readonly Dictionary<Item, Fix> fixes = new Dictionary<Item, Fix>();
             public int repairWants;

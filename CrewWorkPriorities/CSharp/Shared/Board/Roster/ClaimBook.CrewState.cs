@@ -16,7 +16,6 @@ namespace CrewWorkPriorities
         {
             public const int Slot = 29;
             public readonly Dictionary<WorkKind, (int All, int Solved)> holds = new Dictionary<WorkKind, (int, int)>();
-            public Level holdsOf;
         }
     }
 }

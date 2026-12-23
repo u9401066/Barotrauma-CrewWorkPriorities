@@ -60,18 +60,9 @@ namespace CrewWorkPriorities
         /// <summary>Charge jobs on the board this second (the power report's words).</summary>
         internal static int ChargeJobs => chargeLive;
 
-        /// <summary>The round the state belongs to (WorldState.RoundStart when it was started).</summary>
-        private static ref double roundOf => ref Mine.roundOf;
-
         /// <summary>Publishes this second's repair jobs and battery charge jobs (a BoardJobs source).</summary>
         internal static void Batteries(double now)
         {
-            // A new round: start over (no Reset hook of its own; the items of the last round are gone).
-            if (roundOf != WorldState.RoundStart)
-            {
-                roundOf = WorldState.RoundStart;
-                Reset();
-            }
             chargeLive = 0;
             if (!On)
             {
@@ -203,14 +194,6 @@ namespace CrewWorkPriorities
         {
             foreach (var charge in charges.Values) { charge.Offered = false; }
             ClearRepairs();
-        }
-
-        /// <summary>Round start: the batteries, the repairs and the counts forgotten.</summary>
-        internal static void Reset()
-        {
-            charges.Clear();
-            chargeLive = chargeGrants = chargeDone = 0;
-            ResetRepairs();
         }
     }
 }
