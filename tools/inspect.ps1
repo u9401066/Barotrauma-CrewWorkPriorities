@@ -112,10 +112,14 @@ function Test-CrewsConversion {
     $failed = 0
     foreach ($target in 'DedicatedServer', 'Barotrauma') {
         $name = "cwp_luacs_$target.dll"
-        & dotnet $crewsExe restore (Join-Path $before $name) (Join-Path $crewsOut "before.$target.dll") $pub | Out-Null
+        # Never the files of the last time: a restore that breaks off writes none, and those would be compared instead.
+        $files = foreach ($which in 'before', 'after') { Join-Path $crewsOut "$which.$target.dll" }
+        Remove-Item $files -Force -ErrorAction SilentlyContinue
+        & dotnet $crewsExe restore (Join-Path $before $name) $files[0] $pub | Out-Null
         if ($LASTEXITCODE -ne 0) { "PROVE the kept $target build can't be read"; $failed = 1 }
-        & dotnet $crewsExe restore (Join-Path $Work $name) (Join-Path $crewsOut "after.$target.dll") $pub | Select-Object -Last 5
+        & dotnet $crewsExe restore (Join-Path $Work $name) $files[1] $pub | Select-Object -Last 5
         if ($LASTEXITCODE -ne 0) { $failed = 1 }
+        if (@($files | Where-Object { Test-Path $_ }).Count -lt 2) { "PROVE broken off: the conversion couldn't be undone in the $target build, so nothing was compared (the error is above)"; $script:proved = 1; return }
         "-- $target, the conversion undone, against the build before:"
         # The methods it calls changed are judged by waits, and first values in another order by start. A member that is gone, new or
         # of another shape is a difference, whoever asks.
