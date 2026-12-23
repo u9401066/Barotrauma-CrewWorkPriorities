@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
                 {
                     skipped++;
                     // Only what heals by itself (Watch): watched, not "nothing usable" (with the trend and how long it takes).
-                    if (Watch.WatchOnly(patient)) { Note(rescuer, patient, now, $"先觀察：{Watch.Text(patient)}", watched: true); }
+                    if (Patients.LeftToHeal(patient)) { Note(rescuer, patient, now, $"先觀察：{Watch.Text(patient)}", watched: true); }
                     else { Note(rescuer, patient, now, MissingHead + across, missing: true); }
                 }
             }

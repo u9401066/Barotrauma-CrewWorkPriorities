@@ -261,9 +261,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// All the patient needs is being watched: something is, and nothing else needs care (MedicalKnowledge.NeedsCare
         /// leaves out what is watched). The medic doesn't stand by for them, a rescue of them is done, and (2.26.0) their
-        /// vitality alone is no life in danger (Patients.IsUrgent).
+        /// vitality alone is no life in danger (Patients.HealsAlone). NeedsCare is kept half a second, so it is asked first.
         /// </summary>
-        internal static bool WatchOnly(Character patient) => On && (Any(patient) || LooksOver(patient)) && !MedicalKnowledge.NeedsCare(patient);
+        internal static bool WatchOnly(Character patient) => On && !MedicalKnowledge.NeedsCare(patient) && (Any(patient) || LooksOver(patient));
 
         /// <summary>
         /// Nothing watched yet: a wound of this very second isn't sampled, so it is looked at now (<see cref="TrackOf"/>), or a

@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
         BackOff,
         /// <summary>Nothing it could give (the rescue gate).</summary>
         Gate,
-        /// <summary>2.26.0: nothing it should give: every wound is being watched (the rescue gate, <see cref="Watch"/>).</summary>
+        /// <summary>2.26.0: nothing it should give: every wound is being watched (the rescue gate, <see cref="Patients.LeftToHeal"/>).</summary>
         Watching,
         /// <summary>The home scope's station rule.</summary>
         Station,
@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
             if (!Awareness.Knows(bot, Awareness.Kind.Patient, p)) { return TreatBar.Unaware; }
             // 2.21.1 (T, treatbackoff; always on since 2.22.9): the back-off never holds the life floor's round back.
             if (!floor && BackedOff(bot, p)) { return TreatBar.BackOff; }
-            if (!(cached ? RescueGate.AllowsCached(bot, p) : RescueGate.Allows(bot, p))) { return Watch.WatchOnly(p) ? TreatBar.Watching : TreatBar.Gate; }
+            if (!(cached ? RescueGate.AllowsCached(bot, p) : RescueGate.Allows(bot, p))) { return LeftToHeal(p) ? TreatBar.Watching : TreatBar.Gate; }
             if (HomeScope.Station != null && p.CurrentHull?.Submarine is Submarine where && where == HomeScope.Station &&
                 !HomeScope.MayWorkAt(bot, where, HomeWork.Rescue, FirstAidRules.LifeWork(p), FirstAidRules.StationCapExempt(p), Sides.IsCrew(p)))
             {
