@@ -95,7 +95,6 @@
   <!-- Combat/Boarding/Extract.cs -->
   <cwplog.52438d07>[0] 從敵船 [1] 救回來了</cwplog.52438d07>
   <!-- Combat/Boarding/RescueFight.cs -->
-  <cwplog.649791b0>戰鬥救援</cwplog.649791b0>
   <cwplog.bbdedaee>[0]：[1] 在 [2] 身邊（[3]）→ 先清除入侵者，再讓人進去救</cwplog.bbdedaee>
   <!-- Combat/CloseCombat/CloseCombat.Discipline.cs -->
   <cwplog.727ab81a>[0] 先不開火（[1]，[2] 公尺）：打得中的機會 [3]%（散布 ±[4]°、武器技能 [5]），等牠近一點</cwplog.727ab81a>
@@ -305,12 +304,20 @@
   <cwplog.e4790df1>剛離港</cwplog.e4790df1>
   <cwplog.ef25928c>重傷</cwplog.ef25928c>
   <cwplog.f6b90916>[0] 是醫官，有傷患要看</cwplog.f6b90916>
+  <!-- Combat/Turrets/PreciousRounds.Crew.cs -->
+  <cwplog.3b721ae3>彈藥：[0] 把好彈 [1] 裝進了 [2]（外面沒有值得的目標，船上還有普通彈）</cwplog.3b721ae3>
+  <cwplog.5ce29e9a>彈藥：好彈留給 BOSS 和敵船，平常先裝普通彈；[0]</cwplog.5ce29e9a>
+  <cwplog.70912476>彈藥：沒有值得用好彈的目標了，接下來先裝普通彈；[0]</cwplog.70912476>
+  <cwplog.a22949cd>船上現在沒有好彈</cwplog.a22949cd>
+  <cwplog.dc093236>彈藥：[0] 值得用好彈，砲塔接下來先裝：[1]</cwplog.dc093236>
+  <cwplog.fdd00518>（[0] 在砲裡）</cwplog.fdd00518>
+  <!-- Combat/Turrets/PreciousRounds.cs -->
+  <cwplog.0a0acae7>好彈留著</cwplog.0a0acae7>
   <!-- Combat/Turrets/TurretAmmo.Runner.cs -->
   <cwplog.f5836a88>彈藥：[0] 剩 [1]%，沒人有空送，砲手打完自己裝</cwplog.f5836a88>
   <!-- Combat/Turrets/TurretAmmo.cs -->
   <cwplog.31c9e075>彈藥：[0] 剩 [1]%，船上找不到備彈</cwplog.31c9e075>
   <cwplog.70720765>改做更急的事</cwplog.70720765>
-  <cwplog.aa011723>砲塔送彈</cwplog.aa011723>
   <cwplog.b0ae32a0>彈藥：[0] 沒彈藥了，船上也找不到備彈（暫不派人上這座砲塔）</cwplog.b0ae32a0>
   <cwplog.d47b404d>，砲手打完自己裝</cwplog.d47b404d>
   <cwplog.d611f639>彈藥：[0] 沒送到 [1]（[2]）[3]</cwplog.d611f639>

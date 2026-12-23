@@ -281,6 +281,10 @@
   <cwp.setting.ammostock.scrapcrates>Scrap empty crates</cwp.setting.ammostock.scrapcrates>
   <cwp.setting.ammostock.scrapcrates.desc>Empty crates left on the floor are taken to be deconstructed.</cwp.setting.ammostock.scrapcrates.desc>
   <cwp.setting.ammostock.priority>Priority</cwp.setting.ammostock.priority>
+  <cwp.setting.preciousrounds.enabled>Enabled</cwp.setting.preciousrounds.enabled>
+  <cwp.setting.preciousrounds.enabled.desc>Turret rounds made of alien material, or many times the price of a plain one, are kept for bosses and enemy vessels; otherwise plain ones are loaded first. With nothing else left they are used, and what a player loads stays in. Off: vanilla loads the best round first, whatever is outside.</cwp.setting.preciousrounds.enabled.desc>
+  <cwp.setting.preciousrounds.putback>Put them back in calm</cwp.setting.preciousrounds.putback>
+  <cwp.setting.preciousrounds.putback.desc>When it is calm again, precious rounds the crew loaded are changed for plain ones and go back to their shelf. Never what a player loaded.</cwp.setting.preciousrounds.putback.desc>
   <cwp.setting.armory.enabled>Enabled</cwp.setting.armory.enabled>
   <cwp.setting.armory.enabled.desc>Turns armory on or off.</cwp.setting.armory.enabled.desc>
   <cwp.setting.armory.mincombat>Least combat value of a weapon</cwp.setting.armory.mincombat>
@@ -1216,6 +1220,7 @@
   <cwp.section.partners>Teammates of the players</cwp.section.partners>
   <cwp.section.passengers>Passengers</cwp.section.passengers>
   <cwp.section.pockets>Pockets</cwp.section.pockets>
+  <cwp.section.preciousrounds>Keep the good rounds</cwp.section.preciousrounds>
   <cwp.section.reactorfuel>Reactor fuel</cwp.section.reactorfuel>
   <cwp.section.readiness>Readiness</cwp.section.readiness>
   <cwp.section.recharge>Recharge</cwp.section.recharge>

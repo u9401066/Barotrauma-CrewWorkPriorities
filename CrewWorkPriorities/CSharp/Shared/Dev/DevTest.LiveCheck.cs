@@ -168,6 +168,7 @@ namespace CrewWorkPriorities
             yield return ("焊補", SealSmoke); // 2.22.8 K4: a Seal offer per breach, no errand 11/17, stalls replaced (DevTest.DamageWorkSmoke)
             yield return ("認領", ClaimSmoke); // 2.22.8 K4: no ClaimBook hold or RosterSweep claim where the board decides (DevTest.DamageWorkSmoke)
             yield return ("戰鬥協助", CombatAssistSmoke); // 2.22.8 K5: the second gunner's grace (DevTest.DamageWorkSmoke)
+            yield return ("好彈", PreciousSmoke); // 2.26.0: no precious round shot at small fry by a bot (DevTest.PreciousRounds)
             // 2.22.9 (integrator, §10.3): off means vanilla (DevTest.OffVanillaSmoke).
             yield return ("舊路徑", OldPathSmoke);
             yield return ("派工", OriginSmoke);

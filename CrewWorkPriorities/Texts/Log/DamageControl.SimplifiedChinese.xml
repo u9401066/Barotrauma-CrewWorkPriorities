@@ -185,7 +185,6 @@
   <cwplog.51f19af0>潜水服路线（&lt;SuitRun enabled&gt;）关着，没有水压预测 → [0]</cwplog.51f19af0>
   <cwplog.82fed691>不会提早撤离[0]</cwplog.82fed691>
   <!-- DamageControl/Pressure/PressureDoors.Jobs.cs -->
-  <cwplog.54429a1d>撤离关门</cwplog.54429a1d>
   <cwplog.92206efe>[0]一带 已净空 → 关门保干：[1]（干侧 [2] 人，船 [3] 命）→ [4]</cwplog.92206efe>
   <cwplog.d7bb2186>[0] 关上了 [1]（关门保干）</cwplog.d7bb2186>
   <!-- DamageControl/Pressure/PressureDoors.Players.cs -->

@@ -73,8 +73,6 @@
   <cwplog.a86aa080>the big creature [0] (health [1]) is [2] m away; not attacked unless it attacks</cwplog.a86aa080>
   <cwplog.a8955f3f>[0] is near, but [1] themselves → doesn't engage</cwplog.a8955f3f>
   <cwplog.c23bb60d>[0] paralysis [1] ([2]), about [3] m from the sub, no antidote in the team → calls everyone back to the sub</cwplog.c23bb60d>
-  <!-- Escort/Objective/AIObjectiveEscort.cs -->
-  <cwplog.0ab19386>combat while escorting</cwplog.0ab19386>
   <!-- Escort/Order/Escort.Reinforce.cs -->
   <cwplog.09937a4f>[0] [1], nobody sent for now: [2] (lanerescue)</cwplog.09937a4f>
   <cwplog.3576af77>[0] enemies, only [1] who can fight</cwplog.3576af77>

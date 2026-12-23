@@ -204,12 +204,12 @@ namespace CrewWorkPriorities
             return found;
         }
 
-        private static bool Named(XElement e, string name) => e.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase);
+        internal static bool Named(XElement e, string name) => e.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase);
 
-        private static string AttrText(XElement e, string name) =>
+        internal static string AttrText(XElement e, string name) =>
             e?.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase))?.Value;
 
-        private static float Attr(XElement e, string name, float fallback) =>
+        internal static float Attr(XElement e, string name, float fallback) =>
             float.TryParse(AttrText(e, name), NumberStyles.Float, CultureInfo.InvariantCulture, out float v) ? v : fallback;
 
         private static bool Bool(XElement e, string name) => string.Equals(AttrText(e, name)?.Trim(), "true", StringComparison.OrdinalIgnoreCase);

@@ -197,6 +197,9 @@
   <cwptext.a36ac8cd>someone else is doing it</cwptext.a36ac8cd>
   <cwptext.ca27df7f>its present job can't use it (cabinet or skill)</cwptext.ca27df7f>
   <cwptext.e2cad9ed>ammo stock: sort, refill, make ammo</cwptext.e2cad9ed>
+  <!-- Combat/AmmoStock/AmmoStock.Precious.cs -->
+  <cwptext.6a5e8f9a>no plain round to put in instead</cwptext.6a5e8f9a>
+  <cwptext.d90f6e66>ammunition: plain rounds back into [0]</cwptext.d90f6e66>
   <!-- Combat/AmmoStock/AmmoStock.Report.cs -->
   <cwptext.61185f4a>We're in port, remember to buy ammo: [0]</cwptext.61185f4a>
   <cwptext.d143b81c>[0]: only [1] boxes in reserve (target [2], [3])</cwptext.d143b81c>
@@ -1645,8 +1648,6 @@
   <cwptext.9a2dc3b6>can't use this machine</cwptext.9a2dc3b6>
   <cwptext.cf2b9c8d>someone else is swapping it</cwptext.cf2b9c8d>
   <cwptext.f0c44bf3>[0], refuel: [1]</cwptext.f0c44bf3>
-  <!-- Logistics/Refuel/Refuel.Home.cs -->
-  <cwptext.c33364df>fill up before leaving</cwptext.c33364df>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwptext.069aa4cf> holds [0], which doesn't belong there</cwptext.069aa4cf>
   <cwptext.0819d900>Everyone back to the sub or put on a mask!</cwptext.0819d900>
@@ -1665,6 +1666,8 @@
   <cwptext.7a99f22b>not burning</cwptext.7a99f22b>
   <cwptext.901545dd>consumption not measured yet</cwptext.901545dd>
   <cwptext.fd45fb90>about [0] min</cwptext.fd45fb90>
+  <!-- Logistics/Refuel/Refuel.cs -->
+  <cwptext.c33364df>fill up before leaving</cwptext.c33364df>
   <!-- Logistics/Salvage/WreckSalvage.Jobs.cs -->
   <cwptext.2854505d>vanilla doesn't let it be taken</cwptext.2854505d>
   <cwptext.58fd6811>a heavy suit has to go through water (vanilla gives up)</cwptext.58fd6811>
@@ -1782,9 +1785,6 @@
   <cwptext.61b7b8d8>My bag is full, leaving [0] for now.</cwptext.61b7b8d8>
   <!-- Logistics/Upkeep/Upkeep.Board.cs -->
   <cwptext.63c5a03c>refit: [0]</cwptext.63c5a03c>
-  <!-- Logistics/Upkeep/Upkeep.Home.cs -->
-  <cwptext.973da20e>restock the station</cwptext.973da20e>
-  <cwptext.a3d61201>refit</cwptext.a3d61201>
   <!-- Logistics/Upkeep/Upkeep.Overhaul.cs -->
   <cwptext.1616646a>can't get to that sub</cwptext.1616646a>
   <cwptext.5385499a>under orders, busy or can't get away</cwptext.5385499a>
@@ -1809,6 +1809,8 @@
   <cwptext.ee458df7>on something more important</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>the maintenance round will bring the sub's spare ones over</cwptext.244a2d6d>
+  <cwptext.973da20e>restock the station</cwptext.973da20e>
+  <cwptext.a3d61201>refit</cwptext.a3d61201>
   <cwptext.dcb6f5ff>bring some over from the sub before leaving (&lt;Upkeep restock&gt; is off)</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->
   <cwptext.4e906102>Medical report: [0] died[1][2]. Last condition: [3]</cwptext.4e906102>

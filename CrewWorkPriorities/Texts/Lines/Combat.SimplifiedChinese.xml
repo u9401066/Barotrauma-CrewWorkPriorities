@@ -24,6 +24,8 @@
   <cwpline.combat.arm.dry>[name]，你的枪没子弹了，我去[where]拿[item]给你！</cwpline.combat.arm.dry>
   <cwpline.combat.arm.fetch>我去[where]拿[item]！</cwpline.combat.arm.fetch>
   <cwpline.combat.arm.return>[item]放回[where]了。</cwpline.combat.arm.return>
+  <!-- 2.26.0: the runner brings the precious rounds; [gun] the turret -->
+  <cwpline.combat.ammo.good>这个值得！我把好弹送去[gun]！</cwpline.combat.ammo.good>
   <!-- 2.25.2: under fire, the way out ([sec] seconds the ship still has, [dir] one of the directions below) -->
   <cwpline.fight.losing>这样打下去船约 [sec] 秒后就撑不住了！开船的人往[dir]拉开距离，炮位和补洞都别停；真的守不住就准备弃船！</cwpline.fight.losing>
   <cwpline.fight.losing.helm>这样打下去船约 [sec] 秒后就撑不住了！我先把船往[dir]开远，炮位和补洞都别停；真的守不住就准备弃船！</cwpline.fight.losing.helm>

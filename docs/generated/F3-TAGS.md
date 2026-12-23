@@ -115,7 +115,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 回收]` | recycling |  | `Crew/HomeScope/HomeScope.Origin.cs`, `Logistics/BulkHaul/AIObjectiveBulkHaul.cs`, `Logistics/BulkHaul/BulkHaul.cs`, `Logistics/Departure/Departure.Home.cs` and 7 more |
 | `[CWP 地板]` | floor |  | `Logistics/Storage/FloorSweep.Board.cs`, `Logistics/Storage/FloorSweep.Trips.cs`, `Logistics/Storage/FloorSweep.cs` |
 | `[CWP 庫存]` | stock |  | `Logistics/Stock/CampaignSave.cs`, `Logistics/Stock/ConsumptionFile.cs`, `Logistics/Stock/StockLedger.cs`, `Logistics/Stock/SurgicalStock.cs` and 4 more |
-| `[CWP 彈藥庫存]` | ammunition stock |  | `Combat/AmmoStock/AmmoStock.Board.cs`, `Combat/AmmoStock/AmmoStock.Jobs.cs`, `Combat/AmmoStock/AmmoStock.Keeper.cs`, `Combat/AmmoStock/AmmoStock.Report.cs` and 1 more |
+| `[CWP 彈藥庫存]` | ammunition stock |  | `Combat/AmmoStock/AmmoStock.Board.cs`, `Combat/AmmoStock/AmmoStock.Jobs.cs`, `Combat/AmmoStock/AmmoStock.Keeper.cs`, `Combat/AmmoStock/AmmoStock.Precious.cs` and 2 more |
 | `[CWP 戰備]` | combat readiness |  | `Logistics/CombatGear/CombatGear.Guards.cs`, `Logistics/CombatGear/CombatGear.Log.cs`, `Logistics/CombatGear/CombatGear.Plan.cs` |
 | `[CWP 戰後]` | after the fight |  | `Logistics/Salvage/PostBattle.cs` |
 | `[CWP 打撈]` | wreck salvage |  | no literal (printed through a variable) |

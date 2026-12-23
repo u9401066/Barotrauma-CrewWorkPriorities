@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
         public readonly Item Item;
         public readonly ItemContainer To;
         public Func<Item, bool> RemoveExisting;
+        /// <summary>2.26.0: what <see cref="RemoveExisting"/> picks comes out even when the loader has another free slot (a good round put back).</summary>
+        public bool MakeRoom;
         public Func<bool> Then;
         public string Failure;
         public Item FailedOn;
@@ -161,6 +163,7 @@ namespace CrewWorkPriorities
                     () => new AIObjectiveContainItem(character, Item, To, objectiveManager)
                     {
                         RemoveEmpty = loader,
+                        RemoveExisting = MakeRoom,
                         RemoveExistingWhenNecessary = loader,
                         RemoveExistingPredicate = RemoveExisting,
                         RemoveMax = loader ? 1 : null

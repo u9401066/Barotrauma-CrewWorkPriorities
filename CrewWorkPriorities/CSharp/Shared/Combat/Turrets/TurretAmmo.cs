@@ -97,6 +97,7 @@ namespace CrewWorkPriorities
                 Measure(g.Item, s, now);
                 Notes(g, s);
             }
+            PreciousRounds.Watch(guns, now);
             pending = null;
             // 2.25.2: a player's gun that is empty gets a runner of its own beside the one under way.
             if (!Gunnery.Settings.AmmoRunner || !combat || Runs() >= 2) { return; }
@@ -158,7 +159,8 @@ namespace CrewWorkPriorities
             if (s.Empty) { if (double.IsNaN(s.EmptySince)) { s.EmptySince = now; } }
             else { s.EmptySince = double.NaN; }
             if (!anySpent) { s.Refill = false; }
-            else if (s.Share < LowShare || spentLoader) { s.Refill = true; }
+            else if (s.Share < LowShare || spentLoader || PreciousRounds.Calls(s.Loader)) { s.Refill = true; }
+            if (s.Refill && !s.Empty && PreciousRounds.Waits(s.Loader)) { s.Refill = false; } // 2.26.0: only good rounds left to bring
             (s.Spare, s.Leftover) = s.Loader != null && (s.Empty || s.Refill) ? Spare(s.Loader) : (-1, -1);
         }
 
@@ -297,11 +299,7 @@ namespace CrewWorkPriorities
             var ids = loader.ContainableItemIdentifiers;
             foreach (var it in Item.ItemList)
             {
-                if (it.Removed || it.Condition <= 0f || it.Illegitimate || !it.HasIdentifierOrTags(ids)) { continue; }
-                if (it.Container is Item parent && (loaders.Contains(parent) || parent.HasTag(AmmoSource) || parent.HasTag(DepthChargeSource))) { continue; }
-                var root = it.GetRootInventoryOwner();
-                if (root is Character holder && (!holder.IsBot || holder.IsDead || !Sides.IsCrew(holder))) { continue; }
-                if (!WorldState.IsCrewSub(it.Submarine ?? root?.Submarine)) { continue; }
+                if (!IsSpare(it, ids)) { continue; }
                 n.any++;
                 if (it.ConditionPercentage >= Gunnery.Settings.LowAmmo) { n.fresh++; }
             }

@@ -95,7 +95,6 @@
   <!-- Combat/Boarding/Extract.cs -->
   <cwplog.52438d07>[0] is back from the enemy sub [1]</cwplog.52438d07>
   <!-- Combat/Boarding/RescueFight.cs -->
-  <cwplog.649791b0>combat rescue</cwplog.649791b0>
   <cwplog.bbdedaee>[0]: [1] is next to [2] ([3]) → clear the intruders first, then let someone in to help</cwplog.bbdedaee>
   <!-- Combat/CloseCombat/CloseCombat.Discipline.cs -->
   <cwplog.727ab81a>[0] holds fire ([1], [2] m): [3]% chance to hit (spread ±[4]°, weapons skill [5]), waiting for it to come closer</cwplog.727ab81a>
@@ -305,12 +304,20 @@
   <cwplog.e4790df1>just left port</cwplog.e4790df1>
   <cwplog.ef25928c>badly hurt</cwplog.ef25928c>
   <cwplog.f6b90916>[0] is a medic, and someone is hurt</cwplog.f6b90916>
+  <!-- Combat/Turrets/PreciousRounds.Crew.cs -->
+  <cwplog.3b721ae3>Ammunition: [0] put the good round [1] into [2] (nothing worth it outside, and plain rounds aboard)</cwplog.3b721ae3>
+  <cwplog.5ce29e9a>Ammunition: good rounds are kept for bosses and enemy vessels, plain ones go in first; [0]</cwplog.5ce29e9a>
+  <cwplog.70912476>Ammunition: nothing worth the good rounds any more, plain ones go in next; [0]</cwplog.70912476>
+  <cwplog.a22949cd>no good rounds aboard now</cwplog.a22949cd>
+  <cwplog.dc093236>Ammunition: [0] is worth the good rounds, the turrets load these next: [1]</cwplog.dc093236>
+  <cwplog.fdd00518> ([0] in the guns)</cwplog.fdd00518>
+  <!-- Combat/Turrets/PreciousRounds.cs -->
+  <cwplog.0a0acae7>Good rounds kept</cwplog.0a0acae7>
   <!-- Combat/Turrets/TurretAmmo.Runner.cs -->
   <cwplog.f5836a88>ammo: [0] at [1]%, nobody free to bring more, the gunner loads when it's empty</cwplog.f5836a88>
   <!-- Combat/Turrets/TurretAmmo.cs -->
   <cwplog.31c9e075>ammo: [0] at [1]%, no spare ammo found aboard</cwplog.31c9e075>
   <cwplog.70720765>doing something more urgent instead</cwplog.70720765>
-  <cwplog.aa011723>turret ammunition runs</cwplog.aa011723>
   <cwplog.b0ae32a0>ammo: [0] is out of ammo and there's none aboard (nobody is sent to this turret for now)</cwplog.b0ae32a0>
   <cwplog.d47b404d>, the gunner loads when it's empty</cwplog.d47b404d>
   <cwplog.d611f639>ammo: [0] didn't bring any to [1] ([2])[3]</cwplog.d611f639>
