@@ -217,6 +217,8 @@ Since 2.22.4 the RESULT line also carries (each only when its part ran):
   for the garbage collector in ms, and MB allocated, a second), `jit_ms` (compiling inside CWP's calls, the whole round, ms),
   `patch_avg` (the sampled patches, not in `perf_avg`) and `trace_avg` (the trace and the incident log), ms a second; `warm` (the
   percent of CWP's methods that `<RuntimeFixes warmup>` had compiled when the round began; −1: it is off).
+- the longest call (2.26.0): `perf_max_jit` and `perf_max_gc`, what of `perf_max` was compiling and waiting for the garbage
+  collector, in ms; `perf_max=…@phase-3` is a phase of the second by its number (as in 「相位 3 火警與派工」).
 - machines: `l3_looser` (the bot machine looser than the old checks: must be 0), `mach_bad`, `mach_inv`, `lease_bad`,
   `ship_diff`.
 - incidents: `inc_breach`, `inc_fire`, `inc_unexplained` (unstaffed with no stated reason while someone was free).

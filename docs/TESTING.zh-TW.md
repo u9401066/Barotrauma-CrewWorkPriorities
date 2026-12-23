@@ -190,6 +190,8 @@ flowchart TD
   `start_16`、`start_max`（開局 20 秒內的同樣數字，其他數字都不含這一段：超過 16.7 毫秒的格數、最慢幾毫秒）、`gc_ms`、`mb_s`（每秒等垃圾回收幾毫秒、
   配置幾 MB）、`jit_ms`（CWP 的呼叫裡花在編譯的時間，整回合，毫秒）、`patch_avg`（抽樣計時的補丁，不在 `perf_avg` 內）、`trace_avg`
   （工作追蹤和事件紀錄），都是每秒毫秒；`warm`（回合開始時 `<RuntimeFixes warmup>` 已經編譯好百分之幾；−1：沒有開）。
+- 最長的那一次（2.26.0）：`perf_max_jit`、`perf_max_gc`（`perf_max` 裡面編譯、等垃圾回收各幾毫秒）；`perf_max=…@phase-3` 是每秒流程的第幾段
+  （就是「相位 3 火警與派工」的 3）。
 - 狀態機：`l3_looser`（bot 狀態機比舊判斷鬆的次數，必須是 0）、`mach_bad`、`mach_inv`、`lease_bad`、`ship_diff`。
 - 事故：`inc_breach`、`inc_fire`、`inc_unexplained`（沒人管、沒說原因、又有人有空）。
 - 舊的損管路徑（到 2.22.8 為止）：`oldpath=a/b/c/d/e/f/g/h/i`（回合行「損管舊路徑」，D2 的根據）。P1/P2 在 2.22.9 刪了，

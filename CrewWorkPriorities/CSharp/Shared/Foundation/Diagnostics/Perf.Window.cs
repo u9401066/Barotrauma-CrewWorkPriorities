@@ -62,12 +62,18 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The round's longest single call (after the warm-up): its milliseconds and its slot's ASCII id; 0 and "none" when nothing was timed.</summary>
+        /// <summary>The slot with the round's longest single call after the warm-up, parts and diagnostic runs aside (null: nothing was timed).</summary>
+        private static Slot Longest() => Features.Where(s => s.Calls > 0).OrderByDescending(s => s.MaxTicks).FirstOrDefault();
+
+        /// <summary>
+        /// The round's longest single call (after the warm-up): its milliseconds and its slot's ASCII id; 0 and "none" when nothing was
+        /// timed. 2.26.0: a phase of the second by its number ("相位 3 火警與派工": phase-3; until then a hash nobody could read).
+        /// </summary>
         internal static void RoundMax(out double ms, out string ascii)
         {
-            var worst = slots.Values.Where(s => !s.Detail && !s.Diagnostic && s.Calls > 0).OrderByDescending(s => s.MaxTicks).FirstOrDefault();
+            var worst = Longest();
             ms = worst == null ? 0.0 : worst.MaxTicks * msPerTick;
-            ascii = worst == null ? "none" : Ascii(worst.Name);
+            ascii = worst == null ? "none" : worst.Phase && worst.Name.Split(' ') is { Length: > 1 } words ? "phase-" + words[1] : Ascii(worst.Name);
         }
 
         /// <summary>Budget of one call of the world chain's slots (ms): SPEC §3.2's phase budget, reported, never enforced.</summary>
@@ -85,7 +91,7 @@ namespace CrewWorkPriorities
         {
             if (!warm) { return "效能：回合太短，還在暖機（沒有量）"; }
             double now = GameClock.Now;
-            var worst = slots.Values.Where(s => !s.Detail && !s.Diagnostic && s.Calls > 0).OrderByDescending(s => s.MaxTicks).FirstOrDefault();
+            var worst = Longest();
             double share = Share(now);
             var sb = new StringBuilder($"效能：正式 平均每秒 {share * 10.0:0.00} 毫秒（{share:0.00}%）、{DiagnosticWords(now)} 毫秒｜");
             if (worst == null) { sb.Append("沒有計時的呼叫"); }
@@ -135,6 +141,7 @@ namespace CrewWorkPriorities
         /// world_max=1.8 log_peak=240" (ms per second, calls over 8 ms, the world chain's slowest call in ms, the most printed
         /// console lines in one minute). Empty before the warm-up ended (except log_peak). 2.22.4: the world chain's field is
         /// world_max (2.22.2-2.22.3 wrote phase_max); phase_max is now the slicer's slowest phase (Outcomes.FrameResultFields).
+        /// 2.26.0: first perf_max_jit and perf_max_gc, what of the line's perf_max was compiling and collecting (ms).
         /// </summary>
         internal static string ResultFields()
         {
@@ -142,7 +149,9 @@ namespace CrewWorkPriorities
             if (!warm) { return log; }
             double now = GameClock.Now;
             double world = slots.Values.Where(s => s.Own && !s.Phase).Select(s => s.MaxTicks * msPerTick).DefaultIfEmpty(0.0).Max();
-            return string.Format(CultureInfo.InvariantCulture, " perf_avg={0:0.00} perf_slow={1} world_max={2:0.0}{3}", Share(now) * 10.0, SlowCalls(), world, log);
+            var why = Longest()?.MaxCost ?? default;
+            return string.Format(CultureInfo.InvariantCulture, " perf_max_jit={0:0.0} perf_max_gc={1:0.0} perf_avg={2:0.00} perf_slow={3} world_max={4:0.0}{5}",
+                why.JitMs, why.PauseMs, Share(now) * 10.0, SlowCalls(), world, log);
         }
 
         /// <summary>An ASCII id for a slot name ([CWP RESULT] must survive any console encoding).</summary>
