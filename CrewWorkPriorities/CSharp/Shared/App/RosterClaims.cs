@@ -38,8 +38,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Why an idle bot stands there on purpose (null: it doesn't): a player's order, standing by, a post it is tethered to, the
-        /// sub watch, wounds; docked with the home's work done, the rest.
+        /// Why an idle bot stands there on purpose (null: it doesn't): a player's order, standing by (told to, or kept back by the
+        /// board as a reserve for repairs or patients, 2.26.0), a post it is tethered to, the sub watch, wounds; docked with the
+        /// home's work done, the rest.
         /// </summary>
         private static string RestsOnPurpose(Character c)
         {
@@ -48,6 +49,7 @@ namespace CrewWorkPriorities
             if (Roster.Ordered(manager)) { return "照玩家命令"; }
             if (SubWatch.IsWatch(c)) { return "留船值班"; }
             if (Leases.TetherOf(c) != null) { return "守著崗位"; }
+            if (Leases.CurrentOf(c) is BoardLease { Hold: LeaseHold.Reserve }) { return "待命"; }
             if (Roster.Unfit(c)) { return "受傷或輪休"; }
             return HomeLoop.Resting ? "家裡的事做完了，休息" : null;
         }

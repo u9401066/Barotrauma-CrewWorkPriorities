@@ -19,6 +19,8 @@ namespace CrewWorkPriorities
             public int endDone;
             public int endFailed;
             public int endTaken;
+            public int endHanded;
+            public int endBroken;
             public int endStuck;
             public int endOther;
             public readonly Dictionary<int, int> admittedBySource = new Dictionary<int, int>();

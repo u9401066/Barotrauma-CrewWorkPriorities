@@ -20,10 +20,15 @@ namespace CrewWorkPriorities
 
         /// <summary>Runs started this round per group (index of <see cref="ChoreGroups"/>; the last slot: any other group).</summary>
         private static int[] granted => Mine.granted;
-        /// <summary>Ends this round: done, failed, taken away, stuck, other (unknown cause).</summary>
+        /// <summary>
+        /// Ends this round: done, failed, taken by someone else, given up by its owner, broken off (a fight, an order, more urgent
+        /// work; until 2.26.0 these three were one count, "被搶"), stuck, other (unknown cause).
+        /// </summary>
         private static ref int endDone => ref Mine.endDone;
         private static ref int endFailed => ref Mine.endFailed;
         private static ref int endTaken => ref Mine.endTaken;
+        private static ref int endHanded => ref Mine.endHanded;
+        private static ref int endBroken => ref Mine.endBroken;
         private static ref int endStuck => ref Mine.endStuck;
         private static ref int endOther => ref Mine.endOther;
         /// <summary>Wave-2 jobs admitted this second per source.</summary>
@@ -84,7 +89,8 @@ namespace CrewWorkPriorities
                 any = true;
             }
             if (any) { sb.Append('）'); }
-            sb.Append("｜結束：完成 ").Append(endDone).Append("、失敗 ").Append(endFailed).Append("、被搶 ").Append(endTaken).Append("、卡住 ").Append(endStuck);
+            sb.Append("｜結束：完成 ").Append(endDone).Append("、失敗 ").Append(endFailed).Append("、被搶 ").Append(endTaken)
+                .Append("、交出 ").Append(endHanded).Append("、被打斷 ").Append(endBroken).Append("、卡住 ").Append(endStuck);
             if (endOther > 0) { sb.Append("、不明 ").Append(endOther); }
             if (EmptyGrants > 0) { sb.Append("、派了沒得做 ").Append(EmptyGrants); }
             sb.Append("；被同類取代 ").Append(Executor.Trips.SilentReplaced);
@@ -112,7 +118,9 @@ namespace CrewWorkPriorities
                 case EndCause.Failed or EndCause.Unreachable: endFailed++; break;
                 case EndCause.Stalled or EndCause.NoShow: endStuck++; break;
                 case EndCause.Unknown: endOther++; break;
-                default: endTaken++; break;
+                case EndCause.Taken: endTaken++; break;
+                case EndCause.Handed: endHanded++; break;
+                default: endBroken++; break;
             }
         }
 
