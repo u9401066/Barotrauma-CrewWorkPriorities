@@ -12,79 +12,61 @@ namespace CwpCrews
     /// <summary>The files convert writes: Class.CrewState.cs per class, and Foundation/Crews once.</summary>
     internal static partial class Convert
     {
-        private static void WriteState(string root, string module, Dictionary<Field, string> fields, Dictionary<string, int> slots, Source source)
+        /// <summary>
+        /// The class's file after this conversion: the moving fields put into their state, or taken out of the one they were in.
+        /// Nothing else in it is touched. Gives back what the fields going back to static fields had there.
+        /// </summary>
+        private static Dictionary<Field, (string Comment, string Value, bool Once)> States(string root, INamedTypeSymbol module, Dictionary<Field, string> to, Dictionary<string, int> slots, Source source)
         {
             // Beside the class's own files (or where it stands already).
-            string folder = fields.Keys.Where(f => f.State.Length > 0).Select(f => Path.GetDirectoryName(source.Path_(f.Symbol.DeclaringSyntaxReferences[0].SyntaxTree))).FirstOrDefault() ??
-                fields.Keys.GroupBy(f => Path.GetDirectoryName(f.File)).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).First().Key;
-            var usings = new SortedSet<string>(StringComparer.Ordinal);
-            var text = new StringBuilder();
-            foreach (var tree in fields.Keys.Select(f => f.Seen.DeclaringSyntaxReferences[0].SyntaxTree).Distinct())
+            var made = source.Types().FirstOrDefault(t => Facts.StateName(t) != null && SymbolEqualityComparer.Default.Equals(Source.Outer(t), module));
+            string path = made != null ? source.Path_(made.DeclaringSyntaxReferences[0].SyntaxTree) :
+                Path.Combine(to.Keys.GroupBy(f => Path.GetDirectoryName(f.File)).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).First().Key, module.Name + ".CrewState.cs");
+            path = Path.Combine(root, path);
+            var file = new StateFile(File.Exists(path) ? File.ReadAllText(path) : null, module, Options);
+            var back = new Dictionary<Field, (string, string, bool)>();
+            var moved = new Dictionary<Field, string>();
+            foreach (var f in to.Keys.Where(f => f.State.Length > 0))
             {
-                foreach (var u in tree.GetRoot().DescendantNodes(n => n is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax).OfType<UsingDirectiveSyntax>()) { usings.Add(u.WithoutTrivia().ToString()); }
+                var (comment, field, name) = file.Take(Source.Chain(f.Holder), f.State, f.Name) ?? throw new InvalidOperationException($"{f.Key} isn't found in {path}");
+                bool once = field.Modifiers.Any(SyntaxKind.ReadOnlyKeyword);
+                string value = name.Initializer?.Value.ToString().Replace("\r\n", "\n");
+                if (to[f] == null) { back[f] = (comment, value, once); continue; }
+                string after = field.GetTrailingTrivia().ToString().Trim();
+                moved[f] = string.Concat(comment.Split('\n').Where(l => l.Length > 0).Select(l => "\u0001" + l + "\n")) + Member(field.Declaration.Type.ToString(), name.Identifier.Text, value, once, after);
             }
-            foreach (var u in usings.OrderBy(u => u.Contains("=")).ThenBy(u => u.TrimEnd(';'), StringComparer.Ordinal)) { text.Append(u).Append('\n'); }
-            text.Append("\nnamespace CrewWorkPriorities\n{\n");
-            Type(fields.Keys.First().Outer, 1, true);
-            text.Append("}\n");
-            Write(Path.Combine(root, folder, module + ".CrewState.cs"), text.ToString());
-
-            void Type(INamedTypeSymbol type, int depth, bool top)
+            foreach (var f in to.Keys.Where(f => f.State.Length == 0))
             {
-                string pad = new string(' ', depth * 4);
-                var own = fields.Keys.Where(f => SymbolEqualityComparer.Default.Equals(f.Holder, type)).OrderBy(f => f.File, StringComparer.Ordinal).ThenBy(f => f.Seen.Locations[0].SourceSpan.Start).ToList();
-                var inner = fields.Keys.Select(f => Within(f.Holder, type)).Where(t => t != null).Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default).OrderBy(t => t.Name, StringComparer.Ordinal).ToList();
-                if (top) { text.Append($"{pad}/// <summary>What <see cref=\"{type.Name}\"/> keeps for one crew (written by inspect.ps1 crews convert; the fields are described where they were declared).</summary>\n"); }
-                if (type.DeclaringSyntaxReferences.Select(r => Tag(r.GetSyntax())).FirstOrDefault(t => t != null) is string tag) { text.Append($"{pad}{tag}\n"); }
-                string access = type.DeclaredAccessibility switch { Accessibility.Public => "public", Accessibility.Private => "private", _ => "internal" };
-                text.Append($"{pad}{access} {(type.IsStatic ? "static " : type.IsSealed ? "sealed " : "")}partial class {type.Name}\n{pad}{{\n");
-                bool first = true;
+                var where = f.Seen.DeclaringSyntaxReferences[0].GetSyntax();
+                string type = where is VariableDeclaratorSyntax v ? ((VariableDeclarationSyntax)v.Parent).Type.ToString() : ((PropertyDeclarationSyntax)where).Type.ToString();
+                string name = where is VariableDeclaratorSyntax d ? d.Identifier.Text : ((PropertyDeclarationSyntax)where).Identifier.Text;
+                moved[f] = Member(type, name, f.Initializer?.ToString().Replace("\r\n", "\n"), f.Symbol.IsReadOnly && f.Symbol.AssociatedSymbol == null, Tag(where.AncestorsAndSelf().OfType<MemberDeclarationSyntax>().First()));
+            }
+            file.Using(moved.Keys.Select(f => f.Seen.DeclaringSyntaxReferences[0].SyntaxTree).Distinct().SelectMany(tree => tree.GetRoot().DescendantNodes(n => n is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax).OfType<UsingDirectiveSyntax>()).Select(u => u.WithoutTrivia().ToString()));
+            Holder(module);
+            if (file.Tidy()) { File.Delete(path); } else { Write(path, file.Text); }
+            return back;
+
+            // A class's own fields first, in the order they are declared in, then those of the classes in it.
+            void Holder(INamedTypeSymbol type)
+            {
                 foreach (string state in new[] { "CrewState", "SessionState" })
                 {
-                    var kept = own.Where(f => fields[f] == state).ToList();
-                    if (kept.Count == 0) { continue; }
-                    if (!first) { text.Append('\n'); }
-                    first = false;
-                    Object(type, state, kept, pad + "    ");
+                    var kept = moved.Keys.Where(f => to[f] == state && SymbolEqualityComparer.Default.Equals(f.Holder, type)).OrderBy(f => f.File, StringComparer.Ordinal).ThenBy(f => f.Seen.Locations[0].SourceSpan.Start).ToList();
+                    if (kept.Count > 0) { file.Put(type, state, () => Slot($"{Source.Chain(type)}.{state}"), kept.Select(f => (moved[f], Under((f.State.Length > 0 ? f.Symbol : f.Seen).DeclaringSyntaxReferences[0].GetSyntax())))); }
                 }
-                foreach (var t in inner)
-                {
-                    if (!first) { text.Append('\n'); }
-                    first = false;
-                    Type(t, depth + 1, false);
-                }
-                text.Append($"{pad}}}\n");
+                foreach (var inner in moved.Keys.Select(f => Within(f.Holder, type)).Where(t => t != null).Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default).OrderBy(t => t.Name, StringComparer.Ordinal)) { Holder(inner); }
             }
 
-            void Object(INamedTypeSymbol type, string state, List<Field> kept, string pad)
-            {
-                string key = $"{Source.Chain(type)}.{state}";
-                if (!slots.TryGetValue(key, out int slot)) { slots[key] = slot = slots.Count == 0 ? 0 : slots.Values.Max() + 1; }
-                bool session = state == "SessionState";
-                text.Append(session ? $"{pad}/// <summary>What the crew the mod acts for now keeps from round to round (<see cref=\"Crews\"/>).</summary>\n"
-                    : $"{pad}/// <summary>The state of the crew the mod acts for now (<see cref=\"Crews\"/>).</summary>\n");
-                text.Append($"{pad}private static {state} {Way(state)} => System.Runtime.CompilerServices.Unsafe.As<{state}>(Crews.Now[{state}.Slot]);\n\n");
-                text.Append(session ? $"{pad}/// <summary>One crew's, from load to unload.</summary>\n" : $"{pad}/// <summary>One crew's, for a round.</summary>\n");
-                text.Append($"{pad}private sealed class {state} : ModuleState\n{pad}{{\n{pad}    public const int Slot = {slot};\n");
-                string under = null;
-                foreach (var f in kept)
-                {
-                    var where = (f.State.Length > 0 ? f.Symbol : f.Seen).DeclaringSyntaxReferences[0].GetSyntax();
-                    string t = where is VariableDeclaratorSyntax v ? ((VariableDeclarationSyntax)v.Parent).Type.ToString() : ((PropertyDeclarationSyntax)where).Type.ToString();
-                    bool once = f.State.Length > 0 ? f.Symbol.IsReadOnly : f.Symbol.IsReadOnly && f.Symbol.AssociatedSymbol == null;
-                    string name = where is VariableDeclaratorSyntax d ? d.Identifier.Text : ((PropertyDeclarationSyntax)where).Identifier.Text;
-                    // Declared for the server or the client only: here too.
-                    string only = Under(where);
-                    if (only != under) { if (under != null) { text.Append("#endif\n"); } if (only != null) { text.Append($"#if {only}\n"); } under = only; }
-                    text.Append($"{pad}    public {(once ? "readonly " : "")}{t} {name}{(f.Initializer != null ? " = " + f.Initializer.ToString().Replace("\r\n", "\n") : "")};{(Tag(where.AncestorsAndSelf().OfType<MemberDeclarationSyntax>().First()) is string because ? " " + because : "")}\n");
-                }
-                if (under != null) { text.Append("#endif\n"); }
-                text.Append($"{pad}}}\n");
-            }
+            int Slot(string state) => slots.TryGetValue(state, out int slot) ? slot : slots[state] = slots.Count == 0 ? 0 : slots.Values.Max() + 1;
         }
 
+        /// <summary>One field of a state; the lines after the first stay where they were written.</summary>
+        private static string Member(string type, string name, string value, bool once, string after) =>
+            $"public {(once ? "readonly " : "")}{type} {name}{(value == null ? "" : " = " + value.Replace("\n", "\n\u0001"))};{(string.IsNullOrEmpty(after) ? "" : " " + after)}";
+
         /// <summary>The reason a lint rule accepts the line ("// R36 kept doorboard 2.23"), right before or after a declaration: it goes with it. Null: none.</summary>
-        private static string Tag(SyntaxNode declared) => declared.GetLeadingTrivia().Reverse().TakeWhile(t => t.IsKind(SyntaxKind.WhitespaceTrivia) || t.IsKind(SyntaxKind.EndOfLineTrivia) || t.IsKind(SyntaxKind.SingleLineCommentTrivia))
+        internal static string Tag(SyntaxNode declared) => declared.GetLeadingTrivia().Reverse().TakeWhile(t => t.IsKind(SyntaxKind.WhitespaceTrivia) || t.IsKind(SyntaxKind.EndOfLineTrivia) || t.IsKind(SyntaxKind.SingleLineCommentTrivia))
             .Concat(declared.GetTrailingTrivia()).Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia)).Select(t => t.ToString().Trim()).FirstOrDefault(t => System.Text.RegularExpressions.Regex.IsMatch(t, @"^// (R|V)\d+ "));
 
         /// <summary>The #if a declaration stands under (null: none; an #else isn't followed).</summary>

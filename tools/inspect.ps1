@@ -26,7 +26,7 @@ param([Parameter(Position = 0)][string]$Command = 'check', [switch]$NoBuild, [sw
 #                           same asked of the build (every value spoiled, the resets run, the first values compared)
 #       convert Class | Area/ ... | all   moves a crew's fields into its CrewState and SessionState, builds both sides and proves
 #                           that nothing else changed. In place: the source must be committed first, and "all" must be said.
-#       prove               the proof again, against the builds convert kept (after a change by hand)
+#       prove               the proof again (after a change by hand), against the builds of before the last convert that moved something
 #       cost | lookups      the numbers behind the design: what explicit crews would change and what every patch finds a crew by;
 #                           by-key lookups in the hot paths
 . "$PSScriptRoot\env.ps1"
@@ -98,20 +98,28 @@ function Invoke-Build([string[]]$Targets) {
         $build[-1] | Out-Host
     }
 }
-# The two builds convert kept against the last ones: undone in the compiled code (restore), compared method by method (compare, then
-# waits for what differs only in where a value waits), and every first value (start; on the .NET the game brings).
+# The two builds convert kept against the last ones: undone in the compiled code (restore), compared member by member (compare) and
+# method by method (waits: the same code given the same values), and every first value (start; on the .NET the game brings).
 function Test-CrewsConversion {
     $pub = Join-Path $Work 'pub'
     $before = Join-Path $crewsOut 'before'
+    $from = Join-Path $before 'from.txt'
+    if (-not (Test-Path $from)) { 'STOP there are no builds to compare with: crews convert keeps them when it moves something'; $script:proved = 2; return }
+    "-- against the source before the last conversion that moved something: $(Get-Content $from -Raw)".TrimEnd()
     $failed = 0
     foreach ($target in 'DedicatedServer', 'Barotrauma') {
         $name = "cwp_luacs_$target.dll"
         & dotnet $crewsExe restore (Join-Path $before $name) (Join-Path $crewsOut "before.$target.dll") $pub | Out-Null
+        if ($LASTEXITCODE -ne 0) { "PROVE the kept $target build can't be read"; $failed = 1 }
         & dotnet $crewsExe restore (Join-Path $Work $name) (Join-Path $crewsOut "after.$target.dll") $pub | Select-Object -Last 5
         if ($LASTEXITCODE -ne 0) { $failed = 1 }
         "-- $target, the conversion undone, against the build before:"
-        # First values in another order are as harmless here as start says; the methods called changed are looked at by waits.
-        & dotnet $exe compare (Join-Path $crewsOut "before.$target.dll") (Join-Path $crewsOut "after.$target.dll") | Where-Object { $_ -notmatch '^order ' }
+        # The methods it calls changed are judged by waits, and first values in another order by start. A member that is gone, new or
+        # of another shape is a difference, whoever asks.
+        $compared = @(& dotnet $exe compare (Join-Path $crewsOut "before.$target.dll") (Join-Path $crewsOut "after.$target.dll"))
+        $compared | Where-Object { $_ -notmatch '^order ' }
+        $sum = @($compared | Where-Object { $_ -match '^COMPARE ' })[-1]
+        if ($sum -notmatch 'differences=0$|differences=\d+ \(changed \d+\)$') { $failed = 1 }
         & dotnet $crewsExe waits (Join-Path $crewsOut "before.$target.dll") (Join-Path $crewsOut "after.$target.dll")
         if ($LASTEXITCODE -ne 0) { $failed = 1 }
     }
@@ -143,13 +151,20 @@ if ($Command -eq 'crews') {
             $open = @(& git -C $Repo status --porcelain -- 'CrewWorkPriorities/CSharp' 2>$null)
             if ($open.Count -gt 0) { "STOP $($open.Count) changed file(s) under CrewWorkPriorities/CSharp: commit them first, so that the conversion is a change of its own"; exit 1 }
             Invoke-Build 'DedicatedServer', 'Barotrauma'
-            $before = Join-Path $crewsOut 'before'
-            New-Item -ItemType Directory -Force $before | Out-Null
-            Copy-Item (Join-Path $Work 'cwp_luacs_DedicatedServer.dll'), (Join-Path $Work 'cwp_luacs_Barotrauma.dll') $before -Force
+            $kept = Join-Path $crewsOut 'before.new'
+            Remove-Item -Recurse -Force $kept -ErrorAction SilentlyContinue
+            New-Item -ItemType Directory -Force $kept | Out-Null
+            Copy-Item (Join-Path $Work 'cwp_luacs_DedicatedServer.dll'), (Join-Path $Work 'cwp_luacs_Barotrauma.dll') $kept
+            Set-Content (Join-Path $kept 'from.txt') (& git -C $Repo log -1 '--format=%h %s')
             $converted = @(& dotnet $crewsExe convert $rsp $crewsProject $source @more)
+            $did = $LASTEXITCODE
             $converted
-            if ($LASTEXITCODE -ne 0) { exit 1 }
-            if ($converted[-1] -match 'moved=0 changed place=0') { 'nothing to convert: no file changed'; exit 0 }
+            if ($did -ne 0) { exit 1 }
+            # Nothing moved: the builds kept earlier stay. Taken now, they would hold whatever was changed since, and prove would call it the same.
+            if ($converted[-1] -match 'moved=0 changed place=0 moved back=0') { Remove-Item -Recurse -Force $kept; 'nothing to convert: no file changed'; exit 0 }
+            $before = Join-Path $crewsOut 'before'
+            Remove-Item -Recurse -Force $before -ErrorAction SilentlyContinue
+            Move-Item $kept $before
             Invoke-Build 'DedicatedServer', 'Barotrauma'
             Test-CrewsConversion
             exit $script:proved

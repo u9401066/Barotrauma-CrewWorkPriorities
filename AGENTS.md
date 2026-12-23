@@ -86,7 +86,7 @@ a selected run a full pass.
   console's line budget). Files and the network use the wall clock.
 - **A crew's state is no new static field (2.26.0).** Keep it in the job, lease or objective it belongs to, or in the class's
   `CrewState`; the world's and the prefabs' get a `shared` line with the reason in `tools/crews/crews.txt`. A field no round
-  reset sets back needs a line in `tools/crews/rounds.txt`. `inspect.ps1 check`'s `CREWS` line (CWP130 to CWP135) and lint R42
+  reset sets back needs a line in `tools/crews/rounds.txt`. `inspect.ps1 check`'s `CREWS` line (CWP130 to CWP136) and lint R42
   (`Submarine.MainSub`) hold the counts, which only fall.
 - **One writer per contested state (2.21.3):** `AIObjectiveCombat.Mode` is written only by `CloseCombat.StandAside.cs` and
   `Casualty.cs` (lint R15); `Outfit.PutOn`/`Outfit.TakeOffInto` are called only by `AIObjectiveChangeClothes.cs` and

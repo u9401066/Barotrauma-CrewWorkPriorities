@@ -265,6 +265,7 @@ flowchart TD
     C -->|"problems=0"| OK["commit"]
     OK --> V["inspect.ps1 crews convert Class"]
     V -->|"uncommitted changes"| S1["STOP: commit first"]
+    V -->|"nothing to move"| S3["no file changes, and the builds<br/>prove compares with stay the old ones"]
     V --> B["build both sides, undo the change in the compiled code,<br/>compare every method and every first value"]
     B -->|"PROVE differences"| S2["Stop: explain each one, or fix it"]
     B -->|"PROVE the same"| U["inspect.ps1 update, split a file over 400 lines, commit"]
@@ -274,8 +275,8 @@ flowchart TD
 | --- | --- |
 | `fields` | `work/crews/fields.tsv`: every static field of the server build with its class (`Crew`, `Entity`: a crew's state asked only by its key, `Shared`, `Helper`), how sure that is (3 sure, 1 a guess: look at it), what a round does to it, where it is and why. Also which are set at start-up (a second crew would miss that). |
 | `resets` | Follows every module's `Reset` in `ModuleList`'s order, statement by statement. `work/crews/resets.tsv`: per field `first` (surely set back to exactly its first value), `set` (to another value, always), `late` (its class notices the new round itself), `sometimes`, `untouched`, and the decision. `work/crews/lines.tsv`: per statement whether a new object makes it needless (`goes`), or it stays: `before` the new objects are made (it works on what the old round left), `after` (it puts something into the new round's state that a new object hasn't: "x = now", "round++", "kinds.Add(7)", or takes such a thing back), or `both` (it does both: split it, or look). Then the same is asked of the build, converted or not: every value is spoiled, the resets run, and what the proof calls `first` must be back. When next to nothing could be spoiled, that is a failure, not a pass. |
-| `convert <Class \| Area/ … \| all>` | Moves the fields of the named classes or areas into `Class.CrewState.cs`, builds both sides and runs the proof. It changes the source where it stands, so the source must be committed first and everything is only converted when you say `all`. It can be run again at any time, on newer source too: a class that has its objects gets its new fields added, a field whose decision changed moves between the two, slots keep their numbers, and with nothing to do no file is written. What it can't move it leaves and names. |
-| `prove` | The proof alone, against the builds `convert` kept in `work/crews/before` (after a change by hand). |
+| `convert <Class \| Area/ … \| all>` | Moves the fields of the named classes or areas into `Class.CrewState.cs`, builds both sides and runs the proof. It changes the source where it stands, so the source must be committed first and everything is only converted when you say `all`. It can be run again at any time, on newer source too: a class that has its objects gets its new fields added, a field whose decision changed moves between the two, one that is no crew's any more (a new line in `crews.txt`) becomes a static field again, slots keep their numbers, whatever else somebody wrote into `Class.CrewState.cs` stays, and with nothing to do no file is written. What it can't move it leaves and names. |
+| `prove` | The proof alone, after a change by hand: against the builds in `work/crews/before`, those of the source before the last conversion that moved something (its first line names the commit). |
 | `cost`, `lookups` | The numbers behind the design: what handing the crew on explicitly would change, and by what every patch finds a crew; by-key lookups in the hot paths. |
 
 - **`crews.txt`** (by hand): `shared|helper|crew|entity <Type | Type.field | Folder/ | file> … | why`. In doubt a field counts as
@@ -287,7 +288,15 @@ flowchart TD
   without a decision (the next round would start with what the last one left: a whole class of past bugs); **CWP132** a mark
   that every crew shares says a crew's own table is made (the second crew's never would be); **CWP133** a state class without
   a slot of its own; **CWP134** something that outlives the round holds on to an object made anew each round; **CWP135** a line
-  in one of the two files for a field that is gone or needs none any more.
+  in one of the two files for a field that is gone or needs none any more; **CWP136** a field in a crew's object that is no
+  crew's (`convert` takes it out again).
+- **What counts as a constant.** A readonly list, table or object only when nothing changes what stands in it. The value is
+  followed through locals, loops, lambdas, parameters and the mod's own fields and methods; what can't be followed counts as
+  changed. "Made once, on the first use" is a cache only for what is there for everyone (prefabs, names, reflection): the first
+  bot found is a crew's.
+- **Only the server build is read** for the table, the ratchet and what the resets do. The client build has 65 static fields
+  more, all of the settings window and the language choice (`App/Settings`): one player's own. `convert` and `prove` compare
+  the compiled code of both builds, but the first values only of the server's.
 - **What the proof rests on.** `restore` turns every property access of the new build back into the static field and moves the
   first values back; `inspect compare` and then `waits` (the same instructions but for where a value waits, a local or the
   stack) must find no difference; `start` loads both builds beside the game's assemblies, on the .NET the game brings, and

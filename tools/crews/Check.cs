@@ -19,6 +19,7 @@ namespace CwpCrews
     ///   CWP133  a CrewState without a slot of its own
     ///   CWP134  something that outlives the round holds on to an object that is made anew each round
     ///   CWP135  a rule or decision for a field that is gone or no longer needs one
+    ///   CWP136  a field in a crew's object that is no crew's, by crews.txt or by its uses
     /// "since" (a git revision, HEAD when left out) only names the new fields in CWP130's message.
     /// </summary>
     internal static class Check
@@ -66,6 +67,12 @@ namespace CwpCrews
             foreach (var h in Holders.Find(state.Facts, state.Crew.Select(v => v.Field)).Where(h => !state.Decisions.Session(h.Field) && !(h.Holder != null && state.Of(h.Holder).Crews && !state.Decisions.Session(h.Holder))))
             {
                 Problem("CWP134", state.Source.At(h.At), $"{h.By} keeps the object of {h.Field.Key} beyond the round, which gets a new one: ask the field each time, or make it \"session\" in tools/crews/rounds.txt.");
+            }
+
+            // CWP136
+            foreach (var v in state.All.Where(v => v.Field.State.Length > 0 && !v.Crews))
+            {
+                Problem("CWP136", At(v.Field), $"{v.Field.Key} stands in {v.Field.State}, one per crew, but it is no crew's: {v.Why}. \"inspect.ps1 crews convert {v.Field.Outer.Name}\" makes it a static field again; if it is a crew's after all, say so in tools/crews/crews.txt.");
             }
 
             // CWP133
