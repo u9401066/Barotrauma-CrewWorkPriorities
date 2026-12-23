@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
                 }
                 catch (Exception e) { problems.Add($"整備清單 {k.Name}：{e.GetType().Name} {e.Message}"); }
             }
-            var take = Resuscitation.TakeAlong();
+            var take = Resuscitation.TakeAlong(null);
             foreach (var t in take.Where(t => !ItemPrefab.Prefabs.ContainsKey(t.Item) || ItemBans.Banned(t.Item))) { problems.Add($"救人任務要帶的 {t.Name}[{t.Item}] 不存在或被禁用"); }
             Log($"救人任務要帶：{(take.Count == 0 ? "（沒有認得的）" : string.Join("、", take.Select(t => $"{t.Name} 船上 {t.Aboard}")))}");
             Sweep("救命品：手動電擊器（Neurotrauma）、整備清單的代替品、救人任務要帶的東西", problems, MedicalKnowledge.Kit().Count + take.Count, "項");
@@ -242,7 +242,7 @@ namespace CrewWorkPriorities
                 }
                 catch (Exception e) { problems.Add($"{m?.GetType().Name}：{e.GetType().Name} {e.Message}"); }
             }
-            Log($"這一局的任務（{missions.Count}）：{(lines.Count == 0 ? "沒有" : string.Join("｜", lines))}；救人任務：{(Patients.RescueMission() is Mission r ? Patients.Name(r) : "沒有")}");
+            Log($"這一局的任務（{missions.Count}）：{(lines.Count == 0 ? "沒有" : string.Join("｜", lines))}；還有人要接回來的：{(Patients.RescueAhead() is Mission r ? Patients.Name(r) : "沒有")}");
             Sweep("任務：護送任務的乘客、帶回船上的廢棄前哨站人質都是病人，也算任務要救的人（藥不留給船員）", problems, missions.Count, "個任務");
         }
     }

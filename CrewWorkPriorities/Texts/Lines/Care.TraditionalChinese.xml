@@ -72,4 +72,6 @@
   <cwpline.care.bed.call>[player]，你[reason]，到[room]的病床旁邊躺上去，或站在同一間、床邊約 1.8 公尺內，比較安全。</cwpline.care.bed.call>
   <cwpline.care.need.bed>[what]</cwpline.care.need.bed>
   <cwpline.care.need.rest>需要躺床休息</cwpline.care.need.rest>
+  <!-- 2.26.0: an escort with everybody aboard, once a round. [names] the guests ("A, B and 3 others" when many). -->
+  <cwpline.care.guests>這趟有客人同行：[names]。誰受傷了就叫他來找我。</cwpline.care.guests>
 </infotexts>

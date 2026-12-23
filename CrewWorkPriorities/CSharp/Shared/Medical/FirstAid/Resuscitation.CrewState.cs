@@ -28,6 +28,7 @@ namespace CrewWorkPriorities
             public double roundStart = double.NaN;
             public double lastOuting = double.NegativeInfinity;
             public bool briefed;
+            public bool guestsSaid;
             public string briefMission;
             public readonly HashSet<Character> outside = new HashSet<Character>();
             public readonly Dictionary<Character, double> outingTold = new Dictionary<Character, double>();

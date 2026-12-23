@@ -73,4 +73,6 @@
   <cwpline.care.bed.call>[player]、[reason]。[room]のベッドで横になるか、同じ部屋でベッドから約1.8 m以内にいてください。その方が安全です。</cwpline.care.bed.call>
   <cwpline.care.need.bed>[what]の症状があります</cwpline.care.need.bed>
   <cwpline.care.need.rest>ベッドで安静にする必要があります</cwpline.care.need.rest>
+  <!-- 2.26.0: an escort with everybody aboard, once a round. [names] the guests ("A, B and 3 others" when many). -->
+  <cwpline.care.guests>今回は乗客を乗せています：[names]。誰か怪我をしたら、私のところへ寄こしてください。</cwpline.care.guests>
 </infotexts>
