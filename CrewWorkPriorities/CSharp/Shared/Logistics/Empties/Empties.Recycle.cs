@@ -76,7 +76,7 @@ namespace CrewWorkPriorities
             var wanted = new HashSet<ItemPrefab>(recipe.RequiredItems.SelectMany(r => r.ItemPrefabs));
             var limits = MaterialLimits(recipe, req, wanted);
             var taken = Taken();
-            var pool = Fabrication.Pool(bot, wanted, limits).Where(i => !taken.Contains(i) && Spendable(i, req)).ToList();
+            var pool = Fabrication.Pool(bot, wanted, limits).Where(i => !taken.Contains(i) && Spendable(i, req) && (i == spent || TakeGate.Judge(i) == PlayerFirstVerdict.Free)).ToList();
             if (!pool.Remove(spent)) { why = Fabrication.Usable(spent, bot) ? "被別的工作預訂了" : "拿不到（鎖著或不是我們的）"; return null; }
             // The spent one first, then the others of its kind in the bin, then the nearest.
             pool.Insert(0, spent);

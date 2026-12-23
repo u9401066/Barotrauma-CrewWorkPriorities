@@ -98,7 +98,8 @@ namespace CrewWorkPriorities
         /// A box we made (or someone left) in a fabricator's output: to where storage puts it (<see cref="Storage.HomeFor"/>,
         /// 2.20.7: the turret ammo's main cabinet or shelf, the one answer every put-away path asks). 2.26.0 (play 12-23): with no
         /// place for it, it stays in the machine until there is one (it lay on the floor for four minutes, and the job said "done"). The
-        /// output has one slot: when a job wants the machine meanwhile, Fabrication's clearing takes the box out (Fabrication.Want).
+        /// output has one slot: when a job wants the machine meanwhile (a stock craft or a player's order too), Fabrication's clearing takes
+        /// the box out (Fabrication.Want).
         /// </summary>
         private static bool CollectMade(Submarine mainSub, double now)
         {
@@ -207,8 +208,9 @@ namespace CrewWorkPriorities
             }
             var recipes = prefabs.SelectMany(p => p.FabricationRecipes.Values).Where(r => r.RequiredMoney <= 0 && !r.HideForNonTraitors).ToList();
             var wanted = new HashSet<ItemPrefab>(recipes.SelectMany(r => r.RequiredItems).SelectMany(r => r.ItemPrefabs));
-            // Boxes with ammo left are never recycled (merge them instead); the rest as the calyxanide crafting takes them.
-            var pool = Fabrication.Pool(bot, wanted).Where(i => (!IsBox(i) || i.Condition <= 0f) && !Cooling(i)).ToList();
+            // Boxes with ammo left are never recycled (merge them instead); the rest as the calyxanide crafting takes them, but nothing a player
+            // has his hand on (2.26.0: the parts just put into his machine).
+            var pool = Fabrication.Pool(bot, wanted).Where(i => (!IsBox(i) || i.Condition <= 0f) && !Cooling(i) && TakeGate.Judge(i) == PlayerFirstVerdict.Free).ToList();
             string firstMissing = null;
             bool anyFab = false;
             // Pass 1: recycle an empty box. Pass 2 (make="auto"): a new box from materials.

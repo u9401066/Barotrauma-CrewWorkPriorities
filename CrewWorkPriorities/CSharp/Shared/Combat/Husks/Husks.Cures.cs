@@ -277,7 +277,7 @@ namespace CrewWorkPriorities
             var pool = Pool(bot);
             foreach (var recipe in Cures.SelectMany(c => c.FabricationRecipes.Values))
             {
-                var fab = Fabrication.FabricatorFor(fabs, recipe, bot);
+                var fab = Fabrication.FabricatorFor(fabs, recipe, bot, urgent: true);
                 if (fab == null)
                 {
                     plan.Busy ??= Fabrication.WhyNot(fabs, recipe, bot);
@@ -302,7 +302,7 @@ namespace CrewWorkPriorities
                     {
                         foreach (var subRecipe in prefab.FabricationRecipes.Values)
                         {
-                            var subFab = Fabrication.FabricatorFor(fabs, subRecipe, bot);
+                            var subFab = Fabrication.FabricatorFor(fabs, subRecipe, bot, urgent: true);
                             if (subFab == null) { continue; }
                             var m = Fabrication.Gather(subRecipe, pool, reserved, out var subItems);
                             if (m.Count == 0)

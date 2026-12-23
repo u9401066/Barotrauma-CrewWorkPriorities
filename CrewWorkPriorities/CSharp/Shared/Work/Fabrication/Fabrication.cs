@@ -167,11 +167,12 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The nearest fabricator that makes this recipe for this bot and could start it now: not busy, room in the output.
-        /// One that only fails on its output is noted, so its finished items get taken out.
+        /// One that only fails on its output is noted, so its finished items get taken out. One somebody stands at is his (2.26.0): only what
+        /// a life hangs on (<paramref name="urgent"/>) takes it from under his hands.
         /// </summary>
-        internal static Fabricator FabricatorFor(List<Fabricator> fabs, FabricationRecipe recipe, Character bot)
+        internal static Fabricator FabricatorFor(List<Fabricator> fabs, FabricationRecipe recipe, Character bot, bool urgent = false)
         {
-            var able = Makers(fabs, recipe, bot).Where(f => f.fabricatedItem == null).ToList();
+            var able = Makers(fabs, recipe, bot).Where(f => f.fabricatedItem == null && (urgent || !Selected(f))).ToList();
             var free = able.FirstOrDefault(f => !OutputBlocked(f, recipe));
             if (free == null && able.Count > 0) { Want(able[0]); }
             return free;
