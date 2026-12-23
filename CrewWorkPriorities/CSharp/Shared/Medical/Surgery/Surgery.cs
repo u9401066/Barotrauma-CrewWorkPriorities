@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("病床與手術")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
+            Release = LetGoOfPatients,
             Sections = new[] { new SettingsSection("Surgery", Settings.Load), new SettingsSection("Consent", LoadConsent) },
             // 2.22.6 K2 (SPEC-2.22.6 §3.9): RescueActPrefix, GiveTreatmentPostfix and RescuePriorityPostfix are called from the
             // merged AIObjectiveRescue patches (Medical/Patches/RescuePatches), in their old order.
@@ -148,42 +148,31 @@ namespace CrewWorkPriorities
             public AIObjectiveWalkToBed Walker;
         }
 
-        private static readonly Dictionary<Character, Job> jobs = new Dictionary<Character, Job>();
+        private static Dictionary<Character, Job> jobs => Mine.jobs;
         /// <summary>No new transfer for this patient before then (after a failure).</summary>
-        private static readonly Dictionary<Character, double> cooldowns = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> cooldowns => Mine.cooldowns;
         /// <summary>A conscious bot that waited for surgery in vain: not sent again for that reason before then.</summary>
-        private static readonly Dictionary<(Character, Identifier), double> recalls = new Dictionary<(Character, Identifier), double>();
+        private static Dictionary<(Character, Identifier), double> recalls => Mine.recalls;
         /// <summary>The last reason per patient for not moving them (logged on change).</summary>
-        private static readonly Dictionary<Character, string> notes = new Dictionary<Character, string>();
+        private static Dictionary<Character, string> notes => Mine.notes;
         /// <summary>When each reason was last printed per patient: one flapping between two reasons is said every 30 s at most.</summary>
-        private static readonly Dictionary<(Character, string), double> printed = new Dictionary<(Character, string), double>();
+        private static Dictionary<(Character, string), double> printed => Mine.printed;
         /// <summary>dropped: let go by the guard (a carrier called away, a parked or operated patient); released: held by someone doing something else.</summary>
-        private static int dragged, stretchered, walked, stopped, failed, dropped, released;
-        private static double nextTick, nextGuard, nextStations;
+        private static ref int dragged => ref Mine.dragged;
+        private static ref int stretchered => ref Mine.stretchered;
+        private static ref int walked => ref Mine.walked;
+        private static ref int stopped => ref Mine.stopped;
+        private static ref int failed => ref Mine.failed;
+        private static ref int dropped => ref Mine.dropped;
+        private static ref int released => ref Mine.released;
+        private static ref double nextTick => ref Mine.nextTick;
+        private static ref double nextGuard => ref Mine.nextGuard;
+        private static ref double nextStations => ref Mine.nextStations;
 
-        public static void Reset()
+        /// <summary>The last round goes, or CWP is unloaded in mid-round: nobody is dragged, led or kept in a bed by a job that is no more.</summary>
+        private static void LetGoOfPatients()
         {
             foreach (var job in jobs.Values.ToList()) { ReleaseAll(job); }
-            jobs.Clear();
-            cooldowns.Clear();
-            recalls.Clear();
-            notes.Clear();
-            printed.Clear();
-            examined.Clear();
-            decisions.Clear();
-            needs.Clear();
-            routes.Clear();
-            ForgetInPlace(null);
-            stations.Clear();
-            kinds.Clear();
-            suspectSaid.Clear();
-            heldSaid.Clear();
-            fetchNoted.Clear();
-            failures.Clear();
-            ResetOps();
-            ResetCarryPlayers();
-            dragged = stretchered = walked = stopped = failed = dropped = released = 0;
-            nextTick = nextGuard = nextStations = 0;
         }
 
         /// <summary>Beds are in use: switched on, CWP on and in charge, and medical.xml knows a station (Neurotrauma).</summary>

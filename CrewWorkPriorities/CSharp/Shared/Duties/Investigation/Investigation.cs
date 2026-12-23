@@ -17,7 +17,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("查看")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Investigate", Settings.Load) }
         };
 
@@ -44,17 +43,12 @@ namespace CrewWorkPriorities
         /// <summary>Seconds between updates.</summary>
         private const double UpdateInterval = 1.0;
         /// <summary>Who already went and couldn't look, per clue.</summary>
-        private static readonly Dictionary<Awareness.Clue, HashSet<Character>> tried = new Dictionary<Awareness.Clue, HashSet<Character>>();
-        private static double nextUpdate;
-        private static int sent, found, nothing, failed;
-
-        public static void Reset()
-        {
-            tried.Clear();
-            nextUpdate = 0;
-            sent = found = nothing = failed = 0;
-            ResetBoard();
-        }
+        private static Dictionary<Awareness.Clue, HashSet<Character>> tried => Mine.tried;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int sent => ref Mine.sent;
+        private static ref int found => ref Mine.found;
+        private static ref int nothing => ref Mine.nothing;
+        private static ref int failed => ref Mine.failed;
 
         /// <summary>Once a second: the clues' tries are forgotten once resolved, and the clue machine steps (the board sends).</summary>
         public static void Update()

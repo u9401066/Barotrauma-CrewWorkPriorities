@@ -37,16 +37,24 @@ namespace CrewWorkPriorities
         private const string ReplyPrefix = "cwp.request.";
 
         /// <summary>Who owns an event and until when.</summary>
-        private static readonly Dictionary<string, (Character Bot, double Until)> events = new Dictionary<string, (Character, double)>(StringComparer.Ordinal);
+        private static Dictionary<string, (Character Bot, double Until)> events => Mine.events;
 
         /// <summary>When each bot's counted lines of the last minute were said.</summary>
-        private static readonly Dictionary<Character, Queue<double>> botTimes = new Dictionary<Character, Queue<double>>();
+        private static Dictionary<Character, Queue<double>> botTimes => Mine.botTimes;
 
         /// <summary>When the ship's counted lines of the last minute were said.</summary>
-        private static readonly Queue<double> shipTimes = new Queue<double>();
+        private static Queue<double> shipTimes => Mine.shipTimes;
 
         /// <summary>The round's counts: said (counted), exempt (by reason), dropped (same event, bot cap, ship cap, untimely).</summary>
-        private static int capSaid, exemptLife, exemptSink, exemptReply, droppedSame, droppedBot, droppedShip, droppedUntimely, droppedChatter;
+        private static ref int capSaid => ref Mine.capSaid;
+        private static ref int exemptLife => ref Mine.exemptLife;
+        private static ref int exemptSink => ref Mine.exemptSink;
+        private static ref int exemptReply => ref Mine.exemptReply;
+        private static ref int droppedSame => ref Mine.droppedSame;
+        private static ref int droppedBot => ref Mine.droppedBot;
+        private static ref int droppedShip => ref Mine.droppedShip;
+        private static ref int droppedUntimely => ref Mine.droppedUntimely;
+        private static ref int droppedChatter => ref Mine.droppedChatter;
 
         /// <summary>
         /// <see cref="Say(Character, Talk, Topic, string, string, float, float, ChatMessageType?, bool, bool)"/> for one event
@@ -226,15 +234,6 @@ namespace CrewWorkPriorities
                 if (now >= pair.Value.Until || pair.Value.Bot.Removed) { old.Add(pair.Key); }
             }
             foreach (var key in old) { events.Remove(key); }
-        }
-
-        /// <summary>Round start: the events, the cap windows and the counts start over.</summary>
-        private static void ResetCaps()
-        {
-            events.Clear();
-            botTimes.Clear();
-            shipTimes.Clear();
-            capSaid = exemptLife = exemptSink = exemptReply = droppedSame = droppedBot = droppedShip = droppedUntimely = droppedChatter = 0;
         }
 
         /// <summary>

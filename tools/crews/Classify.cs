@@ -16,9 +16,7 @@ namespace CwpCrews
         public string Kind, Why;
         /// <summary>3 sure, 2 likely, 1 a guess: look at it by hand.</summary>
         public int Sure;
-        /// <summary>Changed while playing, but no round reset touches it (a persistent fact, or a forgotten one).</summary>
-        public bool NoReset;
-        /// <summary>round: a reset forgets it; pass: made anew each time; session: nothing forgets it.</summary>
+        /// <summary>A crew's field: "round" (new at every start) or "session"; a static field: "" (rounds.txt says which it will be).</summary>
         public string Life = "";
         /// <summary>A crew's state: it moves into a CrewState or SessionState.</summary>
         public bool Crews => Class is Class.Crew or Class.Entity;
@@ -33,12 +31,14 @@ namespace CwpCrews
     {
         private readonly Facts facts;
         private readonly Inside inside;
+        private readonly Decisions decisions;
         private readonly List<(Class Class, string Pattern, string Why)> rules = new List<(Class, string, string)>();
         public readonly HashSet<string> Used = new HashSet<string>();
 
-        public Classifier(Facts facts, string rulesFile)
+        public Classifier(Facts facts, string rulesFile, Decisions decisions)
         {
             this.facts = facts;
+            this.decisions = decisions;
             inside = new Inside(facts);
             if (rulesFile == null || !File.Exists(rulesFile)) { return; }
             foreach (var raw in File.ReadAllLines(rulesFile))
@@ -56,10 +56,10 @@ namespace CwpCrews
         public Verdict Of(Field f)
         {
             var v = Judge(f);
+            // Only a guess that it is everyone's: the line that keeps it from round to round says whose it is.
+            if (v.Class == Class.Shared && v.Sure == 1 && decisions.Session(f)) { v = Say(Class.Crew, "rule", 3, "rounds.txt keeps it for the session"); }
             v.Field = f;
-            bool changed = Real(f).Any(r => (r.Use & (Use.Write | Use.Mutate)) != 0 && r.Method != null && r.Method.MethodKind != MethodKind.StaticConstructor && !facts.InReset(r));
-            v.NoReset = v.Class is Class.Crew or Class.Entity && changed && !Recomputed(f) && !Real(f).Any(r => facts.InReset(r) && (r.Use & (Use.Write | Use.Mutate)) != 0);
-            if (v.Class is Class.Crew or Class.Entity) { v.Life = v.NoReset ? "session" : Real(f).Any(r => facts.InReset(r) && (r.Use & (Use.Write | Use.Mutate)) != 0) ? "round" : Recomputed(f) ? "pass" : "never set"; }
+            v.Life = f.State switch { "CrewState" => "round", "SessionState" => "session", _ => "" };
             return v;
         }
 
@@ -85,13 +85,18 @@ namespace CwpCrews
                     return Say(r.Class, "rule", 3, $"crews.txt {r.Pattern}: {r.Why}");
                 }
             }
+            if (AskedAnew(f)) { return Say(Class.Crew, "state", 3, "worked out anew at every round's start"); }
+            if (AsksClock(f)) { return Say(Class.Crew, "state", 2, "its first value asks the clock: static, it is the time of the class's first use, whatever round it is"); }
+            // "TestOff": play only reads it.
+            if (f.State == "CrewState" && f.References.Any(r => r.Dev && (r.Use & (Use.Write | Use.Mutate)) != 0)) { return Say(Class.Crew, "state", 3, "the test harness sets it, for a round"); }
             if (Constant(f) is Verdict c) { return c; }
 
             var t = f.Type;
             var outside = Real(f).Where(r => !facts.InReset(r)).ToList();
             var writes = Real(f).Where(r => (r.Use & Use.Write) != 0).ToList();
             var changes = Real(f).Where(r => (r.Use & (Use.Write | Use.Mutate)) != 0).ToList();
-            bool reset = Real(f).Any(r => facts.InReset(r) && (r.Use & (Use.Write | Use.Mutate)) != 0);
+            // A CrewState is new each round: no reset has to say so.
+            bool reset = f.State == "CrewState" || Real(f).Any(r => facts.InReset(r) && (r.Use & (Use.Write | Use.Mutate)) != 0);
 
             if (t.TypeKind == TypeKind.Delegate || f.Symbol.AssociatedSymbol is IEventSymbol)
             {
@@ -109,7 +114,8 @@ namespace CwpCrews
                 if (settingsType && foreign.All(r => r.Method.ContainingType.Name is "Settings" or "Fixes" || r.Method.Name.Contains("Default"))) { return Say(Class.Shared, "setting", 2, "in the settings class"); }
             }
             if (changes.Count > 0 && !f.Once && changes.All(r => r.Method != null && facts.Loads.Contains(r.Method))) { return Say(Class.Shared, "setting", 3, "written by the settings' reader"); }
-            if (changes.Count > 0 && changes.All(r => r.Method == null || facts.Wires.Contains(r.Method)) && !Contents(t).Any(inside.Changing) && inside.Changed(f, within: true) == null) { return Say(Class.Shared, "wiring", 2, "filled once at start-up"); }
+            // By the name of the method that writes it: no evidence against a field that has been a crew's.
+            if (f.State != "CrewState" && changes.Count > 0 && changes.All(r => r.Method == null || facts.Wires.Contains(r.Method)) && !Contents(t).Any(inside.Changing) && inside.Changed(f, within: true) == null) { return Say(Class.Shared, "wiring", 2, "filled once at start-up"); }
 
             switch (f.Area)
             {
@@ -162,6 +168,14 @@ namespace CwpCrews
             if (reset) { return Say(Class.Crew, "state", 3, "forgotten each round"); }
             return Recomputed(f) ? Say(Class.Crew, "state", 3, "made anew while playing") : Say(Class.Crew, "state", 2, "changes while playing, no reset found");
         }
+
+        /// <summary>A CrewState's first value that asks something ("GameClock.Now"): another one each round, though nothing else may ever set it.</summary>
+        private bool AskedAnew(Field f) => f.State == "CrewState" && f.Initializer != null && f.Initializer.DescendantNodesAndSelf(n => n is not AnonymousFunctionExpressionSyntax)
+            .Any(n => n is InvocationExpressionSyntax || n is SimpleNameSyntax && facts.Source.Model(n.SyntaxTree).GetSymbolInfo(n).Symbol is IPropertySymbol);
+
+        /// <summary>A static field "= GameClock.Now + 30.0": meant for the start of a round, and worked out once. (The engine's own aside, which convert leaves too.)</summary>
+        private bool AsksClock(Field f) => f.State.Length == 0 && f.Initializer != null && f.Area is not ("Dev" or "Domain" or "Foundation") && f.Initializer.DescendantNodesAndSelf(n => n is not AnonymousFunctionExpressionSyntax).OfType<SimpleNameSyntax>()
+            .Any(n => n.Parent is MemberAccessExpressionSyntax m && m.Name == n && facts.Source.Model(n.SyntaxTree).GetSymbolInfo(n).Symbol?.ContainingType?.Name == "GameClock");
 
         /// <summary>Never changes after it is made.</summary>
         private Verdict Constant(Field f)

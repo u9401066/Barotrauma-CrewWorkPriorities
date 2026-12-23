@@ -1,5 +1,5 @@
 // contract 2.22.0 (base commit), filled by P3 invariants. Connected by the base: Outcomes.Tick runs WatchInvariants,
-// Outcomes.Reset calls ResetInvariants, Outcomes.Register registers InvariantReport. The monitors are in this folder:
+// Outcomes.Register registers InvariantReport. The monitors are in this folder:
 // Outcomes.ClockOwner.cs (I1), Outcomes.Progress.cs (I2), Outcomes.PlayerFirst.cs (I5).
 using System.Collections.Generic;
 using System.Linq;
@@ -13,34 +13,18 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Outcomes
     {
-        /// <summary>The monitors, in the order they run (built here: their constructors read nothing of another file).</summary>
-        private static readonly List<InvariantMonitor> Monitors = new List<InvariantMonitor>
-        {
-            new ClockOwnerMonitor(),
-            new ProgressMonitor(),
-            new PlayerFirstMonitor(),
-            // 2.22.1 母港自主: I6 on the home targets (庫存有路), I9 and I10 (在家不閒, 留船值班),
-            // I11 and I12 (有求必應, 不拿玩家的東西).
-            new HomeStockMonitor(),
-            new HomeIdleMonitor(),
-            new SubWatchMonitor(),
-            new RequestAnsweredMonitor(),
-            new PlayerThingsMonitor(),
-            // 2.22.8 (C0, SPEC-2.22.8 §3.10): I7 單一寫入者 (doors and the reactor; Outcomes.SingleWriter.cs).
-            new SingleWriterMonitor(),
-            // 2.23.0 (K2): I13 應變順序, the order of answers at home (Outcomes.StationDefence.cs).
-            new ResponseOrderMonitor(),
-        };
+        /// <summary>The monitors, in the order they run: new ones each round, so what they remember goes with them.</summary>
+        private static List<InvariantMonitor> Monitors => Mine.Monitors;
         /// <summary>This second's violations (scratch, reused).</summary>
-        private static readonly List<Violation> violations = new List<Violation>();
+        private static List<Violation> violations => Mine.violations;
         /// <summary>The round's violation keys per invariant ("I1" → keys).</summary>
-        private static readonly Dictionary<string, HashSet<string>> violated = new Dictionary<string, HashSet<string>>();
+        private static Dictionary<string, HashSet<string>> violated => Mine.violated;
         /// <summary>The round's totals per invariant: cases looked at, and the inputs their sources had (for the self check).</summary>
-        private static readonly Dictionary<string, (long Looked, long Inputs)> invariantTotals = new Dictionary<string, (long, long)>();
+        private static Dictionary<string, (long Looked, long Inputs)> invariantTotals => Mine.invariantTotals;
         /// <summary>Times the monitors ran this round (2.22.4 review: every 5 s, in turn with the other monitors).</summary>
-        private static int invariantTicks;
+        private static ref int invariantTicks => ref Mine.invariantTicks;
         /// <summary>Game seconds the monitors last ran (−∞: not this round): "逾時未報" allows for the time since (Outcomes.Unreported).</summary>
-        private static double invariantsAt = double.NegativeInfinity;
+        private static ref double invariantsAt => ref Mine.invariantsAt;
 
         /// <summary>Every 5 s (in turn): every monitor, each in its own try; a new key is one red audit line and one count.</summary>
         private static void WatchInvariants(double now)
@@ -91,16 +75,6 @@ namespace CrewWorkPriorities
                 list.Add((m.Id, m.Words, t.Looked, t.Inputs));
             }
             return list;
-        }
-
-        /// <summary>Round start: the monitors and the round's counts forget.</summary>
-        private static void ResetInvariants()
-        {
-            violated.Clear();
-            invariantTotals.Clear();
-            invariantTicks = 0;
-            invariantsAt = double.NegativeInfinity;
-            foreach (var monitor in Monitors) { monitor.Reset(); }
         }
     }
 }

@@ -24,20 +24,12 @@ namespace CrewWorkPriorities
         private const double StampInterval = 10.0;
 
         /// <summary>The run under way (one for the whole crew at a time; null: none). 2.22.7: the board job's state, no trip table.</summary>
-        private static Back trip;
-        private static readonly Dictionary<Item, double> skip = new Dictionary<Item, double>();
-        private static double nextScan, nextStamp;
-        private static int returned, failedTrips;
-
-        private static void ResetCarryBack()
-        {
-            trip = null;
-            skip.Clear();
-            backs.Clear();
-            offered.Clear();
-            nextScan = nextStamp = 0;
-            returned = failedTrips = 0;
-        }
+        private static ref Back trip => ref Mine.trip;
+        private static Dictionary<Item, double> skip => Mine.skip;
+        private static ref double nextScan => ref Mine.nextScan;
+        private static ref double nextStamp => ref Mine.nextStamp;
+        private static ref int returned => ref Mine.returned;
+        private static ref int failedTrips => ref Mine.failedTrips;
 
         /// <summary>
         /// From the per-bot hook: what the crew's bots carry with no record is stamped as the sub's (the rule for an

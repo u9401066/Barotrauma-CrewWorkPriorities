@@ -69,20 +69,12 @@ namespace CrewWorkPriorities
                 public double Started;
             }
 
-            private static readonly ConditionalWeakTable<AIObjective, TripEnding> endings = new ConditionalWeakTable<AIObjective, TripEnding>();
-            private static readonly Dictionary<AIObjectiveManager, List<Live>> live = new Dictionary<AIObjectiveManager, List<Live>>();
+            private static ConditionalWeakTable<AIObjective, TripEnding> endings => Lasting.endings;
+            private static Dictionary<AIObjectiveManager, List<Live>> live => Mine.live;
             /// <summary>Endings not yet printed by the trace, per bot (kept only while the trace is on).</summary>
-            private static readonly List<(Character Bot, TripEnding Ending)> unseen = new List<(Character, TripEnding)>();
+            private static List<(Character Bot, TripEnding Ending)> unseen => Mine.unseen;
             private static readonly TripEnding Running = new TripEnding { End = TripEnd.Running };
             private const int UnseenMax = 64;
-
-            /// <summary>A new round: nothing of the last one is tracked (from the trace module's reset).</summary>
-            internal static void ResetEndings()
-            {
-                live.Clear();
-                unseen.Clear();
-                ResetGuard();
-            }
 
             /// <summary>Starts tracking a managed objective; the ones vanilla is about to drop for it are recorded as replaced.</summary>
             private static void Track(AIObjectiveManager manager, AIObjective objective, TripInfo info, bool guarded)

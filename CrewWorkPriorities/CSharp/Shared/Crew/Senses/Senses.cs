@@ -51,17 +51,16 @@ namespace CrewWorkPriorities
         /// <summary>The same wall hit again within this many seconds is the same noise.</summary>
         private const double KnockMerge = 1.0;
 
-        private static readonly List<Noise> noises = new List<Noise>();
+        private static List<Noise> noises => Mine.noises;
         /// <summary>2.22.4: the open outer gaps whose open edge was published, with their room's id (a gap's own id is freed by vanilla).</summary>
         private static readonly Dictionary<Gap, int> openGaps = new Dictionary<Gap, int>();
         /// <summary>2.22.4: scratch, the gaps closed this sweep.</summary>
         private static readonly List<Gap> closedGaps = new List<Gap>();
 
-        public static void Reset()
+        /// <summary>A round starts: no smoke and no open gap of the last one's (the world's, whichever crew smells it).</summary>
+        private static void Reset()
         {
-            noises.Clear();
             openGaps.Clear();
-            closedGaps.Clear();
             spreads.Clear();
             smoke.Clear();
             lastSmoke = 0;

@@ -23,16 +23,17 @@ namespace CrewWorkPriorities
         private const float GnawRange = 1000f;
 
         /// <summary>Each enemy's distance at the last comparison, and whether it was coming closer then.</summary>
-        private static readonly Dictionary<Character, (double At, float Distance, bool Closing)> approach = new Dictionary<Character, (double, float, bool)>();
+        private static Dictionary<Character, (double At, float Distance, bool Closing)> approach => Mine.approach;
         /// <summary>The enemies (creatures, humans, vessels) that raised or kept this alarm from outside, and those ignored since an alert ended without their attack.</summary>
-        private static readonly HashSet<Entity> raisedBy = new HashSet<Entity>(), ignored = new HashSet<Entity>();
+        private static HashSet<Entity> raisedBy => Mine.raisedBy;
+        private static HashSet<Entity> ignored => Mine.ignored;
         /// <summary>Scratch: the enemies in the water near home with their distance to the nearer hull; the vessels' incidents; what to forget.</summary>
-        private static readonly List<(Character Who, float Distance)> outside = new List<(Character, float)>();
-        private static readonly List<(int Key, IncidentState State)> vessels = new List<(int, IncidentState)>();
+        private static List<(Character Who, float Distance)> outside => Mine.outside;
+        private static List<(int Key, IncidentState State)> vessels => Mine.vessels;
         private static readonly List<Entity> goneAway = new List<Entity>();
 
-        /// <summary>Round start or the defence off: no enemy known outside, none ignored.</summary>
-        private static void ResetOutside()
+        /// <summary>Not at home, or the defence off: no enemy known outside, none ignored.</summary>
+        private static void ForgetOutside()
         {
             approach.Clear();
             raisedBy.Clear();
@@ -51,7 +52,7 @@ namespace CrewWorkPriorities
         {
             if (!AtHome)
             {
-                ResetOutside();
+                ForgetOutside();
                 return null;
             }
             string words = null;

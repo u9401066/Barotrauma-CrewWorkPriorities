@@ -16,20 +16,25 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class PlayerRequests
     {
-        /// <summary>The module: its step and round reset (switches and numbers in &lt;HomeFixes&gt;, aliases in &lt;HomeRequests&gt;).</summary>
-        internal static Module Register() => new Module("玩家要求")
+        /// <summary>The module: its step, its part of the backlog and the client listener (switches and numbers in &lt;HomeFixes&gt;, aliases in &lt;HomeRequests&gt;).</summary>
+        internal static Module Register()
         {
-            Tick = (m, c) => Tick(),
-            Reset = Reset,
-            Sections = new[] { new SettingsSection("HomeRequests", LoadSettings) },
-            Patches = p =>
+            TakeGate.Journaled = text => Journal.Note(Tag, text);
+            HomeBacklog.Register("玩家要求", () => Open);
+            return new Module("玩家要求")
             {
-                // I12: what a managed bot picks up is judged by the take gate at that moment (Ownership's prefix of the same
-                // method records where things came from; this one only reads).
-                p.Patch(typeof(Inventory), nameof(Inventory.PutItem), typeof(PlayerRequests), prefix: nameof(PickPrefix),
-                    args: new[] { typeof(Item), typeof(int), typeof(Character), typeof(bool), typeof(bool), typeof(bool) });
-            },
-        };
+                Tick = (m, c) => Tick(),
+                Begin = Listen,
+                Sections = new[] { new SettingsSection("HomeRequests", LoadSettings) },
+                Patches = p =>
+                {
+                    // I12: what a managed bot picks up is judged by the take gate at that moment (Ownership's prefix of the same
+                    // method records where things came from; this one only reads).
+                    p.Patch(typeof(Inventory), nameof(Inventory.PutItem), typeof(PlayerRequests), prefix: nameof(PickPrefix),
+                        args: new[] { typeof(Item), typeof(int), typeof(Character), typeof(bool), typeof(bool), typeof(bool) });
+                },
+            };
+        }
 
         /// <summary>Seconds after asking without a grant before the private "收到，等有空的人" (inside I11's 3 s at a 1 s step).</summary>
         private const double AckAfter = 1.5;
@@ -39,7 +44,7 @@ namespace CrewWorkPriorities
         private const double ExpireAfter = 600.0;
 
         /// <summary>Game seconds of the last step.</summary>
-        private static double steppedAt = double.NegativeInfinity;
+        private static ref double steppedAt => ref Mine.steppedAt;
 
         /// <summary>Game seconds the module last stepped (the self check: the book is looked after).</summary>
         internal static double SteppedAt => steppedAt;
@@ -183,17 +188,9 @@ namespace CrewWorkPriorities
             Close(r, got == 0 ? "沒有東西" : r.Parts.All(p => p.Delivered >= p.Want) ? "送到了" : "送了一部分");
         }
 
-        /// <summary>Round start: an empty book, the take gate's memory, the names built again, the backlog source and the client listener registered.</summary>
-        private static void Reset()
+        /// <summary>A round starts: the clients' picks at a fabricator are listened for, again each round (LuaCs may have dropped the listener, the switches may have changed).</summary>
+        private static void Listen()
         {
-            ResetBook();
-            ResetFabHelp();
-            ResetNames();
-            ResetWatch();
-            TakeGate.Reset();
-            TakeGate.Journaled = text => Journal.Note(Tag, text);
-            steppedAt = double.NegativeInfinity;
-            HomeBacklog.Register("玩家要求", () => Open);
             if (Fixes.Requests.On && Fixes.FabHelp.On) { Compat.ListenFabSel(OnFabSel); }
         }
     }

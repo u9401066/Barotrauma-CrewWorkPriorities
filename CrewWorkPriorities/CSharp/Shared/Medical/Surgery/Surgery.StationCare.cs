@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
             public int Count;
         }
 
-        private static readonly Dictionary<Character, StationWait> stationWaits = new Dictionary<Character, StationWait>();
+        private static Dictionary<Character, StationWait> stationWaits => Mine.stationWaits;
         /// <summary>The acceptance's 30 s: a hurt player at the station without care this long gets the reason.</summary>
         private const double StationReasonAfter = 30.0;
         /// <summary>2.22.10.2 K2: a told reason is looked at again this often (s); a changed one is told again.</summary>
@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
         private static readonly List<Character> stationDone = new List<Character>();
 
         /// <summary>The self-check count: reasons given to hurt players at the station (F3 / round line).</summary>
-        internal static int StationReasons { get; private set; }
+        internal static int StationReasons { get => Mine.StationReasons; private set => Mine.StationReasons = value; }
 
         /// <summary>
         /// Once a second from <see cref="Update"/>: each player of ours in the station who is hurt (a surgical need the crew
@@ -165,14 +165,6 @@ namespace CrewWorkPriorities
                 inNumber = digit;
             }
             return key.ToString();
-        }
-
-        /// <summary>Round start: the station waits (with ResetOps).</summary>
-        private static void ResetStationCare()
-        {
-            stationWaits.Clear();
-            stationDone.Clear();
-            StationReasons = 0;
         }
     }
 }

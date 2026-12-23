@@ -19,11 +19,11 @@ namespace CrewWorkPriorities
         private const float Climb = 3f;
 
         /// <summary>The working extinguishers nobody holds, at home (listed once a second).</summary>
-        private static readonly List<Item> fetchable = new List<Item>();
+        private static List<Item> fetchable => Mine.fetchable;
         /// <summary>The whole second <see cref="fetchable"/> and <see cref="fetchCache"/> are of.</summary>
-        private static long fetchSecond = -1;
+        private static ref long fetchSecond => ref Mine.fetchSecond;
         /// <summary>Each (bot, fire) fetch seconds this second.</summary>
-        private static readonly Dictionary<(Character, Hull), float> fetchCache = new Dictionary<(Character, Hull), float>();
+        private static Dictionary<(Character, Hull), float> fetchCache => Mine.fetchCache;
 
         /// <summary>
         /// Seconds for <paramref name="bot"/> to take the extinguisher on its way and walk on to <paramref name="fire"/> (running
@@ -78,14 +78,6 @@ namespace CrewWorkPriorities
             if (item.GetRootInventoryOwner() is Character) { return false; }
             if (item.Container != null && item.Container.HasTag(Tags.DontTakeItems)) { return false; }
             return HomeScope.IsHome(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine);
-        }
-
-        /// <summary>The fetch tables forgotten (round start).</summary>
-        private static void ResetFetch()
-        {
-            fetchable.Clear();
-            fetchCache.Clear();
-            fetchSecond = -1;
         }
     }
 }

@@ -74,39 +74,20 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The covered players, by character id.</summary>
-        private static readonly Dictionary<int, Cover> covers = new Dictionary<int, Cover>();
+        private static Dictionary<int, Cover> covers => Mine.covers;
         /// <summary>Each covered player's vitality samples (game seconds, vitality), oldest first, at most <see cref="RateWindow"/> old.</summary>
-        private static readonly Dictionary<int, Queue<(double At, float Vitality)>> samples = new Dictionary<int, Queue<(double, float)>>();
+        private static Dictionary<int, Queue<(double At, float Vitality)>> samples => Mine.samples;
         /// <summary>Scratch: the covers to drop this tick.</summary>
         private static readonly List<int> dropping = new List<int>();
         /// <summary>The publish counter.</summary>
-        private static long tick;
+        private static ref long tick => ref Mine.tick;
         /// <summary>2.22.5 (W1): game seconds of the vessel publisher's last run (its covers are fresh only that second).</summary>
-        private static double vesselAt = double.NaN;
+        private static ref double vesselAt => ref Mine.vesselAt;
         /// <summary>2.22.5 (W1): game seconds of the abort's last run (the water tick runs it when the vessel publisher did not).</summary>
-        private static double watchedAt = double.NaN;
+        private static ref double watchedAt => ref Mine.watchedAt;
 
         /// <summary>Boarding leases granted this round (the round line).</summary>
-        internal static int Grants { get; private set; }
-
-        /// <summary>Round start: forgets the covered players, the samples and the counts (Escort.Reset).</summary>
-        internal static void Reset()
-        {
-            covers.Clear();
-            samples.Clear();
-            dropping.Clear();
-            kits.Clear();
-            overSince.Clear();
-            said.Clear();
-            tick = 0;
-            Grants = 0;
-            ResetTenure();
-            vesselAt = watchedAt = double.NaN;
-            armed.Clear();
-            guns.Clear();
-            // 2.22.5 (W1): the water publisher's cache, spells and counts.
-            Water.Reset();
-        }
+        internal static int Grants { get => Mine.Grants; private set => Mine.Grants = value; }
 
         /// <summary>
         /// Once a second (EnemyVessel.Feed): every player of ours who wants cover gets his offers (blocked while the vessel's

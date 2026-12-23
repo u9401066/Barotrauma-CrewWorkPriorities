@@ -16,16 +16,9 @@ namespace CrewWorkPriorities
         /// <summary>How long in a fight a held-back guard's picks are kept for it (s).</summary>
         private const double GuardHold = 30.0;
         /// <summary>Per guard and fight: when it was first held back.</summary>
-        private static readonly Dictionary<(Character, int), double> guardWaits = new Dictionary<(Character, int), double>();
+        private static Dictionary<(Character, int), double> guardWaits => Mine.guardWaits;
         /// <summary>Items said kept for a guard this fight (one line each).</summary>
-        private static readonly HashSet<(Item, int)> guardSaid = new HashSet<(Item, int)>();
-
-        /// <summary>Forgets the guards' waits (round start).</summary>
-        private static void ResetGuards()
-        {
-            guardWaits.Clear();
-            guardSaid.Clear();
-        }
+        private static HashSet<(Item, int)> guardSaid => Mine.guardSaid;
 
         /// <summary>
         /// The items kept this second for security bots that may armour but are held back only by arming, a more urgent

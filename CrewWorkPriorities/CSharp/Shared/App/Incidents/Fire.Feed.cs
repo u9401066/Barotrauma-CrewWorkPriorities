@@ -9,7 +9,7 @@ using System.Collections.Generic;
 namespace CrewWorkPriorities
 {
     /// <summary>The fire incident's source (2.22.4 §3.4): every hull with a known fire, once a second.</summary>
-    internal static class Fire
+    internal static partial class Fire
     {
         /// <summary>Seconds without a flame before a burnt room can count as recovered (§3.4, APPROX A22).</summary>
         private const double NoFireFor = 30.0;
@@ -17,26 +17,26 @@ namespace CrewWorkPriorities
         private const float RecoveredOxygen = 50f;
 
         /// <summary>This second's hulls with a known fire at home (as FireFighting finds them).</summary>
-        private static readonly HashSet<int> burning = new HashSet<int>();
+        private static HashSet<int> burning => Mine.burning;
         /// <summary>This second's hulls to observe: the known fires' and the live runs'.</summary>
         private static readonly List<int> keys = new List<int>();
         /// <summary>Scratch: the live fire runs.</summary>
         private static readonly List<(int Key, IncidentState State)> live = new List<(int, IncidentState)>();
         /// <summary>Game seconds each hull with a live run last had a flame.</summary>
-        private static readonly Dictionary<int, double> lastFlame = new Dictionary<int, double>();
+        private static Dictionary<int, double> lastFlame => Mine.lastFlame;
         /// <summary>Scratch: hulls whose flame memory is no longer needed.</summary>
         private static readonly List<int> forget = new List<int>();
         /// <summary>This second's hulls whose run had a lease at the read (the live check).</summary>
-        private static readonly HashSet<int> handAtRead = new HashSet<int>();
+        private static HashSet<int> handAtRead => Mine.handAtRead;
         /// <summary>This second's hulls whose run retired at the read (a new run begins at the next read: the live check).</summary>
-        private static readonly HashSet<int> retiredAtRead = new HashSet<int>();
+        private static HashSet<int> retiredAtRead => Mine.retiredAtRead;
 
         /// <summary>The hull being observed (set only around one ObserveHazard call), for the book's reason callbacks.</summary>
-        private static Hull observing;
+        private static ref Hull observing => ref Mine.observing;
         /// <summary>The observed hull's lease (null: none).</summary>
-        private static BoardLease observingLease;
+        private static ref BoardLease observingLease => ref Mine.observingLease;
         /// <summary>The observed hull's signals.</summary>
-        private static HazardSignals observed;
+        private static ref HazardSignals observed => ref Mine.observed;
         /// <summary>The book's begin reason (cached: no allocation per second).</summary>
         private static readonly Func<string> BeginsNow = () => observing?.FireSources != null ? $"火源 {observing.FireSources.Count} 個" : "";
         /// <summary>The book's change reason (cached: no allocation per second).</summary>
@@ -50,20 +50,6 @@ namespace CrewWorkPriorities
 
         /// <summary>2.22.4 review (incidents-10): the hull's run retired at the feed's last read (its next run begins at the next read).</summary>
         internal static bool RetiredAtRead(int hullId) => retiredAtRead.Contains(hullId);
-
-        /// <summary>Round start: forgets the reads and the flame memory.</summary>
-        internal static void Reset()
-        {
-            burning.Clear();
-            keys.Clear();
-            live.Clear();
-            lastFlame.Clear();
-            forget.Clear();
-            handAtRead.Clear();
-            retiredAtRead.Clear();
-            observing = null;
-            observingLease = null;
-        }
 
         /// <summary>
         /// Once a second (IncidentBook.Tick; 2.22.9: always, fire retired): each burning hull's signals to the

@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     internal static partial class BoardJobs
     {
         /// <summary>The wave-2 chores' trip objectives (BoardJobs.Carry) still to be checked against the trip table.</summary>
-        private static readonly HashSet<AIObjective> carried = new HashSet<AIObjective>();
+        private static HashSet<AIObjective> carried => Mine.carried;
         /// <summary>The live ones of <see cref="carried"/> (reused by <see cref="SelfCheck"/>).</summary>
         private static readonly List<AIObjective> liveCarried = new List<AIObjective>();
 
@@ -55,13 +55,6 @@ namespace CrewWorkPriorities
             carried.RemoveWhere(o => o == null || o.Abandon || o.IsCompleted || !Actuator.Owns(o));
             liveCarried.AddRange(carried);
             return Executor.Trips.OutsideTable(liveCarried);
-        }
-
-        /// <summary>Round start: the carried objectives are forgotten (from ResetLegacy).</summary>
-        private static void ResetSelfCheck()
-        {
-            carried.Clear();
-            liveCarried.Clear();
         }
     }
 }

@@ -29,13 +29,17 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class ReactorFuel
     {
-        internal static Module Register() => new Module("燃料管理")
+        internal static Module Register()
         {
-            Tick = (m, c) => Update(),
-            Reset = Reset,
-            Sections = new[] { new SettingsSection("ReactorFuel", Settings.Load) },
-            Patches = p => p.Patch(typeof(Reactor), nameof(Reactor.Update), typeof(ReactorFuel), prefix: nameof(BalancePrefix), args: new[] { typeof(float), typeof(Camera) })
-        };
+            // 2.22.8 (integrator, TESTING 2.22.8 焊補/認領): the rod errand's board path for 認領 (b): with the owner on, a rod claim is a fault.
+            RosterSweep.BoardPath(ErrandSource.ReactorRod, RodOnBoard);
+            return new Module("燃料管理")
+            {
+                Tick = (m, c) => Update(),
+                Sections = new[] { new SettingsSection("ReactorFuel", Settings.Load) },
+                Patches = p => p.Patch(typeof(Reactor), nameof(Reactor.Update), typeof(ReactorFuel), prefix: nameof(BalancePrefix), args: new[] { typeof(float), typeof(Camera) }),
+            };
+        }
 
         internal static readonly Identifier FuelTag = "reactorfuel".ToIdentifier();
         private static readonly Identifier AvailableFuelProperty = "availablefuel".ToIdentifier();
@@ -117,37 +121,25 @@ namespace CrewWorkPriorities
             public bool ErrandDone;
         }
 
-        private static readonly Dictionary<Item, Watch> watches = new Dictionary<Item, Watch>();
-        private static readonly Dictionary<Item, Job> jobs = new Dictionary<Item, Job>();
-        private static readonly Dictionary<Item, double> badSpares = new Dictionary<Item, double>();
-        private static readonly Dictionary<(ItemPrefab, ItemPrefab), float> heats = new Dictionary<(ItemPrefab, ItemPrefab), float>();
+        private static Dictionary<Item, Watch> watches => Mine.watches;
+        private static Dictionary<Item, Job> jobs => Mine.jobs;
+        private static Dictionary<Item, double> badSpares => Mine.badSpares;
+        private static Dictionary<(ItemPrefab, ItemPrefab), float> heats => Mine.heats;
         /// <summary>Our station's reactors (not run by us; only asked whether the station's own rods still burn somewhere).</summary>
-        private static readonly List<Item> stationReactors = new List<Item>();
-        private static double nextUpdate, nextScan;
-        private static int swapped, relieved, failedSwaps, balanced, burnedUp, besides, cleared;
-        private static double balanceNote;
+        private static List<Item> stationReactors => Mine.stationReactors;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double nextScan => ref Mine.nextScan;
+        private static ref int swapped => ref Mine.swapped;
+        private static ref int relieved => ref Mine.relieved;
+        private static ref int failedSwaps => ref Mine.failedSwaps;
+        private static ref int balanced => ref Mine.balanced;
+        private static ref int burnedUp => ref Mine.burnedUp;
+        private static ref int besides => ref Mine.besides;
+        private static ref int cleared => ref Mine.cleared;
+        private static ref double balanceNote => ref Mine.balanceNote;
 
         /// <summary>Above the battle stations and the ammo runs (a blackout stops the turrets too), below suiting up in a flood.</summary>
         internal static float Priority => Math.Min(Config.TopPriority + 0.4f, AIObjectiveManager.LowestOrderPriority - 0.2f);
-
-        public static void Reset()
-        {
-            watches.Clear();
-            ResetWarning();
-            jobs.Clear();
-            badSpares.Clear();
-            heats.Clear();
-            stationReactors.Clear();
-            nextUpdate = nextScan = 0;
-            swapped = relieved = failedSwaps = balanced = burnedUp = besides = cleared = 0;
-            balanceNote = 0;
-            ResetBurnUp();
-            ResetStow();
-            ResetWarden();
-            ResetContent();
-            ResetShadow();
-            ResetOwner();
-        }
 
         /// <summary>The bot is on its way with a fuel rod (or to take one out).</summary>
         internal static bool IsRefueling(Character c) => c != null && jobs.Values.Any(j => j.Bot == c);

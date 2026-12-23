@@ -27,14 +27,14 @@ namespace CrewWorkPriorities
         private const float DrawsPower = 0.1f;
 
         /// <summary>Game seconds of the last need that starts damage control.</summary>
-        private static double airStartAt = double.NegativeInfinity;
+        private static ref double airStartAt => ref Mine.airStartAt;
         /// <summary>Generators whose "nobody can" line was written this episode (cleared when no air countdown runs).</summary>
-        private static readonly HashSet<string> airCannotSaid = new HashSet<string>();
+        private static HashSet<string> airCannotSaid => Mine.airCannotSaid;
         /// <summary>This second's running air countdowns within the horizon (scratch, reused).</summary>
         private static readonly List<Countdown> airClocks = new List<Countdown>();
 
         /// <summary>The generator of the last raised need, what was asked, and when (for the self check).</summary>
-        internal static (Item Generator, RemedyKind Kind, double At) AirNeedLast { get; private set; } = (null, RemedyKind.None, double.NegativeInfinity);
+        internal static (Item Generator, RemedyKind Kind, double At) AirNeedLast { get => Mine.AirNeedLast; private set => Mine.AirNeedLast = value; }
 
         /// <summary>A raised air need starts damage control (read by DamageControl.Refresh with the other triggers).</summary>
         internal static bool AirStarts =>
@@ -132,15 +132,6 @@ namespace CrewWorkPriorities
             }
             airStartAt = now;
             AirNeedLast = (generator, kind, now);
-        }
-
-        /// <summary>Round start: no need raised.</summary>
-        private static void ResetAirNeed()
-        {
-            airStartAt = double.NegativeInfinity;
-            airCannotSaid.Clear();
-            airClocks.Clear();
-            AirNeedLast = (null, RemedyKind.None, double.NegativeInfinity);
         }
     }
 }

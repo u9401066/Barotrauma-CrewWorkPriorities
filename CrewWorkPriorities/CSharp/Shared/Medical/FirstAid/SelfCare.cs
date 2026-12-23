@@ -21,26 +21,17 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class SelfCare
     {
-        internal static Module Register() => new Module("傷勢讓路") { Reset = Reset };
-
         /// <summary>Well enough to put its own care off for a duty: vitality (vanilla's measure) at least this much and the profile's selfcare.</summary>
         internal const float DutyVitality = 60f;
         /// <summary>The bot's pool of dry rooms full within this many seconds counts as its room flooding.</summary>
         private const float FloodSoon = 60f;
 
         /// <summary>Dev harness only: the rule off (the control run of cwp:scenario selfcare).</summary>
-        internal static bool TestOff;
+        internal static ref bool TestOff => ref Mine.TestOff;
 
-        private static readonly Dictionary<Character, string> waiting = new Dictionary<Character, string>();
-        private static int forSuit, forDuty;
-
-        public static void Reset()
-        {
-            waiting.Clear();
-            forSuit = forDuty = 0;
-            TestOff = false;
-            advised.Clear();
-        }
+        private static Dictionary<Character, string> waiting => Mine.waiting;
+        private static ref int forSuit => ref Mine.forSuit;
+        private static ref int forDuty => ref Mine.forDuty;
 
         /// <summary>
         /// Its own wounds wait for the diving suit: not urgent, no heavy bleeding (vanilla ranks that 90, above the suit),

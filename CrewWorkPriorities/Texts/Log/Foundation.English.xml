@@ -136,6 +136,8 @@
   <cwplog.acaf97e5>can't write settings.xml ([0]); not switched: settings.xml untouched, [1]</cwplog.acaf97e5>
   <cwplog.dd7f95a4>can't read settings.xml ([0]); not switched, both files untouched</cwplog.dd7f95a4>
   <cwplog.ecafcbff>can't read settings.prev.xml ([0]); not switched, both files untouched</cwplog.ecafcbff>
+  <!-- Foundation/Crews/Crews.cs -->
+  <cwplog.e67d74d2> ([0]) -&gt; disabled: the features that use it</cwplog.e67d74d2>
   <!-- Foundation/Diagnostics/Audit.Record.cs -->
   <cwplog.142bae5d>no details</cwplog.142bae5d>
   <cwplog.2677f26d>lost</cwplog.2677f26d>

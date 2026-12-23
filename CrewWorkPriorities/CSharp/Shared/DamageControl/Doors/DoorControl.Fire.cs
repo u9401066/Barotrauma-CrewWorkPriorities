@@ -41,19 +41,19 @@ namespace CrewWorkPriorities
         /// The last user each crew-shut door had when it was shut (2.22.3 review, pressure-6): vanilla sets Door.lastUser only
         /// on the "toggle" input, so a door worked through "set_state" (many subs' panels, motion sensors) leaves it unchanged.
         /// </summary>
-        private static readonly Dictionary<Door, Character> shutBy = new Dictionary<Door, Character>();
+        private static Dictionary<Door, Character> shutBy => Mine.shutBy;
         /// <summary>That last user's path when the door was found shut (recheck r3a-2: a stale path is not "passing through").</summary>
-        private static readonly Dictionary<Door, SteeringPath> shutPath = new Dictionary<Door, SteeringPath>();
+        private static Dictionary<Door, SteeringPath> shutPath => Mine.shutPath;
         /// <summary>The side of the door that last user was on when the door was found shut (recheck r4a-4: a pass is a change of side).</summary>
-        private static readonly Dictionary<Door, int> shutSide = new Dictionary<Door, int>();
+        private static Dictionary<Door, int> shutSide => Mine.shutSide;
         /// <summary>The doors PressureDoors' board jobs shut (2.22.3 review, experience-5: only their bot reopenings are key lines).</summary>
-        private static readonly HashSet<Door> pressureShut = new HashSet<Door>();
+        private static HashSet<Door> pressureShut => Mine.pressureShut;
         /// <summary>When each pressure door's bot reopening was last a key line.</summary>
-        private static readonly Dictionary<Door, double> reopenSaid = new Dictionary<Door, double>();
+        private static Dictionary<Door, double> reopenSaid => Mine.reopenSaid;
 
-        private static readonly Dictionary<(object, string), double> fireNotes = new Dictionary<(object, string), double>();
+        private static Dictionary<(object, string), double> fireNotes => Mine.fireNotes;
         /// <summary>Open boundary doors of contained fires with every button in the flames' reach, and since when (worked out afresh every pass).</summary>
-        private static readonly Dictionary<Door, double> doorsInFlames = new Dictionary<Door, double>();
+        private static Dictionary<Door, double> doorsInFlames => Mine.doorsInFlames;
 
         /// <summary>For the test harness: this open boundary door can't be shut now, every button of it in the flames' reach.</summary>
         internal static bool InFlames(Door door) => door != null && doorsInFlames.ContainsKey(door);
@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
         internal static double InFlamesSince(Door door) => door != null && doorsInFlames.TryGetValue(door, out double at) ? at : double.NaN;
 
         /// <summary>Open boundary doors of contained fires that nobody free gets to without crossing the compartment, and since when.</summary>
-        private static readonly Dictionary<Door, double> doorsCutOff = new Dictionary<Door, double>();
+        private static Dictionary<Door, double> doorsCutOff => Mine.doorsCutOff;
 
         /// <summary>For the test harness: since when nobody has been able to get to this door's button without crossing the fire's compartment (NaN: not now).</summary>
         internal static double CutOffSince(Door door) => door != null && doorsCutOff.TryGetValue(door, out double at) ? at : double.NaN;
@@ -215,18 +215,6 @@ namespace CrewWorkPriorities
             bool crossed = side != 0 && SideOf(door, bot) == -side;
             bool doubtful = path.Finished || at == last || at < path.CurrentIndex || ReferenceEquals(stale, path);
             return !doubtful || crossed;
-        }
-
-        private static void ResetFire()
-        {
-            shutBy.Clear();
-            shutPath.Clear();
-            shutSide.Clear();
-            pressureShut.Clear();
-            reopenSaid.Clear();
-            fireNotes.Clear();
-            doorsInFlames.Clear();
-            doorsCutOff.Clear();
         }
 
         /// <summary>

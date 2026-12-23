@@ -34,14 +34,10 @@ namespace CrewWorkPriorities
             public int Tries;
         }
 
-        private static readonly List<Stowing> stowing = new List<Stowing>();
-        private static int stowedHome, stowedEmpty, stowedLeft;
-
-        private static void ResetStow()
-        {
-            stowing.Clear();
-            stowedHome = stowedEmpty = stowedLeft = 0;
-        }
+        private static List<Stowing> stowing => Mine.stowing;
+        private static ref int stowedHome => ref Mine.stowedHome;
+        private static ref int stowedEmpty => ref Mine.stowedEmpty;
+        private static ref int stowedLeft => ref Mine.stowedLeft;
 
         /// <summary>The rods a bot took out of a reactor (or fetched for nothing): put away one after another.</summary>
         private static void QueueStow(Character bot, IEnumerable<Item> rods, double now)

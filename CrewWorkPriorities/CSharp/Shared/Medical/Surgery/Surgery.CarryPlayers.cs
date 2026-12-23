@@ -31,9 +31,9 @@ namespace CrewWorkPriorities
         private const float MovedBy = 200f;
 
         /// <summary>Since when a downed player should go to a bed and nobody carries him yet.</summary>
-        private static readonly Dictionary<Character, double> carryDue = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> carryDue => Mine.carryDue;
         /// <summary>When a player was last asked to carry this one, and how often.</summary>
-        private static readonly Dictionary<Character, (double At, int Times)> carryAsked = new Dictionary<Character, (double, int)>();
+        private static Dictionary<Character, (double At, int Times)> carryAsked => Mine.carryAsked;
 
         /// <summary>
         /// Why this player isn't moved (null: he may be): awake he walks himself, down only with carryplayers on.
@@ -145,13 +145,5 @@ namespace CrewWorkPriorities
             c != patient && Sides.IsCrew(c) && HomeScope.IsAtHome(c) && c.SelectedCharacter == null && WorldState.HasHands(c, both: true) &&
             PlayerWatch.Doing(c) is not (PlayerDoing.Helm or PlayerDoing.Turret or PlayerDoing.Reactor) &&
             Vector2.Distance(c.WorldPosition, patient.WorldPosition) <= AskCarryRange;
-
-        /// <summary>Round start: nobody waits for a carrier.</summary>
-        private static void ResetCarryPlayers()
-        {
-            carryDue.Clear();
-            carryAsked.Clear();
-            knives.Clear();
-        }
     }
 }

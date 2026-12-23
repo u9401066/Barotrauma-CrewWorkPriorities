@@ -18,18 +18,18 @@ namespace CrewWorkPriorities
             "", "說了開刀沒開", "危急時先給了非救命的", "鴉片類藥物禁忌", "重複給藥", "前置或順序", "輸血", "暫時處置太久", "心跳停止時首席醫官在做別的",
         };
 
-        private static readonly int[] wrong = new int[CheckNames.Length];
+        private static int[] wrong => Mine.wrong;
         /// <summary>The last violation lines (for the self-check and cwp_med).</summary>
-        private static readonly List<string> lastWrong = new List<string>();
+        private static List<string> lastWrong => Mine.lastWrong;
         /// <summary>When a (check, patient, item) was last printed: repeats are counted, printed at most every <see cref="PrintEvery"/> s.</summary>
-        private static readonly Dictionary<(int, Character, Identifier), double> printed = new Dictionary<(int, Character, Identifier), double>();
+        private static Dictionary<(int, Character, Identifier), double> printed => Mine.printed;
         private const double PrintEvery = 30.0;
 
         private static readonly Identifier Analgesia = "analgesia".ToIdentifier(), Unconsciousness = "unconsciousness".ToIdentifier(),
             CaviClean = "caviclean".ToIdentifier(), InfectedCavity = "infectedcavity".ToIdentifier(), Bleeding = "bleeding".ToIdentifier();
 
         /// <summary>Violations this round, all checks.</summary>
-        internal static int Wrong { get; private set; }
+        internal static int Wrong { get => Mine.Wrong; private set => Mine.Wrong = value; }
 
         /// <summary>The last few violation lines, newest last.</summary>
         internal static IReadOnlyList<string> LastWrong => lastWrong;
@@ -40,14 +40,6 @@ namespace CrewWorkPriorities
             var parts = new List<string>();
             for (int i = 1; i < wrong.Length; i++) { if (wrong[i] > 0) { parts.Add($"({i}){CheckNames[i]} {wrong[i]}"); } }
             return string.Join("、", parts);
-        }
-
-        private static void ResetChecks()
-        {
-            System.Array.Clear(wrong, 0, wrong.Length);
-            lastWrong.Clear();
-            printed.Clear();
-            Wrong = 0;
         }
 
         /// <summary>

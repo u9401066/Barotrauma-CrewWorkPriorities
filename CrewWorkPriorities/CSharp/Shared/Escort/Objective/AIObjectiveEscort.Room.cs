@@ -74,10 +74,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Escorts whose gun got its rounds by dropping clutter this round (8C-7; the 戰鬥協助 round line reads it).</summary>
-        internal static int AmmoDrops { get; private set; }
+        internal static int AmmoDrops { get => Mine.AmmoDrops; private set => Mine.AmmoDrops = value; }
 
         /// <summary>2.22.10 live check (escortammo): drops after which the gun's rounds (loaded and spare) did not grow (this round).</summary>
-        internal static int AmmoDropsUnfed { get; private set; }
+        internal static int AmmoDropsUnfed { get => Mine.AmmoDropsUnfed; private set => Mine.AmmoDropsUnfed = value; }
 
         /// <summary>How long after a drop the live check looks at the gun's rounds again when no fetch for it is running (s).</summary>
         private const double AmmoDropCheck = 30.0;

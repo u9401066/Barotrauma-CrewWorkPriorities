@@ -1,5 +1,5 @@
 // contract 2.21.0 (base commit, revision 2), filled by WP2 core-runtime: modes and switches (round-only overrides of
-// <Board>), per-kind strikes, Guard, the snapshot and the round reset. Compute: WorkBoard.Compute.cs; the clearing:
+// <Board>), per-kind strikes, Guard and the snapshot. Compute: WorkBoard.Compute.cs; the clearing:
 // WorkBoard.Clearing.cs; the backlog: WorkBoard.Backlog.cs; Apply and the queue: WorkBoard.Apply.cs.
 using Barotrauma;
 using System;
@@ -34,27 +34,27 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class WorkBoard
     {
-        /// <summary>The module: what it forgets between rounds and its &lt;Board&gt; settings (its 1 Hz decisions run from WorldState.Refreshed, see <see cref="Compute"/>; its actions from Heartbeat, see <see cref="Apply"/>).</summary>
+        /// <summary>The module: the leases that end with a round and its &lt;Board&gt; settings (its 1 Hz decisions run from WorldState.Refreshed, see <see cref="Compute"/>; its actions from Heartbeat, see <see cref="Apply"/>).</summary>
         internal static Module Register() => new Module("工作板")
         {
-            Reset = Reset,
+            Release = Leases.EndAll,
             Sections = new[] { new SettingsSection("Board", Settings.Load) }
         };
 
         /// <summary>The round-only override of &lt;Board mode&gt; (cwp_board on|off|shadow); null: the setting.</summary>
-        private static BoardMode? modeOverride;
+        private static ref BoardMode? modeOverride => ref Mine.modeOverride;
         /// <summary>Round-only overrides per kind (cwp_board on|off|shadow &lt;kind&gt;).</summary>
-        private static readonly Dictionary<WorkKind, BoardMode> kindOverride = new Dictionary<WorkKind, BoardMode>();
+        private static Dictionary<WorkKind, BoardMode> kindOverride => Mine.kindOverride;
         /// <summary>Exceptions in a row per kind (reset by a clean tick).</summary>
-        private static readonly Dictionary<WorkKind, int> strikes = new Dictionary<WorkKind, int>();
+        private static Dictionary<WorkKind, int> strikes => Mine.strikes;
         /// <summary>Kinds isolated for the round (handed to vanilla: <see cref="Isolate"/>).</summary>
-        private static readonly HashSet<WorkKind> struck = new HashSet<WorkKind>();
+        private static HashSet<WorkKind> struck => Mine.struck;
         /// <summary>Kinds that had an exception since the last tick.</summary>
-        private static readonly HashSet<WorkKind> struckThisTick = new HashSet<WorkKind>();
+        private static HashSet<WorkKind> struckThisTick => Mine.struckThisTick;
         /// <summary>Compute failed this many ticks in a row.</summary>
-        private static int computeFailures;
+        private static ref int computeFailures => ref Mine.computeFailures;
         /// <summary>The whole board struck out for the round.</summary>
-        private static bool boardStruck;
+        private static ref bool boardStruck => ref Mine.boardStruck;
 
         /// <summary>The mode in effect (the round-only override, else the setting).</summary>
         internal static BoardMode Mode => modeOverride ?? Settings.Mode;
@@ -134,7 +134,7 @@ namespace CrewWorkPriorities
             {
                 modeOverride = mode;
                 if (mode != BoardMode.On) { Leases.ReleaseWhere(null, LeaseEnd.Reset, mode == BoardMode.Off ? "工作板關閉" : "工作板改為影子模式"); }
-                if (mode == BoardMode.Off) { WorkFeed.Reset(); }
+                if (mode == BoardMode.Off) { WorkFeed.Clear(); }
                 if (mode == BoardMode.On && boardStruck) { boardStruck = false; computeFailures = 0; }
                 string line = $"[CWP 工作板] 本回合：{ModeLine()}（重開回合後照 priorities.xml）";
                 Journal.Note(Journal.Board, line.Substring("[CWP 工作板] ".Length), always: true);
@@ -253,28 +253,6 @@ namespace CrewWorkPriorities
             foreach (var l in Leases.Table) { s.Leases.Add(l.ToRow()); }
             s.Bids.AddRange(lastBids);
             return s;
-        }
-
-        /// <summary>Forgets everything (round start): feed, leases, roster, chart, journal, strikes, the round's switches.</summary>
-        public static void Reset()
-        {
-            Leases.Reset();
-            ClearQueue();
-            WorkFeed.Reset();
-            Executor.Reset();
-            HullChart.Reset();
-            Journal.Reset();
-            Roster.Reset();
-            PlayerWatch.Reset();
-            modeOverride = null;
-            kindOverride.Clear();
-            strikes.Clear();
-            struck.Clear();
-            struckThisTick.Clear();
-            computeFailures = 0;
-            boardStruck = false;
-            ResetTick();
-            ResetIsolated();
         }
     }
 }

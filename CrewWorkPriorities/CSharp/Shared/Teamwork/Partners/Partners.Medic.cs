@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
         /// <summary>The patient dies or passes out within this (s): he is warned.</summary>
         private const double TooLate = 60.0;
 
-        private static readonly Dictionary<Character, Case> cases = new Dictionary<Character, Case>();
+        private static Dictionary<Character, Case> cases => Mine.cases;
         private static readonly Dictionary<Identifier, float> scores = new Dictionary<Identifier, float>();
 
         /// <summary>Every player with a patient of ours in his hands at home.</summary>

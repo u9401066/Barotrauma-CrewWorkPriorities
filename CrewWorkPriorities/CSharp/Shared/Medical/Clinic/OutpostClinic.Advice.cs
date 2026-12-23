@@ -26,13 +26,13 @@ namespace CrewWorkPriorities
         private const int SpokenPatients = 3;
 
         /// <summary>The (patient, affliction) pairs spoken this docking (each once; 2.22.10.2 review experience-2: only once really said).</summary>
-        private static readonly HashSet<(Character, Identifier)> said = new HashSet<(Character, Identifier)>();
+        private static HashSet<(Character, Identifier)> said => Mine.said;
         /// <summary>The (patient, affliction) pairs the console has named this docking (each once; the radio may need another look).</summary>
-        private static readonly HashSet<(Character, Identifier)> logged = new HashSet<(Character, Identifier)>();
+        private static HashSet<(Character, Identifier)> logged => Mine.logged;
         /// <summary>The (patient, affliction) pairs the log has called queued this docking (each once).</summary>
-        private static readonly HashSet<(Character, Identifier)> queuedSaid = new HashSet<(Character, Identifier)>();
+        private static HashSet<(Character, Identifier)> queuedSaid => Mine.queuedSaid;
         /// <summary>Game seconds of the next look (Cadence).</summary>
-        private static double next;
+        private static ref double next => ref Mine.next;
 
         /// <summary>One affliction to name: what, why it can't be treated aboard, the clinic's price.</summary>
         private readonly struct Advice
@@ -230,15 +230,6 @@ namespace CrewWorkPriorities
             if (said.Count > 0) { said.Clear(); }
             if (logged.Count > 0) { logged.Clear(); }
             if (queuedSaid.Count > 0) { queuedSaid.Clear(); }
-        }
-
-        /// <summary>Round start: nothing named, the first look at once.</summary>
-        internal static void Reset()
-        {
-            said.Clear();
-            logged.Clear();
-            queuedSaid.Clear();
-            next = 0;
         }
     }
 }

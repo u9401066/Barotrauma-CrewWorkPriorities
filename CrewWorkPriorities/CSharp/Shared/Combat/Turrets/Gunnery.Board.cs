@@ -21,13 +21,13 @@ namespace CrewWorkPriorities
         /// <summary>Seconds over which a walk toward the turret counts as presence.</summary>
         private const double ApproachWindow = 3.0;
         /// <summary>Per bot: the last distance sample toward its seat, when, and whether the window before it shrank.</summary>
-        private static readonly Dictionary<Character, (double At, float Dist, bool Shrank)> approach = new Dictionary<Character, (double, float, bool)>();
+        private static Dictionary<Character, (double At, float Dist, bool Shrank)> approach => Mine.approach;
         /// <summary>Since when each of our post / watch leases' holders has been doing something else (the smoke check's "租約逾時沒收回").</summary>
-        private static readonly Dictionary<BoardLease, double> awayFrom = new Dictionary<BoardLease, double>();
+        private static Dictionary<BoardLease, double> awayFrom => Mine.awayFrom;
         /// <summary>Every stand-in hand-over of the watch this round: when, in combat, the damage-control level, who (the smoke check).</summary>
-        private static readonly List<(double At, bool Combat, int Level, string Who)> standIns = new List<(double, bool, int, string)>();
+        private static List<(double At, bool Combat, int Level, string Who)> standIns => Mine.standIns;
         /// <summary>Since when a player has been at each turret's controls (PlayerWatch, Gun kind on; the smoke check).</summary>
-        private static readonly Dictionary<Item, double> playerSince = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> playerSince => Mine.playerSince;
 
         /// <summary>For the smoke check: seconds a player has been at this turret (0: none, or the Gun kind off).</summary>
         internal static double PlayerFor(Gun g) => g?.Item != null && playerSince.TryGetValue(g.Item, out double since) ? GameClock.Now - since : 0.0;

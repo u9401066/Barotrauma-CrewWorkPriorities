@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("滅火")
         {
-            Reset = Reset,
+            Reset = TrimFireFacts,
             Sections = new[] { new SettingsSection("FireTeam", Settings.Load) },
             Patches = p =>
             {
@@ -50,14 +50,18 @@ namespace CrewWorkPriorities
         /// <summary>Fire-fighters stay assigned this long after the last flame (an overheating reactor relights it).</summary>
         private const double HoldTime = 10.0;
 
-        private static readonly List<Hull> burning = new List<Hull>();
-        private static readonly HashSet<Character> assigned = new HashSet<Character>();
+        private static List<Hull> burning => Mine.burning;
+        private static HashSet<Character> assigned => Mine.assigned;
         /// <summary>The hands each burning room gets (with fire safety), as worked out at the last refresh.</summary>
-        private static readonly Dictionary<Hull, int> teams = new Dictionary<Hull, int>();
-        private static readonly ConditionalWeakTable<AIObjective, object> tuned = new ConditionalWeakTable<AIObjective, object>();
+        private static Dictionary<Hull, int> teams => Mine.teams;
+        private static ConditionalWeakTable<AIObjective, object> tuned => Lasting.tuned;
         private static readonly object Marker = new object();
-        private static double lastFireTime = double.NegativeInfinity;
-        private static bool wasBurning, teamComplete, healthyCandidate, subFire, stationFire;
+        private static ref double lastFireTime => ref Mine.lastFireTime;
+        private static ref bool wasBurning => ref Mine.wasBurning;
+        private static ref bool teamComplete => ref Mine.teamComplete;
+        private static ref bool healthyCandidate => ref Mine.healthyCandidate;
+        private static ref bool subFire => ref Mine.subFire;
+        private static ref bool stationFire => ref Mine.stationFire;
 
         /// <summary>Someone for the fire team who isn't badly hurt (the badly hurt then leave fires to them).</summary>
         public static bool HasHealthyCandidate => healthyCandidate;
@@ -93,18 +97,6 @@ namespace CrewWorkPriorities
 
         /// <summary>A fallback fire-fighting entry the bot runs anyway because it was picked for the fire (the 2.20.7 team only: the board's hands run AIObjectiveFireTeam).</summary>
         public static bool Wants(Character character, TaskEntry entry) => entry.Order == ExtinguishFires && assigned.Contains(character) && !BoardDecides;
-
-        public static void Reset()
-        {
-            burning.Clear();
-            assigned.Clear();
-            teams.Clear();
-            lastFireTime = double.NegativeInfinity;
-            wasBurning = teamComplete = healthyCandidate = subFire = stationFire = false;
-            ResetLeases();
-            ResetClocks();
-            ResetBoard();
-        }
 
         /// <summary>
         /// Once a second (Wiring): the burning rooms, the team, (2.21.1) the fires' clocks, and (2.21.0, claims on) the team's

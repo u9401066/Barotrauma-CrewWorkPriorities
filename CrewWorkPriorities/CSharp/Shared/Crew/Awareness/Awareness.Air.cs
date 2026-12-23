@@ -20,13 +20,13 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Func<bool> CountDwellers = () => true;
 
-        private static readonly Dictionary<Hull, (int Crew, int Dwellers)> airPeople = new Dictionary<Hull, (int, int)>();
-        private static readonly List<Hull> airRooms = new List<Hull>();
+        private static Dictionary<Hull, (int Crew, int Dwellers)> airPeople => Mine.airPeople;
+        private static List<Hull> airRooms => Mine.airRooms;
 
         /// <summary>The rooms of home's life tier whose air counts (<see cref="AirRoom"/>) as of the last refresh.</summary>
         internal static IReadOnlyList<Hull> AirRooms => airRooms;
 
-        private static void ResetAir()
+        private static void ForgetAir()
         {
             airPeople.Clear();
             airRooms.Clear();
@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
         /// <summary>Once a second from <see cref="WorldState.Refresh"/>: home's rooms and who breathes in each.</summary>
         internal static void RefreshAir()
         {
-            ResetAir();
+            ForgetAir();
             if (Submarine.MainSub == null) { return; }
             foreach (var hull in Hull.HullList)
             {

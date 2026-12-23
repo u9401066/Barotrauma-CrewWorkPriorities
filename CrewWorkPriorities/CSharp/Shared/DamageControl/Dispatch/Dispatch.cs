@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Dispatch
     {
-        internal static Module Register() => new Module("損管調度") { Reset = Reset, Sections = new[] { new SettingsSection("Dispatch", Settings.Load) } };
+        internal static Module Register() => new Module("損管調度") { Sections = new[] { new SettingsSection("Dispatch", Settings.Load) } };
 
         private const double ThreatLogInterval = 5.0;
         private static readonly Identifier FixLeaksId = "fixleaks".ToIdentifier();
@@ -39,18 +39,20 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The duties now: each live DamageDuty lease the board granted, mapped onto this second's job (<see cref="Apply"/>).</summary>
-        private static readonly Dictionary<Character, Assignment> duties = new Dictionary<Character, Assignment>();
-        private static string lastTop = "", lastPlan = "";
-        private static double lastThreatLog = double.NegativeInfinity;
-        private static int plans, changes;
+        private static Dictionary<Character, Assignment> duties => Mine.duties;
+        private static ref string lastTop => ref Mine.lastTop;
+        private static ref string lastPlan => ref Mine.lastPlan;
+        private static ref double lastThreatLog => ref Mine.lastThreatLog;
+        private static ref int plans => ref Mine.plans;
+        private static ref int changes => ref Mine.changes;
         /// <summary>The plan key of "交給原版" (the board doesn't decide the duties): its line is written once when it starts.</summary>
         private const string VanillaPlan = "vanilla";
 
         /// <summary>The stage for the incident log and cwp_status (empty while damage control is off).</summary>
-        internal static string Stage { get; private set; } = "";
+        internal static string Stage { get => Mine.Stage; private set => Mine.Stage = value; }
 
         /// <summary>By the clocks the hull comes before power right now (the tests compare).</summary>
-        internal static bool HullFirst { get; private set; }
+        internal static bool HullFirst { get => Mine.HullFirst; private set => Mine.HullFirst = value; }
 
         /// <summary>Jobs go to bots: on, damage control running.</summary>
         internal static bool On => Config.Enabled && Config.IsAuthority && DamageControl.Active;
@@ -60,18 +62,6 @@ namespace CrewWorkPriorities
         /// blood for a patient (59) isn't given one meanwhile (<see cref="BloodBank.FetchingFor"/>).
         /// </summary>
         internal static float DutyPriority => Math.Min(Config.TopPriority + 0.15f, AIObjectiveManager.LowestOrderPriority - 0.3f);
-
-        public static void Reset()
-        {
-            duties.Clear();
-            Stage = lastTop = lastPlan = "";
-            HullFirst = false;
-            lastThreatLog = double.NegativeInfinity;
-            plans = changes = 0;
-            ResetLeases();
-            ResetAirNeed();
-            ResetBoard();
-        }
 
         internal static Duty DutyOf(Character c, out Item item)
         {
@@ -179,8 +169,8 @@ namespace CrewWorkPriorities
             Log.Key(LogArea.Damage, "[CWP 損管] 指派：交給原版（工作板關、影子模式，或損管本回合交給原版）", Color.LightBlue);
         }
 
-        private static bool urgentNow;
-        private static double urgentAt = double.NegativeInfinity;
+        private static ref bool urgentNow => ref Mine.urgentNow;
+        private static ref double urgentAt => ref Mine.urgentAt;
 
         /// <summary>Someone of the crew needs urgent care (worked out at most twice a second).</summary>
         private static bool UrgentPatient()

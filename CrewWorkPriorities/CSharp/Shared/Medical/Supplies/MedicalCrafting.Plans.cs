@@ -275,8 +275,8 @@ namespace CrewWorkPriorities
 
         /// <summary>One report asks about each missing medicine in turn: they share one look at what is aboard.</summary>
         private const double PlanKeep = 2.0;
-        private static Pass planPass;
-        private static double planPassAt;
+        private static ref Pass planPass => ref Mine.planPass;
+        private static ref double planPassAt => ref Mine.planPassAt;
 
         /// <summary>
         /// For the missing-medicine report: what the medic will do about it ("拿 Y 去拆出 Z，再合成"), or null when
@@ -318,11 +318,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The plans the report asked for, up to <see cref="PlanAsyncKeep"/> seconds old (text null: nothing to do).</summary>
-        private static readonly Dictionary<Identifier, (string Text, double At)> planTexts = new Dictionary<Identifier, (string, double)>();
+        private static Dictionary<Identifier, (string Text, double At)> planTexts => Mine.planTexts;
         /// <summary>The items the report asked for and no plan is fresh for.</summary>
-        private static readonly HashSet<Identifier> planWanted = new HashSet<Identifier>();
+        private static HashSet<Identifier> planWanted => Mine.planWanted;
         /// <summary>The frame of the last plan made on the beat (one per frame).</summary>
-        private static double planStepAt = double.NaN;
+        private static ref double planStepAt => ref Mine.planStepAt;
         private const double PlanAsyncKeep = 10.0;
         /// <summary>What the report says while the plan is being worked out.</summary>
         internal const string PlanPending = "（製作規劃計算中）";
@@ -336,14 +336,6 @@ namespace CrewWorkPriorities
             planWanted.Remove(item);
             if (planTexts.Count > 64) { planTexts.Clear(); }
             planTexts[item] = (ItemPrefab.Prefabs.TryGet(item, out var prefab) ? PlanNow(item, prefab, now) : null, now);
-        }
-
-        /// <summary>The round's plans are forgotten.</summary>
-        private static void ResetPlans()
-        {
-            planTexts.Clear();
-            planWanted.Clear();
-            planStepAt = double.NaN;
         }
 
         /// <summary>The plan for one item, worked out now (the shared pass is reused for <see cref="PlanKeep"/> seconds).</summary>

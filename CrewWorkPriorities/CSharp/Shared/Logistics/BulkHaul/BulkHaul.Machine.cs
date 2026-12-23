@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
         private const float StayFor = 20f;
 
         /// <summary>The loads under way.</summary>
-        private static readonly List<MachineRun> runs = new List<MachineRun>();
+        private static List<MachineRun> runs => Mine.runs;
 
         /// <summary>The run of a machine (null: none of ours).</summary>
         private static MachineRun RunOf(Deconstructor machine)

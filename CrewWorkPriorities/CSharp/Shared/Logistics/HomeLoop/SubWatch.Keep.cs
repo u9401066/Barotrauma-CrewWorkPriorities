@@ -23,16 +23,17 @@ namespace CrewWorkPriorities
         private const float YieldMargin = 10f;
 
         /// <summary>The widened leash is on (and for whom).</summary>
-        private static Character yieldFor;
+        private static ref Character yieldFor => ref Mine.yieldFor;
         /// <summary>The last grant times (for the self-check: two changes within a minute while the ship is busy).</summary>
-        private static double lastGrantAt = double.NegativeInfinity, prevGrantAt = double.NegativeInfinity;
+        private static ref double lastGrantAt => ref Mine.lastGrantAt;
+        private static ref double prevGrantAt => ref Mine.prevGrantAt;
         /// <summary>The bot of the last grant (review medical-7: the self-check asks whether it could still hold the watch).</summary>
-        private static Character lastHolder;
+        private static ref Character lastHolder => ref Mine.lastHolder;
         /// <summary>The lease the "parked as absent" line was said for (once per lease).</summary>
-        private static BoardLease absentSaid;
+        private static ref BoardLease absentSaid => ref Mine.absentSaid;
 
         /// <summary>The watch's objectives put back after vanilla cleared them this round.</summary>
-        internal static int Rebinds { get; private set; }
+        internal static int Rebinds { get => Mine.Rebinds; private set => Mine.Rebinds = value; }
 
         /// <summary>The leash in force: the lease's while it is widened for a hurt player (8S-2), else <see cref="Leash"/>.</summary>
         internal static float LeashNow => current != null && current.Live && current.Leash > Leash ? current.Leash : Leash;
@@ -171,16 +172,6 @@ namespace CrewWorkPriorities
                 if (worst == null || rank < worstRank) { (worst, worstRank) = (c, rank); }
             }
             return worst;
-        }
-
-        /// <summary>Round start: the keep state (with <see cref="Reset"/>).</summary>
-        private static void ResetKeep()
-        {
-            yieldFor = null;
-            absentSaid = null;
-            lastGrantAt = prevGrantAt = double.NegativeInfinity;
-            lastHolder = null;
-            Rebinds = 0;
         }
     }
 }

@@ -17,9 +17,9 @@ namespace CrewWorkPriorities
         private const double ReachEvery = 2.0;
 
         /// <summary>This round's candidates (null: not built yet).</summary>
-        private static List<MatchCandidate> candidates;
+        private static ref List<MatchCandidate> candidates => ref Mine.candidates;
         /// <summary>The candidates were built with &lt;HomeFixes widthfold&gt; on (misc-1: rebuilt when the switch changes).</summary>
-        private static bool candidatesFolded;
+        private static ref bool candidatesFolded => ref Mine.candidatesFolded;
 
         /// <summary>
         /// A name as the query is matched: 2.22.7 review (misc-1), with &lt;HomeFixes widthfold&gt; folded the same way as the
@@ -27,13 +27,13 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string MatchName(string text) => ItemMatch.Normalize(Fixes.WidthFold.On ? ChatGrammar.FoldWidth(text) : text);
         /// <summary>The prefab of each candidate's identifier.</summary>
-        private static readonly Dictionary<string, ItemPrefab> prefabsById = new Dictionary<string, ItemPrefab>(StringComparer.OrdinalIgnoreCase);
+        private static Dictionary<string, ItemPrefab> prefabsById => Mine.prefabsById;
         /// <summary>Item component element names, and whether they make an item pickable (a Pickable or derived type).</summary>
         private static readonly Dictionary<string, bool> pickableElements = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Reachable stacks by prefab identifier at <see cref="reachAt"/>.</summary>
-        private static readonly Dictionary<string, int> reach = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        private static Dictionary<string, int> reach => Mine.reach;
         /// <summary>Game seconds the reachable counts were made.</summary>
-        private static double reachAt = double.NegativeInfinity;
+        private static ref double reachAt => ref Mine.reachAt;
 
         /// <summary>A living character of ours: only such a player asks for things or answers.</summary>
         private static bool CanAsk(Character player) => player != null && !player.Removed && !player.IsDead && player.OnOurTeam();
@@ -129,7 +129,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The client of each player's last accepted "!做" order (null: the host's console), for the delivery's replies.</summary>
-        private static readonly Dictionary<Character, Client> orderClients = new Dictionary<Character, Client>();
+        private static Dictionary<Character, Client> orderClients => Mine.orderClients;
 
         /// <summary>
         /// One output of a player's "!做" order came out (Fabrication.Made): it is added to that player's open delivery of the
@@ -292,15 +292,6 @@ namespace CrewWorkPriorities
                 if (Config.IsManagedBot(c) && MatchName(c.Name) == wanted) { return c; }
             }
             return null;
-        }
-
-        /// <summary>Forgets the candidates (round start; a settings reload changes the aliases).</summary>
-        private static void ResetNames()
-        {
-            candidates = null;
-            prefabsById.Clear();
-            reach.Clear();
-            reachAt = double.NegativeInfinity;
         }
     }
 }

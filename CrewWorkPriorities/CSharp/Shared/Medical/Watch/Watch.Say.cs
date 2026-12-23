@@ -16,14 +16,8 @@ namespace CrewWorkPriorities
         /// <summary>A patient's watch begins again in the log at most this often.</summary>
         private const double BeginEvery = 300.0;
 
-        private static readonly HashSet<Character> wasWatching = new HashSet<Character>();
-        private static readonly Dictionary<Character, double> begunSaid = new Dictionary<Character, double>();
-
-        private static void ResetSaid()
-        {
-            wasWatching.Clear();
-            begunSaid.Clear();
-        }
+        private static HashSet<Character> wasWatching => Mine.wasWatching;
+        private static Dictionary<Character, double> begunSaid => Mine.begunSaid;
 
         /// <summary>From <see cref="Update"/>: the watches that began and turned this second, one line per patient.</summary>
         private static void Speak(double now)

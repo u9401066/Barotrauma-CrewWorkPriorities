@@ -42,14 +42,13 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class CombatGear
     {
-        /// <summary>The module: a 1 Hz update from any bot's sort, the round reset, the round report line.</summary>
+        /// <summary>The module: a 1 Hz update from any bot's sort, the round report line.</summary>
         internal static Module Register()
         {
             Audit.Report(Mechanism, RoundLine);
             return new Module("戰備換裝")
             {
                 Tick = (m, c) => Update(),
-                Reset = Reset,
             };
         }
 
@@ -110,13 +109,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The records by bot and slot.</summary>
-        private static readonly Dictionary<(Character, InvSlotType), GearRecord> records = new Dictionary<(Character, InvSlotType), GearRecord>();
+        private static Dictionary<(Character, InvSlotType), GearRecord> records => Mine.records;
         /// <summary>Items a bot gave up on lately (60 s).</summary>
-        private static readonly Dictionary<(Character, Item), double> skipped = new Dictionary<(Character, Item), double>();
+        private static Dictionary<(Character, Item), double> skipped => Mine.skipped;
         /// <summary>Per bot: when it last changed back, and whether its next change back waits the flap quiet.</summary>
-        private static readonly Dictionary<Character, (double At, bool Flap)> restored = new Dictionary<Character, (double, bool)>();
+        private static Dictionary<Character, (double At, bool Flap)> restored => Mine.restored;
         /// <summary>Swaps per bot, slot and fight (at most one, IB6).</summary>
-        private static readonly HashSet<(Character, InvSlotType, int)> swapped = new HashSet<(Character, InvSlotType, int)>();
+        private static HashSet<(Character, InvSlotType, int)> swapped => Mine.swapped;
 
         private const double UpdateInterval = 1.0;
         /// <summary>A bot leaves a given-up item alone this long.</summary>
@@ -124,30 +123,7 @@ namespace CrewWorkPriorities
         /// <summary>An intruder this close to the bot (px) is contact (M-B5, the contact sample).</summary>
         internal const float ContactRange = 300f;
 
-        private static double nextUpdate;
-        /// <summary>Dev hooks: a contact clock (s) used instead of the real one, and the quiet Q (s) used instead of the settings' (negative: off).</summary>
-        internal static float TestContact = -1f, TestQuiet = -1f;
-        /// <summary>The round counter (the monitors forget their memory when it changes).</summary>
-        internal static int Round { get; private set; }
-
-        /// <summary>
-        /// A new round: the records are dropped; armour the everyday swaps can't see that is still on carries its mark into
-        /// the new round, where <see cref="Adopt"/> makes it a change back again (review fix 1).
-        /// </summary>
-        private static void Reset()
-        {
-            records.Clear();
-            skipped.Clear();
-            restored.Clear();
-            swapped.Clear();
-            steps.Clear();
-            ResetPlan();
-            ResetGuards();
-            ResetLog();
-            nextUpdate = 0;
-            TestContact = TestQuiet = -1f;
-            Round++;
-        }
+        private static ref double nextUpdate => ref Mine.nextUpdate;
 
         /// <summary>The live records (read-only view for the monitors and the live check).</summary>
         internal static IReadOnlyCollection<GearRecord> Records => records.Values;

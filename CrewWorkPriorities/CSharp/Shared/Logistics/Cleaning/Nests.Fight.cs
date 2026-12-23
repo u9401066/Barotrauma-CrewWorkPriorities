@@ -21,16 +21,11 @@ namespace CrewWorkPriorities
         private const float ArrivesWithin = 60f;
 
         /// <summary>A pest was known in this fight, and somebody or something else was.</summary>
-        private static bool pestsFight, othersFight;
+        private static ref bool pestsFight => ref Mine.pestsFight;
+        private static ref bool othersFight => ref Mine.othersFight;
         /// <summary>When the fight last gave a sign, and when a pest was last known.</summary>
-        private static double fightAt, pestAt;
-
-        /// <summary>Round start: no fight.</summary>
-        private static void ResetFight()
-        {
-            pestsFight = othersFight = false;
-            fightAt = pestAt = double.NegativeInfinity;
-        }
+        private static ref double fightAt => ref Mine.fightAt;
+        private static ref double pestAt => ref Mine.pestAt;
 
         /// <summary>
         /// The fight under way is the vent pests' alone: burning the nest is the answer to it, so the combat it holds up stops

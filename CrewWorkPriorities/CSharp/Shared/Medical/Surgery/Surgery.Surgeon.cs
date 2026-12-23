@@ -27,9 +27,9 @@ namespace CrewWorkPriorities
         private static readonly Identifier Anesthesia = "anesthesia".ToIdentifier();
 
         /// <summary>The items the last refused surgeon's gate found missing (reused; copied into the patient's record).</summary>
-        private static readonly List<Identifier> gateMissing = new List<Identifier>();
+        private static List<Identifier> gateMissing => Mine.gateMissing;
         /// <summary>The reasons of the copies of one item (reused).</summary>
-        private static readonly List<(Item Item, SupplyMiss Why)> explained = new List<(Item, SupplyMiss)>();
+        private static List<(Item Item, SupplyMiss Why)> explained => Mine.explained;
 
         /// <summary>
         /// The analgesia this patient must have before the first cut: <see cref="StartAnalgesia"/>, or with &lt;CareFixes

@@ -19,24 +19,16 @@ namespace CrewWorkPriorities
         /// </summary>
         internal const float Standoff = 170f;
 
-        private static AIObjectiveOutsideWeld outside;
-        private static Verdict outsideFor;
-        private static double outsideNext;
+        private static ref AIObjectiveOutsideWeld outside => ref Mine.outside;
+        private static ref Verdict outsideFor => ref Mine.outsideFor;
+        private static ref double outsideNext => ref Mine.outsideNext;
         /// <summary>2.21: the trip's Errand lease expired (the welder hasn't been at it for the class's limit): reviewed as given up.</summary>
-        private static bool outsideLapsed;
-        private static int trips, sealedOutside;
+        private static ref bool outsideLapsed => ref Mine.outsideLapsed;
+        private static ref int trips => ref Mine.trips;
+        private static ref int sealedOutside => ref Mine.sealedOutside;
 
         /// <summary>Just above the bot's first task and the foam grenade, below rescues, suiting up and orders.</summary>
         internal static float OutsidePriority => Math.Min(Config.TopPriority + 0.35f, AIObjectiveManager.LowestOrderPriority - 0.15f);
-
-        private static void ResetOutside()
-        {
-            outside = null;
-            outsideFor = null;
-            outsideNext = 0.0;
-            outsideLapsed = false;
-            trips = sealedOutside = 0;
-        }
 
         /// <summary>On a trip to weld from outside (getting ready, out there, on its way back).</summary>
         internal static bool OutsideWelder(Character c) => c != null && outside != null && outside.Welder == c && !outside.Finished && !outside.Abandon;

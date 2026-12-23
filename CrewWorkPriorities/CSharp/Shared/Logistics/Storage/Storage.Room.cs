@@ -31,21 +31,25 @@ namespace CrewWorkPriorities
         private static readonly string[] ZoneKeys = { "none", "medical", "workshop", "engineering", "bridge", "airlock", "armory", "cargo" };
 
         /// <summary>The last count's rows (place, zone).</summary>
-        private static readonly List<StockLevel> roomRows = new List<StockLevel>();
+        private static List<StockLevel> roomRows => Mine.roomRows;
         /// <summary>Free and total slots per (place, zone) of the count under way (reused).</summary>
-        private static readonly Dictionary<(HomePlace, Zone), (int Free, int Total)> roomCount = new Dictionary<(HomePlace, Zone), (int, int)>();
+        private static Dictionary<(HomePlace, Zone), (int Free, int Total)> roomCount => Mine.roomCount;
         /// <summary>The zones full at the last count.</summary>
-        private static readonly HashSet<(HomePlace, Zone)> fullZones = new HashSet<(HomePlace, Zone)>();
+        private static HashSet<(HomePlace, Zone)> fullZones => Mine.fullZones;
         /// <summary>2.22.7 review (experience-9): a full zone is said free again only past this share of free slots (full under Weights' StorageFreeShare).</summary>
         private const float FreeAgainShare = 0.15f;
         /// <summary>The kinds already said to have no cabinet this round.</summary>
-        private static readonly HashSet<ItemPrefab> homelessSaid = new HashSet<ItemPrefab>();
+        private static HashSet<ItemPrefab> homelessSaid => Mine.homelessSaid;
         /// <summary>When the room is counted next, and when the digest prints next.</summary>
-        private static double roomNext, digestNext;
+        private static ref double roomNext => ref Mine.roomNext;
+        private static ref double digestNext => ref Mine.digestNext;
         /// <summary>The round's [CWP 收納] lines printed, held back (journal only), and held back since the last digest.</summary>
-        private static int linesPrinted, linesQuiet, quietSinceDigest;
+        private static ref int linesPrinted => ref Mine.linesPrinted;
+        private static ref int linesQuiet => ref Mine.linesQuiet;
+        private static ref int quietSinceDigest => ref Mine.quietSinceDigest;
         /// <summary>The round's zones that filled up, and items moved to the sale pile.</summary>
-        private static int zonesFilled, toSalePile;
+        private static ref int zonesFilled => ref Mine.zonesFilled;
+        private static ref int toSalePile => ref Mine.toSalePile;
         /// <summary>The perf slot of the room count (§11: ≤ 0.3 ms per 30 s).</summary>
         private static readonly Perf.Slot RoomPerf = Perf.Own("收納容量");
 
@@ -167,9 +171,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Sale moves done since the ledger's last count (StockLedger.HaveAt): their kind, home place and when (Have still holds them).</summary>
-        private static readonly List<(ItemPrefab Prefab, HomePlace Place, double At)> soldSince = new List<(ItemPrefab, HomePlace, double)>();
+        private static List<(ItemPrefab Prefab, HomePlace Place, double At)> soldSince => Mine.soldSince;
         /// <summary>The home place <see cref="SalesOfRow"/> counts the sales of (set by ForSale right before the ledger asks).</summary>
-        private static HomePlace salesAt;
+        private static ref HomePlace salesAt => ref Mine.salesAt;
         /// <summary>SalesOfRow as the ledger's callback, made once (no delegate per judgement).</summary>
         private static readonly Func<StockTarget, int> salesOfRow = SalesOfRow;
 
@@ -326,21 +330,6 @@ namespace CrewWorkPriorities
 
         /// <summary>RESULT storage_lines: [CWP 收納] lines printed this round.</summary>
         internal static int LinesPrinted => linesPrinted;
-
-        /// <summary>Round start (Storage.Reset): the room's counts and lines start again.</summary>
-        private static void ResetRoom()
-        {
-            roomRows.Clear();
-            roomCount.Clear();
-            fullZones.Clear();
-            homelessSaid.Clear();
-            roomNext = digestNext = 0.0;
-            linesPrinted = linesQuiet = quietSinceDigest = 0;
-            zonesFilled = toSalePile = 0;
-            SaleWantAt = double.NegativeInfinity;
-            Array.Clear(saleBoxes, 0, saleBoxes.Length);
-            soldSince.Clear();
-        }
 
         /// <summary>The items in a container (the sale pile's line).</summary>
         private static int CountIn(Item container)

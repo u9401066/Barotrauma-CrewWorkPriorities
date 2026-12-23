@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
         /// 2.21.1: while set, <see cref="Allow"/> has no side effects either (no log line, no loan, nothing cached): the incident
         /// log asks vanilla's target check, which runs the gate, only to say why nobody goes.
         /// </summary>
-        internal static bool Quiet;
+        internal static ref bool Quiet => ref Mine.Quiet;
 
         /// <summary>Down, but only items help: no CPR, breath left, no arrest, no room without air, not in a source's reach.</summary>
         private static bool DownNeedsItems(Character patient) =>

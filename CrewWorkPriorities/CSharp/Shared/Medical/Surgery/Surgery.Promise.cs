@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
             public string Speaker, Line;
         }
 
-        private static readonly Dictionary<Character, Promise> promises = new Dictionary<Character, Promise>();
+        private static Dictionary<Character, Promise> promises => Mine.promises;
         /// <summary>Seconds a player may wait by the bed after the promise before the check speaks; a promise is forgotten after <see cref="PromiseKeep"/>.</summary>
         private const double PromiseWait = 60.0, PromiseKeep = 600.0;
 

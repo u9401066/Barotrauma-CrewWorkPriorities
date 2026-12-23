@@ -59,9 +59,9 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static readonly Dictionary<WorkKey, Errand> errands = new Dictionary<WorkKey, Errand>();
+        private static Dictionary<WorkKey, Errand> errands => Mine.errands;
         /// <summary>Game seconds of the next look for cleared latches (<see cref="ReleaseCleared"/>).</summary>
-        private static double nextScan;
+        private static ref double nextScan => ref Mine.nextScan;
 
         /// <summary>
         /// Once a second (from the sites' free tests): a job whose owner cleared its latch lets its lease go, and one without
@@ -98,7 +98,6 @@ namespace CrewWorkPriorities
         /// <summary>The jobs registered this round that are still known (the smoke check).</summary>
         internal static List<ErrandRow> Errands()
         {
-            Fresh();
             var rows = new List<ErrandRow>(errands.Count);
             foreach (var e in errands.Values) { rows.Add(new ErrandRow(e.Key, e.Bot, e.Label, e.Lease, e.Refused, SafeHeld(e), e.Since, e.ClearedAt)); }
             return rows;
@@ -127,7 +126,6 @@ namespace CrewWorkPriorities
         private static void Register(Character bot, WorkKey key, string label, string module, WorkClass cls, Hull site, AIObjective objective,
             Func<bool> held, Action lapse, Func<bool> working)
         {
-            Fresh();
             if (errands.Count > 64) { Prune(); }
             // The same bot asked again for the same key: a heartbeat of the lease it has (its callbacks are this entry's).
             if (!errands.TryGetValue(key, out var e) || e.Bot != bot || e.Lease == null)

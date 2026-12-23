@@ -6,50 +6,43 @@ using System.Linq;
 
 namespace CwpCrews
 {
-    /// <summary>The resets line by line: which statements a new state object makes needless, and what stays.</summary>
+    /// <summary>The steps line by line: what a new state makes needless, what is lost with the old one, what stands in the wrong step.</summary>
     internal sealed partial class Rounds
     {
-        internal enum Line
-        {
-            /// <summary>Only sets back what a new object has anyway: it can go.</summary>
-            Goes,
-            /// <summary>
-            /// Puts something into a new round's state that a new object hasn't ("x = now", "round++", "kinds.Add(7)"), or sets back what
-            /// such a line changed: after the new objects are made (or, for "x = now", as the field's first value).
-            /// </summary>
-            After,
-            /// <summary>Works on what the old round left (ends its leases, puts its things down) or outlives the round: before the new objects are made.</summary>
-            Before,
-            /// <summary>Does both: run before, what it puts into the state is lost with the old object; run after, it finds nothing of the old round. To be split, or looked at.</summary>
-            Both,
-        }
-
         internal sealed class Statement
         {
             public string Of;
+            public Phase Phase;
             public SyntaxNode Node;
-            public Line Line;
-            public string Why;
-            /// <summary>The fields it does something to.</summary>
-            public List<Field> Fields;
+            /// <summary>What it does, in words: the fields it changes and what it calls.</summary>
+            public string Does;
+            /// <summary>Why it must not stand there (null: it may).</summary>
+            public string Fault;
         }
 
         /// <summary>
-        /// Every top statement of every method the round's resets run. <paramref name="renewed"/>: the field gets a new object
-        /// each round (it is a crew's, and not kept for the session).
+        /// Every statement a round's start runs, of the modules' steps and of the methods they call.
         /// </summary>
-        public List<Statement> Statements(Func<Field, bool> renewed)
+        /// <param name="crews">It is a crew's field.</param>
+        /// <param name="renewed">It is a crew's and gets a new object each round.</param>
+        public List<Statement> Statements(Func<Field, bool> crews, Func<Field, bool> renewed)
         {
             var found = new List<Statement>();
-            foreach (var (module, node, _) in Roots)
+            var played = AlsoCalled();
+            foreach (var root in Roots)
             {
-                var reset = ((BaseObjectCreationExpressionSyntax)node).Initializer.Expressions.OfType<AssignmentExpressionSyntax>().First(a => a.Left.ToString() == "Reset").Right;
-                if (reset is LambdaExpressionSyntax lambda) { Split($"「{module}」 Reset", lambda.Body); }
+                if (root.Given is LambdaExpressionSyntax lambda) { Split($"「{root.Module}」 {root.Phase}", root.Phase, lambda.Body, false); }
+                else if (source.Model(root.Given.SyntaxTree).GetSymbolInfo(root.Given).Symbol is IMethodSymbol method) { Into(method.OriginalDefinition, root.Phase); }
             }
-            foreach (var method in bodies.Keys.OrderBy(m => source.At(CodeOf(m)), StringComparer.Ordinal)) { Split($"{Source.Chain(method.ContainingType)}.{method.Name}", CodeOf(method)); }
             return found;
 
-            void Split(string of, SyntaxNode code)
+            void Into(IMethodSymbol method, Phase phase)
+            {
+                string of = $"{Source.Chain(method.ContainingType)}.{method.Name}";
+                if (bodies.ContainsKey(method) && CodeOf(method) is SyntaxNode code && !found.Any(s => s.Of == of && s.Phase == phase)) { Split(of, phase, code, played.ContainsKey(method)); }
+            }
+
+            void Split(string of, Phase phase, SyntaxNode code, bool play)
             {
                 var model = source.Model(code.SyntaxTree);
                 foreach (var node in code is BlockSyntax block ? block.Statements : (IEnumerable<SyntaxNode>)new[] { code })
@@ -57,55 +50,37 @@ namespace CwpCrews
                     if (node is ReturnStatementSyntax { Expression: null } or LocalFunctionStatementSyntax) { continue; }
                     var body = new Body();
                     Walk(node, true, body, model);
-                    var (line, why) = Judge(body, renewed);
-                    found.Add(new Statement { Of = of, Node = node, Line = line, Why = why, Fields = body.Effects.Select(e => e.Field).ToList() });
-                }
-            }
-        }
-
-        private (Line, string) Judge(Body body, Func<Field, bool> renewed)
-        {
-            string old = null;
-            foreach (var step in body.Steps)
-            {
-                // "jobs.Clear()" on an object that is made anew, and that touches nothing but itself.
-                if (step is Work w && !(w.On != null && renewed(w.On) && MayWrite(w.Target).Count == 0)) { old ??= w.Words; }
-                if (step is Effect e && !renewed(e.Field)) { old ??= $"{e.Field.Key} is not made anew"; }
-            }
-            var put = body.Effects.FirstOrDefault(e => renewed(e.Field) && Needed.Contains((e.Field, e.At)));
-            string now = put == null ? null : $"{put.Field.Key} {put.Words}";
-            if (old != null) { return now == null ? (Line.Before, old) : (Line.Both, $"{old}; and {now}"); }
-            if (now != null) { return (Line.After, now); }
-            // Nothing is done to a field: a condition, a local, a loop over what is left.
-            return body.Steps.Count == 0 ? (Line.Before, "only reads") : (Line.Goes, "");
-        }
-
-        private HashSet<(Field, SyntaxNode)> needed;
-
-        /// <summary>
-        /// What the resets do to a field that a new object doesn't make needless: from the first thing on, in the order they run, that
-        /// leaves the field with anything but its first value. ("limit = 0; limit += 3; … limit = 0;": the first can go, not the last.)
-        /// </summary>
-        private HashSet<(Field, SyntaxNode)> Needed
-        {
-            get
-            {
-                if (needed != null) { return needed; }
-                needed = new HashSet<(Field, SyntaxNode)>();
-                foreach (var (field, all) in of)
-                {
-                    bool other = false;
-                    foreach (var e in all)
+                    // What a method also does while playing may set back what it likes.
+                    found.Add(new Statement { Of = of, Phase = phase, Node = node, Does = Does(body), Fault = play ? null : Judge(phase, body, crews, renewed) });
+                    foreach (var call in node.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>())
                     {
-                        other |= !(e.Doing == Doing.First || e.Place >= 0 || e.Takes && first.StartsEmpty(field) || e.Doing == Doing.Set && !e.Assigned && field.Initializer == null);
-                        if (other) { needed.Add((field, e.At)); }
+                        if (model.GetSymbolInfo(call).Symbol is IMethodSymbol target) { Into((target.ReducedFrom ?? target).OriginalDefinition, phase); }
                     }
                 }
-                return needed;
             }
         }
 
-        /// <summary>Who else calls a method of the round's resets while playing (it stays for them).</summary>
+        private static string Does(Body body) => string.Join("; ", body.Steps.Select(s => s is Effect e ? $"{e.Field.Key} {(e.Doing == Doing.First ? "= its first value" : e.Words)}" : ((Work)s).Words).Distinct().Take(6));
+
+        private string Judge(Phase phase, Body body, Func<Field, bool> crews, Func<Field, bool> renewed)
+        {
+            // "jobs.Clear()" on an object that is made anew, and that touches nothing but itself, is no work besides.
+            var works = body.Steps.OfType<Work>().Where(w => !(w.On != null && renewed(w.On) && (w.Target == null || MayWrite(w.Target).Count == 0))).ToList();
+            var effects = body.Effects.ToList();
+            bool only = works.Count == 0 && effects.Count > 0 && effects.All(e => renewed(e.Field));
+            switch (phase)
+            {
+                case Phase.Release:
+                    return only ? $"it only changes the round's state ({effects[0].Field.Key}), which is thrown away right after: take it out" : null;
+                case Phase.Begin:
+                    return only && effects.All(e => e.Doing == Doing.First || e.Place >= 0 || e.Takes) ? $"it only gives {effects[0].Field.Key} the first value the new object has already: take it out" : null;
+                default:
+                    var touched = effects.Select(e => e.Field).Concat(works.Where(w => w.On != null).Select(w => w.On)).Concat(works.Where(w => w.Target != null).SelectMany(w => MayWrite(w.Target).Keys)).FirstOrDefault(crews);
+                    return touched != null ? $"it changes a crew's state ({touched.Key}), and Reset runs once for everyone: Release, on the old round's state, or Begin, on the new one's" : null;
+            }
+        }
+
+        /// <summary>The methods of the steps that something else calls too, while playing, and who does.</summary>
         public Dictionary<IMethodSymbol, string> AlsoCalled()
         {
             var called = new Dictionary<IMethodSymbol, string>(SymbolEqualityComparer.Default);
@@ -113,6 +88,14 @@ namespace CwpCrews
             {
                 if (bodies.ContainsKey(from) || from.Name is "Register" || Source.Outer(from).Name.StartsWith("DevTest")) { continue; }
                 foreach (var m in to.Where(m => bodies.ContainsKey(m) && m.MethodKind == MethodKind.Ordinary)) { called.TryAdd(m, $"{from.ContainingType.Name}.{from.Name}"); }
+            }
+            // And what those call.
+            var queue = new Queue<IMethodSymbol>(called.Keys.ToList());
+            while (queue.Count > 0)
+            {
+                var from = queue.Dequeue();
+                if (!facts.Calls.TryGetValue(from, out var to)) { continue; }
+                foreach (var m in to.Where(m => bodies.ContainsKey(m) && called.TryAdd(m, $"{from.ContainingType.Name}.{from.Name}"))) { queue.Enqueue(m); }
             }
             return called;
         }

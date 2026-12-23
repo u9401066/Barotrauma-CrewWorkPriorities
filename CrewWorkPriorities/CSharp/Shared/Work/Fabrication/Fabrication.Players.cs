@@ -1,5 +1,5 @@
 // 2.22.1 P3: who started each fabricator and deconstructor run (SPEC §5.6 playerMade): a run a human player started marks
-// its outputs for <HomeFixes playerhold> seconds (TakeGate.PlayerMade is set to PlayerMade here); a player's "!做" order
+// its outputs for <HomeFixes playerhold> seconds (TakeGate.PlayerMade is set to PlayerMade when the module registers); a player's "!做" order
 // marks the outputs of the run made for them the same way and is announced once.
 using Barotrauma;
 using Barotrauma.Items.Components;
@@ -26,22 +26,21 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Outputs of a player's run (or made for a player's order), with the game second they came out.</summary>
-        private static readonly Dictionary<Item, double> playerMade = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> playerMade => Mine.playerMade;
         /// <summary>2.22.1: the player each of those outputs is for (who ran the machine, or whose order it was).</summary>
-        private static readonly Dictionary<Item, Character> madeFor = new Dictionary<Item, Character>();
-        /// <summary>Our handler on each fabricator's OnItemFabricated (removed again at the round's reset).</summary>
-        private static readonly Dictionary<Fabricator, Action<Item, Character>> listening = new Dictionary<Fabricator, Action<Item, Character>>();
+        private static Dictionary<Item, Character> madeFor => Mine.madeFor;
+        /// <summary>Our handler on each fabricator's OnItemFabricated (taken off again when the round goes: <see cref="Unhook"/>).</summary>
+        private static Dictionary<Fabricator, Action<Item, Character>> listening => Mine.listening;
         /// <summary>Deconstructors a human player switched on: who, what lay in the output before, when last seen running.</summary>
-        private static readonly Dictionary<Deconstructor, (Character Player, HashSet<Item> Before, double Last)> playerRuns =
-            new Dictionary<Deconstructor, (Character, HashSet<Item>, double)>();
+        private static Dictionary<Deconstructor, (Character Player, HashSet<Item> Before, double Last)> playerRuns => Mine.playerRuns;
         /// <summary>The players' orders under way, by fabricator.</summary>
-        private static readonly Dictionary<Fabricator, OrderRun> orders = new Dictionary<Fabricator, OrderRun>();
+        private static Dictionary<Fabricator, OrderRun> orders => Mine.orders;
         /// <summary>A deconstructor run's outputs are still the player's this long after it stopped (the last items spawn a frame later).</summary>
         private const double RunTail = 5.0;
         /// <summary>A player's order marks outputs this long after its run started.</summary>
         private const double OrderFor = 600.0;
         /// <summary>Game seconds of the next look at the machines (once a second).</summary>
-        private static double nextListen;
+        private static ref double nextListen => ref Mine.nextListen;
 
         /// <summary>
         /// The item came out of a run a human player started, or was made for a player's order, within &lt;HomeFixes
@@ -135,18 +134,10 @@ namespace CrewWorkPriorities
                 ("player", order.Player.Name), ("item", item.Name), ("machine", fab.Item.Name)), "cwpstockready", 10f);
         }
 
-        /// <summary>Round start: our handlers come off the fabricators, the records go; TakeGate asks <see cref="PlayerMade"/>.</summary>
-        private static void ResetPlayers()
+        /// <summary>The last round goes, or CWP is unloaded: our handlers come off the fabricators.</summary>
+        private static void Unhook()
         {
             foreach (var (fab, handler) in listening) { fab.OnItemFabricated -= handler; }
-            listening.Clear();
-            playerMade.Clear();
-            madeFor.Clear();
-            playerRuns.Clear();
-            orders.Clear();
-            nextListen = 0;
-            TakeGate.PlayerMade = PlayerMade;
-            TakeGate.MadeFor = MadeFor;
         }
     }
 }

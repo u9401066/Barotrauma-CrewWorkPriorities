@@ -12,9 +12,9 @@ namespace CrewWorkPriorities
         private const double RequestLife = 120.0;
         /// <summary>A stuck crewmate this far from the door has found another way.</summary>
         internal const float StuckRange = 600f;
-        private static readonly Dictionary<Character, Job> doorJobs = new Dictionary<Character, Job>();
-        private static readonly Dictionary<Character, (Door Door, double Time)> requests = new Dictionary<Character, (Door, double)>();
-        private static readonly Dictionary<Character, double> doorCooldown = new Dictionary<Character, double>();
+        private static Dictionary<Character, Job> doorJobs => Mine.doorJobs;
+        private static Dictionary<Character, (Door Door, double Time)> requests => Mine.requests;
+        private static Dictionary<Character, double> doorCooldown => Mine.doorCooldown;
 
         /// <summary>Stuck outside the air runs out; stuck inside is an inconvenience.</summary>
         private static float DoorPriority(Character stuck) => stuck.CurrentHull == null ? Priority : Config.TopPriority - 0.5f;

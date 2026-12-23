@@ -26,34 +26,21 @@ namespace CrewWorkPriorities
         private const float FollowUpClose = Patients.HandoffRange;
 
         /// <summary>The cached job per patient id (a fresh offer each second, the job object reused).</summary>
-        private static readonly Dictionary<int, BoardJob> followJobs = new Dictionary<int, BoardJob>();
+        private static Dictionary<int, BoardJob> followJobs => Mine.followJobs;
         /// <summary>When each patient's last follow-up grant ended.</summary>
-        private static readonly Dictionary<int, double> followEnded = new Dictionary<int, double>();
+        private static Dictionary<int, double> followEnded => Mine.followEnded;
         /// <summary>Seconds a "vanilla's rescue would take this patient" answer is kept.</summary>
         private const double VanillaEvery = 10.0;
         /// <summary>Per patient: the last vanilla answer and when it was asked.</summary>
-        private static readonly Dictionary<int, (bool Takes, double At)> vanillaTakes = new Dictionary<int, (bool, double)>();
+        private static Dictionary<int, (bool Takes, double At)> vanillaTakes => Mine.vanillaTakes;
         /// <summary>Per patient: a visit reached them; its step then and the afflictions' fingerprint at the visit's end.</summary>
-        private static readonly Dictionary<int, (string Then, long Print)> visited = new Dictionary<int, (string, long)>();
+        private static Dictionary<int, (string Then, long Print)> visited => Mine.visited;
 
         /// <summary>Follow-up jobs published this round (the round line's 延後治療 x).</summary>
-        internal static int FollowUps { get; private set; }
+        internal static int FollowUps { get => Mine.FollowUps; private set => Mine.FollowUps = value; }
 
         /// <summary>Follow-up grants that reached the patient this round (the round line's 完成 y).</summary>
-        internal static int FollowUpsDone { get; private set; }
-
-        /// <summary>Round start: the follow-up jobs are forgotten (the board forgets their offers).</summary>
-        private static void ResetFollowUps()
-        {
-            followJobs.Clear();
-            followEnded.Clear();
-            vanillaTakes.Clear();
-            visited.Clear();
-            published.Clear();
-            reached.Clear();
-            FollowUps = 0;
-            FollowUpsDone = 0;
-        }
+        internal static int FollowUpsDone { get => Mine.FollowUpsDone; private set => Mine.FollowUpsDone = value; }
 
         /// <summary>
         /// A plan whose Treat task is gone: kept as a follow-up while the patient lives, is ours, and has a deferred step that
@@ -155,7 +142,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The patients whose follow-up job was counted this round (once each until it ends).</summary>
-        private static readonly HashSet<int> published = new HashSet<int>();
+        private static HashSet<int> published => Mine.published;
 
         /// <summary>A patient's follow-up job: the Treat appraisal for this patient, the walk to them as the act, wanted while the plan is a follow-up and calm.</summary>
         private static BoardJob NewFollowUp(Character p) => new BoardJob
@@ -202,7 +189,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Patients whose follow-up grant reached them (counted done when the grant ends).</summary>
-        private static readonly HashSet<int> reached = new HashSet<int>();
+        private static HashSet<int> reached => Mine.reached;
 
         /// <summary>The follow-up walk's priority: the ward round's (a calm medical chore).</summary>
         private static float FollowUpPriority() => Rounds.Priority;

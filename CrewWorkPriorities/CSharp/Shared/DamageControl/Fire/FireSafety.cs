@@ -22,7 +22,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("火場安全")
         {
             Tick = Tick,
-            Reset = Reset,
             Sections = new[] { new SettingsSection("FireSafety", Settings.Load) },
             Patches = p =>
             {
@@ -82,32 +81,17 @@ namespace CrewWorkPriorities
             public string Why = "";
         }
 
-        private static readonly Dictionary<Character, State> states = new Dictionary<Character, State>();
+        private static Dictionary<Character, State> states => Mine.states;
         /// <summary>Bots being taken out (looked up first thing in the hull safety patch, which runs very often).</summary>
-        private static readonly HashSet<Character> leaving = new HashSet<Character>();
+        private static HashSet<Character> leaving => Mine.leaving;
         /// <summary>Whether a flame reaches a bot along the rooms (vanilla's second test), for a fifth of a second.</summary>
-        private static readonly Dictionary<(Character, FireSource), (double At, bool Ok)> reaches = new Dictionary<(Character, FireSource), (double, bool)>();
-        private static readonly List<FireSource> fires = new List<FireSource>();
-        private static double firesAt = double.NegativeInfinity;
-        private static int escapes, refusals, touches, holds;
-
-        public static void Reset()
-        {
-            states.Clear();
-            leaving.Clear();
-            reaches.Clear();
-            fires.Clear();
-            firesAt = double.NegativeInfinity;
-            burnFactors.Clear();
-            touchNotes.Clear();
-            settled.Clear();
-            crossings.Clear();
-            spots.Clear();
-            spray = default;
-            sprayAt = double.NegativeInfinity;
-            escapes = refusals = touches = holds = 0;
-            ResetRooms();
-        }
+        private static Dictionary<(Character, FireSource), (double At, bool Ok)> reaches => Mine.reaches;
+        private static List<FireSource> fires => Mine.fires;
+        private static ref double firesAt => ref Mine.firesAt;
+        private static ref int escapes => ref Mine.escapes;
+        private static ref int refusals => ref Mine.refusals;
+        private static ref int touches => ref Mine.touches;
+        private static ref int holds => ref Mine.holds;
 
         /// <summary>Every flame aboard any sub, refreshed at most five times a second.</summary>
         internal static List<FireSource> Fires()

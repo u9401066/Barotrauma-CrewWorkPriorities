@@ -15,9 +15,9 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class BuddyAid
     {
-        private static readonly Dictionary<Character, double> dragOutSaid = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> dragOutSaid => Mine.dragOutSaid;
         /// <summary>Drags out started per patient within the last minute: a way that keeps failing isn't tried forever.</summary>
-        private static readonly Dictionary<Character, (int Count, double Since)> dragOutTries = new Dictionary<Character, (int, double)>();
+        private static Dictionary<Character, (int Count, double Since)> dragOutTries => Mine.dragOutTries;
         private const int DragOutTries = 3;
 
         /// <summary>Down within the reach of a known source aboard that harms them.</summary>
@@ -49,13 +49,6 @@ namespace CrewWorkPriorities
             Log.Detail(LogArea.Medical, $"[CWP 互助] {rescuer.Name}：{patient.Name} 倒在 {hazard.Reason} 的範圍裡（{Storage.HullName(patient.CurrentHull)}）→ 先拖到 {Storage.HullName(spot.CurrentHull)}，再急救", Color.LightBlue);
             Speech.Say(rescuer, Talk.Report, Topic.Buddy, $"{patient.DisplayName}倒在{hazard.Reason}旁邊，我先把他拖出來！", $"cwpdragout{patient.ID}", 30f, crew: true);
             return true;
-        }
-
-        /// <summary>The drag-out lines said this round (reset with the drags to air).</summary>
-        private static void ResetDragOut()
-        {
-            dragOutSaid.Clear();
-            dragOutTries.Clear();
         }
     }
 }

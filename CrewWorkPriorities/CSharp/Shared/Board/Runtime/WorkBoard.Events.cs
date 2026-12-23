@@ -21,40 +21,40 @@ namespace CrewWorkPriorities
         private const int OfferEventsPerTick = 32;
 
         /// <summary>Each charted room's water band (0, 1, 2) and fire at the last scan.</summary>
-        private static readonly Dictionary<int, (byte Band, bool Fire)> hullStates = new Dictionary<int, (byte, bool)>();
+        private static Dictionary<int, (byte Band, bool Fire)> hullStates => Mine.hullStates;
         /// <summary>Each breach's state at the last scan: 1 open, 2 wide open (absent: closed or never seen).</summary>
-        private static readonly Dictionary<int, byte> gapStates = new Dictionary<int, byte>();
+        private static Dictionary<int, byte> gapStates => Mine.gapStates;
         /// <summary>Each live offer's feed version at the last tick.</summary>
-        private static readonly Dictionary<WorkKey, int> feedVersions = new Dictionary<WorkKey, int>();
+        private static Dictionary<WorkKey, int> feedVersions => Mine.feedVersions;
         /// <summary>The live leases' ids at the last tick.</summary>
-        private static readonly HashSet<int> leaseIds = new HashSet<int>();
+        private static HashSet<int> leaseIds => Mine.leaseIds;
         /// <summary>Reused sets of this tick.</summary>
         private static readonly HashSet<WorkKey> feedNow = new HashSet<WorkKey>();
         private static readonly HashSet<int> leasesNow = new HashSet<int>();
         private static readonly List<WorkKey> feedGone = new List<WorkKey>();
         private static readonly List<int> intsGone = new List<int>();
         /// <summary>The roster's fitness and availability at the last tick (a hash).</summary>
-        private static int rosterHash;
+        private static ref int rosterHash => ref Mine.rosterHash;
         /// <summary>The dirty versions the last solve read.</summary>
-        private static long solvedVersion = -1;
+        private static ref long solvedVersion => ref Mine.solvedVersion;
         /// <summary>The latest time the next solve runs (solvemax).</summary>
-        private static double nextSolve;
+        private static ref double nextSolve => ref Mine.nextSolve;
         /// <summary>
         /// The earliest game time a floor draft or a holder's grace comes due (2.22.2 review fix: neither marks anything dirty,
         /// so a quiet second waited for solvemax to draft a declined life or to end a lapsed grace).
         /// </summary>
-        private static double timerDue = double.PositiveInfinity;
+        private static ref double timerDue => ref Mine.timerDue;
 
         /// <summary>Solves this round, ticks without one, and why each solve ran.</summary>
-        internal static int Solves { get; private set; }
+        internal static int Solves { get => Mine.Solves; private set => Mine.Solves = value; }
         /// <summary>Ticks whose solve was skipped (nothing moved).</summary>
-        internal static int SolvesSkipped { get; private set; }
+        internal static int SolvesSkipped { get => Mine.SolvesSkipped; private set => Mine.SolvesSkipped = value; }
         /// <summary>Solves run because something moved, because a knee came, because solvemax passed.</summary>
-        internal static int SolvesByEvent { get; private set; }
+        internal static int SolvesByEvent { get => Mine.SolvesByEvent; private set => Mine.SolvesByEvent = value; }
         /// <summary>Solves run because a knee came.</summary>
-        internal static int SolvesByKnee { get; private set; }
+        internal static int SolvesByKnee { get => Mine.SolvesByKnee; private set => Mine.SolvesByKnee = value; }
         /// <summary>Solves run because solvemax passed.</summary>
-        internal static int SolvesByTime { get; private set; }
+        internal static int SolvesByTime { get => Mine.SolvesByTime; private set => Mine.SolvesByTime = value; }
 
         /// <summary>The events of this second: the hull scan, the feed's and the leases' changes, the roster.</summary>
         private static void Watch(double now)
@@ -183,24 +183,6 @@ namespace CrewWorkPriorities
             foreach (int id in intsGone) { ShipEvents.Publish(ShipEventKind.LeaseEnded, id); }
             leaseIds.Clear();
             foreach (int id in leasesNow) { leaseIds.Add(id); }
-        }
-
-        /// <summary>Forgets the events' memory (round start).</summary>
-        private static void ResetEvents()
-        {
-            hullStates.Clear();
-            gapStates.Clear();
-            feedVersions.Clear();
-            leaseIds.Clear();
-            feedNow.Clear();
-            leasesNow.Clear();
-            feedGone.Clear();
-            intsGone.Clear();
-            rosterHash = 0;
-            solvedVersion = -1;
-            nextSolve = 0;
-            timerDue = double.PositiveInfinity;
-            Solves = SolvesSkipped = SolvesByEvent = SolvesByKnee = SolvesByTime = 0;
         }
     }
 }

@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
     /// and, docked at a location with stores, the cheapest store's price and stock. Shown in cwp_ready, in the docked summary
     /// and once per stay as the bot line stock.advise (chatter, calm only).
     /// </summary>
-    internal static class PurchaseList
+    internal static partial class PurchaseList
     {
         /// <summary>The list is in force: &lt;StockFixes advisebuy&gt; and the ledger (off in a cwp_board legacy round).</summary>
         internal static bool On => Fixes.StockAdviseBuy.On && Fixes.StockLedger.On;
@@ -28,11 +28,11 @@ namespace CrewWorkPriorities
         /// <summary>At most this many items in the bot's line.</summary>
         private const int SpokenItems = 3;
         /// <summary>Game seconds the current stay began (NaN: not docked at a store).</summary>
-        private static double staySince = double.NaN;
+        private static ref double staySince => ref Mine.staySince;
         /// <summary>The list was said this stay.</summary>
-        private static bool said;
+        private static ref bool said => ref Mine.said;
         /// <summary>Scratch: the list's lines.</summary>
-        private static readonly List<string> scratch = new List<string>();
+        private static List<string> scratch => Mine.scratch;
 
         /// <summary>Docked at an outpost with stores that is not our own station (the prices are read there).</summary>
         internal static bool AtStore => WorldState.Docked && WorldState.AtOutpost && HomeScope.Station == null && HereStores;
@@ -157,14 +157,6 @@ namespace CrewWorkPriorities
                 ? global::CrewWorkPriorities.Lines.Get("stock.advise", "船上缺[items]，這裡買得到（約 [price] 馬克），要買嗎？", ("items", items), ("price", total.ToString()))
                 : global::CrewWorkPriorities.Lines.Get("stock.advise.noprice", "船上缺[items]，價格讀不到，看看這裡的商店有沒有。", ("items", items));
             Speech.Say(speaker, Talk.Chatter, Topic.Readiness, text, "cwpstockadvise", 600f, crew: true);
-        }
-
-        /// <summary>Round start: a new stay.</summary>
-        internal static void Reset()
-        {
-            staySince = double.NaN;
-            said = false;
-            scratch.Clear();
         }
     }
 }

@@ -10,8 +10,8 @@ namespace CrewWorkPriorities
     /// <summary>What is free to take, and weapons put back afterwards.</summary>
     internal static partial class Armory
     {
-        private static readonly List<Item> looseList = new List<Item>();
-        private static double looseAt = double.NegativeInfinity;
+        private static List<Item> looseList => Mine.looseList;
+        private static ref double looseAt => ref Mine.looseAt;
         private const double LooseListTime = 3.0;
 
         /// <summary>
@@ -28,12 +28,6 @@ namespace CrewWorkPriorities
                 foreach (var item in Item.ItemList) { if (IsLoose(item)) { looseList.Add(item); } }
             }
             return looseList;
-        }
-
-        private static void ResetLoose()
-        {
-            looseList.Clear();
-            looseAt = double.NegativeInfinity;
         }
 
         internal static bool IsLoose(Item item)

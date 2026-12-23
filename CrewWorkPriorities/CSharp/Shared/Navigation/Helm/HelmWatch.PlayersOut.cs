@@ -16,9 +16,9 @@ namespace CrewWorkPriorities
         private const double PilotBots = 300.0;
 
         /// <summary>The crew's players away from the main sub this second, the most pressing first.</summary>
-        private static readonly List<Character> playersOut = new List<Character>();
+        private static List<Character> playersOut => Mine.playersOut;
         /// <summary>When the pilot was last told about each player outside.</summary>
-        private static readonly Dictionary<Character, double> pilotTold = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> pilotTold => Mine.pilotTold;
 
         /// <summary>
         /// Reads who is out. The most pressing first: in the water before a wreck or another vessel, there whoever can't help
@@ -68,13 +68,6 @@ namespace CrewWorkPriorities
             {
                 if (Config.IsManagedBot(c) && !c.IsDead && !c.Removed && InWater(c) && !WorldState.Unplaced(c) && Escort.DistanceToCrewSub(c.WorldPosition) <= Escort.Settings.ReinforceRange) { playersOut.Add(c); }
             }
-        }
-
-        /// <summary>Round start: nobody out, nobody told.</summary>
-        private static void ResetPlayersOut()
-        {
-            playersOut.Clear();
-            pilotTold.Clear();
         }
     }
 }

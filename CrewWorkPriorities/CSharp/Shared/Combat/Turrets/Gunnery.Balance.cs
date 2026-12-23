@@ -36,22 +36,27 @@ namespace CrewWorkPriorities
         /// <summary>What a gun that reaches the attacker is worth on the board on top of its seat (a Ship offer's points; above a chore's, below a hole about to sink the ship).</summary>
         private const float FightValue = 600f;
 
-        private static double lastIncoming = double.NegativeInfinity, monsterAt = double.NegativeInfinity;
-        private static readonly Dictionary<Item, double> reachedAt = new Dictionary<Item, double>();
+        private static ref double lastIncoming => ref Mine.lastIncoming;
+        private static ref double monsterAt => ref Mine.monsterAt;
+        private static Dictionary<Item, double> reachedAt => Mine.reachedAt;
         /// <summary>Per enemy vessel (sub id): turrets able to fire now, the most this fight, when it was read (EnemyVessel.Feed).</summary>
-        private static readonly Dictionary<int, (int Now, int Most, double At)> enemyTurrets = new Dictionary<int, (int, int, double)>();
+        private static Dictionary<int, (int Now, int Most, double At)> enemyTurrets => Mine.enemyTurrets;
         /// <summary>The attacking monsters' vitality at the last look (what they lost since is the guns' doing).</summary>
-        private static readonly Dictionary<Character, float> monsterLeft = new Dictionary<Character, float>();
+        private static Dictionary<Character, float> monsterLeft => Mine.monsterLeft;
         private static readonly List<Character> monsterGone = new List<Character>();
-        private static float monsterWork, monsterDone, gunSpent;
-        private static FightRepairFacts facts;
-        private static FightForecast forecast;
-        private static double fireSince = double.NaN, balanceAt = double.NaN;
-        private static bool underFire, callOff;
+        private static ref float monsterWork => ref Mine.monsterWork;
+        private static ref float monsterDone => ref Mine.monsterDone;
+        private static ref float gunSpent => ref Mine.gunSpent;
+        private static ref FightRepairFacts facts => ref Mine.facts;
+        private static ref FightForecast forecast => ref Mine.forecast;
+        private static ref double fireSince => ref Mine.fireSince;
+        private static ref double balanceAt => ref Mine.balanceAt;
+        private static ref bool underFire => ref Mine.underFire;
+        private static ref bool callOff => ref Mine.callOff;
         /// <summary>The seats over time: when a gunner is called off, when another one is sent (Domain/Ship/FightSeats, the same code the closed loop of inspect.ps1 fight steps).</summary>
-        private static FightSeats seats;
+        private static ref FightSeats seats => ref Mine.seats;
         /// <summary>The guns the balance wants manned among those that reach the attacker.</summary>
-        private static int seatsWanted;
+        private static ref int seatsWanted => ref Mine.seatsWanted;
         /// <summary>Someone we saw attack is silent or gone (not: we don't know who it is).</summary>
         private const double SilentAfter = 8.0;
         /// <summary>Something else that kills the ship within this many seconds has its hand counted off, at most this many.</summary>
@@ -251,23 +256,6 @@ namespace CrewWorkPriorities
             if (!Balanced || held.Kind is not (WorkKind.DamageDuty or WorkKind.Job)) { return float.PositiveInfinity; }
             if (held.Kind != WorkKind.DamageDuty) { return StationLeaseSeconds; }
             return held.Offer.HasClock && held.Offer.Clock < SealGuard.Settings.Force ? 4f * StationLeaseSeconds : 2f * StationLeaseSeconds;
-        }
-
-        /// <summary>Round start: no fire, nothing measured.</summary>
-        private static void ResetBalance()
-        {
-            lastIncoming = monsterAt = double.NegativeInfinity;
-            reachedAt.Clear();
-            enemyTurrets.Clear();
-            monsterLeft.Clear();
-            monsterWork = monsterDone = gunSpent = 0f;
-            facts = default;
-            forecast = default;
-            fireSince = balanceAt = double.NaN;
-            underFire = callOff = false;
-            seats = default;
-            seatsWanted = 0;
-            ResetFireReport();
         }
     }
 }

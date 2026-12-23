@@ -57,16 +57,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The carries offered or under way, by key.</summary>
-        private static readonly Dictionary<WorkKey, Carry> carries = new Dictionary<WorkKey, Carry>();
+        private static Dictionary<WorkKey, Carry> carries => Mine.carries;
         /// <summary>Items set aside after a carry failed, until when.</summary>
-        private static readonly Dictionary<Item, double> carrySkip = new Dictionary<Item, double>();
-
-        /// <summary>Round start: no carries.</summary>
-        private static void ResetCarries()
-        {
-            carries.Clear();
-            carrySkip.Clear();
-        }
+        private static Dictionary<Item, double> carrySkip => Mine.carrySkip;
 
         /// <summary>Some carry already has this item (no two loads take the same thing).</summary>
         private static bool Claimed(Item item) => carries.Values.Any(c => c.Items.Contains(item));

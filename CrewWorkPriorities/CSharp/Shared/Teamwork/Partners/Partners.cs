@@ -17,7 +17,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("玩家搭檔")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Partners", Settings.Load) },
         };
 
@@ -53,9 +52,9 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static double nextUpdate;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
         /// <summary>The crew's players who are there and up, this second (reused).</summary>
-        private static readonly List<Character> players = new List<Character>();
+        private static List<Character> players => Mine.players;
 
         private static void Update()
         {
@@ -77,16 +76,6 @@ namespace CrewWorkPriorities
         {
             try { part(now); }
             catch (Exception e) { ModLog.Error($"Partners.{what}", e); }
-        }
-
-        /// <summary>Round start.</summary>
-        private static void Reset()
-        {
-            nextUpdate = 0.0;
-            players.Clear();
-            cases.Clear();
-            scopes.Clear();
-            ResetAsks();
         }
     }
 }

@@ -13,9 +13,9 @@ namespace CrewWorkPriorities
         private const double DeclineShown = 120.0;
 
         /// <summary>Each bot's last lease event (what, why, when).</summary>
-        private static readonly Dictionary<Character, (string What, string Why, double At)> lastEvent = new Dictionary<Character, (string, string, double)>();
+        private static Dictionary<Character, (string What, string Why, double At)> lastEvent => Mine.lastEvent;
         /// <summary>Each bot's recent declines (label, reason, when).</summary>
-        private static readonly Dictionary<Character, List<(string Label, string Reason, double At)>> declines = new Dictionary<Character, List<(string, string, double)>>();
+        private static Dictionary<Character, List<(string Label, string Reason, double At)>> declines => Mine.declines;
 
         /// <summary>Records a decline (a mind's refusal of a request or a bid), for who and why.</summary>
         internal static void Declined(Character bot, string label, string reason)
@@ -96,13 +96,6 @@ namespace CrewWorkPriorities
         private static void Remember(Character bot, string what, string why)
         {
             if (bot != null) { lastEvent[bot] = (what ?? "", why ?? "", GameClock.Now); }
-        }
-
-        /// <summary>Forgets the per-person records (round start).</summary>
-        private static void ForgetPeople()
-        {
-            lastEvent.Clear();
-            declines.Clear();
         }
 
         /// <summary>"燃料留守（反應爐，最快 75 秒，栓繩 45 秒）" or what the bot does without a lease.</summary>

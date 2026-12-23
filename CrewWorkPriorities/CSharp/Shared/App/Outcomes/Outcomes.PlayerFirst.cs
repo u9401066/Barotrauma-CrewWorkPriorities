@@ -60,14 +60,6 @@ namespace CrewWorkPriorities
                 return fresh.Count;
             }
 
-            /// <summary>Round start: forgets the last write read and the journaled ones.</summary>
-            public override void Reset()
-            {
-                lastSeq = 0;
-                fresh.Clear();
-                journaled.Clear();
-            }
-
             /// <summary>The write's journal line, unless the same was journaled for the device within <see cref="JournalAgain"/> s.</summary>
             private void Note(in ActuateWrite w, string device, double now)
             {

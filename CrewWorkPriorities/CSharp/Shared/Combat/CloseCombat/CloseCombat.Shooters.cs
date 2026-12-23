@@ -22,16 +22,9 @@ namespace CrewWorkPriorities
         /// <summary>After hitting a crewmate in a crowd: no shot for this long (unless the hostile is on this bot).</summary>
         private const double FriendlyPause = 5.0;
         private const double CrowdCacheTime = 0.25;
-        private static readonly Dictionary<Character, Dictionary<Character, double>> shooters = new Dictionary<Character, Dictionary<Character, double>>();
-        private static readonly Dictionary<Character, (double At, Hull A, Hull B, int Count)> crowdCache = new Dictionary<Character, (double, Hull, Hull, int)>();
-        private static readonly Dictionary<Character, double> shooterLog = new Dictionary<Character, double>();
-
-        private static void ResetShooters()
-        {
-            shooters.Clear();
-            crowdCache.Clear();
-            shooterLog.Clear();
-        }
+        private static Dictionary<Character, Dictionary<Character, double>> shooters => Mine.shooters;
+        private static Dictionary<Character, (double At, Hull A, Hull B, int Count)> crowdCache => Mine.crowdCache;
+        private static Dictionary<Character, double> shooterLog => Mine.shooterLog;
 
         /// <summary>
         /// A managed bot may fire at a hostile inside the sub: it holds a shooter's slot already (<paramref name="mine"/>),

@@ -12,29 +12,23 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Minds
     {
-        private static readonly Dictionary<DeclineReason, int> declineCount = new Dictionary<DeclineReason, int>();
+        private static Dictionary<DeclineReason, int> declineCount => Mine.declineCount;
         /// <summary>Declined tasks nobody holds yet: since the first decline, and their label.</summary>
-        private static readonly Dictionary<WorkKey, (double Since, string Label)> declinedOpen = new Dictionary<WorkKey, (double, string)>();
+        private static Dictionary<WorkKey, (double Since, string Label)> declinedOpen => Mine.declinedOpen;
         private static readonly List<WorkKey> declinedDone = new List<WorkKey>();
-        private static int draftedCount, volunteerCount, reluctantCount, takenCount, endedUntaken;
-        private static double takenSeconds;
-        private static (double Seconds, string Label) slowestTaken;
+        private static ref int draftedCount => ref Mine.draftedCount;
+        private static ref int volunteerCount => ref Mine.volunteerCount;
+        private static ref int reluctantCount => ref Mine.reluctantCount;
+        private static ref int takenCount => ref Mine.takenCount;
+        private static ref int endedUntaken => ref Mine.endedUntaken;
+        private static ref double takenSeconds => ref Mine.takenSeconds;
+        private static ref (double Seconds, string Label) slowestTaken => ref Mine.slowestTaken;
         /// <summary>
         /// The round-end line (registered with the audit by Outcomes.Register, with the other report lines): null (nothing to
         /// say) when the minds did nothing this round and were off (strength 0).
         /// </summary>
         internal static string RoundCost() =>
             declineCount.Count == 0 && draftedCount + volunteerCount + reluctantCount == 0 && Strength <= 0f ? null : CostLine();
-
-        /// <summary>Round start: the counts start over.</summary>
-        private static void ResetCost()
-        {
-            declineCount.Clear();
-            declinedOpen.Clear();
-            draftedCount = volunteerCount = reluctantCount = takenCount = endedUntaken = 0;
-            takenSeconds = 0.0;
-            slowestTaken = (0.0, null);
-        }
 
         /// <summary>An act said (VoiceNow, once per hold): counted, a decline also starts its task's wait for a taker.</summary>
         private static void CountAct(in MindVerdict verdict, in WorkOffer offer, double now)

@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>&lt;BoardFixes reactorowner&gt; as read at round start (D-7.13: a change applies next round).</summary>
-        private static bool? ownerSwitch;
+        private static ref bool? ownerSwitch => ref Mine.ownerSwitch;
 
         /// <summary>
         /// The single owner runs: &lt;BoardFixes reactorowner&gt; (latched) on top of the warden's own conditions (fuel management
@@ -116,7 +116,7 @@ namespace CrewWorkPriorities
             (FireSafety.On && FireSafety.Escaping(bot)) || Surgery.Operates(bot);
 
         /// <summary>When each reactor's "a regular hand is aboard" was last asked, and its answer (once a second).</summary>
-        private static readonly System.Collections.Generic.Dictionary<Item, (double At, bool Any)> regularHands = new System.Collections.Generic.Dictionary<Item, (double, bool)>();
+        private static System.Collections.Generic.Dictionary<Item, (double At, bool Any)> regularHands => Mine.regularHands;
 
         /// <summary>
         /// Another bot could take <paramref name="watch"/>'s controls: an available managed bot, not a spare, not leaving a blast,
@@ -336,15 +336,6 @@ namespace CrewWorkPriorities
             Forget(w, why);
             seat.Exec = NoExec;
             return true;
-        }
-
-        /// <summary>Round start: the switch read again, the seats and counts forgotten (the watches go with ReactorFuel.Reset).</summary>
-        private static void ResetOwner()
-        {
-            ownerSwitch = null;
-            ResetOwnerReport();
-            // 2.22.8 (integrator, TESTING 2.22.8 焊補/認領): the rod errand's board path for 認領 (b): with the owner on, a rod claim is a fault.
-            RosterSweep.BoardPath(ErrandSource.ReactorRod, RodOnBoard);
         }
 
         /// <summary>The rod errand's 2.22.8 board path is on: the owner carries the swap on its lease.</summary>

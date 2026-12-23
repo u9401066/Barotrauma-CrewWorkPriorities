@@ -13,7 +13,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("核心優先度")
         {
             Tick = ShortenFriendlyRetreat,
-            Reset = Reset,
             Patches = p =>
             {
                 p.Patch(typeof(AIObjective), nameof(AIObjective.CalculatePriority), typeof(PriorityRules), postfix: nameof(CalculatePriorityPostfix));
@@ -350,13 +349,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Give up heading inside and fight after this long outside.</summary>
         private const double OutsideRetreatLimit = 30.0;
-        private static readonly Dictionary<Character, (double Since, double Last)> outsideRetreat = new Dictionary<Character, (double, double)>();
-
-        public static void Reset()
-        {
-            outsideRetreat.Clear();
-            ResetPatients();
-        }
+        private static Dictionary<Character, (double Since, double Last)> outsideRetreat => Mine.outsideRetreat;
 
         /// <summary>
         /// Outside the sub vanilla fights a monster until one of them dies (its retreat only steers away from it, and

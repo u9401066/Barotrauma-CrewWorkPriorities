@@ -16,13 +16,13 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Unstuck
     {
-        internal static Module Register() => new Module("卡住偵測") { Tick = Update, Reset = Reset };
+        internal static Module Register() => new Module("卡住偵測") { Tick = Update };
 
         private const double Window = 8.0;
         private const double FollowWindow = 4.0;
         /// <summary>Out in the water with no path at all: nothing to be done each time, logged this often.</summary>
         private const double NoPathInterval = 60.0;
-        private static readonly Dictionary<Character, double> noPathLogged = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> noPathLogged => Mine.noPathLogged;
         private const double Grace = 3.0;
         // A stuck bot bounces against the obstacle; a walking one (even slowed by injuries) leaves this radius within seconds.
         private const float Radius = 250f;
@@ -37,16 +37,7 @@ namespace CrewWorkPriorities
             public int Level;
         }
 
-        private static readonly Dictionary<Character, State> states = new Dictionary<Character, State>();
-
-        public static void Reset()
-        {
-            states.Clear();
-            spots.Clear();
-            hotspots.Clear();
-            noPathLogged.Clear();
-            silences.Clear();
-        }
+        private static Dictionary<Character, State> states => Mine.states;
 
         public static void Update(AIObjectiveManager manager, Character character)
         {

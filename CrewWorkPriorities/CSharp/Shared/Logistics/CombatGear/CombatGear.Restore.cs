@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         private enum RestoreStep { None, Ra, Rb, Rc }
 
         /// <summary>The step each record's trip does (for its outcome).</summary>
-        private static readonly System.Collections.Generic.Dictionary<GearRecord, RestoreStep> steps = new System.Collections.Generic.Dictionary<GearRecord, RestoreStep>();
+        private static System.Collections.Generic.Dictionary<GearRecord, RestoreStep> steps => Mine.steps;
 
         /// <summary>Still fighting for the change back: a trigger, or boarded (an intruder seen, not yet known inside; review).</summary>
         private static bool Fighting => Triggered || WorldState.Boarded;

@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
         /// BoardJob.State (D-7.2) is deferred to 2.22.10 (SPEC-2.22.9 cut item 5): the arming pick, the promise test and the
         /// board read it, and the hand-over has no round played on 2.22.8 yet.
         /// </summary>
-        private static readonly Dictionary<Character, Handover> handovers = new Dictionary<Character, Handover>();
+        private static Dictionary<Character, Handover> handovers => Mine.handovers;
 
         /// <summary>
         /// The only weapons left are in cabinets the bot can't open (security lockers need a security or captain ID):

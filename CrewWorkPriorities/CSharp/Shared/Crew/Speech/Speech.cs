@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("對話")
         {
             Tick = (m, c) => Flush(),
-            Reset = Reset,
+            Reset = Lines.Forget,
             Sections = new[] { new SettingsSection("Speech", Load) },
             // Vanilla lines every bot says about the same thing go out once for the crew (after the other prefixes,
             // so the hold only starts for a line nothing else held back).
@@ -83,40 +83,29 @@ namespace CrewWorkPriorities
             public double At;
         }
 
-        private static readonly List<Line> queue = new List<Line>();
+        private static List<Line> queue => Mine.queue;
         /// <summary>Until when a line id is on cooldown, per bot and crew-wide.</summary>
-        private static readonly Dictionary<(Character, Identifier), double> botUntil = new Dictionary<(Character, Identifier), double>();
-        private static readonly Dictionary<Identifier, double> crewUntil = new Dictionary<Identifier, double>();
+        private static Dictionary<(Character, Identifier), double> botUntil => Mine.botUntil;
+        private static Dictionary<Identifier, double> crewUntil => Mine.crewUntil;
         /// <summary>When a bot may say its next report or chatter.</summary>
-        private static readonly Dictionary<Character, double> botFree = new Dictionary<Character, double>();
-        private static double crewFree, chatterFree;
-        private static readonly int[] said = new int[4];
-        private static readonly int[] topicSaid = new int[Enum.GetValues(typeof(Topic)).Length];
-        private static int mutedRepeat, mutedBusy, mutedLevel, mutedTopic, mutedStale, mutedVanilla;
+        private static Dictionary<Character, double> botFree => Mine.botFree;
+        private static ref double crewFree => ref Mine.crewFree;
+        private static ref double chatterFree => ref Mine.chatterFree;
+        private static int[] said => Mine.said;
+        private static int[] topicSaid => Mine.topicSaid;
+        private static ref int mutedRepeat => ref Mine.mutedRepeat;
+        private static ref int mutedBusy => ref Mine.mutedBusy;
+        private static ref int mutedLevel => ref Mine.mutedLevel;
+        private static ref int mutedTopic => ref Mine.mutedTopic;
+        private static ref int mutedStale => ref Mine.mutedStale;
+        private static ref int mutedVanilla => ref Mine.mutedVanilla;
         /// <summary>When a crew-wide vanilla line (by its full id, e.g. per patient) was last let through.</summary>
-        private static readonly Dictionary<Identifier, double> crewLineSaid = new Dictionary<Identifier, double>();
+        private static Dictionary<Identifier, double> crewLineSaid => Mine.crewLineSaid;
         /// <summary>When a quiet vanilla line (by its prefix: every "killedtarget…" is one) was last let through.</summary>
-        private static readonly Dictionary<Identifier, double> quietSaid = new Dictionary<Identifier, double>();
-        private static int mutedQuiet;
+        private static Dictionary<Identifier, double> quietSaid => Mine.quietSaid;
+        private static ref int mutedQuiet => ref Mine.mutedQuiet;
         /// <summary>Our own lines going out (not subject to the vanilla dedupe).</summary>
-        private static bool sending;
-
-        public static void Reset()
-        {
-            queue.Clear();
-            botUntil.Clear();
-            crewUntil.Clear();
-            botFree.Clear();
-            crewFree = chatterFree = 0;
-            Array.Clear(said, 0, said.Length);
-            Array.Clear(topicSaid, 0, topicSaid.Length);
-            mutedRepeat = mutedBusy = mutedLevel = mutedTopic = mutedStale = mutedVanilla = mutedQuiet = 0;
-            crewLineSaid.Clear();
-            quietSaid.Clear();
-            Lines.Forget();
-            ResetCaps();
-            ResetTold();
-        }
+        private static ref bool sending => ref Mine.sending;
 
         /// <summary>&lt;Speech&gt; in priorities.xml.</summary>
         public static void Load(SectionReader r)

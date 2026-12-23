@@ -69,25 +69,15 @@ namespace CrewWorkPriorities
         /// <summary>No new latch on the same pair until this long after self-defence began (s).</summary>
         private const double ReLatchAfter = 10.0;
 
-        private static readonly Dictionary<(Character N, Character E), Latch> aside = new Dictionary<(Character, Character), Latch>();
-        private static readonly Dictionary<(Character, Character), double> reLatch = new Dictionary<(Character, Character), double>();
+        private static Dictionary<(Character N, Character E), Latch> aside => Mine.aside;
+        private static Dictionary<(Character, Character), double> reLatch => Mine.reLatch;
         /// <summary>The last NO_MELEE count per (bot, enemy): one per 10 s (the refusal repeats every frame).</summary>
-        private static readonly Dictionary<(Character, Character), double> noMeleeAt = new Dictionary<(Character, Character), double>();
+        private static Dictionary<(Character, Character), double> noMeleeAt => Mine.noMeleeAt;
         /// <summary>The latches' tick runs once a second for the whole crew (from any bot's sort).</summary>
-        private static double nextAside;
+        private static ref double nextAside => ref Mine.nextAside;
         /// <summary>The tick's gap (s).</summary>
         private const double AsideGap = 1.0;
         private static Perf.Slot asidePerf;
-
-        /// <summary>Forgets the latches (round start).</summary>
-        private static void ResetAside()
-        {
-            aside.Clear();
-            reLatch.Clear();
-            noMeleeAt.Clear();
-            coordLog.Clear();
-            nextAside = 0;
-        }
 
         /// <summary>The module's tick (per bot, from vanilla's sort): the latches once a second for the whole crew.</summary>
         public static void AsideStep(AIObjectiveManager manager, Character bot)

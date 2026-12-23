@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         /// <summary>The report group of the pilot's jobs.</summary>
         internal const string LoadGroup = "裝填";
         /// <summary>The box each live swap lease went for (two bots never fetch the same one).</summary>
-        private static readonly Dictionary<BoardLease, Item> picked = new Dictionary<BoardLease, Item>();
+        private static Dictionary<BoardLease, Item> picked => Mine.picked;
 
         /// <summary>A live board swap is under way at this loader (the keeper's top-up leaves its boxes alone meanwhile).</summary>
         private static bool Swapping(Item loader)
@@ -263,13 +263,6 @@ namespace CrewWorkPriorities
             bool done = loader.Inventory.Contains(box);
             Log(done ? $"[CWP 彈藥庫存] {lease.Bot.Name}：{box.Name} 裝好了（工作板）" : $"[CWP 彈藥庫存] {lease.Bot.Name}：{box.Name} 沒裝成（{(string.IsNullOrEmpty(why) ? end.ToString() : why)}）",
                 done ? Color.LightGreen : Color.Orange);
-        }
-
-        /// <summary>Round start: forgets the reserved boxes.</summary>
-        private static void ResetBoard()
-        {
-            picked.Clear();
-            ResetKeeper();
         }
     }
 }

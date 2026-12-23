@@ -26,13 +26,13 @@ namespace CrewWorkPriorities
         private const double RepickHold = 1800.0;
 
         /// <summary>Since when each (place, kind)'s main cabinet has had no free slot.</summary>
-        private static readonly Dictionary<(HomePlace, StoreKind), double> mainFullSince = new Dictionary<(HomePlace, StoreKind), double>();
+        private static Dictionary<(HomePlace, StoreKind), double> mainFullSince => Mine.mainFullSince;
         /// <summary>storage-2: each (place, kind)'s last re-choice this round: the cabinet it left and when.</summary>
-        private static readonly Dictionary<(HomePlace, StoreKind), (Item From, double At)> lastRepick = new Dictionary<(HomePlace, StoreKind), (Item, double)>();
+        private static Dictionary<(HomePlace, StoreKind), (Item From, double At)> lastRepick => Mine.lastRepick;
         /// <summary>The round's re-choices.</summary>
-        private static int mainsRepicked;
+        private static ref int mainsRepicked => ref Mine.mainsRepicked;
         /// <summary>2.22.7 review 2 (r2a-3): the last count's time, so a count in fire or radiation moves a full clock on by its gap (a pause).</summary>
-        private static double mainsStepAt = double.NaN;
+        private static ref double mainsStepAt => ref Mine.mainsStepAt;
 
         /// <summary>&lt;StockFixes mainrepick&gt; with &lt;Storage enabled homes&gt;.</summary>
         internal static bool MainRepickOn => Fixes.StockMainRepick.On && Settings.Enabled && Settings.Homes;
@@ -216,14 +216,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The round line's part: main cabinets re-chosen; "" when none.</summary>
         private static string MainsRound() => mainsRepicked > 0 ? $"；換主櫃 {mainsRepicked}" : "";
-
-        /// <summary>Round start (Storage.Reset).</summary>
-        private static void ResetMains()
-        {
-            mainFullSince.Clear();
-            lastRepick.Clear();
-            mainsRepicked = 0;
-            mainsStepAt = double.NaN;
-        }
     }
 }

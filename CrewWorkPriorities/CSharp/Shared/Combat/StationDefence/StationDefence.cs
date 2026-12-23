@@ -27,42 +27,33 @@ namespace CrewWorkPriorities
         private static readonly IncidentState[] HazardOpen = { IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working };
 
         /// <summary>The tracked run (built on first use, so it registers with the I2 monitor once).</summary>
-        private static Tracked<StationDefenceState, StationDefenceEvent> machine;
+        private static ref Tracked<StationDefenceState, StationDefenceEvent> machine => ref Lasting.machine;
         private static Tracked<StationDefenceState, StationDefenceEvent> Machine =>
             machine ??= new Tracked<StationDefenceState, StationDefenceEvent>(StationDefenceMachine.Spec(), Tag) { KeyLines = true };
 
         /// <summary>When the next step is due.</summary>
-        private static double nextStep;
+        private static ref double nextStep => ref Mine.nextStep;
         /// <summary>Since when the state's own enemy has been gone (NaN: it is there).</summary>
-        private static double quietSince = double.NaN;
+        private static ref double quietSince => ref Mine.quietSince;
         /// <summary>The known intruders in the station this second (no vent pest: a nest is a chore, not an attack).</summary>
-        private static readonly List<Character> intruders = new List<Character>();
+        private static List<Character> intruders => Mine.intruders;
 
         /// <summary>Where the defence stands.</summary>
-        internal static StationDefenceState State { get; private set; } = StationDefenceState.Quiet;
+        internal static StationDefenceState State { get => Mine.State; private set => Mine.State = value; }
         /// <summary>The station is joined to the sub and &lt;Home&gt; is on: the crew defends it as home.</summary>
         private static bool AtHome => HomeScope.Station != null && HomeScope.IsHome(HomeScope.Station);
 
-        /// <summary>The module: a 1 Hz step from any bot's sort, the round reset, the household row.</summary>
+        /// <summary>The module: a 1 Hz step from any bot's sort, the household row.</summary>
         internal static Module Register()
         {
             Household.Register("哨站警報", HouseOrder, HouseLine);
             return new Module("哨站防守")
             {
                 Tick = (m, c) => Update(),
-                Reset = Reset,
             };
         }
 
-        /// <summary>Round start: quiet, no enemy, no counts.</summary>
-        private static void Reset()
-        {
-            Stand();
-            nextStep = 0;
-            ResetReport();
-        }
-
-        /// <summary>Back to quiet with nothing left of the alarm (the round's start, the switch off, a step that failed): no posts, no sides, no one ignored.</summary>
+        /// <summary>Back to quiet with nothing left of the alarm (the switch off, a step that failed): no posts, no sides, no one ignored.</summary>
         private static void Stand()
         {
             machine?.End(Key);
@@ -72,8 +63,8 @@ namespace CrewWorkPriorities
             intruders.Clear();
             EndWithdrawal();
             EndAlarm();
-            ResetPosts();
-            ResetOutside();
+            ClearPosts();
+            ForgetOutside();
         }
 
         /// <summary>Once a second; off or failing, the alarm is never left on (the chores wait for it).</summary>

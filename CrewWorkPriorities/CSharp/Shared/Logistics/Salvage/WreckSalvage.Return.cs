@@ -14,13 +14,13 @@ namespace CrewWorkPriorities
     internal static partial class WreckSalvage
     {
         /// <summary>Site runs turned into their return leg this round (cwp_board, the round line's 拾回 part).</summary>
-        internal static int TurnedHome { get; private set; }
+        internal static int TurnedHome { get => Mine.TurnedHome; private set => Mine.TurnedHome = value; }
         /// <summary>A full tank lies on our subs (the last scan's answer).</summary>
-        private static bool fullTankAboard;
+        private static ref bool fullTankAboard => ref Mine.fullTankAboard;
         /// <summary>Game seconds of the next full-tank scan (Cadence.Due).</summary>
-        private static double tankScanNext;
+        private static ref double tankScanNext => ref Mine.tankScanNext;
         /// <summary>Scratch: the scan's candidates (ItemScan.Candidates).</summary>
-        private static readonly List<Item> tankFound = new List<Item>();
+        private static List<Item> tankFound => Mine.tankFound;
         /// <summary>The prefab filter of the scan (built once): oxygen sources.</summary>
         private static readonly Func<ItemPrefab, bool> tankPrefab = p => p.Tags.Contains(Tags.OxygenSource);
         /// <summary>How often the full-tank scan runs at most (game seconds; the appraisals ask it every second).</summary>
@@ -69,15 +69,6 @@ namespace CrewWorkPriorities
             }
             tankFound.Clear();
             return fullTankAboard;
-        }
-
-        /// <summary>The round's counters start again (from Reset).</summary>
-        private static void ResetReturn()
-        {
-            TurnedHome = 0;
-            fullTankAboard = false;
-            tankScanNext = 0;
-            tankFound.Clear();
         }
     }
 }

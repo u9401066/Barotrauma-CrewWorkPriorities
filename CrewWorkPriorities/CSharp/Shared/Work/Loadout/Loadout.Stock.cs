@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
             public double Noted = double.NegativeInfinity;
         }
 
-        private static readonly Dictionary<CarryEntry, Stock> stocks = new Dictionary<CarryEntry, Stock>();
+        private static Dictionary<CarryEntry, Stock> stocks => Mine.stocks;
 
         /// <summary>
         /// Supplies running short: with no more of an item left aboard than crewmates who have none, a bot that already
@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
             public double Noted = double.NegativeInfinity;
         }
 
-        private static readonly Dictionary<(GearEntry entry, bool fill), Supply> supplies = new Dictionary<(GearEntry entry, bool fill), Supply>();
+        private static Dictionary<(GearEntry entry, bool fill), Supply> supplies => Mine.supplies;
 
         /// <summary>A "none aboard" answer older than this is stale: nobody went looking since (they got one another way).</summary>
         private const double MissingStaleAfter = 120.0;

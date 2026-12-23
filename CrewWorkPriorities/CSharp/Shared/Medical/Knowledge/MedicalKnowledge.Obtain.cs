@@ -15,8 +15,8 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class MedicalKnowledge
     {
-        private static readonly Dictionary<Identifier, int> obtainRanks = new Dictionary<Identifier, int>();
-        private static double obtainAt = double.NegativeInfinity;
+        private static Dictionary<Identifier, int> obtainRanks => Mine.obtainRanks;
+        private static ref double obtainAt => ref Mine.obtainAt;
         /// <summary>Afflictions whose "nothing known" console line was said (once a round: cleared with the build).</summary>
         private static readonly HashSet<Identifier> unknownSaid = new HashSet<Identifier>();
 

@@ -81,29 +81,29 @@ namespace CrewWorkPriorities
         private static readonly int ItemKinds = Enum.GetValues(typeof(RecoveryItemKind)).Length;
 
         /// <summary>The tracker (built from the catalog's factory, CWP103; rebuilt when recoverydeadline changed and no list is live).</summary>
-        private static Tracked<RecoveryState, RecoveryEvent> machine;
+        private static ref Tracked<RecoveryState, RecoveryEvent> machine => ref Lasting.machine;
         /// <summary>The deadline the tracker was built with.</summary>
-        private static float machineDeadline;
+        private static ref float machineDeadline => ref Lasting.machineDeadline;
         /// <summary>The items by (kind, subject).</summary>
-        private static readonly Dictionary<(RecoveryItemKind, int), SharedItem> shared = new Dictionary<(RecoveryItemKind, int), SharedItem>();
+        private static Dictionary<(RecoveryItemKind, int), SharedItem> shared => Mine.shared;
         /// <summary>The incidents seen, by run key.</summary>
-        private static readonly Dictionary<int, Seen> seen = new Dictionary<int, Seen>();
+        private static Dictionary<int, Seen> seen => Mine.seen;
         /// <summary>Scratch: one kind's live incidents.</summary>
-        private static readonly List<(int Key, IncidentState State)> incidents = new List<(int, IncidentState)>();
+        private static List<(int Key, IncidentState State)> incidents => Mine.incidents;
         /// <summary>The open (Detected..Working) incidents' keys of each kind this second (relapses on a list's hulls).</summary>
-        private static readonly List<int>[] openKeys = { new List<int>(), new List<int>(), new List<int>() };
+        private static List<int>[] openKeys => Mine.openKeys;
         /// <summary>Scratch: incidents gone from the book this second (run key, first seen, state last seen).</summary>
-        private static readonly List<(int Run, double First, IncidentState State)> vanished = new List<(int, double, IncidentState)>();
+        private static List<(int Run, double First, IncidentState State)> vanished => Mine.vanished;
         /// <summary>Scratch: the items a builder gives.</summary>
         private static readonly List<ChecklistItem> built = new List<ChecklistItem>();
         /// <summary>Pending items of each kind in Running/Overdue lists this second.</summary>
-        private static readonly int[] activeKinds = new int[ItemKinds];
+        private static int[] activeKinds => Mine.activeKinds;
         /// <summary>How often each item kind was left undone when a list went Overdue or gave up this round.</summary>
-        private static readonly int[] stuck = new int[ItemKinds];
+        private static int[] stuck => Mine.stuck;
         /// <summary>The incidents a list was opened for this round (run keys; self-check a).</summary>
-        private static readonly HashSet<int> covered = new HashSet<int>();
+        private static HashSet<int> covered => Mine.covered;
         /// <summary>IncidentBook's contained count of each kind last second (−1: not read yet this round).</summary>
-        private static readonly int[] lastContained = { -1, -1, -1 };
+        private static int[] lastContained => Mine.lastContained;
 
         /// <summary>The tracker, built on first use.</summary>
         private static void EnsureMachine()
@@ -365,7 +365,7 @@ namespace CrewWorkPriorities
             if (!double.IsNaN(list.ArmAgain) && !(state.HasValue && Open(state.Value))) { Arm(list.Kind, list.Key, list.ArmAgain, now, "上一張清單完成時事故又控制了"); }
         }
 
-        /// <summary>Every list ends at once (the switch off, the round start): nothing is said or counted.</summary>
+        /// <summary>Every list ends at once (the switch off): nothing is said or counted.</summary>
         private static void EndAll()
         {
             if (machine != null)

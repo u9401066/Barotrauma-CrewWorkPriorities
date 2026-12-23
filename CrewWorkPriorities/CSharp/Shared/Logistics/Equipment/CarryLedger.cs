@@ -100,18 +100,9 @@ namespace CrewWorkPriorities
             public readonly List<CarryClaim> Claims = new List<CarryClaim>();
         }
 
-        private static readonly Dictionary<Item, Entry> entries = new Dictionary<Item, Entry>();
-        private static int recorded, claimed;
-
-        /// <summary>Forgets the round (from Tidy's reset).</summary>
-        internal static void Reset()
-        {
-            // The round start hook may come after the crew got their things: those entries stay, the old round's go.
-            Prune();
-            recorded = claimed = 0;
-            ResetDecisions();
-            ResetEquip();
-        }
+        private static Dictionary<Item, Entry> entries => Lasting.entries;
+        private static ref int recorded => ref Mine.recorded;
+        private static ref int claimed => ref Mine.claimed;
 
         /// <summary>The entry of an item on a bot (null: none, or it isn't on that bot any more).</summary>
         internal static Entry EntryOf(Item item, Character bot)
@@ -264,8 +255,11 @@ namespace CrewWorkPriorities
             return last;
         }
 
-        /// <summary>Drops entries of items that left their bot, or the round.</summary>
-        private static void Prune()
+        /// <summary>
+        /// Drops the entries of items that left their bot. When a round starts that is all of the last one's; the new crew got its
+        /// things before LuaCs's "roundStart", and those entries stay.
+        /// </summary>
+        internal static void Prune()
         {
             var gone = new List<Item>();
             foreach (var pair in entries)

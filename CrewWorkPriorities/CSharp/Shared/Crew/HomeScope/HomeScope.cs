@@ -33,7 +33,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("家園範圍")
         {
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Home", Settings.Load) }
         };
 
@@ -41,22 +40,23 @@ namespace CrewWorkPriorities
         private const double FindInterval = 5.0;
         /// <summary>Origin records of items that are gone are dropped this often.</summary>
         private const double PruneInterval = 60.0;
-        private static double nextFind, nextPrune;
+        private static ref double nextFind => ref Mine.nextFind;
+        private static ref double nextPrune => ref Mine.nextPrune;
         /// <summary>When a crew member was last seen in the station (NegativeInfinity: not this round), for the linger.</summary>
-        private static double crewSeen = double.NegativeInfinity;
-        private static bool wasJoined;
+        private static ref double crewSeen => ref Mine.crewSeen;
+        private static ref bool wasJoined => ref Mine.wasJoined;
 
         /// <summary>
         /// Our own station this round (<see cref="WorldState.IsOwnOutpost"/>), whether or not it counts right now; null
         /// without one. The predicates ask <see cref="Joined"/> or <see cref="StationLife"/> as well.
         /// </summary>
-        internal static Submarine Station { get; private set; }
+        internal static Submarine Station { get => Mine.Station; private set => Mine.Station = value; }
         /// <summary>The station is connected to the main sub (docked, directly or through another of our subs): the general tier.</summary>
-        internal static bool Joined { get; private set; }
+        internal static bool Joined { get => Mine.Joined; private set => Mine.Joined = value; }
         /// <summary>The station counts for life support: joined, crew inside, or crew left less than <see cref="Settings.Linger"/> s ago.</summary>
-        internal static bool StationLife { get; private set; }
+        internal static bool StationLife { get => Mine.StationLife; private set => Mine.StationLife = value; }
         /// <summary>A crew member (a player-team human, conscious or not) is in one of the station's rooms now.</summary>
-        internal static bool CrewInStation { get; private set; }
+        internal static bool CrewInStation { get => Mine.CrewInStation; private set => Mine.CrewInStation = value; }
 
         /// <summary>
         /// The sub can't spare anyone for the station's ordinary work: a crisis, intruders aboard, a fire aboard, a departure
@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Func<bool> SubNeedsHands = () => false;
         /// <summary>A departure recall is on: station work stops, the crew goes aboard. Set by the departure's recall (Logistics).</summary>
-        internal static bool Recall { get; set; }
+        internal static bool Recall { get => Mine.Recall; set => Mine.Recall = value; }
 
         /// <summary>
         /// 2.21.0 g5: the sub is about to leave, so nothing new crosses the dock to be refilled (a tank taken across now would
@@ -72,20 +72,6 @@ namespace CrewWorkPriorities
         /// seconds while joined; a glance at the nav terminal doesn't count).
         /// </summary>
         internal static bool LeavingSoon => Recall;
-
-        public static void Reset()
-        {
-            Station = null;
-            Joined = StationLife = CrewInStation = wasJoined = Recall = false;
-            crewSeen = double.NegativeInfinity;
-            nextFind = nextPrune = 0;
-            origins.Clear();
-            unrecordedSaid = undockedThisRound = lentSaid = false;
-            EndTagged = false;
-            ResetHarbor();
-            ResetHostiles();
-            ResetStaffing();
-        }
 
         /// <summary>The general tier: the crew sub, or our own station while it is joined (and &lt;Home enabled&gt;).</summary>
         internal static bool IsHome(Submarine s) => s != null && Home(WorldState.IsCrewSub(s), Settings.Enabled, s == Station, Joined);

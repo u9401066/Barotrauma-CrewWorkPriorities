@@ -21,7 +21,7 @@ using System.Text;
 namespace CrewWorkPriorities
 {
     /// <summary>The surgical stock rows (2.22.10.2 C0 contract, K5 fills).</summary>
-    internal static class SurgicalStock
+    internal static partial class SurgicalStock
     {
         /// <summary>The closing item's target when it has no fabricator recipe (SPEC K5.1: one batch, 16).</summary>
         private const int CloseFallback = 16;
@@ -33,23 +33,24 @@ namespace CrewWorkPriorities
         private const double RefreshEvery = 30.0;
 
         /// <summary>The rows appended to the targets now (empty: off, no surgery rules, or none).</summary>
-        private static readonly List<StockTarget> rows = new List<StockTarget>();
+        private static List<StockTarget> rows => Lasting.rows;
         /// <summary>The report-only rows now: the item, its label, how many are wanted.</summary>
-        private static readonly List<(string Item, string Label, int Want)> reports = new List<(string, string, int)>();
+        private static List<(string Item, string Label, int Want)> reports => Lasting.reports;
         /// <summary>Scratch: the rows of this look (compared with <see cref="rows"/>; copied in when they differ).</summary>
-        private static readonly List<StockTarget> fresh = new List<StockTarget>();
+        private static List<StockTarget> fresh => Mine.fresh;
         /// <summary>Scratch: the report rows of this look.</summary>
-        private static readonly List<(string Item, string Label, int Want)> freshReports = new List<(string, string, int)>();
+        private static List<(string Item, string Label, int Want)> freshReports => Mine.freshReports;
         /// <summary>Scratch: one table's stocked slots (TablePrep.Stocked).</summary>
-        private static readonly List<Identifier[]> slots = new List<Identifier[]>();
+        private static List<Identifier[]> slots => Mine.slots;
         /// <summary>Scratch: per slot (its first fit) the fits and the tables that have it, in the order first seen.</summary>
-        private static readonly List<(Identifier[] Fits, int Tables)> slotRows = new List<(Identifier[], int)>();
+        private static List<(Identifier[] Fits, int Tables)> slotRows => Mine.slotRows;
         /// <summary>Scratch: per used-up operation item, whether an urgent operation uses it, in medical.xml's order.</summary>
-        private static readonly List<(Identifier Item, bool Urgent)> opItems = new List<(Identifier, bool)>();
+        private static List<(Identifier Item, bool Urgent)> opItems => Mine.opItems;
         /// <summary>The configured target list the rows were last applied to, and the list in force that made.</summary>
-        private static List<StockTarget> appliedTo, applied;
+        private static ref List<StockTarget> appliedTo => ref Lasting.appliedTo;
+        private static ref List<StockTarget> applied => ref Lasting.applied;
         /// <summary>Game seconds of the next look (Cadence).</summary>
-        private static double next;
+        private static ref double next => ref Mine.next;
 
         /// <summary>The rows appended to the targets now (the self-check).</summary>
         internal static IReadOnlyList<StockTarget> Rows => rows;
@@ -121,7 +122,7 @@ namespace CrewWorkPriorities
         /// 2.22.10.2 review (correctness-8): the switch as the last stock count saw it; a switch turned off since (a settings reload)
         /// leaves its rows until the next count, so the self-check waits for that count before calling them wrong.
         /// </summary>
-        private static bool countedOn = true;
+        private static ref bool countedOn => ref Mine.countedOn;
 
         /// <summary>The targets in force become the configured ones plus <see cref="rows"/> (StockTargets.Settings.WithExtra).</summary>
         private static void Apply()
@@ -282,13 +283,6 @@ namespace CrewWorkPriorities
             {
                 problems.Add($"手術耗材列開著，庫存帳沒有 {NameOf(rules.Close)} 的列");
             }
-        }
-
-        /// <summary>Round start: the rows are looked for again at the first count (the targets in force stay until then).</summary>
-        internal static void Reset()
-        {
-            next = 0;
-            countedOn = true;
         }
     }
 }

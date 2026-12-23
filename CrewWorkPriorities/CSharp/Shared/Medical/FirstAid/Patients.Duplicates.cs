@@ -18,21 +18,12 @@ namespace CrewWorkPriorities
         private const double TwoCaregiversFor = 5.0;
 
         /// <summary>Per (patient, other caregiver): since when and by which path.</summary>
-        private static readonly Dictionary<(int Patient, int Other), (double Since, string Path)> twoSeen = new Dictionary<(int, int), (double, string)>();
+        private static Dictionary<(int Patient, int Other), (double Since, string Path)> twoSeen => Mine.twoSeen;
         private static readonly HashSet<(int, int)> twoNow = new HashSet<(int, int)>();
         /// <summary>The patients reported this round (once each) and the words, for the smoke check.</summary>
-        private static readonly Dictionary<int, string> twoSaid = new Dictionary<int, string>();
+        private static Dictionary<int, string> twoSaid => Mine.twoSaid;
         /// <summary>The Treat leases looked at in the last second (the monitor's "看了幾件").</summary>
-        internal static int CaregiversWatched { get; private set; }
-
-        /// <summary>Forgets the round's records (round start).</summary>
-        private static void ResetDuplicates()
-        {
-            twoSeen.Clear();
-            twoSaid.Clear();
-            lostSaid.Clear();
-            CaregiversWatched = 0;
-        }
+        internal static int CaregiversWatched { get => Mine.CaregiversWatched; private set => Mine.CaregiversWatched = value; }
 
         /// <summary>For the smoke check: the patients that had two caregivers for over 5 s this round ("Carlton：Jina（救治租約）、Brady（…）").</summary>
         internal static List<string> TwoCaregivers() => twoSaid.Values.ToList();

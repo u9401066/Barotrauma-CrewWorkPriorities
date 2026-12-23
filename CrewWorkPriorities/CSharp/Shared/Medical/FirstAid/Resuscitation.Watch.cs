@@ -23,11 +23,9 @@ namespace CrewWorkPriorities
             public double LastAction = double.NegativeInfinity, SaidAt = double.NegativeInfinity;
         }
 
-        private static readonly Dictionary<Character, Vigil> vigils = new Dictionary<Character, Vigil>();
+        private static Dictionary<Character, Vigil> vigils => Mine.vigils;
         private const double SayEvery = 60.0;
         private const int Listed = 3;
-
-        private static void ResetWatch() => vigils.Clear();
 
         private static void WatchPatients(double now)
         {

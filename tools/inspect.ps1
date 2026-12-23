@@ -22,10 +22,10 @@ param([Parameter(Position = 0)][string]$Command = 'check', [switch]$NoBuild, [sw
 #                           above has its CREWS line: static fields that hold a crew's state may only become fewer (-Since <revision>
 #                           names the new ones against that revision; the hook gives it). Commands:
 #       fields              work\crews\fields.tsv: every static field, whose it is and why
-#       resets              work\crews\resets.tsv, lines.tsv: what the round's resets do, field by field and line by line; then the
-#                           same asked of the build (every value spoiled, the resets run, the first values compared)
+#       rounds              work\crews\rounds.tsv, lines.tsv: what a round's start makes of every crew's field, and what each step does; then the
+#                           same asked of the build (every value spoiled, a new round started, every field compared with a fresh one)
 #       convert Class | Area/ ... | all   moves a crew's fields into its CrewState and SessionState, builds both sides and proves
-#                           that nothing else changed. In place: the source must be committed first, and "all" must be said.
+#                           that nothing else changed. In place: the source must be committed or staged first, and "all" must be said.
 #       prove               the proof again (after a change by hand), against the builds of before the last convert that moved something
 #       cost | lookups      the numbers behind the design: what explicit crews would change and what every patch finds a crew by;
 #                           by-key lookups in the hot paths
@@ -112,10 +112,14 @@ function Test-CrewsConversion {
     $failed = 0
     foreach ($target in 'DedicatedServer', 'Barotrauma') {
         $name = "cwp_luacs_$target.dll"
-        & dotnet $crewsExe restore (Join-Path $before $name) (Join-Path $crewsOut "before.$target.dll") $pub | Out-Null
+        # Never the files of the last time: a restore that breaks off writes none, and those would be compared instead.
+        $files = foreach ($which in 'before', 'after') { Join-Path $crewsOut "$which.$target.dll" }
+        Remove-Item $files -Force -ErrorAction SilentlyContinue
+        & dotnet $crewsExe restore (Join-Path $before $name) $files[0] $pub | Out-Null
         if ($LASTEXITCODE -ne 0) { "PROVE the kept $target build can't be read"; $failed = 1 }
-        & dotnet $crewsExe restore (Join-Path $Work $name) (Join-Path $crewsOut "after.$target.dll") $pub | Select-Object -Last 5
+        & dotnet $crewsExe restore (Join-Path $Work $name) $files[1] $pub | Select-Object -Last 5
         if ($LASTEXITCODE -ne 0) { $failed = 1 }
+        if (@($files | Where-Object { Test-Path $_ }).Count -lt 2) { "PROVE broken off: the conversion couldn't be undone in the $target build, so nothing was compared (the error is above)"; $script:proved = 1; return }
         "-- $target, the conversion undone, against the build before:"
         # The methods it calls changed are judged by waits, and first values in another order by start. A member that is gone, new or
         # of another shape is a difference, whoever asks.
@@ -136,35 +140,43 @@ if ($Command -eq 'crews') {
     $what = if ($Rest.Count -gt 0) { $Rest[0] } else { '' }
     [string[]]$more = @($Rest | Select-Object -Skip 1)
     $rsp = Join-Path $Work 'csc_luacs_DedicatedServer.rsp'
-    if ($what -in 'fields', 'resets', 'cost', 'lookups' -and -not $NoBuild) { Invoke-Build 'DedicatedServer' }
+    if ($what -in 'fields', 'rounds', 'cost', 'lookups' -and -not $NoBuild) { Invoke-Build 'DedicatedServer' }
     switch ($what) {
         'fields' { & dotnet $crewsExe fields $rsp $crewsProject (Join-Path $crewsOut 'fields.tsv'); exit $LASTEXITCODE }
         'cost' { & dotnet $crewsExe cost $rsp $crewsProject (Join-Path $crewsOut 'patches.tsv'); exit $LASTEXITCODE }
         'lookups' { & dotnet $crewsExe lookups $rsp (Join-Path $PSScriptRoot 'hotpaths.txt'); exit $LASTEXITCODE }
-        'resets' {
-            & dotnet $crewsExe resets $rsp $crewsProject $crewsOut
+        'rounds' {
+            & dotnet $crewsExe rounds $rsp $crewsProject $crewsOut
             if ($LASTEXITCODE -ne 0) { exit 1 }
-            & dotnet --roll-forward LatestMajor $crewsExe dirty (Join-Path $Work 'cwp_luacs_DedicatedServer.dll') (Join-Path $crewsOut 'resets.tsv') (Join-Path $Work 'pub') (Join-Path $LuaCsWorkshop 'Windows\Server') $Game
+            & dotnet --roll-forward LatestMajor $crewsExe dirty (Join-Path $Work 'cwp_luacs_DedicatedServer.dll') (Join-Path $crewsOut 'rounds.tsv') (Join-Path $Work 'pub') (Join-Path $LuaCsWorkshop 'Windows\Server') $Game
             exit $LASTEXITCODE
         }
         'convert' {
             # It changes the source where it stands: never everything because a name was forgotten.
             if ($more.Count -eq 0) { 'STOP name the classes or areas to convert (crews convert SealGuard Combat/), or say all'; exit 2 }
             if ($more -contains 'all') { $more = @() }
-            $open = @(& git -C $Repo status --porcelain -- 'CrewWorkPriorities/CSharp' 2>$null)
-            if ($open.Count -gt 0) { "STOP $($open.Count) changed file(s) under CrewWorkPriorities/CSharp: commit them first, so that the conversion is a change of its own"; exit 1 }
+            # Committed or staged: what git diff then shows is the conversion and nothing else. Staged is enough, because the hook refuses
+            # to commit the new static field this is asked to move (CWP130).
+            $open = @(& git -C $Repo status --porcelain -- 'CrewWorkPriorities/CSharp' 2>$null | Where-Object { $_[1] -ne ' ' })
+            if ($open.Count -gt 0) { "STOP $($open.Count) changed file(s) under CrewWorkPriorities/CSharp: git add them first, so that git diff shows the conversion alone"; exit 1 }
             Invoke-Build 'DedicatedServer', 'Barotrauma'
             $kept = Join-Path $crewsOut 'before.new'
             Remove-Item -Recurse -Force $kept -ErrorAction SilentlyContinue
             New-Item -ItemType Directory -Force $kept | Out-Null
             Copy-Item (Join-Path $Work 'cwp_luacs_DedicatedServer.dll'), (Join-Path $Work 'cwp_luacs_Barotrauma.dll') $kept
-            Set-Content (Join-Path $kept 'from.txt') (& git -C $Repo log -1 '--format=%h %s')
+            $staged = if (@(& git -C $Repo diff --cached --name-only -- 'CrewWorkPriorities/CSharp').Count -gt 0) { ' + what is staged' } else { '' }
+            Set-Content (Join-Path $kept 'from.txt') "$(& git -C $Repo log -1 '--format=%h %s')$staged"
             $converted = @(& dotnet $crewsExe convert $rsp $crewsProject $source @more)
             $did = $LASTEXITCODE
             $converted
             if ($did -ne 0) { exit 1 }
             # Nothing moved: the builds kept earlier stay. Taken now, they would hold whatever was changed since, and prove would call it the same.
-            if ($converted[-1] -match 'moved=0 changed place=0 moved back=0') { Remove-Item -Recurse -Force $kept; 'nothing to convert: no file changed'; exit 0 }
+            if ($converted[-1] -match 'moved=0 changed place=0 moved back=0') {
+                Remove-Item -Recurse -Force $kept
+                if ($converted[-1] -notmatch ' left=0 ') { 'nothing moved, no file changed: the lines "left" say why, and what to do'; exit 1 }
+                'nothing to convert: no file changed'
+                exit 0
+            }
             $before = Join-Path $crewsOut 'before'
             Remove-Item -Recurse -Force $before -ErrorAction SilentlyContinue
             Move-Item $kept $before
@@ -177,7 +189,7 @@ if ($Command -eq 'crews') {
             Test-CrewsConversion
             exit $script:proved
         }
-        default { 'crews fields | resets | convert Class | Area/ ... | all | prove | cost | lookups'; exit 2 }
+        default { 'crews fields | rounds | convert Class | Area/ ... | all | prove | cost | lookups'; exit 2 }
     }
 }
 # 2.22.10 (C0): deadcode compiles the server's and the client's builds (the rsp files build.ps1 writes).

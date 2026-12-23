@@ -22,19 +22,19 @@ namespace CrewWorkPriorities
             /// <summary>The same refusal line for the same bot at most this often (game seconds).</summary>
             private const double RefuseLineEvery = 30.0;
             /// <summary>When a refusal line was last printed per bot id.</summary>
-            private static readonly Dictionary<ushort, double> refuseSaid = new Dictionary<ushort, double>();
+            private static Dictionary<ushort, double> refuseSaid => Mine.refuseSaid;
 
             /// <summary>Trips refused this round (another job's objective of the type kept).</summary>
-            internal static int Refused { get; private set; }
+            internal static int Refused { get => Mine.Refused; private set => Mine.Refused = value; }
             /// <summary>Actuated CWP objectives (a board or legacy run's) replaced by one of their type this round (self-check 執行器 (b)).</summary>
-            internal static int SilentReplaced { get; private set; }
+            internal static int SilentReplaced { get => Mine.SilentReplaced; private set => Mine.SilentReplaced = value; }
             /// <summary>Placing trips (stow, return, stock) vanilla abandoned this round (the tally's 執行器：放置失敗).</summary>
-            internal static int PlaceFailures { get; private set; }
+            internal static int PlaceFailures { get => Mine.PlaceFailures; private set => Mine.PlaceFailures = value; }
             /// <summary>The last round's placing failures (-1: no round yet this session): self-check 執行器 (c)'s baseline.</summary>
-            internal static int PlaceFailuresLast { get; private set; } = -1;
+            internal static int PlaceFailuresLast { get => Lasting.PlaceFailuresLast; private set => Lasting.PlaceFailuresLast = value; }
 
             /// <summary>A round has started this session (the first one has no baseline).</summary>
-            private static bool roundSeen;
+            private static ref bool roundSeen => ref Lasting.roundSeen;
 
             /// <summary>
             /// The guard is on: &lt;BoardFixes jobswave2&gt; as read at round start (2.22.9 K1: cwp_board legacy is retired, so
@@ -82,9 +82,9 @@ namespace CrewWorkPriorities
             }
 
             /// <summary>The objectives <see cref="Add"/> refused (2.22.7 review jobs-1: the actuator never adds one of them later).</summary>
-            private static readonly ConditionalWeakTable<AIObjective, object> refusedAdds = new ConditionalWeakTable<AIObjective, object>();
+            private static ConditionalWeakTable<AIObjective, object> refusedAdds => Lasting.refusedAdds;
             /// <summary>Scratch: the live CWP objectives an actuated add may drop (<see cref="BeforeActuatedAdd"/>; reused).</summary>
-            private static readonly List<AIObjective> atRisk = new List<AIObjective>();
+            private static List<AIObjective> atRisk => Mine.atRisk;
 
             /// <summary>
             /// 2.22.7 review (jobs-1): <see cref="Add"/> refused this objective (another job's objective of its type was kept). A
@@ -238,9 +238,10 @@ namespace CrewWorkPriorities
             }
 
             /// <summary>When this round started and how long the last one ran (hours), for <see cref="PlaceFailuresBaseline"/>.</summary>
-            private static double roundStartedAt, lastRoundHours;
+            private static ref double roundStartedAt => ref Mine.roundStartedAt;
+            private static ref double lastRoundHours => ref Lasting.lastRoundHours;
             /// <summary>When the round last ended (NaN: not since it started), so the lobby's time is not the round's.</summary>
-            private static double roundEndedAt = double.NaN;
+            private static ref double roundEndedAt => ref Mine.roundEndedAt;
 
             /// <summary>
             /// 2.22.7 recheck 2 (r2a-4): the round ended (App's LuaCs "roundEnd"): its length is taken now, not at the next start
@@ -251,8 +252,8 @@ namespace CrewWorkPriorities
                 if (roundSeen && double.IsNaN(roundEndedAt)) { roundEndedAt = GameClock.Now; }
             }
 
-            /// <summary>Round start (ResetEndings): the counters start again, the placing failures kept as the next baseline.</summary>
-            private static void ResetGuard()
+            /// <summary>The last round goes: its placing failures and its length are what the next one's are compared with.</summary>
+            internal static void KeepBaseline()
             {
                 if (roundSeen)
                 {
@@ -260,13 +261,7 @@ namespace CrewWorkPriorities
                     double ended = double.IsNaN(roundEndedAt) ? GameClock.Now : roundEndedAt;
                     lastRoundHours = (ended - roundStartedAt) / 3600.0;
                 }
-                roundEndedAt = double.NaN;
-                roundStartedAt = GameClock.Now;
                 roundSeen = true;
-                Refused = 0;
-                SilentReplaced = 0;
-                PlaceFailures = 0;
-                refuseSaid.Clear();
             }
         }
     }

@@ -18,11 +18,12 @@ namespace CrewWorkPriorities
     /// console lists the banned items aboard and where they are, and the medic may deconstruct one for an ingredient
     /// (MedicalCrafting, its other rules unchanged). Prefabs are never unregistered and recipes never hidden.
     /// </summary>
-    internal static class Bans
+    internal static partial class Bans
     {
         internal static Module Register() => new Module("禁用清單")
         {
-            Reset = Reset,
+            // The rows are read again: the packs enabled may have changed.
+            Reset = ItemBans.Reset,
             Tick = (m, c) => Announce(),
             Sections = new[] { new SettingsSection("Bans", ItemBans.Settings.Load) },
             Patches = p =>
@@ -38,16 +39,9 @@ namespace CrewWorkPriorities
         private const int Shown = 6, Places = 3;
 
         /// <summary>The round's line was said (or there was nothing to say).</summary>
-        private static bool announced;
+        private static ref bool announced => ref Mine.announced;
         /// <summary>Placements in containers skipped since the last round line, per item (loot regenerated mid-round too).</summary>
-        private static readonly Dictionary<Identifier, int> skipped = new Dictionary<Identifier, int>();
-
-        /// <summary>Round start: the rows are read again, and the round's line is said once more.</summary>
-        public static void Reset()
-        {
-            ItemBans.Reset();
-            announced = false;
-        }
+        private static Dictionary<Identifier, int> skipped => Lasting.skipped;
 
         /// <summary>The stores' test of what they sell: not a banned item (the server's stock only; clients get it with the save).</summary>
         public static void BoughtPostfix(ItemPrefab __instance, ref bool __result)

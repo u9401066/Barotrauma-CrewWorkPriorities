@@ -95,7 +95,6 @@
   <!-- Combat/Boarding/Extract.cs -->
   <cwplog.52438d07>[0] 从敌船 [1] 救回来了</cwplog.52438d07>
   <!-- Combat/Boarding/RescueFight.cs -->
-  <cwplog.649791b0>战斗救援</cwplog.649791b0>
   <cwplog.bbdedaee>[0]：[1] 在 [2] 身边（[3]）→ 先清除入侵者，再让人进去救</cwplog.bbdedaee>
   <!-- Combat/CloseCombat/CloseCombat.Discipline.cs -->
   <cwplog.727ab81a>[0] 先不开火（[1]，[2] 米）：打得中的机会 [3]%（散布 ±[4]°、武器技能 [5]），等牠近一点</cwplog.727ab81a>
@@ -310,7 +309,6 @@
   <!-- Combat/Turrets/TurretAmmo.cs -->
   <cwplog.31c9e075>弹药：[0] 剩 [1]%，船上找不到备弹</cwplog.31c9e075>
   <cwplog.70720765>改做更急的事</cwplog.70720765>
-  <cwplog.aa011723>炮塔送弹</cwplog.aa011723>
   <cwplog.b0ae32a0>弹药：[0] 没弹药了，船上也找不到备弹（暂不派人上这座炮塔）</cwplog.b0ae32a0>
   <cwplog.d47b404d>，炮手打完自己装</cwplog.d47b404d>
   <cwplog.d611f639>弹药：[0] 没送到 [1]（[2]）[3]</cwplog.d611f639>

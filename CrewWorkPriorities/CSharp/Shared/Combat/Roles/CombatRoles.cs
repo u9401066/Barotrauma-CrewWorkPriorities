@@ -28,23 +28,12 @@ namespace CrewWorkPriorities
         private static readonly Identifier MechanicalSkill = "mechanical".ToIdentifier();
         private static readonly Identifier ElectricalSkill = "electrical".ToIdentifier();
 
-        private static readonly Dictionary<Character, (double At, bool Yes, string Why)> frontLine = new Dictionary<Character, (double, bool, string)>();
-        private static readonly Dictionary<Character, (double At, bool Yes)> armed = new Dictionary<Character, (double, bool)>();
-        private static readonly Dictionary<Character, (double At, List<Character> Who)> engagers = new Dictionary<Character, (double, List<Character>)>();
-        private static readonly Dictionary<(Character, Character), (double At, bool Sees)> sight = new Dictionary<(Character, Character), (double, bool)>();
-        private static (double At, Character Who) security = (double.NegativeInfinity, null);
-        private static (double At, int Rank) lowestRank = (double.NegativeInfinity, int.MaxValue);
-
-        /// <summary>Round start (called by the close combat's reset): forgets every cache.</summary>
-        internal static void Reset()
-        {
-            frontLine.Clear();
-            armed.Clear();
-            engagers.Clear();
-            sight.Clear();
-            security = (double.NegativeInfinity, null);
-            lowestRank = (double.NegativeInfinity, int.MaxValue);
-        }
+        private static Dictionary<Character, (double At, bool Yes, string Why)> frontLine => Mine.frontLine;
+        private static Dictionary<Character, (double At, bool Yes)> armed => Mine.armed;
+        private static Dictionary<Character, (double At, List<Character> Who)> engagers => Mine.engagers;
+        private static Dictionary<(Character, Character), (double At, bool Sees)> sight => Mine.sight;
+        private static ref (double At, Character Who) security => ref Mine.security;
+        private static ref (double At, int Rank) lowestRank => ref Mine.lowestRank;
 
         /// <summary>In a room of our home (our sub, or our station's rooms while joined): A and B act only there.</summary>
         internal static bool Inside(Character c) => c != null && c.CurrentHull != null && HomeScope.IsAtHome(c);

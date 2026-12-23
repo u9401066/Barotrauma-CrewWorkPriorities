@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class SubAlert
     {
-        internal static Module Register() => new Module("船況通報") { Tick = (m, c) => Update(), Reset = Reset };
+        internal static Module Register() => new Module("船況通報") { Tick = (m, c) => Update() };
 
         private const double Interval = 2.0;
         private const double RepeatUrgent = 60.0;
@@ -38,23 +38,12 @@ namespace CrewWorkPriorities
         /// <summary>Quiet this long before "it's calm again" (boarders hop between rooms, infections hover around a value).</summary>
         private const double QuietFor = 20.0;
 
-        private static readonly Dictionary<Character, Said> said = new Dictionary<Character, Said>();
+        private static Dictionary<Character, Said> said => Mine.said;
         /// <summary>2.22.10 live check (stableline): when each downed player was last told someone is on the way.</summary>
-        private static readonly Dictionary<Character, double> promised = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> promised => Mine.promised;
         /// <summary>How long after "someone is on the way" the live check looks again (s).</summary>
         private const double PromiseCheck = 60.0;
-        private static double nextUpdate;
-
-        public static void Reset()
-        {
-            said.Clear();
-            nextUpdate = 0.0;
-            StableHeld = 0;
-            HoldingBroken = 0;
-            promised.Clear();
-            ResetTold();
-            ResetAir();
-        }
+        private static ref double nextUpdate => ref Mine.nextUpdate;
 
         public static void Update()
         {
@@ -129,10 +118,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>8C-11: "calm again" lines turned into "someone is coming" for a downed player this round (the 戰鬥協助 round line reads it).</summary>
-        internal static int StableHeld { get; private set; }
+        internal static int StableHeld { get => Mine.StableHeld; private set => Mine.StableHeld = value; }
 
         /// <summary>2.22.10 live check (stableline): "someone is on the way" said to a player still down 60 s later with no live care lease on him.</summary>
-        internal static int HoldingBroken { get; private set; }
+        internal static int HoldingBroken { get => Mine.HoldingBroken; private set => Mine.HoldingBroken = value; }
 
         /// <summary>
         /// 2.22.10 live check (stableline): <see cref="PromiseCheck"/> s after the holding line, a player still down or critical

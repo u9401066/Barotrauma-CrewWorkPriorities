@@ -25,9 +25,9 @@ namespace CrewWorkPriorities
             public double Last, PauseUntil;
         }
 
-        private static readonly Dictionary<Character, Burst> bursts = new Dictionary<Character, Burst>();
-        private static readonly Dictionary<Character, float> lastChance = new Dictionary<Character, float>();
-        private static readonly Dictionary<Character, double> disciplineLog = new Dictionary<Character, double>();
+        private static Dictionary<Character, Burst> bursts => Mine.bursts;
+        private static Dictionary<Character, float> lastChance => Mine.lastChance;
+        private static Dictionary<Character, double> disciplineLog => Mine.disciplineLog;
         private const int ChanceSamples = 21;
         /// <summary>This close the trigger is pulled whatever the odds (px).</summary>
         private const float PointBlank = 250f;
@@ -36,13 +36,6 @@ namespace CrewWorkPriorities
         /// <summary>Weapons that fire this fast are fired in bursts (seconds between rounds).</summary>
         private const float AutomaticReload = 0.25f;
         private const double BurstGap = 0.5;
-
-        private static void ResetDiscipline()
-        {
-            bursts.Clear();
-            lastChance.Clear();
-            disciplineLog.Clear();
-        }
 
         /// <summary>Fire (pure): whatever has hold of the bot, anything at arm's length, else only a shot likely enough to land. Checked by cwp:selftest.</summary>
         internal static bool FireRule(float chance, float minHit, float distance, bool onMe) => onMe || distance < PointBlank || chance >= minHit;

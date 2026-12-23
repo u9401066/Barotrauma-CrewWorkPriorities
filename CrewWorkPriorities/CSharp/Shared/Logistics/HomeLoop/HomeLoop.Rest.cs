@@ -19,24 +19,24 @@ namespace CrewWorkPriorities
         private const double DockRoomEvery = 30.0;
 
         /// <summary>Since when the backlog has been empty while docked (NaN: it isn't).</summary>
-        private static double emptySince = double.NaN;
+        private static ref double emptySince => ref Mine.emptySince;
         /// <summary>When the rest line was last said (NegativeInfinity: not this round).</summary>
-        private static double restSaidAt = double.NegativeInfinity;
+        private static ref double restSaidAt => ref Mine.restSaidAt;
         /// <summary>The rest room by the dock as last chosen, and when.</summary>
-        private static Hull dockRoom;
+        private static ref Hull dockRoom => ref Mine.dockRoom;
         /// <summary>When the rest room by the dock was last chosen.</summary>
-        private static double dockRoomAt = double.NegativeInfinity;
+        private static ref double dockRoomAt => ref Mine.dockRoomAt;
         /// <summary>The main sub's rooms matching each profile's idleroom text, this stay.</summary>
-        private static readonly Dictionary<string, List<Hull>> profileRooms = new Dictionary<string, List<Hull>>();
+        private static Dictionary<string, List<Hull>> profileRooms => Mine.profileRooms;
 
         /// <summary>Rest periods begun this round.</summary>
-        internal static int RestPeriods { get; private set; }
+        internal static int RestPeriods { get => Mine.RestPeriods; private set => Mine.RestPeriods = value; }
         /// <summary>Rest lines said this round.</summary>
-        internal static int RestLines { get; private set; }
+        internal static int RestLines { get => Mine.RestLines; private set => Mine.RestLines = value; }
         /// <summary>Rest lines said in the current (or last) rest period: the live check wants at most 1.</summary>
-        internal static int LinesThisPeriod { get; private set; }
+        internal static int LinesThisPeriod { get => Mine.LinesThisPeriod; private set => Mine.LinesThisPeriod = value; }
         /// <summary>The shortest gap between two rest lines this round (PositiveInfinity: fewer than two).</summary>
-        internal static double ShortestLineGap { get; private set; } = double.PositiveInfinity;
+        internal static double ShortestLineGap { get => Mine.ShortestLineGap; private set => Mine.ShortestLineGap = value; }
 
         /// <summary>
         /// The rest room for a free bot's idle while resting (TaskSpawner.ApplyIdle pins idle there; null: no rest, the
@@ -221,18 +221,6 @@ namespace CrewWorkPriorities
             dockRoomAt = double.NegativeInfinity;
             profileRooms.Clear();
             idleSince.Clear();
-        }
-
-        /// <summary>Round start: the rest state and the counts.</summary>
-        private static void ResetRest()
-        {
-            emptySince = double.NaN;
-            restSaidAt = double.NegativeInfinity;
-            dockRoom = null;
-            dockRoomAt = double.NegativeInfinity;
-            profileRooms.Clear();
-            RestPeriods = RestLines = LinesThisPeriod = 0;
-            ShortestLineGap = double.PositiveInfinity;
         }
     }
 }

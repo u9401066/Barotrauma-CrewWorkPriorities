@@ -25,27 +25,27 @@ namespace CrewWorkPriorities
         private const int MaxRestores = 64;
 
         /// <summary>Doors opened again by a restore job this round.</summary>
-        internal static int DoorsRestored { get; private set; }
+        internal static int DoorsRestored { get => Mine.DoorsRestored; private set => Mine.DoorsRestored = value; }
         /// <summary>Door items waived this round because a player worked the door since the shut.</summary>
-        internal static int PlayerSkipped { get; private set; }
+        internal static int PlayerSkipped { get => Mine.PlayerSkipped; private set => Mine.PlayerSkipped = value; }
 
         /// <summary>This round's restores: the door, when the bot pressed it open, the seconds since a player touched it at that press (self-check c).</summary>
-        internal static readonly List<(int Door, double At, double PlayerSince)> Restores = new List<(int, double, double)>();
+        internal static List<(int Door, double At, double PlayerSince)> Restores => Mine.Restores;
         /// <summary>The doors counted in <see cref="PlayerSkipped"/> (once each).</summary>
-        private static readonly HashSet<int> skipped = new HashSet<int>();
+        private static HashSet<int> skipped => Mine.skipped;
         /// <summary>The doors that may be opened this second (published; the objective's stillNeeded reads it).</summary>
-        private static readonly HashSet<Door> mayRestore = new HashSet<Door>();
+        private static HashSet<Door> mayRestore => Mine.mayRestore;
         /// <summary>The door items with a job on the board this second (the probe's Raised).</summary>
-        private static readonly HashSet<int> published = new HashSet<int>();
+        private static HashSet<int> published => Mine.published;
         /// <summary>The doors whose bot said recovery.door (once per door until it is opened).</summary>
-        private static readonly HashSet<int> doorSaid = new HashSet<int>();
+        private static HashSet<int> doorSaid => Mine.doorSaid;
         /// <summary>Scratch: the logged shuts.</summary>
         private static readonly List<DoorControl.ShutEntry> doorEntries = new List<DoorControl.ShutEntry>();
         /// <summary>
         /// 2.22.5 review (spec-5, SPEC §11): each door's job, built once and republished each second with a fresh offer (no
         /// allocation per second after the first), by door item id; dropped when the door is no longer published.
         /// </summary>
-        private static readonly Dictionary<int, DoorJob> doorJobs = new Dictionary<int, DoorJob>();
+        private static Dictionary<int, DoorJob> doorJobs => Mine.doorJobs;
         /// <summary>Scratch: the door jobs not published this second.</summary>
         private static readonly List<int> staleJobs = new List<int>();
 

@@ -18,24 +18,24 @@ namespace CrewWorkPriorities
         private const double ShadowEvery = 5.0;
 
         /// <summary>The shadow's next run (Cadence.Due).</summary>
-        private static double nextShadow;
+        private static ref double nextShadow => ref Mine.nextShadow;
         /// <summary>The charges the old rule and the board disagree on now (one line per spell).</summary>
-        private static readonly HashSet<Character> disagreeing = new HashSet<Character>();
+        private static HashSet<Character> disagreeing => Mine.disagreeing;
         /// <summary>Scratch: this run's disagreeing charges.</summary>
         private static readonly HashSet<Character> disagreeNow = new HashSet<Character>();
         /// <summary>Scratch: the parties (reused by the shadow and the send loop).</summary>
-        private static readonly List<Character> parties = new List<Character>();
+        private static List<Character> parties => Mine.parties;
         /// <summary>Scratch: a party's group (its escorts out and the charge).</summary>
         private static readonly List<Character> partyGroup = new List<Character>();
         /// <summary>The perf slot (§11: ≤ 0.1 ms every 5 s).</summary>
         private static readonly Perf.Slot shadowPerf = Perf.Own("增援影子");
 
         /// <summary>Sends by the old Reinforce loop this round (0 while the water offers are live: self-check 開放水域 b).</summary>
-        internal static int OwnSends { get; private set; }
+        internal static int OwnSends { get => Mine.OwnSends; private set => Mine.OwnSends = value; }
         /// <summary>Game seconds of the old loop's last send this round (NaN: none; the self-check compares it with Boarding.Water.LiveSince).</summary>
-        internal static double LastSendAt { get; private set; } = double.NaN;
+        internal static double LastSendAt { get => Mine.LastSendAt; private set => Mine.LastSendAt = value; }
         /// <summary>2.22.5 recheck 4 (r4b-1): sends by the old loop this round for a charge in the enemy-vessel gap (<see cref="VesselGap"/>).</summary>
-        internal static int GapSends { get; private set; }
+        internal static int GapSends { get => Mine.GapSends; private set => Mine.GapSends = value; }
 
         /// <summary>
         /// Every 5 s while the water offers are live: HelpRule for each of the parties, compared with Boarding.Water.Answered;
@@ -229,19 +229,6 @@ namespace CrewWorkPriorities
                 }
             }
             return n;
-        }
-
-        /// <summary>Round start: the shadow's spells and the send counts (ResetReinforce).</summary>
-        private static void ResetShadow()
-        {
-            nextShadow = 0;
-            disagreeing.Clear();
-            disagreeNow.Clear();
-            parties.Clear();
-            partyGroup.Clear();
-            OwnSends = 0;
-            GapSends = 0;
-            LastSendAt = double.NaN;
         }
     }
 }

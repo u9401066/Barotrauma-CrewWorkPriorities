@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The air forecasts running now, by room.</summary>
-        private static readonly Dictionary<int, Watched> airWatched = new Dictionary<int, Watched>();
+        private static Dictionary<int, Watched> airWatched => Mine.airWatched;
 
         /// <summary>How long a forecast of this many seconds has to hold before it is said.</summary>
         private static double HoldFor(double seconds) => Math.Min(HoldMax, seconds * HoldShare);

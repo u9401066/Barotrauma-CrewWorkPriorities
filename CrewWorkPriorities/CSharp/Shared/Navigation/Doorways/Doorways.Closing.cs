@@ -26,13 +26,13 @@ namespace CrewWorkPriorities
         }
 
         // By the door's item and the bot.
-        private static readonly Dictionary<EntityPair, int> sides = new Dictionary<EntityPair, int>();
-        private static readonly Dictionary<EntityPair, double> passed = new Dictionary<EntityPair, double>();
-        private static readonly Dictionary<Character, Passage> behind = new Dictionary<Character, Passage>();
-        private static readonly Dictionary<Character, double> nextLook = new Dictionary<Character, double>();
-        private static readonly List<Door> narrow = new List<Door>();
-        private static double nextNarrow;
-        private static int closedBehind;
+        private static Dictionary<EntityPair, int> sides => Mine.sides;
+        private static Dictionary<EntityPair, double> passed => Mine.passed;
+        private static Dictionary<Character, Passage> behind => Mine.behind;
+        private static Dictionary<Character, double> nextLook => Mine.nextLook;
+        private static List<Door> narrow => Mine.narrow;
+        private static ref double nextNarrow => ref Mine.nextNarrow;
+        private static ref int closedBehind => ref Mine.closedBehind;
 
         /// <summary>HumanAIController.Update: did the bot just go through one, and is it time to close it? (2.22.2 M4: called by FireSafety.BotUpdatePostfix.)</summary>
         internal static void BotUpdatePostfix(HumanAIController __instance)
@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
         private const float CaughtSpeed = 0.5f;
         private const double CaughtTime = 1.0;
         private const double CaughtForce = 5.0;
-        private static readonly Dictionary<Character, (Door Door, double Since, double Next)> caught = new Dictionary<Character, (Door, double, double)>();
+        private static Dictionary<Character, (Door Door, double Since, double Next)> caught => Mine.caught;
 
         /// <summary>
         /// Held fast by a hatch that shut on it (a motion sensor shuts its hatch on whoever stands still in it). Vanilla

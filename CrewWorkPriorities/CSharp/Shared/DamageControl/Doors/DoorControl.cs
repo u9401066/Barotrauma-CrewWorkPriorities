@@ -49,31 +49,15 @@ namespace CrewWorkPriorities
             public bool Fire;
         }
 
-        private static readonly Dictionary<Door, Job> jobs = new Dictionary<Door, Job>();
-        private static readonly Dictionary<Door, double> cooldown = new Dictionary<Door, double>();
-        private static readonly HashSet<Door> shut = new HashSet<Door>();
+        private static Dictionary<Door, Job> jobs => Mine.jobs;
+        private static Dictionary<Door, double> cooldown => Mine.cooldown;
+        private static HashSet<Door> shut => Mine.shut;
 
         /// <summary>Above the bot's first task (a few seconds' work that saves a room), below rescuing the downed and orders.</summary>
         public static float Priority => Math.Min(Config.TopPriority + 0.25f, AIObjectiveManager.LowestOrderPriority - 0.2f);
 
         /// <summary>Door jobs given up because the bot couldn't get to the button, this round (for the test harness).</summary>
-        internal static int Unreached { get; private set; }
-
-        public static void Reset()
-        {
-            jobs.Clear();
-            cooldown.Clear();
-            shut.Clear();
-            Unreached = 0;
-            ResetFire();
-            ResetLeases();
-            // 2.22.5 (K2): the shut log and recovery's own round state (its door restores, the done lines, the blackouts).
-            ResetShutLog();
-            Recovery.Reset();
-            // 2.22.8 (K2): the door intents, their offers and grants, and the board's own door leases.
-            DoorIntents.Reset();
-            ResetBoard();
-        }
+        internal static int Unreached { get => Mine.Unreached; private set => Mine.Unreached = value; }
 
         /// <summary>
         /// Called once per second from <see cref="DamageControl.Refresh"/>: the door jobs, then (2.21.0, claims on) their leases.

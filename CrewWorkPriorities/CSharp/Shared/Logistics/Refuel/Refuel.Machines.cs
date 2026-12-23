@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Per machine kind and item kind: does it fit (the containable rules only depend on the prefabs).</summary>
-        private static readonly Dictionary<(ItemPrefab, ItemPrefab), bool> fitCache = new Dictionary<(ItemPrefab, ItemPrefab), bool>();
+        private static Dictionary<(ItemPrefab, ItemPrefab), bool> fitCache => Mine.fitCache;
 
         /// <summary>The container whose rules let bots refill it: the machine's fuel slot (null: none, it isn't ours to fill).</summary>
         private static ItemContainer FuelSlot(Item item) =>

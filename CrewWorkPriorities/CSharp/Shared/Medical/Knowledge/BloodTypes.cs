@@ -23,7 +23,8 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("血型")
         {
-            Reset = Reset,
+            // This campaign's file, before anybody is asked about.
+            Begin = Load,
             Tick = (m, c) => Testing(),
             // 2.22.6 K2 (SPEC-2.22.6 §3.9): TreatmentPrefix/Postfix are called from the merged Item.ApplyTreatment patch at
             // Normal (Medical/Patches/TreatPatches).
@@ -34,14 +35,14 @@ namespace CrewWorkPriorities
         internal static readonly Identifier Analyser = "bloodanalyzer".ToIdentifier();
         private static readonly Identifier DonorCard = "donorcard".ToIdentifier();
         /// <summary>Whose record no longer matched their blood this round (said once).</summary>
-        private static readonly HashSet<Character> stale = new HashSet<Character>();
+        private static HashSet<Character> stale => Mine.stale;
         /// <summary>The campaign record, by character (<see cref="Key"/>).</summary>
-        private static readonly Dictionary<string, string> known = new Dictionary<string, string>();
+        private static Dictionary<string, string> known => Mine.known;
         /// <summary>Tested this round but not for the record (passengers, outside a campaign, while testing).</summary>
-        private static readonly Dictionary<Character, string> thisRound = new Dictionary<Character, string>();
+        private static Dictionary<Character, string> thisRound => Mine.thisRound;
         /// <summary>The old shared file (by name, before 2.16.1): taken over into the campaign record when the name turns up there.</summary>
         private static Dictionary<string, string> oldByName;
-        private static string loadedFor;
+        private static ref string loadedFor => ref Mine.loadedFor;
 
         private static string Folder => HostFiles.Root; // 2.22.10 (V9, CWP123): the one builder of host paths
 
@@ -55,15 +56,6 @@ namespace CrewWorkPriorities
                 if (string.IsNullOrEmpty(save)) { return null; }
                 return Path.Combine(Folder, $"bloodtypes_{(GameMain.NetworkMember != null ? "mp_" : "")}{Path.GetFileNameWithoutExtension(save)}.xml");
             }
-        }
-
-        public static void Reset()
-        {
-            thisRound.Clear();
-            stale.Clear();
-            loadedFor = null;
-            Load();
-            ResetTesting();
         }
 
         /// <summary>Per character, like NT Medical Records: a renamed or same-named character keeps its own.</summary>

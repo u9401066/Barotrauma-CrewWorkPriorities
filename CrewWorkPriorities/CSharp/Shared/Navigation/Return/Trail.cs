@@ -21,7 +21,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("回航路線")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Trail", Settings.Load) },
             // Ordered back: our sub's way in, not the outpost's airlock.
             Patches = p => p.Patch(typeof(AIObjectiveReturn), "FindAirlockHull", typeof(Trail), prefix: nameof(FindAirlockPrefix), args: Type.EmptyTypes)
@@ -93,26 +92,16 @@ namespace CrewWorkPriorities
             public double LastCall;
         }
 
-        private static readonly Dictionary<Character, string> lastSkip = new Dictionary<Character, string>();
+        private static Dictionary<Character, string> lastSkip => Mine.lastSkip;
 
-        private static readonly Dictionary<Character, Route> routes = new Dictionary<Character, Route>();
-        private static readonly Dictionary<Character, Steer> steering = new Dictionary<Character, Steer>();
+        private static Dictionary<Character, Route> routes => Mine.routes;
+        private static Dictionary<Character, Steer> steering => Mine.steering;
         /// <summary>Bots that used a route this trip (a "back aboard" line when they make it).</summary>
-        private static readonly HashSet<Character> guided = new HashSet<Character>();
-        private static double nextRecord;
-        private static int guidedTotal, arrivedTotal, stuckTotal;
-
-        public static void Reset()
-        {
-            routes.Clear();
-            steering.Clear();
-            chase.Clear();
-            guided.Clear();
-            redirected.Clear();
-            lastSkip.Clear();
-            nextRecord = 0.0;
-            guidedTotal = arrivedTotal = stuckTotal = 0;
-        }
+        private static HashSet<Character> guided => Mine.guided;
+        private static ref double nextRecord => ref Mine.nextRecord;
+        private static ref int guidedTotal => ref Mine.guidedTotal;
+        private static ref int arrivedTotal => ref Mine.arrivedTotal;
+        private static ref int stuckTotal => ref Mine.stuckTotal;
 
         /// <summary>Tests: whether this module is steering the bot home right now, else why it isn't.</summary>
         internal static string DebugState(Character bot) =>

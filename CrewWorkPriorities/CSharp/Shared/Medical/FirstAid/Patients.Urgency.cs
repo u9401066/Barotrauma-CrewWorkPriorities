@@ -21,14 +21,7 @@ namespace CrewWorkPriorities
         /// <summary>A dweller the crew only gets air to keeps the life-saving care this long after their life was last at stake (no flicker at a threshold).</summary>
         internal const double LifeHold = 30.0;
 
-        private static readonly Dictionary<Character, double> lifeUntil = new Dictionary<Character, double>();
-
-        /// <summary>Forget the round's patients (from the passengers' reset).</summary>
-        internal static void Reset()
-        {
-            lifeUntil.Clear();
-            ResetMissions();
-        }
+        private static Dictionary<Character, double> lifeUntil => Mine.lifeUntil;
 
         /// <summary>
         /// Below this vitality the patient is urgent: the player's 75 (vanilla's own line for real wounds), a passenger's or

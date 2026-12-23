@@ -32,7 +32,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("協作")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Teamwork", Settings.Load) }
         };
 
@@ -64,11 +63,12 @@ namespace CrewWorkPriorities
         /// <summary>A free medic this close to a downed patient gets there soon enough: no stretcher.</summary>
         private const float MedicNear = 1200f;
 
-        private static readonly List<Job> jobs = new List<Job>();
-        private static readonly Dictionary<string, double> cooldown = new Dictionary<string, double>();
-        private static readonly int[] done = new int[KindNames.Length], failed = new int[KindNames.Length];
+        private static List<Job> jobs => Mine.jobs;
+        private static Dictionary<string, double> cooldown => Mine.cooldown;
+        private static int[] done => Mine.done;
+        private static int[] failed => Mine.failed;
         /// <summary>Path clearing is tracked by the floor sweep (the carrying itself): only the requests are counted here.</summary>
-        private static int clearRequests;
+        private static ref int clearRequests => ref Mine.clearRequests;
         private const double ClearCooldown = 60.0;
         private const double MedicCooldown = 120.0;
         private const double AmmoCooldown = 45.0;
@@ -76,24 +76,9 @@ namespace CrewWorkPriorities
         private const float PatientVitality = 0.8f;
         private const float PatientBleeding = 5f;
         /// <summary>Supplies handed over: the recipient keeps them for a while (not tidied away as spares).</summary>
-        private static readonly Dictionary<Item, (Character To, double At)> delivered = new Dictionary<Item, (Character, double)>();
+        private static Dictionary<Item, (Character To, double At)> delivered => Mine.delivered;
         private const double DeliveredHold = 300.0;
-        private static double nextUpdate;
-
-        public static void Reset()
-        {
-            jobs.Clear();
-            cooldown.Clear();
-            delivered.Clear();
-            batteryAsked.Clear();
-            ashoreNoted.Clear();
-            Array.Clear(done, 0, done.Length);
-            Array.Clear(failed, 0, failed.Length);
-            clearRequests = 0;
-            nextUpdate = 0;
-            ResetBoard();
-            ResetHelp();
-        }
+        private static ref double nextUpdate => ref Mine.nextUpdate;
 
         /// <summary>Supplies and carrying: right after the bot's first task (below rescuing the downed and orders).</summary>
         internal static float SupplyPriority => Config.TopPriority - Config.Step * 0.5f;

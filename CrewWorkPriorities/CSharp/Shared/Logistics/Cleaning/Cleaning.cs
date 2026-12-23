@@ -20,14 +20,16 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Cleaning
     {
-        /// <summary>The module: its step and its round reset (the switch is &lt;HomeFixes cleaning&gt;).</summary>
+        /// <summary>The module: its step, the household row, and the stock row it takes back (the switch is &lt;HomeFixes cleaning&gt;).</summary>
         internal static Module Register()
         {
             Audit.Report("清潔", RoundLine);
+            Household.Register("髒污", HouseOrder, HouseRowNow);
             return new Module("打掃")
             {
                 Tick = (m, c) => Update(),
-                Reset = Reset,
+                // The row it put into the stock settings goes out of them again: they outlive the round, the list it stands in doesn't.
+                Release = () => WantSprayer(false),
             };
         }
 
@@ -75,48 +77,33 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Every room weighed so far, by hull.</summary>
-        private static readonly Dictionary<Hull, Room> rooms = new Dictionary<Hull, Room>();
+        private static Dictionary<Hull, Room> rooms => Mine.rooms;
         /// <summary>The rooms due now, the most pressing first.</summary>
-        private static readonly List<Room> due = new List<Room>();
+        private static List<Room> due => Mine.due;
         /// <summary>The dirty rooms where only what a bot can't clean is left.</summary>
-        private static readonly List<Room> left = new List<Room>();
+        private static List<Room> left => Mine.left;
         /// <summary>The rooms with a vent that can be infested, and the furnished ones (every <see cref="LayoutEvery"/> s).</summary>
-        private static readonly HashSet<Hull> ventRooms = new HashSet<Hull>(), furnished = new HashSet<Hull>();
+        private static HashSet<Hull> ventRooms => Mine.ventRooms;
+        private static HashSet<Hull> furnished => Mine.furnished;
         /// <summary>The rooms a pet was in at the last scan.</summary>
         private static readonly HashSet<Hull> petRooms = new HashSet<Hull>();
         /// <summary>The rooms seen flooded this stay.</summary>
-        private static readonly HashSet<Hull> flooded = new HashSet<Hull>();
+        private static HashSet<Hull> flooded => Mine.flooded;
         /// <summary>Scratch: rooms to forget.</summary>
         private static readonly List<Hull> gone = new List<Hull>();
-        private static double nextStep, nextScan, nextLayout;
-        private static int scans;
+        private static ref double nextStep => ref Mine.nextStep;
+        private static ref double nextScan => ref Mine.nextScan;
+        private static ref double nextLayout => ref Mine.nextLayout;
+        private static ref int scans => ref Mine.scans;
         /// <summary>Rooms cleaned this round, the liquid it took (percent of a bottle) and the seconds of work.</summary>
-        private static int cleaned;
-        private static float liquidUsed, workSeconds;
+        private static ref int cleaned => ref Mine.cleaned;
+        private static ref float liquidUsed => ref Mine.liquidUsed;
+        private static ref float workSeconds => ref Mine.workSeconds;
         /// <summary>What the last scan said, so a line is written only when it changes.</summary>
-        private static string said = "";
+        private static ref string said => ref Mine.said;
 
         /// <summary>The cleaning runs: the switch, and content that knows dirt.</summary>
         private static bool On => Fixes.HomeCleaning.On && VentFacts.Rule != null;
-
-        /// <summary>Round start: nothing known, nobody cleaning; the household row and the backlog are registered (the same name replaces).</summary>
-        private static void Reset()
-        {
-            nextStep = nextScan = nextLayout = 0;
-            scans = cleaned = 0;
-            liquidUsed = workSeconds = 0f;
-            said = "";
-            rooms.Clear();
-            due.Clear();
-            left.Clear();
-            ventRooms.Clear();
-            furnished.Clear();
-            petRooms.Clear();
-            flooded.Clear();
-            ResetSupply();
-            ResetJobs();
-            Household.Register("髒污", HouseOrder, HouseRowNow);
-        }
 
         /// <summary>Once a second: the jobs under way; every <see cref="ScanEvery"/> s the rooms, the tools and new jobs while docked at home.</summary>
         private static void Update()

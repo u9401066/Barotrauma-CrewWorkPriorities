@@ -16,9 +16,9 @@ namespace CrewWorkPriorities
     internal static partial class PressureDoors
     {
         /// <summary>Every home door's state and last user at the last poll.</summary>
-        private static readonly Dictionary<Door, (bool Open, Character Last)> seen = new Dictionary<Door, (bool, Character)>();
+        private static Dictionary<Door, (bool Open, Character Last)> seen => Mine.seen;
         /// <summary>The player who last opened or closed each door, and when.</summary>
-        private static readonly Dictionary<Door, (Character Who, double At)> touched = new Dictionary<Door, (Character, double)>();
+        private static Dictionary<Door, (Character Who, double At)> touched => Mine.touched;
 
         /// <summary>
         /// A player opened or closed the door since the last poll: its last user changed to a player, or its state changed with

@@ -26,7 +26,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("焊補可及")
         {
             Tick = Update,
-            Reset = Reset,
             Sections = new[] { new SettingsSection("WeldReach", Settings.Load) },
             Patches = p => p.Patch(typeof(RepairTool), "CalculateReach", typeof(WeldReach), postfix: nameof(ReachPostfix))
         };
@@ -53,44 +52,26 @@ namespace CrewWorkPriorities
             public bool Logged;
         }
 
-        private static readonly Dictionary<Character, Extension> extensions = new Dictionary<Character, Extension>();
-        private static readonly Dictionary<Character, Watch> watches = new Dictionary<Character, Watch>();
-        private static readonly Dictionary<Gap, Verdict> verdicts = new Dictionary<Gap, Verdict>();
+        private static Dictionary<Character, Extension> extensions => Mine.extensions;
+        private static Dictionary<Character, Watch> watches => Mine.watches;
+        private static Dictionary<Gap, Verdict> verdicts => Mine.verdicts;
         /// <summary>Welded under the longer reach without getting smaller: the arithmetic was wrong for this one.</summary>
-        private static readonly HashSet<Gap> distrusted = new HashSet<Gap>();
-        private static readonly Dictionary<Gap, double> hazardNoted = new Dictionary<Gap, double>();
+        private static HashSet<Gap> distrusted => Mine.distrusted;
+        private static Dictionary<Gap, double> hazardNoted => Mine.hazardNoted;
         /// <summary>Got a foam grenade of its own this round: never a second one (what one didn't seal, the next won't).</summary>
-        private static readonly HashSet<Gap> foamed = new HashSet<Gap>();
+        private static HashSet<Gap> foamed => Mine.foamed;
         /// <summary>The crew was told this one can't be sealed from inside.</summary>
-        private static readonly HashSet<Gap> told = new HashSet<Gap>();
+        private static HashSet<Gap> told => Mine.told;
         /// <summary>A plan for a held breach stands at least this long before another replaces it.</summary>
         private const double MinPlanTime = 15.0;
-        private static double nextReview;
+        private static ref double nextReview => ref Mine.nextReview;
 
         /// <summary>For cwp_status and the test harness: welds started under the longer reach, breaches judged out of reach, by method.</summary>
-        internal static int Extended { get; private set; }
-        internal static int Judged { get; private set; }
-        internal static readonly int[] ByMethod = new int[Enum.GetValues(typeof(Method)).Length];
+        internal static int Extended { get => Mine.Extended; private set => Mine.Extended = value; }
+        internal static int Judged { get => Mine.Judged; private set => Mine.Judged = value; }
+        internal static int[] ByMethod => Mine.ByMethod;
 
         internal static bool On => Settings.Enabled && Config.Enabled && Config.IsAuthority;
-
-        public static void Reset()
-        {
-            extensions.Clear();
-            watches.Clear();
-            verdicts.Clear();
-            distrusted.Clear();
-            hazardNoted.Clear();
-            foamed.Clear();
-            told.Clear();
-            trials.Clear();
-            ResetOutside();
-            ResetBoard();
-            nextReview = 0.0;
-            TestBeamCap = 0f;
-            Extended = Judged = 0;
-            Array.Clear(ByMethod, 0, ByMethod.Length);
-        }
 
         /// <summary>The welding tool the bot's leak fixing uses (the precious ones only in a crisis, <see cref="Precious"/>).</summary>
         internal static RepairTool LeakTool(Character c) => Precious.FindLeakTool(c?.Inventory, WeldingTag, true)?.GetComponent<RepairTool>();
@@ -99,7 +80,7 @@ namespace CrewWorkPriorities
             Vanilla(tool.Range, tool.BarrelPos.X, (c?.AnimController as HumanoidAnimController)?.ArmLength ?? 0f);
 
         /// <summary>The test harness: the beam counts as no longer than this (0: off), so a ceiling it does reach can stand in for one it doesn't.</summary>
-        internal static float TestBeamCap;
+        internal static ref float TestBeamCap => ref Mine.TestBeamCap;
 
         internal static float BeamReach(RepairTool tool, Character c)
         {
@@ -222,7 +203,7 @@ namespace CrewWorkPriorities
             public double Seconds, Last;
         }
 
-        private static readonly Dictionary<Gap, Trial> trials = new Dictionary<Gap, Trial>();
+        private static Dictionary<Gap, Trial> trials => Mine.trials;
 
         /// <summary>The trial is over: that long under the beam and never smaller (by 0.01 of its opening). Checked by cwp:selftest.</summary>
         internal static bool TrialOver(double seconds) => seconds >= TrialSeconds;

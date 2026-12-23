@@ -149,7 +149,7 @@ namespace CrewWorkPriorities
         /// 2.22.5 (W3): the HazardMap query the hostile term is read in (bumped per appraisal's outside part), so a cached
         /// threat near several of its points counts once (Boarding.Water.Danger keys on it).
         /// </summary>
-        internal static int HostileQuery { get; private set; }
+        internal static int HostileQuery { get => Mine.HostileQuery; private set => Mine.HostileQuery = value; }
 
         /// <summary>The straight swim's terms (APPROX A30): the outside hard rules, pressure, drowning, the lanes and the hostile term along it.</summary>
         private static void Swim(ref Survival sum, Character bot, in BotFacts me, float e, Vector2 from, Vector2 to, Weights w, ref string block, bool stayWaived = false)

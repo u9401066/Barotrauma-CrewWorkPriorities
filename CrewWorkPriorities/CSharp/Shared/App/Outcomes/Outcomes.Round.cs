@@ -16,13 +16,13 @@ namespace CrewWorkPriorities
     internal static partial class Outcomes
     {
         /// <summary>The opening line was printed this round.</summary>
-        private static bool startSaid = true;
+        private static ref bool startSaid => ref Mine.startSaid;
         /// <summary>The closing report was printed this round.</summary>
-        private static bool endSaid = true;
+        private static ref bool endSaid => ref Mine.endSaid;
         /// <summary>Game seconds the round started.</summary>
-        private static double startedAt;
+        private static ref double startedAt => ref Mine.startedAt;
 
-        /// <summary>The round started (after every module's reset): the opening line (deferred to the first tick while nobody is spawned yet).</summary>
+        /// <summary>The round started (after Modules.NewRound): the opening line (deferred to the first tick while nobody is spawned yet).</summary>
         public static void RoundStarted()
         {
             // 2.22.2 (K1): mod safety and the round's ops counts, whatever the audit switch says (Outcomes.Safety.cs).

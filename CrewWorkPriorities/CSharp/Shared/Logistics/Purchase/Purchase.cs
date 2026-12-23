@@ -14,19 +14,22 @@ namespace CrewWorkPriorities
     /// asked once per docking; "!買" by a player who may spend the crew's money buys exactly that list through vanilla's
     /// store, "!不買" ends it for this docking. The question expires, and a list or price that changed is asked again.
     /// </summary>
-    internal static class Purchase
+    internal static partial class Purchase
     {
         /// <summary>The question stays open this long (s).</summary>
         private const double AskFor = 300.0;
         /// <summary>The household list's place of the open question.</summary>
         private const int HouseOrder = 510;
 
-        /// <summary>The module: its settings and round reset.</summary>
-        internal static Module Register() => new Module("代為採購")
+        /// <summary>The module: its settings and the household row.</summary>
+        internal static Module Register()
         {
-            Reset = Reset,
-            Sections = new[] { new SettingsSection("Purchase", Settings.Load) },
-        };
+            Household.Register("採購", HouseOrder, Row);
+            return new Module("代為採購")
+            {
+                Sections = new[] { new SettingsSection("Purchase", Settings.Load) },
+            };
+        }
 
         /// <summary>&lt;Purchase&gt;: whether to ask, the limits, and what is bought.</summary>
         internal static class Settings
@@ -54,16 +57,16 @@ namespace CrewWorkPriorities
         internal static bool On => Settings.Mode == "ask" && PurchaseList.On && Fixes.Requests.On && Config.IsAuthority;
 
         /// <summary>The question of this docking.</summary>
-        private static readonly PlayerQuestion question = new PlayerQuestion();
+        private static PlayerQuestion question => Mine.question;
         /// <summary>The lines asked about.</summary>
-        private static List<PurchaseLine> asked = new List<PurchaseLine>();
+        private static ref List<PurchaseLine> asked => ref Mine.asked;
         /// <summary>Who was sent the list asked about, and when: only they can say yes to it (by client; single player: by character).</summary>
-        private static readonly Dictionary<object, double> sent = new Dictionary<object, double>();
+        private static Dictionary<object, double> sent => Mine.sent;
         /// <summary>2.25.1: who of those who may spend said no to this question.</summary>
-        private static readonly HashSet<Character> refused = new HashSet<Character>();
+        private static HashSet<Character> refused => Mine.refused;
         /// <summary>Spent this docking; the players said no.</summary>
-        private static int spent;
-        private static bool declined;
+        private static ref int spent => ref Mine.spent;
+        private static ref bool declined => ref Mine.declined;
 
         /// <summary>
         /// The crew asks now (PurchaseList.Step, once per docking, in place of its advice line). False: the mode is off, or
@@ -251,19 +254,12 @@ namespace CrewWorkPriorities
             asked = new List<PurchaseLine>();
         }
 
-        /// <summary>Not docked at a store any more (or the round starts): the next docking asks afresh.</summary>
+        /// <summary>Not docked at a store any more : the next docking asks afresh.</summary>
         internal static void NewStay()
         {
             Close();
             spent = 0;
             declined = false;
-        }
-
-        /// <summary>Round start.</summary>
-        private static void Reset()
-        {
-            NewStay();
-            Household.Register("採購", HouseOrder, Row);
         }
     }
 }

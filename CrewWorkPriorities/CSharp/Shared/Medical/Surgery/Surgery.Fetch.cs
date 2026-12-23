@@ -20,9 +20,9 @@ namespace CrewWorkPriorities
     internal static partial class Surgery
     {
         /// <summary>Per operation: the items whose fetch was said already.</summary>
-        private static readonly Dictionary<Op, HashSet<Identifier>> fetchSaid = new Dictionary<Op, HashSet<Identifier>>();
+        private static Dictionary<Op, HashSet<Identifier>> fetchSaid => Mine.fetchSaid;
         /// <summary>What is missing before the first cut (reused by ToFetch).</summary>
-        private static readonly List<(Identifier Id, bool More)> fetchList = new List<(Identifier, bool)>();
+        private static List<(Identifier Id, bool More)> fetchList => Mine.fetchList;
         /// <summary>One identifier for SupplySource.Pick (reused).</summary>
         private static readonly List<Identifier> pickIds = new List<Identifier>(1);
         /// <summary>An abandoned fetch picks again this many times before the operation is off (per item: reset when the item changes or arrives).</summary>

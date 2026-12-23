@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
         private const double SameSolve = 1.5;
 
         /// <summary>A tether handed over for an operation: its task's key, its label and when (the line is said once someone holds it, or after <see cref="HandoffWait"/>).</summary>
-        private static readonly Dictionary<Character, (WorkKey Key, string Label, double At)> handoffs = new Dictionary<Character, (WorkKey, string, double)>();
+        private static Dictionary<Character, (WorkKey Key, string Label, double At)> handoffs => Mine.handoffs;
 
         /// <summary>
         /// Surgery's need: work in the patient's room, on the main sub, both hands (orders, wounds and tools stay the site's own

@@ -18,9 +18,9 @@ namespace CrewWorkPriorities
         /// <summary>Scratch: the live care plans (CarePlan.Of).</summary>
         private static readonly List<CarePlan.Plan> surgeryPlans = new List<CarePlan.Plan>();
         /// <summary>Scratch: one patient's items missing at the operation's last gate (Surgery.MissingFor).</summary>
-        private static readonly List<Identifier> surgeryMissing = new List<Identifier>();
+        private static List<Identifier> surgeryMissing => Mine.surgeryMissing;
         /// <summary>The (patient, item) pairs already said as handed to the crisis craft this round (the Detail line once each).</summary>
-        private static readonly HashSet<(Character, Identifier)> surgeryFed = new HashSet<(Character, Identifier)>();
+        private static HashSet<(Character, Identifier)> surgeryFed => Mine.surgeryFed;
 
         /// <summary>
         /// Adds to <paramref name="into"/> every (patient, item) where a Life patient's operation misses an item with a recipe at
@@ -56,11 +56,11 @@ namespace CrewWorkPriorities
         /// open, or two sutures where four are needed, counted as enough before, and nothing was made. The number never rises while
         /// the item is wanted, so what is made and locked away again isn't made without end.
         /// </summary>
-        private static readonly Dictionary<Identifier, (Character Patient, double At, int Need)> surgeryWanted = new Dictionary<Identifier, (Character, double, int)>();
+        private static Dictionary<Identifier, (Character Patient, double At, int Need)> surgeryWanted => Mine.surgeryWanted;
         /// <summary>A missed item stays wanted this long after the last gate that missed it (s): longer than the gate's own record, a batch and its walk fit in it.</summary>
         private const double SurgeryWantFor = 600.0;
         /// <summary>Scratch: how many more of each of <see cref="surgeryMissing"/> the operation takes.</summary>
-        private static readonly List<int> surgeryMore = new List<int>();
+        private static List<int> surgeryMore => Mine.surgeryMore;
         /// <summary>Scratch: the wanted items whose time is over.</summary>
         private static readonly List<Identifier> surgeryOver = new List<Identifier>();
 
@@ -125,15 +125,6 @@ namespace CrewWorkPriorities
             bool misses = p != null && Surgery.MissingFor(p, surgeryMissing) > 0 && surgeryMissing.Contains(remedy);
             surgeryMissing.Clear();
             return misses;
-        }
-
-        /// <summary>Round start: no pair said yet.</summary>
-        private static void ResetSurgeryCraft()
-        {
-            surgeryPlans.Clear();
-            surgeryMissing.Clear();
-            surgeryFed.Clear();
-            surgeryWanted.Clear();
         }
     }
 }

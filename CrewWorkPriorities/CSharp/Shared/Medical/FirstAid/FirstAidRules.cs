@@ -13,7 +13,6 @@ namespace CrewWorkPriorities
         {
             // 2.20.7: the resuscitation watch, the mission brief and their settings (Resuscitation).
             Tick = (m, c) => Resuscitation.Update(),
-            Reset = Resuscitation.Reset,
             Sections = new[] { Resuscitation.Section },
             Patches = p =>
             {

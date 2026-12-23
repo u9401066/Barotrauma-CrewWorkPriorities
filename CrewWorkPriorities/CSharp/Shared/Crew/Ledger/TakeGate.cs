@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     /// Residents' things (Home &amp; Harbor's content has no resident mark on any container: DescendantContainers.xml's tags
     /// are vanilla's): a dweller's inventory, a workstation, pen or planter and what is in it, and what lies in a pen.
     /// </summary>
-    internal static class TakeGate
+    internal static partial class TakeGate
     {
         /// <summary>A human player moved or put down the item within the seconds given (wired: Ownership.PlayerTouchedWithin).</summary>
         public static Func<Item, double, bool> PlayerMovedWithin = (item, seconds) => false;
@@ -48,14 +48,14 @@ namespace CrewWorkPriorities
         private const int ToldMax = 2048;
 
         /// <summary>What human players have selected (primary and secondary) at the last read.</summary>
-        private static readonly HashSet<Item> open = new HashSet<Item>();
+        private static HashSet<Item> open => Mine.open;
         /// <summary>Game seconds of the last read of <see cref="open"/>.</summary>
-        private static double openAt = double.NegativeInfinity;
+        private static ref double openAt => ref Mine.openAt;
         /// <summary>The refusals already journaled: item id and taker.</summary>
-        private static readonly HashSet<(ushort, string)> told = new HashSet<(ushort, string)>();
+        private static HashSet<(ushort, string)> told => Mine.told;
 
         /// <summary>Refusals this round (the self check's count).</summary>
-        public static int Refused { get; private set; }
+        public static int Refused { get => Mine.Refused; private set => Mine.Refused = value; }
 
         /// <summary>The gate is in force (2.22.9: always, playerfirst retired; kept as a property for its readers).</summary>
         public static bool On => true;
@@ -105,15 +105,6 @@ namespace CrewWorkPriorities
                 Journaled($"不拿 {item.Name}：{PlayerFirstRule.Words(verdict)}（{(bot != null ? bot.Name + "，" : "")}機制：{taker}）");
             }
             return false;
-        }
-
-        /// <summary>Round start: no refusals said, the players' selections read again.</summary>
-        public static void Reset()
-        {
-            told.Clear();
-            open.Clear();
-            openAt = double.NegativeInfinity;
-            Refused = 0;
         }
 
         /// <summary>The facts about the item (away from home only who holds it and who has it open).</summary>

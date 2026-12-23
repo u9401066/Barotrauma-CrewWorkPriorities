@@ -11,9 +11,9 @@ namespace CrewWorkPriorities
     {
         private const double ReachFor = 10.0;
         /// <summary>How many of the armed crew can open each cabinet, as of the last look.</summary>
-        private static readonly Dictionary<Item, (double Until, int Hands)> reachOf = new Dictionary<Item, (double, int)>();
+        private static Dictionary<Item, (double Until, int Hands)> reachOf => Mine.reachOf;
         /// <summary>The home places whose locked armory was named this round.</summary>
-        private static readonly HashSet<HomePlace> fewSaid = new HashSet<HomePlace>();
+        private static HashSet<HomePlace> fewSaid => Mine.fewSaid;
 
         /// <summary>
         /// How many bots with an &lt;Arm&gt; can open this cabinet, for a weapon or ammunition (between two cabinets of the same tier and
@@ -64,13 +64,6 @@ namespace CrewWorkPriorities
                 Lines.Get("storage.locked.few", "[cabinet]（[room]）只有我們 [n] 個人打得開，敵人來時其他人拿不到裡面的武器。把它解鎖，或指定一個沒上鎖的櫃子放武器。",
                     ("cabinet", most.Name), ("room", room), ("n", hands.ToString())),
                 $"cwpstoragefew{(int)place}", 600f, crew: true);
-        }
-
-        /// <summary>Round start.</summary>
-        private static void ResetReach()
-        {
-            reachOf.Clear();
-            fewSaid.Clear();
         }
     }
 }

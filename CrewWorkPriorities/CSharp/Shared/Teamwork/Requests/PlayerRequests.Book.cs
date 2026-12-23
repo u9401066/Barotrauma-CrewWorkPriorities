@@ -114,11 +114,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>This round's requests, oldest first.</summary>
-        private static readonly List<Request> book = new List<Request>();
+        private static List<Request> book => Mine.book;
         /// <summary>The loads not finished yet.</summary>
-        private static readonly List<Load> loads = new List<Load>();
+        private static List<Load> loads => Mine.loads;
         /// <summary>The last serial given this round.</summary>
-        private static int serial;
+        private static ref int serial => ref Mine.serial;
 
         /// <summary>The open requests (asked, not yet delivered or given up), for the backlog and the docked summary.</summary>
         public static int Open
@@ -196,14 +196,5 @@ namespace CrewWorkPriorities
         /// <summary>The player is still someone to bring things to: alive, connected, on our team.</summary>
         private static bool Here(Character player) =>
             Players.Present(player) && Sides.IsCrew(player);
-
-        /// <summary>Round start: an empty book.</summary>
-        private static void ResetBook()
-        {
-            book.Clear();
-            loads.Clear();
-            orderClients.Clear();
-            serial = 0;
-        }
     }
 }

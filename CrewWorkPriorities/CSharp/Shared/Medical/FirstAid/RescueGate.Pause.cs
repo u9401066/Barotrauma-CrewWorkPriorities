@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
         /// <summary>The sub-key of a patient's Treat key that holds the pause after giving up (never offered or leased).</summary>
         internal const int PauseSub = 1;
         /// <summary>When each pause in the failure memory began (rescuer, patient): the watch's exception reads it.</summary>
-        private static readonly Dictionary<(Character, Character), double> pauseSince = new Dictionary<(Character, Character), double>();
+        private static Dictionary<(Character, Character), double> pauseSince => Mine.pauseSince;
 
         /// <summary>The pause's length now (&lt;RescueGate wait&gt;), for the live check 醫藥 (h): no RescuePause hold is longer.</summary>
         internal static float PauseSeconds => Settings.Wait;

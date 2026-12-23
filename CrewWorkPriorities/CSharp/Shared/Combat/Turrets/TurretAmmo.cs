@@ -17,8 +17,7 @@ namespace CrewWorkPriorities
     internal static partial class TurretAmmo
     {
         // A dry gunner waits for the runner; a loader given up on is retried while ammo is aboard. 2.22.2 M3: that runs
-        // first inside Gunnery.TurretPolicyPrefix (one prefix on Turret.CrewAIOperate), no patch of its own.
-        internal static Module Register() => new Module("砲塔送彈");
+        // first inside Gunnery.TurretPolicyPrefix (one prefix on Turret.CrewAIOperate), no patch and no module of its own.
 
         /// <summary>A manned turret below this share of a full load (or with a spent loader) gets a runner.</summary>
         private const float LowShare = 0.5f;
@@ -64,22 +63,11 @@ namespace CrewWorkPriorities
             public int Slot = -1;
         }
 
-        private static readonly Dictionary<Item, State> states = new Dictionary<Item, State>();
-        private static readonly Dictionary<Character, double> retries = new Dictionary<Character, double>();
-        private static readonly Dictionary<Identifier, (int fresh, int any)> spareCache = new Dictionary<Identifier, (int fresh, int any)>();
-        private static readonly HashSet<Item> loaders = new HashSet<Item>();
-        private static readonly HashSet<string> notes = new HashSet<string>();
-
-        public static void Reset()
-        {
-            states.Clear();
-            ResetBoard();
-            retries.Clear();
-            spareCache.Clear();
-            loaders.Clear();
-            notes.Clear();
-            toldEmpty.Clear();
-        }
+        private static Dictionary<Item, State> states => Mine.states;
+        private static Dictionary<Character, double> retries => Mine.retries;
+        private static Dictionary<Identifier, (int fresh, int any)> spareCache => Mine.spareCache;
+        private static HashSet<Item> loaders => Mine.loaders;
+        private static HashSet<string> notes => Mine.notes;
 
         private static float RunPriority => Gunnery.Settings.CombatPriority - 0.1f;
 

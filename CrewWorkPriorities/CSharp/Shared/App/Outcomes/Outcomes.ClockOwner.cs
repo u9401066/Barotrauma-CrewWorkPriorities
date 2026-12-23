@@ -101,17 +101,6 @@ namespace CrewWorkPriorities
                 return looked;
             }
 
-            /// <summary>Round start: forgets the unheld times and the declarations found.</summary>
-            public override void Reset()
-            {
-                unheldSince.Clear();
-                seen.Clear();
-                saidWhy.Clear();
-                writes.Clear();
-                journal = null;
-                inputs = 0;
-            }
-
             /// <summary>A Life or Ship countdown of a kind only this monitor watches (the clock watch has the others).</summary>
             private static bool Watched(in Countdown c) =>
                 (c.Class == WorkClass.Life || c.Class == WorkClass.Ship) &&

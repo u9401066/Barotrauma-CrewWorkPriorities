@@ -30,16 +30,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The put-downs under way, per bot.</summary>
-        private static readonly Dictionary<Character, PutDown> putDowns = new Dictionary<Character, PutDown>();
+        private static Dictionary<Character, PutDown> putDowns => Mine.putDowns;
         /// <summary>Station items already named as sailing (one line each per round).</summary>
-        private static readonly HashSet<Item> sailSaid = new HashSet<Item>();
-
-        /// <summary>Round start.</summary>
-        private static void ResetLeaving()
-        {
-            putDowns.Clear();
-            sailSaid.Clear();
-        }
+        private static HashSet<Item> sailSaid => Mine.sailSaid;
 
         /// <summary>Once a second: on the recall, the station's things carried by our bots go down in the station.</summary>
         private static void StepLeaving(double now)

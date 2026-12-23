@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
         /// <summary>"Out of your arc" at most this often (s).</summary>
         private const double CantAgain = 60.0;
 
-        private static readonly Dictionary<Character, Scope> scopes = new Dictionary<Character, Scope>();
+        private static Dictionary<Character, Scope> scopes => Mine.scopes;
 
         /// <summary>Every player at a gun while battle stations are up.</summary>
         private static void SpotFor(double now)

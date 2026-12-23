@@ -33,13 +33,14 @@ namespace CrewWorkPriorities
         private static bool OnBoard => BoardJobs.On;
 
         /// <summary>The round's job (built once).</summary>
-        private static BoardJob roundJob;
+        private static ref BoardJob roundJob => ref Mine.roundJob;
         /// <summary>The live grant of the current round (null: none).</summary>
-        private static BoardLease roundLease;
+        private static ref BoardLease roundLease => ref Mine.roundLease;
         /// <summary>Per caregiver: since when its scanner has had no charge, and since when it has had a chore in its hands.</summary>
-        private static readonly Dictionary<Character, double> flatAt = new Dictionary<Character, double>(), choreAt = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> flatAt => Mine.flatAt;
+        private static Dictionary<Character, double> choreAt => Mine.choreAt;
         /// <summary>Per caregiver: how many are due for its round, read at most once a second.</summary>
-        private static readonly Dictionary<Character, (double At, int Count)> dueCount = new Dictionary<Character, (double, int)>();
+        private static Dictionary<Character, (double At, int Count)> dueCount => Mine.dueCount;
 
         /// <summary>The ship part of the busy test: null when calm (P7), else why not.</summary>
         private static string ShipUnrest() => Unrest != null ? Unrest() : ShipMode.Calm ? null : "船上不平靜";
@@ -189,15 +190,6 @@ namespace CrewWorkPriorities
         {
             Close(why);
             lastStart = double.NegativeInfinity;
-        }
-
-        /// <summary>Round start: the grant and the per-caregiver timers.</summary>
-        private static void ResetBoard()
-        {
-            roundLease = null;
-            flatAt.Clear();
-            choreAt.Clear();
-            dueCount.Clear();
         }
     }
 }

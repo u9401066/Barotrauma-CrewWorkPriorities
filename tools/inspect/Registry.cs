@@ -12,8 +12,8 @@ namespace CwpInspect
 {
     /// <summary>
     /// What the mod really registers, read from the source: every module in its order (App/ModuleList.cs), with its
-    /// per-bot hook, reset, settings sections and Harmony patches.
-    ///   registry &lt;src&gt; [order]               prints it; order: as four lists (hooks, resets, settings sections, patches),
+    /// per-bot hook, what it does at a round's start (Release, Reset, Begin), settings sections and Harmony patches.
+    ///   registry &lt;src&gt; [order]               prints it; order: as lists (hooks, the three steps, settings sections, patches),
     ///                                        each in its order, whichever module is which (to compare before and after a refactoring)
     ///   patches &lt;src&gt; patchlist.txt [update]  patchlist.txt (for checkpatch.ps1) must match it; update: writes it
     /// Both fail when a patch names a host class and a method of another class: that compiles, but the patch isn't
@@ -26,12 +26,17 @@ namespace CwpInspect
     {
         internal sealed class Entry
         {
-            public string Name, Tick = "-", Reset = "-";
+            public string Name, Tick = "-";
+            /// <summary>What it does when a round starts, by step.</summary>
+            public Dictionary<string, string> Round = new Dictionary<string, string>();
             /// <summary>The class whose Register() makes it.</summary>
             public string Owner;
             public List<string> Sections = new List<string>();
             public List<(string Line, string Priority)> Patches = new List<(string, string)>();
         }
+
+        /// <summary>The steps of a round's start, in the order Modules.NewRound runs them for every module.</summary>
+        internal static readonly string[] Steps = { "Release", "Reset", "Begin" };
 
         private static readonly List<string> problems = new List<string>();
 
@@ -41,14 +46,14 @@ namespace CwpInspect
             {
                 var all = Read(args[0]);
                 foreach (var e in all.Where(e => e.Tick != "-")) { Console.WriteLine("tick " + e.Tick); }
-                foreach (var e in all.Where(e => e.Reset != "-")) { Console.WriteLine("reset " + e.Reset); }
+                foreach (var step in Steps) { foreach (var e in all.Where(e => e.Round.ContainsKey(step))) { Console.WriteLine($"{step.ToLowerInvariant()} {e.Round[step]}"); } }
                 foreach (var section in all.SelectMany(e => e.Sections)) { Console.WriteLine("section " + section); }
                 foreach (var (line, priority) in all.SelectMany(e => e.Patches)) { Console.WriteLine($"patch {line}{(priority.Length > 0 ? " @" + priority : "")}"); }
                 return Report();
             }
             foreach (var e in Read(args[0]))
             {
-                Console.WriteLine($"MODULE {e.Name}\n  tick {e.Tick}\n  reset {e.Reset}\n  sections {string.Join(", ", e.Sections)}");
+                Console.WriteLine($"MODULE {e.Name}\n  tick {e.Tick}{string.Concat(Steps.Where(e.Round.ContainsKey).Select(s => $"\n  {s.ToLowerInvariant()} {e.Round[s]}"))}\n  sections {string.Join(", ", e.Sections)}");
                 foreach (var (line, priority) in e.Patches) { Console.WriteLine($"  patch {line}{(priority.Length > 0 ? " @" + priority : "")}"); }
             }
             return Report();
@@ -98,14 +103,14 @@ namespace CwpInspect
                 if (s == null)
                 {
                     int at = previous == null ? 0 : result.IndexOf(previous) + 1;
-                    s = new Entry { Name = c.Name, Owner = c.Owner, Tick = c.Tick, Reset = c.Reset, Sections = c.Sections };
+                    s = new Entry { Name = c.Name, Owner = c.Owner, Tick = c.Tick, Round = c.Round, Sections = c.Sections };
                     s.Patches.AddRange(c.Patches.Select(p => (ClientOnly + p.Line, p.Priority)));
                     result.Insert(at, s);
                 }
                 else
                 {
                     if (s.Tick == "-") { s.Tick = c.Tick; }
-                    if (s.Reset == "-") { s.Reset = c.Reset; }
+                    foreach (var step in c.Round) { s.Round.TryAdd(step.Key, step.Value); }
                     foreach (var section in c.Sections.Where(x => !s.Sections.Contains(x))) { s.Sections.Add(section); }
                     s.Patches = MergePatches(s.Patches, c.Patches);
                 }
@@ -170,7 +175,7 @@ namespace CwpInspect
             {
                 string name = part.Left.ToString();
                 if (name == "Tick") { entry.Tick = Full(part.Right); }
-                else if (name == "Reset") { entry.Reset = Full(part.Right); }
+                else if (Steps.Contains(name)) { entry.Round[name] = Full(part.Right); }
                 else if (name == "Sections")
                 {
                     entry.Sections.AddRange(part.Right.DescendantNodesAndSelf().OfType<ObjectCreationExpressionSyntax>().Where(o => o.Type.ToString() == "SettingsSection").Select(Full));

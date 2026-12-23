@@ -21,10 +21,7 @@ namespace CrewWorkPriorities
         private const float DoorReach = 120f;
 
         /// <summary>Loose station items not offered yet (the backlog's part).</summary>
-        private static int pendingTidy;
-
-        /// <summary>Round start.</summary>
-        private static void ResetTidy() => pendingTidy = 0;
+        private static ref int pendingTidy => ref Mine.pendingTidy;
 
         /// <summary>Every few seconds while docked: the station's loose items as Tidy jobs, a few at a time.</summary>
         private static void StepTidy(bool docked, double now)

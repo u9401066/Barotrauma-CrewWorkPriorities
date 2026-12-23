@@ -9,7 +9,7 @@ using System.Linq;
 namespace CwpCrews
 {
     /// <summary>
-    /// Whether what a reset puts into a field is exactly what the field had when the mod was loaded. Only what can be seen in the
+    /// Whether what a line of a round's start puts into a field is exactly what the field had when the mod was loaded. Only what can be seen in the
     /// source counts: the same constant, the type's default, a new object made the same way, a collection that was empty at first
     /// and is emptied. "No" also means "can't be seen".
     /// </summary>

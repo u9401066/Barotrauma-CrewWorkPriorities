@@ -19,10 +19,10 @@ namespace CrewWorkPriorities
         internal const float PostClockSeconds = 60f;
 
         /// <summary>The post stakes were on at the last publish (the journal line is written when this changes).</summary>
-        private static bool postStakesWere;
+        private static ref bool postStakesWere => ref Mine.postStakesWere;
 
         /// <summary>When the Gun offers last started carrying the post stakes (NaN: not now; the self check looks at offers published since).</summary>
-        internal static double PostStakesSince { get; private set; } = double.NaN;
+        internal static double PostStakesSince { get => Mine.PostStakesSince; private set => Mine.PostStakesSince = value; }
 
         /// <summary>
         /// Post stakes decide now: ship mode live and in Combat (2.22.9: poststakes is retired, always on). 2.25.2: also while it
@@ -54,13 +54,6 @@ namespace CrewWorkPriorities
             Journal.Note(Journal.Board, on
                 ? $"戰鬥：砲位和舵位改算全船層（每座砲 {w.PostShareGun:0.##}×船上人數、舵 {w.PostShareHelm:0.##}×船上人數，時鐘 {PostClockSeconds:0} 秒或敵人到達）"
                 : "戰鬥結束：砲位和舵位回到平常的份量");
-        }
-
-        /// <summary>Round start: the stakes start off.</summary>
-        private static void ResetStakes()
-        {
-            postStakesWere = false;
-            PostStakesSince = double.NaN;
         }
     }
 }

@@ -18,23 +18,16 @@ namespace CrewWorkPriorities
         /// <summary>A loading job's own limit (s).</summary>
         private const float RackLimit = 90f;
 
-        private static double nextRack;
-        private static Item rackWeapon, rackRounds;
-        private static BoardJob rackJob;
-        private static AIObjectiveLoadRack rackTrip;
-        private static readonly Dictionary<Item, double> rackFailed = new Dictionary<Item, double>();
+        private static ref double nextRack => ref Mine.nextRack;
+        private static ref Item rackWeapon => ref Mine.rackWeapon;
+        private static ref Item rackRounds => ref Mine.rackRounds;
+        private static ref BoardJob rackJob => ref Mine.rackJob;
+        private static ref AIObjectiveLoadRack rackTrip => ref Mine.rackTrip;
+        private static Dictionary<Item, double> rackFailed => Mine.rackFailed;
         /// <summary>Heavy weapons in the cabinets, those loaded, and those loaded by this job this round.</summary>
-        private static int racked, rackLoaded, rackDone;
-
-        private static void ResetRacks()
-        {
-            nextRack = 0;
-            rackWeapon = rackRounds = null;
-            rackJob = null;
-            rackTrip = null;
-            rackFailed.Clear();
-            racked = rackLoaded = rackDone = 0;
-        }
+        private static ref int racked => ref Mine.racked;
+        private static ref int rackLoaded => ref Mine.rackLoaded;
+        private static ref int rackDone => ref Mine.rackDone;
 
         private static string RackText() => $"重火力 {racked} 把（上膛 {rackLoaded}）";
 

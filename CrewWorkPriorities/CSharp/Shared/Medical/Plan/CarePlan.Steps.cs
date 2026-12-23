@@ -43,16 +43,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The facts by affliction id (this round).</summary>
-        private static readonly Dictionary<Identifier, Facts> facts = new Dictionary<Identifier, Facts>();
+        private static Dictionary<Identifier, Facts> facts => Mine.facts;
         /// <summary>NT_vanillaSkillCheck read once a round (-1 not yet, 0 off, 1 on).</summary>
-        private static int ntVanilla = -1;
-
-        /// <summary>Round start: the facts are read again.</summary>
-        private static void ResetFacts()
-        {
-            facts.Clear();
-            ntVanilla = -1;
-        }
+        private static ref int ntVanilla => ref Mine.ntVanilla;
 
         /// <summary>The plan from this second's Treat task: class, clock, stake, the slow facts, the steps and the next one.</summary>
         private static void Build(Plan plan, in WorkOffer offer, double now)

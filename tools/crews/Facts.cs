@@ -81,6 +81,7 @@ namespace CwpCrews
         /// <summary>A moved field asked for past its property ("var s = Mine; … s.next").</summary>
         private readonly Dictionary<ISymbol, Field> past = new Dictionary<ISymbol, Field>(SymbolEqualityComparer.Default);
         public readonly Dictionary<IPropertySymbol, int> PropertySites = new Dictionary<IPropertySymbol, int>(SymbolEqualityComparer.Default);
+        /// <summary>What runs when a round starts, and what sets back or forgets for it.</summary>
         public readonly HashSet<IMethodSymbol> Resets = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
         public readonly HashSet<IMethodSymbol> Loads = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
         public readonly HashSet<IMethodSymbol> Wires = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
@@ -143,7 +144,7 @@ namespace CwpCrews
             {
                 foreach (var method in type.GetMembers().OfType<IMethodSymbol>())
                 {
-                    // Resets that no Module names (the board's RoundReset delegates, a part's own): by their name.
+                    // What sets back though no Module names it (a part's own): by its name.
                     if (method.IsStatic && method.Parameters.Length == 0 && method.ReturnsVoid && (method.Name.StartsWith("Reset") || method.Name.StartsWith("NewRound") || method.Name == "RoundStarted")) { Resets.Add(method); }
                     if (method.Parameters.Any(p => p.Type.Name is "SectionReader")) { Loads.Add(method); }
                     // The settings' edit path writes them too.
@@ -256,7 +257,7 @@ namespace CwpCrews
                 if (type?.Name == "Module" && made.Initializer != null)
                 {
                     Modules.Add(made);
-                    foreach (var a in made.Initializer.Expressions.OfType<AssignmentExpressionSyntax>().Where(a => a.Left.ToString() == "Reset"))
+                    foreach (var a in made.Initializer.Expressions.OfType<AssignmentExpressionSyntax>().Where(a => a.Left.ToString() is "Release" or "Reset" or "Begin"))
                     {
                         if (a.Right is LambdaExpressionSyntax lambda)
                         {

@@ -13,12 +13,15 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class HomeLoop
     {
-        /// <summary>The module: its once-a-second step and its round reset (switches and numbers in &lt;HomeFixes&gt;).</summary>
-        internal static Module Register() => new Module("母港自主")
+        /// <summary>The module: its once-a-second step and the home jobs' part of the backlog (switches and numbers in &lt;HomeFixes&gt;).</summary>
+        internal static Module Register()
         {
-            Tick = Tick,
-            Reset = Reset,
-        };
+            HomeBacklog.Register("家裡的工作", () => HomeJobs.All.Count);
+            return new Module("母港自主")
+            {
+                Tick = Tick,
+            };
+        }
 
         /// <summary>The step runs this often (game seconds).</summary>
         private const double StepEvery = 1.0;
@@ -26,37 +29,37 @@ namespace CrewWorkPriorities
         private const double BusyHold = 5.0;
 
         /// <summary>When the next step is due.</summary>
-        private static double nextStep;
+        private static ref double nextStep => ref Mine.nextStep;
         /// <summary>When the stay began (NaN: not at home).</summary>
-        private static double dockedAt = double.NaN;
+        private static ref double dockedAt => ref Mine.dockedAt;
         /// <summary>When something last made the stay busy (NegativeInfinity: never this stay).</summary>
-        private static double busyAt = double.NegativeInfinity;
+        private static ref double busyAt => ref Mine.busyAt;
         /// <summary>What made it busy last (for the mode line).</summary>
-        private static string busyWhy = "";
+        private static ref string busyWhy => ref Mine.busyWhy;
 
         /// <summary>The loop's mode as of the last step (Away with &lt;HomeFixes loop&gt; off).</summary>
-        public static HomeMode Mode { get; private set; } = HomeMode.Away;
+        public static HomeMode Mode { get => Mine.Mode; private set => Mine.Mode = value; }
 
         /// <summary>
         /// The stay's own mode as of the last step, whatever &lt;HomeFixes loop&gt; says: the sub watch and the cleanup's idle
         /// rule follow the stay; the jobs and the rest follow <see cref="Mode"/>.
         /// </summary>
-        internal static HomeMode Stay { get; private set; } = HomeMode.Away;
+        internal static HomeMode Stay { get => Mine.Stay; private set => Mine.Stay = value; }
 
         /// <summary>The crew is resting: the backlog has been empty for &lt;HomeFixes restafter&gt; seconds (said once).</summary>
-        public static bool Resting { get; private set; }
+        public static bool Resting { get => Mine.Resting; private set => Mine.Resting = value; }
 
         /// <summary>The number of this round's stay at home (0: none yet; a new one each time the sub docks at home).</summary>
-        internal static int StayNumber { get; private set; }
+        internal static int StayNumber { get => Mine.StayNumber; private set => Mine.StayNumber = value; }
 
         /// <summary>Seconds docked at home now (0 when away).</summary>
         internal static double DockedFor(double now) => double.IsNaN(dockedAt) ? 0.0 : Math.Max(0.0, now - dockedAt);
 
         /// <summary>When the mode last changed (the live check's grace for a mode one step behind the home scope).</summary>
-        internal static double ModeAt { get; private set; } = double.NegativeInfinity;
+        internal static double ModeAt { get => Mine.ModeAt; private set => Mine.ModeAt = value; }
 
         /// <summary>When the last step ran (NegativeInfinity: none this round).</summary>
-        internal static double SteppedAt { get; private set; } = double.NegativeInfinity;
+        internal static double SteppedAt { get => Mine.SteppedAt; private set => Mine.SteppedAt = value; }
 
         /// <summary>The per-bot hook: the cleanup and idle samples for this bot, then the crew's step once a second.</summary>
         private static void Tick(AIObjectiveManager manager, Character bot)
@@ -149,24 +152,6 @@ namespace CrewWorkPriorities
             Journal.Note(Audit.Mechanism.HomePort, $"{HomeModes.Words(old)} → {HomeModes.Words(mode)}（{why}）", always: !spell);
             if (mode == HomeMode.Leaving) { HomeJobs.WithdrawWhere(j => j.Place == HomePlace.Station, "要出港了"); }
             else if (mode == HomeMode.Away) { HomeJobs.WithdrawWhere(j => j.Offer.Key.Kind == WorkKind.Restock, "離港了"); }
-        }
-
-        /// <summary>Round start: away, not resting, no jobs, no watch, no samples; the home jobs registered with the backlog.</summary>
-        private static void Reset()
-        {
-            Mode = Stay = HomeMode.Away;
-            Resting = false;
-            nextStep = 0;
-            dockedAt = double.NaN;
-            busyAt = double.NegativeInfinity;
-            busyWhy = "";
-            StayNumber = 0;
-            ModeAt = SteppedAt = double.NegativeInfinity;
-            HomeJobs.Reset();
-            SubWatch.Reset();
-            ResetRest();
-            ResetIdle();
-            HomeBacklog.Register("家裡的工作", () => HomeJobs.All.Count);
         }
     }
 }

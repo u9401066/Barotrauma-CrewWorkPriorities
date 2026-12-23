@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     internal static partial class Casualty
     {
         /// <summary>When each bot's SeekCare task was last published (game seconds): kept up once a second.</summary>
-        private static readonly Dictionary<Character, double> seekPublished = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> seekPublished => Mine.seekPublished;
 
         /// <summary>The SeekCare task's key.</summary>
         internal static WorkKey SeekKey(Character c) => new WorkKey(WorkKind.SeekCare, c?.ID ?? 0);
@@ -73,8 +73,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The wounded bot's seek objective (null: it isn't seeking care): the board SeekCare lease binds it (2.22.6 §3.3).</summary>
         internal static AIObjectiveSeekCare SeekOf(Character c) => c != null && states.TryGetValue(c, out var state) ? state.Seek : null;
-
-        /// <summary>Forgets the published tasks (round start).</summary>
-        private static void ResetBoard() => seekPublished.Clear();
     }
 }

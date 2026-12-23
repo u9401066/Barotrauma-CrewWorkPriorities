@@ -35,9 +35,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The tracked runs (built on first use: registers with MachineWatch once; its horizons are counted, not alarmed).</summary>
-        private static Tracked<BotState, BotEvent> machine;
+        private static ref Tracked<BotState, BotEvent> machine => ref Lasting.machine;
         /// <summary>Each tracked bot's last tick, by entity id.</summary>
-        private static readonly Dictionary<int, Seen> seen = new Dictionary<int, Seen>();
+        private static Dictionary<int, Seen> seen => Mine.seen;
 
         /// <summary>The tracked machine (the live check and the round line read it).</summary>
         internal static Tracked<BotState, BotEvent> Machine => machine ??= new Tracked<BotState, BotEvent>(BotMachine.Spec(), Journal.Roster)
@@ -120,23 +120,6 @@ namespace CrewWorkPriorities
             if (Machine.TimingOut) { return null; }
             var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
             return manager != null && Roster.Ordered(manager) ? $"船員 {bot.Name} → 有空，但玩家命令還在" : null;
-        }
-
-        /// <summary>The module: its round reset.</summary>
-        internal static Module Register() => new Module("船員狀態機")
-        {
-            Reset = Reset,
-        };
-
-        /// <summary>Round start: forgets the runs' extras and the counts (the runs themselves are forgotten by MachineWatch.ResetAll).</summary>
-        private static void Reset()
-        {
-            if (machine != null)
-            {
-                foreach (var key in seen.Keys) { machine.End(key); }
-            }
-            seen.Clear();
-            ResetCounts();
         }
     }
 }

@@ -18,7 +18,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("滅火器整備")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Extinguishers", Settings.Load) }
         };
 
@@ -61,24 +60,13 @@ namespace CrewWorkPriorities
             public BoardLease Lease;
         }
 
-        private static Job job;
-        private static readonly Dictionary<Item, double> skip = new Dictionary<Item, double>();
-        private static double nextUpdate, reportAt = double.PositiveInfinity;
-        private static bool wasBurning;
-        private static int filled, failed;
-
-        public static void Reset()
-        {
-            job = null;
-            skip.Clear();
-            ResetReturns();
-            ResetBoard();
-            ResetFetch();
-            nextUpdate = 0;
-            reportAt = double.PositiveInfinity;
-            wasBurning = false;
-            filled = failed = 0;
-        }
+        private static ref Job job => ref Mine.job;
+        private static Dictionary<Item, double> skip => Mine.skip;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double reportAt => ref Mine.reportAt;
+        private static ref bool wasBurning => ref Mine.wasBurning;
+        private static ref int filled => ref Mine.filled;
+        private static ref int failed => ref Mine.failed;
 
         private static IEnumerable<Item> Brackets() =>
             Item.ItemList.Where(i => !i.Removed && i.HasTag(Holder) && WorldState.IsCrewSub(i.Submarine) && i.GetComponent<ItemContainer>()?.Inventory != null);
@@ -259,16 +247,16 @@ namespace CrewWorkPriorities
         /// <summary>2.22.5 (K4): a fire room recovery asked about within this long still has its brackets first (R8).</summary>
         private const double FireAskKeep = 10.0;
         /// <summary>2.22.5 (K4): the brackets of our subs (refreshed every <see cref="BracketRefresh"/> s while recovery is on).</summary>
-        private static readonly List<Item> watched = new List<Item>();
+        private static List<Item> watched => Mine.watched;
         /// <summary>2.22.5 (K4): each bracket's last look.</summary>
-        private static readonly Dictionary<Item, BracketWatch> bracketWatch = new Dictionary<Item, BracketWatch>();
+        private static Dictionary<Item, BracketWatch> bracketWatch => Mine.bracketWatch;
         /// <summary>2.22.5 (K4): the fire rooms recovery asked about (<see cref="Returns"/>) and when.</summary>
-        private static readonly Dictionary<Hull, double> fireRooms = new Dictionary<Hull, double>();
+        private static Dictionary<Hull, double> fireRooms => Mine.fireRooms;
         /// <summary>2.22.5 (K4): when the bracket list is due again.</summary>
-        private static double watchedUntil;
+        private static ref double watchedUntil => ref Mine.watchedUntil;
 
-        /// <summary>2.22.5 (K4): forgets the brackets' looks and the fire rooms.</summary>
-        private static void ResetReturns()
+        /// <summary>2.22.5 (K4): the switch is off: the brackets' looks and the fire rooms are forgotten.</summary>
+        private static void ForgetReturns()
         {
             watched.Clear();
             bracketWatch.Clear();
@@ -284,7 +272,7 @@ namespace CrewWorkPriorities
         {
             if (!Fixes.IncidentRecovery.On)
             {
-                if (bracketWatch.Count > 0 || watched.Count > 0) { ResetReturns(); }
+                if (bracketWatch.Count > 0 || watched.Count > 0) { ForgetReturns(); }
                 return;
             }
             if (now >= watchedUntil)

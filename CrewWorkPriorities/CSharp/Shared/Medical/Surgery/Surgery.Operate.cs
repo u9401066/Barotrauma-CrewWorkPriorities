@@ -48,14 +48,17 @@ namespace CrewWorkPriorities
             public Character Hands => Closer ?? Surgeon;
         }
 
-        private static readonly Dictionary<Character, Op> ops = new Dictionary<Character, Op>();
+        private static Dictionary<Character, Op> ops => Mine.ops;
         /// <summary>No new operation for this patient before then (a refusal, a failure).</summary>
-        private static readonly Dictionary<Character, double> opCooldowns = new Dictionary<Character, double>();
-        private static readonly Dictionary<Character, string> opNotes = new Dictionary<Character, string>();
-        private static int opStarted, opDone, opAborted, opClosedUp;
-        private static double nextOperate;
+        private static Dictionary<Character, double> opCooldowns => Mine.opCooldowns;
+        private static Dictionary<Character, string> opNotes => Mine.opNotes;
+        private static ref int opStarted => ref Mine.opStarted;
+        private static ref int opDone => ref Mine.opDone;
+        private static ref int opAborted => ref Mine.opAborted;
+        private static ref int opClosedUp => ref Mine.opClosedUp;
+        private static ref double nextOperate => ref Mine.nextOperate;
         /// <summary>2.22.9 review (experience-3): the round's "surgery handed to vanilla" line was written (once per round).</summary>
-        private static bool offBoardSaid;
+        private static ref bool offBoardSaid => ref Mine.offBoardSaid;
         private static readonly Identifier Unconsciousness = "unconsciousness".ToIdentifier(), Analgesia = "analgesia".ToIdentifier(),
             SafeSurgery = "safesurgery".ToIdentifier(), Shock = "traumaticshock".ToIdentifier(), Overdose = "opiateoverdose".ToIdentifier(),
             CardiacArrest = "cardiacarrest".ToIdentifier();
@@ -64,27 +67,6 @@ namespace CrewWorkPriorities
         internal static float PrepPriority => Math.Min(Config.TopPriority + 0.85f, AIObjectiveManager.LowestOrderPriority - 0.05f);
         internal const float UrgentPriority = AIObjectiveManager.EmergencyObjectivePriority - 2f;
         internal const float OpenPriority = AIObjectiveManager.EmergencyObjectivePriority - 1f;
-
-        private static void ResetOps()
-        {
-            ops.Clear();
-            opCooldowns.Clear();
-            opNotes.Clear();
-            ResetPlayerNotes();
-            toldNoOp.Clear();
-            promises.Clear();
-            ResetStationCare();
-            handoffs.Clear();
-            bedPulls.Clear();
-            ResetWants();
-            ResetConsent();
-            ResetLeftCuts();
-            SurgeryJobs.Reset();
-            ResetSupply();
-            opStarted = opDone = opAborted = opClosedUp = 0;
-            nextOperate = 0;
-            offBoardSaid = false;
-        }
 
         /// <summary>Someone is being operated on (or left open) by our bots: nobody drags them, nobody else operates.</summary>
         internal static bool Operating(Character p) => p != null && ops.ContainsKey(p);

@@ -40,33 +40,23 @@ namespace CrewWorkPriorities
             Tamponade = "tamponade".ToIdentifier(), Pneumothorax = "pneumothorax".ToIdentifier(),
             TourniquetItem = "tourniquet".ToIdentifier(), NeedleItem = "needle".ToIdentifier();
 
-        private static double nextWatch;
+        private static ref double nextWatch => ref Mine.nextWatch;
         /// <summary>Since when each (patient, state) has been on or wearing off (NaN-free: removed when it ends).</summary>
-        private static readonly Dictionary<(Character, Identifier), double> since = new Dictionary<(Character, Identifier), double>();
+        private static Dictionary<(Character, Identifier), double> since => Mine.since;
         /// <summary>The (patient, state) episodes already reported (one line per episode).</summary>
-        private static readonly HashSet<(Character, Identifier)> said = new HashSet<(Character, Identifier)>();
+        private static HashSet<(Character, Identifier)> said => Mine.said;
         /// <summary>
         /// Each crew member in arrest now: since when, and whether (8) spoke for this arrest (recheck 2, r2c-5: per patient, so
         /// an overlapping arrest has its own grace and its own line). Dropped when the patient no longer needs CPR.
         /// </summary>
-        private static readonly Dictionary<Character, (double Since, bool Said)> arrests = new Dictionary<Character, (double, bool)>();
+        private static Dictionary<Character, (double Since, bool Said)> arrests => Mine.arrests;
         /// <summary>Scratch: patients whose arrest ended.</summary>
         private static readonly List<Character> arrestGone = new List<Character>();
         /// <summary>Patients a chest needle was in while their tamponade or pneumothorax was there (review medical-5).</summary>
-        private static readonly HashSet<Character> hadNeedle = new HashSet<Character>();
+        private static HashSet<Character> hadNeedle => Mine.hadNeedle;
 
         /// <summary>Worn-needle warnings this round (not violations).</summary>
-        internal static int Warnings { get; private set; }
-
-        private static void ResetWatch()
-        {
-            nextWatch = 0.0;
-            since.Clear();
-            said.Clear();
-            hadNeedle.Clear();
-            arrests.Clear();
-            Warnings = 0;
-        }
+        internal static int Warnings { get => Mine.Warnings; private set => Mine.Warnings = value; }
 
         /// <summary>From Efficacy's module tick (each managed bot's update): every <see cref="WatchStep"/> s, the checks over time.</summary>
         internal static void Tick()

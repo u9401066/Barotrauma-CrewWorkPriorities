@@ -52,9 +52,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The live jobs by key.</summary>
-        private static readonly Dictionary<WorkKey, StockJob> jobs = new Dictionary<WorkKey, StockJob>();
+        private static Dictionary<WorkKey, StockJob> jobs => Mine.jobs;
         /// <summary>Items and fabricators not offered again before a time (a job for them failed).</summary>
-        private static readonly Dictionary<Entity, double> skip = new Dictionary<Entity, double>();
+        private static Dictionary<Entity, double> skip => Mine.skip;
         /// <summary>After a failed job its item or machine waits this long.</summary>
         private const double SkipFor = 300.0;
 

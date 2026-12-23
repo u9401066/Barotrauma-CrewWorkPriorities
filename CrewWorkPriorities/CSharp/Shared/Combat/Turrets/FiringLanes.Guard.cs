@@ -34,28 +34,18 @@ namespace CrewWorkPriorities
         /// Each turret's last answer: when, who (null: nobody), how far along from the muzzle, how far off the axis (px) and the
         /// lane's axis point nearest them (2.22.8 K5, FIXPLAN-1218 8C-1/8C-3: the wall test and the held shot's line read it).
         /// </summary>
-        private static readonly Dictionary<Turret, Hold> holdCache = new Dictionary<Turret, Hold>();
-        private static readonly Dictionary<Character, double> told = new Dictionary<Character, double>();
-        private static readonly Dictionary<Item, double> holdNoted = new Dictionary<Item, double>();
+        private static Dictionary<Turret, Hold> holdCache => Mine.holdCache;
+        private static Dictionary<Character, double> told => Mine.told;
+        private static Dictionary<Item, double> holdNoted => Mine.holdNoted;
         /// <summary>2.22.6.1 H5: each turret's last held try (one press: tries within <see cref="PressGap"/> s of each other).</summary>
-        private static readonly Dictionary<Turret, double> lastHeld = new Dictionary<Turret, double>();
+        private static Dictionary<Turret, double> lastHeld => Mine.lastHeld;
         /// <summary>2.22.6.1 H5 (laneshoo): when each bot was last told to get out of a lane.</summary>
-        private static readonly Dictionary<Character, double> shooed = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> shooed => Mine.shooed;
         /// <summary>Held trigger presses this round (2.22.6 counted every frame of a held trigger).</summary>
-        private static int heldPlayer, heldBot;
+        private static ref int heldPlayer => ref Mine.heldPlayer;
+        private static ref int heldBot => ref Mine.heldBot;
         /// <summary>Held tries further apart than this (s) are two presses (TryLaunch is asked every frame while held).</summary>
         private const double PressGap = 0.5;
-
-        private static void ResetGuard()
-        {
-            holdCache.Clear();
-            told.Clear();
-            holdNoted.Clear();
-            lastHeld.Clear();
-            shooed.Clear();
-            gateCache.Clear();
-            heldPlayer = heldBot = 0;
-        }
 
         /// <summary>2.22.6.1 H5 (laneshoo): a shot of this turret was held within <see cref="FireMemory"/> s (its lane stays in use).</summary>
         private static bool HeldLately(Turret gun) =>

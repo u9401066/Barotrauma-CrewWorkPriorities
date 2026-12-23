@@ -16,16 +16,9 @@ namespace CrewWorkPriorities
         /// <summary>The console line of the shadow at most this often (s).</summary>
         private const double ShadowLineGap = 60.0;
         /// <summary>Reactors whose warden the 2.21.2 rule would be yielding right now (a stretch is counted once, when it starts).</summary>
-        private static readonly HashSet<Item> shadowYielding = new HashSet<Item>();
+        private static HashSet<Item> shadowYielding => Mine.shadowYielding;
         /// <summary>When the shadow's console line may be written next (Cadence.Due; −∞: at once).</summary>
-        private static double shadowNext = double.NegativeInfinity;
-
-        /// <summary>Round start: no stretch open, the line may be said at once.</summary>
-        private static void ResetShadow()
-        {
-            shadowYielding.Clear();
-            shadowNext = double.NegativeInfinity;
-        }
+        private static ref double shadowNext => ref Mine.shadowNext;
 
         /// <summary>
         /// After the warden's assessment of <paramref name="watch"/>: with a warden minding it or wanted (<paramref name="minded"/>)

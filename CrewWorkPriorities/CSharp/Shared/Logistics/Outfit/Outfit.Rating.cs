@@ -118,23 +118,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The tables measured this round, per prefab.</summary>
-        private static readonly Dictionary<Identifier, ArmourTable> tables = new Dictionary<Identifier, ArmourTable>();
-        /// <summary>The round the rating caches belong to (<see cref="WorldState.RoundStart"/>).</summary>
-        private static double ratingRound = double.NaN;
-
-        /// <summary>
-        /// 2.21.3: the rating caches (tables, combat measures, prefab effects, the fighters' picks, logged notes) start over
-        /// each round without a Reset hook of their own: the content may have changed (a mod update without a restart).
-        /// </summary>
-        private static void RatingRound()
-        {
-            if (ratingRound == WorldState.RoundStart) { return; }
-            ratingRound = WorldState.RoundStart;
-            tables.Clear();
-            types.Clear();
-            ResetThreats();
-            ResetDurability();
-        }
+        private static Dictionary<Identifier, ArmourTable> tables => Mine.tables;
 
         /// <summary>The armour table of a prefab (cached per round): every affliction of <see cref="ThreatMix.AllIds"/> and any asked later.</summary>
         internal static ArmourTable ModifiersOf(ItemPrefab prefab) => ModifiersOf(prefab, null);
@@ -146,7 +130,6 @@ namespace CrewWorkPriorities
         /// </summary>
         private static ArmourTable ModifiersOf(ItemPrefab prefab, Wearable instance)
         {
-            RatingRound();
             if (prefab == null) { return new ArmourTable(); }
             if (tables.TryGetValue(prefab.Identifier, out var table)) { return table; }
             table = new ArmourTable();
@@ -194,7 +177,7 @@ namespace CrewWorkPriorities
             prefab?.ConfigElement?.Elements().FirstOrDefault(e => e.Name.LocalName.Equals("Wearable", StringComparison.OrdinalIgnoreCase));
 
         /// <summary>Affliction types by identifier, as the everyday threats look them up (the affliction's type, else the identifier).</summary>
-        private static readonly Dictionary<Identifier, Identifier> types = new Dictionary<Identifier, Identifier>();
+        private static Dictionary<Identifier, Identifier> types => Mine.types;
 
         /// <summary>
         /// The product of the matching modifiers on one affliction, each weighted by its sector (2.21.1's arithmetic). Known

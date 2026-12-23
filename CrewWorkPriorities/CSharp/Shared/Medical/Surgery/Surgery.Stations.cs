@@ -42,9 +42,9 @@ namespace CrewWorkPriorities
             public string Source = "";
         }
 
-        private static readonly Dictionary<ItemPrefab, Kind> kinds = new Dictionary<ItemPrefab, Kind>();
-        private static readonly List<Station> stations = new List<Station>();
-        private static readonly HashSet<Item> suspectSaid = new HashSet<Item>();
+        private static Dictionary<ItemPrefab, Kind> kinds => Mine.kinds;
+        private static List<Station> stations => Mine.stations;
+        private static HashSet<Item> suspectSaid => Mine.suspectSaid;
         /// <summary>Most patients parked by one station (the K-01 bed's circle is about 3.8 m wide).</summary>
         private const int Capacity = 2;
         /// <summary>A path node this far from the centre (share of the range) still counts as the bed's spot.</summary>

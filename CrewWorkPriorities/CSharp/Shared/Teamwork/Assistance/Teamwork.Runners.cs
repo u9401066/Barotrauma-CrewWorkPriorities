@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     internal static partial class Teamwork
     {
         /// <summary>The runner's leases, read without allocating (reused).</summary>
-        private static readonly List<BoardLease> runnerLeases = new List<BoardLease>();
+        private static List<BoardLease> runnerLeases => Mine.runnerLeases;
 
         /// <summary>
         /// APPROX A-10.13 (A2's WorkTreat, 30 s): what a caregiver's errand costs a patient who needs a medic now: the treatment it

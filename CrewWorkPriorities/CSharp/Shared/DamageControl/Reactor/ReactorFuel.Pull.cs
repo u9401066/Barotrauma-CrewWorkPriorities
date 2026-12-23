@@ -19,16 +19,7 @@ namespace CrewWorkPriorities
         /// <summary>The wait at the reactor never runs closer to the rod's end than this (s): the swap is one frame once there.</summary>
         internal const float HoldSafety = 8f;
 
-        private static readonly Dictionary<ItemPrefab, float> recycleMax = new Dictionary<ItemPrefab, float>();
-
-        /// <summary>
-        /// Round start (2.21.1, E-06, &lt;StationFixes contentcache&gt;): the rods' recycle lines are read again from the loaded
-        /// content (a mod changed in the main menu without a restart is seen; 2.22.9: contentcache retired, always on).
-        /// </summary>
-        private static void ResetContent()
-        {
-            recycleMax.Clear();
-        }
+        private static Dictionary<ItemPrefab, float> recycleMax => Mine.recycleMax;
 
         /// <summary>
         /// The highest condition (%) a recycle recipe takes this rod at: a recipe (any prefab's, any mod's) that requires this

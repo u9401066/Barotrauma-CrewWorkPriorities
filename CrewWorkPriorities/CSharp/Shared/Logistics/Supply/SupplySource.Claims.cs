@@ -18,9 +18,9 @@ namespace CrewWorkPriorities
         private const double SelfCheckEvery = 300.0;
 
         /// <summary>The live claims: the copy, the errand's key, since when.</summary>
-        private static readonly Dictionary<Item, (WorkKey By, double At)> claims = new Dictionary<Item, (WorkKey, double)>();
+        private static Dictionary<Item, (WorkKey By, double At)> claims => Mine.claims;
         /// <summary>When the self-check last spoke about a copy.</summary>
-        private static readonly Dictionary<Item, double> checkSaid = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> checkSaid => Mine.checkSaid;
 
         /// <summary>Claims <paramref name="item"/> for <paramref name="by"/> so two errands don't run for the same copy; false when another holds it.</summary>
         internal static bool Claim(Item item, WorkKey by)
@@ -54,13 +54,6 @@ namespace CrewWorkPriorities
 
         /// <summary>Another errand than <paramref name="key"/> holds the item.</summary>
         private static bool ClaimedByOther(Item item, WorkKey key) => claims.Count > 0 && Claimed(item, out var by) && !by.Equals(key);
-
-        /// <summary>Round start: no claims, nothing said.</summary>
-        private static void ResetClaims()
-        {
-            claims.Clear();
-            checkSaid.Clear();
-        }
 
         /// <summary>
         /// Watches a fetch of a judged copy (a get-item or a hand-over): when it is abandoned while the copy is still there and free,

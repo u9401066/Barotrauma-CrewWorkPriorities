@@ -19,13 +19,13 @@ namespace CrewWorkPriorities
         /// <summary>Seconds on offer without a grant before it is said (the old fallback's 15 s; nothing is picked any more).</summary>
         private const double NoGrantAfter = 15.0;
         /// <summary>This stretch on offer was said (Publish, Unpublish and a grant clear it).</summary>
-        private static bool noneSaid;
+        private static ref bool noneSaid => ref Mine.noneSaid;
         /// <summary>The reasons' tally, reused (the no-grant line only).</summary>
         private static readonly Dictionary<string, int> noneWhy = new Dictionary<string, int>();
         /// <summary>2.22.10 (§3.7): the dead letter's typed reason behind the last <see cref="NoGrantReason"/> (None: a tally).</summary>
-        private static WhyId noGrantWhy;
+        private static ref WhyId noGrantWhy => ref Mine.noGrantWhy;
         /// <summary>Stretches said this round (the helm's part of 交給原版; read by the round line through <see cref="NoGrantSummary"/>).</summary>
-        internal static int NoGrants { get; private set; }
+        internal static int NoGrants { get => Mine.NoGrants; private set => Mine.NoGrants = value; }
 
         /// <summary>
         /// Once a second while the helm is on offer, the Helm kind on and nobody seated: past <see cref="NoGrantAfter"/> the
@@ -110,12 +110,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The round's words: "駕駛沒派到人 n 次（交給原版）" ("" with none).</summary>
         internal static string NoGrantSummary() => NoGrants == 0 ? "" : $"駕駛沒派到人 {NoGrants} 次（交給原版）";
-
-        /// <summary>Round start: the count (the stretch flag is cleared by ResetBoard).</summary>
-        private static void ResetNoGrant()
-        {
-            NoGrants = 0;
-            noneWhy.Clear();
-        }
     }
 }

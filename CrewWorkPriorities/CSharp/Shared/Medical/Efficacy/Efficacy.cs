@@ -23,17 +23,13 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("無效治療")
         {
-            // 2.22.8 (8M-1, 8M-2): the dose log's watch and round reset ride on this module (DoseLog.cs).
+            // 2.22.8 (8M-1, 8M-2): the dose log's watch rides on this module (DoseLog.cs).
             Tick = (m, c) =>
             {
                 Update();
                 DoseLog.Tick();
             },
-            Reset = () =>
-            {
-                Reset();
-                DoseLog.Reset();
-            },
+            Reset = Reset,
             // Before Neurotrauma's own prefix (Normal), which runs the item's code: the strengths read here are from before
             // it. Before NeurotraumaCare's too, which moves a treatment with no limb to the torso: the limb as vanilla gave it
             // tells which affliction it was for. 2.22.6 K2 (SPEC-2.22.6 §3.9): TreatmentPrefix is called first from the merged
@@ -71,16 +67,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Dev harness only: nothing is learnt (the scenarios set afflictions by hand).</summary>
-        internal static bool TestOff;
+        internal static ref bool TestOff => ref Mine.TestOff;
 
-        private static readonly List<Dose> doses = new List<Dose>();
-        private static readonly Dictionary<(Identifier Item, Identifier Affliction), Pair> pairs = new Dictionary<(Identifier, Identifier), Pair>();
-        private static readonly HashSet<(Identifier Item, Identifier Affliction)> useless = new HashSet<(Identifier, Identifier)>();
+        private static List<Dose> doses => Mine.doses;
+        private static Dictionary<(Identifier Item, Identifier Affliction), Pair> pairs => Mine.pairs;
+        private static HashSet<(Identifier Item, Identifier Affliction)> useless => Mine.useless;
         /// <summary>Per patient, affliction and limb health: the last application, and the natural course it was judged against.</summary>
-        private static readonly Dictionary<(Character, Identifier, int), (double At, float Rate)> lastGiven = new Dictionary<(Character, Identifier, int), (double, float)>();
+        private static Dictionary<(Character, Identifier, int), (double At, float Rate)> lastGiven => Mine.lastGiven;
         private static readonly Dictionary<Identifier, float> durations = new Dictionary<Identifier, float>();
-        private static double nextUpdate;
-        private static int worked, failed, unknown;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int worked => ref Mine.worked;
+        private static ref int failed => ref Mine.failed;
+        private static ref int unknown => ref Mine.unknown;
 
         /// <summary>Learning is on (the setting, the medical knowledge in use, where bots are simulated).</summary>
         internal static bool On => MedicalKnowledge.Settings.Learn && !TestOff && MedicalKnowledge.Settings.Use && Config.Enabled && Config.IsAuthority;
@@ -91,16 +89,10 @@ namespace CrewWorkPriorities
         /// <summary>This item was learnt not to help with this affliction this round.</summary>
         internal static bool Useless(Identifier item, Identifier affliction) => useless.Count > 0 && useless.Contains((item, affliction));
 
-        public static void Reset()
+        /// <summary>A round starts: what the items and afflictions do is read again from this round's prefabs (what was learnt goes with the crew's state).</summary>
+        private static void Reset()
         {
-            doses.Clear();
-            pairs.Clear();
-            useless.Clear();
-            lastGiven.Clear();
             durations.Clear();
-            nextUpdate = 0.0;
-            worked = failed = unknown = 0;
-            TestOff = false;
             ResetOrigins();
             ResetFeeders();
         }

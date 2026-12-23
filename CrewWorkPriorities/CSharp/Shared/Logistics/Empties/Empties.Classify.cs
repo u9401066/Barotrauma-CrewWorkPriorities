@@ -27,9 +27,8 @@ namespace CrewWorkPriorities
         private static readonly Identifier RefuelableTag = "refuelableitem".ToIdentifier();
 
         /// <summary>Per spent prefab, the recycle recipe that takes it and the requirement it fills (null: none).</summary>
-        private static readonly Dictionary<ItemPrefab, (FabricationRecipe Recipe, FabricationRecipe.RequiredItem Spent)?> recycleOf =
-            new Dictionary<ItemPrefab, (FabricationRecipe, FabricationRecipe.RequiredItem)?>();
-        private static Dictionary<ItemPrefab, List<(FabricationRecipe, FabricationRecipe.RequiredItem)>> recycleIndex;
+        private static Dictionary<ItemPrefab, (FabricationRecipe Recipe, FabricationRecipe.RequiredItem Spent)?> recycleOf => Mine.recycleOf;
+        private static ref Dictionary<ItemPrefab, List<(FabricationRecipe, FabricationRecipe.RequiredItem)>> recycleIndex => ref Mine.recycleIndex;
 
         /// <summary>A requirement that takes a used-up item as it is (usecondition="false", maxcondition ≤ 10 %).</summary>
         internal static bool IsRecycleRequirement(FabricationRecipe.RequiredItem r) => r != null && !r.UseCondition && r.MaxCondition <= RecycleLine + 0.0001f;

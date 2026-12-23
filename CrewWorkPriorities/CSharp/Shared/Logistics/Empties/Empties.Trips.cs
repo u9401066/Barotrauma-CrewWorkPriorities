@@ -39,21 +39,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The jobs whose <see cref="BoardJob.State"/> is a trip under way (at most one per bot).</summary>
-        private static readonly List<EmptyJob> tripJobs = new List<EmptyJob>();
-        private static Trip routineTrip;
+        private static List<EmptyJob> tripJobs => Mine.tripJobs;
+        private static ref Trip routineTrip => ref Mine.routineTrip;
         /// <summary>2.21.0 g4 (S7): a scrap start refused at the machine, and why (read by <see cref="Judge"/>).</summary>
-        private static readonly Dictionary<Item, string> scrapRefused = new Dictionary<Item, string>();
+        private static Dictionary<Item, string> scrapRefused => Mine.scrapRefused;
         /// <summary>2.21.0 g4: an item whose scrap was refused at the machine isn't sent there again for a while, and why.</summary>
-        private static readonly Dictionary<Item, (double Until, string Why)> scrapHeld = new Dictionary<Item, (double, string)>();
-
-        /// <summary>Round start: no trip, no scrap refusal or hold.</summary>
-        private static void ResetTrips()
-        {
-            tripJobs.Clear();
-            routineTrip = null;
-            scrapRefused.Clear();
-            scrapHeld.Clear();
-        }
+        private static Dictionary<Item, (double Until, string Why)> scrapHeld => Mine.scrapHeld;
 
         /// <summary>
         /// A free hand at home for something at <paramref name="near"/>: a managed bot, available, idle or on something

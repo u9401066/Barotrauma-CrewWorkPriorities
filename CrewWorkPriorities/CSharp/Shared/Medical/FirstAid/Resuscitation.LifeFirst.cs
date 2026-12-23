@@ -193,10 +193,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The last LifeFirst cut per (patient, rescuer): when, and the saver it kept (review medical-2).</summary>
-        private static readonly Dictionary<(Character, Character), (double At, Identifier Saver)> lifeCuts = new Dictionary<(Character, Character), (double, Identifier)>();
+        private static Dictionary<(Character, Character), (double At, Identifier Saver)> lifeCuts => Mine.lifeCuts;
 
         /// <summary>Whether a rescuer could have a life-saver for a patient (kept a second: the step engine asks per step).</summary>
-        private static readonly Dictionary<(Character, Character), (double At, bool Can)> saverSeen = new Dictionary<(Character, Character), (double, bool)>();
+        private static Dictionary<(Character, Character), (double At, bool Can)> saverSeen => Mine.saverSeen;
 
         private static readonly Identifier BleedingId = "bleeding".ToIdentifier();
 
@@ -207,10 +207,10 @@ namespace CrewWorkPriorities
         internal static bool LifeCase(Character p) =>
             p != null && (InArrest(p) || (Fixes.CareLifeFirst.On && (Triage.VitalsOf(p).Acute || (p.Vitality <= 0f && p.IsIncapacitated))));
 
-        private static readonly Dictionary<Character, double> lifeNoted = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> lifeNoted => Mine.lifeNoted;
 
         /// <summary>Above 0 while the board's probes look up what a bot could give (RescueGate.Allows): its list is cut alike, but nothing is said.</summary>
-        internal static int Probing;
+        internal static ref int Probing => ref Mine.Probing;
 
         private static void NoteLifeFirst(Character patient, Character user, List<Identifier> life)
         {

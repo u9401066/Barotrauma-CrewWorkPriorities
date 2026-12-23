@@ -24,34 +24,23 @@ namespace CrewWorkPriorities
         private const float LeadSwitch = 1.3f, ChargeTime = 5f;
 
         /// <summary>The lead threat this update (null: nothing known out there).</summary>
-        private static Character lead;
+        private static ref Character lead => ref Mine.lead;
         /// <summary>Its velocity relative to the sub (px/s) and seconds until it reaches the hull.</summary>
-        private static Vector2 leadVelocity;
-        private static float leadArrival;
+        private static ref Vector2 leadVelocity => ref Mine.leadVelocity;
+        private static ref float leadArrival => ref Mine.leadArrival;
         /// <summary>Where the crew knows the lead threat is this update (its position, or where it was last seen, 6b).</summary>
-        private static Vector2 leadPos;
-        private static bool leadBig;
+        private static ref Vector2 leadPos => ref Mine.leadPos;
+        private static ref bool leadBig => ref Mine.leadBig;
         /// <summary>When a lead threat was last seen fresh (within the contact memory; a tracked one out of sight doesn't count).</summary>
-        private static double lastLead = double.NegativeInfinity;
+        private static ref double lastLead => ref Mine.lastLead;
         /// <summary>
         /// The lead threat was seen within the contact memory (15 s; always with awareness off). A tracked lead out of sight
         /// (6b) only says where to look: it raises no alarm, pulls no second gunner and keeps no watch at battle value.
         /// </summary>
-        private static bool leadFresh;
+        private static ref bool leadFresh => ref Mine.leadFresh;
 
         /// <summary>A lead threat seen fresh this update (<see cref="leadFresh"/>): what alarms, drafts and the battle watch go by.</summary>
         private static bool FreshLead => lead != null && leadFresh;
-
-        private static void ResetLead()
-        {
-            lead = null;
-            leadFresh = false;
-            leadVelocity = Vector2.Zero;
-            leadArrival = 0f;
-            leadPos = Vector2.Zero;
-            leadBig = false;
-            lastLead = double.NegativeInfinity;
-        }
 
         /// <summary>How much a hostile counts: combat strength / 100 (0.5..20) times its turret priority (at most 3).</summary>
         private static float Weight(Character enemy)

@@ -16,10 +16,7 @@ namespace CrewWorkPriorities
         private const double ShotMemory = 5.0;
 
         /// <summary>Recent shots: who, at whom, when, from where, and the crewmate wrapped up with the target then.</summary>
-        private static readonly List<(Character Shooter, Character Enemy, double At, Vector2 From, Character Tangled)> shots = new List<(Character, Character, double, Vector2, Character)>();
-
-        /// <summary>Forgets the shots (round start).</summary>
-        private static void ResetShots() => shots.Clear();
+        private static List<(Character Shooter, Character Enemy, double At, Vector2 From, Character Tangled)> shots => Mine.shots;
 
         /// <summary>
         /// A round left for <paramref name="enemy"/> (RangedUsePrefix, once per round: the checked frame or the held key): the

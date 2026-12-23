@@ -18,21 +18,12 @@ namespace CrewWorkPriorities
         private const double CountTime = 1.0;
         private const float KeptSayEvery = 600f;
 
-        private static Dictionary<Identifier, int> counted = new Dictionary<Identifier, int>();
+        private static ref Dictionary<Identifier, int> counted => ref Mine.counted;
         /// <summary>The medicines asked about since the last count (the next count covers them).</summary>
-        private static readonly HashSet<Identifier> asked = new HashSet<Identifier>();
-        private static double countedAt = double.NegativeInfinity;
-        private static readonly HashSet<(Character, Identifier)> keptFor = new HashSet<(Character, Identifier)>();
-        private static int keptTimes;
-
-        private static void ResetReserve()
-        {
-            counted.Clear();
-            asked.Clear();
-            countedAt = double.NegativeInfinity;
-            keptFor.Clear();
-            keptTimes = 0;
-        }
+        private static HashSet<Identifier> asked => Mine.asked;
+        private static ref double countedAt => ref Mine.countedAt;
+        private static HashSet<(Character, Identifier)> keptFor => Mine.keptFor;
+        private static ref int keptTimes => ref Mine.keptTimes;
 
         /// <summary>How many are aboard (MedicalKnowledge.CountAboard), at most a second old.</summary>
         private static int Aboard(Identifier item)

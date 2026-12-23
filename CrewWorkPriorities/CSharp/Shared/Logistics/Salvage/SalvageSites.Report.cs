@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     internal static partial class SalvageSites
     {
         /// <summary>Sites whose budget ran out this round (the round line's 預算用完).</summary>
-        private static int budgetsOut;
+        private static ref int budgetsOut => ref Mine.budgetsOut;
 
         /// <summary>
         /// Why a live salvage run on <paramref name="sub"/> must stop now (the job's Abort; null: it may go on): the switch, a
@@ -179,8 +179,5 @@ namespace CrewWorkPriorities
             }
             WreckSalvage.CheckSitesVisited(check);
         }
-
-        /// <summary>Round start: the round line's count (the sites are forgotten by Reset).</summary>
-        private static void ResetReport() => budgetsOut = 0;
     }
 }

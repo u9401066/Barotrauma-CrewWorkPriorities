@@ -7,9 +7,12 @@ namespace CrewWorkPriorities
     internal static partial class WorldState
     {
         // order -> covered for every option / order -> covered for at least one option / "order:option"
-        private static readonly HashSet<Identifier> coveredAll = new HashSet<Identifier>();
-        private static readonly HashSet<Identifier> coveredSome = new HashSet<Identifier>();
-        private static readonly HashSet<string> coveredKeys = new HashSet<string>();
+        private static HashSet<Identifier> coveredAll => Mine.coveredAll;
+        private static HashSet<Identifier> coveredSome => Mine.coveredSome;
+        private static HashSet<string> coveredKeys => Mine.coveredKeys;
+
+        /// <summary>The crew was looked at this round: every look notes since when the sub is undocked.</summary>
+        private static bool Looked => !double.IsNaN(undockedSince);
 
         private static void Cover(Identifier order, Identifier option)
         {
@@ -23,16 +26,25 @@ namespace CrewWorkPriorities
         private static readonly Identifier RepairMechanical = "repairmechanical".ToIdentifier();
         private static readonly Identifier RepairElectrical = "repairelectrical".ToIdentifier();
 
+        /// <summary>
+        /// Some available bot has this work. Before the round's first look nobody is known to be missing, so no gap is filled: the extra
+        /// objectives would stay with the bots that re-rank in that eighth of a second, for the whole round and with nothing to do.
+        /// </summary>
         public static bool IsCovered(TaskEntry entry)
         {
+            if (!Looked) { return true; }
             if (coveredAll.Contains(entry.Order)) { return true; }
             // A mechanic plus an engineer together cover "repair everything".
             if (entry.Order == RepairSystems && coveredAll.Contains(RepairMechanical) && coveredAll.Contains(RepairElectrical)) { return true; }
             return entry.Option.IsEmpty ? coveredSome.Contains(entry.Order) : coveredKeys.Contains($"{entry.Order}:{entry.Option}");
         }
 
-        /// <summary>Some available bot is assigned this order (profile, job or player order), whatever the option.</summary>
-        public static bool Covers(Identifier order) => coveredSome.Contains(order);
+        /// <summary>
+        /// Some available bot is assigned this order (profile, job or player order), whatever the option. Before the round's first look
+        /// yes, as in <see cref="IsCovered"/>: a mechanic told that there is no electrician would take the electrical work, and keep the
+        /// device he began (TaskSpawner.HelpOther).
+        /// </summary>
+        public static bool Covers(Identifier order) => !Looked || coveredSome.Contains(order);
 
         public static bool Holds(Cond when)
         {

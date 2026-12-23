@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
         /// <summary>The reader's name in self-check 物流 (d).</summary>
         private const string Reader = "整備";
         /// <summary>Scratch: the purchase list's lines for cwp_ready.</summary>
-        private static readonly List<string> buyLines = new List<string>();
+        private static List<string> buyLines => Mine.buyLines;
 
         /// <summary>
         /// How many of a stock line the checklist wants: the ledger's top-up for its kind (welding fuel: points over the points of

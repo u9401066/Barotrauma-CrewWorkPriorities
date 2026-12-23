@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
             public int Count;
         }
 
-        private static readonly Dictionary<Character, Spot> spots = new Dictionary<Character, Spot>();
+        private static Dictionary<Character, Spot> spots => Mine.spots;
 
         /// <summary>
         /// Spots where anyone got stuck, remembered for the whole crew for <see cref="HotMemory"/>: the per-bot memory
@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
         /// <summary>Stuck this often right after picking something up there: a trap (a gap in the floor items fall into).</summary>
         private const int TrapAt = 2;
         private const float TrapRadius = 150f;
-        private static readonly List<HotSpot> hotspots = new List<HotSpot>();
+        private static List<HotSpot> hotspots => Mine.hotspots;
 
         private static HotSpot HotAt(Vector2 position) => hotspots.FirstOrDefault(h => Vector2.DistanceSquared(h.Position, position) <= SpotRadius * SpotRadius);
 
@@ -163,7 +163,7 @@ namespace CrewWorkPriorities
             public double Wait;
         }
 
-        private static readonly Dictionary<Character, Silence> silences = new Dictionary<Character, Silence>();
+        private static Dictionary<Character, Silence> silences => Mine.silences;
         /// <summary>From the third time at one spot on (two minutes' memory) the report is the reason, once, then after 60, 120, 240… s.</summary>
         private const int NoWayTimes = 3;
         private const double NoWayWait = 60.0;

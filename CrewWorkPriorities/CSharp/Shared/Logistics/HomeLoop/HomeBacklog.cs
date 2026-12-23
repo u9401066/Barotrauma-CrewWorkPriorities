@@ -1,4 +1,4 @@
-// 2.22.1 P1 home loop. The sources register from their owners' Register() or Reset (P1: the home jobs, from HomeLoop.Reset;
+// 2.22.1 P1 home loop. The sources register from their owners' Register() (P1: the home jobs, from HomeLoop;
 // P4: the 2.20.7 errand features' counters; P2: the open requests; P3: the closable gaps and the decon bin). The live check
 // reads Faults.
 using System;
@@ -12,12 +12,12 @@ namespace CrewWorkPriorities
     /// crew may rest and monitor I9 knows when an idle bot is a waste. The home jobs on the board count themselves; the
     /// errand features that still pick their own bots (2.20.7) register a counter here.
     /// </summary>
-    internal static class HomeBacklog
+    internal static partial class HomeBacklog
     {
         /// <summary>The registered sources: a name for the console and how many jobs it has left now.</summary>
         private static readonly List<(string Name, Func<int> Count)> sources = new List<(string, Func<int>)>();
         /// <summary>The sources that threw in the last <see cref="Counts"/> (the live check names them).</summary>
-        private static readonly List<string> faults = new List<string>();
+        private static List<string> faults => Mine.faults;
 
         /// <summary>The sources that threw in the last count (empty: every source answered).</summary>
         internal static IReadOnlyList<string> Faults => faults;

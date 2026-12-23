@@ -7,7 +7,7 @@ namespace CrewWorkPriorities
     /// and crush clocks into the ledger (P2's writers); the other cells state what 2.21.3 has, except Respond, which names
     /// P4's ballast fix (A1) while &lt;ShipFixes ballastsinking&gt; is on.
     /// </summary>
-    internal sealed class DamageDomain : ShipDomain
+    internal sealed partial class DamageDomain : ShipDomain
     {
         /// <summary>The domain's name in the matrix.</summary>
         public override string Name => "損管";
@@ -56,7 +56,7 @@ namespace CrewWorkPriorities
         /// <summary>2.22.5 (K4): recovery's live checklists (reused by the domains' counts).</summary>
         private static readonly List<(IncidentKind Kind, int Key, RecoveryState State)> lists = new List<(IncidentKind, int, RecoveryState)>();
         /// <summary>2.22.5 (K4): one checklist's items (reused).</summary>
-        private static readonly List<ChecklistItem> items = new List<ChecklistItem>();
+        private static List<ChecklistItem> items => Mine.items;
 
         /// <summary>2.22.5 (K4): recovery's checklists of <paramref name="kind"/> still open (waiting, working or overdue).</summary>
         internal static int OpenLists(IncidentKind kind)

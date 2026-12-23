@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
         /// <summary>The checklist line of the worn devices starts with this (spoken on its own, by <see cref="SayDevices"/>).</summary>
         internal const string DevicesPrefix = "整修：";
         /// <summary>The ready.devices line was said this docking.</summary>
-        private static bool devicesSaid;
+        private static ref bool devicesSaid => ref Lasting.devicesSaid;
         /// <summary>The devices found by the last checklist line (reused).</summary>
         private static readonly List<Item> lowDevices = new List<Item>();
 

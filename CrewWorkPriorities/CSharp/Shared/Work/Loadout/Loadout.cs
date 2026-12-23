@@ -20,13 +20,14 @@ namespace CrewWorkPriorities
             public int Failures;
         }
 
-        internal static void Reset()
+        /// <summary>The settings were read again: what was worked out from them, and every wait, is forgotten.</summary>
+        internal static void Forget()
         {
             fillCache.Clear();
             medicalCache.Clear();
             stocks.Clear();
             supplies.Clear();
-            ResetHome();
+            ForgetWalks();
             scanList.Clear();
         }
 

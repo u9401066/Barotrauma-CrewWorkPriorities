@@ -42,15 +42,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Each live cleanup attempt's start (weak: vanilla drops the objectives).</summary>
-        private static readonly ConditionalWeakTable<AIObjectiveCleanupItem, Attempt> attempts = new ConditionalWeakTable<AIObjectiveCleanupItem, Attempt>();
+        private static ConditionalWeakTable<AIObjectiveCleanupItem, Attempt> attempts => Lasting.attempts;
         /// <summary>Per item: spins in a row and when the last one was.</summary>
-        private static readonly Dictionary<Item, (int Count, double Last)> spins = new Dictionary<Item, (int, double)>();
+        private static Dictionary<Item, (int Count, double Last)> spins => Mine.spins;
         /// <summary>Items left out of vanilla's cleanup, until when.</summary>
-        private static readonly Dictionary<Item, double> spinOut = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> spinOut => Mine.spinOut;
         /// <summary>The station's loose items due for tidying (the last scan; Harbor offers them).</summary>
-        private static readonly List<Item> stationDue = new List<Item>();
+        private static List<Item> stationDue => Mine.stationDue;
         /// <summary>Docked at home at the last scan (a new stay forgets the spins).</summary>
-        private static bool spinJoined;
+        private static ref bool spinJoined => ref Mine.spinJoined;
 
         /// <summary>The station's loose items due for tidying (floor, settled for &lt;FloorSweep settle&gt;), as of the last scan.</summary>
         internal static IReadOnlyList<Item> StationLoose => stationDue;
@@ -60,16 +60,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The items left out of vanilla's cleanup for spinning (the smoke check asks the filter about them).</summary>
         internal static IEnumerable<Item> SpunOutItems => spinOut.Where(p => GameClock.Now < p.Value).Select(p => p.Key);
-
-        /// <summary>Round start (from Reset).</summary>
-        private static void ResetHarbor()
-        {
-            spins.Clear();
-            spinOut.Clear();
-            stationDue.Clear();
-            crateHome.Clear();
-            spinJoined = false;
-        }
 
         /// <summary>
         /// Postfix of AIObjectiveCleanupItems.ObjectiveConstructor (the loop making one attempt): its start, where the item is.
@@ -135,7 +125,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Per item in a cleanup crate: whether its home answer was that crate (or none), and until when the answer holds.</summary>
-        private static readonly Dictionary<Item, (bool Refuse, double Until)> crateHome = new Dictionary<Item, (bool, double)>();
+        private static Dictionary<Item, (bool Refuse, double Until)> crateHome => Mine.crateHome;
 
         /// <summary>
         /// 2.22.7 (12-18, S7-7, &lt;HomeFixes cleanupcrates&gt;): an item in a crate vanilla's cleanup empties (allowcleanup) whose

@@ -21,13 +21,12 @@ namespace CrewWorkPriorities
         private static Dictionary<Identifier, (Origin Origin, string Claims)> origins;
         /// <summary>The afflictions something is known to treat (sampled for their trend while learning).</summary>
         private static HashSet<Identifier> treatable;
-        private static bool announced;
+        private static ref bool announced => ref Mine.announced;
 
         private static void ResetOrigins()
         {
             origins = null;
             treatable = null;
-            announced = false;
         }
 
         /// <summary>Where the item's claim to treat comes from (<see cref="Origin.Other"/>: it declares nothing, or only for its own or vanilla's afflictions).</summary>

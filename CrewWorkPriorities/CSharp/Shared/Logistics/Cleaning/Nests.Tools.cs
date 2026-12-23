@@ -27,18 +27,11 @@ namespace CrewWorkPriorities
         /// <summary>Whether an item prefab is a flame tool, and whether it explodes when it burns or breaks (looked at once per prefab).</summary>
         private static readonly Dictionary<ItemPrefab, bool> flamePrefabs = new Dictionary<ItemPrefab, bool>(), blastPrefabs = new Dictionary<ItemPrefab, bool>();
         /// <summary>The tools the crew may take, and the explosive things at home, at the last look.</summary>
-        private static readonly List<Item> tools = new List<Item>(), blasts = new List<Item>();
+        private static List<Item> tools => Mine.tools;
+        private static List<Item> blasts => Mine.blasts;
         /// <summary>Scratch of the item scans.</summary>
-        private static readonly List<Item> found = new List<Item>();
-        private static double nextTools;
-
-        /// <summary>Round start: looked up again (the prefabs' kinds don't change).</summary>
-        private static void ResetTools()
-        {
-            tools.Clear();
-            blasts.Clear();
-            nextTools = 0;
-        }
+        private static List<Item> found => Mine.found;
+        private static ref double nextTools => ref Mine.nextTools;
 
         /// <summary>Every <see cref="ToolsEvery"/> s while there is a nest: the tools and what may explode.</summary>
         private static void StepTools(double now)

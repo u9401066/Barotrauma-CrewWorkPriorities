@@ -21,11 +21,15 @@ namespace CrewWorkPriorities
     internal static partial class BulkHaul
     {
         /// <summary>The module, after the empties (whose survey names the piles).</summary>
-        internal static Module Register() => new Module("大批搬運")
+        internal static Module Register()
         {
-            Tick = (m, c) => Update(),
-            Reset = Reset,
-        };
+            HomeBacklog.Register("大批搬運", () => hauls.Count(h => !h.AwaitsMachine));
+            Household.Register(Household.EmptiesName, 80, Row);
+            return new Module("大批搬運")
+            {
+                Tick = (m, c) => Update(),
+            };
+        }
 
         /// <summary>The console tag.</summary>
         private const string Tag = "回收";
@@ -128,32 +132,21 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The hauls under way or waiting.</summary>
-        private static readonly List<Haul> hauls = new List<Haul>();
+        private static List<Haul> hauls => Mine.hauls;
         /// <summary>Everything a haul counts on: its pieces and its crate.</summary>
-        private static readonly HashSet<Item> claims = new HashSet<Item>();
+        private static HashSet<Item> claims => Mine.claims;
         /// <summary>When the step and the look for piles are due.</summary>
-        private static double nextStep, nextFind;
+        private static ref double nextStep => ref Mine.nextStep;
+        private static ref double nextFind => ref Mine.nextFind;
         /// <summary>This round: hauls finished, pieces delivered, seconds worked, the one-by-one estimate for those pieces.</summary>
-        private static int finished, pieces;
+        private static ref int finished => ref Mine.finished;
+        private static ref int pieces => ref Mine.pieces;
         /// <summary>This round's seconds.</summary>
-        private static double worked, estimated;
+        private static ref double worked => ref Mine.worked;
+        private static ref double estimated => ref Mine.estimated;
 
         /// <summary>The switch and CWP are on, on the server.</summary>
         internal static bool On => Fixes.BulkHaul.On && Config.Enabled && Config.IsAuthority;
-
-        /// <summary>Round start: nothing under way.</summary>
-        private static void Reset()
-        {
-            hauls.Clear();
-            claims.Clear();
-            runs.Clear();
-            rest.Clear();
-            nextStep = nextFind = 0;
-            finished = pieces = 0;
-            worked = estimated = 0;
-            HomeBacklog.Register("大批搬運", () => hauls.Count(h => !h.AwaitsMachine));
-            Household.Register(Household.EmptiesName, 80, Row);
-        }
 
         /// <summary>
         /// The item belongs to a haul (a piece waiting or in the crate, or the crate): nobody else tidies, sorts, moves or marks it

@@ -54,28 +54,17 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Seconds each bot has stood watch this round; every bot ever eligible is listed (the roster).</summary>
-        private static readonly Dictionary<Character, double> stood = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> stood => Mine.stood;
         /// <summary>When each bot last came off watch.</summary>
-        private static readonly Dictionary<Character, double> offAt = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> offAt => Mine.offAt;
         /// <summary>Seconds the current watcher has stood since it took the watch (its shift so far).</summary>
-        private static double stint;
-        private static double lastTally = double.NaN;
+        private static ref double stint => ref Mine.stint;
+        private static ref double lastTally => ref Mine.lastTally;
         /// <summary>Last time it was not quiet (a contact, a fight, a crisis, boarders).</summary>
-        private static double lastAlarm = double.NegativeInfinity;
-        private static double lastChangeTry = double.NegativeInfinity;
+        private static ref double lastAlarm => ref Mine.lastAlarm;
+        private static ref double lastChangeTry => ref Mine.lastChangeTry;
         /// <summary>The watcher's shift time at the last "nobody can take over" line (NaN: not said this shift).</summary>
-        private static double stayNoted = double.NaN;
-
-        private static void ResetRotation()
-        {
-            stood.Clear();
-            offAt.Clear();
-            stint = 0.0;
-            lastTally = double.NaN;
-            lastAlarm = double.NegativeInfinity;
-            lastChangeTry = double.NegativeInfinity;
-            stayNoted = double.NaN;
-        }
+        private static ref double stayNoted => ref Mine.stayNoted;
 
         /// <summary>
         /// Who takes the watch next: of the free hands with a share, the least watch time divided by the share; level ones

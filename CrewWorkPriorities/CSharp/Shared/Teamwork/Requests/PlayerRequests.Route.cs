@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The prefab scan's candidates with the snapshot off (reused: read before the next call).</summary>
-        private static readonly List<Item> prefabScratch = new List<Item>();
+        private static List<Item> prefabScratch => Mine.prefabScratch;
 
         /// <summary>
         /// The items of one prefab: the snapshot's own list (2.22.4, K1 cut item 3), else the prefab scan's candidates

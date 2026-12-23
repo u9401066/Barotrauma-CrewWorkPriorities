@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
     /// identifier, ds 87325); CWP's own readers skip a labelled objective first (Executor.CwpOwned).
     /// &lt;ActuatorFixes labels="false"&gt;: nothing is stamped (the identifiers stay the objectives' own, as in 2.22.1).
     /// </summary>
-    internal static class Labels
+    internal static partial class Labels
     {
         /// <summary>The label of a CWP objective (App/ObjectiveLabels.cs; Board can't name the features). Empty: none.</summary>
         internal static Func<AIObjective, Identifier> For;
@@ -35,9 +35,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The originals of the stamped objectives (weak: a finished objective is collected with its entry).</summary>
-        private static readonly ConditionalWeakTable<AIObjective, Was> originals = new ConditionalWeakTable<AIObjective, Was>();
+        private static ConditionalWeakTable<AIObjective, Was> originals => Lasting.originals;
         /// <summary>Objectives stamped this round (the smoke check and the round line).</summary>
-        internal static int Stamped { get; private set; }
+        internal static int Stamped { get => Mine.Stamped; private set => Mine.Stamped = value; }
 
         /// <summary>
         /// Sets the label of every objective of <paramref name="manager"/> that has one in the table. Called from the safe
@@ -94,8 +94,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The objective carries a CWP label (it was stamped).</summary>
         internal static bool IsStamped(AIObjective objective) => objective != null && originals.TryGetValue(objective, out _);
-
-        /// <summary>Round start: the count (the table's entries go with their objectives).</summary>
-        internal static void Reset() => Stamped = 0;
     }
 }

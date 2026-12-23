@@ -28,30 +28,21 @@ namespace CrewWorkPriorities
 
         /// <summary>The members' leases (the 2.20.7 team; 2.22.8: never held while the board grants the team).</summary>
         // R36 kept fireboard 2.22.10
-        private static readonly ClaimBook book = new ClaimBook(WorkKind.FireTeam, Dropped) { DropsRefused = () => CountsLeases };
+        private static ClaimBook book => Mine.book;
         /// <summary>The last offer per member (republished between flames, while the team is held).</summary>
-        private static readonly Dictionary<Character, WorkOffer> offers = new Dictionary<Character, WorkOffer>();
+        private static Dictionary<Character, WorkOffer> offers => Mine.offers;
         /// <summary>Members the board took off the team, and when.</summary>
-        private static readonly Dictionary<Character, double> lost = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> lost => Mine.lost;
         /// <summary>
         /// Members whose claim was refused for a damage-control duty they still held, and when first: the dispatch drops that
         /// duty in the same second (a fire-team member isn't one of its hands), so the claim is asked again before they count as refused.
         /// </summary>
-        private static readonly Dictionary<Character, double> yielding = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> yielding => Mine.yielding;
         /// <summary>Seconds a member refused for its duty stays on the team (counted) while the dispatch lets the duty go.</summary>
         private const double YieldGrace = 2.5;
 
         /// <summary>The fire team's leases (the smoke check compares them with the team).</summary>
         internal static ClaimBook TeamClaims => book; // R36 kept fireboard 2.22.10
-
-        /// <summary>Forgets the leases (round start: the board forgets its own).</summary>
-        private static void ResetLeases()
-        {
-            book.Clear();
-            offers.Clear();
-            lost.Clear();
-            yielding.Clear();
-        }
 
         /// <summary>The board took this bot off the team a moment ago (claims on): it isn't added back yet.</summary>
         private static bool LostLease(Character c) =>

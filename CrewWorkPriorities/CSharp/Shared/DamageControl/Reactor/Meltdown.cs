@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Meltdown
     {
-        internal static Module Register() => new Module("熔毀撤離") { Tick = Tick, Reset = Reset, Sections = new[] { new SettingsSection("Meltdown", Settings.Load) } };
+        internal static Module Register() => new Module("熔毀撤離") { Tick = Tick, Sections = new[] { new SettingsSection("Meltdown", Settings.Load) } };
 
         /// <summary>Above player orders (60-70) and the hold out of a fire (80), below the way out of the flames (95) and vanilla's fleeing (100).</summary>
         internal const float EscapePriority = 94f;
@@ -52,10 +52,13 @@ namespace CrewWorkPriorities
             public readonly List<string> Evacuated = new List<string>();
         }
 
-        private static readonly Dictionary<Item, Run> runs = new Dictionary<Item, Run>();
-        private static readonly Dictionary<Character, AIObjectiveLeaveBlast> escapes = new Dictionary<Character, AIObjectiveLeaveBlast>();
-        private static double nextUpdate;
-        private static int evacuations, warnings, doomed, trappedStarts;
+        private static Dictionary<Item, Run> runs => Mine.runs;
+        private static Dictionary<Character, AIObjectiveLeaveBlast> escapes => Mine.escapes;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int evacuations => ref Mine.evacuations;
+        private static ref int warnings => ref Mine.warnings;
+        private static ref int doomed => ref Mine.doomed;
+        private static ref int trappedStarts => ref Mine.trappedStarts;
         /// <summary>Nobody saving it this long: bots trapped behind the fire leave (the reactor's hand and the fire team after <see cref="HandHold"/>).</summary>
         private const double TrappedHold = 3.0, HandHold = 8.0;
 
@@ -63,17 +66,6 @@ namespace CrewWorkPriorities
         internal static int Evacuations => evacuations;
         internal static int DoomedCount => doomed;
         internal static int TrappedStarts => trappedStarts;
-
-        public static void Reset()
-        {
-            runs.Clear();
-            escapes.Clear();
-            blasts.Clear();
-            trapped.Clear();
-            burns.Clear();
-            nextUpdate = 0.0;
-            evacuations = warnings = doomed = trappedStarts = 0;
-        }
 
         /// <summary>This reactor is running up to a meltdown the crew knows about (the leave-the-blast job holds until it isn't).</summary>
         internal static bool Running(Item reactor) => reactor != null && runs.ContainsKey(reactor);

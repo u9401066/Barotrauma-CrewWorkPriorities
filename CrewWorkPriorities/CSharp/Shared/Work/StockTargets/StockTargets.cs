@@ -14,13 +14,17 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class StockTargets
     {
-        /// <summary>The module: its step, its round reset and its settings element (&lt;HomeStock&gt;).</summary>
-        internal static Module Register() => new Module("庫存目標")
+        /// <summary>The module: its step, its parts of the backlog (SPEC §3.4) and its settings element (&lt;HomeStock&gt;).</summary>
+        internal static Module Register()
         {
-            Tick = (m, c) => Step(),
-            Reset = Reset,
-            Sections = new[] { new SettingsSection("HomeStock", Settings.Load) },
-        };
+            HomeBacklog.Register("補庫存", () => Closable);
+            HomeBacklog.Register("拆解箱", () => DeconBins.Waiting);
+            return new Module("庫存目標")
+            {
+                Tick = (m, c) => Step(),
+                Sections = new[] { new SettingsSection("HomeStock", Settings.Load) },
+            };
+        }
 
         /// <summary>The console tag of every line ("[CWP 庫存]", SPEC §8.5).</summary>
         private const string Tag = "庫存";
@@ -32,7 +36,9 @@ namespace CrewWorkPriorities
         private const double PlanEvery = 5.0;
 
         /// <summary>Game seconds of the next step, count and job pass.</summary>
-        private static double nextStep, nextCount, nextPlan;
+        private static ref double nextStep => ref Mine.nextStep;
+        private static ref double nextCount => ref Mine.nextCount;
+        private static ref double nextPlan => ref Mine.nextPlan;
 
         /// <summary>Every target's gap on a side as of the last count (met targets included); appended to <paramref name="into"/>.</summary>
         public static void Gaps(HomeSide side, List<StockGap> into)
@@ -63,25 +69,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The live stock, draw and craft jobs (LogisticsDomain's Respond).</summary>
         internal static int LiveJobs => jobs.Count;
-
-        /// <summary>Round start: forgets the counts, the jobs and the orders; registers the backlog sources (SPEC §3.4).</summary>
-        private static void Reset()
-        {
-            rows.Clear();
-            states.Clear();
-            jobs.Clear();
-            skip.Clear();
-            lifeReserve.Clear();
-            seaMade.Clear();
-            orders.Clear();
-            spentRods.Clear();
-            nextStep = nextCount = nextPlan = 0;
-            refusedAt = double.NegativeInfinity;
-            craftPass = null;
-            DeconBins.Reset();
-            HomeBacklog.Register("補庫存", () => Closable);
-            HomeBacklog.Register("拆解箱", () => DeconBins.Waiting);
-        }
 
         /// <summary>
         /// Once a second (the module ticks per bot): the jobs under way are followed; every 5 s the stocks are counted at home;
@@ -114,7 +101,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Game seconds the board last refused a job of ours (HomeJobs.Publish false).</summary>
-        private static double refusedAt = double.NegativeInfinity;
+        private static ref double refusedAt => ref Mine.refusedAt;
 
         /// <summary>
         /// Why each open sub gap has nothing under way (null: a job of it is open or held, or a run makes it now), for the

@@ -32,15 +32,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Every live lease, in grant order.</summary>
-        private static readonly List<BoardLease> all = new List<BoardLease>();
+        private static List<BoardLease> all => Mine.all;
         /// <summary>The live lease on each key (pinned keys are a bot's own, so one per key holds for every kind).</summary>
-        private static readonly Dictionary<WorkKey, BoardLease> byKey = new Dictionary<WorkKey, BoardLease>();
+        private static Dictionary<WorkKey, BoardLease> byKey => Mine.byKey;
         /// <summary>Each holder's live leases.</summary>
-        private static readonly Dictionary<Character, List<BoardLease>> byBot = new Dictionary<Character, List<BoardLease>>();
+        private static Dictionary<Character, List<BoardLease>> byBot => Mine.byBot;
         /// <summary>The last epoch of each key this round.</summary>
-        private static readonly Dictionary<WorkKey, int> epochs = new Dictionary<WorkKey, int>();
+        private static Dictionary<WorkKey, int> epochs => Mine.epochs;
         /// <summary>2.22.2 (C0): the last lease number this round (<see cref="BoardLease.Id"/>).</summary>
-        private static int lastId;
+        private static ref int lastId => ref Mine.lastId;
 
         /// <summary>
         /// 2.22.2 (C0, SPEC §2.5): asked before an owner's request is admitted: a reason the bot must not take this key now
@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
         private static readonly List<BoardLease> scratch = new List<BoardLease>();
 
         /// <summary>Live tethers (the executor's fast path: no tether, nothing to cap).</summary>
-        internal static int TetherCount { get; private set; }
+        internal static int TetherCount { get => Mine.TetherCount; private set => Mine.TetherCount = value; }
         /// <summary>Live leases.</summary>
         internal static int Count => all.Count;
         /// <summary>The live leases without a copy (iterate only where nothing can end a lease meanwhile).</summary>
@@ -168,14 +168,20 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Ends everything (board or kind switched off, three strikes, round end): each lease's spec.OnEnd(LeaseEnd.Reset) and
-        /// Ended run, each in its own try/catch, so bound CWP objectives, carry claims and the owners' flags are cleared; at
-        /// round start (nothing live) it only forgets.
+        /// The last round goes, or CWP is unloaded: every lease still live ends. Each one's spec.OnEnd(LeaseEnd.Reset) and Ended run
+        /// now, each in its own try/catch, on the state they belong to: they take CWP's objectives off the bots and put down what was
+        /// claimed. (A board switched off in play goes through <see cref="ReleaseWhere"/>.)
         /// </summary>
-        public static void Reset()
+        public static void EndAll()
         {
             var ending = all.ToArray();
-            Forget();
+            // All of them out of the tables first: a callback that asks what a bot still holds finds none, as when one lease ends (End).
+            // Unbound, but OnEnd and Ended still read the objective the lease ran.
+            foreach (var lease in ending)
+            {
+                Remove(lease);
+                Executor.Detach(lease);
+            }
             foreach (var lease in ending)
             {
                 // The board's reset, not a mechanism acting on one lease: the cause only, no audit count.
@@ -186,10 +192,6 @@ namespace CrewWorkPriorities
                 try { lease.Ended?.Invoke(lease, LeaseEnd.Reset, "重置"); }
                 catch (Exception e) { ModLog.Error($"工作板重置（{WorkKinds.Label(lease.Kind)}）", e); }
             }
-            epochs.Clear();
-            lastId = 0;
-            ForgetStalled();
-            MirrorReset();
         }
 
         /// <summary>
@@ -206,23 +208,6 @@ namespace CrewWorkPriorities
                 if (which == null || which(l)) { chosen.Add(l); }
             }
             foreach (var l in chosen) { End(l, end, why, silent: false, cause); }
-        }
-
-        /// <summary>Clears the tables without callbacks.</summary>
-        private static void Forget()
-        {
-            foreach (var l in all)
-            {
-                MirrorEnd(l);
-                l.Live = false;
-                l.EndedAt = GameClock.Now;
-                // Reset's OnEnd and Ended run right after: they read the objective the lease ran.
-                Executor.Detach(l);
-            }
-            all.Clear();
-            byKey.Clear();
-            byBot.Clear();
-            TetherCount = 0;
         }
 
         /// <summary>The bot's live exclusive or reserve lease that isn't parked, other than <paramref name="except"/> (Admit's "current").</summary>

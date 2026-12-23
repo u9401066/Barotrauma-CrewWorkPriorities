@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class FoamGrenades
     {
-        internal static Module Register() => new Module("泡沫手榴彈") { Reset = Reset, Sections = new[] { new SettingsSection("FoamGrenade", Settings.Load) } };
+        internal static Module Register() => new Module("泡沫手榴彈") { Sections = new[] { new SettingsSection("FoamGrenade", Settings.Load) } };
 
         /// <summary>&lt;FoamGrenade&gt;: foam grenades at a cluster of breaches (off unless the element is there).</summary>
         internal static class Settings
@@ -62,33 +62,21 @@ namespace CrewWorkPriorities
             public bool Lapsed;
         }
 
-        private static Job job;
+        private static ref Job job => ref Mine.job;
         /// <summary>A breach out of the welders' reach that is to get a grenade of its own (<see cref="Request"/>).</summary>
-        private static Gap requested;
-        private static int requestTries;
+        private static ref Gap requested => ref Mine.requested;
+        private static ref int requestTries => ref Mine.requestTries;
         private const int MaxRequestTries = 3;
-        private static List<Gap> latest = new List<Gap>();
-        private static readonly List<(Vector2 Position, double Time)> recent = new List<(Vector2, double)>();
+        private static ref List<Gap> latest => ref Mine.latest;
+        private static List<(Vector2 Position, double Time)> recent => Mine.recent;
         private static readonly Dictionary<ItemPrefab, bool> prefabs = new Dictionary<ItemPrefab, bool>();
         private static int cacheVersion = -1;
-        private static double nextTry;
-        private static int failures;
+        private static ref double nextTry => ref Mine.nextTry;
+        private static ref int failures => ref Mine.failures;
         public static readonly Func<Item, bool> FreshGrenade = item => IsGrenade(item) && IsFresh(item);
 
         /// <summary>Just above closing doors and the bot's first task, below rescuing the downed, suiting up and orders.</summary>
         public static float Priority => Math.Min(Config.TopPriority + 0.3f, AIObjectiveManager.LowestOrderPriority - 0.2f);
-
-        public static void Reset()
-        {
-            job = null;
-            requested = null;
-            requestTries = 0;
-            latest = new List<Gap>();
-            recent.Clear();
-            nextTry = 0.0;
-            failures = 0;
-            ResetMethod();
-        }
 
         public static bool IsGrenade(Item item)
         {

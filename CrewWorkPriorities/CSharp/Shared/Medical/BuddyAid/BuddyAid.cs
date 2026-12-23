@@ -18,7 +18,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("同伴互助")
         {
-            Reset = Reset,
             Sections = new[] { new SettingsSection("BuddyAid", Settings.Load) },
             // After the treatment bed's prefix: a patient on the way to a bed already goes where there is air. 2.22.6 K2
             // (SPEC-2.22.6 §3.9): ToAirPrefix is called last from the merged Act patch (Medical/Patches/RescuePatches).
@@ -74,22 +73,11 @@ namespace CrewWorkPriorities
             public double LastCurrent;
         }
 
-        private static readonly Dictionary<Character, Job> airJobs = new Dictionary<Character, Job>();
-        private static readonly Dictionary<Character, double> airCooldown = new Dictionary<Character, double>();
+        private static Dictionary<Character, Job> airJobs => Mine.airJobs;
+        private static Dictionary<Character, double> airCooldown => Mine.airCooldown;
 
         /// <summary>Above dragging the downed (top + 0.75): without air nothing else helps. Below player orders.</summary>
         public static float Priority => Math.Min(Config.TopPriority + 0.8f, AIObjectiveManager.LowestOrderPriority - 0.1f);
-
-        public static void Reset()
-        {
-            airJobs.Clear();
-            doorJobs.Clear();
-            requests.Clear();
-            airCooldown.Clear();
-            doorCooldown.Clear();
-            ResetAir();
-            ResetBoard();
-        }
 
         public static bool IsHelping(Character c) =>
             airJobs.Values.Any(j => j.Helper == c) || doorJobs.Values.Any(j => j.Helper == c);

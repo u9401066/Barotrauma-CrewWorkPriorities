@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     internal static partial class Patients
     {
         private static readonly Identifier NtmeSurvivor = "ntme_survivor".ToIdentifier(), NtmeRescue = "ntme_crewrescue".ToIdentifier();
-        private static readonly Dictionary<Character, (double At, bool Critical)> missionCache = new Dictionary<Character, (double, bool)>();
+        private static Dictionary<Character, (double At, bool Critical)> missionCache => Mine.missionCache;
 
         /// <summary>The round's missions (none outside a round).</summary>
         private static IEnumerable<Mission> Missions() => GameMain.GameSession?.Missions ?? Enumerable.Empty<Mission>();
@@ -85,8 +85,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The mission's name as the game shows it.</summary>
         internal static string Name(Mission m) => m?.Name?.Value is string name && name.Length > 0 ? name : m?.Prefab?.Identifier.Value ?? "?";
-
-        /// <summary>Forget the round's missions (from the passengers' reset).</summary>
-        internal static void ResetMissions() => missionCache.Clear();
     }
 }

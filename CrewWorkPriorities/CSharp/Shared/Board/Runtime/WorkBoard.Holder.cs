@@ -12,9 +12,9 @@ namespace CrewWorkPriorities
     internal static partial class WorkBoard
     {
         /// <summary>The held keys whose holder has had no open cell of its own, that holder, and since when (§22 fix 2).</summary>
-        private static readonly Dictionary<WorkKey, (int Bot, double Since)> holderBlockedSince = new Dictionary<WorkKey, (int, double)>();
+        private static Dictionary<WorkKey, (int Bot, double Since)> holderBlockedSince => Mine.holderBlockedSince;
         /// <summary>The keys in their holder's grace this solve (reused).</summary>
-        private static readonly HashSet<WorkKey> graceKeys = new HashSet<WorkKey>();
+        private static HashSet<WorkKey> graceKeys => Mine.graceKeys;
 
         /// <summary>
         /// The need as the task's own holder is asked: the run its lease started is neither another trip nor other work it is

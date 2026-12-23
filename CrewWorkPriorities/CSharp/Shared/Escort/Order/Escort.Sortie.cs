@@ -55,7 +55,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The calls by job target.</summary>
-        private static readonly Dictionary<int, SortieCall> sortieCalls = new Dictionary<int, SortieCall>();
+        private static Dictionary<int, SortieCall> sortieCalls => Mine.sortieCalls;
         /// <summary>Targets to forget (reused).</summary>
         private static readonly List<int> sortieGone = new List<int>();
         /// <summary>The roster's far-work need of a sortie (a tethered bot, the reactor warden, stays aboard), as PickReinforcement's.</summary>
@@ -255,13 +255,6 @@ namespace CrewWorkPriorities
             var bot = lease?.Bot;
             if (bot == null) { return; }
             if (!sorties.TryGetValue(bot, out var s) || s.Charge != call.Charge) { FailMemory.Note(bot, lease.Key, EndCause.Done, GameClock.Now, "增援結束"); }
-        }
-
-        /// <summary>Round start: the calls.</summary>
-        private static void ResetSortieCalls()
-        {
-            sortieCalls.Clear();
-            sortieGone.Clear();
         }
     }
 }

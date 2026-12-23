@@ -13,9 +13,9 @@ namespace CrewWorkPriorities
     {
         /// <summary>How often the character list is scanned for new characters (s).</summary>
         private const double SubscribeEvery = 1.0;
-        private static readonly HashSet<Character> subscribed = new HashSet<Character>();
+        private static HashSet<Character> subscribed => Mine.subscribed;
         private static readonly Character.OnDeathHandler OnDeath = Died;
-        private static double nextSubscribe;
+        private static ref double nextSubscribe => ref Mine.nextSubscribe;
 
         /// <summary>Subscribes every character not yet subscribed, at most once a second; drops the removed ones.</summary>
         private static void Subscribe(double now)
@@ -30,12 +30,10 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Round start: every subscription is taken back.</summary>
-        private static void ResetDeaths()
+        /// <summary>The last round goes, or CWP is unloaded: our handler comes off every character it is on.</summary>
+        private static void Unhook()
         {
             foreach (var c in subscribed) { if (c != null) { c.OnDeath -= OnDeath; } }
-            subscribed.Clear();
-            nextSubscribe = 0;
         }
     }
 }

@@ -17,11 +17,11 @@ namespace CrewWorkPriorities
         private const float SkillSeconds = 0.2f;
 
         /// <summary>The last stock look found the cure wanted (on the board; the grant decides what is made).</summary>
-        private static bool cureDue;
+        private static ref bool cureDue => ref Mine.cureDue;
         /// <summary>2.22.7 recheck 3 (r3b-1): the last stock look (Count) found a finished cure waiting in one of our fabricators.</summary>
-        private static bool cureWaiting;
+        private static ref bool cureWaiting => ref Mine.cureWaiting;
         /// <summary>The cure job (made once).</summary>
-        private static BoardJob cureJob;
+        private static ref BoardJob cureJob => ref Mine.cureJob;
 
         /// <summary>
         /// Once a second (BoardJobs.Sources): the cure job while the last look wanted it and nothing is under way. Key: the main
@@ -118,14 +118,6 @@ namespace CrewWorkPriorities
         private static void CureLetGo(BoardLease lease, string why)
         {
             if (lease != null && lease.Live) { Leases.Release(lease, LeaseEnd.Released, why); }
-        }
-
-        /// <summary>Round start: the board's side forgotten.</summary>
-        private static void ResetCureBoard()
-        {
-            cureDue = false;
-            cureWaiting = false;
-            cureJob = null;
         }
     }
 }

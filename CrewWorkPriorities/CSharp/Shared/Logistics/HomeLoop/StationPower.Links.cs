@@ -59,11 +59,11 @@ namespace CrewWorkPriorities
         private const float NoLimit = 1e6f;
 
         /// <summary>The grids, vanilla's grid each one is, and the links between them (this read only).</summary>
-        private static readonly List<Part> parts = new List<Part>();
-        private static readonly Dictionary<GridInfo, Part> partOf = new Dictionary<GridInfo, Part>();
-        private static readonly List<Link> links = new List<Link>();
+        private static List<Part> parts => Mine.parts;
+        private static Dictionary<GridInfo, Part> partOf => Mine.partOf;
+        private static List<Link> links => Mine.links;
         /// <summary>The station's broken junction boxes, relays and distributors with wires on them (this read only).</summary>
-        private static readonly List<Item> brokenBoxes = new List<Item>();
+        private static List<Item> brokenBoxes => Mine.brokenBoxes;
 
         /// <summary>Nothing of a read is kept.</summary>
         private static void Forget()

@@ -10,8 +10,6 @@ namespace CrewWorkPriorities
     /// <summary>Per-second cache of situation flags and of which tasks the available crew already covers.</summary>
     internal static partial class WorldState
     {
-        internal static Module Register() => new Module("世界狀態") { Reset = Reset };
-
         private const double RefreshInterval = 1.0;
         /// <summary>Keep the boarding alert up briefly after the last intruder is gone (they hop between hulls).</summary>
         private const double BoardedHoldTime = 10.0;
@@ -19,52 +17,42 @@ namespace CrewWorkPriorities
         private const double CombatHoldTime = 30.0;
         /// <summary>"Combat over" is logged only after this long without a trigger (one entry/exit line per fight).</summary>
         private const double CombatQuietLog = 45.0;
-        private static double nextRefresh;
-        private static double lastIntruderTime = double.NegativeInfinity;
-        private static double lastCombatTime = double.NegativeInfinity;
-        private static double fightStart = double.NaN;
-        private static double undockedSince = double.NaN;
+        private static ref double nextRefresh => ref Mine.nextRefresh;
+        private static ref double lastIntruderTime => ref Mine.lastIntruderTime;
+        private static ref double lastCombatTime => ref Mine.lastCombatTime;
+        private static ref double fightStart => ref Mine.fightStart;
+        private static ref double undockedSince => ref Mine.undockedSince;
 
         /// <summary>Hostiles aboard, hostiles near the sub with a turret in use, or crew outside seeing hostiles.</summary>
-        public static bool InCombat { get; private set; }
-        public static bool Docked { get; private set; }
-        /// <summary>When this round started (the world state was reset).</summary>
-        public static double RoundStart { get; private set; }
+        public static bool InCombat { get => Mine.InCombat; private set => Mine.InCombat = value; }
+        public static bool Docked { get => Mine.Docked; private set => Mine.Docked = value; }
+        /// <summary>The crew's main sub (null: none, in an editor or a mission without one).</summary>
+        private static Submarine MainSub => Submarine.MainSub;
+        /// <summary>When this round started (when the crew got its new state; 0: before CWP was loaded).</summary>
+        public static double RoundStart => Mine.RoundStart;
+        /// <summary>
+        /// CWP was loaded into a round that already runs (a reload): its start is long past, not now. Otherwise the crew would give the
+        /// check before departure in the middle of the voyage (<see cref="Departure"/>'s first five minutes).
+        /// </summary>
+        internal static void JoinedRound() => Mine.RoundStart = 0;
 
         /// <summary>Seconds since the main sub left the dock (or since the round started undocked); 0 while docked.</summary>
         public static double UndockedFor => Docked || double.IsNaN(undockedSince) ? 0 : GameClock.Now - undockedSince;
-        public static bool AtOutpost { get; private set; }
+        public static bool AtOutpost { get => Mine.AtOutpost; private set => Mine.AtOutpost = value; }
         /// <summary>Docked and joined to our own station (<see cref="HomeScope.Joined"/>): the profile condition when="home".</summary>
-        public static bool AtHome { get; private set; }
+        public static bool AtHome { get => Mine.AtHome; private set => Mine.AtHome = value; }
         /// <summary>Hostiles are inside our sub (or a sub docked to it).</summary>
-        public static bool Boarded { get; private set; }
-        public static double LastBoardedTime { get; private set; } = double.NegativeInfinity;
+        public static bool Boarded { get => Mine.Boarded; private set => Mine.Boarded = value; }
+        public static double LastBoardedTime { get => Mine.LastBoardedTime; private set => Mine.LastBoardedTime = value; }
 
-        private static readonly List<Character> intruders = new List<Character>();
+        private static List<Character> intruders => Mine.intruders;
         public static IReadOnlyList<Character> Intruders => intruders;
-        private static readonly List<Character> availableMedics = new List<Character>();
-        internal static readonly List<Character> caregivers = new List<Character>();
+        private static List<Character> availableMedics => Mine.availableMedics;
+        internal static List<Character> caregivers => Mine.caregivers;
 
         public static IReadOnlyList<Character> AvailableMedics => availableMedics;
         /// <summary>With no medic available: the first-aider with the best medical skill stands in as the medic.</summary>
-        public static Character ActingMedic { get; private set; }
-
-        public static void Reset()
-        {
-            RoundStart = GameClock.Now;
-            nextRefresh = 0;
-            lastIntruderTime = double.NegativeInfinity;
-            lastCombatTime = double.NegativeInfinity;
-            fightStart = double.NaN;
-            undockedSince = double.NaN;
-            InCombat = false;
-            AtHome = false;
-            LastBoardedTime = double.NegativeInfinity;
-            Boarded = false;
-            intruders.Clear();
-            ActingMedic = null;
-            Party.Reset();
-        }
+        public static Character ActingMedic { get => Mine.ActingMedic; private set => Mine.ActingMedic = value; }
 
         /// <summary>
         /// After every refresh: what else is worked out once a second from the new situation (damage control, the fire
@@ -113,7 +101,7 @@ namespace CrewWorkPriorities
         private static void Compute()
         {
 
-            var mainSub = Submarine.MainSub;
+            var mainSub = MainSub;
             Docked = mainSub != null && mainSub.DockedTo.Any();
             if (Docked) { undockedSince = double.PositiveInfinity; }
             else if (double.IsNaN(undockedSince) || double.IsPositiveInfinity(undockedSince)) { undockedSince = GameClock.Now; }
@@ -230,7 +218,7 @@ namespace CrewWorkPriorities
         public static bool IsAvailable(Character c)
         {
             if (!IsAble(c)) { return false; }
-            var mainSub = Submarine.MainSub;
+            var mainSub = MainSub;
             if (c.Submarine == null || mainSub == null) { return true; }
             return c.Submarine == mainSub || c.Submarine.IsConnectedTo(mainSub);
         }

@@ -27,8 +27,5 @@ namespace CrewWorkPriorities
         /// but nothing looked at reads as miswired in the round report and fails the self check.
         /// </summary>
         public virtual int Inputs => -1;
-
-        /// <summary>Round start: forgets what it remembers (default: nothing).</summary>
-        public virtual void Reset() { }
     }
 }

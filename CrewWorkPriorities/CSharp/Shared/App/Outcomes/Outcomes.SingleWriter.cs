@@ -46,15 +46,6 @@ namespace CrewWorkPriorities
                 }
                 return inputs;
             }
-
-            /// <summary>Round start: the device records start again.</summary>
-            public override void Reset()
-            {
-                DeviceWrites.Reset();
-                clashes.Clear();
-                seen = 0;
-                inputs = 0;
-            }
         }
     }
 }

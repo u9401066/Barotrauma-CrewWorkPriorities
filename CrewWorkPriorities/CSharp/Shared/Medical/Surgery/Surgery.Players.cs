@@ -26,11 +26,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Each player's console state (at most one line a minute each).</summary>
-        private static readonly Dictionary<Character, PlayerNote> playerNotes = new Dictionary<Character, PlayerNote>();
+        private static Dictionary<Character, PlayerNote> playerNotes => Mine.playerNotes;
         /// <summary>How often a player's "not operated on" reason may reach the console (seconds).</summary>
         private const double PlayerNoteEvery = 60.0;
-
-        private static void ResetPlayerNotes() => playerNotes.Clear();
 
         /// <summary>The test harness: the last reason logged for not operating on this patient (null: none; moved here from Surgery.Operate.cs, its 400 lines).</summary>
         internal static string LastOpNote(Character p) => p != null && opNotes.TryGetValue(p, out var why) ? why : null;

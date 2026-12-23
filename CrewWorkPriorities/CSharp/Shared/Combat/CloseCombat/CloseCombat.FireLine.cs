@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
         private const double LineGrace = 1.5;
         // The check runs every frame while a shot is held: reuse it this long.
         private const double LineCacheTime = 0.15;
-        private static readonly Dictionary<Character, (double Time, Character Enemy, string Result)> lineCache = new Dictionary<Character, (double Time, Character Enemy, string Result)>();
+        private static Dictionary<Character, (double Time, Character Enemy, string Result)> lineCache => Mine.lineCache;
 
         /// <summary>
         /// Vanilla shoots once any limb of the enemy is in sight and the gun points within 45° of its centre, so out in

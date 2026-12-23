@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Passengers
     {
-        private static readonly Dictionary<Character, float> dwellerNoted = new Dictionary<Character, float>();
+        private static Dictionary<Character, float> dwellerNoted => Mine.dwellerNoted;
 
         /// <summary>&lt;Passengers dwellers&gt;: none, report, air or care (the default since 2.20.7, also for a word it doesn't know, with a warning).</summary>
         internal static DwellerCare ReadDwellers(SectionReader r) => r.Choice("dwellers", "care", "none", "report", "air", "care") switch

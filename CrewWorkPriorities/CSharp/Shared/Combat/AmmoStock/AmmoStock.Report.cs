@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The current turret ammo shortages (null when none), for the readiness check.</summary>
-        internal static string ShortageText { get; private set; }
+        internal static string ShortageText { get => Mine.ShortageText; private set => Mine.ShortageText = value; }
 
         /// <summary>
         /// Kinds below their reserve that can't be made right now; radioed once per stay at an outpost (unless the

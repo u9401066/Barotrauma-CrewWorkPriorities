@@ -20,7 +20,7 @@ using System.Collections.Generic;
 namespace CrewWorkPriorities
 {
     /// <summary>2.22.8 (K2): the last state change of each door and its real source.</summary>
-    internal static class DoorTouch
+    internal static partial class DoorTouch
     {
         /// <summary>Presses kept (a ring: a press older than <see cref="Hysteresis.DoorTouchTrace"/> is never read).</summary>
         private const int Ring = 32;
@@ -49,57 +49,40 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The ring's items.</summary>
-        private static readonly Item[] pressItem = new Item[Ring];
+        private static Item[] pressItem => Mine.pressItem;
         /// <summary>The ring's users.</summary>
-        private static readonly Character[] pressUser = new Character[Ring];
+        private static Character[] pressUser => Mine.pressUser;
         /// <summary>The ring's times.</summary>
-        private static readonly double[] pressAt = new double[Ring];
+        private static double[] pressAt => Mine.pressAt;
         /// <summary>The ring's next slot.</summary>
-        private static int pressNext;
+        private static ref int pressNext => ref Mine.pressNext;
         /// <summary>Each door's last change.</summary>
-        private static readonly Dictionary<Door, Mark> marks = new Dictionary<Door, Mark>();
+        private static Dictionary<Door, Mark> marks => Mine.marks;
         /// <summary>The walk's queue and visited list.</summary>
-        private static readonly Item[] walkItem = new Item[MaxItems];
+        private static Item[] walkItem => Mine.walkItem;
         /// <summary>The walk's depths.</summary>
-        private static readonly int[] walkDepth = new int[MaxItems];
+        private static int[] walkDepth => Mine.walkDepth;
         /// <summary>DoorGate's write in progress: its bot (null: a remote write).</summary>
-        private static Character gateBot;
+        private static ref Character gateBot => ref Mine.gateBot;
         /// <summary>DoorGate's write in progress: its writer.</summary>
-        private static DoorWriter gateWriter;
+        private static ref DoorWriter gateWriter => ref Mine.gateWriter;
         /// <summary>DoorGate's writes in progress (a press may set off another through the wires).</summary>
-        private static int gateDepth;
+        private static ref int gateDepth => ref Mine.gateDepth;
 
         /// <summary>Changes this round through a signal on the door's inputs, by a player (the round line's set_state part).</summary>
-        internal static int SignalPlayer { get; private set; }
+        internal static int SignalPlayer { get => Mine.SignalPlayer; private set => Mine.SignalPlayer = value; }
         /// <summary>The same, by a crew bot.</summary>
-        internal static int SignalBot { get; private set; }
+        internal static int SignalBot { get => Mine.SignalBot; private set => Mine.SignalBot = value; }
         /// <summary>The same, by an automation.</summary>
-        internal static int SignalAuto { get; private set; }
+        internal static int SignalAuto { get => Mine.SignalAuto; private set => Mine.SignalAuto = value; }
         /// <summary>The same, source unknown.</summary>
-        internal static int SignalUnknown { get; private set; }
+        internal static int SignalUnknown { get => Mine.SignalUnknown; private set => Mine.SignalUnknown = value; }
         /// <summary>Changes this round with no cause found (no gate write, press, signal or last user): self-check 門 (d).</summary>
-        internal static int Unexplained { get; private set; }
+        internal static int Unexplained { get => Mine.Unexplained; private set => Mine.Unexplained = value; }
         /// <summary>The last unexplained door (its entity id; 0: none), for the self-check's sample.</summary>
-        internal static int UnexplainedDoor { get; private set; }
+        internal static int UnexplainedDoor { get => Mine.UnexplainedDoor; private set => Mine.UnexplainedDoor = value; }
         /// <summary>Job writes that moved a door a player had moved within DoorRules.TouchSeconds: self-check 門 (b), 0 expected.</summary>
-        internal static int TouchViolations { get; private set; }
-
-        /// <summary>Round start: no presses, no marks, no counts.</summary>
-        internal static void Reset()
-        {
-            for (int i = 0; i < Ring; i++)
-            {
-                pressItem[i] = null;
-                pressUser[i] = null;
-            }
-            for (int i = 0; i < MaxItems; i++) { walkItem[i] = null; }
-            pressNext = 0;
-            marks.Clear();
-            gateBot = null;
-            gateDepth = 0;
-            SignalPlayer = SignalBot = SignalAuto = SignalUnknown = 0;
-            Unexplained = UnexplainedDoor = TouchViolations = 0;
-        }
+        internal static int TouchViolations { get => Mine.TouchViolations; private set => Mine.TouchViolations = value; }
 
         /// <summary>The last change of <paramref name="door"/>: its source and when (NaN: none seen this round). True: one was seen.</summary>
         internal static bool Last(Door door, out DoorSource source, out double at)

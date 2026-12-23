@@ -16,18 +16,18 @@ using System.Collections.Generic;
 namespace CrewWorkPriorities
 {
     /// <summary>The post-battle checklist (ADDENDUM §23.1): its line, and what it raises while the battle is over.</summary>
-    internal static class PostBattle
+    internal static partial class PostBattle
     {
         /// <summary>Scratch: the live enemy-vessel incidents.</summary>
         private static readonly List<(int Key, IncidentState State)> incidents = new List<(int, IncidentState)>();
         /// <summary>Each incident's state last second.</summary>
-        private static readonly Dictionary<int, IncidentState> last = new Dictionary<int, IncidentState>();
+        private static Dictionary<int, IncidentState> last => Mine.last;
         /// <summary>Scratch: the idle pumps.</summary>
-        private static readonly List<Pump> pumps = new List<Pump>();
+        private static List<Pump> pumps => Mine.pumps;
         /// <summary>The checklist lines this round.</summary>
-        internal static int Lists { get; private set; }
+        internal static int Lists { get => Mine.Lists; private set => Mine.Lists = value; }
         /// <summary>The last checklist line (the live check and the round report).</summary>
-        internal static string LastLine { get; private set; } = "";
+        internal static string LastLine { get => Mine.LastLine; private set => Mine.LastLine = value; }
 
         /// <summary>The checklist runs: its switch and the enemy-vessel incidents (no incident, nothing to list).</summary>
         internal static bool On => Fixes.IncidentChecklist.On && Fixes.IncidentEnemyVessel.On;
@@ -89,15 +89,6 @@ namespace CrewWorkPriorities
             Log.Key(LogArea.Combat, $"[CWP 戰後] {LastLine}");
             Journal.Note("事故", $"戰後：{LastLine}");
             Audit.Count("戰後", "清單");
-        }
-
-        /// <summary>Round start.</summary>
-        internal static void Reset()
-        {
-            last.Clear();
-            incidents.Clear();
-            Lists = 0;
-            LastLine = "";
         }
     }
 }

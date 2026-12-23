@@ -43,23 +43,12 @@ namespace CrewWorkPriorities
         private const double StepCacheTime = 1.0, StepNoteEvery = 120.0;
         private static readonly List<Step> NoSteps = new List<Step>();
 
-        private static readonly Dictionary<(CharacterHealth, int, Character), (double At, int Signature, List<Step> Steps)> stepCache =
-            new Dictionary<(CharacterHealth, int, Character), (double, int, List<Step>)>();
+        private static Dictionary<(CharacterHealth, int, Character), (double At, int Signature, List<Step> Steps)> stepCache => Mine.stepCache;
         /// <summary>Each patient's <see cref="Signature"/>, worked out once a frame.</summary>
-        private static readonly Dictionary<CharacterHealth, (double At, int Value)> signed = new Dictionary<CharacterHealth, (double, int)>();
-        private static readonly Dictionary<(Character, Identifier, Identifier), double> stepNoted = new Dictionary<(Character, Identifier, Identifier), double>();
+        private static Dictionary<CharacterHealth, (double At, int Value)> signed => Mine.signed;
+        private static Dictionary<(Character, Identifier, Identifier), double> stepNoted => Mine.stepNoted;
         /// <summary>Patient and item pairs this round that were given as a step.</summary>
-        private static readonly HashSet<(Character, Identifier)> stepped = new HashSet<(Character, Identifier)>();
-
-        private static void ResetSteps()
-        {
-            stepCache.Clear();
-            signed.Clear();
-            stepNoted.Clear();
-            stepped.Clear();
-            makerItems.Clear();
-            stepAfflictions.Clear();
-        }
+        private static HashSet<(Character, Identifier)> stepped => Mine.stepped;
 
         /// <summary>Ask again for this patient (the test harness changes afflictions, skills and items within the frame).</summary>
         private static void ForgetSteps(Character c)

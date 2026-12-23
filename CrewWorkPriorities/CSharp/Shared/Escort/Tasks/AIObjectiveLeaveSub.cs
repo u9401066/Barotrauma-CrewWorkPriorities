@@ -16,8 +16,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal sealed partial class AIObjectiveLeaveSub : AIObjective
     {
-        internal static Module Register() => new Module("出艙") { Reset = ResetLog };
-
         private const double WalkLimit = 90.0;
         private const double OutLimit = 30.0;
         /// <summary>How long it waits for a linked airlock's inner door, and how often it looks for a way again.</summary>
@@ -40,15 +38,9 @@ namespace CrewWorkPriorities
         public override bool ConcurrentObjectives => true;
 
         private const double LogInterval = 15.0;
-        private static readonly Dictionary<Character, (string Text, double At)> lastLog = new Dictionary<Character, (string, double)>();
+        private static Dictionary<Character, (string Text, double At)> lastLog => Mine.lastLog;
 
-        internal static void ResetLog()
-        {
-            lastLog.Clear();
-            heading.Clear();
-        }
-
-        private static readonly Dictionary<Character, double> heading = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> heading => Mine.heading;
 
         /// <summary>On its way out of the sub it's in right now.</summary>
         internal static bool IsHeadingOut(Character c) => heading.TryGetValue(c, out double at) && GameClock.Now - at < 3.0;

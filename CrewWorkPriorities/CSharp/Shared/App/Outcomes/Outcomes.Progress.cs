@@ -54,13 +54,6 @@ namespace CrewWorkPriorities
                 }
                 return looked;
             }
-
-            /// <summary>Round start: the specs are looked at again.</summary>
-            public override void Reset()
-            {
-                late.Clear();
-                specsSeen = false;
-            }
         }
     }
 }

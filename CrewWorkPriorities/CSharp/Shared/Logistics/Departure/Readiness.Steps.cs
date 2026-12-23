@@ -18,11 +18,12 @@ namespace CrewWorkPriorities
     internal static partial class Readiness
     {
         /// <summary>The build in progress (null: none).</summary>
-        private static IEnumerator<int> stepping;
+        private static ref IEnumerator<int> stepping => ref Mine.stepping;
         /// <summary>The lists the build in progress fills.</summary>
-        private static List<string> stepProblems, stepAll;
+        private static ref List<string> stepProblems => ref Mine.stepProblems;
+        private static ref List<string> stepAll => ref Mine.stepAll;
         /// <summary>The frame of the last step (game seconds; one step per frame).</summary>
-        private static double lastStep = double.NaN;
+        private static ref double lastStep => ref Mine.lastStep;
 
         /// <summary>
         /// A list built at most <paramref name="maxAge"/> seconds ago (a copy); false, and a build is started when none is
@@ -94,14 +95,6 @@ namespace CrewWorkPriorities
             cachedAt = now;
             stepping = null;
             return false;
-        }
-
-        /// <summary>Round start: no build carried over.</summary>
-        private static void ResetSteps()
-        {
-            stepping = null;
-            stepProblems = stepAll = null;
-            lastStep = double.NaN;
         }
     }
 }

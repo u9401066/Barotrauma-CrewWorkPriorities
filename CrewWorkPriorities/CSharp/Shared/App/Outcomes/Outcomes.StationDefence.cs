@@ -37,9 +37,6 @@ namespace CrewWorkPriorities
             private readonly HashSet<WorkKey> open = new HashSet<WorkKey>();
             private readonly List<WorkKey> stale = new List<WorkKey>();
 
-            /// <summary>Round start: nothing has waited.</summary>
-            public override void Reset() => openSince.Clear();
-
             /// <summary>Every open offer of the table against the leases of the bots who could take it.</summary>
             public override int Check(double now, List<Violation> into)
             {

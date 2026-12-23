@@ -43,22 +43,13 @@ namespace CrewWorkPriorities
         private const double MadeSettle = 5.0;
         /// <summary>A kind that couldn't be recycled a moment ago (no fabricator, no materials) is not worked out again for this long.</summary>
         private const double NoBatchHold = 30.0;
-        private static readonly List<Running> running = new List<Running>();
-        private static readonly Dictionary<Item, double> made = new Dictionary<Item, double>();
+        private static List<Running> running => Mine.running;
+        private static Dictionary<Item, double> made => Mine.made;
         /// <summary>
         /// Why a kind can't be recycled, until when: forty spent rods with no uranium aboard are one question, not forty;
         /// a batch whose trip failed holds its kind for <see cref="SkipTime"/>.
         /// </summary>
-        private static readonly Dictionary<ItemPrefab, (double Until, string Why)> noBatch = new Dictionary<ItemPrefab, (double, string)>();
-
-        private static void ResetRecycle()
-        {
-            running.Clear();
-            made.Clear();
-            noBatch.Clear();
-            recycleOf.Clear();
-            recycleIndex = null;
-        }
+        private static Dictionary<ItemPrefab, (double Until, string Why)> noBatch => Mine.noBatch;
 
         /// <summary>
         /// A recycle batch for this spent item now (null with the reason): &lt;Empties recycle="auto"&gt;, its recipe, a free

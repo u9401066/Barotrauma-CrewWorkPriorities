@@ -12,17 +12,9 @@ namespace CrewWorkPriorities
     internal static partial class Refuel
     {
         /// <summary>Station swaps this round: [0] fuel machines, [1] oxygen machines.</summary>
-        private static readonly int[] stationSwaps = new int[2];
+        private static int[] stationSwaps => Mine.stationSwaps;
         /// <summary>Station machines below their leave level that the upkeep looks after (set each second in Update).</summary>
-        private static int topUpLeft;
-
-        /// <summary>Round start: the counters, and the backlog's source (idempotent: the same name replaces).</summary>
-        private static void ResetHome()
-        {
-            stationSwaps[0] = stationSwaps[1] = 0;
-            topUpLeft = 0;
-            HomeBacklog.Register("離家補滿", () => TopUpLeft);
-        }
+        private static ref int topUpLeft => ref Mine.topUpLeft;
 
         /// <summary>One more swap at a station machine of this kind.</summary>
         private static void CountStationSwap(bool oxygen) => stationSwaps[oxygen ? 1 : 0]++;

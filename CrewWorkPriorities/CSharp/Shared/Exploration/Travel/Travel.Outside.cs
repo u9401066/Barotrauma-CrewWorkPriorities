@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         /// <summary>The way they went in this close: its door is worked from here.</summary>
         private const float DoorReach = 600f;
 
-        private static readonly Dictionary<Character, double> ownerSaid = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> ownerSaid => Mine.ownerSaid;
 
         /// <summary>
         /// The lead is in a site, the bot in the water: CWP steers while vanilla's pathfinder has no (good) way to them.

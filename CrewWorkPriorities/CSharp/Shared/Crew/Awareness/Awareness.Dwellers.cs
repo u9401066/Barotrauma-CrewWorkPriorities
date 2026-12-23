@@ -18,9 +18,9 @@ namespace CrewWorkPriorities
         /// <summary>How the crew member told by a dweller learned it (in the console's "感知" lines).</summary>
         private const string DwellerHow = "居民通報";
 
-        private static readonly List<Character> dwellers = new List<Character>();
+        private static List<Character> dwellers => Mine.dwellers;
         /// <summary>How often this round a dweller told the crew something nobody knew (cwp_status).</summary>
-        private static int dwellerReports;
+        private static ref int dwellerReports => ref Mine.dwellerReports;
 
         /// <summary>The dwellers who can look and talk, only while the station is home (the events there exist only then).</summary>
         private static void GatherDwellers()

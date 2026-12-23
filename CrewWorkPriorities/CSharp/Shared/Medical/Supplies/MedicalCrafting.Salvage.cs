@@ -22,19 +22,11 @@ namespace CrewWorkPriorities
         private const double TrackInterval = 2.0;
 
         /// <summary>When each item was last seen in a player's inventory, or in a crewmate's outside our subs.</summary>
-        private static readonly Dictionary<Item, double> handled = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> handled => Mine.handled;
         /// <summary>Items a salvage run failed on this round, and kinds that gave nothing: not tried again.</summary>
-        private static readonly HashSet<Item> givenUp = new HashSet<Item>();
-        private static readonly HashSet<Identifier> barren = new HashSet<Identifier>();
-        private static double nextTrack;
-
-        private static void ResetSalvage()
-        {
-            handled.Clear();
-            givenUp.Clear();
-            barren.Clear();
-            nextTrack = 0;
-        }
+        private static HashSet<Item> givenUp => Mine.givenUp;
+        private static HashSet<Identifier> barren => Mine.barren;
+        private static ref double nextTrack => ref Mine.nextTrack;
 
         /// <summary>
         /// A run that really failed: that item isn't tried again this round, unless the medic has it back in its pockets

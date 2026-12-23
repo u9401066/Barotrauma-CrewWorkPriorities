@@ -28,11 +28,11 @@ namespace CrewWorkPriorities
         private const float CalmTellGap = 8f;
 
         /// <summary>When each player was last told something.</summary>
-        private static readonly Dictionary<Character, double> toldAt = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> toldAt => Mine.toldAt;
         /// <summary>Lines said to single players this round by what they are about, those the gap or a fight held back, and the most in one minute.</summary>
-        private static readonly int[] told = new int[3];
-        private static readonly Queue<double> toldTimes = new Queue<double>();
-        private static int toldMost;
+        private static int[] told => Mine.told;
+        private static Queue<double> toldTimes => Mine.toldTimes;
+        private static ref int toldMost => ref Mine.toldMost;
 
         /// <summary>
         /// Says <paramref name="text"/> (with his name in it) to <paramref name="player"/> alone. True: said; false: it may not
@@ -98,15 +98,6 @@ namespace CrewWorkPriorities
         {
             int all = told[0] + told[1] + told[2];
             return all == 0 ? "" : $"搭檔：對單一玩家說 {all} 句（人命 {told[(int)Word.Life]}、他的砲 {told[(int)Word.Gun]}、其他 {told[(int)Word.Other]}），最忙的一分鐘 {toldMost} 句";
-        }
-
-        /// <summary>Round start: nobody told anything.</summary>
-        private static void ResetTold()
-        {
-            toldAt.Clear();
-            toldTimes.Clear();
-            System.Array.Clear(told, 0, told.Length);
-            toldMost = 0;
         }
     }
 }

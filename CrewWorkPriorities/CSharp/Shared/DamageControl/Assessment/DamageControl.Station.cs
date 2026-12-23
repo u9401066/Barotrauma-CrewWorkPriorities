@@ -17,23 +17,23 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class DamageControl
     {
-        private static readonly List<Gap> stationBreaches = new List<Gap>();
+        private static List<Gap> stationBreaches => Mine.stationBreaches;
         /// <summary>Station rooms in trouble (water, a known breach, a known fire), and whether people are in or next to each.</summary>
-        private static readonly Dictionary<Hull, bool> stationTrouble = new Dictionary<Hull, bool>();
-        private static int stationWasLevel;
+        private static Dictionary<Hull, bool> stationTrouble => Mine.stationTrouble;
+        private static ref int stationWasLevel => ref Mine.stationWasLevel;
         /// <summary>When the station's raw level last reached the level shown (a drop is shown only after <see cref="StationLevelHold"/> s).</summary>
-        private static double stationLevelAt;
+        private static ref double stationLevelAt => ref Mine.stationLevelAt;
         /// <summary>A lower station level is taken this long after the higher one was last seen (a dweller walking in and out of a wet room).</summary>
         internal const double StationLevelHold = 10.0;
 
         /// <summary>Station rooms more than half under water (as the crew last saw them).</summary>
-        internal static int StationFlooded { get; private set; }
+        internal static int StationFlooded { get => Mine.StationFlooded; private set => Mine.StationFlooded = value; }
         /// <summary>Known breaches of our station while it is home.</summary>
         internal static IReadOnlyList<Gap> StationBreaches => stationBreaches;
         /// <summary>0: nothing; 1: trouble in empty rooms only (ordinary work); 2: trouble where people are (life-critical).</summary>
-        internal static int StationLevelNow { get; private set; }
+        internal static int StationLevelNow { get => Mine.StationLevelNow; private set => Mine.StationLevelNow = value; }
         /// <summary>Water coming into a station room people are in: they (only they) suit up.</summary>
-        internal static bool StationSuitUp { get; private set; }
+        internal static bool StationSuitUp { get => Mine.StationSuitUp; private set => Mine.StationSuitUp = value; }
         /// <summary>Water to deal with in the station: a flooded room or a known breach (the doors are closed against it).</summary>
         internal static bool StationWet => StationFlooded > 0 || stationBreaches.Count > 0;
 
@@ -72,15 +72,6 @@ namespace CrewWorkPriorities
         /// <paramref name="hold"/> s, so people stepping in and out of a room in trouble don't flip it every second.
         /// </summary>
         internal static int HeldLevel(int raw, int shown, double sinceShownSeen, double hold) => raw >= shown || sinceShownSeen >= hold ? raw : shown;
-
-        private static void ResetStation()
-        {
-            stationBreaches.Clear();
-            stationTrouble.Clear();
-            StationFlooded = StationLevelNow = stationWasLevel = 0;
-            stationLevelAt = 0;
-            StationSuitUp = false;
-        }
 
         /// <summary>Once a second from <see cref="Refresh"/>, after the sub's own state: the station's, while it is home.</summary>
         private static void RefreshStation()

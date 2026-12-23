@@ -12,9 +12,9 @@ namespace CrewWorkPriorities
     internal static partial class Teamwork
     {
         /// <summary>2.21.0: the Carry tasks of running stretcher jobs (patient id → the offer), kept up while the job runs.</summary>
-        private static readonly Dictionary<int, (WorkOffer Offer, Character Helper)> carries = new Dictionary<int, (WorkOffer, Character)>();
+        private static Dictionary<int, (WorkOffer Offer, Character Helper)> carries => Mine.carries;
         /// <summary>2.22.9 recheck 2 (r2b-1): game seconds the stretcher scan last reached its publishing pass (NaN: not this round).</summary>
-        private static double carryPassAt = double.NaN;
+        private static ref double carryPassAt => ref Mine.carryPassAt;
 
         /// <summary>2.22.9 recheck 2 (r2b-1): the board computes Carry (on or in shadow; not off, not isolated), so the scan publishes.</summary>
         internal static bool CarryComputed => WorkBoard.IsOn(WorkKind.Carry) || WorkBoard.IsShadow(WorkKind.Carry);

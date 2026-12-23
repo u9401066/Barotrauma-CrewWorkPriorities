@@ -12,8 +12,8 @@ namespace CwpCrews
 {
     /// <summary>
     /// convert compile.rsp tools/crews Shared-folder [Class | Area/ …]: moves the crew's fields of the named classes or areas
-    /// (none named: of all; inspect.ps1 asks for "all") out of the static fields into objects, one per class and crew, in Class.CrewState.cs: CrewState, made
-    /// anew each round, and SessionState for what rounds.txt keeps for the session. Where a field was declared a property of the
+    /// (none named: of all; inspect.ps1 asks for "all") out of the static fields into objects, one per class and crew, in Class.CrewState.cs: CrewState, new
+    /// each round, and SessionState for what rounds.txt keeps for the session. Where a field was declared a property of the
     /// same name stays ("static ref double next => ref Mine.next;"), so no use of it changes. Comments, order and everything
     /// else stay as they are; what can't be converted is left alone and said. The Shared folder is changed in place.
     ///
@@ -29,13 +29,15 @@ namespace CwpCrews
             var state = new State(args[0], args[1]);
             string root = Path.GetFullPath(args[2]);
             var wanted = args.Skip(3).ToHashSet();
+            bool Wanted(Field f) => wanted.Count == 0 || wanted.Contains(f.Outer.Name) || wanted.Contains(f.Area + "/");
             var said = new List<string>();
+            var asking = Asks.Asking(state);
             var slots = Slots.Read(state.Source).ToDictionary(s => s.Name, s => s.Slot);
             // CrewState, SessionState, or null: a static field.
             string Should(Field f) => !state.Of(f).Crews ? null : state.Decisions.Session(f) ? "SessionState" : "CrewState";
             var work = state.All.Select(v => v.Field).Where(f => f.State.Length > 0 || Should(f) != null && f.Area is not ("Dev" or "Domain" or "Foundation"))
-                .Where(f => wanted.Count == 0 || wanted.Contains(f.Outer.Name) || wanted.Contains(f.Area + "/"))
-                .Where(f => f.State != (Should(f) ?? "") && Movable(f, state, said)).ToList();
+                .Where(f => Wanted(f) && f.State != (Should(f) ?? "") && Movable(f, state, asking, said)).ToList();
+            foreach (var guess in state.Static.Where(v => !v.Crews && Wanted(v.Field))) { said.Add($"{guess.Field.Key}: only guessed to be everyone's ({guess.Why}). Say whose it is, then convert again: {Whose}"); }
             foreach (var name in wanted.Where(w => !state.All.Any(v => v.Field.Outer.Name == w || v.Field.Area + "/" == w))) { said.Add($"{name}: no such class or area"); }
             int lines = 0, files = 0;
             foreach (var module in work.GroupBy(f => f.Outer.Name).OrderBy(g => g.Key, StringComparer.Ordinal))
@@ -45,15 +47,17 @@ namespace CwpCrews
                 foreach (var owner in module.GroupBy(f => f.Holder, SymbolEqualityComparer.Default)) { MakePartial(root, (INamedTypeSymbol)owner.Key, state.Source); }
                 files++;
             }
-            if (work.Count > 0) { WriteCrews(root); }
             foreach (var s in said) { Console.WriteLine("left  " + s); }
             foreach (var f in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories).Where(f => File.ReadLines(f).Count() > 400)) { Console.WriteLine($"long  {Path.GetRelativePath(root, f)}: {File.ReadLines(f).Count()} lines (split it by hand)"); }
             Console.WriteLine($"CONVERT fields moved={work.Count(f => f.State.Length == 0)} changed place={work.Count(f => f.State.Length > 0 && Should(f) != null)} moved back={work.Count(f => Should(f) == null)} left={said.Count} classes={files} declaration lines rewritten={lines}");
             return 0;
         }
 
+        /// <summary>The way on for a field that the code alone doesn't show to be a crew's.</summary>
+        internal const string Whose = "a session line in tools/crews/rounds.txt when it is the crew's and outlives the round, a crew line in tools/crews/crews.txt when it is new each round, a shared line there when it is everyone's";
+
         /// <summary>What would mean something else, or not compile, as a property into an object.</summary>
-        private static bool Movable(Field f, State state, List<string> said)
+        private static bool Movable(Field f, State state, Dictionary<IMethodSymbol, Field> asking, List<string> said)
         {
             if (f.State.Length > 0)
             {
@@ -70,19 +74,8 @@ namespace CwpCrews
             else if (f.Symbol.GetAttributes().Length > 0 && f.Symbol.AssociatedSymbol == null) { no = "has attributes"; }
             else if (f.Holder.IsGenericType) { no = "in a generic class"; }
             else if (f.Holder.TypeKind != TypeKind.Class) { no = "not in a class"; }
-            else if (f.Initializer != null)
-            {
-                // The first value is made when the crew is made, not when the class is first used: it may not ask for anything
-                // that changes in between or that belongs to a crew.
-                var model = state.Source.Model(f.Initializer.SyntaxTree);
-                foreach (var node in f.Initializer.DescendantNodesAndSelf().OfType<SimpleNameSyntax>())
-                {
-                    if (node.Ancestors().OfType<LambdaExpressionSyntax>().Any(l => f.Initializer.Span.Contains(l.Span))) { continue; }
-                    var symbol = model.GetSymbolInfo(node).Symbol;
-                    if (symbol is IFieldSymbol or IPropertySymbol && symbol.IsStatic && state.Facts.Fields.TryGetValue(symbol.OriginalDefinition, out var other) && !other.Once) { no = $"its first value reads {other.Key}"; }
-                    if (symbol is IPropertySymbol { IsStatic: true } p && !state.Facts.Fields.ContainsKey(p) && !(p.ContainingType.IsValueType || p.Name is "Empty" or "Ordinal" or "OrdinalIgnoreCase" or "Default" or "Instance")) { no = $"its first value asks {p.ContainingType.Name}.{p.Name}"; }
-                }
-            }
+            // Worked out anew at every round's start: the clock, the settings and the world may be asked, a crew's state may not (CWP137).
+            else if (Asks.Of(state, asking, f) is (Field asked, string through)) { no = $"its first value asks {asked.Key}{through}, a crew's state, which is the last round's when the new one is made: set it in the module's Begin, or on the first use"; }
             if (no == null) { return true; }
             said.Add($"{f.Key}: {no}");
             return false;

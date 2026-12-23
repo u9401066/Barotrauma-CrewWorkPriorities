@@ -25,16 +25,16 @@ namespace CrewWorkPriorities
         private const double StoredRefresh = 1.0;
 
         /// <summary>&lt;BoardFixes weldboard&gt; as read at round start (null: not read yet this round).</summary>
-        private static bool? weldLatch;
+        private static ref bool? weldLatch => ref Mine.weldLatch;
         /// <summary>The board's foam runs (a Seal lease's foam method) by bot.</summary>
-        private static readonly Dictionary<Character, AIObjectiveFoamGrenade> boardRuns = new Dictionary<Character, AIObjectiveFoamGrenade>();
+        private static Dictionary<Character, AIObjectiveFoamGrenade> boardRuns => Mine.boardRuns;
         /// <summary>The fresh grenades aboard that nobody carries (refreshed once a second when asked).</summary>
-        private static readonly List<Item> stored = new List<Item>();
+        private static List<Item> stored => Mine.stored;
         /// <summary>When <see cref="stored"/> was last listed.</summary>
-        private static double storedNext;
+        private static ref double storedNext => ref Mine.storedNext;
 
         /// <summary>Errand 11 claims made this round while &lt;BoardFixes weldboard&gt; was on (the Seal duty off the board then).</summary>
-        internal static int ErrandsWhileWeldBoard { get; private set; }
+        internal static int ErrandsWhileWeldBoard { get => Mine.ErrandsWhileWeldBoard; private set => Mine.ErrandsWhileWeldBoard = value; }
 
         /// <summary>&lt;BoardFixes weldboard&gt; for this round (latched at round start; 2.22.9: no legacy round any more).</summary>
         internal static bool WeldBoardRound => weldLatch ??= Fixes.WeldBoard.On;
@@ -147,16 +147,6 @@ namespace CrewWorkPriorities
             if (!Cadence.Due(ref storedNext, now, StoredRefresh)) { return; }
             stored.Clear();
             GrenadeStored(stored);
-        }
-
-        /// <summary>The method's memory forgotten (round start).</summary>
-        private static void ResetMethod()
-        {
-            weldLatch = null;
-            boardRuns.Clear();
-            stored.Clear();
-            storedNext = 0.0;
-            ErrandsWhileWeldBoard = 0;
         }
     }
 }

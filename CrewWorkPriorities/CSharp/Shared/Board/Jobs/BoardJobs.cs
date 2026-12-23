@@ -95,11 +95,11 @@ namespace CrewWorkPriorities
     internal static partial class BoardJobs
     {
         /// <summary>The jobs on the board by key.</summary>
-        private static readonly Dictionary<WorkKey, BoardJob> jobs = new Dictionary<WorkKey, BoardJob>();
+        private static Dictionary<WorkKey, BoardJob> jobs => Mine.jobs;
         /// <summary>The keys republished this second.</summary>
-        private static readonly HashSet<WorkKey> heard = new HashSet<WorkKey>();
+        private static HashSet<WorkKey> heard => Mine.heard;
         /// <summary>The job each granted lease carries out (its Ended runs even after the job was withdrawn).</summary>
-        private static readonly Dictionary<BoardLease, BoardJob> leased = new Dictionary<BoardLease, BoardJob>();
+        private static Dictionary<BoardLease, BoardJob> leased => Mine.leased;
         /// <summary>Keys to withdraw (reused).</summary>
         private static readonly List<WorkKey> gone = new List<WorkKey>();
         /// <summary>The features' publishers, once a second (App connects them; Board can't name the features).</summary>
@@ -110,9 +110,9 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Func<WorkOffer, string> Suspended = offer => null;
         /// <summary>Jobs published this round, and withdrawn.</summary>
-        internal static int Published { get; private set; }
+        internal static int Published { get => Mine.Published; private set => Mine.Published = value; }
         /// <summary>Jobs withdrawn this round (no longer wanted).</summary>
-        internal static int Withdrawn { get; private set; }
+        internal static int Withdrawn { get => Mine.Withdrawn; private set => Mine.Withdrawn = value; }
 
         /// <summary>The adapter publishes now: the Job kind on the board (not in shadow, not handed to vanilla; 2.22.9: jobs retired).</summary>
         internal static bool On => WorkBoard.IsOn(WorkKind.Job);
@@ -338,18 +338,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The report's group of a job's lease (the job's own, else 工作).</summary>
         internal static string GroupOf(BoardLease lease) => (OfLease(lease) ?? Of(lease.Key))?.Group is string g && g.Length > 0 ? g : WorkKinds.Label(WorkKind.Job);
-
-        /// <summary>Round start: forgets the jobs (the feed forgets its own entries).</summary>
-        public static void Reset()
-        {
-            jobs.Clear();
-            leased.Clear();
-            heard.Clear();
-            gone.Clear();
-            Published = 0;
-            Withdrawn = 0;
-            ResetEmpty();
-            ResetLegacy();
-        }
     }
 }

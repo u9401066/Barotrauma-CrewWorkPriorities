@@ -7,17 +7,10 @@ namespace CrewWorkPriorities
     /// <summary>cwp_trace: a line in the console whenever a bot switches to another job, and when one of CWP's trips ends and why.</summary>
     internal static partial class Reports
     {
-        private static readonly Dictionary<Character, string> lastTrace = new Dictionary<Character, string>();
+        private static Dictionary<Character, string> lastTrace => Mine.lastTrace;
         /// <summary>When an ending line was last printed for a bot's trip and kind of ending (the same one at most every 30 s).</summary>
-        private static readonly Dictionary<(Character, string), double> endingSaid = new Dictionary<(Character, string), double>();
+        private static Dictionary<(Character, string), double> endingSaid => Mine.endingSaid;
         private const double EndingHold = 30.0;
-
-        public static void ResetTrace()
-        {
-            lastTrace.Clear();
-            endingSaid.Clear();
-            Executor.Trips.ResetEndings();
-        }
 
         public static string ToggleTrace()
         {

@@ -56,21 +56,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The jobs made so far by item id.</summary>
-        private static readonly BoardJobs.JobCache<EmptyJob> emptyJobs = new BoardJobs.JobCache<EmptyJob>();
+        private static BoardJobs.JobCache<EmptyJob> emptyJobs => Mine.emptyJobs;
         /// <summary>The wants on the board now (reused).</summary>
-        private static readonly List<EmptyJob> wants = new List<EmptyJob>();
+        private static List<EmptyJob> wants => Mine.wants;
         /// <summary>The ledger's needs (reused).</summary>
-        private static readonly List<Need> ledgerNeeds = new List<Need>();
+        private static List<Need> ledgerNeeds => Mine.ledgerNeeds;
         /// <summary>When the ledger is read next.</summary>
-        private static double nextLedger;
-
-        /// <summary>Round start: no job, no want.</summary>
-        private static void ResetJobs()
-        {
-            emptyJobs.Clear();
-            wants.Clear();
-            nextLedger = 0;
-        }
+        private static ref double nextLedger => ref Mine.nextLedger;
 
         /// <summary>
         /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt; and &lt;Empties enabled&gt;): the ledger's needs (every

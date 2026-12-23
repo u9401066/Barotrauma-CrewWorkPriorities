@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The draw or test wanted now (null: none).</summary>
-        private static Wanted want;
+        private static ref Wanted want => ref Mine.want;
 
         /// <summary>
         /// ShipMode.Crisis without the dead letters (a hard mode, Combat, Flooding, Abandon, or an enemy vessel open) while the
@@ -176,8 +176,5 @@ namespace CrewWorkPriorities
             nextUpdate = System.Math.Min(nextUpdate, GameClock.Now + 1.0);
             Log.Detail(LogArea.Medical, $"[CWP 血庫] {j.Medic.Name} 先放下「{j.What}」：工作板收回（{why}）", Color.LightBlue);
         }
-
-        /// <summary>Round start: the board's side forgotten.</summary>
-        private static void ResetBoard() => want = null;
     }
 }

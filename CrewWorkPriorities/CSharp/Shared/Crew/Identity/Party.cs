@@ -8,7 +8,7 @@ using System.Collections.Generic;
 namespace CrewWorkPriorities
 {
     /// <summary>People near each other as one party (2.25.1): who belongs together, and how their names are said.</summary>
-    internal static class Party
+    internal static partial class Party
     {
         /// <summary>This close (px, 20 m) two people belong together; anyone near one member is in the party.</summary>
         public const float Near = 2000f;
@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         private const int NamesSaid = 3;
 
         /// <summary>The pairs linked when last looked at (the lower id first).</summary>
-        private static readonly HashSet<(Character, Character)> links = new HashSet<(Character, Character)>();
+        private static HashSet<(Character, Character)> links => Mine.links;
 
         /// <summary>Two people belong together at this distance (pure): within the range, or within its wider edge when they did before.</summary>
         internal static bool Linked(float distance, bool before) => distance <= Near * (before ? Apart : 1f);
@@ -66,9 +66,6 @@ namespace CrewWorkPriorities
             }
             return people.Count <= NamesSaid ? list : Lines.Get("players.more", "[list]等 [n] 人", ("list", list), ("n", people.Count.ToString()));
         }
-
-        /// <summary>Round start: no pairs.</summary>
-        internal static void Reset() => links.Clear();
 
         /// <summary>The pair belongs together now (remembered for the wider edge).</summary>
         private static bool Together(Character a, Character b)

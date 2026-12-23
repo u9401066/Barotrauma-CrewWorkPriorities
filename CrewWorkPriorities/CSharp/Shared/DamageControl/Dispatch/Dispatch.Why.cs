@@ -12,12 +12,12 @@ namespace CrewWorkPriorities
     internal static partial class Dispatch
     {
         /// <summary>The known breaches of the hull asked about (scratch of <see cref="WhyUnstaffed"/>).</summary>
-        private static readonly List<Gap> whyGaps = new List<Gap>();
+        private static List<Gap> whyGaps => Mine.whyGaps;
         /// <summary>The hull asked about (scratch of <see cref="WhyUnstaffed"/>).</summary>
-        private static Hull whyHull;
+        private static ref Hull whyHull => ref Mine.whyHull;
         /// <summary>The whole second <see cref="WeldToolsAboard"/> was last counted, and its answer.</summary>
-        private static long weldToolsAt = -1;
-        private static bool weldTools;
+        private static ref long weldToolsAt => ref Mine.weldToolsAt;
+        private static ref bool weldTools => ref Mine.weldTools;
 
         /// <summary>
         /// Why no seal duty's lease is on hull <paramref name="hullId"/> although it has known breaches, in plain words for

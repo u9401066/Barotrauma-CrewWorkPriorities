@@ -29,7 +29,8 @@ namespace CrewWorkPriorities
         /// <summary>What the cache was built from: the item catalog's version and how many items Neurotrauma codes.</summary>
         private static (int Catalog, int Coded) builtFrom = (-1, -1);
 
-        public static void Reset() => announced = false;
+        /// <summary>A round starts: its verdicts are announced once more.</summary>
+        private static void Reset() => announced = false;
 
         /// <summary>
         /// The verdict on this item from its own definition (medical.xml's corrections are applied by MedicalKnowledge).

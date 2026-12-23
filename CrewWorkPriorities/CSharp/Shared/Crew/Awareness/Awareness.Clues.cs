@@ -59,11 +59,11 @@ namespace CrewWorkPriorities
         /// <summary>An event that started this long before a noise (or after it) may be what made it.</summary>
         private const double NoiseCause = 5.0;
 
-        private static readonly List<Clue> clues = new List<Clue>();
-        private static double fireKnownAt = double.NegativeInfinity;
-        private static double smokeQuietUntil;
+        private static List<Clue> clues => Mine.clues;
+        private static ref double fireKnownAt => ref Mine.fireKnownAt;
+        private static ref double smokeQuietUntil => ref Lasting.smokeQuietUntil;
         /// <summary>2.22.5 (K4): the last clue number given (never reset, so a number is never reused within a session).</summary>
-        private static int lastClueId;
+        private static ref int lastClueId => ref Lasting.lastClueId;
 
         internal static IReadOnlyList<Clue> Clues => clues;
 

@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     internal static partial class Surgery
     {
         /// <summary>The open patients in whom the crew saw something it knows how to cure there (until they are closed).</summary>
-        private static readonly HashSet<Character> knownCuts = new HashSet<Character>();
+        private static HashSet<Character> knownCuts => Mine.knownCuts;
         /// <summary>Sawed bones: an amputation is under way.</summary>
         private static readonly Identifier SawedBones = "sawedbones".ToIdentifier();
 

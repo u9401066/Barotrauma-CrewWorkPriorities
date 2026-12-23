@@ -126,34 +126,23 @@ namespace CrewWorkPriorities
         // ---------------------------------------------------------------- live
 
         private const double VitalsCacheTime = 1.0;
-        private static readonly Dictionary<Character, (double At, Vitals Value)> vitals = new Dictionary<Character, (double, Vitals)>();
-        private static readonly Dictionary<Character, Queue<(double At, float[] Values)>> signHistory = new Dictionary<Character, Queue<(double, float[])>>();
-        private static readonly Dictionary<Character, string> lastSaid = new Dictionary<Character, string>();
-        private static readonly Dictionary<Character, (double At, Gravity Level)> lastSaidAt = new Dictionary<Character, (double, Gravity)>();
+        private static Dictionary<Character, (double At, Vitals Value)> vitals => Mine.vitals;
+        private static Dictionary<Character, Queue<(double At, float[] Values)>> signHistory => Mine.signHistory;
+        private static Dictionary<Character, string> lastSaid => Mine.lastSaid;
+        private static Dictionary<Character, (double At, Gravity Level)> lastSaidAt => Mine.lastSaidAt;
         /// <summary>A change that isn't worse than the last line waits this long (rising flips on and off).</summary>
         private const double SayEvery = 15.0;
 
-        private static readonly Dictionary<Character, double> offDutyAt = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> offDutyAt => Mine.offDutyAt;
         /// <summary>Once off duty by a sign that rises, a patient stays off this long after it last rose (while still serious).</summary>
         internal const double OffDutyHold = 90.0;
 
         /// <summary>Still off duty although the sign isn't rising right now. Checked by cwp:selftest.</summary>
         internal static bool StaysOff(bool serious, double sinceOff, double hold) => serious && sinceOff < hold;
 
-        private static void ResetVitals()
-        {
-            offDutyAt.Clear();
-            vitals.Clear();
-            signHistory.Clear();
-            lastSaid.Clear();
-            lastSaidAt.Clear();
-            faints.Clear();
-            wasDown.Clear();
-        }
-
         /// <summary>When each crewmate passed out with vitality left (the last <see cref="FaintSpan"/> seconds), and who was down a second ago.</summary>
-        private static readonly Dictionary<Character, List<double>> faints = new Dictionary<Character, List<double>>();
-        private static readonly HashSet<Character> wasDown = new HashSet<Character>();
+        private static Dictionary<Character, List<double>> faints => Mine.faints;
+        private static HashSet<Character> wasDown => Mine.wasDown;
 
         /// <summary>How often they passed out with vitality left lately (0 without the vital signs).</summary>
         internal static int Faints(Character c) => c != null && faints.TryGetValue(c, out var list) ? list.Count : 0;
@@ -195,7 +184,7 @@ namespace CrewWorkPriorities
             (Capabilities.Has(Capability.Organs) || Capabilities.Has(Capability.Consciousness));
 
         /// <summary>The ids read for the signs: every sign, and what holds one (the needle), built on first use.</summary>
-        private static string[] sampled;
+        private static ref string[] sampled => ref Mine.sampled;
 
         private static string[] Sampled => sampled ??= Rows.Select(s => s.Id).Concat(Rows.Select(s => s.HeldBy).Where(h => h.Length > 0)).Distinct().ToArray();
 

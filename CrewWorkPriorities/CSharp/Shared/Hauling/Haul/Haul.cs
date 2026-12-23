@@ -19,8 +19,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Haul
     {
-        internal static Module Register() => new Module("搬運") { Reset = Reset };
-
         internal static readonly Identifier OrderId = "cwphaul".ToIdentifier();
         /// <summary>Loose items of the same kind this close to the one ordered come along.</summary>
         internal const float SameKindRange = 600f;
@@ -43,8 +41,8 @@ namespace CrewWorkPriorities
 
         // Vanilla drops the order that a new one of the same kind replaces before it asks for the new one's objective, so
         // the running one can't be found among the orders anymore (a second order always started over, the first was lost).
-        private static readonly Dictionary<Character, AIObjectiveHaul> hauls = new Dictionary<Character, AIObjectiveHaul>();
-        internal static readonly Dictionary<Character, AIObjectiveHaul> Mines = new Dictionary<Character, AIObjectiveHaul>();
+        private static Dictionary<Character, AIObjectiveHaul> hauls => Mine.hauls;
+        internal static Dictionary<Character, AIObjectiveHaul> Mines => Mine.Mines;
         /// <summary>
         /// The bot finished this order itself. Vanilla's DismissSelf only takes it off the objective manager (and off the
         /// clients' crew list); the server's CharacterInfo keeps it, saves it and gives it again at every round start (a mining
@@ -64,13 +62,6 @@ namespace CrewWorkPriorities
         /// <summary>The bot's haul (or mining) that is still going on, replaced just now.</summary>
         internal static AIObjectiveHaul Running(Dictionary<Character, AIObjectiveHaul> list, Character bot) =>
             list.TryGetValue(bot, out var haul) && !haul.IsCompleted && !haul.Abandon && GameClock.Now - haul.LastUpdate < StillRunning ? haul : null;
-
-        public static void Reset()
-        {
-            hauls.Clear();
-            Mines.Clear();
-            salvaging.Clear();
-        }
 
         /// <summary>Another hauler or miner is on its way to it right now.</summary>
         internal static bool TargetedByOther(Item item, Character bot) =>

@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
     }
 
     /// <summary>2.22.8 (K2): the only CWP code that changes a door.</summary>
-    internal static class DoorGate
+    internal static partial class DoorGate
     {
         /// <summary>Two different bots' presses of one door at least this far apart (s): most buttons toggle (2.20.7).</summary>
         private const double PressGap = 1.5;
@@ -41,41 +41,29 @@ namespace CrewWorkPriorities
         private const double RefuseNoteEvery = 10.0;
 
         /// <summary>The last press of each door (or button) and by whom.</summary>
-        private static readonly Dictionary<Item, (Character Who, double At)> lastPress = new Dictionary<Item, (Character, double)>();
+        private static Dictionary<Item, (Character Who, double At)> lastPress => Mine.lastPress;
         /// <summary>When each door's door.player line was said.</summary>
-        private static readonly Dictionary<int, double> playerSaid = new Dictionary<int, double>();
+        private static Dictionary<int, double> playerSaid => Mine.playerSaid;
         /// <summary>When each door's refusal was last a line.</summary>
-        private static readonly Dictionary<int, double> refuseNoted = new Dictionary<int, double>();
+        private static Dictionary<int, double> refuseNoted => Mine.refuseNoted;
         /// <summary>Each door's last write by a deciding writer (Job, Battle, Legacy): who, for whom, when (self-check 門 (a)).</summary>
-        private static readonly Dictionary<int, (DoorWriter Writer, Character Bot, double At)> lastWrite = new Dictionary<int, (DoorWriter, Character, double)>();
+        private static Dictionary<int, (DoorWriter Writer, Character Bot, double At)> lastWrite => Mine.lastWrite;
         /// <summary>Two deciding writers on one door within this many seconds fail self-check 門 (a) (SPEC §10.3).</summary>
         private const double TwoWritersWindow = 10.0;
 
         /// <summary>A CWP press is under way (Doorways' button rules: no second-guessing which door is meant).</summary>
-        internal static bool Pressing { get; private set; }
+        internal static bool Pressing { get => Mine.Pressing; private set => Mine.Pressing = value; }
         /// <summary>Job writes refused this round because a player moved the door (the round line's p).</summary>
-        internal static int RefusedPlayer { get; private set; }
+        internal static int RefusedPlayer { get => Mine.RefusedPlayer; private set => Mine.RefusedPlayer = value; }
         /// <summary>Job and Battle writes refused this round because they disagree with the winner (the round line's q).</summary>
-        internal static int RefusedWinner { get; private set; }
+        internal static int RefusedWinner { get => Mine.RefusedWinner; private set => Mine.RefusedWinner = value; }
         /// <summary>
         /// Self-check 門 (a): a door written by two different deciding writers (writer or bot) within 10 s this round. Traversal
         /// presses are not writers (§3.3); a Reflex write (someone caught in a hatch) always passes and is left out too.
         /// </summary>
-        internal static int TwoWriters { get; private set; }
+        internal static int TwoWriters { get => Mine.TwoWriters; private set => Mine.TwoWriters = value; }
         /// <summary>The last such clash in words (null: none).</summary>
-        internal static string TwoWritersSample { get; private set; }
-
-        /// <summary>Round start: no presses, no lines, no counts.</summary>
-        internal static void Reset()
-        {
-            lastPress.Clear();
-            playerSaid.Clear();
-            refuseNoted.Clear();
-            lastWrite.Clear();
-            Pressing = false;
-            RefusedPlayer = RefusedWinner = TwoWriters = 0;
-            TwoWritersSample = null;
-        }
+        internal static string TwoWritersSample { get => Mine.TwoWritersSample; private set => Mine.TwoWritersSample = value; }
 
         /// <summary>
         /// Presses <paramref name="button"/> (a door or a button that works one) for <paramref name="bot"/> as

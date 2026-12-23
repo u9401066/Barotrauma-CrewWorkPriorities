@@ -38,15 +38,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The queue, oldest first.</summary>
-        private static readonly List<Pending> queue = new List<Pending>();
+        private static List<Pending> queue => Mine.queue;
         /// <summary>The actions one Apply runs (reused).</summary>
-        private static readonly List<Pending> running = new List<Pending>();
+        private static List<Pending> running => Mine.running;
         /// <summary>A tick ran since the last board-wide pass (gone bots' and stale actions).</summary>
-        private static bool wideDue;
+        private static ref bool wideDue => ref Mine.wideDue;
         /// <summary>The Apply sub-slot.</summary>
         private static Perf.Slot applyPerf;
         /// <summary>Actions run since the round started.</summary>
-        internal static int Applied { get; private set; }
+        internal static int Applied { get => Mine.Applied; private set => Mine.Applied = value; }
 
         /// <summary>
         /// The safe point: called first in Heartbeat.SortObjectivesPrefix for <paramref name="bot"/> (before Modules.Tick):
@@ -106,14 +106,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The bot can't run its own Apply any more (removed, dead, no AI).</summary>
         private static bool Gone(Character bot) => bot == null || bot.Removed || bot.IsDead || bot.AIController is not HumanAIController;
-
-        /// <summary>Forgets the queue (round start).</summary>
-        private static void ClearQueue()
-        {
-            queue.Clear();
-            running.Clear();
-            wideDue = false;
-            Applied = 0;
-        }
     }
 }

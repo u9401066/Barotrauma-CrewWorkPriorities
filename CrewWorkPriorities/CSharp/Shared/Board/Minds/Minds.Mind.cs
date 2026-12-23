@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
         {
             /// <summary>The bot.</summary>
             public Character Bot;
-            /// <summary>Its numbers (reset with the round).</summary>
+            /// <summary>Its numbers (new with the round).</summary>
             public readonly MindState State = new MindState();
             /// <summary>The trait identifier it uses (lower case; empty: none).</summary>
             public string Trait = "";
@@ -39,16 +39,16 @@ namespace CrewWorkPriorities
             public int Occasion;
         }
 
-        private static readonly Dictionary<Character, Mind> minds = new Dictionary<Character, Mind>();
-        private static readonly HashSet<string> unknownSaid = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        private static int traitVersion;
-        private static float strength;
-        private static double strengthAt = double.NegativeInfinity;
-        private static string strengthLine;
+        private static Dictionary<Character, Mind> minds => Mine.minds;
+        private static HashSet<string> unknownSaid => Mine.unknownSaid;
+        private static ref int traitVersion => ref Mine.traitVersion;
+        private static ref float strength => ref Mine.strength;
+        private static ref double strengthAt => ref Mine.strengthAt;
+        private static ref string strengthLine => ref Mine.strengthLine;
         private static readonly Perf.Slot PerfSlot = Perf.Part("心智（性格）");
 
         /// <summary>cwp_board minds &lt;0..1&gt;: the round's strength setting instead of &lt;Minds strength&gt; (NaN: the setting).</summary>
-        public static float RoundStrength = float.NaN;
+        public static ref float RoundStrength => ref Mine.RoundStrength;
         /// <summary>The smoke check compares with and without the minds: true makes Term 0, Shift neutral and Consider Accept.</summary>
         internal static bool Bypass;
         /// <summary>A boss the crew knows of (connected by the integrator to the gunnery's boss watch; null: none).</summary>

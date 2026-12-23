@@ -75,15 +75,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The patients' records by id.</summary>
-        private static readonly Dictionary<int, Record> records = new Dictionary<int, Record>();
+        private static Dictionary<int, Record> records => Mine.records;
         /// <summary>Records to forget (reused).</summary>
         private static readonly List<int> gone = new List<int>();
         /// <summary>A tethered bot seen in an appraisal: the tether's key and label (the hand-over line after a grant).</summary>
-        private static readonly Dictionary<Character, (WorkKey Key, string Label)> tethers = new Dictionary<Character, (WorkKey, string)>();
+        private static Dictionary<Character, (WorkKey Key, string Label)> tethers => Mine.tethers;
         /// <summary>The offers and appraisals' time (效能 line, §11: at most 0.05 ms a second).</summary>
         private static readonly Perf.Slot perf = Perf.Own("手術");
         /// <summary>When <see cref="Offer"/> last ran (NaN: not this round; the self-check (e) sees a want nobody offers).</summary>
-        private static double offeredAt = double.NaN;
+        private static ref double offeredAt => ref Mine.offeredAt;
 
         /// <summary>The jobs are offered: the board's jobs on (2.22.9 D1: off, bots don't operate, vanilla).</summary>
         internal static bool On => BoardJobs.On;
@@ -385,15 +385,6 @@ namespace CrewWorkPriorities
             }
             foreach (int id in gone) { records.Remove(id); }
             gone.Clear();
-        }
-
-        /// <summary>Round start (Surgery's reset): records, tethers and the round's counts forgotten.</summary>
-        internal static void Reset()
-        {
-            records.Clear();
-            offeredAt = double.NaN;
-            tethers.Clear();
-            ResetRound();
         }
     }
 }

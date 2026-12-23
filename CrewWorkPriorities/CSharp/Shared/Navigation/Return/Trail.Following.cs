@@ -146,7 +146,7 @@ namespace CrewWorkPriorities
             public double PauseUntil;
         }
 
-        private static readonly Dictionary<Character, Chase> chase = new Dictionary<Character, Chase>();
+        private static Dictionary<Character, Chase> chase => Mine.chase;
 
         /// <summary>
         /// Out in the water with the one it follows out of sight (rock or a hull in between, or gone into a wreck): swims

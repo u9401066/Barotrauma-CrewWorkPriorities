@@ -34,12 +34,12 @@ namespace CrewWorkPriorities
     /// <summary>
     /// Every tracked state machine of the round (2.22 design §3.3, invariant I2): they register when they are built, the I2
     /// monitor asks which runs are past their timeout, the self check which specs don't validate, and the round start
-    /// forgets every run (<see cref="ResetAll"/>, from DomainHost's round reset).
+    /// forgets every run (<see cref="ForgetRuns"/>, from DomainHost's Begin).
     /// </summary>
-    internal static class MachineWatch
+    internal static partial class MachineWatch
     {
         /// <summary>The registered machines (no field initializer: a feature's static tracker may register before this file's statics run).</summary>
-        private static List<ITracked> all;
+        private static ref List<ITracked> all => ref Lasting.all;
 
         /// <summary>Every registered machine.</summary>
         public static IReadOnlyList<ITracked> All => (IReadOnlyList<ITracked>)all ?? System.Array.Empty<ITracked>();
@@ -74,8 +74,8 @@ namespace CrewWorkPriorities
             return lines;
         }
 
-        /// <summary>Round start: every machine forgets its runs.</summary>
-        internal static void ResetAll()
+        /// <summary>A round starts: every machine forgets its runs and counts. They are the crew's for the session (a spec is checked once), so no class ends its own runs then.</summary>
+        internal static void ForgetRuns()
         {
             foreach (var m in All) { m.Reset(); }
         }

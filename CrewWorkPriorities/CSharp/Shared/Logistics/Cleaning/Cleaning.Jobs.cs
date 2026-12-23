@@ -38,25 +38,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The rooms offered or being cleaned by the crew.</summary>
-        private static readonly Dictionary<Hull, Job> jobs = new Dictionary<Hull, Job>();
+        private static Dictionary<Hull, Job> jobs => Mine.jobs;
         /// <summary>Scratch: the jobs to look at.</summary>
-        private static readonly List<Job> scratch = new List<Job>();
+        private static List<Job> scratch => Mine.scratch;
         /// <summary>The resident helping now, its objective and since when (null: none).</summary>
-        private static Character resident;
-        private static AIObjectiveCleanRoom residentWork;
-        private static double residentSince;
+        private static ref Character resident => ref Mine.resident;
+        private static ref AIObjectiveCleanRoom residentWork => ref Mine.residentWork;
+        private static ref double residentSince => ref Mine.residentSince;
         /// <summary>Times a resident took a room this round.</summary>
-        private static int helped;
-
-        /// <summary>Round start: no jobs, no helper.</summary>
-        private static void ResetJobs()
-        {
-            jobs.Clear();
-            scratch.Clear();
-            resident = null;
-            residentWork = null;
-            helped = 0;
-        }
+        private static ref int helped => ref Mine.helped;
 
         /// <summary>Who is cleaning now (null: nobody).</summary>
         private static string Working

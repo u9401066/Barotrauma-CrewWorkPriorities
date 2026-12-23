@@ -28,20 +28,13 @@ namespace CrewWorkPriorities
         private static readonly FreeNeed DutyNeed = new FreeNeed(WorkKind.DamageDuty, WorkClass.Ship, float.NaN, null, FreeFlags.MainSub | FreeFlags.Aboard, FreeClaims.Unfit | FreeClaims.FireTeam | FreeClaims.Post | FreeClaims.Leased);
 
         /// <summary>The players last counted welding per room (for the line on change).</summary>
-        private static readonly Dictionary<string, (int Players, double At)> welders = new Dictionary<string, (int, double)>();
+        private static Dictionary<string, (int Players, double At)> welders => Mine.welders;
 
         /// <summary>
         /// Players count in damage control now: the board active and the duties not in shadow (shadow is 2.20.7, and Active
         /// alone is true in shadow too), and &lt;Board players&gt; (PlayerWatch.CountsInDamageControl).
         /// </summary>
         private static bool PlayersCount => WorkBoard.Active && !WorkBoard.IsShadow(WorkKind.DamageDuty) && PlayerWatch.CountsInDamageControl;
-
-        /// <summary>Forgets the welder lines and the open offers (round start).</summary>
-        private static void ResetLeases()
-        {
-            welders.Clear();
-            ResetOpen();
-        }
 
         /// <summary>
         /// The hands a threat's job gets: the pumps' quota, the seal guard's allotment for a breach job, else the threat's

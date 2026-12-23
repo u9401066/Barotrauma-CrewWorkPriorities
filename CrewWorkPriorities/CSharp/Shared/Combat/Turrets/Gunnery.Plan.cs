@@ -22,12 +22,13 @@ namespace CrewWorkPriorities
         private const float DraftBase = 5f, ColdPenalty = 5f;
 
         /// <summary>The last plan made (for the smoke check): its turrets, bots, what they were given and the result.</summary>
-        private static List<Gun> planGuns = new List<Gun>();
-        private static List<Character> planBots = new List<Character>();
-        private static List<PlanGun> planGunViews = new List<PlanGun>();
-        private static List<PlanHand> planHands = new List<PlanHand>();
-        private static int planSeats, planHolders;
-        private static int[] planResult = Array.Empty<int>();
+        private static ref List<Gun> planGuns => ref Mine.planGuns;
+        private static ref List<Character> planBots => ref Mine.planBots;
+        private static ref List<PlanGun> planGunViews => ref Mine.planGunViews;
+        private static ref List<PlanHand> planHands => ref Mine.planHands;
+        private static ref int planSeats => ref Mine.planSeats;
+        private static ref int planHolders => ref Mine.planHolders;
+        private static ref int[] planResult => ref Mine.planResult;
 
         /// <summary>For the smoke check: the last battle-station plan as it was made (turrets, bots, views, seats, result).</summary>
         internal static (IReadOnlyList<Gun> Guns, IReadOnlyList<Character> Bots, IReadOnlyList<PlanGun> GunViews, IReadOnlyList<PlanHand> Hands, int Seats, int[] Result) LastPlan =>

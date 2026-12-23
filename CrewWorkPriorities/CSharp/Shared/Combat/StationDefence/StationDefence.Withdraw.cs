@@ -20,11 +20,12 @@ namespace CrewWorkPriorities
         private const string Group = "守站撤離";
 
         /// <summary>The crew has given the station up and goes aboard.</summary>
-        internal static bool Withdrawing { get; private set; }
+        internal static bool Withdrawing { get => Mine.Withdrawing; private set => Mine.Withdrawing = value; }
         /// <summary>Since when the fight has looked otherwise than <see cref="Withdrawing"/> says (NaN: it doesn't).</summary>
-        private static double otherwiseSince = double.NaN;
+        private static ref double otherwiseSince => ref Mine.otherwiseSince;
         /// <summary>The walks aboard by bot, and the carries by patient, each built once per withdrawal.</summary>
-        private static readonly Dictionary<Character, BoardJob> walks = new Dictionary<Character, BoardJob>(), carries = new Dictionary<Character, BoardJob>();
+        private static Dictionary<Character, BoardJob> walks => Mine.walks;
+        private static Dictionary<Character, BoardJob> carries => Mine.carries;
 
         /// <summary>The withdrawal is over (or never was): its jobs end by their own Wanted.</summary>
         private static void EndWithdrawal()

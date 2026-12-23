@@ -51,11 +51,11 @@ namespace CrewWorkPriorities
         private const float ExamineRange = 300f;
         private const double ExaminedFor = 600.0;
 
-        private static readonly Dictionary<Character, double> examined = new Dictionary<Character, double>();
-        private static readonly Dictionary<(Character, Character), (double At, Decision D, Plan P)> decisions = new Dictionary<(Character, Character), (double, Decision, Plan)>();
-        private static readonly Dictionary<(Character, bool, bool), (double At, Need N)> needs = new Dictionary<(Character, bool, bool), (double, Need)>();
+        private static Dictionary<Character, double> examined => Mine.examined;
+        private static Dictionary<(Character, Character), (double At, Decision D, Plan P)> decisions => Mine.decisions;
+        private static Dictionary<(Character, bool, bool), (double At, Need N)> needs => Mine.needs;
         /// <summary>The drag route checked per patient and destination (a path search is costly: kept 2 s).</summary>
-        private static readonly Dictionary<(Character, ISpatialEntity), (double At, bool Safe, string Why)> routes = new Dictionary<(Character, ISpatialEntity), (double, bool, string)>();
+        private static Dictionary<(Character, ISpatialEntity), (double At, bool Safe, string Why)> routes => Mine.routes;
 
         /// <summary>Seconds to drag the patient to the bed (vanilla's rescue distance at <see cref="DragSpeed"/>, plus 5).</summary>
         internal static float Eta(Character patient, Station s) => Distance(patient.WorldPosition, Centre(s)) / DragSpeed + 5f;
@@ -392,6 +392,6 @@ namespace CrewWorkPriorities
         internal static bool Steers(AIObjectiveRescue rescue) => Ours(rescue);
 
         /// <summary>Patients whose rescue was kept alive once already (said once until their job ends).</summary>
-        private static readonly HashSet<Character> heldSaid = new HashSet<Character>();
+        private static HashSet<Character> heldSaid => Mine.heldSaid;
     }
 }

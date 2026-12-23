@@ -27,11 +27,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The pool, by the target's index in <see cref="slotsFor"/>.</summary>
-        private static readonly List<RowSlots> slots = new List<RowSlots>();
+        private static List<RowSlots> slots => Mine.slots;
         /// <summary>The target list the pool was built for (a settings load makes a new list; the pool starts over).</summary>
-        private static List<StockTarget> slotsFor;
+        private static ref List<StockTarget> slotsFor => ref Mine.slotsFor;
         /// <summary>Scratch: the station's rows of a count (filled first: the sub draws above what the station keeps).</summary>
-        private static readonly List<Row> stationScratch = new List<Row>();
+        private static List<Row> stationScratch => Mine.stationScratch;
         /// <summary>The station's spares fullest first (2.22.9's lambda, made once).</summary>
         private static readonly Comparison<Item> fullestFirst = (a, b) => b.ConditionPercentage.CompareTo(a.ConditionPercentage);
 

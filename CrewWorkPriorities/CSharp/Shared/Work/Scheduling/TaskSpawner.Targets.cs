@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     internal static partial class TaskSpawner
     {
         private static readonly Dictionary<Type, FieldInfo> ignoreFields = new Dictionary<Type, FieldInfo>();
-        private static readonly Dictionary<Character, double> helpNoted = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> helpNoted => Mine.helpNoted;
         private const double HelpNoteInterval = 120.0;
 
         private static readonly Identifier RepairMechanical = "repairmechanical".ToIdentifier();

@@ -18,30 +18,19 @@ namespace CrewWorkPriorities
         private const double RunOrphanAfter = 15.0;
 
         /// <summary>The (Carry, patient) keys' publisher (the offer's Source) last seen by the plan (醫藥 a: one publisher per key).</summary>
-        private static readonly Dictionary<int, string> carrySources = new Dictionary<int, string>();
+        private static Dictionary<int, string> carrySources => Mine.carrySources;
         /// <summary>When each patient's Treat task last ended (醫藥 e).</summary>
-        private static readonly Dictionary<int, double> taskEnded = new Dictionary<int, double>();
+        private static Dictionary<int, double> taskEnded => Mine.taskEnded;
         /// <summary>Scratch for the checks (not the hot path).</summary>
         private static readonly List<(int Key, IncidentState State)> checkRuns = new List<(int, IncidentState)>();
         /// <summary>Scratch: Treat leases per patient.</summary>
         private static readonly Dictionary<int, int> treatLeases = new Dictionary<int, int>();
 
         /// <summary>A (Carry, patient) key was seen with a second publisher this round (醫藥 a).</summary>
-        internal static int CarrySourceFlips { get; private set; }
+        internal static int CarrySourceFlips { get => Mine.CarrySourceFlips; private set => Mine.CarrySourceFlips = value; }
 
         /// <summary>The first such key's words ("" none).</summary>
-        internal static string CarrySourceSample { get; private set; } = "";
-
-        /// <summary>Round start: the checks' memory and counts.</summary>
-        private static void ResetChecks()
-        {
-            carrySources.Clear();
-            taskEnded.Clear();
-            checkRuns.Clear();
-            treatLeases.Clear();
-            CarrySourceFlips = 0;
-            CarrySourceSample = "";
-        }
+        internal static string CarrySourceSample { get => Mine.CarrySourceSample; private set => Mine.CarrySourceSample = value; }
 
         /// <summary>The plan of a patient id (null: none), for the casualty feed.</summary>
         internal static Plan OfId(int id) => plans.TryGetValue(id, out var plan) && plan.Patient != null ? plan : null;

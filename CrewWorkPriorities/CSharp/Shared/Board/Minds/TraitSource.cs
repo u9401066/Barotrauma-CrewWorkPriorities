@@ -11,9 +11,9 @@ namespace CrewWorkPriorities
     /// else vanilla's own trait (CharacterInfo.PersonalityTrait, drawn once from the name and saved with the character).
     /// The trait is only read: assigning Info.PersonalityTrait would change the campaign's save.
     /// </summary>
-    internal static class TraitSource
+    internal static partial class TraitSource
     {
-        private static readonly Dictionary<string, string> overrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private static Dictionary<string, string> overrides => Mine.overrides;
 
         /// <summary>The trait identifier of a character ("fearful", …), empty when it has none or it isn't a human.</summary>
         public static string TraitOf(Character c)
@@ -49,8 +49,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The character has a round-only override (cwp_board trait).</summary>
         public static bool Overridden(Character c) => c?.Name != null && overrides.ContainsKey(c.Name);
-
-        /// <summary>Forgets the round's overrides.</summary>
-        public static void Reset() => overrides.Clear();
     }
 }

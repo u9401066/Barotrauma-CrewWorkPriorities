@@ -22,7 +22,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("駕駛值班")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Helm", Settings.Load) }
         };
 
@@ -54,31 +53,16 @@ namespace CrewWorkPriorities
         private static readonly Identifier SteerOrder = "steer".ToIdentifier();
         private static readonly Identifier MaintainPosition = "maintainposition".ToIdentifier();
 
-        private static Character helmsman;
-        private static AIObjectiveOperateItem watch;
-        private static Steering helm;
-        private static double lastPlayerAt = double.NegativeInfinity;
-        private static double nextUpdate, failedUntil;
-        private static bool holdSet;
+        private static ref Character helmsman => ref Mine.helmsman;
+        private static ref AIObjectiveOperateItem watch => ref Mine.watch;
+        private static ref Steering helm => ref Mine.helm;
+        private static ref double lastPlayerAt => ref Mine.lastPlayerAt;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double failedUntil => ref Mine.failedUntil;
+        private static ref bool holdSet => ref Mine.holdSet;
         /// <summary>Where our hold keeps the sub (vanilla's steer objective resets it to "here" when created).</summary>
-        private static Vector2 holdPos;
-        private static string lastNote;
-
-        public static void Reset()
-        {
-            helmsman = null;
-            watch = null;
-            helm = null;
-            lastPlayerAt = double.NegativeInfinity;
-            nextUpdate = failedUntil = 0;
-            holdSet = false;
-            lastNote = null;
-            ResetBoard();
-            ResetAscend();
-            ResetChurn();
-            ResetNoGrant();
-            ResetPlayersOut();
-        }
+        private static ref Vector2 holdPos => ref Mine.holdPos;
+        private static ref string lastNote => ref Mine.lastNote;
 
         public static bool IsWatch(AIObjective objective) => objective != null && objective == watch;
 

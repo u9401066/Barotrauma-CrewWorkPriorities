@@ -47,10 +47,10 @@ namespace CrewWorkPriorities
         /// <summary>2.22.2 review (combat-6): seconds a board sortie may lack its lease (the lease's end is queued) before it is ended here.</summary>
         private const double OrphanGrace = 3.0;
 
-        private static readonly Dictionary<Character, Sortie> sorties = new Dictionary<Character, Sortie>();
-        private static readonly Dictionary<Character, double> lastNeed = new Dictionary<Character, double>();
-        private static readonly Dictionary<Character, double> nextSend = new Dictionary<Character, double>();
-        private static readonly Dictionary<Character, double> noneNoted = new Dictionary<Character, double>();
+        private static Dictionary<Character, Sortie> sorties => Mine.sorties;
+        private static Dictionary<Character, double> lastNeed => Mine.lastNeed;
+        private static Dictionary<Character, double> nextSend => Mine.nextSend;
+        private static Dictionary<Character, double> noneNoted => Mine.noneNoted;
 
         /// <summary>This many hostiles on a party count as a swarm.</summary>
         internal const int Swarm = 3;
@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
         /// <summary>Scratch: the sorties walked by the update (it may remove some).</summary>
         private static readonly List<Sortie> sortieWalk = new List<Sortie>();
         /// <summary>Scratch: a party's hostiles, nearest the charge first (the send loop).</summary>
-        private static readonly List<Character> partyFoes = new List<Character>();
+        private static List<Character> partyFoes => Mine.partyFoes;
 
         /// <summary>Hands sent out to this party so far (the test harness reads it).</summary>
         internal static int SentTo(Character charge)
@@ -78,19 +78,6 @@ namespace CrewWorkPriorities
             int n = 0;
             foreach (var s in sorties.Values) { if (s.Charge == charge) { n++; } }
             return n;
-        }
-
-        /// <summary>Round start: the sorties, the needs, the send timers, the shadow (2.22.5).</summary>
-        private static void ResetReinforce()
-        {
-            sorties.Clear();
-            lastNeed.Clear();
-            nextSend.Clear();
-            noneNoted.Clear();
-            sortieWalk.Clear();
-            partyFoes.Clear();
-            ResetShadow();
-            ResetSortieCalls();
         }
 
         /// <summary>

@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
         private const string AbortCategory = Audit.Category.Abort;
 
         /// <summary>Operations whose surgeon is pulling the patient back into a bed's range, that bed and who took hold (it lets go, whoever has the operation by then).</summary>
-        private static readonly Dictionary<Op, (Station Bed, Character Holder)> bedPulls = new Dictionary<Op, (Station, Character)>();
+        private static Dictionary<Op, (Station Bed, Character Holder)> bedPulls => Mine.bedPulls;
 
         /// <summary>The bed the patient lies at (their transfer's, else the nearest in their room; null: none).</summary>
         private static Station BedOf(Character p)

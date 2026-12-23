@@ -21,14 +21,8 @@ namespace CrewWorkPriorities
         /// <summary>The best medical skill below which caregivers="skill" says once that only basic first aid can be given.</summary>
         private const float BasicSkill = 40f;
 
-        private static readonly Dictionary<(int Bot, int Hull), double> coverSaid = new Dictionary<(int, int), double>();
-        private static bool basicSaid;
-
-        private static void ResetTreat()
-        {
-            coverSaid.Clear();
-            basicSaid = false;
-        }
+        private static Dictionary<(int Bot, int Hull), double> coverSaid => Mine.coverSaid;
+        private static ref bool basicSaid => ref Mine.basicSaid;
 
         /// <summary>The bot's rescue loop (the order's when it has one, else its own).</summary>
         internal static AIObjectiveRescueAll RescueAllOf(HumanAIController ai) =>

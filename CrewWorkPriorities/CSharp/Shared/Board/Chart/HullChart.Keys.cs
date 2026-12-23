@@ -18,13 +18,13 @@ namespace CrewWorkPriorities
         public const int FreedKeyBase = 70000;
 
         /// <summary>The synthetic keys given this round (hull → key) and back.</summary>
-        private static readonly Dictionary<Hull, int> freedKeys = new Dictionary<Hull, int>();
-        private static readonly Dictionary<int, Hull> freedHulls = new Dictionary<int, Hull>();
+        private static Dictionary<Hull, int> freedKeys => Mine.freedKeys;
+        private static Dictionary<int, Hull> freedHulls => Mine.freedHulls;
         /// <summary>The id-clash line was said this round.</summary>
-        private static bool clashSaid;
+        private static ref bool clashSaid => ref Mine.clashSaid;
 
         /// <summary>Hulls with a freed id in the chart at the last build (the self-check / F3 count).</summary>
-        internal static int FreedRooms { get; private set; }
+        internal static int FreedRooms { get => Mine.FreedRooms; private set => Mine.FreedRooms = value; }
 
         /// <summary>
         /// The chart's key of <paramref name="hull"/>: its entity id, or (dockhulls on, the id freed by vanilla) a key of its
@@ -86,8 +86,8 @@ namespace CrewWorkPriorities
             Log.Key(LogArea.Board, $"[CWP 工作板] 自檢：海圖 ID 撞號（港口通道）：{clashes} 間和別的房間同號，海圖把它們當成同一間（dockhulls 關閉）", Color.Orange);
         }
 
-        /// <summary>Round start: the synthetic keys and the line (with <see cref="Reset"/>).</summary>
-        private static void ResetKeys()
+        /// <summary>The synthetic keys and the line (with <see cref="Forget"/>).</summary>
+        private static void ForgetKeys()
         {
             freedKeys.Clear();
             freedHulls.Clear();

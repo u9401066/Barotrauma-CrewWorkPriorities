@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class FieldsOfFire
     {
-        internal static Module Register() => new Module("射界") { Reset = Reset, Sections = new[] { new SettingsSection("FieldsOfFire", Settings.Load) } };
+        internal static Module Register() => new Module("射界") { Sections = new[] { new SettingsSection("FieldsOfFire", Settings.Load) } };
 
         /// <summary>How good the cover is: nobody can, the battle stations would send someone (or are on the way), someone is at it.</summary>
         internal enum Cover { None, Mannable, Manned }
@@ -49,21 +49,12 @@ namespace CrewWorkPriorities
         private const double Forget = 120.0;
         /// <summary>Without power this long before a turret counts as unusable (capacitors refill between shots).</summary>
         private const double PowerHold = 5.0;
-        private static readonly List<Field> fields = new List<Field>();
-        private static readonly Dictionary<Item, double> noPowerSince = new Dictionary<Item, double>();
-        private static readonly Dictionary<Character, Request> requests = new Dictionary<Character, Request>();
-        private static double nextRefresh;
+        private static List<Field> fields => Mine.fields;
+        private static Dictionary<Item, double> noPowerSince => Mine.noPowerSince;
+        private static Dictionary<Character, Request> requests => Mine.requests;
+        private static ref double nextRefresh => ref Mine.nextRefresh;
         /// <summary>Test harness: every turret counts as unusable.</summary>
         internal static bool TestNoGuns;
-
-        public static void Reset()
-        {
-            fields.Clear();
-            noPowerSince.Clear();
-            requests.Clear();
-            profiles.Clear();
-            nextRefresh = 0;
-        }
 
         private static void Refresh(double now)
         {

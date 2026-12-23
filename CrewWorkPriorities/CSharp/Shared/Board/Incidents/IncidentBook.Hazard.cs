@@ -16,11 +16,11 @@ namespace CrewWorkPriorities
         /// <summary>The kinds counted (2.22.6 C0: the casualty incident is kind 3, so four).</summary>
         private const int KindCount = 4;
         /// <summary>Runs begun this round, by kind.</summary>
-        private static readonly int[] begun = new int[KindCount];
+        private static int[] begun => Mine.begun;
         /// <summary>Runs contained this round (once per run), by kind.</summary>
-        private static readonly int[] contained = new int[KindCount];
+        private static int[] contained => Mine.contained;
         /// <summary>Runs ever unstaffed this round (once per run), by kind.</summary>
-        private static readonly int[] unstaffed = new int[KindCount];
+        private static int[] unstaffed => Mine.unstaffed;
 
         /// <summary>
         /// 2.22.4 (§3.4): a breach or fire feed reports one hull's signals this tick: a run begins when it is present and none
@@ -123,7 +123,7 @@ namespace CrewWorkPriorities
             kind == IncidentKind.EnemyVessel ? (0, 0, 0) : (begun[(int)kind], contained[(int)kind], unstaffed[(int)kind]);
 
         /// <summary>2.22.4: the hazard counts and their tracked machines' round counts start again.</summary>
-        private static void ResetHazards()
+        private static void ForgetHazards()
         {
             Array.Clear(begun, 0, begun.Length);
             Array.Clear(contained, 0, contained.Length);

@@ -20,7 +20,9 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("船內路線記憶")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
+            // The links it put between vanilla's waypoints, when CWP goes in mid-round (a round's end takes them out before the save).
+            Release = Unlink,
+            Begin = Begin,
             Patches = p => p.Patch(typeof(Submarine), "SaveToXElement", typeof(RouteBook), prefix: nameof(SavePrefix), finalizer: nameof(SaveFinalizer), args: new[] { typeof(System.Xml.Linq.XElement) })
         };
 
@@ -57,27 +59,21 @@ namespace CrewWorkPriorities
         private const float SamePlace = 5f;
         private const double Settle = 3.0;
 
-        private static readonly List<Stretch> stretches = new List<Stretch>();
-        private static readonly Dictionary<EntityPair, float> costs = new Dictionary<EntityPair, float>();
-        private static bool resolved, dirty;
+        private static List<Stretch> stretches => Mine.stretches;
+        private static Dictionary<EntityPair, float> costs => Mine.costs;
+        private static ref bool resolved => ref Mine.resolved;
+        private static ref bool dirty => ref Mine.dirty;
         /// <summary>2.25.0: this round's book holds what the file had. Never written back without it.</summary>
-        private static bool read;
+        private static ref bool read => ref Mine.read;
         /// <summary>The subs whose entries have faded this round (<see cref="Age"/>).</summary>
-        private static readonly HashSet<string> aged = new HashSet<string>();
-        private static int stripped;
+        private static HashSet<string> aged => Mine.aged;
+        private static ref int stripped => ref Mine.stripped;
 
         private static bool On => SelfRescue.Settings.Routes && SelfRescue.Settings.Enabled;
 
-        /// <summary>A new round: the book is read again, its points are found once the sub is here.</summary>
-        public static void Reset()
+        /// <summary>A round starts: the book is read again, its points are found once the sub is here.</summary>
+        private static void Begin()
         {
-            Unlink();
-            stretches.Clear();
-            spots.Clear();
-            costs.Clear();
-            aged.Clear();
-            resolved = dirty = read = false;
-            stripped = 0;
             if (On && Config.IsAuthority) { Load(); }
         }
 
@@ -208,8 +204,8 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static int saving;
-        private static readonly List<Stretch> off = new List<Stretch>();
+        private static ref int saving => ref Mine.saving;
+        private static List<Stretch> off => Mine.off;
 
         /// <summary>
         /// Prefix of Submarine.SaveToXElement, the one place a loaded sub is written (a SubmarineInfo made from a sub, TrySaveAs,

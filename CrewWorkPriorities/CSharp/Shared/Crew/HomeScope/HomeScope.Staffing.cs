@@ -25,14 +25,17 @@ namespace CrewWorkPriorities
         /// <summary>A known sub repair nobody has started holds the station's repairs this long at most (s).</summary>
         internal const double SubRepairStale = 120.0;
 
-        private static readonly HashSet<Character> stationWorkers = new HashSet<Character>();
+        private static HashSet<Character> stationWorkers => Mine.stationWorkers;
         /// <summary>When each station worker was first counted on its station target (the cap keeps the first ones).</summary>
-        private static readonly Dictionary<Character, double> workerSince = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> workerSince => Mine.workerSince;
         /// <summary>Known open sub repairs nobody works on, and since when (stale ones stop holding the station).</summary>
-        private static readonly Dictionary<Item, double> subRepairIdle = new Dictionary<Item, double>();
-        private static readonly Dictionary<(Character, HomeWork), double> refusalSaid = new Dictionary<(Character, HomeWork), double>();
-        private static int aboardHands, refusals;
-        private static bool subRepairs, subLeaks, subPatients;
+        private static Dictionary<Item, double> subRepairIdle => Mine.subRepairIdle;
+        private static Dictionary<(Character, HomeWork), double> refusalSaid => Mine.refusalSaid;
+        private static ref int aboardHands => ref Mine.aboardHands;
+        private static ref int refusals => ref Mine.refusals;
+        private static ref bool subRepairs => ref Mine.subRepairs;
+        private static ref bool subLeaks => ref Mine.subLeaks;
+        private static ref bool subPatients => ref Mine.subPatients;
 
         /// <summary>A CWP job of this bot is in the station right now (the carry-back trip…). Set in App/Wiring.cs.</summary>
         internal static Func<Character, bool> CwpStationJob = c => false;
@@ -56,7 +59,7 @@ namespace CrewWorkPriorities
         /// One of the sub's machines is due for an ordinary swap that someone can do (set each second by the machine upkeep,
         /// Logistics): the station's ordinary swaps wait behind it.
         /// </summary>
-        internal static bool SubRefuelOpen { get; set; }
+        internal static bool SubRefuelOpen { get => Mine.SubRefuelOpen; set => Mine.SubRefuelOpen = value; }
 
         /// <summary>The sub has known open repairs, leaks or patients, or an ordinary swap due: the station's ordinary work is capped at &lt;Home stationhands&gt;.</summary>
         internal static bool SubHasOrdinaryWork => subRepairs || subLeaks || subPatients || SubRefuelOpen;
@@ -73,17 +76,6 @@ namespace CrewWorkPriorities
 
         /// <summary>Bots on a station target right now (other than <paramref name="except"/>).</summary>
         internal static int StationWorkers(Character except = null) => stationWorkers.Count - (except != null && stationWorkers.Contains(except) ? 1 : 0);
-
-        private static void ResetStaffing()
-        {
-            stationWorkers.Clear();
-            workerSince.Clear();
-            subRepairIdle.Clear();
-            refusalSaid.Clear();
-            aboardHands = refusals = 0;
-            KeepParked = KeepYielding = null;
-            subRepairs = subLeaks = subPatients = SubRefuelOpen = false;
-        }
 
         /// <summary>Once a second from <see cref="WorldState.Refresh"/>, after awareness: the counts the gate reads. Nothing without a station.</summary>
         internal static void RefreshStaffing(Submarine mainSub)
@@ -186,13 +178,13 @@ namespace CrewWorkPriorities
         /// 2.22.8 (FIXPLAN-1218 8S-1, &lt;HomeFixes keepwatch&gt;): the sub watch whose Keep lease is parked (an order, a reflex):
         /// it still takes no ordinary station work. Set by SubWatch each second (null: none); cleared at the round start.
         /// </summary>
-        internal static Character KeepParked;
+        internal static ref Character KeepParked => ref Mine.KeepParked;
 
         /// <summary>
         /// 2.22.8 (8S-2, &lt;HomeFixes stationpatient&gt;): the sub watch whose tether gives way for a player hurt in our station
         /// (SubWatch widens its leash to him meanwhile): it may take that rescue. Set by SubWatch (null: none).
         /// </summary>
-        internal static Character KeepYielding;
+        internal static ref Character KeepYielding => ref Mine.KeepYielding;
 
         /// <summary>
         /// The bot may take this target where it is: always off the station; in our station while it is home, by <see cref="WhyNotAt"/>.

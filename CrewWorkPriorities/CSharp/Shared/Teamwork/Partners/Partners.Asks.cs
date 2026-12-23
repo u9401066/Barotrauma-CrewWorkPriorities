@@ -24,11 +24,12 @@ namespace CrewWorkPriorities
         private const float AskRange = 6000f;
 
         /// <summary>When each player was last asked, and until when he doesn't want to be.</summary>
-        private static readonly Dictionary<Character, double> askedAt = new Dictionary<Character, double>(), busyUntil = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> askedAt => Mine.askedAt;
+        private static Dictionary<Character, double> busyUntil => Mine.busyUntil;
         /// <summary>When the pilot was asked about each threat, and when a player was asked for each gun.</summary>
-        private static readonly Dictionary<Entity, double> askedFor = new Dictionary<Entity, double>();
-        private static double emptySince = double.NaN;
-        private static Item emptyGun;
+        private static Dictionary<Entity, double> askedFor => Mine.askedFor;
+        private static ref double emptySince => ref Mine.emptySince;
+        private static ref Item emptyGun => ref Mine.emptyGun;
 
         /// <summary>Once a second at battle stations: the pilot first (it helps every gun), else one free player for a gun.</summary>
         private static void AskPlayers(double now)
@@ -117,15 +118,6 @@ namespace CrewWorkPriorities
             if (about == null) { return; }
             if (askedFor.Count > 64) { askedFor.Clear(); }
             askedFor[about] = now;
-        }
-
-        private static void ResetAsks()
-        {
-            askedAt.Clear();
-            busyUntil.Clear();
-            askedFor.Clear();
-            emptySince = double.NaN;
-            emptyGun = null;
         }
     }
 }

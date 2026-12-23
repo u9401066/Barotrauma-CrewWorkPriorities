@@ -76,11 +76,11 @@ namespace CrewWorkPriorities
         private enum GapState { Met, Open, Stuck }
 
         /// <summary>The rows of the last count (empty away from home or with &lt;HomeFixes stock&gt; off).</summary>
-        private static readonly List<Row> rows = new List<Row>();
+        private static List<Row> rows => Mine.rows;
         /// <summary>Per target key: the state last said and since when the gap is open (for I6).</summary>
-        private static readonly Dictionary<string, (GapState State, double Since)> states = new Dictionary<string, (GapState, double)>();
+        private static Dictionary<string, (GapState State, double Since)> states => Mine.states;
         /// <summary>Spent fuel rods on the sub with no recycle path now, by name (SPEC §6.2: never scrapped, named for the summary).</summary>
-        private static readonly List<(string Name, int Count)> spentRods = new List<(string, int)>();
+        private static List<(string Name, int Count)> spentRods => Mine.spentRods;
 
         /// <summary>The rows of the last count (the monitor and the live check).</summary>
         internal static IReadOnlyList<Row> Rows => rows;
@@ -142,11 +142,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Scratch: the candidates of the target being counted (CountSub; reused).</summary>
-        private static readonly List<Item> countScratch = new List<Item>();
+        private static List<Item> countScratch => Mine.countScratch;
         /// <summary>Scratch: the spent rods' candidates (CountRods; reused).</summary>
-        private static readonly List<Item> rodScratch = new List<Item>();
+        private static List<Item> rodScratch => Mine.rodScratch;
         /// <summary>The target <see cref="mayTarget"/> asks about (set right before each scan; the scan doesn't keep the test).</summary>
-        private static StockTarget scanTarget;
+        private static ref StockTarget scanTarget => ref Mine.scanTarget;
         /// <summary>The prefab test of the target being scanned, made once (no delegate per scan).</summary>
         private static readonly Func<ItemPrefab, bool> mayTarget = p => PrefabMay(scanTarget, p);
 

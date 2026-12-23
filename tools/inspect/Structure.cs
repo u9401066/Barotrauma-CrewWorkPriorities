@@ -280,8 +280,9 @@ namespace CwpInspect
             sb.Append("what they register in the game, and which other submodules they use. How it all fits together is in\n");
             sb.Append("[ARCHITECTURE.md](ARCHITECTURE.md).\n\n");
             sb.Append("- **Registers** is what the class adds to the module list (`App/ModuleList.cs`): its name in the game's reports,\n");
-            sb.Append("  *tick* (runs whenever a bot re-ranks its work), *reset* (cleared between rounds), its elements in `priorities.xml`\n");
-            sb.Append("  and the number of vanilla methods it patches (listed in `tools/patchlist.txt`).\n");
+            sb.Append("  *tick* (runs whenever a bot re-ranks its work), what it does when a round starts (*release* on the crew's old state,\n");
+            sb.Append("  *reset* what every crew shares, *begin* on the new state; most need none), its elements in `priorities.xml` and the\n");
+            sb.Append("  number of vanilla methods it patches (listed in `tools/patchlist.txt`).\n");
             sb.Append("- **Uses / used by**: a change here can reach the submodules under *used by*.\n");
             sb.Append("- *(client only)*: the class is in whole-file `#if CLIENT` files (the game client's build; the dedicated server\n");
             sb.Append("  has none of it). Its uses aren't listed.\n\n");
@@ -304,7 +305,7 @@ namespace CwpInspect
                         {
                             m.Name,
                             m.Tick != "-" ? "tick" : null,
-                            m.Reset != "-" ? "reset" : null,
+                            m.Round.Count > 0 ? string.Join(", ", Registry.Steps.Where(m.Round.ContainsKey).Select(s => s.ToLowerInvariant())) : null,
                             m.Sections.Count > 0 ? string.Join(" ", m.Sections.Select(s => $"`<{s.Split('"')[1]}>`")) : null,
                             m.Patches.Count > 0 ? $"{m.Patches.Count} {(m.Patches.Count == 1 ? "patch" : "patches")}" : null
                         }.Where(x => x != null))));

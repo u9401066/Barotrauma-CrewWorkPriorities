@@ -19,12 +19,11 @@ namespace CrewWorkPriorities
     /// Battle); with &lt;BoardFixes doorboard&gt; each door's close (Ship) or reopening (Rest) is first stated as a door intent and
     /// written only while it is the door's winner (a door a higher intent wants otherwise waits, or is kept shut after the fight).
     /// </summary>
-    internal static class BattleDoors
+    internal static partial class BattleDoors
     {
         internal static Module Register() => new Module("戰備水密門")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("BattleDoors", Settings.Load) }
         };
 
@@ -51,30 +50,22 @@ namespace CrewWorkPriorities
         private const float DoorwayRange = 120f;
 
         /// <summary>Doors we shut for this fight, and whether they are still meant to be shut.</summary>
-        private static readonly Dictionary<Door, bool> shut = new Dictionary<Door, bool>();
+        private static Dictionary<Door, bool> shut => Mine.shut;
         /// <summary>Doors still to shut (someone was in the way).</summary>
-        private static readonly HashSet<Door> pending = new HashSet<Door>();
+        private static HashSet<Door> pending => Mine.pending;
         /// <summary>
         /// 2.22.6 C0 (ROADMAP §5.y, A38): doors left shut after the all-clear (water or fire on a side, or reopen="false"),
         /// remembered until seen open or removed, for <see cref="KeptShut"/>. Bookkeeping only: nothing here acts on them.
         /// </summary>
-        private static readonly HashSet<Door> kept = new HashSet<Door>();
+        private static HashSet<Door> kept => Mine.kept;
         /// <summary>Scratch for the doors <see cref="kept"/> forgets.</summary>
         private static readonly List<Door> keptGone = new List<Door>();
-        private static bool active;
-        private static double fightSince = double.NaN, quietSince = double.NaN, nextUpdate;
-        private static int closedTotal, reopenedTotal;
-
-        public static void Reset()
-        {
-            shut.Clear();
-            pending.Clear();
-            kept.Clear();
-            active = false;
-            fightSince = quietSince = double.NaN;
-            nextUpdate = 0;
-            closedTotal = reopenedTotal = 0;
-        }
+        private static ref bool active => ref Mine.active;
+        private static ref double fightSince => ref Mine.fightSince;
+        private static ref double quietSince => ref Mine.quietSince;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int closedTotal => ref Mine.closedTotal;
+        private static ref int reopenedTotal => ref Mine.reopenedTotal;
 
         public static void Update()
         {

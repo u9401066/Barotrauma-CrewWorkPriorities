@@ -39,13 +39,13 @@ namespace CrewWorkPriorities
             public bool TagFiltered;
         }
 
-        private static ScrapFacts scrapFacts;
+        private static ref ScrapFacts scrapFacts => ref Mine.scrapFacts;
         /// <summary>The verdict of a prefab whose definition could not be read (the smoke check fails on it).</summary>
         internal const string UnreadableWhy = "讀不懂這件的定義，不拆";
         /// <summary>Prefabs whose definition the content facts could not read (the smoke check fails on them).</summary>
-        private static readonly List<string> factErrors = new List<string>();
+        private static List<string> factErrors => Mine.factErrors;
         /// <summary>Per prefab, the safe rules' verdict at 0 % and the reason in words.</summary>
-        private static readonly Dictionary<ItemPrefab, (bool Ok, string Why)> safeOf = new Dictionary<ItemPrefab, (bool, string)>();
+        private static Dictionary<ItemPrefab, (bool Ok, string Why)> safeOf => Mine.safeOf;
         /// <summary>Kinds of effect that mean "using it": a use, a shot, running, wearing (not decay, containing, hatching, eating).</summary>
         private static readonly HashSet<string> UseTypes = new HashSet<string> { "onuse", "onsecondaryuse", "onactive", "onfire", "onwearing" };
         /// <summary>Kinds of effect that use the thing itself up (wearing is excluded: worn gear is never scrap).</summary>
@@ -217,17 +217,6 @@ namespace CrewWorkPriorities
                 if (ConditionChange(effect) is float change && change < 0f) { return true; }
             }
             return false;
-        }
-
-        /// <summary>
-        /// Forgets the content facts and the verdicts (each round: content packages may change between rounds, and the
-        /// prefab objects with them); gathered again on the first spent thing that could be scrap.
-        /// </summary>
-        private static void ResetSafe()
-        {
-            scrapFacts = null;
-            safeOf.Clear();
-            factErrors.Clear();
         }
 
         /// <summary>For the smoke check: the prefabs whose definition the content facts could not read (gathering them first).</summary>

@@ -16,17 +16,17 @@ namespace CrewWorkPriorities
         private const double OrderAskRepeat = 60;
 
         /// <summary>The (bot, task) pairs already asked this round.</summary>
-        private static readonly HashSet<(int, WorkKey)> orderAsked = new HashSet<(int, WorkKey)>();
+        private static HashSet<(int, WorkKey)> orderAsked => Mine.orderAsked;
         /// <summary>
         /// 2.22.4 recheck (r2a-3): the (bot, task) pairs whose ask was tried (said, or dropped by the D7 caps or the out-of-place gate):
         /// the next ask of the task goes to the next ordered bot; once every one was tried they start again.
         /// </summary>
-        private static readonly HashSet<(int, WorkKey)> orderTried = new HashSet<(int, WorkKey)>();
+        private static HashSet<(int, WorkKey)> orderTried => Mine.orderTried;
         /// <summary>When each task was last asked about.</summary>
-        private static readonly Dictionary<WorkKey, double> orderAskedAt = new Dictionary<WorkKey, double>();
+        private static Dictionary<WorkKey, double> orderAskedAt => Mine.orderAskedAt;
 
         /// <summary>Questions asked this round (the round line).</summary>
-        internal static int OrderAsks { get; private set; }
+        internal static int OrderAsks { get => Mine.OrderAsks; private set => Mine.OrderAsks = value; }
 
         /// <summary>
         /// A dead letter of <paramref name="offer"/> was just found: if no managed bot passes its free test but one would
@@ -101,15 +101,6 @@ namespace CrewWorkPriorities
                 if (giver != null && !giver.Removed && !giver.IsDead && giver.IsPlayer && Sides.IsCrew(giver)) { return giver; }
             }
             return null;
-        }
-
-        /// <summary>Forgets the round's questions (with the dead letters).</summary>
-        private static void ResetOrderAsk()
-        {
-            orderAsked.Clear();
-            orderTried.Clear();
-            orderAskedAt.Clear();
-            OrderAsks = 0;
         }
     }
 }

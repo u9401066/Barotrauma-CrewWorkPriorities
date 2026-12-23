@@ -20,7 +20,6 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("受傷紀錄")
         {
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Injuries", Settings.Load) },
             Patches = p =>
             {
@@ -54,32 +53,32 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The attack being applied (ApplyAttack calls DamageLimb within it): its weapon.</summary>
-        private static Attack current;
+        private static ref Attack current => ref Mine.current;
         /// <summary>The character the attack in <see cref="current"/> is applied to.</summary>
-        private static Character currentVictim;
+        private static ref Character currentVictim => ref Mine.currentVictim;
         /// <summary>The attacker of the attack in <see cref="current"/>.</summary>
-        private static Character currentAttacker;
-        private static readonly Dictionary<(Character, Character, string), Tally> tallies = new Dictionary<(Character, Character, string), Tally>();
+        private static ref Character currentAttacker => ref Mine.currentAttacker;
+        private static Dictionary<(Character, Character, string), Tally> tallies => Mine.tallies;
         /// <summary>Friendly hits this round: shooter, victim, when.</summary>
-        private static readonly List<(Character Shooter, Character Victim, double At)> friendly = new List<(Character, Character, double)>();
-        private static int logged;
+        private static List<(Character Shooter, Character Victim, double At)> friendly => Mine.friendly;
+        private static ref int logged => ref Mine.logged;
         /// <summary>The last one who hurt each crewmate, with what and when (2.21.2: a death report names the shooter; 2.21.3: the attacker itself too).</summary>
-        private static readonly Dictionary<Character, (Character By, string Who, string Weapon, bool Friendly, double At)> lastBy = new Dictionary<Character, (Character, string, string, bool, double)>();
+        private static Dictionary<Character, (Character By, string Who, string Weapon, bool Friendly, double At)> lastBy => Mine.lastBy;
         /// <summary>Who last hurt each crewmate among those not of the crew, and when (2.21.3: "hit by a non-friend in the last 10 s").</summary>
-        private static readonly Dictionary<Character, (Character By, double At)> hostileHit = new Dictionary<Character, (Character, double)>();
+        private static Dictionary<Character, (Character By, double At)> hostileHit => Mine.hostileHit;
         /// <summary>
         /// When each (crewmate, attacker not of the crew) pair last hit (2.21.3 review: a crewmate's stray round right after the
         /// boarder's blow replaced the boarder in <see cref="lastBy"/>, so "hit by the enemy while standing aside" was missed).
         /// </summary>
-        private static readonly Dictionary<(Character Victim, Character By), (double At, bool Melee)> hitFrom = new Dictionary<(Character, Character), (double, bool)>();
+        private static Dictionary<(Character Victim, Character By), (double At, bool Melee)> hitFrom => Mine.hitFrom;
         /// <summary>Hits by the crew on someone not of the crew this round, the newest last (2.21.3: the close combat's outcome monitors and the tangle scenario).</summary>
-        private static readonly List<(Character By, Character Victim, double At, bool Melee)> crewHits = new List<(Character, Character, double, bool)>();
+        private static List<(Character By, Character Victim, double At, bool Melee)> crewHits => Mine.crewHits;
         /// <summary>
         /// 2.22.8 K5 (FIXPLAN-1218 8C-9): the crew's last hit on each one not of the crew: by whom, when and from how far (m;
         /// from the launcher for a projectile (Projectile.cs Launcher :104, set by Turret.cs :1124, Ref R120), a turret's round from the turret). The kill line reads it: a death long after
         /// the hit is a bleed-out at the hit's distance, not 「近身」 because the shooter walked up to the body.
         /// </summary>
-        private static readonly Dictionary<Character, (Character By, double At, float Metres)> lastCrewHit = new Dictionary<Character, (Character, double, float)>();
+        private static Dictionary<Character, (Character By, double At, float Metres)> lastCrewHit => Mine.lastCrewHit;
 
         /// <summary>
         /// 2.21.3: a crewmate hurt a crewmate: (shooter, victim, weapon), called in the hit's own frame (the positions are the
@@ -88,23 +87,7 @@ namespace CrewWorkPriorities
         internal static Action<Character, Character, string> FriendlyHit;
 
         /// <summary>Friendly hits this round (the close combat's rules and the test harness read it).</summary>
-        internal static int FriendlyHits { get; private set; }
-
-        public static void Reset()
-        {
-            current = null;
-            currentVictim = currentAttacker = null;
-            directVictim = directAttacker = null;
-            tallies.Clear();
-            friendly.Clear();
-            lastBy.Clear();
-            hostileHit.Clear();
-            hitFrom.Clear();
-            crewHits.Clear();
-            lastCrewHit.Clear();
-            logged = 0;
-            FriendlyHits = 0;
-        }
+        internal static int FriendlyHits { get => Mine.FriendlyHits; private set => Mine.FriendlyHits = value; }
 
         /// <summary>The attack being applied (ApplyAttack prefix): its victim and attacker too (8C-9, review combat-1).</summary>
         public static void AttackPrefix(Character __instance, Character attacker, Attack attack)

@@ -11,9 +11,10 @@ namespace CwpCrews
     /// restore converted.dll out.dll: undoes the conversion in the compiled code, so inspect's compare can be asked whether
     /// anything else changed. Each "call ref T get_x()" with what uses the reference becomes the load, store or address of a
     /// static field x again; the CrewState and SessionState classes' first values go back into the static constructors; the
-    /// properties, those classes and Crews go. If the restored build equals the old one, the converted mod does the same as long as
-    /// (1) there is one crew, so Mine and Lasting are the same objects from the start to the end, and (2) no first value depends on
-    /// when it is made (the start command asks that).
+    /// properties, those classes and Crews go, and so does the call that makes a new round's objects, in either build. If the restored
+    /// build equals the old one, the converted mod does the same as long as (1) there is one crew and one round: that a moved field starts
+    /// every round with its first value is what moving it means, and what that does is shown by "dirty", not here; and (2) no first value
+    /// depends on when it is made (the start command asks that).
     /// restore plain.dll out.dll on the old build only writes it with the same branch forms.
     /// </summary>
     internal static partial class Restore
@@ -75,6 +76,11 @@ namespace CwpCrews
                 }
                 owner.NestedTypes.Remove(state);
                 Keep(state, owner);
+            }
+            // Who calls Crews (Modules.NewRound does) would name a method that is gone, and the file couldn't be written.
+            foreach (var body in module.GetTypes().Where(t => t.Name != "Crews").SelectMany(t => t.Methods).Where(m => m.HasBody).Select(m => m.Body))
+            {
+                foreach (var call in body.Instructions.Where(i => i.OpCode == OpCodes.Call && i.Operand is MethodReference { Name: "NewRound" } m && m.DeclaringType.Name == "Crews").ToList()) { Remove(body.GetILProcessor(), body, call); }
             }
             foreach (var own in module.Types.Where(t => t.Name is "Crews" or "ModuleState").ToList()) { module.Types.Remove(own); }
             // Both builds with long branches only: their short forms depend on distances.

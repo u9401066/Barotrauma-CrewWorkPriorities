@@ -51,33 +51,25 @@ namespace CrewWorkPriorities
             public BoardLease Lease;
         }
 
-        private static Job job;
+        private static ref Job job => ref Mine.job;
         /// <summary>When each of CWP's draws this round succeeded.</summary>
-        private static readonly List<double> draws = new List<double>();
-        private static readonly HashSet<Character> passengerDrawn = new HashSet<Character>();
-        private static readonly Dictionary<Character, double> asked = new Dictionary<Character, double>(), untestable = new Dictionary<Character, double>();
+        private static List<double> draws => Mine.draws;
+        private static HashSet<Character> passengerDrawn => Mine.passengerDrawn;
+        private static Dictionary<Character, double> asked => Mine.asked;
+        private static Dictionary<Character, double> untestable => Mine.untestable;
         /// <summary>Whom a medic couldn't get to lately (vanilla's go-to gave up on an unsafe room on the way): not picked until then.</summary>
-        private static readonly Dictionary<Character, double> unreachable = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> unreachable => Mine.unreachable;
         /// <summary>Someone the medic couldn't get to isn't picked again for this long (another donor is tried meanwhile).</summary>
         private const double UnreachableFor = 30.0;
-        private static double nextUpdate, nextStart;
-        private static string disabled, lastWhy;
-        private static int drawnCount, emergencyCount, passengerCount, failedCount, playerDraws;
-
-        private static void ResetDrawing()
-        {
-            job = null;
-            draws.Clear();
-            passengerDrawn.Clear();
-            asked.Clear();
-            untestable.Clear();
-            unreachable.Clear();
-            nextUpdate = nextStart = 0;
-            disabled = lastWhy = null;
-            drawnCount = emergencyCount = passengerCount = failedCount = playerDraws = 0;
-            canTreat.Clear();
-            ResetBoard();
-        }
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double nextStart => ref Mine.nextStart;
+        private static ref string disabled => ref Mine.disabled;
+        private static ref string lastWhy => ref Mine.lastWhy;
+        private static ref int drawnCount => ref Mine.drawnCount;
+        private static ref int emergencyCount => ref Mine.emergencyCount;
+        private static ref int passengerCount => ref Mine.passengerCount;
+        private static ref int failedCount => ref Mine.failedCount;
+        private static ref int playerDraws => ref Mine.playerDraws;
 
         /// <summary>
         /// This medic is getting blood for this patient right now (testing a type or drawing, not done yet): its first aid
@@ -95,7 +87,7 @@ namespace CrewWorkPriorities
         internal static bool FetchingFor(Character medic) => job?.Patient is Character p && Fetching(medic, p);
 
         private const double TreatCacheTime = 1.0;
-        private static readonly Dictionary<(Character, Character), (double At, bool Can)> canTreat = new Dictionary<(Character, Character), (double, bool)>();
+        private static Dictionary<(Character, Character), (double At, bool Can)> canTreat => Mine.canTreat;
 
         /// <summary>
         /// The medic could give this patient something now (<see cref="MedicalKnowledge.CanTreat"/>), asked at most once a

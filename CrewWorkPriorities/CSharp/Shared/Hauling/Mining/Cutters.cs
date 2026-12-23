@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     /// Cutting tools, the modded ones included: what a tool runs on is read from the tool itself (a plasma cutter takes
     /// oxygen, an ion cutter or a mining drill batteries), never assumed.
     /// </summary>
-    internal static class Cutters
+    internal static partial class Cutters
     {
         internal static readonly Identifier Tag = "cuttingequipment".ToIdentifier();
         private static readonly Identifier Weapon = "weapon".ToIdentifier();
@@ -27,14 +27,8 @@ namespace CrewWorkPriorities
         private const int MaxSpares = 3;
         private const double AboardTime = 5.0;
 
-        private static readonly Dictionary<ItemPrefab, float> drains = new Dictionary<ItemPrefab, float>();
-        private static readonly Dictionary<ItemPrefab, (bool Found, double Until)> aboard = new Dictionary<ItemPrefab, (bool, double)>();
-
-        internal static void Reset()
-        {
-            drains.Clear();
-            aboard.Clear();
-        }
+        private static Dictionary<ItemPrefab, float> drains => Mine.drains;
+        private static Dictionary<ItemPrefab, (bool Found, double Until)> aboard => Mine.aboard;
 
         /// <summary>
         /// Gets minerals off the rock and fits into a slot. Not weapons that count as cutting equipment (flamers), nor

@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Triage
     {
-        internal static Module Register() => new Module("傷勢預測") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("Triage", Settings.Load) } };
+        internal static Module Register() => new Module("傷勢預測") { Tick = (m, c) => Update(), Sections = new[] { new SettingsSection("Triage", Settings.Load) } };
 
         /// <summary>Bleeding this hard is treated as badly hurt, whoever it is.</summary>
         internal const float HeavyBleeding = 10f;
@@ -73,27 +73,12 @@ namespace CrewWorkPriorities
         }
 
         private static readonly Outlook Fine = new Outlook();
-        private static readonly Dictionary<Character, Outlook> outlooks = new Dictionary<Character, Outlook>();
-        private static readonly Dictionary<Character, Track> tracks = new Dictionary<Character, Track>();
-        private static readonly Dictionary<Character, double> called = new Dictionary<Character, double>();
-        private static readonly List<Part> parts = new List<Part>();
-        private static double nextUpdate;
-        private static int urgentCalls;
-
-        public static void Reset()
-        {
-            outlooks.Clear();
-            exposures.Clear();
-            tracks.Clear();
-            called.Clear();
-            parts.Clear();
-            lines.Clear();
-            nextUpdate = 0.0;
-            urgentCalls = 0;
-            ResetVitals();
-            ResetLapse();
-            ResetRound();
-        }
+        private static Dictionary<Character, Outlook> outlooks => Mine.outlooks;
+        private static Dictionary<Character, Track> tracks => Mine.tracks;
+        private static Dictionary<Character, double> called => Mine.called;
+        private static List<Part> parts => Mine.parts;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int urgentCalls => ref Mine.urgentCalls;
 
         // ---------------------------------------------------------------- asking
 

@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         private const double NoCrateFor = 60.0;
 
         /// <summary>After a failed haul, the same kind of pile at the same place waits until then.</summary>
-        private static readonly Dictionary<(Pile, HomePlace), double> rest = new Dictionary<(Pile, HomePlace), double>();
+        private static Dictionary<(Pile, HomePlace), double> rest => Mine.rest;
 
         /// <summary>One pile as found: its pieces and its way out.</summary>
         private sealed class Found

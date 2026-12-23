@@ -41,9 +41,9 @@ namespace CrewWorkPriorities
         /// <summary>Out and back in (or in and out) within this long counts as a flip.</summary>
         internal const double QuickFlip = 2.0;
         private const double Keep = 900.0;
-        private static readonly Dictionary<Character, HandState> hands = new Dictionary<Character, HandState>();
-        private static readonly List<Change> flips = new List<Change>();
-        private static int quick;
+        private static Dictionary<Character, HandState> hands => Mine.hands;
+        private static List<Change> flips => Mine.flips;
+        private static ref int quick => ref Mine.quick;
 
         private static HandState Hand(Character bot)
         {

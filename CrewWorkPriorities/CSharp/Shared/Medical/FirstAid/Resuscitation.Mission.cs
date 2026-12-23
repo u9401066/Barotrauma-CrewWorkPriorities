@@ -21,24 +21,15 @@ namespace CrewWorkPriorities
         private const double BriefAfter = 20.0;
         private const double OutingEvery = 600.0;
         private static readonly Identifier BloodLoss = "bloodloss".ToIdentifier();
-        private static double roundStart = double.NaN, lastOuting = double.NegativeInfinity;
-        private static bool briefed;
-        private static string briefMission;
+        private static ref double roundStart => ref Mine.roundStart;
+        private static ref double lastOuting => ref Mine.lastOuting;
+        private static ref bool briefed => ref Mine.briefed;
+        private static ref string briefMission => ref Mine.briefMission;
         /// <summary>One reminder is heard by everyone on the radio: another player heading out within this long (s) needs none of his own.</summary>
         private const double OutingTogether = 30.0;
-        private static readonly HashSet<Character> outside = new HashSet<Character>();
+        private static HashSet<Character> outside => Mine.outside;
         /// <summary>When each player last had the reminder (2.25.1: each has his own; before, one player's kept it from the others).</summary>
-        private static readonly Dictionary<Character, double> outingTold = new Dictionary<Character, double>();
-
-        private static void ResetMission()
-        {
-            roundStart = double.NaN;
-            lastOuting = double.NegativeInfinity;
-            briefed = false;
-            briefMission = null;
-            outside.Clear();
-            outingTold.Clear();
-        }
+        private static Dictionary<Character, double> outingTold => Mine.outingTold;
 
         private static void MissionBrief(double now)
         {

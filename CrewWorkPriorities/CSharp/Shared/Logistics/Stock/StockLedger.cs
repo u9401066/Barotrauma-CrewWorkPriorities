@@ -118,13 +118,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The rows by stock (kept across counts, so a gap's open time and its lines carry over).</summary>
-        private static readonly Dictionary<StockId, Row> byId = new Dictionary<StockId, Row>();
+        private static Dictionary<StockId, Row> byId => Mine.byId;
         /// <summary>The rows in order (life-critical first, then by value), the order of the needs and the jobs.</summary>
-        private static readonly List<Row> order = new List<Row>();
+        private static List<Row> order => Mine.order;
         /// <summary>The target rows of the last count (StockTargets.Row; the docked view takes them, <see cref="TakeRows"/>).</summary>
-        private static readonly List<StockTargets.Row> counted = new List<StockTargets.Row>();
+        private static List<StockTargets.Row> counted => Mine.counted;
         /// <summary>The turret rows K4's AmmoStock reported (by turret item id), each kept <see cref="TurretKeep"/> s after its last report.</summary>
-        private static readonly Dictionary<int, (Item Turret, int Have, int Want, double At)> turrets = new Dictionary<int, (Item, int, int, double)>();
+        private static Dictionary<int, (Item Turret, int Have, int Want, double At)> turrets => Mine.turrets;
         /// <summary>A turret row is dropped this long (s) after AmmoStock last reported it.</summary>
         private const double TurretKeep = 30.0;
 
@@ -132,10 +132,10 @@ namespace CrewWorkPriorities
         internal static IReadOnlyList<Row> All => order;
 
         /// <summary>Game seconds of the last count (NaN: none this round).</summary>
-        internal static double CountedAt { get; private set; } = double.NaN;
+        internal static double CountedAt { get => Mine.CountedAt; private set => Mine.CountedAt = value; }
 
         /// <summary>The crew the targets scaled with at the last count.</summary>
-        internal static int Crew { get; private set; }
+        internal static int Crew { get => Mine.Crew; private set => Mine.Crew = value; }
 
         /// <summary>The ledger's count is fresh for this long (s): two missed counts and the docked view counts itself again.</summary>
         private const double FreshFor = 10.0;
@@ -241,24 +241,5 @@ namespace CrewWorkPriorities
         /// <summary>A target's stock id: its kind, the station's entity on the station's side (0: the sub), its variant.</summary>
         internal static StockId IdOf(StockTarget t) =>
             new StockId(t.Kind, t.Side == HomeSide.Station ? HomeScope.Station?.ID ?? 1 : 0, t.Variant.Length > 0 ? t.Variant : null);
-
-        /// <summary>Round start: no rows, no turrets, no jobs, no use, no lines (the history file is ConsumptionFile's).</summary>
-        internal static void Reset()
-        {
-            byId.Clear();
-            order.Clear();
-            counted.Clear();
-            turrets.Clear();
-            CountedAt = HaveAt = double.NaN;
-            Crew = 0;
-            nextCount = nextSlow = 0;
-            fuelMemoAt = double.NaN;
-            fuelMemo = false;
-            ResetJobs();
-            ResetUsage();
-            ResetLines();
-            PurchaseList.Reset();
-            SurgicalStock.Reset();
-        }
     }
 }

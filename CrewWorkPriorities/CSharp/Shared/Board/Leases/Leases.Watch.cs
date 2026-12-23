@@ -25,9 +25,9 @@ namespace CrewWorkPriorities
         public const double StalledFor = 30.0;
 
         /// <summary>Leases travelling to a site this sweep (the watchdog's "看了幾件").</summary>
-        private static int travelling;
+        private static ref int travelling => ref Mine.travelling;
         /// <summary>When each bot last handed each task over as stuck (the watchdog or the absence budget, switch on).</summary>
-        private static readonly Dictionary<(int Bot, WorkKey Key), double> stalled = new Dictionary<(int, WorkKey), double>();
+        private static Dictionary<(int Bot, WorkKey Key), double> stalled => Mine.stalled;
 
         /// <summary>Some stuck hand-over is on record (the clearing's cheap guard before it filters its candidates).</summary>
         internal static bool AnyStalled => stalled.Count > 0;
@@ -49,9 +49,6 @@ namespace CrewWorkPriorities
             }
             stalled[(lease.Bot.ID, lease.Key)] = now;
         }
-
-        /// <summary>Forgets the stuck hand-overs (round start).</summary>
-        private static void ForgetStalled() => stalled.Clear();
 
         /// <summary>
         /// Sets the lease's <see cref="BoardLease.EndCause"/> before its end callbacks are queued (4c) and counts it for the round

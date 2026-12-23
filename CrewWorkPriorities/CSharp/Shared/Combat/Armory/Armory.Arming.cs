@@ -106,12 +106,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>8C-12: the crew's own sortie this plan, for the ammo-only top-up (reused).</summary>
-        private static readonly List<(Character bot, ArmEntry arm, AIObjectiveManager manager)> sortieAmmo = new List<(Character, ArmEntry, AIObjectiveManager)>();
+        private static List<(Character bot, ArmEntry arm, AIObjectiveManager manager)> sortieAmmo => Mine.sortieAmmo;
         /// <summary>
         /// 8C-12: the crew's own sorties' ammo top-ups that brought rounds this round (review combat-8: counted when picked up,
         /// not when queued; the trip ranks below the escort, so it runs once the escort has nothing to do). The defence line reads it.
         /// </summary>
-        internal static int SortieTopUps { get; private set; }
+        internal static int SortieTopUps { get => Mine.SortieTopUps; private set => Mine.SortieTopUps = value; }
 
         /// <summary>
         /// 8C-12: the crew's own sortie, aboard: rounds for the gun it already holds, never a weapon, and only while its
@@ -134,7 +134,7 @@ namespace CrewWorkPriorities
             sortieAmmo.Clear();
         }
 
-        private static bool lockedAnnounced;
+        private static ref bool lockedAnnounced => ref Mine.lockedAnnounced;
 
         /// <summary>
         /// Crew left unarmed while weapons sit in cabinets nobody aboard can open: say so over the radio (once per

@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
         private const int NamedCases = 4;
 
         /// <summary>The last 不變式 run's failed parts (the RESULT's invariant_fail; 0 before any run).</summary>
-        internal static int InvariantFailures { get; private set; }
+        internal static int InvariantFailures { get => Mine.InvariantFailures; private set => Mine.InvariantFailures = value; }
 
         /// <summary>
         /// 不變式 (2.22.10 §10.3): (a) V1, every live lease's kind has a defined KindSpec and every board-started objective is

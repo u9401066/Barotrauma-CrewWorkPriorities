@@ -13,23 +13,23 @@ namespace CrewWorkPriorities
     internal static partial class ReactorFuel
     {
         /// <summary>Owner grants this round (RESULT reactor_owners).</summary>
-        private static int ownerGrants;
+        private static ref int ownerGrants => ref Mine.ownerGrants;
         /// <summary>Executor starts by mode this round (index = ReactorMode).</summary>
-        private static readonly int[] modeStarts = new int[6];
+        private static int[] modeStarts => Mine.modeStarts;
         /// <summary>Auto chores finished (the reactor back on automatic control).</summary>
-        private static int autoDone;
+        private static ref int autoDone => ref Mine.autoDone;
         /// <summary>Owner yields to more urgent work (parked by a pre-emption, or outranked).</summary>
-        private static int yields;
+        private static ref int yields => ref Mine.yields;
         /// <summary>Stretches a player's manual setting was kept (Auto wanted but the player was the last user).</summary>
-        private static int playerKept;
+        private static ref int playerKept => ref Mine.playerKept;
         /// <summary>Reactor-seconds an operate or swap offer stood with no owner holding it (recheck 3 r3b-1: offered, not taken).</summary>
-        private static int unheldSeconds;
+        private static ref int unheldSeconds => ref Mine.unheldSeconds;
         /// <summary>Non-owner autonomous reactor operates set to 0 (PriorityRules, RESULT reactor_nonowner), once per bot a minute.</summary>
-        private static int nonOwnerZero;
+        private static ref int nonOwnerZero => ref Mine.nonOwnerZero;
         /// <summary>When each bot's non-owner zero was last counted (once a minute).</summary>
-        private static readonly Dictionary<Character, double> nonOwnerAt = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> nonOwnerAt => Mine.nonOwnerAt;
         /// <summary>When an owner seat first lacked an executor (self-check (a'): a lease with nothing to run; NaN: it has one).</summary>
-        private static readonly Dictionary<Item, double> idleSince = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> idleSince => Mine.idleSince;
 
         /// <summary>Owner grants this round.</summary>
         internal static int OwnerGrants => ownerGrants;
@@ -186,15 +186,6 @@ namespace CrewWorkPriorities
                 if (rod.Condition <= 0f) { spent = true; } else { live = true; }
             }
             return spent && live;
-        }
-
-        /// <summary>Round start: the owner's counts forgotten.</summary>
-        private static void ResetOwnerReport()
-        {
-            ownerGrants = autoDone = yields = playerKept = nonOwnerZero = unheldSeconds = 0;
-            System.Array.Clear(modeStarts, 0, modeStarts.Length);
-            nonOwnerAt.Clear();
-            idleSince.Clear();
         }
     }
 }

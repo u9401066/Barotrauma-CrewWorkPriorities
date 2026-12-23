@@ -21,9 +21,9 @@ namespace CrewWorkPriorities
         /// <summary>How often vanilla's running cleanup attempts are checked against what is kept.</summary>
         private const double KeepGuardEvery = 2.0;
         /// <summary>2.22.10.2 K3: items a hand-over put down for their recipient (AIObjectiveHandOver's fallback), and until when.</summary>
-        private static readonly Dictionary<Item, (Character For, double Until)> setAside = new Dictionary<Item, (Character, double)>();
+        private static Dictionary<Item, (Character For, double Until)> setAside => Mine.setAside;
         /// <summary>When <see cref="GuardKept"/> looks next.</summary>
-        private static double nextKeepGuard;
+        private static ref double nextKeepGuard => ref Mine.nextKeepGuard;
 
         /// <summary>
         /// 2.22.10.2 K3 (SPEC K3.3): a hand-over put <paramref name="item"/> down for <paramref name="recipient"/> (it had no

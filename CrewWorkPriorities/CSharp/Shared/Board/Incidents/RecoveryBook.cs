@@ -33,32 +33,26 @@ namespace CrewWorkPriorities
         public static Action<string> SayDone;
 
         /// <summary>Checklists opened this round.</summary>
-        public static int Opened { get; private set; }
+        public static int Opened { get => Mine.Opened; private set => Mine.Opened = value; }
         /// <summary>Checklists completed this round.</summary>
-        public static int Completed { get; private set; }
+        public static int Completed { get => Mine.Completed; private set => Mine.Completed = value; }
         /// <summary>Checklists that went Overdue this round.</summary>
-        public static int Overdue { get; private set; }
+        public static int Overdue { get => Mine.Overdue; private set => Mine.Overdue = value; }
         /// <summary>Checklists that gave up (Overdue → Retired) this round.</summary>
-        public static int GaveUp { get; private set; }
+        public static int GaveUp { get => Mine.GaveUp; private set => Mine.GaveUp = value; }
         /// <summary>The item kind most often stuck this round, in words ("" none).</summary>
-        public static string TopStuck { get; private set; } = "";
+        public static string TopStuck { get => Mine.TopStuck; private set => Mine.TopStuck = value; }
 
         /// <summary>The time slot of the tick (§11: ≤ 0.2 ms a second with ≤ 6 open checklists; the 效能 line).</summary>
         private static readonly Perf.Slot perf = Perf.Own("收尾");
         /// <summary>The live checklists by run key (<see cref="RunKey"/>).</summary>
-        private static readonly Dictionary<int, Checklist> lists = new Dictionary<int, Checklist>();
+        private static Dictionary<int, Checklist> lists => Mine.lists;
         /// <summary>Scratch: the live checklists in the order they are stepped this second.</summary>
-        private static readonly List<Checklist> order = new List<Checklist>();
+        private static List<Checklist> order => Mine.order;
         /// <summary>Scratch: the run keys whose checklists end this second.</summary>
-        private static readonly List<int> ended = new List<int>();
+        private static List<int> ended => Mine.ended;
         /// <summary>The tick counter (an item is probed once per tick however many checklists list it).</summary>
-        private static long tick;
-
-        /// <summary>The module: its round reset.</summary>
-        internal static Module Register() => new Module("收尾")
-        {
-            Reset = Reset,
-        };
+        private static ref long tick => ref Mine.tick;
 
         /// <summary>
         /// Once a second (phase 4, after ShipMode.Tick; the lazy chain at the same point): open a checklist per incident that
@@ -135,23 +129,6 @@ namespace CrewWorkPriorities
             return $"收尾：事故 {Opened}，完成 {Completed}、逾時放棄 {GaveUp}、進行中 {live}{(TopStuck.Length > 0 ? $"（最常卡：{TopStuck}）" : "")}";
         }
 
-        /// <summary>Round start: forgets every checklist and the counts; the machine is rebuilt when recoverydeadline changed.</summary>
-        public static void Reset()
-        {
-            EndAll();
-            Opened = 0;
-            Completed = 0;
-            Overdue = 0;
-            GaveUp = 0;
-            TopStuck = "";
-            Array.Clear(stuck, 0, stuck.Length);
-            covered.Clear();
-            MaxUnquiet = 0;
-            for (int i = 0; i < lastContained.Length; i++) { lastContained[i] = -1; }
-            if (machine != null && machineDeadline != Fixes.RecoveryDeadline.Value) { BuildMachine(Fixes.RecoveryDeadline.Value); }
-            else { machine?.Reset(); }
-        }
-
         /// <summary>The run key of an incident: its kind in the high bits, its entity id (a ushort) in the low 16.</summary>
         internal static int RunKey(IncidentKind kind, int key) => ((int)kind << 16) | (key & 0xFFFF);
 
@@ -159,7 +136,7 @@ namespace CrewWorkPriorities
         internal static bool Covers(IncidentKind kind, int key) => covered.Contains(RunKey(kind, key));
 
         /// <summary>Self-check (e): the longest a checklist stayed Running or Overdue while the ship was not quiet this round (s).</summary>
-        internal static double MaxUnquiet { get; private set; }
+        internal static double MaxUnquiet { get => Mine.MaxUnquiet; private set => Mine.MaxUnquiet = value; }
 
         /// <summary>Self-check: how many checklists are live now.</summary>
         internal static int Live => lists.Count;

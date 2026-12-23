@@ -35,31 +35,33 @@ namespace CrewWorkPriorities
         private const double EpisodeGap = 60.0;
 
         /// <summary>The autopilot is being held above the sub by the ascend.</summary>
-        private static bool ascending;
+        private static ref bool ascending => ref Mine.ascending;
         /// <summary>When the ascend started (game seconds).</summary>
-        private static double ascendSince = double.NaN;
+        private static ref double ascendSince => ref Mine.ascendSince;
         /// <summary>Since when the sub hasn't been sinking too heavy during the ascend (NaN: it still is).</summary>
-        private static double notSinkingSince = double.NaN;
+        private static ref double notSinkingSince => ref Mine.notSinkingSince;
         /// <summary>When the Respond stage last ran.</summary>
-        private static double ascendStageAt = double.NegativeInfinity;
+        private static ref double ascendStageAt => ref Mine.ascendStageAt;
         /// <summary>Since when the sub hasn't been sinking too heavy (NaN: it is): the episode's radio lines are said again after <see cref="EpisodeGap"/>.</summary>
-        private static double episodeQuietSince = double.NaN;
+        private static ref double episodeQuietSince => ref Mine.episodeQuietSince;
         /// <summary>The helm the ascend writes.</summary>
-        private static Steering ascendHelm;
+        private static ref Steering ascendHelm => ref Mine.ascendHelm;
         /// <summary>The position the ascend last wrote (a different one on the helm: someone else changed it).</summary>
-        private static Vector2 ascendTarget;
+        private static ref Vector2 ascendTarget => ref Mine.ascendTarget;
         /// <summary>The episode's lines: the start, the hand-back, the helm without power or broken.</summary>
-        private static bool startSaid, handBackSaid, cannotSaid;
+        private static ref bool startSaid => ref Mine.startSaid;
+        private static ref bool handBackSaid => ref Mine.handBackSaid;
+        private static ref bool cannotSaid => ref Mine.cannotSaid;
         /// <summary>The "can't ascend" reason last journaled this episode (I1 finds the declared reason in the journal).</summary>
-        private static string cannotJournaled;
+        private static ref string cannotJournaled => ref Mine.cannotJournaled;
         /// <summary>The last time a player was at our helm or touched it (CWP stays off the helm for PlayerTouch.Window after).</summary>
-        private static double playerLastAt = double.NegativeInfinity;
+        private static ref double playerLastAt => ref Mine.playerLastAt;
         /// <summary>Why the ascend isn't running right now ("" while it is, or nothing calls for it), for cwp_status and the self check.</summary>
-        private static string ascendBlock = "";
+        private static ref string ascendBlock => ref Mine.ascendBlock;
         /// <summary>When the ascend last ended by settling (game seconds).</summary>
-        private static double settledAt = double.NegativeInfinity;
+        private static ref double settledAt => ref Mine.settledAt;
         /// <summary>The last helm write of the ascend: when, and whether Actuate.May allowed it.</summary>
-        private static (double At, bool May) lastAscendWrite = (double.NegativeInfinity, true);
+        private static ref (double At, bool May) lastAscendWrite => ref Mine.lastAscendWrite;
 
         /// <summary>The ascend holds the autopilot right now (HelmWatch's hold yields to it).</summary>
         internal static bool Ascending => ascending;
@@ -281,21 +283,6 @@ namespace CrewWorkPriorities
         private static void AscendWatchdog(double now)
         {
             if (ascending && now - ascendStageAt > AscendStale) { StopAscend("全船領域沒有再呼叫上浮", hold: true, now); }
-        }
-
-        /// <summary>Round start: no ascend, no episode, no player.</summary>
-        private static void ResetAscend()
-        {
-            ascending = false;
-            ascendSince = notSinkingSince = episodeQuietSince = double.NaN;
-            ascendStageAt = playerLastAt = settledAt = double.NegativeInfinity;
-            ascendHelm = null;
-            ascendTarget = Vector2.Zero;
-            startSaid = handBackSaid = cannotSaid = false;
-            cannotJournaled = null;
-            ascendBlock = "";
-            lastAscendWrite = (double.NegativeInfinity, true);
-            wiredHelms.Clear();
         }
     }
 }

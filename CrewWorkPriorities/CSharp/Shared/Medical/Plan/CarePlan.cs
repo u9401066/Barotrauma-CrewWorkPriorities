@@ -1,7 +1,7 @@
 // contract 2.22.6 C0 (SPEC-2.22.6 §3.1, §4.3); filled by K1. The signatures are frozen: K3 (the outside rescue) and K4 (the
 // crisis craft, the evacuation carry) read LifeOf, ClockOf, Why and LifeBlocks. Tick is called from Patients.PublishCare
-// (Resuscitation's 1 Hz update, §3.1: the order of work in a second does not move) while <CareFixes careplan> is on; Reset rides
-// on the board's round reset (App/BoardKinds.RoundReset). Hot path (tools/hotpaths.txt): Tick has no LINQ, no lambda and no
+// (Resuscitation's 1 Hz update, §3.1: the order of work in a second does not move) while <CareFixes careplan> is on.
+// Hot path (tools/hotpaths.txt): Tick has no LINQ, no lambda and no
 // allocation of its own (the plans and their lists are pooled; the words are built only when a plan's reason changes).
 // Parts: CarePlan.Steps.cs (the present steps, the skill and the deferred reader), CarePlan.Explain.cs (the one block reason
 // and its words, the plan line, the care.nobody line), CarePlan.Deferred.cs (the CareFollowUp jobs, the Life blocks for K4's
@@ -101,17 +101,17 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The live plans by patient id.</summary>
-        private static readonly Dictionary<int, Plan> plans = new Dictionary<int, Plan>();
+        private static Dictionary<int, Plan> plans => Mine.plans;
         /// <summary>Plans to reuse.</summary>
-        private static readonly Stack<Plan> pool = new Stack<Plan>();
+        private static Stack<Plan> pool => Mine.pool;
         /// <summary>This second's patients with a Treat offer.</summary>
-        private static readonly HashSet<int> seen = new HashSet<int>();
+        private static HashSet<int> seen => Mine.seen;
         /// <summary>Plans to drop this second (reused).</summary>
         private static readonly List<int> dropped = new List<int>();
         /// <summary>Patients with a plan this round (the round line's N).</summary>
-        private static readonly HashSet<int> roundPatients = new HashSet<int>();
+        private static HashSet<int> roundPatients => Mine.roundPatients;
         /// <summary>The round's block reasons by kind (the round line's 最常見原因).</summary>
-        private static readonly Dictionary<string, int> reasons = new Dictionary<string, int>();
+        private static Dictionary<string, int> reasons => Mine.reasons;
         /// <summary>The plans' time (the 效能 line, §11: ≤ 0.5 ms a second).</summary>
         private static readonly Perf.Slot perf = Perf.Own("醫療計畫");
 
@@ -261,30 +261,15 @@ namespace CrewWorkPriorities
         /// Patients with a Treat offer this round (the round line's N). The spec's "Patients" is PatientCount here: a member
         /// named Patients would hide the Patients class inside CarePlan.
         /// </summary>
-        public static int PatientCount { get; private set; }
+        public static int PatientCount { get => Mine.PatientCount; private set => Mine.PatientCount = value; }
 
         /// <summary>Plans built this round (the round line's M).</summary>
-        public static int Plans { get; private set; }
+        public static int Plans { get => Mine.Plans; private set => Mine.Plans = value; }
 
         /// <summary>Life plans that became a dead letter this round (the round line's d).</summary>
-        public static int DeadLetters { get; private set; }
+        public static int DeadLetters { get => Mine.DeadLetters; private set => Mine.DeadLetters = value; }
 
         /// <summary>The commonest block reason this round (the round line's 「最常見原因」; "" none).</summary>
-        public static string TopReason { get; private set; } = "";
-
-        /// <summary>Round start: forgets every plan and count.</summary>
-        public static void Reset()
-        {
-            Clear();
-            roundPatients.Clear();
-            reasons.Clear();
-            ResetFacts();
-            ResetFollowUps();
-            ResetChecks();
-            PatientCount = 0;
-            Plans = 0;
-            DeadLetters = 0;
-            TopReason = "";
-        }
+        public static string TopReason { get => Mine.TopReason; private set => Mine.TopReason = value; }
     }
 }

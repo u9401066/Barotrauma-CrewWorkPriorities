@@ -41,15 +41,8 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static Pass pass;
-        private static int passes;
-
-        private static void ResetPass()
-        {
-            pass = null;
-            passes = 0;
-            ResetHome();
-        }
+        private static ref Pass pass => ref Mine.pass;
+        private static ref int passes => ref Mine.passes;
 
         /// <summary>The routine's round begins: the empties at home now, in the order they are dealt with.</summary>
         private static void StartPass(double now)

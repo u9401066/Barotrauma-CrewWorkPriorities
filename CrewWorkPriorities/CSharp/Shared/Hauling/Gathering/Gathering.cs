@@ -11,21 +11,13 @@ namespace CrewWorkPriorities
     /// tools only work on what requires one: a cutter burns on them forever, they are picked by hand (a second or so).
     /// Some only look like minerals (monsters in disguise, targets for a drill station): they never come off.
     /// </summary>
-    internal static class Gathering
+    internal static partial class Gathering
     {
-        internal static Module Register() => new Module("採集") { Reset = Reset };
-
         internal enum Way { None, Hand, Tool }
 
         /// <summary>Takes longer than this: not meant to come off at all ("infinity", 999).</summary>
         private const float MaxTime = 60f;
-        private static readonly Dictionary<ItemPrefab, Way> ways = new Dictionary<ItemPrefab, Way>();
-
-        public static void Reset()
-        {
-            ways.Clear();
-            Cutters.Reset();
-        }
+        private static Dictionary<ItemPrefab, Way> ways => Mine.ways;
 
         /// <summary>The same for every item of a kind: read once.</summary>
         internal static Way WayOf(Item item)

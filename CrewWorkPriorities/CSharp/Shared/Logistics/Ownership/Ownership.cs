@@ -21,7 +21,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("物歸原處")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Patches = p =>
             {
                 // Where an item came from: every put into an inventory (a character's or a container's) ends here.
@@ -37,22 +36,12 @@ namespace CrewWorkPriorities
         private const double RefusalLogHold = 120.0;
         /// <summary>A thing taken this soon after it was made has no place it came from (spawned into a hand, a machine's output).</summary>
         private const double FreshAge = 1.0;
-        private static readonly Dictionary<Item, double> refusalLogged = new Dictionary<Item, double>();
-        private static int refused;
+        private static Dictionary<Item, double> refusalLogged => Mine.refusalLogged;
+        private static ref int refused => ref Mine.refused;
         /// <summary>2.21.0 g4 (S5): what a player took or put somewhere this round (the safe scrap never takes it), and (2.21.1) when last.</summary>
-        private static readonly Dictionary<Item, double> playerTouched = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> playerTouched => Mine.playerTouched;
         /// <summary>2.22.1: which player last took or put the item somewhere (a player's request lifts only their own hold).</summary>
-        private static readonly Dictionary<Item, Character> playerToucher = new Dictionary<Item, Character>();
-
-        public static void Reset()
-        {
-            refusalLogged.Clear();
-            refused = 0;
-            Moves = 0;
-            playerTouched.Clear();
-            playerToucher.Clear();
-            ResetCarryBack();
-        }
+        private static Dictionary<Item, Character> playerToucher => Mine.playerToucher;
 
         /// <summary>A player took or put this item somewhere this round (into an inventory, a container, a hand), or carries it now.</summary>
         internal static bool PlayerTouched(Item item) =>

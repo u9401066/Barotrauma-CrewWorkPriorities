@@ -71,27 +71,20 @@ namespace CrewWorkPriorities
         private const double RiskAgain = 3.0;
 
         /// <summary>The bots due to evacuate now.</summary>
-        private static readonly Dictionary<Character, Evac> evacs = new Dictionary<Character, Evac>();
+        private static Dictionary<Character, Evac> evacs => Mine.evacs;
         /// <summary>The (bot, room, ordered) lines said once each this round.</summary>
-        private static readonly HashSet<(Character, Hull, bool)> evacTold = new HashSet<(Character, Hull, bool)>();
+        private static HashSet<(Character, Hull, bool)> evacTold => Mine.evacTold;
         /// <summary>The (bot, room, ordered) key lines written once each this round (later ones are detail lines; review, experience-4).</summary>
-        private static readonly HashSet<(Character, Hull, bool)> evacLogged = new HashSet<(Character, Hull, bool)>();
+        private static HashSet<(Character, Hull, bool)> evacLogged => Mine.evacLogged;
         /// <summary>
         /// The round's people (review, experience-4: people, not episodes): sent, out in time, too late (wins over in time),
         /// the danger over before they had to move, held by a player's order.
         /// </summary>
-        private static readonly HashSet<Character> evacSent = new HashSet<Character>(), evacInTime = new HashSet<Character>(),
-            evacTooLate = new HashSet<Character>(), evacCleared = new HashSet<Character>(), evacHeld = new HashSet<Character>();
-
-        /// <summary>Round start: no episodes, no counts.</summary>
-        private static void ResetEvac()
-        {
-            evacs.Clear();
-            evacTold.Clear();
-            evacLogged.Clear();
-            foreach (var set in new[] { evacSent, evacInTime, evacTooLate, evacCleared, evacHeld }) { set.Clear(); }
-            ResetCarry();
-        }
+        private static HashSet<Character> evacSent => Mine.evacSent;
+        private static HashSet<Character> evacInTime => Mine.evacInTime;
+        private static HashSet<Character> evacTooLate => Mine.evacTooLate;
+        private static HashSet<Character> evacCleared => Mine.evacCleared;
+        private static HashSet<Character> evacHeld => Mine.evacHeld;
 
         /// <summary>A key line the first time for this (bot, room, ordered) this round, a detail line after.</summary>
         private static void EvacLog(Character c, Hull room, bool ordered, string text, Color color)

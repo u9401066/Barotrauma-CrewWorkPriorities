@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Watch
     {
-        internal static Module Register() => new Module("先觀察再治療") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("Watch", Settings.Load) } };
+        internal static Module Register() => new Module("先觀察再治療") { Tick = (m, c) => Update(), Sections = new[] { new SettingsSection("Watch", Settings.Load) } };
 
         /// <summary>&lt;Watch&gt;: watching small wounds that heal by themselves, and the reserve of last doses.</summary>
         internal static class Settings
@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Dev harness only: watching off (every scenario but "watch" counts on immediate treatment).</summary>
-        internal static bool TestOff;
+        internal static ref bool TestOff => ref Mine.TestOff;
 
         /// <summary>The trend is the change over this many seconds (Neurotrauma updates every 2 or 4 s).</summary>
         private const double Span = 30.0;
@@ -87,29 +87,17 @@ namespace CrewWorkPriorities
             public double Seen;
         }
 
-        private static readonly Dictionary<Affliction, Track> tracks = new Dictionary<Affliction, Track>();
+        private static Dictionary<Affliction, Track> tracks => Mine.tracks;
         /// <summary>How many afflictions each patient has watched (recounted once a second, kept current in between).</summary>
-        private static readonly Dictionary<Character, int> watching = new Dictionary<Character, int>();
+        private static Dictionary<Character, int> watching => Mine.watching;
         /// <summary>When a watch on the patient last turned to "treat" (the rescue gate doesn't wait then).</summary>
-        private static readonly Dictionary<Character, double> ended = new Dictionary<Character, double>();
-        private static readonly List<(Character Patient, Affliction Affliction, Track Track)> turned = new List<(Character, Affliction, Track)>();
-        private static double nextUpdate;
-        private static int healed, turns;
+        private static Dictionary<Character, double> ended => Mine.ended;
+        private static List<(Character Patient, Affliction Affliction, Track Track)> turned => Mine.turned;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int healed => ref Mine.healed;
+        private static ref int turns => ref Mine.turns;
 
         internal static bool On => Settings.Enabled && !TestOff && Config.Enabled && Config.IsAuthority;
-
-        public static void Reset()
-        {
-            tracks.Clear();
-            watching.Clear();
-            ended.Clear();
-            turned.Clear();
-            nextUpdate = 0.0;
-            healed = turns = 0;
-            TestOff = false;
-            ResetSaid();
-            ResetReserve();
-        }
 
         /// <summary>
         /// From the per-bot tick: once a second, samples every listed affliction on the crew and decides. While treatments

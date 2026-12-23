@@ -18,8 +18,8 @@ namespace CrewWorkPriorities
     /// <summary>The arrest-first rule (8M-13): who resuscitates, and whether an arrest is on now.</summary>
     internal static partial class Resuscitation
     {
-        private static double arrestSeenAt = double.NegativeInfinity;
-        private static bool arrestSeen;
+        private static ref double arrestSeenAt => ref Mine.arrestSeenAt;
+        private static ref bool arrestSeen => ref Mine.arrestSeen;
 
         /// <summary>
         /// The CPR success chance at this bot's medical skill, as a share of the best possible (0..1): vanilla's revive chance per

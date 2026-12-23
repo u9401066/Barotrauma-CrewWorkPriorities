@@ -87,12 +87,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The quiet a restore waits for (seconds): <paramref name="restoreAfter"/>, never before the armory's weapon return plus
-        /// 10 s; <paramref name="flapQuiet"/> instead after a flap (a fight within the flap window of the last restore); a test
-        /// value when one is given (≥ 0).
+        /// 10 s; <paramref name="flapQuiet"/> instead after a flap (a fight within the flap window of the last restore).
         /// </summary>
-        public static float Quiet(float restoreAfter, float returnAfter, float flapQuiet, bool flapped, float test)
+        public static float Quiet(float restoreAfter, float returnAfter, float flapQuiet, bool flapped)
         {
-            if (test >= 0f) { return test; }
             float q = Math.Max(restoreAfter, returnAfter + 10f);
             return flapped ? Math.Max(q, flapQuiet) : q;
         }

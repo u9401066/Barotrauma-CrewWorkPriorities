@@ -29,14 +29,18 @@ namespace CrewWorkPriorities
         private const double ChurnWindow = 60;
 
         /// <summary>The last helmsman made (0: none yet this round) and when the helmsman last changed.</summary>
-        private static int lastHelmsman;
-        private static double lastChange = double.NegativeInfinity;
+        private static ref int lastHelmsman => ref Mine.lastHelmsman;
+        private static ref double lastChange => ref Mine.lastChange;
         /// <summary>Why the current or last helmsman went (consumed by the next change).</summary>
-        private static HandOver lastCause;
+        private static ref HandOver lastCause => ref Mine.lastCause;
         /// <summary>Changes this round, and the forced ones by cause.</summary>
-        private static int changes, byDown, byOrder, byUnfit, byOther;
+        private static ref int changes => ref Mine.changes;
+        private static ref int byDown => ref Mine.byDown;
+        private static ref int byOrder => ref Mine.byOrder;
+        private static ref int byUnfit => ref Mine.byUnfit;
+        private static ref int byOther => ref Mine.byOther;
         /// <summary>Changes not forced within <see cref="ChurnWindow"/> of the one before (the monitor's count).</summary>
-        internal static int QuickChanges { get; private set; }
+        internal static int QuickChanges { get => Mine.QuickChanges; private set => Mine.QuickChanges = value; }
 
         /// <summary>Notes why the helmsman is about to go (the first cause given before the next change counts).</summary>
         private static void Forced(HandOver cause)
@@ -78,15 +82,5 @@ namespace CrewWorkPriorities
 
         /// <summary>Changes this round and the unforced ones within a minute (the live check).</summary>
         internal static (int Changes, int Quick) Churn => (changes, QuickChanges);
-
-        /// <summary>Round start.</summary>
-        private static void ResetChurn()
-        {
-            lastHelmsman = 0;
-            lastChange = double.NegativeInfinity;
-            lastCause = HandOver.None;
-            changes = byDown = byOrder = byUnfit = byOther = 0;
-            QuickChanges = 0;
-        }
     }
 }

@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         private const double WantForget = 30.0;
 
         /// <summary>The wants by patient.</summary>
-        private static readonly Dictionary<Character, OpWant> wants = new Dictionary<Character, OpWant>();
+        private static Dictionary<Character, OpWant> wants => Mine.wants;
         /// <summary>Wants to forget (reused).</summary>
         private static readonly List<Character> wantsGone = new List<Character>();
 
@@ -231,8 +231,5 @@ namespace CrewWorkPriorities
 
         /// <summary>A bot that can work: there, alive and not down.</summary>
         private static bool Up(Character c) => c != null && !c.Removed && !c.IsDead && !c.IsIncapacitated;
-
-        /// <summary>Round start: the wants forgotten.</summary>
-        private static void ResetWants() => wants.Clear();
     }
 }

@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
         private static bool Ranked(AIObjective o) => o.Priority >= DutyPriority - 0.01f;
 
         /// <summary>When each board duty's run was last acted on (current or ranked at the duty's priority).</summary>
-        private static readonly Dictionary<BoardLease, double> actingAt = new Dictionary<BoardLease, double>();
+        private static Dictionary<BoardLease, double> actingAt => Mine.actingAt;
 
         /// <summary>
         /// A board duty's run counts as present while the bot acts on it, or within max(5, Settings.Hold) seconds of the last

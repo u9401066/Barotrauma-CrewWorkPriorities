@@ -9,11 +9,12 @@ namespace CrewWorkPriorities
     internal static partial class Outcomes
     {
         /// <summary>Dry rooms of the main sub this monitor already counted over half full (the losses' own rule, FloodedPercent).</summary>
-        private static readonly HashSet<Hull> missWatched = new HashSet<Hull>();
+        private static HashSet<Hull> missWatched => Mine.missWatched;
         /// <summary>The first look of the round is done (a room already flooded then isn't a miss).</summary>
-        private static bool missLooked;
+        private static ref bool missLooked => ref Mine.missLooked;
         /// <summary>Flooding losses this round, and those with a hand free and a duty open for it (ADDENDUM §25 item 5).</summary>
-        private static int floodMisses, unsent;
+        private static ref int floodMisses => ref Mine.floodMisses;
+        private static ref int unsent => ref Mine.unsent;
 
         /// <summary>
         /// The round line(s): the executor's ("執行器：損管 N（完成…）｜…"), the audit's misses ("稽核：失手 N（有空的人卻沒派 a）",
@@ -66,14 +67,6 @@ namespace CrewWorkPriorities
                 Log.Problem(LogArea.Damage, $"[CWP 稽核] {PlayerWatch.RoomName(h)} 淹過一半（{h.WaterPercentage:0}%）：{free.Name} 有空、有損管任務能接卻沒派（{(Dispatch.BoardDecides ? "工作板" : "調度")}）");
             }
             missLooked = true;
-        }
-
-        /// <summary>Round start: the misses.</summary>
-        internal static void ResetMisses()
-        {
-            missWatched.Clear();
-            missLooked = false;
-            floodMisses = unsent = 0;
         }
     }
 }

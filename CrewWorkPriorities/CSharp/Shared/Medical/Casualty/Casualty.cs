@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Casualty
     {
-        internal static Module Register() => new Module("傷兵後送") { Tick = Update, Reset = Reset };
+        internal static Module Register() => new Module("傷兵後送") { Tick = Update, Begin = SettleTracker };
 
         internal const float WoundedVitality = 30f;
         private const float RecoveredVitality = 50f;
@@ -52,19 +52,11 @@ namespace CrewWorkPriorities
         /// <summary>Back from the signs only after looking fit this long (a rising sign flips on and off from second to second).</summary>
         private const double SignsSettle = 10.0;
 
-        private static readonly Dictionary<Character, State> states = new Dictionary<Character, State>();
+        private static Dictionary<Character, State> states => Mine.states;
         /// <summary>Back on light duty with signs nothing aboard treats; looked at again when that changes.</summary>
-        private static readonly HashSet<Character> lightDuty = new HashSet<Character>();
+        private static HashSet<Character> lightDuty => Mine.lightDuty;
         /// <summary>Waiting by the medic with nothing to be given: this long, then light duty.</summary>
         internal const double LightDutyAfter = 45.0;
-
-        public static void Reset()
-        {
-            states.Clear();
-            lightDuty.Clear();
-            ResetBoard();
-            ResetMachine();
-        }
 
         /// <summary>Off duty by its signs, but nothing aboard treats them: on light duty (for the reports).</summary>
         internal static bool OnLightDuty(Character c) => c != null && lightDuty.Contains(c);

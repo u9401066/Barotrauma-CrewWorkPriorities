@@ -14,16 +14,13 @@ namespace CrewWorkPriorities
         /// <summary>The counters' size (ErrandSource values are below it).</summary>
         private const int SourceSlots = 64;
         /// <summary>Claims this round by source (Claim's calls, whatever the board answered).</summary>
-        private static readonly int[] claimsBy = new int[SourceSlots];
+        private static int[] claimsBy => Mine.claimsBy;
         /// <summary>Claims this round by source made while the source's 2.22.8 board path was on (the self-check's violations).</summary>
-        private static readonly int[] claimsOnBoardBy = new int[SourceSlots];
-        /// <summary>The level the counts belong to (a new round starts them over).</summary>
-        private static Level countsOf;
+        private static int[] claimsOnBoardBy => Mine.claimsOnBoardBy;
 
         /// <summary>Claims of <paramref name="source"/> this round made while its 2.22.8 board path was on (0: the 認領 b check holds).</summary>
         internal static int ClaimsOnBoard(ErrandSource source)
         {
-            FreshCounts();
             int i = (int)source;
             return i >= 0 && i < SourceSlots ? claimsOnBoardBy[i] : 0;
         }
@@ -31,7 +28,6 @@ namespace CrewWorkPriorities
         /// <summary>認領 (b) in words: "船外焊補 2、協作 1" (the sources with claims made while their board path was on; "" none).</summary>
         internal static string ClaimsOnBoardLine()
         {
-            FreshCounts();
             StringBuilder sb = null;
             for (int i = 0; i < SourceSlots; i++)
             {
@@ -44,7 +40,6 @@ namespace CrewWorkPriorities
         /// <summary>Counts one call of the claim API (from Claim, before the board's answer). No allocation.</summary>
         private static void CountClaim(ErrandSource source)
         {
-            FreshCounts();
             int i = (int)source;
             if (i < 0 || i >= SourceSlots) { return; }
             claimsBy[i]++;
@@ -83,16 +78,6 @@ namespace CrewWorkPriorities
         {
             int i = (int)source;
             return i >= 0 && i < SourceSlots && ownerPaths[i] is System.Func<bool> on && on();
-        }
-
-        /// <summary>A new round (another level loaded) starts the counts over.</summary>
-        private static void FreshCounts()
-        {
-            var level = Level.Loaded;
-            if (ReferenceEquals(level, countsOf)) { return; }
-            countsOf = level;
-            System.Array.Clear(claimsBy, 0, SourceSlots);
-            System.Array.Clear(claimsOnBoardBy, 0, SourceSlots);
         }
     }
 }

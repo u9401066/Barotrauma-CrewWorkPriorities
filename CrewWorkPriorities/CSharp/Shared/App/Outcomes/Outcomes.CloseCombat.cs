@@ -19,30 +19,16 @@ namespace CrewWorkPriorities
         /// <summary>A crewmate this close to the shooter's enemy is wrapped up with it (px, the same as CombatRoles).</summary>
         private const float CoordTangle = CombatRoles.TangledWith;
 
-        private static double coordLast = double.NegativeInfinity;
+        private static ref double coordLast => ref Mine.coordLast;
         private static bool friendlyHooked;
-        /// <summary>The level the monitors' memory belongs to.</summary>
-        private static Level coordLevel;
         /// <summary>Friendly hits since the last tick: shooter, victim, the victim's distance to the shooter's enemy then (px; ∞: no enemy).</summary>
-        private static readonly List<(Character Shooter, Character Victim, Character Enemy, float ToEnemy)> friendlyHits = new List<(Character, Character, Character, float)>();
+        private static List<(Character Shooter, Character Victim, Character Enemy, float ToEnemy)> friendlyHits => Mine.friendlyHits;
         /// <summary>M-A5 (IA11): per latch, since when a combat on the enemy isn't retreating.</summary>
-        private static readonly Dictionary<(Character, Character), double> unretreated = new Dictionary<(Character, Character), double>();
+        private static Dictionary<(Character, Character), double> unretreated => Mine.unretreated;
         /// <summary>M-A5n (review fix 2): per latch, since when its bot is being hit by the enemy while nobody of ours fires at it.</summary>
-        private static readonly Dictionary<(Character, Character), double> unanswered = new Dictionary<(Character, Character), double>();
+        private static Dictionary<(Character, Character), double> unanswered => Mine.unanswered;
         /// <summary>M-A5t (review fix 2): the intruders some bot's fight loop had among its reported targets last second.</summary>
-        private static readonly HashSet<Character> reportedLast = new HashSet<Character>();
-
-        /// <summary>Round start: forgets the monitors' memory (not the injury log's hook).</summary>
-        private static void ResetCloseCombat()
-        {
-            coordLast = double.NegativeInfinity;
-            friendlyHits.Clear();
-            unretreated.Clear();
-            unanswered.Clear();
-            reportedLast.Clear();
-            // 2.22.2 (§19.3): the enemy vessels and the incident report's numbers (EnemyVessel has no module of its own).
-            EnemyVessel.Reset();
-        }
+        private static HashSet<Character> reportedLast => Mine.reportedLast;
 
         /// <summary>The injury log's friendly hit, in its own frame: the victim's distance to what the shooter fights now (M-A1's twin).</summary>
         private static void OnFriendlyHit(Character shooter, Character victim, string weapon)
@@ -56,12 +42,6 @@ namespace CrewWorkPriorities
         /// <summary>The monitors M-A1, M-A2, M-A5 and M-A5t (Outcomes.Tick: Guard("近身協同", ...)).</summary>
         internal static void WatchCloseCombat(double now)
         {
-            // A new round: forget the last one's (Reset does it too).
-            if (coordLevel != Level.Loaded)
-            {
-                coordLevel = Level.Loaded;
-                ResetCloseCombat();
-            }
             if (!friendlyHooked)
             {
                 friendlyHooked = true;

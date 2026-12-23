@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
             public bool Logged;
         }
 
-        private static readonly Dictionary<Hull, Lock> locks = new Dictionary<Hull, Lock>();
+        private static Dictionary<Hull, Lock> locks => Mine.locks;
 
         /// <summary>
         /// An airlock worked by its circuit: a room with a door to the sea that has a button and one inside that has none
@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
                 .FirstOrDefault(d => d != null && !d.IsBroken && !d.IsOpen && !d.HasIntegratedButtons && DoorControl.FindButton(d, bot, room) == null);
 
         private const double TogetherWait = 40.0;
-        private static readonly Dictionary<Hull, double> gathering = new Dictionary<Hull, double>();
+        private static Dictionary<Hull, double> gathering => Mine.gathering;
 
         /// <summary>
         /// On the way out through such an airlock: the outer door only once the others from in there are in it too (or

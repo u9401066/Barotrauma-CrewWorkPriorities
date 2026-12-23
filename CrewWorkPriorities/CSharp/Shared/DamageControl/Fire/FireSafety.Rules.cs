@@ -18,23 +18,11 @@ namespace CrewWorkPriorities
         /// <summary>Breathable without diving gear (vanilla's low-oxygen line).</summary>
         private const float BreathableOxygen = 30f;
 
-        private static readonly Dictionary<Hull, Room> rooms = new Dictionary<Hull, Room>();
-        private static readonly HashSet<Hull> containing = new HashSet<Hull>();
-        private static readonly Dictionary<(Character, Hull), (double At, string Why)> checks = new Dictionary<(Character, Hull), (double, string)>();
-        private static readonly Dictionary<(Character, Hull), double> refusedAt = new Dictionary<(Character, Hull), double>();
+        private static Dictionary<Hull, Room> rooms => Mine.rooms;
+        private static HashSet<Hull> containing => Mine.containing;
+        private static Dictionary<(Character, Hull), (double At, string Why)> checks => Mine.checks;
+        private static Dictionary<(Character, Hull), double> refusedAt => Mine.refusedAt;
         private static readonly MethodInfo SafetySetter = AccessTools.PropertySetter(typeof(HumanAIController), nameof(HumanAIController.CurrentHullSafety));
-
-        private static void ResetRooms()
-        {
-            reachedRooms.Clear();
-            rooms.Clear();
-            containing.Clear();
-            checks.Clear();
-            refusedAt.Clear();
-            verdicts.Clear();
-            flips = 0;
-            ResetContain();
-        }
 
         /// <summary>A burning room the crew can't win: nobody goes in, and its doors get shut (<see cref="DoorControl"/>).</summary>
         internal static bool Containing(Hull hull) => hull != null && containing.Contains(hull);

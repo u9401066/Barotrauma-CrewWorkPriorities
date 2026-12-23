@@ -17,7 +17,8 @@ namespace CrewWorkPriorities
         /// <summary>The medicine, blood and storage rows are counted at most this often (s, §11 "Storage room rows").</summary>
         private const double SlowEvery = 30.0;
         /// <summary>Game seconds of the next count and of the next slow count (Cadence).</summary>
-        private static double nextCount, nextSlow;
+        private static ref double nextCount => ref Mine.nextCount;
+        private static ref double nextSlow => ref Mine.nextSlow;
         /// <summary>The count's own perf slot (§11: at most 1 ms a pass).</summary>
         private static readonly Perf.Slot countPerf = Perf.Own("庫存帳");
         /// <summary>
@@ -26,13 +27,13 @@ namespace CrewWorkPriorities
         /// </summary>
         private static readonly Perf.Slot rowsPerf = Perf.Part("庫存重算");
         /// <summary>Scratch: the target rows of a count.</summary>
-        private static readonly List<StockTargets.Row> scratchRows = new List<StockTargets.Row>();
+        private static List<StockTargets.Row> scratchRows => Mine.scratchRows;
         /// <summary>Scratch: the rows to drop after a count.</summary>
         private static readonly List<Row> unseen = new List<Row>();
         /// <summary>Game seconds the welding fuel hand-over was decided for, and the decision (one answer per second for both writers).</summary>
-        private static double fuelMemoAt = double.NaN;
+        private static ref double fuelMemoAt => ref Mine.fuelMemoAt;
         /// <summary>The ledger writes the welding fuel's level this second (see <see cref="WritesWeldFuel"/>).</summary>
-        private static bool fuelMemo;
+        private static ref bool fuelMemo => ref Mine.fuelMemo;
 
         /// <summary>
         /// The welding fuel's single writer (I7): true when the ledger writes StockKind.WeldFuel this second (on, and counted within

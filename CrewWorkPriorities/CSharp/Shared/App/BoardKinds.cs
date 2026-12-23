@@ -62,7 +62,6 @@ namespace CrewWorkPriorities
             // 2.23.0 (K2): leaving a station the crew can't hold (nothing published otherwise).
             BoardJobs.Sources += StationDefence.Publish;
             Actuator.Monitors = Monitors;
-            Actuator.RoundReset = RoundReset;
             // 2.22.2 (K4, SPEC §2.7): the order each CWP objective shows on the client's crew list. 2.22.7 C0: what CWP's own
             // objectives are is the Board's (Executor.Owned reads Executor.Trips itself).
             Labels.For = ObjectiveLabels.For;
@@ -153,19 +152,6 @@ namespace CrewWorkPriorities
             // 2.22.7 (C0, SPEC-2.22.7 §3.9): who stands in which wreck or ruin, hostile sightings, our sub's motion (K3).
             SalvageSites.Tick(now);
             Outcomes.WatchMisses(now);
-        }
-
-        /// <summary>The round resets that ride on the actuator's module.</summary>
-        private static void RoundReset()
-        {
-            PostBattle.Reset();
-            WreckSalvage.Reset();
-            // 2.22.6 (C0): the care plans start again each round.
-            CarePlan.Reset();
-            // 2.22.7 (C0): the salvage sites and the stock ledger start again each round.
-            SalvageSites.Reset();
-            StockLedger.Reset();
-            Outcomes.ResetMisses();
         }
 
         /// <summary>

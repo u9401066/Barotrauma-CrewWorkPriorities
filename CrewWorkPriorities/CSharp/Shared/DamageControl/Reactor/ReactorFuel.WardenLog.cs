@@ -96,22 +96,22 @@ namespace CrewWorkPriorities
         /// <summary>How many record lines are kept.</summary>
         private const int RecordKeep = 300;
 
-        private static readonly List<WardenRecord> records = new List<WardenRecord>();
-        private static int stretches, recalls, swapCount, lateSwaps, earlySwaps, dangerFallbacks, fallbacks, reliefs;
-        private static float pulledSum, holdSeconds;
+        private static List<WardenRecord> records => Mine.records;
+        private static ref int stretches => ref Mine.stretches;
+        private static ref int recalls => ref Mine.recalls;
+        private static ref int swapCount => ref Mine.swapCount;
+        private static ref int lateSwaps => ref Mine.lateSwaps;
+        private static ref int earlySwaps => ref Mine.earlySwaps;
+        private static ref int dangerFallbacks => ref Mine.dangerFallbacks;
+        private static ref int fallbacks => ref Mine.fallbacks;
+        private static ref int reliefs => ref Mine.reliefs;
+        private static ref float pulledSum => ref Mine.pulledSum;
+        private static ref float holdSeconds => ref Mine.holdSeconds;
         /// <summary>The safe clock against the game: rods seen burning out with the rods and control unchanged, and those that did before their safe time.</summary>
-        private static readonly List<string> clockMisses = new List<string>();
-        private static int clockDeaths;
+        private static List<string> clockMisses => Mine.clockMisses;
+        private static ref int clockDeaths => ref Mine.clockDeaths;
         /// <summary>A rod burning out this much before its safe time counts as a miss (the 1 Hz tick sees a death up to a second late).</summary>
         private const double ClockSlack = 2.0;
-
-        private static void ResetWardenLog()
-        {
-            records.Clear();
-            clockMisses.Clear();
-            stretches = recalls = swapCount = lateSwaps = earlySwaps = dangerFallbacks = fallbacks = reliefs = clockDeaths = 0;
-            pulledSum = holdSeconds = 0f;
-        }
 
         /// <summary>
         /// Smoke: the safe clock against the game. Every second promises the critical rod lasts at least its safe seconds; while

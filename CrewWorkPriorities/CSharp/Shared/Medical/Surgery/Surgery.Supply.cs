@@ -46,20 +46,19 @@ namespace CrewWorkPriorities
         /// Items a refused gate found missing, by patient, with when and (2.22.10.2 review supply-4) how many of the closing item the
         /// gate wanted and (recheck 2, r2a-4) whose gate it was (MissingFor; forgotten after <see cref="MissingKeep"/> s).
         /// </summary>
-        private static readonly Dictionary<Character, (double At, List<Identifier> Ids, int CloseNeed, Character Surgeon)> missing =
-            new Dictionary<Character, (double, List<Identifier>, int, Character)>();
+        private static Dictionary<Character, (double At, List<Identifier> Ids, int CloseNeed, Character Surgeon)> missing => Mine.missing;
         /// <summary>The sutures the gate being asked wanted (1 for every other item); SurgeonGate sets it with gateMissing.</summary>
-        private static int gateNeed = 1;
+        private static ref int gateNeed => ref Mine.gateNeed;
         /// <summary>2.22.10.2 recheck 2 (r2a-4): the surgeon whose gate is being asked; SurgeonGate sets it with gateMissing.</summary>
-        private static Character gateSurgeon;
+        private static ref Character gateSurgeon => ref Mine.gateSurgeon;
         /// <summary>A refused gate's missing items count this long (s).</summary>
         private const double MissingKeep = 60.0;
         /// <summary>2.22.10.2 recheck 3 (r3a-2): when a caregiver's gate last passed, by patient (another's refusal then writes no record).</summary>
-        private static readonly Dictionary<Character, double> gatePassed = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> gatePassed => Mine.gatePassed;
         /// <summary>APPROX: one appraisal round of the board (1 s) and its jitter: a pass this recent outweighs another caregiver's refusal.</summary>
         private const double PassHold = 1.5;
         /// <summary>The surgery tools of Neurotrauma's tag (NtBridge.SurgeryTools), copied so Keeps needs no interface enumerator.</summary>
-        private static readonly HashSet<Identifier> surgeryTools = new HashSet<Identifier>();
+        private static HashSet<Identifier> surgeryTools => Mine.surgeryTools;
         /// <summary>Within this of the operation's hands a planned or surgery tool is kept (px; the kit's own reach is 200).</summary>
         private const float KeepReach = 300f;
 
@@ -221,18 +220,6 @@ namespace CrewWorkPriorities
                 if (!op.Finished && op.Plan != null && op.Plan.Urgent) { return true; }
             }
             return false;
-        }
-
-        /// <summary>Round start: the supply records (with ResetOps).</summary>
-        private static void ResetSupply()
-        {
-            missing.Clear();
-            gatePassed.Clear();
-            gateSurgeon = null;
-            surgeryTools.Clear();
-            ResetLaid();
-            urgentSaid.Clear();
-            fetchSaid.Clear();
         }
     }
 }

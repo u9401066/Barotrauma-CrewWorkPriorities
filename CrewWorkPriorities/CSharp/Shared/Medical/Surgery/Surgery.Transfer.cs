@@ -19,9 +19,9 @@ namespace CrewWorkPriorities
         private const double FetchNoteEvery = 30.0;
         /// <summary>Walking over to the patient before the first grip: this slow (px/s, by <see cref="Distance"/>), plus 30 s.</summary>
         private const float ApproachSpeed = 60f;
-        private static readonly System.Collections.Generic.Dictionary<Character, double> fetchNoted = new System.Collections.Generic.Dictionary<Character, double>();
+        private static System.Collections.Generic.Dictionary<Character, double> fetchNoted => Mine.fetchNoted;
         /// <summary>The last failed transfer's reason per patient (the test harness reads it).</summary>
-        private static readonly System.Collections.Generic.Dictionary<Character, string> failures = new System.Collections.Generic.Dictionary<Character, string>();
+        private static System.Collections.Generic.Dictionary<Character, string> failures => Mine.failures;
 
         /// <summary>The test harness: why this patient's last transfer failed (null: none this round).</summary>
         internal static string LastFailure(Character p) => p != null && failures.TryGetValue(p, out var why) ? why : null;

@@ -33,19 +33,19 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The duty offers published (kept while a lease holds the key).</summary>
-        private static readonly Dictionary<WorkKey, BoardDuty> offered = new Dictionary<WorkKey, BoardDuty>();
+        private static Dictionary<WorkKey, BoardDuty> offered => Mine.offered;
         /// <summary>The keys published this second.</summary>
-        private static readonly HashSet<WorkKey> offeredNow = new HashSet<WorkKey>();
+        private static HashSet<WorkKey> offeredNow => Mine.offeredNow;
         /// <summary>Scratch: keys to withdraw.</summary>
         private static readonly List<WorkKey> offeredGone = new List<WorkKey>();
         /// <summary>This second's hands (the dispatch's Crew), by bot: the cells read their rules.</summary>
-        private static readonly Dictionary<Character, Hand> handOf = new Dictionary<Character, Hand>();
+        private static Dictionary<Character, Hand> handOf => Mine.handOf;
         /// <summary>Scratch: bots holding a duty lease this second.</summary>
         private static readonly HashSet<Character> leased = new HashSet<Character>();
         /// <summary>Scratch: the idle pumps.</summary>
-        private static readonly List<Pump> idlePumps = new List<Pump>();
+        private static List<Pump> idlePumps => Mine.idlePumps;
         /// <summary>Someone of the crew is in urgent need this second (medics take no duty).</summary>
-        private static bool boardUrgent;
+        private static ref bool boardUrgent => ref Mine.boardUrgent;
         /// <summary>
         /// The board decides the duties and the actuator runs them (ADDENDUM §3.3, SPEC M5): the dispatch on and the board on for
         /// DamageDuty. 2.22.9 (D-9.1, D1): the only path; false (the board off or in shadow, DamageDuty handed to vanilla after
@@ -325,18 +325,6 @@ namespace CrewWorkPriorities
             }
             foreach (var c in duties.Keys.Where(c => !leased.Contains(c)).ToList()) { duties.Remove(c); }
             return given;
-        }
-
-        /// <summary>Forgets the board's offers and counts (round start); withdraws nothing (the feed is reset with the round).</summary>
-        private static void ResetBoard()
-        {
-            offered.Clear();
-            offeredNow.Clear();
-            handOf.Clear();
-            leased.Clear();
-            boardUrgent = false;
-            actingAt.Clear();
-            ResetActuate();
         }
     }
 }

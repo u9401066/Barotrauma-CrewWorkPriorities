@@ -27,13 +27,13 @@ namespace CrewWorkPriorities
         private static readonly List<(int Key, IncidentState State)> feedLive = new List<(int, IncidentState)>();
 
         /// <summary>The patient being observed (set only around one ObserveHazard call), for the book's reason callbacks.</summary>
-        private static Character observing;
+        private static ref Character observing => ref Mine.observing;
         /// <summary>The observed patient's hand on them (null: none).</summary>
-        private static Character observingHand;
+        private static ref Character observingHand => ref Mine.observingHand;
         /// <summary>The observed patient's plan reason (null: none).</summary>
-        private static string observingWhy;
+        private static ref string observingWhy => ref Mine.observingWhy;
         /// <summary>The observed patient's signals.</summary>
-        private static HazardSignals observed;
+        private static ref HazardSignals observed => ref Mine.observed;
         /// <summary>The book's begin reason (cached: no allocation per second).</summary>
         private static readonly Func<string> FeedBegins = BeginWords;
         /// <summary>The book's change reason (cached: no allocation per second).</summary>

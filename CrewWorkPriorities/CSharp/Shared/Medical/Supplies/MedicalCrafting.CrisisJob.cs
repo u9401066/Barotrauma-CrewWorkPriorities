@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Scratch: a bot's leases for the crisis rule (no allocation in the appraisal).</summary>
-        private static readonly List<BoardLease> crisisLeases = new List<BoardLease>();
+        private static List<BoardLease> crisisLeases => Mine.crisisLeases;
 
         /// <summary>
         /// Why <paramref name="bot"/> may not take a crisis craft (null: it may): not a managed bot able and at home, the patient

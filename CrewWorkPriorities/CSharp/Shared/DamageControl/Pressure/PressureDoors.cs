@@ -17,9 +17,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class PressureDoors
     {
-        /// <summary>The module "撤離關門": its round state is forgotten at the round start.</summary>
-        internal static Module Register() => new Module("撤離關門") { Reset = Reset };
-
         /// <summary>APPROX A17: a player this near a boundary door (px, either side) keeps it from being closed (D3).</summary>
         internal const float PlayerRadius = 300f;
         /// <summary>APPROX A17: a player's use of a door counts this many seconds (D3).</summary>
@@ -38,48 +35,34 @@ namespace CrewWorkPriorities
         private static bool Active => Fixes.PressureDoors.On && Config.Enabled && Config.IsAuthority && DamageControl.Active;
 
         /// <summary>Doors someone's way out crosses this second, and who (the first found).</summary>
-        private static readonly Dictionary<Door, Character> held = new Dictionary<Door, Character>();
+        private static Dictionary<Door, Character> held => Mine.held;
         /// <summary>Boundary doors a player is at, in front of or just used this second (D3: never closed), and the player.</summary>
-        private static readonly Dictionary<Door, Character> d3 = new Dictionary<Door, Character>();
+        private static Dictionary<Door, Character> d3 => Mine.d3;
         /// <summary>Since when each door has been held open without a break (game seconds).</summary>
-        private static readonly Dictionary<Door, double> heldSince = new Dictionary<Door, double>();
+        private static Dictionary<Door, double> heldSince => Mine.heldSince;
         /// <summary>Open boundary doors of empty compartments nobody holds: the close jobs this second.</summary>
-        private static readonly HashSet<Door> closeable = new HashSet<Door>();
+        private static HashSet<Door> closeable => Mine.closeable;
         /// <summary>
         /// Every boundary door of a compartment someone is in this second (in one of its rooms; not a bot outside whose route
         /// only crosses one door: 2.22.3 recheck r2a-2), and one of them (2.22.3 review, pressure-7): not only the doors on
         /// their way out; DoorControl's flood rule leaves all of them open (an amendment to §3.9 rule 1).
         /// </summary>
-        private static readonly Dictionary<Door, Character> occupied = new Dictionary<Door, Character>();
+        private static Dictionary<Door, Character> occupied => Mine.occupied;
         /// <summary>Boundary doors left open this second only because someone stands in the doorway (2.22.3 recheck r2b-2).</summary>
-        private static readonly HashSet<Door> deferred = new HashSet<Door>();
+        private static HashSet<Door> deferred => Mine.deferred;
         /// <summary>Boundary doors past <see cref="DoorwayWait"/> this second, handed to DoorControl's flood rule (recheck r4a-3: the live check).</summary>
-        private static readonly HashSet<Door> released = new HashSet<Door>();
+        private static HashSet<Door> released => Mine.released;
         /// <summary>Since when each door has waited for someone to leave its doorway without a break (recheck r3a-1: capped at <see cref="DoorwayWait"/>).</summary>
-        private static readonly Dictionary<Door, double> doorwaySince = new Dictionary<Door, double>();
+        private static Dictionary<Door, double> doorwaySince => Mine.doorwaySince;
         /// <summary>Recheck r5a-3: since when each released door has been one the flood rule would take and hasn't (its own clock, not the doorway's).</summary>
-        private static readonly Dictionary<Door, double> untakenSince = new Dictionary<Door, double>();
+        private static Dictionary<Door, double> untakenSince => Mine.untakenSince;
         /// <summary>The doors held open this round (counted once each for the round line; 2.22.3 review, experience-10).</summary>
-        private static readonly HashSet<int> heldDoors = new HashSet<int>();
+        private static HashSet<int> heldDoors => Mine.heldDoors;
         /// <summary>Lines said once per state, with when each state was last seen.</summary>
-        private static readonly Dictionary<(string, int, int), double> notes = new Dictionary<(string, int, int), double>();
+        private static Dictionary<(string, int, int), double> notes => Mine.notes;
         /// <summary>The round's counts: doors closed by the jobs, D3 shouts said (a player in the compartment).</summary>
-        private static int closedCount, shoutCount;
-
-        /// <summary>Round start: no compartments, no holds, no jobs, no counts.</summary>
-        private static void Reset()
-        {
-            Clear();
-            notes.Clear();
-            seen.Clear();
-            touched.Clear();
-            leasedDoors.Clear();
-            aborted.Clear();
-            heldSince.Clear();
-            heldDoors.Clear();
-            closedCount = shoutCount = 0;
-            noForecastSaid = false;
-        }
+        private static ref int closedCount => ref Mine.closedCount;
+        private static ref int shoutCount => ref Mine.shoutCount;
 
         /// <summary>The rules stopped (the switch off, damage control over): this second's sets and the holds' times emptied.</summary>
         private static void Clear()

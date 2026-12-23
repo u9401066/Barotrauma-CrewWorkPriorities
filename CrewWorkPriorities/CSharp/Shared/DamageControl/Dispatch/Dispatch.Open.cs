@@ -17,25 +17,15 @@ namespace CrewWorkPriorities
         private const int UnassignedListed = 4;
 
         /// <summary>The open offers published at the last refresh (resolved when no longer published).</summary>
-        private static readonly HashSet<WorkKey> openKeys = new HashSet<WorkKey>();
+        private static HashSet<WorkKey> openKeys => Mine.openKeys;
         /// <summary>The keys published this refresh (reused).</summary>
         private static readonly HashSet<WorkKey> openNow = new HashSet<WorkKey>();
         /// <summary>The open offers being built this refresh, one per key (two threats on one room: the sooner one).</summary>
-        private static readonly Dictionary<WorkKey, WorkOffer> openBuilt = new Dictionary<WorkKey, WorkOffer>();
+        private static Dictionary<WorkKey, WorkOffer> openBuilt => Mine.openBuilt;
         /// <summary>This second's jobs, in the order of DamageControl.Threats (one per threat).</summary>
-        private static List<Job> openJobs = new List<Job>();
+        private static ref List<Job> openJobs => ref Mine.openJobs;
         /// <summary>Players and ordered bots on the reactor this second (its quota is taken: the power job is covered).</summary>
-        private static int openOccupied;
-
-        /// <summary>Forgets the open offers (round start; the feed forgets its own entries).</summary>
-        private static void ResetOpen()
-        {
-            openKeys.Clear();
-            openNow.Clear();
-            openBuilt.Clear();
-            openJobs = new List<Job>();
-            openOccupied = 0;
-        }
+        private static ref int openOccupied => ref Mine.openOccupied;
 
         /// <summary>Keeps this second's jobs (one per threat, in its order) for the open offers.</summary>
         private static void KeepJobs(List<Job> jobs, int occupied)

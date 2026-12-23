@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
         }
 
         private const double ExposureCache = 0.5;
-        private static readonly Dictionary<Character, (double At, float Extra, double Down)> exposures = new Dictionary<Character, (double, float, double)>();
+        private static Dictionary<Character, (double At, float Extra, double Down)> exposures => Mine.exposures;
 
         /// <param name="extra">More vitality each second (negative: lost), such as standing in flames.</param>
         /// <param name="trend">Also the vitality measured falling (false: the rules alone, for a donor just drawn).</param>

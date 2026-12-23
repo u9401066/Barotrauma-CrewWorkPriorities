@@ -15,9 +15,9 @@ namespace CrewWorkPriorities
         /// <summary>Scratch: the live runs of one kind.</summary>
         private static readonly List<(int Key, IncidentState State)> hazardRuns = new List<(int, IncidentState)>();
         /// <summary>The unstaffed spells already reported this round (kind, hull, since): one line each.</summary>
-        private static readonly HashSet<(IncidentKind, int, double)> unexplainedSaid = new HashSet<(IncidentKind, int, double)>();
+        private static HashSet<(IncidentKind, int, double)> unexplainedSaid => Mine.unexplainedSaid;
         /// <summary>Unstaffed spells with nobody sent, no reason declared and a free hand (this round).</summary>
-        private static int unexplained;
+        private static ref int unexplained => ref Mine.unexplained;
 
         /// <summary>
         /// "事故：破洞 b（控制 bc、沒人管 bu）、火災 f（撲滅 fc、沒人管 fu）；沒說原因的沒人管 u" ("": both kinds off and none
@@ -89,17 +89,6 @@ namespace CrewWorkPriorities
             }
             if (free.Count > NamedFree) { sb.Append($" 等 {free.Count} 人"); }
             return sb.ToString();
-        }
-
-        /// <summary>Round start: forgets the I1 spells and the count, and the incident feeds' memory (App's own round reset).</summary>
-        private static void ResetHazardWatch()
-        {
-            hazardRuns.Clear();
-            unexplainedSaid.Clear();
-            unexplained = 0;
-            HazardIncidents.Reset();
-            Breach.Reset();
-            Fire.Reset();
         }
     }
 }

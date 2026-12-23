@@ -35,17 +35,17 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Damage control's start's last reading, and the rooms' (for the self check: two decisions, one second).</summary>
-        internal static RiskRead StartRead { get; private set; } = new RiskRead(double.NegativeInfinity, false, false);
+        internal static RiskRead StartRead { get => Mine.StartRead; private set => Mine.StartRead = value; }
 
         /// <summary>The rooms' last reading.</summary>
-        internal static RiskRead RoomsRead { get; private set; } = new RiskRead(double.NegativeInfinity, false, false);
+        internal static RiskRead RoomsRead { get => Mine.RoomsRead; private set => Mine.RoomsRead = value; }
 
         /// <summary>The "照補" line was printed this sinking episode.</summary>
-        private static bool sinkingSaid;
+        private static ref bool sinkingSaid => ref Mine.sinkingSaid;
         /// <summary>A sinking episode ends after the sub hasn't sunk too heavy for this long (seconds; the ascend's episode gap).</summary>
         private const double SinkingEpisodeGap = 60.0;
         /// <summary>Since when the sub hasn't been sinking too heavy (NaN: it is).</summary>
-        private static double sinkingQuietSince = double.NaN;
+        private static ref double sinkingQuietSince => ref Mine.sinkingQuietSince;
 
         /// <summary>The rooms with known breaches as of the last refresh (for the self check).</summary>
         internal static IEnumerable<Room> Rooms => rooms.Values;
@@ -98,14 +98,6 @@ namespace CrewWorkPriorities
             Journal.Note("損管", $"船已過重下沉：壓載艙破洞照補（壓壞時鐘 {DamageControl.Seconds(DamageControl.CrushClock)}；" +
                 $"{string.Join("、", ballast.Take(3).Select(r => $"{Storage.HullName(r.Hull)} 破洞 {r.Gaps.Count}"))}" +
                 $"{(oldRule ? "" : $"；舊規則看 {Settings.Buoyancy:0} 秒線會延後")}）（機制：補洞安全）", always: true);
-        }
-
-        /// <summary>Round start: no readings, no line said.</summary>
-        private static void ResetSinking()
-        {
-            StartRead = RoomsRead = new RiskRead(double.NegativeInfinity, false, false);
-            sinkingSaid = false;
-            sinkingQuietSince = double.NaN;
         }
     }
 }

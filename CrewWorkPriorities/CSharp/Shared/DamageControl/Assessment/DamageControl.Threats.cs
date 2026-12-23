@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     internal static partial class DamageControl
     {
         /// <summary>Each known breach's clock: its pool filling or the hull's (ballast and airlock breaches: only the hull's).</summary>
-        private static readonly Dictionary<Gap, float> breachClocks = new Dictionary<Gap, float>();
+        private static Dictionary<Gap, float> breachClocks => Mine.breachClocks;
 
         /// <summary>Seconds until what this known breach costs is lost (infinite: nothing more, or not a known breach).</summary>
         internal static float BreachClock(Gap gap) => gap != null && breachClocks.TryGetValue(gap, out float clock) ? clock : float.PositiveInfinity;

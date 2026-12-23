@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Lending
     {
-        internal static Module Register() => new Module("借用") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("Lending", Settings.Load) } };
+        internal static Module Register() => new Module("借用") { Tick = (m, c) => Update(), Sections = new[] { new SettingsSection("Lending", Settings.Load) } };
 
         /// <summary>&lt;Lending&gt;: crewmates lend each other what isn't in any cabinet.</summary>
         internal static class Settings
@@ -64,23 +64,13 @@ namespace CrewWorkPriorities
             public BoardJob Job;
         }
 
-        private static readonly Dictionary<(Character Bot, string Key), Loan> loans = new Dictionary<(Character, string), Loan>();
-        private static readonly Dictionary<(Character Bot, string Key), double> refused = new Dictionary<(Character, string), double>();
-        private static readonly Dictionary<(Character Bot, string Key), double> asked = new Dictionary<(Character, string), double>();
-        private static readonly Dictionary<(Character Bot, string Key), double> nextRestock = new Dictionary<(Character, string), double>();
-        private static int lent, failed;
-        private static double nextUpdate;
-
-        public static void Reset()
-        {
-            loans.Clear();
-            refused.Clear();
-            asked.Clear();
-            nextRestock.Clear();
-            ResetJobs();
-            lent = failed = 0;
-            nextUpdate = 0;
-        }
+        private static Dictionary<(Character Bot, string Key), Loan> loans => Mine.loans;
+        private static Dictionary<(Character Bot, string Key), double> refused => Mine.refused;
+        private static Dictionary<(Character Bot, string Key), double> asked => Mine.asked;
+        private static Dictionary<(Character Bot, string Key), double> nextRestock => Mine.nextRestock;
+        private static ref int lent => ref Mine.lent;
+        private static ref int failed => ref Mine.failed;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
 
         /// <summary>
         /// Asks for something <paramref name="match"/> fits (called again until it's there or nobody has one).

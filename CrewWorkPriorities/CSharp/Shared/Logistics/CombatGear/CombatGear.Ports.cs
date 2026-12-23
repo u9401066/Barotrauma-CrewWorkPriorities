@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
 
         private static readonly Identifier WeaponsSkill = "weapons".ToIdentifier();
         /// <summary>The fight's threat mix the planner rates armour by (feature C; set once per planner pass, everyday until then).</summary>
-        private static ThreatMix mix = ThreatMix.Everyday;
+        private static ref ThreatMix mix => ref Mine.mix;
 
         /// <summary>Inside our home: in a room of our sub, or of our station while it is home (CombatRoles.Inside).</summary>
         internal static bool Inside(Character c) => CombatRoles.Inside(c);

@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
     internal static partial class Upkeep
     {
         /// <summary>2.22.5 recheck 2: scratch, the bots free to walk a round when recovery asks.</summary>
-        private static readonly List<Character> askWalkers = new List<Character>();
+        private static List<Character> askWalkers => Mine.askWalkers;
 
         /// <summary>
         /// 2.22.5 (K4, SPEC-2.22.5 §3.4, &lt;IncidentFixes survey&gt;): recovery's survey asks for an early upkeep round when calm

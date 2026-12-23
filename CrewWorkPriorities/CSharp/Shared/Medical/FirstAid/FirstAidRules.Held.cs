@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class FirstAidRules
     {
-        private static readonly Dictionary<Character, double> heldSaid = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> heldSaid => Mine.heldSaid;
 
         /// <summary>The bots treat a patient a player holds: one who is down, or (2.25.1) one he isn't treating (pure). Checked by cwp:selftest.</summary>
         internal static bool HelpsAlongside(bool heldByPlayer, bool downOrLeft, bool rescuerIsHolder) => heldByPlayer && downOrLeft && !rescuerIsHolder;

@@ -17,7 +17,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("被登艦配槍")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             // The weapon rules go into the item catalog, which is rebuilt right after them.
             Sections = new[] { new SettingsSection("Armory", Settings.Load) { BeforeCatalog = true } },
             // Ammo-aware weapon choice in a fight (an empty gun with nothing to reload it is worth nothing) runs last inside
@@ -72,10 +71,10 @@ namespace CrewWorkPriorities
             public bool Sortie;
         }
 
-        private static double nextPlan;
-        private static bool wasBoarded;
-        private static readonly Dictionary<Character, Pending> pending = new Dictionary<Character, Pending>();
-        private static readonly Dictionary<Item, Issue> issued = new Dictionary<Item, Issue>();
+        private static ref double nextPlan => ref Mine.nextPlan;
+        private static ref bool wasBoarded => ref Mine.wasBoarded;
+        private static Dictionary<Character, Pending> pending => Mine.pending;
+        private static Dictionary<Item, Issue> issued => Mine.issued;
 
         internal static bool IsIssued(Item item) => issued.ContainsKey(item);
 
@@ -87,36 +86,13 @@ namespace CrewWorkPriorities
 
         /// <summary>2.21.3 review fix 2: the weapon is already promised to a bot (pending or being handed over).</summary>
         internal static bool Promised(Item weapon) => weapon != null && (pending.Values.Any(p => p.Weapon == weapon) || handovers.Values.Any(h => h.Weapon == weapon));
-        private static readonly Dictionary<(Character, Item), double> failed = new Dictionary<(Character, Item), double>();
-        private static readonly Dictionary<Character, AmmoState> ammo = new Dictionary<Character, AmmoState>();
-        private static readonly Dictionary<Character, string> shortfalls = new Dictionary<Character, string>();
-        private static readonly HashSet<Character> reported = new HashSet<Character>();
+        private static Dictionary<(Character, Item), double> failed => Mine.failed;
+        private static Dictionary<Character, AmmoState> ammo => Mine.ammo;
+        private static Dictionary<Character, string> shortfalls => Mine.shortfalls;
+        private static HashSet<Character> reported => Mine.reported;
 
-        public static int SpareWeapons { get; private set; }
-        public static int LockedWeapons { get; private set; }
-
-        public static void Reset()
-        {
-            nextPlan = 0;
-            ResetLoose();
-            wasBoarded = false;
-            pending.Clear();
-            issued.Clear();
-            failed.Clear();
-            ammo.Clear();
-            shortfalls.Clear();
-            reported.Clear();
-            SpareWeapons = 0;
-            LockedWeapons = 0;
-            SortieTopUps = 0;
-            sortieAmmo.Clear();
-            handovers.Clear();
-            ResetBoard();
-            ResetDraw();
-            lockedAnnounced = false;
-            supplyCache.Clear();
-            ammoLists.Clear();
-        }
+        public static int SpareWeapons { get => Mine.SpareWeapons; private set => Mine.SpareWeapons = value; }
+        public static int LockedWeapons { get => Mine.LockedWeapons; private set => Mine.LockedWeapons = value; }
 
         private static AIObjectiveManager ManagerOf(Character c) => (c?.AIController as HumanAIController)?.ObjectiveManager;
 

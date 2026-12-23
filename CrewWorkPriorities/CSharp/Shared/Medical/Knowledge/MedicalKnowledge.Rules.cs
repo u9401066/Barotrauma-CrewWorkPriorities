@@ -22,9 +22,9 @@ namespace CrewWorkPriorities
     internal static partial class MedicalKnowledge
     {
         /// <summary>The patient (and limb) a managed rescuer just asked vanilla about, for <see cref="SuitabilityPostfix"/>.</summary>
-        private static (Character User, CharacterHealth Health, Limb Limb, double At) asked;
+        private static ref (Character User, CharacterHealth Health, Limb Limb, double At) asked => ref Mine.asked;
         /// <summary>Inside one of CWP's own look-ups (<see cref="Lookup"/>): what it asks isn't what vanilla picks for next.</summary>
-        private static int lookingUp;
+        private static ref int lookingUp => ref Mine.lookingUp;
         /// <summary>2.22.6 K2: inside one of CWP's own look-ups now (the memo of the suitable treatments keys on it: <see cref="Asked"/> does nothing then).</summary>
         internal static bool LookingUp => lookingUp > 0;
 

@@ -21,11 +21,11 @@ namespace CrewWorkPriorities
     /// away from both while the man died. <see cref="FleesOnlyForBreath"/> and <see cref="SelfCareFutile"/> tell the target
     /// check (<see cref="FirstAidRules.RescueValidTargetPostfix"/>) when that refusal doesn't hold.
     /// </summary>
-    internal static class NeurotraumaCare
+    internal static partial class NeurotraumaCare
     {
         internal static Module Register() => new Module("Neurotrauma 急救")
         {
-            Reset = Reset,
+            Reset = NtContract.Reset,
             // The contract check (NtContract): said once a round, from the first bot tick.
             Tick = (m, c) => NtContract.Once(),
             // 2.22.3: its settings are in the window's 相容與安全 tab.
@@ -54,22 +54,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Patients the check was made again for this round (vanilla's would have said no).</summary>
-        private static readonly HashSet<Character> restored = new HashSet<Character>();
-        private static int limbs;
-        private static bool announced;
+        private static HashSet<Character> restored => Mine.restored;
+        private static ref int limbs => ref Mine.limbs;
+        private static ref bool announced => ref Mine.announced;
 
         public static bool Present => NtBridge.Present;
-
-        public static void Reset()
-        {
-            restored.Clear();
-            NtContract.Reset();
-            limbs = 0;
-            announced = false;
-            futile.Clear();
-            breathFlights.Clear();
-            futileCare.Clear();
-        }
 
         public static void TargetPostfix(AIObjectiveRescueAll __instance, Character target, ref bool __result)
         {
@@ -106,9 +95,10 @@ namespace CrewWorkPriorities
 
         /// <summary>Breathable here: this much oxygen in the room at least.</summary>
         private const float BreathableOxygen = 30f;
-        private static readonly Dictionary<Character, (double At, bool Futile)> futile = new Dictionary<Character, (double, bool)>();
+        private static Dictionary<Character, (double At, bool Futile)> futile => Mine.futile;
         /// <summary>Patients this round the medic still went to although they fled for breath, or treated themselves with nothing.</summary>
-        private static readonly HashSet<Character> breathFlights = new HashSet<Character>(), futileCare = new HashSet<Character>();
+        private static HashSet<Character> breathFlights => Mine.breathFlights;
+        private static HashSet<Character> futileCare => Mine.futileCare;
 
         /// <summary>
         /// The patient runs vanilla's "find safety" only for its own breath: Neurotrauma says its breathing is the trouble

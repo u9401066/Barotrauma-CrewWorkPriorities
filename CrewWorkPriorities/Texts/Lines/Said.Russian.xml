@@ -1607,8 +1607,9 @@
   <cwptext.407808ec>это несет кто-то другой</cwptext.407808ec>
   <cwptext.90fd5bf9>запасным сканерам это не нужно</cwptext.90fd5bf9>
   <cwptext.aa550117>новый аккумулятор: [0]</cwptext.aa550117>
-  <cwptext.c8e02f36>новый аккумулятор для запасного сканера</cwptext.c8e02f36>
   <cwptext.df8ecdcf>руки заняты или не дома</cwptext.df8ecdcf>
+  <!-- Logistics/Recharge/Recharge.CrewState.cs -->
+  <cwptext.c8e02f36>новый аккумулятор для запасного сканера</cwptext.c8e02f36>
   <!-- Logistics/Recharge/Recharge.Start.cs -->
   <cwptext.1fac34b5>[0]: скоро кончится [1], меняю.</cwptext.1fac34b5>
   <cwptext.3d187b1e>новый аккумулятор</cwptext.3d187b1e>
@@ -1644,8 +1645,6 @@
   <cwptext.9a2dc3b6>этой машиной пользоваться нельзя</cwptext.9a2dc3b6>
   <cwptext.cf2b9c8d>меняет кто-то другой</cwptext.cf2b9c8d>
   <cwptext.f0c44bf3>[0], заправка: [1]</cwptext.f0c44bf3>
-  <!-- Logistics/Refuel/Refuel.Home.cs -->
-  <cwptext.c33364df>заправка перед отплытием</cwptext.c33364df>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwptext.069aa4cf>внутри [0], этому там не место</cwptext.069aa4cf>
   <cwptext.0819d900>Все на подлодку или наденьте маски!</cwptext.0819d900>
@@ -1664,6 +1663,8 @@
   <cwptext.7a99f22b>не горит</cwptext.7a99f22b>
   <cwptext.901545dd>расход еще не измерен</cwptext.901545dd>
   <cwptext.fd45fb90>примерно [0] мин</cwptext.fd45fb90>
+  <!-- Logistics/Refuel/Refuel.cs -->
+  <cwptext.c33364df>заправка перед отплытием</cwptext.c33364df>
   <!-- Logistics/Salvage/WreckSalvage.Jobs.cs -->
   <cwptext.2854505d>ванильная игра не дает это взять</cwptext.2854505d>
   <cwptext.58fd6811>тяжелый скафандр пришлось бы нести через воду (ванильная игра отказывается)</cwptext.58fd6811>
@@ -1781,9 +1782,6 @@
   <cwptext.61b7b8d8>[0]: пока оставлю, у меня полная сумка.</cwptext.61b7b8d8>
   <!-- Logistics/Upkeep/Upkeep.Board.cs -->
   <cwptext.63c5a03c>ремонт: [0]</cwptext.63c5a03c>
-  <!-- Logistics/Upkeep/Upkeep.Home.cs -->
-  <cwptext.973da20e>пополнение станции</cwptext.973da20e>
-  <cwptext.a3d61201>ремонт</cwptext.a3d61201>
   <!-- Logistics/Upkeep/Upkeep.Overhaul.cs -->
   <cwptext.1616646a>до той подлодки не добраться</cwptext.1616646a>
   <cwptext.5385499a>есть приказ, другое дело или нельзя отойти</cwptext.5385499a>
@@ -1808,6 +1806,8 @@
   <cwptext.ee458df7>есть дело поважнее</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>лишнее с подлодки перенесут при обходе</cwptext.244a2d6d>
+  <cwptext.973da20e>пополнение станции</cwptext.973da20e>
+  <cwptext.a3d61201>ремонт</cwptext.a3d61201>
   <cwptext.dcb6f5ff>перенесите немного с подлодки перед отплытием (&lt;Upkeep restock&gt; выключено)</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->
   <cwptext.4e906102>Медицинский доклад: смерть, [0][1][2]. Последнее состояние: [3]</cwptext.4e906102>
@@ -1953,11 +1953,14 @@
   <cwptext.c0c92eaf>[0], если пойдешь кого-то спасать, возьми с собой: [1]. Сначала помощь на месте, потом тащи обратно. [2]</cwptext.c0c92eaf>
   <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
   <cwptext.6c547cb1>, [0]</cwptext.6c547cb1>
+  <cwptext.914e6256> у товарища</cwptext.914e6256>
+  <cwptext.ff2fcade>уже в руках</cwptext.ff2fcade>
+  <cwptext.ff7afb3e>средства спасения не достать</cwptext.ff7afb3e>
+  <!-- Medical/FirstAid/Resuscitation.RunnerTask.cs -->
   <cwptext.7025698c>делами доски о помощи занимается ванильная игра</cwptext.7025698c>
   <cwptext.70ca8805>bringacross выключено</cwptext.70ca8805>
   <cwptext.7901a13c>реанимация больше не нужна</cwptext.7901a13c>
   <cwptext.7bca3bc3>спасти не удалось</cwptext.7bca3bc3>
-  <cwptext.914e6256> у товарища</cwptext.914e6256>
   <cwptext.a3a093fc>подлодка уже отстыкована</cwptext.a3a093fc>
   <cwptext.bed353a4>помощь: [0], кому: [1] ([2])</cwptext.bed353a4>
   <cwptext.eb19f5be>[0] ждет того, что лежит по ту сторону стыковки</cwptext.eb19f5be>
@@ -1965,8 +1968,6 @@
   <cwptext.f686f121>спасатель ушел</cwptext.f686f121>
   <cwptext.f84d2b72>нести больше не нужно</cwptext.f84d2b72>
   <cwptext.fd21b549>[0] проводит реанимацию</cwptext.fd21b549>
-  <cwptext.ff2fcade>уже в руках</cwptext.ff2fcade>
-  <cwptext.ff7afb3e>средства спасения не достать</cwptext.ff7afb3e>
   <!-- Medical/FirstAid/Resuscitation.Watch.cs -->
   <cwptext.173faa69>[0] держит человека</cwptext.173faa69>
   <cwptext.1bf7aa4d>[0] не рядом</cwptext.1bf7aa4d>

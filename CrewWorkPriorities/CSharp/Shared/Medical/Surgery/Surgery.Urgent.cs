@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     internal static partial class Surgery
     {
         /// <summary>The last dropped list said per patient (the line is said once per change).</summary>
-        private static readonly Dictionary<Character, string> urgentSaid = new Dictionary<Character, string>();
+        private static Dictionary<Character, string> urgentSaid => Mine.urgentSaid;
 
         /// <summary>
         /// Why <paramref name="p"/>'s life is short in words ("倒下", "傷勢預測約 40 秒", "期限約 95 秒"), or null: not down, no

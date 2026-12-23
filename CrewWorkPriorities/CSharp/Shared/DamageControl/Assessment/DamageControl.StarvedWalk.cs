@@ -35,11 +35,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Each starved load's last walk (kept while the grids don't change; cleared with the round).</summary>
-        private static readonly Dictionary<Item, PowerWalk> starvedWalks = new Dictionary<Item, PowerWalk>();
+        private static Dictionary<Item, PowerWalk> starvedWalks => Mine.starvedWalks;
         /// <summary>The walk's breadth-first tree: each reached connection and the one it was reached from (reused).</summary>
-        private static readonly Dictionary<Connection, Connection> walkFrom = new Dictionary<Connection, Connection>();
+        private static Dictionary<Connection, Connection> walkFrom => Mine.walkFrom;
         /// <summary>The walk's queue (reused).</summary>
-        private static readonly Queue<Connection> walkQueue = new Queue<Connection>();
+        private static Queue<Connection> walkQueue => Mine.walkQueue;
         /// <summary>Whether items of a prefab are power sources (looked up once per prefab).</summary>
         private static readonly Dictionary<ItemPrefab, bool> sourcePrefabs = new Dictionary<ItemPrefab, bool>();
 

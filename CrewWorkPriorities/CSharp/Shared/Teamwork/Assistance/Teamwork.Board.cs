@@ -47,9 +47,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The resupply jobs by caregiver.</summary>
-        private static readonly Dictionary<Character, SupplyJob> supplyBoard = new Dictionary<Character, SupplyJob>();
+        private static Dictionary<Character, SupplyJob> supplyBoard => Mine.supplyBoard;
         /// <summary>Caregivers whose job is to be forgotten (reused).</summary>
-        private static readonly List<Character> supplyGone = new List<Character>();
+        private static List<Character> supplyGone => Mine.supplyGone;
 
         /// <summary>Once a second from the board jobs' sources: a resupply job for each caregiver ScanMedic would serve.</summary>
         internal static void Publish(double now)
@@ -248,18 +248,6 @@ namespace CrewWorkPriorities
                     if (o != null && !o.IsCompleted && helper.SelectedCharacter == patient) { helper.DeselectCharacter(); }
                 },
             };
-        }
-
-        /// <summary>
-        /// Round start: the resupply jobs, (2.22.9 recheck 2, r2b-1) the stretcher scan's last publishing pass and (2.26.0) the
-        /// running stretcher jobs' Carry tasks: they are kept by the patient's id, which someone else has in the new round.
-        /// </summary>
-        private static void ResetBoard()
-        {
-            supplyBoard.Clear();
-            supplyGone.Clear();
-            carryPassAt = double.NaN;
-            carries.Clear();
         }
     }
 }

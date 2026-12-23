@@ -52,45 +52,29 @@ namespace CrewWorkPriorities
         /// <summary>2.22.5 (K4): a room the round saw this recently isn't put back on it by a request.</summary>
         private const double SeenRecently = 10.0;
         /// <summary>2.22.5 (K4): rooms recovery asked to see first before a round could start (moved into the next round).</summary>
-        private static readonly List<Hull> askedFirst = new List<Hull>();
+        private static List<Hull> askedFirst => Mine.askedFirst;
         /// <summary>2.22.5 (K4): when <see cref="askedFirst"/> was last asked for, and why (the round's first line says it).</summary>
-        private static double askedAt = double.NegativeInfinity;
+        private static ref double askedAt => ref Mine.askedAt;
         /// <summary>2.22.5 (K4): what asked for the rooms first ("破洞 機艙").</summary>
-        private static string askedWhy;
+        private static ref string askedWhy => ref Mine.askedWhy;
         /// <summary>2.22.5 (K4): when the round last saw each room (<see cref="Visited"/>).</summary>
-        private static readonly Dictionary<Hull, double> visitedAt = new Dictionary<Hull, double>();
+        private static Dictionary<Hull, double> visitedAt => Mine.visitedAt;
         /// <summary>2.22.5 (K4): the due rooms asked first (reused by <see cref="NextRoom"/>).</summary>
         private static readonly List<Hull> firstDue = new List<Hull>();
 
         /// <summary>2.22.5 (K4): rooms asked first that the round saw this round (the round line's 事故後先巡).</summary>
-        internal static int FirstVisited { get; private set; }
+        internal static int FirstVisited { get => Mine.FirstVisited; private set => Mine.FirstVisited = value; }
 
-        private static Walk walk;
-        private static readonly Dictionary<Character, double> lastWalked = new Dictionary<Character, double>();
+        private static ref Walk walk => ref Mine.walk;
+        private static Dictionary<Character, double> lastWalked => Mine.lastWalked;
         /// <summary>Hulls with a waypoint in them (rooms a bot can be sent to), per sub, built once per round of the game.</summary>
-        private static readonly HashSet<Hull> walkable = new HashSet<Hull>();
-        private static double lastRoundStart;
-        private static int rounds, roomsSeen, roundFinds;
-        private static string roundBusy, lastRoundLine;
-
-        private static void ResetRound()
-        {
-            walk = null;
-            roundJob = null;
-            roundDue = false;
-            lastWalked.Clear();
-            walkable.Clear();
-            // The first round comes an interval into the game round.
-            lastRoundStart = GameClock.Now;
-            rounds = roomsSeen = roundFinds = 0;
-            roundBusy = lastRoundLine = null;
-            askedFirst.Clear();
-            askedAt = double.NegativeInfinity;
-            askedWhy = null;
-            visitedAt.Clear();
-            firstDue.Clear();
-            FirstVisited = 0;
-        }
+        private static HashSet<Hull> walkable => Mine.walkable;
+        private static ref double lastRoundStart => ref Mine.lastRoundStart;
+        private static ref int rounds => ref Mine.rounds;
+        private static ref int roomsSeen => ref Mine.roomsSeen;
+        private static ref int roundFinds => ref Mine.roundFinds;
+        private static ref string roundBusy => ref Mine.roundBusy;
+        private static ref string lastRoundLine => ref Mine.lastRoundLine;
 
         /// <summary>This bot has a round under way (its objective lives).</summary>
         internal static bool RoundHolds(Character c) => walk != null && walk.Walker == c;

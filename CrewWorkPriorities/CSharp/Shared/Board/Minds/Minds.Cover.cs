@@ -38,9 +38,9 @@ namespace CrewWorkPriorities
             public double Since;
         }
 
-        private static readonly Dictionary<int, CoverAsk> covers = new Dictionary<int, CoverAsk>();
+        private static Dictionary<int, CoverAsk> covers => Mine.covers;
         /// <summary>Cover leases whose end is already queued (one release each).</summary>
-        private static readonly HashSet<BoardLease> ending = new HashSet<BoardLease>();
+        private static HashSet<BoardLease> ending => Mine.ending;
         private static readonly List<int> coversDone = new List<int>();
 
         /// <summary>The Cover kind: solved by the board among armed free bots; the follower's go-to at <see cref="CoverBand"/>.</summary>

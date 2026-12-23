@@ -19,25 +19,20 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Upkeep
     {
-        internal static Module Register() => new Module("家裡的保養")
+        internal static Module Register()
         {
-            Tick = (m, c) => Update(),
-            Reset = Reset,
-            Sections = new[] { new SettingsSection("Upkeep", Settings.Load) }
-        };
+            HomeBacklog.Register("整修", () => OverhaulLeft);
+            HomeBacklog.Register("哨站補貨", () => RestockLeft);
+            return new Module("家裡的保養")
+            {
+                Tick = (m, c) => Update(),
+                Sections = new[] { new SettingsSection("Upkeep", Settings.Load) }
+            };
+        }
 
         private const double StepEvery = 1.0;
-        private static double nextStep, lastStep;
-
-        public static void Reset()
-        {
-            nextStep = 0;
-            lastStep = GameClock.Now;
-            ResetOverhaul();
-            ResetRound();
-            ResetRestock();
-            ResetHome();
-        }
+        private static ref double nextStep => ref Mine.nextStep;
+        private static ref double lastStep => ref Mine.lastStep;
 
         /// <summary>From the per-bot hook; steps once a second for the whole crew.</summary>
         public static void Update()
@@ -75,8 +70,8 @@ namespace CrewWorkPriorities
         internal static bool DockedSafe => WorldState.Docked && (WorldState.AtOutpost || WorldState.AtHome);
 
         /// <summary>The rooms of home a crew member has been in this stay (nothing is all-knowing: an overhaul looks at what was seen).</summary>
-        private static readonly HashSet<Hull> seenRooms = new HashSet<Hull>();
-        private static bool wasDocked;
+        private static HashSet<Hull> seenRooms => Mine.seenRooms;
+        private static ref bool wasDocked => ref Mine.wasDocked;
 
         /// <summary>Once a second: every room of home a crew member stands in counts as seen for this stay (forgotten on leaving).</summary>
         private static void SeeRooms()

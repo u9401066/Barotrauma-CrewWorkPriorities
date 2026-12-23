@@ -39,15 +39,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The board grant's lease while its trip starts (Claim takes it as the job's lease).</summary>
-        private static BoardLease grantLease;
+        private static ref BoardLease grantLease => ref Mine.grantLease;
         /// <summary>The bots' own trips by bot.</summary>
-        private static readonly Dictionary<Character, Want> ownWants = new Dictionary<Character, Want>();
+        private static Dictionary<Character, Want> ownWants => Mine.ownWants;
         /// <summary>The hand-overs by recipient.</summary>
-        private static readonly Dictionary<Character, Want> handWants = new Dictionary<Character, Want>();
+        private static Dictionary<Character, Want> handWants => Mine.handWants;
         /// <summary>The bots with a trip under way (reused for settling them).</summary>
-        private static readonly List<Character> settling = new List<Character>();
+        private static List<Character> settling => Mine.settling;
         /// <summary>The next look.</summary>
-        private static double nextLook;
+        private static ref double nextLook => ref Mine.nextLook;
 
         /// <summary>
         /// Once a second (BoardJobs.Sources): the trips under way are settled; in the calm the last look's wants are
@@ -274,15 +274,5 @@ namespace CrewWorkPriorities
 
         /// <summary>A bot's objective manager (null: not a human AI).</summary>
         private static AIObjectiveManager ManagerOf(Character c) => (c?.AIController as HumanAIController)?.ObjectiveManager;
-
-        /// <summary>Round start: the board's side forgotten.</summary>
-        private static void ResetBoard()
-        {
-            ownWants.Clear();
-            handWants.Clear();
-            settling.Clear();
-            grantLease = null;
-            nextLook = 0;
-        }
     }
 }

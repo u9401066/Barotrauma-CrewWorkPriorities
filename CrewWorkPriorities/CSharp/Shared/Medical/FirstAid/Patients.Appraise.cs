@@ -47,12 +47,12 @@ namespace CrewWorkPriorities
         private const double TallyFresh = 1.5;
 
         /// <summary>The tallies by patient id (reused).</summary>
-        private static readonly Dictionary<int, TreatTally> tallies = new Dictionary<int, TreatTally>();
+        private static Dictionary<int, TreatTally> tallies => Mine.tallies;
         /// <summary>The last appraisal (the clearing's Cost and Appraise ask the same pair in the same frame).</summary>
-        private static Character memoBot;
-        private static WorkKey memoKey;
-        private static double memoAt = double.NaN;
-        private static Appraisal memo;
+        private static ref Character memoBot => ref Mine.memoBot;
+        private static ref WorkKey memoKey => ref Mine.memoKey;
+        private static ref double memoAt => ref Mine.memoAt;
+        private static ref Appraisal memo => ref Mine.memo;
 
         /// <summary>
         /// A bot's appraisal of a Treat, Carry or SeekCare offer (§3.3): the failure memory, the old "why not" rules as blocks

@@ -15,7 +15,7 @@ using System.Collections.Generic;
 namespace CrewWorkPriorities
 {
     /// <summary>The ship mode's signals (2.22.4 §3.1), read from the features once a second (App: it may read every layer).</summary>
-    internal static class ShipSignalSource
+    internal static partial class ShipSignalSource
     {
         /// <summary>An enemy vessel detected and nobody on it yet (a threat).</summary>
         private static readonly IncidentState[] EnemySeen = { IncidentState.Detected, IncidentState.Unstaffed };
@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         private static readonly List<(int Key, IncidentState State)> runs = new List<(int, IncidentState)>();
 
         /// <summary>Game seconds the combat sources (InCombat, Boarded, an enemy vessel Assigned/Working) last held (the live check's Combat test).</summary>
-        internal static double EngagedSeenAt { get; private set; } = double.NegativeInfinity;
+        internal static double EngagedSeenAt { get => Mine.EngagedSeenAt; private set => Mine.EngagedSeenAt = value; }
 
         /// <summary>
         /// This second's ship signals: docking at an outpost or our station, threats, combat, flooding, the sinking line, open

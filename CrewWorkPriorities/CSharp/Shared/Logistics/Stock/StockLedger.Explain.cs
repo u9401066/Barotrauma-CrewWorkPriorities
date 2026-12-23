@@ -16,9 +16,9 @@ namespace CrewWorkPriorities
         /// <summary>A gap this old in a calm mode must have its work, its advice or its announcement (self-check (b), s).</summary>
         private const double GapGrace = 30.0;
         /// <summary>Each reader's last target read: from the ledger, whether the ledger had targets then, when (self-check (d)).</summary>
-        private static readonly Dictionary<string, (bool Ledger, bool Wants, double At)> reads = new Dictionary<string, (bool, bool, double)>(StringComparer.Ordinal);
+        private static Dictionary<string, (bool Ledger, bool Wants, double At)> reads => Mine.reads;
         /// <summary>Game seconds the ship was last seen outside a calm mode (self-check (b) gives a calm stretch its grace).</summary>
-        private static double unCalmAt = double.NegativeInfinity;
+        private static ref double unCalmAt => ref Mine.unCalmAt;
 
         /// <summary>One "[CWP 庫存]" line (a key line prints with &lt;Board log&gt; off too).</summary>
         private static void Note(string text, bool key = false) => Journal.Note(Tag, text, always: key);
@@ -249,13 +249,6 @@ namespace CrewWorkPriorities
                 }
             }
             return null;
-        }
-
-        /// <summary>Round start: no reads, the calm grace starts over.</summary>
-        private static void ResetLines()
-        {
-            reads.Clear();
-            unCalmAt = double.NegativeInfinity;
         }
     }
 }

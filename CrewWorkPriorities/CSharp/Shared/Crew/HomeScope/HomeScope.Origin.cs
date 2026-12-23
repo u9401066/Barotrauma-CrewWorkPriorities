@@ -15,23 +15,23 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class HomeScope
     {
-        private static readonly Dictionary<Item, HomePlace> origins = new Dictionary<Item, HomePlace>();
+        private static Dictionary<Item, HomePlace> origins => Mine.origins;
         /// <summary>"No record" was logged this round (once is enough to know the record point missed a move).</summary>
-        private static bool unrecordedSaid;
+        private static ref bool unrecordedSaid => ref Mine.unrecordedSaid;
         /// <summary>The saved tag of a station thing lying in the sub (Item.Tags are saved with the item).</summary>
         internal static readonly Identifier StationTag = "cwporigin_station".ToIdentifier();
         /// <summary>The saved tag of a sub thing lying in the station.</summary>
         internal static readonly Identifier SubTag = "cwporigin_sub".ToIdentifier();
         /// <summary>The sub undocked from the station this round: while it is away, a new record of a lent thing is tagged at once.</summary>
-        private static bool undockedThisRound;
+        private static ref bool undockedThisRound => ref Mine.undockedThisRound;
         /// <summary>The radio said this departure's "things on the wrong side" line (once per departure).</summary>
-        private static bool lentSaid;
+        private static ref bool lentSaid => ref Mine.lentSaid;
 
         /// <summary>The sub undocked from our station this round (the smoke check asks whether the tags are written).</summary>
         internal static bool UndockedThisRound => undockedThisRound;
 
         /// <summary>2.22.7 cold-3 (&lt;HomeFixes endtags&gt;): this round ended docked and its tags were written (the end's live check asks).</summary>
-        internal static bool EndTagged { get; private set; }
+        internal static bool EndTagged { get => Mine.EndTagged; private set => Mine.EndTagged = value; }
 
         /// <summary>
         /// Records where <paramref name="item"/> came from (it keeps this until <see cref="Forget"/>); a saved tag of the

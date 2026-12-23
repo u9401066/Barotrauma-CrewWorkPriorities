@@ -23,24 +23,26 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Humans of the crew (managed bots and players), alive or just dead, this second.</summary>
-        private static readonly List<Character> crew = new List<Character>();
+        private static List<Character> crew => Mine.crew;
         /// <summary>Managed bots alive this second.</summary>
-        private static readonly List<Character> bots = new List<Character>();
+        private static List<Character> bots => Mine.bots;
         /// <summary>The idle bots this second (<see cref="IsIdle"/>): the ones the clock watch's nearest-idle walk may name.</summary>
-        private static readonly List<Character> idle = new List<Character>();
+        private static List<Character> idle => Mine.idle;
         /// <summary>Bots idle under a player's order this second (a standing order with nothing to do): shown apart, never "free".</summary>
-        private static readonly List<Character> idleOrdered = new List<Character>();
+        private static List<Character> idleOrdered => Mine.idleOrdered;
         /// <summary>Players of the crew this second.</summary>
-        private static readonly List<Character> players = new List<Character>();
+        private static List<Character> players => Mine.players;
         /// <summary>What each aboard bot's current work aims at (a breach, an item, a patient, a room) this second.</summary>
-        private static readonly Dictionary<Entity, Character> aims = new Dictionary<Entity, Character>();
+        private static Dictionary<Entity, Character> aims => Mine.aims;
         /// <summary>Each crew member's last state while alive.</summary>
-        private static readonly Dictionary<Character, Snapshot> snapshots = new Dictionary<Character, Snapshot>();
+        private static Dictionary<Character, Snapshot> snapshots => Mine.snapshots;
         /// <summary>
         /// The monitors' inputs before any filter (the miswiring flag "看了 0 件（輸入 N 件）"): AI-driven humans alive on the
         /// main sub itself, players alive, and humans alive on the main sub, whatever their team or management.
         /// </summary>
-        private static int rawBots, rawPlayers, rawHumans;
+        private static ref int rawBots => ref Mine.rawBots;
+        private static ref int rawPlayers => ref Mine.rawPlayers;
+        private static ref int rawHumans => ref Mine.rawHumans;
 
         /// <summary>Reads the crew: the lists above, the aims and the snapshots.</summary>
         private static void ReadCrew(double now)
@@ -83,19 +85,6 @@ namespace CrewWorkPriorities
                 s.Leases = LeaseWords(c);
                 s.Orders = OrderWords(c);
             }
-        }
-
-        /// <summary>Forgets the crew lists and the snapshots.</summary>
-        private static void ResetCrew()
-        {
-            crew.Clear();
-            bots.Clear();
-            idle.Clear();
-            idleOrdered.Clear();
-            players.Clear();
-            aims.Clear();
-            snapshots.Clear();
-            rawBots = rawPlayers = rawHumans = 0;
         }
 
         /// <summary>The bot's objective manager (null: not a human AI).</summary>

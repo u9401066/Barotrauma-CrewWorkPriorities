@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class MedBrief
     {
-        internal static Module Register() => new Module("醫療回報") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("MedReport", Settings.Load) } };
+        internal static Module Register() => new Module("醫療回報") { Tick = (m, c) => Update(), Sections = new[] { new SettingsSection("MedReport", Settings.Load) } };
 
         /// <summary>&lt;MedReport&gt;: what the medic says about the crew's health.</summary>
         internal static class Settings
@@ -71,11 +71,11 @@ namespace CrewWorkPriorities
             public List<Identifier> Missing = new List<Identifier>();
         }
 
-        private static readonly Dictionary<Character, (string Key, string Detail, double At)> diagnosed = new Dictionary<Character, (string, string, double)>();
-        private static readonly HashSet<Identifier> missingSaid = new HashSet<Identifier>();
+        private static Dictionary<Character, (string Key, string Detail, double At)> diagnosed => Mine.diagnosed;
+        private static HashSet<Identifier> missingSaid => Mine.missingSaid;
         /// <summary>What the patients of the last look lack, and when that was.</summary>
-        private static HashSet<Identifier> missingNow = new HashSet<Identifier>();
-        private static double missingAt = double.NegativeInfinity;
+        private static ref HashSet<Identifier> missingNow => ref Mine.missingNow;
+        private static ref double missingAt => ref Mine.missingAt;
         private const double MissingFor = 30.0;
 
         /// <summary>
@@ -85,17 +85,19 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static IReadOnlyCollection<Identifier> MissingNow =>
             Settings.Enabled && GameClock.Now - missingAt < MissingFor ? missingNow : (IReadOnlyCollection<Identifier>)Array.Empty<Identifier>();
-        private static string lastKey = "";
-        private static double lastAt = double.NegativeInfinity, nextUpdate;
-        private static int reports, diagnoses;
+        private static ref string lastKey => ref Mine.lastKey;
+        private static ref double lastAt => ref Mine.lastAt;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int reports => ref Mine.reports;
+        private static ref int diagnoses => ref Mine.diagnoses;
 
         /// <summary>Staying put: above tidying and stowing (the quiet first aid's place), below guns, repairs and real first aid.</summary>
         internal const float StandbyPriority = 44f;
         /// <summary>Where each caregiver stands by, and since when without a break.</summary>
-        private static readonly Dictionary<Character, (ISpatialEntity Place, double Since)> standby = new Dictionary<Character, (ISpatialEntity, double)>();
-        private static int standbys;
+        private static Dictionary<Character, (ISpatialEntity Place, double Since)> standby => Mine.standby;
+        private static ref int standbys => ref Mine.standbys;
         private const double StandbyHold = 15.0;
-        private static double standbyHold;
+        private static ref double standbyHold => ref Mine.standbyHold;
 
         /// <summary>Where this caregiver stays while nothing can be given (null: not standing by).</summary>
         internal static ISpatialEntity StandbyPlace(Character medic) =>
@@ -163,24 +165,6 @@ namespace CrewWorkPriorities
             string where = place is Item bed ? $"{Storage.HullName(bed.CurrentHull)}的{bed.Name}旁" : $"{(place as Character)?.DisplayName}旁邊";
             Log.Line($"[CWP 醫療] {medic.Name} 沒有能給的藥（{string.Join("、", serious.Take(3).Select(e => e.Patient.Name))}）→ 在{where}待命，有藥了就治", Color.LightBlue);
             Speech.Say(medic, Talk.Report, Topic.Medic, $"這些傷病我現在沒有藥能治，我在{where}待命，藥一到就處理。", "cwpmedstandby", 300f);
-        }
-
-        public static void Reset()
-        {
-            standby.Clear();
-            briefs.Clear();
-            ResetDeaths();
-            examLacking.Clear();
-            standbys = 0;
-            diagnosed.Clear();
-            missingSaid.Clear();
-            missingNow = new HashSet<Identifier>();
-            missingAt = double.NegativeInfinity;
-            lastKey = "";
-            lastAt = double.NegativeInfinity;
-            nextUpdate = 0.0;
-            reports = diagnoses = 0;
-            ResetLook();
         }
 
         /// <summary>Who assesses and talks: a caregiver who can speak (the medic first; aboard, then at home in our station, then away), else anyone who can.</summary>

@@ -25,8 +25,8 @@ namespace CrewWorkPriorities
             public HomePlace Place;
         }
 
-        private static readonly List<Spare> spares = new List<Spare>();
-        private static double sparesAt = double.NegativeInfinity;
+        private static List<Spare> spares => Mine.spares;
+        private static ref double sparesAt => ref Mine.sparesAt;
 
         /// <summary>
         /// Every loose item that fits one of the machines, on a sub of home's life tier: not in anyone's hands, not in a
@@ -59,8 +59,8 @@ namespace CrewWorkPriorities
         /// Per item kind: does it fit one of the listed machines, whose kinds are in <see cref="fitsSomeOf"/> (2.26.0: every item in
         /// the world was asked for every machine, in a benchmark 2.9 ms a call; the answer changes only with the machines' kinds).
         /// </summary>
-        private static readonly Dictionary<ItemPrefab, bool> fitsSome = new Dictionary<ItemPrefab, bool>();
-        private static readonly HashSet<ItemPrefab> fitsSomeOf = new HashSet<ItemPrefab>();
+        private static Dictionary<ItemPrefab, bool> fitsSome => Mine.fitsSome;
+        private static HashSet<ItemPrefab> fitsSomeOf => Mine.fitsSomeOf;
 
         /// <summary>This kind of item fits one of the listed machines.</summary>
         private static bool FitsSome(ItemPrefab prefab) =>
@@ -197,8 +197,8 @@ namespace CrewWorkPriorities
         internal const float PartialKeep = 40f;
 
         /// <summary>When the station's working tank shelves were last looked for, and whether there was one.</summary>
-        private static double stationRefillAt = double.NegativeInfinity;
-        private static bool stationRefills;
+        private static ref double stationRefillAt => ref Mine.stationRefillAt;
+        private static ref bool stationRefills => ref Mine.stationRefills;
 
         /// <summary>Our station has a working tank shelf (Storage.Refillers; looked for at most every 5 s).</summary>
         internal static bool StationRefills()

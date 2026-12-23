@@ -13,17 +13,17 @@ namespace CrewWorkPriorities
     internal static partial class WorkBoard
     {
         /// <summary>The plan's grants and the live leases of a budget group the plan left out (reused; no allocation per solve).</summary>
-        private static readonly List<PlanGrant> budgetGrants = new List<PlanGrant>();
+        private static List<PlanGrant> budgetGrants => Mine.budgetGrants;
         /// <summary>Each entry's budget, parallel to <see cref="budgetGrants"/> (reused).</summary>
-        private static readonly List<GrantBudget> budgetCaps = new List<GrantBudget>();
+        private static List<GrantBudget> budgetCaps => Mine.budgetCaps;
         /// <summary>The indices GrantBudget.Trim dropped this solve, ascending (reused).</summary>
-        private static readonly List<int> budgetDrop = new List<int>();
+        private static List<int> budgetDrop => Mine.budgetDrop;
         /// <summary>Grants dropped by the budget this round, per group (index = group number; grown on first use).</summary>
-        private static int[] budgetCuts = new int[4];
+        private static ref int[] budgetCuts => ref Mine.budgetCuts;
         /// <summary>The group a grant was dropped in, for this solve's grants (index = the plan's grant index; -1: kept).</summary>
-        private static readonly List<int> droppedGroup = new List<int>();
+        private static List<int> droppedGroup => Mine.droppedGroup;
         /// <summary>The keys whose grant a budget dropped this solve, with the group (the dead letter's reason).</summary>
-        private static readonly Dictionary<WorkKey, int> droppedKeys = new Dictionary<WorkKey, int>();
+        private static Dictionary<WorkKey, int> droppedKeys => Mine.droppedKeys;
 
         /// <summary>
         /// 2.22.9 recheck 5 (r5a-1), set by App/Wiring (HomeScope.IsAtHome): the bot is aboard its home ship. A budgeted grant
@@ -32,14 +32,14 @@ namespace CrewWorkPriorities
         internal static Func<Character, bool> AtHome;
 
         /// <summary>Grants dropped by a budget this round, all groups.</summary>
-        internal static int BudgetCuts { get; private set; }
+        internal static int BudgetCuts { get => Mine.BudgetCuts; private set => Mine.BudgetCuts = value; }
         /// <summary>
         /// Solves this round that ended with a group over its cap while a new grant of it was kept (the post-pass's own
         /// post-condition; must stay 0: self-check 留船 (a)).
         /// </summary>
-        internal static int BudgetOver { get; private set; }
+        internal static int BudgetOver { get => Mine.BudgetOver; private set => Mine.BudgetOver = value; }
         /// <summary>The first such solve's words (for the self-check line), or null.</summary>
-        private static string budgetOverWhy;
+        private static ref string budgetOverWhy => ref Mine.budgetOverWhy;
 
         /// <summary>Grants dropped by the budget of <paramref name="group"/> this round (the feature's round line names the group).</summary>
         internal static int BudgetCutsOf(int group) => group > 0 && group < budgetCuts.Length ? budgetCuts[group] : 0;
@@ -172,19 +172,5 @@ namespace CrewWorkPriorities
         /// <summary>Self-check 留船 (a): null when every solve kept each budget group within its cap; else the failure line.</summary>
         internal static string BudgetCheck() =>
             BudgetOver == 0 ? null : $"[CWP 工作板] 預算：{BudgetOver} 次求解超過上限（{budgetOverWhy}）";
-
-        /// <summary>Round start: the budget's counters and reused lists.</summary>
-        private static void ResetBudget()
-        {
-            budgetGrants.Clear();
-            budgetCaps.Clear();
-            budgetDrop.Clear();
-            droppedGroup.Clear();
-            droppedKeys.Clear();
-            System.Array.Clear(budgetCuts, 0, budgetCuts.Length);
-            BudgetCuts = 0;
-            BudgetOver = 0;
-            budgetOverWhy = null;
-        }
     }
 }

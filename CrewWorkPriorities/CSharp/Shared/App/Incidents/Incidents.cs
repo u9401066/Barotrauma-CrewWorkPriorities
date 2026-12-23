@@ -13,8 +13,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Incidents
     {
-        internal static Module Register() => new Module("事件紀錄") { Reset = Reset };
-
         private const double UpdateInterval = 2.0;
         private const double CrewRepeat = 30.0;
         private const double HullInterval = 30.0;
@@ -30,26 +28,20 @@ namespace CrewWorkPriorities
             public double LoggedAt;
         }
 
-        private static double nextUpdate;
-        private static readonly Dictionary<string, Entry> entries = new Dictionary<string, Entry>();
-        private static readonly HashSet<ushort> deaths = new HashSet<ushort>();
-        private static readonly Dictionary<ushort, string> deviceStates = new Dictionary<ushort, string>();
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static Dictionary<string, Entry> entries => Mine.entries;
+        private static HashSet<ushort> deaths => Mine.deaths;
+        private static Dictionary<ushort, string> deviceStates => Mine.deviceStates;
         /// <summary>Reactors that had fuel this round (a spare reactor never fueled isn't worth tracking).</summary>
-        private static readonly HashSet<ushort> fueledReactors = new HashSet<ushort>();
+        private static HashSet<ushort> fueledReactors => Mine.fueledReactors;
         private static readonly List<(Item Item, Reactor Reactor)> reactors = new List<(Item, Reactor)>();
-        private static string hullSummary, gapSummary, repairKey, crisisKey;
-        private static double hullLoggedAt, repairLoggedAt, crisisLoggedAt;
-
-        public static void Reset()
-        {
-            nextUpdate = 0;
-            hullLoggedAt = repairLoggedAt = crisisLoggedAt = double.NegativeInfinity;
-            entries.Clear();
-            deaths.Clear();
-            deviceStates.Clear();
-            fueledReactors.Clear();
-            hullSummary = gapSummary = repairKey = crisisKey = null;
-        }
+        private static ref string hullSummary => ref Mine.hullSummary;
+        private static ref string gapSummary => ref Mine.gapSummary;
+        private static ref string repairKey => ref Mine.repairKey;
+        private static ref string crisisKey => ref Mine.crisisKey;
+        private static ref double hullLoggedAt => ref Mine.hullLoggedAt;
+        private static ref double repairLoggedAt => ref Mine.repairLoggedAt;
+        private static ref double crisisLoggedAt => ref Mine.crisisLoggedAt;
 
         /// <summary>The bots looked at this update (reused: no list per update).</summary>
         private static readonly List<Character> bots = new List<Character>();

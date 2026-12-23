@@ -20,17 +20,17 @@ namespace CrewWorkPriorities
         private const double AskEvery = 15.0;
 
         /// <summary>The completions waiting for the merged line: the incident's speech key and when it completed.</summary>
-        private static readonly List<(string Key, double At)> doneQueue = new List<(string, double)>();
+        private static List<(string Key, double At)> doneQueue => Mine.doneQueue;
         /// <summary>The surveyed rooms not yet given to the upkeep round (hull ids).</summary>
-        private static readonly HashSet<int> surveyAsk = new HashSet<int>();
+        private static HashSet<int> surveyAsk => Mine.surveyAsk;
         /// <summary>Scratch: the rooms to ask for.</summary>
         private static readonly List<Hull> askHulls = new List<Hull>();
         /// <summary>Scratch: asks no longer needed.</summary>
         private static readonly List<int> dropAsk = new List<int>();
         /// <summary>The rooms whose early round the journal already named (one line per room, however often it is asked).</summary>
-        private static readonly HashSet<int> askNamed = new HashSet<int>();
+        private static HashSet<int> askNamed => Mine.askNamed;
         /// <summary>When the survey is asked next.</summary>
-        private static double nextAsk;
+        private static ref double nextAsk => ref Mine.nextAsk;
 
         /// <summary>A completion waits for the merged line (the same incident once).</summary>
         private static void QueueDone(string key, double now)

@@ -27,7 +27,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("環境危害")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Hazards", Settings.Load) },
             Patches = p => p.Patch(typeof(ElectricalDischarger), "Discharge", typeof(Hazards), postfix: nameof(DischargePostfix), args: Type.EmptyTypes)
         };
@@ -108,31 +107,19 @@ namespace CrewWorkPriorities
             public double PassUntil;
         }
 
-        private static readonly List<Hazard> hazards = new List<Hazard>();
+        private static List<Hazard> hazards => Mine.hazards;
         /// <summary>Remembered for a while: coils and places that hurt someone.</summary>
-        private static readonly List<Hazard> remembered = new List<Hazard>();
-        private static readonly Dictionary<Submarine, SiteItems> items = new Dictionary<Submarine, SiteItems>();
-        private static readonly Dictionary<Character, Wait> waits = new Dictionary<Character, Wait>();
-        private static readonly Dictionary<Character, Dictionary<Identifier, float>> wounds = new Dictionary<Character, Dictionary<Identifier, float>>();
-        private static readonly Dictionary<string, double> called = new Dictionary<string, double>();
-        private static readonly Dictionary<Character, double> depthCalled = new Dictionary<Character, double>();
+        private static List<Hazard> remembered => Mine.remembered;
+        private static Dictionary<Submarine, SiteItems> items => Mine.items;
+        private static Dictionary<Character, Wait> waits => Mine.waits;
+        private static Dictionary<Character, Dictionary<Identifier, float>> wounds => Mine.wounds;
+        private static Dictionary<string, double> called => Mine.called;
+        private static Dictionary<Character, double> depthCalled => Mine.depthCalled;
         private static readonly Identifier[] Harms = { "burn".ToIdentifier(), "acidburn".ToIdentifier(), "radiationsickness".ToIdentifier() };
-        private static double nextScan;
-        private static int found, holds, escapes;
-
-        public static void Reset()
-        {
-            hazards.Clear();
-            remembered.Clear();
-            items.Clear();
-            waits.Clear();
-            wounds.Clear();
-            called.Clear();
-            depthCalled.Clear();
-            ResetAboard();
-            nextScan = 0.0;
-            found = holds = escapes = 0;
-        }
+        private static ref double nextScan => ref Mine.nextScan;
+        private static ref int found => ref Mine.found;
+        private static ref int holds => ref Mine.holds;
+        private static ref int escapes => ref Mine.escapes;
 
         public static string Summary() => !Settings.Enabled ? "環境危害：關閉" :
             $"環境危害：目前 {hazards.Count} 處{(hazards.Count > 0 ? $"（{string.Join("、", hazards.Select(h => h.Reason).Distinct().Take(4))}）" : "")}｜發現 {found} 處、停在邊緣 {holds} 次、退出來 {escapes} 次{AboardSummary()}";

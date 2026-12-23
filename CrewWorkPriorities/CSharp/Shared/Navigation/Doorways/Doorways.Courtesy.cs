@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Whether each home door could be opened again by the crew when it was last seen closed.</summary>
-        private static readonly Dictionary<Door, bool> openable = new Dictionary<Door, bool>();
+        private static Dictionary<Door, bool> openable => Mine.openable;
 
         /// <summary>
         /// A door whose state changes the crew's routes: stuck or jammed, or one a crew bot can't open when closed (vanilla's
@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
         private const double SensorWait = 4.0;
         /// <summary>Tests only: off, doors on a sensor are pressed from anywhere.</summary>
         internal static bool SensorRule = true;
-        private static readonly Dictionary<(Door, Character), (double Since, double Last)> sensorWait = new Dictionary<(Door, Character), (double, double)>();
+        private static Dictionary<(Door, Character), (double Since, double Last)> sensorWait => Mine.sensorWait;
 
         /// <summary>
         /// The door's own motion sensor sets its state: pressed from outside the sensor's range it opens and shuts again

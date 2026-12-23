@@ -24,8 +24,8 @@ namespace CrewWorkPriorities
         private const float AtPatient = 150f;
 
         /// <summary>When a medic next to the patient began treating in place before the drag (<see cref="TreatsFirst"/>, <see cref="AirwayFirst"/>).</summary>
-        private static readonly Dictionary<Character, double> treatingFirst = new Dictionary<Character, double>();
-        private static readonly Dictionary<Character, double> airwayFirst = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> treatingFirst => Mine.treatingFirst;
+        private static Dictionary<Character, double> airwayFirst => Mine.airwayFirst;
 
         /// <summary>The note while the medic treats in place before the drag (the test harness looks for its start).</summary>
         internal const string TreatFirstNote = "先就地處置（醫官身上有能用的），處置完再拖去病床（最多 20 秒）";

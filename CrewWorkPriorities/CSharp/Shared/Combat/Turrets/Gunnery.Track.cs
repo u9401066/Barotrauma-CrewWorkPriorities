@@ -20,16 +20,9 @@ namespace CrewWorkPriorities
         /// <summary>No sonar operator (a hostile the sonar doesn't show).</summary>
         private static readonly List<(Character who, Sonar sonar)> NoSonars = new List<(Character who, Sonar sonar)>();
         /// <summary>Leads already written as followed by their last seen position this round (one line each).</summary>
-        private static readonly HashSet<Character> staleNoted = new HashSet<Character>();
+        private static HashSet<Character> staleNoted => Mine.staleNoted;
         /// <summary>Hidden hostiles already written as skipped by the sonar this round (one line each).</summary>
-        private static readonly HashSet<Character> hiddenNoted = new HashSet<Character>();
-
-        /// <summary>Round start: forgets the round's lines.</summary>
-        private static void ResetTrack()
-        {
-            staleNoted.Clear();
-            hiddenNoted.Clear();
-        }
+        private static HashSet<Character> hiddenNoted => Mine.hiddenNoted;
 
         /// <summary>How long a contact tells where to look: trackseconds, never under ContactMemory (2.22.9: track is retired, always on).</summary>
         private static double TrackHorizon => Math.Max(Fixes.TrackSeconds.Value, ContactMemory);

@@ -18,13 +18,13 @@ namespace CrewWorkPriorities
     internal static partial class OutsideRescue
     {
         /// <summary>Retries (another exit, or an approach from outside) this round (the round line's r).</summary>
-        internal static int Retries { get; private set; }
+        internal static int Retries { get => Mine.Retries; private set => Mine.Retries = value; }
 
         /// <summary>Runs given up this round, each with a line and a reason (the round line's g).</summary>
-        internal static int GaveUp { get; private set; }
+        internal static int GaveUp { get => Mine.GaveUp; private set => Mine.GaveUp = value; }
 
         /// <summary>Runs that ended without a line or a reason this round (self-check 出艙救援 (a): must stay 0).</summary>
-        internal static int Silent { get; private set; }
+        internal static int Silent { get => Mine.Silent; private set => Mine.Silent = value; }
 
         /// <summary>
         /// Putting on a suit aboard before the exit (APPROX, as Boarding.Water's SuitUpSeconds: the fetch is a walk the chart
@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
         private static bool OnBoard => BoardJobs.On;
 
         /// <summary>The ways out of the crew subs with an opening to the sea, read each second while a run is live.</summary>
-        private static readonly List<Hull> exits = new List<Hull>();
+        private static List<Hull> exits => Mine.exits;
 
         /// <summary>
         /// Once a second from the board jobs' sources (only while they are on: the off or isolated case is Update's, r4b-1):

@@ -47,13 +47,13 @@ namespace CrewWorkPriorities
         private const float SuitUpSeconds = 10f;
 
         /// <summary>The kit per bot (refreshed once a second).</summary>
-        private static readonly Dictionary<Character, Kit> kits = new Dictionary<Character, Kit>();
+        private static Dictionary<Character, Kit> kits => Mine.kits;
         /// <summary>2.22.5 (W1): "carries a gun with rounds" per character, once a second, for those whose whole kit is not needed (the fighters near a water charge).</summary>
-        private static readonly Dictionary<Character, (double At, bool Armed)> armed = new Dictionary<Character, (double, bool)>();
+        private static Dictionary<Character, (double At, bool Armed)> armed => Mine.armed;
         /// <summary>When each lease (by id) first went over the cap × 1.25 (the abort).</summary>
-        private static readonly Dictionary<int, double> overSince = new Dictionary<int, double>();
+        private static Dictionary<int, double> overSince => Mine.overSince;
         /// <summary>The events already announced on the radio (one speaker per event, §9.2).</summary>
-        private static readonly HashSet<string> said = new HashSet<string>();
+        private static HashSet<string> said => Mine.said;
         /// <summary>Scratch: the leases the abort ends this tick.</summary>
         private static readonly List<(BoardLease Lease, string Why)> aborting = new List<(BoardLease, string)>();
 

@@ -122,7 +122,10 @@ that says why, and a `Co-Authored-By:` line when an AI helped write the change.
 
 ## Adding a feature
 
-A feature is a static class in the folder of its area. This one is complete and passes the checks:
+A feature is a static class in the folder of its area. This one is complete and passes the checks. What it counts is the crew's,
+so `said` stands in its `CrewState`: written as `private static int said;`, then moved by `.\inspect.ps1 crews convert Thanks`,
+which also writes `Thanks.CrewState.cs` ([where a new field goes](#where-do-i-put-a-new-field-2260)). A new round starts with a new
+object, so nothing here sets the count back.
 
 ```csharp
 using Barotrauma;
@@ -131,11 +134,10 @@ using System;
 namespace CrewWorkPriorities
 {
     /// <summary>A bot that was just treated thanks whoever did it.</summary>
-    internal static class Thanks
+    internal static partial class Thanks
     {
         internal static Module Register() => new Module("道謝")
         {
-            Reset = () => said = 0,
             Sections = new[] { new SettingsSection("Thanks", Settings.Load) },
             Patches = p => p.Patch(typeof(AIObjectiveRescue), "OnCompleted", typeof(Thanks), postfix: nameof(TreatedPostfix))
         };
@@ -153,7 +155,7 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static int said;
+        private static ref int said => ref Mine.said;
 
         /// <summary>For cwp_status.</summary>
         internal static string Summary() => $"道謝 {said} 次";
@@ -178,8 +180,9 @@ namespace CrewWorkPriorities
 2. **Register it.** `Register()` returns a `Module` with the name shown in reports (Traditional Chinese, like all in-game
    text). Include only what you need:
    - `Tick`: called whenever a bot re-ranks its work. Use your own timer; hundreds of calls a second are normal.
-   - `Reset`: forget everything that belongs to the round, called when one starts. Forgotten state leads to bugs
-     that only show up in the second round.
+   - `Release`, `Reset`, `Begin`: only for what a new round's new object can't do; most features have none of them. `Release`
+     works on the old round's state and takes back what it put outside itself: a handler on a character, a lease. `Reset`
+     starts over what is there once for every crew. `Begin` works on the new state: reading a file, for example.
    - `Sections`: your elements in `priorities.xml`. An element that isn't listed is reported as a typo.
    - `Patches`: see below.
 3. **Add it to `App/ModuleList.cs`.** The position decides when its `Tick` runs. It only matters if your feature
@@ -194,6 +197,35 @@ namespace CrewWorkPriorities
    unit tests that repeat the logic. A server scenario (`Dev/DevTest.Scenarios.cs`, ideally with an `off` control) only
    when a server run is asked for.
 
+### Where do I put a new field? (2.26.0)
+
+**A value changes while playing: whose is it, and where does it go?**
+
+```mermaid
+flowchart TD
+    F["a new value that changes"] --> T{"one per bot, task, lease,<br/>objective or device?"}
+    T -->|"yes, and such an object exists"| O["a field of that object"]
+    T -->|no| W{"the same whoever works for whom?<br/>settings, prefabs, the world, the mod itself"}
+    W -->|yes| S["a static field; when the CREWS check<br/>can't see it: a shared line with<br/>the reason in crews.txt"]
+    W -->|"no, it is the crew's"| R{"must it outlive the round?"}
+    R -->|no| C["CrewState: every round starts<br/>with its first value"]
+    R -->|yes| L["SessionState: a session line with<br/>the reason in rounds.txt"]
+```
+
+For the last two, write an ordinary `private static` field (and its line in `rounds.txt`, when it must outlive the round),
+`git add` both and run `.\inspect.ps1 crews convert <Class>`: it moves the field into `Class.CrewState.cs`, leaves the property in
+its place and proves that nothing else changed. A table asked only by a name or a number could be a cache for everyone, so
+`convert` first wants to know: its `session` line, or a `crew` line in `crews.txt` when every round starts without it. By hand it
+is the same two lines, the field in `CrewState` and `private static ref double next => ref Mine.next;` in the class (a
+`readonly` list or table: `private static List<Item> found => Mine.found;`). A static field of the crew's is refused by the
+hook (`CWP130`), and so are a field that outlives the round without a reason (`CWP131`), a first value that asks a crew's state
+(`CWP137`) and a line in `Release`, `Reset` or `Begin` that sets what is new anyway (`CWP138`). How it works:
+[Where state lives](docs/ARCHITECTURE.md#where-state-lives-2260).
+
+What a field has to be when a round starts is its first value, and that may ask the clock, the settings or the world:
+`next = GameClock.Now + 30.0`. A feature that must forget something **while playing** (the settings changed, the ship docked) has a
+method for that, named after what it does (`PlanAgain`, `ForgetWalks`), not `Reset`.
+
 ### Rules that save trouble
 
 - **Only act where bots are simulated:** check `Config.IsAuthority` and `Config.Enabled`. For bots, use
@@ -206,11 +238,9 @@ namespace CrewWorkPriorities
 - **Speak through `Speech.Say`,** with an identifier (`cwp…`) so repeats are held back.
 - **Don't call upwards.** If a lower layer needs a feature, see
   [the architecture notes](docs/ARCHITECTURE.md#calls-from-a-lower-to-an-upper-layer).
-- **No new static field for what the crew does** (2.26.0). Keep it in an object there is one of per thing (the job, the lease,
-  the objective) or in the class's `CrewState`; two crews would share a static one. `inspect.ps1 check` (`CREWS`) counts them,
-  names new ones and says the ways out, also for a field no round reset sets back
-  ([the crews tool](tools/README.md#the-crews-tool-crews-2260)). The same for `Submarine.MainSub` (lint R42): take the sub you
-  are given, or ask `HomeScope`.
+- **No static field for what the crew does** (2.26.0): two crews would share it
+  ([where it goes](#where-do-i-put-a-new-field-2260)). The same for `Submarine.MainSub` (lint R42): take the sub you are given,
+  or ask `HomeScope`.
 - **Log decisions, not just errors:** a line like `[CWP 滅火] … → …` saying what happened and why. Most bugs are found
   in players' logs.
 

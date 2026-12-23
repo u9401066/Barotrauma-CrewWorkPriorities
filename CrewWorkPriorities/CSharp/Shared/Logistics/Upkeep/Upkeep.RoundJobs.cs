@@ -25,9 +25,9 @@ namespace CrewWorkPriorities
         private const float TurnSeconds = 120f;
 
         /// <summary>The round's job (built once per round of the game).</summary>
-        private static BoardJob roundJob;
+        private static ref BoardJob roundJob => ref Mine.roundJob;
         /// <summary>A round is due and waits for the board's walker (jobswave2 on).</summary>
-        private static bool roundDue;
+        private static ref bool roundDue => ref Mine.roundDue;
 
         /// <summary>One spare the restock wants carried over: its job (built once per spare).</summary>
         private sealed class RestockCarry
@@ -47,9 +47,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The restock jobs made so far by spare id.</summary>
-        private static readonly BoardJobs.JobCache<RestockCarry> restockJobs = new BoardJobs.JobCache<RestockCarry>();
+        private static BoardJobs.JobCache<RestockCarry> restockJobs => Mine.restockJobs;
         /// <summary>The spare the restock step chose last (null: none).</summary>
-        private static RestockCarry restockWant;
+        private static ref RestockCarry restockWant => ref Mine.restockWant;
 
         /// <summary>The round's job (made once per round of the game).</summary>
         private static BoardJob RoundJob() => roundJob ??= new BoardJob

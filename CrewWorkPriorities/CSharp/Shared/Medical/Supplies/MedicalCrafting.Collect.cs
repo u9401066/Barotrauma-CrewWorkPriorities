@@ -32,18 +32,11 @@ namespace CrewWorkPriorities
             public double Until;
         }
 
-        private static readonly Dictionary<Item, Left> expected = new Dictionary<Item, Left>();
+        private static Dictionary<Item, Left> expected => Mine.expected;
         /// <summary>When medicine was first seen in a machine's output.</summary>
-        private static readonly Dictionary<Item, double> sitting = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> sitting => Mine.sitting;
         /// <summary>Not tried again before then (the trip failed, or the medic's pockets are full).</summary>
-        private static readonly Dictionary<Item, double> leftAlone = new Dictionary<Item, double>();
-
-        private static void ResetCollect()
-        {
-            expected.Clear();
-            sitting.Clear();
-            leftAlone.Clear();
-        }
+        private static Dictionary<Item, double> leftAlone => Mine.leftAlone;
 
         /// <summary>A job of ours leaves this in that machine: taken out as soon as it is there.</summary>
         private static void Expect(Item machine, ItemPrefab prefab, bool patient, double until) =>

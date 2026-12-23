@@ -11,7 +11,7 @@ using System.Collections.Generic;
 namespace CrewWorkPriorities
 {
     /// <summary>The breach incident's source (2.22.4 §3.4): every hull with a known open outer gap, once a second.</summary>
-    internal static class Breach
+    internal static partial class Breach
     {
         /// <summary>Water share (%) under which a breached room counts as recovered (§3.4, APPROX A22).</summary>
         private const float RecoveredWater = 5f;
@@ -24,26 +24,26 @@ namespace CrewWorkPriorities
         private const double LeaseGrace = 2.0;
 
         /// <summary>This second's hulls with a known open outer gap: the first such gap, how many, the soonest pool clock.</summary>
-        private static readonly Dictionary<int, (Gap First, int Count, float Soonest)> known = new Dictionary<int, (Gap, int, float)>();
+        private static Dictionary<int, (Gap First, int Count, float Soonest)> known => Mine.known;
         /// <summary>This second's hulls with any open outer gap (the truth: Contained reads it).</summary>
-        private static readonly HashSet<int> open = new HashSet<int>();
+        private static HashSet<int> open => Mine.open;
         /// <summary>This second's hulls to observe: the known breaches' and the live runs'.</summary>
-        private static readonly List<int> keys = new List<int>();
+        private static List<int> keys => Mine.keys;
         /// <summary>Scratch: the live breach runs.</summary>
         private static readonly List<(int Key, IncidentState State)> live = new List<(int, IncidentState)>();
         /// <summary>Game seconds each hull last had a seal lease on it (the lease gap between two gaps of one hull).</summary>
-        private static readonly Dictionary<int, double> leasedAt = new Dictionary<int, double>();
+        private static Dictionary<int, double> leasedAt => Mine.leasedAt;
         /// <summary>This second's hulls whose run had a hand (a lease, or one within the grace) at the read (the live check).</summary>
-        private static readonly HashSet<int> handAtRead = new HashSet<int>();
+        private static HashSet<int> handAtRead => Mine.handAtRead;
         /// <summary>This second's hulls whose run retired at the read (a new run begins at the next read: the live check).</summary>
-        private static readonly HashSet<int> retiredAtRead = new HashSet<int>();
+        private static HashSet<int> retiredAtRead => Mine.retiredAtRead;
 
         /// <summary>The hull being observed (set only around one ObserveHazard call), for the book's reason callbacks.</summary>
-        private static int observing;
+        private static ref int observing => ref Mine.observing;
         /// <summary>The observed hull's lease (null: none).</summary>
-        private static BoardLease observingLease;
+        private static ref BoardLease observingLease => ref Mine.observingLease;
         /// <summary>The observed hull's signals.</summary>
-        private static HazardSignals observed;
+        private static ref HazardSignals observed => ref Mine.observed;
         /// <summary>The book's begin reason (cached: no allocation per second).</summary>
         private static readonly Func<string> BeginsNow = () => known.TryGetValue(observing, out var k) ? $"外破口 {k.Count} 處" : "";
         /// <summary>The book's change reason (cached: no allocation per second).</summary>
@@ -57,19 +57,6 @@ namespace CrewWorkPriorities
 
         /// <summary>2.22.4 review (incidents-10): the hull's run retired at the feed's last read (its next run begins at the next read).</summary>
         internal static bool RetiredAtRead(int hullId) => retiredAtRead.Contains(hullId);
-
-        /// <summary>Round start: forgets this second's reads.</summary>
-        internal static void Reset()
-        {
-            known.Clear();
-            open.Clear();
-            keys.Clear();
-            live.Clear();
-            leasedAt.Clear();
-            handAtRead.Clear();
-            retiredAtRead.Clear();
-            observingLease = null;
-        }
 
         /// <summary>
         /// Once a second (IncidentBook.Tick; 2.22.9: always, breach retired): each hull's breach signals to the

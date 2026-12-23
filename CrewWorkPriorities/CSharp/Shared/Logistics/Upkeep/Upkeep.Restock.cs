@@ -41,28 +41,15 @@ namespace CrewWorkPriorities
             public string Name;
         }
 
-        private static Trip trip;
-        private static double nextRestock;
-        private static readonly Dictionary<Item, double> restockSkip = new Dictionary<Item, double>();
-        private static readonly Dictionary<bool, Series> series = new Dictionary<bool, Series>();
-        private static readonly HashSet<string> restockSaid = new HashSet<string>();
-        private static readonly Dictionary<ItemPrefab, bool> ingredient = new Dictionary<ItemPrefab, bool>();
-        private static int restocked;
-        private static string restockNote, lastRestock;
-
-        private static void ResetRestock()
-        {
-            trip = null;
-            restockWant = null;
-            restockJobs.Clear();
-            nextRestock = 0;
-            restockSkip.Clear();
-            series.Clear();
-            restockSaid.Clear();
-            ingredient.Clear();
-            restocked = 0;
-            restockNote = lastRestock = null;
-        }
+        private static ref Trip trip => ref Mine.trip;
+        private static ref double nextRestock => ref Mine.nextRestock;
+        private static Dictionary<Item, double> restockSkip => Mine.restockSkip;
+        private static Dictionary<bool, Series> series => Mine.series;
+        private static HashSet<string> restockSaid => Mine.restockSaid;
+        private static Dictionary<ItemPrefab, bool> ingredient => Mine.ingredient;
+        private static ref int restocked => ref Mine.restocked;
+        private static ref string restockNote => ref Mine.restockNote;
+        private static ref string lastRestock => ref Mine.lastRestock;
 
         /// <summary>
         /// Why a kind of the station's spares isn't restocked now (null: a carry may start), with what the sub keeps of it:

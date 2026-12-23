@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     internal static partial class StockLedger
     {
         /// <summary>Units of each row already counted by the offer being priced (<see cref="BeginSpend"/> clears it).</summary>
-        private static readonly Dictionary<Row, int> spent = new Dictionary<Row, int>();
+        private static Dictionary<Row, int> spent => Mine.spent;
 
         /// <summary>A new offer is priced: no unit of any gap is counted yet.</summary>
         internal static void BeginSpend() => spent.Clear();
@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
         /// 2.22.7 recheck 5 (r5a-4): when the rows' Have was last counted (set at the start of a count, before its remedies are
         /// decided; NaN: not yet). A sale done after it still sits in Have; one done at or before it is already out of it.
         /// </summary>
-        internal static double HaveAt { get; private set; } = double.NaN;
+        internal static double HaveAt { get => Mine.HaveAt; private set => Mine.HaveAt = value; }
 
         /// <summary>
         /// The units of the sub row <paramref name="prefab"/> fits above that row's target and the surplus margin

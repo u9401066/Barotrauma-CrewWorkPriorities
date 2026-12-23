@@ -1607,8 +1607,9 @@
   <cwptext.407808ec>是别人身上的</cwptext.407808ec>
   <cwptext.90fd5bf9>没有要换的备用扫描器</cwptext.90fd5bf9>
   <cwptext.aa550117>换电池：[0]</cwptext.aa550117>
-  <cwptext.c8e02f36>备用扫描器换电池</cwptext.c8e02f36>
   <cwptext.df8ecdcf>手上没空或不在家</cwptext.df8ecdcf>
+  <!-- Logistics/Recharge/Recharge.CrewState.cs -->
+  <cwptext.c8e02f36>备用扫描器换电池</cwptext.c8e02f36>
   <!-- Logistics/Recharge/Recharge.Start.cs -->
   <cwptext.1fac34b5>[0]的[1]快没了，我换一个。</cwptext.1fac34b5>
   <cwptext.3d187b1e>换电池</cwptext.3d187b1e>
@@ -1644,8 +1645,6 @@
   <cwptext.9a2dc3b6>用不了这台机器</cwptext.9a2dc3b6>
   <cwptext.cf2b9c8d>别人在换</cwptext.cf2b9c8d>
   <cwptext.f0c44bf3>[0]换燃料：[1]</cwptext.f0c44bf3>
-  <!-- Logistics/Refuel/Refuel.Home.cs -->
-  <cwptext.c33364df>离家补满</cwptext.c33364df>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwptext.069aa4cf>里面是 [0]，不该放这里</cwptext.069aa4cf>
   <cwptext.0819d900>大家回船上或戴面罩！</cwptext.0819d900>
@@ -1664,6 +1663,8 @@
   <cwptext.7a99f22b>没在烧</cwptext.7a99f22b>
   <cwptext.901545dd>耗用还没量到</cwptext.901545dd>
   <cwptext.fd45fb90>约 [0] 分钟</cwptext.fd45fb90>
+  <!-- Logistics/Refuel/Refuel.cs -->
+  <cwptext.c33364df>离家补满</cwptext.c33364df>
   <!-- Logistics/Salvage/WreckSalvage.Jobs.cs -->
   <cwptext.2854505d>原版不让拿</cwptext.2854505d>
   <cwptext.58fd6811>重潜水服要走水路（原版会放弃）</cwptext.58fd6811>
@@ -1781,9 +1782,6 @@
   <cwptext.61b7b8d8>背包满了，[0]先不拿。</cwptext.61b7b8d8>
   <!-- Logistics/Upkeep/Upkeep.Board.cs -->
   <cwptext.63c5a03c>整修：[0]</cwptext.63c5a03c>
-  <!-- Logistics/Upkeep/Upkeep.Home.cs -->
-  <cwptext.973da20e>哨站补货</cwptext.973da20e>
-  <cwptext.a3d61201>整修</cwptext.a3d61201>
   <!-- Logistics/Upkeep/Upkeep.Overhaul.cs -->
   <cwptext.1616646a>走不到那艘</cwptext.1616646a>
   <cwptext.5385499a>有命令、在忙或走不开</cwptext.5385499a>
@@ -1808,6 +1806,8 @@
   <cwptext.ee458df7>在做更重要的事</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>保养会从船上多的搬过去</cwptext.244a2d6d>
+  <cwptext.973da20e>哨站补货</cwptext.973da20e>
+  <cwptext.a3d61201>整修</cwptext.a3d61201>
   <cwptext.dcb6f5ff>出港前从船上搬一些过去（&lt;Upkeep restock&gt; 关着）</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->
   <cwptext.4e906102>医疗回报：[0] 死亡[1][2]。最后的状况：[3]</cwptext.4e906102>
@@ -1953,11 +1953,14 @@
   <cwptext.c0c92eaf>[0]，出去救人的话带[1]，找到人先就地处理再拖回来。[2]</cwptext.c0c92eaf>
   <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
   <cwptext.6c547cb1>的[0]</cwptext.6c547cb1>
+  <cwptext.914e6256>队友身上</cwptext.914e6256>
+  <cwptext.ff2fcade>拿到了</cwptext.ff2fcade>
+  <cwptext.ff7afb3e>没有拿得到的救命品</cwptext.ff7afb3e>
+  <!-- Medical/FirstAid/Resuscitation.RunnerTask.cs -->
   <cwptext.7025698c>工作板的帮忙交给原版</cwptext.7025698c>
   <cwptext.70ca8805>bringacross 关了</cwptext.70ca8805>
   <cwptext.7901a13c>不用 CPR 了</cwptext.7901a13c>
   <cwptext.7bca3bc3>过世了</cwptext.7bca3bc3>
-  <cwptext.914e6256>队友身上</cwptext.914e6256>
   <cwptext.a3a093fc>码头分开了</cwptext.a3a093fc>
   <cwptext.bed353a4>帮忙拿 [0] 给 [1]（[2]）</cwptext.bed353a4>
   <cwptext.eb19f5be>[0] 要的在码头另一侧</cwptext.eb19f5be>
@@ -1965,8 +1968,6 @@
   <cwptext.f686f121>救的人离开了</cwptext.f686f121>
   <cwptext.f84d2b72>不用再送了</cwptext.f84d2b72>
   <cwptext.fd21b549>[0] CPR 中</cwptext.fd21b549>
-  <cwptext.ff2fcade>拿到了</cwptext.ff2fcade>
-  <cwptext.ff7afb3e>没有拿得到的救命品</cwptext.ff7afb3e>
   <!-- Medical/FirstAid/Resuscitation.Watch.cs -->
   <cwptext.173faa69>[0] 抓着人</cwptext.173faa69>
   <cwptext.1bf7aa4d>[0] 不在旁边</cwptext.1bf7aa4d>

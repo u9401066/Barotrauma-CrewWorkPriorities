@@ -78,14 +78,14 @@ namespace CrewWorkPriorities
     /// The ship's event bus (SPEC-2.22.2 §2.8): a ring of the last 1024 events, main thread only, no allocation after start.
     /// Publish also marks the kind's dirty area (<see cref="Dirty"/>). A consumer reads with its own cursor.
     /// </summary>
-    internal static class ShipEvents
+    internal static partial class ShipEvents
     {
         /// <summary>How many events the ring keeps.</summary>
         public const int Capacity = 1024;
         /// <summary>The ring.</summary>
-        private static readonly ShipEvent[] ring = new ShipEvent[Capacity];
+        private static ShipEvent[] ring => Mine.ring;
         /// <summary>How many events were published since the round started (the next event's sequence number).</summary>
-        private static long published;
+        private static ref long published => ref Mine.published;
 
         /// <summary>Events published this round.</summary>
         public static long Published => published;
@@ -123,18 +123,5 @@ namespace CrewWorkPriorities
             ShipEventKind.DockingChanged => DirtyArea.Crew | DirtyArea.Board,
             _ => DirtyArea.Board,
         };
-
-        /// <summary>The module: its round reset only (published by the packages' own files).</summary>
-        internal static Module Register() => new Module("船上事件")
-        {
-            Reset = Reset,
-        };
-
-        /// <summary>Round start: forgets every event (cursors from before read nothing).</summary>
-        internal static void Reset()
-        {
-            published = 0;
-            Dirty.Reset();
-        }
     }
 }

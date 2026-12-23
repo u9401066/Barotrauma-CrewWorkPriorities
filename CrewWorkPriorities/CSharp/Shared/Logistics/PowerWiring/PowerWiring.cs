@@ -17,12 +17,15 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class PowerWiring
     {
-        /// <summary>The module: a look every 5 s, round reset.</summary>
-        internal static Module Register() => new Module("接線幫手")
+        /// <summary>The module: a look every 5 s, the household row.</summary>
+        internal static Module Register()
         {
-            Tick = (m, c) => Tick(),
-            Reset = Reset,
-        };
+            Household.Register("接線", HouseOrder, Row);
+            return new Module("接線幫手")
+            {
+                Tick = (m, c) => Tick(),
+            };
+        }
 
         /// <summary>Seconds between two looks at the station's devices.</summary>
         private const double LookEvery = 5.0;
@@ -51,19 +54,19 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The jobs by device.</summary>
-        private static readonly Dictionary<Item, WireJob> jobs = new Dictionary<Item, WireJob>();
+        private static Dictionary<Item, WireJob> jobs => Mine.jobs;
         /// <summary>The devices without a wire that were put up this round, and when they were first seen.</summary>
-        private static readonly Dictionary<Item, double> fresh = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> fresh => Mine.fresh;
         /// <summary>Why a device isn't wired (said once in the console per reason; the household row).</summary>
-        private static readonly Dictionary<Item, string> refused = new Dictionary<Item, string>();
+        private static Dictionary<Item, string> refused => Mine.refused;
         /// <summary>The devices that stood in the station at the first look: not new, never wired without being asked.</summary>
-        private static readonly HashSet<ushort> known = new HashSet<ushort>();
+        private static HashSet<ushort> known => Mine.known;
         /// <summary>Scratch: devices to forget or offer.</summary>
         private static readonly List<Item> scratch = new List<Item>();
         /// <summary>The station the known devices are of.</summary>
-        private static Submarine station;
+        private static ref Submarine station => ref Mine.station;
         /// <summary>Game seconds of the next look (Cadence).</summary>
-        private static double nextLook;
+        private static ref double nextLook => ref Mine.nextLook;
 
         /// <summary>The crew may wire now: the switch, docked at home, no alarm, nobody called aboard.</summary>
         private static bool Open => Fixes.HomeWiring.On && Config.IsAuthority && HomeScope.Joined && HomeScope.Station != null && !HomeScope.Recall && !StationAlarm.On;
@@ -302,17 +305,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The journal's tag.</summary>
         private const string Tag = "接線";
-
-        /// <summary>Round start: nothing known, the household row registered.</summary>
-        private static void Reset()
-        {
-            jobs.Clear();
-            fresh.Clear();
-            refused.Clear();
-            known.Clear();
-            station = null;
-            nextLook = 0;
-            Household.Register("接線", HouseOrder, Row);
-        }
     }
 }

@@ -35,12 +35,12 @@ namespace CrewWorkPriorities
             public double At;
         }
 
-        private static readonly Dictionary<Hull, Room> roomStates = new Dictionary<Hull, Room>();
-        private static readonly Dictionary<Hull, float> ownRates = new Dictionary<Hull, float>();
+        private static Dictionary<Hull, Room> roomStates => Mine.roomStates;
+        private static Dictionary<Hull, float> ownRates => Mine.ownRates;
         private static readonly Dictionary<Hull, float> breachInflow = new Dictionary<Hull, float>();
         /// <summary>Rooms a bot may go through, worked out once per plan for the whole crew (all on one team).</summary>
-        private static readonly Dictionary<Hull, bool> enterable = new Dictionary<Hull, bool>();
-        private static double sampledAt = double.NegativeInfinity;
+        private static Dictionary<Hull, bool> enterable => Mine.enterable;
+        private static ref double sampledAt => ref Mine.sampledAt;
 
         /// <summary>The water the crew knows of in the room (Awareness: unseen rooms count as dry, as for every other rule).</summary>
         private static float KnownWater(Hull h) => Awareness.WaterVolume(h);

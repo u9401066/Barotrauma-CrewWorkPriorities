@@ -1,6 +1,6 @@
 // 2.22.7 (K3, SPEC-2.22.7 §3.9 S1, rules 1-6; A-7.6, A-7.7): the wrecks and ruins the crew has stood in this round, whether
 // each may be salvaged now, and its hands and bot-seconds. <IncidentFixes salvagewrecks> (default off). App/BoardKinds wires
-// Tick into the actuator's 1 Hz monitors and Reset into the round reset; App/Outcomes prints RoundLine as 拾回 (the round
+// Tick into the actuator's 1 Hz monitors; App/Outcomes prints RoundLine as 拾回 (the round
 // line and the self-check are in SalvageSites.Report.cs).
 // Ref R82: the dead-wreck test is vanilla's own (EventManager.cs:605 @ v1.15.40.0 (0d8280eb13):
 // s.Info.IsWreck && (s.WreckAI == null || !s.WreckAI.IsAlive); Submarine.cs:477 WreckAI). Derived (the same test).
@@ -79,17 +79,17 @@ namespace CrewWorkPriorities
         private static readonly Identifier RuinGuardian = "ruinguardian".ToIdentifier();
 
         /// <summary>The sites by sub ID.</summary>
-        private static readonly Dictionary<int, Site> sites = new Dictionary<int, Site>();
+        private static Dictionary<int, Site> sites => Mine.sites;
         /// <summary>The same sites, for loops without a dictionary enumerator.</summary>
-        private static readonly List<Site> list = new List<Site>();
+        private static List<Site> list => Mine.list;
         /// <summary>Characters a client controlled this round (a player's body is never salvaged, A-7.11).</summary>
-        private static readonly HashSet<Character> played = new HashSet<Character>();
+        private static HashSet<Character> played => Mine.played;
         /// <summary>The last second a player held each item in a hand (the 60 s rule beside PlayerTouch's selections).</summary>
-        private static readonly Dictionary<Item, double> held = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> held => Mine.held;
         /// <summary>The last second our main sub moved at <see cref="MovingSpeed"/> or more.</summary>
-        private static double movedAt = double.NegativeInfinity;
+        private static ref double movedAt => ref Mine.movedAt;
         /// <summary>The previous tick (the bot-seconds' step).</summary>
-        private static double lastTick = double.NaN;
+        private static ref double lastTick => ref Mine.lastTick;
         /// <summary>The tick's own perf slot (§11: at most 0.1 ms a second).</summary>
         private static readonly Perf.Slot perf = Perf.Own("拾回地點");
 
@@ -276,18 +276,6 @@ namespace CrewWorkPriorities
             if (sub?.Info?.DisplayName?.Value is string shown && shown.Length > 0) { return shown; }
             if (sub?.Info?.Name is string name && name.Length > 0) { return name; }
             return Kind(Sides.PlaceOf(sub));
-        }
-
-        /// <summary>Round start: forgets the sites, the players' bodies and hands, our sub's motion.</summary>
-        internal static void Reset()
-        {
-            sites.Clear();
-            list.Clear();
-            played.Clear();
-            held.Clear();
-            movedAt = double.NegativeInfinity;
-            lastTick = double.NaN;
-            ResetReport();
         }
     }
 }

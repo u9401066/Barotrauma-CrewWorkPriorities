@@ -17,22 +17,27 @@ namespace CrewWorkPriorities
     internal static partial class CombatGear
     {
         /// <summary>The triggers this second.</summary>
-        private static bool t1, t2, t3;
+        private static ref bool t1 => ref Mine.t1;
+        private static ref bool t2 => ref Mine.t2;
+        private static ref bool t3 => ref Mine.t3;
         /// <summary>Game seconds T2 and T3 last held, and any trigger.</summary>
-        private static double lastT2 = double.NegativeInfinity, lastT3 = double.NegativeInfinity, lastAny = double.NegativeInfinity;
+        private static ref double lastT2 => ref Mine.lastT2;
+        private static ref double lastT3 => ref Mine.lastT3;
+        private static ref double lastAny => ref Mine.lastAny;
         /// <summary>The fight goes on with nobody aboard (review fix 2): why (null: it doesn't), and when it last did.</summary>
-        private static string lingering;
-        private static double lastLinger = double.NegativeInfinity;
+        private static ref string lingering => ref Mine.lingering;
+        private static ref double lastLinger => ref Mine.lastLinger;
         /// <summary>T2's craft arrival and T3's lead arrival (s).</summary>
-        private static float craftEta = float.PositiveInfinity, alarmArrival = float.PositiveInfinity;
+        private static ref float craftEta => ref Mine.craftEta;
+        private static ref float alarmArrival => ref Mine.alarmArrival;
         /// <summary>T2's craft (null: none closing).</summary>
-        private static Submarine craft;
+        private static ref Submarine craft => ref Mine.craft;
         /// <summary>The fight: its number (a trigger after a quiet spell starts the next) and whether one is on.</summary>
-        private static int fightId;
-        private static bool inFight;
+        private static ref int fightId => ref Mine.fightId;
+        private static ref bool inFight => ref Mine.inFight;
         /// <summary>The candidate armour aboard by slot, and when it was listed.</summary>
-        private static readonly Dictionary<InvSlotType, List<Item>> pool = new Dictionary<InvSlotType, List<Item>>();
-        private static double poolAt = double.NegativeInfinity;
+        private static Dictionary<InvSlotType, List<Item>> pool => Mine.pool;
+        private static ref double poolAt => ref Mine.poolAt;
         private const double PoolLife = 3.0;
         /// <summary>The slots, outer first (the vest matters most, a helmet next).</summary>
         internal static readonly InvSlotType[] GearSlots = { InvSlotType.OuterClothes, InvSlotType.Head, InvSlotType.InnerClothes };
@@ -45,19 +50,6 @@ namespace CrewWorkPriorities
         /// <summary>The refusal and abort reason of armour whose room is dangerous (scenario gaps, row 17).</summary>
         private const string DangerRoom = "東西在危險房間";
 
-        private static void ResetPlan()
-        {
-            t1 = t2 = t3 = inFight = false;
-            lastT2 = lastT3 = lastAny = lastLinger = double.NegativeInfinity;
-            lingering = null;
-            craftEta = alarmArrival = float.PositiveInfinity;
-            craft = null;
-            mix = ThreatMix.Everyday;
-            fightId = 0;
-            pool.Clear();
-            poolAt = double.NegativeInfinity;
-        }
-
         /// <summary>A trigger holds now (T1, T2 or T3).</summary>
         internal static bool Triggered => t1 || t2 || t3;
 
@@ -67,10 +59,10 @@ namespace CrewWorkPriorities
         /// <summary>Why the fight isn't over though nobody is aboard (null: it is): the crew in combat, a hostile craft docked or near.</summary>
         internal static string Lingering => lingering;
 
-        /// <summary>The quiet the bot's change back waits for (Q; flapquiet after a flap; the test value when set).</summary>
+        /// <summary>The quiet the bot's change back waits for (Q; flapquiet after a flap).</summary>
         internal static float QuietNeeded(Character bot) =>
             ContactClock.Quiet(Fixes.GearRestoreAfter.Value, Armory.Settings.ReturnAfter, Fixes.GearFlapQuiet.Value,
-                bot != null && restored.TryGetValue(bot, out var r) && r.Flap, TestQuiet);
+                bot != null && restored.TryGetValue(bot, out var r) && r.Flap);
 
         /// <summary>The triggers this second, and the fight they belong to.</summary>
         private static void Triggers(double now)
@@ -308,7 +300,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static float ContactFor(Character f, Item item)
         {
-            if (TestContact >= 0f) { return TestContact; }
             if (t1) { return IntruderContact(f, item); }
             if (t2) { return ContactClock.FromArrival(craftEta); }
             if (t3) { return ContactClock.FromArrival(alarmArrival); }

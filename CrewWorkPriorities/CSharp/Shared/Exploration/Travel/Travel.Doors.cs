@@ -11,7 +11,7 @@ namespace CrewWorkPriorities
     /// <summary>Doors on that way: opened (from inside, or from the water into a site), cut open or waited at.</summary>
     internal static partial class Travel
     {
-        private static readonly Dictionary<Character, double> chasing = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> chasing => Mine.chasing;
 
         private const float ShutRange = 300f;
         /// <summary>A door just pressed (by anyone of ours, any way round) isn't pressed again this soon: it is still moving.</summary>
@@ -23,9 +23,9 @@ namespace CrewWorkPriorities
         private const double DoorTry = 12.0;
         private const double DoorRest = 30.0;
 
-        private static readonly Dictionary<Door, double> pressedAt = new Dictionary<Door, double>();
-        private static readonly Dictionary<(Door, string), double> doorSaid = new Dictionary<(Door, string), double>();
-        private static readonly Dictionary<Door, double> doorSkip = new Dictionary<Door, double>();
+        private static Dictionary<Door, double> pressedAt => Mine.pressedAt;
+        private static Dictionary<(Door, string), double> doorSaid => Mine.doorSaid;
+        private static Dictionary<Door, double> doorSkip => Mine.doorSkip;
 
         /// <summary>The physics frame of a sub (or the water): where a ray against that sub's walls and doors has to run.</summary>
         private static Vector2 ToFrame(Vector2 world, Submarine sub) => ConvertUnits.ToSimUnits(sub == null ? world : world - sub.Position);
@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
 
         internal static string LeaderName(Character bot) => Escort.Of(bot)?.Charge?.Name ?? "隊長";
 
-        private static readonly Dictionary<Door, double> shutSaid = new Dictionary<Door, double>();
+        private static Dictionary<Door, double> shutSaid => Mine.shutSaid;
 
         /// <summary>
         /// What opens the door from the water: the door itself if its buttons are on it, else a button of its circuit that

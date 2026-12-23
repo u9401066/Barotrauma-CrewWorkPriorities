@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     /// A bot running out of air (no air to breathe and oxygen at or below 50%) uses oxygen medicine such as liquid
     /// oxygenite to buy time, at most every <see cref="HypoxiaInterval"/> seconds.
     /// </summary>
-    internal static class SelfAid
+    internal static partial class SelfAid
     {
         internal static Module Register() => new Module("自我照護") { Tick = Update };
 
@@ -21,8 +21,8 @@ namespace CrewWorkPriorities
         private const double HypoxiaInterval = 10.0;
         private const float HypoxiaThreshold = 50f;
 
-        private static readonly Dictionary<Character, double> nextUse = new Dictionary<Character, double>();
-        private static readonly Dictionary<Identifier, float> suitabilities = new Dictionary<Identifier, float>();
+        private static Dictionary<Character, double> nextUse => Mine.nextUse;
+        private static Dictionary<Identifier, float> suitabilities => Mine.suitabilities;
 
         public static void Update(AIObjectiveManager manager, Character character)
         {

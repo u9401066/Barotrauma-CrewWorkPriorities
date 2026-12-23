@@ -26,16 +26,9 @@ namespace CrewWorkPriorities
 
         private const double ReviewInterval = 10.0;
         private const int StreakNeeded = 2;
-        private static readonly Dictionary<Character, Locked> locks = new Dictionary<Character, Locked>();
-        private static readonly Dictionary<Character, double> nextReview = new Dictionary<Character, double>();
-        private static int switches;
-
-        private static void ResetLocks()
-        {
-            locks.Clear();
-            nextReview.Clear();
-            switches = 0;
-        }
+        private static Dictionary<Character, Locked> locks => Mine.locks;
+        private static Dictionary<Character, double> nextReview => Mine.nextReview;
+        private static ref int switches => ref Mine.switches;
 
         /// <summary>The bot's locked sidearm (null: none, or &lt;Sidearm lock="false"&gt;).</summary>
         internal static Item LockOf(Character bot) => bot != null && locks.TryGetValue(bot, out var l) ? l.Weapon : null;

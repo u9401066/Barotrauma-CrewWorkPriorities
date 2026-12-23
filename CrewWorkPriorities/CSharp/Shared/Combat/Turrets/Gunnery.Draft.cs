@@ -16,11 +16,11 @@ namespace CrewWorkPriorities
     internal static partial class Gunnery
     {
         /// <summary>This update's Gun offers by turret (for the requests and the minds' term).</summary>
-        private static readonly Dictionary<Item, WorkOffer> gunOffers = new Dictionary<Item, WorkOffer>();
+        private static Dictionary<Item, WorkOffer> gunOffers => Mine.gunOffers;
         /// <summary>Gun keys published and not resolved yet.</summary>
-        private static readonly HashSet<WorkKey> published = new HashSet<WorkKey>();
+        private static HashSet<WorkKey> published => Mine.published;
         /// <summary>A hand the board refused for a turret, until when it isn't asked for that turret again.</summary>
-        private static readonly Dictionary<(Character Bot, Item Gun), double> refused = new Dictionary<(Character, Item), double>();
+        private static Dictionary<(Character Bot, Item Gun), double> refused => Mine.refused;
         /// <summary>A gun offer lives this long without a republish (two updates).</summary>
         private const float OfferTtl = 4f;
         /// <summary>What the watch is worth while nothing is known out there (a lookout, below any real work).</summary>
@@ -118,7 +118,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The watch's offer is on the board (published and not resolved since).</summary>
-        private static bool watchOffered;
+        private static ref bool watchOffered => ref Mine.watchOffered;
 
         /// <summary>
         /// May be drafted with the Gun kind on: the planner's test (<see cref="Draftable"/>) and the roster's (a Life or Ship

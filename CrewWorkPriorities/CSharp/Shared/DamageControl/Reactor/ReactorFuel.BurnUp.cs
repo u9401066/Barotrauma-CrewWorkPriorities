@@ -27,16 +27,9 @@ namespace CrewWorkPriorities
         /// <summary>A leftover a burn-up failed with is passed over this long.</summary>
         private const double BurnRetry = 300.0;
 
-        private static readonly Dictionary<Item, double> burnTried = new Dictionary<Item, double>();
-        private static readonly Dictionary<Item, double> relievedAt = new Dictionary<Item, double>();
-        private static readonly Dictionary<Item, double> nextBurnUp = new Dictionary<Item, double>();
-
-        private static void ResetBurnUp()
-        {
-            burnTried.Clear();
-            relievedAt.Clear();
-            nextBurnUp.Clear();
-        }
+        private static Dictionary<Item, double> burnTried => Mine.burnTried;
+        private static Dictionary<Item, double> relievedAt => Mine.relievedAt;
+        private static Dictionary<Item, double> nextBurnUp => Mine.nextBurnUp;
 
         /// <summary>
         /// A leftover rod: with &lt;ReactorFuel leftovers&gt;, one a reactor may be fed from (loose at home or in one of our

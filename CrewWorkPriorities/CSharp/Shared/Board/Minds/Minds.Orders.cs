@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Minds
     {
-        private static int acks;
+        private static ref int acks => ref Mine.acks;
 
         /// <summary>Acknowledgements said through the minds this round (the smoke check counts them).</summary>
         internal static int Acks => acks;

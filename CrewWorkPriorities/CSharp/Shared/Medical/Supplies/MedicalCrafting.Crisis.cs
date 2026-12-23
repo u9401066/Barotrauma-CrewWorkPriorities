@@ -27,10 +27,10 @@ namespace CrewWorkPriorities
     internal static partial class MedicalCrafting
     {
         /// <summary>Crisis craft jobs granted this round (the round line's 做藥（危機中）k).</summary>
-        internal static int CrisisCrafts { get; private set; }
+        internal static int CrisisCrafts { get => Mine.CrisisCrafts; private set => Mine.CrisisCrafts = value; }
 
         /// <summary>Crisis craft leases granted against §3.7's rules this round (self-check 醫藥 (d): must stay 0).</summary>
-        internal static int CrisisWrong { get; private set; }
+        internal static int CrisisWrong { get => Mine.CrisisWrong; private set => Mine.CrisisWrong = value; }
 
         /// <summary>A crisis craft's rank: serious first aid's (Bands.SeriousCare at the default toppriority), held to no condition.</summary>
         private static float CrisisPriority => Config.TopPriority + 0.35f;
@@ -48,21 +48,22 @@ namespace CrewWorkPriorities
             public string Why;
         }
 
-        private static readonly Dictionary<Identifier, Look> looks = new Dictionary<Identifier, Look>();
-        private static readonly Dictionary<(FabricationRecipe, Character), (double Until, float Seconds)> craftTimes = new Dictionary<(FabricationRecipe, Character), (double, float)>();
+        private static Dictionary<Identifier, Look> looks => Mine.looks;
+        private static Dictionary<(FabricationRecipe, Character), (double Until, float Seconds)> craftTimes => Mine.craftTimes;
         /// <summary>Scratch: this second's Life blocks, and the grant's own re-read for the self-check.</summary>
-        private static readonly List<(Character Patient, Identifier Remedy)> blocks = new List<(Character, Identifier)>(), recheck = new List<(Character, Identifier)>();
+        private static readonly List<(Character Patient, Identifier Remedy)> recheck = new List<(Character, Identifier)>();
+        private static List<(Character Patient, Identifier Remedy)> blocks => Mine.blocks;
         /// <summary>A crisis batch started for a patient: its remedy, the patient and how long its take-out stays offered.</summary>
-        private static readonly Dictionary<Identifier, (Character Patient, double Until)> crisisBatches = new Dictionary<Identifier, (Character, double)>();
+        private static Dictionary<Identifier, (Character Patient, double Until)> crisisBatches => Mine.crisisBatches;
         /// <summary>Scratch: crisis batches to forget this second.</summary>
         private static readonly List<Identifier> batchesGone = new List<Identifier>();
         /// <summary>Scratch: patients that got their one job (or have their remedy under way) this second.</summary>
         private static readonly HashSet<Character> offered = new HashSet<Character>();
         /// <summary>The last reason logged per (patient, remedy) a crisis craft is not offered (said again only when it changes).</summary>
-        private static readonly Dictionary<(Character, Identifier), string> notOffered = new Dictionary<(Character, Identifier), string>();
-        private static List<Fabricator> crisisFabs;
-        private static List<Deconstructor> crisisDecons;
-        private static double machinesNext;
+        private static Dictionary<(Character, Identifier), string> notOffered => Mine.notOffered;
+        private static ref List<Fabricator> crisisFabs => ref Mine.crisisFabs;
+        private static ref List<Deconstructor> crisisDecons => ref Mine.crisisDecons;
+        private static ref double machinesNext => ref Mine.machinesNext;
 
         /// <summary>Once a second: one job per patient whose Life step waits for a remedy one batch makes (or that waits in a machine).</summary>
         private static void PublishCrisis(double now)
@@ -273,24 +274,6 @@ namespace CrewWorkPriorities
             if (craftTimes.Count > 256) { craftTimes.Clear(); }
             craftTimes[(recipe, bot)] = (now + LookKeep, seconds);
             return seconds;
-        }
-
-        /// <summary>Round start: the crisis side forgotten (the counters too).</summary>
-        private static void ResetCrisis()
-        {
-            looks.Clear();
-            craftTimes.Clear();
-            blocks.Clear();
-            recheck.Clear();
-            offered.Clear();
-            notOffered.Clear();
-            crisisBatches.Clear();
-            ResetSurgeryCraft();
-            batchesGone.Clear();
-            crisisFabs = null;
-            crisisDecons = null;
-            machinesNext = 0;
-            CrisisCrafts = CrisisWrong = 0;
         }
     }
 }

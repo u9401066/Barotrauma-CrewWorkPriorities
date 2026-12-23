@@ -18,12 +18,15 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Empties
     {
-        internal static Module Register() => new Module("空罐回收")
+        internal static Module Register()
         {
-            Tick = (m, c) => Update(),
-            Reset = Reset,
-            Sections = new[] { new SettingsSection("Empties", Settings.Load) }
-        };
+            HomeBacklog.Register("空罐", () => DueCount);
+            return new Module("空罐回收")
+            {
+                Tick = (m, c) => Update(),
+                Sections = new[] { new SettingsSection("Empties", Settings.Load) }
+            };
+        }
 
         private const double UpdateInterval = 1.0;
         /// <summary>The first round of the routine this long after the round starts or the sub docks.</summary>
@@ -31,30 +34,20 @@ namespace CrewWorkPriorities
         private const double StepInterval = 2.0;
         private const double SkipTime = 600.0;
 
-        private static double nextUpdate, nextRun, nextStep;
-        private static bool wasDocked;
-        private static readonly Dictionary<Item, double> skip = new Dictionary<Item, double>();
-        private static readonly Dictionary<Item, double> noted = new Dictionary<Item, double>();
-        private static int stowed, refilled, crossed, broughtBack, recycledItems, scrapped, binned, failures;
-
-        public static void Reset()
-        {
-            nextUpdate = nextStep = 0;
-            nextRun = GameClock.Now + FirstRun;
-            wasDocked = false;
-            skip.Clear();
-            noted.Clear();
-            stowed = refilled = crossed = broughtBack = recycledItems = scrapped = binned = failures = 0;
-            ResetTrips();
-            ResetJobs();
-            ResetPass();
-            ResetSurvey();
-            ResetBins();
-            ResetRecycle();
-            ResetBack();
-            ResetSafe();
-            refillerSeen.Clear();
-        }
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double nextRun => ref Mine.nextRun;
+        private static ref double nextStep => ref Mine.nextStep;
+        private static ref bool wasDocked => ref Mine.wasDocked;
+        private static Dictionary<Item, double> skip => Mine.skip;
+        private static Dictionary<Item, double> noted => Mine.noted;
+        private static ref int stowed => ref Mine.stowed;
+        private static ref int refilled => ref Mine.refilled;
+        private static ref int crossed => ref Mine.crossed;
+        private static ref int broughtBack => ref Mine.broughtBack;
+        private static ref int recycledItems => ref Mine.recycledItems;
+        private static ref int scrapped => ref Mine.scrapped;
+        private static ref int binned => ref Mine.binned;
+        private static ref int failures => ref Mine.failures;
 
         /// <summary>
         /// Takes over a spent or empty item the bot holds (refill, recycle, scrap, the bin, else its own cabinet) with a trip

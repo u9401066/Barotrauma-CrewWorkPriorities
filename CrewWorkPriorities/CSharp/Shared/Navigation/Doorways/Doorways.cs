@@ -44,7 +44,6 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("門口禮讓與巡艙口")
         {
             Tick = (m, c) => Update(),
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Doorways", Settings.Load) },
             Patches = p =>
             {
@@ -76,21 +75,26 @@ namespace CrewWorkPriorities
         private const int NodesAhead = 3;
 
         /// <summary>Who opened it when, and on which side of it they were.</summary>
-        private static readonly Dictionary<Door, (Character By, int Side, double At)> opened = new Dictionary<Door, (Character, int, double)>();
-        private static readonly Dictionary<Door, double> waitSince = new Dictionary<Door, double>();
-        private static readonly Dictionary<Item, Door> buttonDoors = new Dictionary<Item, Door>();
-        private static readonly Dictionary<Door, double> notes = new Dictionary<Door, double>();
-        private static int held, wrongButton, seaDoor, tooFar, redirected, wedged;
-        private static readonly Dictionary<Door, List<Item>> doorButtons = new Dictionary<Door, List<Item>>();
+        private static Dictionary<Door, (Character By, int Side, double At)> opened => Mine.opened;
+        private static Dictionary<Door, double> waitSince => Mine.waitSince;
+        private static Dictionary<Item, Door> buttonDoors => Mine.buttonDoors;
+        private static Dictionary<Door, double> notes => Mine.notes;
+        private static ref int held => ref Mine.held;
+        private static ref int wrongButton => ref Mine.wrongButton;
+        private static ref int seaDoor => ref Mine.seaDoor;
+        private static ref int tooFar => ref Mine.tooFar;
+        private static ref int redirected => ref Mine.redirected;
+        private static ref int wedged => ref Mine.wedged;
+        private static Dictionary<Door, List<Item>> doorButtons => Mine.doorButtons;
         /// <summary>Farther than this from the door, its button may well be out of reach yet.</summary>
         private const float NotThereYet = 130f;
         /// <summary>A button farther than this from a door it's wired to (a bridge panel) doesn't count as that door's.</summary>
         private const float ButtonRange = 500f;
 
         /// <summary>Every opening or closing of a door of our subs this round (for the tests).</summary>
-        internal static int Changes { get; private set; }
+        internal static int Changes { get => Mine.Changes; private set => Mine.Changes = value; }
         /// <summary>Tests: every change goes to the console.</summary>
-        internal static bool Trace;
+        internal static ref bool Trace => ref Mine.Trace;
 
         // ---------- patrol ----------
 
@@ -113,39 +117,12 @@ namespace CrewWorkPriorities
             public bool Lapsed;
         }
 
-        private static readonly Dictionary<Door, double> unusedSince = new Dictionary<Door, double>();
-        private static readonly Dictionary<Door, Job> jobs = new Dictionary<Door, Job>();
-        private static readonly Dictionary<Door, double> cooldown = new Dictionary<Door, double>();
-        private static double nextUpdate;
-        private static int closed, failed;
-
-        public static void Reset()
-        {
-            opened.Clear();
-            openable.Clear();
-            Trace = false;
-            waitSince.Clear();
-            buttonDoors.Clear();
-            doorButtons.Clear();
-            buttonHulls.Clear();
-            // 2.22.8 (K2): the gate's presses and the door sources start again each round.
-            DoorGate.Reset();
-            DoorTouch.Reset();
-            notes.Clear();
-            unusedSince.Clear();
-            jobs.Clear();
-            cooldown.Clear();
-            sides.Clear();
-            passed.Clear();
-            behind.Clear();
-            nextLook.Clear();
-            narrow.Clear();
-            caught.Clear();
-            sensorWait.Clear();
-            nextUpdate = closeNowUntil = nextNarrow = 0;
-            closedBehind = wedged = 0;
-            held = wrongButton = seaDoor = tooFar = redirected = closed = failed = Changes = CrewOpenedClosed = 0;
-        }
+        private static Dictionary<Door, double> unusedSince => Mine.unusedSince;
+        private static Dictionary<Door, Job> jobs => Mine.jobs;
+        private static Dictionary<Door, double> cooldown => Mine.cooldown;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref int closed => ref Mine.closed;
+        private static ref int failed => ref Mine.failed;
 
         /// <summary>The door itself, or the one this button works (the nearest if it works several).</summary>
         private static Door DoorOf(Item item)

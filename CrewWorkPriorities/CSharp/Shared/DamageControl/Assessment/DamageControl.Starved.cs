@@ -79,11 +79,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The important loads starved now or within <see cref="StarvedForget"/> seconds.</summary>
-        private static readonly Dictionary<Item, StarvedLoad> starvedLoads = new Dictionary<Item, StarvedLoad>();
+        private static Dictionary<Item, StarvedLoad> starvedLoads => Mine.starvedLoads;
         /// <summary>Every important load the last tick looked at, and whether it was starved then (the live check compares).</summary>
-        private static readonly Dictionary<Item, bool> starvedSeen = new Dictionary<Item, bool>();
+        private static Dictionary<Item, bool> starvedSeen => Mine.starvedSeen;
         /// <summary>The round's said causes per load (the latest one each), for the round line.</summary>
-        private static readonly Dictionary<Item, StarvedCause> starvedRound = new Dictionary<Item, StarvedCause>();
+        private static Dictionary<Item, StarvedCause> starvedRound => Mine.starvedRound;
         /// <summary>Loads gone from the starved set this tick (reused list).</summary>
         private static readonly List<Item> starvedGone = new List<Item>();
         /// <summary>The grids <see cref="SupplyHasSource"/> has reached (reused).</summary>
@@ -91,23 +91,12 @@ namespace CrewWorkPriorities
         /// <summary>The grids still to look at (reused).</summary>
         private static readonly Queue<GridInfo> supplyQueue = new Queue<GridInfo>();
         /// <summary>When the last tick ran (NaN: not since the switch went on or the round began).</summary>
-        private static double starvedTickAt = double.NaN;
-        /// <summary>The round the counts belong to (WorldState.RoundStart when they were started).</summary>
-        private static double starvedRoundOf = double.NaN;
+        private static ref double starvedTickAt => ref Mine.starvedTickAt;
 
         /// <summary>Once a second from Refresh, after ScanPower: classifies the starved important loads and says each new cause.</summary>
         internal static void StarvedTick()
         {
             if (!Config.IsAuthority) { return; }
-            if (starvedRoundOf != WorldState.RoundStart)
-            {
-                // A new round (WorldState's reset set a new start; DamageControl.Reset is the integrator's): start over.
-                starvedRoundOf = WorldState.RoundStart;
-                starvedLoads.Clear();
-                starvedRound.Clear();
-                starvedWalks.Clear();
-                starvedTickAt = double.NaN;
-            }
             starvedSeen.Clear();
             if (!Fixes.StarvedWhy.On)
             {
@@ -213,7 +202,7 @@ namespace CrewWorkPriorities
         /// <summary>The round's line ("缺電：k 台（沒電源 a、電源停 b、過載 c、斷線 d、繼電器 e、不明 f）"); null when none or switched off.</summary>
         internal static string StarvedRoundLine()
         {
-            if (!Fixes.StarvedWhy.On || starvedRound.Count == 0 || starvedRoundOf != WorldState.RoundStart) { return null; }
+            if (!Fixes.StarvedWhy.On || starvedRound.Count == 0) { return null; }
             var counts = new int[(int)StarvedCause.SwitchedOff + 1];
             foreach (var cause in starvedRound.Values) { counts[(int)cause]++; }
             return $"[CWP 回合] 缺電：{starvedRound.Count} 台（沒電源 {counts[(int)StarvedCause.NoSource]}、電源停 {counts[(int)StarvedCause.SourceDown]}、" +

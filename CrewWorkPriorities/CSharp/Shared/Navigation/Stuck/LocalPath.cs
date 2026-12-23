@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     /// on a small grid with rays as wide as the bot: out of the opening first, then on to the node. While there is such a
     /// way the bot swims it (<see cref="Steer"/>, from the go-to prefix) and vanilla's own steering waits.
     /// </summary>
-    internal static class LocalPath
+    internal static partial class LocalPath
     {
         /// <summary>Half the width kept free, and the distance between two grid points (metres).</summary>
         private const float Half = 0.28f;
@@ -38,12 +38,13 @@ namespace CrewWorkPriorities
             public double Until;
         }
 
-        private static readonly Dictionary<Character, Way> ways = new Dictionary<Character, Way>();
-        private static int found, missing;
+        private static Dictionary<Character, Way> ways => Mine.ways;
+        private static ref int found => ref Mine.found;
+        private static ref int missing => ref Mine.missing;
 
         private const float PocketCell = 150f;
         private const float PocketRange = 1500f;
-        private static readonly Dictionary<Gap, bool> leadsOut = new Dictionary<Gap, bool>();
+        private static Dictionary<Gap, bool> leadsOut => Mine.leadsOut;
 
         /// <summary>
         /// From just outside an opening of a wreck or ruin the sea can be reached, 15 m off: not a pocket between the hull
@@ -78,13 +79,6 @@ namespace CrewWorkPriorities
             }
             leadsOut[gap] = result;
             return result;
-        }
-
-        public static void Reset()
-        {
-            leadsOut.Clear();
-            ways.Clear();
-            found = missing = 0;
         }
 
         public static string Summary() => $"近距離找路：找到 {found} 次、沒有路 {missing} 次";

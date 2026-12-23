@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
         /// dry room is left while water still comes in), the breaches far outnumber the bots that can weld, or the base
         /// runs out of air with no power for the oxygen generators. Held for 30 s after the last trigger.
         /// </summary>
-        internal static double TestCrisisUntil;
+        internal static ref double TestCrisisUntil => ref Mine.TestCrisisUntil;
 
         private static void UpdateCrisis(List<Hull> hulls, bool dryBase, double now)
         {

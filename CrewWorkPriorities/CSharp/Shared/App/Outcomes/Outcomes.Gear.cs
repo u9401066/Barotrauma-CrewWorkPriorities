@@ -23,22 +23,13 @@ namespace CrewWorkPriorities
         private const double GearRewornWindow = 1800.0;
 
         /// <summary>The armour each bot took off at a change back, and when (M-B9).</summary>
-        private static readonly Dictionary<Item, (Character Bot, double At)> gearOff = new Dictionary<Item, (Character, double)>();
+        private static Dictionary<Item, (Character Bot, double At)> gearOff => Mine.gearOff;
         /// <summary>Since when a record has looked wrong (a grace of 2 s for the feature's own 1 Hz recheck).</summary>
-        private static readonly Dictionary<(Character, InvSlotType, string), double> gearSince = new Dictionary<(Character, InvSlotType, string), double>();
-        /// <summary>The combat loadout's round these memories are of.</summary>
-        private static int gearRound = -1;
+        private static Dictionary<(Character, InvSlotType, string), double> gearSince => Mine.gearSince;
 
         /// <summary>The monitors' second: the events first, then the records and the world.</summary>
         private static void WatchGear(double now)
         {
-            if (gearRound != CombatGear.Round)
-            {
-                gearRound = CombatGear.Round;
-                gearOff.Clear();
-                gearSince.Clear();
-                gearBlind = default;
-            }
             var events = CombatGear.TakeEvents();
             GearEvents(events, now);
             var records = CombatGear.Records.ToList();
@@ -53,7 +44,7 @@ namespace CrewWorkPriorities
         /// <summary>A hostile craft this close (px) whose crew nobody tracks has slipped past T2 (scenario gaps, row 23).</summary>
         private const float GearBlindRange = 3000f;
         /// <summary>The craft T2 can't see and since when (scenario gaps).</summary>
-        private static (Submarine Sub, double Since, bool Noted) gearBlind;
+        private static ref (Submarine Sub, double Since, bool Noted) gearBlind => ref Mine.gearBlind;
 
         /// <summary>
         /// Scenario gaps (row 23, T2's premise): a craft within 30 m of our hull (or docked) with hostile humans aboard, none of

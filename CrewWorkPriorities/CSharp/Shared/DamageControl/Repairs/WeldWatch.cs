@@ -21,9 +21,9 @@ namespace CrewWorkPriorities
     /// longer reach without getting smaller, isn't counted per bot any more but judged there for the whole crew at once
     /// (2.20.0 held it after two finds, for three minutes: in play the bots came back to the same three holes 34 times).
     /// </summary>
-    internal static class WeldWatch
+    internal static partial class WeldWatch
     {
-        internal static Module Register() => new Module("焊補進度") { Tick = Update, Reset = Reset };
+        internal static Module Register() => new Module("焊補進度") { Tick = Update };
 
         /// <summary>Seconds within twice the reach without the gap getting smaller.</summary>
         internal const double Stall = 15.0;
@@ -34,18 +34,11 @@ namespace CrewWorkPriorities
             public float Best;
         }
 
-        private static readonly Dictionary<Character, State> states = new Dictionary<Character, State>();
-        private static readonly Dictionary<Gap, int> byGap = new Dictionary<Gap, int>();
+        private static Dictionary<Character, State> states => Mine.states;
+        private static Dictionary<Gap, int> byGap => Mine.byGap;
 
         /// <summary>Welds put down for no progress this round (for cwp_status and the test harness).</summary>
-        internal static int Stalls { get; private set; }
-
-        public static void Reset()
-        {
-            states.Clear();
-            byGap.Clear();
-            Stalls = 0;
-        }
+        internal static int Stalls { get => Mine.Stalls; private set => Mine.Stalls = value; }
 
         /// <summary>For the test harness: how often a weld on this gap was put down.</summary>
         internal static int StallsAt(Gap gap) => gap != null && byGap.TryGetValue(gap, out int n) ? n : 0;

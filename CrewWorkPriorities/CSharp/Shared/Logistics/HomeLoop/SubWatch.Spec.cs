@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
         private const float Prefer = 10f;
 
         /// <summary>The live Keep lease this side granted (null: none).</summary>
-        private static BoardLease current;
+        private static ref BoardLease current => ref Mine.current;
 
         /// <summary>
         /// The Keep kind's spec (registered in BoardKinds.Connect; board-solved, a tether; 2.22.9: &lt;HomeFixes watch&gt; retired,

@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class DamageControl
     {
-        internal static Module Register() => new Module("損管") { Reset = Reset, Sections = new[] { new SettingsSection("Crisis", Settings.Load) } };
+        internal static Module Register() => new Module("損管") { Sections = new[] { new SettingsSection("Crisis", Settings.Load) } };
 
         public enum ReactorNeed { None, NoPower, Overheat }
 
@@ -59,14 +59,14 @@ namespace CrewWorkPriorities
         /// <summary>Vanilla bots at or below this degree of success never load a fuel rod (ReactorBase refuelLimit).</summary>
         internal const float RefuelSkill = 0.3f;
 
-        private static double lastTrigger = double.NegativeInfinity;
-        private static double lastFlood = double.NegativeInfinity;
-        private static readonly Dictionary<Hull, int> rings = new Dictionary<Hull, int>();
-        private static readonly HashSet<Item> emergency = new HashSet<Item>();
-        private static readonly Dictionary<Item, ReactorNeed> reactorNeeds = new Dictionary<Item, ReactorNeed>();
-        private static readonly Dictionary<Item, Character> reactorHands = new Dictionary<Item, Character>();
+        private static ref double lastTrigger => ref Mine.lastTrigger;
+        private static ref double lastFlood => ref Mine.lastFlood;
+        private static Dictionary<Hull, int> rings => Mine.rings;
+        private static HashSet<Item> emergency => Mine.emergency;
+        private static Dictionary<Item, ReactorNeed> reactorNeeds => Mine.reactorNeeds;
+        private static Dictionary<Item, Character> reactorHands => Mine.reactorHands;
         private static readonly Dictionary<ItemPrefab, bool> waterDecay = new Dictionary<ItemPrefab, bool>();
-        private static bool fuelAboard;
+        private static ref bool fuelAboard => ref Mine.fuelAboard;
 
         private enum Part { Other, Reactor, Link, Pump, Oxygen }
 
@@ -78,107 +78,68 @@ namespace CrewWorkPriorities
             /// <summary>Fixed battery/supercapacitor (a battery cell in a toolbox doesn't power the sub).</summary>
             public bool Battery;
         }
-        private static readonly Dictionary<ItemPrefab, DeviceInfo> devices = new Dictionary<ItemPrefab, DeviceInfo>();
+        private static Dictionary<ItemPrefab, DeviceInfo> devices => Mine.devices;
 
         // Power grid of the crew sub, collected by ScanPower for the supply-path analysis.
-        private static readonly List<Item> batteries = new List<Item>();
-        private static readonly List<Item> loads = new List<Item>();
-        private static readonly List<Item> bridges = new List<Item>();
-        private static readonly List<Item> brokenLinks = new List<Item>();
-        private static readonly HashSet<Item> supplyPath = new HashSet<Item>();
-        private static readonly Dictionary<object, object> gridParent = new Dictionary<object, object>();
-        private static int pathSignature;
-        private static double nextPathScan;
+        private static List<Item> batteries => Mine.batteries;
+        private static List<Item> loads => Mine.loads;
+        private static List<Item> bridges => Mine.bridges;
+        private static List<Item> brokenLinks => Mine.brokenLinks;
+        private static HashSet<Item> supplyPath => Mine.supplyPath;
+        private static Dictionary<object, object> gridParent => Mine.gridParent;
+        private static ref int pathSignature => ref Mine.pathSignature;
+        private static ref double nextPathScan => ref Mine.nextPathScan;
 
         // Triage: critical devices that are out, which bot is on its way to each, and what it left half done for them.
-        private static readonly List<Item> outages = new List<Item>();
-        private static readonly Dictionary<Item, (Character Bot, double Time)> claims = new Dictionary<Item, (Character, double)>();
-        private static readonly Dictionary<(Character Bot, Item Item), double> deferred = new Dictionary<(Character, Item), double>();
+        private static List<Item> outages => Mine.outages;
+        private static Dictionary<Item, (Character Bot, double Time)> claims => Mine.claims;
+        private static Dictionary<(Character Bot, Item Item), double> deferred => Mine.deferred;
 
-        public static bool Active { get; private set; }
+        public static bool Active { get => Mine.Active; private set => Mine.Active = value; }
         /// <summary>
         /// Damage control has ended while a known breach still lets water into a dry room: sealing stays ahead of routine
         /// repairs until it is sealed, for at most <see cref="TailLimit"/> seconds (<see cref="Dispatch.TailRank(AIObjective, float)"/>;
         /// live run 128, breachorder fire: the last breach stayed open for 100 s below a 53 junction box repair).
         /// </summary>
-        public static bool SealTail { get; private set; }
-        private static double tailSince = double.NaN;
+        public static bool SealTail { get => Mine.SealTail; private set => Mine.SealTail = value; }
+        private static ref double tailSince => ref Mine.tailSince;
         private const double TailLimit = 300.0;
         /// <summary>The breaches the crew knows of, as of the last refresh.</summary>
-        internal static IReadOnlyList<Gap> KnownBreaches { get; private set; } = new List<Gap>();
+        internal static IReadOnlyList<Gap> KnownBreaches { get => Mine.KnownBreaches; private set => Mine.KnownBreaches = value; }
         /// <summary>For the test harness: seconds until damage control ends if nothing starts it again (0: not running).</summary>
         internal static double ActiveLeft => Active ? Math.Max(0, HoldTime - (GameClock.Now - lastTrigger)) : 0;
-        public static bool ReactorBroken { get; private set; }
-        public static int Breaches { get; private set; }
-        public static int FloodedRooms { get; private set; }
-        public static int StaleRooms { get; private set; }
-        public static bool ReactorOnline { get; private set; }
-        private static bool hasReactor;
+        public static bool ReactorBroken { get => Mine.ReactorBroken; private set => Mine.ReactorBroken = value; }
+        public static int Breaches { get => Mine.Breaches; private set => Mine.Breaches = value; }
+        public static int FloodedRooms { get => Mine.FloodedRooms; private set => Mine.FloodedRooms = value; }
+        public static int StaleRooms { get => Mine.StaleRooms; private set => Mine.StaleRooms = value; }
+        public static bool ReactorOnline { get => Mine.ReactorOnline; private set => Mine.ReactorOnline = value; }
+        private static ref bool hasReactor => ref Mine.hasReactor;
         /// <summary>Charge of the working fixed batteries / supercapacitors, 0-1 (-1 = none).</summary>
-        public static float Battery { get; private set; } = -1f;
+        public static float Battery { get => Mine.Battery; private set => Mine.Battery = value; }
         /// <summary>No reactor power and too little battery left: restarting the reactor comes first.</summary>
         public static bool ReactorUrgent => hasReactor && !ReactorOnline && Battery < BatteryReserve;
         /// <summary>Pumps and oxygen generators can run (reactor power or some battery charge left).</summary>
         public static bool HasPower => ReactorOnline || Battery > MinPowerCharge;
         /// <summary>No open hull breach lets water into the base.</summary>
-        public static bool BaseSealed { get; private set; } = true;
+        public static bool BaseSealed { get => Mine.BaseSealed; private set => Mine.BaseSealed = value; }
         /// <summary>
         /// Water is getting in: a breach with water pooling behind it, or (damage control) several rooms flooded or no
         /// dry room left. Everyone gets into a diving suit and keeps it on; with a suit a flooded room is safe to work
         /// in instead of a place to flee. Waiting for rooms to fill first left the lockers under water and the bots
         /// without a suit when the pressure turned lethal.
         /// </summary>
-        public static bool Flooding { get; private set; }
+        public static bool Flooding { get => Mine.Flooding; private set => Mine.Flooding = value; }
         /// <summary>Everyone into a diving suit: water coming in, or a boss closing in (suited before it rams the hull, not mid-fight).</summary>
         public static bool SuitUp => Flooding || Gunnery.BossActive;
         /// <summary>Why everyone is suiting up, for the logs and lines.</summary>
         public static string SuitReason => Flooding ? "船艙進水" : "大型怪物接近";
         /// <summary>0 = peace, 1 = damage control, 2 = crisis (precious tools and foam grenades allowed).</summary>
-        public static int Level { get; private set; }
-        public static string CrisisReason { get; private set; } = "";
-        public static double CrisisEnded { get; private set; } = double.NegativeInfinity;
-        private static double lastCrisis = double.NegativeInfinity;
+        public static int Level { get => Mine.Level; private set => Mine.Level = value; }
+        public static string CrisisReason { get => Mine.CrisisReason; private set => Mine.CrisisReason = value; }
+        public static double CrisisEnded { get => Mine.CrisisEnded; private set => Mine.CrisisEnded = value; }
+        private static ref double lastCrisis => ref Mine.lastCrisis;
         /// <summary>Water volume, time and smoothed net inflow (volume/s) per room, while damage control is on.</summary>
-        private static readonly Dictionary<Hull, (float Water, double Time, float Rate)> inflow = new Dictionary<Hull, (float, double, float)>();
-
-        public static void Reset()
-        {
-            lastTrigger = double.NegativeInfinity;
-            lastFlood = double.NegativeInfinity;
-            lastCrisis = double.NegativeInfinity;
-            CrisisEnded = double.NegativeInfinity;
-            TestCrisisUntil = 0.0;
-            Level = 0;
-            CrisisReason = "";
-            inflow.Clear();
-            Active = false;
-            SealTail = false;
-            tailSince = double.NaN;
-            KnownBreaches = new List<Gap>();
-            Flooding = false;
-            BaseSealed = true;
-            DoorControl.Reset();
-            rings.Clear();
-            emergency.Clear();
-            ShipFacts.Reactors.Clear();
-            reactorNeeds.Clear();
-            reactorHands.Clear();
-            handSince.Clear();
-            devices.Clear();
-            batteries.Clear();
-            loads.Clear();
-            bridges.Clear();
-            brokenLinks.Clear();
-            supplyPath.Clear();
-            gridParent.Clear();
-            pathSignature = 0;
-            nextPathScan = 0.0;
-            outages.Clear();
-            claims.Clear();
-            deferred.Clear();
-            ResetClocks();
-            ResetStation();
-        }
+        private static Dictionary<Hull, (float Water, double Time, float Rate)> inflow => Mine.inflow;
 
         public static void Refresh()
         {

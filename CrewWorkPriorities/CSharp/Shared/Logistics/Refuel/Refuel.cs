@@ -25,13 +25,16 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Refuel
     {
-        internal static Module Register() => new Module("機器換燃料")
+        internal static Module Register()
         {
-            Tick = (m, c) => Update(),
-            Reset = Reset,
-            // <HomePort> after <Refuel> (and after <Home>, an earlier module): the old values only fill in what the new don't set.
-            Sections = new[] { new SettingsSection("Refuel", Settings.Load), new SettingsSection("HomePort", LegacySettings.Load) }
-        };
+            HomeBacklog.Register("離家補滿", () => TopUpLeft);
+            return new Module("機器換燃料")
+            {
+                Tick = (m, c) => Update(),
+                // <HomePort> after <Refuel> (and after <Home>, an earlier module): the old values only fill in what the new don't set.
+                Sections = new[] { new SettingsSection("Refuel", Settings.Load), new SettingsSection("HomePort", LegacySettings.Load) }
+            };
+        }
 
         private const double UpdateInterval = 1.0;
         /// <summary>
@@ -45,41 +48,20 @@ namespace CrewWorkPriorities
         /// <summary>Just below the reactor's refuel: a swap that keeps people breathing outranks every chore and most work, never an order.</summary>
         internal static float CriticalPriority => ReactorFuel.Priority - 0.05f;
 
-        private static readonly List<Machine> machines = new List<Machine>();
+        private static List<Machine> machines => Mine.machines;
         /// <summary>Subs whose machines were listed once already: a machine found there later was attached during the visit (logged).</summary>
-        private static readonly HashSet<Submarine> scanned = new HashSet<Submarine>();
+        private static HashSet<Submarine> scanned => Mine.scanned;
         /// <summary>Every machine listed this round, so one listed again after the station left and came back isn't "new".</summary>
-        private static readonly HashSet<Item> known = new HashSet<Item>();
+        private static HashSet<Item> known => Mine.known;
         /// <summary>Per sub of home: someone breathes there, and a room with people (or next to them) is below &lt;Refuel critical&gt;.</summary>
-        private static readonly Dictionary<Submarine, (bool People, bool Failing)> air = new Dictionary<Submarine, (bool, bool)>();
-        private static double nextUpdate, nextFind;
+        private static Dictionary<Submarine, (bool People, bool Failing)> air => Mine.air;
+        private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static ref double nextFind => ref Mine.nextFind;
         /// <summary>Since when the station counts for life support; NaN while it doesn't. The arrival report and "not burning" count from it.</summary>
-        private static double stationSince = double.NaN;
-        private static bool arrivalSaid;
-        private static int swapped, failedSwaps;
-
-        public static void Reset()
-        {
-            machines.Clear();
-            scanned.Clear();
-            known.Clear();
-            air.Clear();
-            badSpares.Clear();
-            ResetPower();
-            spares.Clear();
-            fitCache.Clear();
-            fitsSome.Clear();
-            fitsSomeOf.Clear();
-            ResetAirWarn();
-            nextUpdate = nextFind = 0;
-            stationSince = double.NaN;
-            sparesAt = double.NegativeInfinity;
-            arrivalSaid = false;
-            swapped = failedSwaps = toppedUp = 0;
-            leaving = recallSaid = false;
-            HomeScope.SubRefuelOpen = false;
-            ResetHome();
-        }
+        private static ref double stationSince => ref Mine.stationSince;
+        private static ref bool arrivalSaid => ref Mine.arrivalSaid;
+        private static ref int swapped => ref Mine.swapped;
+        private static ref int failedSwaps => ref Mine.failedSwaps;
 
         public static void Update()
         {

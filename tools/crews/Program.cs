@@ -18,7 +18,7 @@ namespace CwpCrews
             {
                 case "check": return Check.Run(args[1..]);
                 case "fields": return Table(args[1..]);
-                case "resets": return Resets.Run(args[1..]);
+                case "rounds": return RoundTable.Run(args[1..]);
                 case "convert": return Convert.Run(args[1..]);
                 case "restore": return Restore.Run(args[1..]);
                 case "waits": return Waits.Run(args[1..]);
@@ -27,7 +27,7 @@ namespace CwpCrews
                 case "cost": return Cost.Run(args[1..]);
                 case "lookups": return Lookups.Run(args[1..]);
                 default:
-                    Console.WriteLine("commands: check, fields, resets, convert, restore, waits, start, dirty, cost, lookups (run through inspect.ps1 crews)");
+                    Console.WriteLine("commands: check, fields, rounds, convert, restore, waits, start, dirty, cost, lookups (run through inspect.ps1 crews)");
                     return 2;
             }
         }

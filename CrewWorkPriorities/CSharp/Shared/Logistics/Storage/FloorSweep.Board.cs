@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The jobs made so far by item id.</summary>
-        private static readonly BoardJobs.JobCache<Sweep> sweeps = new BoardJobs.JobCache<Sweep>();
+        private static BoardJobs.JobCache<Sweep> sweeps => Mine.sweeps;
 
         /// <summary>
         /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt; and &lt;FloorSweep enabled&gt;): the due items as board
@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>What some bot is putting away now (<see cref="FillCarried"/>; reused).</summary>
-        private static readonly HashSet<Item> carriedNow = new HashSet<Item>();
+        private static HashSet<Item> carriedNow => Mine.carriedNow;
 
         /// <summary>
         /// What some bot is putting away now: a move or tidying trip on its list, and the attempt it is on. Not what vanilla's

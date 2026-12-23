@@ -17,22 +17,11 @@ namespace CrewWorkPriorities
     internal static partial class Patients
     {
         /// <summary>The live Treat tasks by patient id: the patient and the offer last published.</summary>
-        private static readonly Dictionary<int, (Character Patient, WorkOffer Offer)> careOffers = new Dictionary<int, (Character, WorkOffer)>();
+        private static Dictionary<int, (Character Patient, WorkOffer Offer)> careOffers => Mine.careOffers;
         private static readonly List<int> careGone = new List<int>();
 
         /// <summary>Per urgent patient: since when a free crewmate stood in the same room (NaN: none), when someone last treated them (NaN: nobody yet), who, and when first seen urgent.</summary>
-        private static readonly Dictionary<Character, (double FreeSince, double TreatedAt, string Free, double FirstSeen)> nearWatch = new Dictionary<Character, (double, double, string, double)>();
-
-        /// <summary>Forgets the board's medical state (round start, from Resuscitation.Reset).</summary>
-        internal static void ResetBoard()
-        {
-            careOffers.Clear();
-            careGone.Clear();
-            nearWatch.Clear();
-            orderWatch.Clear();
-            ResetTreat();
-            ResetDuplicates();
-        }
+        private static Dictionary<Character, (double FreeSince, double TreatedAt, string Free, double FirstSeen)> nearWatch => Mine.nearWatch;
 
         /// <summary>
         /// Hurt enough for first aid (the dispatch's rule, TaskSpawner.Targets, and the Treat publisher's): down, below the
@@ -185,7 +174,7 @@ namespace CrewWorkPriorities
         internal static int Watched => nearWatch.Count;
 
         /// <summary>Per patient being treated: since when the caregiver order's pick isn't among the bots treating them, and the words.</summary>
-        private static readonly Dictionary<Character, (double Since, string Text)> orderWatch = new Dictionary<Character, (double, string)>();
+        private static Dictionary<Character, (double Since, string Text)> orderWatch => Mine.orderWatch;
 
         /// <summary>
         /// For the smoke check, with caregivers="profile" and minds at strength 0: once a second, for every patient a managed

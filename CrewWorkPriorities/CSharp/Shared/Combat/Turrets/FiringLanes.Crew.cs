@@ -18,14 +18,8 @@ namespace CrewWorkPriorities
         /// <summary>A bot in a lane plans its way again at most this often (s).</summary>
         private const double Replan = 3.0;
 
-        private static readonly Dictionary<Character, double> replanned = new Dictionary<Character, double>();
-        private static readonly Dictionary<Character, double> laneNoted = new Dictionary<Character, double>();
-
-        private static void ResetCrew()
-        {
-            replanned.Clear();
-            laneNoted.Clear();
-        }
+        private static Dictionary<Character, double> replanned => Mine.replanned;
+        private static Dictionary<Character, double> laneNoted => Mine.laneNoted;
 
         /// <summary>Per bot from the heartbeat: out in the water in a lane → say it to the player, plan again, come in.</summary>
         private static void Tick(AIObjectiveManager manager, Character bot)

@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
     /// 消耗紀錄 (2.22.7 §3.5, &lt;StockFixes persist&gt;): units used per hour at sea per stock, smoothed per trip (APPROX A-7.1),
     /// read at the round start and written with the campaign's save after its end; missing or unreadable means the default rates.
     /// </summary>
-    internal static class ConsumptionFile
+    internal static partial class ConsumptionFile
     {
         /// <summary>The file is read and written: &lt;StockFixes persist&gt; (off in a cwp_board legacy round, D-7.12).</summary>
         internal static bool On => Fixes.StockPersist.On;
@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
         internal static bool Active => loaded && On;
 
         /// <summary>This round's Load ran with persist on, as the host, and found the campaign's folder (r5b-2's latch).</summary>
-        private static bool loaded;
+        private static ref bool loaded => ref Mine.loaded;
 
         /// <summary>The smoothing of a rate per trip (A-7.1).</summary>
         private const float Alpha = 0.3f;
@@ -62,20 +62,20 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The histories by stock (only the sub's own stocks, scope 0: no allocation when the count asks a rate).</summary>
-        private static readonly Dictionary<StockId, Entry> entries = new Dictionary<StockId, Entry>();
+        private static Dictionary<StockId, Entry> entries => Mine.entries;
         /// <summary>The last trips' hours (trips.jsonl), oldest first.</summary>
-        private static readonly List<double> trips = new List<double>();
+        private static List<double> trips => Mine.trips;
         /// <summary>The load and save's perf slot (§11: at most 20 ms, at the round start and end only).</summary>
         private static readonly Perf.Slot perf = Perf.Own("消耗紀錄");
 
         /// <summary>The last load and save went well (or there was nothing to read): the RESULT field persist_ok.</summary>
-        internal static bool Ok { get; private set; } = true;
+        internal static bool Ok { get => Mine.Ok; private set => Mine.Ok = value; }
 
         /// <summary>
         /// 2.22.7 review (ledger-6): consumption.xml was there but could not be read this round: the round end does not write it
         /// (it would replace the campaign's whole history with this round's), it waits for a round that reads it.
         /// </summary>
-        private static bool loadFailed;
+        private static ref bool loadFailed => ref Mine.loadFailed;
 
         /// <summary>
         /// The campaign's folder (null: no campaign, or no save path): campaigns/&lt;save name&gt;_&lt;seed hash&gt; under

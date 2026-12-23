@@ -1,6 +1,6 @@
 // contract 2.22.5 C0 (SPEC-2.22.5 §3.3 R3, §4.3); K2 bodies. The log of the doors the crew shut (written when DoorControl
 // finds a flood or fire job's door closed, and by MarkShut for PressureDoors' board closes; BattleDoors keeps its own 20 s
-// reopen and does not log), cleared when the door is seen open or the round resets, and only kept while <IncidentFixes
+// reopen and does not log), cleared when the door is seen open or a round starts, and only kept while <IncidentFixes
 // recovery> and <IncidentFixes recoverydoors> are both on. A new part so DoorControl.Fire.cs (392 lines) is not touched.
 // Ref R53: Door.cs (lastUser :67 set by ToggleState :391 and the "toggle" input :868 only, never by "set_state"; IsJammed
 // :30, IsStuck :46, IsBroken :79, IsOpen :175, IsClosed :200) @ v1.15.40.0. Ref R54: Hull.cs (WaterPercentage :378,
@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
         private const double PlayerNearWindow = PlayerTouch.Window;
 
         /// <summary>The crew's shuts by door.</summary>
-        private static readonly Dictionary<Door, ShutRecord> shutLog = new Dictionary<Door, ShutRecord>();
+        private static Dictionary<Door, ShutRecord> shutLog => Mine.shutLog;
         /// <summary>Scratch: the doors whose records end this pass.</summary>
         private static readonly List<Door> shutGone = new List<Door>();
 
@@ -259,13 +259,6 @@ namespace CrewWorkPriorities
                 if (PlayerAtControls(door) != null) { r.PlayerNearAt = now; }
             }
             foreach (var door in shutGone) { shutLog.Remove(door); }
-        }
-
-        /// <summary>Round start: the log is forgotten.</summary>
-        private static void ResetShutLog()
-        {
-            shutLog.Clear();
-            shutGone.Clear();
         }
     }
 }

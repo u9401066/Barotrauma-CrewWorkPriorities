@@ -22,19 +22,22 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Storage
     {
-        internal static Module Register() => new Module("分區收納")
+        internal static Module Register()
         {
-            Tick = (m, c) => Update(),
-            Reset = Reset,
-            Sections = new[] { new SettingsSection("Storage", Settings.Load) },
-            Patches = p =>
+            HomeBacklog.Register("收納", () => MovesLeft);
+            return new Module("分區收納")
             {
-                // Which container a managed bot puts things into.
-                p.Patch(typeof(HumanAIController), nameof(HumanAIController.FindSuitableContainer), typeof(Storage), prefix: nameof(FindContainerPrefix),
-                    args: new[] { typeof(Character), typeof(Item), typeof(List<Item>), typeof(int).MakeByRefType(), typeof(Item).MakeByRefType() });
-                // What a player put into a container stays there: 2.22.2 M4, seen by Ownership's one put observer (Inventory.PutItem).
-            }
-        };
+                Tick = (m, c) => Update(),
+                Sections = new[] { new SettingsSection("Storage", Settings.Load) },
+                Patches = p =>
+                {
+                    // Which container a managed bot puts things into.
+                    p.Patch(typeof(HumanAIController), nameof(HumanAIController.FindSuitableContainer), typeof(Storage), prefix: nameof(FindContainerPrefix),
+                        args: new[] { typeof(Character), typeof(Item), typeof(List<Item>), typeof(int).MakeByRefType(), typeof(Item).MakeByRefType() });
+                    // What a player put into a container stays there: 2.22.2 M4, seen by Ownership's one put observer (Inventory.PutItem).
+                }
+            };
+        }
 
         private static readonly string[] ZoneNames = { "未分區", "醫療區", "工作檯", "工程區", "主控室", "出入口", "軍械", "貨艙" };
         internal static string Name(Zone zone) => ZoneNames[(int)zone];
@@ -101,53 +104,29 @@ namespace CrewWorkPriorities
             public float StartGap;
         }
 
-        private static readonly Dictionary<Item, Box> boxes = new Dictionary<Item, Box>();
-        private static readonly List<Anchor> anchors = new List<Anchor>();
-        private static readonly Dictionary<ItemPrefab, Zone> itemZones = new Dictionary<ItemPrefab, Zone>();
-        private static readonly Dictionary<Item, double> skip = new Dictionary<Item, double>();
+        private static Dictionary<Item, Box> boxes => Mine.boxes;
+        private static List<Anchor> anchors => Mine.anchors;
+        private static Dictionary<ItemPrefab, Zone> itemZones => Mine.itemZones;
+        private static Dictionary<Item, double> skip => Mine.skip;
         /// <summary>Items a player put into a container this round: left where they are.</summary>
-        private static readonly Dictionary<Item, double> placedByPlayer = new Dictionary<Item, double>();
-        private static readonly Dictionary<Item, double> decisionLogged = new Dictionary<Item, double>();
+        private static Dictionary<Item, double> placedByPlayer => Mine.placedByPlayer;
+        private static Dictionary<Item, double> decisionLogged => Mine.decisionLogged;
         /// <summary>On an item a player put into a storage container: saved with the sub, so it holds across rounds.</summary>
         private static readonly Identifier PlacedTag = "cwpplayerplaced".ToIdentifier();
-        private static Submarine mapSub;
-        private static bool mapJoined;
-        private static double mapUntil = double.NegativeInfinity;
-        private static double nextScan;
+        private static ref Submarine mapSub => ref Mine.mapSub;
+        private static ref bool mapJoined => ref Mine.mapJoined;
+        private static ref double mapUntil => ref Mine.mapUntil;
+        private static ref double nextScan => ref Mine.nextScan;
         /// <summary>
         /// Moves wanted or under way (reshelving, refills, gathering; 2.22.7 the sale pile), at most <see cref="Settings.Moves"/>
         /// under way crew-wide. 2.22.7: each one is a board job's state (Storage.Board.cs), not a trip table: its run is the
         /// actuator's, its end the job's Closed.
         /// </summary>
-        private static readonly List<Move> moves = new List<Move>();
-        private static int zoned, moved, failedMoves, refills, gathered;
-
-        public static void Reset()
-        {
-            boxes.Clear();
-            anchors.Clear();
-            itemZones.Clear();
-            skip.Clear();
-            placedByPlayer.Clear();
-            decisionLogged.Clear();
-            mapSub = null;
-            mapJoined = false;
-            mapUntil = double.NegativeInfinity;
-            nextScan = 0;
-            gathering = null;
-            moves.Clear();
-            zoned = moved = failedMoves = refills = gathered = 0;
-            itemKinds.Clear();
-            plans.Clear();
-            reasons.Clear();
-            unreachable.Clear();
-            handedBack.Clear();
-            ResetHarbor();
-            ResetRoom();
-            ResetCold();
-            // 2.22.7 F1 (FIXPLAN-1218 S7-1, S7-4): the shared "nowhere" memory and the main cabinets' full clocks.
-            ResetNoPlace();
-            ResetMains();
-        }
+        private static List<Move> moves => Mine.moves;
+        private static ref int zoned => ref Mine.zoned;
+        private static ref int moved => ref Mine.moved;
+        private static ref int failedMoves => ref Mine.failedMoves;
+        private static ref int refills => ref Mine.refills;
+        private static ref int gathered => ref Mine.gathered;
     }
 }

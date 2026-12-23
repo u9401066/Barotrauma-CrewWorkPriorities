@@ -55,11 +55,11 @@ namespace CrewWorkPriorities
         public static Func<AIObjective, string> Describe = DescribeVanilla;
 
         /// <summary>The last lines, oldest first.</summary>
-        private static readonly Queue<string> ring = new Queue<string>();
+        private static Queue<string> ring => Mine.ring;
         /// <summary>When each line was last printed (the repeat limit).</summary>
-        private static readonly Dictionary<string, double> printed = new Dictionary<string, double>();
+        private static Dictionary<string, double> printed => Mine.printed;
         /// <summary>Problem lines said this round.</summary>
-        private static readonly HashSet<string> problems = new HashSet<string>();
+        private static HashSet<string> problems => Mine.problems;
 
         /// <summary>One line "[CWP tag] text" to the console (and the ring buffer); <paramref name="always"/> ignores &lt;Board log&gt;.</summary>
         public static void Note(string tag, string text, bool always = false)
@@ -132,15 +132,6 @@ namespace CrewWorkPriorities
             var lines = new List<string>(ring);
             if (count < lines.Count) { lines.RemoveRange(0, lines.Count - Math.Max(0, count)); }
             return lines;
-        }
-
-        /// <summary>Forgets the lines (round start).</summary>
-        public static void Reset()
-        {
-            ring.Clear();
-            printed.Clear();
-            problems.Clear();
-            ForgetPeople();
         }
 
         /// <summary>Keeps a line in the ring with the round's clock in front.</summary>

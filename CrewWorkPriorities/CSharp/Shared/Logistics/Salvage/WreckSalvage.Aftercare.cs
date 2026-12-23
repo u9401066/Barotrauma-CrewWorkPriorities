@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The items still on carriers (at most <see cref="AfterMax"/>).</summary>
-        private static readonly List<After> afters = new List<After>();
+        private static List<After> afters => Mine.afters;
         /// <summary>An item not brought in this long after its run ended is no longer followed (s).</summary>
         private const double AfterKeep = 900.0;
         /// <summary>The most items followed at once.</summary>

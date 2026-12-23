@@ -6,12 +6,12 @@ using System.Linq;
 namespace CwpCrews
 {
     /// <summary>
-    /// rounds.txt: what a person decided about the fields the round's resets don't surely set back. "round" (a new object at
-    /// every round start) or "session" (one object from load to unload), each with its reason.
+    /// rounds.txt: the crew's fields that outlive a round, each with its reason ("session <Type.field> … | why"). Every other
+    /// one is new at each round's start.
     /// </summary>
     internal sealed class Decisions
     {
-        internal sealed class Decision { public bool Session; public string Why; public int Line; }
+        internal sealed class Decision { public string Why; public int Line; }
 
         private readonly Dictionary<string, Decision> by = new Dictionary<string, Decision>(StringComparer.Ordinal);
         /// <summary>Lines that can't be read, or a field decided twice.</summary>
@@ -27,14 +27,14 @@ namespace CwpCrews
                 if (line.Length == 0 || line[0] == '#') { continue; }
                 var halves = line.Split('|', 2);
                 var words = halves[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                if (words.Length < 2 || words[0] is not ("round" or "session") || halves.Length < 2 || halves[1].Trim().Length == 0)
+                if (words.Length < 2 || words[0] != "session" || halves.Length < 2 || halves[1].Trim().Length == 0)
                 {
-                    Wrong.Add($"rounds.txt:{n}: not \"round|session <Type.field> … | why\"");
+                    Wrong.Add($"rounds.txt:{n}: not \"session <Type.field> … | why\"");
                     continue;
                 }
                 foreach (var field in words.Skip(1))
                 {
-                    if (!by.TryAdd(field, new Decision { Session = words[0] == "session", Why = halves[1].Trim(), Line = n })) { Wrong.Add($"rounds.txt:{n}: {field} is decided at line {by[field].Line} already"); }
+                    if (!by.TryAdd(field, new Decision { Why = halves[1].Trim(), Line = n })) { Wrong.Add($"rounds.txt:{n}: {field} is decided at line {by[field].Line} already"); }
                 }
             }
         }
@@ -44,6 +44,6 @@ namespace CwpCrews
         public Decision Of(Field field) => by.TryGetValue(field.Key, out var d) ? d : null;
 
         /// <summary>One object from load to unload; else the field is new each round.</summary>
-        public bool Session(Field field) => Of(field)?.Session ?? false;
+        public bool Session(Field field) => by.ContainsKey(field.Key);
     }
 }

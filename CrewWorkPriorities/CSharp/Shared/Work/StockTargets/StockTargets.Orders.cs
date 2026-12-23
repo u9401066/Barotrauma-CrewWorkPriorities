@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The open orders, oldest first.</summary>
-        private static readonly List<CraftOrder> orders = new List<CraftOrder>();
+        private static List<CraftOrder> orders => Mine.orders;
         /// <summary>An order is dropped after this long (game seconds).</summary>
         private const double OrderLife = 900.0;
         /// <summary>Runs one order may ask for.</summary>

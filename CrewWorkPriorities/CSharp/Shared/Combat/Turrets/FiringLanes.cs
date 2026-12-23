@@ -26,7 +26,8 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("砲口射線")
         {
             Tick = Tick,
-            Reset = Reset,
+            // The rounds' reach is a prefab's, the same for every crew.
+            Reset = TurretRounds.Reset,
             Patches = p =>
             {
                 // The one place every turret shot goes through on the server, a player's through the periscope's trigger
@@ -118,25 +119,12 @@ namespace CrewWorkPriorities
             public bool Guarded => Player || Config.IsManagedBot(User);
         }
 
-        private static readonly List<Lane> lanes = new List<Lane>();
-        private static readonly List<Turret> turrets = new List<Turret>();
-        private static double lanesAt = double.NegativeInfinity;
+        private static List<Lane> lanes => Mine.lanes;
+        private static List<Turret> turrets => Mine.turrets;
+        private static ref double lanesAt => ref Mine.lanesAt;
         /// <summary>2.22.2: which turrets had a lane at the last rebuild (a sum of their ids and the count), for LanesChanged.</summary>
-        private static long laneSet;
-        private static double turretsAt = double.NegativeInfinity;
-
-        /// <summary>A new round: no lanes, the turrets looked up again.</summary>
-        public static void Reset()
-        {
-            lanes.Clear();
-            turrets.Clear();
-            lanesAt = turretsAt = double.NegativeInfinity;
-            laneSet = 0;
-            ResetCrew();
-            ResetGuard();
-            // 2.22.2 M2: the rounds' reach (TurretRounds.cs, moved out of the deleted far fire, which reset it before).
-            TurretRounds.Reset();
-        }
+        private static ref long laneSet => ref Mine.laneSet;
+        private static ref double turretsAt => ref Mine.turretsAt;
 
         /// <summary>
         /// Whether <paramref name="point"/> is within <paramref name="margin"/> + along × <paramref name="widen"/> of the ray

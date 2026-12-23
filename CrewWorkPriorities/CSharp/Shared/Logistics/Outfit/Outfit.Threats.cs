@@ -29,25 +29,14 @@ namespace CrewWorkPriorities
         /// <summary>The combat measure per prefab this round (<see cref="CombatInfo"/>).</summary>
         private static readonly Dictionary<Identifier, WearInfo> combatInfos = new Dictionary<Identifier, WearInfo>();
         /// <summary>Items kept for a fighter (the fighter), worked out at <see cref="keptAt"/>.</summary>
-        private static readonly Dictionary<Item, Character> kept = new Dictionary<Item, Character>();
-        private static double keptAt = double.NegativeInfinity;
+        private static Dictionary<Item, Character> kept => Mine.kept;
+        private static ref double keptAt => ref Mine.keptAt;
         /// <summary>Working out the picks now (Candidate may ask KeptForFighters back: it answers no meanwhile).</summary>
-        private static bool keeping;
+        private static ref bool keeping => ref Mine.keeping;
         /// <summary>(crewmate, item) pairs already counted and logged as kept for the fighters this round.</summary>
-        private static readonly HashSet<(Character, Item)> keptNoted = new HashSet<(Character, Item)>();
+        private static HashSet<(Character, Item)> keptNoted => Mine.keptNoted;
         /// <summary>Fight ids whose mix was logged this round.</summary>
-        private static readonly HashSet<string> fightsLogged = new HashSet<string>();
-
-        /// <summary>A new round (see <see cref="RatingRound"/>): nothing measured or kept, every line may be logged again.</summary>
-        private static void ResetThreats()
-        {
-            combatInfos.Clear();
-            kept.Clear();
-            keptAt = double.NegativeInfinity;
-            keptNoted.Clear();
-            fightsLogged.Clear();
-            fighters.Clear();
-        }
+        private static HashSet<string> fightsLogged => Mine.fightsLogged;
 
         /// <summary>
         /// The item measured for a fight: Outfit's own measure when it handles the item in peace, else (an item a hand slot
@@ -57,7 +46,6 @@ namespace CrewWorkPriorities
         {
             var info = Info(item);
             if (info.Slot != InvSlotType.None) { return info; }
-            RatingRound();
             if (combatInfos.TryGetValue(item.Prefab.Identifier, out var combat)) { return combat; }
             var wearable = item.GetComponent<Wearable>();
             combat = wearable == null ? info : Measure(item, wearable.AllowedSlots);
@@ -151,7 +139,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static ThreatMix FightMix(IEnumerable<Character> known, string fight)
         {
-            RatingRound();
             var parts = new List<(ThreatMix, float)>();
             int humans = 0, husks = 0, others = 0;
             foreach (var h in known ?? Enumerable.Empty<Character>())
@@ -180,7 +167,6 @@ namespace CrewWorkPriorities
         internal static bool KeptForFighters(Item item, Character character)
         {
             if (item == null || character == null || keeping) { return false; }
-            RatingRound();
             if (Fighter(character, out _)) { return false; }
             double now = GameClock.Now;
             if (now - keptAt >= KeptInterval) { RefreshKept(now); }
@@ -270,6 +256,6 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Armour candidates worked out within the last second (who, yes or no, why).</summary>
-        private static readonly Dictionary<Character, (double At, bool Yes, string Why)> fighters = new Dictionary<Character, (double, bool, string)>();
+        private static Dictionary<Character, (double At, bool Yes, string Why)> fighters => Mine.fighters;
     }
 }

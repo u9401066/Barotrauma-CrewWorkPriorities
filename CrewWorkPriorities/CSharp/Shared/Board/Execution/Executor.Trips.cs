@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static partial class Trips
         {
-            private static readonly ConditionalWeakTable<AIObjective, TripInfo> table = new ConditionalWeakTable<AIObjective, TripInfo>();
+            private static ConditionalWeakTable<AIObjective, TripInfo> table => Lasting.table;
 
             /// <summary>A trip dropped for something more urgent is forgotten by the task spawner (App connects TaskSpawner.Forget; Board can't name Work).</summary>
             internal static Action<Character, AIObjective> Forget;

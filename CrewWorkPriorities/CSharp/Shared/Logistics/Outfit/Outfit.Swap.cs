@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     internal static partial class Outfit
     {
         /// <summary>2.21.3: what the last swap moved out of the old pockets (item, from, to), for the combat record.</summary>
-        internal static readonly List<(Item Item, ItemInventory From, ItemInventory To)> LastPockets = new List<(Item, ItemInventory, ItemInventory)>();
+        internal static List<(Item Item, ItemInventory From, ItemInventory To)> LastPockets => Mine.LastPockets;
 
         /// <summary>Wears the target in the slot; the old item goes where the new one was (else the backpack). Null on success.</summary>
         internal static string PutOn(Character character, Item target, InvSlotType slot, out Item old)

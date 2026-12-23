@@ -19,28 +19,28 @@ namespace CrewWorkPriorities
         private static readonly Identifier FightIntrudersId = "fightintruders".ToIdentifier();
 
         /// <summary>Everyone at home who fights intruders: the bots whose profile or order says so, armed players, armed people of the station.</summary>
-        private static readonly List<Character> fighters = new List<Character>();
+        private static List<Character> fighters => Mine.fighters;
         /// <summary>The fighters who carry a weapon now.</summary>
-        private static int armedFighters;
+        private static ref int armedFighters => ref Mine.armedFighters;
         /// <summary>The intruders' weight in armed humans (Boarding.ThreatUnits; a weaker creature counts <see cref="WeakUnits"/>).</summary>
-        private static float units;
+        private static ref float units => ref Mine.units;
         /// <summary>The weight of a creature below vanilla's danger floor (APPROX A-23.23).</summary>
         private const float WeakUnits = 0.25f;
         /// <summary>Since when these intruders have been known (NaN: none); a second wave starts it again, and with it the arming grace.</summary>
-        private static double waveSince = double.NaN;
+        private static ref double waveSince => ref Mine.waveSince;
         /// <summary>A player of ours is in the station, on his feet.</summary>
-        private static bool playerThere;
+        private static ref bool playerThere => ref Mine.playerThere;
         /// <summary>One of the crew (a player too) is down in the station.</summary>
-        private static bool crewDown;
+        private static ref bool crewDown => ref Mine.crewDown;
         /// <summary>Someone of ours in the station is down or an intruder hit someone lately: nobody waits.</summary>
-        private static bool trouble;
+        private static ref bool trouble => ref Mine.trouble;
         /// <summary>When each bot first waited for the others in this alarm (kept to its end: one wait).</summary>
-        private static readonly Dictionary<Character, double> waitedSince = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> waitedSince => Mine.waitedSince;
         /// <summary>Why each bot's fight waits now, as last said (one detail line per change).</summary>
-        private static readonly Dictionary<Character, string> heldWhy = new Dictionary<Character, string>();
+        private static Dictionary<Character, string> heldWhy => Mine.heldWhy;
 
-        /// <summary>Round start, or the alarm over: nobody waits.</summary>
-        private static void ResetForce()
+        /// <summary>The alarm is over: no sides, nobody waits.</summary>
+        private static void ForgetForce()
         {
             fighters.Clear();
             armedFighters = 0;

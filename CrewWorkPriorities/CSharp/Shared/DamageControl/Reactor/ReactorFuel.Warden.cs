@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
         internal static bool WardenOn => Settings.Warden;
 
         /// <summary>The wardens by reactor (at most one live lease at a time: IMPL 5.3).</summary>
-        private static readonly Dictionary<Item, Warden> wardens = new Dictionary<Item, Warden>();
+        private static Dictionary<Item, Warden> wardens => Mine.wardens;
 
         /// <summary>The Fuel kind's spec (board-solved: the warden is picked from the bots' bids).</summary>
         public static KindSpec WardenSpec() => new KindSpec(WorkKind.Fuel)
@@ -191,14 +191,6 @@ namespace CrewWorkPriorities
             w.Ending ??= why;
             if (LeaseLive(w)) { Leases.Release(w.Lease, end, why); }
             else { Forget(w, why); }
-        }
-
-        /// <summary>Round start: no warden, no record.</summary>
-        private static void ResetWarden()
-        {
-            wardens.Clear();
-            stuck.Clear();
-            ResetWardenLog();
         }
     }
 }

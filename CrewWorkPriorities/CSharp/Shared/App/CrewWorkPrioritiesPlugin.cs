@@ -60,10 +60,10 @@ namespace CrewWorkPriorities
 #if CLIENT
                 LanguageClient.Again();
 #endif
-                Modules.ResetAll();
+                Modules.NewRound();
                 if (PlayMode.LeftAlone) { return null; }
                 // 2.22.7 (C0, SPEC-2.22.7 §3.5): the campaign's consumption file (host only, <StockFixes persist>; K1), after the
-                // resets and before the round's first count.
+                // crew got its new state and before the round's first count.
                 try { ConsumptionFile.Load(); }
                 catch (System.Exception e) { ModLog.Error("消耗紀錄讀取", e); }
                 // Lua mods have patched by now: which of them (and of the C# mods) touch CWP's methods.
@@ -130,7 +130,11 @@ namespace CrewWorkPriorities
             // 2.22.2: the load lines are key lines (a bare "[CWP] …" line is Detail since the review fix of LogAreas.IsKeyTag).
             Config.Report(Config.Load());
             // 2.25.1: loaded into a round that already runs (a tutorial, a reload): its start, which decides, is past.
-            if (GameMain.GameSession?.IsRunning == true) { RoundGate.Check(); }
+            if (GameMain.GameSession?.IsRunning == true)
+            {
+                WorldState.JoinedRound();
+                RoundGate.Check();
+            }
             // 2.25.0 S1: what the player changed in the main menu goes into settings.xml; CWP's page in the game's Settings menu.
             MainMenuStore.Start();
 #if CLIENT
@@ -205,7 +209,7 @@ namespace CrewWorkPriorities
             ModSettingsTab.Stop();
 #endif
             RoundGate.Remove();
-            Modules.ResetAll();
+            Modules.LetGo();
             // 2.22.2 review (runtime-4): the last lines (a reload's, a shutdown's) are written before the assembly goes.
             try { LogFile.Flush(); }
             catch (System.Exception) { /* disposing: nothing more to do */ }

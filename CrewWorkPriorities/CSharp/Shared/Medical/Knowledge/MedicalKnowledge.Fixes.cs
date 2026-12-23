@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A switch the last build read is now the other way: the table is cleared (Reset) and the caller builds it again.
+        /// A switch the last build read is now the other way: the table is cleared (BuildAgain) and the caller builds it again.
         /// Cheap enough for every read of the table (a handful of switches, no allocation).
         /// </summary>
         private static bool FixesChanged()
@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
             for (int i = 0; i < fixesRead.Count; i++)
             {
                 if (fixesRead[i].Switch.On == fixesRead[i].On) { continue; }
-                Reset();
+                BuildAgain();
                 fixesRead.Clear();
                 return true;
             }

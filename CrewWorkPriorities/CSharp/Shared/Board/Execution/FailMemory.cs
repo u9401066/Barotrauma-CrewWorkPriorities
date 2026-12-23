@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     /// back-offs moved here by 2.22.6 (the medical ones, behind &lt;CareFixes rescueboard&gt;: RescuePause, FetchFailed,
     /// TreatBackOff on sub-keys the lease core doesn't read). Keyed by the bot and the task, not the task alone: another bot may take it.
     /// </summary>
-    internal static class FailMemory
+    internal static partial class FailMemory
     {
         /// <summary>One remembered end.</summary>
         private readonly struct Entry
@@ -34,17 +34,17 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The remembered ends by (bot id, task).</summary>
-        private static readonly Dictionary<(ushort, WorkKey), Entry> entries = new Dictionary<(ushort, WorkKey), Entry>();
+        private static Dictionary<(ushort, WorkKey), Entry> entries => Mine.entries;
         /// <summary>Entries past their time (reused by the purge).</summary>
         private static readonly List<(ushort, WorkKey)> stale = new List<(ushort, WorkKey)>();
         /// <summary>Times a bot was kept off a task (the round line's "記住失敗擋下 N").</summary>
-        internal static int Refusals { get; private set; }
+        internal static int Refusals { get => Mine.Refusals; private set => Mine.Refusals = value; }
         /// <summary>Ends remembered this round.</summary>
-        internal static int Noted { get; private set; }
+        internal static int Noted { get => Mine.Noted; private set => Mine.Noted = value; }
         /// <summary>The purge runs at most this often (entries are few; seconds).</summary>
         private const double PurgeEvery = 10.0;
         /// <summary>Game seconds of the last purge.</summary>
-        private static double lastPurge;
+        private static ref double lastPurge => ref Mine.lastPurge;
 
         /// <summary>
         /// Why <paramref name="bot"/> must not take <paramref name="key"/> at <paramref name="now"/>: "&lt;cause&gt;（N 秒後再試）";
@@ -135,16 +135,6 @@ namespace CrewWorkPriorities
                 if (e.Cause == cause && !e.Danger && e.Until - now > most) { most = e.Until - now; }
             }
             return most;
-        }
-
-        /// <summary>Round start: forgets everything.</summary>
-        public static void Reset()
-        {
-            entries.Clear();
-            stale.Clear();
-            Refusals = 0;
-            Noted = 0;
-            lastPurge = 0;
         }
     }
 }

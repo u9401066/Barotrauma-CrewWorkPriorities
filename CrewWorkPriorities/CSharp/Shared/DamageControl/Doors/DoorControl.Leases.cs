@@ -14,16 +14,13 @@ namespace CrewWorkPriorities
     {
         /// <summary>The door jobs' leases.</summary>
         // R36 kept doorboard 2.22.10
-        private static readonly ClaimBook book = new ClaimBook(WorkKind.DoorJob, Dropped);
+        private static ClaimBook book => Mine.book;
 
         /// <summary>The door jobs' leases (the smoke check compares them with the jobs).</summary>
         internal static ClaimBook DoorClaims => book; // R36 kept doorboard 2.22.10
 
         /// <summary>The bot has a door job now (the smoke check).</summary>
         internal static bool HasJob(Character bot) => bot != null && jobs.Values.Any(j => j.Bot == bot && !j.LeaseEnded);
-
-        /// <summary>Forgets the leases (round start: the board forgets its own).</summary>
-        private static void ResetLeases() => book.Clear();
 
         /// <summary>After the jobs' pass: every job's bot holds its lease (claims on), the others' are released; off: nothing (2.20.7).</summary>
         private static void SyncLeases()

@@ -81,10 +81,10 @@ namespace CrewWorkPriorities
         /// <summary>&lt;HomeRequests&gt;'s aliases: extra words for an item, by identifier (&lt;Alias item="steel" words="鋼,鋼條" /&gt;).</summary>
         private static readonly Dictionary<string, List<string>> Aliases = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Pick-ups the gate refused, not yet read by I12.</summary>
-        private static readonly List<RefusedPickUp> grabs = new List<RefusedPickUp>();
+        private static List<RefusedPickUp> grabs => Mine.grabs;
 
         /// <summary>Pick-ups the gate refused this round (read or not).</summary>
-        internal static int RefusedPickUps { get; private set; }
+        internal static int RefusedPickUps { get => Mine.RefusedPickUps; private set => Mine.RefusedPickUps = value; }
 
         /// <summary>Reads &lt;HomeRequests&gt;: its &lt;Alias item words&gt; children (words split by "," "，" "、").</summary>
         private static void LoadSettings(SectionReader r)
@@ -158,13 +158,6 @@ namespace CrewWorkPriorities
             if (lease != null && lease.Key.Kind == WorkKind.Restock) { return HomeJobs.MechanismOf(lease.Key); }
             var current = (bot.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective;
             return current == null ? "原版" : "原版：" + Journal.Describe(current);
-        }
-
-        /// <summary>Round start: no refused pick-ups.</summary>
-        private static void ResetWatch()
-        {
-            grabs.Clear();
-            RefusedPickUps = 0;
         }
     }
 }

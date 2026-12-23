@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The candidates of the last <see cref="Scan"/> (reused: every caller reads it through before the next scan).</summary>
-        private static readonly List<Item> scanList = new List<Item>();
+        private static List<Item> scanList => Mine.scanList;
 
         /// <summary>
         /// The items a scan for <paramref name="entry"/> looks at: the candidates of the item snapshot (ItemScan.For: its

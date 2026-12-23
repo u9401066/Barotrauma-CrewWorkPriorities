@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
         private static Identifier[] Bleeds => MedicalKnowledge.ConceptSet("surgery.bleeds", "bleeding", BleedLiteral, Array.Empty<Identifier>());
 
         /// <summary>Patients told on the radio that their operation can't be done (once each, until it is done or they die).</summary>
-        private static readonly HashSet<Character> toldNoOp = new HashSet<Character>();
+        private static HashSet<Character> toldNoOp => Mine.toldNoOp;
 
         /// <summary>
         /// Why bots never operate on this one (null: they may): a player (only told on the radio), someone who is no patient

@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
         private static readonly Identifier NeedleMarker = "needlec".ToIdentifier();
         private static readonly Identifier NeedleItem = "needle".ToIdentifier();
         /// <summary>When each patient last had the needle in (for "lapsed").</summary>
-        private static readonly Dictionary<Character, double> needleSeen = new Dictionary<Character, double>();
+        private static Dictionary<Character, double> needleSeen => Mine.needleSeen;
         /// <summary>
         /// 2.22.10.1 review round 5 (medical-r5-2): how far below <see cref="RenewFrom"/> a held sign once counted stays counted.
         /// Neurotrauma holds it right at that strength under the needle (a tamponade at 5, a pneumothorax at 15: 4.6, 5.1 …).
@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
         /// lapse since that needle went in (the latch: a sign stays counted until the needle is renewed, the sign falls
         /// <see cref="LapseHysteresis"/> below its threshold or turns critical).
         /// </summary>
-        private static readonly Dictionary<Character, (float Marker, HashSet<Identifier> Signs)> counted = new Dictionary<Character, (float, HashSet<Identifier>)>();
+        private static Dictionary<Character, (float Marker, HashSet<Identifier> Signs)> counted => Mine.counted;
 
         /// <summary>
         /// One held sign's lapse: seconds to its critical strength, the sign, its strength, the marker left, seconds until the
@@ -224,13 +224,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The patient's deadline for the board: the death forecast or, sooner, a hold's lapse or (a downed player) the round's end.</summary>
         internal static double Deadline(Character c) => Math.Min(Of(c).Death, Math.Min(LapseClock(c), RoundLeft(c)));
-
-        /// <summary>Round start.</summary>
-        private static void ResetLapse()
-        {
-            needleSeen.Clear();
-            counted.Clear();
-        }
 
         /// <summary>Forget this patient's latched signs (Triage.Forget: the test harness sets afflictions within the frame).</summary>
         private static void ForgetLapse(Character c) => counted.Remove(c);

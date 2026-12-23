@@ -12,23 +12,23 @@ namespace CrewWorkPriorities
     internal static partial class StockLedger
     {
         /// <summary>Seconds at sea this round (the ship mode not Docked).</summary>
-        private static double seaSeconds;
+        private static ref double seaSeconds => ref Mine.seaSeconds;
         /// <summary>Game seconds of the last second watched (NaN: none yet).</summary>
-        private static double watchedAt = double.NaN;
+        private static ref double watchedAt => ref Mine.watchedAt;
         /// <summary>The ship mode at the last second watched.</summary>
-        private static ShipModeState lastMode;
+        private static ref ShipModeState lastMode => ref Mine.lastMode;
         /// <summary>A mode was watched this round.</summary>
-        private static bool modeSeen;
+        private static ref bool modeSeen => ref Mine.modeSeen;
         /// <summary>Episodes this round by ship mode (a calm mode left for this one).</summary>
-        private static readonly int[] episodes = new int[8];
+        private static int[] episodes => Mine.episodes;
         /// <summary>Units restored this round by remedy kind (the owners report them, <see cref="Restored"/>).</summary>
-        private static readonly int[] restored = new int[32];
+        private static int[] restored => Mine.restored;
         /// <summary>Salvaged units this round by role (K3's salvage reports them, <see cref="Salvaged"/>).</summary>
-        private static readonly Dictionary<string, int> salvaged = new Dictionary<string, int>(StringComparer.Ordinal);
+        private static Dictionary<string, int> salvaged => Mine.salvaged;
         /// <summary>2.25.0: what the stock crafts put into the machines this round, by name (at home and at sea; not a player's orders).</summary>
-        private static readonly Dictionary<string, int> materials = new Dictionary<string, int>(StringComparer.Ordinal);
+        private static Dictionary<string, int> materials => Mine.materials;
         /// <summary>Game seconds the round's first watched second (the trip line's start).</summary>
-        internal static double RoundFrom { get; private set; } = double.NaN;
+        internal static double RoundFrom { get => Mine.RoundFrom; private set => Mine.RoundFrom = value; }
 
         /// <summary>Hours at sea this round (D8: the denominator of the rates and the trip's length).</summary>
         internal static double SeaHours => seaSeconds / 3600.0;
@@ -163,19 +163,6 @@ namespace CrewWorkPriorities
         {
             int c = (b.UsedCalm + b.UsedIncident).CompareTo(a.UsedCalm + a.UsedIncident);
             return c != 0 ? c : string.CompareOrdinal(a.Label, b.Label);
-        }
-
-        /// <summary>Round start: nothing used, restored or watched.</summary>
-        private static void ResetUsage()
-        {
-            seaSeconds = 0;
-            watchedAt = double.NaN;
-            modeSeen = false;
-            RoundFrom = double.NaN;
-            Array.Clear(episodes, 0, episodes.Length);
-            Array.Clear(restored, 0, restored.Length);
-            salvaged.Clear();
-            materials.Clear();
         }
     }
 }

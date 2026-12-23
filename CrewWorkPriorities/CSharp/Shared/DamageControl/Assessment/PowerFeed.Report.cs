@@ -34,11 +34,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Starved episodes answered this round, by answer.</summary>
-        private static readonly int[] answers = new int[(int)Answer.Other + 1];
+        private static int[] answers => Mine.answers;
         /// <summary>Flood lines with no pumping this round (PumpWhy).</summary>
-        private static int pumpLines;
+        private static ref int pumpLines => ref Mine.pumpLines;
         /// <summary>Facts read for the self-check (reused; the self-check isn't a hot path).</summary>
-        private static readonly List<StarvedFact> checkFacts = new List<StarvedFact>();
+        private static List<StarvedFact> checkFacts => Mine.checkFacts;
 
         /// <summary>A starved episode answered (the dispatch: once per load and episode).</summary>
         internal static void Count(Answer answer) => answers[(int)answer]++;
@@ -102,14 +102,6 @@ namespace CrewWorkPriorities
                 if (overload) { problems.Add($"電力 (c)：過載中還有 {charge.Item.Name} 的充電工作"); }
                 else if (charge.Headroom < 0f) { problems.Add($"電力 (c)：反應爐沒有餘量（{charge.Headroom:0} kW）還有 {charge.Item.Name} 的充電工作"); }
             }
-        }
-
-        /// <summary>Round start: the counts forgotten.</summary>
-        private static void ResetReport()
-        {
-            System.Array.Clear(answers, 0, answers.Length);
-            pumpLines = 0;
-            checkFacts.Clear();
         }
     }
 }

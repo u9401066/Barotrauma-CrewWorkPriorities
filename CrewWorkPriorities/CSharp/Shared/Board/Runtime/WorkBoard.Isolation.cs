@@ -12,9 +12,9 @@ namespace CrewWorkPriorities
     internal static partial class WorkBoard
     {
         /// <summary>Each kind isolated this round, with why (the first reason) and the game time, in the order it happened.</summary>
-        private static readonly List<(WorkKind Kind, string Why, double At)> isolations = new List<(WorkKind, string, double)>();
+        private static List<(WorkKind Kind, string Why, double At)> isolations => Mine.isolations;
         /// <summary>Leases that ended <see cref="EndCause.Isolated"/> while their kind still read on (self-check 舊路徑 (a)).</summary>
-        private static int isolatedWhileOn;
+        private static ref int isolatedWhileOn => ref Mine.isolatedWhileOn;
 
         /// <summary>Kinds handed to vanilla this round (RESULT board_vanilla).</summary>
         internal static int IsolatedCount => isolations.Count;
@@ -66,13 +66,6 @@ namespace CrewWorkPriorities
             }
             if (isolatedWhileOn > 0) { (bad ??= new List<string>()).Add($"{isolatedWhileOn} 個租約以「交給原版」結束時種類仍開著"); }
             return bad == null ? null : "[CWP 工作板] 舊路徑：" + string.Join("；", bad);
-        }
-
-        /// <summary>Round start: no kind is isolated.</summary>
-        private static void ResetIsolated()
-        {
-            isolations.Clear();
-            isolatedWhileOn = 0;
         }
     }
 }

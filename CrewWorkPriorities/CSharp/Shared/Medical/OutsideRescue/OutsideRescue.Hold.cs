@@ -39,24 +39,23 @@ namespace CrewWorkPriorities
         /// waited for, the hostile it waited for and the let-go spot while a hostile is still there. Written only by
         /// <see cref="QuietEpisode"/>.
         /// </summary>
-        private static readonly Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot, Submarine SpotSub, bool CoverBeaten, float Band)> quiet =
-            new Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot, Submarine SpotSub, bool CoverBeaten, float Band)>();
+        private static Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot, Submarine SpotSub, bool CoverBeaten, float Band)> quiet => Mine.quiet;
         /// <summary>The registry's patients whose episode ended with no run to end it (reused each second).</summary>
-        private static readonly List<Character> quietGone = new List<Character>();
+        private static List<Character> quietGone => Mine.quietGone;
         /// <summary>
         /// Crew out under the water party's cover or as it (final review fresh-1): its guards out or at an exit, and rescuers
         /// granted or out while it was out. One knocked down in the water gets a run of its own whose own cover would let the
         /// next rescuer out into the same hostile; <see cref="Held"/> makes its place a cover-beaten spot. Forgotten once the
         /// bot is back aboard and able (or gone), and with the machine off.
         /// </summary>
-        private static readonly HashSet<Character> outUnderCover = new HashSet<Character>();
+        private static HashSet<Character> outUnderCover => Mine.outUnderCover;
         /// <summary>
         /// 2.22.7 review (rescue-1): crew knocked down outside while out under the cover, with a hostile still within a
         /// patient's berth of them: the cover was beaten there, for every patient within that berth (not only their own run).
         /// Filled once a second (<see cref="PruneQuiet"/>); dropped when the crewmate is able, back aboard, gone or no hostile
         /// is near it any more.
         /// </summary>
-        private static readonly List<Character> beatenCover = new List<Character>();
+        private static List<Character> beatenCover => Mine.beatenCover;
         /// <summary><see cref="BackAboard"/> as a delegate built once.</summary>
         private static readonly Predicate<Character> backAboard = BackAboard;
 

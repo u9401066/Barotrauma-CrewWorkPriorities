@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
     internal static partial class Boarding
     {
         /// <summary>A gun with rounds to be had aboard, per bot (game seconds of the reading, the answer), once a second.</summary>
-        private static readonly Dictionary<Character, (double At, bool Yes)> guns = new Dictionary<Character, (double, bool)>();
+        private static Dictionary<Character, (double At, bool Yes)> guns => Mine.guns;
 
         /// <summary>
         /// §3.1 feasibility 1–7 for a water cover: null when the bot may go (<paramref name="seconds"/> its way, <paramref
@@ -123,13 +123,13 @@ namespace CrewWorkPriorities
         internal static partial class Water
         {
             /// <summary>The ways out of the crew subs this second (Escort.IsExit: an airlock, a sea door or hatch, a sea opening).</summary>
-            private static readonly List<Hull> exits = new List<Hull>();
+            private static List<Hull> exits => Mine.exits;
             /// <summary>Able crew aboard (players count, as the old pick), less those already leaving, less keepaboard (<see cref="SpareHands"/>).</summary>
-            private static int spare;
+            private static ref int spare => ref Mine.spare;
             /// <summary>Able crew aboard at the last count (the line's number).</summary>
-            private static int aboard;
+            private static ref int aboard => ref Mine.aboard;
             /// <summary>Game seconds of the last count (NaN: none yet).</summary>
-            private static double spareAt = double.NaN;
+            private static ref double spareAt => ref Mine.spareAt;
 
             /// <summary>Once a second before the scan: the exits of the crew subs.</summary>
             private static void ReadShip(double now)

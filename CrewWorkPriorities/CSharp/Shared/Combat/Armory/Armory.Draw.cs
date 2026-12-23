@@ -25,15 +25,19 @@ namespace CrewWorkPriorities
         /// <summary>Why the armory is open.</summary>
         private enum DrawCause : byte { None, Boarding, Station, Enemy, Order }
 
-        private static DrawCause cause;
+        private static ref DrawCause cause => ref Mine.cause;
         /// <summary>Game seconds the armory was last open, was last open for an enemy (not an order), and the last issued weapon went back.</summary>
-        private static double lastDraw = double.NegativeInfinity, lastAlarm = double.NegativeInfinity, lastReturn = double.NegativeInfinity;
+        private static ref double lastDraw => ref Mine.lastDraw;
+        private static ref double lastAlarm => ref Mine.lastAlarm;
+        private static ref double lastReturn => ref Mine.lastReturn;
         /// <summary>It was opened again soon after the weapons went back: they stay out longer this time.</summary>
-        private static bool flapped;
+        private static ref bool flapped => ref Mine.flapped;
         /// <summary>Heavy weapons sent for, trips called off for the enemy, and bots that stayed with what they had, this round.</summary>
-        private static int drawn, calledOff, stayed;
+        private static ref int drawn => ref Mine.drawn;
+        private static ref int calledOff => ref Mine.calledOff;
+        private static ref int stayed => ref Mine.stayed;
         /// <summary>The bots told this alarm why they fight with what they have.</summary>
-        private static readonly HashSet<Character> staySaid = new HashSet<Character>();
+        private static HashSet<Character> staySaid => Mine.staySaid;
 
         /// <summary>Seconds a fetch must beat the enemy by: turning round with the weapon in hand (APPROX A-25.1).</summary>
         private const float ArmMargin = 4f;
@@ -48,16 +52,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The wait after the alarm before the weapons go back: &lt;Armory returnafter&gt;, longer after a flap.</summary>
         private static double ReturnWait => flapped ? Math.Max(Settings.ReturnAfter, Fixes.GearFlapQuiet.Value) : Settings.ReturnAfter;
-
-        private static void ResetDraw()
-        {
-            cause = DrawCause.None;
-            lastDraw = lastAlarm = lastReturn = double.NegativeInfinity;
-            flapped = false;
-            drawn = calledOff = stayed = 0;
-            staySaid.Clear();
-            ResetRacks();
-        }
 
         /// <summary>
         /// Why weapons are handed out now: intruders inside (always; whether heavy ones is <see cref="HeavyNow"/>'s), the
@@ -184,7 +178,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary><see cref="LateFor"/>'s answers of this plan, by cabinet.</summary>
-        private static readonly Dictionary<(Character, Item), (double At, string Why)> lateCache = new Dictionary<(Character, Item), (double, string)>();
+        private static Dictionary<(Character, Item), (double At, string Why)> lateCache => Mine.lateCache;
 
         /// <summary>Once a second: a trip for a better weapon the enemy would beat after all is called off; the bot fights with what it has.</summary>
         private static void CallOffLate(double now)

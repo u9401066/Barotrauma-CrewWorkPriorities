@@ -29,13 +29,13 @@ namespace CrewWorkPriorities
         private const double FreshUnheld = 3.0;
 
         /// <summary>Since when each candidate has had no holder (game seconds).</summary>
-        private static readonly Dictionary<string, double> unheldSince = new Dictionary<string, double>();
+        private static Dictionary<string, double> unheldSince => Mine.unheldSince;
         /// <summary>The candidates seen this second (the others are forgotten).</summary>
-        private static readonly HashSet<string> seenClocks = new HashSet<string>();
+        private static HashSet<string> seenClocks => Mine.seenClocks;
         /// <summary>Damage-control duties the feed covered this second (target, duty): a threat of that duty there is not looked at again.</summary>
         private static readonly HashSet<(int Target, int Duty)> feedDuties = new HashSet<(int, int)>();
         /// <summary>The rooms of the threat being looked at (scratch, reused: no allocation per threat and second).</summary>
-        private static readonly HashSet<int> threatRooms = new HashSet<int>();
+        private static HashSet<int> threatRooms => Mine.threatRooms;
         /// <summary>Threats already looked at this second (one per kind and target).</summary>
         private static readonly HashSet<(DamageControl.ThreatKind, int)> threatsSeen = new HashSet<(DamageControl.ThreatKind, int)>();
 
@@ -84,17 +84,6 @@ namespace CrewWorkPriorities
             Audit.Watched(Monitor, "時鐘監看", looked);
             // 2.22.4: the breach and fire incidents unstaffed with no reason while someone is free (I1).
             WatchHazards(now);
-        }
-
-        /// <summary>Forgets the clock watch's memory.</summary>
-        private static void ResetClocks()
-        {
-            unheldSince.Clear();
-            seenClocks.Clear();
-            feedDuties.Clear();
-            threatsSeen.Clear();
-            threatRooms.Clear();
-            ResetHazardWatch();
         }
 
         /// <summary>One candidate: carried, or how long without a holder, and the alarm when (a) or (b) holds.</summary>

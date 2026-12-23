@@ -16,11 +16,10 @@ namespace CrewWorkPriorities
     /// taken from a container go back: 2.20.7 to their home by the storage plan (<see cref="Storage.HomeFor"/>), else to the
     /// container they came from; while they wait for that they are claimed on the carry ledger (tidying leaves them).
     /// </summary>
-    internal static class Precious
+    internal static partial class Precious
     {
         internal static Module Register() => new Module("珍貴工具")
         {
-            Reset = Reset,
             Sections = new[] { new SettingsSection("Precious", Settings.Load) { Merged = true } },
             Patches = p =>
             {
@@ -61,21 +60,15 @@ namespace CrewWorkPriorities
 
         private static readonly Dictionary<ItemPrefab, bool> prefabs = new Dictionary<ItemPrefab, bool>();
         /// <summary>Where each precious item was stored when the crisis began.</summary>
-        private static readonly Dictionary<Item, Home> homes = new Dictionary<Item, Home>();
+        private static Dictionary<Item, Home> homes => Mine.homes;
 
         internal static bool HasHome(Item item) => homes.ContainsKey(item);
-        private static bool wasCrisis;
+        private static ref bool wasCrisis => ref Mine.wasCrisis;
 
         /// <summary>Managed bots may use precious items now.</summary>
         public static bool Allowed => DamageControl.Level >= 2;
 
         public static void ClearCache() => prefabs.Clear();
-
-        public static void Reset()
-        {
-            homes.Clear();
-            wasCrisis = false;
-        }
 
         public static bool IsPrecious(Item item)
         {

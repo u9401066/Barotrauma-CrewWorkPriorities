@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
     internal static partial class FiringLanes
     {
         /// <summary>The gate's verdict per turret (s, as <see cref="HoldCache"/>): vanilla asks CanShoot many times a second.</summary>
-        private static readonly Dictionary<Turret, (double At, Character Near, float Along)> gateCache = new Dictionary<Turret, (double, Character, float)>();
+        private static Dictionary<Turret, (double At, Character Near, float Along)> gateCache => Mine.gateCache;
 
         /// <summary>Where the round leaves now: the muzzle, or the first wall between the pivot and it (vanilla's PickBody in Launch).</summary>
         internal static Vector2 SpawnPoint(Turret gun, Vector2 pivot)

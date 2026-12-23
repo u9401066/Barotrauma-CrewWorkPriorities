@@ -20,15 +20,15 @@ namespace CrewWorkPriorities
         private const double HazardRescan = 5.0;
 
         /// <summary>This second's proxy clock per burning room, and what it reaches.</summary>
-        private static readonly Dictionary<Hull, (float Seconds, string What)> clocks = new Dictionary<Hull, (float, string)>();
+        private static Dictionary<Hull, (float Seconds, string What)> clocks => Mine.clocks;
         /// <summary>When each room's clock line was last written.</summary>
-        private static readonly Dictionary<Hull, double> clockNoted = new Dictionary<Hull, double>();
+        private static Dictionary<Hull, double> clockNoted => Mine.clockNoted;
         /// <summary>Per prefab: (burns: has OnFire effects, explodes: and an explosion).</summary>
         private static readonly Dictionary<ItemPrefab, (bool Burns, bool Explodes)> fireFacts = new Dictionary<ItemPrefab, (bool, bool)>();
         /// <summary>Items in burning rooms that explode or are critical devices that burn, per room (rebuilt every few seconds).</summary>
-        private static readonly Dictionary<Hull, List<(Item Item, FireReach Reach)>> hazards = new Dictionary<Hull, List<(Item, FireReach)>>();
+        private static Dictionary<Hull, List<(Item Item, FireReach Reach)>> hazards => Mine.hazards;
         /// <summary>When <see cref="hazards"/> was last rebuilt.</summary>
-        private static double hazardsAt = double.NegativeInfinity;
+        private static ref double hazardsAt => ref Mine.hazardsAt;
 
         /// <summary>The burning rooms the crew knows of at home, as of the last refresh (read-only).</summary>
         internal static IReadOnlyList<Hull> BurningRooms => burning;
@@ -44,13 +44,9 @@ namespace CrewWorkPriorities
             return ProxyClock(hull, out _);
         }
 
-        /// <summary>Forgets the clocks and the item tables (round start).</summary>
-        private static void ResetClocks()
+        /// <summary>A round starts: what the prefabs do in a fire is read again when mods have made the table long.</summary>
+        private static void TrimFireFacts()
         {
-            clocks.Clear();
-            clockNoted.Clear();
-            hazards.Clear();
-            hazardsAt = double.NegativeInfinity;
             if (fireFacts.Count > 512) { fireFacts.Clear(); }
         }
 

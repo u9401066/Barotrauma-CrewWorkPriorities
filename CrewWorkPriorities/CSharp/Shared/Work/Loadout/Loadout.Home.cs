@@ -20,8 +20,8 @@ namespace CrewWorkPriorities
 
         /// <summary>A bot that walked aboard for its gear (or couldn't) waits this long before the next walk.</summary>
         private const double WalkAboardEvery = 60.0;
-        private static readonly Dictionary<Character, double> nextWalk = new Dictionary<Character, double>();
-        private static int walksAboard;
+        private static Dictionary<Character, double> nextWalk => Mine.nextWalk;
+        private static ref int walksAboard => ref Mine.walksAboard;
 
         /// <summary>
         /// The restock gate on plain values (checked by cwp:selftest): on its own sub the whole pass; in our station joined
@@ -103,8 +103,8 @@ namespace CrewWorkPriorities
         /// <summary>cwp_status: how often a bot in the station walked aboard for its gear (nothing if never).</summary>
         internal static string HomeSummary() => walksAboard > 0 ? $"｜從哨站回船補給 {walksAboard} 次" : "";
 
-        /// <summary>A new round: no waits, no count.</summary>
-        private static void ResetHome()
+        /// <summary>No waits, no count.</summary>
+        private static void ForgetWalks()
         {
             nextWalk.Clear();
             walksAboard = 0;

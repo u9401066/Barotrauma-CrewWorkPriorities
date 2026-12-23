@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
     /// 2.21.3 (review fix 1): what keeps combat-only armour from staying on a bot for good. Outfit measures such an item as
     /// no slot (it also fits both hands), so Outfit, Loadout and their swaps never take it off. While a record has it on, a
     /// hand-over (no cabinet, three failed steps) is put off instead and tried again (60 s, doubling to 10 min). The item is
-    /// marked (tag cwpcombatgear) while a record has it; the round's reset drops the records but not the mark, and the next
+    /// marked (tag cwpcombatgear) while a record has it; a new round has no records, but the garment keeps its mark, and the next
     /// round's first second makes a worn, marked item a change back again (no everyday garment known: the slot is left empty
     /// for Outfit). A mark on anything else (the everyday swaps would take it off, nobody wears it) is just taken off. Review
     /// fix 2: "can't see" is <see cref="Outfit.WouldReplace"/>: also with the everyday swaps off, or armour that can't come off empty.

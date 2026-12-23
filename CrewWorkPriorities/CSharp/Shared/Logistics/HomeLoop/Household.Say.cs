@@ -13,18 +13,17 @@ namespace CrewWorkPriorities
         /// <summary>The step runs this often while docked at home (s).</summary>
         private const double StepEvery = 5.0;
         /// <summary>When the next step is due.</summary>
-        private static double nextStep;
+        private static ref double nextStep => ref Mine.nextStep;
         /// <summary>The stay (<see cref="HomeLoop.StayNumber"/>) whose docking line was dealt with (0: none).</summary>
-        private static int saidStay;
+        private static ref int saidStay => ref Mine.saidStay;
 
-        /// <summary>The module: the step in the per-bot hook, and the round reset.</summary>
+        /// <summary>The module: the step in the per-bot hook.</summary>
         internal static Module Register()
         {
             RegisterRows();
             return new Module("家務清單")
             {
                 Tick = (manager, bot) => Step(),
-                Reset = Reset,
             };
         }
 
@@ -99,13 +98,5 @@ namespace CrewWorkPriorities
             HouseBy.Queued => Worded.Line("house.by.queued", "排隊"),
             _ => Worded.Line("house.by.player", "要你決定"),
         };
-
-        /// <summary>Round start: nothing said, no power read.</summary>
-        private static void Reset()
-        {
-            nextStep = 0;
-            saidStay = 0;
-            StationPower.Reset();
-        }
     }
 }

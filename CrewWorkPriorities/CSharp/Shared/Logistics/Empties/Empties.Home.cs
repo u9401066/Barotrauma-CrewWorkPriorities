@@ -16,14 +16,9 @@ namespace CrewWorkPriorities
         /// <summary>A reactor's fuel (vanilla's tag): a spent one is a rod.</summary>
         private static readonly Identifier ReactorFuelTag = "reactorfuel".ToIdentifier();
         /// <summary>The last pass: left waiting in place, spent rods left, everything left.</summary>
-        private static int lastWaiting, lastRods, lastLeft;
-
-        /// <summary>Round start (from ResetPass): the counters, and the backlog's source (idempotent: the same name replaces).</summary>
-        private static void ResetHome()
-        {
-            lastWaiting = lastRods = lastLeft = 0;
-            HomeBacklog.Register("空罐", () => DueCount);
-        }
+        private static ref int lastWaiting => ref Mine.lastWaiting;
+        private static ref int lastRods => ref Mine.lastRods;
+        private static ref int lastLeft => ref Mine.lastLeft;
 
         /// <summary>A pass ended: what it left waiting, the rods it couldn't place, everything it left.</summary>
         private static void NotePass(int waiting, int rods, int left)

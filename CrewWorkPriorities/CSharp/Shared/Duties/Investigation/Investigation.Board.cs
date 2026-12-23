@@ -35,32 +35,32 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Clues this round (the round line's N).</summary>
-        internal static int ClueCount { get; private set; }
+        internal static int ClueCount { get => Mine.ClueCount; private set => Mine.ClueCount = value; }
         /// <summary>Clues looked at this round (看過).</summary>
-        internal static int Looked { get; private set; }
+        internal static int Looked { get => Mine.Looked; private set => Mine.Looked = value; }
         /// <summary>Clues that expired this round (過期; RESULT clue_expired).</summary>
-        internal static int Expired { get; private set; }
+        internal static int Expired { get => Mine.Expired; private set => Mine.Expired = value; }
         /// <summary>Rooms recovery's upkeep round visited first this round (事故後先巡; counted by the round's visits).</summary>
         internal static int SurveyedFirst => Upkeep.FirstVisited;
 
         /// <summary>The clue machine's tracker (built on first use; rebuilt when cluehorizon changes).</summary>
-        private static Tracked<ClueState, ClueEvent> clueRuns;
+        private static ref Tracked<ClueState, ClueEvent> clueRuns => ref Lasting.clueRuns;
         /// <summary>The horizon <see cref="clueRuns"/> was built with.</summary>
-        private static float clueHorizon = float.NaN;
+        private static ref float clueHorizon => ref Lasting.clueHorizon;
         /// <summary>The live runs' keys (the clue numbers) in order, and their clues.</summary>
-        private static readonly List<int> runKeys = new List<int>();
+        private static List<int> runKeys => Mine.runKeys;
         /// <summary>The clue of each live run.</summary>
-        private static readonly Dictionary<int, Awareness.Clue> runClues = new Dictionary<int, Awareness.Clue>();
+        private static Dictionary<int, Awareness.Clue> runClues => Mine.runClues;
         /// <summary>Runs to end after this second's steps (reused).</summary>
         private static readonly List<int> endedRuns = new List<int>();
         /// <summary>Per clue number: the last reason a bot couldn't take the survey.</summary>
-        private static readonly Dictionary<int, string> lastBlock = new Dictionary<int, string>();
+        private static Dictionary<int, string> lastBlock => Mine.lastBlock;
         /// <summary>Per clue number: when a bot was last found able to go.</summary>
-        private static readonly Dictionary<int, double> lastFeasible = new Dictionary<int, double>();
+        private static Dictionary<int, double> lastFeasible => Mine.lastFeasible;
         /// <summary>When a clue in each room was last looked at (Seen): recovery's Survey item (<see cref="SeenIn"/>).</summary>
-        private static readonly Dictionary<Hull, double> seenAt = new Dictionary<Hull, double>();
+        private static Dictionary<Hull, double> seenAt => Mine.seenAt;
         /// <summary>The survey each live board lease carries out.</summary>
-        private static readonly Dictionary<BoardLease, Survey> surveys = new Dictionary<BoardLease, Survey>();
+        private static Dictionary<BoardLease, Survey> surveys => Mine.surveys;
 
         /// <summary>The survey goes through the board now: the board's jobs on (off: nobody is sent, as vanilla).</summary>
         internal static bool OnBoard => BoardJobs.On;
@@ -168,17 +168,6 @@ namespace CrewWorkPriorities
             lastFeasible.Remove(key);
         }
 
-        /// <summary>Every run ends (the round over).</summary>
-        private static void EndRuns()
-        {
-            clueRuns?.Reset();
-            surveyJobs.Clear();
-            runKeys.Clear();
-            runClues.Clear();
-            lastBlock.Clear();
-            lastFeasible.Clear();
-        }
-
         /// <summary>The job's key: the clue's number under ErrandSource.Investigation (the live check reads it too).</summary>
         internal static WorkKey KeyOf(Awareness.Clue clue) => new WorkKey(WorkKind.Job, clue.Id, (int)ErrandSource.Investigation);
 
@@ -233,7 +222,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The survey job of each clue with a live run, by clue number (built once; dropped with the run).</summary>
-        private static readonly Dictionary<int, SurveyJob> surveyJobs = new Dictionary<int, SurveyJob>();
+        private static Dictionary<int, SurveyJob> surveyJobs => Mine.surveyJobs;
 
         /// <summary>Builds a clue's job and its callbacks once (Publish only refreshes the offer: no allocation per second after).</summary>
         private static SurveyJob NewSurveyJob(Awareness.Clue clue)
@@ -373,17 +362,6 @@ namespace CrewWorkPriorities
             {
                 if (clueRuns != null && clueRuns.TryGet(key, out var run)) { into.Add((key, runClues[key], run.State, run.Since)); }
             }
-        }
-
-        /// <summary>Round start: forgets the counts, the runs and the surveys.</summary>
-        internal static void ResetBoard()
-        {
-            ClueCount = 0;
-            Looked = 0;
-            Expired = 0;
-            EndRuns();
-            seenAt.Clear();
-            surveys.Clear();
         }
     }
 }

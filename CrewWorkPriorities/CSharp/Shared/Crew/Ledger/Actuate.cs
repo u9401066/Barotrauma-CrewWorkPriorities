@@ -49,15 +49,15 @@ namespace CrewWorkPriorities
     /// switches). <see cref="May"/> says whether a player touched the device too recently; <see cref="Wrote"/> records the
     /// write (who, why, whether it was said) for the I5 monitor. It decides nothing else and moves nothing.
     /// </summary>
-    internal static class Actuate
+    internal static partial class Actuate
     {
         /// <summary>Writes kept (the I5 monitor reads them every second; a burst beyond this is counted, not kept).</summary>
         public const int Keep = 64;
 
         /// <summary>The last writes of the round, oldest first.</summary>
-        private static readonly Queue<ActuateWrite> ring = new Queue<ActuateWrite>();
+        private static Queue<ActuateWrite> ring => Mine.ring;
         /// <summary>Writes this round.</summary>
-        private static long total;
+        private static ref long total => ref Mine.total;
 
         /// <summary>Writes recorded this round (the last one's <see cref="ActuateWrite.Seq"/>).</summary>
         public static long Total => total;
@@ -90,13 +90,6 @@ namespace CrewWorkPriorities
             {
                 if (w.Seq > after) { into.Add(w); }
             }
-        }
-
-        /// <summary>Round start: forgets the writes.</summary>
-        internal static void Reset()
-        {
-            ring.Clear();
-            total = 0;
         }
     }
 }
