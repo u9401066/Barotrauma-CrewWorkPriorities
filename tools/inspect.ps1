@@ -23,6 +23,9 @@
 # 2.25.2: .\inspect.ps1 fight [facts.tsv] - the guns/leaks balance (Domain/Ship/FightRepair) on tools\samples\fight.tsv, exit 1 on a bad row.
 if ($Command -eq 'fight') { $file = if ($Rest.Count -gt 0) { $Rest[0] } else { Join-Path $PSScriptRoot 'samples\fight.tsv' }; $Command = 'replay'; $Rest = @('fight', $file) }
 if ($Command -eq 'machines') { $Command = 'replay'; $Rest = @('machines') }
+# 2.26: .\inspect.ps1 sim run|compare|sweep|calibrate|params ... - the crew simulator (tools\replay\Sim): an evening of a boat and its crew
+#   with the mod's own Domain rules, for trying parameters over many seeds. A tool, never a check. .\inspect.ps1 sim shows its words.
+if ($Command -eq 'sim') { $Command = 'replay'; $Rest = @('sim') + $Rest }
 # 2.22.10 (C0, SPEC-2.22.10 §3.13, §4.4): docs runs the three generators in order; each says its own last line.
 if ($Command -eq 'docs') {
     $failed = 0

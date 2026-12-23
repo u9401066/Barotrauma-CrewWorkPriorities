@@ -15,9 +15,12 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <NoWarn>CS1591;CS0649;CS0169;CS0414</NoWarn>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- 2.26: the crew simulator plays hundreds of evenings side by side. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <TieredCompilationQuickJitForLoops>false</TieredCompilationQuickJitForLoops>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Runner.cs;Fight.cs;Fight.Loop.cs" />
+    <Compile Include="Runner.cs;Fight.cs;Fight.Loop.cs;Sim\*.cs" />
     <Compile Include="..\..\CrewWorkPriorities\CSharp\Shared\Domain\**\*.cs" />
   </ItemGroup>
 </Project>

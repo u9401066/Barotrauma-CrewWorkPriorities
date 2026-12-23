@@ -1,0 +1,133 @@
+# Room sizes, ways and device kinds of one submarine (tools/boats.py describes the rows).
+room	225	1391	288	30	208	0
+room	364	616	-224	1168	208	1
+room	365	616	-432	1168	208	1
+room	368	-126	-235	157	230	1
+room	369	-568	-240	592	240	0
+room	370	-448	-432	352	144	1
+room	371	-672	-412	96	103	1
+room	372	-760	-392	80	64	1
+room	373	636	432	201	208	1
+room	374	-496	228	160	135	0
+room	377	328	254	363	299	0
+room	378	-1056	16	192	272	0
+room	379	-816	48	288	336	0
+room	380	-1496	0	688	304	0
+room	381	-544	20	256	281	0
+room	382	-392	0	48	240	0
+room	383	-392	208	48	176	0
+room	384	-110	200	515	192	0
+room	385	16	-8	768	224	1
+room	386	584	-8	368	224	0
+room	387	1640	-8	368	224	0
+room	388	1512	-234	624	227	0
+room	389	1112	-8	688	224	0
+room	390	912	232	288	256	0
+room	391	1216	272	320	240	0
+room	392	1420	300	29	153	0
+room	393	1446	305	23	106	0
+room	394	1470	300	23	57	0
+room	395	639	216	258	224	1
+room	811	-600	212	48	103	0
+room	812	-648	204	48	87	0
+way	382	385	-360	-26	1
+way	384	385	-234	80	1
+way	377	395	508	198	1
+way	386	389	768	-26	1
+way	384	377	146	198	1
+way	225	392	1405	300	0
+way	391	225	1376	288	0
+way	389	388	1360	-144	1
+way	389	387	1452	-26	1
+way	389	364	1066	-140	1
+way	385	368	-126	-144	1
+way	390	389	895	84	1
+way	395	386	639	104	0
+way	369	372	-760	-360	0
+way	369	371	-672	-360	0
+way	369	370	-448	-360	0
+way	372	371	-720	-392	0
+way	371	370	-624	-411	0
+way	383	384	-368	208	0
+way	381	382	-418	0	0
+way	379	381	-672	16	0
+way	378	379	-960	16	0
+way	392	393	1433	305	0
+way	393	394	1456	300	0
+way	380	378	-1157	0	1
+way	374	383	-422	228	1
+way	385	364	304	-144	1
+way	381	369	-480	-144	1
+way	364	365	304	-350	1
+way	390	391	1050	255	1
+way	385	364	156	-140	1
+way	811	374	-576	212	0
+way	812	811	-624	204	0
+way	377	385	329	86	1
+way	386	364	528	-140	1
+way	384	385	-9	86	1
+way	379	369	-724	-140	1
+way	387	388	1578	-140	1
+way	373	395	637	306	1
+way	386	364	690	-140	1
+device	battery	381	-558	-44
+device	battery	389	1120	-72
+device	engine	380	-1586	2
+device	fabricator	369	-711	-251
+device	fabricator	369	-342	-269
+device	fabricator	388	1708	-255
+device	gun	385	-142	38
+device	gun	389	1016	38
+device	gun	389	1080	38
+device	gun	389	1176	38
+device	gun	389	1240	38
+device	gun	391	1344	334
+device	gun	395	726	262
+device	helm	391	1279	252
+device	junction	369	-696	-214
+device	junction	380	-1352	37
+device	junction	381	-562	1
+device	junction	381	-556	-20
+device	junction	381	-556	-20
+device	junction	381	-556	-4
+device	junction	381	-556	-4
+device	junction	381	-536	-68
+device	junction	384	-204	232
+device	junction	384	-198	211
+device	junction	384	-198	211
+device	junction	384	-198	227
+device	junction	384	-198	227
+device	junction	385	-174	-23
+device	junction	385	344	-23
+device	junction	389	838	-31
+device	junction	389	1342	-49
+device	junction	389	1406	-31
+device	junction	391	1126	214
+device	junction	395	586	201
+device	oxygen	384	21	206
+device	pump	364	895	-280
+device	pump	365	895	-487
+device	pump	368	-163	-310
+device	pump	370	-360	-452
+device	pump	373	682	352
+device	pump	380	-1289	-128
+device	pump	388	1404	-324
+device	pump	391	1311	188
+device	reactor	379	-907	3
+device	reactor	379	-789	-33
+device	reactor	379	-782	-16
+device	reactor	379	-725	3
+device	store	225	1390	228
+device	store	369	-694	-272
+device	store	377	328	234
+device	store	378	-1085	-3
+device	store	380	-1262	120
+device	store	381	-422	72
+device	store	384	-92	216
+device	store	385	-287	-22
+device	store	386	478	-90
+device	store	387	1653	-42
+device	store	388	1488	-260
+device	store	389	914	-28
+device	store	390	854	226
+device	store	395	723	168

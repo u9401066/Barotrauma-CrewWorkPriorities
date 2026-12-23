@@ -52,6 +52,7 @@ from the repository root (Git Bash).
 | `git add …`, then `sh .githooks/pre-commit` (or `git commit`, which runs it) | **Before saying you're done.** The hook selects its checks from the staged files only and ends with a `PRECOMMIT selected=… results=… ok=… failed=… skipped=…` line; every selected check must pass, and a `skipped` one is reported as skipped. `--dry-run` shows the selection. |
 | `sh .githooks/pre-commit --range <previous tag>..HEAD` | The release gate, after the release commit: the same hook over the version's changed files, e.g. `v2.22.6..HEAD`. It stops when the working tree is not clean and needs `failed=0` and `skipped=0` (in range mode a skipped check counts as failed). |
 | `.\inspect.ps1 compare <old.dll> <new.dll> [renames.txt]` | After a refactoring. Explain every difference ([how](docs/TESTING.md#checking-a-refactoring)). |
+| `.\inspect.ps1 sim compare <Key=value>` | To see what another value of a weight would do over many simulated evenings ([the crew simulator](tools/README.md#the-crew-simulator-replaysim-226)). A tool for tuning: never a check, and its answer is a reason to try it in play, not a proof. |
 | `.\publicize.ps1`, then `.\check-all.ps1` | **Only** after a game or LuaCs update (every binding may break), or when the owner asks. Must end with `CHECK OK`. Not routine, not the release gate. |
 
 There is no CI and none is ever added (no `.github/workflows`). There are no unit tests. Use the hook, the read-only

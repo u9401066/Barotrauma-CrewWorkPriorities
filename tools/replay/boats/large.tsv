@@ -1,0 +1,164 @@
+# Room sizes, ways and device kinds of one submarine (tools/boats.py describes the rows).
+room	85	-656	-632	832	320	1
+room	91	1008	-632	832	320	1
+room	115	1152	740	192	265	1
+room	127	632	456	720	256	0
+room	129	-2584	184	1008	288	0
+room	131	400	184	544	288	0
+room	132	936	184	528	288	0
+room	135	1768	-104	848	288	1
+room	136	816	-104	1056	288	0
+room	137	-120	-104	816	288	0
+room	138	-2096	-104	736	288	0
+room	146	-1424	-568	704	640	0
+room	149	176	-360	2496	224	1
+room	189	-1320	576	880	496	0
+room	190	-304	456	1152	256	0
+room	234	-1544	184	1072	288	0
+room	235	-2120	-328	688	160	0
+room	284	2032	-376	352	257	1
+room	285	1768	-376	176	256	1
+room	288	-1128	-104	1200	288	0
+room	395	176	-632	832	320	1
+room	878	2640	-104	896	288	0
+room	898	1344	716	192	217	1
+room	965	1712	184	1024	288	0
+room	1126	1816	456	432	256	0
+room	1168	1296	468	608	279	1
+room	1221	-2208	576	896	496	0
+room	1261	2600	148	240	217	0
+room	1472	2570	-448	724	400	1
+room	1745	2096	456	128	256	0
+room	2116	2352	184	256	288	0
+room	2246	2112	-640	192	271	1
+room	2408	-440	184	1136	289	0
+way	135	149	1392	-264	1
+way	149	85	-656	-475	0
+way	288	146	-1664	-264	1
+way	878	1472	2752	-264	1
+way	138	235	-2126	-252	0
+way	1221	129	-2160	312	1
+way	115	1168	1136	600	0
+way	137	136	284	-144	1
+way	115	898	1245	711	1
+way	285	284	1852	-400	1
+way	190	127	268	432	1
+way	288	149	-640	-272	1
+way	149	395	168	-475	0
+way	149	91	1016	-475	0
+way	288	146	-1168	-272	1
+way	127	131	416	304	1
+way	136	149	768	-264	1
+way	132	965	1196	144	1
+way	965	136	1264	24	1
+way	132	136	912	24	1
+way	1168	132	1104	312	1
+way	127	131	560	312	1
+way	131	136	544	24	1
+way	878	1472	2576	-272	1
+way	2408	137	0	24	1
+way	234	288	-1664	24	1
+way	965	135	1920	24	1
+way	190	131	192	312	1
+way	189	2408	-928	312	1
+way	137	149	-160	-264	1
+way	131	132	668	144	1
+way	288	137	-532	-144	1
+way	1168	1126	1596	432	1
+way	136	135	1340	-144	1
+way	234	2408	-1012	144	1
+way	138	288	-1732	-144	1
+way	131	136	416	16	1
+way	129	138	-2352	16	1
+way	135	878	2188	-144	1
+way	2116	1261	2482	149	0
+way	1221	189	-1764	688	1
+way	189	190	-884	432	1
+way	1126	1745	2028	432	1
+way	965	2116	2220	144	1
+way	135	284	2096	-272	1
+way	284	2246	2096	-504	0
+way	129	138	-2160	24	1
+way	1126	965	1696	312	1
+way	2116	878	2400	24	1
+way	1221	129	-2352	304	1
+way	234	288	-1168	16	1
+way	127	1168	988	432	1
+way	129	234	-2084	144	1
+way	2408	131	124	144	1
+device	battery	234	-1842	80
+device	battery	234	-1842	176
+device	battery	234	-1778	80
+device	battery	234	-1778	176
+device	battery	965	1870	77
+device	battery	965	1960	77
+device	engine	129	-2966	188
+device	engine	146	-1660	-646
+device	fabricator	132	792	130
+device	fabricator	288	-1572	-164
+device	fabricator	288	-1002	-154
+device	fabricator	2408	-372	139
+device	gun	137	-444	-74
+device	gun	190	-134	494
+device	gun	965	1628	198
+device	gun	965	1730	198
+device	gun	965	1996	198
+device	helm	190	-379	441
+device	junction	138	-1870	-102
+device	junction	234	-1653	90
+device	junction	234	-1653	202
+device	junction	234	-1589	90
+device	junction	234	-1589	202
+device	junction	234	-1525	90
+device	junction	234	-1525	202
+device	junction	234	-1461	90
+device	junction	234	-1461	202
+device	junction	234	-1397	90
+device	junction	234	-1397	202
+device	junction	234	-1333	90
+device	junction	234	-1333	202
+device	junction	1126	1707	458
+device	junction	1126	1771	378
+device	junction	1126	1771	458
+device	junction	1126	1835	378
+device	junction	1126	1835	458
+device	junction	1126	1899	458
+device	junction	1126	1900	379
+device	oxygen	146	-1588	-376
+device	pump	85	-476	-713
+device	pump	91	1092	-713
+device	pump	146	-1249	-866
+device	pump	235	-2069	-386
+device	pump	285	1782	-480
+device	pump	395	260	-713
+device	pump	898	1332	629
+device	pump	1168	1057	350
+device	pump	1472	2436	-601
+device	pump	2246	2124	-754
+device	reactor	138	-2080	-156
+device	store	85	-556	-599
+device	store	91	1012	-599
+device	store	127	824	439
+device	store	129	-2163	167
+device	store	131	184	145
+device	store	132	986	124
+device	store	135	1625	-156
+device	store	136	987	-143
+device	store	137	-30	-159
+device	store	138	-2276	-156
+device	store	146	-1223	-655
+device	store	149	914	-399
+device	store	189	-1282	432
+device	store	190	-602	439
+device	store	234	-1072	145
+device	store	288	-599	-121
+device	store	395	180	-599
+device	store	878	3018	-157
+device	store	965	1782	92
+device	store	1126	1990	366
+device	store	1168	1451	411
+device	store	1221	-2178	432
+device	store	1261	2636	134
+device	store	1472	2514	-459
+device	store	2116	2308	116
+device	store	2408	-302	80
