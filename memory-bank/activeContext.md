@@ -4,7 +4,7 @@
 
 ## Current focus
 
-- **2.26.1** (2026-12-24, not released yet): what the first starts in a copy of the game showed. `AIObjectiveLeaveSub.Clearing` (clear of the hatch
+- **2.26.1** (2026-12-24): what the first starts in a copy of the game showed. `AIObjectiveLeaveSub.Clearing` (clear of the hatch
   before steering for the goal), `DoorControl.HandWorked`/`CanOpen`/`NodePenaltyPostfix` (a sea hatch without a button is no way, vanilla thinks it
   is), `Haul.EntryHull(bot)`, `Mining.FaceInSight`/`StandSpot`. Mining works from the order to the cabinet on the Typhon. Reviewed after that; the repairs
   have not run in the game: one test for a way out or in (`AIObjectiveLeaveSub.SeaGap`/`WayThrough`, `DoorControl.SeaDoors.cs`; `Escort.IsExit` = somebody

@@ -86,8 +86,11 @@ and when it did, never got home. Then what a review of these repairs found, in t
 - Two guards went out with the player, with suits, guns and lamps they fetched themselves. When crawlers came, the turret and a guard fired.
 - After the review, mining again on three boats: K-01 Nautilus (7 pieces of 8, out and in by the hatch with levers), Dugong (8 of 8, by the airlock)
   and Royal Honk 2 (4 of 4, by the airlock whose doors work against each other; no water came in). No exception.
-- **Not tested:** the game with other gameplay mods, Neurotrauma among them, and a round with a player who plays. The three tries, leaving a wreck, and
-  most of "The crew aboard" and "The F3 console" were checked against the game's code only. The numbers in the rules are estimates.
+- The finished version on the K-01 with Neurotrauma and eight bots: 8 pieces of 8, from the order to the cabinet in 80 seconds. A bleeding crewmate
+  was treated meanwhile. No exception.
+- With Neurotrauma, a medic at CPR called for adrenaline, and a crewmate fetched it in four seconds.
+- **Not tested:** the game with a full set of mods, and a long round with a player who plays. The three tries, leaving a wreck, the line of fire, and most
+  of "The crew aboard" and "The F3 console" were checked against the game's code only. The numbers in the rules are estimates.
 
 ## [2.26.0.1] - 2026-12-24
 
