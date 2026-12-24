@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-777 keys: Feature 329, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
+778 keys: Feature 330, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -548,6 +548,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<StockFixes armorykey>` | Feature | true |  | now / 立即 | Weapons: key holders first | 軍械先找有鑰匙的人收 | armorykey="true"：地上的武器、彈藥、炸藥先由打得開該放的櫃子（指定的、主櫃、軍械區的）的 bot 收 |
 | `<StockFixes seakeep>` | Value | 6 | 0–50 | now / 立即 | Materials kept at sea | 海上每種材料留幾個 | seakeep（0–50，預設 6）：在海上照庫存帳自己做東西（電池、你自己加的材料目標…）時，每種材料至少留幾個不用，留給修理、醫官做藥和你自己製作。 |
 | `<HomeFixes outposthands>` | Feature | true |  | now / 立即 | Back aboard when there is work | 船上有事就從據點派人回去 | outposthands="true"：停在別人的據點、船上能做事的不到兩個人、船上有工作超過 20 秒沒人做時， 閒著的 bot 回船去做（最多到兩個人在船上 |
+| `<HomeFixes stationgear>` | Feature | true |  | now / 立即 | Gear up at our own outpost | 在自家哨站換好裝備、補日常用品 | stationgear="true"：自己的哨站是補給船員的家。 |
 | `<HomeFixes requests>` | Feature | true |  | now / 立即 | Player item requests | 玩家喊話要東西 | requests：玩家在聊天打「!拿 鋼 5」「!bring steel 5」（中英文、全形半形都行，「!拿鋼5」「x5」「×5」也可以），有空的 bot 拿去給他 （放進背包，放不下就放進他正在用、沒在跑的加工台，再不行放腳邊） |
 | `<HomeFixes fabhelp>` | Feature | true |  | now / 立即 | Bring missing fabricator materials | 加工台缺料送過去 | fabhelp：玩家站在加工台前打「!缺」（或「!缺 潛水衣」），bot 把那個配方缺的材料拿來、放進加工台（沒在跑時） |
 | `<HomeFixes fabwhole>` | Feature | true |  | now / 立即 | Only whole recipes | 湊不齊就不送 | fabwhole（2.26.0）：自動送之前先算船上湊不湊得齊（加工台裡、連著的櫃子裡、他身上的都算他已經有的）。 |

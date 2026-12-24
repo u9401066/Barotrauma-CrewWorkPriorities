@@ -124,6 +124,8 @@ namespace CrewWorkPriorities
             "stockfixes.assign", "stockfixes.armorykey", "boardfixes.idlewalk", "homefixes.outposthands",
             // 2.26.0 (F2): no half recipe at the fabricator (false: what there is is brought); HomeFixes' tab, read at each look.
             "homefixes.fabwhole",
+            // 2.26.2: the crew's gear out of our own station (false: the station's things stay there); read each second.
+            "homefixes.stationgear",
         };
 
         /// <summary>

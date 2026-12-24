@@ -212,6 +212,24 @@ namespace CrewWorkPriorities
             return row;
         }
 
+        /// <summary>
+        /// 2.26.2: the station can spare this thing for the crew's own kit: more of its kind lie there than it keeps (a target's kind by
+        /// the docked count and its reserve, anything else by the prefab and stationkeep), those a bot is already fetching left out.
+        /// </summary>
+        internal static bool StationSpares(Item item)
+        {
+            int left = 0, reserve = Settings.StationKeep;
+            int row = rows.FindIndex(r => r.Target.Side == HomeSide.Sub && PrefabMay(r.Target, item.Prefab));
+            if (row >= 0) { reserve = rows[row].Reserve; }
+            else { ItemScan.OfPrefab(item.Prefab.Identifier, countScratch); }
+            foreach (var spare in row >= 0 ? rows[row].Spares : countScratch)
+            {
+                if (spare.Removed || spare.Condition <= 0f || spare.GetRootInventoryOwner() is Character || HomeScope.LyingPlace(spare) != HomePlace.Station) { continue; }
+                if (Storage.HoldsSpares(spare.Container) && Outfit.ReservedBy(spare) == null) { left++; }
+            }
+            return HomeScope.MayDraw(HomePlace.Station, HomePlace.Sub, DrawNeed.Restock, left, reserve, consumerHasUsable: true);
+        }
+
         /// <summary>What the station keeps of a kind when the sub draws from it: its own target's count (with &lt;Home&gt;'s reserve), else stationkeep.</summary>
         private static int StationReserve(StockTarget t, List<Row> station)
         {

@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     /// Why something is taken from the other home place (<see cref="HomeScope.MayDraw"/>): Normal never crosses; Critical
     /// (air for an occupied room, ammo while boarded, sealing a breach into an occupied room) above the reserve; Rescue (a
     /// suffocating person, a waiting patient) even from the reserve; Restock (2.20.7: the station's spares below its reserve,
-    /// moved over from the sub's surplus for good) only above the source's reserve. Not "Need": several classes nest a type
+    /// moved over from the sub's surplus for good; 2.26.2: the crew's own gear out of the station) only above the source's reserve. Not "Need": several classes nest a type
     /// of that name.
     /// </summary>
     internal enum DrawNeed { Normal, Critical, Rescue, Restock }

@@ -966,6 +966,7 @@
       overprofile="true"（2.21.1，預設）時，<Wear upgrade="true"> 而且清單裡是防具的（保安官的防彈頭盔、防彈衣），
       清單只是下限：防護不低於清單中船上最好的那件、總分又更高的模組裝備也可以換上（例如 DSW 重型防彈背心），
       <Wear> 也把它當成已經穿好，不會再換回清單的那件。2.26.1：清單裡的幾件之間只看清單的順序，評分不再插手（以前兩邊意見不同，頭盔換來換去）。
+      2.26.2：停靠自家哨站時，哨站櫃子裡和地上的也算（<HomeFixes stationgear>）。
     換下來的放回新的原本的位置（櫃子），放不下就收進背包（之後由「收納」放回）。兩個人不會去搶同一件。
       優先度 priority（預設 30），低於所有補貨（24-35 中排在它前面的先做）。
     背在背上的武器（重機槍、榴彈發射器等）、陣亡隊友的行李袋不算包包。profile 有 <Wear slot="bag"> 的照 profile。
@@ -3705,8 +3706,13 @@
        2.25.0（新行為，預設開）：outposthands="true"：停在別人的據點、船上能做事的不到兩個人、船上有工作超過 20 秒沒人做時，
          閒著的 bot 回船去做（最多到兩個人在船上；照玩家命令的、受傷的不叫；出港召回開始後照召回）。
          只叫做得了那裡工作的人（有鑰匙、有技能）；回船 45 秒還沒接到工作，那個房間休息 5 分鐘（人命和船的事不等）。自己的哨站不用這一項（那裡本來就兩邊都做）。
-         F3：「[CWP 出港] A 從據點回船做事」。false＝2.23.0（在岸上待到出港召回）。 -->
-  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" fabwhole="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationdefence="true" responseorder="true" outposthands="true" />
+         F3：「[CWP 出港] A 從據點回船做事」。false＝2.23.0（在岸上待到出港召回）。
+       2.26.2（新行為，預設開）：stationgear="true"：自己的哨站是補給船員的家。停靠在自家哨站、平時、站裡沒有警報、沒在出港召回時，船員直接換上哨站櫃子裡或
+         地上更好的衣服、護甲、頭盔、包包和工具，換下來的留在哨站的櫃子；清單上的日常用品（<Carry>、<Wear>、燃料和電池）人在哨站就近拿，船上沒有時也過去拿。
+         拿了就算船員的，不會再被帶回去；船上的東西不會因此搬去哨站。不拿：居民身上、工作站和畜欄裡的，你指定用途的櫃子（!櫃子、cwp_storage home）裡的，
+         你剛放下的（playerhold 秒內），要拆的，潛水衣和面罩，還有哨站要留的數量（庫存目標的保留量，其他每種 <HomeStock stationkeep> 個；衣服和包包不留，因為舊的會放回去）。
+         從船上過去的人照 <Home stationhands subwatch>。F3：「[CWP 哨站] A 從哨站拿 …」「[CWP 換裝] A：X → Y…」。false＝2.26.1（哨站的東西不拿）。 -->
+  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" fabwhole="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationdefence="true" responseorder="true" outposthands="true" stationgear="true" />
 
   <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。
        ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買；false＝只有停靠在家時才補（2.22.1）。

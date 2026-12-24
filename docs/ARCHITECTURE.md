@@ -1061,6 +1061,13 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
 - **A garment kept for a crewmate stays where it is** (`Outfit.Claimed`): gathering, the floor sweep and vanilla's tidying leave alone
   what somebody is about to put on. A fighter hands nothing over that costs it more than twice the margin, nor what would be kept for
   itself once it is off (`Outfit.Yield.cs`).
+- **Our own station is where the crew is supplied from** (2.26.2, `<HomeFixes stationgear>`). `HomeScope.Supply.cs` says when, once a
+  second: joined, calm, no alarm there, nobody needed aboard, no recall; a bot aboard only while the sub can spare it.
+  `Loadout.StationGives` says what: nothing a resident, a machine or a player has (cabinets a player set included), no diving gear, and
+  only above what the station keeps (`StockTargets.StationSpares`); clothes, bags and better tools without a reserve, because the old one
+  stays there instead. Restocking, upgrades and the everyday swaps ask it through `Loadout.IsRestockSource` and `MayFetch`; ingredients
+  never do. A trip for it carries `TripInfo.FromStation`: what it takes is recorded as the sub's and what it leaves as the station's, so
+  the carry-back undoes nothing. Nothing of the sub's goes to the station this way.
 - **Room is a slot for ordinary things** (`Storage.Slots.cs`, `Storage.Capacity.cs`). What a slot takes says it: vanilla names the size
   tags (`smallitem`, `mediumitem`) or nothing; a slot for bags, a pallet, a rack for shells, weapons or suits names what it is for.
   The zones' room and the main cabinets' free slots count the ordinary ones only, a mission's cargo with its slot not at all, and a

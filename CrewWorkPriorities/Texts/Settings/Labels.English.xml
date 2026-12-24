@@ -1342,4 +1342,6 @@
   <cwp.setting.boardfixes.idlewalk.desc>An idle bot takes a chore up to three minutes' walk away; someone nearer or a better job still comes first. Off: a chore is left lying when the walk costs more than it is worth (about 30 seconds for the smallest).</cwp.setting.boardfixes.idlewalk.desc>
   <cwp.setting.homefixes.outposthands>Back aboard when there is work</cwp.setting.homefixes.outposthands>
   <cwp.setting.homefixes.outposthands.desc>Docked at someone else's outpost with the crew ashore and work waiting on the sub, up to two idle bots go back aboard. Off: they stay ashore until the departure recall.</cwp.setting.homefixes.outposthands.desc>
+  <cwp.setting.homefixes.stationgear>Gear up at our own outpost</cwp.setting.homefixes.stationgear>
+  <cwp.setting.homefixes.stationgear.desc>Docked at your own outpost in calm, the crew changes into better clothes, armour, bags and tools lying there and fills its everyday kit there; the old ones stay in the outpost. Never from residents, from cabinets you set, or what you just put down, and the outpost keeps its reserve. Off: the outpost's things stay there.</cwp.setting.homefixes.stationgear.desc>
 </infotexts>

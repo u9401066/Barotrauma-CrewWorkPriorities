@@ -1342,4 +1342,6 @@
   <cwp.setting.boardfixes.idlewalk.desc>Свободный бот берет мелкую работу, до которой не больше трех минут ходьбы; тот, кто ближе, и более важное дело все равно впереди. Выкл.: дело не берут, если дорога дороже него (около 30 секунд для самого мелкого).</cwp.setting.boardfixes.idlewalk.desc>
   <cwp.setting.homefixes.outposthands>Назад на борт, если есть работа</cwp.setting.homefixes.outposthands>
   <cwp.setting.homefixes.outposthands.desc>У чужого аванпоста, когда экипаж на берегу, а на подлодке ждет работа, до двух свободных ботов возвращаются на борт. Выкл.: они остаются на берегу до сбора перед отплытием.</cwp.setting.homefixes.outposthands.desc>
+  <cwp.setting.homefixes.stationgear>Снаряжаться на своей станции</cwp.setting.homefixes.stationgear>
+  <cwp.setting.homefixes.stationgear.desc>У своей станции в спокойное время экипаж переодевается в лучшую одежду, броню, сумки и инструменты, лежащие там, и пополняет там обычный набор; старое остается на станции. Не берут вещи жителей, из назначенных тобой шкафов и то, что ты только что положил; запас станции остается. Выкл.: вещи станции не трогают.</cwp.setting.homefixes.stationgear.desc>
 </infotexts>

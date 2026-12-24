@@ -117,7 +117,7 @@ namespace CrewWorkPriorities
                 return;
             }
             // Changing back puts on what the bot wore, worn out or not; a swap goes for usable items only.
-            if (Target.Removed || (Purpose != ClothesPurpose.Restore && (Target.Condition <= 0f || !Loadout.IsRestockSource(Target, character))))
+            if (Target.Removed || (Purpose != ClothesPurpose.Restore && (Target.Condition <= 0f || !(Loadout.IsRestockSource(Target, character) || Loadout.StationGives(Target)))))
             {
                 Failure = "已經不在了";
                 Abandon = true;

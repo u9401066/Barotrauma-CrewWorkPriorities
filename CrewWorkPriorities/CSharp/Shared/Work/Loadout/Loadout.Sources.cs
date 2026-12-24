@@ -6,6 +6,32 @@ namespace CrewWorkPriorities
     internal static partial class Loadout
     {
         /// <summary>
+        /// 2.26.2 (&lt;HomeFixes stationgear&gt;): our own station gives this thing to the crew for good, now (<see cref="HomeScope.Supplying"/>):
+        /// it lies on its floor or in a cabinet there, in nobody's hands, in no machine or gear and no cabinet a player set
+        /// (cwp_storage home, "!櫃子"), not a resident's, not touched by a player lately (TakeGate), not to be scrapped, not a diving
+        /// suit or mask (those stay for whoever is in the station, <see cref="HomeScope.MayWear(HomePlace, HomePlace)"/>), and above
+        /// what the station keeps of its kind. No reserve for clothes, armour and bags, nor for a better tool (<paramref name="exchange"/>):
+        /// the old one comes back in its place. The sub's own things left there are the crew's anyway.
+        /// </summary>
+        internal static bool StationGives(Item item, bool exchange = false)
+        {
+            if (!HomeScope.Supplying || item == null || item.Removed || (item.Submarine != null && item.Submarine != HomeScope.Station)) { return false; }
+            var root = item.GetRootInventoryOwner();
+            if (root is Character || (item.Submarine ?? root?.Submarine) != HomeScope.Station || item.CurrentHull == null) { return false; }
+            if (HomeScope.NotOurs(item) || ItemBans.Banned(item.Prefab) || Item.DeconstructItems.Contains(item) || DivingGear.IsDivingGear(item)) { return false; }
+            var box = item.Container;
+            if (!Storage.HoldsSpares(box) || Storage.PlayerHome(box) || Storage.PlayerHome(item.RootContainer) || TakeGate.Judge(item) != PlayerFirstVerdict.Free) { return false; }
+            return exchange || HomeScope.Origin(item, quiet: true) != HomePlace.Station || Outfit.SlotOf(item) != null || StockTargets.StationSpares(item);
+        }
+
+        /// <summary>
+        /// The bot may go for this very item: <see cref="IsRestockSource(Item, Character)"/>, or one our station gives, also from
+        /// aboard while the sub can spare the bot (<see cref="HomeScope.Supplies"/>): a fetch of one given item walks across the dock.
+        /// </summary>
+        internal static bool MayFetch(Item item, Character character, bool exchange = false) =>
+            IsRestockSource(item, character) || (HomeScope.Supplies(character) && StationGives(item, exchange));
+
+        /// <summary>
         /// A source for a flagged need (2.20.6): what <see cref="IsRestockSource(Item, Character)"/> allows within one home
         /// place, and across places only by <see cref="HomeScope.MayDraw"/>: a rescue (a tank or mask for someone
         /// suffocating, medicine for a waiting patient, the blood bank's emergency) even from the source's reserve, a

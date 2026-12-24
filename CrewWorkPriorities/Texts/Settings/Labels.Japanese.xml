@@ -1342,4 +1342,6 @@
   <cwp.setting.boardfixes.idlewalk.desc>手の空いたボットは、歩いて3分以内の雑務も引き受けます。より近い人やより大事な仕事が優先です。オフ：歩く手間のほうが大きい雑務は放置します（最も小さい雑務で約30秒）。</cwp.setting.boardfixes.idlewalk.desc>
   <cwp.setting.homefixes.outposthands>艦に仕事があれば戻る</cwp.setting.homefixes.outposthands>
   <cwp.setting.homefixes.outposthands.desc>他所の前哨基地にドッキング中、乗組員が上陸していて艦に手つかずの仕事があるとき、手の空いたボットが2人まで艦に戻ります。オフ：出港前の招集まで上陸したまま。</cwp.setting.homefixes.outposthands.desc>
+  <cwp.setting.homefixes.stationgear>自分の前哨基地で装備を整える</cwp.setting.homefixes.stationgear>
+  <cwp.setting.homefixes.stationgear.desc>自分の前哨基地にドッキング中の平時、乗組員はそこにある、より良い服・防具・バッグ・工具に着替え、日用品もそこで補充します。古い物は前哨基地に残します。住人の物、用途を指定した棚、置いたばかりの物は取らず、基地の予備も残します。オフ：前哨基地の物は取りません。</cwp.setting.homefixes.stationgear.desc>
 </infotexts>

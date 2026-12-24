@@ -213,7 +213,10 @@ namespace CrewWorkPriorities
             state.Detail = Describe(character, worn, target);
             state.YieldTo = yieldTo;
             state.Objective = new AIObjectiveChangeClothes(character, manager, target, slot);
-            Executor.Trips.Add(manager, state.Objective, new TripInfo(GearKind.Wear, $"換穿{target.Name}", Settings.Priority, Cond.Peace));
+            Executor.Trips.Add(manager, state.Objective, new TripInfo(GearKind.Wear, $"換穿{target.Name}", Settings.Priority, Cond.Peace)
+            {
+                FromStation = HomeScope.LyingPlace(target) == HomePlace.Station
+            });
         }
 
         /// <summary>The least gain worth a trip: the margin (a bag's a little more), and a tenth of what is worn now.</summary>
@@ -274,48 +277,12 @@ namespace CrewWorkPriorities
             if (item.Condition <= 0f || item.IgnoreByAI(character) || Item.DeconstructItems.Contains(item) || item.HasTag(DespawnContainer)) { return false; }
             if (state.Ignored.TryGetValue(item, out double until) && now < until) { return false; }
             if (HasContents(item)) { return false; }
-            if (character.HasEquippedItem(item) || Precious.IsPrecious(item) || !Loadout.IsRestockSource(item, character)) { return false; }
+            if (character.HasEquippedItem(item) || Precious.IsPrecious(item) || !Loadout.MayFetch(item, character)) { return false; }
             if (Ownership.PlayerTouchedWithin(item, Settings.PlayerWait)) { return false; }
             // Not out of a fabricator/deconstructor or a cabinet the bot can't open.
             if (item.Container is Item box && (box.GetComponent<Fabricator>() != null || box.GetComponent<Deconstructor>() != null)) { return false; }
             if (item.ParentInventory is ItemInventory cabinet && !cabinet.Container.HasRequiredItems(character, addMessage: false)) { return false; }
             return true;
-        }
-
-        /// <summary>Someone else is on the way to put it on, or it is reserved for someone else. No allocation (2.26.0: asked for every loose thing).</summary>
-        internal static bool Claimed(Item item, Character character)
-        {
-            if (IsReserved(item, character)) { return true; }
-            foreach (var p in states)
-            {
-                if (p.Value.Objective?.Target == item && p.Key != character) { return true; }
-            }
-            return false;
-        }
-
-        private static Dictionary<Item, (Character By, double Until)> reserved => Mine.reserved;
-
-        /// <summary>Someone other than <paramref name="character"/> is on the way to put it on (a bag, an escort's suit).</summary>
-        internal static bool IsReserved(Item item, Character character) =>
-            item != null && reserved.TryGetValue(item, out var r) && r.By != character && !r.By.Removed && !r.By.IsDead && GameClock.Now < r.Until;
-
-        /// <summary>Who is on the way to put it on right now (null: nobody).</summary>
-        internal static Character ReservedBy(Item item) =>
-            item != null && reserved.TryGetValue(item, out var r) && !r.By.Removed && !r.By.IsDead && GameClock.Now < r.Until ? r.By : null;
-
-        /// <summary>An escort is on its way to put this bag (or suit) on: no one else's outfit swap goes for it meanwhile.</summary>
-        internal static void Reserve(Item item, Character by, double seconds)
-        {
-            if (item == null || by == null) { return; }
-            if (reserved.Count > 64)
-            {
-                // 2.21.3 review: only what has run out or lost its holder goes (clearing it all dropped the combat loadout's
-                // hour-long hold on the everyday garment); still full, the one that ends soonest goes.
-                double now = GameClock.Now;
-                foreach (var gone in reserved.Where(kv => kv.Key.Removed || kv.Value.By.Removed || kv.Value.By.IsDead || now >= kv.Value.Until).Select(kv => kv.Key).ToList()) { reserved.Remove(gone); }
-                if (reserved.Count > 64) { reserved.Remove(reserved.OrderBy(kv => kv.Value.Until).First().Key); }
-            }
-            reserved[item] = (by, GameClock.Now + seconds);
         }
 
         /// <summary>
@@ -376,12 +343,6 @@ namespace CrewWorkPriorities
             if (Claimed(item, character)) { why = "別人要"; return false; }
             if (CombatUnfit(character, item) is string unfit) { why = unfit; return false; }
             return true;
-        }
-
-        /// <summary>2.21.3: lets go of a reservation <paramref name="by"/> holds (a combat record kept the everyday garment).</summary>
-        internal static void Unreserve(Item item, Character by)
-        {
-            if (item != null && reserved.TryGetValue(item, out var r) && r.By == by) { reserved.Remove(item); }
         }
 
         /// <summary>The slot in words.</summary>
