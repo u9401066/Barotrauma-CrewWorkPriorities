@@ -15,9 +15,29 @@
 
 ## 看起來像這樣
 
+遊戲實拍（2.26.1，測試伺服器，原版潛艇 Typhon）。地點、傷勢和命令是安排的，船員做的事和說的話都是他們自己的。
+
+<!-- demo -->
+
+![遊戲實拍：玩家用命令輪盤叫人護衛，bot 回答「Aye!」，護衛、醫官和助手一起從氣閘出去](docs/images/demos/escort.gif)
+
+**帶人出艙。**命令輪盤 → 移動 → 陪同出艙 → 護衛、救護或助手，一個一個下。他們會自己去拿潛水衣、槍和燈，再一起出去。船外的光線比實際遊玩時亮。
+
+<!-- demo -->
+
+![遊戲實拍：玩家叫 bot 去採礦，它回答後從氣閘出去，把礦石從岩壁切下來](docs/images/demos/mining.gif)
+
+**派人採礦。**命令輪盤 → 移動 → 採礦 → 潛艇周圍。bot 會拿切割器出去，採完 50 公尺內的礦，帶回船上收好。船外的光線比實際遊玩時亮。
+
+<!-- demo -->
+
+![遊戲實拍：船員心跳停止，醫官做 CPR 並開口要腎上腺素，另一個船員跑去拿](docs/images/demos/first-aid.gif)
+
+**兩個人救一個。**不用下命令：醫官留在旁邊做 CPR，缺什麼就開口，由別人拿來。要有 Neurotrauma；原版遊戲沒有心跳停止這回事。
+
 ![示意圖，不是遊戲畫面：爬行者來襲，貨艙破了洞，旁邊沒有敵人之後一個人去焊，砲繼續打](docs/images/scenes/breach.gif)
 
-畫出來的「交戰中的破洞」。其他圖畫故事（示意圖，不是遊戲畫面）：[你在船外倒下的時候](docs/images/scenes/you-are-down.png) ·
+另外也有畫的：「交戰中的破洞」。其他圖畫故事（示意圖，不是遊戲畫面）：[你在船外倒下的時候](docs/images/scenes/you-are-down.png) ·
 [你坐砲位的時候](docs/images/scenes/you-at-the-gun.png) · [你在加工台的時候](docs/images/scenes/you-at-the-fabricator.png) ·
 [斷了肋骨](docs/images/scenes/broken-ribs.png) · [真實回合重播](docs/images/scenes/replay.png)。
 

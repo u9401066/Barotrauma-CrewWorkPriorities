@@ -51,20 +51,20 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
 6. The GitHub description: `gh repo edit --description "<the description line of github-about.txt>"` and
    `--add-topic <topic>` for each topic.
 
-## What to upload for 2.26.0
+## What to upload for 2.26.1
 
-Steam has 2.23.0.1; 2.25.2 was released on GitHub only. So nearly everything on the page is new:
+Steam has 2.23.0.1; 2.25.2 and 2.26.0 were released on GitHub only. So nearly everything on the page is new:
 
 | # | What | From |
 | --- | --- | --- |
-| 1 | The mod itself, title exactly `Crew Work Priorities` | `LocalMods/CrewWorkPriorities`, after `tools/install-to-game.ps1` (2.26.0) |
-| 2 | Change note, 2.25.2 and 2.26.0 in one | `workshop/changenote.txt` |
-| 3 | Description, with two pictures: push `main` to GitHub first, they are read from there | `workshop/description.bbcode` |
+| 1 | The mod itself, title exactly `Crew Work Priorities` | `LocalMods/CrewWorkPriorities`, after `tools/install-to-game.ps1` (2.26.1) |
+| 2 | Change note, everything since 2.23.0.1 | `workshop/changenote.txt` |
+| 3 | Description, with three films: push `main` to GitHub first, they are read from there | `workshop/description.bbcode` |
 | 4 | Preview | `workshop/preview.gif` |
-| 5 | Gallery: six picture stories (new), then the thirteen cards (their footer says 2.26.0) in place of the old ones, in the order below | `docs/images/scenes/`, `docs/images/cards/` |
+| 5 | Gallery: the three films (`docs/images/demos/`: mining, escort, first-aid), six picture stories, then the thirteen cards (their footer says 2.26.1) in place of the old ones, in the order below | `docs/images/scenes/`, `docs/images/cards/` |
 | 6 | The GitHub description | `workshop/github-about.txt` |
 
-After the first played evening of 2.26.0: the testing line in the description.
+After the first played evening of 2.26.1: the testing line in the description.
 
 ## Gallery images
 
@@ -107,13 +107,10 @@ are. The footer says the CWP version from `filelist.xml`: **at a version bump, m
 The description's languages line follows `CrewWorkPriorities/Texts/Languages.xml`, and says which texts no native speaker has read; its
 testing line says plainly when the version has not been played yet: change it once it has.
 
-The description shows two pictures: the moving story `docs/images/scenes/breach.gif` after the introduction and
-`docs/images/scenes/you-are-down.png` after the crew list (both languages are in the pictures; more would push the description
-over 7,800 bytes, so the other stories and the diagrams are gallery images). Steam shows a description image about 630 px wide:
-the GIF is readable at that size, the story is a link to its full-size PNG, `[url=<png>][img]<png>[/img][/url]`. The addresses
-are `https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/scenes/<name>`: they read the
-`main` branch on GitHub, so push the release before pasting the description; a picture that is not on `main` yet shows as a
-broken image.
+The description shows three films of the game, `docs/images/demos/` (mining, escort, first-aid), after the introduction; more would push it over
+7,800 bytes, so the picture stories and the diagrams are gallery images. Say beside a film what was set up for it (places, wounds, orders, light;
+first aid needs Neurotrauma). The addresses are `https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/...`: push
+`main` to GitHub before pasting the description.
 
 **When a diagram changes** (its source in `docs/diagrams/`, from the repository root, Windows PowerShell):
 

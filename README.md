@@ -20,9 +20,33 @@ part is vanilla again.
 
 ## What it looks like
 
+Filmed in the game (2.26.1, a test server, the vanilla submarine Typhon). The places, the wounds and the orders were set up; what the crew does and says
+is its own.
+
+<!-- demo -->
+
+![In the game: a player orders a guard with the command wheel, the bot says Aye, then guard, medic and helper leave the airlock together](docs/images/demos/escort.gif)
+
+**Take people along.** Command wheel → Movement → *Escort me outside* → Guard, Medic or Helper, for each of them. Watch them fetch suits, guns and
+lamps by themselves and leave together. The water is lit brighter than in play.
+
+<!-- demo -->
+
+![In the game: a player orders a bot to go mining, it answers, leaves by the airlock and cuts ore out of the rock](docs/images/demos/mining.gif)
+
+**Send somebody mining.** Command wheel → Movement → *Go mining* → *Around the sub*. The bot gets a cutter, goes out, cuts what is within 50 m and puts
+it away aboard. The water is lit brighter than in play.
+
+<!-- demo -->
+
+![In the game: a crewmate's heart stops, the medic does CPR and calls for adrenaline, another crewmate runs to fetch it](docs/images/demos/first-aid.gif)
+
+**Two at a patient.** No order needed: the medic stays at the CPR and asks for what is missing, somebody else brings it. Only with Neurotrauma; the
+game itself has no cardiac arrest.
+
 ![Illustration, not gameplay: crawlers attack, a hole opens in the cargo hold, one bot welds it once nothing is near while the gun keeps firing](docs/images/scenes/breach.gif)
 
-A breach in a fight, drawn. More picture stories (illustrations, not gameplay):
+And drawn: a breach in a fight. More picture stories (illustrations, not gameplay):
 [when you go down outside](docs/images/scenes/you-are-down.png) · [you at the gun](docs/images/scenes/you-at-the-gun.png) ·
 [you at the fabricator](docs/images/scenes/you-at-the-fabricator.png) · [broken ribs](docs/images/scenes/broken-ribs.png) ·
 [a real round, replayed](docs/images/scenes/replay.png).

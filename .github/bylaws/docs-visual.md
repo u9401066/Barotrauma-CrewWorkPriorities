@@ -84,10 +84,10 @@ behaviour change whose diagram is now wrong is not finished.
 ## Article 6: Demos only with real screenshots
 
 1. A demo is marked with an HTML comment holding only the word `demo` (`<!--`, `demo`, `-->` on one line) and shows a
-   real screenshot of the game or a terminal: the input or command to reproduce it, what to look at, and its limits.
+   real screenshot of the game or a terminal, or a GIF filmed in the game (`docs/images/demos/`, at most 1 MiB): the input or command to reproduce it, what to look at, and its limits.
    It is embedded with a relative Markdown path and alt text.
-2. A drawing, a mock-up or an invented console output is never presented as a demo. No real screenshots exist yet, so
-   there are no demos yet.
+2. A drawing, a mock-up or an invented console output is never presented as a demo. What was set up for a film (places,
+   wounds, orders, light) is said beside it; the words in a caption's quotation marks were really said in that take.
 3. A screenshot is de-identified: no player, Steam or server names, no Steam IDs, no save names, no user paths. Bot names
    the game gave are fine.
 
