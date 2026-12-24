@@ -96,7 +96,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Taking from one place for use in another: always within one place; across places only for a flagged need
-        /// while the consumer has nothing usable of its own. A rescue ignores the source's reserve (a life outranks the next
+        /// while the consumer has nothing usable of its own (usable: it fits, is worth using, isn't locked away and can be
+        /// reached; a 10 % tank isn't, one spent tank must not block a draw). A rescue ignores the source's reserve (a life outranks the next
         /// voyage); a critical need leaves the reserve there. Normal needs (loadout, comfort, upgrades, crafting stock,
         /// the station's reactor fuel) never cross. A restock (2.20.7) is no emergency and a transfer for good: it takes
         /// only what the source holds above its reserve, whatever the consumer still has (it is below its own reserve).

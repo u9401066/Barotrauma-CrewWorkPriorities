@@ -34,8 +34,6 @@ namespace CrewWorkPriorities
         {
             public Job Job;
             public double Since;
-            /// <summary>Last time the bot acted on it (<see cref="Acting"/>).</summary>
-            public double LiveAt = double.NegativeInfinity;
         }
 
         /// <summary>The duties now: each live DamageDuty lease the board granted, mapped onto this second's job (<see cref="Apply"/>).</summary>

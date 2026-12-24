@@ -70,6 +70,7 @@ flowchart TD
 | 登記在 `.githooks/visual-docs.tsv` 的文件 | `VISUALDOCS` |
 | `*.xml`；`tools/` 或 `.githooks/` 裡的腳本 | `XML`；`SCRIPTS` |
 | `CrewWorkPriorities/CSharp/Shared` 底下的 `*.cs` | `GREPS`（A4、A8）、對這些檔案跑 `LINT` 和棘輪、`BUILD DedicatedServer` + `INSPECT`、`SAID`（2.23.1；`Texts/Lines/Said.*` 和 `medical*.xml` 也會選到）、`BINDCHECK`，碰到補丁時加 `CHECKPATCH` |
+| `tools/devtest/`（2.27.0，測試通道；範圍模式下，會選到 `BUILD` 的檔案都算） | `HARNESS`（兩個版本都用 `-DevTest` 建置，再做綁定檢查）、對這些檔案跑 `LINT` |
 | 客戶端程式（`CSharp/Client`、`#if CLIENT`） | 再加 `BUILD Barotrauma` |
 | `tools/crews/`、`tools/ratchet.txt`（2.26.0） | `BUILD DedicatedServer` + `INSPECT`，其中 `CREWS` 那一行說明每個 static 欄位屬於誰、沒有一個記著船員隊伍的狀態，以及新回合怎麼處理那些狀態（CWP130 到 CWP138） |
 | `CSharp/Shared/Domain/`、`tools/replay/`（重播建置會編譯的部分） | `MACHINES` |
@@ -101,7 +102,7 @@ sh .githooks/pre-commit --range v2.22.6..HEAD    # 在 Git Bash，從儲存庫�
 
 ## 第 4 條：`check-all.ps1`，手動的完整檢查
 
-`tools/check-all.ps1` 全部都跑：四次建置（伺服器版和客戶端版，各對 LuaCs 參照和安裝的遊戲）、綁定檢查、補丁檢查、
+`tools/check-all.ps1` 全部都跑：六次建置（伺服器版和客戶端版，各對 LuaCs 參照、安裝的遊戲，2.27.0 起再加上帶測試通道的）、綁定檢查、補丁檢查、
 `inspect.ps1 check`、lint、XML、紀錄摘要自我檢查、重播建置和狀態機檢查、HarmonyX 版本、設定標籤和各個 grep。
 最後一行是 `CHECK OK` 或 `CHECK FAILED (n)`。
 

@@ -241,7 +241,7 @@ namespace CrewWorkPriorities
             float held = Math.Max(0.01f, keepAt);
             float add = Math.Min(server.EndRoundTimer - held, HoldMax - holdUsed);
             if (add <= 0f) { return; }
-            // Ref R152: the setter is private; LuaCs compiles against the publicized game (Dev/DevTest.cs writes it too).
+            // Ref R152: the setter is private; LuaCs compiles against the publicized game (the test harness writes it too).
             server.EndRoundTimer -= add;
             holdUsed += add;
 #endif

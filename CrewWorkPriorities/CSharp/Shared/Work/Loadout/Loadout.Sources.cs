@@ -11,7 +11,7 @@ namespace CrewWorkPriorities
         /// suffocating, medicine for a waiting patient, the blood bank's emergency) even from the source's reserve, a
         /// critical need (air for an occupied room, ammo while boarded at home, sealing a breach into an occupied room) only
         /// above <paramref name="sourceReserve"/> (<paramref name="sourceLeft"/>: how many the source place has of the kind),
-        /// and only while the consumer has nothing usable (<see cref="HomeScope.Usable"/>). Never banned, stolen or in
+        /// and only while the consumer has nothing usable (as <see cref="HomeScope.MayDraw"/> says). Never banned, stolen or in
         /// someone else's hands. The plain overload stays the normal need: the sub's own, and only the sub's.
         /// </summary>
         internal static bool IsRestockSource(Item item, Character character, DrawNeed need, HomePlace consumer, int sourceLeft, int sourceReserve, bool consumerHasUsable)

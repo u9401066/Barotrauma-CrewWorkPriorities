@@ -1,5 +1,5 @@
 // 2.22.8 K2 (SPEC-2.22.8 §3.3, §3.4, D-8.7, D-8.28). The one door writer: every CWP press of a door or its button and every
-// TrySetState outside Dev/ goes through here (lint A4: TrySetState only in DoorGate*.cs and Dev/; CWP120). With <BoardFixes
+// TrySetState goes through here (lint A4: TrySetState only in DoorGate*.cs; CWP120). With <BoardFixes
 // doorboard> on (DoorIntents.BoardDecides) a Job write (a DoorJob lease's executor) is refused when it disagrees with the
 // door's winning intent, when a player moved the door within DoorRules.TouchSeconds, or against a player's last move within
 // DoorRules.PlayerHold unless the winner is Life; a Battle write (BattleDoors' remote close or open) passes only while its own

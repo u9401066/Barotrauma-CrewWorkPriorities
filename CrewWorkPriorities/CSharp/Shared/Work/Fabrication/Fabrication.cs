@@ -291,7 +291,11 @@ namespace CrewWorkPriorities
             return missing;
         }
 
-        /// <summary>Every item <see cref="Claimed"/> now (a new set: the caller may add to it).</summary>
+        /// <summary>
+        /// Every item on another planner's list now (2.20.7: the empties' recycling reserves its materials the same way): the
+        /// ingredients of a bot's live <see cref="AIObjectiveFabricate"/>, and what an <see cref="AIObjectiveSalvage"/> takes to
+        /// the deconstructor. A new set: the caller may add to it.
+        /// </summary>
         internal static HashSet<Item> ClaimedItems()
         {
             var claimed = new HashSet<Item>();

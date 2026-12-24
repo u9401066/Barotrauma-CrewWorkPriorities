@@ -998,8 +998,8 @@ These mistakes have led to wrong conclusions before:
   that isn't a medic gets lacerations 12 on both arms. For 40 s nobody may take it as a rescue target (itself included)
   and both cuts must be watched; then the left arm goes to 30 (over the limit of 25) and someone has to take it within
   15 s. `off` switches watching off (the control: its first check is expected to fail). Under 50 % vitality or urgent the
-  run is marked not valid. **Every other scenario switches watching off** for the session (`Watch.TestOff`, as with the
-  ward round): they check immediate treatment (`medrules` asks on fresh afflictions, `selfcare` counts on light cuts
+  run is marked not valid. **Every other scenario switches watching off** for the session (`Watch.Settings.Enabled`, as with
+  the ward round): they check immediate treatment (`medrules` asks on fresh afflictions, `selfcare` counts on light cuts
   being treated, `ntcare`, `radiation`, `operate`, `bed`, `bloodbank`, `passenger`). Not run in the game yet. The last
   line reads `情境 watch … 結果：…｜通過 N、失敗 M`.
 - **Treatments that do nothing, other mods' items** (2.20.5; `EfficacyChecks` in `cwp:selftest`, 25 checks, 23 without
@@ -1007,7 +1007,7 @@ These mistakes have led to wrong conclusions before:
   its state, an antibiotic that only slows an infection, another mod's item that Neurotrauma works back within 2 s, the
   cases that can't be judged), the settle time, the count of two failures at two different times, the overlap that keeps
   two items from being judged, the rank of another mod's item, the kinds of origin; with Neurotrauma also that none of
-  its coded items is foreign. **Every scenario switches learning off** (`Efficacy.TestOff`): afflictions set by hand
+  its coded items is foreign. **Every scenario switches learning off** (`<Medical learn>`): afflictions set by hand
   would teach that the treatments didn't help. Nothing of it ran in the game: look for `[CWP 醫療] … 沒有降`,
   `… 沒有效果` and the `[CWP 相容] 其他模組的醫療物品` line at round start.
 - **Other mods' medical items that declare nothing** (2.20.5; `DerivationChecks` in `cwp:selftest`, 19 checks; no
@@ -1049,13 +1049,12 @@ These mistakes have led to wrong conclusions before:
   room never raises the sub's), the item origin rule, and the turret fix (a hostile inside our docked station is no turret
   target). All pure, with or without the DLC. Nothing of it ran in the game: docked at your own station look for
   `[CWP 哨站] 和自家哨站 … 接上了` and the `家園範圍：` line of `cwp_status`.
-- **The ownership boundary** (2.20.6; `OwnershipChecks` in `cwp:selftest`, 20 checks; no scenario of its own): what may
+- **The ownership boundary** (2.20.6; `OwnershipChecks` in `cwp:selftest`, 19 checks; no scenario of its own): what may
   be stored where by its origin (a station cabinet's item never into a sub locker, a sub tank carried in the station never
   onto a station shelf, a sub item dropped on the station floor stays the sub's when picked up, a station floor item is
   recorded as the station's, a spent sub tank never onto a station refiller, things from away into either place, a
   container away is no business of home), taking across places (normal never; critical only when the consumer has
-  nothing usable and above the reserve: 31 of 3 yes, 3 of 3 no; rescue even at the reserve, and a 10 % tank that isn't
-  worth using doesn't count as usable), the record when someone takes a thing (hand to pocket doesn't relabel, a tank in a
+  nothing usable and above the reserve: 31 of 3 yes, 3 of 3 no; rescue even at the reserve), the record when someone takes a thing (hand to pocket doesn't relabel, a tank in a
   carried mask takes the mask's record, nothing recorded and carried is the sub's, from someone's hands the sub's, just
   spawned nothing), salvage (never the station's), the guard (refuses a bot whatever `<Storage>` says, never a player), and
   Home & Harbor's machines by type name. All pure, with or without the DLC; the pure rules also ran once outside the game

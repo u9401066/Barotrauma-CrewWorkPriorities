@@ -5,8 +5,8 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Read-only views of the storage map and plan for the smoke checks (Dev/DevTest.StorageSmoke.cs): which cabinets the
-    /// map holds, a kind's main cabinet, and where gathering would take an item. They answer with the same code the bots
+    /// Read-only views of the storage map and plan for the smoke checks: which cabinets the map holds and a kind's main
+    /// cabinet (where gathering would take an item: the test harness, tools/devtest). They answer with the same code the bots
     /// use; they decide nothing themselves.
     /// </summary>
     internal static partial class Storage
