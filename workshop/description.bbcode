@@ -9,12 +9,12 @@ NPC 像真正的船員一樣分工。一個工作板接下船上每件工作，�
 
 [h2]Requirements｜需求[/h2]
 [list]
-[*]Barotrauma 1.15.x + [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]Lua For Barotrauma (LuaCs)[/url], enabled, [b]with C# allowed[/b]. Load LuaCs first, CWP below it.
+[*]Barotrauma 1.15.x + [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]Lua For Barotrauma (LuaCs)[/url], enabled, [b]with C# allowed[/b]. Load LuaCs above CWP.
 需要 Barotrauma 1.15.x 和 LuaCs（啟用並[b]允許執行 C#[/b]）。LuaCs 放前面，CWP 放在它下面。
-[*]Multiplayer: it runs on the host (or dedicated server); players download it with the mod list. Single player works too. Off in PvP and tutorials.
-多人遊戲在房主或專用伺服器上執行，玩家隨模組清單自動下載；單人也能用。PvP 和教學時不作用。
-[*]Works with: Neurotrauma (full medical support), Enhanced Armaments, HaloWeapons/UNSC, Enhanced Immersion, Home & Harbor, EK mods. It reads other mods' own data instead of copying it.
-相容：Neurotrauma（完整醫療支援）、Enhanced Armaments、HaloWeapons/UNSC、Enhanced Immersion、Home & Harbor、EK 系列。直接讀其他模組自己的資料，不另抄一份。
+[*]Multiplayer: it runs on the host (or dedicated server); players download it with the mod list. Single player too (untested). Off in PvP and tutorials.
+多人遊戲在房主或專用伺服器上執行，玩家隨模組清單自動下載；單人也能用（未實測）。PvP 和教學時不作用。
+[*]Works with: Neurotrauma (full medical support), Enhanced Armaments, HaloWeapons/UNSC, Enhanced Immersion, Home & Harbor, EK mods. It reads other mods' own data.
+相容：Neurotrauma（完整醫療支援）、Enhanced Armaments、HaloWeapons/UNSC、Enhanced Immersion、Home & Harbor、EK 系列。直接讀其他模組自己的資料。
 [/list]
 
 [h2]What the crew does｜船員會做什麼[/h2]
@@ -23,17 +23,17 @@ NPC 像真正的船員一樣分工。一個工作板接下船上每件工作，�
 從關鍵房間往外補漏、房間致命前先撤離、進水時關門（不會關在玩家身上）。
 [*][b]Fire｜火災[/b]: up to three hands per room, swapped out when the fire isn't shrinking.
 每間最多三人，火沒變小就換人。
-[*][b]Power and reactor｜電力與反應爐[/b]: one reactor owner; every unpowered device gets a cause.
-一個反應爐負責人；每個斷電裝置都找出原因。
-[*][b]Medical｜醫療[/b]: one care plan per casualty, CPR where the patient lies, blood typing, life-saving surgery first; assistants fetch the tools while the medic operates. Go down, and bots carry you to a bed when there is time and the way is safe; the round waits while they are saving you. When you treat someone, a bot brings what you lack. Other mods' medical items work too.
-每個傷患一份計畫、就地 CPR、驗血型、先開救命的刀；醫官開刀時助手去拿器械。你倒下時，來得及、路上也安全就把你搬到病床，NPC 還在救你時回合會等一等。你在治療時，NPC 把你缺的東西拿來。其他模組的醫療用品也能用。
-[*][b]Combat｜戰鬥[/b]: battle stations; under fire the crew both shoots back and repairs; a spotter's words and ammunition when you sit at a gun; no shooting with crew in the line of fire; pistols in peace, heavy weapons from the armory when needed; a boarding party.
-戰鬥崗位；挨打時一邊還擊一邊搶修；你坐在砲位時報目標、送彈藥；射線上有自己人就不開火；平時帶手槍，需要時才去軍械庫拿重火力；登艦隊。
+[*][b]Power and reactor｜電力與反應爐[/b]: one reactor owner; key devices without power get a cause.
+一個反應爐負責人；重要裝置斷電會找出原因。
+[*][b]Medical｜醫療[/b]: one care plan per casualty, CPR where the patient lies, blood typing, life-saving surgery first; assistants fetch the tools while the medic operates. Go down, and bots carry you to a bed if time and the way allow (Neurotrauma); the round waits while they are saving you. When you treat someone, a bot brings what you lack. Other mods' medical items work too.
+每個傷患一份計畫、就地 CPR、驗血型、先開救命的刀；醫官開刀時助手去拿器械。你倒下時，來得及、路上也安全就把你搬到病床（Neurotrauma），NPC 還在救你時回合會等一等。你在治療時，NPC 把你缺的東西拿來。其他模組的醫療用品也能用。
+[*][b]Combat｜戰鬥[/b]: battle stations; under fire the crew both shoots back and repairs; targets and ammunition when you man a turret; no shooting with crew in the line of fire; pistols in calm, rifles from the armory when needed; a boarding party.
+戰鬥崗位；挨打時一邊還擊一邊搶修；你操作砲塔時報目標、送彈藥；射線上有自己人就不開火；平時帶手槍，需要時才去軍械庫拿步槍；登艦隊。
 [*][b]Outside｜船外[/b]: the "Escort me outside" order, the way back, outside rescue, salvage (off by default).
-「陪同出艙」命令、找路回船、船外救援、搜刮（預設關）。
-[*][b]Logistics｜後勤[/b]: one stock ledger for suits, oxygen, fuel, extinguishers, rods and cells; zoned storage, or say !cabinet weapons yourself; empties recycled.
-潛水衣、氧氣、燃料、滅火器、燃料棒、電池一本帳；分區收納，也能用「!櫃子 武器」自己指定；空罐回收。
-[*][b]Home port｜母港[/b]: your station is a home: !status lists what to do and who does it; power, cleaning, defence, chat requests.
+「陪同出艙」命令、找路回船、船外救援、打撈（預設關）。
+[*][b]Logistics｜後勤[/b]: one stock ledger for suits, oxygen, fuel, extinguishers, rods and cells; zoned storage, or say !cabinet weapons beside one; empties recycled.
+潛水衣、氧氣、燃料、滅火器、燃料棒、電池一本帳；分區收納，也能在櫃子旁打「!櫃子 武器」；空罐回收。
+[*][b]Home port｜母港 (Home & Harbor)[/b]: your station is a home: !status lists what to do and who does it; power, cleaning, defence, chat requests.
 把哨站當家：「!狀態」列出要做的事和誰做；用電、打掃、守站、聊天要東西。
 [*][b]Departure｜出港[/b]: hold the helm in port and the crew outside is called back; anyone missing is named with a reason.
 你在港內握住舵，外面的船員會被叫回船，沒回來的人點名並說明原因。
@@ -42,7 +42,7 @@ NPC 只知道船員能知道的事；有個性；平時無線電自由聊天，�
 [/list]
 
 [h2]Settings｜設定[/h2]
-Two places, same settings: ESC → [b]CWP Settings[/b] (lobby or round), or Settings → Mod Settings → Crew Work Priorities (main menu: about 100). Tabs per system, presets (vanilla, balanced, autonomy). Updates keep them. Dedicated server: cwp_config.
+Two places, same settings: ESC → [b]CWP Settings[/b] (lobby or round), or Settings → Mod Settings → Crew Work Priorities (main menu: about 100). Tabs per system, presets (vanilla, balanced, autonomy). Updates keep your changes. Dedicated server: cwp_config.
 兩處都能改，同一份設定：ESC → [b]CWP 設定[/b]（大廳或回合中），或「設置 → 模組設置 → Crew Work Priorities」（主選單裡約 100 項）。依系統分頁、預設組合（原版、平衡、全自動），更新不會蓋掉。專用伺服器用 cwp_config。
 
 [h2]Console｜主控台（F3）[/h2]
@@ -53,12 +53,12 @@ Each round ends with [CWP 回合] lines and one [CWP RESULT] line; red lines mea
 每回合結束會有 [CWP 回合] 和 [CWP RESULT]，出問題才有紅字。回報時請連同 CWP 版本貼到 GitHub Issue 或下方留言。
 
 [h2]Testing｜測試[/h2]
-Every release passes static checks (both builds, every patched method, settings labels, state machines); the author then plays it with about 78 mods. [b]2.26.1 has only run in short test rounds[/b]; what is untested is in the changelog.
-每一版都通過靜態檢查（兩種建置、每個補丁方法、設定標籤、狀態機），之後由作者帶約 78 個模組實際遊玩。[b]2.26.1 只在測試伺服器跑過短回合[/b]，沒測的都寫在更新紀錄。
+Every release passes static checks (both builds, every patched method, settings labels, state machines); the author's campaign has about 78 mods. [b]2.26.1 has only run in short test rounds[/b]; what is untested is in the changelog.
+每一版都通過靜態檢查（兩種建置、每個補丁方法、設定標籤、狀態機），作者的戰役約 78 個模組。[b]2.26.1 只在測試伺服器跑過短回合[/b]，沒測的都寫在更新紀錄。
 
 [h2]Languages｜語言[/h2]
-Follows your game's language. To change it: ESC → CWP Settings → first row, [b]Language / 語言[/b] (or !lang). Each player picks their own: English, 繁體中文, 简体中文, 日本語, Русский (last three: no native reader yet). F3: English and Chinese only.
-自動跟隨你的遊戲語言。想換：ESC → CWP 設定 → 最上面的 [b]Language / 語言[/b]（或打「!語言」），每人各選各的。後三種還沒有母語者看過；F3 只有中英文。
+Follows your game's language. To change it: ESC → CWP Settings → first row, [b]Language / 語言[/b] (or !lang). Per player: English, 繁體中文, 简体中文, 日本語, Русский (last three not checked by native speakers). F3: English and Chinese, cwp_ output mostly Chinese.
+自動跟隨你的遊戲語言。想換：ESC → CWP 設定 → 最上面的 [b]Language / 語言[/b]（或打「!語言」），每人各選各的。日、俄、簡中還沒有母語者校閱；F3 只有中英文。
 
 [h2]Source｜原始碼[/h2]
 [url=https://github.com/u9401066/Barotrauma-CrewWorkPriorities]github.com/u9401066/Barotrauma-CrewWorkPriorities[/url] — source, changelog, issues (MIT license).

@@ -6,7 +6,7 @@ The owner publishes (Constitution Art. 26); this page is the checklist.
 | File | What it is | Limit |
 | --- | --- | --- |
 | `description.bbcode` | the Workshop page: the README's structure in short form, each line in English with its Traditional Chinese line under it | at most 7,800 UTF-8 bytes |
-| `changenote.txt` | **what is new since the last upload to Steam** (English, then Traditional Chinese; for 2.26.0 that is 2.25.2 and 2.26.0), with a link to the full changelog on GitHub; the history is `CHANGELOG.md` and `docs/history/`, not this file | at most 7,800 UTF-8 bytes |
+| `changenote.txt` | **what is new since the last upload to Steam** (English, then Traditional Chinese; in the form of a release announcement: summary, New, Improved, Fixed, Before you update, Known limitations; Steam shows [b], [list] and [hr] there), with a link to the full changelog on GitHub; the history is `CHANGELOG.md` and `docs/history/`, not this file | at most 7,800 UTF-8 bytes |
 | `github-about.txt` | the GitHub repository's description and topics, applied by the owner with `gh repo edit` | description at most 350 characters, 1-20 topics |
 | `preview.gif` | the animated preview, a diagram drawn by `tools/make-preview.py` (640x640), not gameplay | a GIF of at most 1 MiB |
 | `../CrewWorkPriorities/PreviewImage.png` | the still preview in the mod folder, drawn by the same script (1280x720) | a PNG of at most 1 MiB |

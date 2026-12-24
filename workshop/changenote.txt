@@ -1,59 +1,92 @@
-2.26.1, with everything since 2.23.0.1 (Steam had 2.23.0.1 until now)
+[b]Crew Work Priorities 2.26.1 — Release Notes[/b]
+24 December 2026 · replaces 2.23.0.1 on Steam and contains every change since
 
-2.25.2 was played in two rounds: nobody died, nothing crashed, and 53 smaller faults they showed are repaired here. What did not come up in them, like being carried to a bed, nobody has seen in play yet, and this version has only run in short rounds on a test server. Please back up your save first.
+This release improves teamwork in combat, adds Japanese and Russian, brings the settings into the game's own menu, and repairs mining and the way back into the ship. It also corrects 53 of the faults found in two played rounds of 2.25.2, which was released on GitHub only.
 
-Your crew
-- In a fight it shoots back and repairs at the same time.
-- Go down, and bots carry you to a bed when there is time and the way is safe.
-- When you treat someone, sit at a gun or steer, bots bring what you lack, tell you what matters and ask you for help. They never assign you.
-- Pistols in peace; rifles and heavier weapons wait in the armory until they are needed.
-- The good turret rounds (physicorium and the like) are kept for bosses and enemy vessels, as long as plain ones are aboard.
-- With Neurotrauma: broken ribs, neck and skull are operated on in port. Old bandages and casts come off, they slow people down.
-- Pick a recipe at the fabricator: a bot brings the missing parts and puts them in, or tells you what can't be had.
-- In a fight nobody tidies up, and what you put down stays there for a while.
-- Bots stuck in wrecks and beacon stations should find their way out more often.
-- Miners get out, cut the ore and come home by a door they can open.
+[b]New[/b]
+[list]
+[*][b]Fight and repair together.[/b] Under fire, turrets that can reach the enemy stay manned and supplied while other crew members close the breaches that matter.
+[*][b]Bots as teammates.[/b] While you treat a patient, man a turret or steer, bots bring what you lack, report targets and ask for help. They never give you orders.
+[*][b]Weapons by need.[/b] The crew carries pistols in calm; rifles stay in the armory until needed. While plain ammunition is aboard, the best turret ammunition is kept for bosses and enemy vessels.
+[*][b]Carried to a bed (Neurotrauma).[/b] If you go down, bots give first aid, then carry you to a bed when there is time and the way is safe.
+[*][b]Fractures and old dressings (Neurotrauma).[/b] Broken ribs, necks and skulls are operated on in port (for your own, walk to the bed). Old bandages and casts on healed limbs, which slow people down, are removed.
+[*][b]A language for each player.[/b] Crew lines and settings appear in each player's own language: English, 繁體中文, 简体中文, and now 日本語 and Русский.
+[*][b]Settings in the game's menu.[/b] Besides ESC > CWP Settings, also under Settings > Mod Settings (in the main menu: about 100 of them).
+[/list]
+[b]Improved[/b]
+[list]
+[*]When you pick a recipe at a fabricator, a bot puts the missing parts into it or tells you what is not aboard.
+[*]Bots stranded in wrecks and beacon stations should find a way out more often.
+[*]The crew no longer tidies up during a fight.
+[*]The freeze about one minute into each round should be gone, and the first round should stutter less.
+[*]PvP and the tutorials are left entirely to the game.
+[/list]
+[b]Fixed[/b]
+[list]
+[*]Miners leave the airlock, cut half-buried ore and return through a door they can open.
+[*]A heavily bleeding bot bandages first instead of taking morphine.
+[*]The engineer repairs the oxygen generator while the only mechanic is outside on your order.
+[*]Gunners hold fire while someone is right beside the barrel.
+[*]Bots no longer empty the emergency cabinets.
+[/list]
+[b]Before you update[/b]
+[list]
+[*]Back up your save.
+[*]In the first calm minutes after the update, good turret ammunition already loaded (physicorium and the like) is swapped once for plain ammunition if there is any, including what you loaded. Load it again and it stays.
+[*]If the mod does not load, delete ModConfig.xml in %LocalAppData%\Daedalic Entertainment GmbH\Barotrauma\WorkshopMods\Installed\3860369128 and report it.
+[*]If another mod seems to have no effect on bots, switch off "Prepare CWP before the round" (CWP Settings, tab Comms). It applies from the next lobby or game start.
+[/list]
+[b]Known limitations[/b]
+[list]
+[*]2.26.1 has run only in short rounds on a test server, not in a long session with many mods. Being carried to a bed, the help while you treat or man a turret, and several of the fixes were checked in the code only.
+[*]Japanese, Russian and Simplified Chinese have not been checked by native speakers. The F3 console is in English and Chinese only, and much of its detail is still Chinese.
+[/list]
+Your orders always win, and the new behaviours can be switched off. Please report problems with the round's log, above all any that appear only in the second round of a session.
+Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
 
-You
-- Every player reads the bots and the settings in his own language: English, 繁體中文, 简体中文, 日本語, Русский. F3 is in English and Chinese only.
-- The settings are also in the game's own Settings > Mod Settings.
-- The freeze about a minute into every round should be gone, and the first round should stutter less.
-- PvP and the tutorials are left to the game.
+[hr][/hr]
+[b]Crew Work Priorities 2.26.1 正式發布說明[/b]
+2026 年 12 月 24 日 · 取代 Steam 上的 2.23.0.1，包含其後的全部更新
 
-Once, after updating: good rounds already in the guns are swapped out in the first calm minutes, yours too. Load them again and they stay.
-If the mod doesn't load, delete ModConfig.xml in its folder and tell us.
-If another mod seems to have no effect on the bots, switch off "Prepare CWP before the round" (CWP settings, tab Comms).
-Something odd that only shows in the second round of an evening? Please tell us, with the log.
-Your orders always win. Every new behaviour has its own switch.
-Everything: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
+本版改進船員在戰鬥中的合作，新增日文和俄文，將設定加入遊戲內建選單，並修復採礦與回船。2.25.2（僅在 GitHub 發布）實際遊玩兩局後發現的問題，也修正了 53 個。
 
-----
-
-2.26.1，包含 2.23.0.1 之後的全部內容（Steam 上原本是 2.23.0.1）
-
-2.25.2 實際玩了兩局：沒有人死、沒有當掉，看到的小毛病這一版修了 53 項。那兩局沒遇到的事（像是把你搬到病床）還沒有人看過，這一版也只在測試伺服器上跑過幾個短回合，請先備份存檔。
-
-你的船員
-- 打起來時一邊還擊、一邊搶修。
-- 你倒下時，來得及、路上也安全，bot 就把你搬到病床。
-- 你在治療、坐砲位、開船時，bot 會拿你缺的東西來、告訴你要緊的事、請你幫忙，但不會指派你。
-- 平時帶手槍；步槍和更重的武器留在軍械庫，需要時才去拿。
-- 好的砲塔彈藥（剛素彈這類）留給 BOSS 和敵船；船上還有普通彈時，打小怪先裝普通彈。
-- 有 Neurotrauma 時：肋骨、頸椎、顱骨斷了，靠港時開刀治好；會讓人走得慢的舊繃帶和石膏也會拆掉。
-- 在加工台選好配方，bot 會把缺的材料拿來放進去；湊不齊就直接說還差什麼。
-- 戰鬥時沒人收東西，你剛放下的也先不碰。
-- 卡在沉船和信標站裡的 bot，應該比較找得到路出來。
-- 採礦的 bot 出得去、切得到礦，也會從打得開的門回船。
-
-你自己
-- 每個玩家看到的台詞和設定都是自己的語言：English、繁體中文、简体中文、日本語、Русский。F3 只有中文和英文。
-- 設定也放進遊戲自己的「設置 → 模組設置」。
-- 每回合開始約一分鐘的那一下卡頓應該不會再有了，第一回合也比較不會一頓一頓的。
-- PvP 和教學完全交給原版。
-
-更新後會發生一次：已經裝在砲裡的好彈，第一段平靜時間會被換下來，你裝的也一樣；再裝一次就會留著。
-模組如果沒載入，刪掉模組資料夾裡的 ModConfig.xml，並告訴我們。
-覺得別的模組對 bot 沒有作用，就把 CWP 設定「通訊」分頁的「開局前先準備好 CWP」關掉。
-只在當晚第二回合才出現的怪事，請告訴我們，並附上紀錄檔。
-你的命令永遠優先。每個新行為都有自己的開關。
-完整內容：https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md
+[b]新增[/b]
+[list]
+[*][b]邊打邊修。[/b]遭受攻擊時，打得到敵人的砲塔持續有人操作、有彈藥，其他人同時修補要緊的破洞。
+[*][b]NPC 是你的隊友。[/b]你在治療、操作砲塔或開船時，NPC 會送來你缺的東西、回報目標、請你幫忙，但不會對你下命令。
+[*][b]武器視情況使用。[/b]平時帶手槍，步槍留在軍械庫，需要時才拿。船上還有普通彈藥時，最好的砲塔彈藥留給 BOSS 和敵船。
+[*][b]倒下時送你到病床（Neurotrauma）。[/b]先就地急救；來得及、路上也安全，才搬你過去。
+[*][b]骨折與舊繃帶（Neurotrauma）。[/b]肋骨、頸椎、顱骨骨折在靠港時動手術（你自己的要走到病床旁）。會拖慢行動的舊繃帶，以及骨折癒合後的石膏，都會拆除。
+[*][b]每位玩家各用自己的語言。[/b]船員台詞和設定支援 English、繁體中文、简体中文，新增日本語和 Русский。
+[*][b]遊戲選單裡的設定。[/b]除了 ESC → CWP 設定，也能在「設置 → 模組設置」調整（主選單裡約 100 項）。
+[/list]
+[b]改進[/b]
+[list]
+[*]你在加工台選好配方後，NPC 會把缺的材料放進機器；湊不齊時會告訴你還差什麼。
+[*]困在沉船和信標站的 NPC，應該更常找得到路出來。
+[*]戰鬥中船員不再收拾東西。
+[*]每回合開始約一分鐘時的停頓應該不會再有，第一回合的卡頓應該也會減少。
+[*]PvP 和教學完全交給原版。
+[/list]
+[b]修正[/b]
+[list]
+[*]採礦的 NPC 能順利出艙、切下半埋的礦石，並從打得開的門回船。
+[*]大量出血的 NPC 會先包紮，不再先打嗎啡。
+[*]唯一的機修工奉你的命令在船外時，由工程師修製氧機。
+[*]有人緊靠砲管時，砲手會暫停開火。
+[*]NPC 不再搬空應急櫃。
+[/list]
+[b]更新前請注意[/b]
+[list]
+[*]請先備份存檔。
+[*]更新後第一段平靜時間，砲塔裡已裝好的高級彈藥（例如剛素彈）會換成普通彈藥，僅此一次，包括你自己裝的；船上沒有普通彈藥就不換。重新裝上就會保留。
+[*]模組沒有載入時，請刪除 %LocalAppData%\Daedalic Entertainment GmbH\Barotrauma\WorkshopMods\Installed\3860369128 裡的 ModConfig.xml，並回報。
+[*]若其他模組對 NPC 沒有作用，請關閉「開局前先準備好 CWP」（CWP 設定的「通訊」分頁），下次進大廳或開始遊戲時生效。
+[/list]
+[b]已知限制[/b]
+[list]
+[*]2.26.1 只在測試伺服器跑過短回合，還沒在大量模組下長時間遊玩。搬你到病床、你治療或操作砲塔時的協助，以及部分修正，只檢查過程式。
+[*]日文、俄文、簡體中文還沒有母語者校閱。F3 主控台只有中文和英文，細節多半仍是中文。
+[/list]
+你的命令永遠優先，新行為都可以關閉。回報問題時請附上該回合的紀錄檔，尤其是同一次遊玩中到第二回合才出現的問題。
+完整更新紀錄：https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md
