@@ -198,12 +198,10 @@
   <cwplog.aa70501a>[0] 不关：玩家 [1] 在那一区、门边或刚动过这扇门</cwplog.aa70501a>
   <cwplog.b5d6ef7b>出来</cwplog.b5d6ef7b>
   <cwplog.b8477032>交给隔舱规则</cwplog.b8477032>
-  <!-- DamageControl/Reactor/AIObjectiveFuelWatch.cs -->
-  <cwplog.26c8c90b>走不到反应堆</cwplog.26c8c90b>
-  <cwplog.ecf47b45>被叫去做别的</cwplog.ecf47b45>
   <!-- DamageControl/Reactor/AIObjectiveLeaveBlast.cs -->
   <cwplog.74b08e3f>[0] 穿过火去 [1] 撑不住、被带回来 → [2] 秒内不再穿过火</cwplog.74b08e3f>
   <!-- DamageControl/Reactor/AIObjectiveSwapRod.cs -->
+  <cwplog.26c8c90b>走不到反应堆</cwplog.26c8c90b>
   <cwplog.28da70d3>拿不到备用燃料棒</cwplog.28da70d3>
   <cwplog.5fdcfff7>反应堆坏了</cwplog.5fdcfff7>
   <cwplog.6b8120c1>已经没有多的燃料棒</cwplog.6b8120c1>
@@ -235,9 +233,11 @@
   <cwplog.6843d9c1>燃料管理</cwplog.6843d9c1>
   <cwplog.eb118ad2>租约到期</cwplog.eb118ad2>
   <!-- DamageControl/Reactor/ReactorFuel.Job.cs -->
-  <cwplog.26909fac>[0]：[1] 没换成（[2]）→ [3] 秒后再看</cwplog.26909fac>
   <cwplog.46e8430a>超过 [0] 秒</cwplog.46e8430a>
+  <cwplog.697e8834>[0]：[1] 没换成（[2]）→ [3]</cwplog.697e8834>
   <cwplog.87ad4e2f>玩家在操作反应堆</cwplog.87ad4e2f>
+  <cwplog.d2b486a3>[0] 秒后再看</cwplog.d2b486a3>
+  <cwplog.db1c4e7e>换别人去</cwplog.db1c4e7e>
   <cwplog.e1fe4fdf>租约逾时（[0]）</cwplog.e1fe4fdf>
   <!-- DamageControl/Reactor/ReactorFuel.OwnerReport.cs -->
   <cwplog.0ae773c6>；玩家最后手动设置，不覆盖</cwplog.0ae773c6>
@@ -250,8 +250,6 @@
   <cwplog.2ebff4e8>[0] 没把 [1]（[2]%）放进 [3]（[4]）→ 留给整理</cwplog.2ebff4e8>
   <cwplog.457ea092>[0] 拿出来的 [1] 找不到地方放（[2]）→ 先带在身上，留给整理</cwplog.457ea092>
   <cwplog.c004ca35>[0] 一直有别的事，[1]（[2]%）先带在身上 → 留给整理</cwplog.c004ca35>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenTick.cs -->
-  <cwplog.f7e0f6b9>回去换燃料棒</cwplog.f7e0f6b9>
   <!-- DamageControl/Reactor/ReactorFuel.Watching.cs -->
   <cwplog.082ec5f2>[0] 剩 [1]%[2]</cwplog.082ec5f2>
   <cwplog.1f60ba68>船上没有还能烧的燃料棒（剩 [0]% 以上）</cwplog.1f60ba68>
@@ -260,6 +258,7 @@
   <cwplog.9755d7da>[0] [1]，[2] → 烧完就会停电，请补货</cwplog.9755d7da>
   <cwplog.a58ecfe7>船上没有能用的备用燃料棒（[0]% 以上）</cwplog.a58ecfe7>
   <cwplog.a8f5ad0c>[0] [1]，[2]（稍后再试）</cwplog.a8f5ad0c>
+  <cwplog.d263e27a>手动控制时只换热量相同的，船上没有</cwplog.d263e27a>
   <cwplog.d780b320>（约 [0] 秒烧完）</cwplog.d780b320>
   <!-- DamageControl/Recovery/Recovery.cs -->
   <cwplog.7884b560>收尾 [0]</cwplog.7884b560>

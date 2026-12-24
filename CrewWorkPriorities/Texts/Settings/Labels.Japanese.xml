@@ -514,17 +514,8 @@
   <cwp.setting.reactorfuel.burndown.desc>燃料棒を早めに抜かず、最後まで使います。</cwp.setting.reactorfuel.burndown.desc>
   <cwp.setting.reactorfuel.putaway>取り出した物を片付ける</cwp.setting.reactorfuel.putaway>
   <cwp.setting.reactorfuel.putaway.desc>原子炉から取り出した物は、取り出した人が片付けます。</cwp.setting.reactorfuel.putaway.desc>
-  <cwp.setting.reactorfuel.warden>原子炉の番人</cwp.setting.reactorfuel.warden>
-  <cwp.setting.reactorfuel.warden.desc>1対1でしか交換できない原子炉では、ボット1人が燃料棒の最後の時間を見守ります。</cwp.setting.reactorfuel.warden.desc>
-  <cwp.setting.reactorfuel.horizon>番を始める残り時間（秒）</cwp.setting.reactorfuel.horizon>
-  <cwp.setting.reactorfuel.leash>番人が離れられる距離（秒）</cwp.setting.reactorfuel.leash>
-  <cwp.setting.reactorfuel.margin>番人の余裕（秒）</cwp.setting.reactorfuel.margin>
-  <cwp.setting.reactorfuel.swapat>交換する残り時間（秒）</cwp.setting.reactorfuel.swapat>
-  <cwp.setting.reactorfuel.lastswapat>最後の燃料棒を交換する残り時間（秒）</cwp.setting.reactorfuel.lastswapat>
-  <cwp.setting.reactorfuel.stage>次の燃料棒の置き場所</cwp.setting.reactorfuel.stage>
-  <cwp.setting.reactorfuel.stagewalk>キャビネットが十分近い距離（秒）</cwp.setting.reactorfuel.stagewalk>
-  <cwp.setting.reactorfuel.chain>使いかけを続けて使う</cwp.setting.reactorfuel.chain>
-  <cwp.setting.reactorfuel.chain.desc>番人が原子炉に燃料を入れている間、残りの少ない使いかけを次々に入れます。</cwp.setting.reactorfuel.chain.desc>
+  <cwp.setting.reactorfuel.margin>移動の余裕（秒）</cwp.setting.reactorfuel.margin>
+  <cwp.setting.reactorfuel.lastswapat>残り何秒で交換するか</cwp.setting.reactorfuel.lastswapat>
   <cwp.setting.weldreach.enabled>有効</cwp.setting.weldreach.enabled>
   <cwp.setting.weldreach.enabled.desc>溶接は光線が実際に届く距離で行い、届かない浸水箇所には別の方法を考えます。</cwp.setting.weldreach.enabled.desc>
   <cwp.setting.weldreach.maxwait>水位を待つ時間（秒）</cwp.setting.weldreach.maxwait>
@@ -1263,7 +1254,6 @@
   <cwp.choice.all>すべて</cwp.choice.all>
   <cwp.choice.ask>確認する</cwp.choice.ask>
   <cwp.choice.auto>自動</cwp.choice.auto>
-  <cwp.choice.cabinet>キャビネット</cwp.choice.cabinet>
   <cwp.choice.care>完全な手当て</cwp.choice.care>
   <cwp.choice.best>一番良い武器</cwp.choice.best>
   <cwp.choice.changes>変化のみ</cwp.choice.changes>
@@ -1279,7 +1269,6 @@
   <cwp.choice.off>オフ</cwp.choice.off>
   <cwp.choice.on>オン</cwp.choice.on>
   <cwp.choice.outside>艦外</cwp.choice.outside>
-  <cwp.choice.pocket>ポケット</cwp.choice.pocket>
   <cwp.choice.problems>問題のみ</cwp.choice.problems>
   <cwp.choice.profile>プロファイルに従う</cwp.choice.profile>
   <cwp.choice.recycle>再利用</cwp.choice.recycle>

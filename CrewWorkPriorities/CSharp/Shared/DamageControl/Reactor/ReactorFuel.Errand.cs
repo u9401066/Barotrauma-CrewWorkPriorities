@@ -39,13 +39,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// D3 (with the fixes): damage control doesn't defer this bot's fuel trip: it is a warden, or the reactor of its rod
-        /// job would run out (safe seconds) before its walk there plus the margin.
+        /// D3 (with the fixes): damage control doesn't defer this bot's fuel trip: the reactor of its rod job would run out (safe
+        /// seconds) before its walk there plus the margin.
         /// </summary>
         internal static bool FuelUrgent(Character c)
         {
             if (c == null || !Fixes) { return false; }
-            if (IsWarden(c)) { return true; }
             foreach (var pair in jobs)
             {
                 if (pair.Value.Bot != c || !watches.TryGetValue(pair.Key, out var watch)) { continue; }

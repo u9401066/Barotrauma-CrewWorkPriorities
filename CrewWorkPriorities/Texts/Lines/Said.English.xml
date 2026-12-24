@@ -18,6 +18,7 @@
   <cwptext.d969ec27> and others ([0] in all)</cwptext.d969ec27>
   <!-- App/Outcomes/Outcomes.DamageWork.cs -->
   <cwptext.133be42e>the station</cwptext.133be42e>
+  <cwptext.950a35c9>Reactor</cwptext.950a35c9>
   <!-- App/Outcomes/Outcomes.Incidents.cs -->
   <cwptext.9ca241db>fire</cwptext.9ca241db>
   <!-- App/Outcomes/Outcomes.OffVanilla.cs -->
@@ -47,7 +48,6 @@
   <cwptext.63a854ee>enemies boarding</cwptext.63a854ee>
   <cwptext.899af0a9>the sub isn't calm</cwptext.899af0a9>
   <!-- App/Wiring.cs -->
-  <cwptext.8f389bc8>reactor keeper</cwptext.8f389bc8>
   <cwptext.c917d96d>fire team</cwptext.c917d96d>
   <!-- Board/Execution/Actuator.Watch.cs -->
   <cwptext.e34c0fb4>someone else is repairing it</cwptext.e34c0fb4>
@@ -735,8 +735,8 @@
   <!-- DamageControl/Reactor/ReactorFuel.OwnerStep.cs -->
   <cwptext.1c8d434a>the reactor is broken (repairs are damage control's)</cwptext.1c8d434a>
   <cwptext.425cd627>cool down</cwptext.425cd627>
-  <cwptext.45be5a32>watch</cwptext.45be5a32>
   <cwptext.56425809>the reactor keeper is off</cwptext.56425809>
+  <cwptext.6851a71a>idle</cwptext.6851a71a>
   <cwptext.799e4c2c>a player is at the controls</cwptext.799e4c2c>
   <cwptext.aa839767>reactor keeper: [0] ([1])</cwptext.aa839767>
   <cwptext.bf0546c0>power up</cwptext.bf0546c0>
@@ -757,37 +757,10 @@
   <cwptext.fb6829c1>taking up space, they can be scrapped</cwptext.fb6829c1>
   <!-- DamageControl/Reactor/ReactorFuel.Stow.cs -->
   <cwptext.746fb6c0>put away [0]</cwptext.746fb6c0>
-  <!-- DamageControl/Reactor/ReactorFuel.Warden.cs -->
-  <cwptext.0c67bc44>mind the reactor</cwptext.0c67bc44>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenPlan.cs -->
-  <cwptext.00bb172b>reactor watch ([0], [1] s at the earliest)</cwptext.00bb172b>
-  <cwptext.1c04b287>the other reactor is being minded (one at a time)</cwptext.1c04b287>
-  <cwptext.1e6c1b55>enemies aboard</cwptext.1e6c1b55>
-  <cwptext.27993cc6>can't get to the cabinet with the next rod</cwptext.27993cc6>
-  <cwptext.32a82e14>fire or water on the way to the reactor</cwptext.32a82e14>
-  <cwptext.4aa1f216>emergency repairs</cwptext.4aa1f216>
-  <cwptext.4cf81d37>not on the main sub (left alone)</cwptext.4cf81d37>
-  <cwptext.4f69445f>fire in the reactor room</cwptext.4f69445f>
-  <cwptext.52804b86>the reactor room is flooded</cwptext.52804b86>
-  <cwptext.5b3ea375>no rod aboard to put in</cwptext.5b3ea375>
-  <cwptext.687d9e55>emergency repairs ([0])</cwptext.687d9e55>
-  <cwptext.7b1ccba3>plenty of time (about [0] s)</cwptext.7b1ccba3>
-  <cwptext.7e8857ad>minding the reactor is off</cwptext.7e8857ad>
-  <cwptext.88747465>the work board doesn't handle the reactor watch</cwptext.88747465>
-  <cwptext.8947ef09>no rod is burning</cwptext.8947ef09>
-  <cwptext.b4346f33>the rods aren't burning</cwptext.b4346f33>
-  <cwptext.ce008123>can be added so the old one burns out</cwptext.ce008123>
-  <cwptext.d263e27a>under manual control only a rod with the same heat goes in, none aboard</cwptext.d263e27a>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenSpec.cs -->
-  <cwptext.da4eaa4d>something else</cwptext.da4eaa4d>
-  <cwptext.ff266223>minding the reactor</cwptext.ff266223>
   <!-- DamageControl/Reactor/ReactorFuel.Watching.cs -->
-  <cwptext.092aeee2>[0] is on it: [1] (as a normal rod change)</cwptext.092aeee2>
   <cwptext.a0790ac0>The rod in [0] is nearly spent, I'll swap it.</cwptext.a0790ac0>
   <cwptext.a1416435>The rod in [0] is nearly spent, I'll add one.</cwptext.a1416435>
   <cwptext.cbd9adab>[0] is nearly out of fuel and there's no spare rod aboard!</cwptext.cbd9adab>
-  <cwptext.cfc3bd27>the reactor is off or broken</cwptext.cfc3bd27>
-  <cwptext.f1297958>overheating, taking out a rod first (as a normal rod change)</cwptext.f1297958>
   <cwptext.f83c5a3b>Too many rods in [0], it's overheating, I'll pull one!</cwptext.f83c5a3b>
   <!-- DamageControl/Recovery/Recovery.Doors.cs -->
   <cwptext.7b048ba9>reopen afterwards: [0]</cwptext.7b048ba9>
@@ -2327,6 +2300,7 @@
   <cwptext.a2b925d7>waited too long</cwptext.a2b925d7>
   <!-- Medical/Surgery/AIObjectiveOperate.cs -->
   <cwptext.9d11cdf4>called to [0]</cwptext.9d11cdf4>
+  <cwptext.da4eaa4d>something else</cwptext.da4eaa4d>
   <!-- Medical/Surgery/AIObjectiveToBed.Room.cs -->
   <cwptext.4431f23f>the patient got up</cwptext.4431f23f>
   <cwptext.5be0b617>leaving them to [0] for treatment on the spot</cwptext.5be0b617>

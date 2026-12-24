@@ -34,26 +34,8 @@ namespace CrewWorkPriorities
         /// <summary>Every site that asked with a name ("Empties.Free"), with its need: the sweep's smoke check lists and probes them.</summary>
         public static IReadOnlyDictionary<string, FreeNeed> Sites => sites;
 
-        /// <summary>
-        /// The bot may take work with this need now; <paramref name="site"/> names the asking site for the smoke check (a named
-        /// site's tether refusal is said, <see cref="Refused"/>).
-        /// </summary>
-        public static bool Free(Character bot, in FreeNeed need, string site = null) => (site == null ? WhyNot(bot, need) : Refused(bot, need, site)) == null;
-
-        /// <summary>
-        /// A swept site's free test with its name (2.22.9 K1): the roster's refusal (null: free). A bot refused by its tether
-        /// alone (the reactor warden) gets the feature's line (TetherRefused, rate-limited there).
-        /// </summary>
-        public static string Refused(Character bot, in FreeNeed need, string site)
-        {
-            string why = WhyNot(bot, need, site);
-            if (why != null && why == TetherReason(bot))
-            {
-                try { TetherRefused(bot); }
-                catch (Exception e) { ModLog.Error("Roster.TetherRefused", e); }
-            }
-            return why;
-        }
+        /// <summary>The bot may take work with this need now; <paramref name="site"/> names the asking site for the smoke check.</summary>
+        public static bool Free(Character bot, in FreeNeed need, string site = null) => WhyNot(bot, need, site) == null;
 
         /// <summary>Why the bot may not take work with this need now, in words (null: it may).</summary>
         public static string WhyNot(Character bot, in FreeNeed need, string site = null)

@@ -33,8 +33,6 @@ namespace CrewWorkPriorities
         public static Func<Character, FreeClaims, string> Claimed = (c, f) => null;
         /// <summary>The current objective counts as idle for <see cref="FreeFlags.IdleLikeIsFree"/> (idle, standing by).</summary>
         public static Func<AIObjective, bool> IdleLike = o => o is AIObjectiveIdle;
-        /// <summary>A tethered bot was refused far work its site's old test would have given it (ReactorFuel.SayFar: "我在顧反應爐，走不開。", rate-limited there).</summary>
-        public static Action<Character> TetherRefused = c => { };
 
         /// <summary>Rows older than this (seconds) are rebuilt on demand by the readers that need this second's crew (the board not running).</summary>
         private const double FreshFor = 1.5;

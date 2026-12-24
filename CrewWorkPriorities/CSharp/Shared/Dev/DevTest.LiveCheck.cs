@@ -124,7 +124,6 @@ namespace CrewWorkPriorities
             yield return ("救治", CareSmoke);
             yield return ("崗位", () => StationsSmoke(sub));
             yield return ("心智", MindsSmoke);
-            yield return ("顧爐", FuelWardenSmoke);
             yield return ("安全拆解", EmptiesLiveSmoke);
             yield return ("2.21.3 修正", FixesSmoke);
             yield return ("醫藥", () => { MedicineSmoke(); CareBoardSmoke(); DoseSmoke(); }); // 2.21.1 醫療 hotfix: every harmful affliction's treatments, on this round's content (DevTest.MedicineSmoke); 2.22.6: care on the board (DevTest.CareBoardSmoke); 2.22.8 K6: the dose checks (DevTest.DamageWorkSmoke)

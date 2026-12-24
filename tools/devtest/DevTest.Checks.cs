@@ -241,7 +241,6 @@ namespace CrewWorkPriorities
             SweepSmoke(); // every site asking Roster.Free (DevTest.SweepSmoke)
             CareSmoke(); // the medical kinds and g2 (DevTest.CareSmoke)
             MindsSmoke(); // traits, strength 0, floors, lines (DevTest.MindsSmoke)
-            FuelWardenSmoke(); // the reactor warden and g3 (DevTest.FuelWardenSmoke)
             MedicineSmoke(); // 2.21.1: every harmful affliction's treatments really work (DevTest.MedicineSmoke)
             Log($"自我測試：通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
         }

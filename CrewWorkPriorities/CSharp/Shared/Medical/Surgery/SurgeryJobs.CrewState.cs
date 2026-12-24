@@ -20,11 +20,9 @@ namespace CrewWorkPriorities
             public int RoundLeases;
             public int RoundCloses;
             public int RoundNone;
-            public int RoundHandoffs;
             public int RoundOffBoard;
             public readonly HashSet<Surgery.Op> offNoted = new HashSet<Surgery.Op>();
             public readonly Dictionary<int, Record> records = new Dictionary<int, Record>();
-            public readonly Dictionary<Character, (WorkKey Key, string Label)> tethers = new Dictionary<Character, (WorkKey, string)>();
             public double offeredAt = double.NaN;
         }
     }

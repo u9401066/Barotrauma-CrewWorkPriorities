@@ -23,31 +23,24 @@ namespace CrewWorkPriorities
             var rods = LiveRods(container).ToList();
             var weakest = rods.OrderBy(i => i.ConditionPercentage).FirstOrDefault();
             Measure(watch, weakest, rods.Count, now);
-            NoteContents(watch, now);
+            Assess(watch);
             if (jobs.TryGetValue(watch.Item, out var job))
             {
-                // 2.21.0: a rod job (2.20.7's swap, a chore) and a warden never hold one reactor at once.
-                if (watch.View.Published || WardenAt(watch.Item) != null) { StandDown(watch, $"{job.Bot.Name} 正在{job.Objective.What}（照一般換棒）"); }
                 Follow(watch, job, now);
                 return;
             }
             // A spare reactor nobody fuelled or switched on isn't ours to run; a broken one is a repair job first.
-            if ((!reactor.PowerOn && rods.Count == 0) || watch.Item.Condition <= 0f)
+            if ((!reactor.PowerOn && rods.Count == 0) || watch.Item.Condition <= 0f) { return; }
+            if (now < watch.CooldownUntil) { return; } // R20 instance: one reactor's pause after a swap that failed
+            if (PlayerHere(watch.Item))
             {
-                if (watch.View.Published || WardenAt(watch.Item) != null) { StandDown(watch, "反應爐關著或壞了"); }
+                WarnPlayer(watch);
                 return;
             }
-            // 2.21.0: the reactor warden (the board's Fuel kind); while it holds the reactor 2.20.7's swap stays out. Too hot
-            // with a rod to spare comes first: the warden stands down so Relieve takes the surplus out (else a long leftover
-            // stretch would keep the overheating reactor from its relief).
-            FuelPlan made = null;
-            if ((watch.View.Published || WardenAt(watch.Item) != null) && RelieveDue(watch, rods, now)) { StandDown(watch, "過熱，先拿掉多的燃料棒（照一般換棒）"); }
-            else if (WardenStep(mainSub, watch, now, out made)) { return; }
-            if (now < watch.CooldownUntil || PlayerHere(watch.Item)) { return; }
             if (Relieve(mainSub, watch, rods, now)) { return; }
 
-            var plan = made ?? MakePlan(watch);
-            // 2.20.7's measured percent; with the warden's fixes vanilla's burn in condition points (RodBurn).
+            var plan = MakePlan(watch);
+            // Vanilla's burn in condition points; without the board's fuel kind 2.20.7's measured percent (RodBurn).
             float eta = weakest != null ? plan.Burn.SecondsOf(weakest) : float.PositiveInfinity;
             string left = weakest == null ? "沒有燃料了"
                 : $"{weakest.Name} 剩 {weakest.ConditionPercentage:0}%" + (float.IsInfinity(eta) ? "" : $"（約 {Math.Max(eta, 0f):0} 秒燒完）");
@@ -115,12 +108,20 @@ namespace CrewWorkPriorities
                 return;
             }
             float after = plan.Total - (plan.Worn == null ? 0f : Heat(container, plan.Worn)) + heat;
-            // The bot waits at the reactor until the worn rod is down to the recycle line (HoldReason).
-            string wait = Settings.Wait && weakest != null && weakest.ConditionPercentage > PullAt(weakest.Prefab) ? $"，到了等它燒到 {PullAt(weakest.Prefab):0}% 再換" : "";
+            string wait = Settings.Wait && weakest != null && watch.Clock.Danger == null ? $"，到了等它剩約 {Settings.LastSwapAt:0} 秒再換" : "";
             string why = Settings.BurnDown && weakest != null ? $"（不能多放一根：{plan.AddWhyNot}）" : "";
             Start(watch, bot, RodJob.Swap, spare, plan.Worn, null, now,
                 $"{left} → {bot.Name} 去換上 {ChoiceText(plan)}：一根換一根{why}，燃料量 {plan.Total:0} → {after:0}（{level}）{wait}");
             Speech.Say(bot, Talk.Report, Topic.Damage, $"{watch.Item.Name}的燃料棒快燒完了，我去換一根。", $"cwpfuel{watch.Item.ID}", 60f, fresh: true);
+        }
+
+        /// <summary>Whoever sits at the controls changes the rods himself; the crew only tells him when the last seconds run.</summary>
+        private static void WarnPlayer(Watch watch)
+        {
+            if (watch.Clock.Critical == null || watch.Clock.Expected > PlayerNotice || PlayerWatch.AtItem(watch.Item) is not Character player) { return; }
+            var speaker = Speech.Anyone(c => Speech.IsJob(c, "engineer")) ?? Speech.Anyone(c => true);
+            Speech.Say(speaker, Talk.Help, Topic.Damage, Lines.Get("fuel.player", "[player]，燃料棒大約再 [n] 秒就燒完，要換了。", ("player", player.Name), ("n", $"{watch.Clock.Expected:0}")),
+                $"cwpfuelplayer{watch.Item.ID}", 60f, crew: true);
         }
 
         /// <summary>
@@ -197,15 +198,11 @@ namespace CrewWorkPriorities
                 watch.Rod = rod;
                 watch.SampleAt = now;
                 watch.SampleLevel = rod?.ConditionPercentage ?? 0f;
-                SamplePrediction(watch, restart: true);
                 return;
             }
-            // 2.21.0 smoke S1: vanilla's formula over the same seconds (read-only, nothing decides on it).
-            SamplePrediction(watch, restart: false);
             double dt = now - watch.SampleAt;
             if (dt < SampleTime) { return; }
             float rate = (float)((watch.SampleLevel - rod.ConditionPercentage) / dt);
-            SampleDone(watch, rod, rate);
             if (rate >= 0f && rate <= MaxRate)
             {
                 // Kept per rod at the count it was measured with (two rods burn half as fast each): RateFor rescales it.
@@ -217,7 +214,7 @@ namespace CrewWorkPriorities
             watch.SampleLevel = rod.ConditionPercentage;
         }
 
-        /// <summary>2.20.7's test for a player at the reactor's controls (the roster's PlayerWatch.AtItem replaces it with the warden's fixes; kept for the roster smoke's comparison).</summary>
+        /// <summary>2.20.7's test for a player at the reactor's controls (the roster's PlayerWatch.AtItem replaces it with the board's fuel kind on; kept for the roster smoke's comparison).</summary>
         internal static bool PlayerAt(Item reactor) =>
             Character.CharacterList.Any(c => c.IsPlayer && !c.IsDead && c.SelectedItem == reactor);
 

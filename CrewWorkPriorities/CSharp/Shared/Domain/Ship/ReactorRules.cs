@@ -6,8 +6,8 @@ namespace CrewWorkPriorities
     /// <summary>What the reactor's one owner does now (2.22.8 §3.7): pure rules with a dwell, not a tracked machine (D-8.27).</summary>
     internal enum ReactorMode : byte
     {
-        /// <summary>Watch the fuel (AIObjectiveFuelWatch, the 2.21.0 warden).</summary>
-        Ward = 0,
+        /// <summary>Nothing to do: no offer, no owner (until 2.27.0 a warden stood by here; the ship's watch does what is left of that).</summary>
+        Idle = 0,
         /// <summary>Overheating: bring the temperature down (vanilla operate, Override false).</summary>
         Cool,
         /// <summary>No power, or the source is down: power it up (vanilla operate, Override false).</summary>
@@ -121,8 +121,7 @@ namespace CrewWorkPriorities
         /// <see cref="ReactorReading.MeltdownSeconds"/>), Cool (overheating), Swap ahead of PowerUp when the reactor has no fuel
         /// left and a swap is asked (the swap is what restores power; review reactor-power-2), PowerUp (no power, or the source is
         /// down), Swap (a spent rod, or the early swap in danger), Auto (on manual, no player its last user, switched on and not
-        /// driven by a circuit: reviews reactor-power-3/4), else Ward (watch the fuel; the caller offers it only while the
-        /// warden's own rule wants one).
+        /// driven by a circuit: reviews reactor-power-3/4), else Idle.
         /// </summary>
         public static ReactorMode Wanted(in ReactorReading r)
         {
@@ -133,10 +132,10 @@ namespace CrewWorkPriorities
             if (r.NoPower) { return ReactorMode.PowerUp; }
             if (swap) { return ReactorMode.Swap; }
             if (!r.AutoTemp && !r.LastUserWasPlayer && r.PowerOn && !r.BySignals) { return ReactorMode.Auto; }
-            return ReactorMode.Ward;
+            return ReactorMode.Idle;
         }
 
-        /// <summary>How urgent a mode is (higher first): Leave 5, Cool 4, PowerUp 3, Swap 2, Auto 1, Ward 0.</summary>
+        /// <summary>How urgent a mode is (higher first): Leave 5, Cool 4, PowerUp 3, Swap 2, Auto 1, Idle 0.</summary>
         public static int Urgency(ReactorMode mode) => mode switch
         {
             ReactorMode.Leave => 5,

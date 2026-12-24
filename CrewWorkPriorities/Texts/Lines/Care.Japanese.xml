@@ -9,8 +9,6 @@
   <!-- 2.22.10.1 (bringacross): a remedy brought over the dock for a patient who needs no CPR. -->
   <cwpline.care.runner.across>[runner]、[p]に必要な[item]はドッキングの向こう側にあります。持ってきてください！</cwpline.care.runner.across>
   <!-- 2.21.1 (7a, <CareFixes surgeryroster>): the reactor warden goes to operate because nobody else can. [who] who takes the reactor over. -->
-  <cwpline.care.surgery.handoff>手術に行きます。原子炉は[who]に任せます。</cwpline.care.surgery.handoff>
-  <cwpline.care.surgery.handoff.none>手術に行きます。原子炉の担当を外れます。</cwpline.care.surgery.handoff.none>
   <!-- 2.22.6 (SPEC-2.22.6 §9): care on the work board; written by the integrator at C0, said by K1 (care.*), K3 (outside.*), K4 (care.craft.crisis, evac.carry). -->
   <cwpline.care.nobody>[player]、今はそちらに行ける人がいません（[why]）。[advice]</cwpline.care.nobody>
   <!-- 2.22.6 review: care.nobody's [why], short and in the player's language. -->

@@ -91,7 +91,6 @@ namespace CrewWorkPriorities
         {
             foreach (var op in ops.Values.ToList()) { if (!BackToPlayer(op, now)) { Watch(op, now); } }
             WatchLeftCuts(now);
-            SayHandoffs(now);
             // 2.22.9 review (board-1): an incision left open while the board's jobs are off still gets the radio call.
             SurgeryJobs.OffBoard(now);
             // 2.22.9 (D1): the operations are wanted on the board only; with the board's jobs off bots don't operate (vanilla).

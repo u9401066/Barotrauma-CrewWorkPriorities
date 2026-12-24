@@ -18,6 +18,7 @@
   <cwptext.d969ec27>など[0]人</cwptext.d969ec27>
   <!-- App/Outcomes/Outcomes.DamageWork.cs -->
   <cwptext.133be42e>基地</cwptext.133be42e>
+  <cwptext.950a35c9>原子炉</cwptext.950a35c9>
   <!-- App/Outcomes/Outcomes.Incidents.cs -->
   <cwptext.9ca241db>火災</cwptext.9ca241db>
   <!-- App/Outcomes/Outcomes.OffVanilla.cs -->
@@ -47,7 +48,6 @@
   <cwptext.63a854ee>敵が侵入中</cwptext.63a854ee>
   <cwptext.899af0a9>艦が平穏ではない</cwptext.899af0a9>
   <!-- App/Wiring.cs -->
-  <cwptext.8f389bc8>原子炉の担当</cwptext.8f389bc8>
   <cwptext.c917d96d>消火班</cwptext.c917d96d>
   <!-- Board/Execution/Actuator.Watch.cs -->
   <cwptext.e34c0fb4>他の人が修理中</cwptext.e34c0fb4>
@@ -735,8 +735,8 @@
   <!-- DamageControl/Reactor/ReactorFuel.OwnerStep.cs -->
   <cwptext.1c8d434a>原子炉が壊れている（修理はダメージコントロールの仕事）</cwptext.1c8d434a>
   <cwptext.425cd627>冷却</cwptext.425cd627>
-  <cwptext.45be5a32>監視</cwptext.45be5a32>
   <cwptext.56425809>原子炉の担当がオフ</cwptext.56425809>
+  <cwptext.6851a71a>なし</cwptext.6851a71a>
   <cwptext.799e4c2c>プレイヤーが操作している</cwptext.799e4c2c>
   <cwptext.aa839767>原子炉の担当：[0]（[1]）</cwptext.aa839767>
   <cwptext.bf0546c0>起動</cwptext.bf0546c0>
@@ -757,37 +757,10 @@
   <cwptext.fb6829c1>場所を取るので、分解して再利用できます</cwptext.fb6829c1>
   <!-- DamageControl/Reactor/ReactorFuel.Stow.cs -->
   <cwptext.746fb6c0>[0]を片付ける</cwptext.746fb6c0>
-  <!-- DamageControl/Reactor/ReactorFuel.Warden.cs -->
-  <cwptext.0c67bc44>原子炉の燃料番</cwptext.0c67bc44>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenPlan.cs -->
-  <cwptext.00bb172b>原子炉の燃料番（[0]、最短[1]秒）</cwptext.00bb172b>
-  <cwptext.1c04b287>もう一方の原子炉に番人がいる（一度に1基だけ）</cwptext.1c04b287>
-  <cwptext.1e6c1b55>敵が侵入中</cwptext.1e6c1b55>
-  <cwptext.27993cc6>次の燃料棒のあるキャビネットまで行けない</cwptext.27993cc6>
-  <cwptext.32a82e14>原子炉への道に火災か浸水</cwptext.32a82e14>
-  <cwptext.4aa1f216>緊急修理中</cwptext.4aa1f216>
-  <cwptext.4cf81d37>主艦にない（対象外）</cwptext.4cf81d37>
-  <cwptext.4f69445f>原子炉室で火災</cwptext.4f69445f>
-  <cwptext.52804b86>原子炉室が浸水</cwptext.52804b86>
-  <cwptext.5b3ea375>入れられる燃料棒が艦内にない</cwptext.5b3ea375>
-  <cwptext.687d9e55>緊急修理中（[0]）</cwptext.687d9e55>
-  <cwptext.7b1ccba3>まだ余裕がある（約[0]秒）</cwptext.7b1ccba3>
-  <cwptext.7e8857ad>燃料番がオフ</cwptext.7e8857ad>
-  <cwptext.88747465>作業ボードで燃料番を扱っていない</cwptext.88747465>
-  <cwptext.8947ef09>燃えている燃料棒がない</cwptext.8947ef09>
-  <cwptext.b4346f33>燃料棒が燃えていない</cwptext.b4346f33>
-  <cwptext.ce008123>横に追加して古い物を使い切れる</cwptext.ce008123>
-  <cwptext.d263e27a>手動制御では同じ熱量の物だけ交換するが、艦内にない</cwptext.d263e27a>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenSpec.cs -->
-  <cwptext.da4eaa4d>別の仕事</cwptext.da4eaa4d>
-  <cwptext.ff266223>原子炉を見ている</cwptext.ff266223>
   <!-- DamageControl/Reactor/ReactorFuel.Watching.cs -->
-  <cwptext.092aeee2>[0]が対応中：[1]（通常の燃料棒交換）</cwptext.092aeee2>
   <cwptext.a0790ac0>[0]の燃料棒がなくなりかけています。交換してきます。</cwptext.a0790ac0>
   <cwptext.a1416435>[0]の燃料棒がなくなりかけています。1本追加してきます。</cwptext.a1416435>
   <cwptext.cbd9adab>[0]の燃料がなくなりかけていますが、艦内に予備の燃料棒がありません！</cwptext.cbd9adab>
-  <cwptext.cfc3bd27>原子炉が停止しているか壊れている</cwptext.cfc3bd27>
-  <cwptext.f1297958>過熱中、先に余分な燃料棒を抜く（通常の燃料棒交換）</cwptext.f1297958>
   <cwptext.f83c5a3b>[0]の燃料棒が多すぎて過熱しています。抜いてきます！</cwptext.f83c5a3b>
   <!-- DamageControl/Recovery/Recovery.Doors.cs -->
   <cwptext.7b048ba9>事後の開け直し：[0]</cwptext.7b048ba9>
@@ -2327,6 +2300,7 @@
   <cwptext.a2b925d7>待ちすぎた</cwptext.a2b925d7>
   <!-- Medical/Surgery/AIObjectiveOperate.cs -->
   <cwptext.9d11cdf4>[0]に呼ばれた</cwptext.9d11cdf4>
+  <cwptext.da4eaa4d>別の仕事</cwptext.da4eaa4d>
   <!-- Medical/Surgery/AIObjectiveToBed.Room.cs -->
   <cwptext.4431f23f>患者が自分で起き上がった</cwptext.4431f23f>
   <cwptext.5be0b617>[0]に任せてその場で治療</cwptext.5be0b617>

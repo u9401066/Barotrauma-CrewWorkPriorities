@@ -49,6 +49,8 @@ namespace CrewWorkPriorities
         private const double SampleTime = 20.0;
         private const double JobTimeout = 120.0;
         private const double FailCooldown = 5.0;
+        /// <summary>A player at the controls hears of the rod when it lasts no longer than this.</summary>
+        private const float PlayerNotice = 25f;
         /// <summary>A spare a bot couldn't get hold of (someone else took it) is passed over this long.</summary>
         private const double BadSpareTime = 30.0;
         /// <summary>Share of a rod per second no reactor burns (a rod lasts minutes): it was changed by hand.</summary>
@@ -86,22 +88,8 @@ namespace CrewWorkPriorities
             public double HotSince = double.NaN;
             public double CooldownUntil;
             public string Note;
-            /// <summary>2.21.0: what the warden's plan made of this reactor this second (<see cref="Assess"/>).</summary>
-            public readonly WardenView View = new WardenView();
-            /// <summary>2.21.0: the reactor takes the next rod only one for one (debounced: a change counts after <see cref="ModeHold"/> s).</summary>
-            public bool SwapOnly;
-            public bool SwapOnlyRaw;
-            public double SwapOnlySince = double.NaN;
-            /// <summary>2.21.0 smoke S1: the predicted burn (points a second, vanilla's formula) summed over the running sample, and the fission range in it.</summary>
-            public float PredictedSum;
-            public int PredictedCount;
-            public float FissionLow = float.MaxValue, FissionHigh = float.MinValue;
-            /// <summary>The last completed sample: measured and predicted points a second, and whether the load was steady.</summary>
-            public float MeasuredPoints, PredictedPoints;
-            public bool SteadySample;
-            /// <summary>2.21.0: the rods in it last second (a player handling the inventory changes them) and when they last changed not by the warden.</summary>
-            public int Contents;
-            public double ContentsChangedAt = double.NegativeInfinity;
+            /// <summary>The rod that runs out first, its seconds and the danger around it, read every second (<see cref="Assess"/>).</summary>
+            public readonly RodClock Clock = new RodClock();
             /// <summary>2.22.8 (K3): the reactor's single owner (&lt;BoardFixes reactorowner&gt;).</summary>
             public readonly Seat Seat = new Seat();
         }
@@ -111,7 +99,7 @@ namespace CrewWorkPriorities
             public Character Bot;
             public AIObjectiveSwapRod Objective;
             public double Started;
-            /// <summary>The wait for the recycle line was logged (once per swap).</summary>
+            /// <summary>The wait at the reactor was logged (once per swap).</summary>
             public bool HoldSaid;
             /// <summary>2.21.0: why its Errand lease on the work board expired (the job then ends as on its timeout).</summary>
             public string LeaseWhy;
@@ -160,7 +148,6 @@ namespace CrewWorkPriorities
             {
                 if (watch.Item.Removed || !WorldState.IsCrewSub(watch.Item.Submarine))
                 {
-                    EndWardenOf(watch.Item, "反應爐不在船上了");
                     if (jobs.TryGetValue(watch.Item, out var gone)) { EndErrand(gone, "反應爐不在船上了"); }
                     watches.Remove(watch.Item);
                     jobs.Remove(watch.Item);
@@ -210,7 +197,7 @@ namespace CrewWorkPriorities
                 ? $"｜換棒 {swapped} 次、加一根讓舊的燒完 {besides} 次、拿掉多的 {relieved} 次、燒完剩棒 {burnedUp} 次、清掉燒完的 {cleared} 次、沒換成 {failedSwaps} 次、調整分裂率 {balanced} 次" : "";
             var (left, fresh) = CountPool();
             string spares = Settings.Leftovers ? $"備用 {left + fresh} 根（{left} 根剩的待用完、新的 {fresh} 根）" : $"備用 {Item.ItemList.Count(IsSpare)} 根";
-            return parts.Count == 0 ? "燃料管理：沒有在用的反應爐" : $"燃料管理：{string.Join("；", parts)}｜{spares}{totals}{StowSummary()}{WardenSummary()}";
+            return parts.Count == 0 ? "燃料管理：沒有在用的反應爐" : $"燃料管理：{string.Join("；", parts)}｜{spares}{totals}{StowSummary()}";
         }
     }
 }

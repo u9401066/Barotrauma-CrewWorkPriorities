@@ -180,6 +180,14 @@ namespace CrewWorkPriorities
             new RetiredKey("HomePort", "sparefuel", "2.27.0", "2.20.5 的自家哨站：備用燃料"),
             new RetiredKey("Upkeep", "restockextra", "2.27.0", "補哨站時多補幾個"),
             new RetiredKey("Upkeep", "restockpriority", "2.27.0", "補哨站的優先度"),
+            // 2.27.0 (package W): the reactor warden, the dock watch and the gun watch are one, the ship's watch.
+            new RetiredKey("ReactorFuel", "warden", "2.27.0", "燃料留守（現在由值班的人換燃料棒）"),
+            new RetiredKey("ReactorFuel", "horizon", "2.27.0", "燃料留守：最後幾秒開始顧"),
+            new RetiredKey("ReactorFuel", "leash", "2.27.0", "燃料留守：離反應爐多遠"),
+            new RetiredKey("ReactorFuel", "swapat", "2.27.0", "燃料留守：剩幾秒換"),
+            new RetiredKey("ReactorFuel", "stage", "2.27.0", "燃料留守：下一根放哪裡"),
+            new RetiredKey("ReactorFuel", "stagewalk", "2.27.0", "燃料留守：櫃子多近算近"),
+            new RetiredKey("ReactorFuel", "chain", "2.27.0", "燃料留守：剩棒一根接一根"),
         };
 
         /// <summary>The retired attributes of one element (read once per settings load; not a per-tick path).</summary>

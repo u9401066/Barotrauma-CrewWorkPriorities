@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-764 keys: Feature 330, Ops 18, Value 368, Restore 48; 48 kept restore switches, 117 retired keys (both below).
+757 keys: Feature 328, Ops 18, Value 363, Restore 48; 48 kept restore switches, 124 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -166,21 +166,14 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<ReactorFuel reserve>` | Value | 20 | 0–600 | now / 立即 | Fuel reserve (min) | 燃料至少夠幾分鐘 |  |
 | `<ReactorFuel reserverods>` | Value | 2 | 0–20 | now / 立即 | Least spare rods | 至少幾根燃料棒 |  |
 | `<ReactorFuel warn>` | Feature | true |  | now / 立即 | Low fuel warning | 燃料不足警告 |  |
-| `<ReactorFuel wait>` | Feature | true |  | now / 立即 | Wait for the worn rod | 等舊棒燒到回收線 | wait（2.20.7）：派去換棒的人到了反應爐，會拿著新棒在旁邊等舊棒燒到回收線（從燃料棒自己的回收配方讀，原版 10%，不會高於 low）再換， 除非 8 秒內就會燒完 |
+| `<ReactorFuel wait>` | Feature | true |  | now / 立即 | Wait for the worn rod | 等舊棒燒到回收線 | wait：派去換棒的人到了反應爐，會拿著下一根在旁邊等舊的那根燒到剩 lastswapat 秒（預設 5）再換 |
 | `<ReactorFuel burnup>` | Feature | true |  | now / 立即 | Burn up leftover rods | 殘棒一起燒 | burnup（2.20.7）：船上 10-19% 的剩棒（回收不了、也不夠當備品），在自動控制、其餘燃料棒撐得住負載、有空槽、溫度不高時， 由沒事的人加進反應爐當第二根燒完（balance 會調低分裂率，發熱不變 |
 | `<ReactorFuel leftovers>` | Feature | true |  | now / 立即 | Use leftovers first | 先用殘棒 | leftovers（2.20.7）：剩的先用。 |
 | `<ReactorFuel minleft>` | Value | 0.5 | 0–10 | now / 立即 | Burnt out at (%) | 剩多少算燒完（%） |  |
 | `<ReactorFuel burndown>` | Feature | true |  | now / 立即 | Burn rods down | 燒到底 | burndown（2.20.7）：燒完再拿。 |
 | `<ReactorFuel putaway>` | Feature | true |  | now / 立即 | Put away what comes out | 拿出來的收好 | putaway（2.20.7）：從反應爐拿出來的由拿的人收好：燒完的（沒有反應爐會再燒它）交給回收（空罐回收 |
-| `<ReactorFuel warden>` | Feature | true |  | now / 立即 | Reactor warden | 反應爐看守 | warden（2.21.0，燃料留守，工作板的 fuel 種類）：只能一換一的反應爐（滿槽、手動、訊號控制、有人在操作）在最後 horizon 秒（預計，預設 180） 或燒的是剩棒時，由一個 bot 留守：下一根放在旁邊的燃料棒櫃保留（stage="auto"：櫃子離反應爐 stagewalk 秒內）或拿在身上， … |
-| `<ReactorFuel horizon>` | Value | 180 | 60–1200 | now / 立即 | Warden starts at (s) | 剩多久開始看守（秒） |  |
-| `<ReactorFuel leash>` | Value | 45 | 10–120 | now / 立即 | Warden leash (s) | 看守最遠離幾秒路程 |  |
-| `<ReactorFuel margin>` | Value | 15 | 5–60 | now / 立即 | Warden margin (s) | 看守的保留時間（秒） |  |
-| `<ReactorFuel swapat>` | Value | 1 | 0.5–10 | now / 立即 | Swap at (s) | 剩幾秒換 |  |
-| `<ReactorFuel lastswapat>` | Value | 5 | 0.5–30 | now / 立即 | Last rod swap at (s) | 最後一根剩幾秒換 |  |
-| `<ReactorFuel stage>` | Value | auto | auto, pocket, cabinet | now / 立即 | Where the next rod waits | 下一根放哪裡 | stage="auto"：櫃子離反應爐 stagewalk 秒內）或拿在身上， 離反應爐不超過 leash 秒路程（預設 45 |
-| `<ReactorFuel stagewalk>` | Value | 8 | 0–30 | now / 立即 | Cabinet close enough (s) | 櫃子多近算夠近（秒） |  |
-| `<ReactorFuel chain>` | Feature | true |  | now / 立即 | Chain leftovers | 殘棒接著燒 |  |
+| `<ReactorFuel margin>` | Value | 15 | 5–60 | now / 立即 | Spare time for the trip (s) | 趕路多留幾秒 | margin：損管中問「這趟換棒能不能等」時，在走路時間上多留的秒數。 |
+| `<ReactorFuel lastswapat>` | Value | 5 | 0.5–30 | now / 立即 | Change the last rod at (s) | 剩幾秒才換 |  |
 | `<WeldReach enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 焊補可及（2.20.1）：照焊槍光束實際的距離焊（原版少算約 60px，挑高的房間天花板焊不到） |
 | `<WeldReach maxwait>` | Value | 90 | 0–600 | now / 立即 | Wait for water (s) | 等水位幾秒 |  |
 | `<WeldReach foam>` | Feature | true |  | now / 立即 | Foam unreachable breaches | 丟泡沫手榴彈 | foam 危急時丟泡沫手榴彈 |
@@ -997,5 +990,12 @@ A settings file that names one is noted once per start and the key is ignored. 2
 | `<HomePort sparefuel>` | 2.27.0 | 2.20.5 的自家哨站：備用燃料 |
 | `<Upkeep restockextra>` | 2.27.0 | 補哨站時多補幾個 |
 | `<Upkeep restockpriority>` | 2.27.0 | 補哨站的優先度 |
+| `<ReactorFuel warden>` | 2.27.0 | 燃料留守（現在由值班的人換燃料棒） |
+| `<ReactorFuel horizon>` | 2.27.0 | 燃料留守：最後幾秒開始顧 |
+| `<ReactorFuel leash>` | 2.27.0 | 燃料留守：離反應爐多遠 |
+| `<ReactorFuel swapat>` | 2.27.0 | 燃料留守：剩幾秒換 |
+| `<ReactorFuel stage>` | 2.27.0 | 燃料留守：下一根放哪裡 |
+| `<ReactorFuel stagewalk>` | 2.27.0 | 燃料留守：櫃子多近算近 |
+| `<ReactorFuel chain>` | 2.27.0 | 燃料留守：剩棒一根接一根 |
 | `<Speech language>` | own note | &lt;Speech language&gt; 已移除，不再讀取：每個人用自己的語言（設定視窗最上面的 Language / 語言，或聊天打 !lang） |
 | `<Dispatch margin>` | own note | 設定 Dispatch.margin 已退休（2.22.9 刪除了用它的舊損管派工，沒有作用，可以從設定檔刪掉） |

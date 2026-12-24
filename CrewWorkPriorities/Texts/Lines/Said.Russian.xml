@@ -18,6 +18,7 @@
   <cwptext.d969ec27> и другие (всего [0])</cwptext.d969ec27>
   <!-- App/Outcomes/Outcomes.DamageWork.cs -->
   <cwptext.133be42e>станция</cwptext.133be42e>
+  <cwptext.950a35c9>Реактор</cwptext.950a35c9>
   <!-- App/Outcomes/Outcomes.Incidents.cs -->
   <cwptext.9ca241db>пожар</cwptext.9ca241db>
   <!-- App/Outcomes/Outcomes.OffVanilla.cs -->
@@ -47,7 +48,6 @@
   <cwptext.63a854ee>враги идут на абордаж</cwptext.63a854ee>
   <cwptext.899af0a9>на подлодке неспокойно</cwptext.899af0a9>
   <!-- App/Wiring.cs -->
-  <cwptext.8f389bc8>ответственный за реактор</cwptext.8f389bc8>
   <cwptext.c917d96d>пожарная команда</cwptext.c917d96d>
   <!-- Board/Execution/Actuator.Watch.cs -->
   <cwptext.e34c0fb4>чинит кто-то другой</cwptext.e34c0fb4>
@@ -735,8 +735,8 @@
   <!-- DamageControl/Reactor/ReactorFuel.OwnerStep.cs -->
   <cwptext.1c8d434a>реактор сломан (ремонт — дело аварийной команды)</cwptext.1c8d434a>
   <cwptext.425cd627>охлаждение</cwptext.425cd627>
-  <cwptext.45be5a32>дежурство</cwptext.45be5a32>
   <cwptext.56425809>ответственный за реактор выключен</cwptext.56425809>
+  <cwptext.6851a71a>без дела</cwptext.6851a71a>
   <cwptext.799e4c2c>за пультом игрок</cwptext.799e4c2c>
   <cwptext.aa839767>ответственный за реактор: [0] ([1])</cwptext.aa839767>
   <cwptext.bf0546c0>запуск</cwptext.bf0546c0>
@@ -757,37 +757,10 @@
   <cwptext.fb6829c1>занимают место, их можно разобрать</cwptext.fb6829c1>
   <!-- DamageControl/Reactor/ReactorFuel.Stow.cs -->
   <cwptext.746fb6c0>убрать: [0]</cwptext.746fb6c0>
-  <!-- DamageControl/Reactor/ReactorFuel.Warden.cs -->
-  <cwptext.0c67bc44>присмотр за реактором</cwptext.0c67bc44>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenPlan.cs -->
-  <cwptext.00bb172b>дежурство у реактора ([0], не раньше чем через [1] с)</cwptext.00bb172b>
-  <cwptext.1c04b287>у другого реактора уже дежурят (только у одного за раз)</cwptext.1c04b287>
-  <cwptext.1e6c1b55>на борту враги</cwptext.1e6c1b55>
-  <cwptext.27993cc6>до шкафа со следующим стержнем не добраться</cwptext.27993cc6>
-  <cwptext.32a82e14>по пути к реактору огонь или вода</cwptext.32a82e14>
-  <cwptext.4aa1f216>аварийный ремонт</cwptext.4aa1f216>
-  <cwptext.4cf81d37>не на главной подлодке (не трогаем)</cwptext.4cf81d37>
-  <cwptext.4f69445f>в реакторном отсеке пожар</cwptext.4f69445f>
-  <cwptext.52804b86>реакторный отсек затоплен</cwptext.52804b86>
-  <cwptext.5b3ea375>на борту нет стержня на замену</cwptext.5b3ea375>
-  <cwptext.687d9e55>аварийный ремонт ([0])</cwptext.687d9e55>
-  <cwptext.7b1ccba3>времени достаточно (примерно [0] с)</cwptext.7b1ccba3>
-  <cwptext.7e8857ad>дежурство у реактора выключено</cwptext.7e8857ad>
-  <cwptext.88747465>доска задач не занимается дежурством у реактора</cwptext.88747465>
-  <cwptext.8947ef09>ни один стержень не горит</cwptext.8947ef09>
-  <cwptext.b4346f33>стержни не горят</cwptext.b4346f33>
-  <cwptext.ce008123>можно добавить, чтобы старый догорел</cwptext.ce008123>
-  <cwptext.d263e27a>при ручном управлении меняют только на стержень с таким же нагревом, а на борту такого нет</cwptext.d263e27a>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenSpec.cs -->
-  <cwptext.da4eaa4d>другое дело</cwptext.da4eaa4d>
-  <cwptext.ff266223>присматривает за реактором</cwptext.ff266223>
   <!-- DamageControl/Reactor/ReactorFuel.Watching.cs -->
-  <cwptext.092aeee2>[0], работа: [1] (как обычная замена стержня)</cwptext.092aeee2>
   <cwptext.a0790ac0>[0]: стержень почти выгорел, заменю.</cwptext.a0790ac0>
   <cwptext.a1416435>[0]: стержень почти выгорел, добавлю еще один.</cwptext.a1416435>
   <cwptext.cbd9adab>[0]: топливо почти кончилось, а запасных стержней на борту нет!</cwptext.cbd9adab>
-  <cwptext.cfc3bd27>реактор выключен или сломан</cwptext.cfc3bd27>
-  <cwptext.f1297958>перегрев, сначала вынуть стержень (как обычная замена стержня)</cwptext.f1297958>
   <cwptext.f83c5a3b>[0]: слишком много стержней, перегрев, один выну!</cwptext.f83c5a3b>
   <!-- DamageControl/Recovery/Recovery.Doors.cs -->
   <cwptext.7b048ba9>открыть после происшествия: [0]</cwptext.7b048ba9>
@@ -2327,6 +2300,7 @@
   <cwptext.a2b925d7>слишком долго ждали</cwptext.a2b925d7>
   <!-- Medical/Surgery/AIObjectiveOperate.cs -->
   <cwptext.9d11cdf4>вызвали на другое дело, [0]</cwptext.9d11cdf4>
+  <cwptext.da4eaa4d>другое дело</cwptext.da4eaa4d>
   <!-- Medical/Surgery/AIObjectiveToBed.Room.cs -->
   <cwptext.4431f23f>пациент уже на ногах</cwptext.4431f23f>
   <cwptext.5be0b617>лечит на месте [0]</cwptext.5be0b617>

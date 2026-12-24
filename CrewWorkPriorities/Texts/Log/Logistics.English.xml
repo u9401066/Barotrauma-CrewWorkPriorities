@@ -355,6 +355,7 @@
   <cwplog.18e5b0f5>always on something more urgent, someone else goes</cwplog.18e5b0f5>
   <cwplog.22dc7bf6>ordinary refuelling at the [0] waits: [1]</cwplog.22dc7bf6>
   <cwplog.23da0f71>[0]% or more</cwplog.23da0f71>
+  <cwplog.26909fac>[0]: [1] wasn't swapped ([2]) → another look in [3] s</cwplog.26909fac>
   <cwplog.42c31506>[0] is broken, no swap until it is repaired</cwplog.42c31506>
   <cwplog.857af303>nobody free to swap it</cwplog.857af303>
   <cwplog.89c37202>not swapped after [0] s</cwplog.89c37202>

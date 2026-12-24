@@ -33,8 +33,6 @@ namespace CrewWorkPriorities
             IdleWatch.OnPurpose = RestsOnPurpose;
             WorkBoard.CostWhy = HomeJobs.WhyNoCost;
             Roster.IdleLike = o => o is AIObjectiveIdle || o is AIObjectiveStandBy || HomeLoop.IdleLike(o);
-            // 2.21.0: the reactor warden says why it doesn't take far work (rate-limited inside).
-            Roster.TetherRefused = ReactorFuel.SayFar;
         }
 
         /// <summary>

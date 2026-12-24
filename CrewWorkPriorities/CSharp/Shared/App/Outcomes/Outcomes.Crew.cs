@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
             return m == null ? "沒有 AI" : Leases.Doing(m);
         }
 
-        /// <summary>The live leases in words ("砲位（下右）、燃料留守（暫停）"; "沒有").</summary>
+        /// <summary>The live leases in words ("砲位（下右）、值班（暫停）"; "沒有").</summary>
         private static string LeaseWords(Character c)
         {
             var list = Leases.All(c).ToList();
@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
         private static string MechanismOf(BoardLease lease) => lease == null ? Audit.Mechanism.Vanilla : lease.Kind switch
         {
             WorkKind.Treat or WorkKind.Help or WorkKind.Carry => Audit.Mechanism.Treat,
-            WorkKind.Fuel => Audit.Mechanism.Warden,
+            WorkKind.Fuel => Audit.Mechanism.Reactor,
             WorkKind.FireTeam => Audit.Mechanism.FireTeam,
             WorkKind.DamageDuty => Audit.Mechanism.Dispatch,
             WorkKind.DoorJob => Audit.Mechanism.DoorJob,
@@ -212,7 +212,7 @@ namespace CrewWorkPriorities
             "Dispatch" => Audit.Mechanism.Dispatch,
             "FireFighting" => Audit.Mechanism.FireTeam,
             "DoorControl" => Audit.Mechanism.DoorJob,
-            "燃料管理" => Audit.Mechanism.Warden,
+            "燃料管理" => Audit.Mechanism.Reactor,
             "" => WorkKinds.Label(offer.Key.Kind),
             _ => offer.Source,
         };

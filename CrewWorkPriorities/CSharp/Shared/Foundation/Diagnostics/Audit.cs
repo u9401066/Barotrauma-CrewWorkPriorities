@@ -68,8 +68,8 @@ namespace CrewWorkPriorities
             public const string Treat = "救治";
             /// <summary>Surgery at a treatment bed.</summary>
             public const string Surgery = "手術";
-            /// <summary>The reactor warden.</summary>
-            public const string Warden = "顧爐";
+            /// <summary>The reactor's owner (its rods and its controls).</summary>
+            public const string Reactor = "反應爐";
             /// <summary>The sub alert for players outside or at a station.</summary>
             public const string SubAlert = "船況通報";
             /// <summary>Radio sharing of what the crew knows.</summary>

@@ -1,6 +1,7 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 
@@ -8,15 +9,50 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// A reactor's burn read from vanilla's own formula (2.21.0, IMPL 5.1-5.2): every live rod loses fission / 100 ×
-    /// GetFuelConsumption() condition points a second, none docked at a friendly outpost. With &lt;ReactorFuel warden&gt;
-    /// and the board's fuel kind on, the rod tests use it in condition points (D1: thorium and quality rods were judged by a
-    /// uranium rod's percent) and read it exactly each second (D2: the 20 s sample lagged a new weakest rod or a load
-    /// change); otherwise 2.20.7's measured percent rate, unchanged.
+    /// GetFuelConsumption() condition points a second, none docked at a friendly outpost. With the board's fuel kind on, the rod
+    /// tests use it in condition points (D1: thorium and quality rods were judged by a uranium rod's percent) and read it exactly
+    /// each second (D2: the 20 s sample lagged a new weakest rod or a load change); otherwise 2.20.7's measured percent rate.
     /// </summary>
     internal static partial class ReactorFuel
     {
-        /// <summary>The warden's fixes and paths are on: the setting, and the board decides the fuel kind (off or shadow: 2.20.7 exactly).</summary>
-        internal static bool Fixes => Settings.Enabled && WardenOn && WorkBoard.IsOn(WorkKind.Fuel);
+        /// <summary>The exact burn and the owner's paths are on: the board decides the fuel kind (off or shadow: 2.20.7 exactly).</summary>
+        internal static bool Fixes => Settings.Enabled && WorkBoard.IsOn(WorkKind.Fuel);
+
+        /// <summary>One reactor's clock of this second.</summary>
+        private sealed class RodClock
+        {
+            /// <summary>The rods in it, in the reading's order.</summary>
+            public readonly List<Item> Rods = new List<Item>();
+            /// <summary>The rod whose burning out leaves too little for the load (null: none burns).</summary>
+            public Item Critical;
+            /// <summary>Its seconds: at the burn to expect, and at the fastest burn there can be.</summary>
+            public float Expected = float.PositiveInfinity, Safe = float.PositiveInfinity;
+            /// <summary>Why a swap can't wait for the last seconds of a rod (null: it can).</summary>
+            public string Danger;
+        }
+
+        /// <summary>The critical rod, its seconds and the danger, once a second (the offer's clock, the early swap, the wait at the reactor).</summary>
+        private static void Assess(Watch watch)
+        {
+            var c = watch.Clock;
+            c.Critical = CriticalNow(watch, c.Rods, out c.Expected, out c.Safe);
+            c.Danger = DangerOf(watch.Item.CurrentHull);
+        }
+
+        /// <summary>
+        /// Why nobody waits at the reactor for the last seconds of a rod now (null: it is safe): combat, boarders, a boss, a
+        /// crisis, fire or deadly water in its room.
+        /// </summary>
+        private static string DangerOf(Hull hull)
+        {
+            if (WorldState.InCombat) { return "戰鬥中"; }
+            if (WorldState.Boarded) { return "有敵人登船"; }
+            if (Gunnery.BossActive) { return "大型怪物接近"; }
+            if (DamageControl.Level >= 2) { return string.IsNullOrEmpty(DamageControl.CrisisReason) ? "危急搶修中" : $"危急搶修中（{DamageControl.CrisisReason}）"; }
+            if (hull == null) { return null; }
+            if (hull.FireSources.Count > 0) { return "反應爐房間起火"; }
+            return hull.LethalPressure > 0f || hull.WaterPercentage > 80f ? "反應爐房間淹水" : null;
+        }
 
         /// <summary>Condition points a second per live rod at fission 100: vanilla's GetFuelConsumption() (talents included), else the plain rate.</summary>
         internal static float Consumption(Reactor reactor)
@@ -88,42 +124,13 @@ namespace CrewWorkPriorities
             return new RodBurn(rate, PointsAt(watch, heat), false);
         }
 
-        /// <summary>
-        /// Smoke S1's sample: the predicted burn (vanilla's formula, points a second) summed each second while
-        /// <see cref="Measure"/> times the weakest rod, with the fission range seen; restarted with it.
-        /// </summary>
-        private static void SamplePrediction(Watch watch, bool restart)
-        {
-            if (restart)
-            {
-                watch.PredictedSum = 0f;
-                watch.PredictedCount = 0;
-                watch.FissionLow = float.MaxValue;
-                watch.FissionHigh = float.MinValue;
-            }
-            float fission = Burning(watch) ? watch.Reactor.FissionRate : 0f;
-            watch.PredictedSum += FuelClock.BurnNow(fission, Consumption(watch.Reactor));
-            watch.PredictedCount++;
-            watch.FissionLow = Math.Min(watch.FissionLow, fission);
-            watch.FissionHigh = Math.Max(watch.FissionHigh, fission);
-        }
-
-        /// <summary>A sample of <see cref="Measure"/> completed: kept in points for smoke S1, with whether the fission held within 5.</summary>
-        private static void SampleDone(Watch watch, Item rod, float percentRate)
-        {
-            watch.MeasuredPoints = percentRate * rod.MaxCondition / 100f;
-            watch.PredictedPoints = watch.PredictedCount > 0 ? watch.PredictedSum / watch.PredictedCount : 0f;
-            watch.SteadySample = watch.PredictedCount >= 10 && watch.FissionHigh - watch.FissionLow <= 5f;
-            SamplePrediction(watch, restart: true);
-        }
-
-        /// <summary>A player is at the reactor's controls: 2.20.7's own test, or with the fixes the roster's (linked controllers too).</summary>
+        /// <summary>A player is at the reactor's controls: 2.20.7's own test, or with the board's fuel kind on the roster's (linked controllers too).</summary>
         private static bool PlayerHere(Item reactor) => Fixes ? PlayerWatch.AtItem(reactor) != null : PlayerAt(reactor);
     }
 
     /// <summary>
-    /// A reactor's burn as the rod tests see it: 2.20.7's percent a second of a rod (<see cref="Rate"/>), or with the warden's
-    /// fixes condition points a second per live rod (<see cref="Points"/>; <see cref="Still"/>: nothing burns, so every rod
+    /// A reactor's burn as the rod tests see it: 2.20.7's percent a second of a rod (<see cref="Rate"/>), or with the exact
+    /// burn condition points a second per live rod (<see cref="Points"/>; <see cref="Still"/>: nothing burns, so every rod
     /// lasts).
     /// </summary>
     internal readonly struct RodBurn

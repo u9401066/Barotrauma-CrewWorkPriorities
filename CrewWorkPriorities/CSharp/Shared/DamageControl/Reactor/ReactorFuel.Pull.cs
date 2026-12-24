@@ -6,19 +6,14 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// When a worn rod comes out (2.20.7). The swap is still sent at &lt;ReactorFuel low&gt; or when the rod would run out
-    /// within &lt;ReactorFuel lead&gt; seconds, and only while the other rods can't carry the load (else it burns to 0 in
-    /// place). But last night it came out at 9-13 %: too empty to reload (a spare needs 20 %) and too full for vanilla's
-    /// recycle recipe (10 % or less), so every swap left one more dead rod in a cabinet or a pocket. Now the bot waits at
-    /// the reactor with the new rod until the worn one is down to the recycle line (<see cref="PullAt"/>), unless it would
-    /// run out within <see cref="HoldSafety"/> seconds first. The line is read from the rod's own recycle recipe, so a
-    /// modded rod uses its own.
+    /// When a worn rod comes out. The swap is sent when the rod would run out within &lt;ReactorFuel lead&gt; seconds, and only
+    /// while the other rods can't carry the load (else it burns to 0 in place). The bot waits at the reactor with the next one in
+    /// hand until the worn one has &lt;ReactorFuel lastswapat&gt; seconds left (2.27.0; from 2.20.7 it came out at the recycle line,
+    /// 10 %, unless a warden stood there). What still counts as spent is read from the rod's own recycle recipe, so a modded rod
+    /// uses its own.
     /// </summary>
     internal static partial class ReactorFuel
     {
-        /// <summary>The wait at the reactor never runs closer to the rod's end than this (s): the swap is one frame once there.</summary>
-        internal const float HoldSafety = 8f;
-
         private static Dictionary<ItemPrefab, float> recycleMax => Mine.recycleMax;
 
         /// <summary>
@@ -58,36 +53,16 @@ namespace CrewWorkPriorities
             return float.IsNaN(max) ? SpentDefault : max;
         }
 
-        /// <summary>A worn rod comes out at this (%) or less: the recycle line, never above &lt;ReactorFuel low&gt;.</summary>
-        internal static float PullAt(ItemPrefab rod) => Math.Min(Settings.Low, SpentAt(rod));
-
         /// <summary>
-        /// The bot at the reactor waits with the swap: the worn rod is still above the line it should come out at, and it
-        /// would last longer than <paramref name="safety"/> seconds (the caller asks only while a burn is measured, so the
-        /// wait always ends).
-        /// </summary>
-        internal static bool HoldsPull(float condition, float pullAt, float secondsLeft, float safety) => condition > pullAt && secondsLeft > safety;
-
-        /// <summary>
-        /// Why the bot at this reactor doesn't swap yet (null: now): waiting for the worn rod to burn down to the recycle
-        /// line. Only a swap with a worn rod still burning, and only with &lt;ReactorFuel wait&gt;.
+        /// Why the bot at this reactor doesn't swap yet (null: now): the worn rod still has more than &lt;ReactorFuel lastswapat&gt;
+        /// seconds at the burn now. Only while it burns, never in danger, and only with &lt;ReactorFuel wait&gt;. Read every frame.
         /// </summary>
         private static string HoldReason(Watch watch, Item worn)
         {
-            if (!Settings.Wait || worn == null || worn.Removed || worn.Condition <= 0f || !watch.Container.Inventory.Contains(worn)) { return null; }
-            // 2.21.0: with a warden on this reactor the swap waits for the swap point at the burn now, in condition points.
-            if (Fixes && WardenAt(watch.Item) != null)
-            {
-                float burn = FuelClock.BurnNow(Exempt(watch.Item) ? 0f : watch.Reactor.FissionRate, Consumption(watch.Reactor));
-                return FuelClock.SwapNow(worn.Condition, burn, Settings.LastSwapAt) ? null : $"在旁邊等 {worn.Name} 燒到剩約 {Settings.LastSwapAt:0} 秒再換（剩 {worn.ConditionPercentage:0.#}%）";
-            }
-            // Not burning, or no burn measured (docked where rods don't burn, a reactor just switched on): nothing to wait for.
-            if (watch.Rate <= 0f) { return null; }
-            float condition = worn.ConditionPercentage;
-            float pullAt = PullAt(worn.Prefab);
-            float left = condition / watch.Rate;
-            return HoldsPull(condition, pullAt, left, HoldSafety)
-                ? $"在旁邊等 {worn.Name} 燒到 {pullAt:0}% 再換（剩 {condition:0}%，約 {left:0} 秒，到那時才回收得了）" : null;
+            if (!Settings.Wait || worn == null || worn.Removed || worn.Condition <= 0f || watch.Clock.Danger != null || !watch.Container.Inventory.Contains(worn)) { return null; }
+            float burn = FuelClock.BurnNow(Exempt(watch.Item) ? 0f : watch.Reactor.FissionRate, Consumption(watch.Reactor));
+            return burn <= 0f || FuelClock.SwapNow(worn.Condition, burn, Settings.LastSwapAt) ? null
+                : $"在旁邊等 {worn.Name} 燒到剩約 {Settings.LastSwapAt:0} 秒再換（剩 {worn.ConditionPercentage:0.#}%，約 {worn.Condition / burn:0} 秒）";
         }
     }
 }

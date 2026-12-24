@@ -514,17 +514,8 @@
   <cwp.setting.reactorfuel.burndown.desc>燃料棒烧到底，不提早拔。</cwp.setting.reactorfuel.burndown.desc>
   <cwp.setting.reactorfuel.putaway>拿出来的收好</cwp.setting.reactorfuel.putaway>
   <cwp.setting.reactorfuel.putaway.desc>从反应堆拿出来的东西由拿的人收好。</cwp.setting.reactorfuel.putaway.desc>
-  <cwp.setting.reactorfuel.warden>反应堆看守</cwp.setting.reactorfuel.warden>
-  <cwp.setting.reactorfuel.warden.desc>只能一换一的反应堆，由一个 bot 顾着最后一段。</cwp.setting.reactorfuel.warden.desc>
-  <cwp.setting.reactorfuel.horizon>剩多久开始看守（秒）</cwp.setting.reactorfuel.horizon>
-  <cwp.setting.reactorfuel.leash>看守最远离几秒路程</cwp.setting.reactorfuel.leash>
-  <cwp.setting.reactorfuel.margin>看守的保留时间（秒）</cwp.setting.reactorfuel.margin>
-  <cwp.setting.reactorfuel.swapat>剩几秒换</cwp.setting.reactorfuel.swapat>
-  <cwp.setting.reactorfuel.lastswapat>最后一根剩几秒换</cwp.setting.reactorfuel.lastswapat>
-  <cwp.setting.reactorfuel.stage>下一根放哪里</cwp.setting.reactorfuel.stage>
-  <cwp.setting.reactorfuel.stagewalk>柜子多近算够近（秒）</cwp.setting.reactorfuel.stagewalk>
-  <cwp.setting.reactorfuel.chain>残棒接着烧</cwp.setting.reactorfuel.chain>
-  <cwp.setting.reactorfuel.chain.desc>看守时把只够撑一下的残棒接着放进去。</cwp.setting.reactorfuel.chain.desc>
+  <cwp.setting.reactorfuel.margin>赶路多留几秒</cwp.setting.reactorfuel.margin>
+  <cwp.setting.reactorfuel.lastswapat>剩几秒才换</cwp.setting.reactorfuel.lastswapat>
   <cwp.setting.weldreach.enabled>启用</cwp.setting.weldreach.enabled>
   <cwp.setting.weldreach.enabled.desc>照焊枪光束实际的距离焊，构不到的破洞另想办法。</cwp.setting.weldreach.enabled.desc>
   <cwp.setting.weldreach.maxwait>等水位几秒</cwp.setting.weldreach.maxwait>
@@ -1263,7 +1254,6 @@
   <cwp.choice.all>全部</cwp.choice.all>
   <cwp.choice.ask>询问</cwp.choice.ask>
   <cwp.choice.auto>自动</cwp.choice.auto>
-  <cwp.choice.cabinet>柜子</cwp.choice.cabinet>
   <cwp.choice.care>完整照顾</cwp.choice.care>
   <cwp.choice.best>最好的武器</cwp.choice.best>
   <cwp.choice.changes>只印变化</cwp.choice.changes>
@@ -1279,7 +1269,6 @@
   <cwp.choice.off>关</cwp.choice.off>
   <cwp.choice.on>开</cwp.choice.on>
   <cwp.choice.outside>船外</cwp.choice.outside>
-  <cwp.choice.pocket>口袋</cwp.choice.pocket>
   <cwp.choice.problems>只印问题</cwp.choice.problems>
   <cwp.choice.profile>照配置文件</cwp.choice.profile>
   <cwp.choice.recycle>回收</cwp.choice.recycle>

@@ -514,17 +514,8 @@
   <cwp.setting.reactorfuel.burndown.desc>Стержни дожигаются до конца, а не вынимаются раньше времени.</cwp.setting.reactorfuel.burndown.desc>
   <cwp.setting.reactorfuel.putaway>Убирать то, что вынуто</cwp.setting.reactorfuel.putaway>
   <cwp.setting.reactorfuel.putaway.desc>То, что вынуто из реактора, убирает тот, кто это вынул.</cwp.setting.reactorfuel.putaway.desc>
-  <cwp.setting.reactorfuel.warden>Дежурный у реактора</cwp.setting.reactorfuel.warden>
-  <cwp.setting.reactorfuel.warden.desc>Если в реакторе можно только менять один стержень на другой, один бот следит за тем, как догорает последний.</cwp.setting.reactorfuel.warden.desc>
-  <cwp.setting.reactorfuel.horizon>Начало дежурства при (с)</cwp.setting.reactorfuel.horizon>
-  <cwp.setting.reactorfuel.leash>Как далеко отходит дежурный (с)</cwp.setting.reactorfuel.leash>
-  <cwp.setting.reactorfuel.margin>Запас времени дежурного (с)</cwp.setting.reactorfuel.margin>
-  <cwp.setting.reactorfuel.swapat>Менять при (с)</cwp.setting.reactorfuel.swapat>
-  <cwp.setting.reactorfuel.lastswapat>Менять последний стержень при (с)</cwp.setting.reactorfuel.lastswapat>
-  <cwp.setting.reactorfuel.stage>Где ждет следующий стержень</cwp.setting.reactorfuel.stage>
-  <cwp.setting.reactorfuel.stagewalk>Шкаф достаточно близко (с)</cwp.setting.reactorfuel.stagewalk>
-  <cwp.setting.reactorfuel.chain>Остатки один за другим</cwp.setting.reactorfuel.chain>
-  <cwp.setting.reactorfuel.chain.desc>Пока дежурный следит за реактором, короткие остатки ставятся один за другим.</cwp.setting.reactorfuel.chain.desc>
+  <cwp.setting.reactorfuel.margin>Запас времени на дорогу (с)</cwp.setting.reactorfuel.margin>
+  <cwp.setting.reactorfuel.lastswapat>Менять стержень при (с)</cwp.setting.reactorfuel.lastswapat>
   <cwp.setting.weldreach.enabled>Включено</cwp.setting.weldreach.enabled>
   <cwp.setting.weldreach.enabled.desc>При сварке учитывается настоящая длина луча, а для пробоин вне досягаемости составляется план.</cwp.setting.weldreach.enabled.desc>
   <cwp.setting.weldreach.maxwait>Ждать воду (с)</cwp.setting.weldreach.maxwait>
@@ -1263,7 +1254,6 @@
   <cwp.choice.all>Все</cwp.choice.all>
   <cwp.choice.ask>Спрашивать</cwp.choice.ask>
   <cwp.choice.auto>Авто</cwp.choice.auto>
-  <cwp.choice.cabinet>Шкаф</cwp.choice.cabinet>
   <cwp.choice.care>Полная забота</cwp.choice.care>
   <cwp.choice.best>Лучшее оружие</cwp.choice.best>
   <cwp.choice.changes>Изменения</cwp.choice.changes>
@@ -1279,7 +1269,6 @@
   <cwp.choice.off>Выкл.</cwp.choice.off>
   <cwp.choice.on>Вкл.</cwp.choice.on>
   <cwp.choice.outside>Снаружи</cwp.choice.outside>
-  <cwp.choice.pocket>Карман</cwp.choice.pocket>
   <cwp.choice.problems>Проблемы</cwp.choice.problems>
   <cwp.choice.profile>По профилю</cwp.choice.profile>
   <cwp.choice.recycle>Переработка</cwp.choice.recycle>

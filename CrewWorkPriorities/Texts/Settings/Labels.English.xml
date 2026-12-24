@@ -514,17 +514,8 @@
   <cwp.setting.reactorfuel.burndown.desc>Rods are burnt down instead of pulled early.</cwp.setting.reactorfuel.burndown.desc>
   <cwp.setting.reactorfuel.putaway>Put away what comes out</cwp.setting.reactorfuel.putaway>
   <cwp.setting.reactorfuel.putaway.desc>What comes out of a reactor is put away by whoever took it out.</cwp.setting.reactorfuel.putaway.desc>
-  <cwp.setting.reactorfuel.warden>Reactor warden</cwp.setting.reactorfuel.warden>
-  <cwp.setting.reactorfuel.warden.desc>On a reactor that can only swap one for one, one bot minds the last stretch of the rod.</cwp.setting.reactorfuel.warden.desc>
-  <cwp.setting.reactorfuel.horizon>Warden starts at (s)</cwp.setting.reactorfuel.horizon>
-  <cwp.setting.reactorfuel.leash>Warden leash (s)</cwp.setting.reactorfuel.leash>
-  <cwp.setting.reactorfuel.margin>Warden margin (s)</cwp.setting.reactorfuel.margin>
-  <cwp.setting.reactorfuel.swapat>Swap at (s)</cwp.setting.reactorfuel.swapat>
-  <cwp.setting.reactorfuel.lastswapat>Last rod swap at (s)</cwp.setting.reactorfuel.lastswapat>
-  <cwp.setting.reactorfuel.stage>Where the next rod waits</cwp.setting.reactorfuel.stage>
-  <cwp.setting.reactorfuel.stagewalk>Cabinet close enough (s)</cwp.setting.reactorfuel.stagewalk>
-  <cwp.setting.reactorfuel.chain>Chain leftovers</cwp.setting.reactorfuel.chain>
-  <cwp.setting.reactorfuel.chain.desc>Short leftovers are loaded one after another while the warden feeds the reactor.</cwp.setting.reactorfuel.chain.desc>
+  <cwp.setting.reactorfuel.margin>Spare time for the trip (s)</cwp.setting.reactorfuel.margin>
+  <cwp.setting.reactorfuel.lastswapat>Change the last rod at (s)</cwp.setting.reactorfuel.lastswapat>
   <cwp.setting.weldreach.enabled>Enabled</cwp.setting.weldreach.enabled>
   <cwp.setting.weldreach.enabled.desc>Welding uses the beam's real reach, and breaches out of reach get a plan.</cwp.setting.weldreach.enabled.desc>
   <cwp.setting.weldreach.maxwait>Wait for water (s)</cwp.setting.weldreach.maxwait>
@@ -1263,7 +1254,6 @@
   <cwp.choice.all>All</cwp.choice.all>
   <cwp.choice.ask>Ask</cwp.choice.ask>
   <cwp.choice.auto>Auto</cwp.choice.auto>
-  <cwp.choice.cabinet>Cabinet</cwp.choice.cabinet>
   <cwp.choice.care>Full care</cwp.choice.care>
   <cwp.choice.best>The best weapon</cwp.choice.best>
   <cwp.choice.changes>Changes</cwp.choice.changes>
@@ -1279,7 +1269,6 @@
   <cwp.choice.off>Off</cwp.choice.off>
   <cwp.choice.on>On</cwp.choice.on>
   <cwp.choice.outside>Outside</cwp.choice.outside>
-  <cwp.choice.pocket>Pocket</cwp.choice.pocket>
   <cwp.choice.problems>Problems</cwp.choice.problems>
   <cwp.choice.profile>By profile</cwp.choice.profile>
   <cwp.choice.recycle>Recycle</cwp.choice.recycle>

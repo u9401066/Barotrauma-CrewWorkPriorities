@@ -1443,7 +1443,7 @@ flowchart TD
 | `WorldState.Refreshed`（最後） | `WorkBoard.Compute` | 工作板在最新狀況上計算，排在損管調度後面（2.21.0） |
 | `Board` 的委派（每種工作的 `KindSpec`、`BoardConsole.Check`、`BoardConsole.CheckSteps`（2.26.0）、`Minds.Boss`、`Journal.Describe`） | `App/BoardKinds.cs` | 工作板從不直接叫功能：每種工作的規格（需求、成本、在場、拿到／暫停／結束）、回合中檢查、給心智看的 BOSS、紀錄裡 CWP 行程的名稱（legacy 回合 2.22.9 刪了） |
 | `Roster.KeptAtPost`（預設：不留任何人） | `App/RosterClaims.cs` 的 `Gunnery.KeptAtPost` | 挨打時，砲打得到對方的砲手不會被叫去做船上別的事（2.25.2） |
-| `Roster` 的認領和回絕（`RosterClaims.Connect`、`Roster.TetherRefused`） | `App/RosterClaims.cs` | 各功能的認領（滅火隊、損管任務、陪同、反射）給名冊的空閒判斷用；留守的人說「我在顧反應爐，走不開。」（`ReactorFuel.SayFar`） |
+| `Roster` 的認領（`RosterClaims.Connect`） | `App/RosterClaims.cs` | 各功能的認領（滅火隊、損管任務、陪同、反射）給名冊的空閒判斷用 |
 | `HomeScope.Tethered` | `Roster.TetherReason` | 被栓住的 bot（燃料留守）不接一般的哨站工作 |
 | `HomeScope.WatchHeld`、`TakeGate.PlayerMovedWithin`／`MovedBy`／`InDeconBin`／`Hauled`（`PlayerMade`／`MadeFor` 由 `Fabrication` 設） | `SubWatch.Held`、`Ownership.PlayerTouchedWithin`／`PlayerToucher`、`DeconBins.Holds`、`BulkHaul.Claims`（2.23.0） | 哨站閘門算進留船值班；拿東西把關的事實由各功能提供（2.22.1） |
 | `Phases.Set` × 8 | 每秒的連鎖分成第 0–7 段（`ItemScan.Swap` … `Outcomes.Slice`） | `<RuntimeFixes slicer>` 開著時，畫格驅動（think 掛鉤）每格畫面跑一段；`WorldState.Refreshed` 留作 slicer=false 的舊路（2.22.4） |
@@ -1532,7 +1532,7 @@ flowchart TD
 | 救治、抬人、求醫上板；依技能選照顧者 | `Medical/FirstAid/Patients.Publish.cs`、`Patients.Appraise.cs` |
 | CPR 跑腿 | `Medical/FirstAid/Resuscitation.Fetch.cs`（決定）、`Teamwork/Assistance/Teamwork.LifeSaver.cs`（工作板關掉時的跑腿） |
 | 砲位、值班、駕駛、待命、潛水衣的租約 | `Combat/Turrets/Gunnery.Board.cs`、`Gunnery.Leases.cs`；`Navigation/Helm/HelmWatch.Board.cs`；`Logistics/DivingGear/DivingGear.Board.cs` |
-| 燃料留守（燃料棒燒到 0） | `DamageControl/Reactor/ReactorFuel.Warden*.cs`（規格、計畫、準備下一根、每秒、放棄、紀錄）、`AIObjectiveFuelWatch.cs`；計算：`Domain/Fuel/FuelClock.cs` |
+| 反應爐的燃料棒（2.27.0：`Fuel` 種類是獨占的工作，不再有留守） | `DamageControl/Reactor/ReactorFuel.Watching.cs`（什麼時候）、`.Pick.cs`（哪一根）、`.Job.cs` 和 `AIObjectiveSwapRod.cs`（那一趟、在爐邊等）、`.Owner*.cs`（誰去）；計算：`Domain/Fuel/FuelClock.cs` |
 | 砲口射線：有人操作的砲塔射線上不站人、有人在射線上就不發（2.22.0.2，`<CombatFixes muzzlelanes playerguard turretlane lanerescue>`；2.22.6.1：從砲口起算、轉軸後不算、牆後的人不算、叫擋砲的人讓開，`<CombatFixes muzzlefrom lanewall laneshoo>`） | `Combat/Turrets/FiringLanes.cs`（射線、路線加權）、`.Muzzle.cs`（2.22.6.1：砲彈離開的位置、牆的判斷、bot 砲手的檢查）、`.Guard.cs`（`TryLaunch` 擋砲、按扳機計數、叫人讓開）、`.Crew.cs`（離開射線、救人等待）；肢體膠囊和爆炸範圍：`Combat/CloseCombat/CloseCombat.Shapes.cs` |
 | 安全拆解 | `Logistics/Empties/Empties.Safe.cs` |
 | 哨站的氧氣瓶回家 | `Logistics/Empties/Empties.Back.cs`（帶回）、`Logistics/Departure/Departure.Home.cs`（召回時順路帶上船）、`Crew/HomeScope/HomeScope.Origin.cs`（存檔的標籤） |

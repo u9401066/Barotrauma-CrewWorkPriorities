@@ -70,13 +70,13 @@ namespace CrewWorkPriorities
         internal static IReadOnlyCollection<string> Asked => asked;
 
         /// <summary>
-        /// A swept site's free test (2.22.9: the roster decides, Roster.Refused; the site's own extras stay at the site). While
+        /// A swept site's free test (2.22.9: the roster decides, Roster.WhyNot; the site's own extras stay at the site). While
         /// the board is active the verdict is kept per site and bot, and a bot refused by its tether alone gets one line per
         /// tether lease ("[CWP 燃料] … 不接：…").
         /// </summary>
         public static bool Free(Character bot, in FreeNeed need, string site)
         {
-            string refused = Roster.Refused(bot, need, site);
+            string refused = Roster.WhyNot(bot, need, site);
             bool free = refused == null;
             asked.Add(site);
             ReleaseCleared();

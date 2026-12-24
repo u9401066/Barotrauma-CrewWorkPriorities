@@ -18,6 +18,7 @@
   <cwptext.d969ec27> 等 [0] 人</cwptext.d969ec27>
   <!-- App/Outcomes/Outcomes.DamageWork.cs -->
   <cwptext.133be42e>哨站</cwptext.133be42e>
+  <cwptext.950a35c9>反應爐</cwptext.950a35c9>
   <!-- App/Outcomes/Outcomes.Incidents.cs -->
   <cwptext.9ca241db>火災</cwptext.9ca241db>
   <!-- App/Outcomes/Outcomes.OffVanilla.cs -->
@@ -47,7 +48,6 @@
   <cwptext.63a854ee>有敵人登艦</cwptext.63a854ee>
   <cwptext.899af0a9>船上不平靜</cwptext.899af0a9>
   <!-- App/Wiring.cs -->
-  <cwptext.8f389bc8>反應爐主人</cwptext.8f389bc8>
   <cwptext.c917d96d>滅火隊</cwptext.c917d96d>
   <!-- Board/Execution/Actuator.Watch.cs -->
   <cwptext.e34c0fb4>別人在修</cwptext.e34c0fb4>
@@ -735,8 +735,8 @@
   <!-- DamageControl/Reactor/ReactorFuel.OwnerStep.cs -->
   <cwptext.1c8d434a>反應爐壞了（修理是損管的工作）</cwptext.1c8d434a>
   <cwptext.425cd627>降溫</cwptext.425cd627>
-  <cwptext.45be5a32>看守</cwptext.45be5a32>
   <cwptext.56425809>反應爐主人關閉</cwptext.56425809>
+  <cwptext.6851a71a>沒事</cwptext.6851a71a>
   <cwptext.799e4c2c>玩家在控制台</cwptext.799e4c2c>
   <cwptext.aa839767>反應爐主人：[0]（[1]）</cwptext.aa839767>
   <cwptext.bf0546c0>上電</cwptext.bf0546c0>
@@ -757,37 +757,10 @@
   <cwptext.fb6829c1>佔空間，可以拆解回收</cwptext.fb6829c1>
   <!-- DamageControl/Reactor/ReactorFuel.Stow.cs -->
   <cwptext.746fb6c0>收好[0]</cwptext.746fb6c0>
-  <!-- DamageControl/Reactor/ReactorFuel.Warden.cs -->
-  <cwptext.0c67bc44>燃料留守</cwptext.0c67bc44>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenPlan.cs -->
-  <cwptext.00bb172b>燃料留守（[0]，最快 [1] 秒）</cwptext.00bb172b>
-  <cwptext.1c04b287>另一座反應爐已經有人留守（一次只留守一座）</cwptext.1c04b287>
-  <cwptext.1e6c1b55>有敵人登船</cwptext.1e6c1b55>
-  <cwptext.27993cc6>放下一根燃料棒的櫃子那邊過不去</cwptext.27993cc6>
-  <cwptext.32a82e14>去反應爐的路上起火或淹水</cwptext.32a82e14>
-  <cwptext.4aa1f216>危急搶修中</cwptext.4aa1f216>
-  <cwptext.4cf81d37>不在主船上（不管）</cwptext.4cf81d37>
-  <cwptext.4f69445f>反應爐房間起火</cwptext.4f69445f>
-  <cwptext.52804b86>反應爐房間淹水</cwptext.52804b86>
-  <cwptext.5b3ea375>船上沒有能換上的燃料棒</cwptext.5b3ea375>
-  <cwptext.687d9e55>危急搶修中（[0]）</cwptext.687d9e55>
-  <cwptext.7b1ccba3>還久（約 [0] 秒）</cwptext.7b1ccba3>
-  <cwptext.7e8857ad>燃料留守關閉</cwptext.7e8857ad>
-  <cwptext.88747465>工作板的燃料留守沒開</cwptext.88747465>
-  <cwptext.8947ef09>沒有在燒的燃料棒</cwptext.8947ef09>
-  <cwptext.b4346f33>燃料棒沒在燒</cwptext.b4346f33>
-  <cwptext.ce008123>可以加在旁邊讓舊的燒完</cwptext.ce008123>
-  <cwptext.d263e27a>手動控制時只換熱量相同的，船上沒有</cwptext.d263e27a>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenSpec.cs -->
-  <cwptext.da4eaa4d>別的事</cwptext.da4eaa4d>
-  <cwptext.ff266223>在顧反應爐</cwptext.ff266223>
   <!-- DamageControl/Reactor/ReactorFuel.Watching.cs -->
-  <cwptext.092aeee2>[0] 正在[1]（照一般換棒）</cwptext.092aeee2>
   <cwptext.a0790ac0>[0]的燃料棒快燒完了，我去換一根。</cwptext.a0790ac0>
   <cwptext.a1416435>[0]的燃料棒快燒完了，我去再放一根。</cwptext.a1416435>
   <cwptext.cbd9adab>[0]快沒燃料了，船上沒有備用燃料棒！</cwptext.cbd9adab>
-  <cwptext.cfc3bd27>反應爐關著或壞了</cwptext.cfc3bd27>
-  <cwptext.f1297958>過熱，先拿掉多的燃料棒（照一般換棒）</cwptext.f1297958>
   <cwptext.f83c5a3b>[0]燃料棒太多，過熱了，我去拿掉！</cwptext.f83c5a3b>
   <!-- DamageControl/Recovery/Recovery.Doors.cs -->
   <cwptext.7b048ba9>收尾重開：[0]</cwptext.7b048ba9>
@@ -2327,6 +2300,7 @@
   <cwptext.a2b925d7>等太久</cwptext.a2b925d7>
   <!-- Medical/Surgery/AIObjectiveOperate.cs -->
   <cwptext.9d11cdf4>被叫去[0]</cwptext.9d11cdf4>
+  <cwptext.da4eaa4d>別的事</cwptext.da4eaa4d>
   <!-- Medical/Surgery/AIObjectiveToBed.Room.cs -->
   <cwptext.4431f23f>病人自己起來了</cwptext.4431f23f>
   <cwptext.5be0b617>交給 [0] 就地治療</cwptext.5be0b617>

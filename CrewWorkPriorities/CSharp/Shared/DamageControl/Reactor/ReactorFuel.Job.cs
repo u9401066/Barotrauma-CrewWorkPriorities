@@ -63,12 +63,6 @@ namespace CrewWorkPriorities
         /// <summary>Sends <paramref name="bot"/> on a rod job at this reactor and logs <paramref name="text"/>.</summary>
         private static void Start(Watch watch, Character bot, RodJob kind, Item spare, Item worn, Item beside, double now, string text)
         {
-            // 2.21.0: never a rod job beside a warden on one reactor (the warden swaps; ladder step 3 waits for its lease to end).
-            if (WardenAt(watch.Item) != null)
-            {
-                Once(watch, "warden", $"[CWP 燃料] {Label(watch.Item)}：{WardenAt(watch.Item).Lease.Bot?.Name} 在留守，不另外派人{text}", Color.LightGray);
-                return;
-            }
             var manager = ManagerOf(bot);
             // One errand at a time: a lower one (restocking) waits.
             var current = Executor.Trips.Active(manager, out _);
@@ -77,7 +71,6 @@ namespace CrewWorkPriorities
                 Executor.Trips.Drop(manager, current, TripEnd.Preempted, "反應爐的燃料棒優先");
                 TaskSpawner.Forget(bot, current);
             }
-            // 2.20.7: a swap waits at the reactor for the worn rod to reach the recycle line (HoldReason).
             var objective = new AIObjectiveSwapRod(bot, manager, watch.Item, watch.Reactor, watch.Container, kind, spare, worn, beside, () => HoldReason(watch, worn));
             bool chore = kind == RodJob.BurnUp || kind == RodJob.Clear;
             Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Fuel, $"{objective.What}{watch.Item.Name}", chore ? BurnUpPriority : Priority, chore ? Cond.Peace : Cond.None));
@@ -116,20 +109,25 @@ namespace CrewWorkPriorities
                     case RodJob.Clear: cleared++; break;
                     default: swapped++; break;
                 }
-                if (job.Owned && objective.Job == RodJob.Swap) { watch.Seat.SwapDoneAt = now; }
+                if (job.Owned)
+                {
+                    // Nothing is left of it: the owner goes at the next step instead of standing out the mode's dwell.
+                    watch.Seat.Since = watch.Seat.SwapAsk = double.NegativeInfinity;
+                    if (objective.Job == RodJob.Swap) { watch.Seat.SwapDoneAt = now; }
+                }
                 Log($"[CWP 燃料] {Label(watch.Item)}：{job.Bot.Name} {objective.Result}（花了 {now - job.Started:0} 秒，溫度 {watch.Reactor.Temperature:0}）", Color.LightGreen);
                 if (Settings.PutAway) { QueueStow(job.Bot, objective.TakenOut, now); }
                 return;
             }
             // 2.21.0: the Errand lease's heartbeat (asking again for the key it holds), while it hasn't expired.
             if (!job.Owned && job.LeaseWhy == null && (objective.Job == RodJob.Swap || objective.Job == RodJob.Beside)) { RegisterErrand(watch, job); }
-            // Waiting at the reactor for the recycle line: said once per swap.
+            // Waiting at the reactor for the rod's last seconds: said once per swap.
             if (objective.Holding != null && !job.HoldSaid)
             {
                 job.HoldSaid = true;
                 Log($"[CWP 燃料] {Label(watch.Item)}：{job.Bot.Name} {objective.Holding}", Color.LightBlue);
             }
-            // The wait for the recycle line takes at most the lead on top of the usual time.
+            // The wait at the reactor takes at most the lead on top of the usual time.
             double limit = JobTimeout + (Settings.Wait ? Settings.Lead : 0f);
             bool gone = manager == null || !manager.Objectives.Contains(objective);
             bool late = now - job.Started > limit;
@@ -146,15 +144,30 @@ namespace CrewWorkPriorities
             // Already off the list (something more urgent): its ending was recorded there, not guessed here.
             if (!gone) { Executor.Trips.Drop(manager, objective, late ? TripEnd.TimedOut : TripEnd.Removed, $"燃料棒沒換成：{why}"); }
             failedSwaps++;
-            watch.CooldownUntil = now + FailCooldown;
-            // The rod it had already fetched goes back to the rods' home (2.20.7), like whatever it took out.
+            // Somebody hurt or gone on the way: the next one goes at once; any other failure is looked at again in a moment.
+            bool able = WorldState.IsAvailable(job.Bot);
+            if (able) { watch.CooldownUntil = now + FailCooldown; }
             var spare = objective.Spare;
             if (spare != null && !spare.IsOwnedBy(job.Bot)) { badSpares[spare] = now + BadSpareTime; }
-            var held = objective.TakenOut.ToList();
-            if (spare != null && !spare.Removed && spare.GetRootInventoryOwner() == job.Bot) { held.Add(spare); }
+            PutBack(job, leaveSpare: !able, now);
+            Log($"[CWP 燃料] {Label(watch.Item)}：{job.Bot.Name} 沒換成（{why}）→ {(able ? $"{FailCooldown:0} 秒後再看" : "換別人去")}", Color.Orange);
+        }
+
+        /// <summary>
+        /// What a rod job that ended has in hand: what it took out goes home (2.20.7), and so does the next rod, unless somebody else
+        /// is to finish the swap (<paramref name="leaveSpare"/>): then it lies where the bot stands, aboard, for him to take.
+        /// </summary>
+        private static void PutBack(Job job, bool leaveSpare, double now)
+        {
+            var held = job.Objective.TakenOut.ToList();
+            var spare = job.Objective.Spare;
+            if (spare != null && !spare.Removed && spare.GetRootInventoryOwner() == job.Bot)
+            {
+                if (leaveSpare && WorldState.IsAboard(job.Bot, Submarine.MainSub)) { spare.Drop(job.Bot); }
+                else { held.Add(spare); }
+            }
             if (Settings.PutAway) { QueueStow(job.Bot, held, now); }
             else if (job.Bot.AIController is HumanAIController ai) { foreach (var rod in held.Where(r => !r.Removed)) { ai.StoreItem(rod); } }
-            Log($"[CWP 燃料] {Label(watch.Item)}：{job.Bot.Name} 沒換成（{why}）→ {FailCooldown:0} 秒後再看", Color.Orange);
         }
 
         /// <summary>

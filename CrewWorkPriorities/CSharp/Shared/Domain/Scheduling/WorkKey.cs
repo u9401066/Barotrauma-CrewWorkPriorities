@@ -34,7 +34,7 @@ namespace CrewWorkPriorities
         SuitUp,
         /// <summary>Taking a diving suit off and stowing it (pinned).</summary>
         StowSuit,
-        /// <summary>The reactor warden: minding a reactor through its last stretch of fuel and swapping the rod at about 0 %.</summary>
+        /// <summary>The reactor's one owner: its rod change, its controls when it runs hot, dark or on manual (2.27.0: exclusive work, no longer a warden's tether).</summary>
         Fuel,
         /// <summary>A request: bring something to someone who can't leave (the life-saver for a rescuer doing CPR).</summary>
         Help,
@@ -186,7 +186,7 @@ namespace CrewWorkPriorities
             WorkKind.Standby => "待命",
             WorkKind.SuitUp => "穿潛水衣",
             WorkKind.StowSuit => "收潛水衣",
-            WorkKind.Fuel => "燃料留守",
+            WorkKind.Fuel => "反應爐",
             WorkKind.Help => "幫忙拿東西",
             WorkKind.Cover => "掩護",
             WorkKind.Relief => "交班",
@@ -217,7 +217,7 @@ namespace CrewWorkPriorities
         /// <summary>What holding a lease of this kind does (see <see cref="LeaseHold"/>).</summary>
         public static LeaseHold HoldOf(WorkKind kind) => kind switch
         {
-            WorkKind.Fuel or WorkKind.Keep => LeaseHold.Tether,
+            WorkKind.Keep => LeaseHold.Tether,
             WorkKind.SeekCare or WorkKind.SelfCare or WorkKind.SuitUp or WorkKind.StowSuit or WorkKind.Errand => LeaseHold.Pinned,
             WorkKind.Standby => LeaseHold.Reserve,
             _ => LeaseHold.Exclusive,
