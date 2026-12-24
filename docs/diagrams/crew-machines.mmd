@@ -1,11 +1,11 @@
-%% card: The crew's state machines | 船員的狀態機 | The other 7 of the 14 machines: leases drive each bot; the departure recall goes back to the work board. | 14 個狀態機中的另外 7 個：租約帶動每個船員；出港召回再回到工作板。
-%% source (code at 2.22.10.1):
+%% card: The crew's state machines | 船員的狀態機 | 6 of the 14 machines, and the roster between them: who is free, and what still holds him; the departure recall goes back to the work board. | 14 個狀態機中的 6 個，加上中間的名冊：誰有空、還被什麼事留住；出港召回再回到工作板。
+%% source (code at 2.27.0, the roster; the rest at 2.22.10.1):
 %%   CrewWorkPriorities/CSharp/Shared/Domain/Machines/MachineCatalog.cs (the 14 specs), ShipModeMachine.cs, IncidentMachine.cs,
-%%     RecoveryMachine.cs (RecoverySignals), BotMachine.cs (BotSignals), LeaseMirror.cs, CasualtyMachine.cs, EscortMirror.cs,
+%%     RecoveryMachine.cs (RecoverySignals), LeaseMirror.cs, CasualtyMachine.cs, EscortMirror.cs,
 %%     WardenMirror.cs, ClueMachine.cs, RescueRunMachine.cs, DepartureMachine.cs
 %%   CrewWorkPriorities/CSharp/Shared/App/ShipSignalSource.cs (EnemySeen, EnemyEngaged, HazardOpen; Abandon fed false;
 %%     RecoveryQuiet), App/RosterClaims.cs (Roster.Unfit = Casualty.IsWounded || Triage.OffDuty)
-%%   CrewWorkPriorities/CSharp/Shared/Domain/Ship/ShipSignals.cs, ShipGate.cs; Board/Roster/BotStates.cs
+%%   CrewWorkPriorities/CSharp/Shared/Domain/Ship/ShipSignals.cs, ShipGate.cs; Board/Roster/Roster.Free.cs, Roster.Held.cs
 %%   CrewWorkPriorities/CSharp/Shared/Board/Incidents/IncidentBook.cs; Medical/Casualty/Casualty.Feed.cs (casualty incident)
 %%   CrewWorkPriorities/CSharp/Shared/Logistics/Departure/Departure.Machine.cs (recall as pinned board jobs)
 %%   docs/generated/MACHINES.md (states, events, timeouts)
@@ -16,7 +16,7 @@ flowchart LR
     BOARD(["Work board<br/>工作板"])
 
     LM["租約 Lease<br/>Travelling → Working<br/>Parked · Relieving → Ended"]
-    BM["船員 Bot<br/>Free · Working · PlayerOrdered<br/>Reflex · OffDuty · Down<br/>Outside · AtOutpost"]
+    RO(["名冊 Roster: who is free 誰有空<br/>An order, an escape or a rest<br/>still holds 2, 3 or 10 s<br/>命令、逃生、休養還會留住他"])
     CR["傷兵 Casualty retreat<br/>OnDuty → Retreating → InCare<br/>→ Settling · LightDuty"]
     ES["陪同 Escort<br/>Prepare · Standby · Gather<br/>Follow · Return"]
     WA["顧爐 Reactor warden<br/>Stage · Near · Recall<br/>Hold · Swapped"]
@@ -27,10 +27,10 @@ flowchart LR
     DP -->|"Recalling: pinned<br/>recall jobs 召回工作"| BOARD
     BOARD -->|"survey job: Offer"| CL
     BOARD -->|"grant 派工"| LM
-    LM -->|"Leased / LeaseEnded"| BM
+    RO -->|"free bots 有空的人"| BOARD
     LM -.->|"held by its lease"| ES
     LM -.->|"held by its lease"| WA
     HURT --> CR
-    CR -->|"Unfit → OffDuty"| BM
+    CR -->|"Unfit 不適合工作"| RO
 
     LEG["Legend 圖例: rounded = input, not a machine 輸入<br/>box = state machine (F3 name, states) 狀態機<br/>dashed = holds 持有"]

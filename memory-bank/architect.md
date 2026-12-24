@@ -60,8 +60,8 @@ flowchart LR
   item snapshot, situation, damage control, domains and incidents, ship mode, board compute (roster, hull chart, feed,
   leases, minds, clearing, sequencer, invariants), outcomes. Decide, then apply: `WorkBoard.Compute` only queues;
   `WorkBoard.Apply` changes a bot's objectives at the start of its next sort.
-- **Ship model (2.22.0+):** 14 domains x 5 stages (prepare, detect, respond, recover, report), ledger of countdowns and
-  stocks, invariant monitors I1-I8, `ShipMode` (L0), `BotStates` (L3), incidents (`IncidentBook`: enemy sub, breach,
+- **Ship model (2.22.0+):** ledger of countdowns and stocks, filled and answered by the eleven calls of `ShipPicture` (2.27.0),
+  invariant monitors I1-I8, `ShipMode` (L0), incidents (`IncidentBook`: enemy sub, breach,
   fire, casualty), recovery checklists.
 - **Client:** the settings window (2.22.3) lives only in the client build; since 2.25.2 also as a page of the game's Settings > Mod
   Settings (`App/Settings/ModSettingsTab`). In the main menu CWP's code doesn't run: LuaCs shows what `ModConfig.xml` declares

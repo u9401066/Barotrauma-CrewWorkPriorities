@@ -112,7 +112,7 @@ flowchart TD
     Q -->|"no"| LZ["2.22.3 lazy chain: WorldState.Refresh on the<br/>first request, then Refreshed in the same order<br/>(lazy= on the RESULT line)"]
     Q -->|"yes"| P0["Phases 0-3: ItemScan.Swap, WorldState.Situation,<br/>DamageControl + SealGuard, FireFighting + Dispatch"]
     P0 --> P4["Phase 4 Ledger: ShipPicture.Tick,<br/>IncidentBook.Tick, ShipMode.Tick"]
-    P4 --> P5["Phase 5 Roster: Roster.Refresh, HullChart,<br/>WorkFeed + Leases sweeps, Minds, BotStates"]
+    P4 --> P5["Phase 5 Roster: Roster.Refresh, HullChart,<br/>WorkFeed + Leases sweeps, Minds"]
     P5 --> P6["Phase 6 Board solve: clearing, sequencer,<br/>BoardInvariants.Check, Actuator.Watch"]
     P6 --> P7["Phase 7 Outcomes.Slice"]
     LZ --> DQ
@@ -144,7 +144,7 @@ LuaCs think (once per server tick, 2.22.4) → FrameDriver.Frame: one phase per 
  2 損管評估      DamageControl.Refresh, SealGuard.Refresh
  3 火警與派工    FireFighting.Refresh, Dispatch.Refresh
  4 全船領域      ShipPicture.Tick, IncidentBook.Tick (EnemyVessel, Breach, Fire), ShipMode.Tick (L0)
- 5 工作板：名冊  WorkBoard.ComputeRoster (steps 1-5 below), BotStates.Tick (L3, stricter only)
+ 5 工作板：名冊  WorkBoard.ComputeRoster (steps 1-5 below)
  6 工作板：求解  WorkBoard.ComputeSolve (steps 6-9), Actuator.Watch
  7 結果監看      Outcomes.Slice: crew, clocks, losses and close combat every second, one other monitor in rotation (deferrable)
  spread jobs     the item walk, the empties survey, the departure check, the medical look, the storage's gathering look (2.26.0), the
@@ -152,7 +152,7 @@ LuaCs think (once per server tick, 2.22.4) → FrameDriver.Frame: one phase per 
                  (the medical look one affliction a step since 2.22.6: A28 closed)
 Slicer off (or the driver not running): the 2.22.3 lazy chain, WorldState.Refresh (once a second, on the first request)
  → Refreshed: DamageControl, SealGuard, FireFighting, Dispatch, ShipPicture.Tick, IncidentBook.Tick, ShipMode.Tick, then
- WorkBoard.Compute (with BotStates.Tick), then Outcomes.Tick. Inside WorkBoard.Compute either way:
+ WorkBoard.Compute, then Outcomes.Tick. Inside WorkBoard.Compute either way:
  1 Roster.Refresh        rows: managed bots (fitness, place, skills, trait) and players (what PlayerWatch sees them do)
  2 HullChart.Refresh     the rooms and portals (rebuilt only when doors, fire, water or docking change)
  3 WorkFeed.Sweep        open tasks past their time to live
@@ -655,7 +655,7 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A18 | 2.22.3 | overload above 1.02 × the grid's power; a supply under 1 kW counts as a source down | code |
 | A19 | 2.22.3 recheck | a boundary door waits at most 12 s for someone to leave its doorway (recheck 4: not for an unprotected life the push would leave on the wet side, nor for one the courtesy rule waits for in a hatch). | code |
 | A20 | 2.22.4, reserved by C0; SPEC-2.22.4's A19 | the ship mode's 5 s settle and its I2 ceilings (Alert 900 s, Combat and Flooding 1800 s, Abandon 300 s) (`Hysteresis`): `ShipModeRules` steps down only after 5 s of quiet, the ceilings are timeouts; "a monster in sonar range" is the gunnery's battle alarm (`Gunnery.AlarmOn`) | code |
-| A21 | 2.22.4; spec A20 | the crew machine's dwells (Working 2 s, PlayerOrdered 2 s, Reflex 3 s, OffDuty 10 s, Outside and AtOutpost 5 s) (`Hysteresis`); the preempting events (PlayerOrder, ReflexOn, Downed) bypass the dwells, and a Reflex state blocks only a need with the Escape claim, as the old reflex check did | code |
+| A21 | 2.22.4, 2.27.0 | from its beginning a player's order keeps a bot from other work for 2 s at least, an escape reflex 3 s, being unfit or getting up again 10 s (`Hysteresis`, `Roster.Held.cs`); each only for a need that asks for it | code |
 | A22 | 2.22.4; spec A21 | the breach and fire incidents' horizons and hold times (`Hysteresis.Breach`, `.Fire`); a breach's room is recovered below 5 % known water, a fire's after 30 s with no flame and known oxygen of at least 50 %, and Recovered holds 10 s before Done (`IncidentRules.RecoveredFor`); a leased welder outside is on site within 300 px (about 3 m) of a known outer gap | code |
 | A23 | 2.22.4; spec A22 | the post stakes in Combat mode: gun 0.15, helm 0.2 of the people aboard (`Weights.PostShare*`); clock: the lead threat's arrival, else 60 s (`Gunnery.PostClockSeconds`; the spec's enemy-vessel Unstaffed horizon has no accessor); helm: min(the player's air, 60 s) | code |
 | A24 | 2.22.4; spec A23 | sampled patches (1 in 16) left out of the frame mark (`Perf.FrameMark`); `patchclock` measures them for one round (latched at round start; timed patch calls outside the spans are then added to the frame) | code |
@@ -879,7 +879,7 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   timeout), Ground (one per machine: the resting state, no timeout) and Terminal. Every (state, event) pair is an edge or an
   explicit `Ignore` with its reason; preempting events (`Preempts`) bypass dwells. Machine numbers live only in
   `Hysteresis.cs` (CWP101).
-- **The catalog and its checker.** `MachineCatalog` lists the specs (fourteen since 2.22.10 with the departure, fifteen since 2.23.0 with the station's defence; diagrams
+- **The catalog and its checker.** `MachineCatalog` lists the specs (fourteen: the departure since 2.22.10, the station's defence since 2.23.0, no crew member since 2.27.0; diagrams
   generated into [docs/generated/MACHINES.md](generated/MACHINES.md)); in 2.22.4-2.22.9 the thirteen were: the casualty, the enemy vessel, the breach, the
   fire, the ship mode (L0), the crew member (L3, `BotStates`), the lease mirror (L2), since 2.22.5 the recovery
   checklist, the clue, and the escort and warden mirrors, and since 2.22.6 the casualty incident (on the hazard table)
@@ -893,10 +893,11 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   radio crisis (D7), the after-battle quiet gates and the station's 「船上需要人手」. The old flags are still computed and
   compared (`ship_diff`, 「與舊旗標不一致」); `IncidentBook.Calm()` keeps its 2.22.3 meaning (enemy vessel and dead letter),
   so shipmode=false gives the 2.22.3 radio.
-- **BotStates (L3, `<MachineFixes botmachine>`).** One run per managed bot (Free, Working, PlayerOrdered, Reflex, OffDuty,
-  AtOutpost, Outside, Down), stepped in phase 5 after the roster. `Roster.WhyNot` asks it first, and it can only be
-  stricter than the old checks (a dwell); a looser answer is a problem line (`l3_looser`). The lease mirror (L2,
-  `leasemachine`) checks every lease state write against its table.
+- **What still holds a bot (2.27.0, `Board/Roster/Roster.Held.cs`).** `Roster.WhyNot` asks a player's order, being unfit and an
+  escape reflex now; when one of them begins, the roster notes until when it holds (A21), so a signal that flickers doesn't
+  take a bot off its work and give it back every second. Until 2.26.1 this was a state machine of eight states (`BotStates`,
+  L3); over 5.8 million questions with signals as they come in play the three times give the same answer in 99.92 %.
+- **The lease mirror (L2)** checks every lease state write against its table.
 - **Breach and Fire incidents (`<IncidentFixes breach fire>`).** One run per crew-sub hull with a known outer gap, and per
   home hull on fire (`Breach.Feed`, `Fire.Feed`): Detected → Unstaffed or Assigned → Working → Contained → Recovered →
   Closed → Retired. A run nobody is sent to carries its owner's declared reason (`Dispatch.WhyUnstaffed`,
@@ -956,8 +957,6 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   `AIObjectiveEscort.SetPhase` and `AIObjectiveFuelWatch.State`. A write the table does not allow is a problem line and
   is forced in; no I2 alarm (the escort's phases are held by the order, the warden has its own stuck watch). The
   round's 狀態機 line and the RESULT fields `mirror_illegal` and `mirror_late` report them.
-- **MemberRow bits (`Board/Roster`).** The roster row keeps the unmasked Down / Unfit and Ordered / Reflex bits, so
-  `BotStates` reads them from the row instead of asking the old checks again.
 - **The wraps (`Board/Execution/CwpRetreat`, `CwpGoHold`).** The four retreat objectives (LeaveFire, LeaveBlast,
   LeaveHazard, AirPocket) derive from `CwpRetreat` and the three go-and-hold ones (StandBy, EscortReach, TestGo) from
   `CwpGoHold`; behaviour-equal by design (no switch), checked with `inspect.ps1 compare` and the check-all grep A4
@@ -1266,7 +1265,7 @@ Where two parts look alike but answer different questions, they stay two, writte
 
 ### The state machines
 
-`Domain/Machines` holds fifteen specs (`MachineCatalog.All`), the departure machine new in 2.22.10, the station's defence in 2.23.0. Their diagrams, with
+`Domain/Machines` holds fourteen specs (`MachineCatalog.All`), the departure machine new in 2.22.10, the station's defence in 2.23.0. Their diagrams, with
 every state's kind, timeout, dwell and holder and every edge, are generated from the code into
 [docs/generated/MACHINES.md](generated/MACHINES.md); this page no longer draws them by hand. The departure machine: Idle
 (Ground) → Checking (the safety check, 15 s) → Ready (Held while a player holds the helm) or Recalling (pinned board jobs,

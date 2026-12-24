@@ -116,12 +116,6 @@
   <cwplog.6fd329cf>Minds: every bot able to do [0] has refused for [1] s (someone should have been assigned long ago)</cwplog.6fd329cf>
   <!-- Board/Risk/HazardMap.Facts.cs -->
   <cwplog.114d24d4>danger map: burn resistance</cwplog.114d24d4>
-  <!-- Board/Roster/BotStates.Tick.cs -->
-  <cwplog.43cd7585>The state machine is laxer than the old test: [0] machine=[1], old=blocked ([2])</cwplog.43cd7585>
-  <!-- Board/Roster/BotStates.cs -->
-  <cwplog.24119bbf>crew member [0] → free, but a player's order still stands</cwplog.24119bbf>
-  <cwplog.36413aed>escaping</cwplog.36413aed>
-  <cwplog.9a7fd4a7>crew member [0] → working, but without a lease</cwplog.9a7fd4a7>
   <!-- Board/Roster/IdleWatch.cs -->
   <cwplog.1be0eb87>idle time count</cwplog.1be0eb87>
   <!-- Board/Runtime/WorkBoard.Compute.cs -->

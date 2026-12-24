@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         FireDispatch = 3,
         /// <summary>全船領域: ShipPicture.Tick, IncidentBook.Tick, ShipMode.Tick.</summary>
         Domains = 4,
-        /// <summary>工作板：名冊: WorkBoard.ComputeRoster, BotStates.Tick.</summary>
+        /// <summary>工作板：名冊: WorkBoard.ComputeRoster.</summary>
         Roster = 5,
         /// <summary>工作板：求解: WorkBoard.ComputeSolve, Actuator.Watch.</summary>
         Solve = 6,

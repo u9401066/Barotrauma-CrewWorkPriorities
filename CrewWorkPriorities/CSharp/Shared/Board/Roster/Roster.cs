@@ -45,8 +45,6 @@ namespace CrewWorkPriorities
         private static List<Character> bots => Mine.bots;
         /// <summary>This second's players (observed only).</summary>
         private static List<Character> players => Mine.players;
-        /// <summary>2.22.5: the row index of each of this second's bots, parallel to <see cref="bots"/> (players are in the rows between them).</summary>
-        private static List<int> botRows => Mine.botRows;
         /// <summary>Scratch lists for a scan when the rows are stale (reused, no allocation per call; one per caller, as one may run inside the other).</summary>
         private static List<Character> scanAlternatives => Mine.scanAlternatives;
         private static List<Character> scanUntethered => Mine.scanUntethered;
@@ -62,7 +60,6 @@ namespace CrewWorkPriorities
             PlayerWatch.Refresh();
             rows.Clear();
             bots.Clear();
-            botRows.Clear();
             players.Clear();
             int hands = 0;
             foreach (var c in Character.CharacterList)
@@ -72,11 +69,9 @@ namespace CrewWorkPriorities
                 {
                     var manager = (c.AIController as HumanAIController)?.ObjectiveManager;
                     bots.Add(c);
-                    var row = BotRow(c, manager);
-                    botRows.Add(rows.Count);
-                    rows.Add(row);
-                    // 2.22.5: the unfit and order checks are the row's own (asked once in BotRow, the same frame).
-                    if (WorldState.IsAble(c) && (row.Bits & (MemberBits.Unfit | MemberBits.Ordered)) == 0) { hands++; }
+                    rows.Add(BotRow(c, manager, out var signals));
+                    Hold(c, signals, now);
+                    if (WorldState.IsAble(c) && (signals & (Signals.Unfit | Signals.Ordered)) == 0) { hands++; }
                 }
                 else if (PlayerWatch.IsHuman(c) && c.OnOurTeam())
                 {
@@ -90,13 +85,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A managed bot's row: place, fitness, availability, skills, hands, suit, weapon, trait. 2.22.5 (ROADMAP §3.9, the
-        /// 2.22.4 spec-15 deferral): the four checks Fitness and Avail mask (Down hides Unfit, Ordered hides Reflex) are each
-        /// asked once and kept unmasked in <see cref="MemberRow.Bits"/>, for the crew member's machine (BotStates.Read); the
-        /// Fitness and Avail they give are the same as before (unfit and the reflex are now asked for every bot, as
-        /// BotStates.Read asked them in 2.22.4; the delegates only read).
+        /// A managed bot's row: place, fitness, availability, skills, hands, suit, weapon, trait. The four checks that Fitness and
+        /// Avail mask (Down hides Unfit, Ordered hides Reflex) are asked once each and given on unmasked (<see cref="Hold"/>).
         /// </summary>
-        private static MemberRow BotRow(Character c, AIObjectiveManager manager)
+        private static MemberRow BotRow(Character c, AIObjectiveManager manager, out Signals signals)
         {
             var hull = c.CurrentHull ?? c.AnimController?.CurrentHull;
             bool down = c.IsDead || c.IsIncapacitated || c.IsUnconscious;
@@ -111,13 +103,12 @@ namespace CrewWorkPriorities
                 : reflex ? MemberAvail.Reflex
                 : !HomeScope.Available(c) ? MemberAvail.Away
                 : MemberAvail.Free;
-            var bits = (down ? MemberBits.Down : MemberBits.None) | (unfit ? MemberBits.Unfit : MemberBits.None)
-                | (ordered ? MemberBits.Ordered : MemberBits.None) | (reflex ? MemberBits.Reflex : MemberBits.None);
+            signals = (down ? Signals.Down : 0) | (unfit ? Signals.Unfit : 0) | (ordered ? Signals.Ordered : 0) | (reflex ? Signals.Reflex : 0);
             var p = c.WorldPosition;
             return new MemberRow(c.ID, false, hull?.ID ?? 0, p.X, p.Y, fitness, avail,
                 c.GetSkillLevel(Tags.MedicalSkill), c.GetSkillLevel(Tags.WeaponsSkill),
                 Math.Max(c.GetSkillLevel(Tags.MechanicalSkill), c.GetSkillLevel(Tags.ElectricalSkill)), c.GetSkillLevel(Tags.HelmSkill),
-                WorldState.HasHands(c, true), Suited(c), Armed(c), trait: TraitSource.TraitOf(c), bits: bits);
+                WorldState.HasHands(c, true), Suited(c), Armed(c), trait: TraitSource.TraitOf(c));
         }
 
         /// <summary>A player's row: observed only (never assignable), with what PlayerWatch sees it doing.</summary>
@@ -155,20 +146,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The players of this second (observed, never assigned).</summary>
         public static IReadOnlyList<Character> Players => players;
-
-        /// <summary>
-        /// 2.22.5: the unmasked checks of the <paramref name="botIndex"/>-th of this second's bots (<see cref="Bots"/>), when the
-        /// rows were refreshed at <paramref name="at"/> and that row is the bot <paramref name="id"/>'s; false otherwise.
-        /// </summary>
-        internal static bool BitsOf(int botIndex, int id, double at, out MemberBits bits)
-        {
-            bits = MemberBits.None;
-            if (refreshedAt != at || botIndex < 0 || botIndex >= botRows.Count) { return false; }
-            int r = botRows[botIndex];
-            if (r >= rows.Count || rows[r].Id != id) { return false; }
-            bits = rows[r].Bits;
-            return true;
-        }
 
         /// <summary>Game seconds of the last refresh (−∞: none this round): the smoke check looks at it.</summary>
         internal static double RefreshedAt => refreshedAt;

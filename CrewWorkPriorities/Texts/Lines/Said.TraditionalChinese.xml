@@ -121,8 +121,6 @@
   <!-- Board/Risk/HazardMap.cs -->
   <cwptext.a97574e4>禁止出艙：敵船開火中</cwptext.a97574e4>
   <cwptext.d3f2075d>水壓致死，沒有潛水衣</cwptext.d3f2075d>
-  <!-- Board/Roster/BotStates.Tick.cs -->
-  <cwptext.5323affe>倒地</cwptext.5323affe>
   <!-- Board/Roster/PlayerWatch.Observe.cs -->
   <cwptext.309a7276>修理 [0]</cwptext.309a7276>
   <cwptext.58724136>駕駛台</cwptext.58724136>
@@ -911,8 +909,6 @@
   <cwptext.cefda7dc>可以接</cwptext.cefda7dc>
   <cwptext.d8380999>面板鎖著，或伺服器不准改線</cwptext.d8380999>
   <cwptext.ea85c77f>沒有人的電氣技能夠</cwptext.ea85c77f>
-  <!-- Domain/Machines/BotMachine.cs -->
-  <cwptext.abb86177>船員</cwptext.abb86177>
   <!-- Domain/Machines/CasualtyMachine.cs -->
   <cwptext.0a275b6f>觀察中</cwptext.0a275b6f>
   <cwptext.c90fa142>過不去</cwptext.c90fa142>
@@ -1818,6 +1814,7 @@
   <cwptext.dcb6f5ff>出港前從船上搬一些過去（&lt;Upkeep restock&gt; 關著）</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->
   <cwptext.4e906102>醫療回報：[0] 死亡[1][2]。最後的狀況：[3]</cwptext.4e906102>
+  <cwptext.5323affe>倒地</cwptext.5323affe>
   <cwptext.9ca2bb5c>；任務「[0]」要救的人</cwptext.9ca2bb5c>
   <cwptext.f03ed890>醫療回報：[0][1] 死亡[2]。最後的狀況：[3]；最後一分鐘：[4][5]</cwptext.f03ed890>
   <!-- Medical/Briefing/MedBrief.Exam.cs -->
@@ -1916,6 +1913,7 @@
   <cwptext.3c248358>不是醫療工作</cwptext.3c248358>
   <cwptext.d2ba9a06>醫官留著治人</cwptext.d2ba9a06>
   <!-- Medical/FirstAid/Patients.Kinds.cs -->
+  <cwptext.abb86177>船員</cwptext.abb86177>
   <cwptext.b5056c59>不是病人</cwptext.b5056c59>
   <!-- Medical/FirstAid/Patients.Offers.cs -->
   <cwptext.63506d46>處理好了</cwptext.63506d46>

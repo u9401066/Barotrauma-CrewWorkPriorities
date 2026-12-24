@@ -115,7 +115,7 @@ foreach ($rule in $a8Rules) {
 "GREPS A8 rules=$($a8Rules.Count) findings=$a8"
 if ($a8 -gt 0) { $failed++ }
 # 2.22.4 (A10; review spec-3): every doc that describes the play loop names the 2.22.4 parts (a term missing is a doc not updated).
-$a10Terms = @('ShipMode', 'BotStates', 'Breach', 'Fire', 'FrameDriver', 'phase|相位')
+$a10Terms = @('ShipMode', 'Roster.WhyNot', 'Breach', 'Fire', 'FrameDriver', 'phase|相位')
 $a10Docs = @('docs\ARCHITECTURE.md', 'docs\ARCHITECTURE.zh-TW.md', 'docs\design\2.22-DESIGN.zh-TW.md')
 $a10 = 0
 $repoRoot = Split-Path $PSScriptRoot -Parent

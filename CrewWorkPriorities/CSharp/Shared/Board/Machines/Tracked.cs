@@ -1,6 +1,6 @@
 // contract 2.22.0 (base commit). Owner after fan-out: P4 behaviour (its first user, the casualty machine). Frozen for P3: the
 // I2 monitor reads every tracked machine through MachineWatch.Overdue. 2.22.4 C0 (SPEC-2.22.4 §3.8, §4.3): Check (the
-// transition-time invariant), Violations and Blocked are frozen surface; owner after fan-out: K2 (K3 sets Breach/Fire's Check).
+// transition-time invariant) and Violations are frozen surface; owner after fan-out: K2 (K3 sets Breach/Fire's Check).
 // 2.22.4 K2: the problem comes from MachineCatalog.Problem (rules 1-8); Alarms (a machine whose horizons the I2 monitor
 // reads), TimingOut (a Check knows a timeout from an event), Set (the lease mirror's forced write), Silent, PastHorizon.
 // 2.22.4 review (machines-2, incidents-3): Excused, a run its owner declared a reason for (a hazard nobody is sent to on
@@ -32,9 +32,6 @@ namespace CrewWorkPriorities
 
         /// <summary>2.22.4: invariant violations this round (Tracked.Check).</summary>
         int Violations { get; }
-
-        /// <summary>2.22.4: events this round held back by a dwell.</summary>
-        int Blocked { get; }
 
         /// <summary>2.22.4: the I2 monitor reads its runs' horizons (false: the machine's own owner watches them).</summary>
         bool Alarms { get; }
@@ -108,7 +105,7 @@ namespace CrewWorkPriorities
         public Func<int, S, S, string> Check { get; init; }
 
         /// <summary>
-        /// 2.22.4 K2: the I2 monitor reads this machine's horizons (default true). False for the crew members' machine and the
+        /// 2.22.4 K2: the I2 monitor reads this machine's horizons (default true). False for the
         /// lease mirror: a Watched horizon there is a long lease or a long walk, which the lease sweep's watchdog and expiry
         /// already watch; their runs past a horizon are counted in the round line instead of a red line.
         /// </summary>
@@ -138,9 +135,6 @@ namespace CrewWorkPriorities
 
         /// <summary>2.22.4: invariant violations this round.</summary>
         public int Violations { get; private set; }
-
-        /// <summary>2.22.4: events this round that had a transition but were held back by the state's dwell.</summary>
-        public int Blocked { get; private set; }
 
         /// <summary>The spec's problem, found once when the tracker was built (null: it holds).</summary>
         public string Problem { get; }
@@ -183,11 +177,7 @@ namespace CrewWorkPriorities
         {
             if (!runs.TryGetValue(key, out var e)) { return (default, false, false); }
             var (next, timedOut) = Machine.Step(Spec, e.Run, ev, now);
-            if (EqualityComparer<S>.Default.Equals(next, e.Run.State))
-            {
-                if (ev.HasValue && Spec.TryNext(e.Run.State, ev.Value, out var held) && !EqualityComparer<S>.Default.Equals(held, e.Run.State)) { Blocked++; }
-                return (next, false, false);
-            }
+            if (EqualityComparer<S>.Default.Equals(next, e.Run.State)) { return (next, false, false); }
             if (!Silent)
             {
                 if (!timedOut && whyOf != null) { why = whyOf(next); }
@@ -282,7 +272,6 @@ namespace CrewWorkPriorities
         {
             runs.Clear();
             Violations = 0;
-            Blocked = 0;
             violationsSaid.Clear();
         }
 

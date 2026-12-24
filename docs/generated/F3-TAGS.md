@@ -15,7 +15,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 交班]` | hand-over |  | `Escort/Order/Escort.Taken.cs` |
 | `[CWP 人手]` | hands |  | no literal (printed through a variable) |
 | `[CWP 協作]` | teamwork |  | `Medical/Surgery/AIObjectiveToBed.Room.cs`, `Teamwork/Assistance/Teamwork.Ashore.cs`, `Teamwork/Assistance/Teamwork.Board.cs`, `Teamwork/Assistance/Teamwork.Help.cs` and 5 more |
-| `[CWP 名冊]` | roster |  | `Board/Roster/BotStates.Tick.cs` |
+| `[CWP 名冊]` | roster |  | no literal (printed through a variable) |
 | `[CWP 執行器]` | actuator |  | `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs`, `Board/Execution/Executor.TripGuard.cs`, `Board/Execution/Labels.cs` and 1 more |
 | `[CWP 工作]` | jobs |  | no literal (printed through a variable) |
 | `[CWP 工作板]` | work board |  | `Board/Chart/HullChart.Keys.cs`, `Board/Chart/HullChart.cs`, `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs` and 16 more |

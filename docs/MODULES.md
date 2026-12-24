@@ -132,10 +132,6 @@ Used by: App, App/Outcomes, Combat/AmmoStock, Combat/Armory, Crew/Ledger, Crew/S
 
 | Class | What it does | Registers |
 |---|---|---|
-| `BotEvent` | What moves a bot's state (BotMachine.Next derives one per tick from BotSignals). |  |
-| `BotMachine` | 船員狀態機 (L3, §3.2) as data, its event rule and the monotone "blocked" answer the roster asks. Preempting events (PlayerOrder, ReflexOn, Downed) bypass the dwells (APPROX A21); every other move waits its dwell out. |  |
-| `BotSignals` | One tick's signals of one bot, from the roster's row (MemberRow) and the leases (K2: Board/Roster/BotStates.cs). |  |
-| `BotState` | Where a managed bot is (L3, §3.2). Start: Free. |  |
 | `CasualtyEvent` | What happens to a casualty, as the module reads it once per re-rank. |  |
 | `CasualtyMachine` | 傷兵狀態機 (2.22 design §3.3): the casualty retreat's states, each with a timeout and where it goes after it, built as data (`MachineSpec{S, E}`). The hysteresis that ends the one-second flip (12-10, 20:15:42 → 43: stepped back at 64 %, "stable" at 66 %) is `CasualtyState.Settling`: back to work only after staying recovered for the settle time. The other timeouts make a stuck casualty visible (invariant I2) instead of silent. |  |
 | `CasualtyState` | Where a badly hurt bot is in its retreat (2.22 design §3.3). |  |
@@ -277,7 +273,6 @@ Used by: Board/Incidents, DamageControl/Fire, DamageControl/Recovery, Dev, Dutie
 | `LeaseState` | Where a lease is in its life. |  |
 | `MatrixOptions` | How one matrix of the layered solve differs from the base's: the floor bid in its layer's unit (lives in the Life and Ship layers, points in Rest), the offers whose holder is in its grace, and the marginal shares of a team's slots. `Base` builds the base matrix exactly. |  |
 | `MemberAvail` | Whether a member is free for the board right now. |  |
-| `MemberBits` | 2.22.5 (C0, ROADMAP §3.9 "BotStates signals from MemberRow", 2.22.4 spec-15): the checks the row's Fitness and Avail mask, each kept apart (Down hides Unfit, Ordered hides Reflex), so the crew member's machine can read them from the row. |  |
 | `MemberFitness` | Whether a member can work, and at what (from Casualty, Neurotrauma's off-duty rule, being down). |  |
 | `MemberRow` | One crew member as the board sees it, rebuilt once a second: a managed bot, or an observed player (never assigned). Ids are game entity ids; positions are world pixels. |  |
 | `PlanGrant` | One grant the clearing decided, with its reason and the runner-up (for cwp_board why). |  |
@@ -783,7 +778,7 @@ Used by: App, App/Incidents, App/Outcomes, Board/Chart, Board/Execution, Board/F
 
 Uses: Board/Journal, Domain/Machines, Foundation/Crews, Foundation/Diagnostics, Foundation/Modules
 
-Used by: App, App/Outcomes, Board/Incidents, Board/Leases, Board/Roster, Board/Ship, Combat/StationDefence, DamageControl/Reactor, Dev, Duties/Investigation, Escort/Objective, Logistics/Departure, Medical/Casualty, Medical/OutsideRescue
+Used by: App, App/Outcomes, Board/Incidents, Board/Leases, Board/Ship, Combat/StationDefence, DamageControl/Reactor, Dev, Duties/Investigation, Escort/Objective, Logistics/Departure, Medical/Casualty, Medical/OutsideRescue
 
 ### Board/Minds
 
@@ -810,16 +805,15 @@ Used by: App, Board/Execution, Board/Jobs, Board/Runtime, Combat/AmmoStock, Comb
 
 | Class | What it does | Registers |
 |---|---|---|
-| `BotStates` (3 files) | The bots' state machine (L3, 2.22.4 §3.2): the Down/Ordered/Reflex/Unfit part of "is this bot free", stepped once a second right after the roster's refresh (phase 5), never looser than the old checks (BotMachine.Blocks). |  |
 | `ClaimBook` (2 files) | One 2.20 owner's claims registered as leases (2.21.0 phase 3: the fire team, the damage-control duties, the door jobs): the owner still picks the bot; the book asks the board for the lease (a heartbeat when the bot already has it), keeps which lease each bot holds, releases the ones the owner dropped, and tells the owner when the board ended one (no presence, unfit…) so it drops the bot too. A refusal keeps the owner's own choice and is journalled. The owner calls it inside WorkBoard.Guard for its kind; with the kind off it calls `ReleaseAll`. 2.22.8 (D-8.17): kept only for the legacy switches (fireboard, doorboard, damageboard off) and P2 until D2 is met; the settle removed the helpers no caller used (Kind). 2.22.9 (D-9.2 fallback): fireboard and doorboard are kept restore switches until 2.22.10 decides, so the book stays for them (P2's use goes with P2). |  |
 | `FreeClaims` | The 2.20 claims a site respects (until their kind is on the board, then the lease says it), as flags. |  |
 | `FreeFlags` | How a free test is asked (what a site of 2.20.7 checked by hand, as flags). |  |
 | `FreeNeed` | What a free test asks (phase 3): the kind and class of the work, the 2.20.7 "busy above" threshold of the site, where the work is, and which claims count. One value replaces the hand-written conditions of ~110 sites; the threshold stays per site in 2.21.0 so the swap changes no behaviour except the new leases and tethers. |  |
 | `IdleWatch` (2 files) | The crew's idle time, told apart: resting on purpose (a watch, standing by, a player's order, wounded, the home's rest), work existed and nobody took it (with the reason of the task this bot came nearest to), and nothing useful to do. One bot counts once per look: the purpose first, then the open work. | 閒置統計, tick |
 | `PlayerWatch` (3 files) | What each player is doing, read from what vanilla exposes (the selected item, the selected character, the held item and its trigger, where they are), in one place instead of ~25 scattered checks (DESIGN Q.5). A player is never assigned, ordered or guessed at: only what they are doing now counts, and a hold ends a few seconds after they walk away (5 s at a station, 3 s on a patient). |  |
-| `Roster` (3 files) | Who is on the crew and who is free (phase 3): one row a second per managed bot and per observed player, and the one free test (`WhyNot`) that replaces the hand-written ones: managed, available where the work is, hands, player orders, the site's own threshold, the 2.20 claims it names, and a tether (the reactor warden refuses far work). Players are counted as workforce and never assigned. |  |
+| `Roster` (4 files) | Who is on the crew and who is free (phase 3): one row a second per managed bot and per observed player, and the one free test (`WhyNot`) that replaces the hand-written ones: managed, available where the work is, hands, player orders, the site's own threshold, the 2.20 claims it names, and a tether (the reactor warden refuses far work). Players are counted as workforce and never assigned. |  |
 
-Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Machines, Board/Minds, Board/Runtime, Crew/HomeScope, Crew/Identity, Crew/Situation, Domain/Machines, Domain/Scheduling, Foundation/Configuration, Foundation/Crews, Foundation/Diagnostics, Foundation/Items, Foundation/Modules
+Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Runtime, Crew/HomeScope, Crew/Identity, Crew/Situation, Domain/Machines, Domain/Scheduling, Foundation/Configuration, Foundation/Crews, Foundation/Diagnostics, Foundation/Items, Foundation/Modules
 
 Used by: App, App/Incidents, App/Outcomes, Board/Chart, Board/Execution, Board/Feed, Board/Jobs, Board/Journal, Board/Leases, Board/Minds, Board/Risk, Board/Runtime, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/Husks, Combat/StationDefence, Combat/Turrets, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, Dev, Escort/Order, Integrations/Neurotrauma, Logistics/BulkHaul, Logistics/Departure, Logistics/DivingGear, Logistics/Empties, Logistics/HomeLoop, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Salvage, Logistics/Storage, Logistics/Upkeep, Medical/Casualty, Medical/Efficacy, Medical/FirstAid, Medical/Plan, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Teamwork/Lending, Teamwork/Partners, Work/Fabrication, Work/RosterSweep, Work/Scheduling
 

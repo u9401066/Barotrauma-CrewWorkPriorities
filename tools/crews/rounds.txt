@@ -26,7 +26,7 @@ session SurgicalStock.rows SurgicalStock.reports SurgicalStock.appliedTo Surgica
 # The state machines are built once per process on purpose (their comments): a spec is checked when it is built, and every machine
 # registers in MachineWatch.all. All of them or none: a machine kept while the list is new is watched by nobody. Their runs are
 # forgotten by MachineWatch.ForgetRuns, for all of them at once.
-session MachineWatch.all IncidentBook.enemy IncidentBook.breach IncidentBook.fire IncidentBook.casualty Leases.mirror Mirrors.escort Mirrors.warden BotStates.machine ShipMode.machine StationDefence.machine | a state machine, built once; its runs are forgotten at every round's start
+session MachineWatch.all IncidentBook.enemy IncidentBook.breach IncidentBook.fire IncidentBook.casualty Leases.mirror Mirrors.escort Mirrors.warden ShipMode.machine StationDefence.machine | a state machine, built once; its runs are forgotten at every round's start
 session RecoveryBook.machine RecoveryBook.machineDeadline Investigation.clueRuns Investigation.clueHorizon Departure.machine Departure.machineWait Casualty.tracker Casualty.trackerSettle OutsideRescue.runMachine OutsideRescue.runWait | a state machine and the setting it was built with: built again only when the setting changed
 
 # Weak tables: an entry lives as long as its objective. Nothing piles up, and an objective made while the round was being set up

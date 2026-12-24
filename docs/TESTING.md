@@ -87,7 +87,7 @@ never all of them by routine:
 | Settings key list (2.22.3: `inspect.ps1 settings`, `settings_labels.py`) | A setting without its label in a complete language, or a label for no setting |
 | Greps (2.22.3, A8) | Settings written outside the allowed files, the pressure-door job source used outside `DamageControl/Pressure`, or (2.22.8) `ErrandSource.ReactorRod` named outside `DamageControl/Reactor` |
 | Machine checker (2.22.4, `MACHINES specs=7 … problems=0`) | A state machine spec breaking rules 1-8: an unreachable state, a state with no way out, a non-Held state with no timeout or horizon, two Ground states, a (state, event) pair neither an edge nor an explicit ignore, a preempting event that can't leave a dwelled state (`inspect.ps1 machines` prints the tables) |
-| Doc grep (2.22.4, A10: `GREPS A10 … missing=0`) | ARCHITECTURE (both languages) or the design doc not naming ShipMode, BotStates, the breach and fire incidents, FrameDriver and the phases |
+| Doc grep (2.22.4, A10: `GREPS A10 … missing=0`) | ARCHITECTURE (both languages) or the design doc not naming ShipMode, Roster.WhyNot, the breach and fire incidents, FrameDriver and the phases |
 | DOCGEN (2.22.10: `inspect.ps1 docs -Check`) | A generated doc (`docs/generated/SETTINGS.md`, `MACHINES.md`, `F3-TAGS.md`) that differs from what the code makes; a `<Section attr>` in a hand doc that is neither a setting nor retired; the A-list against the `APPROX` ids (V11); an adapter without a switch or a REFERENCES row; the README command table against the registered commands; an unresolved or uncited reference |
 | TEXTS (2.22.10) | A text file whose complete languages (`Texts/Languages.xml`) differ in keys, before a release also one of a `complete="lines"` language; a translation with a placeholder the default text lacks; a line id asked for and not defined, or defined and never used (families and kept ids in `tools/texts-families.txt`) |
 | SAID (2.23.1) | A crew line (or a reason inside one) written as a Traditional Chinese literal without its text in `Texts/Lines/Said.*.xml`; since 2.24.0 also F3's problem and key lines (`Texts/Log`) and the words from `medical*.xml` that go into lines: reported at a commit, failing at the release gate |
@@ -220,8 +220,7 @@ Since 2.22.4 the RESULT line also carries (each only when its part ran):
   percent of CWP's methods that `<RuntimeFixes warmup>` had compiled when the round began; −1: it is off).
 - the longest call (2.26.0): `perf_max_jit` and `perf_max_gc`, what of `perf_max` was compiling and waiting for the garbage
   collector, in ms; `perf_max=…@phase-3` is a phase of the second by its number (as in 「相位 3 火警與派工」).
-- machines: `l3_looser` (the bot machine looser than the old checks: must be 0), `mach_bad`, `mach_inv`, `lease_bad`,
-  `ship_diff`.
+- machines: `mach_bad`, `mach_inv`, `lease_bad`, `ship_diff`.
 - incidents: `inc_breach`, `inc_fire`, `inc_unexplained` (unstaffed with no stated reason while someone was free).
 - old damage paths (until 2.22.8): `oldpath=a/b/c/d/e/f/g/h/i` (the 損管舊路徑 round line, the evidence for D2). P1/P2 were
   deleted in 2.22.9; the field is gone and `shared=` (seconds of the shared judgement, P3) and `sealsafety=` (the A2

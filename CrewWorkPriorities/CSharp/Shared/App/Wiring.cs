@@ -49,9 +49,8 @@ namespace CrewWorkPriorities
                 IncidentsAndShipMode();
                 // 2.21.0: the work board's decisions last, so they read this second's damage-control jobs, fire teams and seal
                 // guard. Only decisions: Refresh can run inside vanilla's target loops; the board applies them in Heartbeat.
-                // 2.22.4: the roster half, the crew members' machines (L3) from it, then the solve half (phases 5 and 6).
+                // 2.22.4: the roster half, then the solve half (phases 5 and 6).
                 WorkBoard.ComputeRoster();
-                BotStates.Tick(GameClock.Now);
                 WorkBoard.ComputeSolve();
                 // 2.22.2: the actuator watches the leases it runs (done, unreachable, stalled, revoked, too dangerous).
                 Actuator.Watch(GameClock.Now);
@@ -67,7 +66,7 @@ namespace CrewWorkPriorities
             Phases.Set(Phase.Damage, () => { DamageControl.Refresh(); SealGuard.Refresh(); }, 2f, false);
             Phases.Set(Phase.FireDispatch, () => { FireFighting.Refresh(); Dispatch.Refresh(); BoardPublishers(); }, 2f, false);
             Phases.Set(Phase.Domains, () => { ShipPicture.Tick(); IncidentsAndShipMode(); }, 2f, false);
-            Phases.Set(Phase.Roster, () => { WorkBoard.ComputeRoster(); BotStates.Tick(GameClock.Now); }, 1.5f, false);
+            Phases.Set(Phase.Roster, WorkBoard.ComputeRoster, 1.5f, false);
             Phases.Set(Phase.Solve, () => { WorkBoard.ComputeSolve(); Actuator.Watch(GameClock.Now); }, 2f, false);
             Phases.Set(Phase.Outcomes, Outcomes.Slice, 1f, true);
             // 2.22.4 review (runtime-3): deferred, phase 7 still looks at the crew, the clocks and the losses every second.

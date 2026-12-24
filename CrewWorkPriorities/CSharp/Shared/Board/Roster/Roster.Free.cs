@@ -67,9 +67,8 @@ namespace CrewWorkPriorities
             if ((need.Flags & FreeFlags.BothHands) != 0 && !WorldState.HasHands(bot, true)) { return "手不空"; }
             var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null) { return "沒有 AI"; }
-            // 2.22.4 K2 (§3.2): the bots' machine checks the order, unfit and reflex signals first in the same order and words,
-            // then the state (a dwell after the signal ends).
-            if (BotStates.Blocks(bot, need, out string blocked)) { return blocked; }
+            // An order, being unfit, a reflex, and for how long they still hold (Roster.Held.cs).
+            if (Kept(bot, manager, need) is string waits) { return waits; }
             if (TetherWhyNot(bot, need) is string tether) { return tether; }
             // 2.25.2: a post that must not be left now (App/RosterClaims: a gunner fighting back while the ship is under fire).
             if (KeptAtPost?.Invoke(bot, need) is string kept) { return kept; }

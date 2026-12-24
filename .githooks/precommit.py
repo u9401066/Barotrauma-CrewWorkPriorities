@@ -254,7 +254,7 @@ A4_WRAPS = ['DamageControl/Fire/AIObjectiveLeaveFire.cs', 'DamageControl/Reactor
             'Medical/Briefing/AIObjectiveStandBy.cs', 'Escort/Tasks/AIObjectiveEscortReach.cs', 'Dev/AIObjectiveTestGo.cs']
 # 2.22.8 (C0, SPEC-2.22.8 §3.3): the door gate is the only door writer (BattleDoors and Doorways.Closing write through it).
 A4_DOOR_OK = re.compile(r'(^|/)Navigation/Doorways/DoorGate[^/]*\.cs$|(^|/)Dev/', re.I)
-A10_TERMS = ['ShipMode', 'BotStates', 'Breach', 'Fire', 'FrameDriver', 'phase|相位']
+A10_TERMS = ['ShipMode', 'Roster.WhyNot', 'Breach', 'Fire', 'FrameDriver', 'phase|相位']
 A10_DOCS = ['docs/ARCHITECTURE.md', 'docs/ARCHITECTURE.zh-TW.md', 'docs/design/2.22-DESIGN.zh-TW.md']
 # 2.22.10 (K4): DOCGEN's inputs besides the folders select() names: the hand docs it scans, the tag table, the round-line
 # titles, the command list, the references and the generator itself.

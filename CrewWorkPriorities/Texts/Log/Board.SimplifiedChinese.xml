@@ -116,12 +116,6 @@
   <cwplog.6fd329cf>心智：[0] 全船能做的 bot 都拒绝了 [1] 秒（应该早就有人被指派）</cwplog.6fd329cf>
   <!-- Board/Risk/HazardMap.Facts.cs -->
   <cwplog.114d24d4>危险地图：烧伤抗性</cwplog.114d24d4>
-  <!-- Board/Roster/BotStates.Tick.cs -->
-  <cwplog.43cd7585>状态机比旧判断松：[0] 状态机=[1]、旧=挡下（[2]）</cwplog.43cd7585>
-  <!-- Board/Roster/BotStates.cs -->
-  <cwplog.24119bbf>船员 [0] → 有空，但玩家命令还在</cwplog.24119bbf>
-  <cwplog.36413aed>正在逃生</cwplog.36413aed>
-  <cwplog.9a7fd4a7>船员 [0] → 工作中，但没有租约</cwplog.9a7fd4a7>
   <!-- Board/Roster/IdleWatch.cs -->
   <cwplog.1be0eb87>闲置统计</cwplog.1be0eb87>
   <!-- Board/Runtime/WorkBoard.Compute.cs -->

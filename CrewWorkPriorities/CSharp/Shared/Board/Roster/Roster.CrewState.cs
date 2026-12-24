@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
             public readonly List<MemberRow> rows = new List<MemberRow>();
             public readonly List<Character> bots = new List<Character>();
             public readonly List<Character> players = new List<Character>();
-            public readonly List<int> botRows = new List<int>();
+            public readonly Dictionary<Character, Held> held = new Dictionary<Character, Held>();
             public readonly List<Character> scanAlternatives = new List<Character>();
             public readonly List<Character> scanUntethered = new List<Character>();
             public double refreshedAt = double.NegativeInfinity;

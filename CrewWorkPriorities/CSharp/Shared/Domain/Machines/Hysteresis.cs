@@ -22,26 +22,12 @@ namespace CrewWorkPriorities
         /// <summary>APPROX A20: Abandon's ceiling, then Flooding.</summary>
         public const float AbandonCeiling = 300f;
 
-        /// <summary>APPROX A21: a bot stays Working at least this long before a non-preempting event moves it.</summary>
-        public const float BotWorkingDwell = 2f;
-        /// <summary>APPROX A21: dwell of PlayerOrdered.</summary>
-        public const float BotOrderedDwell = 2f;
-        /// <summary>APPROX A21: dwell of Reflex.</summary>
-        public const float BotReflexDwell = 3f;
-        /// <summary>APPROX A21: dwell of OffDuty.</summary>
-        public const float BotOffDutyDwell = 10f;
-        /// <summary>APPROX A21: dwell of Outside.</summary>
-        public const float BotOutsideDwell = 5f;
-        /// <summary>APPROX A21: dwell of AtOutpost.</summary>
-        public const float BotOutpostDwell = 5f;
-        /// <summary>Working's I2 horizon (Watched, seconds).</summary>
-        public const float BotWorkingHorizon = 3600f;
-        /// <summary>Reflex's timeout, then Free (the tick derives the state again from the signals).</summary>
-        public const float BotReflexTimeout = 60f;
-        /// <summary>OffDuty's timeout, then Free (derived again from the signals).</summary>
-        public const float BotOffDutyTimeout = 900f;
-        /// <summary>Outside's I2 horizon (Watched).</summary>
-        public const float BotOutsideHorizon = 1800f;
+        /// <summary>APPROX A21: seconds from its beginning that a player's order keeps a bot from other work (Roster.Held.cs).</summary>
+        public const float BotOrderedHold = 2f;
+        /// <summary>APPROX A21: the same for an escape reflex.</summary>
+        public const float BotReflexHold = 3f;
+        /// <summary>APPROX A21: the same for being unfit, and from getting up again.</summary>
+        public const float BotRestHold = 10f;
 
         /// <summary>The seconds of a hazard incident's states (Breach, Fire; §3.4).</summary>
         internal readonly struct HazardTimes

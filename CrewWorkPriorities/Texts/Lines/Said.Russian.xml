@@ -121,8 +121,6 @@
   <!-- Board/Risk/HazardMap.cs -->
   <cwptext.a97574e4>выходить нельзя: вражеская подлодка стреляет</cwptext.a97574e4>
   <cwptext.d3f2075d>смертельное давление, а скафандра нет</cwptext.d3f2075d>
-  <!-- Board/Roster/BotStates.Tick.cs -->
-  <cwptext.5323affe>без сознания</cwptext.5323affe>
   <!-- Board/Roster/PlayerWatch.Observe.cs -->
   <cwptext.309a7276>ремонт: [0]</cwptext.309a7276>
   <cwptext.58724136>штурвал</cwptext.58724136>
@@ -911,8 +909,6 @@
   <cwptext.cefda7dc>подключить можно</cwptext.cefda7dc>
   <cwptext.d8380999>панель заблокирована, или сервер запрещает менять проводку</cwptext.d8380999>
   <cwptext.ea85c77f>ни у кого не хватает навыка электрики</cwptext.ea85c77f>
-  <!-- Domain/Machines/BotMachine.cs -->
-  <cwptext.abb86177>член команды</cwptext.abb86177>
   <!-- Domain/Machines/CasualtyMachine.cs -->
   <cwptext.0a275b6f>под наблюдением</cwptext.0a275b6f>
   <cwptext.c90fa142>туда не добраться</cwptext.c90fa142>
@@ -1818,6 +1814,7 @@
   <cwptext.dcb6f5ff>перенесите немного с подлодки перед отплытием (&lt;Upkeep restock&gt; выключено)</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->
   <cwptext.4e906102>Медицинский доклад: смерть, [0][1][2]. Последнее состояние: [3]</cwptext.4e906102>
+  <cwptext.5323affe>без сознания</cwptext.5323affe>
   <cwptext.9ca2bb5c>; человек из спасательного задания «[0]»</cwptext.9ca2bb5c>
   <cwptext.f03ed890>Медицинский доклад: смерть, [0] [1][2]. Последнее состояние: [3]; за последнюю минуту: [4][5]</cwptext.f03ed890>
   <!-- Medical/Briefing/MedBrief.Exam.cs -->
@@ -1916,6 +1913,7 @@
   <cwptext.3c248358>не медицинская работа</cwptext.3c248358>
   <cwptext.d2ba9a06>медик нужен для пациентов</cwptext.d2ba9a06>
   <!-- Medical/FirstAid/Patients.Kinds.cs -->
+  <cwptext.abb86177>член команды</cwptext.abb86177>
   <cwptext.b5056c59>не пациент</cwptext.b5056c59>
   <!-- Medical/FirstAid/Patients.Offers.cs -->
   <cwptext.63506d46>помощь оказана</cwptext.63506d46>

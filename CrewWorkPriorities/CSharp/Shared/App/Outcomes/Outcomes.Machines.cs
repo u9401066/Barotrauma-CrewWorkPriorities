@@ -1,12 +1,12 @@
 // contract 2.22.4 C0 (SPEC-2.22.4 §10.2, §11). Owner after fan-out: K2. Registered in Outcomes.Register and appended to the
-// [CWP RESULT] line (C0, integrator). 2.22.4 K2: the round's 船況, 名冊 and 狀態機 lines and the RESULT fields l3_looser,
+// [CWP RESULT] line (C0, integrator). 2.22.4 K2: the round's 船況, 名冊 and 狀態機 lines and the RESULT fields
 // mach_bad, mach_inv, lease_bad, ship_diff. Round end only (allocations are fine here).
 using System.Collections.Generic;
 using System.Globalization;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The round report's ship mode, crew machine and machine-check lines, and their RESULT fields (2.22.4 §10.2).</summary>
+    /// <summary>The round report's ship mode, order question and machine-check lines, and their RESULT fields (2.22.4 §10.2).</summary>
     internal static partial class Outcomes
     {
         /// <summary>The I2 monitor's grace past a timeout plus one tick: a run later than this that I2 didn't report is "逾時未報".</summary>
@@ -23,14 +23,8 @@ namespace CrewWorkPriorities
                 ShipMode.Changes, ShipMode.Disagreements);
         }
 
-        /// <summary>"名冊：狀態機 N 人；等候(dwell) 擋下 b 次；與舊判斷不一致 d 次（比舊的鬆 l）" ("": the machine never ticked this round).</summary>
-        internal static string BotStateReport()
-        {
-            if (BotStates.Ticks == 0) { return ""; }
-            var m = BotStates.Machine;
-            return $"名冊：狀態機 {m.Count} 人；等候(dwell) 擋下 {m.Blocked} 次；與舊判斷不一致 {BotStates.Disagreements} 次（比舊的鬆 {BotStates.Looser}）；" +
-                $"超過觀察時限 {m.PastHorizon(GameClock.Now)} 人；照命令時問玩家 {WorkBoard.OrderAsks} 次";
-        }
+        /// <summary>"名冊：照命令時問玩家 n 次" ("": none this round).</summary>
+        internal static string OrderAskReport() => WorkBoard.OrderAsks == 0 ? "" : $"名冊：照命令時問玩家 {WorkBoard.OrderAsks} 次";
 
         /// <summary>
         /// "狀態機：規格 N/N 通過；不變式違反 v；不合法租約轉移 i；逾時未報 u", and 2.22.5 review (wraps-2) with &lt;MachineFixes
@@ -44,14 +38,14 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The ASCII fields of the [CWP RESULT] line (" l3_looser=… mach_bad=… mach_inv=… lease_bad=… ship_diff=…", and since
+        /// The ASCII fields of the [CWP RESULT] line (" mach_bad=… mach_inv=… lease_bad=… ship_diff=…", and since
         /// the 2.22.5 review " mirror_illegal=… mirror_late=…": the mirrors' illegal writes and the most runs past their horizon at once).
         /// </summary>
         internal static string MachineResultFields()
         {
             SpecCounts(out int ok, out int all);
-            return string.Format(CultureInfo.InvariantCulture, " l3_looser={0} mach_bad={1} mach_inv={2} lease_bad={3} ship_diff={4} mirror_illegal={5} mirror_late={6}",
-                BotStates.Looser, all - ok, Violations(), Leases.IllegalWrites, ShipMode.Disagreements, Mirrors.Illegal, Mirrors.LateMost);
+            return string.Format(CultureInfo.InvariantCulture, " mach_bad={0} mach_inv={1} lease_bad={2} ship_diff={3} mirror_illegal={4} mirror_late={5}",
+                all - ok, Violations(), Leases.IllegalWrites, ShipMode.Disagreements, Mirrors.Illegal, Mirrors.LateMost);
         }
 
         /// <summary>How many of the catalog's specs validate, of how many.</summary>
