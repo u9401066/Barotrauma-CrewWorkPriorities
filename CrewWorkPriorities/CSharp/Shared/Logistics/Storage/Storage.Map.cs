@@ -60,13 +60,17 @@ namespace CrewWorkPriorities
             {
                 bool kit = IsKit(item);
                 if (!kit && !IsHomeStorage(item)) { continue; }
+                bool mobile = IsMobile(item), craft = Fixes.CraftSet.On && IsCraft(item, mobile, sub);
+                // The station's own craft isn't ours, though it hangs on us through the station.
+                if (craft && !mobile && !DockedToUs(item.Submarine, sub)) { continue; }
                 var box = new Box
                 {
                     Item = item,
                     Container = item.GetComponent<ItemContainer>(),
                     Place = HomeScope.PlaceOf(item.Submarine),
-                    Mobile = IsMobile(item),
-                    Kit = kit
+                    Mobile = mobile,
+                    Kit = kit,
+                    Craft = craft
                 };
                 Place(box);
                 boxes[item] = box;

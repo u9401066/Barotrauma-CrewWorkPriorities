@@ -21,6 +21,11 @@ namespace CrewWorkPriorities
         /// </summary>
         public static readonly Number SeaKeep = AddNumber("StockFixes", "seakeep", 6f, 0f, 50f);
         /// <summary>
+        /// craftset (2.26.2, Feature): a small craft of ours keeps its own set (Storage.Craft.cs): a suit nobody aboard needs goes to a
+        /// sled with a place for it or a docked shuttle's locker, what lies aboard stays, and no main cabinet is chosen there. Off: 2.26.1.
+        /// </summary>
+        public static readonly Switch CraftSet = Add("StockFixes", "craftset", true, "小艇留著自己的潛水衣");
+        /// <summary>
         /// idlewalk (W3, Feature): an idle bot's walk doesn't make a chore worthless (up to Weights.IdleWalkMax seconds): a nearer bot or
         /// a better job still comes first. Off: a chore is left lying when the walk costs more than it is worth (30 s for the least).
         /// </summary>

@@ -62,6 +62,8 @@ namespace CrewWorkPriorities
             public bool Mobile;
             /// <summary>2.26.2: a toolbox or medical box lying in a cabinet (<see cref="IsKit"/>); Mobile too.</summary>
             public bool Kit;
+            /// <summary>2.26.2: on a small craft of ours, which keeps its own set (Storage.Craft.cs).</summary>
+            public bool Craft;
             /// <summary>Which home place the cabinet is in (each has its own plan).</summary>
             public HomePlace Place;
         }

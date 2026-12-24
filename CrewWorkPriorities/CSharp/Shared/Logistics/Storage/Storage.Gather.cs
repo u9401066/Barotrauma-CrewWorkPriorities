@@ -149,6 +149,7 @@ namespace CrewWorkPriorities
             var origin = HomeScope.Origin(item, quiet: true);
             // The other home place's: the carry-back takes it home, not a move within this place.
             if (origin != HomePlace.Away && origin != from.Place) { return null; }
+            if (StaysAboard(from, item)) { return null; }
             var list = Candidates(item, character, from.Place, origin, null, from);
             if (list.Count == 0) { return null; }
             var target = Best(list);
@@ -187,6 +188,7 @@ namespace CrewWorkPriorities
 
         private static string Toward(int tier, Box to) => tier switch
         {
+            CraftSet => "小艇自己的那一份",
             -1 when IsColdBox(to.Item) => "冷藏容器",
             0 => "主櫃",
             1 => "它專用的櫃子",

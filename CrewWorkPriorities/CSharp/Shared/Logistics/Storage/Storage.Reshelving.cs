@@ -19,7 +19,8 @@ namespace CrewWorkPriorities
                 if (__result && Config.IsAuthority) { NoPlacePut(__instance, item); }
                 if (!__result || item == null || user == null || !user.IsPlayer || !Config.IsAuthority) { return; }
                 var container = __instance?.Container?.Item;
-                if (container == null || !IsHomeStorage(container.RootContainer ?? container)) { return; }
+                // 2.26.2: a sled in his hands too: he loaded it for a trip, put it down, and two minutes later its battery was gone.
+                if (container == null || !(IsHomeStorage(container.RootContainer ?? container) || IsSled(container))) { return; }
                 if (placedByPlayer.Count > 2048) { placedByPlayer.Clear(); }
                 placedByPlayer[item] = GameClock.Now;
                 if (!item.HasTag(PlacedTag)) { item.AddTag(PlacedTag); }
@@ -149,7 +150,7 @@ namespace CrewWorkPriorities
             foreach (var from in boxes.Values)
             {
                 // The bot's own place only: the station's chores are the station's (its staffing is HomeScope's).
-                if (from.Place != place || from.Kit || from.Item.Removed || from.Item.HasTag(SecureTag) || !from.Item.HasAccess(character) || !from.Item.IsInteractable(character)) { continue; }
+                if (from.Place != place || from.Kit || (from.Craft && from.Mobile) || from.Item.Removed || from.Item.HasTag(SecureTag) || !from.Item.HasAccess(character) || !from.Item.IsInteractable(character)) { continue; }
                 foreach (var item in from.Container.Inventory.AllItems)
                 {
                     if (!NeedsRefill(item, out bool battery) || item.ConditionPercentage >= RefillTripBelow || IsRefiller(from.Item, battery) || !Movable(item, character, now)) { continue; }

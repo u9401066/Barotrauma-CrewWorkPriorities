@@ -124,6 +124,8 @@ namespace CrewWorkPriorities
             "stockfixes.assign", "stockfixes.armorykey", "boardfixes.idlewalk", "homefixes.outposthands",
             // 2.26.0 (F2): no half recipe at the fabricator (false: what there is is brought); HomeFixes' tab, read at each look.
             "homefixes.fabwhole",
+            // 2.26.2: a small craft keeps its own set (false: 2.26.1, a sled takes only what it holds); StockFixes' tab, read as the map is made.
+            "stockfixes.craftset",
         };
 
         /// <summary>

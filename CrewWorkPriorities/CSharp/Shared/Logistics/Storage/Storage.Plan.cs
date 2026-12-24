@@ -58,6 +58,8 @@ namespace CrewWorkPriorities
             var tag = HomeTag(kind);
             var tagged = boxes.Values.Where(b => b.Place == place && !b.Mobile && b.Item.HasTag(tag))
                 .OrderByDescending(b => AssignedFor(b, kind) == Assigned.ForThis).ThenBy(b => b.Item.ID).ToList();
+            // 2.26.2: never aboard a small craft, unless the players chose it.
+            tagged.RemoveAll(b => b.Craft && !PlayerHome(b.Item) && Untag(b.Item, tag));
             if (tagged.Count > 0)
             {
                 plan.Main = tagged[0];
@@ -83,6 +85,13 @@ namespace CrewWorkPriorities
             return plan;
         }
 
+        /// <summary>Takes a main cabinet's tag off (true, for a filter).</summary>
+        private static bool Untag(Item cabinet, Identifier tag)
+        {
+            cabinet.RemoveTag(tag);
+            return true;
+        }
+
         /// <summary>
         /// Choosing a kind's main cabinet: the cabinet labelled for it (vanilla's PreferredContainer of the stock there, in
         /// its zone first), else the biggest fixed cabinet in the kind's zone, else the general cabinet nearest the zone's
@@ -101,7 +110,7 @@ namespace CrewWorkPriorities
                 }
             }
             // 2.25.0: never one the players set for other things.
-            var takes = boxes.Values.Where(b => b.Place == place && !b.Mobile && !b.Item.Removed && AssignedFor(b, kind) != Assigned.ForOthers && samples.Any(s => Takes(b, s, zone))).ToList();
+            var takes = boxes.Values.Where(b => b.Place == place && !b.Mobile && !b.Craft && !b.Item.Removed && AssignedFor(b, kind) != Assigned.ForOthers && samples.Any(s => Takes(b, s, zone))).ToList();
             if (takes.Count == 0) { return null; }
             int Votes(Box b) => samples.Count(s => s.IsContainerPreferred(b.Container, out bool defined, out bool secondary) && defined && !secondary);
             // 2.22.7 F1 (FIXPLAN-1218 S7-4, <StockFixes mainrepick>): a cabinet under its kind cap first, and the most usable

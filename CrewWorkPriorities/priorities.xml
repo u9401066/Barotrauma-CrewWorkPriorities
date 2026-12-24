@@ -3772,8 +3772,13 @@
          2.26.0：自己那一區放不下、要放別區的東西，先放用它的人一半以上打得開的櫃子（藥和醫療器材看會治療的人；12-23：血液分析儀進了武器保險櫃，醫官打不開）。
        2.25.0：seakeep（0–50，預設 6）：在海上照庫存帳自己做東西（電池、你自己加的材料目標…）時，每種材料至少留幾個不用，留給修理、醫官做藥和你自己製作。
          救命的（潛水衣、縫線…）、焊槍燃料、燃料棒不受限；停在自己家時也不受限。0＝只留醫療包和救命目標要的。
-         回合的庫存那行有「製作用掉材料：…」。 -->
-  <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true" surgical="true" homelist="true" bulkhaul="true" bulkmin="6" triphours="1" keeptrips="200" assign="true" armorykey="true" seakeep="6" />
+         回合的庫存那行有「製作用掉材料：…」。
+       2.26.2：craftset="true"：小艇留著自己的一份。小艇是放在船裡、自己會推進又裝得下潛水衣的運貨艇（看功能，不看名稱），或對接在船上的接駁艇、無人機。
+         船上的潛水衣夠用（庫存目標：船員＋1）以後，多的先掛到小艇的位子；不夠時船上的櫃子先放，都滿了才放小艇，不放地上。
+         小艇上的東西（潛水衣、它自己的電池、接駁艇櫃子裡的用品）不會被「集中」搬走，接駁艇上的原料和戰利品照樣搬回來；主櫃不選在小艇上（玩家指定的除外）；
+         只接在自家哨站上的採礦機算哨站的，不放船上的東西。玩家拿著或剛放下的不動。F3：「收回 …（小艇自己的那一份）」。
+         false＝2.26.1（只收裡面已經有的同一種，櫃子一空就搬走）。 -->
+  <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true" surgical="true" homelist="true" bulkhaul="true" bulkmin="6" triphours="1" keeptrips="200" assign="true" armorykey="true" seakeep="6" craftset="true" />
 
   <!-- 代為採購（2.23.0，設定視窗「你決定」分頁；出廠值 off＝和以前一樣只建議、不買）。
        mode="ask"：停靠在有商店的地方（含有商店的自己哨站）時，庫存帳裡家裡補不到、這裡買得到的東西列成清單，每次停靠問一次（船員說一句，完整清單私訊給能花錢的人）。

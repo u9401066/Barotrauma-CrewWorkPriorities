@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool Wrong(Box box, Item item)
         {
-            if (Stays(item)) { return false; }
+            if (Stays(item) || StaysAboard(box, item)) { return false; }
             var kind = KindOf(item.Prefab);
             switch (AssignedFor(box, kind))
             {

@@ -215,7 +215,7 @@ the same way:
 - **Ways out**: doors and hatches to the sea that have a button (also one that works the airlock's other door), moonpools and open shafts. Not the hatch of a docking port: only docking opens it.
 - Reactors, pumps, oxygen generators and suit lockers are found by their components, not by names.
 - Submarines docked to yours on the same team (shuttles, drones) count as part of the crew's sub for storage and
-  turrets.
+  turrets. They keep their own set, and so does a cargo sled that takes diving suits (`<StockFixes craftset>`).
 
 Tested on a dedicated server with 2.10.0: K-01 Nautilus (workshop), Humpback and Typhon. The self-test passed (35/35)
 on each, and zoning and the turret watch worked.

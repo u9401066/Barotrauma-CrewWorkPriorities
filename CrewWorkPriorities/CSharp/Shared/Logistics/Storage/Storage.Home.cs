@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         {
             public Box Box;
             /// <summary>
-            /// -1 a working refiller (spent tank or cell); 0 the main cabinet; 1 a cabinet labelled for this very item when the
+            /// -2 a small craft's own set (<see cref="CraftSet"/>); -1 a working refiller (spent tank or cell); 0 the main cabinet; 1 a cabinet labelled for this very item when the
             /// main one isn't; 2 the kind's zone, already holding this item; 3 the kind's zone; 4 a fallback zone or unzoned;
             /// 5 another zone; 6 a crate already holding this item; 7 a crate on a shelf or a box in a cabinet (<see cref="TakesOverflow"/>); 8 a cabinet the players set for other things (<see cref="SetForOthers"/>).
             /// </summary>
@@ -230,6 +230,11 @@ namespace CrewWorkPriorities
                 if (label < 0 && !crate) { continue; }
                 if (!Searchable(box.Item, bot, item, ignored, origin, place) || Unreachable(bot, box.Item) || (crate && !Look.Access(box.Item, bot))) { continue; }
                 if (!inside && !Leaves(box, item, bot)) { spokenFor++; continue; }
+                if (OfSet(box, item) && (inside || Spare(item, place)))
+                {
+                    result.Add(new Candidate { Box = box, Tier = CraftSet, Label = 2, Same = same, Distance = Stretch(box), Legacy = 80f * LegacyDistance(bot, box.Item) });
+                    continue;
+                }
                 if (crate)
                 {
                     result.Add(new Candidate { Box = box, Tier = same > 0 ? 6 : 7, Same = same, Label = HoldsKind(box, kind) ? 1 : 0, Distance = Stretch(box), Legacy = (same > 0 ? 0.05f : 0.02f) * LegacyDistance(bot, box.Item) });
@@ -237,11 +242,12 @@ namespace CrewWorkPriorities
                 }
                 var set = AssignedFor(box, kind);
                 int natural = set == Assigned.ForOthers ? SetForOthers
+                    : box.Craft ? 5
                     : box.Zone == zone && same > 0 ? 2
                     : box.Zone == zone ? 3
                     : box.Zone == Zone.None || Fallback(zone, box.Zone) ? 4
                     : 5;
-                int tier = set == Assigned.ForOthers ? SetForOthers : box == plan.Main || set == Assigned.ForThis ? 0 : label >= 2 && mainLabel < 2 ? 1 : natural;
+                int tier = set == Assigned.ForOthers ? SetForOthers : box == plan.Main || set == Assigned.ForThis ? 0 : label >= 2 && mainLabel < 2 && !box.Craft ? 1 : natural;
                 int reach = kind is StoreKind.Weapon or StoreKind.Ammo ? Reach(box.Item, kind) : natural >= 4 && MostOpen(box.Item, kind) ? 1 : 0;
                 result.Add(new Candidate { Box = box, Tier = tier, Natural = natural, Label = label, Same = same, Reach = reach, Distance = Stretch(box), Legacy = Settings.Homes ? 0f : LegacyScore(box, item, bot, inside, label) });
             }
@@ -264,10 +270,10 @@ namespace CrewWorkPriorities
         /// 2.26.2: a movable box takes this thing though none of the kind is in it, once no cabinet does: a crate on a shelf or pallet
         /// (full cabinets spilled over into them until 2.20.6), but not the empty one a haul needs (BulkHaul); a box in a cabinet
         /// (<see cref="IsKit"/>) takes what it is made for, a general one (a toolbox) the workshop's, the engineers' and the hold's small
-        /// things, unless somebody is about to use it. Whether there is room and its rules allow it is the caller's to ask. Gathering brings the thing home when a cabinet has room again.
+        /// things, unless somebody is about to use it; a sled takes its set (Storage.Craft.cs). Whether there is room and its rules allow it is the caller's to ask. Gathering brings the thing home when a cabinet has room again.
         /// </summary>
         private static bool TakesOverflow(Box box, Item item) =>
-            box.Item.ParentInventory != null && (box.Kit
+            box.Craft ? OfSet(box, item) : box.Item.ParentInventory != null && (box.Kit
                 ? (!Ordinary(box.Container, 0) || HomeZone(item.Prefab) is Zone.Workshop or Zone.Engineering or Zone.Cargo) && !Outfit.Claimed(box.Item, null) && TakeGate.Judge(box.Item) == PlayerFirstVerdict.Free
                 : !(box.Container.Inventory.IsEmpty() && BulkHaul.KeepsCrate(box.Item)));
 
@@ -330,6 +336,7 @@ namespace CrewWorkPriorities
             string where = c.Box.Place == HomePlace.Station ? "哨站的" : "";
             return c.Tier switch
             {
+                CraftSet => $"{where}小艇自己的那一份",
                 -1 when IsColdBox(c.Box.Item) => $"{where}冷藏容器（要冷藏）",
                 -1 => $"{where}{(IsRefillerKind(c.Box.Item, true) ? "充電座" : "充氣架")}",
                 0 when IsAssigned(c.Box.Item) => $"{where}玩家指定放{KindLabel(item.Prefab)}的櫃子",
@@ -340,8 +347,8 @@ namespace CrewWorkPriorities
                 3 => $"{where}{Name(c.Box.Zone)}的櫃子",
                 4 => $"{where}{(c.Box.Zone == Zone.None ? "未分區" : Name(c.Box.Zone))}的櫃子（{Name(HomeZone(item.Prefab))}放不下）",
                 5 => $"{where}別區（{Name(c.Box.Zone)}）的櫃子：{Name(HomeZone(item.Prefab))}和一般櫃子都放不下",
-                6 when !c.Box.Kit => $"{where}已經裝著同種東西的貨箱（最後的選擇）",
-                _ => $"{where}{(c.Box.Kit ? "櫃子裡的箱子" : "貨架上的貨箱")}（櫃子都放不下）"
+                6 when !c.Box.Kit && !c.Box.Craft => $"{where}已經裝著同種東西的貨箱（最後的選擇）",
+                _ => $"{where}{(c.Box.Kit ? "櫃子裡的箱子" : c.Box.Craft ? "小艇" : "貨架上的貨箱")}（櫃子都放不下）"
             };
         }
 

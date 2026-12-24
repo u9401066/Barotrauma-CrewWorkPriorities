@@ -358,7 +358,7 @@ namespace CrewWorkPriorities
             Array.Clear(now, 0, now.Length);
             foreach (var box in boxes.Values)
             {
-                if (!box.Mobile || box.Item.ParentInventory != null) { now[(int)box.Place]++; }
+                if (!box.Mobile || box.Craft || box.Item.ParentInventory != null) { now[(int)box.Place]++; }
             }
             for (int p = 0; p < placeBoxes.Length; p++)
             {
