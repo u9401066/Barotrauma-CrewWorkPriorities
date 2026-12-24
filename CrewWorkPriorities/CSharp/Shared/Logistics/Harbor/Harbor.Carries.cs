@@ -130,7 +130,8 @@ namespace CrewWorkPriorities
         {
             if (bot?.AIController is not HumanAIController ai || bot.Inventory is not CharacterInventory inv) { return null; }
             double now = GameClock.Now;
-            int free = carry.Floor ? 1 : Math.Min(Pockets.FreeAnySlots(inv), LoadSlots) * Math.Max(1, carry.Items[0].Prefab.GetMaxStackSize(inv));
+            if (carry.Row.Length > 0 && !FreeFor(bot, carry.Items[0])) { return null; }
+            int free = Haul.HandsOnly(carry.Items[0]) ? 1 : Math.Min(Pockets.FreeAnySlots(inv), LoadSlots) * Math.Max(1, carry.Items[0].Prefab.GetMaxStackSize(inv));
             var items = carry.Items.Where(i => Takeable(i, bot, now)).Take(free).ToList();
             carry.StartHeld = false;
             if (items.Count == 0)
@@ -294,18 +295,39 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The items as loads: one kind of item each, what lies together kept together, at most
-        /// <see cref="LoadSlots"/> pocket slots (<paramref name="single"/>: a crate by itself).
+        /// <see cref="LoadSlots"/> pocket slots (<paramref name="single"/>: a crate by itself; so is anything no pocket takes: a suit,
+        /// an extinguisher, a box of turret ammunition).
         /// </summary>
         private static List<List<Item>> Loads(List<Item> items, bool single)
         {
             var loads = new List<List<Item>>();
             foreach (var group in items.GroupBy(i => i.Prefab))
             {
-                int most = single ? 1 : LoadSlots * Math.Max(1, PocketStack(group.Key));
+                int most = single || Haul.HandsOnly(group.First()) ? 1 : LoadSlots * Math.Max(1, PocketStack(group.Key));
                 var list = group.OrderBy(i => i.Container?.ID ?? 0).ToList();
                 for (int at = 0; at < list.Count; at += most) { loads.Add(list.Skip(at).Take(most).ToList()); }
             }
             return loads;
+        }
+
+        /// <summary>
+        /// The bot can take a thing no pocket holds without dropping what it carries or wears there: vanilla puts down whatever is in the
+        /// way and fits no pocket (another suit on it, a crate in its hands). What fits a pocket: always.
+        /// </summary>
+        private static bool FreeFor(Character bot, Item item)
+        {
+            if (!Haul.HandsOnly(item)) { return true; }
+            if (bot?.Inventory is not CharacterInventory inv) { return false; }
+            foreach (var slots in item.AllowedSlots)
+            {
+                bool free = true;
+                for (int i = 0; i < inv.Capacity && free; i++)
+                {
+                    free = !slots.HasFlag(inv.SlotTypes[i]) || inv.GetItemAt(i) is not Item there || there == item || !Haul.HandsOnly(there);
+                }
+                if (free) { return true; }
+            }
+            return false;
         }
 
         /// <summary>How many of a kind one pocket slot takes.</summary>

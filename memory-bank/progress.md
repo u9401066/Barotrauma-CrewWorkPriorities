@@ -15,6 +15,8 @@ shipped; the owner tests in play.
 - [ ] **The sub and our station in balance** (2026-12-24, branch `hotfix-2.26.2-hf7`, owner's decision of that day): one table and one carry both ways
   (`Logistics/Harbor`, rule `Domain/Home/BalanceRules.cs`, switch `<HomeFixes balance>`) in place of the spares, the surplus and the stock targets'
   draws. The rule was run offline over a real save and made-up homes: stable after one round, the next moves nothing. Not run in the game.
+  Reviewed the same day: the sub's stack of a material comes before the station's (crafts take from the sub alone), a broken fabricator still counts, what
+  no pocket takes goes one at a time without dropping what is worn, medicine never leaves for want of room, spares go a quarter at a time.
   Open: whether a thing a player once put into the right cabinet still counts as put aside by him (it holds back most materials aboard).
 
 ### 2.25 line: one crew with its players

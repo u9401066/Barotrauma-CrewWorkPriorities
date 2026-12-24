@@ -59,8 +59,10 @@ namespace CrewWorkPriorities
             /// <summary>Why nothing crosses although a side is short ("" when nothing stops it).</summary>
             public string Stuck = "";
 
-            /// <summary>What must not be held back by a player's mark, as ever: the station's air and energy.</summary>
-            public bool Life => Tier is BalanceTier.Air or BalanceTier.Energy;
+            /// <summary>What must not be held back by a player's mark, as ever: air, fuel and rods; cells only on their way aboard (no machine of the station runs on them).</summary>
+            public bool Life(HomeSide to) => Tier is BalanceTier.Air or BalanceTier.Energy && (Kind != StockKind.Cells || to == HomeSide.Sub);
+            /// <summary>The station's shortage worth a trip: a quarter of what its machines' spares should be, else <see cref="Batch"/>.</summary>
+            public int Over => Machines > 0 ? Math.Max(Batch, BalanceRules.Batch(Station.Want)) : Batch;
         }
 
         /// <summary>The table of the last look, in the order of the tiers.</summary>
@@ -92,10 +94,10 @@ namespace CrewWorkPriorities
             bool full = Fullness(SubCabinets()) > BalanceRules.Full;
             foreach (var row in table)
             {
-                var next = Fixes.HomeBalance.On ? BalanceRules.Next(row.Boat, row.Station, row.Batch) : default;
+                var next = Fixes.HomeBalance.On ? BalanceRules.Next(row.Boat, row.Station, row.Batch, row.Over) : default;
                 if (next.Count > 0)
                 {
-                    var give = Pick(row, next, now);
+                    var give = Pick(row, next, now, spill: false);
                     row.Move = new BalanceMove(next.To, give.Count);
                     if (give.Count > 0) { OfferRow(row, next.To, give, spill: false, hand); }
                     else { row.Stuck = "多的是玩家放的，或有人在用"; }
@@ -103,9 +105,9 @@ namespace CrewWorkPriorities
                 else if (Fixes.HomeBalance.On && row.Cap > 0 && (full || !Fixes.StationCap.On))
                 {
                     var spill = BalanceRules.Spill(row.Boat, row.Station, CapOf(row));
-                    if (spill.Count > 0) { OfferRow(row, spill.To, Pick(row, spill, now), spill: true, hand); }
+                    if (spill.Count > 0) { OfferRow(row, spill.To, Pick(row, spill, now, spill: true), spill: true, hand); }
                 }
-                if (row.Move.Count == 0 && row.Stuck.Length == 0 && row.Station.Missing >= row.Batch) { row.Stuck = WhyNone(row); }
+                if (row.Move.Count == 0 && row.Stuck.Length == 0 && row.Station.Missing >= row.Over) { row.Stuck = WhyNone(row); }
             }
             NoteTable();
         }
@@ -117,8 +119,11 @@ namespace CrewWorkPriorities
         private static string WhyNone(BalanceRow row) =>
             !Fixes.HomeBalance.On ? "兩邊平衡關掉了" : row.Boat.Have == 0 ? "船上也沒有能用的" : $"船上只有 {row.Boat.Have} 個、要留 {row.Boat.Keep} 個";
 
-        /// <summary>The first of the giver's things that may go, as many as the move takes: the fullest first, of guns the plainest.</summary>
-        private static List<Item> Pick(BalanceRow row, BalanceMove move, double now)
+        /// <summary>
+        /// The first of the giver's things that may go, as many as the move takes: the fullest first, of guns the plainest. Sent over only for
+        /// want of room (<paramref name="spill"/>): never medicine, weapons or explosives, whatever target counts them (as the surplus rule before).
+        /// </summary>
+        private static List<Item> Pick(BalanceRow row, BalanceMove move, double now, bool spill)
         {
             var from = move.To == HomeSide.Station ? row.BoatItems : row.StationItems;
             from.Sort(row.Key == GunKey ? byGun : byLoad);
@@ -127,7 +132,8 @@ namespace CrewWorkPriorities
             foreach (var item in from)
             {
                 if (give.Count >= move.Count) { break; }
-                if (!claimed.Contains(item) && MayGive(item, row.Life, now)) { give.Add(item); }
+                if (spill && Storage.KindOf(item.Prefab) is StoreKind.Medicine or StoreKind.MedicalDevice or StoreKind.Weapon or StoreKind.Explosive) { continue; }
+                if (!claimed.Contains(item) && MayGive(item, row.Life(move.To), now)) { give.Add(item); }
             }
             return give;
         }
@@ -137,12 +143,14 @@ namespace CrewWorkPriorities
         {
             bool over = side == HomeSide.Station;
             int offered = 0, nowhere = 0;
+            ItemPrefab noRoom = null;
             foreach (var load in Loads(items, row.Floor))
             {
                 if (row.Tier >= BalanceTier.Gear && carries.Values.Count(c => c.Row.Length > 0 && c.Tier >= BalanceTier.Gear) >= LoadsAtOnce) { break; }
                 // Nowhere to put it: no job (each would be granted, find no place and be set aside, again and again).
-                if (!row.Floor && hand != null && PlaceFor(hand, load[0], over ? HomePlace.Station : HomePlace.Sub) == null)
+                if (!row.Floor && hand != null && (load[0].Prefab == noRoom || PlaceFor(hand, load[0], over ? HomePlace.Station : HomePlace.Sub) == null))
                 {
+                    noRoom = load[0].Prefab;
                     row.Stuck = over ? "哨站沒有地方放" : "船上沒有地方放";
                     nowhere += load.Count;
                     continue;
@@ -158,7 +166,8 @@ namespace CrewWorkPriorities
                     Row = key,
                     Tier = row.Tier,
                     Floor = row.Floor,
-                    Still = () => RowOf(key) is BalanceRow r && (over ? BalanceRules.StillRight(r.Boat, r.Station, spill ? CapOf(r) : 0) : BalanceRules.StillRight(r.Station, r.Boat, 0)),
+                    Cost = Haul.HandsOnly(load[0]) ? bot => FreeFor(bot, load[0]) ? HullChart.Seconds(bot, load[0].CurrentHull) : float.PositiveInfinity : null,
+                    Still = () => Fixes.HomeBalance.On && RowOf(key) is BalanceRow r && (over ? BalanceRules.StillRight(r.Boat, r.Station, spill ? CapOf(r) : 0) : BalanceRules.StillRight(r.Station, r.Boat, 0)),
                 };
                 carry.Key = new WorkKey(WorkKind.Restock, load[0].ID, (int)carry.Task);
                 float value = spill ? HomeValue.OfChore(HomeTask.Surplus, 1f) : over ? HomeValue.OfBalance(carry.Task, row.Tier, row.Station) : HomeValue.OfBalance(carry.Task, row.Tier, row.Boat);

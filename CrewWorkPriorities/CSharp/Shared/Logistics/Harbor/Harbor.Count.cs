@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
             foreach (var c in carries.Values) { if (c.Row.Length > 0) { foreach (var item in c.Items) { onTheWay[item] = c.To ?? HomePlace.Sub; } } }
             // The rows people read about are there with nothing lying anywhere too: the sub's targets, the station's air, fuel, guns and food.
             foreach (var r in StockTargets.Rows) { if (r.Target.Side == HomeSide.Sub) { TargetRow(r.Target); } }
-            if (Refuel.StationMachines(true) > 0) { TargetRow(StockRules.Defaults.First(t => t.Kind == StockKind.O2Tanks && t.Side == HomeSide.Sub)); }
+            if (Refuel.StationMachines(true) > 0 && !rowsByKey.ContainsKey(airKey)) { TargetRow(stationAir); }
             if (Refuel.StationMachines(false) > 0) { FuelRow(null); }
             if (look.Guards > 0) { GunRow(); }
             if (look.Residents > 0) { FoodRow(); }
@@ -47,6 +47,11 @@ namespace CrewWorkPriorities
 
         /// <summary>The row of a kind of item in this count, asked once per kind.</summary>
         private static BalanceRow KnownRow(ItemPrefab prefab) => rowOf.TryGetValue(prefab, out var row) ? row : rowOf[prefab] = RowFor(prefab);
+
+        /// <summary>The oxygen the station's machines breathe, as a target (with none of the sub's in force).</summary>
+        private static readonly StockTarget stationAir = StockRules.Defaults.First(t => t.Kind == StockKind.O2Tanks && t.Side == HomeSide.Sub);
+        /// <summary>Its row's key (made once: the count asks it for each kind of item).</summary>
+        private static readonly string airKey = KeyOf(stationAir);
 
         /// <summary>The scan's question: the kind belongs to a row.</summary>
         private static readonly Func<ItemPrefab, bool> hasRow = p => KnownRow(p) != null;
@@ -82,11 +87,11 @@ namespace CrewWorkPriorities
                 if (to == HomePlace.Station) { row.StationHave++; } else { row.BoatHave++; }
                 return;
             }
-            bool station;
+            bool station, lies = true;
             if (row.Floor)
             {
-                // A module's crate counts wherever it stands, on the floor too, but in nobody's hands.
-                if (item.GetRootInventoryOwner() is Character) { return; }
+                // A module's crate counts wherever it stands, on the floor too, but in nobody's hands, nor what the players want sold or taken apart.
+                if (item.GetRootInventoryOwner() is Character || DeconBins.IsBin(item.Container) || Storage.InSalePile(item)) { return; }
                 station = HomeScope.PlaceOf(item.Submarine) == HomePlace.Station;
             }
             else
@@ -99,12 +104,14 @@ namespace CrewWorkPriorities
                     return;
                 }
                 station = spot == StockTargets.Spot.StationStocked;
+                // Loose aboard or in a machine's output: it counts, but putting it away is the floor sweep's and the machines' job, not a second bot's.
+                lies = spot != StockTargets.Spot.SubLoose;
             }
             // A tank under what a swap puts into the station's machines is stock aboard only, and nothing to carry over.
             bool little = row.Tier == BalanceTier.Air && Refuel.TooLittle(item);
             if (!station) { row.BoatHave++; }
             else if (!little) { row.StationHave++; }
-            if (!little) { (station ? row.StationItems : row.BoatItems).Add(item); }
+            if (!little && lies) { (station ? row.StationItems : row.BoatItems).Add(item); }
         }
 
         /// <summary>The item counts for its row: usable for what the row is for.</summary>
@@ -122,8 +129,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool MayGive(Item item, bool life, double now)
         {
-            if (Claimed(item) || crossed.Contains(item) || !Takeable(item, null, now) || !Storage.HoldsSpares(item.Container) || FloorSweep.Kept(item)) { return false; }
-            if (!life && Marked(item)) { return false; }
+            if ((!life && Marked(item)) || crossed.Contains(item) || Claimed(item)) { return false; }
+            if (!Takeable(item, null, now) || !Storage.HoldsSpares(item.Container) || FloorSweep.Kept(item)) { return false; }
             if (item.Container != null && look.LoaderItems.Contains(item.Container)) { return false; }
             return !Armory.IsIssued(item) && !Armory.InsideWeapon(item) && !Hazards.CarriesSource(item) && !Empties.InBin(item) && !Precious.HasHome(item) &&
                 (item.OwnInventory == null || item.OwnInventory.IsEmpty() || item.GetComponent<Wearable>() != null || IsGun(item));
@@ -149,6 +156,8 @@ namespace CrewWorkPriorities
             {
                 if (r.Target.Side == HomeSide.Sub && StockTargets.PrefabMay(r.Target, p)) { return TargetRow(r.Target); }
             }
+            // The players' own list has no oxygen row, or <HomeFixes stock> is off: the station's machines are supplied all the same.
+            if (rowsByKey.TryGetValue(airKey, out var air) && StockTargets.PrefabMay(stationAir, p)) { return air; }
             if (ItemCatalog.Of(p)?.TurretAmmo == true)
             {
                 foreach (var (loader, kind) in look.Loaders)

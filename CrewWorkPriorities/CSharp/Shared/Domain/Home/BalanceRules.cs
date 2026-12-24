@@ -83,12 +83,13 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The next move of a row. <paramref name="batch"/>: a shortage smaller than this waits (a missing bar of iron is no trip);
-        /// it is filled whole once somebody goes.
+        /// it is filled whole once somebody goes. <paramref name="over"/>: the same for the station alone, where that is more (one
+        /// tank out of its spares after each swap is no trip either).
         /// </summary>
-        public static BalanceMove Next(in BalanceSide boat, in BalanceSide station, int batch = 1)
+        public static BalanceMove Next(in BalanceSide boat, in BalanceSide station, int batch = 1, int over = 1)
         {
             int least = Math.Max(1, batch);
-            if (station.Missing >= least && boat.Spare > 0) { return new BalanceMove(HomeSide.Station, Math.Min(station.Missing, boat.Spare)); }
+            if (station.Missing >= Math.Max(least, over) && boat.Spare > 0) { return new BalanceMove(HomeSide.Station, Math.Min(station.Missing, boat.Spare)); }
             if (boat.Missing >= least && station.Spare > 0) { return new BalanceMove(HomeSide.Sub, Math.Min(boat.Missing, station.Spare)); }
             return default;
         }
@@ -115,25 +116,28 @@ namespace CrewWorkPriorities
         /// <summary>What is kept above a want of materials, so a few used ones don't start a trip.</summary>
         private static int Slack(int want) => Math.Max(1, want / 4);
 
-        /// <summary>The shortage of materials worth a trip.</summary>
+        /// <summary>The shortage of materials, or of a machine's spares, worth a trip.</summary>
         public static int Batch(int want) => Math.Max(1, want / 4);
 
         /// <summary>
-        /// A material: a stack where it is worked with, and nothing kept where it isn't; half each while both sides make things and
-        /// there is less than two stacks. Nobody makes anything: it stays where it is.
+        /// A material: a stack where it is worked with, and nothing kept where it isn't. Both make things: the sub's stack first (it sails
+        /// with it, and what is lent to the station can't be fetched at sea), the station up to a stack of what is left above the sub's
+        /// keep. Nobody makes anything: it stays where it is.
         /// </summary>
         public static (BalanceSide Boat, BalanceSide Station) Material(int boatHave, int stationHave, int stack, bool boatMakes, bool stationMakes)
         {
             if (!boatMakes && !stationMakes) { return Stays(boatHave, stationHave); }
-            int each = boatMakes && stationMakes ? Math.Min(stack, (boatHave + stationHave) / 2) : stack;
-            return (Maker(boatHave, each, boatMakes), Maker(stationHave, each, stationMakes));
+            var boat = Maker(boatHave, stack, boatMakes);
+            int share = boatMakes ? Math.Max(0, Math.Min(stack, boatHave + stationHave - boat.Keep)) : stack;
+            return (boat, Maker(stationHave, share, stationMakes));
         }
 
         /// <summary>An ore or another thing only taken apart: all of it where that is done, half each where both can.</summary>
         public static (BalanceSide Boat, BalanceSide Station) Raw(int boatHave, int stationHave, bool boatBreaks, bool stationBreaks)
         {
-            if (boatBreaks == stationBreaks) { return boatBreaks ? Material(boatHave, stationHave, int.MaxValue, true, true) : Stays(boatHave, stationHave); }
+            if (!boatBreaks && !stationBreaks) { return Stays(boatHave, stationHave); }
             int all = boatHave + stationHave;
+            if (boatBreaks && stationBreaks) { return (Maker(boatHave, all / 2, true), Maker(stationHave, all / 2, true)); }
             return boatBreaks ? (new BalanceSide(boatHave, all, BalanceSide.All), new BalanceSide(stationHave, 0, 0)) : (new BalanceSide(boatHave, 0, 0), new BalanceSide(stationHave, all, BalanceSide.All));
         }
 

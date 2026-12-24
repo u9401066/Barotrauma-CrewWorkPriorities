@@ -80,14 +80,16 @@ namespace CrewWorkPriorities
                 else if (item.GetComponent<Turret>() != null) { AddLoaders(l, item, station); }
                 else if (station && HomeNeeds.AsksFor(item.Prefab, Tags.HeavyDivingGear)) { l.Divers++; }
             }
+            // A machine that is broken or without power is still where things are made: it is repaired, and what left the sub for it wouldn't come back this stay.
             foreach (var item in ItemScan.Of(ScanBucket.Deconstructor))
             {
-                if (item.Removed || item.Condition <= 0f || !HomeScope.IsHome(item.Submarine) || HomeScope.IsHarborMachine(item)) { continue; }
+                if (item.Removed || !HomeScope.IsHome(item.Submarine) || HomeScope.IsHarborMachine(item)) { continue; }
                 if (HomeScope.PlaceOf(item.Submarine) == HomePlace.Station) { l.StationBreaks = true; } else { l.BoatBreaks = true; }
             }
-            foreach (var fab in StockTargets.OurFabs())
+            foreach (var item in ItemScan.Of(ScanBucket.Fabricator))
             {
-                var uses = HomeScope.PlaceOf(fab.Item.Submarine) == HomePlace.Station ? l.StationUses : l.BoatUses;
+                if (item.Removed || !HomeScope.IsHome(item.Submarine) || HomeScope.IsHarborMachine(item) || item.GetComponent<Fabricator>() is not Fabricator fab) { continue; }
+                var uses = HomeScope.PlaceOf(item.Submarine) == HomePlace.Station ? l.StationUses : l.BoatUses;
                 foreach (var recipe in fab.fabricationRecipes.Values) { foreach (var need in recipe.RequiredItems) { uses.UnionWith(need.ItemPrefabs); } }
             }
             foreach (var c in Character.CharacterList)
@@ -163,8 +165,15 @@ namespace CrewWorkPriorities
             {
                 case BalanceTier.Energy: // the station's generators
                 {
-                    var sample = row.BoatItems.Concat(row.StationItems).FirstOrDefault();
-                    int keep = sample == null ? 0 : Math.Max(Upkeep.SubKeepOf(sample), SubStockWant(sample));
+                    // More than one kind may burn there: the sub keeps the most any of them asks for (the medic's share).
+                    int keep = 0;
+                    ItemPrefab asked = null;
+                    foreach (var sample in row.BoatItems.Concat(row.StationItems).OrderBy(i => i.Prefab.UintIdentifier))
+                    {
+                        if (sample.Prefab == asked) { continue; }
+                        asked = sample.Prefab;
+                        keep = Math.Max(keep, Math.Max(Upkeep.SubKeepOf(sample), SubStockWant(sample)));
+                    }
                     row.Machines = Refuel.StationMachines(false);
                     row.Boat = new BalanceSide(row.BoatHave, keep, keep);
                     row.Station = new BalanceSide(row.StationHave, SparesTarget(false, row.Machines, HomeScope.Settings.ReserveFuel, UsedThisStay(false)), 0);
@@ -211,10 +220,13 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>A material goes to where it is worked with, an ore to where it is taken apart (a side with both: a share each).</summary>
+        /// <summary>
+        /// A material goes to where it is worked with, an ore to where it is taken apart (both sides: a share each). The crew's crafts take
+        /// from the sub's stock alone, at the station's fabricator too (Fabrication.Usable), so the sub counts as a maker with either one.
+        /// </summary>
         private static void SetMaking(BalanceRow row, ItemPrefab prefab)
         {
-            bool boat = look.BoatUses.Contains(prefab), station = look.StationUses.Contains(prefab);
+            bool station = look.StationUses.Contains(prefab), boat = station || look.BoatUses.Contains(prefab);
             if (!boat && !station)
             {
                 (row.Boat, row.Station) = BalanceRules.Raw(row.BoatHave, row.StationHave, look.BoatBreaks, look.StationBreaks);
