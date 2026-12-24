@@ -226,7 +226,12 @@ namespace CrewWorkPriorities
             if (item.Container == job.To.Item || item.RootContainer == job.To.Item)
             {
                 moved++;
-                if (job.Refill) { refills++; }
+                if (job.Refill)
+                {
+                    refills++;
+                    // Full again it goes to its own home like any other, not to stay on the shelf as a player's placing.
+                    item.RemoveTag(PlacedTag);
+                }
                 if (job.Gather) { gathered++; }
                 // Hysteresis: what was just carried somewhere isn't carried on for a while.
                 skip[item] = now + GatherHold;
