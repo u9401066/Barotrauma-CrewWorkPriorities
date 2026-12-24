@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
         /// <summary>One carry the station offers: what, where to, and how it went.</summary>
         private sealed class Carry
         {
-            /// <summary>Spares, Surplus, Aboard or Tidy.</summary>
+            /// <summary>Spares, Aboard or Tidy.</summary>
             public HomeTask Task;
             /// <summary>The board key (Restock, the lead item's id, the task).</summary>
             public WorkKey Key;

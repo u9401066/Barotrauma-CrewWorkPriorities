@@ -20,7 +20,6 @@ namespace CrewWorkPriorities
         private static Worded KindWord(string key) => key switch
         {
             "fuel:" => Worded.Line("house.balance.fuel", "發電機燃料"),
-            GunKey => Worded.Line("house.balance.guns", "守衛的槍"),
             FoodKey => Worded.Line("house.balance.food", "食物"),
             _ => key,
         };

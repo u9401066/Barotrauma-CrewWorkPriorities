@@ -541,7 +541,8 @@ for the next trip and on the players' work. Everything is switched in `<HomeFixe
 - **The sub watch** is a `Keep` tether lease (`SubWatch`); the reactor warden aboard counts. While it is held
   `<Home subwatch>` is not used, and `HomeScope.WatchHeld` makes the station gate count it.
 - **The take gate** (`Crew/Ledger/TakeGate.cs`, pure rule `Domain/Home/PlayerFirstRule.cs`) is asked by every home taker
-  (Storage, FloorSweep, Harbor, Fabrication, MedicalCrafting, StockTargets, the Deliver objective): never what a player
+  (Storage, FloorSweep, Harbor, Fabrication, MedicalCrafting, StockTargets, the Deliver objective; what is to be offered to
+  somebody to carry: `Storage.MayOffer`, 2.27.0): never what lies in a cabinet kept by the players (`!cabinet keep`), what a player
   holds or has open, a resident's, the decon bin's (except its own job), or what a player moved or made within
   `playerhold`. A player's own request lifts only the hold on what that same player moved or made
   (`Ownership.PlayerToucher`, `Fabrication.MadeFor`). I12 watches pick-ups by a running home job.
@@ -561,8 +562,8 @@ for the next trip and on the players' work. Everything is switched in `<HomeFixe
   (`CraftPlanner`, the life-critical reserve; a make whose recipes come out unusable is not crafted). `DeconBins` runs
   the bin's Decon jobs; Storage never offers the bin as a home.
 - **The station** (`Logistics/Harbor`): the stocks of both sides in balance (2.26.2, `<HomeFixes balance>`): one table with what each side has, wants
-  and keeps, one pure rule (`Domain/Home/BalanceRules.cs`), one kind of carry both ways; the wants come from machines, people, guns
-  and where things are made, `HomeNeeds` says what the DLC adds ([design](design/2.23-STATION.md#7-the-sub-and-the-station-in-balance-2262)); tidying, the cleanup-spin filter
+  and keeps, one pure rule (`Domain/Home/BalanceRules.cs`), one kind of carry both ways; to the station goes only what something there uses up
+  (2.27.0), `HomeNeeds` says what the DLC adds; `DockGate` (`Crew/HomeScope`) is the one gate over the dock and `FloorOf` the one table of what a side keeps ([design](design/2.23-STATION.md#7-the-sub-and-the-station-in-balance-2262)); tidying, the cleanup-spin filter
   (`FloorSweep.Harbor.cs`), the departure put-down and the docked summary.
 - **Monitors**: I6 庫存有路, I9 在家不閒, I10 留船值班, I11 有求必應, I12 不拿玩家的東西 (`App/Outcomes/Outcomes.HomeStock.cs`,
   `Outcomes.HomeLoop.cs`, `Outcomes.Requests.cs`).
@@ -774,6 +775,8 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-25.41 | 2.25.2 | Carrying a downed patient to a bed: 10 s for a carrier who isn't chosen yet, 10 s by the bed (2 s for what the bed itself cures), 65 s for an urgent operation, 20 s for a treatment; under 9 s of dragging left he is brought there whatever happens (`Surgery.TimeForBed`) | code |
 | A-26.2 | 2.26.2 | The next trip for a gun's spare rounds starts 5 s after one that brought some or (an empty gun) was cut short, 30 s after one that brought none or whose rounds are gone again; no room in the pockets: none, except for the first load of an empty gun (`GunRules.MayGoForRounds`). A cabinet without a way is left out for 60 s (15 s for a bot with nothing while enemies are inside), for that bot only; with everyone armed and nobody inside the armory plans every 5 s (`Armory`) | code |
 | A-26.71 | 2.26.2 | World steps our station is alone: the last absence (Home & Harbor's own count), at least 3, at most 15; 3 when unknown. Provided for: one bottle per generator and step, food for a third of the residents a step (`BalanceRules.UsualSteps`, `MostSteps`) | code |
+| A-27.10 | 2.27.0 | What the station's machines burn is provided for 20 minutes of a stay at the measured rate, 2 units for a machine with none measured (`BalanceRules.StaySeconds`) | code |
+| A-27.11 | 2.27.0 | The station's bandages and painkillers: for a third of its people, at least 2 (`Harbor.LeastCare`); how fast they are used was never measured | code |
 
 ## The settings window, evacuation and dry rooms (2.22.3)
 

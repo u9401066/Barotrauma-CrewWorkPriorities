@@ -20,10 +20,8 @@ namespace CrewWorkPriorities
         Craft,
         /// <summary>Take what a player put in the designated deconstruct bin to a deconstructor (P3; kind Restock).</summary>
         Decon,
-        /// <summary>Carry over what a full sub has too much of (P4, D6; kind Restock).</summary>
-        Surplus,
-        /// <summary>Carry over what the station needs (P4, C9; 2.26.2: for any need of it; kind Restock).</summary>
-        Spares,
+        /// <summary>Carry over what the station uses up (P4, C9; kind Restock). 6 was the surplus of a full sub until 2.27.0.</summary>
+        Spares = 7,
         /// <summary>Put a station item back in its storage home (P4; kind Restock, chore class).</summary>
         Tidy,
         /// <summary>Bring the sub's things left in the station back aboard (P4; kind Restock).</summary>
@@ -48,7 +46,6 @@ namespace CrewWorkPriorities
             HomeTask.Stock => "補庫存",
             HomeTask.Craft => "製作補庫存",
             HomeTask.Decon => "拆解箱",
-            HomeTask.Surplus => "多的搬去哨站",
             HomeTask.Spares => "搬去哨站",
             HomeTask.Tidy => "哨站收納",
             HomeTask.Return => "帶回船上",

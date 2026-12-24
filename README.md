@@ -299,8 +299,8 @@ switch, with its default and note, is in the [settings reference](docs/generated
 - **You at a fabricator:** pick a recipe, and a free bot brings the missing parts and puts them into the machine. When what is aboard can't
   complete it, nobody runs: you hear what is missing and whether the store here sells it (2.26.0; in 2.25.2 no delivery arrived).
   While you have the machine open, nobody makes anything else in it, unless a life hangs on it.
-- **Boat and station as one home (2.26.2):** the side that is short is supplied from the other: oxygen, energy, food and arms to a young station, ores and
-  materials to where things are made. The station's people work beside the crew, by the crate too, and used-up things are taken apart. Bots change into
+- **Boat and station as one home (2.26.2):** the side that is short is supplied from the other. The station gets only what it uses up: oxygen, fuel, food,
+  bandages, ammunition; ores and materials come aboard, crates for new modules go in (2.27.0). The station's people work beside the crew, by the crate too, and used-up things are taken apart. Bots change into
   better gear lying there. The station's manager reports to you after docking. Not seen in a game yet.
 - **The station as a home (2.23.0):** `!status` lists what the ship and the station need and who does it: the crew now,
   queued, or you. The crew says whether the station's power is enough and what to add, cleans rooms before pests nest in

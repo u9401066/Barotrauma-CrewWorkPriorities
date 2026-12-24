@@ -136,8 +136,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// The defaults: suits = crew + 1, oxygen tanks = 2 per suit, welding fuel 2, extinguishers 2, spare fuel rods 2 per
-        /// reactor, charged cells 1 per crew member; the station keeps 2 oxygen and 2 fuel per machine (C9), 2.26.2: 2 rods per reactor of
-        /// its own (rods and generator fuel were one kind: a station without a reactor kept eight) and 2 cells. Medicine stays
+        /// reactor, charged cells 1 per crew member; the station's rows say which kinds it is asked about, the numbers are what it
+        /// uses up (2.27.0, Harbor.StationWant). Medicine stays
         /// the medic kit's (MedicalCrafting), not repeated here.
         /// </summary>
         public static readonly StockTarget[] Defaults =
@@ -154,6 +154,13 @@ namespace CrewWorkPriorities
             new StockTarget(StockKind.FuelRods, "", HomeSide.Station, TargetScale.PerMachine, 2f, 0, false, false, "哨站燃料棒"),
             new StockTarget(StockKind.Cells, "", HomeSide.Station, TargetScale.Fixed, 0f, 2, false, false, "哨站電池"),
         };
+
+        /// <summary>One of the defaults as they are, none a player wrote (2.27.0: the station's own numbers then come from what it uses up).</summary>
+        public static bool IsDefault(StockTarget t)
+        {
+            foreach (var d in Defaults) { if (d.Key == t.Key) { return d.Scale == t.Scale && d.Per == t.Per && d.Extra == t.Extra; } }
+            return false;
+        }
 
         /// <summary>
         /// What is crafted toward a kind when the target names nothing (the vanilla item that has a plain fabricator recipe;

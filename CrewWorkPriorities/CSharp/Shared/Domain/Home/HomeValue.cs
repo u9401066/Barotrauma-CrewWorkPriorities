@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
         public static float OfRequest(bool waitingAtFabricator) =>
             LeaseRules.ClassValue(WorkClass.Support) * (waitingAtFabricator ? 1.5f : 1f);
 
-        /// <summary>A job with no stock behind it (surplus, return, decon, tidy): its class's value × <paramref name="weight"/> (1 to 3).</summary>
+        /// <summary>A job with no stock behind it (return, decon, tidy): its class's value × <paramref name="weight"/> (1 to 3).</summary>
         public static float OfChore(HomeTask task, float weight) =>
             LeaseRules.ClassValue(HomeTasks.ClassOf(task)) * Math.Max(1f, Math.Min(3f, weight));
     }

@@ -98,7 +98,6 @@
   <cwpline.house.row.haulhands>[n] шт. ждут свободных рук, цель: [to]</cwpline.house.row.haulhands>
   <!-- 2.26.2: the balance of sub and station (Harbor.Words.cs) -->
   <cwpline.house.balance.fuel>топливо генераторов</cwpline.house.balance.fuel>
-  <cwpline.house.balance.guns>оружие охраны</cwpline.house.balance.guns>
   <cwpline.house.balance.food>еда</cwpline.house.balance.food>
   <cwpline.house.balance.over>на станцию: [items]</cwpline.house.balance.over>
   <cwpline.house.balance.back>на борт: [items]</cwpline.house.balance.back>

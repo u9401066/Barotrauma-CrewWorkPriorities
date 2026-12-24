@@ -98,7 +98,6 @@
   <cwpline.house.row.haulhands>[n] 件等人搬去 [to]</cwpline.house.row.haulhands>
   <!-- 2.26.2: the balance of sub and station (Harbor.Words.cs) -->
   <cwpline.house.balance.fuel>發電機燃料</cwpline.house.balance.fuel>
-  <cwpline.house.balance.guns>守衛的槍</cwpline.house.balance.guns>
   <cwpline.house.balance.food>食物</cwpline.house.balance.food>
   <cwpline.house.balance.over>搬去哨站 [items]</cwpline.house.balance.over>
   <cwpline.house.balance.back>搬上船 [items]</cwpline.house.balance.back>

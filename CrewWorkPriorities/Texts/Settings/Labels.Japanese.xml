@@ -69,8 +69,6 @@
   <cwp.setting.homefixes.playercare.desc>自分たちの前哨基地で負傷したプレイヤーには、前哨基地の人数制限を適用しません。艦の当直、当直の範囲、呼び戻しは変わりません。</cwp.setting.homefixes.playercare.desc>
   <cwp.setting.homefixes.cleanupcrates>片付けで空にされるクレートへ運ばない</cwp.setting.homefixes.cleanupcrates>
   <cwp.setting.homefixes.cleanupcrates.desc>前哨基地への運搬と、最後の手段のクレートで、バニラの「アイテム削除」の指示が空にするクレート（allowcleanup タグ付きで床に置かれた物。ドッキング部の金属クレートなど。棚やパレットの上の物は普通に使います）を避けます。そのクレートが定位置のアイテムも、バニラの片付けでは取りません。オフ：以前の2.22.7。</cwp.setting.homefixes.cleanupcrates.desc>
-  <cwp.setting.homefixes.stationcap>前哨基地へ運ぶ余剰に上限</cwp.setting.homefixes.stationcap>
-  <cwp.setting.homefixes.stationcap.desc>艦の棚がほぼ満杯のとき余剰を基地へ運び、基地の在庫が「艦に残す量＋前哨基地の目標」に達したら止めます。オフ：満杯でなくても余剰をすべて運びます。</cwp.setting.homefixes.stationcap.desc>
   <cwp.setting.homefixes.stationspares>前哨基地の使いかけボンベを残す</cwp.setting.homefixes.stationspares>
   <cwp.setting.homefixes.stationspares.desc>補充棚のない前哨基地では、40%以上で交換したボンベを予備として前哨基地のキャビネットに残し（酸素の予備数まで）、機器の残量がそれより15%低くなったら先に使います。出港前の補充は、到着後最初の交換を待ちます。オフ：以前の2.22.7。</cwp.setting.homefixes.stationspares.desc>
   <cwp.setting.homefixes.stationfuel>前哨基地の機器に艦の燃料を使う</cwp.setting.homefixes.stationfuel>
@@ -79,7 +77,7 @@
   <cwp.setting.homefixes.stationadvice.desc>ドッキング時の要約の「判断をお任せすること」で、酸素発生器や吸気口につなぐべき前哨基地の補充棚、前哨基地に残る空ボンベ、使い切った使い捨てセル、多すぎる補充式ボンベを知らせます。オフ：バニラ（助言なし）。</cwp.setting.homefixes.stationadvice.desc>
   <cwp.setting.homefixes.endtags>ドッキング中のラウンド終了でも持ち主を保持</cwp.setting.homefixes.endtags>
   <cwp.setting.homefixes.endtags.desc>自分の前哨基地にドッキングしたままラウンドが終わるとき、出港時と同じように、置いたままの物に元の場所の印を付けます（「空容器」の「元の場所の印」が必要）。乗組員の持ち物は艦の物として数えます。次のラウンドで印を読み戻すので、ポケットに入った前哨基地の物が艦の物として収納されることはありません。オフ：バニラ（ラウンド終了時の印なし。出港時の印は付きます）。</cwp.setting.homefixes.endtags.desc>
-  <cwp.setting.homefixes.surplusmargin>目標より多く残す数</cwp.setting.homefixes.surplusmargin>
+  <cwp.setting.homefixes.surplusmargin>売却前に目標より多く残す数</cwp.setting.homefixes.surplusmargin>
   <cwp.setting.homefixes.rest>終わったら休む</cwp.setting.homefixes.rest>
   <cwp.setting.homefixes.rest.desc>基地の仕事がなくなったら、1行伝えて、手の空いたボットは艦内で休みます。</cwp.setting.homefixes.rest.desc>
   <cwp.setting.homefixes.settle>ドッキング後の待ち時間（秒）</cwp.setting.homefixes.settle>
@@ -1326,5 +1324,5 @@
   <cwp.setting.homefixes.stationgear>自分の前哨基地で装備を整える</cwp.setting.homefixes.stationgear>
   <cwp.setting.homefixes.stationgear.desc>自分の前哨基地にドッキング中の平時、乗組員はそこにある、より良い服・防具・バッグ・工具に着替え、日用品もそこで補充します。古い物は前哨基地に残します。住人の物、用途を指定した棚、置いたばかりの物は取らず、基地の予備も残します。オフ：前哨基地の物は取りません。</cwp.setting.homefixes.stationgear.desc>
   <cwp.setting.homefixes.balance>艦と前哨基地で融通し合う</cwp.setting.homefixes.balance>
-  <cwp.setting.homefixes.balance.desc>自分の前哨基地にドッキング中、乗組員が両側の不足を互いの在庫で補います。基地へは酸素、発電機の燃料、電池、食料、警備員と砲塔の武器弾薬を、艦へは艦に足りない物を運びます。鉱石と素材は作れる側へ、新モジュール用の木箱は基地へ。どちらも自分の必要分を先に残し、あなたが置いた物は動かしません（基地の機械の酸素と燃料は除く）。オフ：在庫は自動では行き来せず、緊急時だけです。</cwp.setting.homefixes.balance.desc>
+  <cwp.setting.homefixes.balance.desc>自分の前哨基地にドッキング中、乗組員が両側の不足を互いの在庫で補います。基地へ運ぶのは使って減る物だけです：酸素、発電機の燃料、基地の原子炉の燃料棒、食料、止血と鎮痛の薬を少し、警備員と砲塔の弾薬。銃、潜水服、工具は自動では運びません。艦には足りない物と、作業に使う素材や鉱石を運び、新モジュール用の木箱は基地へ運びます。どちらも自分の必要分を先に残します。停泊中にあなたが置いた物は動かしません。ずっと触らせたくないキャビネットは、開いて「!cabinet keep」と言ってください。オフ：在庫は自動では行き来せず、緊急時だけです。</cwp.setting.homefixes.balance.desc>
 </infotexts>

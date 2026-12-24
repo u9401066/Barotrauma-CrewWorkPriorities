@@ -180,6 +180,7 @@ namespace CrewWorkPriorities
             new RetiredKey("HomePort", "sparefuel", "2.27.0", "2.20.5 的自家哨站：備用燃料"),
             new RetiredKey("Upkeep", "restockextra", "2.27.0", "補哨站時多補幾個"),
             new RetiredKey("Upkeep", "restockpriority", "2.27.0", "補哨站的優先度"),
+            new RetiredKey("HomeFixes", "stationcap", "2.27.0", "哨站多的有上限"),
             new RetiredKey("HomeFixes", "handover", "2.27.0", "哨站搬運換手不砍新的人"),
         };
 
@@ -252,7 +253,6 @@ namespace CrewWorkPriorities
             new KeptKey("combatfixes.gunnergrace", "2.22.8", "false may change the second gunner at every recompute"),
             new KeptKey("combatfixes.stableline", "2.22.8", "false says the 2.22.7 calm line to a downed player (failed the D-10.2 rule)"),
             new KeptKey("homefixes.cleanupcrates", "2.22.7", "false stores into cleanup crates (failed the D-10.2 rule)"),
-            new KeptKey("homefixes.stationcap", "2.22.7", "false runs the 2.22.6.1 station cap"),
             new KeptKey("homefixes.stationspares", "2.22.7", "false runs the 2.22.6.1 station spares"),
             new KeptKey("homefixes.stationfuel", "2.22.7", "false runs the 2.22.6.1 station fuel"),
             new KeptKey("homefixes.playercare", "2.22.6.1", "false runs the 2.22.6 player care at home"),

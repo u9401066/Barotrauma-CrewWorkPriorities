@@ -98,7 +98,6 @@
   <cwpline.house.row.haulhands>[to]行きの[n]個が運ぶ人を待っています</cwpline.house.row.haulhands>
   <!-- 2.26.2: the balance of sub and station (Harbor.Words.cs) -->
   <cwpline.house.balance.fuel>発電機の燃料</cwpline.house.balance.fuel>
-  <cwpline.house.balance.guns>警備員の銃</cwpline.house.balance.guns>
   <cwpline.house.balance.food>食料</cwpline.house.balance.food>
   <cwpline.house.balance.over>基地へ [items]</cwpline.house.balance.over>
   <cwpline.house.balance.back>艦へ [items]</cwpline.house.balance.back>

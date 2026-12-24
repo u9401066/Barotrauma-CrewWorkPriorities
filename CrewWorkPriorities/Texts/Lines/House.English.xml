@@ -98,7 +98,6 @@
   <cwpline.house.row.haulhands>[n] waiting for hands, for the [to]</cwpline.house.row.haulhands>
   <!-- 2.26.2: the balance of sub and station (Harbor.Words.cs) -->
   <cwpline.house.balance.fuel>generator fuel</cwpline.house.balance.fuel>
-  <cwpline.house.balance.guns>guns for the guards</cwpline.house.balance.guns>
   <cwpline.house.balance.food>food</cwpline.house.balance.food>
   <cwpline.house.balance.over>to the station: [items]</cwpline.house.balance.over>
   <cwpline.house.balance.back>aboard: [items]</cwpline.house.balance.back>

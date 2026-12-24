@@ -77,7 +77,7 @@ namespace CrewWorkPriorities
             {
                 switch (HomeTasks.Of(leases[i].Key))
                 {
-                    case HomeTask.Tidy or HomeTask.Surplus or HomeTask.Return: return Cleanup;
+                    case HomeTask.Tidy or HomeTask.Return: return Cleanup;
                     case HomeTask.Decon: return Deconstruct;
                     case HomeTask.None: continue;
                     default: return GetItem;

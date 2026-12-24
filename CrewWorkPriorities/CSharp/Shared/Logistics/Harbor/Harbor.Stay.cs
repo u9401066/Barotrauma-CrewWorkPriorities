@@ -24,8 +24,6 @@ namespace CrewWorkPriorities
             public bool On;
             /// <summary>Game seconds at the docking.</summary>
             public double Since;
-            /// <summary>The station swaps counted before this stay ([0] fuel, [1] oxygen).</summary>
-            public readonly int[] SwapMark = new int[2];
             /// <summary>Overhauls finished before this stay.</summary>
             public int OverhaulMark;
             /// <summary>Home jobs done before this stay: the stock targets' (moves, draws, crafts) and the players' requests' loads.</summary>
@@ -57,8 +55,6 @@ namespace CrewWorkPriorities
                     On = true, Since = now, OverhaulMark = Upkeep.Overhauled,
                     StockMark = HomeJobs.DoneBy(Audit.Mechanism.Stock), RequestMark = HomeJobs.DoneBy(Audit.Mechanism.Request),
                 };
-                stay.SwapMark[0] = Refuel.StationSwaps(false);
-                stay.SwapMark[1] = Refuel.StationSwaps(true);
                 NewTable(now);
             }
             else if (!joined && stay.On)

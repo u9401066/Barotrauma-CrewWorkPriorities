@@ -32,33 +32,43 @@ namespace CrewWorkPriorities
             public readonly HashSet<Item> LoaderItems = new HashSet<Item>();
             /// <summary>Guns per kind and side, those people carry included.</summary>
             public readonly Dictionary<ItemPrefab, (int Boat, int Station)> Guns = new Dictionary<ItemPrefab, (int, int)>();
-            /// <summary>What the fabricators of a side work with.</summary>
-            public readonly HashSet<ItemPrefab> BoatUses = new HashSet<ItemPrefab>(), StationUses = new HashSet<ItemPrefab>();
+            /// <summary>What our fabricators on either side work with (the crafts take from the sub's stock at both).</summary>
+            public readonly HashSet<ItemPrefab> Used = new HashSet<ItemPrefab>();
             /// <summary>A side takes things apart.</summary>
             public bool BoatBreaks, StationBreaks;
-            /// <summary>The crew's people at home, the station's, its guards, and the guards with a gun.</summary>
-            public int Crew, Residents, Guards, Armed;
-            /// <summary>Workstations of the station that ask for a diving suit.</summary>
-            public int Divers;
+            /// <summary>The crew's people at home, the station's, and its guards.</summary>
+            public int Crew, Residents, Guards;
+            /// <summary>What the station's workstations ask for (identifier or tag), and one that does.</summary>
+            public readonly Dictionary<Identifier, Item> Asked = new Dictionary<Identifier, Item>();
+            /// <summary>Reactors of the station, the rods a world step takes from them and those in them.</summary>
+            public int Reactors;
+            public float RodsAlone, RodsHeld;
+            /// <summary>A device of the station runs on a cell.</summary>
+            public bool TakesCells;
+            /// <summary>The station's machines that burn something, known to the upkeep or not.</summary>
+            public readonly List<Item> Burners = new List<Item>();
             /// <summary>World steps the station is taken to be alone next time.</summary>
             public int Steps = BalanceRules.UsualSteps;
             /// <summary>The medic's kit: how many of each are wanted aboard.</summary>
             public readonly Dictionary<Identifier, int> Kit = new Dictionary<Identifier, int>();
+            /// <summary>Of the kit, the plainest that stops bleeding and that treats injuries (the readiness list's lines), and all that would do.</summary>
+            public readonly Dictionary<Identifier, HashSet<Identifier>> Care = new Dictionary<Identifier, HashSet<Identifier>>();
         }
 
         /// <summary>The last look, and when the next is due.</summary>
         private static ref HomeLook look => ref Mine.look;
         private static ref double nextLook => ref Mine.nextLook;
 
-        /// <summary>World steps to provide fuel and food for (<see cref="BalanceRules.Steps"/>).</summary>
-        private static int StepsAlone => look.Steps;
+        /// <summary>Cells the station wants when a device there takes one.</summary>
+        private const int StationCells = 2;
+        /// <summary>Of medicine for a hurt the station wants at least this many (APPROX A-27.11: nothing measured).</summary>
+        private const int LeastCare = 2;
+        /// <summary>The tag of a cell a device takes.</summary>
+        private static readonly Identifier CellTag = "mobilebattery".ToIdentifier();
 
-        /// <summary>Workstations of the station that ask for a diving suit: as many suits (and tanks) stay there.</summary>
-        internal static int DivingPosts => HomeScope.Joined ? look.Divers : 0;
-
-        /// <summary>What the look asks for: guns, turrets and the workstations that want a diving suit.</summary>
+        /// <summary>What the look asks for: guns, turrets and the workstations that want something lying there.</summary>
         private static readonly Func<ItemPrefab, bool> lookedAt = p =>
-            IsGun(p) || p.ConfigElement?.GetChildElement("Turret") != null || HomeNeeds.AsksFor(p, Tags.HeavyDivingGear);
+            IsGun(p) || p.ConfigElement?.GetChildElement("Turret") != null || HomeNeeds.AsksFor(p).Any();
         /// <summary>The items of a look or a count (each empties it first).</summary>
         private static List<Item> scan => Mine.scan;
 
@@ -78,7 +88,22 @@ namespace CrewWorkPriorities
                     l.Guns[item.Prefab] = station ? (g.Boat, g.Station + 1) : (g.Boat + 1, g.Station);
                 }
                 else if (item.GetComponent<Turret>() != null) { AddLoaders(l, item, station); }
-                else if (station && HomeNeeds.AsksFor(item.Prefab, Tags.HeavyDivingGear)) { l.Divers++; }
+                else if (station) { foreach (var asked in HomeNeeds.AsksFor(item.Prefab)) { l.Asked.TryAdd(asked, item); } }
+            }
+            foreach (var item in ItemScan.Of(ScanBucket.Reactor))
+            {
+                if (item.Removed || HomeScope.PlaceOf(item.Submarine) != HomePlace.Station) { continue; }
+                l.Reactors++;
+                l.RodsAlone += HomeNeeds.UsesAlone(item.Prefab);
+                l.RodsHeld += item.OwnInventory?.AllItems.Sum(rod => rod.ConditionPercentage / 100f) ?? 0f;
+            }
+            foreach (var item in ItemScan.Of(ScanBucket.FixedContainer))
+            {
+                if (item.Removed || HomeScope.PlaceOf(item.Submarine) != HomePlace.Station) { continue; }
+                if (Refuel.Refuelable(item)) { l.Burners.Add(item); }
+                // By name in its rules, and not to store or charge it.
+                l.TakesCells |= !Storage.IsStorageLike(item) && !Storage.IsRefillerKind(item, battery: true) &&
+                    item.GetComponents<ItemContainer>().Any(c => c.ContainableItems?.Any(r => r.Identifiers.Contains(CellTag)) == true);
             }
             // A machine that is broken or without power is still where things are made: it is repaired, and what left the sub for it wouldn't come back this stay.
             foreach (var item in ItemScan.Of(ScanBucket.Deconstructor))
@@ -89,21 +114,23 @@ namespace CrewWorkPriorities
             foreach (var item in ItemScan.Of(ScanBucket.Fabricator))
             {
                 if (item.Removed || !HomeScope.IsHome(item.Submarine) || HomeScope.IsHarborMachine(item) || item.GetComponent<Fabricator>() is not Fabricator fab) { continue; }
-                var uses = HomeScope.PlaceOf(item.Submarine) == HomePlace.Station ? l.StationUses : l.BoatUses;
-                foreach (var recipe in fab.fabricationRecipes.Values) { foreach (var need in recipe.RequiredItems) { uses.UnionWith(need.ItemPrefabs); } }
+                foreach (var recipe in fab.fabricationRecipes.Values) { foreach (var need in recipe.RequiredItems) { l.Used.UnionWith(need.ItemPrefabs); } }
             }
             foreach (var c in Character.CharacterList)
             {
                 if (HomeScope.IsDweller(c))
                 {
                     l.Residents++;
-                    if (!IsGuard(c)) { continue; }
-                    l.Guards++;
-                    if (c.Inventory?.FindItem(IsGun, recursive: true) != null) { l.Armed++; }
+                    if (IsGuard(c)) { l.Guards++; }
                 }
                 else if (!c.Removed && !c.IsDead && c.IsHuman && Sides.IsCrew(c)) { l.Crew++; }
             }
             foreach (var kit in MedicalKnowledge.Kit()) { l.Kit[kit.Item] = kit.Need; }
+            foreach (var kind in Readiness.CareKinds())
+            {
+                var plain = l.Kit.Keys.Where(kind.Contains).OrderBy(id => ItemPrefab.Prefabs.TryGet(id, out var p) ? p.DefaultPrice?.Price ?? 0 : int.MaxValue).ThenBy(id => id.Value).FirstOrDefault();
+                if (!plain.IsEmpty) { l.Care[plain] = kind; }
+            }
             look = l;
         }
 
@@ -137,28 +164,19 @@ namespace CrewWorkPriorities
         private static string KeyOf(StockTarget t) => $"{t.Kind}:{t.Variant}";
 
         /// <summary>
-        /// The wants of both sides from the counts. A stock target: the sub's own target, and what the station's machines, workstations and
-        /// row in force want (<see cref="StockTargets.Row.Reserve"/> is what it keeps). Everything else by its kind.
+        /// The wants of both sides from the counts, and what each keeps. A stock target: the sub's own, and what the station uses up of it
+        /// (<see cref="StationWant"/>). Everything else by its kind.
         /// </summary>
         private static void SetSides(BalanceRow row)
         {
             var prefab = row.What;
-            int margin = (int)Math.Round(Fixes.SurplusMargin.Value);
+            int kept = StockTargets.Settings.StationKeep;
             if (row.Target is StockTarget t)
             {
                 var sub = StockTargets.RowOf(t.Key);
-                int want = sub?.Gap.Want ?? 0, keep = (sub != null ? KeepOf(sub.Gap) : 0) + margin, stays = sub?.Reserve ?? 0;
-                int wanted = StockTargets.StationWant(t);
-                if (t.Kind == StockKind.O2Tanks && t.Variant.Length == 0)
-                {
-                    row.Machines = Refuel.StationMachines(true);
-                    if (row.BoatItems.Count > 0) { keep = Math.Max(keep, Upkeep.SubKeepOf(row.BoatItems[0])); }
-                    wanted = DivingPosts + (row.Machines > 0 ? SparesTarget(true, row.Machines, HomeScope.Settings.ReserveOxygen, UsedThisStay(true)) : 0);
-                }
-                else if (t.Kind == StockKind.Suits) { wanted = Math.Max(wanted, DivingPosts); }
-                row.Boat = new BalanceSide(row.BoatHave + (sub?.Making ?? 0), want, keep);
-                row.Station = new BalanceSide(row.StationHave, wanted, stays);
-                row.Cap = keep + wanted;
+                if (t.Kind == StockKind.O2Tanks && t.Variant.Length == 0) { row.Machines = Refuel.StationMachines(true); }
+                row.Boat = new BalanceSide(row.BoatHave + (sub?.Making ?? 0), sub?.Gap.Want ?? 0, row.BoatItems.Count > 0 ? BoatFloor(row.BoatItems[0]) : 0);
+                row.Station = new BalanceSide(row.StationHave, StationWant(t), StationFloor(t));
                 return;
             }
             switch (row.Tier)
@@ -176,40 +194,35 @@ namespace CrewWorkPriorities
                     }
                     row.Machines = Refuel.StationMachines(false);
                     row.Boat = new BalanceSide(row.BoatHave, keep, keep);
-                    row.Station = new BalanceSide(row.StationHave, SparesTarget(false, row.Machines, HomeScope.Settings.ReserveFuel, UsedThisStay(false)), 0);
+                    row.Station = new BalanceSide(row.StationHave, StationWant(stationFuel), 0);
                     return;
                 }
                 case BalanceTier.Arms when row.Kind == StockKind.TurretAmmo:
                 {
                     var (_, boat, station) = look.Loaders.TryGetValue(prefab, out var l) ? l : default;
                     int aboard = (int)Math.Ceiling(boat * (1f + AmmoStock.Settings.Reserve));
-                    row.Boat = new BalanceSide(row.BoatHave, aboard, aboard + margin);
+                    row.Boat = new BalanceSide(row.BoatHave, aboard, aboard);
                     row.Station = new BalanceSide(row.StationHave, station * StationBoxes, station * StationBoxes);
                     return;
                 }
-                case BalanceTier.Arms when row.Key == GunKey:
-                    row.Boat = new BalanceSide(row.BoatHave, 0, look.Crew + margin);
-                    row.Station = new BalanceSide(row.StationHave, look.Guards - look.Armed, BalanceSide.All);
-                    return;
                 case BalanceTier.Arms:
                 {
                     int rounds = Math.Max(LeastRounds, Math.Min(MostRounds, prefab.GetMaxStackSize(null)));
                     int guns = Math.Min(look.Guards, GunsFor(prefab, station: true));
                     row.Boat = new BalanceSide(row.BoatHave, 0, GunsFor(prefab, station: false) * rounds * 2);
-                    row.Station = new BalanceSide(row.StationHave, guns * rounds, BalanceSide.All);
-                    row.Cap = row.Boat.Keep;
+                    row.Station = new BalanceSide(row.StationHave, guns * rounds, kept);
                     return;
                 }
                 case BalanceTier.Food when row.Kind == StockKind.Medicine:
                 {
                     int need = look.Kit.GetValueOrDefault(prefab.Identifier);
-                    row.Boat = new BalanceSide(row.BoatHave, need, BalanceSide.All);
-                    row.Station = new BalanceSide(row.StationHave, 0, Math.Max(StockTargets.Settings.StationKeep, look.Residents));
+                    row.Boat = new BalanceSide(row.BoatHave, need, row.BoatItems.Count > 0 ? BoatFloor(row.BoatItems[0]) : 0);
+                    row.Station = new BalanceSide(row.StationHave, CareWant(prefab.Identifier), Math.Max(kept, look.Residents));
                     return;
                 }
                 case BalanceTier.Food:
-                    row.Boat = new BalanceSide(row.BoatHave, 0, look.Crew + margin);
-                    row.Station = new BalanceSide(row.StationHave, BalanceRules.Food(look.Residents, StepsAlone), BalanceSide.All);
+                    row.Boat = new BalanceSide(row.BoatHave, 0, look.Crew);
+                    row.Station = new BalanceSide(row.StationHave, BalanceRules.Food(look.Residents, look.Steps), kept);
                     return;
                 case BalanceTier.Crates:
                     (row.Boat, row.Station) = BalanceRules.Crate(row.BoatHave, row.StationHave);
@@ -221,21 +234,28 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A material goes to where it is worked with, an ore to where it is taken apart (both sides: a share each). The crew's crafts take
-        /// from the sub's stock alone, at the station's fabricator too (Fabrication.Usable), so the sub counts as a maker with either one.
+        /// The station's medicine for a hurt: of what stops bleeding and what treats injuries enough for a third of its people, counted over
+        /// all that would do, wanted of the plainest.
         /// </summary>
+        private static int CareWant(Identifier medicine)
+        {
+            if (look.Residents == 0 || !look.Care.TryGetValue(medicine, out var same)) { return 0; }
+            int others = 0;
+            foreach (var r in rowsByKey.Values) { if (r.Kind == StockKind.Medicine && r.What.Identifier != medicine && same.Contains(r.What.Identifier)) { others += r.StationHave; } }
+            return Math.Max(LeastCare, (look.Residents + 2) / 3) - others;
+        }
+
+        /// <summary>A material up to a stack aboard, where something is made of it; an ore to where it is taken apart.</summary>
         private static void SetMaking(BalanceRow row, ItemPrefab prefab)
         {
-            bool station = look.StationUses.Contains(prefab), boat = station || look.BoatUses.Contains(prefab);
-            if (!boat && !station)
+            if (!look.Used.Contains(prefab))
             {
                 (row.Boat, row.Station) = BalanceRules.Raw(row.BoatHave, row.StationHave, look.BoatBreaks, look.StationBreaks);
                 return;
             }
             int stack = Math.Max(1, prefab.GetMaxStackSize(null));
-            (row.Boat, row.Station) = BalanceRules.Material(row.BoatHave, row.StationHave, stack, boat, station);
-            row.Batch = BalanceRules.Batch(Math.Max(row.Boat.Want, row.Station.Want));
-            row.Cap = stack;
+            (row.Boat, row.Station) = BalanceRules.Material(row.BoatHave, row.StationHave, stack);
+            row.Batch = BalanceRules.Batch(stack);
         }
 
         /// <summary>Guns on that side that fire this kind of round.</summary>

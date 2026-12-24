@@ -6,6 +6,8 @@
 //   step, only while nobody visits;
 // - Workstations.xml: ItemsRequiredForResourceGeneration="plasmacutter;deepdiving": the miner, the fisher and the diver bring
 //   nothing in while no such thing lies in the outpost;
+// - ItemExtensions.xml: a machine's <ProducedResource> with a negative amount ("ethanol" -1 on the ethanol generator, "reactorfuel" -0.2 on
+//   a reactor) is what a world step without a visit takes from it; no machine loses oxygen;
 // - PersistentOutpostData.WorldStepsSinceLastVisit: set when the outpost is loaded.
 using Barotrauma;
 using System;
@@ -26,7 +28,7 @@ namespace CrewWorkPriorities
         private static readonly Identifier PlayerOutpost = "playeroutpost".ToIdentifier();
 
         /// <summary>Declares the needs (with the DLC enabled).</summary>
-        private static void DeclareNeeds() => HomeNeeds.Declare(ModuleCosts, StepsAlone, "ItemsRequiredForResourceGeneration",
+        private static void DeclareNeeds() => HomeNeeds.Declare(ModuleCosts, StepsAlone, "ItemsRequiredForResourceGeneration", "ProducedResource",
             "rawplantitem", "rawfishitem", "basicfooditem", "cookedplantitem", "cookedfishitem");
 
         /// <summary>What modules and catalog devices cost: identifiers or tags.</summary>
