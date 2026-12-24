@@ -19,12 +19,22 @@ namespace CrewWorkPriorities
             var steps = new List<(Worded Words, HouseBy By)>();
             Steps(s, now, steps);
             s.By = steps.Any(x => x.By == HouseBy.Player) || steps.Count == 0 ? HouseBy.Player : steps.Any(x => x.By == HouseBy.Crew) ? HouseBy.Crew : HouseBy.Queued;
+            s.Fix = steps.FirstOrDefault(x => x.By != HouseBy.Player).Words;
+            s.Ask = steps.FirstOrDefault(x => x.By == HouseBy.Player).Words;
             var fix = Worded.Join("；", "; ", steps.Select(x => x.Words));
             var trouble = Trouble(s);
             var text = fix.IsEmpty ? trouble : Worded.Line("house.pw.full", "[trouble]：[fix]", ("trouble", trouble), ("fix", fix));
             s.Text = text;
             return text;
         }
+
+        /// <summary>2.26.2: how the station stands for power, as the manager puts it: no numbers but the minutes left.</summary>
+        private static Worded Plain(PowerSystem s) =>
+            s.Verdict == PowerVerdict.Fine ? Worded.Line("house.brief.power.fine", "哨站的電夠用了")
+            : !PowerBook.Short(s.Facts) ? Worded.Line("house.brief.power.odd", "哨站的電還夠，但有地方要處理")
+            : float.IsInfinity(s.TightMinutes) ? Worded.Line("house.brief.power.low", "哨站的電不夠用")
+            : s.TightMinutes < 1f ? Worded.Line("house.brief.power.out", "哨站有些地方已經沒電了")
+            : Worded.Line("house.brief.power.left", "哨站的電不夠用，電池大約再撐 [n] 分鐘", ("n", $"{s.TightMinutes:0}"));
 
         /// <summary>What is the matter, with the numbers.</summary>
         private static Worded Trouble(PowerSystem s)

@@ -191,7 +191,7 @@ namespace CrewWorkPriorities
         private static bool SayLine(Character bot, Talk kind, Topic topic, string text, string id, float cooldown, float delay,
             ChatMessageType? type, bool crew, bool fresh, string eventKey, Stake stake, Character to = null)
         {
-            if (string.IsNullOrEmpty(text) || !Config.IsAuthority || !CanSpeak(bot)) { return false; }
+            if (string.IsNullOrEmpty(text) || !Config.IsAuthority || !MaySay(bot)) { return false; }
             if (!Enabled || !Allows(kind)) { mutedLevel++; return false; }
             if (Muted.Contains(topic)) { mutedTopic++; return false; }
             double now = GameClock.Now;
@@ -280,7 +280,7 @@ namespace CrewWorkPriorities
                 var line = queue[i];
                 if (now < line.At) { continue; }
                 queue.RemoveAt(i--);
-                bool mute = !CanSpeak(line.Bot);
+                bool mute = !MaySay(line.Bot);
                 // 2.26.0: small talk is asked about the crisis when it is accepted (Admit) and may wait 8 s: on 12-23 "I put the
                 // magazine into the cabinet" came out between "battle stations" and the alarm. What one player is told is no radio talk.
                 if (mute || (line.Kind == Talk.Chatter && line.To == null && Policy.Caps && Policy.InCrisis))

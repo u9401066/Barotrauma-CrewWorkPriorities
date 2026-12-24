@@ -37,6 +37,10 @@ namespace CrewWorkPriorities
         private static ref PowerVerdict? said => ref Mine.said;
         /// <summary>Something wrong was said aloud and nothing since that it is over.</summary>
         private static ref bool aloud => ref Mine.aloud;
+        /// <summary>2.26.2: the manager (or the report on docking) has said that the lights go out soon, and there hasn't been enough since.</summary>
+        private static ref bool warned => ref Mine.warned;
+        /// <summary>The batteries carry the shortage no longer than this (min): the lights go out soon.</summary>
+        private const float SoonMinutes = 15f;
         /// <summary>The stay the memory belongs to.</summary>
         private static ref int stay => ref Mine.stay;
         /// <summary>When each player was last told at a panel.</summary>
@@ -60,7 +64,7 @@ namespace CrewWorkPriorities
             if (stay != HomeLoop.StayNumber)
             {
                 stay = HomeLoop.StayNumber;
-                (seen, seenSince, said, aloud) = (PowerVerdict.Fine, now, null, false);
+                (seen, seenSince, said, aloud, warned) = (PowerVerdict.Fine, now, null, false, false);
                 toldAt.Clear();
             }
             last = Read(HomeScope.Station);
@@ -68,6 +72,10 @@ namespace CrewWorkPriorities
             if (last.Count == 0) { return; }
             var worst = last[0];
             if (worst.Verdict != seen) { (seen, seenSince) = (worst.Verdict, now); }
+            // 2.26.2: the manager calls it, also in a fight; at the start of a stay it is part of his report.
+            if (!PowerBook.Short(worst.Facts)) { warned = false; }
+            else if (!warned && EndsSoon(worst) && now - seenSince >= Settle && (said != null || HomeLoop.Stay == HomeMode.Busy) && Row(now) is HouseRow row &&
+                Household.ManagerSays(Talk.Alert, Topic.Damage, Household.Bulletin(new[] { row }), "cwpstationdark", (float)PanelEvery)) { Told(now); }
             if (HomeLoop.Mode != HomeMode.Docked || !Household.MayTalk) { return; }
             // Never "enough" while a part without power waits for its broken box, open relay or switch.
             if (now - seenSince >= Settle && said != seen && !(seen == PowerVerdict.Fine && last.Any(s => s.Others))) { Changed(worst, now); }
@@ -92,14 +100,22 @@ namespace CrewWorkPriorities
             // Batteries charging slowly while every device runs is for the list and the console, not for the radio.
             if (worst.Verdict == PowerVerdict.RechargeHeavy && DamageControl.StarvedNow == 0) { return; }
             aloud = !fine;
-            Say(Speech.Anyone(c => Speech.IsJob(c, "engineer") || Speech.IsJob(c, "mechanic"), HomeScope.Available), words, "cwpstationpower");
+            var speaker = Speech.ForStation(c => Speech.IsJob(c, "engineer") || Speech.IsJob(c, "mechanic"), HomeScope.Available);
+            if (!HomeScope.IsManager(speaker)) { Say(speaker, words, "cwpstationpower"); return; }
+            warned = EndsSoon(worst);
+            string text = Household.Bulletin(new[] { Row(now) ?? new HouseRow(words.Zh, HouseBy.Queued, HouseWeight.Power, words.Said, Plain(worst).Said) });
+            Speech.Say(speaker, Talk.Report, Topic.Damage, text, "cwpstationpower", (float)PanelEvery, crew: true);
         }
+
+        /// <summary>Short now, and what the batteries hold is nearly gone.</summary>
+        private static bool EndsSoon(PowerSystem s) => PowerBook.Short(s.Facts) && s.TightMinutes < SoonMinutes;
 
         /// <summary>The household's docking line said the power row: no second sentence for the same verdict.</summary>
         internal static void Told(double now)
         {
             said = seen;
             aloud = true;
+            warned = last.Count > 0 && EndsSoon(last[0]);
             foreach (var c in Character.CharacterList)
             {
                 if (IsPlayer(c)) { toldAt[c] = now; }
@@ -136,7 +152,11 @@ namespace CrewWorkPriorities
             var words = Full(worst, now);
             // Without power now it outranks everything of its kind; what isn't needed now is a note.
             float extra = PowerBook.Short(worst.Facts) || worst.Starving != null ? 4f : worst.Verdict == PowerVerdict.RechargeHeavy ? 0f : -8f;
-            return new HouseRow(words.Zh, worst.By, HouseWeight.Power + extra, words.Said);
+            // The manager puts the lights going out before an oxygen tank to be changed in good time (12-24: 8 minutes against 170).
+            if (EndsSoon(worst) && HomeScope.Manager != null) { extra = 8f; }
+            // The manager: enough for now and nobody at it is no news, only what a player can do about it.
+            string brief = !PowerBook.Short(worst.Facts) && worst.Fix.IsEmpty ? null : Worded.Join("，", ", ", new[] { Plain(worst), worst.Fix }).Said;
+            return new HouseRow(words.Zh, worst.By, HouseWeight.Power + extra, words.Said, brief, worst.Ask.Said);
         }
 
         /// <summary>The power row already says that the generators have no fuel.</summary>

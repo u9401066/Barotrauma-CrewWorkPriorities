@@ -96,4 +96,29 @@
   <cwpline.house.row.haul>[name] is taking [n] by the crate to the [to]</cwpline.house.row.haul>
   <cwpline.house.row.haulmachine>[n] waiting for the [to] to be free</cwpline.house.row.haulmachine>
   <cwpline.house.row.haulhands>[n] waiting for hands, for the [to]</cwpline.house.row.haulhands>
+  <cwpline.house.mgr.word>[news].</cwpline.house.mgr.word>
+  <cwpline.house.mgr.ask>This one needs you: [what]</cwpline.house.mgr.ask>
+  <cwpline.house.mgr.relay>The outpost manager asks me to pass this on: [text]</cwpline.house.mgr.relay>
+  <cwpline.house.mgr.fine>All is well at the station, nothing needs you.</cwpline.house.mgr.fine>
+  <cwpline.house.mgr.down>[name] is down in [room], somebody come quickly!</cwpline.house.mgr.down>
+  <cwpline.house.mgr.helped>[name] is down in [room], [helper] is on the way.</cwpline.house.mgr.helped>
+  <cwpline.house.brief.due>At the station [n] [machine] need fresh [item]</cwpline.house.brief.due>
+  <cwpline.house.brief.soon>somebody will see to it soon</cwpline.house.brief.soon>
+  <cwpline.house.brief.spares>The station is running low on spare [item]</cwpline.house.brief.spares>
+  <cwpline.house.brief.carry>the crew will bring some over from the ship</cwpline.house.brief.carry>
+  <cwpline.house.brief.stock>Home can't supply [what], buy them or bring them back</cwpline.house.brief.stock>
+  <cwpline.house.brief.water>Water is in [n] room(s) of the station</cwpline.house.brief.water>
+  <cwpline.house.brief.broken>[n] device(s) need repair, first of all [item] ([room])</cwpline.house.brief.broken>
+  <cwpline.house.brief.dirt>[n] room(s) are dirty</cwpline.house.brief.dirt>
+  <cwpline.house.brief.cleaning>[name] is cleaning</cwpline.house.brief.cleaning>
+  <cwpline.house.brief.nocleaner>something to clean with is missing</cwpline.house.brief.nocleaner>
+  <cwpline.house.brief.pile>[n] used-up things have piled up in the station to be taken apart</cwpline.house.brief.pile>
+  <cwpline.house.brief.empties>[n] empties are waiting to be recycled</cwpline.house.brief.empties>
+  <cwpline.house.brief.shelf>[n] empties are waiting for a refill and no shelf here refills them, add one or take them aboard</cwpline.house.brief.shelf>
+  <cwpline.house.brief.rods>put the spent fuel rods you don't keep into the deconstruct box and somebody will take them apart</cwpline.house.brief.rods>
+  <cwpline.house.brief.power.fine>The station has enough power again</cwpline.house.brief.power.fine>
+  <cwpline.house.brief.power.odd>The station still has enough power, but something needs a look</cwpline.house.brief.power.odd>
+  <cwpline.house.brief.power.low>The station is short of power</cwpline.house.brief.power.low>
+  <cwpline.house.brief.power.out>Parts of the station have no power</cwpline.house.brief.power.out>
+  <cwpline.house.brief.power.left>The station is short of power, the batteries last about [n] more minutes</cwpline.house.brief.power.left>
 </infotexts>

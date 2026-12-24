@@ -1051,11 +1051,15 @@ flowchart LR
     A --> L["Household.Register<br/>用電、氧氣、燃料、庫存、進水、<br/>設備、空罐、其他功能的行"]
     A --> F["Dispatch.PowerFeed<br/>缺電負載的回答"]
     L --> S["!狀態、cwp_home、<br/>停靠摘要、靠港說一句"]
+    L -->|"Bulletin"| M["哨站管理員回報<br/>（HomeScope.Manager）"]
 ```
 
 - **清單。** `Household`（`Logistics/HomeLoop`）每一行一個來源（`Register(name, order, Func<HouseRow?>)`），只有要顯示或要說時才問。
   每一行說哪裡不對、怎麼做、誰做：船員在做、排隊、要你決定。`HouseWeight` 照在家時的回應順序；最重的那一行就是靠港時說的那一句
   （清單開著時不再另外說 2.22.1 的「還缺」那句，它是清單裡的一行）。
+- **由哨站管理員說（2.26.2）。** 有居民在 DLC 的管理員工作站上班時（`HomeScope.Manager`），靠港的回報由他說：`Household.Bulletin` 把最多三行變成短句
+  （`HouseRow.Brief`、`Ask`），`ManagerSays` 決定用無線電、當面說或由船員轉告，`Speech.ForStation` 讓他說哨站的警報。沒有他就照舊
+  （[什麼時候、怎麼說](design/2.23-STATION.zh-TW.md#2262管理員是哨站的聲音)）。
 - **讀電網。** 停靠時每 5 秒，`StationPower.Read` 照原版的每一個電網，把電源能給的和設備用的加起來；電池充電分開算。電網之間是單向的連接
   （`StationPower.Links`）：開著的繼電器只從輸出端給電，最多 MaxPower；電池也只從輸出端給，長期只給得出它充進來的電（充電率 × 效率；
   存著的電能撐一陣子，會說幾分鐘）。所以接在艙口繼電器輸出端的船只會從哨站拿電，不會供電給哨站。

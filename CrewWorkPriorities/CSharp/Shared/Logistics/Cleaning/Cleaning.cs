@@ -305,14 +305,22 @@ namespace CrewWorkPriorities
         private static HouseRow? HouseRowNow()
         {
             if (!On || (due.Count == 0 && left.Count == 0)) { return null; }
-            if (due.Count == 0) { return new HouseRow($"髒的房間 {left.Count} 間（{Words(left[0])}）：bot 夠得到的都掃了，剩的夠不到或在油漆上，要的話請自己清", HouseBy.Player, HouseWeight.Dirt); }
+            if (due.Count == 0) { return new HouseRow($"髒的房間 {left.Count} 間（{Words(left[0])}）：bot 夠得到的都掃了，剩的夠不到或在油漆上，要的話請自己清", HouseBy.Player, HouseWeight.Dirt, ask: ""); }
             string text = $"髒的房間 {due.Count} 間，最髒 {Words(due[0])}";
             const float weight = HouseWeight.Dirt;
-            if (Working is string who) { return new HouseRow($"{text}：{who} 在打掃", HouseBy.Crew, weight); }
-            if (Lack.Length > 0) { return new HouseRow($"{text}：{Lack}", LackIsQueued ? HouseBy.Queued : HouseBy.Player, weight); }
+            // The manager's words (2.26.2): how many rooms and who is on it, or what is lacking.
+            string Plain(Worded then) => Worded.Join("，", ", ", new[] { Worded.Line("house.brief.dirt", "有 [n] 間房間髒了", ("n", $"{due.Count}")), then }).Said;
+            if (Working is string who) { return new HouseRow($"{text}：{who} 在打掃", HouseBy.Crew, weight, brief: Plain(Worded.Line("house.brief.cleaning", "[name] 在打掃", ("name", who)))); }
+            string soon = Plain(Household.Soon());
+            if (Lack.Length > 0)
+            {
+                if (LackIsQueued) { return new HouseRow($"{text}：{Lack}", HouseBy.Queued, weight, brief: soon); }
+                string lack = Lack.Split('（')[0];
+                return new HouseRow($"{text}：{Lack}", HouseBy.Player, weight, ask: Plain(new Worded(lack, Lines.Free(lack, "house.brief.nocleaner", "缺打掃用的東西"))));
+            }
             double now = GameClock.Now;
-            if (due.TrueForAll(r => now < r.SkipUntil)) { return new HouseRow($"{text}：剛試過沒成，{SkipFor / 60:0} 分鐘內再試，急的話請自己掃", HouseBy.Player, weight); }
-            return new HouseRow($"{text}：有空的人會去", HouseBy.Queued, weight);
+            if (due.TrueForAll(r => now < r.SkipUntil)) { return new HouseRow($"{text}：剛試過沒成，{SkipFor / 60:0} 分鐘內再試，急的話請自己掃", HouseBy.Player, weight, brief: soon, ask: ""); }
+            return new HouseRow($"{text}：有空的人會去", HouseBy.Queued, weight, brief: soon);
         }
 
         /// <summary>The round's closing line ("" when nobody cleaned).</summary>
