@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
         /// (recheck 3, r3b-1: only while someone is at work on it, Surgery.AtWork; an incision left alone keeps its Treat). 2.22.10.2
         /// C0 (SPEC K2.5): asked through Surgery.HandsOn, which K2 narrows to the hands at the patient (fetching tools doesn't count).
         /// 2.26.0: and while all their wounds are only being watched (<see cref="OnlyWatched"/>). 2.27.0: and while they are out in the
-        /// water with every bot inside (<see cref="BeyondReach"/>).
+        /// water (<see cref="BeyondReach"/>).
         /// </summary>
         internal static bool BoardOffer(Character p, out WorkOffer offer)
         {

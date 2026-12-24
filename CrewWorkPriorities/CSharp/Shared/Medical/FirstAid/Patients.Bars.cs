@@ -122,16 +122,11 @@ namespace CrewWorkPriorities
             ? p.Submarine == null && p.CurrentHull == null
             : p.CurrentHull is Hull hull && (hull.Submarine == sub || sub.IsEntityFoundOnThisSub(hull, includingConnectedSubs: true, allowDifferentTeam: false, allowDifferentType: true));
 
-        /// <summary>The patient is out in the water and none of the bots is: no work for first aid until somebody brings them in.</summary>
-        internal static bool BeyondReach(Character p)
-        {
-            if (p.CurrentHull != null) { return false; }
-            foreach (var bot in Roster.Bots)
-            {
-                if (bot != p && !bot.Removed && !bot.IsIncapacitated && CanReach(bot, p)) { return false; }
-            }
-            return true;
-        }
+        /// <summary>
+        /// The patient is out in the water: no work the board can give anybody until somebody brings them in. It sends bots aboard
+        /// only, and none of them gets there; a bot out there (the rescuer, an escort) sees to them without a task.
+        /// </summary>
+        internal static bool BeyondReach(Character p) => p.CurrentHull == null;
 
         /// <summary>
         /// The Treat back-off holds this pair now: FailMemory's TreatBackOff (§3.11) on its own sub-key (BackOffKey, 2.22.6

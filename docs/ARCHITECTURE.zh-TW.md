@@ -782,7 +782,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   延後治療、危機做藥都是 `BoardJobs`；舊的挑人是標了 R23 的舊路徑，只在 `rescueboard`（或工作板的 Job 種類）關掉時跑。醫療的暫停（急救不空轉的
   暫停、拿東西失敗、救治退讓）記在 `FailMemory`，用病人 Treat 鍵的子鍵 1–3，租約核心不會被它們擋住。
   2.27.0，一個人對一個病人只有一個答案：評估、被派的人的再看一眼、紀錄檔（`Incidents.Crew`）都問 `Patients.Verdict`；
-  `Patients.CanReach` 就是原版自己的「過得去嗎」，以前工作板沒問（病人在船外、bot 都在船內時，救治只列出來不派，`BeyondReach`：
+  `Patients.CanReach` 就是原版自己的「過得去嗎」，以前工作板沒問（病人在船外的水裡時，救治只列出來不派，`BeyondReach`：
   那是出艙救援的事）；不扣生命值的傷，優先度的底線也給被派的人（`FirstAidRules.Goes`）；到了那裡已經幫不上忙的人馬上放手。
   `MedicDuty.HasFreeMedicFor` 和「一個病人一個幫手」留著：沒有人接的病人靠它們擋住一窩蜂。
 - **出艙救援行動（`Medical/OutsideRescue`、`RescueRunMachine`、`<CareFixes outsideretry coverwait>`；2.22.6 預設關，試驗中；2.22.7 起預設開）**：等掩護（觀察 `coverwait`）→ 出艙 →
