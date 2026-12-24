@@ -174,7 +174,7 @@ counted there in one line, and `cwp_mods` lists every one with how it is covered
 | Neurotrauma | `neurotrauma` | 3744761298 | 2.1.0 | its injuries, blood types, organs and surgery (from its own program), its medicine pack, affliction aliases |
 | Enhanced Armaments | `enhancedarmaments` | 2764968387 | 1.46 | a medicine pack, the roles of its armour, weapons and ammunition, one weapon's tier |
 | HaloWeapons | `haloweapons` | 2613399046 | 1.2 | item roles; `hemostaticfoam` on oneself only |
-| Home & Harbor (DLC) | `homeandharbor` | 3714450 | – | the own station: the dwellers' machines and pests (always), the device catalog, vent nests and what modules cost (with the switch; read by reflection, a changed member is one red line and that part stays off) |
+| Home & Harbor (DLC) | `homeandharbor` | 3714450 | – | the own station: the dwellers' machines and pests, the device catalog, what modules cost and the station needs (always), vent nests and the dirt they come from (with the switch; read by reflection, a changed member is one red line and that part stays off) |
 | Deep Sea Warfare | `deepseawarfare` | 3147664299 | 1.1.41 | a medicine pack |
 | Artifacts and Ruins Enhanced | `artifactsandruins` | 3218219821 | 1.0.20 | a medicine pack |
 | EK Mods - Definitive Edition | `ekmods` | 3454053631 | 2.6.10 | a medicine pack |
@@ -186,7 +186,8 @@ counted there in one line, and `cwp_mods` lists every one with how it is covered
 | Enhanced Immersion | – | 2968896556 | 1.0.27 | recognised only |
 | Complete Global Darkness | – | 2874526487 | 1.0.6 | recognised only |
 
-**Off** means: its medicine pack isn't read, its items get no roles, no weapon tier. For **Neurotrauma** only the affliction aliases
+**Off** means: its medicine pack isn't read, its items get no roles, no weapon tier. Only what must never be used on a person (the pack's
+`<Avoid>` rows, such as a gunpowder that blows up in the patient's hands) is still left alone. For **Neurotrauma** only the affliction aliases
 go: what its own program does to people stays known (surgery, blood types, fractures, organs, consciousness), and so does its
 medicine. To stop CWP's medical work under Neurotrauma, use `<Medical enabled>`, `<Surgery enabled>`, `<BloodBank enabled>` and the
 profiles' `firstaid`.

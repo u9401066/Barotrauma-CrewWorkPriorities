@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
         /// <summary>The medicine packs medical.xml gives for these mods, in its order (Foundation/Compatibility/Facts/IntegrationData.cs).</summary>
         private static string Packs(string mod, List<ModRow> rows, List<SeenMod> mods) => Words(XDocument.Load(Path.Combine(mod, "medical.xml")).Root.Elements()
             .SelectMany(e => e.Name.LocalName == "Include" ? XDocument.Load(Path.Combine(mod, (string)e.Attribute("file"))).Root.Elements("Pack") : new[] { e }.Where(p => p.Name.LocalName == "Pack"))
-            .Select(p => (string)p.Attribute("mod")).Where(m => ModTable.PackOf(m, rows, mods) != null));
+            .Select(p => (string)p.Attribute("mod")).Select(m => ModTable.PackOf(m, rows, mods, out bool whole) == null ? null : whole ? m : m + "(avoid)").Where(m => m != null));
 
         /// <summary>The packages a game's config_player.xml enables, the core one first.</summary>
         private static IEnumerable<SeenMod> Installed(string config)

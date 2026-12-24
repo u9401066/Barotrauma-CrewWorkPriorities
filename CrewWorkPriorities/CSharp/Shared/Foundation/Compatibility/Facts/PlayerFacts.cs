@@ -20,6 +20,8 @@ namespace CrewWorkPriorities
         private static List<(Identifier Item, ItemRole Role)> roles = new List<(Identifier, ItemRole)>();
         /// <summary>The files as last read ("" for none), to notice a change at the next round.</summary>
         private static string seen = "";
+        /// <summary>&lt;Facts player&gt;, where CWP decides.</summary>
+        private static bool wanted;
 
         /// <summary>His weapon rules, and his medicine packs.</summary>
         internal static IReadOnlyList<XElement> Weapons => weapons;
@@ -48,17 +50,28 @@ namespace CrewWorkPriorities
             packs = new List<XElement>();
             roles = new List<(Identifier, ItemRole)>();
             seen = Files();
-            if (!on || !Config.IsAuthority) { return; }
+            wanted = on && Config.IsAuthority;
+            if (!wanted) { return; }
+            MakeFolder();
             try
             {
-                if (!Directory.Exists(Folder))
-                {
-                    if (!HostFiles.MayWrite) { return; }
-                    UserSettingsFile.WriteText(Path.Combine(Folder, "example.txt"), Example);
-                }
+                if (!Directory.Exists(Folder)) { return; }
                 foreach (string path in Directory.GetFiles(Folder, "*.xml").OrderBy(p => p, StringComparer.OrdinalIgnoreCase)) { ReadFile(path, warnings); }
             }
             catch (Exception e) { warnings.Add($"facts/ 讀不了：{e.Message}"); }
+        }
+
+        /// <summary>
+        /// The folder with its example, once. Asked at each round's start too: in single player the settings are read in the main menu,
+        /// where nothing may be written yet (<see cref="HostFiles.MayWrite"/>).
+        /// </summary>
+        internal static void MakeFolder()
+        {
+            try
+            {
+                if (wanted && !Directory.Exists(Folder) && HostFiles.MayWrite) { UserSettingsFile.WriteText(Path.Combine(Folder, "example.txt"), Example); }
+            }
+            catch (Exception e) { ModLog.Error("facts/", e); }
         }
 
         private static void ReadFile(string path, List<string> warnings)
@@ -81,7 +94,8 @@ namespace CrewWorkPriorities
                         break;
                     case "Pack":
                         if (string.IsNullOrWhiteSpace((string)e.Attribute("mod"))) { e.SetAttributeValue("mod", "Vanilla"); }
-                        packs.Add(e);
+                        if (Mods.PackOf(IntegrationData.ModOf(e), out _) == null) { warnings.Add($"{file}：<Pack mod=\"{IntegrationData.ModOf(e)}\"> 沒有啟用這個模組（名稱或工坊編號打錯？）"); }
+                        else { packs.Add(e); }
                         break;
                     case "Role":
                         var items = Config.SplitIds((string)e.Attribute("items")).ToList();

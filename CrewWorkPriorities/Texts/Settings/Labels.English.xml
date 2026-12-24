@@ -123,7 +123,7 @@
   <cwp.setting.integrations.deepseawarfare>Deep Sea Warfare support</cwp.setting.integrations.deepseawarfare>
   <cwp.setting.integrations.deepseawarfare.desc>Its medical kits, antidotes and strong painkillers are used for what they really help with, and its gunpowder never on a patient.</cwp.setting.integrations.deepseawarfare.desc>
   <cwp.setting.integrations.homeandharbor>Home &amp; Harbor support</cwp.setting.integrations.homeandharbor>
-  <cwp.setting.integrations.homeandharbor.desc>The crew looks after your own station: it burns out nests in the vents, knows which devices can be bought and what new modules cost. Off: none of that; the residents' machines are left alone either way.</cwp.setting.integrations.homeandharbor.desc>
+  <cwp.setting.integrations.homeandharbor.desc>The crew looks after your own station: it burns out nests in the vents and cleans the rooms they come from, knows what the station needs, which devices can be bought and what new modules cost. Off: the nests and the dirt are yours. The rest stays: what crosses the dock and who works there is set under Logistics and home port.</cwp.setting.integrations.homeandharbor.desc>
   <cwp.setting.integrations.artifactsandruins>Artifacts and Ruins Enhanced support</cwp.setting.integrations.artifactsandruins>
   <cwp.setting.integrations.artifactsandruins.desc>The medics know the cures for its artifact infections, and never inject its harmful serums.</cwp.setting.integrations.artifactsandruins.desc>
   <cwp.setting.integrations.barotraumatic>Barotraumatic support</cwp.setting.integrations.barotraumatic>

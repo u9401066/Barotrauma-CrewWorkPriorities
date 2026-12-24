@@ -99,8 +99,8 @@ namespace CrewWorkPriorities
         /// <summary>One of the comma-separated mods (table keys, names or Workshop ids) is enabled.</summary>
         internal static bool Enabled(string words) => ModTable.Enabled(words, rows, All);
 
-        /// <summary>The enabled mod a medicine pack belongs to; null: its pack isn't read.</summary>
-        internal static string PackOf(string words) => ModTable.PackOf(words, rows, All);
+        /// <summary>The enabled mod a medicine pack belongs to; null: its pack isn't read. Not <paramref name="whole"/>: the player switched it off.</summary>
+        internal static string PackOf(string words, out bool whole) => ModTable.PackOf(words, rows, All, out whole);
 
         /// <summary>The item prefabs a found mod defines (none when it isn't enabled).</summary>
         internal static IEnumerable<ItemPrefab> ItemsOf(ModRow row) =>

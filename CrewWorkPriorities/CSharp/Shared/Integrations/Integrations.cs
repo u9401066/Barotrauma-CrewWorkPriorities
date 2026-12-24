@@ -132,7 +132,7 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error($"整合 {row.Key}", e); }
             var parts = new List<string>();
             if (can > 0) { parts.Add($"能力 {can}"); }
-            if (row.Does("medicine") && (row.On || row.Keeps)) { parts.Add("醫療包"); }
+            if (row.Does("medicine")) { parts.Add(row.On || row.Keeps ? "醫療包" : "不能用在人身上的東西"); }
             parts.AddRange(FactWords(facts));
             if (fixes > 0) { parts.Add($"修正 {fixes}"); }
             if (open > 0) { parts.Add($"未修 {open}（見 cwp_compat）"); }
@@ -169,6 +169,7 @@ namespace CrewWorkPriorities
         /// <summary>The first round of a session: how the player's mods are covered, and what is known to go wrong with one of them.</summary>
         internal static void RoundStarted()
         {
+            PlayerFacts.MakeFolder();
             if (problemsSaid || !Config.IsAuthority) { return; }
             problemsSaid = true;
             Log.Key(LogArea.Safety, "[CWP 整合] " + Summary(), Color.LightBlue);

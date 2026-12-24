@@ -414,8 +414,8 @@ wrong ids in `medical.xml` (`cwp_medical`); items aboard that irradiate from ins
 ## Correcting one fact
 
 CWP reads what an item is good for from its definition, and sometimes the definition misleads it. Put the correction into a file of
-your own: `ModConfigs/CrewWorkPriorities/facts/`, any name ending in `.xml` (the folder, with an `example.txt`, is made when CWP
-first loads as the host). An update of CWP never touches it, and you can hand the file to others. Read by the host, or in single
+your own: `ModConfigs/CrewWorkPriorities/facts/`, any name ending in `.xml` (the folder, with an `example.txt`, is made when you
+first host or start a round). An update of CWP never touches it, and you can hand the file to others. Read by the host, or in single
 player, with the settings and at each round's start; `<Facts player="false">` leaves it out.
 
 ```xml

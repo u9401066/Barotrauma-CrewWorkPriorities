@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
         public string Dlc = "", Program = "";
         /// <summary>What CWP gets from the mod or does for it (a capability's name, "medicine", "roles"…). Empty: CWP only recognises it.</summary>
         public string[] Gives = Array.Empty<string>();
-        /// <summary>What the mod's own program brings, and its medicine pack, stay when the player switches the row off.</summary>
+        /// <summary>What the mod's own program brings, and its whole medicine pack, stay when the player switches the row off.</summary>
         public bool Keeps;
         /// <summary>The version CWP's data was read from ("" when none was noted).</summary>
         public string Tested = "";
@@ -107,21 +107,26 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The enabled mod a medicine pack belongs to (its mod="…" names it as above), as its package is named; null when none is
-        /// enabled, or the player switched the mod off and the pack isn't one that stays (<see cref="ModRow.Keeps"/>).
+        /// enabled. Not <paramref name="whole"/>: the player switched the mod off and the pack isn't one that stays
+        /// (<see cref="ModRow.Keeps"/>), so only what must never be used on a patient counts of it.
         /// </summary>
-        internal static string PackOf(string words, IReadOnlyList<ModRow> rows, IReadOnlyList<SeenMod> mods)
+        internal static string PackOf(string words, IReadOnlyList<ModRow> rows, IReadOnlyList<SeenMod> mods, out bool whole)
         {
+            string off = null;
+            whole = true;
             foreach (string word in Words(words))
             {
                 var row = Named(rows, word);
-                if (row?.Found != null)
+                if (row?.Found == null)
                 {
-                    if (row.On || row.Keeps) { return row.Found.Name; }
+                    if (mods.FirstOrDefault(m => m.Is(word)) is SeenMod mod) { return mod.Name; }
                     continue;
                 }
-                if (mods.FirstOrDefault(m => m.Is(word)) is SeenMod mod) { return mod.Name; }
+                if (row.On || row.Keeps) { return row.Found.Name; }
+                off ??= row.Found.Name;
             }
-            return null;
+            whole = off == null;
+            return off;
         }
 
         /// <summary>The problems a found mod has in the version that is enabled.</summary>

@@ -147,7 +147,7 @@ Neurotrauma 還會照它的程式找，所以換了名字的本機複本也行�
 | Neurotrauma | `neurotrauma` | 3744761298 | 2.1.0 | 它的傷病、血型、器官和手術（來自它自己的程式）、醫療包、病名別名 |
 | Enhanced Armaments | `enhancedarmaments` | 2764968387 | 1.46 | 醫療包；護甲、武器、彈藥的角色；一把武器的分級 |
 | HaloWeapons | `haloweapons` | 2613399046 | 1.2 | 物品角色；`hemostaticfoam` 只對自己用 |
-| Home & Harbor (DLC) | `homeandharbor` | 3714450 | – | 自己的哨站：居民的機器和害蟲（一直都認），裝置目錄、通風口蟲巢、蓋模組要什麼（跟著開關；用反射讀，成員改了就印一行紅字並關掉那一部分） |
+| Home & Harbor (DLC) | `homeandharbor` | 3714450 | – | 自己的哨站：居民的機器和害蟲、裝置目錄、蓋模組和哨站要什麼（一直都認），通風口蟲巢和會長巢的髒房間（跟著開關；用反射讀，成員改了就印一行紅字並關掉那一部分） |
 | Deep Sea Warfare | `deepseawarfare` | 3147664299 | 1.1.41 | 醫療包 |
 | Artifacts and Ruins Enhanced | `artifactsandruins` | 3218219821 | 1.0.20 | 醫療包 |
 | EK Mods - Definitive Edition | `ekmods` | 3454053631 | 2.6.10 | 醫療包 |
@@ -159,7 +159,8 @@ Neurotrauma 還會照它的程式找，所以換了名字的本機複本也行�
 | Enhanced Immersion | – | 2968896556 | 1.0.27 | 只認出 |
 | Complete Global Darkness | – | 2874526487 | 1.0.6 | 只認出 |
 
-**關掉**的意思：不讀它的醫療包、它的物品沒有角色、沒有武器分級。**Neurotrauma** 只少了病名別名：它的程式對人做的事照樣認得（手術、血型、骨折、
+**關掉**的意思：不讀它的醫療包、它的物品沒有角色、沒有武器分級；只有絕不能用在人身上的東西（醫療包的 `<Avoid>`，例如會當場爆炸的火藥）
+照樣不用。**Neurotrauma** 只少了病名別名：它的程式對人做的事照樣認得（手術、血型、骨折、
 器官、意識），醫療包也照讀。要在 Neurotrauma 下停掉 CWP 的醫療，用 `<Medical enabled>`、`<Surgery enabled>`、`<BloodBank enabled>` 和 profile 的
 `firstaid`。
 

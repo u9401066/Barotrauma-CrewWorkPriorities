@@ -820,7 +820,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **拾回地點（`Logistics/Salvage`，`<IncidentFixes salvagewrecks>`）**：`SalvageSites` 記下船員站進去過的沉船和遺跡，以及現在能不能拾回（核心已死、
   沒有守衛、30 秒沒敵人、本船靜止或對接；有遲滯的判斷，不是狀態機，D-7.14）。`WreckSalvage.Bundles/Sites` 每個工作發一趟；乾路線單件用 StockMove，
   其他用 `Haul.ForSalvage`（穿裝備、重型潛水衣用手抱、回家收好、氧氣低就回船）。`WreckSalvage.Aftercare` 把被叫回的人手上的東西放下並計數。
-- **母港事實**：`HomeFacts` 放 Home & Harbor 轉接（`Integrations/HomeAndHarbor`）宣告的機器類型和害蟲標籤（開關關掉時照留，目錄、蟲巢和需要的東西才不算）；母港程式只問它，不寫模組的名稱（R26＝0）。
+- **母港事實**：`HomeFacts` 放 Home & Harbor 轉接（`Integrations/HomeAndHarbor`）宣告的機器類型和害蟲標籤（開關關掉時照留，目錄和哨站的需要也是，只有蟲巢和髒污不算）；母港程式只問它，不寫模組的名稱（R26＝0）。
 
 ### 12-23 那一局之後的收納（2.26.0）
 

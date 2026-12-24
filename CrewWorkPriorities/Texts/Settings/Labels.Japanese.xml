@@ -123,7 +123,7 @@
   <cwp.setting.integrations.deepseawarfare>Deep Sea Warfare対応</cwp.setting.integrations.deepseawarfare>
   <cwp.setting.integrations.deepseawarfare.desc>このMODの医療キット、解毒剤、強い鎮痛剤を本当に効く相手に使い、火薬を患者に使うことはありません。</cwp.setting.integrations.deepseawarfare.desc>
   <cwp.setting.integrations.homeandharbor>Home &amp; Harbor対応</cwp.setting.integrations.homeandharbor>
-  <cwp.setting.integrations.homeandharbor.desc>乗組員が自分の前哨基地を世話します。通気口の巣を焼き払い、買える装置と新しいモジュールに必要な物を把握します。オフ：どれも行いません。住人の機械にはどちらの場合も触りません。</cwp.setting.integrations.homeandharbor.desc>
+  <cwp.setting.integrations.homeandharbor.desc>乗組員が自分の前哨基地を世話します。通気口の巣を焼き払い、巣ができやすい汚れた部屋を掃除し、基地に足りない物、買える装置、新しいモジュールに必要な物を把握します。オフ：巣と汚れはプレイヤーに任せます。他はそのままで、何を運び誰が基地で働くかは物流のタブで決めます。</cwp.setting.integrations.homeandharbor.desc>
   <cwp.setting.integrations.artifactsandruins>Artifacts and Ruins Enhanced対応</cwp.setting.integrations.artifactsandruins>
   <cwp.setting.integrations.artifactsandruins.desc>医師はこのMODの遺物感染の治療薬を知っていて、有害な血清を注射することはありません。</cwp.setting.integrations.artifactsandruins.desc>
   <cwp.setting.integrations.barotraumatic>Barotraumatic対応</cwp.setting.integrations.barotraumatic>

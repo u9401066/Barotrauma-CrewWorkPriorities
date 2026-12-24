@@ -118,12 +118,12 @@ namespace CrewWorkPriorities
 
         public static string Load()
         {
-            // 2.27.0 (M20): the mods first: the weapon rules, the medicine packs and the profiles' mod="…" ask which are there.
-            Mods.Take();
             string path = Path.Combine(ModDir, FileName);
             LastLoadOk = false;
             try
             {
+                // 2.27.0 (M20): the mods first: the weapon rules, the medicine packs and the profiles' mod="…" ask which are there.
+                Mods.Take();
                 if (!File.Exists(path)) { return $"[CWP] 找不到設定檔：{path}"; }
                 // 2.22.2 (C0, ADDENDUM §10): the host's settings.xml over the shipped file (K1; the C0 stub returns it unchanged).
                 var shipped = XDocument.Load(path).Root;

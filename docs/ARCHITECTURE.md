@@ -1045,7 +1045,7 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   the executor is a StockMove for a dry single item, else `Haul.ForSalvage` (suits up, carries a heavy suit in hands,
   stows at home, turns home on a low tank). `WreckSalvage.Aftercare` counts and puts down what a stopped carrier held.
 - **Home facts.** `HomeFacts` holds the Home & Harbor machine types and pest tag that its adapter declares
-  (`Integrations/HomeAndHarbor`; they stay when its switch is off, the catalog, nests and needs go); the home code asks it and names nothing of the mod (R26 = 0).
+  (`Integrations/HomeAndHarbor`; they stay when its switch is off, as the catalog and the station's needs do; only the nests and the dirt go); the home code asks it and names nothing of the mod (R26 = 0).
 
 ### Tidying after the round of 12-23 (2.26.0)
 

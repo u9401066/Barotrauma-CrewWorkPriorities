@@ -5,7 +5,7 @@
        program    模組自己的程式（.dll）名稱：程式在、編號和名字都對不上時，照這個檔找
        gives      CWP 從它得到什麼、替它做什麼：surgery、bloodtypes、fractures、organs、consciousness、station（能力）、
                   medicine（有醫療包）、roles、weapons。沒寫：只認出，也沒有開關
-       keeps      關掉時，它自己的程式帶來的和醫療包照留
+       keeps      關掉時，它自己的程式帶來的和整個醫療包照留（沒寫：醫療包只留 <Avoid>）
        tested     CWP 的資料照哪一版寫的；裝的比較新時，「你的模組」會說
        owns       它的東西的名字，核心程式不准寫（lint R26）
        <Problem line="台詞" upto="版本" />   知道會出的問題；upto 之後的版本不再說

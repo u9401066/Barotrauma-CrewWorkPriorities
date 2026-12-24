@@ -1977,7 +1977,7 @@ Used by: Integrations
 
 | Class | What it does | Registers |
 |---|---|---|
-| `HomeAndHarbor` (5 files) | Home & Harbor Expansion (DLC 3714450; 2.22.7 §3.10): declares the station's own machinery and pests to `HomeFacts` by name, so no Home & Harbor name is left in the home code. Without the DLC the facts are empty and every home query answers as if those types and tags didn't exist. With it, what is the dwellers' own is known whatever the switch says (nobody rifles their machines); what the crew does for the station beyond that goes with the switch. |  |
+| `HomeAndHarbor` (5 files) | Home & Harbor Expansion (DLC 3714450; 2.22.7 §3.10): declares the station's own machinery and pests to `HomeFacts` by name, so no Home & Harbor name is left in the home code. Without the DLC the facts are empty and every home query answers as if those types and tags didn't exist. With it, what things at the station are is known whatever the switch says: nobody rifles the dwellers' machines, and the balance of both sides (its own switches: \<Home>, \<HomeFixes balance>) doesn't carry off the crates, food and suits the station needs. The vents' nests and the dirt go with the switch. |  |
 
 Uses: Domain/Mods, Foundation/Compatibility/Facts, Foundation/Diagnostics, Integrations
 

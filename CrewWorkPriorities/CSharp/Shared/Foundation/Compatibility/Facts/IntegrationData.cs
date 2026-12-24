@@ -22,10 +22,23 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The &lt;Pack&gt; elements that count now, each with the name of the enabled mod it belongs to: the player's own first
         /// (<see cref="PlayerFacts"/>), then medical.xml's in document order, each &lt;Include file="…"/&gt; replaced by the packs of
-        /// that file (relative to the mod's folder). A missing or unreadable include is one warning; the rest is read.
+        /// that file (relative to the mod's folder). A missing or unreadable include is one warning; the rest is read. Of a mod the
+        /// player switched off, only the &lt;Avoid&gt; rows: its gunpowder is no medicine whatever a switch says.
         /// </summary>
-        public static IEnumerable<(XElement Pack, string Mod)> MedicalPacks(XElement root, List<string> warnings) =>
-            PlayerFacts.Packs.Concat(Shipped(root, warnings)).Select(p => (p, Mods.PackOf((string)p.Attribute("mod") ?? ""))).Where(p => p.Item2 != null);
+        public static IEnumerable<(XElement Pack, string Mod)> MedicalPacks(XElement root, List<string> warnings)
+        {
+            foreach (var pack in PlayerFacts.Packs)
+            {
+                if (Mods.PackOf(ModOf(pack), out _) is string mod) { yield return (pack, mod); }
+            }
+            foreach (var pack in Shipped(root, warnings))
+            {
+                if (Mods.PackOf(ModOf(pack), out bool whole) is string mod) { yield return (whole ? pack : new XElement(pack.Name, pack.Elements("Avoid")), mod); }
+            }
+        }
+
+        /// <summary>The mods a pack names.</summary>
+        internal static string ModOf(XElement pack) => (string)pack.Attribute("mod") ?? "";
 
         private static List<XElement> Shipped(XElement root, List<string> warnings)
         {

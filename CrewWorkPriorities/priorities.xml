@@ -3931,13 +3931,15 @@
   <MachineFixes orderask="true" />
 
   <!-- 你的模組（2.27.0）：CWP 為每個認得的模組做什麼，各有一個開關。設定視窗的「你的模組」分頁列出找到哪些、版本、做什麼、知道會出的問題。
-       auto（出廠值）：那個模組有啟用，CWP 替它做的就開；沒有啟用就什麼都不做，也不說話。off：不做。以前寫的 true 當 auto，false 當 off。
+       auto（出廠值）：那個模組有啟用，CWP 替它做的就開；沒有啟用就什麼都不做，也不說話。off：不做；只有它那些絕不能用在人身上的東西
+         （醫療包的 <Avoid>，例如會當場爆炸的火藥）照樣不用。以前寫的 true 當 auto，false 當 off。
        模組先照工坊編號找（改了名字也認得），再照名字；表在 Integrations/<模組>/integration.xml。不在表裡的模組照它的東西能做什麼來用，不用設定。
        neurotrauma：off 只關病名別名；它自己的程式帶來的手術、血型、骨折、器官、意識，和醫療包照留。
          要在 Neurotrauma 下關掉 CWP 的醫療，用 <Medical enabled>、<Surgery enabled>、<BloodBank enabled>，不是這個開關。
        enhancedarmaments：醫療包、護甲／武器／彈藥的角色、讀不出來的武器分級。
        haloweapons：UNSC 止血泡沫只用在自己身上（給別人用時，效果落在使用者身上），和物品角色。
-       homeandharbor：off 時不清通風口蟲巢、不讀裝置目錄、不算哨站要什麼；居民自己的機器照樣不碰。
+       homeandharbor：off 時不清通風口蟲巢，也不打掃會長巢的房間。哨站的東西是什麼、缺什麼照樣認得：居民自己的機器不碰，
+         兩邊平衡不會把哨站的食物、潛水裝和蓋模組的貨箱搬走。要整個不管哨站，用 <Home enabled>。
        deepseawarfare、artifactsandruins、ekmods、improvedhusks、barotraumatic、ntrecords、ntmissions、ntgenes：它的醫療包。
        cwp_mods 列出每個模組怎麼照顧；cwp_compat 列出修補、未修項，和哪些模組改了同一個原版方法。 -->
   <Integrations neurotrauma="auto" enhancedarmaments="auto" haloweapons="auto" homeandharbor="auto" deepseawarfare="auto" artifactsandruins="auto" ekmods="auto" improvedhusks="auto" barotraumatic="auto" ntrecords="auto" ntmissions="auto" ntgenes="auto" />

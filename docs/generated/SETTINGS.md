@@ -754,7 +754,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Integrations ekmods>` | Value | auto | auto, off | now / 立即 | EK Mods - Definitive Edition support | EK Mods - Definitive Edition 轉接 |  |
 | `<Integrations enhancedarmaments>` | Value | auto | auto, off | now / 立即 | Enhanced Armaments support | Enhanced Armaments 轉接 | enhancedarmaments：醫療包、護甲／武器／彈藥的角色、讀不出來的武器分級。 |
 | `<Integrations haloweapons>` | Value | auto | auto, off | now / 立即 | HaloWeapons support | HaloWeapons 轉接 | haloweapons：UNSC 止血泡沫只用在自己身上（給別人用時，效果落在使用者身上），和物品角色。 |
-| `<Integrations homeandharbor>` | Value | auto | auto, off | now / 立即 | Home &amp; Harbor support | Home &amp; Harbor 轉接 | homeandharbor：off 時不清通風口蟲巢、不讀裝置目錄、不算哨站要什麼 |
+| `<Integrations homeandharbor>` | Value | auto | auto, off | now / 立即 | Home &amp; Harbor support | Home &amp; Harbor 轉接 | homeandharbor：off 時不清通風口蟲巢，也不打掃會長巢的房間。 |
 | `<Integrations improvedhusks>` | Value | auto | auto, off | now / 立即 | Improved Husks support | Improved Husks 轉接 |  |
 | `<Integrations ntgenes>` | Value | auto | auto, off | now / 立即 | NTCS Gene Adaptation support | NTCS Gene Adaptation 轉接 | ntgenes：它的醫療包。 |
 | `<Integrations ntrecords>` | Value | auto | auto, off | now / 立即 | NT Medical Records support | NT Medical Records 轉接 |  |

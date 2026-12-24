@@ -7,23 +7,27 @@ namespace CrewWorkPriorities
     /// <summary>
     /// Home &amp; Harbor Expansion (DLC 3714450; 2.22.7 §3.10): declares the station's own machinery and pests to
     /// <see cref="HomeFacts"/> by name, so no Home &amp; Harbor name is left in the home code. Without the DLC the facts are empty and
-    /// every home query answers as if those types and tags didn't exist. With it, what is the dwellers' own is known whatever the
-    /// switch says (nobody rifles their machines); what the crew does for the station beyond that goes with the switch.
+    /// every home query answers as if those types and tags didn't exist. With it, what things at the station are is known whatever the
+    /// switch says: nobody rifles the dwellers' machines, and the balance of both sides (its own switches: &lt;Home&gt;, &lt;HomeFixes
+    /// balance&gt;) doesn't carry off the crates, food and suits the station needs. The vents' nests and the dirt go with the switch.
     /// </summary>
     internal sealed partial class HomeAndHarbor : CodeAdapter
     {
         public HomeAndHarbor(ModRow row) : base(row) { }
 
-        /// <summary>The resident machine and pen types, the pest tag and the desks (HomeAndHarbor.Facts.cs).</summary>
-        public override void DeclareCore() => DeclareBase();
+        /// <summary>The resident machine and pen types, the pest tag and the desks, the device catalog, and what the station needs from the sub.</summary>
+        public override void DeclareCore()
+        {
+            DeclareBase();
+            DeclareCatalog();
+            DeclareNeeds(); // 2.26.2: HomeAndHarbor.Needs.cs
+        }
 
-        /// <summary>The device catalog, the vents' nests and dirt, and what the station needs from the sub.</summary>
+        /// <summary>The vents' nests and the dirt they come from.</summary>
         public override void Declare(Facts facts)
         {
-            DeclareCatalog();
             DeclareInfestation(); // 2.23.0 K3: HomeAndHarbor.Infestation.cs
-            DeclareNeeds(); // 2.26.2: HomeAndHarbor.Needs.cs
-            facts.Home += 3;
+            facts.Home++;
         }
     }
 }

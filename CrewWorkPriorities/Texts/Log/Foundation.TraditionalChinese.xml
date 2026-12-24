@@ -54,6 +54,7 @@
   <!-- Foundation/Compatibility/Facts/PlayerFacts.cs -->
   <cwplog.08370958>[0] 讀不了：[1]（略過這個檔）</cwplog.08370958>
   <cwplog.e7f14a0f>[0]：不認得 &lt;[1]&gt;</cwplog.e7f14a0f>
+  <cwplog.fd5bbbb1>[0]：&lt;Pack mod="[1]"&gt; 沒有啟用這個模組（名稱或工坊編號打錯？）</cwplog.fd5bbbb1>
   <cwplog.fdbbb890>[0]：&lt;Role is="[1]"&gt; 不認得</cwplog.fdbbb890>
   <!-- Foundation/Configuration/Config.cs -->
   <cwplog.184a2441>設定檔是空的：[0]</cwplog.184a2441>

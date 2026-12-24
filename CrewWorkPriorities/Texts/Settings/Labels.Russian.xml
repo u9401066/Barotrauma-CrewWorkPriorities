@@ -123,7 +123,7 @@
   <cwp.setting.integrations.deepseawarfare>Поддержка Deep Sea Warfare</cwp.setting.integrations.deepseawarfare>
   <cwp.setting.integrations.deepseawarfare.desc>Его аптечки, антидоты и сильные обезболивающие идут туда, где они действительно помогают, а порох никогда не применяют на пациенте.</cwp.setting.integrations.deepseawarfare.desc>
   <cwp.setting.integrations.homeandharbor>Поддержка Home &amp; Harbor</cwp.setting.integrations.homeandharbor>
-  <cwp.setting.integrations.homeandharbor.desc>Экипаж заботится о вашей станции: выжигает гнезда в вентиляции, знает, какие устройства можно купить и что нужно для новых модулей. Выкл.: ничего из этого. Машины жителей не трогают в любом случае.</cwp.setting.integrations.homeandharbor.desc>
+  <cwp.setting.integrations.homeandharbor.desc>Экипаж заботится о вашей станции: выжигает гнезда в вентиляции, моет комнаты, где они заводятся, знает, чего не хватает станции, какие устройства можно купить и что нужно для новых модулей. Выкл.: гнезда и грязь остаются вам. Остальное без изменений: что переносить и кто работает на станции, задается на вкладке логистики.</cwp.setting.integrations.homeandharbor.desc>
   <cwp.setting.integrations.artifactsandruins>Поддержка Artifacts and Ruins Enhanced</cwp.setting.integrations.artifactsandruins>
   <cwp.setting.integrations.artifactsandruins.desc>Медики знают, чем лечить его заражения от артефактов, и никогда не вколют вредную сыворотку.</cwp.setting.integrations.artifactsandruins.desc>
   <cwp.setting.integrations.barotraumatic>Поддержка Barotraumatic</cwp.setting.integrations.barotraumatic>

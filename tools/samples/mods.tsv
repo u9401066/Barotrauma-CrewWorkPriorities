@@ -8,7 +8,7 @@ Neurotrauma's upload under a new title	Vanilla;;;1.0.0|Medicine, but hard;374476
 a local copy: the name, no id	Vanilla;;;1.0.0|neurotrauma cs;;;2.1.1		neurotrauma	Vanilla,neurotrauma	-
 a stranger with another id	Vanilla;;;1.0.0|Neuro;99;;1.0.0		-	Vanilla	-
 switched off: Neurotrauma's own part and its medicine stay	Vanilla;;;1.0.0|Neurotrauma CS;3744761298;;2.1.1	neurotrauma	neurotrauma(off)	Vanilla,neurotrauma	-
-switched off: a mod's medicine goes	Vanilla;;;1.0.0|Improved Husks;2085783214;;1.0.121|Barotraumatic;2518816103;;1.0.283	improvedhusks	barotraumatic,improvedhusks(off)	Vanilla,barotraumatic	-
+switched off: of a mod's medicine only what never to use on anybody stays	Vanilla;;;1.0.0|Improved Husks;2085783214;;1.0.121|Barotraumatic;2518816103;;1.0.283	improvedhusks	barotraumatic,improvedhusks(off)	Vanilla,improvedhusks(avoid),barotraumatic	-
 the DLC has no Workshop id	Vanilla;;;1.0.0|Home & Harbor Expansion;;3714450;1.29.6.0		homeandharbor	Vanilla	-
 the old name of an add-on	Vanilla;;;1.0.0|NT Gene Adaptation & NTCS;;;1.5.2		ntgenes	Vanilla,ntgenes	-
 a known problem, and the same mod repaired	Vanilla;;;1.0.0|Complete Global Darkness;2874526487;;1.0.6|NT Medical Records;3843082391;;1.4.2		globaldarkness,ntrecords	Vanilla,ntrecords	globaldarkness:mods.partial
