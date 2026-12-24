@@ -220,6 +220,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// The bot is on the leaks now, the walk there included: its own leak loop, or the board's sealing duty by whatever it runs
+        /// through. (Play 12-18: a duty is no loop, so a hand the board had just sent lost its room after 12 s on the way.)
+        /// </summary>
+        internal static bool Sealing(Character c) =>
+            (c.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective is AIObjectiveFixLeaks || (Dispatch.DutyOf(c) == Dispatch.Duty.Seal && Dispatch.OnDuty(c));
+
+        /// <summary>
         /// A welder that hasn't been on the leaks for <see cref="StaleSeconds"/> (suiting up, called to something else) lets
         /// someone else have its room, when someone else is there to take it.
         /// </summary>
@@ -230,7 +237,7 @@ namespace CrewWorkPriorities
             {
                 var c = pair.Key;
                 if (!watch.TryGetValue(c, out var w) || w.Room != pair.Value) { w = (pair.Value, now, double.NegativeInfinity); }
-                if ((c.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective is AIObjectiveFixLeaks) { w.LiveAt = now; }
+                if (Sealing(c)) { w.LiveAt = now; }
                 watch[c] = w;
                 var key = (c, pair.Value.Hull);
                 if (now - Math.Max(w.Since, w.LiveAt) < StaleSeconds || refused.ContainsKey(key)) { continue; }
