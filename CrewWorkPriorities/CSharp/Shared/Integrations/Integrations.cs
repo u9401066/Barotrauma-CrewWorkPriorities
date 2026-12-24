@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     /// The integrations (2.22.2 §24): one adapter per other mod, built from its integration.xml (a code adapter when one is
     /// registered for its key, else a data-only adapter), detected at the round start, its facts declared when it is enabled
     /// and its switch is on (2.22.10: a code adapter's core facts, what the mod's loaded code brings, at every load whatever
-    /// the switch), and one load line each ("[CWP 整合] …") whenever the set of lines changes.
+    /// the switch), and one detail line each ("[CWP 整合] …") whenever the set of lines changes.
     /// </summary>
     internal static class Integrations
     {
@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
             string text = string.Join("\n", lines);
             if (text == printed) { return; }
             printed = text;
-            foreach (var line in lines) { Log.Key(LogArea.Safety, line, Color.LightGreen); }
+            foreach (var line in lines) { Log.Detail(LogArea.Safety, line, Color.LightGreen); }
         }
 
         /// <summary>

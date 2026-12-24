@@ -71,7 +71,6 @@
   <cwplog.ca0b337c>[0]：[1]（机制：[2]）</cwplog.ca0b337c>
   <!-- Logistics/CombatGear/CombatGear.Restore.cs -->
   <cwplog.226a47a3>房间危险（[0]）</cwplog.226a47a3>
-  <cwplog.3bdf7a66>又开战</cwplog.3bdf7a66>
   <cwplog.3ec9b4e3>还有敌人</cwplog.3ec9b4e3>
   <cwplog.49f6cb04>穿着潜水服</cwplog.49f6cb04>
   <cwplog.4bf922b6>平时换装进行中</cwplog.4bf922b6>
@@ -271,31 +270,12 @@
   <cwplog.9eebe5ac>[0] 在哨站受伤：留船值班的 [1] 可以过去救（绳长放到 [2] 秒）</cwplog.9eebe5ac>
   <!-- Logistics/HomeLoop/SubWatch.Spec.cs -->
   <cwplog.32e3cb98>[0] 留船值班（[1]）</cwplog.32e3cb98>
-  <!-- Logistics/Outfit/AIObjectiveChangeClothes.cs -->
-  <cwplog.5ec792ca>已经不在了</cwplog.5ec792ca>
-  <cwplog.6b9b485f>没碰到 [0]</cwplog.6b9b485f>
-  <cwplog.ad051b67>柜子不在了</cwplog.ad051b67>
-  <cwplog.f94f45d2>身上已经没穿</cwplog.f94f45d2>
   <!-- Logistics/Outfit/Outfit.Durability.cs -->
   <cwplog.6687f600>[0] 耐久 [1]%（≤ [2]% 才不挑；不会自动修，要手动修）</cwplog.6687f600>
-  <!-- Logistics/Outfit/Outfit.Exchange.cs -->
-  <cwplog.06652667>[0] 正在换装</cwplog.06652667>
-  <cwplog.145036be>换到一半放不回去，都还原了</cwplog.145036be>
-  <cwplog.1baf0e56>身上穿的已经不一样了</cwplog.1baf0e56>
-  <cwplog.3ae3e89f>[0] 不能换</cwplog.3ae3e89f>
-  <cwplog.55abbe6d>[0] 到码头另一边去了</cwplog.55abbe6d>
-  <cwplog.d561b04a>有人穿着潜水服</cwplog.d561b04a>
-  <cwplog.ff461f20>两边口袋里的东西放不下</cwplog.ff461f20>
   <!-- Logistics/Outfit/Outfit.Log.cs -->
   <cwplog.b919dade>[0] 的 [1] ↔ [2] 的 [3]（[4]；[5] 评分 [6]→[7]，[8] 评分 [9]→[10]）</cwplog.b919dade>
-  <cwplog.cc2ecfcf>[0] 没换成 [1]（[2]）→ 10 分钟内不再试这件</cwplog.cc2ecfcf>
   <!-- Logistics/Outfit/Outfit.Swap.cs -->
   <cwplog.195799cd>别处</cwplog.195799cd>
-  <cwplog.4c5020e3>没有柜子</cwplog.4c5020e3>
-  <cwplog.6c95a168>口袋里的东西放不下</cwplog.6c95a168>
-  <cwplog.71205b85>潜水服不脱</cwplog.71205b85>
-  <cwplog.7f1676aa>柜子放不下</cwplog.7f1676aa>
-  <cwplog.c7ffec2b>格子是空的</cwplog.c7ffec2b>
   <!-- Logistics/Outfit/Outfit.cs -->
   <cwplog.71332775>包包</cwplog.71332775>
   <cwplog.e2f34b94>自动换装</cwplog.e2f34b94>
@@ -338,19 +318,11 @@
   <!-- Logistics/Refuel/Refuel.Arrival.cs -->
   <cwplog.52360bd0>抵达自家哨站 [0]：[1][2][3]</cwplog.52360bd0>
   <!-- Logistics/Refuel/Refuel.Board.cs -->
-  <cwplog.0c408c43>[0]多的，转给[1]</cwplog.0c408c43>
-  <cwplog.3d2fc803>｜离家前补满（低于 [0]%）</cwplog.3d2fc803>
   <cwplog.5651f935>工作板：[0]</cwplog.5651f935>
-  <cwplog.755ddc51>[0]的</cwplog.755ddc51>
-  <cwplog.7674673e>[0]的，维生借用</cwplog.7674673e>
-  <cwplog.76774c18>[0] → [1] 去换上 [2]（[3]%，[4]）｜工作板[5]</cwplog.76774c18>
-  <cwplog.8acc59f1>｜维生，优先</cwplog.8acc59f1>
   <cwplog.9e3acced>，离家前想补到 [0]% 以上</cwplog.9e3acced>
   <cwplog.b9f90eef>[0]都没有能换的（[1]）</cwplog.b9f90eef>
   <cwplog.c01e9357>（维生，稍后再试）</cwplog.c01e9357>
   <cwplog.ff8f6bc8>（稍后再试）</cwplog.ff8f6bc8>
-  <!-- Logistics/Refuel/Refuel.Hands.cs -->
-  <cwplog.6c5778ad>[0] [1] → 居民 [2] 去换上 [3]（[4]%，哨站的）[5]</cwplog.6c5778ad>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwplog.18e5b0f5>一直在做更急的事，换人</cwplog.18e5b0f5>
   <cwplog.22dc7bf6>[0]一般的换燃料先等：[1]</cwplog.22dc7bf6>
@@ -359,7 +331,6 @@
   <cwplog.857af303>没有人有空去换</cwplog.857af303>
   <cwplog.89c37202>做了 [0] 秒还没换好</cwplog.89c37202>
   <cwplog.c05f6179>船已经离开，过不去</cwplog.c05f6179>
-  <cwplog.e1ca1788>[0] → [1] 去换上 [2]（[3]%，[4]）[5]</cwplog.e1ca1788>
   <!-- Logistics/Refuel/Refuel.Leaving.cs -->
   <cwplog.9e6859d9>要开船了：哨站 [0] 的维生机器[1]（离家标准：供氧 [2]%、燃料 [3]%）[4]</cwplog.9e6859d9>
   <cwplog.b647f4fe>都在离家标准以上</cwplog.b647f4fe>
@@ -543,20 +514,6 @@
   <cwplog.ed199067>[0] 去拿 [1] 没拿到：原版不让拿（[2]），物资规则却判定可以拿</cwplog.ed199067>
   <!-- Logistics/Supply/SupplySource.cs -->
   <cwplog.527ef4bd>[0] 要去拿 [1]，但它[2]：呼叫端没先问物资规则</cwplog.527ef4bd>
-  <!-- Logistics/Upkeep/Upkeep.Round.cs -->
-  <cwplog.1a77250e>待修 [0]（[1]）</cwplog.1a77250e>
-  <cwplog.432a17f6>｜还有 [0] 间没看</cwplog.432a17f6>
-  <cwplog.596e239a>没有发现</cwplog.596e239a>
-  <cwplog.63a91188>｜没去成：[0][1]</cwplog.63a91188>
-  <cwplog.6878e8f4>机器要补 [0]（[1]）</cwplog.6878e8f4>
-  <cwplog.6ecd7ed4>[0]（走不到）</cwplog.6ecd7ed4>
-  <cwplog.6ffa2083>哨站的房间（离开哨站了）</cwplog.6ffa2083>
-  <cwplog.73adbd20>保养巡检第 [0] 轮[1]：[2] 看了 [3] 间（船上 [4][5]）｜[6][7][8]</cwplog.73adbd20>
-  <cwplog.b4f1db05>、哨站 [0]</cwplog.b4f1db05>
-  <cwplog.cab46756>空罐 [0]</cwplog.cab46756>
-  <cwplog.e1010e39>哨站的房间（要开船了）</cwplog.e1010e39>
-  <cwplog.fd5a08b0>磨损可整修 [0]</cwplog.fd5a08b0>
-  <cwplog.ff92dbc5>发现：[0]</cwplog.ff92dbc5>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwplog.e1e885a4>家里的保养</cwplog.e1e885a4>
 </infotexts>

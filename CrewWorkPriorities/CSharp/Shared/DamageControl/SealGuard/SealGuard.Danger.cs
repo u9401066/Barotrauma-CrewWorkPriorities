@@ -147,14 +147,14 @@ namespace CrewWorkPriorities
                 _ => $"只影響浮力，先不補{(cover.Length > 0 ? $"（{cover}）" : "")}"
             };
             if (pressed) { what = $"{(room.Overdue ? $"已經等了 {Settings.MaxWait:0} 秒" : $"{DamageControl.Seconds(room.Clock)}內會失去")}，但沒有帶武器的人能去補 → 沒帶武器的還是不派，用無線電求援｜{what}"; }
-            Log.Line($"[CWP 損管] {head}：{where} {enemies} → {what}", room.Access == Access.LastResort ? Color.Red : Color.Orange);
+            Log.Line($"[CWP 損管] {head}：{where} {enemies} → {what}", room.Access == Access.LastResort ? Color.Red : Color.LightBlue);
             foreach (var w in waiting.Take(Math.Max(room.Cap, 2)))
             {
                 if (barredSaid.TryGetValue((w, room.Hull), out double said) && now - said < 20.0) { continue; }
                 if (barredSaid.Count > 256) { barredSaid.Clear(); }
                 barredSaid[(w, room.Hull)] = now;
                 turnedAway++;
-                Log.Line($"[CWP 損管] {w.Name} 不派去 {name}：{where} {enemies}（{(armed.Contains(w) ? "有武器，但這間現在不派更多人" : "沒帶武器")}）→ {what}", Color.Orange);
+                Log.Detail(LogArea.Damage, $"[CWP 損管] {w.Name} 不派去 {name}：{where} {enemies}（{(armed.Contains(w) ? "有武器，但這間現在不派更多人" : "沒帶武器")}）→ {what}", Color.LightBlue);
             }
         }
 

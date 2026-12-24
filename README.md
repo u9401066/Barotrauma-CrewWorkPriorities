@@ -145,11 +145,12 @@ The [architecture notes](docs/ARCHITECTURE.md) have the detail behind each box.
   folder first**. Your own settings live in `ModConfigs/CrewWorkPriorities/settings.xml` and survive the update. If old
   source files stay behind, the mod won't load.
 
-**Did it work?** When the game starts, the console shows `[CWP] settings loaded: …` with the number of sections read and the
-warnings. Once the first round starts, `[CWP 相容]` lists any other mods that change the same methods. If both lines are
-missing, LuaCs isn't enabled or may not run C#. If it says `Compilation failed`, the game and LuaCs versions probably
-don't match. On a server or in single player, `[CWP] compiled ahead: … methods, … s` appears a few seconds after you enter the
-lobby or the game: CWP got itself ready in the background, so that the first round doesn't have to (`<RuntimeFixes warmup>`).
+**Did it work?** When you enter a lobby or a game, the console shows one line, `[CWP] … loaded: …`, with the version, the settings
+sections read, how many settings you changed and how many patches were bound. Once the first round starts, a `[CWP 相容]` line says
+how many mods it adapts to and how many methods it shares with other mods (`cwp_compat` lists them). If both lines are missing,
+LuaCs isn't enabled or may not run C#. If it says `Compilation failed`, the game and LuaCs versions probably don't match. On a
+server or in single player CWP then gets itself ready in the background, so that the first round doesn't have to
+(`<RuntimeFixes warmup>`; the log file says when it is done).
 
 | Way to play | What CWP does there (2.26.0) |
 | --- | --- |

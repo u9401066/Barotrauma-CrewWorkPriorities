@@ -80,10 +80,10 @@ flowchart LR
 flowchart TD
     U["遊戲、LuaCs 或某個模組更新了"] --> L{"CWP 有載入嗎？"}
     L -->|"Package Error: Crew Work Priorities:<br/>Compilation failed"| X["停：CWP 整個都沒跑。<br/>玩家：回報，等 CWP 更新。<br/>維護者：publicize.ps1、手動跑 check-all.ps1，<br/>修正那個呼叫（Compat）"]
-    L -->|"有"| B["載入時：[CWP 相容] 綁定 N/N"]
+    L -->|"有"| B["載入時一行：[CWP] … 已載入：…｜綁定 N/N"]
     B -->|"綠色"| R
     B -->|"紅色：[CWP 相容] 紅：…（找不到）→ 停用：…<br/>或 [CWP] 找不到 X.Y"| P["只停用那一部分；<br/>記下那一行寫的名字"]
-    P --> R["第一回合開始：[CWP 相容] 改到同一方法的其他模組、<br/>[CWP 相容] Neurotrauma 版本行、每個轉接一行 [CWP 整合]"]
+    P --> R["第一回合開始：[CWP 相容] 轉接 N 個模組、共用 N 個原版方法，<br/>[CWP 相容] Neurotrauma 版本行；清單在紀錄檔"]
     R --> C["cwp_compat：各轉接、修了什麼和「未修」、<br/>被別的模組跳過原版的方法"]
     C --> D{"bot 在某個模組旁邊行為不對？"}
     D -->|"沒有"| OK["照常玩"]

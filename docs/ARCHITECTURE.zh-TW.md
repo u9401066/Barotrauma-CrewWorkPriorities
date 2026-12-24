@@ -423,7 +423,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   I2（`Outcomes.Progress.cs`）：沒有一條執行超過狀態的逾時 2 秒以上。I5（`Outcomes.PlayerFirst.cs`）：玩家正在用、或 10 秒內用過的裝置，
   沒先說就不寫。
 - **綁定**（`Foundation/Compatibility/Bindings.cs`）：每個補丁目標、`FindPath` 的反射查找、Neurotrauma 的探測，都記成綁上或找不到，
-  附上模組和因此停用了什麼；載入時一行 `[CWP 相容] 綁定 N/M`，每個失敗一行紅字。Lua 部分在回合開始問 `cwp.alive` 這個掛勾，
+  附上模組和因此停用了什麼；載入時一行（2.27.0：`[CWP] … 已載入：…｜綁定 N/M`），每個失敗一行紅字。Lua 部分在回合開始問 `cwp.alive` 這個掛勾，
   C# 部分沒載入時印一行紅字。
 - **優先度帶**（`Foundation/Priorities/Bands.cs`）：執行器在 59 和 60 之間的優先度集中在一張表（從 IL 取出，數值不變）；
   `inspect` 的 CWP100 規則在其他地方看到 59.x 的常值就失敗，`inspect bands` 從編譯結果印出這張表。
@@ -487,7 +487,8 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   `TurretFirst`、`PostBattle`、`WreckSalvage` 和戰後醫療都看它的狀態。登艦和拖出是在 `BoardKinds.Connect` 定義一次的工作種類；
   出擊走護送，因危險或敵船重新開火而結束時，bot 回船（`Escort.EndBoardSortie`）。什麼是敵船由 `Sides.PlaceOf` 決定（重生穿梭艇不算）。
 - **紀錄分級**（`Foundation/Diagnostics/Log*`）：每個區域分問題、重點、細節；`cwp_log` 和 `<Logging detail>` 打開細節；每一行都寫進
-  `ModConfigs` 的紀錄檔。
+  `ModConfigs` 的紀錄檔。一切正常時，載入和第一回合各只印一行重點（`App/Reports/LoadLines.cs`，2.27.0）；`Log.News` 給每回合都一樣的行：
+  重點只說一次，之後算細節。
 - **設定**（`Foundation/Configuration/Schema.cs`、`UserSettings.cs`）：每一段一份結構描述；`ModConfigs/CrewWorkPriorities/settings.xml`
   蓋過模組附的 `priorities.xml`；`cwp_config`。
 - **模組安全**（`Foundation/Safety`）：模組清單差異、存檔裡不認得的物品和存檔備份、拆解和合併的物品帳。

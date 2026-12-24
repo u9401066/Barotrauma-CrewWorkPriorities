@@ -31,19 +31,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The bot goes for this intruder: the first one per intruder is a key line, the others detail. B11 (2.26.0): "rescue" is only said of
+        /// The bot goes for this intruder: a detail line, the crew hears it. B11 (2.26.0): "rescue" is only said of
         /// somebody who needs one; on 12-23 the radio called for the rescue of a guest who was standing there unhurt, and nine
         /// alarm lines named one crawler.
         /// </summary>
         private static void Note(Character bot, Character enemy, Character patient)
         {
-            bool first = !noted.Any(n => n.Item2 == enemy), rescue = Defenceless(patient);
+            bool rescue = Defenceless(patient);
             noted.Add((bot, enemy));
             string room = RoomOf(enemy)?.DisplayName?.Value ?? "?";
             string line = rescue ? $"[CWP 救援戰] {bot.Name}：{enemy.DisplayName} 在 {patient.Name} 身邊（{room}）→ 先清除入侵者，再讓人進去救"
                 : $"[CWP 救援戰] {bot.Name}：{enemy.DisplayName} 進了{room}，{patient.Name} 在裡面 → 先清除入侵者";
-            if (first) { Log.Key(LogArea.Combat, line, Color.LightBlue); }
-            else { Log.Detail(LogArea.Combat, line); }
+            Log.Detail(LogArea.Combat, line, Color.LightBlue);
             string id = $"cwprescuefight{enemy.ID}";
             if (rescue) { Speech.Say(bot, Talk.Alert, Topic.Rescue, $"{enemy.DisplayName}在{patient.DisplayName}旁邊（{room}），先把它清掉再進去救人！", id, 60f, crew: true); }
             else

@@ -255,7 +255,7 @@ namespace CrewWorkPriorities
                     GameClock.Now - job.LastCurrent <= (objective.Critical ? CriticalPreempt : PreemptLimit)));
             }
             machine.Note = null;
-            Log(machine.Place, $"{Label(machine.Item)} {text}", critical ? Color.Orange : Color.LightBlue);
+            Log(machine.Place, $"{Label(machine.Item)} {text}", Color.LightBlue);
             string what = machine.Oxygen ? "氧氣瓶" : spare.Name;
             Speech.Say(bot, critical ? Talk.Alert : Talk.Chatter, Topic.Damage,
                 topUp ? $"{PlaceWord(machine.Place)}的{machine.Item.Name}我先換滿，離開後才撐得到下次回來。" : $"{PlaceWord(machine.Place)}的{machine.Item.Name}快沒了，我去換{what}。",

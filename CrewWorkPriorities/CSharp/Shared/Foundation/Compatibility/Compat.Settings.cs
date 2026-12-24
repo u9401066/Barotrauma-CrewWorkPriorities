@@ -110,7 +110,7 @@ namespace CrewWorkPriorities
             if (!syncSaid)
             {
                 syncSaid = true;
-                Log.Key(LogArea.Safety, "[CWP 相容] 設定同步：已綁定 cwp.cfg.get/set（LuaCs Networking）", Color.LightGreen);
+                Log.Detail(LogArea.Safety, "[CWP 相容] 設定同步：已綁定 cwp.cfg.get/set（LuaCs Networking）", Color.LightGreen);
             }
         }
 

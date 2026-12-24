@@ -79,6 +79,9 @@ namespace CrewWorkPriorities
             return $"[CWP 相容] 原版被跳過：{string.Join("｜", parts)}{(clean.Length > 0 ? $"｜沒被跳過：{clean}" : "")}｜{own}";
         }
 
+        /// <summary>The methods another mod skipped this round, without the counts ("": none; <see cref="Log.News"/> compares it).</summary>
+        internal static string Skipped => string.Join("、", seen.Where(p => p.Value.Skipped > 0).Select(p => p.Key).OrderBy(k => k, StringComparer.Ordinal));
+
         /// <summary>The policy in words for the line.</summary>
         private static string PolicyWord(SkipPolicy p) => p switch
         {

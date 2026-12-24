@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
             // 2.22.2 (K1): console, speech, removed items, missing medicine (each "" with its switch off).
             foreach (var (what, make) in OpsRoundLines) { lines.Add(Part(what, () => StripTag(make()))); }
             foreach (var line in lines.Where(l => !string.IsNullOrEmpty(l))) { Print($"[CWP 回合] {line}"); }
-            if (Part("相容", Compat.SkipLine) is { Length: > 0 } skips) { Print(skips); }
+            if (Part("相容", Compat.SkipLine) is { Length: > 0 } skips) { Log.News(LogArea.Safety, "skips", skips, Color.LightGreen, Compat.Skipped); }
             // 2.26.0: the last table; into the log file, so a round cut off later still has it (under a millisecond, also in a hurry).
             Perf.SayTable();
             Print(Part("RESULT", ResultLine));

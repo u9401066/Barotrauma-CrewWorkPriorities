@@ -326,8 +326,8 @@ namespace CrewWorkPriorities
             if (reason != null)
             {
                 string line = $"[CWP 射界] 第二砲手 {mate.Name} 從 {gun?.Name ?? "砲塔"} 下來（{reason}）";
-                // 8C-8: a seat lost, or not granted, is a problem; a contact gone or other work is an ordinary end.
-                if (Fixes.CombatGunnerGrace.On && SeatLost(reason)) { CrewWorkPriorities.Log.Problem(LogArea.Combat, line, Color.Orange); }
+                // 8C-8: a seat lost, or not granted, has its own colour; a contact gone or other work is an ordinary end.
+                if (Fixes.CombatGunnerGrace.On && SeatLost(reason)) { Log(line, Color.LightBlue); }
                 else { Log(line, Color.LightGreen); }
             }
             mateEndAt = GameClock.Now;

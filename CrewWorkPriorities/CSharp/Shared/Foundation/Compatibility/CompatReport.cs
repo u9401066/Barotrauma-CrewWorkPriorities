@@ -46,12 +46,16 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void NoteCompiling() => patchedThen = new HashSet<MethodBase>(Harmony.GetAllPatchedMethods());
 
-        internal static void RoundStarted()
+        /// <summary>How many of CWP's vanilla methods another mod patches too, as the last <see cref="Build"/> found.</summary>
+        internal static int Shared { get; private set; }
+
+        /// <summary>The first round's report, into the log file (2.27.0; the console gets one line, App/Reports/LoadLines); false: it was made before, or failed.</summary>
+        internal static bool RoundStarted()
         {
-            if (reported) { return; }
+            if (reported) { return false; }
             reported = true;
-            try { Log.Line(Build(), Color.LightBlue); }
-            catch (Exception e) { Log.Problem(LogArea.Safety, $"[CWP 相容] 檢查失敗：{e.Message}", Color.Orange); }
+            try { Log.Detail(LogArea.Safety, Build(), Color.LightBlue); return true; }
+            catch (Exception e) { Log.Problem(LogArea.Safety, $"[CWP 相容] 檢查失敗：{e.Message}", Color.Orange); return false; }
         }
 
         private sealed class Other
@@ -64,6 +68,7 @@ namespace CrewWorkPriorities
         {
             var live = Live();
             var lua = ScanLua(out int luaFiles, out int luaPackages, out var framework);
+            Shared = 0;
             var sb = new StringBuilder();
             var cwpTypes = new HashSet<Type>(live.Select(t => t.Method.DeclaringType).Where(t => t != null));
             int shared = 0;
@@ -87,6 +92,7 @@ namespace CrewWorkPriorities
                 bool skips = others.Any(o => o.Kind == "prefix") || luaMods.Count > 0;
                 sameLines.Add($"  {key}（CWP：{module}）← {string.Join("、", who)}{(skips ? "｜前置補丁可能讓原版或 CWP 的修改不執行" : "")}");
             }
+            Shared = shared;
             // Other methods of the classes CWP works on (bot AI): not the same method, but they can still interact.
             var nearLines = new List<string>();
             int otherMethods = 0;

@@ -519,7 +519,7 @@ Chinese). Of the 70 cells 61 only stated a sentence, so 2.27.0 keeps what ran: e
   10 s without a line first.
 - **Bindings** (`Foundation/Compatibility/Bindings.cs`): every patch target, the `FindPath` reflection lookup and the
   Neurotrauma probe are recorded as bound or missing, with the module and what is switched off; one line
-  `[CWP 相容] 綁定 N/M` at load and one red line per failure. The Lua part asks the hook `cwp.alive` at round start and
+  at load (2.27.0: `[CWP] … 已載入：…｜綁定 N/M`) and one red line per failure. The Lua part asks the hook `cwp.alive` at round start and
   prints a red line when the C# part didn't load.
 - **Bands** (`Foundation/Priorities/Bands.cs`): the executor's priorities between 59 and 60 are named in one table
   (taken from the IL, values unchanged); `inspect` rule CWP100 fails a 59.x literal anywhere else, and `inspect bands`
@@ -611,7 +611,8 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   once in `BoardKinds.Connect`; their sorties run on the escort, and a release for danger or renewed fire brings the bot
   home (`Escort.EndBoardSortie`). `Sides.PlaceOf` decides what is an enemy vessel (not the respawn shuttle).
 - **Logging tiers** (`Foundation/Diagnostics/Log*`): Problem, Key, Detail per area; `cwp_log` and `<Logging detail>`
-  open areas; every line goes to the log file in `ModConfigs`.
+  open areas; every line goes to the log file in `ModConfigs`. The load and the first round print one key line each when all is
+  well (`App/Reports/LoadLines.cs`, 2.27.0); `Log.News` is for what is the same every round: a key line once, then detail.
 - **Settings** (`Foundation/Configuration/Schema.cs`, `UserSettings.cs`): one schema for every section;
   `ModConfigs/CrewWorkPriorities/settings.xml` overrides the shipped `priorities.xml`; `cwp_config`.
 - **Mod safety** (`Foundation/Safety`): the mod-list diff, unknown items and the save backup, the item ledger of

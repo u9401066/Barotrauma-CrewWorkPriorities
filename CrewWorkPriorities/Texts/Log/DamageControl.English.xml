@@ -309,11 +309,9 @@
   <cwplog.fc284ce9>the wall with the leak</cwplog.fc284ce9>
   <!-- DamageControl/SealGuard/SealGuard.Danger.cs -->
   <cwplog.07661a07>only affects buoyancy, left for now[0]</cwplog.07661a07>
-  <cwplog.182d2384>is armed, but no more people go into that room now</cwplog.182d2384>
   <cwplog.1b957ec7>waited [0] s already</cwplog.1b957ec7>
   <cwplog.1e320075>no turret can hit it: [0]</cwplog.1e320075>
   <cwplog.2a057842>the sub is lost within [0] and nobody armed can go for [1] s → too late to wait, [2] sent anyway</cwplog.2a057842>
-  <cwplog.2b5e807f>[0] isn't sent to [1]: [2] [3] ([4]) → [5]</cwplog.2b5e807f>
   <cwplog.302a5420>nobody armed can go and clear it, waiting for weapons, for it to leave, or for a player</cwplog.302a5420>
   <cwplog.35f358b7>inside:</cwplog.35f358b7>
   <cwplog.4965a991>[0], but nobody armed can go and patch it → the unarmed still don't go, asking for help on the radio | [1]</cwplog.4965a991>

@@ -52,9 +52,6 @@
   <!-- Medical/Clinic/OutpostClinic.Advice.cs -->
   <cwplog.41ebf43a>Clinic: [0]: [1]; the clinic here can treat it for about [2] marks in all (bots don't spend money, it's up to you)</cwplog.41ebf43a>
   <cwplog.ba1a6640>[0] ([1], about [2] marks)</cwplog.ba1a6640>
-  <!-- Medical/Derivation/Derivation.Report.cs -->
-  <cwplog.b2d5483e>Medical items of other mods read automatically: [0] kinds (no treatment declared by the author, worked out from the item's own effects; dropped if they don't work): [1][2]</cwplog.b2d5483e>
-  <cwplog.daf63b33> …and [0] more kinds (all: cwp_meditems)</cwplog.daf63b33>
   <!-- Medical/Derivation/Derivation.cs -->
   <cwplog.b5f2f45c>automatic reading</cwplog.b5f2f45c>
   <!-- Medical/Efficacy/DoseLog.Checks.cs -->
@@ -88,10 +85,6 @@
   <cwplog.fddf0825>the [1] on [0] for [2] minutes, no plan for surgery or follow-up</cwplog.fddf0825>
   <!-- Medical/Efficacy/DoseLog.cs -->
   <cwplog.1a03b604>[0] → [1] ([2]): [3] for [4] ([5] [6] / needs [7]; [8]health [9]%)</cwplog.1a03b604>
-  <!-- Medical/Efficacy/Efficacy.Origin.cs -->
-  <cwplog.8353501f> …(all: cwp_medreport)</cwplog.8353501f>
-  <cwplog.c8cfe6d5>Medical items of other mods: [0] kinds (not checked with [1], used as they declare, dropped if they don't work): [2][3]</cwplog.c8cfe6d5>
-  <cwplog.ce6948b4>the mod that defines those afflictions</cwplog.ce6948b4>
   <!-- Medical/Efficacy/Efficacy.cs -->
   <cwplog.03dd0123>useless treatments</cwplog.03dd0123>
   <cwplog.1721e757>[0] doesn't work on [1] ([2] doses without effect) → not used against [3] any more this round</cwplog.1721e757>

@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
             if (!toldAdded)
             {
                 toldAdded = true;
-                Log.Key(LogArea.Safety, $"[CWP 設定選單] 按鈕已加入暫停選單（第 {column.GetChildIndex(button) + 1} 顆，共 {buttons.Count} 顆）", Color.LightGreen);
+                Log.Detail(LogArea.Safety, $"[CWP 設定選單] 按鈕已加入暫停選單（第 {column.GetChildIndex(button) + 1} 顆，共 {buttons.Count} 顆）", Color.LightGreen);
             }
         }
 

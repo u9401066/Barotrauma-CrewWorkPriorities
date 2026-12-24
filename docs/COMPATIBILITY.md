@@ -89,10 +89,10 @@ flowchart LR
 flowchart TD
     U["Game, LuaCs or a mod updated"] --> L{"CWP loads?"}
     L -->|"Package Error: Crew Work Priorities:<br/>Compilation failed"| X["Stop: no part of CWP runs.<br/>Players: report it, wait for a CWP update.<br/>Maintainer: publicize.ps1, check-all.ps1 by hand,<br/>fix the call (Compat)"]
-    L -->|"yes"| B["At load: [CWP 相容] 綁定 N/N"]
+    L -->|"yes"| B["At load, one line: [CWP] … 已載入：…｜綁定 N/N"]
     B -->|"green"| R
     B -->|"red: [CWP 相容] 紅：…（找不到）→ 停用：…<br/>or [CWP] 找不到 X.Y"| P["Only that part is off;<br/>note what the line names"]
-    P --> R["First round start: [CWP 相容] other mods on the same methods,<br/>[CWP 相容] Neurotrauma version line, [CWP 整合] per adapter"]
+    P --> R["First round start: [CWP 相容] 轉接 N 個模組、共用 N 個原版方法,<br/>[CWP 相容] Neurotrauma version line; the lists are in the log file"]
     R --> C["cwp_compat: adapters, their fixes and 未修,<br/>methods another mod skipped"]
     C --> D{"Bots misbehave next to another mod?"}
     D -->|"no"| OK["Play"]

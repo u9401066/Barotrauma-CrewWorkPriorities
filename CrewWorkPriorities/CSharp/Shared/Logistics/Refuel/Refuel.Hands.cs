@@ -56,7 +56,7 @@ namespace CrewWorkPriorities
             machine.BoundBot = who;
             d.Since = double.NaN;
             machine.Note = null;
-            Log(machine.Place, $"{Label(machine.Item)} {d.What} → 居民 {who.Name} 去換上 {spare.Name}（{spare.ConditionPercentage:0}%，哨站的）{(d.Critical ? "｜維生，優先" : "")}", d.Critical ? Color.Orange : Color.LightBlue);
+            Log(machine.Place, $"{Label(machine.Item)} {d.What} → 居民 {who.Name} 去換上 {spare.Name}（{spare.ConditionPercentage:0}%，哨站的）{(d.Critical ? "｜維生，優先" : "")}", Color.LightBlue);
             return objective;
         }
 
