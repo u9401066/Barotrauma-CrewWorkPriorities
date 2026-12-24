@@ -47,8 +47,11 @@ namespace CrewWorkPriorities
             /// <summary>A contact with a better gunner free: that gunner takes a second turret that covers it (the watcher stays seated).</summary>
             public static bool Second = true;
 
-            /// <summary>Nobody is kept at a turret and nobody carries ammunition: the gunnery does nothing at all.</summary>
-            public static bool Off => !Watch && CombatGunners <= 0 && !AmmoRunner;
+            /// <summary>
+            /// Nobody is kept at a turret, nobody carries ammunition and nobody keeps its stock (&lt;AmmoStock enabled&gt;, which counts
+            /// with this update's turrets): the gunnery does nothing at all.
+            /// </summary>
+            public static bool Off => !Watch && CombatGunners <= 0 && !AmmoRunner && !AmmoStock.Settings.Enabled;
 
             public static void Load(SectionReader r)
             {
