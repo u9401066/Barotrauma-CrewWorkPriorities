@@ -14,14 +14,6 @@
   <cwplog.aceece29>哨站收纳</cwplog.aceece29>
   <cwplog.d70b6435>送料到加工台</cwplog.d70b6435>
   <cwplog.e5058b2d>制作补库存</cwplog.e5058b2d>
-  <!-- Domain/Home/PlayerFirstRule.cs -->
-  <cwplog.60448219>在拆解箱里</cwplog.60448219>
-  <cwplog.79b13b45>玩家正打开</cwplog.79b13b45>
-  <cwplog.92818f9a>整箱搬运中</cwplog.92818f9a>
-  <cwplog.97e7b212>在玩家身上</cwplog.97e7b212>
-  <cwplog.982f2591>玩家刚做好的</cwplog.982f2591>
-  <cwplog.ac8ccc9c>玩家刚放的</cwplog.ac8ccc9c>
-  <cwplog.f2509993>居民的</cwplog.f2509993>
   <!-- Domain/Machines/MachineCatalog.cs -->
   <cwplog.0bea9b2f>状态机：没有规格</cwplog.0bea9b2f>
   <!-- Domain/Machines/MachineSpec.Validate.cs -->

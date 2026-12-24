@@ -232,6 +232,8 @@
   <cwplog.f4a16d48>[0] 无法把 [1] 放回柜子，留在身上（之后收纳再收）</cwplog.f4a16d48>
   <!-- Logistics/Equipment/Toolkit.cs -->
   <cwplog.3492db42>维修工具</cwplog.3492db42>
+  <!-- Logistics/Harbor/Harbor.Balance.cs -->
+  <cwplog.4bcf55d3>自检：[0] 缺 [1]，没有说法</cwplog.4bcf55d3>
   <!-- Logistics/Harbor/Harbor.Leaving.cs -->
   <cwplog.7532e61a>[0] 带着哨站的 [1] 上船了（下次靠港时物归原处会带回去）</cwplog.7532e61a>
   <!-- Logistics/Harbor/Harbor.cs -->
@@ -419,11 +421,9 @@
   <!-- Logistics/Storage/FloorSweep.Harbor.cs -->
   <cwplog.11ca9b3b>原版的收拾开始拿 [0]（[1]），清理筛选没挡到：已停下</cwplog.11ca9b3b>
   <!-- Logistics/Storage/FloorSweep.Trips.cs -->
-  <cwplog.0303a452>开刀要用</cwplog.0303a452>
   <cwplog.10009d15>还在地上</cwplog.10009d15>
   <cwplog.2e6dce8d>；一开始就放弃：拿不起来或走不到</cwplog.2e6dce8d>
   <cwplog.36d287a8>[0] 这种东西连续 [1] 次收不起来 → [2] 分钟内不再派人收（省下人手收别的）</cwplog.36d287a8>
-  <cwplog.3c8eae6d>放在 [0] 旁边给他用</cwplog.3c8eae6d>
   <cwplog.5ae72506>还在身上，收纳会再处理</cwplog.5ae72506>
   <cwplog.85eb84c9>[0] 没收好 [1]（还在身上，收纳会再处理；[2]）</cwplog.85eb84c9>
   <cwplog.9303b925>[0] 满了或不见了</cwplog.9303b925>
@@ -448,6 +448,7 @@
   <cwplog.b8a10800> 等 [0] 个</cwplog.b8a10800>
   <cwplog.e5e2cd63>[0]有空位放 [1] 的柜子，没有一个 bot 打得开：[2][3] → 让船员能开它，或腾出别的柜子；先不派人收（[4] 分钟后或打得开时再看）</cwplog.e5e2cd63>
   <!-- Logistics/Storage/Storage.Assign.cs -->
+  <cwplog.94d123e1>玩家指定：[0] 没有人动（[1]）</cwplog.94d123e1>
   <cwplog.e59d59af>玩家指定：[0] 放[1]（[2]；里面不是的 [3] 件，有空就搬走）</cwplog.e59d59af>
   <cwplog.f3aaaebf>玩家取消指定：[0]（[1]）→ 照平常收</cwplog.f3aaaebf>
   <!-- Logistics/Storage/Storage.Board.cs -->

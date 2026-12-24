@@ -245,6 +245,8 @@
   <cwptext.5b079db0>сначала закончит начатое дело</cwptext.5b079db0>
   <cwptext.a4406320>оружие при себе: [0] берет: [1]</cwptext.a4406320>
   <cwptext.a803b94f>тот шкаф не открыть</cwptext.a803b94f>
+  <!-- Combat/Armory/Sidearm.Lock.cs -->
+  <cwptext.aa9f276a>его уже нет</cwptext.aa9f276a>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
   <cwptext.3ef7339f>передать: [0]</cwptext.3ef7339f>
   <cwptext.5c8fe38b>боеприпасы при себе: [0]</cwptext.5c8fe38b>
@@ -535,6 +537,12 @@
   <!-- Crew/Awareness/Awareness.cs -->
   <cwptext.18e9023b> и другое (всего [0])</cwptext.18e9023b>
   <cwptext.93d18371>перегрев реактора</cwptext.93d18371>
+  <!-- Crew/HomeScope/DockGate.cs -->
+  <cwptext.4a8627b5>игрок положил это во время стоянки</cwptext.4a8627b5>
+  <cwptext.6ca6f9ab>станция оставляет себе [0]</cwptext.6ca6f9ab>
+  <cwptext.7086256d>это перенесли уже во время этой стоянки</cwptext.7086256d>
+  <cwptext.9c0c660f>подлодка оставляет себе [0]</cwptext.9c0c660f>
+  <cwptext.cf11d26b>там есть свой годный</cwptext.cf11d26b>
   <!-- Crew/HomeScope/HomeScope.Origin.cs -->
   <cwptext.16b1def3>снаружи</cwptext.16b1def3>
   <cwptext.ec5e73ef> и другое (видов: [0])</cwptext.ec5e73ef>
@@ -886,10 +894,17 @@
   <cwptext.168fa14a>доставка игроку</cwptext.168fa14a>
   <cwptext.5cc98983>со станции на борт</cwptext.5cc98983>
   <cwptext.d3b8912d>ящик для разборки</cwptext.d3b8912d>
-  <cwptext.e535401f>излишки на станцию</cwptext.e535401f>
   <cwptext.fe4b65c8>на станцию</cwptext.fe4b65c8>
   <!-- Domain/Home/PlayerFirstRule.cs -->
+  <cwptext.08951c71>в шкафу, который договорились не трогать</cwptext.08951c71>
+  <cwptext.60448219>в ящике на разборку</cwptext.60448219>
+  <cwptext.79b13b45>игрок держит это открытым</cwptext.79b13b45>
+  <cwptext.92818f9a>переносят целым ящиком</cwptext.92818f9a>
+  <cwptext.97e7b212>он у игрока</cwptext.97e7b212>
+  <cwptext.982f2591>игрок только что это сделал</cwptext.982f2591>
+  <cwptext.ac8ccc9c>игрок только что это положил</cwptext.ac8ccc9c>
   <cwptext.d0b51215>можно брать</cwptext.d0b51215>
+  <cwptext.f2509993>вещь жителя</cwptext.f2509993>
   <!-- Domain/Home/StockTarget.cs -->
   <cwptext.3e317037>батареи станции</cwptext.3e317037>
   <cwptext.501f37e3>кислородный баллон</cwptext.501f37e3>
@@ -1532,11 +1547,22 @@
   <cwptext.c144ce9e>больше всего: [0] ×[1] ([2])</cwptext.c144ce9e>
   <cwptext.c96ad1f5>; [0]: исправьте это, и станция будет заправлять их сама</cwptext.c96ad1f5>
   <!-- Logistics/Harbor/Harbor.Balance.cs -->
+  <cwptext.2f6c1576>кому-то нужно на изготовление</cwptext.2f6c1576>
+  <cwptext.44d88f4b>пока на полу или в машине, сначала убрать</cwptext.44d88f4b>
   <cwptext.821006ad>на подлодке только [0], оставить нужно [1]</cwptext.821006ad>
   <cwptext.86c9ad59>на подлодке тоже нет ничего годного</cwptext.86c9ad59>
+  <cwptext.a59716b9>на станции только [0], оставить нужно [1]</cwptext.a59716b9>
   <cwptext.ae302c66>на борту нет места</cwptext.ae302c66>
-  <cwptext.beeb33d4>остальное положил игрок, или оно занято</cwptext.beeb33d4>
   <cwptext.bf475af2>на станции нет места</cwptext.bf475af2>
+  <cwptext.cfb3c4f5>на станции тоже нет годных</cwptext.cfb3c4f5>
+  <!-- Logistics/Harbor/Harbor.Count.cs -->
+  <cwptext.01d019b6>используется в снаряжении или оружии</cwptext.01d019b6>
+  <cwptext.21a15c53>кому-то нужно, или перенести только что не вышло</cwptext.21a15c53>
+  <cwptext.63b26db1>у него свое место</cwptext.63b26db1>
+  <cwptext.6ca73944>не в обычном шкафу</cwptext.6ca73944>
+  <cwptext.79b85db7>внутри что-то лежит</cwptext.79b85db7>
+  <cwptext.a8c3d824>вредит тем, кто рядом</cwptext.a8c3d824>
+  <cwptext.f32a6fc9>груз задания</cwptext.f32a6fc9>
   <!-- Logistics/Harbor/Harbor.Leaving.cs -->
   <cwptext.08a8f939>отплытие: вещи станции возвращаются на станцию</cwptext.08a8f939>
   <!-- Logistics/Harbor/Harbor.Stay.cs -->
@@ -1711,7 +1737,6 @@
   <cwptext.693ab13a>запасы→[0]</cwptext.693ab13a>
   <cwptext.a9af8a6f>уже на месте</cwptext.a9af8a6f>
   <cwptext.bfe0d280>нужно для операции или передачи</cwptext.bfe0d280>
-  <cwptext.c8fd803b>все подходящие шкафы на борту заполнены или закрыты: сначала освободите место или откройте шкаф</cwptext.c8fd803b>
   <!-- Logistics/Stock/StockLedger.Needs.cs -->
   <cwptext.0075e976>медики могут изготовить это сами</cwptext.0075e976>
   <cwptext.138f4df5>пустых [0], место есть для [1]</cwptext.138f4df5>
@@ -1719,12 +1744,12 @@
   <cwptext.1fcbe644>работ по зарядке: [0]</cwptext.1fcbe644>
   <cwptext.21be1022>лежит где попало: [0]</cwptext.21be1022>
   <cwptext.31eb0122>зарядить нельзя (у реактора нет запаса, перегрузка, это только что менял игрок, или powerfeed выключен)</cwptext.31eb0122>
+  <cwptext.376a97ba>разбросанное пока не убираем: [0]</cwptext.376a97ba>
   <cwptext.41162254>банк крови берет кровь сам (чего не хватает, скажет проверка готовности)</cwptext.41162254>
   <cwptext.4c510901>хирургические материалы (только доклад): лучше купить</cwptext.4c510901>
   <cwptext.540b5f59>взять лишнее с подлодки на станцию: [0]</cwptext.540b5f59>
   <cwptext.572f2135>сейчас не подходит ни один из перечисленных способов</cwptext.572f2135>
   <cwptext.58bb723f>в ящике для разборки: [0]</cwptext.58bb723f>
-  <cwptext.64020ab0>лежит где попало: [0] (нужно для операции или передачи, уберем потом)</cwptext.64020ab0>
   <cwptext.7760ae76>пополнить некому</cwptext.7760ae76>
   <cwptext.82f5790a>медики этого не изготовят: лучше купить</cwptext.82f5790a>
   <cwptext.8741c149>материалов хватит на [0]</cwptext.8741c149>
@@ -1734,16 +1759,21 @@
   <cwptext.a3ad3167>изготавливается дома по плану</cwptext.a3ad3167>
   <cwptext.a9908520>лежит где попало [0], на станции можно взять [1]</cwptext.a9908520>
   <cwptext.bc9f8b09>дома отнести излишки на станцию</cwptext.bc9f8b09>
-  <cwptext.bfbadd10>разбросано [0], [1]</cwptext.bfbadd10>
   <!-- Logistics/Stock/SurgicalStock.cs -->
   <cwptext.d9c55dad>[0] (операционный стол)</cwptext.d9c55dad>
   <!-- Logistics/Storage/FloorSweep.Board.cs -->
   <cwptext.5532c042>[0]: вынимаю и убираю на место: [1].</cwptext.5532c042>
   <cwptext.61a0bdf3>подобрать: [0]</cwptext.61a0bdf3>
   <cwptext.e895596c>На полу лежит [0], уберу.</cwptext.e895596c>
+  <!-- Logistics/Storage/FloorSweep.Trips.cs -->
+  <cwptext.0303a452>нужно для операции</cwptext.0303a452>
+  <cwptext.3c8eae6d>лежит рядом, для [0]</cwptext.3c8eae6d>
   <!-- Logistics/Storage/FloorSweep.cs -->
   <cwptext.2d6a45fb>убрать с дороги: [0]</cwptext.2d6a45fb>
   <cwptext.61c69384>На дороге [0], уберу.</cwptext.61c69384>
+  <!-- Logistics/Storage/Storage.Access.cs -->
+  <cwptext.17c459d4>это наденет [0]</cwptext.17c459d4>
+  <cwptext.3a37039c>все шкафы для этого полны или закрыты: освободите место или откройте</cwptext.3a37039c>
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwptext.0523fd31>на продажу: [0]</cwptext.0523fd31>
   <cwptext.0b104f99>карманы полны</cwptext.0b104f99>

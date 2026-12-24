@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
             int floor = need == DrawNeed.Rescue || left == int.MaxValue ? 0
                 : need != DrawNeed.Critical ? FloorOf(item, from)
                 : item.HasTag(Tags.OxygenSource) ? HomeScope.Settings.ReserveOxygen : HomeScope.Settings.ReserveFuel;
-            return HomeScope.MayDraw(from, to, need, left, floor, has) ? null : has ? "那邊自己有能用的" : $"{HomeScope.PlaceName(from)}要留 {floor} 個";
+            return HomeScope.MayDraw(from, to, need, left, floor, has) ? null : has ? "那邊自己有能用的" : from == HomePlace.Sub ? $"船上要留 {floor} 個" : $"哨站要留 {floor} 個";
         }
     }
 }

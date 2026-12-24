@@ -245,6 +245,8 @@
   <cwptext.5b079db0>手上那趟先拿完</cwptext.5b079db0>
   <cwptext.a4406320>常备武器：[0] 拿 [1]</cwptext.a4406320>
   <cwptext.a803b94f>打不开那个柜子</cwptext.a803b94f>
+  <!-- Combat/Armory/Sidearm.Lock.cs -->
+  <cwptext.aa9f276a>不见了</cwptext.aa9f276a>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
   <cwptext.3ef7339f>递交[0]</cwptext.3ef7339f>
   <cwptext.5c8fe38b>常备弹药[0]</cwptext.5c8fe38b>
@@ -535,6 +537,12 @@
   <!-- Crew/Awareness/Awareness.cs -->
   <cwptext.18e9023b> 等 [0] 件</cwptext.18e9023b>
   <cwptext.93d18371>反应堆过热</cwptext.93d18371>
+  <!-- Crew/HomeScope/DockGate.cs -->
+  <cwptext.4a8627b5>玩家这次停靠放的</cwptext.4a8627b5>
+  <cwptext.6ca6f9ab>哨站要留 [0] 个</cwptext.6ca6f9ab>
+  <cwptext.7086256d>这次停靠才搬过来的</cwptext.7086256d>
+  <cwptext.9c0c660f>船上要留 [0] 个</cwptext.9c0c660f>
+  <cwptext.cf11d26b>那边自己有能用的</cwptext.cf11d26b>
   <!-- Crew/HomeScope/HomeScope.Origin.cs -->
   <cwptext.16b1def3>外面</cwptext.16b1def3>
   <cwptext.ec5e73ef> 等 [0] 种</cwptext.ec5e73ef>
@@ -886,10 +894,17 @@
   <cwptext.168fa14a>送给玩家</cwptext.168fa14a>
   <cwptext.5cc98983>哨站的搬上船</cwptext.5cc98983>
   <cwptext.d3b8912d>拆解箱</cwptext.d3b8912d>
-  <cwptext.e535401f>多的搬去哨站</cwptext.e535401f>
   <cwptext.fe4b65c8>搬去哨站</cwptext.fe4b65c8>
   <!-- Domain/Home/PlayerFirstRule.cs -->
+  <cwptext.08951c71>在说好不动的柜子里</cwptext.08951c71>
+  <cwptext.60448219>在拆解箱里</cwptext.60448219>
+  <cwptext.79b13b45>玩家正打开</cwptext.79b13b45>
+  <cwptext.92818f9a>整箱搬运中</cwptext.92818f9a>
+  <cwptext.97e7b212>在玩家身上</cwptext.97e7b212>
+  <cwptext.982f2591>玩家刚做好的</cwptext.982f2591>
+  <cwptext.ac8ccc9c>玩家刚放的</cwptext.ac8ccc9c>
   <cwptext.d0b51215>可以拿</cwptext.d0b51215>
+  <cwptext.f2509993>居民的</cwptext.f2509993>
   <!-- Domain/Home/StockTarget.cs -->
   <cwptext.3e317037>哨站电池</cwptext.3e317037>
   <cwptext.501f37e3>氧气罐</cwptext.501f37e3>
@@ -1532,11 +1547,22 @@
   <cwptext.c144ce9e>最多 [0] ×[1]（[2]）</cwptext.c144ce9e>
   <cwptext.c96ad1f5>；[0]，弄好哨站就能自己充</cwptext.c96ad1f5>
   <!-- Logistics/Harbor/Harbor.Balance.cs -->
+  <cwptext.2f6c1576>有人要拿去做东西</cwptext.2f6c1576>
+  <cwptext.44d88f4b>还散在地上或机器里，收好才能搬</cwptext.44d88f4b>
   <cwptext.821006ad>船上只有 [0] 个、要留 [1] 个</cwptext.821006ad>
   <cwptext.86c9ad59>船上也没有能用的</cwptext.86c9ad59>
+  <cwptext.a59716b9>哨站只有 [0] 个、要留 [1] 个</cwptext.a59716b9>
   <cwptext.ae302c66>船上没有地方放</cwptext.ae302c66>
-  <cwptext.beeb33d4>多的是玩家放的，或有人在用</cwptext.beeb33d4>
   <cwptext.bf475af2>哨站没有地方放</cwptext.bf475af2>
+  <cwptext.cfb3c4f5>哨站也没有能用的</cwptext.cfb3c4f5>
+  <!-- Logistics/Harbor/Harbor.Count.cs -->
+  <cwptext.01d019b6>武器或装备在用</cwptext.01d019b6>
+  <cwptext.21a15c53>有人要用，或刚才没搬成</cwptext.21a15c53>
+  <cwptext.63b26db1>它有自己的位置</cwptext.63b26db1>
+  <cwptext.6ca73944>不在一般的柜子里</cwptext.6ca73944>
+  <cwptext.79b85db7>里面还有东西</cwptext.79b85db7>
+  <cwptext.a8c3d824>会伤到旁边的人</cwptext.a8c3d824>
+  <cwptext.f32a6fc9>任务的货</cwptext.f32a6fc9>
   <!-- Logistics/Harbor/Harbor.Leaving.cs -->
   <cwptext.08a8f939>出港：哨站的东西放回哨站</cwptext.08a8f939>
   <!-- Logistics/Harbor/Harbor.Stay.cs -->
@@ -1711,7 +1737,6 @@
   <cwptext.693ab13a>库存→[0]</cwptext.693ab13a>
   <cwptext.a9af8a6f>已经收好了</cwptext.a9af8a6f>
   <cwptext.bfe0d280>开刀或交接要用</cwptext.bfe0d280>
-  <cwptext.c8fd803b>船上能放它的柜子都满了或打不开：先空出位置或打开柜子才收得进去</cwptext.c8fd803b>
   <!-- Logistics/Stock/StockLedger.Needs.cs -->
   <cwptext.0075e976>医护做得出，照 2.22.6 自己做</cwptext.0075e976>
   <cwptext.138f4df5>空的 [0] 个，[1] 有位子</cwptext.138f4df5>
@@ -1719,12 +1744,12 @@
   <cwptext.1fcbe644>充电工作 [0] 个</cwptext.1fcbe644>
   <cwptext.21be1022>散落 [0]</cwptext.21be1022>
   <cwptext.31eb0122>充电工作做不了（反应堆没有余量、过载、玩家刚动过，或 powerfeed 关）</cwptext.31eb0122>
+  <cwptext.376a97ba>散落的先不收：[0]</cwptext.376a97ba>
   <cwptext.41162254>血库自己抽血（整备清单会说缺多少）</cwptext.41162254>
   <cwptext.4c510901>手术耗材（只报告）：建议购买</cwptext.4c510901>
   <cwptext.540b5f59>船上多的 [0] 个带去哨站</cwptext.540b5f59>
   <cwptext.572f2135>列出的补救方式现在都做不到</cwptext.572f2135>
   <cwptext.58bb723f>拆解箱有 [0] 件</cwptext.58bb723f>
-  <cwptext.64020ab0>散落 [0]（开刀或交接要用，之后再收）</cwptext.64020ab0>
   <cwptext.7760ae76>没有人能补</cwptext.7760ae76>
   <cwptext.82f5790a>医护做不出：建议购买</cwptext.82f5790a>
   <cwptext.8741c149>材料够做 [0]</cwptext.8741c149>
@@ -1734,16 +1759,21 @@
   <cwptext.a3ad3167>在家照计画做</cwptext.a3ad3167>
   <cwptext.a9908520>散落 [0]、哨站可拿 [1]</cwptext.a9908520>
   <cwptext.bc9f8b09>在家把多的搬去哨站</cwptext.bc9f8b09>
-  <cwptext.bfbadd10>散落 [0]，[1]</cwptext.bfbadd10>
   <!-- Logistics/Stock/SurgicalStock.cs -->
   <cwptext.d9c55dad>[0]（手术台）</cwptext.d9c55dad>
   <!-- Logistics/Storage/FloorSweep.Board.cs -->
   <cwptext.5532c042>把[0]里的[1]收好。</cwptext.5532c042>
   <cwptext.61a0bdf3>扫地：[0]</cwptext.61a0bdf3>
   <cwptext.e895596c>地上有[0]，我收起来。</cwptext.e895596c>
+  <!-- Logistics/Storage/FloorSweep.Trips.cs -->
+  <cwptext.0303a452>开刀要用</cwptext.0303a452>
+  <cwptext.3c8eae6d>放在 [0] 旁边给他用</cwptext.3c8eae6d>
   <!-- Logistics/Storage/FloorSweep.cs -->
   <cwptext.2d6a45fb>搬开[0]</cwptext.2d6a45fb>
   <cwptext.61c69384>有[0]挡在路上，我先把它搬开。</cwptext.61c69384>
+  <!-- Logistics/Storage/Storage.Access.cs -->
+  <cwptext.17c459d4>[0] 要穿</cwptext.17c459d4>
+  <cwptext.3a37039c>能放它的柜子都满了或打不开：先空出位置或打开柜子才收得进去</cwptext.3a37039c>
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwptext.0523fd31>待售：[0]</cwptext.0523fd31>
   <cwptext.0b104f99>口袋满了</cwptext.0b104f99>

@@ -115,13 +115,9 @@ namespace CrewWorkPriorities
         private static bool Withheld(BalanceRow row) => row.Machines > 0 && !Upkeep.Restocks;
 
         /// <summary>Why the other side doesn't meet the shortage (the station's first).</summary>
-        private static string WhyNone(BalanceRow row)
-        {
-            bool station = row.Station.Missing > 0;
-            var other = station ? row.Boat : row.Station;
-            string where = station ? "船上" : "哨站";
-            return other.Have == 0 ? $"{where}也沒有能用的" : $"{where}只有 {other.Have} 個、要留 {other.Keep} 個";
-        }
+        private static string WhyNone(BalanceRow row) => row.Station.Missing > 0
+            ? row.Boat.Have == 0 ? "船上也沒有能用的" : $"船上只有 {row.Boat.Have} 個、要留 {row.Boat.Keep} 個"
+            : row.Station.Have == 0 ? "哨站也沒有能用的" : $"哨站只有 {row.Station.Have} 個、要留 {row.Station.Keep} 個";
 
         /// <summary>A row may say "coming" this long with nothing of it on offer (game seconds).</summary>
         private const double OfferWithin = 180.0;
