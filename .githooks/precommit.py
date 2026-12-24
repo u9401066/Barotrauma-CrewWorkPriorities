@@ -572,7 +572,7 @@ def select(scope):
     patch_files = any_text(cs, PATCH_RX) + [p for p in files if p in ('tools/patchlist.txt', 'tools/checkpatch.ps1')]
     bind = bool(cs) or bool(has & {'tools/bindcheck.ps1', 'tools/build.ps1', 'tools/env.ps1'})
     lint_full = [p for p in files if p in ('tools/lint_cwp.py', 'tools/ratchet.txt', 'tools/hotpaths.txt')
-                 or re.match(r'^CrewWorkPriorities/Integrations/[^/]+/integration\.xml$', p)]
+                 or re.match(r'^CrewWorkPriorities/Integrations/(?:[^/]+/integration|neighbours)\.xml$', p)]
     xml = [p for p in files if p.lower().endswith('.xml') and scope.new(p) is not None]
     scripts = [p for p in files if scope.new(p) is not None and
                ((p.endswith('.py') and (p.startswith('tools/') or p.startswith('.githooks/'))) or p in ('.githooks/pre-commit', '.githooks/visual-docs'))]
@@ -590,7 +590,7 @@ def select(scope):
     # 2.22.10 (K4, SPEC-2.22.10 §3.13): the generated docs and what they are made from, the hand docs DOCGEN reads.
     docgen = [p for p in files if p.startswith('docs/generated/') or p.startswith(SHARED + 'Foundation/Configuration/')
               or p.startswith(SHARED + 'Domain/Machines/') or p.startswith(('CrewWorkPriorities/Texts/Settings/', 'CrewWorkPriorities/Texts/MainMenu/'))
-              or p.startswith('tools/replay/') or re.match(r'^CrewWorkPriorities/Integrations/[^/]+/integration\.xml$', p)
+              or p.startswith('tools/replay/') or re.match(r'^CrewWorkPriorities/Integrations/(?:[^/]+/integration|neighbours)\.xml$', p)
               or p in DOCGEN_INPUTS]
     # 2.22.10 review (docs-10): docgen also reads every [CWP tag] print, its file and every "Ref Rn" cite in the code, so a
     # feature file that touches one of those selects DOCGEN too (not only the next commit that stages a doc).
