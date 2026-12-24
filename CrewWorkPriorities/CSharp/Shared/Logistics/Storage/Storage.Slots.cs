@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
             int n = 0;
             foreach (var box in boxes.Values)
             {
-                if ((box.Mobile && !(box.Craft && IsSuit(sample))) || box.Place != place || box.Item.Removed || box.Container?.Inventory is not ItemInventory inv || IsSalePile(box.Item) || DeconBins.IsBin(box.Item)) { continue; }
+                if ((box.Mobile && !(box.Sled && IsSuit(sample))) || box.Place != place || box.Item.Removed || box.Container?.Inventory is not ItemInventory inv || IsSalePile(box.Item) || DeconBins.IsBin(box.Item)) { continue; }
                 for (int i = 0; i < inv.Capacity; i++)
                 {
                     if (box.Container.CanBeContained(sample, i) && (inv.GetItemAt(i) is not Item there || KindOf(there.Prefab) == kind)) { n++; }

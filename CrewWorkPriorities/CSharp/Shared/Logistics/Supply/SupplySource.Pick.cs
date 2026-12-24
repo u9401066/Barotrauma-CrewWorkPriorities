@@ -191,7 +191,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// One copy into the slots: a pick is a fetch, so never out of a pocket; a delivery from the station only stored or loose
-        /// (Storage.HoldsSpares: never the tank feeding a dispenser, nor one in someone's mask). 2.22.10.2 recheck 2 (r2a-2): a copy
+        /// (Storage.MayTakeFrom: never the tank feeding a dispenser, nor one in someone's mask). 2.22.10.2 recheck 2 (r2a-2): a copy
         /// in the taker's or the user's own pocket is no refusal (it is not "in someone else's hands"; it is aboard).
         /// </summary>
         private static void Gather(Item item, in Frame f, bool cross, ref Slots s)
@@ -202,7 +202,7 @@ namespace CrewWorkPriorities
                 if (holder != f.Taker && holder != f.User) { Refused(ref s, SupplyMiss.InHands); }
                 return;
             }
-            if (!f.Sided && HomeScope.PlaceOf(item.Submarine) == HomePlace.Station && !Storage.HoldsSpares(item.Container)) { return; }
+            if (!f.Sided && HomeScope.PlaceOf(item.Submarine) == HomePlace.Station && !Storage.MayTakeFrom(item.Container)) { return; }
             var facts = Facts(item, f, cross, false, false, true, true, false, out bool across, out bool own);
             var why = SupplyRules.Judge(facts);
             if (why != SupplyMiss.None)

@@ -64,6 +64,8 @@ namespace CrewWorkPriorities
             public bool Kit;
             /// <summary>2.26.2: on a small craft of ours, which keeps its own set (Storage.Craft.cs).</summary>
             public bool Craft;
+            /// <summary>2.26.2: a sled standing in a room (<see cref="IsSled"/>); Craft too. With &lt;StockFixes craftset&gt; off: neither.</summary>
+            public bool Sled;
             /// <summary>Which home place the cabinet is in (each has its own plan).</summary>
             public HomePlace Place;
         }

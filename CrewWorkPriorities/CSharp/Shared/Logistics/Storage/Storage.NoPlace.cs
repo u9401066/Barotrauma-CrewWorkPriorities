@@ -144,9 +144,9 @@ namespace CrewWorkPriorities
             foreach (var box in boxes.Values)
             {
                 if (!box.Mobile || box.Place != place || box.Item.Removed || box.Container?.Inventory == null) { continue; }
-                if (EmptiedByCleanup(box.Item)) { continue; }
+                if (EmptiedByCleanup(box.Item) || BulkHaul.Claims(box.Item)) { continue; }
                 var inv = box.Container.Inventory;
-                if (!inv.AllItems.Any(i => i.Prefab == prefab) && !(alive && Offers(box, e.Sample))) { continue; }
+                if ((box.Kit || !inv.AllItems.Any(i => i.Prefab == prefab)) && !(alive && Offers(box, e.Sample))) { continue; }
                 if (alive ? inv.CanBePut(e.Sample) && box.Container.ShouldBeContained(e.Sample, out _) : inv.CanProbablyBePut(prefab)) { return true; }
             }
             return false;

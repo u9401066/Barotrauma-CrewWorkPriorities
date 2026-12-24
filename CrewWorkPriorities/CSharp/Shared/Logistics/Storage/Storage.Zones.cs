@@ -135,7 +135,7 @@ namespace CrewWorkPriorities
         /// (five fetches skipped a tank in any of them, three jobs one in a box). In whose hands it is stays the caller's question, and
         /// what a spare is put INTO is HoldsSpares' alone.
         /// </summary>
-        internal static bool MayTakeFrom(Item holder) => HoldsSpares(holder) || (holder.HasTag(MobileContainerTag) && !holder.HasTag(Tags.DontTakeItems) && !IsSled(holder));
+        internal static bool MayTakeFrom(Item holder) => HoldsSpares(holder) || (holder.HasTag(MobileContainerTag) && !holder.HasTag(Tags.DontTakeItems) && !holder.HasTag(Tags.DontTakeItemsUnlessEmergency) && !IsSled(holder));
 
         private static readonly Identifier CrateTag = "crate".ToIdentifier();
 
@@ -147,7 +147,7 @@ namespace CrewWorkPriorities
         internal static Item ShelfOf(Item item)
         {
             if (item?.ParentInventory?.Owner is not Item shelf || shelf.ParentInventory != null || !item.HasTag(CrateTag)) { return null; }
-            return shelf.GetComponent<ItemContainer>() is ItemContainer c && !c.HideItems && shelf.GetComponent<Pickable>() == null && IsStorageLike(shelf) ? shelf : null;
+            return shelf.GetComponent<ItemContainer>() is ItemContainer c && !c.HideItems && !IsMobile(shelf) && IsStorageLike(shelf) ? shelf : null;
         }
 
         /// <summary>
@@ -174,12 +174,12 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.26.2: a toolbox, a medical box or a pouch lying in a cabinet of home (eight empty ones with 60 slots took a slot each and
         /// were never used): storage for what fits it once the cabinets are full (<see cref="TakesOverflow"/>). Nothing worn,
-        /// powered (an artifact case) or cold, and nothing is ever gathered out of it.
+        /// powered (an artifact case, a scooter) or cold, no duffel bag to be emptied, and nothing is ever gathered out of it.
         /// </summary>
         private static bool IsKit(Item item) =>
             item.HasTag(MobileContainerTag) && item.ParentInventory?.Owner is Item cabinet && cabinet.ParentInventory == null && IsHomeStorage(cabinet) &&
             item.GetComponent<ItemContainer>() != null && item.GetComponent<Wearable>() == null && item.GetComponent<Powered>() == null &&
-            !IsColdBox(item) && !item.HasTag(Tags.DontTakeItems) && !item.NonInteractable && !HomeScope.NotOurs(item);
+            !IsSled(item) && !IsColdBox(item) && !item.HasTag(DespawnContainer) && !item.HasTag(Tags.DontTakeItems) && !item.NonInteractable && !HomeScope.NotOurs(item);
 
         private static bool StorageAt(Item item, bool home)
         {

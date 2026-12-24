@@ -225,7 +225,7 @@ namespace CrewWorkPriorities
                 // The cabinet's own rules first (cheap), then where it is (fire, radiation, the ownership boundary, access).
                 int label = box.Mobile ? -1 : LabelClass(box, item, bot, zone, inside, empty);
                 // The last overflow: a crate that holds it already, or one on a shelf; never one vanilla's cleanup empties.
-                bool crate = box.Mobile && ((same > 0 && !box.Kit) || TakesOverflow(box, item)) && (inside || (Fits(box.Container.Inventory, item, empty) && !EmptiedByCleanup(box.Item))) &&
+                bool crate = box.Mobile && ((same > 0 && !box.Kit && !BulkHaul.Claims(box.Item)) || TakesOverflow(box, item)) && (inside || (Fits(box.Container.Inventory, item, empty) && !EmptiedByCleanup(box.Item))) &&
                     box.Container.ShouldBeContained(item, out _);
                 if (label < 0 && !crate) { continue; }
                 if (!Searchable(box.Item, bot, item, ignored, origin, place) || Unreachable(bot, box.Item) || (crate && !Look.Access(box.Item, bot))) { continue; }
@@ -270,13 +270,18 @@ namespace CrewWorkPriorities
         /// 2.26.2: a movable box takes this thing though none of the kind is in it, once no cabinet does: a crate on a shelf or pallet
         /// (full cabinets spilled over into them until 2.20.6), but not the empty one a haul needs (BulkHaul); a box in a cabinet
         /// (<see cref="IsKit"/>) takes what it is made for, a general one (a toolbox) the workshop's, the engineers' and the hold's small
-        /// things, unless somebody is about to use it; a sled takes its set (Storage.Craft.cs). Whether there is room and its rules allow
-        /// it is the caller's to ask. Gathering brings the thing home when a cabinet has room again, but out of no box and no sled.
+        /// things, unless somebody is about to use it or a player put it there this round, and no spent cell (nobody looks for one in there);
+        /// a sled takes its set (Storage.Craft.cs), a crate or box aboard a shuttle nothing. Never one that a haul fills, that somebody
+        /// carries, or that lies in the players' bin or pile. Whether there is room and its rules allow it is the caller's to ask. Gathering brings the thing home when a cabinet has room again, but out of no box and no sled.
         /// </summary>
-        private static bool TakesOverflow(Box box, Item item) =>
-            box.Craft ? OfSet(box, item) : box.Item.ParentInventory != null && (box.Kit
-                ? (!Ordinary(box.Container, 0) || HomeZone(item.Prefab) is Zone.Workshop or Zone.Engineering or Zone.Cargo) && !Outfit.Claimed(box.Item, null) && TakeGate.Judge(box.Item) == PlayerFirstVerdict.Free
-                : !(box.Container.Inventory.IsEmpty() && BulkHaul.KeepsCrate(box.Item)));
+        private static bool TakesOverflow(Box box, Item item)
+        {
+            if (box.Craft) { return OfSet(box, item); }
+            if (box.Item.Container is not Item holder || IsSalePile(holder) || DeconBins.IsBin(holder) || BulkHaul.Claims(box.Item) || box.Item.GetRootInventoryOwner() is Character) { return false; }
+            if (!box.Kit) { return !(box.Container.Inventory.IsEmpty() && BulkHaul.KeepsCrate(box.Item)); }
+            return (!Ordinary(box.Container, 0) || HomeZone(item.Prefab) is Zone.Workshop or Zone.Engineering or Zone.Cargo) && !NeedsRefill(item, out _) &&
+                !placedByPlayer.ContainsKey(box.Item) && !Outfit.Claimed(box.Item, null) && TakeGate.Judge(box.Item) == PlayerFirstVerdict.Free;
+        }
 
         /// <summary>Stock of the kind lies in the box.</summary>
         private static bool HoldsKind(Box box, StoreKind kind)
@@ -348,8 +353,8 @@ namespace CrewWorkPriorities
                 3 => $"{where}{Name(c.Box.Zone)}的櫃子",
                 4 => $"{where}{(c.Box.Zone == Zone.None ? "未分區" : Name(c.Box.Zone))}的櫃子（{Name(HomeZone(item.Prefab))}放不下）",
                 5 => $"{where}別區（{Name(c.Box.Zone)}）的櫃子：{Name(HomeZone(item.Prefab))}和一般櫃子都放不下",
-                6 when !c.Box.Kit && !c.Box.Craft => $"{where}已經裝著同種東西的貨箱（最後的選擇）",
-                _ => $"{where}{(c.Box.Kit ? "櫃子裡的箱子" : c.Box.Craft ? "小艇" : "貨架上的貨箱")}（櫃子都放不下）"
+                6 when !c.Box.Kit && !c.Box.Sled => $"{where}已經裝著同種東西的貨箱（最後的選擇）",
+                _ => $"{where}{(c.Box.Kit ? "櫃子裡的箱子" : c.Box.Sled ? "小艇" : "貨架上的貨箱")}（櫃子都放不下）"
             };
         }
 

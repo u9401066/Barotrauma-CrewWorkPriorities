@@ -60,9 +60,10 @@ namespace CrewWorkPriorities
             {
                 bool kit = IsKit(item);
                 if (!kit && !IsHomeStorage(item)) { continue; }
-                bool mobile = IsMobile(item), craft = Fixes.CraftSet.On && IsCraft(item, mobile, sub);
-                // The station's own craft isn't ours, though it hangs on us through the station.
-                if (craft && !mobile && !DockedToUs(item.Submarine, sub)) { continue; }
+                bool mobile = IsMobile(item), aboard = Fixes.CraftSet.On && item.Submarine != sub && WorldState.IsCrewSub(item.Submarine);
+                // The station's own craft isn't ours, though it hangs on us through the station: neither its cabinets nor its crates.
+                if (aboard && !DockedToUs(item.Submarine, sub)) { continue; }
+                bool sled = Fixes.CraftSet.On && mobile && item.ParentInventory == null && IsSled(item);
                 var box = new Box
                 {
                     Item = item,
@@ -70,7 +71,8 @@ namespace CrewWorkPriorities
                     Place = HomeScope.PlaceOf(item.Submarine),
                     Mobile = mobile,
                     Kit = kit,
-                    Craft = craft
+                    Craft = aboard || sled,
+                    Sled = sled
                 };
                 Place(box);
                 boxes[item] = box;

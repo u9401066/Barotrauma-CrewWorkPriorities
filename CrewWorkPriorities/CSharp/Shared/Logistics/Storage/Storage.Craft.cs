@@ -16,10 +16,6 @@ namespace CrewWorkPriorities
         /// <summary>It drives through the water (a cargo sled, a scooter): what is in it is its own, the drive cell too.</summary>
         internal static bool IsSled(Item item) => item?.GetComponent<Propulsion>() != null;
 
-        /// <summary>The storage is on a small craft: a sled that takes suits, or a cabinet of a crew sub that isn't <paramref name="boat"/>.</summary>
-        private static bool IsCraft(Item storage, bool mobile, Submarine boat) =>
-            mobile ? storage.ParentInventory == null && IsSled(storage) : storage.Submarine != boat && WorldState.IsCrewSub(storage.Submarine);
-
         /// <summary>The craft hangs on our boat, or on another craft that does; not only through an outpost (the station's own mining drone).</summary>
         private static bool DockedToUs(Submarine craft, Submarine boat) =>
             craft.DockedTo.Any(d => d == boat || (d.Info?.IsOutpost != true && d.DockedTo.Contains(boat)));
@@ -31,7 +27,7 @@ namespace CrewWorkPriorities
         /// open or just put it down; a shuttle's suit lockers).
         /// </summary>
         private static bool OfSet(Box box, Item item) =>
-            box.Craft && IsSuit(item.Prefab) && (box.Mobile ? box.Container.CanBeContained(item) && TakeGate.Judge(box.Item) == PlayerFirstVerdict.Free : InOwnPlace(box.Container, item));
+            box.Craft && IsSuit(item.Prefab) && (box.Sled ? box.Container.CanBeContained(item) && TakeGate.Judge(box.Item) == PlayerFirstVerdict.Free : !box.Mobile && InOwnPlace(box.Container, item));
 
         /// <summary>The boat has the suits it wants (the stock ledger's target: its crew and one) without this one and those on its craft.</summary>
         private static bool Spare(Item suit, HomePlace place)
@@ -40,13 +36,15 @@ namespace CrewWorkPriorities
             int own = 0;
             foreach (var other in ItemScan.Tagged(Tags.HeavyDivingGear))
             {
-                if (other == suit || other.Removed || HomeScope.NotOurs(other) || HomeScope.LyingPlace(other) != place || HomeScope.Origin(other, quiet: true) == HomePlace.Station) { continue; }
+                if (other == suit || other.Removed || other.Condition <= 0f || HomeScope.NotOurs(other) || HomeScope.LyingPlace(other) != place || HomeScope.Origin(other, quiet: true) == HomePlace.Station) { continue; }
+                // Not the suit on a body or on a boarder.
+                if (other.GetRootInventoryOwner() is Character c && (c.IsDead || !Sides.IsCrew(c))) { continue; }
                 if (other.Container == null || !boxes.TryGetValue(other.Container, out var box) || !box.Craft) { own++; }
             }
             return own >= want.Want;
         }
 
         /// <summary>What lies aboard a craft is its own and isn't gathered to the boat: all of a sled's load, and of a shuttle's but its loot.</summary>
-        private static bool StaysAboard(Box from, Item item) => from.Craft && (from.Mobile || KindOf(item.Prefab) is not (StoreKind.Material or StoreKind.Salvage));
+        private static bool StaysAboard(Box from, Item item) => from.Craft && (from.Sled || KindOf(item.Prefab) is not (StoreKind.Material or StoreKind.Salvage));
     }
 }
