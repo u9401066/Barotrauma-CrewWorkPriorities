@@ -92,25 +92,12 @@ namespace CrewWorkPriorities
                 SealGuard.Allot(single, crew.Take(1).ToList(), 6, (w, x) => true, Far, (w, x) => 3).ContainsKey("W1"));
 
             // The dispatch gives its sealing job to the guard's welders only, and a device in a room with a hostile not to the unarmed.
-            const DamageControl.ThreatKind Pool = DamageControl.ThreatKind.Pool, Device = DamageControl.ThreatKind.Device;
-            float h = Dispatch.Settings.Horizon;
-            var seal = new Dispatch.Job { Kind = Pool, Clock = 300f, Hands = 1 };
-            var hands = new List<Dispatch.Hand>
-            {
-                new Dispatch.Hand { Who = "近的", Welds = true, Seal = 0.9f, Allotted = j => false, Skill = j => 0.5f },
-                new Dispatch.Hand { Who = "分到的", Welds = true, Seal = 0.3f, Allotted = j => true, Skill = j => 0.5f },
-            };
-            var plan = Dispatch.Plan(new List<Dispatch.Job> { seal }, hands, 0, 1, 1, h);
-            Check("損管分派：補洞只給補洞安全分到那間房的人（技能比較好的沒分到 → 不派）", plan.Count == 1 && plan.ContainsKey("分到的"), string.Join(",", plan.Keys));
-            var device = new Dispatch.Job { Kind = Device, Clock = 300f };
-            var repair = new List<Dispatch.Hand>
-            {
-                new Dispatch.Hand { Who = "沒武器", Skill = j => 0.9f, Barred = j => true },
-                new Dispatch.Hand { Who = "有武器", Skill = j => 0.5f, Barred = j => false },
-            };
-            var fix = Dispatch.Plan(new List<Dispatch.Job> { device }, repair, 0, 1, 1, h);
-            var none = Dispatch.Plan(new List<Dispatch.Job> { device }, repair.Take(1).ToList(), 0, 1, 1, h);
-            Check("損管分派：裝置的房間有敵人 → 不派沒武器的人去修（有武器的去；只有沒武器的 → 沒人）", fix.ContainsKey("有武器") && !fix.ContainsKey("沒武器") && none.Count == 0);
+            var seal = new Dispatch.Job { Kind = DamageControl.ThreatKind.Pool, Clock = 300f };
+            Check("損管分派：補洞只給補洞安全分到那間房的人", !Dispatch.Qualifies(new Dispatch.Hand { Welds = true, Allotted = j => false }, seal, false) &&
+                Dispatch.Qualifies(new Dispatch.Hand { Welds = true, Allotted = j => true }, seal, false));
+            var device = new Dispatch.Job { Kind = DamageControl.ThreatKind.Device, Clock = 300f };
+            Check("損管分派：裝置的房間有敵人 → 不派沒武器的人去修（有武器的去）", !Dispatch.Qualifies(new Dispatch.Hand { Skill = j => 0.9f, Barred = j => true }, device, false) &&
+                Dispatch.Qualifies(new Dispatch.Hand { Skill = j => 0.5f, Barred = j => false }, device, false));
         }
 
         /// <summary>The shooters' rule and the crowd's stricter line of fire (CloseCombat.Shooters.cs).</summary>

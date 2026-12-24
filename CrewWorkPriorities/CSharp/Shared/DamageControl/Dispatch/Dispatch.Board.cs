@@ -104,16 +104,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The board's cell for a bot and a duty offer (K2 reads it): not a hand now (CanTake), a medic while someone is in urgent
-        /// need, not qualified (Qualifies: welder, allotment, tether, skill, the designated reactor hand), the failure memory,
+        /// The board's cell for a bot and a duty offer (K2 reads it): not a hand now (CanTake), not qualified (Qualifies: a medic while someone
+        /// is in urgent need, welder, allotment, tether, skill, the designated reactor hand), the failure memory,
         /// or the feasibility statics → blocked; else the chart's walk and the route's risk (HazardMap).
         /// </summary>
         internal static Appraisal Appraise(Character bot, WorkOffer offer)
         {
             if (bot == null || !offered.TryGetValue(offer.Key, out var d)) { return Appraisal.Blocked("工作撤回了"); }
             if (!handOf.TryGetValue(bot, out var hand)) { return Appraisal.Blocked("現在不能派損管"); }
-            if (boardUrgent && hand.Medic) { return Appraisal.Blocked("有人急需治療（醫護先顧傷患）"); }
-            if (!Qualifies(hand, d.Job)) { return Appraisal.Blocked(d.Job.Duty == Duty.Seal ? "不能焊這裡" : "修不了這個"); }
+            if (!Qualifies(hand, d.Job, boardUrgent)) { return Appraisal.Blocked(boardUrgent && hand.Medic ? "有人急需治療（醫護先顧傷患）" : d.Job.Duty == Duty.Seal ? "不能焊這裡" : "修不了這個"); }
             float method = float.NaN;
             string why = FailMemory.Holds(bot, offer.Key, GameClock.Now) ?? Denied(bot, d, out method);
             if (why != null) { return Appraisal.Blocked(why); }

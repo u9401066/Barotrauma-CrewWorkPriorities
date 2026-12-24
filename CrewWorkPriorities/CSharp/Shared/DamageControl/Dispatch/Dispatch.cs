@@ -231,8 +231,7 @@ namespace CrewWorkPriorities
                     Allotted = job => SealGuard.AllottedTo(c, job.Gaps),
                     // 2.21.0: nothing beyond a tethered bot's leash (the reactor warden), the reactor's own room aside.
                     Barred = job => SealGuard.Bars(c, job.Item, job.Clock) || Roster.TetherBlocks(c, job.Item?.CurrentHull ?? job.Hull),
-                    Skill = job => Skill(c, job),
-                    Distance = job => (job.Item?.WorldPosition ?? job.Hull?.WorldPosition) is Vector2 p ? Math.Abs(p.X - c.WorldPosition.X) + 3f * Math.Abs(p.Y - c.WorldPosition.Y) : 0f
+                    Skill = job => Skill(c, job)
                 });
             }
             var touching = new HashSet<Character>();
@@ -285,19 +284,6 @@ namespace CrewWorkPriorities
             if (repairs == null || !DamageControl.Covers(repairs, item)) { return 0f; }
             return RepairChance(DamageControl.Success(c, item), DamageControl.CanTarget(c, repairs, item), DamageControl.IsEmergency(item));
         }
-
-        /// <summary>
-        /// A job held although something sooner was there for the bot: within <see cref="Settings.Hold"/> of being given, or
-        /// within <paramref name="margin"/> seconds of the soonest (the retired &lt;Dispatch margin&gt;). 2.22.9 (D-9.1): the 2.20.7 pick that held its jobs this way is
-        /// deleted (the board's hold bonus keeps an incumbent); the rule stays on plain numbers for cwp:selftest only.
-        /// </summary>
-        internal static bool Keeps(double held, float clock, float soonest, float hold, float margin) => held < hold || clock <= soonest + margin;
-
-        /// <summary>
-        /// A device or oxygen job the bot hasn't acted on for <paramref name="hold"/> seconds. 2.22.9 (D-9.1): the 2.20.7 release
-        /// that used it is deleted (the actuator's stall watch ends a run that makes no progress); cwp:selftest only.
-        /// </summary>
-        internal static bool Stale(bool acting, double since, double now, float hold) => !acting && now - since >= hold;
 
         /// <summary>
         /// The reactor counts as taken (against <see cref="Settings.ReactorHands"/>) by someone outside the dispatch: its
