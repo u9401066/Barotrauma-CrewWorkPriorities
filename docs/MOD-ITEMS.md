@@ -356,7 +356,9 @@ that come out worn don't count as a way to get an ingredient.
 
 **What CWP looks at.** The character's job identifier, its name, and the orders loaded from every package.
 
-**What works out of the box.** A job without a `<Job>` line gets the `<Default profile>` (`general`). Any order of any
+**What works out of the box.** A job without a `<Job>` line works like the listed job with the same **main skill** (2.27.0; the
+skill its definition marks `primary`): a mod's armourer with weapons gets the security officer's profile, a field surgeon with
+medical the doctor's. Without a main skill, or with one no listed job has, it gets the `<Default profile>` (`general`). Any order of any
 mod can be a `<Task order="…">`; unknown orders, report orders and `<ManualOnly>` orders are refused with a warning.
 `cwp_catalog` lists every order with its package and whether it can be automatic, and every job with its profile.
 

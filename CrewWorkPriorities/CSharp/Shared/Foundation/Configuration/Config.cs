@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     /// (&lt;Gunnery&gt;, &lt;Husks&gt;…) is read by that feature's Settings class, named in its
     /// <see cref="Module.Sections"/>. The file is polled and reloaded when it changes.
     /// </summary>
-    internal static class Config
+    internal static partial class Config
     {
         private const string PackageName = "Crew Work Priorities";
         /// <summary>CWP's Steam Workshop item (filelist.xml steamworkshopid).</summary>
@@ -249,6 +249,7 @@ namespace CrewWorkPriorities
 
                 Profiles = resolved;
                 JobProfiles = jobs;
+                skillProfiles = BySkill(jobs);
                 CharacterProfiles = chars;
                 DefaultProfile = defaultProfile;
                 Fallback = fallback;
@@ -377,17 +378,6 @@ namespace CrewWorkPriorities
             character.IsBot &&
             character.OnOurTeam() &&
             character.AIController is HumanAIController;
-
-        /// <summary>Returns the profile for a bot, or null when the bot keeps vanilla behaviour.</summary>
-        public static Profile GetProfile(Character character)
-        {
-            if (!Enabled || character?.Info == null) { return null; }
-            if (CharacterProfiles.TryGetValue(character.Name ?? "", out var byName)) { return byName; }
-            var job = character.Info.Job?.Prefab?.Identifier ?? Identifier.Empty;
-            if (!job.IsEmpty && JobProfiles.TryGetValue(job, out var byJob)) { return byJob; }
-            // Unmapped jobs (captain, modded jobs) on our crew still work instead of idling.
-            return character.OnOurTeam() ? DefaultProfile : null;
-        }
 
         public static float PriorityFor(Profile profile, TaskEntry entry)
         {
