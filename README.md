@@ -299,17 +299,20 @@ switch, with its default and note, is in the [settings reference](docs/generated
 - **You at a fabricator:** pick a recipe, and a free bot brings the missing parts and puts them into the machine. When what is aboard can't
   complete it, nobody runs: you hear what is missing and whether the store here sells it (2.26.0; in 2.25.2 no delivery arrived).
   While you have the machine open, nobody makes anything else in it, unless a life hangs on it.
+- **Boat and station as one home (2.26.2):** the side that is short is supplied from the other: oxygen, energy, food and arms to a young station, ores and
+  materials to where things are made. The station's people work beside the crew, by the crate too, and used-up things are taken apart. Bots change into
+  better gear lying there. The station's manager reports to you after docking. Not seen in a game yet.
 - **The station as a home (2.23.0):** `!status` lists what the ship and the station need and who does it: the crew now,
   queued, or you. The crew says whether the station's power is enough and what to add, cleans rooms before pests nest in
-  their vents, burns nests out, and idle residents help with hauling and cleaning. When the station is attacked, chores stop
-  and everyone who can fight does; the rest of the time they guard the people and the reactor. Only when the fight is
+  their vents, burns nests out, and idle residents help with hauling and cleaning. When something gets into the station, chores stop
+  and everyone who can fight does (what only swims outside is left alone); the rest of the time they guard the people and the reactor. Only when the fight is
   really lost, and no player is awake in there, does everyone go back aboard with the downed.
 - **Your call (settings tab, off as shipped):** buying the missing list (`!buy`), being asked before surgery while awake
   (`!operate`), and wiring a new device to the nearest junction box (`!wire`).
 - **In F3:** `[CWP 母港]`, `[CWP 玩家要求]`, `[CWP 哨站]`, `[CWP 守站]`, `[CWP 清潔]`, `[CWP 蟲巢]`; `cwp_home` for the docked summary.
 - **Off:** `<Home enabled>` (the home scope: the watch, restocking, the station's work and its departure rules),
   `<HomeFixes requests>`, `<HomeFixes fabhelp fabwhole>` (the fabricator), `<HomeFixes stock>`, `<BoardFixes dockscope>` (docked and calm, the sub's chores go to the crew
-  aboard first), `<HomeFixes household powersense stationdefence cleaning nests stationhands>` one by one.
+  aboard first), `<HomeFixes household powersense stationdefence cleaning nests stationhands balance stationgear stationscrap>` one by one.
 
 ### Navigation and departure
 
@@ -457,11 +460,11 @@ What such a log holds, drawn: 160 seconds of a round played with 2.25.2, from `t
   one player with 8 to 10 bots, hosted from the game); that drove 2.25.2. 2.25.2 was played in two rounds (12-23, 9 minutes at sea with
   fights and 23 docked, one player with ten bots): nobody died or went down, no exception, and many smaller faults: 53 are
   repaired in 2.26.0, the rest are planned for later.
-  **2.26.0 itself has not been run in the game.** How it was checked instead is in the [changelog](CHANGELOG.md#what-was-not-tested).
-- **Speed, measured in those two rounds:** CWP 2.25.2 took 3.6 % (at sea) and 3.8 % (docked) of the server's time with ten bots; during the second
-  one other programs were busy on the same PC. The goal is under 1.5 %, and it was not reached. 2.26.0 does less work per second; how much less in play is not
-  measured yet.
-- **Never confirmed in game:** what is new in 2.26.0; of 2.25.2 being carried to a bed, the help for a player at a gun or a patient, and guns against
+  2.26.1 was played in three rounds (12-24, 55 minutes, one player with ten bots and about 77 mods): no exception; it drove 2.26.2.
+  **2.26.2 itself was only started on a test server**, without a station ([what is not tested](CHANGELOG.md#not-tested)).
+- **Speed, measured with ten bots:** 2.25.2 took 3.6 % (at sea) and 3.8 % (docked) of the server's time, 2.26.1 2.7 % at sea and 3.8 % docked at a big
+  station under a long alarm. Other programs were busy on the same PC in some of these rounds. The goal is under 1.5 %, and it is not reached yet.
+- **Never confirmed in game:** what is new in 2.26.2; of 2.25.2 being carried to a bed, the help for a player at a gun or a patient, and guns against
   repairs under an enemy submarine's fire; the departure recall, operating in an arrest, a station under attack, hauls by crate,
   burning nests, buying and wiring; hostile outposts, Thalamus and automatic turrets. Every session so far had one player hosting a campaign: several players at once,
   single player and a dedicated server are checked in the code only. For anything else, see [COMPATIBILITY](docs/COMPATIBILITY.md#not-tested--limits).

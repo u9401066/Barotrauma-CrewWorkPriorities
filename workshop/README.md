@@ -51,20 +51,20 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
 6. The GitHub description: `gh repo edit --description "<the description line of github-about.txt>"` and
    `--add-topic <topic>` for each topic.
 
-## What to upload for 2.26.1
+## What to upload for 2.26.2
 
-Steam has 2.23.0.1; 2.25.2 and 2.26.0 were released on GitHub only. So nearly everything on the page is new:
+Steam has 2.26.1 (uploaded 2026-12-24), with the new description on the Traditional Chinese page only: paste it on the English page too (*Edit title & description*, language English), and take the old tags off.
 
 | # | What | From |
 | --- | --- | --- |
-| 1 | The mod itself, title exactly `Crew Work Priorities` | `LocalMods/CrewWorkPriorities`, after `tools/install-to-game.ps1` (2.26.1) |
-| 2 | Change note, everything since 2.23.0.1 | `workshop/changenote.txt` |
+| 1 | The mod itself, title exactly `Crew Work Priorities` | `LocalMods/CrewWorkPriorities`, after `tools/install-to-game.ps1` (2.26.2) |
+| 2 | Change note, what is new since 2.26.1 | `workshop/changenote.txt` |
 | 3 | Description, with two diagrams: push `main` to GitHub first, they are read from there | `workshop/description.bbcode` |
 | 4 | Preview | `workshop/preview.gif` |
-| 5 | Gallery: the three films (`docs/images/demos/`: mining, escort, first-aid), six picture stories, then the thirteen cards (their footer says 2.26.1) in place of the old ones, in the order below | `docs/images/scenes/`, `docs/images/cards/` |
+| 5 | Gallery: the three films (`docs/images/demos/`: mining, escort, first-aid), six picture stories, then the thirteen cards (their footer says 2.26.2) in place of the old ones, in the order below | `docs/images/scenes/`, `docs/images/cards/` |
 | 6 | The GitHub description | `workshop/github-about.txt` |
 
-After the first played evening of 2.26.1: the testing line in the description.
+After the first played evening of 2.26.2: the testing line in the description.
 
 ## Gallery images
 

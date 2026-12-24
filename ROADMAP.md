@@ -1,13 +1,12 @@
 # Roadmap
 
-What comes after 2.26.0, in order, and what each step changes for the crew. What has shipped is in the
+What comes after 2.26.2, in order, and what each step changes for the crew. What has shipped is in the
 [CHANGELOG](CHANGELOG.md); the reasoning behind the 2.22 line is the [2.22 design](docs/design/2.22-DESIGN.zh-TW.md)
 (Traditional Chinese). [繁體中文](ROADMAP.zh-TW.md)
 
-**Status (2026-12-24):** 2.26.0 is built and has had its final review: an inside that several crews can share, less work for the server, good turret
-rounds kept for the big targets, and the repairs of what the first two rounds of 2.25.2 showed. It has **not been played yet**. 2.25.2 was played on 12-23, 9 minutes at sea with fights and 23
-docked: no death, no exception, and 3.6 to 3.8 % of the server's time with ten bots, where the goal is under 1.5 %. Next is a played evening of
-2.26.0, two rounds in a row above all, then 2.27.0. Version numbers below are plans, not promises: an item moves when a review or a played round
+**Status (2026-12-24):** 2.26.2 repairs what the first evening of 2.26.1 showed (three rounds, 55 minutes, ten bots, about 77 mods, no exception) and brings
+back functions that later versions had lost. CWP took 2.7 to 3.8 % of the server's time there; the goal is under 1.5 %. Next is a played evening of 2.26.2 with a stay at the own station, then
+2.27.0, whose first part (old ways and layers taken out, about 3,200 lines, and the test harness out of the mod) is done on its branch. Version numbers below are plans, not promises: an item moves when a review or a played round
 says it is not ready, and the move is written here.
 
 ## At a glance
@@ -85,6 +84,9 @@ flowchart TD
 | 2.23.0.1 | 2026-12-23 | Hotfix: the Steam copy finds its own settings, medical data and presets |
 | 2.25.2 | 2026-12-23 | The crew as teammates: fights back while it repairs, helps and asks players, carries the downed to a bed; every player's own language (five); pistols in peace; routes; every way to play checked in the code |
 | 2.26.0 | 2026-12-24 | A new inside: the crew's state in objects, one set per crew, new each round; less work per second, no self-check in play. And the repairs from the first two rounds of 2.25.2: wounds, guns, breaches, stores, the fabricator, F3 |
+| 2.26.0.1 | 2026-12-24 | Hotfix: 2.26.0 did not load (one line LuaCs's compiler refused) |
+| 2.26.1 | 2026-12-24 | Mining and everybody outside: out, to the ore and home again by a door that opens |
+| 2.26.2 | 2026-12-24 | Guns and rounds that fit, an alarm only for who gets in, residents beside the crew, boat and station supplying each other, swaps with backpacks, crates and small craft as storage again |
 
 ## 2.26.0: one engine for several crews, and the repairs of 12-23
 

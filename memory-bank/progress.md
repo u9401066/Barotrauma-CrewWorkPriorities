@@ -1,6 +1,6 @@
 # Progress
 
-> 中文摘要：CWP 的進度表：已完成的版本（每版一行，最新發布的是 2.25.2）、進行中的 2.26.0（一個引擎、好幾組船員，加上 2.25.2 頭兩局的修正；全部合併，最後審查也做完了，等範圍檢查、發布和第一局）、之後的 2.27.0（改進優化版）和 2.28.0（敵船船員和 PvP）。
+> 中文摘要：CWP 的進度表：已完成的版本（每版一行，最新發布的是 2.26.2）、進行中的 2.27.0（改進優化版，第一部分「刪舊程式」已在分支上）和 2.28.0（敵船船員和 PvP）。
 
 Updated on every important operation, first of all the Memory Bank files (order: progress > activeContext > decisionLog).
 The full notes per version are in [CHANGELOG](../CHANGELOG.md); the plan is in [ROADMAP](../ROADMAP.md).
@@ -10,7 +10,7 @@ The full notes per version are in [CHANGELOG](../CHANGELOG.md); the plan is in [
 Dates are release dates from the CHANGELOG, with the release or hotfix branch where one exists. "Static checks only" means nothing in that version ran in the game before it
 shipped; the owner tests in play.
 
-### 2.26.2 (hotfix, under way)
+### 2.26.2 (hotfix, 2026-12-24, `release-2.26.2`)
 
 - [x] **Seven packages merged and read together** (2026-12-24, branch `int-2.26.2`, G70). Built apart: one everyday gun and rounds that fit (hf2); the
   station's alarm only for an enemy who gets in, residents beside the crew, used-up things taken apart, the manager's report (hf3); crates and small
@@ -19,8 +19,8 @@ shipped; the owner tests in play.
   the moment the stay counts, before the docking report; loads offered only to who can carry and store them; products put ashore by the balance's own
   carry; what somebody fetches for the other side is his; the armory shut while the station is only being cleared; old advice gone. Read once more: an order given
   after a gift still fetches the kit; a full output nobody empties no longer holds the survey back. Built on both sides,
-  the hook's selected checks; **nothing of 2.26.2 has run in a game**.
-- [ ] **The sub and our station in balance** (2026-12-24, branch `hotfix-2.26.2-hf7`, owner's decision of that day): one table and one carry both ways
+  the hook's selected checks. Started in the test copy (K-01, Dugong, Neurotrauma, short rounds, exc=0); **nothing about the station has run in a game**.
+- [x] **The sub and our station in balance** (2026-12-24, branch `hotfix-2.26.2-hf7`, owner's decision of that day): one table and one carry both ways
   (`Logistics/Harbor`, rule `Domain/Home/BalanceRules.cs`, switch `<HomeFixes balance>`) in place of the spares, the surplus and the stock targets'
   draws. The rule was run offline over a real save and made-up homes: stable after one round, the next moves nothing. Not run in the game.
   Reviewed the same day: the sub's stack of a material comes before the station's (crafts take from the sub alone), a broken fabricator still counts, what
