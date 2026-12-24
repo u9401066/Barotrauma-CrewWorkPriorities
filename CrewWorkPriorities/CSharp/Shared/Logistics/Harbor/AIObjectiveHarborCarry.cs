@@ -82,7 +82,8 @@ namespace CrewWorkPriorities
             var fetch = Items.FirstOrDefault(i => Open(i) && !i.IsOwnedBy(character));
             if (fetch != null)
             {
-                if (fetch.GetRootInventoryOwner() is Character other && other != character)
+                // Somebody has it, or a player said meanwhile that nobody touches its cabinet.
+                if ((fetch.GetRootInventoryOwner() is Character other && other != character) || TakeGate.IsKept(fetch))
                 {
                     skipped.Add(fetch);
                     return;

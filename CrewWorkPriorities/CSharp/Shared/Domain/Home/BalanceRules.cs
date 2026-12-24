@@ -113,14 +113,20 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// What becomes of the shortage: <paramref name="move"/> is what the rule would send, <paramref name="coming"/> how many of those are
-        /// offered or carried; <paramref name="left"/>: how many are missing beyond that. A shortage under its batch is none.
+        /// offered or carried; <paramref name="left"/>: how many are missing beyond that, of what is to be made or bought without those the other
+        /// side has and something holds back. While nothing of them can come at all, that is the answer: bought ones would find
+        /// no place in a full station either. A shortage under its batch is none.
         /// </summary>
         public static RowState State(in BalanceSide boat, in BalanceSide station, int batch, int over, in BalanceMove move, int coming, bool craftable, out int left)
         {
             int least = Math.Max(1, batch);
             int missing = (boat.Missing >= least ? boat.Missing : 0) + (station.Missing >= Math.Max(least, over) ? station.Missing : 0);
             left = Math.Max(0, missing - Math.Max(0, coming));
-            return missing == 0 ? RowState.None : left == 0 ? RowState.Coming : move.Count >= missing ? RowState.Blocked : craftable ? RowState.Make : RowState.Buy;
+            if (missing == 0) { return RowState.None; }
+            if (left == 0) { return RowState.Coming; }
+            if (move.Count >= missing || (move.Count > 0 && coming <= 0)) { return RowState.Blocked; }
+            left -= Math.Max(0, move.Count - Math.Max(0, coming));
+            return craftable ? RowState.Make : RowState.Buy;
         }
 
         /// <summary>A load already offered is still right: the receiver, with the load, isn't over what it may hold, and the giver, without it, isn't short.</summary>
