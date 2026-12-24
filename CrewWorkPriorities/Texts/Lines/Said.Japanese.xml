@@ -2244,6 +2244,7 @@
   <!-- Medical/Supplies/BloodBank.Donors.cs -->
   <cwptext.03dd3802>[0]失う（失血耐性が不均一、[1]を超えると危険）</cwptext.03dd3802>
   <cwptext.06077db9>[0]秒前に献血したばかり</cwptext.06077db9>
+  <cwptext.0d959aab>戦闘中で、持ち場についているか救助中</cwptext.0d959aab>
   <cwptext.14e1cef7>血圧[0]（[1]以上必要）</cwptext.14e1cef7>
   <cwptext.19500db1>水中にいる</cwptext.19500db1>
   <cwptext.2f0ddde4>血液型が未検査</cwptext.2f0ddde4>

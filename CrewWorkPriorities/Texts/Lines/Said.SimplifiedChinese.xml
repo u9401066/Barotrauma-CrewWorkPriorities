@@ -2244,6 +2244,7 @@
   <!-- Medical/Supplies/BloodBank.Donors.cs -->
   <cwptext.03dd3802>会被抽 [0]（失血抗性不平均，超过 [1] 不安全）</cwptext.03dd3802>
   <cwptext.06077db9>[0] 秒前才捐过</cwptext.06077db9>
+  <cwptext.0d959aab>战斗中，在岗位上或在救人</cwptext.0d959aab>
   <cwptext.14e1cef7>血压 [0]（要 [1] 以上）</cwptext.14e1cef7>
   <cwptext.19500db1>在水里</cwptext.19500db1>
   <cwptext.2f0ddde4>血型还没验</cwptext.2f0ddde4>

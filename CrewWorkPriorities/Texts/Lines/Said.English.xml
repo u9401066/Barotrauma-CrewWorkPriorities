@@ -2244,6 +2244,7 @@
   <!-- Medical/Supplies/BloodBank.Donors.cs -->
   <cwptext.03dd3802>would lose [0] (uneven blood loss resistance, above [1] isn't safe)</cwptext.03dd3802>
   <cwptext.06077db9>gave blood [0] s ago</cwptext.06077db9>
+  <cwptext.0d959aab>fighting: at a post or saving somebody</cwptext.0d959aab>
   <cwptext.14e1cef7>blood pressure [0] (needs [1] or more)</cwptext.14e1cef7>
   <cwptext.19500db1>in the water</cwptext.19500db1>
   <cwptext.2f0ddde4>blood type not tested</cwptext.2f0ddde4>

@@ -2244,6 +2244,7 @@
   <!-- Medical/Supplies/BloodBank.Donors.cs -->
   <cwptext.03dd3802>потеря составит [0] (сопротивление кровопотере неравномерно, больше [1] опасно)</cwptext.03dd3802>
   <cwptext.06077db9>кровь уже взята [0] с назад</cwptext.06077db9>
+  <cwptext.0d959aab>идёт бой: на посту или спасает кого-то</cwptext.0d959aab>
   <cwptext.14e1cef7>давление [0] (нужно от [1])</cwptext.14e1cef7>
   <cwptext.19500db1>в воде</cwptext.19500db1>
   <cwptext.2f0ddde4>группа крови не проверена</cwptext.2f0ddde4>
