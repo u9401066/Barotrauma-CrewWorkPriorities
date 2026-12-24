@@ -165,7 +165,7 @@ first-round section that is not here was folded into one of these.
 | 母港, 玩家要求, 庫存目標, 哨站 | 2.22.1 | The home loop, chat requests, stock targets and crafting, the outpost's spares |
 | 紀錄、設定與相容, 工作板經濟, 敵我、補丁與敵船, 執行器與戰後 | 2.22.2 | Logging and settings, layers and risk caps, sides and the enemy vessel, the actuator |
 | 設定選單, 撤離, 電力 | 2.22.3 | The settings window, evacuation (2.22.6: the kept carry), starved loads (2.22.8: PowerFeed) |
-| 效能, 狀態機, 事故 | 2.22.4 | Phases and the frame mark, every machine spec and mirror, breach and fire incidents |
+| 效能, 狀態機, 事故 | 2.22.4 | Phases and the frame mark, every machine spec and the lease mirror, breach and fire incidents |
 | 開放水域, 收尾, 查看 | 2.22.5 | Water calls through the board, recovery checklists, clue surveys |
 | 出艙救援 | 2.22.6 | Every outside rescue run ends with a line and a reason |
 | 物流, 執行器, 雜務, 拾回 | 2.22.7 | The stock ledger's rows, one trip table, pinned chores, salvage ownership |
@@ -1173,7 +1173,7 @@ These mistakes have led to wrong conclusions before:
     reason, and the way out agrees with storage, the home scope and the fabricators (a shelf that refills, crossing only
     when its own place has none, a batch that contains it and leaves the sub's keep); a suit in a dead locker gets its tank.
   - `CarrySmoke`: which carried containers of every mod tidying opens and which go back whole; per bot: the locked weapon
-    is on it with ammo aboard (or melee) and isn't given back, vanilla's re-equip list lets go; with `ledger="on"` every
+    is on it with ammo aboard (or melee) and isn't given back, vanilla's re-equip list lets go; every
     carried item has an entry or a kept reason, nothing claimed, given or hauled by an escort is queued to go back, and
     every bag tidying doesn't open holds nothing stray.
   - `RodsSmoke`: every rod prefab's recycle line and which reactors take it; every rod present (cabinets, floors,

@@ -12,8 +12,7 @@ namespace CrewWorkPriorities
     /// gave up within seconds 97% of the time). 2.20.7: tidying is the one that puts things back; what to put back is the
     /// carry ledger's verdict (<see cref="CarryLedger"/>: no live claim, not kept by <see cref="KeptWhy"/>, not a player's
     /// gift or an escort's haul), the bags included (before, only the backpack slots: what the pockets had packed stayed
-    /// for good); empties go to <see cref="Empties.Stow"/> first. &lt;Carry ledger="shadow"/"off"&gt;: 2.20.6's choice
-    /// (the backpack slots, and only spent tanks, replaced tools and stray ammo from the bags). When full slots block a
+    /// for good); empties go to <see cref="Empties.Stow"/> first. When full slots block a
     /// restock, it tidies sooner and the medic's extra medicine counts too. A trip that ends is judged by how it ended
     /// (<see cref="Executor.Trips.EndOf"/>, Tidy.Trips.cs): called away is no failure; only "no cabinet at all" waits, per kind of
     /// item and place. The module also carries the ledger's section, hook and patch. 2.22.7 (§3.7): the bot's restock pass

@@ -21,8 +21,6 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Character, (double At, List<Spot> Near)> nearby = new Dictionary<Character, (double, List<Spot>)>();
             public readonly Dictionary<Character, double> touched = new Dictionary<Character, double>();
             public Level scanned;
-            public int learnt;
-            public int avoided;
         }
     }
 }

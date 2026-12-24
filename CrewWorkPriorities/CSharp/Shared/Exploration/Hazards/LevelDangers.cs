@@ -61,8 +61,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, (double At, List<Spot> Near)> nearby => Mine.nearby;
         private static Dictionary<Character, double> touched => Mine.touched;
         private static ref Level scanned => ref Mine.scanned;
-        private static ref int learnt => ref Mine.learnt;
-        private static ref int avoided => ref Mine.avoided;
 
         /// <summary>
         /// The push away from one danger (pure): nothing beyond its size plus the margin, growing to 1 at its edge and inside.
@@ -135,7 +133,6 @@ namespace CrewWorkPriorities
             if (spots.Count(s => !double.IsInfinity(s.Until)) >= 64) { return; }
             spots.Add(new Spot { At = at, Radius = Settings.LearntRadius, Name = what, Until = now + Settings.Memory });
             nearby.Clear();
-            learnt++;
             var sub = Submarine.MainSub;
             string where = sub == null ? "" : $"（離船 {Vector2.Distance(at, sub.WorldPosition) / 100f:0} 公尺，{Gunnery.Bearing(at - sub.WorldPosition)}方）";
             Log.Line($"[CWP 危險迴避] {victim.Name} 在船外被{what}弄傷{where} → 記下這個位置，{Settings.Memory / 60f:0} 分鐘內大家繞開", Color.Orange);
@@ -190,7 +187,6 @@ namespace CrewWorkPriorities
                 {
                     if (touched.Count > 64) { touched.Clear(); }
                     touched[c] = now;
-                    avoided++;
                     if (inside != null) { Log.Line($"[CWP 危險迴避] {c.Name} 碰到會傷人的地方（{inside.Name}）→ 往外游", Color.Orange); }
                 }
             }

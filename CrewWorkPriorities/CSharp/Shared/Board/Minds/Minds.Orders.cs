@@ -13,8 +13,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Minds
     {
-        private static ref int acks => ref Mine.acks;
-
         /// <summary>Before the order is set: our line will answer it (vanilla's is turned off) when it can be said now.</summary>
         internal static void SetOrderPrefix(AIObjectiveManager __instance, Character ___character, ref bool speak, out bool __state)
         {
@@ -55,7 +53,6 @@ namespace CrewWorkPriorities
                 try { bot.Speak(TextManager.Get(allowed ? "DialogAffirmative" : "DialogNegative").Value, null, 1f); }
                 catch (Exception e) { ModLog.Error("Minds.SetOrder", e); }
             }
-            acks++;
             try
             {
                 Feel(bot, MindEvent.Ordered);

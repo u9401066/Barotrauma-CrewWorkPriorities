@@ -252,13 +252,8 @@ namespace CwpInspect
         private static void Read(SemanticModel model, InvocationExpressionSyntax call, MemberAccessExpressionSyntax access, string type, string tag, Dictionary<string, object> bound)
         {
             var a = call.ArgumentList.Arguments;
-            var names = a.Count == 0 ? null : Value(model, a[0].Expression, bound) is string one ? new List<string> { one } : LoopNames(model, a[0].Expression);
-            if (names == null)
-            {
-                dynamic.Add(Where(call));
-                return;
-            }
-            foreach (var name in names) { Read(model, call, access.Name.Identifier.Text, type, tag, name, bound); }
+            if (a.Count > 0 && Value(model, a[0].Expression, bound) is string name) { Read(model, call, access.Name.Identifier.Text, type, tag, name, bound); }
+            else { dynamic.Add(Where(call)); }
         }
 
         /// <summary>One typed read of a known name.</summary>
@@ -321,28 +316,6 @@ namespace CwpInspect
             if (c.HasValue) { return c.Value; }
             if (e is IdentifierNameSyntax id && model.GetSymbolInfo(id).Symbol is IParameterSymbol p && bound.TryGetValue(p.Name, out var v)) { return v; }
             return null;
-        }
-
-        /// <summary>
-        /// The names a foreach variable takes when it loops over a field initialised with constant strings (Refuel's
-        /// LegacySettings.Attributes); null otherwise.
-        /// </summary>
-        private static List<string> LoopNames(SemanticModel model, ExpressionSyntax e)
-        {
-            if (e is not IdentifierNameSyntax id || model.GetSymbolInfo(id).Symbol is not ILocalSymbol local) { return null; }
-            if (local.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() is not ForEachStatementSyntax loop) { return null; }
-            if (model.GetSymbolInfo(loop.Expression).Symbol is not IFieldSymbol field) { return null; }
-            if (field.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() is not VariableDeclaratorSyntax declarator || declarator.Initializer == null) { return null; }
-            var fieldModel = model.Compilation.GetSemanticModel(declarator.SyntaxTree);
-            var items = declarator.Initializer.Value switch
-            {
-                InitializerExpressionSyntax list => list.Expressions,
-                ArrayCreationExpressionSyntax array when array.Initializer != null => array.Initializer.Expressions,
-                ImplicitArrayCreationExpressionSyntax array => array.Initializer.Expressions,
-                _ => default,
-            };
-            var names = items.Select(x => fieldModel.GetConstantValue(x).Value as string).ToList();
-            return names.Count == 0 || names.Any(n => n == null) ? null : names;
         }
 
         /// <summary>The string constant of argument <paramref name="i"/> (null: none or not one).</summary>
