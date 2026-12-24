@@ -190,8 +190,8 @@ namespace CrewWorkPriorities
         /// <summary>2.22.8 (K3, SPEC-2.22.8 §3.8 P2): the battery is charged by PowerFeed's jobs (with reactor headroom), else announced.</summary>
         private static readonly RemedyKind[] battery = { RemedyKind.Charge, RemedyKind.Announce };
         private static readonly RemedyKind[] advise = { RemedyKind.Advise };
-        /// <summary>2.22.7 review (ledger-2): free cabinet room is never bought; with nothing to move, bin or pile the row announces.</summary>
-        private static readonly RemedyKind[] storage = { RemedyKind.Move, RemedyKind.DeconBin, RemedyKind.SalePile, RemedyKind.Announce };
+        /// <summary>2.22.7 review (ledger-2): free cabinet room is never bought; with no bin or pile the row announces. 2.27.0: nothing goes to the station for want of room.</summary>
+        private static readonly RemedyKind[] storage = { RemedyKind.DeconBin, RemedyKind.SalePile, RemedyKind.Announce };
         /// <summary>2.22.7 review (ledger-14): a players' material target (&lt;Target kind="material"&gt;): moved, crafted, else advised.</summary>
         private static readonly RemedyKind[] material = { RemedyKind.Move, RemedyKind.Craft, RemedyKind.Advise };
         private static readonly RemedyKind[] move = { RemedyKind.Move };

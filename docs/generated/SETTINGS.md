@@ -562,7 +562,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<HomeFixes deconbin>` | Feature | true |  | now / 立即 | Deconstruct bin | 指定拆解箱 | deconbin：玩家用 cwp_storage decon &lt;櫃子 ID&gt; 指定的拆解箱（cwp_storage decon 列出、cwp_storage decon off &lt;ID&gt; 取消）， 裡面的東西由 bot 拿去最近的空解構儀（哨站的也行），拆出來的收進櫃子 |
 | `<StockFixes ledger>` | Feature | true |  | now / 立即 | Stock ledger | 庫存帳 | ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買 |
 | `<StockFixes advisebuy>` | Feature | true |  | now / 立即 | Suggest purchases | 建議購買 | advisebuy：船上補不到也做不出時，列出建議購買的清單（在有商店的港口附上價格） |
-| `<StockFixes storage>` | Feature | true |  | now / 立即 | Storage room | 收納容量 | storage：收納有容量：櫃子快滿時，在家把多的搬去哨站、把拆解箱裡的拿去拆、把可賣的放到你指定的待售櫃（cwp_storage sale） |
+| `<StockFixes storage>` | Feature | true |  | now / 立即 | Storage room | 收納容量 | storage：收納有容量：櫃子快滿時，把拆解箱裡的拿去拆、把可賣的放到你指定的待售櫃（cwp_storage sale） |
 | `<StockFixes surgical>` | Feature | true |  | now / 立即 | Surgical supplies in the stock ledger | 手術耗材入庫存帳 | surgical="true"：手術耗材入庫存帳：縫線（醫療加工台一批 16 條）、每張手術台各一個麻醉氣瓶和一個透析器或濾毒濾芯 （照手術台自己的槽位）、引流管 2、針照醫療包的數量、骨釘 1（只報告）加進庫存目標（加在後面，從不取代） |
 | `<StockFixes homelist>` | Feature | true |  | now / 立即 | Shopping list at home | 在家說下個港口要買什麼 | homelist="true"：在家說下個港口要買什麼：停在自己的站點時，每次停靠說一次採購清單， 說成「家裡補不到，下一個港口要買」（站點有商店時附價格）。 |
 | `<StockFixes triphours>` | Value | 1 | 0.25–6 | now / 立即 | Assumed trip length (h) | 假設航程（小時） | triphours（0.25–6，預設 1）：還沒有紀錄時，假設一趟航程幾小時（用來算出港前要帶多少）。 |

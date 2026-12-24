@@ -7,9 +7,10 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// 過橋 (2.27.0): whether a thing may go to the other side of the dock for a need, and why not. In this order: the players-first gate
-    /// (<see cref="TakeGate"/>), what never crosses, what crossed already this stay, then how many its side keeps: a rescue takes the
-    /// last one, an empty machine people live by leaves the reserve (&lt;Home reserveoxygen reservefuel&gt;), stock leaves
-    /// <see cref="FloorOf"/>, the one table of what a side keeps. Within one side nobody asks here.
+    /// (<see cref="TakeGate"/>), what never crosses, then, but for a thing on its way back to its own side and a tank lent to the
+    /// other's shelf, what crossed already this stay and how many its side keeps: a rescue takes the last one, an empty machine
+    /// people live by leaves the reserve (&lt;Home reserveoxygen reservefuel&gt;), stock leaves <see cref="FloorOf"/>, the one table
+    /// of what a side keeps. Within one side nobody asks here.
     /// </summary>
     internal static class DockGate
     {
@@ -34,10 +35,12 @@ namespace CrewWorkPriorities
             var verdict = TakeGate.Judge(item);
             // What a player just put down may save a life.
             if (verdict != PlayerFirstVerdict.Free && !(urgent && verdict is PlayerFirstVerdict.Recent or PlayerFirstVerdict.PlayerMade)) { return PlayerFirstRule.Words(verdict); }
-            if (!urgent && TakeGate.MarkOf(item) == PlayerMark.JustPut) { return "玩家這次停靠放的"; }
+            // What a player moves belongs where he puts it (its record goes): one that has to go back was carried off by a bot since.
+            if (!urgent && need != DrawNeed.Return && TakeGate.MarkOf(item) == PlayerMark.JustPut) { return "玩家這次停靠放的"; }
             if (StaysPut(item, need) is string stays) { return stays; }
-            if (need != DrawNeed.Rescue && Crossed(item)) { return "這次停靠才搬過來的"; }
+            // Before the next question: a tank sent over full comes back empty for the shelf when the station has none of its own.
             if (need is DrawNeed.Return or DrawNeed.Loan) { return null; }
+            if (need != DrawNeed.Rescue && Crossed(item)) { return "這次停靠才搬過來的"; }
             var from = to == HomePlace.Station ? HomePlace.Sub : HomePlace.Station;
             int floor = need == DrawNeed.Rescue || left == int.MaxValue ? 0
                 : need != DrawNeed.Critical ? FloorOf(item, from)

@@ -135,7 +135,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The storage zones (K2's Storage.RoomRows, A-7.10): free slots against Weights.StorageFreeShare of all of them; a zone
-        /// under it is a gap whose remedies are the surplus to the station, the decon bin, the sale pile, advice.
+        /// under it is a gap whose remedies are the decon bin, the sale pile, advice.
         /// </summary>
         private static void CountStorage(double now)
         {

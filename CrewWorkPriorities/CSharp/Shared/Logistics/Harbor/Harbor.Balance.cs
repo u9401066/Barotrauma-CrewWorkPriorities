@@ -99,14 +99,27 @@ namespace CrewWorkPriorities
                     row.Move = new BalanceMove(next.To, give.Count);
                     if (give.Count > 0) { coming = give.Count - OfferRow(row, next.To, give, hands, ref held); }
                 }
-                bool craftable = row.Target is StockTarget t && StockTargets.RowOf(t.Key)?.Gap.Craftable > 0;
-                row.State = BalanceRules.State(row.Boat, row.Station, row.Batch, row.Over, next, coming, craftable, out row.Left);
+                row.State = BalanceRules.State(row.Boat, row.Station, row.Batch, row.Over, next, coming, Homemade(row), out row.Left);
                 row.Stuck = row.State is RowState.None or RowState.Coming ? "" : row.State == RowState.Blocked ? held : WhyNone(row);
                 Unsaid(row, now);
             }
             NoteTable();
             Perf.End(PBalance, started);
         }
+
+        /// <summary>
+        /// The crew closes the shortage by its own work: a craft plan, empties a shelf refills, a medicine the medic makes, boxes the
+        /// ammunition stock fills up (both only as far as the sub itself is short). What is left is to be bought.
+        /// </summary>
+        private static bool Homemade(BalanceRow row) => row.Target is StockTarget t
+            ? StockTargets.RowOf(t.Key) is StockTargets.Row r && (r.Gap.Craftable > 0 || (r.Empty > 0 && StockTargets.RefillerFor(r) != null))
+            : row.Kind switch
+            {
+                _ when row.Boat.Missing == 0 => false,
+                StockKind.Medicine => MedicalCrafting.MakesAboard(row.What.Identifier),
+                StockKind.TurretAmmo => AmmoStock.Makes(row.What),
+                _ => false,
+            };
 
         /// <summary>The table's own time (cwp_perf): once every ten seconds in one call.</summary>
         private static readonly Perf.Slot PBalance = Perf.Part("哨站：兩邊平衡");

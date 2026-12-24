@@ -1758,7 +1758,6 @@
   <cwptext.a1a2c121>зарядит запас боеприпасов</cwptext.a1a2c121>
   <cwptext.a3ad3167>изготавливается дома по плану</cwptext.a3ad3167>
   <cwptext.a9908520>лежит где попало [0], на станции можно взять [1]</cwptext.a9908520>
-  <cwptext.bc9f8b09>дома отнести излишки на станцию</cwptext.bc9f8b09>
   <!-- Logistics/Stock/SurgicalStock.cs -->
   <cwptext.d9c55dad>[0] (операционный стол)</cwptext.d9c55dad>
   <!-- Logistics/Storage/FloorSweep.Board.cs -->

@@ -170,7 +170,7 @@ namespace CrewWorkPriorities
                 // What it sits in has a record of its own: that goes back, with this inside.
                 if (HomeScope.OuterRecord(item) != null) { continue; }
                 var lying = HomeScope.PlaceOf(item.Submarine);
-                if (lying == HomePlace.Away || lying == origin) { continue; }
+                if (lying == HomePlace.Away || lying == origin || !DockGate.May(item, origin, DrawNeed.Return, out _)) { continue; }
                 float distance = Vector2.DistanceSquared(item.WorldPosition, character.WorldPosition);
                 if (distance >= bestDistance) { continue; }
                 best = item;

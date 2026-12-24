@@ -91,13 +91,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A move closes the gap: a storage zone's surplus to the station (docked at home, &lt;HomeFixes surplus&gt;); the station's
+        /// A move closes the gap: the station's
         /// row from the sub's spares (StockTargets, docked at home); a sub row's loose units (the ledger's jobs, or StockTargets'
         /// docked at home) and, docked at home, the station's spares above its reserve.
         /// </summary>
         private static string MoveWhy(Row row, double now)
         {
-            if (row.Id.Kind == StockKind.Storage) { return Covered ? "在家把多的搬去哨站" : null; }
             var r = row.Count;
             if (r == null) { return null; }
             if (row.Side == HomeSide.Station) { return Covered && r.Gap.Drawable > 0 ? $"船上多的 {r.Gap.Drawable} 個帶去哨站" : null; }

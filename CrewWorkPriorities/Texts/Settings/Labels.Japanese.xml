@@ -209,7 +209,7 @@
   <cwp.setting.stockfixes.advisebuy>購入の提案</cwp.setting.stockfixes.advisebuy>
   <cwp.setting.stockfixes.advisebuy.desc>艦で補充も製作もできない物を、購入の提案として挙げます。ショップのある港では価格も付けます。これはただのリストです。乗組員が買うのは、「不足品の購入」をオンにして、!buy と答えたときだけです。「備蓄台帳」が必要。</cwp.setting.stockfixes.advisebuy.desc>
   <cwp.setting.stockfixes.storage>収納の容量</cwp.setting.stockfixes.storage>
-  <cwp.setting.stockfixes.storage.desc>ロッカーには容量があります。いっぱいに近づくと、基地では余りを基地へ運び、分解箱の中身を分解し、売る物を指定の売却用ロッカーに入れます。オフ：「置き場所がない」の1行だけ。</cwp.setting.stockfixes.storage.desc>
+  <cwp.setting.stockfixes.storage.desc>ロッカーには容量があります。いっぱいに近づくと、分解箱の中身を分解し、売る物を指定の売却用ロッカーに入れます。オフ：「置き場所がない」の1行だけ。</cwp.setting.stockfixes.storage.desc>
   <cwp.setting.stockfixes.noplace>「置き場所がない」を共有</cwp.setting.stockfixes.noplace>
   <cwp.setting.stockfixes.noplace.desc>ある種類のアイテムの置き場所がここにないとき（ロッカーが満杯、受け入れる物がない、1つもない、火災）、乗組員全員がそれを覚えます。同じ種類の物がどこかに収納されるか空きができるまで、整頓、床の片付け、バニラの片付けはそれを飛ばします。長く歩いて着けなかった場合、出発時より近づけなかったときだけ、そのロッカーを到達不可とします。オフ：作業ごとに待ちます（3分または10分）。</cwp.setting.stockfixes.noplace.desc>
   <cwp.setting.stockfixes.mainrepick>満杯のメイン保管棚を切り替える</cwp.setting.stockfixes.mainrepick>

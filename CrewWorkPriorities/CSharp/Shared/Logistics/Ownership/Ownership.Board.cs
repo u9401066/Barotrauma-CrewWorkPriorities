@@ -98,7 +98,8 @@ namespace CrewWorkPriorities
                 var origin = pair.Value;
                 if (origin == HomePlace.Away || item.Removed || Skipped(item, now) || !Lying(item, reference) || HomeScope.OuterRecord(item) != null) { continue; }
                 var lying = HomeScope.PlaceOf(item.Submarine);
-                if (lying == HomePlace.Away || lying == origin) { continue; }
+                // One that may not go back would hold one of the few places at every scan.
+                if (lying == HomePlace.Away || lying == origin || !DockGate.May(item, origin, DrawNeed.Return, out _)) { continue; }
                 offered.Add(StateOf(item, origin, 0));
             }
         }

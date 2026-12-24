@@ -209,7 +209,7 @@
   <cwp.setting.stockfixes.advisebuy>Советовать покупки</cwp.setting.stockfixes.advisebuy>
   <cwp.setting.stockfixes.advisebuy.desc>То, что нельзя пополнить или изготовить на подлодке, попадает в список советов о покупках, в порту с магазинами — с ценами. Это только список: команда покупает, только если вы включили «Покупать недостающее» и ответили !buy. Требуется «Учет запасов».</cwp.setting.stockfixes.advisebuy.desc>
   <cwp.setting.stockfixes.storage>Место на складе</cwp.setting.stockfixes.storage>
-  <cwp.setting.stockfixes.storage.desc>У шкафов есть вместимость: когда они почти полны, дома лишнее уходит на станцию, содержимое ящика для разборки разбирают, а товары на продажу кладут в ваш шкаф для продажи. Выкл.: только строка «некуда положить».</cwp.setting.stockfixes.storage.desc>
+  <cwp.setting.stockfixes.storage.desc>У шкафов есть вместимость: когда они почти полны, содержимое ящика для разборки разбирают, а товары на продажу кладут в ваш шкаф для продажи. Выкл.: только строка «некуда положить».</cwp.setting.stockfixes.storage.desc>
   <cwp.setting.stockfixes.noplace>Общая память «некуда положить»</cwp.setting.stockfixes.noplace>
   <cwp.setting.stockfixes.noplace.desc>Если какой-то вид предметов некуда деть (шкафы полны, ни один не принимает, шкафов нет, пожар), это помнит вся команда: раскладывание, уборка с пола и ванильная уборка пропускают его, пока что-то такое же не уберут или не освободится место. Если долгий путь прервался, шкаф считается недоступным, только если бот не стал к нему ближе. Выкл.: каждая задача ждет сама по себе (3 или 10 минут).</cwp.setting.stockfixes.noplace.desc>
   <cwp.setting.stockfixes.mainrepick>Менять полный главный шкаф</cwp.setting.stockfixes.mainrepick>

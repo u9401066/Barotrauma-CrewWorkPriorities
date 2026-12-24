@@ -261,7 +261,7 @@ namespace CrewWorkPriorities
                 $"cwpstoragefull{(int)place}{ZoneKeys[(int)zone]}", 3600f, crew: true);
         }
 
-        /// <summary>What a full zone's remedy is, in words: the sale pile at its place (r4b-3), or the advice (§3.6 order; the station move is Harbor's).</summary>
+        /// <summary>What a full zone's remedy is, in words: the sale pile at its place (r4b-3), or the advice (§3.6 order).</summary>
         private static string FullRemedy(HomePlace place)
         {
             var pile = SalePileAt(place);
