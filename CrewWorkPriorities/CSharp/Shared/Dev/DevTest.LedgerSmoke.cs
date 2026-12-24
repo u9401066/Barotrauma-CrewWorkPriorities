@@ -25,9 +25,23 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void LedgerSmoke()
         {
+            LedgerRunsCheck();
             LedgerClockCheck();
             ItemScanCheck();
             LedgerCostCheck();
+        }
+
+        /// <summary>
+        /// "帳本：每秒都有在跑": while the board's roster is fresh, the ledger, written just before it in the same second, is as
+        /// new (one that was never written has no clock to compare below), and none of the ship picture's calls is out for the round.
+        /// </summary>
+        private static void LedgerRunsCheck()
+        {
+            if (GameClock.Now - Roster.RefreshedAt > LedgerStale) { return; }
+            double behind = Roster.RefreshedAt - ShipLedger.At;
+            string stopped = string.Join("、", ShipPicture.Out);
+            Check("帳本：每秒都有在跑", behind <= LedgerStale && stopped.Length == 0,
+                $"{(double.IsNaN(behind) ? "這一回合一次都沒跑" : $"比名冊早 {behind:0.0} 秒")}；停用的：{stopped}");
         }
 
         /// <summary>

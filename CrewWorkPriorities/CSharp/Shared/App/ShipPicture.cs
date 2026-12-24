@@ -2,6 +2,8 @@
 // their 70 cells 61 only said a sentence. Called by Wiring, once a second.
 using Barotrauma;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -49,6 +51,9 @@ namespace CrewWorkPriorities
         private static ref double lastTick => ref Mine.lastTick;
         /// <summary>What a tick costs.</summary>
         private static Perf.Slot perf;
+
+        /// <summary>The calls that are out for the round, by name (the self check).</summary>
+        internal static IEnumerable<string> Out => calls.Where((c, i) => strikes[i] >= StrikeLimit).Select(c => c.Name);
 
         /// <summary>
         /// Once a second, from WorldState.Refreshed after the dispatch and before the board's tick. Only the server (or single
