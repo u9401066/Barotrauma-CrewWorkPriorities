@@ -19,6 +19,8 @@ namespace CrewWorkPriorities
         private sealed class CrewState : ModuleState
         {
             public const int Slot = 53;
+            public bool lookAgain;
+            public readonly HashSet<Item> surplus = new HashSet<Item>();
             public double nextBack;
             public readonly Dictionary<Item, double> dueSince = new Dictionary<Item, double>();
             public readonly Dictionary<Item, string> backWhy = new Dictionary<Item, string>();
@@ -41,6 +43,8 @@ namespace CrewWorkPriorities
             public double surveyedAt = double.NegativeInfinity;
             public readonly List<Running> running = new List<Running>();
             public readonly Dictionary<Item, double> made = new Dictionary<Item, double>();
+            public Item madeOffered;
+            public double madeHold;
             public readonly Dictionary<ItemPrefab, (double Until, string Why)> noBatch = new Dictionary<ItemPrefab, (double, string)>();
             public Pass pass;
             public int passes;

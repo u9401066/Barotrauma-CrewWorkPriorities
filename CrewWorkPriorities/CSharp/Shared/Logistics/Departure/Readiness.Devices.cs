@@ -1,7 +1,9 @@
 // 2.22.5 K4 (SPEC-2.22.5 §3.6 R7, design B12; contract C0): the departure check lists the sub's engines, ballast pumps and
 // sonar below the upkeep overhaul threshold (<Upkeep overhaul>, 95 by default; the ones below vanilla's repair
 // threshold are already on the 待修 line), in the readiness report and the departure notice, and a crewmate says the
-// ready.devices line once per docking. Report only: nothing new picks a bot (the overhaul repairs them while docked).
+// ready.devices line once per docking. Nothing new picks a bot: the overhaul repairs them while docked, and since 2.26.2 it takes a
+// device named here for known, though nobody has been in its room this stay (the line promised it, and with everybody ashore
+// the helm and the engine left port as worn as they were).
 // The component types: Ref R56 (Engine.cs, Pump.cs, Sonar.cs @ v1.15.40.0). A ballast pump is a pump tagged "ballast" or in a
 // room whose name has "ballast", as vanilla tells them apart (Ref R61 @ v1.15.40.0 0d8280eb13: Submarine.cs:1514 the
 // neutral-ballast setup, Hull.cs:1406 CreateRoomName, AIObjectivePumpWater.cs:60 skips Tags.Ballast pumps). Only while
@@ -31,14 +33,19 @@ namespace CrewWorkPriorities
         internal static void LowDevices(List<Item> into)
         {
             if (into == null || !Fixes.ShipReadyDevices.On || !Upkeep.Settings.Enabled || Upkeep.Settings.Overhaul <= 0f) { return; }
-            float below = Upkeep.Settings.Overhaul;
             foreach (var item in Item.RepairableItems)
             {
-                if (item == null || item.Removed || WorldState.IsDecor(item) || HomeScope.PlaceOf(item.Submarine) != HomePlace.Sub) { continue; }
-                if (item.ConditionPercentage >= below || !Upkeep.OnlyOverhaul(item) || !IsDevice(item)) { continue; }
-                into.Add(item);
+                if (item != null && Low(item)) { into.Add(item); }
             }
         }
+
+        /// <summary>One of the sub's listed devices, worn but not below vanilla's repair threshold.</summary>
+        private static bool Low(Item item) =>
+            !item.Removed && !WorldState.IsDecor(item) && HomeScope.PlaceOf(item.Submarine) == HomePlace.Sub &&
+            item.ConditionPercentage < Upkeep.Settings.Overhaul && Upkeep.OnlyOverhaul(item) && IsDevice(item);
+
+        /// <summary>The crew has named this device as worn at this docking (<see cref="SayDevices"/>): the overhaul knows of it.</summary>
+        internal static bool Named(Item item) => devicesSaid && Low(item);
 
         /// <summary>An engine, a sonar, or a ballast pump (tagged ballast or in a ballast room, as vanilla's own checks).</summary>
         private static bool IsDevice(Item item) =>

@@ -98,6 +98,7 @@ namespace CrewWorkPriorities
                     {
                         sb.AppendLine($"    穿戴：{string.Join(", ", profile.Wear.Select(w => Loadout.DescribeWear(character, w)))}");
                     }
+                    sb.AppendLine($"    {Outfit.DescribeBag(character)}");
                     if (profile.Arm != null && Armory.Settings.Enabled)
                     {
                         sb.AppendLine($"    {Armory.DescribeBot(character, profile.Arm)}");

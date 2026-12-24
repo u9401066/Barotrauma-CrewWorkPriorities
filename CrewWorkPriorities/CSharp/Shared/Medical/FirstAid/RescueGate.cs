@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
             // Down or out of breath: CPR and dragging need no item; nor does Neurotrauma's respiratory or cardiac arrest at any
             // vitality (play 13:59: the man in respiratory arrest was "fine" at 73 %). A passenger nobody has looked over yet:
             // the medic goes to look.
-            if ((Patients.NeedsNoItem(patient) && !DownAndWaiting(rescuer, patient)) || (Passengers.TreatedNow(patient) && !Passengers.Charted(patient))) { return true; }
+            if ((Patients.NeedsNoItem(patient) && !DownNeedsItems(patient)) || (Passengers.TreatedNow(patient) && !Passengers.Charted(patient))) { return true; }
             double now = GameClock.Now;
             var key = (rescuer, patient);
             // A watch that turned to "treat" since (Watch: rising, too big, not shrinking) doesn't wait for the pause or the cache.
@@ -101,8 +101,8 @@ namespace CrewWorkPriorities
             }
             if (!cache.TryGetValue(key, out var known) || now - known.At > CacheTime || Watch.EndedAfter(patient, known.At))
             {
-                if (quiet) { return Usable(rescuer, patient); }
-                known = (now, CanGive(rescuer, patient, out string across));
+                if (quiet) { return Usable(rescuer, patient) || ToBed(rescuer, patient); }
+                known = (now, CanGive(rescuer, patient, out string across) || ToBed(rescuer, patient));
                 if (cache.Count > 512) { cache.Clear(); }
                 cache[key] = known;
                 if (!known.Can)

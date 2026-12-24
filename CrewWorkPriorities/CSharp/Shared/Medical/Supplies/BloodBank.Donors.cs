@@ -87,7 +87,7 @@ namespace CrewWorkPriorities
             if (d == null) { return "不在了"; }
             if (!d.IsBot) { return "是玩家（只能問，不能抽）"; }
             if (!Config.IsManagedBot(d) || !WorldState.IsAvailable(d) || !HomeScope.IsHome(d.Submarine)) { return "不在船上或不能動"; }
-            return WhyNotBody(d);
+            return AtPost(d) ? "戰鬥中，在崗位上或在救人" : WhyNotBody(d);
         }
 
         /// <summary>

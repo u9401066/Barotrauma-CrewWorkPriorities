@@ -1,9 +1,18 @@
 # Active Context
 
-> 中文摘要：目前的焦點：2.26.0（裡面換成好幾組船員都能用的架構，加上 2.25.2 頭兩局找到的 53 項修正和「好彈留著」）全部合併在 dev-2.26，最後審查（21 個提交）和文件都做完了，等範圍檢查、發布，和作者的第一個晚上；還沒有人玩過。之後是 2.27.0（說話、船上生活、醫療、其他模組、換對的彈藥、速度、瘦身）。
+> 中文摘要：目前的焦點：2.26.2 發布了（槍和彈藥、哨站警報、居民一起做事、船和哨站互相補給、連背包互換、箱子和小艇收納），只在測試伺服器跑過短回合，等作者停靠自己的哨站玩一個晚上。它已併進 dev-2.27（第一部分「刪舊程式」R1、R2、R4、R8、R9 也在），接著做加速和瘦身的第二部分。
 
 ## Current focus
 
+- **2.26.2, merged** (2026-12-24, `int-2.26.2`, G70). Next: start it once in the test copy at the own station and look for the manager's name on the docking
+  line with what is short, `[CWP 哨站] 兩邊平衡`, a full crate going to the deconstructor and back, a bot staying as a player dressed it for two minutes.
+  For the owner: a gift is changed two minutes after he gave it, not at once, because his hold on a bot's gear comes first; whether a mark "a player put it here" from
+  earlier rounds should still hold back stock.
+- **2.26.2 in dev-2.27** (2026-12-24): what 2.27 deleted stays deleted. The station's old one-spare restock and the surplus carry are gone on both
+  sides; `<Upkeep restock>` holds back the machines' rows of the balance (`Harbor.Withheld`), the cabinet over there is `Harbor.PlaceFor`'s.
+  For the documents of 2.27.0: two diagrams still say 14 state machines, there are 12 since the escort and warden mirrors went.
+- **2.26.2, the balance** (2026-12-24): `Harbor.Balance/Needs/Count/Words.cs`; design in `docs/design/2.23-STATION.md` §7. For 2.27.0: a station
+  fabricator taking the station's materials (`Fabrication.Usable`), residents' tools besides the suit, the line above which the DLC sells.
 - **2.26.1** (2026-12-24): what the first starts in a copy of the game showed. `AIObjectiveLeaveSub.Clearing` (clear of the hatch
   before steering for the goal), `DoorControl.HandWorked`/`CanOpen`/`NodePenaltyPostfix` (a sea hatch without a button is no way, vanilla thinks it
   is), `Haul.EntryHull(bot)`, `Mining.FaceInSight`/`StandSpot`. Mining works from the order to the cabinet on the Typhon. Reviewed after that; the repairs
@@ -42,8 +51,7 @@
 - [ ] For the owner: may the crew refill or recycle empties a player put away; may it ask its questions at any friendly outpost; somebody at the inner door
   when an outer hatch has a hole; the 48 kept switches (proposal: all go in 2.27.0); the reactor's warden (proposal: a simpler rule).
 - [ ] Built against the word of the notes, on purpose: a player's own old bandage is cut too, and he is told (`Rounds.Dressings`, one line to change).
-- [ ] Known, for 2.27.0: foam grenades hardly ever thrown since 2.22.8, no outside weld in calm since 2.22.9, three settings of the outpost's restock
-  without effect.
+- [ ] Known, for 2.27.0: foam grenades hardly ever thrown since 2.22.8, no outside weld in calm since 2.22.9.
 - [ ] Guesses of the final review that only play can judge: nobody into a ballast tank with a creature 25 s from the hull, out at 12 s; good rounds
   brought below half a load; the board's self-check at 1 and 4 ms; no medicine for the stock while anybody has the fabricator open.
 - [ ] For 2.27.0: at an outpost of our own team fuel rods, weapons, extinguishers, tanks and the floor sweep may still take the mission's cargo

@@ -10,8 +10,8 @@ NPC 像真正的船員一樣分工。一個工作板接下船上每件工作，�
 
 [h2]Requirements｜需求[/h2]
 [list]
-[*]Barotrauma 1.15.x + [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]Lua For Barotrauma (LuaCs)[/url], enabled, [b]with C# allowed[/b]. Load LuaCs above CWP.
-需要 Barotrauma 1.15.x 和 LuaCs（啟用並[b]允許執行 C#[/b]）。LuaCs 放前面，CWP 放在它下面。
+[*]Barotrauma 1.15.x + [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCs For Barotrauma[/url], enabled, [b]with C# allowed[/b]. Load LuaCs above CWP.
+需要 Barotrauma 1.15.x 和 LuaCs（啟用、[b]允許 C#[/b]）。LuaCs 排在 CWP 上面。
 [*]Multiplayer: it runs on the host (or dedicated server); players download it with the mod list. Single player too (untested). Off in PvP and tutorials.
 多人遊戲在房主或專用伺服器上執行，玩家隨模組清單自動下載；單人也能用（未實測）。PvP 和教學時不作用。
 [*]Works with: Neurotrauma (full medical support), Enhanced Armaments, HaloWeapons/UNSC, Enhanced Immersion, Home & Harbor, EK mods. It reads other mods' own data instead of copying it.
@@ -34,8 +34,8 @@ NPC 像真正的船員一樣分工。一個工作板接下船上每件工作，�
 「陪同出艙」命令、找路回船、船外救援、打撈（預設關）。
 [*][b]Logistics｜後勤[/b]: one stock ledger for suits, oxygen, fuel, extinguishers, rods and cells; zoned storage, or say !cabinet weapons beside one; empties recycled.
 潛水衣、氧氣、燃料、滅火器、燃料棒、電池一本帳；分區收納，也能在櫃子旁打「!櫃子 武器」；空罐回收。
-[*][b]Home port｜母港 (Home & Harbor)[/b]: your station is a home: !status lists what to do and who does it; power, cleaning, defence, chat requests.
-把哨站當家：「!狀態」列出要做的事和誰做；用電、打掃、守站、聊天要東西。
+[*][b]Home port｜母港 (Home & Harbor)[/b]: ship and station supply each other, residents work along, the manager reports (!status); cleaning, defence, chat requests.
+船和哨站互相補給，居民一起做事，管理員回報（「!狀態」）；打掃、守站、聊天要東西。
 [*][b]Departure｜出港[/b]: hold the helm in port and the crew outside is called back; anyone missing is named with a reason.
 你在港內握住舵，外面的船員會被叫回船，沒回來的人點名並說明原因。
 [*][b]Crew｜船員[/b]: bots only know what the crew could know; personalities; free radio in calm, only what matters in a fight.
@@ -54,8 +54,8 @@ Each round ends with [CWP 回合] lines and one [CWP RESULT] line; red lines mea
 每回合結束會有 [CWP 回合] 和 [CWP RESULT]，出問題才有紅字。回報時請連同 CWP 版本貼到 GitHub Issue 或下方留言。
 
 [h2]Testing｜測試[/h2]
-Every release passes static checks; the author's campaign has about 78 mods. [b]2.26.1 has only run in short test rounds[/b]; what is untested is in the changelog.
-每一版都通過靜態檢查，作者的戰役約 78 個模組。[b]2.26.1 只在測試伺服器跑過短回合[/b]，沒測的都寫在更新紀錄。
+Every release passes static checks; the author plays with about 78 mods. [b]2.26.2 has only run in short test rounds without a station[/b]; untested parts: see the changelog.
+每一版都通過靜態檢查，作者的戰役約 78 個模組。[b]2.26.2 只在測試伺服器跑過短回合，沒有哨站[/b]，沒測的寫在更新紀錄。
 
 [h2]Languages｜語言[/h2]
 Follows your game's language. To change it: ESC → CWP Settings → first row, [b]Language / 語言[/b] (or !lang). Per player: English, 繁體中文, 简体中文, 日本語, Русский (last three not checked by native speakers). F3: English and Chinese, cwp_ output mostly Chinese.

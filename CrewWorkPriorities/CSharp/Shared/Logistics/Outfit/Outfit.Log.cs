@@ -19,7 +19,10 @@ namespace CrewWorkPriorities
         /// <summary>Logs the outcome of a finished swap; a failed item is skipped for a while, a changed slot holds.</summary>
         internal static void Settle(AIObjectiveManager manager, Character character, double now)
         {
-            if (!states.TryGetValue(character, out var state) || state.Objective == null || manager.Objectives.Contains(state.Objective)) { return; }
+            if (!states.TryGetValue(character, out var state) || state.Objective == null) { return; }
+            // 2.26.2: a player holds it or has just dressed it: a change begun before that is called off, nobody's fault.
+            if (manager.Objectives.Contains(state.Objective) && Armory.LeftBe(character) is string left) { Executor.Trips.Drop(manager, state.Objective, TripEnd.Preempted, left); }
+            if (manager.Objectives.Contains(state.Objective)) { return; }
             var objective = state.Objective;
             var yieldTo = state.YieldTo;
             state.Objective = null;
@@ -29,14 +32,27 @@ namespace CrewWorkPriorities
             {
                 state.Changed[objective.Slot] = now;
                 var old = objective.Old;
+                if (objective.With is Character with && old != null)
+                {
+                    Get(with).Changed[objective.Slot] = now;
+                    Log.Key(LogArea.Logistics, $"[CWP 換裝] {character.Name} 的 {old.Name} ↔ {with.Name} 的 {target.Name}（{SlotName(objective.Slot)}；{character.Name} 評分 {state.From:0.#}→{state.To:0.#}，{with.Name} 評分 {Score(with, target, Info(target)):0.#}→{Score(with, old, Info(old)):0.#}）", Color.LightGreen);
+                    TellGiver(with, state.TheirGift, target, null, old);
+                    if (TellGiver(character, state.Gift, old, with, target)) { return; }
+                    Speech.Say(character, Talk.Chatter, Topic.Outfit, $"{with.DisplayName}，這個{old.Name}你用比較合適，跟你換。", "cwpoutfit", 120f);
+                    Speech.Say(with, Talk.Chatter, Topic.Outfit, $"好啊，那我的{target.Name}給你。", "cwpoutfitswap", 120f, delay: 1.5f);
+                    return;
+                }
                 string rest = "";
                 if (old != null && !old.Removed)
                 {
-                    HandOver(old, yieldTo);
+                    // Kept for the crewmate where he can take it, not in this bot's own backpack.
+                    if (yieldTo != null && old.GetRootInventoryOwner() == character) { yieldTo = null; }
+                    if (yieldTo != null) { Reserve(old, yieldTo, YieldReserve); }
                     rest = old.GetRootInventoryOwner() == character ? $"，{old.Name} 先收進背包" : $"，{old.Name} 放回櫃子";
                     if (yieldTo != null) { rest += $"，讓給 {yieldTo.Name}"; }
                 }
                 Log.Line($"[CWP 換裝] {character.Name}：{old?.Name ?? "（空）"} → {target.Name}（{SlotName(objective.Slot)}：{state.Detail}；評分 {state.From:0.#}→{state.To:0.#}）{rest}", Color.LightGreen);
+                if (TellGiver(character, state.Gift, old, yieldTo, target)) { return; }
                 Speech.Say(character, Talk.Chatter, Topic.Outfit, $"換上{target.Name}了，比原本的好用。", "cwpoutfit", 120f);
                 return;
             }

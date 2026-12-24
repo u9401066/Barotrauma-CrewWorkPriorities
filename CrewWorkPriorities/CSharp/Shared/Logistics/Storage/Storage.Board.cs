@@ -167,7 +167,7 @@ namespace CrewWorkPriorities
             if (manager == null || m.Bot != null || !ShipMode.Gate(ShipGate.Chores) || !moves.Contains(m)) { return null; }
             if (Running(null) >= MaxMoves || bot.Inventory is not CharacterInventory inv || !HasFreeSlot(inv) || DivingGear.OrderKeepsGear(manager)) { return null; }
             if (!(m.Item.Container == m.From.Item || m.Item.RootContainer == m.From.Item) || !m.From.Item.HasAccess(bot) || !m.From.Item.IsInteractable(bot)) { return null; }
-            if (!Movable(m.Item, bot, now) || !HasPlace(m.To.Container, m.Item, bot)) { return null; }
+            if (!Movable(m.Item, bot, now, spent: m.Refill) || !HasPlace(m.To.Container, m.Item, bot)) { return null; }
             var objective = new AIObjectiveMoveItem(bot, m.Item, manager, null, m.To.Container)
             {
                 TakeWholeStack = true,

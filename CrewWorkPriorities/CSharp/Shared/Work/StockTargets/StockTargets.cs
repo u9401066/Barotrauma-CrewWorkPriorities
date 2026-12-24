@@ -1,5 +1,5 @@
 // 2.22.1 P3 stock targets (SPEC §6): the module, its once-a-second step and the read API the others use (Gaps, Reserved,
-// TryCraftFor are the contract's frozen signatures). Counting is StockTargets.Count.cs, the move and draw jobs .Jobs.cs, the
+// TryCraftFor are the contract's frozen signatures). Counting is StockTargets.Count.cs, the move jobs .Jobs.cs, the
 // crafting .Craft.cs and .Orders.cs, the settings .Settings.cs.
 using Barotrauma;
 using System.Collections.Generic;
@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Once a second (the module ticks per bot): the jobs under way are followed; every 5 s the stocks are counted at home;
-        /// every 5 s, docked with the loop on, new jobs are offered in the D5 order (move, draw, craft) and the decon bins'.
+        /// every 5 s, docked with the loop on, new jobs are offered in the D5 order (move, craft; what the station spares is the harbor's balance) and the decon bins'.
         /// </summary>
         private static void Step()
         {
@@ -108,7 +108,7 @@ namespace CrewWorkPriorities
         {
             foreach (var row in rows)
             {
-                if (row.Target.Side != HomeSide.Sub || row.Gap.Missing == 0 || row.Gap.Stuck || row.Making > 0 || jobs.Values.Any(j => j.TargetKey == row.Target.Key))
+                if (row.Target.Side != HomeSide.Sub || row.Gap.Missing == 0 || row.Gap.Stuck || row.Making > 0 || jobs.Values.Any(j => j.TargetKey == row.Target.Key) || Harbor.Bringing(row.Target))
                 {
                     row.Why = null;
                     row.Wait = false;

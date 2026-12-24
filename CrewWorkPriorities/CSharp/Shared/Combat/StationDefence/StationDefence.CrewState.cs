@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Character, string> heldWhy = new Dictionary<Character, string>();
             public readonly Dictionary<Character, (double At, float Distance, bool Closing)> approach = new Dictionary<Character, (double, float, bool)>();
             public readonly HashSet<Entity> raisedBy = new HashSet<Entity>();
-            public readonly HashSet<Entity> ignored = new HashSet<Entity>();
+            public readonly Dictionary<Entity, double> ignored = new Dictionary<Entity, double>();
             public readonly List<(Character Who, float Distance)> outside = new List<(Character, float)>();
             public readonly List<(int Key, IncidentState State)> vessels = new List<(int, IncidentState)>();
             public readonly List<Hull> posts = new List<Hull>();

@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-760 keys: Feature 326, Ops 18, Value 368, Restore 48; 48 kept restore switches, 117 retired keys (both below).
+764 keys: Feature 330, Ops 18, Value 368, Restore 48; 48 kept restore switches, 117 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -232,7 +232,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Upkeep round>` | Feature | true |  | now / 立即 | Upkeep round | 保養巡視 | round="false" 不巡。 |
 | `<Upkeep interval>` | Value | 600 | 60–7200 | now / 立即 | Round interval (s) | 巡視間隔（秒） |  |
 | `<Upkeep roundpriority>` | Value | 28 | 1–? | now / 立即 | Round priority | 巡視的優先度 |  |
-| `<Upkeep restock>` | Feature | true |  | now / 立即 | Restock the outpost | 補哨站 | restock="false" 不搬（整備清單又會說「出港前從船上搬一些過去」）。 |
+| `<Upkeep restock>` | Feature | true |  | now / 立即 | Restock the outpost | 補哨站 | restock="false" 不搬哨站機器的氧氣和燃料（整備清單又會說「出港前從船上搬一些過去」），其他的照 balance。 |
 | `<Upkeep medkeep>` | Value | 4 | 0–50 | now / 立即 | Medical fuel kept aboard | 船上留的醫療用燃料 |  |
 | `<OutsideRescue enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 |  |
 | `<OutsideRescue range>` | Value | 15000 | 500–30000 | now / 立即 | Range | 範圍 |  |
@@ -511,7 +511,8 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `<StockFixes bulkhaul>` | Feature | true |  | now / 立即 | Large piles by crate | 大批空罐用箱子搬 | bulkhaul="true"：大批空罐用箱子搬：去處相同的東西至少 bulkmin 件（2–60，預設 6）、離去處有幾公尺以上時， 一個 bot 拿一個空的、沒上鎖、沒人的貨箱（沒有貨箱就用內容收得下的其他手提箱子），走一圈就近收齊，搬到去處一件一件放進去，箱子放回原處。 |
 | `<StockFixes bulkmin>` | Value | 6 | 2–60 | now / 立即 | Pieces worth a crate | 幾件以上用箱子 |  |
-| `<HomeFixes stationhands>` | Feature | true |  | now / 立即 | Idle residents help | 閒著的居民幫忙 | stationhands="true"：閒著的居民幫忙：自己哨站裡沒有工作站、沒有命令、正在閒晃的居民，接一件哨站的雜事 （整箱搬空罐、打掃），優先度只比閒晃和收拾高：命令、滅火、救人、打入侵者、補洞、加燃料都先做 |
+| `<HomeFixes stationhands>` | Feature | true |  | now / 立即 | Residents work too | 居民一起做事 | stationhands="true"：居民一起做事：自己哨站的居民先接哨站的工作，再輪到船員。 |
+| `<HomeFixes stationscrap>` | Feature | true |  | now / 立即 | Deconstruct the station's used-up things | 哨站用完的東西拿去拆 | stationscrap="true"：哨站用完的東西拿去拆：停靠自己的哨站時，哨站用完（0%）的罐子、電池、油箱，超過需要的整箱拿去拆解機 （哨站的或船上的）。 |
 | `<HomeFixes cleaning>` | Feature | true |  | now / 立即 | Clean dirty rooms at home | 在家打掃房間 | cleaning：停靠在自己的哨站時打掃房間。 |
 | `<HomeFixes nests>` | Feature | true |  | now / 立即 | Burn out vent nests | 燒掉通風口的蟲巢 | nests：通風口的蟲巢（船上和哨站的，要有船員看過那間）由一個 bot 燒掉，一個帶武器的人帶滅火器掩護。 |
 | `<GearFixes approach>` | Feature | true |  | now / 立即 | Gear up as an enemy sub closes | 敵船接近先換裝 | approach：敵方人員的船 approachwindow 秒內（30–300）會到時就先換 |
@@ -527,8 +528,9 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<GearFixes flapquiet>` | Value | 240 | 60–1200 | now / 立即 | Quiet after a flap (s) | 反覆後要安靜多久才換回（秒） | flapquiet：登艦結束、安靜 restoreafter 秒（30–600，不早於武器歸還）而且不在危險房間才換回平時的衣服，護甲放回櫃子、口袋的東西兩邊都搬 |
 | `<GearFixes brokenat>` | Value | 5 | 0–50 | now / 立即 | Broken armour at (%) | 護甲狀況低於多少不穿（%） | brokenat：耐久低於 brokenat%（0–50）的不穿 |
 | `<HomeFixes summary>` | Feature | true |  | now / 立即 | Docked summary | 停靠摘要 | summary：靠港安定後、待辦清空時和 cwp_home 時，寫一行停靠摘要（誰值班、做完什麼、還缺什麼、要玩家決定什麼），值班的人用無線電說一次還缺什麼 |
+| `<HomeFixes balance>` | Feature | true |  | now / 立即 | Balance ship and outpost | 船和哨站互相補給 | balance（2.26.2，新行為，預設開，docs/design/2.23-STATION.zh-TW.md §7）：船和自家哨站當成一個家，每一種庫存都有「有多少、要多少、至少留多少」，缺的那邊從另一邊多的補： 哨站要的看它自己有什麼：供氧機和發電機（每台 2 個＋&lt;Home reserveoxygen res… |
 | `<HomeFixes surplusmargin>` | Value | 1 | 0–10 | now / 立即 | Kept above target | 超過目標量多留幾個 |  |
-| `<HomeFixes stationadvice>` | Feature | true |  | now / 立即 | Outpost canister advice | 哨站空罐怎麼辦的建議 | stationadvice：停靠摘要的「要你決定」多寫：哨站哪個氧氣瓶架要連到製氧機或進氣口才能自己充 |
+| `<HomeFixes stationadvice>` | Feature | true |  | now / 立即 | Outpost canister advice | 哨站空罐怎麼辦的建議 | stationadvice：停靠摘要的「要你決定」多寫：哨站哪個氧氣瓶架要接電、或連到製氧機或進氣口才能自己充 |
 | `<HomeFixes endtags>` | Feature | true |  | now / 立即 | Docked round change keeps origins | 停靠中換輪也記原處 | endtags：還停靠在自家哨站時結束回合，也像離港時一樣把放在另一邊的東西記在物品上（cwporigin_*，要 &lt;Empties origintags&gt;） |
 | `<HomeFixes rest>` | Feature | true |  | now / 立即 | Rest when done | 做完說一次就休息 | rest：家裡的待辦清空 restafter 秒後（預設 30），說一次「家裡的事都做完了」，有空的人回船上休息（Profile 的 idleroom，沒有就靠碼頭最大的乾房間 |
 | `<HomeFixes settle>` | Value | 20 | 0–300 | now / 立即 | Wait after docking (s) | 停靠後多久開始（秒） |  |
@@ -541,7 +543,9 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<StockFixes assign>` | Feature | true |  | now / 立即 | Cabinets set by players | 玩家指定櫃子放什麼 | assign="true"：玩家指定櫃子放什麼。 |
 | `<StockFixes armorykey>` | Feature | true |  | now / 立即 | Weapons: key holders first | 軍械先找有鑰匙的人收 | armorykey="true"：地上的武器、彈藥、炸藥先由打得開該放的櫃子（指定的、主櫃、軍械區的）的 bot 收 |
 | `<StockFixes seakeep>` | Value | 6 | 0–50 | now / 立即 | Materials kept at sea | 海上每種材料留幾個 | seakeep（0–50，預設 6）：在海上照庫存帳自己做東西（電池、你自己加的材料目標…）時，每種材料至少留幾個不用，留給修理、醫官做藥和你自己製作。 |
+| `<StockFixes craftset>` | Feature | true |  | now / 立即 | Small craft keep their own set | 小艇留著自己的潛水衣 | craftset="true"：小艇留著自己的一份。 |
 | `<HomeFixes outposthands>` | Feature | true |  | now / 立即 | Back aboard when there is work | 船上有事就從據點派人回去 | outposthands="true"：停在別人的據點、船上能做事的不到兩個人、船上有工作超過 20 秒沒人做時， 閒著的 bot 回船去做（最多到兩個人在船上 |
+| `<HomeFixes stationgear>` | Feature | true |  | now / 立即 | Gear up at our own outpost | 在自家哨站換好裝備、補日常用品 | stationgear="true"：自己的哨站是補給船員的家。 |
 | `<HomeFixes requests>` | Feature | true |  | now / 立即 | Player item requests | 玩家喊話要東西 | requests：玩家在聊天打「!拿 鋼 5」「!bring steel 5」（中英文、全形半形都行，「!拿鋼5」「x5」「×5」也可以），有空的 bot 拿去給他 （放進背包，放不下就放進他正在用、沒在跑的加工台，再不行放腳邊） |
 | `<HomeFixes fabhelp>` | Feature | true |  | now / 立即 | Bring missing fabricator materials | 加工台缺料送過去 | fabhelp：玩家站在加工台前打「!缺」（或「!缺 潛水衣」），bot 把那個配方缺的材料拿來、放進加工台（沒在跑時） |
 | `<HomeFixes fabwhole>` | Feature | true |  | now / 立即 | Only whole recipes | 湊不齊就不送 | fabwhole（2.26.0）：自動送之前先算船上湊不湊得齊（加工台裡、連著的櫃子裡、他身上的都算他已經有的）。 |
@@ -789,8 +793,8 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<CombatFixes gunnergrace>` | Restore (kept to 2.23) | true |  | now / 立即 | Keep the second gunner | 第二砲手不亂換 | gunnergrace="true"（12-18 遊戲紀錄 §3.2 8C-8）：第二砲手不亂換：第二砲手選定後，一段時間內不換人，除非倒下或有命令。 |
 | `<CombatFixes stableline>` | Restore (kept to 2.23) | true |  | now / 立即 | No "stable" while a player is down | 玩家倒下時不說穩住 | stableline="true"（12-18 遊戲紀錄 §3.2 8C-11）：玩家倒下時不說穩住：玩家危急或倒下時，船況通報不說「穩定下來了」，改說「船上穩住了，你撐著，有人過去」。 |
 | `<HomeFixes handover>` | Restore (kept to 2.23) | true |  | now / 立即 | Outpost carries survive a hand-over | 哨站搬運換手不砍新的人 | handover：哨站搬運（補哨站備品、多的搬去哨站、哨站收納）換手給別人時，舊的人結束只收好他自己身上的，不再把新的人剛接的工作砍掉 |
-| `<HomeFixes cleanupcrates>` | Restore (kept to 2.23) | true |  | now / 立即 | No carries into cleanup crates | 不往原版會清空的貨箱搬 | cleanupcrates：原版「收拾東西」會清空的貨箱（allowcleanup 標籤，例如哨站對接艙的金屬箱、化學藥劑箱）不當哨站搬運的目的地， 也不當收納最後的貨箱 |
-| `<HomeFixes stationcap>` | Restore (kept to 2.23) | true |  | now / 立即 | Cap station surplus | 哨站多的有上限 | stationcap：「多的搬去哨站」在哨站已經有「船上要留的量＋哨站自己的目標」以上時停止（F3：「[CWP 哨站] 多的 … 不再搬去哨站：哨站已經有 N 個（上限 M…）」） |
+| `<HomeFixes cleanupcrates>` | Restore (kept to 2.23) | true |  | now / 立即 | No carries into cleanup crates | 不往原版會清空的貨箱搬 | cleanupcrates：原版「收拾東西」會清空的貨箱（allowcleanup 標籤而且放在地上，例如哨站對接艙的金屬箱、化學藥劑箱 |
+| `<HomeFixes stationcap>` | Restore (kept to 2.23) | true |  | now / 立即 | Cap station surplus | 哨站多的有上限 | stationcap：船上櫃子快滿時「多的搬去哨站」在哨站已經有「船上要留的量＋哨站自己的目標」以上時停止 |
 | `<HomeFixes stationspares>` | Restore (kept to 2.23) | true |  | now / 立即 | Keep station partial tanks | 哨站換下的半罐留著用 | stationspares：哨站沒有會充的氧氣瓶架時，從哨站機器換下 40% 以上的氧氣瓶收進哨站的櫃子當備品（不交給空罐回收）， 最多留 &lt;Home reserveoxygen&gt; 個（多的照舊交給回收） |
 | `<HomeFixes stationfuel>` | Restore (kept to 2.23) | true |  | now / 立即 | Fuel outpost machines from the ship | 哨站發電機空了從船上拿 | stationfuel：哨站的燃料機器（酒精發電機）空了、哨站沒有備品時，從船上超過要留的量的燃料拿去換上，換上就改記成哨站的 |
 | `<HomeFixes playercare>` | Restore (kept to 2.23) | true |  | now / 立即 | Player patients at the outpost: no hands cap | 哨站玩家傷患不受人手上限 | playercare：哨站裡的玩家傷患不受 &lt;Home stationhands&gt; 的人數上限（醫官不再說「先不做哨站的照顧傷患：哨站已經有 N 人在做」） |

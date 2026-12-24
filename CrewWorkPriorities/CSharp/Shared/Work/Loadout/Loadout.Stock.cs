@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
             {
                 if (!entry.Matches(item) || HomeScope.NotOurs(item)) { continue; }
                 var root = item.GetRootInventoryOwner();
-                if (root is Character || !WorldState.IsCrewSub(item.Submarine ?? root?.Submarine)) { continue; }
+                if (root is Character || !(WorldState.IsCrewSub(item.Submarine ?? root?.Submarine) || StationGives(item))) { continue; }
                 stock.Free++;
             }
             Perf.End(PStock, started);
@@ -75,7 +75,10 @@ namespace CrewWorkPriorities
         private sealed class Supply
         {
             public double Until;
+            /// <summary>One lies somewhere the crew may take it from.</summary>
             public bool Any;
+            /// <summary>One lies aboard the sub (else <see cref="Any"/> is our station's, 2.26.2).</summary>
+            public bool OnSub;
             public double Noted = double.NegativeInfinity;
         }
 
@@ -137,9 +140,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Something for the entry lies aboard outside anyone's hands (rechecked every 15 s). Otherwise bots don't search
-        /// the sub for it, e.g. a gunner's helmet trip every minute on a sub that carries none.
+        /// the sub for it, e.g. a gunner's helmet trip every minute on a sub that carries none. 2.26.2: what our station gives counts
+        /// too; for <paramref name="who"/> only if that bot may go for it.
         /// </summary>
-        internal static bool Aboard(GearEntry entry, bool fill, double now)
+        internal static bool Aboard(GearEntry entry, bool fill, double now, Character who = null)
         {
             var key = (entry, fill);
             if (!supplies.TryGetValue(key, out var supply))
@@ -151,7 +155,8 @@ namespace CrewWorkPriorities
             {
                 long started = Perf.Begin();
                 supply.Until = now + SupplyInterval + Spread(entry);
-                supply.Any = Scan(entry, fill).Any(i => Spare(entry, fill, i));
+                supply.OnSub = Scan(entry, fill).Any(i => Spare(entry, fill, i));
+                supply.Any = supply.OnSub || (HomeScope.Supplying && Scan(entry, fill).Any(i => SpareKind(entry, fill, i) && StationGives(i)));
                 Perf.End(PAboard, started);
             }
             if (!supply.Any && now >= supply.Noted + AbsentNoteInterval)
@@ -163,8 +168,11 @@ namespace CrewWorkPriorities
                 Speech.Say(Speech.Anyone(), Talk.Chatter, Topic.Work, $"船上找不到能用的{(fill ? Speech.Names(entry.Fill) : entry.Label)}，有機會的話補一些上船。",
                     $"cwpnosupply{entry.Key}{fill}", 1800f, crew: true);
             }
-            return supply.Any;
+            return supply.OnSub || (supply.Any && (who == null || HomeScope.Supplies(who)));
         }
+
+        /// <summary>The last look (<see cref="Aboard"/>) found one aboard the sub itself.</summary>
+        private static bool OnSub(GearEntry entry, bool fill) => supplies.TryGetValue((entry, fill), out var supply) && supply.OnSub;
 
         /// <summary>A spare for the entry aboard: one of its kind (<see cref="SpareKind"/>), outside anyone's hands, on a crew sub.</summary>
         private static bool Spare(GearEntry entry, bool fill, Item item)
@@ -179,7 +187,7 @@ namespace CrewWorkPriorities
         {
             // A refill has to be one the fill objective accepts (ConditionLevel).
             if (fill ? !entry.IsFill(item) || item.ConditionPercentage < Math.Max(entry.FillMin + 1f, 50f) : !entry.Matches(item) || item.Condition <= 0f) { return false; }
-            if (!fill && entry is WearEntry wear && !wear.FitsSlot(item)) { return false; }
+            if (!fill && entry is WearEntry wear && (!wear.FitsSlot(item) || Outfit.ReservedBy(item) != null)) { return false; }
             // A precious tool counts only when listed by its identifier.
             if (!fill && Precious.IsPrecious(item) && !entry.Items.Contains(item.Prefab.Identifier)) { return false; }
             return !HomeScope.NotOurs(item);

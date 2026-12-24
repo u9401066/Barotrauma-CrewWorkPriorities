@@ -10,7 +10,8 @@ namespace CrewWorkPriorities
     /// </summary>
     internal sealed class AIObjectiveHandOver : AIObjective, ICarryRun
     {
-        private const float HandRange = 130f;
+        /// <summary>Two crew members pass things to each other from this near.</summary>
+        internal const float HandRange = 130f;
 
         public override Identifier Identifier { get; set; } = "cwp hand over".ToIdentifier();
         public override bool AllowInAnySub => true;

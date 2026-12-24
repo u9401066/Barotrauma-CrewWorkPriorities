@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
                 kitNeed = missing;
                 return Job.Kit;
             }
-            if (MakeSpace(now))
+            if (!LeftAsIs && MakeSpace(now))
             {
                 stowTarget = haul.FirstOrDefault();
                 return stowTarget != null ? Job.Unload : Job.None;
@@ -42,18 +42,26 @@ namespace CrewWorkPriorities
         /// <summary>What a reinforcement still fetches before going out. Checked by cwp:selftest.</summary>
         internal static bool RushKit(string key) => key == "suittank" || key == "gun" || key.StartsWith("weapon") || key.StartsWith("ammo");
 
+        /// <summary>
+        /// 2.26.2: a player is at its gear, or has changed it since he gave this order: what it lacks is as he wants it. What he handed it
+        /// before the order is no such thing: the order itself asks for the rest of the kit.
+        /// </summary>
+        private bool LeftAsIs => Armory.LeftBe(character, Auto ? double.NegativeInfinity : created) != null;
+
         /// <summary>The first piece of kit the bot lacks that is aboard and not waiting out a failed trip.</summary>
         private KitNeed NextKit(double now)
         {
-            if (job == Job.Kit && kitObjective != null && kitNeed != null) { return kitNeed; }
+            // Only the air it breathes goes on then. A fetch under way is dropped with its job, no failure.
+            bool left = LeftAsIs;
+            if (job == Job.Kit && kitObjective != null && kitNeed != null && (!left || kitNeed.Fill != null)) { return kitNeed; }
             // R20 instance: this escort objective's cached kit need
-            if (now < kitCheckUntil) { return cachedNeed; }
+            if (now < kitCheckUntil) { return left && cachedNeed?.Fill == null ? null : cachedNeed; }
             kitCheckUntil = now + KitCheckInterval;
             lastNeeds = BuildNeeds();
             cachedNeed = null;
             foreach (var need in lastNeeds)
             {
-                if (need.Have() >= need.Count) { continue; }
+                if (need.Have() >= need.Count || (left && need.Fill == null)) { continue; }
                 // Sent out as reinforcement: air, a gun and rounds; the rest of the kit would cost the minute that counts.
                 if (Auto && !RushKit(need.Key)) { continue; }
                 if (kitBackoff.TryGetValue(need.Key, out var backoff) && now < backoff.NextTry) { continue; }
@@ -117,8 +125,7 @@ namespace CrewWorkPriorities
         }
 
         private bool ShelfTank(Item i) =>
-            Loadout.IsRestockSource(i, character) && i.GetRootInventoryOwner() is not Character &&
-            (i.Container == null || i.Container.GetComponent<Pickable>() == null);
+            Loadout.IsRestockSource(i, character) && i.GetRootInventoryOwner() is not Character && Storage.MayTakeFrom(i.Container);
 
         /// <summary>A gun that isn't loaded is only worth switching to with this much ammo within reach (one full magazine).</summary>
         private const float MinAmmoToSwitch = 0.5f;
@@ -201,6 +208,8 @@ namespace CrewWorkPriorities
                 return;
             }
             AmmoFetchEnded(need);
+            // Held or undressed by a player on the way: no failure either.
+            if (LeftAsIs) { return; }
             kitBackoff.TryGetValue(need.Key, out var backoff);
             // The tank swap gave way to vanilla's own (find safety took over): not a failure, look again shortly.
             if (need.Fill != null && AirTaken(now))

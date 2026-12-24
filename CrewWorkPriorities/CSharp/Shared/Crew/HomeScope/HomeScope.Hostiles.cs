@@ -94,6 +94,29 @@ namespace CrewWorkPriorities
         /// <summary>Hit a crew member or a dweller within <see cref="AttackMemory"/> s (as of the last refresh).</summary>
         internal static bool AttackedRecently(Character c) => attackedAt.TryGetValue(c, out double at) && GameClock.Now - at < AttackMemory;
 
+        /// <summary>2.26.2: when each creature or human last broke a wall of home open (<see cref="NoteBroke"/>).</summary>
+        private static Dictionary<Character, double> brokeAt => Mine.brokeAt;
+
+        /// <summary>2.26.2: a blow of <paramref name="who"/> has just opened a wall of home (Senses' hull hit: a new outer gap).</summary>
+        internal static void NoteBroke(Character who)
+        {
+            if (who == null) { return; }
+            if (brokeAt.Count > 32) { foreach (var gone in brokeAt.Keys.Where(c => c.Removed || c.IsDead).ToList()) { brokeAt.Remove(gone); } }
+            brokeAt[who] = GameClock.Now;
+        }
+
+        /// <summary>2.26.2: when <paramref name="who"/> last broke a wall of home (negative infinity: never, or longer ago than <see cref="AttackMemory"/>).</summary>
+        internal static double BrokeAt(Character who) =>
+            who != null && brokeAt.TryGetValue(who, out double at) && GameClock.Now - at < AttackMemory ? at : double.NegativeInfinity;
+
+        /// <summary>
+        /// 2.26.2 (&lt;HomeFixes stationdefence&gt;): docked at our own station, a creature out in the water is nobody's business while
+        /// the station's alarm is quiet: it calls no fight, takes nobody to a gun and holds no work up. One that breaks a wall or
+        /// comes in raises the alarm (StationDefence) and is no longer ignored. At sea and at any other dock: false.
+        /// </summary>
+        internal static bool IgnoredOutside(Character c) =>
+            Fixes.HomeStationDefence.On && c != null && !c.IsHuman && Station != null && IsHome(Station) && !StationAlarm.On && c.Submarine == null && RoomOf(c) == null;
+
         /// <summary>2.23.0: the creature was out in the water this round (<see cref="TrackWild"/>); never with &lt;HomeFixes stationdefence&gt; off.</summary>
         private static bool CameIn(Character c) => Fixes.HomeStationDefence.On && outsideLooks.TryGetValue(c, out int looks) && looks >= WildAfter;
 

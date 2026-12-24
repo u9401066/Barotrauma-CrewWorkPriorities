@@ -11,11 +11,11 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Storage
     {
-        /// <summary>Every cabinet of the map (the sub's, and our station's while joined), the map brought up to date first.</summary>
+        /// <summary>Every cabinet and crate of the map (the sub's, and our station's while joined), the map brought up to date first.</summary>
         internal static List<Item> MapCabinets()
         {
             EnsureMap(GameClock.Now);
-            return boxes.Keys.Where(i => !i.Removed).ToList();
+            return boxes.Values.Where(b => !b.Kit && !b.Item.Removed).Select(b => b.Item).ToList();
         }
 
         /// <summary>A cabinet's zone, place and whether it is a crate; false if it isn't on the map.</summary>

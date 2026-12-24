@@ -107,12 +107,12 @@ namespace CrewWorkPriorities
                 ?? Enumerable.Empty<Item>();
 
         /// <summary>
-        /// Fuel aboard to fetch for it, on a shelf or the floor: never out of gear, another tool or someone's inventory.
+        /// Fuel aboard to fetch for it, in storage, a box or on the floor: never out of gear, another tool or someone's inventory.
         /// (Vanilla's "contain item" takes any tank the bot has, the one in the suit it wears included.)
         /// </summary>
         internal static bool IsFuelSource(Character bot, Item tool, Item item, float min) =>
             IsFuel(tool, item) && item.ConditionPercentage >= min && item.GetRootInventoryOwner() is not Character && Loadout.IsRestockSource(item, bot) &&
-            !Precious.IsPrecious(item) && (item.Container == null || item.Container.GetComponent<Pickable>() == null);
+            !Precious.IsPrecious(item) && Storage.MayTakeFrom(item.Container);
 
         /// <summary>The spare <see cref="Reload"/> would put in (null: none; the last oxygen tank stays for breathing with <paramref name="keepOne"/>).</summary>
         private static Item Fresh(Character bot, Item tool, bool keepOne)

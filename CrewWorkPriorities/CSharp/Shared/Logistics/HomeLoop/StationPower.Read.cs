@@ -58,6 +58,8 @@ namespace CrewWorkPriorities
             /// <summary>The trouble and its remedy in words, made once per reading (<see cref="Full"/>), and who does it.</summary>
             public Worded? Text;
             public HouseBy By;
+            /// <summary>2.26.2: the first step somebody sees to, and the first only a player can do (the manager's report).</summary>
+            public Worded Fix, Ask;
         }
 
         /// <summary>The systems our station has a part in, the worst first; what has no grid at all goes to the biggest.</summary>

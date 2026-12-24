@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
             public static List<StockTarget> Targets = Configured;
             /// <summary>What the station keeps of a kind it has no target of its own for, when the sub draws from it.</summary>
             public static int StationKeep = 1;
-            /// <summary>Move and draw jobs offered at once (crafts: one per fabricator).</summary>
+            /// <summary>Move jobs offered at once (crafts: one per fabricator).</summary>
             public static int MaxJobs = 4;
             /// <summary>
             /// 2.22.10.2 C0 contract (K5 fills, SPEC-2.22.10.2 §2 K5.1): &lt;HomeStock append="true"&gt;, the &lt;Target&gt; children add to

@@ -20,9 +20,9 @@ namespace CrewWorkPriorities
         Craft,
         /// <summary>Take what a player put in the designated deconstruct bin to a deconstructor (P3; kind Restock).</summary>
         Decon,
-        /// <summary>Carry the sub's surplus over to the station (P4, D6; kind Restock).</summary>
+        /// <summary>Carry over what a full sub has too much of (P4, D6; kind Restock).</summary>
         Surplus,
-        /// <summary>Top up the station's spares for its machines (P4, C9; kind Restock).</summary>
+        /// <summary>Carry over what the station needs (P4, C9; 2.26.2: for any need of it; kind Restock).</summary>
         Spares,
         /// <summary>Put a station item back in its storage home (P4; kind Restock, chore class).</summary>
         Tidy,
@@ -32,6 +32,8 @@ namespace CrewWorkPriorities
         Clean = 20,
         /// <summary>2.23.0 K5: wire a new device in the station to the nearest junction box (kind Restock; its own number, so packages adding tasks don't clash).</summary>
         Wire = 50,
+        /// <summary>2.26.2: carry what the station has and the sub needs aboard (kind Restock; its own number).</summary>
+        Aboard = 60,
     }
 
     /// <summary>The fixed facts of each home task: its word, its label and the class its offers get.</summary>
@@ -47,9 +49,10 @@ namespace CrewWorkPriorities
             HomeTask.Craft => "製作補庫存",
             HomeTask.Decon => "拆解箱",
             HomeTask.Surplus => "多的搬去哨站",
-            HomeTask.Spares => "補哨站備品",
+            HomeTask.Spares => "搬去哨站",
             HomeTask.Tidy => "哨站收納",
             HomeTask.Return => "帶回船上",
+            HomeTask.Aboard => "哨站的搬上船",
             HomeTask.Clean => "打掃",
             HomeTask.Wire => "幫新裝置接電",
             _ => "無",

@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
             public bool InCombat;
             // Docked and AtOutpost ask the ship and the level, as every look does: the bots re-rank before the round's first look. Not docked,
             // a player still in the station was "out in the water", and the helm was set to hold the sub there.
-            public bool Docked = MainSub?.DockedTo.Any() == true;
+            public bool Docked = AtDock(MainSub);
             public double RoundStart = GameClock.Now;
             public bool AtOutpost = Level.IsLoadedFriendlyOutpost;
             public bool AtHome;

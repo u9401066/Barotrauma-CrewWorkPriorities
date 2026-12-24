@@ -50,7 +50,10 @@ namespace CrewWorkPriorities
             switch (req.Verb)
             {
                 case RequestVerb.Help: Tell(client, HelpText()); break;
-                case RequestVerb.Status: Tell(client, StatusText(player)); break;
+                case RequestVerb.Status:
+                    Tell(client, StatusText(player));
+                    Household.Answer(player); // 2.26.2: in the station's manager's own words
+                    break;
                 case RequestVerb.Cancel: Cancel(player, client); break;
                 case RequestVerb.Bring: Bring(req, player, client, named); break;
                 case RequestVerb.Craft: Craft(req, player, client); break;

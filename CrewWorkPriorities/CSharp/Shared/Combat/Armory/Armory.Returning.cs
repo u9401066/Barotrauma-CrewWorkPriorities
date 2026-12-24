@@ -15,8 +15,8 @@ namespace CrewWorkPriorities
         private const double LooseListTime = 3.0;
 
         /// <summary>
-        /// The weapons in our cabinets and on our floors, at most a few seconds old; ask <see cref="IsLoose"/> again before
-        /// taking one. (2.20.3: every bot without a sidearm went through every item aboard on each of its scans, twice
+        /// The weapons in our cabinets and on our floors, at most a few seconds old, those a player has just laid down among them; ask
+        /// <see cref="IsLoose(Item)"/> again before taking one. (2.20.3: every bot without a sidearm went through every item aboard on each of its scans, twice
         /// when the cabinets were locked: four fifths of what CWP took of the server's time with nine bots.)
         /// </summary>
         internal static IReadOnlyList<Item> LooseWeapons(double now)
@@ -25,12 +25,16 @@ namespace CrewWorkPriorities
             {
                 looseAt = now;
                 looseList.Clear();
-                foreach (var item in Item.ItemList) { if (IsLoose(item)) { looseList.Add(item); } }
+                foreach (var item in Item.ItemList) { if (IsLoose(item, laidDown: true)) { looseList.Add(item); } }
             }
             return looseList;
         }
 
-        internal static bool IsLoose(Item item)
+        /// <summary>A weapon of ours a bot may take: in no one's hands, not what a player put down lately, has open, or is making.</summary>
+        internal static bool IsLoose(Item item) => IsLoose(item, laidDown: false);
+
+        /// <summary><see cref="IsLoose(Item)"/>; with <paramref name="laidDown"/> also one a player laid down lately (for a bot with nothing, and the enemy inside).</summary>
+        private static bool IsLoose(Item item, bool laidDown)
         {
             if (item.Removed || item.Condition <= 0f || item.Illegitimate || !Weapons.IsWeapon(item)) { return false; }
             var root = item.GetRootInventoryOwner();
@@ -41,8 +45,19 @@ namespace CrewWorkPriorities
                 if (parent.HasTag(DontTakeItems)) { return false; }
             }
             var holdable = item.GetComponent<Holdable>();
-            return holdable == null || !holdable.Attached;
+            return (holdable == null || !holdable.Attached) && PlayersLeaveIt(item, laidDown);
         }
+
+        /// <summary>
+        /// 2.26.2: the players' side of taking a gun or rounds, wherever the boat is (<see cref="TakeGate"/> asks for the time only at our
+        /// station): on 12-24 a bot was sent for a gun 0.3 s after another had left it alone as "just laid down by a player".
+        /// </summary>
+        private static bool PlayersLeaveIt(Item item, bool laidDown) => TakeGate.Judge(item) switch
+        {
+            PlayerFirstVerdict.Free => laidDown || !TakeGate.PlayerMovedWithin(item, Fixes.PlayerHold.Value),
+            PlayerFirstVerdict.Recent or PlayerFirstVerdict.PlayerMade => laidDown,
+            _ => false,
+        };
 
         private static bool CanStow(Character bot, Item item)
         {
@@ -73,6 +88,14 @@ namespace CrewWorkPriorities
 
         // ---------- returning ----------
 
+        /// <summary>2.26.2: a return trip called off, nobody's fault: the weapon stays on the bot and the try isn't counted.</summary>
+        private static void CallBack(Issue record, string why)
+        {
+            if (record.Objective == null) { return; }
+            if (ManagerOf(record.Bot) is AIObjectiveManager m && m.Objectives.Contains(record.Objective)) { Executor.Trips.Drop(m, record.Objective, TripEnd.Preempted, why); }
+            record.Objective = null;
+        }
+
         /// <summary>
         /// Issued weapons go back once the boarding is over: to their home by the storage plan (<see cref="Storage.HomeFor"/>,
         /// 2.20.7: the cabinet the rest of their kind goes to), else the cabinet they came from; the one that became the bot's
@@ -96,6 +119,8 @@ namespace CrewWorkPriorities
                     issued.Remove(weapon);
                     if (record.Objective != null && weapon.Container != null)
                     {
+                        // Its rounds go in with it.
+                        LeaveHere(bot, record.Target, null);
                         lastReturn = now;
                         Log.Line($"[CWP] {bot.Name} 已歸還 {weapon.Name} 到 {weapon.Container.Name} @ {Storage.HullName(weapon.Container.CurrentHull)}", Color.LightGreen);
                         Speech.Say(bot, Talk.Chatter, Topic.Armory, Lines.Get("combat.arm.return", "[item]放回[where]了。", ("item", weapon.Name), ("where", weapon.Container.Name)), "cwparmreturn", 120f);
@@ -104,6 +129,17 @@ namespace CrewWorkPriorities
                 }
                 var manager = ManagerOf(bot);
                 if (manager == null) { continue; }
+                // 2.26.2: a player handed it back to him: his now. And nothing goes back while someone has hold of him or changes his gear.
+                if (Tidy.IsGiven(weapon, bot))
+                {
+                    issued.Remove(weapon);
+                    continue;
+                }
+                if (LeftBe(bot) is string why)
+                {
+                    CallBack(record, why);
+                    continue;
+                }
                 if (record.Objective != null)
                 {
                     if (manager.Objectives.Contains(record.Objective)) { continue; }

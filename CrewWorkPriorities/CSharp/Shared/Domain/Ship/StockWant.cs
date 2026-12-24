@@ -1,5 +1,5 @@
 // contract 2.22.7 C0 (SPEC-2.22.7 §3.1, §4.1). Owner after fan-out: K1 (the stock ledger writes it through ShipLedger.Want;
-// Recovery, Readiness, Harbor.Surplus and Board/Risk read it through ShipLedger.TryWant). Frozen: new fields are appended.
+// Recovery, Readiness, Harbor and Board/Risk read it through ShipLedger.TryWant). Frozen: new fields are appended.
 // Pure: BCL only, no game type, the time is a parameter.
 namespace CrewWorkPriorities
 {

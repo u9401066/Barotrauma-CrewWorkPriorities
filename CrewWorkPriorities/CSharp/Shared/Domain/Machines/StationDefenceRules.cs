@@ -67,6 +67,23 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// 2.26.2: an enemy out in the water counts for the station's alarm (the owner's rule). A creature only when it is getting in:
+        /// a wall that broke under its own blow (<paramref name="broke"/>, newer than the time it was set aside), or it is at an open
+        /// breach of home and after us (<paramref name="atHole"/>). One that only swims by, comes closer or gnaws at a hull that holds is
+        /// ignored, and so is one that fights somebody outside: that is for those near him. A human walks in by the doors: he counts
+        /// also when he attacks (<paramref name="attacks"/>), or when a strong one the crew knows of comes closer
+        /// (<paramref name="coming"/>). <paramref name="setAside"/>: an alert ended without a new blow of his.
+        /// </summary>
+        public static bool OutsideCounts(bool human, bool broke, bool atHole, bool attacks, bool coming, bool setAside) =>
+            broke || (human && attacks) || (!setAside && (atHole || (human && coming)));
+
+        /// <summary>
+        /// 2.26.2: a board job goes on whatever the alarm says: it keeps people breathing or the station powered
+        /// (<paramref name="lifeSupport"/>) and nobody hostile is in the room it is for.
+        /// </summary>
+        public static bool GoesOn(bool lifeSupport, bool intruderInRoom) => lifeSupport && !intruderInRoom;
+
+        /// <summary>
         /// The guard post (an index into the posts, the most valuable first; -1: none) of the <paramref name="index"/>th
         /// fighter: the first two go together to the first post, then two to the next (nobody guards alone while there is a
         /// second fighter), the rest to the first.

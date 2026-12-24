@@ -25,7 +25,10 @@ namespace CrewWorkPriorities
 
         private const double PlanInterval = 1.0;
         private const double FailCooldown = 60.0;
-        private const double AmmoRetry = 30.0;
+        /// <summary>2.26.2: the same for a bot with nothing to fight with while enemies are inside.</summary>
+        private const double FailUnarmed = 15.0;
+        /// <summary>2.26.2: with everyone armed and nobody inside the draw is planned this often (s).</summary>
+        private const double RestInterval = 5.0;
         private const double ReturnRetry = 30.0;
         private const int MaxReturnAttempts = 3;
         /// <summary>A held gun that is empty with nothing to reload it: anything usable beats it.</summary>
@@ -65,13 +68,19 @@ namespace CrewWorkPriorities
             public AIObjective Objective;
             /// <summary>2.25.0: the weapon the rounds are for.</summary>
             public Item Gun;
+            /// <summary>2.26.2: the rounds it went for.</summary>
+            public Item Rounds;
             public float UnitsAtStart;
-            public double NextTry;
+            /// <summary>2.26.2: when its last trip ended, and whether that brought any or was cut short (<see cref="GunRules.MayGoForRounds"/>).</summary>
+            public double EndedAt = double.NegativeInfinity;
+            public bool Gained;
             /// <summary>8C-12: the trip is a sortie's top-up (counted only once it brought rounds: review combat-8).</summary>
             public bool Sortie;
         }
 
         private static ref double nextPlan => ref Mine.nextPlan;
+        private static ref double nextDeal => ref Mine.nextDeal;
+        private static ref DrawCause planned => ref Mine.planned;
         private static ref bool wasBoarded => ref Mine.wasBoarded;
         private static Dictionary<Character, Pending> pending => Mine.pending;
         private static Dictionary<Item, Issue> issued => Mine.issued;
@@ -131,33 +140,57 @@ namespace CrewWorkPriorities
                 }
             }
 
-            // 2.22.7 (K4): the board's hand-over wants are found again by each plan (Armory.Board.cs).
-            StaleWants();
             NoteCause(CauseNow(boarded), now);
-            if (Drawing) { Distribute(now); }
+            if (!Drawing || PlanDue(now))
+            {
+                // 2.22.7 (K4): the board's hand-over wants are found again by each plan (Armory.Board.cs).
+                StaleWants();
+                if (Drawing) { Distribute(now); }
+            }
             // An order to fight arms the bot that has it; the others' weapons go back meanwhile.
             if ((!Drawing || cause == DrawCause.Order) && Settings.ReturnAfter >= 0 && now - Math.Max(WorldState.LastBoardedTime, Drawing ? lastAlarm : lastDraw) >= ReturnWait) { ReturnWeapons(now); }
+        }
+
+        /// <summary>
+        /// 2.26.2: a plan each second while enemies are inside, somebody is on his way, or the cause is new; else every few seconds. (A
+        /// quarter of an hour of alarm with everyone armed planned every second: 6.4 ms/s of the server's time.)
+        /// </summary>
+        private static bool PlanDue(double now)
+        {
+            bool busy = wasBoarded || planned != cause || pending.Count > 0 || handovers.Count > 0 || ammo.Any(a => UnderWay(a.Key, a.Value));
+            planned = cause;
+            return Cadence.Due(ref nextDeal, now, RestInterval) || busy;
         }
 
         // ---------- bookkeeping ----------
 
         private static void Settle(double now)
         {
+            foreach (var pair in ammo)
+            {
+                if (UnderWay(pair.Key, pair.Value) && LeftBe(pair.Key) is string why) { Executor.Trips.Drop(ManagerOf(pair.Key), pair.Value.Objective, TripEnd.Preempted, why); }
+            }
             foreach (var pair in pending.ToList())
             {
                 var bot = pair.Key;
                 var p = pair.Value;
                 var manager = ManagerOf(bot);
-                if (manager != null && !bot.IsDead && manager.Objectives.Contains(p.Objective)) { continue; }
+                if (manager != null && !bot.IsDead && manager.Objectives.Contains(p.Objective))
+                {
+                    if (LeftBe(bot) is not string why) { continue; }
+                    Executor.Trips.Drop(manager, p.Objective, TripEnd.Preempted, why);
+                }
                 pending.Remove(bot);
                 if (bot.Removed || bot.IsDead || p.Weapon.Removed) { continue; }
                 if (p.Weapon.GetRootInventoryOwner() == bot)
                 {
                     if (!p.Keep) { NoteIssued(bot, p.Weapon, p.Origin); }
+                    LeaveHere(bot, p.Origin, p.Weapon);
                 }
-                else if (p.Objective.Abandon)
+                else if (p.Objective.Abandon && LeftBe(bot) == null)
                 {
-                    failed[(bot, p.Weapon)] = now + FailCooldown;
+                    // 2.26.2: no way there is the cabinet's matter, not the gun's: the next one in the same cabinet was tried at once.
+                    failed[(bot, p.Weapon.RootContainer ?? p.Weapon)] = now + (p.Upgrade || !wasBoarded ? FailCooldown : FailUnarmed);
                     Log.Line($"[CWP] {bot.Name} 沒拿到 {p.Weapon.Name}（路線不通或被上鎖？），改找其他武器", Color.Orange);
                 }
                 else if (Drawing && !Cleared)
@@ -175,10 +208,16 @@ namespace CrewWorkPriorities
         /// <summary>The bot has a weapon the armory gave it, out of a cabinet: its until the alarm is over (<see cref="ReturnWeapons"/>).</summary>
         private static void NoteIssued(Character bot, Item weapon, ItemContainer origin)
         {
-            if (origin?.Item == null || issued.ContainsKey(weapon)) { return; }
+            if (origin?.Item == null || (issued.TryGetValue(weapon, out var before) && before.Bot == bot)) { return; }
             issued[weapon] = new Issue { Bot = bot, Origin = origin };
             CarryLedger.Claim(bot, weapon, "登艦配槍", "登艦時配發（入侵結束後歸還）", () => IsIssued(weapon));
         }
+
+        /// <summary>The bot didn't get this one, or anything out of its cabinet, a moment ago.</summary>
+        private static bool FailedLately(Character bot, Item weapon) => failed.ContainsKey((bot, weapon)) || (weapon.RootContainer is Item place && failed.ContainsKey((bot, place)));
+
+        /// <summary>2.26.2: an escort hands it back itself (AIObjectiveEscort.RetireReplaced): no longer the armory's.</summary>
+        internal static void Unissue(Item weapon) => issued.Remove(weapon);
 
         // ---------- reporting ----------
 

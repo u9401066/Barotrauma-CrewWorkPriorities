@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
                 Alerts++;
                 alarmSince = at;
             }
-            if (now == StationDefenceState.Clear) { IgnoreOutside(); }
+            if (now == StationDefenceState.Clear) { IgnoreOutside(at); }
             switch (now)
             {
                 case StationDefenceState.Alert when old == StationDefenceState.Quiet:
@@ -86,9 +86,9 @@ namespace CrewWorkPriorities
                 "cwpdefencewithdraw");
         }
 
-        /// <summary>One line over the radio, by someone in the station first.</summary>
+        /// <summary>One line over the radio, by the station's manager (2.26.2), else by someone in the station first.</summary>
         private static void Say(Talk kind, string text, string id) =>
-            Speech.Say(Speech.Anyone(HomeScope.InStation, HomeScope.Available), kind, Topic.Contact, text, id, 60f, crew: true);
+            Speech.Say(Speech.ForStation(HomeScope.InStation, HomeScope.Available), kind, Topic.Contact, text, id, 60f, crew: true);
 
         /// <summary>Once a second during an alarm: the first armed fighter, and who died.</summary>
         private static void StepReport(double now)
@@ -129,7 +129,7 @@ namespace CrewWorkPriorities
             if (Withdrawing) { return new HouseRow($"哨站守不住：敵人約 {units:0.#} 人份，能打的 {fighters.Count} 人；全部撤回船上，要不要離港由你決定", HouseBy.Player, HouseWeight.Alarm); }
             string what = State switch
             {
-                StationDefenceState.Alert => "外面有敵人，雜事先停",
+                StationDefenceState.Alert => "外面有敵人正要進來，雜事先停（發電機和氧氣照換）",
                 StationDefenceState.Defend => $"哨站裡有 {Names()}，能打的 {fighters.Count} 人",
                 _ => "敵人沒了，先救傷患、滅火、補洞，雜事最多再等 2 分鐘",
             };

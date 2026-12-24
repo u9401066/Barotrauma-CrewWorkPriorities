@@ -50,6 +50,21 @@ namespace CrewWorkPriorities
             return one - two >= SecondSaves;
         }
 
+        /// <summary>2.26.2: a kind is far above need at this many times what the station wants of it.</summary>
+        public const int FarOver = 3;
+
+        /// <summary>
+        /// 2.26.2: how many of a kind's <paramref name="spent"/> pieces go to the deconstructor (0: none). <paramref name="need"/> is what
+        /// the station wants ready, <paramref name="usable"/> what it has ready. Spent ones to refill are kept: as many as are missing
+        /// to <see cref="FarOver"/> times the need, and always one whole need, so a stock used up can be filled again.
+        /// </summary>
+        public static int ToScrap(int need, int usable, int spent)
+        {
+            need = Math.Max(1, need);
+            int keep = Math.Max(need, FarOver * need - Math.Max(0, usable));
+            return Math.Max(0, spent - keep);
+        }
+
         /// <summary>
         /// The next piece on the route: the nearest to where the bot stands, a floor up or down counting three times (as every CWP
         /// pick does); -1 for none. <paramref name="at"/>: the pieces' positions in pixels, NaN for one to leave out.

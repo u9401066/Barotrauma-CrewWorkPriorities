@@ -164,9 +164,9 @@ namespace CrewWorkPriorities
                 ? !Loadout.IsRestockSource(candidate, character, DrawNeed.Normal, HomePlace.Station, 0, 0, true)
                 : !Loadout.IsRestockSource(candidate, character)) { return false; }
             // Not one that is in use in other gear (a suit's tank, a lamp's cell): loose, on a shelf/dock, in a cabinet or a bag.
-            // Any shelf or dock of its kind, working or not: a full cell in a dock with no power (a blackout) is still full.
+            // Never a sled's own drive cell (2.26.2). Any shelf or dock of its kind, working or not: a full cell in a dock with no power (a blackout) is still full.
             var holder = candidate.Container;
-            if (!(holder == null || Storage.IsStorageLike(holder) || Storage.IsRefillerKind(holder, battery) || holder.HasTag(MobileContainer))) { return false; }
+            if (Storage.IsSled(holder) || !(holder == null || Storage.IsStorageLike(holder) || Storage.IsRefillerKind(holder, battery) || holder.HasTag(MobileContainer))) { return false; }
             // 2.22.7 review (jobs-6): never one a player has, has open or just put down (TakeGate), unless the bot carries it already.
             return candidate.GetRootInventoryOwner() == character || TakeGate.Judge(candidate) == PlayerFirstVerdict.Free;
         }

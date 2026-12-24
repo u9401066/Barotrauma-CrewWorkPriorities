@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
                     ruled.Add((((string)w.Attribute("items")).Split(',').Select(s => s.Trim()).ToArray(), (string)w.Attribute("tier")));
                 }
             }
-            var rows = new List<(Package P, Def D, WeaponTraits T, WeaponTierRules.Verdict V)>();
+            var rows = new List<(Package P, Def D, WeaponTraits T, WeaponTierRules.Verdict V, string Feed)>();
             foreach (var p in new[] { vanilla }.Concat(installed))
             {
                 var scope = new[] { p }.Concat(world).Distinct().ToList();
@@ -91,17 +91,19 @@ namespace CrewWorkPriorities
                     {
                         if (ids.Any(i => i.Equals(def.Id, StringComparison.OrdinalIgnoreCase)) && Enum.TryParse(tier, true, out WeaponTier set)) { verdict = new WeaponTierRules.Verdict(set, "integration.xml"); }
                     }
-                    rows.Add((p, def, t, verdict));
+                    // 2.26.2: what a bot may carry for it.
+                    string feed = string.Join(",", WeaponReader.FeedOf(def.Root, Find).Rounds.Select(r => WeaponReader.Attr(r, "identifier")).OrderBy(id => id, StringComparer.Ordinal));
+                    rows.Add((p, def, t, verdict, feed));
                 }
             }
             string F(float v) => v.ToString("0.##", CultureInfo.InvariantCulture);
             if (args.Length > 3)
             {
-                var sb = new StringBuilder("package\ton\tid\ttier\tdoubt\treason\tcombat\thands\tstows\treload\thit\tstun\tdps\tblast\twall\tburns\trounds\ttags\n");
-                foreach (var (p, d, t, v) in rows.OrderBy(r => r.P.Name).ThenBy(r => r.V.Tier).ThenBy(r => r.D.Id))
+                var sb = new StringBuilder("package\ton\tid\ttier\tdoubt\treason\tcombat\thands\tstows\treload\thit\tstun\tdps\tblast\twall\tburns\trounds\ttags\tfeed\n");
+                foreach (var (p, d, t, v, feed) in rows.OrderBy(r => r.P.Name).ThenBy(r => r.V.Tier).ThenBy(r => r.D.Id))
                 {
                     sb.AppendLine(string.Join("\t", p.Name, world.Contains(p) ? "1" : "0", d.Id, v.Tier, F(v.Doubt), v.Why, F(Combat(d.Root)), t.Hands, t.Stows ? 1 : 0, F(t.Reload), F(t.Hit), F(t.Stun),
-                        F(t.Dps), F(t.Blast), F(t.Wall), t.Burns ? 1 : 0, t.Rounds, string.Join(",", d.Tags)));
+                        F(t.Dps), F(t.Blast), F(t.Wall), t.Burns ? 1 : 0, t.Rounds, string.Join(",", d.Tags), feed));
                 }
                 File.WriteAllText(args[3], sb.ToString(), new UTF8Encoding(false));
             }
@@ -116,7 +118,7 @@ namespace CrewWorkPriorities
                 Console.WriteLine($"  {g.Key}: " + string.Join(", ", g.GroupBy(r => r.V.Tier).OrderBy(x => x.Key).Select(x => $"{x.Key} {x.Count()}")));
             }
             Console.WriteLine("most doubtful ranged weapons:");
-            foreach (var (p, d, t, v) in rows.Where(r => r.T.Ranged && r.V.Doubt > 0f).OrderByDescending(r => r.V.Doubt).ThenBy(r => r.D.Id).Take(20))
+            foreach (var (p, d, t, v, _) in rows.Where(r => r.T.Ranged && r.V.Doubt > 0f).OrderByDescending(r => r.V.Doubt).ThenBy(r => r.D.Id).Take(20))
             {
                 Console.WriteLine($"  {F(v.Doubt)} {d.Id} [{p.Name}] {v.Tier}: {v.Why}");
             }

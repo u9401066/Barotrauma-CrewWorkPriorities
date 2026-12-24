@@ -41,6 +41,8 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>Why a used-up piece of the station stays for now.</summary>
+        private const string CrateWord = "等下一箱一起拿去拆";
         private static ref Pass pass => ref Mine.pass;
         private static ref int passes => ref Mine.passes;
 
@@ -163,6 +165,8 @@ namespace CrewWorkPriorities
             }
             var kind = Classify(item, out string verdict);
             if (kind == EmptyKind.Keep) { return verdict ?? "不是空罐"; }
+            // 2.26.2: a crate is on its way to the machine: the station's others follow by crate, not one by one across the dock.
+            if (kind == EmptyKind.Scrap && surplus.Contains(item) && BulkHaul.OnMachine) { return CrateWord; }
             if (from == Source.Pocket)
             {
                 bot = item.GetRootInventoryOwner() as Character;
@@ -171,7 +175,7 @@ namespace CrewWorkPriorities
             else
             {
                 bot = PickBot(item, null);
-                if (bot == null) { return "沒有空著的人"; }
+                if (bot == null) { return StationAlarm.On && item.Submarine == HomeScope.Station ? "哨站警報，先不動" : "沒有空著的人"; }
             }
             plan = PlanFor(item, bot, from, kind);
             NoteNoScrap(item, kind, plan);
@@ -190,7 +194,8 @@ namespace CrewWorkPriorities
         {
             var p = pass;
             pass = null;
-            nextRun = now + Settings.Interval;
+            nextRun = now + (lookAgain ? FirstRun / 3.0 : Settings.Interval);
+            lookAgain = false;
             int found = p.Pockets + p.Floors + p.Cabinets + p.Away;
             NotePass(p.Waiting, p.Rods, p.Left.Values.Sum());
             if (found == 0) { return; }

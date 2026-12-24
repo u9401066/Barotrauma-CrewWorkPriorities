@@ -27,6 +27,7 @@ namespace CrewWorkPriorities
             ("雜務", BoardJobs.ChoresRoundLine),
             ("閒置", IdleWatch.RoundLine), // 2.25.0 W3
             ("大批搬運", BulkHaul.RoundLine), // 2.23.0 K4
+            ("哨站居民", StationHands.RoundLine), // 2.26.2
             ("拾回", SalvageSites.RoundLine),
             ("收納", Storage.RoundLine), // 2.22.7 K2 merge (NOTES-K2 §2): storage rows, sale pile and the [CWP 收納] line count
         };

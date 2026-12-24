@@ -148,7 +148,7 @@ namespace CrewWorkPriorities
                 var sample = line.SubSpares.FirstOrDefault();
                 Log($"  哨站補貨：{line.Name} 哨站 {line.Have}/{line.Reserve}、船上 {line.SubSpares.Count} 個（留 {Upkeep.SubKeepOf(sample)}）");
                 if (line.Have >= line.Reserve || sample == null) { continue; }
-                if (carrier != null && Harbor.ProbeCabinet(carrier, sample) == null) { noCabinet.Add($"{UpkeepLabel(sample)}"); }
+                if (carrier != null && Harbor.PlaceFor(carrier, sample, HomePlace.Station) == null) { noCabinet.Add($"{UpkeepLabel(sample)}"); }
             }
             Check("哨站補貨：哨站缺、船上有的，哨站有櫃子放得下（不會搬了又放不下）", noCabinet.Count == 0, Few(noCabinet));
         }

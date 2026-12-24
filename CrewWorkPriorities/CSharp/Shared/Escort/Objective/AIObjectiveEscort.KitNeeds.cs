@@ -150,7 +150,7 @@ namespace CrewWorkPriorities
             Item best = null;
             float bestScore = threshold;
             var spoken = SpokenFor();
-            foreach (var item in Item.ItemList)
+            foreach (var item in Armory.LooseWeapons(GameClock.Now))
             {
                 // Promised to somebody else: the one this bot was just fetching when it was sent out is still its own.
                 if (!Armory.IsLoose(item) || Armory.IsIssued(item) || spoken.Contains(item) || Armory.Promised(item, character) || Sidearm.Reserved(item, character)) { continue; }
@@ -205,7 +205,7 @@ namespace CrewWorkPriorities
                         // A spent magazine keeps the ammo tag: only ones that still shoot.
                         Has = i => Weapons.IsUsableAmmoFor(i, info),
                         Ids = info.Ammo,
-                        Source = i => Weapons.IsUsableAmmoFor(i, info) && Loadout.IsRestockSource(i, character) && !Armory.InsideWeapon(i) && !Armory.IsLocked(i, character),
+                        Source = i => Armory.MayFetch(i, info, character),
                         WholeStack = true
                     });
                 }
@@ -222,10 +222,18 @@ namespace CrewWorkPriorities
         {
             var old = need.Replaces;
             if (old == null || old == need.Specific || old.Removed || old.GetRootInventoryOwner() != character) { return; }
-            if (Armory.IsIssued(old) || Tidy.IsGiven(old, character) || Tidy.IsLoadout(character, old)) { return; }
+            // 2.26.2: one the armory handed out goes too when a heavy one takes its place (it went out with both).
+            bool swapped = Weapons.Get(old)?.Tier == WeaponTier.Heavy && Weapons.Get(need.Specific)?.Tier == WeaponTier.Heavy;
+            if ((Armory.IsIssued(old) && !swapped) || Tidy.IsGiven(old, character) || Tidy.IsLoadout(character, old)) { return; }
             if (Weapons.Get(old)?.Ranged != Weapons.Get(need.Specific)?.Ranged || Armory.KeepsBeside(character, old, need.Specific)) { return; }
+            Armory.Unissue(old);
             haul.Add(old);
             strays.Add(old);
+            foreach (var rounds in Armory.RoundsLeftOver(character, old))
+            {
+                haul.Add(rounds);
+                strays.Add(rounds);
+            }
             Escort.Log(character, $"換用 {need.Specific.Name}，{old.Name} 放回去（不帶兩把）");
         }
 

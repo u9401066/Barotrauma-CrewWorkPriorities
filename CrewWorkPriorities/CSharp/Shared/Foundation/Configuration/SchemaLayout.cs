@@ -116,6 +116,8 @@ namespace CrewWorkPriorities
             // 2.23.0 (K4, SPEC-2.23.0 §4): hauls by crate and the residents' help are new behaviour; false runs no CWP code for them
             // (one piece per trip; residents as their own mod has them). bulkmin goes with bulkhaul. Both apply at once.
             "stockfixes.bulkhaul", "homefixes.stationhands",
+            // 2.26.2: the station's used-up things to the deconstructor (false: they are left alone, as before); HomeFixes' tab, read at each look.
+            "homefixes.stationscrap",
             // 2.23.0 (K2): the station's defence and the check of the order of answers are new behaviour (false: vanilla's fights, no
             // check). HomeFixes' Logistics tab; both apply at once (read each second).
             "homefixes.stationdefence", "homefixes.responseorder",
@@ -124,6 +126,12 @@ namespace CrewWorkPriorities
             "stockfixes.assign", "stockfixes.armorykey", "boardfixes.idlewalk", "homefixes.outposthands",
             // 2.26.0 (F2): no half recipe at the fabricator (false: what there is is brought); HomeFixes' tab, read at each look.
             "homefixes.fabwhole",
+            // 2.26.2: a small craft keeps its own set (false: 2.26.1, a sled takes only what it holds); StockFixes' tab, read as the map is made.
+            "stockfixes.craftset",
+            // 2.26.2: the crew's gear out of our own station (false: the station's things stay there); read each second.
+            "homefixes.stationgear",
+            // 2.26.2: the stocks of the sub and our station in balance (false: no stock crosses the dock by itself); read at each look.
+            "homefixes.balance",
         };
 
         /// <summary>

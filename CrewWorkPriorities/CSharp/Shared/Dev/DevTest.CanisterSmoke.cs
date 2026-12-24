@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
                 var carries = Harbor.CarryTargets.ToList();
                 if (carries.Count > 0)
                 {
-                    var bad = carries.Where(c => c.To.HasTag(Tags.AllowCleanup)).Select(c => $"{c.Label} → {c.To.Name}#{c.To.ID}").ToList();
+                    var bad = carries.Where(c => Storage.EmptiedByCleanup(c.To)).Select(c => $"{c.Label} → {c.To.Name}#{c.To.ID}").ToList();
                     Check($"哨站搬運：不搬進原版會清空的貨箱（{carries.Count} 趟）", bad.Count == 0, Few(bad));
                 }
             }

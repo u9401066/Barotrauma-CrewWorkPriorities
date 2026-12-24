@@ -99,8 +99,8 @@ namespace CrewWorkPriorities
         {
             Need.Mask => i.HasTag(Tags.LightDivingGear) && HasTank(i),
             Need.Suit => i.HasTag(Tags.HeavyDivingGear) && HasTank(i),
-            // Loose or on a shelf, never out of someone's gear or tool.
-            Need.Tank => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= FullTank && (i.Container == null || i.Container.GetComponent<Pickable>() == null),
+            // Loose, in storage or in a box or bag, never out of someone's gear or tool.
+            Need.Tank => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= FullTank && Storage.MayTakeFrom(i.Container),
             _ => false
         };
 

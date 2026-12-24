@@ -141,11 +141,11 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.21.3 review fix 2: the everyday swaps would take <paramref name="item"/> off the bot's <paramref name="slot"/> when a
         /// better garment comes along: they are on, they measure it in that slot, and it can come off empty (not diving gear, not
-        /// a player's gift, no pockets of a kind they can't empty). The combat loadout hands its armour over only then (else
+        /// a player's gift he insists on, no pockets of a kind they can't empty). The combat loadout hands its armour over only then (else
         /// the armour stayed on for good: the everyday swaps off, or armour Outfit can't see or can't take off).
         /// </summary>
         internal static bool WouldReplace(Character bot, InvSlotType slot, Item item) =>
-            Settings.Enabled && bot != null && item != null && !item.Removed && !DivingGear.IsDivingGear(item) && Info(item).Slot == slot && !Tidy.IsGiven(item, bot) &&
+            Settings.Enabled && bot != null && item != null && !item.Removed && !DivingGear.IsDivingGear(item) && Info(item).Slot == slot && !Tidy.IsOrdered(item, bot) &&
             !item.GetComponents<Barotrauma.Items.Components.ItemContainer>().Any(c => c.Inventory != null && !c.Inventory.IsEmpty() && !Open(c));
 
         /// <summary>

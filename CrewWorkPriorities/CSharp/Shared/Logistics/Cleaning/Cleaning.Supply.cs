@@ -85,8 +85,8 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>Loose or in a cabinet: not in a machine, a tool or somebody's bag.</summary>
-        private static bool Stored(Item item) => item.Container == null || Storage.IsStorageLike(item.Container);
+        /// <summary>Loose, in a cabinet or a box: not in a machine or a tool, nor on anybody.</summary>
+        private static bool Stored(Item item) => item.GetRootInventoryOwner() is not Character && Storage.MayTakeFrom(item.Container);
 
         /// <summary>The copy may be taken by the crew (the shared supply rule, then the players' things).</summary>
         private static bool MayTake(Item item) =>
@@ -175,7 +175,7 @@ namespace CrewWorkPriorities
         private static bool SpokenFor(Item item)
         {
             foreach (var job in jobs.Values) { if (job.Objective?.Pending == item) { return true; } }
-            if (residentWork?.Pending == item || Refuel.SpareTaken(item) || SupplySource.Claimed(item, out _)) { return true; }
+            if (Refuel.SpareTaken(item) || SupplySource.Claimed(item, out _)) { return true; }
             foreach (var carry in Harbor.Carried) { if (carry.Item == item) { return true; } }
             foreach (var job in StockTargets.Jobs) { if (job.Item == item) { return true; } }
             return false;

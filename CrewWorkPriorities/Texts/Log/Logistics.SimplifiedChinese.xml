@@ -8,15 +8,16 @@
   <cwplog.35afb0f1>剩下的没有地方放</cwplog.35afb0f1>
   <cwplog.43769848>[0] 拿走了箱子</cwplog.43769848>
   <!-- Logistics/BulkHaul/BulkHaul.Board.cs -->
-  <cwplog.1ac1bc86>叫去做别的</cwplog.1ac1bc86>
   <cwplog.447f8411>换人再试</cwplog.447f8411>
   <cwplog.9e5c3798>[0] 大批搬运没做成（[1]）：[2]，[3]</cwplog.9e5c3798>
   <cwplog.f863eee4>不再试</cwplog.f863eee4>
   <!-- Logistics/BulkHaul/BulkHaul.Find.cs -->
+  <cwplog.054d5b1e>大批搬运：[0]（[1]）→ [2]，[3]；估计 [4] 秒，一件一件搬 [5] 秒</cwplog.054d5b1e>
   <cwplog.353ce9b5>用完的</cwplog.353ce9b5>
   <cwplog.354d08a5>另一处充</cwplog.354d08a5>
   <cwplog.4cd0b6ef>玩家标记要拆的</cwplog.4cd0b6ef>
-  <cwplog.56da79b7>大批搬运：[0]（[1]）→ [2]，用 [3] @ [4]（一趟 [5] 件）；估计 [6] 秒，一件一件搬 [7] 秒</cwplog.56da79b7>
+  <cwplog.7f159f68>用 [0] @ [1]（一趟 [2] 件）</cwplog.7f159f68>
+  <cwplog.f786fbbd>整箱端走 [0] @ [1]</cwplog.f786fbbd>
   <!-- Logistics/BulkHaul/BulkHaul.Machine.cs -->
   <cwplog.53a92a8c>还没启动</cwplog.53a92a8c>
   <cwplog.8b873b0f>要拆请再按启动</cwplog.8b873b0f>
@@ -40,7 +41,6 @@
   <cwplog.f898bba9>等了 [0] 分钟，[1]</cwplog.f898bba9>
   <cwplog.fe98df7c>[0] 分钟没有人接手</cwplog.fe98df7c>
   <!-- Logistics/Cleaning/Cleaning.Jobs.cs -->
-  <cwplog.03174b00>船员都在忙，哨站的 [0] 帮忙打扫 [1]</cwplog.03174b00>
   <cwplog.e9772177>[0] 没打扫成 [1]：[2]，[3] 分钟内不再去</cwplog.e9772177>
   <!-- Logistics/Cleaning/Cleaning.cs -->
   <cwplog.21875456>，没扫完先停</cwplog.21875456>
@@ -92,9 +92,11 @@
   <cwplog.116a8289>排定</cwplog.116a8289>
   <cwplog.3061ecd8>送回柜子</cwplog.3061ecd8>
   <cwplog.321d223c>结束（阵亡／回合结束）</cwplog.321d223c>
+  <cwplog.49b600d3>外衣</cwplog.49b600d3>
   <cwplog.61f4c17a>去拿</cwplog.61f4c17a>
   <cwplog.6c5e6249>移位</cwplog.6c5e6249>
   <cwplog.8a0d8d73>该换回</cwplog.8a0d8d73>
+  <cwplog.a99d799e>内衣</cwplog.a99d799e>
   <cwplog.cc8483b4>换回中</cwplog.cc8483b4>
   <cwplog.d06ed654>交给平时换装</cwplog.d06ed654>
   <cwplog.f3791e4f>穿着</cwplog.f3791e4f>
@@ -248,8 +250,11 @@
   <cwplog.e3718c20>母港自主</cwplog.e3718c20>
   <!-- Logistics/HomeLoop/Household.Say.cs -->
   <cwplog.b5fb2c2a>家务清单：[0]</cwplog.b5fb2c2a>
+  <!-- Logistics/HomeLoop/StationHands.Show.cs -->
+  <cwplog.21488c39>居民 [0] 人：能帮忙 [1]、顾柜台或办公桌 [2]、在忙自己的 [3]</cwplog.21488c39>
   <!-- Logistics/HomeLoop/StationHands.cs -->
   <cwplog.4a148e1e>哨站帮手</cwplog.4a148e1e>
+  <cwplog.6841d90a>居民的工作结束（[0]）</cwplog.6841d90a>
   <!-- Logistics/HomeLoop/StationPower.cs -->
   <cwplog.137765e5>用电：这一路读不出电源，看它的电线、接线盒和电池</cwplog.137765e5>
   <cwplog.225aacf9>有设备缺电</cwplog.225aacf9>
@@ -268,11 +273,21 @@
   <cwplog.32e3cb98>[0] 留船值班（[1]）</cwplog.32e3cb98>
   <!-- Logistics/Outfit/AIObjectiveChangeClothes.cs -->
   <cwplog.5ec792ca>已经不在了</cwplog.5ec792ca>
+  <cwplog.6b9b485f>没碰到 [0]</cwplog.6b9b485f>
   <cwplog.ad051b67>柜子不在了</cwplog.ad051b67>
   <cwplog.f94f45d2>身上已经没穿</cwplog.f94f45d2>
   <!-- Logistics/Outfit/Outfit.Durability.cs -->
   <cwplog.6687f600>[0] 耐久 [1]%（≤ [2]% 才不挑；不会自动修，要手动修）</cwplog.6687f600>
+  <!-- Logistics/Outfit/Outfit.Exchange.cs -->
+  <cwplog.06652667>[0] 正在换装</cwplog.06652667>
+  <cwplog.145036be>换到一半放不回去，都还原了</cwplog.145036be>
+  <cwplog.1baf0e56>身上穿的已经不一样了</cwplog.1baf0e56>
+  <cwplog.3ae3e89f>[0] 不能换</cwplog.3ae3e89f>
+  <cwplog.55abbe6d>[0] 到码头另一边去了</cwplog.55abbe6d>
+  <cwplog.d561b04a>有人穿着潜水服</cwplog.d561b04a>
+  <cwplog.ff461f20>两边口袋里的东西放不下</cwplog.ff461f20>
   <!-- Logistics/Outfit/Outfit.Log.cs -->
+  <cwplog.b919dade>[0] 的 [1] ↔ [2] 的 [3]（[4]；[5] 评分 [6]→[7]，[8] 评分 [9]→[10]）</cwplog.b919dade>
   <cwplog.cc2ecfcf>[0] 没换成 [1]（[2]）→ 10 分钟内不再试这件</cwplog.cc2ecfcf>
   <!-- Logistics/Outfit/Outfit.Swap.cs -->
   <cwplog.195799cd>别处</cwplog.195799cd>
@@ -282,6 +297,7 @@
   <cwplog.7f1676aa>柜子放不下</cwplog.7f1676aa>
   <cwplog.c7ffec2b>格子是空的</cwplog.c7ffec2b>
   <!-- Logistics/Outfit/Outfit.cs -->
+  <cwplog.71332775>包包</cwplog.71332775>
   <cwplog.e2f34b94>自动换装</cwplog.e2f34b94>
   <!-- Logistics/Ownership/Ownership.Board.cs -->
   <cwplog.f745367e>带回原处没完成：[0] / [1]（[2]；[3]）→ [4] 分钟后再试</cwplog.f745367e>
@@ -333,6 +349,8 @@
   <cwplog.b9f90eef>[0]都没有能换的（[1]）</cwplog.b9f90eef>
   <cwplog.c01e9357>（维生，稍后再试）</cwplog.c01e9357>
   <cwplog.ff8f6bc8>（稍后再试）</cwplog.ff8f6bc8>
+  <!-- Logistics/Refuel/Refuel.Hands.cs -->
+  <cwplog.6c5778ad>[0] [1] → 居民 [2] 去换上 [3]（[4]%，哨站的）[5]</cwplog.6c5778ad>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwplog.18e5b0f5>一直在做更急的事，换人</cwplog.18e5b0f5>
   <cwplog.22dc7bf6>[0]一般的换燃料先等：[1]</cwplog.22dc7bf6>

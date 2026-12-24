@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
             var sb = new StringBuilder("貨架：");
             int shelves = 0, crates = 0, stored = 0;
             foreach (var shelf in Item.ItemList.Where(i => !i.Removed && WorldState.IsCrewSub(i.Submarine) && i.ParentInventory == null &&
-                i.GetComponent<ItemContainer>() is ItemContainer c && c.ItemsUseInventoryPlacement && !c.HideItems && Storage.IsStorageLike(i)))
+                i.OwnInventory != null && i.OwnInventory.AllItems.Any(c => Storage.ShelfOf(c) == i)))
             {
                 shelves++;
                 var inside = shelf.OwnInventory.AllItems.ToList();

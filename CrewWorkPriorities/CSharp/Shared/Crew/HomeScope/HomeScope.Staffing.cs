@@ -87,6 +87,8 @@ namespace CrewWorkPriorities
             {
                 workerSince.Clear();
                 subRepairIdle.Clear();
+                supplied.Clear();
+                Supplying = false;
                 return;
             }
             double now = GameClock.Now;
@@ -108,6 +110,7 @@ namespace CrewWorkPriorities
             // A known patient aboard (the crew's, down or below the care threshold): the station's ordinary patients wait.
             subPatients = Character.CharacterList.Any(c => c.IsHuman && c.OnOurTeam() && !c.IsDead && !c.Removed && WorldState.IsAboard(c, mainSub) &&
                 (c.IsIncapacitated || AIObjectiveRescueAll.GetVitalityFactor(c) < Awareness.CareThreshold(c)) && Awareness.Known(Awareness.Kind.Patient, c));
+            RefreshSupply();
         }
 
         /// <summary>

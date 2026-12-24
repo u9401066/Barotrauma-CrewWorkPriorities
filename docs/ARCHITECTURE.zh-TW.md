@@ -450,8 +450,10 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   選的配方換了，自動送的就撤掉；而且（`fabwhole`，2.26.0）船員湊得齊的配方才自動送，湊不齊就只說缺什麼。加工台裡、連著的櫃子裡、玩家身上的
   算已經有了，不會再去拿那些；剛做好、還在成品格裡的不會說成「還差」。自動送的正在送，玩家又打「!缺」要同一樣，就是同一件要求：不送第二份，也不再撤掉。
 - **庫存目標**（`Work/StockTargets`）：`<HomeStock>` 蓋在 `StockRules.Defaults` 上，每 5 秒由庫存帳數一次（2.22.7；`ItemScan`，`ItemIndex` 已刪除）；缺口照順序補：收好散落的、
-  從哨站拿它保留量以上的、再做（`CraftPlanner`、救命材料保留；配方做出來不算數的不做）。`DeconBins` 跑拆解箱的拆解工作；收納從不把拆解箱當成家。
-- **哨站**（`Logistics/Harbor`）：照機器和用量補備品、從船上搬多的（看 `StockTargets.Gaps`，船上留整備清單和目標量較大的那個）、收納、
+  哨站多的搬上船（哨站那邊的「互相補給」）、再做（`CraftPlanner`、救命材料保留；配方做出來不算數的不做）。`DeconBins` 跑拆解箱的拆解工作；收納從不把拆解箱當成家。
+- **哨站**（`Logistics/Harbor`）：兩邊的庫存互相補給（2.26.2，`<HomeFixes balance>`）：一張表寫兩邊有多少、要多少、至少留多少，一條純規則
+  （`Domain/Home/BalanceRules.cs`），來回同一種搬運；要多少看機器、人、槍和哪一邊能做東西，DLC 多出來的需要由 `HomeNeeds` 說
+  （[設計](design/2.23-STATION.zh-TW.md#7-船和哨站互相補給2262)）；收納、
   收拾空轉的過濾（`FloorSweep.Harbor.cs`）、出港放回、停靠摘要。
 - **監視器**：I6 庫存有路、I9 在家不閒、I10 留船值班、I11 有求必應、I12 不拿玩家的東西（`App/Outcomes/Outcomes.HomeStock.cs`、
   `Outcomes.HomeLoop.cs`、`Outcomes.Requests.cs`）。
@@ -625,7 +627,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 | A-10.12 | 2.22.10.2 | cutinarrest 的心跳停止「病因」是推定的：胸針壓得住的病症（心包填塞、氣胸）到「嚴重」的強度（5）以上、計畫裡有急迫的術式在治它；Neurotrauma 沒有替心包填塞訂心跳停止的門檻，所以失血之外又有嚴重的心包填塞時仍算它是病因（開刀照樣要有人在做 CPR；F3 寫「推定」）（`Surgery.ArrestCause`） | code |
 | A-10.13 | 2.22.10.2 | 派醫護去跑腿，對現在需要醫官的病人的代價固定 30 秒（A2 的 WorkTreat），不是那個病人自己的期限（`Teamwork.CareWait`；真正的等待留到 2.23） | code |
 | A-10.14 | 2.22.10.2 | 病人的照護已經在他手上的人（治療、開刀、縫合的租約，手術的那雙手，等著的手術可能分到的主刀）去跑腿，代價是 A-10.13 的兩倍（`Teamwork.HoldWait`） | code |
-| A-23.21 | 2.23.0 | 哨站警戒：水裡的敵人在攻擊我們或船殼（離船殼 10 公尺內，牠自己的 AI 在攻擊），或船員知道的、半個有武裝的人以上的敵人在 60 公尺內、比 5 秒前近了 5 公尺；30 秒沒有這種敵人就解除，最多 180 秒；到那時還沒動手的敵人之後不管，直到牠攻擊、進來或離開到 90 公尺外（`StationDefence.OutsideThreat`、`Hysteresis.StationAlertSettle`、`.StationAlertCeiling`） | code |
+| A-23.21 | 2.23.0 | 哨站警戒：2.26.2：水裡的生物 30 秒內那一擊打破了牆，或在有破洞的房間 10 公尺內要進來；敵對的人在攻擊，或船員知道的、半個有武裝的人以上的（人）在 60 公尺內、比 5 秒前近了 5 公尺；30 秒沒有這種敵人就解除，最多 180 秒；之後把牠擱著，直到牠又打破牆、進來或離開到 90 公尺外（`StationDefence.OutsideThreat`、`Hysteresis.StationAlertSettle`、`.StationAlertCeiling`） | code |
 | A-23.22 | 2.23.0 | 攻擊後，哨站的雜事最多等 120 秒，讓船員的急傷、火和破洞先處理（`Hysteresis.StationClearCeiling`） | code |
 | A-23.23 | 2.23.0 | 守站的人：人不夠時每次警報只等一次，最多 10 秒；每一波的前 45 秒，還在拿武器的人算能打；低於原版危險下限的生物算四分之一個有武裝的人；5 秒都打不過就算守不住，10 秒都打得過就回去（`StationDefence.Force`、`.Withdraw`） | code |
 | A-23.24 | 2.23.0 | 連續 3 次（每秒一次，回合前 15 秒不算）看到不在任何房間裡的生物，就算從海裡來的；進到我們哨站、又不是圈養或寵物，就是入侵者（`HomeScope.TrackWild`） | code |
@@ -641,6 +643,8 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 | A-25.31 | 2.25.2 | 副手在手放上傷患 3 秒後才看；分數到最好的一半就算一樣好；每位傷患最多 5 趟、隔 12 秒；4 公尺內他自己拿（`Partners.Medic`） | code |
 | A-25.40 | 2.25.2 | 病人還救得回來多久：Neurotrauma 的速率攤成每秒，當作沒有人幫他，往前算 300 秒；界線是低血氧 70、腦損傷 100 或三成機會心跳、呼吸停止（`Domain/Medical/LifeLine`、`Triage.Line`） | code |
 | A-25.41 | 2.25.2 | 把倒下的人搬到病床：還沒選到搬的人算 10 秒，床邊 10 秒（床本身就能治的 2 秒），緊急開刀 65 秒，治療 20 秒；剩不到 9 秒的路就一定搬到床邊（`Surgery.TimeForBed`） | code |
+| A-26.2 | 2.26.2 | 替槍拿備彈：上一趟有拿到（空槍的：或中途被打斷），5 秒後才再去；沒拿到、或拿到的又不見了，30 秒後；口袋沒位子就不去，只有空槍的第一份例外（`GunRules.MayGoForRounds`）。沒有路的櫃子只有那個 bot 60 秒內不再去（敵人在船內而他什麼都沒有時 15 秒）；大家都有槍、裡面沒有敵人時，軍械庫每 5 秒才安排一次（`Armory`） | code |
+| A-26.71 | 2.26.2 | 自家哨站沒人在幾個世界步：上次離開多久（Home & Harbor 自己數的），最少 3、最多 15；不知道就當 3。照這個備發電機燃料（每台每步 1 瓶）和食物（每步居民的三分之一）（`BalanceRules.UsualSteps`、`MostSteps`） | 程式 |
 
 ## 設定視窗、撤離和保乾（2.22.3）
 
@@ -757,6 +761,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   由 `AIObjectiveCloseDoor` 的開門模式做；只算 bot 自己按開的。完成行和一句合併的無線電結束清單。
 - **查看（`Duties/Investigation/Investigation.Board`，`<IncidentFixes survey cluehorizon>`）**：每條線索跑線索狀態機（沒看 → 已派 → 看過，
   或 `cluehorizon` 後過期），是一份由 `AIObjectiveInvestigate` 做的工作板工作；平常是休整層，開著的破洞旁的敲擊或爆炸聲是船務層（A32）。
+  期限從第一次聽到算起；沒有路點的窄艙從相連、最近、走得到的那一間看（`Upkeep.Lookout`，2.26.2）。
 - **包裝（`Board/Execution/CwpRetreat`、`CwpGoHold`）**：四個撤離目標（LeaveFire、LeaveBlast、LeaveHazard、AirPocket）繼承 `CwpRetreat`，
   三個走過去待命的（StandBy、EscortReach、TestGo）繼承 `CwpGoHold`；設計上行為不變（沒有開關），用 `inspect.ps1 compare` 和 check-all
   的 A4 搜尋（`wraps=7/7`）檢查。go-to 完成時怎麼處理由各目標自己決定：重複的 go-to 會經由 `IsDoneFollowing` 完成（Ref R62）。
@@ -821,13 +826,29 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   在原版挑目標時問，另外每 2 秒問一次正在做的，因為原版的迴圈會留著它認得的目標（R166）。玩家下令的整理、玩家標記要拆解的東西不受影響。
 - **任務的貨不當材料**（`HomeScope.NotOurs`：原版的 `Illegitimate`，或它的標籤，因為在我們自己隊伍的哨站裡遊戲不會說任何東西是不該拿的）。配方、補貨、物資規則、
   庫存清點和砲塔彈藥都問它。其他的還只問 `Illegitimate`（燃料棒、武器、滅火器、氣瓶、掃地等；預定 2.27.0）。
-- **留給隊友的衣服不動**（`Outfit.Claimed`）：有人正要去穿的，集中、掃地和原版收拾都不碰。前線的人不讓出會少超過兩倍 margin 分的東西，
-  也不讓出脫下來還是會留給自己的（`Outfit.Yield.cs`）。
+- **留給隊友的衣服不動**（`Outfit.Claimed`）：有人正要去穿的，集中、掃地和原版收拾都不碰，profile 的 `<Wear>` 也不拿（2.26.2）。前線的人不讓出會少超過兩倍 margin 分的東西，
+  也不讓出比換來的更能擋的（`Outfit.Yield.cs`）。
+- **玩家替 bot 弄的裝備先照他的意思**（2.26.2，`Armory.LeftBe`）：玩家扶著他、開著他身上的東西時，和替他放上或拿下槍、彈藥、穿戴的東西之後
+  `<HomeFixes playerhold>` 秒內，沒有人替他去拿、交換、代領或放回：軍械庫、常備武器（隊友拿來的也算）、陪同的裝備（他要呼吸的空氣除外）、戰後換回、
+  互相交換、收口袋都一樣。走到一半的作罷，不算失敗。敵人在船內時只有「扶著、開著」算。
+- **兩個 bot 直接交換身上穿的**（2.26.2，`Outfit.Exchange.cs`），包包連同裡面的東西一起整理。跟誰換由 `Outfit.TryYield` 決定：先給穿了更能擋的前線的人，
+  再給增益最大的隊友；讓的人不會虧超過 `Unfair` 允許的。脫下來之前 `PackPlan`（Domain）先替兩人的每一疊東西排好位置，再一次全部換過去，
+  不行就全部還原。隊友身上那件自己不合用時，照舊經過櫃子，而且只挑收得下舊那件的櫃子。
+- **玩家給的，有需要就換**（2.26.2，`Outfit.Gifts.cs`）：平時換裝會把它換成好得多的（增益要平常的兩倍），或讓給更需要的隊友，玩家最後一次動他的裝備 `playerhold` 秒後就換，並告訴給的人原因。
+  同一種再給同一個 bot 一次就是命令（`Tidy.IsOrdered`，記在物品上）：一直穿著。戰備換裝和 `<Wear>` 清單照舊不動玩家給的。
+- **自己的哨站是船員補給的地方**（2.26.2，`<HomeFixes stationgear>`）。什麼時候由 `HomeScope.Supply.cs` 每秒決定：接上、平時、站裡沒有警報、船上不缺人手、
+  沒有召回；在船上的 bot 要船上派得出來才去。給什麼由 `Loadout.StationGives` 決定：居民、機器、玩家的都不拿（包括玩家指定的櫃子），潛水裝不拿，
+  而且只拿哨站保留量以上的（`StockTargets.StationSpares`）；衣服、包包和更好的工具不算保留量，因為舊的會留在那裡。補貨、換用和平時換裝都經
+  `Loadout.IsRestockSource`、`MayFetch` 問它，做東西的材料不問。這種差事帶著 `TripInfo.FromStation`：拿走的記成船上的，留下的記成哨站的，
+  所以「帶回原處」不會再搬回去。哨站不再供應時差事就結束（`Executor.Trips.Applies`）。船上的東西不會因此搬去哨站。
 - **空位是收一般東西的格子**（`Storage.Slots.cs`、`Storage.Capacity.cs`）。格子收什麼自己會說：原版寫大小標籤（`smallitem`、`mediumitem`）或什麼都不寫；
   只收背包的格子、棧板、砲彈架、武器架、潛水衣櫃寫的是它的用途。各區的空位和主櫃的空格只算一般的，任務的貨連格子一起不算，
   任何一個 bot 打得開的櫃子就算。「要賣掉或拆掉嗎」只在靠港時問。
 - **做好的彈藥箱留在加工台裡，直到有地方放**（`AmmoStock.CollectMade`）；裝填器缺的時候直接從那裡拿（`Fetchable`），它在等的時候同一種先不再做。這時有別的工作要用那台機器，由清製造機的工作取出來。
   沒有目標櫃子的 `StockMove` 找不到地方放就是失敗。
+- **小艇留著自己的一份**（2.26.2，`Storage.Craft.cs`，`<StockFixes craftset>`）：收得下潛水衣的運貨艇（搬得動、有 `Propulsion` 的容器），或對接在主艦上的自己的船。
+  船上不算它們也達到自己的目標以後，它們放潛水衣的位子在收納的順序裡排第一，否則排最後。除了戰利品和原料，不從上面搬東西走；
+  主櫃不選在上面；只接在哨站上的船不進櫃子地圖。
 - **自己那一區放不下的，放到用它的人打得開的櫃子**（`Storage.MostOpen`，跟著 `<StockFixes armorykey>`）：同一級的兩個別區櫃子，先選用它的人一半以上打得開的；
   藥和醫療器材看會治療的人。
 - **有人正要放東西的位子算有人的**（`Storage.Arriving.cs`）。正在路上的東西每 0.5 秒從 bot 手上的搬運讀一次，原版的收拾也算（它也是用 `MoveItem` 搬），
@@ -1046,11 +1067,15 @@ flowchart LR
     A --> L["Household.Register<br/>用電、氧氣、燃料、庫存、進水、<br/>設備、空罐、其他功能的行"]
     A --> F["Dispatch.PowerFeed<br/>缺電負載的回答"]
     L --> S["!狀態、cwp_home、<br/>停靠摘要、靠港說一句"]
+    L -->|"Bulletin"| M["哨站管理員回報<br/>（HomeScope.Manager）"]
 ```
 
 - **清單。** `Household`（`Logistics/HomeLoop`）每一行一個來源（`Register(name, order, Func<HouseRow?>)`），只有要顯示或要說時才問。
   每一行說哪裡不對、怎麼做、誰做：船員在做、排隊、要你決定。`HouseWeight` 照在家時的回應順序；最重的那一行就是靠港時說的那一句
   （清單開著時不再另外說 2.22.1 的「還缺」那句，它是清單裡的一行）。
+- **由哨站管理員說（2.26.2）。** 有居民在 DLC 的管理員工作站上班時（`HomeScope.Manager`），靠港的回報由他說：`Household.Bulletin` 把最多三行變成短句
+  （`HouseRow.Brief`、`Ask`），`ManagerSays` 決定用無線電、當面說或由船員轉告，`Speech.ForStation` 讓他說哨站的警報。沒有他就照舊
+  （[什麼時候、怎麼說](design/2.23-STATION.zh-TW.md#2262管理員是哨站的聲音)）。
 - **讀電網。** 停靠時每 5 秒，`StationPower.Read` 照原版的每一個電網，把電源能給的和設備用的加起來；電池充電分開算。電網之間是單向的連接
   （`StationPower.Links`）：開著的繼電器只從輸出端給電，最多 MaxPower；電池也只從輸出端給，長期只給得出它充進來的電（充電率 × 效率；
   存著的電能撐一陣子，會說幾分鐘）。所以接在艙口繼電器輸出端的船只會從哨站拿電，不會供電給哨站。
@@ -1091,7 +1116,7 @@ flowchart LR
     ST["SupplySource、TakeGate、<br/>StockLedger、Harbor"] -->|"什麼能拿、<br/>什麼要留"| CL
     ST --> NE
     CL -->|HomeTask.Clean| HJ["HomeJobs，restock 類"]
-    CL -->|"20 秒沒有人有空"| SH["StationHands<br/>閒著的居民"]
+    HJ -->|"哨站的房間先問"| SH["StationHands<br/>有空的居民"]
     NE -->|"NestBurn、NestGuard"| BJ["BoardJobs，job 類"]
     HJ --> CR["AIObjectiveCleanRoom<br/>Hull.CleanSection"]
     SH --> CR
@@ -1218,10 +1243,14 @@ stateDiagram-v2
   箱子，不管成不成就結束。警報期間不算「沒人接手」。
 - **打不打得開。** `CanInteractWith` 不看櫃子要的識別證，所以挑東西時（至少有一個 bot 全部拿得到）、工作板或居民要接手時、
   拿每一件之前，都問 `Item.HasAccess`。
-- **哨站的幫手**（`Logistics/HomeLoop/StationHands.cs`，`<HomeFixes stationhands>`）：哨站裡閒著的居民接一件工作，
-  直接放進他自己的清單，優先度由 `StationHands.Rank` 決定（`PriorityRules` 的 postfix，不管那件工作自己怎麼說）：3.5，高於閒晃（1）和收拾（3）、
-  低於任何命令；他自己有別的事（滅火、救人、入侵者、破洞、加燃料、自己的安全）時是 0。沒有命令和工作站、不是商人、手空著才找。有警報、出航召回、或他忙別的 30 秒就收回。`MayTouch` 不讓他們碰船和玩家的東西、藥品、武器和彈藥。
-  整批都在哨站裡的先問居民，再上工作板；打掃是沒有船員有空時才問。
+- **裝滿的貨箱就是一趟（2.26.2）。** 哨站的貨箱裝的正是要搬的空罐，沒有空箱就一趟都開始不了。`AdoptCrates`：一個放著的貨箱裡至少有 `bulkmin` 件去處相同的，
+  就整箱端走；箱裡別的東西跟著回來。送去充的算同一處所有會充的架子，不只第一個架子的 3 格。
+- **哨站的幫手**（`Logistics/HomeLoop/StationHands.cs`，`<HomeFixes stationhands>`，2.26.2）：哨站的工作是一件工作、兩群人手。工作的 `HandPart` 寫明居民怎麼做，
+  用的是船員的同一個目標；`BoardJobs.Publish` 和 `HomeJobs.Step` 先問 `StationHands.Takes`，居民在做時就不在板上（家務在工作來源上擋著）。誰去由那件工作自己的估算決定。
+  優先度由 `StationHands.Rank` 決定（`PriorityRules` 的 postfix）：比他工作站的命令高 2（沒有工作站時 3.5，高於閒晃和收拾），他自己有任何事時是 0（`OwnWork`）。
+  工作站的命令不會被拿走：Home & Harbor 靠它計算產出。`MayTouch` 讓他們不碰船和玩家的東西、藥品、武器和彈藥。做哪些工作、找誰、什麼會讓他們停：
+  [2.23-STATION](design/2.23-STATION.zh-TW.md)。
+
 ## 哨站遇襲（2.23.0）
 
 `Combat/StationDefence` 每秒走一次狀態機（`StationDefenceMachine`：平時、警戒、守站、清理），也是 `StationAlarm`（Crew）唯一的寫入者；
@@ -1455,7 +1484,7 @@ flowchart TD
 | --- | --- |
 | bot 接下來做什麼、每項工作有多重要 | `Work/Scheduling`、`Work/Priorities` |
 | bot 攜帶和穿戴的東西 | `Work/Loadout`、`Logistics/Equipment`、`Logistics/Outfit` |
-| bot 選哪把武器 | `Combat/Armory`；辨識武器：`Foundation/Items/Weapons.cs` |
+| bot 選哪把武器 | `Combat/Armory`；身上留幾把槍、多少彈藥、誰還能再拿一把：`Domain/Gear/GunRules.cs` 和 `Combat/Armory/Armory.Carried.cs`；辨識武器、哪種彈藥合用：`Foundation/Items/Weapons.cs`、`WeaponReader.FeedOf` |
 | 隊友跟敵人纏鬥時的開火紀律（`<CombatFixes>`；2.21.3 的跟隨、呼叫和包抄在 2.22.2 拿掉了） | `Combat/CloseCombat/CloseCombat.StandAside.cs`（退開的鎖定；除了 Casualty 之外唯一改 Mode 的地方：lint R15）、`.Rules.cs`（規則表）、`.Gate.cs`、`.GateCache.cs`；角色：`Combat/Roles/CombatRoles*.cs` |
 | 成本模型、風險上限、分層求解（2.22.2） | `Domain/Scheduling/Value.cs`、`Risk.cs`、`Weights.cs`、`ClearingHouse.Layers.cs`；每一格：`Board/Runtime/WorkBoard.Cells.cs`；why：`Board/Journal/BoardConsole.Why.cs` |
 | 路徑、風險項、死信（2.22.2） | `Board/Chart/PathCache*.cs`、`HullChart.cs`；`Board/Risk/HazardMap*.cs`；`Board/Runtime/WorkBoard.DeadLetters.cs` |
@@ -1486,7 +1515,7 @@ flowchart TD
 | bot 身上的東西是誰要的、順手整理收回什麼 | `Logistics/Equipment/CarryLedger*.cs`（記錄、宣告、無主的、騰出位子）；退路的原因：`Logistics/Storage/Tidy.Kept.cs`（`KeptWhy`）；鎖定的常備武器：`Combat/Armory/Sidearm.Lock.cs` |
 | 用完的氧氣瓶、電池、燃料棒、燃料罐去哪（充、回收、空罐箱） | `Logistics/Empties`：`Empties.Plan.cs`（唯一的決定）、`Empties.Routine.cs`（日常）、`Empties.Bin.cs`、`Empties.Recycle.cs` |
 | 大批空罐用箱子搬；幫忙的居民（2.23.0） | `Logistics/BulkHaul`，算術在 `Domain/Home/BulkRules.cs`；`Logistics/HomeLoop/StationHands.cs` |
-| 家裡的保養：停靠整修、保養巡檢 | `Logistics/Upkeep`；補哨站（`<Upkeep restock>`）：`Logistics/Harbor/Harbor.Spares.cs`；機器換燃料：`Logistics/Refuel`；整修接到原版維修的地方：`DamageControl/Repairs/RepairRules.Overhaul.cs` |
+| 家裡的保養：停靠整修、保養巡檢 | `Logistics/Upkeep`；補哨站（`<Upkeep restock>`，互相補給裡機器的那幾列）：`Logistics/Harbor`（`Harbor.Balance.cs`、`Harbor.Spares.cs`）；機器換燃料：`Logistics/Refuel`；整修接到原版維修的地方：`DamageControl/Repairs/RepairRules.Overhaul.cs` |
 | 陪同：準備、跟隨、船外戰鬥 | `Escort/Objective`（各個階段）、`Escort/Order`（指令本身） |
 | 沉船、遺跡、信標站 | `Exploration` |
 | 門、卡住、回船路線 | `Navigation`；從沉船、遺跡回船：`Navigation/Return/Stranded.cs`；從水裡跟進遺跡：`Exploration/Travel/Travel.Outside.cs`；武裝敵船在附近時不出艙：`Navigation/Return/StayInside*.cs`；船外過不去的路段：`Navigation/Stuck/OutsideEdges.cs` |
@@ -1522,7 +1551,7 @@ flowchart TD
 | 玩家的回答 `!買` `!開刀` `!接線`、代為採購、開刀同意、接線幫手（2.23.0） | `Teamwork/Requests/PlayerRequests.Decisions.cs`；`Logistics/Purchase`、`Medical/Surgery/Surgery.Consent.cs`、`Logistics/PowerWiring`；共用的提問：`Domain/Home/PlayerQuestion.cs` |
 | 拿東西的把關、不拿玩家的東西（2.22.1） | `Crew/Ledger/TakeGate.cs`、`Domain/Home/PlayerFirstRule.cs` |
 | 庫存目標、在家製作、拆解箱（2.22.1） | `Work/StockTargets`、`Domain/Home/StockTarget.cs`；玩家開的機器：`Work/Fabrication/Fabrication.Players.cs` |
-| 哨站備品、搬多的、收納、出港、停靠摘要（2.22.1） | `Logistics/Harbor`；收拾空轉：`Logistics/Storage/FloorSweep.Harbor.cs` |
+| 船和哨站互相補給（2.26.2）、哨站收納、出港、停靠摘要（2.22.1） | `Logistics/Harbor`，規則：`Domain/Home/BalanceRules.cs`；收拾空轉：`Logistics/Storage/FloorSweep.Harbor.cs` |
 | 家務清單、哨站用電和該買什麼（2.23.0） | `Logistics/HomeLoop`（`Household`、`StationPower`），規則：`Domain/Home/PowerBook.cs`；DLC 的設備目錄：`Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs` |
 | 打掃髒房間、燒掉通風口蟲巢（2.23.0，`<HomeFixes cleaning nests>`） | `Logistics/Cleaning`；算式：`Domain/Home/DirtRules.cs`；DLC 的事實：`Integrations/HomeAndHarbor/HomeAndHarbor.Infestation.cs`，經由 `Foundation/Compatibility/Facts/VentFacts.cs` |
 | 傷兵狀態機（2.22.0，`<CareFixes casualtymachine>`） | `Domain/Machines/CasualtyMachine.cs`（規格）、`Medical/Casualty/Casualty.Machine.cs` |

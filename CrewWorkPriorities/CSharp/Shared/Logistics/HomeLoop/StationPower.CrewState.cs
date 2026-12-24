@@ -27,6 +27,7 @@ namespace CrewWorkPriorities
             public double seenSince;
             public PowerVerdict? said;
             public bool aloud;
+            public bool warned;
             public int stay;
             public readonly Dictionary<Character, double> toldAt = new Dictionary<Character, double>();
         }

@@ -114,9 +114,13 @@ namespace CrewWorkPriorities
             Speech.Say(character, Talk.Help, Topic.SelfRescue, $"{Place(spot.Hull)}這裡一直有人卡住，{(near.Count > 0 ? "好像有東西擋在路上" : "路好像不通")}！", "cwphotspot", 300f, crew: true);
         }
 
-        /// <summary>From the route book at the round start: a place on our sub (in its frame) where a push helped, or picking up trapped bots, in earlier rounds.</summary>
+        /// <summary>
+        /// From the route book at the round start: a place on our sub (in its frame) where a push helped, or picking up trapped bots, in
+        /// earlier rounds. A trap starts open, one short of the count (2.26.2: closed for the first 15 minutes of each of ten rounds,
+        /// nothing there was ever tidied in a short one, and nobody said so): the next one caught there closes it at once.
+        /// </summary>
         internal static void Recall(Submarine sub, Vector2 place, bool pushed, int pickups) =>
-            hotspots.Add(new HotSpot { Place = new Trail.Crumb(place + sub.Position, sub), Hull = Hull.FindHull(place + sub.Position), Last = GameClock.Now, Pushed = pushed, Pickups = pickups });
+            hotspots.Add(new HotSpot { Place = new Trail.Crumb(place + sub.Position, sub), Hull = Hull.FindHull(place + sub.Position), Last = GameClock.Now, Pushed = pushed, Pickups = System.Math.Min(pickups, TrapAt - 1) });
 
         /// <summary>For the route book at the round's end: this round's places aboard our subs worth keeping (in the sub's frame).</summary>
         internal static IEnumerable<(Submarine Sub, Vector2 Place, bool Pushed, int Pickups)> Remembered() =>

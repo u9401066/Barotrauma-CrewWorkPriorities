@@ -16,10 +16,6 @@ namespace CrewWorkPriorities
         {
             public const int Slot = 30;
             public readonly Dictionary<Hull, Job> jobs = new Dictionary<Hull, Job>();
-            public readonly List<Job> scratch = new List<Job>();
-            public Character resident;
-            public AIObjectiveCleanRoom residentWork;
-            public double residentSince;
             public int helped;
             public readonly List<Item> sprayers = new List<Item>();
             public readonly List<Item> bottles = new List<Item>();

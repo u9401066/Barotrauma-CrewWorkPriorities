@@ -59,6 +59,27 @@ namespace CrewWorkPriorities
             return playerToucher.TryGetValue(item, out var who) ? who : null;
         }
 
+        /// <summary>2.26.2: when a player last put a gun, rounds or something to wear on each bot, or took it off.</summary>
+        private static Dictionary<Character, double> dressed => Mine.dressed;
+
+        /// <summary>
+        /// 2.26.2: a player changed what this bot wears or fights with within &lt;HomeFixes playerhold&gt;. It is left as he made it: what
+        /// he takes off counts as wanted off, not as lost (on 12-24 the bot was off for another gun in the same second, a crewmate for
+        /// the one he had laid down, and three others took their clothes off for it). <paramref name="since"/>: only what he did from then on counts.
+        /// </summary>
+        internal static bool Dressed(Character bot, double since = double.NegativeInfinity) =>
+            bot != null && dressed.TryGetValue(bot, out double at) && at >= since && GameClock.Now - at < Fixes.PlayerHold.Value;
+
+        /// <summary>A player puts the item on a bot, or takes it off one (into his hands, a cabinet, onto the floor: Escort's Item.Drop prefix).</summary>
+        internal static void NoteDressing(Item item, Character bot, Character player)
+        {
+            if (item == null || bot == null || bot == player || player?.IsPlayer != true || !Config.IsManagedBot(bot)) { return; }
+            NoteTouched(item, player);
+            if (item.GetComponent<Barotrauma.Items.Components.Wearable>() != null || Weapons.IsWeapon(item) ||
+                // Not a syringe: a syringe gun takes those, and is no weapon.
+                ItemCatalog.Of(item)?.AmmoFor.Any(p => Weapons.Get(p)?.IsWeapon == true) == true) { dressed[bot] = GameClock.Now; }
+        }
+
         /// <summary>2.22.1: a bot delivered the item to that player (into a machine's input, at their feet): counted as the player's move.</summary>
         internal static void NoteGiven(Item item, Character player)
         {
@@ -103,7 +124,12 @@ namespace CrewWorkPriorities
                 bool byPlayer = user != null && user.IsPlayer;
                 var holder = owner as Character ?? (owner as Item)?.GetRootInventoryOwner() as Character;
                 if (byPlayer || holder?.IsPlayer == true) { NoteTouched(item, byPlayer ? user : holder); }
-                if (byPlayer) { HomeScope.ClearOriginTags(item); }
+                if (byPlayer)
+                {
+                    HomeScope.ClearOriginTags(item);
+                    NoteDressing(item, holder, user);
+                    NoteDressing(item, item.GetRootInventoryOwner() as Character, user);
+                }
                 if (HomeScope.Station == null) { return; }
                 if (byPlayer)
                 {
@@ -119,7 +145,9 @@ namespace CrewWorkPriorities
                 }
                 if (owner is not Item container) { return; }
                 var origin = HomeScope.Origin(item, quiet: true);
-                if (HomeScope.MayStore(origin, HomeScope.PlaceOf(container.Submarine))) { HomeScope.Forget(item); }
+                // 2.26.2: what a bot changes at the station's cabinet stays there (Executor.TripInfo.FromStation).
+                if (HomeScope.PlaceOf(container.Submarine) == HomePlace.Station && Executor.Trips.FromStation(user)) { HomeScope.StaysHere(item); }
+                else if (HomeScope.MayStore(origin, HomeScope.PlaceOf(container.Submarine))) { HomeScope.Forget(item); }
                 // Into the other place's container by a path the guard doesn't see (a move job, a hand-over): the place it
                 // came from is kept, or it would belong where it now lies.
                 else if (!HomeScope.Recorded(item, out _) && HomeScope.OuterRecord(item) == null) { HomeScope.Record(item, origin); }
@@ -136,6 +164,8 @@ namespace CrewWorkPriorities
             var lying = HomeScope.PlaceOf((before as Item)?.Submarine ?? item.Submarine);
             // From someone's hands: the crew's carried things are the sub's; a dweller's belong where the dweller is.
             var record = HomeScope.TakenRecord(own, HomeScope.OuterRecord(item), before == taker, before is Character carrier && Sides.IsCrew(carrier), fresh, lying);
+            // 2.26.2: its own gear out of our station's stock is the crew's for good, else the carry-back would take it off him again.
+            if (record == HomePlace.Station && before != taker && Executor.Trips.FromStation(taker)) { record = HomePlace.Sub; }
             if (record is HomePlace place && own != place) { HomeScope.Record(item, place); }
         }
 

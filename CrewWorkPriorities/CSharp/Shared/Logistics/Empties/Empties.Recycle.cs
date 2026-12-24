@@ -41,10 +41,15 @@ namespace CrewWorkPriorities
         private const double RunningLimit = 400.0;
         /// <summary>What we made waits this long in the output before it is taken away (the player may come for it).</summary>
         private const double MadeSettle = 5.0;
+        /// <summary>... and is offered again this long after nobody came for it; the survey goes on meanwhile (each piece in turn would hold it back for good).</summary>
+        private const double MadeAgain = 60.0;
         /// <summary>A kind that couldn't be recycled a moment ago (no fabricator, no materials) is not worked out again for this long.</summary>
         private const double NoBatchHold = 30.0;
         private static List<Running> running => Mine.running;
         private static Dictionary<Item, double> made => Mine.made;
+        /// <summary>The one a trip was offered for last, and until when none is offered since nobody came for that one.</summary>
+        private static ref Item madeOffered => ref Mine.madeOffered;
+        private static ref double madeHold => ref Mine.madeHold;
         /// <summary>
         /// Why a kind can't be recycled, until when: forty spent rods with no uranium aboard are one question, not forty;
         /// a batch whose trip failed holds its kind for <see cref="SkipTime"/>.
@@ -171,24 +176,51 @@ namespace CrewWorkPriorities
         /// <summary>What our batches made, still in a fabricator's output a few seconds on: to its own cabinet (storage's choice).</summary>
         private static bool CollectMade(double now)
         {
+            if (madeOffered is Item last)
+            {
+                madeOffered = null;
+                // Still there, and no trip for it failed or runs: nobody had the time.
+                if (!last.Removed && made.ContainsKey(last) && (Fabrication.InFabricator(last) || Fabrication.Salvaged(last)) && !Skipped(last, now)) { madeHold = now + MadeAgain; }
+            }
+            if (now < madeHold) { return false; } // R20 hold: set only when nobody came
             foreach (var (item, at) in made.ToList())
             {
                 if (item.Removed || !(Fabrication.InFabricator(item) || Fabrication.Salvaged(item))) { made.Remove(item); continue; }
-                if (now - at < MadeSettle || Busy(item)) { continue; }
+                if (now - at < MadeSettle || Skipped(item, now) || Busy(item)) { continue; }
                 var bot = PickBot(item, null);
                 if (bot == null) { return false; }
-                var home = Storage.HomeFor(item, bot);
-                if (home == null)
+                var plan = HomePlan(item, bot);
+                if (plan == null)
                 {
                     made.Remove(item);
                     Note(item, $"[CWP 回收] 回收好的 {item.Name} 留在 {item.Container?.Name}（{Storage.HomeReason(item)}）", Color.Orange);
                     continue;
                 }
-                made.Remove(item);
-                var plan = new Plan { Exit = Exit.Home, To = home, Why = "回收好的" };
+                madeOffered = item;
                 if (StartTrip(bot, item, plan, Source.Cabinet, routine: true)) { return true; }
             }
             return false;
+        }
+
+        /// <summary>To its own cabinet, or ashore (null: nowhere for this bot).</summary>
+        private static Plan HomePlan(Item item, Character bot) =>
+            Storage.HomeFor(item, bot) is ItemContainer home ? new Plan { Exit = Exit.Home, To = home, Why = "回收好的" } : Ashore(item, bot);
+
+        /// <summary>
+        /// 2.26.2: the sub has no room for a material the deconstructor gave (hundreds of the station's empties make hundreds of bars,
+        /// and a full output stops the machine): into the station's cabinets, as many as his pockets and the cabinet take, each the
+        /// station's once it is in his hands (as every load over the dock). Null: nowhere.
+        /// </summary>
+        private static Plan Ashore(Item item, Character bot)
+        {
+            if (!StationScrapOn || !HomeScope.Joined || !item.Prefab.Category.HasFlag(MapEntityCategory.Material) || item.Submarine == HomeScope.Station ||
+                HomeScope.WhyNotAt(bot, HomeScope.Station, HomeWork.Upkeep, false, quiet: true) != null) { return null; }
+            var box = Harbor.PlaceFor(bot, item, HomePlace.Station)?.GetComponent<ItemContainer>();
+            int most = box == null ? 0 : Math.Min(FreeSlots(bot) * Math.Max(1, item.Prefab.GetMaxStackSize(bot.Inventory)), box.Inventory.HowManyCanBePut(item.Prefab));
+            if (most == 0) { return null; }
+            var load = new List<Item> { item };
+            load.AddRange((item.ParentInventory?.AllItems ?? Enumerable.Empty<Item>()).Where(i => i != item && i.Prefab == item.Prefab && TakeGate.Judge(i) == PlayerFirstVerdict.Free).Take(most - 1));
+            return new Plan { Exit = Exit.Home, To = box, Why = "回收好的", Load = load };
         }
 
         /// <summary>An item someone is already taking somewhere (a move, a cleanup, a fetch), a batch's or salvage run's, or one of our trips'.</summary>

@@ -101,6 +101,8 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Config.IsAuthority || __instance == null || dropper == null || dropper.IsBot || __instance.Removed) { return; }
+                // 2.26.2: out of a bot's pockets by a player's hand (vanilla drops it first, then puts it where he drags it).
+                if (Config.Enabled) { Ownership.NoteDressing(__instance, __instance.GetRootInventoryOwner() as Character, dropper); }
                 // Thrown flares, glowsticks, grenades are put to use, not handed over.
                 if (__instance.GetComponent<Throwable>() != null) { return; }
                 __state = __instance.GetRootInventoryOwner() == dropper;

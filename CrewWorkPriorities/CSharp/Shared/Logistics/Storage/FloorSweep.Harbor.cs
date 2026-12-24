@@ -131,10 +131,11 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool CleanupCrateHome(Item item, Character character)
         {
-            if (!Fixes.CleanupCrates.On || item.Container is not Item crate || !crate.HasTag(Tags.AllowCleanup)) { return false; }
+            if (item.Container is not Item crate || !Storage.EmptiedByCleanup(crate)) { return false; }
             double now = GameClock.Now;
             if (crateHome.TryGetValue(item, out var known) && now < known.Until) { return known.Refuse; }
-            var home = Storage.HomeFor(item, character);
+            // 2.26.2: a used-up tank or cell in a crate is the empties' (12-24: 235 of them were picked up and dropped twice each).
+            var home = Empties.Settings.Enabled && Empties.Classify(item) != EmptyKind.Keep ? null : Storage.HomeFor(item, character);
             bool refuse = home == null || home.Item == crate;
             if (crateHome.Count > 1024) { crateHome.Clear(); }
             crateHome[item] = (refuse, now + 60.0);

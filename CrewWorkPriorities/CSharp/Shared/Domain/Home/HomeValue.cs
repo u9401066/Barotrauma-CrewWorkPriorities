@@ -31,6 +31,24 @@ namespace CrewWorkPriorities
             return LeaseRules.ClassValue(HomeTasks.ClassOf(task)) * StockWeight(kind) * (0.5f + 0.5f * missing);
         }
 
+        /// <summary>
+        /// 2.26.2: what a load across the dock is worth: class value × the tier's weight × (0.5 + 0.5 × the receiver's share missing): air 3,
+        /// energy 2.5, arms, food and gear 2, materials 1.25, crates 1. Nothing missing: nothing (0: don't publish).
+        /// </summary>
+        public static float OfBalance(HomeTask task, BalanceTier tier, in BalanceSide receiver)
+        {
+            if (receiver.Missing <= 0) { return 0f; }
+            float weight = tier switch
+            {
+                BalanceTier.Air => 3f,
+                BalanceTier.Energy => 2.5f,
+                BalanceTier.Making => 1.25f,
+                BalanceTier.Crates => 1f,
+                _ => 2f,
+            };
+            return LeaseRules.ClassValue(HomeTasks.ClassOf(task)) * weight * (0.5f + 0.5f * receiver.Missing / receiver.Want);
+        }
+
         /// <summary>A player's request: the Support class's value, half again while the player waits at a fabricator for it.</summary>
         public static float OfRequest(bool waitingAtFabricator) =>
             LeaseRules.ClassValue(WorkClass.Support) * (waitingAtFabricator ? 1.5f : 1f);

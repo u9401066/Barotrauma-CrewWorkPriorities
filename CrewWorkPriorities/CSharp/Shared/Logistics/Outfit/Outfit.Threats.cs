@@ -206,7 +206,7 @@ namespace CrewWorkPriorities
                         float bestScore = float.NegativeInfinity;
                         foreach (var item in pool)
                         {
-                            if (CombatSlot(item) != slot || kept.ContainsKey(item) || CombatRefusal(item, ThreatMix.Boarders, Fixes.GearBrokenAt.Value) != null) { continue; }
+                            if (CombatSlot(item) != slot || kept.ContainsKey(item) || IsReserved(item, f) || CombatRefusal(item, ThreatMix.Boarders, Fixes.GearBrokenAt.Value) != null) { continue; }
                             if (Unfit(f, CombatInfo(item)) != null || !Candidate(f, item, Get(f), now)) { continue; }
                             float score = CombatScore(f, item, ThreatMix.Boarders);
                             if (score > bestScore) { best = item; bestScore = score; }

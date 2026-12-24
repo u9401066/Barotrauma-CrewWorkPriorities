@@ -32,6 +32,9 @@
   <cwplog.8f4ea616>弹药库存</cwplog.8f4ea616>
   <!-- Combat/Armory/Armory.Arming.cs -->
   <cwplog.b3450fdc>配枪：[0]</cwplog.b3450fdc>
+  <!-- Combat/Armory/Armory.Carried.cs -->
+  <cwplog.2a444cb5>玩家刚换过他的装备</cwplog.2a444cb5>
+  <cwplog.5097a1ea>有人扶着他或正在看他身上</cwplog.5097a1ea>
   <!-- Combat/Armory/Armory.Draw.cs -->
   <cwplog.2acbf228>开军械库：来得及的人去拿重火力，来不及的先用手枪</cwplog.2acbf228>
   <cwplog.473602d0>敌船接近</cwplog.473602d0>
@@ -43,7 +46,7 @@
   <cwplog.a7a76993>[0] → [1]（架上 [2]）</cwplog.a7a76993>
   <cwplog.c82ace9c>玩家命令迎战</cwplog.c82ace9c>
   <!-- Combat/Armory/Armory.Quartermaster.cs -->
-  <cwplog.1ab17c8a>代领：[0] 没能把 [1] 交给 [2]</cwplog.1ab17c8a>
+  <cwplog.59c4fe9f>代领：[0] 没能把 [1] 交给 [2][3]</cwplog.59c4fe9f>
   <!-- Combat/Armory/Armory.Racks.cs -->
   <cwplog.c4db23f1>重火力 [0] 把（上膛 [1]）</cwplog.c4db23f1>
   <!-- Combat/Armory/Armory.Returning.cs -->

@@ -169,7 +169,12 @@ namespace CrewWorkPriorities
                 WatchBatches(now);
                 // Docked just now: a round soon (the voyage's empties, and the station's).
                 bool docked = WorldState.Docked;
-                if (docked && !wasDocked) { nextRun = Math.Min(nextRun, now + FirstRun); }
+                if (docked && !wasDocked)
+                {
+                    nextRun = Math.Min(nextRun, now + FirstRun);
+                    // 2.26.2: known before the first round, so nobody tidies the station's used-up things meanwhile.
+                    CountSurplus();
+                }
                 wasDocked = docked;
                 if (!Peace() || now < nextStep) { return; }
                 nextStep = now + StepInterval;
@@ -194,7 +199,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled) { return "空罐回收：關閉"; }
             string bins = string.Join("、", chosenBins.Where(p => p.Value != null && !p.Value.Removed).Select(p => $"{HomeScope.PlaceName(p.Key)} {p.Value.Name}#{p.Value.ID}"));
-            return $"空罐回收：交給回收 {stowed} 次、送去充 {refilled}、跨處充氣 {crossed}、充好帶回 {broughtBack}、合成機回收 {recycledItems} 件、拆 {scrapped}（scrap={Settings.Scrap}）、放進空罐箱 {binned}、沒完成 {failures}" +
+            return $"空罐回收：交給回收 {stowed} 次、送去充 {refilled}、跨處充氣 {crossed}、充好帶回 {broughtBack}、合成機回收 {recycledItems} 件、拆 {scrapped}（scrap={Settings.Scrap}，哨站還要拆 {ScrapLeft}）、放進空罐箱 {binned}、沒完成 {failures}" +
                 $"｜空罐箱：{(bins.Length > 0 ? bins : "還沒選")}" +
                 (pass != null ? $"｜日常進行中（第 {passes} 輪，剩 {pass.Queue.Count} 件）" : $"｜下一輪約 {Math.Max(0, nextRun - GameClock.Now) / 60:0} 分鐘後") +
                 (tripJobs.Count > 0 ? $"｜進行中：{string.Join("、", tripJobs.Select(j => j.Job.State).OfType<Trip>().Select(t => $"{t.Bot.Name} {t.What}"))}" : "");

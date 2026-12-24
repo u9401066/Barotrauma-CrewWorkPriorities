@@ -88,6 +88,10 @@ namespace CrewWorkPriorities
         /// <summary>Written without spaces (Chinese, Japanese).</summary>
         internal static bool IsCjk(string name) => Of(name)?.Cjk == true;
 
+        /// <summary>The mark between two parts in a language: the Chinese one (Japanese has 、 where Chinese has ，) or the other languages'.</summary>
+        internal static string Mark(string name, string chinese, string other) =>
+            !IsCjk(name) ? other : name.EndsWith("Chinese", StringComparison.OrdinalIgnoreCase) ? chinese : chinese.Replace('，', '、');
+
         /// <summary>The language of a word a player typed: "auto", an offered language's name, or null when no language is called that.</summary>
         internal static string Parse(string word)
         {

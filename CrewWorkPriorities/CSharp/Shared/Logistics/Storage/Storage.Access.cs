@@ -105,16 +105,23 @@ namespace CrewWorkPriorities
             return set == Assigned.ForThis || (set == Assigned.No && (box.Zone == KindZone(kind) || cabinet.HasTag(HomeTag(kind))));
         }
 
-        /// <summary>The fixed cabinets of a place that take the thing by their rules and have room for it (as <see cref="CauseOf"/> counts them).</summary>
+        /// <summary>The cabinets of a place (2.26.2: and what else <see cref="Offers"/>) that take the thing by their rules and have room for it (as <see cref="CauseOf"/> counts them).</summary>
         private static IEnumerable<Item> WithRoom(Item item, HomePlace place)
         {
             var zone = KindZone(KindOf(item.Prefab));
             foreach (var box in boxes.Values)
             {
-                if (box.Place != place || box.Mobile || box.Item.Removed || box.Container?.Inventory == null || box.Item == item.Container) { continue; }
+                if (box.Place != place || !Offers(box, item) || box.Item.Removed || box.Container?.Inventory == null || box.Item == item.Container) { continue; }
                 if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item) || !HasRoom(box.Container, item) || !Takes(box, item, zone)) { continue; }
                 yield return box.Item;
             }
+        }
+
+        /// <summary>2.26.2: a cabinet of the place takes the thing and has room for it, whoever may open it.</summary>
+        internal static bool RoomAt(Item item, HomePlace place)
+        {
+            EnsureMap(GameClock.Now);
+            return WithRoom(item, place).Any();
         }
 
         /// <summary>Adds our bots that may open the cabinet and haven't found it out of reach.</summary>

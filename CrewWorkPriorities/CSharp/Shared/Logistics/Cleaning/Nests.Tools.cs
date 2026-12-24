@@ -128,7 +128,7 @@ namespace CrewWorkPriorities
         internal static Item FuelFor(RepairTool tool, Character bot)
         {
             foreach (var own in bot.Inventory.AllItems) { if (own.Condition > LowFuel && IsFuel(tool, own)) { return own; } }
-            return SupplySource.Pick(i => i.Condition > LowFuel && IsFuel(tool, i) && (i.Container == null || Storage.IsStorageLike(i.Container)) &&
+            return SupplySource.Pick(i => i.Condition > LowFuel && IsFuel(tool, i) && Storage.MayTakeFrom(i.Container) &&
                 TakeGate.Judge(i) == PlayerFirstVerdict.Free, SupplyAsk.Delivery(bot, DrawNeed.Restock), out _);
         }
 

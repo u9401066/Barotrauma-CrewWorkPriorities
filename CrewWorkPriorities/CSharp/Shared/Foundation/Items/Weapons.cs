@@ -29,6 +29,7 @@ namespace CrewWorkPriorities
             cache.Clear();
             ammoLike.Clear();
             definitions = null;
+            prefabOf.Clear();
         }
 
         public static WeaponInfo Get(ItemPrefab prefab)
@@ -48,12 +49,16 @@ namespace CrewWorkPriorities
 
         public static IEnumerable<WeaponInfo> All() => ItemPrefab.Prefabs.Select(Get).Where(i => i != null && i.WeaponLike);
 
-        public static bool IsAmmoFor(Item item, WeaponInfo info) =>
-            info != null && info.Ammo.Length > 0 && item.HasIdentifierOrTags(info.Ammo) &&
-            !(info.AmmoExcluded.Length > 0 && item.HasIdentifierOrTags(info.AmmoExcluded));
+        /// <summary>
+        /// 2.26.2: the one answer to "does it fit": the kinds a bot carries, fetches and counts for this weapon (<see cref="WeaponReader.FeedOf"/>).
+        /// </summary>
+        public static bool IsAmmoFor(Item item, WeaponInfo info) => item != null && info != null && info.Rounds.Contains(item.Prefab);
 
-        /// <summary>Same test on a prefab (identifier or tag), for catalog and storage decisions.</summary>
-        public static bool IsAmmoFor(ItemPrefab prefab, WeaponInfo info) =>
+        /// <summary>
+        /// It carries a tag the weapon asks for (a cartridge of its magazines too): what it belongs with, for the catalog and the
+        /// cabinets, and whether something is in the gun at all.
+        /// </summary>
+        public static bool TaggedFor(ItemPrefab prefab, WeaponInfo info) =>
             prefab != null && info != null && info.Ammo.Length > 0 && Matches(prefab, info.Ammo) && !Matches(prefab, info.AmmoExcluded);
 
         private static bool Matches(ItemPrefab prefab, Identifier[] ids) =>
@@ -66,10 +71,10 @@ namespace CrewWorkPriorities
         public static bool IsUsableAmmoFor(Item item, WeaponInfo info) => item.Condition > 0f && IsAmmoFor(item, info) && !InsideAmmo(item, info);
 
         /// <summary>
-        /// A round inside a magazine of the same gun is part of that magazine, not a spare of its own (some mods tag
-        /// both alike: four magazines counted as five).
+        /// A round inside a magazine is part of that magazine, not a spare of its own (some mods tag both alike: four magazines
+        /// counted as five). 2.26.2: whichever gun the magazine is for.
         /// </summary>
-        public static bool InsideAmmo(Item item, WeaponInfo info) => item.Container is Item parent && IsAmmoFor(parent, info);
+        public static bool InsideAmmo(Item item, WeaponInfo info) => item.Container is Item parent && (IsAmmoFor(parent, info) || ItemCatalog.Of(parent)?.AmmoFor.Count > 0);
 
         /// <summary>
         /// How much of a full stack this is, as far as shooting goes: a magazine by its rounds left (condition),
@@ -107,24 +112,15 @@ namespace CrewWorkPriorities
             }
             else
             {
-                // The weapon's own requirements only: one inside a status effect is for that effect (a battery, a muzzle part).
-                var requirements = components
-                    .SelectMany(WeaponReader.Contained)
-                    .ToList();
-                var required = requirements.SelectMany(RelatedIds).Distinct().ToArray();
-                // And only what its magazine slot takes: a gun may list another mod's rounds that never fit (in play a bot
-                // "restocked" a 9 mm round that the EK handgun's slot doesn't take). If none would be left, the list stays.
-                var slot = Children(root, "ItemContainer").SelectMany(c => Children(c, "Containable")).SelectMany(RelatedIds).Distinct().ToArray();
-                if (slot.Length > 0)
+                // The weapon's own requirements, and of them only what fits it (in play a bot "restocked" a 9 mm round that the EK
+                // handgun's slot doesn't take; 2.26.2: judged round by round, and never a cartridge of its magazines).
+                var feed = WeaponReader.FeedOf(root, Definitions);
+                if (feed.Ids.Length > 0)
                 {
-                    var fitting = required.Where(id => ItemPrefab.Prefabs.Any(p => (p.Identifier == id || p.Tags.Contains(id)) && Matches(p, slot))).ToArray();
-                    if (fitting.Length > 0) { required = fitting; }
-                }
-                if (required.Length > 0)
-                {
-                    info.Ammo = required;
-                    info.AmmoExcluded = requirements.SelectMany(ExcludedIds).Distinct().ToArray();
+                    info.Ammo = feed.Ids.Select(s => s.ToIdentifier()).ToArray();
+                    info.AmmoExcluded = feed.Excluded.Select(s => s.ToIdentifier()).ToArray();
                     info.AmmoSource = "需求";
+                    foreach (var round in feed.Rounds) { info.Rounds.Add(prefabOf[round]); }
                 }
                 else if (info.Ranged)
                 {
@@ -140,6 +136,8 @@ namespace CrewWorkPriorities
                     }
                 }
             }
+
+            if (info.Rounds.Count == 0 && info.Ammo.Length > 0) { info.Rounds.UnionWith(ItemPrefab.Prefabs.Where(p => TaggedFor(p, info))); }
 
             if (forced == false) { info.Excluded = "設定排除"; }
             else if (forced == true) { info.Excluded = null; }
@@ -176,7 +174,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The items a RequiredItem/Containable lists (<see cref="WeaponReader.RelatedIds"/>).</summary>
         internal static IEnumerable<Identifier> RelatedIds(XElement e) => WeaponReader.RelatedIds(e).Select(s => s.ToIdentifier());
-
-        private static IEnumerable<Identifier> ExcludedIds(XElement e) => WeaponReader.ExcludedIds(e).Select(s => s.ToIdentifier());
     }
 }

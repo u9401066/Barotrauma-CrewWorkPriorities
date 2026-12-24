@@ -71,6 +71,13 @@ namespace CrewWorkPriorities
             return fits;
         }
 
+        /// <summary>2.26.2: a station machine the upkeep knows burns this kind of item (its oxygen machines aside).</summary>
+        internal static bool StationBurns(ItemPrefab prefab)
+        {
+            foreach (var m in machines) { if (m.Place == HomePlace.Station && !m.Oxygen && !m.Item.Removed && Fits(m, prefab)) { return true; } }
+            return false;
+        }
+
         /// <summary>A device of the kind that is refuelled at all (its tag).</summary>
         internal static bool Refuelable(Item item) => item != null && item.HasTag(RefuelableTag);
 

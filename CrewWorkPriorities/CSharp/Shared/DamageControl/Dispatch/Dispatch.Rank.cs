@@ -77,6 +77,10 @@ namespace CrewWorkPriorities
             return null;
         }
 
+        /// <summary>The bot does its job right now: what the job runs through (a board duty's own weld or repair, else its loop) is its current work.</summary>
+        internal static bool OnDuty(Character c) =>
+            c?.AIController is HumanAIController ai && Executor.InCurrent(c, DutyObjective(ai.ObjectiveManager, c));
+
         /// <summary>The objective is ranked at the duty's priority.</summary>
         private static bool Ranked(AIObjective o) => o.Priority >= DutyPriority - 0.01f;
 

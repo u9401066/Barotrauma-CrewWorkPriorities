@@ -31,6 +31,7 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Character, (double At, bool Yes, string Why)> fighters = new Dictionary<Character, (double, bool, string)>();
             public readonly Dictionary<Item, double> unfairLogged = new Dictionary<Item, double>();
             public readonly Dictionary<Item, double> leftLogged = new Dictionary<Item, double>();
+            public readonly HashSet<(Identifier, Character)> gaveUp = new HashSet<(Identifier, Character)>();
             public readonly Dictionary<Character, State> states = new Dictionary<Character, State>();
             public (Identifier id, Identifier type, float weight)[] threats;
             public readonly Dictionary<Item, (Character By, double Until)> reserved = new Dictionary<Item, (Character, double)>();

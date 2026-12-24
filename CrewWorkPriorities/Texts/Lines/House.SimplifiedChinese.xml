@@ -8,6 +8,7 @@
   <cwpline.house.line>[row]（[by]）</cwpline.house.line>
   <cwpline.house.by.crew>船员在做</cwpline.house.by.crew>
   <cwpline.house.by.queued>排队</cwpline.house.by.queued>
+  <cwpline.house.by.residents>居民在做</cwpline.house.by.residents>
   <cwpline.house.by.player>要你决定</cwpline.house.by.player>
   <cwpline.house.pw.full>[trouble]：[fix]</cwpline.house.pw.full>
   <cwpline.house.pw.cut>用电：[what]那一路没有接到任何电源，要用电 [load] kW[minutes]</cwpline.house.pw.cut>
@@ -82,4 +83,53 @@
   <cwpline.house.row.broken>设备：[n] 件要修，最差的是[item]（[room]）[pct]%</cwpline.house.row.broken>
   <cwpline.house.row.repairing>[name] 在修</cwpline.house.row.repairing>
   <cwpline.house.row.residents>哨站居民在修</cwpline.house.row.residents>
+  <cwpline.house.row.hands>居民 [n] 人在做事：[who]（还有 [free] 人有空）</cwpline.house.row.hands>
+  <cwpline.house.hand.who>[name] [work]</cwpline.house.hand.who>
+  <cwpline.house.hand.refuel>换燃料或氧气</cwpline.house.hand.refuel>
+  <cwpline.house.hand.haul>整箱搬空罐</cwpline.house.hand.haul>
+  <cwpline.house.hand.clean>打扫</cwpline.house.hand.clean>
+  <cwpline.house.hand.tidy>收东西</cwpline.house.hand.tidy>
+  <cwpline.house.row.empties>空罐：[what]</cwpline.house.row.empties>
+  <cwpline.house.row.scrapleft>哨站用完的还有 [n] 件要拆</cwpline.house.row.scrapleft>
+  <cwpline.house.row.ownmachine>哨站装一台拆解机，居民就能自己拆</cwpline.house.row.ownmachine>
+  <cwpline.house.row.nomachine>家里没有能用、有电的拆解机</cwpline.house.row.nomachine>
+  <cwpline.house.row.haul>[name] 整箱搬 [n] 件去 [to]</cwpline.house.row.haul>
+  <cwpline.house.row.haulmachine>[n] 件在等 [to]空出来</cwpline.house.row.haulmachine>
+  <cwpline.house.row.haulhands>[n] 件等人搬去 [to]</cwpline.house.row.haulhands>
+  <!-- 2.26.2: the balance of sub and station (Harbor.Words.cs) -->
+  <cwpline.house.balance.fuel>发电机燃料</cwpline.house.balance.fuel>
+  <cwpline.house.balance.guns>守卫的枪</cwpline.house.balance.guns>
+  <cwpline.house.balance.food>食物</cwpline.house.balance.food>
+  <cwpline.house.balance.over>搬去哨站 [items]</cwpline.house.balance.over>
+  <cwpline.house.balance.back>搬上船 [items]</cwpline.house.balance.back>
+  <cwpline.house.balance.flow>两边补给：[flow]</cwpline.house.balance.flow>
+  <cwpline.house.balance.short>[item] [have]/[want]</cwpline.house.balance.short>
+  <cwpline.house.balance.lack>哨站缺 [items]，船上也分不出来，买或带回来</cwpline.house.balance.lack>
+  <cwpline.house.balance.item>[item] ×[n]</cwpline.house.balance.item>
+  <cwpline.house.balance.more>[items] 等 [n] 项</cwpline.house.balance.more>
+  <cwpline.house.mgr.word>[news]。</cwpline.house.mgr.word>
+  <cwpline.house.mgr.ask>要麻烦你：[what]</cwpline.house.mgr.ask>
+  <cwpline.house.mgr.relay>哨站管理员要我转告：[text]</cwpline.house.mgr.relay>
+  <cwpline.house.mgr.fine>哨站都好，没有要你处理的。</cwpline.house.mgr.fine>
+  <cwpline.house.mgr.down>[name] 倒在[room]，快来人！</cwpline.house.mgr.down>
+  <cwpline.house.mgr.helped>[name] 倒在[room]，[helper] 去救了。</cwpline.house.mgr.helped>
+  <cwpline.house.brief.due>哨站有 [n] 台[machine]要换[item]</cwpline.house.brief.due>
+  <cwpline.house.brief.soon>很快会有人去处理</cwpline.house.brief.soon>
+  <cwpline.house.brief.spares>哨站备用的[item]不够了</cwpline.house.brief.spares>
+  <cwpline.house.brief.carry>船员会从船上搬过来</cwpline.house.brief.carry>
+  <cwpline.house.brief.stock>家里补不到[what]，要买或带回来</cwpline.house.brief.stock>
+  <cwpline.house.brief.water>哨站有 [n] 间房间进水</cwpline.house.brief.water>
+  <cwpline.house.brief.broken>有 [n] 件设备要修，最急的是[item]（[room]）</cwpline.house.brief.broken>
+  <cwpline.house.brief.dirt>有 [n] 间房间脏了</cwpline.house.brief.dirt>
+  <cwpline.house.brief.cleaning>[name] 在打扫</cwpline.house.brief.cleaning>
+  <cwpline.house.brief.nocleaner>缺打扫用的东西</cwpline.house.brief.nocleaner>
+  <cwpline.house.brief.pile>哨站堆了 [n] 件用完的东西要拆</cwpline.house.brief.pile>
+  <cwpline.house.brief.empties>有 [n] 件空罐等着回收</cwpline.house.brief.empties>
+  <cwpline.house.brief.shelf>有 [n] 件空罐等着充，这里没有会充的架子，装一个或带回船上</cwpline.house.brief.shelf>
+  <cwpline.house.brief.rods>用完的燃料棒不留的话，放进拆解箱就会有人拿去拆</cwpline.house.brief.rods>
+  <cwpline.house.brief.power.fine>哨站的电够用了</cwpline.house.brief.power.fine>
+  <cwpline.house.brief.power.odd>哨站的电还够，但有地方要处理</cwpline.house.brief.power.odd>
+  <cwpline.house.brief.power.low>哨站的电不够用</cwpline.house.brief.power.low>
+  <cwpline.house.brief.power.out>哨站有些地方已经没电了</cwpline.house.brief.power.out>
+  <cwpline.house.brief.power.left>哨站的电不够用，电池大约再撑 [n] 分钟</cwpline.house.brief.power.left>
 </infotexts>

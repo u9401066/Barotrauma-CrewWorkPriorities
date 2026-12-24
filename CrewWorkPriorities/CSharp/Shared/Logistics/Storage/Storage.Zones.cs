@@ -49,7 +49,8 @@ namespace CrewWorkPriorities
             if (category.HasFlag(MapEntityCategory.Fuel) || category.HasFlag(MapEntityCategory.Electrical)) { return Zone.Engineering; }
             bool ammo = facts != null && facts.AmmoFor.Any(p => Weapons.Get(p)?.IsWeapon == true);
             if (ammo || category.HasFlag(MapEntityCategory.Weapon)) { return Zone.Armory; }
-            return Zone.None;
+            // 2.26.2: a mod's surgical kit went from the medbay to the armory with "other" things.
+            return NtBridge.IsToolBag(prefab) ? Zone.Medical : Zone.None;
         }
 
         private static readonly Identifier DespawnContainer = "despawncontainer".ToIdentifier();
@@ -126,21 +127,34 @@ namespace CrewWorkPriorities
 
         /// <summary><see cref="SpareHolder"/> for this holder (null: lying loose, fine).</summary>
         internal static bool HoldsSpares(Item holder) =>
-            holder == null || SpareHolder(holder.HasTag(RefuelableTag), holder.HasTag(Tags.DontTakeItems) || holder.HasTag(Tags.DontTakeItemsUnlessEmergency),
+            holder == null || !IsSled(holder) && SpareHolder(holder.HasTag(RefuelableTag), holder.HasTag(Tags.DontTakeItems) || holder.HasTag(Tags.DontTakeItemsUnlessEmergency),
                 IsStorageLike(holder), IsRefiller(holder, false), holder.GetComponent<Pickable>() != null);
+
+        /// <summary>
+        /// 2.26.2: a spare may be fetched out of this holder: what <see cref="HoldsSpares"/>, a crate too, or a toolbox, medical box or bag
+        /// (five fetches skipped a tank in any of them, three jobs one in a box). In whose hands it is stays the caller's question, and
+        /// what a spare is put INTO is HoldsSpares' alone.
+        /// </summary>
+        internal static bool MayTakeFrom(Item holder) => HoldsSpares(holder) || (holder.HasTag(MobileContainerTag) && !holder.HasTag(Tags.DontTakeItems) && !holder.HasTag(Tags.DontTakeItemsUnlessEmergency) && !IsSled(holder));
 
         private static readonly Identifier CrateTag = "crate".ToIdentifier();
 
         /// <summary>
-        /// The shelf a crate sits on (a crate shelf of our sub: its crates are shown and opened in place). Vanilla puts
-        /// bought cargo into crates on these shelves; a bot standing at the shelf can open the crate, so the crates on a
-        /// shelf are storage like any cabinet (they were skipped as "inside an inventory").
+        /// The shelf or pallet a crate sits on (fixed, its crates are shown and opened in place). Vanilla puts bought cargo into
+        /// crates on these; a bot standing there can open the crate, so the crates on it are storage like any cabinet (they were
+        /// skipped as "inside an inventory"; 2.26.2: those on a pallet still were, and its cargo was never sorted).
         /// </summary>
         internal static Item ShelfOf(Item item)
         {
             if (item?.ParentInventory?.Owner is not Item shelf || shelf.ParentInventory != null || !item.HasTag(CrateTag)) { return null; }
-            return shelf.GetComponent<ItemContainer>() is ItemContainer c && !c.HideItems && c.ItemsUseInventoryPlacement && IsStorageLike(shelf) ? shelf : null;
+            return shelf.GetComponent<ItemContainer>() is ItemContainer c && !c.HideItems && !IsMobile(shelf) && IsStorageLike(shelf) ? shelf : null;
         }
+
+        /// <summary>
+        /// 2.22.7 (12-18, S7-7, &lt;HomeFixes cleanupcrates&gt;): vanilla's cleanup carries out of this crate what is put into it (tag
+        /// allowcleanup): never one to put something into. 2.26.2: only while it stands on the floor, as vanilla asks (AIObjectiveCleanupItems.IsValidContainer).
+        /// </summary>
+        internal static bool EmptiedByCleanup(Item crate) => Fixes.CleanupCrates.On && crate.ParentInventory == null && crate.HasTag(Tags.AllowCleanup);
 
         /// <summary>
         /// A cabinet, locker, shelf or crate of our sub standing in a room, or a crate on a shelf (<see cref="ShelfOf"/>);
@@ -157,9 +171,20 @@ namespace CrewWorkPriorities
         internal static bool IsHomeStorage(Item item) =>
             item != null && StorageAt(item, HomeScope.IsHome(item.Submarine)) && item.GetComponent<Wearable>() == null && !item.HasTag(MobileContainerTag);
 
+        /// <summary>
+        /// 2.26.2: a toolbox, a medical box or a pouch lying in a cabinet of home (eight empty ones with 60 slots took a slot each and
+        /// were never used): storage for what fits it once the cabinets are full (<see cref="TakesOverflow"/>). Nothing worn,
+        /// powered (an artifact case, a scooter) or cold, no duffel bag to be emptied, and nothing is ever gathered out of it.
+        /// </summary>
+        private static bool IsKit(Item item) =>
+            item.HasTag(MobileContainerTag) && item.ParentInventory?.Owner is Item cabinet && cabinet.ParentInventory == null && IsHomeStorage(cabinet) &&
+            item.GetComponent<ItemContainer>() != null && item.GetComponent<Wearable>() == null && item.GetComponent<Powered>() == null &&
+            !IsSled(item) && !IsColdBox(item) && !item.HasTag(DespawnContainer) && !item.HasTag(Tags.DontTakeItems) && !item.NonInteractable && !HomeScope.NotOurs(item);
+
         private static bool StorageAt(Item item, bool home)
         {
-            if (item == null || !home || item.Removed || item.CurrentHull == null || item.Illegitimate) { return false; }
+            // 2.26.2: a mission's crate stands on the same pallet as ours: nothing is sorted out of it, nothing put in.
+            if (item == null || !home || item.Removed || item.CurrentHull == null || HomeScope.NotOurs(item)) { return false; }
             if (item.ParentInventory != null && ShelfOf(item) == null) { return false; }
             // Decoration (a cabinet sprite nobody can open) isn't storage.
             if (item.NonInteractable || item.HiddenInGame) { return false; }

@@ -29,7 +29,8 @@ namespace CrewWorkPriorities
                 SparesShort(fuelMachines, fuel, HomeScope.Settings.ReserveFuel) || (lowest != null && lowestPeople > 0 && lowest.OxygenPercentage < Settings.AirWarn);
             string name = HomeScope.StationName(station);
             Log(HomePlace.Station, $"抵達自家哨站 {name}：{text}{(spareText.Length > 0 ? $"｜{spareText}" : "")}{LowestText()}", low ? Color.Orange : Color.LightGreen);
-            if (!low) { return; }
+            // 2.26.2: with a manager in the station it is in his report.
+            if (!low || Household.HasVoice) { return; }
             Speech.Say(Speech.Anyone(c => Speech.IsJob(c, "captain")), Talk.Report, Topic.Readiness,
                 $"哨站{name}：{text}{(spareText.Length > 0 ? $"；{spareText}" : "")}。", "cwphomearrive", 600f, crew: true);
         }
@@ -48,7 +49,7 @@ namespace CrewWorkPriorities
         /// The readiness list's lines about the station before leaving (none without a station that counts), each with
         /// whether it is a problem: its machines with minutes left and its spares against &lt;Home reserveoxygen
         /// reservefuel&gt; (a problem when they won't last until the next visit); its open repairs (information only); and
-        /// "站裡有：…" for supplies the sub lacks that the station holds above its reserve (a suggestion: nothing is moved).
+        /// "站裡有：…" for supplies the sub lacks that the station holds above its reserve (a problem only when no bot may bring them).
         /// </summary>
         internal static List<(string Line, bool Problem)> ReadinessLines()
         {
@@ -63,14 +64,19 @@ namespace CrewWorkPriorities
                 int oxygenMachines = list.Count(m => m.Oxygen), fuelMachines = list.Count - oxygenMachines;
                 bool shortage = SparesShort(oxygenMachines, oxygen, HomeScope.Settings.ReserveOxygen) || SparesShort(fuelMachines, fuel, HomeScope.Settings.ReserveFuel);
                 string spares = SpareText("備品", oxygenMachines, oxygen, oxygenName, fuelMachines, fuel, fuelName), late = shortage ? $"，撐不到下次回來，{Upkeep.RestockNote()}" : "";
-                lines.Add((PhraseBook.Text($"自家哨站{name}：{string.Join("、", list.Select(MachineText))}｜{spares}{late}"), shortage));
+                lines.Add((PhraseBook.Text($"自家哨站{name}：{string.Join("、", list.Select(MachineText))}｜{spares}{late}"), shortage && !Household.HasVoice)); // 2.26.2: the manager's to say
             }
             var repairs = Item.RepairableItems
                 .Where(i => !i.Removed && i.Submarine == station && !WorldState.IsDecor(i) && i.Repairables.Any(r => r.IsBelowRepairThreshold))
                 .Select(i => i.Name).GroupBy(n => n).Select(g => g.Count() > 1 ? $"{g.Key}×{g.Count()}" : g.Key).ToList();
             if (repairs.Count > 0) { lines.Add(($"哨站待修（不擋出港）：{string.Join("、", repairs.Take(5))}{(repairs.Count > 5 ? $" 等 {repairs.Count} 項" : "")}", false)); }
             string held = StationHolds(station, list);
-            if (held.Length > 0) { lines.Add(($"船上缺的，站裡有：{held}（要的話自己搬，bot 不會把哨站的東西搬上船）", true)); }
+            // 2.26.2: the crew brings it, or takes it there, by itself (stationgear, balance): nothing for a player to do.
+            if (held.Length > 0)
+            {
+                bool brings = Fixes.StationGear.On || Fixes.HomeBalance.On;
+                lines.Add((brings ? $"船上缺的，站裡有：{held}" : $"船上缺的，站裡有：{held}（要的話自己搬，bot 不會把哨站的東西搬上船）", !brings));
+            }
             return lines;
         }
 

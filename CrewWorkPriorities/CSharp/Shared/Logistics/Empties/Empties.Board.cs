@@ -234,8 +234,7 @@ namespace CrewWorkPriorities
                     var back = BackHome(item, bot, out _);
                     return back == null ? null : new Plan { Exit = Exit.Back, To = back };
                 case Exit.Home when w.From == Source.Cabinet && w.Plan.Why == "回收好的":
-                    var home = Storage.HomeFor(item, bot);
-                    return home == null ? null : new Plan { Exit = Exit.Home, To = home, Why = "回收好的" };
+                    return HomePlan(item, bot);
                 default:
                     var kind = Classify(item);
                     return kind == EmptyKind.Keep ? null : PlanFor(item, bot, w.From, kind);

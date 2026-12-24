@@ -3,6 +3,7 @@
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -142,6 +143,38 @@ namespace CrewWorkPriorities
             FillWalkable();
             return walkable.Contains(h);
         }
+
+        /// <summary>
+        /// Where a bot stands to look into a hull: there, with a waypoint inside; else the nearest one with a waypoint joined to it by
+        /// gaps, one of the same room first; null: no way near. The slivers in a bow (up to four in a row) have none, and vanilla's
+        /// go-to never ends in one: on 12-22 seven bots in turn stood 90 s each by the command room for one knock.
+        /// </summary>
+        internal static Hull Lookout(Hull h)
+        {
+            if (h == null || h.Removed) { return null; }
+            FillWalkable();
+            if (walkable.Contains(h)) { return h; }
+            var seen = new List<Hull> { h };
+            for (int ring = 0, at = 0; ring < LookoutRings; ring++)
+            {
+                Hull best = null;
+                for (int end = seen.Count; at < end; at++)
+                {
+                    foreach (var next in seen[at].ConnectedGaps.SelectMany(g => g.linkedTo).OfType<Hull>())
+                    {
+                        if (seen.Contains(next)) { continue; }
+                        seen.Add(next);
+                        if (walkable.Contains(next) && (best == null || Far(next).CompareTo(Far(best)) < 0)) { best = next; }
+                    }
+                }
+                if (best != null) { return best; }
+            }
+            return null;
+            (bool OtherRoom, float Distance) Far(Hull o) => (o.RoomName != h.RoomName, Vector2.DistanceSquared(o.WorldPosition, h.WorldPosition));
+        }
+
+        /// <summary><see cref="Lookout"/> looks this many gaps away at most.</summary>
+        private const int LookoutRings = 4;
 
         /// <summary>2.22.5 (K4, §3.4): the upkeep round visited <paramref name="hull"/> after <paramref name="since"/> (the Survey item's Done).</summary>
         internal static bool Visited(Hull hull, double since) => hull != null && visitedAt.TryGetValue(hull, out double at) && at >= since;

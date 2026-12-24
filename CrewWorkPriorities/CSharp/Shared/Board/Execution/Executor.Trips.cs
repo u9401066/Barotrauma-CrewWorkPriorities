@@ -34,6 +34,8 @@ namespace CrewWorkPriorities
         /// duties at 57 (review of 2.20.5).
         /// </summary>
         public bool Errand;
+        /// <summary>2.26.2: the bot's own gear out of our station's stock: what it takes is the crew's from then on, what it leaves there the station's (Ownership).</summary>
+        public bool FromStation;
         /// <summary>
         /// 2.22.7 (FIXPLAN-1218 S7-11, W2): the trip's own word in place of its kind's (<see cref="HarborWord"/>,
         /// <see cref="TablePrepWord"/>). A home-port, upkeep or table-prep move keeps <see cref="GearKind.Stock"/> (damage control
@@ -117,6 +119,7 @@ namespace CrewWorkPriorities
                 // under the guard preempted by a trip that outranks it.
                 Track(manager, objective, info, guarded);
                 manager.AddObjective(objective);
+                if (info.FromStation) { HomeScope.LeavesForGear(manager.HumanAIController?.Character); }
                 Added++;
                 return true;
             }
@@ -132,7 +135,7 @@ namespace CrewWorkPriorities
             {
                 if (!table.TryGetValue(objective, out var info) || info.Priority == priority) { return; }
                 table.Remove(objective);
-                table.Add(objective, new TripInfo(info.Kind, info.Label, priority, info.When) { Medical = info.Medical, Errand = info.Errand, Word = info.Word });
+                table.Add(objective, new TripInfo(info.Kind, info.Label, priority, info.When) { Medical = info.Medical, Errand = info.Errand, FromStation = info.FromStation, Word = info.Word });
             }
 
             /// <summary>What a bot is doing, in words (logs and reports).</summary>
@@ -154,6 +157,10 @@ namespace CrewWorkPriorities
                 return null;
             }
 
+            /// <summary>The bot is out for its own gear from our station (<see cref="TripInfo.FromStation"/>).</summary>
+            internal static bool FromStation(Character bot) =>
+                HomeScope.Supplying && (bot?.AIController as HumanAIController)?.ObjectiveManager is AIObjectiveManager manager && Active(manager, out var info) != null && info.FromStation;
+
             /// <summary>During damage control medicine on hand buys time for the next casualty: right after the bot's first task.</summary>
             public static float MedicalUrgentPriority => Config.TopPriority - Config.Step - 0.5f;
 
@@ -168,7 +175,10 @@ namespace CrewWorkPriorities
                 medical && DamageActive != null && DamageActive() ? Math.Max(priority, MedicalUrgentPriority) : priority;
 
             /// <summary>A trip's priority now: 0 when its condition no longer holds.</summary>
-            public static float PriorityFor(TripInfo info) => WorldState.Holds(info.When) ? CarryPriority(info.Priority, info.Medical) : 0f;
+            public static float PriorityFor(TripInfo info) => Applies(info) ? CarryPriority(info.Priority, info.Medical) : 0f;
+
+            /// <summary>The trip's condition holds; one for gear out of our station only while that supplies the crew (no alarm there, no recall).</summary>
+            private static bool Applies(TripInfo info) => WorldState.Holds(info.When) && (!info.FromStation || HomeScope.Supplying);
 
             /// <summary>Drops managed objectives whose condition no longer holds or that rank below <paramref name="below"/>.</summary>
             public static void Prune(AIObjectiveManager manager, float below = float.NegativeInfinity)
@@ -176,7 +186,7 @@ namespace CrewWorkPriorities
                 foreach (var objective in manager.Objectives.ToList())
                 {
                     if (!table.TryGetValue(objective, out var info)) { continue; }
-                    bool holds = WorldState.Holds(info.When);
+                    bool holds = Applies(info);
                     if (holds && info.Priority >= below) { continue; }
                     Mark(objective, holds ? TripEnd.Preempted : TripEnd.Pruned, holds ? $"讓給優先度 {below:0.#} 以上的差事" : $"條件不再成立（{info.When}）");
                     manager.Objectives.Remove(objective);

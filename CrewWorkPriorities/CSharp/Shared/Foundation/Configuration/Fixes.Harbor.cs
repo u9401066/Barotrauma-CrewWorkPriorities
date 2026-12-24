@@ -8,6 +8,12 @@ namespace CrewWorkPriorities
     {
         /// <summary>summary (P4): one docked summary line (console and radio) when docking settles, on request and when the backlog empties.</summary>
         public static readonly Switch DockSummary = Add("HomeFixes", "summary", true, "停靠摘要");
+        /// <summary>
+        /// balance (2.26.2, Feature): docked at our own station both sides are kept supplied from each other: air, energy, arms, food and gear
+        /// to the side that is short, materials to where things are made, module crates into the station (Harbor.Balance.cs). Off: no stock crosses
+        /// the dock by itself (a rescue and an empty generator still do).
+        /// </summary>
+        public static readonly Switch HomeBalance = Add("HomeFixes", "balance", true, "兩邊平衡");
         /// <summary>surplusmargin (P4): items kept aboard above each target before the rest counts as surplus.</summary>
         public static readonly Number SurplusMargin = AddNumber("HomeFixes", "surplusmargin", 1f, 0f, 10f);
         /// <summary>
@@ -25,8 +31,8 @@ namespace CrewWorkPriorities
         /// </summary>
         public static readonly Switch CleanupCrates = Add("HomeFixes", "cleanupcrates", true, "不往原版會清空的貨箱搬");
         /// <summary>
-        /// stationcap (S7-8, canisters-6): surplus of a kind stops once the station holds the sub's own keep of it plus the
-        /// station's own target. Off: surplus moves whatever the sub holds above its keep.
+        /// stationcap (S7-8, canisters-6): what a full sub sends over stops once the station holds the sub's own keep of the kind plus the
+        /// station's own target. Off: whatever the sub holds above its keep goes over, full or not.
         /// </summary>
         public static readonly Switch StationCap = Add("HomeFixes", "stationcap", true, "哨站多的有上限");
         /// <summary>

@@ -84,14 +84,15 @@ namespace CrewWorkPriorities
                 : HomeScope.NeedsHands(DamageControl.Level, WorldState.Boarded, WorldState.Intruders.Count, FireFighting.Active, HomeScope.Recall);
             // CWP's own jobs that count among the station's workers (the cap): the carry-back trip, a swap at a station machine.
             // 2.22.1: and a home job on the station's side (HomeJobs).
-            HomeScope.CwpStationJob = c => (Ownership.OnTrip(c) && HomeScope.InStation(c)) || Refuel.OnStationJob(c) || Upkeep.OnStationJob(c) || Empties.OnStationJob(c) || HomeJobs.OnStationJob(c) || Nests.OnStationJob(c);
+            HomeScope.CwpStationJob = c => (Ownership.OnTrip(c) && HomeScope.InStation(c)) || Refuel.OnStationJob(c) || Upkeep.OnStationJob(c) || Empties.OnStationJob(c) || HomeJobs.OnStationJob(c) || Nests.OnStationJob(c) ||
+                (Executor.Trips.FromStation(c) && !HomeScope.InStation(c)); // 2.26.2: on its way there for its gear
             // 2.22.1 母港自主: the sub watch held aboard (the station gate), and what the take gate needs from the features:
             // a player's recent move (Ownership), a player's own craft (Fabrication, P3 sets it), the decon bin (P3).
             HomeScope.WatchHeld = () => SubWatch.Held;
             TakeGate.PlayerMovedWithin = Ownership.PlayerTouchedWithin;
             TakeGate.MovedBy = Ownership.PlayerToucher;
             TakeGate.InDeconBin = DeconBins.Holds;
-            TakeGate.Hauled = BulkHaul.Claims; // 2.23.0
+            TakeGate.Hauled = item => BulkHaul.Claims(item) || Harbor.Carries(item); // 2.23.0; 2.26.2: what somebody carries over the dock too
             // A known sub repair that can't be worked on now (waiting for the pumps, shut in for a fire) doesn't hold the station's.
             HomeScope.RepairWorkable = i => !DamageControl.WaitsForPumps(i) && !FireSafety.ShutIn(i.CurrentHull);
             // 2.22.2: the failure memory keeps a bot off a task it just failed (K4); the enemy vessel's signals (K3).
@@ -159,6 +160,8 @@ namespace CrewWorkPriorities
             WorkBoard.PlayerAsked = Partners.NoteAskedByBoard;
             // 2.23.0 (K2): the chores stop while our station is under attack or being cleared.
             BoardJobs.Suspended = StationDefence.Suspends;
+            // 2.26.2: a station job goes to a resident before the crew.
+            BoardJobs.HandTakes = StationHands.Takes;
             // 2.22.7 review (jobs-3): a legacy run (jobswave2 off) of an owner whose 2.22.6 pick claimed an errand is held the
             // same way (a pinned Errand lease, the roster sees the bot busy; the lapse stops the run).
             // R36 kept jobswave2 2.22.10

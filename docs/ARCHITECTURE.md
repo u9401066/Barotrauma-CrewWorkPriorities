@@ -557,11 +557,12 @@ for the next trip and on the players' work. Everything is switched in `<HomeFixe
   he has just made and left in its output isn't called missing. A `!need` typed for what the automatic help is bringing
   already is that same request: no second set, and it isn't withdrawn any more.
 - **Stock targets** (`Work/StockTargets`): `<HomeStock>` over `StockRules.Defaults`, counted every 5 s by the stock ledger (2.22.7; `ItemScan`, `ItemIndex` was deleted);
-  gaps close by shelving loose items, drawing the station's spares above its reserve, then crafting
+  gaps close by shelving loose items, by what the station has to spare (the harbor's balance), then by crafting
   (`CraftPlanner`, the life-critical reserve; a make whose recipes come out unusable is not crafted). `DeconBins` runs
   the bin's Decon jobs; Storage never offers the bin as a home.
-- **The station** (`Logistics/Harbor`): spares per machine and use, surplus from the sub (from `StockTargets.Gaps`, the
-  sub keeping the larger of its readiness keep and its target), tidying, the cleanup-spin filter
+- **The station** (`Logistics/Harbor`): the stocks of both sides in balance (2.26.2, `<HomeFixes balance>`): one table with what each side has, wants
+  and keeps, one pure rule (`Domain/Home/BalanceRules.cs`), one kind of carry both ways; the wants come from machines, people, guns
+  and where things are made, `HomeNeeds` says what the DLC adds ([design](design/2.23-STATION.md#7-the-sub-and-the-station-in-balance-2262)); tidying, the cleanup-spin filter
   (`FloorSweep.Harbor.cs`), the departure put-down and the docked summary.
 - **Monitors**: I6 庫存有路, I9 在家不閒, I10 留船值班, I11 有求必應, I12 不拿玩家的東西 (`App/Outcomes/Outcomes.HomeStock.cs`,
   `Outcomes.HomeLoop.cs`, `Outcomes.Requests.cs`).
@@ -755,7 +756,7 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-10.12 | 2.22.10.2 | cutinarrest's cause of an arrest is presumed: a sign a needle holds (tamponade, pneumothorax) at its serious strength (5) or more that an urgent row of the plan treats; Neurotrauma gives a tamponade no arrest threshold of its own, so a serious one beside blood loss is still named the cause (the cut still needs someone at CPR; the F3 line says 推定) (`Surgery.ArrestCause`) | code |
 | A-10.13 | 2.22.10.2 | A caregiver sent on an errand costs a patient who needs a medic now a fixed 30 s (A2's WorkTreat), not that patient's own clock (`Teamwork.CareWait`; the real wait is a 2.23 item) | code |
 | A-10.14 | 2.22.10.2 | The hands a patient's care is already in (a Treat, surgery or closing lease, the operation's hands, a surgeon a waiting operation may get) cost twice A-10.13 for an errand (`Teamwork.HoldWait`) | code |
-| A-23.21 | 2.23.0 | The station's alert: an enemy in the water that attacks us or the hull (within 10 m of it, its own AI in the attack), or one of half an armed human or more, known to the crew, within 60 m and closer by 5 m than 5 s before; it steps down after 30 s without one and at most after 180 s, and an enemy that didn't attack by then is ignored until it does, comes inside or is more than 90 m away (`StationDefence.OutsideThreat`, `Hysteresis.StationAlertSettle`, `.StationAlertCeiling`) | code |
+| A-23.21 | 2.23.0 | The station's alert: 2.26.2: a creature in the water whose blow opened a wall in the last 30 s, or that is after us within 10 m of a room with an open breach; a hostile human who attacks, or of half an armed human or more, known to the crew, within 60 m and closer by 5 m than 5 s before; it steps down after 30 s without one and at most after 180 s, and its enemy is then set aside until a newer blow, until it comes inside or is more than 90 m away (`StationDefence.OutsideThreat`, `Hysteresis.StationAlertSettle`, `.StationAlertCeiling`) | code |
 | A-23.22 | 2.23.0 | After an attack the station's chores wait at most 120 s for the crew's urgent wounded, fires and breaches (`Hysteresis.StationClearCeiling`) | code |
 | A-23.23 | 2.23.0 | The station's fighters: an outmatched one waits once per alarm, at most 10 s; one still fetching a weapon counts for the first 45 s of a wave; a creature below vanilla's danger floor weighs a quarter of an armed human; the fight is lost after 5 s of "can't win" and on again after 10 s of "can" (`StationDefence.Force`, `.Withdraw`) | code |
 | A-23.24 | 2.23.0 | A creature seen out of every room for 3 looks (1 s each, not in the round's first 15 s) came from the water, so inside our station it is an intruder unless penned or a pet (`HomeScope.TrackWild`) | code |
@@ -771,6 +772,8 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-25.31 | 2.25.2 | A player's second looks after 3 s with hands on the patient; remedies from half the best score are as good; at most 5 trips per patient, 12 s apart; within 4 m he takes it himself (`Partners.Medic`) | code |
 | A-25.40 | 2.25.2 | How long a patient can still be turned round: Neurotrauma's rates spread over seconds, nobody helping, 300 s ahead; the line is hypoxemia 70, brain damage 100 or a 30 % chance of an arrest (`Domain/Medical/LifeLine`, `Triage.Line`) | code |
 | A-25.41 | 2.25.2 | Carrying a downed patient to a bed: 10 s for a carrier who isn't chosen yet, 10 s by the bed (2 s for what the bed itself cures), 65 s for an urgent operation, 20 s for a treatment; under 9 s of dragging left he is brought there whatever happens (`Surgery.TimeForBed`) | code |
+| A-26.2 | 2.26.2 | The next trip for a gun's spare rounds starts 5 s after one that brought some or (an empty gun) was cut short, 30 s after one that brought none or whose rounds are gone again; no room in the pockets: none, except for the first load of an empty gun (`GunRules.MayGoForRounds`). A cabinet without a way is left out for 60 s (15 s for a bot with nothing while enemies are inside), for that bot only; with everyone armed and nobody inside the armory plans every 5 s (`Armory`) | code |
+| A-26.71 | 2.26.2 | World steps our station is alone: the last absence (Home & Harbor's own count), at least 3, at most 15; 3 when unknown. Provided for: one bottle per generator and step, food for a third of the residents a step (`BalanceRules.UsualSteps`, `MostSteps`) | code |
 
 ## The settings window, evacuation and dry rooms (2.22.3)
 
@@ -950,7 +953,8 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   line close the list.
 - **Survey (`Duties/Investigation/Investigation.Board`, `<IncidentFixes survey cluehorizon>`).** Each clue runs the
   clue machine (Unseen → Offered → Seen, or Expired after `cluehorizon`) and is one board job carried out by
-  `AIObjectiveInvestigate`; Rest by default, Ship for a knock or blast by an open breach (A32).
+  `AIObjectiveInvestigate`; Rest by default, Ship for a knock or blast by an open breach (A32). The horizon counts from the
+  first notice, and a hull without a waypoint is looked into from the nearest one joined to it (`Upkeep.Lookout`, 2.26.2).
 - **The wraps (`Board/Execution/CwpRetreat`, `CwpGoHold`).** The four retreat objectives (LeaveFire, LeaveBlast,
   LeaveHazard, AirPocket) derive from `CwpRetreat` and the three go-and-hold ones (StandBy, EscortReach, TestGo) from
   `CwpGoHold`; behaviour-equal by design (no switch), checked with `inspect.ps1 compare` and the check-all grep A4
@@ -1049,8 +1053,27 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   makes the game call nothing illegitimate). Recipes, restocking, the supply rule, the stock counts and the turrets' ammunition ask it. Others,
   among them fuel rods, weapons, extinguishers, tanks and the floor sweep, still ask `Illegitimate` alone (planned for 2.27.0).
 - **A garment kept for a crewmate stays where it is** (`Outfit.Claimed`): gathering, the floor sweep and vanilla's tidying leave alone
-  what somebody is about to put on. A fighter hands nothing over that costs it more than twice the margin, nor what would be kept for
-  itself once it is off (`Outfit.Yield.cs`).
+  what somebody is about to put on, and a profile's `<Wear>` fetch leaves it too (2.26.2). A fighter hands nothing over that costs it more
+  than twice the margin, nor what protects it better than what it gets (`Outfit.Yield.cs`).
+- **What a player does with a bot's gear stands for a while** (2.26.2, `Armory.LeftBe`): while he holds it or has its things open, and for
+  `<HomeFixes playerhold>` after he put a gun, rounds or something to wear on it or took it off, nobody fetches, swaps, hands over or puts back
+  anything for it: the armory, the sidearm (also what a crewmate brings), the escort's kit but for its air, the change back after a fight, the swaps,
+  tidying. A trip under way is called off, no failure. With enemies inside only the hold counts.
+- **Two bots swap what they wear** (2.26.2, `Outfit.Exchange.cs`), bags with their contents. `Outfit.TryYield` picks the pair: a fighter
+  the thing protects better first, then the crewmate who gains most; the giver may lose no more than `Unfair` allows. `PackPlan` (Domain)
+  finds a place for every stack of both before anything comes off; then all of it changes places at once, or all of it goes back. What
+  the crewmate wears doesn't do for the giver: the way by a cabinet stays, only from a cabinet that takes the old one.
+- **A player's gift comes off when there is a need** (2.26.2, `Outfit.Gifts.cs`): the everyday swaps change it for something clearly better
+  (twice the usual gain), or hand it to a crewmate, once `playerhold` has passed since the player last changed its gear, and the bot tells the giver why. The same kind given to the same bot again is
+  an order (`Tidy.IsOrdered`, saved on the item): it stays on. Combat gear and the `<Wear>` list still leave every gift on.
+- **Our own station is where the crew is supplied from** (2.26.2, `<HomeFixes stationgear>`). `HomeScope.Supply.cs` says when, once a
+  second: joined, calm, no alarm there, nobody needed aboard, no recall; a bot aboard only while the sub can spare it.
+  `Loadout.StationGives` says what: nothing a resident, a machine or a player has (cabinets a player set included), no diving gear, and
+  only above what the station keeps (`StockTargets.StationSpares`); clothes, bags and better tools without a reserve, because the old one
+  stays there instead. Restocking, upgrades and the everyday swaps ask it through `Loadout.IsRestockSource` and `MayFetch`; ingredients
+  never do. A trip for it carries `TripInfo.FromStation`: what it takes is recorded as the sub's and what it leaves as the station's, so
+  the carry-back undoes nothing. The trip ends when the station stops supplying (`Executor.Trips.Applies`). Nothing of the sub's goes to
+  the station this way.
 - **Room is a slot for ordinary things** (`Storage.Slots.cs`, `Storage.Capacity.cs`). What a slot takes says it: vanilla names the size
   tags (`smallitem`, `mediumitem`) or nothing; a slot for bags, a pallet, a rack for shells, weapons or suits names what it is for.
   The zones' room and the main cabinets' free slots count the ordinary ones only, a mission's cargo with its slot not at all, and a
@@ -1060,6 +1083,10 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   clearing takes it out. A `StockMove` without a target that finds no place has failed.
 - **What finds no room in its own zone goes where its users can open it** (`Storage.MostOpen`, under `<StockFixes armorykey>`): between
   two such cabinets of the same rank, the one at least half of them can open. For medicine and medical devices that is who treats.
+- **A small craft keeps its own set** (2.26.2, `Storage.Craft.cs`, `<StockFixes craftset>`): a sled (a movable container with a
+  `Propulsion` part) that takes suits, or a crew sub docked to the main one. In the storage plan's order its places for suits come
+  first once the boat has its own target without them, and last otherwise. Nothing but loot is gathered out of it, no main cabinet is
+  chosen aboard, and a craft that hangs on the station alone is left out of the map.
 - **A place somebody is bringing something to is spoken for** (`Storage.Arriving.cs`). What is on its way is read from the bots' live
   carries every 0.5 s, vanilla's tidying included (its attempt carries through a `MoveItem`), and again as soon as a trip was added
   (`Executor.Trips.Added`): after a boarding all bots choose a cabinet for their rifle at once. `HomeFor` leaves a cabinet out when its empty slots are no more than the arrivals that need one; with nothing but such
@@ -1316,12 +1343,17 @@ flowchart LR
     A --> L["Household.Register<br/>power, oxygen, fuel, stock, water,<br/>devices, empties, other features' rows"]
     A --> F["Dispatch.PowerFeed<br/>the starved loads' answer"]
     L --> S["!status, cwp_home,<br/>docked summary, one docking line"]
+    L -->|"Bulletin"| M["The station's manager reports<br/>(HomeScope.Manager)"]
 ```
 
 - **The list.** `Household` (`Logistics/HomeLoop`) holds one source per row (`Register(name, order, Func<HouseRow?>)`),
   asked only when the list is shown or said. A row says what is wrong, what to do and who: 船員在做 (someone is on it),
   排隊 (the crew will), 要你決定 (only a player). `HouseWeight` follows the order of answers at home; the heaviest row is the
   one sentence on docking (the 2.22.1 "還缺" sentence is not said while the list is on: it is a row).
+- **The station's manager says it (2.26.2).** With a resident at the DLC's manager desk (`HomeScope.Manager`) the docking report is his:
+  `Household.Bulletin` puts at most three rows into short sentences (`HouseRow.Brief`, `Ask`), `ManagerSays` picks radio, aloud or a crew
+  member who passes it on, and `Speech.ForStation` makes him the speaker of the station's alarms. Without him all is said as before
+  ([when and how](design/2.23-STATION.md#2262-the-manager-is-the-voice-of-the-station)).
 - **The reading.** Every 5 s while docked at home `StationPower.Read` adds up, per grid of vanilla's, what the sources give and
   the devices draw; the batteries' charging is kept apart. Grids are joined by one-way links (`StationPower.Links`): a relay
   that is on gives only at its output, at most its MaxPower; a battery gives at its output, for good only what it is charged
@@ -1377,7 +1409,7 @@ flowchart LR
     ST["SupplySource, TakeGate,<br/>StockLedger, Harbor"] -->|"what may be taken,<br/>what stays"| CL
     ST --> NE
     CL -->|HomeTask.Clean| HJ["HomeJobs, kind Restock"]
-    CL -->|"nobody free for 20 s"| SH["StationHands<br/>an idle resident"]
+    HJ -->|"a station room: asked first"| SH["StationHands<br/>a resident to spare"]
     NE -->|"NestBurn, NestGuard"| BJ["BoardJobs, kind Job"]
     HJ --> CR["AIObjectiveCleanRoom<br/>Hull.CleanSection"]
     SH --> CR
@@ -1489,7 +1521,10 @@ tanks took the better part of an hour. `<StockFixes bulkhaul bulkmin>` carries a
 ```mermaid
 stateDiagram-v2
     [*] --> Waiting: pile found, crate worth it, pieces and crate claimed
-    Waiting --> Filling: the board grants it, or an idle resident takes it
+    [*] --> AtDock: a standing crate already full of them is the haul (2.26.2)
+    Waiting --> Filling: a resident to spare takes it, or the board grants it
+    Filling --> AtDock: a resident, and the exit is aboard: the crate set down at the dock
+    AtDock --> Delivering: the board grants it to the crew
     Filling --> Delivering: crate full, or nothing left
     Delivering --> Filling: crate empty, pieces left
     Delivering --> AwaitsMachine: deconstructor full or busy for more than 20 s, crate put down beside it
@@ -1508,6 +1543,9 @@ stateDiagram-v2
   groups the routine's survey by exit. The players' decon bin and what they marked for deconstruction (`Item.DeconstructItems`)
   are piles too. A recycle kind goes to the bin beside the fabricator, and the batches are fetched from there: a fabricator's
   own input would block other recipes.
+- **A full crate is a haul (2.26.2).** A station fills its crates with the very empties to be moved, and then no empty crate is left
+  to move them with. `AdoptCrates`: at least `bulkmin` pieces with one way out in a standing crate, and the crate is carried off as
+  it is; what else is in it comes back with it. Refills count every working shelf beside the first one, not three slots.
 - **Worth it** is arithmetic in `Domain/Home/BulkRules.cs`: at least `bulkmin` pieces, a crate that takes them, fewer seconds
   than one by one. A second bot joins only when it brings the end 60 s closer; with a slow deconstructor it never does.
 - **What fits is the content's.** A crate is a holdable, and an oxygen tank stacks to 1 in a holdable's inventory: a metal crate
@@ -1529,13 +1567,13 @@ stateDiagram-v2
   ends however that went. An alarm doesn't count as nobody having time.
 - **Access.** `CanInteractWith` doesn't ask for a cabinet's ID card, so `Item.HasAccess` is asked when the pieces are chosen
   (at least one bot may take all of them), when the board or a resident offers a pair of hands, and before each piece.
-- **Station hands** (`Logistics/HomeLoop/StationHands.cs`, `<HomeFixes stationhands>`): an idle resident of our station gets the
-  caller's objective in its own list, ranked by `StationHands.Rank` (from `PriorityRules`' postfix) whatever the objective says
-  itself: 3.5, above idling (1) and tidying (3) and below every order, and 0 while anything else of its own asks for it (fire,
-  rescue, intruders, a leak, refuelling, its safety). No order or workstation, not a merchant, hands free. It is taken back at
-  any alert, at the recall, or after 30 s of something else. `MayTouch` keeps them off the sub's and the players' things,
-  medicine, weapons and ammunition. Hauls wholly inside the station are offered to them before the board; cleaning asks
-  them when no crew member is free.
+- **Station hands** (`Logistics/HomeLoop/StationHands.cs`, `<HomeFixes stationhands>`, 2.26.2): a station job is one offer with two
+  pools of hands. Its `HandPart` says how a resident does it, with the crew's own objective; `BoardJobs.Publish` and `HomeJobs.Step`
+  ask `StationHands.Takes` first, and while a resident has the job it is off the board (blocked on the feed for a home job). Who goes
+  is decided by the job's own appraisal. `StationHands.Rank` (from `PriorityRules`' postfix) ranks the chore 2 above his
+  workstation's order (without one 3.5, above idling and tidying), and 0 while anything of his own asks for him (`OwnWork`). The
+  workstation's order is never taken from him: Home & Harbor counts it. `MayTouch` keeps them off the sub's and the players'
+  things, medicine, weapons and ammunition. Which jobs, whom it asks and what stops them: [2.23-STATION](design/2.23-STATION.md).
 ## The station under attack (2.23.0)
 
 `Combat/StationDefence` steps one machine a second (`StationDefenceMachine`: Quiet, Alert, Defend, Clear) and is the only
@@ -1805,7 +1843,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | --- | --- |
 | what a bot does next, and how important each job is | `Work/Scheduling`, `Work/Priorities` |
 | what a bot carries and wears | `Work/Loadout`, `Logistics/Equipment`, `Logistics/Outfit` |
-| which weapon a bot chooses | `Combat/Armory`; recognising weapons: `Foundation/Items/Weapons.cs` |
+| which weapon a bot chooses | `Combat/Armory`; how many guns and rounds stay on it, and who may be given another: `Domain/Gear/GunRules.cs` with `Combat/Armory/Armory.Carried.cs`; recognising weapons and which rounds fit: `Foundation/Items/Weapons.cs`, `WeaponReader.FeedOf` |
 | fire discipline when crewmates fight hand to hand (`<CombatFixes>`; the 2.21.3 follow, callbacks and flanking were removed in 2.22.2) | `Combat/CloseCombat/CloseCombat.StandAside.cs` (the latch, the only Mode writer besides Casualty: lint R15), `.Rules.cs` (the reason table), `.Gate.cs`, `.GateCache.cs`; roles: `Combat/Roles/CombatRoles*.cs` |
 | the cost model, risk cap and layered solve (2.22.2) | `Domain/Scheduling/Value.cs`, `Risk.cs`, `Weights.cs`, `ClearingHouse.Layers.cs`; cells: `Board/Runtime/WorkBoard.Cells.cs`; why: `Board/Journal/BoardConsole.Why.cs` |
 | paths, risk terms, dead letters (2.22.2) | `Board/Chart/PathCache*.cs`, `HullChart.cs`; `Board/Risk/HazardMap*.cs`; `Board/Runtime/WorkBoard.DeadLetters.cs` |
@@ -1836,7 +1874,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | what a bot carries and who wants it, what tidying gives back | `Logistics/Equipment/CarryLedger*.cs` (entries, claims, orphans, freeing a slot); the fallback reasons: `Logistics/Storage/Tidy.Kept.cs` (`KeptWhy`); the locked sidearm: `Combat/Armory/Sidearm.Lock.cs` |
 | where spent tanks, cells, rods and fuel tanks go (refill, recycle, the empties bin) | `Logistics/Empties`: `Empties.Plan.cs` (the one decision), `Empties.Routine.cs` (the daily pass), `Empties.Bin.cs`, `Empties.Recycle.cs` |
 | large piles of them by crate; residents who lend a hand (2.23.0) | `Logistics/BulkHaul`, the arithmetic in `Domain/Home/BulkRules.cs`; `Logistics/HomeLoop/StationHands.cs` |
-| home upkeep: the overhaul while docked, the upkeep round | `Logistics/Upkeep`; the station's restock (`<Upkeep restock>`): `Logistics/Harbor/Harbor.Spares.cs`; machine swaps: `Logistics/Refuel`; the overhaul's repair hook: `DamageControl/Repairs/RepairRules.Overhaul.cs` |
+| home upkeep: the overhaul while docked, the upkeep round | `Logistics/Upkeep`; the station's restock (`<Upkeep restock>`, the machines' rows of the balance): `Logistics/Harbor` (`Harbor.Balance.cs`, `Harbor.Spares.cs`); machine swaps: `Logistics/Refuel`; the overhaul's repair hook: `DamageControl/Repairs/RepairRules.Overhaul.cs` |
 | escorts: getting ready, following, fighting outside | `Escort/Objective` (the states), `Escort/Order` (the order itself) |
 | wrecks, ruins, beacon stations | `Exploration` |
 | doors, getting stuck, the way back to the sub | `Navigation`; coming aboard from a wreck or ruin: `Navigation/Return/Stranded.cs`; following into a site from the water: `Exploration/Travel/Travel.Outside.cs`; staying inside near an armed hostile: `Navigation/Return/StayInside*.cs`; an outside edge nobody gets past: `Navigation/Stuck/OutsideEdges.cs` |
@@ -1872,7 +1910,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | the players' answers `!buy` `!operate` `!wire`, buying, consent, wiring help (2.23.0) | `Teamwork/Requests/PlayerRequests.Decisions.cs`; `Logistics/Purchase`, `Medical/Surgery/Surgery.Consent.cs`, `Logistics/PowerWiring`; the shared question: `Domain/Home/PlayerQuestion.cs` |
 | the take gate, "never a player's things" (2.22.1) | `Crew/Ledger/TakeGate.cs`, `Domain/Home/PlayerFirstRule.cs` |
 | stock targets, home crafting, the deconstruct bin (2.22.1) | `Work/StockTargets`, `Domain/Home/StockTarget.cs`; players' runs: `Work/Fabrication/Fabrication.Players.cs` |
-| the station's spares, surplus, tidying, departure, docked summary (2.22.1) | `Logistics/Harbor`; the cleanup spin: `Logistics/Storage/FloorSweep.Harbor.cs` |
+| the balance of sub and station (2.26.2), the station's tidying, departure, docked summary (2.22.1) | `Logistics/Harbor`, the rule: `Domain/Home/BalanceRules.cs`; the cleanup spin: `Logistics/Storage/FloorSweep.Harbor.cs` |
 | the household list, the station's power and what to buy for it (2.23.0) | `Logistics/HomeLoop` (`Household`, `StationPower`), the rules: `Domain/Home/PowerBook.cs`; the DLC's catalog: `Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs` |
 | cleaning dirty rooms, burning out vent nests (2.23.0, `<HomeFixes cleaning nests>`) | `Logistics/Cleaning`; the arithmetic: `Domain/Home/DirtRules.cs`; what the DLC says: `Integrations/HomeAndHarbor/HomeAndHarbor.Infestation.cs` through `Foundation/Compatibility/Facts/VentFacts.cs` |
 | the casualty state machine (2.22.0, `<CareFixes casualtymachine>`) | `Domain/Machines/CasualtyMachine.cs` (the spec), `Medical/Casualty/Casualty.Machine.cs` |

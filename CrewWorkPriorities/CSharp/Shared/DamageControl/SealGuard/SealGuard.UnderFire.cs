@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
             int n = 0;
             foreach (var pair in allotted)
             {
-                if (pair.Value == room && (pair.Key.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective is AIObjectiveFixLeaks or AIObjectiveFixLeak) { n++; }
+                if (pair.Value == room && Sealing(pair.Key)) { n++; }
             }
             return n;
         }

@@ -8,6 +8,7 @@
   <cwpline.house.line>[row] ([by])</cwpline.house.line>
   <cwpline.house.by.crew>команда занимается</cwpline.house.by.crew>
   <cwpline.house.by.queued>в очереди</cwpline.house.by.queued>
+  <cwpline.house.by.residents>заняты жители</cwpline.house.by.residents>
   <cwpline.house.by.player>решать тебе</cwpline.house.by.player>
   <cwpline.house.pw.full>[trouble]. Что делать: [fix]</cwpline.house.pw.full>
   <cwpline.house.pw.cut>энергия: участок, где [what], не подключен ни к одному источнику, а потребляет [load] кВт[minutes]</cwpline.house.pw.cut>
@@ -82,4 +83,53 @@
   <cwpline.house.row.broken>Устройства: в ремонт [n], хуже всего [item] ([room]), [pct]%</cwpline.house.row.broken>
   <cwpline.house.row.repairing>чинит [name]</cwpline.house.row.repairing>
   <cwpline.house.row.residents>чинят жители станции</cwpline.house.row.residents>
+  <cwpline.house.row.hands>Жители за работой ([n]): [who] (могут помочь ещё: [free])</cwpline.house.row.hands>
+  <cwpline.house.hand.who>[name] — [work]</cwpline.house.hand.who>
+  <cwpline.house.hand.refuel>меняет баллоны и топливо</cwpline.house.hand.refuel>
+  <cwpline.house.hand.haul>носит пустую тару ящиками</cwpline.house.hand.haul>
+  <cwpline.house.hand.clean>убирает</cwpline.house.hand.clean>
+  <cwpline.house.hand.tidy>раскладывает вещи</cwpline.house.hand.tidy>
+  <cwpline.house.row.empties>Пустая тара: [what]</cwpline.house.row.empties>
+  <cwpline.house.row.scrapleft>осталось разобрать израсходованного на станции: [n]</cwpline.house.row.scrapleft>
+  <cwpline.house.row.ownmachine>с разборщиком на станции жители справятся сами</cwpline.house.row.ownmachine>
+  <cwpline.house.row.nomachine>дома нет исправного разборщика с питанием</cwpline.house.row.nomachine>
+  <cwpline.house.row.haul>[name] несёт ящиком ([n] шт.), цель: [to]</cwpline.house.row.haul>
+  <cwpline.house.row.haulmachine>[n] шт. ждут, пока освободится [to]</cwpline.house.row.haulmachine>
+  <cwpline.house.row.haulhands>[n] шт. ждут свободных рук, цель: [to]</cwpline.house.row.haulhands>
+  <!-- 2.26.2: the balance of sub and station (Harbor.Words.cs) -->
+  <cwpline.house.balance.fuel>топливо генераторов</cwpline.house.balance.fuel>
+  <cwpline.house.balance.guns>оружие охраны</cwpline.house.balance.guns>
+  <cwpline.house.balance.food>еда</cwpline.house.balance.food>
+  <cwpline.house.balance.over>на станцию: [items]</cwpline.house.balance.over>
+  <cwpline.house.balance.back>на борт: [items]</cwpline.house.balance.back>
+  <cwpline.house.balance.flow>Снабжение в обе стороны: [flow]</cwpline.house.balance.flow>
+  <cwpline.house.balance.short>[item] [have]/[want]</cwpline.house.balance.short>
+  <cwpline.house.balance.lack>Станции не хватает: [items], и подлодке нечем поделиться, купите или привезите</cwpline.house.balance.lack>
+  <cwpline.house.balance.item>[item] ×[n]</cwpline.house.balance.item>
+  <cwpline.house.balance.more>[items], всего видов: [n]</cwpline.house.balance.more>
+  <cwpline.house.mgr.word>[news].</cwpline.house.mgr.word>
+  <cwpline.house.mgr.ask>Тут нужен ты: [what]</cwpline.house.mgr.ask>
+  <cwpline.house.mgr.relay>Управляющий просил передать: [text]</cwpline.house.mgr.relay>
+  <cwpline.house.mgr.fine>На станции всё в порядке, от тебя ничего не нужно.</cwpline.house.mgr.fine>
+  <cwpline.house.mgr.down>[name] без сознания, место: [room]. Скорее сюда!</cwpline.house.mgr.down>
+  <cwpline.house.mgr.helped>[name] без сознания, место: [room]. На помощь идёт [helper].</cwpline.house.mgr.helped>
+  <cwpline.house.brief.due>На станции [machine] ([n] шт.) ждут замены: [item]</cwpline.house.brief.due>
+  <cwpline.house.brief.soon>скоро этим займутся</cwpline.house.brief.soon>
+  <cwpline.house.brief.spares>На станции кончается запас: [item]</cwpline.house.brief.spares>
+  <cwpline.house.brief.carry>команда принесёт с подлодки</cwpline.house.brief.carry>
+  <cwpline.house.brief.stock>Дома не достать: [what]. Купи или привези</cwpline.house.brief.stock>
+  <cwpline.house.brief.water>На станции затоплено помещений: [n]</cwpline.house.brief.water>
+  <cwpline.house.brief.broken>В ремонт устройств: [n], срочнее всего [item] ([room])</cwpline.house.brief.broken>
+  <cwpline.house.brief.dirt>Грязных помещений: [n]</cwpline.house.brief.dirt>
+  <cwpline.house.brief.cleaning>убирает [name]</cwpline.house.brief.cleaning>
+  <cwpline.house.brief.nocleaner>нечем убирать</cwpline.house.brief.nocleaner>
+  <cwpline.house.brief.pile>На станции скопилось израсходованного на разбор: [n]</cwpline.house.brief.pile>
+  <cwpline.house.brief.empties>Пустой тары на переработку: [n]</cwpline.house.brief.empties>
+  <cwpline.house.brief.shelf>Пустая тара ждёт заправки: [n], а заправлять тут негде. Поставь стойку или забери на борт</cwpline.house.brief.shelf>
+  <cwpline.house.brief.rods>если отработанные стержни не нужны, положи их в ящик на разбор, их разберут</cwpline.house.brief.rods>
+  <cwpline.house.brief.power.fine>Станции снова хватает энергии</cwpline.house.brief.power.fine>
+  <cwpline.house.brief.power.odd>Энергии станции пока хватает, но кое-что надо поправить</cwpline.house.brief.power.odd>
+  <cwpline.house.brief.power.low>Станции не хватает энергии</cwpline.house.brief.power.low>
+  <cwpline.house.brief.power.out>Часть станции уже без энергии</cwpline.house.brief.power.out>
+  <cwpline.house.brief.power.left>Станции не хватает энергии, батарей хватит примерно на [n] мин.</cwpline.house.brief.power.left>
 </infotexts>
