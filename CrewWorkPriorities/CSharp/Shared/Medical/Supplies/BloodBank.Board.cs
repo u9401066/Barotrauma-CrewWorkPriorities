@@ -56,9 +56,13 @@ namespace CrewWorkPriorities
             : HardMode() && (ShipMode.Mode is ShipModeState.Flooding or ShipModeState.Abandon || float.IsInfinity(CarePlan.ClockOf(patient)))
                 ? $"船在{HardWords()}（捐血的人會變成第二個傷患）" : null;
 
-        /// <summary>In a hard mode: at a gun, the helm, a breach, a fire, a boarder or somebody's life (waiting for damage is no post).</summary>
-        private static bool AtPost(Character d) =>
-            HardMode() && Leases.Of(d) is BoardLease held && held.Class <= WorkClass.Station && held.Kind != WorkKind.Standby;
+        /// <summary>
+        /// In a hard mode: at a gun, the helm, a breach, a fire, a boarder or somebody's life (waiting for damage is no post), or under
+        /// a player's order (which has no lease).
+        /// </summary>
+        internal static bool AtPost(Character d) =>
+            HardMode() && ((Leases.Of(d) is BoardLease held && held.Class <= WorkClass.Station && held.Kind != WorkKind.Standby) ||
+                (d.AIController is HumanAIController ai && Roster.Ordered(ai.ObjectiveManager)));
 
         /// <summary>
         /// ShipMode.Crisis without the dead letters (a hard mode, Combat, Flooding, Abandon, or an enemy vessel open) while the
