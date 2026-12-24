@@ -219,7 +219,8 @@ namespace CwpInspect
             private static string LogKind(string method, string call) => method switch
             {
                 "Problem" => "problem",
-                "Key" => "key",
+                // News (2.27.0) is a key line the first time and when it says something else.
+                "Key" or "News" => "key",
                 "Line" or "Report" => warm.Any(w => call.Contains("Color." + w)) ? "problem" : keyTags.Any(t => call.Contains("[CWP " + t + "]")) ? "key" : "detail",
                 _ => "detail",
             };

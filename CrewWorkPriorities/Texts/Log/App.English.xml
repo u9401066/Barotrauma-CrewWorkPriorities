@@ -158,17 +158,27 @@
   <cwplog.af0dffd4>I12 [0] took [1]: [2] ([3])</cwplog.af0dffd4>
   <cwplog.b1f2c30d>no answer after [0] s</cwplog.b1f2c30d>
   <!-- App/Outcomes/Outcomes.Round.cs -->
+  <cwplog.0b4b50da> | the audit itself failed [0] times</cwplog.0b4b50da>
+  <cwplog.0b9e6075>counts: [0]</cwplog.0b9e6075>
   <cwplog.0d3adf23>performance</cwplog.0d3adf23>
+  <cwplog.1696dabb>self-check: no submarine, not run</cwplog.1696dabb>
+  <cwplog.35f8a0cb>reports: [0]</cwplog.35f8a0cb>
   <cwplog.3f2f3e18>counts</cwplog.3f2f3e18>
   <cwplog.525bc058>self-check</cwplog.525bc058>
+  <cwplog.58f8e8f1>[0]: failed ([1])</cwplog.58f8e8f1>
   <cwplog.7e19738f>outcome watch: round start</cwplog.7e19738f>
   <cwplog.88c33f04>ended</cwplog.88c33f04>
+  <cwplog.94acab51>audit: [0] | watched: [1][2]</cwplog.94acab51>
   <cwplog.959f7236>exception</cwplog.959f7236>
+  <cwplog.98c7e0d7>self-check: the server is shutting down, not run</cwplog.98c7e0d7>
+  <cwplog.9d2df9f7>casualties: dead [0] ([1]) | went down [2] times | recorded losses [3]</cwplog.9d2df9f7>
   <cwplog.9eac1a12>outcome watch: round report [0]</cwplog.9eac1a12>
   <cwplog.a8519a92>report</cwplog.a8519a92>
+  <cwplog.ad98a406>end: CWP [0] | boat [1] | lasted [2] min [3] s | bots [4], players [5]</cwplog.ad98a406>
   <cwplog.af479eaf>compatibility</cwplog.af479eaf>
   <cwplog.c83a6fc5>casualties</cwplog.c83a6fc5>
   <cwplog.cb21e9e6>audit</cwplog.cb21e9e6>
+  <cwplog.f926aa35>self-check: [0]</cwplog.f926aa35>
   <!-- App/Outcomes/Outcomes.Safety.cs -->
   <cwplog.1eb5ce89>salvage</cwplog.1eb5ce89>
   <cwplog.66e8da5d>item removal</cwplog.66e8da5d>

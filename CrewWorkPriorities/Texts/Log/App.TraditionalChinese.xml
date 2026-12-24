@@ -158,17 +158,27 @@
   <cwplog.af0dffd4>I12 [0] 拿了 [1]：[2]（[3]）</cwplog.af0dffd4>
   <cwplog.b1f2c30d>[0] 秒了還沒回覆</cwplog.b1f2c30d>
   <!-- App/Outcomes/Outcomes.Round.cs -->
+  <cwplog.0b4b50da>｜稽核本身出錯 [0] 次</cwplog.0b4b50da>
+  <cwplog.0b9e6075>計數：[0]</cwplog.0b9e6075>
   <cwplog.0d3adf23>效能</cwplog.0d3adf23>
+  <cwplog.1696dabb>自檢：沒有潛艇，沒有跑</cwplog.1696dabb>
+  <cwplog.35f8a0cb>報告：[0]</cwplog.35f8a0cb>
   <cwplog.3f2f3e18>計數</cwplog.3f2f3e18>
   <cwplog.525bc058>自檢</cwplog.525bc058>
+  <cwplog.58f8e8f1>[0]：出錯（[1]）</cwplog.58f8e8f1>
   <cwplog.7e19738f>結果監看：回合開始</cwplog.7e19738f>
   <cwplog.88c33f04>結束</cwplog.88c33f04>
+  <cwplog.94acab51>稽核：[0]｜監看：[1][2]</cwplog.94acab51>
   <cwplog.959f7236>例外</cwplog.959f7236>
+  <cwplog.98c7e0d7>自檢：伺服器正在關，沒有跑</cwplog.98c7e0d7>
+  <cwplog.9d2df9f7>傷亡：死亡 [0]（[1]）｜倒下 [2] 次｜記錄的損失 [3]</cwplog.9d2df9f7>
   <cwplog.9eac1a12>結果監看：回合報告 [0]</cwplog.9eac1a12>
   <cwplog.a8519a92>報告</cwplog.a8519a92>
+  <cwplog.ad98a406>結束：CWP [0]｜船 [1]｜長 [2] 分 [3] 秒｜bot [4]、玩家 [5]</cwplog.ad98a406>
   <cwplog.af479eaf>相容</cwplog.af479eaf>
   <cwplog.c83a6fc5>傷亡</cwplog.c83a6fc5>
   <cwplog.cb21e9e6>稽核</cwplog.cb21e9e6>
+  <cwplog.f926aa35>自檢：[0]</cwplog.f926aa35>
   <!-- App/Outcomes/Outcomes.Safety.cs -->
   <cwplog.1eb5ce89>拾回</cwplog.1eb5ce89>
   <cwplog.66e8da5d>物品移除</cwplog.66e8da5d>

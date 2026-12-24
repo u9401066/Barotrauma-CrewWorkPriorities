@@ -52,6 +52,9 @@
   <!-- Medical/Clinic/OutpostClinic.Advice.cs -->
   <cwplog.41ebf43a>诊所：[0]：[1]；这里的诊所治得好，合计约 [2] 马克（bot 不花钱，付不付由你）</cwplog.41ebf43a>
   <cwplog.ba1a6640>[0]（[1]，约 [2] 马克）</cwplog.ba1a6640>
+  <!-- Medical/Derivation/Derivation.Report.cs -->
+  <cwplog.b2d5483e>自动判读其他模组的医疗物品 [0] 种（作者没写治疗宣告，依物品自己的效果推得；没效会自动停用）：[1][2]</cwplog.b2d5483e>
+  <cwplog.daf63b33>…另外 [0] 种（全部：cwp_meditems）</cwplog.daf63b33>
   <!-- Medical/Derivation/Derivation.cs -->
   <cwplog.b5f2f45c>自动判读</cwplog.b5f2f45c>
   <!-- Medical/Efficacy/DoseLog.Checks.cs -->
@@ -85,6 +88,10 @@
   <cwplog.fddf0825>[0] 的[1]已经 [2] 分钟，没有手术或后续处置的计画</cwplog.fddf0825>
   <!-- Medical/Efficacy/DoseLog.cs -->
   <cwplog.1a03b604>[0] → [1]（[2]）：[3] 为 [4]（[5] [6]／要求 [7]；[8]生命 [9]%）</cwplog.1a03b604>
+  <!-- Medical/Efficacy/Efficacy.Origin.cs -->
+  <cwplog.8353501f>…（全部：cwp_medreport）</cwplog.8353501f>
+  <cwplog.c8cfe6d5>其他模组的医疗物品 [0] 种（没有经过 [1] 核对，先照它们自己的宣告使用，没效会自动停用）：[2][3]</cwplog.c8cfe6d5>
+  <cwplog.ce6948b4>定义那些病症的模组</cwplog.ce6948b4>
   <!-- Medical/Efficacy/Efficacy.cs -->
   <cwplog.03dd0123>无效治疗</cwplog.03dd0123>
   <cwplog.1721e757>[0] 对 [1] 没有效果（用了 [2] 次都没降）→ 这一局不再用它治 [3]</cwplog.1721e757>
