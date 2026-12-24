@@ -128,6 +128,8 @@ namespace CrewWorkPriorities
             "homefixes.fabwhole",
             // 2.26.2: a small craft keeps its own set (false: 2.26.1, a sled takes only what it holds); StockFixes' tab, read as the map is made.
             "stockfixes.craftset",
+            // 2.26.2: the crew's gear out of our own station (false: the station's things stay there); read each second.
+            "homefixes.stationgear",
         };
 
         /// <summary>

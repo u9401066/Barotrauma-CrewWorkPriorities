@@ -92,9 +92,11 @@
   <cwplog.116a8289>queued</cwplog.116a8289>
   <cwplog.3061ecd8>returned to the cabinet</cwplog.3061ecd8>
   <cwplog.321d223c>over (died, or the round ended)</cwplog.321d223c>
+  <cwplog.49b600d3>outer clothes</cwplog.49b600d3>
   <cwplog.61f4c17a>fetching</cwplog.61f4c17a>
   <cwplog.6c5e6249>moving</cwplog.6c5e6249>
   <cwplog.8a0d8d73>should change back</cwplog.8a0d8d73>
+  <cwplog.a99d799e>inner clothes</cwplog.a99d799e>
   <cwplog.cc8483b4>changing back</cwplog.cc8483b4>
   <cwplog.d06ed654>left to everyday dressing</cwplog.d06ed654>
   <cwplog.f3791e4f>wearing</cwplog.f3791e4f>
@@ -271,11 +273,21 @@
   <cwplog.32e3cb98>[0] watches the sub ([1])</cwplog.32e3cb98>
   <!-- Logistics/Outfit/AIObjectiveChangeClothes.cs -->
   <cwplog.5ec792ca>gone already</cwplog.5ec792ca>
+  <cwplog.6b9b485f>never met [0]</cwplog.6b9b485f>
   <cwplog.ad051b67>the cabinet is gone</cwplog.ad051b67>
   <cwplog.f94f45d2>not worn any more</cwplog.f94f45d2>
   <!-- Logistics/Outfit/Outfit.Durability.cs -->
   <cwplog.6687f600>[0] at [1]% (only ≤ [2]% is anything taken; not repaired by itself, repair it by hand)</cwplog.6687f600>
+  <!-- Logistics/Outfit/Outfit.Exchange.cs -->
+  <cwplog.06652667>[0] is changing clothes</cwplog.06652667>
+  <cwplog.145036be>it wouldn't all go in; everything is back as it was</cwplog.145036be>
+  <cwplog.1baf0e56>what they wear has changed</cwplog.1baf0e56>
+  <cwplog.3ae3e89f>[0] can't swap</cwplog.3ae3e89f>
+  <cwplog.55abbe6d>[0] is on the other side of the dock</cwplog.55abbe6d>
+  <cwplog.d561b04a>one of them wears a diving suit</cwplog.d561b04a>
+  <cwplog.ff461f20>their pockets' contents don't fit</cwplog.ff461f20>
   <!-- Logistics/Outfit/Outfit.Log.cs -->
+  <cwplog.b919dade>[0]'s [1] ↔ [2]'s [3] ([4]; [5] score [6]→[7], [8] score [9]→[10])</cwplog.b919dade>
   <cwplog.cc2ecfcf>[0] didn't change into [1] ([2]) → not again for 10 minutes</cwplog.cc2ecfcf>
   <!-- Logistics/Outfit/Outfit.Swap.cs -->
   <cwplog.195799cd>elsewhere</cwplog.195799cd>
@@ -285,6 +297,7 @@
   <cwplog.7f1676aa>no room in the cabinet</cwplog.7f1676aa>
   <cwplog.c7ffec2b>the slot is empty</cwplog.c7ffec2b>
   <!-- Logistics/Outfit/Outfit.cs -->
+  <cwplog.71332775>bag</cwplog.71332775>
   <cwplog.e2f34b94>automatic dressing</cwplog.e2f34b94>
   <!-- Logistics/Ownership/Ownership.Board.cs -->
   <cwplog.f745367e>Bringing back wasn't finished: [0] / [1] ([2]; [3]) → again in [4] minutes</cwplog.f745367e>

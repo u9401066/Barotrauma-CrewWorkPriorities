@@ -18,6 +18,8 @@ namespace CrewWorkPriorities
             public double NextTry;
             /// <summary>Fruitless trips in a row; each one doubles the wait.</summary>
             public int Failures;
+            /// <summary>2.26.2: the thing the trip fetches from our station (null: whatever vanilla's search finds aboard).</summary>
+            public Item From;
         }
 
         /// <summary>The settings were read again: what was worked out from them, and every wait, is forgotten.</summary>
@@ -77,7 +79,7 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 gs.Objective = null;
-                if (Measure(character, pair.Key.entry, pair.Key.fill) <= gs.MeasureAtStart)
+                if (gs.From != null ? gs.From.GetRootInventoryOwner() != character : Measure(character, pair.Key.entry, pair.Key.fill) <= gs.MeasureAtStart)
                 {
                     // 1, 2, 4, then 8 minutes between fruitless trips.
                     gs.NextTry = now + TaskSpawner.GearRetryInterval * (1 << Math.Min(gs.Failures, 3));
@@ -151,14 +153,8 @@ namespace CrewWorkPriorities
             {
                 if (!WorldState.Holds(entry.When) || HealthScanner.HoldsWear(character, entry)) { continue; }
                 var worn = WornItem(character, entry);
-                if (WearDone(character, entry, worn)) { continue; }
-                if (worn != null)
-                {
-                    // Never strip diving gear; only swap other things when allowed and they fit in the backpack.
-                    if (DivingGear.IsDivingGear(worn) || !(entry.Replace || Outfit.Swappable(worn, character))) { continue; }
-                    if (!worn.AllowedSlots.Contains(InvSlotType.Any) || !character.Inventory.IsAnySlotAvailable(worn)) { continue; }
-                }
-                if (!Aboard(entry, false, now)) { continue; }
+                if (WearDone(character, entry, worn) || (worn != null && !ComesOff(character, entry, worn))) { continue; }
+                if (!Aboard(entry, false, now, character)) { continue; }
                 Consider(entry, false, entry.Priority);
             }
             CarryEntry blocked = null;
@@ -168,7 +164,7 @@ namespace CrewWorkPriorities
                 if (!WorldState.Holds(entry.When)) { continue; }
                 int have = CountCarried(character, entry);
                 if (have >= entry.Count || (have > 0 && LeaveForOthers(entry, now)) || Escort.LeftBehind(character, entry)) { continue; }
-                if (!Aboard(entry, false, now))
+                if (!Aboard(entry, false, now, character))
                 {
                     if (have == 0) { Lending.Restock(character, entry, now); }
                     continue;
@@ -195,47 +191,12 @@ namespace CrewWorkPriorities
                     if (!NeedsFill(entry, tool, out var container)) { continue; }
                     // A caregiver's scanner: a crewmate brings the cell first (HealthScanner, Recharge).
                     if (HealthScanner.WaitsForBattery(character, tool)) { break; }
-                    if (Aboard(entry, true, now)) { Consider(entry, true, entry.Priority - 1f, tool, container); }
+                    if (CarriesFill(character, entry, container) || Aboard(entry, true, now, character)) { Consider(entry, true, entry.Priority - 1f, tool, container); }
                     break;
                 }
             }
 
-            // Swapping for a better tool or wearable ranks just below restocking/refilling the same entry.
-            GearEntry upgradeEntry = null;
-            UpgradeState upgradeState = null;
-            foreach (var entry in profile.Carry.Cast<GearEntry>().Concat(profile.Wear))
-            {
-                float priority = entry.Priority - 2f;
-                if (!(entry.Upgrade || Toolkit.IsFor(entry)) || priority <= bestPriority || !WorldState.Holds(entry.When)) { continue; }
-                if (!state.Upgrades.TryGetValue(entry, out var us))
-                {
-                    us = new UpgradeState();
-                    state.Upgrades[entry] = us;
-                }
-                if (us.Objective != null || now < us.NextTry) { continue; }
-                // Through every item aboard: repair tools (every bot that carries some) less often.
-                us.NextTry = now + (entry.Upgrade ? UpgradeScanInterval : UpgradeScanInterval * 3.0);
-                var candidate = FindUpgrade(character, entry, us.Ignored, now);
-                if (candidate == null) { continue; }
-                us.Target = candidate;
-                upgradeEntry = entry;
-                upgradeState = us;
-                bestPriority = priority;
-            }
-            if (upgradeEntry != null)
-            {
-                var target = upgradeState.Target;
-                upgradeState.Source = target.ParentInventory;
-                upgradeState.Objective = new AIObjectiveGetItem(character, target, manager, equip: false)
-                {
-                    AllowStealing = false,
-                    SpeakIfFails = false,
-                    AllowToFindDivingGear = false
-                };
-                bool wearing = upgradeEntry is WearEntry;
-                Executor.Trips.Add(manager, upgradeState.Objective, new TripInfo(wearing ? GearKind.Wear : GearKind.Carry, $"{(wearing ? "換穿" : "換用")}{target.Name}", bestPriority, upgradeEntry.When));
-                return;
-            }
+            if (TryUpgrade(manager, character, profile, state, bestPriority, now)) { return; }
             Perf.End(PPick, pickStarted);
             // A restock waiting for room: put a stray item away first (ranked like the restock, capped).
             if (blocked != null && blockedPriority > bestPriority)
@@ -255,61 +216,7 @@ namespace CrewWorkPriorities
             if (Timed(PBack, () => Ownership.TryCarryBack(manager, character, above, now))) { return; }
             if (best == null) { return; }
 
-            AIObjective objective;
-            TripInfo info;
-            if (bestFill)
-            {
-                var fillEntry = best;
-                objective = new AIObjectiveContainItem(character, CompatibleFills(fillEntry, fillContainer).ToImmutableHashSet(), fillContainer, manager)
-                {
-                    ItemCount = 1,
-                    ConditionLevel = Math.Max(fillEntry.FillMin + 1f, 50f),
-                    GetItemFetchPriority = i => Storage.IsSled(i.Container) ? 0f : 1f, // 2.26.2: never a sled's drive cell
-                    RemoveExistingWhenNecessary = true,
-                    RemoveExistingPredicate = i => fillEntry.IsFill(i) && i.ConditionPercentage <= fillEntry.FillMin,
-                    AllowToFindDivingGear = false
-                };
-                info = new TripInfo(GearKind.Fill, $"{fillTool.Name}←{string.Join("/", fillEntry.Fill)}", bestPriority, fillEntry.When);
-            }
-            else if (best is WearEntry wear)
-            {
-                objective = new AIObjectiveGetItem(character, wear.Items, manager, equip: true, checkInventory: true)
-                {
-                    ItemCount = 1,
-                    AllowStealing = false,
-                    SpeakIfFails = false,
-                    AllowToFindDivingGear = false,
-                    Wear = true,
-                    EquipSlotType = wear.Slot,
-                    ItemFilter = item => wear.FitsSlot(item) && IsRestockSource(item, character),
-                    GetItemPriority = item => ScoreItem(wear, item)
-                };
-                info = new TripInfo(GearKind.Wear, wear.Key, bestPriority, wear.When);
-            }
-            else
-            {
-                var carry = best;
-                objective = new AIObjectiveGetItem(character, carry.SearchIds, manager, equip: false, checkInventory: false)
-                {
-                    ItemCount = 1,
-                    AllowStealing = false,
-                    SpeakIfFails = false,
-                    // Normally an item in a flooded room just waits; medicine (and anything during a flood) is worth suiting up for.
-                    AllowToFindDivingGear = DamageControl.Flooding || IsMedical(carry),
-                    ItemFilter = item => IsRestockSource(item, character),
-                    GetItemPriority = item => ScoreItem(carry, item, character)
-                };
-                info = new TripInfo(GearKind.Carry, carry.Key, carry.Priority, carry.When) { Medical = IsMedical(carry) };
-            }
-
-            if (!state.Gear.TryGetValue((best, bestFill), out var chosen))
-            {
-                chosen = new GearState();
-                state.Gear[(best, bestFill)] = chosen;
-            }
-            chosen.Objective = objective;
-            chosen.MeasureAtStart = Measure(character, best, bestFill);
-            Executor.Trips.Add(manager, objective, info);
+            Fetch(manager, character, state, best, bestFill, bestPriority, fillTool, fillContainer, now);
         }
 
         // Where the restock pass spends its time (cwp_perf; parts of 工作排程與補貨).
@@ -336,12 +243,15 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Loose items or items in containers on our own non-outpost sub; never from someone else's hands, and never a
         /// banned item (medical.xml &lt;Ban&gt;, 2.20.5): every fetch for gear, ammunition, medicine or an ingredient asks here.
-        /// The normal need, the sub's own only (a flagged need asks the overload in Loadout.Sources.cs).
+        /// The normal need: the sub's own, and (2.26.2) for a bot standing in our station what that gives (vanilla's search looks on
+        /// the bot's side of the dock only; one given item may lie across it: <see cref="MayFetch"/>). A flagged need asks the
+        /// overload in Loadout.Sources.cs.
         /// </summary>
-        internal static bool IsRestockSource(Item item, Character character) => !ItemBans.Banned(item.Prefab) && OursToTake(item, character);
+        internal static bool IsRestockSource(Item item, Character character) =>
+            !ItemBans.Banned(item.Prefab) && (OursToTake(item, character) || (HomeScope.InStation(character) && StationGives(item)));
 
         /// <summary>
-        /// <see cref="IsRestockSource(Item, Character)"/>, or with <paramref name="evenBanned"/> whatever the ban list says: the
+        /// An ingredient: the sub's own only, never the station's; with <paramref name="evenBanned"/> whatever the ban list says: the
         /// medic may still take a banned item to the deconstructor (Fabrication's salvage).
         /// </summary>
         internal static bool IsRestockSource(Item item, Character character, bool evenBanned) =>

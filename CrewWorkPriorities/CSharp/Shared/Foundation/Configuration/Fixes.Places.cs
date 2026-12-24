@@ -35,5 +35,10 @@ namespace CrewWorkPriorities
         /// there does, up to two idle bots go back aboard. Off: they stay ashore until the departure recall.
         /// </summary>
         public static readonly Switch OutpostHands = Add("HomeFixes", "outposthands", true, "船上有事就從據點派人回去");
+        /// <summary>
+        /// stationgear (2.26.2, Feature): docked at our own station in calm, the crew changes into better things lying there and fills its
+        /// everyday kit there (HomeScope.Supply.cs says when, Loadout.StationGives what). Off: the station's things stay the station's.
+        /// </summary>
+        public static readonly Switch StationGear = Add("HomeFixes", "stationgear", true, "在自家哨站換好裝備、補日常用品");
     }
 }

@@ -50,6 +50,8 @@ namespace CrewWorkPriorities
             public bool StationLife;
             public bool CrewInStation;
             public bool Recall;
+            public bool Supplying;
+            public readonly HashSet<Character> supplied = new HashSet<Character>();
         }
     }
 }

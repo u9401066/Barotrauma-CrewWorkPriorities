@@ -92,9 +92,11 @@
   <cwplog.116a8289>排定</cwplog.116a8289>
   <cwplog.3061ecd8>送回櫃子</cwplog.3061ecd8>
   <cwplog.321d223c>結束（陣亡／回合結束）</cwplog.321d223c>
+  <cwplog.49b600d3>外衣</cwplog.49b600d3>
   <cwplog.61f4c17a>去拿</cwplog.61f4c17a>
   <cwplog.6c5e6249>移位</cwplog.6c5e6249>
   <cwplog.8a0d8d73>該換回</cwplog.8a0d8d73>
+  <cwplog.a99d799e>內衣</cwplog.a99d799e>
   <cwplog.cc8483b4>換回中</cwplog.cc8483b4>
   <cwplog.d06ed654>交給平時換裝</cwplog.d06ed654>
   <cwplog.f3791e4f>穿著</cwplog.f3791e4f>
@@ -271,11 +273,21 @@
   <cwplog.32e3cb98>[0] 留船值班（[1]）</cwplog.32e3cb98>
   <!-- Logistics/Outfit/AIObjectiveChangeClothes.cs -->
   <cwplog.5ec792ca>已經不在了</cwplog.5ec792ca>
+  <cwplog.6b9b485f>沒碰到 [0]</cwplog.6b9b485f>
   <cwplog.ad051b67>櫃子不在了</cwplog.ad051b67>
   <cwplog.f94f45d2>身上已經沒穿</cwplog.f94f45d2>
   <!-- Logistics/Outfit/Outfit.Durability.cs -->
   <cwplog.6687f600>[0] 耐久 [1]%（≤ [2]% 才不挑；不會自動修，要手動修）</cwplog.6687f600>
+  <!-- Logistics/Outfit/Outfit.Exchange.cs -->
+  <cwplog.06652667>[0] 正在換裝</cwplog.06652667>
+  <cwplog.145036be>換到一半放不回去，都還原了</cwplog.145036be>
+  <cwplog.1baf0e56>身上穿的已經不一樣了</cwplog.1baf0e56>
+  <cwplog.3ae3e89f>[0] 不能換</cwplog.3ae3e89f>
+  <cwplog.55abbe6d>[0] 到碼頭另一邊去了</cwplog.55abbe6d>
+  <cwplog.d561b04a>有人穿著潛水衣</cwplog.d561b04a>
+  <cwplog.ff461f20>兩邊口袋裡的東西放不下</cwplog.ff461f20>
   <!-- Logistics/Outfit/Outfit.Log.cs -->
+  <cwplog.b919dade>[0] 的 [1] ↔ [2] 的 [3]（[4]；[5] 評分 [6]→[7]，[8] 評分 [9]→[10]）</cwplog.b919dade>
   <cwplog.cc2ecfcf>[0] 沒換成 [1]（[2]）→ 10 分鐘內不再試這件</cwplog.cc2ecfcf>
   <!-- Logistics/Outfit/Outfit.Swap.cs -->
   <cwplog.195799cd>別處</cwplog.195799cd>
@@ -285,6 +297,7 @@
   <cwplog.7f1676aa>櫃子放不下</cwplog.7f1676aa>
   <cwplog.c7ffec2b>格子是空的</cwplog.c7ffec2b>
   <!-- Logistics/Outfit/Outfit.cs -->
+  <cwplog.71332775>包包</cwplog.71332775>
   <cwplog.e2f34b94>自動換裝</cwplog.e2f34b94>
   <!-- Logistics/Ownership/Ownership.Board.cs -->
   <cwplog.f745367e>帶回原處沒完成：[0] / [1]（[2]；[3]）→ [4] 分鐘後再試</cwplog.f745367e>

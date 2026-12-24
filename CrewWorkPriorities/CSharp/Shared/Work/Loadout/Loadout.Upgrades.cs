@@ -24,6 +24,59 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// Swapping for a better tool or wearable, ranked just below restocking or refilling the same entry: the trip, if something
+        /// better lies aboard (or in our station) for an entry above <paramref name="above"/>. True if it started.
+        /// </summary>
+        private static bool TryUpgrade(AIObjectiveManager manager, Character character, Profile profile, TaskSpawner.BotState state, float above, double now)
+        {
+            GearEntry upgradeEntry = null;
+            UpgradeState upgradeState = null;
+            foreach (var entry in profile.Carry.Cast<GearEntry>().Concat(profile.Wear))
+            {
+                float priority = entry.Priority - 2f;
+                if (!(entry.Upgrade || Toolkit.IsFor(entry)) || priority <= above || !WorldState.Holds(entry.When)) { continue; }
+                if (!state.Upgrades.TryGetValue(entry, out var us))
+                {
+                    us = new UpgradeState();
+                    state.Upgrades[entry] = us;
+                }
+                if (us.Objective != null || now < us.NextTry) { continue; }
+                // Through every item aboard: repair tools (every bot that carries some) less often.
+                us.NextTry = now + (entry.Upgrade ? UpgradeScanInterval : UpgradeScanInterval * 3.0);
+                var candidate = FindUpgrade(character, entry, us.Ignored, now);
+                if (candidate == null) { continue; }
+                us.Target = candidate;
+                upgradeEntry = entry;
+                upgradeState = us;
+                above = priority;
+            }
+            if (upgradeEntry == null) { return false; }
+            var target = upgradeState.Target;
+            upgradeState.Source = target.ParentInventory;
+            upgradeState.Objective = new AIObjectiveGetItem(character, target, manager, equip: false)
+            {
+                AllowStealing = false,
+                SpeakIfFails = false,
+                AllowToFindDivingGear = false
+            };
+            bool wearing = upgradeEntry is WearEntry, station = HomeScope.LyingPlace(target) == HomePlace.Station;
+            Executor.Trips.Add(manager, upgradeState.Objective, new TripInfo(wearing ? GearKind.Wear : GearKind.Carry, $"{(wearing ? "換穿" : "換用")}{target.Name}", above,
+                station && upgradeEntry.When == Cond.None ? Cond.Peace : upgradeEntry.When) { FromStation = station });
+            return true;
+        }
+
+        /// <summary>
+        /// Puts an item back where the better one was taken from (or that one itself); in our station it belongs there from then on
+        /// (2.26.2). False: that place is gone or full.
+        /// </summary>
+        private static bool PutBack(UpgradeState us, Item item, Character character)
+        {
+            if (us.Source?.Owner == null || us.Source.Owner.Removed || !us.Source.TryPutItem(item, character)) { return false; }
+            if (HomeScope.LyingPlace(item) == HomePlace.Station) { HomeScope.StaysHere(item); }
+            return true;
+        }
+
+        /// <summary>
         /// A strictly better-scoring item aboard than the worst one the bot needs to keep, or than the one it wears
         /// (a missing or different wearable is the normal fetch's job).
         /// </summary>
@@ -51,7 +104,7 @@ namespace CrewWorkPriorities
                 .Where(i => entry.Matches(i) && i.Condition > 0 && (wear == null || wear.FitsSlot(i)) && !(ignored.TryGetValue(i, out double until) && now < until))
                 // A precious tool only when listed by its identifier (a tag match would bypass Precious.CheckItem).
                 .Where(i => !Precious.IsPrecious(i) || entry.Items.Contains(i.Prefab.Identifier))
-                .Where(i => i.GetRootInventoryOwner() != character && !BulkHaul.Claims(i) && IsRestockSource(i, character))
+                .Where(i => i.GetRootInventoryOwner() != character && !BulkHaul.Claims(i) && MayFetch(i, character, exchange: true) && !Outfit.IsReserved(i, character) && !Armory.IsLocked(i, character))
                 .Select(i => (item: i, score: ScoreItem(entry, i, character)))
                 .Where(p => p.score > baseline + 0.01f)
                 .OrderByDescending(p => p.score)
@@ -77,10 +130,7 @@ namespace CrewWorkPriorities
             if (carried.Count > count)
             {
                 var old = carried.Where(i => i != us.Target).OrderBy(i => ScoreItem(entry, i, character)).First();
-                if (us.Source?.Owner != null && !us.Source.Owner.Removed && us.Source.TryPutItem(old, character))
-                {
-                    message += $"，{old.Name} 放回原處";
-                }
+                if (PutBack(us, old, character)) { message += $"，{old.Name} 放回原處"; }
             }
             Log.Line(message, Color.LightGreen);
         }
@@ -94,7 +144,7 @@ namespace CrewWorkPriorities
             if (old != null && (DivingGear.IsDivingGear(old) || old.OwnInventory != null))
             {
                 us.Ignored[us.Target] = now + UpgradeIgnoreTime;
-                bool back = us.Source?.Owner != null && !us.Source.Owner.Removed && us.Source.TryPutItem(us.Target, character);
+                bool back = PutBack(us, us.Target, character);
                 Log.Line($"[CWP] {character.Name} 沒換 {us.Target.Name}（身上穿著 {old.Name}）{(back ? "，放回原處" : "")}", Color.Orange);
                 return;
             }
@@ -104,13 +154,13 @@ namespace CrewWorkPriorities
             {
                 // Don't keep fetching the same one; put it back if possible.
                 us.Ignored[us.Target] = now + UpgradeIgnoreTime;
-                bool returned = us.Source?.Owner != null && !us.Source.Owner.Removed && us.Source.TryPutItem(us.Target, character);
+                bool returned = PutBack(us, us.Target, character);
                 Log.Line($"[CWP] {character.Name} 換不上 {us.Target.Name}（{DescribeWear(character, wear)}）{(returned ? "，放回原處" : "")}", Color.Orange);
                 return;
             }
             string message = $"[CWP] {character.Name} 換穿較好的 {us.Target.Name}";
             Speech.Say(character, Talk.Chatter, Topic.Outfit, $"換上比較好的{us.Target.Name}。", "cwpupgrade", 120f);
-            if (old != null && old.GetRootInventoryOwner() == character && us.Source?.Owner != null && !us.Source.Owner.Removed && us.Source.TryPutItem(old, character))
+            if (old != null && old.GetRootInventoryOwner() == character && PutBack(us, old, character))
             {
                 message += $"，{old.Name} 放回原處";
             }

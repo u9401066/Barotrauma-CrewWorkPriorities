@@ -29,7 +29,9 @@ namespace CrewWorkPriorities
                 HomeScope.MayStore(Sub, Sub) && HomeScope.MayStore(Station, Station) && HomeScope.MayStore(Sub, Away) && HomeScope.MayStore(Station, Away));
 
             // Taking across places: (source, consumer, need, left at the source, its reserve, consumer has a usable one).
-            Check("跨處取用：一般需要（補貨、換裝、做藥材料、哨站反應爐燃料）哨站 → 船：不行",
+            Check("跨處取用：船員自己的裝備（2.26.2，算補貨）：哨站多出保留的可以拿，只剩保留的不行",
+                HomeScope.MayDraw(Station, Sub, DrawNeed.Restock, 2, 1, true) && !HomeScope.MayDraw(Station, Sub, DrawNeed.Restock, 1, 1, true));
+            Check("跨處取用：一般需要（做藥材料、哨站反應爐燃料）哨站 → 船：不行",
                 !HomeScope.MayDraw(Station, Sub, DrawNeed.Normal, 31, 3, false) && !HomeScope.MayDraw(Sub, Station, DrawNeed.Normal, 31, 3, false));
             Check("跨處取用：緊急需要、船上沒有、哨站 31 個 > 保留 3：可以", HomeScope.MayDraw(Station, Sub, DrawNeed.Critical, 31, 3, false));
             Check("跨處取用：緊急需要、哨站只剩保留的 3 個：不行；船上自己有能用的：也不行",

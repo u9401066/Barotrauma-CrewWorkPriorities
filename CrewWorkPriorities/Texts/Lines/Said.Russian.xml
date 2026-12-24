@@ -1581,8 +1581,13 @@
   <cwptext.e1f77bea>на доске задач нет вахты</cwptext.e1f77bea>
   <!-- Logistics/Outfit/Outfit.Fit.cs -->
   <cwptext.e3b032e0>медик</cwptext.e3b032e0>
+  <!-- Logistics/Outfit/Outfit.Gifts.cs -->
+  <cwptext.0d6073ca>[0], твою вещь ([1]) пришлось сменить: [2] лучше. Если хочешь, чтобы была прежняя, дай мне ее еще раз.</cwptext.0d6073ca>
+  <cwptext.d4b5c01b>[0], твоя вещь ([1]) нужнее не мне, теперь она у [2]. Если хочешь, чтобы была у меня, дай мне ее еще раз.</cwptext.d4b5c01b>
   <!-- Logistics/Outfit/Outfit.Log.cs -->
   <cwptext.2e2135df>Теперь на мне [0], так лучше, чем было.</cwptext.2e2135df>
+  <cwptext.55e2c22b>[0], тебе [1] нужнее. Меняемся.</cwptext.55e2c22b>
+  <cwptext.ccc17e7d>Давай, бери: [0].</cwptext.ccc17e7d>
   <!-- Logistics/Outfit/Outfit.cs -->
   <cwptext.b3454a44>переодеться: [0]</cwptext.b3454a44>
   <!-- Logistics/Ownership/Ownership.Board.cs -->
@@ -2683,11 +2688,10 @@
   <!-- Work/Loadout/Loadout.Stock.cs -->
   <cwptext.42f57b14>На борту ничего годного не нашлось: [0]. При случае пополните запас.</cwptext.42f57b14>
   <!-- Work/Loadout/Loadout.Upgrades.cs -->
-  <cwptext.52f5ace0>Надеваю то, что получше: [0].</cwptext.52f5ace0>
-  <cwptext.7a1b2d9f>Беру то, что получше: [0].</cwptext.7a1b2d9f>
-  <!-- Work/Loadout/Loadout.cs -->
   <cwptext.1d5ce7a2>надеть:</cwptext.1d5ce7a2>
   <cwptext.1fe3ec74>сменить на:</cwptext.1fe3ec74>
+  <cwptext.52f5ace0>Надеваю то, что получше: [0].</cwptext.52f5ace0>
+  <cwptext.7a1b2d9f>Беру то, что получше: [0].</cwptext.7a1b2d9f>
   <!-- Work/Scheduling/TaskSpawner.Leaks.cs -->
   <cwptext.23f6e819>не заварить или опасно</cwptext.23f6e819>
   <cwptext.502e5cab>две попытки дойти не удались, оставляем</cwptext.502e5cab>

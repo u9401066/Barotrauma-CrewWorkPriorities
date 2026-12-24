@@ -1581,8 +1581,13 @@
   <cwptext.e1f77bea>工作板沒有值班</cwptext.e1f77bea>
   <!-- Logistics/Outfit/Outfit.Fit.cs -->
   <cwptext.e3b032e0>醫官</cwptext.e3b032e0>
+  <!-- Logistics/Outfit/Outfit.Gifts.cs -->
+  <cwptext.0d6073ca>[0]，你給我的[1]我換掉了，[2]更好用。要我用原本那件就再給我一次。</cwptext.0d6073ca>
+  <cwptext.d4b5c01b>[0]，你給我的[1]，[2]比我更需要，讓給他了。要我留著就再給我一次。</cwptext.d4b5c01b>
   <!-- Logistics/Outfit/Outfit.Log.cs -->
   <cwptext.2e2135df>換上[0]了，比原本的好用。</cwptext.2e2135df>
+  <cwptext.55e2c22b>[0]，這個[1]你用比較合適，跟你換。</cwptext.55e2c22b>
+  <cwptext.ccc17e7d>好啊，那我的[0]給你。</cwptext.ccc17e7d>
   <!-- Logistics/Outfit/Outfit.cs -->
   <cwptext.b3454a44>換穿[0]</cwptext.b3454a44>
   <!-- Logistics/Ownership/Ownership.Board.cs -->
@@ -2683,11 +2688,10 @@
   <!-- Work/Loadout/Loadout.Stock.cs -->
   <cwptext.42f57b14>船上找不到能用的[0]，有機會的話補一些上船。</cwptext.42f57b14>
   <!-- Work/Loadout/Loadout.Upgrades.cs -->
-  <cwptext.52f5ace0>換上比較好的[0]。</cwptext.52f5ace0>
-  <cwptext.7a1b2d9f>換用比較好的[0]。</cwptext.7a1b2d9f>
-  <!-- Work/Loadout/Loadout.cs -->
   <cwptext.1d5ce7a2>換穿</cwptext.1d5ce7a2>
   <cwptext.1fe3ec74>換用</cwptext.1fe3ec74>
+  <cwptext.52f5ace0>換上比較好的[0]。</cwptext.52f5ace0>
+  <cwptext.7a1b2d9f>換用比較好的[0]。</cwptext.7a1b2d9f>
   <!-- Work/Scheduling/TaskSpawner.Leaks.cs -->
   <cwptext.23f6e819>焊不到或有危險</cwptext.23f6e819>
   <cwptext.502e5cab>兩次都到不了，先放著</cwptext.502e5cab>

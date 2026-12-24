@@ -40,6 +40,8 @@ namespace CrewWorkPriorities
         public readonly ItemContainer Into;
         /// <summary>Take-off mode: then put this on from the backpack (null: leave the slot empty).</summary>
         public readonly Item ThenWear;
+        /// <summary>2.26.2: the crewmate who wears <see cref="Target"/>: the two swap what they wear in the slot (null: it lies somewhere).</summary>
+        public Character With;
         /// <summary>What the trip is for (Outfit's swap by default).</summary>
         public ClothesPurpose Purpose = ClothesPurpose.Peace;
         /// <summary>A reason to stop now (null: go on), asked every frame.</summary>
@@ -51,6 +53,8 @@ namespace CrewWorkPriorities
         /// <summary>Why it failed, in words (null: it didn't).</summary>
         public string Failure;
         private AIObjectiveGoTo goTo;
+        private AIObjectiveEscortReach reach;
+        private Item own;
         private int approaches;
 
         /// <summary>Put <paramref name="target"/> on in <paramref name="slot"/>.</summary>
@@ -102,6 +106,11 @@ namespace CrewWorkPriorities
                 ActTakeOff();
                 return;
             }
+            if (With != null)
+            {
+                ActExchange();
+                return;
+            }
             // 2.21.3 (review): the combat loadout never swaps diving gear off (a suit put on during the walk, V16): it stops.
             if (Purpose != ClothesPurpose.Peace && DivingGear.IsDivingGear(character.Inventory?.GetItemInLimbSlot(Slot)))
             {
@@ -117,9 +126,10 @@ namespace CrewWorkPriorities
                 return;
             }
             // Changing back puts on what the bot wore, worn out or not; a swap goes for usable items only.
-            if (Target.Removed || (Purpose != ClothesPurpose.Restore && (Target.Condition <= 0f || !Loadout.IsRestockSource(Target, character))))
+            if (Target.Removed || (Purpose != ClothesPurpose.Restore && (Target.Condition <= 0f || !(Loadout.IsRestockSource(Target, character) || Loadout.StationGives(Target)))))
             {
-                Failure = "已經不在了";
+                // The station stopped giving (its alarm, the recall): no fault of the thing's, so it isn't set aside.
+                Failure = !Target.Removed && HomeScope.LyingPlace(Target) == HomePlace.Station && !HomeScope.Supplying ? null : "已經不在了";
                 Abandon = true;
                 return;
             }
@@ -165,6 +175,37 @@ namespace CrewWorkPriorities
             Walk(Into.Item);
         }
 
+        /// <summary>
+        /// 2.26.2: to the crewmate, then the swap; neither while one of them looks after somebody or drags him. Given up after 45 s, with
+        /// nothing changed.
+        /// </summary>
+        private void ActExchange()
+        {
+            own ??= character.Inventory?.GetItemInLimbSlot(Slot);
+            if (Outfit.WhyNoExchange(character, With, Slot, own, Target, packs: false) is string why)
+            {
+                Failure = why;
+                Abandon = true;
+                return;
+            }
+            TryAddSubObjective(ref reach,
+                () => new AIObjectiveEscortReach(character, objectiveManager, With,
+                    () => character.SelectedCharacter == null && With.SelectedCharacter == null && character.CanSeeTarget(With) &&
+                        Microsoft.Xna.Framework.Vector2.DistanceSquared(character.WorldPosition, With.WorldPosition) < AIObjectiveHandOver.HandRange * AIObjectiveHandOver.HandRange,
+                    () => (Failure = Outfit.Exchange(character, With, Slot, Target, out Old)) == null,
+                    45f, AIObjectiveHandOver.HandRange * 0.6f),
+                onCompleted: () =>
+                {
+                    IsCompleted = true;
+                    Done?.Invoke(this);
+                },
+                onAbandon: () =>
+                {
+                    Failure ??= $"沒碰到 {With.Name}";
+                    Abandon = true;
+                });
+        }
+
         /// <summary>Walks to the item or cabinet (a few approaches at most).</summary>
         private void Walk(Item reach)
         {
@@ -195,6 +236,7 @@ namespace CrewWorkPriorities
         {
             base.Reset();
             goTo = null;
+            reach = null;
         }
     }
 }

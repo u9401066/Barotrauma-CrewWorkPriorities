@@ -21,7 +21,10 @@ namespace CrewWorkPriorities
         internal static string PutOn(Character character, Item target, InvSlotType slot, out Item old)
         {
             var before = Snapshot(character, target, character.Inventory?.GetItemInLimbSlot(slot));
+            var known = CarryLedger.Remember(character);
             string failure = PutOnNow(character, target, slot, out old);
+            // 2.26.2: back on after a try at the cabinet: still the player's gift it was.
+            if (failure != null) { known(); }
             Conserve(character, before);
             return failure;
         }

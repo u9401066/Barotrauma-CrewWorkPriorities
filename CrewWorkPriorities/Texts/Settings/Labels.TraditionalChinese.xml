@@ -1346,4 +1346,6 @@
   <cwp.setting.boardfixes.idlewalk.desc>閒著的 bot 連走三分鐘以內的雜事也接；更近的人、更要緊的事還是先。關：走過去的代價比那件事的價值高就放著（最小的雜事約 30 秒）。</cwp.setting.boardfixes.idlewalk.desc>
   <cwp.setting.homefixes.outposthands>船上有事就從據點派人回去</cwp.setting.homefixes.outposthands>
   <cwp.setting.homefixes.outposthands.desc>停在別人的據點、船員都在岸上、船上卻有事沒人做時，最多兩個閒著的 bot 回船。關：等出港召回才回來。</cwp.setting.homefixes.outposthands.desc>
+  <cwp.setting.homefixes.stationgear>在自家哨站換好裝備、補日常用品</cwp.setting.homefixes.stationgear>
+  <cwp.setting.homefixes.stationgear.desc>停靠在自家哨站、平時，船員會換上那裡更好的衣服、護甲、包包和工具，日常用品也在那裡補，舊的留在哨站。不拿居民的、你指定用途的櫃子裡的、你剛放下的，哨站的保留量也會留著。關：哨站的東西不拿。</cwp.setting.homefixes.stationgear.desc>
 </infotexts>

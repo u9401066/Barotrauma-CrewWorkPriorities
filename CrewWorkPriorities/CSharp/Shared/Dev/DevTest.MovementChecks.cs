@@ -35,6 +35,10 @@ namespace CrewWorkPriorities
             var sub = HomePlace.Sub;
             var station = HomePlace.Station;
             var away = HomePlace.Away;
+            // 2.26.2: two bags swapped, the medic's into six ordinary slots and nine for medicine (the scanner is no medicine).
+            Check("交換包包：每一疊都有位置才換；挪一挪放得下的算放得下，多一件就不換",
+                PackPlan.Fit(8, 15, (s, p) => p < 6 || s > 0) != null && PackPlan.Fit(2, 2, (s, p) => s == 0 || p == 0) is { } plan && plan[0] == 1 && plan[1] == 0 &&
+                PackPlan.Fit(3, 2, (s, p) => true) == null && PackPlan.Fit(0, 0, (s, p) => false) != null);
             Check("潛水衣：船上的（船員的）在家哪裡都能穿", HomeScope.MayWear(sub, sub) && HomeScope.MayWear(sub, station));
             Check("潛水衣：哨站的只給在站裡的人穿；在船上的不去拿", HomeScope.MayWear(station, station) && !HomeScope.MayWear(station, sub));
             Check("潛水衣：外面撿回來的照舊誰都能穿", HomeScope.MayWear(away, sub) && HomeScope.MayWear(away, station));

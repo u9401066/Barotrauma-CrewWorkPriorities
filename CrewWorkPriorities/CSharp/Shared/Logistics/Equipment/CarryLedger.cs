@@ -2,6 +2,7 @@ using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -137,7 +138,7 @@ namespace CrewWorkPriorities
                 if (user != null && user.IsPlayer)
                 {
                     // A player put it on the bot, into a bag too (vanilla's drag into a bag isn't the inventory's TryPutItem).
-                    Tidy.Give(item, taker);
+                    Tidy.Give(item, taker, order: before != taker && Outfit.GaveUp(item, taker));
                 }
                 else if (before != taker)
                 {
@@ -173,6 +174,25 @@ namespace CrewWorkPriorities
                 recorded++;
             }
             catch (Exception e) { ModLog.Error("CarryLedger.Put", e); }
+        }
+
+        /// <summary>
+        /// 2.26.2: what is known now of everything on the bot (who took it, who wants it kept, a player's gift), written again for what is on
+        /// it when the answer is called: in a swap of two bags the contents leave both bots' hands for a moment.
+        /// </summary>
+        internal static Action Remember(Character bot)
+        {
+            var known = bot.Inventory.FindAllItems(i => true, recursive: true)
+                .Select(i => (Item: i, Entry: EntryOf(i, bot), Gift: Tidy.IsGiven(i, bot), Order: Tidy.IsOrdered(i, bot))).ToList();
+            return () =>
+            {
+                foreach (var k in known)
+                {
+                    if (k.Item.Removed || k.Item.GetRootInventoryOwner() != bot) { continue; }
+                    if (k.Gift) { Tidy.Give(k.Item, bot, k.Order); }
+                    if (k.Entry != null) { entries[k.Item] = k.Entry; }
+                }
+            };
         }
 
         /// <summary>A hand-over between bots is kept this long (the supply hand-over's hold).</summary>
