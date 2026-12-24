@@ -49,7 +49,8 @@ namespace CrewWorkPriorities
             if (category.HasFlag(MapEntityCategory.Fuel) || category.HasFlag(MapEntityCategory.Electrical)) { return Zone.Engineering; }
             bool ammo = facts != null && facts.AmmoFor.Any(p => Weapons.Get(p)?.IsWeapon == true);
             if (ammo || category.HasFlag(MapEntityCategory.Weapon)) { return Zone.Armory; }
-            return Zone.None;
+            // 2.26.2: a mod's surgical kit went from the medbay to the armory with "other" things.
+            return NtBridge.IsToolBag(prefab) ? Zone.Medical : Zone.None;
         }
 
         private static readonly Identifier DespawnContainer = "despawncontainer".ToIdentifier();
