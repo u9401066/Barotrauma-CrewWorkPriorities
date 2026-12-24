@@ -7,6 +7,17 @@ using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
+    /// <summary>2.27.0: what a player said about a thing by where he put it (<see cref="TakeGate.MarkOf"/>).</summary>
+    internal enum PlayerMark
+    {
+        /// <summary>Nothing: ordinary stock, also what he once put into an ordinary cabinet.</summary>
+        None,
+        /// <summary>He put it there since the sub docked (at sea: this round): no stock work takes it before she casts off; a rescue may.</summary>
+        JustPut,
+        /// <summary>In a cabinet nobody touches ("!cabinet keep"): only his own request for that thing opens it.</summary>
+        Kept,
+    }
+
     /// <summary>
     /// 不拿玩家的東西 (SPEC §5.6): the one game-side gate every home taker asks before a bot takes an item. It gathers the
     /// facts (TakeFacts) from the game and the delegates below and asks PlayerFirstRule; a refusal is one journal line per
@@ -39,6 +50,23 @@ namespace CrewWorkPriorities
         /// <summary>2.23.0: the item is a piece or the crate of a haul under way (wired: BulkHaul.Claims; 2.26.2: or of a load somebody fetches for the other side, Harbor.Carries).</summary>
         public static Func<Item, bool> Hauled = item => false;
 
+        /// <summary>2.27.0: game seconds since when what a player puts down counts as just put: the stay's start, at sea ever (wired: Harbor.StaySince).</summary>
+        public static Func<double> StaySince = () => double.NegativeInfinity;
+
+        /// <summary>On a cabinet nobody but the players touches (set by Storage's cabinet command, saved with the sub).</summary>
+        public static readonly Identifier KeepTag = "cwpkeep".ToIdentifier();
+
+        /// <summary>It lies in such a cabinet, or in something in it.</summary>
+        public static bool IsKept(Item item)
+        {
+            for (var box = item?.Container; box != null; box = box.Container) { if (box.HasTag(KeepTag)) { return true; } }
+            return false;
+        }
+
+        /// <summary>What a player said about the thing.</summary>
+        public static PlayerMark MarkOf(Item item) =>
+            IsKept(item) ? PlayerMark.Kept : PlayerMovedWithin(item, GameClock.Now - StaySince()) ? PlayerMark.JustPut : PlayerMark.None;
+
         /// <summary>A refusal's journal line (set by PlayerRequests' module: "[CWP 玩家要求] …"; Crew can't write the board's journal).</summary>
         public static Action<string> Journaled = text => { };
 
@@ -66,11 +94,13 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Whether a bot may take the item now, and why not. <paramref name="forPlayer"/>: the player the item is being
         /// brought to (their own request lifts the time hold only). <paramref name="forDeconBin"/>: the bin's own job. 2.23.0: what
-        /// a haul by crate counts on is refused as well, except to a player's request (the player comes first).
+        /// a haul by crate counts on is refused as well, except to a player's request (the player comes first). 2.27.0: what lies in a
+        /// cabinet nobody touches before all others, a rescue included.
         /// </summary>
         public static PlayerFirstVerdict Judge(Item item, Character forPlayer = null, bool forDeconBin = false)
         {
             if (item == null || item.Removed || !On) { return PlayerFirstVerdict.Free; }
+            if (forPlayer == null && IsKept(item)) { return PlayerFirstVerdict.Kept; }
             var facts = Facts(item, AtHome);
             var verdict = PlayerFirstRule.Judge(in facts, Fixes.PlayerHold.Value, ForThatPlayer(item, in facts, forPlayer), forDeconBin);
             return verdict == PlayerFirstVerdict.Free && forPlayer == null && !forDeconBin && Hauled(item) ? PlayerFirstVerdict.Hauled : verdict;

@@ -51,9 +51,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// "哨站：多的東西不碰玩家的": on real items, nothing in a player's hands or pockets, nothing in a player-designated
-        /// home (cwp_storage home), nothing a player put down and nothing the armory issued may cross the dock (air and energy aside); every item an open
-        /// Surplus carry holds is none of these either.
+        /// "哨站：多的東西不碰玩家的": on real items, nothing in a player's hands or pockets, nothing in a cabinet nobody touches,
+        /// nothing a player put down this stay and nothing the armory issued may cross the dock.
         /// </summary>
         private static void HarborSurplus()
         {
@@ -66,17 +65,8 @@ namespace CrewWorkPriorities
             {
                 foreach (var item in cabinet.OwnInventory.AllItems)
                 {
-                    if ((Storage.PlayerHome(cabinet) || Storage.PlayerPlaced(item) || Armory.IsIssued(item)) && Harbor.MayCross(item)) { bad.Add($"{cabinet.Name} 裡的 {item.Name}"); }
+                    if ((TakeGate.MarkOf(item) != PlayerMark.None || Armory.IsIssued(item)) && Harbor.MayCross(item)) { bad.Add($"{cabinet.Name} 裡的 {item.Name}"); }
                 }
-            }
-            foreach (var (_, item, bot) in Harbor.Carried.Where(c => c.Task == HomeTask.Surplus && !c.Item.Removed))
-            {
-                // 2.22.6.1 (R1, outpost-8): only a human player holding it counts as "a player's" (another bot carrying it, or
-                // a carry not granted yet, is not), and the line names who holds it and which test hit.
-                var holder = item.GetRootInventoryOwner() as Character;
-                string hit = holder != null && holder != bot && PlayerWatch.IsHuman(holder) ? "在玩家身上"
-                    : Storage.PlayerPlaced(item) ? "玩家放的" : Storage.PlayerHome(item.Container) ? "在玩家指定的主櫃" : Armory.IsIssued(item) ? "軍械庫配給的" : null;
-                if (hit != null) { bad.Add($"搬去哨站的 {item.Name}（{hit}{(holder != null ? $"，拿著的是 {holder.Name}" : "")}）"); }
             }
             Check("哨站：多的東西不碰玩家的", bad.Count == 0, Few(bad));
         }
@@ -115,23 +105,23 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// "哨站：備品": each spare line's target covers at least one per machine. 2.22.9: stationstock and loop are retired (always on).
+        /// "哨站：備品": each spare line's target covers at least one per machine, and no shortage was called "coming" with nothing on offer. 2.22.9: stationstock and loop are retired (always on).
         /// </summary>
         private static void HarborStock()
         {
             var low = Harbor.SpareLines.Where(l => l.Machines > 0 && l.Target < l.Machines).Select(l => $"{l.Name} 目標 {l.Target}、{l.Machines} 台").ToList();
             Check("哨站：備品至少每台一個", low.Count == 0, Few(low));
+            Check("哨站：兩邊缺的都有說法", Harbor.UnsaidRows.Count == 0, Few(Harbor.UnsaidRows.ToList()));
         }
 
         /// <summary>
-        /// 2.22.6.1 (H4) "哨站搬運：換手後新的人的工作還在": with &lt;HomeFixes handover&gt; on, every station carry lease whose
+        /// 2.22.6.1 (H4) "哨站搬運：換手後新的人的工作還在": every station carry lease whose
         /// objective runs (bound, not done or given up) has it alive in its holder's list, and the station's carry under that
         /// key names the same bot (2.22.6: the old holder's end took the new one's objective off and dropped the carry). No
         /// carry under way: nothing to check.
         /// </summary>
         private static void HarborHandover()
         {
-            if (!Fixes.HarborHandover.On) { return; }
             var bad = new List<string>();
             int running = 0;
             foreach (var l in Leases.Table)

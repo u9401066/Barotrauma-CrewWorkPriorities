@@ -24,8 +24,6 @@ namespace CrewWorkPriorities
             public bool On;
             /// <summary>Game seconds at the docking.</summary>
             public double Since;
-            /// <summary>The station swaps counted before this stay ([0] fuel, [1] oxygen).</summary>
-            public readonly int[] SwapMark = new int[2];
             /// <summary>Overhauls finished before this stay.</summary>
             public int OverhaulMark;
             /// <summary>Home jobs done before this stay: the stock targets' (moves, draws, crafts) and the players' requests' loads.</summary>
@@ -36,6 +34,11 @@ namespace CrewWorkPriorities
             public int Tidied;
             /// <summary>The docked line was printed; the radio sentence was said; 2.26.2: the balance's table was made once (what is short is known).</summary>
             public bool Printed, Said, Counted;
+            /// <summary>2.27.0: a load takes something over that a player once put into its cabinet.</summary>
+            public bool TookPlaced;
+            /// <summary>What both sides lack, as it was told (row and state), and rows whose shortage had no answer.</summary>
+            public readonly HashSet<(string, RowState)> Told = new HashSet<(string, RowState)>();
+            public readonly HashSet<string> Unsaid = new HashSet<string>();
         }
 
         /// <summary>The stay now (On false: not docked at home).</summary>
@@ -57,8 +60,6 @@ namespace CrewWorkPriorities
                     On = true, Since = now, OverhaulMark = Upkeep.Overhauled,
                     StockMark = HomeJobs.DoneBy(Audit.Mechanism.Stock), RequestMark = HomeJobs.DoneBy(Audit.Mechanism.Request),
                 };
-                stay.SwapMark[0] = Refuel.StationSwaps(false);
-                stay.SwapMark[1] = Refuel.StationSwaps(true);
                 NewTable(now);
             }
             else if (!joined && stay.On)
@@ -113,7 +114,8 @@ namespace CrewWorkPriorities
         private static string SummaryLine(bool full)
         {
             if (!stay.On || HomeScope.Station == null) { return ""; }
-            string missing = Missing();
+            // At the docking the household's rows (要你決定) name the station's own spares.
+            string missing = Missing(spares: full || !Household.Shown);
             string decide = Decide(full);
             string buy = BuyWords();
             var parts = new List<string> { $"[CWP 母港] 停靠 {Math.Max(0, (GameClock.Now - stay.Since) / 60):0} 分" };
@@ -156,21 +158,35 @@ namespace CrewWorkPriorities
         private static string MostOf(Dictionary<string, int> what) =>
             string.Join(" ", what.OrderByDescending(p => p.Value).Take(NamedAtMost).Select(p => $"{p.Key} {p.Value}")) + (what.Count > NamedAtMost ? $" 等 {what.Count} 種" : "");
 
-        /// <summary>What home can't fill: the stuck stock gaps (both sides) and the station spares the sub can't give.</summary>
-        private static string Missing()
+        /// <summary>What home can't fill: the stuck stock gaps (both sides) and, with <paramref name="spares"/>, the station's own that the sub can't give.</summary>
+        private static string Missing(bool spares = true)
         {
             var words = new List<string>();
             StuckGaps(words);
-            foreach (var line in SpareLines.Where(l => l.Stuck.Length > 0)) { words.Add($"哨站{line.Name} {line.Have}/{line.Target}（{line.Stuck}）"); }
+            foreach (var line in SpareLines.Where(l => spares && l.Stuck.Length > 0)) { words.Add($"哨站{line.Name} {line.Have}/{line.Target}（{line.Stuck}）"); }
             return string.Join("、", words.Distinct().Take(6));
         }
 
+        /// <summary>
+        /// The station's stock gaps without those of its machines' air and fuel, while the balance has a line for these
+        /// (<see cref="SpareLines"/>): the reports named the same shortage twice.
+        /// </summary>
+        internal static void StationGaps(List<StockGap> into)
+        {
+            StockTargets.Gaps(HomeSide.Station, into);
+            foreach (var line in SpareLines)
+            {
+                var kind = line.Oxygen ? StockKind.O2Tanks : StockKind.ReactorFuel;
+                into.RemoveAll(g => g.Target.Side == HomeSide.Station && g.Target.Kind == kind && g.Target.Variant.Length == 0);
+            }
+        }
+
         /// <summary>The stock targets home can't fill, both sides ("潛水衣 6/9", or with what is lacking).</summary>
-        internal static void StuckGaps(List<string> words)
+        private static void StuckGaps(List<string> words)
         {
             summaryGaps.Clear();
             StockTargets.Gaps(HomeSide.Sub, summaryGaps);
-            StockTargets.Gaps(HomeSide.Station, summaryGaps);
+            StationGaps(summaryGaps);
             foreach (var g in summaryGaps.Where(g => g.Stuck))
             {
                 string label = g.Target.Label.Length > 0 ? g.Target.Label : g.Target.Kind.ToString();

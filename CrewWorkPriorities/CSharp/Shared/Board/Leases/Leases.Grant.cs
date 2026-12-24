@@ -183,7 +183,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Makes the lease: parks the bot's current lease (GrantAndPark) or drops its tether (GrantAndDropTether), hands the key
-        /// over from another holder, puts the new lease in the tables, binds its objective, journals and queues OnGrant.
+        /// over from another holder, puts the new lease in the tables, binds its objective, journals and queues OnGrant. 2.27.0: a
+        /// job handed over starts only once its last holder's end has run (he puts down or counts what he carried); a life or the
+        /// ship doesn't wait for that.
         /// </summary>
         private static BoardLease Grant(Character bot, in WorkOffer offer, in FreeNeed need, in AdmitResult admit, string reason, AIObjective objective,
             Func<bool> presence, Action<BoardLease, LeaseEnd, string> ended, bool drafted, double now)
@@ -229,11 +231,11 @@ namespace CrewWorkPriorities
             {
                 End(dropped, LeaseEnd.Fallback, $"去救人（{lease.Label}）", silent: false);
             }
-            bool handedOver = false;
+            Character before = null;
             // One holder per key (a pinned key is its bot's own: another bot asking for it is a publisher's slip, handed over too).
             if (byKey.TryGetValue(offer.Key, out var old) && old.Bot != bot)
             {
-                handedOver = true;
+                before = old.Bot;
                 double gap = old.State == LeaseState.Parked ? now - old.ParkedAt : 0.0;
                 // The reason is why the old holder left it (parked: its cause), else why the owner or the clearing chose the new one.
                 string cause = old.State == LeaseState.Parked ? $"{old.Bot?.Name} {old.ParkWhy}" : string.IsNullOrEmpty(reason) ? "重新分派" : reason;
@@ -250,9 +252,14 @@ namespace CrewWorkPriorities
             MirrorBegin(lease, now);
             if (objective != null) { Executor.Bind(lease, objective); }
             string how = drafted ? "（規則：沒人肯，指派）" : parked != null ? $"（原本在 {parked.Label} → 暫停）" : "";
-            if (!handedOver || how.Length > 0) { Journal.Lease(lease, Journal.VerbGranted, lease.Reason + how); }
+            if (before == null || how.Length > 0) { Journal.Lease(lease, Journal.VerbGranted, lease.Reason + how); }
             var spec = Executor.Spec(offer.Key.Kind);
-            if (spec.OnGrant != null) { WorkBoard.Queue(bot, offer.Key.Kind, () => spec.OnGrant(lease)); }
+            if (spec.OnGrant != null)
+            {
+                var kind = offer.Key.Kind;
+                if (before == null || offer.Class <= WorkClass.Ship) { WorkBoard.Queue(bot, kind, () => spec.OnGrant(lease)); }
+                else { WorkBoard.Queue(before, kind, () => WorkBoard.Queue(bot, kind, () => { if (lease.Live) { spec.OnGrant(lease); } })); }
+            }
             if (WorkFeed.TryGet(offer.Key, out var entry) && entry.State == FeedState.Open) { entry.State = FeedState.Leased; }
             WorkBoard.Rerank(bot);
             return lease;

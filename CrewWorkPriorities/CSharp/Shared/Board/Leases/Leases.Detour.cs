@@ -19,10 +19,13 @@ namespace CrewWorkPriorities
         /// to (null: not known, so not measured). A carry's site is where the thing lay: every step of its second leg led away
         /// from it, and all five "我過不去那邊，換人吧" of 12-22 and 12-23 came from bots on their way with the thing.
         /// </summary>
-        private static Hull GoalOf(BoardLease lease, Character bot)
+        private static Hull GoalOf(BoardLease lease, Character bot) => HasCargo(lease, bot, out var to) ? to : HullOf(lease.Offer.SiteHull);
+
+        /// <summary>What the lease is about is on the bot, and where it goes now (null: not known).</summary>
+        private static bool HasCargo(BoardLease lease, Character bot, out Hull to)
         {
             Item thing = null;
-            Hull to = null;
+            to = null;
             switch (lease.Objective)
             {
                 case ICarryRun run:
@@ -38,8 +41,18 @@ namespace CrewWorkPriorities
                     if (lease.Kind == WorkKind.Job && lease.Key.Target is > 0 and <= ushort.MaxValue) { thing = Entity.FindEntityByID((ushort)lease.Key.Target) as Item; }
                     break;
             }
-            return thing != null && !thing.Removed && thing.GetRootInventoryOwner() == bot ? to : HullOf(lease.Offer.SiteHull);
+            return thing != null && !thing.Removed && thing.GetRootInventoryOwner() == bot;
         }
+
+        /// <summary>
+        /// 2.27.0: the holder has the thing on him and did something for the job within this long (seconds): he finishes it. One who sat
+        /// on it longer hands it over.
+        /// </summary>
+        private const double CarryGrace = 60.0;
+
+        /// <summary>2.27.0: who carries it finishes it (<see cref="CarryGrace"/>): the clearing gives the job to nobody else meanwhile.</summary>
+        internal static bool Carrying(BoardLease lease, double now) =>
+            lease?.Bot != null && now - lease.SelectedAt <= CarryGrace && HasCargo(lease, lease.Bot, out _);
 
         /// <summary>
         /// A lease whose objective is a vanilla loop that picks its own targets (Treat's RescueAll, the fire team's and the

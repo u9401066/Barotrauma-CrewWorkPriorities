@@ -73,8 +73,6 @@
   <cwpline.house.row.carry>принесут с подлодки</cwpline.house.row.carry>
   <cwpline.house.row.nonespare>на подлодке лишнего нет</cwpline.house.row.nonespare>
   <cwpline.house.row.buy>[why], купить или изготовить: [item]</cwpline.house.row.buy>
-  <cwpline.house.row.kinds>некоторые предметы (список в консоли F3)</cwpline.house.row.kinds>
-  <cwpline.house.row.stock>Запасы: дома не достать: [what]. Купить или привезти</cwpline.house.row.stock>
   <cwpline.house.row.water>Вода: затоплено помещений [n], [rooms]</cwpline.house.row.water>
   <cwpline.house.row.welding>[name] заваривает течи</cwpline.house.row.welding>
   <cwpline.house.row.leaks>течей ждут сварки: [n]</cwpline.house.row.leaks>
@@ -98,13 +96,17 @@
   <cwpline.house.row.haulhands>[n] шт. ждут свободных рук, цель: [to]</cwpline.house.row.haulhands>
   <!-- 2.26.2: the balance of sub and station (Harbor.Words.cs) -->
   <cwpline.house.balance.fuel>топливо генераторов</cwpline.house.balance.fuel>
-  <cwpline.house.balance.guns>оружие охраны</cwpline.house.balance.guns>
   <cwpline.house.balance.food>еда</cwpline.house.balance.food>
   <cwpline.house.balance.over>на станцию: [items]</cwpline.house.balance.over>
   <cwpline.house.balance.back>на борт: [items]</cwpline.house.balance.back>
   <cwpline.house.balance.flow>Снабжение в обе стороны: [flow]</cwpline.house.balance.flow>
-  <cwpline.house.balance.short>[item] [have]/[want]</cwpline.house.balance.short>
-  <cwpline.house.balance.lack>Станции не хватает: [items], и подлодке нечем поделиться, купите или привезите</cwpline.house.balance.lack>
+  <cwpline.house.balance.lack>Не хватает с обеих сторон: [items]</cwpline.house.balance.lack>
+  <cwpline.house.balance.both>[item]: еще [n] (на борту [a], на станции [b]), [how]</cwpline.house.balance.both>
+  <cwpline.house.balance.how.make>можем сделать</cwpline.house.balance.how.make>
+  <cwpline.house.balance.how.buy>нужно купить</cwpline.house.balance.how.buy>
+  <cwpline.house.balance.how.wait>пока не перенести</cwpline.house.balance.how.wait>
+  <cwpline.house.balance.tool>[who] простаивает, нужно: [item]. Без просьбы с подлодки не беру</cwpline.house.balance.tool>
+  <cwpline.house.balance.marktip>Если шкаф не трогать, открой его и напиши «!cabinet keep».</cwpline.house.balance.marktip>
   <cwpline.house.balance.item>[item] ×[n]</cwpline.house.balance.item>
   <cwpline.house.balance.more>[items], всего видов: [n]</cwpline.house.balance.more>
   <cwpline.house.mgr.word>[news].</cwpline.house.mgr.word>
@@ -115,9 +117,8 @@
   <cwpline.house.mgr.helped>[name] без сознания, место: [room]. На помощь идёт [helper].</cwpline.house.mgr.helped>
   <cwpline.house.brief.due>На станции [machine] ([n] шт.) ждут замены: [item]</cwpline.house.brief.due>
   <cwpline.house.brief.soon>скоро этим займутся</cwpline.house.brief.soon>
-  <cwpline.house.brief.spares>На станции кончается запас: [item]</cwpline.house.brief.spares>
+  <cwpline.house.brief.spares>На станции запаса мало: [item] [have]/[want]</cwpline.house.brief.spares>
   <cwpline.house.brief.carry>команда принесёт с подлодки</cwpline.house.brief.carry>
-  <cwpline.house.brief.stock>Дома не достать: [what]. Купи или привези</cwpline.house.brief.stock>
   <cwpline.house.brief.water>На станции затоплено помещений: [n]</cwpline.house.brief.water>
   <cwpline.house.brief.broken>В ремонт устройств: [n], срочнее всего [item] ([room])</cwpline.house.brief.broken>
   <cwpline.house.brief.dirt>Грязных помещений: [n]</cwpline.house.brief.dirt>

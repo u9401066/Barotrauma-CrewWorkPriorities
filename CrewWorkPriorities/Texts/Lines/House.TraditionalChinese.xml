@@ -73,8 +73,6 @@
   <cwpline.house.row.carry>從船上搬</cwpline.house.row.carry>
   <cwpline.house.row.nonespare>船上沒有多的</cwpline.house.row.nonespare>
   <cwpline.house.row.buy>[why]，買或做[item]</cwpline.house.row.buy>
-  <cwpline.house.row.kinds>有些東西</cwpline.house.row.kinds>
-  <cwpline.house.row.stock>庫存：家裡補不到[what]，要買或帶回來</cwpline.house.row.stock>
   <cwpline.house.row.water>進水：[n] 間，[rooms]</cwpline.house.row.water>
   <cwpline.house.row.welding>[name] 在補漏</cwpline.house.row.welding>
   <cwpline.house.row.leaks>[n] 個漏洞等著補</cwpline.house.row.leaks>
@@ -98,13 +96,17 @@
   <cwpline.house.row.haulhands>[n] 件等人搬去 [to]</cwpline.house.row.haulhands>
   <!-- 2.26.2: the balance of sub and station (Harbor.Words.cs) -->
   <cwpline.house.balance.fuel>發電機燃料</cwpline.house.balance.fuel>
-  <cwpline.house.balance.guns>守衛的槍</cwpline.house.balance.guns>
   <cwpline.house.balance.food>食物</cwpline.house.balance.food>
   <cwpline.house.balance.over>搬去哨站 [items]</cwpline.house.balance.over>
   <cwpline.house.balance.back>搬上船 [items]</cwpline.house.balance.back>
   <cwpline.house.balance.flow>兩邊補給：[flow]</cwpline.house.balance.flow>
-  <cwpline.house.balance.short>[item] [have]/[want]</cwpline.house.balance.short>
-  <cwpline.house.balance.lack>哨站缺 [items]，船上也分不出來，買或帶回來</cwpline.house.balance.lack>
+  <cwpline.house.balance.lack>兩邊都缺：[items]</cwpline.house.balance.lack>
+  <cwpline.house.balance.both>[item] 還差 [n]（船上 [a]、哨站 [b]），[how]</cwpline.house.balance.both>
+  <cwpline.house.balance.how.make>做得出來</cwpline.house.balance.how.make>
+  <cwpline.house.balance.how.buy>要買</cwpline.house.balance.how.buy>
+  <cwpline.house.balance.how.wait>現在還搬不了</cwpline.house.balance.how.wait>
+  <cwpline.house.balance.tool>[who]沒有[item]就不出工，我不會自己從船上搬</cwpline.house.balance.tool>
+  <cwpline.house.balance.marktip>要留的櫃子，開著它說「!櫃子 別動」。</cwpline.house.balance.marktip>
   <cwpline.house.balance.item>[item] ×[n]</cwpline.house.balance.item>
   <cwpline.house.balance.more>[items] 等 [n] 項</cwpline.house.balance.more>
   <cwpline.house.mgr.word>[news]。</cwpline.house.mgr.word>
@@ -115,9 +117,8 @@
   <cwpline.house.mgr.helped>[name] 倒在[room]，[helper] 去救了。</cwpline.house.mgr.helped>
   <cwpline.house.brief.due>哨站有 [n] 台[machine]要換[item]</cwpline.house.brief.due>
   <cwpline.house.brief.soon>很快會有人去處理</cwpline.house.brief.soon>
-  <cwpline.house.brief.spares>哨站備用的[item]不夠了</cwpline.house.brief.spares>
+  <cwpline.house.brief.spares>哨站備用的[item]只有 [have]/[want]</cwpline.house.brief.spares>
   <cwpline.house.brief.carry>船員會從船上搬過來</cwpline.house.brief.carry>
-  <cwpline.house.brief.stock>家裡補不到[what]，要買或帶回來</cwpline.house.brief.stock>
   <cwpline.house.brief.water>哨站有 [n] 間房間進水</cwpline.house.brief.water>
   <cwpline.house.brief.broken>有 [n] 件設備要修，最急的是[item]（[room]）</cwpline.house.brief.broken>
   <cwpline.house.brief.dirt>有 [n] 間房間髒了</cwpline.house.brief.dirt>

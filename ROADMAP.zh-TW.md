@@ -324,7 +324,7 @@ SPEC-2.22.10 的工作包：K1 工作板核心、K2 醫療／砲位／導航、K
 **暫留的還原開關（2.22.10，D-10.1）。** 作者沒有玩過 2.22.8 或 2.22.9 的回合，所以一個都沒有退役；每一個的原因寫在
 `Fixes.KeptRows`（「kept: no owner round on 2.22.8/2.22.9」加上 false 時還會跑什麼），放在設定視窗的「進階（暫留，2.23 決定）」頁。
 2.23 時，作者的一局裡開著、沒有退回或失敗行（A-9.5）的就退役；其中四個沒通過重新分類的規則（keepwatch、stableline、surgerycall、
-cleanupcrates：false 會跑較舊的規則）。這 48 個：jobswave2、fireboard、doorboard、reactorowner、weldboard、helpboard、dockhulls；outsideretry；2.22.6.1 的 playergates、surgerycall、prepsafe、coldstore、muzzlefrom、lanewall、laneshoo、combataside、handover、playercare、boardwater、ownsortie、switchrelay、fuelgens、refilltag；2.22.7 的 cleanupcrates、stationcap、stationspares、stationfuel、noplace、mainrepick、emptybin、shelfswap、cellsuse；2.22.8 的 armedwindow、covertenure、escortgap、escortammo、gunnergrace、stableline、keepwatch、opiateguard、lifefirst、needlerenew、deusizine、castbandage、bloodfit、missingnow、memokey、arrestfirst。換燃料棒併進 `AIObjectiveSwap`、刪 `ClaimBook` 跟著它們一起等。
+cleanupcrates：false 會跑較舊的規則）。這 48 個：jobswave2、fireboard、doorboard、reactorowner、weldboard、helpboard、dockhulls；outsideretry；2.22.6.1 的 playergates、surgerycall、prepsafe、coldstore、muzzlefrom、lanewall、laneshoo、combataside、handover、playercare、boardwater、ownsortie、switchrelay、fuelgens、refilltag；2.22.7 的 cleanupcrates、stationcap、stationspares、stationfuel、noplace、mainrepick、emptybin、shelfswap、cellsuse；2.22.8 的 armedwindow、covertenure、escortgap、escortammo、gunnergrace、stableline、keepwatch、opiateguard、lifefirst、needlerenew、deusizine、castbandage、bloodfit、missingnow、memokey、arrestfirst。（handover 和 stationcap 在 2.27.0 跟著它們管的東西一起拿掉了。）換燃料棒併進 `AIObjectiveSwap`、刪 `ClaimBook` 跟著它們一起等。
 
 取自設計的缺口清單，還沒排順序：
 

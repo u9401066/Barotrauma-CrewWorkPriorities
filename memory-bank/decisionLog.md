@@ -9,6 +9,19 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G71 - 2026-12-24 - The station gets what it uses up, and nothing else by itself
+
+- Context: the first balance (2.26.2) also sent guns, suits, half of every ore and material, and whatever a full sub had too much of. Everything a
+  player had ever put into a cabinet counted as put aside by him, for good: of 94 bars of aluminium none could move. And a stock target counted spares
+  as coming which the carry refused: a wait without end, and nobody was told.
+- Decision (the owner): only what something in the station uses up goes over, with a floor aboard; the way back stays. What a player puts down during a
+  stay is left alone until the sub leaves; a cabinet he marks (`!cabinet keep`) for good, a rescue included; what he put away earlier is ordinary stock.
+- Decision: one gate for everything that crosses the dock, one table of what a side keeps, and every shortage has one of four answers: coming, blocked,
+  make, buy. A rescue may take what a player just put down, not what he has open or keeps.
+- Consequences: `<HomeFixes stationcap handover>` retired. A full sub makes room by the sale pile, the bin and the recycler. The numbers for ammunition and
+  medicine are guesses (A-27.11).
+- Status: done in 2.27.0's package A2, proved on paper only.
+
 ## G70 - 2026-12-24 - The own station is home: what 2.26.2 rests on
 
 - Context: the owner's first evening with 2.26.1 at his own station, and his decisions of that day.

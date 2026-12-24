@@ -98,7 +98,8 @@ namespace CrewWorkPriorities
                 var origin = pair.Value;
                 if (origin == HomePlace.Away || item.Removed || Skipped(item, now) || !Lying(item, reference) || HomeScope.OuterRecord(item) != null) { continue; }
                 var lying = HomeScope.PlaceOf(item.Submarine);
-                if (lying == HomePlace.Away || lying == origin) { continue; }
+                // One that may not go back would hold one of the few places at every scan.
+                if (lying == HomePlace.Away || lying == origin || !DockGate.May(item, origin, DrawNeed.Return, out _)) { continue; }
                 offered.Add(StateOf(item, origin, 0));
             }
         }
@@ -107,10 +108,10 @@ namespace CrewWorkPriorities
         private static bool Valid(Back b, double now)
         {
             var item = b.Item;
-            if (item == null || item.Removed || Skipped(item, now) || TakeGate.Hauled(item)) { return false; } // 2.23.0: not a haul's
-            if (b.Carrier != 0) { return item.GetRootInventoryOwner() is Character c && c.ID == b.Carrier; }
+            if (item == null || item.Removed || Skipped(item, now)) { return false; }
+            if (b.Carrier != 0) { return !TakeGate.Hauled(item) && item.GetRootInventoryOwner() is Character c && c.ID == b.Carrier; }
             var lying = HomeScope.PlaceOf(item.Submarine);
-            return lying != HomePlace.Away && lying != b.To && item.GetRootInventoryOwner() is not Character;
+            return lying != HomePlace.Away && lying != b.To && item.GetRootInventoryOwner() is not Character && DockGate.May(item, b.To, DrawNeed.Return, out _);
         }
 
         /// <summary>Where the item is (its room, or its container's, or its carrier's).</summary>

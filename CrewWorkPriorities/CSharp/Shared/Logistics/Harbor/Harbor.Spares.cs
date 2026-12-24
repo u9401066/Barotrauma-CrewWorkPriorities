@@ -8,18 +8,14 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// 哨站備品 (SPEC §8.1, design C9): how many spares the station's machines want, and what the sub keeps before it gives any.
-    /// The station's count is the row in force (&lt;HomeStock&gt;'s, else StockRules': 2 oxygen and 2 fuel per machine) plus
-    /// &lt;Home reserveoxygen reservefuel&gt;, raised by this stay's measured use (the swaps since docking × 1.5) and, for fuel, by
-    /// what the generators use up while the station is alone (2.26.2). Each machine's fuel is whatever its own slot takes. The two
+    /// 哨站備品 (SPEC §8.1, design C9): what the station's machines use up, and what the sub keeps before it gives any. 2.27.0: the
+    /// station's count is what they burn in twenty minutes at the measured rate, what world steps take from them while it is alone, and
+    /// &lt;Home reserveoxygen reservefuel&gt;; a player's &lt;Target side="station"&gt; takes the sum's place. Each machine's fuel is whatever its own slot takes. The two
     /// lines (air, fuel) are the reports' view of the balance's rows. &lt;Upkeep restock="false"&gt; (or the whole home upkeep off):
     /// they are counted, and the sub gives none (2.27.0: <see cref="Withheld"/>).
     /// </summary>
     internal static partial class Harbor
     {
-        /// <summary>The share by which a stay's measured use raises the spares target.</summary>
-        private const float UseFactor = 1.5f;
-
         /// <summary>One kind of station spare as the last look saw it.</summary>
         internal readonly struct SpareLine
         {
@@ -29,7 +25,7 @@ namespace CrewWorkPriorities
             public readonly string Name;
             /// <summary>Usable spares the station holds.</summary>
             public readonly int Have;
-            /// <summary>The target: per machine + reserve + this stay's use × 1.5.</summary>
+            /// <summary>What it wants (<see cref="StationWant"/>).</summary>
             public readonly int Target;
             /// <summary>Station machines of the kind.</summary>
             public readonly int Machines;
@@ -53,28 +49,61 @@ namespace CrewWorkPriorities
             table.Where(r => r.Machines > 0).Select(r => new SpareLine(r.Tier == BalanceTier.Air, r.Name.Zh, r.Station.Have, r.Station.Want, r.Machines, r.Stuck)).ToList();
 
         /// <summary>
-        /// The spares target of one kind: the station row's count for this many machines, raised by this stay's swaps ×
-        /// <see cref="UseFactor"/> (rounded up), for fuel at least what they use while the station is alone, and the reserve.
+        /// What the station wants of a target's kind (2.27.0): a player's own &lt;Target side="station"&gt; as he wrote it; else only what
+        /// something there uses up: its machines' oxygen and fuel, rods for a reactor of its own, cells where a device takes one.
+        /// Nothing else goes over by itself: no suits, welding fuel or extinguishers.
         /// </summary>
-        internal static int SparesTarget(bool oxygen, int machines, int reserve, int usedThisStay)
+        internal static int StationWant(StockTarget t)
         {
-            var kind = oxygen ? StockKind.O2Tanks : StockKind.ReactorFuel;
-            // The station rows in force (<HomeStock>'s own <Target side="station">, else StockRules' defaults).
-            var rows = StockTargets.Settings.Targets.Where(t => t.Side == HomeSide.Station && t.Kind == kind && t.Variant.Length == 0).ToList();
-            if (rows.Count == 0) { rows = StockRules.Defaults.Where(t => t.Side == HomeSide.Station && t.Kind == kind).ToList(); }
-            int spares = rows.Select(t => t.CountFor(0, 0, machines)).DefaultIfEmpty(2 * machines).Max() + (int)Math.Ceiling(Math.Max(0, usedThisStay) * UseFactor);
-            return oxygen ? spares + Math.Max(0, reserve) : BalanceRules.Fuel(spares, machines, StepsAlone, reserve);
+            bool air = t.Kind == StockKind.O2Tanks, fuel = t.Kind == StockKind.ReactorFuel;
+            var burn = air || fuel ? Refuel.StationBurn(air) : default;
+            foreach (var own in StockTargets.Settings.Targets)
+            {
+                if (own.Side != HomeSide.Station || own.Kind != t.Kind || own.Variant != t.Variant || StockRules.IsDefault(own)) { continue; }
+                int machines = t.Kind == StockKind.FuelRods ? look.Reactors : burn.Machines, crew = StockTargets.CrewCount();
+                return own.Scale == TargetScale.PerMachine && machines == 0 ? 0 : own.CountFor(crew, crew, machines);
+            }
+            if (t.Variant.Length > 0) { return 0; }
+            if (air || fuel) { return burn.Machines == 0 ? 0 : BalanceRules.Uses(burn.Burn, burn.Unknown, burn.Alone, look.Steps, burn.Held, air ? HomeScope.Settings.ReserveOxygen : HomeScope.Settings.ReserveFuel); }
+            return t.Kind == StockKind.FuelRods ? BalanceRules.Uses(0f, look.Reactors, look.RodsAlone, look.Steps, look.RodsHeld, 0)
+                : t.Kind == StockKind.Cells && look.TakesCells ? StationCells : 0;
+        }
+
+        /// <summary>
+        /// What the station keeps of a target's kind for itself: what it wants, and at least &lt;HomeStock stationkeep&gt; (one suit in any case
+        /// where a workstation asks for one; of rods only what a reactor of its own wants).
+        /// </summary>
+        internal static int StationFloor(StockTarget t)
+        {
+            int want = StationWant(t);
+            if (t.Variant.Length == 0 && t.Kind == StockKind.FuelRods) { return want; }
+            bool asked = t.Variant.Length == 0 && t.Kind == StockKind.Suits && look.Asked.ContainsKey(Tags.HeavyDivingGear);
+            return Math.Max(Math.Max(want, StockTargets.Settings.StationKeep), asked ? 1 : 0);
         }
 
         /// <summary>The sub's stock targets read for <see cref="SubStockWant"/> (scratch).</summary>
         private static readonly List<StockGap> spareKeepGaps = new List<StockGap>();
 
         /// <summary>
+        /// What the sub keeps of the thing's kind whatever the station lacks: its readiness list with the medic's share, its stock target,
+        /// the medical kit's need.
+        /// </summary>
+        private static int BoatFloor(Item sample)
+        {
+            int keep = Math.Max(Upkeep.SubKeepOf(sample), SubStockWant(sample));
+            foreach (var row in StockLedger.All)
+            {
+                if (row.Side == HomeSide.Sub && row.Id.Kind == StockKind.Medicine && row.Id.Variant == sample.Prefab.Identifier.Value) { keep = Math.Max(keep, row.Want); }
+            }
+            return keep;
+        }
+
+        /// <summary>
         /// What the sub's stock targets want of this spare's kind (0: no target, or &lt;HomeFixes stock&gt; off; 2.22.7: the
         /// ledger's top-up, <see cref="KeepOf"/>): the sub keeps at least that much, so a station spare carried over is never
-        /// what is brought straight back. Also the sub's keep for the station fuel draw (Refuel.PickSpare, canisters-3).
+        /// what is brought straight back.
         /// </summary>
-        internal static int SubStockWant(Item sample)
+        private static int SubStockWant(Item sample)
         {
             spareKeepGaps.Clear();
             StockTargets.Gaps(HomeSide.Sub, spareKeepGaps);
@@ -141,8 +170,5 @@ namespace CrewWorkPriorities
             }
             return best;
         }
-
-        /// <summary>The station's swaps of this kind since the sub docked this stay (the measured use).</summary>
-        private static int UsedThisStay(bool oxygen) => Math.Max(0, Refuel.StationSwaps(oxygen) - stay.SwapMark[oxygen ? 1 : 0]);
     }
 }

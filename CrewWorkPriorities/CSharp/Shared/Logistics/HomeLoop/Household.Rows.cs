@@ -5,15 +5,16 @@ using Barotrauma;
 using Barotrauma.Items.Components;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The rows: power, oxygen, fuel, stock, water, broken devices, empties.</summary>
+    /// <summary>The rows: power, oxygen, fuel, water, broken devices.</summary>
     internal static partial class Household
     {
         /// <summary>The names asked for elsewhere.</summary>
-        private const string PowerName = "用電", StockName = "庫存";
+        private const string PowerName = "用電";
+        /// <summary>What both sides lack (Harbor.Words.cs).</summary>
+        internal const string StockName = "庫存";
         /// <summary>The empties' row (BulkHaul's).</summary>
         internal const string EmptiesName = "空罐";
         /// <summary>A room with less water than this (%) is a puddle, not a row.</summary>
@@ -25,7 +26,6 @@ namespace CrewWorkPriorities
             Register(PowerName, 10, () => StationPower.Row(GameClock.Now));
             Register("氧氣", 20, () => Machines(oxygen: true));
             Register("燃料", 30, () => Machines(oxygen: false));
-            Register(StockName, 35, Stock);
             Register("進水", 40, Water);
             Register("設備", 70, Broken);
         }
@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
                 if (line.Oxygen != oxygen || line.Have >= line.Target) { continue; }
                 var words = Worded.Line("house.row.spares", "[kind]：哨站備用[item] [have]/[want][left]",
                     ("kind", kind), ("item", line.Name), ("have", $"{line.Have}"), ("want", $"{line.Target}"), ("left", left));
-                var brief = Worded.Line("house.brief.spares", "哨站備用的[item]不夠了", ("item", line.Name));
+                var brief = Worded.Line("house.brief.spares", "哨站備用的[item]只有 [have]/[want]", ("item", line.Name), ("have", $"{line.Have}"), ("want", $"{line.Target}"));
                 if (line.Stuck.Length == 0)
                 {
                     return Row(And(words, Worded.Line("house.row.carry", "從船上搬")), HouseBy.Queued, HouseWeight.Stock - 1f, And(brief, Worded.Line("house.brief.carry", "船員會從船上搬過來")));
@@ -79,22 +79,6 @@ namespace CrewWorkPriorities
 
         /// <summary>Two phrases of one row.</summary>
         private static Worded And(params Worded[] parts) => Worded.Join("，", ", ", parts);
-
-        /// <summary>The stock targets nobody can fill from home (Harbor's "還缺"; the station's own spares have their rows above).</summary>
-        private static HouseRow? Stock()
-        {
-            var lacking = new List<string>();
-            Harbor.StuckGaps(lacking);
-            var words = lacking.Distinct().ToList();
-            if (words.Count == 0) { return null; }
-            // The targets' labels are Traditional Chinese: another language gets how many there are.
-            string list = $"{string.Join("、", words.Take(4))}{(words.Count > 4 ? $" 等 {words.Count} 項" : "")}";
-            var what = new Worded(list, Lines.Free(list, "house.row.kinds", "有些東西"));
-            // Said aloud: the first few by name, without the counts ("潛水衣 6/9", "潛水衣（缺 鈦 2）").
-            string few = $"{string.Join("、", words.Take(3).Select(w => Regex.Replace(w, @"（.*$| \d+/\d+$", "")))}{(words.Count > 3 ? $" 等 {words.Count} 項" : "")}";
-            var ask = Worded.Line("house.brief.stock", "家裡補不到[what]，要買或帶回來", ("what", new Worded(few, Lines.Free(few, "house.row.kinds", "有些東西"))));
-            return Row(Worded.Line("house.row.stock", "庫存：家裡補不到[what]，要買或帶回來", ("what", what)), HouseBy.Player, HouseWeight.Stock + 2f, ask: ask);
-        }
 
         /// <summary>Rooms of the station with water in them: someone welding, leaks waiting, a pump at work, or nothing that would dry them.</summary>
         private static HouseRow? Water()

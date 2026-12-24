@@ -106,7 +106,7 @@ namespace CrewWorkPriorities
             var root = item.GetRootInventoryOwner();
             bool carried = root != null && f.Taker != null && root == f.Taker;
             bool held = root is Character && !carried;
-            bool locked = item.ParentInventory?.Locked == true;
+            bool locked = item.ParentInventory?.Locked == true || TakeGate.IsKept(item);
             bool noAccess = !locked && f.Who != null && Armory.IsLocked(item, f.Who);
             bool free = !carried && !held;
             var lying = HomeScope.PlaceOf(item.Submarine ?? root?.Submarine);
@@ -119,20 +119,20 @@ namespace CrewWorkPriorities
             {
                 onSide = lying != HomePlace.Away && lying == f.Side;
                 across = lying != HomePlace.Away && !onSide && f.Place != HomePlace.Away;
-                ownership = f.Need == DrawNeed.Rescue
-                    ? (onSide ? HomeScope.RescueSource(lying, f.Side, origin, f.Consumer, ownSide) : HomeScope.RescueAcross(lying, f.Place, origin, f.Consumer, ownHome))
-                    : HomeScope.MayDraw(owner, f.Consumer, f.Need, int.MaxValue, 0, onSide ? ownSide : ownHome);
+                ownership = f.Need != DrawNeed.Rescue || (onSide ? HomeScope.RescueSource(lying, f.Side, origin, f.Consumer, ownSide) : HomeScope.RescueAcross(lying, f.Place, origin, f.Consumer, ownHome));
             }
             else
             {
                 // A delivery: our own sub's anywhere; the station's (joined) only for a flagged need (2.22.10.1's StationSpare).
                 onSide = lying == HomePlace.Sub || (lying == HomePlace.Station && f.Need != DrawNeed.Normal && HomeScope.IsHome(item.Submarine ?? root?.Submarine));
                 across = false;
-                ownership = HomeScope.MayDraw(owner, f.Consumer, f.Need, int.MaxValue, 0, ownSide);
+                ownership = true;
             }
+            // The other side's: what the dock's gate says of it.
+            if (!own && ownership) { ownership = DockGate.May(item, f.Consumer, f.Need, out _, has: !f.Sided || onSide ? ownSide : ownHome); }
             return new SupplyFacts(
                 broken: item.Removed || item.Condition <= 0f,
-                illegitimate: HomeScope.NotOurs(item),
+                illegitimate: HomeScope.Foreign(item),
                 locked: locked,
                 noAccess: noAccess,
                 banned: ItemBans.Banned(item.Prefab),
@@ -153,8 +153,8 @@ namespace CrewWorkPriorities
         private static SupplyMiss? HardGate(Item item, Character runner)
         {
             if (item.Removed || item.Condition <= 0f) { return SupplyMiss.Broken; }
-            if (HomeScope.NotOurs(item)) { return SupplyMiss.Stolen; }
-            if (item.ParentInventory?.Locked == true) { return SupplyMiss.Locked; }
+            if (HomeScope.Foreign(item)) { return SupplyMiss.Stolen; }
+            if (item.ParentInventory?.Locked == true || TakeGate.IsKept(item)) { return SupplyMiss.Locked; }
             if (runner != null && Armory.IsLocked(item, runner)) { return SupplyMiss.NoAccess; }
             return ItemBans.Banned(item.Prefab) ? SupplyMiss.Banned : (SupplyMiss?)null;
         }

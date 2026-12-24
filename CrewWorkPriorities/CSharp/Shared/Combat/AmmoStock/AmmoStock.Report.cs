@@ -57,6 +57,10 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>2.27.0: the crew fills up the boxes of this kind of loader itself, as far as known (at the last try nothing was lacking for one).</summary>
+        internal static bool Makes(ItemPrefab loader) =>
+            Settings.Enabled && Settings.Make != "off" && kinds.Exists(k => k.Key == loader.Identifier && k.Missing == null);
+
         private static Character Speaker() =>
             Character.CharacterList
                 .Where(c => Config.IsManagedBot(c) && WorldState.IsAvailable(c) && c.CanSpeak)

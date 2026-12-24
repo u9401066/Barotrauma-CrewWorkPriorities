@@ -27,6 +27,12 @@ namespace CrewWorkPriorities
         /// <summary>The mark of a cabinet set by the command: for its kinds, other things come out (saves of 2.23.0 have only cwphomeset).</summary>
         private static readonly Identifier OnlyTag = "cwphomeonly".ToIdentifier();
 
+        /// <summary>On a cabinet nobody touches that got vanilla's "don't take" tag from us: it goes with the choice.</summary>
+        private static readonly Identifier KeepAddedTag = "cwpkeepadded".ToIdentifier();
+
+        /// <summary>2.27.0: nobody of the crew takes from this cabinet or puts into it (itself, or the one it stands in).</summary>
+        private static bool Kept(Item cabinet) => cabinet.HasTag(TakeGate.KeepTag) || TakeGate.IsKept(cabinet);
+
         /// <summary>What a cabinet is to a kind, by the players' choices (with the switch off: none was made).</summary>
         private static Assigned AssignedFor(Box box, StoreKind kind)
         {
@@ -67,6 +73,7 @@ namespace CrewWorkPriorities
         private static int Assign(Box box, List<StoreKind> kinds, string who, out string stays)
         {
             double now = GameClock.Now;
+            Unkeep(box.Item);
             for (int k = 0; k < KindIds.Length; k++)
             {
                 var kind = (StoreKind)k;
@@ -105,15 +112,48 @@ namespace CrewWorkPriorities
         /// <summary>The cabinet is nobody's choice any more: its marks taken off (false: a player hadn't set it).</summary>
         private static bool Forget(Box box, string who)
         {
-            if (!PlayerHome(box.Item)) { return false; }
+            if (!Unkeep(box.Item) && !PlayerHome(box.Item)) { return false; }
+            NoKind(box);
+            LookAgain(GameClock.Now);
+            Log.Key(LogArea.Logistics, $"[CWP 收納] 玩家取消指定：{Where(box)}（{who}）→ 照平常收", Color.LightBlue);
+            return true;
+        }
+
+        /// <summary>The cabinet is set for no kind any more.</summary>
+        private static void NoKind(Box box)
+        {
             foreach (var kind in MarkedKinds(box))
             {
                 box.Item.RemoveTag(HomeTag(kind));
                 plans.Remove((box.Place, kind));
             }
             Unmark(box.Item);
+        }
+
+        /// <summary>
+        /// 2.27.0: nobody of the crew takes from the cabinet or puts into it from now on, for nothing. Vanilla's own tag too: its fetches
+        /// ask that one.
+        /// </summary>
+        private static void Keep(Box box, string who)
+        {
+            NoKind(box);
+            box.Item.AddTag(TakeGate.KeepTag);
+            if (!box.Item.HasTag(Tags.DontTakeItems))
+            {
+                box.Item.AddTag(Tags.DontTakeItems);
+                box.Item.AddTag(KeepAddedTag);
+            }
             LookAgain(GameClock.Now);
-            Log.Key(LogArea.Logistics, $"[CWP 收納] 玩家取消指定：{Where(box)}（{who}）→ 照平常收", Color.LightBlue);
+            Log.Key(LogArea.Logistics, $"[CWP 收納] 玩家指定：{Where(box)} 沒有人動（{who}）", Color.LightBlue);
+        }
+
+        /// <summary>The crew uses the cabinet again (false: nobody had said to leave it alone).</summary>
+        private static bool Unkeep(Item cabinet)
+        {
+            if (!cabinet.HasTag(TakeGate.KeepTag)) { return false; }
+            cabinet.RemoveTag(TakeGate.KeepTag);
+            if (cabinet.HasTag(KeepAddedTag)) { cabinet.RemoveTag(Tags.DontTakeItems); }
+            cabinet.RemoveTag(KeepAddedTag);
             return true;
         }
 
@@ -212,6 +252,8 @@ namespace CrewWorkPriorities
 
         private static readonly HashSet<string> forgetWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             { "forget", "clear", "auto", "none", "off", "忘掉", "忘記", "忘记", "取消", "清除", "不用", "自動", "自动" };
+        private static readonly HashSet<string> keepWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            { "keep", "untouched", "別動", "不要動", "别动", "不要动" };
         private static readonly HashSet<string> listWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             { "list", "all", "清單", "清单", "列表", "全部" };
         private static readonly HashSet<string> wrongWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -219,7 +261,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// "!櫃子 …" / "!cabinet …" from a player (the settings window's buttons too): no words: what the cabinet he has open or
-        /// stands at is for and what lies in it wrongly; kinds: it is for these; "忘掉" / "forget"; "清單" / "list": every cabinet
+        /// stands at is for and what lies in it wrongly; kinds: it is for these; "別動" / "keep": nobody touches it; "忘掉" / "forget"; "清單" / "list": every cabinet
         /// the players set; "放錯" / "wrong": what lies wrongly anywhere. The answer goes through <paramref name="tell"/>.
         /// </summary>
         internal static void CabinetCommand(Character player, string words, Action<string> tell)
@@ -234,8 +276,8 @@ namespace CrewWorkPriorities
             if (listWords.Contains(text)) { tell(ListText()); return; }
             if (wrongWords.Contains(text)) { tell(WrongText()); return; }
             var kinds = new List<StoreKind>();
-            bool forget = forgetWords.Contains(text);
-            if (text.Length > 0 && !forget && !ReadKinds(text, kinds, out string unknown))
+            bool forget = forgetWords.Contains(text), keep = keepWords.Contains(text);
+            if (text.Length > 0 && !forget && !keep && !ReadKinds(text, kinds, out string unknown))
             {
                 tell(Lines.Get("storage.cab.unknown", "不認得「[word]」。可以放：[kinds]。", ("word", unknown.Length > 0 ? unknown : text), ("kinds", EveryKind())));
                 return;
@@ -250,6 +292,12 @@ namespace CrewWorkPriorities
             {
                 tell(Forget(box, player.Name) ? Lines.Get("storage.cab.forgot", "[cabinet]（[room]）不指定了，照平常收。", Named(box))
                     : Lines.Get("storage.cab.notset", "[cabinet]（[room]）本來就沒有指定。", Named(box)));
+                return;
+            }
+            if (keep)
+            {
+                Keep(box, player.Name);
+                tell(Lines.Get("storage.cab.keep", "[cabinet]（[room]）沒有人會動了。", Named(box)));
                 return;
             }
             tell(kinds.Count == 0 ? WhatFor(box) : Set(box, kinds, player.Name));
@@ -275,13 +323,14 @@ namespace CrewWorkPriorities
         {
             var kinds = MarkedKinds(box);
             string said = SaidList(kinds.Select(SaidKind));
-            string line = kinds.Count == 0 ? Lines.Get("storage.cab.free", "[cabinet]（[room]）沒有指定放什麼。", Named(box))
+            string line = Kept(box.Item) ? Lines.Get("storage.cab.kept", "這個櫃子說好不動的。")
+                : kinds.Count == 0 ? Lines.Get("storage.cab.free", "[cabinet]（[room]）沒有指定放什麼。", Named(box))
                 : PlayerHome(box.Item) ? Lines.Get("storage.cab.yours", "[cabinet]（[room]）：你們指定放[kinds]。", ("cabinet", box.Item.Name), ("room", HullName(box.Item.CurrentHull)), ("kinds", said))
                 : Lines.Get("storage.cab.ours", "[cabinet]（[room]）：船員自己拿來放[kinds]。", ("cabinet", box.Item.Name), ("room", HullName(box.Item.CurrentHull)), ("kinds", said));
             string wrong = WrongWords(box);
             if (wrong.Length > 0) { line = Then(line, Lines.Get("storage.cab.wrong", "放錯的：[items]。", ("items", wrong))); }
             if (IsAssigned(box.Item)) { line = Then(line, Staying(StayWords(box))); }
-            return line + "\n" + Lines.Get("storage.cab.how", "指定：!櫃子 武器（可以寫幾種）；!櫃子 忘掉；!櫃子 清單；!櫃子 放錯。可以放：[kinds]。", ("kinds", EveryKind()));
+            return line + "\n" + Lines.Get("storage.cab.how", "指定：!櫃子 武器（可以寫幾種）；!櫃子 別動；!櫃子 忘掉；!櫃子 清單；!櫃子 放錯。可以放：[kinds]。", ("kinds", EveryKind()));
         }
 
         /// <summary>Every cabinet the players set, one a line.</summary>
@@ -290,8 +339,9 @@ namespace CrewWorkPriorities
             var rows = new List<string>();
             foreach (var box in boxes.Values)
             {
-                if (!IsAssigned(box.Item)) { continue; }
-                rows.Add(Lines.Get("storage.cab.row", "[cabinet]（[room]）：[what]", ("cabinet", box.Item.Name), ("room", HullName(box.Item.CurrentHull)), ("what", SaidList(MarkedKinds(box).Select(SaidKind)))));
+                bool kept = Kept(box.Item);
+                if (!kept && !IsAssigned(box.Item)) { continue; }
+                rows.Add(Lines.Get("storage.cab.row", "[cabinet]（[room]）：[what]", ("cabinet", box.Item.Name), ("room", HullName(box.Item.CurrentHull)), ("what", kept ? Lines.Get("storage.cab.nobody", "別動") : SaidList(MarkedKinds(box).Select(SaidKind)))));
             }
             return rows.Count == 0 ? Lines.Get("storage.cab.listnone", "還沒有指定過櫃子。打開一個櫃子，說「!櫃子 武器」就行。")
                 : Lines.Get("storage.cab.list", "指定過的櫃子：") + "\n" + string.Join("\n", rows);

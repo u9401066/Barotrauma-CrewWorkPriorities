@@ -452,7 +452,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **庫存目標**（`Work/StockTargets`）：`<HomeStock>` 蓋在 `StockRules.Defaults` 上，每 5 秒由庫存帳數一次（2.22.7；`ItemScan`，`ItemIndex` 已刪除）；缺口照順序補：收好散落的、
   哨站多的搬上船（哨站那邊的「互相補給」）、再做（`CraftPlanner`、救命材料保留；配方做出來不算數的不做）。`DeconBins` 跑拆解箱的拆解工作；收納從不把拆解箱當成家。
 - **哨站**（`Logistics/Harbor`）：兩邊的庫存互相補給（2.26.2，`<HomeFixes balance>`）：一張表寫兩邊有多少、要多少、至少留多少，一條純規則
-  （`Domain/Home/BalanceRules.cs`），來回同一種搬運；要多少看機器、人、槍和哪一邊能做東西，DLC 多出來的需要由 `HomeNeeds` 說
+  （`Domain/Home/BalanceRules.cs`），來回同一種搬運；哨站只補那裡會用掉的（2.27.0），DLC 多出來的需要由 `HomeNeeds` 說；過橋只有一道門 `DockGate`（`Crew/HomeScope`），一邊至少留幾個只有一張表 `FloorOf`
   （[設計](design/2.23-STATION.zh-TW.md#7-船和哨站互相補給2262)）；收納、
   收拾空轉的過濾（`FloorSweep.Harbor.cs`）、出港放回、停靠摘要。
 - **監視器**：I6 庫存有路、I9 在家不閒、I10 留船值班、I11 有求必應、I12 不拿玩家的東西（`App/Outcomes/Outcomes.HomeStock.cs`、
@@ -645,6 +645,8 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 | A-25.41 | 2.25.2 | 把倒下的人搬到病床：還沒選到搬的人算 10 秒，床邊 10 秒（床本身就能治的 2 秒），緊急開刀 65 秒，治療 20 秒；剩不到 9 秒的路就一定搬到床邊（`Surgery.TimeForBed`） | code |
 | A-26.2 | 2.26.2 | 替槍拿備彈：上一趟有拿到（空槍的：或中途被打斷），5 秒後才再去；沒拿到、或拿到的又不見了，30 秒後；口袋沒位子就不去，只有空槍的第一份例外（`GunRules.MayGoForRounds`）。沒有路的櫃子只有那個 bot 60 秒內不再去（敵人在船內而他什麼都沒有時 15 秒）；大家都有槍、裡面沒有敵人時，軍械庫每 5 秒才安排一次（`Armory`） | code |
 | A-26.71 | 2.26.2 | 自家哨站沒人在幾個世界步：上次離開多久（Home & Harbor 自己數的），最少 3、最多 15；不知道就當 3。照這個備發電機燃料（每台每步 1 瓶）和食物（每步居民的三分之一）（`BalanceRules.UsualSteps`、`MostSteps`） | 程式 |
+| A-27.10 | 2.27.0 | 哨站機器的耗用備停靠 20 分鐘的份，照量到的速度；還沒量到的一台 2 個（`BalanceRules.StaySeconds`） | 程式 |
+| A-27.11 | 2.27.0 | 哨站的止血和止痛藥：夠三分之一的人用，至少 2（`Harbor.LeastCare`）；用得多快沒有量過 | 程式 |
 
 ## 設定視窗、撤離和保乾（2.22.3）
 
@@ -1457,6 +1459,7 @@ flowchart TD
 | `Roster` 的認領和回絕（`RosterClaims.Connect`、`Roster.TetherRefused`） | `App/RosterClaims.cs` | 各功能的認領（滅火隊、損管任務、陪同、反射）給名冊的空閒判斷用；留守的人說「我在顧反應爐，走不開。」（`ReactorFuel.SayFar`） |
 | `HomeScope.Tethered` | `Roster.TetherReason` | 被栓住的 bot（燃料留守）不接一般的哨站工作 |
 | `HomeScope.WatchHeld`、`TakeGate.PlayerMovedWithin`／`MovedBy`／`InDeconBin`／`Hauled`（`PlayerMade`／`MadeFor` 由 `Fabrication` 設） | `SubWatch.Held`、`Ownership.PlayerTouchedWithin`／`PlayerToucher`、`DeconBins.Holds`、`BulkHaul.Claims`（2.23.0） | 哨站閘門算進留船值班；拿東西把關的事實由各功能提供（2.22.1） |
+| `DockGate.FloorOf`/`StaysPut`/`Crossed`、`TakeGate.StaySince`（2.27.0） | `Harbor.FloorOf`、`.StaysPut`、`.Crossed`、`.StaySince` | 船和自家哨站之間過橋的東西只有一道門（在 `Crew`）；一邊至少留幾個、什麼永遠不過橋、什麼這次停靠過過橋，是兩邊平衡知道的事 |
 | `Phases.Set` × 8 | 每秒的連鎖分成第 0–7 段（`ItemScan.Swap` … `Outcomes.Slice`） | `<RuntimeFixes slicer>` 開著時，畫格驅動（think 掛鉤）每格畫面跑一段；`WorldState.Refreshed` 留作 slicer=false 的舊路（2.22.4） |
 | `ShipMode.Signals` | `ShipSignalSource.Read` | 全船狀態（L0）讀事故、交戰、進水和召回，不直接叫功能（2.22.4） |
 | `Speech.ShipCrisis`、`HomeScope.SubNeedsHands` | `ShipMode.Live` 時接 `ShipMode.Crisis`、`ShipMode.NeedsHands` | 無線電的危急和哨站人手照全船狀態；`shipmode` 關時照舊旗標（2.22.4） |

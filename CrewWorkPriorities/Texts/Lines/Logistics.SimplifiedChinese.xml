@@ -55,7 +55,7 @@
   <cwpline.storage.cab.yours>[cabinet]（[room]）：你们指定放[kinds]。</cwpline.storage.cab.yours>
   <cwpline.storage.cab.ours>[cabinet]（[room]）：船员自己拿来放[kinds]。</cwpline.storage.cab.ours>
   <cwpline.storage.cab.wrong>放错的：[items]。</cwpline.storage.cab.wrong>
-  <cwpline.storage.cab.how>指定：!柜子 武器（可以写几种）；!柜子 忘掉；!柜子 清单；!柜子 放错。可以放：[kinds]。</cwpline.storage.cab.how>
+  <cwpline.storage.cab.how>指定：!柜子 武器（可以写几种）；!柜子 别动；!柜子 忘掉；!柜子 清单；!柜子 放错。可以放：[kinds]。</cwpline.storage.cab.how>
   <cwpline.storage.cab.unknown>不认得“[word]”。可以放：[kinds]。</cwpline.storage.cab.unknown>
   <cwpline.storage.cab.none>先打开那个柜子，或站到它旁边再说。</cwpline.storage.cab.none>
   <cwpline.storage.cab.two>旁边不止一个柜子，先打开你要的那一个再说。</cwpline.storage.cab.two>
@@ -70,6 +70,9 @@
   <cwpline.storage.cab.wrongall>放错地方的（有空会搬）：</cwpline.storage.cab.wrongall>
   <cwpline.storage.cab.clean>没有放错地方的东西。</cwpline.storage.cab.clean>
   <cwpline.storage.cab.more>还有 [n] 个柜子。</cwpline.storage.cab.more>
+  <cwpline.storage.cab.keep>[cabinet]（[room]）没有人会动了。</cwpline.storage.cab.keep>
+  <cwpline.storage.cab.kept>这个柜子说好不动的。</cwpline.storage.cab.kept>
+  <cwpline.storage.cab.nobody>别动</cwpline.storage.cab.nobody>
   <cwpline.storage.locked>[cabinet]（[room]）我们没有人打得开，[item]没地方放。</cwpline.storage.locked>
   <cwpline.storage.locked.few>[cabinet]（[room]）只有我们 [n] 个人打得开，敌人来时其他人拿不到里面的武器。把它解锁，或指定一个没上锁的柜子放武器。</cwpline.storage.locked.few>
 </infotexts>

@@ -177,7 +177,7 @@ namespace CrewWorkPriorities
             {
                 if (box == main || box.Mobile || box.Craft || box.Place != main.Place || box.Item.Removed || box.Container?.Inventory == null) { continue; }
                 if (box.Zone != main.Zone && box.Zone != zone) { continue; }
-                if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item) || box.Item.HasTag(HomeTag(kind)) || MainKinds(box) >= KindCap(box)) { continue; }
+                if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item) || Kept(box.Item) || box.Item.HasTag(HomeTag(kind)) || MainKinds(box) >= KindCap(box)) { continue; }
                 if (box.Item == left || AssignedFor(box, kind) == Assigned.ForOthers || !Takes(box, item, zone)) { continue; }
                 int room = FreeSlots(box, sample);
                 if (room < needFree) { continue; }

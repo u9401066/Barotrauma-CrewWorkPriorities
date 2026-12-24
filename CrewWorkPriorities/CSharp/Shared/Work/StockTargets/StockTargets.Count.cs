@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
             public readonly List<Item> Loose = new List<Item>();
             /// <summary>The station's spares the sub may draw (fullest first), at most <see cref="StockGap.Drawable"/> of them are taken.</summary>
             public readonly List<Item> Spares = new List<Item>();
-            /// <summary>2.22.7 recheck 5 (r5a-2): what the station keeps of <see cref="Spares"/> for the sub's draws (StationReserve; sub rows).</summary>
+            /// <summary>2.22.7 recheck 5 (r5a-2): what the station keeps of <see cref="Spares"/> for the sub's draws (Harbor.StationFloor; sub rows).</summary>
             public int Reserve;
             /// <summary>Being made at a fabricator now (counted against the craft).</summary>
             public int Making;

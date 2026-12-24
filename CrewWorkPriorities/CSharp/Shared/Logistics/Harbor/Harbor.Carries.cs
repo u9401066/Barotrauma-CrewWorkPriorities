@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
         /// <summary>One carry the station offers: what, where to, and how it went.</summary>
         private sealed class Carry
         {
-            /// <summary>Spares, Surplus, Aboard or Tidy.</summary>
+            /// <summary>Spares, Aboard or Tidy.</summary>
             public HomeTask Task;
             /// <summary>The board key (Restock, the lead item's id, the task).</summary>
             public WorkKey Key;
@@ -51,12 +51,8 @@ namespace CrewWorkPriorities
             public Character Bot;
             /// <summary>The carry under way.</summary>
             public AIObjectiveHarborCarry Objective;
-            /// <summary>2.22.6.1 (H4): the last Start returned null because another character still had the load in its pockets.</summary>
-            public bool StartHeld;
             /// <summary>2.26.2: the last Start returned null for the bot's own sake (no free pocket, no cabinet it may use): the load is somebody else's to take.</summary>
             public bool NotHis;
-            /// <summary>2.22.6.1 (H4): the holder was relieved before the next one started; the load is not set aside if that one can't start.</summary>
-            public bool HandedOff;
         }
 
         /// <summary>The carries offered or under way, by key.</summary>
@@ -88,9 +84,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// May a bot take this item for the station's work: there, loose or in a cabinet (never on someone), not a player's
-        /// (TakeGate), promised to nobody else (a gun or a piece of gear he is on his way to), not set aside. <paramref name="bot"/> null: no bot asked yet (the offer; 2.22.6.1 H4, &lt;HomeFixes
-        /// handover&gt;: TakeGate's verdict is asked there too, without its journal line, so what a player just put down is
-        /// never offered and then refused at the grant).
+        /// (TakeGate), promised to nobody else (a gun or a piece of gear he is on his way to), not set aside. <paramref name="bot"/> null: no
+        /// bot asked yet (the offer: <see cref="Storage.MayOffer"/>, so nothing is offered that the grant refuses).
         /// </summary>
         private static bool Takeable(Item item, Character bot, double now)
         {
@@ -98,8 +93,8 @@ namespace CrewWorkPriorities
             if (item.GetRootInventoryOwner() is Character holder && holder != bot) { return false; }
             // Asked at the grant too: a load only offered is still anybody's, and somebody may have set out for a piece of it meanwhile.
             if (Armory.Promised(item, bot) || Sidearm.Reserved(item, bot) || (Outfit.ReservedBy(item) is Character by && by != bot)) { return false; }
-            if (bot == null) { return !Fixes.HarborHandover.On || TakeGate.Judge(item) == PlayerFirstVerdict.Free; }
-            // Its own load is no other's (one bot takes it over from another while that one still has the job).
+            if (bot == null) { return Storage.MayOffer(item, now, out _, put: false); }
+            // Its own load is no other's.
             if (Carries(item) && !BulkHaul.Claims(item) && TakeGate.Judge(item) == PlayerFirstVerdict.Hauled) { return true; }
             return TakeGate.May(item, bot, Audit.Mechanism.Harbor);
         }
@@ -114,7 +109,7 @@ namespace CrewWorkPriorities
             var lead = carry.Items[0];
             // 2.22.6.1 (H4): a station carry is far work, so a tethered bot (the sub watch, the reactor warden) is never given
             // one, also not in the solve that grants its watch (the matrix's Tether block sees the new watch lease's row).
-            var needs = (Fixes.HarborHandover.On ? WorkNeeds.Far : WorkNeeds.None) | (carry.Floor ? WorkNeeds.BothHands : WorkNeeds.None);
+            var needs = WorkNeeds.Far | (carry.Floor ? WorkNeeds.BothHands : WorkNeeds.None);
             var offer = new WorkOffer(carry.Key, carry.Label, Audit.Mechanism.Harbor, value, siteHull: lead.CurrentHull?.ID ?? 0, cls: HomeTasks.ClassOf(carry.Task), needs: needs);
             var job = new HomeJob
             {
@@ -156,12 +151,7 @@ namespace CrewWorkPriorities
             if (carry.NotHis) { return null; }
             int free = Haul.HandsOnly(carry.Items[0]) ? 1 : Math.Min(Pockets.FreeAnySlots(inv), LoadSlots) * Math.Max(1, carry.Items[0].Prefab.GetMaxStackSize(inv));
             var items = carry.Items.Where(i => Takeable(i, bot, now)).Take(free).ToList();
-            carry.StartHeld = false;
-            if (items.Count == 0)
-            {
-                carry.StartHeld = carry.Items.Any(i => !i.Removed && i.GetRootInventoryOwner() is Character holder && holder != bot);
-                return null;
-            }
+            if (items.Count == 0) { return null; }
             var to = carry.Destination(bot, items[0]);
             var box = to?.GetComponent<ItemContainer>();
             var floor = box == null && carry.Floor ? CrateSpot(bot) : null;
@@ -176,7 +166,6 @@ namespace CrewWorkPriorities
             carry.Items = items;
             carry.Into = to;
             carry.Bot = bot;
-            carry.HandedOff = false;
             var manager = ai.ObjectiveManager;
             var objective = new AIObjectiveHarborCarry(bot, manager, items, box, carry.To, floor);
             carry.Objective = objective;
@@ -189,99 +178,40 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The lease ended: what went in is counted for the docked summary, what is still on the bot is put away on the side
         /// it is on (a sub item back into the sub's storage, a station item into the station's), and a load that didn't
-        /// finish is set aside for a while. 2.22.6.1 (H4, &lt;HomeFixes handover&gt;): the end of a lease that is not the carry's
-        /// running one (a relieved holder after the next one started, or a next one that couldn't start while the carry runs)
-        /// only puts away what that bot has (<see cref="EndedAside"/>); a holder relieved before the next one started hands
-        /// the carry on (<see cref="HandedOn"/>); neither sets anything aside, nor does a next one that couldn't start
-        /// because the old holder still had the load.
+        /// finish is set aside for a while. Handed to another (the board starts him only after this, Leases.Grant): what is left stays
+        /// offered for him.
         /// </summary>
         private static void Ended(Carry carry, BoardLease lease, LeaseEnd end, string why)
         {
-            if (Fixes.HarborHandover.On && lease?.Bot != null)
-            {
-                if (carry.Bot != null && lease.Bot != carry.Bot)
-                {
-                    EndedAside(carry, lease, end, why);
-                    return;
-                }
-                if (carry.Bot == lease.Bot && end == LeaseEnd.Relieved)
-                {
-                    HandedOn(carry, lease, end, why);
-                    return;
-                }
-            }
-            carries.Remove(carry.Key);
             var bot = carry.Bot;
             var objective = carry.Objective;
             int stored = objective?.Stored.Count ?? 0;
             if (stored > 0) { CountDone(carry, objective.Stored); }
-            double now = GameClock.Now;
-            if (bot?.AIController is HumanAIController ai)
+            int kept = PutAway(bot, carry.Items, crossing: carry.To != null);
+            string how = $"{end}{(string.IsNullOrEmpty(why) ? "" : $"：{why}")}";
+            if (end == LeaseEnd.Relieved)
             {
-                if (objective != null && ai.ObjectiveManager.Objectives.Contains(objective)) { ai.ObjectiveManager.Objectives.Remove(objective); }
-                foreach (var item in carry.Items.Where(i => !i.Removed && i.GetRootInventoryOwner() == bot))
-                {
-                    if (carry.To != null) { Belongs(item, bot); }
-                    // 2.23.0: under attack it stays in the pocket (the tidying puts it away after); no walk to a cabinet now.
-                    if (!StationAlarm.On) { ai.StoreItem(item); }
-                }
+                var left = carry.Items.Where(i => !i.Removed && (carry.Into == null || i.Container != carry.Into)).ToList();
+                (carry.Bot, carry.Objective, carry.Into) = (null, null, null);
+                if (left.Count > 0) { carry.Items = left; }
+                if (bot != null) { Log($"{bot.Name}：{HomeTasks.Label(carry.Task)} 放進 {stored} 件（{how}），剩下的交給下一個人{(kept > 0 ? $"，身上的 {kept} 件先收好" : "")}", Color.LightGray); }
+                return;
             }
+            carries.Remove(carry.Key);
             if (stored >= carry.Items.Count && carry.Items.Count > 0) { return; }
             // Taken off it for something more urgent, an order or a player: no failure, offered again at the next scan.
             if (end is LeaseEnd.Preempted or LeaseEnd.Ordered or LeaseEnd.Player or LeaseEnd.Unfit) { return; }
-            // 2.22.6.1 (H4): a carry handed on that the next bot never started, or one that couldn't start because the old
-            // holder still had the load in its pockets, is no failure of the load: offered again once it is put away.
             // 2.26.2: nor is one that this bot has no pocket or no cabinet for.
             if (bot == null && carry.NotHis) { return; }
-            if (Fixes.HarborHandover.On && bot == null && (carry.HandedOff || (end == LeaseEnd.Released && carry.StartHeld))) { return; }
-            foreach (var item in carry.Items.Where(i => !i.Removed && (carry.Into == null || i.Container != carry.Into))) { carrySkip[item] = now + CarrySkip; }
-            if (bot != null) { Log($"{bot.Name}：{HomeTasks.Label(carry.Task)} 放進 {stored}/{carry.Items.Count}（{end}{(string.IsNullOrEmpty(why) ? "" : $"：{why}")}），沒放進的 {CarrySkip / 60:0} 分鐘內不再搬", Color.LightGray); }
+            // Not what somebody has on him when nobody started: it is offered again once it is put away.
+            foreach (var item in carry.Items.Where(i => !i.Removed && (carry.Into == null || i.Container != carry.Into) && (bot != null || i.GetRootInventoryOwner() is not Character))) { carrySkip[item] = GameClock.Now + CarrySkip; }
+            if (bot != null) { Log($"{bot.Name}：{HomeTasks.Label(carry.Task)} 放進 {stored}/{carry.Items.Count}（{how}），沒放進的 {CarrySkip / 60:0} 分鐘內不再搬", Color.LightGray); }
         }
 
         /// <summary>
-        /// 2.22.6.1 (H4): the end of a lease that isn't the carry's running one (a relieved holder whose successor already
-        /// started, or a successor that couldn't start while the carry runs): HomeJobs.Ended already took that lease's own
-        /// objective off its bot; what went in is counted, what that bot has in its pockets is put away on its side. The
-        /// carry, its running objective and the set-asides are not touched.
+        /// What of a load over the dock (the empties' products too, Empties.Recycle.cs) the bot still has is put away on the side it is
+        /// on, that side's again; returns how many. <paramref name="crossing"/> false: tidying, whose it is stays.
         /// </summary>
-        private static void EndedAside(Carry carry, BoardLease lease, LeaseEnd end, string why)
-        {
-            var bot = lease.Bot;
-            var own = lease.Objective as AIObjectiveHarborCarry;
-            int stored = own?.Stored.Count ?? 0;
-            if (stored > 0) { CountDone(carry, own.Stored); }
-            int kept = PutAway(carry, bot, own?.Items ?? carry.Items);
-            if (own == null && kept == 0) { return; }
-            Log($"{bot.Name}：{HomeTasks.Label(carry.Task)} 放進 {stored}/{own?.Items.Count ?? 0}（{end}{(string.IsNullOrEmpty(why) ? "" : $"：{why}")}），{carry.Bot.Name} 接著搬" +
-                (kept > 0 ? $"，身上的 {kept} 件先收好" : ""), Color.LightGray);
-        }
-
-        /// <summary>
-        /// 2.22.6.1 (H4): the running holder was relieved before its successor started: what went in is counted, its pockets
-        /// are put away, and the carry stays offered for the successor (no holder, no set-aside). If the successor can't
-        /// start either, the load is not set aside (<see cref="Carry.HandedOff"/>).
-        /// </summary>
-        private static void HandedOn(Carry carry, BoardLease lease, LeaseEnd end, string why)
-        {
-            var bot = lease.Bot;
-            var objective = carry.Objective;
-            int stored = objective?.Stored.Count ?? 0;
-            if (stored > 0) { CountDone(carry, objective.Stored); }
-            int kept = PutAway(carry, bot, carry.Items);
-            var left = carry.Items.Where(i => !i.Removed && (carry.Into == null || i.Container != carry.Into)).ToList();
-            carry.Bot = null;
-            carry.Objective = null;
-            carry.Into = null;
-            carry.HandedOff = true;
-            carry.Items = left.Count > 0 ? left : carry.Items;
-            Log($"{bot.Name}：{HomeTasks.Label(carry.Task)} 放進 {stored}/{(objective?.Items.Count ?? 0)}（{end}{(string.IsNullOrEmpty(why) ? "" : $"：{why}")}），" +
-                $"沒放進的留給下一個人{(kept > 0 ? $"（身上的 {kept} 件先收好）" : "")}", Color.LightGray);
-        }
-
-        /// <summary>What of these items the bot still has is put away on the side it is on (that side's again); returns how many.</summary>
-        private static int PutAway(Carry carry, Character bot, IEnumerable<Item> items) => PutAway(bot, items, crossing: carry.To != null);
-
-        /// <summary>The same for anybody's load over the dock (the empties' products, Empties.Recycle.cs); <paramref name="crossing"/> false: tidying, whose it is stays.</summary>
         internal static int PutAway(Character bot, IEnumerable<Item> items, bool crossing = true)
         {
             if (bot?.AIController is not HumanAIController ai) { return 0; }
@@ -289,6 +219,7 @@ namespace CrewWorkPriorities
             foreach (var item in items.Where(i => !i.Removed && i.GetRootInventoryOwner() == bot).ToList())
             {
                 if (crossing) { Belongs(item, bot); }
+                // 2.23.0: under attack it stays in the pocket (the tidying puts it away after); no walk to a cabinet now.
                 if (!StationAlarm.On) { ai.StoreItem(item); }
                 n++;
             }
@@ -322,7 +253,7 @@ namespace CrewWorkPriorities
         private static void StepCarries(double now)
         {
             if (carrySkip.Count > 0) { foreach (var item in carrySkip.Where(p => p.Key.Removed || now >= p.Value).Select(p => p.Key).ToList()) { carrySkip.Remove(item); } }
-            if (!Fixes.HarborHandover.On || carries.Count == 0) { return; }
+            if (carries.Count == 0) { return; }
             foreach (var key in carries.Where(p => p.Value.Bot == null && HomeJobs.Of(p.Key) == null && Leases.Holder(p.Key) == null).Select(p => p.Key).ToList()) { carries.Remove(key); }
         }
 

@@ -5,22 +5,32 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// 2.22.1 (母港自主): what the station's spares and the home backlog read from the machine upkeep: how many station
-    /// machines of each kind there are, how many swaps the station's machines took this round (the stay's measured use,
-    /// <see cref="Harbor"/> keeps the docking's mark), and how many station machines still wait for their leave top-up.
+    /// machines of each kind there are and what they use up (<see cref="Harbor"/>'s wants), and how many station machines still wait for their leave top-up.
     /// Read-only accessors; the swaps themselves are unchanged.
     /// </summary>
     internal static partial class Refuel
     {
-        /// <summary>Station swaps this round: [0] fuel machines, [1] oxygen machines.</summary>
-        private static int[] stationSwaps => Mine.stationSwaps;
         /// <summary>Station machines below their leave level that the upkeep looks after (set each second in Update).</summary>
         private static ref int topUpLeft => ref Mine.topUpLeft;
 
-        /// <summary>One more swap at a station machine of this kind.</summary>
-        private static void CountStationSwap(bool oxygen) => stationSwaps[oxygen ? 1 : 0]++;
-
-        /// <summary>Swaps the station's machines of this kind took this round (Harbor subtracts the count at docking).</summary>
-        internal static int StationSwaps(bool oxygen) => stationSwaps[oxygen ? 1 : 0];
+        /// <summary>
+        /// 2.27.0: what the station's machines of this kind use up: how many there are, their measured burn together (% a second), those
+        /// with none measured, the units a world step takes from them while the station is alone, and the units in them now.
+        /// </summary>
+        internal static (int Machines, float Burn, int Unknown, float Alone, float Held) StationBurn(bool oxygen)
+        {
+            (int Machines, float Burn, int Unknown, float Alone, float Held) all = default;
+            for (int i = 0; i < machines.Count; i++)
+            {
+                var m = machines[i];
+                if (m.Place != HomePlace.Station || m.Oxygen != oxygen || m.Item.Removed || m.Container.Inventory == null) { continue; }
+                all.Machines++;
+                if (m.Rate > MinRate) { all.Burn += m.Rate; } else { all.Unknown++; }
+                all.Alone += HomeNeeds.UsesAlone(m.Item.Prefab);
+                all.Held += FuelLevel(m, out _) / 100f;
+            }
+            return all;
+        }
 
         /// <summary>
         /// How many station machines of this kind the upkeep knows (listed while the station counts for life support). 2.22.10

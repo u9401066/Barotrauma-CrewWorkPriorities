@@ -109,8 +109,8 @@ namespace CrewWorkPriorities
                     if (samples.Count < 24 && KindOf(it.Prefab) == kind && samples.All(s => s.Prefab != it.Prefab)) { samples.Add(it); }
                 }
             }
-            // 2.25.0: never one the players set for other things.
-            var takes = boxes.Values.Where(b => b.Place == place && !b.Mobile && !b.Craft && !b.Item.Removed && AssignedFor(b, kind) != Assigned.ForOthers && samples.Any(s => Takes(b, s, zone))).ToList();
+            // 2.25.0: never one the players set for other things; 2.27.0: nor one nobody touches.
+            var takes = boxes.Values.Where(b => b.Place == place && !b.Mobile && !b.Craft && !b.Item.Removed && !Kept(b.Item) && AssignedFor(b, kind) != Assigned.ForOthers && samples.Any(s => Takes(b, s, zone))).ToList();
             if (takes.Count == 0) { return null; }
             int Votes(Box b) => samples.Count(s => s.IsContainerPreferred(b.Container, out bool defined, out bool secondary) && defined && !secondary);
             // 2.22.7 F1 (FIXPLAN-1218 S7-4, <StockFixes mainrepick>): a cabinet under its kind cap first, and the most usable

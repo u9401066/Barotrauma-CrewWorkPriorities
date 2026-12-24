@@ -160,7 +160,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool SourceOk(Item item, Character player)
         {
-            if (HomeScope.NotOurs(item)) { return false; }
+            if (HomeScope.Foreign(item)) { return false; }
             if (item.GetComponent<Pickable>() == null || item.GetRootInventoryOwner() is Character) { return false; }
             if (item.GetComponent<Holdable>() is Holdable held && held.Attached) { return false; }
             var place = HomeScope.PlaceOf((item.RootContainer ?? item).Submarine);

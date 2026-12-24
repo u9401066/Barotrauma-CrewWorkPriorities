@@ -144,7 +144,7 @@ namespace CrewWorkPriorities
             stored.Clear();
             foreach (var item in Item.ItemList)
             {
-                if (!FreshGrenade(item) || item.Illegitimate || !WorldState.IsCrewSub(item.Submarine) || item.GetRootInventoryOwner() is Character) { continue; }
+                if (!FreshGrenade(item) || HomeScope.NotOurs(item) || !WorldState.IsCrewSub(item.Submarine) || item.GetRootInventoryOwner() is Character) { continue; }
                 stored.Add(item);
             }
         }

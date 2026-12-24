@@ -161,7 +161,7 @@ namespace CrewWorkPriorities
             if (candidate == null || candidate.Removed || candidate.ConditionPercentage < min) { return false; }
             if (!Storage.IsRefillable(candidate, out bool kind) || kind != battery || !gear.CanBeContained(candidate)) { return false; }
             if (GearPlace(gear.Item) == HomePlace.Station
-                ? !Loadout.IsRestockSource(candidate, character, DrawNeed.Normal, HomePlace.Station, 0, 0, true)
+                ? !Loadout.IsSourceOf(HomePlace.Station, candidate, character)
                 : !Loadout.IsRestockSource(candidate, character)) { return false; }
             // Not one that is in use in other gear (a suit's tank, a lamp's cell): loose, on a shelf/dock, in a cabinet or a bag.
             // Never a sled's own drive cell (2.26.2). Any shelf or dock of its kind, working or not: a full cell in a dock with no power (a blackout) is still full.

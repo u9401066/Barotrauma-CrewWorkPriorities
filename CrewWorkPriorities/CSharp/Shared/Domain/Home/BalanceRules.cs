@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
         Air = 1,
         /// <summary>Energy: generator fuel, reactor rods, cells.</summary>
         Energy,
-        /// <summary>Weapons, rounds and turret ammunition.</summary>
+        /// <summary>Rounds and turret ammunition.</summary>
         Arms,
         /// <summary>Food and medicine.</summary>
         Food,
@@ -20,6 +20,21 @@ namespace CrewWorkPriorities
         Making,
         /// <summary>Crates new station modules are built from: into the station.</summary>
         Crates,
+    }
+
+    /// <summary>2.27.0: what becomes of a row's shortage: every one has an answer.</summary>
+    internal enum RowState
+    {
+        /// <summary>Nothing is missing (or less than a trip is worth).</summary>
+        None,
+        /// <summary>The other side gives it: offered, or on its way.</summary>
+        Coming,
+        /// <summary>The other side could give it, and something holds it back (no room, a player just put it there).</summary>
+        Blocked,
+        /// <summary>Neither side has it to spare; the crew can make it.</summary>
+        Make,
+        /// <summary>... and can't make it.</summary>
+        Buy,
     }
 
     /// <summary>One side of a row: what it has (what is on its way there included), what it wants, and what it never gives away.</summary>
@@ -67,8 +82,8 @@ namespace CrewWorkPriorities
     /// <summary>
     /// 兩邊平衡 (2.26.2): one rule for every stock at home. The side short of its want gets what the other holds above its keep.
     /// A side's keep is never below its want, so whoever gave is not short afterwards, whoever received has no more than it
-    /// wants, and nothing goes to and fro. The wants come from what each side uses: its machines, its people, its guns, and
-    /// where things are made.
+    /// wants, and nothing goes to and fro. 2.27.0: the station wants only what something there uses up (<see cref="Uses"/>,
+    /// <see cref="Food"/>); the sub its targets, and what is made or taken apart aboard.
     /// </summary>
     internal static class BalanceRules
     {
@@ -76,8 +91,10 @@ namespace CrewWorkPriorities
         public const int UsualSteps = 3;
         /// <summary>... and the most that is provided for.</summary>
         public const int MostSteps = 15;
-        /// <summary>The sub's cabinets are full above this share of their slots: what it has too much of goes over without being needed there.</summary>
-        public const float Full = 0.85f;
+        /// <summary>What the station's machines burn is provided for this long a stay (game seconds; APPROX A-27.10).</summary>
+        public const float StaySeconds = 1200f;
+        /// <summary>... and units for a machine whose burn isn't measured yet.</summary>
+        private const int Unmeasured = 2;
         /// <summary>People one unit of food lasts a world step (Home &amp; Harbor: a third of the population a step).</summary>
         private const int EatersPerUnit = 3;
 
@@ -94,9 +111,17 @@ namespace CrewWorkPriorities
             return default;
         }
 
-        /// <summary>What a full sub sends over although the station isn't short: what it can give, until the station holds <paramref name="cap"/>.</summary>
-        public static BalanceMove Spill(in BalanceSide boat, in BalanceSide station, int cap) =>
-            new BalanceMove(HomeSide.Station, Math.Min(boat.Spare, Math.Max(0, cap - station.Have)));
+        /// <summary>
+        /// What becomes of the shortage: <paramref name="move"/> is what the rule would send, <paramref name="coming"/> how many of those are
+        /// offered or carried; <paramref name="left"/>: how many are missing beyond that. A shortage under its batch is none.
+        /// </summary>
+        public static RowState State(in BalanceSide boat, in BalanceSide station, int batch, int over, in BalanceMove move, int coming, bool craftable, out int left)
+        {
+            int least = Math.Max(1, batch);
+            int missing = (boat.Missing >= least ? boat.Missing : 0) + (station.Missing >= Math.Max(least, over) ? station.Missing : 0);
+            left = Math.Max(0, missing - Math.Max(0, coming));
+            return missing == 0 ? RowState.None : left == 0 ? RowState.Coming : move.Count >= missing ? RowState.Blocked : craftable ? RowState.Make : RowState.Buy;
+        }
 
         /// <summary>A load already offered is still right: the receiver, with the load, isn't over what it may hold, and the giver, without it, isn't short.</summary>
         public static bool StillRight(in BalanceSide from, in BalanceSide to, int most) => to.Have <= Math.Max(to.Want, most) && from.Have >= from.Want;
@@ -105,10 +130,15 @@ namespace CrewWorkPriorities
         public static int Steps(int? last) => Math.Max(UsualSteps, Math.Min(MostSteps, last ?? UsualSteps));
 
         /// <summary>
-        /// Fuel for the station's generators: spares for the stay (<paramref name="spares"/>) or one per machine and step while it is
-        /// alone, whichever is more, and the reserve. No machine: none.
+        /// What the station's machines of one kind use up: their burn together (<paramref name="burn"/>, % of a unit a second) over a stay,
+        /// two for each whose burn isn't known (<paramref name="unknown"/>), what they use while the station is alone (<paramref name="alone"/>
+        /// units a world step) beyond the units in them (<paramref name="held"/>), and the reserve.
         /// </summary>
-        public static int Fuel(int spares, int machines, int steps, int reserve) => machines <= 0 ? 0 : Math.Max(spares, machines * Math.Max(0, steps)) + Math.Max(0, reserve);
+        public static int Uses(float burn, int unknown, float alone, int steps, float held, int reserve) =>
+            Up(Math.Max(0f, burn) * StaySeconds / 100f) + Unmeasured * Math.Max(0, unknown) + Math.Max(0, Up(alone * Math.Max(0, steps) - held)) + Math.Max(0, reserve);
+
+        /// <summary>Rounded up, a hair's rounding error aside.</summary>
+        private static int Up(float units) => (int)Math.Ceiling(units - 0.001f);
 
         /// <summary>Food for the station's people while it is alone.</summary>
         public static int Food(int residents, int steps) => (Math.Max(0, residents) * Math.Max(0, steps) + EatersPerUnit - 1) / EatersPerUnit;
@@ -120,35 +150,27 @@ namespace CrewWorkPriorities
         public static int Batch(int want) => Math.Max(1, want / 4);
 
         /// <summary>
-        /// A material: a stack where it is worked with, and nothing kept where it isn't. Both make things: the sub's stack first (it sails
-        /// with it, and what is lent to the station can't be fetched at sea), the station up to a stack of what is left above the sub's
-        /// keep. Nobody makes anything: it stays where it is.
+        /// A material: up to a stack aboard where something is made of it (the crafts take from the sub alone, and at sea nothing can be
+        /// fetched); nothing in the station uses its own. What neither side has is no shortage here. <paramref name="batch"/>: a quarter of a
+        /// stack missing is worth a trip, whatever little the station has.
         /// </summary>
-        public static (BalanceSide Boat, BalanceSide Station) Material(int boatHave, int stationHave, int stack, bool boatMakes, bool stationMakes)
+        public static (BalanceSide Boat, BalanceSide Station) Material(int boatHave, int stationHave, int stack, out int batch)
         {
-            if (!boatMakes && !stationMakes) { return Stays(boatHave, stationHave); }
-            var boat = Maker(boatHave, stack, boatMakes);
-            int share = boatMakes ? Math.Max(0, Math.Min(stack, boatHave + stationHave - boat.Keep)) : stack;
-            return (boat, Maker(stationHave, share, stationMakes));
+            int want = Math.Min(stack, boatHave + stationHave);
+            batch = stack - boatHave >= Batch(stack) ? 1 : Batch(stack);
+            return (new BalanceSide(boatHave, want, want + Slack(stack)), new BalanceSide(stationHave, 0, 0));
         }
 
-        /// <summary>An ore or another thing only taken apart: all of it where that is done, half each where both can.</summary>
+        /// <summary>An ore or another thing only taken apart: all of it where that is done; where both can, or neither, it stays.</summary>
         public static (BalanceSide Boat, BalanceSide Station) Raw(int boatHave, int stationHave, bool boatBreaks, bool stationBreaks)
         {
-            if (!boatBreaks && !stationBreaks) { return Stays(boatHave, stationHave); }
+            if (boatBreaks == stationBreaks) { return (new BalanceSide(boatHave, 0, BalanceSide.All), new BalanceSide(stationHave, 0, BalanceSide.All)); }
             int all = boatHave + stationHave;
-            if (boatBreaks && stationBreaks) { return (Maker(boatHave, all / 2, true), Maker(stationHave, all / 2, true)); }
             return boatBreaks ? (new BalanceSide(boatHave, all, BalanceSide.All), new BalanceSide(stationHave, 0, 0)) : (new BalanceSide(boatHave, 0, 0), new BalanceSide(stationHave, all, BalanceSide.All));
         }
 
         /// <summary>A module's crate: all of them into the station.</summary>
         public static (BalanceSide Boat, BalanceSide Station) Crate(int boatHave, int stationHave) =>
             (new BalanceSide(boatHave, 0, 0), new BalanceSide(stationHave, boatHave + stationHave, BalanceSide.All));
-
-        /// <summary>Nothing of it moves.</summary>
-        private static (BalanceSide, BalanceSide) Stays(int boatHave, int stationHave) => (new BalanceSide(boatHave, 0, BalanceSide.All), new BalanceSide(stationHave, 0, BalanceSide.All));
-
-        /// <summary>A side that works with the material (it wants <paramref name="want"/>), or doesn't.</summary>
-        private static BalanceSide Maker(int have, int want, bool makes) => makes ? new BalanceSide(have, want, want + Slack(want)) : new BalanceSide(have, 0, 0);
     }
 }

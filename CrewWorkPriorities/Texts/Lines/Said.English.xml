@@ -245,6 +245,8 @@
   <cwptext.5b079db0>finishing the trip in hand first</cwptext.5b079db0>
   <cwptext.a4406320>standing weapon: [0] takes [1]</cwptext.a4406320>
   <cwptext.a803b94f>can't open that cabinet</cwptext.a803b94f>
+  <!-- Combat/Armory/Sidearm.Lock.cs -->
+  <cwptext.aa9f276a>it is gone</cwptext.aa9f276a>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
   <cwptext.3ef7339f>hand over [0]</cwptext.3ef7339f>
   <cwptext.5c8fe38b>standing ammo [0]</cwptext.5c8fe38b>
@@ -535,6 +537,12 @@
   <!-- Crew/Awareness/Awareness.cs -->
   <cwptext.18e9023b> and more ([0] in all)</cwptext.18e9023b>
   <cwptext.93d18371>reactor overheating</cwptext.93d18371>
+  <!-- Crew/HomeScope/DockGate.cs -->
+  <cwptext.4a8627b5>a player put it there this stay</cwptext.4a8627b5>
+  <cwptext.6ca6f9ab>the station keeps [0]</cwptext.6ca6f9ab>
+  <cwptext.7086256d>it was brought over only this stay</cwptext.7086256d>
+  <cwptext.9c0c660f>the ship keeps [0]</cwptext.9c0c660f>
+  <cwptext.cf11d26b>that side has a usable one of its own</cwptext.cf11d26b>
   <!-- Crew/HomeScope/HomeScope.Origin.cs -->
   <cwptext.16b1def3>outside</cwptext.16b1def3>
   <cwptext.ec5e73ef> and more ([0] kinds)</cwptext.ec5e73ef>
@@ -887,10 +895,17 @@
   <cwptext.168fa14a>bring to a player</cwptext.168fa14a>
   <cwptext.5cc98983>from the station aboard</cwptext.5cc98983>
   <cwptext.d3b8912d>scrap crate</cwptext.d3b8912d>
-  <cwptext.e535401f>moving surplus to the station</cwptext.e535401f>
   <cwptext.fe4b65c8>to the station</cwptext.fe4b65c8>
   <!-- Domain/Home/PlayerFirstRule.cs -->
+  <cwptext.08951c71>in a cabinet we agreed to leave alone</cwptext.08951c71>
+  <cwptext.60448219>in the deconstruct bin</cwptext.60448219>
+  <cwptext.79b13b45>a player has it open</cwptext.79b13b45>
+  <cwptext.92818f9a>being hauled by the crate</cwptext.92818f9a>
+  <cwptext.97e7b212>a player has it on him</cwptext.97e7b212>
+  <cwptext.982f2591>a player just made it</cwptext.982f2591>
+  <cwptext.ac8ccc9c>a player just put it there</cwptext.ac8ccc9c>
   <cwptext.d0b51215>may be taken</cwptext.d0b51215>
+  <cwptext.f2509993>a resident's</cwptext.f2509993>
   <!-- Domain/Home/StockTarget.cs -->
   <cwptext.3e317037>the station's batteries</cwptext.3e317037>
   <cwptext.501f37e3>oxygen tank</cwptext.501f37e3>
@@ -1533,11 +1548,22 @@
   <cwptext.c144ce9e>the most: [0] ×[1] ([2])</cwptext.c144ce9e>
   <cwptext.c96ad1f5>; [0]: fix that and the station refills them by itself</cwptext.c96ad1f5>
   <!-- Logistics/Harbor/Harbor.Balance.cs -->
+  <cwptext.2f6c1576>somebody needs it to make something</cwptext.2f6c1576>
+  <cwptext.44d88f4b>still lying on the floor or in a machine, to be put away first</cwptext.44d88f4b>
   <cwptext.821006ad>only [0] on the sub, [1] kept there</cwptext.821006ad>
   <cwptext.86c9ad59>no usable one on the sub either</cwptext.86c9ad59>
+  <cwptext.a59716b9>the station has only [0] and keeps [1]</cwptext.a59716b9>
   <cwptext.ae302c66>no room aboard</cwptext.ae302c66>
-  <cwptext.beeb33d4>the rest was put there by a player, or is in use</cwptext.beeb33d4>
   <cwptext.bf475af2>no room in the station</cwptext.bf475af2>
+  <cwptext.cfb3c4f5>the station has none to use either</cwptext.cfb3c4f5>
+  <!-- Logistics/Harbor/Harbor.Count.cs -->
+  <cwptext.01d019b6>in use as gear or in a weapon</cwptext.01d019b6>
+  <cwptext.21a15c53>somebody needs it, or carrying it just failed</cwptext.21a15c53>
+  <cwptext.63b26db1>it has a place of its own</cwptext.63b26db1>
+  <cwptext.6ca73944>not in an ordinary cabinet</cwptext.6ca73944>
+  <cwptext.79b85db7>there is something in it</cwptext.79b85db7>
+  <cwptext.a8c3d824>it hurts whoever is near</cwptext.a8c3d824>
+  <cwptext.f32a6fc9>a mission's cargo</cwptext.f32a6fc9>
   <!-- Logistics/Harbor/Harbor.Leaving.cs -->
   <cwptext.08a8f939>leaving port: the station's things go back to the station</cwptext.08a8f939>
   <!-- Logistics/Harbor/Harbor.Stay.cs -->
@@ -1712,7 +1738,6 @@
   <cwptext.693ab13a>stock→[0]</cwptext.693ab13a>
   <cwptext.a9af8a6f>put away already</cwptext.a9af8a6f>
   <cwptext.bfe0d280>needed for surgery or a handover</cwptext.bfe0d280>
-  <cwptext.c8fd803b>every cabinet aboard that takes it is full or can't be opened: make room or open one first</cwptext.c8fd803b>
   <!-- Logistics/Stock/StockLedger.Needs.cs -->
   <cwptext.0075e976>the medics can make it themselves</cwptext.0075e976>
   <cwptext.138f4df5>[0] empty, [1] have a place</cwptext.138f4df5>
@@ -1720,12 +1745,12 @@
   <cwptext.1fcbe644>[0] charging jobs</cwptext.1fcbe644>
   <cwptext.21be1022>[0] lying around</cwptext.21be1022>
   <cwptext.31eb0122>can't charge (no reactor margin, overload, a player just changed it, or powerfeed is off)</cwptext.31eb0122>
+  <cwptext.376a97ba>what lies about is left for now: [0]</cwptext.376a97ba>
   <cwptext.41162254>the blood bank draws its own (the ready check says what's missing)</cwptext.41162254>
   <cwptext.4c510901>surgery supplies (report only): better buy</cwptext.4c510901>
   <cwptext.540b5f59>take [0] spare ones from the sub to the station</cwptext.540b5f59>
   <cwptext.572f2135>none of the listed ways to get it works right now</cwptext.572f2135>
   <cwptext.58bb723f>[0] in the scrap crate</cwptext.58bb723f>
-  <cwptext.64020ab0>[0] lying around (needed for surgery or a handover, put away later)</cwptext.64020ab0>
   <cwptext.7760ae76>nobody can restock it</cwptext.7760ae76>
   <cwptext.82f5790a>the medics can't make it: better buy</cwptext.82f5790a>
   <cwptext.8741c149>materials for [0]</cwptext.8741c149>
@@ -1734,17 +1759,21 @@
   <cwptext.a1a2c121>the ammo stock loads it</cwptext.a1a2c121>
   <cwptext.a3ad3167>made at home as planned</cwptext.a3ad3167>
   <cwptext.a9908520>[0] lying around, [1] to be had at the station</cwptext.a9908520>
-  <cwptext.bc9f8b09>take the surplus to the station while home</cwptext.bc9f8b09>
-  <cwptext.bfbadd10>[0] lying about, [1]</cwptext.bfbadd10>
   <!-- Logistics/Stock/SurgicalStock.cs -->
   <cwptext.d9c55dad>[0] (operating table)</cwptext.d9c55dad>
   <!-- Logistics/Storage/FloorSweep.Board.cs -->
   <cwptext.5532c042>Putting away the [1] from [0].</cwptext.5532c042>
   <cwptext.61a0bdf3>pick up: [0]</cwptext.61a0bdf3>
   <cwptext.e895596c>There's [0] on the floor, I'll put it away.</cwptext.e895596c>
+  <!-- Logistics/Storage/FloorSweep.Trips.cs -->
+  <cwptext.0303a452>needed for an operation</cwptext.0303a452>
+  <cwptext.3c8eae6d>laid beside [0] for them to use</cwptext.3c8eae6d>
   <!-- Logistics/Storage/FloorSweep.cs -->
   <cwptext.2d6a45fb>move [0] away</cwptext.2d6a45fb>
   <cwptext.61c69384>[0] is blocking the way, I'll move it.</cwptext.61c69384>
+  <!-- Logistics/Storage/Storage.Access.cs -->
+  <cwptext.17c459d4>[0] is about to wear it</cwptext.17c459d4>
+  <cwptext.3a37039c>every cabinet for it is full or can't be opened; free a place or open one first</cwptext.3a37039c>
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwptext.0523fd31>for sale: [0]</cwptext.0523fd31>
   <cwptext.0b104f99>pockets full</cwptext.0b104f99>

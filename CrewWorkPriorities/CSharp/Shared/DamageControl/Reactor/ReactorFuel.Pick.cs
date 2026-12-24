@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool Loadable(Item i, Character bot)
         {
-            if (i == null || i.Removed || i.Illegitimate || !i.HasTag(FuelTag) || i.Container?.GetComponent<Reactor>() != null) { return false; }
+            if (i == null || i.Removed || !i.HasTag(FuelTag) || HomeScope.NotOurs(i) || i.Container?.GetComponent<Reactor>() != null) { return false; }
             if (!Settings.Leftovers) { return IsSpare(i); }
             if (i.GetRootInventoryOwner() is Character holder)
             {
@@ -166,8 +166,9 @@ namespace CrewWorkPriorities
             plan.News = own.Count - plan.Leftovers;
             plan.Choice = Best(watch, plan, own, bot);
             plan.FromStation = false;
-            if (plan.Choice == null && station.Count > 0 &&
-                HomeScope.MayDraw(HomePlace.Station, HomePlace.Sub, DrawNeed.Critical, station.Count, HomeScope.Settings.ReserveFuel, consumerHasUsable: own.Count > 0))
+            int there = station.Count;
+            if (plan.Choice == null && there > 0) { station.RemoveAll(i => !DockGate.May(i, HomePlace.Sub, DrawNeed.Critical, out _, there, own.Count > 0)); }
+            if (plan.Choice == null && station.Count > 0)
             {
                 considered?.AddRange(station);
                 plan.Choice = Best(watch, plan, station, bot);

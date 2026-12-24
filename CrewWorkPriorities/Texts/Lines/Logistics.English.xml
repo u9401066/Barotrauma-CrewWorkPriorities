@@ -55,7 +55,7 @@
   <cwpline.storage.cab.yours>[cabinet] ([room]): you set it for [kinds].</cwpline.storage.cab.yours>
   <cwpline.storage.cab.ours>[cabinet] ([room]): we picked it for [kinds] ourselves.</cwpline.storage.cab.ours>
   <cwpline.storage.cab.wrong>In the wrong place: [items].</cwpline.storage.cab.wrong>
-  <cwpline.storage.cab.how>To set it: !cabinet weapons (several kinds are fine); !cabinet forget; !cabinet list; !cabinet wrong. Kinds: [kinds].</cwpline.storage.cab.how>
+  <cwpline.storage.cab.how>To set it: !cabinet weapons (several kinds are fine); !cabinet keep; !cabinet forget; !cabinet list; !cabinet wrong. Kinds: [kinds].</cwpline.storage.cab.how>
   <cwpline.storage.cab.unknown>I don't know "[word]". Kinds: [kinds].</cwpline.storage.cab.unknown>
   <cwpline.storage.cab.none>Open that cabinet or stand next to it first.</cwpline.storage.cab.none>
   <cwpline.storage.cab.two>There's more than one cabinet here. Open the one you mean and say it again.</cwpline.storage.cab.two>
@@ -70,6 +70,9 @@
   <cwpline.storage.cab.wrongall>In the wrong place (we'll move them when there's time):</cwpline.storage.cab.wrongall>
   <cwpline.storage.cab.clean>Nothing is in the wrong place.</cwpline.storage.cab.clean>
   <cwpline.storage.cab.more>And [n] more cabinets.</cwpline.storage.cab.more>
+  <cwpline.storage.cab.keep>Nobody touches [cabinet] ([room]) any more.</cwpline.storage.cab.keep>
+  <cwpline.storage.cab.kept>We agreed to leave this one alone.</cwpline.storage.cab.kept>
+  <cwpline.storage.cab.nobody>nobody touches it</cwpline.storage.cab.nobody>
   <cwpline.storage.locked>None of us can open [cabinet] in [room], so there's nowhere to put [item].</cwpline.storage.locked>
   <cwpline.storage.locked.few>Only [n] of us can open [cabinet] in [room], so the others can't get the weapons out when we're attacked. Unlock it, or set a cabinet without a lock for weapons.</cwpline.storage.locked.few>
 </infotexts>

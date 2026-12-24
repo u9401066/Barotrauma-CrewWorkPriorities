@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
         internal static bool Rearmed(float oxygen, float airWarn) => oxygen >= airWarn + ReArm;
 
         /// <summary>
-        /// Why a spare is taken for the machine (<see cref="HomeScope.MayDraw"/>): a life-critical oxygen swap is a Critical
+        /// Why a spare is taken for the machine (<see cref="DockGate"/>): a life-critical oxygen swap is a Critical
         /// need (it may draw from the other place above its reserve); every other swap, the station's reactor or generator
         /// fuel included, is Normal and stays within its place.
         /// </summary>

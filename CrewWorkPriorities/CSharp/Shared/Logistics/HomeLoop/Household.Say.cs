@@ -34,6 +34,9 @@ namespace CrewWorkPriorities
         /// <summary>The list is shown: &lt;HomeFixes household&gt;, CWP on.</summary>
         private static bool On => Fixes.HouseholdList.On && Config.Enabled;
 
+        /// <summary>The list is said and shown (the docked summary leaves its rows to it).</summary>
+        internal static bool Shown => On;
+
         /// <summary>Docked at our station, nothing dangerous going on: the time to talk about the household.</summary>
         internal static bool MayTalk => HomeLoop.Stay != HomeMode.Away && HomeLoop.Stay != HomeMode.Busy && !StationAlarm.On && !Speech.Policy.InCrisis;
 
@@ -47,6 +50,8 @@ namespace CrewWorkPriorities
             catch (System.Exception e) { ModLog.Error("StationPower.Step", e); }
             try { SayDocked(now); }
             catch (System.Exception e) { ModLog.Error("Household.Step", e); }
+            try { SayLack(); }
+            catch (System.Exception e) { ModLog.Error("Household.SayLack", e); }
             try { ManagerStep(now); }
             catch (System.Exception e) { ModLog.Error("Household.ManagerStep", e); }
         }
@@ -62,13 +67,18 @@ namespace CrewWorkPriorities
             var rows = Rows();
             if (rows.Count == 0) { return; }
             Log.Key(LogArea.Logistics, $"[CWP 母港] 家務清單：{string.Join("；", rows.Select(r => Line(r.Row)))}");
-            string his = Bulletin(rows.Select(r => r.Row));
+            string tip = Harbor.MarkTip(), his = Storage.Then(Bulletin(rows.Select(r => r.Row)), tip);
             // Docked again within the minute: his report still stands.
             bool again = now - hisAt < DockHold && HomeScope.Manager != null;
             if (again || ManagerSays(Talk.Report, Topic.Readiness, his, "cwphousedock", DockHold))
             {
                 hisStay = saidStay;
-                if (!again) { hisAt = wordAt = now; }
+                if (!again)
+                {
+                    hisAt = wordAt = now;
+                    if (tip.Length > 0) { Harbor.TipTold(); }
+                }
+                if (rows.Any(r => r.Name == StockName && his.Contains(r.Row.Ask ?? r.Row.Brief))) { Harbor.LackTold(); }
                 // Water may have taken the first sentence: then the lights going out are still to be called (StationPower.Step).
                 if (rows.Any(r => r.Name == PowerName && (again || his.Contains(string.IsNullOrEmpty(r.Row.Brief) ? r.Row.Ask ?? "" : r.Row.Brief)))) { StationPower.Told(now); }
                 return;
@@ -76,9 +86,29 @@ namespace CrewWorkPriorities
             var top = rows.OrderByDescending(r => r.Row.Weight).First();
             var speaker = SubWatch.Watcher ?? Speech.Anyone(c => HomeScope.IsAtHome(c));
             if (speaker == null) { return; }
-            string text = Lines.Get("house.dock", "到家了，最要緊的是：[item]。", ("item", SaidLine(top.Row)));
-            if (Speech.Say(speaker, Talk.Report, Topic.Readiness, text, "cwphousedock", DockHold, crew: true) && top.Name == PowerName) { StationPower.Told(now); }
+            string text = Storage.Then(Lines.Get("house.dock", "到家了，最要緊的是：[item]。", ("item", SaidLine(top.Row))), tip);
+            if (!Speech.Say(speaker, Talk.Report, Topic.Readiness, text, "cwphousedock", DockHold, crew: true)) { return; }
+            if (top.Name == PowerName) { StationPower.Told(now); }
+            if (top.Name == StockName) { Harbor.LackTold(); }
+            if (tip.Length > 0) { Harbor.TipTold(); }
         }
+
+        /// <summary>
+        /// 2.27.0: what both sides lack, after the docking report only when something new is short or its answer changed: the manager, else the
+        /// watch or somebody at home.
+        /// </summary>
+        private static void SayLack()
+        {
+            if (!On || HomeLoop.Mode != HomeMode.Docked || !MayTalk || saidStay != HomeLoop.StayNumber) { return; }
+            string news = Harbor.LackNews();
+            if (news.Length == 0) { return; }
+            bool said = ManagerSays(Talk.Report, Topic.Readiness, news, "cwphouselack", LackHold) ||
+                ((SubWatch.Watcher ?? Speech.Anyone(c => HomeScope.IsAtHome(c))) is Character speaker && Speech.Say(speaker, Talk.Report, Topic.Readiness, news, "cwphouselack", LackHold, crew: true));
+            if (said) { Harbor.LackTold(); }
+        }
+
+        /// <summary>News of what both sides lack come this far apart at least (s).</summary>
+        private const float LackHold = 300f;
 
         /// <summary>"!狀態" and cwp_home: the list, one row a line, the most important first; "" away from home or switched off.</summary>
         internal static string Status()
@@ -139,16 +169,16 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// At most three short sentences from the rows: the most urgent trouble and who sees to it, what piles up and how far it is,
-        /// what only a player can decide. "": nothing worth a word.
+        /// what only a player can decide (2.27.0: as many of these as the three leave room for). "": nothing worth a word.
         /// </summary>
         internal static string Bulletin(IEnumerable<HouseRow> rows)
         {
             var list = rows.Where(r => r.Weight > HouseWeight.Hands).OrderByDescending(r => r.Weight).ToList();
             var trouble = list.FirstOrDefault(r => r.Weight > HouseWeight.Dirt && !string.IsNullOrEmpty(r.Brief));
             var pile = list.LastOrDefault(r => r.Weight <= HouseWeight.Dirt && !string.IsNullOrEmpty(r.Brief));
-            var ask = list.FirstOrDefault(r => !string.IsNullOrEmpty(r.Ask));
             var parts = new List<Worded> { trouble.Brief, pile.Brief };
-            if (!string.IsNullOrEmpty(ask.Ask)) { parts.Add(Lines.Get("house.mgr.ask", "要麻煩你：[what]", ("what", ask.Ask))); }
+            var asks = Worded.Join("；", "; ", list.Where(r => !string.IsNullOrEmpty(r.Ask)).Take(System.Math.Max(1, 3 - parts.Count(p => !p.IsEmpty))).Select(r => (Worded)r.Ask));
+            if (!asks.IsEmpty) { parts.Add(Lines.Get("house.mgr.ask", "要麻煩你：[what]", ("what", asks.Said))); }
             var all = Worded.Join("。", ". ", parts);
             return all.IsEmpty ? "" : Lines.Get("house.mgr.word", "[news]。", ("news", all.Said));
         }

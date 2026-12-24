@@ -48,6 +48,9 @@ namespace CrewWorkPriorities
             /// <summary>2.22.7: the stock ledger's kind whose target replaces <see cref="Min"/> (null: its own minimum only).</summary>
             public StockKind? Ledger;
             private CarryEntry equivalents;
+            private CarryEntry Same => equivalents ??= new CarryEntry { Items = Ids, Treats = Treats };
+            /// <summary>2.27.0: the medicine that does for this line, by prefab.</summary>
+            public HashSet<Identifier> Medicine => Same.Equivalents.Keys.Concat(Ids).ToHashSet();
 
             public bool Matches(Item item)
             {
@@ -56,8 +59,7 @@ namespace CrewWorkPriorities
                 if (Ids.Any(id => item.Prefab.Identifier == id || item.HasTag(id))) { return true; }
                 if (Kind != null && Kind(item)) { return true; }
                 if (Treats.Length == 0) { return false; }
-                equivalents ??= new CarryEntry { Items = Ids, Treats = Treats };
-                return equivalents.Matches(item);
+                return Same.Matches(item);
             }
         }
 
@@ -353,6 +355,9 @@ namespace CrewWorkPriorities
             }
             return keep;
         }
+
+        /// <summary>2.27.0: the list's lines about medicine for a hurt (by default what stops bleeding, what treats injuries): the prefabs each takes.</summary>
+        internal static IEnumerable<HashSet<Identifier>> CareKinds() => Settings.Needs.Where(n => n.Treats.Length > 0).Select(n => n.Medicine);
 
         /// <summary>Items looked at per step of the stepped stock list.</summary>
         private const int StockSlice = 2000;

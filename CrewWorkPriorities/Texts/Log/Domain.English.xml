@@ -14,14 +14,6 @@
   <cwplog.aceece29>storing at the station</cwplog.aceece29>
   <cwplog.d70b6435>bringing materials to the fabricator</cwplog.d70b6435>
   <cwplog.e5058b2d>crafting for the stock</cwplog.e5058b2d>
-  <!-- Domain/Home/PlayerFirstRule.cs -->
-  <cwplog.60448219>in the deconstruct bin</cwplog.60448219>
-  <cwplog.79b13b45>a player has it open</cwplog.79b13b45>
-  <cwplog.92818f9a>being hauled by the crate</cwplog.92818f9a>
-  <cwplog.97e7b212>on a player</cwplog.97e7b212>
-  <cwplog.982f2591>a player just made it</cwplog.982f2591>
-  <cwplog.ac8ccc9c>a player just put it there</cwplog.ac8ccc9c>
-  <cwplog.f2509993>a resident's</cwplog.f2509993>
   <!-- Domain/Machines/MachineCatalog.cs -->
   <cwplog.0bea9b2f>state machine: no spec</cwplog.0bea9b2f>
   <!-- Domain/Machines/MachineSpec.Validate.cs -->

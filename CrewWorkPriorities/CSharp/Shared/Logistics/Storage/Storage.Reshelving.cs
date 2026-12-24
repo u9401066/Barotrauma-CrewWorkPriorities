@@ -21,7 +21,8 @@ namespace CrewWorkPriorities
                 var container = __instance?.Container?.Item;
                 // 2.26.2: a sled in his hands too: he loaded it for a trip, put it down, and two minutes later its battery was gone.
                 if (container == null || !(IsHomeStorage(container.RootContainer ?? container) || (IsSled(container) && IsStorageLike(container)))) { return; }
-                if (placedByPlayer.Count > 2048) { placedByPlayer.Clear(); }
+                // Never what he put down this stay (TakeGate.MarkOf).
+                if (placedByPlayer.Count > 2048) { foreach (var old in placedByPlayer.Where(p => p.Key.Removed || p.Value < TakeGate.StaySince()).Select(p => p.Key).ToList()) { placedByPlayer.Remove(old); } }
                 placedByPlayer[item] = GameClock.Now;
                 if (!item.HasTag(PlacedTag)) { item.AddTag(PlacedTag); }
             }
@@ -106,10 +107,11 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Working tank shelves, oxygen generators and charging docks at home (any mod using vanilla's tags;
         /// <see cref="IsRefiller"/>): our sub's, and our station's while it is joined (a spent station tank tops up on the
-        /// station's own shelf; who may use which is the ownership boundary's, <see cref="HomeScope.MayStore(HomePlace, Item)"/>).
+        /// station's own shelf; who may use which is the ownership boundary's, <see cref="HomeScope.MayStore(HomePlace, Item)"/>). None
+        /// the players keep to themselves (2.27.0).
         /// </summary>
         internal static IEnumerable<Item> Refillers(bool battery) =>
-            Item.ContainerItems.Where(i => !i.Removed && IsRefiller(i, battery) && i.CurrentHull != null && HomeScope.IsHome(i.Submarine));
+            Item.ContainerItems.Where(i => !i.Removed && IsRefiller(i, battery) && i.CurrentHull != null && HomeScope.IsHome(i.Submarine) && !Kept(i));
 
         /// <summary>
         /// The nearest working shelf/dock of the right kind with room for <paramref name="item"/> that the bot may use, in
@@ -320,12 +322,12 @@ namespace CrewWorkPriorities
             if (item.Removed || item.IgnoreByAI(character) || !item.IsInteractable(character)) { return false; }
             if (skip.TryGetValue(item, out double until) && now < until) { return false; }
             if (placedByPlayer.ContainsKey(item) || (!spent && item.HasTag(PlacedTag))) { return false; }
-            // 2.22.7: what lies in the players' sale pile stays there (nothing is taken out of it). 2.23.0 K4: a haul's pieces and crate.
-            if (InSalePile(item) || BulkHaul.Claims(item) || Empties.WaitsForScrap(item)) { return false; }
+            // 2.22.7: what lies in the players' sale pile stays there (nothing is taken out of it).
+            if (InSalePile(item) || Empties.WaitsForScrap(item)) { return false; }
             // 2.26.0 (play 12-23): put back for a crewmate, who is on the way to put it on: gathering carried it off under his hands.
             if (Stays(item) || Outfit.Claimed(item, character)) { return false; }
-            // 2.22.1: a player's thing (in hand, just put down, made by them, in a machine they have open) is never taken (TakeGate).
-            return TakeGate.May(item, character, Audit.Mechanism.Harbor);
+            // Where it goes is asked by the move itself.
+            return MayOffer(item, now, out _, put: false);
         }
 
         /// <summary>Another move (wanted or under way) already carries it.</summary>

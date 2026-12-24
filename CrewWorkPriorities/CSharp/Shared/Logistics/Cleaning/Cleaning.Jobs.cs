@@ -130,8 +130,6 @@ namespace CrewWorkPriorities
         /// <summary>The lease ended: a failure sets the room aside; called away for something else, it is offered again.</summary>
         private static void Ended(Job job, BoardLease lease, LeaseEnd end, string why)
         {
-            // A relieved holder whose successor already runs ends only its own lease.
-            if (lease?.Bot != null && job.Bot != null && lease.Bot != job.Bot) { return; }
             var objective = job.Objective;
             if (objective?.Failure is string failure)
             {

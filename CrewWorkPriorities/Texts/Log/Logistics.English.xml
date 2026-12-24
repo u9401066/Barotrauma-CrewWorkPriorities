@@ -232,6 +232,8 @@
   <cwplog.f4a16d48>[0] can't put [1] back into a cabinet, keeps it (tidying up will put it away)</cwplog.f4a16d48>
   <!-- Logistics/Equipment/Toolkit.cs -->
   <cwplog.3492db42>repair tools</cwplog.3492db42>
+  <!-- Logistics/Harbor/Harbor.Balance.cs -->
+  <cwplog.4bcf55d3>self-check: [0] short by [1], with no answer</cwplog.4bcf55d3>
   <!-- Logistics/Harbor/Harbor.Leaving.cs -->
   <cwplog.7532e61a>[0] came aboard with the station's [1] (goes back with 'things back to their places' at the next docking)</cwplog.7532e61a>
   <!-- Logistics/Harbor/Harbor.cs -->
@@ -419,11 +421,9 @@
   <!-- Logistics/Storage/FloorSweep.Harbor.cs -->
   <cwplog.11ca9b3b>Vanilla's tidying started to take [0] ([1]) past the filter: stopped</cwplog.11ca9b3b>
   <!-- Logistics/Storage/FloorSweep.Trips.cs -->
-  <cwplog.0303a452>needed for surgery</cwplog.0303a452>
   <cwplog.10009d15>still on the floor</cwplog.10009d15>
   <cwplog.2e6dce8d>; gave up at once: can't be picked up or reached</cwplog.2e6dce8d>
   <cwplog.36d287a8>[0]: this kind couldn't be put away [1] times in a row → nobody is sent for it for [2] minutes (hands for other things)</cwplog.36d287a8>
-  <cwplog.3c8eae6d>put next to [0] for them</cwplog.3c8eae6d>
   <cwplog.5ae72506>still carried, tidying up will deal with it</cwplog.5ae72506>
   <cwplog.85eb84c9>[0] didn't put away [1] (still carried, tidying up will deal with it; [2])</cwplog.85eb84c9>
   <cwplog.9303b925>[0] is full or gone</cwplog.9303b925>
@@ -448,6 +448,7 @@
   <cwplog.b8a10800> and others, [0] in all</cwplog.b8a10800>
   <cwplog.e5e2cd63>[0] has cabinets with room for [1], but no bot can open one: [2][3] → let the crew open it or make room in another; nobody is sent for now (another look in [4] minutes or when one can be opened)</cwplog.e5e2cd63>
   <!-- Logistics/Storage/Storage.Assign.cs -->
+  <cwplog.94d123e1>set by a player: nobody touches [0] ([1])</cwplog.94d123e1>
   <cwplog.e59d59af>a player set [0] for [1] ([2]; [3] things in it are something else and get carried out when there's time)</cwplog.e59d59af>
   <cwplog.f3aaaebf>a player took back what [0] ([1]) is for → used as usual</cwplog.f3aaaebf>
   <!-- Logistics/Storage/Storage.Board.cs -->

@@ -67,12 +67,8 @@
   <cwp.setting.homefixes.summary.desc>停靠穩定後在主控台和無線電說一行摘要。</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.playercare>哨站玩家傷患不受人手上限</cwp.setting.homefixes.playercare>
   <cwp.setting.homefixes.playercare.desc>在我方哨站受傷的玩家不受哨站人手上限限制；留船值班、看守和召回照舊。</cwp.setting.homefixes.playercare.desc>
-  <cwp.setting.homefixes.handover>哨站搬運換手不砍新的人</cwp.setting.homefixes.handover>
-  <cwp.setting.homefixes.handover.desc>哨站搬運換手給別人時，舊的人只收好自己身上的，不再把新的人剛接的工作砍掉；換手不擱置 5 分鐘，玩家剛放的東西不派，留船值班的人不接。關：照 2.22.6。</cwp.setting.homefixes.handover.desc>
   <cwp.setting.homefixes.cleanupcrates>不往原版會清空的貨箱搬</cwp.setting.homefixes.cleanupcrates>
   <cwp.setting.homefixes.cleanupcrates.desc>哨站搬運和收納最後的貨箱，不選原版「收拾東西」會清空的貨箱（allowcleanup 標籤而且放在地上，例如對接艙的金屬箱；放在貨架或棧板上的照常用）；歸處就是這種貨箱的東西，原版收拾不拿。關：照這幾場之前的 2.22.7。</cwp.setting.homefixes.cleanupcrates.desc>
-  <cwp.setting.homefixes.stationcap>哨站多的有上限</cwp.setting.homefixes.stationcap>
-  <cwp.setting.homefixes.stationcap.desc>船上櫃子快滿時多的搬去哨站，哨站已經有「船上要留的量＋哨站自己的目標」以上就停。關：船上多的都搬去，不管滿不滿。</cwp.setting.homefixes.stationcap.desc>
   <cwp.setting.homefixes.stationspares>哨站換下的半罐留著用</cwp.setting.homefixes.stationspares>
   <cwp.setting.homefixes.stationspares.desc>哨站沒有會充的架子時，換下 40% 以上的氧氣瓶收進哨站的櫃子當備品（最多到哨站的氧氣備量），機器比它少 15% 時先用；離港前補滿只要撐到到港後第一次換瓶。關：照這幾場之前的 2.22.7。</cwp.setting.homefixes.stationspares.desc>
   <cwp.setting.homefixes.stationfuel>哨站發電機空了從船上拿</cwp.setting.homefixes.stationfuel>
@@ -81,7 +77,7 @@
   <cwp.setting.homefixes.stationadvice.desc>停靠摘要的「要你決定」寫出：哪個氧氣瓶架要連製氧機或進氣口、哨站的空罐留在哨站、用完的一次性氧氣電池、能充的氧氣瓶遠超過目標。關：原版（沒有這些建議）。</cwp.setting.homefixes.stationadvice.desc>
   <cwp.setting.homefixes.endtags>停靠中換輪也記原處</cwp.setting.homefixes.endtags>
   <cwp.setting.homefixes.endtags.desc>還停靠在自家哨站時結束回合，也像離港時一樣把放在另一邊的東西記在物品上（要開 Empties 的原處記號）；船員身上的算船上。下一回合會記回來，哨站的東西在口袋裡不會被當成船上的收走。關：原版（回合結束不記；離港時照樣記）。</cwp.setting.homefixes.endtags.desc>
-  <cwp.setting.homefixes.surplusmargin>超過目標量多留幾個</cwp.setting.homefixes.surplusmargin>
+  <cwp.setting.homefixes.surplusmargin>待售前，超過目標量多留幾個</cwp.setting.homefixes.surplusmargin>
   <cwp.setting.homefixes.rest>做完說一次就休息</cwp.setting.homefixes.rest>
   <cwp.setting.homefixes.rest.desc>家裡的事做完說一句，有空的人回船上休息。</cwp.setting.homefixes.rest.desc>
   <cwp.setting.homefixes.settle>停靠後多久開始（秒）</cwp.setting.homefixes.settle>
@@ -213,7 +209,7 @@
   <cwp.setting.stockfixes.advisebuy>建議購買</cwp.setting.stockfixes.advisebuy>
   <cwp.setting.stockfixes.advisebuy.desc>船上補不到也做不出的東西列成建議購買清單，在有商店的港口附上價格。這只是清單：你開了「代為採購」並打 !買，船員才會買。需要「庫存帳」。</cwp.setting.stockfixes.advisebuy.desc>
   <cwp.setting.stockfixes.storage>收納容量</cwp.setting.stockfixes.storage>
-  <cwp.setting.stockfixes.storage.desc>櫃子有容量：快滿時，在家把多的搬去哨站、把拆解箱裡的拿去拆、把可賣的放到你指定的待售櫃。關：只印「沒有地方收」。</cwp.setting.stockfixes.storage.desc>
+  <cwp.setting.stockfixes.storage.desc>櫃子有容量：快滿時，把拆解箱裡的拿去拆、把可賣的放到你指定的待售櫃。關：只印「沒有地方收」。</cwp.setting.stockfixes.storage.desc>
   <cwp.setting.stockfixes.noplace>沒地方放的記憶共用</cwp.setting.stockfixes.noplace>
   <cwp.setting.stockfixes.noplace.desc>一種東西在這裡沒地方放（櫃子滿了、沒有櫃子收、沒有櫃子、火場），全船記住：整理、掃地和原版的收拾都先跳過，直到有人把同種東西放進櫃子或空出位置。走很久沒到櫃子的人，只有沒比出發時更近才把櫃子當成走不到。關：各自等（3 或 10 分鐘）。</cwp.setting.stockfixes.noplace.desc>
   <cwp.setting.stockfixes.mainrepick>主櫃滿了換櫃</cwp.setting.stockfixes.mainrepick>
@@ -1328,5 +1324,5 @@
   <cwp.setting.homefixes.stationgear>在自家哨站換好裝備、補日常用品</cwp.setting.homefixes.stationgear>
   <cwp.setting.homefixes.stationgear.desc>停靠在自家哨站、平時，船員會換上那裡更好的衣服、護甲、包包和工具，日常用品也在那裡補，舊的留在哨站。不拿居民的、你指定用途的櫃子裡的、你剛放下的，哨站的保留量也會留著。關：哨站的東西不拿。</cwp.setting.homefixes.stationgear.desc>
   <cwp.setting.homefixes.balance>船和哨站互相補給</cwp.setting.homefixes.balance>
-  <cwp.setting.homefixes.balance.desc>停在自家哨站時，船員讓兩邊都不缺：氧氣、發電機燃料、電池、食物、守衛和砲塔的槍彈補給哨站，船上缺的從哨站拿；礦和材料送到能做東西的那邊，新模組用的箱子放進哨站。兩邊都先留夠自己的；你自己放的東西不動（哨站機器的氧氣和燃料除外）。關：庫存不會自己過橋，只剩救急。</cwp.setting.homefixes.balance.desc>
+  <cwp.setting.homefixes.balance.desc>停在自家哨站時，兩邊互相補給。哨站只補那裡會用掉的：氧氣、發電機燃料、它自己反應爐的燃料棒、食物、幾份止血和止痛的藥、守衛和砲塔的彈藥；槍、潛水衣、工具不會自己過去。船上缺的從哨站拿，材料和礦送上船做東西，新模組用的箱子放進哨站。兩邊都先留夠自己的；你這次停靠放的東西不動，要留的櫃子說「!櫃子 別動」。關：庫存不會自己過橋，只剩救急。</cwp.setting.homefixes.balance.desc>
 </infotexts>

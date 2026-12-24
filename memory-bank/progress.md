@@ -267,6 +267,11 @@ shipped; the owner tests in play.
   first, then shared contracts, then the packages side by side. **2.27.1:** the second half of the slimming, after a round with a stay at the station.
   2.26.2 is merged into the branch (2026-12-24): built on both sides, with and without the test harness; not run.
   Built, not run: foam at a cluster of holes and the outside weld in calm, one verdict per bot and patient.
+  - [x] **Package A2** (2026-12-24, branch `w2270-a2`, G71): who may be offered a thing is asked once and who carries it finishes it (R7); the balance
+    without deadlock (B): one gate over the dock, one table of floors, only what the station uses up, `!cabinet keep`, an answer for every shortage.
+    The real rules run offline over a save and 400,000 random tables; built on both sides and with the harness. **Not run in the game.**
+    Reviewed the same day: emptied tanks may cross back to be filled, a full sub at home sells again instead of waiting for a carry that is gone,
+    a stock job handed over goes on, "to be bought" only for what the crew doesn't make itself.
 - [ ] **2.28.0** The enemy crews' skill as the player's choice, shipped as vanilla, and PvP (G55, G56, G60).
 - [ ] The leftovers of 2.25.2 (what only play can show, native readers), the 48 kept switches, Gun/Watch on the
   board, S2 (R38/R23) and the older lists: see ROADMAP.

@@ -377,9 +377,9 @@ namespace CrewWorkPriorities
                 return;
             }
             if (job.Bot == null) { return; }
-            Skip(job.Fab.Item, now);
+            SkipAfter(end, job.Fab.Item, now);
             string reason = (job.Objective as AIObjectiveFabricate)?.Failure ?? (string.IsNullOrEmpty(why) ? end.ToString() : why);
-            Note($"{job.Bot.Name} 在 {job.Fab.Item.Name} 做 {job.Recipe.TargetItem.Name} 沒開工（{reason}），這台 {SkipFor / 60:0} 分鐘內不再排");
+            Note($"{job.Bot.Name} 在 {job.Fab.Item.Name} 做 {job.Recipe.TargetItem.Name} 沒開工（{reason}）{(end == LeaseEnd.Relieved ? "" : $"，這台 {SkipFor / 60:0} 分鐘內不再排")}");
         }
     }
 }

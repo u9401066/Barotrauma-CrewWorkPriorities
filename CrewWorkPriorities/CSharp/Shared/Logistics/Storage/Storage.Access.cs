@@ -46,6 +46,26 @@ namespace CrewWorkPriorities
         /// <summary>Some bot of ours may put this thing away now. Nobody: the shared memory has the reason (and says it once).</summary>
         internal static bool AnyoneMayPut(Item item, double now) => OpenersOf(item, now) is not Openers o || o.Anyone || o.Bots.Count > 0;
 
+        /// <summary>
+        /// 2.27.0: whether a thing may be offered to anybody to carry at all, and if not, why, in words. One list for the floor sweep, the
+        /// storage moves, the ledger's and the stock targets' moves, the loads over the dock and the carry-back; each of them had left
+        /// something out (a scooter was tidied away 20 s after its player put it down). It is there; no operation, hand-over or haul
+        /// keeps it; no player has it, has it open, or put it down or made it within &lt;HomeFixes playerhold&gt;, at sea too; no crewmate
+        /// is on his way to put it on; and (<paramref name="put"/>) one of us can put it away.
+        /// </summary>
+        internal static bool MayOffer(Item item, double now, out string why, bool put = true)
+        {
+            why = null;
+            if (item == null || item.Removed) { why = "不見了"; }
+            else if (FloorSweep.Kept(item)) { why = FloorSweep.KeptWords(item); }
+            else if (TakeGate.Judge(item) is var verdict && verdict != PlayerFirstVerdict.Free) { why = PlayerFirstRule.Words(verdict); }
+            else if (TakeGate.PlayerMovedWithin(item, Fixes.PlayerHold.Value)) { why = PlayerFirstRule.Words(PlayerFirstVerdict.Recent); }
+            else if (TakeGate.PlayerMade(item)) { why = PlayerFirstRule.Words(PlayerFirstVerdict.PlayerMade); }
+            else if (Outfit.ReservedBy(item) is Character by) { why = $"{by.Name} 要穿"; }
+            else if (put && (KnownNoPlace(item) || !AnyoneMayPut(item, now))) { why = "能放它的櫃子都滿了或打不開：先空出位置或打開櫃子才收得進去"; }
+            return why == null;
+        }
+
         private static Openers OpenersOf(Item item, double now)
         {
             if (item?.Prefab == null || !Settings.Enabled) { return null; }

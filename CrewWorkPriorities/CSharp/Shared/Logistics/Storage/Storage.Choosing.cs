@@ -65,6 +65,7 @@ namespace CrewWorkPriorities
             if (DeconBins.IsBin(i) || (i.RootContainer is Item rootBin && DeconBins.IsBin(rootBin))) { return false; }
             // 2.22.7 (§3.6): the players' sale pile likewise (only its own moves fill it; never ordinary stock).
             if (IsSalePile(i) || (i.RootContainer is Item rootPile && IsSalePile(rootPile))) { return false; }
+            if (Kept(i)) { return false; }
             if (!i.IsInteractable(character)) { return false; }
             if (i.Submarine == null || !character.IsAllowedToInteractWithItemsOnSub(i.Submarine) || i.CurrentHull == null || i.Condition <= 0f) { return false; }
             // Not into a burning room or the flames' reach (the floor sweep's rule): live run 128, a spent fuel rod was taken to

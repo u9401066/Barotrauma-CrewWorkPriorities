@@ -21,7 +21,6 @@ namespace CrewWorkPriorities
             public double nextAir;
             public Hull lowest;
             public int lowestPeople;
-            public readonly int[] stationSwaps = new int[2];
             public int topUpLeft;
             public readonly Dictionary<Item, double> badSpares = new Dictionary<Item, double>();
             public bool leaving;

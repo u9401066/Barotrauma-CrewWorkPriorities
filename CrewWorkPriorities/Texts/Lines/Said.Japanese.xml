@@ -245,6 +245,8 @@
   <cwptext.5b079db0>今の用事を先に済ませる</cwptext.5b079db0>
   <cwptext.a4406320>常備武器：[0]が[1]を持つ</cwptext.a4406320>
   <cwptext.a803b94f>そのキャビネットが開けられない</cwptext.a803b94f>
+  <!-- Combat/Armory/Sidearm.Lock.cs -->
+  <cwptext.aa9f276a>見当たらない</cwptext.aa9f276a>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
   <cwptext.3ef7339f>[0]を渡す</cwptext.3ef7339f>
   <cwptext.5c8fe38b>常備弾薬[0]</cwptext.5c8fe38b>
@@ -535,6 +537,12 @@
   <!-- Crew/Awareness/Awareness.cs -->
   <cwptext.18e9023b>など[0]件</cwptext.18e9023b>
   <cwptext.93d18371>原子炉の過熱</cwptext.93d18371>
+  <!-- Crew/HomeScope/DockGate.cs -->
+  <cwptext.4a8627b5>停泊中にプレイヤーが置いた物</cwptext.4a8627b5>
+  <cwptext.6ca6f9ab>基地に[0]個残す</cwptext.6ca6f9ab>
+  <cwptext.7086256d>今回の停泊で運んできたばかり</cwptext.7086256d>
+  <cwptext.9c0c660f>艦に[0]個残す</cwptext.9c0c660f>
+  <cwptext.cf11d26b>向こうに使える物がある</cwptext.cf11d26b>
   <!-- Crew/HomeScope/HomeScope.Origin.cs -->
   <cwptext.16b1def3>外</cwptext.16b1def3>
   <cwptext.ec5e73ef>など[0]種類</cwptext.ec5e73ef>
@@ -887,10 +895,17 @@
   <cwptext.168fa14a>プレイヤーに届ける</cwptext.168fa14a>
   <cwptext.5cc98983>基地の物を艦へ運ぶ</cwptext.5cc98983>
   <cwptext.d3b8912d>分解箱</cwptext.d3b8912d>
-  <cwptext.e535401f>余剰を基地へ運ぶ</cwptext.e535401f>
   <cwptext.fe4b65c8>基地へ運ぶ</cwptext.fe4b65c8>
   <!-- Domain/Home/PlayerFirstRule.cs -->
+  <cwptext.08951c71>触らない約束のキャビネットの中</cwptext.08951c71>
+  <cwptext.60448219>分解箱の中</cwptext.60448219>
+  <cwptext.79b13b45>プレイヤーが開いている</cwptext.79b13b45>
+  <cwptext.92818f9a>箱ごと運んでいる途中</cwptext.92818f9a>
+  <cwptext.97e7b212>プレイヤーが持っている</cwptext.97e7b212>
+  <cwptext.982f2591>プレイヤーが作ったばかり</cwptext.982f2591>
+  <cwptext.ac8ccc9c>プレイヤーが置いたばかり</cwptext.ac8ccc9c>
   <cwptext.d0b51215>持って行ける</cwptext.d0b51215>
+  <cwptext.f2509993>住民の物</cwptext.f2509993>
   <!-- Domain/Home/StockTarget.cs -->
   <cwptext.3e317037>基地の電池</cwptext.3e317037>
   <cwptext.501f37e3>酸素ボンベ</cwptext.501f37e3>
@@ -1533,11 +1548,22 @@
   <cwptext.c144ce9e>最多は[0]×[1]（[2]）</cwptext.c144ce9e>
   <cwptext.c96ad1f5>。[0]。直せば基地で自動的に補充できる</cwptext.c96ad1f5>
   <!-- Logistics/Harbor/Harbor.Balance.cs -->
+  <cwptext.2f6c1576>誰かが材料に使う</cwptext.2f6c1576>
+  <cwptext.44d88f4b>まだ床か機械の中。片付けてから運ぶ</cwptext.44d88f4b>
   <cwptext.821006ad>艦には[0]個だけで、[1]個残す必要がある</cwptext.821006ad>
   <cwptext.86c9ad59>艦にも使える物がない</cwptext.86c9ad59>
+  <cwptext.a59716b9>基地には[0]個しかなく、[1]個残す</cwptext.a59716b9>
   <cwptext.ae302c66>艦に置き場所がない</cwptext.ae302c66>
-  <cwptext.beeb33d4>余りはプレイヤーが置いた物か、使用中</cwptext.beeb33d4>
   <cwptext.bf475af2>基地に置き場所がない</cwptext.bf475af2>
+  <cwptext.cfb3c4f5>基地にも使える物がない</cwptext.cfb3c4f5>
+  <!-- Logistics/Harbor/Harbor.Count.cs -->
+  <cwptext.01d019b6>装備か武器で使用中</cwptext.01d019b6>
+  <cwptext.21a15c53>誰かが使うか、運ぶのに失敗したばかり</cwptext.21a15c53>
+  <cwptext.63b26db1>置き場所が決まっている</cwptext.63b26db1>
+  <cwptext.6ca73944>普通のキャビネットの中ではない</cwptext.6ca73944>
+  <cwptext.79b85db7>中に物が入っている</cwptext.79b85db7>
+  <cwptext.a8c3d824>近くの人を傷つける</cwptext.a8c3d824>
+  <cwptext.f32a6fc9>任務の貨物</cwptext.f32a6fc9>
   <!-- Logistics/Harbor/Harbor.Leaving.cs -->
   <cwptext.08a8f939>出港：基地の物は基地に戻す</cwptext.08a8f939>
   <!-- Logistics/Harbor/Harbor.Stay.cs -->
@@ -1712,7 +1738,6 @@
   <cwptext.693ab13a>備蓄→[0]</cwptext.693ab13a>
   <cwptext.a9af8a6f>もう片付いている</cwptext.a9af8a6f>
   <cwptext.bfe0d280>手術か引き継ぎに必要</cwptext.bfe0d280>
-  <cwptext.c8fd803b>艦内で入るキャビネットはどれも満杯か開けられない：先に空きを作るか開けておくこと</cwptext.c8fd803b>
   <!-- Logistics/Stock/StockLedger.Needs.cs -->
   <cwptext.0075e976>医療担当が自分で作れる</cwptext.0075e976>
   <cwptext.138f4df5>空[0]個、[1]に空きあり</cwptext.138f4df5>
@@ -1720,12 +1745,12 @@
   <cwptext.1fcbe644>充電の仕事[0]件</cwptext.1fcbe644>
   <cwptext.21be1022>散らばった物[0]個</cwptext.21be1022>
   <cwptext.31eb0122>充電できない（原子炉に余力がない、過負荷、プレイヤーが変更したばかり、または powerfeed がオフ）</cwptext.31eb0122>
+  <cwptext.376a97ba>散らばった物は今は片付けない：[0]</cwptext.376a97ba>
   <cwptext.41162254>血液バンクが自分で採血（不足分は出港準備の報告に出る）</cwptext.41162254>
   <cwptext.4c510901>手術用品（報告のみ）：購入を提案</cwptext.4c510901>
   <cwptext.540b5f59>艦の余り[0]個を基地へ運ぶ</cwptext.540b5f59>
   <cwptext.572f2135>挙げた補充方法は、今はどれもできない</cwptext.572f2135>
   <cwptext.58bb723f>分解箱に[0]個</cwptext.58bb723f>
-  <cwptext.64020ab0>散らばった物[0]個（手術か引き継ぎに必要、後で片付ける）</cwptext.64020ab0>
   <cwptext.7760ae76>補充できる人がいない</cwptext.7760ae76>
   <cwptext.82f5790a>医療担当には作れない：購入を提案</cwptext.82f5790a>
   <cwptext.8741c149>[0]個分の材料あり</cwptext.8741c149>
@@ -1734,17 +1759,21 @@
   <cwptext.a1a2c121>弾薬の備蓄が装填</cwptext.a1a2c121>
   <cwptext.a3ad3167>予定どおり基地で製作</cwptext.a3ad3167>
   <cwptext.a9908520>散らばった物[0]個、基地から[1]個取れる</cwptext.a9908520>
-  <cwptext.bc9f8b09>基地にいる間に余剰を基地へ運ぶ</cwptext.bc9f8b09>
-  <cwptext.bfbadd10>散乱 [0]、[1]</cwptext.bfbadd10>
   <!-- Logistics/Stock/SurgicalStock.cs -->
   <cwptext.d9c55dad>[0]（手術台）</cwptext.d9c55dad>
   <!-- Logistics/Storage/FloorSweep.Board.cs -->
   <cwptext.5532c042>[0]の中の[1]を片付けます。</cwptext.5532c042>
   <cwptext.61a0bdf3>片付け：[0]</cwptext.61a0bdf3>
   <cwptext.e895596c>床に[0]があるので、片付けます。</cwptext.e895596c>
+  <!-- Logistics/Storage/FloorSweep.Trips.cs -->
+  <cwptext.0303a452>手術で使う</cwptext.0303a452>
+  <cwptext.3c8eae6d>[0] のそばに置いてある</cwptext.3c8eae6d>
   <!-- Logistics/Storage/FloorSweep.cs -->
   <cwptext.2d6a45fb>[0]をどける</cwptext.2d6a45fb>
   <cwptext.61c69384>[0]が道をふさいでいるので、先にどけます。</cwptext.61c69384>
+  <!-- Logistics/Storage/Storage.Access.cs -->
+  <cwptext.17c459d4>[0] が着る</cwptext.17c459d4>
+  <cwptext.3a37039c>入るキャビネットは満杯か開けられない。先に空けるか開ける</cwptext.3a37039c>
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwptext.0523fd31>売却用：[0]</cwptext.0523fd31>
   <cwptext.0b104f99>ポケットがいっぱい</cwptext.0b104f99>

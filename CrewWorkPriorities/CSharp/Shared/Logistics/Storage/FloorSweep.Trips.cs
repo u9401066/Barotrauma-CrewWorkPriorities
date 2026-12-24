@@ -56,7 +56,7 @@ namespace CrewWorkPriorities
         internal static bool Kept(Item item) => item != null && (IsSetAside(item) || Surgery.Keeps(item) || BulkHaul.Claims(item));
 
         /// <summary>Why <see cref="Kept"/>, in words.</summary>
-        private static string KeptWords(Item item) =>
+        internal static string KeptWords(Item item) =>
             IsSetAside(item) && setAside.TryGetValue(item, out var s) ? $"放在 {s.For.Name} 旁邊給他用" : BulkHaul.Claims(item) ? "整箱搬運中" : "開刀要用";
 
         /// <summary>

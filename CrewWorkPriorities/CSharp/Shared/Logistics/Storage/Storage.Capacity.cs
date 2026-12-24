@@ -43,12 +43,12 @@ namespace CrewWorkPriorities
         /// <summary>
         /// A cabinet's room: how many of its slots are for ordinary things (<see cref="Ordinary"/>; 2.26.0, until then its slots for
         /// bags and whole pallets and shell racks counted too), how many of those are empty, and the room on its part stacks. What
-        /// belongs to a mission isn't counted, nor its slot (<see cref="HomeScope.NotOurs"/>). False: not counted at all: the sale pile, the bin.
+        /// belongs to a mission isn't counted, nor its slot (<see cref="HomeScope.NotOurs"/>). False: not counted at all: the sale pile, the bin, one nobody touches.
         /// </summary>
         private static bool RoomOf(Box box, out int free, out int total, out int merge)
         {
             free = total = merge = 0;
-            if (box.Item.Removed || box.Container?.Inventory == null || IsSalePile(box.Item) || DeconBins.IsBin(box.Item)) { return false; }
+            if (box.Item.Removed || box.Container?.Inventory == null || IsSalePile(box.Item) || DeconBins.IsBin(box.Item) || Kept(box.Item)) { return false; }
             var inv = box.Container.Inventory;
             for (int i = 0; i < inv.Capacity; i++)
             {

@@ -106,7 +106,7 @@ namespace CrewWorkPriorities
         public readonly int Have;
         /// <summary>The count wanted now (StockTarget.CountFor).</summary>
         public readonly int Want;
-        /// <summary>Spares the other side may give (HomeScope.MayDraw with DrawNeed.Restock, above its reserve).</summary>
+        /// <summary>Spares the other side gives now (2.27.0): they may cross the dock (DockGate), there is room for them, and it keeps its floor.</summary>
         public readonly int Drawable;
         /// <summary>How many can be crafted from the materials there are, after the life-critical reserve.</summary>
         public readonly int Craftable;
@@ -136,8 +136,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// The defaults: suits = crew + 1, oxygen tanks = 2 per suit, welding fuel 2, extinguishers 2, spare fuel rods 2 per
-        /// reactor, charged cells 1 per crew member; the station keeps 2 oxygen and 2 fuel per machine (C9), 2.26.2: 2 rods per reactor of
-        /// its own (rods and generator fuel were one kind: a station without a reactor kept eight) and 2 cells. Medicine stays
+        /// reactor, charged cells 1 per crew member; the station's rows say which kinds it is asked about, the numbers are what it
+        /// uses up (2.27.0, Harbor.StationWant). Medicine stays
         /// the medic kit's (MedicalCrafting), not repeated here.
         /// </summary>
         public static readonly StockTarget[] Defaults =
@@ -154,6 +154,13 @@ namespace CrewWorkPriorities
             new StockTarget(StockKind.FuelRods, "", HomeSide.Station, TargetScale.PerMachine, 2f, 0, false, false, "哨站燃料棒"),
             new StockTarget(StockKind.Cells, "", HomeSide.Station, TargetScale.Fixed, 0f, 2, false, false, "哨站電池"),
         };
+
+        /// <summary>One of the defaults as they are, none a player wrote (2.27.0: the station's own numbers then come from what it uses up).</summary>
+        public static bool IsDefault(StockTarget t)
+        {
+            foreach (var d in Defaults) { if (d.Key == t.Key) { return d.Scale == t.Scale && d.Per == t.Per && d.Extra == t.Extra; } }
+            return false;
+        }
 
         /// <summary>
         /// What is crafted toward a kind when the target names nothing (the vanilla item that has a plain fabricator recipe;
@@ -183,8 +190,8 @@ namespace CrewWorkPriorities
         /// <summary>2.22.8 (K3, SPEC-2.22.8 §3.8 P2): the battery is charged by PowerFeed's jobs (with reactor headroom), else announced.</summary>
         private static readonly RemedyKind[] battery = { RemedyKind.Charge, RemedyKind.Announce };
         private static readonly RemedyKind[] advise = { RemedyKind.Advise };
-        /// <summary>2.22.7 review (ledger-2): free cabinet room is never bought; with nothing to move, bin or pile the row announces.</summary>
-        private static readonly RemedyKind[] storage = { RemedyKind.Move, RemedyKind.DeconBin, RemedyKind.SalePile, RemedyKind.Announce };
+        /// <summary>2.22.7 review (ledger-2): free cabinet room is never bought; with no bin or pile the row announces. 2.27.0: nothing goes to the station for want of room.</summary>
+        private static readonly RemedyKind[] storage = { RemedyKind.DeconBin, RemedyKind.SalePile, RemedyKind.Announce };
         /// <summary>2.22.7 review (ledger-14): a players' material target (&lt;Target kind="material"&gt;): moved, crafted, else advised.</summary>
         private static readonly RemedyKind[] material = { RemedyKind.Move, RemedyKind.Craft, RemedyKind.Advise };
         private static readonly RemedyKind[] move = { RemedyKind.Move };

@@ -31,7 +31,7 @@ Rules (each one is a bug that shipped once, or a boundary a design keeps):
   R9  (2.20.6) 2.20.5's <HomePort> section has one place: SettingsSection("HomePort" appears only in Refuel.cs (the
       machine upkeep's module; since 2.27.0 it only retires the nine attributes). A second one would say it twice.
   R10 (2.20.6) The machine upkeep takes a spare only as the ownership boundary allows: Refuel.PickSpare asks
-      HomeScope.MayDraw (a station machine's ordinary swap never empties the sub's tanks, nor the other way round).
+      DockGate.May (HomeScope.MayDraw until 2.27.0; a station machine's ordinary swap never empties the sub's tanks, nor the other way round).
   R11 (2.20.6) What the crew takes for a rescue goes through one rule, HomeScope.RescueSource (the side of the dock
       vanilla's search looks on, then the ownership boundary for a rescue). Asking anything else again counts the sub's
       stock for a patient in the station (the give-up loop) or the station's cabinet as the sub's. 2.22.10.2 K1: the one
@@ -140,6 +140,8 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
                a single-player game is paused, so jobs ended as stuck and questions ran out in the pause menu. GameClock.Now is
                CWP's clock; GameClock.Real for what goes on in a pause (the console's budget); GameClock.Since asks a vanilla field kept in TotalTime.
 2.26.0 (one engine, several crews; E1):
+  R43 error    MayDraw( only in HomeScope*.cs and Dev/ (2.27.0): what crosses the dock is DockGate.May's (DockGate.cs). Nine
+               takers with a rule each let one count as coming what another refused, and neither carried, made nor bought it.
   R42 ratchet  Submarine.MainSub (or MainSubs) outside Dev/: the game has one "main sub", but with two crews each has its own
                (an enemy's, the other PvP team's), so code that names it can only ever act for ours. Take the sub you are given
                (a parameter, the bot's, the item's or the room's Submarine), ask HomeScope or WorldState.IsCrewSub. Comments and
@@ -232,12 +234,13 @@ rules = [
     ('R9', re.compile(r'SettingsSection\(\s*"HomePort"'), {'Refuel.cs'}, (), None),
     ('R15', re.compile(r'\.Mode\s*=(?!=)\s*((AIObjectiveCombat\.)?CombatMode\.|\w+\.initialMode\b)'), {'CloseCombat.StandAside.cs', 'Casualty.cs'}, (), None),
     ('R41', re.compile(r'\bTiming\.TotalTime(Unpaused)?\b'), {'GameClock.cs'}, (), None),
+    ('R43', re.compile(r'\bMayDraw\('), {'DockGate.cs'}, ('HomeScope.', 'DevTest.'), None),
     ('R16', re.compile(r'\bOutfit\.(PutOn|TakeOffInto)\('), {'AIObjectiveChangeClothes.cs', 'CombatGear.Restore.cs'}, (), None),
 ]
 
 # R10/R11: file name -> (method, the call it must make, the rule and what is wrong without it).
 MUST_CALL = {
-    'Refuel.Spares.cs': ('PickSpare', re.compile(r'\bHomeScope\.MayDraw\('), 'R10', 'takes a spare without asking HomeScope.MayDraw'),
+    'Refuel.Spares.cs': ('PickSpare', re.compile(r'\bDockGate\.May\('), 'R10', 'takes a spare without asking DockGate.May'),
     # 2.22.10.2 K1: BuddyAid.Fetchable and RescueGate.MayTake were merged into the one supply rule's facts.
     'SupplySource.Judge.cs': ('Facts', re.compile(r'\bHomeScope\.RescueSource\('), 'R11', 'judges rescue supplies without asking HomeScope.RescueSource'),
 }

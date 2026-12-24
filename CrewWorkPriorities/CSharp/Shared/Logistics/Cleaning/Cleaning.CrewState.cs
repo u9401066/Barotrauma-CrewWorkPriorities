@@ -19,7 +19,6 @@ namespace CrewWorkPriorities
             public int helped;
             public readonly List<Item> sprayers = new List<Item>();
             public readonly List<Item> bottles = new List<Item>();
-            public readonly List<Item> fuelMachines = new List<Item>();
             public readonly List<Item> found = new List<Item>();
             public readonly List<StockTarget> sprayerRow = new List<StockTarget>();
             public string Lack = "";

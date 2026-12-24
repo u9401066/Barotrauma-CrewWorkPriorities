@@ -9,19 +9,14 @@ namespace CrewWorkPriorities
         /// <summary>summary (P4): one docked summary line (console and radio) when docking settles, on request and when the backlog empties.</summary>
         public static readonly Switch DockSummary = Add("HomeFixes", "summary", true, "停靠摘要");
         /// <summary>
-        /// balance (2.26.2, Feature): docked at our own station both sides are kept supplied from each other: air, energy, arms, food and gear
-        /// to the side that is short, materials to where things are made, module crates into the station (Harbor.Balance.cs). Off: no stock crosses
+        /// balance (2.26.2, Feature): docked at our own station both sides are kept supplied from each other: to the station what something
+        /// there uses up (air, energy, rounds, food, medicine) and module crates, aboard what the sub lacks and what is made or taken
+        /// apart there (Harbor.Balance.cs). Off: no stock crosses
         /// the dock by itself (a rescue and an empty generator still do).
         /// </summary>
         public static readonly Switch HomeBalance = Add("HomeFixes", "balance", true, "兩邊平衡");
-        /// <summary>surplusmargin (P4): items kept aboard above each target before the rest counts as surplus.</summary>
+        /// <summary>surplusmargin (P4): items kept above each target before the rest may go to the sale pile.</summary>
         public static readonly Number SurplusMargin = AddNumber("HomeFixes", "surplusmargin", 1f, 0f, 10f);
-        /// <summary>
-        /// handover (2.22.6.1 H4): a station carry handed to another bot keeps the new carrier's objective (the old holder's
-        /// end puts away only its own pockets), a hand-over sets nothing aside, the offer leaves out what a player put down
-        /// or holds (TakeGate), and the sub watch or the reactor warden (a tether) is never given a station carry. Off: 2.22.6.
-        /// </summary>
-        public static readonly Switch HarborHandover = Add("HomeFixes", "handover", true, "哨站搬運換手不砍新的人");
 
         // 2.22.7, from the 12-18 rounds (FIXPLAN-1218 §2, package F2: the harbor's canisters). Plain Fixes switches; false is the 2.22.7 path before these rounds.
         /// <summary>
@@ -30,11 +25,6 @@ namespace CrewWorkPriorities
         /// is refused at once. Off: 2.22.7 before these rounds.
         /// </summary>
         public static readonly Switch CleanupCrates = Add("HomeFixes", "cleanupcrates", true, "不往原版會清空的貨箱搬");
-        /// <summary>
-        /// stationcap (S7-8, canisters-6): what a full sub sends over stops once the station holds the sub's own keep of the kind plus the
-        /// station's own target. Off: whatever the sub holds above its keep goes over, full or not.
-        /// </summary>
-        public static readonly Switch StationCap = Add("HomeFixes", "stationcap", true, "哨站多的有上限");
         /// <summary>
         /// stationspares (S7-9): at a station with no working tank shelf, a tank taken out at 40 % or more is put away in the
         /// station as a spare (not handed to the empties), partly used spares are used first by a due swap there, and the

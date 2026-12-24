@@ -98,8 +98,7 @@ namespace CrewWorkPriorities
             need = LeastNeed;
             if (prefab.Tags.Contains(Tags.OxygenSource))
             {
-                foreach (var line in Harbor.SpareLines) { if (line.Oxygen) { need = System.Math.Max(need, line.Target); } }
-                need = System.Math.Max(need, 2 * Refuel.StationMachines(oxygen: true) + HomeScope.Settings.ReserveOxygen);
+                need = System.Math.Max(need, Harbor.StationAirWant);
                 return "oxygen";
             }
             for (int i = 0; i < gaps.Count; i++)

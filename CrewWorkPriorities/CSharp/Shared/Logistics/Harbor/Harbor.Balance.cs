@@ -1,5 +1,5 @@
 // 2.26.2 (docs/design/2.23-STATION.md §7): the balance of stocks between the sub and our station, one table and one mover. It took
-// the place of the station's spares carry, the surplus carry (D6, stationcap) and the stock targets' draws from the station, which
+// the place of the station's spares carry, the surplus carry (D6) and the stock targets' draws from the station, which
 // each knew one way of some kinds. The rule is Domain/Home/BalanceRules.cs, the wants Harbor.Needs.cs, the counting Harbor.Count.cs.
 using Barotrauma;
 using Barotrauma.Items.Components;
@@ -12,11 +12,9 @@ namespace CrewWorkPriorities
     /// <summary>
     /// 兩邊平衡 (&lt;HomeFixes balance&gt;). Docked at home, every stock is a row with what each side has, wants and keeps
     /// (<see cref="BalanceSide"/>): the side that is short gets what the other has above its keep, as board jobs of a bot's
-    /// pockets at a time. Air first, then energy, arms, food, gear, materials to where things are made, and module crates into
-    /// the station. With the sub's cabinets nearly full (<see cref="BalanceRules.Full"/>) what it has too much of goes over
-    /// too, up to a limit (stationcap). Never a player's thing (TakeGate); one a player put where it is, or in a cabinet he set,
-    /// only for air and energy, as the station's spares always did; never a mission's cargo, an issued weapon, what an operation or a
-    /// hand-over keeps, nor what crossed already this stay.
+    /// pockets at a time. To the station only what something there uses up (2.27.0): air first, then energy, rounds, food and
+    /// medicine, and module crates; aboard what the sub lacks of its targets and what is made or taken apart there. What may cross
+    /// at all is <see cref="DockGate"/>'s.
     /// </summary>
     internal static partial class Harbor
     {
@@ -46,8 +44,6 @@ namespace CrewWorkPriorities
             public BalanceSide Boat, Station;
             /// <summary>A shortage smaller than this waits.</summary>
             public int Batch = 1;
-            /// <summary>The most the station may hold of it when the sub is full (0: nothing is sent over for that).</summary>
-            public int Cap;
             /// <summary>A crate for both hands, put on the floor where no shelf takes it.</summary>
             public bool Floor;
             /// <summary>Machines of the station it feeds (air, generator fuel).</summary>
@@ -56,11 +52,12 @@ namespace CrewWorkPriorities
             public readonly List<Item> BoatItems = new List<Item>(), StationItems = new List<Item>();
             /// <summary>What crosses now: no more than may go.</summary>
             public BalanceMove Move;
-            /// <summary>Why nothing crosses although a side is short ("" when nothing stops it).</summary>
+            /// <summary>What becomes of its shortage, and how many nobody brings.</summary>
+            public RowState State;
+            public int Left;
+            /// <summary>Why the shortage isn't met from the other side, or not whole ("": there is none, or it is coming).</summary>
             public string Stuck = "";
 
-            /// <summary>What must not be held back by a player's mark, as ever: air, fuel and rods; cells only on their way aboard (no machine of the station runs on them).</summary>
-            public bool Life(HomeSide to) => Tier is BalanceTier.Air or BalanceTier.Energy && (Kind != StockKind.Cells || to == HomeSide.Sub);
             /// <summary>The station's shortage worth a trip: a quarter of what its machines' spares should be, else <see cref="Batch"/>.</summary>
             public int Over => Machines > 0 ? Math.Max(Batch, BalanceRules.Batch(Station.Want)) : Batch;
         }
@@ -91,79 +88,102 @@ namespace CrewWorkPriorities
             CountTable(now);
             pendingBalance = 0;
             var hands = Character.CharacterList.Where(c => c.IsBot && !c.IsDead && !c.Removed && Config.IsManagedBot(c) && HomeScope.IsAtHome(c)).ToList();
-            bool full = Fullness(SubCabinets()) > BalanceRules.Full;
             foreach (var row in table)
             {
-                var next = Fixes.HomeBalance.On ? BalanceRules.Next(row.Boat, row.Station, row.Batch, row.Over) : default;
-                if (next.To == HomeSide.Station && Withheld(row)) { next = default; }
-                if (next.Count > 0)
+                var next = BalanceRules.Next(row.Boat, row.Station, row.Batch, row.Over);
+                string held = next.Count > 0 && (!Fixes.HomeBalance.On || (next.To == HomeSide.Station && Withheld(row))) ? Upkeep.RestockNote() : "";
+                int coming = 0;
+                if (next.Count > 0 && held.Length == 0)
                 {
-                    var give = Pick(row, next, now, spill: false);
+                    var give = Pick(row, next, now, out held);
                     row.Move = new BalanceMove(next.To, give.Count);
-                    if (give.Count > 0) { OfferRow(row, next.To, give, spill: false, hands); }
-                    else { row.Stuck = "多的是玩家放的，或有人在用"; }
+                    if (give.Count > 0) { coming = give.Count - OfferRow(row, next.To, give, hands, ref held); }
                 }
-                else if (Fixes.HomeBalance.On && row.Cap > 0 && (full || !Fixes.StationCap.On))
-                {
-                    var spill = BalanceRules.Spill(row.Boat, row.Station, CapOf(row));
-                    if (spill.Count > 0) { OfferRow(row, spill.To, Pick(row, spill, now, spill: true), spill: true, hands); }
-                }
-                if (row.Move.Count == 0 && row.Stuck.Length == 0 && row.Station.Missing >= row.Over) { row.Stuck = WhyNone(row); }
+                row.State = BalanceRules.State(row.Boat, row.Station, row.Batch, row.Over, next, coming, Homemade(row), out row.Left);
+                row.Stuck = row.State is RowState.None or RowState.Coming ? "" : row.State == RowState.Blocked ? held : WhyNone(row);
+                Unsaid(row, now);
             }
             NoteTable();
             Perf.End(PBalance, started);
         }
 
+        /// <summary>
+        /// The crew closes the shortage by its own work: a craft plan, empties a shelf refills, a medicine the medic makes, boxes the
+        /// ammunition stock fills up (both only as far as the sub itself is short). What is left is to be bought.
+        /// </summary>
+        private static bool Homemade(BalanceRow row) => row.Target is StockTarget t
+            ? StockTargets.RowOf(t.Key) is StockTargets.Row r && (r.Gap.Craftable > 0 || (r.Empty > 0 && StockTargets.RefillerFor(r) != null))
+            : row.Kind switch
+            {
+                _ when row.Boat.Missing == 0 => false,
+                StockKind.Medicine => MedicalCrafting.MakesAboard(row.What.Identifier),
+                StockKind.TurretAmmo => AmmoStock.Makes(row.What),
+                _ => false,
+            };
+
         /// <summary>The table's own time (cwp_perf): once every ten seconds in one call.</summary>
         private static readonly Perf.Slot PBalance = Perf.Part("哨站：兩邊平衡");
-
-        /// <summary>The most the station may hold of what the sub sends for want of room (&lt;HomeFixes stationcap&gt; off: any number).</summary>
-        private static int CapOf(BalanceRow row) => Fixes.StationCap.On ? row.Cap : int.MaxValue;
 
         /// <summary>The spares of the station's machines are left to the players: &lt;Upkeep restock&gt; is off (2.27.0).</summary>
         private static bool Withheld(BalanceRow row) => row.Machines > 0 && !Upkeep.Restocks;
 
-        /// <summary>Why the station's shortage isn't met by the sub.</summary>
-        private static string WhyNone(BalanceRow row) =>
-            !Fixes.HomeBalance.On || Withheld(row) ? Upkeep.RestockNote() : row.Boat.Have == 0 ? "船上也沒有能用的" : $"船上只有 {row.Boat.Have} 個、要留 {row.Boat.Keep} 個";
+        /// <summary>Why the other side doesn't meet the shortage (the station's first).</summary>
+        private static string WhyNone(BalanceRow row) => row.Station.Missing > 0
+            ? row.Boat.Have == 0 ? "船上也沒有能用的" : $"船上只有 {row.Boat.Have} 個、要留 {row.Boat.Keep} 個"
+            : row.Station.Have == 0 ? "哨站也沒有能用的" : $"哨站只有 {row.Station.Have} 個、要留 {row.Station.Keep} 個";
+
+        /// <summary>A row may say "coming" this long with nothing of it on offer (game seconds).</summary>
+        private const double OfferWithin = 180.0;
+        /// <summary>Since when each row has said so.</summary>
+        private static Dictionary<string, double> promised => Mine.promised;
 
         /// <summary>
-        /// The first of the giver's things that may go, as many as the move takes: the fullest first, of guns the plainest. Sent over only for
-        /// want of room (<paramref name="spill"/>): never medicine, weapons or explosives, whatever target counts them (as the surplus rule before),
-        /// and whole slots only (a bar off a stack a player marked frees nothing). Pistols only above one for each of the crew.
+        /// The balance's own check (2.27.0): what a row calls "coming" is offered or carried, or others are while it waits its turn. If not, for
+        /// three minutes, the row has no answer after all: one line a stay, and the self-check names it.
         /// </summary>
-        private static List<Item> Pick(BalanceRow row, BalanceMove move, double now, bool spill)
+        private static void Unsaid(BalanceRow row, double now)
         {
-            var from = move.To == HomeSide.Station ? row.BoatItems : row.StationItems;
-            from.Sort(row.Key == GunKey ? byGun : byLoad);
-            var claimed = Fabrication.ClaimedItems();
-            bool May(Item item) => !claimed.Contains(item) && MayGive(item, row.Life(move.To), now);
-            var give = new List<Item>();
-            if (spill)
+            if (row.State != RowState.Coming || carries.Values.Any(c => c.Row.Length > 0))
             {
-                // The smallest stacks first: the most slots for the walk.
-                foreach (var slot in from.Where(i => i.ParentInventory != null && Storage.KindOf(i.Prefab) is not (StoreKind.Medicine or StoreKind.MedicalDevice or StoreKind.Weapon or StoreKind.Explosive))
-                    .GroupBy(i => (In: i.ParentInventory, Slot: i.ParentInventory.FindIndex(i))).OrderBy(g => g.Count()))
-                {
-                    var stack = slot.ToList();
-                    if (give.Count + stack.Count <= move.Count && slot.Key.In.GetItemsAt(slot.Key.Slot).Count() == stack.Count && stack.TrueForAll(May)) { give.AddRange(stack); }
-                }
-                return give;
+                promised.Remove(row.Key);
+                return;
             }
-            int pistols = row.Key == GunKey ? look.Guns.Sum(g => IsPistol(g.Key) ? g.Value.Boat : 0) : 0;
+            if (!promised.TryGetValue(row.Key, out double since)) { promised[row.Key] = since = now; }
+            if (now - since < OfferWithin || !stay.Unsaid.Add(row.Key)) { return; }
+            Log($"自檢：{row.Name.Zh} 缺 {row.Boat.Missing + row.Station.Missing}，沒有說法", Microsoft.Xna.Framework.Color.Orange);
+        }
+
+        /// <summary>The rows of this stay whose shortage had no answer (the live check).</summary>
+        internal static IReadOnlyCollection<string> UnsaidRows => stay.Unsaid;
+
+        /// <summary>
+        /// The first of the giver's things that may go, as many as the move takes, the fullest first.
+        /// <paramref name="why"/>: why the first of the others may not go.
+        /// </summary>
+        private static List<Item> Pick(BalanceRow row, BalanceMove move, double now, out string why)
+        {
+            string first = null;
+            var to = move.To == HomeSide.Station ? HomePlace.Station : HomePlace.Sub;
+            var from = move.To == HomeSide.Station ? row.BoatItems : row.StationItems;
+            from.Sort(byLoad);
+            var claimed = Fabrication.ClaimedItems();
+            bool May(Item item)
+            {
+                string not = "有人要拿去做東西";
+                bool may = !claimed.Contains(item) && MayGive(item, to, now, out not);
+                if (!may) { first ??= not; }
+                return may;
+            }
+            var give = new List<Item>();
             foreach (var item in from)
             {
                 if (give.Count >= move.Count) { break; }
-                bool pistol = row.Key == GunKey && move.To == HomeSide.Station && IsPistol(item.Prefab);
-                if ((pistol && pistols <= row.Boat.Keep) || !May(item)) { continue; }
-                give.Add(item);
-                if (pistol) { pistols--; }
+                if (May(item)) { give.Add(item); }
             }
+            // Counted, but in no cabinet: loose aboard or in a machine's output.
+            why = first ?? (give.Count < move.Count ? "還散在地上或機器裡，收好才能搬" : "");
             return give;
         }
-
-        /// <summary>What the crew wears in peace.</summary>
-        private static bool IsPistol(ItemPrefab prefab) => Weapons.Get(prefab)?.Tier == WeaponTier.Sidearm;
 
         /// <summary>What each bot was found to have a place for (<see cref="Puts"/>), as of this table.</summary>
         private static Dictionary<(Character, ItemPrefab, HomePlace), bool> puts => Mine.puts;
@@ -186,8 +206,11 @@ namespace CrewWorkPriorities
             return hands.Count == 0;
         }
 
-        /// <summary>Offers the row's items in loads of one kind of item; what isn't offered counts for the backlog.</summary>
-        private static void OfferRow(BalanceRow row, HomeSide side, List<Item> items, bool spill, List<Character> hands)
+        /// <summary>
+        /// Offers the row's items in loads of one kind of item; what isn't offered yet counts for the backlog. Returns how many find no room there
+        /// (<paramref name="why"/> says it).
+        /// </summary>
+        private static int OfferRow(BalanceRow row, HomeSide side, List<Item> items, List<Character> hands, ref string why)
         {
             bool over = side == HomeSide.Station;
             var to = over ? HomePlace.Station : HomePlace.Sub;
@@ -200,7 +223,7 @@ namespace CrewWorkPriorities
                 if (!row.Floor && (load[0].Prefab == noRoom || !AnyonePuts(hands, load[0], to)))
                 {
                     noRoom = load[0].Prefab;
-                    row.Stuck = over ? "哨站沒有地方放" : "船上沒有地方放";
+                    why = over ? "哨站沒有地方放" : "船上沒有地方放";
                     nowhere += load.Count;
                     continue;
                 }
@@ -209,24 +232,28 @@ namespace CrewWorkPriorities
                 bool floor = row.Floor;
                 var carry = new Carry
                 {
-                    Task = !over ? HomeTask.Aboard : spill ? HomeTask.Surplus : HomeTask.Spares,
+                    Task = over ? HomeTask.Spares : HomeTask.Aboard,
                     Items = load,
                     Destination = (bot, item) => PlaceFor(bot, item, to),
                     To = to,
-                    Label = $"{(over ? spill ? "多的搬去哨站" : "搬去哨站" : "哨站的搬上船")}：{load[0].Name} ×{load.Count}",
+                    Label = $"{(over ? "搬去哨站" : "哨站的搬上船")}：{load[0].Name} ×{load.Count}",
                     Row = key,
                     Tier = row.Tier,
                     Floor = row.Floor,
-                    Still = () => Fixes.HomeBalance.On && RowOf(key) is BalanceRow r && (over ? (spill || !Withheld(r)) && BalanceRules.StillRight(r.Boat, r.Station, spill ? CapOf(r) : 0) : BalanceRules.StillRight(r.Station, r.Boat, 0)),
+                    Still = () => Fixes.HomeBalance.On && RowOf(key) is BalanceRow r && (over ? !Withheld(r) && BalanceRules.StillRight(r.Boat, r.Station, 0) : BalanceRules.StillRight(r.Station, r.Boat, 0)),
                 };
                 // Only by one who has a pocket for it and a place to put it (or has it already): the nearest was sent, couldn't start, and the load
                 // rested for five minutes.
                 carry.Cost = bot => carry.Bot == bot || (FreeFor(bot, lead) && (floor || Puts(bot, lead, to))) ? HullChart.Seconds(bot, lead.CurrentHull) : float.PositiveInfinity;
                 carry.Key = new WorkKey(WorkKind.Restock, load[0].ID, (int)carry.Task);
-                float value = spill ? HomeValue.OfChore(HomeTask.Surplus, 1f) : over ? HomeValue.OfBalance(carry.Task, row.Tier, row.Station) : HomeValue.OfBalance(carry.Task, row.Tier, row.Boat);
-                if (Offer(carry, value)) { offered += load.Count; }
+                float value = HomeValue.OfBalance(carry.Task, row.Tier, over ? row.Station : row.Boat);
+                if (!Offer(carry, value)) { continue; }
+                offered += load.Count;
+                // A player once put it where it is: he is told how to keep a cabinet to himself.
+                stay.TookPlaced |= over && load.Exists(Storage.PlayerPlaced);
             }
-            if (!spill) { pendingBalance += items.Count - offered - nowhere; }
+            pendingBalance += items.Count - offered - nowhere;
+            return nowhere;
         }
 
         /// <summary>The row with this key (null: none now).</summary>
@@ -246,24 +273,6 @@ namespace CrewWorkPriorities
             HomeScope.Record(item, side);
             try { return side == HomePlace.Station ? StationCabinet(bot, item) : Storage.ContainerIn(bot, item, side); }
             finally { if (had) { HomeScope.Record(item, before); } else { HomeScope.Forget(item); } }
-        }
-
-        /// <summary>The sub's storage cabinets: storage furniture of the sub, not a player's main cabinet, not a machine.</summary>
-        private static List<Item> SubCabinets() =>
-            ItemScan.Of(ScanBucket.FixedContainer).Where(c => !c.Removed && c.OwnInventory != null && HomeScope.PlaceOf(c.Submarine) == HomePlace.Sub &&
-                Storage.IsHomeStorage(c) && Storage.HoldsSpares(c) && !Storage.PlayerHome(c)).ToList();
-
-        /// <summary>The share of the cabinets' slots in use (0 with no cabinets).</summary>
-        private static float Fullness(List<Item> cabinets)
-        {
-            int slots = 0, used = 0;
-            foreach (var c in cabinets)
-            {
-                var inv = c.OwnInventory;
-                slots += inv.Capacity;
-                for (int i = 0; i < inv.Capacity; i++) { if (!inv.IsSlotEmpty(i)) { used++; } }
-            }
-            return slots == 0 ? 0f : used / (float)slots;
         }
 
         /// <summary>A stock target of the sub waits for a load from the station that is offered or under way (StockTargets' "nobody is on it").</summary>

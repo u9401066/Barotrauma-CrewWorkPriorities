@@ -91,43 +91,36 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A move closes the gap: a storage zone's surplus to the station (docked at home, &lt;HomeFixes surplus&gt;); the station's
+        /// A move closes the gap: the station's
         /// row from the sub's spares (StockTargets, docked at home); a sub row's loose units (the ledger's jobs, or StockTargets'
         /// docked at home) and, docked at home, the station's spares above its reserve.
         /// </summary>
         private static string MoveWhy(Row row, double now)
         {
-            if (row.Id.Kind == StockKind.Storage) { return Covered ? "在家把多的搬去哨站" : null; }
             var r = row.Count;
             if (r == null) { return null; }
             if (row.Side == HomeSide.Station) { return Covered && r.Gap.Drawable > 0 ? $"船上多的 {r.Gap.Drawable} 個帶去哨站" : null; }
             int draw = Covered ? r.Gap.Drawable : 0;
-            int kept = 0, full = 0;
-            int loose = Covered ? r.Loose.Count : FreeLoose(row, now, out kept, out full);
-            if (!Covered && BoardJobs.On && loose + draw <= 0 && kept > 0)
-            {
-                // 2.22.10.2 recheck 3 (r3a-1): the only loose units are kept (an operation, a hand-over): moved after it, not bought or made.
-                return $"散落 {kept}（開刀或交接要用，之後再收）";
-            }
-            // 2.23.1: aboard, but no cabinet has room for them: said as that (more of them would find no place either).
-            if (!Covered && BoardJobs.On && loose + draw <= 0 && full > 0) { return $"散落 {full}，{NoRoomWords}"; }
+            string waits = null;
+            int loose = Covered ? r.Loose.Count : FreeLoose(row, now, out waits);
+            // The only loose units may not be offered now (an operation, a player's hold, no cabinet with room): moved later, not bought or made.
+            if (!Covered && BoardJobs.On && loose + draw <= 0 && waits != null) { return $"散落的先不收：{waits}"; }
             if (loose + draw <= 0 || (!Covered && !BoardJobs.On)) { return null; }
             return draw > 0 ? $"散落 {loose}、哨站可拿 {draw}" : $"散落 {loose}";
         }
 
         /// <summary>
-        /// The row's loose units the ledger may move now (<see cref="Free"/>); <paramref name="kept"/>: the others FloorSweep.Kept
-        /// holds; <paramref name="full"/>: those no cabinet has room for (Storage.KnownNoPlace).
+        /// The row's loose units the ledger may move now (<see cref="Free"/>); <paramref name="waits"/>: why the first of the others may
+        /// not be offered (null: none is held back for that).
         /// </summary>
-        private static int FreeLoose(Row row, double now, out int kept, out int full)
+        private static int FreeLoose(Row row, double now, out string waits)
         {
             int n = 0;
-            kept = full = 0;
+            waits = null;
             foreach (var item in row.Count.Loose)
             {
-                if (Free(row, item, now)) { n++; }
-                else if (FloorSweep.Kept(item)) { kept++; }
-                else if (NoPlaceFor(item, now)) { full++; }
+                if (Free(row, item, now, out string why)) { n++; }
+                else { waits ??= why; }
             }
             return n;
         }

@@ -77,7 +77,10 @@ namespace CrewWorkPriorities
         /// The mission's cargo, or something else that isn't ours to use, move or sell. The tag as well: an outpost of our own team makes the
         /// game call nothing illegitimate, and vanilla asks that only when it searches by tag, never for one given item (2.26.0).
         /// </summary>
-        internal static bool NotOurs(Item item) => item.Illegitimate || item.HasTag(Tags.CargoMissionItem);
+        internal static bool Foreign(Item item) => item.Illegitimate || item.HasTag(Tags.CargoMissionItem);
+
+        /// <summary><see cref="Foreign"/>, or (2.27.0) in a cabinet the players keep to themselves: no stock, and nobody takes it.</summary>
+        internal static bool NotOurs(Item item) => Foreign(item) || TakeGate.IsKept(item);
 
         /// <summary>Where a thing lies now: the carrier's place for what someone carries, else the sub it is in.</summary>
         internal static HomePlace LyingPlace(Item item) =>

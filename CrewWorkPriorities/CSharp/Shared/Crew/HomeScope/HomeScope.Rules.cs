@@ -150,11 +150,15 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// <see cref="MayRefillAt(HomePlace, HomePlace, bool)"/> for this item and shelf (by the item's origin and where the
-        /// shelf is); whether the item's own place has a working refiller is the caller's to say (storage knows). Without an
-        /// own station, any shelf.
+        /// shelf is), over the dock also by its gate (<see cref="DockGate"/>); whether the item's own place has a working refiller is
+        /// the caller's to say (storage knows). Without an own station, any shelf.
         /// </summary>
-        internal static bool MayRefillAt(Barotrauma.Item item, Barotrauma.Item shelf, bool ownSideRefills) =>
-            item != null && shelf != null && (Station == null || MayRefillAt(Origin(item, quiet: true), PlaceOf(shelf.Submarine), ownSideRefills));
+        internal static bool MayRefillAt(Barotrauma.Item item, Barotrauma.Item shelf, bool ownSideRefills)
+        {
+            if (item == null || shelf == null || Station == null) { return item != null && shelf != null; }
+            HomePlace origin = Origin(item, quiet: true), place = PlaceOf(shelf.Submarine);
+            return MayRefillAt(origin, place, ownSideRefills) && (origin == HomePlace.Away || origin == place || DockGate.May(item, place, DrawNeed.Loan, out _));
+        }
 
         /// <summary>Deconstructing or salvaging: never the station's property (what came from away or the sub's own may go).</summary>
         internal static bool MaySalvage(HomePlace origin) => origin != HomePlace.Station;

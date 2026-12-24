@@ -116,7 +116,7 @@ namespace CrewWorkPriorities
             Can = bot => machine.Item.IsInteractable(bot) && machine.Item.HasAccess(bot),
             Act = lease => Act(machine, lease),
             Wanted = () => Wanted(machine),
-            Ended = (lease, end, why) => Ended(machine, lease, why),
+            Ended = (lease, end, why) => Ended(machine, lease, end, why),
             Group = BoardGroup,
             Closed = ChoreBoard.Counted, // 2.22.7 merge: a wave-2 job (capped, counted in 雜務, end refined)
             Hand = machine.Place == HomePlace.Station ? HandOf(machine) : null, // 2.26.2: the station's own people first (Refuel.Hands.cs)
@@ -217,7 +217,7 @@ namespace CrewWorkPriorities
         /// failed swap (<see cref="Failed"/>: the machine waits longer, the spare is passed over); otherwise (an order, more
         /// urgent work, withdrawn) it is put down and offered again after the short wait. After the swap: nothing to settle.
         /// </summary>
-        private static void Ended(Machine machine, BoardLease lease, string why)
+        private static void Ended(Machine machine, BoardLease lease, LeaseEnd end, string why)
         {
             if (machine.Bound != null && machine.BoundBot == lease.Bot) { (machine.Bound, machine.BoundBot) = (null, null); }
             if (TripOf(machine) is not Job job || job.Lease != lease) { return; }
@@ -229,7 +229,8 @@ namespace CrewWorkPriorities
                 return;
             }
             Release(machine, job, $"工作板收回：{words}");
-            machine.CooldownUntil = now + FailCooldown;
+            // Handed to somebody else: he starts at once (2.27.0).
+            if (end != LeaseEnd.Relieved) { machine.CooldownUntil = now + FailCooldown; }
         }
 
         /// <summary>
