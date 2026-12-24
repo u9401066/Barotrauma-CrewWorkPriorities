@@ -1338,6 +1338,8 @@
   <cwp.setting.stockfixes.assign.desc>打开柜子，打字“!柜子 武器”（或用这一页最上面那一行）：这些东西先放这里，别的东西最后才放、有空就搬走。“!柜子”看它放什么，“!柜子 忘掉”取消，“!柜子 清单”“!柜子 放错”看指定过的柜子和放错地方的东西。跟着船存档。关：这个指令只是普通聊天。</cwp.setting.stockfixes.assign.desc>
   <cwp.setting.stockfixes.armorykey>军械先找有钥匙的人收</cwp.setting.stockfixes.armorykey>
   <cwp.setting.stockfixes.armorykey.desc>地上的武器、弹药、炸药先由打得开军械柜的人收；三分钟没人来，才让打得开别的柜子的人收。武器和弹药在一样合适的柜子里选最多人打得开的。关：谁打得开任何一个放得下的柜子就谁收。</cwp.setting.stockfixes.armorykey.desc>
+  <cwp.setting.stockfixes.craftset>小艇留着自己的潜水衣</cwp.setting.stockfixes.craftset>
+  <cwp.setting.stockfixes.craftset.desc>装得下潜水衣的运货艇，或对接在船上的接驳艇、无人机：船上每人一套再多一套以后，多的潜水衣挂到那里；柜子都满时也先放那里，不放地上。上面的东西留着：潜水衣、运货艇自己的电池、接驳艇的用品，只有原料和战利品照样搬回船上。关：运货艇只收已经装着的同一种，柜子一空就被搬光。</cwp.setting.stockfixes.craftset.desc>
   <cwp.setting.stockfixes.seakeep>海上每种材料留几个</cwp.setting.stockfixes.seakeep>
   <cwp.setting.stockfixes.seakeep.desc>在海上自动补库存而制作时，每种材料至少留这么多，给修理、医官和你自己制作用。救命的库存、焊枪燃料、燃料棒不受限，停在自己家时也不受限。0：不另外留。</cwp.setting.stockfixes.seakeep.desc>
   <cwp.setting.boardfixes.idlewalk>闲着时远的杂事也去做</cwp.setting.boardfixes.idlewalk>

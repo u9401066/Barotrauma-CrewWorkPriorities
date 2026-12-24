@@ -264,6 +264,7 @@ namespace CrewWorkPriorities
                 {
                     ItemCount = 1,
                     ConditionLevel = Math.Max(fillEntry.FillMin + 1f, 50f),
+                    GetItemFetchPriority = i => Storage.IsSled(i.Container) ? 0f : 1f, // 2.26.2: never a sled's drive cell
                     RemoveExistingWhenNecessary = true,
                     RemoveExistingPredicate = i => fillEntry.IsFill(i) && i.ConditionPercentage <= fillEntry.FillMin,
                     AllowToFindDivingGear = false

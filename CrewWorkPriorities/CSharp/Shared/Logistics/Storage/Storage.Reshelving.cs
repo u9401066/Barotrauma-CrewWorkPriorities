@@ -19,7 +19,8 @@ namespace CrewWorkPriorities
                 if (__result && Config.IsAuthority) { NoPlacePut(__instance, item); }
                 if (!__result || item == null || user == null || !user.IsPlayer || !Config.IsAuthority) { return; }
                 var container = __instance?.Container?.Item;
-                if (container == null || !IsHomeStorage(container.RootContainer ?? container)) { return; }
+                // 2.26.2: a sled in his hands too: he loaded it for a trip, put it down, and two minutes later its battery was gone.
+                if (container == null || !(IsHomeStorage(container.RootContainer ?? container) || (IsSled(container) && IsStorageLike(container)))) { return; }
                 if (placedByPlayer.Count > 2048) { placedByPlayer.Clear(); }
                 placedByPlayer[item] = GameClock.Now;
                 if (!item.HasTag(PlacedTag)) { item.AddTag(PlacedTag); }
@@ -149,10 +150,10 @@ namespace CrewWorkPriorities
             foreach (var from in boxes.Values)
             {
                 // The bot's own place only: the station's chores are the station's (its staffing is HomeScope's).
-                if (from.Place != place || from.Item.Removed || from.Item.HasTag(SecureTag) || !from.Item.HasAccess(character) || !from.Item.IsInteractable(character)) { continue; }
+                if (from.Place != place || from.Kit || from.Sled || DeconBins.IsBin(from.Item) || from.Item.Removed || from.Item.HasTag(SecureTag) || !from.Item.HasAccess(character) || !from.Item.IsInteractable(character)) { continue; }
                 foreach (var item in from.Container.Inventory.AllItems)
                 {
-                    if (!NeedsRefill(item, out bool battery) || item.ConditionPercentage >= RefillTripBelow || IsRefiller(from.Item, battery) || !Movable(item, character, now)) { continue; }
+                    if (!NeedsRefill(item, out bool battery) || item.ConditionPercentage >= RefillTripBelow || IsRefiller(from.Item, battery) || !Movable(item, character, now, spent: true)) { continue; }
                     if (Busy(item)) { continue; }
                     float distance = Vector2.Distance(character.WorldPosition, from.Item.WorldPosition);
                     if (distance >= bestDistance) { continue; }
@@ -347,12 +348,16 @@ namespace CrewWorkPriorities
             return best;
         }
 
-        /// <summary>Something a bot may move: not a player's placing, not a treasure or an issued weapon, not turret ammo, not left alone for now.</summary>
-        private static bool Movable(Item item, Character character, double now)
+        /// <summary>
+        /// Something a bot may move: not a player's placing, not a treasure or an issued weapon, not turret ammo, not left alone for now.
+        /// <paramref name="spent"/> (2.26.2): a tank or cell to top up; where a player once put it is no reason to leave it empty for good (93 %
+        /// of what lay in one boat's cabinets carried that mark), what he put away this round is.
+        /// </summary>
+        private static bool Movable(Item item, Character character, double now, bool spent = false)
         {
             if (item.Removed || item.IgnoreByAI(character) || !item.IsInteractable(character)) { return false; }
             if (skip.TryGetValue(item, out double until) && now < until) { return false; }
-            if (placedByPlayer.ContainsKey(item) || item.HasTag(PlacedTag)) { return false; }
+            if (placedByPlayer.ContainsKey(item) || (!spent && item.HasTag(PlacedTag))) { return false; }
             // 2.22.7: what lies in the players' sale pile stays there (nothing is taken out of it). 2.23.0 K4: a haul's pieces and crate.
             if (InSalePile(item) || BulkHaul.Claims(item)) { return false; }
             // 2.26.0 (play 12-23): put back for a crewmate, who is on the way to put it on: gathering carried it off under his hands.

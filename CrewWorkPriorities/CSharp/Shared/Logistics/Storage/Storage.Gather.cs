@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
         {
             // The bot's own place only: the station's chores are the station's (its staffing is HomeScope's).
             var place = HomeScope.PlaceOf(character.Submarine);
-            var list = boxes.Values.Where(b => b.Place == place && !b.Item.Removed && b.Container?.Inventory != null).ToList();
+            var list = boxes.Values.Where(b => b.Place == place && !b.Kit && !b.Item.Removed && b.Container?.Inventory != null).ToList();
             double map = mapUntil;
             var at = character.WorldPosition;
             float bestGain = 0f, bestDistance = float.MaxValue;
@@ -149,6 +149,7 @@ namespace CrewWorkPriorities
             var origin = HomeScope.Origin(item, quiet: true);
             // The other home place's: the carry-back takes it home, not a move within this place.
             if (origin != HomePlace.Away && origin != from.Place) { return null; }
+            if (StaysAboard(from, item)) { return null; }
             var list = Candidates(item, character, from.Place, origin, null, from);
             if (list.Count == 0) { return null; }
             var target = Best(list);
@@ -187,6 +188,7 @@ namespace CrewWorkPriorities
 
         private static string Toward(int tier, Box to) => tier switch
         {
+            CraftSet => "小艇自己的那一份",
             -1 when IsColdBox(to.Item) => "冷藏容器",
             0 => "主櫃",
             1 => "它專用的櫃子",
@@ -224,7 +226,12 @@ namespace CrewWorkPriorities
             if (item.Container == job.To.Item || item.RootContainer == job.To.Item)
             {
                 moved++;
-                if (job.Refill) { refills++; }
+                if (job.Refill)
+                {
+                    refills++;
+                    // Full again it goes to its own home like any other, not to stay on the shelf as a player's placing.
+                    item.RemoveTag(PlacedTag);
+                }
                 if (job.Gather) { gathered++; }
                 // Hysteresis: what was just carried somewhere isn't carried on for a while.
                 skip[item] = now + GatherHold;

@@ -58,13 +58,21 @@ namespace CrewWorkPriorities
             }
             foreach (var item in Item.ItemList)
             {
-                if (!IsHomeStorage(item)) { continue; }
+                bool kit = IsKit(item);
+                if (!kit && !IsHomeStorage(item)) { continue; }
+                bool mobile = IsMobile(item), aboard = Fixes.CraftSet.On && item.Submarine != sub && WorldState.IsCrewSub(item.Submarine);
+                // The station's own craft isn't ours, though it hangs on us through the station: neither its cabinets nor its crates.
+                if (aboard && !DockedToUs(item.Submarine, sub)) { continue; }
+                bool sled = Fixes.CraftSet.On && mobile && item.ParentInventory == null && IsSled(item);
                 var box = new Box
                 {
                     Item = item,
                     Container = item.GetComponent<ItemContainer>(),
                     Place = HomeScope.PlaceOf(item.Submarine),
-                    Mobile = IsMobile(item)
+                    Mobile = mobile,
+                    Kit = kit,
+                    Craft = aboard || sled,
+                    Sled = sled
                 };
                 Place(box);
                 boxes[item] = box;
@@ -147,7 +155,7 @@ namespace CrewWorkPriorities
             }
             int none = boxes.Values.Count(b => b.Zone == Zone.None && !b.Mobile);
             parts.Add($"未分區 {none}");
-            int crates = boxes.Values.Count(b => b.Mobile);
+            int crates = boxes.Values.Count(b => b.Mobile && !b.Kit);
             int station = boxes.Values.Count(b => b.Place == HomePlace.Station);
             return string.Join("、", parts) + " 個櫃子" + (crates > 0 ? $"，另有貨箱 {crates} 個" : "") + (station > 0 ? $"（其中哨站 {station} 個）" : "");
         }

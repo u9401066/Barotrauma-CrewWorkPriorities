@@ -1071,6 +1071,10 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   clearing takes it out. A `StockMove` without a target that finds no place has failed.
 - **What finds no room in its own zone goes where its users can open it** (`Storage.MostOpen`, under `<StockFixes armorykey>`): between
   two such cabinets of the same rank, the one at least half of them can open. For medicine and medical devices that is who treats.
+- **A small craft keeps its own set** (2.26.2, `Storage.Craft.cs`, `<StockFixes craftset>`): a sled (a movable container with a
+  `Propulsion` part) that takes suits, or a crew sub docked to the main one. In the storage plan's order its places for suits come
+  first once the boat has its own target without them, and last otherwise. Nothing but loot is gathered out of it, no main cabinet is
+  chosen aboard, and a craft that hangs on the station alone is left out of the map.
 - **A place somebody is bringing something to is spoken for** (`Storage.Arriving.cs`). What is on its way is read from the bots' live
   carries every 0.5 s, vanilla's tidying included (its attempt carries through a `MoveItem`), and again as soon as a trip was added
   (`Executor.Trips.Added`): after a boarding all bots choose a cabinet for their rifle at once. `HomeFor` leaves a cabinet out when its empty slots are no more than the arrivals that need one; with nothing but such

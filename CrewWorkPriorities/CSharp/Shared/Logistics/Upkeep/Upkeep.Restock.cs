@@ -185,8 +185,7 @@ namespace CrewWorkPriorities
             // 2.22.7 (12-18, S7-7, <HomeFixes cleanupcrates>): never a crate vanilla's cleanup empties again (allowcleanup;
             // AIObjectiveCleanupItems.IsValidContainer): 12-18 carried surplus into the station's metal and chemical crates at
             // the docking hatch, and the crew's cleanup carried it out again, 16-23 % of the bots' time at home.
-            bool noCleanup = Fixes.CleanupCrates.On;
-            if (Storage.ContainerIn(bot, item, HomePlace.Station) is Item chosen && !(noCleanup && chosen.HasTag(Tags.AllowCleanup))) { return chosen; }
+            if (Storage.ContainerIn(bot, item, HomePlace.Station) is Item chosen && !Storage.EmptiedByCleanup(chosen)) { return chosen; }
             var machines = Refuel.StationLevels().Select(m => m.Machine.WorldPosition).ToList();
             Item best = null;
             float bestDistance = float.MaxValue;
@@ -194,7 +193,7 @@ namespace CrewWorkPriorities
             {
                 if (i.Removed || i.Submarine != station || i.CurrentHull == null || i.GetRootInventoryOwner() is Character || !HomeScope.MayStore(HomePlace.Station, i)) { continue; }
                 if (!Storage.HoldsSpares(i) || i.HasTag("refuelableitem".ToIdentifier()) || !i.IsInteractable(bot) || Armory.IsLocked(item, bot)) { continue; }
-                if (noCleanup && i.HasTag(Tags.AllowCleanup)) { continue; }
+                if (Storage.EmptiedByCleanup(i) || HomeScope.NotOurs(i)) { continue; }
                 if (i.GetComponent<ItemContainer>() is not ItemContainer container || container.Inventory == null || !container.HasAccess(bot) || !container.Inventory.CanBePut(item)) { continue; }
                 float d = machines.Count == 0 ? Vector2.Distance(i.WorldPosition, bot.WorldPosition) : machines.Min(p => Vector2.Distance(i.WorldPosition, p));
                 if (d < bestDistance)

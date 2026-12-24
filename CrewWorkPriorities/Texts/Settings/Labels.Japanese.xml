@@ -1338,6 +1338,8 @@
   <cwp.setting.stockfixes.assign.desc>キャビネットを開いて「!cabinet weapons」と打つ（またはこのタブの一番上の行を使う）と、その種類を優先して入れ、ほかの物は最後に回し、時間があれば運び出します。「!cabinet」で何用かを確認、「!cabinet forget」で取り消し、「!cabinet list」と「!cabinet wrong」で指定したキャビネットと場所違いの物を表示。艦と一緒に保存されます。オフ：このコマンドは普通のチャットになります。</cwp.setting.stockfixes.assign.desc>
   <cwp.setting.stockfixes.armorykey>武器は鍵を持つ人から</cwp.setting.stockfixes.armorykey>
   <cwp.setting.stockfixes.armorykey.desc>落ちている武器・弾薬・爆発物は、武器庫のキャビネットを開けられる人が片付けます。3分間誰も来なければ、ほかのキャビネットを開けられる人が行います。条件が同じなら、武装した乗組員が最も多く開けられるキャビネットに入れます。オフ：入るキャビネットをどれか開けられる人なら誰でも。</cwp.setting.stockfixes.armorykey.desc>
+  <cwp.setting.stockfixes.craftset>小型艇は自分の装備を持つ</cwp.setting.stockfixes.craftset>
+  <cwp.setting.stockfixes.craftset.desc>潜水服を積める運搬艇や、潜水艦にドッキングしたシャトル・ドローンが対象です。艦に全員分と予備1着の潜水服がそろうと、余りはそこに掛けます。ロッカーが満杯のときも、床に置く前にそこへ入れます。積んである物（潜水服、運搬艇自身のバッテリー、シャトルの備品）は持ち出しません。素材と回収品だけは艦へ運びます。オフ：運搬艇にはすでに入っている物と同じ種類しか入れず、ロッカーが空くと中身を運び出します。</cwp.setting.stockfixes.craftset.desc>
   <cwp.setting.stockfixes.seakeep>航海中に残す素材の数</cwp.setting.stockfixes.seakeep>
   <cwp.setting.stockfixes.seakeep.desc>航海中に備蓄のための製作をするとき、修理・医者・自分の製作のために各素材をこの数だけ残します。命に関わる備蓄、溶接燃料、燃料棒には制限がなく、母港にドッキング中も制限しません。0：制限なし。</cwp.setting.stockfixes.seakeep.desc>
   <cwp.setting.boardfixes.idlewalk>手が空いていれば遠くの雑務も行う</cwp.setting.boardfixes.idlewalk>

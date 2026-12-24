@@ -195,17 +195,10 @@ namespace CrewWorkPriorities
         {
             if (!Fixes.StationCap.On || HomeScope.Station == null) { return false; }
             int cap = KeepOf(gap) + StationWant(gap.Target.Kind);
-            int has = 0;
-            foreach (var c in ItemScan.Of(ScanBucket.FixedContainer))
-            {
-                if (c.Removed || c.OwnInventory == null || c.Submarine != HomeScope.Station || !Storage.HoldsSpares(c) || c.HasTag("refuelableitem".ToIdentifier())) { continue; }
-                foreach (var i in c.OwnInventory.AllItems)
-                {
-                    if (i.ConditionPercentage >= 50f && SurplusMatch(gap.Target, i)) { has++; }
-                }
-            }
-            if (has < cap) { return false; }
             string key = TargetKey(gap.Target);
+            // 2.26.2: the targets' own count of the station's stock (a walk of its own saw no crate).
+            int has = StockTargets.Rows.FirstOrDefault(r => r.Target.Side == HomeSide.Sub && TargetKey(r.Target) == key)?.Spares.Count ?? 0;
+            if (has < cap) { return false; }
             if (cappedSaid.Add(key))
             {
                 Log($"多的 {(gap.Target.Label.Length > 0 ? gap.Target.Label : gap.Target.Kind.ToString())} 不再搬去哨站：哨站已經有 {has} 個（上限 {cap}：船上留的 + 哨站自己的目標）", Microsoft.Xna.Framework.Color.LightGray);

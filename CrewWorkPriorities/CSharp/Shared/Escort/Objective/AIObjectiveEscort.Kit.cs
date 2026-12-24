@@ -117,8 +117,7 @@ namespace CrewWorkPriorities
         }
 
         private bool ShelfTank(Item i) =>
-            Loadout.IsRestockSource(i, character) && i.GetRootInventoryOwner() is not Character &&
-            (i.Container == null || i.Container.GetComponent<Pickable>() == null);
+            Loadout.IsRestockSource(i, character) && i.GetRootInventoryOwner() is not Character && Storage.MayTakeFrom(i.Container);
 
         /// <summary>A gun that isn't loaded is only worth switching to with this much ammo within reach (one full magazine).</summary>
         private const float MinAmmoToSwitch = 0.5f;

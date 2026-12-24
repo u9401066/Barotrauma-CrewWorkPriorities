@@ -6,7 +6,9 @@
 // RequiredItemIdentifier "surgerykit", the organ scalpels as SubButtons); the server's button handler asks
 // Inventory.FindItemByIdentifier(RequiredItemIdentifier, true); its XML/Items tag "surgerytool" on the tools and implants.
 using Barotrauma;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -73,6 +75,13 @@ namespace CrewWorkPriorities
         {
             ReadTools();
             return taggedTools.Contains(item);
+        }
+
+        /// <summary>A bag made for these tools (a mod's surgical kit, filed under "Equipment"): all its main slots take is the tag.</summary>
+        public static bool IsToolBag(ItemPrefab bag)
+        {
+            var slots = bag.ConfigElement?.GetChildElement("ItemContainer")?.GetChildElements("Containable").SelectMany(e => e.GetAttributeIdentifierArray("items", Array.Empty<Identifier>()));
+            return slots != null && slots.Any() && slots.All(id => id == SurgeryToolTag);
         }
 
         /// <summary>Neurotrauma's kit item (what its buttons require).</summary>

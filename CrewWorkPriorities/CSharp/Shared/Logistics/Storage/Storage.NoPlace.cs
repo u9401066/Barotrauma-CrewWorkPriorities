@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
             int any = 0, fit = 0, fire = 0, locked = 0, far = 0, other = 0;
             foreach (var box in boxes.Values)
             {
-                if (box.Place != place || box.Mobile || box.Item.Removed || box.Container?.Inventory == null) { continue; }
+                if (box.Place != place || !Offers(box, item) || box.Item.Removed || box.Container?.Inventory == null) { continue; }
                 if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item)) { continue; }
                 any++;
                 if (!Takes(box, item, zone)) { continue; }
@@ -104,8 +104,11 @@ namespace CrewWorkPriorities
             return locked == own ? LockedForAll(item, place) : far == own ? NoPlaceCause.Unreachable : NoPlaceCause.Other;
         }
 
+        /// <summary>The box is one to ask for room for this thing: a cabinet, or a movable one that <see cref="TakesOverflow"/>.</summary>
+        private static bool Offers(Box box, Item item) => !box.Mobile || (box.Container?.Inventory != null && TakesOverflow(box, item));
+
         /// <summary>
-        /// storage-1: the place's fixed cabinets that take <paramref name="sample"/>'s kind (CauseOf's fitting set, the sale pile
+        /// storage-1: the place's cabinets that take <paramref name="sample"/>'s kind (CauseOf's fitting set, the sale pile
         /// and the decon bin left out). A "full" entry is dropped when one of these has room again.
         /// </summary>
         private static Item[] FitsOf(Item sample, HomePlace place)
@@ -114,7 +117,7 @@ namespace CrewWorkPriorities
             var fits = new List<Item>();
             foreach (var box in boxes.Values)
             {
-                if (box.Place != place || box.Mobile || box.Item.Removed || box.Container?.Inventory == null) { continue; }
+                if (box.Place != place || !Offers(box, sample) || box.Item.Removed || box.Container?.Inventory == null) { continue; }
                 if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item)) { continue; }
                 if (Takes(box, sample, zone)) { fits.Add(box.Item); }
             }
@@ -128,8 +131,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// storage-1: a cabinet that takes the entry's kind has room for it again (the sample, or the kind once it is gone).
-        /// 2.22.7 review 2 (r2a-2): or a crate of <paramref name="place"/> that already holds the kind has room, as Candidates'
-        /// last overflow (tier 6) would offer it (never one vanilla's cleanup empties, with &lt;HomeFixes cleanupcrates&gt;).
+        /// 2.22.7 review 2 (r2a-2): or a crate of <paramref name="place"/> has room that Candidates' last overflow would offer (never one vanilla's cleanup empties, with &lt;HomeFixes cleanupcrates&gt;).
         /// </summary>
         private static bool KindHasRoom(in NoPlaceEntry e, ItemPrefab prefab, HomePlace place)
         {
@@ -142,9 +144,9 @@ namespace CrewWorkPriorities
             foreach (var box in boxes.Values)
             {
                 if (!box.Mobile || box.Place != place || box.Item.Removed || box.Container?.Inventory == null) { continue; }
-                if (Fixes.CleanupCrates.On && box.Item.HasTag(Tags.AllowCleanup)) { continue; }
+                if (EmptiedByCleanup(box.Item) || BulkHaul.Claims(box.Item)) { continue; }
                 var inv = box.Container.Inventory;
-                if (!inv.AllItems.Any(i => i.Prefab == prefab)) { continue; }
+                if ((box.Kit || !inv.AllItems.Any(i => i.Prefab == prefab)) && !(alive && Offers(box, e.Sample))) { continue; }
                 if (alive ? inv.CanBePut(e.Sample) && box.Container.ShouldBeContained(e.Sample, out _) : inv.CanProbablyBePut(prefab)) { return true; }
             }
             return false;
@@ -340,7 +342,7 @@ namespace CrewWorkPriorities
                 $"看了 {looked} 種；{(stale.Count == 0 ? "都一致" : string.Join("、", stale.GetRange(0, Math.Min(4, stale.Count))))}");
         }
 
-        /// <summary>The fixed cabinets per home place at the last map build (index = HomePlace).</summary>
+        /// <summary>The cabinets and shelved crates per home place at the last map build (index = HomePlace).</summary>
         private static int[] placeBoxes => Mine.placeBoxes;
         /// <summary>The count under way (reused).</summary>
         private static int[] placeBoxesNow => Mine.placeBoxesNow;
@@ -356,7 +358,7 @@ namespace CrewWorkPriorities
             Array.Clear(now, 0, now.Length);
             foreach (var box in boxes.Values)
             {
-                if (!box.Mobile) { now[(int)box.Place]++; }
+                if (!box.Mobile || box.Craft || box.Item.ParentInventory != null) { now[(int)box.Place]++; }
             }
             for (int p = 0; p < placeBoxes.Length; p++)
             {

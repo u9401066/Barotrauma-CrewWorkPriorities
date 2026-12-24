@@ -58,8 +58,14 @@ namespace CrewWorkPriorities
             /// <summary>1 next to the zone's device, down to 0.7 far from it.</summary>
             public float Near = 1f;
             public string Why;
-            /// <summary>Not fixed furniture: a crate on a shelf or on the floor (it takes only a kind already in it, last of all).</summary>
+            /// <summary>Not fixed furniture: a crate on a shelf or on the floor (last of all; <see cref="TakesOverflow"/>).</summary>
             public bool Mobile;
+            /// <summary>2.26.2: a toolbox or medical box lying in a cabinet (<see cref="IsKit"/>); Mobile too.</summary>
+            public bool Kit;
+            /// <summary>2.26.2: on a small craft of ours, which keeps its own set (Storage.Craft.cs).</summary>
+            public bool Craft;
+            /// <summary>2.26.2: a sled standing in a room (<see cref="IsSled"/>); Craft too. With &lt;StockFixes craftset&gt; off: neither.</summary>
+            public bool Sled;
             /// <summary>Which home place the cabinet is in (each has its own plan).</summary>
             public HomePlace Place;
         }

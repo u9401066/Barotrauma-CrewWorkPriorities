@@ -62,8 +62,7 @@ namespace CrewWorkPriorities
                 {
                     AllowStealing = false,
                     SpeakIfFails = false,
-                    ItemFilter = i => i.GetRootInventoryOwner() == character || (i.ConditionPercentage >= 80f && Loadout.IsRestockSource(i, character) &&
-                        (i.Container == null || i.Container.GetComponent<Pickable>() == null))
+                    ItemFilter = i => i.GetRootInventoryOwner() == character || (i.ConditionPercentage >= 80f && Loadout.IsRestockSource(i, character) && Storage.MayTakeFrom(i.Container))
                 });
             }
             // The cutter, the tanks and the bag took some of the room again.
