@@ -215,7 +215,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A reason with a clock to go into (or stay in) an aboard hazard: a player's order, getting to safety, and for a
-        /// bot below <see cref="Settings.Dose"/>: a fire, a fight, someone down, damage control in a crisis. 2.21.1 (with
+        /// bot below <see cref="Settings.Dose"/>: a fire, a fight, someone down, damage control in a crisis (the board's
+        /// duty by whatever it runs through, or a repair loop of its own). 2.21.1 (with
         /// &lt;Hazards emitters&gt; and the hazard known): the dose is what that source gives and its harm, and someone down
         /// is a reason only when the patient is in its reach (to drag out), never to fetch medicine from there.
         /// </summary>
@@ -231,7 +232,7 @@ namespace CrewWorkPriorities
             float dose = kind == null || kind.Affliction == Radiation ? Dose(bot) : Worst(bot, kind.Affliction) + Worst(bot, kind.Harm);
             why = Reason(current != null && manager.IsOrder(current), current is AIObjectiveFindSafety || FireSafety.Escaping(bot) || Meltdown.Evacuating(bot),
                 current is AIObjectiveExtinguishFires || current is AIObjectiveExtinguishFire, current is AIObjectiveCombat || current is AIObjectiveFightIntruders, rescue,
-                DamageControl.Level >= 2 && (current is AIObjectiveFixLeaks || current is AIObjectiveRepairItems || current is AIObjectivePumpWater || current is AIObjectiveOperateItem),
+                DamageControl.Level >= 2 && (Dispatch.OnDuty(bot) || current is AIObjectiveFixLeaks || current is AIObjectiveRepairItems || current is AIObjectivePumpWater || current is AIObjectiveOperateItem),
                 dose, Settings.Dose);
             return why != null;
         }
