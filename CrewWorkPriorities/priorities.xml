@@ -1870,7 +1870,7 @@
     原版「等一下拿回手上」unequipped 秒後放手；每個 bot 鎖定一把常備武器。
     舊做法：ledger="shadow"（照 2.20.6 整理，只記錄帳本會收回什麼）或 ledger="off"、<Sidearm lock="false">。
 
-  家裡的保養（新段 <Upkeep enabled overhaul overhaulpriority overhaulhands round interval roundpriority restock restockextra medkeep restockpriority>）：
+  家裡的保養（新段 <Upkeep enabled overhaul overhaulpriority overhaulhands round interval roundpriority restock medkeep>）：
     停在友方前哨站或接上自家哨站時，低於 overhaul%（預設 95）的裝置整修到滿；每 interval 秒（預設 600）保養巡檢一輪；哨站備品低於 <Home> 的保留量時從船上搬。
     <Refuel> 新屬性 fuellead、leaveoxygen、leavefuel、topuppriority，預設 oxygen 35 → 50、fuel 25 → 5（乙醇改照時間換）。
     舊做法：<Upkeep enabled="false">、<Refuel oxygen="35" fuel="25" fuellead="0" leaveoxygen="0" leavefuel="0">。
@@ -4036,14 +4036,12 @@
        保養巡檢：每 interval 秒（預設 600）平時，輪流一個工程師、機械師或助手走一遍家裡的房間（船，接上時哨站照 <Home> 的閘門）。
        人到了，壞的、漏的就有人知道（照原版回報），磨損的停靠時可以整修；結束時一行「[CWP 保養] 保養巡檢第 N 輪完畢：X 看了 18 間…｜發現：…」。
        優先度 roundpriority（預設 28，在醫療巡房和值班之下）。round="false" 不巡。
-       哨站補貨：接上自家哨站、平時，哨站某種備品低於 <Home reserveoxygen reservefuel> 時，由船上有空的人把船上多的一個一個搬過去，
-       補到保留量再多 restockextra 個（預設 3）；船上要留整備清單的數量，乙醇這種醫療也要用的材料再多留 medkeep 個（預設 4）。
-       搬過去的就算哨站的（不會被帶回船上）。優先度 restockpriority（預設 26）。restock="false" 不搬（整備清單又會說「出港前從船上搬一些過去」）。
-       主控台「[CWP 保養] 搬 2 瓶醫用酒精到哨站（哨站備品 1 → 3，船上留 4）」。cwp_status 的「停靠整修／保養巡檢／哨站補貨」三行。
-       2.22.1：<HomeFixes stationstock> 和 loop 都開著、而且工作板真的接 restock（沒關、沒被 cwp_board shadow 或連續失敗擋下）時，
-       哨站補貨讓給母港的「哨站備品」工作（一趟搬滿口袋、照機器數和用量），這裡不再一次搬一個；
-       哨站居民正在修的東西，停靠整修跳過不搶。 -->
-  <Upkeep enabled="true" overhaul="95" overhaulpriority="14" overhaulhands="2" round="true" interval="600" roundpriority="28" restock="true" restockextra="3" medkeep="4" restockpriority="26" />
+       哨站補貨：接上自家哨站、平時，哨站的備品低於目標（每台機器 2 個、加 <Home reserveoxygen reservefuel>、加這次停靠用掉的 1.5 倍）時，
+       有空的人把船上多的一趟搬滿口袋送過去（母港的「哨站備品」工作）；船上要留整備清單的數量，乙醇這種醫療也要用的材料再多留 medkeep 個（預設 4）。
+       搬過去的就算哨站的（不會被帶回船上）。restock="false" 不搬（整備清單又會說「出港前從船上搬一些過去」）。
+       2.27.0：restock 真的管這件事了；restockextra、restockpriority 是舊的一次搬一個用的，已經移除。
+       cwp_status 的「停靠整修／保養巡檢」兩行。哨站居民正在修的東西，停靠整修跳過不搶。 -->
+  <Upkeep enabled="true" overhaul="95" overhaulpriority="14" overhaulhands="2" round="true" interval="600" roundpriority="28" restock="true" medkeep="4" />
   <!-- 珍貴工具：只在危急時使用，之後歸位 -->
   <Precious items="ekutility_metalfoam_gun,ekutility_metalfoam_tank,fixfoamgrenade" />
   <!-- 危急時對密集破洞丟泡沫手榴彈；enabled="false" 關閉 -->

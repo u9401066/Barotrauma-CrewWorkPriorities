@@ -434,7 +434,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 
 - **`HomeLoop` 是每秒一次的心跳**（`Logistics/HomeLoop`）。狀態是不在家、剛靠港、停靠中、有狀況（火、漏水、傷患、入侵：之後 5 秒不接新的
   家裡工作）、準備出港（出航召回）；每次改變寫一行 `[CWP 母港]`。`HomeBacklog` 收各功能自己回報的待辦（家裡的工作、玩家要求、補庫存、
-  拆解箱、哨站、整修、哨站補貨、離家補滿、空罐、收納）；清空 `restafter` 秒就休息（`HomeLoop.Rest.cs`：經 `TaskSpawner.ApplyIdle`
+  拆解箱、哨站、整修、離家補滿、空罐、收納）；清空 `restafter` 秒就休息（`HomeLoop.Rest.cs`：經 `TaskSpawner.ApplyIdle`
   把 idleroom 釘住）。
 - **家裡的工作只經 `HomeJobs.Publish` 上工作板**，兩種：`Deliver`（玩家要求；不在家也跑）和 `Restock`（其他全部；只在停靠時）。
   `HomeJobs.Spec` 是它們的 `KindSpec`：空閒判斷、成本（值班的人接哨站工作、雜事被哨站閘門擋、雜事時手上有 2.20.7 的家裡差事，都是 +∞；
@@ -810,7 +810,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **只有一個執行器（`Board/Execution/Executor.Trips`）**：原本的 `Managed` 行程表；`<BoardFixes jobswave2>`（回合開始時讀）開著時，會丟掉另一個
   一樣重要以上、還在跑的 CWP 目標的行程會被拒絕（`TripGuard`），每個呼叫都檢查 `Trips.Add`，`ChoreBoard.Bound` 和 `Actuator.Begin` 不會啟動被拒的目標，
   執行器停下的行程記成被搶先（不算任務失敗）。每回合計數：拒絕、默默取代（必須是 0）、放置失敗。
-- **工作板第二波**：收納搬運（8）、掃地（35）、整理（36，指定）、空罐（27）、保養補貨／巡檢／大修（13／14／15）、物歸原主（12）、清製造機（7）、
+- **工作板第二波**：收納搬運（8）、掃地（35）、整理（36，指定）、空罐（27）、保養巡檢／大修（14／15；補哨站的 13 從 2.27.0 起是母港的「哨站備品」工作）、物歸原主（12）、清製造機（7）、
   借東西（37）、換燃料、充電（指定）、滅火器、砲彈、彈藥庫存、配槍（指定）、軍需、戰備（29，指定）、解藥都發工作板工作（每種最多 `Weights.MaxLivePerSource` 個、全部最多 `Wave2MaxLive` 個；
   30 秒沒人接的休息 60 秒）。`jobswave2` 關掉時，舊的挑人經 `BoardJobs.Legacy`（沒有租約的執行器執行），2.22.6 有差事認領的那幾種照舊認領
   （`BoardJobs.LegacyClaim`，接到 `RosterSweep.Claim`）。
@@ -1492,7 +1492,7 @@ flowchart TD
 | bot 身上的東西是誰要的、順手整理收回什麼 | `Logistics/Equipment/CarryLedger*.cs`（記錄、宣告、無主的、騰出位子）；退路的原因：`Logistics/Storage/Tidy.Kept.cs`（`KeptWhy`）；鎖定的常備武器：`Combat/Armory/Sidearm.Lock.cs` |
 | 用完的氧氣瓶、電池、燃料棒、燃料罐去哪（充、回收、空罐箱） | `Logistics/Empties`：`Empties.Plan.cs`（唯一的決定）、`Empties.Routine.cs`（日常）、`Empties.Bin.cs`、`Empties.Recycle.cs` |
 | 大批空罐用箱子搬；幫忙的居民（2.23.0） | `Logistics/BulkHaul`，算術在 `Domain/Home/BulkRules.cs`；`Logistics/HomeLoop/StationHands.cs` |
-| 家裡的保養：停靠整修、保養巡檢、哨站補貨 | `Logistics/Upkeep`；機器換燃料：`Logistics/Refuel`；整修接到原版維修的地方：`DamageControl/Repairs/RepairRules.Overhaul.cs` |
+| 家裡的保養：停靠整修、保養巡檢 | `Logistics/Upkeep`；補哨站（`<Upkeep restock>`）：`Logistics/Harbor/Harbor.Spares.cs`；機器換燃料：`Logistics/Refuel`；整修接到原版維修的地方：`DamageControl/Repairs/RepairRules.Overhaul.cs` |
 | 陪同：準備、跟隨、船外戰鬥 | `Escort/Objective`（各個階段）、`Escort/Order`（指令本身） |
 | 沉船、遺跡、信標站 | `Exploration` |
 | 門、卡住、回船路線 | `Navigation`；從沉船、遺跡回船：`Navigation/Return/Stranded.cs`；從水裡跟進遺跡：`Exploration/Travel/Travel.Outside.cs`；武裝敵船在附近時不出艙：`Navigation/Return/StayInside*.cs`；船外過不去的路段：`Navigation/Stuck/OutsideEdges.cs` |

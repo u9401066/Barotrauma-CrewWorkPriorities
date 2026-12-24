@@ -520,9 +520,6 @@
   <cwplog.ed199067>[0] went for [1] and didn't get it: vanilla forbids it ([2]), yet the supply rules said it may be taken</cwplog.ed199067>
   <!-- Logistics/Supply/SupplySource.cs -->
   <cwplog.527ef4bd>[0] is going for [1], but it is [2]: the caller didn't ask the supply rules first</cwplog.527ef4bd>
-  <!-- Logistics/Upkeep/Upkeep.Restock.cs -->
-  <cwplog.3bcfb234>the station has [0] (keeps [1]), that's enough</cwplog.3bcfb234>
-  <cwplog.7af20247>the station has only [1] of [0] (needs [2]), [3], nothing is moved</cwplog.7af20247>
   <!-- Logistics/Upkeep/Upkeep.Round.cs -->
   <cwplog.1a77250e>to repair [0] ([1])</cwplog.1a77250e>
   <cwplog.432a17f6> | [0] rooms not looked at yet</cwplog.432a17f6>
@@ -537,8 +534,6 @@
   <cwplog.e1010e39>a station room (about to depart)</cwplog.e1010e39>
   <cwplog.fd5a08b0>worn, can be refitted [0]</cwplog.fd5a08b0>
   <cwplog.ff92dbc5>found: [0]</cwplog.ff92dbc5>
-  <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
-  <cwplog.f981ad1d>no cabinet at the station takes [0], not moved for now</cwplog.f981ad1d>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwplog.e1e885a4>upkeep at home</cwplog.e1e885a4>
 </infotexts>

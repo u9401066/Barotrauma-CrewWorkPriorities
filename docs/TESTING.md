@@ -1167,7 +1167,7 @@ These mistakes have led to wrong conclusions before:
   - `UpkeepSmoke`: why each home device is or isn't overhauled, and each worn one someone can do and vanilla's repair (with
     the patch) really takes at a priority of 1 or more; every machine's swap against the re-check at the machine (no walk
     for nothing), the station's spare count against what its machines can take, each room's air warning naming its own
-    machine; each station spare under its reserve restocked into a cabinet that takes it, or a reason; every reactor's
+    machine; each station spare under its reserve that the sub has: a station cabinet takes it; every reactor's
     pulled rod against the recycle line read from the recipes (vanilla's rod 10 %).
   - `EmptiesSmoke`: every prefab gets a verdict at 0 % and full, every "recycle" has a recipe a loaded fabricator makes, a
     full item is never an empty; no rod is both recycled and still burnt by the reactor; one bin per place, map furniture,

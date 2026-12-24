@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The overhauls under way by bot. 2.22.9 (K4): its fold into BoardJob.State (D-7.2) is deferred to 2.22.10 (SPEC-2.22.9
-        /// cut item 5): the table is read by six files (the restock, the round and its jobs, the home backlog, the pause that
+        /// cut item 5): the table is read by five files (the round and its jobs, the home backlog, the pause that
         /// puts the jobs back) and the overhaul's 2.22.8 board path has no round played yet.
         /// </summary>
         private static Dictionary<Character, Job> overhauls => Mine.overhauls;

@@ -52,12 +52,6 @@ namespace CrewWorkPriorities
         /// <summary>Who walks the upkeep round: the engineer, the mechanic or the assistant (by job, vanilla's own identifiers).</summary>
         internal static bool RoundJob(string job) => job == "engineer" || job == "mechanic" || job == "assistant";
 
-        /// <summary>
-        /// The restock goes on for a kind of station spare: it is below the station's reserve, or a restock already under
-        /// way hasn't reached reserve + <paramref name="extra"/> yet (filled in one go, not one bottle each time it dips).
-        /// </summary>
-        internal static bool RestockMore(bool filling, int have, int reserve, int extra) => have < reserve || (filling && have < reserve + extra);
-
         /// <summary>What the sub keeps of a kind before the station gets any: its readiness list's count, plus the medic's share of a medical ingredient.</summary>
         internal static int SubKeep(int readinessKeep, bool medicalIngredient, int medKeep) => readinessKeep + (medicalIngredient ? medKeep : 0);
     }

@@ -1799,13 +1799,9 @@
   <cwptext.10ee3db9>закончен</cwptext.10ee3db9>
   <cwptext.484c70dd>прерван ([0])</cwptext.484c70dd>
   <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
-  <cwptext.0be254f1>отойти нельзя или это не достать</cwptext.0be254f1>
-  <cwptext.150ffde2>[0]: на станции не хватает, принесу с подлодки.</cwptext.150ffde2>
   <cwptext.27a2d837>только для того, кто делает обход</cwptext.27a2d837>
   <cwptext.281b9bda>обход с осмотром устройств</cwptext.281b9bda>
-  <cwptext.30a50ae9>пополнить станцию: [0]</cwptext.30a50ae9>
   <cwptext.a95183cb>обход делает не он, или отойти нельзя</cwptext.a95183cb>
-  <cwptext.b6c4639f>пополнить станцию→[0]</cwptext.b6c4639f>
   <!-- Logistics/Upkeep/Upkeep.Rules.cs -->
   <cwptext.153f0974>не хватает навыка (шанс успеха [0])</cwptext.153f0974>
   <cwptext.893811cd>не дома или не может работать</cwptext.893811cd>
@@ -1813,7 +1809,6 @@
   <cwptext.ee458df7>есть дело поважнее</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>лишнее с подлодки перенесут при обходе</cwptext.244a2d6d>
-  <cwptext.973da20e>пополнение станции</cwptext.973da20e>
   <cwptext.a3d61201>ремонт</cwptext.a3d61201>
   <cwptext.dcb6f5ff>перенесите немного с подлодки перед отплытием (&lt;Upkeep restock&gt; выключено)</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->

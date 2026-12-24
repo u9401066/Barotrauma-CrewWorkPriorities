@@ -1,4 +1,6 @@
 using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,9 +12,11 @@ namespace CrewWorkPriorities
     /// machine: the station rows in force (&lt;HomeStock&gt;'s, else StockRules': 2 oxygen and 2 fuel per station machine of that kind) plus &lt;Home reserveoxygen
     /// reservefuel&gt;, raised by this stay's measured use (the station machines' swaps since docking × 1.5). What is short
     /// becomes Spares jobs in loads (the same kind from the same cabinet, a bot's pockets at a time), from the sub's spares
-    /// above what the sub keeps (its readiness list, and at least its own stock target: the restock's rule, HomeScope.MayDraw with DrawNeed.Restock), into the station's cabinet
-    /// the restock would use; the items become the station's in hand. Each machine kind's fuel is whatever its own slot
-    /// takes (Refuel's lists): the ethanol generator's ethanol is station fuel like any other.
+    /// above what the sub keeps (its readiness list plus &lt;Upkeep medkeep&gt; of a fuel that is also a medical ingredient, and at least its
+    /// own stock target: HomeScope.MayDraw with DrawNeed.Restock), into a station cabinet that takes them (<see cref="ProbeCabinet"/>);
+    /// the items become the station's in hand, so the carry-back leaves them there. Each machine kind's fuel is whatever its own slot
+    /// takes (Refuel's lists): the ethanol generator's ethanol is station fuel like any other. &lt;Upkeep restock="false"&gt; (or the
+    /// whole home upkeep off): nothing is counted or carried (2.27.0; the switch was the old one-at-a-time restock's and did nothing).
     /// </summary>
     internal static partial class Harbor
     {
@@ -72,15 +76,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Every few seconds while docked with &lt;HomeFixes stationstock&gt;: each kind of the station's spares against its
-        /// target, and the loads to fill it offered as Spares jobs.
+        /// Every few seconds while docked with &lt;Upkeep restock&gt;: each kind of the station's spares against its target, and
+        /// the loads to fill it offered as Spares jobs. Off: none, and an offered load is no longer wanted.
         /// </summary>
         private static void StepSpares(bool docked, double now)
         {
             pendingSpares = 0;
             spareLines.Clear();
             sparesShort[0] = sparesShort[1] = false;
-            if (!docked) { return; }
+            if (!docked || !Upkeep.Restocks) { return; }
             foreach (var line in Refuel.StationStock())
             {
                 int machines = Refuel.StationMachines(line.Oxygen);
@@ -137,7 +141,7 @@ namespace CrewWorkPriorities
                     Task = HomeTask.Spares,
                     Key = new WorkKey(WorkKind.Restock, load[0].ID, (int)HomeTask.Spares),
                     Items = load,
-                    Destination = Upkeep.ProbeCabinet,
+                    Destination = ProbeCabinet,
                     Reown = true,
                     Label = $"補哨站備品：{line.Name} ×{load.Count}",
                     Still = () => sparesShort[oxygen ? 1 : 0],
@@ -148,6 +152,52 @@ namespace CrewWorkPriorities
             }
             pendingSpares += Math.Max(0, Math.Min(missing, spare) - offered);
             return "";
+        }
+
+        /// <summary>
+        /// The station cabinet a carry of this item would go to, looked for as if it were the station's already (the ownership
+        /// boundary would refuse every station cabinet for a sub thing); null when none takes it. The record is left as it was.
+        /// </summary>
+        internal static Item ProbeCabinet(Character bot, Item item)
+        {
+            if (bot == null || item == null || HomeScope.Station == null) { return null; }
+            bool had = HomeScope.Recorded(item, out var before);
+            HomeScope.Record(item, HomePlace.Station);
+            try { return StationCabinet(bot, item); }
+            finally { if (had) { HomeScope.Record(item, before); } else { HomeScope.Forget(item); } }
+        }
+
+        /// <summary>
+        /// The station cabinet for a carried-over spare (the item recorded as the station's already): zoned storage's choice
+        /// for the station; else (the station has no zones, and outpost cabinets often carry no label the item knows) any
+        /// plain container there that takes it, holds spares the machines draw from (<see cref="Storage.HoldsSpares"/>) and
+        /// the ownership boundary allows, nearest to the station's machines.
+        /// </summary>
+        private static Item StationCabinet(Character bot, Item item)
+        {
+            var station = HomeScope.Station;
+            // 2.22.7 (12-18, S7-7, <HomeFixes cleanupcrates>): never a crate vanilla's cleanup empties again (allowcleanup;
+            // AIObjectiveCleanupItems.IsValidContainer): 12-18 carried surplus into the station's metal and chemical crates at
+            // the docking hatch, and the crew's cleanup carried it out again, 16-23 % of the bots' time at home.
+            bool noCleanup = Fixes.CleanupCrates.On;
+            if (Storage.ContainerIn(bot, item, HomePlace.Station) is Item chosen && !(noCleanup && chosen.HasTag(Tags.AllowCleanup))) { return chosen; }
+            var machines = Refuel.StationLevels().Select(m => m.Machine.WorldPosition).ToList();
+            Item best = null;
+            float bestDistance = float.MaxValue;
+            foreach (var i in Item.ContainerItems)
+            {
+                if (i.Removed || i.Submarine != station || i.CurrentHull == null || i.GetRootInventoryOwner() is Character || !HomeScope.MayStore(HomePlace.Station, i)) { continue; }
+                if (!Storage.HoldsSpares(i) || i.HasTag("refuelableitem".ToIdentifier()) || !i.IsInteractable(bot) || Armory.IsLocked(item, bot)) { continue; }
+                if (noCleanup && i.HasTag(Tags.AllowCleanup)) { continue; }
+                if (i.GetComponent<ItemContainer>() is not ItemContainer container || container.Inventory == null || !container.HasAccess(bot) || !container.Inventory.CanBePut(item)) { continue; }
+                float d = machines.Count == 0 ? Vector2.Distance(i.WorldPosition, bot.WorldPosition) : machines.Min(p => Vector2.Distance(i.WorldPosition, p));
+                if (d < bestDistance)
+                {
+                    bestDistance = d;
+                    best = i;
+                }
+            }
+            return best;
         }
 
         /// <summary>The station's swaps of this kind since the sub docked this stay (the measured use).</summary>

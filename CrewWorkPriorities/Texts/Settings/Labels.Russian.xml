@@ -801,9 +801,7 @@
   <cwp.setting.upkeep.roundpriority>Приоритет обхода</cwp.setting.upkeep.roundpriority>
   <cwp.setting.upkeep.restock>Пополнять станцию</cwp.setting.upkeep.restock>
   <cwp.setting.upkeep.restock.desc>Если запасы станции ниже резерва, их пополняют излишками с подлодки.</cwp.setting.upkeep.restock.desc>
-  <cwp.setting.upkeep.restockextra>Добавлять сверх нормы</cwp.setting.upkeep.restockextra>
   <cwp.setting.upkeep.medkeep>Топливо для медицины на борту</cwp.setting.upkeep.medkeep>
-  <cwp.setting.upkeep.restockpriority>Приоритет пополнения</cwp.setting.upkeep.restockpriority>
   <cwp.setting.bans.enabled>Включено</cwp.setting.bans.enabled>
   <cwp.setting.bans.enabled.desc>Действует список запретов. Выкл.: запрещенные предметы снова обычные.</cwp.setting.bans.enabled.desc>
   <cwp.setting.bans.stores>Магазины</cwp.setting.bans.stores>

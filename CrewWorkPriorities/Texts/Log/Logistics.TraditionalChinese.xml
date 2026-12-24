@@ -520,9 +520,6 @@
   <cwplog.ed199067>[0] 去拿 [1] 沒拿到：原版不讓拿（[2]），物資規則卻判定可以拿</cwplog.ed199067>
   <!-- Logistics/Supply/SupplySource.cs -->
   <cwplog.527ef4bd>[0] 要去拿 [1]，但它[2]：呼叫端沒先問物資規則</cwplog.527ef4bd>
-  <!-- Logistics/Upkeep/Upkeep.Restock.cs -->
-  <cwplog.3bcfb234>哨站有 [0] 個（留 [1]）夠了</cwplog.3bcfb234>
-  <cwplog.7af20247>哨站的[0]只剩 [1] 個（要 [2]），[3]，不搬</cwplog.7af20247>
   <!-- Logistics/Upkeep/Upkeep.Round.cs -->
   <cwplog.1a77250e>待修 [0]（[1]）</cwplog.1a77250e>
   <cwplog.432a17f6>｜還有 [0] 間沒看</cwplog.432a17f6>
@@ -537,8 +534,6 @@
   <cwplog.e1010e39>哨站的房間（要開船了）</cwplog.e1010e39>
   <cwplog.fd5a08b0>磨損可整修 [0]</cwplog.fd5a08b0>
   <cwplog.ff92dbc5>發現：[0]</cwplog.ff92dbc5>
-  <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
-  <cwplog.f981ad1d>哨站沒有櫃子放得下 [0]，先不搬</cwplog.f981ad1d>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwplog.e1e885a4>家裡的保養</cwplog.e1e885a4>
 </infotexts>

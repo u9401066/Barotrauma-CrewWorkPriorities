@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-777 keys: Feature 329, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
+775 keys: Feature 329, Ops 18, Value 380, Restore 48; 48 kept restore switches, 102 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -233,9 +233,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Upkeep interval>` | Value | 600 | 60–7200 | now / 立即 | Round interval (s) | 巡視間隔（秒） |  |
 | `<Upkeep roundpriority>` | Value | 28 | 1–? | now / 立即 | Round priority | 巡視的優先度 |  |
 | `<Upkeep restock>` | Feature | true |  | now / 立即 | Restock the outpost | 補哨站 | restock="false" 不搬（整備清單又會說「出港前從船上搬一些過去」）。 |
-| `<Upkeep restockextra>` | Value | 3 | 0–50 | now / 立即 | Restock extra | 多補幾個 |  |
 | `<Upkeep medkeep>` | Value | 4 | 0–50 | now / 立即 | Medical fuel kept aboard | 船上留的醫療用燃料 |  |
-| `<Upkeep restockpriority>` | Value | 26 | 1–? | now / 立即 | Restock priority | 補貨的優先度 |  |
 | `<OutsideRescue enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 |  |
 | `<OutsideRescue range>` | Value | 15000 | 500–30000 | now / 立即 | Range | 範圍 |  |
 | `<OutsideRescue hostilegap>` | Value | 1500 | 0–10000 | now / 立即 | Hostile gap | 和敵人的距離 |  |
@@ -993,5 +991,7 @@ Always on; a settings file that names one is noted once per start and the key is
 | `<StationFixes sonarhide>` | 2.22.9 | 聲納看不到的不算 |
 | `<StationFixes stowfire>` | 2.22.9 | 燒的時候不收滅火器 |
 | `<Board claims>` | 2.22.9 | 2.20 的工作登記成租約 |
+| `<Upkeep restockextra>` | 2.27.0 | 補哨站時多補幾個 |
+| `<Upkeep restockpriority>` | 2.27.0 | 補哨站的優先度 |
 | `<Speech language>` | own note | &lt;Speech language&gt; 已移除，不再讀取：每個人用自己的語言（設定視窗最上面的 Language / 語言，或聊天打 !lang） |
 | `<Dispatch margin>` | own note | 設定 Dispatch.margin 已退休（2.22.9 刪除了用它的舊損管派工，沒有作用，可以從設定檔刪掉） |

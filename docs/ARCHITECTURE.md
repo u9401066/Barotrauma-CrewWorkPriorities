@@ -532,7 +532,7 @@ for the next trip and on the players' work. Everything is switched in `<HomeFixe
 
 - **`HomeLoop` is the 1 Hz heart** (`Logistics/HomeLoop`). Its mode is Away, Settling, Docked, Busy (a fire, a leak, a
   casualty, intruders: no new home work for 5 s after) or Leaving (the departure recall); each change is one
-  `[CWP 母港]` line. `HomeBacklog` collects counts from each owner (家裡的工作, 玩家要求, 補庫存, 拆解箱, 哨站, 整修, 哨站補貨,
+  `[CWP 母港]` line. `HomeBacklog` collects counts from each owner (家裡的工作, 玩家要求, 補庫存, 拆解箱, 哨站, 整修,
   離家補滿, 空罐, 收納); an empty backlog for `restafter` seconds is the rest (`HomeLoop.Rest.cs`: the idle room is
   pinned through `TaskSpawner.ApplyIdle`).
 - **Home work is only published through `HomeJobs.Publish`**, onto two board kinds: `Deliver` (a player's request; runs
@@ -1034,8 +1034,8 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   (`TripGuard`), every caller checks `Trips.Add`, `ChoreBoard.Bound` and `Actuator.Begin` never start a refused objective,
   and an actuator stop ends a trip Preempted (no TaskFailed). Counted per round: refusals, silent replacements (must be
   0), placing failures.
-- **BoardJobs wave 2.** Storage moves (8), floor sweep (35), tidy (36, pinned), empties (27), upkeep restock/round/overhaul
-  (13/14/15), carry-back (12), fabricator clearing (7), lending (37), refuel, recharge (pinned), extinguishers, turret
+- **BoardJobs wave 2.** Storage moves (8), floor sweep (35), tidy (36, pinned), empties (27), upkeep round/overhaul
+  (14/15; the restock's 13 is the harbor's Spares jobs since 2.27.0), carry-back (12), fabricator clearing (7), lending (37), refuel, recharge (pinned), extinguishers, turret
   ammo, the ammo keeper, sidearm (pinned), quartermaster, combat gear (29, pinned) and husk cure publish board jobs (at
   most `Weights.MaxLivePerSource` per source and `Wave2MaxLive` in all; a job no bot takes for 30 s rests 60 s). With `jobswave2` off the old picks run through
   `BoardJobs.Legacy` (an un-leased actuator run) and, for the jobs that held an errand claim in 2.22.6, the same claim
@@ -1847,7 +1847,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | what a bot carries and who wants it, what tidying gives back | `Logistics/Equipment/CarryLedger*.cs` (entries, claims, orphans, freeing a slot); the fallback reasons: `Logistics/Storage/Tidy.Kept.cs` (`KeptWhy`); the locked sidearm: `Combat/Armory/Sidearm.Lock.cs` |
 | where spent tanks, cells, rods and fuel tanks go (refill, recycle, the empties bin) | `Logistics/Empties`: `Empties.Plan.cs` (the one decision), `Empties.Routine.cs` (the daily pass), `Empties.Bin.cs`, `Empties.Recycle.cs` |
 | large piles of them by crate; residents who lend a hand (2.23.0) | `Logistics/BulkHaul`, the arithmetic in `Domain/Home/BulkRules.cs`; `Logistics/HomeLoop/StationHands.cs` |
-| home upkeep: the overhaul while docked, the upkeep round, the station's restock | `Logistics/Upkeep`; machine swaps: `Logistics/Refuel`; the overhaul's repair hook: `DamageControl/Repairs/RepairRules.Overhaul.cs` |
+| home upkeep: the overhaul while docked, the upkeep round | `Logistics/Upkeep`; the station's restock (`<Upkeep restock>`): `Logistics/Harbor/Harbor.Spares.cs`; machine swaps: `Logistics/Refuel`; the overhaul's repair hook: `DamageControl/Repairs/RepairRules.Overhaul.cs` |
 | escorts: getting ready, following, fighting outside | `Escort/Objective` (the states), `Escort/Order` (the order itself) |
 | wrecks, ruins, beacon stations | `Exploration` |
 | doors, getting stuck, the way back to the sub | `Navigation`; coming aboard from a wreck or ruin: `Navigation/Return/Stranded.cs`; following into a site from the water: `Exploration/Travel/Travel.Outside.cs`; staying inside near an armed hostile: `Navigation/Return/StayInside*.cs`; an outside edge nobody gets past: `Navigation/Stuck/OutsideEdges.cs` |

@@ -1,39 +1,43 @@
+using Barotrauma;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace CrewWorkPriorities
 {
     /// <summary>
     /// 2.22.1 (母港自主): the home upkeep's part in the home loop. Read-only counters for the home backlog (the overhauls
-    /// left, the restock's carries left) and the docked summary (overhauls finished), what the sub keeps of a spare before
-    /// the station gets any (the restock's rule, for Harbor's Spares jobs), and the hand-over of the station's restock to
-    /// those jobs while &lt;HomeFixes stationstock&gt; and the home loop are on.
+    /// left) and the docked summary (overhauls finished), and for Harbor's Spares jobs whether the station is restocked at
+    /// all and what the sub keeps of a spare before the station gets any.
     /// </summary>
     internal static partial class Upkeep
     {
         /// <summary>Overhaul targets the last scan found (0 when not docked, off, or home isn't quiet).</summary>
         private static ref int overhaulTargets => ref Mine.overhaulTargets;
-        /// <summary>Kinds of station spare a restock carry may start for (the last restock step).</summary>
-        private static ref int restockShort => ref Mine.restockShort;
 
         /// <summary>The home backlog: devices below the overhaul line someone could start on, plus the overhauls under way.</summary>
         internal static int OverhaulLeft => overhaulTargets + overhauls.Count;
 
-        /// <summary>
-        /// The home backlog: the restock's carries left (the one under way, and each kind short that a carry may start for);
-        /// 0 while the Spares jobs have taken the restock over (<see cref="RestockYields"/>).
-        /// </summary>
-        internal static int RestockLeft => RestockYields || !Settings.Enabled || !Settings.Restock ? 0 : (trip != null ? 1 : 0) + restockShort;
-
         /// <summary>Overhauls finished this round (the docked summary counts the stay's from its mark at docking).</summary>
         internal static int Overhauled => overhauled;
 
-        /// <summary>
-        /// 2.22.1: the station's restock (one item a trip, one trip crew-wide) yields to Harbor's Spares jobs while the
-        /// board takes Restock jobs (not off, not shadowed by cwp_board or by strikes; 2.22.9: stationstock and loop retired);
-        /// otherwise 2.22.0's restock.
-        /// </summary>
-        internal static bool RestockYields => WorkBoard.IsOn(WorkKind.Restock);
+        /// <summary>The station's spares are kept up from the sub's (&lt;Upkeep restock&gt;, with the home upkeep on).</summary>
+        internal static bool Restocks => Settings.Enabled && Settings.Restock;
 
         /// <summary>What the sub keeps of this spare's kind before the station gets any: its readiness list, plus the medic's share of a medical ingredient.</summary>
-        internal static int SubKeepOf(Barotrauma.Item sample) =>
+        internal static int SubKeepOf(Item sample) =>
             sample == null ? 0 : SubKeep(Readiness.SubKeeps(sample), MedicalIngredient(sample.Prefab), Settings.MedKeep);
+
+        /// <summary>What the recipes said, per item (<see cref="MedicalIngredient"/>).</summary>
+        private static Dictionary<ItemPrefab, bool> ingredient => Mine.ingredient;
+
+        /// <summary>A fuel that a medical recipe also takes (ethanol): the medic's share stays aboard. Read from the loaded recipes, any mod's.</summary>
+        private static bool MedicalIngredient(ItemPrefab prefab)
+        {
+            if (prefab == null) { return false; }
+            if (ingredient.TryGetValue(prefab, out bool known)) { return known; }
+            bool used = ItemPrefab.Prefabs.Any(p => MedicalCrafting.Medicine(p) && p.FabricationRecipes.Values.Any(r => r.RequiredItems.Any(ri => ri.ItemPrefabs.Contains(prefab))));
+            ingredient[prefab] = used;
+            return used;
+        }
     }
 }

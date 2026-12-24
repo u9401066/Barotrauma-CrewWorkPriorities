@@ -12,8 +12,8 @@ namespace CrewWorkPriorities
     /// machine, spare and reactor of home (the sub, and our station while it is joined), other mods' included. It doesn't
     /// restate the rules; it asks whether the parts that must agree do: an overhaul target someone can do and vanilla's
     /// own repair really takes (through the patch), the swap a machine starts and the check right before the swap, the
-    /// station's spare count and the machines' own choice, a shortage with a restock or a stated reason (and a cabinet that
-    /// takes it), the pulled rod against the recycle recipe read from the rod itself, a rod in one class only. Each failure
+    /// station's spare count and the machines' own choice, a shortage the sub can fill with a cabinet that
+    /// takes it, the pulled rod against the recycle recipe read from the rod itself, a rod in one class only. Each failure
     /// names the devices or items.
     /// </summary>
     internal static partial class DevTest
@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
             Check("空氣警告：每個房間報的是自己房間的供氧機器，每台供氧機器都算在它的房間", wrongRoom.Count == 0 && missed.Count == 0, Few(wrongRoom.Concat(missed).ToList()));
         }
 
-        /// <summary>Each kind of the station's spares below its reserve: a restock or a stated reason, and a cabinet in the station that takes it.</summary>
+        /// <summary>Each kind of the station's spares below its reserve that the sub has: a cabinet in the station that takes it.</summary>
         private static void RestockSmoke(Submarine station)
         {
             if (station == null || !HomeScope.Joined)
@@ -143,19 +143,14 @@ namespace CrewWorkPriorities
             }
             var carrier = Character.CharacterList.FirstOrDefault(c => c.IsBot && !c.IsDead && Config.IsManagedBot(c) && WorldState.IsAboard(c, Submarine.MainSub));
             var noCabinet = new List<string>();
-            var belowKeep = new List<string>();
             foreach (var line in Refuel.StationStock())
             {
-                string why = Upkeep.RestockWhyNot(line, false, out int keep);
                 var sample = line.SubSpares.FirstOrDefault();
-                bool medical = sample != null && Upkeep.MedicalIngredient(sample.Prefab);
-                Log($"  哨站補貨：{line.Name} 哨站 {line.Have}/{line.Reserve}、船上 {line.SubSpares.Count} 個（留 {keep}{(medical ? "，含醫療材料的份" : "")}）→ {why ?? "會搬"}");
-                if (why != null || sample == null) { continue; }
-                if (line.SubSpares.Count - 1 < keep) { belowKeep.Add($"{line.Name}：船上 {line.SubSpares.Count} 個、要留 {keep}"); }
-                if (carrier != null && Upkeep.ProbeCabinet(carrier, sample) == null) { noCabinet.Add($"{UpkeepLabel(sample)}"); }
+                Log($"  哨站補貨：{line.Name} 哨站 {line.Have}/{line.Reserve}、船上 {line.SubSpares.Count} 個（留 {Upkeep.SubKeepOf(sample)}）");
+                if (line.Have >= line.Reserve || sample == null) { continue; }
+                if (carrier != null && Harbor.ProbeCabinet(carrier, sample) == null) { noCabinet.Add($"{UpkeepLabel(sample)}"); }
             }
-            Check("哨站補貨：說要搬的，哨站有櫃子放得下（不會搬了又放不下）", noCabinet.Count == 0, Few(noCabinet));
-            Check("哨站補貨：搬了之後船上不會低於它要留的數量", belowKeep.Count == 0, Few(belowKeep));
+            Check("哨站補貨：哨站缺、船上有的，哨站有櫃子放得下（不會搬了又放不下）", noCabinet.Count == 0, Few(noCabinet));
         }
 
         /// <summary>Every reactor of the sub: the rod the swap would pull against the recycle recipe read from the rod; leftovers, spares and spent rods apart.</summary>

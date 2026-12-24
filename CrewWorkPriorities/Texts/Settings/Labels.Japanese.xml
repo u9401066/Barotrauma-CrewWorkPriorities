@@ -801,9 +801,7 @@
   <cwp.setting.upkeep.roundpriority>見回りの優先度</cwp.setting.upkeep.roundpriority>
   <cwp.setting.upkeep.restock>前哨基地の補充</cwp.setting.upkeep.restock>
   <cwp.setting.upkeep.restock.desc>前哨基地の予備が基準を下回ると、艦の余剰から補充します。</cwp.setting.upkeep.restock.desc>
-  <cwp.setting.upkeep.restockextra>余分に補充する数</cwp.setting.upkeep.restockextra>
   <cwp.setting.upkeep.medkeep>艦に残す医療用燃料</cwp.setting.upkeep.medkeep>
-  <cwp.setting.upkeep.restockpriority>補充の優先度</cwp.setting.upkeep.restockpriority>
   <cwp.setting.bans.enabled>有効</cwp.setting.bans.enabled>
   <cwp.setting.bans.enabled.desc>禁止リストを適用します。オフ：禁止アイテムは普通のアイテムに戻ります。</cwp.setting.bans.enabled.desc>
   <cwp.setting.bans.stores>ショップ</cwp.setting.bans.stores>

@@ -1799,13 +1799,9 @@
   <cwptext.10ee3db9>完了</cwptext.10ee3db9>
   <cwptext.484c70dd>中断（[0]）</cwptext.484c70dd>
   <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
-  <cwptext.0be254f1>手が離せないか、手に入らない</cwptext.0be254f1>
-  <cwptext.150ffde2>基地の[0]が足りないので、艦から持って行きます。</cwptext.150ffde2>
   <cwptext.27a2d837>見回り担当だけ</cwptext.27a2d837>
   <cwptext.281b9bda>保守の見回り</cwptext.281b9bda>
-  <cwptext.30a50ae9>基地へ補充：[0]</cwptext.30a50ae9>
   <cwptext.a95183cb>見回り担当ではないか、手が離せない</cwptext.a95183cb>
-  <cwptext.b6c4639f>基地へ補充→[0]</cwptext.b6c4639f>
   <!-- Logistics/Upkeep/Upkeep.Rules.cs -->
   <cwptext.153f0974>スキル不足（成功率[0]）</cwptext.153f0974>
   <cwptext.893811cd>基地にいないか、働けない</cwptext.893811cd>
@@ -1813,7 +1809,6 @@
   <cwptext.ee458df7>もっと重要な仕事をしている</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>保守で艦の余りを運びます</cwptext.244a2d6d>
-  <cwptext.973da20e>基地の補充</cwptext.973da20e>
   <cwptext.a3d61201>整備</cwptext.a3d61201>
   <cwptext.dcb6f5ff>出港前に艦から少し運んでください（&lt;Upkeep restock&gt; がオフ）</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->

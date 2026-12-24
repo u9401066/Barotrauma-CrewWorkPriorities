@@ -801,9 +801,7 @@
   <cwp.setting.upkeep.roundpriority>Round priority</cwp.setting.upkeep.roundpriority>
   <cwp.setting.upkeep.restock>Restock the outpost</cwp.setting.upkeep.restock>
   <cwp.setting.upkeep.restock.desc>The outpost's spares below its reserve are restocked from the sub's surplus.</cwp.setting.upkeep.restock.desc>
-  <cwp.setting.upkeep.restockextra>Restock extra</cwp.setting.upkeep.restockextra>
   <cwp.setting.upkeep.medkeep>Medical fuel kept aboard</cwp.setting.upkeep.medkeep>
-  <cwp.setting.upkeep.restockpriority>Restock priority</cwp.setting.upkeep.restockpriority>
   <cwp.setting.bans.enabled>Enabled</cwp.setting.bans.enabled>
   <cwp.setting.bans.enabled.desc>The ban list applies. Off: banned items are ordinary items again.</cwp.setting.bans.enabled.desc>
   <cwp.setting.bans.stores>Stores</cwp.setting.bans.stores>

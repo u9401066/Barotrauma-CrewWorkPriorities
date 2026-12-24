@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
         Foam = 11,
         /// <summary>The carry-back between the sub and our station (Ownership).</summary>
         CarryBack = 12,
-        /// <summary>The station's restock carry (Upkeep).</summary>
+        /// <summary>Not published any more (2.27.0; the number stays taken): the station's restock carry; the harbor's Spares jobs do it.</summary>
         Restock = 13,
         /// <summary>The upkeep round (Upkeep).</summary>
         UpkeepRound = 14,

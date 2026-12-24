@@ -1799,13 +1799,9 @@
   <cwptext.10ee3db9>完畢</cwptext.10ee3db9>
   <cwptext.484c70dd>中斷（[0]）</cwptext.484c70dd>
   <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
-  <cwptext.0be254f1>走不開或拿不到</cwptext.0be254f1>
-  <cwptext.150ffde2>哨站的[0]不夠了，我從船上搬過去。</cwptext.150ffde2>
   <cwptext.27a2d837>只給巡檢的人</cwptext.27a2d837>
   <cwptext.281b9bda>保養巡檢</cwptext.281b9bda>
-  <cwptext.30a50ae9>補貨到哨站：[0]</cwptext.30a50ae9>
   <cwptext.a95183cb>不是巡檢的人或走不開</cwptext.a95183cb>
-  <cwptext.b6c4639f>補貨到哨站→[0]</cwptext.b6c4639f>
   <!-- Logistics/Upkeep/Upkeep.Rules.cs -->
   <cwptext.153f0974>技能不夠（成功率 [0]）</cwptext.153f0974>
   <cwptext.893811cd>不在家或不能做事</cwptext.893811cd>
@@ -1813,7 +1809,6 @@
   <cwptext.ee458df7>在做更重要的事</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>保養會從船上多的搬過去</cwptext.244a2d6d>
-  <cwptext.973da20e>哨站補貨</cwptext.973da20e>
   <cwptext.a3d61201>整修</cwptext.a3d61201>
   <cwptext.dcb6f5ff>出港前從船上搬一些過去（&lt;Upkeep restock&gt; 關著）</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->
