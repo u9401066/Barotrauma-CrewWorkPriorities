@@ -107,7 +107,7 @@ are. The footer says the CWP version from `filelist.xml`: **at a version bump, m
 The description's languages line follows `CrewWorkPriorities/Texts/Languages.xml`, and says which texts no native speaker has read; its
 testing line says plainly when the version has not been played yet: change it once it has.
 
-The description shows two diagrams after the introduction, `docs/images/work-board.png` (who gets a task) and `architecture.png`, each linked to
+The description shows two diagrams, `docs/images/work-board.png` (who gets a task, after the introduction) and `architecture.png` (under Source), and the GitHub address written out in full (the owner: nobody clicks a hidden link); each diagram is linked to
 its full size; the films of the game (`docs/images/demos/`) are in the gallery and in the README, not in the description (the owner, 12-24). The
 README says beside each film what was set up for it (places, wounds, orders, light; first aid needs Neurotrauma). The addresses are `https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/...`: push
 `main` to GitHub before pasting the description.
