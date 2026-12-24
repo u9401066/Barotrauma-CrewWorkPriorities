@@ -45,6 +45,15 @@ Used by: Board/Chart, Dev, Logistics/CombatGear, Medical/FirstAid
 
 Used by: Combat/Turrets
 
+### Domain/Console
+
+| Class | What it does | Registers |
+|---|---|---|
+| `ConsoleFold` | Which of the game's console lines F3 shows (pure): the first of its kind; the rest is counted, by whose it is. |  |
+| `LineKind` | What a console line is, by its colour and its words (never by a list of texts). |  |
+
+Used by: Foundation/Diagnostics
+
 ### Domain/Fire
 
 | Class | What it does | Registers |
@@ -456,6 +465,7 @@ Used by: App, App/Incidents, App/Outcomes, App/Reports, Board/Chart, Board/Execu
 | Class | What it does | Registers |
 |---|---|---|
 | `Audit` (2 files) | 稽核 (2.21.1, P1): read-only outcome and anomaly records of the round. Every package reports what it saw through here: an anomaly line ("[CWP 稽核]【失手】…（機制：損管派工）"), a counter, a sample of a measured ratio, a lost patient's evidence, or its own line in the round's closing report. Every record names the mechanism that acted, so a problem can be attributed. It never changes what a bot does; \<Audit enabled="false"> silences it. | 稽核, reset, `<Audit>` |
+| `ConsoleLog` | The file of everything the console gets (2.27.0): a line's time, a letter for its kind and its text, repeats counted. |  |
 | `Log` (2 files) | The one way CWP writes to the console (2.22.2): `Problem`, `Key` and `Detail` say how important a line is, `Line` is the former DebugConsole.NewMessage (its level is inferred from the colour and the area tag), `Trace` prints only with cwp_trace. What is shown is decided in `Write`; the counters for the round line are in `LogConsole`. |  |
 | `LogArea` | Which part of CWP a console line belongs to (cwp_log \<area> opens or closes its detail). |  |
 | `LogAreas` | The table from a line's [CWP \<tag>] to its `LogArea`, and the key tags (printed by default). |  |
@@ -465,8 +475,9 @@ Used by: App, App/Incidents, App/Outcomes, App/Reports, Board/Chart, Board/Execu
 | `ModLog` | Errors that are caught so that the rest keeps working (2.21.1, 1b): counted per call site ("where") for the round; the first three of a site print the message and the top three stack lines ("[CWP 例外] where（第 n 次）：…"), then every 100th, so one broken site can't flood the console. Module failures (Modules.Fail) count in the same table. The round's total is the "exc=" of [CWP RESULT]; each site is one 【例外】 line of the audit. |  |
 | `PatchClock` | The patch clock (2.22.4 §11): unsampled patch timing for the round, diagnostic only. |  |
 | `Perf` (7 files) | 效能 (how much server time CWP takes). Every feature's per-bot hook and the busiest shared patches are timed (about a tenth of a microsecond each; 2.26.0: with what of the time was compiling and waiting for the garbage collector, Perf.Costs.cs); cwp_perf shows milliseconds per second and the longest single call per feature since the round started, and the log file gets the same as a table every 600 s and at the round's end (Perf.Table.cs). One frame is 16.7 ms: a long average makes the server slower, a long single call shows as a hitch. Too much of either is written to the console once in a while, measured since the last such line (2.21.1, 1h), naming the slowest part inside the longest call; the round report prints the round's longest call with its part and game time. | 效能, reset |
+| `RollingFile` | A log file of one kind in ModConfigs/CrewWorkPriorities/logs: buffered, dated, pruned, and split when it is large (2.27.0). |  |
 
-Uses: Foundation/Configuration, Foundation/Languages, Foundation/Modules, Foundation/Safety
+Uses: Domain/Console, Foundation/Configuration, Foundation/Languages, Foundation/Modules, Foundation/Safety
 
 Used by: App, App/Incidents, App/Outcomes, App/Reports, App/Settings, Board/Chart, Board/Execution, Board/Incidents, Board/Jobs, Board/Journal, Board/Leases, Board/Machines, Board/Minds, Board/Risk, Board/Roster, Board/Runtime, Board/Ship, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/StationDefence, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Ledger, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Pressure, DamageControl/Reactor, DamageControl/Recovery, DamageControl/Repairs, DamageControl/SealGuard, Dev, Duties/Investigation, Escort/Equipment, Escort/Order, Exploration/Hazards, Exploration/Routes, Exploration/SiteWork, Exploration/Travel, Foundation/Compatibility, Foundation/Compatibility/Facts, Foundation/Configuration, Foundation/Items, Foundation/Languages, Foundation/Modules, Foundation/Safety, Hauling/Haul, Integrations, Integrations/HomeAndHarbor, Integrations/Neurotrauma, Logistics/BulkHaul, Logistics/Cleaning, Logistics/CombatGear, Logistics/Departure, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/HomeLoop, Logistics/Outfit, Logistics/Ownership, Logistics/PowerWiring, Logistics/Purchase, Logistics/Recharge, Logistics/Refuel, Logistics/Salvage, Logistics/Stock, Logistics/Storage, Logistics/Supply, Logistics/Upkeep, Medical/Bans, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/Clinic, Medical/Derivation, Medical/Efficacy, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Patches, Medical/Plan, Medical/Rounds, Medical/Supplies, Medical/Surgery, Medical/Triage, Medical/Watch, Navigation/Doorways, Navigation/Helm, Navigation/Idling, Navigation/Return, Navigation/Routes, Navigation/Stuck, Navigation/Swimming, Teamwork/Assistance, Teamwork/Lending, Teamwork/Partners, Teamwork/Requests, Teamwork/SubAlert, Work/Fabrication, Work/Loadout, Work/Priorities, Work/RosterSweep, Work/Scheduling, Work/StockTargets
 
@@ -2049,6 +2060,7 @@ Used by: App
 | `LanguageClient` *(client only)* | The client's half of the per-player language (2.24.0). |  |
 | `MainMenuStore` | The main menu's copy of the settings (2.25.0 S1): what the player changed there goes into settings.xml when CWP starts, and the copy follows settings.xml from then on. |  |
 | `ModSettingsTab` *(client only)* | The settings window as a page of the vanilla Settings menu's Mod Settings tab (2.25.0 S1); client only. | 模組設定分頁, 1 patch |
+| `QuietConsole` *(client only)* | F3 without the noise (2.27.0): what the player's own console shows, the one row that counts the rest, and cwp_log f3. | 安靜主控台, 1 patch |
 | `SettingsClient` (2 files) *(client only)* | The settings window's link to the server (2.22.3 §3.5): asks for the settings on open, puts the state pages of one revision together, sends the host's writes with a request id and hands their results to the window. |  |
 | `SettingsMenu` *(client only)* | The "CWP 設定" button in the pause menu (2.22.3 §3.2), which opens the settings window; client only. | 設定選單, 1 patch |
 | `SettingsWindow` (7 files) *(client only)* | The settings window (2.22.3 §3.2): header, tabs, rows by section and footer, over a snapshot of the settings; in single player straight from `SettingsService`, in multiplayer from the server through `SettingsClient`. Edits wait in a pending list until 套用; closing the window drops them. |  |

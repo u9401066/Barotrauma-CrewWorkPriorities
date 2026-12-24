@@ -111,6 +111,10 @@ namespace CrewWorkPriorities
                     GameNames.Look();
                     // 2.27.0: before the test: a client's file too is written while he plays, not at the round's end.
                     LogFile.Tick();
+                    ConsoleLog.Tick();
+#if CLIENT
+                    QuietConsole.Tick();
+#endif
                     if (!Config.IsAuthority) { return null; }
                     SayWarmUp();
                     ModList.Tick();
@@ -151,6 +155,11 @@ namespace CrewWorkPriorities
             else { Log.Problem(LogArea.Safety, Bindings.Line()); }
             Bindings.SayFailures();
             LoadLines.Loaded();
+            // 2.27.0 (<RuntimeFixes quietf3>): after the settings, before LuaCs runs the Lua mods and their prints.
+            if (Fixes.QuietF3.On) { ConsoleLog.Start(); }
+#if CLIENT
+            QuietConsole.Start();
+#endif
             firstFrame = true;
         }
 
@@ -209,12 +218,16 @@ namespace CrewWorkPriorities
 #if CLIENT
             // 2.25.0 S1: vanilla's Settings menu keeps no page (and no reference) of an unloaded CWP.
             ModSettingsTab.Stop();
+            QuietConsole.Stop();
 #endif
             RoundGate.Remove();
             Modules.LetGo();
             // 2.22.2 review (runtime-4): the last lines (a reload's, a shutdown's) are written before the assembly goes.
             try { LogFile.Flush(); }
             catch (System.Exception) { /* disposing: nothing more to do */ }
+            // 2.27.0: lets go of the game's hook, or this assembly would stay in memory.
+            try { ConsoleLog.Stop(); }
+            catch (System.Exception) { /* the same */ }
         }
     }
 }

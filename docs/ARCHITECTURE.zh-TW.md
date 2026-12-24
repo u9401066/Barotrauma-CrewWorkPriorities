@@ -9,7 +9,7 @@
 - CWP 是 C# 外掛。LuaCs 會在遊戲啟動時編譯 `CrewWorkPriorities/CSharp/Shared` 底下所有 `.cs`，玩家不需要另外建置。
 - 只在模擬 bot 的那一端運作：伺服器或單人遊戲（`Config.IsAuthority`）。
 - 它的時鐘是 `GameClock.Now`（`Foundation/Modules`，2.25.1），單人遊戲暫停時停住；那時每一格的掛鉤只寫紀錄檔。伺服器不會暫停。
-- 用 [Harmony](https://harmony.pardeike.net/) 補丁改變 bot 的行為（2.26.0 在伺服器上有 101 個補丁、98 個原版方法，遊戲本體 102 個、99 個；2.25.2 是 99 個、97 個；2.22.6.1 是 90 個、88 個；2.22.6 是 89 個、87 個：醫療的同方法合併；2.22.2 是 98 個；之前 124 個、94 個），
+- 用 [Harmony](https://harmony.pardeike.net/) 補丁改變 bot 的行為（2.26.0 在伺服器上有 101 個補丁、98 個原版方法，遊戲本體 102 個、99 個（2.27.0 起 103 個、100 個：玩家自己 F3 的 `QuietConsole`）；2.25.2 是 99 個、97 個；2.22.6.1 是 90 個、88 個；2.22.6 是 89 個、87 個：醫療的同方法合併；2.22.2 是 98 個；之前 124 個、94 個），
   並讓 bot 執行原版的工作目標（其中一些是自己的子類別）。不覆寫任何遊戲內容。
 - 每項功能都會**自己登錄**：補丁、定期呼叫的函式、回合開始時要做的事，以及設定。功能之間彼此隔離，一個出錯不會影響其他功能。
 - 2.21.0 起，**誰做什麼**由**工作板**決定：功能把要做的事公告出來，每件事用一個有人盯著的租約交給一個 bot（見[工作板](#工作板2210)）。
@@ -489,6 +489,9 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **紀錄分級**（`Foundation/Diagnostics/Log*`）：每個區域分問題、重點、細節；`cwp_log` 和 `<Logging detail>` 打開細節；每一行都寫進
   `ModConfigs` 的紀錄檔。一切正常時，載入和第一回合各只印一行重點（`App/Reports/LoadLines.cs`，2.27.0）；`Log.News` 給每回合都一樣的行：
   重點只說一次，之後算細節。
+- **玩家的 F3**（`<RuntimeFixes quietf3>`，預設關；2.27.0）：規則在 `Domain/Console/ConsoleFold.cs`，看一行的顏色和用字，沒有任何訊息或模組的清單；
+  `App/Settings/QuietConsole.cs`（用戶端）把它用在遊戲的主控台上，維持那一行計數，回答 `cwp_log f3`；`Foundation/Diagnostics/ConsoleLog.cs` 在兩邊用遊戲自己的
+  掛勾（`DebugConsole.MessageHandler`）把全部寫進檔案。前置補丁呼叫到的東西都不可以寫主控台。紀錄資料夾只由 `RollingFile` 寫。
 - **設定**（`Foundation/Configuration/Schema.cs`、`UserSettings.cs`）：每一段一份結構描述；`ModConfigs/CrewWorkPriorities/settings.xml`
   蓋過模組附的 `priorities.xml`；`cwp_config`。
 - **模組安全**（`Foundation/Safety`）：模組清單差異、存檔裡不認得的物品和存檔備份、拆解和合併的物品帳。
@@ -983,9 +986,9 @@ HISTORY（搬走的更新紀錄段落和標籤時的原文相同）、STEAM（�
 CWP 不往存檔裡寫任何東西。它寫的每個檔案都在主機的 `ModConfigs/CrewWorkPriorities/` 底下，路徑都由 `HostFiles.Path`
 （`Foundation/Safety/HostFiles.cs`）組出來。INSPECT CWP123 只允許這些檔案（`Dev/` 以外）呼叫寫檔：`App/CrewWorkPrioritiesPlugin.cs`、
 `App/Reports/Reports.Catalog.cs`、`Board/Journal/BoardConsole.Dump.cs`、`Board/Runtime/WorkBoard.Record.cs`、
-`Foundation/Configuration/ConfigConsole.cs`、`SettingsService.cs`、`UserSettingsFile.cs`、`Foundation/Diagnostics/Log.cs`、`LogFile.cs`、
+`Foundation/Configuration/ConfigConsole.cs`、`SettingsService.cs`、`UserSettingsFile.cs`、`Foundation/Diagnostics/Log.cs`、`RollingFile.cs`、
 `Foundation/Safety/ModList.cs`、`SaveGuard.cs`、`Logistics/Stock/ConsumptionFile.cs`、`TripLedger.cs`、`Medical/Derivation/Derivation.Report.cs`、
-`Medical/Knowledge/BloodTypes.cs`、`MedicalKnowledge.Report.cs`。寫的是：`settings.xml` 和每個版本的備份、`logs/cwp_*.log`（多人遊戲的玩家端：`client_*.log`）、
+`Medical/Knowledge/BloodTypes.cs`、`MedicalKnowledge.Report.cs`。寫的是：`settings.xml` 和每個版本的備份、`logs/cwp_*.log`（多人遊戲的玩家端：`client_*.log`）、`logs/console_*.log` 和 `console_seen.txt`（2.27.0，`quietf3`）、
 `routes.xml`、`consumption.xml` 和 `trips.jsonl`（D8）、各種報告（`catalog.txt`、`medical.txt`、`meditems.txt`、工作板傾印和紀錄）、模組清單快照、
 存檔保護的備份。`HostFiles.MayWrite`（2.25.1）：CWP 自己學到的東西，在編輯器、編輯器的測試和教學裡不寫。
 
@@ -1435,6 +1438,7 @@ flowchart TD
 
 | 宣告在 | 接到 | 原因 |
 | --- | --- | --- |
+| `LogConsole.F3`（null：這裡沒有 F3） | `QuietConsole.Command`（用戶端；`QuietConsole.Start`） | `cwp_log f3` 說的是這台電腦的主控台視窗（2.27.0） |
 | `Config.Loaded` | `TaskSpawner.PlanAgain` | 設定更新後重新安排 bot 的工作 |
 | `WorldState.Refreshed` | 先 `DamageControl.Refresh`，再 `SealGuard.Refresh`、`FireFighting.Refresh`，最後 `Dispatch.Refresh` | 都要依最新狀況計算，而且順序固定（補洞安全要損管的時鐘，損管調度的「封破洞」只派給補洞安全分到房間的人，滅火班看的是上一秒的損管指派） |
 | `WorldState.StaysHostile` | `Husks.StaysHostile` | 昏迷的畫皮還會爬起來 |

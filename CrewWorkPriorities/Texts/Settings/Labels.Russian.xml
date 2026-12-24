@@ -165,6 +165,8 @@
   <cwp.setting.runtimefixes.settingsmenu.desc>Кнопка «Настройки CWP» в меню паузы, а на сервере — окно настроек для всех, кто подключился. Подействует при следующем запуске игры или сервера; cwp_config продолжает работать.</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>Окно настроек на вкладке «Настройки модов»</cwp.setting.runtimefixes.modsettings>
   <cwp.setting.runtimefixes.modsettings.desc>То же окно в меню настроек самой игры, на вкладке настроек модов, когда вы в лобби или в игре. Вступает в силу при следующем входе в лобби или запуске игры.</cwp.setting.runtimefixes.modsettings.desc>
+  <cwp.setting.runtimefixes.quietf3>Сворачивать шум в F3</cwp.setting.runtimefixes.quietf3>
+  <cwp.setting.runtimefixes.quietf3.desc>F3 показывает каждый вид строк игры и других модов один раз, остальные считает. Ошибки и ответы на ваши команды видны всегда. Всё пишется в файлы console_ в папке журналов CWP. Действует со следующего лобби или игры; cwp_log f3 показывает всё.</cwp.setting.runtimefixes.quietf3.desc>
   <cwp.setting.runtimefixes.warmup>Подготовить CWP до раунда</cwp.setting.runtimefixes.warmup>
   <cwp.setting.runtimefixes.warmup.desc>Код CWP компилируется в фоне, пока вы в лобби или загружается уровень. Выкл.: каждая часть компилируется в игре при первом использовании, из-за чего бывают короткие рывки. Вступает в силу при следующем входе в лобби или запуске игры.</cwp.setting.runtimefixes.warmup.desc>
   <cwp.setting.safetyfixes.modlist>Проверка списка модов</cwp.setting.safetyfixes.modlist>

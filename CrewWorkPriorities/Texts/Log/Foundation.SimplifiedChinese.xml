@@ -143,6 +143,8 @@
   <cwplog.5f6ade51>工作排程与补货</cwplog.5f6ade51>
   <cwplog.d9b9b84a>库存目标</cwplog.d9b9b84a>
   <cwplog.ee827493>[CWP 稽核]【[0]】[1]（机制：[2]）</cwplog.ee827493>
+  <!-- Foundation/Diagnostics/ConsoleLog.cs -->
+  <cwplog.40434952>控制台档写不进去，这次不再写：[0]</cwplog.40434952>
   <!-- Foundation/Diagnostics/LogFile.cs -->
   <cwplog.64e29223>纪录档写不进去，这次开服务器不再写：[0]</cwplog.64e29223>
   <!-- Foundation/Diagnostics/ModLog.cs -->

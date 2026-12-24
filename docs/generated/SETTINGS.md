@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-764 keys: Feature 330, Ops 18, Value 368, Restore 48; 48 kept restore switches, 117 retired keys (both below).
+765 keys: Feature 330, Ops 19, Value 368, Restore 48; 48 kept restore switches, 117 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -722,6 +722,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<RuntimeFixes framecap>` | Value | 6 | 2–16 | now / 立即 | CWP time per frame (ms) | 每格畫面 CWP 最多（毫秒） |  |
 | `<RuntimeFixes slicedms>` | Value | 1 | 0.25–4 | now / 立即 | Spread job time per frame (ms) | 每個攤開的工作每格畫面（毫秒） |  |
 | `<RuntimeFixes warmup>` | Ops | true |  | next launch / 重開遊戲 | Prepare CWP before the round | 開局前先準備好 CWP | warmup（2.26.0）：所有模組載入後，先在背景（兩個低優先權的執行緒）把 CWP 的程式全部編譯好，只在做決定的那一邊：伺服器，或單人遊戲。 |
+| `<RuntimeFixes quietf3>` | Ops | false |  | next launch / 重開遊戲 | Fold noise in F3 | F3 收起雜訊 | quietf3（2.27.0，預設 false）：F3 裡遊戲和其他模組的訊息每一種只顯示一次，其餘只計數，最後一行寫收起了幾行 |
 | `<RuntimeFixes settingsmenu>` | Ops | true |  | next launch / 重開遊戲 | Settings window in pause menu | 暫停選單的設定視窗 | settingsmenu（2.22.3）：暫停選單裡的「CWP 設定」按鈕 |
 | `<RuntimeFixes modsettings>` | Ops | true |  | next launch / 重開遊戲 | Settings window in the Mod Settings tab | 模組設定分頁裡的設定視窗 | modsettings（2.25.0）：同一個視窗也放在遊戲自己的「設定」裡的「模組設定」分頁（進入大廳或開始遊戲後） |
 | `<ShipFixes starvedwhy>` | Ops | true |  | now / 立即 | Power shortage diagnosis | 缺電原因診斷 | starvedwhy：重要設備開著卻沒電時，寫出一個原因（沒電源、電源停了、過載、斷線、繼電器開著、不明），本身只診斷 |

@@ -143,6 +143,8 @@
   <cwplog.5f6ade51>work scheduling and restocking</cwplog.5f6ade51>
   <cwplog.d9b9b84a>stock targets</cwplog.d9b9b84a>
   <cwplog.ee827493>[CWP 稽核] [[0]] [1] (mechanism: [2])</cwplog.ee827493>
+  <!-- Foundation/Diagnostics/ConsoleLog.cs -->
+  <cwplog.40434952>the console file can't be written, no more of it this time: [0]</cwplog.40434952>
   <!-- Foundation/Diagnostics/LogFile.cs -->
   <cwplog.64e29223>Can't write the log file, not writing any more until the next server start: [0]</cwplog.64e29223>
   <!-- Foundation/Diagnostics/ModLog.cs -->

@@ -195,7 +195,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 效能]` | performance | key | `Dev/DevTest.PerfSmoke.cs`, `Foundation/Diagnostics/Perf.Table.cs`, `Foundation/Diagnostics/Perf.Window.cs`, `Foundation/Modules/FrameDriver.cs` and 1 more |
 | `[CWP 測試]` | test |  | `Dev/DevTest.OpsSmoke.cs`, `Dev/DevTest.cs` |
 | `[CWP 稽核]` | audit |  | `App/Outcomes/Outcomes.Actuator.cs`, `Foundation/Diagnostics/Audit.Record.cs`, `Foundation/Diagnostics/Audit.cs` |
-| `[CWP 紀錄]` | records |  | `Foundation/Diagnostics/LogFile.cs` |
+| `[CWP 紀錄]` | records |  | `Foundation/Diagnostics/ConsoleLog.cs`, `Foundation/Diagnostics/LogFile.cs` |
 | `[CWP 自檢]` | self-check | key | `Board/Journal/BoardConsole.cs`, `Dev/DevTest.LiveCheck.cs`, `Logistics/Departure/Departure.Machine.cs`, `Logistics/Departure/Departure.Missing.cs` and 2 more |
 | `[CWP 追蹤]` | tracking |  | `App/Reports/Reports.Trace.cs` |
 | `[CWP 量測]` |  |  | `Foundation/Diagnostics/Perf.Table.cs` |

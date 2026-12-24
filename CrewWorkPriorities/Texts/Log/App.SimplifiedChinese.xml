@@ -231,6 +231,9 @@
   <cwplog.c5c3fc31>建立模组设置分页</cwplog.c5c3fc31>
   <cwplog.cf2d9b5b>全部重设</cwplog.cf2d9b5b>
   <cwplog.facd59a8>模组设置分页</cwplog.facd59a8>
+  <!-- App/Settings/QuietConsole.cs -->
+  <cwplog.123ac8bc>安静控制台（看过的警告）</cwplog.123ac8bc>
+  <cwplog.8703bcbe>安静控制台</cwplog.8703bcbe>
   <!-- App/Settings/SettingsClient.Language.cs -->
   <cwplog.5804d376>告诉服务器语言</cwplog.5804d376>
   <cwplog.ea1a3e59>读取语言</cwplog.ea1a3e59>

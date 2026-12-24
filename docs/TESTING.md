@@ -531,6 +531,21 @@ On the logs of 12-18 and 12-22 the rules would have said at most 17 lines in a r
 | A at the sonar, B at a gun | B alone hears A's new contacts |
 | A and B out, A with two escorts, walk 30 m apart | One escort goes with B, says so, comes back when you meet |
 
+### What to look at in F3 (2.27.0)
+
+Normal work is a detail line now, whatever its colour was: the held fire, the bots not sent to a breach, the battle doors, a second gunner's seat. Look for
+them in the log file, or open their area (`cwp_log combat detail`).
+
+| Look at | It should say | If not |
+| --- | --- | --- |
+| F3 on entering a lobby or a game | One green `[CWP] … 已載入：…`, no other line of CWP but orange or red ones | More green lines: they should be `Log.Detail` |
+| The first round's start | One `[CWP 相容] 轉接 N 個模組（未修 N）、和其他模組共用 N 個原版方法` where CWP decides; nothing on a client | |
+| The names in the settings window, and what the crew says, with the texts packed | Words, not keys; the same in every language | Keys: `PhraseTexts.Packs` found no file of the package |
+| `<RuntimeFixes quietf3>` on: F3 in the lobby | Short, and its last row is `[CWP] 這裡收起了 N 行（…）`; red lines of other mods are there | A red line missing: it is in `logs/console_cl_*.log`, report it |
+| `cwp_status`, `cwp_compat`, `help`, with F3 left open and closed in between | The whole answer | `QuietConsole`'s answer window |
+| `cwp_log f3`, then `cwp_log f3 key`, as the host | Every line, then the fold; no `Server command:` row. `cwp_log board detail` is still answered by the server | The row appears: `RelayToServer` was set back |
+| The same evening's second start | Hardly any yellow: what you have seen once is held | `logs/console_seen.txt` isn't written |
+
 ### What to look at in the first 2.26.0 round
 
 Nothing of 2.26.0 has been played. These fifteen matter most; the figures come after them.

@@ -12,7 +12,7 @@ use it is in the generated [module index](MODULES.md); how to change things is i
 - Its clock is `GameClock.Now` (`Foundation/Modules`, 2.25.1), which stands still while a single-player game is paused; the
   frame hook does nothing then but write the log file. On a server nothing pauses.
 - It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (101 patches on 98
-  methods on a server in 2.26.0, 102 on 99 in the game client; 99 on 97 in 2.25.2; 90 on 88 in 2.22.6.1; 89 on 87 in 2.22.6: the medical same-method merges; 98 in 2.22.2; 124 on 94 before) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
+  methods on a server in 2.26.0, 102 on 99 in the game client (103 on 100 since 2.27.0: `QuietConsole`, the player's own F3); 99 on 97 in 2.25.2; 90 on 88 in 2.22.6.1; 89 on 87 in 2.22.6: the medical same-method merges; 98 in 2.22.2; 124 on 94 before) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
   game content.
 - Everything is a **feature** that registers itself: its patches, its hook, what it does when a round starts and its
   settings. Features are isolated: one failing doesn't stop the others.
@@ -613,6 +613,10 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
 - **Logging tiers** (`Foundation/Diagnostics/Log*`): Problem, Key, Detail per area; `cwp_log` and `<Logging detail>`
   open areas; every line goes to the log file in `ModConfigs`. The load and the first round print one key line each when all is
   well (`App/Reports/LoadLines.cs`, 2.27.0); `Log.News` is for what is the same every round: a key line once, then detail.
+- **The player's F3** (`<RuntimeFixes quietf3>`, off; 2.27.0): `Domain/Console/ConsoleFold.cs` is the rule, on a line's colour and words, with no list of
+  texts or mods; `App/Settings/QuietConsole.cs` (client) applies it to the game's console, keeps the one row that counts, and answers `cwp_log f3`;
+  `Foundation/Diagnostics/ConsoleLog.cs` writes everything, on both sides, with the game's own hook (`DebugConsole.MessageHandler`). Nothing the prefix calls
+  may write a console line. `RollingFile` is the one writer of the log folder.
 - **Settings** (`Foundation/Configuration/Schema.cs`, `UserSettings.cs`): one schema for every section;
   `ModConfigs/CrewWorkPriorities/settings.xml` overrides the shipped `priorities.xml`; `cwp_config`.
 - **Mod safety** (`Foundation/Safety`): the mod-list diff, unknown items and the save backup, the item ledger of
@@ -1244,10 +1248,10 @@ CWP writes nothing into the save. Every file it writes is under `ModConfigs/Crew
 path is built by `HostFiles.Path` (`Foundation/Safety/HostFiles.cs`). INSPECT CWP123 allows file-writing calls only in
 these files (outside `Dev/`): `App/CrewWorkPrioritiesPlugin.cs`, `App/Reports/Reports.Catalog.cs`,
 `Board/Journal/BoardConsole.Dump.cs`, `Board/Runtime/WorkBoard.Record.cs`, `Foundation/Configuration/ConfigConsole.cs`,
-`SettingsService.cs`, `UserSettingsFile.cs`, `Foundation/Diagnostics/Log.cs`, `LogFile.cs`, `Foundation/Safety/ModList.cs`,
+`SettingsService.cs`, `UserSettingsFile.cs`, `Foundation/Diagnostics/Log.cs`, `RollingFile.cs`, `Foundation/Safety/ModList.cs`,
 `SaveGuard.cs`, `Logistics/Stock/ConsumptionFile.cs`, `TripLedger.cs`, `Medical/Derivation/Derivation.Report.cs`,
 `Medical/Knowledge/BloodTypes.cs` and `MedicalKnowledge.Report.cs`. What they write: `settings.xml` and its per-version
-backups, `logs/cwp_*.log` (a multiplayer client: `client_*.log`), `routes.xml`, `consumption.xml` and `trips.jsonl` (D8), the reports (`catalog.txt`, `medical.txt`,
+backups, `logs/cwp_*.log` (a multiplayer client: `client_*.log`), `logs/console_*.log` and `console_seen.txt` (2.27.0, `quietf3`), `routes.xml`, `consumption.xml` and `trips.jsonl` (D8), the reports (`catalog.txt`, `medical.txt`,
 `meditems.txt`, the board dump and records), the mod-list snapshot and the save guard's backup. `HostFiles.MayWrite`
 (2.25.1): what CWP learns by itself is not written from an editor, its test or a tutorial.
 
@@ -1789,6 +1793,7 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 
 | Declared in | Connected to | Why |
 | --- | --- | --- |
+| `LogConsole.F3` (null: no F3 here) | `QuietConsole.Command` (client; `QuietConsole.Start`) | `cwp_log f3` is about the console window of this computer (2.27.0) |
 | `Config.Loaded` | `TaskSpawner.PlanAgain` | New settings: plan the bots' work again |
 | `WorldState.Refreshed` | `DamageControl.Refresh`, then `SealGuard.Refresh`, `FireFighting.Refresh`, `Dispatch.Refresh` | All are worked out from the new situation, in this order (the seal guard needs damage control's clocks, the dispatch gives its sealing job to the seal guard's welders, the fire teams read last second's damage-control jobs) |
 | `WorldState.StaysHostile` | `Husks.StaysHostile` | An unconscious husk gets back up |

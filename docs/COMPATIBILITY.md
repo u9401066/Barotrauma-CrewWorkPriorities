@@ -57,14 +57,14 @@ flowchart LR
   what they hold and where they are, exits by doors and openings. `cwp_catalog` writes how every item was classified;
   `<Weapon>` in `priorities.xml` fixes a misrecognised weapon. Every area in detail, with what isn't automatic:
   [MOD-ITEMS](MOD-ITEMS.md).
-- **Behaviour only, in isolated patches.** 101 Harmony patches on 98 game methods (2.26.0, `tools/patchlist.txt`; the game client 102), nearly all bot behaviour (objective priorities and
+- **Behaviour only, in isolated patches.** 101 Harmony patches on 98 game methods (2.26.0, `tools/patchlist.txt`; the game client 102, since 2.27.0 103), nearly all bot behaviour (objective priorities and
   validity, combat, rescue, steering, storage). A feature's error is caught and logged without stopping the others;
   a game method that no longer exists only disables that one patch.
 - **Server-side.** All of it runs where the bots are simulated (the server, or single player). Client-only mods
   (rendering, HUD, performance plugins) don't touch it.
 - **Every feature can be switched off** (`enabled="false"` in its section) if it clashes with another mod.
-- **Compatibility report.** At the first round start: `[CWP 相容] CWP 改了 87 個原版方法；…` lists other mods (C# and
-  Lua) that patch the same methods; `cwp_compat` shows it any time. Since 2.26.0 it also names the small game methods
+- **Compatibility report.** `cwp_compat` lists other mods (C# and Lua) that patch the same methods (`[CWP 相容] CWP 改了 N
+  個原版方法；…`); the log file has it from the first round start on, F3 one line with their number. Since 2.26.0 it also names the small game methods
   another mod changed after CWP began to be compiled ahead (「CWP 開始預先編譯後才被改的小方法」): CWP may not see that change;
   `<RuntimeFixes warmup="false">` is the way back. A mod that patches while it loads is not affected.
 - **What a save keeps.** Item tags only: `cwphome:` (a kind's main cabinet), `cwpemptybin`, `cwpplayerplaced` and, since
@@ -183,6 +183,16 @@ already so before 2.22.10, where each such place asked "Neurotrauma loaded, or t
 turns off only the adapter's extras: its affliction aliases (the adapter declares no hazard source). To stop CWP's
 medical work under Neurotrauma altogether, use `<Medical enabled>`, `<Surgery enabled>`, `<BloodBank enabled>` and the
 profiles' `firstaid`, not this switch.
+
+### 2.27.0: the player's own console
+
+`<RuntimeFixes quietf3>` (published off) puts one prefix on the game client's private `DebugConsole.AddMessage` (`App/Settings/QuietConsole.cs`): a
+line that repeats, or a package's plain notice, stays out of F3's list and is counted. It is held back there and nowhere else: the game's own
+`ConsoleLogs`, its list of messages (crash report, `dumptofile`) and every `MessageHandler` listener have it, and CWP writes all of it to
+`logs/console_cl_*.log` (a server: `console_sv_*.log`). Errors and orange lines show the first time and again after a minute with their count; a
+warning until you have seen it once in an open F3 (`logs/console_seen.txt`; delete it to see all again); 30 seconds after a typed command, and as long as F3
+stays open, everything shows. Mod authors looking for their own print: `cwp_log f3`. With the setting off the prefix returns at its first test and no
+file is written.
 
 ## Tested with
 

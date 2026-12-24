@@ -330,6 +330,9 @@ CWP 不改任何遊戲內容，模組的武器、藥品、裝備都依它們的�
 - **暫留的開關：**分頁 **進階（暫留，2.23 決定）** 列出 48 個還沒決定的還原開關，它們的 false 跑 2.22.8 的行為。之前版本退役的開關
   一律開著，舊設定檔還寫著時，每次伺服器啟動提示一行。
 - **安靜的主控台：**預設只印問題和重點；`cwp_log <區> detail` 打開某一區的細節，每一行仍寫進 `ModConfigs/CrewWorkPriorities/logs`。
+- **F3 收起其他模組的雜訊（預設關）：**打開 **F3 收起雜訊**（`<RuntimeFixes quietf3>`）後，你的 F3 裡遊戲和其他模組的訊息每一種只顯示一次，
+  其餘用一行計數；錯誤和你輸入指令的回答一定顯示。全部都在同一個資料夾的 `console_` 檔裡；公開貼出這個檔之前先看過，遊戲會把你的帳號名稱寫進去。
+  `cwp_log f3` 又顯示每一行，`cwp_log f3 key` 收起來，沒開這個設定也能用。
 
 2.26.0 有 329 個功能開關、382 個數值、18 個維運設定和 48 個暫留的開關。每個設定的種類、預設、範圍、何時生效和標籤：
 [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md)。
@@ -341,7 +344,7 @@ CWP 不改任何遊戲內容，模組的武器、藥品、裝備都依它們的�
 | `cwp_status` | 每個 bot 正在做和接下來要做的事、帶著什麼、沒人顧的工作、每個功能是否正常，以及本回合的稽核 |
 | `cwp_board` | 工作板：待辦、誰拿著什麼、什麼顧不到。`who`、`why <bot \| 工作>`（多救回多少、扣掉什麼、第二名）、`log [n]`、`check`（自檢，唯讀；每回合結束時也會自己跑）、`on`/`off`/`shadow [類別]`、`minds`、`trait <名字> <個性>`、`record on\|off`、`dump` |
 | `cwp_config` | 你的 `ModConfigs` 設定檔：`get`、`set`、`reset <段>.<屬性>`、`schema`、`import <檔案>`、`preset vanilla\|balanced\|autonomy\|prev` |
-| `cwp_log` | 哪些主控台區域印細節；`cwp_log <區\|all> key\|detail\|off` |
+| `cwp_log` | 哪些主控台區域印細節；`cwp_log <區\|all> key\|detail\|off`；`cwp_log f3 [key]`：你自己的 F3 |
 | `cwp_compat` | 哪些其他模組（C# 和 Lua）改了同樣的遊戲方法、被其他模組跳過的原版方法、改得太晚所以 CWP 可能看不到的小方法（2.26.0）、每個模組轉接的修正 |
 | `cwp_medical` | CWP 對每種傷病（原版和模組）知道什麼、什麼能治、這些知識從哪來；完整清單寫進 `medical.txt` |
 | `cwp_meditems` | 每個模組的每種醫療物品 CWP 怎麼用（`medical.xml`、Neurotrauma、宣告、自動判讀、不用和原因）；`cwp_meditems <關鍵字>` |

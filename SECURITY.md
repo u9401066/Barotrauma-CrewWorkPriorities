@@ -39,7 +39,8 @@ not a CWP issue.
 
 Please include the CWP version (`modversion` in the mod's `filelist.xml`), the game and LuaCs versions, what you did and
 what happened. Don't post exploit details, unedited logs or save files in public. Replace player names and Steam IDs in
-any log you share (`Player1…`, `Bot1…`, as in `tools/samples`).
+any log you share (`Player1…`, `Bot1…`, as in `tools/samples`). Look through a `console_` file (2.27.0, `logs/`) before you post it: it
+holds everything the game's console got, your account's name included (the Windows user name in paths is written as `%USERPROFILE%`).
 
 This is a hobby project with one owner: there is no fixed response time. A confirmed problem is fixed in the next
 version, and its CHANGELOG entry lists it under **Security** once the fix is released.

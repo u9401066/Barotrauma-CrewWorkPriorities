@@ -231,6 +231,9 @@
   <cwplog.c5c3fc31>building the Mod Settings tab</cwplog.c5c3fc31>
   <cwplog.cf2d9b5b>reset all</cwplog.cf2d9b5b>
   <cwplog.facd59a8>Mod Settings tab</cwplog.facd59a8>
+  <!-- App/Settings/QuietConsole.cs -->
+  <cwplog.123ac8bc>the quiet console (warnings already seen)</cwplog.123ac8bc>
+  <cwplog.8703bcbe>the quiet console</cwplog.8703bcbe>
   <!-- App/Settings/SettingsClient.Language.cs -->
   <cwplog.5804d376>telling the server the language</cwplog.5804d376>
   <cwplog.ea1a3e59>reading the language</cwplog.ea1a3e59>

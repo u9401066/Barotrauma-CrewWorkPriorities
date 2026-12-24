@@ -105,4 +105,10 @@
   <cwpmenu.main.full>All settings</cwpmenu.main.full>
   <cwpmenu.main.where>Lobby: Mod Settings; round: ESC</cwpmenu.main.where>
   <cwpmenu.main.desc>Only the settings players change most are here. The full window, with every setting, search and presets, is in a lobby or an editor under Settings > Mod Settings, and in a round behind ESC. What you change here counts in your next game.</cwpmenu.main.desc>
+  <cwpmenu.f3.row>[CWP] Folded here: [n] lines ([who]), [r] of them repeated warnings or errors. cwp_log f3 shows them; all are in logs/[file]</cwpmenu.f3.row>
+  <cwpmenu.f3.game>the game [n]</cwpmenu.f3.game>
+  <cwpmenu.f3.more>[k] more mods [n]</cwpmenu.f3.more>
+  <cwpmenu.f3.again>([n] more times)</cwpmenu.f3.again>
+  <cwpmenu.f3.all>[CWP] F3 shows every line again until you leave this game. cwp_log f3 key folds them.</cwpmenu.f3.all>
+  <cwpmenu.f3.fold>[CWP] F3 folds repeated lines and other mods' notices now.</cwpmenu.f3.fold>
 </infotexts>

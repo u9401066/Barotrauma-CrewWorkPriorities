@@ -105,4 +105,10 @@
   <cwpmenu.main.full>全部設定</cwpmenu.main.full>
   <cwpmenu.main.where>大廳：模組設定；回合中：ESC</cwpmenu.main.where>
   <cwpmenu.main.desc>這裡只有最常改的設定。完整的視窗（全部設定、搜尋、預設組合）在大廳或編輯器的「設定 › 模組設定」，回合中按 ESC 也有。在這裡改的，下一次開始遊戲時生效。</cwpmenu.main.desc>
+  <cwpmenu.f3.row>[CWP] 這裡收起了 [n] 行（[who]），其中 [r] 行是重複的警告或錯誤｜cwp_log f3 全部放出來｜完整內容在 logs/[file]</cwpmenu.f3.row>
+  <cwpmenu.f3.game>遊戲 [n]</cwpmenu.f3.game>
+  <cwpmenu.f3.more>其他 [k] 個模組 [n]</cwpmenu.f3.more>
+  <cwpmenu.f3.again>（又 [n] 次）</cwpmenu.f3.again>
+  <cwpmenu.f3.all>[CWP] F3 又顯示每一行，直到離開這場遊戲｜cwp_log f3 key 再收起來</cwpmenu.f3.all>
+  <cwpmenu.f3.fold>[CWP] F3 現在收起重複的行和其他模組的一般訊息</cwpmenu.f3.fold>
 </infotexts>

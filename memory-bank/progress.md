@@ -268,6 +268,8 @@ shipped; the owner tests in play.
   2.26.2 is merged into the branch (2026-12-24): built on both sides, with and without the test harness; not run.
   - [x] The quiet console, first part (2026-12-24, branch `w2270-a5`): one text file per language in the installed mod (`texts.py pack`, proved tag for
     tag), one line for a load and one for the first round, orange only for what is wrong, a client's log written while he plays. Built; not run.
+  - [x] The quiet console, second part (the same day and branch): `<RuntimeFixes quietf3>`, published off: F3 shows each kind of line once
+    and counts the rest, everything in `console_` files. The rule was run over three evenings' client logs (122 of 1,951 lines stay). Not run in the game.
 - [ ] **2.28.0** The enemy crews' skill as the player's choice, shipped as vanilla, and PvP (G55, G56, G60).
 - [ ] The leftovers of 2.25.2 (what only play can show, native readers), the 48 kept switches, Gun/Watch on the
   board, S2 (R38/R23) and the older lists: see ROADMAP.

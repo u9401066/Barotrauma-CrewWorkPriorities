@@ -143,6 +143,8 @@
   <cwplog.5f6ade51>工作排程與補貨</cwplog.5f6ade51>
   <cwplog.d9b9b84a>庫存目標</cwplog.d9b9b84a>
   <cwplog.ee827493>[CWP 稽核]【[0]】[1]（機制：[2]）</cwplog.ee827493>
+  <!-- Foundation/Diagnostics/ConsoleLog.cs -->
+  <cwplog.40434952>主控台檔寫不進去，這次不再寫：[0]</cwplog.40434952>
   <!-- Foundation/Diagnostics/LogFile.cs -->
   <cwplog.64e29223>紀錄檔寫不進去，這次開伺服器不再寫：[0]</cwplog.64e29223>
   <!-- Foundation/Diagnostics/ModLog.cs -->

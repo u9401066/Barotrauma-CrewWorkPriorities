@@ -407,6 +407,10 @@ page (`docs/images/cards/`). The Mermaid sources, with the files each was checke
   still sets one gets one note per server start.
 - **A quieter console:** only problems and key lines print by default. `cwp_log <area> detail` opens an area's detail
   lines, and every line is still written to `ModConfigs/CrewWorkPriorities/logs`.
+- **F3 without other mods' noise (off by default):** with **Fold noise in F3** (`<RuntimeFixes quietf3>`) your F3 shows each kind of line
+  from the game and other mods once and counts the rest in one row. Errors and the answers to your commands always show. All of it is in a
+  `console_` file in the same folder; look through such a file before you post it, the game writes your account's name into it.
+  `cwp_log f3` shows every line again, `cwp_log f3 key` folds them, also without the setting.
 
 At 2.26.0 there are 329 feature switches, 382 values, 18 for upkeep and the 48 kept ones. Every key, its kind, default, range, when it
 applies and its labels: [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md).
@@ -418,7 +422,7 @@ applies and its labels: [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md)
 | `cwp_status` | What each bot is doing and will do next, what it carries, jobs nobody covers, whether every feature is working, and the audit of this round |
 | `cwp_board` | The work board: open tasks, who holds what, what can't be covered. `who`, `why <bot \| task>` (the lives gained, what is subtracted, the runner-up), `log [n]`, `check` (the self-checks, read-only; also run at each round's end), `on`/`off`/`shadow [kind]`, `minds`, `trait <name> <trait>`, `record on\|off`, `dump` |
 | `cwp_config` | Your `ModConfigs` settings file: `get`, `set`, `reset <section>.<attribute>`, `schema`, `import <file>`, `preset vanilla\|balanced\|autonomy\|prev` |
-| `cwp_log` | Which console areas print detail; `cwp_log <area\|all> key\|detail\|off` |
+| `cwp_log` | Which console areas print detail; `cwp_log <area\|all> key\|detail\|off`; `cwp_log f3 [key]`: your own F3 |
 | `cwp_compat` | Which other mods (C# and Lua) change the same game methods, vanilla originals another mod skipped, small methods changed so late that CWP may have missed it (2.26.0), and each mod adapter's fixes |
 | `cwp_medical` | What CWP knows about every affliction (vanilla and mods), what treats it and where that knowledge comes from; the full list goes to `medical.txt` |
 | `cwp_meditems` | Every medical item of every mod and what CWP makes of it (`medical.xml`, Neurotrauma, declared, derived, avoided, with the reason); `cwp_meditems <filter>` |

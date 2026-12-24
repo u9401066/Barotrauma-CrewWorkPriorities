@@ -231,6 +231,9 @@
   <cwplog.c5c3fc31>建立模組設定分頁</cwplog.c5c3fc31>
   <cwplog.cf2d9b5b>全部重設</cwplog.cf2d9b5b>
   <cwplog.facd59a8>模組設定分頁</cwplog.facd59a8>
+  <!-- App/Settings/QuietConsole.cs -->
+  <cwplog.123ac8bc>安靜主控台（看過的警告）</cwplog.123ac8bc>
+  <cwplog.8703bcbe>安靜主控台</cwplog.8703bcbe>
   <!-- App/Settings/SettingsClient.Language.cs -->
   <cwplog.5804d376>告訴伺服器語言</cwplog.5804d376>
   <cwplog.ea1a3e59>讀取語言</cwplog.ea1a3e59>

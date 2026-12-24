@@ -53,11 +53,11 @@ flowchart LR
 - **依功能辨識模組內容，不靠名稱。** 武器看元件和彈藥需求（照原版的讀法，`tags=` 也讀）、藥品看治療資料、潛水裝和氧氣瓶看標籤、
   櫃子看裝什麼和放在哪、出口看門和開口。`cwp_catalog` 會輸出每個物品被歸成什麼；辨識錯的武器用 `priorities.xml` 的 `<Weapon>` 修正。
   每個部分的細節和哪些不是自動的：[其他模組的物品](MOD-ITEMS.zh-TW.md)。
-- **只改行為，補丁彼此隔離。** 101 個 Harmony 補丁改到 98 個原版方法（2.26.0，`tools/patchlist.txt`；遊戲本體 102 個），幾乎都只針對 bot 行為（工作優先度與條件、戰鬥、急救、移動、收納）。
+- **只改行為，補丁彼此隔離。** 101 個 Harmony 補丁改到 98 個原版方法（2.26.0，`tools/patchlist.txt`；遊戲本體 102 個，2.27.0 起 103 個），幾乎都只針對 bot 行為（工作優先度與條件、戰鬥、急救、移動、收納）。
   某個功能出錯會被記錄下來，不影響其他功能；某個原版方法不存在了只停用那一個補丁。
 - **只在伺服器端執行。** 全部在模擬 bot 的那一端（伺服器或單人遊戲）；只在用戶端的模組（畫面、HUD、效能外掛）碰不到它。
 - **每個功能都能關**（該段 `enabled="false"`），跟別的模組打架時可以只關那一部分。
-- **相容性報告。** 第一回合開始時 `[CWP 相容] CWP 改了 87 個原版方法；…` 列出改到同一個方法的其他模組（C# 和 Lua），`cwp_compat` 隨時可看。
+- **相容性報告。** `cwp_compat` 列出改到同一個方法的其他模組（C# 和 Lua；`[CWP 相容] CWP 改了 N 個原版方法；…`）；第一回合開始後紀錄檔裡也有，F3 只有一行數量。
   2.26.0 起也列出「CWP 開始預先編譯後才被改的小方法」：CWP 可能看不到那個改動，`<RuntimeFixes warmup="false">` 可以退回。
   載入時就裝好補丁的模組不受影響。
 - **存檔裡留下什麼。** 只有物品標籤：`cwphome:`（每類的主櫃）、`cwpemptybin`、`cwpplayerplaced`，以及 2.21.0 起的 `cwporigin_station`／`cwporigin_sub`
@@ -153,6 +153,14 @@ CWP 訂閱那個目標自己的 `Selected`、`Deselected`、`Completed`、`Aband
 **`<Integrations neurotrauma>`**（2.22.10，D-10.11）：CWP 對 Neurotrauma 機制（手術、血型、骨折、器官、意識）的認識，來自 Neurotrauma 自己的組件有沒有載入，
 開關開或關都一樣；2.22.10 以前也是如此，每個地方問的都是「Neurotrauma 已載入，或轉接宣告了」。這個開關只關掉轉接的額外部分：症狀別名（轉接沒有宣告任何危害來源）。
 要在 Neurotrauma 下完全停掉 CWP 的醫療工作，用 `<Medical enabled>`、`<Surgery enabled>`、`<BloodBank enabled>` 和職業設定的 `firstaid`，不是這個開關。
+
+### 2.27.0：玩家自己的主控台
+
+`<RuntimeFixes quietf3>`（預設關）在遊戲本體私有的 `DebugConsole.AddMessage` 上放一個前置補丁（`App/Settings/QuietConsole.cs`）：重複的行、模組的一般通知不進
+F3 的清單，只計數。只有那個清單少了它：遊戲自己的 `ConsoleLogs`、它的訊息列表（當機報告、`dumptofile`）和每個 `MessageHandler` 監聽者都照樣收到，CWP 也全部寫進
+`logs/console_cl_*.log`（伺服器：`console_sv_*.log`）。錯誤和橘色的行第一次一定顯示，一分鐘後再來會附上次數再顯示；警告到你打開 F3 看過一次為止
+（`logs/console_seen.txt`，刪掉就全部再出現一次）；輸入指令後 30 秒內、以及 F3 一直開著的時候，全部顯示。模組作者要找自己印的東西：`cwp_log f3`。
+設定關著時，補丁第一個判斷就返回，也不寫檔。
 
 ## 測試過的環境
 

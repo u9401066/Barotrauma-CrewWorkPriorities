@@ -36,6 +36,8 @@ namespace CrewWorkPriorities
             "runtimefixes.patchclock",
             // 2.26.0 (H3): when CWP's code is compiled; what the crew does is the same.
             "runtimefixes.warmup",
+            // 2.27.0 (Q): what this computer's F3 shows.
+            "runtimefixes.quietf3",
             // 2.22.7 (C0, SPEC-2.22.7 §4.4, §8): the host-side consumption file is upkeep of the host's disk, not an older path.
             "stockfixes.persist",
         };
@@ -143,6 +145,8 @@ namespace CrewWorkPriorities
             "contentfixes.wearables", "contentfixes.skillaliases", "runtimefixes.settingsmenu", "runtimefixes.modsettings",
             // 2.26.0 (H3): read once, when CWP is loaded.
             "runtimefixes.warmup",
+            // 2.27.0 (Q): the same.
+            "runtimefixes.quietf3",
         };
 
         /// <summary>

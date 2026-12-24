@@ -165,6 +165,8 @@
   <cwp.setting.runtimefixes.settingsmenu.desc>暂停菜单里的「CWP 设置」按钮；在服务器上也是所有加入者的设置窗口。下次启动游戏或服务器才生效；cwp_config 照样能用。</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>模组设置分页里的设置窗口</cwp.setting.runtimefixes.modsettings>
   <cwp.setting.runtimefixes.modsettings.desc>同一个窗口也放在游戏自己的「设置」里的「模组设置」分页（进入大厅或开始游戏后）。下次进大厅或开始游戏才生效。</cwp.setting.runtimefixes.modsettings.desc>
+  <cwp.setting.runtimefixes.quietf3>F3 收起杂讯</cwp.setting.runtimefixes.quietf3>
+  <cwp.setting.runtimefixes.quietf3.desc>游戏和其他模组的消息，F3 每一种只显示一次，其余只计数。错误和你输入指令的回答一定显示。全部都写进 CWP 日志文件夹的 console_ 文件。下次进大厅或开始游戏生效；cwp_log f3 可全部放出来。</cwp.setting.runtimefixes.quietf3.desc>
   <cwp.setting.runtimefixes.warmup>开局前先准备好 CWP</cwp.setting.runtimefixes.warmup>
   <cwp.setting.runtimefixes.warmup.desc>在大厅和关卡加载时，先在后台把 CWP 的程序编译好。关：玩的时候第一次用到才编译，会一顿一顿的。下次进大厅或开始游戏才生效。</cwp.setting.runtimefixes.warmup.desc>
   <cwp.setting.safetyfixes.modlist>模组清单比对</cwp.setting.safetyfixes.modlist>
