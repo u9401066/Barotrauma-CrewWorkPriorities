@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
             /// <summary>1 next to the zone's device, down to 0.7 far from it.</summary>
             public float Near = 1f;
             public string Why;
-            /// <summary>Not fixed furniture: a crate on a shelf or on the floor (it takes only a kind already in it, last of all).</summary>
+            /// <summary>Not fixed furniture: a crate on a shelf or on the floor (last of all; <see cref="TakesOverflow"/>).</summary>
             public bool Mobile;
             /// <summary>Which home place the cabinet is in (each has its own plan).</summary>
             public HomePlace Place;

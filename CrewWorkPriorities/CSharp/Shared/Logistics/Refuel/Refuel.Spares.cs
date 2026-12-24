@@ -250,7 +250,7 @@ namespace CrewWorkPriorities
                 // 2.22.7 review (canisters-4): never a partner in a crate vanilla's cleanup empties, nor across the ownership line.
                 partner = spares.Where(s => s.Place == machine.Place && s.Item != old && !s.Item.Removed && s.Item.Prefab == old.Prefab && s.Item.Condition > 0f &&
                         !s.Item.IsFullCondition && s.Item.Container is Item c && Storage.HoldsSpares(c) && c.HasAccess(bot) && c.IsInteractable(bot) &&
-                        !(Fixes.CleanupCrates.On && c.HasTag(Tags.AllowCleanup)) && HomeScope.MayStore(old, c) &&
+                        !Storage.EmptiedByCleanup(c) && HomeScope.MayStore(old, c) &&
                         !Storage.Unreachable(bot, c) && Reachable(machine, s.Item) && s.Item.GetRootInventoryOwner() is not Character)
                     .OrderBy(s => Vector2.DistanceSquared(s.Item.WorldPosition, bot.WorldPosition)).Select(s => s.Item).FirstOrDefault();
                 return partner?.Container;

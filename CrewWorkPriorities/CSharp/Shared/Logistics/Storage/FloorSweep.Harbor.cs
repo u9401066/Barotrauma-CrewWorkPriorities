@@ -134,7 +134,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool CleanupCrateHome(Item item, Character character)
         {
-            if (!Fixes.CleanupCrates.On || item.Container is not Item crate || !crate.HasTag(Tags.AllowCleanup)) { return false; }
+            if (item.Container is not Item crate || !Storage.EmptiedByCleanup(crate)) { return false; }
             double now = GameClock.Now;
             if (crateHome.TryGetValue(item, out var known) && now < known.Until) { return known.Refuse; }
             var home = Storage.HomeFor(item, character);

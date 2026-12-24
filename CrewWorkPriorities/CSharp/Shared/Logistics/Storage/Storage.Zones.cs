@@ -132,15 +132,21 @@ namespace CrewWorkPriorities
         private static readonly Identifier CrateTag = "crate".ToIdentifier();
 
         /// <summary>
-        /// The shelf a crate sits on (a crate shelf of our sub: its crates are shown and opened in place). Vanilla puts
-        /// bought cargo into crates on these shelves; a bot standing at the shelf can open the crate, so the crates on a
-        /// shelf are storage like any cabinet (they were skipped as "inside an inventory").
+        /// The shelf or pallet a crate sits on (fixed, its crates are shown and opened in place). Vanilla puts bought cargo into
+        /// crates on these; a bot standing there can open the crate, so the crates on it are storage like any cabinet (they were
+        /// skipped as "inside an inventory"; 2.26.2: those on a pallet still were, and its cargo was never sorted).
         /// </summary>
         internal static Item ShelfOf(Item item)
         {
             if (item?.ParentInventory?.Owner is not Item shelf || shelf.ParentInventory != null || !item.HasTag(CrateTag)) { return null; }
-            return shelf.GetComponent<ItemContainer>() is ItemContainer c && !c.HideItems && c.ItemsUseInventoryPlacement && IsStorageLike(shelf) ? shelf : null;
+            return shelf.GetComponent<ItemContainer>() is ItemContainer c && !c.HideItems && shelf.GetComponent<Pickable>() == null && IsStorageLike(shelf) ? shelf : null;
         }
+
+        /// <summary>
+        /// 2.22.7 (12-18, S7-7, &lt;HomeFixes cleanupcrates&gt;): vanilla's cleanup carries out of this crate what is put into it (tag
+        /// allowcleanup): never one to put something into. 2.26.2: only while it stands on the floor, as vanilla asks (AIObjectiveCleanupItems.IsValidContainer).
+        /// </summary>
+        internal static bool EmptiedByCleanup(Item crate) => Fixes.CleanupCrates.On && crate.ParentInventory == null && crate.HasTag(Tags.AllowCleanup);
 
         /// <summary>
         /// A cabinet, locker, shelf or crate of our sub standing in a room, or a crate on a shelf (<see cref="ShelfOf"/>);
@@ -159,7 +165,8 @@ namespace CrewWorkPriorities
 
         private static bool StorageAt(Item item, bool home)
         {
-            if (item == null || !home || item.Removed || item.CurrentHull == null || item.Illegitimate) { return false; }
+            // 2.26.2: a mission's crate stands on the same pallet as ours: nothing is sorted out of it, nothing put in.
+            if (item == null || !home || item.Removed || item.CurrentHull == null || HomeScope.NotOurs(item)) { return false; }
             if (item.ParentInventory != null && ShelfOf(item) == null) { return false; }
             // Decoration (a cabinet sprite nobody can open) isn't storage.
             if (item.NonInteractable || item.HiddenInGame) { return false; }

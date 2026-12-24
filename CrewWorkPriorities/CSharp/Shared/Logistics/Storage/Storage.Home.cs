@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
             /// <summary>
             /// -1 a working refiller (spent tank or cell); 0 the main cabinet; 1 a cabinet labelled for this very item when the
             /// main one isn't; 2 the kind's zone, already holding this item; 3 the kind's zone; 4 a fallback zone or unzoned;
-            /// 5 another zone; 6 a crate already holding this item; 8 a cabinet the players set for other things (<see cref="SetForOthers"/>).
+            /// 5 another zone; 6 a crate already holding this item; 7 a crate on a shelf (<see cref="TakesOverflow"/>); 8 a cabinet the players set for other things (<see cref="SetForOthers"/>).
             /// </summary>
             public int Tier;
             /// <summary>The tier by zone and stack alone (2 to 5), what the main cabinet falls back to when the item's own label wins.</summary>
@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
         /// its kind at its home place (its origin; loot from away to the sub first, then our station): the main cabinet,
         /// a cabinet labelled for this very item when the main one isn't, the biggest stack of the same item in the kind's
         /// zone, the rest of that zone (labels first), fallback zones and unzoned cabinets, other zones, and last a crate
-        /// already holding it. Within a step the one nearest the main cabinet comes first; the bot's distance only breaks
+        /// already holding it, then any crate on a shelf that takes it. Within a step the one nearest the main cabinet comes first; the bot's distance only breaks
         /// near ties (±10%). Before any of it: the ownership boundary (HomeScope.MayStore), fire, radiation, access, and
         /// cabinets this bot found no way to.
         /// </summary>
@@ -224,16 +224,15 @@ namespace CrewWorkPriorities
                 int same = inside == reallyIn ? count : inside ? count + StackOf(item) : Math.Max(0, count - StackOf(item));
                 // The cabinet's own rules first (cheap), then where it is (fire, radiation, the ownership boundary, access).
                 int label = box.Mobile ? -1 : LabelClass(box, item, bot, zone, inside, empty);
-                // A crate takes only what it already holds, as the last overflow.
-                bool crate = box.Mobile && same > 0 && (inside || Fits(box.Container.Inventory, item, empty)) && box.Container.ShouldBeContained(item, out _);
-                // 2.22.7 (12-18, S7-7, <HomeFixes cleanupcrates>): never a crate vanilla's cleanup empties (allowcleanup).
-                if (crate && !inside && Fixes.CleanupCrates.On && box.Item.HasTag(Tags.AllowCleanup)) { crate = false; }
+                // The last overflow: a crate that holds it already, or one on a shelf; never one vanilla's cleanup empties.
+                bool crate = box.Mobile && (same > 0 || TakesOverflow(box, item)) && (inside || (Fits(box.Container.Inventory, item, empty) && !EmptiedByCleanup(box.Item))) &&
+                    box.Container.ShouldBeContained(item, out _);
                 if (label < 0 && !crate) { continue; }
-                if (!Searchable(box.Item, bot, item, ignored, origin, place) || Unreachable(bot, box.Item)) { continue; }
+                if (!Searchable(box.Item, bot, item, ignored, origin, place) || Unreachable(bot, box.Item) || (crate && !Look.Access(box.Item, bot))) { continue; }
                 if (!inside && !Leaves(box, item, bot)) { spokenFor++; continue; }
                 if (crate)
                 {
-                    result.Add(new Candidate { Box = box, Tier = 6, Same = same, Distance = Stretch(box), Legacy = 0.05f * LegacyDistance(bot, box.Item) });
+                    result.Add(new Candidate { Box = box, Tier = same > 0 ? 6 : 7, Same = same, Label = HoldsKind(box, kind) ? 1 : 0, Distance = Stretch(box), Legacy = (same > 0 ? 0.05f : 0.02f) * LegacyDistance(bot, box.Item) });
                     continue;
                 }
                 var set = AssignedFor(box, kind);
@@ -259,6 +258,21 @@ namespace CrewWorkPriorities
                 }
             }
             return result;
+        }
+
+        /// <summary>
+        /// 2.26.2: a movable box takes this thing though none of the kind is in it, once no cabinet does: a crate on a shelf or pallet
+        /// (full cabinets spilled over into them until 2.20.6), but not the empty one a haul needs (BulkHaul). Whether there is room
+        /// and its rules allow it is the caller's to ask. Gathering brings the thing home when a cabinet has room again.
+        /// </summary>
+        private static bool TakesOverflow(Box box, Item item) =>
+            box.Item.ParentInventory != null && !(box.Container.Inventory.IsEmpty() && BulkHaul.KeepsCrate(box.Item));
+
+        /// <summary>Stock of the kind lies in the box.</summary>
+        private static bool HoldsKind(Box box, StoreKind kind)
+        {
+            foreach (var it in box.Container.Inventory.AllItems) { if (KindOf(it.Prefab) == kind) { return true; } }
+            return false;
         }
 
         /// <summary>
@@ -323,7 +337,8 @@ namespace CrewWorkPriorities
                 3 => $"{where}{Name(c.Box.Zone)}的櫃子",
                 4 => $"{where}{(c.Box.Zone == Zone.None ? "未分區" : Name(c.Box.Zone))}的櫃子（{Name(HomeZone(item.Prefab))}放不下）",
                 5 => $"{where}別區（{Name(c.Box.Zone)}）的櫃子：{Name(HomeZone(item.Prefab))}和一般櫃子都放不下",
-                _ => $"{where}已經裝著同種東西的貨箱（最後的選擇）"
+                6 => $"{where}已經裝著同種東西的貨箱（最後的選擇）",
+                _ => $"{where}貨架上的貨箱（櫃子都放不下）"
             };
         }
 
