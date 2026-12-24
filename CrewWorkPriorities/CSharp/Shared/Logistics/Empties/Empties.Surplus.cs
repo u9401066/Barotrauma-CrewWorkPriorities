@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
             var groups = new Dictionary<string, (int Need, int Ready, List<Item> Spent)>();
             foreach (var item in candidates)
             {
-                if (item.Removed || item.Illegitimate || item.HasTag(ReactorFuelTag) || !HomeScope.IsHome(item.Submarine) || HomeScope.Origin(item, quiet: true) != HomePlace.Station) { continue; }
+                if (item.Removed || HomeScope.NotOurs(item) || item.HasTag(ReactorFuelTag) || !HomeScope.IsHome(item.Submarine) || HomeScope.Origin(item, quiet: true) != HomePlace.Station) { continue; }
                 if (!surplus.Contains(item) && (item.Submarine != HomeScope.Station || !Loose(item) || item.GetRootInventoryOwner() is Character)) { continue; }
                 string kind = SurplusKind(item.Prefab, gaps, stationRows, out int need);
                 if (!groups.TryGetValue(kind, out var g)) { g = (need, 0, new List<Item>()); }

@@ -17,7 +17,9 @@ namespace CrewWorkPriorities
             if (job.Place != HomePlace.Station || job.Start == null || HomeTasks.Of(job.Offer.Key) != HomeTask.Tidy) { return null; }
             return new HandPart
             {
-                Appraise = (who, offer) => AppraiseTidy(who, offer),
+                Open = () => ItemOf(job) is Item item && StationHands.MayTouch(item),
+                Able = who => ItemOf(job) is Item item && Storage.ContainerFor(who, item) is Item to && to.Submarine == HomeScope.Station && to.HasAccess(who),
+                Appraise = (who, offer) => BoardJobs.ChoreAppraisal(who, ItemOf(job)?.CurrentHull, Weights.Default.DefaultWork, offer.Class),
                 Make = (who, manager) => job.Start(who),
                 Ended = (who, run, done, why) =>
                 {
@@ -31,12 +33,7 @@ namespace CrewWorkPriorities
         /// <summary>StationHands' words for a run that gave up by itself (a failure of the job, not of the moment).</summary>
         internal const string GaveUpWords = "做不下去";
 
-        /// <summary>A resident may put this thing away: he may touch it, a cabinet of the station takes it and opens for him, and he can walk there.</summary>
-        private static Appraisal AppraiseTidy(Character who, WorkOffer offer)
-        {
-            if (Entity.FindEntityByID((ushort)offer.Key.Target) is not Item item || !StationHands.MayTouch(item)) { return Appraisal.Blocked("居民不碰這個"); }
-            if (Storage.ContainerFor(who, item) is not Item to || to.Submarine != HomeScope.Station || !to.HasAccess(who)) { return Appraisal.Blocked("沒有他打得開的櫃子"); }
-            return BoardJobs.ChoreAppraisal(who, item.CurrentHull, Weights.Default.DefaultWork, offer.Class);
-        }
+        /// <summary>The thing a tidying job is about (null: gone).</summary>
+        private static Item ItemOf(HomeJob job) => Entity.FindEntityByID((ushort)job.Offer.Key.Target) as Item;
     }
 }

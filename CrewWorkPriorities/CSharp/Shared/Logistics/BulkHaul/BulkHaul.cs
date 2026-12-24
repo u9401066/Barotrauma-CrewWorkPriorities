@@ -124,6 +124,8 @@ namespace CrewWorkPriorities
             public int Failures;
             /// <summary>2.26.2: how often a resident brought it to the dock (a crate that doesn't get there is the crew's).</summary>
             public int DockRuns;
+            /// <summary>2.26.2: the residents' part at the last look (<see cref="HandPartOf"/>: null none, true only as far as the dock).</summary>
+            public bool? HandPart;
             /// <summary>Over: forgotten at the next step.</summary>
             public bool Over;
             /// <summary>Its board job (built once).</summary>

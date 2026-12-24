@@ -162,6 +162,7 @@ namespace CrewWorkPriorities
         /// <summary>How a resident does this haul, or the station's part of it.</summary>
         private static HandPart HandOf(Haul h) => new HandPart
         {
+            Open = () => (h.HandPart = HandPartOf(h)) != null,
             Appraise = (who, offer) => AppraiseHand(h, who),
             Make = (who, manager) =>
             {
@@ -190,7 +191,7 @@ namespace CrewWorkPriorities
         /// <summary>A resident may take it: two hands that can carry a crate, the cabinets open to him, the walk.</summary>
         private static Appraisal AppraiseHand(Haul h, Character who)
         {
-            if (HandPartOf(h) is not bool toDock) { return Appraisal.Blocked("不是居民的工作"); }
+            if (h.HandPart is not bool toDock) { return Appraisal.Blocked("不是居民的工作"); }
             if (!Empties.HandsForCrate(who, ofCrew: false)) { return Appraisal.Blocked("手上或身上不方便"); }
             if (WhyNoAccess(h, who, toDock) is string closed) { return Appraisal.Blocked(closed); }
             return BoardJobs.ChoreAppraisal(who, RoomOf(h), Weights.Default.DefaultWork, WorkClass.Upkeep, h.Crate.ID);

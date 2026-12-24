@@ -18,6 +18,8 @@ namespace CrewWorkPriorities
         private static HandPart HandOf(Machine machine) => new HandPart
         {
             Skills = MachineSkills,
+            // The best spare for anybody, looked for once a look: hundreds of tanks lie in a station, and each resident would go through them.
+            Open = () => !machine.Item.Removed && TripOf(machine) == null && (machine.HandSpare = HandSpare(machine, null)) != null,
             Appraise = (who, offer) => AppraiseHand(machine, who, offer.Class),
             Make = (who, manager) => StartHand(machine, who, manager),
             Ended = (who, run, done, why) => EndedHand(machine, who, run as AIObjectiveRefuel, done, why),
@@ -26,12 +28,13 @@ namespace CrewWorkPriorities
         /// <summary>He may use the machine and a station spare of it lies where he can take it: the walk to it and on, and its danger.</summary>
         private static Appraisal AppraiseHand(Machine machine, Character who, WorkClass cls)
         {
-            if (machine.Item.Removed || TripOf(machine) != null || !machine.Item.IsInteractable(who) || !machine.Item.HasAccess(who)) { return Appraisal.Blocked("用不了這台機器"); }
-            var spare = HandSpare(machine, who);
+            if (!machine.Item.IsInteractable(who) || !machine.Item.HasAccess(who)) { return Appraisal.Blocked("用不了這台機器"); }
+            var spare = machine.HandSpare;
+            if (spare != null && (!MayTake(spare, who) || FailMemory.IsHeld(who, SpareKey(spare), GameClock.Now))) { spare = HandSpare(machine, who); }
             return spare == null ? Appraisal.Blocked("哨站沒有他拿得到的備品") : ChoreBoard.Trip(who, spare.CurrentHull, machine.Item.CurrentHull, cls, spare.ID);
         }
 
-        /// <summary>The station spare a resident takes for this machine (null: none): the station's own, lying in the station, no player's.</summary>
+        /// <summary>The station spare a resident takes for this machine (null: none; <paramref name="who"/> null: anybody): the station's own, lying in the station, no player's.</summary>
         private static Item HandSpare(Machine machine, Character who)
         {
             double now = GameClock.Now;
@@ -58,14 +61,19 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// His run ended: before the swap it is put down and the machine offered again (the crew's turn while he rests); after it only
-        /// the old unit was still on its way (he puts it away the vanilla way).
+        /// His run ended: before the swap it is put down and the machine offered again (the crew's turn, StationHands); one that gave
+        /// up by itself counts as a failed swap (the machine waits longer each time, he passes that spare over). After the swap only the old unit was still on its way (he puts it away the vanilla way).
         /// </summary>
         private static void EndedHand(Machine machine, Character who, AIObjectiveRefuel run, bool done, string why)
         {
             if (machine.BoundBot == who) { (machine.Bound, machine.BoundBot) = (null, null); }
             if (run?.Old is Item old && !old.Removed && old.GetRootInventoryOwner() == who && who.AIController is HumanAIController ai) { ai.StoreItem(old); }
             if (done || TripOf(machine) is not Job job || job.Bot != who || job.Objective.Swapped) { return; }
+            if (run?.Failure is string failure)
+            {
+                Failed(machine, job, failure, GameClock.Now);
+                return;
+            }
             Release(machine, job, why);
             machine.CooldownUntil = GameClock.Now + UpdateInterval;
         }

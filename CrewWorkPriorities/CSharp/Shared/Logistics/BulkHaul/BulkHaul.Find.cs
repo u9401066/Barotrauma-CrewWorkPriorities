@@ -120,12 +120,13 @@ namespace CrewWorkPriorities
             {
                 if (hauls.Count >= MaxHauls) { return; }
                 var crate = g.Key;
-                if (taken.Contains(crate) || !Usable(crate, full: true) || Resting(Pile.Empties, HomeScope.PlaceOf(crate.Submarine), now)) { continue; }
+                if (taken.Contains(crate) || !Usable(crate, full: true) || HoldsTheirs(crate) || Resting(Pile.Empties, HomeScope.PlaceOf(crate.Submarine), now)) { continue; }
                 foreach (var kind in g.Select(x => x.Item).Where(i => MayTake(i, Pile.Empties)).GroupBy(i => Empties.Classify(i)).Where(k => k.Key != EmptyKind.Keep)
                     .OrderBy(k => k.Key == EmptyKind.Refill ? 0 : 1))
                 {
                     var pieces = kind.ToList();
-                    if (pieces.Count < Fixes.BulkMin.Value || HandFor(pieces, out _) is not Character bot || !Config.IsManagedBot(bot) || !crate.HasAccess(bot)) { continue; }
+                    // Only what he may take of them: a piece a player told the bots to leave alone stays in the crate.
+                    if (pieces.Count < Fixes.BulkMin.Value || HandFor(pieces, out pieces) is not Character bot || !Config.IsManagedBot(bot) || !crate.HasAccess(bot)) { continue; }
                     var found = kind.Key == EmptyKind.Scrap ? ToMachine(pieces, HomeScope.PlaceOf(crate.Submarine), bot)
                         : ByPlan(Empties.PlanFor(pieces[0], bot, Empties.Source.Cabinet, kind.Key), pieces, bot, kind.Key);
                     if (found == null || found.Pieces.Count < Fixes.BulkMin.Value || (found.Machine != null && Feeds(found.Machine))) { continue; }
@@ -136,6 +137,16 @@ namespace CrewWorkPriorities
                     break;
                 }
             }
+        }
+
+        /// <summary>Something in the crate is a player's (put there, moved this round), valuable or a mission's: the crate stays where it stands.</summary>
+        private static bool HoldsTheirs(Item crate)
+        {
+            foreach (var item in crate.OwnInventory.AllItems)
+            {
+                if (item.HasTag(PlacedTag) || Ownership.PlayerTouched(item) || Precious.IsPrecious(item) || Precious.HasHome(item) || HomeScope.NotOurs(item)) { return true; }
+            }
+            return HomeScope.NotOurs(crate);
         }
 
         /// <summary>2.26.2: what goes to the deconstructor, with its machine (one at work too: the next crate stands ready beside it when it is done; null: none).</summary>

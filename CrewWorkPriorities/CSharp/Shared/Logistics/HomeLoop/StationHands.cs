@@ -95,26 +95,35 @@ namespace CrewWorkPriorities
             double now = GameClock.Now;
             if (waits.TryGetValue(offer.Key, out double until) && now < until) { return false; }
             LookForSpare(now);
-            Character best = null;
-            float bestSeconds = float.PositiveInfinity;
+            fit.Clear();
+            bool open = spare.Count > 0 && (part.Open == null || part.Open());
             foreach (var c in spare)
             {
-                if (HolderOf(c) != null) { continue; }
+                if (!open || HolderOf(c) != null) { continue; }
                 var a = part.Appraise != null ? part.Appraise(c, offer) : BoardJobs.ChoreAppraisal(c, Leases.HullOf(offer.SiteHull), Weights.Default.DefaultWork, offer.Class);
                 if (!a.Feasible) { continue; }
-                float seconds = a.Seconds + (Knows(c, part.Skills) ? 0f : Unskilled);
-                if (seconds >= bestSeconds) { continue; }
-                best = c;
-                bestSeconds = seconds;
+                fit.Add((c, a.Seconds + (Knows(c, part.Skills) ? 0f : Unskilled)));
             }
+            fit.Sort((x, y) => x.Seconds.CompareTo(y.Seconds));
+            Character best = null;
+            foreach (var (c, _) in fit) { if (part.Able == null || part.Able(c)) { best = c; break; } }
             if (best == null)
             {
-                if (waits.Count > 256) { waits.Clear(); }
-                waits[offer.Key] = now + AskAgain;
+                Wait(offer.Key, now + (part.Able != null && fit.Count > 0 ? RestFor : AskAgain));
                 return false;
             }
             hands.Add(new Hand { Offer = offer, Part = part, Who = best, Since = now, BusyAt = now });
             return true;
+        }
+
+        /// <summary>Scratch: those who could do the job being asked about, with their seconds.</summary>
+        private static readonly List<(Character Who, float Seconds)> fit = new List<(Character, float)>();
+
+        /// <summary>The residents aren't asked about this job until then: it is the crew's meanwhile.</summary>
+        private static void Wait(WorkKey key, double until)
+        {
+            if (waits.Count > 256) { waits.Clear(); }
+            waits[key] = until;
         }
 
         /// <summary>He knows one of the skills (none asked: yes).</summary>
@@ -214,6 +223,7 @@ namespace CrewWorkPriorities
         {
             // Vanilla makes him turn to whoever talks to him by a forced order (ConversationAction.TryStartConversation).
             if (manager.ForcedOrder != null) { return "有人在跟他說話"; }
+            if (c.SelectedBy != null) { return "有人在照顧他"; }
             float place = Idly;
             foreach (var order in manager.CurrentOrders)
             {
@@ -305,7 +315,7 @@ namespace CrewWorkPriorities
             if (h.Run == null)
             {
                 hands.Remove(h);
-                waits[h.Offer.Key] = now + RestFor;
+                Wait(h.Offer.Key, now + RestFor);
                 return;
             }
             // He gets up from his desk; the order stays his.
@@ -327,7 +337,12 @@ namespace CrewWorkPriorities
             resting[h.Who] = now + (done ? BreakFor : RestFor);
             spareAt = double.NegativeInfinity;
             if (h.Run == null) { return; }
-            if (!done) { h.Run.Abandon = true; }
+            if (!done)
+            {
+                h.Run.Abandon = true;
+                // The crew's turn: without this the next resident went for the same thing, one after the other (a locked room, a dry spare).
+                Wait(h.Offer.Key, now + RestFor);
+            }
             var manager = (h.Who.AIController as HumanAIController)?.ObjectiveManager;
             if (manager != null && manager.Objectives.Contains(h.Run))
             {

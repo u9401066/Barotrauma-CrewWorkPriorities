@@ -138,7 +138,7 @@ namespace CrewWorkPriorities
             double now = GameClock.Now;
             if (crateHome.TryGetValue(item, out var known) && now < known.Until) { return known.Refuse; }
             // 2.26.2: a used-up tank or cell in a crate is the empties' (12-24: 235 of them were picked up and dropped twice each).
-            var home = Empties.Classify(item) != EmptyKind.Keep ? null : Storage.HomeFor(item, character);
+            var home = Empties.Settings.Enabled && Empties.Classify(item) != EmptyKind.Keep ? null : Storage.HomeFor(item, character);
             bool refuse = home == null || home.Item == crate;
             if (crateHome.Count > 1024) { crateHome.Clear(); }
             crateHome[item] = (refuse, now + 60.0);
