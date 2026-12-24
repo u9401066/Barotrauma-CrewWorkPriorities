@@ -50,6 +50,8 @@ namespace CrewWorkPriorities
             public Func<BoardLease, bool> Done;
             /// <summary>When it was last asked for.</summary>
             public double WantAt;
+            /// <summary>How many that fit he had when he last asked (2.26.2: one more, from wherever, and the need is met).</summary>
+            public int Had;
             /// <summary>When the current unanswered asking began (NaN: none; 2.22.7 review experience-10).</summary>
             public double AskingSince = double.NaN;
         }
@@ -90,12 +92,19 @@ namespace CrewWorkPriorities
             return (lj.Borrower.ID << 8) | (n & 0xFF);
         }
 
-        /// <summary>The loan is still asked for: fresh, the borrower there, nobody bringing it yet, not refused a while.</summary>
+        /// <summary>
+        /// The loan is still asked for: fresh, the borrower there, nobody bringing it yet, not refused a while, and (2.26.2) he hasn't got
+        /// one since he asked: on 12-22 three crewmates one after the other gave one miner their cutters, within the 15 s of one ask.
+        /// </summary>
         private static bool Open(LoanJob lj, double now)
         {
             var id = (lj.Borrower, lj.Key);
-            return now - lj.WantAt <= WantFor && OnTeam(lj.Borrower) && !loans.ContainsKey(id) && !(refused.TryGetValue(id, out double until) && now < until);
+            return now - lj.WantAt <= WantFor && OnTeam(lj.Borrower) && !loans.ContainsKey(id) && !(refused.TryGetValue(id, out double until) && now < until) &&
+                CountOf(lj) <= lj.Had;
         }
+
+        /// <summary>How many the borrower has on him that would do.</summary>
+        private static int CountOf(LoanJob lj) => lj.Borrower.Inventory.FindAllItems(lj.Match, recursive: true).Count;
 
         /// <summary>
         /// The ask, with &lt;BoardFixes jobswave2&gt; on: the loan's job is wanted; true when some crewmate could bring one (the
@@ -106,6 +115,7 @@ namespace CrewWorkPriorities
             var lj = StateOf(borrower, key, label, match, surplus);
             if (double.IsNaN(lj.AskingSince) || now - lj.WantAt > WantFor) { lj.AskingSince = now; }
             lj.WantAt = now;
+            lj.Had = CountOf(lj);
             if (now - lj.AskingSince > Unanswered && !BoardJobs.Busy(lj.Job.Offer.Key)) { return false; }
             foreach (var c in Character.CharacterList)
             {
@@ -119,6 +129,7 @@ namespace CrewWorkPriorities
         {
             var lj = StateOf(borrower, key, label, match, surplus);
             lj.WantAt = now;
+            lj.Had = CountOf(lj);
             // R36 kept jobswave2 2.23
             return BoardJobs.Legacy(lj.Job, () => lender);
         }
@@ -195,11 +206,10 @@ namespace CrewWorkPriorities
         private static Actuation ActFor(Character bot, LoanJob lj)
         {
             double now = GameClock.Now;
-            var id = (lj.Borrower, lj.Key);
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
-            if (manager == null || loans.ContainsKey(id) || !LenderFits(bot, lj, out var item)) { return null; }
+            if (manager == null || !Open(lj, now) || !LenderFits(bot, lj, out var item)) { return null; }
             var objective = new AIObjectiveHandOver(bot, manager, item, lj.Borrower, Teamwork.SupplyPriority);
-            loans[id] = new Loan { Lender = bot, Item = item, Objective = objective, Started = now, Job = lj.Job };
+            loans[(lj.Borrower, lj.Key)] = new Loan { Lender = bot, Item = item, Objective = objective, Started = now, Job = lj.Job };
             lj.AskingSince = double.NaN;
             var borrower = lj.Borrower;
             Log.Line($"[CWP 借用] {borrower.Name} 缺{lj.Label}，櫃子裡沒有 → {bot.Name} 把身上的 {item.Name} 送過去", Color.LightBlue);
@@ -230,6 +240,7 @@ namespace CrewWorkPriorities
             if (!loan.Item.Removed && loan.Item.GetRootInventoryOwner() == lj.Borrower)
             {
                 lent++;
+                lj.WantAt = double.NegativeInfinity; // one loan for one need: he asks again if he needs another
                 Log.Line($"[CWP 借用] {lj.Borrower.Name} 拿到 {bot.Name} 借的 {loan.Item.Name}", Color.LightGreen);
                 return;
             }
