@@ -953,7 +953,8 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   line close the list.
 - **Survey (`Duties/Investigation/Investigation.Board`, `<IncidentFixes survey cluehorizon>`).** Each clue runs the
   clue machine (Unseen → Offered → Seen, or Expired after `cluehorizon`) and is one board job carried out by
-  `AIObjectiveInvestigate`; Rest by default, Ship for a knock or blast by an open breach (A32).
+  `AIObjectiveInvestigate`; Rest by default, Ship for a knock or blast by an open breach (A32). The horizon counts from the
+  first notice, and a hull without a waypoint is looked into from the nearest one joined to it (`Upkeep.Lookout`, 2.26.2).
 - **The mirrors (`Board/Machines/Mirrors`, `<MachineFixes mirrors>`).** Read-only Tracked runs of the escort
   objective's phases (`EscortMirror`) and the reactor warden's states (`WardenMirror`), written from
   `AIObjectiveEscort.SetPhase` and `AIObjectiveFuelWatch.State`. A write the table does not allow is a problem line and

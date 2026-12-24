@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
         {
             AbandonWhenCannotCompleteSubObjectives = false;
             Clue = clue;
-            target = clue.Hull;
+            target = Upkeep.Lookout(clue.Hull) ?? clue.Hull;
             this.priority = priority;
         }
 
@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
                 Finish($"看到了：{seen}");
                 return;
             }
-            if (Clue.Kind == Awareness.ClueKind.Smoke && steps < MaxSteps && Senses.Upwind(target) is Hull thicker)
+            if (Clue.Kind == Awareness.ClueKind.Smoke && steps < MaxSteps && Upkeep.Lookout(Senses.Upwind(target)) is Hull thicker && thicker != target)
             {
                 steps++;
                 target = thicker;

@@ -115,7 +115,8 @@ namespace CrewWorkPriorities
                 if (clue.Investigator != null) { ev = ClueEvent.Offer; }
                 else if (machine.TryGet(key, out var run) && run.State == ClueState.Offered) { ev = ClueEvent.Withdraw; }
                 var (state, _, _) = machine.Step(key, ev, now, clue.Investigator != null ? $"派 {clue.Investigator.Name}" : null);
-                if (state != ClueState.Expired) { continue; }
+                // The machine's own clock starts again whenever a look is dropped: the horizon counts from the first notice.
+                if (state != ClueState.Expired && (clue.Investigator != null || now - clue.First <= clueHorizon)) { continue; }
                 string why = ExpiryWhy(clue, now);
                 Awareness.Expire(clue, why);
                 CountExpired(clue, why, now);
@@ -276,11 +277,13 @@ namespace CrewWorkPriorities
             string why = Unfit(bot, clue);
             if (why == null)
             {
-                float seconds = HullChart.Seconds(bot, clue.Hull, ship, out bool exact);
+                // From where it can be looked into (null: nobody gets near it, 走不到).
+                var from = Upkeep.Lookout(clue.Hull);
+                float seconds = HullChart.Seconds(bot, from, ship, out bool exact);
                 if (float.IsNaN(seconds) || float.IsInfinity(seconds)) { why = "走不到"; }
                 else
                 {
-                    var parts = HazardMap.Appraise(bot, clue.Hull.ID, Weights.Default.DefaultWork, running: ship, fireWork: false, out string block);
+                    var parts = HazardMap.Appraise(bot, from.ID, Weights.Default.DefaultWork, running: ship, fireWork: false, out string block);
                     float risk = Risk.Combine(parts);
                     if (block != null) { why = block; }
                     else if (!Risk.WithinCap(ship ? WorkClass.Ship : WorkClass.Upkeep, risk, lives, Weights.Default, out string capped)) { why = capped ?? "太危險"; }

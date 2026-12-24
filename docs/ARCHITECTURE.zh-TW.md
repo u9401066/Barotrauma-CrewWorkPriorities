@@ -758,6 +758,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   由 `AIObjectiveCloseDoor` 的開門模式做；只算 bot 自己按開的。完成行和一句合併的無線電結束清單。
 - **查看（`Duties/Investigation/Investigation.Board`，`<IncidentFixes survey cluehorizon>`）**：每條線索跑線索狀態機（沒看 → 已派 → 看過，
   或 `cluehorizon` 後過期），是一份由 `AIObjectiveInvestigate` 做的工作板工作；平常是休整層，開著的破洞旁的敲擊或爆炸聲是船務層（A32）。
+  期限從第一次聽到算起；沒有路點的窄艙從相連、最近、走得到的那一間看（`Upkeep.Lookout`，2.26.2）。
 - **鏡像（`Board/Machines/Mirrors`，`<MachineFixes mirrors>`）**：陪同目標的階段（`EscortMirror`）和反應爐看守的狀態（`WardenMirror`）的
   唯讀 Tracked 紀錄，由 `AIObjectiveEscort.SetPhase` 和 `AIObjectiveFuelWatch.State` 寫入。表不允許的寫入印問題行並強制寫入；
   不發 I2 警報（陪同的階段由命令留住，看守有自己的卡住監看）。回合的「狀態機」行和 RESULT 的 `mirror_illegal`、`mirror_late` 回報它們。
