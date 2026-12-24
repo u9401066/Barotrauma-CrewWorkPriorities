@@ -1059,8 +1059,12 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   makes the game call nothing illegitimate). Recipes, restocking, the supply rule, the stock counts and the turrets' ammunition ask it. Others,
   among them fuel rods, weapons, extinguishers, tanks and the floor sweep, still ask `Illegitimate` alone (planned for 2.27.0).
 - **A garment kept for a crewmate stays where it is** (`Outfit.Claimed`): gathering, the floor sweep and vanilla's tidying leave alone
-  what somebody is about to put on. A fighter hands nothing over that costs it more than twice the margin, nor what would be kept for
-  itself once it is off (`Outfit.Yield.cs`).
+  what somebody is about to put on, and a profile's `<Wear>` fetch leaves it too (2.26.2). A fighter hands nothing over that costs it more
+  than twice the margin, nor what protects it better than what it gets (`Outfit.Yield.cs`).
+- **Two bots swap what they wear** (2.26.2, `Outfit.Exchange.cs`), bags with their contents. `Outfit.TryYield` picks the pair: a fighter
+  the thing protects better first, then the crewmate who gains most; the giver may lose no more than `Unfair` allows. `PackPlan` (Domain)
+  finds a place for every stack of both before anything comes off; then all of it changes places at once, or all of it goes back. What
+  the crewmate wears doesn't do for the giver: the way by a cabinet stays, only from a cabinet that takes the old one.
 - **Our own station is where the crew is supplied from** (2.26.2, `<HomeFixes stationgear>`). `HomeScope.Supply.cs` says when, once a
   second: joined, calm, no alarm there, nobody needed aboard, no recall; a bot aboard only while the sub can spare it.
   `Loadout.StationGives` says what: nothing a resident, a machine or a player has (cabinets a player set included), no diving gear, and

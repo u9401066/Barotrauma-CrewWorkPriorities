@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
             public float To;
             /// <summary>The difference in words, for the log line.</summary>
             public string Detail;
-            /// <summary>The crewmate the worn item is handed over to (null: an ordinary swap).</summary>
+            /// <summary>The crewmate the worn item is handed over to (null: an ordinary change).</summary>
             public Character YieldTo;
             public readonly Dictionary<Item, double> Ignored = new Dictionary<Item, double>();
             public readonly Dictionary<InvSlotType, double> Changed = new Dictionary<InvSlotType, double>();
@@ -204,18 +204,23 @@ namespace CrewWorkPriorities
             return TryYield(manager, character, profile, inv, open, floors, state, now);
         }
 
-        /// <summary>Starts the trip to put <paramref name="target"/> on (handing the worn one to <paramref name="yieldTo"/>, if given).</summary>
-        private static void Begin(AIObjectiveManager manager, Character character, State state, Item target, InvSlotType slot, float from, float to, Character yieldTo)
+        /// <summary>
+        /// Starts the trip to put <paramref name="target"/> on (handing the worn one to <paramref name="yieldTo"/>, if given: by way of the
+        /// cabinet, or <paramref name="swap"/>: to himself, for the target he wears).
+        /// </summary>
+        private static void Begin(AIObjectiveManager manager, Character character, State state, Item target, InvSlotType slot, float from, float to, Character yieldTo, bool swap = false)
         {
             var worn = character.Inventory?.GetItemInLimbSlot(slot);
             state.From = from;
             state.To = to;
             state.Detail = Describe(character, worn, target);
             state.YieldTo = yieldTo;
-            state.Objective = new AIObjectiveChangeClothes(character, manager, target, slot);
+            state.Objective = new AIObjectiveChangeClothes(character, manager, target, slot) { With = swap ? yieldTo : null };
+            // The other one doesn't set out for something else meanwhile.
+            if (swap) { Get(yieldTo).NextScan = GameClock.Now + ScanInterval * 2.0; }
             Executor.Trips.Add(manager, state.Objective, new TripInfo(GearKind.Wear, $"換穿{target.Name}", Settings.Priority, Cond.Peace)
             {
-                FromStation = HomeScope.LyingPlace(target) == HomePlace.Station
+                FromStation = !swap && HomeScope.LyingPlace(target) == HomePlace.Station
             });
         }
 

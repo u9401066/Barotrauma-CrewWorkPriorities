@@ -7,11 +7,13 @@ namespace CrewWorkPriorities
     /// <summary>
     /// 2.21.1: who gets a good item. Before, whoever looked first took it and kept it: an assistant wore the medical
     /// backpack the medic needed. Now an item that is worth clearly more to a crewmate (another managed bot at home, the
-    /// slot open to it) is left for them, and (yield="true") a bot with nothing better to do hands a worn item over: it puts
-    /// on its best other choice, the worn one goes where that came from and is kept for the crewmate a few minutes. Only
-    /// when the crewmate gains clearly more than the bot loses. 2.22.0.1 (&lt;GearFixes fairyield&gt;, <see cref="Unfair"/>):
+    /// slot open to it) is left for them, and (yield="true") a bot with nothing better to do hands a worn item over: the two swap
+    /// what they wear (2.26.2, Outfit.Exchange.cs), or it puts on its best other choice out of a cabinet, the worn one goes there
+    /// and is kept for the crewmate a few minutes. Only when the crewmate gains clearly more than the bot loses. 2.22.0.1 (&lt;GearFixes fairyield&gt;, <see cref="Unfair"/>):
     /// on 12-17 an assistant gave its Combat Engineer suit (19.8) away for a cook's outfit (2.8) to a mechanic who then
-    /// couldn't take it (firstpick kept it for the guard), so it went to the armory and the assistant died in the outfit.
+    /// couldn't take it (firstpick kept it for the guard), so it went to the armory and the assistant died in the outfit. 2.26.2: what
+    /// would be kept for a fighter once off was given to nobody (97 refusals in the owner's rounds, and the fighter never came):
+    /// now a fighter it protects better is asked first, and if he gains nothing by it in peace it is free for the others.
     /// </summary>
     internal static partial class Outfit
     {
@@ -44,15 +46,16 @@ namespace CrewWorkPriorities
             var state = Get(other);
             if (Holding(state, info.Slot, now) || (handed ? state.Ignored.TryGetValue(item, out double until) && now < until : !Candidate(other, item, state, now))) { return null; }
             var worn = inv.GetItemInLimbSlot(info.Slot);
-            if (worn == item || LeftAlone(other, profile, info.Slot, worn, now, out float floor) || info.Protection < floor - 0.01f) { return null; }
+            if (worn == item || LeftAlone(other, profile, info.Slot, worn, now, out float floor) || info.Protection < floor - 0.01f || ProfilesChoice(profile, info.Slot, worn, item)) { return null; }
             float current = worn == null ? 0f : Current(other, worn);
             float gain = Score(other, item, info) - current;
             return gain > Threshold(info.Slot, current) ? gain : null;
         }
 
         /// <summary>
-        /// Hands a worn item over: the crewmate who gains most from it, and this bot's best other choice for the slot; only
-        /// if the crewmate gains at least twice the margin more than the bot loses. True if the trip started.
+        /// Hands a worn item over: to a fighter it protects better, else to the crewmate who gains most from it, for what that one
+        /// wears there or for this bot's best other choice in a cabinet, whichever suits it better; only if the crewmate gains at
+        /// least twice the margin more than the bot loses. True if the trip started.
         /// </summary>
         private static bool TryYield(AIObjectiveManager manager, Character character, Profile profile, CharacterInventory inv, Dictionary<InvSlotType, float> open,
             Dictionary<InvSlotType, float> floors, State state, double now)
@@ -63,42 +66,50 @@ namespace CrewWorkPriorities
                 var worn = inv.GetItemInLimbSlot(slot);
                 if (worn == null) { continue; }
                 var info = Info(worn);
-                Character to = null;
-                float best = 2f * Settings.Margin;
-                foreach (var other in Character.CharacterList)
+                var takers = Character.CharacterList.Where(c => Teammate(c, character))
+                    .Select(c => (To: c, Gain: Gain(c, worn, info, now, handed: true) ?? 0f, Front: Fighter(c, out _) && Protects(worn, c.Inventory?.GetItemInLimbSlot(slot))))
+                    .Where(t => t.Gain >= 2f * Settings.Margin).OrderByDescending(t => t.Front).ThenByDescending(t => t.Gain).ToList();
+                if (takers.Count == 0) { continue; }
+                var (alternative, score) = BestOther(character, profile, slot, worn, floors[slot], state, now);
+                foreach (var (to, gain, _) in takers)
                 {
-                    if (!Teammate(other, character) || Gain(other, worn, info, now, handed: true) is not float gain || gain < best) { continue; }
-                    // 2.22.0.1 (fairyield): once off, it would be kept for a fighter; this crewmate couldn't take it.
-                    if (WouldKeep(worn, other) is Character fighter)
+                    var theirs = to.Inventory.GetItemInLimbSlot(slot);
+                    float swapped = Suits(character, profile, slot, worn, theirs, floors[slot], state, now) ? Score(character, theirs, Info(theirs)) : float.MinValue;
+                    bool swap = swapped >= score;
+                    var instead = swap ? theirs : alternative;
+                    float left = swap ? swapped : score;
+                    if (left == float.MinValue)
                     {
-                        NoteUnfair(character, worn, other, $"脫下來會留給前線的 {fighter.Name}，{other.Name} 拿不到", now);
+                        NoteUnfair(character, worn, to, theirs == null ? "沒有別的可以換" : $"{theirs.Name} 自己不合用，也沒有別的可以換", now);
                         continue;
                     }
-                    to = other;
-                    best = gain;
+                    if (gain - (open[slot] - left) < 2f * Settings.Margin) { continue; }
+                    // 2.26.1: what it would put on instead does nearly as well for the crewmate: he takes that one himself (a guard went to change one
+                    // body armour for another, 26.8 for 26.8, to hand over the first).
+                    if (!swap && KeptAgainst(alternative, to) == null && Gain(to, alternative, Info(alternative), now) is float direct && direct > gain - 2f * Settings.Margin) { continue; }
+                    // 2.26.0 (play 12-23): the fighter it would be kept for may be the giver itself.
+                    string why = Fighter(character, out _) && Protects(worn, instead) ? "自己是前線，這件比較能擋" : Unfair(character, open[slot], left, gain, to);
+                    if (why == null && swap) { why = WhyNoExchange(character, to, slot, worn, theirs); }
+                    if (why != null)
+                    {
+                        NoteUnfair(character, worn, to, $"{why}（換成 {instead.Name}）", now);
+                        continue;
+                    }
+                    Begin(manager, character, state, instead, slot, open[slot], left, to, swap);
+                    return true;
                 }
-                if (to == null) { continue; }
-                var (alternative, score) = BestOther(character, profile, slot, worn, floors[slot], state, now);
-                if (alternative == null || best - (open[slot] - score) < 2f * Settings.Margin) { continue; }
-                // 2.26.1: what it would put on instead does nearly as well for the crewmate: he takes that one himself (a guard went to change one
-                // body armour for another, 26.8 for 26.8, to hand over the first).
-                if (KeptAgainst(alternative, to) == null && Gain(to, alternative, Info(alternative), now) is float direct && direct > best - 2f * Settings.Margin) { continue; }
-                // 2.26.0 (play 12-23): the fighter it would be kept for may be the giver itself (WouldKeep leaves out who wears it).
-                if (Fighter(character, out _) && CombatProtection(worn, ThreatMix.Boarders) > CombatProtection(alternative, ThreatMix.Boarders) + 1f)
-                {
-                    NoteUnfair(character, worn, to, "脫下來還是會留給自己", now);
-                    continue;
-                }
-                if (Unfair(character, open[slot], score, best, to) is string why)
-                {
-                    NoteUnfair(character, worn, to, $"{why}（換成 {alternative.Name}）", now);
-                    continue;
-                }
-                Begin(manager, character, state, alternative, slot, open[slot], score, to);
-                return true;
             }
             return false;
         }
+
+        /// <summary>The item shields its wearer clearly better in a fight than the other (firstpick's measure).</summary>
+        private static bool Protects(Item item, Item other) =>
+            CombatSlot(item) != InvSlotType.None && CombatProtection(item, ThreatMix.Boarders) > CombatProtection(other, ThreatMix.Boarders) + 1f;
+
+        /// <summary>What a crewmate wears would do for this bot in the slot (the crewmate's own part is <see cref="Gain"/>'s).</summary>
+        private static bool Suits(Character character, Profile profile, InvSlotType slot, Item worn, Item theirs, float floor, State state, double now) =>
+            theirs != null && Info(theirs).Slot == slot && Info(theirs).Protection >= floor - 0.01f && Unfit(character, Info(theirs)) == null &&
+            !(state.Ignored.TryGetValue(theirs, out double until) && now < until) && !Precious.IsPrecious(theirs) && !ProfilesChoice(profile, slot, worn, theirs);
 
         /// <summary>A loss of at most this share of the slot's score still counts as a comparable replacement (fairyield).</summary>
         private const float FairShare = 0.25f;
@@ -130,31 +141,6 @@ namespace CrewWorkPriorities
             return kept.TryGetValue(item, out var fighter) && fighter != other && !fighter.Removed && !fighter.IsDead ? fighter : null;
         }
 
-        /// <summary>
-        /// 2.22.0.1 (fairyield): the fighter a worn item would be kept for once taken off (firstpick's rule, <see cref="RefreshKept"/>,
-        /// for an item not in the pool yet): a fighter other than <paramref name="other"/> whose slot it fits, who wears clearly
-        /// less protection there and for whom it beats what is kept now. Null: <paramref name="other"/> could take it.
-        /// </summary>
-        private static Character WouldKeep(Item item, Character other)
-        {
-            if (item == null || other == null || keeping || Fighter(other, out _)) { return null; }
-            var slot = CombatSlot(item);
-            if (slot == InvSlotType.None || CombatRefusal(item, ThreatMix.Boarders, Fixes.GearBrokenAt.Value) != null) { return null; }
-            double at = GameClock.Now;
-            if (at - keptAt >= KeptInterval) { RefreshKept(at); }
-            foreach (var f in Character.CharacterList)
-            {
-                if (f == other || f.Inventory == null || !Config.IsManagedBot(f) || !Fighter(f, out _)) { continue; }
-                var worn = f.Inventory.GetItemInLimbSlot(slot);
-                if (worn == item || KeptInFight(f, worn) != null || Unfit(f, CombatInfo(item)) != null) { continue; }
-                if (CombatProtection(item, ThreatMix.Boarders) <= CombatProtection(worn, ThreatMix.Boarders) + 1f) { continue; }
-                var current = kept.FirstOrDefault(kv => kv.Value == f && CombatSlot(kv.Key) == slot).Key;
-                if (current != null && CombatScore(f, current, ThreatMix.Boarders) >= CombatScore(f, item, ThreatMix.Boarders)) { continue; }
-                return f;
-            }
-            return null;
-        }
-
         /// <summary>When each worn item was last noted as not handed over (once in ten minutes per item).</summary>
         private static Dictionary<Item, double> unfairLogged => Mine.unfairLogged;
 
@@ -167,7 +153,10 @@ namespace CrewWorkPriorities
             Log.Line($"[CWP 換裝] {character.Name} 不把 {item.Name} 讓給 {other.Name}：{why}（fairyield）", Microsoft.Xna.Framework.Color.LightBlue);
         }
 
-        /// <summary>The bot's best choice for the slot besides what it wears (null if there's none it may take).</summary>
+        /// <summary>
+        /// The bot's best choice for the slot besides what it wears: in a cabinet that takes the worn one in its place (2.26.2: else
+        /// that ended in the giver's own backpack, where the crewmate can't take it); null if there's none it may take.
+        /// </summary>
         private static (Item Item, float Score) BestOther(Character character, Profile profile, InvSlotType slot, Item worn, float floor, State state, double now)
         {
             Item best = null;
@@ -177,6 +166,7 @@ namespace CrewWorkPriorities
                 if (item.Removed || item == worn) { continue; }
                 var info = Info(item);
                 if (info.Slot != slot || info.Protection < floor - 0.01f || !Candidate(character, item, state, now) || Unfit(character, info) != null) { continue; }
+                if (item.ParentInventory is not ItemInventory box || !(box.CanBePut(worn) || Frees(box, item, worn))) { continue; }
                 if (ProfilesChoice(profile, slot, worn, item) || Claimed(item, character) || WantedByOther(item, character)) { continue; }
                 // 2.21.3 review fix 2: nor a fighter's first pick (firstpick, as the direct options: else the yield took it).
                 if (KeptForFighters(item, character)) { continue; }
@@ -188,10 +178,11 @@ namespace CrewWorkPriorities
             return (best, bestScore);
         }
 
-        /// <summary>Reserves the handed-over item for the crewmate (after a successful swap).</summary>
-        private static void HandOver(Item item, Character to)
+        /// <summary>With the item out, its slot in the cabinet takes the other one.</summary>
+        private static bool Frees(ItemInventory box, Item item, Item other)
         {
-            if (item != null && !item.Removed && to != null) { Reserve(item, to, YieldReserve); }
+            int at = box.FindIndex(item);
+            return at >= 0 && box.GetItemsAt(at).Take(2).Count() == 1 && box.Container.CanBeContained(other, at);
         }
 
         /// <summary>The items each bot left for a crewmate lately (so the line isn't repeated every scan).</summary>
