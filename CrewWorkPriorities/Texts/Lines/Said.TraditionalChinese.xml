@@ -1532,7 +1532,6 @@
   <cwptext.c144ce9e>最多 [0] ×[1]（[2]）</cwptext.c144ce9e>
   <cwptext.c96ad1f5>；[0]，弄好哨站就能自己充</cwptext.c96ad1f5>
   <!-- Logistics/Harbor/Harbor.Balance.cs -->
-  <cwptext.65a2646a>兩邊平衡關掉了</cwptext.65a2646a>
   <cwptext.821006ad>船上只有 [0] 個、要留 [1] 個</cwptext.821006ad>
   <cwptext.86c9ad59>船上也沒有能用的</cwptext.86c9ad59>
   <cwptext.ae302c66>船上沒有地方放</cwptext.ae302c66>
@@ -1809,6 +1808,7 @@
   <cwptext.ee458df7>在做更重要的事</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>保養會從船上多的搬過去</cwptext.244a2d6d>
+  <cwptext.65a2646a>兩邊平衡關掉了</cwptext.65a2646a>
   <cwptext.a3d61201>整修</cwptext.a3d61201>
   <cwptext.dcb6f5ff>出港前從船上搬一些過去（&lt;Upkeep restock&gt; 關著）</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->

@@ -1532,7 +1532,6 @@
   <cwptext.c144ce9e>the most: [0] ×[1] ([2])</cwptext.c144ce9e>
   <cwptext.c96ad1f5>; [0]: fix that and the station refills them by itself</cwptext.c96ad1f5>
   <!-- Logistics/Harbor/Harbor.Balance.cs -->
-  <cwptext.65a2646a>the balance of ship and station is switched off</cwptext.65a2646a>
   <cwptext.821006ad>only [0] on the sub, [1] kept there</cwptext.821006ad>
   <cwptext.86c9ad59>no usable one on the sub either</cwptext.86c9ad59>
   <cwptext.ae302c66>no room aboard</cwptext.ae302c66>
@@ -1809,6 +1808,7 @@
   <cwptext.ee458df7>on something more important</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>the maintenance round will bring the sub's spare ones over</cwptext.244a2d6d>
+  <cwptext.65a2646a>the balance of ship and station is switched off</cwptext.65a2646a>
   <cwptext.a3d61201>refit</cwptext.a3d61201>
   <cwptext.dcb6f5ff>bring some over from the sub before leaving (&lt;Upkeep restock&gt; is off)</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->

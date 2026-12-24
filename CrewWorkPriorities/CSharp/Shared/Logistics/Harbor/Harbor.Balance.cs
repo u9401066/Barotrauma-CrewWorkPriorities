@@ -74,9 +74,6 @@ namespace CrewWorkPriorities
         /// <summary>Items that should cross and aren't offered yet (the backlog's part).</summary>
         private static ref int pendingBalance => ref Mine.pendingBalance;
 
-        /// <summary>The table (the summary, the household list, the live check).</summary>
-        internal static IReadOnlyList<BalanceRow> Balance => table;
-
         /// <summary>Docked at home, every <see cref="BalanceEvery"/> s: the table, and what should cross offered as jobs, the most urgent first.</summary>
         private static void StepBalance(bool docked, double now)
         {
@@ -128,7 +125,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Why the station's shortage isn't met by the sub.</summary>
         private static string WhyNone(BalanceRow row) =>
-            !Fixes.HomeBalance.On ? "兩邊平衡關掉了" : Withheld(row) ? Upkeep.RestockNote() : row.Boat.Have == 0 ? "船上也沒有能用的" : $"船上只有 {row.Boat.Have} 個、要留 {row.Boat.Keep} 個";
+            !Fixes.HomeBalance.On || Withheld(row) ? Upkeep.RestockNote() : row.Boat.Have == 0 ? "船上也沒有能用的" : $"船上只有 {row.Boat.Have} 個、要留 {row.Boat.Keep} 個";
 
         /// <summary>
         /// The first of the giver's things that may go, as many as the move takes: the fullest first, of guns the plainest. Sent over only for

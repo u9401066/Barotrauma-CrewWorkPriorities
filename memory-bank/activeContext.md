@@ -10,7 +10,6 @@
   earlier rounds should still hold back stock.
 - **2.26.2 in dev-2.27** (2026-12-24): what 2.27 deleted stays deleted. The station's old one-spare restock and the surplus carry are gone on both
   sides; `<Upkeep restock>` holds back the machines' rows of the balance (`Harbor.Withheld`), the cabinet over there is `Harbor.PlaceFor`'s.
-  For the documents of 2.27.0: two diagrams still say 14 state machines, there are 12 since the escort and warden mirrors went.
 - **2.26.2, the balance** (2026-12-24): `Harbor.Balance/Needs/Count/Words.cs`; design in `docs/design/2.23-STATION.md` §7. For 2.27.0: a station
   fabricator taking the station's materials (`Fabrication.Usable`), residents' tools besides the suit, the line above which the DLC sells.
 - **2.26.1** (2026-12-24): what the first starts in a copy of the game showed. `AIObjectiveLeaveSub.Clearing` (clear of the hatch

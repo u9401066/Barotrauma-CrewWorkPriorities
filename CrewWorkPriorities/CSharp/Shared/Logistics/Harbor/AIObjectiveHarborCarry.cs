@@ -11,8 +11,8 @@ namespace CrewWorkPriorities
     /// never the hands' tools; 2.26.2: what lies in one cabinet at one go), then puts them into the container given, or a crate for both
     /// hands on the floor of the room given where no shelf takes it. An item someone else took, or one that
     /// can't be reached, is left out, not fought over; one that doesn't go in stays on the bot (<see cref="Harbor"/> puts it
-    /// away when the job ends). With <see cref="Reown"/> what is in hand becomes that place's at once, as the restock always
-    /// did (Upkeep.FollowTrip), so the ownership boundary lets it into the other place's cabinet and the carry-back leaves it
+    /// away when the job ends). With <see cref="Reown"/> what is in hand becomes that place's at once,
+    /// so the ownership boundary lets it into the other place's cabinet and the carry-back leaves it
     /// there. A type of its own: vanilla keeps one objective per type, so it never drops another feature's move.
     /// </summary>
     internal sealed class AIObjectiveHarborCarry : AIObjective
@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
         /// <summary>This near (pixels) it is there: a waypoint is above the floor.</summary>
         private const float NearFloor = 200f;
 
-        /// <summary>What is in hand belongs to <see cref="Reown"/> now (the restock's way, Upkeep.FollowTrip).</summary>
+        /// <summary>What is in hand belongs to <see cref="Reown"/> now.</summary>
         private void Claim()
         {
             if (Reown is not HomePlace place) { return; }

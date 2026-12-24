@@ -35,9 +35,6 @@ namespace CrewWorkPriorities
         /// <summary>A player put this item where it is (this round, or saved with the item): left where it is.</summary>
         internal static bool PlayerPlaced(Item item) => item != null && (placedByPlayer.ContainsKey(item) || item.HasTag(PlacedTag));
 
-        /// <summary>The cabinet is the main cabinet of this kind at its place (its tag).</summary>
-        internal static bool IsMainFor(Item cabinet, StoreKind kind) => cabinet != null && cabinet.HasTag(HomeTag(kind));
-
         /// <summary>
         /// The home backlog: storage moves still to do while docked at home (those under way, plus one more when the last
         /// scan found something), capped by &lt;Storage moves&gt;; 0 away from home or with storage off.

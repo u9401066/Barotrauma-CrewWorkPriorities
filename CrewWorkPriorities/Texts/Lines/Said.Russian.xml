@@ -1532,7 +1532,6 @@
   <cwptext.c144ce9e>больше всего: [0] ×[1] ([2])</cwptext.c144ce9e>
   <cwptext.c96ad1f5>; [0]: исправьте это, и станция будет заправлять их сама</cwptext.c96ad1f5>
   <!-- Logistics/Harbor/Harbor.Balance.cs -->
-  <cwptext.65a2646a>баланс подлодки и станции выключен</cwptext.65a2646a>
   <cwptext.821006ad>на подлодке только [0], оставить нужно [1]</cwptext.821006ad>
   <cwptext.86c9ad59>на подлодке тоже нет ничего годного</cwptext.86c9ad59>
   <cwptext.ae302c66>на борту нет места</cwptext.ae302c66>
@@ -1809,6 +1808,7 @@
   <cwptext.ee458df7>есть дело поважнее</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>лишнее с подлодки перенесут при обходе</cwptext.244a2d6d>
+  <cwptext.65a2646a>баланс подлодки и станции выключен</cwptext.65a2646a>
   <cwptext.a3d61201>ремонт</cwptext.a3d61201>
   <cwptext.dcb6f5ff>перенесите немного с подлодки перед отплытием (&lt;Upkeep restock&gt; выключено)</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->

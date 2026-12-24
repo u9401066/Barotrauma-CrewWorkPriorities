@@ -1532,7 +1532,6 @@
   <cwptext.c144ce9e>最多は[0]×[1]（[2]）</cwptext.c144ce9e>
   <cwptext.c96ad1f5>。[0]。直せば基地で自動的に補充できる</cwptext.c96ad1f5>
   <!-- Logistics/Harbor/Harbor.Balance.cs -->
-  <cwptext.65a2646a>艦と基地の融通はオフ</cwptext.65a2646a>
   <cwptext.821006ad>艦には[0]個だけで、[1]個残す必要がある</cwptext.821006ad>
   <cwptext.86c9ad59>艦にも使える物がない</cwptext.86c9ad59>
   <cwptext.ae302c66>艦に置き場所がない</cwptext.ae302c66>
@@ -1809,6 +1808,7 @@
   <cwptext.ee458df7>もっと重要な仕事をしている</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>保守で艦の余りを運びます</cwptext.244a2d6d>
+  <cwptext.65a2646a>艦と基地の融通はオフ</cwptext.65a2646a>
   <cwptext.a3d61201>整備</cwptext.a3d61201>
   <cwptext.dcb6f5ff>出港前に艦から少し運んでください（&lt;Upkeep restock&gt; がオフ）</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->

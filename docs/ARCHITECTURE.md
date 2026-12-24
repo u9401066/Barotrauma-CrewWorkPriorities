@@ -886,7 +886,7 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   generated into [docs/generated/MACHINES.md](generated/MACHINES.md)); the others: the casualty, the enemy vessel, the breach, the
   fire, the ship mode (L0), the lease mirror (L2), since 2.22.5 the recovery
   checklist and the clue, and since 2.22.6 the casualty incident (on the hazard table)
-  and the outside rescue run. check-all's `MACHINES specs=13 …
+  and the outside rescue run. check-all's `MACHINES specs=12 …
   problems=0` line is the static checker (rules 1-8: reachability, a way out of every non-terminal state, timeouts or
   horizons, one Ground, every pair decided, preempts leave every dwelled state…); `inspect.ps1 machines` prints the
   tables. Transition-time invariants (`Tracked.Check`) are asked on every applied change and print 「[CWP 狀態] 不變式：…」.
@@ -1286,7 +1286,7 @@ Where two parts look alike but answer different questions, they stay two, writte
 
 ### The state machines
 
-`Domain/Machines` holds fourteen specs (`MachineCatalog.All`), the departure machine new in 2.22.10, the station's defence in 2.23.0. Their diagrams, with
+`Domain/Machines` holds twelve specs (`MachineCatalog.All`), the departure machine new in 2.22.10, the station's defence in 2.23.0. Their diagrams, with
 every state's kind, timeout, dwell and holder and every edge, are generated from the code into
 [docs/generated/MACHINES.md](generated/MACHINES.md); this page no longer draws them by hand. The departure machine: Idle
 (Ground) → Checking (the safety check, 15 s) → Ready (Held while a player holds the helm) or Recalling (pinned board jobs,

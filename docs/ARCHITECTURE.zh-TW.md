@@ -713,7 +713,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   寫明原因的 `Ignore`；搶先事件（`Preempts`）不等停留時間。狀態機的數字只放在 `Hysteresis.cs`（CWP101）。
 - **目錄和檢查器**：`MachineCatalog` 列出各份規格（十二份；2.22.10 加出港，2.23.0 加哨站防守，2.27.0 拿掉船員、陪同和顧爐的鏡像；圖由程式產生到
   [docs/generated/MACHINES.md](generated/MACHINES.md)）；其他的是：傷兵、敵船、破洞、火災、全船狀態（L0）、租約鏡像（L2），
-  2.22.5 再加收尾清單和線索，2.22.6 再加傷患事故（用事故表）和出艙救援行動。check-all 的 `MACHINES specs=13 … problems=0` 就是靜態檢查器（規則 1–8：到得了、非結束狀態都有出口、逾時或時限、一個平時、每一對
+  2.22.5 再加收尾清單和線索，2.22.6 再加傷患事故（用事故表）和出艙救援行動。check-all 的 `MACHINES specs=12 … problems=0` 就是靜態檢查器（規則 1–8：到得了、非結束狀態都有出口、逾時或時限、一個平時、每一對
   都有決定、搶先事件離得開每個有停留時間的狀態……）；`inspect.ps1 machines` 印出表格。轉換時的不變式（`Tracked.Check`）每次狀態改變都會檢查，
   違反印「[CWP 狀態] 不變式：…」。
 - **全船狀態（L0，`<MachineFixes shipmode>`）**：整艘船一個答案：靠港、巡航、警戒、戰鬥、進水、棄船。`ShipSignalSource.Read`
@@ -1020,7 +1020,7 @@ CWP 不往存檔裡寫任何東西。它寫的每個檔案都在主機的 `ModCo
 
 ### 狀態機
 
-`Domain/Machines` 有十四份規格（`MachineCatalog.All`），出港是 2.22.10、哨站防守是 2.23.0 新加的。它們的圖（每個狀態的種類、逾時、停留、持有者，以及每條邊）
+`Domain/Machines` 有十二份規格（`MachineCatalog.All`），出港是 2.22.10、哨站防守是 2.23.0 新加的。它們的圖（每個狀態的種類、逾時、停留、持有者，以及每條邊）
 從程式碼產生到 [docs/generated/MACHINES.md](generated/MACHINES.md)；這一頁不再手畫。出港：平時（Ground）→ 出港檢查（安全檢查，15 秒）→
 待命出港（玩家在駕駛台時 Held）或召回中（釘住的工作板工作，`ErrandSource.Recall`，每個在船外的船員一件；時限 `<Departure recallwait>`）→
 有人沒回（說一次誰沒回來和原因，A-10.4；2.22.10 複查後由駕駛台的玩家撐住，召回工作繼續）→ 駕駛台 15 秒沒人或離港時回到平時，大家都回船時

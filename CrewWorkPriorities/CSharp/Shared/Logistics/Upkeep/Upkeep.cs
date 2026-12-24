@@ -92,9 +92,9 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool OnStationJob(Character c) => c != null && RoundHolds(c) && HomeScope.InStation(c);
 
-        /// <summary>The readiness line's ending when the station's spares won't last: whether the restock is on it.</summary>
+        /// <summary>The readiness line's ending when the station's spares won't last: whether the restock is on it (the harbor's balance carries it).</summary>
         internal static string RestockNote() =>
-            Restocks ? "保養會從船上多的搬過去" : "出港前從船上搬一些過去（<Upkeep restock> 關著）";
+            !Fixes.HomeBalance.On ? "兩邊平衡關掉了" : Restocks ? "保養會從船上多的搬過去" : "出港前從船上搬一些過去（<Upkeep restock> 關著）";
 
         /// <summary>A crew-wide line on the console.</summary>
         private static void Log(string text, Color color) => CrewWorkPriorities.Log.Line($"[CWP 保養] {text}", color);
