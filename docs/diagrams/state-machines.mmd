@@ -1,15 +1,15 @@
 %% card: The ship's state machines | 船上的狀態機 | 7 of the 14 machines: incidents set the ship mode, the ship mode gates recovery and chores, care starts the medical two. | 14 個狀態機中的 7 個：事故決定船況，船況決定收尾與雜務，照護計畫帶動兩個醫療狀態機。
 %% source (code at 2.22.10.1):
 %%   CrewWorkPriorities/CSharp/Shared/Domain/Machines/MachineCatalog.cs (the 14 specs), ShipModeMachine.cs, IncidentMachine.cs,
-%%     RecoveryMachine.cs (RecoverySignals), BotMachine.cs (BotSignals), LeaseMirror.cs, CasualtyMachine.cs, EscortMirror.cs,
+%%     RecoveryMachine.cs (RecoverySignals), LeaseMirror.cs, CasualtyMachine.cs, EscortMirror.cs,
 %%     WardenMirror.cs, ClueMachine.cs, RescueRunMachine.cs, DepartureMachine.cs
 %%   CrewWorkPriorities/CSharp/Shared/App/ShipSignalSource.cs (EnemySeen, EnemyEngaged, HazardOpen; Abandon fed false;
 %%     RecoveryQuiet), App/RosterClaims.cs (Roster.Unfit = Casualty.IsWounded || Triage.OffDuty)
-%%   CrewWorkPriorities/CSharp/Shared/Domain/Ship/ShipSignals.cs, ShipGate.cs; Board/Roster/BotStates.cs
+%%   CrewWorkPriorities/CSharp/Shared/Domain/Ship/ShipSignals.cs, ShipGate.cs; Board/Roster/Roster.Free.cs, Roster.Held.cs
 %%   CrewWorkPriorities/CSharp/Shared/Board/Incidents/IncidentBook.cs; Medical/Casualty/Casualty.Feed.cs (casualty incident)
 %%   CrewWorkPriorities/CSharp/Shared/Logistics/Departure/Departure.Machine.cs (recall as pinned board jobs)
 %%   docs/generated/MACHINES.md (states, events, timeouts)
-%% The crew's 7 machines (lease, bot, casualty retreat, escort, warden, clue, departure) are docs/diagrams/crew-machines.mmd.
+%% The crew's 6 machines (lease, casualty retreat, escort, warden, clue, departure) are docs/diagrams/crew-machines.mmd.
 flowchart LR
     GAME(["Game: docked, battle alarm, fires, hull gaps,<br/>combat, boarded, damage level<br/>遊戲狀態：靠港、戰鬥警報、火、破口、<br/>交戰、登艦、損管"])
     CARE(["Care plan<br/>照護計畫"])
