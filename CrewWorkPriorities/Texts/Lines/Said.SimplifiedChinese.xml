@@ -2,10 +2,9 @@
 <!-- 2.24.0: the crew's lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="Simplified Chinese" nowhitespace="true">
-  <!-- App/Domains/OutsideDomain.cs -->
-  <cwptext.e4b7553f>船外</cwptext.e4b7553f>
   <!-- App/Incidents/EnemyVessel.cs -->
   <cwptext.4e083a8e>[0] 秒</cwptext.4e083a8e>
+  <cwptext.e4b7553f>船外</cwptext.e4b7553f>
   <!-- App/Incidents/Incidents.Crew.cs -->
   <cwptext.ecadcc86>昏迷</cwptext.ecadcc86>
   <!-- App/Incidents/Incidents.Rooms.cs -->
@@ -36,6 +35,11 @@
   <cwptext.efcd47e2>收纳</cwptext.efcd47e2>
   <!-- App/Outcomes/Outcomes.cs -->
   <cwptext.226fd169>战备换装</cwptext.226fd169>
+  <!-- App/ShipPicture.cs -->
+  <cwptext.11ba9e5c>伤兵</cwptext.11ba9e5c>
+  <cwptext.14182903>淹水</cwptext.14182903>
+  <cwptext.532eeb3c>致命水压</cwptext.532eeb3c>
+  <cwptext.b35b12e0>电池</cwptext.b35b12e0>
   <!-- App/ShipSignalSource.cs -->
   <cwptext.34913757>损管中</cwptext.34913757>
   <cwptext.3b0d05e0>战斗中</cwptext.3b0d05e0>
@@ -117,8 +121,6 @@
   <!-- Board/Risk/HazardMap.cs -->
   <cwptext.a97574e4>禁止出舱：敌船开火中</cwptext.a97574e4>
   <cwptext.d3f2075d>水压致死，没有潜水服</cwptext.d3f2075d>
-  <!-- Board/Roster/BotStates.Tick.cs -->
-  <cwptext.5323affe>倒地</cwptext.5323affe>
   <!-- Board/Roster/PlayerWatch.Observe.cs -->
   <cwptext.309a7276>修理 [0]</cwptext.309a7276>
   <cwptext.58724136>驾驶台</cwptext.58724136>
@@ -640,7 +642,6 @@
   <cwptext.d4e89127>按钮只在另一边</cwptext.d4e89127>
   <!-- DamageControl/Doors/DoorIntents.cs -->
   <cwptext.04c29148>门的工作板关闭</cwptext.04c29148>
-  <cwptext.14182903>淹水</cwptext.14182903>
   <cwptext.28a19864>玩家刚动过（不是人命）</cwptext.28a19864>
   <cwptext.2a46adb2>没有决定</cwptext.2a46adb2>
   <cwptext.30e7d4a9>已经是要的样子</cwptext.30e7d4a9>
@@ -667,7 +668,6 @@
   <cwptext.a188e64c>灭火器不够：架子 [0] 个（空的 [1] 个），能用的只有 [2] 支[3]，还缺 [4] 支（前哨站买，或用制造机做：铝 1、钠 2）</cwptext.a188e64c>
   <cwptext.e4a3c4c3>，另外 [0] 支不到 [1]%</cwptext.e4a3c4c3>
   <!-- DamageControl/Fire/FireFighting.Appraise.cs -->
-  <cwptext.11ba9e5c>伤兵</cwptext.11ba9e5c>
   <cwptext.170669b9>没有拿得到的灭火器（[0]）</cwptext.170669b9>
   <cwptext.313cd652>在帮病人拿血</cwptext.313cd652>
   <cwptext.4ba907a4>火已经灭了</cwptext.4ba907a4>
@@ -891,7 +891,6 @@
   <cwptext.501f37e3>氧气罐</cwptext.501f37e3>
   <cwptext.67aabcbb>备用燃料棒</cwptext.67aabcbb>
   <cwptext.adef1fdc>哨站燃料</cwptext.adef1fdc>
-  <cwptext.b35b12e0>电池</cwptext.b35b12e0>
   <cwptext.c3613010>哨站氧气罐</cwptext.c3613010>
   <cwptext.df8c01dc>潜水服</cwptext.df8c01dc>
   <cwptext.f995f224>焊枪燃料</cwptext.f995f224>
@@ -907,8 +906,6 @@
   <cwptext.cefda7dc>可以接</cwptext.cefda7dc>
   <cwptext.d8380999>面板锁着，或服务器不准改线</cwptext.d8380999>
   <cwptext.ea85c77f>没有人的电气技能够</cwptext.ea85c77f>
-  <!-- Domain/Machines/BotMachine.cs -->
-  <cwptext.abb86177>船员</cwptext.abb86177>
   <!-- Domain/Machines/CasualtyMachine.cs -->
   <cwptext.0a275b6f>观察中</cwptext.0a275b6f>
   <cwptext.c90fa142>过不去</cwptext.c90fa142>
@@ -1091,7 +1088,6 @@
   <!-- Exploration/Hazards/Hazards.Detection.cs -->
   <cwptext.133382b3>不明的危险（[0]）</cwptext.133382b3>
   <cwptext.2b50ec4a>起火</cwptext.2b50ec4a>
-  <cwptext.532eeb3c>致命水压</cwptext.532eeb3c>
   <cwptext.b5ef82e3>会放电的[0]</cwptext.b5ef82e3>
   <cwptext.b758bcb2>小心！[0]有[1]，别靠近！</cwptext.b758bcb2>
   <cwptext.d28d3d5e>会自动开火的[0]</cwptext.d28d3d5e>
@@ -1801,6 +1797,7 @@
   <cwptext.dcb6f5ff>出港前从船上搬一些过去（&lt;Upkeep restock&gt; 关着）</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->
   <cwptext.4e906102>医疗回报：[0] 死亡[1][2]。最后的状况：[3]</cwptext.4e906102>
+  <cwptext.5323affe>倒地</cwptext.5323affe>
   <cwptext.9ca2bb5c>；任务“[0]”要救的人</cwptext.9ca2bb5c>
   <cwptext.f03ed890>医疗回报：[0][1] 死亡[2]。最后的状况：[3]；最后一分钟：[4][5]</cwptext.f03ed890>
   <!-- Medical/Briefing/MedBrief.Exam.cs -->
@@ -1899,6 +1896,7 @@
   <cwptext.3c248358>不是医疗工作</cwptext.3c248358>
   <cwptext.d2ba9a06>医官留着治人</cwptext.d2ba9a06>
   <!-- Medical/FirstAid/Patients.Kinds.cs -->
+  <cwptext.abb86177>船员</cwptext.abb86177>
   <cwptext.b5056c59>不是病人</cwptext.b5056c59>
   <!-- Medical/FirstAid/Patients.Offers.cs -->
   <cwptext.63506d46>处理好了</cwptext.63506d46>

@@ -1,5 +1,5 @@
-// 2.22.0 P4 (A2, decision D2; <ShipFixes ascend ascendat ascendflood>). Called by P1's 航行 adapter's Respond stage once a
-// second (DomainHost); HelmWatch.Update ends an ascend the stage stopped calling (AscendWatchdog). The helm itself is written in
+// 2.22.0 P4 (A2, decision D2; <ShipFixes ascend ascendat ascendflood>). Called by the ship picture once a second
+// (App/ShipPicture); HelmWatch.Update ends an ascend it stopped calling (AscendWatchdog). The helm itself is written in
 // HelmWatch.AscendHelm.cs. Vanilla evidence (Steering, Pump, AIObjectiveManager, 1.15.40.0) is in the summary of AscendStage.
 using Barotrauma;
 using Barotrauma.Items.Components;
@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
         private const double AscendSettleHeavy = 60.0;
         /// <summary>After the ascend ended by settling, only a short crush clock starts it again within this long (seconds; the flooded share alone doesn't).</summary>
         private const double RestartGap = 60.0;
-        /// <summary>The Respond stage stopped calling for this long: the ascend ends (the host took the cell out, or the domain list lost it).</summary>
+        /// <summary><see cref="AscendStage"/> wasn't called for this long: the ascend ends (three errors in a row took it out for the round).</summary>
         private const double AscendStale = 3.0;
         /// <summary>A sinking episode (each radio line once) ends after this long without the sub sinking too heavy (seconds).</summary>
         private const double EpisodeGap = 60.0;
@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
         private static ref double ascendSince => ref Mine.ascendSince;
         /// <summary>Since when the sub hasn't been sinking too heavy during the ascend (NaN: it still is).</summary>
         private static ref double notSinkingSince => ref Mine.notSinkingSince;
-        /// <summary>When the Respond stage last ran.</summary>
+        /// <summary>When <see cref="AscendStage"/> last ran.</summary>
         private static ref double ascendStageAt => ref Mine.ascendStageAt;
         /// <summary>Since when the sub hasn't been sinking too heavy (NaN: it is): the episode's radio lines are said again after <see cref="EpisodeGap"/>.</summary>
         private static ref double episodeQuietSince => ref Mine.episodeQuietSince;
@@ -77,7 +77,7 @@ namespace CrewWorkPriorities
             (ascending, ascendHelm, ascendSince, lastAscendWrite.At, lastAscendWrite.May, ascendStageAt, ascendBlock, notSinkingSince);
 
         /// <summary>
-        /// The 航行 domain's Respond cell (2.22.0 A2). Vanilla, 1.15.40.0 (decompiled): Steering.Update returns before sending
+        /// The ascend's second (2.22.0 A2). Vanilla, 1.15.40.0 (decompiled): Steering.Update returns before sending
         /// any signal without power; with the autopilot on and no velocity_in signal in the last second it runs
         /// UpdateAutoPilot, which with a position to keep lerps TargetVelocity toward GetSteeringVelocity(position, 10) (full
         /// length 100 for a target more than 500 px away), then clamps its length to lerp(100, lerp(0.5, 1, helm skill of a user
@@ -90,38 +90,35 @@ namespace CrewWorkPriorities
         /// autopilot, its user and the position; the pumps and the sub are the server's and sync themselves. A client at the
         /// terminal (ServerEventRead) sets the user and overwrites the autopilot: the hand-back.
         /// </summary>
-        internal static Stage AscendStage(RespondContext c)
+        internal static void AscendStage(double now)
         {
-            double now = c.Now;
             ascendStageAt = now;
-            const string note = "只會原地待命和沒人掌舵時上浮；不閃避、不繼續開（2.23）";
             if (!Fixes.Ascend.On)
             {
                 if (ascending) { StopAscend("<ShipFixes ascend> 關掉了", hold: true, now); }
                 ascendBlock = "關閉";
-                return Stage.Off("<ShipFixes ascend> 關");
+                return;
             }
             if (!Config.Enabled)
             {
                 if (ascending) { StopAscend("CWP 關閉", hold: false, now); }
                 ascendBlock = "CWP 關閉";
-                return Stage.Partial(note, 0);
+                return;
             }
             if (!Settings.Enabled)
             {
                 // <Helm enabled="false">: CWP keeps off the nav terminal altogether, the ascend included.
                 if (ascending) { StopAscend("<Helm enabled> 關掉了", hold: false, now); }
                 ascendBlock = "<Helm enabled> 關";
-                return Stage.Off("<Helm enabled> 關：不碰駕駛台，也不上浮");
+                return;
             }
             bool sinking = SealGuard.SinkingHeavy(DamageControl.BuoyancyClock, DamageControl.CrushClock);
             UpdateEpisode(sinking, now);
-            AscendStep(c, sinking, now);
-            return Stage.Partial(note, ascending ? 1 : 0);
+            AscendStep(sinking, now);
         }
 
         /// <summary>One second of the ascend: who has the helm, whether it is called for, and the write.</summary>
-        private static void AscendStep(RespondContext c, bool sinking, double now)
+        private static void AscendStep(bool sinking, double now)
         {
             var sub = Submarine.MainSub;
             if (sub == null || Level.Loaded == null || WorldState.Docked)
@@ -170,7 +167,7 @@ namespace CrewWorkPriorities
                 if (ascending) { StopAscend(helm == null ? "駕駛台壞了" : "駕駛台沒電", hold: false, now); }
                 string why = helm == null ? (broken ? "駕駛台壞了" : "船上沒有駕駛台") : "駕駛台沒電";
                 ascendBlock = why;
-                if (called) { CannotAscend(c, why, crush, now); }
+                if (called) { CannotAscend(why, crush, now); }
                 return;
             }
             if (ascending && Changed(helm))
@@ -250,11 +247,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The helm can't take the sub up (no power, broken, none): declared to the ledger and said once per episode (I1).</summary>
-        private static void CannotAscend(RespondContext c, string why, float crush, double now)
+        private static void CannotAscend(string why, float crush, double now)
         {
             var clock = ShipLedger.TrySoonest(StockKind.DepthMargin, knownOnly: true, out var known) ? known
                 : new Countdown(new StockId(StockKind.DepthMargin), crush, WorkClass.Ship, Basis.Estimated, $"全船 {DamageControl.Seconds(crush)}後到壓壞深度", hard: true);
-            c.CannotCover(clock, $"{why}，沒辦法上浮");
+            ShipLedger.CannotCover(clock.From("航行"), $"{why}，沒辦法上浮");
             // The journal line carries the declared reason (I1 looks for it there), so a new reason in the same episode is
             // journaled again; the radio line stays once per episode.
             if (cannotJournaled == why) { return; }

@@ -1,11 +1,7 @@
-using Barotrauma;
-using System;
-using System.Collections.Generic;
-
 namespace CrewWorkPriorities
 {
-    /// <summary>What <see cref="DomainHost"/> keeps for one crew (written by inspect.ps1 crews convert; the fields are described where they were declared).</summary>
-    internal static partial class DomainHost
+    /// <summary>What <see cref="ShipPicture"/> keeps for one crew (written by inspect.ps1 crews convert; the fields are described where they were declared).</summary>
+    internal static partial class ShipPicture
     {
         /// <summary>The state of the crew the mod acts for now (<see cref="Crews"/>).</summary>
         private static CrewState Mine => System.Runtime.CompilerServices.Unsafe.As<CrewState>(Crews.Now[CrewState.Slot]);
@@ -14,8 +10,7 @@ namespace CrewWorkPriorities
         private sealed class CrewState : ModuleState
         {
             public const int Slot = 45;
-            public Stage[,] last = new Stage[domains.Count, Stages];
-            public int[,] strikes = new int[domains.Count, Stages];
+            public readonly int[] strikes = new int[calls.Length];
             public double lastTick = double.NegativeInfinity;
         }
     }

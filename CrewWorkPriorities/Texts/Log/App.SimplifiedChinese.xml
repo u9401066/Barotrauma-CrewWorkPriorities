@@ -44,32 +44,6 @@
   <cwplog.6dccb14d>预先编译：[0] 个方法，[1] 秒[2]</cwplog.6dccb14d>
   <cwplog.6f96f58b>预先编译</cwplog.6f96f58b>
   <cwplog.723583bf>物品目录：扫描 [0] 个物品（含模组），依功能分类；cwp_catalog 可输出检查</cwplog.723583bf>
-  <!-- App/Domains/CombatDomain.cs -->
-  <cwplog.ab8e4237>战斗</cwplog.ab8e4237>
-  <!-- App/Domains/CommsDomain.cs -->
-  <cwplog.548bf16b>通讯与回报</cwplog.548bf16b>
-  <!-- App/Domains/CrewDomain.cs -->
-  <cwplog.80557969>船员管理</cwplog.80557969>
-  <!-- App/Domains/DamageDomain.cs -->
-  <cwplog.a454e45c>损管</cwplog.a454e45c>
-  <!-- App/Domains/EconomyDomain.cs -->
-  <cwplog.313617bb>经济</cwplog.313617bb>
-  <!-- App/Domains/HomeDomain.cs -->
-  <cwplog.af34dc74>母港</cwplog.af34dc74>
-  <!-- App/Domains/LifeSupportDomain.cs -->
-  <cwplog.37ee0c2f>维生</cwplog.37ee0c2f>
-  <!-- App/Domains/LogisticsDomain.cs -->
-  <cwplog.ed7b628e>后勤</cwplog.ed7b628e>
-  <!-- App/Domains/MedicalDomain.cs -->
-  <cwplog.ce9ef5bd>医疗</cwplog.ce9ef5bd>
-  <!-- App/Domains/MissionDomain.cs -->
-  <cwplog.2a423c0b>任务与事件</cwplog.2a423c0b>
-  <!-- App/Domains/NavigationDomain.cs -->
-  <cwplog.a4810d61>航行</cwplog.a4810d61>
-  <!-- App/Domains/PowerDomain.cs -->
-  <cwplog.f34eabad>电力</cwplog.f34eabad>
-  <!-- App/Domains/UpkeepDomain.cs -->
-  <cwplog.08353acc>保养</cwplog.08353acc>
   <!-- App/Heartbeat.cs -->
   <cwplog.b985eff0>主回圈</cwplog.b985eff0>
   <!-- App/Incidents/Incidents.Crew.cs -->
@@ -125,6 +99,7 @@
   <cwplog.f86217b3>[0]（暂停）</cwplog.f86217b3>
   <!-- App/Outcomes/Outcomes.DamageWork.cs -->
   <cwplog.7b3878be>门</cwplog.7b3878be>
+  <cwplog.f34eabad>电力</cwplog.f34eabad>
   <!-- App/Outcomes/Outcomes.Gear.cs -->
   <cwplog.05cc3339>玩家刚碰过</cwplog.05cc3339>
   <cwplog.2b96fd4e>战备</cwplog.2b96fd4e>
@@ -293,6 +268,16 @@
   <!-- App/Settings/SettingsWindow.cs -->
   <cwplog.30fb8b4b>切换分页</cwplog.30fb8b4b>
   <cwplog.5317f14a>搜寻</cwplog.5317f14a>
+  <!-- App/ShipPicture.cs -->
+  <cwplog.14ae57b8>上浮</cwplog.14ae57b8>
+  <cwplog.1bec0385>全船领域“[0]”连续 [1] 次出错（[2]：[3]），本回合停用</cwplog.1bec0385>
+  <cwplog.2fe9b177>全船领域</cwplog.2fe9b177>
+  <cwplog.364d94a0>全船领域“[0]”</cwplog.364d94a0>
+  <cwplog.6b00ffb6>库存需求</cwplog.6b00ffb6>
+  <cwplog.78a09205>空气需求</cwplog.78a09205>
+  <cwplog.8be88d83>浮力和深度</cwplog.8be88d83>
+  <cwplog.c8212e41>空气通报</cwplog.c8212e41>
+  <cwplog.ce188e0a>空气</cwplog.ce188e0a>
   <!-- App/ShipSignalSource.cs -->
   <cwplog.7b7df7f2>敌人登舰</cwplog.7b7df7f2>
   <!-- App/Wiring.cs -->

@@ -1,6 +1,6 @@
 // contract 2.22.0 (base commit). Owner after fan-out: P2 ledger (the bodies, the trip ledger later). The read API below is
-// frozen for the other packages: P3's monitors (I1) and P4's air alert read it; P1's DomainHost is its only writer.
-// 2.22.7 C0 (SPEC-2.22.7 §3.1, §4.2): the stock targets (StockWant): written with the stocks in the Detect stage (the stock
+// frozen for the other packages: P3's monitors (I1) and P4's air alert read it; only the ship picture's calls (App/ShipPicture) write it.
+// 2.22.7 C0 (SPEC-2.22.7 §3.1, §4.2): the stock targets (StockWant): written with the stocks (the stock
 // ledger, K1, every second from its last count), sealed with them, read by Recovery, Readiness, Harbor and Board/Risk through
 // TryWant, so lower layers read targets without naming Logistics. Empty until K1 writes them (every reader keeps its old source).
 using System;
@@ -10,9 +10,9 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// 全船帳本 (2.22 design §3.0, §3.1): the one place the ship's stocks, countdowns and needs are kept, written once a
-    /// second by the domains' stages through <see cref="DomainHost"/> and read by everyone else. A picture is built, then
+    /// second by the calls of the ship picture (App/ShipPicture) and read by everyone else. A picture is built, then
     /// sealed (the stocks and countdowns of this second), then the needs and the "nobody can" declarations are published;
-    /// readers between two seconds always see one whole second. It only keeps what the domains wrote: no game state is read
+    /// readers between two seconds always see one whole second. It only keeps what they wrote: no game state is read
     /// here, so it can never become a second truth beside the clocks it copies (checked by P2's "帳本 = 舊時鐘").
     /// </summary>
     internal static partial class ShipLedger
@@ -46,9 +46,6 @@ namespace CrewWorkPriorities
 
         /// <summary>Every stock of the last second.</summary>
         public static IReadOnlyList<StockLevel> Stocks => stocks;
-
-        /// <summary>Every countdown of the last second, Truth ones included (forecasts and monitors only).</summary>
-        public static IReadOnlyList<Countdown> Countdowns => clocks;
 
         /// <summary>The countdowns of the last second the crew may act on and a player may hear of (Known or Estimated: I3).</summary>
         public static IReadOnlyList<Countdown> Known => known;
@@ -97,7 +94,7 @@ namespace CrewWorkPriorities
             return found;
         }
 
-        /// <summary>Starts this second's picture (the host, before the Detect stages).</summary>
+        /// <summary>Starts this second's picture (the ship picture, before the first writer).</summary>
         internal static void Begin(double now)
         {
             buildingStocks.Clear();
@@ -111,13 +108,13 @@ namespace CrewWorkPriorities
         /// <summary>Game seconds of the picture being built.</summary>
         private static ref double building => ref Mine.building;
 
-        /// <summary>Writes a stock reading into this second's picture (a Detect stage, through its context).</summary>
+        /// <summary>Writes a stock reading into this second's picture.</summary>
         internal static void Stock(in StockLevel level) => buildingStocks.Add(level);
 
-        /// <summary>Writes a countdown into this second's picture (a Detect stage, through its context).</summary>
+        /// <summary>Writes a countdown into this second's picture.</summary>
         internal static void Clock(in Countdown countdown) => buildingClocks.Add(countdown);
 
-        /// <summary>2.22.7 (C0, §3.1): writes a stock target into this second's picture (the Detect stage, through its context); the same id twice keeps the last.</summary>
+        /// <summary>2.22.7 (C0, §3.1): writes a stock target into this second's picture; the same id twice keeps the last.</summary>
         internal static void Want(in StockWant want)
         {
             for (int i = 0; i < buildingWants.Count; i++)
@@ -127,7 +124,7 @@ namespace CrewWorkPriorities
             buildingWants.Add(want);
         }
 
-        /// <summary>Seals the stocks and countdowns: from now on readers see this second's (the host, after the Detect stages).</summary>
+        /// <summary>Seals the stocks and countdowns: from now on readers see this second's (the ship picture, after the last writer).</summary>
         internal static void Seal()
         {
             stocks = new List<StockLevel>(buildingStocks);
@@ -143,7 +140,7 @@ namespace CrewWorkPriorities
             At = building;
         }
 
-        /// <summary>Raises a need for this second (Prepare, Respond or Recover, through the context); the same key twice keeps the last.</summary>
+        /// <summary>Raises a need for this second; the same key twice keeps the last.</summary>
         internal static void Need(in Need need)
         {
             for (int i = 0; i < buildingNeeds.Count; i++)
@@ -153,10 +150,10 @@ namespace CrewWorkPriorities
             buildingNeeds.Add(need);
         }
 
-        /// <summary>Declares a countdown nobody can carry this second, with the reason (Respond, through the context).</summary>
+        /// <summary>Declares a countdown nobody can carry this second, with the reason.</summary>
         internal static void CannotCover(in Countdown countdown, string why) => buildingUncovered.Add(new Uncovered(countdown, why));
 
-        /// <summary>Publishes this second's needs and declarations (the host, before the Report stages).</summary>
+        /// <summary>Publishes this second's needs and declarations (the ship picture, before the report).</summary>
         internal static void Publish()
         {
             needs = new List<Need>(buildingNeeds);

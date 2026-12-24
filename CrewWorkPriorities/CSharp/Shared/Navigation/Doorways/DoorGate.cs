@@ -4,7 +4,7 @@
 // door's winning intent, when a player moved the door within DoorRules.TouchSeconds, or against a player's last move within
 // DoorRules.PlayerHold unless the winner is Life; a Battle write (BattleDoors' remote close or open) passes only while its own
 // intent is the winner. Reflex (someone caught in a hatch), Traversal (a bot passing) and Legacy writes always pass. Every
-// passing write is recorded per door for the I7 monitor (Board/Domains/DeviceWrites) and tells DoorTouch it is CWP's own.
+// passing write is recorded per door for the I7 monitor (Board/Ship/DeviceWrites) and tells DoorTouch it is CWP's own.
 // The press itself (the 2.20.7 PressGap: not right after someone else pressed the same door) moved here from Doorways.Press.
 // Ref R101: FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb), Barotrauma/BarotraumaShared/SharedSource/Items/Components/Door.cs
 // TrySetState :886 (the direct write the gate wraps) - API use.

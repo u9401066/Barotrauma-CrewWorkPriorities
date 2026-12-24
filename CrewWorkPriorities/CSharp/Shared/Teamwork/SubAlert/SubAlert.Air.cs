@@ -1,4 +1,4 @@
-// 2.22.0 P4 (A4, <ShipFixes airalert>, decision D7): the 維生 domain's Report cell (P1's adapter returns it) and the sub
+// 2.22.0 P4 (A4, <ShipFixes airalert>, decision D7): the ship picture's report (App/ShipPicture) and the sub
 // alert's air and lethal-pressure items.
 using Barotrauma;
 using System.Collections.Generic;
@@ -68,20 +68,15 @@ namespace CrewWorkPriorities
         /// <summary>The air and pressure items said this round (for the self check).</summary>
         internal static IReadOnlyList<AirItem> AirItems => airItems;
 
-        /// <summary>The 維生 domain's Report cell: the console line and (D7) the radio line per room per episode.</summary>
-        internal static Stage AirReport(ReportContext c)
+        /// <summary>From the ship picture, last in the second: the console line and (D7) the radio line per room per episode.</summary>
+        internal static void AirReport(double now)
         {
-            const string Note = "空氣和致命水壓上船況通報和 F3；有人在的房間才上無線電";
-            if (!Fixes.AirAlert.On) { return Stage.Off("<ShipFixes airalert> 關"); }
-            if (!Config.IsAuthority || !Config.Enabled) { return Stage.Partial(Note, 0); }
-            double now = c.Now;
-            int shown = 0;
-            foreach (var d in c.Known)
+            if (!Fixes.AirAlert.On || !Config.IsAuthority || !Config.Enabled) { return; }
+            foreach (var d in ShipLedger.Known)
             {
                 if (!News(d, out var hull)) { continue; }
                 // 2.23.1: a forecast is said once it has held (SubAlert.AirForecast.cs).
                 if (d.Stock.Kind == StockKind.Air && !AirHolds(d.Site, d.Seconds, now)) { continue; }
-                shown++;
                 var key = (d.Stock.Kind, d.Site);
                 airSeen[key] = now;
                 string words = Words(d, hull);
@@ -106,7 +101,6 @@ namespace CrewWorkPriorities
                 airRadioed.Remove(key);
                 airRetry.Remove(key);
             }
-            return Stage.Ran(shown);
         }
 
         /// <summary>The away alert's air and pressure parts (the soonest first, at most two of each); raises the level.</summary>

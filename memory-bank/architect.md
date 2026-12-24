@@ -14,7 +14,7 @@ A folder uses its own layer and the ones below it, never above. The few calls up
 | --- | --- | --- |
 | 6 App / Dev | `App`, `Dev` | Plugin, `ModuleList` (order matters), wiring, reports; test harness and `cwp_board check` |
 | 5 Features | `Work`, `Teamwork`, `Combat`, `Medical`, `DamageControl`, `Logistics`, `Escort`, `Hauling`, `Exploration`, `Navigation`, `Duties`, `Integrations` | What the bots do; publish work and ask for leases. `Integrations`: one adapter per other mod |
-| 4 Board | `Board` | Feed, roster, leases, executor, hull chart, minds, journal, `cwp_board`; ship domains (`Board/Domains`) and tracked machines (`Board/Machines`) |
+| 4 Board | `Board` | Feed, roster, leases, executor, hull chart, minds, journal, `cwp_board`; the ship's mode (`Board/Ship`) and tracked machines (`Board/Machines`) |
 | 3 Crew | `Crew` | Situation (`WorldState`, `ShipFacts`), `Awareness`, `Speech`, `Lines`, the ship ledger (`Crew/Ledger`) |
 | 2 Foundation | `Foundation` | Module engine, settings and profiles, item catalog, `Compat`, `OurTeam`, `Fixes`, `Audit`, `Perf` |
 | 1 Domain | `Domain` | Pure rules on plain values: work keys, admission, `ClearingHouse` (Hungarian), sequencer, hull distances, minds, fuel clock, ship model, state machines |
@@ -60,8 +60,8 @@ flowchart LR
   item snapshot, situation, damage control, domains and incidents, ship mode, board compute (roster, hull chart, feed,
   leases, minds, clearing, sequencer, invariants), outcomes. Decide, then apply: `WorkBoard.Compute` only queues;
   `WorkBoard.Apply` changes a bot's objectives at the start of its next sort.
-- **Ship model (2.22.0+):** 14 domains x 5 stages (prepare, detect, respond, recover, report), ledger of countdowns and
-  stocks, invariant monitors I1-I8, `ShipMode` (L0), `BotStates` (L3), incidents (`IncidentBook`: enemy sub, breach,
+- **Ship model (2.22.0+):** ledger of countdowns and stocks, filled and answered by the eleven calls of `ShipPicture` (2.27.0),
+  invariant monitors I1-I8, `ShipMode` (L0), incidents (`IncidentBook`: enemy sub, breach,
   fire, casualty), recovery checklists.
 - **Client:** the settings window (2.22.3) lives only in the client build; since 2.25.2 also as a page of the game's Settings > Mod
   Settings (`App/Settings/ModSettingsTab`). In the main menu CWP's code doesn't run: LuaCs shows what `ModConfig.xml` declares

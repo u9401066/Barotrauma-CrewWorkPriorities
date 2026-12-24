@@ -2,7 +2,7 @@
 // count is StockLedger.Count.cs, the extra rows (battery, medicine, blood, storage, turrets) StockLedger.Extra.cs, the remedy
 // choice and the needs StockLedger.Needs.cs, the ledger's own moves and crafts at sea StockLedger.Jobs.cs and
 // StockLedger.Crafts.cs, the lines, the round line and the self-check accessors StockLedger.Explain.cs, the use per trip
-// (D8) StockLedger.Usage.cs. App/Domains/LogisticsDomain calls Count (Detect) and Respond, App/BoardKinds.Logistics.cs wires
+// (D8) StockLedger.Usage.cs. App/ShipPicture calls Count and Respond, App/BoardKinds.Logistics.cs wires
 // Publish as a board-job source, K2's Empties reads Needs, K4's AmmoStock writes Turret rows, K3's salvage reads GapLives.
 using Barotrauma;
 using System;

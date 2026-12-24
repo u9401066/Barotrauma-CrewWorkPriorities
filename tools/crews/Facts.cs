@@ -148,7 +148,7 @@ namespace CwpCrews
                     if (method.IsStatic && method.Parameters.Length == 0 && method.ReturnsVoid && (method.Name.StartsWith("Reset") || method.Name.StartsWith("NewRound") || method.Name == "RoundStarted")) { Resets.Add(method); }
                     if (method.Parameters.Any(p => p.Type.Name is "SectionReader")) { Loads.Add(method); }
                     // The settings' edit path writes them too.
-                    if (method.MethodKind == MethodKind.StaticConstructor || type.Name is "Wiring" or "BoardKinds" or "RosterClaims" or "DomainList" or "ModuleList" or "CrewWorkPrioritiesPlugin") { Wires.Add(method); }
+                    if (method.MethodKind == MethodKind.StaticConstructor || type.Name is "Wiring" or "BoardKinds" or "RosterClaims" or "ModuleList" or "CrewWorkPrioritiesPlugin") { Wires.Add(method); }
                     else if (method.Name is "Connect" or "Use" or "Bind" or "BindSettings" or "Initialize" || method.Name.StartsWith("Register")) { named.Add(method); }
                 }
             }

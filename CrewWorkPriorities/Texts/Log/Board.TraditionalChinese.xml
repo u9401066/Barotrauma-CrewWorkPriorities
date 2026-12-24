@@ -9,21 +9,9 @@
   <cwplog.60db3306>海圖</cwplog.60db3306>
   <!-- Board/Chart/PathCache.cs -->
   <cwplog.db4c11e8>路徑快取</cwplog.db4c11e8>
-  <!-- Board/Domains/DomainHost.Console.cs -->
-  <cwplog.a5cfc292>[0]故障：「[1]」的[2]：[3]</cwplog.a5cfc292>
-  <!-- Board/Domains/DomainHost.cs -->
-  <cwplog.2fe9b177>全船領域</cwplog.2fe9b177>
-  <cwplog.5bdb798a>沒有回答</cwplog.5bdb798a>
-  <cwplog.edaa2de7>全船領域「[0]」[1]</cwplog.edaa2de7>
-  <cwplog.ff4f2257>全船領域「[0]」的[1]連續 [2] 次出錯（[3]），本回合停用這一格</cwplog.ff4f2257>
-  <!-- Board/Domains/Stage.cs -->
-  <cwplog.1260984c>準備</cwplog.1260984c>
-  <cwplog.313b523c>回報</cwplog.313b523c>
-  <cwplog.49dff37e>應對</cwplog.49dff37e>
-  <cwplog.562b6e32>察覺</cwplog.562b6e32>
-  <cwplog.7dbbee5f>善後</cwplog.7dbbee5f>
   <!-- Board/Execution/Actuator.Watch.cs -->
   <cwplog.810f5df7>人不在了</cwplog.810f5df7>
+  <cwplog.a454e45c>損管</cwplog.a454e45c>
   <cwplog.ec9156e8>[0]：[1] 的監看出錯（[2]）</cwplog.ec9156e8>
   <cwplog.f8d50a46>完成</cwplog.f8d50a46>
   <!-- Board/Execution/Actuator.cs -->
@@ -70,6 +58,7 @@
   <cwplog.32d0112d>[0] 事故沒穩定或船不安靜就開始收尾</cwplog.32d0112d>
   <cwplog.74d06cee>[0] 完成時還有門檻項目沒做完</cwplog.74d06cee>
   <!-- Board/Jobs/BoardJobs.Chores.cs -->
+  <cwplog.08353acc>保養</cwplog.08353acc>
   <cwplog.09cfbae8>物歸原主</cwplog.09cfbae8>
   <cwplog.190911ba>掃地</cwplog.190911ba>
   <cwplog.1f35b921>配槍</cwplog.1f35b921>
@@ -123,12 +112,6 @@
   <cwplog.6fd329cf>心智：[0] 全船能做的 bot 都拒絕了 [1] 秒（應該早就有人被指派）</cwplog.6fd329cf>
   <!-- Board/Risk/HazardMap.Facts.cs -->
   <cwplog.114d24d4>危險地圖：燒傷抗性</cwplog.114d24d4>
-  <!-- Board/Roster/BotStates.Tick.cs -->
-  <cwplog.43cd7585>狀態機比舊判斷鬆：[0] 狀態機=[1]、舊=擋下（[2]）</cwplog.43cd7585>
-  <!-- Board/Roster/BotStates.cs -->
-  <cwplog.24119bbf>船員 [0] → 有空，但玩家命令還在</cwplog.24119bbf>
-  <cwplog.36413aed>正在逃生</cwplog.36413aed>
-  <cwplog.9a7fd4a7>船員 [0] → 工作中，但沒有租約</cwplog.9a7fd4a7>
   <!-- Board/Roster/IdleWatch.cs -->
   <cwplog.1be0eb87>閒置統計</cwplog.1be0eb87>
   <!-- Board/Runtime/WorkBoard.Compute.cs -->

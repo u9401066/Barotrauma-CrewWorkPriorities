@@ -1,5 +1,5 @@
-// 2.22.0 P2 (M1, design §3.11): the suit run's lethal-pressure forecast into the ship's ledger. Called by the 維生 domain's
-// Detect stage; returns how many countdowns it wrote.
+// 2.22.0 P2 (M1, design §3.11): the suit run's lethal-pressure forecast into the ship's ledger. Called by the ship
+// picture (App/ShipPicture).
 using Barotrauma;
 using System;
 
@@ -24,23 +24,20 @@ namespace CrewWorkPriorities
         /// <summary>The rooms were sampled recently enough at <paramref name="now"/> for their forecast to stand.</summary>
         private static bool Fresh(double now) => now >= sampledAt && now - sampledAt <= LedgerFresh;
 
-        /// <summary>One Pressure countdown per room with a running forecast (Estimated: from known water and breaches); returns how many it wrote.</summary>
-        internal static int LedgerPressure(DetectContext c)
+        /// <summary>One Pressure countdown per room with a running forecast (Estimated: from known water and breaches).</summary>
+        internal static void LedgerPressure(double now)
         {
-            pressureRan = c.Now;
-            if (!Fresh(c.Now)) { return 0; }
-            int n = 0;
+            pressureRan = now;
+            if (!Fresh(now)) { return; }
             foreach (var h in roomStates.Keys)
             {
                 if (h.Removed) { continue; }
                 float seconds = Lethal(h);
                 if (float.IsInfinity(seconds) || float.IsNaN(seconds)) { continue; }
                 string name = Storage.HullName(h);
-                c.Clock(new Countdown(new StockId(StockKind.Pressure, h.ID), seconds, WorkClass.Life, Basis.Estimated,
-                    seconds <= 0f ? $"{name} 已經是致命水壓" : $"{name} 將有致命水壓（{seconds:0} 秒）", site: h.ID));
-                n++;
+                ShipLedger.Clock(new Countdown(new StockId(StockKind.Pressure, h.ID), seconds, WorkClass.Life, Basis.Estimated,
+                    seconds <= 0f ? $"{name} 已經是致命水壓" : $"{name} 將有致命水壓（{seconds:0} 秒）", site: h.ID, source: "維生"));
             }
-            return n;
         }
 
         /// <summary>

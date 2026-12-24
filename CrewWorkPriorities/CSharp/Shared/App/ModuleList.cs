@@ -38,8 +38,8 @@ namespace CrewWorkPriorities
             // 2.22.2: the board's path cache (vanilla's own PathFinder, a few searches per frame within 1 ms).
             PathCache.Register(),
             Minds.Register(),
-            // 2.22.0: the ship's domains' host (the ledger, the item scan, the tracked machines): what of it starts over with a round.
-            DomainHost.Register(),
+            // 2.22.0: the ship picture (the ledger, the item scan, the tracked machines): what of it starts over with a round.
+            ShipPicture.Register(),
             // 2.22.2: the actuator (it ticks in WorldState.Refreshed, App/Wiring.cs): the last round's trips, kept to compare with.
             Actuator.Register(),
             // 2.25.0 (W3): how much of the crew's time is idle, and why (read only).

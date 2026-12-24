@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
             public const string CloseCoord = "近身協同";
             /// <summary>2.21.3: the combat loadout and its restore (CombatGear) and the armour ratings for a fight (Outfit).</summary>
             public const string CombatGear = "戰備換裝";
-            /// <summary>2.22.0: the ship's domains (DomainHost), when a ledger countdown names no domain of its own.</summary>
+            /// <summary>2.22.0: the ship picture (ShipPicture), when a ledger countdown names no writer of its own.</summary>
             public const string Domains = "全船領域";
             /// <summary>2.22.1: the home port's loop, its backlog, the sub watch and the rest (HomeLoop, HomeJobs, SubWatch).</summary>
             public const string HomePort = "母港";

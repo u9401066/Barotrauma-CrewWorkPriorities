@@ -37,7 +37,6 @@ namespace CrewWorkPriorities
             yield return Entry(IncidentMachine.Breach());
             yield return Entry(IncidentMachine.Fire());
             yield return Entry(ShipModeMachine.Spec());
-            yield return Entry(BotMachine.Spec());
             yield return Entry(LeaseMirror.Spec());
             // 2.22.5 (C0, SPEC-2.22.5 §4.4): recovery (K2) and the clue machine (K4). The escort and warden mirrors of then went in
             // 2.27.0: a table that allows every move can't report one (Constitution 15).
@@ -48,7 +47,7 @@ namespace CrewWorkPriorities
             yield return Entry(RescueRunMachine.Spec(CoverWait));
             // 2.22.10 (C0, SPEC-2.22.10 §3.3, §4.1): the departure machine (K3's driver), with the default recall wait.
             yield return Entry(DepartureMachine.Spec(Hysteresis.DepartureRecallWait));
-            // 2.23.0 (K2): the station under attack.
+            // 2.23.0 (K2): the station under attack. 2.27.0: the crew member's is no machine any more (Roster.Held.cs).
             yield return Entry(StationDefenceMachine.Spec());
         }
 

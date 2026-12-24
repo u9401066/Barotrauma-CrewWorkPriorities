@@ -211,6 +211,8 @@
   <!-- Combat/Turrets/Gunnery.Draft.cs -->
   <cwplog.04f3a7c2>到不了炮塔</cwplog.04f3a7c2>
   <cwplog.ce9fe8e7>炮塔值班</cwplog.ce9fe8e7>
+  <!-- Combat/Turrets/Gunnery.Fight.cs -->
+  <cwplog.ab8e4237>战斗</cwplog.ab8e4237>
   <!-- Combat/Turrets/Gunnery.FireReport.cs -->
   <cwplog.0229bd27>，并提醒还有人在船外</cwplog.0229bd27>
   <cwplog.0451f11a>敌船炮塔 [0]→[1]</cwplog.0451f11a>

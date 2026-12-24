@@ -28,7 +28,7 @@ flowchart TB
     subgraph C["CWP：CrewWorkPriorities/CSharp/Shared"]
         L6["6 組裝 App、Dev<br/>ModuleList、Wiring、Heartbeat、<br/>BoardKinds、RosterClaims、cwp_board check"]
         L5["5 功能<br/>Work、Combat、Medical、DamageControl、<br/>Escort、Logistics……Integrations"]
-        L4["4 工作板 Board<br/>WorkFeed、Roster、Leases、Executor、<br/>WorkBoard、Domains、Machines"]
+        L4["4 工作板 Board<br/>WorkFeed、Roster、Leases、Executor、<br/>WorkBoard、ShipMode、Machines"]
         L3["3 船員共用 Crew<br/>WorldState、ShipFacts、Awareness、<br/>Speech、Ledger"]
         L2["2 基礎 Foundation<br/>Modules、Config、ItemCatalog、<br/>Compatibility、FrameDriver、Phases"]
         L1["1 純規則 Domain<br/>ClearingHouse、Machines、船的模型<br/>（不用遊戲型別、不讀時鐘）"]
@@ -51,7 +51,7 @@ flowchart TB
 | --- | --- | --- |
 | 6. 組裝 | `App`、`Dev` | `App` 把所有東西組合起來：外掛進入點、功能清單與順序、下層呼叫上層的接線（包括工作板接到各功能的 `BoardKinds`、`RosterClaims`）、報告與事件紀錄。`Dev` 是測試通道和回合中的檢查（`cwp_board check`）。 |
 | 5. 功能 | `Work`、`Teamwork`、`Combat`、`Medical`、`DamageControl`、`Logistics`、`Escort`、`Hauling`、`Exploration`、`Navigation`、`Duties`、`Integrations` | bot 會做的事。功能之間可以互相使用。它們把工作公告到工作板，向工作板要租約。`Integrations`（2.22.2）每個其他模組一個資料夾：`integration.xml`（怎麼偵測）、它的醫療資料包，有程式轉接的話也在這裡（Neurotrauma）。 |
-| 4. 工作板（2.21.0） | `Board` | 工作板：待辦（`WorkFeed`）、名冊（`Roster`、`PlayerWatch`：誰有空、看得到哪些玩家在做事）、租約（`Leases`）、把租約套到優先度上的執行器（`Executor`）、船艙圖（`HullChart`）、每秒的計算（`WorkBoard`）、心智（`Minds`、`TraitSource`）、紀錄和 `cwp_board`（`Journal`、`BoardConsole`）；2.22.0 起還有全船領域（`Board/Domains`：`ShipDomain`、`Stage`、`DomainHost`、`cwp_matrix`）和追蹤中的狀態機（`Board/Machines`）。這一層從不直接叫功能的名字。 |
+| 4. 工作板（2.21.0） | `Board` | 工作板：待辦（`WorkFeed`）、名冊（`Roster`、`PlayerWatch`：誰有空、看得到哪些玩家在做事）、租約（`Leases`）、把租約套到優先度上的執行器（`Executor`）、船艙圖（`HullChart`）、每秒的計算（`WorkBoard`）、心智（`Minds`、`TraitSource`）、紀錄和 `cwp_board`（`Journal`、`BoardConsole`）；還有全船狀態（`Board/Ship`）和追蹤中的狀態機（`Board/Machines`）。這一層從不直接叫功能的名字。 |
 | 3. 船員共用 | `Crew` | 各功能共用的資訊：狀況（`WorldState`、`ShipFacts`）、誰知道什麼（`Awareness`）、船員怎麼說話（`Speech`，以及 2.21 多語台詞用的 `Lines`）；2.22.0 起還有全船帳本（`Crew/Ledger`：`ShipLedger`、`ItemScan`、`PlayerTouch`、`Actuate`）。 |
 | 2. 基礎 | `Foundation` | 所有程式的基礎：模組引擎、設定與 profile、物品用途、相容性和效能量測。這一層不知道有哪些功能。 |
 | 1. 純規則（2.21.0） | `Domain` | 不碰遊戲、只處理一般數值的規則：工作的鍵和公告、租約的准入、指派（`ClearingHouse`、匈牙利演算法）、人少時的排序、工作板的不變量、船艙圖的距離、心智的規則和特質表、反應爐的燃料時鐘；2.22.0 起還有船的模型（`Domain/Ship`：倒數、存量、需求、違規）和狀態機（`Domain/Machines`）。**會檢查是不是純的：** 不用遊戲型別、不讀時鐘也不用亂數（時間當參數傳入）、沒有可變的靜態狀態（`inspect structure`、lint R13）。 |
@@ -100,8 +100,8 @@ flowchart TD
     T["LuaCs think，伺服器每一格一次"] --> Q{"RuntimeFixes slicer 開著，<br/>畫格驅動也啟動了？"}
     Q -->|"否"| LZ["2.22.3 的懶惰鏈：第一個需要的人觸發<br/>WorldState.Refresh，Refreshed 照同樣順序跑<br/>（RESULT 行的 lazy=）"]
     Q -->|"是"| P0["相位 0–3：ItemScan.Swap、WorldState.Situation、<br/>DamageControl + SealGuard、FireFighting + Dispatch"]
-    P0 --> P4["相位 4 全船領域：DomainHost.Tick、<br/>IncidentBook.Tick、ShipMode.Tick"]
-    P4 --> P5["相位 5 名冊：Roster.Refresh、HullChart、<br/>WorkFeed 和 Leases 清理、Minds、BotStates"]
+    P0 --> P4["相位 4 全船帳本：ShipPicture.Tick、<br/>IncidentBook.Tick、ShipMode.Tick"]
+    P4 --> P5["相位 5 名冊：Roster.Refresh、HullChart、<br/>WorkFeed 和 Leases 清理、Minds"]
     P5 --> P6["相位 6 求解：指派、排序、<br/>BoardInvariants.Check、Actuator.Watch"]
     P6 --> P7["相位 7 Outcomes.Slice"]
     LZ --> DQ
@@ -132,14 +132,14 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
  1 情勢          WorldState.Situation：各種旗標
  2 損管評估      DamageControl.Refresh、SealGuard.Refresh
  3 火警與派工    FireFighting.Refresh、Dispatch.Refresh
- 4 全船領域      DomainHost.Tick、IncidentBook.Tick（敵船、破洞、火災）、ShipMode.Tick（L0）
- 5 工作板：名冊  WorkBoard.ComputeRoster（下面 1–5 步）、BotStates.Tick（L3，只會更嚴）
+ 4 全船領域      ShipPicture.Tick、IncidentBook.Tick（敵船、破洞、火災）、ShipMode.Tick（L0）
+ 5 工作板：名冊  WorkBoard.ComputeRoster（下面 1–5 步）
  6 工作板：求解  WorkBoard.ComputeSolve（6–9 步）、Actuator.Watch
  7 結果監看      Outcomes.Slice：名單、時鐘、傷亡、近身協同每秒看，其他監看輪流每秒一個（可延後）
  分段工作        物品掃描、空罐盤點、出航檢查、醫療回報、找散落的庫存來集中（2.26.0）、<Board livecheck="spread"> 時的自檢（2.26.0，一步一組）：一次一步，不超過畫格上限（2.22.6 起醫療回報一步一個病症：A28 結案）
 分段關掉（或驅動沒在跑）時：2.22.3 的懶惰鏈，WorldState.Refresh（每秒一次，第一個需要的人觸發）
- → Refreshed：DamageControl、SealGuard、FireFighting、Dispatch、DomainHost.Tick、IncidentBook.Tick、ShipMode.Tick，
- 再 WorkBoard.Compute（含 BotStates.Tick），最後 Outcomes.Tick。兩種方式 WorkBoard.Compute 裡面都是：
+ → Refreshed：DamageControl、SealGuard、FireFighting、Dispatch、ShipPicture.Tick、IncidentBook.Tick、ShipMode.Tick，
+ 再 WorkBoard.Compute，最後 Outcomes.Tick。兩種方式 WorkBoard.Compute 裡面都是：
  1 Roster.Refresh        名冊：CWP 管的 bot（能不能工作、位置、技能、性格）和玩家（PlayerWatch 看到他在做什麼）
  2 HullChart.Refresh     房間和通道（門、火、水、停靠有變才重建）
  3 WorkFeed.Sweep        過期的待辦
@@ -391,18 +391,17 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   戰鬥分數（`Domain/Gear/ThreatMix.cs`，從這場已知的敵人來）都用它。耐久對原版護甲只在同分時決定（原版不看耐久），會隨耐久變效果的模組物品照耐久打折
   （`Outfit.Durability.cs`）。
 
-## 全船領域和帳本（2.22.0）
+## 全船這一秒的一輪和帳本（2.22.0、2.27.0）
 
-2.22 的設計（[設計文件](design/2.22-DESIGN.zh-TW.md)）把船分成 14 個領域（維生、損管、電力、航行…），每個領域回答五格：
-準備、察覺、應對、善後、回報。2.22.0 先把這個骨架放好，原本的決定一個都沒搬。
+2.22.0 把船分成 14 個領域，每個領域回答五格（[設計文件](design/2.22-DESIGN.zh-TW.md)）。70 格裡有 61 格只回一句說明，
+所以 2.27.0 只留真的會跑的：一張清單，十一個呼叫。
 
-- **一個領域是一個有五個 abstract 階段的類別。** `Board/Domains/ShipDomain.cs`；少寫一格就編譯不過，沒做的格子要說為什麼
-  （`Stage.NotCovered`、`Partial`、`Vanilla`、`Off`，各帶一句說明）。14 個轉接領域在 `App/Domains`（`DomainList.Create`）：只讀，
-  2.22.0 有自己的掛勾時就回傳功能自己的掛勾（上浮、空氣需求、空氣通報、傷兵狀態機、帳本的寫入），其他格子寫出 2.21.3 做到哪裡。
-  掛勾的開關關掉時，那一格寫出還在跑的舊做法，不是「關」。`inspect` 的 CWP200 規則檢查每句說明都是常數（`cwp_matrix` 印的就是程式寫的）、
-  每個領域都有建立、沒有只會 `throw` 的格子。
-- **`DomainHost` 每秒跑一次**（`WorldState.Refreshed`，在損管派工之後、工作板之前）：`PlayerTouch.Refresh`、每個察覺、封存帳本、
-  準備／應對／善後、公布需求、每個回報。每一格各自 try；連續三次出錯，那一格本回合停用（`cwp_matrix` 裡是紅的）。耗時記在效能項「全船領域」。
+- **`ShipPicture`（`App/ShipPicture.cs`）每秒跑一次**（`WorldState.Refreshed`，在損管派工之後、工作板之前），順序是：
+  `PlayerTouch.Refresh`；寫帳本的（`DamageControl.LedgerAir`、`SuitRun.LedgerPressure`、`DamageControl.LedgerFlood`、`LedgerHull`、
+  `LedgerPower`、`StockLedger.Count`）；封存帳本；回應的（`Dispatch.AirRespond`、`HelmWatch.AscendStage`、`StockLedger.Respond`、
+  `Casualty.RecoverStage`）；公布需求；最後 `SubAlert.AirReport`。順序不能換：回應的讀的是這一秒的倒數，空氣需求在同一秒就啟動損管。
+- **每個呼叫各自 try。** 連續三次出錯，那一個本回合停用，印一行紅字。耗時記在效能項「全船領域」。
+- **呼叫直接寫 `ShipLedger`**，在倒數或需求的 `source` 寫上自己是誰（維生、損管、電力、航行、後勤、醫療），I1 監視器的那一行會印出來。
 - **帳本**（`Crew/Ledger/ShipLedger.cs`）是這一秒全船存量和倒數的唯一一份，每一筆都有來源（`Known` 船員看到的、`Estimated` 從船員知道的推算、`Truth` 真值）和類別；
   `Known` 是船員可以據以行動的部分。2.22.0 的寫入只是把損管和潛水衣調度本來就算的時鐘抄進來（`DamageControl.Ledger.cs`、
   `SuitRun.Ledger.cs`），沒有算新的東西。需求和「沒人能處理」的宣告會記下來，但還沒有功能把需求當成工作來接（2.22.2 以後）；
@@ -455,8 +454,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **哨站**（`Logistics/Harbor`）：照機器和用量補備品、從船上搬多的（看 `StockTargets.Gaps`，船上留整備清單和目標量較大的那個）、收納、
   收拾空轉的過濾（`FloorSweep.Harbor.cs`）、出港放回、停靠摘要。
 - **監視器**：I6 庫存有路、I9 在家不閒、I10 留船值班、I11 有求必應、I12 不拿玩家的東西（`App/Outcomes/Outcomes.HomeStock.cs`、
-  `Outcomes.HomeLoop.cs`、`Outcomes.Requests.cs`）。「母港」領域（`App/Domains/HomeDomain.cs`）只有那一格背後的套件全開時才是「有做」；
-  應對永遠是「部分」。
+  `Outcomes.HomeLoop.cs`、`Outcomes.Requests.cs`）。
 
 ## 仲裁和成本模型（2.22.2）
 
@@ -527,7 +525,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 | A18 | 2.22.3 | 負載超過電網供電 1.02 倍算過載；供電不到 1 kW 算電源停了 | code |
 | A19 | 2.22.3 複查 | 邊界門最多等 12 秒讓門口的人離開（複查 4：會被推到淹水那邊、沒保護的人，或艙口禮讓規則要等的人，不設上限） | code |
 | A20 | 2.22.4 | 全船狀態安靜 5 秒才往下降，I2 上限（警戒 900 秒、戰鬥和進水 1800 秒、棄船 300 秒）是逾時，不是保持時間；「聲納範圍內的怪」用砲術的戰鬥警報（`Gunnery.AlarmOn`） | code |
-| A21 | 2.22.4 | 船員狀態機的等候（工作中 2 秒、照玩家命令 2 秒、逃生 3 秒、休養 10 秒、在船外和在前哨站 5 秒）；搶先的事件（玩家命令、逃生反射、倒地）不等；逃生狀態只擋需要逃生權的工作，和舊的反射檢查一樣 | code |
+| A21 | 2.22.4、2.27.0 | 從開始那一刻算起，玩家命令至少 2 秒、逃生反射 3 秒、不適合工作或剛起來 10 秒內不派別的工作（`Hysteresis`、`Roster.Held.cs`）；只擋有問到那一項的工作 | code |
 | A22 | 2.22.4 | 破洞和火災事故的時限與保持時間；破洞的艙已知水位低於 5% 算恢復，火災的艙 30 秒沒火、已知氧氣至少 50% 算恢復，恢復要維持 10 秒才結案（`IncidentRules.RecoveredFor`）；在艙外有租約的焊工，離已知外破口 300 像素（約 3 公尺）內算到場 | code |
 | A23 | 2.22.4 | 戰鬥時的崗位利害：砲 0.15、舵 0.2 × 船上人數（`Weights.PostShare*`）；時鐘是領頭敵人的到達時間，沒有就 60 秒；舵取玩家剩下的空氣和 60 秒較短的 | code |
 | A24 | 2.22.4 | 抽樣的補丁（16 次量 1 次）不算進畫格計時（`Perf.FrameMark`）；`patchclock` 讓一回合完整計時（回合開始時生效） | code |
@@ -709,8 +707,8 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   監看（Watched，可以停著，但超過時限 I2 監看會印紅字「沒往下走也沒交出」）、保持（Held，被 CWP 以外的東西留住：玩家命令、倒地、
   靠港、附近有敵船；D10，沒有逾時）、平時（Ground，每個機器一個，沒有逾時）、結束（Terminal）。每一對（狀態, 事件）不是一條邊就是
   寫明原因的 `Ignore`；搶先事件（`Preempts`）不等停留時間。狀態機的數字只放在 `Hysteresis.cs`（CWP101）。
-- **目錄和檢查器**：`MachineCatalog` 列出各份規格（十三份；2.22.10 加出港，2.23.0 加哨站防守，2.27.0 拿掉陪同和顧爐的鏡像；圖由程式產生到
-  [docs/generated/MACHINES.md](generated/MACHINES.md)）；其他的是：傷兵、敵船、破洞、火災、全船狀態（L0）、船員（L3，`BotStates`）、租約鏡像（L2），
+- **目錄和檢查器**：`MachineCatalog` 列出各份規格（十二份；2.22.10 加出港，2.23.0 加哨站防守，2.27.0 拿掉船員、陪同和顧爐的鏡像；圖由程式產生到
+  [docs/generated/MACHINES.md](generated/MACHINES.md)）；其他的是：傷兵、敵船、破洞、火災、全船狀態（L0）、租約鏡像（L2），
   2.22.5 再加收尾清單和線索，2.22.6 再加傷患事故（用事故表）和出艙救援行動。check-all 的 `MACHINES specs=13 … problems=0` 就是靜態檢查器（規則 1–8：到得了、非結束狀態都有出口、逾時或時限、一個平時、每一對
   都有決定、搶先事件離得開每個有停留時間的狀態……）；`inspect.ps1 machines` 印出表格。轉換時的不變式（`Tracked.Check`）每次狀態改變都會檢查，
   違反印「[CWP 狀態] 不變式：…」。
@@ -718,9 +716,10 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   收集訊號（只算潛艇上的火、沒寫原因的破洞、敵船、死信、進水、召回）；`ShipModeRules` 安靜 5 秒才往下降（A20）。它回答無線電危機（D7）、
   戰後安靜的關卡和基地的「船上需要人手」。`IncidentBook.Calm()` 維持 2.22.3 的意思（敵船和死信）。
   它停止更新時，讀的人退回舊旗標。
-- **船員狀態機（L3，`<MachineFixes botmachine>`）**：每個 CWP 管的 bot 一份（有空、工作中、照玩家命令、反射、不能工作、在哨站、
-  在船外、倒地），在相位 5 名冊之後走一步。`Roster.WhyNot` 先問它，它只會比舊判斷更嚴（停留時間）；比舊判斷鬆是問題行
-  （`l3_looser`）。租約鏡像（L2，`leasemachine`）用它的表檢查每一次租約狀態的寫入。
+- **還留住船員的事（2.27.0，`Board/Roster/Roster.Held.cs`）**：`Roster.WhyNot` 先問現在有沒有玩家命令、適不適合工作、是不是在逃生；其中一項開始時，
+  名冊記下它留到什麼時候（A21），訊號一閃一閃時人才不會每秒被叫走又放回來。到 2.26.1 為止這是一台八個狀態的狀態機（`BotStates`，L3）；
+  用和遊戲裡差不多的訊號問 580 萬次，三個時間的答案有 99.92% 一樣。
+- **租約鏡像（L2）**用它的表檢查每一次租約狀態的寫入。
 - **破洞和火災事故（`<IncidentFixes breach fire>`）**：潛艇上每個有已知外破口的艙、母港每個著火的艙各一份（`Breach.Feed`、
   `Fire.Feed`）：發現 → 沒人管或已派 → 處理中 → 控制住 → 恢復 → 結束 → 移除。沒人派的事故帶著負責功能寫明的原因
   （`Dispatch.WhyUnstaffed`、`FireFighting.WhyUnstaffed`，`Deferred`）；沒原因超過 30 秒（火 15 秒）就是紅字 I1
@@ -758,7 +757,6 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   由 `AIObjectiveCloseDoor` 的開門模式做；只算 bot 自己按開的。完成行和一句合併的無線電結束清單。
 - **查看（`Duties/Investigation/Investigation.Board`，`<IncidentFixes survey cluehorizon>`）**：每條線索跑線索狀態機（沒看 → 已派 → 看過，
   或 `cluehorizon` 後過期），是一份由 `AIObjectiveInvestigate` 做的工作板工作；平常是休整層，開著的破洞旁的敲擊或爆炸聲是船務層（A32）。
-- **名冊位元（`Board/Roster`）**：名冊的列存下沒合併的「倒地／不適合」和「命令／反射」位元，`BotStates` 直接從列讀，不再重問舊判斷。
 - **包裝（`Board/Execution/CwpRetreat`、`CwpGoHold`）**：四個撤離目標（LeaveFire、LeaveBlast、LeaveHazard、AirPocket）繼承 `CwpRetreat`，
   三個走過去待命的（StandBy、EscortReach、TestGo）繼承 `CwpGoHold`；設計上行為不變（沒有開關），用 `inspect.ps1 compare` 和 check-all
   的 A4 搜尋（`wraps=7/7`）檢查。go-to 完成時怎麼處理由各目標自己決定：重複的 go-to 會經由 `IsDoneFollowing` 完成（Ref R62）。
@@ -879,7 +877,7 @@ flowchart LR
   工作板依每個人選最快的方法（艙內焊、船外焊、泡沫），焊槍沒燃料就以 WeldDry 結束（A-8.10）。被工作板收回的船外焊不算失敗。
 - **協作工作和認領（D-8.17、D-8.18）**：接手、遞物、清路、送電池和增援出艙在 `helpboard` 下是工作板的工作。ClaimBook 只留給暫留的開關，
   到 2.23 決定（D-10.1；P2 已刪）；認領那組算工作板路徑開著時的直接指派。
-- **單一寫入者（CWP120、I7）**：`ShipDomain.Writes` 宣告領域寫哪些裝置（門、反應爐、電池）；inspect 規則擋下寫入者檔案以外的寫入點，
+- **單一寫入者（CWP120、I7）**：規則裡的表（`tools/inspect/Analyzers/CWP120.cs`）列出誰可以寫門、反應爐和駕駛台；它擋下寫入者檔案以外的寫入點，
   繼電器的 `IsOn` 完全沒有寫入者。
 - **海上的庫存帳**：I6 讀 `StockLedger.UncoveredAtSea`；只能宣布的列經 `WorkBoard.QuietPosts` 變成安靜的工作板死信
   （鍵 `restock:<庫存>/-1`，區域 庫存）。
@@ -1001,7 +999,7 @@ CWP 不往存檔裡寫任何東西。它寫的每個檔案都在主機的 `ModCo
 
 ### 狀態機
 
-`Domain/Machines` 有十五份規格（`MachineCatalog.All`），出港是 2.22.10、哨站防守是 2.23.0 新加的。它們的圖（每個狀態的種類、逾時、停留、持有者，以及每條邊）
+`Domain/Machines` 有十四份規格（`MachineCatalog.All`），出港是 2.22.10、哨站防守是 2.23.0 新加的。它們的圖（每個狀態的種類、逾時、停留、持有者，以及每條邊）
 從程式碼產生到 [docs/generated/MACHINES.md](generated/MACHINES.md)；這一頁不再手畫。出港：平時（Ground）→ 出港檢查（安全檢查，15 秒）→
 待命出港（玩家在駕駛台時 Held）或召回中（釘住的工作板工作，`ErrandSource.Recall`，每個在船外的船員一件；時限 `<Departure recallwait>`）→
 有人沒回（說一次誰沒回來和原因，A-10.4；2.22.10 複查後由駕駛台的玩家撐住，召回工作繼續）→ 駕駛台 15 秒沒人或離港時回到平時，大家都回船時
@@ -1412,9 +1410,8 @@ flowchart TD
 | `Awareness.CaredPatient` | `Patients.KindOf`、`Passengers.Reported` | 哪些乘客、居民算船員知道的病人（2.20.7） |
 | `HomeScope.CwpStationJob` | `Ownership`、`Refuel`、`Upkeep`、`Empties` 的 `OnTrip`／`OnStationJob` | CWP 自己進哨站的差事也算在 `stationhands` 裡 |
 | `Speech.Replaced` | `Kills.Replaces` | 用我們的擊殺台詞取代原版的 |
-| `WorldState.Refreshed`（損管調度之後） | `DomainHost.Tick` | 全船領域和帳本，用這一秒的時鐘，排在工作板前面（2.22.0） |
+| `WorldState.Refreshed`（損管調度之後） | `ShipPicture.Tick` | 全船帳本，用這一秒的時鐘，排在工作板前面（2.22.0） |
 | `WorldState.Refreshed`（最後） | `WorkBoard.Compute` | 工作板在最新狀況上計算，排在損管調度後面（2.21.0） |
-| `DomainHost.Use` | `DomainList.Create`（`App/Domains`） | 工作板這一層跑 14 個領域，但不直接叫功能的名字（2.22.0） |
 | `Board` 的委派（每種工作的 `KindSpec`、`BoardConsole.Check`、`BoardConsole.CheckSteps`（2.26.0）、`Minds.Boss`、`Journal.Describe`） | `App/BoardKinds.cs` | 工作板從不直接叫功能：每種工作的規格（需求、成本、在場、拿到／暫停／結束）、回合中檢查、給心智看的 BOSS、紀錄裡 CWP 行程的名稱（legacy 回合 2.22.9 刪了） |
 | `Roster.KeptAtPost`（預設：不留任何人） | `App/RosterClaims.cs` 的 `Gunnery.KeptAtPost` | 挨打時，砲打得到對方的砲手不會被叫去做船上別的事（2.25.2） |
 | `Roster` 的認領和回絕（`RosterClaims.Connect`、`Roster.TetherRefused`） | `App/RosterClaims.cs` | 各功能的認領（滅火隊、損管任務、陪同、反射）給名冊的空閒判斷用；留守的人說「我在顧反應爐，走不開。」（`ReactorFuel.SayFar`） |
@@ -1515,7 +1512,7 @@ flowchart TD
 | 某個設定 | 該功能的 `Settings` 類別，以及 `priorities.xml` 裡的說明 |
 | 改了哪些原版方法 | 該功能的 `Register()`；完整清單在 `tools/patchlist.txt` |
 | 測試情境 | `Dev/DevTest.Scenarios.cs`（清單）和其中註明的檔案 |
-| 一個領域的五格、`cwp_matrix`（2.22.0） | `App/Domains/<領域>Domain.cs`；執行器和主控台：`Board/Domains` |
+| 每秒誰寫全船帳本、照什麼順序（2.27.0） | `App/ShipPicture.cs` |
 | 全船帳本、物品分桶、寫入裝置（2.22.0） | `Crew/Ledger`（`ShipLedger`、`ItemScan`、`Actuate`、`PlayerTouch`）；寫入帳本的：`DamageControl/Assessment/DamageControl.Ledger.cs`、`Logistics/DivingGear/SuitRun.Ledger.cs` |
 | 不變式監視器 I1、I2、I5（2.22.0） | `App/Outcomes/Outcomes.Invariants.cs`、`Outcomes.ClockOwner.cs`、`Outcomes.Progress.cs`、`Outcomes.PlayerFirst.cs` |
 | 船下沉時上浮（2.22.0，`<ShipFixes ascend>`） | `Navigation/Helm/HelmWatch.Ascend.cs`、`HelmWatch.AscendHelm.cs` |

@@ -49,13 +49,13 @@ namespace CrewWorkPriorities
         /// A2: while the ascend holds the helm, no human player has it selected (read from the players, not PlayerTouch), no
         /// available bot of our crew is under a steer order (another crew's, a pirate's, doesn't count; neither does one out
         /// cold), the sub sinks too heavy (or stopped less than its settle time plus 3 s ago), the last write passed Actuate.May,
-        /// and the terminal really keeps a position above the sub with its autopilot. With the domains registered, the stage ran.
+        /// and the terminal really keeps a position above the sub with its autopilot. While the ledger is written, the ascend's second ran.
         /// </summary>
         private static void AscendCheck(double now)
         {
             if (!Fixes.Ascend.On) { return; }
             var st = HelmWatch.AscendState;
-            if (DomainHost.All.Count > 0 && now - DomainHost.LastTick < 3.0)
+            if (now - ShipLedger.At < 3.0)
             {
                 Check("A2 上浮：全船領域每秒有呼叫", now - st.StageAt < 3.0, $"上次 {now - st.StageAt:0.0} 秒前");
             }

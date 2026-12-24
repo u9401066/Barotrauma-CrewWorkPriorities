@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// What it takes to stop a countdown or bring a stock back to its target (2.22 design §3.1): the driving countdown and
     /// the remedies in order of preference. Idempotent: raised again every second with the same key. In 2.22.0 a need is
-    /// recorded in the ledger (cwp_matrix, the monitors) and taken up by the owner the publisher names; the general
+    /// recorded in the ledger (the monitors) and taken up by the owner the publisher names; the general
     /// need-to-offer conversion comes in 2.22.2.
     /// </summary>
     internal readonly struct Need
@@ -128,10 +128,10 @@ namespace CrewWorkPriorities
         public readonly float Deadline;
         /// <summary>What it is, in Traditional Chinese ("製氧機沒電：機房一帶 120 秒後沒空氣").</summary>
         public readonly string Label;
-        /// <summary>The domain that raised it (stamped by the host: <see cref="From"/>).</summary>
+        /// <summary>Who raised it ("維生", "後勤"…).</summary>
         public readonly string Source;
 
-        /// <summary>Builds a need (the source is stamped by the ledger's writer).</summary>
+        /// <summary>Builds a need (<paramref name="source"/>: who raises it).</summary>
         public Need(NeedKey key, Countdown driver, IReadOnlyList<Remedy> remedies, float deadline, string label, string source = null)
         {
             Key = key;
@@ -141,8 +141,5 @@ namespace CrewWorkPriorities
             Label = label ?? "";
             Source = source ?? "";
         }
-
-        /// <summary>The same need, raised by <paramref name="source"/>.</summary>
-        public Need From(string source) => new Need(Key, Driver, Remedies, Deadline, Label, source);
     }
 }

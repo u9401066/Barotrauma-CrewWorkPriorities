@@ -305,9 +305,6 @@ Checks that need to understand the code. The tool itself is in `inspect/` and is
     (above the fight loop's 59, below the player orders' 60); name a new value in `Bands` and use `Bands.X`.
     Comments and strings don't count. A priority the code works out (`Config.TopPriority + 0.15f`,
     `AIObjectiveManager.LowestOrderPriority - 0.1f`) isn't a literal and stays as it is; `Bands` documents it.
-  - **CWP200**: the ship's domains (`Board/Domains`). The note of `Stage.Partial`/`NotCovered`/`Vanilla`/`Off` is a
-    literal or a const (so `cwp_matrix` prints what the code says); every concrete `ShipDomain` is created in
-    `DomainList.Create`; no stage method is only a `throw`.
   - They live in the inspect tool rather than in a csc analyzer DLL because the tool already builds the whole
     compilation and runs in the hook's `INSPECT` check and in `check-all`; `lint_cwp.py` keeps the regex rules (R1–R35; see its header; R35, 2.22.8: a damage-control or teamwork claim outside a `// R35 legacy <switch>` tag, ratchet 0).
   - **CWP102** (2.22.2): no numeric literal other than 0, 0.5 and 1 in the cost model files (`Value.cs`, `Risk.cs`,
@@ -316,8 +313,7 @@ Checks that need to understand the code. The tool itself is in `inspect/` and is
   - **CWP120** (2.22.8): the single-writer rule. A door's `TrySetState(`, the reactor's `AutoTemp`, `TargetFissionRate`,
     `FissionRate`, `TargetTurbineOutput`, `PowerOn` and player flag, a battery's `RechargeSpeed` and (2.22.8 review) a
     relay's `IsOn` are written only in their writer's files (`Navigation/Doorways/DoorGate*`; `DamageControl/Reactor/ReactorOwner*`,
-    `ReactorFuel.Job.cs`, `DamageControl.Reactor.cs`; nobody for batteries and relays) or `Dev/`; each flag of the table is
-    in its domain's `Writes` (`App/Domains`). The `RULES` line prints `CWP120 write points=n problems=k`.
+    `ReactorFuel.Job.cs`, `DamageControl.Reactor.cs`; nobody for batteries and relays) or `Dev/`. The `RULES` line prints `CWP120 write points=n problems=k`.
 - `structure.txt` is edited by hand: the layers, the maximum file length, descriptions for the index, and exceptions with their
   reasons (currently none).
 - `patchlist.txt` is generated. Each line is

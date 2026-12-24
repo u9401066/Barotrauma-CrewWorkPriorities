@@ -3,7 +3,7 @@
 
 Every `[CWP <tag>]` CWP prints, by the log area `cwp_log <area> key|detail|off` and `<Logging detail>` open (`Foundation/Diagnostics/LogAreas.cs`). **Key** tags print by default; the others are detail lines of their area (every line also goes to the log file). The lines follow the player's language, the tags stay as they are. 每個 `[CWP 標籤]` 屬於哪一區、預設是否顯示、在哪些檔案印出；內容跟著玩家的語言，標籤不變。
 
-144 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
+143 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
 
 Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報告`, `效能`, `自檢`, `手術`, `留船`, `潛水裝`, `駕駛`, `出港`, `庫存`.
 
@@ -15,7 +15,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 交班]` | hand-over |  | `Escort/Order/Escort.Taken.cs` |
 | `[CWP 人手]` | hands |  | no literal (printed through a variable) |
 | `[CWP 協作]` | teamwork |  | `Medical/Surgery/AIObjectiveToBed.Room.cs`, `Teamwork/Assistance/Teamwork.Ashore.cs`, `Teamwork/Assistance/Teamwork.Board.cs`, `Teamwork/Assistance/Teamwork.Help.cs` and 5 more |
-| `[CWP 名冊]` | roster |  | `Board/Roster/BotStates.Tick.cs` |
+| `[CWP 名冊]` | roster |  | no literal (printed through a variable) |
 | `[CWP 執行器]` | actuator |  | `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs`, `Board/Execution/Executor.TripGuard.cs`, `Board/Execution/Labels.cs` |
 | `[CWP 工作]` | jobs |  | no literal (printed through a variable) |
 | `[CWP 工作板]` | work board |  | `Board/Chart/HullChart.Keys.cs`, `Board/Chart/HullChart.cs`, `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs` and 16 more |
@@ -23,7 +23,6 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 性格]` | personality |  | `Board/Minds/Minds.Console.cs` |
 | `[CWP 狀態]` | states |  | `Board/Machines/Tracked.cs` |
 | `[CWP 狀態機]` | state machines |  | no literal (printed through a variable) |
-| `[CWP 矩陣]` | matrix |  | `Board/Domains/DomainHost.Console.cs` |
 | `[CWP 租約]` | leases |  | `Board/Leases/Leases.Mirror.cs` |
 | `[CWP 閒置]` | idle time |  | `Board/Roster/IdleWatch.cs` |
 
@@ -46,7 +45,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 船外焊補]` | welding outside |  | `DamageControl/Repairs/AIObjectiveOutsideWeld.Swim.cs`, `DamageControl/Repairs/AIObjectiveOutsideWeld.cs`, `DamageControl/Repairs/WeldReach.Outside.cs` |
 | `[CWP 門]` | doors |  | `DamageControl/Doors/DoorControl.Board.cs`, `DamageControl/Doors/DoorIntents.Board.cs`, `Navigation/Doorways/DoorGate.cs`, `Navigation/Doorways/DoorTouch.cs` |
 | `[CWP 關門]` | closing doors |  | `DamageControl/Doors/AIObjectiveDoor.cs` |
-| `[CWP 電力]` | power |  | `App/Domains/PowerDomain.cs`, `DamageControl/Assessment/DamageControl.Starved.cs`, `DamageControl/Assessment/PowerFeed.Batteries.cs`, `DamageControl/Assessment/PowerFeed.Repairs.cs` and 2 more |
+| `[CWP 電力]` | power |  | `DamageControl/Assessment/DamageControl.Starved.cs`, `DamageControl/Assessment/PowerFeed.Batteries.cs`, `DamageControl/Assessment/PowerFeed.Repairs.cs`, `DamageControl/Dispatch/Dispatch.PowerFeed.cs` and 1 more |
 
 ## Medical
 

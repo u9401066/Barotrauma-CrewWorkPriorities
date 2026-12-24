@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
             // 2.22.4 (C0): one round-report provider per package (each returns "" until its package writes it).
             Audit.Report("效能", FrameReport);
             Audit.Report("船況", ShipModeReport);
-            Audit.Report("名冊", BotStateReport);
+            Audit.Report("名冊", OrderAskReport);
             Audit.Report("狀態機", MachineReport);
             Audit.Report("事故", HazardReport);
             // 2.22.5 (C0): one round-report provider per package (each returns "" until its package writes it).

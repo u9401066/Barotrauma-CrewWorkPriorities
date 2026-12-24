@@ -15,36 +15,46 @@ namespace CrewWorkPriorities
         private const double LedgerCostBaseline = 0.761;
         /// <summary>The ledger is a copy: the same second's values agree within this many seconds (plus the ledger's age).</summary>
         private const float LedgerTolerance = 1f;
-        /// <summary>A ledger older than this (seconds) next to the clocks means the host stopped copying.</summary>
+        /// <summary>A ledger older than this (seconds) next to the clocks means nobody copies any more.</summary>
         private const double LedgerStale = 2.0;
         /// <summary>2.22.6.1 (R1, selfcheck-14): clocks beyond this many seconds (or none) on both sides agree (a far clock, not a running one).</summary>
         private const float LedgerFar = 600f;
 
         /// <summary>
-        /// The group "帳本" (read-only; only failures print). 2.22.10 review (spec-13, SPEC-2.22.10 §3.8 selfcheck-10): it runs
-        /// only while a ship domain is on the host, since the domains' adapters are what fill the ledger; without one there
-        /// is nothing of theirs to compare, and the item walk and the cost sample are skipped too.
+        /// The group "帳本" (read-only; only failures print).
         /// </summary>
         private static void LedgerSmoke()
         {
-            if (DomainHost.All.Count == 0) { return; }
+            LedgerRunsCheck();
             LedgerClockCheck();
             ItemScanCheck();
             LedgerCostCheck();
         }
 
         /// <summary>
+        /// "帳本：每秒都有在跑": while the board's roster is fresh, the ledger, written just before it in the same second, is as
+        /// new (one that was never written has no clock to compare below), and none of the ship picture's calls is out for the round.
+        /// </summary>
+        private static void LedgerRunsCheck()
+        {
+            if (GameClock.Now - Roster.RefreshedAt > LedgerStale) { return; }
+            double behind = Roster.RefreshedAt - ShipLedger.At;
+            string stopped = string.Join("、", ShipPicture.Out);
+            Check("帳本：每秒都有在跑", behind <= LedgerStale && stopped.Length == 0,
+                $"{(double.IsNaN(behind) ? "這一回合一次都沒跑" : $"比名冊早 {behind:0.0} 秒")}；停用的：{stopped}");
+        }
+
+        /// <summary>
         /// "帳本 = 舊時鐘": every running countdown the ledger holds of the kinds damage control and the suit run write (the
         /// soonest of each) agrees with the property it was copied from, read now, the ledger's age taken off; and the
         /// other way round, a running clock has its countdown (an absent one reads infinite, and infinite agrees only with
-        /// infinite). Only what a writer copied in the ledger's own second is compared; with domains on the host and a writer
-        /// that didn't run that second, the adapter doesn't call it (or its cell is out): a failure. Nothing to check before
-        /// the host's first tick, or while no domain is on the host (the adapters are what call the writers).
+        /// infinite). Only what a writer copied in the ledger's own second is compared; a writer that didn't run that
+        /// second isn't called (or is out for the round): a failure. Nothing to check before the first tick.
         /// </summary>
         private static void LedgerClockCheck()
         {
             double at = ShipLedger.At;
-            if (double.IsNaN(at) || DomainHost.All.Count == 0) { return; }
+            if (double.IsNaN(at)) { return; }
             double now = GameClock.Now;
             double clocksAge = DamageControl.ClocksAt - at;
             var bad = new List<string>();
@@ -53,7 +63,7 @@ namespace CrewWorkPriorities
             {
                 if (!wrote)
                 {
-                    bad.Add($"{what}：這一秒沒寫進帳本（轉接層沒呼叫，或那一格出錯停用了）");
+                    bad.Add($"{what}：這一秒沒寫進帳本（沒有呼叫，或出錯停用了）");
                     return;
                 }
                 if (!comparable) { return; }
@@ -128,7 +138,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The cost of the ship's domains after Perf's warm-up (design §3.8): once a second, no more than the 2.21.3 board tick they
+        /// The cost of the ship picture after Perf's warm-up (design §3.8): once a second, no more than the 2.21.3 board tick they
         /// were added on top of (0.761 ms in the 12-10 round). Not measured during the warm-up. 2.23.1: the board's own tick, which
         /// was compared with the same figure here, has its check in 工作板 only (BoardPerfCheck).
         /// </summary>
@@ -136,7 +146,7 @@ namespace CrewWorkPriorities
         {
             if (!Perf.Warm) { return; }
             double perTick = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
-            // DomainHost's own perf part ("全船領域", the name it times itself under).
+            // ShipPicture's own perf part ("全船領域", the name it times itself under).
             var host = Perf.Part("全船領域");
             double hostMs = host.Calls == 0 ? 0 : host.Ticks * perTick / host.Calls;
             Check($"帳本：全船領域每秒 ≤ {LedgerCostBaseline} 毫秒", hostMs <= LedgerCostBaseline, $"平均 {hostMs:0.000} 毫秒（{host.Calls} 次）");

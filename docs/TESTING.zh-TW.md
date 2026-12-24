@@ -81,7 +81,7 @@ flowchart TD
 | 設定鍵清單（2.22.3：`inspect.ps1 settings`、`settings_labels.py`） | 某個設定在完整的語言裡缺名稱，或有名稱卻沒有那個設定 |
 | grep 檢查（2.22.3，A8） | 在允許的檔案以外寫設定、在 `DamageControl/Pressure` 以外用關門工作的來源，或（2.22.8）在 `DamageControl/Reactor` 以外寫 `ErrandSource.ReactorRod` |
 | 狀態機檢查器（2.22.4，`MACHINES specs=7 … problems=0`） | 狀態機規格違反規則 1–8：到不了的狀態、沒有出口的狀態、不是保持卻沒有逾時或時限、兩個平時狀態、某對（狀態, 事件）既不是邊也沒寫明忽略、搶先事件離不開有停留時間的狀態（`inspect.ps1 machines` 印出表格） |
-| 文件檢查（2.22.4，A10：`GREPS A10 … missing=0`） | ARCHITECTURE（兩種語言）或設計文件沒提到 ShipMode、BotStates、破洞和火災事故、FrameDriver 和相位 |
+| 文件檢查（2.22.4，A10：`GREPS A10 … missing=0`） | ARCHITECTURE（兩種語言）或設計文件沒提到 ShipMode、Roster.WhyNot、破洞和火災事故、FrameDriver 和相位 |
 | DOCGEN（2.22.10：`inspect.ps1 docs -Check`） | 產生的文件（`docs/generated/SETTINGS.md`、`MACHINES.md`、`F3-TAGS.md`）和程式產生的不同；手寫文件裡的 `<段 屬性>` 既不是設定也沒退役；近似清單對照 `APPROX` 編號（V11）；轉接沒有開關或 REFERENCES 列；README 指令表對照註冊的指令；參考資料沒對上或沒被引用 |
 | TEXTS（2.22.10） | 文字檔裡完整語言（`Texts/Languages.xml`）的鍵不同，發行前 `complete="lines"` 的語言也要齊；譯文有預設文字沒有的佔位符；程式要的台詞編號沒定義，或定義了卻沒用到（家族和保留的編號在 `tools/texts-families.txt`） |
 | SAID（2.23.1） | 直接用繁體中文寫在程式裡的台詞（或台詞裡的原因）在 `Texts/Lines/Said.*.xml` 沒有譯文；2.24.0 起也包括 F3 的問題和重點行（`Texts/Log`）和 `medical*.xml` 裡會進到台詞的字：提交時只回報，發行關卡會擋下 |
@@ -145,7 +145,7 @@ flowchart TD
 | 領域規則、工作板、名冊、空閒判斷 | 2.21.0 | 工作板的純規則（用即時快照）、租約和名冊、空閒判斷（見上表） |
 | 救治、崗位、心智、顧爐、安全拆解 | 2.21.0 | 救治、砲位／值班／駕駛座、心智、反應爐留守、安全拆解和哨站氣瓶 |
 | 2.21.3 修正、醫藥、近身協同、戰備換裝、裝備評分 | 2.21.1–2.21.3 | 2.21.3 的修正、每種有害傷病的治療（2.22.6 救治上工作板、2.22.8 給藥）、近身協同、戰鬥換裝、裝備評分 |
-| 全船矩陣、帳本、相容與不變式、船況修正 | 2.22.0 | 14 × 5 矩陣、帳本對照舊時鐘、綁定和監看、壓艙／上浮／空氣 |
+| 帳本、相容與不變式、船況修正 | 2.22.0 | 帳本對照舊時鐘、綁定和監看、壓艙／上浮／空氣 |
 | 母港、玩家要求、庫存目標、哨站 | 2.22.1 | 母港循環、聊天要求、庫存目標和製造、哨站備品 |
 | 紀錄、設定與相容、工作板經濟、敵我、補丁與敵船、執行器與戰後 | 2.22.2 | 紀錄和設定、分層和風險上限、敵我和敵船、執行器 |
 | 設定選單、撤離、電力 | 2.22.3 | 設定視窗、撤離（2.22.6：保留拖人）、缺電（2.22.8：PowerFeed） |
@@ -195,7 +195,7 @@ flowchart TD
   （工作追蹤和事件紀錄），都是每秒毫秒；`warm`（回合開始時 `<RuntimeFixes warmup>` 已經編譯好百分之幾；−1：沒有開）。
 - 最長的那一次（2.26.0）：`perf_max_jit`、`perf_max_gc`（`perf_max` 裡面編譯、等垃圾回收各幾毫秒）；`perf_max=…@phase-3` 是每秒流程的第幾段
   （就是「相位 3 火警與派工」的 3）。
-- 狀態機：`l3_looser`（bot 狀態機比舊判斷鬆的次數，必須是 0）、`mach_bad`、`mach_inv`、`lease_bad`。
+- 狀態機：`mach_bad`、`mach_inv`、`lease_bad`。
 - 事故：`inc_breach`、`inc_fire`、`inc_unexplained`（沒人管、沒說原因、又有人有空）。
 - 舊的損管路徑（到 2.22.8 為止）：`oldpath=a/b/c/d/e/f/g/h/i`（回合行「損管舊路徑」，D2 的根據）。P1/P2 在 2.22.9 刪了，
   這個欄位也拿掉，換成 `shared=`（共用判斷 P3 的秒數）和 `sealsafety=`（A2 封洞安全），在損管那行是「共用規則 n 秒、A2 封洞安全 s 秒」。

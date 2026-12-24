@@ -1,5 +1,5 @@
-// 2.22.0 P2 (M1, design §3.11): damage control's clocks into the ship's ledger. Called by the domains' Detect stages
-// (損管: LedgerFlood and LedgerHull; 電力: LedgerPower; 維生: LedgerAir); each returns how many stocks and countdowns it wrote.
+// 2.22.0 P2 (M1, design §3.11): damage control's clocks into the ship's ledger. Called by the ship picture
+// (App/ShipPicture): LedgerAir, LedgerFlood, LedgerHull, LedgerPower.
 // 2.22.4 K3 (SPEC-2.22.4 §3.4 use 4, §5 K3 task 7; <IncidentFixes breach>): LedgerHull also writes the welding fuel aboard
 // as a stock whose drain is the breach incidents being welded (the 2.22.2 review's spec-1: the Seal stake's StockUse is
 // priced by HazardMap.Stock only once the ledger counts it). Ref R42 (Content/Items/Tools/tools.xml: weldingfueltank
@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// Damage control's clocks into the ship's ledger (2.22.0 M1): once a second, in the same WorldState.Refreshed right after
-    /// <see cref="Refresh"/> worked them out, the domains' Detect stages copy them with their basis. Nothing is computed
+    /// <see cref="Refresh"/> worked them out, the ship picture's calls copy them with their basis. Nothing is computed
     /// here, so the ledger can't become a second truth beside the clocks (the live check "帳本 = 舊時鐘" compares the two).
     /// Only running clocks become countdowns. A label names a room only where the number comes from what the crew knows
     /// (the pools from known breaches and seen water; a room's air is Truth unless the crew has seen it, I3).
@@ -61,26 +61,19 @@ namespace CrewWorkPriorities
         /// the pool is; site: the room its first known breach lets water into), and the whole ship's dry volume as a stock
         /// (what is left, all of it, the net inflow behind <see cref="FloodClock"/>).
         /// </summary>
-        internal static int LedgerFlood(DetectContext c)
+        internal static void LedgerFlood(double now)
         {
-            ledgerRan[(int)LedgerPart.Flood] = c.Now;
-            int n = 0;
+            ledgerRan[(int)LedgerPart.Flood] = now;
             float capacity = 0f;
             foreach (var pool in pools)
             {
                 capacity += pool.Volume;
                 float seconds = pool.Full ? float.PositiveInfinity : pool.Seconds;
                 if (!Running(seconds)) { continue; }
-                c.Clock(new Countdown(new StockId(StockKind.DryVolume, Largest(pool).ID), seconds, WorkClass.Ship, Basis.Estimated,
-                    $"{PoolName(pool)} {Seconds(seconds)}淹滿", site: BreachRoom(pool).ID));
-                n++;
+                ShipLedger.Clock(new Countdown(new StockId(StockKind.DryVolume, Largest(pool).ID), seconds, WorkClass.Ship, Basis.Estimated,
+                    $"{PoolName(pool)} {Seconds(seconds)}淹滿", site: BreachRoom(pool).ID, source: "損管"));
             }
-            if (pools.Count > 0)
-            {
-                c.Stock(new StockLevel(new StockId(StockKind.DryVolume), floodSpace, capacity, -floodRate, Basis.Estimated, c.Now));
-                n++;
-            }
-            return n;
+            if (pools.Count > 0) { ShipLedger.Stock(new StockLevel(new StockId(StockKind.DryVolume), floodSpace, capacity, -floodRate, Basis.Estimated, now)); }
         }
 
         /// <summary>
@@ -88,28 +81,20 @@ namespace CrewWorkPriorities
         /// (&lt;IncidentFixes breach&gt;): the welding fuel aboard as a stock (<see cref="WeldFuelLevel"/>), unless the stock ledger
         /// writes it this second (2.22.7: one writer).
         /// </summary>
-        internal static int LedgerHull(DetectContext c)
+        internal static void LedgerHull(double now)
         {
-            ledgerRan[(int)LedgerPart.Hull] = c.Now;
-            int n = 0;
-            if (!StockLedger.WritesWeldFuel(c.Now))
-            {
-                c.Stock(WeldFuelLevel(c.Now));
-                n++;
-            }
+            ledgerRan[(int)LedgerPart.Hull] = now;
+            if (!StockLedger.WritesWeldFuel(now)) { ShipLedger.Stock(WeldFuelLevel(now)); }
             if (Running(BuoyancyClock))
             {
-                c.Clock(new Countdown(new StockId(StockKind.Buoyancy), BuoyancyClock, WorkClass.Ship, Basis.Estimated,
-                    BuoyancyClock <= 0f ? "全船已經過重" : $"全船 {Seconds(BuoyancyClock)}後過重"));
-                n++;
+                ShipLedger.Clock(new Countdown(new StockId(StockKind.Buoyancy), BuoyancyClock, WorkClass.Ship, Basis.Estimated,
+                    BuoyancyClock <= 0f ? "全船已經過重" : $"全船 {Seconds(BuoyancyClock)}後過重", source: "損管"));
             }
             if (Running(CrushClock))
             {
-                c.Clock(new Countdown(new StockId(StockKind.DepthMargin), CrushClock, WorkClass.Ship, Basis.Estimated,
-                    CrushClock <= 0f ? "全船已到壓壞深度" : $"全船 {Seconds(CrushClock)}後到壓壞深度", hard: true));
-                n++;
+                ShipLedger.Clock(new Countdown(new StockId(StockKind.DepthMargin), CrushClock, WorkClass.Ship, Basis.Estimated,
+                    CrushClock <= 0f ? "全船已到壓壞深度" : $"全船 {Seconds(CrushClock)}後到壓壞深度", hard: true, source: "損管"));
             }
-            return n;
         }
 
         /// <summary>
@@ -135,23 +120,19 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The batteries' charge as a stock (when the sub has any), and the battery clock while it runs.</summary>
-        internal static int LedgerPower(DetectContext c)
+        internal static void LedgerPower(double now)
         {
-            ledgerRan[(int)LedgerPart.Power] = c.Now;
-            int n = 0;
+            ledgerRan[(int)LedgerPart.Power] = now;
             if (Battery >= 0f)
             {
                 float capacity = Battery > 0f ? batteryCharge / Battery : float.PositiveInfinity;
-                c.Stock(new StockLevel(new StockId(StockKind.Battery), batteryCharge, capacity, chargeRate, Basis.Estimated, c.Now));
-                n++;
+                ShipLedger.Stock(new StockLevel(new StockId(StockKind.Battery), batteryCharge, capacity, chargeRate, Basis.Estimated, now));
             }
             if (Running(PowerClock))
             {
                 string label = Battery < 0f ? "沒有電池，反應爐也沒在發電" : PowerClock <= 0f ? "電池沒電了" : $"電池 {Seconds(PowerClock)}後沒電";
-                c.Clock(new Countdown(new StockId(StockKind.Battery), PowerClock, WorkClass.Ship, Basis.Estimated, label));
-                n++;
+                ShipLedger.Clock(new Countdown(new StockId(StockKind.Battery), PowerClock, WorkClass.Ship, Basis.Estimated, label, source: "電力"));
             }
-            return n;
         }
 
         /// <summary>
@@ -159,10 +140,9 @@ namespace CrewWorkPriorities
         /// line and, while it runs out, a Life countdown. Estimated when the crew has seen the room recently enough for its
         /// values to stand (Awareness.Seen), else Truth: then no crewmate acts on it and no player hears of it (I3).
         /// </summary>
-        internal static int LedgerAir(DetectContext c)
+        internal static void LedgerAir(double now)
         {
-            ledgerRan[(int)LedgerPart.Air] = c.Now;
-            int n = 0;
+            ledgerRan[(int)LedgerPart.Air] = now;
             foreach (var (hull, seconds) in airSeconds)
             {
                 var id = new StockId(StockKind.Air, hull.ID);
@@ -170,15 +150,12 @@ namespace CrewWorkPriorities
                 if (air.TryGetValue(hull, out var state))
                 {
                     float unit = hull.Volume / 100f;
-                    c.Stock(new StockLevel(id, Math.Max(0f, state.Oxygen - AirLine) * unit, (100f - AirLine) * unit, state.Rate * unit, basis, c.Now));
-                    n++;
+                    ShipLedger.Stock(new StockLevel(id, Math.Max(0f, state.Oxygen - AirLine) * unit, (100f - AirLine) * unit, state.Rate * unit, basis, now));
                 }
                 if (!Running(seconds)) { continue; }
                 string name = Storage.HullName(hull);
-                c.Clock(new Countdown(id, seconds, WorkClass.Life, basis, seconds <= 0f ? $"{name} 一帶空氣不夠了" : $"{name} 一帶空氣 {Seconds(seconds)}", site: hull.ID));
-                n++;
+                ShipLedger.Clock(new Countdown(id, seconds, WorkClass.Life, basis, seconds <= 0f ? $"{name} 一帶空氣不夠了" : $"{name} 一帶空氣 {Seconds(seconds)}", site: hull.ID, source: "維生"));
             }
-            return n;
         }
 
         /// <summary>A clock that runs (finite, not NaN): the only ones written as countdowns.</summary>

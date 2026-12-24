@@ -416,7 +416,6 @@ applies and its labels: [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md)
 | `cwp_config` | Your `ModConfigs` settings file: `get`, `set`, `reset <section>.<attribute>`, `schema`, `import <file>`, `preset vanilla\|balanced\|autonomy\|prev` |
 | `cwp_log` | Which console areas print detail; `cwp_log <area\|all> key\|detail\|off` |
 | `cwp_compat` | Which other mods (C# and Lua) change the same game methods, vanilla originals another mod skipped, small methods changed so late that CWP may have missed it (2.26.0), and each mod adapter's fixes |
-| `cwp_matrix` | The ship's capability matrix: 14 domains × prepare, detect, respond, recover, report; `cwp_matrix <domain or number>` prints a row's reasons |
 | `cwp_medical` | What CWP knows about every affliction (vanilla and mods), what treats it and where that knowledge comes from; the full list goes to `medical.txt` |
 | `cwp_meditems` | Every medical item of every mod and what CWP makes of it (`medical.xml`, Neurotrauma, declared, derived, avoided, with the reason); `cwp_meditems <filter>` |
 | `cwp_medreport` | The crew's health right now: what each patient has, what the medic will use or what is missing |

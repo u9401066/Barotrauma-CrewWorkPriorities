@@ -90,13 +90,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The touch table (PlayerTouch) is refreshed in the same tick as the domains: DomainHost's last tick and the touches'
-        /// last refresh are the same second (a host that stopped refreshing it would leave I5 and the ascend blind to players).
+        /// The touch table (PlayerTouch) is refreshed in the same tick as the ledger: its last picture and the touches'
+        /// last refresh are the same second (a tick that stopped refreshing it would leave I5 and the ascend blind to players).
         /// </summary>
         private static void TouchCheck()
         {
-            double tick = DomainHost.LastTick;
-            if (double.IsInfinity(tick) || double.IsNaN(tick)) { return; }
+            double tick = ShipLedger.At;
+            if (double.IsNaN(tick)) { return; }
             Check("玩家碰過：和全船領域同一秒更新", PlayerTouch.Refreshed == tick,
                 $"全船領域 {tick:0.0}、玩家碰過 {PlayerTouch.Refreshed:0.0}");
         }

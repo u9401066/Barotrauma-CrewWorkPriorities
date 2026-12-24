@@ -1,5 +1,5 @@
 // 2.22.8 C0 (SPEC-2.22.8 §3.10 C2, §10.2, §10.3); complete in C0 (integrator). Invariant I7 單一寫入者: a door or the reactor
-// written by two different counted writers within a second (Board/Domains/DeviceWrites; a traversal press is not a writer).
+// written by two different counted writers within a second (Board/Ship/DeviceWrites; a traversal press is not a writer).
 // Each clash is one red audit line per device per minute; the RESULT line gets i7= (the distinct keys of the round).
 using System.Collections.Generic;
 

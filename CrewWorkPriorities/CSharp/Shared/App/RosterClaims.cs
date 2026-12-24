@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
             // 2.22.6.1 H7 review (<IncidentFixes ownsortie>): the holder of a live Boarding/Extract lease is "ordered" only by a
             // player's own order, not by the cover sortie its own grant started (Escort.SendGuard's Auto escort, which
             // HasActiveOrders counts). Everywhere the roster asks: its row stays assignable (the clearing keeps its bid on its
-            // own key), Roster.WhyNot's order check and the bots' machine (BotStates.Blocks) let it bid. A bot sent out by
+            // own key) and Roster.WhyNot's order check lets it bid. A bot sent out by
             // anything else, or whose lease has ended, still counts as ordered. Off: 2.22.6's HasActiveOrders for everyone.
             Roster.Ordered = m => Fixes.OwnSortie.On && Leases.HoldsOwnSortie(m?.character) ? Escort.HasPlayerOrders(m) : Escort.HasActiveOrders(m);
             // 2.22.6.1 H7 (<IncidentFixes ownsortie>): a Boarding/Extract lease is parked only for a player's own order.

@@ -1,5 +1,5 @@
 // contract 2.22.0 (base commit), filled by P3 invariants. The API of the base commit is kept: P4 (the ascend, HelmWatch) asks
-// Since/Who through Actuate; DomainHost calls Refresh once a second before the stages. AtNow and Refreshed are additive.
+// Since/Who through Actuate; the ship picture calls Refresh once a second before the rest. AtNow and Refreshed are additive.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System.Collections.Generic;
@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
             return null;
         }
 
-        /// <summary>Once a second, from DomainHost before the stages: notes what every human player is using now.</summary>
+        /// <summary>Once a second, first in the ship picture: notes what every human player is using now.</summary>
         internal static void Refresh(double now)
         {
             Refreshed = now;
