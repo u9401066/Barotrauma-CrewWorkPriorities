@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
             Check("長效藥：剩下的藥效壓得到門檻 → 不再打（132、門檻 25：一劑 90 不夠、兩劑 180 夠；沒有在作用的不算）",
                 !MedicalKnowledge.DoseCovers(132f, 25f, 90f) && MedicalKnowledge.DoseCovers(132f, 25f, 180f) && !MedicalKnowledge.DoseCovers(30f, 25f, 0f) && MedicalKnowledge.DoseCovers(60f, 25f, 40f));
             Check("相容檢查：版本比較（2.0.19、2.1 比 2.0.18 新；2.0.18、2.0.14h1 不是）、缺的 ID 列得出來",
-                NtContract.Newer("2.0.19", "2.0.18") && NtContract.Newer("2.1", "2.0.18") && !NtContract.Newer("2.0.18", "2.0.18") && !NtContract.Newer("2.0.14h1", "2.0.18") &&
+                ModTable.Newer("2.0.19", "2.0.18") && ModTable.Newer("2.1", "2.0.18") && !ModTable.Newer("2.0.18", "2.0.18") && !ModTable.Newer("2.0.14h1", "2.0.18") &&
                 NtContract.Missing(new[] { "a", "b" }, id => id == "a").SequenceEqual(new[] { "b" }));
             if (!NtBridge.Present) { Log("略過 Neurotrauma 的 2.20.1 項目（沒有安裝）", Color.Orange); return; }
             var problems = NtContract.Problems(out int count);

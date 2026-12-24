@@ -26,7 +26,7 @@ flowchart LR
     subgraph C["CWP (server or single player)"]
         CP["101 Harmony patches<br/>(tools/patchlist.txt)"]
         CR["Reading by function:<br/>ItemCatalog, Weapons, medical.xml"]
-        CI["Integrations adapters:<br/>Integrations/(mod)/integration.xml,<br/>one switch each"]
+        CI["The table of known mods:<br/>Integrations/(mod)/integration.xml,<br/>one switch each, auto or off"]
         CC["Compatibility report:<br/>[CWP 相容], cwp_compat"]
     end
     subgraph M["Other mods"]
@@ -92,8 +92,8 @@ flowchart TD
     L -->|"yes"| B["At load: [CWP 相容] 綁定 N/N"]
     B -->|"green"| R
     B -->|"red: [CWP 相容] 紅：…（找不到）→ 停用：…<br/>or [CWP] 找不到 X.Y"| P["Only that part is off;<br/>note what the line names"]
-    P --> R["First round start: [CWP 相容] other mods on the same methods,<br/>[CWP 相容] Neurotrauma version line, [CWP 整合] per adapter"]
-    R --> C["cwp_compat: adapters, their fixes and 未修,<br/>methods another mod skipped"]
+    P --> R["First round start: [CWP 相容] other mods on the same methods,<br/>[CWP 相容] Neurotrauma version line, [CWP 整合] per known mod that is there"]
+    R --> C["cwp_mods: how each mod is covered;<br/>cwp_compat: fixes and 未修, skipped methods"]
     C --> D{"Bots misbehave next to another mod?"}
     D -->|"no"| OK["Play"]
     D -->|"yes"| F["Switch off one side: the feature's enabled=false,<br/>or that mod's Integrations switch; report it with the log"]
@@ -147,42 +147,62 @@ thing written into a save is the item tag `cwpcombatgear` on combat armour a bot
   HarmonyX's `__runOriginal`. When another mod's prefix skipped the game's method, CWP counts it per method and follows a
   policy table (`Foundation/Compatibility/Compat.Skips.cs`): most postfixes behave as before, a "guard" postfix only narrows
   and never records what didn't happen (a put that didn't put). The round report's `[CWP 相容]` line names the methods.
-- **Mod adapters** (`<Integrations>`, one switch per mod): `CrewWorkPriorities/Integrations/<Mod>/integration.xml` detects
-  Neurotrauma, Enhanced Armaments, HaloWeapons, Deep Sea Warfare, Home & Harbor, Enhanced Immersion, Global Darkness and
-  others; each prints one `[CWP 整合]` line and may declare facts (a treatment's "self only", item roles). `cwp_compat`
-  lists each adapter's fixes and what is not fixed ("未修"). A mod author can ask for an adapter with an `integration.xml`.
+- **Other mods** (`<Integrations>`, one switch per mod): see "The mods CWP knows" below. `cwp_compat` lists each adapter's fixes and
+  what is not fixed ("未修").
 - **Your settings** live in `ModConfigs/CrewWorkPriorities/settings.xml` over the shipped `priorities.xml` (`cwp_config`);
   a mod update no longer overwrites them.
 - **Mod safety** (`<SafetyFixes>`): CWP snapshots the enabled mods at start and names a mod missing since last time; items
   in the save whose mod isn't loaded are listed and the save is backed up to `ModConfigs/CrewWorkPriorities/backups` first.
 
-### Mod adapters as checked (2.22.10)
+### The mods CWP knows (2.27.0)
 
-One folder per mod under `CrewWorkPriorities/Integrations/<Mod>/`. Seven have a switch in `<Integrations>` (the rows
-marked *switch*); the others are data only (detection plus a medical pack). The versions are
-the ones the adapter's facts were read from (Ref R8, R14, R88, R143); a newer version is detected the same way and its
-missing ids are named in the round-start `[CWP 整合]` / `[CWP 相容]` lines.
+One table, a row per mod: `CrewWorkPriorities/Integrations/<Mod>/integration.xml`. A mod is found by its **Workshop id** first (a
+renamed upload is still found), then by the DLC's app id, then by its name; Neurotrauma also by its program, so a local copy under
+another name works. **Automatic by default:** while the mod is enabled its features are on, otherwise nothing happens, costs anything
+or is said. `<Integrations>` has one word per mod, `auto` or `off`; the `true` and `false` of older settings files still count as
+these. Enhanced Immersion and Global Darkness lost their switches in 2.27.0: they never did anything.
 
-| Adapter | Workshop | Checked version | What it declares |
+**You see it in the settings window, tab "Your mods":** which were found, their versions, what CWP does with each, its switch, and
+what is known to go wrong. A setting that needs a mod you don't have is grey and says which ("needs Neurotrauma"). **Joined a
+server?** The page shows the server's mods, because the server runs the crew; the descriptions are your own CWP's. All other mods are
+counted there in one line, and `cwp_mods` lists every one with how it is covered (also written to `reports/mods.txt`).
+
+"Written for" is the version the data was read from (Ref R8, R14, R88, R143, R280); the page says when yours is newer.
+
+| Mod | Switch | Workshop / DLC id | Written for | What CWP gets from it or does for it |
+| --- | --- | --- | --- | --- |
+| Neurotrauma | `neurotrauma` | 3744761298 | 2.1.0 | its injuries, blood types, organs and surgery (from its own program), its medicine pack, affliction aliases |
+| Enhanced Armaments | `enhancedarmaments` | 2764968387 | 1.46 | a medicine pack, the roles of its armour, weapons and ammunition, one weapon's tier |
+| HaloWeapons | `haloweapons` | 2613399046 | 1.2 | item roles; `hemostaticfoam` on oneself only |
+| Home & Harbor (DLC) | `homeandharbor` | 3714450 | – | the own station: the dwellers' machines and pests, the device catalog, what modules cost and the station needs (always), vent nests and the dirt they come from (with the switch; read by reflection, a changed member is one red line and that part stays off) |
+| Deep Sea Warfare | `deepseawarfare` | 3147664299 | 1.1.41 | a medicine pack |
+| Artifacts and Ruins Enhanced | `artifactsandruins` | 3218219821 | 1.0.20 | a medicine pack |
+| EK Mods - Definitive Edition | `ekmods` | 3454053631 | 2.6.10 | a medicine pack |
+| Improved Husks | `improvedhusks` | 2085783214 | 1.0.121 | a medicine pack |
+| Barotraumatic | `barotraumatic` | 2518816103 | 1.0.283 | a medicine pack |
+| NT Medical Records | `ntrecords` | 3843082391 | 1.4.1 | a medicine pack |
+| NTCS Mission Expansion | `ntmissions` | 3835893756 | 0.3.0 | a medicine pack |
+| NTCS Gene Adaptation | `ntgenes` | 3774500993 | 1.5.0 | a medicine pack |
+| Enhanced Immersion | – | 2968896556 | 1.0.27 | recognised only |
+| Complete Global Darkness | – | 2874526487 | 1.0.6 | recognised only |
+
+**Off** means: its medicine pack isn't read, its items get no roles, no weapon tier. Only what must never be used on a person (the pack's
+`<Avoid>` rows, such as a gunpowder that blows up in the patient's hands) is still left alone. For **Neurotrauma** only the affliction aliases
+go: what its own program does to people stays known (surgery, blood types, fractures, organs, consciousness), and so does its
+medicine. To stop CWP's medical work under Neurotrauma, use `<Medical enabled>`, `<Surgery enabled>`, `<BloodBank enabled>` and the
+profiles' `firstaid`.
+
+**Known problems** (rows of the same table; mods CWP does nothing for are in `Integrations/neighbours.xml`). Said once per session in
+the first round's console, `<Facts neighbours="false">` keeps that quiet, and shown on the page. CWP never switches another mod off.
+
+| Mod | Up to | What happens | Seen |
 | --- | --- | --- | --- |
-| Neurotrauma (*switch*) | 3744761298 | 2.1.1 | the adapter code (affliction aliases) and four medical packs |
-| Enhanced Armaments (*switch*) | 2764968387 | 1.46 | the adapter code (armour, weapon and ammunition roles) and a medical pack |
-| HaloWeapons (*switch*) | 2613399046 | 1.2 | the adapter code (`hemostaticfoam`) |
-| Deep Sea Warfare (*switch*) | 3147664299 | 1.1.41 | a medical pack (`combatmedicalkit`) |
-| Home & Harbor (DLC, *switch*) | 3714450 | 2026-12 | the dwellers' machines (resource generators, pens) and outpost pests; since 2.23.0 the infestation rule and the vents' nests (read by reflection; a changed member is one red line and both features stay off) |
-| Enhanced Immersion (*switch*) | 2968896556 | 1.0.27 | detection and report only |
-| Complete Global Darkness (*switch*) | 2874526487 | 1.0.6 | detection and report only |
-| Artifacts and Ruins Enhanced | 3218219821 | 1.0.20 | a medical pack |
-| Barotraumatic | 2518816103 | 1.0.283 | a medical pack |
-| EK Mods - Definitive Edition | 3454053631 | 2.6.10 | a medical pack |
-| Improved Husks | 2085783214 | 1.0.121 | a medical pack |
-
-**`<Integrations neurotrauma>`** (2.22.10, D-10.11): what CWP knows about Neurotrauma's mechanics (surgery, blood types,
-fractures, organs, consciousness) comes from Neurotrauma's own assembly being loaded, in both positions of the switch; this was
-already so before 2.22.10, where each such place asked "Neurotrauma loaded, or the adapter declared it". The switch
-turns off only the adapter's extras: its affliction aliases (the adapter declares no hazard source). To stop CWP's
-medical work under Neurotrauma altogether, use `<Medical enabled>`, `<Surgery enabled>`, `<BloodBank enabled>` and the
-profiles' `firstaid`, not this switch.
+| More Informative Descriptions 3647060108 | 0.0.89 | prints a line every 2 seconds | a played client log |
+| Complete Global Darkness 2874526487 | 1.0.6 | its program doesn't compile on this game version; rooms still go dark | every client log |
+| NT Medical Records 3843082391 | 1.4.1 | its records aren't saved | no file after weeks of play |
+| Quality Ammo Boxes LUA 2954460511 | 1.1.2 | a red line per ammunition box, which is made all the same | in play |
+| Advanced AI 3822006749, Crew Initiative 3852883015, Crew Mining 3850406123, Improved Bots 3852045630, PathFinding Overhaul 3853853786, NTCS Bot AI Support 3853158818, Smarter Bot AI 3343911734 and forks, AI NPCs 3074046183, AICRew 3850056821 | – | they command the same bots; the host is also told by a server message | their Workshop pages |
+| Enhanced Reactors: Reactor Management 3354732876, Hazardous Reactors 2547888957 | – | the author says bots can't run the reactor | their Workshop pages |
 
 ## Tested with
 

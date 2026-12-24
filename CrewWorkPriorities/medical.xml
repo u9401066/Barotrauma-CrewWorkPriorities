@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   CWP 醫療知識表。物品自己宣告的治療（SuitableTreatment）CWP 會自動讀；這裡補上模組寫在程式裡、物品沒有宣告的治療方法。
-  每個 <Pack mod="套件名稱"> 只在那個套件啟用時才讀，可以為任何醫療模組和它的 add-on 各寫一段（名稱用逗號分隔，符合任一個就讀）。
-  2.22.2：CWP 自己寫好的各模組段落搬到 Integrations/<模組>/medical.xml（整合子模組），在原來的位置用 <Include file="…" /> 讀進來，
-  順序和內容都跟以前一樣；你自己加的 <Pack> 照樣寫在這個檔案裡。
+  每個 <Pack mod="模組"> 只在那個模組啟用時才讀，可以為任何醫療模組和它的 add-on 各寫一段（用逗號分隔，符合任一個就讀）。模組寫它在
+  模組清單上的名稱、工坊編號（改了名字也認得），或 Integrations/<模組>/integration.xml 的 key。
+  CWP 寫好的在 Integrations/<模組>/medical.xml，由下面的 <Include file="…" /> 照順序讀進來；那個模組在設定裡關掉就不讀。
+  你自己加的 <Pack> 寫在 ModConfigs/CrewWorkPriorities/facts/ 的 .xml 檔裡（更新 CWP 不會蓋掉，而且先讀），或寫在這個檔案裡。
   cwp_medical 會列出讀到的內容；寫錯的 ID 會列在「medical.xml 警告」，其他照常讀。
 
   <Treat item="物品ID,…" affliction="病症ID,…" type="病症類型,…" except="病症ID,…"
@@ -209,33 +210,23 @@
     <Chronic affliction="amputationtrauma" note="截肢的創傷：10 以下每秒自己退 0.5；處理出血與止痛" />
   </Pack>
 
-  <!-- Neurotrauma CS,Neurotrauma：搬到 Integrations/Neurotrauma/medical.xml（2.22.2，內容不變） -->
   <Include file="Integrations/Neurotrauma/medical.xml" />
 
-  <!-- Deep sea Warfare：搬到 Integrations/DeepSeaWarfare/medical.xml（2.22.2，內容不變） -->
   <Include file="Integrations/DeepSeaWarfare/medical.xml" />
 
-  <!-- Enhanced Armaments：搬到 Integrations/EnhancedArmaments/medical.xml（2.22.2，內容不變） -->
   <Include file="Integrations/EnhancedArmaments/medical.xml" />
 
-  <!-- Artifacts and Ruins Enhanced：搬到 Integrations/ArtifactsAndRuins/medical.xml（2.22.2，內容不變） -->
   <Include file="Integrations/ArtifactsAndRuins/medical.xml" />
 
-  <!-- EK Mods - Definitive Edition：搬到 Integrations/EKMods/medical.xml（2.22.2，內容不變） -->
   <Include file="Integrations/EKMods/medical.xml" />
 
-  <!-- Improved Husks：搬到 Integrations/ImprovedHusks/medical.xml（2.22.2，內容不變） -->
   <Include file="Integrations/ImprovedHusks/medical.xml" />
 
-  <!-- Barotraumatic：搬到 Integrations/Barotraumatic/medical.xml（2.22.2，內容不變） -->
   <Include file="Integrations/Barotraumatic/medical.xml" />
 
-  <!-- NT Medical Records：搬到 Integrations/Neurotrauma/medical.records.xml（2.22.2，內容不變） -->
-  <Include file="Integrations/Neurotrauma/medical.records.xml" />
+  <Include file="Integrations/NTMedicalRecords/medical.xml" />
 
-  <!-- NTCS Mission Expansion：搬到 Integrations/Neurotrauma/medical.missions.xml（2.22.2，內容不變） -->
-  <Include file="Integrations/Neurotrauma/medical.missions.xml" />
+  <Include file="Integrations/NTMissionExpansion/medical.xml" />
 
-  <!-- NTCS Gene Adaptation,NT Gene Adaptation &amp; NTCS：搬到 Integrations/Neurotrauma/medical.genes.xml（2.22.2，內容不變） -->
-  <Include file="Integrations/Neurotrauma/medical.genes.xml" />
+  <Include file="Integrations/NTGeneAdaptation/medical.xml" />
 </Medical>

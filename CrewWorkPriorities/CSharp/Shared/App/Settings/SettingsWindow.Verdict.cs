@@ -113,6 +113,7 @@ namespace CrewWorkPriorities
             SettingTab.Combat => "戰鬥",
             SettingTab.Logistics => "物流與母港",
             SettingTab.Comms => "通訊與紀錄",
+            SettingTab.Mods => "你的模組",
             SettingTab.Compat => "相容與安全",
             _ => "進階（暫留，2.23 決定）",
         });

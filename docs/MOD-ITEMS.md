@@ -29,8 +29,9 @@ flowchart LR
 
 - Wherever a setting takes `items`, each entry can be an item identifier or a tag. An entry that matches nothing
   loaded is reported as a settings warning (console, `cwp_status`, and `cwp_catalog`'s "設定警告" section).
-- `mod="A,B"` and `notmod="A,B"` on `<Carry>` and `<Wear>`, and `<Pack mod="A,B">` in `medical.xml`, compare with the
-  package names shown in the mod list, ignoring case. The core game's package is `Vanilla`.
+- `mod="A,B"` and `notmod="A,B"` on `<Carry>` and `<Wear>`, and `<Pack mod="A,B">` in `medical.xml`, name a mod by its name in the
+  mod list (ignoring case), its Workshop number (which a renamed upload keeps), or, for a mod CWP knows, the `key` of its
+  `integration.xml` (`neurotrauma`). The core game's package is `Vanilla`.
 - Bots take things only from the crew's own sub: the main sub, and subs of the same team docked to it (shuttles,
   drones). Never from someone else's hands, never cargo-mission items or store goods, and never from an outpost, except
   for the upkeep of the crew's own outpost (section 10).
@@ -232,7 +233,7 @@ reach.
 ```
 
 `tier` is `sidearm`, `heavy`, `special` or `melee`. A correction for one mod's weapons can ship as the same element
-inside `Integrations/<Mod>/integration.xml`; the host's own rules win.
+inside `Integrations/<Mod>/integration.xml`; the player's own facts (below) win over it, and settings.xml over both.
 
 `<Arm items="…" prefer="list">` restricts a profile to certain weapons in that order.
 
@@ -356,7 +357,9 @@ that come out worn don't count as a way to get an ingredient.
 
 **What CWP looks at.** The character's job identifier, its name, and the orders loaded from every package.
 
-**What works out of the box.** A job without a `<Job>` line gets the `<Default profile>` (`general`). Any order of any
+**What works out of the box.** A job without a `<Job>` line works like the listed job with the same **main skill** (2.27.0; the
+skill its definition marks `primary`): a mod's armourer with weapons gets the security officer's profile, a field surgeon with
+medical the doctor's. Without a main skill, or with one no listed job has, it gets the `<Default profile>` (`general`). Any order of any
 mod can be a `<Task order="…">`; unknown orders, report orders and `<ManualOnly>` orders are refused with a warning.
 `cwp_catalog` lists every order with its package and whether it can be automatic, and every job with its profile.
 
@@ -407,6 +410,31 @@ wrong ids in `medical.xml` (`cwp_medical`); items aboard that irradiate from ins
   dispensers, generators, any mod's) is refilled from the station's own spares, with what its own containable rules
   accept; the sub's spares only for a life-critical oxygen swap while docked, above the sub's readiness minimum. The
   sub's own such machines only while its air is at stake (`<Refuel sub="critical">`). NPC outposts are left alone.
+
+## Correcting one fact
+
+CWP reads what an item is good for from its definition, and sometimes the definition misleads it. Put the correction into a file of
+your own: `ModConfigs/CrewWorkPriorities/facts/`, any name ending in `.xml` (the folder, with an `example.txt`, is made when you
+first host or start a round). An update of CWP never touches it, and you can hand the file to others. Read by the host, or in single
+player, with the settings and at each round's start; `<Facts player="false">` leaves it out.
+
+```xml
+<Facts>
+  <Weapon items="somemodrifle" score="75" tier="heavy" />
+  <Pack mod="Imaginary Medkits">
+    <Treat item="somebandage" affliction="bleeding" effect="40" />
+  </Pack>
+  <Role items="somemodkit" is="medical" />
+</Facts>
+```
+
+| Element | As in | Who wins |
+| --- | --- | --- |
+| `<Weapon>` | section 2 | settings.xml, then this folder, then what CWP ships |
+| `<Pack mod>` | `medical.xml` (no `mod`: always) | this folder comes first: `Treat`, `Avoid`, `Derive`, `Ban` and the rest |
+| `<Role items is>` | what a mod's adapter declares: `medical`, `weapon`, `ammunition`, `armour`, `suit`, `valuable`, `tool` | this folder replaces it |
+
+A file that can't be read is left out with a warning; an unknown element, role or id is a warning too, and the rest counts.
 
 ## Checklist for mod authors
 

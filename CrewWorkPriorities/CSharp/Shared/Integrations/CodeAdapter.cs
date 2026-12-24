@@ -6,41 +6,28 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// A code adapter (2.22.2 §24): detects as its integration.xml says (<see cref="DataAdapter"/>) and declares what only code
-    /// can work out (item roles from the mod's own prefabs, Neurotrauma's capabilities, a treatment fact).
+    /// The code for one other mod (2.22.2 §24): what its row of the table can't say (item roles from its own prefabs, a treatment
+    /// fact, the station's machines). Made only while the mod is enabled. Core and feature code never name another mod; they ask the
+    /// registries (lint R26).
     /// </summary>
-    internal abstract class CodeAdapter : IIntegration
+    internal abstract class CodeAdapter
     {
-        /// <summary>The adapter's data (detection, name, owns).</summary>
-        protected readonly DataAdapter Data;
+        /// <summary>The mod's row of the table.</summary>
+        protected readonly ModRow Row;
 
-        /// <summary>Wraps the adapter read from its integration.xml.</summary>
-        protected CodeAdapter(DataAdapter data) { Data = data; }
+        protected CodeAdapter(ModRow row) { Row = row; }
 
-        /// <summary>The switch name and folder key.</summary>
-        public string Key => Data.Key;
+        /// <summary>The row's key, which is the switch's name.</summary>
+        public string Key => Row.Key;
 
-        /// <summary>As the data says (package names, workshop ids, DLC app id).</summary>
-        public Detection Detect() => Data.Detect();
+        /// <summary>What holds whatever the switch says (nothing by default).</summary>
+        public virtual void DeclareCore() { }
 
-        /// <summary>Declares the mod's facts (called only when detected and switched on).</summary>
+        /// <summary>Declares the mod's facts (its switch is on).</summary>
         public abstract void Declare(Facts facts);
-
-        /// <summary>
-        /// 2.22.10 (SPEC-2.22.10 §3.10, D-10.11): declares what the mod's own loaded code brings, at every load and whatever
-        /// its &lt;Integrations&gt; switch says (the switch turns off only the adapter's extras). Nothing by default.
-        /// </summary>
-        public virtual void DeclareCore(Facts facts) { }
 
         /// <summary>Its in-memory fixes and "未修" entries (none by default).</summary>
         public virtual IEnumerable<ContentFix> Fixes() => Enumerable.Empty<ContentFix>();
-
-        /// <summary>The item prefabs the detected package defines (empty when it isn't enabled).</summary>
-        protected IEnumerable<ItemPrefab> OwnItems()
-        {
-            var found = Data.Detect();
-            return found.Found ? Detection.ItemsOf(found.Name) : Enumerable.Empty<ItemPrefab>();
-        }
 
         /// <summary>
         /// Declares each of the mod's items' roles by what its definition is made of (<see cref="RoleOf"/>); returns how many

@@ -105,4 +105,14 @@
   <cwpmenu.main.full>すべての設定</cwpmenu.main.full>
   <cwpmenu.main.where>ロビー：MOD設定、ラウンド中：ESC</cwpmenu.main.where>
   <cwpmenu.main.desc>ここにあるのは、よく変える設定だけです。すべての設定、検索、プリセットがそろった画面は、ロビーやエディターの「設定 › MOD設定」か、ラウンド中の ESC から開けます。ここで変えた内容は、次にゲームを始めたときに反映されます。</cwpmenu.main.desc>
+  <cwpmenu.needs>[mod]が必要</cwpmenu.needs>
+  <cwpmenu.mods.off>このMODは無効</cwpmenu.mods.off>
+  <cwpmenu.mods.server>サーバーが見つけたMODです。乗組員はサーバーが動かすので、サーバーにある物だけが有効です。説明文は手元のCWPのものです。</cwpmenu.mods.server>
+  <cwpmenu.mods.untold>サーバーからMODの情報がありません。</cwpmenu.mods.untold>
+  <cwpmenu.mods.none>CWPが個別に対応しているMODは有効になっていません。</cwpmenu.mods.none>
+  <cwpmenu.mods.only>CWPが認識しています。特別な対応は不要です。</cwpmenu.mods.only>
+  <cwpmenu.mods.newer>CWPのデータはバージョン[version]に基づいています。お使いの物の方が新しいので、おかしな点があればお知らせください。</cwpmenu.mods.newer>
+  <cwpmenu.mods.others>その他のMOD</cwpmenu.mods.others>
+  <cwpmenu.mods.counts>設定は不要です。[content]個はアイテム、職業、生物の機能から判断し、[places]個は艦と場所（構造は毎ラウンド読み取り）、[looks]個は見た目、音、画面だけを変えます。[programs]個は独自のプログラムだけで、その動作はCWPからは分かりません。一覧はコンソールで cwp_mods と入力してください。</cwpmenu.mods.counts>
+  <cwpmenu.mods.absent>CWPが対応していて、有効になっていないMOD：[mods]</cwpmenu.mods.absent>
 </infotexts>

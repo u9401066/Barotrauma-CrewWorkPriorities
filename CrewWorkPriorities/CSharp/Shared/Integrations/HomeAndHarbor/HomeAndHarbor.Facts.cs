@@ -19,22 +19,8 @@ namespace CrewWorkPriorities
         private const string DeskDistance = "DeskJobWanderDistance";
         /// <summary>2.26.2: the attribute that names the role of a workstation's dweller in the DLC's conversations, and the manager's (its own code asks for the same word).</summary>
         private const string SpeakerTag = "ConversationSpeakerTag", ManagerTag = "outpostmanager";
-        /// <summary>The adapter's key (integration.xml), to find it among the loaded adapters.</summary>
-        private const string AdapterKey = "homeandharbor";
-
-        /// <summary>Declares the two machine types and the pest tag (the load line counts them: "母港事實 3").</summary>
-        private static void DeclareHome(Facts facts)
-        {
-            facts.ResidentMachineType(ResourceGenerator);
-            facts.PenType(CreatureGenerator);
-            facts.PestTag(OutpostPest);
-        }
-
         /// <summary>
-        /// The same three names straight into <see cref="HomeFacts"/>, whenever the DLC is enabled, whatever
-        /// &lt;Integrations homeandharbor&gt; says: through 2.22.6 the home code knew them unconditionally (literals), so a
-        /// cwp_board legacy round (which turns the Integrations switches off) and the switch off keep the 2.22.6 answers.
-        /// The switch only decides whether the load line reports them (Declare).
+        /// The two machine types, the pest tag and the desks, whenever the DLC is enabled: what belongs to the dwellers.
         /// </summary>
         private static void DeclareBase()
         {
@@ -43,7 +29,6 @@ namespace CrewWorkPriorities
             HomeFacts.PestTag(OutpostPest);
             HomeFacts.DeskAttribute(DeskDistance);
             HomeFacts.ManagerDesk(SpeakerTag, ManagerTag);
-            DeclareCatalog();
         }
 
         /// <summary>
@@ -53,18 +38,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static string FactsProblem()
         {
-            bool found = false;
-            foreach (var integration in Integrations.All)
-            {
-                if (integration.Key != AdapterKey) { continue; }
-                try { found = integration.Detect().Found; }
-                catch (System.Exception e)
-                {
-                    ModLog.Error("整合 " + AdapterKey, e);
-                    return null;
-                }
-                break;
-            }
+            bool found = Mods.Of("homeandharbor")?.Found != null;
             int machines = HomeFacts.MachineTypeCount, pens = HomeFacts.PenTypeCount, pests = HomeFacts.PestTagCount;
             if (found ? machines == 1 && pens == 1 && pests == 1 : HomeFacts.Count == 0) { return null; }
             return found

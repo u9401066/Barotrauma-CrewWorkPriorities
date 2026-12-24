@@ -4,6 +4,13 @@
 
 ## Current focus
 
+- **2.27.0, the mods module** (2026-12-24, merged, G73): `Foundation/Compatibility/Facts/Mods.cs` is the only reader of the enabled packages (lint R46),
+  `Domain/Mods/ModTable.cs` the rule, `SchemaNeeds.cs` which settings need a mod: a new setting that only matters at the own station or with
+  Neurotrauma gets its row there, a retired one leaves. `HomeAndHarbor.DeclareNeeds` stays in `DeclareCore`: the balance needs it with the switch off too.
+  To see in play: the tab strip with 11 tabs, the "needs ..." column, food and crates still reaching the station with `homeandharbor` off, and
+  `ModConfigs/CrewWorkPriorities/facts/example.txt` in a single-player round. For the release texts: the settings sync is format 2, so a client and a
+  server with different CWP versions can't show each other's settings; "off" now also covers a mod's medicine, except what must never be used
+  on a person, and for Home & Harbor it only means the vent nests and the dirty rooms.
 - **2.27.0, the ship's watch** (2026-12-24, merged, G72): `Duties/ShipWatch` (the `Keep` lease, a tether that means "aboard": `Leases.Beyond`),
   `Domain/Watch/WatchRules.cs`, the seat in `Gunnery.Seat.cs`. To see in play: with a creature known at sea he goes to his gun and the round ends;
   nobody is called from a carry to take the watch; a leak with only one welder aboard is sealed by the watch; do bots reach every periscope while docked.

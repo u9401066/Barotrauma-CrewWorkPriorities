@@ -1,3 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 整合（2.22.2）：Complete Global Darkness 的偵測資料；2.22.2 只偵測和回報；開關 <Integrations globaldarkness>。 -->
-<Integration key="globaldarkness" name="Complete Global Darkness" packages="Complete Global Darkness" workshop="2874526487" owns="" />
+<Integration key="globaldarkness" name="Complete Global Darkness" workshop="2874526487" packages="Complete Global Darkness" tested="1.0.6">
+  <Problem line="mods.partial" upto="1.0.6" />
+</Integration>

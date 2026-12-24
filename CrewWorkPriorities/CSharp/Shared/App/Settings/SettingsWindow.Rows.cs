@@ -41,6 +41,8 @@ namespace CrewWorkPriorities
             public GUIButton Reset;
             /// <summary>The list the row is in.</summary>
             public GUIListBox Owner;
+            /// <summary>It has no effect now: greyed, nothing to change.</summary>
+            public bool Lacks;
         }
 
         /// <summary>The height of one row (scaled with the UI).</summary>
@@ -63,7 +65,8 @@ namespace CrewWorkPriorities
             var rows = (snapshot.Rows ?? Array.Empty<SettingRow>()).Where(r => r.Tab == tab).ToList();
             // 2.25.0: what the cabinet at hand is for (not while the server has it switched off).
             if (tab == SettingTab.Logistics && rows.Exists(r => r.Key == "stockfixes.assign" && Parse(r.Value) == 1f)) { AddCabinet(list); }
-            AddSections(list, rows);
+            if (tab == SettingTab.Mods) { AddMods(list, rows); }
+            else { AddSections(list, rows); }
             if (tab == SettingTab.Choices) { AddNote(list, Text("cwpmenu.choices.note", ChoicesNote)); }
             if (tab == SettingTab.Overview) { BuildOverview(list); }
             else if (rows.Count == 0) { AddNote(list, Text("cwpmenu.empty", "這一頁沒有設定。")); }
@@ -125,16 +128,18 @@ namespace CrewWorkPriorities
             var line = new GUILayoutGroup(new RectTransform(new Vector2(1f, 0f), list.Content.RectTransform) { MinSize = new Point(0, RowHeight) },
                 isHorizontal: true, childAnchor: Anchor.CenterLeft) { RelativeSpacing = 0.01f };
             var view = new RowView { Row = row, Owner = list };
+            string lacks = Lacks(row);
+            view.Lacks = lacks != null;
             view.Label = new GUITextBlock(new RectTransform(new Vector2(0.46f, 1f), line.RectTransform), LabelOf(row), font: GUIStyle.SmallFont)
             {
                 ToolTip = TipOf(row),
                 AutoScaleHorizontal = true,
             };
             suppress = true;
-            try { AddEditor(line, view, mayEdit); }
+            try { AddEditor(line, view, mayEdit && !view.Lacks); }
             finally { suppress = false; }
-            string applies = row.Applies == SettingApplies.NextRound ? Text("cwpmenu.nextround", "下一回合生效")
-                : row.Applies == SettingApplies.NextLaunch ? Text("cwpmenu.nextlaunch", "重開遊戲生效") : "";
+            string applies = lacks ?? (row.Applies == SettingApplies.NextRound ? Text("cwpmenu.nextround", "下一回合生效")
+                : row.Applies == SettingApplies.NextLaunch ? Text("cwpmenu.nextlaunch", "重開遊戲生效") : "");
             new GUITextBlock(new RectTransform(new Vector2(0.12f, 1f), line.RectTransform), applies, textColor: GUIStyle.TextColorDim, font: GUIStyle.SmallFont)
             {
                 AutoScaleHorizontal = true,
@@ -300,8 +305,8 @@ namespace CrewWorkPriorities
         {
             var row = view.Row;
             bool waiting = pending.ContainsKey(row.Key), overridden = !Same(row, row.Value, row.Shipped);
-            view.Label.OverrideTextColor(waiting ? GUIStyle.Green : overridden ? GUIStyle.Orange : GUIStyle.TextColorNormal);
-            view.Reset.Enabled = MayEdit && (waiting || overridden || row.FromUser);
+            view.Label.OverrideTextColor(waiting ? GUIStyle.Green : view.Lacks ? GUIStyle.TextColorDim : overridden ? GUIStyle.Orange : GUIStyle.TextColorNormal);
+            view.Reset.Enabled = MayEdit && !view.Lacks && (waiting || overridden || row.FromUser);
         }
 
         /// <summary>The value an editor shows: the pending edit (null: the shipped value), else the value in force.</summary>

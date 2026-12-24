@@ -1,3 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 整合（2.22.2）：Neurotrauma 的偵測資料（套件名稱、工坊 ID）。轉接的程式在 CSharp/Shared/Integrations/Neurotrauma；開關 <Integrations neurotrauma>。 -->
-<Integration key="neurotrauma" name="Neurotrauma" packages="Neurotrauma CS,Neurotrauma" workshop="3744761298" owns="" />
+<!-- keeps：關掉時只關病名別名；手術、血型、骨折、器官、意識由它自己的程式帶來，醫療包也照讀。tested 是 medical.xml 核對過的版本。 -->
+<Integration key="neurotrauma" name="Neurotrauma" workshop="3744761298" packages="Neurotrauma CS,Neurotrauma" program="Neurotrauma"
+             gives="surgery,bloodtypes,fractures,organs,consciousness,medicine" keeps="true" tested="2.1.0" />

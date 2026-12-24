@@ -1,8 +1,7 @@
 // contract 2.22.3 C0 (SPEC-2.22.3 §3.3, §4.2): the frozen layout table. Owner after C0: K2 (it may move a section after
 // reading its class summary and records the move in the 2.22.3 NOTES-K2, removed at its settle; the self-check fails only on unmapped sections).
 // 2.22.3 K2: the table read against every registered SettingsSection and its class summary (Refuel, Tidy added; Carry, Readiness,
-// Lights to Logistics; Bans, Rounds, Watch, Passengers, Scanner to Medical); the Integrations switches are features (their tab
-// is Compat, not Advanced); Applies checked by grep (the 2.22.3 NOTES-K2, removed): the Integrations switches and logfile apply at once (Wiring.cs
+// Lights to Logistics; Bans, Rounds, Watch, Passengers, Scanner to Medical); Applies checked by grep (the 2.22.3 NOTES-K2, removed): the Integrations switches and logfile apply at once (Wiring.cs
 // Config.Loaded → Integrations.Redeclare; LogFile.Wanted reads Fixes.LogFile.On at every write), and of ContentFixes only the
 // repairs already made in memory wait for a restart (the extinguisher's is checked at every spray).
 using System;
@@ -41,12 +40,11 @@ namespace CrewWorkPriorities
         };
 
         /// <summary>
-        /// Fixes switches whose kind is Feature, not Restore (§3.3): "section.attr" in lower case, or "section.*". K2: every
-        /// &lt;Integrations&gt; adapter switch (its false turns an adapter off, not back to an older CWP path; §4.2 puts it in Compat).
+        /// Fixes switches whose kind is Feature, not Restore (§3.3): "section.attr" in lower case, or "section.*".
         /// </summary>
         private static readonly HashSet<string> features = new HashSet<string>(StringComparer.Ordinal)
         {
-            "incidentfixes.salvage", "gearfixes.alarm", "combatfixes.standasideall", "combatfixes.laneplayers", "shipfixes.pressuredoors", "integrations.*",
+            "incidentfixes.salvage", "gearfixes.alarm", "combatfixes.standasideall", "combatfixes.laneplayers", "shipfixes.pressuredoors",
             // 2.22.4 (SPEC-2.22.4 §8): the order ask is a new line, not an older path.
             "machinefixes.orderask",
             // 2.22.5 (C0, SPEC-2.22.5 §4.4, §8): recovery, the door restore and the departure devices are new behaviour (vanilla
@@ -208,6 +206,7 @@ namespace CrewWorkPriorities
                 : root ? (attr == "enabled" ? SettingTab.Overview : attr == "trace" ? SettingTab.Comms : SettingTab.Board)
                 : tabOverrides.TryGetValue(s.Key, out var moved) ? moved : TabOf(section);
             s.Applies = AppliesOf(s, root);
+            s.Needs = SchemaNeeds.Of(section, s.Key);
         }
 
         /// <summary>A section's tab declared by its feature (<see cref="SettingsSection.Tab"/>; Config.Load, before the section is read).</summary>
@@ -283,7 +282,7 @@ namespace CrewWorkPriorities
             Put(SettingTab.Choices, "Purchase", "Consent");
             Put(SettingTab.Comms, "Speech", "Logging", "Audit", "RuntimeFixes");
             // Neurotrauma's section names its own tab (SettingsSection.Tab, Integrations/Neurotrauma; a mod's name stays out of here, R26).
-            Put(SettingTab.Compat, "Integrations", "ContentFixes", "SafetyFixes");
+            Put(SettingTab.Compat, "ContentFixes", "SafetyFixes");
             return t;
         }
     }

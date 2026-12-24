@@ -47,7 +47,7 @@ namespace CrewWorkPriorities
         /// <summary>Whether an item prefab is a workstation (looked at once per prefab).</summary>
         private static readonly Dictionary<ItemPrefab, bool> workstations = new Dictionary<ItemPrefab, bool>();
 
-        /// <summary>Declares the rule and the readers (with the DLC enabled; from the constructor, after the facts were cleared).</summary>
+        /// <summary>Declares the rule and the readers (with the DLC enabled and its switch on).</summary>
         private static void DeclareInfestation()
         {
             ventPrefabs.Clear();

@@ -1182,18 +1182,18 @@
   <!-- Integrations/ImprovedHusks/medical.xml -->
   <cwptext.487a1388>no medicine; someone has to help push it off the head</cwptext.487a1388>
   <cwptext.b66d3045>no antidote: unable to move at all after about 3 minutes; above 75 it brings a husk infection (use calyxanide)</cwptext.b66d3045>
+  <!-- Integrations/NTGeneAdaptation/medical.xml -->
+  <cwptext.50a31147>caused by a tainted gene: take that gene out of the gene splicer</cwptext.50a31147>
+  <!-- Integrations/NTMedicalRecords/medical.xml -->
+  <cwptext.fffed492>the medical records tablet is no treatment: used on a patient it only opens the record for the user (a bot has no screen, nothing happens)</cwptext.fffed492>
+  <!-- Integrations/NTMissionExpansion/medical.xml -->
+  <cwptext.7d078fb1>clinical trial drug: brings heart, nerve or bleeding side effects during the voyage; the player decides who gets it</cwptext.7d078fb1>
+  <cwptext.b2e4d5ab>can only be brought to the destination</cwptext.b2e4d5ab>
   <!-- Integrations/Neurotrauma/NtBridge.cs -->
   <cwptext.02fb2eab>Neurotrauma doesn't know this person yet</cwptext.02fb2eab>
   <cwptext.0d38222f>error: [0]</cwptext.0d38222f>
   <cwptext.ac62a0cd>Neurotrauma has no procedure for [0]</cwptext.ac62a0cd>
   <cwptext.c09dae34>a different Neurotrauma version (the surgery kit can't be used from here)</cwptext.c09dae34>
-  <!-- Integrations/Neurotrauma/medical.genes.xml -->
-  <cwptext.50a31147>caused by a tainted gene: take that gene out of the gene splicer</cwptext.50a31147>
-  <!-- Integrations/Neurotrauma/medical.missions.xml -->
-  <cwptext.7d078fb1>clinical trial drug: brings heart, nerve or bleeding side effects during the voyage; the player decides who gets it</cwptext.7d078fb1>
-  <cwptext.b2e4d5ab>can only be brought to the destination</cwptext.b2e4d5ab>
-  <!-- Integrations/Neurotrauma/medical.records.xml -->
-  <cwptext.fffed492>the medical records tablet is no treatment: used on a patient it only opens the record for the user (a bot has no screen, nothing happens)</cwptext.fffed492>
   <!-- Integrations/Neurotrauma/medical.xml -->
   <cwptext.015a3d7f>at 15 or less it goes down by 0.05 a second by itself; from 15 to 20 it is stuck, above 25 it can cut an artery</cwptext.015a3d7f>
   <cwptext.0257d35c>stopping the bleeding, then waiting for recovery or a transfusion</cwptext.0257d35c>

@@ -81,6 +81,7 @@ namespace CrewWorkPriorities
                 foreach (var job in JobPrefab.Prefabs.OrderBy(p => p.Identifier.Value))
                 {
                     Config.JobProfiles.TryGetValue(job.Identifier, out var profile);
+                    if (profile == null && Config.DefaultProfile != null) { profile = Config.ProfileBySkill(job.PrimarySkill?.Identifier ?? Identifier.Empty) ?? Config.DefaultProfile; }
                     string auto = string.Join(", ", job.AutonomousObjectives.Select(a => a.Option.IsEmpty ? a.Identifier.Value : $"{a.Identifier}({a.Option})"));
                     sb.AppendLine($"{job.Identifier,-24} {(job.HiddenJob ? "隱藏" : "可雇用")}  CWP={profile?.Id ?? "原版"}  名稱={job.Name.Value}  來源={job.ContentPackage?.Name}");
                     sb.AppendLine($"    原版自主工作：{(auto.Length > 0 ? auto : "無")}");

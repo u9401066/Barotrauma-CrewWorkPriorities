@@ -29,11 +29,12 @@ namespace CrewWorkPriorities
         {
             reason = string.IsNullOrEmpty(reason) ? "ok" : reason;
             var (preset, modified) = PresetNow();
+            var mods = reason == "disabled" ? null : ModsNow?.Invoke();
             var rows = reason == "disabled" ? new List<SettingRow>() : Schema.All.OrderBy(s => s.Order).Select(RowOf).ToList();
             return new SettingsSnapshot
             {
                 SchemaVersion = Schema.Version, ModVersion = Config.ModVersion, Preset = preset, PresetModified = modified,
-                Revision = Revision, MayEdit = mayEdit, Reason = reason, Rows = rows,
+                Revision = Revision, MayEdit = mayEdit, Reason = reason, Rows = rows, Mods = mods,
             };
         }
 
@@ -74,7 +75,7 @@ namespace CrewWorkPriorities
                     if (!float.IsNaN(s.Min) && v < s.Min) { v = s.Min; }
                     return Number(s, v);
                 case SettingType.Choice:
-                    string word = (raw ?? s.Default ?? "").Trim().ToLowerInvariant();
+                    string word = Schema.Word(s.Choices, raw ?? s.Default);
                     return s.Choices == null || s.Choices.Contains(word) ? word : s.Default ?? "";
                 case SettingType.Ids:
                     return string.Join(",", (raw ?? s.Default ?? "").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(w => w.Trim().ToLowerInvariant()));

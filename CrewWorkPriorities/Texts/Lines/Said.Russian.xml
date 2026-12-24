@@ -1182,18 +1182,18 @@
   <!-- Integrations/ImprovedHusks/medical.xml -->
   <cwptext.487a1388>лекарства нет; снять с головы должен помочь кто-то другой</cwptext.487a1388>
   <cwptext.b66d3045>противоядия нет: примерно через 3 минуты полная неподвижность; выше 75 приносит заражение хаском (нужен calyxanide)</cwptext.b66d3045>
+  <!-- Integrations/NTGeneAdaptation/medical.xml -->
+  <cwptext.50a31147>вызвано испорченным геном: вынуть этот ген из генного сплайсера</cwptext.50a31147>
+  <!-- Integrations/NTMedicalRecords/medical.xml -->
+  <cwptext.fffed492>планшет с историей болезни не лечит: на пациенте он лишь открывает запись тому, кто его применил (у бота нет экрана, ничего не будет)</cwptext.fffed492>
+  <!-- Integrations/NTMissionExpansion/medical.xml -->
+  <cwptext.7d078fb1>препарат клинических испытаний: в рейсе даёт побочные эффекты на сердце, нервы или кровь; кому давать, решает игрок</cwptext.7d078fb1>
+  <cwptext.b2e4d5ab>можно только доставить до места назначения</cwptext.b2e4d5ab>
   <!-- Integrations/Neurotrauma/NtBridge.cs -->
   <cwptext.02fb2eab>Neurotrauma еще не знает этого человека</cwptext.02fb2eab>
   <cwptext.0d38222f>ошибка: [0]</cwptext.0d38222f>
   <cwptext.ac62a0cd>в Neurotrauma нет процедуры для [0]</cwptext.ac62a0cd>
   <cwptext.c09dae34>другая версия Neurotrauma (использовать отсюда хирургический набор нельзя)</cwptext.c09dae34>
-  <!-- Integrations/Neurotrauma/medical.genes.xml -->
-  <cwptext.50a31147>вызвано испорченным геном: вынуть этот ген из генного сплайсера</cwptext.50a31147>
-  <!-- Integrations/Neurotrauma/medical.missions.xml -->
-  <cwptext.7d078fb1>препарат клинических испытаний: в рейсе даёт побочные эффекты на сердце, нервы или кровь; кому давать, решает игрок</cwptext.7d078fb1>
-  <cwptext.b2e4d5ab>можно только доставить до места назначения</cwptext.b2e4d5ab>
-  <!-- Integrations/Neurotrauma/medical.records.xml -->
-  <cwptext.fffed492>планшет с историей болезни не лечит: на пациенте он лишь открывает запись тому, кто его применил (у бота нет экрана, ничего не будет)</cwptext.fffed492>
   <!-- Integrations/Neurotrauma/medical.xml -->
   <cwptext.015a3d7f>при 15 и ниже само убывает на 0,05 в секунду; от 15 до 20 не меняется, выше 25 может порезать артерию</cwptext.015a3d7f>
   <cwptext.0257d35c>остановка крови, затем восстановление или переливание</cwptext.0257d35c>

@@ -105,4 +105,14 @@
   <cwpmenu.main.full>All settings</cwpmenu.main.full>
   <cwpmenu.main.where>Lobby: Mod Settings; round: ESC</cwpmenu.main.where>
   <cwpmenu.main.desc>Only the settings players change most are here. The full window, with every setting, search and presets, is in a lobby or an editor under Settings > Mod Settings, and in a round behind ESC. What you change here counts in your next game.</cwpmenu.main.desc>
+  <cwpmenu.needs>needs [mod]</cwpmenu.needs>
+  <cwpmenu.mods.off>this mod isn't enabled</cwpmenu.mods.off>
+  <cwpmenu.mods.server>These are the mods the server found: the crew is run there, so only what the server has counts. The descriptions come from your own CWP.</cwpmenu.mods.server>
+  <cwpmenu.mods.untold>The server didn't say which mods it has.</cwpmenu.mods.untold>
+  <cwpmenu.mods.none>None of the mods CWP knows by name is enabled.</cwpmenu.mods.none>
+  <cwpmenu.mods.only>CWP recognises it; it needs nothing special.</cwpmenu.mods.only>
+  <cwpmenu.mods.newer>CWP's data was written for version [version]; yours is newer. If something looks wrong, please tell us.</cwpmenu.mods.newer>
+  <cwpmenu.mods.others>Other mods</cwpmenu.mods.others>
+  <cwpmenu.mods.counts>Nothing to set: [content] are recognised by what their items, jobs and creatures are, [places] are boats and places (their layout is read each round), [looks] only change pictures, sound or windows. [programs] are only a program of their own; what it does CWP can't read. cwp_mods in the console lists them.</cwpmenu.mods.counts>
+  <cwpmenu.mods.absent>CWP also knows these, but they aren't enabled: [mods]</cwpmenu.mods.absent>
 </infotexts>

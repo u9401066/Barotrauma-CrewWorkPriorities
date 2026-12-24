@@ -274,6 +274,10 @@ shipped; the owner tests in play.
     a stock job handed over goes on, "to be bought" only for what the crew doesn't make itself.
   - [x] **The ship's watch** (2026-12-24, merged, G72): one hand keeps the boat, docked and at sea, in place of the reactor warden, the dock watch and
     the gun watch's own roster; changing a rod is ordinary exclusive work. Built on both sides and with the harness. **Not run in the game.**
+  - [x] **The mods module** (2026-12-24, merged, G73): one snapshot of the player's mods, one table of those CWP knows (`Integrations/*/integration.xml`,
+    `neighbours.xml`), a settings page "Your mods", settings that need a missing mod are grey, a folder for a player's own facts, `cwp_mods`; a job
+    without a line works like the listed job with the same main skill. `inspect.ps1 mods` runs the table over 12 mod lists. **Not run in the game.**
+    Left: the known problems in `!status` (with T1-8), `<Animal temper>` (with M1), rows 2 to 7 of M21.
 - [ ] **2.28.0** The enemy crews' skill as the player's choice, shipped as vanilla, and PvP (G55, G56, G60).
 - [ ] The leftovers of 2.25.2 (what only play can show, native readers), the 48 kept switches, Gun/Watch on the
   board, S2 (R38/R23) and the older lists: see ROADMAP.

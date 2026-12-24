@@ -1182,18 +1182,18 @@
   <!-- Integrations/ImprovedHusks/medical.xml -->
   <cwptext.487a1388>薬はない。頭に取り付かれたら誰かに引きはがしてもらう</cwptext.487a1388>
   <cwptext.b66d3045>解毒剤はない：約 3 分後に完全に動けなくなる。75 以上でハスク感染を伴う（calyxanide を使う）</cwptext.b66d3045>
+  <!-- Integrations/NTGeneAdaptation/medical.xml -->
+  <cwptext.50a31147>汚染された遺伝子が原因：その遺伝子を遺伝子スプライサーから外す</cwptext.50a31147>
+  <!-- Integrations/NTMedicalRecords/medical.xml -->
+  <cwptext.fffed492>カルテ端末は治療ではない：患者に使っても使用者にカルテが開くだけ（ボットには画面がなく何も起きない）</cwptext.fffed492>
+  <!-- Integrations/NTMissionExpansion/medical.xml -->
+  <cwptext.7d078fb1>治験薬：注射後、航海中に心臓・神経・出血の副作用が出る。誰に使うかはプレイヤーが決める</cwptext.7d078fb1>
+  <cwptext.b2e4d5ab>目的地まで運ぶしかない</cwptext.b2e4d5ab>
   <!-- Integrations/Neurotrauma/NtBridge.cs -->
   <cwptext.02fb2eab>Neurotraumaにこの人がまだ登録されていない</cwptext.02fb2eab>
   <cwptext.0d38222f>エラー：[0]</cwptext.0d38222f>
   <cwptext.ac62a0cd>Neurotraumaに[0]の処理がない</cwptext.ac62a0cd>
   <cwptext.c09dae34>Neurotraumaのバージョンが違う（手術キットの呼び出し方が見つからない）</cwptext.c09dae34>
-  <!-- Integrations/Neurotrauma/medical.genes.xml -->
-  <cwptext.50a31147>汚染された遺伝子が原因：その遺伝子を遺伝子スプライサーから外す</cwptext.50a31147>
-  <!-- Integrations/Neurotrauma/medical.missions.xml -->
-  <cwptext.7d078fb1>治験薬：注射後、航海中に心臓・神経・出血の副作用が出る。誰に使うかはプレイヤーが決める</cwptext.7d078fb1>
-  <cwptext.b2e4d5ab>目的地まで運ぶしかない</cwptext.b2e4d5ab>
-  <!-- Integrations/Neurotrauma/medical.records.xml -->
-  <cwptext.fffed492>カルテ端末は治療ではない：患者に使っても使用者にカルテが開くだけ（ボットには画面がなく何も起きない）</cwptext.fffed492>
   <!-- Integrations/Neurotrauma/medical.xml -->
   <cwptext.015a3d7f>15 以下なら毎秒 0.05 ずつ自然に減る。15～20 では減らず、25 以上で動脈を傷つける恐れ</cwptext.015a3d7f>
   <cwptext.0257d35c>止血して、自然回復か輸血</cwptext.0257d35c>

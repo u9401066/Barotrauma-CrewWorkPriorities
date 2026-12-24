@@ -9,4 +9,11 @@
   <!-- 2.22.2 deep review 3: the same set as at the last backup: this save still holds them; [path] the earlier backup. -->
   <cwpline.safety.unknownitems.kept>[CWP] The save still holds [count] items whose mods aren't loaded ([owners]); vanilla deletes them at the next save after it loads them (the current sub's at this round's end). This save still has them: enable the mods again and load it. Any already deleted are in the earlier backup: [path] (copying it over the save loses every round since).</cwpline.safety.unknownitems.kept>
   <cwpline.safety.backup.off>(Backups are off.)</cwpline.safety.backup.off>
+  <!-- 2.27.0: another mod known to go wrong ([mod], its name): the first round's console and the settings window's page "Your mods". -->
+  <cwpline.mods.crewai>[mod] commands the same bots as CWP. Both will pull at them. Use one of the two; which one is your choice.</cwpline.mods.crewai>
+  <cwpline.mods.flood>[mod] is unfinished and prints a line every 2 seconds, so everyone else's messages drown. Better switch it off.</cwpline.mods.flood>
+  <cwpline.mods.nobots>[mod]: its author says bots can't run this reactor. A player has to look after it.</cwpline.mods.nobots>
+  <cwpline.mods.norecords>[mod]: its records aren't saved; they are gone when the server stops.</cwpline.mods.norecords>
+  <cwpline.mods.partial>[mod]: its program doesn't compile on this game version. Rooms and the sea still go dark; no glow around people, hidden names and half-blind monsters don't work.</cwpline.mods.partial>
+  <cwpline.mods.redline>[mod] prints a red line each time an ammunition box is made: it was written for an older game version. The box is made all the same.</cwpline.mods.redline>
 </infotexts>

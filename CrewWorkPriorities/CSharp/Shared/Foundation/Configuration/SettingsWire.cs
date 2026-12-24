@@ -17,14 +17,15 @@ using System.Text;
 namespace CrewWorkPriorities
 {
     /// <summary>The settings sync's messages (2.22.3 §3.5): their ids, the format number and the encoders and decoders.</summary>
-    internal static class SettingsWire
+    internal static partial class SettingsWire
     {
         /// <summary>The message ids: c→s get, s→c state, c→s set, s→c result (to the sender only).</summary>
         public const string Get = "cwp.cfg.get", State = "cwp.cfg.state", Set = "cwp.cfg.set", Result = "cwp.cfg.result";
         /// <summary>2.24.0: a player's own language: one string, "auto" or a language's name (client to server; back when he chose it in the chat).</summary>
         public const string Language = "cwp.lang";
         /// <summary>The format number every header starts with, and the most UTF-8 bytes of body in one state page.</summary>
-        public const int Format = 1, PageBytes = 12000;
+        /// <remarks>2 since 2.27.0: the state's header also carries the mods found (SettingsWire.Mods.cs).</remarks>
+        public const int Format = 2, PageBytes = 12000;
 
         /// <summary>The field separator (U+001F, unit) and the row separator (U+001E, record).</summary>
         private const char Field = '\u001F', Row = '\u001E';
@@ -80,7 +81,8 @@ namespace CrewWorkPriorities
             for (int i = 0; i < bodies.Count; i++)
             {
                 string header = string.Join("|", FormatText, Head(s?.SchemaVersion), Int(s?.Revision ?? 0), Int(i + 1), Int(bodies.Count), Head(s?.Preset),
-                    Bit(s?.PresetModified == true), Bit(s?.MayEdit == true), Head(s?.ModVersion), Bit(full), Head(s?.Reason ?? "ok"));
+                    Bit(s?.PresetModified == true), Bit(s?.MayEdit == true), Head(s?.ModVersion), Bit(full), Head(s?.Reason ?? "ok"),
+                    i == 0 ? ModsText(s?.Mods) : "");
                 pages.Add((header, bodies[i]));
             }
             return pages;
@@ -91,7 +93,7 @@ namespace CrewWorkPriorities
         {
             page = null;
             var h = header?.Split('|');
-            if (h == null || h.Length != 11 || h[0] != FormatText) { return false; }
+            if (h == null || h.Length != 12 || h[0] != FormatText) { return false; }
             if (!TryInt(h[2], out int revision) || !TryInt(h[3], out int number) || !TryInt(h[4], out int pages) || number < 1 || pages < number) { return false; }
             if (!TryBit(h[6], out bool modified) || !TryBit(h[7], out bool mayEdit) || !TryBit(h[9], out bool full)) { return false; }
             var rows = new List<SettingRow>();
@@ -107,7 +109,7 @@ namespace CrewWorkPriorities
             page = new StatePage
             {
                 SchemaVersion = h[1], Revision = revision, Page = number, Pages = pages, Preset = h[5], Modified = modified, MayEdit = mayEdit,
-                ModVersion = h[8], Full = full, Reason = h[10], Rows = rows,
+                ModVersion = h[8], Full = full, Reason = h[10], Rows = rows, Mods = ModsOf(h[11]),
             };
             return true;
         }
@@ -318,6 +320,8 @@ namespace CrewWorkPriorities
         public bool Modified, MayEdit, Full;
         /// <summary>The rows of this page.</summary>
         public List<SettingRow> Rows;
+        /// <summary>The mods found on the server (the first page only; null: not told).</summary>
+        public ModsPage Mods;
     }
 
     /// <summary>One decoded set request (2.22.3 §3.5).</summary>

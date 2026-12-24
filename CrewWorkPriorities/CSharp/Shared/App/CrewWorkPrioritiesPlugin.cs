@@ -30,6 +30,7 @@ namespace CrewWorkPriorities
             LuaCsSetup.Instance.Hook.Add("cwp.storage", "cwp.storage", (object[] args) => Storage.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.ready", "cwp.ready", (object[] args) => Readiness.Report());
             LuaCsSetup.Instance.Hook.Add("cwp.compat", "cwp.compat", (object[] args) => CompatReport.Command());
+            LuaCsSetup.Instance.Hook.Add("cwp.mods", "cwp.mods", (object[] args) => Integrations.Report());
             LuaCsSetup.Instance.Hook.Add("cwp.medical", "cwp.medical", (object[] args) => MedicalKnowledge.Command());
             LuaCsSetup.Instance.Hook.Add("cwp.perf", "cwp.perf", (object[] args) => Perf.Report());
             LuaCsSetup.Instance.Hook.Add("cwp.medreport", "cwp.medreport", (object[] args) => MedBrief.Command());
@@ -65,6 +66,7 @@ namespace CrewWorkPriorities
                 catch (System.Exception e) { ModLog.Error("消耗紀錄讀取", e); }
                 // Lua mods have patched by now: which of them (and of the C# mods) touch CWP's methods.
                 CompatReport.RoundStarted();
+                Integrations.RoundStarted();
                 // 2.21.1: the round's opening line (version, sub, crew, every switch).
                 Outcomes.RoundStarted();
                 // 2.22.4 (§3.6): the frame driver's hook again (idempotent by identifier).

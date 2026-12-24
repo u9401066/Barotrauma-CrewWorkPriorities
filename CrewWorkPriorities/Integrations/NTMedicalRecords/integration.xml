@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Integration key="ntrecords" name="NT Medical Records" workshop="3843082391" packages="NT Medical Records" gives="medicine" tested="1.4.1">
+  <Problem line="mods.norecords" upto="1.4.1" />
+</Integration>

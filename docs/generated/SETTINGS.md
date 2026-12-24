@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-754 keys: Feature 328, Ops 18, Value 363, Restore 45; 45 kept restore switches, 127 retired keys (both below).
+761 keys: Feature 323, Ops 18, Value 375, Restore 45; 45 kept restore switches, 129 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -737,17 +737,29 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Audit enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 稽核（2.21.3）：只讀，不改任何 bot 的行為。 |
 | `<Audit lines>` | Value | problems | problems, all, off | now / 立即 | Audit lines | 稽核印哪些 | lines：problems（只印異常和回合報告）／all（連計數也即時印）／off（只記錄，cwp_status 看得到） |
 
+## Your mods / 你的模組
+
+| Key | Kind | Default | Range / choices | Applies | English | 繁體中文 | Note / 說明 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `<Integrations artifactsandruins>` | Value | auto | auto, off | now / 立即 | Artifacts and Ruins Enhanced support | Artifacts and Ruins Enhanced 轉接 |  |
+| `<Integrations barotraumatic>` | Value | auto | auto, off | now / 立即 | Barotraumatic support | Barotraumatic 轉接 |  |
+| `<Integrations deepseawarfare>` | Value | auto | auto, off | now / 立即 | Deep Sea Warfare support | Deep sea Warfare 轉接 |  |
+| `<Integrations ekmods>` | Value | auto | auto, off | now / 立即 | EK Mods - Definitive Edition support | EK Mods - Definitive Edition 轉接 |  |
+| `<Integrations enhancedarmaments>` | Value | auto | auto, off | now / 立即 | Enhanced Armaments support | Enhanced Armaments 轉接 | enhancedarmaments：醫療包、護甲／武器／彈藥的角色、讀不出來的武器分級。 |
+| `<Integrations haloweapons>` | Value | auto | auto, off | now / 立即 | HaloWeapons support | HaloWeapons 轉接 | haloweapons：UNSC 止血泡沫只用在自己身上（給別人用時，效果落在使用者身上），和物品角色。 |
+| `<Integrations homeandharbor>` | Value | auto | auto, off | now / 立即 | Home &amp; Harbor support | Home &amp; Harbor 轉接 | homeandharbor：off 時不清通風口蟲巢，也不打掃會長巢的房間。 |
+| `<Integrations improvedhusks>` | Value | auto | auto, off | now / 立即 | Improved Husks support | Improved Husks 轉接 |  |
+| `<Integrations ntgenes>` | Value | auto | auto, off | now / 立即 | NTCS Gene Adaptation support | NTCS Gene Adaptation 轉接 | ntgenes：它的醫療包。 |
+| `<Integrations ntrecords>` | Value | auto | auto, off | now / 立即 | NT Medical Records support | NT Medical Records 轉接 |  |
+| `<Integrations ntmissions>` | Value | auto | auto, off | now / 立即 | NTCS Mission Expansion support | NTCS Mission Expansion 轉接 |  |
+| `<Integrations neurotrauma>` | Value | auto | auto, off | now / 立即 | Neurotrauma support | Neurotrauma 轉接 | neurotrauma：off 只關病名別名 |
+| `<Facts neighbours>` | Feature | true |  | now / 立即 | Say what is known to go wrong | 說出知道會出的問題 | neighbours="false"：第一回合不在主控台說哪個模組知道會出問題（設定視窗的「你的模組」照樣寫）。 |
+| `<Facts player>` | Feature | true |  | now / 立即 | Read your own corrections | 讀你自己的更正 | player="false"：不讀那個資料夾。 |
+
 ## Compatibility / 相容
 
 | Key | Kind | Default | Range / choices | Applies | English | 繁體中文 | Note / 說明 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `<Integrations neurotrauma>` | Feature | true |  | now / 立即 | Neurotrauma support | Neurotrauma 轉接 | neurotrauma（2.22.10）：關掉時只關 Neurotrauma 轉接的額外資料（病名別名） |
-| `<Integrations enhancedarmaments>` | Feature | true |  | now / 立即 | Enhanced Armaments support | Enhanced Armaments 轉接 |  |
-| `<Integrations haloweapons>` | Feature | true |  | now / 立即 | HaloWeapons support | HaloWeapons 轉接 | haloweapons：UNSC 止血泡沫不修補，bot 只用在自己身上。 |
-| `<Integrations deepseawarfare>` | Feature | true |  | now / 立即 | Deep Sea Warfare support | Deep sea Warfare 轉接 |  |
-| `<Integrations homeandharbor>` | Feature | true |  | now / 立即 | Home &amp; Harbor support | Home &amp; Harbor 轉接 |  |
-| `<Integrations enhancedimmersion>` | Feature | true |  | now / 立即 | Enhanced Immersion support | Enhanced Immersion 轉接 |  |
-| `<Integrations globaldarkness>` | Feature | true |  | now / 立即 | Global Darkness support | Global Darkness 轉接 |  |
 | `<SafetyFixes modlist>` | Ops | true |  | now / 立即 | Mod list check | 模組清單比對 | modlist：開局時記下啟用的模組 |
 | `<SafetyFixes unknownitems>` | Ops | true |  | now / 立即 | Items from missing mods | 存檔裡沒載入的物品 | unknownitems：第一次開局時，存檔裡屬於沒載入的模組的物品，按模組各算一行 |
 | `<SafetyFixes backups>` | Ops | true |  | now / 立即 | Save backups | 存檔備份 | backups：有這種物品時先把存檔複製到 ModConfigs/CrewWorkPriorities/backups（CWP 從不還原、也不刪除） |
@@ -983,6 +995,8 @@ A settings file that names one is noted once per start and the key is ignored. 2
 | `<HomePort spareoxygen>` | 2.27.0 | 2.20.5 的自家哨站：備用氧氣 |
 | `<HomePort sparefuel>` | 2.27.0 | 2.20.5 的自家哨站：備用燃料 |
 | `<Upkeep restockextra>` | 2.27.0 | 補哨站時多補幾個 |
+| `<Integrations enhancedimmersion>` | 2.27.0 | Enhanced Immersion 轉接（它沒有要開關的東西） |
+| `<Integrations globaldarkness>` | 2.27.0 | Global Darkness 轉接（它沒有要開關的東西） |
 | `<Upkeep restockpriority>` | 2.27.0 | 補哨站的優先度 |
 | `<HomeFixes stationcap>` | 2.27.0 | 哨站多的有上限 |
 | `<HomeFixes handover>` | 2.27.0 | 哨站搬運換手不砍新的人 |

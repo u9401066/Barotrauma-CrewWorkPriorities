@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     /// (&lt;Gunnery&gt;, &lt;Husks&gt;…) is read by that feature's Settings class, named in its
     /// <see cref="Module.Sections"/>. The file is polled and reloaded when it changes.
     /// </summary>
-    internal static class Config
+    internal static partial class Config
     {
         private const string PackageName = "Crew Work Priorities";
         /// <summary>CWP's Steam Workshop item (filelist.xml steamworkshopid).</summary>
@@ -64,13 +64,6 @@ namespace CrewWorkPriorities
 
         public static bool IsAuthority => GameMain.NetworkMember == null || GameMain.NetworkMember.IsServer;
 
-        /// <summary>Any of the comma-separated package names is enabled (case-insensitive): medical.xml packs, mod="…"/notmod="…" in profiles.</summary>
-        internal static bool AnyEnabled(string mods)
-        {
-            var names = (mods ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            return names.Any(n => ContentPackageManager.EnabledPackages.All.Any(p => string.Equals(p.Name, n, StringComparison.OrdinalIgnoreCase)));
-        }
-
         public static readonly Identifier[] DefaultManualOnly = new[]
         {
             "follow", "wait", "return", "getitem", "findweapon", "prepareforexpedition", "setchargepct",
@@ -89,16 +82,9 @@ namespace CrewWorkPriorities
         /// filelist.xml, and everything read by path (priorities.xml, medical.xml, Integrations, Presets) was missing for every
         /// subscriber. By the exact name first (a local copy), then the Workshop id, then a title that starts with the name.
         /// </summary>
-        internal static ContentPackage Package
-        {
-            get
-            {
-                var enabled = ContentPackageManager.EnabledPackages.All;
-                return enabled.FirstOrDefault(p => p.Name == PackageName) ??
-                    enabled.FirstOrDefault(p => p.UgcId.TryUnwrap(out ContentPackageId id) && id.StringRepresentation == WorkshopId) ??
-                    enabled.FirstOrDefault(p => p.Name.StartsWith(PackageName, StringComparison.OrdinalIgnoreCase));
-            }
-        }
+        internal static ContentPackage Package => (Mods.All.FirstOrDefault(p => p.Name == PackageName) ??
+            Mods.All.FirstOrDefault(p => p.Id == WorkshopId) ??
+            Mods.All.FirstOrDefault(p => p.Name.StartsWith(PackageName, StringComparison.OrdinalIgnoreCase)))?.Package;
 
         public static string ModDir => Package?.Dir ?? Path.Combine("LocalMods", "CrewWorkPriorities");
 
@@ -136,6 +122,8 @@ namespace CrewWorkPriorities
             LastLoadOk = false;
             try
             {
+                // 2.27.0 (M20): the mods first: the weapon rules, the medicine packs and the profiles' mod="…" ask which are there.
+                Mods.Take();
                 if (!File.Exists(path)) { return $"[CWP] 找不到設定檔：{path}"; }
                 // 2.22.2 (C0, ADDENDUM §10): the host's settings.xml over the shipped file (K1; the C0 stub returns it unchanged).
                 var shipped = XDocument.Load(path).Root;
@@ -249,6 +237,7 @@ namespace CrewWorkPriorities
 
                 Profiles = resolved;
                 JobProfiles = jobs;
+                skillProfiles = BySkill(jobs);
                 CharacterProfiles = chars;
                 DefaultProfile = defaultProfile;
                 Fallback = fallback;
@@ -283,6 +272,7 @@ namespace CrewWorkPriorities
             if (elements.Count > 1 && !section.Merged) { warnings.Add($"<{section.Tag}> 出現 {elements.Count} 次，只用最後一個"); }
             // 2.22.3: a section that names its window tab says so before its reads are classified.
             if (section.Tab.HasValue) { SchemaLayout.Map(section.Tag, section.Tab.Value); }
+            if (section.Needs.HasValue) { SchemaNeeds.Map(section.Tag, section.Needs.Value); }
             var reader = new SectionReader(section.Tag, elements.LastOrDefault(), root, warnings);
             try { section.Load(reader); }
             catch (Exception e)
@@ -316,7 +306,7 @@ namespace CrewWorkPriorities
             try
             {
                 string path = Path.Combine(ModDir, FileName);
-                if (File.Exists(path) && (File.GetLastWriteTimeUtc(path) != lastWriteTime || UserSettings.Changed()))
+                if (File.Exists(path) && (File.GetLastWriteTimeUtc(path) != lastWriteTime || UserSettings.Changed() || (force && PlayerFacts.Changed())))
                 {
                     var at = File.GetLastWriteTimeUtc(path);
                     string line = Load();
@@ -377,17 +367,6 @@ namespace CrewWorkPriorities
             character.IsBot &&
             character.OnOurTeam() &&
             character.AIController is HumanAIController;
-
-        /// <summary>Returns the profile for a bot, or null when the bot keeps vanilla behaviour.</summary>
-        public static Profile GetProfile(Character character)
-        {
-            if (!Enabled || character?.Info == null) { return null; }
-            if (CharacterProfiles.TryGetValue(character.Name ?? "", out var byName)) { return byName; }
-            var job = character.Info.Job?.Prefab?.Identifier ?? Identifier.Empty;
-            if (!job.IsEmpty && JobProfiles.TryGetValue(job, out var byJob)) { return byJob; }
-            // Unmapped jobs (captain, modded jobs) on our crew still work instead of idling.
-            return character.OnOurTeam() ? DefaultProfile : null;
-        }
 
         public static float PriorityFor(Profile profile, TaskEntry entry)
         {

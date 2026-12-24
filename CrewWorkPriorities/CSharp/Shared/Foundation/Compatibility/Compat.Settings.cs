@@ -298,7 +298,7 @@ namespace CrewWorkPriorities
             {
                 SchemaVersion = snapshot.SchemaVersion, ModVersion = snapshot.ModVersion, Preset = snapshot.Preset, PresetModified = snapshot.PresetModified,
                 Revision = snapshot.Revision, MayEdit = menu && SettingsAccess.MayEdit(sub.Client), Reason = menu ? SettingsAccess.Reason(sub.Client) : "disabled",
-                Rows = menu ? snapshot.Rows : Array.Empty<SettingRow>(),
+                Rows = menu ? snapshot.Rows : Array.Empty<SettingRow>(), Mods = menu ? snapshot.Mods : null,
             };
             foreach (var (header, body) in SettingsWire.EncodeState(mine, full)) { Send(sub.Client, SettingsWire.State, header, body); }
         }

@@ -111,19 +111,33 @@
   <cwp.setting.incidentfixes.salvagetime>Salvage time (s)</cwp.setting.incidentfixes.salvagetime>
   <cwp.setting.incidentfixes.salvageminprice>Valuable from price</cwp.setting.incidentfixes.salvageminprice>
   <cwp.setting.integrations.neurotrauma>Neurotrauma support</cwp.setting.integrations.neurotrauma>
-  <cwp.setting.integrations.neurotrauma.desc>CWP's Neurotrauma adapter extras: affliction name aliases only. Its surgery, blood types, fractures, organs and consciousness are known whenever Neurotrauma is loaded, whatever this says; to turn CWP's medical care off use Medical, Surgery or BloodBank.</cwp.setting.integrations.neurotrauma.desc>
+  <cwp.setting.integrations.neurotrauma.desc>The medics know its injuries, blood types, organs and surgery, and use its medicines and operating tables. Off: only the grouping of its ailments goes. To turn CWP's care off, use Medical, Surgery or Blood bank.</cwp.setting.integrations.neurotrauma.desc>
   <cwp.setting.integrations.enhancedarmaments>Enhanced Armaments support</cwp.setting.integrations.enhancedarmaments>
-  <cwp.setting.integrations.enhancedarmaments.desc>CWP's Enhanced Armaments adapter: armour, weapons and ammunition roles.</cwp.setting.integrations.enhancedarmaments.desc>
+  <cwp.setting.integrations.enhancedarmaments.desc>Its poisons and latex are kept away from patients, and its armour, weapons and ammunition are told apart for the boarding party.</cwp.setting.integrations.enhancedarmaments.desc>
   <cwp.setting.integrations.haloweapons>HaloWeapons support</cwp.setting.integrations.haloweapons>
-  <cwp.setting.integrations.haloweapons.desc>CWP's HaloWeapons adapter: hemostatic foam on oneself only, and item roles.</cwp.setting.integrations.haloweapons.desc>
+  <cwp.setting.integrations.haloweapons.desc>Its hemostatic foam is used only on oneself (given to someone else, it heals the giver), and its weapons and armour are told apart.</cwp.setting.integrations.haloweapons.desc>
   <cwp.setting.integrations.deepseawarfare>Deep Sea Warfare support</cwp.setting.integrations.deepseawarfare>
-  <cwp.setting.integrations.deepseawarfare.desc>CWP's Deep Sea Warfare adapter: its medical pack.</cwp.setting.integrations.deepseawarfare.desc>
+  <cwp.setting.integrations.deepseawarfare.desc>Its medical kits, antidotes and strong painkillers are used for what they really help with, and its gunpowder never on a patient.</cwp.setting.integrations.deepseawarfare.desc>
   <cwp.setting.integrations.homeandharbor>Home &amp; Harbor support</cwp.setting.integrations.homeandharbor>
-  <cwp.setting.integrations.homeandharbor.desc>CWP's Home &amp; Harbor adapter.</cwp.setting.integrations.homeandharbor.desc>
-  <cwp.setting.integrations.enhancedimmersion>Enhanced Immersion support</cwp.setting.integrations.enhancedimmersion>
-  <cwp.setting.integrations.enhancedimmersion.desc>CWP's Enhanced Immersion adapter.</cwp.setting.integrations.enhancedimmersion.desc>
-  <cwp.setting.integrations.globaldarkness>Global Darkness support</cwp.setting.integrations.globaldarkness>
-  <cwp.setting.integrations.globaldarkness.desc>CWP's Complete Global Darkness adapter.</cwp.setting.integrations.globaldarkness.desc>
+  <cwp.setting.integrations.homeandharbor.desc>The crew looks after your own station: it burns out nests in the vents and cleans the rooms they come from, knows what the station needs, which devices can be bought and what new modules cost. Off: the nests and the dirt are yours. The rest stays: what crosses the dock and who works there is set under Logistics and home port.</cwp.setting.integrations.homeandharbor.desc>
+  <cwp.setting.integrations.artifactsandruins>Artifacts and Ruins Enhanced support</cwp.setting.integrations.artifactsandruins>
+  <cwp.setting.integrations.artifactsandruins.desc>The medics know the cures for its artifact infections, and never inject its harmful serums.</cwp.setting.integrations.artifactsandruins.desc>
+  <cwp.setting.integrations.barotraumatic>Barotraumatic support</cwp.setting.integrations.barotraumatic>
+  <cwp.setting.integrations.barotraumatic.desc>The medics know which effects of its creatures pass by themselves, and which can't be treated.</cwp.setting.integrations.barotraumatic.desc>
+  <cwp.setting.integrations.ekmods>EK Mods - Definitive Edition support</cwp.setting.integrations.ekmods>
+  <cwp.setting.integrations.ekmods.desc>The medics don't try to treat its hidden helper effects.</cwp.setting.integrations.ekmods.desc>
+  <cwp.setting.integrations.improvedhusks>Improved Husks support</cwp.setting.integrations.improvedhusks>
+  <cwp.setting.integrations.improvedhusks.desc>The medics know which stages of its husk infection have no cure, and what to use for the rest.</cwp.setting.integrations.improvedhusks.desc>
+  <cwp.setting.integrations.ntrecords>NT Medical Records support</cwp.setting.integrations.ntrecords>
+  <cwp.setting.integrations.ntrecords.desc>The medics test blood so that its records can show the type, and don't take its tablet for a treatment.</cwp.setting.integrations.ntrecords.desc>
+  <cwp.setting.integrations.ntmissions>NTCS Mission Expansion support</cwp.setting.integrations.ntmissions>
+  <cwp.setting.integrations.ntmissions.desc>The medics keep its transport patients alive on the way without trying to cure what only the destination can, and leave its trial drugs to you.</cwp.setting.integrations.ntmissions.desc>
+  <cwp.setting.integrations.ntgenes>NTCS Gene Adaptation support</cwp.setting.integrations.ntgenes>
+  <cwp.setting.integrations.ntgenes.desc>The medics tell what a good gene does from an illness, and say which tainted gene to take out.</cwp.setting.integrations.ntgenes.desc>
+  <cwp.setting.facts.player>Read your own corrections</cwp.setting.facts.player>
+  <cwp.setting.facts.player.desc>When CWP takes another mod's item for the wrong thing, a file in ModConfigs/CrewWorkPriorities/facts (see example.txt there) puts it right: weapons, medicine, what an item is for. Updates of CWP leave the folder alone. Read by the host only.</cwp.setting.facts.player.desc>
+  <cwp.setting.facts.neighbours>Say what is known to go wrong</cwp.setting.facts.neighbours>
+  <cwp.setting.facts.neighbours.desc>In the first round the console names an enabled mod that is known to fail, flood the console or command the same bots, with what to do. This page shows it either way.</cwp.setting.facts.neighbours.desc>
   <cwp.setting.knowingfixes.stalehold>Keep last seen (s)</cwp.setting.knowingfixes.stalehold>
   <cwp.setting.machinefixes.orderask>Ask before leaving an order</cwp.setting.machinefixes.orderask>
   <cwp.setting.machinefixes.orderask.desc>A bot on a player's order that is the only one free for a life or ship job asks that player. It never changes the order.</cwp.setting.machinefixes.orderask.desc>
@@ -1182,6 +1196,7 @@
   <cwp.section.incidentfixes>Incident fixes</cwp.section.incidentfixes>
   <cwp.section.injuries>Injuries</cwp.section.injuries>
   <cwp.section.integrations>Mod integrations</cwp.section.integrations>
+  <cwp.section.facts>Your corrections, and warnings</cwp.section.facts>
   <cwp.section.investigate>Investigate</cwp.section.investigate>
   <cwp.section.kills>Kills</cwp.section.kills>
   <cwp.section.knowingfixes>Knowing fixes</cwp.section.knowingfixes>
@@ -1242,6 +1257,7 @@
   <cwp.tab.combat>Combat</cwp.tab.combat>
   <cwp.tab.logistics>Logistics</cwp.tab.logistics>
   <cwp.tab.comms>Comms</cwp.tab.comms>
+  <cwp.tab.mods>Your mods</cwp.tab.mods>
   <cwp.tab.compat>Compatibility</cwp.tab.compat>
   <cwp.tab.advanced>Advanced (kept until 2.23 decides)</cwp.tab.advanced>
   <cwp.choice.air>Air only</cwp.choice.air>

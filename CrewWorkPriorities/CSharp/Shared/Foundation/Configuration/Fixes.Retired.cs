@@ -179,6 +179,8 @@ namespace CrewWorkPriorities
             new RetiredKey("HomePort", "spareoxygen", "2.27.0", "2.20.5 的自家哨站：備用氧氣"),
             new RetiredKey("HomePort", "sparefuel", "2.27.0", "2.20.5 的自家哨站：備用燃料"),
             new RetiredKey("Upkeep", "restockextra", "2.27.0", "補哨站時多補幾個"),
+            new RetiredKey("Integrations", "enhancedimmersion", "2.27.0", "Enhanced Immersion 轉接（它沒有要開關的東西）"),
+            new RetiredKey("Integrations", "globaldarkness", "2.27.0", "Global Darkness 轉接（它沒有要開關的東西）"),
             new RetiredKey("Upkeep", "restockpriority", "2.27.0", "補哨站的優先度"),
             new RetiredKey("HomeFixes", "stationcap", "2.27.0", "哨站多的有上限"),
             new RetiredKey("HomeFixes", "handover", "2.27.0", "哨站搬運換手不砍新的人"),

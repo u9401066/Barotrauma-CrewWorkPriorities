@@ -577,7 +577,8 @@
     2.20.1：焊槍和水位都到不了的單一破洞（見上面「焊補可及」）在危急時也派一顆（不需要 minbreaches 個）；高處的破洞改成走到正下方
     （左右 1.5 公尺內、同一間房、距離 5 公尺內）就丟，以前要走到破洞 2 公尺內才丟，天花板的破洞永遠丟不出去。
 
-  沒有對應 <Job> 的職業（例如模組職業）用 <Default profile="..."> 指定的 profile；拿掉 <Default> 則維持原版行為。
+  沒有對應 <Job> 的職業（例如模組職業）照主要技能相同的已列職業做事（2.27.0：主要技能是武器的用保安的 profile，是醫療的用醫師的）；
+  沒有主要技能、或沒有已列的職業有那項技能，才用 <Default profile="..."> 指定的 profile；拿掉 <Default> 則維持原版行為。
   只套用在我方船員，前哨站 NPC、海盜等不受影響。
 
   危急自救：原版 bot 只在「治療自己」這項工作排到最前面時才用藥，戰鬥、逃命時排不到，
@@ -3917,14 +3918,25 @@
        -->
   <MachineFixes orderask="true" />
 
-  <!-- 整合（2.22.2）：每個其他模組一個轉接（Integrations/<模組>/），只在記憶體裡修補那個模組自己宣告的用途有明顯錯的地方，不改平衡，
-       每項修補都寫紀錄、都能關。開局時每個轉接寫一行 [CWP 整合]（有沒有偵測到那個模組）。
-       false：那個轉接 2.22.2 新加的事實和修補關掉；原本就有的行為照它原來的開關。
-       haloweapons：UNSC 止血泡沫不修補，bot 只用在自己身上。
-       neurotrauma（2.22.10）：關掉時只關 Neurotrauma 轉接的額外資料（病名別名）；Neurotrauma 本身的手術、血型、骨折、器官、意識照常認得。
+  <!-- 你的模組（2.27.0）：CWP 為每個認得的模組做什麼，各有一個開關。設定視窗的「你的模組」分頁列出找到哪些、版本、做什麼、知道會出的問題。
+       auto（出廠值）：那個模組有啟用，CWP 替它做的就開；沒有啟用就什麼都不做，也不說話。off：不做；只有它那些絕不能用在人身上的東西
+         （醫療包的 <Avoid>，例如會當場爆炸的火藥）照樣不用。以前寫的 true 當 auto，false 當 off。
+       模組先照工坊編號找（改了名字也認得），再照名字；表在 Integrations/<模組>/integration.xml。不在表裡的模組照它的東西能做什麼來用，不用設定。
+       neurotrauma：off 只關病名別名；它自己的程式帶來的手術、血型、骨折、器官、意識，和醫療包照留。
          要在 Neurotrauma 下關掉 CWP 的醫療，用 <Medical enabled>、<Surgery enabled>、<BloodBank enabled>，不是這個開關。
-       cwp_compat 只列出你有裝的模組的修補和未修項。 -->
-  <Integrations neurotrauma="true" enhancedarmaments="true" haloweapons="true" deepseawarfare="true" homeandharbor="true" enhancedimmersion="true" globaldarkness="true" />
+       enhancedarmaments：醫療包、護甲／武器／彈藥的角色、讀不出來的武器分級。
+       haloweapons：UNSC 止血泡沫只用在自己身上（給別人用時，效果落在使用者身上），和物品角色。
+       homeandharbor：off 時不清通風口蟲巢，也不打掃會長巢的房間。哨站的東西是什麼、缺什麼照樣認得：居民自己的機器不碰，
+         兩邊平衡不會把哨站的食物、潛水裝和蓋模組的貨箱搬走。要整個不管哨站，用 <Home enabled>。
+       deepseawarfare、artifactsandruins、ekmods、improvedhusks、barotraumatic、ntrecords、ntmissions、ntgenes：它的醫療包。
+       cwp_mods 列出每個模組怎麼照顧；cwp_compat 列出修補、未修項，和哪些模組改了同一個原版方法。 -->
+  <Integrations neurotrauma="auto" enhancedarmaments="auto" haloweapons="auto" homeandharbor="auto" deepseawarfare="auto" artifactsandruins="auto" ekmods="auto" improvedhusks="auto" barotraumatic="auto" ntrecords="auto" ntmissions="auto" ntgenes="auto" />
+
+  <!-- 你的更正（2.27.0）：CWP 把別的模組的東西認錯時，在 ModConfigs/CrewWorkPriorities/facts/ 放一個 .xml 檔更正（那個資料夾裡有 example.txt）；
+       更新 CWP 不會蓋掉，也可以給別人用。只在主機（或單人遊戲）讀，載入設定和開局時各讀一次。
+       player="false"：不讀那個資料夾。
+       neighbours="false"：第一回合不在主控台說哪個模組知道會出問題（設定視窗的「你的模組」照樣寫）。 -->
+  <Facts player="true" neighbours="true" />
 
   <!-- 玩家要求的別名（2.22.1）：<Alias item="物品識別碼" words="鋼,鋼條,steel bar" /> 讓「!拿 鋼」找得到那個物品；用逗號、全形逗號或頓號分開。
        不寫也可以：本來就認得伺服器語言的名稱、英文名稱和識別碼（大小寫、全形半形、空格和「·・-_」都不計）。 -->
@@ -4619,7 +4631,7 @@
          items 是下限（塑膠封口、嗎啡），treats 讓療效不輸它們的模組藥也算（有原版的會先拿原版的） -->
     <Carry role="guard,assist" items="antibleeding2,antibleeding1" treats="bleeding" count="2" />
     <Carry role="guard,assist" items="antibleeding2" treats="burn" count="1" />
-    <Carry role="guard,assist" items="antidama1" treats="damage" count="1" notmod="Neurotrauma CS,Neurotrauma" />
+    <Carry role="guard,assist" items="antidama1" treats="damage" count="1" notmod="neurotrauma" />
     <!-- 麻痹（例如麻痹鯊的咬傷）會自己一直加重、只有抗麻痹藥能退：陪同的人各帶 1 支 -->
     <Carry role="guard,assist,medic" items="antiparalysis" treats="paralysis" count="1" />
   </Escort>
@@ -4627,12 +4639,12 @@
   <!-- 所有人共用：急救能力、一個止血用品（止血泡沫等同效藥品也算）、一支嗎啡、耳機（藥品損管時不延後） -->
   <Profile id="crew" firstaid="true" selfcare="60" watch="1">
     <!-- 原版：塑膠封口、繃帶或同效藥 -->
-    <Carry items="antibleeding2,antibleeding1" treats="bleeding" count="1" priority="25" notmod="Neurotrauma CS,Neurotrauma" />
+    <Carry items="antibleeding2,antibleeding1" treats="bleeding" count="1" priority="25" notmod="neurotrauma" />
     <!-- Neurotrauma：不找同效藥（縫合線、凝膠要醫療技能，失敗會傷人）；每人一條止血帶（動脈斷裂時救命） -->
-    <Carry items="antibleeding2,antibleeding1" count="1" priority="25" mod="Neurotrauma CS,Neurotrauma" />
-    <Carry items="tourniquet" count="1" priority="26" mod="Neurotrauma CS,Neurotrauma" />
+    <Carry items="antibleeding2,antibleeding1" count="1" priority="25" mod="neurotrauma" />
+    <Carry items="tourniquet" count="1" priority="26" mod="neurotrauma" />
     <!-- Neurotrauma 拿掉了嗎啡治外傷的宣告，bot 不會拿它來治傷：裝了 NT 就不帶 -->
-    <Carry items="antidama1" count="1" priority="24" notmod="Neurotrauma CS,Neurotrauma" />
+    <Carry items="antidama1" count="1" priority="24" notmod="neurotrauma" />
     <Wear slot="headset" items="headset" priority="45" />
   </Profile>
 
@@ -4643,19 +4655,19 @@
     <Task order="operateweapons" when="combat" />
     <Task order="fixleaks" />
     <!-- 醫師常備藥：止血 > 止痛/內傷 > 失血，越前面的越高級越先拿 -->
-    <Carry items="antibleeding3,antibleeding2,antibleeding1" treats="bleeding" count="4" priority="57" notmod="Neurotrauma CS,Neurotrauma" />
+    <Carry items="antibleeding3,antibleeding2,antibleeding1" treats="bleeding" count="4" priority="57" notmod="neurotrauma" />
     <!-- Neurotrauma：凝膠要醫療 55，失敗可能心臟病發 → 塑膠封口、繃帶為主，凝膠只帶 1 個；止血帶 3 條 -->
-    <Carry items="antibleeding2,antibleeding1" count="4" priority="57" mod="Neurotrauma CS,Neurotrauma" />
-    <Carry items="antibleeding3" count="1" priority="52" mod="Neurotrauma CS,Neurotrauma" />
-    <Carry items="tourniquet" count="3" priority="54" mod="Neurotrauma CS,Neurotrauma" />
+    <Carry items="antibleeding2,antibleeding1" count="4" priority="57" mod="neurotrauma" />
+    <Carry items="antibleeding3" count="1" priority="52" mod="neurotrauma" />
+    <Carry items="tourniquet" count="3" priority="54" mod="neurotrauma" />
     <Carry items="antidama2,antidama1" count="3" priority="56" />
     <Carry items="antibloodloss2,antibloodloss1" count="2" priority="55" />
     <Carry items="liquidoxygenite" count="1" priority="40" when="peace" />
     <!-- 健康掃描器（2.20.0，見 <Scanner>）：優先度 21，排在驗血型、抽血（22）之後；頭戴式的要戴頭盔時（戰鬥、入侵、出艙）不戴，收在背包也算有 -->
-    <Wear slot="head" items="healthscanner" replace="true" priority="21" when="peace" notmod="Neurotrauma CS,Neurotrauma" />
+    <Wear slot="head" items="healthscanner" replace="true" priority="21" when="peace" notmod="neurotrauma" />
     <!-- Neurotrauma 把健康掃描器改成手持（要電池，對人用＝全身掃描）：帶在身上（背包格，不佔手）、裝電池（fill）；
          有電才算有掃描器（乘客評估、開刀前檢查時才看得到器官損傷等掃描器才顯示的傷）。電池空了醫官有空就自己換、在忙時請有空的人送來（<Scanner wait>，2.21.1） -->
-    <Carry items="healthscanner" count="1" fill="mobilebattery" fillmin="1" priority="21" when="peace" mod="Neurotrauma CS,Neurotrauma" />
+    <Carry items="healthscanner" count="1" fill="mobilebattery" fillmin="1" priority="21" when="peace" mod="neurotrauma" />
     <!-- 醫師最後配槍，且急救優先於領槍 -->
     <Arm rank="9" ammo="1" priority="48" />
   </Profile>

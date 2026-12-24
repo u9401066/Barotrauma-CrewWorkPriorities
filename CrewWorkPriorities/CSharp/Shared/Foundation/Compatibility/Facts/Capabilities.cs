@@ -1,5 +1,5 @@
-// contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §24.2, §24.5). Owner after fan-out: K1 (the Neurotrauma adapter declares them; the
-// NtBridge.Present branches in Medical/** become these questions). Empty: every capability is absent, as without the mod.
+// 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §24.2, §24.5). Empty: every capability is absent, as without the mod. 2.27.0 (M20): declared from
+// the gives="…" of the table's rows (Integrations.Load), whatever the mod's switch says; the settings window greys what needs one.
 using System.Collections.Generic;
 
 namespace CrewWorkPriorities
@@ -17,6 +17,8 @@ namespace CrewWorkPriorities
         Organs,
         /// <summary>Pain and consciousness signs.</summary>
         Consciousness,
+        /// <summary>A station of the crew's own.</summary>
+        Station,
     }
 
     /// <summary>The capabilities the adapters declared (2.22.2 §24.2).</summary>

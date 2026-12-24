@@ -1,0 +1,15 @@
+# Mod lists and what CWP's table must find in them (tools/inspect.ps1 mods; Domain/Mods/ModTable.cs on CrewWorkPriorities/Integrations and medical.xml). Tab separated.
+# mods: name;Workshop id;DLC app id;version, joined by |. off: keys the player switched off. found, packs (medical.xml's, in its order), problems: in the table's order.
+case	mods	off	found	packs	problems
+nothing but the game	Vanilla;;;1.0.0		-	Vanilla	-
+no package at all			-	-	-
+Neurotrauma as published	Vanilla;;;1.0.0|Neurotrauma CS;3744761298;;2.1.1		neurotrauma	Vanilla,neurotrauma	-
+Neurotrauma's upload under a new title	Vanilla;;;1.0.0|Medicine, but hard;3744761298;;3.0.0		neurotrauma	Vanilla,neurotrauma	-
+a local copy: the name, no id	Vanilla;;;1.0.0|neurotrauma cs;;;2.1.1		neurotrauma	Vanilla,neurotrauma	-
+a stranger with another id	Vanilla;;;1.0.0|Neuro;99;;1.0.0		-	Vanilla	-
+switched off: Neurotrauma's own part and its medicine stay	Vanilla;;;1.0.0|Neurotrauma CS;3744761298;;2.1.1	neurotrauma	neurotrauma(off)	Vanilla,neurotrauma	-
+switched off: of a mod's medicine only what never to use on anybody stays	Vanilla;;;1.0.0|Improved Husks;2085783214;;1.0.121|Barotraumatic;2518816103;;1.0.283	improvedhusks	barotraumatic,improvedhusks(off)	Vanilla,improvedhusks(avoid),barotraumatic	-
+the DLC has no Workshop id	Vanilla;;;1.0.0|Home & Harbor Expansion;;3714450;1.29.6.0		homeandharbor	Vanilla	-
+the old name of an add-on	Vanilla;;;1.0.0|NT Gene Adaptation & NTCS;;;1.5.2		ntgenes	Vanilla,ntgenes	-
+a known problem, and the same mod repaired	Vanilla;;;1.0.0|Complete Global Darkness;2874526487;;1.0.6|NT Medical Records;3843082391;;1.4.2		globaldarkness,ntrecords	Vanilla,ntrecords	globaldarkness:mods.partial
+two programs for the same bots	Vanilla;;;1.0.0|Improved Bots;3852045630;;2.0|Smarter Bot AI (fork);3660527466;;1.0		improvedbots,smarterbotai	Vanilla	improvedbots:mods.crewai,smarterbotai:mods.crewai

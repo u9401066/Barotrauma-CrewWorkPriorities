@@ -193,7 +193,7 @@ namespace CrewWorkPriorities
         private static readonly Regex LuaLineComment = new Regex(@"--[^\n]*", RegexOptions.Compiled);
 
         /// <summary>LuaCs itself (its default event hooks are part of the framework, not a mod's change).</summary>
-        private static bool IsLuaCsPackage(string name) =>
+        internal static bool IsLuaCsPackage(string name) =>
             name != null && (name.IndexOf("luacs", StringComparison.OrdinalIgnoreCase) >= 0 || name.Equals("Lua For Barotrauma", StringComparison.OrdinalIgnoreCase));
 
         private static Dictionary<string, HashSet<string>> ScanLua(out int files, out int packages, out HashSet<string> framework)
@@ -202,9 +202,9 @@ namespace CrewWorkPriorities
             framework = new HashSet<string>();
             files = 0;
             packages = 0;
-            foreach (var package in ContentPackageManager.EnabledPackages.All)
+            foreach (var package in Mods.All)
             {
-                string dir = package?.Dir;
+                string dir = package.Package.Dir;
                 if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) { continue; }
                 string[] scripts;
                 try { scripts = Directory.GetFiles(dir, "*.lua", SearchOption.AllDirectories); }

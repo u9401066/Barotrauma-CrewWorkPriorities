@@ -111,19 +111,33 @@
   <cwp.setting.incidentfixes.salvagetime>拾回的总时间（秒）</cwp.setting.incidentfixes.salvagetime>
   <cwp.setting.incidentfixes.salvageminprice>多少钱以上算值钱</cwp.setting.incidentfixes.salvageminprice>
   <cwp.setting.integrations.neurotrauma>Neurotrauma 转接</cwp.setting.integrations.neurotrauma>
-  <cwp.setting.integrations.neurotrauma.desc>CWP 的 Neurotrauma 转接额外资料：只有病名别名。Neurotrauma 载入时，手术、血型、骨折、器官、意识不管这里怎么设都照常认得；要关 CWP 的医疗请用 Medical、Surgery 或 BloodBank。</cwp.setting.integrations.neurotrauma.desc>
+  <cwp.setting.integrations.neurotrauma.desc>医官认得它的伤病、血型、器官和手术，会用它的药和手术台。关：只少了病名的归类。要关掉 CWP 的医疗，用“医疗”“手术”“血库”自己的开关。</cwp.setting.integrations.neurotrauma.desc>
   <cwp.setting.integrations.enhancedarmaments>Enhanced Armaments 转接</cwp.setting.integrations.enhancedarmaments>
-  <cwp.setting.integrations.enhancedarmaments.desc>CWP 对 Enhanced Armaments 的转接：护甲、武器、弹药的角色。</cwp.setting.integrations.enhancedarmaments.desc>
+  <cwp.setting.integrations.enhancedarmaments.desc>不会把它的毒剂和乳胶用在伤员身上；分得出它的护甲、武器和弹药，交给登舰的人。</cwp.setting.integrations.enhancedarmaments.desc>
   <cwp.setting.integrations.haloweapons>HaloWeapons 转接</cwp.setting.integrations.haloweapons>
-  <cwp.setting.integrations.haloweapons.desc>CWP 对 HaloWeapons 的转接：止血泡沫只用在自己身上、物品角色。</cwp.setting.integrations.haloweapons.desc>
+  <cwp.setting.integrations.haloweapons.desc>它的止血泡沫只用在自己身上（给别人用时，治到的是动手的人）；分得出它的武器和护甲。</cwp.setting.integrations.haloweapons.desc>
   <cwp.setting.integrations.deepseawarfare>Deep sea Warfare 转接</cwp.setting.integrations.deepseawarfare>
-  <cwp.setting.integrations.deepseawarfare.desc>CWP 对 Deep Sea Warfare 的转接：医疗包资料。</cwp.setting.integrations.deepseawarfare.desc>
+  <cwp.setting.integrations.deepseawarfare.desc>它的医疗包、解药和强效止痛药，照真正有用的地方用；火药绝不会用在伤员身上。</cwp.setting.integrations.deepseawarfare.desc>
   <cwp.setting.integrations.homeandharbor>Home &amp; Harbor 转接</cwp.setting.integrations.homeandharbor>
-  <cwp.setting.integrations.homeandharbor.desc>CWP 对 Home &amp; Harbor 的转接。</cwp.setting.integrations.homeandharbor.desc>
-  <cwp.setting.integrations.enhancedimmersion>Enhanced Immersion 转接</cwp.setting.integrations.enhancedimmersion>
-  <cwp.setting.integrations.enhancedimmersion.desc>CWP 对 Enhanced Immersion 的转接。</cwp.setting.integrations.enhancedimmersion.desc>
-  <cwp.setting.integrations.globaldarkness>Global Darkness 转接</cwp.setting.integrations.globaldarkness>
-  <cwp.setting.integrations.globaldarkness.desc>CWP 对 Complete Global Darkness 的转接。</cwp.setting.integrations.globaldarkness.desc>
+  <cwp.setting.integrations.homeandharbor.desc>船员会顾你自己的哨站：清掉通风口的巢、打扫会长巢的房间，知道哨站缺什么、能买哪些装置、盖新模组要什么。关：巢和脏房间你自己来，其他照旧；两边搬什么、谁去哨站做事，在“物流与母港”设置。</cwp.setting.integrations.homeandharbor.desc>
+  <cwp.setting.integrations.artifactsandruins>Artifacts and Ruins Enhanced 转接</cwp.setting.integrations.artifactsandruins>
+  <cwp.setting.integrations.artifactsandruins.desc>医官知道哪一种药治它的异星感染，也绝不会注射那些有害的血清。</cwp.setting.integrations.artifactsandruins.desc>
+  <cwp.setting.integrations.barotraumatic>Barotraumatic 转接</cwp.setting.integrations.barotraumatic>
+  <cwp.setting.integrations.barotraumatic.desc>医官知道它的怪物造成的效果哪些会自己退、哪些没有药。</cwp.setting.integrations.barotraumatic.desc>
+  <cwp.setting.integrations.ekmods>EK Mods - Definitive Edition 转接</cwp.setting.integrations.ekmods>
+  <cwp.setting.integrations.ekmods.desc>医官不会去治它内部用的隐藏标记。</cwp.setting.integrations.ekmods.desc>
+  <cwp.setting.integrations.improvedhusks>Improved Husks 转接</cwp.setting.integrations.improvedhusks>
+  <cwp.setting.integrations.improvedhusks.desc>医官知道它的皮虫感染哪几个阶段没有药，其他的用什么治。</cwp.setting.integrations.improvedhusks.desc>
+  <cwp.setting.integrations.ntrecords>NT Medical Records 转接</cwp.setting.integrations.ntrecords>
+  <cwp.setting.integrations.ntrecords.desc>医官验血时会让病历看得到血型，也不会把病历平板当成药。</cwp.setting.integrations.ntrecords.desc>
+  <cwp.setting.integrations.ntmissions>NTCS Mission Expansion 转接</cwp.setting.integrations.ntmissions>
+  <cwp.setting.integrations.ntmissions.desc>医官让它的运送病人撑到目的地，不去治只有那边能治的病；临床试验药留给你决定。</cwp.setting.integrations.ntmissions.desc>
+  <cwp.setting.integrations.ntgenes>NTCS Gene Adaptation 转接</cwp.setting.integrations.ntgenes>
+  <cwp.setting.integrations.ntgenes.desc>医官分得出好的基因效果和病，也会说该取下哪个受污染的基因。</cwp.setting.integrations.ntgenes.desc>
+  <cwp.setting.facts.player>读你自己的更正</cwp.setting.facts.player>
+  <cwp.setting.facts.player.desc>CWP 把别的模组的东西认错时，在 ModConfigs/CrewWorkPriorities/facts 放一个文件更正（那里有 example.txt）：武器、药、东西是做什么用的。更新 CWP 不会动到它。只有主机会读。</cwp.setting.facts.player.desc>
+  <cwp.setting.facts.neighbours>说出知道会出的问题</cwp.setting.facts.neighbours>
+  <cwp.setting.facts.neighbours.desc>第一回合在控制台说出哪个启用的模组知道会出问题、刷掉消息或指挥同一批船员，还有该怎么办。这一页不管开关都会写。</cwp.setting.facts.neighbours.desc>
   <cwp.setting.knowingfixes.stalehold>保留最后看到的多久（秒）</cwp.setting.knowingfixes.stalehold>
   <cwp.setting.machinefixes.orderask>照命令时问玩家</cwp.setting.machinefixes.orderask>
   <cwp.setting.machinefixes.orderask.desc>照玩家命令的 bot 是人命或船的工作唯一走得开的人时，问下命令的玩家。绝不改命令。</cwp.setting.machinefixes.orderask.desc>
@@ -1182,6 +1196,7 @@
   <cwp.section.incidentfixes>事故修正</cwp.section.incidentfixes>
   <cwp.section.injuries>受伤台词</cwp.section.injuries>
   <cwp.section.integrations>模组转接</cwp.section.integrations>
+  <cwp.section.facts>你的更正和提醒</cwp.section.facts>
   <cwp.section.investigate>查看</cwp.section.investigate>
   <cwp.section.kills>击杀台词</cwp.section.kills>
   <cwp.section.knowingfixes>知情修正</cwp.section.knowingfixes>
@@ -1242,6 +1257,7 @@
   <cwp.tab.combat>战斗</cwp.tab.combat>
   <cwp.tab.logistics>后勤</cwp.tab.logistics>
   <cwp.tab.comms>通讯</cwp.tab.comms>
+  <cwp.tab.mods>你的模组</cwp.tab.mods>
   <cwp.tab.compat>相容</cwp.tab.compat>
   <cwp.tab.advanced>进阶（暂留，2.23 决定）</cwp.tab.advanced>
   <cwp.choice.air>只给空气</cwp.choice.air>

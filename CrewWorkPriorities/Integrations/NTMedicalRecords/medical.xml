@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 2.22.2：從 CrewWorkPriorities/medical.xml 原封不動搬過來的模組段落（整合子模組，見 docs/ARCHITECTURE.md「Integrations」）。
-     medical.xml 在原來的位置用 <Include file="Integrations/Neurotrauma/medical.records.xml" /> 讀它，順序和以前一樣；格式和說明都在 medical.xml 最上面。 -->
+     medical.xml 在原來的位置用 <Include file="Integrations/NTMedicalRecords/medical.xml" /> 讀它，順序和以前一樣；格式和說明都在 medical.xml 最上面。 -->
 <Medical>
   <!-- NT Medical Records 1.4.1（Workshop 3843082391）：純 Lua，只加了病歷平板 mr_tablet，沒有新病症，也不改任何治療。 -->
-  <Pack mod="NT Medical Records">
+  <Pack mod="ntrecords">
     <Avoid item="mr_tablet" why="病歷平板不是治療：用在病人身上只會替使用者打開病歷（bot 沒有畫面，什麼都不會發生）" />
     <Procedure id="驗血型（病歷會記）"
                steps="bloodanalyzer（充能 ≥50%）先裝一個 bloodcollector → 對病人使用 → 稍後（Neurotrauma 35 毫秒後才排進生成，0.5 秒內）病人 ID 卡裡會有捐血卡（例如 a_negativecard）"

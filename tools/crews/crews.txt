@@ -17,7 +17,7 @@ shared RouteMend | the level's waypoint islands, joined once for everyone (vanil
 # Not LevelDangers.spots: beside the level's own spots it keeps the ones a crew learned by getting hurt.
 
 # What prefabs, texts and other mods are: the same for everyone, made again only when settings or mods change.
-shared Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs Integrations/Neurotrauma/NtBridge.cs Integrations/Neurotrauma/NtBridge.Kit.cs NtContract Integrations | what another mod offers
+shared Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs Integrations/Neurotrauma/NtBridge.cs Integrations/Neurotrauma/NtBridge.Kit.cs NtContract Integrations Mods PlayerFacts | what another mod offers, and which are there
 shared Lines | texts
 shared EffectScan | what an item's effects do, read from its prefab
 shared TurretRounds | which round fits which turret prefab

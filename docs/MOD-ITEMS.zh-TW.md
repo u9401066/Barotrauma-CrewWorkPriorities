@@ -27,8 +27,8 @@ flowchart LR
 
 - 設定裡凡是寫 `items` 的地方，每一項都可以寫物品 ID 或標籤。對不到任何已載入物品的會列為設定警告
   （主控台、`cwp_status`、`cwp_catalog` 的「設定警告」段落）。
-- `<Carry>`、`<Wear>` 的 `mod="A,B"`、`notmod="A,B"`，以及 `medical.xml` 的 `<Pack mod="A,B">`，
-  比對的是模組清單上顯示的套件名稱，不分大小寫。原版核心套件的名稱是 `Vanilla`。
+- `<Carry>`、`<Wear>` 的 `mod="A,B"`、`notmod="A,B"`，以及 `medical.xml` 的 `<Pack mod="A,B">`，寫的是模組清單上的名稱（不分大小寫）、
+  工坊編號（改了名字也不變），或 CWP 認得的模組在 `integration.xml` 的 `key`（`neurotrauma`）。原版核心套件的名稱是 `Vanilla`。
 - bot 只從自己的船上拿東西：主艦，以及對接在主艦上、同一隊的船（接駁艇、無人機）。
   不拿別人手上的、不拿貨運任務的貨和商店的貨，也不從前哨站拿；唯一的例外是照顧自家哨站（第 10 節）。
 - bot 的判斷在模擬 bot 的那一端執行：伺服器，或單人遊戲。修正寫錯的定義（第 9 節：防護、技能加成）在每台有 CWP 的電腦上都會做
@@ -189,7 +189,7 @@ BOSS 或敵船在的時候、船上沒有普通彈的時候（打仗時要砲裡
 ```
 
 `tier` 可寫 `sidearm`、`heavy`、`special`、`melee`。某個模組的修正也可以用同樣的元素寫在 `Integrations/<模組>/integration.xml`
-隨 CWP 附上；主機自己的規則優先。
+隨 CWP 附上；玩家自己的更正（下面）蓋過它，settings.xml 又蓋過兩者。
 
 `<Arm items="…" prefer="list">` 讓某個 profile 只拿這些武器，並照列出的順序挑。
 
@@ -293,7 +293,8 @@ BOSS 或敵船在的時候、船上沒有普通彈的時候（打仗時要砲裡
 
 **CWP 看什麼。** 角色的職業 ID、角色名字，以及從每個套件載入的指令。
 
-**不用設定就能用的。** 沒有 `<Job>` 對應的職業用 `<Default profile>`（`general`）。任何模組的指令都可以寫成
+**不用設定就能用的。** 沒有 `<Job>` 對應的職業，照**主要技能**相同的已列職業做事（2.27.0；職業定義裡標 `primary` 的技能）：主要技能是武器的
+用保安的 profile，是醫療的用醫師的。沒有主要技能，或沒有已列的職業有那項技能，才用 `<Default profile>`（`general`）。任何模組的指令都可以寫成
 `<Task order="…">`；不存在的指令、回報類指令、`<ManualOnly>` 的指令會被拒絕並警告。
 `cwp_catalog` 列出每個指令（來自哪個套件、能不能自動）和每個職業對應的 profile。
 
@@ -338,6 +339,30 @@ BOSS 或敵船在的時候、船上沒有普通彈的時候（打仗時要砲裡
   燃料槽允許 bot 補充的機器（製氧箱、發電機、任何模組的）都會有人補：用哨站自己的備品，只放機器自己的容器規則允許的東西；
   只有維生的換氧氣、船停靠在哨站時，才拿船上的，而且船上要留整備清單的數量。船上自己的這種機器預設只在船上缺氧時換（`<Refuel sub="critical">`）。
   NPC 前哨站不碰。
+
+## 更正一件事
+
+CWP 從物品的定義讀出它有什麼用，有時定義會誤導。把更正寫成你自己的檔案，放在 `ModConfigs/CrewWorkPriorities/facts/`，名字隨意、結尾是
+`.xml`（資料夾和裡面的 `example.txt` 會在你第一次當主機或開始一回合時建好）。更新 CWP 不會動到它，也可以把檔案給別人。由主機（或單人遊戲）在
+載入設定和每回合開始時讀；`<Facts player="false">` 就不讀。
+
+```xml
+<Facts>
+  <Weapon items="somemodrifle" score="75" tier="heavy" />
+  <Pack mod="Imaginary Medkits">
+    <Treat item="somebandage" affliction="bleeding" effect="40" />
+  </Pack>
+  <Role items="somemodkit" is="medical" />
+</Facts>
+```
+
+| 元素 | 寫法同 | 誰優先 |
+| --- | --- | --- |
+| `<Weapon>` | 第 2 節 | settings.xml，再來是這個資料夾，再來是 CWP 附的 |
+| `<Pack mod>` | `medical.xml`（沒寫 `mod`：一直算） | 這個資料夾先讀：`Treat`、`Avoid`、`Derive`、`Ban` 等都是 |
+| `<Role items is>` | 模組轉接宣告的角色：`medical`、`weapon`、`ammunition`、`armour`、`suit`、`valuable`、`tool` | 用這個資料夾的取代 |
+
+讀不了的檔案略過並警告；不認得的元素、角色或 ID 也是警告，其他照算。
 
 ## 給模組作者的清單
 
