@@ -182,11 +182,12 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The watch's own priority; in combat whatever ranks higher, the watch or the profile's gunnery. At a dock, and while he has
-        /// other work on the board, his seat is only where he waits: under every chore, over idling.
+        /// other work on the board, his seat is only where he waits: under every chore, over idling. A chore or a round he had begun waits
+        /// once a hostile is known.
         /// </summary>
         public static float Priority(Character character, AIObjective objective)
         {
-            if (objective == watch && (WorldState.Docked || Leases.Of(character) != null)) { return WaitingRank; }
+            if (objective == watch && (WorldState.Docked || (Leases.Of(character) is BoardLease job && !(Alarm && job.Class > WorkClass.Support)))) { return WaitingRank; }
             // Crisis in peace time: every hand to damage control, the watch waits.
             float priority = DamageControl.Level >= 2 && !WorldState.InCombat ? Config.MinPriority : Settings.WatchPriority;
             var profile = Config.GetProfile(character);
@@ -228,6 +229,7 @@ namespace CrewWorkPriorities
             if (PostsOn && stations)
             {
                 if (!atStations) { StandTo(); }
+                LeaveSeat();
                 UpdatePosts(mainSub, prefab, now);
                 ReportFire(mainSub, now);
             }

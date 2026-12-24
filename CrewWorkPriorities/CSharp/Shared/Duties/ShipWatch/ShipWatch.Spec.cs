@@ -34,7 +34,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A bot's seconds (<see cref="WatchRules.Cost"/>); +infinity: no way there, at an operation, a caregiver with a patient waiting,
-        /// or the watch isn't to be had: the holder can stand it and his shift isn't up.
+        /// or the watch isn't to be had: the holder can stand it and his shift isn't up, or it is and this one has work in hand (nobody
+        /// drops what he carries for a change of shift; he is asked again when he is done).
         /// </summary>
         private static float Cost(Character bot, WorkOffer offer)
         {
@@ -43,7 +44,7 @@ namespace CrewWorkPriorities
             if (caregiver && Gunnery.SeriousPatient()) { return float.PositiveInfinity; }
             var lease = Current;
             bool up = lease != null && ShiftUp(lease, GameClock.Now);
-            if (lease != null && lease.Bot != bot && !up && WorldState.IsAble(lease.Bot)) { return float.PositiveInfinity; }
+            if (lease != null && lease.Bot != bot && WorldState.IsAble(lease.Bot) && (!up || Leases.Of(bot) != null)) { return float.PositiveInfinity; }
             float walk = HullChart.Seconds(bot, site);
             if (float.IsInfinity(walk) || float.IsNaN(walk)) { return float.PositiveInfinity; }
             bool last = caregiver || Share(bot) <= 0f || Leases.Of(bot)?.Class == WorkClass.Station;

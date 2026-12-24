@@ -192,14 +192,14 @@ namespace CrewWorkPriorities
             return walk != null;
         }
 
-        /// <summary>A bot that may walk a round now (<see cref="RoundJob"/>, free, at home, no order, not the medic).</summary>
+        /// <summary>A bot that may walk a round now (<see cref="RoundJob"/>, or the ship's watch for the boat's; free, at home, no order, not the medic).</summary>
         private static bool MayWalk(Character c)
         {
             if (!c.IsBot || c.IsDead || c.Removed || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { return false; }
-            if (!RoundJob(c.Info?.Job?.Prefab?.Identifier.Value)) { return false; }
+            if (!RoundJob(c.Info?.Job?.Prefab?.Identifier.Value) && (roundAshore || !ShipWatch.IsWatch(c))) { return false; }
             var manager = ai.ObjectiveManager;
-            // 2.21: the common part through the roster. A round walks every room of home: far work for a tethered bot.
-            if (!RosterSweep.Free(c, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Settings.RoundPriority, null, FreeFlags.Far | FreeFlags.MainSub, FreeClaims.Caregiver), "Upkeep.MayWalk")) { return false; }
+            // 2.21: the common part through the roster. The station's round is far work for the ship's watch, the boat's isn't.
+            if (!RosterSweep.Free(c, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Settings.RoundPriority, null, (roundAshore ? FreeFlags.Far : FreeFlags.None) | FreeFlags.MainSub, FreeClaims.Caregiver), "Upkeep.MayWalk")) { return false; }
             if (!HomeScope.IsAtHome(c) || manager.CurrentOrder != null || manager.ForcedOrder != null || overhauls.ContainsKey(c)) { return false; }
             return Executor.Trips.Active(manager, out var info) == null || Executor.Trips.PriorityFor(info) < Settings.RoundPriority;
         }

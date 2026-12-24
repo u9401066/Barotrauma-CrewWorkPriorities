@@ -45,14 +45,15 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Whether he goes for work of class <paramref name="cls"/>. A life always (off the boat the tether asks for nobody else
-        /// first); the ship's own work too, with a hostile known only when nobody else could; a station (the helm) only then; the rest
-        /// freely while he only waits, at sea when nobody else could, never with a hostile known.
+        /// first); the ship's own work too, with a hostile known only when nobody else could; a station (the helm, while a player is out in
+        /// the water) only then, with a hostile known as well; the rest freely while he only waits, at sea when nobody else could, never
+        /// with a hostile known.
         /// </summary>
         public static WatchLeave Leaves(WatchPlace place, WorkClass cls) => cls switch
         {
             WorkClass.Life => WatchLeave.Goes,
             WorkClass.Ship => place == WatchPlace.Contact ? WatchLeave.IfNobodyElse : WatchLeave.Goes,
-            WorkClass.Station => place == WatchPlace.Contact ? WatchLeave.Stays : WatchLeave.IfNobodyElse,
+            WorkClass.Station => WatchLeave.IfNobodyElse,
             _ => place switch { WatchPlace.Free => WatchLeave.Goes, WatchPlace.Calm => WatchLeave.IfNobodyElse, _ => WatchLeave.Stays },
         };
 

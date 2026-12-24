@@ -105,6 +105,15 @@ namespace CrewWorkPriorities
             foreach (var g in guns.Where(g => g.Gunner == bot)) { (g.Gunner, g.Objective) = (null, null); }
         }
 
+        /// <summary>
+        /// While battle stations are up nobody updates the seat: whoever lost the watch meanwhile (wounded, ordered, a medic called to a
+        /// patient) isn't kept at the gun by its task once he has no post.
+        /// </summary>
+        private static void LeaveSeat()
+        {
+            if (watcher != null && !posts.ContainsKey(watcher) && !ShipWatch.IsWatch(watcher)) { Release("不再值班"); }
+        }
+
         /// <summary>The watch is off his seat.</summary>
         private static void Release(string reason)
         {

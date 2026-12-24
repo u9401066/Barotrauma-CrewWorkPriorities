@@ -24,6 +24,8 @@ namespace CrewWorkPriorities
             // the station's alarm, and he shoots.
             if (HomeScope.Joined && !StationAlarm.On && OnlyWaits(character))
             {
+                // Still the gunner (vanilla sets it first thing; skipped here).
+                __instance.User = character;
                 __instance.currentTarget = null;
                 __result = runOriginal = false;
             }

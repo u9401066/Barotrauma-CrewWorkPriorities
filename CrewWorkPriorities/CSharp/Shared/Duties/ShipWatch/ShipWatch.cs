@@ -43,14 +43,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Who should be at the watch's turret now (null: nobody): the watch, once he is aboard. At sea a new one walks a round of the
-        /// boat that is due first.
+        /// boat that is due first, unless a hostile is known.
         /// </summary>
         internal static Character ToSeat
         {
             get
             {
                 if (Current is not BoardLease lease || lease.State == LeaseState.Parked || !WorldState.IsAboard(lease.Bot, Submarine.MainSub)) { return null; }
-                bool roundFirst = !WorldState.Docked && !Gunnery.KeepsSeat(lease.Bot) && Upkeep.RoundAhead(lease.Bot, GameClock.Now - lease.GrantedAt < RoundWait);
+                bool roundFirst = !WorldState.Docked && !Gunnery.AlarmOn && !Gunnery.KeepsSeat(lease.Bot) && Upkeep.RoundAhead(lease.Bot, GameClock.Now - lease.GrantedAt < RoundWait);
                 return roundFirst ? null : lease.Bot;
             }
         }

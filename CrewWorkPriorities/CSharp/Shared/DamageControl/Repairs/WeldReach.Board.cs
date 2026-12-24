@@ -126,7 +126,7 @@ namespace CrewWorkPriorities
             if (!WorldState.HasHands(c, both: true)) { return "手不空"; }
             if (OutsideRescue.IsRescuer(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || FireFighting.IsAssigned(c)) { return "在做別的急事"; }
             // The watch sits at a gun only while there is nothing better to do; with a hostile known he stays there like any gunner.
-            if (Gunnery.IsGunner(c) && (!ShipWatch.IsWatch(c) || Gunnery.HoldsPostAny(c) || Gunnery.AlarmOn)) { return "在砲塔"; }
+            if (Gunnery.IsGunner(c) && (!ShipWatch.IsWatch(c) || Gunnery.HoldsPostAny(c) || Gunnery.AlarmOn)) { return "在做別的急事"; }
             var manager = ai.ObjectiveManager;
             if (Escort.HasActiveOrders(manager) || manager.CurrentOrder != null) { return "有命令在身"; }
             if (c.CurrentHull == null || !HomeScope.IsAtHome(c)) { return "不在船上"; }

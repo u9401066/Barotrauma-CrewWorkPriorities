@@ -323,6 +323,8 @@ namespace CrewWorkPriorities
             Keep(watcher, watch);
             Keep(relieved, relievedWatch);
             Keep(mate, mateWatch);
+            // Away on other work, so no post: his task goes, nobody would take it off him later.
+            if (relieved != null && !posts.ContainsKey(relieved)) { Leave(relieved, relievedWatch); }
             relieved = null;
             relievedWatch = null;
             // 2.21.0: the second gunner's seat lease (Gun sub 1) goes now: left live, it would be the "current" lease that refuses the
