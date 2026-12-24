@@ -13,6 +13,9 @@ namespace CrewWorkPriorities
         /// <summary>Game seconds since this stay began (0 when no stay).</summary>
         internal static double StayAge => stay.On ? GameClock.Now - stay.Since : 0;
 
+        /// <summary>Game seconds at which this stay began (no stay: ever).</summary>
+        internal static double StaySince => stay.On ? stay.Since : double.NegativeInfinity;
+
         /// <summary>The balance would let this item cross the dock now, as anything but air and energy (the smoke check asks it about real items).</summary>
         internal static bool MayCross(Item item) => MayGive(item, life: false, GameClock.Now);
 

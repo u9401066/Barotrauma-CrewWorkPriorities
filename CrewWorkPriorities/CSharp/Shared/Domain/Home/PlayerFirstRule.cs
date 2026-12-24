@@ -49,6 +49,8 @@ namespace CrewWorkPriorities
         DeconBin,
         /// <summary>2.23.0: a haul by crate counts on it (TakeGate's own test, no player's matter).</summary>
         Hauled,
+        /// <summary>2.27.0: in a cabinet a player said nobody touches (TakeGate's own test).</summary>
+        Kept,
     }
 
     /// <summary>不拿玩家的東西 (SPEC §5.6): the one rule every taker asks while at home.</summary>
@@ -80,6 +82,7 @@ namespace CrewWorkPriorities
             PlayerFirstVerdict.Resident => "居民的",
             PlayerFirstVerdict.DeconBin => "在拆解箱裡",
             PlayerFirstVerdict.Hauled => "整箱搬運中",
+            PlayerFirstVerdict.Kept => "在說好不動的櫃子裡",
             _ => "可以拿",
         };
     }

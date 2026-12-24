@@ -279,9 +279,9 @@ switch, with its default and note, is in the [settings reference](docs/generated
   A shortage becomes a move, refill, recycle, craft or salvage job. What nothing aboard can close is advised once at the
   next store with its price; bots buy only if you turn on `<Purchase mode="ask">` and answer `!buy`. Every kind of item has one
   home cabinet chosen by zone, and scattered stock is gathered there; type `!cabinet weapons` (`!櫃子 武器`) at an open cabinet
-  to say yourself what it is for. Bots clear the floor, recharge tanks and batteries, and recycle empties and spent rods; six or
+  to say yourself what it is for, or `!cabinet keep` (`!櫃子 別動`) and nobody touches it. Bots clear the floor, recharge tanks and batteries, and recycle empties and spent rods; six or
   more empties with the same way out go in one crate. At sea 6 of every material are left for you and for repairs. In a fight
-  nobody tidies up, and what you have just put down stays where it is for 20 seconds (2.26.0). When the lockers are full, sellable
+  nobody tidies up, and what you have just put down stays where it is for two minutes (2.27.0). When the lockers are full, sellable
   surplus goes to a sale pile you name with `cwp_storage sale`; you are asked in port. The mission's cargo is not sold, nor used as
   material (2.26.0).
 - **In F3:** `[CWP 庫存]`, `[CWP 收納]`, `[CWP 回收]`, and the round line 庫存.

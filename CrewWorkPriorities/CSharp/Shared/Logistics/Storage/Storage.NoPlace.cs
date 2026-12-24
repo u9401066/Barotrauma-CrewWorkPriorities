@@ -105,7 +105,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The box is one to ask for room for this thing: a cabinet, or a movable one that <see cref="TakesOverflow"/>.</summary>
-        private static bool Offers(Box box, Item item) => !box.Mobile || (box.Container?.Inventory != null && TakesOverflow(box, item));
+        private static bool Offers(Box box, Item item) => !Kept(box.Item) && (!box.Mobile || (box.Container?.Inventory != null && TakesOverflow(box, item)));
 
         /// <summary>
         /// storage-1: the place's cabinets that take <paramref name="sample"/>'s kind (CauseOf's fitting set, the sale pile

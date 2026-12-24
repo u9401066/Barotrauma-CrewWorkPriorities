@@ -55,7 +55,7 @@
   <cwpline.storage.cab.yours>[cabinet]（[room]）：そちらの指定で[kinds]用。</cwpline.storage.cab.yours>
   <cwpline.storage.cab.ours>[cabinet]（[room]）：乗組員が自分で[kinds]用に決めた。</cwpline.storage.cab.ours>
   <cwpline.storage.cab.wrong>場所違い：[items]。</cwpline.storage.cab.wrong>
-  <cwpline.storage.cab.how>指定：!cabinet weapons（何種類でもよい）、!cabinet forget、!cabinet list、!cabinet wrong。種類：[kinds]。</cwpline.storage.cab.how>
+  <cwpline.storage.cab.how>指定：!cabinet weapons（何種類でもよい）、!cabinet keep、!cabinet forget、!cabinet list、!cabinet wrong。種類：[kinds]。</cwpline.storage.cab.how>
   <cwpline.storage.cab.unknown>「[word]」は分からない。種類：[kinds]。</cwpline.storage.cab.unknown>
   <cwpline.storage.cab.none>先にそのキャビネットを開くか、そばに立ってから言って。</cwpline.storage.cab.none>
   <cwpline.storage.cab.two>そばにキャビネットが複数ある。使いたいほうを開いてからもう一度言って。</cwpline.storage.cab.two>
@@ -70,6 +70,9 @@
   <cwpline.storage.cab.wrongall>場所違いの物（手が空いたら運ぶ）：</cwpline.storage.cab.wrongall>
   <cwpline.storage.cab.clean>場所違いの物はない。</cwpline.storage.cab.clean>
   <cwpline.storage.cab.more>キャビネットはあと [n] 個ある。</cwpline.storage.cab.more>
+  <cwpline.storage.cab.keep>[cabinet]（[room]）にはもう誰も触らない。</cwpline.storage.cab.keep>
+  <cwpline.storage.cab.kept>このキャビネットには触らない約束だ。</cwpline.storage.cab.kept>
+  <cwpline.storage.cab.nobody>誰も触らない</cwpline.storage.cab.nobody>
   <cwpline.storage.locked>[cabinet]（[room]）を開けられる乗組員がいなくて、[item] を置く場所がない。</cwpline.storage.locked>
   <cwpline.storage.locked.few>[cabinet]（[room]）を開けられるのは [n] 人だけ。襲われたとき、ほかの者は中の武器を取れない。鍵を外すか、鍵のないキャビネットを武器用に指定して。</cwpline.storage.locked.few>
 </infotexts>

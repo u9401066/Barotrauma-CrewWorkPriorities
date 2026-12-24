@@ -21,7 +21,8 @@ namespace CrewWorkPriorities
                 var container = __instance?.Container?.Item;
                 // 2.26.2: a sled in his hands too: he loaded it for a trip, put it down, and two minutes later its battery was gone.
                 if (container == null || !(IsHomeStorage(container.RootContainer ?? container) || (IsSled(container) && IsStorageLike(container)))) { return; }
-                if (placedByPlayer.Count > 2048) { placedByPlayer.Clear(); }
+                // Never what he put down this stay (TakeGate.MarkOf).
+                if (placedByPlayer.Count > 2048) { foreach (var old in placedByPlayer.Where(p => p.Key.Removed || p.Value < TakeGate.StaySince()).Select(p => p.Key).ToList()) { placedByPlayer.Remove(old); } }
                 placedByPlayer[item] = GameClock.Now;
                 if (!item.HasTag(PlacedTag)) { item.AddTag(PlacedTag); }
             }

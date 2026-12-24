@@ -91,6 +91,7 @@ namespace CrewWorkPriorities
             HomeScope.WatchHeld = () => SubWatch.Held;
             TakeGate.PlayerMovedWithin = Ownership.PlayerTouchedWithin;
             TakeGate.MovedBy = Ownership.PlayerToucher;
+            TakeGate.StaySince = () => Harbor.StaySince;
             TakeGate.InDeconBin = DeconBins.Holds;
             TakeGate.Hauled = item => BulkHaul.Claims(item) || Harbor.Carries(item); // 2.23.0; 2.26.2: what somebody carries over the dock too
             // A known sub repair that can't be worked on now (waiting for the pumps, shut in for a fire) doesn't hold the station's.

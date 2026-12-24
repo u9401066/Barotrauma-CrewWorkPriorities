@@ -55,7 +55,7 @@
   <cwpline.storage.cab.yours>[cabinet] ([room]): по вашему указанию для этого: [kinds].</cwpline.storage.cab.yours>
   <cwpline.storage.cab.ours>[cabinet] ([room]): мы сами выбрали его для этого: [kinds].</cwpline.storage.cab.ours>
   <cwpline.storage.cab.wrong>Не на месте: [items].</cwpline.storage.cab.wrong>
-  <cwpline.storage.cab.how>Назначить: !cabinet weapons (можно несколько видов); !cabinet forget; !cabinet list; !cabinet wrong. Виды: [kinds].</cwpline.storage.cab.how>
+  <cwpline.storage.cab.how>Назначить: !cabinet weapons (можно несколько видов); !cabinet keep; !cabinet forget; !cabinet list; !cabinet wrong. Виды: [kinds].</cwpline.storage.cab.how>
   <cwpline.storage.cab.unknown>Не знаю, что такое «[word]». Виды: [kinds].</cwpline.storage.cab.unknown>
   <cwpline.storage.cab.none>Сначала открой этот шкаф или встань рядом с ним.</cwpline.storage.cab.none>
   <cwpline.storage.cab.two>Здесь не один шкаф. Открой нужный и повтори.</cwpline.storage.cab.two>
@@ -70,6 +70,9 @@
   <cwpline.storage.cab.wrongall>Не на месте (перенесем, когда будет время):</cwpline.storage.cab.wrongall>
   <cwpline.storage.cab.clean>Все лежит на своих местах.</cwpline.storage.cab.clean>
   <cwpline.storage.cab.more>И еще шкафов: [n].</cwpline.storage.cab.more>
+  <cwpline.storage.cab.keep>[cabinet] ([room]): больше никто не трогает.</cwpline.storage.cab.keep>
+  <cwpline.storage.cab.kept>Этот шкаф мы договорились не трогать.</cwpline.storage.cab.kept>
+  <cwpline.storage.cab.nobody>никто не трогает</cwpline.storage.cab.nobody>
   <cwpline.storage.locked>Никто из нас не может открыть [cabinet] ([room]), и некуда положить [item].</cwpline.storage.locked>
   <cwpline.storage.locked.few>[cabinet] ([room]): открыть может лишь столько наших: [n]. При нападении остальные не достанут оружие. Снимите замок или назначьте для оружия шкаф без замка.</cwpline.storage.locked.few>
 </infotexts>
