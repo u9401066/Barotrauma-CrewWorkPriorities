@@ -115,19 +115,33 @@
   <cwp.setting.incidentfixes.salvagetime>Время на сбор (с)</cwp.setting.incidentfixes.salvagetime>
   <cwp.setting.incidentfixes.salvageminprice>Ценность от цены</cwp.setting.incidentfixes.salvageminprice>
   <cwp.setting.integrations.neurotrauma>Поддержка Neurotrauma</cwp.setting.integrations.neurotrauma>
-  <cwp.setting.integrations.neurotrauma.desc>Дополнения адаптера CWP для Neurotrauma: только другие названия недугов. Операции, группы крови, переломы, органы и сознание известны всегда, когда Neurotrauma загружена, независимо от этой настройки; чтобы выключить медицину CWP, используйте Medical, Surgery или BloodBank.</cwp.setting.integrations.neurotrauma.desc>
+  <cwp.setting.integrations.neurotrauma.desc>Медики разбираются в его травмах, группах крови, органах и операциях, применяют его лекарства и операционные столы. Выкл.: пропадает только деление недугов на группы. Чтобы отключить лечение CWP, есть настройки «Медицина», «Хирургия» и «Банк крови».</cwp.setting.integrations.neurotrauma.desc>
   <cwp.setting.integrations.enhancedarmaments>Поддержка Enhanced Armaments</cwp.setting.integrations.enhancedarmaments>
-  <cwp.setting.integrations.enhancedarmaments.desc>Адаптер CWP для Enhanced Armaments: роли брони, оружия и боеприпасов.</cwp.setting.integrations.enhancedarmaments.desc>
+  <cwp.setting.integrations.enhancedarmaments.desc>Его яды и латекс не попадают к пациентам, а броню, оружие и боеприпасы экипаж различает и отдает тем, кто идет на абордаж.</cwp.setting.integrations.enhancedarmaments.desc>
   <cwp.setting.integrations.haloweapons>Поддержка HaloWeapons</cwp.setting.integrations.haloweapons>
-  <cwp.setting.integrations.haloweapons.desc>Адаптер CWP для HaloWeapons: кровоостанавливающая пена только для себя, а также роли предметов.</cwp.setting.integrations.haloweapons.desc>
+  <cwp.setting.integrations.haloweapons.desc>Его кровоостанавливающую пену бойцы применяют только на себе (на другом она лечит того, кто ее применил). Оружие и броню экипаж различает.</cwp.setting.integrations.haloweapons.desc>
   <cwp.setting.integrations.deepseawarfare>Поддержка Deep Sea Warfare</cwp.setting.integrations.deepseawarfare>
-  <cwp.setting.integrations.deepseawarfare.desc>Адаптер CWP для Deep Sea Warfare: его медицинский набор.</cwp.setting.integrations.deepseawarfare.desc>
+  <cwp.setting.integrations.deepseawarfare.desc>Его аптечки, антидоты и сильные обезболивающие идут туда, где они действительно помогают, а порох никогда не применяют на пациенте.</cwp.setting.integrations.deepseawarfare.desc>
   <cwp.setting.integrations.homeandharbor>Поддержка Home &amp; Harbor</cwp.setting.integrations.homeandharbor>
-  <cwp.setting.integrations.homeandharbor.desc>Адаптер CWP для Home &amp; Harbor.</cwp.setting.integrations.homeandharbor.desc>
-  <cwp.setting.integrations.enhancedimmersion>Поддержка Enhanced Immersion</cwp.setting.integrations.enhancedimmersion>
-  <cwp.setting.integrations.enhancedimmersion.desc>Адаптер CWP для Enhanced Immersion.</cwp.setting.integrations.enhancedimmersion.desc>
-  <cwp.setting.integrations.globaldarkness>Поддержка Global Darkness</cwp.setting.integrations.globaldarkness>
-  <cwp.setting.integrations.globaldarkness.desc>Адаптер CWP для Complete Global Darkness.</cwp.setting.integrations.globaldarkness.desc>
+  <cwp.setting.integrations.homeandharbor.desc>Экипаж заботится о вашей станции: выжигает гнезда в вентиляции, знает, какие устройства можно купить и что нужно для новых модулей. Выкл.: ничего из этого. Машины жителей не трогают в любом случае.</cwp.setting.integrations.homeandharbor.desc>
+  <cwp.setting.integrations.artifactsandruins>Поддержка Artifacts and Ruins Enhanced</cwp.setting.integrations.artifactsandruins>
+  <cwp.setting.integrations.artifactsandruins.desc>Медики знают, чем лечить его заражения от артефактов, и никогда не вколют вредную сыворотку.</cwp.setting.integrations.artifactsandruins.desc>
+  <cwp.setting.integrations.barotraumatic>Поддержка Barotraumatic</cwp.setting.integrations.barotraumatic>
+  <cwp.setting.integrations.barotraumatic.desc>Медики знают, какие следы его чудовищ проходят сами, а какие ничем не лечатся.</cwp.setting.integrations.barotraumatic.desc>
+  <cwp.setting.integrations.ekmods>Поддержка EK Mods - Definitive Edition</cwp.setting.integrations.ekmods>
+  <cwp.setting.integrations.ekmods.desc>Медики не пытаются лечить его скрытые служебные состояния.</cwp.setting.integrations.ekmods.desc>
+  <cwp.setting.integrations.improvedhusks>Поддержка Improved Husks</cwp.setting.integrations.improvedhusks>
+  <cwp.setting.integrations.improvedhusks.desc>Медики знают, на каких стадиях его заражения хасками лекарства нет и чем лечить остальные.</cwp.setting.integrations.improvedhusks.desc>
+  <cwp.setting.integrations.ntrecords>Поддержка NT Medical Records</cwp.setting.integrations.ntrecords>
+  <cwp.setting.integrations.ntrecords.desc>Медики берут кровь на анализ так, чтобы группа попала в записи, и не принимают планшет за лекарство.</cwp.setting.integrations.ntrecords.desc>
+  <cwp.setting.integrations.ntmissions>Поддержка NTCS Mission Expansion</cwp.setting.integrations.ntmissions>
+  <cwp.setting.integrations.ntmissions.desc>Медики поддерживают его пациентов в пути и не пытаются лечить то, что лечат только на месте. Пробные препараты остаются на ваше усмотрение.</cwp.setting.integrations.ntmissions.desc>
+  <cwp.setting.integrations.ntgenes>Поддержка NTCS Gene Adaptation</cwp.setting.integrations.ntgenes>
+  <cwp.setting.integrations.ntgenes.desc>Медики отличают действие хорошего гена от болезни и говорят, какой испорченный ген снять.</cwp.setting.integrations.ntgenes.desc>
+  <cwp.setting.facts.player>Читать ваши поправки</cwp.setting.facts.player>
+  <cwp.setting.facts.player.desc>Если CWP неверно понял предмет другого мода, это исправит файл в папке ModConfigs/CrewWorkPriorities/facts (пример там же, example.txt): оружие, лекарства, назначение предмета. Обновления CWP папку не трогают. Читает ее только хост.</cwp.setting.facts.player.desc>
+  <cwp.setting.facts.neighbours>Сообщать об известных сбоях</cwp.setting.facts.neighbours>
+  <cwp.setting.facts.neighbours.desc>В первом раунде консоль называет включенные моды, которые дают сбои, забивают консоль или командуют теми же ботами, и говорит, что делать. На этой странице это видно всегда.</cwp.setting.facts.neighbours.desc>
   <cwp.setting.knowingfixes.stalehold>Помнить последнее увиденное (с)</cwp.setting.knowingfixes.stalehold>
   <cwp.setting.machinefixes.orderask>Спрашивать, прежде чем оставить приказ</cwp.setting.machinefixes.orderask>
   <cwp.setting.machinefixes.orderask.desc>Если бот выполняет приказ игрока, но только он может заняться спасением жизни или подлодки, он спрашивает этого игрока. Сам он приказ никогда не меняет.</cwp.setting.machinefixes.orderask.desc>
@@ -1197,6 +1211,7 @@
   <cwp.section.incidentfixes>Происшествия: исправления</cwp.section.incidentfixes>
   <cwp.section.injuries>Ранения</cwp.section.injuries>
   <cwp.section.integrations>Поддержка модов</cwp.section.integrations>
+  <cwp.section.facts>Ваши поправки и предупреждения</cwp.section.facts>
   <cwp.section.investigate>Осмотр</cwp.section.investigate>
   <cwp.section.kills>Убитые враги</cwp.section.kills>
   <cwp.section.knowingfixes>Знания: исправления</cwp.section.knowingfixes>
@@ -1257,6 +1272,7 @@
   <cwp.tab.combat>Бой</cwp.tab.combat>
   <cwp.tab.logistics>Снабжение</cwp.tab.logistics>
   <cwp.tab.comms>Связь</cwp.tab.comms>
+  <cwp.tab.mods>Ваши моды</cwp.tab.mods>
   <cwp.tab.compat>Совместимость</cwp.tab.compat>
   <cwp.tab.advanced>Дополнительно (до решения в 2.23)</cwp.tab.advanced>
   <cwp.choice.air>Только воздух</cwp.choice.air>

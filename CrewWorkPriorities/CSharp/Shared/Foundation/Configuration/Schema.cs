@@ -72,6 +72,8 @@ namespace CrewWorkPriorities
         Logistics,
         /// <summary>通訊與紀錄.</summary>
         Comms,
+        /// <summary>你的模組 (2.27.0, M20): the player's mods, what CWP does with each, on or off.</summary>
+        Mods,
         /// <summary>相容與安全.</summary>
         Compat,
         /// <summary>進階（暫留，2.23 決定）: the kept Restore switches (Fixes.KeptRestore), host upkeep and unmapped sections (2.22.9: hidden when empty).</summary>
@@ -130,7 +132,7 @@ namespace CrewWorkPriorities
     /// The typed config schema (2.22.2 §10): every declared switch and number, and every setting the readers observed, for
     /// cwp_config and 2.22.3's in-game menu.
     /// </summary>
-    internal static class Schema
+    internal static partial class Schema
     {
         /// <summary>Observed settings by "section.attr" (lower case), first read wins.</summary>
         private static readonly Dictionary<string, SettingInfo> observed = new Dictionary<string, SettingInfo>(StringComparer.Ordinal);
@@ -328,7 +330,7 @@ namespace CrewWorkPriorities
                     normal = s.Type == SettingType.Int ? ((int)f).ToString(CultureInfo.InvariantCulture) : f.ToString(CultureInfo.InvariantCulture);
                     return null;
                 case SettingType.Choice:
-                    normal = normal.ToLowerInvariant();
+                    normal = Word(s.Choices, normal);
                     return s.Choices == null || s.Choices.Contains(normal) ? null : $"可用 {string.Join(", ", s.Choices)}";
                 case SettingType.Ids when s.Choices != null:
                     // 2.22.2 review: a list of known words (<Logging detail>): every word must be one of them.
@@ -342,51 +344,15 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The schema as JSON (cwp_config schema writes it to schema.json): one object per setting.</summary>
-        internal static string Json()
+        /// <summary>
+        /// A choice's word as its reader takes it. A switch that became "auto" or "off" (2.27.0, &lt;Integrations&gt;) still reads what
+        /// a settings file from before says: true is auto, false is off.
+        /// </summary>
+        internal static string Word(string[] choices, string raw)
         {
-            var sb = new StringBuilder($"{{\n  \"version\": {Quote(Version)},\n  \"settings\": [\n");
-            var all = All;
-            for (int i = 0; i < all.Count; i++)
-            {
-                var s = all[i];
-                sb.Append("    {");
-                sb.Append($"\"section\": {Quote(s.Section)}, \"attr\": {Quote(s.Attr)}, \"type\": {Quote(s.Type.ToString().ToLowerInvariant())}, ");
-                sb.Append($"\"default\": {Quote(s.Default)}, ");
-                if (!float.IsNaN(s.Min)) { sb.Append($"\"min\": {s.Min.ToString(CultureInfo.InvariantCulture)}, "); }
-                if (!float.IsNaN(s.Max)) { sb.Append($"\"max\": {s.Max.ToString(CultureInfo.InvariantCulture)}, "); }
-                if (s.Choices != null) { sb.Append($"\"choices\": [{string.Join(", ", s.Choices.Select(Quote))}], "); }
-                sb.Append($"\"words\": {Quote(s.Words)}, \"group\": {Quote(s.Group)}, \"source\": {Quote(s.Source.ToString().ToLowerInvariant())}, ");
-                // 2.22.3 (§4.1): the window's layout and the key.
-                sb.Append($"\"kind\": {Quote(s.Kind.ToString().ToLowerInvariant())}, \"tab\": {Quote(s.Tab.ToString().ToLowerInvariant())}, \"order\": {s.Order.ToString(CultureInfo.InvariantCulture)}, ");
-                sb.Append($"\"applies\": {Quote(s.Applies.ToString().ToLowerInvariant())}, \"key\": {Quote(s.Key)}}}");
-                sb.Append(i + 1 < all.Count ? ",\n" : "\n");
-            }
-            sb.Append("  ]\n}\n");
-            return sb.ToString();
-        }
-
-        /// <summary>A JSON string literal (null: null).</summary>
-        private static string Quote(string s)
-        {
-            if (s == null) { return "null"; }
-            var sb = new StringBuilder("\"");
-            foreach (char c in s)
-            {
-                switch (c)
-                {
-                    case '"': sb.Append("\\\""); break;
-                    case '\\': sb.Append("\\\\"); break;
-                    case '\n': sb.Append("\\n"); break;
-                    case '\r': sb.Append("\\r"); break;
-                    case '\t': sb.Append("\\t"); break;
-                    default:
-                        if (c < ' ') { sb.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture)); }
-                        else { sb.Append(c); }
-                        break;
-                }
-            }
-            return sb.Append('"').ToString();
+            string word = (raw ?? "").Trim().ToLowerInvariant();
+            if (choices == null || choices.Contains(word) || !choices.Contains("auto") || !choices.Contains("off")) { return word; }
+            return word == "true" ? "auto" : word == "false" ? "off" : word;
         }
     }
 }

@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
                     if (!float.IsNaN(s.Min) && v < s.Min) { v = s.Min; }
                     return Number(s, v);
                 case SettingType.Choice:
-                    string word = (raw ?? s.Default ?? "").Trim().ToLowerInvariant();
+                    string word = Schema.Word(s.Choices, raw ?? s.Default);
                     return s.Choices == null || s.Choices.Contains(word) ? word : s.Default ?? "";
                 case SettingType.Ids:
                     return string.Join(",", (raw ?? s.Default ?? "").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(w => w.Trim().ToLowerInvariant()));

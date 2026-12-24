@@ -16,7 +16,7 @@ The checks it runs in both modes (each problem is one `DOCGEN PROBLEM` line; any
   V8   every `<Section attr>` a hand doc names (README, ARCHITECTURE, TESTING, COMPATIBILITY pairs) is a key of the schema or a
        retired key, for a section the schema knows;
   V11  every APPROX id in the code is in ARCHITECTURE's A-list, every A-list row has a code site or says doc-only/retired;
-  V6   every Integrations/<Mod>/integration.xml with code (CSharp/Shared/Integrations/<Mod>/) has a switch in <Integrations>,
+  V6   every Integrations/<Mod>/integration.xml that gives something has a switch in <Integrations>, no other has one,
        and every adapter's mod (its workshop id, DLC id or name) has a row in docs/REFERENCES.md;
   cmds the console-command table of the README pair names exactly the commands Lua/Autorun registers;
   refs every `Ref Rn` / `REFERENCES Rn` citation resolves to a row of docs/REFERENCES.md; every row is cited, marked
@@ -558,7 +558,7 @@ def check_alist(repo):
 
 
 def check_integrations(repo, rows, refs_text):
-    """V6: an adapter with code has a switch in <Integrations>; every adapter's mod has a REFERENCES row."""
+    """V6: a mod CWP does something for (gives) has a switch in <Integrations>, no other has; every mod's row has a REFERENCES row."""
     keys = {r['key'] for r in rows}
     problems = []
     base = os.path.join(repo, 'CrewWorkPriorities', 'Integrations')
@@ -572,8 +572,8 @@ def check_integrations(repo, rows, refs_text):
             problems.append(f'Integrations/{mod}/integration.xml has no <Integration>')
             continue
         key = el.get('key', '')
-        if os.path.isdir(os.path.join(repo, *SHARED.split('/'), 'Integrations', mod)) and f'integrations.{key}' not in keys:
-            problems.append(f'Integrations/{mod}: code adapter without an <Integrations {key}> switch')
+        if bool(el.get('gives')) != (f'integrations.{key}' in keys):
+            problems.append(f'Integrations/{mod}: gives="{el.get("gives", "")}", but <Integrations {key}> is {"not " if el.get("gives") else ""}a setting')
         ids = [x for x in (el.get('workshop'), el.get('dlc')) if x]
         if not any(i in refs_text for i in ids) and el.get('name', '\0') not in refs_text:
             problems.append(f'Integrations/{mod} ({el.get("name")}): no row in docs/REFERENCES.md')

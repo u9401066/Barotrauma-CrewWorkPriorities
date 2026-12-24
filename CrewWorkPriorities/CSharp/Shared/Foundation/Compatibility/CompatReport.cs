@@ -202,9 +202,9 @@ namespace CrewWorkPriorities
             framework = new HashSet<string>();
             files = 0;
             packages = 0;
-            foreach (var package in ContentPackageManager.EnabledPackages.All)
+            foreach (var package in Mods.All)
             {
-                string dir = package?.Dir;
+                string dir = package.Package.Dir;
                 if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) { continue; }
                 string[] scripts;
                 try { scripts = Directory.GetFiles(dir, "*.lua", SearchOption.AllDirectories); }

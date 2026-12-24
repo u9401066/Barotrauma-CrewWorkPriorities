@@ -18,14 +18,13 @@ namespace CrewWorkPriorities
         /// <summary>The foam.</summary>
         private static readonly Identifier Foam = "hemostaticfoam".ToIdentifier();
 
-        /// <summary>Wraps the data adapter.</summary>
-        public HaloWeapons(DataAdapter data) : base(data) { }
+        public HaloWeapons(ModRow row) : base(row) { }
 
         /// <summary>The foam only on oneself; the items' roles.</summary>
         public override void Declare(Facts facts)
         {
             if (ItemPrefab.Prefabs.ContainsKey(Foam)) { facts.SelfOnly(Foam); }
-            DeclareRoles(facts, OwnItems());
+            DeclareRoles(facts, Mods.ItemsOf(Row));
         }
 
         /// <summary>One "未修" entry: the foam (listed, nothing changed).</summary>
@@ -35,7 +34,6 @@ namespace CrewWorkPriorities
             {
                 Id = "haloweapons.foam.selfonly",
                 Reason = "未修：UNSC Hemostatic Foam 給別人用時效果落在使用者身上（不確定是否本意；bot 只對自己用）",
-                Switch = Key,
                 Apply = null,
             };
         }

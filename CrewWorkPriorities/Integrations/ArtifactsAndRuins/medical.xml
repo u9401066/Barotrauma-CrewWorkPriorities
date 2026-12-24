@@ -4,7 +4,7 @@
 <Medical>
   <!-- Artifacts and Ruins Enhanced 1.0.19（Workshop 3218219821；2.20.5 外來物品稽核）。都沒有治療宣告，bot 本來不會拿，這幾行是保險。
        血清是做解藥的材料、掃描器和傳送裝置有自己的用途，所以不禁用（<Ban>）。 -->
-  <Pack mod="Artifacts and Ruins Enhanced">
+  <Pack mod="artifactsandruins">
     <Avoid item="sacrificeserum,sacrificeserumunidentified,alieninfectionserum,alieninfectionserumunidentified,muteserum,muteserumunidentified"
            why="樣本血清：注射會直接造成獻祭、異星感染（昏迷）或失聲（10 秒內 +100），只用來做解藥" />
     <Avoid item="tunnelvisionserum,tunnelvisionserumunidentified,rigidjointsserum,rigidjointsserumunidentified"

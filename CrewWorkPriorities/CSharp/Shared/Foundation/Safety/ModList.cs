@@ -61,28 +61,28 @@ namespace CrewWorkPriorities
                 string now = Path.Combine(Folder, "enabled.xml"), prev = Path.Combine(Folder, "enabled.prev.xml");
                 var before = File.Exists(now) ? XDocument.Load(now).Root : null;
                 if (File.Exists(now)) { File.Copy(now, prev, overwrite: true); }
-                var packages = ContentPackageManager.EnabledPackages.All.ToList();
+                var packages = Mods.All;
                 var root = new XElement("EnabledMods", new XAttribute("written", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")));
                 for (int i = 0; i < packages.Count; i++)
                 {
                     var p = packages[i];
-                    root.Add(new XElement("Mod", new XAttribute("name", p.Name ?? ""), new XAttribute("steam", SteamId(p)),
-                        new XAttribute("version", p.ModVersion ?? ""), new XAttribute("hash", p.Hash?.StringRepresentation ?? ""), new XAttribute("order", i)));
+                    root.Add(new XElement("Mod", new XAttribute("name", p.Name), new XAttribute("steam", p.Id),
+                        new XAttribute("version", p.Version), new XAttribute("hash", p.Package.Hash?.StringRepresentation ?? ""), new XAttribute("order", i)));
                 }
                 new XDocument(root).Save(now);
                 missing = Missing(before, packages);
-                MergeOwners(packages);
+                MergeOwners();
                 if (missing.Length > 0) { Log.Problem(LogArea.Safety, MissingText()); }
             }
             catch (Exception e) { ModLog.Error("ModList.Snapshot", e); }
         }
 
         /// <summary>The packages in the last snapshot that are not enabled now ("X (Steam 123), Y").</summary>
-        private static string Missing(XElement before, List<ContentPackage> packages)
+        private static string Missing(XElement before, IReadOnlyList<EnabledMod> packages)
         {
             if (before == null) { return ""; }
-            var names = new HashSet<string>(packages.Select(p => p.Name ?? ""), StringComparer.OrdinalIgnoreCase);
-            var ids = new HashSet<string>(packages.Select(SteamId).Where(s => s.Length > 0));
+            var names = new HashSet<string>(packages.Select(p => p.Name), StringComparer.OrdinalIgnoreCase);
+            var ids = new HashSet<string>(packages.Select(p => p.Id).Where(s => s.Length > 0));
             var gone = new List<string>();
             foreach (var m in before.Elements("Mod"))
             {
@@ -95,7 +95,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>prefab-owners.txt: the old entries kept, every non-vanilla package's item identifiers added or updated.</summary>
-        private static void MergeOwners(List<ContentPackage> packages)
+        private static void MergeOwners()
         {
             string file = Path.Combine(Folder, "prefab-owners.txt");
             owners.Clear();
@@ -122,12 +122,9 @@ namespace CrewWorkPriorities
         /// <summary>The package that owns an item identifier, from prefab-owners.txt (null: unknown, or vanilla).</summary>
         internal static string OwnerOf(string identifier)
         {
-            if (owners.Count == 0 && File.Exists(Path.Combine(Folder, "prefab-owners.txt"))) { MergeOwners(ContentPackageManager.EnabledPackages.All.ToList()); }
+            if (owners.Count == 0 && File.Exists(Path.Combine(Folder, "prefab-owners.txt"))) { MergeOwners(); }
             return identifier != null && owners.TryGetValue(identifier, out var o) ? o : null;
         }
-
-        /// <summary>The package's Steam workshop id ("" when none).</summary>
-        private static string SteamId(ContentPackage p) => p.UgcId.TryUnwrap(out var ugc) ? ugc.ToString() : "";
 
         /// <summary>The packages enabled last time and missing now ("X (Steam 123), Y"); "" when none.</summary>
         public static string MissingLine() => missing;

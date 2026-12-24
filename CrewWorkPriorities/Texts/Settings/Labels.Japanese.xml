@@ -115,19 +115,33 @@
   <cwp.setting.incidentfixes.salvagetime>回収の時間（秒）</cwp.setting.incidentfixes.salvagetime>
   <cwp.setting.incidentfixes.salvageminprice>貴重品とみなす価格</cwp.setting.incidentfixes.salvageminprice>
   <cwp.setting.integrations.neurotrauma>Neurotrauma対応</cwp.setting.integrations.neurotrauma>
-  <cwp.setting.integrations.neurotrauma.desc>CWPのNeurotrauma用アダプターの追加分で、症状名の別名だけです。手術、血液型、骨折、臓器、意識は、この設定に関係なくNeurotraumaが読み込まれていれば認識します。CWPの医療をオフにするには、「医療」「ベッドと手術」「血液バンク」を使ってください。</cwp.setting.integrations.neurotrauma.desc>
+  <cwp.setting.integrations.neurotrauma.desc>医師はこのMODの負傷、血液型、臓器、手術を理解し、その薬と手術台を使います。オフ：症状の分類だけがなくなります。CWPの治療を止めたい場合は、医療、手術、血液バンクの設定を使ってください。</cwp.setting.integrations.neurotrauma.desc>
   <cwp.setting.integrations.enhancedarmaments>Enhanced Armaments対応</cwp.setting.integrations.enhancedarmaments>
-  <cwp.setting.integrations.enhancedarmaments.desc>CWPのEnhanced Armaments用アダプター：防具、武器、弾薬の役割。</cwp.setting.integrations.enhancedarmaments.desc>
+  <cwp.setting.integrations.enhancedarmaments.desc>このMODの毒やラテックスを患者に使わず、防具、武器、弾薬を見分けて突入班に渡します。</cwp.setting.integrations.enhancedarmaments.desc>
   <cwp.setting.integrations.haloweapons>HaloWeapons対応</cwp.setting.integrations.haloweapons>
-  <cwp.setting.integrations.haloweapons.desc>CWPのHaloWeapons用アダプター：止血フォームは自分にだけ使用、アイテムの役割。</cwp.setting.integrations.haloweapons.desc>
+  <cwp.setting.integrations.haloweapons.desc>このMODの止血フォームは自分にだけ使います（他人に使うと、使った本人が回復するため）。武器と防具も見分けます。</cwp.setting.integrations.haloweapons.desc>
   <cwp.setting.integrations.deepseawarfare>Deep Sea Warfare対応</cwp.setting.integrations.deepseawarfare>
-  <cwp.setting.integrations.deepseawarfare.desc>CWPのDeep Sea Warfare用アダプター：医療パック。</cwp.setting.integrations.deepseawarfare.desc>
+  <cwp.setting.integrations.deepseawarfare.desc>このMODの医療キット、解毒剤、強い鎮痛剤を本当に効く相手に使い、火薬を患者に使うことはありません。</cwp.setting.integrations.deepseawarfare.desc>
   <cwp.setting.integrations.homeandharbor>Home &amp; Harbor対応</cwp.setting.integrations.homeandharbor>
-  <cwp.setting.integrations.homeandharbor.desc>CWPのHome &amp; Harbor用アダプター。</cwp.setting.integrations.homeandharbor.desc>
-  <cwp.setting.integrations.enhancedimmersion>Enhanced Immersion対応</cwp.setting.integrations.enhancedimmersion>
-  <cwp.setting.integrations.enhancedimmersion.desc>CWPのEnhanced Immersion用アダプター。</cwp.setting.integrations.enhancedimmersion.desc>
-  <cwp.setting.integrations.globaldarkness>Global Darkness対応</cwp.setting.integrations.globaldarkness>
-  <cwp.setting.integrations.globaldarkness.desc>CWPのComplete Global Darkness用アダプター。</cwp.setting.integrations.globaldarkness.desc>
+  <cwp.setting.integrations.homeandharbor.desc>乗組員が自分の前哨基地を世話します。通気口の巣を焼き払い、買える装置と新しいモジュールに必要な物を把握します。オフ：どれも行いません。住人の機械にはどちらの場合も触りません。</cwp.setting.integrations.homeandharbor.desc>
+  <cwp.setting.integrations.artifactsandruins>Artifacts and Ruins Enhanced対応</cwp.setting.integrations.artifactsandruins>
+  <cwp.setting.integrations.artifactsandruins.desc>医師はこのMODの遺物感染の治療薬を知っていて、有害な血清を注射することはありません。</cwp.setting.integrations.artifactsandruins.desc>
+  <cwp.setting.integrations.barotraumatic>Barotraumatic対応</cwp.setting.integrations.barotraumatic>
+  <cwp.setting.integrations.barotraumatic.desc>医師はこのMODの生物による症状のうち、自然に治るものと治療法のないものを区別します。</cwp.setting.integrations.barotraumatic.desc>
+  <cwp.setting.integrations.ekmods>EK Mods - Definitive Edition対応</cwp.setting.integrations.ekmods>
+  <cwp.setting.integrations.ekmods.desc>医師は、このMODが内部で使う隠れた状態を治療しようとしません。</cwp.setting.integrations.ekmods.desc>
+  <cwp.setting.integrations.improvedhusks>Improved Husks対応</cwp.setting.integrations.improvedhusks>
+  <cwp.setting.integrations.improvedhusks.desc>医師はこのMODのハスク感染のうち、治療法のない段階と、それ以外に使う薬を知っています。</cwp.setting.integrations.improvedhusks.desc>
+  <cwp.setting.integrations.ntrecords>NT Medical Records対応</cwp.setting.integrations.ntrecords>
+  <cwp.setting.integrations.ntrecords.desc>医師はカルテに血液型が載るように検査し、カルテのタブレットを治療に使いません。</cwp.setting.integrations.ntrecords.desc>
+  <cwp.setting.integrations.ntmissions>NTCS Mission Expansion対応</cwp.setting.integrations.ntmissions>
+  <cwp.setting.integrations.ntmissions.desc>医師は搬送患者を目的地まで持たせます。そこでしか治せない病気は治そうとせず、治験薬の扱いはあなたに任せます。</cwp.setting.integrations.ntmissions.desc>
+  <cwp.setting.integrations.ntgenes>NTCS Gene Adaptation対応</cwp.setting.integrations.ntgenes>
+  <cwp.setting.integrations.ntgenes.desc>医師は良い遺伝子の効果と病気を区別し、外すべき汚染された遺伝子を伝えます。</cwp.setting.integrations.ntgenes.desc>
+  <cwp.setting.facts.player>自分の修正を読み込む</cwp.setting.facts.player>
+  <cwp.setting.facts.player.desc>CWPがほかのMODのアイテムを誤って判断したとき、ModConfigs/CrewWorkPriorities/facts に置いたファイルで直せます（例は example.txt）。武器、薬、アイテムの用途が対象です。CWPを更新しても消えません。ホストだけが読み込みます。</cwp.setting.facts.player.desc>
+  <cwp.setting.facts.neighbours>既知の問題を知らせる</cwp.setting.facts.neighbours>
+  <cwp.setting.facts.neighbours.desc>最初のラウンドで、不具合がある、ログを埋める、同じボットに指示を出すなどと分かっている有効なMODを、対処とともにコンソールに表示します。このページには常に表示されます。</cwp.setting.facts.neighbours.desc>
   <cwp.setting.knowingfixes.stalehold>最後に見た情報を保つ時間（秒）</cwp.setting.knowingfixes.stalehold>
   <cwp.setting.machinefixes.orderask>指示を離れる前に確認</cwp.setting.machinefixes.orderask>
   <cwp.setting.machinefixes.orderask.desc>プレイヤーの指示を実行中のボットが、人命や艦の仕事に行ける唯一の人である場合、そのプレイヤーに確認します。指示を勝手に変えることはありません。</cwp.setting.machinefixes.orderask.desc>
@@ -1197,6 +1211,7 @@
   <cwp.section.incidentfixes>緊急事態の修正</cwp.section.incidentfixes>
   <cwp.section.injuries>負傷時のセリフ</cwp.section.injuries>
   <cwp.section.integrations>MOD対応</cwp.section.integrations>
+  <cwp.section.facts>自分の修正と注意</cwp.section.facts>
   <cwp.section.investigate>確認に行く</cwp.section.investigate>
   <cwp.section.kills>撃破時のセリフ</cwp.section.kills>
   <cwp.section.knowingfixes>情報把握の修正</cwp.section.knowingfixes>
@@ -1257,6 +1272,7 @@
   <cwp.tab.combat>戦闘</cwp.tab.combat>
   <cwp.tab.logistics>物流</cwp.tab.logistics>
   <cwp.tab.comms>通信</cwp.tab.comms>
+  <cwp.tab.mods>使用中のMOD</cwp.tab.mods>
   <cwp.tab.compat>互換性</cwp.tab.compat>
   <cwp.tab.advanced>詳細（2.23で決めるまで残す）</cwp.tab.advanced>
   <cwp.choice.air>空気のみ</cwp.choice.air>

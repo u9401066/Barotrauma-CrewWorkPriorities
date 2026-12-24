@@ -489,9 +489,12 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **設定**（`Foundation/Configuration/Schema.cs`、`UserSettings.cs`）：每一段一份結構描述；`ModConfigs/CrewWorkPriorities/settings.xml`
   蓋過模組附的 `priorities.xml`；`cwp_config`。
 - **模組安全**（`Foundation/Safety`）：模組清單差異、存檔裡不認得的物品和存檔備份、拆解和合併的物品帳。
-- **Integrations 子模組**（`Integrations/<mod>/`）：每個 mod 一個轉接器（Neurotrauma、Enhanced Armaments、HaloWeapons、
-  Deep Sea Warfare、Home & Harbor、Enhanced Immersion、Global Darkness），各是 `DataAdapter` 或 `CodeAdapter`，有 `Detect`、事實和修正。
-  修正只在記憶體裡、只修違反那個 mod 自己宣告意圖的明確缺陷，每項都寫紀錄、可關；每個轉接器載入時一條 `[CWP 整合]`。
+- **玩家的模組**（`Integrations`；2.27.0，M20：一個模組）：啟用的套件一份快照（`Mods`，唯一向遊戲問的地方，lint R46），加一張表，CWP 認得的
+  模組一個一列（`Integrations/<Mod>/integration.xml`；只有提醒的在 `Integrations/neighbours.xml`）。怎麼找到模組寫在 `Domain/Mods/ModTable`：
+  先照工坊編號，再照 DLC 編號，再照名字，最後照它自己的程式。一列寫明它帶來什麼（`gives`：能力、醫療包、物品角色）、有沒有開關、CWP 的資料照
+  哪一版寫、知道會出的問題。只有四個模組需要程式（`CodeAdapter`：Neurotrauma、Enhanced Armaments、HaloWeapons、Home & Harbor），啟用時才建。
+  修正只在記憶體裡、只修違反那個 mod 自己宣告意圖的明確缺陷，每項都寫紀錄、可關。沒有啟用的模組不花成本也不寫紀錄。`Integrations.Cover` 說明
+  其他每個模組怎麼照顧（`cwp_mods`、設定視窗的「你的模組」）；`PlayerFacts` 讀玩家自己的更正。設定需要模組帶來什麼是 `SettingInfo.Needs`（`SchemaNeeds`）。
 - **補丁**：124 → 98 個，原版方法 94 → 87 個（刪掉 M1/M2、M3 改成策略掛點、M4 合併同一方法的補丁）。重播工具 `tools/replay`
   用同一份 Domain 程式重算錄下的求解。
 - **船外：第二個登艦發布者（2.22.5，`<IncidentFixes waterparty>`）**：`Boarding.Water` 為船外的玩家或倒在船外的人（開放水域、殘骸、遺跡；
@@ -817,7 +820,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **拾回地點（`Logistics/Salvage`，`<IncidentFixes salvagewrecks>`）**：`SalvageSites` 記下船員站進去過的沉船和遺跡，以及現在能不能拾回（核心已死、
   沒有守衛、30 秒沒敵人、本船靜止或對接；有遲滯的判斷，不是狀態機，D-7.14）。`WreckSalvage.Bundles/Sites` 每個工作發一趟；乾路線單件用 StockMove，
   其他用 `Haul.ForSalvage`（穿裝備、重型潛水衣用手抱、回家收好、氧氣低就回船）。`WreckSalvage.Aftercare` 把被叫回的人手上的東西放下並計數。
-- **母港事實**：`HomeFacts` 放 Home & Harbor 轉接（`Integrations/HomeAndHarbor`）宣告的機器類型和害蟲標籤；母港程式只問它，不寫模組的名稱（R26＝0）。
+- **母港事實**：`HomeFacts` 放 Home & Harbor 轉接（`Integrations/HomeAndHarbor`）宣告的機器類型和害蟲標籤（開關關掉時照留，目錄、蟲巢和需要的東西才不算）；母港程式只問它，不寫模組的名稱（R26＝0）。
 
 ### 12-23 那一局之後的收納（2.26.0）
 
@@ -961,7 +964,7 @@ D1：2.20.7 的路徑都沒了。P1/P2、`cwp_board legacy`、`Roster.Verdicts`�
 | V3 | 絕不製造第二個傷患 | INSPECT CWP122（每個 `KindSpec` 設風險或說明為何不用） | 不變式 (c) |
 | V4 | 玩家優先：算人手、絕不指派；玩家的命令優先 | 租約保護；CWP120 | 不變式 (d)、出港 (b) |
 | V5 | 每個裝置只有一個寫入者 | INSPECT CWP120（見下） | 門、反應爐、電力 |
-| V6 | 其他模組只經轉接 | lint R26、R37（`Integrations/` 以外的 `NtBridge.Present`）；DOCGEN（每個轉接有開關和 REFERENCES 列） | — |
+| V6 | 其他模組只經轉接 | lint R26、R37（`Integrations/` 以外的 `NtBridge.Present`）；R46（只有 `Mods` 問哪些啟用了）；DOCGEN（有帶來東西的模組有開關，每個都有 REFERENCES 列） | — |
 | V7 | 危急只有一個來源；一件事一個人說 | lint R39（`Board/Ship/`、`Domain/Ship/` 以外沒有 `Calm`／`Quiet`／`Crisis` 成員） | 台詞 |
 | V8 | 每個設定都在 schema 裡、有三種語言標籤；退役的鍵只在退役表 | SETTINGS、DOCGEN（手寫文件提到的每個 `<段 屬性>` 存在或已退役）、XML | 設定 |
 | V9 | 存檔裡不放東西；主機檔案只在 `ModConfigs/CrewWorkPriorities/` | INSPECT CWP123（見下） | — |
@@ -1489,7 +1492,7 @@ flowchart TD
 | 成本模型、風險上限、分層求解（2.22.2） | `Domain/Scheduling/Value.cs`、`Risk.cs`、`Weights.cs`、`ClearingHouse.Layers.cs`；每一格：`Board/Runtime/WorkBoard.Cells.cs`；why：`Board/Journal/BoardConsole.Why.cs` |
 | 路徑、風險項、死信（2.22.2） | `Board/Chart/PathCache*.cs`、`HullChart.cs`；`Board/Risk/HazardMap*.cs`；`Board/Runtime/WorkBoard.DeadLetters.cs` |
 | 敵船事故、登艦、拖出、拾回（2.22.2） | `Domain/Machines/Incident*.cs`、`Board/Incidents/IncidentBook.cs`、`App/Incidents/EnemyVessel*.cs`；`Combat/Boarding`；`Combat/Turrets/TurretFirst.cs`；`Logistics/Salvage` |
-| 其他 mod 的轉接器（2.22.2） | `Integrations/<mod>/`；事實和修正用 `cwp_compat` 看 |
+| 玩家的模組（2.22.2；2.27.0 起一個模組） | `Integrations/`（`Integrations.cs`、`Integrations.Cover.cs`，有程式的模組各一個資料夾）；快照和表：`Foundation/Compatibility/Facts/Mods.cs`、`Domain/Mods/ModTable.cs`；`cwp_mods`、`cwp_compat` |
 | 戰備換裝和換回（2.21.3，`<GearFixes>`） | `Logistics/CombatGear`（`.Plan.cs` 觸發和規劃、`.Trip.cs`、`.Restore.cs`；`.Ports.cs` 對其他模組的呼叫）；接敵時鐘：`Domain/Gear/ContactClock.cs`；敵船：`Combat/Turrets/Gunnery.Craft.cs`；換衣服本身：`Logistics/Outfit/Outfit.Swap.cs`（lint R16） |
 | 護甲在戰鬥中的評分（2.21.3，`<GearFixes rating firstpick>`） | `Logistics/Outfit/Outfit.Threats.cs`、`.Durability.cs`、`.Rating.cs`（同一張防護表）；敵人組合：`Domain/Gear/ThreatMix.cs` |
 | 誰去砲塔、戰鬥崗位、BOSS 戰 | `Combat/Turrets`；誰坐哪座：`Gunnery.Planner.cs`（座位指派，純規則）、`Gunnery.Lead.cs`（領頭的敵人、「打得到」）、`Gunnery.Sector.cs`（值班的砲塔、第二砲手）、`Gunnery.Plan.cs`（戰鬥崗位）、`Gunnery.Fight.cs`（`Move`） |

@@ -614,10 +614,15 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   `ModConfigs/CrewWorkPriorities/settings.xml` overrides the shipped `priorities.xml`; `cwp_config`.
 - **Mod safety** (`Foundation/Safety`): the mod-list diff, unknown items and the save backup, the item ledger of
   removals and merges.
-- **The Integrations submodule** (`Integrations/<mod>/`): one adapter per mod (Neurotrauma, Enhanced Armaments,
-  HaloWeapons, Deep Sea Warfare, Home & Harbor, Enhanced Immersion, Global Darkness), each a `DataAdapter` or
-  `CodeAdapter` with `Detect`, facts and fixes. A fix is in memory only, for a clear defect against the mod's own
-  declared intent, logged and switchable; one `[CWP 整合]` load line per adapter.
+- **The player's mods** (`Integrations`; 2.27.0, M20: one module): one snapshot of the enabled packages (`Mods`, the only place that
+  asks the game for them, lint R46) and one table, a row per mod CWP knows (`Integrations/<Mod>/integration.xml`, and
+  `Integrations/neighbours.xml` for mods it only has a warning about). How a row finds its mod is `Domain/Mods/ModTable`: the Workshop
+  id, else the DLC's app id, else a name, else the program it brings. The row says what the mod gives (`gives`: capabilities, a
+  medicine pack, item roles), whether that has a switch, the version CWP's data was written for and known problems. Only four mods
+  need code (`CodeAdapter`: Neurotrauma, Enhanced Armaments, HaloWeapons, Home & Harbor), made only while they are enabled. A fix is
+  in memory only, for a clear defect against the mod's own declared intent, logged and switchable. A mod that isn't enabled costs
+  nothing and gets no line. `Integrations.Cover` says how every other mod is covered (`cwp_mods`, the settings window's "Your mods");
+  `PlayerFacts` reads the player's own corrections. What a setting needs from a mod is `SettingInfo.Needs` (`SchemaNeeds`).
 - **Patches**: 124 → 98 on 94 → 87 vanilla methods (M1/M2 deleted, M3 policy hooks, M4 same-method merges). The replay
   tool `tools/replay` recomputes recorded solves with the same Domain code.
 - **Open water, the second Boarding publisher (2.22.5, `<IncidentFixes waterparty>`).** `Boarding.Water` publishes
@@ -816,7 +821,7 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   them for the window.
 - **The settings protocol** (`SettingsWire`, `Foundation/Compatibility/Compat.Settings` on the server,
   `App/Settings/SettingsClient` on the client), through LuaCs networking by reflection (R31): `cwp.cfg.get` (client →
-  server: schema and mod version), `cwp.cfg.state` (server → client: pages of at most 12 000 bytes; full rows on first
+  server: schema and mod version), `cwp.cfg.state` (server → client: pages of at most 12 000 bytes, the first with the mods the server found; full rows on first
   contact or another version, short rows after), `cwp.cfg.set` (client → server: base revision, op apply|reset|preset,
   argument, request id, the edits) and `cwp.cfg.result` (server → the sender: ok, revision, request id, a result code,
   count and argument, the zh-TW line, the refused keys with their reasons). Headers are `|`-separated, fields U+001F,
@@ -1040,7 +1045,7 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   the executor is a StockMove for a dry single item, else `Haul.ForSalvage` (suits up, carries a heavy suit in hands,
   stows at home, turns home on a low tank). `WreckSalvage.Aftercare` counts and puts down what a stopped carrier held.
 - **Home facts.** `HomeFacts` holds the Home & Harbor machine types and pest tag that its adapter declares
-  (`Integrations/HomeAndHarbor`); the home code asks it and names nothing of the mod (R26 = 0).
+  (`Integrations/HomeAndHarbor`; they stay when its switch is off, the catalog, nests and needs go); the home code asks it and names nothing of the mod (R26 = 0).
 
 ### Tidying after the round of 12-23 (2.26.0)
 
@@ -1220,7 +1225,7 @@ files select them; the runtime self-checks print only on failure (`cwp_board che
 | V3 | Never a second casualty | INSPECT CWP122 (every `KindSpec` sets a risk or says why not) | 不變式 (c) |
 | V4 | Players first: counted, never assigned; their orders win | the lease guard; CWP120 | 不變式 (d), 出港 (b) |
 | V5 | One writer per device | INSPECT CWP120 (below) | 門, 反應爐, 電力 |
-| V6 | Other mods only through adapters | lint R26, R37 (`NtBridge.Present` outside `Integrations/`); DOCGEN (every adapter has a switch and a REFERENCES row) | — |
+| V6 | Other mods only through adapters | lint R26, R37 (`NtBridge.Present` outside `Integrations/`); R46 (only `Mods` asks which are enabled); DOCGEN (a mod that gives something has a switch, every one a REFERENCES row) | — |
 | V7 | One crisis source; one event, one speaker | lint R39 (no `Calm`/`Quiet`/`Crisis` member outside `Board/Ship/` and `Domain/Ship/`) | 台詞 |
 | V8 | Every setting in the schema, labelled three times; retired keys only in the retire table | SETTINGS, DOCGEN (every `<Section attr>` a hand doc names exists or is retired), XML | 設定 |
 | V9 | Nothing in the save; host files only under `ModConfigs/CrewWorkPriorities/` | INSPECT CWP123 (below) | — |
@@ -1848,7 +1853,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | the cost model, risk cap and layered solve (2.22.2) | `Domain/Scheduling/Value.cs`, `Risk.cs`, `Weights.cs`, `ClearingHouse.Layers.cs`; cells: `Board/Runtime/WorkBoard.Cells.cs`; why: `Board/Journal/BoardConsole.Why.cs` |
 | paths, risk terms, dead letters (2.22.2) | `Board/Chart/PathCache*.cs`, `HullChart.cs`; `Board/Risk/HazardMap*.cs`; `Board/Runtime/WorkBoard.DeadLetters.cs` |
 | the enemy-vessel incident, boarding, extraction, salvage (2.22.2) | `Domain/Machines/Incident*.cs`, `Board/Incidents/IncidentBook.cs`, `App/Incidents/EnemyVessel*.cs`; `Combat/Boarding`; `Combat/Turrets/TurretFirst.cs`; `Logistics/Salvage` |
-| adapters for other mods (2.22.2) | `Integrations/<mod>/`; facts and fixes listed by `cwp_compat` |
+| the player's mods (2.22.2; one module since 2.27.0) | `Integrations/` (`Integrations.cs`, `Integrations.Cover.cs`, a folder per mod with code); the snapshot and the table: `Foundation/Compatibility/Facts/Mods.cs`, `Domain/Mods/ModTable.cs`; `cwp_mods`, `cwp_compat` |
 | the combat loadout and its change back (2.21.3, `<GearFixes>`) | `Logistics/CombatGear` (`.Plan.cs` triggers and planner, `.Trip.cs`, `.Restore.cs`; `.Ports.cs` what it asks of the rest); the contact clock: `Domain/Gear/ContactClock.cs`; the hostile craft: `Combat/Turrets/Gunnery.Craft.cs`; the swap itself: `Logistics/Outfit/Outfit.Swap.cs` (lint R16) |
 | how armour rates for a fight (2.21.3, `<GearFixes rating firstpick>`) | `Logistics/Outfit/Outfit.Threats.cs`, `.Durability.cs`, `.Rating.cs` (one modifier table); the mixes: `Domain/Gear/ThreatMix.cs` |
 | who goes to the turrets, battle stations, boss fights | `Combat/Turrets`; who sits where: `Gunnery.Planner.cs` (the seat assignment, pure), `Gunnery.Lead.cs` (the lead enemy, "can aim"), `Gunnery.Sector.cs` (the watch's turret, the second gunner), `Gunnery.Plan.cs` (battle stations), `Gunnery.Fight.cs` (`Move`) |

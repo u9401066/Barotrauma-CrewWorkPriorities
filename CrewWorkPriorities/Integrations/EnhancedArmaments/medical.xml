@@ -7,7 +7,7 @@
        污染（contamination）、化學雲暴露是「站在來源旁邊」的標記，每秒自己退 1–7：要處理的是來源，不是用藥（濃縮 deusizine 雖然宣告能治，
        成功時反而每秒 +0.8 燒傷、35 秒）。來源：Ignis Latex Canister（scp_firelatex）不在 Containment Toolbox（scp_leadbox）或化學工作站裡時，
        每 5 秒讓 2 公尺內的人被污染（醫療箱、毒物櫃擋不住）；穿 CBRN 裝（cbrnsuit 狀態）的人不會被燒。CWP 的 <Hazards emitters> 會找出來並通報。 -->
-  <Pack mod="Enhanced Armaments">
+  <Pack mod="enhancedarmaments">
     <Ignore affliction="scp_igniscontamination,scp_latexcontamination,scp_lineaviruscontagion,scp_wastingdiseasecontagion,scp_devilsbreathexposure,scp_presolatexexposure,scp_hexgasexposure,scp_protobulk"
             why="污染、化學雲暴露的標記（每秒自己退 1–7）或重武器負重：要處理的是來源（罐子放進 Containment Toolbox）或穿 CBRN 裝，不是用藥" />
     <Avoid item="scp_firelatex,scp_replicatinglatex,scp_firelatexhot,scp_presowaste"

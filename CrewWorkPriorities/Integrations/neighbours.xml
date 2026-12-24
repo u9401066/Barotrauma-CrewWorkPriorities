@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.27.0：CWP 沒有為它們做什麼、但玩家該知道一件事的模組。和每個 <模組>/integration.xml 是同一張表，同一種列：
+       key        設定（<Integrations key>）和 medical.xml 的 <Pack mod="key"> 用的名字
+       workshop   工坊編號，先照這個找（改了名字也找得到）；packages 是名字，沒有編號時照名字；dlc 是 DLC 的 Steam 編號
+       program    模組自己的程式（.dll）名稱：程式在、編號和名字都對不上時，照這個檔找
+       gives      CWP 從它得到什麼、替它做什麼：surgery、bloodtypes、fractures、organs、consciousness、station（能力）、
+                  medicine（有醫療包）、roles、weapons。沒寫：只認出，也沒有開關
+       keeps      關掉時，它自己的程式帶來的和醫療包照留
+       tested     CWP 的資料照哪一版寫的；裝的比較新時，「你的模組」會說
+       owns       它的東西的名字，核心程式不准寫（lint R26）
+       <Problem line="台詞" upto="版本" />   知道會出的問題；upto 之後的版本不再說
+     證據在 docs/COMPATIBILITY.md（Ref R280）。 -->
+<Neighbours>
+  <Integration key="moreinformativedescriptions" name="More Informative Descriptions" workshop="3647060108" packages="More Informative Descriptions"><Problem line="mods.flood" upto="0.0.89" /></Integration>
+  <Integration key="qualityammoboxes" name="Quality Ammo Boxes LUA" workshop="2954460511" packages="Quality Ammo Boxes LUA"><Problem line="mods.redline" upto="1.1.2" /></Integration>
+  <Integration key="enhancedreactors" name="Enhanced Reactors: Reactor Management" workshop="3354732876" packages="Enhanced Reactors: Reactor Management"><Problem line="mods.nobots" /></Integration>
+  <Integration key="hazardousreactors" name="Hazardous Reactors" workshop="2547888957" packages="Hazardous Reactors"><Problem line="mods.nobots" /></Integration>
+  <Integration key="advancedai" name="Advanced AI" workshop="3822006749" packages="Advanced AI"><Problem line="mods.crewai" /></Integration>
+  <Integration key="crewinitiative" name="Crew Initiative" workshop="3852883015" packages="Crew Initiative"><Problem line="mods.crewai" /></Integration>
+  <Integration key="crewmining" name="Crew Mining" workshop="3850406123" packages="Crew Mining"><Problem line="mods.crewai" /></Integration>
+  <Integration key="improvedbots" name="Improved Bots" workshop="3852045630" packages="Improved Bots"><Problem line="mods.crewai" /></Integration>
+  <Integration key="pathfindingoverhaul" name="PathFinding Overhaul" workshop="3853853786" packages="PathFinding Overhaul"><Problem line="mods.crewai" /></Integration>
+  <Integration key="ntcsbotai" name="NTCS Bot AI Support" workshop="3853158818" packages="NTCS Bot AI Support"><Problem line="mods.crewai" /></Integration>
+  <Integration key="smarterbotai" name="Smarter Bot AI" workshop="3343911734,3660527466,3716576421" packages="Smarter Bot AI"><Problem line="mods.crewai" /></Integration>
+  <Integration key="ainpcs" name="AI NPCs" workshop="3074046183" packages="AI NPCs"><Problem line="mods.crewai" /></Integration>
+  <Integration key="aicrew" name="AICRew" workshop="3850056821" packages="AICRew"><Problem line="mods.crewai" /></Integration>
+</Neighbours>

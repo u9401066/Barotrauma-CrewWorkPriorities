@@ -107,15 +107,16 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// One adapter per integration.xml; an enabled HaloWeapons with its switch on declared its foam only-on-oneself.
+        /// Every integration.xml is a row of the table; an enabled HaloWeapons with its switch on declared its foam only-on-oneself.
         /// </summary>
         private static void IntegrationSmoke()
         {
             int files = Directory.Exists(IntegrationData.Folder) ? Directory.GetDirectories(IntegrationData.Folder).Count(d => File.Exists(Path.Combine(d, "integration.xml"))) : 0;
-            Check("整合 每個 integration.xml 都有轉接", Integrations.All.Count == files, $"轉接 {Integrations.All.Count}、檔案 {files}");
-            var halo = Integrations.All.FirstOrDefault(i => i.Key == "haloweapons");
-            if (halo == null || !Fixes.AdapterOn(halo.Key) || !halo.Detect().Found) { return; }
-            var selfOnly = Detection.ItemsOf(halo.Detect().Name).Where(p => TreatmentFacts.SelfOnly(p.Identifier)).Select(p => p.Name.Value).ToList();
+            int known = Mods.Rows.Count(r => !r.Neighbour);
+            Check("整合 每個 integration.xml 都是表裡的一列", known == files, $"列 {known}、檔案 {files}");
+            var halo = Mods.Of("haloweapons");
+            if (halo?.On != true) { return; }
+            var selfOnly = Mods.ItemsOf(halo).Where(p => TreatmentFacts.SelfOnly(p.Identifier)).Select(p => p.Name.Value).ToList();
             Check("整合 HaloWeapons：止血泡沫只對自己用", selfOnly.Count > 0, selfOnly.Count > 0 ? string.Join("、", selfOnly) : "沒有宣告");
         }
     }

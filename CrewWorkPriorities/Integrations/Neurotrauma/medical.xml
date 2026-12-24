@@ -5,7 +5,7 @@
   <!-- Neurotrauma 2.0.x（CS 版）。內容依反編譯的 Neurotrauma CS 2.0.13、2.0.14h1 核對過；2.20.1 再依 2.0.18 核對（物品、病症 ID 都還在；
        心包填塞：2.0.18 預設只有引流清得掉，NT_OpenCloseTamponade 開著時才是撐開後縫合；出血換算成失血的速度只剩 Neurotrauma 自己那一份）。
        回合開始時 CWP 會核對它讀 Neurotrauma 的介面和這裡用到的 ID，對不上會印「[CWP 相容] …」。 -->
-  <Pack mod="Neurotrauma CS,Neurotrauma">
+  <Pack mod="neurotrauma">
     <!-- 骨折與脫臼（依反編譯的 Neurotrauma 核對：NTItemsData.cs 的 gypsum、WrenchFunctionality、antibleeding1/2，
          NTAfflictionsToAdd.cs 的 fracturedextremity、dislocation、plastercast、bandaged；Neurotrauma 的技能檢定是機率：技能/要求） -->
     <!-- 繃帶在用的那個部位產生 bandaged（Neurotrauma 程式；同時清掉髒繃帶）：石膏前的那一步由前置步驟自動先做 -->

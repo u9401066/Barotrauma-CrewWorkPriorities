@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
             int prerequisites = MedicalKnowledge.Conditions.Keys.Sum(id => MedicalKnowledge.Prerequisites(id).Count);
             // Reusable devices counted whatever their condition (DevTest.MedDeviceChecks.cs; its pure part without Neurotrauma too).
             MedDeviceChecks();
-            if (Config.AnyEnabled("Vanilla"))
+            if (Mods.Enabled("Vanilla"))
             {
                 Check("抗生素的酒精敏感 drunkweakness：不回報（不扣生命、自己會退）", MedicalKnowledge.Ignored("drunkweakness".ToIdentifier()));
             }
@@ -59,17 +59,17 @@ namespace CrewWorkPriorities
             var drains = MedicalKnowledge.RemediesFor("pneumothorax".ToIdentifier()).Where(r => r.Item == "drainage").ToList();
             Check("引流（medical.xml 和 Neurotrauma 自己的表）都要先軀幹開刀撐開", drains.Count > 0 && drains.All(r => Ids(r.Requires).Contains("retractedskin")),
                 string.Join("；", drains.Select(r => $"{r.Source} 要 {r.Requires}")));
-            if (Config.AnyEnabled("NTCS Mission Expansion"))
+            if (Mods.Enabled("ntmissions"))
             {
                 Check("任務主病 ntme_heartfailure：說只能送到目的地", MedicalKnowledge.Chronic("ntme_heartfailure".ToIdentifier()) != null);
                 Check("試驗藥狀態 ntme_trial_regen：不回報", MedicalKnowledge.Ignored("ntme_trial_regen".ToIdentifier()));
             }
-            if (Config.AnyEnabled("NTCS Gene Adaptation,NT Gene Adaptation & NTCS"))
+            if (Mods.Enabled("ntgenes"))
             {
                 Check("有益的基因 healdamage：不回報", MedicalKnowledge.Ignored("healdamage".ToIdentifier()));
                 Check("污染基因 glassjaw：說要取下基因", MedicalKnowledge.Chronic("glassjaw".ToIdentifier()) != null);
             }
-            if (Config.AnyEnabled("NT Medical Records"))
+            if (Mods.Enabled("ntrecords"))
             {
                 Check("病歷平板 mr_tablet 不當治療用", MedicalKnowledge.Avoided("mr_tablet".ToIdentifier(), null) != null);
             }

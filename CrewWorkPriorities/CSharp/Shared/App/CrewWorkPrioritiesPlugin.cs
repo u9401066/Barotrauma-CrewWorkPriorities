@@ -65,6 +65,7 @@ namespace CrewWorkPriorities
                 catch (System.Exception e) { ModLog.Error("消耗紀錄讀取", e); }
                 // Lua mods have patched by now: which of them (and of the C# mods) touch CWP's methods.
                 CompatReport.RoundStarted();
+                Integrations.RoundStarted();
                 // 2.21.1: the round's opening line (version, sub, crew, every switch).
                 Outcomes.RoundStarted();
                 // 2.22.4 (§3.6): the frame driver's hook again (idempotent by identifier).

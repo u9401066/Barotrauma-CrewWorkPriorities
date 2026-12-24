@@ -16,7 +16,8 @@ namespace CwpInspect
     /// extras), the other declared extras (new SettingInfo { Section = …, Attr = … }), and each new SettingsSection("&lt;Section&gt;",
     /// X.Load) with the SectionReader calls inside X.Load and inside the methods it hands its reader to
     /// (r.Bool/Float/Int/Choice/Ids/Text/Priority("name", default…)); a default, bound or word that is not a constant is written
-    /// as "?". A read whose name is not a constant (Fixes.Read's loop over its own registry) is counted, not listed. The source
+    /// as "?". A read whose name is not a constant (Fixes.Read's loop over its own registry) is counted, not listed, but for the mods'
+    /// switches, whose names are the keys of CrewWorkPriorities/Integrations/*/integration.xml. The source
     /// is read twice, as the server (SERVER) and the client (CLIENT) build it; the first sighting of a key wins, declared
     /// before read, as in Schema. The first line lists the window's tabs (enum SettingTab). The label checker
     /// (tools/settings_labels.py) reads the list.
@@ -253,8 +254,17 @@ namespace CwpInspect
         {
             var a = call.ArgumentList.Arguments;
             if (a.Count > 0 && Value(model, a[0].Expression, bound) is string name) { Read(model, call, access.Name.Identifier.Text, type, tag, name, bound); }
+            else if (tag == ModSwitches) { foreach (string key in SwitchedMods()) { Read(model, call, access.Name.Identifier.Text, type, tag, key, bound); } }
             else { dynamic.Add(Where(call)); }
         }
+
+        /// <summary>The element whose keys are data (2.27.0): a switch per mod of the integrations' table that gives something.</summary>
+        private const string ModSwitches = "Integrations";
+
+        /// <summary>The keys of those mods, in the order the mod reads its table (IntegrationData.Rows).</summary>
+        private static IEnumerable<string> SwitchedMods() => Directory.GetDirectories(Path.Combine(root, "..", "..", ModSwitches)).OrderBy(d => d, StringComparer.Ordinal)
+            .Select(d => Path.Combine(d, "integration.xml")).Where(File.Exists).Select(p => System.Xml.Linq.XDocument.Load(p).Root)
+            .Where(e => ((string)e.Attribute("gives") ?? "").Length > 0).Select(e => (string)e.Attribute("key"));
 
         /// <summary>One typed read of a known name.</summary>
         private static void Read(SemanticModel model, InvocationExpressionSyntax call, string method, string type, string tag, string name, Dictionary<string, object> bound)

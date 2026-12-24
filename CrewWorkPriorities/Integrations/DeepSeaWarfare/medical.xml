@@ -4,7 +4,7 @@
 <Medical>
   <!-- Deep sea Warfare 1.1.39（Workshop 3147664299；2.20.5，依它的 Items/Medical/medicalitems.xml 核對）：物品宣告和實際效果對不上的幾項。
        from="999"：那個宣告不算。它的火藥是彈藥材料，不禁用（<Ban>），只是絕對不拿來治療。 -->
-  <Pack mod="Deep sea Warfare">
+  <Pack mod="deepseawarfare">
     <Treat item="antihazardpillbottle" affliction="oxygenlow" from="999" effect="1" kit="false"
            note="抗危害藥瓶不治缺氧（物品宣告 60，效果裡沒有 oxygenlow）；缺氧用甦醒球或病床" />
     <Treat item="antihazardpillbottle" affliction="bloodloss" from="30" effect="50" kit="false"

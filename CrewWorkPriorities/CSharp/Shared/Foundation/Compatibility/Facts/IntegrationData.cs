@@ -1,6 +1,7 @@
-// contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §24.2, §15.1 item 7): the data side of the integrations. Owner after fan-out: K1.
+// 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §24.2, §15.1 item 7): the data side of the integrations.
 // medical.xml keeps <Include file="Integrations/<Mod>/medical.xml"/> where each mod's <Pack> used to be, so the packs are read
-// in the same order as before the move and the pack readers (MedicalKnowledge.Table, ItemBans) run unchanged on them.
+// in the same order as before the move. 2.27.0 (M20): the packs that count come from here with the mod they belong to, and every
+// integration.xml is a row of the one table (Domain/Mods/ModTable.cs).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,8 +11,8 @@ using System.Xml.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Reads the integrations' data files (CrewWorkPriorities/Integrations/&lt;Mod&gt;/*.xml): the medical packs in their
-    /// original order (<see cref="MedicalPacks"/>) and each adapter's detection data (<see cref="Adapters"/>).
+    /// Reads the integrations' data files (CrewWorkPriorities/Integrations): the table's rows (<see cref="Rows"/>), the medicine
+    /// packs of the enabled mods in their order (<see cref="MedicalPacks"/>) and the weapon rules (<see cref="WeaponRules"/>).
     /// </summary>
     internal static class IntegrationData
     {
@@ -19,10 +20,14 @@ namespace CrewWorkPriorities
         public static string Folder => Path.Combine(Config.ModDir ?? "", "Integrations");
 
         /// <summary>
-        /// The &lt;Pack&gt; elements of medical.xml's root in document order, each &lt;Include file="…"/&gt; replaced by the
-        /// packs of that file (relative to the mod's folder). A missing or unreadable include is one warning; the rest is read.
+        /// The &lt;Pack&gt; elements that count now, each with the name of the enabled mod it belongs to: the player's own first
+        /// (<see cref="PlayerFacts"/>), then medical.xml's in document order, each &lt;Include file="…"/&gt; replaced by the packs of
+        /// that file (relative to the mod's folder). A missing or unreadable include is one warning; the rest is read.
         /// </summary>
-        public static List<XElement> MedicalPacks(XElement root, List<string> warnings)
+        public static IEnumerable<(XElement Pack, string Mod)> MedicalPacks(XElement root, List<string> warnings) =>
+            PlayerFacts.Packs.Concat(Shipped(root, warnings)).Select(p => (p, Mods.PackOf((string)p.Attribute("mod") ?? ""))).Where(p => p.Item2 != null);
+
+        private static List<XElement> Shipped(XElement root, List<string> warnings)
         {
             var packs = new List<XElement>();
             if (root == null) { return packs; }
@@ -44,28 +49,29 @@ namespace CrewWorkPriorities
             return packs;
         }
 
-        /// <summary>2.25.0 (W1): the &lt;Weapon&gt; rules of every integration.xml (tier, score, ammo of one mod's weapons).</summary>
-        public static List<XElement> WeaponRules() => Adapters().SelectMany(e => e.Elements("Weapon")).ToList();
+        /// <summary>2.25.0 (W1): the &lt;Weapon&gt; rules (tier, score, ammo of one mod's weapons): the enabled mods', then the player's own; a later rule wins.</summary>
+        public static List<XElement> WeaponRules() =>
+            Elements().Where(e => Mods.Of(ModTable.KeyOf(e))?.On == true).SelectMany(e => e.Elements("Weapon")).Concat(PlayerFacts.Weapons).ToList();
 
-        /// <summary>
-        /// Every adapter's detection data, from Integrations/&lt;Mod&gt;/integration.xml (&lt;Integration key name packages
-        /// workshop dlc owns /&gt;): the same file lint R26 reads for the mod identifiers. Unreadable files are skipped.
-        /// </summary>
-        public static List<XElement> Adapters()
+        /// <summary>The table's rows, nothing looked for yet: every Integrations/&lt;Mod&gt;/integration.xml, then neighbours.xml.</summary>
+        internal static List<ModRow> Rows() => Elements().Select(e => ModTable.Read(e, false)).Concat(Neighbours().Select(e => ModTable.Read(e, true))).Where(r => r.Key.Length > 0).ToList();
+
+        private static IEnumerable<XElement> Neighbours() => Load(Path.Combine(Folder, "neighbours.xml"))?.Elements("Integration") ?? Enumerable.Empty<XElement>();
+
+        /// <summary>The &lt;Integration&gt; element of every mod's folder. Unreadable files are said and skipped.</summary>
+        private static List<XElement> Elements() => !Directory.Exists(Folder) ? new List<XElement>()
+            : Directory.GetDirectories(Folder).OrderBy(d => d, StringComparer.Ordinal).Select(d => Load(Path.Combine(d, "integration.xml")))
+                .Where(e => e?.Name.LocalName == "Integration").ToList();
+
+        private static XElement Load(string path)
         {
-            var list = new List<XElement>();
-            if (!Directory.Exists(Folder)) { return list; }
-            foreach (string dir in Directory.GetDirectories(Folder).OrderBy(d => d, StringComparer.Ordinal))
+            if (!File.Exists(path)) { return null; }
+            try { return XDocument.Load(path).Root; }
+            catch (Exception ex)
             {
-                string path = Path.Combine(dir, "integration.xml");
-                if (!File.Exists(path)) { continue; }
-                try
-                {
-                    if (XDocument.Load(path).Root is XElement e && e.Name.LocalName == "Integration") { list.Add(e); }
-                }
-                catch (Exception ex) { ModLog.Error($"整合資料 {Path.GetFileName(dir)}", ex); }
+                ModLog.Error($"整合資料 {Path.GetFileName(Path.GetDirectoryName(path))}", ex);
+                return null;
             }
-            return list;
         }
     }
 }

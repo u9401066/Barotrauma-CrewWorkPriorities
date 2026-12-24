@@ -75,7 +75,7 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
   R25 ratchet  SetActive(true on a machine and .Combine( on items outside Foundation/Safety/ItemLedger.cs (the ledger's own
                ItemLedger.Combine( call sites and the Domain's Risk.Combine( are not item combines).
   R26 ratchet  outside Integrations/, a string literal equal to a mod identifier (any adapter's package names, workshop
-               ids and owns, read from CrewWorkPriorities/Integrations/*/integration.xml).
+               ids and owns, read from CrewWorkPriorities/Integrations/*/integration.xml and neighbours.xml).
 2.22.3 (SPEC-2.22.3 §3.1, C0):
   R28 ratchet  a client-only vanilla type outside an `#if CLIENT` region (GUI, GUI*, RectTransform, GameMain.Client,
                GameClient, PlayerInput, SpriteBatch, ScalableFont; Anchor./Pivot. only as the enum's member access, since
@@ -145,6 +145,9 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
                (a parameter, the bot's, the item's or the room's Submarine), ask HomeScope or WorldState.IsCrewSub. Comments and
                strings do not count. Its sister, the static fields that hold a crew's state (CWP130), needs types: it is
                inspect.ps1 check's CREWS line (tools/crews).
+2.27.0 (M20; R43 to R45 are other packages'):
+  R46 error    ContentPackageManager.EnabledPackages outside Foundation/Compatibility/Facts/Mods.cs: one snapshot of the player's mods,
+               so everything agrees on which are there and finds a renamed one the same way. Ask Mods (All, Of, Enabled).
 2.22.10 settle (SPEC-2.22.10 §3.2, D-10.22, acceptance S2): the ratchets at 0 are hard rules (HARD below): any site is an
   error in a whole-source run and in a scoped run, and they have no baseline in tools/ratchet.txt (kept there as history
   comments): R18 R20 R25 R26 R28 R30 R31 R33 R34 R35 R36 R37 R39. Their exemption tags stay ("// R20 instance:"/"hold:",
@@ -440,14 +443,14 @@ def strip_strings(line):
 def mod_identifiers():
     ids = set()
     for d in sorted(os.listdir(os.path.join(MOD, 'Integrations'))) if os.path.isdir(os.path.join(MOD, 'Integrations')) else []:
-        p = os.path.join(MOD, 'Integrations', d, 'integration.xml')
+        p = os.path.join(MOD, 'Integrations', d)
+        p = os.path.join(p, 'integration.xml') if os.path.isdir(p) else p
         if not os.path.isfile(p):
             continue
         with open(p, encoding='utf-8') as f:
             text = f.read()
         for attr in ('packages', 'workshop', 'owns'):
-            m = re.search(attr + r'="([^"]*)"', text)
-            if m:
+            for m in re.finditer(attr + r'="([^"]*)"', re.sub(r'<!--.*?-->', '', text, flags=re.S)):
                 ids.update(x.strip().replace('&amp;', '&') for x in m.group(1).split(',') if x.strip())
     return ids
 
@@ -459,6 +462,7 @@ R18_PATCH = re.compile(r'^\s*(?:(?:public|private|internal|protected|static)\s+)
 R19_HOT = re.compile(r'=>|\.Where\(|\.Any\(|\.Select\(|\.ToList\(|new List<')
 R20_TIMER = re.compile(r'if\s*\(\s*(?:now|Timing\.TotalTime)\s*(?:-\s*[\w.]+\s*<|<)\s*[\w.]+\s*\)\s*(?:\{\s*)?return\b')
 R21_IDENT = re.compile(r'\.Identifier\s*=(?!=)')
+R46_PACKAGES = re.compile(r'\bEnabledPackages\b')
 R22_CONSOLE = re.compile(r'\bDebugConsole\.NewMessage\(')
 R22_LINE = re.compile(r'\bLog\.Line\(')
 R23_REQUEST = re.compile(r'\bLeases\.Request\(')
@@ -623,6 +627,8 @@ def scan(file_list, read):
                 errs.append(f'R32 {name}:{n}: Random in Foundation/Modules (the driver, phases, spread jobs and timer offsets are deterministic): {line.strip()}')
             if R21_IDENT.search(bare) and not r.endswith('Board/Execution/Labels.cs'):
                 errs.append(f'R21 {name}:{n}: an objective identifier assigned outside Labels.cs: {line.strip()}')
+            if R46_PACKAGES.search(bare) and not r.endswith('Foundation/Compatibility/Facts/Mods.cs'):
+                errs.append(f'R46 {name}:{n}: the enabled packages are asked of the game only in Mods.cs: {line.strip()}')
             if R22_CONSOLE.search(bare) and not r.endswith('Foundation/Diagnostics/Log.cs'):
                 errs.append(f'R22 {name}:{n}: DebugConsole.NewMessage outside Log.cs (call Log.Problem/Key/Detail): {line.strip()}')
             if R22_LINE.search(bare):

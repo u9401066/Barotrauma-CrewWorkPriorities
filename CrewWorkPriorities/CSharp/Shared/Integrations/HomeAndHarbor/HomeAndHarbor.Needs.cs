@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
         private static IEnumerable<Identifier> ModuleCosts()
         {
             foreach (var offer in HomeCatalog.Offers) { foreach (var (what, _) in offer.Materials) { yield return what; } }
-            foreach (var file in ContentPackageManager.EnabledPackages.All.SelectMany(p => p.Files).Where(f => f.GetType().Name == ModuleFile))
+            foreach (var file in Mods.All.SelectMany(m => m.Package.Files).Where(f => f.GetType().Name == ModuleFile))
             {
                 var root = XMLExtensions.TryLoadXml(file.Path)?.Root;
                 if (root == null) { continue; }

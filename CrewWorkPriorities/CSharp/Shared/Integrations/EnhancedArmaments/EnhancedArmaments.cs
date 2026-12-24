@@ -13,10 +13,9 @@ namespace CrewWorkPriorities
         /// </summary>
         internal const string PackageName = "Enhanced Armaments";
 
-        /// <summary>Wraps the data adapter.</summary>
-        public EnhancedArmaments(DataAdapter data) : base(data) { }
+        public EnhancedArmaments(ModRow row) : base(row) { }
 
         /// <summary>The items' roles.</summary>
-        public override void Declare(Facts facts) => DeclareRoles(facts, OwnItems());
+        public override void Declare(Facts facts) => DeclareRoles(facts, Mods.ItemsOf(Row));
     }
 }

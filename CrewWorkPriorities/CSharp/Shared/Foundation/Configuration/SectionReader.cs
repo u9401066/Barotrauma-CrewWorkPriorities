@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
         public string Choice(string name, string defaultValue, params string[] allowed)
         {
             Schema.Observe(Tag, name, SettingType.Choice, defaultValue, choices: allowed);
-            string value = (Text(name) ?? defaultValue).Trim().ToLowerInvariant();
+            string value = Schema.Word(allowed, Text(name) ?? defaultValue);
             if (allowed.Contains(value)) { return value; }
             Warnings.Add($"{Tag}：{name}=\"{value}\" 無效（可用 {string.Join(", ", allowed)}），改用 {defaultValue}");
             return defaultValue;

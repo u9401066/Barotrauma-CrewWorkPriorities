@@ -1198,18 +1198,18 @@
   <!-- Integrations/ImprovedHusks/medical.xml -->
   <cwptext.487a1388>没有药；头被附身要有人帮忙推开</cwptext.487a1388>
   <cwptext.b66d3045>没有解药：约 3 分钟后完全不能动；75 以上会带来皮虫感染（用 calyxanide）</cwptext.b66d3045>
+  <!-- Integrations/NTGeneAdaptation/medical.xml -->
+  <cwptext.50a31147>污染的基因造成的：把那个基因从基因拼接器取下</cwptext.50a31147>
+  <!-- Integrations/NTMedicalRecords/medical.xml -->
+  <cwptext.fffed492>病历平板不是治疗：用在病人身上只会替使用者打开病历（bot 没有画面，什么都不会发生）</cwptext.fffed492>
+  <!-- Integrations/NTMissionExpansion/medical.xml -->
+  <cwptext.7d078fb1>临床试验药：注射后会依航程发作心脏、神经或出血副作用，由玩家决定给谁</cwptext.7d078fb1>
+  <cwptext.b2e4d5ab>只能送到目的地</cwptext.b2e4d5ab>
   <!-- Integrations/Neurotrauma/NtBridge.cs -->
   <cwptext.02fb2eab>Neurotrauma 还没登记这个人</cwptext.02fb2eab>
   <cwptext.0d38222f>例外：[0]</cwptext.0d38222f>
   <cwptext.ac62a0cd>Neurotrauma 没有 [0] 的程序</cwptext.ac62a0cd>
   <cwptext.c09dae34>Neurotrauma 的版本不同（找不到手术包的呼叫方式）</cwptext.c09dae34>
-  <!-- Integrations/Neurotrauma/medical.genes.xml -->
-  <cwptext.50a31147>污染的基因造成的：把那个基因从基因拼接器取下</cwptext.50a31147>
-  <!-- Integrations/Neurotrauma/medical.missions.xml -->
-  <cwptext.7d078fb1>临床试验药：注射后会依航程发作心脏、神经或出血副作用，由玩家决定给谁</cwptext.7d078fb1>
-  <cwptext.b2e4d5ab>只能送到目的地</cwptext.b2e4d5ab>
-  <!-- Integrations/Neurotrauma/medical.records.xml -->
-  <cwptext.fffed492>病历平板不是治疗：用在病人身上只会替使用者打开病历（bot 没有画面，什么都不会发生）</cwptext.fffed492>
   <!-- Integrations/Neurotrauma/medical.xml -->
   <cwptext.015a3d7f>15 以下每秒自己退 0.05；15 到 20 卡住，25 以上会割破动脉</cwptext.015a3d7f>
   <cwptext.0257d35c>止血，等自然恢复或输血</cwptext.0257d35c>

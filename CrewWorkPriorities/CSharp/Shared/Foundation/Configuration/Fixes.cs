@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The switches of the 2.21.3 behaviour fixes: one settings element per area (&lt;HandoverFixes&gt;, &lt;DamageFixes&gt;,
     /// &lt;KnowingFixes&gt;, &lt;CareFixes&gt;, &lt;MindFixes&gt;, &lt;StationFixes&gt;, &lt;CombatFixes&gt;, &lt;GearFixes&gt;; 2.22.0: &lt;ShipFixes&gt;; 2.22.1: &lt;HomeFixes&gt;;
-    /// 2.22.2: &lt;BoardFixes&gt;, &lt;ActuatorFixes&gt;, &lt;RuntimeFixes&gt;, &lt;SafetyFixes&gt;, &lt;IncidentFixes&gt;, &lt;Integrations&gt;), each attribute a switch whose safe default is
+    /// 2.22.2: &lt;BoardFixes&gt;, &lt;ActuatorFixes&gt;, &lt;RuntimeFixes&gt;, &lt;SafetyFixes&gt;, &lt;IncidentFixes&gt;), each attribute a switch whose safe default is
     /// the fix on and whose "false" is 2.21.0. 2.22.9 (D1): cwp_board legacy is retired, and so are the evidenced restore
     /// switches (Fixes.Retired.cs); the round-start line lists the rest by kind.
     /// </summary>
@@ -77,7 +77,7 @@ namespace CrewWorkPriorities
         /// <summary>The settings elements of the fixes, one per area, in the order the round-start line lists them.</summary>
         public static readonly string[] Sections = { "HandoverFixes", "DamageFixes", "KnowingFixes", "CareFixes", "MindFixes", "StationFixes", "CombatFixes", "GearFixes", "ShipFixes", "HomeFixes",
             // 2.22.2 (SPEC-2.22.2-ADDENDUM §14, C18): after HomeFixes.
-            "BoardFixes", "ActuatorFixes", "RuntimeFixes", "SafetyFixes", "IncidentFixes", "Integrations",
+            "BoardFixes", "ActuatorFixes", "RuntimeFixes", "SafetyFixes", "IncidentFixes",
             // 2.22.4 (SPEC-2.22.4 §8): the state machines.
             "MachineFixes",
             // 2.22.9 (C0): <StockFixes> (2.22.7) was never added here, so its switches kept their defaults whatever the file said
@@ -115,7 +115,6 @@ namespace CrewWorkPriorities
                 new SettingsSection("RuntimeFixes", r => { Read(r, "RuntimeFixes"); r.RetireQuiet(RetiredIn("RuntimeFixes")); }),
                 new SettingsSection("SafetyFixes", r => { Read(r, "SafetyFixes"); r.RetireQuiet(RetiredIn("SafetyFixes")); }),
                 new SettingsSection("IncidentFixes", r => { Read(r, "IncidentFixes"); r.RetireQuiet(RetiredIn("IncidentFixes")); }),
-                new SettingsSection("Integrations", r => { Read(r, "Integrations"); r.RetireQuiet(RetiredIn("Integrations")); }),
                 new SettingsSection("MachineFixes", r => { Read(r, "MachineFixes"); r.RetireQuiet(RetiredIn("MachineFixes")); }),
                 new SettingsSection("StockFixes", r => { Read(r, "StockFixes"); r.RetireQuiet(RetiredIn("StockFixes")); }),
             },

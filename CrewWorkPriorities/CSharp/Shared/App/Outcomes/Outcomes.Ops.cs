@@ -19,18 +19,11 @@ namespace CrewWorkPriorities
             double minutes = (GameClock.Now - startedAt) / 60.0;
             if (Ownership.Moves > 0 && minutes > 0.0) { parts.Add($"物品移動 {Ownership.Moves / minutes:0.#} 次/分（共 {Ownership.Moves}）"); }
             if (UserSettings.Used) { parts.Add($"使用者設定 {UserSettings.Overrides} 項"); }
-            int on = Integrations.All.Count(i => Fixes.AdapterOn(i.Key) && SafeFound(i));
-            if (Integrations.All.Count > 0) { parts.Add($"整合 {on}/{Integrations.All.Count} 個啟用"); }
+            int found = Mods.Rows.Count(r => r.HasSwitch && r.Found != null), off = Mods.Rows.Count(r => r.Off && r.Found != null);
+            if (found > 0) { parts.Add($"整合 {found} 個模組{(off > 0 ? $"（你關掉 {off}）" : "")}"); }
             if (SaveGuard.Scanned && SaveGuard.Unknown > 0) { parts.Add($"存檔裡模組沒載入的物品 {SaveGuard.Unknown} 件"); }
             if (ModList.MissingLine().Length > 0) { parts.Add("有上次啟用、這次沒有的模組"); }
             return string.Join("、", parts);
-        }
-
-        /// <summary>The adapter's mod is enabled (a failing detection counts as not).</summary>
-        private static bool SafeFound(IIntegration i)
-        {
-            try { return i.Detect().Found; }
-            catch (System.Exception) { return false; }
         }
     }
 }

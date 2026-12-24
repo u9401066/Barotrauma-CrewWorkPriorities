@@ -9,4 +9,11 @@
   <!-- 2.22.2 deep review 3: the same set as at the last backup: this save still holds them; [path] the earlier backup. -->
   <cwpline.safety.unknownitems.kept>[CWP] セーブデータに、MODが読み込まれていないアイテムがまだ[count]個あります（[owners]）。バニラはこれらを読み込んだ後、次のセーブで削除します（現在の潜水艦の分はこのラウンドの終了時）。このセーブデータにはまだ残っているので、MODを再び有効にして読み込めば大丈夫です。すでに削除された分は以前のバックアップにあります：[path]（上書きコピーすると、それ以降のラウンドはすべて失われます）。</cwpline.safety.unknownitems.kept>
   <cwpline.safety.backup.off>（バックアップはオフです。）</cwpline.safety.backup.off>
+  <!-- 2.27.0: another mod known to go wrong ([mod], its name): the first round's console and the settings window's page "Your mods". -->
+  <cwpline.mods.crewai>[mod]もCWPと同じボットに指示を出すので、取り合いになります。どちらか一つだけ使ってください。どちらにするかはお任せします。</cwpline.mods.crewai>
+  <cwpline.mods.flood>[mod]は未完成で、2 秒ごとに 1 行表示します。ほかの人のメッセージが流れてしまうので、オフにした方がいいです。</cwpline.mods.flood>
+  <cwpline.mods.nobots>[mod]：作者によると、この原子炉はボットには扱えません。プレイヤーが見てください。</cwpline.mods.nobots>
+  <cwpline.mods.norecords>[mod]：カルテは保存されません。サーバーを止めると消えます。</cwpline.mods.norecords>
+  <cwpline.mods.partial>[mod]：プログラムがこのゲームバージョンではコンパイルできません。部屋と海は暗くなりますが、人の周りの光、暗い所での名前の非表示、モンスターの視界の制限は働きません。</cwpline.mods.partial>
+  <cwpline.mods.redline>[mod]は弾薬箱が作られるたびに赤い行を表示します。古いゲームバージョン向けに作られているためで、弾薬箱はちゃんとできます。</cwpline.mods.redline>
 </infotexts>

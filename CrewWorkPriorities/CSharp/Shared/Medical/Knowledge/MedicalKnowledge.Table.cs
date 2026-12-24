@@ -42,11 +42,8 @@ namespace CrewWorkPriorities
                 tableWarnings.Add($"medical.xml 讀不了：{e.Message}");
                 return;
             }
-            // 2.22.2 C0: the mods' packs live in Integrations/<Mod>/medical.xml, read in their old place through <Include>.
-            foreach (var pack in IntegrationData.MedicalPacks(doc.Root, tableWarnings))
+            foreach (var (pack, mod) in IntegrationData.MedicalPacks(doc.Root, tableWarnings))
             {
-                string mods = (string)pack.Attribute("mod") ?? "";
-                if (!Config.AnyEnabled(mods)) { continue; }
                 foreach (var e in pack.Elements())
                 {
                     if (!FixAllows(e)) { continue; } // 2.22.8 K6: fix="<attr>" / fix="!<attr>"
@@ -77,7 +74,7 @@ namespace CrewWorkPriorities
                         case "Salvage": SalvageElement(e); break;
                         case "Watch": WatchElement(e); break;
                         case "Derive": DeriveElement(e); break;
-                        case "Ban": BanElement(e, mods); break;
+                        case "Ban": BanElement(e, mod); break;
                         default: tableWarnings.Add($"medical.xml：不認得 <{e.Name.LocalName}>"); break;
                     }
                 }

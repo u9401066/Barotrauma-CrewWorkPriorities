@@ -40,6 +40,9 @@ namespace CrewWorkPriorities
         /// <summary>Declares roles for an item (adds to what is there).</summary>
         internal static void Declare(Identifier item, ItemRole role) => roles[item] = Of(item) | role;
 
+        /// <summary>2.27.0 (M14): the item is this and nothing else (the player's own correction).</summary>
+        internal static void Set(Identifier item, ItemRole role) => roles[item] = role;
+
         /// <summary>How many items have a role.</summary>
         public static int Count => roles.Count;
 

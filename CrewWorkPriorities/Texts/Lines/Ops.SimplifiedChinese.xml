@@ -9,4 +9,11 @@
   <!-- 2.22.2 deep review 3: the same set as at the last backup: this save still holds them; [path] the earlier backup. -->
   <cwpline.safety.unknownitems.kept>[CWP] 存档里还有 [count] 件物品的模组没载入（[owners]）；原版载入它们后，下次存档就会删掉（目前这艘潜艇的在这回合结束时）。这个存档还留着它们：重新启用模组再载入它就好。已经被删掉的，在之前的备份里：[path]（盖回存档会失去那之后的回合）。</cwpline.safety.unknownitems.kept>
   <cwpline.safety.backup.off>（备份关闭）</cwpline.safety.backup.off>
+  <!-- 2.27.0: another mod known to go wrong ([mod], its name): the first round's console and the settings window's page "Your mods". -->
+  <cwpline.mods.crewai>[mod]也在指挥同一批船员，两边会抢人。两个只开一个，开哪个你来定。</cwpline.mods.crewai>
+  <cwpline.mods.flood>[mod]还没做完，每 2 秒刷一行，别人的消息都被刷没了。建议先关掉。</cwpline.mods.flood>
+  <cwpline.mods.nobots>[mod]：作者说 bot 管不了这个反应堆，要玩家自己管。</cwpline.mods.nobots>
+  <cwpline.mods.norecords>[mod]：病历不会存档，服务器一关就没了。</cwpline.mods.norecords>
+  <cwpline.mods.partial>[mod]：它的程序在这版游戏里编译不过。房间和海里照样变暗，人物光晕、暗处藏名字、怪物看不清都不起作用。</cwpline.mods.partial>
+  <cwpline.mods.redline>[mod]每做好一箱弹药就会显示一行红字：它是给旧版游戏写的。弹药箱照样会做出来。</cwpline.mods.redline>
 </infotexts>

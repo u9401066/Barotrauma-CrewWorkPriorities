@@ -25,7 +25,7 @@ flowchart LR
     subgraph C["CWP（伺服器或單人遊戲）"]
         CP["101 個 Harmony 補丁<br/>（tools/patchlist.txt）"]
         CR["依功能辨識：<br/>ItemCatalog、Weapons、medical.xml"]
-        CI["Integrations 轉接：<br/>Integrations/（模組）/integration.xml，<br/>每個一個開關"]
+        CI["認得的模組一張表：<br/>Integrations/（模組）/integration.xml，<br/>每個一個開關，auto 或 off"]
         CC["相容性報告：<br/>[CWP 相容]、cwp_compat"]
     end
     subgraph M["其他模組"]
@@ -83,8 +83,8 @@ flowchart TD
     L -->|"有"| B["載入時：[CWP 相容] 綁定 N/N"]
     B -->|"綠色"| R
     B -->|"紅色：[CWP 相容] 紅：…（找不到）→ 停用：…<br/>或 [CWP] 找不到 X.Y"| P["只停用那一部分；<br/>記下那一行寫的名字"]
-    P --> R["第一回合開始：[CWP 相容] 改到同一方法的其他模組、<br/>[CWP 相容] Neurotrauma 版本行、每個轉接一行 [CWP 整合]"]
-    R --> C["cwp_compat：各轉接、修了什麼和「未修」、<br/>被別的模組跳過原版的方法"]
+    P --> R["第一回合開始：[CWP 相容] 改到同一方法的其他模組、<br/>[CWP 相容] Neurotrauma 版本行、有啟用的認得的模組各一行 [CWP 整合]"]
+    R --> C["cwp_mods：每個模組怎麼照顧；<br/>cwp_compat：修正和「未修」、被跳過的方法"]
     C --> D{"bot 在某個模組旁邊行為不對？"}
     D -->|"沒有"| OK["照常玩"]
     D -->|"有"| F["關掉其中一邊：該功能 enabled=false，<br/>或那個模組的 Integrations 開關；附紀錄回報"]
@@ -125,34 +125,55 @@ CWP 訂閱那個目標自己的 `Selected`、`Deselected`、`Completed`、`Aband
 - **別的模組跳過原版**（`<SafetyFixes skippedoriginal>`）：CWP 掛在共用方法上的 postfix 會讀 HarmonyX 的 `__runOriginal`。別的模組的 prefix 跳過原版方法時，
   CWP 依方法計數，照一張政策表處理（`Foundation/Compatibility/Compat.Skips.cs`）：大多數照舊，「守門」的 postfix 只會收窄、不記錄沒發生的事（沒放進去的放東西）。
   回合報告的 `[CWP 相容]` 那行會列出方法。
-- **模組轉接**（`<Integrations>`，一個模組一個開關）：`CrewWorkPriorities/Integrations/<模組>/integration.xml` 偵測 Neurotrauma、Enhanced Armaments、HaloWeapons、
-  Deep Sea Warfare、Home & Harbor、Enhanced Immersion、Global Darkness 等；每個印一行 `[CWP 整合]`，可以宣告事實（某個藥「只對自己用」、物品角色）。
-  `cwp_compat` 列出每個轉接的修正和沒修的（「未修」）。模組作者可以提供 `integration.xml` 來要一個轉接。
+- **其他模組**（`<Integrations>`，一個模組一個開關）：見下面「CWP 認得的模組」。`cwp_compat` 列出每個轉接的修正和沒修的（「未修」）。
 - **你的設定**放在 `ModConfigs/CrewWorkPriorities/settings.xml`，蓋在模組附的 `priorities.xml` 上（`cwp_config`）；更新模組不會再蓋掉。
 - **模組安全**（`<SafetyFixes>`）：CWP 開伺服器時記下啟用的模組，上次有、這次沒有的會點名；存檔裡模組沒載入的物品會列出，並先把存檔備份到 `ModConfigs/CrewWorkPriorities/backups`。
 
-### 模組轉接的檢查版本（2.22.10）
+### CWP 認得的模組（2.27.0）
 
-每個模組一個資料夾，在 `CrewWorkPriorities/Integrations/<模組>/`。其中七個在 `<Integrations>` 有開關（標 *開關* 的列），其他只有資料（偵測加醫療包）。版本是讀取轉接事實時的版本（Ref R8、R14、R88、R143）；
-較新的版本照樣偵測，缺的 id 會列在回合開始的 `[CWP 整合]`／`[CWP 相容]` 行。
+一張表，一個模組一列：`CrewWorkPriorities/Integrations/<模組>/integration.xml`。先照**工坊編號**找（改了名字也找得到），再照 DLC 編號，再照名字；
+Neurotrauma 還會照它的程式找，所以換了名字的本機複本也行。**預設自動：**模組有啟用，它的功能就開；沒有啟用就什麼都不做、不花成本、也不說話。
+`<Integrations>` 每個模組一個字，`auto` 或 `off`；舊設定檔的 `true`、`false` 照樣當成這兩個。Enhanced Immersion 和 Global Darkness 的開關
+在 2.27.0 拿掉了：它們從來沒有作用。
 
-| 轉接 | 工作坊 | 檢查的版本 | 宣告什麼 |
+**在設定視窗的「你的模組」分頁看得到：**找到哪些、版本、CWP 為它做什麼、開關、知道會出的問題。設定需要的模組沒裝時是灰的，寫著需要哪一個
+（「需要 Neurotrauma」）。**加入別人的伺服器？**這一頁列的是伺服器的模組，因為船員由伺服器指揮；說明文字是你自己那份 CWP 的。其他模組在那裡用
+一行數字帶過，`cwp_mods` 逐一列出怎麼照顧（也寫到 `reports/mods.txt`）。
+
+「照哪一版寫」是讀資料時的版本（Ref R8、R14、R88、R143、R280）；你的比較新時，那一頁會說。
+
+| 模組 | 開關 | 工坊／DLC 編號 | 照哪一版寫 | CWP 從它得到什麼、替它做什麼 |
+| --- | --- | --- | --- | --- |
+| Neurotrauma | `neurotrauma` | 3744761298 | 2.1.0 | 它的傷病、血型、器官和手術（來自它自己的程式）、醫療包、病名別名 |
+| Enhanced Armaments | `enhancedarmaments` | 2764968387 | 1.46 | 醫療包；護甲、武器、彈藥的角色；一把武器的分級 |
+| HaloWeapons | `haloweapons` | 2613399046 | 1.2 | 物品角色；`hemostaticfoam` 只對自己用 |
+| Home & Harbor (DLC) | `homeandharbor` | 3714450 | – | 自己的哨站：居民的機器和害蟲（一直都認），裝置目錄、通風口蟲巢、蓋模組要什麼（跟著開關；用反射讀，成員改了就印一行紅字並關掉那一部分） |
+| Deep Sea Warfare | `deepseawarfare` | 3147664299 | 1.1.41 | 醫療包 |
+| Artifacts and Ruins Enhanced | `artifactsandruins` | 3218219821 | 1.0.20 | 醫療包 |
+| EK Mods - Definitive Edition | `ekmods` | 3454053631 | 2.6.10 | 醫療包 |
+| Improved Husks | `improvedhusks` | 2085783214 | 1.0.121 | 醫療包 |
+| Barotraumatic | `barotraumatic` | 2518816103 | 1.0.283 | 醫療包 |
+| NT Medical Records | `ntrecords` | 3843082391 | 1.4.1 | 醫療包 |
+| NTCS Mission Expansion | `ntmissions` | 3835893756 | 0.3.0 | 醫療包 |
+| NTCS Gene Adaptation | `ntgenes` | 3774500993 | 1.5.0 | 醫療包 |
+| Enhanced Immersion | – | 2968896556 | 1.0.27 | 只認出 |
+| Complete Global Darkness | – | 2874526487 | 1.0.6 | 只認出 |
+
+**關掉**的意思：不讀它的醫療包、它的物品沒有角色、沒有武器分級。**Neurotrauma** 只少了病名別名：它的程式對人做的事照樣認得（手術、血型、骨折、
+器官、意識），醫療包也照讀。要在 Neurotrauma 下停掉 CWP 的醫療，用 `<Medical enabled>`、`<Surgery enabled>`、`<BloodBank enabled>` 和 profile 的
+`firstaid`。
+
+**知道會出的問題**（同一張表的列；CWP 沒有為它做什麼的模組在 `Integrations/neighbours.xml`）。每次開遊戲在第一回合的主控台說一次，
+`<Facts neighbours="false">` 就不說；分頁上都會寫。CWP 絕不替你關掉別的模組。
+
+| 模組 | 到哪一版 | 會怎樣 | 依據 |
 | --- | --- | --- | --- |
-| Neurotrauma（*開關*） | 3744761298 | 2.1.1 | 轉接程式（症狀別名）和四個醫療包 |
-| Enhanced Armaments（*開關*） | 2764968387 | 1.46 | 轉接程式（護甲、武器、彈藥的角色）和一個醫療包 |
-| HaloWeapons（*開關*） | 2613399046 | 1.2 | 轉接程式（`hemostaticfoam`） |
-| Deep Sea Warfare（*開關*） | 3147664299 | 1.1.41 | 一個醫療包（`combatmedicalkit`） |
-| Home & Harbor（DLC，*開關*） | 3714450 | 2026-12 | 居民的機器（資源產生器、畜欄）和港口害蟲；2.23.0 起長蟲巢的規則和通風口的蟲巢（用反射讀；成員改了就一行紅字，兩個功能都停） |
-| Enhanced Immersion（*開關*） | 2968896556 | 1.0.27 | 只偵測和回報 |
-| Complete Global Darkness（*開關*） | 2874526487 | 1.0.6 | 只偵測和回報 |
-| Artifacts and Ruins Enhanced | 3218219821 | 1.0.20 | 一個醫療包 |
-| Barotraumatic | 2518816103 | 1.0.283 | 一個醫療包 |
-| EK Mods - Definitive Edition | 3454053631 | 2.6.10 | 一個醫療包 |
-| Improved Husks | 2085783214 | 1.0.121 | 一個醫療包 |
-
-**`<Integrations neurotrauma>`**（2.22.10，D-10.11）：CWP 對 Neurotrauma 機制（手術、血型、骨折、器官、意識）的認識，來自 Neurotrauma 自己的組件有沒有載入，
-開關開或關都一樣；2.22.10 以前也是如此，每個地方問的都是「Neurotrauma 已載入，或轉接宣告了」。這個開關只關掉轉接的額外部分：症狀別名（轉接沒有宣告任何危害來源）。
-要在 Neurotrauma 下完全停掉 CWP 的醫療工作，用 `<Medical enabled>`、`<Surgery enabled>`、`<BloodBank enabled>` 和職業設定的 `firstaid`，不是這個開關。
+| More Informative Descriptions 3647060108 | 0.0.89 | 每 2 秒印一行 | 玩過的客戶端紀錄 |
+| Complete Global Darkness 2874526487 | 1.0.6 | 它的程式在這版遊戲編不過；房間照樣變暗 | 每一份客戶端紀錄 |
+| NT Medical Records 3843082391 | 1.4.1 | 病歷不會存檔 | 玩了幾週都沒有檔案 |
+| Quality Ammo Boxes LUA 2954460511 | 1.1.2 | 每做一箱彈藥印一行紅字，箱子照樣做好 | 遊玩時看到 |
+| Advanced AI 3822006749、Crew Initiative 3852883015、Crew Mining 3850406123、Improved Bots 3852045630、PathFinding Overhaul 3853853786、NTCS Bot AI Support 3853158818、Smarter Bot AI 3343911734 和分支、AI NPCs 3074046183、AICRew 3850056821 | – | 指揮同一批 bot；也會用伺服器訊息告訴房主 | 它們的工坊頁面 |
+| Enhanced Reactors: Reactor Management 3354732876、Hazardous Reactors 2547888957 | – | 作者說 bot 顧不了那個反應爐 | 它們的工坊頁面 |
 
 ## 測試過的環境
 
