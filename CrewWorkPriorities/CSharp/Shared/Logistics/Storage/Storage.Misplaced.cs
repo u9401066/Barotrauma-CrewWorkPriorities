@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
             }
             if (box.Mobile || box.Zone == Zone.None || IsSalePile(box.Item) || DeconBins.IsBin(box.Item) || PlayerPlaced(item) || Empties.InBin(item)) { return false; }
             var want = KindZone(kind);
-            return want != box.Zone && !Fallback(want, box.Zone) && !box.Item.HasTag(HomeTag(kind)) && LabelHere(box.Container, item) < 5f;
+            return want != box.Zone && !Fallback(want, box.Zone) && !box.Item.HasTag(HomeTag(kind)) && !InOwnPlace(box.Container, item);
         }
 
         /// <summary>

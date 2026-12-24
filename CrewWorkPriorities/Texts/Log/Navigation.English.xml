@@ -106,6 +106,7 @@
   <cwplog.b701787a>pushed to the next waypoint #[0] ([1] m, no wall between, physics stuck)</cwplog.b701787a>
   <!-- Navigation/Stuck/SelfRescue.cs -->
   <cwplog.077bc180>[0] closed to them for [1] s, another way</cwplog.077bc180>
+  <cwplog.44e3519f>[0] only opens for docking, [1] closed to them for [2] s, another way in</cwplog.44e3519f>
   <cwplog.c0244020>getting unstuck</cwplog.c0244020>
   <!-- Navigation/Stuck/Unstuck.Spots.cs -->
   <cwplog.1130768e>[0] ([1],[2]): someone got stuck there for the [4]th time in [3] minutes ([5]) → [6]</cwplog.1130768e>

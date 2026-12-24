@@ -38,6 +38,34 @@ and when it did, never got home. Then what a review of these repairs found, in t
   let the sea into a dry room.
 - When a bot ordered back can't open any way in, it still waits at its own boat. It never swims off to the level's outpost.
 
+**In caves**
+
+- **Bots swim round the crystals and ice spikes on a cave's walls.** These burst at a touch and cut, and miners came home at half their health. In a
+  tight passage, or right beside the ore, a bot can still brush one.
+- What a miner put away to have room for the ore is due again as soon as the order is over. The mod's log says what came back, and what didn't and
+  why.
+
+**First aid**
+
+- A bot whose only serious problem is bleeding takes the bandage first, and no morphine. Before, it could take morphine for a scratch and the bandage
+  18 seconds later. A bot that is badly hurt or short of air still takes what helps it most.
+- Somebody who waits for treatment isn't sent to fetch medicine for the medic any more.
+- The medic's report in the chat no longer has a Chinese word in it for players of other languages.
+
+**Aboard**
+
+- **The emergency cabinets keep what is in them.** Idle bots carried the diving masks, tanks and medicine from all over the boat to one cabinet by the
+  dock. Things the game has placed on purpose now stay there, and nothing is carried from one cabinet to another in the same room without a reason.
+- Guards stop changing helmets back and forth, and no longer swap one body armour for another just like it.
+- At the start of a round a bot finishes restocking and then fetches its sidearm. The orange "refused" lines in F3 are gone.
+
+**Guns and hatches**
+
+- A gunner holds fire for somebody right beside the end of the barrel. Half of the round already reaches behind the muzzle when it leaves, and the
+  check only looked ahead.
+- A bot caught in a docking port's hatch no longer cuts at another door or calls four crewmates from their guns. It takes another way in; if its air
+  runs out, it cuts through the hull.
+
 **The crew aboard**
 
 - While the only mechanic is out on your order (mining, guarding), the engineer repairs the oxygen generator and the other machines. Nobody did: it

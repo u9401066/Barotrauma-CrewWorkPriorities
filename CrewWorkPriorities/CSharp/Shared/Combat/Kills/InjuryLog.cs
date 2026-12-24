@@ -227,7 +227,7 @@ namespace CrewWorkPriorities
                 string what = hits.Count == 0 ? $"傷害 {total:0.#}" : HitWords(hits);
                 string again = count > 1 ? $"｜{Settings.Every:0} 秒內 {count} 次" : "";
                 Log.Line($"[CWP 受傷] {victim.Name} ← {who}（{(friendlyFire ? "誤傷！" : "")}{weapon}、{limb}、{what}）{again}" +
-                    (friendlyFire ? $"｜誤傷提示：{Hint(attacker, victim)}" : ""), friendlyFire ? Color.OrangeRed : Color.Orange);
+                    (friendlyFire ? $"｜誤傷提示：{Hint(attacker, victim)}{Barrel(source, victim)}" : ""), friendlyFire ? Color.OrangeRed : Color.Orange);
             }
             catch (Exception e) { ModLog.Error("InjuryLog.Damage", e); }
         }
@@ -239,6 +239,16 @@ namespace CrewWorkPriorities
             if (source != null) { return source.Name; }
             if (attacker?.HeldItems.FirstOrDefault(Weapons.IsWeapon) is Item held) { return held.Name; }
             return attacker != null && !attacker.IsHuman ? $"{attacker.DisplayName} 的攻擊" : "近戰";
+        }
+
+        /// <summary>2.26.1: where the victim is to the barrel of the turret that hit (empty: no turret's round), so that the next such hit shows what the lane test missed.</summary>
+        private static string Barrel(Item source, Character victim)
+        {
+            if (source?.GetComponent<Projectile>()?.Launcher?.GetComponent<Turret>() is not Turret gun) { return ""; }
+            var off = victim.WorldPosition - gun.GetFiringPosition();
+            var dir = gun.GetFiringDirection();
+            float along = Vector2.Dot(off, dir);
+            return $"；{FiringLanes.Where(along)}、離射線 {(off - dir * along).Length() / 100f:0.#} 公尺";
         }
 
         /// <summary>What the shooter was doing when it hit a crewmate: whom it fought, how far, the same room or not.</summary>

@@ -54,6 +54,21 @@ namespace CrewWorkPriorities
         private static bool Yields(WearEntry entry) =>
             Settings.Enabled && Settings.OverProfile && entry.Upgrade && entry.Slot != InvSlotType.Bag && Array.IndexOf(Slots, entry.Slot) >= 0 && Floor(entry) > 0f;
 
+        /// <summary>
+        /// 2.26.1: both are listed by one upgrade entry that holds: which of them is better the profile's order says (Loadout.FindUpgrade), not
+        /// the rating here. The two disagreed (Ballistic 20.2 over Riot 20.1, the list the other way), so a guard changed helmets and
+        /// changed back half a minute later.
+        /// </summary>
+        private static bool ProfilesChoice(Profile profile, InvSlotType slot, Item worn, Item item)
+        {
+            if (worn == null || profile == null) { return false; }
+            foreach (var entry in profile.Wear)
+            {
+                if (entry.Upgrade && entry.Slot == slot && WorldState.Holds(entry.When) && entry.Matches(item) && entry.Matches(worn)) { return true; }
+            }
+            return false;
+        }
+
         /// <summary>The best protection among the entry's items anywhere (<see cref="DefaultFloor"/> if none is found; 0 if they don't protect).</summary>
         private static float Floor(WearEntry entry)
         {

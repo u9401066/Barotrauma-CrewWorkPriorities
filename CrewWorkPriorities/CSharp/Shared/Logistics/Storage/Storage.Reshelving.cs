@@ -334,7 +334,7 @@ namespace CrewWorkPriorities
                     if (want == Zone.None || want == from.Zone || Fallback(want, from.Zone)) { continue; }
                     if (!Movable(item, character, now) || Busy(item) || Empties.InBin(item)) { continue; }
                     // A labelled spot (the item's own cabinet type) is right wherever it is.
-                    if (LabelHere(from.Container, item) >= 5f) { continue; }
+                    if (InOwnPlace(from.Container, item)) { continue; }
                     float distance = Vector2.Distance(character.WorldPosition, from.Item.WorldPosition);
                     if (distance >= bestDistance) { continue; }
                     float currentScore = ZoneFactor(from, want) * KindFactor(from.Container, item, want) * Math.Max(LabelHere(from.Container, item), 0.5f);

@@ -240,6 +240,7 @@
   <!-- Combat/Armory/Sidearm.Board.cs -->
   <cwptext.0c58beb0>常备弹药：[0]</cwptext.0c58beb0>
   <cwptext.3b5a51c6>拿武器给 [0]：[1]</cwptext.3b5a51c6>
+  <cwptext.5b079db0>手上那趟先拿完</cwptext.5b079db0>
   <cwptext.a4406320>常备武器：[0] 拿 [1]</cwptext.a4406320>
   <cwptext.a803b94f>打不开那个柜子</cwptext.a803b94f>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
@@ -2024,9 +2025,10 @@
   <!-- Medical/Knowledge/MedicalKnowledge.Brief.cs -->
   <cwptext.00666c68>[0]（医官有空就做）</cwptext.00666c68>
   <cwptext.0ea5b3be>；站点也有卖</cwptext.0ea5b3be>
-  <cwptext.46db745c>先用[0]，再用[1]</cwptext.46db745c>
   <cwptext.5fc05263>做不出来，要到站点买</cwptext.5fc05263>
   <cwptext.606a0913>[0] 分钟内昏迷 [1] 次</cwptext.606a0913>
+  <cwptext.631e6891>（先用[0]，再用[1][2]）</cwptext.631e6891>
+  <cwptext.64c0454e>（用[0][1]）</cwptext.64c0454e>
   <cwptext.79f9e9f5>[0]×[1]（船上 [2]）</cwptext.79f9e9f5>
   <cwptext.7e40c948>医疗加工台</cwptext.7e40c948>
   <cwptext.cb083fdb>[0]可做：[1][2]</cwptext.cb083fdb>
@@ -2580,6 +2582,7 @@
   <cwptext.77ad003d>医疗用品 [0]</cwptext.77ad003d>
   <cwptext.8b40398a>手上没空</cwptext.8b40398a>
   <cwptext.8dc7c974>正在帮别人</cwptext.8dc7c974>
+  <cwptext.96c2e5da>自己还等着治疗</cwptext.96c2e5da>
   <cwptext.ad7f0695>是要补给的人</cwptext.ad7f0695>
   <cwptext.b28eeb7e>找不到备用的医疗用品</cwptext.b28eeb7e>
   <cwptext.c1324e12>[0]，[1]，我拿[2]过去给你，你继续做。</cwptext.c1324e12>

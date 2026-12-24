@@ -156,6 +156,8 @@ namespace CrewWorkPriorities
         {
             if (bot == null || !bot.IsBot || !Config.IsManagedBot(bot) || bot.AIController is not HumanAIController ai) { return "不歸 CWP 管"; }
             if (!WorldState.IsAvailable(bot) || Casualty.IsWounded(bot) || Triage.OffDuty(bot)) { return "不能行動"; }
+            // Badly cut and waiting for the medic, somebody walked off to fetch the medicine for him, and nobody could treat him (12-24).
+            if (NeedsCare(bot)) { return "自己還等著治療"; }
             if (IsHelper(bot)) { return "正在幫別人"; }
             if (Gunnery.HoldsPost(bot)) { return "守著砲位"; }
             if (OutsideRescue.IsRescuer(bot)) { return "正在出艙救人"; }

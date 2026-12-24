@@ -81,6 +81,19 @@ namespace CrewWorkPriorities
         private const double CaughtForce = 5.0;
         private static Dictionary<Character, (Door Door, double Since, double Next)> caught => Mine.caught;
 
+        /// <summary>The shut hatch the bot's body is in, on a ladder or in the water (null: none). 2.26.1: <see cref="SelfRescue"/> asks it too, before it blames another door.</summary>
+        internal static Door HatchAround(Character bot)
+        {
+            if (!bot.IsClimbing && !bot.AnimController.InWater) { return null; }
+            foreach (var d in narrow)
+            {
+                if (d?.Item == null || d.Item.Removed || !d.IsHorizontal || !d.IsClosed || d.IsBroken || d.IsStuck || d.IsJammed) { continue; }
+                Vector2 off = bot.WorldPosition - d.Item.WorldPosition;
+                if (Math.Abs(off.Y) < CaughtHalf && Math.Abs(off.X) < AcrossHalf) { return d; }
+            }
+            return null;
+        }
+
         /// <summary>
         /// Held fast by a hatch that shut on it (a motion sensor shuts its hatch on whoever stands still in it). Vanilla
         /// only opens the next door on its path, not the one around its waist: that one's own button is pressed, and if
@@ -88,17 +101,9 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void FreeFromHatch(Character bot, double now)
         {
-            Door hatch = null;
-            if (bot.IsClimbing || bot.AnimController.InWater)
-            {
-                foreach (var d in narrow)
-                {
-                    if (d?.Item == null || d.Item.Removed || !d.IsHorizontal || !d.IsClosed || d.IsBroken || d.IsStuck || d.IsJammed) { continue; }
-                    Vector2 off = bot.WorldPosition - d.Item.WorldPosition;
-                    // A docking port's hatch holds nobody: whoever hangs under it is outside, and opening it lets the sea in (2.26.1).
-                    if (Math.Abs(off.Y) < CaughtHalf && Math.Abs(off.X) < AcrossHalf && !(IsWayOut(d) && !DoorControl.HandWorked(d))) { hatch = d; break; }
-                }
-            }
+            var hatch = HatchAround(bot);
+            // A docking port's hatch holds nobody: whoever hangs under it is outside, and opening it lets the sea in (2.26.1).
+            if (hatch != null && IsWayOut(hatch) && !DoorControl.HandWorked(hatch)) { hatch = null; }
             if (hatch == null || (bot.AnimController.Collider?.LinearVelocity.Length() ?? 0f) > CaughtSpeed)
             {
                 caught.Remove(bot);

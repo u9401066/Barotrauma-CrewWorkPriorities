@@ -240,6 +240,7 @@
   <!-- Combat/Armory/Sidearm.Board.cs -->
   <cwptext.0c58beb0>常備弾薬：[0]</cwptext.0c58beb0>
   <cwptext.3b5a51c6>[0]に武器を届ける：[1]</cwptext.3b5a51c6>
+  <cwptext.5b079db0>今の用事を先に済ませる</cwptext.5b079db0>
   <cwptext.a4406320>常備武器：[0]が[1]を持つ</cwptext.a4406320>
   <cwptext.a803b94f>そのキャビネットが開けられない</cwptext.a803b94f>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
@@ -2024,9 +2025,10 @@
   <!-- Medical/Knowledge/MedicalKnowledge.Brief.cs -->
   <cwptext.00666c68>[0]（医者の手が空いたら作ります）</cwptext.00666c68>
   <cwptext.0ea5b3be>。前哨基地でも売っています</cwptext.0ea5b3be>
-  <cwptext.46db745c>先に[0]、次に[1]</cwptext.46db745c>
   <cwptext.5fc05263>作れないので、前哨基地で買う必要があります</cwptext.5fc05263>
   <cwptext.606a0913>[0]分間に[1]回意識を失った</cwptext.606a0913>
+  <cwptext.631e6891>（先に[0]、次に[1][2]）</cwptext.631e6891>
+  <cwptext.64c0454e>（[0]を使用[1]）</cwptext.64c0454e>
   <cwptext.79f9e9f5>[0]×[1]（艦内に[2]）</cwptext.79f9e9f5>
   <cwptext.7e40c948>製薬機</cwptext.7e40c948>
   <cwptext.cb083fdb>[0]で製作可能：[1][2]</cwptext.cb083fdb>
@@ -2580,6 +2582,7 @@
   <cwptext.77ad003d>医療用品[0]</cwptext.77ad003d>
   <cwptext.8b40398a>手がふさがっている</cwptext.8b40398a>
   <cwptext.8dc7c974>別の人を手伝っている</cwptext.8dc7c974>
+  <cwptext.96c2e5da>自分も治療を待っている</cwptext.96c2e5da>
   <cwptext.ad7f0695>補給を受ける本人</cwptext.ad7f0695>
   <cwptext.b28eeb7e>予備の医療用品が見つからない</cwptext.b28eeb7e>
   <cwptext.c1324e12>[0]、[1]ね。[2]を持って行くので、そのまま続けてください。</cwptext.c1324e12>

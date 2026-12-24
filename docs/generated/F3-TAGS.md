@@ -130,7 +130,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 潛水衣]` | diving suits |  | `Logistics/DivingGear/DivingGear.Stowing.cs` |
 | `[CWP 潛水裝]` | diving gear |  | `Logistics/DivingGear/DivingGear.Board.cs`, `Logistics/DivingGear/DivingGear.CarryHold.cs`, `Logistics/DivingGear/SuitChoice.cs`, `Logistics/DivingGear/SuitRun.Plan.cs` |
 | `[CWP 物品]` | items |  | `Foundation/Safety/ItemLedger.cs` |
-| `[CWP 裝備]` | equipment |  | `Dev/DevTest.WearRatingSmoke.cs`, `Logistics/Outfit/Outfit.Durability.cs`, `Logistics/Outfit/Outfit.Threats.cs` |
+| `[CWP 裝備]` | equipment |  | `Dev/DevTest.WearRatingSmoke.cs`, `Logistics/Outfit/Outfit.Durability.cs`, `Logistics/Outfit/Outfit.Threats.cs`, `Work/Loadout/Loadout.PutAway.cs` |
 | `[CWP 裝置]` | devices |  | `App/Outcomes/Outcomes.PlayerFirst.cs` |
 | `[CWP 製造]` | fabrication |  | `Work/Fabrication/Fabrication.Board.cs` |
 | `[CWP 雜務]` | chores |  | `Board/Jobs/BoardJobs.Chores.cs`, `Board/Jobs/BoardJobs.Legacy.cs`, `Board/Jobs/BoardJobs.SelfCheck.cs`, `Logistics/Storage/FloorSweep.Board.cs` and 1 more |

@@ -50,6 +50,9 @@ namespace CrewWorkPriorities
             public string Name;
             /// <summary>Learnt from an injury: forgotten after this (infinity for the level's own).</summary>
             public double Until = double.PositiveInfinity;
+            /// <summary>2.26.1: something that bursts when touched (LevelDangers.Brittle.cs), and what it is part of (null: any other spot).</summary>
+            public LevelTrigger Trigger;
+            public LevelObject Object;
         }
 
         private const float NearRange = 2500f;
@@ -107,10 +110,9 @@ namespace CrewWorkPriorities
                 foreach (var trigger in obj.Triggers)
                 {
                     if (trigger == null || (trigger.triggeredBy & LevelTrigger.TriggererType.Human) == 0) { continue; }
-                    bool hurts = trigger.attacks.Any(a => a.Afflictions.Keys.Any(x => !x.Prefab.IsBuff)) || trigger.statusEffects.Any(e => e.Afflictions.Any(x => !x.Prefab.IsBuff));
-                    if (!hurts) { continue; }
+                    if (!Hurts(trigger, out bool bursts)) { continue; }
                     float radius = trigger.PhysicsBody != null ? ConvertUnits.ToDisplayUnits(trigger.PhysicsBody.GetMaxExtent()) : trigger.ColliderRadius;
-                    spots.Add(new Spot { At = trigger.WorldPosition, Radius = MathHelper.Clamp(radius, 50f, 1500f), Name = obj.Name });
+                    spots.Add(new Spot { At = trigger.WorldPosition, Radius = MathHelper.Clamp(radius, 50f, 1500f), Name = obj.Name, Trigger = bursts ? trigger : null, Object = obj });
                 }
             }
             int count = spots.Count(s => double.IsInfinity(s.Until));
@@ -129,8 +131,9 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled || victim == null || victim.CurrentHull != null || victim.Submarine != null) { return; }
             double now = GameClock.Now;
             Vector2 at = victim.WorldPosition;
-            // Known already (the level's own, or learnt a moment ago).
-            if (spots.Any(s => now < s.Until && Vector2.DistanceSquared(s.At, at) < (s.Radius + Settings.Margin) * (s.Radius + Settings.Margin))) { return; }
+            // Known already (the level's own, or learnt a moment ago). A shard counts until it has burst, and it is this very burst: learnt as a
+            // spot it would push everybody back from there for ten minutes, also from the ore beside it.
+            if (spots.Any(s => !Spent(s) && now < s.Until && Vector2.DistanceSquared(s.At, at) < (s.Radius + Settings.Margin) * (s.Radius + Settings.Margin))) { return; }
             spots.RemoveAll(s => now >= s.Until);
             if (spots.Count(s => !double.IsInfinity(s.Until)) >= 64) { return; }
             spots.Add(new Spot { At = at, Radius = Settings.LearntRadius, Name = what, Until = now + Settings.Memory });
@@ -162,24 +165,30 @@ namespace CrewWorkPriorities
                     var list = known.Near ?? new List<Spot>();
                     list.Clear();
                     Vector2 here = c.WorldPosition;
+                    var goal = GoalOf(c);
                     foreach (var s in spots)
                     {
-                        if (now < s.Until && Vector2.DistanceSquared(s.At, here) < NearRange * NearRange) { list.Add(s); }
+                        if (now < s.Until && Vector2.DistanceSquared(s.At, here) < NearRange * NearRange && Counts(s, goal)) { list.Add(s); }
                     }
                     if (nearby.Count > 64) { nearby.Clear(); }
                     nearby[c] = known = (now, list);
                 }
                 if (known.Near.Count == 0) { return; }
-                Vector2 push = Vector2.Zero;
+                Vector2 push = Vector2.Zero, brittle = Vector2.Zero;
                 Spot inside = null;
-                Vector2 at = c.WorldPosition;
+                Vector2 at = c.WorldPosition, movement = c.AnimController.TargetMovement;
                 foreach (var s in known.Near)
                 {
+                    if (s.Trigger != null)
+                    {
+                        brittle += Ahead(s, at, movement);
+                        continue;
+                    }
                     push += Push(at, s.At, s.Radius, Settings.Margin);
                     if (inside == null && Vector2.DistanceSquared(at, s.At) < s.Radius * s.Radius) { inside = s; }
                 }
-                if (push.LengthSquared() < 0.0001f) { return; }
-                c.AnimController.TargetMovement = Steer(c.AnimController.TargetMovement, push);
+                if (push.LengthSquared() < 0.0001f && brittle.LengthSquared() < 0.0001f) { return; }
+                c.AnimController.TargetMovement = Steer(TurnAside(movement, brittle), push);
                 if (!touched.TryGetValue(c, out double last) || now - last >= 20.0)
                 {
                     if (touched.Count > 64) { touched.Clear(); }

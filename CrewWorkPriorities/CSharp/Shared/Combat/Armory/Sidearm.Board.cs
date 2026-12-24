@@ -181,6 +181,8 @@ namespace CrewWorkPriorities
         private static Appraisal AppraiseOwn(Want w, Character bot)
         {
             if (bot != w.Bot || !ChoreBoard.Able(bot) || !Loadout.OnOwnSub(bot)) { return Appraisal.Blocked("不能去"); }
+            // Not once it is on its way: this very trip would count as the one in hand, and the holder of the lease lose its bid on it.
+            if (!HasTrip(bot) && Executor.Trips.Kept<AIObjectiveGetItem>(ManagerOf(bot), Settings.Priority)) { return Appraisal.Blocked("手上那趟先拿完"); }
             var hull = w.Ammo ? bot.CurrentHull : (w.Gun.RootContainer ?? w.Gun).CurrentHull;
             return ChoreBoard.Trip(bot, null, hull, WorkClass.Support);
         }

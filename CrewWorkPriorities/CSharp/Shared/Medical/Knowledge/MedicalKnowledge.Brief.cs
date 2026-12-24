@@ -61,16 +61,18 @@ namespace CrewWorkPriorities
             // held for now (OpenCase: broken ribs under a bandage), which NeedsCare leaves out because nobody has to go there.
             if (!sign && !f.Watched && !NeedsCare(a, patient.CharacterHealth) && Chronic(a) == null && !OpenCase(a, patient.CharacterHealth)) { return; }
             if (Of(a.Identifier) is Condition c && c.Hidden && !sign && !scanned) { return; }
-            string plan = !f.Item.IsEmpty ? (f.Then.IsEmpty ? $"用{ShortName(f.Item)}" : $"先用{ShortName(f.Item)}，再用{ShortName(f.Then)}") : f.Problem;
             // 2.21.1: a known source aboard keeps giving it (an Ignis Latex Canister): treating alone can't keep up.
-            if (Hazards.FeedingSource(patient, a.Identifier) is string source) { plan += $"（{source}還在補，先移開）"; }
+            string feeding = Hazards.FeedingSource(patient, a.Identifier) is string source ? $"（{source}還在補，先移開）" : "";
+            // 2.26.1: with its brackets: "用[0]" alone has one character of its own, which is only translated as a whole text, so English
+            // players read "Lacerations 70 (用Morphine)".
+            string plan = f.Item.IsEmpty ? $"（{f.Problem}{feeding}）" : f.Then.IsEmpty ? $"（用{ShortName(f.Item)}{feeding}）" : $"（先用{ShortName(f.Item)}，再用{ShortName(f.Then)}{feeding}）";
             // Being watched isn't lacking anything (the medic doesn't stand by for it, nothing is made for it).
             if (f.Item.IsEmpty && !f.Watched) { info.Lacking = true; }
             foreach (var id in f.Missing) { if (!info.Missing.Contains(id)) { info.Missing.Add(id); } }
             // A watch's text changes every second (its trend): its key doesn't, or the diagnosis was said again and again.
             key.Add($"{a.Identifier}:{(f.Watched ? "watch" : f.Item.IsEmpty ? f.Problem : f.Item.Value)}");
             info.Conditions.Add(a.Identifier);
-            if (parts.Count < BriefParts) { parts.Add($"{f.Name} {a.Strength:0}（{plan}）"); }
+            if (parts.Count < BriefParts) { parts.Add($"{f.Name} {a.Strength:0}{plan}"); }
         }
 
         /// <summary>

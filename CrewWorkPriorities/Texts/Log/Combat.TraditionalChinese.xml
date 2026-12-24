@@ -153,8 +153,9 @@
   <cwplog.9cb36b26>受傷紀錄</cwplog.9cb36b26>
   <cwplog.b1a6cf07>[0] 的攻擊</cwplog.b1a6cf07>
   <cwplog.b6cb050c>在做 [0]</cwplog.b6cb050c>
+  <cwplog.bb270043>；[0]、離射線 [1] 公尺</cwplog.bb270043>
   <cwplog.be1a73c3>正在打 [0]（離射手 [1] 公尺）</cwplog.be1a73c3>
-  <cwplog.ca89a198>｜誤傷提示：[0]</cwplog.ca89a198>
+  <cwplog.c96ab95f>｜誤傷提示：[0][1]</cwplog.c96ab95f>
   <cwplog.d632faa8>｜[0] 秒內 [1] 次</cwplog.d632faa8>
   <cwplog.ffac8448>誤傷！</cwplog.ffac8448>
   <!-- Combat/Kills/Kills.cs -->

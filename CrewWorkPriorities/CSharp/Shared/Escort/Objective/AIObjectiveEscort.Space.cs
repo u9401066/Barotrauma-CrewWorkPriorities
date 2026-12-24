@@ -50,6 +50,7 @@ namespace CrewWorkPriorities
                 strays.Add(item);
                 leftBehind.Add(item);
             }
+            Loadout.NotePutAway(character, items);
             Escort.Log(character, $"出艙前留空位（現在 {free} 格，要 {Escort.Settings.FreeSlots} 格）：先把 {string.Join("、", items.Select(i => i.Name).Distinct())} 收回櫃子，陪同結束後會補上");
             return true;
         }

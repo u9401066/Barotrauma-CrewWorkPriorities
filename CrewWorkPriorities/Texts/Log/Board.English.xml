@@ -42,7 +42,6 @@
   <cwplog.c9531578>no progress</cwplog.c9531578>
   <cwplog.ea06332f>was removed</cwplog.ea06332f>
   <!-- Board/Execution/Executor.TripGuard.cs -->
-  <cwplog.a6d45e20>[1] of [0] was replaced by a goal of the same kind ([2]) → refused (Outranked)</cwplog.a6d45e20>
   <cwplog.eb8fab3c>[0] is still at it</cwplog.eb8fab3c>
   <!-- Board/Execution/Executor.Trips.cs -->
   <cwplog.4d09469b>gave way to an errand of priority [0] or more</cwplog.4d09469b>

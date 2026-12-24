@@ -106,6 +106,7 @@
   <cwplog.b701787a>推到下一个路点 #[0]（[1] m，中间没有墙，物理卡住）</cwplog.b701787a>
   <!-- Navigation/Stuck/SelfRescue.cs -->
   <cwplog.077bc180>[0] 对他封锁 [1] 秒，改走别条路</cwplog.077bc180>
+  <cwplog.44e3519f>[0] 只有对接时才开，[1] 对他封锁 [2] 秒，改走别的入口</cwplog.44e3519f>
   <cwplog.c0244020>卡住自救</cwplog.c0244020>
   <!-- Navigation/Stuck/Unstuck.Spots.cs -->
   <cwplog.1130768e>[0]（[1],[2]）[3] 分钟内第 [4] 次有人卡住（[5]）→ [6]</cwplog.1130768e>

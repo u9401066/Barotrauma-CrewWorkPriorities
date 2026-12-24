@@ -12,6 +12,7 @@ namespace CrewWorkPriorities
     /// <see cref="HomeFor"/> would put it now, with hysteresis so that nothing is carried back and forth: only to the main
     /// cabinet, to the item's own labelled cabinet, onto a bigger stack of the same item in its zone, or out of another
     /// zone (or a crate) into its own zone; never between two overflow cabinets, and an item moved stays put for a while.
+    /// 2.26.1: never out of the place the game names as its own (<see cref="InOwnPlace"/>), nor from cabinet to cabinet of a room.
     /// Also the end of every move (refill, rotation, gathering): done, called away, or not done and why.
     /// </summary>
     internal static partial class Storage
@@ -155,8 +156,13 @@ namespace CrewWorkPriorities
             // 2.22.7 (12-18, S7-3, <StockFixes shelfswap>): a shelf's last free slot stays free for the next spent one.
             if (LastShelfSlot(item, target.Box.Item)) { return null; }
             var here = list.FirstOrDefault(c => c.Box == from);
-            // 2.25.0: a player's cabinet gets what is put away from now on; what lies in the cabinet labelled for it stays there.
-            if (here.Box != null && here.Tier != SetForOthers && here.Label >= 2 && AssignedFor(target.Box, KindOf(item.Prefab)) == Assigned.ForThis) { return null; }
+            if (here.Box != null && here.Tier != SetForOthers && !from.Mobile)
+            {
+                // 2.26.1: at home already, whatever the kind's main cabinet is (2.25.0 said so only of a main cabinet the players set).
+                if (InOwnPlace(from.Container, item)) { return null; }
+                // 2.26.1: from one cabinet of a room to another is no step home, but to one labelled for it or set by the players for it.
+                if (target.Tier != 1 && target.Label <= here.Label && from.Item.CurrentHull == target.Box.Item.CurrentHull && AssignedFor(target.Box, KindOf(item.Prefab)) != Assigned.ForThis) { return null; }
+            }
             int hereTier = here.Box == null ? 7 : here.Tier;
             int hereSame = here.Box == null ? StackOf(item) : here.Same;
             if (!Worth(hereTier, hereSame, target.Tier, target.Same)) { return null; }

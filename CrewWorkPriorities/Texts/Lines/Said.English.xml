@@ -240,6 +240,7 @@
   <!-- Combat/Armory/Sidearm.Board.cs -->
   <cwptext.0c58beb0>standing ammo: [0]</cwptext.0c58beb0>
   <cwptext.3b5a51c6>bring [0] a weapon: [1]</cwptext.3b5a51c6>
+  <cwptext.5b079db0>finishing the trip in hand first</cwptext.5b079db0>
   <cwptext.a4406320>standing weapon: [0] takes [1]</cwptext.a4406320>
   <cwptext.a803b94f>can't open that cabinet</cwptext.a803b94f>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
@@ -2024,9 +2025,10 @@
   <!-- Medical/Knowledge/MedicalKnowledge.Brief.cs -->
   <cwptext.00666c68>[0] (the medic makes it when free)</cwptext.00666c68>
   <cwptext.0ea5b3be>; outposts sell it too</cwptext.0ea5b3be>
-  <cwptext.46db745c>[0] first, then [1]</cwptext.46db745c>
   <cwptext.5fc05263>can't be made, has to be bought at an outpost</cwptext.5fc05263>
   <cwptext.606a0913>passed out [1] times in [0] minutes</cwptext.606a0913>
+  <cwptext.631e6891> ([0] first, then [1][2])</cwptext.631e6891>
+  <cwptext.64c0454e> (use [0][1])</cwptext.64c0454e>
   <cwptext.79f9e9f5>[0] ×[1] ([2] aboard)</cwptext.79f9e9f5>
   <cwptext.7e40c948>the medical fabricator</cwptext.7e40c948>
   <cwptext.cb083fdb>[0] can make it: [1][2]</cwptext.cb083fdb>
@@ -2580,6 +2582,7 @@
   <cwptext.77ad003d>medical supplies [0]</cwptext.77ad003d>
   <cwptext.8b40398a>hands full</cwptext.8b40398a>
   <cwptext.8dc7c974>helping someone else</cwptext.8dc7c974>
+  <cwptext.96c2e5da>waiting for treatment themselves</cwptext.96c2e5da>
   <cwptext.ad7f0695>is the one to be supplied</cwptext.ad7f0695>
   <cwptext.b28eeb7e>no spare medical supplies found</cwptext.b28eeb7e>
   <cwptext.c1324e12>[0], [1], I'll bring you [2], keep going.</cwptext.c1324e12>
