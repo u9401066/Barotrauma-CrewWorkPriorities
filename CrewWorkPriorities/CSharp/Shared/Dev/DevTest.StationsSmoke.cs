@@ -25,7 +25,6 @@ namespace CrewWorkPriorities
             OneStationEach(seats);
             StationsPlayers(seats);
             StationsAway();
-            SeatPlanSmoke();
             DraftTermSmoke();
             var standIn = Gunnery.StandIns.Where(s => s.Combat || s.Level >= 2).Select(s => $"{s.Who}（{(s.Combat ? "戰鬥中" : $"損管等級 {s.Level}")}）").ToList();
             Check($"值班：戰鬥或危急損管時沒有代班或換班交接（本回合 {Gunnery.StandIns.Count} 次）", standIn.Count == 0, string.Join("；", standIn.Take(4)));
@@ -150,42 +149,6 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The last battle-station plan made in play, planned again with the board's costs at minds strength 0 and with
-        /// Gunnery's own planner's (2.20.7's rule; Gun/Watch move onto the board in 2.22.10): the same seats, except where the bot (or the one it traded the seat with) holds a lease or a tether.
-        /// </summary>
-        private static void SeatPlanSmoke()
-        {
-            var last = Gunnery.LastPlan;
-            if (last.Result.Length == 0 || last.Bots.Count == 0)
-            {
-                if (!liveRun) { Log("砲位：這回合還沒有做過戰鬥崗位的規劃，略過「工作板的花費 = 砲位自己的規劃」的比較"); }
-                return;
-            }
-            var (legacy, board) = Gunnery.LastPlanHands(GameClock.Now);
-            float sw = Gunnery.Settings.SwitchCost;
-            var oldSeats = Gunnery.AssignSeats(last.GunViews, legacy, last.Seats, sw);
-            var newSeats = Gunnery.AssignSeats(last.GunViews, board, last.Seats, sw);
-            var wrong = new List<string>();
-            for (int i = 0; i < oldSeats.Length && i < newSeats.Length && i < last.Bots.Count; i++)
-            {
-                if (oldSeats[i] == newSeats[i]) { continue; }
-                var bot = last.Bots[i];
-                // The bot that has this bot's seat in the other plan (or took the one it lost).
-                int other = newSeats[i] >= 0 ? Array.IndexOf(oldSeats, newSeats[i]) : Array.IndexOf(newSeats, oldSeats[i]);
-                if (StationExplained(bot) || (other >= 0 && other < last.Bots.Count && StationExplained(last.Bots[other]))) { continue; }
-                wrong.Add($"{bot?.Name}：砲位自己的規劃會坐 {StationSeatName(last.Guns, oldSeats[i])}，工作板坐 {StationSeatName(last.Guns, newSeats[i])}（沒有租約或栓繩可以解釋）");
-            }
-            Check($"砲位：上次的崗位規劃用工作板的花費（心智強度 0）和砲位自己的規劃坐法一樣（{last.Bots.Count} 人、{last.Guns.Count} 座）", wrong.Count == 0, string.Join("；", wrong.Take(4)));
-        }
-
-        /// <summary>A difference in the seats is the board's on purpose: the bot holds a lease, a tether, the damage reserve, or a parked lease.</summary>
-        private static bool StationExplained(Character c) =>
-            c != null && (Leases.Of(c) != null || Leases.TetherOf(c) != null || Gunnery.HoldsReserve(c) || Leases.All(c).Any(l => l.State == LeaseState.Parked));
-
-        /// <summary>A turret's name in the plan's list, or "not posted".</summary>
-        private static string StationSeatName(IReadOnlyList<Gunnery.Gun> guns, int i) => i >= 0 && i < guns.Count ? guns[i].Name : "（不上砲）";
-
-        /// <summary>
         /// At minds strength 0 the draft of every hand on this crew is bit-for-bit the same with the mind's term and without
         /// it (the planner's real path through Minds.Term). At another strength the differences are only listed.
         /// </summary>
@@ -195,8 +158,8 @@ namespace CrewWorkPriorities
             var crew = Gunnery.PostCrew();
             if (cand.Count == 0 || crew.Count == 0) { return; }
             double now = GameClock.Now;
-            var with = Gunnery.HandsFor(crew, cand, now, board: true, minds: true);
-            var without = Gunnery.HandsFor(crew, cand, now, board: true, minds: false);
+            var with = Gunnery.HandsFor(crew, cand, now, minds: true);
+            var without = Gunnery.HandsFor(crew, cand, now, minds: false);
             if (Minds.Strength != 0f)
             {
                 if (!liveRun)

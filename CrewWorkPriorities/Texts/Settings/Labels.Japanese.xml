@@ -379,11 +379,7 @@
   <cwp.setting.gunnery.watch.desc>航行中、ボット1人が砲台に残ります。</cwp.setting.gunnery.watch.desc>
   <cwp.setting.gunnery.watchpriority>当直の優先度</cwp.setting.gunnery.watchpriority>
   <cwp.setting.gunnery.shift>当直の1回の時間（秒）</cwp.setting.gunnery.shift>
-  <cwp.setting.gunnery.swap>砲手の入れ替え</cwp.setting.gunnery.swap>
-  <cwp.setting.gunnery.swap.desc>戦闘中、腕のいい砲手を、近くのより脅威の大きい砲台へ移します。</cwp.setting.gunnery.swap.desc>
-  <cwp.setting.gunnery.swaprange>入れ替えの距離</cwp.setting.gunnery.swaprange>
   <cwp.setting.gunnery.swapskill>入れ替えに必要なスキル差</cwp.setting.gunnery.swapskill>
-  <cwp.setting.gunnery.hold>入れ替え後の維持時間（秒）</cwp.setting.gunnery.hold>
   <cwp.setting.gunnery.combatgunners>戦闘配置の砲手数</cwp.setting.gunnery.combatgunners>
   <cwp.setting.gunnery.combatpriority>戦闘配置の優先度</cwp.setting.gunnery.combatpriority>
   <cwp.setting.gunnery.repairshare>修理に残す乗組員の割合</cwp.setting.gunnery.repairshare>
@@ -401,8 +397,6 @@
   <cwp.setting.gunnery.callouts.desc>戦闘配置中、ボットが敵の位置を無線で伝えます。</cwp.setting.gunnery.callouts.desc>
   <cwp.setting.gunnery.bossstrength>ボスとみなす強さ</cwp.setting.gunnery.bossstrength>
   <cwp.setting.gunnery.bossrange>ボスの距離</cwp.setting.gunnery.bossrange>
-  <cwp.setting.gunnery.plan>砲台の割り振り</cwp.setting.gunnery.plan>
-  <cwp.setting.gunnery.plan.desc>誰がどの砲台につくかを1つの計画で決めます。オフ：以前の制御方式。</cwp.setting.gunnery.plan.desc>
   <cwp.setting.gunnery.planhold>新しい砲台を維持する時間（秒）</cwp.setting.gunnery.planhold>
   <cwp.setting.gunnery.switchcost>砲台を替えるコスト（秒）</cwp.setting.gunnery.switchcost>
   <cwp.setting.gunnery.sectorhold>担当方向を維持する時間（秒）</cwp.setting.gunnery.sectorhold>

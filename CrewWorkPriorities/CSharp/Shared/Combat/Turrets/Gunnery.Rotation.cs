@@ -124,18 +124,17 @@ namespace CrewWorkPriorities
             alarm && bestSkill > watcherSkill && bestSkill - watcherSkill >= margin;
 
         /// <summary>
-        /// A fight, a boss, or a known hostile (2.20.7: any known contact, the lead threat; plan="false": one in a turret's
-        /// arc scoring MinFacing): the watch is for real now. 2.21.1 (6b): the lead seen within the contact memory
+        /// A fight, a boss, or a known hostile (2.20.7: any known contact, the lead threat): the watch is for real now. 2.21.1 (6b): the lead seen within the contact memory
         /// (FreshLead); a tracked one out of sight only turns the watch toward it.
         /// </summary>
-        private static bool Alarm => WorldState.InCombat || BossActive || (Settings.Plan ? FreshLead : guns.Any(g => g.Facing >= MinFacing));
+        private static bool Alarm => WorldState.InCombat || BossActive || FreshLead;
 
         /// <summary>
         /// The watch may rotate: no boss and no gun facing a contact (Gunnery's own terms of <see cref="Alarm"/>), and the ship
         /// gate <see cref="ShipGate.GunRotation"/> (2.22.10, §3.6, D-10.6: no combat flag, damage control below level 2, not
         /// boarded, the old private Quiet's ship part, read from ShipMode once a second; A-10.2).
         /// </summary>
-        private static bool Settled => !BossActive && !(Settings.Plan ? FreshLead : guns.Any(g => g.Facing >= MinFacing)) && ShipMode.Gate(ShipGate.GunRotation);
+        private static bool Settled => !BossActive && !FreshLead && ShipMode.Gate(ShipGate.GunRotation);
 
         /// <summary>Counts the time the watcher spends on the watch (not while called away) and when it was last not quiet.</summary>
         private static void Tally(double now)
@@ -218,27 +217,6 @@ namespace CrewWorkPriorities
                 .OrderByDescending(h => h.Bot.GetSkillLevel(WeaponsSkill)).ThenBy(h => h.Hand.Distance)
                 .Select(h => (h.Bot, h.Gun)).FirstOrDefault();
 
-        /// <summary>
-        /// A contact in an arc with a weaker gunner on watch: the best free gunner takes over at once. Never in a fight,
-        /// nor when battle stations are manned or go up this update (the posts are updated after the watch, so on the
-        /// update a hostile comes into range none are manned yet): the posts put the best gunners on the threatened
-        /// turrets, and the watcher stays at its turret.
-        /// </summary>
-        private static bool ContactRelief(Submarine mainSub, OrderPrefab prefab, double now)
-        {
-            if (!Alarm || posts.Count > 0 || WorldState.InCombat || StationsComing(now)) { return false; }
-            var (bot, _) = BestGunner(mainSub, now, watcher);
-            if (bot == null) { return false; }
-            float mine = watcher.GetSkillLevel(WeaponsSkill), best = bot.GetSkillLevel(WeaponsSkill);
-            if (!BetterGunnerTakes(true, mine, best, Settings.SwapSkill)) { return false; }
-            var old = watcher;
-            var gun = HandOver(bot, prefab, now, keepSeat: false);
-            if (gun == null) { return true; }
-            Log($"[CWP] 值班交接：敵蹤 → 換上 {bot.Name}（武器 {best:0}），{old.Name}（武器 {mine:0}）下來｜{gun.Name}", Color.LightBlue);
-            Speech.Say(bot, Talk.Report, Topic.Gunnery, $"有敵蹤，{gun.Name}換我來！", "cwpwatchcontact", 30f, fresh: true);
-            return true;
-        }
-
         /// <summary>The shift is up and it is quiet: the next on the roster takes over, or the watcher stays (said once a shift).</summary>
         private static void Rotate(Submarine mainSub, OrderPrefab prefab, double now)
         {
@@ -265,13 +243,6 @@ namespace CrewWorkPriorities
             Log($"[CWP] 值班交接：換班，{old.Name} 值了 {served / 60.0:0.#} 分鐘 → {bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}，本回合值班 {Minutes(bot)} 分）接手 {gun.Name}{wait}", Color.LightBlue);
             Speech.Say(bot, Talk.Chatter, Topic.Gunnery, $"換我值班，{old.DisplayName}去休息吧。", "cwpwatchshift", 120f);
         }
-
-        /// <summary>
-        /// Battle stations go up this update (the posts are updated after the watch): a fight, a boss, a call for cover,
-        /// or a known hostile within a turret's range (or lately, the alert's hold). Only with combat gunners on.
-        /// </summary>
-        private static bool StationsComing(double now) =>
-            PostsOn && (BossActive || FieldsOfFire.CoverAsked(now) || guns.Any(g => g.Threat >= MinThreat) || now < alertUntil);
 
         /// <summary>The shift as set, never under MinOnWatch (0: no rotation).</summary>
         private static double ShiftLength => Settings.Shift <= 0f ? 0.0 : Math.Max(Settings.Shift, MinOnWatch);

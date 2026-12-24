@@ -379,11 +379,7 @@
   <cwp.setting.gunnery.watch.desc>One bot stays at a turret while under way.</cwp.setting.gunnery.watch.desc>
   <cwp.setting.gunnery.watchpriority>Watch priority</cwp.setting.gunnery.watchpriority>
   <cwp.setting.gunnery.shift>Watch shift (s)</cwp.setting.gunnery.shift>
-  <cwp.setting.gunnery.swap>Swap gunners</cwp.setting.gunnery.swap>
-  <cwp.setting.gunnery.swap.desc>In combat, better gunners move to more threatened turrets nearby.</cwp.setting.gunnery.swap.desc>
-  <cwp.setting.gunnery.swaprange>Swap range</cwp.setting.gunnery.swaprange>
   <cwp.setting.gunnery.swapskill>Skill gain to swap</cwp.setting.gunnery.swapskill>
-  <cwp.setting.gunnery.hold>Hold after swap (s)</cwp.setting.gunnery.hold>
   <cwp.setting.gunnery.combatgunners>Battle station gunners</cwp.setting.gunnery.combatgunners>
   <cwp.setting.gunnery.combatpriority>Battle station priority</cwp.setting.gunnery.combatpriority>
   <cwp.setting.gunnery.repairshare>Crew kept for repairs</cwp.setting.gunnery.repairshare>
@@ -401,8 +397,6 @@
   <cwp.setting.gunnery.callouts.desc>At battle stations a bot radios where the hostiles are.</cwp.setting.gunnery.callouts.desc>
   <cwp.setting.gunnery.bossstrength>Boss from strength</cwp.setting.gunnery.bossstrength>
   <cwp.setting.gunnery.bossrange>Boss range</cwp.setting.gunnery.bossrange>
-  <cwp.setting.gunnery.plan>Turret planner</cwp.setting.gunnery.plan>
-  <cwp.setting.gunnery.plan.desc>One planner decides who sits at which turret. Off: the older controllers.</cwp.setting.gunnery.plan.desc>
   <cwp.setting.gunnery.planhold>Keep a new turret (s)</cwp.setting.gunnery.planhold>
   <cwp.setting.gunnery.switchcost>Turret change cost (s)</cwp.setting.gunnery.switchcost>
   <cwp.setting.gunnery.sectorhold>Sector hold (s)</cwp.setting.gunnery.sectorhold>

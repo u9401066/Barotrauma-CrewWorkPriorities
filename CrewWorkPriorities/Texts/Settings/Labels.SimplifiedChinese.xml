@@ -379,11 +379,7 @@
   <cwp.setting.gunnery.watch.desc>航行中留一个 bot 在炮塔值班。</cwp.setting.gunnery.watch.desc>
   <cwp.setting.gunnery.watchpriority>值班的优先级</cwp.setting.gunnery.watchpriority>
   <cwp.setting.gunnery.shift>一班多久（秒）</cwp.setting.gunnery.shift>
-  <cwp.setting.gunnery.swap>换炮手</cwp.setting.gunnery.swap>
-  <cwp.setting.gunnery.swap.desc>战斗时把比较好的炮手换到威胁比较大的炮塔。</cwp.setting.gunnery.swap.desc>
-  <cwp.setting.gunnery.swaprange>换位距离</cwp.setting.gunnery.swaprange>
   <cwp.setting.gunnery.swapskill>技能高多少才换</cwp.setting.gunnery.swapskill>
-  <cwp.setting.gunnery.hold>换位后维持几秒</cwp.setting.gunnery.hold>
   <cwp.setting.gunnery.combatgunners>战斗岗位最多几人</cwp.setting.gunnery.combatgunners>
   <cwp.setting.gunnery.combatpriority>战斗岗位的优先级</cwp.setting.gunnery.combatpriority>
   <cwp.setting.gunnery.repairshare>留给损管的人手比例</cwp.setting.gunnery.repairshare>
@@ -401,8 +397,6 @@
   <cwp.setting.gunnery.callouts.desc>战斗岗位上的 bot 用无线电报敌人在哪。</cwp.setting.gunnery.callouts.desc>
   <cwp.setting.gunnery.bossstrength>多强算头目</cwp.setting.gunnery.bossstrength>
   <cwp.setting.gunnery.bossrange>头目多近</cwp.setting.gunnery.bossrange>
-  <cwp.setting.gunnery.plan>炮位规划</cwp.setting.gunnery.plan>
-  <cwp.setting.gunnery.plan.desc>由一个规划决定谁坐哪个炮塔。关：用旧的控制方式。</cwp.setting.gunnery.plan.desc>
   <cwp.setting.gunnery.planhold>新炮位维持几秒</cwp.setting.gunnery.planhold>
   <cwp.setting.gunnery.switchcost>换炮塔的成本（秒）</cwp.setting.gunnery.switchcost>
   <cwp.setting.gunnery.sectorhold>换区后维持几秒</cwp.setting.gunnery.sectorhold>

@@ -39,10 +39,10 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>A bot was put at a turret (a new post, a second gunner): held like a move (plan="true"), counted apart.</summary>
+        /// <summary>A bot was put at a turret (a new post, a second gunner): held like a move, counted apart.</summary>
         private static void Drafted(Character bot, double now)
         {
-            if (Settings.Plan) { lastMove[bot] = now; }
+            lastMove[bot] = now;
             if (!double.IsNaN(fightFrom)) { fightSeated++; }
         }
 

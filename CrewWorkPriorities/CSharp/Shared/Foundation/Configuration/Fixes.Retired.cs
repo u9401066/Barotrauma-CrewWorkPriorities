@@ -163,6 +163,10 @@ namespace CrewWorkPriorities
             new RetiredKey("StationFixes", "stowfire", "2.22.9", "燒的時候不收滅火器"),
             new RetiredKey("Board", "claims", "2.22.9", "2.20 的工作登記成租約"),
             // 2.27.0 (package R): the old ways beside the board and the harbor are gone, and with them their numbers.
+            new RetiredKey("Gunnery", "plan", "2.27.0", "砲位規劃的開關"),
+            new RetiredKey("Gunnery", "swap", "2.27.0", "砲手兩兩互換"),
+            new RetiredKey("Gunnery", "swaprange", "2.27.0", "砲手互換的距離"),
+            new RetiredKey("Gunnery", "hold", "2.27.0", "砲手互換後坐幾秒"),
             new RetiredKey("Upkeep", "restockextra", "2.27.0", "補哨站時多補幾個"),
             new RetiredKey("Upkeep", "restockpriority", "2.27.0", "補哨站的優先度"),
         };

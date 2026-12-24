@@ -78,15 +78,5 @@ namespace CrewWorkPriorities
             character.CursorPosition = character.Submarine != null ? point - character.Submarine.Position : point;
             return true;
         }
-
-        /// <summary>A free turret facing the known hostiles clearly more than the watch's own (null = stay put).</summary>
-        private static Gun Facing(Character bot, Gun gun, double now)
-        {
-            if (lastMove.TryGetValue(bot, out double t) && now - t < Settings.SwapHold) { return null; }
-            var best = guns.Where(g => g != gun && !g.Busy && (g.Gunner == null || g.Gunner == bot) && Usable(g, bot, now))
-                .OrderByDescending(g => g.Facing)
-                .FirstOrDefault();
-            return best != null && best.Facing >= MinFacing && best.Facing > gun.Facing && best.Facing >= gun.Facing * ThreatRatio ? best : null;
-        }
     }
 }

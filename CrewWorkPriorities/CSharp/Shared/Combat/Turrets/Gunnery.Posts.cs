@@ -12,9 +12,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// Keeps K bots at the most threatened free turrets: K = threatened turrets, at most CombatGunners and at most
-        /// the crew minus the share kept for damage control (at least one gunner). Posts are sticky; the seated gunner
-        /// of a turret keeps it, others are picked by weapons skill, gunnery in the profile, distance, and not being
-        /// the medic or a repair specialist. The post outranks repairs; fire, the downed and diving gear still go first.
+        /// the crew minus the share kept for damage control (at least one gunner). Who goes is the plan's (<see cref="PlanPosts"/>):
+        /// posts are sticky, the seated gunner of a turret keeps it. The post outranks repairs; fire, the downed and diving gear still go first.
         /// </summary>
         private static void UpdatePosts(Submarine mainSub, OrderPrefab prefab, double now)
         {
@@ -55,7 +54,7 @@ namespace CrewWorkPriorities
             // Cover asked for someone working outside: the turrets that can reach that hostile, even a lone crawler.
             wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g) && FieldsOfFire.Asked(g)));
             // 2.20.7: also the turrets that can aim at the lead threat, at any distance (manned before it comes in).
-            if (Settings.Plan && FreshLead) { wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g) && CoversLead(g, 0f))); }
+            if (FreshLead) { wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g) && CoversLead(g, 0f))); }
             // B4 (2.26.0): a gunner whose turret nothing is in the arc of any more keeps it for ColdTime, and must not use up the
             // place of one that can reach the enemy: a gun stood empty for 7 to 12 s on 12-23. Not while damage control needs the hands.
             int warm = !balanced && DamageControl.Level == 0 ? posts.Values.Count(p => !wanted.Contains(p.Gun) && Warm(p.Gun, now)) : 0;
@@ -81,47 +80,8 @@ namespace CrewWorkPriorities
             PublishReserve(reserve);
             // 2.22.9 K3 (D1): posts are updated only with the Gun kind on (PostsOn); an exception counts a strike and plans
             // nothing this update (no 2.20.7 delegate; struck out, the posts are let go next update and vanilla mans the guns).
-            if (Settings.Plan) { WorkBoard.Guard(WorkKind.Gun, () => PlanPosts(mainSub, prefab, now, crew, hot, wanted, target, release, board: true)); }
-            else { GreedyPosts(mainSub, prefab, now, crew, hot, wanted, target, release); }
+            WorkBoard.Guard(WorkKind.Gun, () => PlanPosts(mainSub, prefab, now, crew, hot, wanted, target, release));
             Reserve = Math.Max(0, crew.Count - posts.Count);
-        }
-
-        /// <summary>
-        /// The 2.20.6 posts (plan="false"): a gunner at a cold turret moves to an unmanned hot one after ColdTime, the
-        /// weakest post goes when fewer are needed, then the wanted turrets are filled one by one in threat order.
-        /// </summary>
-        private static void GreedyPosts(Submarine mainSub, OrderPrefab prefab, double now, List<Character> crew, List<Gun> hot, List<Gun> wanted, int target, bool release)
-        {
-            // A gunner at a turret with nothing in its arc moves to a threatened one nobody mans.
-            bool unmannedHot = hot.Any(g => !posts.Values.Any(p => p.Gun.Item == g.Item));
-            bool unmanned = wanted.Any(g => !posts.Values.Any(p => p.Gun.Item == g.Item));
-            foreach (var (bot, post) in posts.ToList())
-            {
-                bool isHot = hot.Any(g => g.Item == post.Gun.Item);
-                bool isWanted = isHot || wanted.Any(g => g.Item == post.Gun.Item);
-                if (isHot || (isWanted && !unmannedHot))
-                {
-                    post.ColdSince = double.NaN;
-                    continue;
-                }
-                if (double.IsNaN(post.ColdSince)) { post.ColdSince = now; }
-                if ((isWanted ? unmannedHot : unmanned) && now - post.ColdSince >= ColdTime) { ReleasePost(bot, "砲塔沒有目標，換去有威脅的砲塔"); }
-            }
-            while (release && posts.Count > target)
-            {
-                var weakest = posts.OrderBy(p => p.Value.Gun.Threat).ThenBy(p => p.Value.Gun.Facing).First().Key;
-                ReleasePost(weakest, DamageControl.Level >= 2 ? "危急損管，人手轉去搶修" : DamageControl.Active ? "要損管，人手轉去修" : "砲塔威脅降低");
-            }
-            foreach (var gun in wanted)
-            {
-                if (posts.Count >= target) { break; }
-                if (posts.Values.Any(p => p.Gun.Item == gun.Item)) { continue; }
-                var bot = PickGunner(crew, gun, now);
-                if (bot == null || !AddPost(bot, gun, prefab, now)) { continue; }
-                Log($"[CWP] 戰鬥崗位：{bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）→ {gun.Name}（{(gun.Threat >= MinThreat ? $"威脅 {gun.Threat:0.#}" : gun.Facing < MinFacing && FieldsOfFire.Asked(gun) ? "掩護船外工作的人" : $"射界有敵蹤 {gun.Facing:0.#}，還沒進射程")}）" +
-                    $"｜可用 {crew.Count} 人，要上砲 {target} 座（有敵蹤的砲塔 {wanted.Count}），留 {Math.Max(0, crew.Count - target)} 人{ReserveWhy()}", Color.LightBlue);
-                SayPost(bot, gun, mainSub);
-            }
         }
 
         /// <summary>Puts the bot at the turret as a battle station (other turret tasks would compete with it). False: the turret task couldn't be made.</summary>
@@ -186,13 +146,6 @@ namespace CrewWorkPriorities
             BossActive ? (DamageControl.Level >= 2 ? "BOSS 戰＋危急損管" : "BOSS 戰，只留一人補洞") :
             DamageControl.Level >= 2 ? "危急損管" : DamageControl.Active ? "損管/急救" : "待命（船沒受損，至少留一人應變）";
 
-        private static Character PickGunner(List<Character> crew, Gun gun, double now)
-        {
-            // The medic only when nobody else can go and nobody needs a medic (2.20.2: in play the medic was sent to a
-            // turret five times, with four hands standing by and two patients waiting).
-            return PickGunner(crew, gun, now, medics: false) ?? (MedicMayMan(crew.Count(c => !WorldState.IsCaregiver(c)), SeriousPatient()) ? PickGunner(crew, gun, now, medics: true) : null);
-        }
-
         /// <summary>Someone of ours is down, badly hurt, or unfit by Neurotrauma's signs (a passenger or dweller in our care: urgent): the medic's work.</summary>
         private static bool SeriousPatient() =>
             Character.CharacterList.Any(c => c.IsHuman && !c.Removed && !c.IsDead && Patients.CareOf(c) != CareLevel.None &&
@@ -200,30 +153,6 @@ namespace CrewWorkPriorities
 
         /// <summary>A medic takes a turret only on a crew with no other hands at all, and never with a serious patient waiting. Checked by cwp:selftest.</summary>
         internal static bool MedicMayMan(int otherHands, bool seriousPatient) => otherHands == 0 && !seriousPatient;
-
-        private static Character PickGunner(List<Character> crew, Gun gun, double now, bool medics)
-        {
-            Character best = null;
-            float bestScore = float.MinValue;
-            foreach (var c in crew)
-            {
-                if (WorldState.IsCaregiver(c) != medics || !Draftable(c) || !Usable(gun, c, now)) { continue; }
-                var profile = Config.GetProfile(c);
-                bool seated = gun.Gunner == c || c.IsAnySelectedItem(gun.Controller.Item);
-                float score = c.GetSkillLevel(WeaponsSkill)
-                    + (profile != null && profile.Tasks.Any(t => t.Order == OperateWeapons) ? 15f : 0f)
-                    + (seated ? 40f : 0f)
-                    - Math.Min(Distance(c, gun.Controller.Item) / 100f, 25f)
-                    - (WorldState.IsCaregiver(c) ? 20f : 0f)
-                    - 0.25f * Math.Max(c.GetSkillLevel(MechanicalSkill), c.GetSkillLevel(ElectricalSkill));
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    best = c;
-                }
-            }
-            return best;
-        }
 
         /// <summary>Who battle stations may take: managed bots able to act, at home (sub or own docked station), without player orders, not badly hurt.</summary>
         internal static List<Character> PostCrew() => Character.CharacterList.Where(c => Config.IsManagedBot(c) && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c) &&
@@ -291,7 +220,7 @@ namespace CrewWorkPriorities
 
         private static void ReleasePosts(string reason)
         {
-            if (Settings.Plan) { ReturnToWatch(); }
+            ReturnToWatch();
             NotePostStakes();
             ResolveGuns();
             PublishReserve(0);

@@ -12,8 +12,8 @@ namespace CrewWorkPriorities
     /// it's called away, the best gunner once a contact is known); it moves to the turret facing the hostiles the crew
     /// knows about (sonar, periscopes, crew outside, heard).
     /// Battle stations: in combat a share of the crew mans the threatened turrets ahead of repairs (skill only ranks
-    /// who goes where), the rest stays on damage control and first aid.
-    /// In combat the best gunners move to the most threatened turrets, only between turrets close to each other.
+    /// who goes where), the rest stays on damage control and first aid. One planner decides who sits where
+    /// (<see cref="PlanPosts"/>).
     /// </summary>
     internal static partial class Gunnery
     {
@@ -35,8 +35,7 @@ namespace CrewWorkPriorities
         private const double HandoverDelay = 20.0;
         /// <summary>A turret whose watch falls through (unreachable, no controller) is skipped this long.</summary>
         private const double FailCooldown = 60.0;
-        /// <summary>A gunner moves only if the other turret faces this much more threat (ratio and minimum).</summary>
-        private const float ThreatRatio = 1.5f;
+        /// <summary>A turret facing this much threat is hot.</summary>
         private const float MinThreat = 1f;
         /// <summary>Hostiles count for a turret within its AI firing range times this.</summary>
         private const float ThreatReach = 1.2f;
@@ -136,7 +135,6 @@ namespace CrewWorkPriorities
         private static ref Character watcher => ref Mine.watcher;
         private static ref AIObjectiveOperateItem watch => ref Mine.watch;
         private static ref double awaySince => ref Mine.awaySince;
-        private static ref string pending => ref Mine.pending;
         private static ref string lastNote => ref Mine.lastNote;
         /// <summary>Battle stations also before the first shot: a known hostile within a turret's range (held this long after).</summary>
         private const double AlertHold = 15.0;
@@ -202,7 +200,7 @@ namespace CrewWorkPriorities
             if (!Config.Enabled || !Config.IsAuthority) { return; }
             double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
-            if (!Settings.Watch && !Settings.Swap && Settings.CombatGunners <= 0)
+            if (Settings.Off)
             {
                 Release("已關閉");
                 ReleasePosts(null);
@@ -219,40 +217,27 @@ namespace CrewWorkPriorities
             WatchFire(mainSub, now);
             TurretAmmo.Update(mainSub, guns, now);
             AmmoStock.Update(mainSub, guns, now);
-            bool stations;
             // 2.22.9 K3 (D1): a kind off (board mode off or shadow, or struck out) means vanilla: no post (Gun) or no watch
             // (Watch) is kept, and the ones the planner had are let go with the reason (PostsOn, WatchKept, PostsOffWhy).
             string postsOff = PostsOffWhy;
             string watchOff = Settings.Watch ? "值班交給原版（工作板的值班沒開）" : "已關閉";
-            if (Settings.Plan)
+            // 2.20.7: one owner of who sits where. Battle stations take the watch (and its second gunner) over as
+            // posts, so the watch's own moves never compete with the posts' planner.
+            BossWatch(mainSub, now);
+            bool stations = Stations(now);
+            if (PostsOn && stations)
             {
-                // 2.20.7: one owner of who sits where. Battle stations take the watch (and its second gunner) over as
-                // posts, so the watch's own moves never compete with the posts' planner.
-                BossWatch(mainSub, now);
-                stations = Stations(now);
-                if (PostsOn && stations)
-                {
-                    StandTo(now);
-                    // Not quiet: no shift change right after the fight (the watch's own update doesn't run meanwhile).
-                    Tally(now);
-                    UpdatePosts(mainSub, prefab, now);
-                    ReportFire(mainSub, now);
-                }
-                else
-                {
-                    ReleasePosts(postsOff ?? (alerted ? "敵人離開射程" : "戰鬥結束或不用再掩護"));
-                    if (WatchKept) { UpdateWatch(mainSub, prefab, now); }
-                    else { Release(watchOff); }
-                }
+                StandTo(now);
+                // Not quiet: no shift change right after the fight (the watch's own update doesn't run meanwhile).
+                Tally(now);
+                UpdatePosts(mainSub, prefab, now);
+                ReportFire(mainSub, now);
             }
             else
             {
+                ReleasePosts(postsOff ?? (alerted ? "敵人離開射程" : "戰鬥結束或不用再掩護"));
                 if (WatchKept) { UpdateWatch(mainSub, prefab, now); }
                 else { Release(watchOff); }
-                BossWatch(mainSub, now);
-                stations = Stations(now);
-                if (PostsOn && stations) { UpdatePosts(mainSub, prefab, now); }
-                else { ReleasePosts(postsOff ?? (alerted ? "敵人離開射程" : "戰鬥結束或不用再掩護")); }
             }
             // 2.21.0: the seats just decided hold their leases on the work board (Gun / Watch kinds on; nothing otherwise).
             SyncLeases(mainSub, now);
@@ -260,10 +245,6 @@ namespace CrewWorkPriorities
             Callout(mainSub, stations, now);
             BattleCallouts(mainSub, stations, now);
             if (!WorldState.InCombat && now >= alertUntil) { alerted = false; }
-            // The planner owns the posts; the old pairwise swap only runs without it (or with the posts off), and never
-            // with the Gun kind off (2.22.9 D1: the seats are vanilla's then).
-            if (Settings.Swap && GunOn && WorldState.InCombat && (!Settings.Plan || Settings.CombatGunners <= 0)) { Place(prefab, now); }
-            else { pending = null; }
             FightStats(mainSub, stations, now);
         }
 
@@ -275,10 +256,6 @@ namespace CrewWorkPriorities
             objective == null ? null : guns.FirstOrDefault(g => g.Turret == objective.Component);
 
         private static AIObjectiveManager ManagerOf(Character c) => (c?.AIController as HumanAIController)?.ObjectiveManager;
-
-        /// <summary>Close enough to switch turrets: climbing counts double.</summary>
-        private static bool Near(Character bot, Item target) =>
-            bot.Submarine == target.Submarine && Distance(bot, target) <= Settings.SwapRange;
 
         private static float Distance(Character bot, Item target) =>
             Math.Abs(bot.WorldPosition.X - target.WorldPosition.X) + Math.Abs(bot.WorldPosition.Y - target.WorldPosition.Y) * 2f;
@@ -296,7 +273,7 @@ namespace CrewWorkPriorities
 
         public static string Summary()
         {
-            if (!Settings.Watch && !Settings.Swap) { return "砲塔：值班與砲手調度已關閉"; }
+            if (Settings.Off) { return "砲塔：值班與砲手調度已關閉"; }
             string duty = (watcher == null ? "無" : $"{watcher.Name} @ {GunOf(watch)?.Name ?? "?"}" +
                 (double.IsNaN(awaySince) ? "" : $"（暫離 {GameClock.Now - awaySince:0} 秒）")) +
                 (mate == null ? "" : $"＋第二砲手 {mate.Name} @ {GunOf(mateWatch)?.Name ?? "?"}") + RosterText();

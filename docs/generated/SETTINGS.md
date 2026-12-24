@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-775 keys: Feature 329, Ops 18, Value 380, Restore 48; 48 kept restore switches, 102 retired keys (both below).
+771 keys: Feature 327, Ops 18, Value 378, Restore 48; 48 kept restore switches, 106 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -482,13 +482,10 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<FieldsOfFire hold>` | Value | 40 | 5–110 | now / 立即 | Battle stations hold (s) | 戰鬥崗位維持幾秒 |  |
 | `<FieldsOfFire large>` | Value | 300 | 0–100000 | now / 立即 | Large hostile from strength | 多強算大型 |  |
 | `<FieldsOfFire sight>` | Feature | true |  | now / 立即 | Rock blocks cover | 岩壁擋住不算掩護 | sight 中間有岩壁不算 |
-| `<Gunnery watch>` | Feature | true |  | now / 立即 | Turret watch | 砲塔值班 | watch/swap/ammorunner="false"、combatgunners="0" 關閉 |
+| `<Gunnery watch>` | Feature | true |  | now / 立即 | Turret watch | 砲塔值班 | watch/ammorunner="false"、combatgunners="0" 關閉 |
 | `<Gunnery watchpriority>` | Value | 50 | 1–? | now / 立即 | Watch priority | 值班的優先度 |  |
 | `<Gunnery shift>` | Value | 480 | 0–7200 | now / 立即 | Watch shift (s) | 一班多久（秒） |  |
-| `<Gunnery swap>` | Feature | true |  | now / 立即 | Swap gunners | 換砲手 |  |
-| `<Gunnery swaprange>` | Value | 800 | 0–5000 | now / 立即 | Swap range | 換位距離 |  |
-| `<Gunnery swapskill>` | Value | 10 | 0–100 | now / 立即 | Skill gain to swap | 技能高多少才換 |  |
-| `<Gunnery hold>` | Value | 15 | 3–120 | now / 立即 | Hold after swap (s) | 換位後維持幾秒 |  |
+| `<Gunnery swapskill>` | Value | 10 | 0–100 | now / 立即 | Skill gain to swap | 技能高多少才換 | swapskill：技能高多少才換人或當第二砲手 |
 | `<Gunnery combatgunners>` | Value | 6 | 0–20 | now / 立即 | Battle station gunners | 戰鬥崗位最多幾人 |  |
 | `<Gunnery combatpriority>` | Value | 59.2 | 1–? | now / 立即 | Battle station priority | 戰鬥崗位的優先度 |  |
 | `<Gunnery repairshare>` | Value | 0.4 | 0–0.9 | now / 立即 | Crew kept for repairs | 留給損管的人手比例 |  |
@@ -501,7 +498,6 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Gunnery callouts>` | Feature | true |  | now / 立即 | Hostile callouts | 報敵人方位 |  |
 | `<Gunnery bossstrength>` | Value | 800 | 0–100000 | now / 立即 | Boss from strength | 多強算頭目 |  |
 | `<Gunnery bossrange>` | Value | 90 | 20–300 | now / 立即 | Boss range | 頭目多近 |  |
-| `<Gunnery plan>` | Feature | true |  | now / 立即 | Turret planner | 砲位規劃 | plan：砲位規劃（2.20.7，false 恢復舊規則）、planhold 改派後至少坐幾秒、switchcost 換砲塔的代價（秒）、sectorhold 值班轉向後幾秒內不再轉、second 有敵蹤時派第二砲手 |
 | `<Gunnery planhold>` | Value | 12 | 0–120 | now / 立即 | Keep a new turret (s) | 新砲位維持幾秒 |  |
 | `<Gunnery switchcost>` | Value | 8 | 0–120 | now / 立即 | Turret change cost (s) | 換砲塔的成本（秒） |  |
 | `<Gunnery sectorhold>` | Value | 10 | 0–120 | now / 立即 | Sector hold (s) | 換區後維持幾秒 |  |
@@ -991,6 +987,10 @@ Always on; a settings file that names one is noted once per start and the key is
 | `<StationFixes sonarhide>` | 2.22.9 | 聲納看不到的不算 |
 | `<StationFixes stowfire>` | 2.22.9 | 燒的時候不收滅火器 |
 | `<Board claims>` | 2.22.9 | 2.20 的工作登記成租約 |
+| `<Gunnery plan>` | 2.27.0 | 砲位規劃的開關 |
+| `<Gunnery swap>` | 2.27.0 | 砲手兩兩互換 |
+| `<Gunnery swaprange>` | 2.27.0 | 砲手互換的距離 |
+| `<Gunnery hold>` | 2.27.0 | 砲手互換後坐幾秒 |
 | `<Upkeep restockextra>` | 2.27.0 | 補哨站時多補幾個 |
 | `<Upkeep restockpriority>` | 2.27.0 | 補哨站的優先度 |
 | `<Speech language>` | own note | &lt;Speech language&gt; 已移除，不再讀取：每個人用自己的語言（設定視窗最上面的 Language / 語言，或聊天打 !lang） |

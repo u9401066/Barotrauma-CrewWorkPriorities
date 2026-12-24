@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
         /// nobody would say that a boss is there, and the good rounds would lie on their shelf through its fight: vanilla's order then.
         /// </summary>
         internal static bool On => Settings.Enabled && Config.Enabled && Config.IsAuthority && Gunnery.Settings.BossStrength > 0f &&
-            (Gunnery.Settings.Watch || Gunnery.Settings.Swap || Gunnery.Settings.CombatGunners > 0);
+            !Gunnery.Settings.Off;
 
         /// <summary>Something out there is worth the good rounds now: a known boss close by, or an enemy vessel that still fights.</summary>
         private static bool Worth => Gunnery.BossActive || IncidentBook.Open(IncidentKind.EnemyVessel);

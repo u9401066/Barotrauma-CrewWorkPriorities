@@ -181,24 +181,20 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Seats the bot as a post. With the Gun kind on it first asks for the lease (refused: the hand is skipped for this
+        /// Seats the bot as a post. It first asks for the lease (refused: the hand is skipped for this
         /// turret until the next update, said in the journal; no answer: seated without one); a seat that can't be made gives
         /// the lease back.
         /// </summary>
-        private static bool Seat(Character bot, Gun gun, OrderPrefab prefab, double now, bool board, string reason, bool draft)
+        private static bool Seat(Character bot, Gun gun, OrderPrefab prefab, double now, string reason, bool draft)
         {
-            BoardLease lease = null;
-            if (board)
+            var lease = Ask(WorkKind.Gun, bot, OfferFor(gun), GunNeed(SiteOf(gun)), $"砲位 {gun.Name}：{reason}", null, draft, out string why);
+            // No answer (the board failed: a strike counted): seated as 2.20.7 would, without a lease.
+            if (lease == null && why != null)
             {
-                lease = Ask(WorkKind.Gun, bot, OfferFor(gun), GunNeed(SiteOf(gun)), $"砲位 {gun.Name}：{reason}", null, draft, out string why);
-                // No answer (the board failed: a strike counted): seated as 2.20.7 would, without a lease.
-                if (lease == null && why != null)
-                {
-                    refused[(bot, gun.Item)] = now + RefuseHold;
-                    if (refused.Count > 64) { foreach (var k in refused.Where(p => p.Value < now).Select(p => p.Key).ToList()) { refused.Remove(k); } }
-                    Journal.Note(Journal.Handover, $"砲位 {gun.Name}：{bot.Name} 沒接（{why}）→ 換下一個");
-                    return false;
-                }
+                refused[(bot, gun.Item)] = now + RefuseHold;
+                if (refused.Count > 64) { foreach (var k in refused.Where(p => p.Value < now).Select(p => p.Key).ToList()) { refused.Remove(k); } }
+                Journal.Note(Journal.Handover, $"砲位 {gun.Name}：{bot.Name} 沒接（{why}）→ 換下一個");
+                return false;
             }
             if (!AddPost(bot, gun, prefab, now))
             {
@@ -211,33 +207,6 @@ namespace CrewWorkPriorities
                 BindTo(lease, post.Objective);
             }
             return true;
-        }
-
-        /// <summary>
-        /// For the smoke check: the last plan's hands rebuilt now with 2.20.7's costs and with the board's at minds strength 0
-        /// (the posts held then keep their entries in both; the others get each model's draft and walks), in the plan's order.
-        /// </summary>
-        internal static (List<PlanHand> Legacy, List<PlanHand> Board) LastPlanHands(double now)
-        {
-            var legacy = new List<PlanHand>();
-            var board = new List<PlanHand>();
-            var cand = planGuns.ToList();
-            for (int i = 0; i < planHands.Count && i < planBots.Count; i++)
-            {
-                var h = planHands[i];
-                var c = planBots[i];
-                if (i < planHolders || c == null || c.Removed)
-                {
-                    legacy.Add(h);
-                    board.Add(h);
-                    continue;
-                }
-                var oldWalk = Walks(c, cand, now, board: false);
-                var newWalk = Walks(c, cand, now, board: true);
-                legacy.Add(new PlanHand(h.Skill, h.Target, h.Held, DraftCost(c), oldWalk));
-                board.Add(new PlanHand(h.Skill, h.Target, h.Held, BoardDraft(c, cand, newWalk, minds: false), newWalk));
-            }
-            return (legacy, board);
         }
 
         /// <summary>
@@ -254,7 +223,7 @@ namespace CrewWorkPriorities
                 var feasible = all.Where(x => !posts.ContainsKey(x.Bot) && !float.IsPositiveInfinity(x.Walk[g])).ToList();
                 if (feasible.Count == 0 || feasible.Any(x => !Minds.Declined(x.Bot, GunKey(gun)))) { continue; }
                 var pick = feasible.OrderBy(x => x.Draft + x.Walk[g]).First();
-                if (!Seat(pick.Bot, gun, prefab, now, board: true, "每個人都不想去，指派最不排斥的", draft: true)) { continue; }
+                if (!Seat(pick.Bot, gun, prefab, now, "每個人都不想去，指派最不排斥的", draft: true)) { continue; }
                 Log($"[CWP] 戰鬥崗位：{pick.Bot.Name} 被指派到 {gun.Name}（{SeatWhy(gun, hot)}；能去的人都推辭了）", Color.LightBlue);
                 SayPost(pick.Bot, gun, mainSub);
                 return;
