@@ -147,18 +147,18 @@ namespace CrewWorkPriorities
             // Weapon ammo read like vanilla's RelatedItem (tags= too); an attachment slot (flashlight) is never ammo.
             // Glowing rounds (flares, glowing harpoons) are real ammo; an attachment lamp is not: guessed ammo never includes a lamp.
             var lamps = ItemPrefab.Prefabs.Where(p => p.ConfigElement?.Element?.Elements().Any(e => e.Name.LocalName.Equals("LightComponent", StringComparison.OrdinalIgnoreCase)) == true).ToList();
-            var lampGuess = Weapons.All().Where(w => w.IsWeapon && w.AmmoSource == "推測" && lamps.Any(l => Weapons.IsAmmoFor(l, w))).Select(w => w.Prefab.Identifier.Value).ToList();
+            var lampGuess = Weapons.All().Where(w => w.IsWeapon && w.AmmoSource == "推測" && lamps.Any(w.Rounds.Contains)).Select(w => w.Prefab.Identifier.Value).ToList();
             Check("推測出的彈藥不含會發光的配件", lampGuess.Count == 0, string.Join(",", lampGuess.Take(10)));
             if (ItemPrefab.Prefabs.TryGet("flashlight".ToIdentifier(), out ItemPrefab flashlight))
             {
-                var users = Weapons.All().Where(w => w.IsWeapon && Weapons.IsAmmoFor(flashlight, w)).Select(w => w.Prefab.Identifier.Value).ToList();
+                var users = Weapons.All().Where(w => w.IsWeapon && w.Rounds.Contains(flashlight)).Select(w => w.Prefab.Identifier.Value).ToList();
                 Check("沒有武器把手電筒當彈藥", users.Count == 0, string.Join(",", users.Take(10)));
                 Check("手電筒不歸軍械", Storage.ZoneOf(flashlight) != Zone.Armory, $"得到 {Storage.Name(Storage.ZoneOf(flashlight))}");
             }
             if (ItemPrefab.Prefabs.TryGet("scp_ump45".ToIdentifier(), out ItemPrefab ump))
             {
                 var info = Weapons.Get(ump);
-                Check("模組槍的彈藥讀得到 tags=（Coalition Heavy SMG）", info.AmmoSource == "需求" && info.Ammo.Contains("45ammo".ToIdentifier()) && (flashlight == null || !Weapons.IsAmmoFor(flashlight, info)),
+                Check("模組槍的彈藥讀得到 tags=（Coalition Heavy SMG）", info.AmmoSource == "需求" && info.Ammo.Contains("45ammo".ToIdentifier()) && (flashlight == null || !info.Rounds.Contains(flashlight)),
                     $"{string.Join(",", info.Ammo)}（{info.AmmoSource}）");
             }
             var guessed = Weapons.All().Count(w => w.IsWeapon && w.Ranged && w.AmmoSource == "推測");

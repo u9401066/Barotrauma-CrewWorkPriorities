@@ -14,6 +14,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>The definitions by identifier and tag, made when the first weapon is read (null: not made).</summary>
         private static Dictionary<string, List<XElement>> definitions;
+        /// <summary>2.26.2: whose definition each of them is.</summary>
+        private static readonly Dictionary<XElement, ItemPrefab> prefabOf = new Dictionary<XElement, ItemPrefab>();
 
         /// <summary>
         /// The weapon works: not broken, or one whose reload runs its condition to 0 for a moment (Enhanced Armaments: a
@@ -62,9 +64,11 @@ namespace CrewWorkPriorities
             if (definitions == null)
             {
                 definitions = new Dictionary<string, List<XElement>>(StringComparer.OrdinalIgnoreCase);
+                prefabOf.Clear();
                 foreach (var prefab in ItemPrefab.Prefabs)
                 {
                     if (prefab.ConfigElement?.Element is not XElement x) { continue; }
+                    prefabOf[x] = prefab;
                     foreach (string name in prefab.Tags.Select(t => t.Value).Append(prefab.Identifier.Value).Distinct(StringComparer.OrdinalIgnoreCase))
                     {
                         if (!definitions.TryGetValue(name, out var list)) { definitions[name] = list = new List<XElement>(); }
