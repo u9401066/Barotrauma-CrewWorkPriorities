@@ -74,7 +74,9 @@ namespace CrewWorkPriorities
                 foreach (var (to, gain, _) in takers)
                 {
                     var theirs = to.Inventory.GetItemInLimbSlot(slot);
-                    float swapped = Suits(character, profile, slot, worn, theirs, floors[slot], state, now) ? Score(character, theirs, Info(theirs)) : float.MinValue;
+                    // Nobody crosses the dock for a swap (who may leave the sub is the station gate's to say).
+                    float swapped = HomeScope.PlaceOf(to.Submarine) == HomeScope.PlaceOf(character.Submarine) &&
+                        Suits(character, profile, slot, worn, theirs, floors[slot], state, now) ? Score(character, theirs, Info(theirs)) : float.MinValue;
                     bool swap = swapped >= score;
                     var instead = swap ? theirs : alternative;
                     float left = swap ? swapped : score;
