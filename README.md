@@ -513,7 +513,7 @@ Day to day, the pre-commit hook is the check: it runs only what the staged files
 ([CONTRIBUTING](CONTRIBUTING.md#how-to-work)). The full run (`check-all.ps1`) is only for a game or LuaCs update, or when
 the owner asks (CONSTITUTION Art. 20).
 
-**Language:** orders, menus, settings labels and bot lines are in English, 繁體中文, 简体中文, 日本語 and Русский, for each player in his
+**Language:** orders, menus, settings labels and bot lines are in English, 繁體中文, 简体中文, 日本語 and Русский, for each player in their
 own language. The settings notes in `priorities.xml` are in Traditional Chinese. A new language is one row and its files, no code
 ([how](CONTRIBUTING.md#adding-a-language)); corrections of single lines are welcome.
 

@@ -43,25 +43,25 @@ NPC 只知道船員能知道的事；有個性；平時無線電自由聊天，�
 [/list]
 
 [h2]Settings｜設定[/h2]
-ESC → [b]CWP Settings[/b] (also in Settings > Mod Settings): tabs per ship system, presets (vanilla, balanced, autonomy). Your choices are saved in ModConfigs/CrewWorkPriorities/settings.xml and survive updates. Dedicated server: cwp_config.
-ESC → [b]CWP 設定[/b]（也在「設置 → 模組設置」）：依船上系統分頁、預設組合（原版、平衡、全自動）。設定存在 ModConfigs/CrewWorkPriorities/settings.xml，更新不會蓋掉。專用伺服器請用 cwp_config。
+ESC → [b]CWP Settings[/b] (also in Settings > Mod Settings): tabs per ship system, presets (vanilla, balanced, autonomy). Saved in ModConfigs/CrewWorkPriorities/settings.xml, kept by updates. Dedicated server: cwp_config.
+ESC → [b]CWP 設定[/b]（也在「設置 → 模組設置」）：依船上系統分頁、預設組合（原版、平衡、全自動）。更新不會蓋掉你的設定。專用伺服器請用 cwp_config。
 
 [h2]Console｜主控台（F3）[/h2]
 cwp_status (what each bot is doing｜每個 NPC 在做什麼), cwp_board why <bot> (why this bot｜為什麼派它), cwp_medreport (the crew's health｜全員傷勢), cwp_ready (what's missing before departure｜出航前缺什麼), cwp_config, cwp_compat. GitHub: full list｜完整列表。
 
 [h2]Bug reports｜回報問題[/h2]
-Each round ends with [CWP 回合] lines and one [CWP RESULT] line; red lines appear only when something went wrong. Please paste them, with the CWP version, in a GitHub issue or a comment below.
-每回合結束會有 [CWP 回合] 和一行 [CWP RESULT]，只有出問題才有紅字。回報時請連同 CWP 版本貼到 GitHub Issue 或下方留言。
+Each round ends with [CWP 回合] lines and one [CWP RESULT] line; red lines mean something went wrong. Please paste them, with the CWP version, on GitHub or below.
+每回合結束會有 [CWP 回合] 和 [CWP RESULT]，出問題才有紅字。回報時請連同 CWP 版本貼到 GitHub Issue 或下方留言。
 
 [h2]Testing｜測試[/h2]
 Every release passes static checks (both builds, every patched method, settings labels, state machines); the author then plays it with about 78 mods. [b]2.26.1 has only run in short test rounds[/b]; what is untested is in the changelog.
 每一版都通過靜態檢查（兩種建置、每個補丁方法、設定標籤、狀態機），之後由作者帶約 78 個模組實際遊玩。[b]2.26.1 只在測試伺服器跑過短回合[/b]，沒測的都寫在更新紀錄。
 
 [h2]Languages｜語言[/h2]
-Orders, settings and bot lines, each player in their own language (or !lang): English, 繁體中文, 简体中文, 日本語, Русский. The last three were not read by native speakers yet; many F3 details are Chinese.
-每位玩家看到自己的語言（或打「!語言」選）。後三種還沒有母語者看過；很多 F3 細節是中文。
+Follows your game's language. To change it: ESC → CWP Settings → first row, [b]Language / 語言[/b] (or !lang). Each player picks their own: English, 繁體中文, 简体中文, 日本語, Русский (last three: no native reader yet). F3: English and Chinese only.
+自動跟隨你的遊戲語言。想換：ESC → CWP 設定 → 最上面的 [b]Language / 語言[/b]（或打「!語言」），每人各選各的。後三種還沒有母語者看過；F3 只有中英文。
 
 [h2]Source｜原始碼[/h2]
 [url=https://github.com/u9401066/Barotrauma-CrewWorkPriorities]github.com/u9401066/Barotrauma-CrewWorkPriorities[/url] — source, changelog, issues (MIT license).
 原始碼、更新紀錄、問題回報（MIT 授權）。
-Developed with AI assistance (Claude Code) and tested by the author in play.｜以 AI 協助開發（Claude Code），由作者實際遊玩測試。
+Made with AI assistance (Claude Code), tested by the author.｜以 AI 協助開發（Claude Code），由作者測試。
