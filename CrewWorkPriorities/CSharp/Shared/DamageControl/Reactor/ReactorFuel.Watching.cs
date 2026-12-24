@@ -62,9 +62,10 @@ namespace CrewWorkPriorities
             }
             // 2.22.8 (K3): with the reactor's owner the swap is the owner's Swap mode (errand 28's rules, its own PickBot gone):
             // the ask is noted and the owner goes once its lease is in Swap mode; until then nobody else is sent.
-            // No rod aboard at all: the 2.20.7 "none" line and radio below (no swap asked of the owner).
+            // No rod aboard at all, or none this reactor may be given: the 2.20.7 lines and radio below (no swap asked of the owner; 2.27.0:
+            // he was sent for a rod the dock's gate keeps or the reactor doesn't take, came back with nothing every 5 s, and nobody said so).
             bool owner = OwnerOn;
-            bool noRod = owner && !AnySpare();
+            bool noRod = owner && ChooseRod(watch, null, plan) == null;
             var bot = !owner ? PickBot(mainSub, watch, weakest) : noRod ? null : TakeSwap(watch, now);
             if (owner && bot == null && !noRod)
             {
@@ -78,7 +79,7 @@ namespace CrewWorkPriorities
                 string have = Settings.Leftovers ? $"船上沒有還能燒的燃料棒（剩 {Settings.MinLeft:0.#}% 以上）" : $"船上沒有能用的備用燃料棒（{Settings.Fresh:0}% 以上）";
                 Once(watch, none ? "nospare" : "nobody", none
                     ? $"[CWP 燃料] {Label(watch.Item)} {left}，{have} → 燒完就會停電，請補貨"
-                    : $"[CWP 燃料] {Label(watch.Item)} {left}，{(bot == null ? "沒人有空去換" : reactor.AutoTemp ? "拿不到備用燃料棒" : "手動控制時只換熱量相同的，船上沒有")}（稍後再試）", Color.Orange);
+                    : $"[CWP 燃料] {Label(watch.Item)} {left}，{(bot == null && !noRod ? "沒人有空去換" : reactor.AutoTemp ? "拿不到備用燃料棒" : "手動控制時只換熱量相同的，船上沒有")}（稍後再試）", Color.Orange);
                 if (none)
                 {
                     var speaker = Speech.Anyone(c => Speech.IsJob(c, "engineer"));

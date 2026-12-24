@@ -153,7 +153,7 @@ namespace CrewWorkPriorities
         {
             var hull = table.CurrentHull;
             if (!ItemPrefab.Prefabs.ContainsKey(id)) { return false; }
-            int have = Item.ItemList.Count(i => !i.Removed && i.Prefab.Identifier == id && i.CurrentHull == hull && i.Condition > 0f && i.GetRootInventoryOwner() is not Character);
+            int have = Item.ItemList.Count(i => !i.Removed && i.Prefab.Identifier == id && i.CurrentHull == hull && i.Condition > 0f && i.GetRootInventoryOwner() is not Character && !HomeScope.NotOurs(i));
             if (have >= want) { return false; }
             var item = Find(table, hand, i => i.Prefab.Identifier == id && i.Condition > 0f && i.CurrentHull != hull);
             if (item == null) { return false; }
@@ -192,7 +192,7 @@ namespace CrewWorkPriorities
             if (bot != null && !shelf.HasAccess(bot)) { return "沒有權限"; }
             if (bot != null && Armory.IsLocked(shelf, bot)) { return "鎖著"; }
             if (shelf.CurrentHull == null || shelf.CurrentHull.FireSources.Count > 0) { return "起火或不在船艙裡"; }
-            return item != null && !HomeScope.MayStore(item, shelf) ? "是另一處的櫃子" : null;
+            return item != null && !HomeScope.MayStore(item, shelf) ? "是另一處的，或說好不動的櫃子" : null;
         }
 
         /// <summary>

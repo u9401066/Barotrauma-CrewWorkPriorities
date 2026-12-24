@@ -323,7 +323,7 @@ namespace CrewWorkPriorities
             {
                 var item = world[i];
                 if ((i + 1) % SurveySlice == 0) { yield return 0; }
-                if (item == null || item.Removed || item.ParentInventory != null || item.CurrentHull == null || item.Illegitimate || !HomeScope.IsHome(item.Submarine)) { continue; }
+                if (item == null || item.Removed || item.ParentInventory != null || item.CurrentHull == null || HomeScope.Foreign(item) || !HomeScope.IsHome(item.Submarine)) { continue; }
                 // Only what one picks up and carries (not a device, nothing fixed to a wall).
                 if (item.GetComponent<Pickable>() == null || item.GetComponent<Holdable>()?.Attached == true) { continue; }
                 if (Classify(item) != EmptyKind.Keep) { Add(item, Source.Floor); }
@@ -336,10 +336,10 @@ namespace CrewWorkPriorities
             {
                 var shelf = shelves[s];
                 if ((s + 1) % ShelfSlice == 0) { yield return 0; }
-                if (shelf.Removed || shelf.OwnInventory == null || !HomeScope.IsHome(shelf.Submarine) || Storage.RefillerWorks(shelf)) { continue; }
+                if (shelf.Removed || shelf.OwnInventory == null || !HomeScope.IsHome(shelf.Submarine) || TakeGate.Keeps(shelf) || Storage.RefillerWorks(shelf)) { continue; }
                 foreach (var item in shelf.OwnInventory.AllItems)
                 {
-                    if (Storage.IsRefillable(item, out bool battery) && Storage.IsRefillerKind(shelf, battery) && item.ConditionPercentage < Storage.RefillTripBelow && !item.Illegitimate) { Add(item, Source.Cabinet); }
+                    if (Storage.IsRefillable(item, out bool battery) && Storage.IsRefillerKind(shelf, battery) && item.ConditionPercentage < Storage.RefillTripBelow && !HomeScope.Foreign(item)) { Add(item, Source.Cabinet); }
                 }
             }
             yield return 0;
@@ -351,7 +351,7 @@ namespace CrewWorkPriorities
                 foreach (var item in inv.AllItems)
                 {
                     // A tank or cell still well filled isn't worth a trip of its own (storage's refill line).
-                    if (item.Illegitimate || (Storage.IsRefillable(item, out _) && item.ConditionPercentage >= Storage.RefillTripBelow)) { continue; }
+                    if (HomeScope.Foreign(item) || (Storage.IsRefillable(item, out _) && item.ConditionPercentage >= Storage.RefillTripBelow)) { continue; }
                     if (Classify(item) != EmptyKind.Keep) { Add(item, Source.Cabinet); }
                 }
                 yield return 0;

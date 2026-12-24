@@ -45,7 +45,7 @@ namespace CrewWorkPriorities
             if (packs.Count == 0) { return stock; }
             foreach (var item in Item.ItemList)
             {
-                if (item.Removed || !packs.Contains(item.Prefab.Identifier) || item.ConditionPercentage < 1f) { continue; }
+                if (item.Removed || !packs.Contains(item.Prefab.Identifier) || item.ConditionPercentage < 1f || HomeScope.NotOurs(item)) { continue; }
                 if (!WorldState.IsCrewSub(item.Submarine) && !(item.GetRootInventoryOwner() is Character owner && Patients.IsCrew(owner))) { continue; }
                 if (IsTainted(item))
                 {

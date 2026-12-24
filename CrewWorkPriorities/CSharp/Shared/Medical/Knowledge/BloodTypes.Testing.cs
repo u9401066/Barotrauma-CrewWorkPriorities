@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
             // retired): only on the board's jobs; the board grants the medic (BloodTypes.Board.cs). Off or isolated: nobody is
             // sent (vanilla); the 2.22.5 own pick and its RosterSweep claim are deleted.
             if (!OnBoard || !(ShipMode.Live ? ShipMode.Calm : WorldState.Holds(Cond.Peace) && !DamageControl.Active && !WorldState.Boarded)) { return; }
-            if (!Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == Analyser && WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine))) { return; }
+            if (!Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == Analyser && !HomeScope.NotOurs(i) && WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine))) { return; }
             typingTarget = NextUntested(now);
         }
     }

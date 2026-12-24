@@ -1072,8 +1072,9 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   in vanilla's target filter, and every 2 s of the attempts under way, because the loop keeps a target it knows (R166). An order to
   clean up, and what a player marked for the deconstructor, go by none of it.
 - **The mission's cargo is nobody's material** (`HomeScope.NotOurs`: vanilla's `Illegitimate`, or its tag, because an outpost of our own team
-  makes the game call nothing illegitimate). Recipes, restocking, the supply rule, the stock counts and the turrets' ammunition ask it. Others,
-  among them fuel rods, weapons, extinguishers, tanks and the floor sweep, still ask `Illegitimate` alone (planned for 2.27.0).
+  makes the game call nothing illegitimate). Whoever takes or counts stock asks it, since 2.27.0 also for medicine, blood, cures, fuel rods, weapons, extinguishers,
+  tanks and (`HomeScope.Foreign`, the cargo alone) the floor sweep. It says the same of what lies in a cabinet the players keep (`TakeGate.IsKept`): nobody
+  takes it, so it is no stock either, and more is made or bought. What is put somewhere asks `HomeScope.MayStore`, which refuses such a cabinet.
 - **A garment kept for a crewmate stays where it is** (`Outfit.Claimed`): gathering, the floor sweep and vanilla's tidying leave alone
   what somebody is about to put on, and a profile's `<Wear>` fetch leaves it too (2.26.2). A fighter hands nothing over that costs it more
   than twice the margin, nor what protects it better than what it gets (`Outfit.Yield.cs`).

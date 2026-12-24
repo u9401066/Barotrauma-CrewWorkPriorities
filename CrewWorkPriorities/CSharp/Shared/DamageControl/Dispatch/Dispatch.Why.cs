@@ -157,9 +157,9 @@ namespace CrewWorkPriorities
             return weldTools;
         }
 
-        /// <summary>A welding tool that works, on one of our subs or carried by someone on one.</summary>
-        private static bool WorkingWelder(Item item) =>
-            item != null && !item.Removed && item.Condition > 0f && item.HasTag(WeldingTag) &&
+        /// <summary>A welding tool that works and that the crew may take, on one of our subs or carried by someone on one.</summary>
+        internal static bool WorkingWelder(Item item) =>
+            item != null && !item.Removed && item.Condition > 0f && item.HasTag(WeldingTag) && !HomeScope.NotOurs(item) &&
             WorldState.IsCrewSub(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine);
 
         /// <summary>

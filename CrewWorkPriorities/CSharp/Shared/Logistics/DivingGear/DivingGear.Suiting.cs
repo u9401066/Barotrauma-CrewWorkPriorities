@@ -211,7 +211,7 @@ namespace CrewWorkPriorities
             if (needy.Count == 0) { return; }
             // A suit a needy bot already picked up (or wears without a tank) still counts as one of the free ones.
             var needySet = needy.ToHashSet();
-            var suits = Item.ItemList.Where(i => !i.Removed && i.Condition > 0f && i.HasTag(Tags.HeavyDivingGear) &&
+            var suits = Item.ItemList.Where(i => !i.Removed && i.Condition > 0f && i.HasTag(Tags.HeavyDivingGear) && !HomeScope.NotOurs(i) &&
                 HomeScope.IsHome(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine) &&
                 (i.GetRootInventoryOwner() is not Character owner || needySet.Contains(owner))).ToList();
             if (needy.Count <= suits.Count)

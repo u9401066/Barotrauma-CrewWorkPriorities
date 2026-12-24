@@ -88,15 +88,14 @@ namespace CrewWorkPriorities
         {
             var kinds = Loadout.MissingSupplyKinds();
             if (kinds.Count == 0) { return ""; }
-            var own = Item.ItemList.Where(i => !i.Removed && !i.Illegitimate && i.Submarine == station && i.GetRootInventoryOwner() is not Character &&
+            var own = Item.ItemList.Where(i => !i.Removed && !HomeScope.NotOurs(i) && i.Submarine == station && i.GetRootInventoryOwner() is not Character &&
                 i.Container?.HasTag(RefuelableTag) != true && HomeScope.Origin(i, quiet: true) == HomePlace.Station).ToList();
             var parts = new List<string>();
             foreach (var (label, matches) in kinds)
             {
                 var found = own.Where(matches).ToList();
                 if (found.Count == 0) { continue; }
-                int keep = stationMachines.Any(m => m.Oxygen && found.Any(i => Fits(m, i.Prefab))) ? HomeScope.Settings.ReserveOxygen
-                    : stationMachines.Any(m => !m.Oxygen && found.Any(i => Fits(m, i.Prefab))) ? HomeScope.Settings.ReserveFuel : 0;
+                int keep = stationMachines.Any(m => found.Any(i => Fits(m, i.Prefab))) ? DockGate.FloorOf(found[0], HomePlace.Station) : 0;
                 if (found.Count > keep) { parts.Add($"{label} {found.Count} 個{(keep > 0 ? $"（留 {keep}）" : "")}"); }
             }
             return string.Join("、", parts.Take(5));

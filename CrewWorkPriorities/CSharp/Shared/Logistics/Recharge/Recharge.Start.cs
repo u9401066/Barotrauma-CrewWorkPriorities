@@ -193,7 +193,7 @@ namespace CrewWorkPriorities
             root = null;
             spent = null;
             battery = false;
-            if (gear.Removed || gear.OwnInventory == null || gear.Container == null || gear.Illegitimate) { return false; }
+            if (gear.Removed || gear.OwnInventory == null || gear.Container == null || HomeScope.NotOurs(gear)) { return false; }
             root = gear.RootContainer;
             if (root == null || !Storage.IsStorage(root) || Skipped(gear, now)) { return false; }
             spent = SpentIn(gear, out battery);

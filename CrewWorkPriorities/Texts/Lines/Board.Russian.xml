@@ -15,7 +15,7 @@
   <cwpline.board.kind.standby>готовность</cwpline.board.kind.standby>
   <cwpline.board.kind.suitup>надевание скафандра</cwpline.board.kind.suitup>
   <cwpline.board.kind.stowsuit>возврат скафандра на место</cwpline.board.kind.stowsuit>
-  <cwpline.board.kind.fuel>присмотр за топливом реактора</cwpline.board.kind.fuel>
+  <cwpline.board.kind.fuel>реактор</cwpline.board.kind.fuel>
   <cwpline.board.kind.help>доставка средств спасения</cwpline.board.kind.help>
   <cwpline.board.kind.cover>прикрытие</cwpline.board.kind.cover>
   <cwpline.board.kind.fireteam>пожарная команда</cwpline.board.kind.fireteam>

@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 var root = item.RootContainer ?? item;
-                if (!HomeScope.IsHome(root.Submarine) || root.CurrentHull == null || !HomeScope.MayWear(item, character)) { continue; }
+                if (HomeScope.NotOurs(item) || !HomeScope.IsHome(root.Submarine) || root.CurrentHull == null || !HomeScope.MayWear(item, character)) { continue; }
                 if (Outfit.IsReserved(item, character) || Armory.IsLocked(item, character) || Precious.IsPrecious(item)) { continue; }
                 if (ai != null && ai.UnreachableHulls.Contains(root.CurrentHull)) { continue; }
                 float score = SuitChoice.Cost(character, item);

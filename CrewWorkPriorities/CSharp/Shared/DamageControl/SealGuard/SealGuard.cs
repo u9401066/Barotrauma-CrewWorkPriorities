@@ -55,7 +55,6 @@ namespace CrewWorkPriorities
         /// <summary>A welder not on the leaks for this long gives its room to someone else, and ranks last for it for a while.</summary>
         private const double StaleSeconds = 12.0, RefuseSeconds = 30.0;
         private static readonly Identifier FixLeaksId = "fixleaks".ToIdentifier();
-        private static readonly Identifier WeldingTag = "weldingequipment".ToIdentifier();
 
         private static Dictionary<Hull, Room> rooms => Mine.rooms;
         private static Dictionary<Gap, Room> byGap => Mine.byGap;
@@ -108,7 +107,7 @@ namespace CrewWorkPriorities
                 return;
             }
             FindHostiles(now);
-            bool toolsAboard = Item.ItemList.Any(i => !i.Removed && i.Condition > 0f && i.HasTag(WeldingTag) && WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine));
+            bool toolsAboard = Item.ItemList.Any(Dispatch.WorkingWelder);
             var welders = Character.CharacterList.Where(c => Welder(c, toolsAboard, ashore: false)).ToList();
             if (welders.Count == 0 && toolsAboard) { welders = Character.CharacterList.Where(c => Welder(c, toolsAboard, ashore: true)).ToList(); }
             var armed = welders.Where(RescueFight.Armed).ToHashSet();

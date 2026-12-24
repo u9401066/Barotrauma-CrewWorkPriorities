@@ -23,6 +23,7 @@
   `Harbor.FloorOf` for what a side keeps, `Harbor.StationWant` for what the station uses up (`HomeNeeds.UsesAlone` reads a world step's use from the
   content), `TakeGate.MarkOf` for a player's marks, `Storage.MayOffer` for what may be offered to a carrier. First stay at the station: does
   `[CWP 哨站] 兩邊平衡` send no gun, suit, tool or steel over; are the generators still running after a trip; is `自檢：…沒有說法` absent.
+  A new taker or counter asks `HomeScope.NotOurs`; what a thing is put into, `HomeScope.MayStore` (it knows the kept cabinets since the second reading).
 - **2.26.2, merged** (2026-12-24, `int-2.26.2`, G70). Next: start it once in the test copy at the own station and look for the manager's name on the docking
   line with what is short, `[CWP 哨站] 兩邊平衡`, a full crate going to the deconstructor and back, a bot staying as a player dressed it for two minutes.
   For the owner: a gift is changed two minutes after he gave it, not at once, because his hold on a bot's gear comes first; whether a mark "a player put it here" from
@@ -72,8 +73,6 @@
 - [ ] Repaired on the 2.27.0 branch, never seen in play: foam grenades at a cluster (lost since 2.22.8), the outside weld in calm (since 2.22.9).
 - [ ] Guesses of the final review that only play can judge: nobody into a ballast tank with a creature 25 s from the hull, out at 12 s; good rounds
   brought below half a load; the board's self-check at 1 and 4 ms; no medicine for the stock while anybody has the fabricator open.
-- [ ] For 2.27.0: at an outpost of our own team weapons, extinguishers, tanks and the floor sweep may still take the mission's cargo
-  (they ask `Illegitimate`, not `HomeScope.NotOurs`).
 - [ ] Three values kept over a round "for now" (`rounds.txt`: `smokeQuietUntil`, `gatherCursor`, `devicesSaid`).
 - [ ] Never played: a downed player carried to a bed, the help for a player at a gun or a patient, an enemy submarine's fire, several players at once,
   single player, a dedicated server, a recall at an

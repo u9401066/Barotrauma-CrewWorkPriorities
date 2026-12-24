@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         /// <summary><see cref="IsLoose(Item)"/>; with <paramref name="laidDown"/> also one a player laid down lately (for a bot with nothing, and the enemy inside).</summary>
         private static bool IsLoose(Item item, bool laidDown)
         {
-            if (item.Removed || item.Condition <= 0f || item.Illegitimate || !Weapons.IsWeapon(item)) { return false; }
+            if (item.Removed || item.Condition <= 0f || HomeScope.Foreign(item) || !Weapons.IsWeapon(item)) { return false; }
             var root = item.GetRootInventoryOwner();
             if (root is Character) { return false; }
             if (!WorldState.IsCrewSub(item.Submarine ?? root?.Submarine)) { return false; }

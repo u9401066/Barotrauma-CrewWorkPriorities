@@ -313,7 +313,7 @@ namespace CrewWorkPriorities
             float bestDistance = float.MaxValue;
             foreach (var item in Item.ContainerItems)
             {
-                if (item == null || item.Removed || item == suit || item.Submarine != character.Submarine || item.GetRootInventoryOwner() is Character) { continue; }
+                if (item == null || item.Removed || item == suit || item.Submarine != character.Submarine || item.GetRootInventoryOwner() is Character || TakeGate.Keeps(item)) { continue; }
                 if (Takes(item, suit, character) <= 0f) { continue; }
                 float d = Vector2.DistanceSquared(item.WorldPosition, character.WorldPosition);
                 if (d >= bestDistance) { continue; }

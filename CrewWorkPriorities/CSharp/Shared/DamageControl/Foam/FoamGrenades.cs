@@ -60,7 +60,7 @@ namespace CrewWorkPriorities
         private static int cacheVersion = -1;
         private static ref double nextTry => ref Mine.nextTry;
         private static ref int failures => ref Mine.failures;
-        public static readonly Func<Item, bool> FreshGrenade = item => IsGrenade(item) && IsFresh(item);
+        public static readonly Func<Item, bool> FreshGrenade = item => IsGrenade(item) && IsFresh(item) && !HomeScope.NotOurs(item);
 
         /// <summary>Just above closing doors and the bot's first task, below rescuing the downed, suiting up and orders.</summary>
         public static float Priority => Math.Min(Config.TopPriority + 0.3f, AIObjectiveManager.LowestOrderPriority - 0.2f);
@@ -144,7 +144,7 @@ namespace CrewWorkPriorities
             stored.Clear();
             foreach (var item in Item.ItemList)
             {
-                if (!FreshGrenade(item) || HomeScope.NotOurs(item) || !WorldState.IsCrewSub(item.Submarine) || item.GetRootInventoryOwner() is Character) { continue; }
+                if (!FreshGrenade(item) || !WorldState.IsCrewSub(item.Submarine) || item.GetRootInventoryOwner() is Character) { continue; }
                 stored.Add(item);
             }
         }

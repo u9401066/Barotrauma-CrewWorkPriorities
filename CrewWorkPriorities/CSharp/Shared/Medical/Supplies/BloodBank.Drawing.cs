@@ -302,7 +302,7 @@ namespace CrewWorkPriorities
             float priority = EmergencyPriority;
             held = null;
             if (BloodTypes.TestRunning || (untestable.TryGetValue(target, out double until) && now < until)) { return false; }
-            if (!Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == BloodTypes.Analyser && i.Condition >= BloodTypes.AnalyserCharge &&
+            if (!Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == BloodTypes.Analyser && i.Condition >= BloodTypes.AnalyserCharge && !HomeScope.NotOurs(i) &&
                 WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine))) { return false; }
             // Nobody to test them (the only medic is the one to test): go on without, O- only.
             if (PickDrawer(target, priority, out _, emergency: true, pack: false) is not Character medic || medic.AIController is not HumanAIController) { return false; }

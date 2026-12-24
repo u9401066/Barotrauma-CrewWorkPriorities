@@ -256,12 +256,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Ours aboard: on our subs (a body lying there too), or carried by one of us alive anywhere; not stolen goods,
-        /// nor what a crewman who died off the sub still carries (the port checklist never counted those either).
+        /// Ours aboard: on our subs (a body lying there too), or carried by one of us alive anywhere; not stolen goods, nothing in a
+        /// cabinet the players keep (2.27.0: nobody may take it, so it is no stock and more is made or bought), nor what a crewman who died off the sub still carries (the port checklist never counted those either).
         /// </summary>
         internal static bool Ours(Item i) => i.GetRootInventoryOwner() is Character c
-            ? Ours(i.Illegitimate, WorldState.IsCrewSub(i.Submarine) || WorldState.IsCrewSub(c.Submarine), Patients.IsCrew(c) && !c.IsDead)
-            : Ours(i.Illegitimate, WorldState.IsCrewSub(i.Submarine), false);
+            ? Ours(HomeScope.NotOurs(i), WorldState.IsCrewSub(i.Submarine) || WorldState.IsCrewSub(c.Submarine), Patients.IsCrew(c) && !c.IsDead)
+            : Ours(HomeScope.NotOurs(i), WorldState.IsCrewSub(i.Submarine), false);
 
         /// <summary>The rule of <see cref="Ours(Item)"/> (pure, self-tested).</summary>
         internal static bool Ours(bool illegitimate, bool onCrewSub, bool carriedByLivingCrew) => !illegitimate && (onCrewSub || carriedByLivingCrew);
@@ -278,7 +278,7 @@ namespace CrewWorkPriorities
             int n = 0;
             foreach (var i in MedStock.Of(id))
             {
-                if (i.Prefab.Identifier != id || i.Removed || i.Illegitimate || i.GetRootInventoryOwner() is Character) { continue; }
+                if (i.Prefab.Identifier != id || i.Removed || HomeScope.NotOurs(i) || i.GetRootInventoryOwner() is Character) { continue; }
                 if (HomeScope.PlaceOf(i.Submarine) == HomePlace.Station && HomeScope.Origin(i, quiet: true) == HomePlace.Station) { n++; }
             }
             return n;

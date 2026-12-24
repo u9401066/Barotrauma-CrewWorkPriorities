@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         /// turret ammunition (its own shelves and keeper, AmmoStock), the instruments kept by an operating table (TablePrep).
         /// </summary>
         private static bool Stays(Item item) =>
-            item.Illegitimate || Precious.HasHome(item) || Armory.IsIssued(item) || Hazards.CarriesSource(item) || Hazards.CarriesSource(item.Container) ||
+            HomeScope.Foreign(item) || Precious.HasHome(item) || Armory.IsIssued(item) || Hazards.CarriesSource(item) || Hazards.CarriesSource(item.Container) ||
             ItemCatalog.Of(item)?.TurretAmmo == true || TablePrep.Staged(item);
 
         /// <summary>What lies in a cabinet the players set for other things and is left there, by name; "" when none.</summary>

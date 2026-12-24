@@ -15,7 +15,7 @@
   <cwpline.board.kind.standby>standby</cwpline.board.kind.standby>
   <cwpline.board.kind.suitup>suiting up</cwpline.board.kind.suitup>
   <cwpline.board.kind.stowsuit>stowing the suit</cwpline.board.kind.stowsuit>
-  <cwpline.board.kind.fuel>the reactor fuel watch</cwpline.board.kind.fuel>
+  <cwpline.board.kind.fuel>the reactor</cwpline.board.kind.fuel>
   <cwpline.board.kind.help>fetching the life-saver</cwpline.board.kind.help>
   <cwpline.board.kind.cover>cover</cwpline.board.kind.cover>
   <cwpline.board.kind.fireteam>the fire team</cwpline.board.kind.fireteam>

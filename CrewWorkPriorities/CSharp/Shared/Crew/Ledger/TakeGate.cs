@@ -63,6 +63,9 @@ namespace CrewWorkPriorities
             return false;
         }
 
+        /// <summary>The cabinet is one nobody touches (itself, or the one it stands in): nothing is put into it either (<see cref="HomeScope.MayStore(HomePlace, Item)"/>).</summary>
+        public static bool Keeps(Item cabinet) => cabinet != null && (cabinet.HasTag(KeepTag) || IsKept(cabinet));
+
         /// <summary>What a player said about the thing.</summary>
         public static PlayerMark MarkOf(Item item) =>
             IsKept(item) ? PlayerMark.Kept : PlayerMovedWithin(item, GameClock.Now - StaySince()) ? PlayerMark.JustPut : PlayerMark.None;

@@ -162,7 +162,8 @@ namespace CrewWorkPriorities
             if (MedicalKnowledge.NoUse(item, a.Identifier, rescuer, patient)) { return (Miss.Disabled, MedicalKnowledge.Unbacked(item, a.Identifier) ?? "這一局學到沒效"); }
             if (EffectScan.Unproven(item, a.Prefab, rescuer, patient)) { return (Miss.NotLowering, "效果不降這個病症"); }
             if (ItemBans.Banned(item)) { return (Miss.Banned, "禁用"); }
-            if (MedicalKnowledge.CountAboard(item) + MedicalKnowledge.StationStock(item) <= 0) { return (Miss.NoneAboard, "船上沒有"); }
+            // No stock, but it may lie in a cabinet the players keep: then that is the reason.
+            if (MedicalKnowledge.CountAboard(item) + MedicalKnowledge.StationStock(item) <= 0 && SupplySource.Explain(item, GateAsk(rescuer, patient), explained) == 0) { return (Miss.NoneAboard, "船上沒有"); }
             var limb = patient.CharacterHealth.GetAfflictionLimb(a);
             if (Watch.Keeps(patient, rescuer, limb, item)) { return (Miss.Rationed, "留給危急的人"); }
             if (rescuer.Inventory?.FindItem(i => i.Prefab.Identifier == item && i.Condition > 0f, recursive: true) != null) { return (Miss.NotNow, NotNowWords(item, f, patient)); }
@@ -199,6 +200,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string Words(SupplyMiss why, Item copy, Identifier id, Character patient) => why switch
         {
+            SupplyMiss.Locked when TakeGate.IsKept(copy) => PlayerFirstRule.Words(PlayerFirstVerdict.Kept),
             SupplyMiss.InHands => $"在 {(copy?.GetRootInventoryOwner() as Character)?.Name ?? "別人"} 身上",
             SupplyMiss.OtherSide => Resuscitation.AcrossAsked(patient, id) ? "在碼頭另一側，正在送過來" : "在碼頭另一側",
             SupplyMiss.NotOurs => OwnerOf(copy) == HomePlace.Station ? "是站方的" : "是船上的，不給站方",

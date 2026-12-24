@@ -253,7 +253,7 @@ reason. The perf targets T1-T9 are reported against the 12-18 baseline in the CH
 - **A reactor incident kind (D-8.37, second half):** the reactor has no incident machine; decide first whether it is one.
 - **`MindContext.StateScale` and `Pending.Neutral`:** dead after the legacy round went; removing them touches the minds'
   tests of record.
-- **`<ReactorFuel warden="false">` or the fuel kind off still runs `<ReactorFuel>`'s own early swap:** decide whether that
+- **The board's fuel kind off still runs `<ReactorFuel>`'s own early swap:** decide whether that
   becomes vanilla.
 - **The 53 kept restore switches** (`Fixes.KeptRestore`: jobswave2, fireboard, doorboard, reactorowner, weldboard,
   helpboard, dockhulls, outsideretry, the 2.22.6.1 and 2.22.7 switches, the rest of 2.22.8's): each is retired when an

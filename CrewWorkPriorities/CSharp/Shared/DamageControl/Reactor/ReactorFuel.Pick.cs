@@ -158,7 +158,9 @@ namespace CrewWorkPriorities
             considered?.AddRange(own);
             plan.Leftovers = own.Count(i => i.ConditionPercentage < Settings.Fresh);
             plan.News = own.Count - plan.Leftovers;
-            plan.Choice = Best(watch, plan, own, bot);
+            // What a player just put down, made or has open only when nothing else keeps the load (2.27.0).
+            plan.Choice = Best(watch, plan, own.Where(LeftToUs).ToList(), bot);
+            if (!plan.Covers) { plan.Choice = Best(watch, plan, own, bot); }
             plan.FromStation = false;
             int there = station.Count;
             if (plan.Choice == null && there > 0) { station.RemoveAll(i => !DockGate.May(i, HomePlace.Sub, DrawNeed.Critical, out _, there, own.Count > 0)); }
@@ -170,6 +172,9 @@ namespace CrewWorkPriorities
             }
             return plan.Choice;
         }
+
+        /// <summary>The players' things aside: nobody put this rod down a moment ago, made it, or has its cabinet open.</summary>
+        private static bool LeftToUs(Item rod) => TakeGate.Judge(rod) == PlayerFirstVerdict.Free;
 
         /// <summary>
         /// The best of <paramref name="list"/>: of those that keep the load for the lead time with the rest, the ones worth

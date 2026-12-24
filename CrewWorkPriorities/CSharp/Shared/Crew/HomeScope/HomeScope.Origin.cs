@@ -294,19 +294,19 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Something of <paramref name="origin"/> may go into <paramref name="container"/>: not one of Home &amp; Harbor's machines
-        /// nor in a pen, and not the other home place's (<see cref="MayStore(HomePlace, HomePlace)"/>). Without an own
-        /// station every container is allowed, as before.
+        /// nor in a pen, not the other home place's (<see cref="MayStore(HomePlace, HomePlace)"/>), and (2.27.0) never a cabinet the
+        /// players keep to themselves. Without an own station every other container is allowed, as before.
         /// </summary>
         internal static bool MayStore(HomePlace origin, Item container)
         {
-            if (container == null) { return false; }
+            if (container == null || TakeGate.Keeps(container)) { return false; }
             if (Station == null) { return true; }
             if (IsHarborMachine(container) || IsPen((container.RootContainer ?? container).CurrentHull)) { return false; }
             return MayStore(origin, PlaceOf(container.Submarine));
         }
 
         /// <summary><see cref="MayStore(HomePlace, Item)"/> for this item, by its <see cref="Origin"/>.</summary>
-        internal static bool MayStore(Item item, Item container) => Station == null || MayStore(Origin(item), container);
+        internal static bool MayStore(Item item, Item container) => MayStore(Station == null ? HomePlace.Away : Origin(item), container);
 
         /// <summary>
         /// A loose item may be tidied away where it lies (vanilla cleanup, the floor sweep): not food in a pen, and not

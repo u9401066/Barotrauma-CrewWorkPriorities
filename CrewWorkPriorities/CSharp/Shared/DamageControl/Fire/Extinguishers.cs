@@ -76,7 +76,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Every extinguisher of ours aboard, in a bracket, a cabinet, on the floor or on a crewmate.</summary>
         internal static IEnumerable<Item> Aboard() =>
-            Item.ItemList.Where(i => !i.Removed && i.HasTag(Tags.FireExtinguisher) && !i.Illegitimate &&
+            Item.ItemList.Where(i => !i.Removed && i.HasTag(Tags.FireExtinguisher) && !HomeScope.NotOurs(i) &&
                 WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine));
 
         /// <summary>Extinguishers with something in them: no point in sending more hands to a fire.</summary>
@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
         /// shortage report stay the sub's (<see cref="Aboard"/>: what sails).
         /// </summary>
         internal static IEnumerable<Item> AtHome() =>
-            Item.ItemList.Where(i => !i.Removed && i.HasTag(Tags.FireExtinguisher) && !i.Illegitimate &&
+            Item.ItemList.Where(i => !i.Removed && i.HasTag(Tags.FireExtinguisher) && !HomeScope.NotOurs(i) &&
                 HomeScope.IsHome(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine));
 
         /// <summary><see cref="Working"/> at home: how many hands a fire at home can use.</summary>

@@ -15,7 +15,7 @@
   <cwpline.board.kind.standby>待機</cwpline.board.kind.standby>
   <cwpline.board.kind.suitup>潜水服の着用</cwpline.board.kind.suitup>
   <cwpline.board.kind.stowsuit>潜水服の片付け</cwpline.board.kind.stowsuit>
-  <cwpline.board.kind.fuel>原子炉の燃料番</cwpline.board.kind.fuel>
+  <cwpline.board.kind.fuel>原子炉</cwpline.board.kind.fuel>
   <cwpline.board.kind.help>救命用品の運搬</cwpline.board.kind.help>
   <cwpline.board.kind.cover>援護</cwpline.board.kind.cover>
   <cwpline.board.kind.fireteam>消火班</cwpline.board.kind.fireteam>

@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
             ItemScan.CandidatesNow(Antibiotics, stockScratch);
             foreach (var item in stockScratch)
             {
-                if (!IsAntibiotic(item) || item.Illegitimate) { continue; }
+                if (!IsAntibiotic(item) || HomeScope.NotOurs(item)) { continue; }
                 var root = item.GetRootInventoryOwner();
                 if (root is Character holder) { if (holder.IsBot && holder.OnOurTeam() && !holder.IsDead) { count++; } continue; }
                 if (WorldState.IsCrewSub(item.Submarine ?? root?.Submarine)) { count++; }

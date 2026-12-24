@@ -565,7 +565,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Home linger>` | Value | 10 | 0–600 | now / 立即 | Outpost linger (s) | 哨站維生再算幾秒 | linger：最後一個船員離開哨站後，哨站的維生再算幾秒。 |
 | `<Home recalldwell>` | Value | 8 | 1–120 | now / 立即 | Recall after helm (s) | 坐駕駛台幾秒召回 | recalldwell：停靠時玩家坐在駕駛台幾秒，就叫大家回船準備開船。 |
 | `<Home reserveoxygen>` | Value | 3 | 0–50 | now / 立即 | Outpost oxygen reserve | 哨站留的氧氣瓶 |  |
-| `<Home reservefuel>` | Value | 2 | 0–50 | now / 立即 | Outpost fuel reserve | 哨站留的燃料 | reservefuel：哨站自己留的氧氣瓶和燃料，船上只有維生時才向哨站借，而且不借到低於這個數 |
+| `<Home reservefuel>` | Value | 2 | 0–50 | now / 立即 | Outpost fuel reserve | 哨站留的燃料 | reservefuel：哨站自己留的氧氣瓶和燃料，船上只有維生時才向哨站借，而且不借到低於這個數（2.27.0：平常補庫存時哨站留得更少，就照那個數） |
 | `<Lights enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 燈具：陪同的人帶手電筒 |
 | `<Lights holddark>` | Feature | true |  | now / 立即 | Hold fire in the dark | 暗處不亂開火 | holddark 沒照到、比 sight 公尺遠、也沒攻擊我們的先不開火 |
 | `<Lights sight>` | Value | 5 | 1–30 | now / 立即 | Sight without light (m) | 沒光也看得到的距離（公尺） |  |

@@ -233,7 +233,7 @@ namespace CrewWorkPriorities
         {
             var hands = new List<Hand>();
             var reactors = ShipFacts.Reactors.Select(r => r.Item).ToList();
-            bool weldersAboard = Item.ItemList.Any(i => !i.Removed && i.Condition > 0f && i.HasTag(WeldingTag) && WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine));
+            bool weldersAboard = Item.ItemList.Any(WorkingWelder);
             var known = DamageControl.KnownBreaches;
             urgentAt = double.NegativeInfinity;
             urgentPatient = UrgentPatient();

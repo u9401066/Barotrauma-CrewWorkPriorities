@@ -272,6 +272,10 @@ shipped; the owner tests in play.
     The real rules run offline over a save and 400,000 random tables; built on both sides and with the harness. **Not run in the game.**
     Reviewed the same day: emptied tanks may cross back to be filled, a full sub at home sells again instead of waiting for a carry that is gone,
     a stock job handed over goes on, "to be bought" only for what the crew doesn't make itself.
+    Read again with the other packages, taker by taker: what lies in a kept cabinet was still counted as medicine, cure, blood, extinguisher, welder or
+    suit aboard, so nobody made or bought another; the escort put on a suit out of one, gear in one got its cell changed, shelves of rounds and tanks were
+    filled; a dark reactor was refused the station's last two rods without a word. The mission's cargo is left alone by weapons, extinguishers, tanks
+    and the floor sweep at our own outpost too. Repaired, built, not run.
   - [x] **The ship's watch** (2026-12-24, merged, G72): one hand keeps the boat, docked and at sea, in place of the reactor warden, the dock watch and
     the gun watch's own roster; changing a rod is ordinary exclusive work. Built on both sides and with the harness. **Not run in the game.**
     Read once more together with the holes and the supply packages: in calm a leak only the watch could weld waited beside him while he sat (his own

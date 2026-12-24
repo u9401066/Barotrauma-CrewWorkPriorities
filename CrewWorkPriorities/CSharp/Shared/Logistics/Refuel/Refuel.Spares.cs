@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
             foreach (var item in Item.ItemList)
             {
                 if (item.Removed || !FitsSome(item.Prefab)) { continue; }
-                if (item.Illegitimate || item.GetRootInventoryOwner() is Character || !HomeScope.IsLifeHome(item.Submarine)) { continue; }
+                if (HomeScope.NotOurs(item) || item.GetRootInventoryOwner() is Character || !HomeScope.IsLifeHome(item.Submarine)) { continue; }
                 if (!Storage.MayTakeFrom(item.Container)) { continue; }
                 var origin = HomeScope.Origin(item, quiet: true);
                 spares.Add(new Spare { Item = item, Place = origin == HomePlace.Away ? HomeScope.PlaceOf(item.Submarine) : origin });
@@ -75,7 +75,8 @@ namespace CrewWorkPriorities
         private static Item PickSpare(Machine machine, Character bot, float level, DrawNeed need, double now, bool topUp = false)
         {
             RefreshSpares(now);
-            var own = Best(machine, bot, level, now, s => s.Place == machine.Place, topUp, need != DrawNeed.Normal);
+            // An empty machine people live by takes what there is; any other leaves what a player just put down, made or has open (2.27.0).
+            var own = Best(machine, bot, level, now, s => s.Place == machine.Place && (need != DrawNeed.Normal || TakeGate.Judge(s.Item) == PlayerFirstVerdict.Free), topUp, need != DrawNeed.Normal);
             if (own != null) { return own; }
             if (need == DrawNeed.Normal)
             {

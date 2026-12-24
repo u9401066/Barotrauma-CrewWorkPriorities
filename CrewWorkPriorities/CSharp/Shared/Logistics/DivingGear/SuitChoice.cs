@@ -179,7 +179,7 @@ namespace CrewWorkPriorities
             if (Armory.IsLocked(item, bot)) { return "櫃子打不開"; }
             if (Precious.IsPrecious(item)) { return "珍貴裝備，留給指定的人"; }
             if (bot.IsItemTakenBySomeoneElse(item) || Outfit.IsReserved(item, bot)) { return "別人要拿"; }
-            if (item.Illegitimate) { return "不是我們的"; }
+            if (HomeScope.NotOurs(item)) { return "不是我們的，或在說好不動的櫃子裡"; }
             float air = Air(item);
             if (air < 50f && Air(chosen) > air) { return air < 10f ? "沒有氧氣" : $"氧氣只剩 {air:0}%"; }
             if ((item.RootContainer ?? item).CurrentHull is Hull hull && hull.WaterPercentage > 20f) { return "那裡淹水"; }

@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
         private static readonly Identifier KeepAddedTag = "cwpkeepadded".ToIdentifier();
 
         /// <summary>2.27.0: nobody of the crew takes from this cabinet or puts into it (itself, or the one it stands in).</summary>
-        private static bool Kept(Item cabinet) => cabinet.HasTag(TakeGate.KeepTag) || TakeGate.IsKept(cabinet);
+        private static bool Kept(Item cabinet) => TakeGate.Keeps(cabinet);
 
         /// <summary>What a cabinet is to a kind, by the players' choices (with the switch off: none was made).</summary>
         private static Assigned AssignedFor(Box box, StoreKind kind)

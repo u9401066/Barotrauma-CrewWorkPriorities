@@ -108,7 +108,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Spent(StockTarget t, Item item)
         {
-            if (item == null || item.Removed || item.Illegitimate || t.Variant.Length > 0 || t.Side != HomeSide.Sub || !PrefabMay(t, item.Prefab)) { return false; }
+            if (item == null || item.Removed || HomeScope.NotOurs(item) || t.Variant.Length > 0 || t.Side != HomeSide.Sub || !PrefabMay(t, item.Prefab)) { return false; }
             float percent = item.ConditionPercentage;
             bool battery = false;
             bool spent = t.Kind switch
@@ -195,7 +195,7 @@ namespace CrewWorkPriorities
             float fuel = 0f;
             foreach (var item in candidates)
             {
-                if (item == null || item.Removed || item.Illegitimate || !PrefabMay(t, item.Prefab)) { continue; }
+                if (item == null || item.Removed || HomeScope.NotOurs(item) || !PrefabMay(t, item.Prefab)) { continue; }
                 float percent = item.ConditionPercentage;
                 if (percent >= 50f || percent <= Empties.RecycleLine * 100f) { continue; }
                 if (SpotOf(t, item, anyCondition: true) is Spot.SubStocked or Spot.SubLoose) { fuel += percent; }

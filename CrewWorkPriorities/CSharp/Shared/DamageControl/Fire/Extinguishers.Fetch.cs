@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
         private static bool Fetchable(Item item)
         {
             if (item == null || item.Removed || item.Condition <= 0f || !item.HasTag(Tags.FireExtinguisher)) { return false; }
-            if (item.GetRootInventoryOwner() is Character) { return false; }
+            if (item.GetRootInventoryOwner() is Character || HomeScope.NotOurs(item)) { return false; }
             if (item.Container != null && item.Container.HasTag(Tags.DontTakeItems)) { return false; }
             return HomeScope.IsHome(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine);
         }

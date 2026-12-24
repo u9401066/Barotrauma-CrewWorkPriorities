@@ -182,7 +182,7 @@ namespace CrewWorkPriorities
         /// <summary>Lying loose on our floor and something a bot can carry off (vanilla's own cleanup rules, minus "has a preferred container").</summary>
         private static bool Candidate(Item item, bool inBag)
         {
-            if (item.Removed || item.NonInteractable || item.HiddenInGame || item.Illegitimate || item.DontCleanUp) { return false; }
+            if (item.Removed || item.NonInteractable || item.HiddenInGame || HomeScope.Foreign(item) || item.DontCleanUp) { return false; }
             if (Item.DeconstructItems.Contains(item)) { return false; }
             if (!item.GetComponents<Pickable>().Any(c => c is not Door && c.CanBePicked)) { return false; }
             if (item.GetComponent<Holdable>() is Holdable holdable && holdable.Attached) { return false; }

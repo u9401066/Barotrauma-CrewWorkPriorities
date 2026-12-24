@@ -9,7 +9,7 @@ namespace CrewWorkPriorities
     /// 過橋 (2.27.0): whether a thing may go to the other side of the dock for a need, and why not. In this order: the players-first gate
     /// (<see cref="TakeGate"/>), what never crosses, then, but for a thing on its way back to its own side and a tank lent to the
     /// other's shelf, what crossed already this stay and how many its side keeps: a rescue takes the last one, an empty machine
-    /// people live by leaves the reserve (&lt;Home reserveoxygen reservefuel&gt;), stock leaves <see cref="FloorOf"/>, the one table
+    /// people live by leaves the reserve (&lt;Home reserveoxygen reservefuel&gt;), but never more than stock would, stock leaves <see cref="FloorOf"/>, the one table
     /// of what a side keeps. Within one side nobody asks here.
     /// </summary>
     internal static class DockGate
@@ -44,7 +44,9 @@ namespace CrewWorkPriorities
             var from = to == HomePlace.Station ? HomePlace.Sub : HomePlace.Station;
             int floor = need == DrawNeed.Rescue || left == int.MaxValue ? 0
                 : need != DrawNeed.Critical ? FloorOf(item, from)
-                : item.HasTag(Tags.OxygenSource) ? HomeScope.Settings.ReserveOxygen : HomeScope.Settings.ReserveFuel;
+                // Never more than the balance would leave: a dark reactor was refused the station's last two rods, which nothing there burns,
+                // while the chore that would have brought them waited for the crisis to end.
+                : Math.Min(FloorOf(item, from), item.HasTag(Tags.OxygenSource) ? HomeScope.Settings.ReserveOxygen : HomeScope.Settings.ReserveFuel);
             return HomeScope.MayDraw(from, to, need, left, floor, has) ? null : has ? "那邊自己有能用的" : from == HomePlace.Sub ? $"船上要留 {floor} 個" : $"哨站要留 {floor} 個";
         }
     }

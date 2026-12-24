@@ -220,7 +220,7 @@ P2 0、執行器退回 0；2.22.7 和 2.22.8 的條目說「沒玩過」是錯�
   遇到自由文字原因時仍看到 `care.why.busy`。
 - **反應爐的事故種類（D-8.37 後半）**：反應爐沒有事故機器，要先決定它算不算事故。
 - **`MindContext.StateScale` 和 `Pending.Neutral`**：legacy 回合拿掉後已經沒用；刪掉會動到心智的紀錄測試。
-- **`<ReactorFuel warden="false">` 或燃料種類關著時，`<ReactorFuel>` 自己仍會提早換燃料**：要決定這是否改成原版。
+- **工作板的燃料種類關著時，`<ReactorFuel>` 自己仍會提早換燃料**：要決定這是否改成原版。
 - **53 個暫留的還原開關**（`Fixes.KeptRestore`：jobswave2、fireboard、doorboard、reactorowner、weldboard、helpboard、dockhulls、
   outsideretry、2.22.6.1 和 2.22.7 的開關、2.22.8 其餘的）：在含有它的版本上，作者的一局裡開著、沒有退回或失敗行（A-9.5）就退役，
   否則附原因保留。

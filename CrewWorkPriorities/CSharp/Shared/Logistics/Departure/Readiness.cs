@@ -362,10 +362,10 @@ namespace CrewWorkPriorities
         /// <summary>Items looked at per step of the stepped stock list.</summary>
         private const int StockSlice = 2000;
 
-        /// <summary>Ours aboard: on our subs or carried by the crew there, not mission cargo or outpost goods.</summary>
+        /// <summary>Ours aboard: on our subs or carried by the crew there, not mission cargo or outpost goods, nor what lies in a cabinet the players keep.</summary>
         private static bool Countable(Item item)
         {
-            if (item.Removed || item.Illegitimate || item.Condition <= 0f) { return false; }
+            if (item.Removed || item.Condition <= 0f || HomeScope.NotOurs(item)) { return false; }
             var owner = item.GetRootInventoryOwner();
             if (owner is Character c) { return c.OnOurTeam() && !c.IsDead && WorldState.IsCrewSub(c.Submarine); }
             return WorldState.IsCrewSub(item.Submarine);

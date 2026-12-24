@@ -38,12 +38,12 @@ namespace CrewWorkPriorities
             countScratch.Clear();
         }
 
-        /// <summary>Not illegitimate, and with one of our living crew (<paramref name="holder"/>) or on a crew sub.</summary>
+        /// <summary>Ours to use (no stolen goods, nothing in a cabinet the players keep: a cure nobody may take is none), and with one of our living crew (<paramref name="holder"/>) or on a crew sub.</summary>
         private static bool OnOurSide(Item item, out Character holder)
         {
             var root = item.GetRootInventoryOwner();
             holder = root as Character;
-            return !item.Illegitimate && (holder != null ? !holder.IsDead && holder.OnOurTeam() : WorldState.IsCrewSub(item.Submarine ?? root?.Submarine));
+            return !HomeScope.NotOurs(item) && (holder != null ? !holder.IsDead && holder.OnOurTeam() : WorldState.IsCrewSub(item.Submarine ?? root?.Submarine));
         }
 
         private static string PlanText(Plan plan)

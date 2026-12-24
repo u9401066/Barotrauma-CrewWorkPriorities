@@ -283,7 +283,7 @@ namespace CrewWorkPriorities
         private static bool ScrapCrate(Submarine mainSub, double now)
         {
             var crate = Item.ItemList.FirstOrDefault(i =>
-                !i.Removed && !i.Illegitimate && i.HasTag(CrateTag) && i.HasTag(Tags.AllowCleanup) && i.ParentInventory == null &&
+                !i.Removed && !HomeScope.Foreign(i) && i.HasTag(CrateTag) && i.HasTag(Tags.AllowCleanup) && i.ParentInventory == null &&
                 i.OwnInventory != null && i.OwnInventory.IsEmpty() && WorldState.IsCrewSub(i.Submarine) && Free(i) &&
                 i.GetComponent<Holdable>() is Holdable h && !h.IsAttached && Settled(i, now) &&
                 !BulkHaul.KeepsCrate(i)); // 2.23.0 K4: the crate of a haul, or the last empty one at home
