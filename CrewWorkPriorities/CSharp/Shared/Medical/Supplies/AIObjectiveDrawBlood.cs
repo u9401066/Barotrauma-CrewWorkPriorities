@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
         /// any other reason (where they are, the type), which only goes into the log.
         /// </summary>
         public string Unfit { get; private set; }
-        /// <summary>Failed because vanilla's go-to gave up on the way to the donor (an unsafe room): retried soon, with another donor.</summary>
+        /// <summary>Failed because vanilla's go-to gave up on the way to the donor (an unsafe room), or the donor took a post in a fight: retried soon, with another donor.</summary>
         public bool Unreachable { get; private set; }
         /// <summary>When the pack went on the donor (below 0: not yet).</summary>
         public double DrawnAt { get; private set; } = -1.0;
@@ -67,6 +67,13 @@ namespace CrewWorkPriorities
 
         public override void Act(float deltaTime)
         {
+            // Called to a gun or a breach meanwhile (a fight): another donor in 10 s, not after the 90 s between two draws.
+            if (BloodBank.AtPost(Donor))
+            {
+                Unreachable = true;
+                Fail("戰鬥中，在崗位上或在救人");
+                return;
+            }
             var pack = character.Inventory?.FindItem(i => i.Prefab.Identifier == BloodBank.EmptyPack && i.Condition > 0f, recursive: true);
             if (pack == null)
             {

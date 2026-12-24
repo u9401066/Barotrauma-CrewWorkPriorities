@@ -116,7 +116,7 @@ namespace CrewWorkPriorities
                 if (!worker.IsBot || !Config.IsManagedBot(worker) || !WorldState.IsAvailable(worker) || !HomeScope.IsAtHome(worker)) { continue; }
                 if (worker.AIController is not HumanAIController ai || worker.Inventory == null || IsHelper(worker)) { continue; }
                 var current = ai.ObjectiveManager.CurrentObjective;
-                if (current is AIObjectiveFixLeaks && WeldingFuelLow(worker, out float fuel))
+                if (SealGuard.Sealing(worker) && WeldingFuelLow(worker, out float fuel))
                 {
                     if (TrySupply(worker, $"supply:fuel:{worker.ID}", i => ItemCatalog.Of(i)?.WeldingFuel == true && i.ConditionPercentage >= 50f,
                         $"焊槍燃料（剩 {fuel:0}%）", "焊槍快沒燃料了", now, need: DrawNeed.Critical, reserve: HomeScope.Settings.ReserveFuel)) { return; }

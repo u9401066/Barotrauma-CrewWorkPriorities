@@ -9,7 +9,8 @@ namespace CrewWorkPriorities
     /// 停靠整修 (the overhaul, 2.20.7). Vanilla repairs a device only below its repair threshold (80 % for most) and only
     /// once someone reported it; docked where nothing wears out that left junction boxes, pumps and the reactor at 80-88 %
     /// for two hours, and they came up as repairs within minutes of leaving. Docked and quiet (<see cref="DockedSafe"/>,
-    /// <see cref="Busy"/>), a device of home below &lt;Upkeep overhaul&gt; in a room the crew has been in this stay is given
+    /// <see cref="Busy"/>), a device of home below &lt;Upkeep overhaul&gt; in a room the crew has been in this stay, or named worn
+    /// by the departure's checklist, is given
     /// to one idle skilled bot (the sub's first, the station's through its gate). 2.22.2 (K4, SPEC M5): through vanilla's own
     /// single repair, run by the actuator (<see cref="Actuator.Run"/>: <c>new AIObjectiveRepairItem(bot, item, mgr, 1,
     /// isPriority: true)</c>, ds 89132, which has no "nearly full" gate and repairs to full, 89246), labelled repairsystems,
@@ -81,7 +82,7 @@ namespace CrewWorkPriorities
             // 2.22.1: a station dweller on its way to repair it (or at it) has it too (SPEC §8.2: their repairs are not contested).
             bool taken = overhauls.Values.Any(j => j.Item == item) || item.Repairables.Any(r => r.CurrentFixer != null) || HomeScope.ResidentRepairs(item);
             return OverhaulWhyNot(Settings.Enabled ? Settings.Overhaul : 0f, DockedSafe, Busy(), item.ConditionPercentage, item.Condition <= 0f,
-                !OnlyOverhaul(item), Seen(item.CurrentHull), taken, skipped);
+                !OnlyOverhaul(item), Seen(item.CurrentHull) || Readiness.Named(item), taken, skipped);
         }
 
         /// <summary>Why this bot doesn't take this overhaul (null: it may); <paramref name="skill"/>: vanilla's average success on it.</summary>
@@ -168,18 +169,13 @@ namespace CrewWorkPriorities
         /// Some managed bot could take this overhaul once free: a repair job in its profile that covers it, vanilla's success
         /// at <see cref="SkilledEnough"/> or better, and for a station device not tethered aboard (the sub watch, the warden).
         /// </summary>
-        private static bool AnyoneCapable(Item item)
-        {
-            bool inStation = item.Submarine == HomeScope.Station;
-            foreach (var c in Character.CharacterList)
-            {
-                if (!c.IsBot || c.IsDead || c.Removed || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
-                if (inStation && HomeScope.Tethered(c) != null) { continue; }
-                if (!RepairJobs(ai.ObjectiveManager, item).Any()) { continue; }
-                if (item.Repairables.Average(r => r.DegreeOfSuccess(c)) >= SkilledEnough) { return true; }
-            }
-            return false;
-        }
+        private static bool AnyoneCapable(Item item) => Character.CharacterList.Any(c => Capable(c, item));
+
+        /// <summary>This bot could take the overhaul once free (<see cref="AnyoneCapable"/>).</summary>
+        private static bool Capable(Character c, Item item) =>
+            c.IsBot && !c.IsDead && !c.Removed && Config.IsManagedBot(c) && c.AIController is HumanAIController ai &&
+            (item.Submarine != HomeScope.Station || HomeScope.Tethered(c) == null) &&
+            RepairJobs(ai.ObjectiveManager, item).Any() && item.Repairables.Average(r => r.DegreeOfSuccess(c)) >= SkilledEnough;
 
         /// <summary>The best idle skilled bot for this device: the station gate passed, the most skilled and nearest, a caregiver last.</summary>
         private static Character PickOverhauler(Item item)

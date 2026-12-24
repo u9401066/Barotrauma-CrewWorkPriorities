@@ -171,8 +171,7 @@ namespace CrewWorkPriorities
             // Someone the crew knows to be hurt (not one down alone where nobody saw) needs blood now and nothing aboard fits them.
             var patient = crew.Where(c => HomeScope.IsAtHome(c) && !Triage.Held(c) && !Exempt(c) && MedicalKnowledge.NeedsBlood(c) &&
                 Awareness.Known(Awareness.Kind.Patient, c) && stock.For(BloodTypes.Known(c)) == 0).OrderBy(Triage.Rank).FirstOrDefault();
-            if (WorldState.Boarded) { Wait(patient != null ? $"{patient.Name} 需要輸血，但正被登艦" : null); return; }
-            if (patient != null && HardMode()) { Wait($"{patient.Name} 需要輸血，但船在{HardWords()}（捐血的人會變成第二個傷患）"); return; }
+            if (patient != null && Barred(patient) is string bar) { Wait($"{patient.Name} 需要輸血，但{bar}"); return; }
             // R20 hold: the gap after a draw started (nextStart, set by the draw)
             if (now < nextStart) { return; }
             if (draws.Count(t => now - t < Window) >= MaxPerWindow) { Wait($"10 分鐘內已經抽了 {MaxPerWindow} 袋"); return; }

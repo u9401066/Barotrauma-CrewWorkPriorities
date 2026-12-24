@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
         {
 
             var mainSub = MainSub;
-            Docked = mainSub != null && mainSub.DockedTo.Any();
+            Docked = AtDock(mainSub);
             if (Docked) { undockedSince = double.PositiveInfinity; }
             else if (double.IsNaN(undockedSince) || double.IsPositiveInfinity(undockedSince)) { undockedSince = GameClock.Now; }
             AtOutpost = Level.IsLoadedFriendlyOutpost;
