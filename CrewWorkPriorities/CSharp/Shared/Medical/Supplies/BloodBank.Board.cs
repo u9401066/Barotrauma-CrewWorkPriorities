@@ -4,9 +4,9 @@
 // ErrandSource.BloodBank 4, Target the donor): the stock's draw a Rest job of Weights.BloodDrawPoints (20), only in the ship
 // mode's Calm; a patient's draw or test a Life-class job with the crisis craft's stake (CareStakes.Craft: the blood is half of
 // saving the life, APPROX A47) when the patient's plan gives a clock, else Rest points of a life. D-6.12 ("never in a
-// crisis") is kept for the donor's sake as: no draw at all in a hard ship mode (Combat, Flooding, Abandon), while an enemy
-// vessel is open (2.22.6 review rescue-7: ShipMode.Crisis's other part) or while boarded; the patient's own dead letter (the
-// third part of ShipMode.Crisis) does not stop the draw that would end it. The appraisal
+// crisis") is kept for the donor's sake as: no draw while boarded, flooding or abandoning; in a fight or while an enemy vessel is
+// open (2.22.6 review rescue-7: ShipMode.Crisis's other part) only for a patient with a clock, from somebody without a post (2.26.2;
+// before, none at all); the patient's own dead letter (the third part) does not stop the draw that would end it. The appraisal
 // is WhyNotDrawer, an empty pack within reach (a draw), the donor approachable, the walk; the grant starts the old objective.
 // 2.22.9 (D1): the old pick's RosterSweep.Claim is deleted with <CareFixes rescueboard>; with the board's jobs off the bank
 // decides nothing (vanilla).
@@ -47,8 +47,22 @@ namespace CrewWorkPriorities
         private static ref Wanted want => ref Mine.want;
 
         /// <summary>
+        /// Why no blood is drawn for this patient now (null: nothing against it): boarded, flooding or abandoning; in a fight or by
+        /// an enemy vessel only for one with a clock (2.26.2: it was for nobody, so who bled out in a long fight got no blood though a
+        /// donor stood by; 2.18.0 promised it). Whoever holds a post or saves a life then doesn't give (<see cref="AtPost"/>).
+        /// </summary>
+        private static string Barred(Character patient) =>
+            WorldState.Boarded ? "正被登艦"
+            : HardMode() && (ShipMode.Mode is ShipModeState.Flooding or ShipModeState.Abandon || float.IsInfinity(CarePlan.ClockOf(patient)))
+                ? $"船在{HardWords()}（捐血的人會變成第二個傷患）" : null;
+
+        /// <summary>In a hard mode: at a gun, the helm, a breach, a fire, a boarder or somebody's life (waiting for damage is no post).</summary>
+        private static bool AtPost(Character d) =>
+            HardMode() && Leases.Of(d) is BoardLease held && held.Class <= WorkClass.Station && held.Kind != WorkKind.Standby;
+
+        /// <summary>
         /// ShipMode.Crisis without the dead letters (a hard mode, Combat, Flooding, Abandon, or an enemy vessel open) while the
-        /// ship mode is live: no draw, the donor would be a second casualty (D-6.12).
+        /// ship mode is live: the donor may become a second casualty (D-6.12).
         /// </summary>
         private static bool HardMode() => OnBoard && ShipMode.Live && (ShipMode.Mode is ShipModeState.Combat or ShipModeState.Flooding or ShipModeState.Abandon || ShipMode.EnemyOpen);
 
@@ -76,7 +90,7 @@ namespace CrewWorkPriorities
             if (!OnBoard || w == null || job != null || !Active) { return; }
             bool emergency = w.Patient != null;
             if (now - w.At > WantFor || w.Donor.Removed || w.Donor.IsDead || (emergency && (w.Patient.Removed || w.Patient.IsDead)) ||
-                (emergency ? HardMode() : ShipMode.Live && !ShipMode.Calm))
+                (emergency ? Barred(w.Patient) != null : ShipMode.Live && !ShipMode.Calm))
             {
                 want = null;
                 return;
