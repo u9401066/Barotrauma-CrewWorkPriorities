@@ -563,7 +563,7 @@ OldClass -> NewClass
 ### 執行步驟
 
 1. 用 `.\install-to-game.ps1 -DevTest` 安裝模組和測試通道。如果不想更動已安裝的版本，可以把 repo 的 `CrewWorkPriorities` 資料夾複製到
-   例如 `LocalMods/CWPTest`，把 `tools/devtest` 的檔案複製到它的 `CSharp/Shared/Dev`，再把 `config_player.xml` 裡的 `LocalMods/CrewWorkPriorities/filelist.xml` 改成新資料夾的路徑。
+   例如 `LocalMods/CWPTest`，把 `tools/devtest` 的檔案複製到它的 `CSharp/Shared/Dev`，用 `python tools/texts.py pack <那個資料夾>` 把文字檔合併成和安裝時一樣，再把 `config_player.xml` 裡的 `LocalMods/CrewWorkPriorities/filelist.xml` 改成新資料夾的路徑。
    旗標檔和指令檔仍要放在 `LocalMods/CrewWorkPriorities`。
 2. 建立空白檔案 `devtest.flag`。
 3. 用隨機密碼和其他連接埠啟動伺服器，並把輸出寫到檔案。目前的測試都在 Git Bash 裡執行，輸出會原樣存下，

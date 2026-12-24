@@ -231,6 +231,8 @@ namespace CrewWorkPriorities
                     var tag = ("entityname." + id.Value).ToIdentifier();
                     foreach (var pack in packs)
                     {
+                        // The game unloads them when its language changes in play; Texts of an unloaded one prints a line each.
+                        pack.VerifyLoaded();
                         if (pack.Texts.TryGetValue(tag, out var texts) && texts.Length > 0 && !string.IsNullOrEmpty(texts[0].String)) { found = texts[0].String; }
                     }
                 }

@@ -44,7 +44,7 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
    - Change notes: paste `workshop/changenote.txt`
 4. After the first upload, the game writes the workshop id (`steamworkshopid`) into its copy of `filelist.xml`. Copy that
    attribute into the repository's `filelist.xml` and commit it, so later updates go to the same item.
-   (`tools/sync-from-game.ps1` also works if the repository has no newer changes.)
+   (By hand: `tools/sync-from-game.ps1` leaves `filelist.xml` alone since 2.27.0, the installed one names the packed texts.)
 5. Test the upload: on a save without the local copy (or rename `LocalMods/CrewWorkPriorities` temporarily), subscribe,
    enable LuaCs + the workshop copy, look first in the main menu at Settings > Mod Settings > Crew Work Priorities: the rows must have names, not keys (keys mean the
    package got another name than the texts expect). Then start a round and look for `[CWP] 已載入設定：…` and `[CWP 相容]`.

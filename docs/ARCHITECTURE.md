@@ -317,6 +317,8 @@ server learns each client's game language from vanilla and its choice from the m
 
 `tools/inspect/Texts.cs` finds the literals by following every spoken or logged text back to its source,
 [`tools/texts.py`](../tools/README.md#the-lines-written-as-literals-2231-2240) keeps the files, the hook's SAID says what is missing.
+An installed mod has one text file per language (2.27.0, `texts.py pack` at the install): CWP's files are known by their package, never by
+their path, and `PhraseTexts` keeps only the tags `cwpline.`, `cwptext.` and `cwplog.` of them.
 
 **Settings.** Each feature's `Settings.Load(SectionReader)` reads its own element. Missing values use defaults, numbers
 stay within their limits, and any attribute nobody reads is reported as a typo. Elements registered by no feature are

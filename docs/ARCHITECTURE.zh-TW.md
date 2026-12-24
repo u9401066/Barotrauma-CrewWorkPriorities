@@ -277,6 +277,8 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 
 `tools/inspect/Texts.cs` 從每一句說出口或寫進紀錄的話往回追，找出原始碼裡的句型；
 [`tools/texts.py`](../tools/README.md#the-lines-written-as-literals-2231-2240) 維護這些檔案，提交檢查 SAID 會說缺什麼。
+安裝好的模組每種語言只有一個文字檔（2.27.0，安裝時由 `texts.py pack` 合併）：CWP 的檔案靠所屬的內容包辨認，不看路徑；`PhraseTexts` 只留
+`cwpline.`、`cwptext.`、`cwplog.` 開頭的標籤。
 
 **設定**：每個功能的 `Settings.Load(SectionReader)` 讀取自己的元素。沒寫的用預設值，數字會限制在範圍內，
 沒人讀取的屬性會當成打錯字回報；沒有任何功能登錄的元素也一樣。存檔後幾秒內會自動重新載入，並透過 `Config.Loaded`

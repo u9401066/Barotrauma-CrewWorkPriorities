@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A text of CWP's settings files (Texts/Settings: cwpmenu.*, cwp.setting.*, cwp.section.*, cwp.tab.*, cwp.choice.*) in
+        /// A text of the settings window (Texts/Settings: cwpmenu.*, cwp.setting.*, cwp.section.*, cwp.tab.*, cwp.choice.*) in
         /// the player's language (Languages.Here), else its fallback, else English, else <paramref name="fallback"/>. Each
         /// (key, value) replaces "[key]".
         /// </summary>
@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The text of a tag in a language from CWP's own settings files only, cached; null when they don't have it. In the
+        /// The text of a tag in a language from CWP's own text files only, cached; null when they don't have it. In the
         /// game's language through TextManager (another mod may override it).
         /// </summary>
         internal static string Lookup(string tag, string language)
@@ -107,17 +107,11 @@ namespace CrewWorkPriorities
             text = null;
             try
             {
-                var lang = new LanguageIdentifier(language.ToIdentifier());
                 var id = tag.ToIdentifier();
-                if (TextManager.TextPacks.TryGetValue(lang, out var packs))
+                foreach (var pack in PhraseTexts.Packs(language))
                 {
-                    foreach (var pack in packs)
-                    {
-                        string path = pack?.ContentFile?.Path?.Value;
-                        if (path == null || path.Replace('\\', '/').IndexOf("/Texts/Settings/", StringComparison.OrdinalIgnoreCase) < 0) { continue; }
-                        pack.VerifyLoaded();
-                        if (pack.Texts.TryGetValue(id, out var found) && found.Length > 0) { text = found[0].String; break; }
-                    }
+                    pack.VerifyLoaded();
+                    if (pack.Texts.TryGetValue(id, out var found) && found.Length > 0) { text = found[0].String; break; }
                 }
                 if (text != null && string.Equals(language, Languages.Game, StringComparison.OrdinalIgnoreCase))
                 {

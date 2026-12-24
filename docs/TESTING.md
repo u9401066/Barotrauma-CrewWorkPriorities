@@ -633,7 +633,7 @@ nobody needs is deleted, not ported.
 
 1. Install the mod with the harness: `.\install-to-game.ps1 -DevTest`. To leave your installed copy untouched, copy the
    repository's `CrewWorkPriorities` folder to, for example, `LocalMods/CWPTest`, and the files of `tools/devtest` into its
-   `CSharp/Shared/Dev`, and change the path in `config_player.xml` from
+   `CSharp/Shared/Dev`, pack its texts as an install does (`python tools/texts.py pack <that folder>`), and change the path in `config_player.xml` from
    `LocalMods/CrewWorkPriorities/filelist.xml` to that folder. The flag and command files still go in
    `LocalMods/CrewWorkPriorities`.
 2. Create an empty `devtest.flag`.
