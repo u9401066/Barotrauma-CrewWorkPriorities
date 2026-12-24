@@ -31,7 +31,7 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
    into the game folder) and commit it. Then run `tools/install-to-game.ps1`: `LocalMods/CrewWorkPriorities` must be the
    version to publish (`filelist.xml` `modversion`), with `PreviewImage.png` and `ModConfig.xml` (since 2.25.2 LuaCs runs only what that
    file names), and without `devtest.flag`,
-   `devtest_cmd.txt`, `catalog.txt` (the install leaves those out).
+   `devtest_cmd.txt`, `catalog.txt` (the install leaves those out) and the test harness (install without `-DevTest`).
 3. In the game: **Mods → Publish** (工作坊 → 發布), pick *Crew Work Priorities*.
    - Title: exactly `Crew Work Priorities`. The game makes the title the package's name, and LuaCs looks up the main menu's
      texts and saves its settings by that name. The longer title (`Crew Work Priorities — coordinated AI crew｜會分工的 AI 船員`)

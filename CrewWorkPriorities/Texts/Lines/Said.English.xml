@@ -96,8 +96,6 @@
   <!-- Board/Journal/Journal.cs -->
   <cwptext.220f71df>fuel</cwptext.220f71df>
   <cwptext.2af2f917>hand over</cwptext.2af2f917>
-  <!-- Board/Leases/Leases.Detour.cs -->
-  <cwptext.861c87d4>test: a lease that fails</cwptext.861c87d4>
   <!-- Board/Leases/Leases.Grant.cs -->
   <cwptext.5a6a2b3c>hurt</cwptext.5a6a2b3c>
   <cwptext.8048a7f6>at [0]</cwptext.8048a7f6>
@@ -1086,7 +1084,6 @@
   <cwptext.a5b0c88f>an unknown radiation source</cwptext.a5b0c88f>
   <cwptext.b13509ad> in [1], [0]</cwptext.b13509ad>
   <cwptext.b8e67664>Careful! [1] in [0] keeps giving off radiation (reaches [2] m, even through a cabinet). We're staying away, please scrap it or throw it overboard!</cwptext.b8e67664>
-  <cwptext.c568cbb9>radiation sickness</cwptext.c568cbb9>
   <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
   <cwptext.7580b023>[0], my suit won't take it any deeper ([1] m at most), I'll wait for you here.</cwptext.7580b023>
   <cwptext.81f1ca25>[0], there's [2] in [1], I can't get past. I'll wait for you here!</cwptext.81f1ca25>
@@ -2498,6 +2495,7 @@
   <cwptext.90e9b42e>ventricular fibrillation</cwptext.90e9b42e>
   <cwptext.95cc535d> times</cwptext.95cc535d>
   <cwptext.b8cd27f6>brain damage</cwptext.b8cd27f6>
+  <cwptext.c568cbb9>radiation sickness</cwptext.c568cbb9>
   <cwptext.d4a6fd32>stroke</cwptext.d4a6fd32>
   <cwptext.d7ddedec>internal bleeding</cwptext.d7ddedec>
   <cwptext.dc98015e>aortic rupture</cwptext.dc98015e>

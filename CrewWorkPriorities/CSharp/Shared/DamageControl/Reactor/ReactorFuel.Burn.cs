@@ -79,9 +79,6 @@ namespace CrewWorkPriorities
         private static bool CouldBurnUp(Watch watch) =>
             Settings.BurnUp && Settings.Balance && watch.Reactor.AutoTemp && watch.Container.Capacity >= 2;
 
-        /// <summary>For the smoke check: this watched reactor could burn up any leftover (<see cref="CouldBurnUp"/>).</summary>
-        internal static bool BurnsUpIn(Item reactorItem) => reactorItem != null && watches.TryGetValue(reactorItem, out var watch) && CouldBurnUp(watch);
-
         /// <summary>
         /// A rod with <paramref name="percent"/> left keeps burning at least &lt;ReactorFuel lead&gt; seconds at
         /// <paramref name="rate"/> (% a second); with no burn known, while it is above &lt;ReactorFuel low&gt;.

@@ -1,16 +1,19 @@
-﻿param([string]$Target = "DedicatedServer", [string]$RefSet = "luacs", [string]$Source = "", [switch]$ShowWarnings)
+﻿param([string]$Target = "DedicatedServer", [string]$RefSet = "luacs", [string]$Source = "", [switch]$ShowWarnings, [switch]$DevTest)
 # Compiles CrewWorkPriorities offline the way LuaCs does in the game: every .cs under CSharp/Shared (recursively), LuaCs's
 # injected global usings and its source rewrite GameMain.LuaCs -> LuaCsSetup.Instance.
 #   -Target DedicatedServer | Barotrauma (server / client build)
 #   -RefSet luacs (default): against the publicized game LuaCs ships (what the game really compiles against; it can be an
 #           older build than the installed one); game: against tools\work\pub (run publicize.ps1 first).
 #   -Source another CSharp\Shared folder (default: the repo's; tools\work\pub must exist either way for the other dlls).
+#   -DevTest with the test harness (tools\devtest, 2.27.0), copied in beside the self-check as install-to-game.ps1 -DevTest does.
+#           Files of its own (work\cwp_<refs>_devtest_<target>.dll): what the mod's own build made stays for the checks that read it.
 . "$PSScriptRoot\env.ps1"
 if (-not $Source) { $Source = Join-Path $ModSource 'CSharp\Shared' }
 $pub = Join-Path $Work 'pub'
 $side = if ($Target -eq 'DedicatedServer') { 'Server' } else { 'Client' }
 $luacs = Join-Path $LuaCsWorkshop "Windows\$side"
-$srcDir = Join-Path $Work "src_$Target"
+$name = "$(if ($DevTest) { 'devtest_' })$Target"
+$srcDir = Join-Path $Work "src_$name"
 Remove-Item -Recurse -Force $srcDir -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $srcDir | Out-Null
 $root = (Resolve-Path $Source).Path.TrimEnd('\')
@@ -21,6 +24,15 @@ foreach ($f in $found) {
     New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
     $text = [IO.File]::ReadAllText($f.FullName).Replace('GameMain.LuaCs', 'LuaCsSetup.Instance')
     [IO.File]::WriteAllText($to, $text)
+}
+if ($DevTest) {
+    # Nothing is replaced: a file of the harness that is in the mod too is a mistake (sync-from-game.ps1 from a game with the harness in it).
+    foreach ($f in $HarnessFiles) {
+        $to = Join-Path $srcDir "Dev\$($f.Name)"
+        if (Test-Path -LiteralPath $to) { "BUILD Dev\$($f.Name) is in the mod and in tools\devtest: errors=1"; exit 1 }
+        [IO.File]::WriteAllText($to, [IO.File]::ReadAllText($f.FullName).Replace('GameMain.LuaCs', 'LuaCsSetup.Instance'))
+    }
+    $found += $HarnessFiles
 }
 Set-Content "$srcDir\_luacs_globalusings.cs" @"
 global using LuaCsHook = Barotrauma.LuaCs.Compatibility.ILuaCsHook;
@@ -42,13 +54,13 @@ $refs = $refs | Where-Object { Test-Path $_ }
 $define = if ($Target -eq 'DedicatedServer') { 'SERVER' } else { 'CLIENT' }
 $src = @(Get-ChildItem $srcDir -Recurse -Filter *.cs | Sort-Object FullName | ForEach-Object FullName)
 if ($src.Count -ne $found.Count + 1) { "BUILD copied $($src.Count - 1) of $($found.Count) files: errors=1"; exit 1 }
-$dll = Join-Path $Work "cwp_${RefSet}_$Target.dll"
+$dll = Join-Path $Work "cwp_${RefSet}_$name.dll"
 $cscArgs = @('-noconfig', '-nostdlib', '-target:library', '-nullable:disable', '-langversion:preview', "-define:$define",
     "-out:$dll", '-nowarn:CS1701,CS1702,CS1705') + ($refs | ForEach-Object { "-r:$_" }) + $src
 # Arguments in a file: with a few hundred sources they are too long for a command line. And never an old dll: the
 # compiler not even starting used to count as "errors=0", and whatever was built before was checked instead.
 if (Test-Path -LiteralPath $dll) { Remove-Item -LiteralPath $dll -Force }
-$response = Join-Path $Work "csc_${RefSet}_$Target.rsp"
+$response = Join-Path $Work "csc_${RefSet}_$name.rsp"
 [IO.File]::WriteAllLines($response, [string[]]($cscArgs | Where-Object { $_ -ne '-noconfig' } | ForEach-Object { if ($_ -match '\s') { if ($_ -match '^(-(?:r|out):)(.*)$') { "$($Matches[1])`"$($Matches[2])`"" } else { "`"$_`"" } } else { $_ } }))
 $lines = @(& dotnet $Csc -noconfig "@$response" 2>&1 | ForEach-Object { "$_" })
 $exit = $LASTEXITCODE
@@ -102,4 +114,4 @@ if (@($errors).Count -eq 0 -and $RefSet -eq 'luacs') {
     else { $errors = @("LuaCs's compiler could not be used (looked in $roslyn)") }
     $errors | Select-Object -First 40
 }
-"BUILD $Target refs=$RefSet files=$($src.Count - 1) errors=$(@($errors).Count) warnings=$(@($warnings).Count) -> $dll"
+"BUILD $Target$(if ($DevTest) { ' with tools\devtest' }) refs=$RefSet files=$($src.Count - 1) errors=$(@($errors).Count) warnings=$(@($warnings).Count) -> $dll"

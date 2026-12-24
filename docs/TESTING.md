@@ -129,7 +129,7 @@ also ran about 60 s in, all in one frame, which stopped the game for 0.26 to 1.6
 time in the frames' headroom; the dearest part still takes about 60 ms in one frame), `start` (as 2.25.2). `spread` is for
 evenings in which a failure should still be looked at while the round runs.
 
-Under the dev harness, `cwp:selftest` runs the same checks plus the parts that change the round (a real order, a mode round trip off and on, a fault injected into a lease, a temporary flag on a turret);
+With the [test harness](#live-tests) copied in, `cwp:selftest` runs the same checks plus the parts that change the round (a real order, a mode round trip off and on, a fault injected into a lease, a temporary flag on a turret);
 those never run in `cwp_board check`.
 
 | Part | What is checked (each can fail) |
@@ -605,8 +605,16 @@ output before and after to see whether anything moved.
 
 ## Live tests
 
-The test harness is in `CrewWorkPriorities/CSharp/Shared/Dev`. It's inactive unless
-`LocalMods/CrewWorkPriorities/devtest.flag` exists. **Delete that file before playing.**
+The test harness (scenarios, commands, `cwp:selftest`) is in `tools/devtest` and not part of the mod (2.27.0): what players
+get has only the self-check (`CSharp/Shared/Dev`). `build.ps1 -DevTest` and `install-to-game.ps1 -DevTest` copy the harness in
+beside it, as more parts of the same class. It's inactive unless `LocalMods/CrewWorkPriorities/devtest.flag` exists.
+**Delete that file and install again without `-DevTest` before playing.**
+
+The mod calls the harness only through `partial` methods without a body (`CrewWorkPrioritiesPlugin.StartHarness`, and
+`BoardInvasive`, `MindsInvasive`, `SettingsInvasive` for the parts of the self-check that change the round); without the harness
+the compiler drops those calls. What the harness reads or sets inside a feature is in its `Features.<Area>.cs`. A change to a feature can break it
+unseen: the hook builds with it when a file of `tools/devtest` is staged, and at the release. A scenario that breaks and that
+nobody needs is deleted, not ported.
 
 ### Before you start
 
@@ -622,8 +630,9 @@ The test harness is in `CrewWorkPriorities/CSharp/Shared/Dev`. It's inactive unl
 
 ### Running a test
 
-1. Install the mod: `.\install-to-game.ps1`. To leave your installed copy untouched, copy the repository's
-   `CrewWorkPriorities` folder to, for example, `LocalMods/CWPTest`, and change the path in `config_player.xml` from
+1. Install the mod with the harness: `.\install-to-game.ps1 -DevTest`. To leave your installed copy untouched, copy the
+   repository's `CrewWorkPriorities` folder to, for example, `LocalMods/CWPTest`, and the files of `tools/devtest` into its
+   `CSharp/Shared/Dev`, and change the path in `config_player.xml` from
    `LocalMods/CrewWorkPriorities/filelist.xml` to that folder. The flag and command files still go in
    `LocalMods/CrewWorkPriorities`.
 2. Create an empty `devtest.flag`.
@@ -637,7 +646,7 @@ The test harness is in `CrewWorkPriorities/CSharp/Shared/Dev`. It's inactive unl
 
 4. Wait for `[CWP 測試] 開發測試通道已啟用`. The next line should be
    `[CWP] 已載入設定 … 84/85 段模組設定、0 個警告` (2.21.3; the one missing is the retired `<HomePort>`).
-   If neither appears, the mod didn't load: look for `Compilation failed`.
+   If neither appears, the mod didn't load: look for `Compilation failed`. Only the second: the harness wasn't copied in.
 5. Send commands by writing `devtest_cmd.txt`, one per line. Write to a temporary file and then rename it, so the server
    never reads a half-written file. It's read once a second, then deleted. Lines starting with `cwp:` are for the
    harness, the rest are server console commands. For example:

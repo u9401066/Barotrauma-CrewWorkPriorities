@@ -63,9 +63,6 @@ namespace CrewWorkPriorities
         /// <summary>A caregiver with a health scanner was near them in the last 10 minutes and could see them.</summary>
         internal static bool Examined(Character p) => p != null && examined.TryGetValue(p, out double at) && GameClock.Now - at < ExaminedFor;
 
-        /// <summary>The test harness: count them as examined now.</summary>
-        internal static void SetExamined(Character p) { if (p != null) { examined[p] = GameClock.Now; } }
-
         /// <summary>Close enough to this caregiver and in its sight: what a scanner on it would be shown of them.</summary>
         private static bool InExamReach(Character medic, Character p) =>
             p != medic && !p.IsDead && p.IsHuman && Vector2.Distance(p.WorldPosition, medic.WorldPosition) <= ExamineRange && medic.CanSeeTarget(p);
@@ -386,9 +383,6 @@ namespace CrewWorkPriorities
                 return false;
             }
         }
-
-        /// <summary>The test harness: whether this rescue counts as first aid's (the hooks that steer it apply).</summary>
-        internal static bool Steers(AIObjectiveRescue rescue) => Ours(rescue);
 
         /// <summary>Patients whose rescue was kept alive once already (said once until their job ends).</summary>
         private static HashSet<Character> heldSaid => Mine.heldSaid;

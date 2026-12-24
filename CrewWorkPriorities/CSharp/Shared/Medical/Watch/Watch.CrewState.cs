@@ -24,7 +24,6 @@ namespace CrewWorkPriorities
             public readonly HashSet<Character> wasWatching = new HashSet<Character>();
             public readonly Dictionary<Character, double> begunSaid = new Dictionary<Character, double>();
             public readonly Dictionary<Character, (float Sum, double At)> told = new Dictionary<Character, (float, double)>();
-            public bool TestOff;
             public readonly Dictionary<Affliction, Track> tracks = new Dictionary<Affliction, Track>();
             public readonly Dictionary<Character, int> watching = new Dictionary<Character, int>();
             public readonly Dictionary<Character, double> ended = new Dictionary<Character, double>();

@@ -67,22 +67,6 @@ namespace CrewWorkPriorities
             return value;
         }
 
-        /// <summary>medical.xml's &lt;Treat reusable&gt; for this item, or null when it says nothing (the XML decides).</summary>
-        internal static bool? ReusableOverride(Identifier item)
-        {
-            Build();
-            return reusableRows.TryGetValue(item, out bool row) ? row : null;
-        }
-
-        /// <summary>Where <see cref="IsReusable"/> comes from, for the smoke check and cwp_medical: "medical.xml", "自己回滿", "用電池" or null (used up).</summary>
-        internal static string ReusableWhy(Identifier item)
-        {
-            Build();
-            if (reusableRows.TryGetValue(item, out bool row)) { return row ? "medical.xml" : null; }
-            if (IsDevice(item)) { return "自己回滿"; }
-            return IsReusable(item) ? "用電池" : null;
-        }
-
         /// <summary>
         /// The item's XML runs on a battery or holds its own power (an ItemContainer or a Contained requirement that takes a
         /// battery, or a PowerContainer component) and nothing of it is used up: no status effect removes it, none takes

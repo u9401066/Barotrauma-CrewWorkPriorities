@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
     /// Starts everything: the features and their order are in <see cref="ModuleList"/>, the calls from lower to upper
     /// layers in <see cref="Wiring"/>, what items are good for comes from <see cref="ItemCatalog"/>.
     /// </summary>
-    public class CrewWorkPrioritiesPlugin : IAssemblyPlugin
+    public partial class CrewWorkPrioritiesPlugin : IAssemblyPlugin
     {
         /// <summary>2.26.0 (H3): the compiling ahead of the round, from its start to its end or the unload (null: not started).</summary>
         private WarmUp warmUp;
@@ -51,8 +51,7 @@ namespace CrewWorkPriorities
             // 2.22.0: the Lua sentinel's question at round start (crewworkpriorities.lua): any answer means the C# part is
             // loaded; nil (no such hook) means it failed to compile. The cheapest answer there is, and it changes nothing.
             LuaCsSetup.Instance.Hook.Add("cwp.alive", "cwp.alive", (object[] args) => Bindings.Line());
-            // Development harness: inert unless devtest.flag exists in the mod folder.
-            DevTest.Init();
+            StartHarness();
             LuaCsSetup.Instance.Hook.Add("roundStart", "cwp.roundStart", (object[] args) =>
             {
                 // 2.22.3 C0 (§3.5): the settings sync's receives, again every round (idempotent; Compat.Settings, K2).
@@ -82,6 +81,9 @@ namespace CrewWorkPriorities
             });
             AddThink();
         }
+
+        /// <summary>The test harness's start (2.27.0: in tools/devtest, not in the mod; without it the compiler drops the call).</summary>
+        static partial void StartHarness();
 
         /// <summary>The player whose cwp_ command this is (the Lua bridge passes him second); null: typed where CWP runs.</summary>
         private static Barotrauma.Networking.Client Sender(object[] args) => args != null && args.Length > 1 ? args[1] as Barotrauma.Networking.Client : null;

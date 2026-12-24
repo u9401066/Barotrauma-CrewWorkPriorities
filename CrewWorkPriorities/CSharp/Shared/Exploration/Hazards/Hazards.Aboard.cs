@@ -47,15 +47,6 @@ namespace CrewWorkPriorities
         /// <summary>Dev harness: one item taken for a source (the harness gives the radiation itself), and whether the crew knows it.</summary>
         private static Dictionary<Item, SourceKind> testSources => Mine.testSources;
 
-        internal static void TestSource(Item item, float radius, float perSecond)
-        {
-            if (radius <= 0f) { testSources.Remove(item); knownSources.Remove(item); }
-            else { testSources[item] = new SourceKind { Radius = radius, PerSecond = perSecond, Affliction = Radiation, What = AfflictionPrefab.Prefabs.TryGet(Radiation, out var p) ? p.Name.Value : "輻射病" }; }
-            nextSourceList = 0.0;
-        }
-
-        internal static bool TestKnown(Item item) => knownSources.Contains(item);
-
         /// <summary>
         /// The sources aboard are read again (2.21.3 review fix 2): <c>cwp_board legacy</c> (or a settings reload) switched
         /// <see cref="Settings.Emitters"/> mid-round, and each prefab's kind was cached by the old value (a latex canister

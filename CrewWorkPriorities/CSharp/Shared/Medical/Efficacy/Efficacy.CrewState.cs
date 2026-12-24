@@ -18,7 +18,6 @@ namespace CrewWorkPriorities
             public const int Slot = 52;
             public readonly List<Applied> applied = new List<Applied>();
             public bool announced;
-            public bool TestOff;
             public readonly List<Dose> doses = new List<Dose>();
             public readonly Dictionary<(Identifier Item, Identifier Affliction), Pair> pairs = new Dictionary<(Identifier, Identifier), Pair>();
             public readonly HashSet<(Identifier Item, Identifier Affliction)> useless = new HashSet<(Identifier, Identifier)>();

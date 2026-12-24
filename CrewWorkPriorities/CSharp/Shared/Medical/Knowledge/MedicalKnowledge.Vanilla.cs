@@ -327,14 +327,6 @@ namespace CrewWorkPriorities
             return value;
         }
 
-        /// <summary>Ask again next time (the test harness changes afflictions, skills and items within the second).</summary>
-        internal static void Forget(Character c)
-        {
-            if (c == null) { return; }
-            cared.Remove(c);
-            ForgetSteps(c);
-        }
-
         /// <summary>
         /// Worth treating: 10 or more (and at least its treatment threshold), not a symptom, and something known treats it.
         /// One kept from vanilla bots (threshold above its maximum: a bandage, a tourniquet or a cast that is on) only counts

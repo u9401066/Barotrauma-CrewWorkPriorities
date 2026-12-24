@@ -73,10 +73,6 @@ namespace CrewWorkPriorities
             return rate > minRise ? Reason.Rising : Reason.Watch;
         }
 
-        /// <summary>Watch it first, spend nothing (<see cref="Why"/> says so). Checked by cwp:selftest.</summary>
-        internal static bool WatchFirst(float strength, float below, float rate, float minRise, double secondsLeft, double within, bool urgent) =>
-            Why(strength, below, rate, minRise, secondsLeft, within, urgent) == Reason.Watch;
-
         /// <summary>
         /// Once the verdict said "treat", it stays so for <paramref name="hold"/> seconds after it last said so: a trend
         /// near the margin doesn't flip the patient between watched and treated from second to second. Checked by cwp:selftest.

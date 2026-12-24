@@ -64,9 +64,6 @@ namespace CrewWorkPriorities
         private static ref string lastOverhaul => ref Mine.lastOverhaul;
         private static ref string overhaulPaused => ref Mine.overhaulPaused;
 
-        /// <summary>This bot is on an overhaul (the smoke check).</summary>
-        internal static bool Overhauling(Character bot) => bot != null && overhauls.ContainsKey(bot);
-
         /// <summary>A device that is only an overhaul: no part of it below vanilla's repair threshold.</summary>
         internal static bool OnlyOverhaul(Item item) => item != null && !item.Repairables.Any(r => r.IsBelowRepairThreshold);
 
@@ -318,39 +315,7 @@ namespace CrewWorkPriorities
             if (job.Objective != null) { Actuator.Cancel(job.Objective, stopHands, why); }
         }
 
-        /// <summary>
-        /// The smoke check (2.22.2 meaning): an overhaul no longer goes through the bot's repair jobs, so a released one can't
-        /// be left in them. Held: one of those jobs has the device now; Released: none keeps it while the bot isn't at it.
-        /// </summary>
-        internal static (bool Held, bool Released) ProbeRelease(Character bot, Item item)
-        {
-            var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
-            if (manager == null || item == null) { return (false, true); }
-            bool held = false;
-            foreach (var loop in RepairJobs(manager, item))
-            {
-                if (loop.Objectives.ContainsKey(item) || loop.ReportedTargets.Contains(item)) { held = true; }
-            }
-            return (held, !held || !OnlyOverhaul(item) || bot.SelectedItem == item);
-        }
-
         private static string Label(Item item) => $"{item.Name}#{item.ID}（{Storage.HullName(item.CurrentHull)}）";
-
-        /// <summary>
-        /// The smoke check: Given: vanilla's single repair would take the device from this bot (viable for it, nobody better
-        /// at it, CWP's repair filter lets it); NotGiven: the bot's own repair jobs take the "nearly full" device without an
-        /// overhaul (they must not); Jobs: how many repair jobs cover it.
-        /// </summary>
-        internal static (bool Given, bool NotGiven, int Jobs) ProbeOverhaul(Character bot, Item item)
-        {
-            var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
-            if (manager == null || item == null) { return (false, false, 0); }
-            var loops = RepairJobs(manager, item).ToList();
-            bool notGiven = loops.Any(l => l.IsValidTarget(item));
-            bool given = Compat.ViableForRepair(item, bot, (HumanAIController)bot.AIController, false, true) && !AIObjectiveRepairItems.IsItemRepairedByAnother(bot, item) &&
-                RepairRules.Allowed(bot, item);
-            return (given, notGiven, loops.Count);
-        }
 
         /// <summary>cwp_status: the overhaul.</summary>
         private static string OverhaulSummary()

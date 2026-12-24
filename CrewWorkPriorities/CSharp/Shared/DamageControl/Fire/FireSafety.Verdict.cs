@@ -61,23 +61,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Hull, (string Kind, int Sprayers, int Target, int Cap, double SprayedFor)> verdicts => Mine.verdicts;
         private static ref int flips => ref Mine.flips;
 
-        /// <summary>
-        /// For the test harness: the first verdict on this room's fire (kind: 量測, 門, 沒人, 滅火器, 不夠). Forgotten once the
-        /// room stops burning: it was kept all round, and the next burn run on the same room read the earlier run's
-        /// (2.18.0 review).
-        /// </summary>
-        internal static (string Kind, int Sprayers, int Target, int Cap, double SprayedFor)? VerdictOf(Hull hull) =>
-            hull != null && verdicts.TryGetValue(hull, out var v) ? v : ((string, int, int, int, double)?)null;
-
-        /// <summary>For the test harness: a new run on this room starts without an earlier fire's verdict.</summary>
-        internal static void ForgetVerdict(Hull hull)
-        {
-            if (hull != null) { verdicts.Remove(hull); }
-        }
-
-        /// <summary>For the test harness: how often a contained fire was declared winnable again this round.</summary>
-        internal static int Flips => flips;
-
         /// <summary>Hands added to this room's fire team after it sprayed without winning (<see cref="FireFighting"/>).</summary>
         internal static int ExtraHands(Hull hull) => hull != null && rooms.TryGetValue(hull, out var r) ? r.Extra : 0;
 

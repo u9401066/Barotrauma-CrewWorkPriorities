@@ -8,6 +8,8 @@ $LuaCsInstalled = "$env:LOCALAPPDATA\Daedalic Entertainment GmbH\Barotrauma\Work
 $Repo = Split-Path $PSScriptRoot
 $ModSource = Join-Path $Repo 'CrewWorkPriorities'
 $GameMod = Join-Path $Game 'LocalMods\CrewWorkPriorities'
+# The test harness (2.27.0): not part of the mod; -DevTest copies it into the mod's CSharp\Shared\Dev.
+$HarnessFiles = @(Get-ChildItem (Join-Path $PSScriptRoot 'devtest') -Filter *.cs)
 # Generated files (publicized assemblies, build output): git-ignored.
 $Work = Join-Path $PSScriptRoot 'work'
 $Csc = if ($env:CSC_DLL) { $env:CSC_DLL } else {

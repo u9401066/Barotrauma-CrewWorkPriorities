@@ -40,6 +40,8 @@ import doccheck  # noqa: E402
 EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'
 CSHARP = 'CrewWorkPriorities/CSharp/'
 SHARED = 'CrewWorkPriorities/CSharp/Shared/'
+# 2.27.0 (R4): the test harness, not part of the mod: build.ps1 -DevTest copies it into Shared/Dev.
+HARNESS = 'tools/devtest/'
 TSV = '.githooks/visual-docs.tsv'
 
 # ---- git ----
@@ -251,9 +253,9 @@ A8_RULES = [  # check-all.ps1's A8 greps (SPEC-2.22.3), on code lines of the cha
 ]
 A4_WRAPS = ['DamageControl/Fire/AIObjectiveLeaveFire.cs', 'DamageControl/Reactor/AIObjectiveLeaveBlast.cs',
             'Exploration/Hazards/AIObjectiveLeaveHazard.cs', 'Logistics/DivingGear/AIObjectiveAirPocket.cs',
-            'Medical/Briefing/AIObjectiveStandBy.cs', 'Escort/Tasks/AIObjectiveEscortReach.cs', 'Dev/AIObjectiveTestGo.cs']
+            'Medical/Briefing/AIObjectiveStandBy.cs', 'Escort/Tasks/AIObjectiveEscortReach.cs', HARNESS + 'AIObjectiveTestGo.cs']
 # 2.22.8 (C0, SPEC-2.22.8 §3.3): the door gate is the only door writer (BattleDoors and Doorways.Closing write through it).
-A4_DOOR_OK = re.compile(r'(^|/)Navigation/Doorways/DoorGate[^/]*\.cs$|(^|/)Dev/', re.I)
+A4_DOOR_OK = re.compile(r'(^|/)Navigation/Doorways/DoorGate[^/]*\.cs$', re.I)
 A10_TERMS = ['ShipMode', 'BotStates', 'Breach', 'Fire', 'FrameDriver', 'phase|相位']
 A10_DOCS = ['docs/ARCHITECTURE.md', 'docs/ARCHITECTURE.zh-TW.md', 'docs/design/2.22-DESIGN.zh-TW.md']
 # 2.22.10 (K4): DOCGEN's inputs besides the folders select() names: the hand docs it scans, the tag table, the round-line
@@ -266,6 +268,10 @@ DOCGEN_INPUTS = ('README.md', 'README.zh-TW.md', 'docs/ARCHITECTURE.md', 'docs/A
                  # 2.25.0 S1: the main menu's declared settings (and that ModConfig.xml names all of the mod's code).
                  'tools/mainmenu.py', 'CrewWorkPriorities/ModConfig.xml', 'CrewWorkPriorities/Config/MainMenu.xml',
                  'CrewWorkPriorities/filelist.xml')
+
+
+def wrap_path(rel):
+    return rel if rel.startswith(HARNESS) else SHARED + rel
 
 
 def code_lines(t):
@@ -301,7 +307,7 @@ def check_a4(scope, cs, wraps):
             if re.search(r'\.TrySetState\(', line, re.I):
                 bad.append(f'A4 TrySetState: {rel}:{n}: {line.strip()}')
     for rel in wraps:
-        t = text(scope.new(SHARED + rel))
+        t = text(scope.new(wrap_path(rel)))
         if t is None:
             bad.append(f'WRAPS {rel} is missing (moved? update check-all.ps1 and .githooks/precommit.py)')
         elif not re.search(r':\s*(CwpRetreat|CwpGoHold)\b', t, re.I):
@@ -358,12 +364,11 @@ def check_lint(scope, cs, full):
         return ok_if(code == 0 and out and re.search(r'findings=0', out[-1]), ' '.join(out[-1:]) + ' (whole source)', out)
     tmp = tempfile.mkdtemp(prefix='cwp-lint-')
     try:
-        rels = [p[len(SHARED):] for p in cs]
+        # The harness's files under the path they get in the build (a file that moved there is its old one's new version).
+        rels = ['Dev/' + p[len(HARNESS):] if p.startswith(HARNESS) else p[len(SHARED):] for p in cs]
         with open(os.path.join(tmp, 'files.txt'), 'w', encoding='utf-8') as f:
-            f.write('\n'.join(rels) + '\n')
+            f.write('\n'.join(sorted(set(rels))) + '\n')
         for side, get in (('old', scope.old), ('new', scope.new)):
-            if side == 'new' and not scope.staged:
-                continue  # range: the working tree
             for p, r in zip(cs, rels):
                 data = get(p)
                 if data is not None:
@@ -371,10 +376,7 @@ def check_lint(scope, cs, full):
                     os.makedirs(os.path.dirname(target), exist_ok=True)
                     with open(target, 'wb') as f:
                         f.write(data)
-        args = lint + ['--files', os.path.join(tmp, 'files.txt'), '--old', os.path.join(tmp, 'old')]
-        if scope.staged:
-            args += ['--new', os.path.join(tmp, 'new')]
-        code, out = py(*args)
+        code, out = py(*lint, '--files', os.path.join(tmp, 'files.txt'), '--old', os.path.join(tmp, 'old'), '--new', os.path.join(tmp, 'new'))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     delta = next((x for x in out if x.startswith('RATCHET delta')), '')
@@ -491,6 +493,23 @@ def check_build(client, bind, patch, strict=False, since='HEAD'):
     return results
 
 
+def check_harness():
+    """2.27.0 (R4): the mod with the test harness (tools/devtest) copied in, both targets, and what it uses of the installed game.
+    Its files are removed again: the checks above read the mod's own build."""
+    gone = missing('build-server', 'game-server', 'build-client', 'game-client')
+    if gone:
+        return Result('skipped', 'HARNESS a build was not possible here: missing ' + ', '.join(gone))
+    lines, details = [], []
+    for t in ('DedicatedServer', 'Barotrauma'):
+        code, out = ps(f"& \"$Repo\\tools\\build.ps1\" -Target {t} -DevTest; $dll = Join-Path $Work 'cwp_luacs_devtest_{t}.dll'; "
+                       "if (Test-Path $dll) { & \"$Repo\\tools\\bindcheck.ps1\" -Dll $dll }; "
+                       f"Remove-Item -Recurse -Force $dll, (Join-Path $Work 'src_devtest_{t}'), (Join-Path $Work 'csc_luacs_devtest_{t}.rsp') -ErrorAction SilentlyContinue")
+        line = next((x for x in reversed(out) if x.startswith('BUILD ')), 'BUILD no result')
+        lines += [line.split(' -> ')[0], out[-1] if out else 'no output']
+        details += [] if 'errors=0' in line and 'missing=0' in lines[-1] else out[-40:]
+    return ok_if(not details, '; '.join(lines), details)
+
+
 # ---- visual docs ----
 
 FENCE = re.compile(r'^ {0,3}(`{3,}|~{3,})\s*([\w-]*)')
@@ -578,6 +597,7 @@ def select(scope):
     has = set(files)
     cs = [p for p in files if p.startswith(CSHARP) and p.endswith('.cs')]
     shared_cs = [p for p in cs if p.startswith(SHARED)]
+    harness = [p for p in files if p.startswith(HARNESS)]
 
     def texts(path):
         return [t for t in (text(scope.new(path)), text(scope.old(path))) if t is not None]
@@ -605,7 +625,7 @@ def select(scope):
                 or re.search(r'^CrewWorkPriorities/(.+/)?medical[^/]*\.xml$', p)]  # 2.22.10 review spec-8: fix= names
     settings += [p for p in any_text(shared_cs, SETTINGS_RX) if p not in settings]
     digest = [p for p in files if p == 'tools/digest.py' or p.startswith('tools/samples/')]
-    wraps = [r for r in A4_WRAPS if SHARED + r in has]
+    wraps = [r for r in A4_WRAPS if wrap_path(r) in has]
     a10 = [d for d in A10_DOCS if d in has]
     reg = registered(scope)
     vis = [p for p in files if p in reg or p in (TSV, '.githooks/visual-docs', '.githooks/precommit.py')]
@@ -655,8 +675,9 @@ def select(scope):
         sel.append(('GREPS A10', n(a10, 'doc'), lambda: check_a10(scope, a10)))
     if lint_full:
         sel.append(('LINT', n(lint_full) + ' (the linter or its lists: whole source)', lambda: check_lint(scope, shared_cs, True)))
-    elif shared_cs:
-        sel.append(('LINT', n(shared_cs, '.cs file') + ' (changed files only)', lambda: check_lint(scope, shared_cs, False)))
+    if harness or (shared_cs and not lint_full):
+        lint_cs = shared_cs + [p for p in harness if p.endswith('.cs')]
+        sel.append(('LINT', n(lint_cs, '.cs file') + ' (changed files only)', lambda: check_lint(scope, lint_cs, False)))
     if digest:
         sel.append(('DIGEST', n(digest), check_digest))
     if settings:
@@ -681,6 +702,9 @@ def select(scope):
         client = bool(client_files) or bool(tools_build) or bool(said)
         reason = n(build_why) + ('; client build: ' + n(client_files or tools_build or said) if client else '; server only')
         sel.append(('BUILD', reason, lambda: check_build(client, bind, bool(patch_files), not scope.staged, scope.old_rev or 'HEAD')))
+    # The harness is built when it changes, and at the release: a feature's commit may break it without a word.
+    if harness or (build_why and not scope.staged):
+        sel.append(('HARNESS', n(harness) if harness else 'the release gate', check_harness))
     return sel
 
 
@@ -718,7 +742,7 @@ def main():
     if '--dry-run' in argv:
         print(f'PRECOMMIT selected={len(sel)} dry run, nothing checked (scope: {scope.label})')
         return 0
-    wt = {'BUILD', 'MACHINES', 'SETTINGS', 'DIGEST', 'DOCGEN'} & {s[0] for s in sel} | ({'LINT'} if any(s[0] == 'LINT' and 'whole' in s[1] for s in sel) else set())
+    wt = {'BUILD', 'HARNESS', 'MACHINES', 'SETTINGS', 'DIGEST', 'DOCGEN'} & {s[0] for s in sel} | ({'LINT'} if any(s[0] == 'LINT' and 'whole' in s[1] for s in sel) else set())
     if scope.staged and scope.unstaged and wt:
         print(f'NOTE {len(scope.unstaged)} staged file(s) also have unstaged changes; {", ".join(sorted(wt))} read the working tree: '
               + ', '.join(scope.unstaged[:4]) + (', ...' if len(scope.unstaged) > 4 else ''))

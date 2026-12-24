@@ -33,26 +33,6 @@ namespace CrewWorkPriorities
             return d > MathF.PI ? TwoPi - d : d;
         }
 
-        /// <summary>The limits of a turret flipped left to right, as vanilla's Turret.FlipX turns them (a full circle stays).</summary>
-        internal static (float Min, float Max) FlipX(float min, float max)
-        {
-            if (FullCircle(min, max)) { return (min, max); }
-            float a = MathF.PI - max, b = MathF.PI - min;
-            while (a < 0f) { a += TwoPi; b += TwoPi; }
-            return (a, b);
-        }
-
-        /// <summary>The limits of a turret flipped upside down (Turret.FlipY).</summary>
-        internal static (float Min, float Max) FlipY(float min, float max)
-        {
-            if (FullCircle(min, max)) { return (min, max); }
-            float a = -max, b = -min;
-            while (a < 0f) { a += TwoPi; b += TwoPi; }
-            return (a, b);
-        }
-
-        private static bool FullCircle(float min, float max) => MathF.Abs(min) < 0.001f && MathF.Abs(max - TwoPi) < 0.001f;
-
         /// <summary>A turret whose barrel doesn't turn (min = max): it only hits along that line.</summary>
         internal static bool IsFixed(float min, float max) => MathF.Abs(max - min) < 0.001f;
 

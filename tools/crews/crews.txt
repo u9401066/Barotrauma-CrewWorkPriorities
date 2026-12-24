@@ -50,6 +50,7 @@ shared PlayerRequests.pickableElements PlayerRequests.Aliases | the game's compo
 shared Executor.specs Executor.defaults | the kinds' rules, given once at start-up by App/BoardKinds
 shared Roster.leasedWords Roster.sites | words per kind of work; the free test each call site asks with
 shared CloseCombat.Trace | the test harness's count (null outside it)
+crew DamageControl.TestCrisisUntil WeldReach.TestBeamCap Hazards.testSources SelfCare.TestOff HealthScanner.ForceHelmet Doorways.Trace | the test harness (tools/devtest, not in the mod since 2.27.0) sets them for a round
 helper Executor.Trips.Running Gunnery.NoSonars SupplySource.none MedicalKnowledge.NoSteps Triage.NoVitals Triage.Fine Doorways.NoHulls | the answer "none": read, never written
 helper Triage.Signs | the table of signs: read, never written
 helper Resuscitation.Section | the registration of its settings

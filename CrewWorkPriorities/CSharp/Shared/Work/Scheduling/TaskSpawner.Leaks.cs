@@ -89,9 +89,6 @@ namespace CrewWorkPriorities
         private static void Hold(Character character, Gap gap, double now) =>
             FailMemory.Note(character, Dispatch.SealKey(gap), EndCause.Unreachable, now, LeakHeldWhy);
 
-        /// <summary>Given up on twice, the last time less than <see cref="LeakHold"/> s ago. Checked by cwp:selftest.</summary>
-        internal static bool Held(int count, double ago) => count >= 2 && ago < LeakHold;
-
         /// <summary>The count after one more give-up (a new start once the last one is <see cref="LeakHold"/> s old). Checked by cwp:selftest.</summary>
         internal static int Counted(int count, double ago) => ago > LeakHold ? 1 : count + 1;
 

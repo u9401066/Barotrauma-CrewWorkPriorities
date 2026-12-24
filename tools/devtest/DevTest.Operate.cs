@@ -120,7 +120,7 @@ namespace CrewWorkPriorities
                     if (finished) { return; }
                     if (paralysis != null && !run.Patient.Removed && !run.Patient.IsDead) { Afflict(run.Patient, paralysis.Identifier.Value, paralysis.MaxStrength, scratch); }
                     // The items spawn a frame later: the first refusals ("缺") are forgotten once they are there.
-                    if (sec == 2) { RescueGate.ForgetAboard(); Surgery.OperateNow(); }
+                    if (sec == 2) { SupplySource.Forget(); Surgery.OperateNow(); }
                     OperateSecond(run, sec);
                     if (sec < seconds) { return; }
                     finished = true;

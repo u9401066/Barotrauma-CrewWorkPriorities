@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
         /// <summary>Once a second from the board jobs' sources: the round's job while one may start, or while the granted one runs.</summary>
         internal static void Publish(double now)
         {
-            if (!OnBoard || !Config.Enabled || !Config.IsAuthority || !Settings.Enabled || TestOff || Submarine.MainSub == null) { return; }
+            if (!OnBoard || !Config.Enabled || !Config.IsAuthority || !Settings.Enabled || Submarine.MainSub == null) { return; }
             if (round != null)
             {
                 if (roundLease != null && roundLease.Live) { PublishJob(); }
@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
             {
                 Appraise = (bot, offer) => Appraise(bot),
                 Act = Act,
-                Wanted = () => OnBoard && Settings.Enabled && !TestOff && (round != null ? roundLease != null && roundLease.Live : ShipUnrest() == null),
+                Wanted = () => OnBoard && Settings.Enabled && (round != null ? roundLease != null && roundLease.Live : ShipUnrest() == null),
                 Ended = (lease, end, why) => Ended(lease, why),
                 Group = RoundGroup,
             };

@@ -228,15 +228,6 @@ namespace CrewWorkPriorities
         /// <summary>The kind is isolated for the round (handed to vanilla after strikes or actuator misses).</summary>
         internal static bool StruckOut(WorkKind kind) => Isolated(kind);
 
-        /// <summary>Forgets a kind's strikes (after the smoke check's own fault injection, so the test leaves nothing behind).</summary>
-        internal static void Forgive(WorkKind kind)
-        {
-            strikes.Remove(kind);
-            struck.Remove(kind);
-            struckThisTick.Remove(kind);
-            isolations.RemoveAll(x => x.Kind == kind);
-        }
-
         /// <summary>The kinds without an exception since the last tick start a new count (a clean tick).</summary>
         private static void CleanTick()
         {

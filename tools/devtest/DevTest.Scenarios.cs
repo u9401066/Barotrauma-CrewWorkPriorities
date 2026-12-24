@@ -118,11 +118,11 @@ namespace CrewWorkPriorities
             if (found.Run != null)
             {
                 // No ward round in the middle of another scenario (it would take the medic off what that one times).
-                Rounds.TestOff = name != "rounds";
+                Rounds.Settings.Enabled = name == "rounds";
                 // Every other scenario counts on immediate treatment (medrules asks on fresh afflictions, selfcare's light cuts).
-                Watch.TestOff = name != "watch";
+                Watch.Settings.Enabled = name == "watch";
                 // Afflictions set by hand would teach that the treatments didn't help (Efficacy): nothing is learnt.
-                Efficacy.TestOff = true;
+                MedicalKnowledge.Settings.Learn = false;
                 found.Run(parts);
                 return;
             }

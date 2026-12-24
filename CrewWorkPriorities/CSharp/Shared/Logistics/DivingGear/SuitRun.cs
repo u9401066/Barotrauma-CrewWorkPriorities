@@ -49,10 +49,7 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Dev harness only: the "off" control run.</summary>
-        internal static ref bool TestOff => ref Mine.TestOff;
-
-        internal static bool On => Settings.Enabled && !TestOff && Config.Enabled && Config.IsAuthority;
+        internal static bool On => Settings.Enabled && Config.Enabled && Config.IsAuthority;
 
         /// <summary>
         /// The run (or the wait for a suit) when the bot's own room is about to crush it: above the way out of the flames
@@ -291,19 +288,12 @@ namespace CrewWorkPriorities
         private static IEnumerable<AIObjectiveGetItem> Searches(AIObjectiveManager manager) =>
             manager.Objectives.SelectMany(o => o.GetSubObjectivesRecursive(includingSelf: true)).OfType<AIObjectiveGetItem>().Where(g => g.IsFindDivingGearSubObjective && !g.IsCompleted && !g.Abandon);
 
-        /// <summary>For the test harness and the meltdown ticks: what the run has for this bot ("" nothing).</summary>
-        internal static string Describe(Character c)
-        {
-            if (c == null || !plans.TryGetValue(c, out var p) || !p.Active) { return ""; }
-            return p.Suit != null ? $"潛水衣@{Storage.HullName(Place(p.Suit))} 約 {p.Seconds:0} 秒" : $"躲在 {Storage.HullName(p.Refuge)}";
-        }
-
         /// <summary>For the test harness: target changes this round.</summary>
         internal static int Switches => switches;
 
         /// <summary>For cwp_status and the test harness.</summary>
         internal static string Summary() =>
-            !Settings.Enabled ? "潛水衣路線：關閉" : TestOff ? "潛水衣路線：關閉（測試對照）" :
+            !Settings.Enabled ? "潛水衣路線：關閉" :
             $"潛水衣路線：指定 {commits} 次、換目標 {switches} 次、躲水壓 {refuges} 次、走不通 {rejects} 次｜現在 {plans.Count(p => p.Value.Suit != null)} 人去拿、{plans.Count(p => p.Value.Suit == null && p.Value.Refuge != null)} 人在躲";
     }
 }

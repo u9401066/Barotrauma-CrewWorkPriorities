@@ -29,8 +29,6 @@ namespace CrewWorkPriorities
             state.StowFailures++;
         }
 
-        internal static string StowReason(Character character) => states.TryGetValue(character, out var state) ? state.StowReason : null;
-
         /// <summary>
         /// Takes the diving suit off once nothing needs it: an expedition order called off ("算了"), back aboard after a
         /// dive, the flood over. Vanilla only takes it off at a moment when no item is being moved, and tidying and

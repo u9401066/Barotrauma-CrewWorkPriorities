@@ -28,7 +28,7 @@ about Navigation | Getting through doors and hatches, getting unstuck, swimming,
 about Duties | What the crew does without being told when nothing is urgent: going to look at what was heard or smelled.
 about Integrations | 2.22.2: one adapter per other mod (detection, the facts it declares through Foundation/Compatibility/Facts, its in-memory fixes, its data under CrewWorkPriorities/Integrations/<Mod>). Core and feature code don't name another mod (lint R26).
 about App | Puts it all together: the plugin, the module list and its order, the calls between layers, and the reports.
-about Dev | The test harness (off unless `devtest.flag` is there): scenarios, commands and the self-test.
+about Dev | The self-check in play (`cwp_board check`, and at a round's end). The test harness (scenarios, commands, `cwp:selftest`) is in tools/devtest, not in the mod.
 
 # Areas whose code must stay pure (checked by inspect structure: no type outside this mod and the .NET base library, no
 # clock or chance; lint_cwp.py R13: no mutable static state): pure <area> | note

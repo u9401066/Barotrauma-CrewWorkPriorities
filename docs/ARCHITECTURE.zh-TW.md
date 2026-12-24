@@ -49,7 +49,7 @@ flowchart TB
 
 | 層 | 資料夾 | 內容 |
 | --- | --- | --- |
-| 6. 組裝 | `App`、`Dev` | `App` 把所有東西組合起來：外掛進入點、功能清單與順序、下層呼叫上層的接線（包括工作板接到各功能的 `BoardKinds`、`RosterClaims`）、報告與事件紀錄。`Dev` 是測試通道和回合中的檢查（`cwp_board check`）。 |
+| 6. 組裝 | `App`、`Dev` | `App` 把所有東西組合起來：外掛進入點、功能清單與順序、下層呼叫上層的接線（包括工作板接到各功能的 `BoardKinds`、`RosterClaims`）、報告與事件紀錄。`Dev` 是回合中的自檢（`cwp_board check`）；測試通道在 `tools/devtest`，不在模組裡（2.27.0）。 |
 | 5. 功能 | `Work`、`Teamwork`、`Combat`、`Medical`、`DamageControl`、`Logistics`、`Escort`、`Hauling`、`Exploration`、`Navigation`、`Duties`、`Integrations` | bot 會做的事。功能之間可以互相使用。它們把工作公告到工作板，向工作板要租約。`Integrations`（2.22.2）每個其他模組一個資料夾：`integration.xml`（怎麼偵測）、它的醫療資料包，有程式轉接的話也在這裡（Neurotrauma）。 |
 | 4. 工作板（2.21.0） | `Board` | 工作板：待辦（`WorkFeed`）、名冊（`Roster`、`PlayerWatch`：誰有空、看得到哪些玩家在做事）、租約（`Leases`）、把租約套到優先度上的執行器（`Executor`）、船艙圖（`HullChart`）、每秒的計算（`WorkBoard`）、心智（`Minds`、`TraitSource`）、紀錄和 `cwp_board`（`Journal`、`BoardConsole`）；2.22.0 起還有全船領域（`Board/Domains`：`ShipDomain`、`Stage`、`DomainHost`、`cwp_matrix`）和追蹤中的狀態機（`Board/Machines`）。這一層從不直接叫功能的名字。 |
 | 3. 船員共用 | `Crew` | 各功能共用的資訊：狀況（`WorldState`、`ShipFacts`）、誰知道什麼（`Awareness`）、船員怎麼說話（`Speech`，以及 2.21 多語台詞用的 `Lines`）；2.22.0 起還有全船帳本（`Crew/Ledger`：`ShipLedger`、`ItemScan`、`PlayerTouch`、`Actuate`）。 |
@@ -82,7 +82,7 @@ flowchart TB
 1. `Wiring.Connect` 把功能清單（`ModuleList`）交給引擎（`Modules`），並接好下層對上層的呼叫。船員隊伍的狀態物件也在這時做好
    （`Crews`，[見下方](#狀態放在哪裡2260)）。
 2. `Modules.PatchAll` 安裝每個功能的補丁。這個遊戲版本找不到某個原版方法時，只會略過那一個補丁，並在主控台說明。
-3. 加入主控台指令（`cwp_status` 等）和回合開始時的處理。有測試旗標檔時，也會啟動測試通道。
+3. 加入主控台指令（`cwp_status` 等）和回合開始時的處理。有把測試通道複製進來（`-DevTest`）而且有測試旗標檔時，也會啟動它。
 
 所有模組載入後，`Config.Load` 讀取 `priorities.xml`，並建立物品目錄。
 
@@ -1517,7 +1517,7 @@ flowchart TD
 | bot 說什麼 | `Crew/Speech`，以及說那句話的功能 |
 | 某個設定 | 該功能的 `Settings` 類別，以及 `priorities.xml` 裡的說明 |
 | 改了哪些原版方法 | 該功能的 `Register()`；完整清單在 `tools/patchlist.txt` |
-| 測試情境 | `Dev/DevTest.Scenarios.cs`（清單）和其中註明的檔案 |
+| 測試情境 | `tools/devtest/DevTest.Scenarios.cs`（清單）和其中註明的檔案 |
 | 一個領域的五格、`cwp_matrix`（2.22.0） | `App/Domains/<領域>Domain.cs`；執行器和主控台：`Board/Domains` |
 | 全船帳本、物品分桶、寫入裝置（2.22.0） | `Crew/Ledger`（`ShipLedger`、`ItemScan`、`Actuate`、`PlayerTouch`）；寫入帳本的：`DamageControl/Assessment/DamageControl.Ledger.cs`、`Logistics/DivingGear/SuitRun.Ledger.cs` |
 | 不變式監視器 I1、I2、I5（2.22.0） | `App/Outcomes/Outcomes.Invariants.cs`、`Outcomes.ClockOwner.cs`、`Outcomes.Progress.cs`、`Outcomes.PlayerFirst.cs` |

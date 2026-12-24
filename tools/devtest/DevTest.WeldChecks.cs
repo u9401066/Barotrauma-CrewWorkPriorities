@@ -27,16 +27,10 @@ namespace CrewWorkPriorities
             float limit = WeldReach.Limit(beam, 14f);
             Check("那一場（距離 222、原版 186、光束 233 + 牆厚 14 = 247）→ 照光束距離焊；150 是原版自己的事；250 搆不到；差 1px 不算",
                 WeldReach.Extends(222f, vanilla, limit) && !WeldReach.Extends(150f, vanilla, limit) && !WeldReach.Extends(250f, vanilla, limit) && !WeldReach.Extends(246f, vanilla, limit), $"上限 {limit:0}");
-            Check("焊補進度：距離到光束上限（250／247）又沒在焊 → 搆不到；222 → 不算；正在焊 → 是被擋住不是搆不到",
-                WeldWatch.OutOfReach(250f, limit, false) && !WeldWatch.OutOfReach(222f, limit, false) && !WeldWatch.OutOfReach(250f, limit, true));
-            // From below, and with water.
-            Check("從正下方：破洞離地 360、瞄準高度 140 → 220px；站偏 100px → 242px；比瞄準點低 → 0",
-                Near(WeldReach.FromBelow(360f, 140f), 220f, 0.01f) && Near(WeldReach.FromBelow(360f, 140f, 100f), 241.7f, 0.1f) && WeldReach.FromBelow(100f, 140f) == 0f);
+            // From below, with water.
             Check("站在地板最高搆到 140 + 247 = 387px：離地 360 不用水；離地 500 要水深 228px（500 − 247 − 浮出 30 + 5）；離地 390 要夠游泳的 135px",
                 Near(WeldReach.Top(140f, limit), 387f, 0.01f) && WeldReach.WaterNeeded(360f, limit, 140f) == 0f && Near(WeldReach.WaterNeeded(500f, limit, 140f), 228f, 0.01f) &&
                 Near(WeldReach.WaterNeeded(390f, limit, 140f), WeldReach.SwimDepth, 0.01f));
-            Check("水深 100 還在走路（瞄準 140）；228 → 游泳瞄準 258，離地 500 的洞剩 242px（搆得到）",
-                WeldReach.AimHeight(140f, 100f) == 140f && Near(WeldReach.AimHeight(140f, 228f), 258f, 0.01f) && WeldReach.FromBelow(500f, WeldReach.AimHeight(140f, 228f)) < limit);
             Check("等水位：房高 500、水深 60、220 秒淹滿 → 到 228px 約 84 秒；已經夠深 → 0；沒在進水 → ∞",
                 Near(WeldReach.WaitSeconds(228f, 60f, 500f, 220f), 84f, 0.01f) && WeldReach.WaitSeconds(228f, 230f, 500f, 220f) == 0f && float.IsInfinity(WeldReach.WaitSeconds(228f, 60f, 500f, inf)));
             // The way chosen.
@@ -53,12 +47,9 @@ namespace CrewWorkPriorities
             Check("船外：天花板的洞往上、地板的往下、右牆往右、左牆往左",
                 WeldReach.Outward(new Vector2(500f, 410f), min, max, false) == new Vector2(0f, 1f) && WeldReach.Outward(new Vector2(500f, -10f), min, max, false) == new Vector2(0f, -1f) &&
                 WeldReach.Outward(new Vector2(1010f, 200f), min, max, true) == new Vector2(1f, 0f) && WeldReach.Outward(new Vector2(-10f, 200f), min, max, true) == new Vector2(-1f, 0f));
-            Check("船外：線段穿過船身才算擋住（貼著邊、在外面平行都不算）",
-                WeldReach.Crosses(min, new Vector2(10f, 10f), new Vector2(-5f, 5f), new Vector2(15f, 5f)) && !WeldReach.Crosses(min, new Vector2(10f, 10f), new Vector2(-5f, -5f), new Vector2(15f, -5f)) &&
-                WeldReach.Crosses(min, new Vector2(10f, 10f), new Vector2(5f, -5f), new Vector2(5f, 15f)) && !WeldReach.Crosses(min, new Vector2(10f, 10f), new Vector2(20f, -5f), new Vector2(20f, 15f)));
             // A hull with a tower: the spot is beside the tower, inside the hull's bounding box.
             Vector2 towerMin = new Vector2(400f, 400f), towerMax = new Vector2(600f, 900f), spot = new Vector2(250f, 520f), keel = new Vector2(500f, -200f);
-            bool Sea(Vector2 a, Vector2 b, bool thin) => !WeldReach.Crosses(min, max, a, b) && !WeldReach.Crosses(towerMin, towerMax, a, b);
+            bool Sea(Vector2 a, Vector2 b, bool thin) => !Crosses(min, max, a, b) && !Crosses(towerMin, towerMax, a, b);
             var way = WeldReach.Route(keel, spot, new Vector2(-600f, -600f), new Vector2(1600f, 1500f), Sea);
             bool sound = way != null && way.Count >= 2 && way[way.Count - 1] == spot;
             for (int i = 0; sound && i < way.Count; i++) { sound = Sea(i == 0 ? keel : way[i - 1], way[i], false); }
@@ -72,6 +63,28 @@ namespace CrewWorkPriorities
                 FoamGrenades.InDropRange(Vector2.Zero, new Vector2(0f, 150f), false) && FoamGrenades.InDropRange(Vector2.Zero, new Vector2(50f, 300f), true) &&
                 !FoamGrenades.InDropRange(Vector2.Zero, new Vector2(50f, 300f), false) && !FoamGrenades.InDropRange(Vector2.Zero, new Vector2(200f, 300f), true) &&
                 !FoamGrenades.InDropRange(Vector2.Zero, new Vector2(0f, 600f), true));
+        }
+
+        /// <summary>The segment passes through the inside of the box (touching its edge doesn't count): the made-up hulls the way round is checked with.</summary>
+        private static bool Crosses(Vector2 min, Vector2 max, Vector2 a, Vector2 b)
+        {
+            Vector2 d = b - a;
+            float t0 = 0f, t1 = 1f;
+            for (int axis = 0; axis < 2; axis++)
+            {
+                float from = axis == 0 ? a.X : a.Y, dir = axis == 0 ? d.X : d.Y, lo = axis == 0 ? min.X : min.Y, hi = axis == 0 ? max.X : max.Y;
+                if (Math.Abs(dir) < 0.0001f)
+                {
+                    if (from <= lo || from >= hi) { return false; }
+                    continue;
+                }
+                float ta = (lo - from) / dir, tb = (hi - from) / dir;
+                if (ta > tb) { (ta, tb) = (tb, ta); }
+                t0 = Math.Max(t0, ta);
+                t1 = Math.Min(t1, tb);
+                if (t0 >= t1 - 0.0001f) { return false; }
+            }
+            return true;
         }
     }
 }

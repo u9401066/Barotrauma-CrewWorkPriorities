@@ -126,21 +126,6 @@ namespace CrewWorkPriorities
                 $"裡面有 {dead.Count} 根燒完的 {string.Join("、", dead.Select(r => r.Name).Distinct())}（0%）→ {bot.Name} 去拿出來交給回收");
         }
 
-        /// <summary>
-        /// The smoke check: how a rod lying aboard counts, each by its own rule and one class only. With leftovers: new
-        /// (fuel left, at least "fresh"), leftover (fuel left, less), spent (<see cref="WantsToBurn"/> says no reactor here
-        /// burns it); otherwise 2.20.6/phase A's spare, leftover, at or below the recycle line.
-        /// </summary>
-        internal static (bool Spare, bool Leftover, bool Spent) RodKinds(Item rod)
-        {
-            if (!Settings.Leftovers) { return (IsSpare(rod), IsLeftover(rod), rod.HasTag(FuelTag) && rod.ConditionPercentage <= SpentAt(rod.Prefab)); }
-            bool burns = WantsToBurn(rod);
-            return (burns && rod.ConditionPercentage >= Settings.Fresh, burns && rod.ConditionPercentage < Settings.Fresh, rod.HasTag(FuelTag) && !burns);
-        }
-
-        /// <summary>The smoke check: this reactor's measured burn of its weakest rod (% a second, 0: not measured).</summary>
-        internal static float RateOf(Item reactor) => reactor != null && watches.TryGetValue(reactor, out var watch) ? watch.Rate : 0f;
-
         /// <summary>The surplus was taken out of this reactor now (no leftover goes in for a while).</summary>
         private static void NoteRelieved(Item reactorItem, double now) => relievedAt[reactorItem] = now;
     }

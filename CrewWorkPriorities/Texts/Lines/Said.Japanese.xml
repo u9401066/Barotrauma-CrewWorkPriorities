@@ -96,8 +96,6 @@
   <!-- Board/Journal/Journal.cs -->
   <cwptext.220f71df>燃料</cwptext.220f71df>
   <cwptext.2af2f917>交代</cwptext.2af2f917>
-  <!-- Board/Leases/Leases.Detour.cs -->
-  <cwptext.861c87d4>テスト：失敗する割り当て</cwptext.861c87d4>
   <!-- Board/Leases/Leases.Grant.cs -->
   <cwptext.5a6a2b3c>負傷</cwptext.5a6a2b3c>
   <cwptext.8048a7f6>（[0]）</cwptext.8048a7f6>
@@ -1086,7 +1084,6 @@
   <cwptext.a5b0c88f>不明な放射線源</cwptext.a5b0c88f>
   <cwptext.b13509ad>[0]の[1]の中</cwptext.b13509ad>
   <cwptext.b8e67664>注意！[0]の[1]が放射線を出し続けています（[2] m以内に届き、キャビネットの中でも同じ）。私たちは近づかないので、分解するか艦外に捨ててください！</cwptext.b8e67664>
-  <cwptext.c568cbb9>放射線障害</cwptext.c568cbb9>
   <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
   <cwptext.7580b023>[0]、これ以上深いと潜水服がもちません（最大[1] m）。ここで待っています。</cwptext.7580b023>
   <cwptext.81f1ca25>[0]、[1]に[2]があって通れません。ここで待っています！</cwptext.81f1ca25>
@@ -2498,6 +2495,7 @@
   <cwptext.90e9b42e>心室細動</cwptext.90e9b42e>
   <cwptext.95cc535d>回</cwptext.95cc535d>
   <cwptext.b8cd27f6>脳損傷</cwptext.b8cd27f6>
+  <cwptext.c568cbb9>放射線障害</cwptext.c568cbb9>
   <cwptext.d4a6fd32>脳卒中</cwptext.d4a6fd32>
   <cwptext.d7ddedec>内出血</cwptext.d7ddedec>
   <cwptext.dc98015e>大動脈破裂</cwptext.dc98015e>

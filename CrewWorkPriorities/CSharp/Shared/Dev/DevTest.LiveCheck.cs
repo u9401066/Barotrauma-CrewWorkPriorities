@@ -11,23 +11,18 @@ using System.Collections.Generic;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// The 2.21 live checks: the same smoke checks cwp:selftest runs with the dev harness, but read-only, in a normal round,
-    /// printing only failures and one summary line. Invasive parts of a smoke check (a real SetOrder, a mode round-trip,
-    /// fault injection, a temporary lease) run only when <see cref="Invasive"/> is true, i.e. under the dev harness.
+    /// The 2.21 live checks: every part's smoke checks, read-only, in a normal round, printing only failures and one summary line.
     /// </summary>
     internal static partial class DevTest
     {
         /// <summary>The live check whose step is running now (null: none; between two steps the features run, not the check).</summary>
         private static LiveRun live;
 
-        /// <summary>A live check is running (no devtest.flag needed): only failures are printed.</summary>
+        /// <summary>A live check is running (always, but for the test harness's selftest): only failures are printed.</summary>
         private static bool liveRun => live != null;
 
         /// <summary>The live check's own perf slot (a diagnostic one: kept out of the features' longest call, so it is never perf_max).</summary>
         private static Perf.Slot livePerf;
-
-        /// <summary>A smoke check may change the round (orders, modes, temporary leases): only under the dev harness's selftest.</summary>
-        internal static bool Invasive => Config.Testing && !liveRun;
 
         /// <summary>A list a check prints for reading (the safe scrap list): in the selftest and a typed cwp_board check, not in the automatic one.</summary>
         private static bool Listing => !liveRun || !BoardConsole.Automatic;
@@ -51,7 +46,7 @@ namespace CrewWorkPriorities
             /// <summary>2.22.6.1 (R1, selfcheck-7): the failures already counted (name and detail).</summary>
             public readonly HashSet<string> Seen = new HashSet<string>();
 
-            /// <summary>Runs one or all groups: their passes and failures are taken out of the harness's counters into this check's.</summary>
+            /// <summary>Runs one or all groups: their passes and failures are taken out of the counters into this check's.</summary>
             public void Step(Action groups)
             {
                 int savedPass = pass, savedFail = fail;

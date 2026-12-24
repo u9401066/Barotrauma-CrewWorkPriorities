@@ -18,7 +18,7 @@ CWP 是 C# 程式碼：在允許 C#（`CsRunPolicy`）時，由 LuaCs 在遊戲�
 - 不是房主的玩家能改設定、能執行 `cwp_*` 主控台指令，或能做到聊天請求（`!拿`、`!做`、`!缺`、`!取消`、`!狀態`、`!說明`；2.23.0：`!買`、`!不買`、`!開刀`、`!不開刀`、`!接線`）允許範圍以外的事，
   尤其是沒有原版的權限就花錢，或替別的玩家回答。
 - 某一行聊天、某個物品或某個設定檔讓主機當掉，或讓 CWP 讀寫它自己的位置以外的檔案（`ModConfigs/CrewWorkPriorities/settings.xml` 與 `settings.prev.xml`；主控台指令寫的 `medical.txt`、`catalog.txt` 和工作板的 `record_*.jsonl`）。
-- 開發測試工具（`devtest.flag`）在發佈的模組裡啟動。
+- 開發測試工具（`tools/devtest`、`devtest.flag`）出現在發佈的模組裡。
 - 儲存庫或發佈版本裡有個人資料：玩家名稱、Steam ID、存檔名稱、Windows 使用者路徑。
 
 原版 Barotrauma 或 LuaCs 的問題請回報給那兩個專案。LuaCs 讓 C# 模組擁有完整權限是它的設計，不是 CWP 的問題。

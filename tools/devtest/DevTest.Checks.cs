@@ -10,8 +10,6 @@ namespace CrewWorkPriorities
     /// <summary>The self-test and the measurements.</summary>
     internal static partial class DevTest
     {
-        private static int pass, fail;
-
         /// <summary>
         /// Every bot says vanilla's quiet lines (fireturret, killedtarget with a different target each) and one that isn't
         /// on the list (outofammo): the quiet ones should go out once for the crew, the other one from everyone.
@@ -85,17 +83,6 @@ namespace CrewWorkPriorities
         }
 
         // ---------------- checks without a round (real prefabs: vanilla and every enabled mod) ----------------
-
-        private static void Check(string name, bool ok, string detail = "")
-        {
-            // 2.22.6.1 (R1, selfcheck-7): the same failure (name and detail) twice in one live check counts and prints once
-            // (a doubled hull id made one check fail twice and doubled lc_fail; the cause itself is 2.22.8's).
-            if (!ok && live != null && !live.Seen.Add($"{name}|{detail}")) { return; }
-            if (ok) { pass++; } else { fail++; }
-            // 2.21.0: cwp_board check (DevTest.LiveCheck) prints only the failures.
-            if (ok && liveRun) { return; }
-            Log($"{(ok ? "通過" : "失敗")}：{name}{(detail.Length > 0 ? $"（{detail}）" : "")}", ok ? Color.LightGreen : Color.Red);
-        }
 
         private static void SelfTest()
         {

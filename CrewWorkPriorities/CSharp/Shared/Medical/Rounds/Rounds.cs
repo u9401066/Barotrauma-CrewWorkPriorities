@@ -96,11 +96,6 @@ namespace CrewWorkPriorities
         private static ref int rounds => ref Mine.rounds;
         private static ref int visits => ref Mine.visits;
         private static ref int found => ref Mine.found;
-        /// <summary>
-        /// The test harness: no rounds while another scenario runs (a round would take the medic away from the blood test
-        /// or the scanner chore that scenario times). Cleared with every new game round.
-        /// </summary>
-        internal static ref bool TestOff => ref Mine.TestOff;
         /// <summary>How the last round ended (the console line), for cwp_status.</summary>
         private static ref string lastClosing => ref Mine.lastClosing;
 
@@ -118,7 +113,7 @@ namespace CrewWorkPriorities
 
         private static void Step(double now, double elapsed)
         {
-            if (!Settings.Enabled || TestOff || Submarine.MainSub == null)
+            if (!Settings.Enabled || Submarine.MainSub == null)
             {
                 round = null;
                 busy = null;
@@ -214,7 +209,7 @@ namespace CrewWorkPriorities
         /// <summary>cwp_status: rounds made, what the caregiver is doing about them now.</summary>
         public static string Summary()
         {
-            if (!Settings.Enabled || TestOff) { return TestOff ? "巡房：關閉（測試中的其他情境）" : "巡房：關閉"; }
+            if (!Settings.Enabled) { return "巡房：關閉"; }
             double now = GameClock.Now;
             string state = round != null
                 ? (busy != null ? $"暫停（{busy}）" : $"{round.Medic?.Name} 巡房中{(round.Target != null ? $" → {round.Target.Name}" : "")}") + $"，還有 {round.Due.Count} 人"

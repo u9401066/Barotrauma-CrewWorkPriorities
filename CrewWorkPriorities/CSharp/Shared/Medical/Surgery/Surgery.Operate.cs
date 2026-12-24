@@ -87,14 +87,6 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>The test harness: forget refusals now.</summary>
-        internal static void OperateNow()
-        {
-            opCooldowns.Clear();
-            opNotes.Clear();
-            nextOperate = 0;
-        }
-
         private static void Operations(double now, bool start)
         {
             foreach (var op in ops.Values.ToList()) { if (!BackToPlayer(op, now)) { Watch(op, now); } }
@@ -160,9 +152,6 @@ namespace CrewWorkPriorities
         }
 
         private static bool SettingOn(string key) => NtBridge.Setting(key) is bool on && on;
-
-        /// <summary>Why this patient isn't operated on now (null: they may be), and whether it would be in place (no plan known).</summary>
-        internal static string PatientGate(Character p, out bool inPlace) => PatientGate(p, null, out inPlace);
 
         /// <summary>
         /// Why this patient isn't operated on now (null: they may be), and whether it would be in place. 2.22.10.2 K2

@@ -108,7 +108,7 @@ namespace CrewWorkPriorities
                 });
             Put(r1, "A", s => suitA = s);
             if (!stay) { Put(r2, "B", s => suitB = s); }
-            SuitRun.TestOff = off;
+            SuitRun.Settings.Enabled = !off;
             if (order) { bot.SetOrder(new Order(OrderPrefab.Prefabs["fixleaks".ToIdentifier()], null, null, null).WithManualPriority(CharacterInfo.HighestManualOrderPriority), isNewOrder: true, speak: false); }
             string mode = $"{(near ? " near" : "")}{(trap ? " trap" : "")}{(stay ? " stay" : "")}{(order ? " order（命令補漏水）" : "")}{(off ? " off（對照：路線關）" : "")}";
             Log($"情境 suitrun{mode}：{bot.Name} 在 {Storage.HullName(here)}｜A：{Storage.HullName(r1)}（{(near ? "沒有破洞" : $"水 85%、破洞 {made.Count}")}）｜B：{(stay ? "沒有" : $"{Storage.HullName(r2)}（直線 {Vector2.Distance(r2.WorldPosition, bot.WorldPosition) / 100f:0} 公尺）")}");
@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
                     }
                     if (at < 60 && !bot.IsDead) { return; }
                     ended = true;
-                    SuitRun.TestOff = false;
+                    SuitRun.Settings.Enabled = true;
                     Submarine.LockY = false;
                     Unlock();
                     if (order && !bot.IsDead) { bot.SetOrder(new Order(OrderPrefab.Dismissal, null), isNewOrder: true, speak: false); }

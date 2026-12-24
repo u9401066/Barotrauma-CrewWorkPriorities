@@ -115,7 +115,7 @@ flowchart TD
 遊戲會停 0.26 到 1.6 秒；2.26.0 起由 `<Board livecheck>` 決定：`end`（預設，只在回合結束時）、`spread`（開局約 60 秒起也跑，一部分一部分
 放進各格畫面剩下的時間；最貴的一部分仍在一格裡用約 60 毫秒）、`start`（照 2.25.2）。想在回合還在進行時就看到失敗，用 `spread`。
 
-開發測試通道裡的 `cwp:selftest` 跑同樣的檢查，再加上會改動回合的部分（真的下命令、模式關掉再打開、在租約裡製造錯誤、暫時標記砲塔）；這些在 `cwp_board check` 裡永遠不跑。
+複製[測試通道](#實測)進去之後，`cwp:selftest` 跑同樣的檢查，再加上會改動回合的部分（真的下命令、模式關掉再打開、在租約裡製造錯誤、暫時標記砲塔）；這些在 `cwp_board check` 裡永遠不跑。
 
 | 部分 | 檢查什麼（每項都可能失敗） |
 | --- | --- |
@@ -540,8 +540,14 @@ OldClass -> NewClass
 
 ## 實測
 
-測試通道的程式在 `CrewWorkPriorities/CSharp/Shared/Dev`，只有在 `LocalMods/CrewWorkPriorities/devtest.flag` 存在時才會啟用。
-**正式遊玩前請刪除這個檔案。**
+測試通道（情境、指令、`cwp:selftest`）在 `tools/devtest`，不是模組的一部分（2.27.0）：玩家拿到的只有自檢（`CSharp/Shared/Dev`）。
+`build.ps1 -DevTest` 和 `install-to-game.ps1 -DevTest` 會把它複製到自檢旁邊，成為同一個類別的其他部分。只有在
+`LocalMods/CrewWorkPriorities/devtest.flag` 存在時才會啟用。**正式遊玩前請刪除這個檔案，再不加 `-DevTest` 安裝一次。**
+
+模組只透過沒有內容的 `partial` 方法呼叫它（`CrewWorkPrioritiesPlugin.StartHarness`，以及自檢裡會改動回合的部分：`BoardInvasive`、
+`MindsInvasive`、`SettingsInvasive`）；沒有測試通道時，編譯器會直接去掉這些呼叫。測試通道在功能裡要讀或要設定的東西，放在它的
+`Features.<區域>.cs`。改功能時可能弄壞它而沒有人發現：hook 在暫存了 `tools/devtest` 的檔案時、以及發布時，會連它一起編譯。
+壞掉而沒有人需要的情境就刪除，不要移植。
 
 ### 開始之前
 
@@ -554,8 +560,8 @@ OldClass -> NewClass
 
 ### 執行步驟
 
-1. 用 `.\install-to-game.ps1` 安裝模組。如果不想更動已安裝的版本，可以把 repo 的 `CrewWorkPriorities` 資料夾複製到
-   例如 `LocalMods/CWPTest`，再把 `config_player.xml` 裡的 `LocalMods/CrewWorkPriorities/filelist.xml` 改成新資料夾的路徑。
+1. 用 `.\install-to-game.ps1 -DevTest` 安裝模組和測試通道。如果不想更動已安裝的版本，可以把 repo 的 `CrewWorkPriorities` 資料夾複製到
+   例如 `LocalMods/CWPTest`，把 `tools/devtest` 的檔案複製到它的 `CSharp/Shared/Dev`，再把 `config_player.xml` 裡的 `LocalMods/CrewWorkPriorities/filelist.xml` 改成新資料夾的路徑。
    旗標檔和指令檔仍要放在 `LocalMods/CrewWorkPriorities`。
 2. 建立空白檔案 `devtest.flag`。
 3. 用隨機密碼和其他連接埠啟動伺服器，並把輸出寫到檔案。目前的測試都在 Git Bash 裡執行，輸出會原樣存下，
@@ -567,7 +573,7 @@ OldClass -> NewClass
 
 4. 等到出現 `[CWP 測試] 開發測試通道已啟用`，下一行應該是 `[CWP] 已載入設定 … 84/85 段模組設定、0 個警告`
    （2.21.3；少的那一段是已經停用的 `<HomePort>`）。
-   兩行都沒有出現，表示模組沒有載入，請搜尋 `Compilation failed`。
+   兩行都沒有出現，表示模組沒有載入，請搜尋 `Compilation failed`。只有第二行，表示沒有把測試通道複製進去。
 5. 把指令寫進 `devtest_cmd.txt`，每行一個。請先寫到暫存檔再改名，以免伺服器讀到只寫了一半的內容。
    伺服器每秒讀取一次，讀完就刪除。`cwp:` 開頭的是測試指令，其餘的是伺服器主控台指令，例如：
 

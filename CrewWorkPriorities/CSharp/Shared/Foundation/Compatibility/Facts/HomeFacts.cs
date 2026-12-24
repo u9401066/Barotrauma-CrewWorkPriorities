@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     /// pens, planters, which fill and empty themselves), the pens' generator type, and the tags of the station's vent pests.
     /// Declared by an adapter by name (CWP references no other mod's assembly); the queries are cached per prefab.
     /// </summary>
-    internal static class HomeFacts
+    internal static partial class HomeFacts
     {
         /// <summary>The declared resident-machine component type names (a component of the type or derived from it).</summary>
         private static readonly HashSet<string> machineTypes = new HashSet<string>(StringComparer.Ordinal);
@@ -88,22 +88,6 @@ namespace CrewWorkPriorities
             }
             pests[prefab] = pest;
             return pest;
-        }
-
-        /// <summary>
-        /// The kind of a component type chain given by name (a type and its base types, most derived first): 2 a pen type, 1 a
-        /// resident machine type, 0 neither. For the dev checks, which can't build Home &amp; Harbor's types.
-        /// </summary>
-        public static byte KindOfChain(IReadOnlyList<string> typeNames)
-        {
-            if (typeNames == null) { return 0; }
-            byte kind = 0;
-            for (int i = 0; i < typeNames.Count; i++)
-            {
-                if (penTypes.Contains(typeNames[i])) { return 2; }
-                if (machineTypes.Contains(typeNames[i])) { kind = 1; }
-            }
-            return kind;
         }
 
         /// <summary>The prefab's kind (0 when nothing is declared, without caching).</summary>

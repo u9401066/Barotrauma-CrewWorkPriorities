@@ -236,13 +236,10 @@ namespace CrewWorkPriorities
         internal static string RodJobOn(Item reactor) => reactor != null && jobs.TryGetValue(reactor, out var job) ? $"{job.Bot.Name} {job.Objective.What}" : null;
 
         /// <summary>
-        /// For the smoke checks and BurnWhyNot: a warden would feed this reactor this rod (structural: the warden and the
-        /// board's fuel kind on, the reactor swap-only, it takes the rod, like for like on manual control, and the rod outlasts
-        /// the staging round trip, so leftovers stop counting spent on swap-only subs).
+        /// A warden would feed this reactor this rod (structural: the warden and the board's fuel kind on, the reactor swap-only, it takes
+        /// the rod, like for like on manual control, and the rod outlasts the staging round trip, so leftovers stop counting spent on
+        /// swap-only subs).
         /// </summary>
-        internal static bool WardenFeedsRod(Item reactor, Item rod) => reactor != null && watches.TryGetValue(reactor, out var watch) && WardenFeeds(watch, rod);
-
-        /// <summary>See <see cref="WardenFeedsRod"/>.</summary>
         private static bool WardenFeeds(Watch watch, Item rod)
         {
             if (!Fixes || rod == null || !watch.SwapOnly || watch.Item.Submarine != Submarine.MainSub || !watch.Container.CanBeContained(rod)) { return false; }
@@ -253,22 +250,6 @@ namespace CrewWorkPriorities
             }
             if (!Settings.Chain) { return false; }
             return BurnOf(watch, System.Math.Max(LiveRods(watch.Container).Count(), 1)).Outlasts(rod, watch.View.StageSeconds);
-        }
-
-        /// <summary>
-        /// For the upkeep smoke: the most a worn rod in this reactor comes out at under the rule (%): with a warden feeding
-        /// it the last-rod swap point at the burn now; otherwise 2.20.7's line, or earlier when the rod would run out within
-        /// the hold safety first.
-        /// </summary>
-        internal static float WorstPull(Item reactor, Item rod)
-        {
-            if (reactor == null || rod == null) { return float.NaN; }
-            if (watches.TryGetValue(reactor, out var watch) && Fixes && watch.SwapOnly && watch.Item.Submarine == Submarine.MainSub)
-            {
-                float burn = FuelClock.BurnNow(Exempt(reactor) ? 0f : watch.Reactor.FissionRate, Consumption(watch.Reactor));
-                return rod.MaxCondition > 0f ? 100f * burn * System.Math.Max(Settings.SwapAt, Settings.LastSwapAt) / rod.MaxCondition : 0f;
-            }
-            return System.Math.Max(PullAt(rod.Prefab), RateOf(reactor) * HoldSafety);
         }
 
         /// <summary>cwp_status: the warden's numbers this round.</summary>

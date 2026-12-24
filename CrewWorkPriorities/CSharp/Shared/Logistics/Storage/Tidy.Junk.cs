@@ -22,18 +22,6 @@ namespace CrewWorkPriorities
             return today;
         }
 
-        /// <summary>What tidying would put back now (the smoke check): the same choice as a trip, without starting one.</summary>
-        internal static List<Item> JunkFor(Character character)
-        {
-            var profile = Config.GetProfile(character);
-            if (profile == null || character.Inventory is not CharacterInventory inv || character.AIController is not HumanAIController ai) { return new List<Item>(); }
-            var kept = Kept(character, profile, Loadout.CarryFor(character, profile), ai, inv, full: false);
-            return CarryLedger.Settings.On ? CarryLedger.Orphans(character, kept, GameClock.Now) : OldJunk(character, inv, kept);
-        }
-
-        /// <summary>The item the bot's tidying trip is carrying now (null: none).</summary>
-        internal static Item TripItem(Character character) => states.TryGetValue(character, out var state) && state.Objective != null ? state.Item : null;
-
         /// <summary>2.20.6's choice: backpack-slot stacks with nothing kept in them (or inside them), and a few things from the bags.</summary>
         private static List<Item> OldJunk(Character character, CharacterInventory inv, Dictionary<Item, string> kept)
         {

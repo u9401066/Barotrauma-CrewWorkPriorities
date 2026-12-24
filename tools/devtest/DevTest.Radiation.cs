@@ -117,7 +117,7 @@ namespace CrewWorkPriorities
                 run.Source = spawned;
                 Hazards.TestSource(spawned, TestRadius, 2f);
             });
-            RescueGate.ForgetAboard();
+            SupplySource.Forget();
             run.Before = MedBrief.TestCounts;
             Log($"情境 {label}：來源放進 {Storage.HullName(box.CurrentHull)} 的 {box.Name}；站在旁邊 {run.Near.Name}、已受輻射 {run.A.Name} 80{(run.B != run.A ? $"／{run.B.Name} 60" : "")}、被叫去櫃子 {run.Worker.Name}；" +
                 $"醫官 {medic.Name}{(nomeds ? $"，拿走 {removed} 個治輻射病的藥" : "，身上 3 支消輻靈")}；{run.Seconds} 秒");

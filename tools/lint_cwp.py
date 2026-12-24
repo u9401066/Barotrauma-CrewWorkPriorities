@@ -154,7 +154,8 @@ Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/
 Scoped run (2.22.7, the pre-commit hook; the rules are the same):
   python lint_cwp.py <CSharp/Shared dir> --files <list> [--new <dir>] [--old <dir>]
   <list> is a UTF-8 file of paths relative to <CSharp/Shared dir>, one per line (the changed files; a deleted one too).
-  The error rules run on those files only. Their text is read from --new <dir>/<path> (a snapshot, e.g. the staged
+  The hook lists a file of tools/devtest/ (the test harness, 2.27.0) as Dev/<file>, where -DevTest puts it; a whole-source run
+  reads the mod only. The error rules run on those files only. Their text is read from --new <dir>/<path> (a snapshot, e.g. the staged
   version) or else from <CSharp/Shared dir>. The ratchets are not compared with tools/ratchet.txt: each counted rule is
   counted in the old versions (--old <dir>/<path>; a missing file counts 0) and in the new versions of those files only,
   and an increase fails (`RATCHET delta ...`). Without --old the ratchets are only counted. The whole-source checks

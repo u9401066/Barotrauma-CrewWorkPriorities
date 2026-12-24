@@ -39,9 +39,6 @@ namespace CrewWorkPriorities
             asked = (user, health, limb, GameClock.Now);
         }
 
-        /// <summary>For the test harness: the patient the next item score is for.</summary>
-        internal static CharacterHealth AskedHealth => asked.At == GameClock.Now ? asked.Health : null;
-
         /// <summary>
         /// What vanilla would consider using (asked as its rescuer asks, with this user's filters), for CWP's own decisions
         /// and reports. Vanilla reads the patient it scores items for from its own question right before (only
@@ -347,26 +344,6 @@ namespace CrewWorkPriorities
             }
             o.Early = helping.Count > 0 && !enough && o.Late == null;
             return o;
-        }
-
-        /// <summary>
-        /// Every affliction an entry or a maker looks for (requires, forbids, given, ifany, orwith, eased, &lt;Hold&gt;): what
-        /// the test harness shows.
-        /// </summary>
-        internal static HashSet<Identifier> ConditionAfflictions()
-        {
-            Build();
-            var ids = new HashSet<Identifier>(holds.Select(h => h.Affliction).Concat(BedIds()));
-            foreach (var r in conditions.Values.SelectMany(c => c.Remedies).Concat(producers.Values.SelectMany(p => p)))
-            {
-                ids.UnionWith(Split(r.Requires));
-                ids.UnionWith(ForbidIds(r.Forbids));
-                ids.UnionWith(Split(r.Given));
-                ids.UnionWith(Split(r.IfAny));
-                ids.UnionWith(Split(r.OrWith));
-                ids.UnionWith(Split(r.Eased));
-            }
-            return ids;
         }
 
         private static IEnumerable<Identifier> Split(string ids) =>

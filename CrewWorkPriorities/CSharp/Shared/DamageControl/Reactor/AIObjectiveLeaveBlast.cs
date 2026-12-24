@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
     /// rather than cross the flames (<see cref="Meltdown.Route"/>; live run 135). 2.22.5: one of the retreats on
     /// <see cref="CwpRetreat"/> (the go-to and the diving gear kept on are the base's; no reset of its own, as before).
     /// </summary>
-    internal sealed class AIObjectiveLeaveBlast : CwpRetreat
+    internal sealed partial class AIObjectiveLeaveBlast : CwpRetreat
     {
         private const double PlanInterval = 0.5;
         /// <summary>A room the go-to gave up on, or a crossing the fire escape turned it back from, is left alone this long.</summary>
@@ -50,9 +50,6 @@ namespace CrewWorkPriorities
         /// out of the flames and of rising water still go first, and air (PriorityRules).
         /// </summary>
         internal bool KeepsOut => Holding && Meltdown.OutOfReach(character.WorldPosition, reactor);
-
-        /// <summary>For the test harness: how it is getting out (or waiting).</summary>
-        internal Meltdown.WayKind Kind => way.Kind;
 
         public AIObjectiveLeaveBlast(Character character, AIObjectiveManager objectiveManager, Item reactor) : base(character, objectiveManager, 1f)
         {

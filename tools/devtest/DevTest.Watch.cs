@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         {
             bool off = parts.Contains("off");
             string label = off ? "watch off" : "watch";
-            Watch.TestOff = off;
+            Watch.Settings.Enabled = !off;
             var bots = ManagedBots().Where(c => !c.IsDead && !c.IsIncapacitated).ToList();
             var patient = bots.FirstOrDefault(c => !c.IsMedic && !Triage.Critical(c));
             if (!NtBridge.Present || patient == null || !bots.Any(c => c != patient && WorldState.IsCaregiver(c)))
@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
                         if (!off) { Check($"{label}：5 秒時兩處都在觀察", watchedBoth); }
                         Check($"{label}：左手到 30 之後 15 秒內有人去治療", takenAt >= 0 && takenAt <= 15.0, takenAt < 0 ? "沒有" : $"+{takenAt:0.0}s");
                     }
-                    Watch.TestOff = false;
+                    Watch.Settings.Enabled = true;
                     Restore(touched, patient);
                     Log($"情境 {label} 結果：{(invalid ? "結果不準｜" : "")}{Watch.Summary()}｜{RescueGate.Summary()}｜通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
                 });

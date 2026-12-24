@@ -192,12 +192,6 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.2 (K4, SPEC M5): the repair filter above as one call (the actuated repair duty's abort, the damage board's cell):
-        /// true when the bot may repair <paramref name="item"/> now.
-        /// </summary>
-        internal static bool Allowed(Character bot, Item item) => Denied(bot, item, quiet: true) == null;
-
-        /// <summary>
         /// Why the repair filter keeps the bot off the device now (null: it may): corroding under water until pumped out, in a
         /// compartment shut in for its fire, the station gate, a tethered bot's leash. <paramref name="quiet"/>: the station
         /// gate doesn't write its line.

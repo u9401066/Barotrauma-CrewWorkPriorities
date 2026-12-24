@@ -96,9 +96,6 @@ namespace CrewWorkPriorities
             Speech.Say(speaker, Talk.Alert, Topic.Damage, text, $"cwphomeair{station.ID}", 60f, crew: true);
         }
 
-        /// <summary>The oxygen machine in this very room (the emptiest of several), or null when the room has none of its own (the smoke check asks).</summary>
-        internal static Item RoomMachineItem(Hull hull, out float level) => RoomMachine(hull?.Submarine, hull, out level)?.Item;
-
         /// <summary>The oxygen machine in this very room of <paramref name="sub"/> (the emptiest of several), or null; <paramref name="level"/>: what is left in it.</summary>
         private static Machine RoomMachine(Submarine sub, Hull hull, out float level)
         {

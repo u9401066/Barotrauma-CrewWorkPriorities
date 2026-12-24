@@ -61,9 +61,6 @@ namespace CrewWorkPriorities
                 .Where(ShipFacts.HomeDoor)
                 .Distinct();
 
-        /// <summary>For the test harness: the doors that shut this room's compartment in (duct blocks left out).</summary>
-        internal static List<Door> BoundaryOf(Hull room) => room == null ? new List<Door>() : Boundary(Compartment(room)).Where(d => !d.Impassable).ToList();
-
         /// <summary>What a room of a compartment being shut in is worth to a bot kept out of it (vanilla's unsafe line is 40).</summary>
         private const float ShutInSafety = 10f;
 

@@ -184,13 +184,8 @@ namespace CrewWorkPriorities
             hot.Contains(gun) ? $"威脅 {gun.Threat:0.#}" : FieldsOfFire.Asked(gun) ? "掩護船外工作的人" : CoversLead(gun, 0f) ? "打得到領頭的敵人，還沒進射程" : $"射界有敵蹤 {gun.Facing:0.#}，還沒進射程";
 
         /// <summary>
-        /// For the smoke check: the plan's view of these bots for these turrets as the live plan builds it (skill, the turret
-        /// each one's task points at now, walking seconds, what drafting it costs; not held).
-        /// </summary>
-        internal static List<PlanHand> HandsFor(IReadOnlyList<Character> bots, List<Gun> cand, double now) => HandsFor(bots, cand, now, GunOn, minds: true);
-
-        /// <summary>
-        /// The same, choosing the costs (2.21.0): <paramref name="board"/> the board's (lease seconds, tether), else 2.20.7's;
+        /// The plan's view of these bots for these turrets (skill, the turret each one's task points at now, walking seconds, what
+        /// drafting it costs), choosing the costs (2.21.0): <paramref name="board"/> the board's (lease seconds, tether), else 2.20.7's;
         /// <paramref name="minds"/> with the minds' term in the draft (the smoke check compares both at strength 0).
         /// </summary>
         internal static List<PlanHand> HandsFor(IReadOnlyList<Character> bots, List<Gun> cand, double now, bool board, bool minds) =>
@@ -205,17 +200,11 @@ namespace CrewWorkPriorities
                     false, draft, walk);
             }).ToList();
 
-        /// <summary>For the smoke check: walking seconds from the bot to the turret as the plan counts them.</summary>
-        internal static float WalkSeconds(Character bot, Gun g) => Walk(bot, g);
-
         /// <summary>
         /// For the smoke check: the watch, its turret, the second gunner, its turret and how long it has been working at
         /// something else (0: at its turret), and every post.
         /// </summary>
         internal static (Character Watcher, Gun WatchGun, Character Mate, Gun MateGun, double MateAway, IReadOnlyList<(Character Bot, Gun Gun)> Posts) Duty =>
             (watcher, GunOf(watch), mate, GunOf(mateWatch), double.IsNaN(mateAway) ? 0.0 : GameClock.Now - mateAway, posts.Select(p => (p.Key, p.Value.Gun)).ToList());
-
-        /// <summary>For the smoke check: a second gunner kept from its turret longer than this has been held on to too long (the release delay plus two updates).</summary>
-        internal static double MateAwayLimit => HandoverDelay + 2 * UpdateInterval;
     }
 }

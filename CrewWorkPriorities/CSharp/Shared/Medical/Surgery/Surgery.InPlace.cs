@@ -32,15 +32,6 @@ namespace CrewWorkPriorities
         /// <summary>The note while the medic bags a respiratory arrest before the drag (the harness counts it like the one above).</summary>
         internal const string AirwayFirstNote = "先就地處置：用身上的通氣器材把氧氣補回來，再拖去病床（最多 8 秒）";
 
-        /// <summary>The test harness: the medic began treating this patient in place at <paramref name="at"/> (NaN: not yet).</summary>
-        internal static void SetTreatingFirst(Character p, double at)
-        {
-            if (p == null) { return; }
-            if (double.IsNaN(at)) { treatingFirst.Remove(p); airwayFirst.Remove(p); }
-            else { treatingFirst[p] = at; airwayFirst[p] = at; }
-            decisions.Clear();
-        }
-
         /// <summary>A transfer started (or the round, the test): in-place time starts over (null: for everyone).</summary>
         private static void ForgetInPlace(Character p)
         {

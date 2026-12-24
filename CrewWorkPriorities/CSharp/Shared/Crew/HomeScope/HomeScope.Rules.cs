@@ -131,12 +131,6 @@ namespace CrewWorkPriorities
             MayDraw(origin == HomePlace.Away ? itemSide : origin, consumer, DrawNeed.Rescue, 0, 0, consumerHasUsableAtHome);
 
         /// <summary>
-        /// The consumer's own item counts as "has usable" only when it fits, is worth using (a 10 % tank isn't), isn't
-        /// locked away and can be reached: one spent tank must not block a draw.
-        /// </summary>
-        internal static bool Usable(bool fits, bool worth, bool locked, bool reachable) => fits && worth && !locked && reachable;
-
-        /// <summary>
         /// A bot may put on (or use up) a piece of gear of this origin where it stands (checked by cwp:selftest): the crew's
         /// own (the sub's) and what came from away anywhere at home; the station's only by a bot that is in the station
         /// (a suit for a flood or a trip out from there). A worn station suit stays the station's and goes back there.
@@ -209,12 +203,5 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool PatientHere(bool crewSub, bool station, bool stationHome, bool stationLife, bool lifeCritical) =>
             crewSub || (station && (stationHome || (lifeCritical && stationLife)));
-
-        /// <summary>
-        /// A resident machine of the station (Home &amp; Harbor's workstation, pen, planter: every resource generator) by its
-        /// component types' names, as declared to <see cref="HomeFacts"/> (2.22.7, H1: the names are the adapter's; none
-        /// declared: false).
-        /// </summary>
-        internal static bool IsHarborMachineType(IReadOnlyList<string> typeNames) => HomeFacts.KindOfChain(typeNames) != 0;
     }
 }
