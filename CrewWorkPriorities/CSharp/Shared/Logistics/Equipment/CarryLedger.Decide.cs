@@ -40,7 +40,6 @@ namespace CrewWorkPriorities
         private static Dictionary<Item, double> logged => Mine.logged;
         private static Dictionary<Character, double> nextSummary => Mine.nextSummary;
         private static ref int returned => ref Mine.returned;
-        private static ref int shadowed => ref Mine.shadowed;
         private const double LogHold = 600.0;
 
         /// <summary>
@@ -112,10 +111,6 @@ namespace CrewWorkPriorities
             return null;
         }
 
-        /// <summary>Somebody keeps the item on the bot: the ledger's verdict, or (&lt;Carry ledger="shadow"/"off"&gt;) tidying's list alone.</summary>
-        internal static bool Keeps(Character bot, Item item, IReadOnlyDictionary<Item, string> kept, double now) =>
-            Settings.On ? KeptBy(bot, item, kept, now, out _) != null : kept.ContainsKey(item);
-
         /// <summary>
         /// The items tidying would put back, by the ledger: every unit with no keeper in its slot (see <see cref="UnitKeptBy"/>),
         /// backpack slots first. <paramref name="kept"/>: tidying's list (<see cref="Tidy.KeptWhy"/>). <paramref name="slotsOnly"/>:
@@ -150,21 +145,9 @@ namespace CrewWorkPriorities
         internal static void NoteReturn(Character bot, Item item, double now)
         {
             returned++;
-            if (!Settings.On || Seen(item, now)) { return; }
+            if (Seen(item, now)) { return; }
             var unit = item.Container != null && item.Container.GetRootInventoryOwner() == bot ? $"（在 {item.Container.Name} 裡）" : "";
             Log($"{bot.Name}：{item.Name}{unit} 歸還（{WhyBack(bot, item, now)}）", Color.LightBlue);
-        }
-
-        /// <summary>Shadow mode: what the ledger would put back that tidying today leaves (once per item every 10 minutes).</summary>
-        internal static void NoteShadow(Character bot, IEnumerable<Item> ledger, ICollection<Item> today, double now)
-        {
-            foreach (var item in ledger)
-            {
-                if (today.Contains(item) || Seen(item, now)) { continue; }
-                shadowed++;
-                var unit = item.Container != null && item.Container.GetRootInventoryOwner() == bot ? $"（在 {item.Container.Name} 裡）" : "";
-                Log($"（影子）{bot.Name}：{item.Name}{unit} 會歸還（{WhyBack(bot, item, now)}）", Color.Gray);
-            }
         }
 
         private static bool Seen(Item item, double now)
@@ -178,7 +161,7 @@ namespace CrewWorkPriorities
         /// <summary>From the per-bot hook: the line "身上 N 件：有主 a、無主 b" every &lt;Carry summary&gt; seconds per bot.</summary>
         private static void SummaryLine(Character bot, double now)
         {
-            if (Settings.Off || Settings.Summary <= 0f) { return; }
+            if (Settings.Summary <= 0f) { return; }
             if (!nextSummary.TryGetValue(bot, out double due))
             {
                 // The first line a while into the round, not with everyone at the start.
@@ -208,7 +191,7 @@ namespace CrewWorkPriorities
             if (!Config.IsAuthority) { return "[CWP 攜帶] 只在伺服器或單人模式有資料"; }
             string filter = string.IsNullOrWhiteSpace(args) ? null : args.Trim();
             double now = GameClock.Now;
-            var lines = new List<string> { $"[CWP 攜帶] 帳本 {Settings.Ledger}｜{Summary()}" };
+            var lines = new List<string> { $"[CWP 攜帶] {Summary()}" };
             foreach (var bot in Character.CharacterList)
             {
                 if (!Config.IsManagedBot(bot) || bot.Inventory is not CharacterInventory inv) { continue; }

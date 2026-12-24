@@ -3,7 +3,7 @@
 // Target the bot, WorkOffer.PinnedTo: no other bot may take it; the board still decides when, the bot's higher work wins),
 // Rest at the old band (<Tidy priority> 20, or the blocked restock's rank up to <Tidy fullpriority> 45), class Chore, 0
 // lives (A-7.5). The restock pass chooses the stack (Tidy.TryStart, the ladder's place and gate); the grant starts 2.22.6's
-// move (AIObjectiveMoveItem, DropIfFails false; vanilla's cleanup with <Storage homes="false">) through the trip table at
+// move (AIObjectiveMoveItem, DropIfFails false) through the trip table at
 // that priority (Cond.Peace), timed out after 180 s; the end is judged in Tidy.Trips.cs as 2.22.6's Settle did.
 using Barotrauma;
 using Microsoft.Xna.Framework;
@@ -74,9 +74,9 @@ namespace CrewWorkPriorities
             if (manager == null || bot != state.Bot || !ShipMode.Gate(ShipGate.ChoresNoBoarding) || !Offered(state, now)) { return null; }
             var item = state.Want;
             var target = state.WantTarget;
-            if (target != null && (target.Removed || state.WantBox == null)) { return null; }
+            if (target == null || target.Removed || state.WantBox == null) { return null; }
             // 2.26.0: chosen up to two scans ago: gone, or spoken for by now, and another is asked for before anybody sets out.
-            if (target != null && !Storage.HasPlace(state.WantBox, item, bot))
+            if (!Storage.HasPlace(state.WantBox, item, bot))
             {
                 state.WantBox = Storage.HomeFor(item, bot);
                 state.WantTarget = target = state.WantBox?.Item;
@@ -86,15 +86,13 @@ namespace CrewWorkPriorities
                     return null;
                 }
             }
-            AIObjective objective = target == null
-                ? new AIObjectiveCleanupItem(item, bot, manager)
-                : new AIObjectiveMoveItem(bot, item, manager, null, state.WantBox)
-                {
-                    TakeWholeStack = true,
-                    // Can't put it in: it stays on the bot (judged when the trip ends), never dropped where it stands.
-                    DropIfFails = false,
-                    Equip = false
-                };
+            var objective = new AIObjectiveMoveItem(bot, item, manager, null, state.WantBox)
+            {
+                TakeWholeStack = true,
+                // Can't put it in: it stays on the bot (judged when the trip ends), never dropped where it stands.
+                DropIfFails = false,
+                Equip = false
+            };
             var act = BoardJobs.Carry(bot, objective, new TripInfo(GearKind.Stow, item.Name, state.WantPriority, Cond.Peace), lease => AbortTidy(state));
             if (act == null) { return null; }
             // 2.22.7 recheck 3 (r3a-2): only its own time limit is a failure; its other stops are the bot called away.
@@ -104,11 +102,11 @@ namespace CrewWorkPriorities
             state.Target = target;
             state.Started = now;
             state.TimedOut = false;
-            state.StartGap = target != null ? Vector2.Distance(bot.WorldPosition, target.WorldPosition) : 0f;
+            state.StartGap = Vector2.Distance(bot.WorldPosition, target.WorldPosition);
             state.Want = state.WantTarget = null;
             state.WantBox = null;
             NoteTripItem(item);
-            if (target != null) { Storage.NoteDecision(bot, item, target); }
+            Storage.NoteDecision(bot, item, target);
             CarryLedger.NoteReturn(bot, item, now);
             if (BoardJobs.Wave2) { Log.Detail(LogArea.Board, $"[CWP 雜務] 整理口袋 {bot.Name}（只給自己；{item.Name}{(target != null ? $" → {target.Name}" : "")}）", Color.LightBlue); }
             return act;

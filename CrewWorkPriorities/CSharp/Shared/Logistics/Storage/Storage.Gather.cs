@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
                         if (gain < bestGain || (gain == bestGain && distance >= bestDistance)) { continue; }
                         bestGain = gain;
                         bestDistance = distance;
-                        find.Best = new Move { Item = item, From = from, To = to, Want = HomeZone(item.Prefab), Gather = true, Count = StackOf(item), Toward = toward };
+                        find.Best = new Move { Item = item, From = from, To = to, Gather = true, Count = StackOf(item), Toward = toward };
                     }
                     if (n == list.Count - 1 || looked >= GatherBudget) { gatherCursor = (gatherCursor + n + 1) % list.Count; }
                 }

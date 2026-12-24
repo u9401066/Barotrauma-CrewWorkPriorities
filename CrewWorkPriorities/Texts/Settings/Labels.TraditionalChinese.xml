@@ -744,15 +744,6 @@
   <cwp.setting.refuel.leaveoxygen>離開時氧氣補到（%）</cwp.setting.refuel.leaveoxygen>
   <cwp.setting.refuel.leavefuel>離開時燃料補到（%）</cwp.setting.refuel.leavefuel>
   <cwp.setting.refuel.topuppriority>補滿的優先度</cwp.setting.refuel.topuppriority>
-  <cwp.setting.homeport.enabled>舊：啟用</cwp.setting.homeport.enabled>
-  <cwp.setting.homeport.oxygen>舊：氧氣</cwp.setting.homeport.oxygen>
-  <cwp.setting.homeport.fuel>舊：燃料</cwp.setting.homeport.fuel>
-  <cwp.setting.homeport.critical>舊：危急</cwp.setting.homeport.critical>
-  <cwp.setting.homeport.lead>舊：提前量</cwp.setting.homeport.lead>
-  <cwp.setting.homeport.priority>舊：優先度</cwp.setting.homeport.priority>
-  <cwp.setting.homeport.air>舊：空氣警告</cwp.setting.homeport.air>
-  <cwp.setting.homeport.spareoxygen>舊：備用氧氣</cwp.setting.homeport.spareoxygen>
-  <cwp.setting.homeport.sparefuel>舊：備用燃料</cwp.setting.homeport.sparefuel>
   <cwp.setting.floorsweep.enabled>啟用</cwp.setting.floorsweep.enabled>
   <cwp.setting.floorsweep.enabled.desc>地上的東西撿起來收好。</cwp.setting.floorsweep.enabled.desc>
   <cwp.setting.floorsweep.priority>優先度</cwp.setting.floorsweep.priority>
@@ -765,8 +756,6 @@
   <cwp.setting.storage.reshelve.desc>平時把放錯區的東西搬回去。</cwp.setting.storage.reshelve.desc>
   <cwp.setting.storage.reshelvepriority>歸位的優先度</cwp.setting.storage.reshelvepriority>
   <cwp.setting.storage.range>併入分區的距離</cwp.setting.storage.range>
-  <cwp.setting.storage.homes>主櫃</cwp.setting.storage.homes>
-  <cwp.setting.storage.homes.desc>每類東西在每一處有一個主櫃。</cwp.setting.storage.homes.desc>
   <cwp.setting.storage.gather>集中到主櫃</cwp.setting.storage.gather>
   <cwp.setting.storage.gather.desc>平時把散開的東西集中到主櫃。</cwp.setting.storage.gather.desc>
   <cwp.setting.storage.moves>同時搬幾件</cwp.setting.storage.moves>
@@ -778,7 +767,6 @@
   <cwp.setting.tidy.enabled.desc>bot 把東西收進櫃子。</cwp.setting.tidy.enabled.desc>
   <cwp.setting.tidy.priority>優先度</cwp.setting.tidy.priority>
   <cwp.setting.tidy.fullpriority>滿了時的優先度</cwp.setting.tidy.fullpriority>
-  <cwp.setting.carry.ledger>攜帶帳本</cwp.setting.carry.ledger>
   <cwp.setting.carry.grace>寬限（秒）</cwp.setting.carry.grace>
   <cwp.setting.carry.unequipped>換手後等幾秒放手</cwp.setting.carry.unequipped>
   <cwp.setting.carry.free>先騰出位置</cwp.setting.carry.free>
@@ -1202,7 +1190,6 @@
   <cwp.section.helm>駕駛值班</cwp.section.helm>
   <cwp.section.home>家園範圍</cwp.section.home>
   <cwp.section.homefixes>母港修正</cwp.section.homefixes>
-  <cwp.section.homeport>自家哨站（舊）</cwp.section.homeport>
   <cwp.section.homestock>庫存目標</cwp.section.homestock>
   <cwp.section.husks>畫皮</cwp.section.husks>
   <cwp.section.incidentfixes>事故修正</cwp.section.incidentfixes>

@@ -346,8 +346,6 @@
   <cwplog.9e6859d9>要開船了：哨站 [0] 的維生機器[1]（離家標準：供氧 [2]%、燃料 [3]%）[4]</cwplog.9e6859d9>
   <cwplog.b647f4fe>都在離家標準以上</cwplog.b647f4fe>
   <cwplog.decbb869>，還在站裡的人先補好再上船</cwplog.decbb869>
-  <!-- Logistics/Refuel/Refuel.LegacySettings.cs -->
-  <cwplog.0664d451>&lt;HomePort&gt; 已併入 &lt;Home&gt;/&lt;Refuel&gt;：[0]（之後請改寫成新的設定，&lt;HomePort&gt; 可以刪掉）</cwplog.0664d451>
   <!-- Logistics/Refuel/Refuel.cs -->
   <cwplog.a10defce>機器換燃料</cwplog.a10defce>
   <!-- Logistics/Salvage/PostBattle.cs -->
@@ -441,6 +439,7 @@
   <cwplog.b0b72fae>；同種疊上還放得下 [0] 件</cwplog.b0b72fae>
   <cwplog.c7d4063e>；最多的是 [0]</cwplog.c7d4063e>
   <!-- Logistics/Storage/Storage.Choosing.cs -->
+  <cwplog.0acf570b>未分區</cwplog.0acf570b>
   <cwplog.5b4c7515>不在家（船上或接上的自家哨站）</cwplog.5b4c7515>
   <cwplog.7f3bd175>交回原版：[0] 要收 [1]，原版自己找櫃子（[2]）</cwplog.7f3bd175>
   <cwplog.a1736d6c>[0] 沒有地方收 [1]（[2]）：不交給原版亂塞</cwplog.a1736d6c>
@@ -489,7 +488,6 @@
   <cwplog.654b5163>[0]的軍械櫃有空位的都上鎖：[1] @ [2] 只有 [3]/[4] 個會用槍的 bot 打得開 → 敵人來時其他人拿不到裡面的武器；讓船員打得開它，或把沒上鎖的櫃子指定成放武器（!櫃子 武器）</cwplog.654b5163>
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwplog.62a442f8>騰位：[0] 把充好的 [1] 從 [2] 拿到 [3]（[4]），空出位置給沒電/沒氣的</cwplog.62a442f8>
-  <cwplog.72d36e99>歸位：[0] 把 [1]（屬於[2]）從 [3]（[4]）搬到 [5]（[6]，[7]）</cwplog.72d36e99>
   <cwplog.81b25cca>集中 [0] ×[1] → [2] [3]（[4]，從 [5]）</cwplog.81b25cca>
   <cwplog.97963a68>[0]：[1] 把 [2]（剩 [3]%）從 [4] 拿到 [5]</cwplog.97963a68>
   <cwplog.f6bffbff>待售：[0] 把多出來的 [1] 從 [2] 搬到待售櫃 [3]</cwplog.f6bffbff>
@@ -497,12 +495,19 @@
   <cwplog.0409e6e7>近 10 分鐘 [0] 行收納細節只記在日誌（cwp_log 打開物流看得到）</cwplog.0409e6e7>
   <cwplog.4bc1c30b>[0]（[1]）有空位了（可用空格 [2]/[3]）</cwplog.4bc1c30b>
   <cwplog.72238d01>[0]（[1]）滿了（[2]）→ [3]</cwplog.72238d01>
+  <!-- Logistics/Storage/Storage.cs -->
+  <cwplog.133f1e4f>工作檯</cwplog.133f1e4f>
+  <cwplog.1cfa0b34>出入口</cwplog.1cfa0b34>
+  <cwplog.60972fe7>工程區</cwplog.60972fe7>
+  <cwplog.b05f589a>軍械</cwplog.b05f589a>
+  <cwplog.b179d53e>貨艙</cwplog.b179d53e>
+  <cwplog.c767267c>醫療區</cwplog.c767267c>
+  <cwplog.d12376e7>主控室</cwplog.d12376e7>
   <!-- Logistics/Storage/Tidy.Fire.cs -->
   <cwplog.59198426>滅火中收起滅火器：[0] 的 [1]（[2]%）進了 [3] @ [4]，火還在燒</cwplog.59198426>
   <cwplog.9f1a21e3>順手整理</cwplog.9f1a21e3>
   <!-- Logistics/Storage/Tidy.Trips.cs -->
   <cwplog.6d1e9ee8>走不到 [0] @ [1]（[2]）→ 這個櫃子先不用，換下一個</cwplog.6d1e9ee8>
-  <cwplog.8804e7c4>[0] 收不好 [1]（原版的整理找不到櫃子；[2]）→ 10 分鐘內不再試</cwplog.8804e7c4>
   <cwplog.940a5308>到了 [0] 卻放不進去（[1]）→ 這個櫃子先不用，換下一個</cwplog.940a5308>
   <cwplog.ce02df9e>[0] 滿了或不見了 → 下次換別的櫃子</cwplog.ce02df9e>
   <cwplog.e61819d2>[0] 到了 [1] 放不進 [2]，先放在地上（地板巡查會收）</cwplog.e61819d2>

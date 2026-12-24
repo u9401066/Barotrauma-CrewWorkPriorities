@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
         private static void CarrySmoke()
         {
             var bots = Character.CharacterList.Where(c => Config.IsManagedBot(c) && c.Inventory is CharacterInventory).ToList();
-            Log($"攜帶煙霧測試：帳本 {CarryLedger.Settings.Ledger}、受管理的 bot {bots.Count} 個｜{CarryLedger.Summary()}");
+            Log($"攜帶煙霧測試：受管理的 bot {bots.Count} 個｜{CarryLedger.Summary()}");
             CarryContentSweep();
             if (bots.Count == 0)
             {
@@ -75,12 +75,6 @@ namespace CrewWorkPriorities
             if (bagKinds.Count > 0) { Log($"攜帶：身上的袋子 {string.Join("、", bagKinds.Select(b => $"{b.Key}（{(b.Value ? "收納看得到裡面" : "整個收回")}）"))}"); }
             Check("攜帶：鎖定的常備武器在他身上、有彈藥（或是近戰），收納不收它", locks.Count == 0, Few(locks));
             Check($"攜帶：原版換手清單 {CarryLedger.Settings.Unequipped:0} 秒後放手（沒有要拿東西在手上的工作時）", listed.Count == 0, Few(listed));
-            if (!CarryLedger.Settings.On)
-            {
-                // Shadow and off: tidying chooses as 2.20.6 did (no claims, no bags); only reported.
-                Log($"攜帶（{CarryLedger.Settings.Ledger}，收納照 2.20.6，只列出）：沒有記錄 {Few(noRecord)}｜宣告又排進歸還 {Few(both)}｜看不到裡面 {Few(hidden)}", Color.Orange);
-                return;
-            }
             Check("攜帶：身上每件東西都有帳本記錄或收納要留的理由（沒有記錄的列出來）", noRecord.Count == 0, Few(noRecord));
             Check("攜帶：沒有東西同時被宣告要留又排進歸還", both.Count == 0, Few(both));
             Check("攜帶：玩家給的、陪同帶回的都不排進歸還", gifts.Count == 0, Few(gifts));

@@ -1752,7 +1752,6 @@
   <cwptext.cd4d865a>вернуть на место: [0]</cwptext.cd4d865a>
   <cwptext.fcc3d3b2>на продажу: [0]</cwptext.fcc3d3b2>
   <!-- Logistics/Storage/Storage.Choosing.cs -->
-  <cwptext.0acf570b>без зоны</cwptext.0acf570b>
   <cwptext.f1008ce8>этим ботом CWP не управляет</cwptext.f1008ce8>
   <!-- Logistics/Storage/Storage.Cold.cs -->
   <cwptext.9fb65e81>холодильник</cwptext.9fb65e81>
@@ -1765,19 +1764,10 @@
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwptext.0f4a7aff>[0]: складываю все в один шкаф.</cwptext.0f4a7aff>
   <cwptext.34bae664>[0]: почти пусто, забираю ([1]).</cwptext.34bae664>
-  <cwptext.a499dc25>[0]: лежит не там, верну на место: [1].</cwptext.a499dc25>
   <!-- Logistics/Storage/Storage.Room.cs -->
   <cwptext.361396cb>лучше продать или разобрать лишнее (cwp_storage sale &lt;ID шкафа&gt; назначает шкаф для продажи, cwp_storage decon &lt;ID шкафа&gt; — ящик для разборки)</cwptext.361396cb>
   <cwptext.6075500c>, а то, что пора разобрать, положите в ящик для разборки</cwptext.6075500c>
   <cwptext.944c465c>все, что можно продать, перенесите в шкаф для продажи #[0] (cwp_storage sale #[1])[2]</cwptext.944c465c>
-  <!-- Logistics/Storage/Storage.cs -->
-  <cwptext.133f1e4f>верстак</cwptext.133f1e4f>
-  <cwptext.1cfa0b34>шлюз</cwptext.1cfa0b34>
-  <cwptext.60972fe7>инженерный отсек</cwptext.60972fe7>
-  <cwptext.b05f589a>арсенал</cwptext.b05f589a>
-  <cwptext.b179d53e>грузовой отсек</cwptext.b179d53e>
-  <cwptext.c767267c>медотсек</cwptext.c767267c>
-  <cwptext.d12376e7>пункт управления</cwptext.d12376e7>
   <!-- Logistics/Storage/Tidy.Board.cs -->
   <cwptext.19602098>только для себя</cwptext.19602098>
   <cwptext.5842c5fd>навести порядок в карманах</cwptext.5842c5fd>

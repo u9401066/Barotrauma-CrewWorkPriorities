@@ -992,7 +992,7 @@
     主控台「[CWP 攜帶] A：X 歸還（擁有者 陪同，已結束 12 分鐘）」「[CWP 攜帶] A 身上 N 件：有主 a、無主 b（無主：…）」（每 summary 秒一次）
     「[CWP 攜帶] A 換上 Y 失敗：Z 佔著 → 先收 Z（收進 工具帶）」「[CWP 攜帶] A：X 不再等著拿回手上」；
     cwp_carry [名字] 列出每個 bot 身上每件東西的擁有者、原因、拿了多久。
-    ledger="shadow" 收納照 2.20.6（只看背包格），只在主控台記「（影子）A：X 會歸還（…）」；ledger="off" 完全照 2.20.6。
+    不要 bot 自己歸還：<Tidy enabled="false">（照原版）。
 
   畫皮與寄生蟲（<Husks>，只限我方 bot）：畫皮每一擊都會種下寄生蟲，幾分鐘內進入末期，死後屍變成新的畫皮；
   原版 bot 會拿螺絲起子近戰、把昏倒的畫皮當成「已解決」走過去，然後全員感染。本模組：
@@ -1204,7 +1204,7 @@
     優先度 reshelvepriority（預設 12，比收納、補貨都低）；沒搬成的那件 20 分鐘內不再搬。
   主控台「[CWP 收納] 分區：醫療區 3、工作檯 2…」「A 要收 X（屬於醫療區）→ 藥櫃 @ 醫務室（醫療區）」「歸位：A 把 X 從…搬到…」；
     cwp_storage 列出每個櫃子的區、分區理由、內容、放錯幾件。
-  2.20.7 起（<Storage homes="true">，預設）：每類東西有固定的家，收東西和歸位只用同一個判斷，不再互相推翻。
+  2.20.7 起：每類東西有固定的家，收東西和歸位只用同一個判斷，不再互相推翻。
     · 類別比分區更細（看物品的功能，模組物品也一樣）：藥品、醫療器材、潛水與氧氣、反應爐燃料、電池、手持武器、手持彈藥、炸藥、
       工具、焊接燃料、原料、打撈戰利品（只能拆的殘骸、怪物皮、外星遺物）、食物與植物、零件（電子零件等）、其他。
     · 每一類在每個家（船；停靠時自家哨站也各算一處）有一個「主櫃」：有專用標籤的櫃子（原版 PreferredContainer，該區的優先）；
@@ -1236,7 +1236,7 @@
       指定主櫃：cwp_storage home <類別> <櫃子編號>，重選：cwp_storage home <類別> auto，只打 cwp_storage home 看清單。
     · 工作追蹤（cwp_trace）多一行：CWP 派的每趟差事怎麼結束（完成、自己放棄、被同類換掉、條件不再成立、被更急的事搶先、做太久）
       和誰接手，「[CWP 追蹤] A：收納(X) p=20 結束：被更急的事搶先（修理 p=53）（做了 4 秒）」，同一件 30 秒內只寫一次。
-    · homes="false" 回到 2.20.6 的選法（標籤 × 分區 × 同類 × 離 bot 的距離，距離最少算 0.05），收納和地板巡查交回原版，沒有集中。
+    · gather="false" 只停掉集中；<Storage enabled="false"> 全部交回原版。（2.27.0 移除更舊的選法和它的開關 homes。）
     · 測試：cwp:selftest 的「收納冒煙」用這一局真的載入的物品和船/哨站檢查：每個物品分得出類別；地圖上只有收納家具；製造機旁邊的
       櫃子是工作檯區；架子的接線判斷和遊戲裡的氧氣流一致；每件櫃子裡和地上的東西找到的家都是有空位、不跨處的收納家具；有空位的
       櫃子收得下時一定找得到家；收納和集中選同一個櫃子，收好後不會再被搬走；每類有庫存的都有一個主櫃；船外的 bot 不會被派去櫃子。
@@ -1743,9 +1743,7 @@
     · 哨站的空氣警告（airwarn，預設 40，以前是 <HomePort air>）：只說哨站的房間，由能在哨站說話的 bot 說；船上的房間照舊由互助的缺氧警告和損管負責，沒有新的廣播。
     · 抵達回報（「[CWP 哨站] 抵達自家哨站 …」）和以前一樣。出港前整備清單的哨站那一行現在列出哨站每台機器剩多少、備品對照留底（不夠時算缺）、
       哨站還沒修的東西（只是提醒，不擋出港），以及「船上缺的，站裡有：…」（船上沒有、哨站有超過留底的東西；只是建議，bot 不會把哨站的東西搬上船）。
-    舊設定：<HomePort> 還在的話照樣讀（九個屬性都讀，不會出現「不認得的屬性」），搬到新設定裡沒寫的地方：enabled 到 <Home enabled> 和 <Refuel station>，
-      oxygen、fuel、critical、lead、priority 到 <Refuel>，air 到 <Refuel airwarn>，spareoxygen、sparefuel 到 <Home reserveoxygen reservefuel>；
-      新設定有寫的以新的為準。主控台一行「[CWP 設定] <HomePort> 已併入 <Home>/<Refuel>：…」。之後請改成新的寫法，<HomePort> 可以刪掉。
+    舊設定：2.20.5 的 <HomePort> 不再讀取（2.27.0；開局說一次），請改寫成 <Home> 和 <Refuel>。
     主控台：哨站的機器照舊「[CWP 哨站]」，船上的機器「[CWP 換燃料]」。cwp_status 的「自家哨站維生」行改成「機器換燃料：…」（船和哨站分開列）。
   測試：cwp:selftest（機器換燃料與送到有空氣處 49 項：哪些機器、能放什麼、什麼時候換、什麼時候算維生、順序、從哪一處拿、派誰、出港備品、舊設定、沒空氣的人送去哪裡）。
     這一部分也還沒有在遊戲裡跑過：停靠自家哨站時看「[CWP 哨站]」的換氧氣、哨站沒有氧氣瓶時才向船上借，以及出港整備清單的哨站那一行。
@@ -1827,7 +1825,7 @@
   這一版回答上一次實玩的問題：陪同會卡住；乘客和自家哨站的人醫療太慢（3 位非船員死亡，救回來的倖存者心跳停止，被拖去等一場不會發生的手術，
     也沒有人做 CPR）；東西收得到處都是；家裡沒人保養；空罐沒有當成日常回收；值班慢，也不換到看得到威脅的砲塔；換裝備失敗、口袋塞滿用不到的東西；
     剩一點的燃料棒從來不用，每次都換新的。
-    做法不是每個功能再補一個特例，而是讓大家都會碰的東西各有一個主人：bot 身上的東西（攜帶帳本 <Carry>）、東西的家（<Storage homes>，每類一個主櫃）、
+    做法不是每個功能再補一個特例，而是讓大家都會碰的東西各有一個主人：bot 身上的東西（攜帶帳本 <Carry>）、東西的家（<Storage>，每類一個主櫃）、
     空罐的出口（<Empties>）、砲塔的座位（<Gunnery>）。下面只列新段、新屬性和「舊做法」（回到 2.20.6 的開關）；每個屬性的完整說明在設定區各元素上面的註解。
     全部沒有在遊戲裡測試過。
 
@@ -1850,15 +1848,15 @@
     清醒但快沒氣的居民會被戴上面罩。medical.xml 多一列：手動電擊器治心跳停止，也能代替缺的 AED。
     舊做法：<Resuscitation cpr="false" lifefirst="false">、<Surgery arrestfirst="false" outsiders="false">、<Triage arrest="false">，其他屬性設 false。
 
-  收納（<Storage homes gather moves idlescan refillcheck workshop>）：每類東西在每一處（船、接上的自家哨站）有一個主櫃，記在櫃子的 cwphome 標籤上
+  收納（<Storage gather moves idlescan refillcheck workshop>）：每類東西在每一處（船、接上的自家哨站）有一個主櫃，記在櫃子的 cwphome 標籤上
     （跟著存檔）；所有收東西的路線都問同一個「家」，沒地方放時先帶著，不交給原版亂塞；平時把分散的東西集中到主櫃；充氣架要真的會充才算；
     製造機、拆解機 workshop 公尺內的櫃子算工作檯區。cwp_storage home 列出主櫃，cwp_storage home <種類> <櫃子編號> 指定、auto 改回自動。
-    舊做法：homes="false"（gather="false" 只停掉集中）。
+    gather="false" 只停掉集中；交回原版：<Storage enabled="false">。
 
-  攜帶帳本（新段 <Carry ledger grace unequipped free summary>、<Sidearm lock margin>、新指令 cwp_carry）：放到 bot 身上的每件東西都記下來，
+  攜帶帳本（新段 <Carry grace unequipped free summary>、<Sidearm lock margin>、新指令 cwp_carry）：放到 bot 身上的每件東西都記下來，
     工作、陪同、配槍、珍貴工具、玩家給的各自宣告要留的，沒人要的由順手整理收回（袋子裡的也算）；換裝備前先騰出那一格；
     原版「等一下拿回手上」unequipped 秒後放手；每個 bot 鎖定一把常備武器。
-    舊做法：ledger="shadow"（照 2.20.6 整理，只記錄帳本會收回什麼）或 ledger="off"、<Sidearm lock="false">。
+    照原版：<Tidy enabled="false">；配槍不鎖定：<Sidearm lock="false">。
 
   家裡的保養（新段 <Upkeep enabled overhaul overhaulpriority overhaulhands round interval roundpriority restock medkeep>）：
     停在友方前哨站或接上自家哨站時，低於 overhaul%（預設 95）的裝置整修到滿；每 interval 秒（預設 600）保養巡檢一輪；哨站備品低於 <Home> 的保留量時從船上搬。
@@ -4003,7 +4001,7 @@
          不順路帶回借出的瓶子、召回時也不停哨站的工作。
        reserveoxygen、reservefuel：哨站自己留的氧氣瓶和燃料，船上只有維生時才向哨站借，而且不借到低於這個數；出港前哨站少於這個數時整備清單會報 -->
   <Home enabled="true" stationhands="2" subwatch="2" linger="10" recalldwell="8" reserveoxygen="3" reservefuel="2" />
-  <!-- 機器換燃料（2.20.6，取代 2.20.5 的 <HomePort>；舊的 <HomePort> 還在的話照樣讀，這裡沒寫的才用舊的）：家裡每台要補燃料的機器
+  <!-- 機器換燃料（2.20.6，取代 2.20.5 的 <HomePort>）：家裡每台要補燃料的機器
        （製氧箱、乙醇發電機…）由一個有空的 bot 換上同一處最滿的那一個；oxygen 供氧機器裡的氧氣瓶低於幾 %、fuel 其他燃料低於幾 % 就換（空了一定換）。
        station：照顧自家哨站的機器（停靠時，或有船員在哨站裡；沒有 DLC 時不起作用）。sub：船上的機器 critical（預設，只在船上有人缺氧時換）、all（都照顧）、off（不管）。
        平時是雜務（priority，預設 30，哨站的排在船上的後面）；有人的房間（或隔壁）氧氣低於 critical%，或製氧箱 lead 秒內會燒完時，改成維生優先（約 59.35，只比換燃料棒低）。
@@ -4344,17 +4342,17 @@
        背包滿到補貨放不下時，以補貨的優先度（上限 fullpriority）先收 -->
   <Tidy enabled="true" priority="20" fullpriority="45" />
   <!-- 攜帶帳本（2.20.7）：記下 bot 身上每件東西是誰、為什麼拿的；沒人要的由收納送回它的家，包括袋子裡的（cwp_carry 可看）。
-       ledger：on = 照帳本歸還；shadow = 收納照 2.20.6，只記錄「會歸還」的；off = 完全照 2.20.6。
+       不要 bot 自己歸還：<Tidy enabled="false">（照原版）。
        grace：原版的工作（修理、補洞、急救…）或戰鬥結束後，拿來的東西再留幾秒；unequipped：原版換手清單幾秒後放手（0 = 照原版）；
        free：換上東西時手上或那一格被佔著，先收進袋子騰位；summary：每個 bot 每幾秒記一行「身上 N 件：有主 a、無主 b」（0 = 不記） -->
-  <Carry ledger="on" grace="60" unequipped="60" free="true" summary="600" />
+  <Carry grace="60" unequipped="60" free="true" summary="600" />
   <!-- 分區收納：櫃子依位置分區（醫療/工作檯/工程/主控/出入口/軍械/貨艙），收東西放進該區；reshelve：平時把放錯區的搬回去
-       （2.20.7）homes：每類東西一個主櫃，收東西、歸位、騰位都問同一個判斷（false = 2.20.6 的選法）；gather：平時把散開的搬回主櫃，
+       （2.20.7）每類東西一個主櫃，收東西、歸位、騰位都問同一個判斷；gather：平時把散開的搬回主櫃，
        全船同時最多 moves 件，閒著的 bot 每 idlescan 秒找一次；refillcheck：只有真的會充的架子才算充氣架/充電座；
        workshop：製造機/拆解機旁邊幾公尺內的櫃子算工作檯區（0 = 不用）；cwp_storage home <類別> <櫃子編號> 指定主櫃
        （2.22.1：玩家指定的主櫃另外記一個標籤，母港搬多的東西時不從那裡拿；歸位不拿玩家的東西；
        在家時 <HomeFixes stationtidy> 開著，[CWP 收納] 每件東西每次停靠只寫一行） -->
-  <Storage enabled="true" reshelve="true" reshelvepriority="12" range="6" homes="true" gather="true" moves="2" idlescan="10" refillcheck="true" workshop="5" />
+  <Storage enabled="true" reshelve="true" reshelvepriority="12" range="6" gather="true" moves="2" idlescan="10" refillcheck="true" workshop="5" />
   <!-- 口袋收納：bot 把該帶的東西收進身上的工具帶/藥品腰帶/子彈帶/背包，主欄位留給撿東西 -->
   <Pockets enabled="true" />
   <!-- 隨手充電換氣：櫃子裡或身上裝備的氧氣瓶/電池低於 below% 就換一個滿的，舊的拿去充；priority 比收納高、比工作低；

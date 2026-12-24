@@ -115,7 +115,7 @@ namespace CrewWorkPriorities
                     if (item == null || item.Removed || Busy(item) || InSalePile(item) || !ForSale(item, now, place)) { item = SaleCandidate(need.Key.Stock, now); }
                     if (item == null || item.Removed || !Sellable(item) || Busy(item) || InSalePile(item)) { continue; }
                     if (item.Container is not Item holder || BoxOf(holder) is not Box from || from.Place != to.Place || !to.Container.Inventory.CanBePut(item)) { continue; }
-                    Want(new Move { Item = item, From = from, To = to, Want = from.Zone, Sale = true, Toward = "待售櫃" }, now);
+                    Want(new Move { Item = item, From = from, To = to, Sale = true, Toward = "待售櫃" }, now);
                     SaleWantAt = now;
                     added++;
                 }

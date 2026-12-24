@@ -1752,7 +1752,6 @@
   <cwptext.cd4d865a>归位[0]</cwptext.cd4d865a>
   <cwptext.fcc3d3b2>待售[0]</cwptext.fcc3d3b2>
   <!-- Logistics/Storage/Storage.Choosing.cs -->
-  <cwptext.0acf570b>未分区</cwptext.0acf570b>
   <cwptext.f1008ce8>不是 CWP 管的 bot</cwptext.f1008ce8>
   <!-- Logistics/Storage/Storage.Cold.cs -->
   <cwptext.9fb65e81>冷藏</cwptext.9fb65e81>
@@ -1765,19 +1764,10 @@
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwptext.0f4a7aff>把[0]收到同一个柜子。</cwptext.0f4a7aff>
   <cwptext.34bae664>[0]快没了，拿去[1]。</cwptext.34bae664>
-  <cwptext.a499dc25>[0]放错地方了，我拿回[1]。</cwptext.a499dc25>
   <!-- Logistics/Storage/Storage.Room.cs -->
   <cwptext.361396cb>建议卖掉或拆掉（cwp_storage sale &lt;柜子 ID&gt; 指定待售柜、cwp_storage decon &lt;柜子 ID&gt; 指定拆解箱）</cwptext.361396cb>
   <cwptext.6075500c>、拆解箱可以放要拆的</cwptext.6075500c>
   <cwptext.944c465c>能卖的多余东西搬去待售柜 #[0]（cwp_storage sale #[1]）[2]</cwptext.944c465c>
-  <!-- Logistics/Storage/Storage.cs -->
-  <cwptext.133f1e4f>工作台</cwptext.133f1e4f>
-  <cwptext.1cfa0b34>出入口</cwptext.1cfa0b34>
-  <cwptext.60972fe7>工程区</cwptext.60972fe7>
-  <cwptext.b05f589a>军械</cwptext.b05f589a>
-  <cwptext.b179d53e>货舱</cwptext.b179d53e>
-  <cwptext.c767267c>医疗区</cwptext.c767267c>
-  <cwptext.d12376e7>指挥室</cwptext.d12376e7>
   <!-- Logistics/Storage/Tidy.Board.cs -->
   <cwptext.19602098>只给自己</cwptext.19602098>
   <cwptext.5842c5fd>整理口袋</cwptext.5842c5fd>

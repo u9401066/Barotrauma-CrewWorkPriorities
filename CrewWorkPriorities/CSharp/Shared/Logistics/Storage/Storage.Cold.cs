@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
                 if (c?.Inventory == null || !c.ShouldBeContained(item, out _) || (!inside && !c.Inventory.CanBePut(item))) { continue; }
                 var box = boxes.TryGetValue(fridge, out var b) ? b : new Box { Item = fridge, Container = c, Zone = Zone.None, Place = place, Why = "冷藏" };
                 int same = c.Inventory.AllItems.Count(i => i.Prefab == item.Prefab);
-                result.Add(new Candidate { Box = box, Tier = -1, Label = 2, Same = same, Distance = stretch(box), Legacy = 80f * LegacyDistance(bot, root) });
+                result.Add(new Candidate { Box = box, Tier = -1, Label = 2, Same = same, Distance = stretch(box) });
             }
         }
 
@@ -134,7 +134,7 @@ namespace CrewWorkPriorities
                 list.Add(item);
             }
             if (groups == null) { return; }
-            bool gathers = Settings.Enabled && Settings.Reshelve && Settings.Homes && Settings.Gather;
+            bool gathers = Settings.Enabled && Settings.Reshelve && Settings.Gather;
             foreach (var group in groups)
             {
                 var (container, prefab) = group.Key;

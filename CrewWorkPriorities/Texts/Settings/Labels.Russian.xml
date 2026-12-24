@@ -744,15 +744,6 @@
   <cwp.setting.refuel.leaveoxygen>Кислород при отплытии (%)</cwp.setting.refuel.leaveoxygen>
   <cwp.setting.refuel.leavefuel>Топливо при отплытии (%)</cwp.setting.refuel.leavefuel>
   <cwp.setting.refuel.topuppriority>Приоритет пополнения</cwp.setting.refuel.topuppriority>
-  <cwp.setting.homeport.enabled>Старое: включено</cwp.setting.homeport.enabled>
-  <cwp.setting.homeport.oxygen>Старое: кислород</cwp.setting.homeport.oxygen>
-  <cwp.setting.homeport.fuel>Старое: топливо</cwp.setting.homeport.fuel>
-  <cwp.setting.homeport.critical>Старое: критический уровень</cwp.setting.homeport.critical>
-  <cwp.setting.homeport.lead>Старое: запас времени</cwp.setting.homeport.lead>
-  <cwp.setting.homeport.priority>Старое: приоритет</cwp.setting.homeport.priority>
-  <cwp.setting.homeport.air>Старое: предупреждение о воздухе</cwp.setting.homeport.air>
-  <cwp.setting.homeport.spareoxygen>Старое: запасной кислород</cwp.setting.homeport.spareoxygen>
-  <cwp.setting.homeport.sparefuel>Старое: запасное топливо</cwp.setting.homeport.sparefuel>
   <cwp.setting.floorsweep.enabled>Включено</cwp.setting.floorsweep.enabled>
   <cwp.setting.floorsweep.enabled.desc>Вещи, оставленные на полу, подбирают и убирают.</cwp.setting.floorsweep.enabled.desc>
   <cwp.setting.floorsweep.priority>Приоритет</cwp.setting.floorsweep.priority>
@@ -765,8 +756,6 @@
   <cwp.setting.storage.reshelve.desc>В спокойное время предметы не из той зоны переносят обратно.</cwp.setting.storage.reshelve.desc>
   <cwp.setting.storage.reshelvepriority>Приоритет возврата в зону</cwp.setting.storage.reshelvepriority>
   <cwp.setting.storage.range>Дальность присоединения к зоне</cwp.setting.storage.range>
-  <cwp.setting.storage.homes>Главные шкафы</cwp.setting.storage.homes>
-  <cwp.setting.storage.homes.desc>Один главный шкаф на каждый вид вещей в каждом месте.</cwp.setting.storage.homes.desc>
   <cwp.setting.storage.gather>Собирать в главный шкаф</cwp.setting.storage.gather>
   <cwp.setting.storage.gather.desc>В спокойное время разбросанные запасы собирают в их главный шкаф.</cwp.setting.storage.gather.desc>
   <cwp.setting.storage.moves>Переносок одновременно</cwp.setting.storage.moves>
@@ -778,7 +767,6 @@
   <cwp.setting.tidy.enabled.desc>Боты убирают вещи в шкафы.</cwp.setting.tidy.enabled.desc>
   <cwp.setting.tidy.priority>Приоритет</cwp.setting.tidy.priority>
   <cwp.setting.tidy.fullpriority>Приоритет при полном инвентаре</cwp.setting.tidy.fullpriority>
-  <cwp.setting.carry.ledger>Учет вещей при себе</cwp.setting.carry.ledger>
   <cwp.setting.carry.grace>Отсрочка (с)</cwp.setting.carry.grace>
   <cwp.setting.carry.unequipped>Ждать после снятия (с)</cwp.setting.carry.unequipped>
   <cwp.setting.carry.free>Сначала освободить место</cwp.setting.carry.free>
@@ -1202,7 +1190,6 @@
   <cwp.section.helm>Вахта у штурвала</cwp.section.helm>
   <cwp.section.home>Дом</cwp.section.home>
   <cwp.section.homefixes>Домашний порт: исправления</cwp.section.homefixes>
-  <cwp.section.homeport>Домашний порт (старое)</cwp.section.homeport>
   <cwp.section.homestock>Домашние запасы</cwp.section.homestock>
   <cwp.section.husks>Хаски</cwp.section.husks>
   <cwp.section.incidentfixes>Происшествия: исправления</cwp.section.incidentfixes>

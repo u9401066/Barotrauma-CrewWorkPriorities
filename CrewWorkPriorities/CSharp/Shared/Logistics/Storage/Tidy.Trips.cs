@@ -58,14 +58,6 @@ namespace CrewWorkPriorities
                 }
                 return;
             }
-            if (target == null)
-            {
-                // 2.20.6's way (<Storage homes="false">): vanilla's own search found nothing.
-                state.Ignored[item] = now + FailCooldown;
-                if (BoardJobs.Wave2) { FailMemory.Note(character, ItemKey(item), EndCause.Failed, now, why, (float)FailCooldown); }
-                Log.Key(LogArea.Logistics, $"[CWP] {character.Name} 收不好 {item.Name}（原版的整理找不到櫃子；{why}）→ 10 分鐘內不再試", Color.Orange);
-                return;
-            }
             string reason;
             if (target.Removed || target.GetComponent<ItemContainer>()?.Inventory?.CanBePut(item) != true)
             {

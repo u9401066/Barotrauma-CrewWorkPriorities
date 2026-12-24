@@ -1752,7 +1752,6 @@
   <cwptext.cd4d865a>[0]を元の場所へ</cwptext.cd4d865a>
   <cwptext.fcc3d3b2>[0]を売却用へ</cwptext.fcc3d3b2>
   <!-- Logistics/Storage/Storage.Choosing.cs -->
-  <cwptext.0acf570b>未分類</cwptext.0acf570b>
   <cwptext.f1008ce8>CWPが管理するボットではない</cwptext.f1008ce8>
   <!-- Logistics/Storage/Storage.Cold.cs -->
   <cwptext.9fb65e81>冷蔵保管</cwptext.9fb65e81>
@@ -1765,19 +1764,10 @@
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwptext.0f4a7aff>[0]を同じキャビネットにまとめます。</cwptext.0f4a7aff>
   <cwptext.34bae664>[0]がなくなりかけているので、[1]に回します。</cwptext.34bae664>
-  <cwptext.a499dc25>[0]の場所が違うので、[1]に戻します。</cwptext.a499dc25>
   <!-- Logistics/Storage/Storage.Room.cs -->
   <cwptext.361396cb>一部を売るか分解するのがおすすめ（cwp_storage sale &lt;キャビネットID&gt; で売却用、cwp_storage decon &lt;キャビネットID&gt; で分解箱を指定）</cwptext.361396cb>
   <cwptext.6075500c>、分解する物は分解箱へ</cwptext.6075500c>
   <cwptext.944c465c>売れる余剰を売却用キャビネット#[0]へ移す（cwp_storage sale #[1]）[2]</cwptext.944c465c>
-  <!-- Logistics/Storage/Storage.cs -->
-  <cwptext.133f1e4f>作業台</cwptext.133f1e4f>
-  <cwptext.1cfa0b34>エアロック</cwptext.1cfa0b34>
-  <cwptext.60972fe7>技工区画</cwptext.60972fe7>
-  <cwptext.b05f589a>武器庫</cwptext.b05f589a>
-  <cwptext.b179d53e>貨物室</cwptext.b179d53e>
-  <cwptext.c767267c>医務区画</cwptext.c767267c>
-  <cwptext.d12376e7>司令室</cwptext.d12376e7>
   <!-- Logistics/Storage/Tidy.Board.cs -->
   <cwptext.19602098>本人専用</cwptext.19602098>
   <cwptext.5842c5fd>ポケットの整理</cwptext.5842c5fd>

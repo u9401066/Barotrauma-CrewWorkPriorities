@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
         {
             public double NextScan;
             public AIObjective Objective;
-            /// <summary>What the trip carries and where to (Target null: 2.20.6's vanilla cleanup, &lt;Storage homes="false"&gt;).</summary>
+            /// <summary>What the trip carries and where to.</summary>
             public Item Item, Target;
             public double Started;
             /// <summary>2.22.7: the bot (the job is pinned to it).</summary>
@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
             public BoardJob Job;
             public double FullNoted = double.NegativeInfinity;
             public double InterruptNoted = double.NegativeInfinity;
-            /// <summary>2.20.6's per-item wait (&lt;Storage homes="false"&gt;); FIXPLAN-1218 S7-1: this bot's own "nowhere" (locked, no way).</summary>
+            /// <summary>FIXPLAN-1218 S7-1: this bot's own "nowhere" (locked, no way).</summary>
             public readonly Dictionary<Item, double> Ignored = new Dictionary<Item, double>();
         }
 
@@ -206,12 +206,6 @@ namespace CrewWorkPriorities
                     // An empty went to Empties.Stow instead, which counts as done for this pass.
                     return true;
                 }
-                if (!Storage.Settings.Homes)
-                {
-                    if (state.Ignored.TryGetValue(item, out double ignored) && now < ignored) { continue; }
-                    Want(state, item, null, priority, now);
-                    return !wave2 && BoardJobs.Legacy(state.Job, () => character); // R36 kept jobswave2 2.22.10
-                }
                 bool shared = Storage.NoPlaceOn;
                 if (!shared && noPlace.TryGetValue((item.Prefab, here), out double until) && now < until) { continue; }
                 // FIXPLAN-1218 S7-1 (<StockFixes noplace>): the crew-wide memory, and this bot's own wait for a cause of its own.
@@ -253,7 +247,7 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>The pass's choice: this stack, to this cabinet (null: vanilla's cleanup), at this priority.</summary>
+        /// <summary>The pass's choice: this stack, to this cabinet, at this priority.</summary>
         private static void Want(State state, Item item, Barotrauma.Items.Components.ItemContainer target, float priority, double now)
         {
             state.Want = item;

@@ -1752,7 +1752,6 @@
   <cwptext.cd4d865a>put back [0]</cwptext.cd4d865a>
   <cwptext.fcc3d3b2>for sale [0]</cwptext.fcc3d3b2>
   <!-- Logistics/Storage/Storage.Choosing.cs -->
-  <cwptext.0acf570b>unsorted</cwptext.0acf570b>
   <cwptext.f1008ce8>not a bot CWP runs</cwptext.f1008ce8>
   <!-- Logistics/Storage/Storage.Cold.cs -->
   <cwptext.9fb65e81>cold storage</cwptext.9fb65e81>
@@ -1765,19 +1764,10 @@
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwptext.0f4a7aff>Putting the [0] together in one cabinet.</cwptext.0f4a7aff>
   <cwptext.34bae664>[0] is nearly spent, taking it away for [1].</cwptext.34bae664>
-  <cwptext.a499dc25>[0] is in the wrong place, taking it back to [1].</cwptext.a499dc25>
   <!-- Logistics/Storage/Storage.Room.cs -->
   <cwptext.361396cb>better sell or scrap some (cwp_storage sale &lt;cabinet ID&gt; sets a for-sale cabinet, cwp_storage decon &lt;cabinet ID&gt; a scrap crate)</cwptext.361396cb>
   <cwptext.6075500c>, what should be scrapped can go in the scrap crate</cwptext.6075500c>
   <cwptext.944c465c>move what can be sold to the for-sale cabinet #[0] (cwp_storage sale #[1])[2]</cwptext.944c465c>
-  <!-- Logistics/Storage/Storage.cs -->
-  <cwptext.133f1e4f>workbench</cwptext.133f1e4f>
-  <cwptext.1cfa0b34>airlock</cwptext.1cfa0b34>
-  <cwptext.60972fe7>engineering</cwptext.60972fe7>
-  <cwptext.b05f589a>armoury</cwptext.b05f589a>
-  <cwptext.b179d53e>cargo hold</cwptext.b179d53e>
-  <cwptext.c767267c>medical</cwptext.c767267c>
-  <cwptext.d12376e7>command room</cwptext.d12376e7>
   <!-- Logistics/Storage/Tidy.Board.cs -->
   <cwptext.19602098>only for themselves</cwptext.19602098>
   <cwptext.5842c5fd>sort pockets</cwptext.5842c5fd>

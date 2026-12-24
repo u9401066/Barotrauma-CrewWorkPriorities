@@ -3,7 +3,7 @@
 // (ErrandSource.FloorSweep 35, Target the item, Rest at the old band <FloorSweep priority> (35), class Chore, 0 lives:
 // A-7.5); at most MaxJobs (3) sweepers at a time as before (no new job while three run; a grant past it is let go). The
 // appraisal is the bot's fit (hands, pockets, aboard, no gear-keeping order) and the walk to the item; the grant builds the
-// same move as 2.22.6 (AIObjectiveMoveItem with DropIfFails false, or vanilla's cleanup with <Storage homes="false">)
+// same move as 2.22.6 (AIObjectiveMoveItem with DropIfFails false)
 // through the trip table at the old priority (Cond.Peace), timed out after 120 s; the end (FloorSweep.Trips.cs) judges it as
 // 2.22.6's Settle did. The item and kind waits (a kind with no cabinet at a place, an item that keeps failing, a kind that
 // keeps failing) are facts about the items, kept as eligibility; a bot's own failed run is the failure memory's (the
@@ -164,20 +164,17 @@ namespace CrewWorkPriorities
             var target = PlaceFor(bot, item, now);
             if (target == null)
             {
-                if (Storage.Settings.Homes && !Storage.RoomPromised(item)) { FailMemory.Note(bot, KeyOf(item), EndCause.NoPlace, now, "沒有地方放", (float)FailBackoff); }
+                if (!Storage.RoomPromised(item)) { FailMemory.Note(bot, KeyOf(item), EndCause.NoPlace, now, "沒有地方放", (float)FailBackoff); }
                 return null;
             }
             var bag = item.ParentInventory != null ? item.Container : null;
-            AIObjective objective = bag == null && !Storage.Settings.Homes
-                // 2.20.6 (<Storage homes="false">): vanilla's cleanup with its container named up front.
-                ? new AIObjectiveCleanupItem(item, bot, manager) { PreferredContainer = target.GetComponent<ItemContainer>() }
-                // A move of our own, like reshelving: picks it up (into the hands if it only goes there) and puts it in.
-                : new AIObjectiveMoveItem(bot, item, manager, null, target.GetComponent<ItemContainer>())
-                {
-                    TakeWholeStack = true,
-                    DropIfFails = false,
-                    Equip = false
-                };
+            // A move of our own, like reshelving: picks it up (into the hands if it only goes there) and puts it in.
+            var objective = new AIObjectiveMoveItem(bot, item, manager, null, target.GetComponent<ItemContainer>())
+            {
+                TakeWholeStack = true,
+                DropIfFails = false,
+                Equip = false
+            };
             var act = BoardJobs.Carry(bot, objective, new TripInfo(GearKind.Stow, $"收{item.Name}", Settings.Priority, Cond.Peace), s.Abort);
             if (act == null) { return null; }
             // 2.22.7 recheck 3 (r3a-2): only its own time limit is a failure; its other stops are the bot called away.
@@ -255,7 +252,7 @@ namespace CrewWorkPriorities
                 return null;
             }
             if (container == null) { noRoom.Add(item); } else { noRoom.Remove(item); }
-            if (container == null && Storage.Settings.Homes)
+            if (container == null)
             {
                 if (Storage.NoPlaceOn)
                 {
@@ -275,7 +272,7 @@ namespace CrewWorkPriorities
                 Storage.NoteNoPlace($"[CWP 地板] 沒有地方收 {item.Name}（{Storage.HomeReason(item)}）→ {FailBackoff / 60:0} 分鐘內{HomeScope.PlaceName(place)}的這種東西先不收", item);
                 return null;
             }
-            if (container == null || container == item.Container)
+            if (container == item.Container)
             {
                 skip[item] = (now + FailBackoff, skip.TryGetValue(item, out var f) ? f.Failures + 1 : 1);
                 return null;

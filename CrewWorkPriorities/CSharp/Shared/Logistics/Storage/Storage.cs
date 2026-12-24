@@ -47,8 +47,6 @@ namespace CrewWorkPriorities
         private const double MoveTimeout = 120.0;
         private const double SkipTime = 1200.0;
         private const double DecisionLogHold = 60.0;
-        /// <summary>A move is only worth it when the target scores at least this many times the current container.</summary>
-        private const float MoveGain = 2f;
 
         private sealed class Box
         {
@@ -89,7 +87,6 @@ namespace CrewWorkPriorities
             public AIObjectiveMoveItem Objective;
             public Item Item;
             public Box From, To;
-            public Zone Want;
             public double Started;
             /// <summary>Taking a spent tank/cell to a shelf or dock, not a zone move.</summary>
             public bool Refill;

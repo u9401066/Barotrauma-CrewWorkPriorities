@@ -744,15 +744,6 @@
   <cwp.setting.refuel.leaveoxygen>Oxygen on leaving (%)</cwp.setting.refuel.leaveoxygen>
   <cwp.setting.refuel.leavefuel>Fuel on leaving (%)</cwp.setting.refuel.leavefuel>
   <cwp.setting.refuel.topuppriority>Top-up priority</cwp.setting.refuel.topuppriority>
-  <cwp.setting.homeport.enabled>Old: on</cwp.setting.homeport.enabled>
-  <cwp.setting.homeport.oxygen>Old: oxygen</cwp.setting.homeport.oxygen>
-  <cwp.setting.homeport.fuel>Old: fuel</cwp.setting.homeport.fuel>
-  <cwp.setting.homeport.critical>Old: critical</cwp.setting.homeport.critical>
-  <cwp.setting.homeport.lead>Old: lead</cwp.setting.homeport.lead>
-  <cwp.setting.homeport.priority>Old: priority</cwp.setting.homeport.priority>
-  <cwp.setting.homeport.air>Old: air warning</cwp.setting.homeport.air>
-  <cwp.setting.homeport.spareoxygen>Old: spare oxygen</cwp.setting.homeport.spareoxygen>
-  <cwp.setting.homeport.sparefuel>Old: spare fuel</cwp.setting.homeport.sparefuel>
   <cwp.setting.floorsweep.enabled>Enabled</cwp.setting.floorsweep.enabled>
   <cwp.setting.floorsweep.enabled.desc>Items left on the floor are picked up and stored.</cwp.setting.floorsweep.enabled.desc>
   <cwp.setting.floorsweep.priority>Priority</cwp.setting.floorsweep.priority>
@@ -765,8 +756,6 @@
   <cwp.setting.storage.reshelve.desc>Items in the wrong zone are moved back in peace.</cwp.setting.storage.reshelve.desc>
   <cwp.setting.storage.reshelvepriority>Reshelve priority</cwp.setting.storage.reshelvepriority>
   <cwp.setting.storage.range>Zone join range</cwp.setting.storage.range>
-  <cwp.setting.storage.homes>Main cabinets</cwp.setting.storage.homes>
-  <cwp.setting.storage.homes.desc>One main cabinet per kind and place.</cwp.setting.storage.homes.desc>
   <cwp.setting.storage.gather>Gather to main cabinet</cwp.setting.storage.gather>
   <cwp.setting.storage.gather.desc>In peace, scattered stock is gathered to its main cabinet.</cwp.setting.storage.gather.desc>
   <cwp.setting.storage.moves>Moves at once</cwp.setting.storage.moves>
@@ -778,7 +767,6 @@
   <cwp.setting.tidy.enabled.desc>Bots tidy items into cabinets.</cwp.setting.tidy.enabled.desc>
   <cwp.setting.tidy.priority>Priority</cwp.setting.tidy.priority>
   <cwp.setting.tidy.fullpriority>Full priority</cwp.setting.tidy.fullpriority>
-  <cwp.setting.carry.ledger>Carry ledger</cwp.setting.carry.ledger>
   <cwp.setting.carry.grace>Grace (s)</cwp.setting.carry.grace>
   <cwp.setting.carry.unequipped>Unequipped wait (s)</cwp.setting.carry.unequipped>
   <cwp.setting.carry.free>Free the slot first</cwp.setting.carry.free>
@@ -1202,7 +1190,6 @@
   <cwp.section.helm>Helm watch</cwp.section.helm>
   <cwp.section.home>Home</cwp.section.home>
   <cwp.section.homefixes>Home fixes</cwp.section.homefixes>
-  <cwp.section.homeport>Home port (old)</cwp.section.homeport>
   <cwp.section.homestock>Home stock</cwp.section.homestock>
   <cwp.section.husks>Husks</cwp.section.husks>
   <cwp.section.incidentfixes>Incident fixes</cwp.section.incidentfixes>

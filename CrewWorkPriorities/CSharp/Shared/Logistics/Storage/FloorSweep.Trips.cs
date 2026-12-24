@@ -115,7 +115,7 @@ namespace CrewWorkPriorities
                 return;
             }
             failed++;
-            if (onBot && s.Target != null && Storage.Settings.Homes)
+            if (onBot && s.Target != null)
             {
                 // Picked up, not put in: the cabinet's fault, not the item's. Tidying puts it away (elsewhere).
                 Log.Key(LogArea.Logistics, $"[CWP 地板] {bot.Name} 沒收好 {item.Name}（還在身上，收納會再處理；{CabinetTrouble(bot, s, cause)}）", Color.Orange);

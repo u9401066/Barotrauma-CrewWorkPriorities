@@ -52,8 +52,8 @@ namespace CrewWorkPriorities
         /// <summary>A trip stopped far from its cabinet got closer by at least this (pixels): it was on its way, not lost.</summary>
         private const float CloserBy = 100f;
 
-        /// <summary>The shared memory is on: &lt;StockFixes noplace&gt; with &lt;Storage enabled homes&gt;.</summary>
-        internal static bool NoPlaceOn => Fixes.StockNoPlace.On && Settings.Enabled && Settings.Homes;
+        /// <summary>The shared memory is on: &lt;StockFixes noplace&gt; with &lt;Storage enabled&gt;.</summary>
+        internal static bool NoPlaceOn => Fixes.StockNoPlace.On && Settings.Enabled;
 
         /// <summary>The cause of HomeFor's last null answer for the item (None: it had a home, or was not asked).</summary>
         internal static NoPlaceCause LastCause(Item item) => item != null && lastCause.TryGetValue(item, out var c) ? c : NoPlaceCause.None;

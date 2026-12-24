@@ -976,14 +976,13 @@ These mistakes have led to wrong conclusions before:
   a pneumothorax only from an asker with medical 20 (the row is strict since 2.20.5), and the self-test's plan for an
   internal bleeding of 20 is "operate" (the threshold went from 40 to 12).
 - **Home's machine upkeep** (2.20.5's own outpost life support, folded into `Refuel` in 2.20.6; `RefuelChecks` in
-  `cwp:selftest`, 49 checks; no scenario of its own): the pure rules of `Refuel` (which machines by `<Refuel station
+  `cwp:selftest`, 45 checks; no scenario of its own): the pure rules of `Refuel` (which machines by `<Refuel station
   sub>`, what may go into a machine's fuel slot, when it is due, when it is life-critical, the order: the ethanol never
   ahead of the air, which spare from which place through `HomeScope.MayDraw` and the reserves, which bot by
-  `HomeScope.BotScore` and who can get there, too few spares before leaving, the air warning's re-arm), the old
-  `<HomePort>` settings (each attribute to its new place, the new elements win, all nine read so none is "unknown") and
+  `HomeScope.BotScore` and who can get there, too few spares before leaving, the air warning's re-arm) and
   `BuddyAid`'s air rescue (airless, breathable, drag or mask or tell), with or without the DLC. Nothing of it ran in the
   game: the test server has no Home & Harbor campaign. Look for `[CWP 哨站]` (station machines), `[CWP 換燃料]` (the
-  sub's, only when its air is at stake by default), `[CWP 設定] <HomePort> 已併入` with a 2.20.5 settings file, and
+  sub's, only when its air is at stake by default), and
   the station lines of the readiness list.
 - **watch [off]** (2.20.5, needs Neurotrauma; `WatchChecks` in `cwp:selftest`, 30 checks, 26 without Neurotrauma): a bot
   that isn't a medic gets lacerations 12 on both arms. For 40 s nobody may take it as a rescue target (itself included)

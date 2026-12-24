@@ -126,7 +126,7 @@ namespace CrewWorkPriorities
             Recharge.Register(),
             ReactorFuel.Register(),
             // Home's oxygen and fuel machines (our own station's, the sub's when its air is at stake), after the reactor:
-            // its hand is never taken. Reads 2.20.5's <HomePort> too, after <Home> (registered first).
+            // its hand is never taken.
             Refuel.Register(),
             // 2.20.7: home kept as a routine (the overhaul while docked, the upkeep round), after the
             // machines: a bot one of them just took isn't idle any more.

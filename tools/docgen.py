@@ -344,8 +344,8 @@ def settings_doc(repo, tsv):
     for key, frm, reason in kept:
         out.append(f'| `{key}` | {frm} | {cell(reason)} |\n')
     out.append('\n## Retired keys / 已退役的設定\n\n')
-    out.append('Always on; a settings file that names one is noted once per start and the key is ignored. '
-               '一律開；設定檔裡的值會被忽略。\n\n')
+    out.append('A settings file that names one is noted once per start and the key is ignored. 2.22.9: the behaviour is always '
+               'on; later: the old way it brought back is gone. 設定檔裡的值會被忽略。2.22.9 的一律開；之後的，它帶回的舊做法已經刪掉。\n\n')
     out.append('| Key | Retired in | Words |\n| --- | --- | --- |\n')
     for section, attr, version, words in retired:
         out.append(f'| `<{section or "CrewWorkPriorities"} {attr}>` | {version} | {cell(words)} |\n')
@@ -506,12 +506,8 @@ def tags_doc(repo):
 
 
 def check_settings_names(repo, rows, retired):
-    """V8: every <Section attr> a hand doc names exists or is retired (only for sections the schema knows). 2.22.10 review
-    docs-2: an old migration key (its English label starts "Old:", e.g. <HomePort enabled>, read only when the new key is not
-    written) named on an "Off:" / "關：" line fails: it turns nothing off while the shipped file writes the new key."""
+    """V8: every <Section attr> a hand doc names exists or is retired (only for sections the schema knows)."""
     keys = {r['key'] for r in rows}
-    en = labels(repo, 'Labels.English.xml')
-    legacy = {r['key'] for r in rows if en.get(r['label'], '').startswith('Old:')}
     gone = {f'{s.lower()}.{a.lower()}' for s, a, _, _ in retired}
     sections = {r['section'].lower() for r in rows if r['section']} | {'crewworkpriorities'} | {k.split('.', 1)[0] for k in gone}
     problems = []
@@ -528,8 +524,6 @@ def check_settings_names(repo, rows, retired):
                     key = attr if sec == 'crewworkpriorities' else f'{sec}.{attr}'
                     if key not in keys and key not in gone:
                         problems.append(f'{doc}:{n}: <{section} {attr}> is neither a setting nor a retired key')
-                    elif key in legacy and re.search(r'Off:|關：|關掉', line):
-                        problems.append(f'{doc}:{n}: <{section} {attr}> is an old migration key (read only when the new key is not written): name the new key as the off switch')
     return problems
 
 
