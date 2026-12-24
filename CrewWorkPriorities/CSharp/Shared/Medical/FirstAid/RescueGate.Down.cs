@@ -23,8 +23,13 @@ namespace CrewWorkPriorities
             patient.IsIncapacitated && !Resuscitation.NeedsCpr(patient) && patient.Oxygen >= 0f && !Triage.VitalsOf(patient).Arrest &&
             !BuddyAid.NeedsDragToAir(patient) && !BuddyAid.NeedsDragOut(patient);
 
-        /// <summary>Nothing to give, but down and better off in a bed (the medic's rescue takes them there).</summary>
-        private static bool ToBed(Character rescuer, Character patient) => patient.IsIncapacitated && Surgery.WantsBed(patient, rescuer);
+        /// <summary>
+        /// Nothing to give, but down and better off in a bed (the medic's rescue takes them there), or already in this rescuer's
+        /// hands: a drag to a bed or to air isn't let go of halfway because the answer turned (the head above the water while carried,
+        /// the way to the bed looked at again). First aid that ends lets go by itself.
+        /// </summary>
+        private static bool ToBed(Character rescuer, Character patient) =>
+            patient.IsIncapacitated && (rescuer.SelectedCharacter == patient || Surgery.WantsBed(patient, rescuer));
 
         /// <summary>The line said when giving up on a downed patient with nothing to give.</summary>
         private static string DownNote(Character rescuer, Character patient) =>
