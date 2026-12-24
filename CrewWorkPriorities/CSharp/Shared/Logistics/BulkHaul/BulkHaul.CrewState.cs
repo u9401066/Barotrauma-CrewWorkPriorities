@@ -21,6 +21,8 @@ namespace CrewWorkPriorities
             public readonly List<MachineRun> runs = new List<MachineRun>();
             public readonly List<Haul> hauls = new List<Haul>();
             public readonly HashSet<Item> claims = new HashSet<Item>();
+            public Hull dockRoom;
+            public double dockRoomUntil;
             public double nextStep;
             public double nextFind;
             public int finished;

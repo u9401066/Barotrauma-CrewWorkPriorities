@@ -175,7 +175,7 @@ namespace CrewWorkPriorities
         private static bool SpokenFor(Item item)
         {
             foreach (var job in jobs.Values) { if (job.Objective?.Pending == item) { return true; } }
-            if (residentWork?.Pending == item || Refuel.SpareTaken(item) || SupplySource.Claimed(item, out _)) { return true; }
+            if (Refuel.SpareTaken(item) || SupplySource.Claimed(item, out _)) { return true; }
             foreach (var carry in Harbor.Carried) { if (carry.Item == item) { return true; } }
             foreach (var job in StockTargets.Jobs) { if (job.Item == item) { return true; } }
             return false;

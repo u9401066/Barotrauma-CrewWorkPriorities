@@ -627,7 +627,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 | A-10.12 | 2.22.10.2 | cutinarrest 的心跳停止「病因」是推定的：胸針壓得住的病症（心包填塞、氣胸）到「嚴重」的強度（5）以上、計畫裡有急迫的術式在治它；Neurotrauma 沒有替心包填塞訂心跳停止的門檻，所以失血之外又有嚴重的心包填塞時仍算它是病因（開刀照樣要有人在做 CPR；F3 寫「推定」）（`Surgery.ArrestCause`） | code |
 | A-10.13 | 2.22.10.2 | 派醫護去跑腿，對現在需要醫官的病人的代價固定 30 秒（A2 的 WorkTreat），不是那個病人自己的期限（`Teamwork.CareWait`；真正的等待留到 2.23） | code |
 | A-10.14 | 2.22.10.2 | 病人的照護已經在他手上的人（治療、開刀、縫合的租約，手術的那雙手，等著的手術可能分到的主刀）去跑腿，代價是 A-10.13 的兩倍（`Teamwork.HoldWait`） | code |
-| A-23.21 | 2.23.0 | 哨站警戒：水裡的敵人在攻擊我們或船殼（離船殼 10 公尺內，牠自己的 AI 在攻擊），或船員知道的、半個有武裝的人以上的敵人在 60 公尺內、比 5 秒前近了 5 公尺；30 秒沒有這種敵人就解除，最多 180 秒；到那時還沒動手的敵人之後不管，直到牠攻擊、進來或離開到 90 公尺外（`StationDefence.OutsideThreat`、`Hysteresis.StationAlertSettle`、`.StationAlertCeiling`） | code |
+| A-23.21 | 2.23.0 | 哨站警戒：2.26.2：水裡的生物 30 秒內那一擊打破了牆，或在有破洞的房間 10 公尺內要進來；敵對的人在攻擊，或船員知道的、半個有武裝的人以上的（人）在 60 公尺內、比 5 秒前近了 5 公尺；30 秒沒有這種敵人就解除，最多 180 秒；之後把牠擱著，直到牠又打破牆、進來或離開到 90 公尺外（`StationDefence.OutsideThreat`、`Hysteresis.StationAlertSettle`、`.StationAlertCeiling`） | code |
 | A-23.22 | 2.23.0 | 攻擊後，哨站的雜事最多等 120 秒，讓船員的急傷、火和破洞先處理（`Hysteresis.StationClearCeiling`） | code |
 | A-23.23 | 2.23.0 | 守站的人：人不夠時每次警報只等一次，最多 10 秒；每一波的前 45 秒，還在拿武器的人算能打；低於原版危險下限的生物算四分之一個有武裝的人；5 秒都打不過就算守不住，10 秒都打得過就回去（`StationDefence.Force`、`.Withdraw`） | code |
 | A-23.24 | 2.23.0 | 連續 3 次（每秒一次，回合前 15 秒不算）看到不在任何房間裡的生物，就算從海裡來的；進到我們哨站、又不是圈養或寵物，就是入侵者（`HomeScope.TrackWild`） | code |
@@ -1097,7 +1097,7 @@ flowchart LR
     ST["SupplySource、TakeGate、<br/>StockLedger、Harbor"] -->|"什麼能拿、<br/>什麼要留"| CL
     ST --> NE
     CL -->|HomeTask.Clean| HJ["HomeJobs，restock 類"]
-    CL -->|"20 秒沒有人有空"| SH["StationHands<br/>閒著的居民"]
+    HJ -->|"哨站的房間先問"| SH["StationHands<br/>有空的居民"]
     NE -->|"NestBurn、NestGuard"| BJ["BoardJobs，job 類"]
     HJ --> CR["AIObjectiveCleanRoom<br/>Hull.CleanSection"]
     SH --> CR
@@ -1224,10 +1224,14 @@ stateDiagram-v2
   箱子，不管成不成就結束。警報期間不算「沒人接手」。
 - **打不打得開。** `CanInteractWith` 不看櫃子要的識別證，所以挑東西時（至少有一個 bot 全部拿得到）、工作板或居民要接手時、
   拿每一件之前，都問 `Item.HasAccess`。
-- **哨站的幫手**（`Logistics/HomeLoop/StationHands.cs`，`<HomeFixes stationhands>`）：哨站裡閒著的居民接一件工作，
-  直接放進他自己的清單，優先度由 `StationHands.Rank` 決定（`PriorityRules` 的 postfix，不管那件工作自己怎麼說）：3.5，高於閒晃（1）和收拾（3）、
-  低於任何命令；他自己有別的事（滅火、救人、入侵者、破洞、加燃料、自己的安全）時是 0。沒有命令和工作站、不是商人、手空著才找。有警報、出航召回、或他忙別的 30 秒就收回。`MayTouch` 不讓他們碰船和玩家的東西、藥品、武器和彈藥。
-  整批都在哨站裡的先問居民，再上工作板；打掃是沒有船員有空時才問。
+- **裝滿的貨箱就是一趟（2.26.2）。** 哨站的貨箱裝的正是要搬的空罐，沒有空箱就一趟都開始不了。`AdoptCrates`：一個放著的貨箱裡至少有 `bulkmin` 件去處相同的，
+  就整箱端走；箱裡別的東西跟著回來。送去充的算同一處所有會充的架子，不只第一個架子的 3 格。
+- **哨站的幫手**（`Logistics/HomeLoop/StationHands.cs`，`<HomeFixes stationhands>`，2.26.2）：哨站的工作是一件工作、兩群人手。工作的 `HandPart` 寫明居民怎麼做，
+  用的是船員的同一個目標；`BoardJobs.Publish` 和 `HomeJobs.Step` 先問 `StationHands.Takes`，居民在做時就不在板上（家務在工作來源上擋著）。誰去由那件工作自己的估算決定。
+  優先度由 `StationHands.Rank` 決定（`PriorityRules` 的 postfix）：比他工作站的命令高 2（沒有工作站時 3.5，高於閒晃和收拾），他自己有任何事時是 0（`OwnWork`）。
+  工作站的命令不會被拿走：Home & Harbor 靠它計算產出。`MayTouch` 讓他們不碰船和玩家的東西、藥品、武器和彈藥。做哪些工作、找誰、什麼會讓他們停：
+  [2.23-STATION](design/2.23-STATION.zh-TW.md)。
+
 ## 哨站遇襲（2.23.0）
 
 `Combat/StationDefence` 每秒走一次狀態機（`StationDefenceMachine`：平時、警戒、守站、清理），也是 `StationAlarm`（Crew）唯一的寫入者；

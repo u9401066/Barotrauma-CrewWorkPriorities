@@ -83,6 +83,8 @@
   <cwptext.9d26af1c>прочее</cwptext.9d26af1c>
   <cwptext.dc9fa5c0>пустая тара</cwptext.dc9fa5c0>
   <cwptext.f8c262ef>огнетушитель</cwptext.f8c262ef>
+  <!-- Board/Jobs/BoardJobs.Hands.cs -->
+  <cwptext.41013274>этим занялся житель станции</cwptext.41013274>
   <!-- Board/Jobs/BoardJobs.Wave2.cs -->
   <cwptext.3ea8cd4e>не в отсеке подлодки</cwptext.3ea8cd4e>
   <cwptext.4647927c>слишком опасно</cwptext.4647927c>
@@ -418,7 +420,7 @@
   <cwptext.0450040a>станцию не удержать: врагов примерно на [0] чел., бойцов у нас [1]; все обратно на подлодку, отчаливать или нет, решать вам</cwptext.0450040a>
   <cwptext.3492539a>врагов больше нет; сначала раненые, пожары и течи, мелкие дела подождут не больше 2 минут</cwptext.3492539a>
   <cwptext.7df2d03d>на станции [0], бойцов у нас [1]</cwptext.7df2d03d>
-  <cwptext.b4a86ccc>снаружи враги, мелкие дела подождут</cwptext.b4a86ccc>
+  <cwptext.c7a01a34>враг снаружи прорывается внутрь, хозяйственные дела ждут (генераторы и кислород меняют как обычно)</cwptext.c7a01a34>
   <cwptext.ff67c58d>Тревога на станции: [0]</cwptext.ff67c58d>
   <!-- Combat/StationDefence/StationDefence.Withdraw.cs -->
   <cwptext.14c6ee4c>[0] уже держит человека</cwptext.14c6ee4c>
@@ -1277,21 +1279,16 @@
   <cwptext.4901ccae>руки или место на себе заняты</cwptext.4901ccae>
   <cwptext.6cb72408>только что не удалось добраться до ящика</cwptext.6cb72408>
   <cwptext.83549b49>не открыть: [0]</cwptext.83549b49>
+  <cwptext.8dab2ac2>это не дело жителей</cwptext.8dab2ac2>
   <cwptext.c2ab79c7>только что не удалось добраться: [0]</cwptext.c2ab79c7>
   <cwptext.e1f31dac>большая переноска: [0]</cwptext.e1f31dac>
   <cwptext.e50cc9fc>большая переноска [0]</cwptext.e50cc9fc>
   <!-- Logistics/BulkHaul/BulkHaul.cs -->
   <cwptext.0c8d32e4>, на заправку: [0]</cwptext.0c8d32e4>
-  <cwptext.0fc45347>ждем, пока кто-то освободится</cwptext.0fc45347>
-  <cwptext.14b4ef20>ждем, пока освободится машина</cwptext.14b4ef20>
-  <cwptext.35fd831f>пустая тара: [0] ([1])</cwptext.35fd831f>
-  <cwptext.906632cd>пустая тара: [0] несет [2], в чем: [1]</cwptext.906632cd>
   <cwptext.a47cad92>пустая тара: на заправку [0] (здесь нет подходящей полки: установите ее или заправляйте на подлодке), выгоревших стержней [1]; ненужное положите в ящик для разборки, и команда отнесет весь ящик на разборку</cwptext.a47cad92>
-  <cwptext.a6b5f1c7>[0], осталось вернуть ящик на место</cwptext.a6b5f1c7>
   <cwptext.ac4085dd>пустая тара: в переработку [0][1]</cwptext.ac4085dd>
   <cwptext.c946ea54>неудачных попыток: [0]</cwptext.c946ea54>
   <cwptext.ddca9263>скоро отплытие</cwptext.ddca9263>
-  <cwptext.e42f2550>[0], осталось [1] → [2]</cwptext.e42f2550>
   <!-- Logistics/Cleaning/AIObjectiveBurnNest.cs -->
   <cwptext.36c983fc>[0] все время на пути огня</cwptext.36c983fc>
   <cwptext.3c044f3a>прикрыть некому, а от этого инструмента бывает пожар</cwptext.3c044f3a>
@@ -1311,8 +1308,9 @@
   <cwptext.e57b1ea8>инструмента больше нет</cwptext.e57b1ea8>
   <cwptext.f7c419ad>[0]: сейчас у другого, [1]</cwptext.f7c419ad>
   <!-- Logistics/Cleaning/Cleaning.Jobs.cs -->
-  <cwptext.9a000833>[0] со станции уже убирает</cwptext.9a000833>
+  <cwptext.0c170aa8>руки заняты</cwptext.0c170aa8>
   <cwptext.aeafd107>уборка: [0]</cwptext.aeafd107>
+  <cwptext.e0a6496c>на станции нет пригодного инструмента для уборки</cwptext.e0a6496c>
   <cwptext.e28f84c8>уже не дома</cwptext.e28f84c8>
   <!-- Logistics/Cleaning/Cleaning.Supply.cs -->
   <cwptext.0e01b361>изготовление</cwptext.0e01b361>
@@ -1567,6 +1565,9 @@
   <cwptext.f57c4076>излишки на станцию: [0] ×[1]</cwptext.f57c4076>
   <!-- Logistics/Harbor/Harbor.Tidy.cs -->
   <cwptext.05e6c0e4>раскладывание на станции: [0]</cwptext.05e6c0e4>
+  <!-- Logistics/HomeLoop/HomeJobs.Hands.cs -->
+  <cwptext.4f837107>сначала спрашиваем жителей станции</cwptext.4f837107>
+  <cwptext.fc3dc8cb>этим занят житель станции</cwptext.fc3dc8cb>
   <!-- Logistics/HomeLoop/HomeJobs.cs -->
   <cwptext.d491ec30>есть неприятности, домашние дела подождут</cwptext.d491ec30>
   <!-- Logistics/HomeLoop/HomeLoop.cs -->
@@ -1652,6 +1653,8 @@
   <cwptext.9a2dc3b6>этой машиной пользоваться нельзя</cwptext.9a2dc3b6>
   <cwptext.cf2b9c8d>меняет кто-то другой</cwptext.cf2b9c8d>
   <cwptext.f0c44bf3>[0], заправка: [1]</cwptext.f0c44bf3>
+  <!-- Logistics/Refuel/Refuel.Hands.cs -->
+  <cwptext.29969d87>на станции нет запаса, который он может взять</cwptext.29969d87>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwptext.069aa4cf>внутри [0], этому там не место</cwptext.069aa4cf>
   <cwptext.0819d900>Все на подлодку или наденьте маски!</cwptext.0819d900>

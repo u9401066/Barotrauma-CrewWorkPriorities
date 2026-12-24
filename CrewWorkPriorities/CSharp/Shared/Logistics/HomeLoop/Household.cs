@@ -14,6 +14,8 @@ namespace CrewWorkPriorities
         Queued,
         /// <summary>Only a player can do or decide it.</summary>
         Player,
+        /// <summary>2.26.2: the station's residents are on it.</summary>
+        Residents,
     }
 
     /// <summary>One line of the household list: what is wrong or under way, who it waits for and how much it matters.</summary>
@@ -66,12 +68,14 @@ namespace CrewWorkPriorities
         public const float Dirt = 45f;
         /// <summary>Empties and tidying.</summary>
         public const float Empties = 40f;
+        /// <summary>2.26.2: what the residents are doing.</summary>
+        public const float Hands = 35f;
     }
 
     /// <summary>
     /// The household list of the sub and our station while docked at home (2.23.0): each feature registers a source, asked
     /// only when the list is shown or said; a source answers null when it has nothing to report. The list's order: 5 alarm, 10 power,
-    /// 20 oxygen, 30 fuel, 35 stock, 40 water, 50 dirt, 60 nests, 70 broken devices, 80 empties, 510 purchase, 520 wiring. The rows of this package are in
+    /// 20 oxygen, 30 fuel, 35 stock, 40 water, 50 dirt, 60 nests, 70 broken devices, 80 empties, 90 the residents, 510 purchase, 520 wiring. The rows of this package are in
     /// Household.Rows.cs, what is said and shown in Household.Say.cs.
     /// </summary>
     internal static partial class Household

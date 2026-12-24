@@ -8,6 +8,7 @@
   <cwpline.house.line>[row]（[by]）</cwpline.house.line>
   <cwpline.house.by.crew>船員在做</cwpline.house.by.crew>
   <cwpline.house.by.queued>排隊</cwpline.house.by.queued>
+  <cwpline.house.by.residents>居民在做</cwpline.house.by.residents>
   <cwpline.house.by.player>要你決定</cwpline.house.by.player>
   <cwpline.house.pw.full>[trouble]：[fix]</cwpline.house.pw.full>
   <cwpline.house.pw.cut>用電：[what]那一路沒有接到任何電源，要用電 [load] kW[minutes]</cwpline.house.pw.cut>
@@ -82,4 +83,17 @@
   <cwpline.house.row.broken>設備：[n] 件要修，最差的是[item]（[room]）[pct]%</cwpline.house.row.broken>
   <cwpline.house.row.repairing>[name] 在修</cwpline.house.row.repairing>
   <cwpline.house.row.residents>哨站居民在修</cwpline.house.row.residents>
+  <cwpline.house.row.hands>居民 [n] 人在做事：[who]（還有 [free] 人有空）</cwpline.house.row.hands>
+  <cwpline.house.hand.who>[name] [work]</cwpline.house.hand.who>
+  <cwpline.house.hand.refuel>換燃料或氧氣</cwpline.house.hand.refuel>
+  <cwpline.house.hand.haul>整箱搬空罐</cwpline.house.hand.haul>
+  <cwpline.house.hand.clean>打掃</cwpline.house.hand.clean>
+  <cwpline.house.hand.tidy>收東西</cwpline.house.hand.tidy>
+  <cwpline.house.row.empties>空罐：[what]</cwpline.house.row.empties>
+  <cwpline.house.row.scrapleft>哨站用完的還有 [n] 件要拆</cwpline.house.row.scrapleft>
+  <cwpline.house.row.ownmachine>哨站裝一台拆解機，居民就能自己拆</cwpline.house.row.ownmachine>
+  <cwpline.house.row.nomachine>家裡沒有能用、有電的拆解機</cwpline.house.row.nomachine>
+  <cwpline.house.row.haul>[name] 整箱搬 [n] 件去 [to]</cwpline.house.row.haul>
+  <cwpline.house.row.haulmachine>[n] 件在等 [to]空出來</cwpline.house.row.haulmachine>
+  <cwpline.house.row.haulhands>[n] 件等人搬去 [to]</cwpline.house.row.haulhands>
 </infotexts>

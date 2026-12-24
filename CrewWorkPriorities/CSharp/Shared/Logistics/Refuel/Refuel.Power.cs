@@ -37,13 +37,18 @@ namespace CrewWorkPriorities
             PowerDrawDue(machine, false, now) ? System.Math.Max(Settings.Priority, PowerPriority) : Settings.Priority;
 
         /// <summary>
-        /// 2.23.0: this machine's swap keeps important loads alive, so neither the station's alarm nor the station gate for
-        /// ordinary work stops it (StationDefence.Suspends, HomeScope.WhyNotAt as life-critical).
+        /// 2.26.2 (play 12-24: two generators' swaps were called back by the station's alarm and three devices lost their power;
+        /// a dispenser waited until two minutes were left): the machine's swap is due (no top-up before leaving), or done and
+        /// its old unit is being put away. The machines are the air and the generators, so no alarm stops it (StationDefence.Suspends).
         /// </summary>
-        internal static bool KeepsPowerOn(int machineId)
+        internal static bool LifeSupport(int machineId)
         {
-            double now = GameClock.Now;
-            foreach (var machine in machines) { if (machine.Item.ID == machineId) { return PowerDrawDue(machine, false, now); } }
+            foreach (var machine in machines)
+            {
+                if (machine.Item.ID != machineId) { continue; }
+                if (TripOf(machine) is Job job) { return !job.Objective.Leaving; }
+                return machine.Offering ? !machine.Due.TopUp : machine.Bound is AIObjectiveRefuel bound && !bound.Done && !bound.Abandon;
+            }
             return false;
         }
     }

@@ -137,6 +137,12 @@ namespace CrewWorkPriorities
             if (item == null || item.Removed) { why = "不見了"; return EmptyKind.Keep; }
             if (item.HasTag(PlacedTag)) { why = "玩家放的"; return EmptyKind.Keep; }
             if (Precious.IsPrecious(item) || Precious.HasHome(item)) { why = "珍貴工具"; return EmptyKind.Keep; }
+            // 2.26.2: one of the station's used-up pieces above what is kept (a player's since: no longer).
+            if (item.Condition <= 0f && surplus.Contains(item) && ScrapsAsSurplus(item))
+            {
+                why = "用完了，哨站同類的遠超過需要";
+                return EmptyKind.Scrap;
+            }
             var kind = Verdict(item.Prefab, item.ConditionPercentage, out why);
             if (kind == EmptyKind.Recycle && item.HasTag(ReactorFuel.FuelTag) && ReactorFuel.WantsToBurn(item))
             {

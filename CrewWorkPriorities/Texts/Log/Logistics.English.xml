@@ -8,15 +8,16 @@
   <cwplog.35afb0f1>no room for the rest</cwplog.35afb0f1>
   <cwplog.43769848>[0] took the crate away</cwplog.43769848>
   <!-- Logistics/BulkHaul/BulkHaul.Board.cs -->
-  <cwplog.1ac1bc86>called to something else</cwplog.1ac1bc86>
   <cwplog.447f8411>someone else tries</cwplog.447f8411>
   <cwplog.9e5c3798>[0] didn't get the big haul done ([1]): [2], [3]</cwplog.9e5c3798>
   <cwplog.f863eee4>no more tries</cwplog.f863eee4>
   <!-- Logistics/BulkHaul/BulkHaul.Find.cs -->
+  <cwplog.054d5b1e>haul by crate: [0] ([1]) → [2], [3]; about [4] s, one by one [5] s</cwplog.054d5b1e>
   <cwplog.353ce9b5>used up</cwplog.353ce9b5>
   <cwplog.354d08a5>refill at the other place</cwplog.354d08a5>
   <cwplog.4cd0b6ef>marked for scrap by a player</cwplog.4cd0b6ef>
-  <cwplog.56da79b7>Big haul: [0] ([1]) → [2], with [3] @ [4] ([5] a trip); about [6] s, one by one [7] s</cwplog.56da79b7>
+  <cwplog.7f159f68>with [0] @ [1] ([2] a trip)</cwplog.7f159f68>
+  <cwplog.f786fbbd>the whole [0] @ [1] as it stands</cwplog.f786fbbd>
   <!-- Logistics/BulkHaul/BulkHaul.Machine.cs -->
   <cwplog.53a92a8c>not started yet</cwplog.53a92a8c>
   <cwplog.8b873b0f>press start again to scrap it</cwplog.8b873b0f>
@@ -40,7 +41,6 @@
   <cwplog.f898bba9>waited [0] minutes, [1]</cwplog.f898bba9>
   <cwplog.fe98df7c>nobody took over for [0] minutes</cwplog.fe98df7c>
   <!-- Logistics/Cleaning/Cleaning.Jobs.cs -->
-  <cwplog.03174b00>The crew is busy, [0] of the station helps clean [1]</cwplog.03174b00>
   <cwplog.e9772177>[0] didn't get [1] clean: [2], not again for [3] minutes</cwplog.e9772177>
   <!-- Logistics/Cleaning/Cleaning.cs -->
   <cwplog.21875456>, stopped before it was done</cwplog.21875456>
@@ -248,8 +248,11 @@
   <cwplog.e3718c20>home port on their own</cwplog.e3718c20>
   <!-- Logistics/HomeLoop/Household.Say.cs -->
   <cwplog.b5fb2c2a>Household: [0]</cwplog.b5fb2c2a>
+  <!-- Logistics/HomeLoop/StationHands.Show.cs -->
+  <cwplog.21488c39>[0] residents: [1] can help, [2] at a counter or desk, [3] busy with their own work</cwplog.21488c39>
   <!-- Logistics/HomeLoop/StationHands.cs -->
   <cwplog.4a148e1e>station helpers</cwplog.4a148e1e>
+  <cwplog.6841d90a>the end of a resident's job ([0])</cwplog.6841d90a>
   <!-- Logistics/HomeLoop/StationPower.cs -->
   <cwplog.137765e5>power: no source to be read on this line, look at its wires, junction boxes and batteries</cwplog.137765e5>
   <cwplog.225aacf9>some devices have no power</cwplog.225aacf9>
@@ -333,6 +336,8 @@
   <cwplog.b9f90eef>nothing to swap in at the [0] ([1])</cwplog.b9f90eef>
   <cwplog.c01e9357> (life support, another try later)</cwplog.c01e9357>
   <cwplog.ff8f6bc8> (another try later)</cwplog.ff8f6bc8>
+  <!-- Logistics/Refuel/Refuel.Hands.cs -->
+  <cwplog.6c5778ad>[0] [1] → resident [2] goes to put in [3] ([4]%, the station's)[5]</cwplog.6c5778ad>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwplog.18e5b0f5>always on something more urgent, someone else goes</cwplog.18e5b0f5>
   <cwplog.22dc7bf6>ordinary refuelling at the [0] waits: [1]</cwplog.22dc7bf6>

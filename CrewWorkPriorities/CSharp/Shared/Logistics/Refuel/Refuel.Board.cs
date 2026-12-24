@@ -119,6 +119,7 @@ namespace CrewWorkPriorities
             Ended = (lease, end, why) => Ended(machine, lease, why),
             Group = BoardGroup,
             Closed = ChoreBoard.Counted, // 2.22.7 merge: a wave-2 job (capped, counted in 雜務, end refined)
+            Hand = machine.Place == HomePlace.Station ? HandOf(machine) : null, // 2.26.2: the station's own people first (Refuel.Hands.cs)
         };
 
         /// <summary>

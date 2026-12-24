@@ -115,7 +115,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Upkeep-class work that goes on under attack: power, doors, extinguishers, the gear's own cells and tanks, a clue to
-        /// look at, care, ammunition. Every other chore (also a new one) stops.
+        /// look at, care, ammunition (and air and generators that are due, <see cref="Suspends"/>). Every other chore (also a new one) stops.
         /// </summary>
         private static readonly HashSet<int> keepsGoing = new HashSet<int>
         {
@@ -127,7 +127,8 @@ namespace CrewWorkPriorities
         internal static string Suspends(WorkOffer offer)
         {
             if (!StationAlarm.On || offer.Class < WorkClass.Upkeep || keepsGoing.Contains(offer.Key.Sub)) { return null; }
-            if (offer.Key.Sub == (int)ErrandSource.Refuel && Refuel.KeepsPowerOn(offer.Key.Target)) { return null; }
+            // 2.26.2: air and power go on at any alarm, except into a room with an intruder (the appraisal weighs the way there).
+            if (offer.Key.Sub == (int)ErrandSource.Refuel && StationDefenceRules.GoesOn(Refuel.LifeSupport(offer.Key.Target), Leases.HullOf(offer.SiteHull) is Hull room && Occupied(room))) { return null; }
             return offer.Stake.Explicit && offer.Stake.Layer != Layer.Rest && offer.Stake.Lives > 0f ? null : "哨站警報";
         }
 

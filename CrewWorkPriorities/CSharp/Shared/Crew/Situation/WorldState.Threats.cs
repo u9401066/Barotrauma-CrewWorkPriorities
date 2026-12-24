@@ -81,7 +81,8 @@ namespace CrewWorkPriorities
                 if (crew.Removed || crew.IsDead || crew.IsUnconscious || !Sides.IsCrew(crew) || IsAboard(crew, mainSub) || HomeScope.InStation(crew)) { continue; }
                 foreach (var enemy in Character.CharacterList)
                 {
-                    if (!HomeScope.HostileHere(enemy) || Vector2.DistanceSquared(enemy.WorldPosition, crew.WorldPosition) > range) { continue; }
+                    // 2.26.2: at home someone met outside is helped by those near him; the station's work goes on.
+                    if (!HomeScope.HostileHere(enemy) || HomeScope.IgnoredOutside(enemy) || Vector2.DistanceSquared(enemy.WorldPosition, crew.WorldPosition) > range) { continue; }
                     if (Awareness.SeesThroughWindows(crew, enemy)) { return crew; }
                 }
             }

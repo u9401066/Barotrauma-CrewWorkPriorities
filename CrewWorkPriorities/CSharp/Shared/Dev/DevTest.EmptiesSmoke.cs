@@ -351,7 +351,7 @@ namespace CrewWorkPriorities
                     }
                     return null;
                 case Empties.Exit.Scrap:
-                    return kind != EmptyKind.Scrap ? "不是要拆的東西卻送去拆解機" : HomeScope.MaySalvage(HomeScope.SalvageOrigin(item)) ? null : "拆了哨站的東西";
+                    return kind != EmptyKind.Scrap ? "不是要拆的東西卻送去拆解機" : HomeScope.MaySalvage(HomeScope.SalvageOrigin(item)) || (Fixes.StationScrap.On && item.Condition <= 0f) ? null : "拆了哨站還能用的東西";
                 default:
                     return null;
             }

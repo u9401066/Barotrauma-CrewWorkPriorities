@@ -8,6 +8,7 @@
   <cwpline.house.line>[row] ([by])</cwpline.house.line>
   <cwpline.house.by.crew>the crew is on it</cwpline.house.by.crew>
   <cwpline.house.by.queued>queued</cwpline.house.by.queued>
+  <cwpline.house.by.residents>the residents are on it</cwpline.house.by.residents>
   <cwpline.house.by.player>up to you</cwpline.house.by.player>
   <cwpline.house.pw.full>[trouble]. To do: [fix]</cwpline.house.pw.full>
   <cwpline.house.pw.cut>power: the part with [what] isn't connected to any source and uses [load] kW[minutes]</cwpline.house.pw.cut>
@@ -82,4 +83,17 @@
   <cwpline.house.row.broken>Devices: [n] to repair, the worst is [item] ([room]) at [pct]%</cwpline.house.row.broken>
   <cwpline.house.row.repairing>[name] is repairing</cwpline.house.row.repairing>
   <cwpline.house.row.residents>the residents are repairing</cwpline.house.row.residents>
+  <cwpline.house.row.hands>[n] resident(s) at work: [who] ([free] more could help)</cwpline.house.row.hands>
+  <cwpline.house.hand.who>[name] ([work])</cwpline.house.hand.who>
+  <cwpline.house.hand.refuel>fresh tanks and fuel</cwpline.house.hand.refuel>
+  <cwpline.house.hand.haul>hauling empties by the crate</cwpline.house.hand.haul>
+  <cwpline.house.hand.clean>cleaning</cwpline.house.hand.clean>
+  <cwpline.house.hand.tidy>tidying up</cwpline.house.hand.tidy>
+  <cwpline.house.row.empties>Empties: [what]</cwpline.house.row.empties>
+  <cwpline.house.row.scrapleft>[n] used-up station item(s) left to deconstruct</cwpline.house.row.scrapleft>
+  <cwpline.house.row.ownmachine>a deconstructor in the station would let the residents do it by themselves</cwpline.house.row.ownmachine>
+  <cwpline.house.row.nomachine>there is no working deconstructor with power at home</cwpline.house.row.nomachine>
+  <cwpline.house.row.haul>[name] is taking [n] by the crate to the [to]</cwpline.house.row.haul>
+  <cwpline.house.row.haulmachine>[n] waiting for the [to] to be free</cwpline.house.row.haulmachine>
+  <cwpline.house.row.haulhands>[n] waiting for hands, for the [to]</cwpline.house.row.haulhands>
 </infotexts>

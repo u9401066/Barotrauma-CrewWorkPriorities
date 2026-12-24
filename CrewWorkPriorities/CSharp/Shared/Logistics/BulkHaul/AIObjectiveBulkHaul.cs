@@ -40,6 +40,8 @@ namespace CrewWorkPriorities
         /// <summary>The bot is on it now.</summary>
         public bool Working => objectiveManager.CurrentObjective == this;
 
+        /// <summary>2.26.2: a resident's part: the crate filled and set down at the dock; somebody of the crew takes it over.</summary>
+        private readonly bool toDock;
         private AIObjectiveGetItem getCrate;
         private AIObjectiveGoTo goTo;
         private ISpatialEntity goal;
@@ -47,9 +49,10 @@ namespace CrewWorkPriorities
         private double nextHandle, nextLook;
         private Item piece;
 
-        /// <summary>A run of <paramref name="haul"/> for one bot.</summary>
-        public AIObjectiveBulkHaul(Character character, AIObjectiveManager objectiveManager, BulkHaul.Haul haul) : base(character, objectiveManager, 1f)
+        /// <summary>A run of <paramref name="haul"/> for one bot; <paramref name="toDock"/>: only as far as the dock.</summary>
+        public AIObjectiveBulkHaul(Character character, AIObjectiveManager objectiveManager, BulkHaul.Haul haul, bool toDock = false) : base(character, objectiveManager, 1f)
         {
+            this.toDock = toDock;
             AbandonWhenCannotCompleteSubObjectives = false;
             Haul = haul;
         }
@@ -69,6 +72,11 @@ namespace CrewWorkPriorities
         {
             var h = Haul;
             if (h.Over || h.Crate == null || h.Crate.Removed) { Finish("箱子不見了"); return; }
+            if (toDock)
+            {
+                ToDock();
+                return;
+            }
             if (!h.Returning && BulkHaul.NeedsStart(h))
             {
                 if (Reach(h.Machine.Item, h.Machine.Item) && BulkHaul.StartWhole(h, character) is string wait) { AwaitMachine(wait); }
@@ -89,6 +97,28 @@ namespace CrewWorkPriorities
             RemoveSubObjective(ref getCrate);
             if (next != null) { Gather(next); }
             else { Unload(); }
+        }
+
+        /// <summary>2.26.2: the station's part of a haul that goes aboard: the crate, the pieces, then down at the dock, clear of its doors.</summary>
+        private void ToDock()
+        {
+            if (Haul.Returning || BulkHaul.DockRoom() is not Hull dock) { IsCompleted = true; return; }
+            bool held = character.HeldItems.Contains(Haul.Crate);
+            var next = Next();
+            if (!held)
+            {
+                if (next == null && Haul.Load.Count == 0) { IsCompleted = true; return; }
+                FetchCrate();
+                return;
+            }
+            RemoveSubObjective(ref getCrate);
+            if (next != null) { Gather(next); return; }
+            goal ??= BulkHaul.SpotNear(dock, dock.WorldPosition);
+            if ((character.CurrentHull != dock || Microsoft.Xna.Framework.Vector2.Distance(character.WorldPosition, goal.WorldPosition) > 150f) && !Reach(goal, null)) { return; }
+            Haul.Delivering = Haul.Load.Count > 0;
+            Haul.ProgressAt = GameClock.Now;
+            BulkHaul.PutDown(Haul, character);
+            IsCompleted = true;
         }
 
         /// <summary>The piece it goes for (asked again once a second and after each piece, not every frame); null while it delivers.</summary>

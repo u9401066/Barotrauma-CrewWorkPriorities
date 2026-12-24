@@ -1125,8 +1125,10 @@
   <cwp.setting.homefixes.powersense.desc>停靠自家哨站時每 5 秒比較哨站發電能供多少、設備用多少（電池充電另外算），說出哪裡不對、怎麼補：加燃料、修理、接電線、把充電率調低，或從設備目錄買最便宜的發電機（寫出價格、材料和要先做的研究；設備目錄要有 Home &amp; Harbor）。玩家打開哨站的發電機、電池、接線盒時也會聽到，最多每分鐘一次。不會替你買、接線或開關任何東西。關：原版（沒有這個行為）。</cwp.setting.homefixes.powersense.desc>
   <cwp.setting.homefixes.household>家務清單</cwp.setting.homefixes.household>
   <cwp.setting.homefixes.household.desc>「!狀態」和 cwp_home 列出船上和哨站要處理的事（用電、氧氣、燃料、進水、壞掉的設備、空罐），每件寫出誰做：船員在做、排隊、要你決定。靠港時說一次最要緊的一件，要你決定的也寫進停靠摘要。關：原版（沒有這張清單）。</cwp.setting.homefixes.household.desc>
-  <cwp.setting.homefixes.stationhands>閒著的居民幫忙</cwp.setting.homefixes.stationhands>
-  <cwp.setting.homefixes.stationhands.desc>自己哨站裡沒有工作站、沒有命令、正閒著的居民幫忙做哨站的雜事：整箱搬空罐、打掃。他們自己的事永遠優先，有警報就停。從不碰船、你的東西、藥品和武器（打掃可以用多的乙醇）。關：居民只做自己的事。</cwp.setting.homefixes.stationhands.desc>
+  <cwp.setting.homefixes.stationhands>居民一起做事</cwp.setting.homefixes.stationhands>
+  <cwp.setting.homefixes.stationhands.desc>自己哨站的居民先接哨站的工作，船員不用全包：換氧氣瓶和發電機燃料、收東西、打掃、整箱搬空罐（機器在船上時搬到對接口）。有多少工作就多少人一起做。他們自己的工作、有玩家在跟他們說話、有危險時都優先；顧店和辦公桌的人留在原位。從不碰船、你的東西、藥品和武器。關：居民只做自己的事。</cwp.setting.homefixes.stationhands.desc>
+  <cwp.setting.homefixes.stationscrap>哨站用完的東西拿去拆</cwp.setting.homefixes.stationscrap>
+  <cwp.setting.homefixes.stationscrap.desc>停靠自己的哨站時：用完的罐子和電池，超過哨站需要很多的，整箱拿去拆解機（哨站的或船上的）。能充的先留下需要的量去充。不拆：還有剩的、品質較好的、你放的或剛動過的、貴重的、藥品、武器、燃料棒。關：哨站的東西一律不拆。</cwp.setting.homefixes.stationscrap.desc>
   <cwp.setting.carefixes.opiateguard>鴉片類藥物禁忌</cwp.setting.carefixes.opiateguard>
   <cwp.setting.carefixes.opiateguard.desc>有 Neurotrauma 時：呼吸停止、心跳停止、缺氧 30 以上（Deep Sea Warfare 的強效鴉片 20 以上）或鴉片過量 10 以上的病人不給鴉片類藥物，缺藥清單和製作目標也不列；手術麻醉只看過量 25。沒有 Neurotrauma 時不變。關：只在過量 25 以上擋。</cwp.setting.carefixes.opiateguard.desc>
   <cwp.setting.carefixes.lifefirst>危急時先救命</cwp.setting.carefixes.lifefirst>

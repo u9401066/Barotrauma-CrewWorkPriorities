@@ -1,6 +1,8 @@
-// 2.23.0 K2 (SPEC-2.23.0 §2), reviewed: which enemy outside raises the alarm. It takes an attack, or a strong enemy really coming
-// closer, or an enemy vessel's incident; and the same enemy raises it once: when that alert ends without an attack it is
-// ignored until it attacks, comes inside or goes away. The candidates are the open-water publisher's threats.
+// 2.23.0 K2 (SPEC-2.23.0 §2), reviewed: which enemy outside raises the alarm. 2.26.2 (play 12-24: one crawler that never hurt a
+// wall held the whole station in the alarm for 16.7 minutes): a creature counts only when it is getting in: a wall broke under
+// its blow, or it is at an open breach (StationDefenceRules.OutsideCounts). What its AI wants is no attack. A human, or an enemy
+// vessel's incident, counts as before. The same enemy raises it once: when that alert ends it is set aside until it breaks a
+// wall anew, comes inside or goes away. The candidates are the open-water publisher's threats.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
@@ -24,13 +26,15 @@ namespace CrewWorkPriorities
 
         /// <summary>Each enemy's distance at the last comparison, and whether it was coming closer then.</summary>
         private static Dictionary<Character, (double At, float Distance, bool Closing)> approach => Mine.approach;
-        /// <summary>The enemies (creatures, humans, vessels) that raised or kept this alarm from outside, and those ignored since an alert ended without their attack.</summary>
+        /// <summary>The enemies (creatures, humans, vessels) that raised or kept this alarm from outside, and those set aside since an alert ended, with when.</summary>
         private static HashSet<Entity> raisedBy => Mine.raisedBy;
-        private static HashSet<Entity> ignored => Mine.ignored;
+        private static Dictionary<Entity, double> ignored => Mine.ignored;
         /// <summary>Scratch: the enemies in the water near home with their distance to the nearer hull; the vessels' incidents; what to forget.</summary>
         private static List<(Character Who, float Distance)> outside => Mine.outside;
         private static List<(int Key, IncidentState State)> vessels => Mine.vessels;
         private static readonly List<Entity> goneAway = new List<Entity>();
+        /// <summary>Scratch: the breach incidents.</summary>
+        private static readonly List<(int Key, IncidentState State)> breaches = new List<(int, IncidentState)>();
 
         /// <summary>Not at home, or the defence off: no enemy known outside, none ignored.</summary>
         private static void ForgetOutside()
@@ -40,10 +44,13 @@ namespace CrewWorkPriorities
             ignored.Clear();
         }
 
-        /// <summary>An alert ended without these attacking: they no longer raise one just by being there.</summary>
-        private static void IgnoreOutside()
+        /// <summary>
+        /// An alert ended: these no longer raise one by being there, only by a blow newer than now (before 2.26.2 the state's
+        /// ceiling was undone in the same step: the enemy still "attacked").
+        /// </summary>
+        private static void IgnoreOutside(double now)
         {
-            ignored.UnionWith(raisedBy);
+            foreach (var who in raisedBy) { ignored[who] = now; }
             raisedBy.Clear();
         }
 
@@ -62,7 +69,7 @@ namespace CrewWorkPriorities
             {
                 if (System.Array.IndexOf(HazardOpen, state) < 0 || Entity.FindEntityByID((ushort)key) is not Submarine vessel) { continue; }
                 if (state == IncidentState.Working) { ignored.Remove(vessel); }
-                if (ignored.Contains(vessel)) { continue; }
+                if (ignored.ContainsKey(vessel)) { continue; }
                 raisedBy.Add(vessel);
                 words = "敵船";
             }
@@ -71,11 +78,16 @@ namespace CrewWorkPriorities
             {
                 bool closing = Closing(who, distance, now);
                 if (HomeFacts.IsPest(who)) { continue; }
-                bool attacks = HomeScope.AttackedRecently(who) || Gnaws(who, distance);
-                if (attacks) { ignored.Remove(who); }
-                else if (!closing || distance > OutsideRange || ignored.Contains(who) || Boarding.ThreatUnits(who) < ThreatUnitsMin || !KnownOutside(who)) { continue; }
+                bool aside = ignored.TryGetValue(who, out double since);
+                bool broke = HomeScope.BrokeAt(who) > (aside ? since : double.NegativeInfinity);
+                bool human = who.IsHuman, attacks = human && (HomeScope.AttackedRecently(who) || Gnaws(who, distance));
+                var hole = broke || aside || !Gnaws(who, distance) ? null : HoleAt(who);
+                bool coming = human && closing && distance <= OutsideRange && !aside && Boarding.ThreatUnits(who) >= ThreatUnitsMin && KnownOutside(who);
+                if (!StationDefenceRules.OutsideCounts(human, broke, hole != null, attacks, coming, aside)) { continue; }
+                if (broke || attacks) { ignored.Remove(who); }
                 raisedBy.Add(who);
-                words ??= $"{who.DisplayName}{(attacks ? "在攻擊" : "靠近中")}（{distance / 100f:0} 公尺）";
+                words ??= broke ? $"{who.DisplayName}打破了外牆" : hole != null ? $"{who.DisplayName}在{HullChart.RoomName(hole)}的破洞外面"
+                    : $"{who.DisplayName}{(attacks ? "在攻擊" : "靠近中")}（{distance / 100f:0} 公尺）";
             }
             Forget();
             return words;
@@ -96,7 +108,23 @@ namespace CrewWorkPriorities
             return closing;
         }
 
-        /// <summary>A monster at the hull whose own AI is attacking our sub or station (heard through the hull).</summary>
+        /// <summary>2.26.2: the room of home with an open breach that this enemy is at (within <see cref="GnawRange"/> of the room; null: none).</summary>
+        private static Hull HoleAt(Character who)
+        {
+            breaches.Clear();
+            IncidentBook.Of(IncidentKind.Breach, breaches);
+            foreach (var (key, state) in breaches)
+            {
+                if (System.Array.IndexOf(HazardOpen, state) < 0 || Leases.HullOf(key) is not Hull hull || hull.Removed || !HomeScope.IsHome(hull.Submarine)) { continue; }
+                var r = hull.WorldRect;
+                float dx = System.Math.Max(0f, System.Math.Max(r.X - who.WorldPosition.X, who.WorldPosition.X - r.Right));
+                float dy = System.Math.Max(0f, System.Math.Max(r.Y - r.Height - who.WorldPosition.Y, who.WorldPosition.Y - r.Y));
+                if (dx * dx + dy * dy <= GnawRange * GnawRange) { return hull; }
+            }
+            return null;
+        }
+
+        /// <summary>A monster at the hull whose own AI is after our sub or station (it wants to; whether it does harm is asked apart).</summary>
         private static bool Gnaws(Character who, float distance) =>
             distance <= GnawRange && who.AIController is EnemyAIController { State: AIState.Attack or AIState.Aggressive } ai &&
             ai.SelectedAiTarget?.Entity?.Submarine is Submarine target && HomeScope.IsHome(target);
@@ -118,7 +146,7 @@ namespace CrewWorkPriorities
         {
             goneAway.Clear();
             foreach (var who in approach.Keys) { if (!Near(who)) { goneAway.Add(who); } }
-            foreach (var who in ignored) { if (!Near(who)) { goneAway.Add(who); } }
+            foreach (var who in ignored.Keys) { if (!Near(who)) { goneAway.Add(who); } }
             foreach (var who in goneAway)
             {
                 ignored.Remove(who);

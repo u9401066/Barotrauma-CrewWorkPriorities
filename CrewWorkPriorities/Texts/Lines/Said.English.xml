@@ -83,6 +83,8 @@
   <cwptext.9d26af1c>other</cwptext.9d26af1c>
   <cwptext.dc9fa5c0>empties</cwptext.dc9fa5c0>
   <cwptext.f8c262ef>fire extinguisher</cwptext.f8c262ef>
+  <!-- Board/Jobs/BoardJobs.Hands.cs -->
+  <cwptext.41013274>a resident of the station has gone to do it</cwptext.41013274>
   <!-- Board/Jobs/BoardJobs.Wave2.cs -->
   <cwptext.3ea8cd4e>not in a room of the sub</cwptext.3ea8cd4e>
   <cwptext.4647927c>too dangerous</cwptext.4647927c>
@@ -418,7 +420,7 @@
   <cwptext.0450040a>we can't hold the station: enemies worth about [0] people, [1] of us can fight; everyone back to the sub, whether we leave is up to you</cwptext.0450040a>
   <cwptext.3492539a>the enemies are gone; the wounded, fires and leaks first, the chores wait 2 minutes at most</cwptext.3492539a>
   <cwptext.7df2d03d>[0] in the station, [1] of us can fight</cwptext.7df2d03d>
-  <cwptext.b4a86ccc>enemies outside, the chores wait</cwptext.b4a86ccc>
+  <cwptext.c7a01a34>an enemy outside is getting in, chores wait (generators and oxygen are still changed)</cwptext.c7a01a34>
   <cwptext.ff67c58d>Station alarm: [0]</cwptext.ff67c58d>
   <!-- Combat/StationDefence/StationDefence.Withdraw.cs -->
   <cwptext.14c6ee4c>[0] has hold of them already</cwptext.14c6ee4c>
@@ -1277,21 +1279,16 @@
   <cwptext.4901ccae>hands or body not free for it</cwptext.4901ccae>
   <cwptext.6cb72408>couldn't get to the crate just now</cwptext.6cb72408>
   <cwptext.83549b49>can't open [0]</cwptext.83549b49>
+  <cwptext.8dab2ac2>not a resident's job</cwptext.8dab2ac2>
   <cwptext.c2ab79c7>couldn't get to [0] just now</cwptext.c2ab79c7>
   <cwptext.e1f31dac>big haul: [0]</cwptext.e1f31dac>
   <cwptext.e50cc9fc>big haul [0]</cwptext.e50cc9fc>
   <!-- Logistics/BulkHaul/BulkHaul.cs -->
   <cwptext.0c8d32e4>, [0] to be refilled</cwptext.0c8d32e4>
-  <cwptext.0fc45347>waiting for someone free</cwptext.0fc45347>
-  <cwptext.14b4ef20>waiting for the machine</cwptext.14b4ef20>
-  <cwptext.35fd831f>empties: [0] ([1])</cwptext.35fd831f>
-  <cwptext.906632cd>empties: [0] is moving [2] in [1]</cwptext.906632cd>
   <cwptext.a47cad92>empties: [0] to refill (no rack here can do it: install one, or refill them on the sub), spent rods [1]; put what you don't keep in the scrap crate and the crew will take the whole crate to be scrapped</cwptext.a47cad92>
-  <cwptext.a6b5f1c7>[0], only the crate to put back</cwptext.a6b5f1c7>
   <cwptext.ac4085dd>empties: [0] to recycle[1]</cwptext.ac4085dd>
   <cwptext.c946ea54>failed [0] times</cwptext.c946ea54>
   <cwptext.ddca9263>about to leave port</cwptext.ddca9263>
-  <cwptext.e42f2550>[0], [1] left → [2]</cwptext.e42f2550>
   <!-- Logistics/Cleaning/AIObjectiveBurnNest.cs -->
   <cwptext.36c983fc>[0] is always in the way of the flame</cwptext.36c983fc>
   <cwptext.3c044f3a>nobody to cover me, and this tool starts fires</cwptext.3c044f3a>
@@ -1311,8 +1308,9 @@
   <cwptext.e57b1ea8>the tool is gone</cwptext.e57b1ea8>
   <cwptext.f7c419ad>[1] took [0]</cwptext.f7c419ad>
   <!-- Logistics/Cleaning/Cleaning.Jobs.cs -->
-  <cwptext.9a000833>[0] at the station went to clean</cwptext.9a000833>
+  <cwptext.0c170aa8>hands not free</cwptext.0c170aa8>
   <cwptext.aeafd107>clean: [0]</cwptext.aeafd107>
+  <cwptext.e0a6496c>the station has no cleaning tool that can be used</cwptext.e0a6496c>
   <cwptext.e28f84c8>not home any more</cwptext.e28f84c8>
   <!-- Logistics/Cleaning/Cleaning.Supply.cs -->
   <cwptext.0e01b361>crafting</cwptext.0e01b361>
@@ -1567,6 +1565,9 @@
   <cwptext.f57c4076>surplus to the station: [0] ×[1]</cwptext.f57c4076>
   <!-- Logistics/Harbor/Harbor.Tidy.cs -->
   <cwptext.05e6c0e4>station tidying: [0]</cwptext.05e6c0e4>
+  <!-- Logistics/HomeLoop/HomeJobs.Hands.cs -->
+  <cwptext.4f837107>asking the station's residents first</cwptext.4f837107>
+  <cwptext.fc3dc8cb>a resident of the station is doing it</cwptext.fc3dc8cb>
   <!-- Logistics/HomeLoop/HomeJobs.cs -->
   <cwptext.d491ec30>there's trouble, no jobs at home for now</cwptext.d491ec30>
   <!-- Logistics/HomeLoop/HomeLoop.cs -->
@@ -1652,6 +1653,8 @@
   <cwptext.9a2dc3b6>can't use this machine</cwptext.9a2dc3b6>
   <cwptext.cf2b9c8d>someone else is swapping it</cwptext.cf2b9c8d>
   <cwptext.f0c44bf3>[0], refuel: [1]</cwptext.f0c44bf3>
+  <!-- Logistics/Refuel/Refuel.Hands.cs -->
+  <cwptext.29969d87>the station has no spare they can get at</cwptext.29969d87>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwptext.069aa4cf> holds [0], which doesn't belong there</cwptext.069aa4cf>
   <cwptext.0819d900>Everyone back to the sub or put on a mask!</cwptext.0819d900>

@@ -58,6 +58,9 @@ namespace CrewWorkPriorities
         /// <summary>At the machine it no longer wanted the spare (someone put a fresh one in): why; nothing was swapped.</summary>
         public string Unneeded { get; private set; }
 
+        /// <summary>2.26.2: what came out of the machine, while it is still to be put away (null: nothing).</summary>
+        internal Item Old => Swapped && !Done ? old : null;
+
         private readonly ItemContainer slot;
         private readonly Func<Item, bool> belongs;
         /// <summary>Asked right before the swap: why the machine doesn't want the spare any more, or null.</summary>
@@ -288,6 +291,12 @@ namespace CrewWorkPriorities
         private void HandOver(string why)
         {
             bool taken = Empties.Stow(character, old);
+            // 2.26.2: a resident has no trips of ours to finish later: he puts it away the vanilla way.
+            if (!taken && HomeScope.IsDweller(character) && character.AIController is HumanAIController ai)
+            {
+                ai.StoreItem(old);
+                taken = true;
+            }
             Log.Line($"{Refuel.Tag(Machine.Submarine)} {character.Name}：換下的 {old.Name}（{old.ConditionPercentage:0}%）沒放上架子（{why}）→ " +
                 (taken ? "交給回收" : "先帶在身上（之後收，或帶回原處）"), Color.LightBlue);
             Finish();

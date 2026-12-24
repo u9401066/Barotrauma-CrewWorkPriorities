@@ -128,10 +128,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A hostile the turrets could fight: not aboard us or in our own station docked to us, not a monster inside a wreck
-        /// or another sub (<see cref="TurretTarget"/>).
+        /// or another sub (<see cref="TurretTarget"/>), nor (2.26.2) one the docked station ignores (HomeScope.IgnoredOutside).
         /// </summary>
         private static bool Outside(Character enemy) =>
-            HomeScope.HostileHere(enemy) && enemy.AITurretPriority > 0f && TurretTarget(Joined(enemy.Submarine), enemy.IsHuman, enemy.CurrentHull != null);
+            HomeScope.HostileHere(enemy) && enemy.AITurretPriority > 0f && !HomeScope.IgnoredOutside(enemy) && TurretTarget(Joined(enemy.Submarine), enemy.IsHuman, enemy.CurrentHull != null);
 
         /// <summary>One of our subs, or our own station connected to the main sub (<see cref="Sheltered"/>).</summary>
         private static bool Joined(Submarine sub) =>

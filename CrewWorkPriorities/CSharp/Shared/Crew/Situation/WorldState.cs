@@ -123,6 +123,8 @@ namespace CrewWorkPriorities
                 // Boarded only once someone aboard saw, heard or was told about them. In our station only while it is home
                 // (IsThreat): one walk from the sub.
                 intruders.AddRange(threats.Where(c => (IsAboard(c, mainSub) || HomeScope.InStation(c)) && Awareness.Known(Awareness.Kind.Intruder, c)));
+                // 2.26.2: docked at home, a creature that stays outside calls no fight (HomeScope.IgnoredOutside).
+                threats.RemoveAll(HomeScope.IgnoredOutside);
                 if (intruders.Count > 0) { combat = $"敵人登艦（{intruders[0].DisplayName}）"; }
                 else if (threats.Count > 0 && TurretInUse(threats)) { combat = $"敵人接近（{threats[0].DisplayName}）且砲塔使用中"; }
                 else if (OutsideSpotter(mainSub) is Character spotter) { combat = $"{spotter.Name} 在船外發現敵人"; }

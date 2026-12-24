@@ -50,6 +50,8 @@ namespace CrewWorkPriorities
             public AIObjectiveRefuel Bound;
             /// <summary>2.22.7: the bot doing the bound swap.</summary>
             public Character BoundBot;
+            /// <summary>2.26.2: the station spare the residents were last asked about (Refuel.Hands.cs).</summary>
+            public Item HandSpare;
         }
 
         /// <summary>How a machine stands this second (worked out once per tick, the burn measured with it).</summary>

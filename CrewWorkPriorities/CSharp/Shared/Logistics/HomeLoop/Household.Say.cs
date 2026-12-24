@@ -96,6 +96,7 @@ namespace CrewWorkPriorities
         {
             HouseBy.Crew => Worded.Line("house.by.crew", "船員在做"),
             HouseBy.Queued => Worded.Line("house.by.queued", "排隊"),
+            HouseBy.Residents => Worded.Line("house.by.residents", "居民在做"),
             _ => Worded.Line("house.by.player", "要你決定"),
         };
     }

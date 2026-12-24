@@ -36,6 +36,8 @@ namespace CrewWorkPriorities
             public double Worked, LookedAt;
             /// <summary>2.22.7 (K4, jobswave2): the board lease it carries out (null: the 2.22.6 pick and its errand claim).</summary>
             public BoardLease Lease;
+            /// <summary>2.26.2: a resident of the station does it (no lease; StationHands has the job).</summary>
+            public bool Hand;
         }
 
         private static Dictionary<Item, double> badSpares => Mine.badSpares;
@@ -339,9 +341,11 @@ namespace CrewWorkPriorities
                 job.LastCurrent = now;
             }
             job.LookedAt = now;
+            // 2.26.2: a resident takes it up within a second or two; whether he can go on is StationHands' question.
+            if (job.Hand && now - job.Started < HandStarts && !manager.Objectives.Contains(objective)) { return; }
             var botSub = job.Bot.Submarine;
-            string why = job.Bot.Removed || job.Bot.IsDead || !WorldState.IsAble(job.Bot) ? "無法行動"
-                : !MayGo(HomeScope.Available(job.Bot), botSub == machine.Sub, botSub != null && machine.Sub != null && botSub.IsConnectedTo(machine.Sub)) ? "船已經離開，過不去"
+            string why = job.Bot.Removed || job.Bot.IsDead || (job.Hand ? !StationHands.Has(job.Bot) : !WorldState.IsAble(job.Bot)) ? "無法行動"
+                : !job.Hand && !MayGo(HomeScope.Available(job.Bot), botSub == machine.Sub, botSub != null && machine.Sub != null && botSub.IsConnectedTo(machine.Sub)) ? "船已經離開，過不去"
                 : objective.Failure != null ? objective.Failure
                 : manager == null || !manager.Objectives.Contains(objective) ? "改做更急的事"
                 : objective.Abandon ? "做不到"

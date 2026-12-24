@@ -25,6 +25,8 @@ namespace CrewWorkPriorities
         public Func<bool> Wanted;
         /// <summary>The lease ended (Done, Expired, Preempted, Player, Reset...), with why.</summary>
         public Action<BoardLease, LeaseEnd, string> Ended;
+        /// <summary>2.26.2: how a resident of the station does it, asked before the crew (null: HomeJobs.Hands.cs may know, else the crew's alone).</summary>
+        public HandPart Hand;
     }
 
     /// <summary>
@@ -89,6 +91,8 @@ namespace CrewWorkPriorities
             }
             jobs[key] = job;
             WorkFeed.Publish(job.Offer);
+            // 2.26.2: the residents are asked at the next step, before the crew.
+            if ((job.Hand ??= HandFor(job)) != null && Leases.Holder(key) == null) { WorkFeed.Block(key, AskWords, WhyId.Rule); }
             return true;
         }
 
@@ -100,6 +104,7 @@ namespace CrewWorkPriorities
         public static void Withdraw(WorkKey key, string why)
         {
             bool had = Forget(key);
+            StationHands.Withdraw(key, why);
             if (Leases.Holder(key) is BoardLease lease) { Leases.Release(lease, LeaseEnd.Released, why); }
             WorkFeed.Resolve(key, WorkOutcome.Gone, why);
             if (had) { Withdrawn++; }
@@ -163,6 +168,13 @@ namespace CrewWorkPriorities
                 }
                 if (key.Kind == WorkKind.Restock && mode == HomeMode.Away) { Withdraw(key, "離港了"); continue; }
                 if (mode == HomeMode.Leaving && job.Place == HomePlace.Station) { Withdraw(key, "要出港了"); continue; }
+                // 2.26.2: a resident has it, or takes it now: the crew leaves it alone (also while the sub keeps the crew busy).
+                if (job.Hand != null && !StationAlarm.On && Leases.Holder(key) == null && StationHands.Takes(job.Offer, job.Hand))
+                {
+                    WorkFeed.Publish(job.Offer);
+                    WorkFeed.Block(key, HandWords, WhyId.Rule);
+                    continue;
+                }
                 // 2.23.0 (<HomeFixes stationdefence>): a stock job under way stops too while the station is under attack, and a
                 // station one while the sub needs every hand (before, "busy" only stopped new ones).
                 if (key.Kind == WorkKind.Restock && Fixes.HomeStationDefence.On &&

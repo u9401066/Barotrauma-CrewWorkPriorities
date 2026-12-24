@@ -48,11 +48,12 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// An empty crate or portable box nobody has a claim to: no access card asked, not worn, not a player's (held, open, put
-        /// there, moved a moment ago), not one players use as a bin, not stolen goods, not in a machine or a pen.
+        /// there, moved a moment ago), not one players use as a bin, not stolen goods, not in a machine or a pen. 2.26.2:
+        /// <paramref name="full"/>: the same of one that already holds things (<see cref="AdoptCrates"/>).
         /// </summary>
-        private static bool Usable(Item item)
+        private static bool Usable(Item item, bool full = false)
         {
-            if (item.Removed || !(item.HasTag(CrateTag) || item.HasTag(PortableTag)) || !item.OwnInventory.IsEmpty() || Claims(item)) { return false; }
+            if (item.Removed || !(item.HasTag(CrateTag) || (!full && item.HasTag(PortableTag))) || item.OwnInventory == null || item.OwnInventory.IsEmpty() == full || Claims(item)) { return false; }
             if (item.GetComponent<Holdable>() is not Holdable hold || hold.Attached || item.GetComponent<Wearable>() != null || item.GetComponent<ItemContainer>() is not ItemContainer box) { return false; }
             if (box.RequiredItems.Count > 0 || item.HasTag(Tags.DontTakeItems) || item.HasTag(PlacedTag) || item.HasTag(DeconBins.BinTag) || item.HasTag(Empties.BinTag)) { return false; }
             if (item.NonInteractable || item.HiddenInGame || item.Condition <= 0f || !HomeScope.IsHome(item.Submarine) || item.GetRootInventoryOwner() is Character) { return false; }
