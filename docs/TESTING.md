@@ -544,6 +544,7 @@ them in the log file, or open their area (`cwp_log combat detail`).
 | `<RuntimeFixes quietf3>` on: F3 in the lobby | Short, and its last row is `[CWP] 這裡收起了 N 行（…）`; red lines of other mods are there | A red line missing: it is in `logs/console_cl_*.log`, report it |
 | `cwp_status`, `cwp_compat`, `help`, with F3 left open and closed in between | The whole answer | `QuietConsole`'s answer window |
 | `cwp_log f3`, then `cwp_log f3 key`, as the host | Every line, then the fold; no `Server command:` row. `cwp_log board detail` is still answered by the server | The row appears: `RelayToServer` was set back |
+| A round with modded armour, tranquilizers or calyxanide aboard | No yellow `Potentially invalid damage modifier`; with `quietf3` no `set the tags of the use target` and no `the sound has a different type`. The sounds of a door, the reactor and an explosive still play | `[CWP 相容] 其他模組的定義：…` in the log file says what was changed |
 | The same evening's second start | Hardly any yellow: what you have seen once is held | `logs/console_seen.txt` isn't written |
 
 ### What to look at in the first 2.26.0 round

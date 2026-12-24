@@ -483,6 +483,7 @@ DLC 的作弊指令 `infestvent` 會立刻長一個蟲巢。
 | 打開 `<RuntimeFixes quietf3>`：大廳裡的 F3 | 很短，最後一行是 `[CWP] 這裡收起了 N 行（…）`；其他模組的紅字都在 | 少了紅字：看 `logs/console_cl_*.log`，並回報 |
 | `cwp_status`、`cwp_compat`、`help`，中間開著或關上 F3 | 完整的回答 | `QuietConsole` 的回答時間 |
 | 房主打 `cwp_log f3`，再打 `cwp_log f3 key` | 先是每一行，再收起來；沒有 `Server command:` 那一行。`cwp_log board detail` 仍由伺服器回答 | 出現那一行：`RelayToServer` 被改回去了 |
+| 船上有模組的護甲、鎮靜劑或 calyxanide 的回合 | 沒有黃字 `Potentially invalid damage modifier`；開著 `quietf3` 也沒有 `set the tags of the use target` 和 `the sound has a different type`。門、反應爐、炸藥的聲音照樣有 | 紀錄檔的 `[CWP 相容] 其他模組的定義：…` 寫改了什麼 |
 | 當晚第二次啟動 | 幾乎沒有黃字：看過一次的都收起來了 | `logs/console_seen.txt` 沒有寫進去 |
 
 ### 第一次 2.26.0 回合要看什麼

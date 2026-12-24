@@ -37,6 +37,8 @@
   <cwplog.5b784cb5>compatibility fix (protection)</cwplog.5b784cb5>
   <!-- Foundation/Compatibility/ContentFixes.Skills.cs -->
   <cwplog.710c9048>compatibility fix (skills)</cwplog.710c9048>
+  <!-- Foundation/Compatibility/ContentFixes.Source.cs -->
+  <cwplog.fdb31f78>compatibility fix (definitions)</cwplog.fdb31f78>
   <!-- Foundation/Compatibility/ContentFixes.cs -->
   <cwplog.87afd33b>compatibility fix (scanner)</cwplog.87afd33b>
   <cwplog.df442e9a>compatibility fix</cwplog.df442e9a>

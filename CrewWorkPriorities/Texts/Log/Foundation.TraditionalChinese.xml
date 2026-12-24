@@ -37,6 +37,8 @@
   <cwplog.5b784cb5>相容修正（防護）</cwplog.5b784cb5>
   <!-- Foundation/Compatibility/ContentFixes.Skills.cs -->
   <cwplog.710c9048>相容修正（技能）</cwplog.710c9048>
+  <!-- Foundation/Compatibility/ContentFixes.Source.cs -->
+  <cwplog.fdb31f78>相容修正（定義）</cwplog.fdb31f78>
   <!-- Foundation/Compatibility/ContentFixes.cs -->
   <cwplog.87afd33b>相容修正（掃描）</cwplog.87afd33b>
   <cwplog.df442e9a>相容修正</cwplog.df442e9a>

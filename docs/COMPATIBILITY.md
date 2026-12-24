@@ -194,6 +194,18 @@ warning until you have seen it once in an open F3 (`logs/console_seen.txt`; dele
 stays open, everything shows. Mod authors looking for their own print: `cwp_log f3`. With the setting off the prefix returns at its first test and no
 file is written.
 
+### 2.27.0: definitions repaired before the items are made
+
+Before a round's items exist (`RoundGate.Check`, once per load), CWP repairs other mods' definitions in memory
+(`Foundation/Compatibility/ContentFixes.Source.cs`), on the server and on every client that has CWP. Only attributes change, never an element or a
+file, and they are put back when CWP is unloaded or leaves a mode alone.
+
+| What | When | What the game does |
+| --- | --- | --- |
+| Armour that names an affliction where its type belongs, or the other way round | `<ContentFixes wearables>` (on), as before 2.27.0 on the finished item | The armour protects as its author wrote it, and the warning per item is gone |
+| `tags` on an effect with a use target, written as `statuseffecttags` and `settags` | `<RuntimeFixes quietf3>` | The same: that is what the game makes of `tags` there |
+| `type` on a sound inside an effect (client) | `<RuntimeFixes quietf3>` | The same: the game ignores it |
+
 ## Tested with
 
 Developed and played with about 70 mods enabled, including: Enhanced Armaments, DynamicEuropa, More Content for

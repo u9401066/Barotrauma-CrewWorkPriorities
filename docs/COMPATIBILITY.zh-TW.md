@@ -162,6 +162,17 @@ F3 的清單，只計數。只有那個清單少了它：遊戲自己的 `Consol
 （`logs/console_seen.txt`，刪掉就全部再出現一次）；輸入指令後 30 秒內、以及 F3 一直開著的時候，全部顯示。模組作者要找自己印的東西：`cwp_log f3`。
 設定關著時，補丁第一個判斷就返回，也不寫檔。
 
+### 2.27.0：在物品做出來之前修好定義
+
+回合的物品出現之前（`RoundGate.Check`，每次載入一次），CWP 在記憶體裡修好其他模組的定義（`Foundation/Compatibility/ContentFixes.Source.cs`），伺服器和每個有裝 CWP 的
+用戶端都做。只改屬性，不增減任何元素，也不改檔案；CWP 卸載或不插手的模式會改回原樣。
+
+| 改什麼 | 什麼時候 | 遊戲的行為 |
+| --- | --- | --- |
+| 防護把病症名稱寫在類型欄，或反過來 | `<ContentFixes wearables>`（開），2.27.0 以前是在做好的物品上修 | 防護照作者的意思作用，每件物品一行的警告消失 |
+| 有使用目標的效果上的 `tags`，改寫成 `statuseffecttags` 和 `settags` | `<RuntimeFixes quietf3>` | 一樣：遊戲本來就這樣解讀 |
+| 效果裡的音效上的 `type`（用戶端） | `<RuntimeFixes quietf3>` | 一樣：遊戲不看它 |
+
 ## 測試過的環境
 
 開發和遊玩時啟用約 70 個模組，包括：Enhanced Armaments、DynamicEuropa、More Content for Europa、Barotraumatic、
