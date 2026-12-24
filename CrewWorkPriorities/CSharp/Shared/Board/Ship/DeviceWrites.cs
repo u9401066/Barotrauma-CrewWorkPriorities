@@ -1,5 +1,5 @@
-// contract 2.22.8 C0 (SPEC-2.22.8 §3.10 C2); complete in C0 (integrator). The record of CWP's writes to the devices a domain
-// declares itself the only writer of (ShipWrites: doors through DoorGate, the reactor's take-over clear): per device the last
+// contract 2.22.8 C0 (SPEC-2.22.8 §3.10 C2); complete in C0 (integrator). The record of CWP's writes to the devices with one
+// writer (ShipWrites: doors through DoorGate, the reactor's take-over clear): per device the last
 // counted (writer, bot) and when; a different counted writer within ClashWindow is a clash the I7 monitor reports
 // (App/Outcomes/Outcomes.SingleWriter.cs). It only records; nothing reads it to decide. Game thread only.
 using Barotrauma;
@@ -7,6 +7,15 @@ using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
+    /// <summary>The devices only one writer of CWP's may change (I7). Which files that is: inspect's CWP120, which knows the helm, batteries, pumps and relays too.</summary>
+    internal enum ShipWrites
+    {
+        /// <summary>Doors and hatches.</summary>
+        Doors,
+        /// <summary>The reactor's controls and fuel.</summary>
+        Reactor,
+    }
+
     /// <summary>Two different counted writers on one device within <see cref="DeviceWrites.ClashWindow"/> (I7).</summary>
     internal readonly struct WriteClash
     {
@@ -14,7 +23,7 @@ namespace CrewWorkPriorities
         public readonly int Device;
         /// <summary>The device's name.</summary>
         public readonly string Name;
-        /// <summary>The declared domain of the write.</summary>
+        /// <summary>What was written.</summary>
         public readonly ShipWrites Domain;
         /// <summary>The first writer in words, with its bot.</summary>
         public readonly string First;

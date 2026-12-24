@@ -35,8 +35,6 @@ namespace CrewWorkPriorities
             LuaCsSetup.Instance.Hook.Add("cwp.medreport", "cwp.medreport", (object[] args) => MedBrief.Command());
             LuaCsSetup.Instance.Hook.Add("cwp.meditems", "cwp.meditems", (object[] args) => Derivation.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.board", "cwp.board", (object[] args) => BoardConsole.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
-            // 2.22.0: the ship's capability matrix (DomainHost.Console.cs).
-            LuaCsSetup.Instance.Hook.Add("cwp.matrix", "cwp.matrix", (object[] args) => DomainHost.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.carry", "cwp.carry", (object[] args) => CarryLedger.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             // 2.22.1 母港自主: cwp_home (HomeLoop.Command), and below the players' chat for their requests.
             LuaCsSetup.Instance.Hook.Add("cwp.home", "cwp.home", (object[] args) => HomeLoop.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null, Sender(args)));

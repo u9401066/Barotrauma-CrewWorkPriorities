@@ -2,10 +2,9 @@
 <!-- 2.24.0: the crew's lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file. -->
 <infotexts language="Traditional Chinese" nowhitespace="true">
-  <!-- App/Domains/OutsideDomain.cs -->
-  <cwptext.e4b7553f>船外</cwptext.e4b7553f>
   <!-- App/Incidents/EnemyVessel.cs -->
   <cwptext.4e083a8e>[0] 秒</cwptext.4e083a8e>
+  <cwptext.e4b7553f>船外</cwptext.e4b7553f>
   <!-- App/Incidents/Incidents.Crew.cs -->
   <cwptext.ecadcc86>昏迷</cwptext.ecadcc86>
   <!-- App/Incidents/Incidents.Rooms.cs -->
@@ -36,6 +35,11 @@
   <cwptext.efcd47e2>收納</cwptext.efcd47e2>
   <!-- App/Outcomes/Outcomes.cs -->
   <cwptext.226fd169>戰備換裝</cwptext.226fd169>
+  <!-- App/ShipPicture.cs -->
+  <cwptext.11ba9e5c>傷兵</cwptext.11ba9e5c>
+  <cwptext.14182903>淹水</cwptext.14182903>
+  <cwptext.532eeb3c>致命水壓</cwptext.532eeb3c>
+  <cwptext.b35b12e0>電池</cwptext.b35b12e0>
   <!-- App/ShipSignalSource.cs -->
   <cwptext.34913757>損管中</cwptext.34913757>
   <cwptext.3b0d05e0>戰鬥中</cwptext.3b0d05e0>
@@ -641,7 +645,6 @@
   <cwptext.d4e89127>按鈕只在另一邊</cwptext.d4e89127>
   <!-- DamageControl/Doors/DoorIntents.cs -->
   <cwptext.04c29148>門的工作板關閉</cwptext.04c29148>
-  <cwptext.14182903>淹水</cwptext.14182903>
   <cwptext.28a19864>玩家剛動過（不是人命）</cwptext.28a19864>
   <cwptext.2a46adb2>沒有決定</cwptext.2a46adb2>
   <cwptext.30e7d4a9>已經是要的樣子</cwptext.30e7d4a9>
@@ -668,7 +671,6 @@
   <cwptext.a188e64c>滅火器不夠：架子 [0] 個（空的 [1] 個），能用的只有 [2] 支[3]，還缺 [4] 支（前哨站買，或用製造機做：鋁 1、鈉 2）</cwptext.a188e64c>
   <cwptext.e4a3c4c3>，另外 [0] 支不到 [1]%</cwptext.e4a3c4c3>
   <!-- DamageControl/Fire/FireFighting.Appraise.cs -->
-  <cwptext.11ba9e5c>傷兵</cwptext.11ba9e5c>
   <cwptext.170669b9>沒有拿得到的滅火器（[0]）</cwptext.170669b9>
   <cwptext.313cd652>在幫病人拿血</cwptext.313cd652>
   <cwptext.4ba907a4>火已經滅了</cwptext.4ba907a4>
@@ -894,7 +896,6 @@
   <cwptext.501f37e3>氧氣瓶</cwptext.501f37e3>
   <cwptext.67aabcbb>備用燃料棒</cwptext.67aabcbb>
   <cwptext.adef1fdc>哨站燃料</cwptext.adef1fdc>
-  <cwptext.b35b12e0>電池</cwptext.b35b12e0>
   <cwptext.c3613010>哨站氧氣瓶</cwptext.c3613010>
   <cwptext.df8c01dc>潛水衣</cwptext.df8c01dc>
   <cwptext.f995f224>焊槍燃料</cwptext.f995f224>
@@ -1094,7 +1095,6 @@
   <!-- Exploration/Hazards/Hazards.Detection.cs -->
   <cwptext.133382b3>不明的危險（[0]）</cwptext.133382b3>
   <cwptext.2b50ec4a>起火</cwptext.2b50ec4a>
-  <cwptext.532eeb3c>致命水壓</cwptext.532eeb3c>
   <cwptext.b5ef82e3>會放電的[0]</cwptext.b5ef82e3>
   <cwptext.b758bcb2>小心！[0]有[1]，別靠近！</cwptext.b758bcb2>
   <cwptext.d28d3d5e>會自動開火的[0]</cwptext.d28d3d5e>

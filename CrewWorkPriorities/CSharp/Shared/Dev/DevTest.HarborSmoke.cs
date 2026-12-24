@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The group "哨站": the station's machines against the item scan, the surplus rule on real items, the cleanup filter
-        /// on the items it left out, the home domain's five stages against the switches, the docked summary; each P4 switch
+        /// on the items it left out, the docked summary; each P4 switch
         /// one line (surplus, stationstock, stationtidy, summary, departure).
         /// </summary>
         private static void HarborSmoke()
@@ -24,7 +24,6 @@ namespace CrewWorkPriorities
             HarborMachines();
             HarborSurplus();
             HarborCleanup();
-            HarborDomain();
             HarborSummary();
             HarborStock();
             HarborDeparture();
@@ -101,38 +100,6 @@ namespace CrewWorkPriorities
             var tidy = Harbor.Carried.Where(c => c.Task == HomeTask.Tidy && !c.Item.Removed).Select(c => c.Item).ToList();
             var notStation = tidy.Where(i => HomeScope.Origin(i, quiet: true) != HomePlace.Station).Select(i => i.Name).ToList();
             Check("哨站：收納只搬哨站的東西", notStation.Count == 0, $"不是哨站的：{Few(notStation)}");
-        }
-
-        /// <summary>
-        /// "哨站：母港領域五格照開關回答": the home domain answers all five stages now without an exception, every answer
-        /// counts as answered, and each stage is Off exactly when its switch is off (prepare stationstock, respond loop,
-        /// recover and report summary); with the switch on it is Ran while docked at our station and Partial away.
-        /// </summary>
-        private static void HarborDomain()
-        {
-            var d = new HomeDomain();
-            double now = GameClock.Now;
-            bool docked = HomeScope.Joined && HomeScope.Station != null;
-            var cells = new (string Name, bool? On, Stage Answer)[]
-            {
-                ("準備", true, d.Prepare(new PrepareContext(now, d.Name))),
-                ("察覺", null, d.Detect(new DetectContext(now, d.Name))),
-                ("應對", true, d.Respond(new RespondContext(now, d.Name))),
-                ("善後", Fixes.DockSummary.On, d.Recover(new RecoverContext(now, d.Name))),
-                ("回報", Fixes.DockSummary.On, d.Report(new ReportContext(now, d.Name))),
-            };
-            var bad = new List<string>();
-            foreach (var (name, on, answer) in cells)
-            {
-                // 2.22.6.1 (R1, selfcheck-4): 應對 is Partial by design while docked too (HomeDomain.RespondGap: the
-                // station's own guns and the residents' work are not the crew's), so it is held to Partial with that note.
-                bool respond = name == "應對";
-                var want = on == false ? StageState.Off : docked && !respond ? StageState.Ran : StageState.Partial;
-                if (!answer.Answered) { bad.Add($"{name} 沒有回答"); }
-                else if (answer.State != want) { bad.Add($"{name} 是 {answer.State}，開關和停靠狀態要 {want}（{answer.Note}）"); }
-                else if (respond && docked && want == StageState.Partial && !(answer.Note ?? "").Contains("居民的工作站不碰")) { bad.Add($"應對 是 Partial，但沒說哪些不碰（{answer.Note}）"); }
-            }
-            Check("哨站：母港領域五格照開關回答", bad.Count == 0, Few(bad));
         }
 
         /// <summary>

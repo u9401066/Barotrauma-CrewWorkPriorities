@@ -1,5 +1,4 @@
-// 2.22.0 P4 (A4, <ShipFixes airneed>): the 維生 domain's Respond cell (P1's adapter returns it). Dispatch has a string
-// property named Stage: the type is written global::CrewWorkPriorities.Stage here.
+// 2.22.0 P4 (A4, <ShipFixes airneed>): called by the ship picture (App/ShipPicture) once this second's countdowns are sealed.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System.Collections.Generic;
@@ -21,7 +20,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Dispatch
     {
-        /// <summary>How long one raised need keeps damage control's trigger on (the cell runs once a second).</summary>
+        /// <summary>How long one raised need keeps damage control's trigger on (it is raised once a second).</summary>
         private const double AirHold = 2.5;
         /// <summary>A generator draws power when its consumption is above this (vanilla's idle generator draws 0).</summary>
         private const float DrawsPower = 0.1f;
@@ -41,20 +40,18 @@ namespace CrewWorkPriorities
             Config.Enabled && Config.IsAuthority && GameClock.Now - airStartAt < AirHold;
 
         /// <summary>
-        /// The 維生 domain's Respond cell: the air need when a known air countdown within the dispatch's horizon runs and a
+        /// The air need when a known air countdown within the dispatch's horizon runs and a
         /// generator is out (beyond the horizon damage control itself counts no clock, so a slow drift starts nothing). A
         /// generator nobody can be sent to is declared for every such room's countdown (one cause, one journal line); one without
         /// power only once that is settled (2.26.0, <see cref="DamageControl.StarvedSettled"/>).
         /// </summary>
-        internal static global::CrewWorkPriorities.Stage AirRespond(RespondContext c)
+        internal static void AirRespond(double now)
         {
-            // 2.22.6.1 (power-5): the starved cause comes from the 2.22.3 diagnosis (<ShipFixes starvedwhy>); nobody is sent to the power yet (2.22.8).
-            const string Note = "製氧機壞了或沒電才發需求；沒電時寫缺電診斷的原因，還不派人去處理電源（2.22.8）";
-            if (!Config.Enabled || !Config.IsAuthority) { return global::CrewWorkPriorities.Stage.Partial(Note, 0); }
+            if (!Config.Enabled || !Config.IsAuthority) { return; }
             Countdown air = default;
             bool any = false;
             airClocks.Clear();
-            foreach (var d in c.Known)
+            foreach (var d in ShipLedger.Known)
             {
                 if (d.Stock.Kind != StockKind.Air || !d.Running || d.Seconds > Settings.Horizon) { continue; }
                 airClocks.Add(d);
@@ -65,11 +62,10 @@ namespace CrewWorkPriorities
             if (!any)
             {
                 airCannotSaid.Clear();
-                return global::CrewWorkPriorities.Stage.Partial(Note, 0);
+                return;
             }
             var sub = Leases.HullOf(air.Site)?.Submarine;
             var reactor = DamageControl.Threats.FirstOrDefault(t => t.Kind == DamageControl.ThreatKind.Power)?.Item;
-            int raised = 0;
             foreach (var item in ItemScan.Of(ScanBucket.OxygenGenerator))
             {
                 if (item.Removed || !WorldState.IsCrewSub(item.Submarine) || (sub != null && item.Submarine != sub)) { continue; }
@@ -86,13 +82,11 @@ namespace CrewWorkPriorities
                 {
                     float share = item.MaxCondition > 0f ? item.Condition / item.MaxCondition : 0f;
                     string state = item.Condition <= 0f ? "壞了（0%）" : $"磨損（{item.ConditionPercentage:0}%，出力約 {share * share * 100f:0}%）";
-                    RaiseAir(c, air, item, RemedyKind.Repair, item.ID, $"{name} {state}");
-                    raised++;
+                    RaiseAir(air, item, RemedyKind.Repair, item.ID, $"{name} {state}", now);
                 }
                 else if (starved && reactor != null)
                 {
-                    RaiseAir(c, air, item, RemedyKind.Operate, reactor.ID, $"{name} 沒電（{reactor.Name} 沒在供電）");
-                    raised++;
+                    RaiseAir(air, item, RemedyKind.Operate, reactor.ID, $"{name} 沒電（{reactor.Name} 沒在供電）", now);
                 }
                 else
                 {
@@ -103,14 +97,13 @@ namespace CrewWorkPriorities
                         : !known ? "壞了但還沒人發現"
                         : DamageControl.WaitsForPumps(item) ? "壞了，可是泡在水裡要先抽水"
                         : "壞了，可是不算關鍵裝置";
-                    foreach (var d in airClocks) { c.CannotCover(d, $"{name} {why}"); }
+                    foreach (var d in airClocks) { ShipLedger.CannotCover(d.From("維生"), $"{name} {why}"); }
                     if (airCannotSaid.Add($"{item.ID}|{why}"))
                     {
                         Journal.Note("損管", $"空氣在倒數（{air.Label}），{name} {why}：沒派人（機制：空氣需求）", always: true);
                     }
                 }
             }
-            return global::CrewWorkPriorities.Stage.Partial(Note, raised);
         }
 
         /// <summary>A reactor of this sub has a keeper who is powering it up.</summary>
@@ -134,12 +127,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Raises one Life need on the generator (or the reactor feeding it) and starts damage control.</summary>
-        private static void RaiseAir(RespondContext c, Countdown air, Item generator, RemedyKind kind, ushort target, string label)
+        private static void RaiseAir(Countdown air, Item generator, RemedyKind kind, ushort target, string label, double now)
         {
             var key = new NeedKey(new StockId(StockKind.Air, air.Site), generator.ID);
             var remedy = new Remedy(kind, target, 1f, 0f);
-            c.Need(new Need(key, air, new[] { remedy }, air.Seconds, $"{label}；{air.Label}"));
-            double now = c.Now;
+            ShipLedger.Need(new Need(key, air, new[] { remedy }, air.Seconds, $"{label}；{air.Label}", source: "維生"));
             if (now - airStartAt >= AirHold)
             {
                 Journal.Note("損管", $"空氣在倒數（{air.Label}），{label} → 啟動損管派人（機制：空氣需求）", always: true);

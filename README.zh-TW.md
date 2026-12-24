@@ -341,7 +341,6 @@ CWP 不改任何遊戲內容，模組的武器、藥品、裝備都依它們的�
 | `cwp_config` | 你的 `ModConfigs` 設定檔：`get`、`set`、`reset <段>.<屬性>`、`schema`、`import <檔案>`、`preset vanilla\|balanced\|autonomy\|prev` |
 | `cwp_log` | 哪些主控台區域印細節；`cwp_log <區\|all> key\|detail\|off` |
 | `cwp_compat` | 哪些其他模組（C# 和 Lua）改了同樣的遊戲方法、被其他模組跳過的原版方法、改得太晚所以 CWP 可能看不到的小方法（2.26.0）、每個模組轉接的修正 |
-| `cwp_matrix` | 全船能力矩陣：14 個領域 × 準備、察覺、應對、善後、回報；`cwp_matrix <領域或編號>` 看那一列的原因 |
 | `cwp_medical` | CWP 對每種傷病（原版和模組）知道什麼、什麼能治、這些知識從哪來；完整清單寫進 `medical.txt` |
 | `cwp_meditems` | 每個模組的每種醫療物品 CWP 怎麼用（`medical.xml`、Neurotrauma、宣告、自動判讀、不用和原因）；`cwp_meditems <關鍵字>` |
 | `cwp_medreport` | 現在全員的傷勢：每個傷患有什麼、醫護要用什麼或缺什麼 |

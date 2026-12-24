@@ -236,7 +236,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Stranded (not at care after the retreat's 60 s): only a bot whose way there really failed says once that it can't
-        /// get through (the Recover stage records the carry need). One still on an open way (the caregiver is busy or on the
+        /// get through (<see cref="RecoverStage"/> records the carry need). One still on an open way (the caregiver is busy or on the
         /// move, the walk is long) keeps going without a word; the journal says so.
         /// </summary>
         private static void SayStranded(Character c)
@@ -267,14 +267,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The 醫療 domain's Recover cell (2.22.0): the casualty machine. Each stranded casualty is a Carry need in the ledger
+        /// From the ship picture, once a second: each stranded casualty is a Carry need in the ledger
         /// (recorded; nobody takes needs as work before 2.22.2, and the care plan is 2.22.4).
         /// </summary>
-        internal static Stage RecoverStage(RecoverContext c)
+        internal static void RecoverStage(double now)
         {
-            if (Tracker().Problem != null) { return Stage.NotCovered("傷兵狀態機的規格不成立（見紅字），照 2.21.3"); }
+            if (Tracker().Problem != null) { return; }
             SweepRuns();
-            int raised = 0;
             foreach (var pair in runners)
             {
                 var bot = pair.Value;
@@ -283,10 +282,8 @@ namespace CrewWorkPriorities
                 string label = $"{bot.Name} 過不去醫官那邊";
                 var driver = new Countdown(id, float.PositiveInfinity, WorkClass.Life, Basis.Estimated, label, bot.CurrentHull?.ID ?? 0);
                 var carry = new[] { new Remedy(RemedyKind.Carry, pair.Key, 0f, CasualtyMachine.StuckTimeout) };
-                c.Need(new Need(new NeedKey(id, (int)RemedyKind.Carry), driver, carry, float.PositiveInfinity, $"{label}：要人帶過去（2.22.4 的醫療計畫接手）"));
-                raised++;
+                ShipLedger.Need(new Need(new NeedKey(id, (int)RemedyKind.Carry), driver, carry, float.PositiveInfinity, $"{label}：要人帶過去（2.22.4 的醫療計畫接手）", source: "醫療"));
             }
-            return Stage.Partial("傷兵狀態機在跑；過不去醫官那邊的只記成搬運需求，2.22.4 才有人接", raised);
         }
     }
 }

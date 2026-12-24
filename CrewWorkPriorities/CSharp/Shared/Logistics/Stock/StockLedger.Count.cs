@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The welding fuel's single writer (I7): true when the ledger writes StockKind.WeldFuel this second (on, and counted within
-        /// 10 s), so DamageControl.LedgerHull doesn't. Decided once per second, whichever domain asks first.
+        /// 10 s), so DamageControl.LedgerHull doesn't. Decided once per second, whoever asks first.
         /// </summary>
         internal static bool WritesWeldFuel(double now)
         {
@@ -50,15 +50,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The Detect stage (Logistics domain, once a second, the authority): counts at most every 5 s (Cadence), then writes each
-        /// row's level and target into the ledger (one writer per StockId, I7). Nothing with the ledger off. Returns the stocks
-        /// written (2.23.1: the domain said the row count, and the battery's row, whose level is DamageControl's, made it one more).
+        /// From the ship picture (once a second, the authority): counts at most every 5 s (Cadence), then writes each row's level and
+        /// target into the ledger (one writer per StockId, I7). Nothing with the ledger off.
         /// </summary>
-        internal static int Count(DetectContext c)
+        internal static void Count(double now)
         {
-            if (!On || !Config.IsAuthority || Submarine.MainSub == null) { return 0; }
-            int written = 0;
-            double now = c.Now;
+            if (!On || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             bool fuel = WritesWeldFuel(now);
             WatchMode(now);
             if (Cadence.Due(ref nextCount, now, CountEvery))
@@ -70,19 +67,10 @@ namespace CrewWorkPriorities
             for (int i = 0; i < order.Count; i++)
             {
                 var row = order[i];
-                if (row.WriteStock)
-                {
-                    c.Stock(row.Level);
-                    written++;
-                }
-                c.Want(row.Target);
+                if (row.WriteStock) { ShipLedger.Stock(row.Level); }
+                ShipLedger.Want(row.Target);
             }
-            if (fuel)
-            {
-                c.Stock(DamageControl.WeldFuelLevel(now));
-                written++;
-            }
-            return written;
+            if (fuel) { ShipLedger.Stock(DamageControl.WeldFuelLevel(now)); }
         }
 
         /// <summary>

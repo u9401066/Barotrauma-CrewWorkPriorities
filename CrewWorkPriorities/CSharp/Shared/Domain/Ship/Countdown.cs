@@ -22,10 +22,10 @@ namespace CrewWorkPriorities
         public readonly int Site;
         /// <summary>What it is, in Traditional Chinese ("反應堆機房 38 秒後致命水壓").</summary>
         public readonly string Label;
-        /// <summary>The domain that wrote it (stamped by the host: <see cref="From"/>); the mechanism a monitor names.</summary>
+        /// <summary>Who wrote it ("維生", "損管"…); the mechanism a monitor names.</summary>
         public readonly string Source;
 
-        /// <summary>Builds a countdown (the source is stamped by the ledger's writer).</summary>
+        /// <summary>Builds a countdown (<paramref name="source"/>: who writes it).</summary>
         public Countdown(StockId stock, float seconds, WorkClass cls, Basis basis, string label, int site = 0, bool hard = false, string source = null)
         {
             Stock = stock;
@@ -44,12 +44,12 @@ namespace CrewWorkPriorities
         /// <summary>The crew may act on it and a player may hear of it (not <see cref="Basis.Truth"/>).</summary>
         public bool Known => Basis != Basis.Truth;
 
-        /// <summary>The same countdown, written by <paramref name="source"/>.</summary>
+        /// <summary>The same countdown, as <paramref name="source"/>'s (who declares it uncovered).</summary>
         public Countdown From(string source) => new Countdown(Stock, Seconds, Class, Basis, Label, Site, Hard, source);
     }
 
     /// <summary>
-    /// A countdown nobody can carry, declared by the domain that saw it (invariant I1: "沒人能" must be said, with the
+    /// A countdown nobody can carry, declared by the feature that saw it (invariant I1: "沒人能" must be said, with the
     /// reason). The ledger keeps this second's declarations; the I1 monitor accepts one only when its line was said.
     /// </summary>
     internal readonly struct Uncovered

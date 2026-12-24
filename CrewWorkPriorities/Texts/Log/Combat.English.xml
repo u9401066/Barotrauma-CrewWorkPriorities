@@ -211,6 +211,8 @@
   <!-- Combat/Turrets/Gunnery.Draft.cs -->
   <cwplog.04f3a7c2>can't get to the turret</cwplog.04f3a7c2>
   <cwplog.ce9fe8e7>turret watch</cwplog.ce9fe8e7>
+  <!-- Combat/Turrets/Gunnery.Fight.cs -->
+  <cwplog.ab8e4237>combat</cwplog.ab8e4237>
   <!-- Combat/Turrets/Gunnery.FireReport.cs -->
   <cwplog.0229bd27>; reminded that someone is still outside</cwplog.0229bd27>
   <cwplog.0451f11a>enemy turrets [0]→[1]</cwplog.0451f11a>

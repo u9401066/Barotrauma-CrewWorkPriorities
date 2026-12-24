@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
         Damage = 2,
         /// <summary>火警與派工: FireFighting.Refresh, Dispatch.Refresh.</summary>
         FireDispatch = 3,
-        /// <summary>全船領域: DomainHost.Tick, IncidentBook.Tick, ShipMode.Tick.</summary>
+        /// <summary>全船領域: ShipPicture.Tick, IncidentBook.Tick, ShipMode.Tick.</summary>
         Domains = 4,
         /// <summary>工作板：名冊: WorkBoard.ComputeRoster, BotStates.Tick.</summary>
         Roster = 5,

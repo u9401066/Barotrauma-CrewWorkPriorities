@@ -159,8 +159,8 @@ Scoped run (2.22.7, the pre-commit hook; the rules are the same):
   counted in the old versions (--old <dir>/<path>; a missing file counts 0) and in the new versions of those files only,
   and an increase fails (`RATCHET delta ...`). Without --old the ratchets are only counted. The whole-source checks
   (a CHOOSERS/MUST_CALL file missing, a hotpaths.txt entry not found) report only what the changed files removed.
-The rules that need types (2.22.0: CWP100, no float literal in (59, 60) outside Foundation/Priorities/Bands.cs; CWP200,
-the ship domains' notes, creation and stage bodies) are not regexes here: they run on the compiler's semantic model in
+The rules that need types (2.22.0: CWP100, no float literal in (59, 60) outside Foundation/Priorities/Bands.cs)
+are not regexes here: they run on the compiler's semantic model in
 tools/inspect/Analyzers.cs, inside `inspect.ps1 check` (the pre-commit hook's INSPECT check, and check-all).
 """
 import os

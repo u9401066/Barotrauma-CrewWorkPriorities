@@ -9,8 +9,6 @@ namespace CrewWorkPriorities
         public static void Connect()
         {
             Modules.Use(ModuleList.Create());
-            // 2.22.0: the ship's domains (App/Domains), run by the board's host once a second (below).
-            DomainHost.Use(DomainList.Create());
             // 2.22.9 C0 (SPEC-2.22.9 §3.2, §9): the retired-settings note in the speech language (Foundation cannot see Crew).
             SectionReader.Say = Lines.Get;
             SectionReader.Language = () => Lines.Language;
@@ -43,10 +41,10 @@ namespace CrewWorkPriorities
                 FireFighting.Refresh();
                 Dispatch.Refresh();
                 BoardPublishers();
-                // 2.22.0: the ship's domains: the ledger from this second's clocks, then the needs and the reports; before the
+                // 2.22.0: the ship picture: the ledger from this second's clocks, then the needs and the reports; before the
                 // board's tick, which may read them. Only decisions and records, like the rest of Refresh.
-                DomainHost.Tick();
-                // 2.22.2: the incident book (L1) from its sources' signals, after the domains and before the board reads it.
+                ShipPicture.Tick();
+                // 2.22.2: the incident book (L1) from its sources' signals, after the ledger and before the board reads it.
                 // 2.22.4: the ship mode (L0) from this second's signals and incidents (it ticks in both slicer modes).
                 IncidentsAndShipMode();
                 // 2.21.0: the work board's decisions last, so they read this second's damage-control jobs, fire teams and seal
@@ -68,7 +66,7 @@ namespace CrewWorkPriorities
             Phases.Set(Phase.World, WorldState.Situation, 2f, false);
             Phases.Set(Phase.Damage, () => { DamageControl.Refresh(); SealGuard.Refresh(); }, 2f, false);
             Phases.Set(Phase.FireDispatch, () => { FireFighting.Refresh(); Dispatch.Refresh(); BoardPublishers(); }, 2f, false);
-            Phases.Set(Phase.Domains, () => { DomainHost.Tick(); IncidentsAndShipMode(); }, 2f, false);
+            Phases.Set(Phase.Domains, () => { ShipPicture.Tick(); IncidentsAndShipMode(); }, 2f, false);
             Phases.Set(Phase.Roster, () => { WorkBoard.ComputeRoster(); BotStates.Tick(GameClock.Now); }, 1.5f, false);
             Phases.Set(Phase.Solve, () => { WorkBoard.ComputeSolve(); Actuator.Watch(GameClock.Now); }, 2f, false);
             Phases.Set(Phase.Outcomes, Outcomes.Slice, 1f, true);

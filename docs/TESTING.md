@@ -161,7 +161,7 @@ first-round section that is not here was folded into one of these.
 | 領域規則, 工作板, 名冊, 空閒判斷 | 2.21.0 | The board's pure rules on the live snapshot, the leases and the roster, the free test (see the table above) |
 | 救治, 崗位, 心智, 顧爐, 安全拆解 | 2.21.0 | Care, gun/watch/helm seats, the minds, the reactor warden, safe scrap and station tanks |
 | 2.21.3 修正, 醫藥, 近身協同, 戰備換裝, 裝備評分 | 2.21.1-2.21.3 | The 2.21.3 fixes, every harmful affliction's treatment (2.22.6 care on the board, 2.22.8 doses), fire coordination, combat loadout, armour ratings |
-| 全船矩陣, 帳本, 相容與不變式, 船況修正 | 2.22.0 | The 14 × 5 matrix, the ledger against the old clocks, bindings and monitors, ballast/ascend/air |
+| 帳本, 相容與不變式, 船況修正 | 2.22.0 | The ledger against the old clocks, bindings and monitors, ballast/ascend/air |
 | 母港, 玩家要求, 庫存目標, 哨站 | 2.22.1 | The home loop, chat requests, stock targets and crafting, the outpost's spares |
 | 紀錄、設定與相容, 工作板經濟, 敵我、補丁與敵船, 執行器與戰後 | 2.22.2 | Logging and settings, layers and risk caps, sides and the enemy vessel, the actuator |
 | 設定選單, 撤離, 電力 | 2.22.3 | The settings window, evacuation (2.22.6: the kept carry), starved loads (2.22.8: PowerFeed) |

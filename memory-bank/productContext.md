@@ -50,7 +50,7 @@ the root cause: no shared shape, so every feature decided on its own "what is sh
 
 - F3 console lines with an area tag: `[CWP 急救]`, `[CWP 工作板]`, `[CWP 事故]`, `[CWP 收尾]`, `[CWP 撤離]`, `[CWP 電力]`,
   `[CWP 回合]`, `[CWP RESULT]`, `[CWP 稽核]`, `[CWP 自檢]`.
-- Console commands: `cwp_status`, `cwp_board` (`why`, `check`), `cwp_perf`, `cwp_compat`, `cwp_matrix`, `cwp_storage`,
+- Console commands: `cwp_status`, `cwp_board` (`why`, `check`), `cwp_perf`, `cwp_compat`, `cwp_storage`,
   `cwp_medreport`, `cwp_catalog`.
 - Chat requests at home: `!拿`/`!bring`, `!做`/`!craft`, `!缺`/`!need`, `!取消`, `!狀態`, `!說明`.
 - New orders: *Escort me outside* (`cwpescort`), *Go mining* (`cwpmine`), *Exploration work* (`cwpsite`), *Haul it aboard*.

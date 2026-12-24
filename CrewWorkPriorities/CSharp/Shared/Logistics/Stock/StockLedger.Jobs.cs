@@ -56,9 +56,6 @@ namespace CrewWorkPriorities
         /// <summary>Items another planner has on its list (Fabrication.ClaimedItems), asked once per second when a move is looked for.</summary>
         private static ref HashSet<Item> claimed => ref Mine.claimed;
 
-        /// <summary>The ledger's move and craft jobs open now (the domain's Respond count).</summary>
-        internal static int LiveJobs => moves.Count + crafts.Count;
-
         /// <summary>
         /// The board-job source (App wires it, once a second): in a calm mode, away from StockTargets' docked loop (Covered),
         /// the ledger's moves and crafts for its sub rows whose first remedy they are, life-critical rows first.

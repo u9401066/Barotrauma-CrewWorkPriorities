@@ -107,7 +107,6 @@ ENGLISH = {
     '病床': 'beds',
     '登艦': 'boarding',
     '相容': 'compatibility',
-    '矩陣': 'matrix',
     '砲口': 'muzzles',
     '破洞': 'breaches',
     '禁用': 'bans',

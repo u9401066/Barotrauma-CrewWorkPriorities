@@ -2,10 +2,9 @@
 <!-- 2.24.0: the crew's lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="English" nowhitespace="false">
-  <!-- App/Domains/OutsideDomain.cs -->
-  <cwptext.e4b7553f>outside the sub</cwptext.e4b7553f>
   <!-- App/Incidents/EnemyVessel.cs -->
   <cwptext.4e083a8e>[0] s</cwptext.4e083a8e>
+  <cwptext.e4b7553f>outside the sub</cwptext.e4b7553f>
   <!-- App/Incidents/Incidents.Crew.cs -->
   <cwptext.ecadcc86>unconscious</cwptext.ecadcc86>
   <!-- App/Incidents/Incidents.Rooms.cs -->
@@ -36,6 +35,11 @@
   <cwptext.efcd47e2>putting away</cwptext.efcd47e2>
   <!-- App/Outcomes/Outcomes.cs -->
   <cwptext.226fd169>battle gear</cwptext.226fd169>
+  <!-- App/ShipPicture.cs -->
+  <cwptext.11ba9e5c>wounded</cwptext.11ba9e5c>
+  <cwptext.14182903>flooding</cwptext.14182903>
+  <cwptext.532eeb3c>deadly pressure</cwptext.532eeb3c>
+  <cwptext.b35b12e0>battery power</cwptext.b35b12e0>
   <!-- App/ShipSignalSource.cs -->
   <cwptext.34913757>damage control</cwptext.34913757>
   <cwptext.3b0d05e0>in a fight</cwptext.3b0d05e0>
@@ -641,7 +645,6 @@
   <cwptext.d4e89127>the button is only on the other side</cwptext.d4e89127>
   <!-- DamageControl/Doors/DoorIntents.cs -->
   <cwptext.04c29148>the board for doors is off</cwptext.04c29148>
-  <cwptext.14182903>flooding</cwptext.14182903>
   <cwptext.28a19864>a player just used it (no lives at stake)</cwptext.28a19864>
   <cwptext.2a46adb2>no decision</cwptext.2a46adb2>
   <cwptext.30e7d4a9>it's as it should be</cwptext.30e7d4a9>
@@ -668,7 +671,6 @@
   <cwptext.a188e64c>Not enough extinguishers: [0] brackets ([1] empty), only [2] good ones[3], [4] short (buy at an outpost, or fabricate: 1 aluminium, 2 sodium)</cwptext.a188e64c>
   <cwptext.e4a3c4c3>, [0] more below [1]%</cwptext.e4a3c4c3>
   <!-- DamageControl/Fire/FireFighting.Appraise.cs -->
-  <cwptext.11ba9e5c>wounded</cwptext.11ba9e5c>
   <cwptext.170669b9>no extinguisher within reach ([0])</cwptext.170669b9>
   <cwptext.313cd652>fetching blood for a patient</cwptext.313cd652>
   <cwptext.4ba907a4>the fire is out</cwptext.4ba907a4>
@@ -894,7 +896,6 @@
   <cwptext.501f37e3>oxygen tank</cwptext.501f37e3>
   <cwptext.67aabcbb>spare fuel rods</cwptext.67aabcbb>
   <cwptext.adef1fdc>station fuel</cwptext.adef1fdc>
-  <cwptext.b35b12e0>battery power</cwptext.b35b12e0>
   <cwptext.c3613010>station oxygen tanks</cwptext.c3613010>
   <cwptext.df8c01dc>diving suit</cwptext.df8c01dc>
   <cwptext.f995f224>welder fuel</cwptext.f995f224>
@@ -1094,7 +1095,6 @@
   <!-- Exploration/Hazards/Hazards.Detection.cs -->
   <cwptext.133382b3>an unknown danger ([0])</cwptext.133382b3>
   <cwptext.2b50ec4a>a fire</cwptext.2b50ec4a>
-  <cwptext.532eeb3c>deadly pressure</cwptext.532eeb3c>
   <cwptext.b5ef82e3>[0], it gives shocks</cwptext.b5ef82e3>
   <cwptext.b758bcb2>Careful! There's [1] in [0], stay away!</cwptext.b758bcb2>
   <cwptext.d28d3d5e>[0], it fires by itself</cwptext.d28d3d5e>

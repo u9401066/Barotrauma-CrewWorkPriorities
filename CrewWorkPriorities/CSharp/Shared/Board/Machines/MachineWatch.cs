@@ -34,7 +34,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// Every tracked state machine of the round (2.22 design §3.3, invariant I2): they register when they are built, the I2
     /// monitor asks which runs are past their timeout, the self check which specs don't validate, and the round start
-    /// forgets every run (<see cref="ForgetRuns"/>, from DomainHost's Begin).
+    /// forgets every run (<see cref="ForgetRuns"/>, from ShipPicture's Begin).
     /// </summary>
     internal static partial class MachineWatch
     {

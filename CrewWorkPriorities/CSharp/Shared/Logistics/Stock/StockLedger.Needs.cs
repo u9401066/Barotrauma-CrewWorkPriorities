@@ -1,6 +1,6 @@
 // 2.22.7 K1 (SPEC-2.22.7 §3.2): each gap's first remedy that is possible now, through its owner (never two owners: a remedy
 // whose owner is switched off falls through to the next one, never a job of the ledger in the owner's place), and the need
-// raised every second while the gap is open (the Respond stage). Needs read by Empties (Refill, Recycle) through Needs().
+// raised every second while the gap is open (Respond). Needs read by Empties (Refill, Recycle) through Needs().
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -11,15 +11,15 @@ namespace CrewWorkPriorities
     internal static partial class StockLedger
     {
         /// <summary>
-        /// The Respond stage (once a second): every open gap is a need with its remedies from the first possible one on (§3.2);
+        /// From the ship picture (once a second): every open gap is a need with its remedies from the first possible one on (§3.2);
         /// the same key every second. Recorded in every mode; work comes of it only in a calm one.
         /// </summary>
-        internal static void Respond(RespondContext c)
+        internal static void Respond(double now)
         {
             if (!On) { return; }
             for (int i = 0; i < order.Count; i++)
             {
-                if (order[i].Missing > 0) { c.Need(order[i].Need); }
+                if (order[i].Missing > 0) { ShipLedger.Need(order[i].Need); }
             }
         }
 
@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
             var cls = row.Life ? WorkClass.Life : WorkClass.Upkeep;
             var driver = new Countdown(row.Id, clock, cls, row.Rate > 0f ? Basis.Estimated : Basis.Known, $"{row.Label} {row.Have:0}/{row.Want}");
             float fastest = row.Ways.Length > 0 ? row.Ways[0].Effort : 0f;
-            row.Need = new Need(new NeedKey(row.Id), driver, row.Ways, StockMath.Deadline(clock, fastest), $"{row.Label} 缺 {row.Missing}{row.Unit}");
+            row.Need = new Need(new NeedKey(row.Id), driver, row.Ways, StockMath.Deadline(clock, fastest), $"{row.Label} 缺 {row.Missing}{row.Unit}", source: "後勤");
         }
 
         /// <summary>

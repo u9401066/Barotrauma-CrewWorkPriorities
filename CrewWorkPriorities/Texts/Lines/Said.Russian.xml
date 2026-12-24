@@ -2,10 +2,9 @@
 <!-- 2.24.0: the crew's lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="Russian" nowhitespace="false">
-  <!-- App/Domains/OutsideDomain.cs -->
-  <cwptext.e4b7553f>снаружи подлодки</cwptext.e4b7553f>
   <!-- App/Incidents/EnemyVessel.cs -->
   <cwptext.4e083a8e>[0] с</cwptext.4e083a8e>
+  <cwptext.e4b7553f>снаружи подлодки</cwptext.e4b7553f>
   <!-- App/Incidents/Incidents.Crew.cs -->
   <cwptext.ecadcc86>без сознания</cwptext.ecadcc86>
   <!-- App/Incidents/Incidents.Rooms.cs -->
@@ -36,6 +35,11 @@
   <cwptext.efcd47e2>раскладывание вещей</cwptext.efcd47e2>
   <!-- App/Outcomes/Outcomes.cs -->
   <cwptext.226fd169>боевое снаряжение</cwptext.226fd169>
+  <!-- App/ShipPicture.cs -->
+  <cwptext.11ba9e5c>раненые</cwptext.11ba9e5c>
+  <cwptext.14182903>затопление</cwptext.14182903>
+  <cwptext.532eeb3c>смертельное давление</cwptext.532eeb3c>
+  <cwptext.b35b12e0>заряд батарей</cwptext.b35b12e0>
   <!-- App/ShipSignalSource.cs -->
   <cwptext.34913757>идет борьба за живучесть</cwptext.34913757>
   <cwptext.3b0d05e0>идет бой</cwptext.3b0d05e0>
@@ -641,7 +645,6 @@
   <cwptext.d4e89127>кнопка только с другой стороны</cwptext.d4e89127>
   <!-- DamageControl/Doors/DoorIntents.cs -->
   <cwptext.04c29148>доска для дверей выключена</cwptext.04c29148>
-  <cwptext.14182903>затопление</cwptext.14182903>
   <cwptext.28a19864>дверь только что трогал игрок (жизням ничего не грозит)</cwptext.28a19864>
   <cwptext.2a46adb2>решения нет</cwptext.2a46adb2>
   <cwptext.30e7d4a9>все уже как надо</cwptext.30e7d4a9>
@@ -668,7 +671,6 @@
   <cwptext.a188e64c>Огнетушителей не хватает: креплений [0] (пустых [1]), годных только [2][3], не хватает [4] (купить на аванпосте или изготовить: алюминий 1, натрий 2)</cwptext.a188e64c>
   <cwptext.e4a3c4c3>, еще [0] ниже [1]%</cwptext.e4a3c4c3>
   <!-- DamageControl/Fire/FireFighting.Appraise.cs -->
-  <cwptext.11ba9e5c>раненые</cwptext.11ba9e5c>
   <cwptext.170669b9>огнетушитель не достать ([0])</cwptext.170669b9>
   <cwptext.313cd652>несет кровь для пациента</cwptext.313cd652>
   <cwptext.4ba907a4>пожар уже потушен</cwptext.4ba907a4>
@@ -894,7 +896,6 @@
   <cwptext.501f37e3>кислородный баллон</cwptext.501f37e3>
   <cwptext.67aabcbb>запасные топливные стержни</cwptext.67aabcbb>
   <cwptext.adef1fdc>топливо станции</cwptext.adef1fdc>
-  <cwptext.b35b12e0>заряд батарей</cwptext.b35b12e0>
   <cwptext.c3613010>кислородные баллоны станции</cwptext.c3613010>
   <cwptext.df8c01dc>скафандр</cwptext.df8c01dc>
   <cwptext.f995f224>сварочное топливо</cwptext.f995f224>
@@ -1094,7 +1095,6 @@
   <!-- Exploration/Hazards/Hazards.Detection.cs -->
   <cwptext.133382b3>неизвестная опасность ([0])</cwptext.133382b3>
   <cwptext.2b50ec4a>пожар</cwptext.2b50ec4a>
-  <cwptext.532eeb3c>смертельное давление</cwptext.532eeb3c>
   <cwptext.b5ef82e3>[0] (бьет током)</cwptext.b5ef82e3>
   <cwptext.b758bcb2>Осторожно! [0]: там [1], не подходите!</cwptext.b758bcb2>
   <cwptext.d28d3d5e>[0] (стреляет без стрелка)</cwptext.d28d3d5e>
