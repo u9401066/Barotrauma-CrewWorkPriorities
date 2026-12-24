@@ -21,11 +21,12 @@ namespace CrewWorkPriorities
             if (HasTrip(character)) { return false; }
             var arm = ArmOf(character);
             if (arm == null) { return false; }
-            if (!ShipMode.Gate(ShipGate.Sidearm)) { return false; }
+            if (!Open) { return false; }
             // 2.21: the common part through the roster.
             if (!RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Support, Settings.Priority, null, FreeFlags.MainSub, FreeClaims.None), "Sidearm.TryStart")) { return false; }
             if (character.CurrentHull == null || !Loadout.OnOwnSub(character)) { return false; }
             if (character.LockHands || character.Inventory is not CharacterInventory inv) { return false; }
+            if (Armory.LeftBe(character) != null) { return false; }
             var held = Held(character, arm);
             if (held != null && Wears(character, arm, held)) { return ChoreBoard.Ran(TopUp(manager, character, held, now)); }
             return ChoreBoard.Ran(Fetch(manager, character, arm, inv, held, now) || (held != null && TopUp(manager, character, held, now)));
@@ -86,7 +87,7 @@ namespace CrewWorkPriorities
             };
             // 2.22.7 review (jobs-1): refused by the trip table (another job's objective of the type kept): no trip.
             if (!Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Arm, $"常備武器{best.Name}", Settings.Priority, Cond.Peace))) { return false; }
-            SetTrip(bot, false, new Job { Objective = objective, Gun = best, Started = now });
+            SetTrip(bot, false, new Job { Objective = objective, Gun = best, Started = now, Origin = (best.ParentInventory as ItemInventory)?.Container });
             Claim(bot, bot, $"拿常備武器@{best.Name}");
             var root = best.RootContainer ?? best;
             string where = root != best ? $"{root.Name} @ {Storage.HullName(root.CurrentHull)}" : Storage.HullName(best.CurrentHull);
@@ -192,7 +193,7 @@ namespace CrewWorkPriorities
                 SpeakIfFails = false,
                 AllowToFindDivingGear = false,
                 // What it carries counts (vanilla counts through the filter: excluding it would pick up stack after stack).
-                ItemFilter = i => Weapons.IsUsableAmmoFor(i, info) && !Armory.InsideWeapon(i) && Loadout.IsRestockSource(i, bot) && !Armory.IsLocked(i, bot)
+                ItemFilter = i => Armory.MayFetch(i, info, bot)
             };
             // 2.22.7 review (jobs-1): refused by the trip table: no trip.
             if (!Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Ammo, $"常備彈藥{string.Join("/", info.Ammo)}", Settings.Priority, Cond.Peace))) { return false; }
@@ -224,7 +225,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A free backpack slot, or a carried stack of that ammo with room for more.</summary>
-        private static bool RoomForAmmo(Character bot, WeaponInfo info)
+        internal static bool RoomForAmmo(Character bot, WeaponInfo info)
         {
             var inv = bot.Inventory;
             for (int i = 0; i < inv.Capacity; i++)
@@ -249,11 +250,13 @@ namespace CrewWorkPriorities
             // A hand-over runs in the keyholder's list.
             if (job.Keyholder != null) { manager = (job.Keyholder.AIController as HumanAIController)?.ObjectiveManager ?? manager; }
             bool running = manager.Objectives.Contains(job.Objective) && !job.Objective.Abandon && !(job.Objective is AIObjectiveHandOver { Done: true });
+            // 2.26.2: held, or a player is at its gear: called off like an interruption.
+            if (running && job.Keyholder == null && Armory.LeftBe(bot) != null) { job.Lapsed = true; }
             if (running && now - job.Started < JobTimeout && !job.Lapsed) { return; }
             // 2.21: a lapsed lease (at something else all the while) calls it off like an interruption, not the weapon's fault.
             bool lapsed = running && job.Lapsed && now - job.Started < JobTimeout;
             bool timedOut = running && !lapsed;
-            if (running) { Executor.Trips.Drop(manager, job.Objective, lapsed ? TripEnd.Preempted : TripEnd.TimedOut, lapsed ? "常備武器：一直在做別的，租約逾時" : $"常備武器 {JobTimeout:0} 秒還沒拿到"); }
+            if (running) { Executor.Trips.Drop(manager, job.Objective, lapsed ? TripEnd.Preempted : TripEnd.TimedOut, lapsed ? Armory.LeftBe(bot) ?? "常備武器：一直在做別的，租約逾時" : $"常備武器 {JobTimeout:0} 秒還沒拿到"); }
             ClearTrip(bot);
             LetGo(job, "常備武器結束", done: job.Gun != null ? job.Gun.GetRootInventoryOwner() == bot : Armory.SpareAmmo(bot, job.Info) > job.UnitsAtStart);
             if (job.Gun != null)
@@ -262,6 +265,8 @@ namespace CrewWorkPriorities
                 {
                     if (ArmOf(bot) is ArmEntry arm && LockOf(bot) != job.Gun && Usable(bot, arm, job.Gun) != null) { SetLock(bot, job.Gun, "剛去拿的"); }
                     Log.Line($"[CWP 常備] {bot.Name} 帶上 {job.Gun.Name}{(job.Keyholder != null ? $"（{job.Keyholder.Name} 拿給他）" : "")}（{AmmoText(job.Gun, bot)}）", Color.LightGreen);
+                    // 2.26.2: the one it wore, and its rounds, stay in the cabinet this one came from.
+                    if (job.Keyholder == null) { Armory.LeaveHere(bot, job.Origin); }
                     return;
                 }
                 // Interrupted by something more urgent (peace over, a crisis): not the weapon's fault.

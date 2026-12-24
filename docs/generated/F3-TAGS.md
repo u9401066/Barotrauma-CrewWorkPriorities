@@ -101,7 +101,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 水密門]` | watertight doors |  | `Combat/Boarding/BattleDoors.cs` |
 | `[CWP 登艦]` | boarding |  | `Combat/Boarding/Boarding.cs` |
 | `[CWP 砲口]` | muzzles |  | `Combat/Turrets/FiringLanes.cs` |
-| `[CWP 軍械]` | armory |  | `Combat/Armory/Armory.Draw.cs`, `Combat/Armory/Armory.Racks.cs` |
+| `[CWP 軍械]` | armory |  | `Combat/Armory/Armory.Carried.cs`, `Combat/Armory/Armory.Draw.cs`, `Combat/Armory/Armory.Racks.cs` |
 
 ## Logistics
 

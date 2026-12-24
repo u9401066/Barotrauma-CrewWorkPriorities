@@ -30,6 +30,7 @@ namespace CrewWorkPriorities
             public int refused;
             public readonly Dictionary<Item, double> playerTouched = new Dictionary<Item, double>();
             public readonly Dictionary<Item, Character> playerToucher = new Dictionary<Item, Character>();
+            public readonly Dictionary<Character, double> dressed = new Dictionary<Character, double>();
         }
     }
 }

@@ -643,6 +643,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 | A-25.31 | 2.25.2 | 副手在手放上傷患 3 秒後才看；分數到最好的一半就算一樣好；每位傷患最多 5 趟、隔 12 秒；4 公尺內他自己拿（`Partners.Medic`） | code |
 | A-25.40 | 2.25.2 | 病人還救得回來多久：Neurotrauma 的速率攤成每秒，當作沒有人幫他，往前算 300 秒；界線是低血氧 70、腦損傷 100 或三成機會心跳、呼吸停止（`Domain/Medical/LifeLine`、`Triage.Line`） | code |
 | A-25.41 | 2.25.2 | 把倒下的人搬到病床：還沒選到搬的人算 10 秒，床邊 10 秒（床本身就能治的 2 秒），緊急開刀 65 秒，治療 20 秒；剩不到 9 秒的路就一定搬到床邊（`Surgery.TimeForBed`） | code |
+| A-26.2 | 2.26.2 | 替槍拿備彈：上一趟有拿到，5 秒後才再去；沒拿到、或拿到的又不見了，30 秒後；口袋沒位子就不去，只有空槍的第一份例外（`GunRules.MayGoForRounds`）。沒有路的櫃子只有那個 bot 60 秒內不再去（敵人在船內而他什麼都沒有時 15 秒）；大家都有槍、裡面沒有敵人時，軍械庫每 5 秒才安排一次（`Armory`） | code |
 
 ## 設定視窗、撤離和保乾（2.22.3）
 
@@ -1461,7 +1462,7 @@ flowchart TD
 | --- | --- |
 | bot 接下來做什麼、每項工作有多重要 | `Work/Scheduling`、`Work/Priorities` |
 | bot 攜帶和穿戴的東西 | `Work/Loadout`、`Logistics/Equipment`、`Logistics/Outfit` |
-| bot 選哪把武器 | `Combat/Armory`；辨識武器：`Foundation/Items/Weapons.cs` |
+| bot 選哪把武器 | `Combat/Armory`；身上留幾把槍、多少彈藥、誰還能再拿一把：`Domain/Gear/GunRules.cs` 和 `Combat/Armory/Armory.Carried.cs`；辨識武器、哪種彈藥合用：`Foundation/Items/Weapons.cs`、`WeaponReader.FeedOf` |
 | 隊友跟敵人纏鬥時的開火紀律（`<CombatFixes>`；2.21.3 的跟隨、呼叫和包抄在 2.22.2 拿掉了） | `Combat/CloseCombat/CloseCombat.StandAside.cs`（退開的鎖定；除了 Casualty 之外唯一改 Mode 的地方：lint R15）、`.Rules.cs`（規則表）、`.Gate.cs`、`.GateCache.cs`；角色：`Combat/Roles/CombatRoles*.cs` |
 | 成本模型、風險上限、分層求解（2.22.2） | `Domain/Scheduling/Value.cs`、`Risk.cs`、`Weights.cs`、`ClearingHouse.Layers.cs`；每一格：`Board/Runtime/WorkBoard.Cells.cs`；why：`Board/Journal/BoardConsole.Why.cs` |
 | 路徑、風險項、死信（2.22.2） | `Board/Chart/PathCache*.cs`、`HullChart.cs`；`Board/Risk/HazardMap*.cs`；`Board/Runtime/WorkBoard.DeadLetters.cs` |

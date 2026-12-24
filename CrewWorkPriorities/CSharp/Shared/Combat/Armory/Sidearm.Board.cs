@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
         {
             if (!ChoreBoard.On || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
             SettleAll(now);
-            if (!ShipMode.Gate(ShipGate.Sidearm)) { return; }
+            if (!Open) { return; }
             if (Cadence.Due(ref nextLook, now, LookEvery)) { Look(now); }
             int n = 0;
             n = PublishWants(ownWants, n);
@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 var arm = ArmOf(c);
-                if (arm == null || !ChoreBoard.Able(c) || HasTrip(c) || !Loadout.OnOwnSub(c) || c.Inventory is not CharacterInventory inv) { continue; }
+                if (arm == null || !ChoreBoard.Able(c) || HasTrip(c) || !Loadout.OnOwnSub(c) || c.Inventory is not CharacterInventory inv || Armory.LeftBe(c) != null) { continue; }
                 var held = Held(c, arm);
                 if (held != null && Wears(c, arm, held))
                 {
@@ -204,7 +204,7 @@ namespace CrewWorkPriorities
             var bot = lease.Bot;
             double now = GameClock.Now;
             var arm = ArmOf(bot);
-            if (bot != w.Bot || arm == null || HasTrip(bot) || !ShipMode.Gate(ShipGate.Sidearm) || ManagerOf(bot) is not AIObjectiveManager manager || bot.Inventory is not CharacterInventory inv) { return null; }
+            if (bot != w.Bot || arm == null || HasTrip(bot) || !Open || Armory.LeftBe(bot) != null || ManagerOf(bot) is not AIObjectiveManager manager || bot.Inventory is not CharacterInventory inv) { return null; }
             grantLease = lease;
             try
             {
@@ -222,7 +222,7 @@ namespace CrewWorkPriorities
             var keyholder = lease.Bot;
             double now = GameClock.Now;
             var arm = ArmOf(w.Bot);
-            if (keyholder == null || arm == null || HasTrip(w.Bot) || HasTrip(keyholder) || !ShipMode.Gate(ShipGate.Sidearm) || Worn(w.Bot, arm) != null || Armory.IsLocked(w.Gun, keyholder)) { return null; }
+            if (keyholder == null || arm == null || HasTrip(w.Bot) || HasTrip(keyholder) || !Open || Worn(w.Bot, arm) != null || Armory.IsLocked(w.Gun, keyholder)) { return null; }
             grantLease = lease;
             try { BeginHandover(w.Bot, w.Gun, keyholder, now); }
             finally { grantLease = null; }
@@ -234,7 +234,7 @@ namespace CrewWorkPriorities
         {
             if (!ChoreBoard.On || !Settings.Enabled || w.Bot.Removed) { return false; }
             if (TripOf(w.Bot) is Job job) { return job.Lease != null && (job.Keyholder != null) == w.Handover; }
-            return w.Live && ShipMode.Gate(ShipGate.Sidearm);
+            return w.Live && Open;
         }
 
         /// <summary>

@@ -59,6 +59,12 @@ namespace CrewWorkPriorities
             }
             locks.TryGetValue(bot, out var locked);
             bool serves = locked != null && Usable(bot, arm, locked.Weapon) != null;
+            // 2.26.2: a pistol a player gave it is the one it wears; the crew's own goes back (it kept both).
+            if (serves && !Tidy.IsGiven(locked.Weapon, bot) && Armory.BestHeld(bot, arm, out float liked, i => Weapons.Get(i).Tier == WeaponTier.Sidearm && Tidy.IsGiven(i, bot)) is Item gift && liked > Useless)
+            {
+                SetLock(bot, gift, "玩家給的");
+                return gift;
+            }
             if (serves && Wears(bot, arm, locked.Weapon)) { return locked.Weapon; }
             var weapon = BestWorn(bot, arm, out float score);
             if (serves && (weapon == null || score <= Useless || !Wears(bot, arm, weapon))) { return locked.Weapon; }
@@ -92,7 +98,7 @@ namespace CrewWorkPriorities
             if (old != null) { CarryLedger.Release(bot, old, "常備武器"); }
             Log.Line(old == null
                 ? $"[CWP 常備] {bot.Name} 的常備武器：{weapon.Name}（{why}，{AmmoText(weapon, bot)}）"
-                : $"[CWP 常備] {bot.Name} 換常備武器：{old.Name} → {weapon.Name}（{why}）；{old.Name} 之後收回櫃子", Color.LightBlue);
+                : $"[CWP 常備] {bot.Name} 換常備武器：{old.Name} → {weapon.Name}（{why}）{(old.GetRootInventoryOwner() == bot ? $"；{old.Name} 之後收回櫃子" : "")}", Color.LightBlue);
         }
 
         /// <summary>
@@ -118,7 +124,7 @@ namespace CrewWorkPriorities
                 return;
             }
             // Away from the sub the ratings only count what it carries: no change of weapon out there.
-            if (!Armory.CanFetch(bot)) { return; }
+            if (!Armory.CanFetch(bot) || Tidy.IsGiven(locked.Weapon, bot)) { return; }
             var best = BestWorn(bot, arm, out float score);
             if (best == null || best == locked.Weapon || score < lockedScore * (1f + Settings.Margin / 100f))
             {

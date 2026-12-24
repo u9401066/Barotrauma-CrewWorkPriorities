@@ -1,4 +1,5 @@
 using Barotrauma;
+using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -76,6 +77,8 @@ namespace CrewWorkPriorities
             public AIObjective Objective;
             /// <summary>The weapon fetched; null for an ammo trip.</summary>
             public Item Gun;
+            /// <summary>2.26.2: the cabinet it was in.</summary>
+            public ItemContainer Origin;
             public WeaponInfo Info;
             /// <summary>A crewmate with the key bringing it over (the weapon sits in a cabinet the bot can't open).</summary>
             public Character Keyholder;
@@ -132,25 +135,11 @@ namespace CrewWorkPriorities
             return arm != null && arm.Rank <= Settings.MaxRank ? arm : null;
         }
 
-        /// <summary>The sidearm and its spare ammo (up to <c>ammo</c> stacks): what tidying leaves on the bot.</summary>
-        internal static void AddKept(Character bot, IReadOnlyCollection<Item> all, Dictionary<Item, string> kept)
-        {
-            var arm = ArmOf(bot);
-            if (arm == null) { return; }
-            Armory.KeepIssuedAmmo(bot, arm, all, kept);
-            var weapon = Held(bot, arm);
-            if (weapon == null) { return; }
-            kept.TryAdd(weapon, "常備武器");
-            var info = Weapons.Get(weapon);
-            if (info == null || info.Ammo.Length == 0) { return; }
-            float units = 0f;
-            foreach (var ammo in all.Where(i => Weapons.IsUsableAmmoFor(i, info) && !Armory.InsideWeapon(i)).OrderByDescending(i => i.ConditionPercentage))
-            {
-                if (units >= Math.Max(1, Settings.Ammo)) { break; }
-                kept.TryAdd(ammo, "常備武器的備彈");
-                units += Weapons.AmmoUnits(ammo);
-            }
-        }
+        /// <summary>2.26.2: the bot's one everyday gun (null: none, or it isn't to keep one); tidying's side is <see cref="Armory.KeepGuns"/>.</summary>
+        internal static Item Everyday(Character bot) => ArmOf(bot) is ArmEntry arm ? Held(bot, arm) : null;
+
+        /// <summary>The sidearms' own trips run: the calm, and the armory isn't seeing to everybody's guns itself.</summary>
+        private static bool Open => ShipMode.Gate(ShipGate.Sidearm) && !Armory.SeesToAll;
 
         /// <summary>
         /// After a boarding: the weapon the armory issued is the bot's sidearm now (not taken back to the cabinet). 2.25.0: a

@@ -47,6 +47,9 @@ namespace CrewWorkPriorities
         /// <summary>Weapons are being handed out. (What the ship was at this plan is <see cref="wasBoarded"/>.)</summary>
         private static bool Drawing => cause != DrawCause.None;
 
+        /// <summary>2.26.2: the armory sees to everybody's gun and rounds now, so the sidearms' own trips wait (both went for the same magazine).</summary>
+        internal static bool SeesToAll => Settings.Enabled && cause is not (DrawCause.None or DrawCause.Order);
+
         /// <summary>
         /// B9 (2.26.0): the intruders the crew knew of are dealt with, though the ship still counts as boarded for some seconds. Nobody goes for
         /// a better weapon or more rounds any more, and who is on the way turns round; whoever has nothing at all is still armed. On 12-23
@@ -123,29 +126,19 @@ namespace CrewWorkPriorities
             Log.Key(LogArea.Combat, $"[CWP 軍械] 警報解除：{ReturnWait:0} 秒沒有新狀況就把重火力和彈藥收回軍械庫（{issued.Count} 把）{(flapped ? "；剛收回又開過，這次多等" : "")}", Color.LightGreen);
         }
 
-        /// <summary>
-        /// The weapon may be handed to this bot now: never a special one its profile doesn't name; a heavy one when the cause
-        /// allows it, or to a bot with nothing; to a bot that has a pistol, only a heavy one.
-        /// </summary>
-        private static bool MayIssue(Character bot, ArmEntry arm, Item item, Item held)
-        {
-            if (!Sidearm.Tiers || Sidearm.Named(arm, item)) { return true; }
-            return Weapons.Get(item)?.Tier switch
-            {
-                WeaponTier.Special => false,
-                WeaponTier.Heavy => held == null || HeavyNow,
-                _ => held == null || Weapons.Get(held)?.Tier == WeaponTier.Melee
-            };
-        }
+        /// <summary>The weapon may be handed to this bot now: one its profile names, or what <see cref="GunRules.MayTake"/> allows beside the guns it has.</summary>
+        private static bool MayIssue(ArmEntry arm, Item item, Belt belt) =>
+            !Sidearm.Tiers || Sidearm.Named(arm, item) || GunRules.MayTake(belt.Facts, Weapons.Get(item).Tier, HeavyNow);
 
         /// <summary>
-        /// Why a bot that has a weapon doesn't go for a better one (null: it may; "": nothing to say, it has a heavy one): it
-        /// is in the fight, holds a gun post, a medical or a damage-control duty; or half of the fighters are already away.
+        /// Why a bot that has a weapon doesn't go for a better one (null: it may; "": nothing to say, it has a heavy one, however few
+        /// rounds are in it: those are fetched): it is in the fight, holds a gun post, a medical or a damage-control duty; or
+        /// half of the fighters are already away.
         /// </summary>
-        private static string WhyStay(Character bot, ArmEntry arm, Item held)
+        private static string WhyStay(Character bot, Belt belt)
         {
             if (!Sidearm.Tiers) { return null; }
-            if (Weapons.Get(held)?.Tier == WeaponTier.Heavy) { return ""; }
+            if (GunRules.Heavy(belt.Facts) >= 0) { return ""; }
             if (Tied(bot) is string tied) { return tied; }
             if (!wasBoarded) { return null; }
             if (bot.IsMedic) { return "醫官留著救人"; }
@@ -245,23 +238,6 @@ namespace CrewWorkPriorities
         /// <summary>The bot's pistol stays on it beside the heavy weapon it takes along (else it went back and was fetched again after the trip).</summary>
         internal static bool KeepsBeside(Character bot, Item old, Item taken) =>
             Sidearm.Tiers && Sidearm.LockOf(bot) == old && Weapons.Get(old)?.Tier == WeaponTier.Sidearm && Weapons.Get(taken)?.Tier == WeaponTier.Heavy;
-
-        /// <summary>The rounds of the weapons the armory issued stay with them until they go back (tidying's list).</summary>
-        internal static void KeepIssuedAmmo(Character bot, ArmEntry arm, IReadOnlyCollection<Item> all, Dictionary<Item, string> kept)
-        {
-            if (!Sidearm.Tiers || issued.Count == 0) { return; }
-            foreach (var weapon in all)
-            {
-                if (!IsIssued(weapon) || Weapons.Get(weapon) is not WeaponInfo info || info.Ammo.Length == 0) { continue; }
-                float units = 0f;
-                foreach (var ammo in all)
-                {
-                    if (units >= Math.Max(1, arm.Ammo) || !Weapons.IsUsableAmmoFor(ammo, info) || InsideWeapon(ammo)) { continue; }
-                    kept.TryAdd(ammo, "登艦配發的彈藥");
-                    units += Weapons.AmmoUnits(ammo);
-                }
-            }
-        }
 
         /// <summary>For the status line: why the armory is open and what it did.</summary>
         private static string DrawSummary() => !Sidearm.Tiers ? "" :

@@ -99,7 +99,9 @@ namespace CrewWorkPriorities
             Outfit.Settle(manager, character, now);
             Tidy.Settle(manager, character, now);
 
-            WearCarried(character, profile, state, now);
+            // 2.26.2: a player has just changed what it wears or fights with: nothing is fetched, put back on or tidied away for a while (the calm only).
+            bool dressed = Ownership.Dressed(character) && WorldState.Holds(Cond.Peace);
+            if (!dressed) { WearCarried(character, profile, state, now); }
 
             Perf.End(PSettle, settleStarted);
             // Only restock aboard our own sub so bots never loot outposts or wrecks; in our station joined to the sub (2.20.6)
@@ -113,6 +115,7 @@ namespace CrewWorkPriorities
                 Timed(PBack, () => StationSide(manager, character, profile, state, now));
                 return;
             }
+            if (dressed) { return; }
             long pickStarted = Perf.Begin();
             var carryList = CarryFor(character, profile);
             var current = Executor.Trips.Active(manager, out var currentInfo);

@@ -22,6 +22,8 @@ namespace CrewWorkPriorities
                 // 2.22.8 K5 (ROADMAP W4, <BoardFixes jobswave2>): the old verdict (it decides while the board is off or in
                 // shadow) reads the bot's state too (Down blocks; a player's order is allowed and told apart below).
                 if (!RosterSweep.Free(c, need, "Armory.Distribute") || !HomeScope.IsHome(c.Submarine)) { continue; }
+                // 2.26.2: held, or a player is changing its gear: nothing is sent for now.
+                if (LeftBe(c) != null) { continue; }
                 var arm = Config.GetProfile(c)?.Arm;
                 var manager = ManagerOf(c);
                 if (arm == null || manager == null) { continue; }
@@ -48,7 +50,7 @@ namespace CrewWorkPriorities
                 : b.bot.GetSkillLevel(WeaponsSkill).CompareTo(a.bot.GetSkillLevel(WeaponsSkill)));
 
             var reserved = new HashSet<Item>(pending.Values.Select(p => p.Weapon).Concat(handovers.Values.Select(h => h.Weapon)));
-            var pool = Item.ItemList.Where(i => !reserved.Contains(i) && IsLoose(i)).ToList();
+            var pool = LooseWeapons(now).Where(i => !reserved.Contains(i) && IsLoose(i)).ToList();
             var locked = new HashSet<Item>();
 
             // Pass 0 arms everyone who has nothing; pass 1 hands out upgrades with what is left (none once the enemy is gone).
@@ -59,16 +61,23 @@ namespace CrewWorkPriorities
                     if (pending.ContainsKey(bot)) { continue; }
                     // 2.25.0: a dry gun with no round aboard for it is no weapon: that bot is armed first, and none of the reasons to stay is its.
                     var held = BestUsable(bot, arm, out float heldScore);
+                    var belt = BeltOf(bot, arm);
                     if ((pass == 0) != (held == null)) { continue; }
                     // A more urgent CWP errand (e.g. a medic restocking) finishes first; retried next plan.
                     if (Executor.Trips.Active(manager, out var busy) != null && busy.Kind != GearKind.Ammo && busy.Kind != GearKind.Arm && Executor.Trips.PriorityFor(busy) >= ArmPriority(arm)) { continue; }
                     if (handovers.ContainsKey(bot) || handovers.Values.Any(h => h.Keyholder == bot)) { continue; }
-                    if (held != null && WhyStay(bot, arm, held) is string stay)
+                    if (held != null && WhyStay(bot, belt) is string stay)
                     {
                         if (stay.Length > 0) { NoteStay(bot, held, stay); }
                         continue;
                     }
-                    var pick = Pick(bot, arm, pool, held, heldScore, locked, now, out bool sawLocked, out bool sawFailed, out string skipped);
+                    var pick = Pick(bot, arm, pool, belt, held, heldScore, locked, now, out bool sawLocked, out bool sawFailed, out string skipped);
+                    // 2.26.2: nothing else to be had and the enemy inside: the one a player has just laid down after all.
+                    if (pick == null && held == null && wasBoarded)
+                    {
+                        pick = Pick(bot, arm, LooseWeapons(now).Where(i => !reserved.Contains(i) && !IsLoose(i) && IsLoose(i, laidDown: true)).ToList(), belt, null, heldScore, locked, now, out _, out _, out _);
+                        if (pick != null) { reserved.Add(pick); }
+                    }
                     if (pick != null)
                     {
                         Give(bot, arm, manager, pick, upgrade: held != null);
@@ -91,7 +100,7 @@ namespace CrewWorkPriorities
             foreach (var (bot, arm, manager) in bots)
             {
                 if (Cleared || pending.ContainsKey(bot)) { continue; }
-                var held = BestHeld(bot, arm, out _);
+                var held = FightGun(bot, arm);
                 if (held != null) { EnsureAmmo(bot, arm, manager, held, now); }
             }
             SortieTopUp(now);
@@ -127,7 +136,7 @@ namespace CrewWorkPriorities
             {
                 var escort = Escort.AutoOf(bot);
                 if (pending.ContainsKey(bot) || escort == null || escort.FetchingKit) { continue; }
-                var held = BestHeld(bot, arm, out _);
+                var held = FightGun(bot, arm);
                 if (held == null) { continue; }
                 bool had = ammo.TryGetValue(bot, out var before) && before.Objective != null;
                 EnsureAmmo(bot, arm, manager, held, now);
@@ -183,10 +192,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Ammo aboard is within this bot's reach: it stands on the crew sub. Not from our station (2.20.6): vanilla's search
-        /// for ammo only looks on the bot's side of the docking hatch, and the sub's ammo is the sub's.
+        /// Ammo aboard is within this bot's reach: it is at home, on the crew sub or in our station joined to it. (2.26.2: the station
+        /// counts again. A gun on a bot there was rated without the rounds aboard and the same gun in a cabinet with them, so an empty
+        /// one on it was worth nothing and it was sent for a second; the armory's trips go for a particular stack, which vanilla finds.)
         /// </summary>
-        internal static bool CanFetch(Character bot) => bot.CurrentHull != null && WorldState.IsCrewSub(bot.Submarine);
+        internal static bool CanFetch(Character bot) => bot.CurrentHull != null && HomeScope.IsHome(bot.Submarine);
 
         /// <summary>
         /// The bot's best weapon by this profile's ranking and its ammo (in the gun, in its pockets, within reach
@@ -220,7 +230,7 @@ namespace CrewWorkPriorities
             return score > UselessScore ? held : null;
         }
 
-        private static Item Pick(Character bot, ArmEntry arm, List<Item> pool, Item held, float heldScore, HashSet<Item> locked, double now,
+        private static Item Pick(Character bot, ArmEntry arm, List<Item> pool, Belt belt, Item held, float heldScore, HashSet<Item> locked, double now,
             out bool sawLocked, out bool sawFailed, out string skipped)
         {
             sawLocked = false;
@@ -231,11 +241,13 @@ namespace CrewWorkPriorities
             string late = null;
             foreach (var item in pool)
             {
-                if (BaseScore(arm, item) <= 0f || !MayIssue(bot, arm, item, held)) { continue; }
+                // The rounds only lower a gun's worth: one that isn't better fully supplied needn't be looked at.
+                float full = BaseScore(arm, item);
+                if (full <= 0f || (held != null && full <= bestScore) || !MayIssue(arm, item, belt)) { continue; }
                 // Empty with nothing that fits within reach (spent magazines don't count): not worth fetching.
                 if (Rated(arm, item, bot, arm.Ammo, canFetch: true) is not float score) { noAmmo++; continue; }
                 if (score <= bestScore) { continue; }
-                if (failed.ContainsKey((bot, item))) { sawFailed = true; continue; }
+                if (FailedLately(bot, item)) { sawFailed = true; continue; }
                 if (!CanStow(bot, item)) { noRoom++; continue; }
                 if (IsLocked(item, bot))
                 {

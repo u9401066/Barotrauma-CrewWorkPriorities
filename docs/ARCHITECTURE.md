@@ -774,6 +774,7 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-25.31 | 2.25.2 | A player's second looks after 3 s with hands on the patient; remedies from half the best score are as good; at most 5 trips per patient, 12 s apart; within 4 m he takes it himself (`Partners.Medic`) | code |
 | A-25.40 | 2.25.2 | How long a patient can still be turned round: Neurotrauma's rates spread over seconds, nobody helping, 300 s ahead; the line is hypoxemia 70, brain damage 100 or a 30 % chance of an arrest (`Domain/Medical/LifeLine`, `Triage.Line`) | code |
 | A-25.41 | 2.25.2 | Carrying a downed patient to a bed: 10 s for a carrier who isn't chosen yet, 10 s by the bed (2 s for what the bed itself cures), 65 s for an urgent operation, 20 s for a treatment; under 9 s of dragging left he is brought there whatever happens (`Surgery.TimeForBed`) | code |
+| A-26.2 | 2.26.2 | The next trip for a gun's spare rounds starts 5 s after one that brought some, 30 s after one that brought none or whose rounds are gone again; no room in the pockets: none, except for the first load of an empty gun (`GunRules.MayGoForRounds`). A cabinet without a way is left out for 60 s (15 s for a bot with nothing while enemies are inside), for that bot only; with everyone armed and nobody inside the armory plans every 5 s (`Armory`) | code |
 
 ## The settings window, evacuation and dry rooms (2.22.3)
 
@@ -1816,7 +1817,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | --- | --- |
 | what a bot does next, and how important each job is | `Work/Scheduling`, `Work/Priorities` |
 | what a bot carries and wears | `Work/Loadout`, `Logistics/Equipment`, `Logistics/Outfit` |
-| which weapon a bot chooses | `Combat/Armory`; recognising weapons: `Foundation/Items/Weapons.cs` |
+| which weapon a bot chooses | `Combat/Armory`; how many guns and rounds stay on it, and who may be given another: `Domain/Gear/GunRules.cs` with `Combat/Armory/Armory.Carried.cs`; recognising weapons and which rounds fit: `Foundation/Items/Weapons.cs`, `WeaponReader.FeedOf` |
 | fire discipline when crewmates fight hand to hand (`<CombatFixes>`; the 2.21.3 follow, callbacks and flanking were removed in 2.22.2) | `Combat/CloseCombat/CloseCombat.StandAside.cs` (the latch, the only Mode writer besides Casualty: lint R15), `.Rules.cs` (the reason table), `.Gate.cs`, `.GateCache.cs`; roles: `Combat/Roles/CombatRoles*.cs` |
 | the cost model, risk cap and layered solve (2.22.2) | `Domain/Scheduling/Value.cs`, `Risk.cs`, `Weights.cs`, `ClearingHouse.Layers.cs`; cells: `Board/Runtime/WorkBoard.Cells.cs`; why: `Board/Journal/BoardConsole.Why.cs` |
 | paths, risk terms, dead letters (2.22.2) | `Board/Chart/PathCache*.cs`, `HullChart.cs`; `Board/Risk/HazardMap*.cs`; `Board/Runtime/WorkBoard.DeadLetters.cs` |
