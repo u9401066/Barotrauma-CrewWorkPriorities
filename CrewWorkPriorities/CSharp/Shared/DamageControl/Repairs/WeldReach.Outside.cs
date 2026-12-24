@@ -13,6 +13,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>After a trip that failed, nobody goes out for this long.</summary>
         private const double OutsideCooldown = 120.0;
+        /// <summary>Trips to one breach broken off for something that passes before it counts as tried (the same creature comes back each time).</summary>
+        private const int MaxInterruptions = 3;
         /// <summary>
         /// How far out from the gap's middle the welder hangs: the tool is held 60 px out and its barrel is 35 px long, and
         /// the wall's outer face is up to 40 px out, so nearer than this the barrel would be in the wall.
@@ -168,7 +170,7 @@ namespace CrewWorkPriorities
             else
             {
                 outsideNext = now + OutsideCooldown;
-                if (outsideFor != null)
+                if (outsideFor != null && !(outside.Interrupted && ++outsideFor.Interruptions < MaxInterruptions))
                 {
                     outsideFor.OutsideTried = true;
                     outsideFor.OutsideWhy = outside.FailReason ?? (gone ? "去的人不在了" : lapsed ? "一直在做別的（租約逾時）" : "沒焊成");

@@ -26,6 +26,8 @@ namespace CrewWorkPriorities
             public float WaterNeeded;
             public bool OutsideTried;
             public string OutsideWhy;
+            /// <summary>Trips broken off for something that passes (<see cref="AIObjectiveOutsideWeld.Interrupted"/>).</summary>
+            public int Interruptions;
             public double JobSince;
         }
 
