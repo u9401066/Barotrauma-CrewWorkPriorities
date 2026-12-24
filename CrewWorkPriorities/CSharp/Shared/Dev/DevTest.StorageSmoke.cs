@@ -217,7 +217,7 @@ namespace CrewWorkPriorities
                     if (!known && !(spent && Storage.IsRefiller(home, battery))) { real.Add($"{At(item)} 的家 {At(home)} 不是收納家具"); }
                     else if (home.GetComponent<Wearable>() != null || home.GetRootInventoryOwner() is Character) { real.Add($"{At(item)} 的家 {At(home)} 是身上的東西"); }
                     else if (item.Container != home && box?.Inventory.CanBePut(item) != true) { real.Add($"{At(item)} 的家 {At(home)} 沒有空位"); }
-                    else if (crate && home.Container == null && !home.OwnInventory.AllItems.Any(i => i.Prefab == item.Prefab)) { real.Add($"{At(item)} 的家是貨箱 {At(home)}，裡面卻沒有同樣的東西"); }
+                    else if (crate && home.Container == null && !Storage.IsSled(home) && !home.OwnInventory.AllItems.Any(i => i.Prefab == item.Prefab)) { real.Add($"{At(item)} 的家是貨箱 {At(home)}，裡面卻沒有同樣的東西"); }
                     else if (!HomeScope.MayStore(item, home)) { real.Add($"{At(item)}（{HomeScope.PlaceName(HomeScope.Origin(item, quiet: true))}的）的家 {At(home)} 在另一處"); }
                     else if (spent && Storage.IsRefillerKind(home, battery) && !Storage.RefillerWorks(home)) { real.Add($"沒滿的 {At(item)} 的家是不會充的 {At(home)}"); }
                     if (spent) { continue; }

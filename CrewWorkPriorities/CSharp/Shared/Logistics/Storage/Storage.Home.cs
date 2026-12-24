@@ -270,7 +270,8 @@ namespace CrewWorkPriorities
         /// 2.26.2: a movable box takes this thing though none of the kind is in it, once no cabinet does: a crate on a shelf or pallet
         /// (full cabinets spilled over into them until 2.20.6), but not the empty one a haul needs (BulkHaul); a box in a cabinet
         /// (<see cref="IsKit"/>) takes what it is made for, a general one (a toolbox) the workshop's, the engineers' and the hold's small
-        /// things, unless somebody is about to use it; a sled takes its set (Storage.Craft.cs). Whether there is room and its rules allow it is the caller's to ask. Gathering brings the thing home when a cabinet has room again.
+        /// things, unless somebody is about to use it; a sled takes its set (Storage.Craft.cs). Whether there is room and its rules allow
+        /// it is the caller's to ask. Gathering brings the thing home when a cabinet has room again, but out of no box and no sled.
         /// </summary>
         private static bool TakesOverflow(Box box, Item item) =>
             box.Craft ? OfSet(box, item) : box.Item.ParentInventory != null && (box.Kit

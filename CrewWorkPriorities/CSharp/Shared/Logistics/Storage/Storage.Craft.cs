@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
         /// <summary>The tier of a place of the craft's own set: before the boat's lockers, for what the boat can spare.</summary>
         private const int CraftSet = -2;
 
-        /// <summary>It moves through the water by itself and is no gun, tool or cabinet: what is in it is its own (its drive cell, its load).</summary>
+        /// <summary>It drives through the water (a cargo sled, a scooter): what is in it is its own, the drive cell too.</summary>
         internal static bool IsSled(Item item) => item?.GetComponent<Propulsion>() != null;
 
         /// <summary>The storage is on a small craft: a sled that takes suits, or a cabinet of a crew sub that isn't <paramref name="boat"/>.</summary>
