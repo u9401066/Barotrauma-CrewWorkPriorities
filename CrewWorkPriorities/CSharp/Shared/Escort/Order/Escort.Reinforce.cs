@@ -148,9 +148,8 @@ namespace CrewWorkPriorities
             sortieWalk.Clear();
             var mainSub = Submarine.MainSub;
             if (!Settings.Reinforce || Settings.Reinforcements <= 0 || mainSub == null) { return; }
-            // 2.22.5 (W2): the board's water offers send the hands (Boarding.Water); the old rule is a counted shadow.
+            // 2.22.5 (W2): the board's water offers send the hands (Boarding.Water).
             bool water = Boarding.Water.Live;
-            if (water) { ShadowHelp(now); }
             PartiesInto(parties);
             foreach (var charge in parties)
             {

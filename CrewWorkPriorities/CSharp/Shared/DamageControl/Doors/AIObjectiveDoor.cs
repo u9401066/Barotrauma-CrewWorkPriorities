@@ -68,8 +68,6 @@ namespace CrewWorkPriorities
         public readonly bool Opens;
         /// <summary>The stuck mode: the crewmate stuck behind the door (null: not this mode).</summary>
         public readonly Character Stuck;
-        /// <summary>The stuck mode: the room on the far side from the stuck crewmate.</summary>
-        public Hull Side => dry;
         /// <summary>The stuck mode: BuddyAid's priority for the help.</summary>
         public readonly float HelpPriority;
         /// <summary>The stuck mode: no reachable button, or pressing it left the door shut.</summary>

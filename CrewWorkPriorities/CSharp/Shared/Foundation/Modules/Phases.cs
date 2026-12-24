@@ -104,12 +104,6 @@ namespace CrewWorkPriorities
         /// <summary>Phase <paramref name="p"/>'s budget now, ms: Wiring's figure scaled by &lt;RuntimeFixes phasebudget&gt; / 2.</summary>
         internal static float Budget(Phase p) => budgets[(int)p] * Fixes.PhaseBudget.Value / WiredAt;
 
-        /// <summary>Phase <paramref name="p"/> may be deferred.</summary>
-        internal static bool Deferrable(Phase p) => deferrable[(int)p];
-
-        /// <summary>The round's longest run of phase <paramref name="p"/> after the warm-up, ms.</summary>
-        public static float Max(Phase p) => max[(int)p];
-
         /// <summary>Phase <paramref name="p"/>'s name in the lines ("工作板：求解").</summary>
         internal static string Name(Phase p) => names[(int)p];
 
@@ -130,9 +124,6 @@ namespace CrewWorkPriorities
 
         /// <summary>Phase <paramref name="p"/> is deferred now (runs every <see cref="DeferEvery"/>th cycle).</summary>
         internal static bool Deferred(Phase p) => deferred[(int)p];
-
-        /// <summary>This round's runs of phase <paramref name="p"/> over its budget.</summary>
-        internal static int Over(Phase p) => over[(int)p];
 
         /// <summary>The phase is deferred now and <paramref name="cycle"/> is not one it runs in (every <see cref="DeferEvery"/>th).</summary>
         internal static bool Skips(Phase p, long cycle)

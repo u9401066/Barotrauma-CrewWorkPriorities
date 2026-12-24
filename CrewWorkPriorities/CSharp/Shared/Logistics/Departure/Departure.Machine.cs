@@ -78,15 +78,6 @@ namespace CrewWorkPriorities
         internal static DepartureState MachineState =>
             machine != null && machine.TryGet(DepartureKey, out var run) ? run.State : DepartureState.Idle;
 
-        /// <summary>Steps the departure machine with an event (or none: its timeouts) and returns the state after it.</summary>
-        internal static DepartureState StepMachine(DepartureEvent? ev, double now)
-        {
-            if (!Settings.Recall) { return DepartureState.Idle; }
-            var m = Machine;
-            if (!m.Has(DepartureKey)) { m.Begin(DepartureKey, "出港", now); }
-            return m.Step(DepartureKey, ev, now).State;
-        }
-
         /// <summary>
         /// The event of this second (pure; checked by cwp:selftest), or none. <paramref name="outside"/>: in Ready the
         /// bots the recall would send aboard (2.22.10 audit departure-3: no new recall for crew it can't send), else the crew
@@ -327,9 +318,6 @@ namespace CrewWorkPriorities
             }
             return null;
         }
-
-        /// <summary>Self-check 出港 (c): the times Ready stood with nobody at the helm past the release (0: it held).</summary>
-        internal static int ReadyWithoutHelm => readyWithoutHelm;
 
         /// <summary>The state's words for cwp_status ("平時", "召回中"…).</summary>
         private static string StateWords => machine != null ? machine.Spec.Words(MachineState) : "平時";

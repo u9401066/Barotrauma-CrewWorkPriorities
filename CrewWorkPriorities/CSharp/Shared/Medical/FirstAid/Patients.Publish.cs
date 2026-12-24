@@ -77,7 +77,6 @@ namespace CrewWorkPriorities
             {
                 WatchNear(now);
                 WatchCaregivers(now);
-                if (OrderWatched) { WatchOrder(now); } else { orderWatch.Clear(); }
             }
             catch (Exception e) { ModLog.Error("Patients.Watch", e); }
             if (!WorkBoard.Active)
@@ -172,56 +171,5 @@ namespace CrewWorkPriorities
 
         /// <summary>The urgent patients being watched now (for the smoke check's count).</summary>
         internal static int Watched => nearWatch.Count;
-
-        /// <summary>Per patient being treated: since when the caregiver order's pick isn't among the bots treating them, and the words.</summary>
-        private static Dictionary<Character, (double Since, string Text)> orderWatch => Mine.orderWatch;
-
-        /// <summary>
-        /// For the smoke check, with caregivers="profile" and minds at strength 0: once a second, for every patient a managed
-        /// bot treats (not under a player's order), whether the caregiver order's pick on this second's rows is among them.
-        /// Board off this compares the pure order with what 2.20.7's own first-aid rules made the crew do; on, with what the
-        /// leases and the target check made them do.
-        /// </summary>
-        private static void WatchOrder(double now)
-        {
-            foreach (var gone in orderWatch.Keys.Where(c => c.Removed || c.IsDead).ToList()) { orderWatch.Remove(gone); }
-            Dictionary<int, Character> byId = null;
-            foreach (var p in Character.CharacterList)
-            {
-                List<Character> treating = null;
-                foreach (var c in Character.CharacterList)
-                {
-                    if (c == p || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai || MedicDuty.RescueTarget(ai) != p || ai.ObjectiveManager.HasOrder<AIObjectiveRescueAll>()) { continue; }
-                    // Only those the precedence is about (caregivers, first-aiders): a drag to air or a rear aid brings others in by other rules.
-                    if (!WorldState.IsCaregiver(c) && Config.GetProfile(c)?.FirstAid != true) { continue; }
-                    (treating ??= new List<Character>()).Add(c);
-                }
-                if (treating == null || !TreatOffer(p, out var offer))
-                {
-                    orderWatch.Remove(p);
-                    continue;
-                }
-                byId ??= new Dictionary<int, Character>();
-                var order = CareOrder(new CarePatient(p.ID, offer.Class == WorkClass.Life, IsVipPatient(p) || IsUrgent(p), Outsider(p)), CareRows(p, offer, byId), false);
-                if (order.Count > 0 && treating.Any(c => c.ID == order[0].Id))
-                {
-                    orderWatch.Remove(p);
-                    continue;
-                }
-                string pick = order.Count == 0 ? "沒有人" : $"{(byId.TryGetValue(order[0].Id, out var who) ? who.Name : "?")}（{StepText(order[0].Step)}）";
-                string text = $"{p.Name}：順序選 {pick}，在處理的是 {string.Join("、", treating.Select(c => c.Name))}";
-                orderWatch[p] = (orderWatch.TryGetValue(p, out var w) ? w.Since : now, text);
-            }
-        }
-
-        /// <summary>For the smoke check: the patients whose caregiver pick and the bots treating them have differed for over <paramref name="seconds"/>.</summary>
-        internal static List<string> OrderDiffers(double now, double seconds) =>
-            orderWatch.Values.Where(w => now - w.Since > seconds).Select(w => $"{w.Text}（{now - w.Since:0} 秒）").ToList();
-
-        /// <summary>
-        /// The caregiver order is being compared with what the crew does: caregivers="profile", minds at strength 0, and
-        /// Treat not on (board off or shadow: 2.20.7's own rules decide, so the pure order is held to them).
-        /// </summary>
-        internal static bool OrderWatched => !CaregiversBySkill && Minds.Strength <= 0f && !WorkBoard.IsOn(WorkKind.Treat);
     }
 }

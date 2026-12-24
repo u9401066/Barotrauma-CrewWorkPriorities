@@ -151,7 +151,6 @@ namespace CrewWorkPriorities
                     case ErrandSource.NestGuard: return HomeRow.Nests;
                     case ErrandSource.Overhaul:
                     case ErrandSource.UpkeepRound: return HomeRow.Devices;
-                    case ErrandSource.Restock:
                     case ErrandSource.StockMove:
                     case ErrandSource.StockCraft:
                     case ErrandSource.Clearing:

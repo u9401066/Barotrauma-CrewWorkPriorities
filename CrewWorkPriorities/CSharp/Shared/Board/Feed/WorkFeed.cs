@@ -1,5 +1,5 @@
 // contract 2.21.0 (base commit), filled by WP2 core-runtime: the keyed feed with retained last value, TTL expiry, material
-// change detection, ordered synchronous delivery with a deferred queue, and the 256-entry cap.
+// change detection (an entry's version, which the board's events read) and the 256-entry cap.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -19,23 +19,6 @@ namespace CrewWorkPriorities
         Resolved,
         /// <summary>Not published again within its TTL.</summary>
         Expired,
-    }
-
-    /// <summary>What changed on the feed (delivered to subscribers in their fixed order: board, minds, journal, probes).</summary>
-    internal enum FeedEvent
-    {
-        /// <summary>First publish of a key.</summary>
-        Created,
-        /// <summary>A material change (class, room, clock bucket, needs, demand).</summary>
-        Updated,
-        /// <summary>Resolved by its publisher.</summary>
-        Resolved,
-        /// <summary>Its TTL ran out.</summary>
-        Expired,
-        /// <summary>Over its topic's cap and dropped (never Life or Ship).</summary>
-        Dropped,
-        /// <summary>Blocked or unblocked.</summary>
-        Blocked,
     }
 
     /// <summary>How a publisher resolves its task.</summary>
@@ -71,8 +54,6 @@ namespace CrewWorkPriorities
         public WhyId ReasonId;
         /// <summary>Bumped on every material change.</summary>
         public int Version;
-        /// <summary>Publish order (a sequence number across keys), so a recorded stream replays in the same order.</summary>
-        internal long Sequence;
 
         /// <summary>The entry is live (open, leased or blocked), not resolved or expired.</summary>
         internal bool IsLive => State == FeedState.Open || State == FeedState.Leased || State == FeedState.Blocked;
@@ -87,46 +68,22 @@ namespace CrewWorkPriorities
     {
         /// <summary>Live tasks at most; over it Chore and Upkeep go first, then Support and Station; never Life or Ship.</summary>
         public const int Cap = 256;
-        /// <summary>Publishes made by a subscriber during delivery wait in a queue of this size (more are lost and counted).</summary>
-        public const int DeferredCap = 64;
 
         /// <summary>The entries by key (live ones and those kept one sweep after they ended).</summary>
         private static Dictionary<WorkKey, FeedEntry> entries => Mine.entries;
         /// <summary>The same entries in first-publish order.</summary>
         private static List<FeedEntry> order => Mine.order;
-        /// <summary>The subscribers, in subscription order.</summary>
-        private static readonly List<Action<FeedEvent, FeedEntry>> listeners = new List<Action<FeedEvent, FeedEntry>>();
-        /// <summary>Offers published by a subscriber during delivery.</summary>
-        private static Queue<WorkOffer> deferred => Mine.deferred;
         /// <summary>The sweep's expired entries (reused).</summary>
         private static readonly List<FeedEntry> sweepBuffer = new List<FeedEntry>();
-        /// <summary>Depth of delivery in progress.</summary>
-        private static ref int delivering => ref Mine.delivering;
-        /// <summary>The last publish sequence number.</summary>
-        private static ref long sequence => ref Mine.sequence;
         /// <summary>Live entries now.</summary>
         private static ref int live => ref Mine.live;
-
-        /// <summary>Publishes a subscriber made during delivery (deferred) since the round started.</summary>
-        internal static int DeferredCount { get => Mine.DeferredCount; private set => Mine.DeferredCount = value; }
-        /// <summary>Publishes lost because the deferred queue was full, since the round started.</summary>
-        internal static int DeferredLost { get => Mine.DeferredLost; private set => Mine.DeferredLost = value; }
-        /// <summary>Offers dropped over the cap since the round started.</summary>
-        internal static int DroppedCount { get => Mine.DroppedCount; private set => Mine.DroppedCount = value; }
 
         /// <summary>Upserts the task by its key and stamps it heard now.</summary>
         public static void Publish(in WorkOffer offer)
         {
             // Nothing is kept while the board is off (no sweep would ever expire it).
             if (offer.Key.IsEmpty || !WorkBoard.Active) { return; }
-            if (delivering > 0)
-            {
-                if (deferred.Count < DeferredCap) { deferred.Enqueue(offer); DeferredCount++; }
-                else { DeferredLost++; }
-                return;
-            }
             Upsert(offer);
-            FlushDeferred();
         }
 
         /// <summary>The publisher's verdict: done, gone or impossible; the lease on it ends with Done.</summary>
@@ -138,7 +95,6 @@ namespace CrewWorkPriorities
             e.LastHeard = GameClock.Now;
             live--;
             Leases.ReleaseKey(key, LeaseEnd.Done, e.Why);
-            Deliver(FeedEvent.Resolved, e);
         }
 
         /// <summary>
@@ -155,7 +111,6 @@ namespace CrewWorkPriorities
             e.Why = why ?? "";
             e.ReasonId = blocked ? reason : WhyId.None;
             e.Version++;
-            Deliver(FeedEvent.Blocked, e);
         }
 
         /// <summary>The entry for a key.</summary>
@@ -179,16 +134,9 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Adds a listener, called synchronously in subscription order; one that publishes while called is deferred to the tick's end.</summary>
-        public static void Subscribe(Action<FeedEvent, FeedEntry> listener)
-        {
-            if (listener != null && !listeners.Contains(listener)) { listeners.Add(listener); }
-        }
-
         /// <summary>The 1 Hz sweep: TTL expiry (twice the TTL while leased).</summary>
         public static void Sweep(double now)
         {
-            FlushDeferred();
             sweepBuffer.Clear();
             for (int i = order.Count - 1; i >= 0; i--)
             {
@@ -212,7 +160,6 @@ namespace CrewWorkPriorities
                 e.Why = "工作過期";
                 live--;
                 Leases.ReleaseKey(e.Offer.Key, LeaseEnd.Reset, "工作過期");
-                Deliver(FeedEvent.Expired, e);
             }
             sweepBuffer.Clear();
         }
@@ -222,40 +169,31 @@ namespace CrewWorkPriorities
         {
             entries.Clear();
             order.Clear();
-            deferred.Clear();
             sweepBuffer.Clear();
-            delivering = 0;
             live = 0;
-            DeferredCount = DeferredLost = DroppedCount = 0;
         }
 
         /// <summary>Live tasks now.</summary>
         public static int Count => live;
 
-        /// <summary>Inserts or updates one offer (no delivery in progress).</summary>
+        /// <summary>Inserts or updates one offer.</summary>
         private static void Upsert(in WorkOffer offer)
         {
             double now = GameClock.Now;
             if (entries.TryGetValue(offer.Key, out var e) && e.IsLive)
             {
-                bool material = Material(e.Offer, offer);
+                if (Material(e.Offer, offer)) { e.Version++; }
                 e.Offer = offer;
                 e.LastHeard = now;
-                if (material)
-                {
-                    e.Version++;
-                    Deliver(FeedEvent.Updated, e);
-                }
                 return;
             }
             if (live >= Cap && !MakeRoom(offer)) { return; }
             // A key that ended this second and comes back is a new task with the same identity.
             if (e != null) { order.Remove(e); }
-            e = new FeedEntry { Offer = offer, FirstSeen = now, LastHeard = now, State = FeedState.Open, Sequence = ++sequence };
+            e = new FeedEntry { Offer = offer, FirstSeen = now, LastHeard = now, State = FeedState.Open };
             entries[offer.Key] = e;
             order.Add(e);
             live++;
-            Deliver(FeedEvent.Created, e);
         }
 
         /// <summary>
@@ -281,16 +219,14 @@ namespace CrewWorkPriorities
                 }
                 newIsWorse = false;
             }
-            DroppedCount++;
             if (newIsWorse) { return false; }
             victim.State = FeedState.Expired;
             victim.Why = "工作板太滿，先丟掉";
             live--;
-            Deliver(FeedEvent.Dropped, victim);
             return true;
         }
 
-        /// <summary>A change subscribers must hear about: class, room, clock bucket, needs or hands.</summary>
+        /// <summary>A change the board must hear about: class, room, clock bucket, needs or hands.</summary>
         private static bool Material(in WorkOffer a, in WorkOffer b) =>
             a.Class != b.Class || a.SiteHull != b.SiteHull || a.Needs != b.Needs || a.MaxHands != b.MaxHands || ClockBucket(a.Clock) != ClockBucket(b.Clock);
 
@@ -299,30 +235,6 @@ namespace CrewWorkPriorities
         {
             if (float.IsNaN(clock) || float.IsInfinity(clock)) { return 6; }
             return clock < 10f ? 0 : clock < 30f ? 1 : clock < 60f ? 2 : clock < 120f ? 3 : clock < 300f ? 4 : 5;
-        }
-
-        /// <summary>Calls every listener in subscription order; publishes made meanwhile wait in the deferred queue.</summary>
-        private static void Deliver(FeedEvent ev, FeedEntry entry)
-        {
-            if (listeners.Count == 0) { return; }
-            delivering++;
-            try
-            {
-                for (int i = 0; i < listeners.Count; i++)
-                {
-                    try { listeners[i](ev, entry); }
-                    catch (Exception e) { ModLog.Error("WorkFeed 訂閱者", e); }
-                }
-            }
-            finally { delivering--; }
-        }
-
-        /// <summary>Publishes what subscribers published during delivery (at most what was queued when it started, so it ends).</summary>
-        private static void FlushDeferred()
-        {
-            if (delivering > 0) { return; }
-            int n = deferred.Count;
-            while (n-- > 0 && deferred.Count > 0) { Upsert(deferred.Dequeue()); }
         }
 
         /// <summary>The outcome in words (Traditional Chinese).</summary>

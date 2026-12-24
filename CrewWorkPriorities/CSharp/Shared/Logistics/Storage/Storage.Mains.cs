@@ -34,8 +34,8 @@ namespace CrewWorkPriorities
         /// <summary>2.22.7 review 2 (r2a-3): the last count's time, so a count in fire or radiation moves a full clock on by its gap (a pause).</summary>
         private static ref double mainsStepAt => ref Mine.mainsStepAt;
 
-        /// <summary>&lt;StockFixes mainrepick&gt; with &lt;Storage enabled homes&gt;.</summary>
-        internal static bool MainRepickOn => Fixes.StockMainRepick.On && Settings.Enabled && Settings.Homes;
+        /// <summary>&lt;StockFixes mainrepick&gt; with &lt;Storage enabled&gt;.</summary>
+        internal static bool MainRepickOn => Fixes.StockMainRepick.On && Settings.Enabled;
 
         /// <summary>How many kinds a cabinet may be main for: one per four slots, at least one.</summary>
         private static int KindCap(Box box) => Math.Max(1, (box.Container?.Capacity ?? 0) / 4);

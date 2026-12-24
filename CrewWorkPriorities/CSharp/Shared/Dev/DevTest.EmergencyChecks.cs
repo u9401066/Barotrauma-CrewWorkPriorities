@@ -75,49 +75,23 @@ namespace CrewWorkPriorities
             float.TryParse(e.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase))?.Value,
                 System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) ? v : 0f;
 
-        /// <summary>Dispatch.Plan on made-up crews and threats (design §5.1, cases a-i).</summary>
+        /// <summary>Who the dispatch may give which job (Dispatch.Qualifies) on made-up hands, and its other plain rules.</summary>
         private static void PlanChecks()
         {
-            const DamageControl.ThreatKind Pool = DamageControl.ThreatKind.Pool, Power = DamageControl.ThreatKind.Power, Melt = DamageControl.ThreatKind.Meltdown;
-            Dispatch.Hand H(string who, bool welds = true, float reactor = 0.5f, bool medic = false) =>
-                new Dispatch.Hand { Who = who, Welds = welds, Seal = 0.5f, Medic = medic, Skill = j => reactor };
-            Dispatch.Job J(DamageControl.ThreatKind kind, float clock, int hands = 1, float gain = 0f) => new Dispatch.Job { Kind = kind, Clock = clock, Hands = hands, Gain = gain };
-            int On(Dictionary<object, Dispatch.Job> plan, Dispatch.Duty duty) => plan.Values.Count(j => j.Duty == duty);
-            float h = Dispatch.Settings.Horizon;
-
-            var a = Dispatch.Plan(new List<Dispatch.Job> { J(Pool, 30f, 3), J(Power, 400f) }, new List<Dispatch.Hand> { H("A"), H("B") }, 0, 1, 1, h);
-            Check("分派 (a) 破洞 30 秒、電力 400 秒、2 人 → 都補洞", On(a, Dispatch.Duty.Seal) == 2 && On(a, Dispatch.Duty.Power) == 0);
-            var b = Dispatch.Plan(new List<Dispatch.Job> { J(Pool, 300f, 3), J(Power, 20f) }, new List<Dispatch.Hand> { H("A", reactor: 0.8f), H("B", reactor: 0.3f) }, 0, 1, 1, h);
-            Check("分派 (b) 破洞 300 秒、電力 20 秒 → 反應爐 1 人（技能好的）、1 人補洞", b.TryGetValue("A", out var bA) && bA.Duty == Dispatch.Duty.Power && On(b, Dispatch.Duty.Seal) == 1);
-            var c = Dispatch.Plan(new List<Dispatch.Job> { J(Pool, 50f, 1), J(Power, 100f) }, Enumerable.Range(0, 5).Select(i => H($"W{i}")).ToList(), 0, 1, 1, h);
-            Check("分派 (c) 5 人、1 個破洞、電力 100 秒 → 1 補洞、1 反應爐、3 人沒工作", On(c, Dispatch.Duty.Seal) == 1 && On(c, Dispatch.Duty.Power) == 1 && c.Count == 2);
-            var d = Dispatch.Plan(new List<Dispatch.Job> { J(Power, 10f), J(Melt, 5f), J(Pool, 30f, 2) }, Enumerable.Range(0, 4).Select(i => H($"D{i}")).ToList(), 0, 1, 1, h);
-            Check("分派 (d) 反應爐不超過 reactorhands", On(d, Dispatch.Duty.Power) <= 1);
-            var e = Dispatch.Plan(new List<Dispatch.Job> { J(Power, 700f), J(Pool, float.PositiveInfinity, 1) }, new List<Dispatch.Hand> { H("A") }, 0, 1, 1, h);
-            Check("分派 (e) 破洞 ∞、電力 700 秒（超過 horizon）→ 補洞先", e.TryGetValue("A", out var eA) && eA.Duty == Dispatch.Duty.Seal);
-            var f = Dispatch.Plan(new List<Dispatch.Job> { J(Power, 20f) }, new List<Dispatch.Hand> { H("A") }, 1, 1, 1, h);
-            Check("分派 (f) 已有玩家/命令 bot 在修反應爐 → 反應爐 0 人", On(f, Dispatch.Duty.Power) == 0);
-            var g = Dispatch.Plan(new List<Dispatch.Job> { J(Pool, 30f, 2) }, new List<Dispatch.Hand> { H("M", medic: true), H("A") }, 0, 1, 1, h, urgentPatient: true);
-            Check("分派 (g) 有緊急傷患 → 醫師不分派", !g.ContainsKey("M") && g.ContainsKey("A"));
-            var big = J(Pool, 50f, 1, gain: 27000f);
-            var hh = Dispatch.Plan(new List<Dispatch.Job> { J(Pool, 50f, 1, gain: 2000f), big }, new List<Dispatch.Hand> { H("A") }, 0, 1, 1, h);
-            Check("分派 (h) 同樣只剩浮力時鐘：大洞先", hh.TryGetValue("A", out var hA) && hA == big);
             Check("分派 (i) 還有通往乾艙的破洞時，其他維修 ≤ 55", Dispatch.RepairCeiling(57f, 3) <= Config.TopPriority - 4f && Dispatch.RepairCeiling(57f, 0) == 57f,
                 $"{Dispatch.RepairCeiling(57f, 3):0.0}");
             // Device jobs only for bots vanilla's repairs would act on (live run 128: the captain at 0.33 got the junction box).
             const DamageControl.ThreatKind Device = DamageControl.ThreatKind.Device;
             Check("損管分派（live 128 艦長）：接線盒成功率 0.33、不是緊急 → 不能派；0.6 → 0.6", Dispatch.RepairChance(0.33f, true, false) == 0f && Dispatch.RepairChance(0.6f, true, false) == 0.6f);
             Check("沒人夠格（緊急搶修）→ 最會的人強修；不在它的維修目標（不知道／別人在修／放棄過）→ 0", Dispatch.RepairChance(0.33f, true, true) > 0f && Dispatch.RepairChance(0.9f, false, false) == 0f);
-            float captain = Dispatch.RepairChance(0.33f, true, false);
-            var j = Dispatch.Plan(new List<Dispatch.Job> { J(Device, 30f) }, new List<Dispatch.Hand> { H("C", reactor: captain), H("E", reactor: 0.6f) }, 0, 1, 1, h);
-            var k = Dispatch.Plan(new List<Dispatch.Job> { J(Device, 30f) }, new List<Dispatch.Hand> { H("C", reactor: captain) }, 0, 1, 1, h);
-            Check("分派 (j) 修裝置給成功率夠的工程師、艦長沒有；(k) 只有艦長 → 沒人", j.ContainsKey("E") && !j.ContainsKey("C") && k.Count == 0);
-            var device = J(Device, 30f);
-            var l = Dispatch.Plan(new List<Dispatch.Job> { device }, new List<Dispatch.Hand> { H("C", reactor: 0f), H("E", reactor: 0.6f) }, 0, 1, 1, h, keep: new Dictionary<object, Dispatch.Job> { ["C"] = device });
-            var m = Dispatch.Plan(new List<Dispatch.Job> { J(Device, 30f) }, new List<Dispatch.Hand> { H("C", reactor: Dispatch.RepairChance(0.33f, true, true)) }, 0, 1, 1, h);
-            Check("分派 (l) 留著的工作排不上（0）→ 換給工程師；(m) 緊急、只有艦長 → 艦長強修", l.ContainsKey("E") && !l.ContainsKey("C") && m.ContainsKey("C"));
-            Check("損管分派：10 秒沒排上 → 改派；有排上或不到 10 秒 → 留著", Dispatch.Stale(false, 0, 10.5, 10f) && !Dispatch.Stale(true, 0, 30, 10f) && !Dispatch.Stale(false, 0, 9, 10f));
-            Check("損管分派：保留在 hold 內、或在 margin 內 → 留；都超過 → 換", Dispatch.Keeps(3, 53f, 3f, 10f, 10f) && !Dispatch.Keeps(12, 53f, 3f, 10f, 10f) && Dispatch.Keeps(12, 12f, 3f, 10f, 10f));
+            var device = new Dispatch.Job { Kind = Device, Clock = 30f };
+            var seal = new Dispatch.Job { Kind = DamageControl.ThreatKind.Pool, Clock = 30f };
+            Dispatch.Hand Repairs(float success, bool forced) => new Dispatch.Hand { Skill = x => Dispatch.RepairChance(success, true, forced) };
+            Check("損管分派：接線盒給成功率夠的工程師、不給艦長；緊急時艦長強修", Dispatch.Qualifies(Repairs(0.6f, false), device, false) &&
+                !Dispatch.Qualifies(Repairs(0.33f, false), device, false) && Dispatch.Qualifies(Repairs(0.33f, true), device, false));
+            var medic = new Dispatch.Hand { Welds = true, Medic = true };
+            Check("損管分派：有緊急傷患 → 醫官不派；沒有 → 可以", !Dispatch.Qualifies(medic, seal, true) && Dispatch.Qualifies(medic, seal, false) &&
+                Dispatch.Qualifies(new Dispatch.Hand { Welds = true }, seal, true));
             Check("反應爐（live 128 breachorder order）：被命令修理、這次修的是反應爐 → 去拿潛水衣時也算有人；自己走過去的不算",
                 Dispatch.OccupiesReactor(false, false, false, true, false) && !Dispatch.OccupiesReactor(false, false, false, false, false));
             Check("反應爐：被命令修理、這次修的是反應爐，但反應爐還能用、要人開或補燃料 → 不佔名額（指定的人照去）",

@@ -1,7 +1,7 @@
 // contract 2.22.4 C0 (SPEC-2.22.4 §3.3, §4.3). Owner after fan-out: K2. Board layer: names no feature (the signals come from
 // App through Signals). 2.22.4 K2: one tracked run of ShipModeMachine stepped once a second (phase 4, after the incident
-// book), the derived answers its readers use while <MachineFixes shipmode> is on (Live), the shadow comparison with the
-// 2.22.3 answers ("[CWP 船況] 與舊旗標不一致", Detail, counted), the seconds per mode for the round line.
+// book), the derived answers its readers use while <MachineFixes shipmode> is on (Live), the seconds per
+// mode for the round line.
 using Barotrauma;
 using System;
 
@@ -39,8 +39,6 @@ namespace CrewWorkPriorities
         private static ref double tickedAt => ref Mine.tickedAt;
         /// <summary>Seconds spent in each mode this round (index: ShipModeState).</summary>
         private static double[] seconds => Mine.seconds;
-        /// <summary>The shadow comparison's answers that disagreed at the last tick (bit 0 crisis, 1 hands, 2 quiet).</summary>
-        private static ref int disagreeing => ref Mine.disagreeing;
         /// <summary>2.22.10 (C0, SPEC-2.22.10 §3.6): every ShipGate's answer at the last tick (index: ShipGate).</summary>
         private static bool[] gates => Mine.gates;
         /// <summary>The signals of a quiet ship (no flag, no incident), for the gates before the first tick.</summary>
@@ -51,7 +49,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The readers use the mode's answers: the mode ticked within the last 3 s (2.22.9: shipmode retired, always; a
-        /// stopped tick falls back to the old flags). False: the old flags; the mode is still stepped, logged and compared.
+        /// stopped tick falls back to the old flags).
         /// </summary>
         public static bool Live => GameClock.Now - tickedAt <= StaleAfter;
 
@@ -85,9 +83,6 @@ namespace CrewWorkPriorities
             return !Live && FlagGate != null ? FlagGate(g) : gates[(int)g];
         }
 
-        /// <summary>The shadow comparison's disagreements this round (each answer counted when it starts to differ).</summary>
-        public static int Disagreements { get => Mine.Disagreements; private set => Mine.Disagreements = value; }
-
         /// <summary>Transitions this round.</summary>
         public static int Changes { get => Mine.Changes; private set => Mine.Changes = value; }
 
@@ -103,8 +98,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Once a second (the world chain's phase 4, after the incident book): reads the signals, steps the mode (a ceiling's
-        /// timeout is derived again at once, so a stuck signal never drops the mode for a second), sets the answers and
-        /// compares them with the 2.22.3 ones. No allocation unless the mode changes or an answer starts to disagree.
+        /// timeout is derived again at once, so a stuck signal never drops the mode for a second) and sets the answers. No
+        /// allocation unless the mode changes.
         /// </summary>
         public static void Tick()
         {
@@ -137,7 +132,6 @@ namespace CrewWorkPriorities
             Calm = ShipModeRules.Calm(Mode, s);
             Quiet = ShipModeRules.Quiet(Mode, s);
             GatesOf(Mode, s, gates);
-            Compare(s);
         }
 
         /// <summary>2.22.10 (C0, §3.6): every gate's answer for this mode and these signals (a loop over a fixed array, no allocation).</summary>
@@ -153,28 +147,6 @@ namespace CrewWorkPriorities
             if (!ev.HasValue) { return null; }
             if (ev.Value == ShipModeEvent.Settled) { return "Settled：安靜下來"; }
             return string.IsNullOrEmpty(s.Why) ? ev.Value.ToString() : $"{ev.Value}：{s.Why}";
-        }
-
-        /// <summary>
-        /// The shadow comparison (§3.3): each answer against its 2.22.3 expression; an answer that starts to differ is counted
-        /// and said once (Detail), whatever &lt;MachineFixes shipmode&gt; says.
-        /// </summary>
-        private static void Compare(in ShipSignals s)
-        {
-            int now = (Crisis != s.OldCrisis ? 1 : 0) | (NeedsHands != s.OldNeedsHands ? 2 : 0) | (Quiet != s.OldQuiet ? 4 : 0);
-            int started = now & ~disagreeing;
-            disagreeing = now;
-            if (started == 0) { return; }
-            if ((started & 1) != 0) { Differs("危機", Crisis, s.OldCrisis); }
-            if ((started & 2) != 0) { Differs("要人手", NeedsHands, s.OldNeedsHands); }
-            if ((started & 4) != 0) { Differs("戰後安靜", Quiet, s.OldQuiet); }
-        }
-
-        /// <summary>One disagreement: counted and one Detail line ("與舊旗標不一致：危機 船況=是（戰鬥）、舊=否").</summary>
-        private static void Differs(string answer, bool mode, bool old)
-        {
-            Disagreements++;
-            Log.Detail(LogArea.Comms, $"[CWP {Tag}] 與舊旗標不一致：{answer} 船況={(mode ? "是" : "否")}（{Machine.Spec.Words(Mode)}）、舊={(old ? "是" : "否")}");
         }
 
         /// <summary>

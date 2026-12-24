@@ -6,7 +6,7 @@ namespace CrewWorkPriorities
         /// <summary>&lt;Upkeep&gt;: the overhaul while docked, the upkeep round, the station's restock.</summary>
         internal static class Settings
         {
-            /// <summary>Off: none of the three (2.20.6's behaviour: vanilla repairs only below its threshold, nothing is restocked).</summary>
+            /// <summary>Off: none of the three (vanilla repairs only below its threshold, nobody walks a round, the station's spares aren't restocked).</summary>
             public static bool Enabled = true;
             /// <summary>Docked and quiet, home's devices below this (%) are brought to 100 by an idle skilled bot. 0: no overhaul.</summary>
             public static float Overhaul = 95f;
@@ -20,14 +20,10 @@ namespace CrewWorkPriorities
             public static float Interval = 600f;
             /// <summary>The round's priority: below the ward round (43) and the watch (50), above tidying.</summary>
             public static float RoundPriority = 28f;
-            /// <summary>The station's spares below its reserve are restocked from the sub's surplus while docked.</summary>
+            /// <summary>The station's spares below their target are restocked from the sub's surplus while docked (Harbor.Spares.cs; read through <see cref="Restocks"/>).</summary>
             public static bool Restock = true;
-            /// <summary>The restock fills the station up to its reserve plus this many.</summary>
-            public static int RestockExtra = 3;
             /// <summary>Of a fuel that is also a medical ingredient (ethanol), the sub keeps this many on top of its readiness list.</summary>
             public static int MedKeep = 4;
-            /// <summary>A restock trip's priority (a normal job at home).</summary>
-            public static float RestockPriority = 26f;
 
             public static void Load(SectionReader r)
             {
@@ -39,9 +35,8 @@ namespace CrewWorkPriorities
                 Interval = r.Float("interval", 600f, 60f, 7200f);
                 RoundPriority = r.Priority("roundpriority", 28f);
                 Restock = r.Bool("restock", true);
-                RestockExtra = r.Int("restockextra", 3, 0, 50);
                 MedKeep = r.Int("medkeep", 4, 0, 50);
-                RestockPriority = r.Priority("restockpriority", 26f);
+                r.RetireQuiet(Fixes.RetiredIn("Upkeep"));
             }
         }
     }

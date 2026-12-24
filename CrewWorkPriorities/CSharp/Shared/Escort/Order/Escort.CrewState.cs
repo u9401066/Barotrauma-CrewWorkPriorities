@@ -22,8 +22,6 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Character, double> nextSend = new Dictionary<Character, double>();
             public readonly Dictionary<Character, double> noneNoted = new Dictionary<Character, double>();
             public readonly List<Character> partyFoes = new List<Character>();
-            public double nextShadow;
-            public readonly HashSet<Character> disagreeing = new HashSet<Character>();
             public readonly List<Character> parties = new List<Character>();
             public int OwnSends;
             public double LastSendAt = double.NaN;

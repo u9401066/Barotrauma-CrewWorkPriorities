@@ -83,8 +83,6 @@ namespace CrewWorkPriorities
 
         public static string Summary() => $"近距離找路：找到 {found} 次、沒有路 {missing} 次";
 
-        internal static void Cancel(Character bot) => ways.Remove(bot);
-
         internal static bool Active(Character bot) => ways.ContainsKey(bot);
 
         /// <summary>The physics frame a bot and everything around it is in.</summary>

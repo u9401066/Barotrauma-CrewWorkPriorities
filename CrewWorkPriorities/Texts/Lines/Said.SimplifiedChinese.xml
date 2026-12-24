@@ -474,7 +474,6 @@
   <cwptext.78eed717>，[0]方有[1]</cwptext.78eed717>
   <cwptext.f3d3e54d>我去[0][1]！</cwptext.f3d3e54d>
   <!-- Combat/Turrets/Gunnery.Rotation.cs -->
-  <cwptext.1ae78ac0>有敌踪，[0]换我来！</cwptext.1ae78ac0>
   <cwptext.e46d7cb3>换我值班，[0]去休息吧。</cwptext.e46d7cb3>
   <!-- Combat/Turrets/Gunnery.Sector.cs -->
   <cwptext.2b92bf77>有敌踪，我去[0]！</cwptext.2b92bf77>
@@ -779,8 +778,6 @@
   <cwptext.b4346f33>燃料棒没在烧</cwptext.b4346f33>
   <cwptext.ce008123>可以加在旁边让旧的烧完</cwptext.ce008123>
   <cwptext.d263e27a>手动控制时只换热量相同的，船上没有</cwptext.d263e27a>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenShadow.cs -->
-  <cwptext.45b58711>剩 [0] 秒</cwptext.45b58711>
   <!-- DamageControl/Reactor/ReactorFuel.WardenSpec.cs -->
   <cwptext.da4eaa4d>别的事</cwptext.da4eaa4d>
   <cwptext.ff266223>在顾反应堆</cwptext.ff266223>
@@ -1625,6 +1622,7 @@
   <!-- Logistics/Refuel/Refuel.AirWarn.cs -->
   <cwptext.12464a7e>哨站[0]氧气只剩 [1]%，哨站没有供氧的机器，大家回船上或戴面罩！</cwptext.12464a7e>
   <cwptext.1717771c>哨站[0]氧气只剩 [1]%，这个房间没有自己的供氧机器（只靠隔壁的空气），大家回船上或戴面罩！</cwptext.1717771c>
+  <cwptext.45b58711>剩 [0] 秒</cwptext.45b58711>
   <cwptext.678d895e>哨站[0]氧气只剩 [1]%，[2][3]，供氧跟不上，大家先回船上或戴面罩！</cwptext.678d895e>
   <cwptext.755dd347>哨站[0]氧气只剩 [1]%，[2][3]，没有氧气罐了，大家回船上或戴面罩！</cwptext.755dd347>
   <cwptext.78fe6059>剩 [0]%</cwptext.78fe6059>
@@ -1753,7 +1751,6 @@
   <cwptext.cd4d865a>归位[0]</cwptext.cd4d865a>
   <cwptext.fcc3d3b2>待售[0]</cwptext.fcc3d3b2>
   <!-- Logistics/Storage/Storage.Choosing.cs -->
-  <cwptext.0acf570b>未分区</cwptext.0acf570b>
   <cwptext.f1008ce8>不是 CWP 管的 bot</cwptext.f1008ce8>
   <!-- Logistics/Storage/Storage.Cold.cs -->
   <cwptext.9fb65e81>冷藏</cwptext.9fb65e81>
@@ -1766,19 +1763,10 @@
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwptext.0f4a7aff>把[0]收到同一个柜子。</cwptext.0f4a7aff>
   <cwptext.34bae664>[0]快没了，拿去[1]。</cwptext.34bae664>
-  <cwptext.a499dc25>[0]放错地方了，我拿回[1]。</cwptext.a499dc25>
   <!-- Logistics/Storage/Storage.Room.cs -->
   <cwptext.361396cb>建议卖掉或拆掉（cwp_storage sale &lt;柜子 ID&gt; 指定待售柜、cwp_storage decon &lt;柜子 ID&gt; 指定拆解箱）</cwptext.361396cb>
   <cwptext.6075500c>、拆解箱可以放要拆的</cwptext.6075500c>
   <cwptext.944c465c>能卖的多余东西搬去待售柜 #[0]（cwp_storage sale #[1]）[2]</cwptext.944c465c>
-  <!-- Logistics/Storage/Storage.cs -->
-  <cwptext.133f1e4f>工作台</cwptext.133f1e4f>
-  <cwptext.1cfa0b34>出入口</cwptext.1cfa0b34>
-  <cwptext.60972fe7>工程区</cwptext.60972fe7>
-  <cwptext.b05f589a>军械</cwptext.b05f589a>
-  <cwptext.b179d53e>货舱</cwptext.b179d53e>
-  <cwptext.c767267c>医疗区</cwptext.c767267c>
-  <cwptext.d12376e7>指挥室</cwptext.d12376e7>
   <!-- Logistics/Storage/Tidy.Board.cs -->
   <cwptext.19602098>只给自己</cwptext.19602098>
   <cwptext.5842c5fd>整理口袋</cwptext.5842c5fd>
@@ -1799,13 +1787,9 @@
   <cwptext.10ee3db9>完毕</cwptext.10ee3db9>
   <cwptext.484c70dd>中断（[0]）</cwptext.484c70dd>
   <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
-  <cwptext.0be254f1>走不开或拿不到</cwptext.0be254f1>
-  <cwptext.150ffde2>哨站的[0]不够了，我从船上搬过去。</cwptext.150ffde2>
   <cwptext.27a2d837>只给巡检的人</cwptext.27a2d837>
   <cwptext.281b9bda>保养巡检</cwptext.281b9bda>
-  <cwptext.30a50ae9>补货到哨站：[0]</cwptext.30a50ae9>
   <cwptext.a95183cb>不是巡检的人或走不开</cwptext.a95183cb>
-  <cwptext.b6c4639f>补货到哨站→[0]</cwptext.b6c4639f>
   <!-- Logistics/Upkeep/Upkeep.Rules.cs -->
   <cwptext.153f0974>技能不够（成功率 [0]）</cwptext.153f0974>
   <cwptext.893811cd>不在家或不能做事</cwptext.893811cd>
@@ -1813,7 +1797,6 @@
   <cwptext.ee458df7>在做更重要的事</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>保养会从船上多的搬过去</cwptext.244a2d6d>
-  <cwptext.973da20e>哨站补货</cwptext.973da20e>
   <cwptext.a3d61201>整修</cwptext.a3d61201>
   <cwptext.dcb6f5ff>出港前从船上搬一些过去（&lt;Upkeep restock&gt; 关着）</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->

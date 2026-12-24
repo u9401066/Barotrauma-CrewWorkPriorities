@@ -31,8 +31,8 @@ namespace CrewWorkPriorities
             return new Module("機器換燃料")
             {
                 Tick = (m, c) => Update(),
-                // <HomePort> after <Refuel> (and after <Home>, an earlier module): the old values only fill in what the new don't set.
-                Sections = new[] { new SettingsSection("Refuel", Settings.Load), new SettingsSection("HomePort", LegacySettings.Load) }
+                // 2.20.5's <HomePort> became <Home> and <Refuel> in 2.20.6: an old file is told once that it isn't read any more.
+                Sections = new[] { new SettingsSection("Refuel", Settings.Load), new SettingsSection("HomePort", r => r.RetireQuiet(Fixes.RetiredIn("HomePort"))) }
             };
         }
 

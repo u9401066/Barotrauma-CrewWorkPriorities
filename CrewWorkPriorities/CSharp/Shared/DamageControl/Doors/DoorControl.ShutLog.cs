@@ -226,13 +226,6 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>The other room of a door from <paramref name="room"/> (null: not one of its two rooms).</summary>
-        internal static Hull OtherSide(Door door, Hull room)
-        {
-            if (room == null || !TwoRooms(door, out var a, out var b)) { return null; }
-            return a == room ? b : b == room ? a : null;
-        }
-
         /// <summary>
         /// Once a pass (UpdateJobs): drops the records of doors that are gone or open (opened by anyone: the log is about shut
         /// doors), and notes a player who became the door's last user or stands at it now. The log is cleared with its switches off.

@@ -13,8 +13,8 @@ namespace CrewWorkPriorities
     /// condition holds, or for good); what vanilla took for a task of its own is claimed until that task is over and a
     /// minute more (a fight: a minute after the fight). Tidying is the one that puts things back (<see cref="Tidy"/>): what
     /// has no live claim, and isn't kept by tidying's own list (<see cref="Tidy.KeptWhy"/>, still the fallback while the
-    /// features move to claims), goes to its home, the bags included. &lt;Carry ledger="shadow"&gt; only logs what it would
-    /// put back; "off" is 2.20.6's tidying. cwp_carry lists every bot's items with owner, reason and age.
+    /// features move to claims), goes to its home, the bags included. &lt;Tidy enabled="false"&gt;: nobody puts anything back
+    /// (vanilla). cwp_carry lists every bot's items with owner, reason and age.
     /// Part of the 順手整理 module (it registers the section and the patch).
     /// </summary>
     internal static partial class CarryLedger
@@ -22,8 +22,6 @@ namespace CrewWorkPriorities
         /// <summary>&lt;Carry&gt;: the carry ledger, the end of vanilla's re-equip list, and freeing a blocked slot.</summary>
         internal static class Settings
         {
-            /// <summary>"on": tidying puts back what nobody claims, bags included; "shadow": only logs that; "off": 2.20.6's tidying.</summary>
-            public static string Ledger = "on";
             /// <summary>Seconds a claim lives on after its task or fight is over.</summary>
             public static float Grace = 60f;
             /// <summary>Seconds before an item vanilla moved out of the hands stops waiting to go back in (0 = vanilla: never).</summary>
@@ -33,17 +31,13 @@ namespace CrewWorkPriorities
             /// <summary>Seconds between the per-bot lines "身上 N 件：有主 a、無主 b" (0 = none).</summary>
             public static float Summary = 600f;
 
-            public static bool On => Ledger == "on";
-            public static bool Shadow => Ledger == "shadow";
-            public static bool Off => Ledger == "off";
-
             public static void Load(SectionReader r)
             {
-                Ledger = r.Choice("ledger", "on", "on", "shadow", "off");
                 Grace = r.Float("grace", 60f, 0f, 1800f);
                 Unequipped = r.Float("unequipped", 60f, 0f, 3600f);
                 Free = r.Bool("free", true);
                 Summary = r.Float("summary", 600f, 0f, 7200f);
+                r.RetireQuiet(Fixes.RetiredIn("Carry"));
             }
         }
 
@@ -115,8 +109,8 @@ namespace CrewWorkPriorities
         /// From <see cref="Ownership.PutPrefix"/> (before the move): an item going into <paramref name="inventory"/> at slot
         /// <paramref name="slot"/>. Onto a managed bot from elsewhere: a new entry, with the trip or task that took it and a
         /// claim for as long as that runs; moved within the same bot (into a bag, into the hands): only where it sits changes;
-        /// anywhere else: the entry goes. A player's gift is marked whatever &lt;Carry ledger&gt; says (and unmarked when
-        /// the item is stored or changes hands). Authority only.
+        /// anywhere else: the entry goes. A player's gift is marked (and unmarked when the item is stored or changes
+        /// hands). Authority only.
         /// </summary>
         internal static void Put(Inventory inventory, Item item, int slot, Character user)
         {
@@ -127,7 +121,7 @@ namespace CrewWorkPriorities
                 var taker = owner as Character ?? (owner as Item)?.GetRootInventoryOwner() as Character;
                 if (taker == null || !Config.IsManagedBot(taker))
                 {
-                    if (!Settings.Off) { entries.Remove(item); }
+                    entries.Remove(item);
                     // Stored, or taken by someone else: no longer a gift to a bot.
                     Tidy.Ungive(item);
                     return;
@@ -144,7 +138,6 @@ namespace CrewWorkPriorities
                     // Changed hands between bots: the gift was to the other one.
                     Tidy.Ungive(item);
                 }
-                if (Settings.Off) { return; }
                 double now = GameClock.Now;
                 if (before == taker)
                 {
@@ -189,13 +182,6 @@ namespace CrewWorkPriorities
             return "身上";
         }
 
-        /// <summary>
-        /// Claims <paramref name="item"/> on <paramref name="bot"/> for <paramref name="owner"/> until the time
-        /// <paramref name="until"/> (<see cref="Permanent"/>: for good). A claim by the same owner replaces the older one.
-        /// </summary>
-        internal static void Claim(Character bot, Item item, string owner, string reason, double until) =>
-            AddClaim(bot, item, new CarryClaim { Owner = owner, Reason = reason, Until = until });
-
         /// <summary>Claims <paramref name="item"/> on <paramref name="bot"/> while <paramref name="holds"/> is true, and <c>grace</c> seconds more.</summary>
         internal static void Claim(Character bot, Item item, string owner, string reason, Func<bool> holds) =>
             AddClaim(bot, item, new CarryClaim { Owner = owner, Reason = reason, Holds = holds, Grace = Settings.Grace });
@@ -216,7 +202,7 @@ namespace CrewWorkPriorities
 
         private static void AddClaim(Character bot, Item item, CarryClaim claim)
         {
-            if (Settings.Off || bot == null || item == null || item.Removed || item.GetRootInventoryOwner() != bot) { return; }
+            if (bot == null || item == null || item.Removed || item.GetRootInventoryOwner() != bot) { return; }
             if (!entries.TryGetValue(item, out var e) || e.Bot != bot)
             {
                 e = new Entry { Item = item, Bot = bot, At = GameClock.Now, Taker = "（帶在身上，之後才登記）", Where = item.Container?.Name ?? "身上" };
@@ -271,9 +257,7 @@ namespace CrewWorkPriorities
 
         /// <summary>For cwp_status (in the pockets' line).</summary>
         internal static string Summary() =>
-            Settings.Off ? "攜帶帳本：關閉" :
-            $"攜帶帳本（{(Settings.On ? "歸還沒人要的" : "影子：只記錄")}）：登記 {recorded} 件、宣告 {claimed} 次、歸還 {returned} 件{(Settings.Shadow ? $"、會歸還 {shadowed} 件" : "")}" +
-            $"｜放手 {trimmed} 件｜騰出位子 {freed} 次";
+            $"攜帶帳本：登記 {recorded} 件、宣告 {claimed} 次、歸還 {returned} 件｜放手 {trimmed} 件｜騰出位子 {freed} 次";
 
         private static void Log(string text, Color color) => CrewWorkPriorities.Log.Line($"[CWP 攜帶] {text}", color);
     }

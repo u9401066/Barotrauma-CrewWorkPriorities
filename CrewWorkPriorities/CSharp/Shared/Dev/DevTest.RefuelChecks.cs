@@ -1,13 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Xml.Linq;
 
 namespace CrewWorkPriorities
 {
     /// <summary>
     /// The self-test's part for home's machine upkeep (Refuel; 2.20.5's HomePort folded into it in 2.20.6) and the air
     /// rescue (BuddyAid): which machines, what may go into one, when it is due and when life-critical, the order, which
-    /// spare from which place and which bot, too few spares before leaving, the old &lt;HomePort&gt; settings, and where a
+    /// spare from which place and which bot, too few spares before leaving, and where a
     /// suffocating crewmate is taken. All pure, so they run without the DLC and without a round.
     /// </summary>
     internal static partial class DevTest
@@ -85,22 +84,6 @@ namespace CrewWorkPriorities
             Check("哨站出港：氧氣瓶剩 2 個（留 3）→ 報；3 個 → 不報；沒有那種機器 → 不報",
                 Refuel.SparesShort(1, 2, 3) && !Refuel.SparesShort(1, 3, 3) && !Refuel.SparesShort(0, 0, 3));
             Check("哨站空氣警告：40% 以下說過的房間，回到 50% 才會再說（49% 不會）", Refuel.Rearmed(50f, 40f) && !Refuel.Rearmed(49f, 40f));
-
-            // 2.20.5's <HomePort>: every attribute read, each to its new place, the new elements win attribute by attribute.
-            var legacy = Refuel.LegacySettings.Attributes.ToDictionary(a => a, a => "7");
-            var none = Refuel.LegacySettings.Mapping(legacy, (s, a) => false);
-            Check("舊設定 <HomePort>：沒有 <Home>/<Refuel> 時九個屬性都搬過去（enabled 兩處，共 10 項）",
-                none.Count == 10 && none.Any(m => m.Section == "Home" && m.Attribute == "enabled") && none.Any(m => m.Section == "Refuel" && m.Attribute == "station"));
-            Check("舊設定 <HomePort>：air → Refuel airwarn；spareoxygen/sparefuel → Home reserveoxygen/reservefuel",
-                none.Any(m => m.Section == "Refuel" && m.Attribute == "airwarn") && none.Any(m => m.Section == "Home" && m.Attribute == "reserveoxygen") &&
-                none.Any(m => m.Section == "Home" && m.Attribute == "reservefuel"));
-            var some = Refuel.LegacySettings.Mapping(new Dictionary<string, string> { ["oxygen"] = "40", ["fuel"] = "20" }, (s, a) => s == "Refuel" && a == "oxygen");
-            Check("舊設定 <HomePort>：<Refuel oxygen> 已經有 → 用新的；fuel 沒寫 → 用舊的",
-                some.Count == 1 && some[0].Section == "Refuel" && some[0].Attribute == "fuel" && some[0].Value == "20");
-            var element = new XElement("HomePort", Refuel.LegacySettings.Attributes.Select(a => new XAttribute(a, "1")));
-            var reader = new SectionReader("HomePort", element, new XElement("Root", element), new List<string>());
-            Check("舊設定 <HomePort>：九個屬性每次都讀（不會出現「不認得的屬性」）",
-                Refuel.LegacySettings.ReadAll(reader).Count == 9 && !reader.Unread().Any());
 
             // Where a suffocating crewmate is taken (BuddyAid).
             Check("沒空氣：房間氧氣 25% 或頭泡在水裡 → 沒空氣；30%、35% → 還有",

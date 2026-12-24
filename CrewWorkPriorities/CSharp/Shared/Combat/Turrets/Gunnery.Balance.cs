@@ -63,10 +63,8 @@ namespace CrewWorkPriorities
         private const float ElsewhereSoon = 60f;
         private const int ElsewhereMost = 2;
 
-        /// <summary>The balance decides the posts: the switch on, the planner on, and something out there is damaging or shooting at us.</summary>
-        internal static bool Balanced => underFire && Settings.Plan && Fixes.FightBack.On;
-        /// <summary>The last decision's facts and forecast (the state line, the advice, the live check).</summary>
-        internal static (FightRepairFacts Facts, FightForecast Forecast) LastBalance => (facts, forecast);
+        /// <summary>The balance decides the posts: the switch on, and something out there is damaging or shooting at us.</summary>
+        internal static bool Balanced => underFire && Fixes.FightBack.On;
 
         /// <summary>EnemyVessel.Feed, once a second per vessel: how many of its turrets can fire now.</summary>
         internal static void VesselSeen(int key, int able)

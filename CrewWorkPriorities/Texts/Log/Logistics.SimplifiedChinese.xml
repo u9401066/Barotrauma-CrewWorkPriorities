@@ -346,8 +346,6 @@
   <cwplog.9e6859d9>要开船了：哨站 [0] 的维生机器[1]（离家标准：供氧 [2]%、燃料 [3]%）[4]</cwplog.9e6859d9>
   <cwplog.b647f4fe>都在离家标准以上</cwplog.b647f4fe>
   <cwplog.decbb869>，还在站里的人先补好再上船</cwplog.decbb869>
-  <!-- Logistics/Refuel/Refuel.LegacySettings.cs -->
-  <cwplog.0664d451>&lt;HomePort&gt; 已并入 &lt;Home&gt;/&lt;Refuel&gt;：[0]（之后请改写成新的设置，&lt;HomePort&gt; 可以删掉）</cwplog.0664d451>
   <!-- Logistics/Refuel/Refuel.cs -->
   <cwplog.a10defce>机器换燃料</cwplog.a10defce>
   <!-- Logistics/Salvage/PostBattle.cs -->
@@ -441,6 +439,7 @@
   <cwplog.b0b72fae>；同种叠上还放得下 [0] 件</cwplog.b0b72fae>
   <cwplog.c7d4063e>；最多的是 [0]</cwplog.c7d4063e>
   <!-- Logistics/Storage/Storage.Choosing.cs -->
+  <cwplog.0acf570b>未分区</cwplog.0acf570b>
   <cwplog.5b4c7515>不在家（船上或接上的自家哨站）</cwplog.5b4c7515>
   <cwplog.7f3bd175>交回原版：[0] 要收 [1]，原版自己找柜子（[2]）</cwplog.7f3bd175>
   <cwplog.a1736d6c>[0] 没有地方收 [1]（[2]）：不交给原版乱塞</cwplog.a1736d6c>
@@ -489,7 +488,6 @@
   <cwplog.654b5163>[0]的军械柜有空位的都上锁：[1] @ [2] 只有 [3]/[4] 个会用枪的 bot 打得开 → 敌人来时其他人拿不到里面的武器；让船员打得开它，或把没上锁的柜子指定成放武器（!柜子 武器）</cwplog.654b5163>
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwplog.62a442f8>腾位：[0] 把充好的 [1] 从 [2] 拿到 [3]（[4]），空出位置给没电/没气的</cwplog.62a442f8>
-  <cwplog.72d36e99>归位：[0] 把 [1]（属于[2]）从 [3]（[4]）搬到 [5]（[6]，[7]）</cwplog.72d36e99>
   <cwplog.81b25cca>集中 [0] ×[1] → [2] [3]（[4]，从 [5]）</cwplog.81b25cca>
   <cwplog.97963a68>[0]：[1] 把 [2]（剩 [3]%）从 [4] 拿到 [5]</cwplog.97963a68>
   <cwplog.f6bffbff>待售：[0] 把多出来的 [1] 从 [2] 搬到待售柜 [3]</cwplog.f6bffbff>
@@ -497,12 +495,19 @@
   <cwplog.0409e6e7>近 10 分钟 [0] 行收纳细节只记在日志（cwp_log 打开物流看得到）</cwplog.0409e6e7>
   <cwplog.4bc1c30b>[0]（[1]）有空位了（可用空格 [2]/[3]）</cwplog.4bc1c30b>
   <cwplog.72238d01>[0]（[1]）满了（[2]）→ [3]</cwplog.72238d01>
+  <!-- Logistics/Storage/Storage.cs -->
+  <cwplog.133f1e4f>工作台</cwplog.133f1e4f>
+  <cwplog.1cfa0b34>出入口</cwplog.1cfa0b34>
+  <cwplog.60972fe7>工程区</cwplog.60972fe7>
+  <cwplog.b05f589a>军械</cwplog.b05f589a>
+  <cwplog.b179d53e>货舱</cwplog.b179d53e>
+  <cwplog.c767267c>医疗区</cwplog.c767267c>
+  <cwplog.d12376e7>指挥室</cwplog.d12376e7>
   <!-- Logistics/Storage/Tidy.Fire.cs -->
   <cwplog.59198426>灭火中收起灭火器：[0] 的 [1]（[2]%）进了 [3] @ [4]，火还在烧</cwplog.59198426>
   <cwplog.9f1a21e3>顺手整理</cwplog.9f1a21e3>
   <!-- Logistics/Storage/Tidy.Trips.cs -->
   <cwplog.6d1e9ee8>走不到 [0] @ [1]（[2]）→ 这个柜子先不用，换下一个</cwplog.6d1e9ee8>
-  <cwplog.8804e7c4>[0] 收不好 [1]（原版的整理找不到柜子；[2]）→ 10 分钟内不再试</cwplog.8804e7c4>
   <cwplog.940a5308>到了 [0] 却放不进去（[1]）→ 这个柜子先不用，换下一个</cwplog.940a5308>
   <cwplog.ce02df9e>[0] 满了或不见了 → 下次换别的柜子</cwplog.ce02df9e>
   <cwplog.e61819d2>[0] 到了 [1] 放不进 [2]，先放在地上（地板巡查会收）</cwplog.e61819d2>
@@ -520,9 +525,6 @@
   <cwplog.ed199067>[0] 去拿 [1] 没拿到：原版不让拿（[2]），物资规则却判定可以拿</cwplog.ed199067>
   <!-- Logistics/Supply/SupplySource.cs -->
   <cwplog.527ef4bd>[0] 要去拿 [1]，但它[2]：呼叫端没先问物资规则</cwplog.527ef4bd>
-  <!-- Logistics/Upkeep/Upkeep.Restock.cs -->
-  <cwplog.3bcfb234>哨站有 [0] 个（留 [1]）够了</cwplog.3bcfb234>
-  <cwplog.7af20247>哨站的[0]只剩 [1] 个（要 [2]），[3]，不搬</cwplog.7af20247>
   <!-- Logistics/Upkeep/Upkeep.Round.cs -->
   <cwplog.1a77250e>待修 [0]（[1]）</cwplog.1a77250e>
   <cwplog.432a17f6>｜还有 [0] 间没看</cwplog.432a17f6>
@@ -537,8 +539,6 @@
   <cwplog.e1010e39>哨站的房间（要开船了）</cwplog.e1010e39>
   <cwplog.fd5a08b0>磨损可整修 [0]</cwplog.fd5a08b0>
   <cwplog.ff92dbc5>发现：[0]</cwplog.ff92dbc5>
-  <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
-  <cwplog.f981ad1d>哨站没有柜子放得下 [0]，先不搬</cwplog.f981ad1d>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwplog.e1e885a4>家里的保养</cwplog.e1e885a4>
 </infotexts>

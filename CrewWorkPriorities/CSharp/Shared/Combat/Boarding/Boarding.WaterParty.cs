@@ -108,7 +108,7 @@ namespace CrewWorkPriorities
                 var r = new Reading { Threats = Read(c, Fixes.WaterRange.Value * PixelsPerMetre, out float sum, out int fighters, out bool mateDown), MateDown = mateDown };
                 r.QRaw = sum - Weights.Default.BoardThreat * fighters;
                 r.Need = reinforce && r.Threats > 0 && (r.QRaw > 0f || Players.Helpless(c));
-                Remember(c, r.QRaw, r.Threats, r.Need, now);
+                Remember(c, r.Need, now);
                 return r;
             }
 
@@ -167,10 +167,6 @@ namespace CrewWorkPriorities
                 if ((c.CurrentHull ?? c.AnimController?.CurrentHull) == null || c.SelectedBy != null) { return false; }
                 return OutsideRescue.CrewKnows(c) && !Escort.Handles(c);
             }
-
-            /// <summary>Someone is wanted for <paramref name="charge"/> only to bring him home (<see cref="Fetch"/>): no gun is asked for.</summary>
-            internal static bool Fetching(Character charge) =>
-                charge != null && covers.TryGetValue(charge.ID, out var cover) && cover.Vessel == 0 && cover.Fetch;
         }
     }
 }

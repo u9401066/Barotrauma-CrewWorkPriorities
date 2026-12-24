@@ -17,14 +17,12 @@ namespace CrewWorkPriorities
             public double quietSince = double.NaN;
             public double tickedAt = double.NegativeInfinity;
             public readonly double[] seconds = new double[6];
-            public int disagreeing;
             public readonly bool[] gates = GatesOf(ShipModeState.Cruising, quietShip, new bool[(int)ShipGate.Calm + 1]);
             public ShipModeState Mode = ShipModeState.Cruising;
             public bool Crisis;
             public bool NeedsHands;
             public bool Calm = true;
             public bool Quiet = true;
-            public int Disagreements;
             public int Changes;
         }
 

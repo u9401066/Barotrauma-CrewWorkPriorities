@@ -174,22 +174,6 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The rows of one side as gaps (the docked view StockTargets reads, §3.1 "Docked view"), into <paramref name="into"/>
-        /// (cleared first); the count. None with the ledger off.
-        /// </summary>
-        internal static int Rows(HomeSide side, List<StockGap> into)
-        {
-            if (into == null) { return 0; }
-            into.Clear();
-            if (!On) { return 0; }
-            foreach (var r in counted)
-            {
-                if (r.Target.Side == side) { into.Add(r.Gap); }
-            }
-            return into.Count;
-        }
-
-        /// <summary>
         /// The needs whose first possible remedy is <paramref name="remedy"/> (Empties takes Refill and Recycle, §3.2), into
         /// <paramref name="into"/> (cleared first); the count. None with the ledger off or outside the calm modes (the needs stay
         /// recorded, F3 and the round line, but nothing is published in an incident).

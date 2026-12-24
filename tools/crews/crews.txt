@@ -33,7 +33,6 @@ shared MemoSuitable | vanilla's treatment list, by the asked health's fingerprin
 
 # The mod itself: its patches, its module list, what is registered once at start-up.
 shared RescuePatches.owners RescuePatches.resolvedFrom RescuePatches.MissingOwners RosterSweep.ownerPaths Outcomes.friendlyHooked | set up once for the mod, not for a crew
-shared WorkFeed.listeners | who listens to every feed; registered once (a listener gets the current crew)
 
 # E1 (2.26.0), looked at by hand when the resets were proven:
 shared FrameDriver.armedSub | the one frame hook runs for the round of the host's game; it goes through the crews itself

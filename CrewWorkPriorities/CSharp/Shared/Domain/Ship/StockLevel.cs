@@ -30,8 +30,5 @@ namespace CrewWorkPriorities
             Basis = basis;
             At = at;
         }
-
-        /// <summary>Seconds until it is gone at the current net rate (+infinity: it isn't running down).</summary>
-        public float Clock => StockMath.Clock(Amount, NetRate);
     }
 }

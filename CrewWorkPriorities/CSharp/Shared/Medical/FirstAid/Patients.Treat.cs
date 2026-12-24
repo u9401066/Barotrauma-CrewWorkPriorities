@@ -8,7 +8,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The Treat kind's rules (2.21.0; board-solved since 2.22.6, the owner's own order deleted in 2.22.9, D1): who may take a
-    /// patient (<see cref="WhyNotTreat"/>), the caregiver rows the smoke watch compares, the presence and grant of a Treat lease,
+    /// patient (<see cref="WhyNotTreat"/>), the presence and grant of a Treat lease,
     /// and the first-aid target check's board rule. A player treating a patient who isn't urgent holds the task (no bot is
     /// granted it); an urgent one or one in arrest the bots keep treating whoever holds them. In the first-aid target check
     /// (FirstAidRules) a managed bot takes only its leased patient, itself, a life nobody holds (the safety net) and a life in
@@ -32,46 +32,12 @@ namespace CrewWorkPriorities
         /// Why this bot can't take this patient's Treat task now (null: it can): the roster's free test (managed, at home,
         /// hands, no player order, not escaping, a tether), hurt or off duty itself, no rescue loop, doesn't know of them,
         /// passed over after a lease it didn't show up for, nothing it could give (the rescue gate), the home scope's gate.
-        /// <paramref name="floor"/>: the life floor's pass (nobody passed this whole test: a tether doesn't refuse a life).
         /// </summary>
-        internal static string WhyNotTreat(Character bot, Character p, HumanAIController ai, bool floor = false)
+        internal static string WhyNotTreat(Character bot, Character p, HumanAIController ai)
         {
             // 2.22.6 K1: the rules are codes (Patients.Bars.cs), their words CarePlan.BarWords (the 2.22.5 texts unchanged).
-            var bar = Bar(bot, p, ai, floor, roster: true, cached: false, out string rosterWhy);
+            var bar = Bar(bot, p, ai, floor: false, roster: true, cached: false, out string rosterWhy);
             return bar == TreatBar.None ? null : bar == TreatBar.Roster ? rosterWhy : CarePlan.BarWords(bar);
-        }
-
-        /// <summary>
-        /// This second's caregiver rows for one patient (every managed bot; plain values for <see cref="CareOrder"/>);
-        /// <paramref name="floor"/>: the life floor's pass.
-        /// </summary>
-        private static List<CareMember> CareRows(Character p, in WorkOffer offer, Dictionary<int, Character> byId, bool floor = false)
-        {
-            var rows = new List<CareMember>();
-            bool life = offer.Class == WorkClass.Life;
-            bool outsider = Outsider(p);
-            foreach (var c in Character.CharacterList)
-            {
-                if (c == p || c.Removed || c.IsDead || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
-                byId[c.ID] = c;
-                float seconds = HullChart.Seconds(c, p.CurrentHull);
-                if (float.IsInfinity(seconds) || float.IsNaN(seconds)) { seconds = Vector2.Distance(c.WorldPosition, p.WorldPosition) / HullGraph.DefaultSpeed; }
-                // The mind's term only for a patient who can wait (a life is never a matter of mood).
-                float term = life ? 0f : Minds.Term(c, offer, seconds);
-                if (float.IsNaN(term) || float.IsInfinity(term)) { term = 0f; }
-                bool caregiver = WorldState.IsCaregiver(c);
-                bool firstAid = Config.GetProfile(c)?.FirstAid == true;
-                // Only who the order could pick is looked at closely (the rescue gate's look-up is the costly part).
-                bool relevant = caregiver || firstAid || (CaregiversBySkill && life);
-                float distance = MedicDuty.RescueDistance(c, p);
-                // At it is at the patient (holding them, or within the handoff range); on the way or fetching something isn't.
-                var target = MedicDuty.RescueTarget(ai);
-                int treating = target == null ? 0 : target != p ? target.ID : c.SelectedCharacter == p || distance <= HandoffRange ? p.ID : 0;
-                rows.Add(new CareMember(c.ID, caregiver, c == WorldState.ActingMedic, firstAid, c.GetSkillLevel(Tags.MedicalSkill),
-                    distance, seconds + term, treating, caregiver && MedicDuty.FreeFor(c, p),
-                    relevant && WhyNotTreat(c, p, ai, floor) == null, !outsider || Passengers.MayTreat(c, p)));
-            }
-            return rows;
         }
 
         /// <summary>

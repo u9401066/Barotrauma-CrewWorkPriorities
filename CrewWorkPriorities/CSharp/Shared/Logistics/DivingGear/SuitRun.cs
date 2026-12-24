@@ -298,9 +298,6 @@ namespace CrewWorkPriorities
             return p.Suit != null ? $"潛水衣@{Storage.HullName(Place(p.Suit))} 約 {p.Seconds:0} 秒" : $"躲在 {Storage.HullName(p.Refuge)}";
         }
 
-        /// <summary>For the test harness: target changes this round.</summary>
-        internal static int Switches => switches;
-
         /// <summary>For cwp_status and the test harness.</summary>
         internal static string Summary() =>
             !Settings.Enabled ? "潛水衣路線：關閉" : TestOff ? "潛水衣路線：關閉（測試對照）" :

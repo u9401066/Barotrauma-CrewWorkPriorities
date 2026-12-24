@@ -233,9 +233,6 @@ namespace CrewWorkPriorities
         /// <summary>2.22.4: the event bypasses every dwell.</summary>
         public bool IsPreempting(E ev) => preempts.Contains(ev);
 
-        /// <summary>2.22.4: the (state, event) pair is covered by an Ignore (per event or per pair).</summary>
-        public bool IsIgnored(S state, E ev) => ignoreAll.ContainsKey(ev) || ignorePairs.ContainsKey((state, ev));
-
         /// <summary>2.22.4: every value of S (distinct, in enum order).</summary>
         public IEnumerable<S> States => ((S[])Enum.GetValues(typeof(S))).Distinct();
 
@@ -244,9 +241,6 @@ namespace CrewWorkPriorities
 
         /// <summary>2.22.4: how many Ignore entries the spec has (per event and per pair), for the checker's line.</summary>
         public int IgnoreCount => ignoreAll.Count + ignorePairs.Count;
-
-        /// <summary>2.22.4: the (state, event) pairs given twice with On (rule 8; the later row won).</summary>
-        public IReadOnlyList<(S State, E Ev)> Doubled => doubled;
 
         /// <summary>The states reachable from <paramref name="from"/> (forward) or that can reach it (backward), by transitions and timeouts.</summary>
         private HashSet<S> Reach(IEnumerable<S> from, bool forward)

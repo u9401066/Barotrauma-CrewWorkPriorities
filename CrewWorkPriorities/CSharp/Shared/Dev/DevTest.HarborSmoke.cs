@@ -148,15 +148,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// "哨站：備品": each spare line's target covers at least one per machine, and the old one-at-a-time restock yields (its
-        /// backlog count is 0). 2.22.9: stationstock and loop are retired (always on).
+        /// "哨站：備品": each spare line's target covers at least one per machine. 2.22.9: stationstock and loop are retired (always on).
         /// </summary>
         private static void HarborStock()
         {
             var low = Harbor.SpareLines.Where(l => l.Machines > 0 && l.Target < l.Machines).Select(l => $"{l.Name} 目標 {l.Target}、{l.Machines} 台").ToList();
-            bool yields = Upkeep.RestockLeft == 0;
-            Check("哨站：備品至少每台一個、舊的補貨讓位", low.Count == 0 && yields,
-                $"{Few(low)}{(yields ? "" : $"；舊補貨還有 {Upkeep.RestockLeft} 件")}");
+            Check("哨站：備品至少每台一個", low.Count == 0, Few(low));
         }
 
         /// <summary>

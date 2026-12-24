@@ -30,8 +30,6 @@ namespace CrewWorkPriorities
         public string Projectile = "彈頭";
 
         public GunProfile Copy() => (GunProfile)MemberwiseClone();
-
-        public string Against => Small && Large ? "all" : Small ? "small" : Large ? "large" : "none";
     }
 
     /// <summary>The weapon kinds: the defaults, recognising a turret, and the &lt;Gun&gt; overrides in the settings.</summary>

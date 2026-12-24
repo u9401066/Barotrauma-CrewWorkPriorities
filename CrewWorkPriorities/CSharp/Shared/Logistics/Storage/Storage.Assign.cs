@@ -225,7 +225,7 @@ namespace CrewWorkPriorities
         internal static void CabinetCommand(Character player, string words, Action<string> tell)
         {
             string text = (words ?? "").Trim();
-            if (!Config.IsAuthority || !Settings.Enabled || !Settings.Homes)
+            if (!Config.IsAuthority || !Settings.Enabled)
             {
                 tell(Lines.Get("storage.cab.off", "分區收納關著，指定了也沒有用。"));
                 return;

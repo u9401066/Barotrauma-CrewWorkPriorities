@@ -16,12 +16,12 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 人手]` | hands |  | no literal (printed through a variable) |
 | `[CWP 協作]` | teamwork |  | `Medical/Surgery/AIObjectiveToBed.Room.cs`, `Teamwork/Assistance/Teamwork.Ashore.cs`, `Teamwork/Assistance/Teamwork.Board.cs`, `Teamwork/Assistance/Teamwork.Help.cs` and 5 more |
 | `[CWP 名冊]` | roster |  | `Board/Roster/BotStates.Tick.cs` |
-| `[CWP 執行器]` | actuator |  | `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs`, `Board/Execution/Executor.TripGuard.cs`, `Board/Execution/Labels.cs` and 1 more |
+| `[CWP 執行器]` | actuator |  | `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs`, `Board/Execution/Executor.TripGuard.cs`, `Board/Execution/Labels.cs` |
 | `[CWP 工作]` | jobs |  | no literal (printed through a variable) |
 | `[CWP 工作板]` | work board |  | `Board/Chart/HullChart.Keys.cs`, `Board/Chart/HullChart.cs`, `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs` and 16 more |
 | `[CWP 心智]` | minds |  | `Board/Minds/Minds.Console.cs`, `Board/Minds/Minds.Cost.cs`, `Board/Minds/Minds.cs` |
 | `[CWP 性格]` | personality |  | `Board/Minds/Minds.Console.cs` |
-| `[CWP 狀態]` | states |  | `Board/Machines/Mirrors.cs`, `Board/Machines/Tracked.cs` |
+| `[CWP 狀態]` | states |  | `Board/Machines/Tracked.cs` |
 | `[CWP 狀態機]` | state machines |  | no literal (printed through a variable) |
 | `[CWP 矩陣]` | matrix |  | `Board/Domains/DomainHost.Console.cs` |
 | `[CWP 租約]` | leases |  | `Board/Leases/Leases.Mirror.cs` |
@@ -41,7 +41,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 火災]` | fire |  | `DamageControl/Fire/FireFighting.Clock.cs` |
 | `[CWP 焊補]` | welding |  | `DamageControl/Dispatch/Dispatch.Seal.cs`, `DamageControl/Repairs/WeldReach.Board.cs` |
 | `[CWP 熔毀]` | meltdown |  | `DamageControl/Reactor/AIObjectiveLeaveBlast.cs`, `DamageControl/Reactor/Meltdown.cs` |
-| `[CWP 燃料]` | fuel |  | `DamageControl/Reactor/ReactorFuel.Job.cs`, `DamageControl/Reactor/ReactorFuel.Spares.cs`, `DamageControl/Reactor/ReactorFuel.Stow.cs`, `DamageControl/Reactor/ReactorFuel.WardenShadow.cs` and 1 more |
+| `[CWP 燃料]` | fuel |  | `DamageControl/Reactor/ReactorFuel.Job.cs`, `DamageControl/Reactor/ReactorFuel.Spares.cs`, `DamageControl/Reactor/ReactorFuel.Stow.cs`, `DamageControl/Reactor/ReactorFuel.Watching.cs` |
 | `[CWP 破洞]` | breaches |  | `DamageControl/Assessment/DamageControl.PumpWhy.cs` |
 | `[CWP 船外焊補]` | welding outside |  | `DamageControl/Repairs/AIObjectiveOutsideWeld.Swim.cs`, `DamageControl/Repairs/AIObjectiveOutsideWeld.cs`, `DamageControl/Repairs/WeldReach.Outside.cs` |
 | `[CWP 門]` | doors |  | `DamageControl/Doors/DoorControl.Board.cs`, `DamageControl/Doors/DoorIntents.Board.cs`, `Navigation/Doorways/DoorGate.cs`, `Navigation/Doorways/DoorTouch.cs` |
@@ -85,7 +85,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 協同]` | shared treatment |  | `Combat/CloseCombat/CloseCombat.Rules.cs` |
 | `[CWP 友傷]` | friendly fire |  | `Combat/CloseCombat/CloseCombat.FireLine.cs`, `Combat/CloseCombat/CloseCombat.Gate.cs`, `Combat/CloseCombat/CloseCombat.Shooters.cs`, `Combat/CloseCombat/CloseCombat.cs` |
 | `[CWP 受傷]` | hurt |  | `Combat/Kills/InjuryLog.cs` |
-| `[CWP 增援]` | reinforcements |  | `Escort/Order/Escort.Reinforce.cs`, `Escort/Order/Escort.Shadow.cs`, `Escort/Order/Escort.Sortie.cs` |
+| `[CWP 增援]` | reinforcements |  | `Escort/Order/Escort.Reinforce.cs`, `Escort/Order/Escort.Sortie.cs` |
 | `[CWP 守站]` | station defence |  | `Combat/StationDefence/StationDefence.cs` |
 | `[CWP 射擊]` | shooting |  | `Combat/CloseCombat/CloseCombat.Discipline.cs` |
 | `[CWP 射界]` | firing arcs |  | `Combat/Turrets/FieldsOfFire.cs`, `Combat/Turrets/Gunnery.Fight.cs`, `Combat/Turrets/Gunnery.Plan.cs`, `Combat/Turrets/Gunnery.Sector.cs` and 2 more |
@@ -133,7 +133,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 裝備]` | equipment |  | `Dev/DevTest.WearRatingSmoke.cs`, `Logistics/Outfit/Outfit.Durability.cs`, `Logistics/Outfit/Outfit.Threats.cs`, `Work/Loadout/Loadout.PutAway.cs` |
 | `[CWP 裝置]` | devices |  | `App/Outcomes/Outcomes.PlayerFirst.cs` |
 | `[CWP 製造]` | fabrication |  | `Work/Fabrication/Fabrication.Board.cs` |
-| `[CWP 雜務]` | chores |  | `Board/Jobs/BoardJobs.Chores.cs`, `Board/Jobs/BoardJobs.Legacy.cs`, `Board/Jobs/BoardJobs.SelfCheck.cs`, `Logistics/Storage/FloorSweep.Board.cs` and 1 more |
+| `[CWP 雜務]` | chores |  | `Board/Jobs/BoardJobs.Chores.cs`, `Board/Jobs/BoardJobs.Legacy.cs`, `Logistics/Storage/FloorSweep.Board.cs`, `Logistics/Storage/Tidy.Board.cs` |
 
 ## Home
 
@@ -184,7 +184,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 整合]` | integration | key | `Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs`, `Integrations/HomeAndHarbor/HomeAndHarbor.Infestation.cs`, `Integrations/Integrations.cs` |
 | `[CWP 模組安全]` | mod safety | key | `Foundation/Safety/ModList.cs`, `Foundation/Safety/SaveGuard.cs` |
 | `[CWP 相容]` | compatibility | key | `App/Settings/SettingsClient.cs`, `Foundation/Compatibility/Bindings.cs`, `Foundation/Compatibility/Compat.Settings.cs`, `Foundation/Compatibility/Compat.Skips.cs` and 5 more |
-| `[CWP 設定]` | settings | key | `App/RoundGate.cs`, `App/Settings/SettingsWindow.Verdict.cs`, `Dev/DevTest.SettingsSmoke.cs`, `Foundation/Compatibility/Compat.Settings.cs` and 8 more |
+| `[CWP 設定]` | settings | key | `App/RoundGate.cs`, `App/Settings/SettingsWindow.Verdict.cs`, `Dev/DevTest.SettingsSmoke.cs`, `Foundation/Compatibility/Compat.Settings.cs` and 7 more |
 | `[CWP 設定選單]` | settings menu |  | `App/Settings/SettingsClient.cs`, `App/Settings/SettingsMenu.cs` |
 
 ## Report

@@ -75,9 +75,6 @@ namespace CrewWorkPriorities
             return taggedTools.Contains(item);
         }
 
-        /// <summary>Neurotrauma's kit item (what its buttons require).</summary>
-        public static Identifier KitItem => SurgeryKitId;
-
         /// <summary>Items other than Neurotrauma's own kit seen answering its kit call (a mod's kit), for the report.</summary>
         public static IReadOnlyCollection<Identifier> KitAnswers => kitAnswers;
 

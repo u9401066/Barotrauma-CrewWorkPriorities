@@ -121,7 +121,7 @@ namespace CrewWorkPriorities
                     Task = HomeTask.Surplus,
                     Key = new WorkKey(WorkKind.Restock, load[0].ID, (int)HomeTask.Surplus),
                     Items = load,
-                    Destination = Upkeep.ProbeCabinet,
+                    Destination = ProbeCabinet,
                     Reown = true,
                     Label = $"多的搬去哨站：{(label.Length > 0 ? label : load[0].Name)} ×{load.Count}",
                     Target = key,
@@ -231,7 +231,7 @@ namespace CrewWorkPriorities
         {
             if (!Fixes.CleanupCrates.On || sample == null) { return true; }
             var bot = Character.CharacterList.FirstOrDefault(c => c.IsBot && !c.IsDead && !c.Removed && Config.IsManagedBot(c) && HomeScope.IsAtHome(c));
-            return bot == null || Upkeep.ProbeCabinet(bot, sample) != null;
+            return bot == null || ProbeCabinet(bot, sample) != null;
         }
 
         /// <summary>A surplus carry put items in: this stay's budget for its target goes down.</summary>

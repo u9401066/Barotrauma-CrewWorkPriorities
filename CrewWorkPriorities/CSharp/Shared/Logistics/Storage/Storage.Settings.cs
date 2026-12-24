@@ -13,12 +13,7 @@ namespace CrewWorkPriorities
             public static float ReshelvePriority = 12f;
             /// <summary>A container in a room without zone joins the nearest zone device this close (pixels; set in metres).</summary>
             public static float Range = 600f;
-            /// <summary>
-            /// 2.20.7: one main cabinet per kind and place (<see cref="HomeFor"/>); false: 2.20.6's choice by label × zone ×
-            /// kind × distance from the bot, tidying and the floor sweep through vanilla's cleanup, no gathering.
-            /// </summary>
-            public static bool Homes = true;
-            /// <summary>In peace, gather scattered stock toward its main cabinet (needs <see cref="Homes"/>).</summary>
+            /// <summary>In peace, gather scattered stock toward its main cabinet (<see cref="HomeFor"/>).</summary>
             public static bool Gather = true;
             /// <summary>Moves (reshelving, refills, gathering) under way at once, crew-wide.</summary>
             public static int Moves = 2;
@@ -35,12 +30,12 @@ namespace CrewWorkPriorities
                 Reshelve = r.Bool("reshelve", true);
                 ReshelvePriority = r.Priority("reshelvepriority", 12f);
                 Range = r.Float("range", 6f, 0f, 30f) * 100f;
-                Homes = r.Bool("homes", true);
                 Gather = r.Bool("gather", true);
                 Moves = r.Int("moves", 2, 1, 4);
                 IdleScan = r.Float("idlescan", 10f, 2f, 30f);
                 RefillCheck = r.Bool("refillcheck", true);
                 Workshop = r.Float("workshop", 5f, 0f, 15f) * 100f;
+                r.RetireQuiet(Fixes.RetiredIn("Storage"));
                 // The map and every plan are worked out again with the new settings (main cabinets stay: they are tags).
                 mapUntil = double.NegativeInfinity;
             }

@@ -81,17 +81,5 @@ namespace CrewWorkPriorities
 
         /// <summary>Wants topping up: a refillable below <see cref="RefillBelow"/>.</summary>
         internal static bool NeedsRefill(Item item, out bool battery) => IsRefillable(item, out battery) && item.ConditionPercentage < RefillBelow;
-
-        /// <summary>
-        /// A spent tank or cell belongs where it gets refilled (the shelf or dock, ×8), not back into a cabinet or into
-        /// a stored suit or lamp (×0.25), where the next one to grab it gets an empty one. (2.20.6's scoring: &lt;Storage homes="false"&gt;.)
-        /// </summary>
-        private static float RefillFactor(Item container, Item item)
-        {
-            if (!NeedsRefill(item, out bool battery)) { return 1f; }
-            var root = container.RootContainer ?? container;
-            if (IsRefiller(container, battery)) { return 8f; }
-            return root != container || container.GetComponent<Wearable>() != null || container.GetComponent<Pickable>() != null ? 0.25f : 1f;
-        }
     }
 }

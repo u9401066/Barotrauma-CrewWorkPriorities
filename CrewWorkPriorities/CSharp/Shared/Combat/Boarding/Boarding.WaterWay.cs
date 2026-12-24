@@ -258,7 +258,7 @@ namespace CrewWorkPriorities
             }
 
             /// <summary>
-            /// The self-check's (a) and the old rule's shadow (Escort.ShadowHelp): the charge has a live water offer or a dead
+            /// The self-check's (a) and the old send loop's (Escort.VesselGap): the charge has a live water offer or a dead
             /// letter (<see cref="Covers"/>), or the vessel publisher covered him this second (its offers, not ours).
             /// </summary>
             internal static bool Answered(Character charge) =>

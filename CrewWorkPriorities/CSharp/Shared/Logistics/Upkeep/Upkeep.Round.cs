@@ -12,8 +12,7 @@ namespace CrewWorkPriorities
     /// rooms: the sub's, then our station's while it is joined and its gate lets the bot go (HomeScope.WhyNotAt). Being
     /// there is what makes the crew know (awareness: a worn device is only noticed by looking), so what is broken or
     /// leaking on the way is reported the usual way and the overhaul may take the worn ones; what the round found (devices,
-    /// leaks, machines running low, empty tanks) is one console line at the end, and the station's restock is looked at
-    /// right after. Anything more important interrupts (<see cref="AIObjectiveUpkeepRound"/> ranks at &lt;Upkeep
+    /// leaks, machines running low, empty tanks) is one console line at the end. Anything more important interrupts (<see cref="AIObjectiveUpkeepRound"/> ranks at &lt;Upkeep
     /// roundpriority&gt;, below the ward round and the watch); the round goes on afterwards with the rooms left.
     /// </summary>
     internal static partial class Upkeep
@@ -239,7 +238,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The round ends (done, or <paramref name="interrupted"/>): one console line with the rooms seen and what was
-        /// found; the walker's turn is over, and the station's restock is looked at now.
+        /// found; the walker's turn is over.
         /// </summary>
         private static void CloseRound(string interrupted)
         {
@@ -247,8 +246,6 @@ namespace CrewWorkPriorities
             walk = null;
             if (w == null) { return; }
             if (w.Walker != null) { lastWalked[w.Walker] = GameClock.Now; }
-            // Recheck 2 (r2b-2): due now, not 0 (Cadence.Due reads 0 as a round start and would wait its offset first).
-            nextRestock = GameClock.Now;
             lastRoundLine = RoundLine(w, interrupted);
             int finds = w.Broken.Count + w.Worn + w.Leaks + w.LowMachines.Count + w.Empties;
             roundFinds += finds;

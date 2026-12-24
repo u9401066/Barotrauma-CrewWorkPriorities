@@ -25,8 +25,6 @@ namespace CrewWorkPriorities
         private static readonly IncidentState[] EnemyFighting = { IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working };
         /// <summary>An enemy vessel detected up to held off (the radio's crisis, §3.3).</summary>
         private static readonly IncidentState[] EnemyOpen = { IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working, IncidentState.Contained, IncidentState.Recovered };
-        /// <summary>An enemy vessel held off or steady (Speech.Unsettled's 2.22.3 term).</summary>
-        private static readonly IncidentState[] EnemyHeld = { IncidentState.Contained, IncidentState.Recovered };
         /// <summary>2.22.10 (C0, SPEC-2.22.10 §3.6): an enemy vessel held off, steady or closed (MedicalCrafting.AfterBattle's term).</summary>
         private static readonly IncidentState[] EnemyAfter = { IncidentState.Contained, IncidentState.Recovered, IncidentState.Closed };
         /// <summary>A fire or breach incident not yet contained.</summary>
@@ -40,7 +38,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// This second's ship signals: docking at an outpost or our station, threats, combat, flooding, the sinking line, open
-        /// fire and breach incidents, a Life/Ship dead letter, the recall; with the 2.22.3 answers for the shadow comparison.
+        /// fire and breach incidents, a Life/Ship dead letter, the recall.
         /// </summary>
         public static ShipSignals Read()
         {
@@ -63,20 +61,13 @@ namespace CrewWorkPriorities
             bool deadLetter = WorkBoard.DeadLetterOpen();
             bool recall = HomeScope.Recall;
             if (engaged) { EngagedSeenAt = GameClock.Now; }
-            // The 2.22.3 answers (the radio's old flags and Wiring's Unsettled, HomeScope.SubNeedsHands, the after-battle gate).
-            // 2.22.10 (K1 merge, NOTES-K1 §1.4, R39): the 2.22.3 calm inlined (IncidentBook.Calm is gone): no enemy vessel open,
-            // no dead letter.
-            bool oldQuiet = !IncidentBook.Open(IncidentKind.EnemyVessel) && !deadLetter;
-            bool oldCrisis = combat || boarded || (Speech.Unsettled?.Invoke() ?? (sinking || !oldQuiet || IncidentBook.Any(IncidentKind.EnemyVessel, EnemyHeld)));
-            bool oldHands = HomeScope.NeedsHands(DamageControl.Level, boarded, WorldState.Intruders.Count, FireFighting.Active, recall);
             string why = flooding ? (sinking ? "船在下沉" : "損管危機")
                 : engaged ? (boarded ? "敵人登艦" : combat ? "交戰中" : "敵船交戰中")
                 : threat ? (enemySeen ? "發現敵船" : fire ? "船上著火" : fireKnown ? "基地著火" : breachKnown ? "船殼破洞" : "威脅接近")
                 : docked ? "靠港" : "";
             // 2.22.10 (C0, §3.6): the old flags the private crisis predicates read, for ShipMode.Gate (ShipModeRules.Gate).
             return new ShipSignals(docked, threat, engaged, flooding, false, deadLetter, enemyOpen, fire, breach, recall, enemyFighting)
-                .WithOld(oldCrisis, oldHands, oldQuiet, why)
-                .WithGates(WorldState.Holds(Cond.Peace), boarded, DamageControl.Active, FireFighting.Active, DamageControl.Level >= 2,
+                .With(why, WorldState.Holds(Cond.Peace), boarded, DamageControl.Active, FireFighting.Active, DamageControl.Level >= 2,
                     IncidentBook.Any(IncidentKind.EnemyVessel, EnemyAfter));
         }
 

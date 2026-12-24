@@ -434,7 +434,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 
 - **`HomeLoop` 是每秒一次的心跳**（`Logistics/HomeLoop`）。狀態是不在家、剛靠港、停靠中、有狀況（火、漏水、傷患、入侵：之後 5 秒不接新的
   家裡工作）、準備出港（出航召回）；每次改變寫一行 `[CWP 母港]`。`HomeBacklog` 收各功能自己回報的待辦（家裡的工作、玩家要求、補庫存、
-  拆解箱、哨站、整修、哨站補貨、離家補滿、空罐、收納）；清空 `restafter` 秒就休息（`HomeLoop.Rest.cs`：經 `TaskSpawner.ApplyIdle`
+  拆解箱、哨站、整修、離家補滿、空罐、收納）；清空 `restafter` 秒就休息（`HomeLoop.Rest.cs`：經 `TaskSpawner.ApplyIdle`
   把 idleroom 釘住）。
 - **家裡的工作只經 `HomeJobs.Publish` 上工作板**，兩種：`Deliver`（玩家要求；不在家也跑）和 `Restock`（其他全部；只在停靠時）。
   `HomeJobs.Spec` 是它們的 `KindSpec`：空閒判斷、成本（值班的人接哨站工作、雜事被哨站閘門擋、雜事時手上有 2.20.7 的家裡差事，都是 +∞；
@@ -496,7 +496,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   用同一份 Domain 程式重算錄下的求解。
 - **船外：第二個登艦發布者（2.22.5，`<IncidentFixes waterparty>`）**：`Boarding.Water` 為船外的玩家或倒在船外的人（開放水域、殘骸、遺跡；
   不含重生穿梭艇、不含敵船上）發布 Vessel 0 的登艦工作：和敵船掩護同一種工作、同一個執行器、同一套風險上限，所以同一次解題一起權衡。
-  見「船外、收尾和鏡像（2.22.5）」。船外敵人項（`HazardMap.HostileOutside` = `Boarding.Water.Danger`）把水中敵人的危險加到路線的船外節點；
+  見「船外和收尾（2.22.5）」。船外敵人項（`HazardMap.HostileOutside` = `Boarding.Water.Danger`）把水中敵人的危險加到路線的船外節點；
   我方房間和敵船房間裡的敵人交給房間自己的敵人項。
 
 ## 近似清單（A 清單）
@@ -709,15 +709,15 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   監看（Watched，可以停著，但超過時限 I2 監看會印紅字「沒往下走也沒交出」）、保持（Held，被 CWP 以外的東西留住：玩家命令、倒地、
   靠港、附近有敵船；D10，沒有逾時）、平時（Ground，每個機器一個，沒有逾時）、結束（Terminal）。每一對（狀態, 事件）不是一條邊就是
   寫明原因的 `Ignore`；搶先事件（`Preempts`）不等停留時間。狀態機的數字只放在 `Hysteresis.cs`（CWP101）。
-- **目錄和檢查器**：`MachineCatalog` 列出各份規格（2.22.10 加出港後是十四份，2.23.0 加哨站防守後是十五份；圖由程式產生到
-  [docs/generated/MACHINES.md](generated/MACHINES.md)）；2.22.4 到 2.22.9 的十三份是：傷兵、敵船、破洞、火災、全船狀態（L0）、船員（L3，`BotStates`）、租約鏡像（L2），
-  2.22.5 再加收尾清單、線索、陪同鏡像和顧爐鏡像，2.22.6 再加傷患事故（用事故表）和出艙救援行動。check-all 的 `MACHINES specs=13 … problems=0` 就是靜態檢查器（規則 1–8：到得了、非結束狀態都有出口、逾時或時限、一個平時、每一對
+- **目錄和檢查器**：`MachineCatalog` 列出各份規格（十三份；2.22.10 加出港，2.23.0 加哨站防守，2.27.0 拿掉陪同和顧爐的鏡像；圖由程式產生到
+  [docs/generated/MACHINES.md](generated/MACHINES.md)）；其他的是：傷兵、敵船、破洞、火災、全船狀態（L0）、船員（L3，`BotStates`）、租約鏡像（L2），
+  2.22.5 再加收尾清單和線索，2.22.6 再加傷患事故（用事故表）和出艙救援行動。check-all 的 `MACHINES specs=13 … problems=0` 就是靜態檢查器（規則 1–8：到得了、非結束狀態都有出口、逾時或時限、一個平時、每一對
   都有決定、搶先事件離得開每個有停留時間的狀態……）；`inspect.ps1 machines` 印出表格。轉換時的不變式（`Tracked.Check`）每次狀態改變都會檢查，
   違反印「[CWP 狀態] 不變式：…」。
 - **全船狀態（L0，`<MachineFixes shipmode>`）**：整艘船一個答案：靠港、巡航、警戒、戰鬥、進水、棄船。`ShipSignalSource.Read`
   收集訊號（只算潛艇上的火、沒寫原因的破洞、敵船、死信、進水、召回）；`ShipModeRules` 安靜 5 秒才往下降（A20）。它回答無線電危機（D7）、
-  戰後安靜的關卡和基地的「船上需要人手」。舊旗標照樣算、照樣比較（`ship_diff`、「與舊旗標不一致」）；`IncidentBook.Calm()` 維持
-  2.22.3 的意思（敵船和死信），所以 shipmode=false 就是 2.22.3 的無線電。
+  戰後安靜的關卡和基地的「船上需要人手」。`IncidentBook.Calm()` 維持 2.22.3 的意思（敵船和死信）。
+  它停止更新時，讀的人退回舊旗標。
 - **船員狀態機（L3，`<MachineFixes botmachine>`）**：每個 CWP 管的 bot 一份（有空、工作中、照玩家命令、反射、不能工作、在哨站、
   在船外、倒地），在相位 5 名冊之後走一步。`Roster.WhyNot` 先問它，它只會比舊判斷更嚴（停留時間）；比舊判斷鬆是問題行
   （`l3_looser`）。租約鏡像（L2，`leasemachine`）用它的表檢查每一次租約狀態的寫入。
@@ -738,15 +738,15 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   關：Dispatch 自己派）到 2.22.8 為止由 `OldPathMeter` 計數（「損管舊路徑」、`oldpath=`）。D2 在 2.22.6 達成（P1 0 秒、P2 0、
   執行器退回 0），2.22.9 刪了 P1、P2 和計數器；共用判斷（P3，`Dispatch.SharedRules`，`shared=`）和 A2 封洞安全（`sealsafety=`）留著。
 
-## 船外、收尾和鏡像（2.22.5）
+## 船外和收尾（2.22.5）
 
 - **船外支援（`Combat/Boarding/Boarding.Water*`，`<IncidentFixes waterparty waterrange>`）**：相位 4、全船狀態之後，每秒一次：每個被支援的人
   （船外的玩家，或倒在船外的任何人；`IsCharge`）算 q_raw = `waterrange` 內威脅權重的和（人 0.3，怪物 0.3 × min(3, 戰力 / 100)，A34）
   − 0.3 × 附近有武器的船員（A36）；q_raw > 0 或人倒下就發布最多 `boardhands` 個 Vessel 0 的登艦工作（人命層）。評估（`WaterAppraise`）
   走出艙的路（出口，然後直線游，A30），檢查射線、StayInside 和風險，最後是 `<Escort keepaboard>`：2.22.9 起是工作板求解的預算（A-9.3；之前是 A39）。
   拿到的人跑護送的警衛目標（登艦出擊）；需要沒了、風險超過上限 1.25 倍、或 StayInside 禁止出艙時租約結束，但已經在外面
-  把倒下的人拖回船的不叫回（2.22.5 審查 water-2；StayInside 也放行這種救人）。waterparty 開著時舊的增援迴圈只在旁邊比對
-  （`Escort.ShadowHelp`、「舊規則/工作板不同」、`water_diff`）。派不到人的是死信並寫原因，`water.nobody` 叫玩家往船上撤。
+  把倒下的人拖回船的不叫回（2.22.5 審查 water-2；StayInside 也放行這種救人）。舊的增援迴圈只管兩邊都沒管到的人
+  （`Escort.VesselGap`）。派不到人的是死信並寫原因，`water.nobody` 叫玩家往船上撤。
 - **收尾（`Board/Incidents/RecoveryBook*`、`DamageControl/Recovery/Recovery*`，`<IncidentFixes recovery recoverydeadline recoverydoors>`）**：
   破洞、火災或敵船事故「轉成已控制」（從進行中轉成非進行中，或復發後再控制住）時開一張清單，同一個鍵併進還活著的那張。
   它的狀態機（`RecoveryMachine`，待命是監看狀態）：待命 → 事故穩定、船安靜（`RecoveryQuiet`：航行、警戒、靠港）時收尾中 → 完成（5 秒）
@@ -758,9 +758,6 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   由 `AIObjectiveCloseDoor` 的開門模式做；只算 bot 自己按開的。完成行和一句合併的無線電結束清單。
 - **查看（`Duties/Investigation/Investigation.Board`，`<IncidentFixes survey cluehorizon>`）**：每條線索跑線索狀態機（沒看 → 已派 → 看過，
   或 `cluehorizon` 後過期），是一份由 `AIObjectiveInvestigate` 做的工作板工作；平常是休整層，開著的破洞旁的敲擊或爆炸聲是船務層（A32）。
-- **鏡像（`Board/Machines/Mirrors`，`<MachineFixes mirrors>`）**：陪同目標的階段（`EscortMirror`）和反應爐看守的狀態（`WardenMirror`）的
-  唯讀 Tracked 紀錄，由 `AIObjectiveEscort.SetPhase` 和 `AIObjectiveFuelWatch.State` 寫入。表不允許的寫入印問題行並強制寫入；
-  不發 I2 警報（陪同的階段由命令留住，看守有自己的卡住監看）。回合的「狀態機」行和 RESULT 的 `mirror_illegal`、`mirror_late` 回報它們。
 - **名冊位元（`Board/Roster`）**：名冊的列存下沒合併的「倒地／不適合」和「命令／反射」位元，`BotStates` 直接從列讀，不再重問舊判斷。
 - **包裝（`Board/Execution/CwpRetreat`、`CwpGoHold`）**：四個撤離目標（LeaveFire、LeaveBlast、LeaveHazard、AirPocket）繼承 `CwpRetreat`，
   三個走過去待命的（StandBy、EscortReach、TestGo）繼承 `CwpGoHold`；設計上行為不變（沒有開關），用 `inspect.ps1 compare` 和 check-all
@@ -810,7 +807,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **只有一個執行器（`Board/Execution/Executor.Trips`）**：原本的 `Managed` 行程表；`<BoardFixes jobswave2>`（回合開始時讀）開著時，會丟掉另一個
   一樣重要以上、還在跑的 CWP 目標的行程會被拒絕（`TripGuard`），每個呼叫都檢查 `Trips.Add`，`ChoreBoard.Bound` 和 `Actuator.Begin` 不會啟動被拒的目標，
   執行器停下的行程記成被搶先（不算任務失敗）。每回合計數：拒絕、默默取代（必須是 0）、放置失敗。
-- **工作板第二波**：收納搬運（8）、掃地（35）、整理（36，指定）、空罐（27）、保養補貨／巡檢／大修（13／14／15）、物歸原主（12）、清製造機（7）、
+- **工作板第二波**：收納搬運（8）、掃地（35）、整理（36，指定）、空罐（27）、保養巡檢／大修（14／15；補哨站的 13 從 2.27.0 起是母港的「哨站備品」工作）、物歸原主（12）、清製造機（7）、
   借東西（37）、換燃料、充電（指定）、滅火器、砲彈、彈藥庫存、配槍（指定）、軍需、戰備（29，指定）、解藥都發工作板工作（每種最多 `Weights.MaxLivePerSource` 個、全部最多 `Wave2MaxLive` 個；
   30 秒沒人接的休息 60 秒）。`jobswave2` 關掉時，舊的挑人經 `BoardJobs.Legacy`（沒有租約的執行器執行），2.22.6 有差事認領的那幾種照舊認領
   （`BoardJobs.LegacyClaim`，接到 `RosterSweep.Claim`）。
@@ -1492,7 +1489,7 @@ flowchart TD
 | bot 身上的東西是誰要的、順手整理收回什麼 | `Logistics/Equipment/CarryLedger*.cs`（記錄、宣告、無主的、騰出位子）；退路的原因：`Logistics/Storage/Tidy.Kept.cs`（`KeptWhy`）；鎖定的常備武器：`Combat/Armory/Sidearm.Lock.cs` |
 | 用完的氧氣瓶、電池、燃料棒、燃料罐去哪（充、回收、空罐箱） | `Logistics/Empties`：`Empties.Plan.cs`（唯一的決定）、`Empties.Routine.cs`（日常）、`Empties.Bin.cs`、`Empties.Recycle.cs` |
 | 大批空罐用箱子搬；幫忙的居民（2.23.0） | `Logistics/BulkHaul`，算術在 `Domain/Home/BulkRules.cs`；`Logistics/HomeLoop/StationHands.cs` |
-| 家裡的保養：停靠整修、保養巡檢、哨站補貨 | `Logistics/Upkeep`；機器換燃料：`Logistics/Refuel`；整修接到原版維修的地方：`DamageControl/Repairs/RepairRules.Overhaul.cs` |
+| 家裡的保養：停靠整修、保養巡檢 | `Logistics/Upkeep`；補哨站（`<Upkeep restock>`）：`Logistics/Harbor/Harbor.Spares.cs`；機器換燃料：`Logistics/Refuel`；整修接到原版維修的地方：`DamageControl/Repairs/RepairRules.Overhaul.cs` |
 | 陪同：準備、跟隨、船外戰鬥 | `Escort/Objective`（各個階段）、`Escort/Order`（指令本身） |
 | 沉船、遺跡、信標站 | `Exploration` |
 | 門、卡住、回船路線 | `Navigation`；從沉船、遺跡回船：`Navigation/Return/Stranded.cs`；從水裡跟進遺跡：`Exploration/Travel/Travel.Outside.cs`；武裝敵船在附近時不出艙：`Navigation/Return/StayInside*.cs`；船外過不去的路段：`Navigation/Stuck/OutsideEdges.cs` |
@@ -1506,7 +1503,7 @@ flowchart TD
 | 新增一種語言（2.24.0） | `Texts/Languages.xml` 和它的檔案（[貢獻指南](../CONTRIBUTING.zh-TW.md#新增一種語言)） |
 | 新增一句每種語言都有的 bot 台詞 | `Crew/Speech/Lines.cs`（`Lines.Get`）、`Texts/Lines/<套件>.<語言>.xml`（列在 `filelist.xml`） |
 | 直接寫在程式裡的台詞的譯文（2.23.1） | 用 `tools/texts.py` 改 `Texts/Lines/Said.<語言>.xml`（F3 的在 `Texts/Log/`）；`Foundation/Languages` |
-| 救治、抬人、求醫上板；依技能選照顧者 | `Medical/FirstAid/Patients.Board.cs`、`Patients.Caregivers.cs` |
+| 救治、抬人、求醫上板；依技能選照顧者 | `Medical/FirstAid/Patients.Publish.cs`、`Patients.Appraise.cs` |
 | CPR 跑腿 | `Medical/FirstAid/Resuscitation.Fetch.cs`（決定）、`Teamwork/Assistance/Teamwork.LifeSaver.cs`（工作板關掉時的跑腿） |
 | 砲位、值班、駕駛、待命、潛水衣的租約 | `Combat/Turrets/Gunnery.Board.cs`、`Gunnery.Leases.cs`；`Navigation/Helm/HelmWatch.Board.cs`；`Logistics/DivingGear/DivingGear.Board.cs` |
 | 燃料留守（燃料棒燒到 0） | `DamageControl/Reactor/ReactorFuel.Warden*.cs`（規格、計畫、準備下一根、每秒、放棄、紀錄）、`AIObjectiveFuelWatch.cs`；計算：`Domain/Fuel/FuelClock.cs` |

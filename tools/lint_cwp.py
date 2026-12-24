@@ -28,9 +28,8 @@ Rules (each one is a bug that shipped once, or a boundary a design keeps):
   R8  (2.20.6) WorldState.IsHostile( is asked only by the home scope (HomeScope*.cs) and where it is defined
       (WorldState.Threats.cs): everyone else asks HomeScope.HostileHere, so the creatures our own station keeps (pets,
       pen stock, the ones Home & Harbor saves with it) never become intruders, threats or turret targets.
-  R9  (2.20.6) 2.20.5's <HomePort> section has one reader: SettingsSection("HomePort" appears only in Refuel.cs (the
-      machine upkeep's module, whose LegacySettings reads all nine attributes and fills in <Home>/<Refuel>). A second
-      reader would read them again or leave some unread ("不認得的屬性" in every player's console).
+  R9  (2.20.6) 2.20.5's <HomePort> section has one place: SettingsSection("HomePort" appears only in Refuel.cs (the
+      machine upkeep's module; since 2.27.0 it only retires the nine attributes). A second one would say it twice.
   R10 (2.20.6) The machine upkeep takes a spare only as the ownership boundary allows: Refuel.PickSpare asks
       HomeScope.MayDraw (a station machine's ordinary swap never empties the sub's tanks, nor the other way round).
   R11 (2.20.6) What the crew takes for a rescue goes through one rule, HomeScope.RescueSource (the side of the dock
@@ -245,7 +244,7 @@ MUST_CALL = {
 # R6: file name -> the storage choosers in it that must ask the ownership boundary.
 CHOOSERS = {
     'Storage.Choosing.cs': ['Searchable'],
-    'Storage.Reshelving.cs': ['NearestRefiller', 'BestTarget', 'MakeRoom'],
+    'Storage.Reshelving.cs': ['NearestRefiller', 'MakeRoom'],
     'FloorSweep.cs': ['Candidate', 'CleanupTargetPostfix'],
     'Tidy.cs': ['TryStart'],
     'DivingGear.Stowing.cs': ['StowSuit'],

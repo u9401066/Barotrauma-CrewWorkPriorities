@@ -37,7 +37,6 @@ namespace CrewWorkPriorities
             public double strengthAt = double.NegativeInfinity;
             public string strengthLine;
             public float RoundStrength = float.NaN;
-            public int acks;
             public readonly List<Character> tickBots = new List<Character>();
             public readonly List<Character> tickDown = new List<Character>();
             public readonly HashSet<int> downIds = new HashSet<int>();

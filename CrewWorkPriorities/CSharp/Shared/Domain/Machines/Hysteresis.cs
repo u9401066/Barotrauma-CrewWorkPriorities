@@ -112,15 +112,6 @@ namespace CrewWorkPriorities
         /// <summary>2.22.5 (C0, §3.4): a clue stays Offered at least this long before Withdraw moves it back.</summary>
         public const float ClueOfferedDwell = 2f;
 
-        /// <summary>2.22.5 (C0; confirmed by K3 against ReactorFuel.Warden*: the pickup is a walk, NoRodFor 15 s watches it): Stage's I2 horizon (Watched).</summary>
-        public const float WardenStageHorizon = 600f;
-        /// <summary>2.22.5 (C0; K3: leash 10–120 s and margin 5–60 s, so a recall walk takes minutes at most): Recall's I2 horizon.</summary>
-        public const float WardenRecallHorizon = 300f;
-        /// <summary>2.22.5 (C0; K3: about leash + margin at the planned burn, longer only when the burn drops): Hold's I2 horizon (waiting at the reactor for the swap point).</summary>
-        public const float WardenHoldHorizon = 900f;
-        /// <summary>2.22.5 (C0; K3: the reactor fuel decides within its 1 s tick): Swapped's I2 horizon. Near has none: it is the warden mirror's Ground state (D10).</summary>
-        public const float WardenSwappedHorizon = 60f;
-
         /// <summary>
         /// 2.22.6 (C0, SPEC-2.22.6 §3.4, APPROX A46): the casualty incident's times: 5 s without anyone on a life is worth a
         /// line; Unstaffed and Assigned watched 60 s; Working 900 s (long Neurotrauma care, surgery); then 30 / 30 / 5 s.

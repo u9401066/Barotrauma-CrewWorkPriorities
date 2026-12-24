@@ -315,9 +315,6 @@ namespace CrewWorkPriorities
             return claimed;
         }
 
-        /// <summary>How many of this item fabricators aboard are making right now.</summary>
-        internal static int Making(Identifier item) => Making(Fabricators(), item);
-
         /// <summary>How many of this item these fabricators are making right now (the list already in hand).</summary>
         internal static int Making(List<Fabricator> fabs, Identifier item) => fabs.Count(f => f.fabricatedItem?.TargetItem?.Identifier == item);
 

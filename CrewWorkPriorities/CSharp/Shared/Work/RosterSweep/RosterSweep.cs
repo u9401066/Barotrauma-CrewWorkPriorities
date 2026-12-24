@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
             // Investigation.PickBot, Rounds.TryStart, BuddyAid.PickHelper, BloodTypes.Testing, BloodBank.PickDrawer,
             // MedicalCrafting.DutyOf, Surgery.PickSurgeon, Surgery.PickCloser).
             ("Escort.PickReinforcement", "出艙增援"), ("WeldReach.PickOutside", "船外焊補"),
-            ("Upkeep.MayWalk", "保養巡檢"), ("Upkeep.PickCarrier", "哨站補貨"), ("Upkeep.PickOverhauler", "停靠整修"),
+            ("Upkeep.MayWalk", "保養巡檢"), ("Upkeep.PickOverhauler", "停靠整修"),
             ("Refuel.PickBot", "換燃料或氧氣"), ("Ownership.TryCarryBack", "帶回原處"), ("Teamwork.PickHelper", "協作"),
             ("Doorways.PickBot", "關艙門"),
             ("AmmoStock.PickBot", "整理彈藥"), ("Sidearm.TryStart", "拿常備武器"), ("Sidearm.Keyholder", "幫人拿武器"),

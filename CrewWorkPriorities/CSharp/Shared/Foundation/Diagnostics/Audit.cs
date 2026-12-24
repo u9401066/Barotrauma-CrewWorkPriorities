@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
             public const string FireTeam = "滅火隊";
             /// <summary>The door jobs (flood and fire doors).</summary>
             public const string DoorJob = "關門";
-            /// <summary>First aid (the Treat owner and the caregiver order).</summary>
+            /// <summary>First aid (the Treat publisher).</summary>
             public const string Treat = "救治";
             /// <summary>Surgery at a treatment bed.</summary>
             public const string Surgery = "手術";
@@ -74,8 +74,6 @@ namespace CrewWorkPriorities
             public const string SubAlert = "船況通報";
             /// <summary>Radio sharing of what the crew knows.</summary>
             public const string Radio = "無線電";
-            /// <summary>The roster's free test.</summary>
-            public const string Roster = "名冊";
             /// <summary>The restock pass and the work scheduler (Loadout, TaskSpawner).</summary>
             public const string Loadout = "工作排程與補貨";
             /// <summary>A one-bot errand latch (RosterSweep.Claim).</summary>

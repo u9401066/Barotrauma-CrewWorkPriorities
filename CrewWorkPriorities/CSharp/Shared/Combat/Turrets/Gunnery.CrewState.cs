@@ -88,7 +88,6 @@ namespace CrewWorkPriorities
             public List<PlanGun> planGunViews = new List<PlanGun>();
             public List<PlanHand> planHands = new List<PlanHand>();
             public int planSeats;
-            public int planHolders;
             public int[] planResult = Array.Empty<int>();
             public readonly Dictionary<Character, double> stood = new Dictionary<Character, double>();
             public readonly Dictionary<Character, double> offAt = new Dictionary<Character, double>();
@@ -139,7 +138,6 @@ namespace CrewWorkPriorities
             public Character watcher;
             public AIObjectiveOperateItem watch;
             public double awaySince = double.NaN;
-            public string pending;
             public string lastNote;
             public double alertUntil = double.NegativeInfinity;
             public bool alerted;

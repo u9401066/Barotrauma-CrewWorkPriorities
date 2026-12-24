@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
 
         private static Openers OpenersOf(Item item, double now)
         {
-            if (item?.Prefab == null || !Settings.Enabled || !Settings.Homes) { return null; }
+            if (item?.Prefab == null || !Settings.Enabled) { return null; }
             var key = (item.Prefab, HomeScope.PlaceOf(item.Submarine));
             if (openers.TryGetValue(key, out var o) && now < o.Until) { return o; }
             if (o == null)

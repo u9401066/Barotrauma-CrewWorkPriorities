@@ -346,8 +346,6 @@
   <cwplog.9e6859d9>Leaving soon: the life support of the station [0][1] (wanted: oxygen [2]%, fuel [3]%)[4]</cwplog.9e6859d9>
   <cwplog.b647f4fe> is above what we need before leaving</cwplog.b647f4fe>
   <cwplog.decbb869>, whoever is still at the station fills it up before coming aboard</cwplog.decbb869>
-  <!-- Logistics/Refuel/Refuel.LegacySettings.cs -->
-  <cwplog.0664d451>&lt;HomePort&gt; is part of &lt;Home&gt;/&lt;Refuel&gt; now: [0] (please write the new settings, &lt;HomePort&gt; can go)</cwplog.0664d451>
   <!-- Logistics/Refuel/Refuel.cs -->
   <cwplog.a10defce>refuelling machines</cwplog.a10defce>
   <!-- Logistics/Salvage/PostBattle.cs -->
@@ -441,6 +439,7 @@
   <cwplog.b0b72fae>; [0] more fit onto stacks of the same kind</cwplog.b0b72fae>
   <cwplog.c7d4063e>; most of it is [0]</cwplog.c7d4063e>
   <!-- Logistics/Storage/Storage.Choosing.cs -->
+  <cwplog.0acf570b>unsorted</cwplog.0acf570b>
   <cwplog.5b4c7515>not at home (the sub or our own station docked to it)</cwplog.5b4c7515>
   <cwplog.7f3bd175>Back to vanilla: [0] has to put away [1], vanilla looks for a cabinet ([2])</cwplog.7f3bd175>
   <cwplog.a1736d6c>[0] has nowhere to put [1] ([2]): not left to vanilla to put just anywhere</cwplog.a1736d6c>
@@ -489,7 +488,6 @@
   <cwplog.654b5163>the armory cabinets of [0] with room are all locked: only [3]/[4] bots that can shoot can open [1] @ [2] → in an attack the others can't get the weapons out; let the crew open it, or set an unlocked cabinet for weapons (!cabinet weapons)</cwplog.654b5163>
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwplog.62a442f8>Making room: [0] takes the full [1] from [2] to [3] ([4]) so an empty one can go there</cwplog.62a442f8>
-  <cwplog.72d36e99>Putting back: [0] moves [1] (belongs in [2]) from [3] ([4]) to [5] ([6], [7])</cwplog.72d36e99>
   <cwplog.81b25cca>Gathering [0] ×[1] → [2] [3] ([4], from [5])</cwplog.81b25cca>
   <cwplog.97963a68>[0]: [1] takes [2] ([3]% left) from [4] to [5]</cwplog.97963a68>
   <cwplog.f6bffbff>For sale: [0] moves the surplus [1] from [2] to the for-sale cabinet [3]</cwplog.f6bffbff>
@@ -497,12 +495,19 @@
   <cwplog.0409e6e7>[0] lines of tidying detail in the last 10 minutes are only in the log file (cwp_log logistics detail shows them)</cwplog.0409e6e7>
   <cwplog.4bc1c30b>[0] ([1]) has room again ([2]/[3] slots free)</cwplog.4bc1c30b>
   <cwplog.72238d01>[0] ([1]) is full ([2]) → [3]</cwplog.72238d01>
+  <!-- Logistics/Storage/Storage.cs -->
+  <cwplog.133f1e4f>workbench</cwplog.133f1e4f>
+  <cwplog.1cfa0b34>airlock</cwplog.1cfa0b34>
+  <cwplog.60972fe7>engineering</cwplog.60972fe7>
+  <cwplog.b05f589a>armoury</cwplog.b05f589a>
+  <cwplog.b179d53e>cargo hold</cwplog.b179d53e>
+  <cwplog.c767267c>medical</cwplog.c767267c>
+  <cwplog.d12376e7>command room</cwplog.d12376e7>
   <!-- Logistics/Storage/Tidy.Fire.cs -->
   <cwplog.59198426>Extinguisher put away during a fire: [1] ([2]%) of [0] went into [3] @ [4] and the fire still burns</cwplog.59198426>
   <cwplog.9f1a21e3>tidying on the way</cwplog.9f1a21e3>
   <!-- Logistics/Storage/Tidy.Trips.cs -->
   <cwplog.6d1e9ee8>Can't get to [0] @ [1] ([2]) → not using that cabinet for now, trying the next</cwplog.6d1e9ee8>
-  <cwplog.8804e7c4>[0] can't put away [1] (vanilla's tidying finds no cabinet; [2]) → not again for 10 minutes</cwplog.8804e7c4>
   <cwplog.940a5308>Got to [0] but it doesn't fit ([1]) → not using that cabinet for now, trying the next</cwplog.940a5308>
   <cwplog.ce02df9e>[0] is full or gone → another cabinet next time</cwplog.ce02df9e>
   <cwplog.e61819d2>[0] got to [1], [2] doesn't fit, left on the floor (the floor round picks it up)</cwplog.e61819d2>
@@ -520,9 +525,6 @@
   <cwplog.ed199067>[0] went for [1] and didn't get it: vanilla forbids it ([2]), yet the supply rules said it may be taken</cwplog.ed199067>
   <!-- Logistics/Supply/SupplySource.cs -->
   <cwplog.527ef4bd>[0] is going for [1], but it is [2]: the caller didn't ask the supply rules first</cwplog.527ef4bd>
-  <!-- Logistics/Upkeep/Upkeep.Restock.cs -->
-  <cwplog.3bcfb234>the station has [0] (keeps [1]), that's enough</cwplog.3bcfb234>
-  <cwplog.7af20247>the station has only [1] of [0] (needs [2]), [3], nothing is moved</cwplog.7af20247>
   <!-- Logistics/Upkeep/Upkeep.Round.cs -->
   <cwplog.1a77250e>to repair [0] ([1])</cwplog.1a77250e>
   <cwplog.432a17f6> | [0] rooms not looked at yet</cwplog.432a17f6>
@@ -537,8 +539,6 @@
   <cwplog.e1010e39>a station room (about to depart)</cwplog.e1010e39>
   <cwplog.fd5a08b0>worn, can be refitted [0]</cwplog.fd5a08b0>
   <cwplog.ff92dbc5>found: [0]</cwplog.ff92dbc5>
-  <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
-  <cwplog.f981ad1d>no cabinet at the station takes [0], not moved for now</cwplog.f981ad1d>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwplog.e1e885a4>upkeep at home</cwplog.e1e885a4>
 </infotexts>

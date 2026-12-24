@@ -7,7 +7,7 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Misplaced things moved back (refills, the shelf rotation, the old zone moves); what players put somewhere stays there.</summary>
+    /// <summary>Misplaced things moved back (refills, the shelf rotation, gathering); what players put somewhere stays there.</summary>
     internal static partial class Storage
     {
         /// <summary>A player put it there on purpose (2.22.2 M4: called by Ownership.PutPostfix for a container's inventory).</summary>
@@ -31,8 +31,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Called from the bot's restock pass after tidying found nothing: one move found from this bot's place (a spent tank to
-        /// a working shelf, a full one off a full shelf, scattered stock to its main cabinet, or with homes="false" the old zone
-        /// move) at the reshelve priority (below every task in <paramref name="above"/>), only in peace, at most &lt;Storage
+        /// a working shelf, a full one off a full shelf, scattered stock to its main
+        /// cabinet) at the reshelve priority (below every task in <paramref name="above"/>), only in peace, at most &lt;Storage
         /// moves&gt; under way crew-wide. An idle bot looks again sooner (idlescan) than a busy one (30 s). 2.22.7: the move is
         /// a board job (Storage.Board.cs): with &lt;BoardFixes jobswave2&gt; on the board picks who carries it (false here); off,
         /// this bot carries it now through BoardJobs.Legacy (true).
@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
             if (character.Inventory is not CharacterInventory inv || !HasFreeSlot(inv) || DivingGear.OrderKeepsGear(manager)) { return false; }
             nextScan = now + (current == null || current is AIObjectiveIdle ? Settings.IdleScan : ScanInterval);
             EnsureMap(now);
-            if (wave2 && Settings.Homes && Spread.Active) { return LookForBoard(character, now); }
+            if (wave2 && Spread.Active) { return LookForBoard(character, now); }
             var job = FindMisplaced(character, now);
             lastFound = job == null ? 0 : 1;
             if (job == null) { return false; }
@@ -86,19 +86,12 @@ namespace CrewWorkPriorities
                 Speech.Say(character, Talk.Chatter, Topic.Tidy, $"{job.Item.Name}快沒了，拿去{job.To.Why}。", "cwprefill", 300f);
                 return;
             }
-            if (job.Gather)
-            {
-                Note($"[CWP 收納] 集中 {job.Item.Name} ×{job.Count} → {job.Toward} {Where(job.To)}（{character.Name}，從 {Where(job.From)}）", Color.LightBlue, change: false);
-                Speech.Say(character, Talk.Chatter, Topic.Tidy, $"把{job.Item.Name}收到同一個櫃子。", "cwpgather", 300f);
-                return;
-            }
-            Note($"[CWP 收納] 歸位：{character.Name} 把 {job.Item.Name}（屬於{Name(job.Want)}）從 {Where(job.From)}（{Name(job.From.Zone)}）" +
-                $"搬到 {Where(job.To)}（{Name(job.To.Zone)}，{job.To.Why}）", Color.LightBlue, change: false);
-            Speech.Say(character, Talk.Chatter, Topic.Tidy, $"{job.Item.Name}放錯地方了，我拿回{Name(job.Want)}。", "cwpreshelve", 300f);
+            Note($"[CWP 收納] 集中 {job.Item.Name} ×{job.Count} → {job.Toward} {Where(job.To)}（{character.Name}，從 {Where(job.From)}）", Color.LightBlue, change: false);
+            Speech.Say(character, Talk.Chatter, Topic.Tidy, $"把{job.Item.Name}收到同一個櫃子。", "cwpgather", 300f);
         }
 
-        /// <summary>Moves under way at once: &lt;Storage moves&gt; with gathering, one with the old reshelving.</summary>
-        private static int MaxMoves => Settings.Homes && Settings.Gather ? Settings.Moves : 1;
+        /// <summary>Moves under way at once: &lt;Storage moves&gt; with gathering, else one (a refill).</summary>
+        private static int MaxMoves => Settings.Gather ? Settings.Moves : 1;
 
         private static bool HasFreeSlot(CharacterInventory inv)
         {
@@ -170,13 +163,11 @@ namespace CrewWorkPriorities
                         continue;
                     }
                     bestDistance = distance;
-                    var want = ZoneOf(item.Prefab);
                     best = new Move
                     {
                         Item = item,
                         From = from,
-                        To = new Box { Item = refiller, Container = refiller.GetComponent<ItemContainer>(), Zone = BoxOf(refiller)?.Zone ?? want, Place = HomeScope.PlaceOf(refiller.Submarine), Why = battery ? "充電" : "充氣" },
-                        Want = want,
+                        To = new Box { Item = refiller, Container = refiller.GetComponent<ItemContainer>(), Zone = BoxOf(refiller)?.Zone ?? ZoneOf(item.Prefab), Place = HomeScope.PlaceOf(refiller.Submarine), Why = battery ? "充電" : "充氣" },
                         Refill = true
                     };
                     break;
@@ -218,7 +209,6 @@ namespace CrewWorkPriorities
                         Item = full,
                         From = new Box { Item = refiller, Container = container, Zone = BoxOf(refiller)?.Zone ?? Zone.None, Place = place },
                         To = to,
-                        Want = ZoneOf(full.Prefab),
                         Rotate = true,
                         Toward = HomeReason(full)
                     };
@@ -306,7 +296,6 @@ namespace CrewWorkPriorities
                     Item = full,
                     From = new Box { Item = refiller, Container = container, Zone = BoxOf(refiller)?.Zone ?? Zone.None, Place = HomeScope.PlaceOf(refiller.Submarine) },
                     To = to,
-                    Want = ZoneOf(full.Prefab),
                     Rotate = true,
                     Toward = HomeReason(full)
                 };
@@ -316,36 +305,9 @@ namespace CrewWorkPriorities
 
         private static readonly Identifier SecureTag = "securecontainer".ToIdentifier();
 
-        private static Move FindMisplaced(Character character, double now)
-        {
-            // Topping up spent tanks and cells comes first: the next one to grab one gets a full one.
-            if (FindRefill(character, now) is Move refill) { return refill; }
-            if (Settings.Homes) { return Settings.Gather ? FindGather(character) : null; }
-            Move best = null;
-            float bestDistance = float.MaxValue;
-            var place = HomeScope.PlaceOf(character.Submarine);
-            foreach (var from in boxes.Values)
-            {
-                if (from.Place != place || from.Zone == Zone.None || from.Item.Removed || from.Item.HasTag(SecureTag) || !from.Item.HasAccess(character)) { continue; }
-                if (!from.Item.IsInteractable(character)) { continue; }
-                foreach (var item in from.Container.Inventory.AllItems.ToList())
-                {
-                    var want = ZoneOf(item.Prefab);
-                    if (want == Zone.None || want == from.Zone || Fallback(want, from.Zone)) { continue; }
-                    if (!Movable(item, character, now) || Busy(item) || Empties.InBin(item)) { continue; }
-                    // A labelled spot (the item's own cabinet type) is right wherever it is.
-                    if (InOwnPlace(from.Container, item)) { continue; }
-                    float distance = Vector2.Distance(character.WorldPosition, from.Item.WorldPosition);
-                    if (distance >= bestDistance) { continue; }
-                    float currentScore = ZoneFactor(from, want) * KindFactor(from.Container, item, want) * Math.Max(LabelHere(from.Container, item), 0.5f);
-                    var to = BestTarget(item, character, want, currentScore * MoveGain);
-                    if (to == null) { continue; }
-                    bestDistance = distance;
-                    best = new Move { Item = item, From = from, To = to, Want = want };
-                }
-            }
-            return best;
-        }
+        /// <summary>One move for this bot: topping up spent tanks and cells comes first (the next one to grab one gets a full one), then gathering.</summary>
+        private static Move FindMisplaced(Character character, double now) =>
+            FindRefill(character, now) ?? (Settings.Gather ? FindGather(character) : null);
 
         /// <summary>Something a bot may move: not a player's placing, not a treasure or an issued weapon, not turret ammo, not left alone for now.</summary>
         private static bool Movable(Item item, Character character, double now)
@@ -369,26 +331,6 @@ namespace CrewWorkPriorities
                 if (m.Item == item) { return true; }
             }
             return false;
-        }
-
-        /// <summary>2.20.6's reshelving target (&lt;Storage homes="false"&gt;): the best fixed cabinet of the zone, by score without distance.</summary>
-        private static Box BestTarget(Item item, Character character, Zone want, float minScore)
-        {
-            Box best = null;
-            float bestScore = minScore;
-            var origin = HomeScope.Origin(item);
-            foreach (var box in boxes.Values)
-            {
-                if (box.Zone != want || box.Mobile || box.Item.Removed || !box.Item.IsInteractable(character)) { continue; }
-                if (!HomeScope.MayStore(origin, box.Item)) { continue; }
-                float score = Score(box.Item, box.Container, item, character, want, withDistance: false);
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    best = box;
-                }
-            }
-            return best;
         }
     }
 }

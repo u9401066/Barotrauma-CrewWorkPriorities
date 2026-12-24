@@ -36,8 +36,6 @@ namespace CrewWorkPriorities
             public int Reach;
             /// <summary>Distance from the main cabinet (or the zone's device), stretched by at most 10% by the bot's own distance.</summary>
             public float Distance;
-            /// <summary>2.20.6's score (&lt;Storage homes="false"&gt;): label × zone × kind × crate × refill × distance from the bot.</summary>
-            public float Legacy;
         }
 
         /// <summary>2.25.0: the tier of a cabinet the players set for other kinds: when nothing else has room.</summary>
@@ -161,12 +159,9 @@ namespace CrewWorkPriorities
         private static readonly HomePlace[] SubFirst = { HomePlace.Sub, HomePlace.Station };
         private static readonly HomePlace[] StationFirst = { HomePlace.Station, HomePlace.Sub };
 
-        /// <summary>The best of the candidates: by tier, label or stack, distance (homes), or by 2.20.6's score.</summary>
-        private static Candidate Best(List<Candidate> list)
-        {
-            if (!Settings.Homes) { return list.OrderByDescending(c => c.Legacy).ThenBy(c => c.Box.Item.ID).First(); }
-            return list.OrderBy(c => c.Tier).ThenByDescending(c => c.Tier is 2 or 6 ? c.Same : c.Label).ThenByDescending(c => c.Reach).ThenBy(c => c.Distance).ThenBy(c => c.Box.Item.ID).First();
-        }
+        /// <summary>The best of the candidates: by tier, label or stack, reach, distance.</summary>
+        private static Candidate Best(List<Candidate> list) =>
+            list.OrderBy(c => c.Tier).ThenByDescending(c => c.Tier is 2 or 6 ? c.Same : c.Label).ThenByDescending(c => c.Reach).ThenBy(c => c.Distance).ThenBy(c => c.Box.Item.ID).First();
 
         /// <summary>
         /// Every cabinet of <paramref name="place"/> that would take <paramref name="item"/> now, ranked. <paramref name="at"/>:
@@ -206,7 +201,7 @@ namespace CrewWorkPriorities
                     if (c?.Inventory == null || !c.ShouldBeContained(item, out _) || (!inside && !c.Inventory.CanBePut(item))) { continue; }
                     var box = boxes.TryGetValue(refiller, out var b) ? b : new Box { Item = refiller, Container = c, Zone = Zone.None, Place = place, Why = battery ? "充電" : "充氣" };
                     if (!inside && !Leaves(box, item, bot)) { spokenFor++; continue; }
-                    result.Add(new Candidate { Box = box, Tier = -1, Label = 2, Distance = Stretch(box), Legacy = 80f * LegacyDistance(bot, refiller) });
+                    result.Add(new Candidate { Box = box, Tier = -1, Label = 2, Distance = Stretch(box) });
                 }
             }
             foreach (var box in boxes.Values)
@@ -233,7 +228,7 @@ namespace CrewWorkPriorities
                 if (!inside && !Leaves(box, item, bot)) { spokenFor++; continue; }
                 if (crate)
                 {
-                    result.Add(new Candidate { Box = box, Tier = 6, Same = same, Distance = Stretch(box), Legacy = 0.05f * LegacyDistance(bot, box.Item) });
+                    result.Add(new Candidate { Box = box, Tier = 6, Same = same, Distance = Stretch(box) });
                     continue;
                 }
                 var set = AssignedFor(box, kind);
@@ -244,7 +239,7 @@ namespace CrewWorkPriorities
                     : 5;
                 int tier = set == Assigned.ForOthers ? SetForOthers : box == plan.Main || set == Assigned.ForThis ? 0 : label >= 2 && mainLabel < 2 ? 1 : natural;
                 int reach = kind is StoreKind.Weapon or StoreKind.Ammo ? Reach(box.Item, kind) : natural >= 4 && MostOpen(box.Item, kind) ? 1 : 0;
-                result.Add(new Candidate { Box = box, Tier = tier, Natural = natural, Label = label, Same = same, Reach = reach, Distance = Stretch(box), Legacy = Settings.Homes ? 0f : LegacyScore(box, item, bot, inside, label) });
+                result.Add(new Candidate { Box = box, Tier = tier, Natural = natural, Label = label, Same = same, Reach = reach, Distance = Stretch(box) });
             }
             // The item's own label beats a main cabinet not labelled for it (a poison among the medicine goes to the toxin
             // cabinet, a suit to a suit locker): while such a cabinet takes it, the main one is just a cabinet of its zone.
@@ -285,18 +280,6 @@ namespace CrewWorkPriorities
         {
             float d = Distance(bot.WorldPosition, cabinet.WorldPosition);
             return d / (d + 1500f);
-        }
-
-        /// <summary>2.20.6's distance factor (vertical ×5, gone at 100 m), never below 0.05: two decks away still counts.</summary>
-        private static float LegacyDistance(Character bot, Item cabinet) =>
-            Math.Max(0.05f, AIObjective.GetDistanceFactor(bot.WorldPosition, (cabinet.GetRootInventoryOwner() ?? cabinet).WorldPosition, 0f, 5f, 10000f));
-
-        private static float LegacyScore(Box box, Item item, Character bot, bool inside, int label)
-        {
-            var want = ZoneOf(item.Prefab);
-            float labelScore = label == 0 ? 0.1f : inside ? LabelHere(box.Container, item) : Label(box.Container, item, bot);
-            if (labelScore <= 0f) { labelScore = 0.1f; }
-            return labelScore * ZoneFactor(box, want) * KindFactor(box.Container, item, want) * RefillFactor(box.Item, item) * LegacyDistance(bot, box.Item);
         }
 
         /// <summary>The stack the item is part of in its slot (what a whole-stack move carries).</summary>

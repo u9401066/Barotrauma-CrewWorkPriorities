@@ -140,25 +140,14 @@ namespace CrewWorkPriorities
             var here = HomeScope.PlaceOf(character.Submarine);
             Dictionary<Item, string> kept = null;
             // The backpack slots, and (by the carry ledger) the bags too. 2.22.7: no LINQ (the board's scan runs it for every bot).
-            var inv = character.Inventory;
             carriedScratch.Clear();
-            if (CarryLedger.Settings.On)
-            {
-                foreach (var u in CarryLedger.Units(character)) { carriedScratch.AddRange(u.In.GetItemsAt(u.Slot)); }
-            }
-            else
-            {
-                for (int i = 0; i < inv.Capacity; i++)
-                {
-                    if (inv.SlotTypes[i] == InvSlotType.Any) { carriedScratch.AddRange(inv.GetItemsAt(i)); }
-                }
-            }
+            foreach (var u in CarryLedger.Units(character)) { carriedScratch.AddRange(u.In.GetItemsAt(u.Slot)); }
             foreach (var item in carriedScratch)
             {
                 if (!HomeScope.Recorded(item, out var origin) || origin == HomePlace.Away || (origin == here && here != HomePlace.Station) || Skipped(item, now)) { continue; }
                 if (!Allowed(spare, inStation, origin, true)) { continue; }
                 kept ??= Tidy.KeptWhy(character);
-                if (CarryLedger.Keeps(character, item, kept, now)) { continue; }
+                if (CarryLedger.KeptBy(character, item, kept, now, out _) != null) { continue; }
                 return (item, origin);
             }
             return (null, HomePlace.Away);

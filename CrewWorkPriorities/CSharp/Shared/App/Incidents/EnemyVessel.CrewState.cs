@@ -16,7 +16,6 @@ namespace CrewWorkPriorities
         {
             public const int Slot = 54;
             public readonly Dictionary<int, Vessel> vessels = new Dictionary<int, Vessel>();
-            public readonly HashSet<int> done = new HashSet<int>();
             public readonly List<double> toContained = new List<double>();
             public readonly List<double> toCleared = new List<double>();
             public long tick;

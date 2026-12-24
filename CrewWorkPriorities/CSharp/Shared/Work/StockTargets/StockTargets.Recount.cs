@@ -195,9 +195,17 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>A station row with what the sub can give it: the sub's loose spares that fit its machines, beyond the sub's own target.</summary>
+        /// <summary>
+        /// A station row with what the sub can give it: the sub's loose spares that fit its machines, beyond the sub's own target.
+        /// 2.27.0: nothing with &lt;Upkeep restock&gt; off (nobody carries it), and the lists say so instead of "being filled".
+        /// </summary>
         private static Row Given(Row row, List<Row> counted)
         {
+            if (!Upkeep.Restocks)
+            {
+                row.Gap = new StockGap(row.Target, row.Gap.Have, row.Gap.Want, 0, 0, Upkeep.RestockNote());
+                return row;
+            }
             bool oxygen = row.Target.Kind == StockKind.O2Tanks;
             var kind = oxygen ? StockKind.O2Tanks : StockKind.FuelRods;
             Row sub = null;

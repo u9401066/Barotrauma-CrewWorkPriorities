@@ -124,33 +124,6 @@ namespace CrewWorkPriorities
         };
 
         /// <summary>
-        /// One stock's row in words (cwp_ready, F3): have, target, top-up, reorder point, rate and its source, lead, the remedies
-        /// with the first possible one marked, and why. "" when the ledger has no such row.
-        /// </summary>
-        internal static string Explain(StockId id)
-        {
-            var row = Of(id);
-            if (row == null) { return ""; }
-            var sb = new StringBuilder();
-            sb.Append(row.Label).Append("：有 ").Append(HaveText(row)).Append("，目標 ").Append(WantText(row));
-            if (row.Id.Kind != StockKind.Battery)
-            {
-                sb.Append("（補足 ").Append(row.TopUp.ToString("0.#")).Append("、補貨點 ").Append(row.Reorder.ToString("0.#"))
-                    .Append("、每小時 ").Append(row.Rate.ToString("0.##")).Append(row.RateKnown ? "（這團的紀錄）" : "（預設）")
-                    .Append("、前置 ").Append((row.Lead * 60f).ToString("0")).Append(" 分）");
-            }
-            sb.Append(" → 補救：");
-            for (int i = 0; i < row.Remedies.Count; i++)
-            {
-                var kind = row.Remedies[i];
-                sb.Append(i > 0 ? "、" : "").Append(kind == row.First && row.Missing > 0 ? $"[{Word(kind)}]" : Word(kind));
-            }
-            if (row.Missing > 0) { sb.Append("（").Append(row.Why).Append("）"); }
-            if (row.ReportOnly) { sb.Append("｜只報告"); }
-            return sb.ToString();
-        }
-
-        /// <summary>
         /// The round line 庫存 (§10.2): "庫存：缺口 N（工作 a、建議購買 b、沒辦法 c）｜本趟用掉：…｜補回：搬 x、充 y、回收 z、做 w、拾回 v｜製作用掉材料：…";
         /// "" with the ledger off or nothing to say.
         /// </summary>

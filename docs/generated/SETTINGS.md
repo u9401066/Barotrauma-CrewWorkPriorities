@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-777 keys: Feature 329, Ops 18, Value 382, Restore 48; 48 kept restore switches, 100 retired keys (both below).
+760 keys: Feature 326, Ops 18, Value 368, Restore 48; 48 kept restore switches, 117 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -233,9 +233,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Upkeep interval>` | Value | 600 | 60–7200 | now / 立即 | Round interval (s) | 巡視間隔（秒） |  |
 | `<Upkeep roundpriority>` | Value | 28 | 1–? | now / 立即 | Round priority | 巡視的優先度 |  |
 | `<Upkeep restock>` | Feature | true |  | now / 立即 | Restock the outpost | 補哨站 | restock="false" 不搬（整備清單又會說「出港前從船上搬一些過去」）。 |
-| `<Upkeep restockextra>` | Value | 3 | 0–50 | now / 立即 | Restock extra | 多補幾個 |  |
 | `<Upkeep medkeep>` | Value | 4 | 0–50 | now / 立即 | Medical fuel kept aboard | 船上留的醫療用燃料 |  |
-| `<Upkeep restockpriority>` | Value | 26 | 1–? | now / 立即 | Restock priority | 補貨的優先度 |  |
 | `<OutsideRescue enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 |  |
 | `<OutsideRescue range>` | Value | 15000 | 500–30000 | now / 立即 | Range | 範圍 |  |
 | `<OutsideRescue hostilegap>` | Value | 1500 | 0–10000 | now / 立即 | Hostile gap | 和敵人的距離 |  |
@@ -342,7 +340,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Medical derive>` | Feature | true |  | now / 立即 | Derive unknown items | 推斷未知物品 | derive="true"：其他模組的醫療物品作者沒寫治療宣告、medical.xml 也沒寫時，照物品自己的效果推出它治什麼，bot 也會用。 |
 | `<Medical derivedweight>` | Value | 0.5 | 0–1 | now / 立即 | Derived item weight | 推斷物品的權重 | derivedweight="0.5"：推出來的物品和其他物品（medical.xml、Neurotrauma、有宣告的）治同一個病症時，它的得分最多是那些物品的這麼多倍， 所以一定先用有根據的（0 到 1 |
 | `<Medical verify>` | Feature | true |  | now / 立即 | Verify treatments | 驗證療效 | verify="true"：物品自己宣告能治、但它自己的效果不降那個病症的（例如 DSW 急救包對縫合後的傷口），bot 不用 |
-| `<Medical caregivers>` | Value | profile | profile, skill | now / 立即 | Caregivers by | 誰當醫護 | caregivers="profile"（預設，和 2.20.7 一樣）：誰去救誰的順序和 2.20.7 一樣——已經在處理的醫官繼續、有空的醫官 （危急的人和玩家：離得比急救員近或 150 像素內的醫官）、代理醫官、已經在處理的急救員、最近的急救員（同距離 ID 小的先），最後才是在忙的醫官 |
+| `<Medical caregivers>` | Value | profile | profile, skill | now / 立即 | Caregivers by | 誰當醫護 | caregivers="profile"（預設）：醫官、代理醫官和 profile 有急救的人可以去 |
 | `<Rounds enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 巡房（2.20.5）：平靜時醫官（或代理醫官）自己去看船上每個船員：走到身邊看 examine 秒，有電的健康掃描器在身上就算檢查過（沒有就只看外表）。 |
 | `<Rounds interval>` | Value | 300 | 30–3600 | now / 立即 | Round interval (s) | 兩輪間隔（秒） |  |
 | `<Rounds every>` | Value | 600 | 60–7200 | now / 立即 | Visit again after (s) | 多久後再看（秒） |  |
@@ -484,13 +482,10 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<FieldsOfFire hold>` | Value | 40 | 5–110 | now / 立即 | Battle stations hold (s) | 戰鬥崗位維持幾秒 |  |
 | `<FieldsOfFire large>` | Value | 300 | 0–100000 | now / 立即 | Large hostile from strength | 多強算大型 |  |
 | `<FieldsOfFire sight>` | Feature | true |  | now / 立即 | Rock blocks cover | 岩壁擋住不算掩護 | sight 中間有岩壁不算 |
-| `<Gunnery watch>` | Feature | true |  | now / 立即 | Turret watch | 砲塔值班 | watch/swap/ammorunner="false"、combatgunners="0" 關閉 |
+| `<Gunnery watch>` | Feature | true |  | now / 立即 | Turret watch | 砲塔值班 | watch/ammorunner="false"、combatgunners="0" 關閉 |
 | `<Gunnery watchpriority>` | Value | 50 | 1–? | now / 立即 | Watch priority | 值班的優先度 |  |
 | `<Gunnery shift>` | Value | 480 | 0–7200 | now / 立即 | Watch shift (s) | 一班多久（秒） |  |
-| `<Gunnery swap>` | Feature | true |  | now / 立即 | Swap gunners | 換砲手 |  |
-| `<Gunnery swaprange>` | Value | 800 | 0–5000 | now / 立即 | Swap range | 換位距離 |  |
-| `<Gunnery swapskill>` | Value | 10 | 0–100 | now / 立即 | Skill gain to swap | 技能高多少才換 |  |
-| `<Gunnery hold>` | Value | 15 | 3–120 | now / 立即 | Hold after swap (s) | 換位後維持幾秒 |  |
+| `<Gunnery swapskill>` | Value | 10 | 0–100 | now / 立即 | Skill gain to swap | 技能高多少才換 | swapskill：技能高多少才換人或當第二砲手 |
 | `<Gunnery combatgunners>` | Value | 6 | 0–20 | now / 立即 | Battle station gunners | 戰鬥崗位最多幾人 |  |
 | `<Gunnery combatpriority>` | Value | 59.2 | 1–? | now / 立即 | Battle station priority | 戰鬥崗位的優先度 |  |
 | `<Gunnery repairshare>` | Value | 0.4 | 0–0.9 | now / 立即 | Crew kept for repairs | 留給損管的人手比例 |  |
@@ -503,7 +498,6 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Gunnery callouts>` | Feature | true |  | now / 立即 | Hostile callouts | 報敵人方位 |  |
 | `<Gunnery bossstrength>` | Value | 800 | 0–100000 | now / 立即 | Boss from strength | 多強算頭目 |  |
 | `<Gunnery bossrange>` | Value | 90 | 20–300 | now / 立即 | Boss range | 頭目多近 |  |
-| `<Gunnery plan>` | Feature | true |  | now / 立即 | Turret planner | 砲位規劃 | plan：砲位規劃（2.20.7，false 恢復舊規則）、planhold 改派後至少坐幾秒、switchcost 換砲塔的代價（秒）、sectorhold 值班轉向後幾秒內不再轉、second 有敵蹤時派第二砲手 |
 | `<Gunnery planhold>` | Value | 12 | 0–120 | now / 立即 | Keep a new turret (s) | 新砲位維持幾秒 |  |
 | `<Gunnery switchcost>` | Value | 8 | 0–120 | now / 立即 | Turret change cost (s) | 換砲塔的成本（秒） |  |
 | `<Gunnery sectorhold>` | Value | 10 | 0–120 | now / 立即 | Sector hold (s) | 換區後維持幾秒 |  |
@@ -658,7 +652,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Outfit hold>` | Value | 600 | 0–3600 | now / 立即 | Keep a slot (s) | 一格維持幾秒 |  |
 | `<Outfit playerwait>` | Value | 300 | 0–3600 | now / 立即 | Leave players' items (s) | 玩家動過的東西多久不碰（秒） |  |
 | `<Outfit maxslow>` | Value | 0.2 | 0–1 | now / 立即 | Most slowdown | 最多接受的減速 |  |
-| `<Refuel enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 機器換燃料（2.20.6，取代 2.20.5 的 &lt;HomePort&gt; |
+| `<Refuel enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 機器換燃料（2.20.6，取代 2.20.5 的 &lt;HomePort&gt;）：家裡每台要補燃料的機器 （製氧箱、乙醇發電機…）由一個有空的 bot 換上同一處最滿的那一個 |
 | `<Refuel station>` | Feature | true |  | now / 立即 | Outpost machines | 哨站的機器 | station：照顧自家哨站的機器（停靠時，或有船員在哨站裡 |
 | `<Refuel sub>` | Value | critical | off, critical, all | now / 立即 | Sub machines | 船上的機器 | sub：船上的機器 critical（預設，只在船上有人缺氧時換）、all（都照顧）、off（不管）。 |
 | `<Refuel oxygen>` | Value | 50 | 1–95 | now / 立即 | Oxygen swap below (%) | 氧氣低於多少換（%） |  |
@@ -671,24 +665,14 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Refuel leaveoxygen>` | Value | 60 | 0–95 | now / 立即 | Oxygen on leaving (%) | 離開時氧氣補到（%） |  |
 | `<Refuel leavefuel>` | Value | 50 | 0–95 | now / 立即 | Fuel on leaving (%) | 離開時燃料補到（%） |  |
 | `<Refuel topuppriority>` | Value | 16 | 1–? | now / 立即 | Top-up priority | 補滿的優先度 |  |
-| `<HomePort enabled>` | Value |  |  | now / 立即 | Old: on | 舊：啟用 |  |
-| `<HomePort oxygen>` | Value |  |  | now / 立即 | Old: oxygen | 舊：氧氣 |  |
-| `<HomePort fuel>` | Value |  |  | now / 立即 | Old: fuel | 舊：燃料 |  |
-| `<HomePort critical>` | Value |  |  | now / 立即 | Old: critical | 舊：危急 |  |
-| `<HomePort lead>` | Value |  |  | now / 立即 | Old: lead | 舊：提前量 |  |
-| `<HomePort priority>` | Value |  |  | now / 立即 | Old: priority | 舊：優先度 |  |
-| `<HomePort air>` | Value |  |  | now / 立即 | Old: air warning | 舊：空氣警告 |  |
-| `<HomePort spareoxygen>` | Value |  |  | now / 立即 | Old: spare oxygen | 舊：備用氧氣 |  |
-| `<HomePort sparefuel>` | Value |  |  | now / 立即 | Old: spare fuel | 舊：備用燃料 |  |
 | `<FloorSweep enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 地板巡查：平時有空的 bot 把地上放了 settle 秒以上的東西（原版清理不收的模組物品、行李袋裡的東西）收進櫃子 （2.20.7：自己走去 &lt;Storage&gt; 指定的櫃子，不再交給原版 |
 | `<FloorSweep priority>` | Value | 35 | 1–? | now / 立即 | Priority | 優先度 |  |
 | `<FloorSweep settle>` | Value | 20 | 0–600 | now / 立即 | Settle (s) | 放多久才算（秒） |  |
 | `<FloorSweep vanillawaits>` | Feature | true |  | now / 立即 | The game's tidying keeps our rules | 原版收拾也照規矩 | vanillawaits（2.26.0，12-23 遊戲紀錄：72 次原版收拾有 38 次在戰鬥中，玩家剛放下的水下推進器一秒後就被拿走）：原版的「整理物品」和閒著時順手撿的， 跟船員自己的雜務守一樣的規矩：戰鬥、有人登艦、損管時先停 |
 | `<Storage enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 分區收納：櫃子依位置分區（醫療/工作檯/工程/主控/出入口/軍械/貨艙），收東西放進該區 |
-| `<Storage reshelve>` | Feature | true |  | now / 立即 | Reshelve | 歸位 | reshelve：平時把放錯區的搬回去 （2.20.7）homes：每類東西一個主櫃，收東西、歸位、騰位都問同一個判斷（false = 2.20.6 的選法） |
+| `<Storage reshelve>` | Feature | true |  | now / 立即 | Reshelve | 歸位 | reshelve：平時把放錯區的搬回去 （2.20.7）每類東西一個主櫃，收東西、歸位、騰位都問同一個判斷 |
 | `<Storage reshelvepriority>` | Value | 12 | 1–? | now / 立即 | Reshelve priority | 歸位的優先度 |  |
 | `<Storage range>` | Value | 6 | 0–30 | now / 立即 | Zone join range | 併入分區的距離 |  |
-| `<Storage homes>` | Feature | true |  | now / 立即 | Main cabinets | 主櫃 | homes：每類東西一個主櫃，收東西、歸位、騰位都問同一個判斷（false = 2.20.6 的選法） |
 | `<Storage gather>` | Feature | true |  | now / 立即 | Gather to main cabinet | 集中到主櫃 | gather：平時把散開的搬回主櫃， 全船同時最多 moves 件，閒著的 bot 每 idlescan 秒找一次 |
 | `<Storage moves>` | Value | 2 | 1–4 | now / 立即 | Moves at once | 同時搬幾件 |  |
 | `<Storage idlescan>` | Value | 10 | 2–30 | now / 立即 | Idle scan (s) | 閒著多久找一次（秒） |  |
@@ -697,7 +681,6 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Tidy enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 收納：平時把背包裡用不到的雜物放回櫃子（2.20.7：自己走去 &lt;Storage&gt; 指定的櫃子 |
 | `<Tidy priority>` | Value | 20 | 1–? | now / 立即 | Priority | 優先度 |  |
 | `<Tidy fullpriority>` | Value | 45 | ?–? | now / 立即 | Full priority | 滿了時的優先度 |  |
-| `<Carry ledger>` | Value | on | on, shadow, off | now / 立即 | Carry ledger | 攜帶帳本 | ledger：on = 照帳本歸還 |
 | `<Carry grace>` | Value | 60 | 0–1800 | now / 立即 | Grace (s) | 寬限（秒） | grace：原版的工作（修理、補洞、急救…）或戰鬥結束後，拿來的東西再留幾秒 |
 | `<Carry unequipped>` | Value | 60 | 0–3600 | now / 立即 | Unequipped wait (s) | 換手後等幾秒放手 | unequipped：原版換手清單幾秒後放手（0 = 照原版） |
 | `<Carry free>` | Feature | true |  | now / 立即 | Free the slot first | 先騰出位置 | free：換上東西時手上或那一格被佔著，先收進袋子騰位 |
@@ -891,7 +874,7 @@ Kept until 2.23 decides (D-10.1: no owner round on 2.22.8 or 2.22.9 yet). 留到
 
 ## Retired keys / 已退役的設定
 
-Always on; a settings file that names one is noted once per start and the key is ignored. 一律開；設定檔裡的值會被忽略。
+A settings file that names one is noted once per start and the key is ignored. 2.22.9: the behaviour is always on; later: the old way it brought back is gone. 設定檔裡的值會被忽略。2.22.9 的一律開；之後的，它帶回的舊做法已經刪掉。
 
 | Key | Retired in | Words |
 | --- | --- | --- |
@@ -993,5 +976,22 @@ Always on; a settings file that names one is noted once per start and the key is
 | `<StationFixes sonarhide>` | 2.22.9 | 聲納看不到的不算 |
 | `<StationFixes stowfire>` | 2.22.9 | 燒的時候不收滅火器 |
 | `<Board claims>` | 2.22.9 | 2.20 的工作登記成租約 |
+| `<Gunnery plan>` | 2.27.0 | 砲位規劃的開關 |
+| `<Gunnery swap>` | 2.27.0 | 砲手兩兩互換 |
+| `<Gunnery swaprange>` | 2.27.0 | 砲手互換的距離 |
+| `<Gunnery hold>` | 2.27.0 | 砲手互換後坐幾秒 |
+| `<Storage homes>` | 2.27.0 | 主櫃的開關 |
+| `<Carry ledger>` | 2.27.0 | 攜帶帳本的開關 |
+| `<HomePort enabled>` | 2.27.0 | 2.20.5 的自家哨站：開關 |
+| `<HomePort oxygen>` | 2.27.0 | 2.20.5 的自家哨站：氧氣 |
+| `<HomePort fuel>` | 2.27.0 | 2.20.5 的自家哨站：燃料 |
+| `<HomePort critical>` | 2.27.0 | 2.20.5 的自家哨站：危急 |
+| `<HomePort lead>` | 2.27.0 | 2.20.5 的自家哨站：提前量 |
+| `<HomePort priority>` | 2.27.0 | 2.20.5 的自家哨站：優先度 |
+| `<HomePort air>` | 2.27.0 | 2.20.5 的自家哨站：空氣警告 |
+| `<HomePort spareoxygen>` | 2.27.0 | 2.20.5 的自家哨站：備用氧氣 |
+| `<HomePort sparefuel>` | 2.27.0 | 2.20.5 的自家哨站：備用燃料 |
+| `<Upkeep restockextra>` | 2.27.0 | 補哨站時多補幾個 |
+| `<Upkeep restockpriority>` | 2.27.0 | 補哨站的優先度 |
 | `<Speech language>` | own note | &lt;Speech language&gt; 已移除，不再讀取：每個人用自己的語言（設定視窗最上面的 Language / 語言，或聊天打 !lang） |
 | `<Dispatch margin>` | own note | 設定 Dispatch.margin 已退休（2.22.9 刪除了用它的舊損管派工，沒有作用，可以從設定檔刪掉） |

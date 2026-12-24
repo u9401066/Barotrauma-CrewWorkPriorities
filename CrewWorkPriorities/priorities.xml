@@ -689,9 +689,7 @@
       代班：平時值班者被叫走超過 20 秒，照值班表選一個手上工作優先度低於 watchpriority 的人接手（主控台「值班交接：代班，…」）；
       被叫走的人在值班表上的位置不變（只是他的時間停止累計）；20 秒內回來就不換人；沒人有空就等（「值班暫停」）。
       接手的人從頭值一整班，所以不會一直來回換人。玩家坐到同一座砲塔時，值班者改到附近另一座沒人用的砲塔。
-      敵蹤換人：已知敵蹤進入砲塔射界、或開始戰鬥時，如果值班者的武器技能比值班表上最好的、有空的人（不含醫師）低 swapskill（預設 10）以上，
-      馬上換那個人上來（主控台「值班交接：敵蹤 → 換上 A（武器 N）」），之後要平靜 60 秒才再輪班。換上來的人技能比較高，不會被換回去。
-      戰鬥崗位已經有人時不換（崗位本來就把技能好的人放到有威脅的砲塔，兩邊不搶人）；值班空著時遇到敵蹤，直接派最好的人。
+      有敵蹤時坐好的值班者不會被叫下來（見下方「砲位規劃」的「第二砲手」），平靜 60 秒後才再輪班；值班空著時遇到敵蹤，直接派最好的、有空的人（不含醫師）。
       人數：只有 1 個能值班的人時不輪班（他值到被叫走為止）；2 個人輪流；人越多每人輪到的間隔越長
       （8 個人、一班 8 分鐘，約每 64 分鐘輪一次）。班的長度不隨人數改變，同時值班的永遠只有 1 個人。
       下班的人立刻不算砲手：可以去做砲塔彈藥庫存、把槍放回軍械庫、充電這些平常的武器整備（安全官 profile 的最後一項也是補砲塔彈藥）。
@@ -719,23 +717,15 @@
       · 崗位不撤（BOSS 繞著船游、忽進忽出射界），只留 1 人補洞（危急損管時留 repairshare）；以前每來一個破洞就把砲手叫去修，
         一分半鐘被叫走四次，BOSS 一直撞。BOSS 離開或被擊殺 20 秒後恢復平常。主控台「[CWP] BOSS 戰：…」「BOSS 戰結束：…」。
     崗位不再來回換人：需要的砲塔變少時，多出來的砲手要等 8 秒（情況持續）才撤（危急損管例外），怪物進出射界不會讓人跑來跑去。
-      平時值班者會改坐「射界涵蓋已知敵蹤」的砲塔（不限射程，越近、越強的權重越高；要比目前的大 1.5 倍、
-      hold 秒內不再換），敵人進入射程就能開火、進而觸發戰鬥崗位。只有聲納發現不會直接算戰鬥（路過的怪魚太多）。
-    調度（swap="true"，只在戰鬥中）：每 2 秒依每座砲塔「瞄得到、射程內」的敵人算威脅值
-      （戰力 combatstrength / 100，0.5 到 20；越近越高），並且只在下面條件都成立時調動，一次一組，連續兩次判定相同才執行：
-      對調：兩個砲手都已坐在潛望鏡前、武器技能差至少 swapskill（預設 10）、熱的砲塔威脅至少是冷的 1.5 倍（且至少 1），
-            兩人離對方的潛望鏡都在 swaprange 內（預設 800，約 8 公尺；上下樓層距離算兩倍，爬梯比較慢），
-            兩人 hold 秒（預設 15）內都沒被調動過 → 技術好的去威脅大的砲塔。
-      移位：砲手所在砲塔威脅很低，附近（swaprange 內）有沒人用、威脅大 1.5 倍以上的砲塔 → 直接換過去。
-      玩家指令的砲手、玩家正在用的砲塔、指定 targettag 的砲手都不會被動。
+      平時值班者會改坐打得到已知敵蹤的砲塔（不限射程，見「砲位規劃」），敵人進入射程就能開火、進而觸發戰鬥崗位。
+      只有聲納發現不會直接算戰鬥（路過的怪魚太多）。玩家指令的砲手、玩家正在用的砲塔都不會被動。
     戰鬥崗位（combatgunners="6"，0 關閉；只在戰鬥中）：砲手的 profile 優先度（約 53）低於補破洞/修理/補給，
       戰鬥中大家都去修船、沒人還擊。現在每 2 秒決定要上砲的砲塔：先是「瞄得到、射程內有敵人」的，
       再來是射界裡有已知敵蹤、但還沒進射程的（繞著船游的怪）：敵人進射程前就有人坐好。
       人數 = 取最小（要上砲的砲塔數、combatgunners、可用人手 減 保留人手），至少 1 人；
       保留人手：船沒受損時只留 1 人應變（人手 3 人以上）；損管中 = 可用人手 × repairshare（預設 0.4）；
       危急損管 = crisisshare（0.6）。以前固定留四成，船好好的也有一半的人在旁邊沒事做、只有一兩座砲在打。
-      人選（技能只是排序不是限制）：已經坐在那座砲塔的人優先，其次依「武器技能 + profile 有 operateweapons 加 15
-      減 距離 減 醫師/代理醫師 20 減 機械/電機技能較高者×0.25（修理專家留著修）」。
+      人選（技能只是排序不是限制）：見「砲位規劃」的「戰鬥崗位」。
       正在滅火、救倒地的人、穿潛水裝、逃命或和入侵者戰鬥的人不會被叫去。
       崗位優先度 combatpriority（預設 toppriority + 0.2 = 59.2）高於所有修理/補洞，低於滅火、穿潛水裝；
       有保留人手時，崗位上的砲手不離開砲塔去急救（交給保留的人）。
@@ -772,7 +762,7 @@
     看前方（ahead="true"）：平時、沒有任何已知敵蹤、船速超過每秒 1 公尺時，值班者坐的砲塔如果瞄不到船前進的方向，
       改坐一座瞄得到的（最近的；換過後 60 秒內不再因為方向換）。一開始安排值班時也優先選瞄得到前方的砲塔。
       主控台「砲塔值班：船往右開、沒有敵蹤 → A 從 X 改到 Y（看前方）」。有敵蹤時照「敵蹤」規則換到面向敵人的砲塔。
-    砲位規劃（plan="true"，2.20.7 起；plan="false" 恢復上面 2.20.6 的「敵蹤換人」「調度」「戰鬥崗位人選」「看前方」規則）：
+    砲位規劃（2.20.7 起；2.27.0 移除更舊的做法和它的開關 plan、swap、swaprange、hold）：
       以前三套規則各自每 2 秒改派同一個 bot（值班的「有人使用改到」、戰鬥崗位的冷砲塔換位、調度互換），再加上敵蹤換人把坐好的值班叫下來：
       一個 bot 八分鐘被改派 19 次，每次都要走路爬梯，砲塔在這段時間沒人開火；聲納 90-105 公尺發現爬行者時值班不動（分數門檻 0.25），
       「看前方」還把值班從看得到敵人的砲塔移走。現在誰坐哪座只由一個地方決定：
@@ -792,7 +782,7 @@
         （射程內有敵人 30、要求掩護 20、射界有敵蹤或打得到領頭的敵人 15）− 威脅 × 武器技能 ÷ 10。只套用和現在不同的部分。
         值班者、正要接班的人、第二砲手在戰鬥崗位開始時直接變成崗位（不用走路、不重新挑人），崗位解除時原本的值班者留在原位繼續值班。
         坐在砲塔前、或 planhold 秒（預設 12）內剛改派過的砲手，只要他的砲塔還打得到任何已知敵人，就不會被換到別座，
-        他的砲塔也不會讓給別人（人手不夠時可以撤下來）。戰鬥崗位開著時調度互換（swap）不再執行。
+        他的砲塔也不會讓給別人（人手不夠時可以撤下來）。
       主控台「[CWP 射界] 值班轉向 上右砲塔：海蛇 方位 上方 92 公尺｜A 從 X（打不到）走過去約 N 秒」
       「[CWP 射界] 敵蹤：A 留在 X（打得到），第二砲手 B（武器 N）去 Y」「[CWP 射界] 值班交接：敵蹤（…）→ B 去 Y，A 在 X 等他坐好再下來」
       「[CWP 射界] 第二砲手轉向／第二砲手 B 從 Y 下來（原因）」「[CWP 射界] 戰鬥崗位：值班的人留在原來的砲塔，轉為崗位（A@X）」
@@ -802,8 +792,8 @@
       到船殼的距離、值班方位規則在每座砲塔、戰鬥崗位規劃在這批船員上（不重複、不派去不能用的砲塔、再算一次一樣、坐好的人不會被移走），
       以及現在的值班與崗位、上一次在遊戲裡做的規劃；失敗的那一行會寫出是哪座砲塔、哪個方位、哪個 bot。
     主控台：「砲塔值班：A（武器 N）→ 砲塔」「聲納：A 發現 X（方位 距離）」「砲塔值班：聲納（A）發現 X → B 從 砲塔1 改到 砲塔2」
-      「值班交接：換班／代班／敵蹤」「砲塔換班：… 沒有人能接」「值班暫停」「砲塔值班解除」「砲手調度：A ↔ B」；
-    cwp_status 的「砲塔：」行列出值班者（換班還剩幾分鐘）、輪值表（每個人本回合值了幾分鐘，每回合重設）、每座砲塔的威脅值和誰在用、已知敵蹤（依來源分類）、每座砲塔的彈藥與備彈、送彈中的人。watch/swap="false" 分別關閉。
+      「值班交接：換班／代班／敵蹤」「砲塔換班：… 沒有人能接」「值班暫停」「砲塔值班解除」；
+    cwp_status 的「砲塔：」行列出值班者（換班還剩幾分鐘）、輪值表（每個人本回合值了幾分鐘，每回合重設）、每座砲塔的威脅值和誰在用、已知敵蹤（依來源分類）、每座砲塔的彈藥與備彈、送彈中的人。watch="false" 關閉值班，combatgunners="0" 關閉戰鬥崗位。
 
   射界（<FieldsOfFire>，2.18.2 起；只限我方主潛艇、<Gunnery> 掃描到的砲塔）：船外有敵人時，先問「砲塔掩護得到嗎」，再決定要不要把人留在船上。
     每座砲塔：射界（原版的 rotationlimits，翻轉擺放的砲塔已經算進去，和原版判斷瞄不瞄得到的方法一樣）、
@@ -1002,7 +992,7 @@
     主控台「[CWP 攜帶] A：X 歸還（擁有者 陪同，已結束 12 分鐘）」「[CWP 攜帶] A 身上 N 件：有主 a、無主 b（無主：…）」（每 summary 秒一次）
     「[CWP 攜帶] A 換上 Y 失敗：Z 佔著 → 先收 Z（收進 工具帶）」「[CWP 攜帶] A：X 不再等著拿回手上」；
     cwp_carry [名字] 列出每個 bot 身上每件東西的擁有者、原因、拿了多久。
-    ledger="shadow" 收納照 2.20.6（只看背包格），只在主控台記「（影子）A：X 會歸還（…）」；ledger="off" 完全照 2.20.6。
+    不要 bot 自己歸還：<Tidy enabled="false">（照原版）。
 
   畫皮與寄生蟲（<Husks>，只限我方 bot）：畫皮每一擊都會種下寄生蟲，幾分鐘內進入末期，死後屍變成新的畫皮；
   原版 bot 會拿螺絲起子近戰、把昏倒的畫皮當成「已解決」走過去，然後全員感染。本模組：
@@ -1214,7 +1204,7 @@
     優先度 reshelvepriority（預設 12，比收納、補貨都低）；沒搬成的那件 20 分鐘內不再搬。
   主控台「[CWP 收納] 分區：醫療區 3、工作檯 2…」「A 要收 X（屬於醫療區）→ 藥櫃 @ 醫務室（醫療區）」「歸位：A 把 X 從…搬到…」；
     cwp_storage 列出每個櫃子的區、分區理由、內容、放錯幾件。
-  2.20.7 起（<Storage homes="true">，預設）：每類東西有固定的家，收東西和歸位只用同一個判斷，不再互相推翻。
+  2.20.7 起：每類東西有固定的家，收東西和歸位只用同一個判斷，不再互相推翻。
     · 類別比分區更細（看物品的功能，模組物品也一樣）：藥品、醫療器材、潛水與氧氣、反應爐燃料、電池、手持武器、手持彈藥、炸藥、
       工具、焊接燃料、原料、打撈戰利品（只能拆的殘骸、怪物皮、外星遺物）、食物與植物、零件（電子零件等）、其他。
     · 每一類在每個家（船；停靠時自家哨站也各算一處）有一個「主櫃」：有專用標籤的櫃子（原版 PreferredContainer，該區的優先）；
@@ -1246,7 +1236,7 @@
       指定主櫃：cwp_storage home <類別> <櫃子編號>，重選：cwp_storage home <類別> auto，只打 cwp_storage home 看清單。
     · 工作追蹤（cwp_trace）多一行：CWP 派的每趟差事怎麼結束（完成、自己放棄、被同類換掉、條件不再成立、被更急的事搶先、做太久）
       和誰接手，「[CWP 追蹤] A：收納(X) p=20 結束：被更急的事搶先（修理 p=53）（做了 4 秒）」，同一件 30 秒內只寫一次。
-    · homes="false" 回到 2.20.6 的選法（標籤 × 分區 × 同類 × 離 bot 的距離，距離最少算 0.05），收納和地板巡查交回原版，沒有集中。
+    · gather="false" 只停掉集中；<Storage enabled="false"> 全部交回原版。（2.27.0 移除更舊的選法和它的開關 homes。）
     · 測試：cwp:selftest 的「收納冒煙」用這一局真的載入的物品和船/哨站檢查：每個物品分得出類別；地圖上只有收納家具；製造機旁邊的
       櫃子是工作檯區；架子的接線判斷和遊戲裡的氧氣流一致；每件櫃子裡和地上的東西找到的家都是有空位、不跨處的收納家具；有空位的
       櫃子收得下時一定找得到家；收納和集中選同一個櫃子，收好後不會再被搬走；每類有庫存的都有一個主櫃；船外的 bot 不會被派去櫃子。
@@ -1753,9 +1743,7 @@
     · 哨站的空氣警告（airwarn，預設 40，以前是 <HomePort air>）：只說哨站的房間，由能在哨站說話的 bot 說；船上的房間照舊由互助的缺氧警告和損管負責，沒有新的廣播。
     · 抵達回報（「[CWP 哨站] 抵達自家哨站 …」）和以前一樣。出港前整備清單的哨站那一行現在列出哨站每台機器剩多少、備品對照留底（不夠時算缺）、
       哨站還沒修的東西（只是提醒，不擋出港），以及「船上缺的，站裡有：…」（船上沒有、哨站有超過留底的東西；只是建議，bot 不會把哨站的東西搬上船）。
-    舊設定：<HomePort> 還在的話照樣讀（九個屬性都讀，不會出現「不認得的屬性」），搬到新設定裡沒寫的地方：enabled 到 <Home enabled> 和 <Refuel station>，
-      oxygen、fuel、critical、lead、priority 到 <Refuel>，air 到 <Refuel airwarn>，spareoxygen、sparefuel 到 <Home reserveoxygen reservefuel>；
-      新設定有寫的以新的為準。主控台一行「[CWP 設定] <HomePort> 已併入 <Home>/<Refuel>：…」。之後請改成新的寫法，<HomePort> 可以刪掉。
+    舊設定：2.20.5 的 <HomePort> 不再讀取（2.27.0；開局說一次），請改寫成 <Home> 和 <Refuel>。
     主控台：哨站的機器照舊「[CWP 哨站]」，船上的機器「[CWP 換燃料]」。cwp_status 的「自家哨站維生」行改成「機器換燃料：…」（船和哨站分開列）。
   測試：cwp:selftest（機器換燃料與送到有空氣處 49 項：哪些機器、能放什麼、什麼時候換、什麼時候算維生、順序、從哪一處拿、派誰、出港備品、舊設定、沒空氣的人送去哪裡）。
     這一部分也還沒有在遊戲裡跑過：停靠自家哨站時看「[CWP 哨站]」的換氧氣、哨站沒有氧氣瓶時才向船上借，以及出港整備清單的哨站那一行。
@@ -1837,8 +1825,8 @@
   這一版回答上一次實玩的問題：陪同會卡住；乘客和自家哨站的人醫療太慢（3 位非船員死亡，救回來的倖存者心跳停止，被拖去等一場不會發生的手術，
     也沒有人做 CPR）；東西收得到處都是；家裡沒人保養；空罐沒有當成日常回收；值班慢，也不換到看得到威脅的砲塔；換裝備失敗、口袋塞滿用不到的東西；
     剩一點的燃料棒從來不用，每次都換新的。
-    做法不是每個功能再補一個特例，而是讓大家都會碰的東西各有一個主人：bot 身上的東西（攜帶帳本 <Carry>）、東西的家（<Storage homes>，每類一個主櫃）、
-    空罐的出口（<Empties>）、砲塔的座位（<Gunnery plan>）。下面只列新段、新屬性和「舊做法」（回到 2.20.6 的開關）；每個屬性的完整說明在設定區各元素上面的註解。
+    做法不是每個功能再補一個特例，而是讓大家都會碰的東西各有一個主人：bot 身上的東西（攜帶帳本 <Carry>）、東西的家（<Storage>，每類一個主櫃）、
+    空罐的出口（<Empties>）、砲塔的座位（<Gunnery>）。下面只列新段、新屬性和「舊做法」（回到 2.20.6 的開關）；每個屬性的完整說明在設定區各元素上面的註解。
     全部沒有在遊戲裡測試過。
 
   陪同（<Sites siteidle holdsteer outsidedoors>、<Escort dismisshome airfirst scooteron scooteroff scooterhold scooterhatch asideclear asidemax>、
@@ -1860,17 +1848,17 @@
     清醒但快沒氣的居民會被戴上面罩。medical.xml 多一列：手動電擊器治心跳停止，也能代替缺的 AED。
     舊做法：<Resuscitation cpr="false" lifefirst="false">、<Surgery arrestfirst="false" outsiders="false">、<Triage arrest="false">，其他屬性設 false。
 
-  收納（<Storage homes gather moves idlescan refillcheck workshop>）：每類東西在每一處（船、接上的自家哨站）有一個主櫃，記在櫃子的 cwphome 標籤上
+  收納（<Storage gather moves idlescan refillcheck workshop>）：每類東西在每一處（船、接上的自家哨站）有一個主櫃，記在櫃子的 cwphome 標籤上
     （跟著存檔）；所有收東西的路線都問同一個「家」，沒地方放時先帶著，不交給原版亂塞；平時把分散的東西集中到主櫃；充氣架要真的會充才算；
     製造機、拆解機 workshop 公尺內的櫃子算工作檯區。cwp_storage home 列出主櫃，cwp_storage home <種類> <櫃子編號> 指定、auto 改回自動。
-    舊做法：homes="false"（gather="false" 只停掉集中）。
+    gather="false" 只停掉集中；交回原版：<Storage enabled="false">。
 
-  攜帶帳本（新段 <Carry ledger grace unequipped free summary>、<Sidearm lock margin>、新指令 cwp_carry）：放到 bot 身上的每件東西都記下來，
+  攜帶帳本（新段 <Carry grace unequipped free summary>、<Sidearm lock margin>、新指令 cwp_carry）：放到 bot 身上的每件東西都記下來，
     工作、陪同、配槍、珍貴工具、玩家給的各自宣告要留的，沒人要的由順手整理收回（袋子裡的也算）；換裝備前先騰出那一格；
     原版「等一下拿回手上」unequipped 秒後放手；每個 bot 鎖定一把常備武器。
-    舊做法：ledger="shadow"（照 2.20.6 整理，只記錄帳本會收回什麼）或 ledger="off"、<Sidearm lock="false">。
+    照原版：<Tidy enabled="false">；配槍不鎖定：<Sidearm lock="false">。
 
-  家裡的保養（新段 <Upkeep enabled overhaul overhaulpriority overhaulhands round interval roundpriority restock restockextra medkeep restockpriority>）：
+  家裡的保養（新段 <Upkeep enabled overhaul overhaulpriority overhaulhands round interval roundpriority restock medkeep>）：
     停在友方前哨站或接上自家哨站時，低於 overhaul%（預設 95）的裝置整修到滿；每 interval 秒（預設 600）保養巡檢一輪；哨站備品低於 <Home> 的保留量時從船上搬。
     <Refuel> 新屬性 fuellead、leaveoxygen、leavefuel、topuppriority，預設 oxygen 35 → 50、fuel 25 → 5（乙醇改照時間換）。
     舊做法：<Upkeep enabled="false">、<Refuel oxygen="35" fuel="25" fuellead="0" leaveoxygen="0" leavefuel="0">。
@@ -1884,9 +1872,8 @@
     平時把船上剩的棒燒完；拿出來的由拿的人收好（用完的交給空罐回收）。
     舊做法：<ReactorFuel leftovers="false" burndown="false" putaway="false" wait="false" burnup="false">。
 
-  砲塔值班（<Gunnery plan planhold switchcost sectorhold second>）：一個規劃器決定誰坐哪座：值班換到打得到領頭敵人的砲塔，更好的砲手當第二砲手，
+  砲塔值班（<Gunnery planhold switchcost sectorhold second>）：一個規劃器決定誰坐哪座：值班換到打得到領頭敵人的砲塔，更好的砲手當第二砲手，
     不再把坐好的值班叫下來；戰鬥崗位一次排好；換座位、換方位都有保持時間。原版仍然只在砲塔的 AI 射程（35 公尺）內開火。
-    舊做法：<Gunnery plan="false">（2.20.6 的控制器）。
 
   測試：cwp:selftest 在回合中多跑九個煙霧測試（收納、砲位、醫療、陪同、保養、空罐、攜帶、燃料棒、搶救），用這一局真的內容、船和船員，
     失敗時寫出物品、裝置或人名。都還沒在遊戲裡跑過。
@@ -1982,7 +1969,7 @@
     等 callwait 秒沒人來才自己去。心肺停止時不會為了繃帶之類停 CPR；原版氧氣低於 0 時送來的救命品分數高過 CPR，一定先用。
     舊做法：runner="false"。
 
-  照顧者順序（<Medical caregivers>）：profile（預設）＝2.20.7 的順序；skill＝醫療技能高的先去（選用）。工作板的救治每個病人只給一個人，
+  誰去救（<Medical caregivers>）：profile（預設）＝醫官和 profile 有急救的人；skill＝危急時其他人也可以（選用）。工作板的救治每個病人只給一個人，
     玩家在處理不危急的病人時不派 bot；危急、心肺停止的人玩家抓著 bot 照樣救；同房間的人可以幫忙救命（不拿租約）。
     舊做法：caregivers="profile"（就是預設）。
 
@@ -2379,7 +2366,7 @@
   「船外增援走工作板、事故後收尾回到備戰」：在船外被圍的玩家和倒在外面的人，由工作板派武裝增援（和登敵船同一套風險上限）；
     每個破洞、火災、敵船戰鬥在船安靜下來後列收尾清單（重開門、巡查、收潛水衣、放回滅火器、補彈），全部完成才說「回到備戰」；
     聲響和煙霧線索交給工作板派人查看；潛水衣有收好的期限；出港檢查列出狀況偏低的引擎、壓艙泵、聲納。
-    另有內部整理（撤離和待命的物件共用底層、陪同與顧爐的狀態鏡像、名冊多存兩個位元），行為不變。
+    另有內部整理（撤離和待命的物件共用底層、名冊多存兩個位元），行為不變。
     玩家只被計算，從不被指派；你的命令永遠優先。每一項都有自己的開關（false＝2.22.4）；cwp_board legacy（2.22.9 起退役） 照樣讓整個回合回到 2.20.7。
     只做了離線檢查和一輪程式審查，從沒在遊戲裡跑過。補丁數不變（伺服器 98 個，遊戲本體 99 個）。
 
@@ -2395,15 +2382,14 @@
     · 線索查看（<IncidentFixes survey cluehorizon>）：線索保留 600 秒，由工作板派人；平常是雜事，破洞旁邊的敲擊聲/爆炸聲才稍微優先。
     · 潛水衣期限（<ShipFixes suitdeadline suitminutes>）：船安靜 5 分鐘內要收好，逾時改放最近有空位的櫃子；你身上的不算。
     · 出港裝置（<ShipFixes readydevices>）：引擎、壓艙泵、聲納低於整修門檻時列出，說一次「出港前：…狀況偏低，要整修。」
-    · 陪同與顧爐的狀態鏡像（<MachineFixes mirrors>）：2.22.4 沒做的部分補上，只讀不寫。
 
   F3：[CWP 登艦] 在水中…→ 某人跟出去／派不出人；[CWP 收尾] 等事故穩定 → 收尾中、→ 完成（用時 N 秒）、紅字 逾時放棄；
-    [CWP 查看] 線索 → 派人／過期；[CWP 狀態] 鏡像不合法的轉移（不應該出現）。
-    回合報告多了 開放水域、收尾、查看，狀態機那行多「鏡像 不合法轉移 m、同時超過觀察時限最多 h」；
-    RESULT 多了 water_cover、water_nobody、water_diff、recov_done、recov_overdue、recov_doors、clue_expired、mirror_illegal、mirror_late。
-    cwp_board check 多三組：開放水域、收尾、查看；狀態機組多一行（陪同與顧爐鏡像沒有不合法的轉移）。
-  請回報：開放水域那行（求援幾次、有人去幾次、死信最常見的理由、舊規則不同幾次、舊增援自己派必須是 0）、
-    收尾那行（完成、逾時放棄、最常卡哪一項、重開門幾扇）、查看那行（過期幾條）、有沒有紅字「逾時放棄」或「鏡像不合法的轉移」。
+    [CWP 查看] 線索 → 派人／過期。
+    回合報告多了 開放水域、收尾、查看；
+    RESULT 多了 water_cover、water_nobody、recov_done、recov_overdue、recov_doors、clue_expired。（2.27.0：數到 0 的欄位不寫。）
+    cwp_board check 多三組：開放水域、收尾、查看。
+  請回報：開放水域那行（求援幾次、有人去幾次、死信最常見的理由、舊增援自己派必須是 0）、
+    收尾那行（完成、逾時放棄、最常卡哪一項、重開門幾扇）、查看那行（過期幾條）、有沒有紅字「逾時放棄」。
   已知的估計和限制：A29–A38（見 ARCHITECTURE）；戰鬥時擋著的門數量是估計（BattleDoors 的唯讀清單 2.22.6 才加）；
     水中的人只算 waterrange 內、照原版戰鬥力換算的強度；電池、焊槍燃料、反應爐手動只回報不處理（2.22.8 才有負責人）。
 
@@ -2426,14 +2412,13 @@
     · 分格執行（<RuntimeFixes slicer framecap slicedms phasebudget>）：CWP 不再在同一格畫面做完一整秒的工作，大掃描分散在各格。
     · 破洞放棄記在失敗記憶（<DamageFixes leakmemory>）：同一個 bot 對同一個破洞放棄兩次，180 秒內不再派他，連工作板的補洞工作也一樣。
     · <Dispatch enabled> 退休：還寫著時印一次「設定 Dispatch.enabled 已退休（2.17.1 據點路徑已刪除…）」。
-    · 陪同出艙和反應爐看守的狀態鏡像沒有做（<MachineFixes mirrors> 當時沒有作用；2.22.5 補上）。
 
-  F3：[CWP 船況]（狀態轉換、與舊旗標不一致是細節）、[CWP 事故] 破洞／火災（開始、沒人管、控制住）、紅字「沒人派也沒說原因」、
+  F3：[CWP 船況]（狀態轉換）、[CWP 事故] 破洞／火災（開始、沒人管、控制住）、紅字「沒人派也沒說原因」、
     [CWP 效能] 相位「…」連續 3 秒超過預算、[CWP 名冊] 狀態機比舊判斷鬆（不應該出現）、[CWP 狀態] 不變式。
-    回合報告多了 效能、船況、名冊、狀態機、事故、損管舊路徑；RESULT 多了 frame_max、frame_slow、phase_max、lazy、l3_looser、ship_diff、
+    回合報告多了 效能、船況、名冊、狀態機、事故、損管舊路徑；RESULT 多了 frame_max、frame_slow、phase_max、lazy、l3_looser、
     inc_breach、inc_fire、inc_unexplained、oldpath。cwp_board check 多四組：效能、狀態機、事故、損管舊路徑。
   請回報：「損管舊路徑」那行（P1 四個數字和 P2 應該是 0；P3 共用不算舊路）、效能那行的最慢畫格和超過 8 毫秒的格數、
-    船況的「與舊旗標不一致」、名冊的「比舊的鬆」（必須是 0）、有沒有紅字「沒人派也沒說原因」。
+    名冊的「比舊的鬆」（必須是 0）、有沒有紅字「沒人派也沒說原因」。
   已知的估計和限制：A20–A28（見 ARCHITECTURE）；Cadence.Due 只有五處用，其他 127 個計時器還沒錯開；船員狀態機每秒重新問一次各項判斷
     （名冊的列把倒地和不適合、命令和反射合在一起，分不開）；醫療回報一次看一個人，一個 Neurotrauma 傷患可能超過畫格上限幾毫秒。
 
@@ -4014,7 +3999,7 @@
          不順路帶回借出的瓶子、召回時也不停哨站的工作。
        reserveoxygen、reservefuel：哨站自己留的氧氣瓶和燃料，船上只有維生時才向哨站借，而且不借到低於這個數；出港前哨站少於這個數時整備清單會報 -->
   <Home enabled="true" stationhands="2" subwatch="2" linger="10" recalldwell="8" reserveoxygen="3" reservefuel="2" />
-  <!-- 機器換燃料（2.20.6，取代 2.20.5 的 <HomePort>；舊的 <HomePort> 還在的話照樣讀，這裡沒寫的才用舊的）：家裡每台要補燃料的機器
+  <!-- 機器換燃料（2.20.6，取代 2.20.5 的 <HomePort>）：家裡每台要補燃料的機器
        （製氧箱、乙醇發電機…）由一個有空的 bot 換上同一處最滿的那一個；oxygen 供氧機器裡的氧氣瓶低於幾 %、fuel 其他燃料低於幾 % 就換（空了一定換）。
        station：照顧自家哨站的機器（停靠時，或有船員在哨站裡；沒有 DLC 時不起作用）。sub：船上的機器 critical（預設，只在船上有人缺氧時換）、all（都照顧）、off（不管）。
        平時是雜務（priority，預設 30，哨站的排在船上的後面）；有人的房間（或隔壁）氧氣低於 critical%，或製氧箱 lead 秒內會燒完時，改成維生優先（約 59.35，只比換燃料棒低）。
@@ -4036,14 +4021,12 @@
        保養巡檢：每 interval 秒（預設 600）平時，輪流一個工程師、機械師或助手走一遍家裡的房間（船，接上時哨站照 <Home> 的閘門）。
        人到了，壞的、漏的就有人知道（照原版回報），磨損的停靠時可以整修；結束時一行「[CWP 保養] 保養巡檢第 N 輪完畢：X 看了 18 間…｜發現：…」。
        優先度 roundpriority（預設 28，在醫療巡房和值班之下）。round="false" 不巡。
-       哨站補貨：接上自家哨站、平時，哨站某種備品低於 <Home reserveoxygen reservefuel> 時，由船上有空的人把船上多的一個一個搬過去，
-       補到保留量再多 restockextra 個（預設 3）；船上要留整備清單的數量，乙醇這種醫療也要用的材料再多留 medkeep 個（預設 4）。
-       搬過去的就算哨站的（不會被帶回船上）。優先度 restockpriority（預設 26）。restock="false" 不搬（整備清單又會說「出港前從船上搬一些過去」）。
-       主控台「[CWP 保養] 搬 2 瓶醫用酒精到哨站（哨站備品 1 → 3，船上留 4）」。cwp_status 的「停靠整修／保養巡檢／哨站補貨」三行。
-       2.22.1：<HomeFixes stationstock> 和 loop 都開著、而且工作板真的接 restock（沒關、沒被 cwp_board shadow 或連續失敗擋下）時，
-       哨站補貨讓給母港的「哨站備品」工作（一趟搬滿口袋、照機器數和用量），這裡不再一次搬一個；
-       哨站居民正在修的東西，停靠整修跳過不搶。 -->
-  <Upkeep enabled="true" overhaul="95" overhaulpriority="14" overhaulhands="2" round="true" interval="600" roundpriority="28" restock="true" restockextra="3" medkeep="4" restockpriority="26" />
+       哨站補貨：接上自家哨站、平時，哨站的備品低於目標（每台機器 2 個、加 <Home reserveoxygen reservefuel>、加這次停靠用掉的 1.5 倍）時，
+       有空的人把船上多的一趟搬滿口袋送過去（母港的「哨站備品」工作）；船上要留整備清單的數量，乙醇這種醫療也要用的材料再多留 medkeep 個（預設 4）。
+       搬過去的就算哨站的（不會被帶回船上）。restock="false" 不搬（整備清單又會說「出港前從船上搬一些過去」）。
+       2.27.0：restock 真的管這件事了；restockextra、restockpriority 是舊的一次搬一個用的，已經移除。
+       cwp_status 的「停靠整修／保養巡檢」兩行。哨站居民正在修的東西，停靠整修跳過不搶。 -->
+  <Upkeep enabled="true" overhaul="95" overhaulpriority="14" overhaulhands="2" round="true" interval="600" roundpriority="28" restock="true" medkeep="4" />
   <!-- 珍貴工具：只在危急時使用，之後歸位 -->
   <Precious items="ekutility_metalfoam_gun,ekutility_metalfoam_tank,fixfoamgrenade" />
   <!-- 危急時對密集破洞丟泡沫手榴彈；enabled="false" 關閉 -->
@@ -4128,10 +4111,9 @@
          false：只用有宣告或 medical.xml 有寫的（照舊）。回合開始時生效。
        derivedweight="0.5"：推出來的物品和其他物品（medical.xml、Neurotrauma、有宣告的）治同一個病症時，它的得分最多是那些物品的這麼多倍，
          所以一定先用有根據的（0 到 1；1：不降）。旁邊沒有其他物品時不降。
-       2.21.0（工作板的救治）：caregivers="profile"（預設，和 2.20.7 一樣）：誰去救誰的順序和 2.20.7 一樣——已經在處理的醫官繼續、有空的醫官
-         （危急的人和玩家：離得比急救員近或 150 像素內的醫官）、代理醫官、已經在處理的急救員、最近的急救員（同距離 ID 小的先），最後才是在忙的醫官；
-         工作板開著時這個順序決定誰拿「救治」，一個病人一個人拿，主控台「[CWP 交班] 救治 Carlton：Jina 拿到｜有空的醫官」。
-         caregivers="skill"（選用）：改成有空的醫官和急救員裡醫療技能最高的先去；危急又沒有這些人有空時才找其他人（醫療知識仍限制低技能的人能給什麼）；
+       2.21.0（工作板的救治）：caregivers="profile"（預設）：醫官、代理醫官和 profile 有急救的人可以去；誰去由工作板決定
+         （距離、技能、手上的事、危不危急），一個病人一個人拿，主控台「[CWP 交班]」。
+         caregivers="skill"（選用）：危急時其他人也可以去（醫療知識仍限制低技能的人能給什麼）；
          沒有醫官、最高的醫療技能不到 40 時說一次「[CWP 人手] 沒有醫官：Jina（醫療 29）只能做基本急救，重傷請玩家處理」。
        2.21.1 醫療 hotfix：verify="true"：物品自己宣告能治、但它自己的效果不降那個病症的（例如 DSW 急救包對縫合後的傷口），bot 不用；
          效果只作用在使用的人自己身上的（例如 UNSC Hemostatic Foam），只用在自己身上，不拿去治別人、也不說缺它。
@@ -4322,10 +4304,10 @@
   <Minds strength="0.5" refuse="true" orders="line" lines="true" />
   <!-- 游泳順暢化（抄捷徑、過頭算到、弧線過彎、游泳/走路不來回切換）；enabled="false" 恢復原版 -->
   <Swimming enabled="true" />
-  <!-- 砲塔值班（離港時永遠一人站崗，shift 秒換班、照值班表輪流，0 = 不輪班；份額見 <Profile watch>）、戰鬥崗位（戰鬥中面向敵蹤的砲塔都派人，船沒受損只留一人應變）、依威脅調度砲手與戰鬥中送砲彈；watch/swap/ammorunner="false"、combatgunners="0" 關閉；
+  <!-- 砲塔值班（離港時永遠一人站崗，shift 秒換班、照值班表輪流，0 = 不輪班；份額見 <Profile watch>）、戰鬥崗位（戰鬥中面向敵蹤的砲塔都派人，船沒受損只留一人應變）、戰鬥中送砲彈；watch/ammorunner="false"、combatgunners="0" 關閉；
        shootrocks="false" 不打擋路的可破壞岩石（航道上會傷船的冰刺照打）；sweep：沒目標時來回掃、潛望鏡沿砲口看得更遠；ahead：沒敵蹤時值班坐瞄得到前方的砲塔；
-       plan：砲位規劃（2.20.7，false 恢復舊規則）、planhold 改派後至少坐幾秒、switchcost 換砲塔的代價（秒）、sectorhold 值班轉向後幾秒內不再轉、second 有敵蹤時派第二砲手 -->
-  <Gunnery watch="true" watchpriority="50" shift="480" swap="true" swaprange="800" swapskill="10" hold="15" combatgunners="6" combatpriority="59.2" repairshare="0.4" crisisshare="0.6" ammorunner="true" lowammo="25" shootrocks="false" sweep="true" ahead="true" callouts="true" bossstrength="800" bossrange="90" plan="true" planhold="12" switchcost="8" sectorhold="10" second="true" />
+       swapskill：技能高多少才換人或當第二砲手；planhold 改派後至少坐幾秒、switchcost 換砲塔的代價（秒）、sectorhold 值班轉向後幾秒內不再轉、second 有敵蹤時派第二砲手 -->
+  <Gunnery watch="true" watchpriority="50" shift="480" swapskill="10" combatgunners="6" combatpriority="59.2" repairshare="0.4" crisisshare="0.6" ammorunner="true" lowammo="25" shootrocks="false" sweep="true" ahead="true" callouts="true" bossstrength="800" bossrange="90" planhold="12" switchcost="8" sectorhold="10" second="true" />
   <!-- 射界：砲塔掩護得到的敵人不讓採礦的人留在船上。reach 射程倍率（以砲塔真正的射程為準，不是聲納範圍）、grace 還沒人坐上的砲塔算掩護幾秒、
        hold 要求掩護後戰鬥崗位維持幾秒、large 多強算大型（軌道砲、深水炸彈只算掩護大型的）、sight 中間有岩壁不算；
        <Gun item="…" kind="…" reach="…" minrange="…" against="…" /> 覆寫個別砲塔或整個種類（說明見上方「射界」） -->
@@ -4357,17 +4339,17 @@
        背包滿到補貨放不下時，以補貨的優先度（上限 fullpriority）先收 -->
   <Tidy enabled="true" priority="20" fullpriority="45" />
   <!-- 攜帶帳本（2.20.7）：記下 bot 身上每件東西是誰、為什麼拿的；沒人要的由收納送回它的家，包括袋子裡的（cwp_carry 可看）。
-       ledger：on = 照帳本歸還；shadow = 收納照 2.20.6，只記錄「會歸還」的；off = 完全照 2.20.6。
+       不要 bot 自己歸還：<Tidy enabled="false">（照原版）。
        grace：原版的工作（修理、補洞、急救…）或戰鬥結束後，拿來的東西再留幾秒；unequipped：原版換手清單幾秒後放手（0 = 照原版）；
        free：換上東西時手上或那一格被佔著，先收進袋子騰位；summary：每個 bot 每幾秒記一行「身上 N 件：有主 a、無主 b」（0 = 不記） -->
-  <Carry ledger="on" grace="60" unequipped="60" free="true" summary="600" />
+  <Carry grace="60" unequipped="60" free="true" summary="600" />
   <!-- 分區收納：櫃子依位置分區（醫療/工作檯/工程/主控/出入口/軍械/貨艙），收東西放進該區；reshelve：平時把放錯區的搬回去
-       （2.20.7）homes：每類東西一個主櫃，收東西、歸位、騰位都問同一個判斷（false = 2.20.6 的選法）；gather：平時把散開的搬回主櫃，
+       （2.20.7）每類東西一個主櫃，收東西、歸位、騰位都問同一個判斷；gather：平時把散開的搬回主櫃，
        全船同時最多 moves 件，閒著的 bot 每 idlescan 秒找一次；refillcheck：只有真的會充的架子才算充氣架/充電座；
        workshop：製造機/拆解機旁邊幾公尺內的櫃子算工作檯區（0 = 不用）；cwp_storage home <類別> <櫃子編號> 指定主櫃
        （2.22.1：玩家指定的主櫃另外記一個標籤，母港搬多的東西時不從那裡拿；歸位不拿玩家的東西；
        在家時 <HomeFixes stationtidy> 開著，[CWP 收納] 每件東西每次停靠只寫一行） -->
-  <Storage enabled="true" reshelve="true" reshelvepriority="12" range="6" homes="true" gather="true" moves="2" idlescan="10" refillcheck="true" workshop="5" />
+  <Storage enabled="true" reshelve="true" reshelvepriority="12" range="6" gather="true" moves="2" idlescan="10" refillcheck="true" workshop="5" />
   <!-- 口袋收納：bot 把該帶的東西收進身上的工具帶/藥品腰帶/子彈帶/背包，主欄位留給撿東西 -->
   <Pockets enabled="true" />
   <!-- 隨手充電換氣：櫃子裡或身上裝備的氧氣瓶/電池低於 below% 就換一個滿的，舊的拿去充；priority 比收納高、比工作低；

@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The crew work board's runtime (2.21.0, DESIGN D.4 adapted). Two halves, because WorldState.Refresh (and so
     /// Refreshed) also runs inside vanilla's target loops (a RescueAll IsValidTargetForAI postfix, another bot's update):
-    /// <see cref="Compute"/>, once a second at the end of WorldState.Refreshed, only reads and decides (roster, chart, feed
+    /// <see cref="ComputeRoster"/> and <see cref="ComputeSolve"/>, once a second at the end of WorldState.Refreshed, only reads and decides (roster, chart, feed
     /// and lease sweeps, minds, clearing, sequencer, backlog, invariants) into a queue of actions; <see cref="Apply"/>, from
     /// each bot's SortObjectives prefix before the modules run, carries out that bot's queued actions (the kinds' OnGrant,
     /// OnPark, OnResume, OnEnd: creating, binding and removing objectives) and the board-wide ones. Game thread only,
@@ -34,7 +34,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class WorkBoard
     {
-        /// <summary>The module: the leases that end with a round and its &lt;Board&gt; settings (its 1 Hz decisions run from WorldState.Refreshed, see <see cref="Compute"/>; its actions from Heartbeat, see <see cref="Apply"/>).</summary>
+        /// <summary>The module: the leases that end with a round and its &lt;Board&gt; settings (its 1 Hz decisions run from WorldState.Refreshed, see <see cref="ComputeRoster"/>; its actions from Heartbeat, see <see cref="Apply"/>).</summary>
         internal static Module Register() => new Module("工作板")
         {
             Release = () =>

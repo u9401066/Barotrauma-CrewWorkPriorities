@@ -15,8 +15,7 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled) { return "分區收納：關閉"; }
             if (mapSub == null) { return "分區收納：還沒建立（回合中第一次收東西時建立）"; }
             string current = Running(null) == 0 ? "" : $"｜進行中：{string.Join("、", moves.Where(m => m.Bot != null).Select(m => $"{m.Bot.Name} 搬 {m.Item.Name} → {Name(m.To.Zone)}"))}";
-            string homes = Settings.Homes ? $"｜{ScatterLine()}" : "（主櫃關閉：homes=false）";
-            return $"分區收納：{ZoneCounts()}{homes}｜歸位 {moved} 次（其中送去充電/充氣 {refills}、集中 {gathered}）、沒完成 {failedMoves} 次{(Settings.Reshelve ? "" : "（歸位關閉）")}{current}";
+            return $"分區收納：{ZoneCounts()}｜{ScatterLine()}｜歸位 {moved} 次（其中送去充電/充氣 {refills}、集中 {gathered}）、沒完成 {failedMoves} 次{(Settings.Reshelve ? "" : "（歸位關閉）")}{current}";
         }
 
         /// <summary>
@@ -48,8 +47,8 @@ namespace CrewWorkPriorities
             mapUntil = double.NegativeInfinity;
             EnsureMap(GameClock.Now);
             var sb = new StringBuilder();
-            sb.AppendLine($"[CWP] 分區收納：{ZoneCounts()}（範圍 {Settings.Range / 100f:0} 公尺；歸位 {(Settings.Reshelve ? "開" : "關")}；主櫃 {(Settings.Homes ? "開" : "關")}；集中 {(Settings.Homes && Settings.Gather ? "開" : "關")}）");
-            if (Settings.Homes) { sb.AppendLine(HomesReport()); }
+            sb.AppendLine($"[CWP] 分區收納：{ZoneCounts()}（範圍 {Settings.Range / 100f:0} 公尺；歸位 {(Settings.Reshelve ? "開" : "關")}；集中 {(Settings.Gather ? "開" : "關")}）");
+            sb.AppendLine(HomesReport());
             foreach (var group in boxes.Values.GroupBy(b => b.Zone).OrderBy(g => g.Key == Zone.None ? 99 : (int)g.Key))
             {
                 sb.AppendLine($"== {Name(group.Key)}");

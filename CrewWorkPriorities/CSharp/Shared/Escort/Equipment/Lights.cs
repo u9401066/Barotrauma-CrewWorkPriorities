@@ -38,7 +38,6 @@ namespace CrewWorkPriorities
         private const float Faint = 1.25f;
         /// <summary>A player's beam points where they look (bots always look at what they're after).</summary>
         private const float BeamHalf = 0.5f;
-        private const float MinCharge = 20f;
 
         internal static bool IsFlashlight(Item item) =>
             item != null && !item.Removed && item.Condition > 0f && (item.Prefab.Identifier == Flashlight || item.HasTag(Flashlight)) && item.GetComponent<LightComponent>() != null;
@@ -67,12 +66,6 @@ namespace CrewWorkPriorities
         /// <summary>Its light: on the gun in its hands, on its head or in its hand.</summary>
         internal static bool Has(Character bot) =>
             bot?.Inventory?.FindItem(i => Works(i) && (bot.HasEquippedItem(i) || (i.Container != null && Weapons.IsWeapon(i.Container))), recursive: true) != null;
-
-        /// <summary>The nearest working one aboard, in a cabinet or on the floor, not on somebody's gun.</summary>
-        internal static Item Find(Character bot) =>
-            Item.ItemList.Where(i => Works(i, MinCharge) && i.GetRootInventoryOwner() is not Character && Loadout.IsRestockSource(i, bot) && !Precious.IsPrecious(i) &&
-                    !Outfit.IsReserved(i, bot) && (i.Container == null || !Weapons.IsWeapon(i.Container)) && !Armory.IsLocked(i, bot))
-                .OrderBy(i => Vector2.DistanceSquared(i.WorldPosition, bot.WorldPosition)).FirstOrDefault();
 
         /// <summary>Someone on the team can make it out: close by, or in their light.</summary>
         internal static bool Seen(Character target, IEnumerable<Character> team)

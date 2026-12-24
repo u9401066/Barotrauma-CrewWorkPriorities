@@ -379,11 +379,7 @@
   <cwp.setting.gunnery.watch.desc>航行中、ボット1人が砲台に残ります。</cwp.setting.gunnery.watch.desc>
   <cwp.setting.gunnery.watchpriority>当直の優先度</cwp.setting.gunnery.watchpriority>
   <cwp.setting.gunnery.shift>当直の1回の時間（秒）</cwp.setting.gunnery.shift>
-  <cwp.setting.gunnery.swap>砲手の入れ替え</cwp.setting.gunnery.swap>
-  <cwp.setting.gunnery.swap.desc>戦闘中、腕のいい砲手を、近くのより脅威の大きい砲台へ移します。</cwp.setting.gunnery.swap.desc>
-  <cwp.setting.gunnery.swaprange>入れ替えの距離</cwp.setting.gunnery.swaprange>
   <cwp.setting.gunnery.swapskill>入れ替えに必要なスキル差</cwp.setting.gunnery.swapskill>
-  <cwp.setting.gunnery.hold>入れ替え後の維持時間（秒）</cwp.setting.gunnery.hold>
   <cwp.setting.gunnery.combatgunners>戦闘配置の砲手数</cwp.setting.gunnery.combatgunners>
   <cwp.setting.gunnery.combatpriority>戦闘配置の優先度</cwp.setting.gunnery.combatpriority>
   <cwp.setting.gunnery.repairshare>修理に残す乗組員の割合</cwp.setting.gunnery.repairshare>
@@ -401,8 +397,6 @@
   <cwp.setting.gunnery.callouts.desc>戦闘配置中、ボットが敵の位置を無線で伝えます。</cwp.setting.gunnery.callouts.desc>
   <cwp.setting.gunnery.bossstrength>ボスとみなす強さ</cwp.setting.gunnery.bossstrength>
   <cwp.setting.gunnery.bossrange>ボスの距離</cwp.setting.gunnery.bossrange>
-  <cwp.setting.gunnery.plan>砲台の割り振り</cwp.setting.gunnery.plan>
-  <cwp.setting.gunnery.plan.desc>誰がどの砲台につくかを1つの計画で決めます。オフ：以前の制御方式。</cwp.setting.gunnery.plan.desc>
   <cwp.setting.gunnery.planhold>新しい砲台を維持する時間（秒）</cwp.setting.gunnery.planhold>
   <cwp.setting.gunnery.switchcost>砲台を替えるコスト（秒）</cwp.setting.gunnery.switchcost>
   <cwp.setting.gunnery.sectorhold>担当方向を維持する時間（秒）</cwp.setting.gunnery.sectorhold>
@@ -750,15 +744,6 @@
   <cwp.setting.refuel.leaveoxygen>離れるときの酸素（%）</cwp.setting.refuel.leaveoxygen>
   <cwp.setting.refuel.leavefuel>離れるときの燃料（%）</cwp.setting.refuel.leavefuel>
   <cwp.setting.refuel.topuppriority>補充の優先度</cwp.setting.refuel.topuppriority>
-  <cwp.setting.homeport.enabled>旧：有効</cwp.setting.homeport.enabled>
-  <cwp.setting.homeport.oxygen>旧：酸素</cwp.setting.homeport.oxygen>
-  <cwp.setting.homeport.fuel>旧：燃料</cwp.setting.homeport.fuel>
-  <cwp.setting.homeport.critical>旧：危険</cwp.setting.homeport.critical>
-  <cwp.setting.homeport.lead>旧：余裕時間</cwp.setting.homeport.lead>
-  <cwp.setting.homeport.priority>旧：優先度</cwp.setting.homeport.priority>
-  <cwp.setting.homeport.air>旧：空気の警告</cwp.setting.homeport.air>
-  <cwp.setting.homeport.spareoxygen>旧：予備の酸素</cwp.setting.homeport.spareoxygen>
-  <cwp.setting.homeport.sparefuel>旧：予備の燃料</cwp.setting.homeport.sparefuel>
   <cwp.setting.floorsweep.enabled>有効</cwp.setting.floorsweep.enabled>
   <cwp.setting.floorsweep.enabled.desc>床に残された物を拾って収納します。</cwp.setting.floorsweep.enabled.desc>
   <cwp.setting.floorsweep.priority>優先度</cwp.setting.floorsweep.priority>
@@ -771,8 +756,6 @@
   <cwp.setting.storage.reshelve.desc>平時に、違う区画にある物を元の区画へ戻します。</cwp.setting.storage.reshelve.desc>
   <cwp.setting.storage.reshelvepriority>棚に戻す優先度</cwp.setting.storage.reshelvepriority>
   <cwp.setting.storage.range>区画に含める距離</cwp.setting.storage.range>
-  <cwp.setting.storage.homes>メイン保管棚</cwp.setting.storage.homes>
-  <cwp.setting.storage.homes.desc>種類と場所ごとに、メインの保管棚を1つ決めます。</cwp.setting.storage.homes.desc>
   <cwp.setting.storage.gather>メイン保管棚に集める</cwp.setting.storage.gather>
   <cwp.setting.storage.gather.desc>平時に、散らばった備蓄をメイン保管棚に集めます。</cwp.setting.storage.gather.desc>
   <cwp.setting.storage.moves>同時に運ぶ数</cwp.setting.storage.moves>
@@ -784,7 +767,6 @@
   <cwp.setting.tidy.enabled.desc>ボットがアイテムをキャビネットに片付けます。</cwp.setting.tidy.enabled.desc>
   <cwp.setting.tidy.priority>優先度</cwp.setting.tidy.priority>
   <cwp.setting.tidy.fullpriority>満杯時の優先度</cwp.setting.tidy.fullpriority>
-  <cwp.setting.carry.ledger>携行台帳</cwp.setting.carry.ledger>
   <cwp.setting.carry.grace>猶予（秒）</cwp.setting.carry.grace>
   <cwp.setting.carry.unequipped>手放すまでの時間（秒）</cwp.setting.carry.unequipped>
   <cwp.setting.carry.free>先に場所を空ける</cwp.setting.carry.free>
@@ -801,9 +783,7 @@
   <cwp.setting.upkeep.roundpriority>見回りの優先度</cwp.setting.upkeep.roundpriority>
   <cwp.setting.upkeep.restock>前哨基地の補充</cwp.setting.upkeep.restock>
   <cwp.setting.upkeep.restock.desc>前哨基地の予備が基準を下回ると、艦の余剰から補充します。</cwp.setting.upkeep.restock.desc>
-  <cwp.setting.upkeep.restockextra>余分に補充する数</cwp.setting.upkeep.restockextra>
   <cwp.setting.upkeep.medkeep>艦に残す医療用燃料</cwp.setting.upkeep.medkeep>
-  <cwp.setting.upkeep.restockpriority>補充の優先度</cwp.setting.upkeep.restockpriority>
   <cwp.setting.bans.enabled>有効</cwp.setting.bans.enabled>
   <cwp.setting.bans.enabled.desc>禁止リストを適用します。オフ：禁止アイテムは普通のアイテムに戻ります。</cwp.setting.bans.enabled.desc>
   <cwp.setting.bans.stores>ショップ</cwp.setting.bans.stores>
@@ -1210,7 +1190,6 @@
   <cwp.section.helm>操舵の当直</cwp.section.helm>
   <cwp.section.home>拠点</cwp.section.home>
   <cwp.section.homefixes>母港の修正</cwp.section.homefixes>
-  <cwp.section.homeport>母港（旧）</cwp.section.homeport>
   <cwp.section.homestock>備蓄の目標</cwp.section.homestock>
   <cwp.section.husks>ハスク</cwp.section.husks>
   <cwp.section.incidentfixes>緊急事態の修正</cwp.section.incidentfixes>

@@ -13,7 +13,7 @@ What it reads (only lines CWP writes, plus vanilla's round markers):
   - counts: journal lines (交班 leases, 人手 backlog, 名冊, 心智: lines that start with the tag), [CWP 稽核] lines, and from the trace ([CWP 追蹤]) the
     A->B->A flips within 10 s with idle (idle<->X).
   - "[CWP RESULT]" as it stands (2.22.2: perf_avg/perf_slow/log_peak in it); its "inv=" (2.22.0: the round's distinct
-    invariant violations) is summed.
+    invariant violations) is summed. Since 2.27.0 a counter that isn't in the line was 0.
   - 2.22.2: CWP's own log file (ModConfigs/CrewWorkPriorities/logs/cwp_<yyyyMMdd_HHmmss>.log, every level, also the detail
     lines the quiet console hides): its "HH:mm:ss.fff L area text" lines are read like console lines (the date from the
     file name). Counted per round: dead letters (死信), incident lines ([CWP 事故]), the actuator's outcomes and the
@@ -218,8 +218,8 @@ def digest(lines):
         if text.startswith('[CWP RESULT]'):
             current.result = text
             r = RESULT_EXC.search(text)
-            if r:
-                current.result_exc = int(r.group(1))
+            # 2.27.0: a counter that is 0 isn't written; every RESULT line before it has exc=.
+            current.result_exc = int(r.group(1)) if r else 0
             i = RESULT_INV.search(text)
             if i:
                 current.result_inv = int(i.group(1))

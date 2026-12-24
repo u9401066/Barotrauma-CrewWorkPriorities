@@ -9,7 +9,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The lease table (DESIGN F): who holds which task, granted either by the clearing house (board-solved kinds) or on an
-    /// owner's request (owner-solved kinds: the gunnery planner, the caregiver order), arbitrated against what the bot
+    /// owner's request (owner-solved kinds: the gunnery planner), arbitrated against what the bot
     /// already holds; heartbeats, park and resume, expiry, tethers, and a journal line for every change.
     /// </summary>
     internal static partial class Leases

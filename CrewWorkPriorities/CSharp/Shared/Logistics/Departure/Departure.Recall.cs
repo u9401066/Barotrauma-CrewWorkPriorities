@@ -291,8 +291,5 @@ namespace CrewWorkPriorities
                 Abort = lease => RecallOn ? null : "召回結束",
             };
         }
-
-        /// <summary>Self-check 出港 (b): recall grants to a player or a bot under orders this round (0: it held).</summary>
-        internal static int GrantedOrdered => grantedOrdered;
     }
 }

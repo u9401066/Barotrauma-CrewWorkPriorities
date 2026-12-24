@@ -1,4 +1,4 @@
-// contract 2.22.4 C0 (SPEC-2.22.4 §3.1, §4.2). Owner after fan-out: K2 (escort/warden mirrors if cut item 1 ships). Pure.
+// contract 2.22.4 C0 (SPEC-2.22.4 §3.1, §4.2). Owner after fan-out: K2. Pure.
 // The static machine checker's list: tools/replay's "machines" mode (inspect.ps1 machines, check-all) validates every spec
 // here and prints "MACHINES specs=N states=S edges=E ignored=I problems=P"; cwp_board check's group 狀態機 asks it at runtime.
 // 2.22.4 K2: Problem is the one validation every Tracked and the checker ask (rules 1-8, MachineSpec.Validate.cs). The §7 local
@@ -39,18 +39,16 @@ namespace CrewWorkPriorities
             yield return Entry(ShipModeMachine.Spec());
             yield return Entry(BotMachine.Spec());
             yield return Entry(LeaseMirror.Spec());
-            // 2.22.5 (C0, SPEC-2.22.5 §4.4): recovery (K2) and the clue machine (K4); the escort and warden mirrors (the 2.22.4
-            // cut item 1, ROADMAP §3.9; K3). 7 → 11.
+            // 2.22.5 (C0, SPEC-2.22.5 §4.4): recovery (K2) and the clue machine (K4). The escort and warden mirrors of then went in
+            // 2.27.0: a table that allows every move can't report one (Constitution 15).
             yield return Entry(RecoveryMachine.Spec(RecoveryDeadline));
             yield return Entry(ClueMachine.Spec(ClueHorizon));
-            yield return Entry(EscortMirror.Spec());
-            yield return Entry(WardenMirror.Spec());
-            // 2.22.6 (C0, SPEC-2.22.6 §4.1, A2): the casualty incident (K1's feed) and the outside rescue run (K3). 11 → 13.
+            // 2.22.6 (C0, SPEC-2.22.6 §4.1, A2): the casualty incident (K1's feed) and the outside rescue run (K3).
             yield return Entry(IncidentMachine.Casualty());
             yield return Entry(RescueRunMachine.Spec(CoverWait));
-            // 2.22.10 (C0, SPEC-2.22.10 §3.3, §4.1): the departure machine (K3's driver), with the default recall wait. 13 → 14.
+            // 2.22.10 (C0, SPEC-2.22.10 §3.3, §4.1): the departure machine (K3's driver), with the default recall wait.
             yield return Entry(DepartureMachine.Spec(Hysteresis.DepartureRecallWait));
-            // 2.23.0 (K2): the station under attack. 14 → 15.
+            // 2.23.0 (K2): the station under attack.
             yield return Entry(StationDefenceMachine.Spec());
         }
 

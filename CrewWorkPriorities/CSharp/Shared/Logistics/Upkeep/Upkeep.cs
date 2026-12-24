@@ -13,8 +13,8 @@ namespace CrewWorkPriorities
     /// home is now kept as a routine, each part with one owner: the overhaul (Upkeep.Overhaul.cs: docked and quiet, an idle
     /// skilled bot brings a device below &lt;Upkeep overhaul&gt; to 100 through vanilla's own repair, the sub first), the
     /// upkeep round (Upkeep.Round.cs: now and then one engineer, mechanic or assistant walks home's rooms, so what is worn,
-    /// broken or leaking there is seen and reported), and the restock (Upkeep.Restock.cs: the station's spares below its
-    /// reserve are topped up from the sub's surplus). The machines themselves stay the machine upkeep's (Refuel, which also
+    /// broken or leaking there is seen and reported), and the restock (&lt;Upkeep restock&gt;: the harbor's Spares jobs top the station's
+    /// spares up from the sub's surplus, Harbor.Spares.cs). The machines themselves stay the machine upkeep's (Refuel, which also
     /// tops the station's up before leaving). Every part keeps to the home scope's gate for the station.
     /// </summary>
     internal static partial class Upkeep
@@ -22,7 +22,6 @@ namespace CrewWorkPriorities
         internal static Module Register()
         {
             HomeBacklog.Register("整修", () => OverhaulLeft);
-            HomeBacklog.Register("哨站補貨", () => RestockLeft);
             return new Module("家裡的保養")
             {
                 Tick = (m, c) => Update(),
@@ -48,13 +47,11 @@ namespace CrewWorkPriorities
                 {
                     StopOverhaul("保養關閉");
                     CloseRound("保養關閉");
-                    // 2.22.7: a restock carry under way is ended by its own abort rule (Upkeep.RoundJobs.cs).
                     return;
                 }
                 SeeRooms();
                 StepOverhaul(now);
                 StepRound(now, elapsed);
-                StepRestock(now);
             }
             catch (Exception e) { ModLog.Error("Upkeep.Update", e); }
         }
@@ -91,22 +88,22 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The bot is on an upkeep job that counts among the station's workers (for HomeScope.CwpStationJob, wired in
-        /// App/Wiring.cs): the round walking the station's rooms, or a restock carry into the station.
+        /// App/Wiring.cs): the round walking the station's rooms.
         /// </summary>
-        internal static bool OnStationJob(Character c) => c != null && ((RoundHolds(c) && HomeScope.InStation(c)) || trip?.Bot == c);
+        internal static bool OnStationJob(Character c) => c != null && RoundHolds(c) && HomeScope.InStation(c);
 
         /// <summary>The readiness line's ending when the station's spares won't last: whether the restock is on it.</summary>
         internal static string RestockNote() =>
-            Settings.Enabled && Settings.Restock ? "保養會從船上多的搬過去" : "出港前從船上搬一些過去（<Upkeep restock> 關著）";
+            Restocks ? "保養會從船上多的搬過去" : "出港前從船上搬一些過去（<Upkeep restock> 關著）";
 
         /// <summary>A crew-wide line on the console.</summary>
         private static void Log(string text, Color color) => CrewWorkPriorities.Log.Line($"[CWP 保養] {text}", color);
 
-        /// <summary>cwp_status: the overhaul, the round and the restock.</summary>
+        /// <summary>cwp_status: the overhaul and the round.</summary>
         public static string Summary()
         {
             if (!Settings.Enabled) { return "家裡的保養：關閉"; }
-            return $"{OverhaulSummary()}\n{RoundSummary()}\n{RestockSummary()}";
+            return $"{OverhaulSummary()}\n{RoundSummary()}";
         }
     }
 }

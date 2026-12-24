@@ -204,7 +204,7 @@ namespace CrewWorkPriorities
             // 2.20.5's Neurotrauma coverage (DevTest.NtCoverageChecks): thresholds, the new signs, medical.xml's rows and operations.
             NtCoverageChecks();
             // Home's machine upkeep (2.20.5's outpost life support, folded in 2.20.6) and the air rescue (DevTest.RefuelChecks):
-            // which machines, urgency, the order, which spare from where, who, the old <HomePort> settings, where to.
+            // which machines, urgency, the order, which spare from where, who, where to.
             RefuelChecks();
             // 2.20.6's home scope (DevTest.HomeScopeChecks): when the station counts, places, the order, who may go, crises, origin, turrets.
             HomeScopeChecks();

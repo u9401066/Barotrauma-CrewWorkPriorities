@@ -532,7 +532,7 @@ for the next trip and on the players' work. Everything is switched in `<HomeFixe
 
 - **`HomeLoop` is the 1 Hz heart** (`Logistics/HomeLoop`). Its mode is Away, Settling, Docked, Busy (a fire, a leak, a
   casualty, intruders: no new home work for 5 s after) or Leaving (the departure recall); each change is one
-  `[CWP 母港]` line. `HomeBacklog` collects counts from each owner (家裡的工作, 玩家要求, 補庫存, 拆解箱, 哨站, 整修, 哨站補貨,
+  `[CWP 母港]` line. `HomeBacklog` collects counts from each owner (家裡的工作, 玩家要求, 補庫存, 拆解箱, 哨站, 整修,
   離家補滿, 空罐, 收納); an empty backlog for `restafter` seconds is the rest (`HomeLoop.Rest.cs`: the idle room is
   pinned through `TaskSpawner.ApplyIdle`).
 - **Home work is only published through `HomeJobs.Publish`**, onto two board kinds: `Deliver` (a player's request; runs
@@ -625,7 +625,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
 - **Open water, the second Boarding publisher (2.22.5, `<IncidentFixes waterparty>`).** `Boarding.Water` publishes
   Boarding offers with Vessel 0 for a player outside or anyone down outside (open water, a wreck, a ruin; never the
   respawn shuttle, never on an enemy vessel): the same kind, executor and risk caps as the enemy-vessel cover, so the
-  solve weighs both together. See "Open water, recovery and the mirrors (2.22.5)". The outside hostile term
+  solve weighs both together. See "Open water and recovery (2.22.5)". The outside hostile term
   (`HazardMap.HostileOutside` = `Boarding.Water.Danger`) adds the danger of threats in the water along a route's
   outside nodes; threats inside our rooms and in enemy-vessel rooms are left to the rooms' own hostile term.
 
@@ -882,10 +882,10 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   timeout), Ground (one per machine: the resting state, no timeout) and Terminal. Every (state, event) pair is an edge or an
   explicit `Ignore` with its reason; preempting events (`Preempts`) bypass dwells. Machine numbers live only in
   `Hysteresis.cs` (CWP101).
-- **The catalog and its checker.** `MachineCatalog` lists the specs (fourteen since 2.22.10 with the departure, fifteen since 2.23.0 with the station's defence; diagrams
-  generated into [docs/generated/MACHINES.md](generated/MACHINES.md)); in 2.22.4-2.22.9 the thirteen were: the casualty, the enemy vessel, the breach, the
+- **The catalog and its checker.** `MachineCatalog` lists the specs (thirteen; since 2.22.10 with the departure, since 2.23.0 with the station's defence, since 2.27.0 without the escort and warden mirrors; diagrams
+  generated into [docs/generated/MACHINES.md](generated/MACHINES.md)); the others: the casualty, the enemy vessel, the breach, the
   fire, the ship mode (L0), the crew member (L3, `BotStates`), the lease mirror (L2), since 2.22.5 the recovery
-  checklist, the clue, and the escort and warden mirrors, and since 2.22.6 the casualty incident (on the hazard table)
+  checklist and the clue, and since 2.22.6 the casualty incident (on the hazard table)
   and the outside rescue run. check-all's `MACHINES specs=13 …
   problems=0` line is the static checker (rules 1-8: reachability, a way out of every non-terminal state, timeouts or
   horizons, one Ground, every pair decided, preempts leave every dwelled state…); `inspect.ps1 machines` prints the
@@ -893,9 +893,8 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
 - **ShipMode (L0, `<MachineFixes shipmode>`).** One answer for the whole ship: Docked, Cruising, Alert, Combat, Flooding,
   Abandon. `ShipSignalSource.Read` gathers the signals (sub fires only, breaches with no declared reason, the enemy
   vessel, the dead letter, flooding, the recall); `ShipModeRules` steps down only after 5 s of quiet (A20). It answers the
-  radio crisis (D7), the after-battle quiet gates and the station's 「船上需要人手」. The old flags are still computed and
-  compared (`ship_diff`, 「與舊旗標不一致」); `IncidentBook.Calm()` keeps its 2.22.3 meaning (enemy vessel and dead letter),
-  so shipmode=false gives the 2.22.3 radio.
+  radio crisis (D7), the after-battle quiet gates and the station's 「船上需要人手」. `IncidentBook.Calm()` keeps its 2.22.3 meaning (enemy vessel and dead letter).
+  When its tick has stopped the readers fall back to the old flags.
 - **BotStates (L3, `<MachineFixes botmachine>`).** One run per managed bot (Free, Working, PlayerOrdered, Reflex, OffDuty,
   AtOutpost, Outside, Down), stepped in phase 5 after the roster. `Roster.WhyNot` asks it first, and it can only be
   stricter than the old checks (a dwell); a looser answer is a problem line (`l3_looser`). The lease mirror (L2,
@@ -923,7 +922,7 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   executor fallbacks 0) and 2.22.9 deleted P1, P2 and the meter; the shared judgement (P3, `Dispatch.SharedRules`,
   `shared=`) and the A2 seal safety (`sealsafety=`) stay.
 
-## Open water, recovery and the mirrors (2.22.5)
+## Open water and recovery (2.22.5)
 
 - **Open water (`Combat/Boarding/Boarding.Water*`, `<IncidentFixes waterparty waterrange>`).** Phase 4, after the ship
   mode, once a second: every charge (a player outside, or anyone down outside; `IsCharge`) gets q_raw = Σ threat weights
@@ -933,8 +932,8 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   then `<Escort keepaboard>`: since 2.22.9 a budget on the board's solve (A-9.3; A39 before). A grant runs the escort's guard objective
   (a board sortie); the lease ends when the need lapses, the risk passes 1.25 × the cap, or the StayInside window bars
   going out, except a holder already outside dragging his downed charge home (2.22.5 review water-2; StayInside
-  exempts that rescue too). With waterparty on the old reinforcement loop only shadows (`Escort.ShadowHelp`, 「舊規則/
-  工作板不同」, `water_diff`). A charge nobody can reach is a dead letter with its reason, and `water.nobody` tells a
+  exempts that rescue too). The old reinforcement loop answers only a charge neither
+  publisher does (`Escort.VesselGap`). A charge nobody can reach is a dead letter with its reason, and `water.nobody` tells a
   player to fall back.
 - **Recovery (`Board/Incidents/RecoveryBook*`, `DamageControl/Recovery/Recovery*`, `<IncidentFixes recovery
   recoverydeadline recoverydoors>`).** A Breach, Fire or EnemyVessel run that turns contained (an open state to a
@@ -954,11 +953,6 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
 - **Survey (`Duties/Investigation/Investigation.Board`, `<IncidentFixes survey cluehorizon>`).** Each clue runs the
   clue machine (Unseen → Offered → Seen, or Expired after `cluehorizon`) and is one board job carried out by
   `AIObjectiveInvestigate`; Rest by default, Ship for a knock or blast by an open breach (A32).
-- **The mirrors (`Board/Machines/Mirrors`, `<MachineFixes mirrors>`).** Read-only Tracked runs of the escort
-  objective's phases (`EscortMirror`) and the reactor warden's states (`WardenMirror`), written from
-  `AIObjectiveEscort.SetPhase` and `AIObjectiveFuelWatch.State`. A write the table does not allow is a problem line and
-  is forced in; no I2 alarm (the escort's phases are held by the order, the warden has its own stuck watch). The
-  round's 狀態機 line and the RESULT fields `mirror_illegal` and `mirror_late` report them.
 - **MemberRow bits (`Board/Roster`).** The roster row keeps the unmasked Down / Unfit and Ordered / Reflex bits, so
   `BotStates` reads them from the row instead of asking the old checks again.
 - **The wraps (`Board/Execution/CwpRetreat`, `CwpGoHold`).** The four retreat objectives (LeaveFire, LeaveBlast,
@@ -1034,8 +1028,8 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   (`TripGuard`), every caller checks `Trips.Add`, `ChoreBoard.Bound` and `Actuator.Begin` never start a refused objective,
   and an actuator stop ends a trip Preempted (no TaskFailed). Counted per round: refusals, silent replacements (must be
   0), placing failures.
-- **BoardJobs wave 2.** Storage moves (8), floor sweep (35), tidy (36, pinned), empties (27), upkeep restock/round/overhaul
-  (13/14/15), carry-back (12), fabricator clearing (7), lending (37), refuel, recharge (pinned), extinguishers, turret
+- **BoardJobs wave 2.** Storage moves (8), floor sweep (35), tidy (36, pinned), empties (27), upkeep round/overhaul
+  (14/15; the restock's 13 is the harbor's Spares jobs since 2.27.0), carry-back (12), fabricator clearing (7), lending (37), refuel, recharge (pinned), extinguishers, turret
   ammo, the ammo keeper, sidearm (pinned), quartermaster, combat gear (29, pinned) and husk cure publish board jobs (at
   most `Weights.MaxLivePerSource` per source and `Wave2MaxLive` in all; a job no bot takes for 30 s rests 60 s). With `jobswave2` off the old picks run through
   `BoardJobs.Legacy` (an un-leased actuator run) and, for the jobs that held an errand claim in 2.22.6, the same claim
@@ -1847,7 +1841,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | what a bot carries and who wants it, what tidying gives back | `Logistics/Equipment/CarryLedger*.cs` (entries, claims, orphans, freeing a slot); the fallback reasons: `Logistics/Storage/Tidy.Kept.cs` (`KeptWhy`); the locked sidearm: `Combat/Armory/Sidearm.Lock.cs` |
 | where spent tanks, cells, rods and fuel tanks go (refill, recycle, the empties bin) | `Logistics/Empties`: `Empties.Plan.cs` (the one decision), `Empties.Routine.cs` (the daily pass), `Empties.Bin.cs`, `Empties.Recycle.cs` |
 | large piles of them by crate; residents who lend a hand (2.23.0) | `Logistics/BulkHaul`, the arithmetic in `Domain/Home/BulkRules.cs`; `Logistics/HomeLoop/StationHands.cs` |
-| home upkeep: the overhaul while docked, the upkeep round, the station's restock | `Logistics/Upkeep`; machine swaps: `Logistics/Refuel`; the overhaul's repair hook: `DamageControl/Repairs/RepairRules.Overhaul.cs` |
+| home upkeep: the overhaul while docked, the upkeep round | `Logistics/Upkeep`; the station's restock (`<Upkeep restock>`): `Logistics/Harbor/Harbor.Spares.cs`; machine swaps: `Logistics/Refuel`; the overhaul's repair hook: `DamageControl/Repairs/RepairRules.Overhaul.cs` |
 | escorts: getting ready, following, fighting outside | `Escort/Objective` (the states), `Escort/Order` (the order itself) |
 | wrecks, ruins, beacon stations | `Exploration` |
 | doors, getting stuck, the way back to the sub | `Navigation`; coming aboard from a wreck or ruin: `Navigation/Return/Stranded.cs`; following into a site from the water: `Exploration/Travel/Travel.Outside.cs`; staying inside near an armed hostile: `Navigation/Return/StayInside*.cs`; an outside edge nobody gets past: `Navigation/Stuck/OutsideEdges.cs` |
@@ -1861,7 +1855,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | a new language (2.24.0) | `Texts/Languages.xml` and its files ([CONTRIBUTING](../CONTRIBUTING.md#adding-a-language)) |
 | a new bot line in every language | `Crew/Speech/Lines.cs` (`Lines.Get`), `Texts/Lines/<Pkg>.<Language>.xml` (listed in `filelist.xml`) |
 | the translation of a line written as a literal (2.23.1) | `Texts/Lines/Said.<Language>.xml` (F3's: `Texts/Log/`) through `tools/texts.py`; `Foundation/Languages` |
-| treat, carry, seek care on the board; caregivers by skill | `Medical/FirstAid/Patients.Board.cs`, `Patients.Caregivers.cs` |
+| treat, carry, seek care on the board; caregivers by skill | `Medical/FirstAid/Patients.Publish.cs`, `Patients.Appraise.cs` |
 | the CPR runner | `Medical/FirstAid/Resuscitation.Fetch.cs` (the plan), `Teamwork/Assistance/Teamwork.LifeSaver.cs` (the run with the board off) |
 | turret, watch, helm, standby and suit leases | `Combat/Turrets/Gunnery.Board.cs`, `Gunnery.Leases.cs`; `Navigation/Helm/HelmWatch.Board.cs`; `Logistics/DivingGear/DivingGear.Board.cs` |
 | the reactor warden (rods to 0) | `DamageControl/Reactor/ReactorFuel.Warden*.cs` (spec, plan, staging, tick, giving up, log), `AIObjectiveFuelWatch.cs`; the arithmetic: `Domain/Fuel/FuelClock.cs` |

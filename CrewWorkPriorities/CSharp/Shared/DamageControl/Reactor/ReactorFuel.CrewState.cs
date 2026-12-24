@@ -53,8 +53,6 @@ namespace CrewWorkPriorities
             public float holdSeconds;
             public readonly List<string> clockMisses = new List<string>();
             public int clockDeaths;
-            public readonly HashSet<Item> shadowYielding = new HashSet<Item>();
-            public double shadowNext = double.NegativeInfinity;
             public readonly Dictionary<Character, double> stuck = new Dictionary<Character, double>();
             public readonly Dictionary<Item, Watch> watches = new Dictionary<Item, Watch>();
             public readonly Dictionary<Item, Job> jobs = new Dictionary<Item, Job>();

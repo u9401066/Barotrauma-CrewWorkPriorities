@@ -379,11 +379,7 @@
   <cwp.setting.gunnery.watch.desc>航行中留一個 bot 在砲塔值班。</cwp.setting.gunnery.watch.desc>
   <cwp.setting.gunnery.watchpriority>值班的優先度</cwp.setting.gunnery.watchpriority>
   <cwp.setting.gunnery.shift>一班多久（秒）</cwp.setting.gunnery.shift>
-  <cwp.setting.gunnery.swap>換砲手</cwp.setting.gunnery.swap>
-  <cwp.setting.gunnery.swap.desc>戰鬥時把比較好的砲手換到威脅比較大的砲塔。</cwp.setting.gunnery.swap.desc>
-  <cwp.setting.gunnery.swaprange>換位距離</cwp.setting.gunnery.swaprange>
   <cwp.setting.gunnery.swapskill>技能高多少才換</cwp.setting.gunnery.swapskill>
-  <cwp.setting.gunnery.hold>換位後維持幾秒</cwp.setting.gunnery.hold>
   <cwp.setting.gunnery.combatgunners>戰鬥崗位最多幾人</cwp.setting.gunnery.combatgunners>
   <cwp.setting.gunnery.combatpriority>戰鬥崗位的優先度</cwp.setting.gunnery.combatpriority>
   <cwp.setting.gunnery.repairshare>留給損管的人手比例</cwp.setting.gunnery.repairshare>
@@ -401,8 +397,6 @@
   <cwp.setting.gunnery.callouts.desc>戰鬥崗位上的 bot 用無線電報敵人在哪。</cwp.setting.gunnery.callouts.desc>
   <cwp.setting.gunnery.bossstrength>多強算頭目</cwp.setting.gunnery.bossstrength>
   <cwp.setting.gunnery.bossrange>頭目多近</cwp.setting.gunnery.bossrange>
-  <cwp.setting.gunnery.plan>砲位規劃</cwp.setting.gunnery.plan>
-  <cwp.setting.gunnery.plan.desc>由一個規劃決定誰坐哪個砲塔。關：用舊的控制方式。</cwp.setting.gunnery.plan.desc>
   <cwp.setting.gunnery.planhold>新砲位維持幾秒</cwp.setting.gunnery.planhold>
   <cwp.setting.gunnery.switchcost>換砲塔的成本（秒）</cwp.setting.gunnery.switchcost>
   <cwp.setting.gunnery.sectorhold>換區後維持幾秒</cwp.setting.gunnery.sectorhold>
@@ -750,15 +744,6 @@
   <cwp.setting.refuel.leaveoxygen>離開時氧氣補到（%）</cwp.setting.refuel.leaveoxygen>
   <cwp.setting.refuel.leavefuel>離開時燃料補到（%）</cwp.setting.refuel.leavefuel>
   <cwp.setting.refuel.topuppriority>補滿的優先度</cwp.setting.refuel.topuppriority>
-  <cwp.setting.homeport.enabled>舊：啟用</cwp.setting.homeport.enabled>
-  <cwp.setting.homeport.oxygen>舊：氧氣</cwp.setting.homeport.oxygen>
-  <cwp.setting.homeport.fuel>舊：燃料</cwp.setting.homeport.fuel>
-  <cwp.setting.homeport.critical>舊：危急</cwp.setting.homeport.critical>
-  <cwp.setting.homeport.lead>舊：提前量</cwp.setting.homeport.lead>
-  <cwp.setting.homeport.priority>舊：優先度</cwp.setting.homeport.priority>
-  <cwp.setting.homeport.air>舊：空氣警告</cwp.setting.homeport.air>
-  <cwp.setting.homeport.spareoxygen>舊：備用氧氣</cwp.setting.homeport.spareoxygen>
-  <cwp.setting.homeport.sparefuel>舊：備用燃料</cwp.setting.homeport.sparefuel>
   <cwp.setting.floorsweep.enabled>啟用</cwp.setting.floorsweep.enabled>
   <cwp.setting.floorsweep.enabled.desc>地上的東西撿起來收好。</cwp.setting.floorsweep.enabled.desc>
   <cwp.setting.floorsweep.priority>優先度</cwp.setting.floorsweep.priority>
@@ -771,8 +756,6 @@
   <cwp.setting.storage.reshelve.desc>平時把放錯區的東西搬回去。</cwp.setting.storage.reshelve.desc>
   <cwp.setting.storage.reshelvepriority>歸位的優先度</cwp.setting.storage.reshelvepriority>
   <cwp.setting.storage.range>併入分區的距離</cwp.setting.storage.range>
-  <cwp.setting.storage.homes>主櫃</cwp.setting.storage.homes>
-  <cwp.setting.storage.homes.desc>每類東西在每一處有一個主櫃。</cwp.setting.storage.homes.desc>
   <cwp.setting.storage.gather>集中到主櫃</cwp.setting.storage.gather>
   <cwp.setting.storage.gather.desc>平時把散開的東西集中到主櫃。</cwp.setting.storage.gather.desc>
   <cwp.setting.storage.moves>同時搬幾件</cwp.setting.storage.moves>
@@ -784,7 +767,6 @@
   <cwp.setting.tidy.enabled.desc>bot 把東西收進櫃子。</cwp.setting.tidy.enabled.desc>
   <cwp.setting.tidy.priority>優先度</cwp.setting.tidy.priority>
   <cwp.setting.tidy.fullpriority>滿了時的優先度</cwp.setting.tidy.fullpriority>
-  <cwp.setting.carry.ledger>攜帶帳本</cwp.setting.carry.ledger>
   <cwp.setting.carry.grace>寬限（秒）</cwp.setting.carry.grace>
   <cwp.setting.carry.unequipped>換手後等幾秒放手</cwp.setting.carry.unequipped>
   <cwp.setting.carry.free>先騰出位置</cwp.setting.carry.free>
@@ -801,9 +783,7 @@
   <cwp.setting.upkeep.roundpriority>巡視的優先度</cwp.setting.upkeep.roundpriority>
   <cwp.setting.upkeep.restock>補哨站</cwp.setting.upkeep.restock>
   <cwp.setting.upkeep.restock.desc>哨站低於保留量的備品從船上多的補。</cwp.setting.upkeep.restock.desc>
-  <cwp.setting.upkeep.restockextra>多補幾個</cwp.setting.upkeep.restockextra>
   <cwp.setting.upkeep.medkeep>船上留的醫療用燃料</cwp.setting.upkeep.medkeep>
-  <cwp.setting.upkeep.restockpriority>補貨的優先度</cwp.setting.upkeep.restockpriority>
   <cwp.setting.bans.enabled>啟用</cwp.setting.bans.enabled>
   <cwp.setting.bans.enabled.desc>禁用清單生效。關：禁用物品恢復成一般物品。</cwp.setting.bans.enabled.desc>
   <cwp.setting.bans.stores>商店</cwp.setting.bans.stores>
@@ -1210,7 +1190,6 @@
   <cwp.section.helm>駕駛值班</cwp.section.helm>
   <cwp.section.home>家園範圍</cwp.section.home>
   <cwp.section.homefixes>母港修正</cwp.section.homefixes>
-  <cwp.section.homeport>自家哨站（舊）</cwp.section.homeport>
   <cwp.section.homestock>庫存目標</cwp.section.homestock>
   <cwp.section.husks>畫皮</cwp.section.husks>
   <cwp.section.incidentfixes>事故修正</cwp.section.incidentfixes>

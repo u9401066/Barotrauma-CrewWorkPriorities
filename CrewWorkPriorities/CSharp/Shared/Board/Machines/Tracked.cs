@@ -32,12 +32,6 @@ namespace CrewWorkPriorities
 
         /// <summary>2.22.4: invariant violations this round (Tracked.Check).</summary>
         int Violations { get; }
-
-        /// <summary>2.22.4: events this round held back by a dwell.</summary>
-        int Blocked { get; }
-
-        /// <summary>2.22.4: the I2 monitor reads its runs' horizons (false: the machine's own owner watches them).</summary>
-        bool Alarms { get; }
     }
 
     /// <summary>

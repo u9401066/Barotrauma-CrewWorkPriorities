@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
                 {
                     var holder = p.Rod.GetRootInventoryOwner() as Character;
                     if (holder != null && holder != bot) { bad.Add($"{who}：下一根 {At(p.Rod)} 在 {holder.Name} 身上"); }
-                    if (holder == bot && !parked && !CarryLedger.Settings.Off && !CarryLedger.HasClaim(bot, p.Rod, "燃料留守")) { bad.Add($"{who}：身上的下一根 {p.Rod.Name} 沒有在攜帶登記上保留（整理會收走）"); }
+                    if (holder == bot && !parked && !CarryLedger.HasClaim(bot, p.Rod, "燃料留守")) { bad.Add($"{who}：身上的下一根 {p.Rod.Name} 沒有在攜帶登記上保留（整理會收走）"); }
                     if (p.Cabinet != null && holder == null && ReactorFuel.Settings.Stage == "auto" &&
                         (p.Rod.Container != p.Cabinet || HullChart.Seconds(p.Cabinet.CurrentHull, p.Reactor.CurrentHull) > ReactorFuel.Settings.StageWalk + 0.5f))
                     {

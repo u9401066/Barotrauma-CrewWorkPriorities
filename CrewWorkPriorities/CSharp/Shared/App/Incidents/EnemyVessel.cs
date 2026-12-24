@@ -21,8 +21,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The vessels seen this round, by sub id.</summary>
         private static Dictionary<int, Vessel> vessels => Mine.vessels;
-        /// <summary>The vessels whose post-battle phase its owner said is done (K4 calls <see cref="Finish"/>).</summary>
-        private static HashSet<int> done => Mine.done;
         /// <summary>Scratch: the leases released while their vessel fires.</summary>
         private static readonly List<BoardLease> releasing = new List<BoardLease>();
         /// <summary>Seconds from a run's start to its first Contained (the round report).</summary>
@@ -36,12 +34,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The vessels seen this round (read-only: the live check and the reactions).</summary>
         internal static IReadOnlyCollection<Vessel> Seen => vessels.Values;
-
-        /// <summary>
-        /// The owner of the post-battle phase (K4's checklist and salvage) says the vessel's phase is done: its Closed run
-        /// retires at the next observation (IncidentSignals.Done).
-        /// </summary>
-        internal static void Finish(int key) => done.Add(key);
 
         /// <summary>
         /// Once a second (IncidentBook.Tick, only while &lt;IncidentFixes enemyvessel&gt; is on): every enemy vessel's signals
@@ -111,7 +103,7 @@ namespace CrewWorkPriorities
             var before = IncidentBook.State(Kind, v.Key);
             bool begins = before != null || v.Launched || (v.Known && v.Hostiles.Count > 0);
             var signals = new IncidentSignals(present && begins, v.Assigned, v.Fight != null, v.TurretsAble, v.Hostiles.Count, v.CrewDown,
-                WorkBoard.DeadLetterAboard(), done.Contains(v.Key));
+                WorkBoard.DeadLetterAboard(), false);
             observing = v;
             try { IncidentBook.Observe(Kind, v.Key, v.Name, signals, now, WhyNow, BeginsNow); }
             finally { observing = null; }
@@ -154,7 +146,7 @@ namespace CrewWorkPriorities
             IncidentState.Contained => $"{TurretWords(v)}；{HostileWords(v)}",
             IncidentState.Recovered => $"我方 {IncidentRules.SteadyFor:0} 秒沒有人倒在敵船上（或有人在拖出），船上沒有沒人做的救命事",
             IncidentState.Closed => v.InRange ? $"{IncidentRules.ClearFor:0} 秒沒有能打的敵人、砲塔都不能開火" : "離開範圍或不見了",
-            IncidentState.Retired => done.Contains(v.Key) ? "戰後的事做完了" : v.InRange ? "肅清後的時間到了" : "離開範圍或不見了",
+            IncidentState.Retired => v.InRange ? "肅清後的時間到了" : "離開範圍或不見了",
             _ => "",
         };
 

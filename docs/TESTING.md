@@ -138,7 +138,7 @@ those never run in `cwp_board check`.
 | Board (`BoardSmoke`) | Every lease's holder is alive, managed and on the roster; no bot with two exclusive leases or two tethers; no lease on a player; each bound objective's current priority is what the executor gives (< 60, ≤ 20 parked) and an urgent suit run is never lowered; no CWP objective left without its lease; no objective list changed inside a tick; the board's time within budget; every read-only `cwp_board` sub-command answers |
 | Roster (`RosterSmoke`) | Rows are the managed bots and the players, no duplicates, players never assignable; `PlayerWatch` sees every player the old checks (helm, periscopes, reactor) see; every fire-team member and duty holder has its lease and the other way round; a tethered bot is never refused a life by its tether alone while nobody else can take it; every "與舊判斷不一致" line of the round is explained |
 | Free tests (`SweepSmoke`) | Every site that asked this round is a converted one; the recorded old and new verdicts differ only where a tether, a lease or a player explains it; no far site called a warden free since its grant (except the life floor); every errand lease has its latch |
-| Care (`CareSmoke`) | Every arrest-treating item at oxygen −50 beats CPR on the list and in vanilla's comparison; one caregiver per patient; a holder treats only its patient (or a life in the nets); every life task has a holder, a player or a logged reason; **an urgent patient with a free bot in the same room for > 5 s is being treated**; with the board off and minds 0, the caregiver order agrees with what the crew does; the CPR runner never fetches a non-life-saver for a patient who needs CPR |
+| Care (`CareSmoke`) | Every arrest-treating item at oxygen −50 beats CPR on the list and in vanilla's comparison; one caregiver per patient; a holder treats only its patient (or a life in the nets); every life task has a holder, a player or a logged reason; **an urgent patient with a free bot in the same room for > 5 s is being treated**; the CPR runner never fetches a non-life-saver for a patient who needs CPR |
 | Stations (`StationsSmoke`) | No bot holds two of gun, watch and helm; none on a player; a seat a player sits at has no bot lease after the grace; a post or helm lease not present for 15 s is paused; the planner's seats at minds 0 equal 2.20.7's except where a lease or tether explains it; drafts at minds 0 bit-equal with and without the mind's term; no watch hand-over in combat or a crisis; damage reserve never posted |
 | Minds (`MindsSmoke`) | Every trait in the table is a loaded vanilla trait; every bot's trait resolves and `Info.PersonalityTrait` is never changed; every refusal this round was allowed (no floor, an alternative, a reason from the list, no player distrusted) and journalled; no task refused by every able bot for > 10 s; every line exists in all three languages, fills with this crew's names and fits a chat line; the `SetOrder` patches are really installed |
 | Reactor warden (`FuelWardenSmoke`) | Vanilla's burn formula against the burn measured on the rods (15 %); the safe clock is kept by the game (a critical rod that burns out untouched before it fails); live wardens are ours, aboard, within the leash or walking back, with a loadable next rod; swaps above 2 % compared with the measured seconds left; every swap-only reactor inside the horizon has a warden, an open offer or a logged reason; no warden in danger; never a rod job beside a warden; no recall cycle within 60 s |
@@ -165,7 +165,7 @@ first-round section that is not here was folded into one of these.
 | 母港, 玩家要求, 庫存目標, 哨站 | 2.22.1 | The home loop, chat requests, stock targets and crafting, the outpost's spares |
 | 紀錄、設定與相容, 工作板經濟, 敵我、補丁與敵船, 執行器與戰後 | 2.22.2 | Logging and settings, layers and risk caps, sides and the enemy vessel, the actuator |
 | 設定選單, 撤離, 電力 | 2.22.3 | The settings window, evacuation (2.22.6: the kept carry), starved loads (2.22.8: PowerFeed) |
-| 效能, 狀態機, 事故 | 2.22.4 | Phases and the frame mark, every machine spec and mirror, breach and fire incidents |
+| 效能, 狀態機, 事故 | 2.22.4 | Phases and the frame mark, every machine spec and the lease mirror, breach and fire incidents |
 | 開放水域, 收尾, 查看 | 2.22.5 | Water calls through the board, recovery checklists, clue surveys |
 | 出艙救援 | 2.22.6 | Every outside rescue run ends with a line and a reason |
 | 物流, 執行器, 雜務, 拾回 | 2.22.7 | The stock ledger's rows, one trip table, pinned chores, salvage ownership |
@@ -207,6 +207,9 @@ switches, and what went wrong:
 [CWP RESULT] v=2.21.3 lc_fail=0 lc_none=1 lost=1 exc=0 perf_max=47.1@schedule audit=4
 ```
 
+Since 2.27.0 a counter that is 0 isn't written, so every field in the line says something; only `persist_ok` (0: a read failed) and
+`warm` always are.
+
 Since 2.22.4 the RESULT line also carries (each only when its part ran):
 - frame and phases (`<RuntimeFixes slicer>`): `frame_max` (worst CWP ms in one engine frame), `frame_slow` (frames over
   8 ms), `phase_max` (slowest phase run), `lazy` (runs of the old 1 Hz chain; with the slicer on it should stay 0),
@@ -220,8 +223,7 @@ Since 2.22.4 the RESULT line also carries (each only when its part ran):
   percent of CWP's methods that `<RuntimeFixes warmup>` had compiled when the round began; −1: it is off).
 - the longest call (2.26.0): `perf_max_jit` and `perf_max_gc`, what of `perf_max` was compiling and waiting for the garbage
   collector, in ms; `perf_max=…@phase-3` is a phase of the second by its number (as in 「相位 3 火警與派工」).
-- machines: `l3_looser` (the bot machine looser than the old checks: must be 0), `mach_bad`, `mach_inv`, `lease_bad`,
-  `ship_diff`.
+- machines: `l3_looser` (the bot machine looser than the old checks: must be 0), `mach_bad`, `mach_inv`, `lease_bad`.
 - incidents: `inc_breach`, `inc_fire`, `inc_unexplained` (unstaffed with no stated reason while someone was free).
 - old damage paths (until 2.22.8): `oldpath=a/b/c/d/e/f/g/h/i` (the 損管舊路徑 round line, the evidence for D2). P1/P2 were
   deleted in 2.22.9; the field is gone and `shared=` (seconds of the shared judgement, P3) and `sealsafety=` (the A2
@@ -229,12 +231,9 @@ Since 2.22.4 the RESULT line also carries (each only when its part ran):
 
 Since 2.22.5 also:
 - open water (`<IncidentFixes waterparty>`): `water_cover` (water calls answered by a board party), `water_nobody` (dead
-  letters: nobody could go), `water_diff` (the old reinforcement rule and the board disagreed: the evidence for deleting
-  `waterparty` in 2.22.9; every disagreement should be the board's richer inputs: monsters, the risk cap, StayInside).
+  letters: nobody could go).
 - recovery (`<IncidentFixes recovery recoverydoors>`): `recov_done`, `recov_overdue`, `recov_doors` (doors reopened).
 - survey (`<IncidentFixes survey>`): `clue_expired` (clues nobody looked at within `cluehorizon`).
-- mirrors (`<MachineFixes mirrors>`, 2.22.5 review): `mirror_illegal` (escort or warden writes the table does not allow:
-  must be 0) and `mirror_late` (the most mirror runs past their horizon at one sweep).
 
 Since 2.22.6 also:
 - care on the work board (`<CareFixes careplan explicitstakes rescueboard>`): `care_patients` (patients with a plan this
@@ -976,14 +975,13 @@ These mistakes have led to wrong conclusions before:
   a pneumothorax only from an asker with medical 20 (the row is strict since 2.20.5), and the self-test's plan for an
   internal bleeding of 20 is "operate" (the threshold went from 40 to 12).
 - **Home's machine upkeep** (2.20.5's own outpost life support, folded into `Refuel` in 2.20.6; `RefuelChecks` in
-  `cwp:selftest`, 49 checks; no scenario of its own): the pure rules of `Refuel` (which machines by `<Refuel station
+  `cwp:selftest`, 45 checks; no scenario of its own): the pure rules of `Refuel` (which machines by `<Refuel station
   sub>`, what may go into a machine's fuel slot, when it is due, when it is life-critical, the order: the ethanol never
   ahead of the air, which spare from which place through `HomeScope.MayDraw` and the reserves, which bot by
-  `HomeScope.BotScore` and who can get there, too few spares before leaving, the air warning's re-arm), the old
-  `<HomePort>` settings (each attribute to its new place, the new elements win, all nine read so none is "unknown") and
+  `HomeScope.BotScore` and who can get there, too few spares before leaving, the air warning's re-arm) and
   `BuddyAid`'s air rescue (airless, breathable, drag or mask or tell), with or without the DLC. Nothing of it ran in the
   game: the test server has no Home & Harbor campaign. Look for `[CWP 哨站]` (station machines), `[CWP 換燃料]` (the
-  sub's, only when its air is at stake by default), `[CWP 設定] <HomePort> 已併入` with a 2.20.5 settings file, and
+  sub's, only when its air is at stake by default), and
   the station lines of the readiness list.
 - **watch [off]** (2.20.5, needs Neurotrauma; `WatchChecks` in `cwp:selftest`, 30 checks, 26 without Neurotrauma): a bot
   that isn't a medic gets lacerations 12 on both arms. For 40 s nobody may take it as a rescue target (itself included)
@@ -1167,7 +1165,7 @@ These mistakes have led to wrong conclusions before:
   - `UpkeepSmoke`: why each home device is or isn't overhauled, and each worn one someone can do and vanilla's repair (with
     the patch) really takes at a priority of 1 or more; every machine's swap against the re-check at the machine (no walk
     for nothing), the station's spare count against what its machines can take, each room's air warning naming its own
-    machine; each station spare under its reserve restocked into a cabinet that takes it, or a reason; every reactor's
+    machine; each station spare under its reserve that the sub has: a station cabinet takes it; every reactor's
     pulled rod against the recycle line read from the recipes (vanilla's rod 10 %).
   - `EmptiesSmoke`: every prefab gets a verdict at 0 % and full, every "recycle" has a recipe a loaded fabricator makes, a
     full item is never an empty; no rod is both recycled and still burnt by the reactor; one bin per place, map furniture,
@@ -1175,7 +1173,7 @@ These mistakes have led to wrong conclusions before:
     reason, and the way out agrees with storage, the home scope and the fabricators (a shelf that refills, crossing only
     when its own place has none, a batch that contains it and leaves the sub's keep); a suit in a dead locker gets its tank.
   - `CarrySmoke`: which carried containers of every mod tidying opens and which go back whole; per bot: the locked weapon
-    is on it with ammo aboard (or melee) and isn't given back, vanilla's re-equip list lets go; with `ledger="on"` every
+    is on it with ammo aboard (or melee) and isn't given back, vanilla's re-equip list lets go; every
     carried item has an entry or a kept reason, nothing claimed, given or hauled by an escort is queued to go back, and
     every bag tidying doesn't open holds nothing stray.
   - `RodsSmoke`: every rod prefab's recycle line and which reactors take it; every rod present (cabinets, floors,

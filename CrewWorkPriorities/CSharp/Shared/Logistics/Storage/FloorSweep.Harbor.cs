@@ -55,9 +55,6 @@ namespace CrewWorkPriorities
         /// <summary>The station's loose items due for tidying (floor, settled for &lt;FloorSweep settle&gt;), as of the last scan.</summary>
         internal static IReadOnlyList<Item> StationLoose => stationDue;
 
-        /// <summary>Items left out of vanilla's cleanup this stay for spinning (the smoke check reads it).</summary>
-        internal static int SpunOut => spinOut.Count;
-
         /// <summary>The items left out of vanilla's cleanup for spinning (the smoke check asks the filter about them).</summary>
         internal static IEnumerable<Item> SpunOutItems => spinOut.Where(p => GameClock.Now < p.Value).Select(p => p.Key);
 

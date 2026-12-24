@@ -55,7 +55,6 @@ namespace CrewWorkPriorities
         private sealed class Track
         {
             public readonly Queue<float> Samples = new Queue<float>();
-            public double Next;
         }
 
         private struct Part

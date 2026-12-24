@@ -474,7 +474,6 @@
   <cwptext.78eed717>、[0]方向に[1]</cwptext.78eed717>
   <cwptext.f3d3e54d>[0][1]、向かいます！</cwptext.f3d3e54d>
   <!-- Combat/Turrets/Gunnery.Rotation.cs -->
-  <cwptext.1ae78ac0>敵がいます。[0]は代わります！</cwptext.1ae78ac0>
   <cwptext.e46d7cb3>当直を代わります。[0]は休んでください。</cwptext.e46d7cb3>
   <!-- Combat/Turrets/Gunnery.Sector.cs -->
   <cwptext.2b92bf77>敵がいます。[0]につきます！</cwptext.2b92bf77>
@@ -779,8 +778,6 @@
   <cwptext.b4346f33>燃料棒が燃えていない</cwptext.b4346f33>
   <cwptext.ce008123>横に追加して古い物を使い切れる</cwptext.ce008123>
   <cwptext.d263e27a>手動制御では同じ熱量の物だけ交換するが、艦内にない</cwptext.d263e27a>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenShadow.cs -->
-  <cwptext.45b58711>残り[0]秒</cwptext.45b58711>
   <!-- DamageControl/Reactor/ReactorFuel.WardenSpec.cs -->
   <cwptext.da4eaa4d>別の仕事</cwptext.da4eaa4d>
   <cwptext.ff266223>原子炉を見ている</cwptext.ff266223>
@@ -1625,6 +1622,7 @@
   <!-- Logistics/Refuel/Refuel.AirWarn.cs -->
   <cwptext.12464a7e>基地の[0]の酸素が残り[1]%で、基地に酸素の供給源がありません。全員、艦に戻るかマスクを着けてください！</cwptext.12464a7e>
   <cwptext.1717771c>基地の[0]の酸素が残り[1]%です。この部屋には酸素の供給源がなく、隣の空気だけが頼りです。全員、艦に戻るかマスクを着けてください！</cwptext.1717771c>
+  <cwptext.45b58711>残り[0]秒</cwptext.45b58711>
   <cwptext.678d895e>基地の[0]の酸素が残り[1]%です（[2][3]）。供給が追いつきません。全員、艦に戻るかマスクを着けてください！</cwptext.678d895e>
   <cwptext.755dd347>基地の[0]の酸素が残り[1]%です（[2][3]）。酸素ボンベももうありません。全員、艦に戻るかマスクを着けてください！</cwptext.755dd347>
   <cwptext.78fe6059>残り[0]%</cwptext.78fe6059>
@@ -1753,7 +1751,6 @@
   <cwptext.cd4d865a>[0]を元の場所へ</cwptext.cd4d865a>
   <cwptext.fcc3d3b2>[0]を売却用へ</cwptext.fcc3d3b2>
   <!-- Logistics/Storage/Storage.Choosing.cs -->
-  <cwptext.0acf570b>未分類</cwptext.0acf570b>
   <cwptext.f1008ce8>CWPが管理するボットではない</cwptext.f1008ce8>
   <!-- Logistics/Storage/Storage.Cold.cs -->
   <cwptext.9fb65e81>冷蔵保管</cwptext.9fb65e81>
@@ -1766,19 +1763,10 @@
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwptext.0f4a7aff>[0]を同じキャビネットにまとめます。</cwptext.0f4a7aff>
   <cwptext.34bae664>[0]がなくなりかけているので、[1]に回します。</cwptext.34bae664>
-  <cwptext.a499dc25>[0]の場所が違うので、[1]に戻します。</cwptext.a499dc25>
   <!-- Logistics/Storage/Storage.Room.cs -->
   <cwptext.361396cb>一部を売るか分解するのがおすすめ（cwp_storage sale &lt;キャビネットID&gt; で売却用、cwp_storage decon &lt;キャビネットID&gt; で分解箱を指定）</cwptext.361396cb>
   <cwptext.6075500c>、分解する物は分解箱へ</cwptext.6075500c>
   <cwptext.944c465c>売れる余剰を売却用キャビネット#[0]へ移す（cwp_storage sale #[1]）[2]</cwptext.944c465c>
-  <!-- Logistics/Storage/Storage.cs -->
-  <cwptext.133f1e4f>作業台</cwptext.133f1e4f>
-  <cwptext.1cfa0b34>エアロック</cwptext.1cfa0b34>
-  <cwptext.60972fe7>技工区画</cwptext.60972fe7>
-  <cwptext.b05f589a>武器庫</cwptext.b05f589a>
-  <cwptext.b179d53e>貨物室</cwptext.b179d53e>
-  <cwptext.c767267c>医務区画</cwptext.c767267c>
-  <cwptext.d12376e7>司令室</cwptext.d12376e7>
   <!-- Logistics/Storage/Tidy.Board.cs -->
   <cwptext.19602098>本人専用</cwptext.19602098>
   <cwptext.5842c5fd>ポケットの整理</cwptext.5842c5fd>
@@ -1799,13 +1787,9 @@
   <cwptext.10ee3db9>完了</cwptext.10ee3db9>
   <cwptext.484c70dd>中断（[0]）</cwptext.484c70dd>
   <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
-  <cwptext.0be254f1>手が離せないか、手に入らない</cwptext.0be254f1>
-  <cwptext.150ffde2>基地の[0]が足りないので、艦から持って行きます。</cwptext.150ffde2>
   <cwptext.27a2d837>見回り担当だけ</cwptext.27a2d837>
   <cwptext.281b9bda>保守の見回り</cwptext.281b9bda>
-  <cwptext.30a50ae9>基地へ補充：[0]</cwptext.30a50ae9>
   <cwptext.a95183cb>見回り担当ではないか、手が離せない</cwptext.a95183cb>
-  <cwptext.b6c4639f>基地へ補充→[0]</cwptext.b6c4639f>
   <!-- Logistics/Upkeep/Upkeep.Rules.cs -->
   <cwptext.153f0974>スキル不足（成功率[0]）</cwptext.153f0974>
   <cwptext.893811cd>基地にいないか、働けない</cwptext.893811cd>
@@ -1813,7 +1797,6 @@
   <cwptext.ee458df7>もっと重要な仕事をしている</cwptext.ee458df7>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwptext.244a2d6d>保守で艦の余りを運びます</cwptext.244a2d6d>
-  <cwptext.973da20e>基地の補充</cwptext.973da20e>
   <cwptext.a3d61201>整備</cwptext.a3d61201>
   <cwptext.dcb6f5ff>出港前に艦から少し運んでください（&lt;Upkeep restock&gt; がオフ）</cwptext.dcb6f5ff>
   <!-- Medical/Briefing/MedBrief.Deaths.cs -->

@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace CrewWorkPriorities
 {
@@ -113,6 +114,9 @@ namespace CrewWorkPriorities
             return $"例外：共 {ModLog.Total} 次、{ModLog.Sites} 處｜最多：{string.Join("、", ModLog.Top(3).Select(t => $"{t.Site} ×{t.Count}"))}";
         }
 
+        /// <summary>A counter at 0 in the last line (not <c>persist_ok</c>, where 0 is a failed read, nor <c>warm</c>, a percentage).</summary>
+        private static readonly Regex Zeros = new Regex(@" (?!persist_ok=|warm=)\w+=0(?:\.0+)?(?= |$)", RegexOptions.CultureInvariant);
+
         /// <summary>The pure-ASCII last line: survives any console encoding, so a pasted log always shows the round's numbers.</summary>
         private static string ResultLine()
         {
@@ -126,13 +130,13 @@ namespace CrewWorkPriorities
             // gone with OldPathMeter; the shared damage rules' seconds take its place (shared=, sealsafety=). 2.22.9 (integrator):
             // legacy=1 is gone with cwp_board legacy; board_vanilla, surgery_*, keepaboard_cut, helm_none, retired_keys, suit_held
             // (Outcomes.OffVanilla.cs). 2.22.10 (integrator): recalls, timers_peak, why_none, invariant_fail, dock_scoped
-            // (Outcomes.Consolidation.cs).
-            return string.Format(CultureInfo.InvariantCulture, "[CWP RESULT] v={0} lc_fail={1} lc_none={2} lost={3} exc={4} perf_max={5:0.0}@{6} audit={7} inv={8}{9}{10}",
+            // (Outcomes.Consolidation.cs). 2.27.0: a counter that is 0 isn't written.
+            return Zeros.Replace(string.Format(CultureInfo.InvariantCulture, "[CWP RESULT] v={0} lc_fail={1} lc_none={2} lost={3} exc={4} perf_max={5:0.0}@{6} audit={7} inv={8}{9}{10}",
                 Ascii(Version()), live.Ran ? live.Fail : -1, live.Ran ? live.None : -1, Audit.LostCount, ModLog.Total, ms, slot, Audit.Notes,
                 InvariantTotal(), Fixes.LogTiers.On ? Perf.ResultFields() : "",
                 FrameResultFields() + MachineResultFields() + IncidentResultFields() + Dispatch.SharedFields()
                 + WaterResultFields() + RecoveryResultFields() + SurveyResultFields() + CareResultFields() + LogisticsResultFields() + SingleWriterResultFields()
-                + DamageWorkResultFields() + OffVanillaResultFields() + ConsolidationResultFields() + StationDefenceResultFields());
+                + DamageWorkResultFields() + OffVanillaResultFields() + ConsolidationResultFields() + StationDefenceResultFields()), "");
         }
 
         /// <summary>CWP's version from the enabled package ("?": not found).</summary>

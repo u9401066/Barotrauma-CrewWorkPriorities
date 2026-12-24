@@ -124,9 +124,6 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>A close job on this door is still wanted (the contract's form: no closer to leave out of the doorway check).</summary>
-        public static bool StillClose(Door door) => StillClose(door, null);
-
         /// <summary>
         /// Every frame while a bot goes to close the door (AIObjectiveDoor's stillNeeded): the rules run, the door is open
         /// and still to close (no occupant, nobody's way out, no player at it), nobody but the closer the door would push into

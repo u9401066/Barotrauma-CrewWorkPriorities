@@ -73,9 +73,6 @@ namespace CrewWorkPriorities
         /// <summary>The round line's 延後治療 part ("延後治療 x（完成 y）").</summary>
         internal static string ReportDeferred() => $"延後治療 {FollowUps}（完成 {FollowUpsDone}）";
 
-        /// <summary>The RESULT fields this package owns (" care_patients=N care_plans=M care_dead=d care_deferred=x").</summary>
-        internal static string ResultFields() => $" care_patients={PatientCount} care_plans={Plans} care_dead={DeadLetters} care_deferred={FollowUps}";
-
         /// <summary>
         /// 醫藥 (a) 每個病人只有一個 Treat 工作: no patient has two live Treat leases, and no (Carry, patient) key had two
         /// publishers this round. Null: it holds; else the failure's words.

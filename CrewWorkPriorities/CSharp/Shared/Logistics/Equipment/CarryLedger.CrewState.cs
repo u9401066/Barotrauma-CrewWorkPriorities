@@ -20,7 +20,6 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Item, double> logged = new Dictionary<Item, double>();
             public readonly Dictionary<Character, double> nextSummary = new Dictionary<Character, double>();
             public int returned;
-            public int shadowed;
             public double nextPrune;
             public readonly Dictionary<Character, double> nextTick = new Dictionary<Character, double>();
             public readonly Dictionary<Item, double> unequippedSince = new Dictionary<Item, double>();

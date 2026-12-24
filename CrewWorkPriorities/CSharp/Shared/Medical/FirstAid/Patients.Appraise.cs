@@ -310,7 +310,7 @@ namespace CrewWorkPriorities
             return new Appraisal(walk, exact, 0f, default, 0f, 0f);
         }
 
-        /// <summary>The walk to the patient (the path cache, running for a life; the straight distance at walking speed when it has no answer, as CareRows did).</summary>
+        /// <summary>The walk to the patient (the path cache, running for a life; the straight distance at walking speed when it has no answer).</summary>
         private static float Walk(Character bot, Character p, bool running, out bool exact)
         {
             float walk = HullChart.Seconds(bot, p.CurrentHull, running, out exact);

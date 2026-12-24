@@ -42,8 +42,6 @@ namespace CrewWorkPriorities
             DomainHost.Register(),
             // 2.22.2: the actuator (it ticks in WorldState.Refreshed, App/Wiring.cs): the last round's trips, kept to compare with.
             Actuator.Register(),
-            // 2.22.5 (C0): the escort/warden mirrors, stepped by their features' writes: the sweep that ends dropped runs.
-            Mirrors.Register(),
             // 2.25.0 (W3): how much of the crew's time is idle, and why (read only).
             IdleWatch.Register(),
 
@@ -126,9 +124,9 @@ namespace CrewWorkPriorities
             Recharge.Register(),
             ReactorFuel.Register(),
             // Home's oxygen and fuel machines (our own station's, the sub's when its air is at stake), after the reactor:
-            // its hand is never taken. Reads 2.20.5's <HomePort> too, after <Home> (registered first).
+            // its hand is never taken.
             Refuel.Register(),
-            // 2.20.7: home kept as a routine (the overhaul while docked, the upkeep round, the station's restock), after the
+            // 2.20.7: home kept as a routine (the overhaul while docked, the upkeep round), after the
             // machines: a bot one of them just took isn't idle any more.
             Upkeep.Register(),
             // 2.20.7: spent tanks, cells, rods and fuel tanks refilled, recycled or binned (the swaps above hand theirs over), a

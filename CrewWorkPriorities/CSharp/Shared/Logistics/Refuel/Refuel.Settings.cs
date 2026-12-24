@@ -5,12 +5,12 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// &lt;Refuel&gt;: keep home's refuelable machines running (the station's, and the sub's when its air is at stake),
-        /// warn about airless station rooms. Replaces 2.20.5's &lt;HomePort&gt; (read by <see cref="LegacySettings"/>).
+        /// warn about airless station rooms. Replaces 2.20.5's &lt;HomePort&gt;.
         /// </summary>
         internal static class Settings
         {
             public static bool Enabled = true;
-            /// <summary>The own station's machines are looked after (life tier: docked, or crew inside). Off with &lt;HomePort enabled="false"&gt;.</summary>
+            /// <summary>The own station's machines are looked after (life tier: docked, or crew inside).</summary>
             public static bool Station = true;
             /// <summary>The sub's machines: off, only while the swap is life-critical (default), or all.</summary>
             public static SubRefuel Sub = SubRefuel.Critical;
@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
             /// <summary>The top-up's priority while docked (only an idle bot takes it); the recall's is life-critical for the bots still in the station.</summary>
             public static float TopUpPriority = 16f;
 
-            /// <summary>Reads &lt;Refuel&gt; (a missing attribute is its default; the legacy &lt;HomePort&gt; is read after it and fills in only what &lt;Refuel&gt; doesn't set).</summary>
+            /// <summary>Reads &lt;Refuel&gt; (a missing attribute is its default).</summary>
             public static void Load(SectionReader r)
             {
                 Enabled = r.Bool("enabled", true);

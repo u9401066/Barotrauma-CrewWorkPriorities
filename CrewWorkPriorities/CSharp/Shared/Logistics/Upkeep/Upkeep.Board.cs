@@ -1,22 +1,22 @@
 // contract 2.22.7 C0 (SPEC-2.22.7 §3.7, BoardJobs wave 2); body K2. App/BoardKinds.Logistics calls Publish once a second as a
-// board-job source (its own try and perf slot). The home upkeep's three parts are board jobs of their own sources, all Rest
+// board-job source (its own try and perf slot). The home upkeep's two parts are board jobs of their own sources, both Rest
 // at their old bands, class Upkeep (as 2.22.6's claims), 0 lives (A-7.5):
 // - the overhaul (ErrandSource.Overhaul 15): each device the scan found (sub first, most worn first; the hands free plus two)
 //   is a job; the appraisal is 2.22.6's per-bot rule (skill, a repair job for it, vanilla's viability, the station's gate)
 //   with the walk and an approximated skill term (a less skilled hand costs up to SkillSeconds more: 2.22.6 picked the most
 //   skilled first); the grant runs vanilla's single repair at <Upkeep overhaulpriority> (+2 while at it) through the Job
 //   kind's band (BoardJob.Priority), given up by 2.22.6's rules (OverhaulAbort), at most <Upkeep overhaulhands> at a time;
-// - the round (ErrandSource.UpkeepRound 14) and the restock (ErrandSource.Restock 13): Upkeep.RoundJobs.cs.
+// - the round (ErrandSource.UpkeepRound 14): Upkeep.RoundJobs.cs.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>2.22.7 (K2): the upkeep round, overhaul and restock as wave-2 board jobs.</summary>
+    /// <summary>2.22.7 (K2): the upkeep round and the overhaul as wave-2 board jobs.</summary>
     internal static partial class Upkeep
     {
-        /// <summary>The report group of the three upkeep parts (the round line 雜務's 保養).</summary>
+        /// <summary>The report group of the two upkeep parts (the round line 雜務's 保養).</summary>
         private const string Group = "保養";
         /// <summary>The board's source number of the overhaul.</summary>
         private const int OverhaulSource = (int)ErrandSource.Overhaul;
@@ -29,15 +29,14 @@ namespace CrewWorkPriorities
         private static List<Job> overhaulDue => Mine.overhaulDue;
 
         /// <summary>
-        /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt; and &lt;Upkeep enabled&gt;): the overhaul's due devices, the
-        /// round and the restock as board jobs. No allocation once a job exists.
+        /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt; and &lt;Upkeep enabled&gt;): the overhaul's due devices and
+        /// the round as board jobs. No allocation once a job exists.
         /// </summary>
         internal static void Publish(double now)
         {
             if (!BoardJobs.Wave2 || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             overhaulJobs.Trim(now);
             PublishRound();
-            PublishRestock(now);
             if (overhauls.Count >= Settings.OverhaulHands || overhaulPaused != null || Settings.Overhaul <= 0f) { return; }
             foreach (var job in overhaulDue)
             {

@@ -9,7 +9,7 @@ namespace CrewWorkPriorities
     /// <summary>Who decides who takes a kind's tasks.</summary>
     internal enum KindSolver
     {
-        /// <summary>Its feature's own solver (the gunnery planner, the caregiver order) asks <see cref="Leases.Request"/>.</summary>
+        /// <summary>Its feature's own solver (the gunnery planner) asks <see cref="Leases.Request"/>.</summary>
         Owner,
         /// <summary>The board's clearing house, once a second, from the bots' bids; the feature only publishes and executes.</summary>
         Board,

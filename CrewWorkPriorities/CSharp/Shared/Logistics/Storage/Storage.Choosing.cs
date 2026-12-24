@@ -10,20 +10,7 @@ namespace CrewWorkPriorities
     /// <summary>Choosing the container something is put into.</summary>
     internal static partial class Storage
     {
-        /// <summary>Vanilla's label score for putting <paramref name="item"/> into <paramref name="container"/> (0 = can't).</summary>
-        private static float Label(ItemContainer container, Item item, Character character)
-        {
-            if (container == null || !HasRoom(container, item) || !container.Item.HasAccess(character)) { return 0f; }
-            var root = container.Item.RootContainer ?? container.Item;
-            if (root.GetComponent<Fabricator>() != null || root.GetComponent<Deconstructor>() != null) { return 0f; }
-            if (!container.ShouldBeContained(item, out bool restricted)) { return 0f; }
-            if (restricted) { return 10f; }
-            if (item.IsContainerPreferred(container, out bool defined, out bool secondary)) { return !defined ? 1f : secondary ? 2f : 5f; }
-            if (defined) { return container.Item.HasTag(Tags.FallbackLocker) ? 0.5f : 0f; }
-            return 1f;
-        }
-
-        /// <summary>The label of the container an item already sits in (no room needed: it's in there).</summary>
+        /// <summary>Vanilla's label score of the container an item sits in (no room needed: it's in there; 0: it doesn't belong).</summary>
         private static float LabelHere(ItemContainer container, Item item)
         {
             if (container == null || !container.ShouldBeContained(item, out bool restricted)) { return 0f; }
@@ -43,30 +30,6 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool InOwnPlace(ItemContainer container, Item item) =>
             LabelHere(container, item) is float label && (label >= 5f || (label >= 2f && container.Item.HasTag(EmergencyCabinet)));
-
-        private static float ZoneFactor(Box box, Zone want)
-        {
-            var have = box?.Zone ?? Zone.None;
-            if (want == Zone.None) { return have == Zone.None ? 1f : 0.8f; }
-            if (have == want) { return 4f * box.Near; }
-            if (Fallback(want, have)) { return 2f; }
-            return have == Zone.None ? 1f : 0.5f;
-        }
-
-        /// <summary>The same item already in there (stacks, and that's where people look), else the same zone's things.</summary>
-        private static float KindFactor(ItemContainer container, Item item, Zone want)
-        {
-            bool sameZone = false, other = false;
-            foreach (var it in container.Inventory.AllItems)
-            {
-                if (it == item) { continue; }
-                if (it.Prefab == item.Prefab) { return 2f; }
-                if (want != Zone.None && ZoneOf(it.Prefab) == want) { sameZone = true; }
-                else { other = true; }
-            }
-            if (sameZone) { return 1.5f; }
-            return other && want != Zone.None ? 0.7f : 1f;
-        }
 
         private static Box BoxOf(Item container)
         {
@@ -120,16 +83,6 @@ namespace CrewWorkPriorities
             return owner is not Item ownerItem || ownerItem.IsInteractable(character);
         }
 
-        /// <summary>2.20.6's score of a cabinet for reshelving (&lt;Storage homes="false"&gt;); the distance factor never below 0.05.</summary>
-        private static float Score(Item container, ItemContainer component, Item item, Character character, Zone want, bool withDistance)
-        {
-            float label = Label(component, item, character);
-            if (label <= 0f) { return 0f; }
-            var box = BoxOf(container);
-            float score = label * ZoneFactor(box, want) * KindFactor(component, item, want) * (box?.Mobile == true ? 0.5f : 1f) * RefillFactor(container, item);
-            return withDistance ? score * LegacyDistance(character, container) : score;
-        }
-
         /// <summary>When vanilla's own search was last left to (per item), and why: the hand-back is logged once a minute per item.</summary>
         private static Dictionary<Item, double> handedBack => Mine.handedBack;
 
@@ -140,7 +93,7 @@ namespace CrewWorkPriorities
         /// lint keeps it so): a thing of the other home place is "searched, nothing here" whatever &lt;Storage&gt; says
         /// (<see cref="Ownership.Refuses"/>, its own guard runs ahead too). With no home for the item the answer is
         /// "nothing" too (vanilla would put it into a diving suit, a gun or a crate); only a bot that isn't ours or isn't
-        /// at home, and &lt;Storage homes="false"&gt;, are left to vanilla, with a line in the log.
+        /// at home is left to vanilla, with a line in the log.
         /// </summary>
         public static bool FindContainerPrefix(Character character, Item containableItem, List<Item> ignoredItems, ref int itemIndex, ref Item suitableContainer, ref bool __result)
         {
@@ -177,11 +130,6 @@ namespace CrewWorkPriorities
                 var best = Home(containableItem, character, null, ignoredItems)?.Item;
                 if (best == null)
                 {
-                    if (!Settings.Homes)
-                    {
-                        HandBack(character, containableItem, HomeReason(containableItem));
-                        return true;
-                    }
                     NoHome(character, containableItem, now);
                     suitableContainer = null;
                     __result = true;
