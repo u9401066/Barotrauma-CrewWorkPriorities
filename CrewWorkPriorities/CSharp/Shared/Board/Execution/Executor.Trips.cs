@@ -175,7 +175,10 @@ namespace CrewWorkPriorities
                 medical && DamageActive != null && DamageActive() ? Math.Max(priority, MedicalUrgentPriority) : priority;
 
             /// <summary>A trip's priority now: 0 when its condition no longer holds.</summary>
-            public static float PriorityFor(TripInfo info) => WorldState.Holds(info.When) ? CarryPriority(info.Priority, info.Medical) : 0f;
+            public static float PriorityFor(TripInfo info) => Applies(info) ? CarryPriority(info.Priority, info.Medical) : 0f;
+
+            /// <summary>The trip's condition holds; one for gear out of our station only while that supplies the crew (no alarm there, no recall).</summary>
+            private static bool Applies(TripInfo info) => WorldState.Holds(info.When) && (!info.FromStation || HomeScope.Supplying);
 
             /// <summary>Drops managed objectives whose condition no longer holds or that rank below <paramref name="below"/>.</summary>
             public static void Prune(AIObjectiveManager manager, float below = float.NegativeInfinity)
@@ -183,7 +186,7 @@ namespace CrewWorkPriorities
                 foreach (var objective in manager.Objectives.ToList())
                 {
                     if (!table.TryGetValue(objective, out var info)) { continue; }
-                    bool holds = WorldState.Holds(info.When);
+                    bool holds = Applies(info);
                     if (holds && info.Priority >= below) { continue; }
                     Mark(objective, holds ? TripEnd.Preempted : TripEnd.Pruned, holds ? $"讓給優先度 {below:0.#} 以上的差事" : $"條件不再成立（{info.When}）");
                     manager.Objectives.Remove(objective);

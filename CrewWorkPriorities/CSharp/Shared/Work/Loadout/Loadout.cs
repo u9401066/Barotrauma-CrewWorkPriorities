@@ -150,13 +150,7 @@ namespace CrewWorkPriorities
             {
                 if (!WorldState.Holds(entry.When) || HealthScanner.HoldsWear(character, entry)) { continue; }
                 var worn = WornItem(character, entry);
-                if (WearDone(character, entry, worn)) { continue; }
-                if (worn != null)
-                {
-                    // Never strip diving gear; only swap other things when allowed and they fit in the backpack.
-                    if (DivingGear.IsDivingGear(worn) || !(entry.Replace || Outfit.Swappable(worn, character))) { continue; }
-                    if (!worn.AllowedSlots.Contains(InvSlotType.Any) || !character.Inventory.IsAnySlotAvailable(worn)) { continue; }
-                }
+                if (WearDone(character, entry, worn) || (worn != null && !ComesOff(character, entry, worn))) { continue; }
                 if (!Aboard(entry, false, now, character)) { continue; }
                 Consider(entry, false, entry.Priority);
             }

@@ -128,7 +128,8 @@ namespace CrewWorkPriorities
             // Changing back puts on what the bot wore, worn out or not; a swap goes for usable items only.
             if (Target.Removed || (Purpose != ClothesPurpose.Restore && (Target.Condition <= 0f || !(Loadout.IsRestockSource(Target, character) || Loadout.StationGives(Target)))))
             {
-                Failure = "已經不在了";
+                // The station stopped giving (its alarm, the recall): no fault of the thing's, so it isn't set aside.
+                Failure = !Target.Removed && HomeScope.LyingPlace(Target) == HomePlace.Station && !HomeScope.Supplying ? null : "已經不在了";
                 Abandon = true;
                 return;
             }

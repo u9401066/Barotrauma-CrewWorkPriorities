@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
                 .Where(i => entry.Matches(i) && i.Condition > 0 && (wear == null || wear.FitsSlot(i)) && !(ignored.TryGetValue(i, out double until) && now < until))
                 // A precious tool only when listed by its identifier (a tag match would bypass Precious.CheckItem).
                 .Where(i => !Precious.IsPrecious(i) || entry.Items.Contains(i.Prefab.Identifier))
-                .Where(i => i.GetRootInventoryOwner() != character && !BulkHaul.Claims(i) && MayFetch(i, character, exchange: true) && !Outfit.IsReserved(i, character))
+                .Where(i => i.GetRootInventoryOwner() != character && !BulkHaul.Claims(i) && MayFetch(i, character, exchange: true) && !Outfit.IsReserved(i, character) && !Armory.IsLocked(i, character))
                 .Select(i => (item: i, score: ScoreItem(entry, i, character)))
                 .Where(p => p.score > baseline + 0.01f)
                 .OrderByDescending(p => p.score)

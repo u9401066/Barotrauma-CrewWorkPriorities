@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
             {
                 if (entry.Priority <= best.Priority || !WorldState.Holds(entry.When) || HealthScanner.HoldsWear(character, entry) || Waiting(entry, false)) { continue; }
                 var worn = WornItem(character, entry);
-                if (worn != null && (WearDone(character, entry, worn) || DivingGear.IsDivingGear(worn) || !(entry.Replace || Outfit.Swappable(worn, character)))) { continue; }
+                if (worn != null && (WearDone(character, entry, worn) || !ComesOff(character, entry, worn))) { continue; }
                 if (!Aboard(entry, false, now, character)) { continue; }
                 best = (entry, false, entry.Priority, null);
             }

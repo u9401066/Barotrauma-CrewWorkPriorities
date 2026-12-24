@@ -51,6 +51,7 @@ namespace CrewWorkPriorities
                 }
                 objective = given;
                 Outfit.Reserve(from, character, StationHold);
+                stationSpares.Clear();
                 Log.Detail(LogArea.Home, $"[CWP 哨站] {character.Name} 從哨站拿 {from.Name}（{(here ? "就在哨站裡" : "船上沒有")}）", Color.LightBlue);
             }
             else if (fill)
@@ -103,6 +104,14 @@ namespace CrewWorkPriorities
             });
             return true;
         }
+
+        /// <summary>
+        /// What the bot wears may make way for the entry's: never diving gear, other things when allowed and when they fit in the backpack
+        /// (else vanilla drops them on the floor).
+        /// </summary>
+        private static bool ComesOff(Character character, WearEntry entry, Item worn) =>
+            !DivingGear.IsDivingGear(worn) && (entry.Replace || Outfit.Swappable(worn, character)) &&
+            worn.AllowedSlots.Contains(InvSlotType.Any) && character.Inventory.IsAnySlotAvailable(worn);
 
         /// <summary>A bag or a toolbelt.</summary>
         private static readonly Identifier MobileContainer = "mobilecontainer".ToIdentifier();

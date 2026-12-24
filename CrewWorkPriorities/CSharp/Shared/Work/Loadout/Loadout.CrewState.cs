@@ -27,6 +27,7 @@ namespace CrewWorkPriorities
             public int walksAboard;
             public readonly List<Item> scanList = new List<Item>();
             public readonly Dictionary<CarryEntry, Stock> stocks = new Dictionary<CarryEntry, Stock>();
+            public readonly Dictionary<ItemPrefab, (double At, bool Yes)> stationSpares = new Dictionary<ItemPrefab, (double, bool)>();
             public readonly Dictionary<(GearEntry entry, bool fill), Supply> supplies = new Dictionary<(GearEntry entry, bool fill), Supply>();
         }
     }
