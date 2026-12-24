@@ -559,11 +559,12 @@ for the next trip and on the players' work. Everything is switched in `<HomeFixe
   he has just made and left in its output isn't called missing. A `!need` typed for what the automatic help is bringing
   already is that same request: no second set, and it isn't withdrawn any more.
 - **Stock targets** (`Work/StockTargets`): `<HomeStock>` over `StockRules.Defaults`, counted every 5 s by the stock ledger (2.22.7; `ItemScan`, `ItemIndex` was deleted);
-  gaps close by shelving loose items, drawing the station's spares above its reserve, then crafting
+  gaps close by shelving loose items, by what the station has to spare (the harbor's balance), then by crafting
   (`CraftPlanner`, the life-critical reserve; a make whose recipes come out unusable is not crafted). `DeconBins` runs
   the bin's Decon jobs; Storage never offers the bin as a home.
-- **The station** (`Logistics/Harbor`): spares per machine and use, surplus from the sub (from `StockTargets.Gaps`, the
-  sub keeping the larger of its readiness keep and its target), tidying, the cleanup-spin filter
+- **The station** (`Logistics/Harbor`): the stocks of both sides in balance (2.26.2, `<HomeFixes balance>`): one table with what each side has, wants
+  and keeps, one pure rule (`Domain/Home/BalanceRules.cs`), one kind of carry both ways; the wants come from machines, people, guns
+  and where things are made, `HomeNeeds` says what the DLC adds ([design](design/2.23-STATION.md#7-the-sub-and-the-station-in-balance-2262)); tidying, the cleanup-spin filter
   (`FloorSweep.Harbor.cs`), the departure put-down and the docked summary.
 - **Monitors**: I6 庫存有路, I9 在家不閒, I10 留船值班, I11 有求必應, I12 不拿玩家的東西 (`App/Outcomes/Outcomes.HomeStock.cs`,
   `Outcomes.HomeLoop.cs`, `Outcomes.Requests.cs`). The 母港 domain (`App/Domains/HomeDomain.cs`) is Ran only when every
@@ -774,6 +775,7 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-25.31 | 2.25.2 | A player's second looks after 3 s with hands on the patient; remedies from half the best score are as good; at most 5 trips per patient, 12 s apart; within 4 m he takes it himself (`Partners.Medic`) | code |
 | A-25.40 | 2.25.2 | How long a patient can still be turned round: Neurotrauma's rates spread over seconds, nobody helping, 300 s ahead; the line is hypoxemia 70, brain damage 100 or a 30 % chance of an arrest (`Domain/Medical/LifeLine`, `Triage.Line`) | code |
 | A-25.41 | 2.25.2 | Carrying a downed patient to a bed: 10 s for a carrier who isn't chosen yet, 10 s by the bed (2 s for what the bed itself cures), 65 s for an urgent operation, 20 s for a treatment; under 9 s of dragging left he is brought there whatever happens (`Surgery.TimeForBed`) | code |
+| A-26.71 | 2.26.2 | World steps our station is alone: the last absence (Home & Harbor's own count), at least 3, at most 15; 3 when unknown. Provided for: one bottle per generator and step, food for a third of the residents a step (`BalanceRules.UsualSteps`, `MostSteps`) | code |
 
 ## The settings window, evacuation and dry rooms (2.22.3)
 
@@ -1883,7 +1885,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | the players' answers `!buy` `!operate` `!wire`, buying, consent, wiring help (2.23.0) | `Teamwork/Requests/PlayerRequests.Decisions.cs`; `Logistics/Purchase`, `Medical/Surgery/Surgery.Consent.cs`, `Logistics/PowerWiring`; the shared question: `Domain/Home/PlayerQuestion.cs` |
 | the take gate, "never a player's things" (2.22.1) | `Crew/Ledger/TakeGate.cs`, `Domain/Home/PlayerFirstRule.cs` |
 | stock targets, home crafting, the deconstruct bin (2.22.1) | `Work/StockTargets`, `Domain/Home/StockTarget.cs`; players' runs: `Work/Fabrication/Fabrication.Players.cs` |
-| the station's spares, surplus, tidying, departure, docked summary (2.22.1) | `Logistics/Harbor`; the cleanup spin: `Logistics/Storage/FloorSweep.Harbor.cs` |
+| the balance of sub and station (2.26.2), the station's tidying, departure, docked summary (2.22.1) | `Logistics/Harbor`, the rule: `Domain/Home/BalanceRules.cs`; the cleanup spin: `Logistics/Storage/FloorSweep.Harbor.cs` |
 | the household list, the station's power and what to buy for it (2.23.0) | `Logistics/HomeLoop` (`Household`, `StationPower`), the rules: `Domain/Home/PowerBook.cs`; the DLC's catalog: `Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs` |
 | cleaning dirty rooms, burning out vent nests (2.23.0, `<HomeFixes cleaning nests>`) | `Logistics/Cleaning`; the arithmetic: `Domain/Home/DirtRules.cs`; what the DLC says: `Integrations/HomeAndHarbor/HomeAndHarbor.Infestation.cs` through `Foundation/Compatibility/Facts/VentFacts.cs` |
 | the casualty state machine (2.22.0, `<CareFixes casualtymachine>`) | `Domain/Machines/CasualtyMachine.cs` (the spec), `Medical/Casualty/Casualty.Machine.cs` |

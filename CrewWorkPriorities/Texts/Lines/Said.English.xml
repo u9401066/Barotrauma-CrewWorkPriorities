@@ -887,16 +887,21 @@
   <cwptext.03db8091>restocking</cwptext.03db8091>
   <cwptext.044908ee>cleaning</cwptext.044908ee>
   <cwptext.168fa14a>bring to a player</cwptext.168fa14a>
+  <cwptext.5cc98983>from the station aboard</cwptext.5cc98983>
   <cwptext.d3b8912d>scrap crate</cwptext.d3b8912d>
+  <cwptext.e535401f>surplus to the station</cwptext.e535401f>
+  <cwptext.fe4b65c8>to the station</cwptext.fe4b65c8>
   <!-- Domain/Home/PlayerFirstRule.cs -->
   <cwptext.d0b51215>may be taken</cwptext.d0b51215>
   <!-- Domain/Home/StockTarget.cs -->
+  <cwptext.3e317037>the station's batteries</cwptext.3e317037>
   <cwptext.501f37e3>oxygen tank</cwptext.501f37e3>
   <cwptext.67aabcbb>spare fuel rods</cwptext.67aabcbb>
   <cwptext.adef1fdc>station fuel</cwptext.adef1fdc>
   <cwptext.b35b12e0>battery power</cwptext.b35b12e0>
   <cwptext.c3613010>station oxygen tanks</cwptext.c3613010>
   <cwptext.df8c01dc>diving suit</cwptext.df8c01dc>
+  <cwptext.f5fcf346>the station's fuel rods</cwptext.f5fcf346>
   <cwptext.f995f224>welder fuel</cwptext.f995f224>
   <!-- Domain/Home/WireRules.cs -->
   <cwptext.4aa22bb1>broken or not fixed in place yet</cwptext.4aa22bb1>
@@ -1538,19 +1543,22 @@
   <cwptext.be277369>empty [0] at the station (the station's, not taken for recycling; carry them aboard if you want that)</cwptext.be277369>
   <cwptext.bed6053b>storage: [0]</cwptext.bed6053b>
   <cwptext.c144ce9e>the most: [0] ×[1] ([2])</cwptext.c144ce9e>
-  <!-- Logistics/Harbor/Harbor.Leaving.cs -->
-  <cwptext.08a8f939>leaving port: the station's things go back to the station</cwptext.08a8f939>
-  <!-- Logistics/Harbor/Harbor.Spares.cs -->
+  <!-- Logistics/Harbor/Harbor.Balance.cs -->
+  <cwptext.65a2646a>the balance of ship and station is switched off</cwptext.65a2646a>
   <cwptext.821006ad>only [0] on the sub, [1] kept there</cwptext.821006ad>
   <cwptext.86c9ad59>no usable one on the sub either</cwptext.86c9ad59>
-  <cwptext.be8788af>station spares: [0] ×[1]</cwptext.be8788af>
+  <cwptext.ae302c66>no room aboard</cwptext.ae302c66>
+  <cwptext.beeb33d4>the rest was put there by a player, or is in use</cwptext.beeb33d4>
+  <cwptext.bf475af2>no room in the station</cwptext.bf475af2>
+  <!-- Logistics/Harbor/Harbor.Leaving.cs -->
+  <cwptext.08a8f939>leaving port: the station's things go back to the station</cwptext.08a8f939>
   <!-- Logistics/Harbor/Harbor.Stay.cs -->
+  <cwptext.0f2768c8>aboard [0]</cwptext.0f2768c8>
   <cwptext.13261672>docked for [0] min</cwptext.13261672>
   <cwptext.13b1995f>station tidying [0]</cwptext.13b1995f>
-  <cwptext.17fbc349>surplus to the station [0]</cwptext.17fbc349>
   <cwptext.3e355cd7>done: [0]</cwptext.3e355cd7>
   <cwptext.4d1b086e>up to you: [0]</cwptext.4d1b086e>
-  <cwptext.5494d9a1>station fuel +[0]</cwptext.5494d9a1>
+  <cwptext.546f25fe>to the station [0]</cwptext.546f25fe>
   <cwptext.7cab6b59>[0] empties waiting for a rack (none at the station can refill them[1])</cwptext.7cab6b59>
   <cwptext.86aaa9ab>still missing: [0]</cwptext.86aaa9ab>
   <cwptext.a1fd8f13>to do: [0]</cwptext.a1fd8f13>
@@ -1560,11 +1568,7 @@
   <cwptext.d0d44f73>on watch [0]</cwptext.d0d44f73>
   <cwptext.d7c3eedc>trips for players [0]</cwptext.d7c3eedc>
   <cwptext.dd2606f7>nothing yet</cwptext.dd2606f7>
-  <cwptext.e46415ad>station oxygen tanks +[0]</cwptext.e46415ad>
   <cwptext.fbe83097>restocking trips [0]</cwptext.fbe83097>
-  <!-- Logistics/Harbor/Harbor.Surplus.cs -->
-  <cwptext.490fb14a>the cabinets are nearly full</cwptext.490fb14a>
-  <cwptext.f57c4076>surplus to the station: [0] ×[1]</cwptext.f57c4076>
   <!-- Logistics/Harbor/Harbor.Tidy.cs -->
   <cwptext.05e6c0e4>station tidying: [0]</cwptext.05e6c0e4>
   <!-- Logistics/HomeLoop/HomeJobs.cs -->
@@ -2709,8 +2713,7 @@
   <cwptext.f001555d>whoever is home</cwptext.f001555d>
   <!-- Work/StockTargets/StockTargets.Jobs.cs -->
   <cwptext.1b174563>put away [0] to restock [1]</cwptext.1b174563>
-  <cwptext.236cda39>restock from the station</cwptext.236cda39>
-  <cwptext.331df561>get [0] from the station to restock [1]</cwptext.331df561>
+  <cwptext.58c31f5e>restock→[0]</cwptext.58c31f5e>
   <!-- Work/StockTargets/StockTargets.Orders.cs -->
   <cwptext.112c09be>[0] has no recipe at a fabricator</cwptext.112c09be>
   <cwptext.1ee53590>automatic crafting is off (&lt;HomeFixes craft="false"&gt;)</cwptext.1ee53590>

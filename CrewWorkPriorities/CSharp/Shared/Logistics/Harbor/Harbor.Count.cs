@@ -1,0 +1,214 @@
+// 2.26.2 (docs/design/2.23-STATION.md §7): the balance's count: one look at the item scan every ten seconds while docked at
+// home. Which row a kind of item belongs to is asked once per kind and count; where a thing lies is the stock targets' own question
+// (StockTargets.SpotOf), so what is no stock there is none here.
+using Barotrauma;
+using Barotrauma.Items.Components;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The counting of the balance's rows.</summary>
+    internal static partial class Harbor
+    {
+        /// <summary>The row of each kind of item of this count (null: none; emptied by each count).</summary>
+        private static Dictionary<ItemPrefab, BalanceRow> rowOf => Mine.rowOf;
+        /// <summary>The rows by key.</summary>
+        private static Dictionary<string, BalanceRow> rowsByKey => Mine.rowsByKey;
+        /// <summary>What a carry of the balance has or is about to fetch, and the side it goes to.</summary>
+        private static Dictionary<Item, HomePlace> onTheWay => Mine.onTheWay;
+
+        /// <summary>Makes the table anew: every stock's count on both sides, then the wants.</summary>
+        private static void CountTable(double now)
+        {
+            LookAround(now);
+            rowOf.Clear();
+            rowsByKey.Clear();
+            onTheWay.Clear();
+            foreach (var c in carries.Values) { if (c.Row.Length > 0) { foreach (var item in c.Items) { onTheWay[item] = c.To ?? HomePlace.Sub; } } }
+            // The rows people read about are there with nothing lying anywhere too: the sub's targets, the station's air, fuel, guns and food.
+            foreach (var r in StockTargets.Rows) { if (r.Target.Side == HomeSide.Sub) { TargetRow(r.Target); } }
+            if (Refuel.StationMachines(true) > 0) { TargetRow(StockRules.Defaults.First(t => t.Kind == StockKind.O2Tanks && t.Side == HomeSide.Sub)); }
+            if (Refuel.StationMachines(false) > 0) { FuelRow(null); }
+            if (look.Guards > 0) { GunRow(); }
+            if (look.Residents > 0) { FoodRow(); }
+            ItemScan.Candidates(hasRow, scan);
+            foreach (var item in scan)
+            {
+                if (item.Removed || !HomeScope.IsHome(item.Submarine)) { continue; }
+                if (KnownRow(item.Prefab) is BalanceRow row) { Count(row, item); }
+            }
+            table.Clear();
+            table.AddRange(rowsByKey.Values);
+            foreach (var row in table) { SetSides(row); }
+            table.Sort(byTier);
+        }
+
+        /// <summary>The row of a kind of item in this count, asked once per kind.</summary>
+        private static BalanceRow KnownRow(ItemPrefab prefab) => rowOf.TryGetValue(prefab, out var row) ? row : rowOf[prefab] = RowFor(prefab);
+
+        /// <summary>The scan's question: the kind belongs to a row.</summary>
+        private static readonly Func<ItemPrefab, bool> hasRow = p => KnownRow(p) != null;
+
+        /// <summary>The fullest first (whole stacks from one cabinet).</summary>
+        private static readonly Comparison<Item> byLoad = (a, b) =>
+        {
+            int full = ((int)(b.ConditionPercentage / 10f)).CompareTo((int)(a.ConditionPercentage / 10f));
+            return full != 0 ? full : (a.Container?.ID ?? 0).CompareTo(b.Container?.ID ?? 0);
+        };
+
+        /// <summary>The plainest gun first: the crew keeps its best.</summary>
+        private static readonly Comparison<Item> byGun = (a, b) => (Weapons.Get(a)?.Score ?? 0f).CompareTo(Weapons.Get(b)?.Score ?? 0f);
+
+        /// <summary>The tiers in order, in one the biggest share missing first.</summary>
+        private static readonly Comparison<BalanceRow> byTier = (a, b) =>
+        {
+            int tier = a.Tier.CompareTo(b.Tier);
+            if (tier != 0) { return tier; }
+            int gap = Gap(b).CompareTo(Gap(a));
+            return gap != 0 ? gap : string.CompareOrdinal(a.Key, b.Key);
+        };
+
+        /// <summary>The bigger share missing of the two sides.</summary>
+        private static float Gap(BalanceRow row) => Math.Max(row.Boat.Missing / (float)Math.Max(1, row.Boat.Want), row.Station.Missing / (float)Math.Max(1, row.Station.Want));
+
+        /// <summary>One item counted on its side, and listed there.</summary>
+        private static void Count(BalanceRow row, Item item)
+        {
+            if (HomeScope.NotOurs(item) || !Good(row, item)) { return; }
+            if (onTheWay.TryGetValue(item, out var to))
+            {
+                if (to == HomePlace.Station) { row.StationHave++; } else { row.BoatHave++; }
+                return;
+            }
+            bool station;
+            if (row.Floor)
+            {
+                // A module's crate counts wherever it stands, on the floor too, but in nobody's hands.
+                if (item.GetRootInventoryOwner() is Character) { return; }
+                station = HomeScope.PlaceOf(item.Submarine) == HomePlace.Station;
+            }
+            else
+            {
+                var spot = StockTargets.SpotOf(default, item, anyCondition: true);
+                if (spot == StockTargets.Spot.None)
+                {
+                    // What lies in the residents' own machines is no stock to carry, but it feeds them.
+                    if (row.Key == FoodKey && HomeScope.IsHarborMachine(item.Container) && item.GetRootInventoryOwner() is not Character) { row.StationHave++; }
+                    return;
+                }
+                station = spot == StockTargets.Spot.StationStocked;
+            }
+            // A tank under what a swap puts into the station's machines is stock aboard only, and nothing to carry over.
+            bool little = row.Tier == BalanceTier.Air && Refuel.TooLittle(item);
+            if (!station) { row.BoatHave++; }
+            else if (!little) { row.StationHave++; }
+            if (!little) { (station ? row.StationItems : row.BoatItems).Add(item); }
+        }
+
+        /// <summary>The item counts for its row: usable for what the row is for.</summary>
+        private static bool Good(BalanceRow row, Item item) =>
+            row.Target is StockTarget t ? StockTargets.Usable(t, item)
+            : row.Tier == BalanceTier.Energy ? !Refuel.TooLittle(item)
+            : row.Kind == StockKind.TurretAmmo ? item.ConditionPercentage >= Gunnery.Settings.LowAmmo
+            : row.Key == GunKey ? Weapons.Works(item)
+            : item.Condition > 0f;
+
+        /// <summary>
+        /// The item may go to the other side: nobody's, free by the players-first rule, in a plain cabinet or crate (or loose), kept for no
+        /// operation, no gun's or machine's load, no source of harm, and not over the dock already this stay. <paramref name="life"/>: air
+        /// and energy, also what a player put where it is or keeps in a cabinet he set (as the station's spares always did).
+        /// </summary>
+        private static bool MayGive(Item item, bool life, double now)
+        {
+            if (Claimed(item) || crossed.Contains(item) || !Takeable(item, null, now) || !Storage.HoldsSpares(item.Container) || FloorSweep.Kept(item)) { return false; }
+            if (!life && Marked(item)) { return false; }
+            if (item.Container != null && look.LoaderItems.Contains(item.Container)) { return false; }
+            return !Armory.IsIssued(item) && !Armory.InsideWeapon(item) && !Hazards.CarriesSource(item) && !Empties.InBin(item) && !Precious.HasHome(item) &&
+                (item.OwnInventory == null || item.OwnInventory.IsEmpty() || item.GetComponent<Wearable>() != null || IsGun(item));
+        }
+
+        /// <summary>A player put it where it is, or keeps it in a cabinet he set: it stays there.</summary>
+        private static bool Marked(Item item) => Storage.PlayerPlaced(item) || Storage.PlayerHome(item.Container) || Storage.PlayerHome(item.RootContainer);
+
+        /// <summary>A spare of the station counts as one the sub can have (the stock targets' count): of air and energy any, else none a player marked.</summary>
+        internal static bool MayLeave(StockTarget t, Item item) =>
+            (t.Variant.Length == 0 && t.Kind is StockKind.O2Tanks or StockKind.FuelRods or StockKind.Cells) || !Marked(item);
+
+        /// <summary>
+        /// The row a kind of item belongs to (null: none; the first that fits): a module's crate, what the station's generators burn, a stock
+        /// target of the sub, turret ammunition, guns and their rounds, the medic's kit, food, then what is made from or taken apart.
+        /// </summary>
+        private static BalanceRow RowFor(ItemPrefab p)
+        {
+            if (ItemBans.Banned(p)) { return null; }
+            if (HomeNeeds.IsModuleCrate(p)) { return Row($"crate:{p.Identifier}", p.Name.Value, BalanceTier.Crates, StockKind.None, p, floor: true); }
+            if (Refuel.StationBurns(p)) { return FuelRow(p); }
+            foreach (var r in StockTargets.Rows)
+            {
+                if (r.Target.Side == HomeSide.Sub && StockTargets.PrefabMay(r.Target, p)) { return TargetRow(r.Target); }
+            }
+            if (ItemCatalog.Of(p)?.TurretAmmo == true)
+            {
+                foreach (var (loader, kind) in look.Loaders)
+                {
+                    if (kind.Sample.CanBeContained(p)) { return Row($"turret:{loader.Identifier}", p.Name.Value, BalanceTier.Arms, StockKind.TurretAmmo, loader); }
+                }
+                return null;
+            }
+            if (IsGun(p)) { return look.Guards > 0 && Storage.KindOf(p) == StoreKind.Weapon ? GunRow() : null; }
+            if (look.Kit.ContainsKey(p.Identifier)) { return Row($"medicine:{p.Identifier}", p.Name.Value, BalanceTier.Food, StockKind.Medicine, p); }
+            var stored = Storage.KindOf(p);
+            if (stored == StoreKind.Ammo) { return look.Guards > 0 && GunsFor(p, station: true) > 0 ? Row($"rounds:{p.Identifier}", p.Name.Value, BalanceTier.Arms, StockKind.None, p) : null; }
+            if (HomeNeeds.Feeds(p)) { return look.Residents > 0 ? FoodRow() : null; }
+            if (stored is not (StoreKind.Material or StoreKind.Parts)) { return null; }
+            bool used = look.BoatUses.Contains(p) || look.StationUses.Contains(p);
+            return used || (stored == StoreKind.Material && IsRaw(p)) ? Row($"material:{p.Identifier}", p.Name.Value, BalanceTier.Making, StockKind.Material, p) : null;
+        }
+
+        /// <summary>Only good for taking apart: it comes apart into other materials and nobody makes it (an ore, scrap).</summary>
+        private static bool IsRaw(ItemPrefab p) =>
+            !p.DeconstructItems.IsDefaultOrEmpty && p.FabricationRecipes.Count == 0 &&
+            p.DeconstructItems.Any(d => d.ItemIdentifier != p.Identifier && ItemPrefab.Prefabs.TryGet(d.ItemIdentifier, out var part) && Storage.KindOf(part) == StoreKind.Material);
+
+        /// <summary>The row of a stock target of the sub.</summary>
+        private static BalanceRow TargetRow(StockTarget t)
+        {
+            var tier = t.Variant.Length > 0 ? BalanceTier.Gear
+                : t.Kind == StockKind.O2Tanks ? BalanceTier.Air
+                : t.Kind is StockKind.FuelRods or StockKind.Cells ? BalanceTier.Energy : BalanceTier.Gear;
+            string name = ItemPrefab.Prefabs.TryGet(t.MakeId.ToIdentifier(), out var made) ? made.Name.Value : t.Label;
+            var row = Row(KeyOf(t), name, tier, t.Kind, null);
+            row.Target = t;
+            return row;
+        }
+
+        /// <summary>The row of what the station's generators burn (<paramref name="fuel"/> null: none seen yet).</summary>
+        private static BalanceRow FuelRow(ItemPrefab fuel)
+        {
+            var row = Row("fuel:", null, BalanceTier.Energy, StockKind.ReactorFuel, null);
+            if (fuel != null) { row.Name = fuel.Name.Value; }
+            return row;
+        }
+
+        /// <summary>The key of the guards' guns.</summary>
+        private const string GunKey = "guns:";
+
+        /// <summary>The row of the guards' guns.</summary>
+        private static BalanceRow GunRow() => Row(GunKey, null, BalanceTier.Arms, StockKind.None, null);
+
+        /// <summary>The key of the residents' food.</summary>
+        private const string FoodKey = "food:";
+
+        /// <summary>The row of the residents' food.</summary>
+        private static BalanceRow FoodRow() => Row(FoodKey, null, BalanceTier.Food, StockKind.None, null);
+
+        /// <summary>The row with this key, made on first sight; <paramref name="name"/> null: the kind's own word.</summary>
+        private static BalanceRow Row(string key, string name, BalanceTier tier, StockKind kind, ItemPrefab what, bool floor = false)
+        {
+            if (rowsByKey.TryGetValue(key, out var row)) { return row; }
+            return rowsByKey[key] = new BalanceRow { Key = key, Name = name ?? KindWord(key), Tier = tier, Kind = kind, What = what, Floor = floor };
+        }
+    }
+}

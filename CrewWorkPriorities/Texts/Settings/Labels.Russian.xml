@@ -72,7 +72,7 @@
   <cwp.setting.homefixes.cleanupcrates>Не носить в ящики для уборки</cwp.setting.homefixes.cleanupcrates>
   <cwp.setting.homefixes.cleanupcrates.desc>При переноске на станции и выборе ящика на крайний случай пропускаются ящики, которые опустошает ванильный приказ «Убрать предметы» (тег allowcleanup, например металлические ящики в доке); ванильная уборка больше не берет предметы, место которых в таком ящике. Выкл.: как в ранних 2.22.7.</cwp.setting.homefixes.cleanupcrates.desc>
   <cwp.setting.homefixes.stationcap>Предел излишков на станции</cwp.setting.homefixes.stationcap>
-  <cwp.setting.homefixes.stationcap.desc>Излишки с подлодки перестают уходить на станцию, когда там уже есть столько, сколько держит подлодка, плюс цель станции. Выкл.: как в ранних 2.22.7.</cwp.setting.homefixes.stationcap.desc>
+  <cwp.setting.homefixes.stationcap.desc>Когда шкафы подлодки почти полны, излишки уходят на станцию, пока там не будет столько, сколько держит подлодка, плюс цель станции. Выкл.: уходят все излишки, даже если место есть.</cwp.setting.homefixes.stationcap.desc>
   <cwp.setting.homefixes.stationspares>Беречь неполные баллоны станции</cwp.setting.homefixes.stationspares>
   <cwp.setting.homefixes.stationspares.desc>На станции без полки для заправки баллоны, снятые при 40% и выше, остаются в шкафу станции про запас (не больше кислородного резерва станции) и используются первыми, когда в аппарате становится на 15% меньше, чем в них; пополнение перед отплытием рассчитано до первой замены после прибытия. Выкл.: как в ранних 2.22.7.</cwp.setting.homefixes.stationspares.desc>
   <cwp.setting.homefixes.stationfuel>Заправлять машины станции с подлодки</cwp.setting.homefixes.stationfuel>
@@ -1342,4 +1342,6 @@
   <cwp.setting.boardfixes.idlewalk.desc>Свободный бот берет мелкую работу, до которой не больше трех минут ходьбы; тот, кто ближе, и более важное дело все равно впереди. Выкл.: дело не берут, если дорога дороже него (около 30 секунд для самого мелкого).</cwp.setting.boardfixes.idlewalk.desc>
   <cwp.setting.homefixes.outposthands>Назад на борт, если есть работа</cwp.setting.homefixes.outposthands>
   <cwp.setting.homefixes.outposthands.desc>У чужого аванпоста, когда экипаж на берегу, а на подлодке ждет работа, до двух свободных ботов возвращаются на борт. Выкл.: они остаются на берегу до сбора перед отплытием.</cwp.setting.homefixes.outposthands.desc>
+  <cwp.setting.homefixes.balance>Баланс подлодки и станции</cwp.setting.homefixes.balance>
+  <cwp.setting.homefixes.balance.desc>У своего аванпоста экипаж снабжает обе стороны друг из друга. Станция получает кислород, топливо генераторов, батареи, еду, оружие и боеприпасы для охраны и турелей, подлодка — то, чего ей не хватает. Руда и материалы идут туда, где их обрабатывают, ящики для новых модулей — на станцию. Каждая сторона сначала оставляет нужное себе; то, что положили вы, не трогают (кроме кислорода и топлива для машин станции). Выкл.: запасы сами не переносятся, только в экстренных случаях.</cwp.setting.homefixes.balance.desc>
 </infotexts>

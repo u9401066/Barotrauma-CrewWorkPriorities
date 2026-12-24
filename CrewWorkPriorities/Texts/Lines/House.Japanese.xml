@@ -82,4 +82,15 @@
   <cwpline.house.row.broken>機器：修理が必要なもの[n]台、最も悪いのは[item]（[room]）[pct]%</cwpline.house.row.broken>
   <cwpline.house.row.repairing>[name]が修理中</cwpline.house.row.repairing>
   <cwpline.house.row.residents>住人が修理中</cwpline.house.row.residents>
+  <!-- 2.26.2: the balance of sub and station (Harbor.Words.cs) -->
+  <cwpline.house.balance.fuel>発電機の燃料</cwpline.house.balance.fuel>
+  <cwpline.house.balance.guns>警備員の銃</cwpline.house.balance.guns>
+  <cwpline.house.balance.food>食料</cwpline.house.balance.food>
+  <cwpline.house.balance.over>基地へ [items]</cwpline.house.balance.over>
+  <cwpline.house.balance.back>艦へ [items]</cwpline.house.balance.back>
+  <cwpline.house.balance.flow>両側の補給：[flow]</cwpline.house.balance.flow>
+  <cwpline.house.balance.short>[item] [have]/[want]</cwpline.house.balance.short>
+  <cwpline.house.balance.lack>基地に[items]が足りず、艦にも余裕がない。買うか持ち帰って</cwpline.house.balance.lack>
+  <cwpline.house.balance.item>[item]×[n]</cwpline.house.balance.item>
+  <cwpline.house.balance.more>[items]など[n]種</cwpline.house.balance.more>
 </infotexts>

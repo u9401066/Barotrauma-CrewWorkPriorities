@@ -887,16 +887,21 @@
   <cwptext.03db8091>补库存</cwptext.03db8091>
   <cwptext.044908ee>打扫</cwptext.044908ee>
   <cwptext.168fa14a>送给玩家</cwptext.168fa14a>
+  <cwptext.5cc98983>哨站的搬上船</cwptext.5cc98983>
   <cwptext.d3b8912d>拆解箱</cwptext.d3b8912d>
+  <cwptext.e535401f>多的搬去哨站</cwptext.e535401f>
+  <cwptext.fe4b65c8>搬去哨站</cwptext.fe4b65c8>
   <!-- Domain/Home/PlayerFirstRule.cs -->
   <cwptext.d0b51215>可以拿</cwptext.d0b51215>
   <!-- Domain/Home/StockTarget.cs -->
+  <cwptext.3e317037>哨站电池</cwptext.3e317037>
   <cwptext.501f37e3>氧气罐</cwptext.501f37e3>
   <cwptext.67aabcbb>备用燃料棒</cwptext.67aabcbb>
   <cwptext.adef1fdc>哨站燃料</cwptext.adef1fdc>
   <cwptext.b35b12e0>电池</cwptext.b35b12e0>
   <cwptext.c3613010>哨站氧气罐</cwptext.c3613010>
   <cwptext.df8c01dc>潜水服</cwptext.df8c01dc>
+  <cwptext.f5fcf346>哨站燃料棒</cwptext.f5fcf346>
   <cwptext.f995f224>焊枪燃料</cwptext.f995f224>
   <!-- Domain/Home/WireRules.cs -->
   <cwptext.4aa22bb1>坏了，或还没固定好</cwptext.4aa22bb1>
@@ -1538,19 +1543,22 @@
   <cwptext.be277369>哨站空的 [0]（是哨站的，不拿来回收；要回收请搬上船）</cwptext.be277369>
   <cwptext.bed6053b>收纳：[0]</cwptext.bed6053b>
   <cwptext.c144ce9e>最多 [0] ×[1]（[2]）</cwptext.c144ce9e>
-  <!-- Logistics/Harbor/Harbor.Leaving.cs -->
-  <cwptext.08a8f939>出港：哨站的东西放回哨站</cwptext.08a8f939>
-  <!-- Logistics/Harbor/Harbor.Spares.cs -->
+  <!-- Logistics/Harbor/Harbor.Balance.cs -->
+  <cwptext.65a2646a>两边平衡关掉了</cwptext.65a2646a>
   <cwptext.821006ad>船上只有 [0] 个、要留 [1] 个</cwptext.821006ad>
   <cwptext.86c9ad59>船上也没有能用的</cwptext.86c9ad59>
-  <cwptext.be8788af>补哨站备品：[0] ×[1]</cwptext.be8788af>
+  <cwptext.ae302c66>船上没有地方放</cwptext.ae302c66>
+  <cwptext.beeb33d4>多的是玩家放的，或有人在用</cwptext.beeb33d4>
+  <cwptext.bf475af2>哨站没有地方放</cwptext.bf475af2>
+  <!-- Logistics/Harbor/Harbor.Leaving.cs -->
+  <cwptext.08a8f939>出港：哨站的东西放回哨站</cwptext.08a8f939>
   <!-- Logistics/Harbor/Harbor.Stay.cs -->
+  <cwptext.0f2768c8>搬上船 [0]</cwptext.0f2768c8>
   <cwptext.13261672>停靠 [0] 分</cwptext.13261672>
   <cwptext.13b1995f>哨站收纳 [0]</cwptext.13b1995f>
-  <cwptext.17fbc349>多的搬去哨站 [0]</cwptext.17fbc349>
   <cwptext.3e355cd7>做完：[0]</cwptext.3e355cd7>
   <cwptext.4d1b086e>要你决定：[0]</cwptext.4d1b086e>
-  <cwptext.5494d9a1>哨站燃料 +[0]</cwptext.5494d9a1>
+  <cwptext.546f25fe>搬去哨站 [0]</cwptext.546f25fe>
   <cwptext.7cab6b59>空罐 [0] 个在等充气/充电架（哨站没有会充的架子[1]）</cwptext.7cab6b59>
   <cwptext.86aaa9ab>还缺：[0]</cwptext.86aaa9ab>
   <cwptext.a1fd8f13>待办：[0]</cwptext.a1fd8f13>
@@ -1560,11 +1568,7 @@
   <cwptext.d0d44f73>值班 [0]</cwptext.d0d44f73>
   <cwptext.d7c3eedc>送给玩家 [0] 趟</cwptext.d7c3eedc>
   <cwptext.dd2606f7>还没有</cwptext.dd2606f7>
-  <cwptext.e46415ad>哨站氧气罐 +[0]</cwptext.e46415ad>
   <cwptext.fbe83097>补库存 [0] 趟</cwptext.fbe83097>
-  <!-- Logistics/Harbor/Harbor.Surplus.cs -->
-  <cwptext.490fb14a>柜子快满了</cwptext.490fb14a>
-  <cwptext.f57c4076>多的搬去哨站：[0] ×[1]</cwptext.f57c4076>
   <!-- Logistics/Harbor/Harbor.Tidy.cs -->
   <cwptext.05e6c0e4>哨站收纳：[0]</cwptext.05e6c0e4>
   <!-- Logistics/HomeLoop/HomeJobs.cs -->
@@ -2709,8 +2713,7 @@
   <cwptext.f001555d>在家的人</cwptext.f001555d>
   <!-- Work/StockTargets/StockTargets.Jobs.cs -->
   <cwptext.1b174563>把[0]收好补[1]</cwptext.1b174563>
-  <cwptext.236cda39>从哨站补</cwptext.236cda39>
-  <cwptext.331df561>从哨站拿[0]补[1]</cwptext.331df561>
+  <cwptext.58c31f5e>补库存→[0]</cwptext.58c31f5e>
   <!-- Work/StockTargets/StockTargets.Orders.cs -->
   <cwptext.112c09be>[0] 没有加工台的配方</cwptext.112c09be>
   <cwptext.1ee53590>自动制作关着（&lt;HomeFixes craft="false"&gt;）</cwptext.1ee53590>

@@ -30,10 +30,8 @@ namespace CrewWorkPriorities
             public int OverhaulMark;
             /// <summary>Home jobs done before this stay: the stock targets' (moves, draws, crafts) and the players' requests' loads.</summary>
             public int StockMark, RequestMark;
-            /// <summary>This stay's spares moved ([0] fuel, [1] oxygen), surplus moved, station items tidied.</summary>
-            public readonly int[] Spares = new int[2];
-            /// <summary>Surplus items moved to the station.</summary>
-            public int Surplus;
+            /// <summary>What was carried over to the station and what came aboard this stay, by name.</summary>
+            public readonly Dictionary<string, int> Over = new Dictionary<string, int>(), Aboard = new Dictionary<string, int>();
             /// <summary>Loose station items put away.</summary>
             public int Tidied;
             /// <summary>The docked line was printed; the radio sentence was said.</summary>
@@ -58,14 +56,12 @@ namespace CrewWorkPriorities
                 };
                 stay.SwapMark[0] = Refuel.StationSwaps(false);
                 stay.SwapMark[1] = Refuel.StationSwaps(true);
-                surplusLeft.Clear();
-                cappedSaid.Clear();
+                NewTable();
             }
             else if (!joined && stay.On)
             {
                 stay = new Stay();
-                surplusLeft.Clear();
-                cappedSaid.Clear();
+                NewTable();
             }
             if (!stay.On || stay.Printed || !Fixes.DockSummary.On || HomeLoop.Mode != HomeMode.Docked) { return; }
             stay.Printed = true;
@@ -74,17 +70,28 @@ namespace CrewWorkPriorities
             SayMissing();
         }
 
-        /// <summary>A carry put this many items in: counted for this stay's summary (and the surplus budget).</summary>
-        private static void CountDone(Carry carry, int stored)
+        /// <summary>A stay begins or ends: both sides are looked at anew, and what crossed before may cross again.</summary>
+        private static void NewTable()
         {
-            switch (carry.Task)
+            table.Clear();
+            crossed.Clear();
+            flowSaid = "";
+            nextLook = nextBalance = 0;
+        }
+
+        /// <summary>What a carry put in: counted for this stay's summary; what crossed the dock stays there for the stay.</summary>
+        private static void CountDone(Carry carry, IReadOnlyCollection<Item> stored)
+        {
+            if (carry.Task == HomeTask.Tidy)
             {
-                case HomeTask.Spares: stay.Spares[carry.Oxygen ? 1 : 0] += stored; break;
-                case HomeTask.Surplus:
-                    stay.Surplus += stored;
-                    SurplusMoved(carry.Target, stored);
-                    break;
-                case HomeTask.Tidy: stay.Tidied += stored; break;
+                stay.Tidied += stored.Count;
+                return;
+            }
+            var into = carry.To == HomePlace.Station ? stay.Over : stay.Aboard;
+            foreach (var item in stored)
+            {
+                crossed.Add(item);
+                into[item.Name] = into.GetValueOrDefault(item.Name) + 1;
             }
         }
 
@@ -109,13 +116,14 @@ namespace CrewWorkPriorities
             if (missing.Length > 0 || full) { parts.Add($"還缺：{(missing.Length > 0 ? missing : "沒有")}"); }
             if (decide.Length > 0) { parts.Add($"要你決定：{decide}"); }
             if (buy.Length > 0) { parts.Add($"建議購買：{buy}"); }
+            if (full && BalanceWords() is string flow && flow.Length > 0) { parts.Add(flow); }
             if (full && PlayerRequests.Open > 0) { parts.Add($"玩家要求 {PlayerRequests.Open} 件處理中"); }
             if (full) { parts.Add($"待辦：{HomeBacklog.Words()}"); }
             return string.Join("｜", parts);
         }
 
         /// <summary>
-        /// "修理 7、哨站氧氣瓶 +4、哨站燃料 +2、多的搬去哨站 12、哨站收納 3、補庫存 5 趟、送給玩家 2 趟" (only what happened this
+        /// "修理 7、搬去哨站 氧氣罐 4 醫用酒精 6、搬上船 鐵 19、哨站收納 3、補庫存 5 趟、送給玩家 2 趟" (only what happened this
         /// stay; the last two are the home jobs that ended Done, HomeJobs.DoneBy).
         /// </summary>
         private static string Done()
@@ -123,9 +131,8 @@ namespace CrewWorkPriorities
             var words = new List<string>();
             int repaired = Upkeep.Overhauled - stay.OverhaulMark;
             if (repaired > 0) { words.Add($"修理 {repaired}"); }
-            if (stay.Spares[1] > 0) { words.Add($"哨站氧氣瓶 +{stay.Spares[1]}"); }
-            if (stay.Spares[0] > 0) { words.Add($"哨站燃料 +{stay.Spares[0]}"); }
-            if (stay.Surplus > 0) { words.Add($"多的搬去哨站 {stay.Surplus}"); }
+            if (stay.Over.Count > 0) { words.Add($"搬去哨站 {MostOf(stay.Over)}"); }
+            if (stay.Aboard.Count > 0) { words.Add($"搬上船 {MostOf(stay.Aboard)}"); }
             if (stay.Tidied > 0) { words.Add($"哨站收納 {stay.Tidied}"); }
             int stocked = HomeJobs.DoneBy(Audit.Mechanism.Stock) - stay.StockMark;
             if (stocked > 0) { words.Add($"補庫存 {stocked} 趟"); }
@@ -134,12 +141,16 @@ namespace CrewWorkPriorities
             return string.Join("、", words);
         }
 
+        /// <summary>The most carried kinds: "氧氣罐 4 醫用酒精 6 等 7 種".</summary>
+        private static string MostOf(Dictionary<string, int> what) =>
+            string.Join(" ", what.OrderByDescending(p => p.Value).Take(NamedAtMost).Select(p => $"{p.Key} {p.Value}")) + (what.Count > NamedAtMost ? $" 等 {what.Count} 種" : "");
+
         /// <summary>What home can't fill: the stuck stock gaps (both sides) and the station spares the sub can't give.</summary>
         private static string Missing()
         {
             var words = new List<string>();
             StuckGaps(words);
-            foreach (var line in spareLines.Where(l => l.Stuck.Length > 0)) { words.Add($"哨站{line.Name} {line.Have}/{line.Target}（{line.Stuck}）"); }
+            foreach (var line in SpareLines.Where(l => l.Stuck.Length > 0)) { words.Add($"哨站{line.Name} {line.Have}/{line.Target}（{line.Stuck}）"); }
             return string.Join("、", words.Distinct().Take(6));
         }
 

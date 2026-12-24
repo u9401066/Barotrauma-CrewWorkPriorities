@@ -72,7 +72,7 @@
   <cwp.setting.homefixes.cleanupcrates>片付けで空にされるクレートへ運ばない</cwp.setting.homefixes.cleanupcrates>
   <cwp.setting.homefixes.cleanupcrates.desc>前哨基地への運搬と、最後の手段のクレートで、バニラの「アイテム削除」の指示が空にするクレート（allowcleanup タグ付き。ドッキング部の金属クレートなど）を避けます。そのクレートが定位置のアイテムも、バニラの片付けでは取りません。オフ：以前の2.22.7。</cwp.setting.homefixes.cleanupcrates.desc>
   <cwp.setting.homefixes.stationcap>前哨基地へ運ぶ余剰に上限</cwp.setting.homefixes.stationcap>
-  <cwp.setting.homefixes.stationcap.desc>前哨基地の在庫が「艦に残す量＋前哨基地の目標」に達したら、艦の余剰をそれ以上運びません。オフ：以前の2.22.7。</cwp.setting.homefixes.stationcap.desc>
+  <cwp.setting.homefixes.stationcap.desc>艦の棚がほぼ満杯のとき余剰を基地へ運び、基地の在庫が「艦に残す量＋前哨基地の目標」に達したら止めます。オフ：満杯でなくても余剰をすべて運びます。</cwp.setting.homefixes.stationcap.desc>
   <cwp.setting.homefixes.stationspares>前哨基地の使いかけボンベを残す</cwp.setting.homefixes.stationspares>
   <cwp.setting.homefixes.stationspares.desc>補充棚のない前哨基地では、40%以上で交換したボンベを予備として前哨基地のキャビネットに残し（酸素の予備数まで）、機器の残量がそれより15%低くなったら先に使います。出港前の補充は、到着後最初の交換を待ちます。オフ：以前の2.22.7。</cwp.setting.homefixes.stationspares.desc>
   <cwp.setting.homefixes.stationfuel>前哨基地の機器に艦の燃料を使う</cwp.setting.homefixes.stationfuel>
@@ -1342,4 +1342,6 @@
   <cwp.setting.boardfixes.idlewalk.desc>手の空いたボットは、歩いて3分以内の雑務も引き受けます。より近い人やより大事な仕事が優先です。オフ：歩く手間のほうが大きい雑務は放置します（最も小さい雑務で約30秒）。</cwp.setting.boardfixes.idlewalk.desc>
   <cwp.setting.homefixes.outposthands>艦に仕事があれば戻る</cwp.setting.homefixes.outposthands>
   <cwp.setting.homefixes.outposthands.desc>他所の前哨基地にドッキング中、乗組員が上陸していて艦に手つかずの仕事があるとき、手の空いたボットが2人まで艦に戻ります。オフ：出港前の招集まで上陸したまま。</cwp.setting.homefixes.outposthands.desc>
+  <cwp.setting.homefixes.balance>艦と前哨基地で融通し合う</cwp.setting.homefixes.balance>
+  <cwp.setting.homefixes.balance.desc>自分の前哨基地にドッキング中、乗組員が両側の不足を互いの在庫で補います。基地へは酸素、発電機の燃料、電池、食料、警備員と砲塔の武器弾薬を、艦へは艦に足りない物を運びます。鉱石と素材は作れる側へ、新モジュール用の木箱は基地へ。どちらも自分の必要分を先に残し、あなたが置いた物は動かしません（基地の機械の酸素と燃料は除く）。オフ：在庫は自動では行き来せず、緊急時だけです。</cwp.setting.homefixes.balance.desc>
 </infotexts>

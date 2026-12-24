@@ -154,7 +154,7 @@ namespace CrewWorkPriorities
                 {
                     case Spot.SubStocked: have++; break;
                     case Spot.SubLoose: if (!Fabrication.PlayerMade(item)) { row.Loose.Add(item); } break;
-                    case Spot.StationStocked: row.Spares.Add(item); break;
+                    case Spot.StationStocked: if (Harbor.MayLeave(t, item)) { row.Spares.Add(item); } break;
                     default:
                         if (Spent(t, item)) { row.Empty++; row.EmptySample ??= item; }
                         break;
@@ -162,16 +162,16 @@ namespace CrewWorkPriorities
             }
             have += PartlyFull(t, countScratch); // 2.22.7 recheck 2 (r2a-6): partly used welding fuel tanks (StockTargets.Sea.cs).
             int want = t.CountFor(crew, suits, reactors), reserve = row.Reserve = StationReserve(t, stationScratch), left = row.Spares.Count;
-            int drawable = HomeScope.MayDraw(HomePlace.Station, HomePlace.Sub, DrawNeed.Restock, left, reserve, have > 0) ? Math.Max(0, left - reserve) : 0;
+            int drawable = Fixes.HomeBalance.On && HomeScope.MayDraw(HomePlace.Station, HomePlace.Sub, DrawNeed.Restock, left, reserve, have > 0) ? Math.Max(0, left - reserve) : 0;
             row.Spares.Sort(fullestFirst);
             row.Gap = new StockGap(t, have, want, drawable, 0, "");
             return row;
         }
 
         /// <summary>
-        /// The station's targets into <see cref="stationScratch"/>: its spares per machine (Refuel's lines: its oxygen machines,
-        /// its others) plus &lt;Home reserveoxygen reservefuel&gt;. What the sub can give is filled in after the sub's rows
-        /// (<see cref="Given"/>). The machines are Refuel's listed station machines (the count 2.22.9 took from ProbeMachines).
+        /// The station's targets into <see cref="stationScratch"/>: its oxygen and generator fuel as the swaps count them (Refuel's lines),
+        /// anything else by what lies stocked there; the want by its machines of the kind (none: none wanted) plus &lt;Home
+        /// reserveoxygen reservefuel&gt;. What the sub can give is filled in after the sub's rows (<see cref="Given"/>).
         /// </summary>
         private static void CountStation(List<StockTarget> targets, int crew, int suits, bool own)
         {
@@ -180,52 +180,85 @@ namespace CrewWorkPriorities
             {
                 var t = targets[i];
                 if (t.Side != HomeSide.Station) { continue; }
-                bool oxygen = t.Kind == StockKind.O2Tanks;
-                Refuel.StockLine line = null;
-                for (int k = 0; k < lines.Count; k++)
-                {
-                    if (lines[k].Oxygen == oxygen) { line = lines[k]; break; }
-                }
-                int count = Refuel.StationMachines(oxygen);
-                int want = count > 0 ? t.CountFor(crew, suits, count) + (oxygen ? HomeScope.Settings.ReserveOxygen : HomeScope.Settings.ReserveFuel) : 0;
+                bool oxygen = t.Kind == StockKind.O2Tanks && t.Variant.Length == 0, fuel = t.Kind == StockKind.ReactorFuel;
+                int count = oxygen || fuel ? Refuel.StationMachines(oxygen) : t.Kind == StockKind.FuelRods ? StationReactors() : 0;
+                int want = count == 0 && (oxygen || fuel || t.Scale == TargetScale.PerMachine) ? 0
+                    : t.CountFor(crew, suits, count) + (oxygen ? HomeScope.Settings.ReserveOxygen : fuel ? HomeScope.Settings.ReserveFuel : 0);
                 var row = PooledRow(i, t, own);
-                row.Gap = new StockGap(t, line?.Have ?? 0, want, 0, 0, "");
-                if (line != null) { row.Spares.AddRange(line.SubSpares); }
+                int have = 0;
+                if (oxygen || fuel)
+                {
+                    for (int k = 0; k < lines.Count; k++)
+                    {
+                        if (lines[k].Oxygen != oxygen) { continue; }
+                        have = lines[k].Have;
+                        row.Spares.AddRange(lines[k].SubSpares);
+                        break;
+                    }
+                }
+                else
+                {
+                    ItemsOf(i, t, countScratch);
+                    for (int k = 0; k < countScratch.Count; k++) { if (SpotOf(t, countScratch[k]) == Spot.StationStocked) { have++; } }
+                }
+                row.Gap = new StockGap(t, have, want, 0, 0, "");
                 stationScratch.Add(row);
             }
         }
 
-        /// <summary>A station row with what the sub can give it: the sub's loose spares that fit its machines, beyond the sub's own target.</summary>
+        /// <summary>The station's own reactors.</summary>
+        private static int StationReactors()
+        {
+            var list = ItemScan.Of(ScanBucket.Reactor);
+            int n = 0;
+            for (int i = 0; i < list.Count; i++) { if (!list[i].Removed && HomeScope.PlaceOf(list[i].Submarine) == HomePlace.Station) { n++; } }
+            return n;
+        }
+
+        /// <summary>A station row with what the sub can give it: what it has of the kind beyond its own target; of generator fuel, beyond what it keeps (the medic's share).</summary>
         private static Row Given(Row row, List<Row> counted)
         {
-            bool oxygen = row.Target.Kind == StockKind.O2Tanks;
-            var kind = oxygen ? StockKind.O2Tanks : StockKind.FuelRods;
-            Row sub = null;
-            for (int i = 0; i < counted.Count; i++)
-            {
-                var r = counted[i];
-                if (r.Target.Side == HomeSide.Sub && r.Target.Variant.Length == 0 && r.Target.Kind == kind) { sub = r; break; }
-            }
-            int spare = sub == null ? int.MaxValue : Math.Max(0, sub.Gap.Have - sub.Gap.Want);
+            var t = row.Target;
+            int spare = 0;
+            if (t.Kind == StockKind.ReactorFuel) { spare = row.Spares.Count == 0 ? 0 : row.Spares.Count - Upkeep.SubKeepOf(row.Spares[0]); }
+            else if (SameKind(t, counted) is Row sub) { spare = sub.Gap.Have - sub.Gap.Want; }
+            else if (row.Spares.Count > 0) { spare = row.Spares.Count; }
+            if (t.Kind == StockKind.O2Tanks && t.Variant.Length == 0) { spare = Math.Min(spare, row.Spares.Count); }
             var g = row.Gap;
-            row.Gap = new StockGap(row.Target, g.Have, g.Want, Math.Min(row.Spares.Count, spare), 0, "");
+            row.Gap = new StockGap(t, g.Have, g.Want, Fixes.HomeBalance.On ? Math.Max(0, spare) : 0, 0, "");
             return row;
         }
 
-        /// <summary>What the station keeps of a kind when the sub draws from it: its own target's count (with &lt;Home&gt;'s reserve), else stationkeep.</summary>
+        /// <summary>The row of the same kind on the other side among these (null: none).</summary>
+        private static Row SameKind(StockTarget t, List<Row> among)
+        {
+            for (int i = 0; i < among.Count; i++)
+            {
+                var r = among[i].Target;
+                if (r.Side != t.Side && r.Kind == t.Kind && r.Variant == t.Variant) { return among[i]; }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// What the station keeps of a kind when the sub is supplied from it: its own target's count (with &lt;Home&gt;'s reserve), and never
+        /// less than stationkeep; rods only for a reactor of its own (2.26.2), suits for the workstations that ask for one.
+        /// </summary>
         private static int StationReserve(StockTarget t, List<Row> station)
         {
-            Row own = null;
-            if (t.Variant.Length == 0)
-            {
-                bool oxygen = t.Kind == StockKind.O2Tanks;
-                for (int i = 0; i < station.Count; i++)
-                {
-                    var k = station[i].Target.Kind;
-                    if (oxygen ? k == StockKind.O2Tanks : t.Kind == StockKind.FuelRods && k == StockKind.ReactorFuel) { own = station[i]; break; }
-                }
-            }
-            return own != null && own.Gap.Want > 0 ? Math.Max(Settings.StationKeep, own.Gap.Want) : Settings.StationKeep;
+            int own = SameKind(t, station)?.Gap.Want ?? 0;
+            if (t.Kind == StockKind.FuelRods && t.Variant.Length == 0) { return own; }
+            return Math.Max(Math.Max(Settings.StationKeep, own), t.Kind is StockKind.Suits or StockKind.O2Tanks ? Harbor.DivingPosts : 0);
         }
+
+        /// <summary>The sub's row of this key of the last count (null: none).</summary>
+        internal static Row RowOf(string key)
+        {
+            foreach (var row in rows) { if (row.Target.Key == key) { return row; } }
+            return null;
+        }
+
+        /// <summary>What the station's own target of the kind wants as of the last count (0: it has none).</summary>
+        internal static int StationWant(StockTarget t) => SameKind(t, rows)?.Gap.Want ?? 0;
     }
 }

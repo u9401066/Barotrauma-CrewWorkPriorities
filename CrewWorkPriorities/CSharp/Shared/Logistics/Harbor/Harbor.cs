@@ -6,8 +6,8 @@ using System;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// 哨站管理 (2.22.1, SPEC §7, §8): our own station kept ready while docked: its machines' spares by machine count and
-    /// this stay's use (C9), the sub's surplus moved in (D6), its storage homes tidy, vanilla's cleanup kept from spinning
+    /// 哨站管理 (2.22.1, SPEC §7, §8): our own station kept ready while docked: the stocks of both sides in balance (2.26.2:
+    /// its machines' spares, C9, are rows of it), its storage homes tidy, vanilla's cleanup kept from spinning
     /// on what CWP refuses, the station jobs ended on the departure recall, and the docked summary line.
     /// </summary>
     internal static partial class Harbor
@@ -16,13 +16,14 @@ namespace CrewWorkPriorities
         internal static Module Register()
         {
             HomeBacklog.Register("哨站", () => Open);
+            RegisterRows();
             return new Module("哨站管理")
             {
                 Tick = (m, c) => Update(),
             };
         }
 
-        /// <summary>The spares, surplus and tidy scans run this often (game seconds); the rest of the step once a second.</summary>
+        /// <summary>The tidy scan runs this often (game seconds), the balance's own look less often; the rest of the step once a second.</summary>
         private const double ScanEvery = 5.0;
         private static ref double nextStep => ref Mine.nextStep;
         private static ref double nextScan => ref Mine.nextScan;
@@ -34,10 +35,10 @@ namespace CrewWorkPriorities
         public static string Summary() => Fixes.DockSummary.On ? SummaryLine(full: true) : "";
 
         /// <summary>
-        /// Station work known but not on the board yet (spare items still short, surplus items, loose station items beyond
+        /// Station work known but not on the board yet (items that should cross the dock, loose station items beyond
         /// the offers) for the backlog's "哨站"; the offered ones count as home jobs ("家裡的工作"), not twice.
         /// </summary>
-        public static int Open => pendingSpares + pendingSurplus + pendingTidy;
+        public static int Open => pendingBalance + pendingTidy;
 
         /// <summary>Once a second: the stay, the carries, the departure; every few seconds the scans that offer jobs while docked.</summary>
         private static void Update()
@@ -52,8 +53,7 @@ namespace CrewWorkPriorities
                 StepLeaving(now);
                 if (!Cadence.Due(ref nextScan, now, ScanEvery)) { return; }
                 bool docked = HomeScope.Joined && HomeLoop.Mode == HomeMode.Docked;
-                StepSpares(docked, now);
-                StepSurplus(docked, now);
+                StepBalance(docked, now);
                 StepTidy(docked, now);
             }
             catch (Exception e) { ModLog.Error("Harbor.Update", e); }

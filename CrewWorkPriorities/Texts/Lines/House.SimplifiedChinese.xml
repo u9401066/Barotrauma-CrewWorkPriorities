@@ -82,4 +82,15 @@
   <cwpline.house.row.broken>设备：[n] 件要修，最差的是[item]（[room]）[pct]%</cwpline.house.row.broken>
   <cwpline.house.row.repairing>[name] 在修</cwpline.house.row.repairing>
   <cwpline.house.row.residents>哨站居民在修</cwpline.house.row.residents>
+  <!-- 2.26.2: the balance of sub and station (Harbor.Words.cs) -->
+  <cwpline.house.balance.fuel>发电机燃料</cwpline.house.balance.fuel>
+  <cwpline.house.balance.guns>守卫的枪</cwpline.house.balance.guns>
+  <cwpline.house.balance.food>食物</cwpline.house.balance.food>
+  <cwpline.house.balance.over>搬去站点 [items]</cwpline.house.balance.over>
+  <cwpline.house.balance.back>搬上船 [items]</cwpline.house.balance.back>
+  <cwpline.house.balance.flow>两边补给：[flow]</cwpline.house.balance.flow>
+  <cwpline.house.balance.short>[item] [have]/[want]</cwpline.house.balance.short>
+  <cwpline.house.balance.lack>站点缺 [items]，船上也分不出来，买或带回来</cwpline.house.balance.lack>
+  <cwpline.house.balance.item>[item] ×[n]</cwpline.house.balance.item>
+  <cwpline.house.balance.more>[items] 等 [n] 项</cwpline.house.balance.more>
 </infotexts>

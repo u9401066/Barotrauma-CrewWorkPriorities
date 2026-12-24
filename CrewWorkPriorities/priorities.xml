@@ -3622,9 +3622,14 @@
        deconbin：玩家用 cwp_storage decon <櫃子 ID> 指定的拆解箱（cwp_storage decon 列出、cwp_storage decon off <ID> 取消），
          裡面的東西由 bot 拿去最近的空解構儀（哨站的也行），拆出來的收進櫃子；bot 收東西時從不放進拆解箱；其他東西照舊不拆（空罐回收的規則除外）；
          用完的燃料棒船上回收不了的不會自動拆，停靠摘要會列出來，放進拆解箱才拆；
-       surplus：船上超過目標量 surplusmargin 個（預設 1）以上的東西，停靠時一疊一件工作搬去哨站的櫃子，改記成哨站的（哨站資源會算到）；
-         不搬：玩家的、玩家放的、玩家用 cwp_storage home 指定的主櫃裡的、反應爐／砲塔／裝填器裡的、軍械庫配給的、藥品；
-         同一種東西還有「補庫存／做」的工作時不搬（免得搬過去又搬回來）；船上櫃子滿過 85% 時，彈藥和材料也搬一些過去；
+       balance（2.26.2，新行為，預設開，docs/design/2.23-STATION.zh-TW.md §7）：船和自家哨站當成一個家，每一種庫存都有「有多少、要多少、至少留多少」，缺的那邊從另一邊多的補：
+         哨站要的看它自己有什麼：供氧機和發電機（每台 2 個＋<Home reserveoxygen reservefuel>＋這次用量×1.5；發電機另外備夠沒人在時每個世界步一瓶，照上次離開多久，3 到 15 步）、
+           自己的反應爐（每座 2 根，沒有就不留）、電池 2、要潛水衣的工作站、砲塔（每格 2 箱）、守衛（一人一把槍和子彈）、居民離家期間的食物；目標可以用 <HomeStock><Target side="station"> 改；
+         船上要的是 <HomeStock> 的目標、砲彈、醫官的藥；材料（一疊）送到有加工台的那邊、礦送到有解構儀的那邊，兩邊都有就一人一半；新模組要用的箱子全部放進哨站（沒有架子就放地上）；
+         給的那邊只給超過「至少留」的，所以不會來回搬，也不會把船搬空；過了橋的東西這次停靠不再搬回；先氧氣，再能源、武器、食物、裝備、材料、箱子；
+         不搬：任務貨、居民的、玩家手上或剛放下的、玩家放的和玩家用 cwp_storage home 指定的櫃子裡的（哨站機器要的氧氣和燃料除外）、砲塔和裝填器裡的、軍械庫配給的、手術要用的；
+         船上櫃子滿過 85% 時，超過目標 surplusmargin 個（預設 1）以上的、多的材料和彈藥也搬去哨站（有上限，見 stationcap）；
+         F3：「[CWP 哨站] 兩邊平衡：鐵 →船上 19（船 9/32 留 40，哨站 20/0 留 0）…」；家務清單和 !狀態 有「兩邊補給」「哨站缺」。false＝庫存不自己過橋（救急和空了的發電機照舊）；
        summary：靠港安定後、待辦清空時和 cwp_home 時，寫一行停靠摘要（誰值班、做完什麼、還缺什麼、要玩家決定什麼），值班的人用無線電說一次還缺什麼；
          沒有充氣架、只能原地等的空罐和沒辦法回收的燃料棒只算在摘要裡，不再每 600 秒寫一次；
        2.22.6.1 hotfix：
@@ -3639,8 +3644,7 @@
          cleanupcrates：原版「收拾東西」會清空的貨箱（allowcleanup 標籤，例如哨站對接艙的金屬箱、化學藥劑箱）不當哨站搬運的目的地，
            也不當收納最後的貨箱；哨站沒有別的櫃子放得下時，多的就不搬；放在這種貨箱裡、歸處就是這個貨箱（或沒有歸處）的東西，原版的收拾第一次就不拿。
            自檢「哨站搬運：不搬進原版會清空的貨箱」。
-         stationcap：「多的搬去哨站」在哨站已經有「船上要留的量＋哨站自己的目標」以上時停止（F3：「[CWP 哨站] 多的 … 不再搬去哨站：哨站已經有 N 個（上限 M…）」）；
-           false＝船上多的照搬。
+         stationcap：船上櫃子快滿時「多的搬去哨站」在哨站已經有「船上要留的量＋哨站自己的目標」以上時停止；false＝船上多的照搬，不管滿不滿；
          stationspares：哨站沒有會充的氧氣瓶架時，從哨站機器換下 40% 以上的氧氣瓶收進哨站的櫃子當備品（不交給空罐回收），
            最多留 <Home reserveoxygen> 個（多的照舊交給回收）；之後到期的換瓶先用這些半罐（要比機器裡的多 15% 以上；救命的換瓶照樣拿最滿的）；離港前補滿的標準降到「到港後撐到第一次換瓶」
            （量到的耗用 × <Refuel lead> 秒 + 15%，不超過 leaveoxygen）。F3：「換下的 … 放進 …，留在這裡當備品（這裡沒有會充的架子）」。
@@ -3706,7 +3710,7 @@
          閒著的 bot 回船去做（最多到兩個人在船上；照玩家命令的、受傷的不叫；出港召回開始後照召回）。
          只叫做得了那裡工作的人（有鑰匙、有技能）；回船 45 秒還沒接到工作，那個房間休息 5 分鐘（人命和船的事不等）。自己的哨站不用這一項（那裡本來就兩邊都做）。
          F3：「[CWP 出港] A 從據點回船做事」。false＝2.23.0（在岸上待到出港召回）。 -->
-  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" fabwhole="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationdefence="true" responseorder="true" outposthands="true" />
+  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" fabwhole="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" balance="true" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationdefence="true" responseorder="true" outposthands="true" />
 
   <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。
        ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買；false＝只有停靠在家時才補（2.22.1）。

@@ -4,6 +4,8 @@
 
 ## Current focus
 
+- **2.26.2, the balance** (2026-12-24): `Harbor.Balance/Needs/Count/Words.cs`; design in `docs/design/2.23-STATION.md` §7. For 2.27.0: a station
+  fabricator taking the station's materials (`Fabrication.Usable`), residents' tools besides the suit, the line above which the DLC sells.
 - **2.26.1** (2026-12-24): what the first starts in a copy of the game showed. `AIObjectiveLeaveSub.Clearing` (clear of the hatch
   before steering for the goal), `DoorControl.HandWorked`/`CanOpen`/`NodePenaltyPostfix` (a sea hatch without a button is no way, vanilla thinks it
   is), `Haul.EntryHull(bot)`, `Mining.FaceInSight`/`StandSpot`. Mining works from the order to the cabinet on the Typhon. Reviewed after that; the repairs

@@ -887,16 +887,21 @@
   <cwptext.03db8091>пополнение запасов</cwptext.03db8091>
   <cwptext.044908ee>уборка</cwptext.044908ee>
   <cwptext.168fa14a>доставка игроку</cwptext.168fa14a>
+  <cwptext.5cc98983>со станции на борт</cwptext.5cc98983>
   <cwptext.d3b8912d>ящик для разборки</cwptext.d3b8912d>
+  <cwptext.e535401f>излишки на станцию</cwptext.e535401f>
+  <cwptext.fe4b65c8>на станцию</cwptext.fe4b65c8>
   <!-- Domain/Home/PlayerFirstRule.cs -->
   <cwptext.d0b51215>можно брать</cwptext.d0b51215>
   <!-- Domain/Home/StockTarget.cs -->
+  <cwptext.3e317037>батареи станции</cwptext.3e317037>
   <cwptext.501f37e3>кислородный баллон</cwptext.501f37e3>
   <cwptext.67aabcbb>запасные топливные стержни</cwptext.67aabcbb>
   <cwptext.adef1fdc>топливо станции</cwptext.adef1fdc>
   <cwptext.b35b12e0>заряд батарей</cwptext.b35b12e0>
   <cwptext.c3613010>кислородные баллоны станции</cwptext.c3613010>
   <cwptext.df8c01dc>скафандр</cwptext.df8c01dc>
+  <cwptext.f5fcf346>топливные стержни станции</cwptext.f5fcf346>
   <cwptext.f995f224>сварочное топливо</cwptext.f995f224>
   <!-- Domain/Home/WireRules.cs -->
   <cwptext.4aa22bb1>сломано или еще не закреплено на месте</cwptext.4aa22bb1>
@@ -1538,19 +1543,22 @@
   <cwptext.be277369>на станции пустое: [0] (принадлежит станции, в переработку не берем; если нужно, перенесите на борт)</cwptext.be277369>
   <cwptext.bed6053b>хранение: [0]</cwptext.bed6053b>
   <cwptext.c144ce9e>больше всего: [0] ×[1] ([2])</cwptext.c144ce9e>
-  <!-- Logistics/Harbor/Harbor.Leaving.cs -->
-  <cwptext.08a8f939>отплытие: вещи станции возвращаются на станцию</cwptext.08a8f939>
-  <!-- Logistics/Harbor/Harbor.Spares.cs -->
+  <!-- Logistics/Harbor/Harbor.Balance.cs -->
+  <cwptext.65a2646a>баланс подлодки и станции выключен</cwptext.65a2646a>
   <cwptext.821006ad>на подлодке только [0], оставить нужно [1]</cwptext.821006ad>
   <cwptext.86c9ad59>на подлодке тоже нет ничего годного</cwptext.86c9ad59>
-  <cwptext.be8788af>запас для станции: [0] ×[1]</cwptext.be8788af>
+  <cwptext.ae302c66>на борту нет места</cwptext.ae302c66>
+  <cwptext.beeb33d4>остальное положил игрок, или оно занято</cwptext.beeb33d4>
+  <cwptext.bf475af2>на станции нет места</cwptext.bf475af2>
+  <!-- Logistics/Harbor/Harbor.Leaving.cs -->
+  <cwptext.08a8f939>отплытие: вещи станции возвращаются на станцию</cwptext.08a8f939>
   <!-- Logistics/Harbor/Harbor.Stay.cs -->
+  <cwptext.0f2768c8>на борт: [0]</cwptext.0f2768c8>
   <cwptext.13261672>стоянка [0] мин</cwptext.13261672>
   <cwptext.13b1995f>станция, раскладывание: [0]</cwptext.13b1995f>
-  <cwptext.17fbc349>излишки на станцию: [0]</cwptext.17fbc349>
   <cwptext.3e355cd7>сделано: [0]</cwptext.3e355cd7>
   <cwptext.4d1b086e>решать вам: [0]</cwptext.4d1b086e>
-  <cwptext.5494d9a1>топливо станции +[0]</cwptext.5494d9a1>
+  <cwptext.546f25fe>на станцию: [0]</cwptext.546f25fe>
   <cwptext.7cab6b59>пустая тара ждет полку: [0] (на станции заправлять негде[1])</cwptext.7cab6b59>
   <cwptext.86aaa9ab>все еще не хватает: [0]</cwptext.86aaa9ab>
   <cwptext.a1fd8f13>предстоит: [0]</cwptext.a1fd8f13>
@@ -1560,11 +1568,7 @@
   <cwptext.d0d44f73>на вахте [0]</cwptext.d0d44f73>
   <cwptext.d7c3eedc>доставок игрокам: [0]</cwptext.d7c3eedc>
   <cwptext.dd2606f7>пока ничего</cwptext.dd2606f7>
-  <cwptext.e46415ad>кислородные баллоны станции +[0]</cwptext.e46415ad>
   <cwptext.fbe83097>походов за запасами: [0]</cwptext.fbe83097>
-  <!-- Logistics/Harbor/Harbor.Surplus.cs -->
-  <cwptext.490fb14a>шкафы почти полны</cwptext.490fb14a>
-  <cwptext.f57c4076>излишки на станцию: [0] ×[1]</cwptext.f57c4076>
   <!-- Logistics/Harbor/Harbor.Tidy.cs -->
   <cwptext.05e6c0e4>раскладывание на станции: [0]</cwptext.05e6c0e4>
   <!-- Logistics/HomeLoop/HomeJobs.cs -->
@@ -2709,8 +2713,7 @@
   <cwptext.f001555d>тот, кто дома</cwptext.f001555d>
   <!-- Work/StockTargets/StockTargets.Jobs.cs -->
   <cwptext.1b174563>убрать на место [0], пополнить [1]</cwptext.1b174563>
-  <cwptext.236cda39>пополнить со станции</cwptext.236cda39>
-  <cwptext.331df561>взять на станции [0], пополнить [1]</cwptext.331df561>
+  <cwptext.58c31f5e>пополнение→[0]</cwptext.58c31f5e>
   <!-- Work/StockTargets/StockTargets.Orders.cs -->
   <cwptext.112c09be>[0]: нет рецепта для фабрикатора</cwptext.112c09be>
   <cwptext.1ee53590>автоизготовление выключено (&lt;HomeFixes craft="false"&gt;)</cwptext.1ee53590>
