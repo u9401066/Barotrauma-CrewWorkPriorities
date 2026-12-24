@@ -46,8 +46,8 @@ namespace CrewWorkPriorities
         private static void AddMod(GUIListBox list, ModLine mod, SettingRow row)
         {
             AddHeader(list, mod.Name + "　" + mod.Version);
-            string does = row == null ? Text("cwpmenu.mods.only", "CWP 認得它，不需要特別處理。") : Text(LabelKeyOf(row) + ".desc", "");
-            AddNote(list, does);
+            if (row != null) { AddNote(list, Text(LabelKeyOf(row) + ".desc", "")); }
+            else if (mod.Problems.Length == 0) { AddNote(list, Text("cwpmenu.mods.only", "CWP 認得它，不需要特別處理。")); }
             if (mod.Tested.Length > 0) { AddNote(list, Text("cwpmenu.mods.newer", "CWP 的資料是照 [version] 版寫的，你的比較新：有不對的地方請告訴我們。", ("version", mod.Tested))); }
             foreach (string problem in mod.Problems)
             {

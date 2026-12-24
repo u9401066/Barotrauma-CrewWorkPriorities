@@ -72,8 +72,7 @@ namespace CrewWorkPriorities
         /// <summary>What the settings window's page shows: this machine's mods where CWP decides (a joined client gets the server's).</summary>
         private static ModsPage Page()
         {
-            var page = new ModsPage { Can = Mods.Rows.Where(Mods.Works).SelectMany(r => r.Gives).Select(g => g.ToLowerInvariant()).Distinct().ToArray(),
-                Content = Count(Way.Content), Places = Count(Way.Places), Programs = Count(Way.Program), Looks = Count(Way.Looks) };
+            var page = new ModsPage { Can = Mods.Rows.Where(Mods.Works).SelectMany(r => r.Gives).Select(g => g.ToLowerInvariant()).Distinct().ToArray() };
             foreach (var row in Mods.Rows.Where(r => r.Found != null))
             {
                 var problems = ModTable.ProblemsOf(row).Select(p => p.Line).ToArray();
@@ -84,6 +83,9 @@ namespace CrewWorkPriorities
                     Tested = row.Tested.Length > 0 && ModTable.Newer(row.Found.Version, row.Tested) ? row.Tested : "", Problems = problems,
                 });
             }
+            // The others only: a mod with a line of its own above isn't counted again.
+            int Rest(Way way) => Covers().Count(c => c.Way == way && (c.Row == null || page.Found.All(m => m.Key != c.Row.Key)));
+            (page.Content, page.Places, page.Programs, page.Looks) = (Rest(Way.Content), Rest(Way.Places), Rest(Way.Program), Rest(Way.Looks));
             return page;
         }
 
