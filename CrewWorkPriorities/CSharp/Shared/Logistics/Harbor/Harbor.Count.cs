@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The item may go to the other side: nobody's, free by the players-first rule, in a plain cabinet or crate (or loose), kept for no
-        /// operation, promised to nobody (a gun or a piece of gear he is on his way to), no gun's or machine's load, no source of harm, and not over the dock already this stay. <paramref name="life"/>: air
+        /// operation, no gun's or machine's load, no source of harm, and not over the dock already this stay. <paramref name="life"/>: air
         /// and energy, also what a player put where it is or keeps in a cabinet he set (as the station's spares always did).
         /// </summary>
         private static bool MayGive(Item item, bool life, double now)
@@ -151,7 +151,6 @@ namespace CrewWorkPriorities
             if ((!life && Marked(item)) || crossed.Contains(item) || Claimed(item)) { return false; }
             if (!Takeable(item, null, now) || !Storage.HoldsSpares(item.Container) || FloorSweep.Kept(item)) { return false; }
             if (item.Container != null && look.LoaderItems.Contains(item.Container)) { return false; }
-            if (Armory.Promised(item) || Sidearm.Reserved(item) || Outfit.ReservedBy(item) != null) { return false; }
             return !Armory.IsIssued(item) && !Armory.InsideWeapon(item) && !Hazards.CarriesSource(item) && !Empties.InBin(item) && !Precious.HasHome(item) &&
                 (item.OwnInventory == null || item.OwnInventory.IsEmpty() || item.GetComponent<Wearable>() != null || IsGun(item));
         }

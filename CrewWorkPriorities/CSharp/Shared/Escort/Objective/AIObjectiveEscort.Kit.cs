@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
                 kitNeed = missing;
                 return Job.Kit;
             }
-            if (Armory.LeftBe(character) == null && MakeSpace(now))
+            if (!LeftAsIs && MakeSpace(now))
             {
                 stowTarget = haul.FirstOrDefault();
                 return stowTarget != null ? Job.Unload : Job.None;
@@ -42,12 +42,17 @@ namespace CrewWorkPriorities
         /// <summary>What a reinforcement still fetches before going out. Checked by cwp:selftest.</summary>
         internal static bool RushKit(string key) => key == "suittank" || key == "gun" || key.StartsWith("weapon") || key.StartsWith("ammo");
 
+        /// <summary>
+        /// 2.26.2: a player is at its gear, or has changed it since he gave this order: what it lacks is as he wants it. What he handed it
+        /// before the order is no such thing: the order itself asks for the rest of the kit.
+        /// </summary>
+        private bool LeftAsIs => Armory.LeftBe(character, Auto ? double.NegativeInfinity : created) != null;
+
         /// <summary>The first piece of kit the bot lacks that is aboard and not waiting out a failed trip.</summary>
         private KitNeed NextKit(double now)
         {
-            // 2.26.2: a player is at its gear or has just changed it: what it lacks is as he wants it, but for the air it breathes. A fetch
-            // under way is dropped with its job, no failure (Armory.LeftBe, the rule of everyone who fetches gear).
-            bool left = Armory.LeftBe(character) != null;
+            // Only the air it breathes goes on then. A fetch under way is dropped with its job, no failure.
+            bool left = LeftAsIs;
             if (job == Job.Kit && kitObjective != null && kitNeed != null && (!left || kitNeed.Fill != null)) { return kitNeed; }
             // R20 instance: this escort objective's cached kit need
             if (now < kitCheckUntil) { return left && cachedNeed?.Fill == null ? null : cachedNeed; }
@@ -204,7 +209,7 @@ namespace CrewWorkPriorities
             }
             AmmoFetchEnded(need);
             // Held or undressed by a player on the way: no failure either.
-            if (Armory.LeftBe(character) != null) { return; }
+            if (LeftAsIs) { return; }
             kitBackoff.TryGetValue(need.Key, out var backoff);
             // The tank swap gave way to vanilla's own (find safety took over): not a failure, look again shortly.
             if (need.Fill != null && AirTaken(now))

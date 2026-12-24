@@ -1637,7 +1637,7 @@
   <cwptext.1717771c>Only [1]% oxygen left in the station's [0]. That room has no oxygen source of its own (just the air next door), everyone back to the sub or put on a mask!</cwptext.1717771c>
   <cwptext.678d895e>Only [1]% oxygen left in the station's [0]: [2] [3], it can't keep up. Everyone back to the sub or put on a mask!</cwptext.678d895e>
   <cwptext.755dd347>Only [1]% oxygen left in the station's [0]: [2] [3] and there are no tanks left. Everyone back to the sub or put on a mask!</cwptext.755dd347>
-  <cwptext.757f60bf>station [0] is down to [1]% oxygen, [2] [3], [4] is on the way to swap the oxygen tank!</cwptext.757f60bf>
+  <cwptext.757f60bf>Only [1]% oxygen left in the station's [0]: [2] [3]. [4] is on the way to swap the tank!</cwptext.757f60bf>
   <cwptext.78fe6059>[0]% left</cwptext.78fe6059>
   <cwptext.83153d72>Only [1]% oxygen left in the station's [0]: [2] [3]. I'll swap the tank!</cwptext.83153d72>
   <cwptext.af9e8645> is empty</cwptext.af9e8645>

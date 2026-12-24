@@ -31,6 +31,9 @@ namespace CrewWorkPriorities
         /// <summary>It waits to be taken apart: nothing gathers it into a cabinet meanwhile (a crate of them is carried off whole).</summary>
         internal static bool WaitsForScrap(Item item) => item.Condition <= 0f && surplus.Contains(item);
 
+        /// <summary>A crate with some of them in it: it stays where it stands until it is carried to the machine (it went back to the station's shelf and came again).</summary>
+        internal static bool HoldsScrap(Item crate) => surplus.Count > 0 && crate.OwnInventory is ItemInventory inside && inside.AllItems.Any(WaitsForScrap);
+
         /// <summary>How many used-up things of the station wait to be taken apart (the household list).</summary>
         internal static int ScrapLeft
         {

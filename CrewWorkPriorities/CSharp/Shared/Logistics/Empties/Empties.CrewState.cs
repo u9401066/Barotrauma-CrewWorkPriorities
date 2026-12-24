@@ -43,6 +43,8 @@ namespace CrewWorkPriorities
             public double surveyedAt = double.NegativeInfinity;
             public readonly List<Running> running = new List<Running>();
             public readonly Dictionary<Item, double> made = new Dictionary<Item, double>();
+            public Item madeOffered;
+            public double madeHold;
             public readonly Dictionary<ItemPrefab, (double Until, string Why)> noBatch = new Dictionary<ItemPrefab, (double, string)>();
             public Pass pass;
             public int passes;

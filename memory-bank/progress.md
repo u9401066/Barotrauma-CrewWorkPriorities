@@ -17,7 +17,8 @@ shipped; the owner tests in play.
   craft as storage (hf4); swaps and gear from the own station (hf5); welders, blood, outside rescue (hf6); the balance (hf7). Three readers found 26
   things between them; repaired: the player's hold (`Armory.LeftBe`) asked by every one who fetches, swaps or hands over gear; the first table made
   the moment the stay counts, before the docking report; loads offered only to who can carry and store them; products put ashore by the balance's own
-  carry; what somebody fetches for the other side is his; the armory shut while the station is only being cleared; old advice gone. Built on both sides,
+  carry; what somebody fetches for the other side is his; the armory shut while the station is only being cleared; old advice gone. Read once more: an order given
+  after a gift still fetches the kit; a full output nobody empties no longer holds the survey back. Built on both sides,
   the hook's selected checks; **nothing of 2.26.2 has run in a game**.
 - [ ] **The sub and our station in balance** (2026-12-24, branch `hotfix-2.26.2-hf7`, owner's decision of that day): one table and one carry both ways
   (`Logistics/Harbor`, rule `Domain/Home/BalanceRules.cs`, switch `<HomeFixes balance>`) in place of the spares, the surplus and the stock targets'

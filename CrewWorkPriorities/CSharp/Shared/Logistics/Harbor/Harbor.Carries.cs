@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// May a bot take this item for the station's work: there, loose or in a cabinet (never on someone), not a player's
-        /// (TakeGate), not set aside. <paramref name="bot"/> null: no bot asked yet (the offer; 2.22.6.1 H4, &lt;HomeFixes
+        /// (TakeGate), promised to nobody else (a gun or a piece of gear he is on his way to), not set aside. <paramref name="bot"/> null: no bot asked yet (the offer; 2.22.6.1 H4, &lt;HomeFixes
         /// handover&gt;: TakeGate's verdict is asked there too, without its journal line, so what a player just put down is
         /// never offered and then refused at the grant).
         /// </summary>
@@ -96,6 +96,8 @@ namespace CrewWorkPriorities
         {
             if (item == null || item.Removed || item.Illegitimate || SetAside(item, now)) { return false; }
             if (item.GetRootInventoryOwner() is Character holder && holder != bot) { return false; }
+            // Asked at the grant too: a load only offered is still anybody's, and somebody may have set out for a piece of it meanwhile.
+            if (Armory.Promised(item, bot) || Sidearm.Reserved(item, bot) || (Outfit.ReservedBy(item) is Character by && by != bot)) { return false; }
             if (bot == null) { return !Fixes.HarborHandover.On || TakeGate.Judge(item) == PlayerFirstVerdict.Free; }
             // Its own load is no other's (one bot takes it over from another while that one still has the job).
             if (Carries(item) && !BulkHaul.Claims(item) && TakeGate.Judge(item) == PlayerFirstVerdict.Hauled) { return true; }

@@ -151,13 +151,14 @@ namespace CrewWorkPriorities
         /// Why the bot's guns and pockets are left alone now (null: they aren't): someone has hold of it or its things open (vanilla lets
         /// nobody walk then: on 12-24 every trip begun in that time ended as "no way there"), or a player changed its gear a moment
         /// ago. What he takes off is meant to be off: it was fetched again within a second. With intruders inside only the hold counts.
+        /// <paramref name="since"/>: what he changed before then doesn't count (an order given after it asks for more).
         /// </summary>
-        internal static string LeftBe(Character bot)
+        internal static string LeftBe(Character bot, double since = double.NegativeInfinity)
         {
             // Down: the gun it was on its way to is for somebody who can use it.
             if (bot.IsIncapacitated) { return "倒下了"; }
             if (PlayerWatch.HandsOn(bot) != null || (bot.SelectedBy is Character by && by != bot && !by.Removed && !by.IsDead && Sides.IsCrew(by))) { return "有人扶著他或正在看他身上"; }
-            return !wasBoarded && Ownership.Dressed(bot) ? "玩家剛換過他的裝備" : null;
+            return !wasBoarded && Ownership.Dressed(bot, since) ? "玩家剛換過他的裝備" : null;
         }
     }
 }

@@ -124,7 +124,8 @@ namespace CrewWorkPriorities
             }
             else
             {
-                if (!prepared)
+                // 2.26.2: not while the player still has hold of it (he gives the order over its open pockets): it has fetched nothing yet.
+                if (!prepared && !(home && Armory.LeftBe(character, since: now) != null))
                 {
                     prepared = true;
                     if (home) { Speech.Say(character, Talk.Report, Topic.Escort, $"{charge.DisplayName}，{Escort.RoleName(Role)}準備好了{KitShortfall()}，你出艙時我就跟上。", $"cwpescortready{character.ID}", 20f); }

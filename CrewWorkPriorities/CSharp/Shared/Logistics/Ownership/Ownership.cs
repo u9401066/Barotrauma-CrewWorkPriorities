@@ -65,9 +65,10 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.26.2: a player changed what this bot wears or fights with within &lt;HomeFixes playerhold&gt;. It is left as he made it: what
         /// he takes off counts as wanted off, not as lost (on 12-24 the bot was off for another gun in the same second, a crewmate for
-        /// the one he had laid down, and three others took their clothes off for it).
+        /// the one he had laid down, and three others took their clothes off for it). <paramref name="since"/>: only what he did from then on counts.
         /// </summary>
-        internal static bool Dressed(Character bot) => bot != null && dressed.TryGetValue(bot, out double at) && GameClock.Now - at < Fixes.PlayerHold.Value;
+        internal static bool Dressed(Character bot, double since = double.NegativeInfinity) =>
+            bot != null && dressed.TryGetValue(bot, out double at) && at >= since && GameClock.Now - at < Fixes.PlayerHold.Value;
 
         /// <summary>A player puts the item on a bot, or takes it off one (into his hands, a cabinet, onto the floor: Escort's Item.Drop prefix).</summary>
         internal static void NoteDressing(Item item, Character bot, Character player)
