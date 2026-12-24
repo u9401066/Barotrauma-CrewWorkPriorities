@@ -59,7 +59,7 @@ Steam has 2.23.0.1; 2.25.2 and 2.26.0 were released on GitHub only. So nearly ev
 | --- | --- | --- |
 | 1 | The mod itself, title exactly `Crew Work Priorities` | `LocalMods/CrewWorkPriorities`, after `tools/install-to-game.ps1` (2.26.1) |
 | 2 | Change note, everything since 2.23.0.1 | `workshop/changenote.txt` |
-| 3 | Description, with three films: push `main` to GitHub first, they are read from there | `workshop/description.bbcode` |
+| 3 | Description, with two diagrams: push `main` to GitHub first, they are read from there | `workshop/description.bbcode` |
 | 4 | Preview | `workshop/preview.gif` |
 | 5 | Gallery: the three films (`docs/images/demos/`: mining, escort, first-aid), six picture stories, then the thirteen cards (their footer says 2.26.1) in place of the old ones, in the order below | `docs/images/scenes/`, `docs/images/cards/` |
 | 6 | The GitHub description | `workshop/github-about.txt` |
@@ -107,9 +107,9 @@ are. The footer says the CWP version from `filelist.xml`: **at a version bump, m
 The description's languages line follows `CrewWorkPriorities/Texts/Languages.xml`, and says which texts no native speaker has read; its
 testing line says plainly when the version has not been played yet: change it once it has.
 
-The description shows three films of the game, `docs/images/demos/` (mining, escort, first-aid), after the introduction; more would push it over
-7,800 bytes, so the picture stories and the diagrams are gallery images. The README says beside each film what was set up for it (places, wounds,
-orders, light; first aid needs Neurotrauma); the description leaves that out (the owner, 12-24). The addresses are `https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/...`: push
+The description shows two diagrams after the introduction, `docs/images/work-board.png` (who gets a task) and `architecture.png`, each linked to
+its full size; the films of the game (`docs/images/demos/`) are in the gallery and in the README, not in the description (the owner, 12-24). The
+README says beside each film what was set up for it (places, wounds, orders, light; first aid needs Neurotrauma). The addresses are `https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/...`: push
 `main` to GitHub before pasting the description.
 
 **When a diagram changes** (its source in `docs/diagrams/`, from the repository root, Windows PowerShell):

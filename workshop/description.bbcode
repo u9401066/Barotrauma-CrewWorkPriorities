@@ -3,9 +3,9 @@
 Bots that split the work like a real crew. One work board takes every task on the ship and gives each to the one bot best placed for it, priced in lives: every life weighs the same (player or bot), and nobody is sent to become a second casualty. Players are asked, never assigned. [b]Your orders always win.[/b] Switch a feature off and vanilla does that work again.
 NPC 像真正的船員一樣分工。一個工作板接下船上每件工作，交給最適合的那個 NPC，用人命計價：每條命一樣重（玩家或 NPC），不派人去變成第二個傷患。會請玩家幫忙，但從不指派。[b]你的命令永遠優先。[/b]任何功能關掉，就交回原版處理。
 
-[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/demos/mining.gif[/img]
-[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/demos/escort.gif[/img]
-[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/demos/first-aid.gif[/img]
+[b]Who gets a task; how CWP is built｜工作怎麼分派；架構[/b]
+[url=https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/work-board.png][img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/work-board.png[/img][/url]
+[url=https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/architecture.png][img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/architecture.png[/img][/url]
 
 [h2]Requirements｜需求[/h2]
 [list]
@@ -53,14 +53,14 @@ Each round ends with [CWP 回合] lines and one [CWP RESULT] line; red lines mea
 每回合結束會有 [CWP 回合] 和 [CWP RESULT]，出問題才有紅字。回報時請連同 CWP 版本貼到 GitHub Issue 或下方留言。
 
 [h2]Testing｜測試[/h2]
-Every release passes static checks (both builds, every patched method, settings labels, state machines); the author's campaign has about 78 mods. [b]2.26.1 has only run in short test rounds[/b]; what is untested is in the changelog.
-每一版都通過靜態檢查（兩種建置、每個補丁方法、設定標籤、狀態機），作者的戰役約 78 個模組。[b]2.26.1 只在測試伺服器跑過短回合[/b]，沒測的都寫在更新紀錄。
+Every release passes static checks; the author's campaign has about 78 mods. [b]2.26.1 has only run in short test rounds[/b]; what is untested is in the changelog.
+每一版都通過靜態檢查，作者的戰役約 78 個模組。[b]2.26.1 只在測試伺服器跑過短回合[/b]，沒測的都寫在更新紀錄。
 
 [h2]Languages｜語言[/h2]
 Follows your game's language. To change it: ESC → CWP Settings → first row, [b]Language / 語言[/b] (or !lang). Per player: English, 繁體中文, 简体中文, 日本語, Русский (last three not checked by native speakers). F3: English and Chinese, cwp_ output mostly Chinese.
 自動跟隨你的遊戲語言。想換：ESC → CWP 設定 → 最上面的 [b]Language / 語言[/b]（或打「!語言」），每人各選各的。日、俄、簡中還沒有母語者校閱；F3 只有中英文。
 
 [h2]Source｜原始碼[/h2]
-[url=https://github.com/u9401066/Barotrauma-CrewWorkPriorities]github.com/u9401066/Barotrauma-CrewWorkPriorities[/url] — source, changelog, issues (MIT license).
+[url=https://github.com/u9401066/Barotrauma-CrewWorkPriorities]GitHub[/url] — source, changelog, issues (MIT license).
 原始碼、更新紀錄、問題回報（MIT 授權）。
 Made with AI assistance (Claude Code), tested by the author.｜以 AI 協助開發（Claude Code），由作者測試。
