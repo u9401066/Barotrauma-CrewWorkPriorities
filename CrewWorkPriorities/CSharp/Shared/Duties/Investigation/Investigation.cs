@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
         /// 2.22.5 recheck 5 (r5b-1, WorkBoard.QuietLetter through App/Wiring): a survey job's dead letter is quiet: still a
         /// dead letter, but no D7 crisis signal for a q 0.3 survey nobody can take.
         /// </summary>
-        internal static bool QuietLetter(WorkKey key) => key.Kind == WorkKind.Job && key.Sub == (int)ErrandSource.Investigation;
+        internal static string QuietLetter(WorkKey key) => key.Kind == WorkKind.Job && key.Sub == (int)ErrandSource.Investigation ? "查看" : null;
 
         /// <summary>The report's line: sends and outcomes, the looks running (by their survey leases), the clue machine's counts.</summary>
         public static string Summary()

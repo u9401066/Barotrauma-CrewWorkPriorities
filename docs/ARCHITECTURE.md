@@ -1156,8 +1156,10 @@ flowchart LR
   `minbreaches` within `radius`, one on its way at a time) with welding every breach in its range one by one; the errand that
   used to look at clusters is gone. *Outside in calm:* `Dispatch.SealsOnBoard` is `BoardDecides` without the alarm. A verdict
   keeps every welder away, so `PublishHeld` offers each such breach by itself, one hand, with the breach's clock, whatever
-  hands `SealGuard` gave its room (it gives none), alarm or not; in calm it may be declined, and one that only waits for its
-  water isn't offered. `Dispatch.Unfinished` offers a trip on until the welder is home: the breach is closed by then, and an
+  hands `SealGuard` gave its room (it gives none), alarm or not. In calm one without a way now (it waits for its water, the ship
+  is under way, a hostile is near) isn't offered until `Review` finds a way, and one nobody can take is a quiet dead letter
+  (`Dispatch.QuietLetter`): neither is a crisis. A trip broken off for something that passes (`Interrupted`) doesn't mark the
+  breach as tried (the third does), and a grenade a bot couldn't get at doesn't keep him off the weld. `Dispatch.Unfinished` offers a trip on until the welder is home: the breach is closed by then, and an
   offer nobody republishes ends its lease after 6 s. The arrival watchdog leaves a trip alone (`Actuation.GoesOut`).
 - **Help jobs and claims (D-8.17, D-8.18).** Teamwork's take-over, hand-over, clear-path and battery asks and the escort
   reinforcement sorties are board jobs under `helpboard`. ClaimBook stays for the kept switches until 2.23 decides them (D-10.1; P2 is gone);

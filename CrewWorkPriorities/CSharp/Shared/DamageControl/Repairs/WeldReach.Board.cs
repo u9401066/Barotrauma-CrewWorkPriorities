@@ -55,16 +55,18 @@ namespace CrewWorkPriorities
         internal static bool Acts => !BoardSwitch || OnBoard;
 
         /// <summary>
-        /// The known breaches with a verdict into <paramref name="into"/>, but those that only wait for their water when
-        /// <paramref name="waiting"/> is false: the board offers each of them (<see cref="Dispatch"/>), or nobody would come.
+        /// The known breaches with a verdict into <paramref name="into"/>: the board offers each of them (<see cref="Dispatch"/>), or
+        /// nobody would come. Without <paramref name="alarm"/> only those with a way now: while one waits for its water, or nothing
+        /// works (the ship under way, a hostile near), nobody could take the offer and the board would call that a crisis every
+        /// minute; <see cref="Review"/> looks each second and gives it a way as soon as there is one.
         /// </summary>
-        internal static void HeldBreaches(List<Gap> into, bool waiting)
+        internal static void HeldBreaches(List<Gap> into, bool alarm)
         {
             into.Clear();
             if (verdicts.Count == 0 || !OnBoard) { return; }
             foreach (var gap in DamageControl.KnownBreaches)
             {
-                if (!gap.Removed && gap.Open > 0f && verdicts.TryGetValue(gap, out var v) && (waiting || v.Method != Method.WaitWater)) { into.Add(gap); }
+                if (!gap.Removed && gap.Open > 0f && verdicts.TryGetValue(gap, out var v) && (alarm || v.Method is not (Method.WaitWater or Method.None))) { into.Add(gap); }
             }
         }
 

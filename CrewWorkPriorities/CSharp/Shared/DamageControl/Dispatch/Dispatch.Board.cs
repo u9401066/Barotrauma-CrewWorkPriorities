@@ -293,7 +293,7 @@ namespace CrewWorkPriorities
             _ => item.GetComponent<Pump>() != null ? w.DeviceLivesPumps : w.DeviceLives,
         };
 
-        /// <summary>Publishes one duty offer (republished each second, TTL <see cref="DutyTtl"/>); <paramref name="clock"/>: the job's when NaN. Only the alarm's duties can't be declined.</summary>
+        /// <summary>Publishes one duty offer (republished each second, TTL <see cref="DutyTtl"/>); <paramref name="clock"/>: the job's when NaN. Without the alarm one that has no clock may be declined.</summary>
         private static void Offer(WorkKey key, Job job, Entity target, Hull site, string label, Stake stake, bool seal, float clock = float.NaN)
         {
             var offer = new WorkOffer(key, label, "Dispatch", LeaseRules.ClassValue(WorkClass.Ship), clock: DutyClock(float.IsNaN(clock) ? job.Clock : clock), siteHull: site?.ID ?? 0,

@@ -160,7 +160,7 @@ namespace CrewWorkPriorities
         {
             openJobs.Clear();
             openOccupied = 0;
-            WeldReach.HeldBreaches(heldGaps, waiting: false);
+            WeldReach.HeldBreaches(heldGaps, alarm: false);
             if (!SealsOnBoard || (heldGaps.Count == 0 && offered.Count == 0))
             {
                 duties.Clear();

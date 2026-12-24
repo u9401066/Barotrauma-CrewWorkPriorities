@@ -903,7 +903,9 @@ flowchart LR
   2.27.0 補上兩個漏洞。*泡沫*：沒有判定的破洞，`BoardMethod` 拿手榴彈（`FoamGrenades.Method`：危急、`radius` 內有 `minbreaches` 個、
   一次只有一顆在路上）和「範圍內一個一個焊」比時間；以前負責看密集破洞的那個差事拿掉了。*平時從船外焊*：`Dispatch.SealsOnBoard`
   就是不看警報的 `BoardDecides`。判定會擋住所有焊工，所以 `PublishHeld` 替每個這樣的破洞單獨發一個工作：一個人、用破洞自己的時鐘、
-  不管 `SealGuard` 給了那間幾個名額（一個都不會給），有沒有警報都發；平時可以推掉，只在等水位的不發。`Dispatch.Unfinished`
+  不管 `SealGuard` 給了那間幾個名額（一個都不會給），有沒有警報都發。平時，現在沒有辦法的（等水位、船在開、附近有敵人）不發，
+  `Review` 找到辦法才發；沒有人能去的只記一次、不算危機（`Dispatch.QuietLetter`）。因為會過去的事折返（`Interrupted`）不算試過（第三趟才算）；
+  拿不到手榴彈的人照樣可以焊那個洞。`Dispatch.Unfinished`
   在焊工回到船上以前一直續發：那時洞已經封好，沒有人續發的工作 6 秒後租約就會結束。出艙的那一趟不算「走不到」（`Actuation.GoesOut`）。
 - **協作工作和認領（D-8.17、D-8.18）**：接手、遞物、清路、送電池和增援出艙在 `helpboard` 下是工作板的工作。ClaimBook 只留給暫留的開關，
   到 2.23 決定（D-10.1；P2 已刪）；認領那組算工作板路徑開著時的直接指派。

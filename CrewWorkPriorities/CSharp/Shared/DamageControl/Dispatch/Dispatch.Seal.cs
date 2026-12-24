@@ -154,6 +154,9 @@ namespace CrewWorkPriorities
                 if (WeldReach.OnBoard) { FailMemory.Note(bot, lease.Key, EndCause.WeldDry, now, "焊料用完"); }
                 Log.Detail(LogArea.Damage, $"[CWP 焊補] {bot.Name}：焊槍燃料用完，破洞 G{gap.ID} 還開著 → 先補燃料（{Cooldowns.WeldDry:0} 秒內不再派這個洞）");
             }
+            // A grenade he couldn't get at (locked cabinet, no path) says nothing about his weld: FoamGrenades.nextTry keeps
+            // everybody off grenades for a while, and he may weld this breach at once.
+            if (run.Method == WeldReach.Method.Foam && lease.EndCause is EndCause.Failed or EndCause.Unreachable) { FailMemory.Note(bot, lease.Key, EndCause.Handed, now); }
             if (run.Method != WeldReach.Method.Beam || run.Objective is not AIObjectiveFixLeak fix) { return; }
             double still = Actuator.StillFor(lease, now, out var meant);
             var cause = lease.EndCause != EndCause.Unknown ? lease.EndCause : meant;
@@ -186,11 +189,12 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The breaches out of reach from inside, one offer and one hand each, whatever hands the seal guard gave their rooms (it
         /// gives none for them) and with or without the alarm: a verdict keeps every welder away, so somebody has to be asked for
-        /// the other way. In calm those that only wait for their water aren't offered (under the alarm: blocked, with the reason).
+        /// the other way. In calm those with no way now (they wait for their water, the ship is under way) aren't offered (under the
+        /// alarm: blocked, with the reason), and one nobody can take is no crisis (<see cref="QuietLetter"/>).
         /// </summary>
         private static void PublishHeld(Weights w)
         {
-            WeldReach.HeldBreaches(heldGaps, waiting: On);
+            WeldReach.HeldBreaches(heldGaps, alarm: On);
             if (heldGaps.Count == 0) { return; }
             int aboard = Aboard();
             foreach (var gap in heldGaps)
@@ -199,6 +203,9 @@ namespace CrewWorkPriorities
                 else { OfferHeld(gap, aboard, w); }
             }
         }
+
+        /// <summary>Without the alarm a breach nobody can go out for is a quiet dead letter: named once, no crisis (null: a loud one).</summary>
+        internal static string QuietLetter(WorkKey key) => !On && key.Kind == WorkKind.DamageDuty ? "損管" : null;
 
         /// <summary>A player is welding this breach: he is the one hand it needs.</summary>
         private static bool PlayerAt(Gap gap)

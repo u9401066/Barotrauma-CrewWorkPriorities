@@ -175,6 +175,8 @@ namespace CrewWorkPriorities
             if (!Dispatch.CanTake(c)) { return false; }
             // On another damage-control job since last second (the reactor, a device, the pumps): not a welder meanwhile.
             if (Dispatch.DutyOf(c) is not (Dispatch.Duty.None or Dispatch.Duty.Seal)) { return false; }
+            // Getting ready to weld a breach from outside: he would hold a place in a room he isn't going to.
+            if (WeldReach.OutsideWelder(c)) { return false; }
             var profile = Config.GetProfile(c);
             // The sub's tools count only for a bot aboard: from our station vanilla would fetch the station's (2.20.6).
             return profile != null && profile.Effective.Any(e => e.Order == FixLeaksId && WorldState.Holds(e.When)) &&
