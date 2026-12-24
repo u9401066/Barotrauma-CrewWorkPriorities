@@ -1065,13 +1065,17 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   the thing protects better first, then the crewmate who gains most; the giver may lose no more than `Unfair` allows. `PackPlan` (Domain)
   finds a place for every stack of both before anything comes off; then all of it changes places at once, or all of it goes back. What
   the crewmate wears doesn't do for the giver: the way by a cabinet stays, only from a cabinet that takes the old one.
+- **A player's gift comes off when there is a need** (2.26.2, `Outfit.Gifts.cs`): the everyday swaps change it for something clearly better
+  (twice the usual gain), or hand it to a crewmate, at once, and the bot tells the giver why. The same kind given to the same bot again is
+  an order (`Tidy.IsOrdered`, saved on the item): it stays on. Combat gear and the `<Wear>` list still leave every gift on.
 - **Our own station is where the crew is supplied from** (2.26.2, `<HomeFixes stationgear>`). `HomeScope.Supply.cs` says when, once a
   second: joined, calm, no alarm there, nobody needed aboard, no recall; a bot aboard only while the sub can spare it.
   `Loadout.StationGives` says what: nothing a resident, a machine or a player has (cabinets a player set included), no diving gear, and
   only above what the station keeps (`StockTargets.StationSpares`); clothes, bags and better tools without a reserve, because the old one
   stays there instead. Restocking, upgrades and the everyday swaps ask it through `Loadout.IsRestockSource` and `MayFetch`; ingredients
   never do. A trip for it carries `TripInfo.FromStation`: what it takes is recorded as the sub's and what it leaves as the station's, so
-  the carry-back undoes nothing. Nothing of the sub's goes to the station this way.
+  the carry-back undoes nothing. The trip ends when the station stops supplying (`Executor.Trips.Applies`). Nothing of the sub's goes to
+  the station this way.
 - **Room is a slot for ordinary things** (`Storage.Slots.cs`, `Storage.Capacity.cs`). What a slot takes says it: vanilla names the size
   tags (`smallitem`, `mediumitem`) or nothing; a slot for bags, a pallet, a rack for shells, weapons or suits names what it is for.
   The zones' room and the main cabinets' free slots count the ordinary ones only, a mission's cargo with its slot not at all, and a

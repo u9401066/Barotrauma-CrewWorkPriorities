@@ -38,6 +38,7 @@ namespace CrewWorkPriorities
         internal static string WhyNoExchange(Character a, Character b, InvSlotType slot, Item his, Item theirs, bool packs = true)
         {
             if (a.Inventory?.GetItemInLimbSlot(slot) != his || b.Inventory?.GetItemInLimbSlot(slot) != theirs) { return "身上穿的已經不一樣了"; }
+            if (HomeScope.PlaceOf(a.Submarine) != HomeScope.PlaceOf(b.Submarine)) { return $"{b.Name} 到碼頭另一邊去了"; }
             if (!Teammate(b, a) || a.LockHands || b.LockHands) { return $"{b.Name} 不能換"; }
             if (HasTrip(b) || CombatGear.Busy(a) || CombatGear.Busy(b) || CombatGear.Holds(b, slot)) { return $"{b.Name} 正在換裝"; }
             if (HumanAIController.HasDivingSuit(a, 0f, requireOxygenTank: false) || HumanAIController.HasDivingSuit(b, 0f, requireOxygenTank: false)) { return "有人穿著潛水衣"; }
@@ -85,8 +86,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The swap itself, the two beside each other. All or nothing: whatever fails, both wear and carry what they did before. A
-        /// player's gift among the contents stays one. Null on success.
+        /// The swap itself, the two beside each other. All or nothing: whatever fails, both wear and carry what they did before. What
+        /// each keeps stays known as it was (a player's gift, a lent tool, who wants it kept: the carry ledger). Null on success.
         /// </summary>
         internal static string Exchange(Character a, Character b, InvSlotType slot, Item theirs, out Item his)
         {
@@ -94,7 +95,7 @@ namespace CrewWorkPriorities
             if (WhyNoExchange(a, b, slot, his, theirs) is string why) { return why; }
             var before = (Snapshot(a, his, theirs), Snapshot(b, his, theirs));
             var moves = Pack(a, his, theirs).Concat(Pack(b, theirs, his)).ToList();
-            var gifts = before.Item1.Where(i => Tidy.IsGiven(i, a)).Select(i => (i, a)).Concat(before.Item2.Where(i => Tidy.IsGiven(i, b)).Select(i => (i, b))).ToList();
+            var known = (CarryLedger.Remember(a), CarryLedger.Remember(b));
             var all = moves.SelectMany(m => m.Stack).Append(his).Append(theirs).ToList();
             all.ForEach(TakeOut);
             bool done = Wear(a, theirs, slot) && Wear(b, his, slot) && moves.TrueForAll(m => PutAll(m, m.To, m.ToSlot));
@@ -107,7 +108,8 @@ namespace CrewWorkPriorities
             }
             Conserve(a, before.Item1);
             Conserve(b, before.Item2);
-            foreach (var (gift, to) in gifts) { if (!gift.Removed && gift.GetRootInventoryOwner() == to) { Tidy.Give(gift, to); } }
+            known.Item1();
+            known.Item2();
             return done ? null : "換到一半放不回去，都還原了";
         }
 

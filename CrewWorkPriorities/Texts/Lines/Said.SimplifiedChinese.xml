@@ -1580,6 +1580,9 @@
   <cwptext.e1f77bea>工作板没有值班</cwptext.e1f77bea>
   <!-- Logistics/Outfit/Outfit.Fit.cs -->
   <cwptext.e3b032e0>医官</cwptext.e3b032e0>
+  <!-- Logistics/Outfit/Outfit.Gifts.cs -->
+  <cwptext.0d6073ca>[0]，你给我的[1]我换掉了，[2]更好用。要我用原本那件就再给我一次。</cwptext.0d6073ca>
+  <cwptext.d4b5c01b>[0]，你给我的[1]，[2]比我更需要，让给他了。要我留着就再给我一次。</cwptext.d4b5c01b>
   <!-- Logistics/Outfit/Outfit.Log.cs -->
   <cwptext.2e2135df>换上[0]了，比原本的好用。</cwptext.2e2135df>
   <cwptext.55e2c22b>[0]，这个[1]你用比较合适，跟你换。</cwptext.55e2c22b>

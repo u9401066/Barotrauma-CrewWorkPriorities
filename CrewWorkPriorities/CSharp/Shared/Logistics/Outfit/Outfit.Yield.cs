@@ -110,8 +110,8 @@ namespace CrewWorkPriorities
 
         /// <summary>What a crewmate wears would do for this bot in the slot (the crewmate's own part is <see cref="Gain"/>'s).</summary>
         private static bool Suits(Character character, Profile profile, InvSlotType slot, Item worn, Item theirs, float floor, State state, double now) =>
-            theirs != null && Info(theirs).Slot == slot && Info(theirs).Protection >= floor - 0.01f && Unfit(character, Info(theirs)) == null &&
-            !(state.Ignored.TryGetValue(theirs, out double until) && now < until) && !Precious.IsPrecious(theirs) && !ProfilesChoice(profile, slot, worn, theirs);
+            theirs != null && theirs.Condition > 0f && Info(theirs).Slot == slot && Info(theirs).Protection >= floor - 0.01f && Unfit(character, Info(theirs)) == null &&
+            !(state.Ignored.TryGetValue(theirs, out double until) && now < until) && !ProfilesChoice(profile, slot, worn, theirs);
 
         /// <summary>A loss of at most this share of the slot's score still counts as a comparable replacement (fairyield).</summary>
         private const float FairShare = 0.25f;

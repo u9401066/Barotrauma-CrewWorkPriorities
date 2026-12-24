@@ -17,7 +17,8 @@ namespace CrewWorkPriorities
     /// never put on; a swap moves what was in the old pockets over; a crewmate who gains clearly more gets the item (or the
     /// worn one is handed over); the profile's &lt;Wear upgrade="true"&gt; is a floor, not a pin; what a player just touched
     /// is left alone; a slot just changed waits before the next change. Slots the profile's &lt;Wear&gt; holds otherwise,
-    /// diving gear, gadgets, weapons slung on the back and things a player handed over are left alone.
+    /// diving gear, gadgets and weapons slung on the back are left alone; what a player gave comes off only for something clearly
+    /// better, and the player is told (Outfit.Gifts.cs).
     /// </summary>
     internal static partial class Outfit
     {
@@ -102,6 +103,8 @@ namespace CrewWorkPriorities
             public float To;
             /// <summary>The difference in words, for the log line.</summary>
             public string Detail;
+            /// <summary>The gifts a player gave that this trip changes, on this bot and on the crewmate it swaps with (no item: none).</summary>
+            public (Item Item, Character From) Gift, TheirGift;
             /// <summary>The crewmate the worn item is handed over to (null: an ordinary change).</summary>
             public Character YieldTo;
             public readonly Dictionary<Item, double> Ignored = new Dictionary<Item, double>();
@@ -128,10 +131,10 @@ namespace CrewWorkPriorities
             (worn.OwnInventory == null || worn.OwnInventory.IsEmpty() || Info(worn).Slot == InvSlotType.Bag) &&
             Info(worn).Slot != InvSlotType.None && !Tidy.IsGiven(worn, character);
 
-        /// <summary>2.21.1: Outfit's own swaps: a worn item whose pockets it can empty (ordinary pockets of any slot) may come off.</summary>
+        /// <summary>2.21.1: Outfit's own swaps: a worn item whose pockets it can empty (ordinary pockets of any slot) may come off (2.26.2: a player's gift too, unless he insists).</summary>
         private static bool CanTakeOff(Item worn, Character character) =>
-            Settings.Enabled && worn != null && !DivingGear.IsDivingGear(worn) && Info(worn).Slot != InvSlotType.None && !Tidy.IsGiven(worn, character) &&
-            !CombatGear.HoldsItem(character, worn) &&
+            Settings.Enabled && worn != null && !DivingGear.IsDivingGear(worn) && Info(worn).Slot != InvSlotType.None && !Tidy.IsOrdered(worn, character) &&
+            !Precious.IsPrecious(worn) && !CombatGear.HoldsItem(character, worn) &&
             !worn.GetComponents<ItemContainer>().Any(c => c.Inventory != null && !c.Inventory.IsEmpty() && !Open(c));
 
         /// <summary>A container a player could open and fill by hand (not an injector or a hidden slot).</summary>
@@ -182,7 +185,9 @@ namespace CrewWorkPriorities
                 // 2.21.3 C (firstpick): a fighter's top pick for a fight is left to that fighter.
                 if (KeptForFighters(item, character)) { continue; }
                 float score = Score(character, item, info);
-                if (score - current <= Threshold(info.Slot, current) || ProfilesChoice(profile, info.Slot, inv.GetItemInLimbSlot(info.Slot), item)) { continue; }
+                // For a player's gift twice as much (Outfit.Gifts.cs).
+                float least = Threshold(info.Slot, current) * (Tidy.IsGiven(inv.GetItemInLimbSlot(info.Slot), character) ? 2f : 1f);
+                if (score - current <= least || ProfilesChoice(profile, info.Slot, inv.GetItemInLimbSlot(info.Slot), item)) { continue; }
                 if (Unfit(character, info) is string why)
                 {
                     NoteUnfit(character, item, why);
@@ -215,6 +220,8 @@ namespace CrewWorkPriorities
             state.To = to;
             state.Detail = Describe(character, worn, target);
             state.YieldTo = yieldTo;
+            state.Gift = GiftOf(worn, character);
+            state.TheirGift = swap ? GiftOf(target, yieldTo) : default;
             state.Objective = new AIObjectiveChangeClothes(character, manager, target, slot) { With = swap ? yieldTo : null };
             // The other one doesn't set out for something else meanwhile.
             if (swap) { Get(yieldTo).NextScan = GameClock.Now + ScanInterval * 2.0; }

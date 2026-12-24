@@ -1580,6 +1580,9 @@
   <cwptext.e1f77bea>на доске задач нет вахты</cwptext.e1f77bea>
   <!-- Logistics/Outfit/Outfit.Fit.cs -->
   <cwptext.e3b032e0>медик</cwptext.e3b032e0>
+  <!-- Logistics/Outfit/Outfit.Gifts.cs -->
+  <cwptext.0d6073ca>[0], твою вещь ([1]) пришлось сменить: [2] лучше. Если хочешь, чтобы была прежняя, дай мне ее еще раз.</cwptext.0d6073ca>
+  <cwptext.d4b5c01b>[0], твоя вещь ([1]) нужнее не мне, теперь она у [2]. Если хочешь, чтобы была у меня, дай мне ее еще раз.</cwptext.d4b5c01b>
   <!-- Logistics/Outfit/Outfit.Log.cs -->
   <cwptext.2e2135df>Теперь на мне [0], так лучше, чем было.</cwptext.2e2135df>
   <cwptext.55e2c22b>[0], тебе [1] нужнее. Меняемся.</cwptext.55e2c22b>

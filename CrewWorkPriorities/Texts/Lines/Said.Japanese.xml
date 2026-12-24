@@ -1580,6 +1580,9 @@
   <cwptext.e1f77bea>作業ボードに当直がない</cwptext.e1f77bea>
   <!-- Logistics/Outfit/Outfit.Fit.cs -->
   <cwptext.e3b032e0>医者</cwptext.e3b032e0>
+  <!-- Logistics/Outfit/Outfit.Gifts.cs -->
+  <cwptext.0d6073ca>[0]、くれた[1]は替えました。[2]の方が良いので。元の方を使ってほしければ、もう一度渡してください。</cwptext.0d6073ca>
+  <cwptext.d4b5c01b>[0]、くれた[1]は[2]の方が必要なので譲りました。私に持っていてほしければ、もう一度渡してください。</cwptext.d4b5c01b>
   <!-- Logistics/Outfit/Outfit.Log.cs -->
   <cwptext.2e2135df>[0]に着替えました。前の物より良さそうです。</cwptext.2e2135df>
   <cwptext.55e2c22b>[0]、この[1]はあなたの方が合う。交換しよう。</cwptext.55e2c22b>

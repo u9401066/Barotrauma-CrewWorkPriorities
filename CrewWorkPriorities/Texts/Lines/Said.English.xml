@@ -1580,6 +1580,9 @@
   <cwptext.e1f77bea>the work board has no watch</cwptext.e1f77bea>
   <!-- Logistics/Outfit/Outfit.Fit.cs -->
   <cwptext.e3b032e0>the medic</cwptext.e3b032e0>
+  <!-- Logistics/Outfit/Outfit.Gifts.cs -->
+  <cwptext.0d6073ca>[0], I changed out of the [1] you gave me: the [2] is better. Give it to me again if you want me to stick with it.</cwptext.0d6073ca>
+  <cwptext.d4b5c01b>[0], [2] needs the [1] you gave me more than I do, so I handed it over. Give it to me again if I should keep it.</cwptext.d4b5c01b>
   <!-- Logistics/Outfit/Outfit.Log.cs -->
   <cwptext.2e2135df>Changed into [0], better than what I had.</cwptext.2e2135df>
   <cwptext.55e2c22b>[0], this [1] suits you better. Swap?</cwptext.55e2c22b>

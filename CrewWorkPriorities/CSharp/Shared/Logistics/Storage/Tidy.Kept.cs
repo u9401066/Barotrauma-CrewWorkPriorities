@@ -14,6 +14,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>A gift from a player, marked on the item so it holds across rounds (the campaign keeps the bot's inventory).</summary>
         private static readonly Identifier GivenTag = "cwpgiven".ToIdentifier();
+        /// <summary>A gift given once more after the bot had changed it for something better (2.26.2): an order, it stays on.</summary>
+        private static readonly Identifier OrderedTag = "cwpgivenagain".ToIdentifier();
 
         /// <summary>Part of the bot's own loadout (a carry/wear entry, a job item) or kept weapons (&lt;Arm keep&gt;).</summary>
         internal static bool IsLoadout(Character character, Item item)
@@ -30,12 +32,16 @@ namespace CrewWorkPriorities
         internal static bool IsGiven(Item item, Character character) =>
             item != null && ((given.TryGetValue(item, out var to) && to == character) || (item.HasTag(GivenTag) && item.GetRootInventoryOwner() == character));
 
-        /// <summary>A player put the item on <paramref name="bot"/> (a slot or a bag): kept, and marked on the item.</summary>
-        internal static void Give(Item item, Character bot)
+        /// <summary>A gift the player insists on (<see cref="OrderedTag"/>): the everyday changes of clothes and bags leave it on too.</summary>
+        internal static bool IsOrdered(Item item, Character character) => IsGiven(item, character) && item.HasTag(OrderedTag);
+
+        /// <summary>A player put the item on <paramref name="bot"/> (a slot or a bag): kept, and marked on the item; <paramref name="order"/>: once more (<see cref="IsOrdered"/>).</summary>
+        internal static void Give(Item item, Character bot, bool order = false)
         {
             if (item == null || bot == null) { return; }
             given[item] = bot;
             if (!item.HasTag(GivenTag)) { item.AddTag(GivenTag); }
+            if (order && !item.HasTag(OrderedTag)) { item.AddTag(OrderedTag); }
         }
 
         /// <summary>The item left the bot it was given to (stored, or taken by someone else): no longer a gift.</summary>
@@ -44,6 +50,7 @@ namespace CrewWorkPriorities
             if (item == null) { return; }
             given.Remove(item);
             if (item.HasTag(GivenTag)) { item.RemoveTag(GivenTag); }
+            if (item.HasTag(OrderedTag)) { item.RemoveTag(OrderedTag); }
         }
 
         /// <summary>What the bot is meant to carry (its loadout, kit, job items, a spare tank...): what tidying leaves on it.</summary>
