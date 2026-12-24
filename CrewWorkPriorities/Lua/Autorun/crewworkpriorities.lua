@@ -13,6 +13,7 @@ local COMMANDS = {
     { name = "ready", help = "出港前整備清單：燃料、砲彈、潛水裝、醫療品、缺貨、待修（現在的狀況）" },
     { name = "perf", help = "效能：CWP 各功能每秒花伺服器多少毫秒、單次最長多久" },
     { name = "compat", help = "相容性報告：哪些模組（含 Lua 模組）也改了 CWP 用到的原版方法，以及這次修正了哪些其他模組的定義錯誤" },
+    { name = "mods", help = "你的模組（2.27.0）：每個啟用的模組 CWP 怎麼照顧（專門資料、照功能認、船和地點、沒有影響）、認出什麼、知道會出的問題；也寫到 reports/mods.txt" },
     { name = "medical", help = "醫療知識：每種病症知道哪些治療方法、資料從哪來、哪些還不知道怎麼治（寫到 medical.txt）" },
     { name = "medreport", help = "醫療回報：現在每個船員的傷病、醫官打算怎麼處置或缺什麼藥（也會在無線電上報一次）" },
     { name = "carry", args = true, help = "攜帶帳本：每個 bot 身上每件東西是誰要的（擁有者、原因、拿了多久），沒人要的會被收回；可加名字只看那個人，例如 cwp_carry Brady" },

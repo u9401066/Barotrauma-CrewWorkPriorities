@@ -29,11 +29,12 @@ namespace CrewWorkPriorities
         {
             reason = string.IsNullOrEmpty(reason) ? "ok" : reason;
             var (preset, modified) = PresetNow();
+            var mods = reason == "disabled" ? null : ModsNow?.Invoke();
             var rows = reason == "disabled" ? new List<SettingRow>() : Schema.All.OrderBy(s => s.Order).Select(RowOf).ToList();
             return new SettingsSnapshot
             {
                 SchemaVersion = Schema.Version, ModVersion = Config.ModVersion, Preset = preset, PresetModified = modified,
-                Revision = Revision, MayEdit = mayEdit, Reason = reason, Rows = rows,
+                Revision = Revision, MayEdit = mayEdit, Reason = reason, Rows = rows, Mods = mods,
             };
         }
 

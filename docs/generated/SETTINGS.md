@@ -760,7 +760,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Integrations ntrecords>` | Value | auto | auto, off | now / 立即 | NT Medical Records support | NT Medical Records 轉接 |  |
 | `<Integrations ntmissions>` | Value | auto | auto, off | now / 立即 | NTCS Mission Expansion support | NTCS Mission Expansion 轉接 |  |
 | `<Integrations neurotrauma>` | Value | auto | auto, off | now / 立即 | Neurotrauma support | Neurotrauma 轉接 | neurotrauma：off 只關病名別名 |
-| `<Facts neighbours>` | Feature | true |  | now / 立即 | Say what is known to go wrong | 說出知道會出的問題 | neighbours="false"：第一回合不在主控台說哪個模組知道會出問題。 |
+| `<Facts neighbours>` | Feature | true |  | now / 立即 | Say what is known to go wrong | 說出知道會出的問題 | neighbours="false"：第一回合不在主控台說哪個模組知道會出問題（設定視窗的「你的模組」照樣寫）。 |
 | `<Facts player>` | Feature | true |  | now / 立即 | Read your own corrections | 讀你自己的更正 | player="false"：不讀那個資料夾。 |
 
 ## Compatibility / 相容

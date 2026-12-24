@@ -126,6 +126,8 @@ namespace CrewWorkPriorities
         public string Key;
         /// <summary>2.22.3: the label's text tag, "cwp.setting." + Key ("cwp.setting.root." + attr for root attributes).</summary>
         public string LabelKey;
+        /// <summary>2.27.0 (M20): it does nothing unless a mod brings this (null: it works without any; SchemaNeeds).</summary>
+        public Capability? Needs;
     }
 
     /// <summary>

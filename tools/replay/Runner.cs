@@ -41,6 +41,8 @@ namespace CrewWorkPriorities
             }
             // 2.25.2: the balance between the guns and the leaks on written-down situations (Fight.cs).
             if (args.Length >= 1 && args[0].Equals("fight", StringComparison.OrdinalIgnoreCase)) { return Fight.Run(args.Length > 1 ? args[1] : null); }
+            // 2.27.0: which of a player's mods the table knows (ModLists.cs).
+            if (args.Length > 2 && args[0].Equals("mods", StringComparison.OrdinalIgnoreCase)) { return ModLists.Run(args[1], args.Skip(2).ToArray()); }
             // 2.26.0: old bandages and casts, on the mod's own table (Dressings.cs).
             if (args.Length > 2 && args[0].Equals("dressings", StringComparison.OrdinalIgnoreCase)) { return Dressings.Run(args[1], args[2]); }
             // 2.26: the crew simulator, a tool for tuning (Sim/Sim.cs).

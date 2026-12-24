@@ -3930,7 +3930,7 @@
        -->
   <MachineFixes orderask="true" />
 
-  <!-- 你的模組（2.27.0）：CWP 為每個認得的模組做什麼，各有一個開關。
+  <!-- 你的模組（2.27.0）：CWP 為每個認得的模組做什麼，各有一個開關。設定視窗的「你的模組」分頁列出找到哪些、版本、做什麼、知道會出的問題。
        auto（出廠值）：那個模組有啟用，CWP 替它做的就開；沒有啟用就什麼都不做，也不說話。off：不做。以前寫的 true 當 auto，false 當 off。
        模組先照工坊編號找（改了名字也認得），再照名字；表在 Integrations/<模組>/integration.xml。不在表裡的模組照它的東西能做什麼來用，不用設定。
        neurotrauma：off 只關病名別名；它自己的程式帶來的手術、血型、骨折、器官、意識，和醫療包照留。
@@ -3939,13 +3939,13 @@
        haloweapons：UNSC 止血泡沫只用在自己身上（給別人用時，效果落在使用者身上），和物品角色。
        homeandharbor：off 時不清通風口蟲巢、不讀裝置目錄、不算哨站要什麼；居民自己的機器照樣不碰。
        deepseawarfare、artifactsandruins、ekmods、improvedhusks、barotraumatic、ntrecords、ntmissions、ntgenes：它的醫療包。
-       cwp_compat 列出修補、未修項，和哪些模組改了同一個原版方法。 -->
+       cwp_mods 列出每個模組怎麼照顧；cwp_compat 列出修補、未修項，和哪些模組改了同一個原版方法。 -->
   <Integrations neurotrauma="auto" enhancedarmaments="auto" haloweapons="auto" homeandharbor="auto" deepseawarfare="auto" artifactsandruins="auto" ekmods="auto" improvedhusks="auto" barotraumatic="auto" ntrecords="auto" ntmissions="auto" ntgenes="auto" />
 
   <!-- 你的更正（2.27.0）：CWP 把別的模組的東西認錯時，在 ModConfigs/CrewWorkPriorities/facts/ 放一個 .xml 檔更正（那個資料夾裡有 example.txt）；
        更新 CWP 不會蓋掉，也可以給別人用。只在主機（或單人遊戲）讀，載入設定和開局時各讀一次。
        player="false"：不讀那個資料夾。
-       neighbours="false"：第一回合不在主控台說哪個模組知道會出問題。 -->
+       neighbours="false"：第一回合不在主控台說哪個模組知道會出問題（設定視窗的「你的模組」照樣寫）。 -->
   <Facts player="true" neighbours="true" />
 
   <!-- 玩家要求的別名（2.22.1）：<Alias item="物品識別碼" words="鋼,鋼條,steel bar" /> 讓「!拿 鋼」找得到那個物品；用逗號、全形逗號或頓號分開。

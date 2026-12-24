@@ -105,4 +105,14 @@
   <cwpmenu.main.full>全部設定</cwpmenu.main.full>
   <cwpmenu.main.where>大廳：模組設定；回合中：ESC</cwpmenu.main.where>
   <cwpmenu.main.desc>這裡只有最常改的設定。完整的視窗（全部設定、搜尋、預設組合）在大廳或編輯器的「設定 › 模組設定」，回合中按 ESC 也有。在這裡改的，下一次開始遊戲時生效。</cwpmenu.main.desc>
+  <cwpmenu.needs>需要 [mod]</cwpmenu.needs>
+  <cwpmenu.mods.off>這個模組沒有啟用</cwpmenu.mods.off>
+  <cwpmenu.mods.server>這是伺服器找到的模組：船員由伺服器指揮，只有那邊有的才算。下面的說明是你這邊的 CWP 寫的。</cwpmenu.mods.server>
+  <cwpmenu.mods.untold>伺服器沒有說它有哪些模組。</cwpmenu.mods.untold>
+  <cwpmenu.mods.none>沒有啟用 CWP 特別認得的模組。</cwpmenu.mods.none>
+  <cwpmenu.mods.only>CWP 認得它，不需要特別處理。</cwpmenu.mods.only>
+  <cwpmenu.mods.newer>CWP 的資料是照 [version] 版寫的，你的比較新：有不對的地方請告訴我們。</cwpmenu.mods.newer>
+  <cwpmenu.mods.others>其他模組</cwpmenu.mods.others>
+  <cwpmenu.mods.counts>不用特別設定：[content] 個照物品、職業和生物的功能認，[places] 個是船和地點（每回合讀格局），[looks] 個只改畫面、聲音或介面；[programs] 個只有自己的程式，CWP 讀不到它做什麼。明細在主控台打 cwp_mods。</cwpmenu.mods.counts>
+  <cwpmenu.mods.absent>CWP 也認得，但沒有啟用：[mods]</cwpmenu.mods.absent>
 </infotexts>

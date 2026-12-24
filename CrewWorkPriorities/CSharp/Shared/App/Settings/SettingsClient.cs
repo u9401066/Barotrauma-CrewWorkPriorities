@@ -362,7 +362,7 @@ namespace CrewWorkPriorities
             return new SettingsSnapshot
             {
                 SchemaVersion = first.SchemaVersion, ModVersion = first.ModVersion, Preset = first.Preset ?? "", Revision = first.Revision,
-                PresetModified = first.Modified, MayEdit = first.MayEdit, Reason = string.IsNullOrEmpty(first.Reason) ? "ok" : first.Reason, Rows = rows,
+                PresetModified = first.Modified, MayEdit = first.MayEdit, Reason = string.IsNullOrEmpty(first.Reason) ? "ok" : first.Reason, Rows = rows, Mods = first.Mods,
             };
         }
 

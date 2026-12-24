@@ -6,6 +6,8 @@
   <cwplog.deff3294>Home &amp; Harbor: can't find the research record (another version?), the advice on station power doesn't check research</cwplog.deff3294>
   <!-- Integrations/HomeAndHarbor/HomeAndHarbor.Infestation.cs -->
   <cwplog.4c7711c4>Can't read Home &amp; Harbor's vent nests (was the DLC changed?): bots don't burn nests and don't clean because of them</cwplog.4c7711c4>
+  <!-- Integrations/Integrations.Cover.cs -->
+  <cwplog.6bd6752a>your mods, [0]: [1] CWP has data of its own for, [2] recognised by what their content does, [3] boats and places (layout read each round), [4] only a program of their own (CWP can't read what it does), [5] without effect on bots; cwp_mods lists them</cwplog.6bd6752a>
   <!-- Integrations/Integrations.cs -->
   <cwplog.35ecbf1a>: you switched it off (&lt;Integrations&gt;), still in force: </cwplog.35ecbf1a>
   <cwplog.3ad6d43d>[0]: only recognised, nothing special needed</cwplog.3ad6d43d>

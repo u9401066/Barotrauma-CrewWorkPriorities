@@ -206,6 +206,7 @@ namespace CrewWorkPriorities
                 : root ? (attr == "enabled" ? SettingTab.Overview : attr == "trace" ? SettingTab.Comms : SettingTab.Board)
                 : tabOverrides.TryGetValue(s.Key, out var moved) ? moved : TabOf(section);
             s.Applies = AppliesOf(s, root);
+            s.Needs = SchemaNeeds.Of(section, s.Key);
         }
 
         /// <summary>A section's tab declared by its feature (<see cref="SettingsSection.Tab"/>; Config.Load, before the section is read).</summary>

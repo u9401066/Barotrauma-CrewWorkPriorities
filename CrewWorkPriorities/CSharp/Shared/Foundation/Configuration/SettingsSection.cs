@@ -22,6 +22,8 @@ namespace CrewWorkPriorities
         /// rest). Null: the table's.
         /// </summary>
         public SettingTab? Tab;
+        /// <summary>2.27.0 (M20): nothing in the element has any effect without a mod that brings this (SchemaNeeds holds the rest).</summary>
+        public Capability? Needs;
 
         public SettingsSection(string tag, Action<SectionReader> load)
         {

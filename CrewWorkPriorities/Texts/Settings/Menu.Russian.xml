@@ -105,4 +105,14 @@
   <cwpmenu.main.full>Все настройки</cwpmenu.main.full>
   <cwpmenu.main.where>Лобби: настройки модов; раунд: ESC</cwpmenu.main.where>
   <cwpmenu.main.desc>Здесь только те настройки, которые меняют чаще всего. Полное окно (все настройки, поиск, наборы) открывается в лобби или редакторе: «Настройки › Настройки модов», а в раунде — по ESC. То, что вы измените здесь, вступит в силу в следующей игре.</cwpmenu.main.desc>
+  <cwpmenu.needs>нужен [mod]</cwpmenu.needs>
+  <cwpmenu.mods.off>этот мод не включен</cwpmenu.mods.off>
+  <cwpmenu.mods.server>Это моды, найденные на сервере: экипажем управляет он, поэтому считается только то, что есть там. Описания берутся из вашей копии CWP.</cwpmenu.mods.server>
+  <cwpmenu.mods.untold>Сервер не сообщил, какие у него моды.</cwpmenu.mods.untold>
+  <cwpmenu.mods.none>Модов, которые CWP знает отдельно, среди включенных нет.</cwpmenu.mods.none>
+  <cwpmenu.mods.only>CWP его узнает, ничего особенного не требуется.</cwpmenu.mods.only>
+  <cwpmenu.mods.newer>Данные CWP составлены по версии [version], у вас новее. Если что-то не так, сообщите нам.</cwpmenu.mods.newer>
+  <cwpmenu.mods.others>Остальные моды</cwpmenu.mods.others>
+  <cwpmenu.mods.counts>Настраивать нечего. По предметам, профессиям и существам распознаны: [content]. Лодки и места, их устройство читается каждый раунд: [places]. Меняют только картинку, звук или окна: [looks]. Состоят только из своей программы, и что она делает, CWP прочесть не может: [programs]. Список выводит команда cwp_mods.</cwpmenu.mods.counts>
+  <cwpmenu.mods.absent>CWP знает и эти моды, но они не включены: [mods]</cwpmenu.mods.absent>
 </infotexts>

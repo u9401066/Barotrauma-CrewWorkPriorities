@@ -28,6 +28,17 @@ namespace CrewWorkPriorities
         /// <summary>The packages enabled last time and missing now ("X (Steam 123), Y"), or "".</summary>
         private static string missing = "";
 
+        /// <summary>The snapshot of the last session (null: none).</summary>
+        private static XElement last;
+
+        /// <summary>The version a mod had in the last session, when it is another now; "" otherwise.</summary>
+        internal static string Updated(SeenMod mod)
+        {
+            var was = last?.Elements("Mod").FirstOrDefault(m => mod.Id.Length > 0 ? (string)m.Attribute("steam") == mod.Id : (string)m.Attribute("name") == mod.Name);
+            string version = (string)was?.Attribute("version") ?? "";
+            return version == mod.Version ? "" : version;
+        }
+
         /// <summary>Item identifier → owning package name (the merged prefab-owners.txt).</summary>
         private static readonly Dictionary<string, string> owners = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
@@ -71,6 +82,7 @@ namespace CrewWorkPriorities
                 }
                 new XDocument(root).Save(now);
                 missing = Missing(before, packages);
+                last = before;
                 MergeOwners();
                 if (missing.Length > 0) { Log.Problem(LogArea.Safety, MissingText()); }
             }

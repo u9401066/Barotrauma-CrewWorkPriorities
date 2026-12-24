@@ -25,6 +25,7 @@ namespace CrewWorkPriorities
                 // 2.22.3 (§4.1): the window's layout and the key.
                 sb.Append($"\"kind\": {Quote(s.Kind.ToString().ToLowerInvariant())}, \"tab\": {Quote(s.Tab.ToString().ToLowerInvariant())}, \"order\": {s.Order.ToString(CultureInfo.InvariantCulture)}, ");
                 sb.Append($"\"applies\": {Quote(s.Applies.ToString().ToLowerInvariant())}, ");
+                if (s.Needs.HasValue) { sb.Append($"\"needs\": {Quote(s.Needs.Value.ToString().ToLowerInvariant())}, "); }
                 sb.Append($"\"key\": {Quote(s.Key)}}}");
                 sb.Append(i + 1 < all.Count ? ",\n" : "\n");
             }

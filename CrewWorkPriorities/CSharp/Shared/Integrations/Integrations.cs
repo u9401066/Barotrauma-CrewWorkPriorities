@@ -1,6 +1,7 @@
 // 2.22.2 (SPEC-2.22.2-ADDENDUM §24), 2.27.0 (M20): one module for the player's mods. The snapshot of the enabled packages and the
 // table of the mods CWP knows are in Foundation (Mods.cs, IntegrationData.cs, Domain/Mods/ModTable.cs); here is what is done with a
-// found one: its capabilities, its adapter's code, its switch, the lines about it.
+// found one: its capabilities, its adapter's code, its switch, the lines about it. How the other mods are covered, and the page "Your
+// mods" of the settings window: Integrations.Cover.cs.
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -35,6 +36,7 @@ namespace CrewWorkPriorities
         internal static Module Register()
         {
             CompatReport.Extra = CompatLines;
+            SettingsService.ModsNow = Page;
             return new Module("整合")
             {
                 Reset = Load,
@@ -164,11 +166,12 @@ namespace CrewWorkPriorities
             return string.Join("\n", lines);
         }
 
-        /// <summary>The first round of a session: what is known to go wrong with one of the player's mods.</summary>
+        /// <summary>The first round of a session: how the player's mods are covered, and what is known to go wrong with one of them.</summary>
         internal static void RoundStarted()
         {
             if (problemsSaid || !Config.IsAuthority) { return; }
             problemsSaid = true;
+            Log.Key(LogArea.Safety, "[CWP 整合] " + Summary(), Color.LightBlue);
             if (!neighbours) { return; }
             foreach (var row in Mods.Rows)
             {

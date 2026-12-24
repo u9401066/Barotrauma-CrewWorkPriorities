@@ -37,6 +37,9 @@ if ($Command -eq 'fight') { $file = if ($Rest.Count -gt 0) { $Rest[0] } else { J
 if ($Command -eq 'machines') { $Command = 'replay'; $Rest = @('machines') }
 # 2.26.0: .\inspect.ps1 dressings - which old bandages and casts come off (Domain/Medical/DressingRules) on tools\samples\dressings.tsv, exit 1 on a difference.
 if ($Command -eq 'dressings') { $Command = 'replay'; $Rest = @('dressings', (Join-Path $ModSource 'Integrations\Neurotrauma\medical.xml'), (Join-Path $PSScriptRoot 'samples\dressings.tsv')) }
+# 2.27.0: .\inspect.ps1 mods [config_player.xml] - which mods CWP's table finds, their medicine packs and known problems: the made-up lists of
+#   tools\samples\mods.tsv (exit 1 on a difference), or the mods that game has enabled (read only).
+if ($Command -eq 'mods') { $list = if ($Rest.Count -gt 0) { $Rest[0] } else { Join-Path $PSScriptRoot 'samples\mods.tsv' }; $Command = 'replay'; $Rest = @('mods', $ModSource, $list) }
 # 2.26: .\inspect.ps1 sim run|compare|sweep|calibrate|params ... - the crew simulator (tools\replay\Sim): an evening of a boat and its crew
 #   with the mod's own Domain rules, for trying parameters over many seeds. A tool, never a check. .\inspect.ps1 sim shows its words.
 if ($Command -eq 'sim') { $Command = 'replay'; $Rest = @('sim') + $Rest }

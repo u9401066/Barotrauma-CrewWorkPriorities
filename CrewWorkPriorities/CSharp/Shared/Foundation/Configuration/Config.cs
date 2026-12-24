@@ -272,6 +272,7 @@ namespace CrewWorkPriorities
             if (elements.Count > 1 && !section.Merged) { warnings.Add($"<{section.Tag}> 出現 {elements.Count} 次，只用最後一個"); }
             // 2.22.3: a section that names its window tab says so before its reads are classified.
             if (section.Tab.HasValue) { SchemaLayout.Map(section.Tag, section.Tab.Value); }
+            if (section.Needs.HasValue) { SchemaNeeds.Map(section.Tag, section.Needs.Value); }
             var reader = new SectionReader(section.Tag, elements.LastOrDefault(), root, warnings);
             try { section.Load(reader); }
             catch (Exception e)

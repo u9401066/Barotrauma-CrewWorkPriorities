@@ -68,6 +68,8 @@ namespace CrewWorkPriorities
         public string Reason;
         /// <summary>Every setting.</summary>
         public IReadOnlyList<SettingRow> Rows;
+        /// <summary>2.27.0 (M20): the mods found where CWP decides (null: not told).</summary>
+        public ModsPage Mods;
     }
 
     /// <summary>The result of one write (2.22.3 §4.3): whether it went through, the revision after it, its line and the keys refused.</summary>
@@ -121,6 +123,9 @@ namespace CrewWorkPriorities
 
         /// <summary>The settings' revision: +1 on every successful write and on every reload of an edited file.</summary>
         public static int Revision { get; private set; }
+
+        /// <summary>2.27.0 (M20): the page "Your mods" now (Integrations.Register sets it).</summary>
+        internal static Func<ModsPage> ModsNow;
 
         /// <summary>After every successful write or external reload.</summary>
         public static event Action Changed;
