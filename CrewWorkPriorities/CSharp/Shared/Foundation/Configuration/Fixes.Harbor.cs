@@ -16,12 +16,6 @@ namespace CrewWorkPriorities
         public static readonly Switch HomeBalance = Add("HomeFixes", "balance", true, "兩邊平衡");
         /// <summary>surplusmargin (P4): items kept aboard above each target before the rest counts as surplus.</summary>
         public static readonly Number SurplusMargin = AddNumber("HomeFixes", "surplusmargin", 1f, 0f, 10f);
-        /// <summary>
-        /// handover (2.22.6.1 H4): a station carry handed to another bot keeps the new carrier's objective (the old holder's
-        /// end puts away only its own pockets), a hand-over sets nothing aside, the offer leaves out what a player put down
-        /// or holds (TakeGate), and the sub watch or the reactor warden (a tether) is never given a station carry. Off: 2.22.6.
-        /// </summary>
-        public static readonly Switch HarborHandover = Add("HomeFixes", "handover", true, "哨站搬運換手不砍新的人");
 
         // 2.22.7, from the 12-18 rounds (FIXPLAN-1218 §2, package F2: the harbor's canisters). Plain Fixes switches; false is the 2.22.7 path before these rounds.
         /// <summary>

@@ -149,7 +149,7 @@ namespace CrewWorkPriorities
         private static bool MayGive(Item item, bool life, double now)
         {
             if ((!life && Marked(item)) || crossed.Contains(item) || Claimed(item)) { return false; }
-            if (!Takeable(item, null, now) || !Storage.HoldsSpares(item.Container) || FloorSweep.Kept(item)) { return false; }
+            if (!Takeable(item, null, now) || !Storage.HoldsSpares(item.Container)) { return false; }
             if (item.Container != null && look.LoaderItems.Contains(item.Container)) { return false; }
             return !Armory.IsIssued(item) && !Armory.InsideWeapon(item) && !Hazards.CarriesSource(item) && !Empties.InBin(item) && !Precious.HasHome(item) &&
                 (item.OwnInventory == null || item.OwnInventory.IsEmpty() || item.GetComponent<Wearable>() != null || IsGun(item));

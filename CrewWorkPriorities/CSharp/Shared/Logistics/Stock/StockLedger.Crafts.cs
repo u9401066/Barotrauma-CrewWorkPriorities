@@ -229,9 +229,9 @@ namespace CrewWorkPriorities
                 }
                 return;
             }
-            StockTargets.Skip(cj.Fab.Item, GameClock.Now);
+            StockTargets.SkipAfter(end, cj.Fab.Item, GameClock.Now);
             string reason = objective?.Failure ?? (string.IsNullOrEmpty(why) ? end.ToString() : why);
-            Note($"{bot.Name} 在 {cj.Fab.Item.Name} 做 {cj.Recipe?.TargetItem.Name} 沒開工（{reason}），這台 5 分鐘內不再排");
+            Note($"{bot.Name} 在 {cj.Fab.Item.Name} 做 {cj.Recipe?.TargetItem.Name} 沒開工（{reason}）{(end == LeaseEnd.Relieved ? "" : "，這台 5 分鐘內不再排")}");
         }
     }
 }

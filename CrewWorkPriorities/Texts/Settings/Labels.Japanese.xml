@@ -67,8 +67,6 @@
   <cwp.setting.homefixes.summary.desc>ドッキングが落ち着いたら、コンソールと無線で要約を1行伝えます。</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.playercare>前哨基地のプレイヤー患者：人数制限なし</cwp.setting.homefixes.playercare>
   <cwp.setting.homefixes.playercare.desc>自分たちの前哨基地で負傷したプレイヤーには、前哨基地の人数制限を適用しません。艦の当直、当直の範囲、呼び戻しは変わりません。</cwp.setting.homefixes.playercare.desc>
-  <cwp.setting.homefixes.handover>前哨基地の運搬は引き継ぎ後も続く</cwp.setting.homefixes.handover>
-  <cwp.setting.homefixes.handover.desc>前哨基地の運搬を別のボットに引き継いだとき、新しい担当の仕事をそのまま続けます（前の担当は自分の持ち物だけを片付けます）。5分間の保留はせず、プレイヤーが置いたばかりの物は対象にせず、艦の当直には任せません。オフ：2.22.6の動作。</cwp.setting.homefixes.handover.desc>
   <cwp.setting.homefixes.cleanupcrates>片付けで空にされるクレートへ運ばない</cwp.setting.homefixes.cleanupcrates>
   <cwp.setting.homefixes.cleanupcrates.desc>前哨基地への運搬と、最後の手段のクレートで、バニラの「アイテム削除」の指示が空にするクレート（allowcleanup タグ付きで床に置かれた物。ドッキング部の金属クレートなど。棚やパレットの上の物は普通に使います）を避けます。そのクレートが定位置のアイテムも、バニラの片付けでは取りません。オフ：以前の2.22.7。</cwp.setting.homefixes.cleanupcrates.desc>
   <cwp.setting.homefixes.stationcap>前哨基地へ運ぶ余剰に上限</cwp.setting.homefixes.stationcap>

@@ -67,8 +67,6 @@
   <cwp.setting.homefixes.summary.desc>Одна строка сводки в консоли и по рации, когда стыковка завершена.</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.playercare>Раненые игроки на станции: без лимита рук</cwp.setting.homefixes.playercare>
   <cwp.setting.homefixes.playercare.desc>Лимит рабочих рук на станции не мешает лечить игрока, раненного на нашей станции; вахта на подлодке, привязка и сбор на борт действуют как прежде.</cwp.setting.homefixes.playercare.desc>
-  <cwp.setting.homefixes.handover>Переноска на станции переживает смену рук</cwp.setting.homefixes.handover>
-  <cwp.setting.homefixes.handover.desc>Когда переноску на станции передают другому боту, его работа сохраняется (прежний только убирает то, что в карманах), ничего не откладывается на 5 минут, только что положенное игроком не предлагается, а вахтенный подлодки таких дел не берет. Выкл.: как в 2.22.6.</cwp.setting.homefixes.handover.desc>
   <cwp.setting.homefixes.cleanupcrates>Не носить в ящики для уборки</cwp.setting.homefixes.cleanupcrates>
   <cwp.setting.homefixes.cleanupcrates.desc>При переноске на станции и выборе ящика на крайний случай пропускаются ящики, которые опустошает ванильный приказ «Убрать предметы» (тег allowcleanup и стоят на полу, например металлические ящики в доке; ящики на стеллаже или поддоне используются как обычно); ванильная уборка больше не берет предметы, место которых в таком ящике. Выкл.: как в ранних 2.22.7.</cwp.setting.homefixes.cleanupcrates.desc>
   <cwp.setting.homefixes.stationcap>Предел излишков на станции</cwp.setting.homefixes.stationcap>

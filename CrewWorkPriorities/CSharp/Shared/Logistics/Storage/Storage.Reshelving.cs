@@ -320,12 +320,12 @@ namespace CrewWorkPriorities
             if (item.Removed || item.IgnoreByAI(character) || !item.IsInteractable(character)) { return false; }
             if (skip.TryGetValue(item, out double until) && now < until) { return false; }
             if (placedByPlayer.ContainsKey(item) || (!spent && item.HasTag(PlacedTag))) { return false; }
-            // 2.22.7: what lies in the players' sale pile stays there (nothing is taken out of it). 2.23.0 K4: a haul's pieces and crate.
-            if (InSalePile(item) || BulkHaul.Claims(item) || Empties.WaitsForScrap(item)) { return false; }
+            // 2.22.7: what lies in the players' sale pile stays there (nothing is taken out of it).
+            if (InSalePile(item) || Empties.WaitsForScrap(item)) { return false; }
             // 2.26.0 (play 12-23): put back for a crewmate, who is on the way to put it on: gathering carried it off under his hands.
             if (Stays(item) || Outfit.Claimed(item, character)) { return false; }
-            // 2.22.1: a player's thing (in hand, just put down, made by them, in a machine they have open) is never taken (TakeGate).
-            return TakeGate.May(item, character, Audit.Mechanism.Harbor);
+            // Where it goes is asked by the move itself.
+            return MayOffer(item, now, out _, put: false);
         }
 
         /// <summary>Another move (wanted or under way) already carries it.</summary>

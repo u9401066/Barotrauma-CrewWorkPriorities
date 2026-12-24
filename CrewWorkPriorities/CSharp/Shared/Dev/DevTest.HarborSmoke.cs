@@ -124,14 +124,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.6.1 (H4) "哨站搬運：換手後新的人的工作還在": with &lt;HomeFixes handover&gt; on, every station carry lease whose
+        /// 2.22.6.1 (H4) "哨站搬運：換手後新的人的工作還在": every station carry lease whose
         /// objective runs (bound, not done or given up) has it alive in its holder's list, and the station's carry under that
         /// key names the same bot (2.22.6: the old holder's end took the new one's objective off and dropped the carry). No
         /// carry under way: nothing to check.
         /// </summary>
         private static void HarborHandover()
         {
-            if (!Fixes.HarborHandover.On) { return; }
             var bad = new List<string>();
             int running = 0;
             foreach (var l in Leases.Table)

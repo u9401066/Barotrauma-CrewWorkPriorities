@@ -2327,7 +2327,7 @@
       不開刀的原因寫在主控台「[CWP 手術] 你 不開刀：…」；「躺上去，我來開刀」只在做得到時才說。清醒時要躺上去（選取病床）才有 safesurgery。
     · 手術台整備（<CareFixes prepsafe>）：只拿自己那一處的器械、不拿玩家放的、只用 bot 打得開的櫃子；失敗的東西留在 bot 身上收好，不丟地上。
     · 冷藏（<CareFixes coldstore>）：凝膠冰袋、器官、斷肢只收進冷藏容器；沒有冷藏空間就留在身上；玩家放的會壞時寫「[CWP 收納] 冷藏：…正在壞」。
-    · 哨站（<HomeFixes playercare handover>）：哨站裡的玩家傷患不受人手上限；搬運換手不再把新的人的工作砍掉。
+    · 哨站（<HomeFixes playercare>）：哨站裡的玩家傷患不受人手上限；搬運換手不再把新的人的工作砍掉。
     · 砲塔（<CombatFixes muzzlefrom lanewall laneshoo>）：射線從砲口起算，轉軸後面不算；牆後的人不算；擋住砲的人被叫開（「[player]，我擋到你的砲口了，馬上讓開！」）。
     · 護衛（<CombatFixes combataside>）：交戰時先讓開陪同對象的射線。
     · 登艦（<IncidentFixes boardwater ownsortie>）：已壓制的敵船旁，「不出艙」不擋水中掩護；工作板自己派的掩護不算玩家命令。
@@ -3628,12 +3628,12 @@
          F3：「[CWP 哨站] 兩邊平衡：鐵 →船上 19（船 9/32 留 40，哨站 20/0 留 0）…」；家務清單和 !狀態 有「兩邊補給」「哨站缺」。false＝庫存不自己過橋（救急和空了的發電機照舊）；
        summary：靠港安定後、待辦清空時和 cwp_home 時，寫一行停靠摘要（誰值班、做完什麼、還缺什麼、要玩家決定什麼），值班的人用無線電說一次還缺什麼；
          沒有充氣架、只能原地等的空罐和沒辦法回收的燃料棒只算在摘要裡，不再每 600 秒寫一次；
+       2.27.0（不是開關，所有「把這個拿去那裡」都一樣）：
+         玩家剛放下、剛做好的東西 playerhold 秒內沒有人收（掃地、集中、補庫存、過橋、帶回原處；海上也是）；開刀要用的、交接放下的、整箱搬運中的、
+           隊友正要穿的、沒有櫃子放得下的，也都一開始就不派；庫存帳的搬運失敗時東西留在口袋裡，不丟在地上。
+         東西已經在誰身上、他 60 秒內還在做這件事，就由他做完，不換手（救命和船的急事例外）；真的換手時，舊的人先收好才輪到新的人開始，
+           換手不算失敗，東西和機器都不擱置。F3：「[CWP 哨站] A：… 放進 1 件（Relieved：交給 B），剩下的交給下一個人」。
        2.22.6.1 hotfix：
-         handover：哨站搬運（補哨站備品、多的搬去哨站、哨站收納）換手給別人時，舊的人結束只收好他自己身上的，不再把新的人剛接的工作砍掉；
-           換手不算失敗、不擱置 5 分鐘；接手的人開始不了（舊的人身上還有貨）也不擱置；玩家剛放、拿著的東西一開始就不派；
-           留船值班和顧反應爐的人（拴在崗位上）不接哨站搬運；沒人拿、工作已經撤掉的搬運會放掉，東西可以再派。
-           F3：換手那行「[CWP 交班] …：A → B｜原因：…｜原本 A：…」說出 A 為什麼沒拿著；接著「[CWP 哨站] A：… 放進 0/4（Relieved：交給 B），B 接著搬」，
-           之後 B 有自己的「放進 N/M」。自檢「哨站搬運：換手後新的人的工作還在」。false＝2.22.6。
          playercare：哨站裡的玩家傷患不受 <Home stationhands> 的人數上限（醫官不再說「先不做哨站的照顧傷患：哨站已經有 N 人在做」）；
            只拿掉人數上限，留船值班、顧爐的看守、船上同類工作先做、要開船的召回照舊。false＝2.22.6。
        2.22.7（12-18 遊戲紀錄；false＝這幾場之前的 2.22.7）：
@@ -3719,7 +3719,7 @@
          拿了就算船員的，不會再被帶回去；船上的東西不會因此搬去哨站。不拿：居民身上、工作站和畜欄裡的，你指定用途的櫃子（!櫃子、cwp_storage home）裡的，
          你剛放下的（playerhold 秒內），要拆的，潛水衣和面罩，還有哨站要留的數量（庫存目標的保留量，其他每種 <HomeStock stationkeep> 個；衣服和包包不留，因為舊的會放回去）。
          從船上過去的人照 <Home stationhands subwatch>。F3：「[CWP 哨站] A 從哨站拿 …」「[CWP 換裝] A：X → Y…」。false＝2.26.1（哨站的東西不拿）。 -->
-  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" fabwhole="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationscrap="true" stationdefence="true" responseorder="true" outposthands="true" stationgear="true" balance="true" />
+  <HomeFixes endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" fabwhole="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationscrap="true" stationdefence="true" responseorder="true" outposthands="true" stationgear="true" balance="true" />
 
   <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。
        ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買；false＝只有停靠在家時才補（2.22.1）。

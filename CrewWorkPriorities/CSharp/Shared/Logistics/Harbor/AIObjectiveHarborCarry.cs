@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     /// so the ownership boundary lets it into the other place's cabinet and the carry-back leaves it
     /// there. A type of its own: vanilla keeps one objective per type, so it never drops another feature's move.
     /// </summary>
-    internal sealed class AIObjectiveHarborCarry : AIObjective
+    internal sealed class AIObjectiveHarborCarry : AIObjective, ICarryRun
     {
         /// <summary>Vanilla's name for the objective type.</summary>
         public override Identifier Identifier { get; set; } = "cwp harbor carry".ToIdentifier();
@@ -36,6 +36,10 @@ namespace CrewWorkPriorities
         private readonly ISpatialEntity floor;
         /// <summary>The place an item in hand belongs to from now on (null: it keeps its record).</summary>
         public readonly HomePlace? Reown;
+        /// <summary>Something of the load it has on it.</summary>
+        Item ICarryRun.Carried => Items.Find(i => Open(i) && i.IsOwnedBy(character));
+        /// <summary>Where the load goes, once all of it is on the bot (the next piece may lie elsewhere).</summary>
+        Hull ICarryRun.CarriedTo => Items.Exists(i => Open(i) && !i.IsOwnedBy(character)) ? null : To?.Item.CurrentHull ?? floor as Hull ?? (floor as WayPoint)?.CurrentHull;
         /// <summary>What went in.</summary>
         public readonly HashSet<Item> Stored = new HashSet<Item>();
 

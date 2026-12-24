@@ -70,6 +70,12 @@ namespace CrewWorkPriorities
             skip[e] = now + SkipFor;
         }
 
+        /// <summary>After a job that ended without its work done: set aside, unless it was only handed to somebody else (2.27.0: that says nothing against the thing or the machine).</summary>
+        internal static void SkipAfter(LeaseEnd end, Entity e, double now)
+        {
+            if (end != LeaseEnd.Relieved) { Skip(e, now); }
+        }
+
         /// <summary>
         /// Publishes a job (HomeJobs.Publish); kept in the registry only when the board took it. Wanted false withdraws it;
         /// the end (Done, Released, Preempted...) is <see cref="End"/>.
@@ -142,21 +148,19 @@ namespace CrewWorkPriorities
                 {
                     if (room <= 0 || open >= Settings.MaxJobs) { break; }
                     claimed ??= Fabrication.ClaimedItems();
-                    // 2.25.0: one nobody of ours can put away (locked cabinets) is no job (as the ledger's moves and the floor sweep).
-                    if (!Free(item, now, claimed) || !Storage.AnyoneMayPut(item, now)) { continue; }
+                    if (!Free(item, now, claimed)) { continue; }
                     if (OfferMove(t, item, value)) { room--; open++; }
                 }
             }
         }
 
         /// <summary>
-        /// An item nobody has, no job holds, no failed job set aside, another planner hasn't claimed, not kept for an operation or a
-        /// hand-over (2.22.10.2 recheck 2, r2b-3: FloorSweep.Kept, SPEC K3.2), and the players-first rule lets go.
+        /// An item nobody has, no job holds, no failed job set aside, another planner hasn't claimed, and one that may be offered at all
+        /// (<see cref="Storage.MayOffer"/>).
         /// </summary>
         private static bool Free(Item item, double now, HashSet<Item> claimed) =>
-            !item.Removed && item.GetRootInventoryOwner() is not Character && !Skipped(item, now) && !claimed.Contains(item) && !Fabrication.PlayerMade(item) &&
-            !FloorSweep.Kept(item) &&
-            !jobs.ContainsKey(new WorkKey(WorkKind.Restock, item.ID, (int)HomeTask.Stock)) && TakeGate.Judge(item) == PlayerFirstVerdict.Free;
+            item.GetRootInventoryOwner() is not Character && !Skipped(item, now) && !claimed.Contains(item) &&
+            !jobs.ContainsKey(new WorkKey(WorkKind.Restock, item.ID, (int)HomeTask.Stock)) && Storage.MayOffer(item, now, out _);
 
         /// <summary>One move (to its storage home on the sub) for the item.</summary>
         private static bool OfferMove(StockTarget t, Item item, float value)
@@ -221,9 +225,9 @@ namespace CrewWorkPriorities
             bool arrived = item.GetRootInventoryOwner() is not Character && HomeScope.PlaceOf(item.Submarine) == HomePlace.Sub && item.Container != null &&
                 item.Container.GetComponent<Fabricator>() == null && item.Container.GetComponent<Deconstructor>() == null;
             if (arrived) { return; }
-            Skip(item, now);
+            SkipAfter(end, item, now);
             if (item.GetRootInventoryOwner() == job.Bot && job.Bot.AIController is HumanAIController ai) { ai.StoreItem(item); }
-            Note($"{job.Bot.Name} 收 {item.Name} 沒完成（{(string.IsNullOrEmpty(why) ? end.ToString() : why)}），{SkipFor / 60:0} 分鐘內不再搬");
+            Note($"{job.Bot.Name} 收 {item.Name} 沒完成（{(string.IsNullOrEmpty(why) ? end.ToString() : why)}）{(end == LeaseEnd.Relieved ? "" : $"，{SkipFor / 60:0} 分鐘內不再搬")}");
         }
     }
 }

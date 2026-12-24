@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Why vanilla's tidying leaves <paramref name="item"/> alone for this bot now, in words (null: it may take it). Not the whole
         /// due list of the sweep: some of it waits for minutes, and then nobody would take it. Loot the player drops for the crew is
-        /// still taken, <see cref="Settings.Settle"/> later.
+        /// still taken, once his hold is over.
         /// </summary>
         private static string LeavesAlone(Item item, Character bot, double now)
         {
@@ -43,13 +43,13 @@ namespace CrewWorkPriorities
             Item.DeconstructItems.Contains(item) || (bot.AIController as HumanAIController)?.ObjectiveManager.HasOrder<AIObjectiveCleanupItems>() == true;
 
         /// <summary>
-        /// It has lain there for less than &lt;FloorSweep settle&gt;, or a player had it in hand since then. What the floor scan (every
+        /// It has lain there for less than &lt;FloorSweep settle&gt;, or a player had it in hand within &lt;HomeFixes playerhold&gt;. What the floor scan (every
         /// 4 s) hasn't seen yet was put down since: when it is a thing the scan looks after, in a place it looks at.
         /// </summary>
         private static bool JustPutDown(Item item, double now)
         {
             if (Settings.Settle <= 0f) { return false; }
-            if (Ownership.PlayerTouchedWithin(item, Settings.Settle)) { return true; }
+            if (Ownership.PlayerTouchedWithin(item, System.Math.Max(Settings.Settle, Fixes.PlayerHold.Value))) { return true; }
             if (looseSince.TryGetValue(item, out double since)) { return now - since < Settings.Settle; }
             return (WorldState.IsCrewSub(item.Submarine) || (HomeScope.Joined && item.Submarine == HomeScope.Station)) && Candidate(item, inBag: false);
         }

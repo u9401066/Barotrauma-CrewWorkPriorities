@@ -41,7 +41,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// §22 fix 2: the held board offers whose holder has no feasible bid of its own (a briefly higher objective, a busy
         /// cell) for less than Weights.HolderGrace seconds, or while it is at work on it (<see cref="AtWork"/>): nobody else is
-        /// granted them meanwhile. The grace is each holder's own.
+        /// granted them meanwhile. The grace is each holder's own. 2.27.0: and, bid or no bid, the ones whose thing the holder has on him
+        /// (<see cref="Leases.Carrying"/>; 79 station loads changed hands on 12-22), unless a life or ship clock asks.
         /// </summary>
         private static HashSet<WorkKey> Graced(double now)
         {
@@ -51,6 +52,12 @@ namespace CrewWorkPriorities
             {
                 var key = offer.Key;
                 var holding = Leases.Holder(key);
+                if (offer.Class > WorkClass.Ship && holding?.Bot != null && holding.Live && Leases.Carrying(holding, now))
+                {
+                    holderBlockedSince.Remove(key);
+                    graceKeys.Add(key);
+                    continue;
+                }
                 if (holding?.Bot == null || HasOpenBid(holding.Bot.ID, key)) { holderBlockedSince.Remove(key); continue; }
                 if (AtWork(offer, holding))
                 {

@@ -107,8 +107,8 @@ namespace CrewWorkPriorities
         private static bool Valid(Back b, double now)
         {
             var item = b.Item;
-            if (item == null || item.Removed || Skipped(item, now) || TakeGate.Hauled(item)) { return false; } // 2.23.0: not a haul's
-            if (b.Carrier != 0) { return item.GetRootInventoryOwner() is Character c && c.ID == b.Carrier; }
+            if (item == null || item.Removed || Skipped(item, now)) { return false; }
+            if (b.Carrier != 0) { return !TakeGate.Hauled(item) && item.GetRootInventoryOwner() is Character c && c.ID == b.Carrier; }
             var lying = HomeScope.PlaceOf(item.Submarine);
             return lying != HomePlace.Away && lying != b.To && item.GetRootInventoryOwner() is not Character;
         }

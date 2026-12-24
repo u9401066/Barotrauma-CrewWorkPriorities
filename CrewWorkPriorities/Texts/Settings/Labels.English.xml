@@ -67,8 +67,6 @@
   <cwp.setting.homefixes.summary.desc>One summary line on the console and radio when docking settles.</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.playercare>Player patients at the outpost: no hands cap</cwp.setting.homefixes.playercare>
   <cwp.setting.homefixes.playercare.desc>A player hurt in our outpost is not held back by the outpost hands cap; the sub watch, the tether and the recall still hold.</cwp.setting.homefixes.playercare.desc>
-  <cwp.setting.homefixes.handover>Outpost carries survive a hand-over</cwp.setting.homefixes.handover>
-  <cwp.setting.homefixes.handover.desc>A station carry handed to another bot keeps the new carrier's job (the old one only puts away its own pockets), nothing is set aside for 5 minutes, what a player just put down is not offered, and the sub watch never takes one. Off: 2.22.6.</cwp.setting.homefixes.handover.desc>
   <cwp.setting.homefixes.cleanupcrates>No carries into cleanup crates</cwp.setting.homefixes.cleanupcrates>
   <cwp.setting.homefixes.cleanupcrates.desc>Station carries and the last-resort crate tier skip crates the vanilla "clean up items" order empties (allowcleanup tag and standing on the floor, such as the dock metal crates; on a shelf or pallet they are used as any other); vanilla cleanup no longer takes items whose home is such a crate. Off: earlier 2.22.7.</cwp.setting.homefixes.cleanupcrates.desc>
   <cwp.setting.homefixes.stationcap>Cap station surplus</cwp.setting.homefixes.stationcap>

@@ -67,8 +67,6 @@
   <cwp.setting.homefixes.summary.desc>停靠稳定后在控制台和无线电说一行摘要。</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.playercare>哨站玩家伤患不受人手上限</cwp.setting.homefixes.playercare>
   <cwp.setting.homefixes.playercare.desc>在我方哨站受伤的玩家不受哨站人手上限限制；留船值班、看守和召回照旧。</cwp.setting.homefixes.playercare.desc>
-  <cwp.setting.homefixes.handover>哨站搬运换手不砍新的人</cwp.setting.homefixes.handover>
-  <cwp.setting.homefixes.handover.desc>哨站搬运换手给别人时，旧的人只收好自己身上的，不再把新的人刚接的工作砍掉；换手不搁置 5 分钟，玩家刚放的东西不派，留船值班的人不接。关：照 2.22.6。</cwp.setting.homefixes.handover.desc>
   <cwp.setting.homefixes.cleanupcrates>不往原版会清空的货箱搬</cwp.setting.homefixes.cleanupcrates>
   <cwp.setting.homefixes.cleanupcrates.desc>哨站搬运和收纳最后的货箱，不选原版“收拾东西”会清空的货箱（allowcleanup 标签而且放在地上，例如对接舱的金属箱；放在货架或栈板上的照常用）；归处就是这种货箱的东西，原版收拾不拿。关：照这几场之前的 2.22.7。</cwp.setting.homefixes.cleanupcrates.desc>
   <cwp.setting.homefixes.stationcap>哨站多的有上限</cwp.setting.homefixes.stationcap>

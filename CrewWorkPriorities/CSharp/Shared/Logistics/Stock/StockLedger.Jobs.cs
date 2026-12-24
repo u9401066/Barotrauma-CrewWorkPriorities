@@ -51,8 +51,6 @@ namespace CrewWorkPriorities
         private static HashSet<int> heardMoves => Mine.heardMoves;
         /// <summary>Scratch: the jobs to forget.</summary>
         private static readonly List<int> staleJobs = new List<int>();
-        /// <summary>2.23.1: why loose units stay where they lie, in words.</summary>
-        private const string NoRoomWords = "船上能放它的櫃子都滿了或打不開：先空出位置或打開櫃子才收得進去";
         /// <summary>Items another planner has on its list (Fabrication.ClaimedItems), asked once per second when a move is looked for.</summary>
         private static ref HashSet<Item> claimed => ref Mine.claimed;
 
@@ -97,15 +95,14 @@ namespace CrewWorkPriorities
             row.Wait = null;
             if (n > 0) { row.JobAt = now; }
             int published = 0;
-            bool kept = false, full = false;
+            string waits = null;
             foreach (var item in row.Count.Loose)
             {
                 if (n >= row.Missing || n >= room) { break; }
                 if (moves.TryGetValue(item.ID, out var held) && held.Bot != null) { continue; }
-                if (!Free(row, item, now))
+                if (!Free(row, item, now, out string why))
                 {
-                    kept |= FloorSweep.Kept(item);
-                    full |= NoPlaceFor(item, now);
+                    waits ??= why;
                     continue;
                 }
                 if (OfferMove(row, item))
@@ -115,31 +112,22 @@ namespace CrewWorkPriorities
                     row.JobAt = now;
                 }
             }
-            // 2.22.10.2 recheck 3 (r3a-1): only kept units (MoveWhy says so): a wait, not a missing job.
-            // 2.23.1: only units no cabinet has room for: a wait with its reason (said by MoveWhy), until one is emptied.
-            if (n == 0 && (kept || full)) { row.Wait = kept ? "開刀或交接要用" : NoRoomWords; }
+            // Only units that may not be offered now: a wait with its reason (said by MoveWhy), not a missing job.
+            if (n == 0) { row.Wait = waits; }
             return published;
         }
 
-        /// <summary>A unit nobody has, still loose, not set aside after a failed move, not another planner's, not a player's fresh output, not kept for an operation or a hand-over (FloorSweep.Kept), not one no cabinet has room for (2.23.1), and the players-first rule lets go.</summary>
-        private static bool Free(Row row, Item item, double now)
+        /// <summary>A unit nobody has, still loose, not set aside after a failed move, not another planner's, and one that may be offered at all (<see cref="Storage.MayOffer"/>; <paramref name="why"/>: why not).</summary>
+        private static bool Free(Row row, Item item, double now, out string why)
         {
+            why = null;
             if (item == null || item.Removed || item.GetRootInventoryOwner() is Character || StockTargets.Skipped(item, now)) { return false; }
-            if (StockTargets.SpotOf(row.Count.Target, item) != StockTargets.Spot.SubLoose || Fabrication.PlayerMade(item)) { return false; }
+            if (StockTargets.SpotOf(row.Count.Target, item) != StockTargets.Spot.SubLoose) { return false; }
             // 2.22.7 review (jobs-4): a unit the floor sweep carries or holds a job for is the sweep's (one job per physical item).
             if (BoardJobs.Busy(new WorkKey(WorkKind.Job, item.ID, (int)ErrandSource.FloorSweep))) { return false; }
-            // 2.22.10.2 recheck 2 (r2b-3, SPEC K3.2): what a running operation keeps (Surgery.Keeps) or a hand-over set down is no move's.
-            if (FloorSweep.Kept(item)) { return false; }
-            if (NoPlaceFor(item, now)) { return false; }
             claimed ??= Fabrication.ClaimedItems();
-            return !claimed.Contains(item) && TakeGate.Judge(item) == PlayerFirstVerdict.Free;
+            return !claimed.Contains(item) && Storage.MayOffer(item, now, out why);
         }
-
-        /// <summary>
-        /// 2.23.1: the crew knows no cabinet has room for the kind (Storage's shared memory), or, 2.25.0, none of us can open one
-        /// that has: no trip for it (the floor sweep's own test, Storage.Access.cs).
-        /// </summary>
-        private static bool NoPlaceFor(Item item, double now) => Storage.KnownNoPlace(item) || !Storage.AnyoneMayPut(item, now);
 
         /// <summary>2.22.7 review (jobs-4): the ledger's move of this unit is offered this second or under way (the floor sweep leaves it).</summary>
         internal static bool MoveLive(Item item) =>
@@ -242,7 +230,8 @@ namespace CrewWorkPriorities
             // 2.22.7 merge (NOTES-K3 §2): registered as a trip so it ranks at the home job's priority (an actuated StockMove reports
             // its own Priority field, 0: below Idle); refused by the executor's no-silent-replace rule: the lease is let go.
             var manager = ai.ObjectiveManager;
-            var move = new AIObjectiveStockMove(bot, manager, item, home);
+            // 2.27.0: a failed trip keeps it in the pocket (MoveEnded has it stored): it was dropped on the floor.
+            var move = new AIObjectiveStockMove(bot, manager, item, home) { KeepOnFail = true };
             if (!Executor.Trips.Add(manager, move, new TripInfo(GearKind.Stow, $"庫存→{item.Name}", Fixes.HomeJobPriority.Value, Cond.Peace)) ||
                 !manager.Objectives.Contains(move)) { return null; }
             mj.Bot = bot;
@@ -286,9 +275,9 @@ namespace CrewWorkPriorities
                 Restored(RemedyKind.Move, 1);
                 return;
             }
-            StockTargets.Skip(mj.Item, GameClock.Now);
+            StockTargets.SkipAfter(end, mj.Item, GameClock.Now);
             if (mj.Item.GetRootInventoryOwner() == bot && bot.AIController is HumanAIController ai) { ai.StoreItem(mj.Item); }
-            Note($"{bot.Name} 收 {mj.Item.Name} 沒完成（{(string.IsNullOrEmpty(why) ? end.ToString() : why)}），5 分鐘內不再搬");
+            Note($"{bot.Name} 收 {mj.Item.Name} 沒完成（{(string.IsNullOrEmpty(why) ? end.ToString() : why)}）{(end == LeaseEnd.Relieved ? "" : "，5 分鐘內不再搬")}");
         }
 
         /// <summary>Forgets the cached jobs not published this second and not under way (a lease keeps its own job in BoardJobs).</summary>

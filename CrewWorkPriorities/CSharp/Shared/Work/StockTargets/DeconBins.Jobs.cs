@@ -132,7 +132,7 @@ namespace CrewWorkPriorities
                 return;
             }
             if (salvage?.Refused == true) { Cannot(item, "解構儀退回來（拆不了）"); }
-            else { StockTargets.Skip(item, now); }
+            else { StockTargets.SkipAfter(end, item, now); }
             if (!item.Removed && item.GetRootInventoryOwner() == bot && bot.AIController is HumanAIController back && BinOf(item, now) is ItemContainer bin)
             {
                 var move = new AIObjectiveMoveItem(bot, item, back.ObjectiveManager, null, bin) { DropIfFails = true, Equip = false };

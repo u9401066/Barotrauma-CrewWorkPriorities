@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-764 keys: Feature 330, Ops 18, Value 368, Restore 48; 48 kept restore switches, 117 retired keys (both below).
+763 keys: Feature 330, Ops 18, Value 368, Restore 47; 47 kept restore switches, 118 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -792,7 +792,6 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<CombatFixes escortammo>` | Restore (kept to 2.23) | true |  | now / 立即 | Escorts make room for ammo | 護衛丟雜物換彈藥 | escortammo="true"（12-18 遊戲紀錄 §3.2 8C-7）：護衛丟雜物換彈藥：戰鬥中護衛的槍沒彈藥時，把最沒用的雜物放在自己船的地上，換一份彈藥。 |
 | `<CombatFixes gunnergrace>` | Restore (kept to 2.23) | true |  | now / 立即 | Keep the second gunner | 第二砲手不亂換 | gunnergrace="true"（12-18 遊戲紀錄 §3.2 8C-8）：第二砲手不亂換：第二砲手選定後，一段時間內不換人，除非倒下或有命令。 |
 | `<CombatFixes stableline>` | Restore (kept to 2.23) | true |  | now / 立即 | No "stable" while a player is down | 玩家倒下時不說穩住 | stableline="true"（12-18 遊戲紀錄 §3.2 8C-11）：玩家倒下時不說穩住：玩家危急或倒下時，船況通報不說「穩定下來了」，改說「船上穩住了，你撐著，有人過去」。 |
-| `<HomeFixes handover>` | Restore (kept to 2.23) | true |  | now / 立即 | Outpost carries survive a hand-over | 哨站搬運換手不砍新的人 | handover：哨站搬運（補哨站備品、多的搬去哨站、哨站收納）換手給別人時，舊的人結束只收好他自己身上的，不再把新的人剛接的工作砍掉 |
 | `<HomeFixes cleanupcrates>` | Restore (kept to 2.23) | true |  | now / 立即 | No carries into cleanup crates | 不往原版會清空的貨箱搬 | cleanupcrates：原版「收拾東西」會清空的貨箱（allowcleanup 標籤而且放在地上，例如哨站對接艙的金屬箱、化學藥劑箱 |
 | `<HomeFixes stationcap>` | Restore (kept to 2.23) | true |  | now / 立即 | Cap station surplus | 哨站多的有上限 | stationcap：船上櫃子快滿時「多的搬去哨站」在哨站已經有「船上要留的量＋哨站自己的目標」以上時停止 |
 | `<HomeFixes stationspares>` | Restore (kept to 2.23) | true |  | now / 立即 | Keep station partial tanks | 哨站換下的半罐留著用 | stationspares：哨站沒有會充的氧氣瓶架時，從哨站機器換下 40% 以上的氧氣瓶收進哨站的櫃子當備品（不交給空罐回收）， 最多留 &lt;Home reserveoxygen&gt; 個（多的照舊交給回收） |
@@ -849,7 +848,6 @@ Kept until 2.23 decides (D-10.1: no owner round on 2.22.8 or 2.22.9 yet). 留到
 | `combatfixes.escortammo` | 2.22.8 | kept: no owner round on 2.22.8/2.22.9; false: no free slot, no ammo carried (2.22.7) |
 | `combatfixes.gunnergrace` | 2.22.8 | kept: no owner round on 2.22.8/2.22.9; false may change the second gunner at every recompute |
 | `combatfixes.stableline` | 2.22.8 | kept: no owner round on 2.22.8/2.22.9; false says the 2.22.7 calm line to a downed player (failed the D-10.2 rule) |
-| `homefixes.handover` | 2.22.6.1 | kept: no owner round on 2.22.8/2.22.9; false runs the 2.22.6 handover |
 | `homefixes.cleanupcrates` | 2.22.7 | kept: no owner round on 2.22.8/2.22.9; false stores into cleanup crates (failed the D-10.2 rule) |
 | `homefixes.stationcap` | 2.22.7 | kept: no owner round on 2.22.8/2.22.9; false runs the 2.22.6.1 station cap |
 | `homefixes.stationspares` | 2.22.7 | kept: no owner round on 2.22.8/2.22.9; false runs the 2.22.6.1 station spares |
@@ -997,5 +995,6 @@ A settings file that names one is noted once per start and the key is ignored. 2
 | `<HomePort sparefuel>` | 2.27.0 | 2.20.5 的自家哨站：備用燃料 |
 | `<Upkeep restockextra>` | 2.27.0 | 補哨站時多補幾個 |
 | `<Upkeep restockpriority>` | 2.27.0 | 補哨站的優先度 |
+| `<HomeFixes handover>` | 2.27.0 | 哨站搬運換手不砍新的人 |
 | `<Speech language>` | own note | &lt;Speech language&gt; 已移除，不再讀取：每個人用自己的語言（設定視窗最上面的 Language / 語言，或聊天打 !lang） |
 | `<Dispatch margin>` | own note | 設定 Dispatch.margin 已退休（2.22.9 刪除了用它的舊損管派工，沒有作用，可以從設定檔刪掉） |
