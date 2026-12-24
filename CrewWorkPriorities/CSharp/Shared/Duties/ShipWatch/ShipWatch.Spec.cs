@@ -47,7 +47,8 @@ namespace CrewWorkPriorities
             if (lease != null && lease.Bot != bot && WorldState.IsAble(lease.Bot) && (!up || Leases.Of(bot) != null)) { return float.PositiveInfinity; }
             float walk = HullChart.Seconds(bot, site);
             if (float.IsInfinity(walk) || float.IsNaN(walk)) { return float.PositiveInfinity; }
-            bool last = caregiver || Share(bot) <= 0f || Leases.Of(bot)?.Class == WorkClass.Station;
+            // Work ashore as well: the watch would park it for as long as he stands, with what he carries still on him.
+            bool last = caregiver || Share(bot) <= 0f || (Leases.Of(bot) is BoardLease job && (job.Class == WorkClass.Station || HomeScope.InStation(bot)));
             // Against whoever could take turns: a medic who never stands would leave everybody else equally far behind.
             double least = Roster.Bots.Where(c => Share(c) > 0f && !WorldState.IsCaregiver(c) && WorldState.IsAble(c)).Select(Weighted).DefaultIfEmpty(0.0).Min();
             return WatchRules.Cost(walk, Weighted(bot), least, last,

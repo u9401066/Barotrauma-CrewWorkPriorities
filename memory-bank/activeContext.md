@@ -13,7 +13,8 @@
   on a person, and for Home & Harbor it only means the vent nests and the dirty rooms.
 - **2.27.0, the ship's watch** (2026-12-24, merged, G72): `Duties/ShipWatch` (the `Keep` lease, a tether that means "aboard": `Leases.Beyond`),
   `Domain/Watch/WatchRules.cs`, the seat in `Gunnery.Seat.cs`. To see in play: with a creature known at sea he goes to his gun and the round ends;
-  nobody is called from a carry to take the watch; a leak with only one welder aboard is sealed by the watch; do bots reach every periscope while docked.
+  nobody is called from a carry to take the watch; a leak with only one welder aboard is sealed by the watch, a single one in calm too (he leaves
+  the turret for it and comes back); docked with everybody ashore, somebody comes aboard for a leak when the watch can't weld; do bots reach every periscope while docked.
   For the owner: a longer lead for the rod (now 75 s) or a short brown-out when the one sent is knocked out in the last 20 seconds; may a lone spare
   hand on watch leave the boat to reinforce an escort. For the release texts: in port the watch now sits at a turret and doesn't fire at what
   only swims by at our own berth (bots didn't man the guns there before either); only somebody with no work in hand takes over a shift; with a

@@ -274,6 +274,9 @@ shipped; the owner tests in play.
     a stock job handed over goes on, "to be bought" only for what the crew doesn't make itself.
   - [x] **The ship's watch** (2026-12-24, merged, G72): one hand keeps the boat, docked and at sea, in place of the reactor warden, the dock watch and
     the gun watch's own roster; changing a rod is ordinary exclusive work. Built on both sides and with the harness. **Not run in the game.**
+    Read once more together with the holes and the supply packages: in calm a leak only the watch could weld waited beside him while he sat (his own
+    list ranks it at or below the seat), an outside weld waited for a welder the failure memory held back, a boat with everybody in the station had
+    no welder, and a new watch was taken off a crate in the station while a free hand stood by. Repaired, built, not run.
   - [x] **The mods module** (2026-12-24, merged, G73): one snapshot of the player's mods, one table of those CWP knows (`Integrations/*/integration.xml`,
     `neighbours.xml`), a settings page "Your mods", settings that need a missing mod are grey, a folder for a player's own facts, `cwp_mods`; a job
     without a line works like the listed job with the same main skill. `inspect.ps1 mods` runs the table over 12 mod lists. **Not run in the game.**

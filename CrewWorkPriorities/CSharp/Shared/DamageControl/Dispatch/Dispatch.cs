@@ -241,9 +241,7 @@ namespace CrewWorkPriorities
             {
                 // The medics while someone is in urgent need are left out by Plan itself (the self-test checks it there).
                 if (!CanTake(c, false, out var profile, FreeFlags.LifeFloor)) { continue; }
-                // The sub's welders count only for a bot aboard: from our station vanilla would fetch the station's (2.20.6).
-                bool welder = profile.Effective.Any(e => e.Order == FixLeaksId && WorldState.Holds(e.When)) &&
-                    ((weldersAboard && !HomeScope.InStation(c)) || c.Inventory?.FindItemByTag(WeldingTag, recursive: true) != null);
+                bool welder = SealsLeaks(c, weldersAboard, ashore: SealGuard.Allotted(c));
                 hands.Add(new Hand
                 {
                     Who = c,

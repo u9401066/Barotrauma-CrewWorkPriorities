@@ -109,7 +109,8 @@ namespace CrewWorkPriorities
             }
             FindHostiles(now);
             bool toolsAboard = Item.ItemList.Any(i => !i.Removed && i.Condition > 0f && i.HasTag(WeldingTag) && WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine));
-            var welders = Character.CharacterList.Where(c => Welder(c, toolsAboard)).ToList();
+            var welders = Character.CharacterList.Where(c => Welder(c, toolsAboard, ashore: false)).ToList();
+            if (welders.Count == 0 && toolsAboard) { welders = Character.CharacterList.Where(c => Welder(c, toolsAboard, ashore: true)).ToList(); }
             var armed = welders.Where(RescueFight.Armed).ToHashSet();
             bool atRisk = AtRiskForRooms(now);
             bool boarded = WorldState.Boarded, fighting = WorldState.InCombat || boarded;
@@ -168,19 +169,16 @@ namespace CrewWorkPriorities
         /// <summary>
         /// A bot that would seal breaches now: one the dispatch could give a job (managed, able, aboard, not wounded, off
         /// duty, on the fire team or a turret, escorting…) and hasn't given another one, whose profile seals leaks, with a
-        /// welder at hand or aboard.
+        /// welder at hand or aboard (<paramref name="ashore"/>: asked once more for those in our station, when nobody aboard welds).
         /// </summary>
-        private static bool Welder(Character c, bool toolsAboard)
+        private static bool Welder(Character c, bool toolsAboard, bool ashore)
         {
             if (!Dispatch.IsHand(c)) { return false; }
             // On another damage-control job since last second (the reactor, a device, the pumps): not a welder meanwhile.
             if (Dispatch.DutyOf(c) is not (Dispatch.Duty.None or Dispatch.Duty.Seal)) { return false; }
             // Getting ready to weld a breach from outside: he would hold a place in a room he isn't going to.
             if (WeldReach.OutsideWelder(c)) { return false; }
-            var profile = Config.GetProfile(c);
-            // The sub's tools count only for a bot aboard: from our station vanilla would fetch the station's (2.20.6).
-            return profile != null && profile.Effective.Any(e => e.Order == FixLeaksId && WorldState.Holds(e.When)) &&
-                ((toolsAboard && !HomeScope.InStation(c)) || c.Inventory?.FindItemByTag(WeldingTag, recursive: true) != null);
+            return Dispatch.SealsLeaks(c, toolsAboard, ashore);
         }
 
         /// <summary>
@@ -276,6 +274,12 @@ namespace CrewWorkPriorities
 
         /// <summary>The guard gave this bot a room to seal this second (vanilla's own limit on welders doesn't stop it: <see cref="RepairRules"/>).</summary>
         internal static bool Allotted(Character c) => c != null && allotted.ContainsKey(c);
+
+        /// <summary>
+        /// He should be at a room's leaks now rather than wait at a turret with nothing in range; <paramref name="alone"/>: only while nobody
+        /// else has that room.
+        /// </summary>
+        internal static bool CountsOn(Character c, bool alone) => c != null && allotted.TryGetValue(c, out var room) && (!alone || room.Allowed.Count == 1);
 
         /// <summary>This bot has one of the rooms these breaches are in (the dispatch gives its sealing job to those).</summary>
         internal static bool AllottedTo(Character c, List<Gap> gaps) =>

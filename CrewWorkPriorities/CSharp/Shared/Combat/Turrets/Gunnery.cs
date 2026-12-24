@@ -183,11 +183,14 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The watch's own priority; in combat whatever ranks higher, the watch or the profile's gunnery. At a dock, and while he has
         /// other work on the board, his seat is only where he waits: under every chore, over idling. A chore or a round he had begun waits
-        /// once a hostile is known.
+        /// once a hostile is known. In calm a leak is no offer of the board but on each bot's own list, where a turret (50) comes before
+        /// the fourth task and those after it: whoever the seal guard counts on for a room goes there first (with a hostile known only
+        /// when nobody else has the room), and the only bot there is does all his work before he sits.
         /// </summary>
         public static float Priority(Character character, AIObjective objective)
         {
             if (objective == watch && (WorldState.Docked || (Leases.Of(character) is BoardLease job && !(Alarm && job.Class > WorkClass.Support)))) { return WaitingRank; }
+            if (!atStations && (SealGuard.CountsOn(character, alone: Alarm) || (!Alarm && ShipWatch.Fit < 2))) { return WaitingRank; }
             // Crisis in peace time: every hand to damage control, the watch waits.
             float priority = DamageControl.Level >= 2 && !WorldState.InCombat ? Config.MinPriority : Settings.WatchPriority;
             var profile = Config.GetProfile(character);

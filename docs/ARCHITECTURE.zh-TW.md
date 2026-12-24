@@ -442,7 +442,9 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   `Keep` 租約。它是栓繩，意思就是「在船上」（`Leases.Beyond`）。沒有人派工作給他：換燃料棒（`Fuel`，現在是獨占的工作）、破洞、火、巡船、
   整修都是報價，他和大家一樣競標。什麼事叫得動他是一張表（`Domain/Watch/WatchRules.Leaves`，經 `Roster.KeptAtPost` 問）：停靠時船上的事都行；
   海上只有人命和船自己的事；知道外面有敵人時，只有別人做不了的；損管這時還是把他算成人手，排在最後（`Dispatch.IsHand`），因為別人會不會焊只有損管知道。
-  值滿 `<Gunnery shift>`、而且平靜一分鐘以前沒有人接他的班，之後由值最少、手上沒有工作的人接。
+  平時只有一兩個破洞時沒有報價，照各人自己的清單：補洞安全把哪一間算給他（`SealGuard.CountsOn`），他就離開砲塔去補；知道外面有敵人時，只有那一間沒有別人才去。
+  船上沒有人能焊時，在哨站的 bot 會上船來補（`Dispatch.SealsLeaks`）。
+  值滿 `<Gunnery shift>`、而且平靜一分鐘以前沒有人接他的班，之後由值最少、手上沒有工作的人接；他不得不放手時，在哨站做事的人最後才輪到。
   沒事時他坐砲塔（`Combat/Turrets/Gunnery.Seat.cs`），戰鬥崗位開始時那個座位就地變成崗位。有人值班時不用 `<Home subwatch>`（`HomeScope.WatchHeld`）。
 - **拿東西的把關**（`Crew/Ledger/TakeGate.cs`，純規則 `Domain/Home/PlayerFirstRule.cs`）：每個家裡會拿東西的地方都問它
   （收納、地板巡查、哨站、加工、醫療加工、庫存目標、送東西）：不拿玩家手上或正打開的、居民的、拆解箱裡的（拆解箱自己的工作除外）、

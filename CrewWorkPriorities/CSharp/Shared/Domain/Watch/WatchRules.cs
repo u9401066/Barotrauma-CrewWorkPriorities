@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
         public const double Shortest = 60.0, Quiet = 60.0;
         /// <summary>What a second more on watch than the one who stood least costs (s), and the most that can come to.</summary>
         public const double TurnShare = 0.5, TurnMost = 300.0;
-        /// <summary>The cost of the last resort: a caregiver, a profile without a share, whoever holds a station (the helm).</summary>
+        /// <summary>The cost of the last resort: a caregiver, a profile without a share, whoever holds a station (the helm) or has work in hand in our station.</summary>
         public const float LastResort = 400f;
         /// <summary>The cost for a fighter while our station is under attack.</summary>
         public const float Fighter = 20f;

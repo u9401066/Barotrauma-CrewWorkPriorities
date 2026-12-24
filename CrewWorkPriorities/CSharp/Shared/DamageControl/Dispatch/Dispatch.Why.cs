@@ -5,6 +5,7 @@
 // AIObjectiveFixLeaks.cs (a loop; its CurrentSubObjective, AIObjective.cs, is the gap being welded). API use only.
 using Barotrauma;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -160,6 +161,15 @@ namespace CrewWorkPriorities
         private static bool WorkingWelder(Item item) =>
             item != null && !item.Removed && item.Condition > 0f && item.HasTag(WeldingTag) &&
             WorldState.IsCrewSub(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine);
+
+        /// <summary>
+        /// The bot's profile seals leaks and a welder is at hand, or one of ours aboard (<paramref name="toolsAboard"/>): that counts only for
+        /// a bot aboard, because from our station vanilla would fetch the station's (2.20.6); 2.27.0: for one <paramref name="ashore"/> too
+        /// when nobody aboard welds (<see cref="SealGuard"/> asks), or the boat fills at her berth while he works in the station.
+        /// </summary>
+        internal static bool SealsLeaks(Character c, bool toolsAboard, bool ashore) =>
+            Config.GetProfile(c) is Profile profile && profile.Effective.Any(e => e.Order == FixLeaksId && WorldState.Holds(e.When)) &&
+            ((toolsAboard && (ashore || !HomeScope.InStation(c))) || c.Inventory?.FindItemByTag(WeldingTag, recursive: true) != null);
 
         /// <summary>A hand this second that seals leaks: a welder at hand or aboard, his profile lists them, and no urgent patient keeps him.</summary>
         internal static bool IsWelder(Character bot) => bot != null && handOf.TryGetValue(bot, out var hand) && hand.Welder && !(boardUrgent && hand.Medic);

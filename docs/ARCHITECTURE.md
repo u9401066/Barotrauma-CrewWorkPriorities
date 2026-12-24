@@ -544,8 +544,10 @@ for the next trip and on the players' work. Everything is switched in `<HomeFixe
   the overhaul are offers he bids for like everybody. What calls him off is one table (`Domain/Watch/WatchRules.Leaves`, asked
   through `Roster.KeptAtPost`): in port everything aboard, at sea a life and the ship's own work, with a hostile known only what
   nobody else could do; the damage-control dispatch still counts him as a hand then, the last one (`Dispatch.IsHand`), because only
-  it knows whether the others can weld. Nobody takes the watch from him before `<Gunnery shift>` is up and it has been quiet for a
-  minute; then whoever stood least and has no work in hand takes over. With nothing to do he sits at a turret (`Combat/Turrets/Gunnery.Seat.cs`), which battle stations
+  it knows whether the others can weld. A single leak in calm is no offer but on each bot's own list: whoever the seal guard counts on for
+  a room (`SealGuard.CountsOn`) leaves the turret for it, with a hostile known only when nobody else has the room. A bot in the station
+  comes aboard for a leak when nobody aboard welds (`Dispatch.SealsLeaks`). Nobody takes the watch from him before `<Gunnery shift>` is up and it has been quiet for a
+  minute; then whoever stood least and has no work in hand takes over; when he had to leave it, one at work in the station is asked last. With nothing to do he sits at a turret (`Combat/Turrets/Gunnery.Seat.cs`), which battle stations
   turn into a post in place. While he holds the watch `<Home subwatch>` is not used (`HomeScope.WatchHeld`).
 - **The take gate** (`Crew/Ledger/TakeGate.cs`, pure rule `Domain/Home/PlayerFirstRule.cs`) is asked by every home taker
   (Storage, FloorSweep, Harbor, Fabrication, MedicalCrafting, StockTargets, the Deliver objective; what is to be offered to

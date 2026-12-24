@@ -123,7 +123,7 @@ namespace CrewWorkPriorities
             seconds = float.PositiveInfinity;
             why = OutsideBlocked(v);
             if (why == null && outside != null && outside.Welder != bot) { why = "已經有人在船外焊"; }
-            if (why == null) { why = OutsideUnfit(bot); }
+            if (why == null) { why = OutsideUnfit(bot, v); }
             if (why != null) { return false; }
             float walk = HullChart.Seconds(bot, v.Room);
             if (float.IsInfinity(walk) || float.IsNaN(walk))
@@ -140,7 +140,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>PickOutside's per-bot rules without the roster's common part (the board asks that itself); null: this bot may go.</summary>
-        private static string OutsideUnfit(Character c)
+        private static string OutsideUnfit(Character c, Verdict v)
         {
             if (c == null || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { return "不歸 CWP 管"; }
             if (!WorldState.HasHands(c, both: true)) { return "手不空"; }
@@ -153,15 +153,21 @@ namespace CrewWorkPriorities
             if (Casualty.IsWounded(c)) { return "受傷了"; }
             if (manager.CurrentObjective is AIObjectiveCombat) { return "在戰鬥"; }
             // Who has the boat's watch goes only while nobody else could.
-            return Leases.TetherOf(c) != null && AnyoneElseOutside() ? Roster.TetherReason(c) : null;
+            return Leases.TetherOf(c) != null && AnyoneElseOutside(v) ? Roster.TetherReason(c) : null;
         }
 
-        /// <summary>A welder without a tether, on nothing as urgent, could go outside now by the roster and the rules above (which ask this only of who has a tether).</summary>
-        private static bool AnyoneElseOutside()
+        /// <summary>
+        /// A welder without a tether, on nothing as urgent, could go outside now by the roster and the rules above (which ask this only of
+        /// who has a tether), and is neither kept off this breach by what he failed at a moment ago nor without a way to its room.
+        /// </summary>
+        private static bool AnyoneElseOutside(Verdict v)
         {
+            var key = Dispatch.SealKey(v.Gap);
+            double now = GameClock.Now;
             foreach (var o in Roster.Bots)
             {
-                if (Leases.TetherOf(o) == null && Dispatch.IsWelder(o) && Leases.Of(o)?.Class is not (WorkClass.Life or WorkClass.Ship) && Roster.WhyNot(o, OutsideNeed) == null && OutsideUnfit(o) == null) { return true; }
+                if (Leases.TetherOf(o) == null && Dispatch.IsWelder(o) && Leases.Of(o)?.Class is not (WorkClass.Life or WorkClass.Ship) && Roster.WhyNot(o, OutsideNeed) == null && OutsideUnfit(o, v) == null &&
+                    !FailMemory.IsHeld(o, key, now) && HullChart.Seconds(o, v.Room) < float.PositiveInfinity) { return true; }
             }
             return false;
         }
