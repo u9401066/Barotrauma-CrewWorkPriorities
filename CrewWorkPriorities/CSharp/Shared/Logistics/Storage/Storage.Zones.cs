@@ -129,6 +129,13 @@ namespace CrewWorkPriorities
             holder == null || SpareHolder(holder.HasTag(RefuelableTag), holder.HasTag(Tags.DontTakeItems) || holder.HasTag(Tags.DontTakeItemsUnlessEmergency),
                 IsStorageLike(holder), IsRefiller(holder, false), holder.GetComponent<Pickable>() != null);
 
+        /// <summary>
+        /// 2.26.2: a spare may be fetched out of this holder: what <see cref="HoldsSpares"/>, a crate too, or a toolbox, medical box or bag
+        /// (five fetches skipped a tank in any of them, three jobs one in a box). In whose hands it is stays the caller's question, and
+        /// what a spare is put INTO is HoldsSpares' alone.
+        /// </summary>
+        internal static bool MayTakeFrom(Item holder) => HoldsSpares(holder) || (holder.HasTag(MobileContainerTag) && !holder.HasTag(Tags.DontTakeItems));
+
         private static readonly Identifier CrateTag = "crate".ToIdentifier();
 
         /// <summary>

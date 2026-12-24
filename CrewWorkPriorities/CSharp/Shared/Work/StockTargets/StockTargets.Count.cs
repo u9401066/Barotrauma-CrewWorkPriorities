@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
             SubStocked,
             /// <summary>On the sub side but out of any home: lying loose, or sitting in a fabricator or deconstructor.</summary>
             SubLoose,
-            /// <summary>The station's own, stored in one of its fixed containers: a spare the sub may draw above the reserve.</summary>
+            /// <summary>The station's own, stored in one of its cabinets or crates: a spare the sub may draw above the reserve.</summary>
             StationStocked,
         }
 
@@ -258,9 +258,10 @@ namespace CrewWorkPriorities
                 return inMachine || DeconBins.IsBin(item.Container) || Storage.InSalePile(item) ? Spot.None : Spot.SubStocked;
             }
             if (place != HomePlace.Station || origin != HomePlace.Station || item.Container is not Item holder) { return Spot.None; }
-            // A spare stored in the station's own cabinet: never from a machine, a resident's workstation, a carried box or the decon bin.
+            // A spare stored in the station's own cabinet, or (2.26.2) a crate standing there (17 of them held 37 good tanks and 3 fuel rods
+            // nobody counted): never from a machine, a resident's workstation or the decon bin.
             var root = item.RootContainer ?? holder;
-            bool cabinet = root.GetComponent<Pickable>() == null && holder.GetComponent<Fabricator>() == null && holder.GetComponent<Deconstructor>() == null &&
+            bool cabinet = (root.GetComponent<Pickable>() == null || Storage.IsHomeStorage(root)) && Storage.MayTakeFrom(holder) && holder.GetComponent<Fabricator>() == null && holder.GetComponent<Deconstructor>() == null &&
                 !HomeScope.IsHarborMachine(holder) && !DeconBins.IsBin(holder) && !Storage.InSalePile(item);
             return cabinet ? Spot.StationStocked : Spot.None;
         }

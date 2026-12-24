@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
             {
                 if (item.Removed || !FitsSome(item.Prefab)) { continue; }
                 if (item.Illegitimate || item.GetRootInventoryOwner() is Character || !HomeScope.IsLifeHome(item.Submarine)) { continue; }
-                if (!Storage.HoldsSpares(item.Container)) { continue; }
+                if (!Storage.MayTakeFrom(item.Container)) { continue; }
                 var origin = HomeScope.Origin(item, quiet: true);
                 spares.Add(new Spare { Item = item, Place = origin == HomePlace.Away ? HomeScope.PlaceOf(item.Submarine) : origin });
             }

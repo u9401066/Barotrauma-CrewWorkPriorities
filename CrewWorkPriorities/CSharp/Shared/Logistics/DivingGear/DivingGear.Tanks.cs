@@ -80,8 +80,7 @@ namespace CrewWorkPriorities
                 AllowStealing = false,
                 SpeakIfFails = false,
                 AllowToFindDivingGear = false,
-                ItemFilter = i => i.ConditionPercentage >= TankFullCondition && Loadout.IsRestockSource(i, character) &&
-                    (i.Container == null || i.Container.GetComponent<Pickable>() == null)
+                ItemFilter = i => i.ConditionPercentage >= TankFullCondition && Loadout.IsRestockSource(i, character) && Storage.MayTakeFrom(i.Container)
             };
             state.Dive = fetch;
             state.DiveSuit = false;
