@@ -5,8 +5,10 @@ namespace CrewWorkPriorities
     /// <summary>
     /// 2.21.1 醫療 hotfix: a patient down who needs no CPR, no air and no drag, only items, and the rescuer has none it
     /// can get. 12-09 20:49:59–20:50:45: seven bots went to a downed crewmate with nothing to give, gave up, and went
-    /// again at once (down counted as "needs no item", so the pause after giving up never held). Now the pause holds for
-    /// such a patient (<see cref="Settings.Wait"/>), with one line on why; CPR, air and a drag out of a hazard still go at once.
+    /// again at once (down counted as "needs no item", so the pause after giving up never held). 2.26.2 (play 12-24, 09:48:31: the
+    /// medic knew that nothing helped, and within 44 s eight others went to see for themselves, five of them from a gun in a
+    /// fight): such a patient is asked about like one who is awake, before anybody leaves for them: who has something for them or
+    /// can take them to a bed goes. The answer turns with the stock and the patient; CPR, air and a drag out of a hazard go at once.
     /// </summary>
     internal static partial class RescueGate
     {
@@ -21,9 +23,8 @@ namespace CrewWorkPriorities
             patient.IsIncapacitated && !Resuscitation.NeedsCpr(patient) && patient.Oxygen >= 0f && !Triage.VitalsOf(patient).Arrest &&
             !BuddyAid.NeedsDragToAir(patient) && !BuddyAid.NeedsDragOut(patient);
 
-        /// <summary>This rescuer gave up on that downed patient a moment ago, and only items would help.</summary>
-        private static bool DownAndWaiting(Character rescuer, Character patient) =>
-            PausedSince(rescuer, patient, GameClock.Now) != null && DownNeedsItems(patient);
+        /// <summary>Nothing to give, but down and better off in a bed (the medic's rescue takes them there).</summary>
+        private static bool ToBed(Character rescuer, Character patient) => patient.IsIncapacitated && Surgery.WantsBed(patient, rescuer);
 
         /// <summary>The line said when giving up on a downed patient with nothing to give.</summary>
         private static string DownNote(Character rescuer, Character patient) =>
