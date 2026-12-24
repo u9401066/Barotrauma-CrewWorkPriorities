@@ -1,4 +1,5 @@
 using Barotrauma;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -31,6 +32,17 @@ namespace CrewWorkPriorities
             if (sub == null || mainSub == null) { return false; }
             return sub == mainSub || OwnDocked(sub.TeamID == mainSub.TeamID, sub.Info?.IsOutpost == true, sub.IsConnectedTo(mainSub));
         }
+
+        /// <summary>
+        /// Joined to something that isn't our own craft (an outpost, our station, a beacon), also through a shuttle of ours. An own
+        /// shuttle or drone, or the respawn shuttle, is no dock: with one on the sub nobody held the helm at sea, she never went up by
+        /// herself, no gun watch stood and the doors stayed open in a fight (2.26.2).
+        /// </summary>
+        private static bool AtDock(Submarine mainSub) =>
+            mainSub != null && mainSub.DockedTo.Any(s => Foreign(s) || (IsCrewSub(s) && s.DockedTo.Any(t => t != mainSub && Foreign(t))));
+
+        /// <summary>Not one of ours, and not the respawn shuttle.</summary>
+        private static bool Foreign(Submarine sub) => !sub.IsRespawnShuttle && !IsCrewSub(sub);
 
         /// <summary>A docked sub that counts as ours. Checked by cwp:selftest.</summary>
         internal static bool OwnDocked(bool sameTeam, bool outpost, bool connected) => sameTeam && !outpost && connected;
