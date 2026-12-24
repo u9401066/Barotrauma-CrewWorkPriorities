@@ -15,9 +15,11 @@ namespace CrewWorkPriorities
         internal const double Again = 60;
         /// <summary>The most lines remembered; then all are forgotten, and each is shown once more.</summary>
         private const int Most = 4096;
+        /// <summary>The most new warnings kept for the file while F3 stays closed; what comes after them is new again next session.</summary>
+        private const int MostFresh = 1000;
 
         private static readonly Regex Trouble = new Regex(@"error|exception|\bfail|warning|could ?n.t|could not|cannot|can.t\b|unable|unavailable|not found|missing|invalid", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        private static readonly Regex Head = new Regex(@"^(?:(?:\[(?:CL|SV|Lua)\]|-)\s*)*(?:\[(?<who>[^\]\r\n]{1,60})\])?", RegexOptions.CultureInvariant);
+        private static readonly Regex Head = new Regex(@"^(?:(?:\[(?:CL|SV|Lua)\]|-)\s*)*(?:\[(?=[^\]\r\n]*\p{L})(?<who>[^\]\r\n]{1,60})\])?", RegexOptions.CultureInvariant);
 
         private static readonly Regex Ours = new Regex(@"^(?:\[(?:CL|SV|Lua)\]\s*)*\[CWP", RegexOptions.CultureInvariant);
 
@@ -42,7 +44,7 @@ namespace CrewWorkPriorities
             return Trouble.IsMatch(end < 0 ? text : text.Substring(0, end)) ? LineKind.Warning : LineKind.Info;
         }
 
-        /// <summary>Whose line it is: the package in its first brackets; "LuaCs"; "" for the game itself.</summary>
+        /// <summary>Whose line it is: the package in its first brackets (a name has a letter: "[12:34:56]" is none); "LuaCs"; "" for the game itself.</summary>
         internal static string Who(string text)
         {
             var head = Head.Match(Plain(text));
@@ -68,7 +70,7 @@ namespace CrewWorkPriorities
             seen[key] = hold ? (known ? last.At : now, last.Held + 1) : (now, 0);
             if (!hold)
             {
-                if (kind == LineKind.Warning && earlier.Add(OneRow(key))) { Fresh.Add(OneRow(key)); }
+                if (kind == LineKind.Warning && Fresh.Count < MostFresh && earlier.Add(OneRow(key))) { Fresh.Add(OneRow(key)); }
                 return false;
             }
             Held[who] = Held.TryGetValue(who, out int n) ? n + 1 : 1;

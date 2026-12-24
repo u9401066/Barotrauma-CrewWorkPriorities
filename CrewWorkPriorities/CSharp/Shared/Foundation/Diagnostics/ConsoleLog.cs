@@ -38,6 +38,9 @@ namespace CrewWorkPriorities
 
         private static Identifier HookId => "cwp.console".ToIdentifier();
 
+        /// <summary>Lines go into the file: off, or given up after a failed write, false (then F3 holds nothing back either).</summary>
+        internal static bool Running => queue != null;
+
         /// <summary>The name of the file ("" before it is written or with it off).</summary>
         internal static string Name => file?.Current is string path ? System.IO.Path.GetFileName(path) : "";
 
@@ -81,7 +84,8 @@ namespace CrewWorkPriorities
         {
             if (queue == null) { return; }
             DebugConsole.MessageHandler.Deregister(HookId);
-            while (queue.TryDequeue(out var m)) { Write(m); }
+            // A write that fails in here comes back into Stop: then there is no queue any more.
+            while (queue != null && queue.TryDequeue(out var m)) { Write(m); }
             End();
             queue = null;
             file.Flush();
@@ -110,8 +114,8 @@ namespace CrewWorkPriorities
             last = null;
         }
 
-        /// <summary>Without the name of the Windows user in a path.</summary>
-        private static string Private(string text) => home.Length == 0 ? text
+        /// <summary>Without the name of the Windows user in a path (a home that is the root of a drive, "/", names nobody).</summary>
+        internal static string Private(string text) => home.Length < 4 ? text
             : text.Replace(home, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase).Replace(homeSlashes, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
     }
 }

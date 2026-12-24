@@ -160,6 +160,7 @@ CWP 訂閱那個目標自己的 `Selected`、`Deselected`、`Completed`、`Aband
 F3 的清單，只計數。只有那個清單少了它：遊戲自己的 `ConsoleLogs`、它的訊息列表（當機報告、`dumptofile`）和每個 `MessageHandler` 監聽者都照樣收到，CWP 也全部寫進
 `logs/console_cl_*.log`（伺服器：`console_sv_*.log`）。錯誤和橘色的行第一次一定顯示，一分鐘後再來會附上次數再顯示；警告到你打開 F3 看過一次為止
 （`logs/console_seen.txt`，刪掉就全部再出現一次）；輸入指令後 30 秒內、以及 F3 一直開著的時候，全部顯示。模組作者要找自己印的東西：`cwp_log f3`。
+檔案寫不進去時（磁碟滿了），F3 什麼都不收，恢復每一行都顯示。
 設定關著時，補丁第一個判斷就返回，也不寫檔。
 
 ### 2.27.0：在物品做出來之前修好定義

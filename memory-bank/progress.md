@@ -272,6 +272,9 @@ shipped; the owner tests in play.
     and counts the rest, everything in `console_` files. The rule was run over three evenings' client logs (122 of 1,951 lines stay). Not run in the game.
   - [x] Three kinds of other mods' warnings cured in the definitions, before the round's items are made (the same day and branch): armour for everybody, two
     harmless ones with `quietf3`. Run over the files of the installed mods: put back letter for letter, about 60 ms once. Not run in the game.
+  - [x] The quiet console, second reading (the same day and branch): the once-a-session lines of `Log.News` have their English and Simplified Chinese
+    texts again, F3 holds nothing back when the `console_` file can't be written, and the memory of seen warnings has a bound and no Windows name. The
+    rule was run over 99 client logs (57,458 lines, colours guessed from the text): every error shows the first time. Not run in the game.
 - [ ] **2.28.0** The enemy crews' skill as the player's choice, shipped as vanilla, and PvP (G55, G56, G60).
 - [ ] The leftovers of 2.25.2 (what only play can show, native readers), the 48 kept switches, Gun/Watch on the
   board, S2 (R38/R23) and the older lists: see ROADMAP.

@@ -147,10 +147,10 @@ The [architecture notes](docs/ARCHITECTURE.md) have the detail behind each box.
 
 **Did it work?** When you enter a lobby or a game, the console shows one line, `[CWP] … loaded: …`, with the version, the settings
 sections read, how many settings you changed and how many patches were bound. Once the first round starts, a `[CWP 相容]` line says
-how many mods it adapts to and how many methods it shares with other mods (`cwp_compat` lists them). If both lines are missing,
-LuaCs isn't enabled or may not run C#. If it says `Compilation failed`, the game and LuaCs versions probably don't match. On a
-server or in single player CWP then gets itself ready in the background, so that the first round doesn't have to
-(`<RuntimeFixes warmup>`; the log file says when it is done).
+how many mods it adapts to and how many methods it shares with other mods (`cwp_compat` lists them); it's in F3 in single player,
+for a host in the server's log file. If the first line is missing, LuaCs isn't enabled or may not run C#. If it says `Compilation
+failed`, the game and LuaCs versions probably don't match. On a server or in single player CWP then gets itself ready in the
+background, so that the first round doesn't have to (`<RuntimeFixes warmup>`; the log file says when it is done).
 
 | Way to play | What CWP does there (2.26.0) |
 | --- | --- |

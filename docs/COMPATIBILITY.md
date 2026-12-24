@@ -191,7 +191,8 @@ line that repeats, or a package's plain notice, stays out of F3's list and is co
 `ConsoleLogs`, its list of messages (crash report, `dumptofile`) and every `MessageHandler` listener have it, and CWP writes all of it to
 `logs/console_cl_*.log` (a server: `console_sv_*.log`). Errors and orange lines show the first time and again after a minute with their count; a
 warning until you have seen it once in an open F3 (`logs/console_seen.txt`; delete it to see all again); 30 seconds after a typed command, and as long as F3
-stays open, everything shows. Mod authors looking for their own print: `cwp_log f3`. With the setting off the prefix returns at its first test and no
+stays open, everything shows. Mod authors looking for their own print: `cwp_log f3`. When
+the file can't be written (a full disk), nothing is held back any more. With the setting off the prefix returns at its first test and no
 file is written.
 
 ### 2.27.0: definitions repaired before the items are made

@@ -7,6 +7,7 @@
 // Whole file client only (lint R28). Ref R15: client DebugConsole.cs (Update, AddMessage, ExecuteCommand, Command.RelayToServer),
 // GUIListBox.cs (RemoveChild, ClearChildren).
 using Barotrauma;
+using Barotrauma.Networking;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -61,11 +62,17 @@ namespace CrewWorkPriorities
                 args: new[] { typeof(ColoredText) }),
         };
 
-        /// <summary>At the end of the load: cwp_log f3 answers, and with the setting on the fold starts.</summary>
+        /// <summary>At the end of the load: cwp_log f3 answers, and with the setting on the fold starts (a fault leaves F3 to the game).</summary>
         internal static void Start()
         {
             LogConsole.F3 = Command;
-            if (Fixes.QuietF3.On) { Fold(); }
+            if (!Fixes.QuietF3.On) { return; }
+            try { Fold(); }
+            catch (Exception e)
+            {
+                fold = null;
+                ModLog.Error("安靜主控台", e);
+            }
         }
 
         /// <summary>A line on its way into F3's list; false: it stays out and is counted.</summary>
@@ -84,7 +91,8 @@ namespace CrewWorkPriorities
                 if (at >= commandAt && at - commandAt <= AnswerTime) { return true; }
                 if (!tidying && (stayedOpen || DebugConsole.activeQuestionText != null)) { return true; }
                 if (ConsoleFold.IsOurs(msg.Text)) { return true; }
-                if (fold.Hold(msg.Text, ConsoleFold.KindOf(msg.Text, msg.Color.R, msg.Color.G, msg.Color.B, msg.IsError), at, out int before))
+                // Without the Windows user's name: the shapes of warnings go into console_seen.txt.
+                if (fold.Hold(ConsoleLog.Private(msg.Text), ConsoleFold.KindOf(msg.Text, msg.Color.R, msg.Color.G, msg.Color.B, msg.IsError), at, out int before))
                 {
                     // The game's list of messages still gets it: the crash report, the network error report and dumptofile read that.
                     DebugConsole.Messages.Add(msg);
@@ -108,6 +116,8 @@ namespace CrewWorkPriorities
                 faultSaid = true;
                 ModLog.Error("安靜主控台", fault);
             }
+            // A line is held only while it goes into the file: when that can't be written, F3 shows everything again.
+            if (fold != null && !ConsoleLog.Running) { Unfold(); }
             bool open = DebugConsole.IsOpen;
             if (!open) { stayedOpen = false; }
             if (open && !wasOpen)
@@ -122,10 +132,15 @@ namespace CrewWorkPriorities
         /// <summary>CWP is unloaded: the row goes, the console is the game's again. Held lines aren't put back.</summary>
         internal static void Stop()
         {
-            if (DebugConsole.IsOpen) { WriteSeen(); }
-            RemoveRow();
-            fold = null;
+            // First: the rest of CWP's unloading comes after this, whatever the console's window does.
             LogConsole.F3 = null;
+            try
+            {
+                if (DebugConsole.IsOpen) { WriteSeen(); }
+                RemoveRow();
+            }
+            catch (Exception e) { ModLog.Error("安靜主控台", e); }
+            fold = null;
         }
 
         /// <summary>cwp_log f3 [detail]: every line again, for this session; cwp_log f3 key: the fold, also with the setting off.</summary>
@@ -136,12 +151,7 @@ namespace CrewWorkPriorities
                 Fold();
                 return SettingsWindow.Text("cwpmenu.f3.fold", "[CWP] F3 現在收起重複的行和其他模組的一般訊息");
             }
-            if (fold != null)
-            {
-                fold = null;
-                RemoveRow();
-                Refill(new List<ColoredText>(DebugConsole.Messages));
-            }
+            if (fold != null) { Unfold(); }
             return SettingsWindow.Text("cwpmenu.f3.all", "[CWP] F3 又顯示每一行，直到離開這場遊戲｜cwp_log f3 key 再收起來");
         }
 
@@ -157,6 +167,14 @@ namespace CrewWorkPriorities
             againText = SettingsWindow.Text("cwpmenu.f3.again", "（又 [n] 次）", ("n", "[n]"));
             fold = new ConsoleFold(seen);
             if (DebugConsole.activeQuestionText == null) { Refill(ConsoleLog.Before()); }
+        }
+
+        /// <summary>Every line again: the game's own list of messages has had the held ones too (its last 300).</summary>
+        private static void Unfold()
+        {
+            fold = null;
+            RemoveRow();
+            Refill(new List<ColoredText>(DebugConsole.Messages));
         }
 
         /// <summary>F3's list made again from these lines.</summary>
@@ -181,10 +199,12 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// cwp_log is answered here, not by the server: vanilla relays a permitted command as it is, and a host is permitted all. The Lua
-        /// file (which made the command, perhaps again since) sends its other words to the server itself.
+        /// file (which made the command, perhaps again since) sends its other words to the server itself, which takes them from the host and
+        /// from who has every permission. Who was given only this command keeps vanilla's way, or he would lose its other words.
         /// </summary>
         private static void StayHere()
         {
+            if (GameMain.Client != null && !GameMain.Client.HasPermission(ClientPermissions.All)) { return; }
             if (DebugConsole.Commands.Find(c => c.Names.Contains("cwp_log".ToIdentifier())) is DebugConsole.Command own) { own.RelayToServer = false; }
         }
 
