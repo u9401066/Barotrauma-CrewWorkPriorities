@@ -59,8 +59,6 @@ namespace CrewWorkPriorities
             /// <summary>Why nothing crosses although a side is short ("" when nothing stops it).</summary>
             public string Stuck = "";
 
-            /// <summary>What must not be held back by a player's mark, as ever: air, fuel and rods; cells only on their way aboard (no machine of the station runs on them).</summary>
-            public bool Life(HomeSide to) => Tier is BalanceTier.Air or BalanceTier.Energy && (Kind != StockKind.Cells || to == HomeSide.Sub);
             /// <summary>The station's shortage worth a trip: a quarter of what its machines' spares should be, else <see cref="Batch"/>.</summary>
             public int Over => Machines > 0 ? Math.Max(Batch, BalanceRules.Batch(Station.Want)) : Batch;
         }
@@ -98,15 +96,15 @@ namespace CrewWorkPriorities
                 if (next.To == HomeSide.Station && Withheld(row)) { next = default; }
                 if (next.Count > 0)
                 {
-                    var give = Pick(row, next, now, spill: false);
+                    var give = Pick(row, next, now, spill: false, out string why);
                     row.Move = new BalanceMove(next.To, give.Count);
                     if (give.Count > 0) { OfferRow(row, next.To, give, spill: false, hands); }
-                    else { row.Stuck = "多的是玩家放的，或有人在用"; }
+                    else { row.Stuck = why; }
                 }
                 else if (Fixes.HomeBalance.On && row.Cap > 0 && (full || !Fixes.StationCap.On))
                 {
                     var spill = BalanceRules.Spill(row.Boat, row.Station, CapOf(row));
-                    if (spill.Count > 0) { OfferRow(row, spill.To, Pick(row, spill, now, spill: true), spill: true, hands); }
+                    if (spill.Count > 0) { OfferRow(row, spill.To, Pick(row, spill, now, spill: true, out _), spill: true, hands); }
                 }
                 if (row.Move.Count == 0 && row.Stuck.Length == 0 && row.Station.Missing >= row.Over) { row.Stuck = WhyNone(row); }
             }
@@ -131,13 +129,22 @@ namespace CrewWorkPriorities
         /// The first of the giver's things that may go, as many as the move takes: the fullest first, of guns the plainest. Sent over only for
         /// want of room (<paramref name="spill"/>): never medicine, weapons or explosives, whatever target counts them (as the surplus rule before),
         /// and whole slots only (a bar off a stack a player marked frees nothing). Pistols only above one for each of the crew.
+        /// <paramref name="why"/>: why the first of the others may not go.
         /// </summary>
-        private static List<Item> Pick(BalanceRow row, BalanceMove move, double now, bool spill)
+        private static List<Item> Pick(BalanceRow row, BalanceMove move, double now, bool spill, out string why)
         {
+            string first = null;
+            var to = move.To == HomeSide.Station ? HomePlace.Station : HomePlace.Sub;
             var from = move.To == HomeSide.Station ? row.BoatItems : row.StationItems;
             from.Sort(row.Key == GunKey ? byGun : byLoad);
             var claimed = Fabrication.ClaimedItems();
-            bool May(Item item) => !claimed.Contains(item) && MayGive(item, row.Life(move.To), now);
+            bool May(Item item)
+            {
+                string not = "有人要拿去做東西";
+                bool may = !claimed.Contains(item) && MayGive(item, to, now, out not);
+                if (!may) { first ??= not; }
+                return may;
+            }
             var give = new List<Item>();
             if (spill)
             {
@@ -148,6 +155,7 @@ namespace CrewWorkPriorities
                     var stack = slot.ToList();
                     if (give.Count + stack.Count <= move.Count && slot.Key.In.GetItemsAt(slot.Key.Slot).Count() == stack.Count && stack.TrueForAll(May)) { give.AddRange(stack); }
                 }
+                why = first ?? "";
                 return give;
             }
             int pistols = row.Key == GunKey ? look.Guns.Sum(g => IsPistol(g.Key) ? g.Value.Boat : 0) : 0;
@@ -159,6 +167,7 @@ namespace CrewWorkPriorities
                 give.Add(item);
                 if (pistol) { pistols--; }
             }
+            why = first ?? "";
             return give;
         }
 

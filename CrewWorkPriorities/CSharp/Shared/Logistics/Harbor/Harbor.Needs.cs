@@ -172,7 +172,7 @@ namespace CrewWorkPriorities
                     {
                         if (sample.Prefab == asked) { continue; }
                         asked = sample.Prefab;
-                        keep = Math.Max(keep, Math.Max(Upkeep.SubKeepOf(sample), SubStockWant(sample)));
+                        keep = Math.Max(keep, BoatFloor(sample));
                     }
                     row.Machines = Refuel.StationMachines(false);
                     row.Boat = new BalanceSide(row.BoatHave, keep, keep);

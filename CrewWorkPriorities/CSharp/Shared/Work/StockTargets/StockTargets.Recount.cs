@@ -154,18 +154,41 @@ namespace CrewWorkPriorities
                 {
                     case Spot.SubStocked: have++; break;
                     case Spot.SubLoose: if (!Fabrication.PlayerMade(item)) { row.Loose.Add(item); } break;
-                    case Spot.StationStocked: if (Harbor.MayLeave(t, item)) { row.Spares.Add(item); } break;
+                    case Spot.StationStocked: row.Spares.Add(item); break;
                     default:
                         if (Spent(t, item)) { row.Empty++; row.EmptySample ??= item; }
                         break;
                 }
             }
             have += PartlyFull(t, countScratch); // 2.22.7 recheck 2 (r2a-6): partly used welding fuel tanks (StockTargets.Sea.cs).
-            int want = t.CountFor(crew, suits, reactors), reserve = row.Reserve = StationReserve(t, stationScratch), left = row.Spares.Count;
-            int drawable = Fixes.HomeBalance.On && HomeScope.MayDraw(HomePlace.Station, HomePlace.Sub, DrawNeed.Restock, left, reserve, have > 0) ? Math.Max(0, left - reserve) : 0;
+            int want = t.CountFor(crew, suits, reactors);
+            row.Reserve = StationReserve(t, stationScratch);
             row.Spares.Sort(fullestFirst);
-            row.Gap = new StockGap(t, have, want, drawable, 0, "");
+            row.Gap = new StockGap(t, have, want, Drawable(row.Spares, Math.Min(want - have, row.Spares.Count - row.Reserve)), 0, "");
             return row;
+        }
+
+        /// <summary>
+        /// How many of the station's spares close the gap now, <paramref name="most"/> at most: those that may cross and find room aboard
+        /// (2.27.0). Counting the others left the gap "being filled" for good: it was neither made nor put on the shopping list.
+        /// </summary>
+        private static int Drawable(List<Item> spares, int most)
+        {
+            if (!Fixes.HomeBalance.On) { return 0; }
+            int n = 0;
+            double now = GameClock.Now;
+            ItemPrefab asked = null;
+            bool room = false;
+            for (int i = 0; i < spares.Count && n < most; i++)
+            {
+                if (spares[i].Prefab != asked)
+                {
+                    asked = spares[i].Prefab;
+                    room = Storage.RoomAt(spares[i], HomePlace.Sub);
+                }
+                if (room && Harbor.Gives(spares[i], now)) { n++; }
+            }
+            return n;
         }
 
         /// <summary>
@@ -229,7 +252,7 @@ namespace CrewWorkPriorities
                 return row;
             }
             int spare = 0;
-            if (t.Kind == StockKind.ReactorFuel) { spare = row.Spares.Count == 0 ? 0 : row.Spares.Count - Upkeep.SubKeepOf(row.Spares[0]); }
+            if (t.Kind == StockKind.ReactorFuel) { spare = row.Spares.Count == 0 ? 0 : row.Spares.Count - Harbor.FloorOf(row.Spares[0], HomePlace.Sub); }
             else if (SameKind(t, counted) is Row sub) { spare = sub.Gap.Have - sub.Gap.Want; }
             else if (row.Spares.Count > 0) { spare = row.Spares.Count; }
             if (air) { spare = Math.Min(spare, row.Spares.Count); }
@@ -239,25 +262,20 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.26.2: the station can spare this thing for the crew's own kit: more of its kind lie there than it keeps (a target's kind by
-        /// the docked count and its reserve, anything else by the prefab and the balance's row or stationkeep), those a bot is already fetching left out.
+        /// 2.26.2: how many of this kind lie ready in the station (a target's kind by the docked count, anything else by the prefab),
+        /// those a bot is already fetching left out: the dock's gate leaves it as many as it keeps.
         /// </summary>
-        internal static bool StationSpares(Item item)
+        internal static int StationLeft(Item item)
         {
-            int left = 0, reserve = Settings.StationKeep;
+            int left = 0;
             int row = rows.FindIndex(r => r.Target.Side == HomeSide.Sub && PrefabMay(r.Target, item.Prefab));
-            if (row >= 0) { reserve = rows[row].Reserve; }
-            else
-            {
-                reserve = Math.Max(reserve, Harbor.StationKeeps(item.Prefab) ?? 0);
-                ItemScan.OfPrefab(item.Prefab.Identifier, countScratch);
-            }
+            if (row < 0) { ItemScan.OfPrefab(item.Prefab.Identifier, countScratch); }
             foreach (var spare in row >= 0 ? rows[row].Spares : countScratch)
             {
                 if (spare.Removed || spare.Condition <= 0f || spare.GetRootInventoryOwner() is Character || HomeScope.LyingPlace(spare) != HomePlace.Station) { continue; }
                 if (Storage.HoldsSpares(spare.Container) && Outfit.ReservedBy(spare) == null) { left++; }
             }
-            return HomeScope.MayDraw(HomePlace.Station, HomePlace.Sub, DrawNeed.Restock, left, reserve, consumerHasUsable: true);
+            return left;
         }
 
         /// <summary>The row of the same kind on the other side among these (null: none).</summary>

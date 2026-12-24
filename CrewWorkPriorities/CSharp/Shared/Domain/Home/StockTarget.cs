@@ -106,7 +106,7 @@ namespace CrewWorkPriorities
         public readonly int Have;
         /// <summary>The count wanted now (StockTarget.CountFor).</summary>
         public readonly int Want;
-        /// <summary>Spares the other side may give (HomeScope.MayDraw with DrawNeed.Restock, above its reserve).</summary>
+        /// <summary>Spares the other side gives now (2.27.0): they may cross the dock (DockGate), there is room for them, and it keeps its floor.</summary>
         public readonly int Drawable;
         /// <summary>How many can be crafted from the materials there are, after the life-critical reserve.</summary>
         public readonly int Craftable;

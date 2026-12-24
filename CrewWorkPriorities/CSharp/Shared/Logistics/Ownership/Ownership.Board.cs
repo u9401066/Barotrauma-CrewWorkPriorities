@@ -110,7 +110,7 @@ namespace CrewWorkPriorities
             if (item == null || item.Removed || Skipped(item, now)) { return false; }
             if (b.Carrier != 0) { return !TakeGate.Hauled(item) && item.GetRootInventoryOwner() is Character c && c.ID == b.Carrier; }
             var lying = HomeScope.PlaceOf(item.Submarine);
-            return lying != HomePlace.Away && lying != b.To && item.GetRootInventoryOwner() is not Character;
+            return lying != HomePlace.Away && lying != b.To && item.GetRootInventoryOwner() is not Character && DockGate.May(item, b.To, DrawNeed.Return, out _);
         }
 
         /// <summary>Where the item is (its room, or its container's, or its carrier's).</summary>

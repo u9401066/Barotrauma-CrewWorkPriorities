@@ -9,8 +9,8 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The spares: every loose item of home that fits some machine, listed by one pass over the items at most every few
     /// seconds, each with the home place it belongs to; and which one a swap takes. The machine's own place first; the
-    /// other place only as the ownership boundary allows (<see cref="HomeScope.MayDraw"/>: a life-critical swap, with
-    /// nothing usable in its own place, above the other place's reserve).
+    /// other place only as the dock's gate allows (<see cref="DockGate"/>: a life-critical swap, with
+    /// nothing usable in its own place, above the reserve; an empty station generator above what the sub keeps).
     /// </summary>
     internal static partial class Refuel
     {
@@ -68,7 +68,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The best spare for this machine (<paramref name="bot"/>: one it may take; null: any, to know whether there is one):
-        /// its own place's first; otherwise the other place's, if <see cref="HomeScope.MayDraw"/> allows it for this
+        /// its own place's first; otherwise the other place's, if <see cref="DockGate.May"/> allows it for this
         /// <paramref name="need"/>. Only spares the machine's sub can be walked to from (the same sub or a joined one).
         /// A top-up (<paramref name="topUp"/>) is measured against the leave level, and never crosses (it is Normal).
         /// </summary>
@@ -89,14 +89,7 @@ namespace CrewWorkPriorities
             {
                 var fromThere = spares.Where(s => s.Place == source && Reachable(machine, s.Item) && Usable(machine, bot, s.Item, level, now, topUp)).ToList();
                 if (fromThere.Count == 0) { continue; }
-                int reserve = Reserve(source, machine, fromThere[0].Item);
-                // 2.22.7 review (canisters-3): the same keep as the harbor's spares carry (the sub's stock-ledger top-up too).
-                if (need == DrawNeed.Restock && source == HomePlace.Sub)
-                {
-                    reserve = System.Math.Max(reserve, System.Math.Max(Upkeep.SubKeepOf(fromThere[0].Item), Harbor.SubStockWant(fromThere[0].Item)));
-                }
-                if (!HomeScope.MayDraw(source, machine.Place, need, fromThere.Count, reserve, consumerHasUsable: false)) { continue; }
-                if (Best(machine, bot, level, now, s => s.Place == source, topUp) is Item other) { return other; }
+                if (Best(machine, bot, level, now, s => s.Place == source && DockGate.May(s.Item, machine.Place, need, out _, fromThere.Count), topUp) is Item other) { return other; }
             }
             return null;
         }
@@ -163,13 +156,6 @@ namespace CrewWorkPriorities
         /// station's reserve, the sub's keep and the arrival report aren't met by 40-64 % tanks.
         /// </summary>
         private static bool Counts(Machine machine, float condition) => Worth(machine, condition, 0f, false, partials: false);
-
-        /// <summary>
-        /// What the other place keeps for itself: the station its &lt;Home reserveoxygen reservefuel&gt;; the sub what its
-        /// readiness list wants aboard of that kind (one oxygen tank per crew member by default).
-        /// </summary>
-        private static int Reserve(HomePlace source, Machine machine, Item sample) =>
-            source == HomePlace.Station ? (machine.Oxygen ? HomeScope.Settings.ReserveOxygen : HomeScope.Settings.ReserveFuel) : Readiness.SubKeeps(sample);
 
         /// <summary>Usable spares of the station for its oxygen machines and for the others (the arrival report and the readiness line).</summary>
         private static (int Oxygen, int Fuel, string OxygenName, string FuelName) CountStationSpares(double now)

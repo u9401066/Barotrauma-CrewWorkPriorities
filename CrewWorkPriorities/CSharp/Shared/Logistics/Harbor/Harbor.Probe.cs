@@ -16,8 +16,8 @@ namespace CrewWorkPriorities
         /// <summary>Game seconds at which this stay began (no stay: ever).</summary>
         internal static double StaySince => stay.On ? stay.Since : double.NegativeInfinity;
 
-        /// <summary>The balance would let this item cross the dock now, as anything but air and energy (the smoke check asks it about real items).</summary>
-        internal static bool MayCross(Item item) => MayGive(item, life: false, GameClock.Now);
+        /// <summary>The balance would let this item cross the dock now (the smoke check asks it about real items).</summary>
+        internal static bool MayCross(Item item) => MayGive(item, HomeScope.PlaceOf(item.Submarine) == HomePlace.Station ? HomePlace.Sub : HomePlace.Station, GameClock.Now, out _);
 
         /// <summary>The items the open carries hold, with their task (to the station, aboard, tidy) and their bot (null: offered, not granted).</summary>
         internal static IEnumerable<(HomeTask Task, Item Item, Character Bot)> Carried =>

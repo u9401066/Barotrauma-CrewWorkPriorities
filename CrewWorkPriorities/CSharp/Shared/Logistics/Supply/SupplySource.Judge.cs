@@ -119,17 +119,17 @@ namespace CrewWorkPriorities
             {
                 onSide = lying != HomePlace.Away && lying == f.Side;
                 across = lying != HomePlace.Away && !onSide && f.Place != HomePlace.Away;
-                ownership = f.Need == DrawNeed.Rescue
-                    ? (onSide ? HomeScope.RescueSource(lying, f.Side, origin, f.Consumer, ownSide) : HomeScope.RescueAcross(lying, f.Place, origin, f.Consumer, ownHome))
-                    : HomeScope.MayDraw(owner, f.Consumer, f.Need, int.MaxValue, 0, onSide ? ownSide : ownHome);
+                ownership = f.Need != DrawNeed.Rescue || (onSide ? HomeScope.RescueSource(lying, f.Side, origin, f.Consumer, ownSide) : HomeScope.RescueAcross(lying, f.Place, origin, f.Consumer, ownHome));
             }
             else
             {
                 // A delivery: our own sub's anywhere; the station's (joined) only for a flagged need (2.22.10.1's StationSpare).
                 onSide = lying == HomePlace.Sub || (lying == HomePlace.Station && f.Need != DrawNeed.Normal && HomeScope.IsHome(item.Submarine ?? root?.Submarine));
                 across = false;
-                ownership = HomeScope.MayDraw(owner, f.Consumer, f.Need, int.MaxValue, 0, ownSide);
+                ownership = true;
             }
+            // The other side's: what the dock's gate says of it.
+            if (!own && ownership) { ownership = DockGate.May(item, f.Consumer, f.Need, out _, has: !f.Sided || onSide ? ownSide : ownHome); }
             return new SupplyFacts(
                 broken: item.Removed || item.Condition <= 0f,
                 illegitimate: HomeScope.Foreign(item),

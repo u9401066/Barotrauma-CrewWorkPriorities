@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
     /// One supply question (2.22.10.2 C0): who takes the item, who uses it, for whom, where, under which draw need, and whether a
     /// life is at stake. <see cref="Life"/> with &lt;CareFixes bringacross&gt; on lets both sides of the dock count (SPEC §1.2:
     /// in an emergency the sub's and our station's tables and equipment are shared); otherwise the ownership boundary of
-    /// <see cref="Need"/> holds (HomeScope.MayDraw, HomeScope.RescueSource). K1: an ask with a taker is judged on the side of
+    /// <see cref="Need"/> holds (DockGate, HomeScope.RescueSource). K1: an ask with a taker is judged on the side of
     /// the dock where the item is used (the site's, the patient's, else the user's); a delivery (no taker: whoever brings it
     /// walks over the dock for that very item) only by the ownership boundary, as Teamwork's spare search always was.
     /// </summary>
@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
         public readonly Character Patient;
         /// <summary>Where it is used (an operating table or bed); null: by the patient.</summary>
         public readonly Item Site;
-        /// <summary>The ownership boundary's need (HomeScope.MayDraw).</summary>
+        /// <summary>The ownership boundary's need (DockGate).</summary>
         public readonly DrawNeed Need;
         /// <summary>A life is at stake: both dock sides (with bringacross), the reserve ignored, harm a last resort.</summary>
         public readonly bool Life;

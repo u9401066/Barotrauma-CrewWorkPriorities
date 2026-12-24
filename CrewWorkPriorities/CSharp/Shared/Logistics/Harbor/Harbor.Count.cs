@@ -126,13 +126,6 @@ namespace CrewWorkPriorities
                 : item.Container == null && HomeScope.PlaceOf(item.Submarine) == HomePlace.Station && HomeScope.Origin(item, quiet: true) == HomePlace.Station;
         }
 
-        /// <summary>
-        /// What the station keeps of a kind by the last table (null: no row): a crewmate who takes his own kit there leaves as much as a load to
-        /// the sub would (<see cref="StockTargets.StationSpares"/>). Of what it never gives back, what it wants.
-        /// </summary>
-        internal static int? StationKeeps(ItemPrefab prefab) =>
-            table.Count > 0 && rowOf.TryGetValue(prefab, out var row) && row != null ? row.Station.Keep == BalanceSide.All ? row.Station.Want : row.Station.Keep : null;
-
         /// <summary>The item counts for its row: usable for what the row is for.</summary>
         private static bool Good(BalanceRow row, Item item) =>
             row.Target is StockTarget t ? StockTargets.Usable(t, item)
@@ -142,25 +135,52 @@ namespace CrewWorkPriorities
             : item.Condition > 0f;
 
         /// <summary>
-        /// The item may go to the other side: nobody's, free by the players-first rule, in a plain cabinet or crate (or loose), kept for no
-        /// operation, no gun's or machine's load, no source of harm, and not over the dock already this stay. <paramref name="life"/>: air
-        /// and energy, also what a player put where it is or keeps in a cabinet he set (as the station's spares always did).
+        /// The item may go to <paramref name="to"/> as stock, or why not: the dock's gate lets it, nobody has it, is on his way for it or failed
+        /// with it just now, and it lies empty in a plain cabinet or crate (or loose), in no bin.
         /// </summary>
-        private static bool MayGive(Item item, bool life, double now)
+        private static bool MayGive(Item item, HomePlace to, double now, out string why)
         {
-            if ((!life && Marked(item)) || crossed.Contains(item) || Claimed(item)) { return false; }
-            if (!Takeable(item, null, now) || !Storage.HoldsSpares(item.Container)) { return false; }
-            if (item.Container != null && look.LoaderItems.Contains(item.Container)) { return false; }
-            return !Armory.IsIssued(item) && !Armory.InsideWeapon(item) && !Hazards.CarriesSource(item) && !Empties.InBin(item) && !Precious.HasHome(item) &&
-                (item.OwnInventory == null || item.OwnInventory.IsEmpty() || item.GetComponent<Wearable>() != null || IsGun(item));
+            if (!DockGate.May(item, to, DrawNeed.Restock, out why)) { return false; }
+            why = Claimed(item) || !Takeable(item, null, now) ? "有人要用，或剛才沒搬成"
+                : !Storage.HoldsSpares(item.Container) || Empties.InBin(item) ? "不在一般的櫃子裡"
+                : item.OwnInventory != null && !item.OwnInventory.IsEmpty() && item.GetComponent<Wearable>() == null && !IsGun(item) ? "裡面還有東西" : null;
+            return why == null;
         }
 
-        /// <summary>A player put it where it is, or keeps it in a cabinet he set: it stays there.</summary>
-        private static bool Marked(Item item) => Storage.PlayerPlaced(item) || Storage.PlayerHome(item.Container) || Storage.PlayerHome(item.RootContainer);
+        /// <summary>The station gives the sub this piece now: it may go, or somebody is bringing it already (the stock targets' count).</summary>
+        internal static bool Gives(Item item, double now) => (onTheWay.TryGetValue(item, out var to) && to == HomePlace.Sub) || MayGive(item, HomePlace.Sub, now, out _);
 
-        /// <summary>A spare of the station counts as one the sub can have (the stock targets' count): of air and energy any, else none a player marked.</summary>
-        internal static bool MayLeave(StockTarget t, Item item) =>
-            (t.Variant.Length == 0 && t.Kind is StockKind.O2Tanks or StockKind.FuelRods or StockKind.Cells) || !Marked(item);
+        /// <summary>
+        /// What never crosses the dock (<see cref="DockGate.StaysPut"/>), in words (null: it may): a mission's cargo, what the armory issued,
+        /// a weapon's or loader's rounds, a thing with a place of its own, and but for a rescue what an operation or a hand-over keeps
+        /// (the operation's own fetch is one) and what does harm.
+        /// </summary>
+        internal static string StaysPut(Item item, DrawNeed need) =>
+            HomeScope.Foreign(item) ? "任務的貨"
+            : Armory.IsIssued(item) || Armory.InsideWeapon(item) || (item.Container != null && look.LoaderItems.Contains(item.Container)) ? "武器或裝備在用"
+            : Precious.HasHome(item) ? "它有自己的位置"
+            : need == DrawNeed.Rescue ? null
+            : FloorSweep.Kept(item) ? FloorSweep.KeptWords(item)
+            : Hazards.CarriesSource(item) ? "會傷到旁邊的人" : null;
+
+        /// <summary>It crossed the dock this stay and stays where it went.</summary>
+        internal static bool Crossed(Item item) => crossed.Contains(item);
+
+        /// <summary>
+        /// How many of the thing's kind that side keeps for itself (<see cref="DockGate.FloorOf"/>), by the last table; of a kind it
+        /// doesn't know, or away from home, the sub's own needs (<see cref="BoatFloor"/>) and the station's &lt;HomeStock stationkeep&gt;.
+        /// </summary>
+        internal static int FloorOf(Item sample, HomePlace side)
+        {
+            if (sample?.Prefab == null) { return 0; }
+            bool station = side == HomePlace.Station;
+            if (table.Count > 0 && rowOf.TryGetValue(sample.Prefab, out var row) && row != null)
+            {
+                var s = station ? row.Station : row.Boat;
+                return s.Keep == BalanceSide.All ? s.Want : s.Keep;
+            }
+            return station ? StockTargets.Settings.StationKeep : BoatFloor(sample);
+        }
 
         /// <summary>
         /// The row a kind of item belongs to (null: none; the first that fits): a module's crate, what the station's generators burn, a stock

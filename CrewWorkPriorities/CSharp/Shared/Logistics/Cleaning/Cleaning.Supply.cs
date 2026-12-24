@@ -26,8 +26,6 @@ namespace CrewWorkPriorities
         private static List<Item> bottles => Mine.bottles;
         /// <summary>Scratch: the bottles of one side of the dock.</summary>
         private static readonly List<Item> subBottles = new List<Item>(), stationBottles = new List<Item>();
-        /// <summary>The station's refuelable devices, whatever they burn (<see cref="ReadLayout"/>, once a minute).</summary>
-        private static List<Item> fuelMachines => Mine.fuelMachines;
         /// <summary>Scratch of the item scans.</summary>
         private static List<Item> found => Mine.found;
         /// <summary>The stock row asked for while no sprayer is at home (empty: none asked for).</summary>
@@ -154,7 +152,7 @@ namespace CrewWorkPriorities
                 else { (station ? stationBottles : subBottles).Add(item); }
             }
             if (sample == null) { return "一瓶都沒有"; }
-            int subKeep = SubKeep(sample), stationKeep = StationKeep(sample.Prefab);
+            int subKeep = DockGate.FloorOf(sample, HomePlace.Sub), stationKeep = DockGate.FloorOf(sample, HomePlace.Station);
             AddFree(subBottles, subKeep);
             AddFree(stationBottles, stationKeep);
             return $"{sample.Name}：船上 {subBottles.Count} 瓶、要留 {subKeep}，哨站 {stationBottles.Count} 瓶、要留 {stationKeep}";
@@ -179,34 +177,6 @@ namespace CrewWorkPriorities
             foreach (var carry in Harbor.Carried) { if (carry.Item == item) { return true; } }
             foreach (var job in StockTargets.Jobs) { if (job.Item == item) { return true; } }
             return false;
-        }
-
-        /// <summary>What the sub keeps of the liquid: the readiness list with the medic's share, the ledger's targets, the medical kit's need.</summary>
-        private static int SubKeep(Item sample)
-        {
-            int keep = Math.Max(Upkeep.SubKeepOf(sample), Harbor.SubStockWant(sample));
-            foreach (var row in StockLedger.All)
-            {
-                if (row.Side == HomeSide.Sub && row.Id.Kind == StockKind.Medicine && row.Id.Variant == sample.Prefab.Identifier.Value) { keep = Math.Max(keep, row.Want); }
-            }
-            return keep;
-        }
-
-        /// <summary>
-        /// What the station keeps for the machines that burn this liquid: the spares target for as many as there are, counted
-        /// from the devices themselves, so it holds while &lt;Refuel station&gt; is off and while the harbor's scan rests (a busy
-        /// stay); at least the harbor's own target, which adds this stay's use. 0: nothing there burns it.
-        /// </summary>
-        private static int StationKeep(ItemPrefab liquid)
-        {
-            int machines = 0, known = 0;
-            foreach (var item in fuelMachines) { if (item.Submarine == HomeScope.Station && Refuel.RunsOn(item, liquid)) { machines++; } }
-            foreach (var item in Refuel.StationMachineItems) { if (Refuel.RunsOn(item, liquid)) { known++; } }
-            machines = Math.Max(machines, known);
-            if (machines == 0) { return 0; }
-            int keep = Harbor.SparesTarget(false, machines, HomeScope.Settings.ReserveFuel, 0);
-            foreach (var line in Harbor.SpareLines) { if (!line.Oxygen) { keep = Math.Max(keep, line.Target); } }
-            return keep;
         }
 
         /// <summary>

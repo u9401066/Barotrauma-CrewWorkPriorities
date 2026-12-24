@@ -130,8 +130,7 @@ namespace CrewWorkPriorities
         /// item). 2.22.7 recheck 4 (r4b-1, r4b-2) and recheck 5: judged against its ledger row, not its prefab (r5a-3): on the
         /// sub, the row's surplus; at the station, the station's spares of the row above what it keeps for the sub (r5a-2); less
         /// the sale moves at that place wanted, under way or done since the ledger's last count of every kind the row counts (the
-        /// pile's items are no stock, StockTargets.SpotOf). A kind a station target counts (the station's O2 tanks, its reactor
-        /// fuel, r5a-1) is never sold from the station.
+        /// pile's items are no stock, StockTargets.SpotOf).
         /// </summary>
         private static bool ForSale(Item item, double now, HomePlace place)
         {
@@ -147,26 +146,10 @@ namespace CrewWorkPriorities
             if (ItemCatalog.Of(item)?.TurretAmmo == true || TakeGate.Judge(item) != PlayerFirstVerdict.Free) { return false; }
             var kind = KindOf(item.Prefab);
             if (kind is StoreKind.Medicine or StoreKind.MedicalDevice or StoreKind.Weapon or StoreKind.Ammo or StoreKind.Explosive) { return false; }
-            if (place == HomePlace.Station && StationKeeps(item.Prefab)) { return false; }
             salesAt = place;
             int surplus = place == HomePlace.Station ? StockLedger.StationSurplusOf(item.Prefab, salesOfRow) : StockLedger.SurplusOf(item.Prefab, salesOfRow);
             if (surplus != int.MinValue) { return surplus > 0; }
             return kind is StoreKind.Salvage or StoreKind.Other;
-        }
-
-        /// <summary>
-        /// 2.22.7 recheck 4 (r4b-2): a station target (StockTargets, HomeSide.Station) counts this kind. The generators' fuel target
-        /// (StockKind.ReactorFuel) has no prefab rule of its own (PrefabMay): 2.26.2, what those generators burn (rods have a target now).
-        /// </summary>
-        private static bool StationKeeps(ItemPrefab prefab)
-        {
-            foreach (var t in StockTargets.Settings.Targets)
-            {
-                if (t.Side != HomeSide.Station) { continue; }
-                bool fuel = t.Kind == StockKind.ReactorFuel && t.Variant.Length == 0;
-                if (fuel ? Refuel.StationBurns(prefab) : StockTargets.PrefabMay(t, prefab)) { return true; }
-            }
-            return false;
         }
 
         /// <summary>Sale moves done since the ledger's last count (StockLedger.HaveAt): their kind, home place and when (Have still holds them).</summary>

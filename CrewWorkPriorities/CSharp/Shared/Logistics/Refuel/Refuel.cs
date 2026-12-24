@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// while its air is at stake (&lt;Refuel sub&gt;, <see cref="Wanted"/>). Below its threshold, empty, or running out,
     /// one free bot (<see cref="HomeScope.Available"/>, on the machine's sub or one joined to it, <see cref="HomeScope.BotScore"/>)
     /// brings the fullest fitting spare of the machine's own place (the other place only for a life-critical swap, above
-    /// its reserve: <see cref="HomeScope.MayDraw"/>), swaps it in and takes the old one to a tank shelf of its place
+    /// its reserve: <see cref="DockGate"/>), swaps it in and takes the old one to a tank shelf of its place
     /// (<see cref="AIObjectiveRefuel"/>). A chore while the air is fine (in the station behind the sub's own work, under
     /// &lt;Home stationhands subwatch&gt;: <see cref="HomeScope.MayWorkAt"/>), life-critical (<see cref="CriticalPriority"/>)
     /// when people's air is at stake (<see cref="Awareness.AirFailing(Hull, float)"/>). The machines are tended in the home

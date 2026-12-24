@@ -139,7 +139,6 @@ namespace CrewWorkPriorities
             left.Clear();
             ventRooms.Clear();
             furnished.Clear();
-            fuelMachines.Clear();
             petRooms.Clear();
             flooded.Clear();
             nextLayout = 0;
@@ -147,20 +146,17 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Which rooms at home have a vent that can be infested, which are furnished, and the station's refuelable devices (one walk
-        /// of the item list a minute).
+        /// Which rooms at home have a vent that can be infested, and which are furnished (one walk of the item list a minute).
         /// </summary>
         private static void ReadLayout()
         {
             ventRooms.Clear();
             furnished.Clear();
-            fuelMachines.Clear();
             var world = ItemScan.World;
             for (int i = 0; i < world.Count; i++)
             {
                 var item = world[i];
                 if (item.Removed || item.CurrentHull == null || !HomeScope.IsHome(item.Submarine)) { continue; }
-                if (item.Submarine == HomeScope.Station && Refuel.Refuelable(item)) { fuelMachines.Add(item); }
                 if (VentFacts.Furnishes(item)) { furnished.Add(item.CurrentHull); }
                 if (VentFacts.Read(item) is VentState vent && (vent.CanBe || vent.Infested)) { ventRooms.Add(item.CurrentHull); }
             }

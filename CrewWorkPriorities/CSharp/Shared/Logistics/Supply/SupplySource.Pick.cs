@@ -4,7 +4,7 @@
 // rescue gate had judged). Kept from 2.22.10.1 and its reviews: the side of the dock where the item is used first, then over the
 // dock (bringacross, a life at stake); the best remedy first over the dock (medical-r1-1); next to a source of harm only for a
 // life-critical patient and only when no safe copy of any of them is there (correct-r8-2); the consumer's own first (the other
-// place's only while it has none: HomeScope.RescueSource/RescueAcross/MayDraw); a delivery from the station only stored or loose
+// place's only while it has none: HomeScope.RescueSource/RescueAcross, DockGate); a delivery from the station only stored or loose
 // and above a critical need's reserve (StationSpare). Not hot: asked at a decision (about once a second per errand at most).
 using Barotrauma;
 using Microsoft.Xna.Framework;
@@ -161,7 +161,7 @@ namespace CrewWorkPriorities
             return s.FarOwn ?? (s.SideOwn == null ? s.FarOther : null);
         }
 
-        /// <summary>A flagged need's reserve keeps the other place's copies (HomeScope.MayDraw: a critical need or a restock only above it).</summary>
+        /// <summary>A flagged need's reserve keeps the other place's copies (as DockGate: a critical need or a restock only above it).</summary>
         private static bool ReserveKeeps(in Slots s, in Frame f) =>
             f.Reserve > 0 && (f.Need == DrawNeed.Critical || f.Need == DrawNeed.Restock) && s.OthersLeft <= f.Reserve;
 

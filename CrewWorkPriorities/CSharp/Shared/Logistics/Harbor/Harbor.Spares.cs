@@ -70,11 +70,25 @@ namespace CrewWorkPriorities
         private static readonly List<StockGap> spareKeepGaps = new List<StockGap>();
 
         /// <summary>
+        /// What the sub keeps of the thing's kind whatever the station lacks: its readiness list with the medic's share, its stock target,
+        /// the medical kit's need.
+        /// </summary>
+        private static int BoatFloor(Item sample)
+        {
+            int keep = Math.Max(Upkeep.SubKeepOf(sample), SubStockWant(sample));
+            foreach (var row in StockLedger.All)
+            {
+                if (row.Side == HomeSide.Sub && row.Id.Kind == StockKind.Medicine && row.Id.Variant == sample.Prefab.Identifier.Value) { keep = Math.Max(keep, row.Want); }
+            }
+            return keep;
+        }
+
+        /// <summary>
         /// What the sub's stock targets want of this spare's kind (0: no target, or &lt;HomeFixes stock&gt; off; 2.22.7: the
         /// ledger's top-up, <see cref="KeepOf"/>): the sub keeps at least that much, so a station spare carried over is never
-        /// what is brought straight back. Also the sub's keep for the station fuel draw (Refuel.PickSpare, canisters-3).
+        /// what is brought straight back.
         /// </summary>
-        internal static int SubStockWant(Item sample)
+        private static int SubStockWant(Item sample)
         {
             spareKeepGaps.Clear();
             StockTargets.Gaps(HomeSide.Sub, spareKeepGaps);

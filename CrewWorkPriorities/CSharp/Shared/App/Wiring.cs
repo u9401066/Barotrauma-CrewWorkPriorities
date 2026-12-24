@@ -92,6 +92,10 @@ namespace CrewWorkPriorities
             TakeGate.PlayerMovedWithin = Ownership.PlayerTouchedWithin;
             TakeGate.MovedBy = Ownership.PlayerToucher;
             TakeGate.StaySince = () => Harbor.StaySince;
+            // 2.27.0: what the dock's gate asks: how many a side keeps, what never crosses, what crossed this stay.
+            DockGate.FloorOf = Harbor.FloorOf;
+            DockGate.StaysPut = Harbor.StaysPut;
+            DockGate.Crossed = Harbor.Crossed;
             TakeGate.InDeconBin = DeconBins.Holds;
             TakeGate.Hauled = item => BulkHaul.Claims(item) || Harbor.Carries(item); // 2.23.0; 2.26.2: what somebody carries over the dock too
             // A known sub repair that can't be worked on now (waiting for the pumps, shut in for a fire) doesn't hold the station's.

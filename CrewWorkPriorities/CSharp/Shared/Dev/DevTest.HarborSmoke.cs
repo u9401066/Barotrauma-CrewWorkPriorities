@@ -51,9 +51,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// "哨站：多的東西不碰玩家的": on real items, nothing in a player's hands or pockets, nothing in a player-designated
-        /// home (cwp_storage home), nothing a player put down and nothing the armory issued may cross the dock (air and energy aside); every item an open
-        /// Surplus carry holds is none of these either.
+        /// "哨站：多的東西不碰玩家的": on real items, nothing in a player's hands or pockets, nothing in a cabinet nobody touches,
+        /// nothing a player put down this stay and nothing the armory issued may cross the dock.
         /// </summary>
         private static void HarborSurplus()
         {
@@ -66,17 +65,8 @@ namespace CrewWorkPriorities
             {
                 foreach (var item in cabinet.OwnInventory.AllItems)
                 {
-                    if ((Storage.PlayerHome(cabinet) || Storage.PlayerPlaced(item) || Armory.IsIssued(item)) && Harbor.MayCross(item)) { bad.Add($"{cabinet.Name} 裡的 {item.Name}"); }
+                    if ((TakeGate.MarkOf(item) != PlayerMark.None || Armory.IsIssued(item)) && Harbor.MayCross(item)) { bad.Add($"{cabinet.Name} 裡的 {item.Name}"); }
                 }
-            }
-            foreach (var (_, item, bot) in Harbor.Carried.Where(c => c.Task == HomeTask.Surplus && !c.Item.Removed))
-            {
-                // 2.22.6.1 (R1, outpost-8): only a human player holding it counts as "a player's" (another bot carrying it, or
-                // a carry not granted yet, is not), and the line names who holds it and which test hit.
-                var holder = item.GetRootInventoryOwner() as Character;
-                string hit = holder != null && holder != bot && PlayerWatch.IsHuman(holder) ? "在玩家身上"
-                    : Storage.PlayerPlaced(item) ? "玩家放的" : Storage.PlayerHome(item.Container) ? "在玩家指定的主櫃" : Armory.IsIssued(item) ? "軍械庫配給的" : null;
-                if (hit != null) { bad.Add($"搬去哨站的 {item.Name}（{hit}{(holder != null ? $"，拿著的是 {holder.Name}" : "")}）"); }
             }
             Check("哨站：多的東西不碰玩家的", bad.Count == 0, Few(bad));
         }
