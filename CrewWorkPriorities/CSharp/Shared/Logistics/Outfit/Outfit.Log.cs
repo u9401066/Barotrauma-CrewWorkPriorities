@@ -19,7 +19,10 @@ namespace CrewWorkPriorities
         /// <summary>Logs the outcome of a finished swap; a failed item is skipped for a while, a changed slot holds.</summary>
         internal static void Settle(AIObjectiveManager manager, Character character, double now)
         {
-            if (!states.TryGetValue(character, out var state) || state.Objective == null || manager.Objectives.Contains(state.Objective)) { return; }
+            if (!states.TryGetValue(character, out var state) || state.Objective == null) { return; }
+            // 2.26.2: a player has just dressed it: a change begun before that is called off, nobody's fault.
+            if (Ownership.Dressed(character) && manager.Objectives.Contains(state.Objective)) { Executor.Trips.Drop(manager, state.Objective, TripEnd.Preempted, "玩家剛換過他的裝備"); }
+            if (manager.Objectives.Contains(state.Objective)) { return; }
             var objective = state.Objective;
             var yieldTo = state.YieldTo;
             state.Objective = null;

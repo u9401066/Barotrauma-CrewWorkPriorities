@@ -14,6 +14,7 @@ namespace CrewWorkPriorities
     {
         /// <summary>A gift from a player, marked on the item so it holds across rounds (the campaign keeps the bot's inventory).</summary>
         private static readonly Identifier GivenTag = "cwpgiven".ToIdentifier();
+        private static readonly Identifier MobileContainer = "mobilecontainer".ToIdentifier();
 
         /// <summary>Part of the bot's own loadout (a carry/wear entry, a job item) or kept weapons (&lt;Arm keep&gt;).</summary>
         internal static bool IsLoadout(Character character, Item item)
@@ -23,8 +24,14 @@ namespace CrewWorkPriorities
             if (profile.Arm?.Keep == true && Weapons.IsWeapon(item)) { return true; }
             if (Loadout.CarryFor(character, profile).Any(e => e.Matches(item)) || profile.Wear.Any(e => e.Matches(item))) { return true; }
             var job = character.Info?.Job;
-            return job != null && job.Prefab.GetJobItems(job.Variant, _ => true).Any(j => j.ItemIdentifier == item.Prefab.Identifier);
+            return job != null && !GunRuled(character, item) && job.Prefab.GetJobItems(job.Variant, _ => true).Any(j => j.ItemIdentifier == item.Prefab.Identifier);
         }
+
+        /// <summary>
+        /// 2.26.2: a pistol, on a bot that keeps one everyday gun: the one its job started it with is judged like any other (a captain
+        /// kept both). Not a job's stun gun or harpoon gun: nobody would hand it out again.
+        /// </summary>
+        private static bool GunRuled(Character character, Item item) => Weapons.Get(item) is { IsWeapon: true, Tier: WeaponTier.Sidearm } && Sidearm.ArmOf(character) != null;
 
         /// <summary>A player put it on this bot (this round, or marked from an earlier one).</summary>
         internal static bool IsGiven(Item item, Character character) =>
@@ -87,19 +94,24 @@ namespace CrewWorkPriorities
                 var worn = inv.GetItemInLimbSlot(entry.Slot);
                 if (!Loadout.WearDone(character, entry, worn)) { Quota(i => entry.Matches(i) && entry.FitsSlot(i), 1, $"穿戴：{entry.Label}", i => Loadout.ScoreItem(entry, i)); }
             }
+            // 2.26.2: a spare lies in a slot or a bag. The battery in the lamp on a gun was taken for the baton's spare, and the gun stayed for it.
+            var bags = Pockets.Bags(character, inv);
+            bool Spare(Item it) => it.Container == null || it.Container.HasTag(MobileContainer) || bags.Any(b => b.Item == it.Container);
             // One spare fill besides what is loaded in the tools.
             foreach (var entry in profile.Carry.Cast<GearEntry>().Concat(profile.Wear).Where(e => e.Fill.Length > 0))
             {
-                Quota(i => entry.IsFill(i) && !(i.Container != null && entry.Matches(i.Container)) && i.ConditionPercentage >= SpentBelow, 1, $"備用填充：{entry.Label}", i => i.ConditionPercentage);
+                Quota(i => entry.IsFill(i) && Spare(i) && i.ConditionPercentage >= SpentBelow, 1, $"備用填充：{entry.Label}", i => i.ConditionPercentage);
             }
             var job = character.Info?.Job;
             if (job != null)
             {
+                // The rounds of a job's pistol go with it.
+                var orphans = new HashSet<ItemPrefab>(Armory.RoundsLeftOver(character, null).Select(r => r.Prefab));
                 foreach (var jobItem in job.Prefab.GetJobItems(job.Variant, _ => true))
                 {
                     var id = jobItem.ItemIdentifier;
                     // The wrench it started with, while it carries something that does its job: back to a cabinet.
-                    Quota(i => i.Prefab.Identifier == id && !Toolkit.Replaced(i, kept.Keys), Math.Max(1, jobItem.Amount), "職業物品");
+                    Quota(i => i.Prefab.Identifier == id && !GunRuled(character, i) && !orphans.Contains(i.Prefab) && !Toolkit.Replaced(i, kept.Keys), Math.Max(1, jobItem.Amount), "職業物品");
                 }
             }
             // 2.21.1 (D-03, <StationFixes stowfire>): one working extinguisher while the bot still fights a fire (Tidy.Fire.cs).
@@ -110,10 +122,10 @@ namespace CrewWorkPriorities
                 Quota(i => i.HasTag(MedicalTag), int.MaxValue, "醫官的藥");
             }
             // One spare tank: a good one (half full or more), the fullest; a spent one is junk for tidying to take to a shelf.
-            Quota(i => i.HasTag(Tags.OxygenSource) && !DivingGear.IsDivingGear(i.Container) && i.ConditionPercentage >= 50f, 1, "備用氧氣瓶", i => i.ConditionPercentage);
+            Quota(i => i.HasTag(Tags.OxygenSource) && Spare(i) && !DivingGear.IsDivingGear(i.Container) && i.ConditionPercentage >= 50f, 1, "備用氧氣瓶", i => i.ConditionPercentage);
 
-            // The sidearm every armed profile keeps on it (the locked one), with a spare stack.
-            Sidearm.AddKept(character, all, kept);
+            // The guns that stay on it, with their spare rounds (2.26.2: one rule, Domain/Gear/GunRules.cs).
+            Armory.KeepGuns(character, all, kept);
             var weapons = profile.Arm?.Keep == true ? all.Where(Weapons.IsWeapon).ToList() : new List<Item>();
             foreach (var it in all)
             {

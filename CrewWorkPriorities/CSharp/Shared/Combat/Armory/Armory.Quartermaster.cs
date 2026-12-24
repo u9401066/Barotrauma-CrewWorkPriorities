@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
         {
             foreach (var weapon in locked.Where(pool.Contains).OrderByDescending(i => BaseScore(arm, i)))
             {
-                if (handovers.Values.Any(h => h.Weapon == weapon) || failed.ContainsKey((bot, weapon))) { continue; }
+                if (handovers.Values.Any(h => h.Weapon == weapon) || FailedLately(bot, weapon)) { continue; }
                 // 2.22.7 (K4, jobswave2): on the board the hand-over is offered (Armory.Board.cs) and the board picks the keyholder.
                 if (ChoreBoard.On)
                 {
@@ -135,6 +135,8 @@ namespace CrewWorkPriorities
                 else
                 {
                     failed[(pair.Key, h.Weapon)] = now + FailCooldown;
+                    // 2.26.2: it stays on the one who fetched it, and goes back like any other the armory gave out.
+                    if (!h.Weapon.Removed && h.Weapon.GetRootInventoryOwner() == h.Keyholder) { NoteIssued(h.Keyholder, h.Weapon, h.Origin); }
                     Log.Line($"[CWP] 代領：{h.Keyholder.Name} 沒能把 {h.Weapon.Name} 交給 {pair.Key.Name}", Color.Orange);
                 }
             }

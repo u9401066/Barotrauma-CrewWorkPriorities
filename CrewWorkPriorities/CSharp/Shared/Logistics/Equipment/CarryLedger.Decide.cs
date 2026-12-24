@@ -93,8 +93,9 @@ namespace CrewWorkPriorities
             claim = LiveClaim(bot, item, now);
             if (claim != null) { return $"{claim.Owner}：{claim.Reason}"; }
             if (kept.TryGetValue(item, out var why)) { return why; }
-            // What it holds is kept (a medkit with the medic's medicine).
-            if (item.OwnInventory != null && item.OwnInventory.FindAllItems(kept.ContainsKey, recursive: true).Count > 0) { return "裝著要留的東西"; }
+            // What it holds is kept (a medkit with the medic's medicine); a gun only for what a player mounted on it, not for its rounds or a battery (2.26.2).
+            var gun = Weapons.IsWeapon(item) ? Weapons.Get(item) : null;
+            if (item.OwnInventory != null && item.OwnInventory.FindAllItems(i => gun != null ? Tidy.IsGiven(i, bot) && !Weapons.TaggedFor(i.Prefab, gun) : kept.ContainsKey(i), recursive: true).Count > 0) { return "裝著要留的東西"; }
             return null;
         }
 

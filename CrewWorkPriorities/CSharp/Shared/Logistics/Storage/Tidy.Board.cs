@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
         /// <summary>The bot's chosen stack is still to be put away: fresh, still on the bot, no trip under way.</summary>
         private static bool Offered(State state, double now) =>
             state.Objective == null && state.Want != null && now - state.WantAt <= WantFor && !state.Want.Removed &&
-            state.Want.GetRootInventoryOwner() == state.Bot && state.Bot is { Removed: false, IsDead: false };
+            state.Want.GetRootInventoryOwner() == state.Bot && state.Bot is { Removed: false, IsDead: false } && Armory.LeftBe(state.Bot) == null;
 
         /// <summary>The bot's pinned job (built once with its state).</summary>
         private static BoardJob MakeJob(State state) => new BoardJob
@@ -120,6 +120,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string AbortTidy(State state)
         {
+            // 2.26.2: a player is at its pockets, or was a moment ago: called away.
+            if (state.Objective != null && Armory.LeftBe(state.Bot) is string left) { return left; }
             if (state.Objective != null && Storage.LostPlace(state.Target, state.Item, state.Bot) is string lost) { return lost; }
             if (state.Objective == null || GameClock.Now - state.Started < TripTimeout) { return null; }
             var manager = (state.Bot?.AIController as HumanAIController)?.ObjectiveManager;

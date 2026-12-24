@@ -1,5 +1,6 @@
 using Barotrauma;
 using System;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
@@ -17,6 +18,8 @@ namespace CrewWorkPriorities
         /// <summary>Ranking value: combat priority unless overridden by &lt;Weapon score&gt;.</summary>
         public float Score;
         public Identifier[] Ammo = Array.Empty<Identifier>();
+        /// <summary>2.26.2: the kinds of rounds a bot may carry for it (<see cref="Weapons.IsAmmoFor"/>).</summary>
+        public readonly HashSet<ItemPrefab> Rounds = new HashSet<ItemPrefab>();
         /// <summary>What the requirement excludes although it carries an ammo tag (excludeditems=...).</summary>
         public Identifier[] AmmoExcluded = Array.Empty<Identifier>();
         public string AmmoSource = "無";

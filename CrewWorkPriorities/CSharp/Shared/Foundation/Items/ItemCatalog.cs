@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
             // Ammo: the reverse of each weapon's ammo list.
             foreach (var weapon in all.Values.Where(f => f.Weapon?.WeaponLike == true && f.Weapon.Ammo.Length > 0))
             {
-                foreach (var ammo in all.Values.Where(f => f.Prefab.Identifier.Value.Length > 0 && Weapons.IsAmmoFor(f.Prefab, weapon.Weapon)))
+                foreach (var ammo in all.Values.Where(f => f.Prefab.Identifier.Value.Length > 0 && Weapons.TaggedFor(f.Prefab, weapon.Weapon)))
                 {
                     ammo.AmmoFor.Add(weapon.Prefab);
                 }

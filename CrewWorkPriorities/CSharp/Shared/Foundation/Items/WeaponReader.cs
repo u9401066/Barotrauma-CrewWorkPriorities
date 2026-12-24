@@ -121,6 +121,71 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>What a weapon is fed with (<see cref="FeedOf"/>).</summary>
+        internal sealed class Feed
+        {
+            /// <summary>The identifiers and tags of its rounds that fit it (empty: it asks for none).</summary>
+            public string[] Ids = Array.Empty<string>();
+            /// <summary>What it leaves out although a tag fits.</summary>
+            public string[] Excluded = Array.Empty<string>();
+            /// <summary>The definitions of the rounds a bot may carry for it.</summary>
+            public readonly HashSet<XElement> Rounds = new HashSet<XElement>();
+        }
+
+        /// <summary>
+        /// 2.26.2: what a bot may carry for a weapon, by its own requirement (one inside a status effect is for that effect), each
+        /// thing judged by itself: it has a tag the weapon asks for, isn't excluded, and one of its slots takes it (the slots for a
+        /// second magazine count: a rifle's bullets go there, its first slot is for grenades). Of these only what shoots, where anything
+        /// does (not the battery of a coil gun); no grenades for a gun that fires bullets too; and no loose cartridge that goes
+        /// into one of its magazines: 114 guns of 77 mods list both, and a bot that found 30 cartridges inside another gun's magazines
+        /// thought itself supplied and carried a single one. When nothing would be left, the step isn't taken.
+        /// </summary>
+        public static Feed FeedOf(XElement root, Func<string, IEnumerable<XElement>> find)
+        {
+            var feed = new Feed();
+            var required = Children(root, "RangedWeapon").Concat(Children(root, "MeleeWeapon")).SelectMany(Contained).ToList();
+            var ids = required.SelectMany(RelatedIds).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (ids.Count == 0) { return feed; }
+            feed.Excluded = required.SelectMany(ExcludedIds).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            var containers = Children(root, "ItemContainer").ToList();
+            var slots = new HashSet<string>(containers.Concat(containers.SelectMany(c => Children(c, "SubContainer")))
+                .SelectMany(c => Children(c, "Containable")).SelectMany(RelatedIds), StringComparer.OrdinalIgnoreCase);
+            var excluded = new HashSet<string>(feed.Excluded, StringComparer.OrdinalIgnoreCase);
+            var rounds = new HashSet<XElement>(ids.SelectMany(find).Where(r => !Named(r, excluded)));
+            Narrow(rounds, r => Named(r, slots));
+            Narrow(rounds, r => Children(r, "Projectile").Any() || IsMagazine(r));
+            Narrow(rounds, r => !Named(r, "grenade"));
+            Narrow(rounds, r => !Named(r, "mobilebattery"));
+            var loaded = new HashSet<string>(rounds.Where(IsMagazine).SelectMany(Holds), StringComparer.OrdinalIgnoreCase);
+            Narrow(rounds, r => IsMagazine(r) || !Named(r, loaded));
+            // Nor the odd cartridge no magazine takes: one shot, counted as a whole load (a depleted uranium round for a rifle).
+            int magazines = rounds.Count(IsMagazine);
+            if (magazines * 2 >= rounds.Count) { Narrow(rounds, IsMagazine); }
+            feed.Rounds.UnionWith(rounds);
+            feed.Ids = ids.Where(id => rounds.Any(r => Named(r, id))).ToArray();
+            if (feed.Ids.Length == 0) { feed.Ids = ids.ToArray(); }
+            return feed;
+        }
+
+        /// <summary>Keeps what <paramref name="keep"/> says, unless that is nothing.</summary>
+        private static void Narrow(HashSet<XElement> rounds, Func<XElement, bool> keep)
+        {
+            if (rounds.Any(keep)) { rounds.RemoveWhere(r => !keep(r)); }
+        }
+
+        /// <summary>A magazine: it holds rounds and is none itself (a railgun shell with a payload is one).</summary>
+        private static bool IsMagazine(XElement item) => !Children(item, "Projectile").Any() && Holds(item).Any();
+
+        /// <summary>What goes into the item.</summary>
+        private static IEnumerable<string> Holds(XElement item) => Children(item, "ItemContainer").SelectMany(c => Children(c, "Containable")).SelectMany(RelatedIds);
+
+        /// <summary>The item has one of these identifiers or tags.</summary>
+        private static bool Named(XElement item, ICollection<string> names) =>
+            names.Count > 0 && (names.Contains(Attr(item, "identifier") ?? "") || List(Attr(item, "tags")).Any(names.Contains));
+
+        /// <summary>The item has this identifier or tag.</summary>
+        private static bool Named(XElement item, string name) => Is(Attr(item, "identifier"), name) || List(Attr(item, "tags")).Any(tag => Is(tag, name));
+
         /// <summary>2.26.0: what a round does where it hits, its blast included, and how far that blast reaches (px), counted as for <see cref="Read"/>.</summary>
         public static (float Hit, float Blast) Shot(XElement round, Func<string, bool> wound)
         {

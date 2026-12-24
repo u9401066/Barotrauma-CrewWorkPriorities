@@ -59,6 +59,26 @@ namespace CrewWorkPriorities
             return playerToucher.TryGetValue(item, out var who) ? who : null;
         }
 
+        /// <summary>2.26.2: when a player last put a gun, rounds or something to wear on each bot, or took it off.</summary>
+        private static Dictionary<Character, double> dressed => Mine.dressed;
+
+        /// <summary>
+        /// 2.26.2: a player changed what this bot wears or fights with within &lt;HomeFixes playerhold&gt;. It is left as he made it: what
+        /// he takes off counts as wanted off, not as lost (on 12-24 the bot was off for another gun in the same second, a crewmate for
+        /// the one he had laid down, and three others took their clothes off for it).
+        /// </summary>
+        internal static bool Dressed(Character bot) => bot != null && dressed.TryGetValue(bot, out double at) && GameClock.Now - at < Fixes.PlayerHold.Value;
+
+        /// <summary>A player puts the item on a bot, or takes it off one (into his hands, a cabinet, onto the floor: Escort's Item.Drop prefix).</summary>
+        internal static void NoteDressing(Item item, Character bot, Character player)
+        {
+            if (item == null || bot == null || bot == player || player?.IsPlayer != true || !Config.IsManagedBot(bot)) { return; }
+            NoteTouched(item, player);
+            if (item.GetComponent<Barotrauma.Items.Components.Wearable>() != null || Weapons.IsWeapon(item) ||
+                // Not a syringe: a syringe gun takes those, and is no weapon.
+                ItemCatalog.Of(item)?.AmmoFor.Any(p => Weapons.Get(p)?.IsWeapon == true) == true) { dressed[bot] = GameClock.Now; }
+        }
+
         /// <summary>2.22.1: a bot delivered the item to that player (into a machine's input, at their feet): counted as the player's move.</summary>
         internal static void NoteGiven(Item item, Character player)
         {
@@ -103,7 +123,12 @@ namespace CrewWorkPriorities
                 bool byPlayer = user != null && user.IsPlayer;
                 var holder = owner as Character ?? (owner as Item)?.GetRootInventoryOwner() as Character;
                 if (byPlayer || holder?.IsPlayer == true) { NoteTouched(item, byPlayer ? user : holder); }
-                if (byPlayer) { HomeScope.ClearOriginTags(item); }
+                if (byPlayer)
+                {
+                    HomeScope.ClearOriginTags(item);
+                    NoteDressing(item, holder, user);
+                    NoteDressing(item, item.GetRootInventoryOwner() as Character, user);
+                }
                 if (HomeScope.Station == null) { return; }
                 if (byPlayer)
                 {

@@ -34,6 +34,7 @@ namespace CrewWorkPriorities
             var locks = new List<string>();
             var hidden = new List<string>();
             var listed = new List<string>();
+            var guns = new List<string>();
             var bagKinds = new Dictionary<string, bool>();
             foreach (var bot in bots)
             {
@@ -58,6 +59,7 @@ namespace CrewWorkPriorities
                 }
                 LockSmoke(bot, junk, locks);
                 BagSmoke(bot, units, kept, now, hidden, bagKinds);
+                GunSmoke(bot, units, kept, now, guns);
                 if (bot.AIController is HumanAIController ai && CarryLedger.Settings.Unequipped > 0f)
                 {
                     foreach (var item in ai.unequippedItems)
@@ -84,6 +86,7 @@ namespace CrewWorkPriorities
             Check("攜帶：身上每件東西都有帳本記錄或收納要留的理由（沒有記錄的列出來）", noRecord.Count == 0, Few(noRecord));
             Check("攜帶：沒有東西同時被宣告要留又排進歸還", both.Count == 0, Few(both));
             Check("攜帶：玩家給的、陪同帶回的都不排進歸還", gifts.Count == 0, Few(gifts));
+            Check("攜帶：每人最多留一把平時的槍和一把重火力，留著的彈藥都有槍能用", guns.Count == 0, Few(guns));
             Check("攜帶：身上每個像袋子的容器，收納都看得到裡面（或裡面沒有沒人要的東西）", hidden.Count == 0, Few(hidden));
         }
 
@@ -105,6 +108,28 @@ namespace CrewWorkPriorities
             // 2.25.0: a pistol with rounds in it on the bot, and something heavier locked all the same (the review runs every 10 s).
             var pistol = Sidearm.Wears(bot, arm, locked) ? null : bot.Inventory.FindAllItems(i => Weapons.Get(i) is { Tier: WeaponTier.Sidearm, IsWeapon: true } p && Weapons.Works(i) && Armory.LoadedAmmo(i, p) > 0f, recursive: true).FirstOrDefault();
             if (pistol != null) { fails.Add($"{bot.Name}：身上有 {pistol.Name}#{pistol.ID}，鎖定的卻是 {locked.Name}#{locked.ID}（{Weapons.TierWord(info?.Tier ?? WeaponTier.None)}）"); }
+        }
+
+        /// <summary>
+        /// 2.26.2: what tidying would leave on the bot, whoever asks for it: more than one everyday gun or more than one heavy one, or
+        /// rounds that fit none of the guns on it, is a failure. Not counted: a player's gift, the profile's own, what a live claim keeps
+        /// (a fight, an escort, something it brings to somebody).
+        /// </summary>
+        private static void GunSmoke(Character bot, List<CarryLedger.Unit> units, Dictionary<Item, string> kept, double now, List<string> fails)
+        {
+            if (Sidearm.ArmOf(bot) == null) { return; }
+            var on = bot.Inventory.FindAllItems(Weapons.IsWeapon, recursive: true);
+            var stay = units.Select(u => u.Item).Where(i => CarryLedger.KeptBy(bot, i, kept, now, out _) != null && !Tidy.IsGiven(i, bot) && !Tidy.IsLoadout(bot, i) &&
+                !Escort.IsKit(i, bot) && (i == Sidearm.LockOf(bot) || CarryLedger.LiveClaim(bot, i, now) == null)).ToList();
+            foreach (var tier in new[] { WeaponTier.Sidearm, WeaponTier.Heavy })
+            {
+                var several = stay.Where(i => Weapons.IsWeapon(i) && Weapons.Get(i).Tier == tier).ToList();
+                if (several.Count > 1) { fails.Add($"{bot.Name}：{string.Join("、", several.Select(i => $"{i.Name}#{i.ID}"))} 都留著"); }
+            }
+            foreach (var rounds in stay.Where(i => !Weapons.IsWeapon(i) && i.GetComponent<Projectile>() != null && ItemCatalog.Of(i)?.AmmoFor.Count > 0))
+            {
+                if (!on.Any(g => Weapons.IsAmmoFor(rounds, Weapons.Get(g)))) { fails.Add($"{bot.Name}：{rounds.Name}#{rounds.ID} 沒有槍能用"); }
+            }
         }
 
         /// <summary>
