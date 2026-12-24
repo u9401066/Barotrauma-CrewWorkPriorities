@@ -102,9 +102,9 @@ namespace CrewWorkPriorities
             aloud = !fine;
             var speaker = Speech.ForStation(c => Speech.IsJob(c, "engineer") || Speech.IsJob(c, "mechanic"), HomeScope.Available);
             if (!HomeScope.IsManager(speaker)) { Say(speaker, words, "cwpstationpower"); return; }
-            warned = EndsSoon(worst);
             string text = Household.Bulletin(new[] { Row(now) ?? new HouseRow(words.Zh, HouseBy.Queued, HouseWeight.Power, words.Said, Plain(worst).Said) });
-            Speech.Say(speaker, Talk.Report, Topic.Damage, text, "cwpstationpower", (float)PanelEvery, crew: true);
+            // Held back by the radio's limits: the lights going out are still to be called.
+            if (Speech.Say(speaker, Talk.Report, Topic.Damage, text, "cwpstationpower", (float)PanelEvery, crew: true)) { warned = EndsSoon(worst); }
         }
 
         /// <summary>Short now, and what the batteries hold is nearly gone.</summary>

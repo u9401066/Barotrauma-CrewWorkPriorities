@@ -62,17 +62,22 @@ namespace CrewWorkPriorities
             var rows = Rows();
             if (rows.Count == 0) { return; }
             Log.Key(LogArea.Logistics, $"[CWP 母港] 家務清單：{string.Join("；", rows.Select(r => Line(r.Row)))}");
-            if (ManagerSays(Talk.Report, Topic.Readiness, Bulletin(rows.Select(r => r.Row)), "cwphousedock", 60f))
+            string his = Bulletin(rows.Select(r => r.Row));
+            // Docked again within the minute: his report still stands.
+            bool again = now - hisAt < DockHold && HomeScope.Manager != null;
+            if (again || ManagerSays(Talk.Report, Topic.Readiness, his, "cwphousedock", DockHold))
             {
-                (hisStay, wordAt) = (saidStay, now);
-                if (rows.Any(r => r.Name == PowerName)) { StationPower.Told(now); }
+                hisStay = saidStay;
+                if (!again) { hisAt = wordAt = now; }
+                // Water may have taken the first sentence: then the lights going out are still to be called (StationPower.Step).
+                if (rows.Any(r => r.Name == PowerName && (again || his.Contains(string.IsNullOrEmpty(r.Row.Brief) ? r.Row.Ask ?? "" : r.Row.Brief)))) { StationPower.Told(now); }
                 return;
             }
             var top = rows.OrderByDescending(r => r.Row.Weight).First();
             var speaker = SubWatch.Watcher ?? Speech.Anyone(c => HomeScope.IsAtHome(c));
             if (speaker == null) { return; }
             string text = Lines.Get("house.dock", "到家了，最要緊的是：[item]。", ("item", SaidLine(top.Row)));
-            if (Speech.Say(speaker, Talk.Report, Topic.Readiness, text, "cwphousedock", 60f, crew: true) && top.Name == PowerName) { StationPower.Told(now); }
+            if (Speech.Say(speaker, Talk.Report, Topic.Readiness, text, "cwphousedock", DockHold, crew: true) && top.Name == PowerName) { StationPower.Told(now); }
         }
 
         /// <summary>"!狀態" and cwp_home: the list, one row a line, the most important first; "" away from home or switched off.</summary>
@@ -118,14 +123,19 @@ namespace CrewWorkPriorities
         private const float Beside = 250f;
         private const double BesideEvery = 600.0, LookAgain = 60.0;
 
-        /// <summary>The stay whose docking report was his (0: none), and when he last reported.</summary>
+        /// <summary>One docking report in this long (s).</summary>
+        private const float DockHold = 60f;
+
+        /// <summary>The stay whose docking report was his (0: none), when he gave it, and when he last reported at all.</summary>
         private static ref int hisStay => ref Mine.hisStay;
+        private static ref double hisAt => ref Mine.hisAt;
         private static ref double wordAt => ref Mine.wordAt;
         /// <summary>Those who are down and he has called for.</summary>
         private static HashSet<Character> downSaid => Mine.downSaid;
 
-        /// <summary>He speaks for the station this stay (he has reported, or will once the stay has settled): the crew's own lines leave the station out.</summary>
-        internal static bool HasVoice => On && HomeLoop.Stay != HomeMode.Away && (hisStay == HomeLoop.StayNumber || (saidStay != HomeLoop.StayNumber && HomeScope.Manager != null));
+        /// <summary>He speaks for the station this stay (he has reported, or will once the stay has settled; not when the sub leaves before that): the crew's own lines leave the station out.</summary>
+        internal static bool HasVoice => On && HomeLoop.Stay != HomeMode.Away &&
+            (hisStay == HomeLoop.StayNumber || (saidStay != HomeLoop.StayNumber && HomeLoop.Stay != HomeMode.Leaving && HomeScope.Manager != null));
 
         /// <summary>
         /// At most three short sentences from the rows: the most urgent trouble and who sees to it, what piles up and how far it is,

@@ -81,7 +81,8 @@ namespace CrewWorkPriorities
                 if (Station == null || !Fixes.HouseholdList.On || !IsHome(Station)) { return null; }
                 foreach (var c in Character.CharacterList)
                 {
-                    if (IsManager(c)) { return ((HumanAIController)c.AIController).ObjectiveManager.ForcedOrder == null ? c : null; }
+                    // Two desks: the other manager speaks while this one is talked to.
+                    if (IsManager(c) && ((HumanAIController)c.AIController).ObjectiveManager.ForcedOrder == null) { return c; }
                 }
                 return null;
             }
