@@ -9,6 +9,18 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G70 - 2026-12-24 - The own station is home: what 2.26.2 rests on
+
+- Context: the owner's first evening with 2.26.1 at his own station, and his decisions of that day.
+- Decisions: (1) a creature outside is ignored until it gets in, a wall breaks under it or it hurts somebody of ours. (2) Docked, the sub and the station are one
+  household: residents are hands like the crew, what differs is what each may touch; never aboard a sub that sails. (3) Stocks are balanced both ways, to where a
+  thing is needed; module crates go into the station. (4) The station's manager reports, the crew doesn't say it twice. (5) Bots change into better gear by
+  themselves in calm; the medic wears the bag with most room for medicine. (6) What a player gave a bot to wear may be changed for a real need, with the reason;
+  given again it stays. (7) D-6.12 amended: the emergency draw is allowed in a fight for a patient with a clock, from a donor without a post.
+- Settled while merging: what a player does with a bot's gear stands for `playerhold` (120 s) before (5) and (6) apply; the players' hold comes first. Rounds a
+  bot takes from the station are its own, by where the stack lies.
+- Status: done in 2.26.2.
+
 ## G69 - 2026-12-24 - The root changelog holds two releases; the 2.22 roll-up is history
 
 - Context: with 2.26.0 the root changelog would have held nine releases under "the 2.22 line in one page". Article 10: the current line's roll-up, the

@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void SayDocked(double now)
         {
-            if (!On || HomeLoop.Mode != HomeMode.Docked || !MayTalk || saidStay == HomeLoop.StayNumber) { return; }
+            if (!On || HomeLoop.Mode != HomeMode.Docked || !MayTalk || saidStay == HomeLoop.StayNumber || !Harbor.Counted) { return; }
             saidStay = HomeLoop.StayNumber;
             var rows = Rows();
             if (rows.Count == 0) { return; }

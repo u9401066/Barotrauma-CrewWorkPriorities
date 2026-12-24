@@ -141,7 +141,7 @@ namespace CrewWorkPriorities
                 case Exit.Home:
                 {
                     if (plan.To?.Item == null) { return null; }
-                    objective = new AIObjectiveStowEmpty(bot, item, manager, plan.To);
+                    objective = plan.Load != null ? new AIObjectiveHarborCarry(bot, manager, plan.Load, plan.To, HomePlace.Station) : new AIObjectiveStowEmpty(bot, item, manager, plan.To);
                     var to = $"{plan.To.Item.Name} @ {Storage.HullName(plan.To.Item.CurrentHull)}";
                     var origin = HomeScope.Origin(item, quiet: true);
                     bool battery = Storage.IsRefillable(item, out bool b) && b;
@@ -219,6 +219,8 @@ namespace CrewWorkPriorities
             job.Job.State = null;
             tripJobs.Remove(job);
             if (routineTrip == trip) { routineTrip = null; }
+            // What of a load over the dock didn't arrive belongs to the side he stands on.
+            if (trip.Plan.Load != null) { Harbor.PutAway(bot, trip.Plan.Load); }
             Judge(trip, GameClock.Now, cause, why);
         }
 

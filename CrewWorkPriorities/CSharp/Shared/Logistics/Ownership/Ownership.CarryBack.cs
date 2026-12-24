@@ -199,7 +199,8 @@ namespace CrewWorkPriorities
         private static bool Lying(Item item, Character character)
         {
             // 2.23.0: a haul's crate or piece waits there on purpose (beside the station's deconstructor, on its way to a shelf).
-            if (BulkHaul.Claims(item)) { return false; }
+            // 2.26.2: nor what somebody carries over the dock, or what waits here for the deconstructor.
+            if (TakeGate.Hauled(item) || Empties.WaitsForScrap(item)) { return false; }
             if (item.Illegitimate || item.IgnoreByAI(character) || !item.IsInteractable(character) || item.GetRootInventoryOwner() is Character) { return false; }
             // Filling up on a working refiller (perhaps lent to the other side's shelf): it stays until it is full.
             if (Empties.Refilling(item)) { return false; }

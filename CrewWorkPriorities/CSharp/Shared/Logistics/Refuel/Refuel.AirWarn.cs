@@ -80,8 +80,10 @@ namespace CrewWorkPriorities
                 string state = level <= 0f ? "空了" : float.IsPositiveInfinity(left) ? $"剩 {level:0}%" : $"剩 {left:0} 秒";
                 if (TripOf(machine) is Job job)
                 {
-                    speaker = job.Bot;
-                    text = PhraseBook.Text($"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}，我去換氧氣瓶！");
+                    // 2.26.2: a resident doesn't talk on the crew's radio: somebody says it for him.
+                    speaker = job.Hand ? Speech.ForStation(c => HomeScope.SpeaksFor(c, station), HomeScope.Available) : job.Bot;
+                    text = job.Hand ? PhraseBook.Text($"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}，{job.Bot.Name} 去換氧氣瓶了！")
+                        : PhraseBook.Text($"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}，我去換氧氣瓶！");
                 }
                 else
                 {

@@ -536,7 +536,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<HomeFixes summary>` | Feature | true |  | now / 立即 | Docked summary | 停靠摘要 | summary：靠港安定後、待辦清空時和 cwp_home 時，寫一行停靠摘要（誰值班、做完什麼、還缺什麼、要玩家決定什麼），值班的人用無線電說一次還缺什麼 |
 | `<HomeFixes balance>` | Feature | true |  | now / 立即 | Balance ship and outpost | 船和哨站互相補給 | balance（2.26.2，新行為，預設開，docs/design/2.23-STATION.zh-TW.md §7）：船和自家哨站當成一個家，每一種庫存都有「有多少、要多少、至少留多少」，缺的那邊從另一邊多的補： 哨站要的看它自己有什麼：供氧機和發電機（每台 2 個＋&lt;Home reserveoxygen res… |
 | `<HomeFixes surplusmargin>` | Value | 1 | 0–10 | now / 立即 | Kept above target | 超過目標量多留幾個 |  |
-| `<HomeFixes stationadvice>` | Feature | true |  | now / 立即 | Outpost canister advice | 哨站空罐怎麼辦的建議 | stationadvice：停靠摘要的「要你決定」多寫：哨站哪個氧氣瓶架要連到製氧機或進氣口才能自己充 |
+| `<HomeFixes stationadvice>` | Feature | true |  | now / 立即 | Outpost canister advice | 哨站空罐怎麼辦的建議 | stationadvice：停靠摘要的「要你決定」多寫：哨站哪個氧氣瓶架要接電、或連到製氧機或進氣口才能自己充 |
 | `<HomeFixes endtags>` | Feature | true |  | now / 立即 | Docked round change keeps origins | 停靠中換輪也記原處 | endtags：還停靠在自家哨站時結束回合，也像離港時一樣把放在另一邊的東西記在物品上（cwporigin_*，要 &lt;Empties origintags&gt;） |
 | `<HomeFixes rest>` | Feature | true |  | now / 立即 | Rest when done | 做完說一次就休息 | rest：家裡的待辦清空 restafter 秒後（預設 30），說一次「家裡的事都做完了」，有空的人回船上休息（Profile 的 idleroom，沒有就靠碼頭最大的乾房間 |
 | `<HomeFixes settle>` | Value | 20 | 0–300 | now / 立即 | Wait after docking (s) | 停靠後多久開始（秒） |  |

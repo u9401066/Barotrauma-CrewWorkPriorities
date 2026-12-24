@@ -480,9 +480,9 @@
   <cwptext.e46d7cb3>My watch now. [0], get some rest.</cwptext.e46d7cb3>
   <!-- Combat/Turrets/Gunnery.Sector.cs -->
   <cwptext.2b92bf77>Enemies about, I'm going to [0]!</cwptext.2b92bf77>
-  <cwptext.51b45ca8>can hit</cwptext.51b45ca8>
-  <cwptext.ce8c31f9>can't hit</cwptext.ce8c31f9>
+  <cwptext.d18c01a2>outside its arc</cwptext.d18c01a2>
   <cwptext.e4919596>Enemies about, I'm going to help at [0]!</cwptext.e4919596>
+  <cwptext.f0fcca6b>in its arc</cwptext.f0fcca6b>
   <!-- Combat/Turrets/Gunnery.Standby.cs -->
   <cwptext.54a88c1b>nobody needs to stay</cwptext.54a88c1b>
   <cwptext.85057966>standing by (medical, [0])</cwptext.85057966>
@@ -1473,7 +1473,6 @@
   <!-- Logistics/Empties/Empties.Board.cs -->
   <cwptext.43e55ebd>empties: [0]</cwptext.43e55ebd>
   <cwptext.5fcfb966>only for whoever carries it</cwptext.5fcfb966>
-  <cwptext.8adcc5a0>what was recycled</cwptext.8adcc5a0>
   <!-- Logistics/Empties/Empties.Classify.cs -->
   <cwptext.e03737b2>not an empty</cwptext.e03737b2>
   <!-- Logistics/Empties/Empties.Plan.cs -->
@@ -1503,6 +1502,7 @@
   <cwptext.3c03e1e7>can't be made now</cwptext.3c03e1e7>
   <cwptext.5e426a60>belongs to the station (not taken for recycling)</cwptext.5e426a60>
   <cwptext.6da50f12>[0] (spare on the sub)</cwptext.6da50f12>
+  <cwptext.8adcc5a0>what was recycled</cwptext.8adcc5a0>
   <cwptext.b56d6062>[0]×[1] (spare on the sub)</cwptext.b56d6062>
   <cwptext.b79366f2>no recipe to recycle it</cwptext.b79366f2>
   <cwptext.f739f5e0>missing [0]</cwptext.f739f5e0>
@@ -1531,7 +1531,6 @@
   <cwptext.f02c2f46>swap places [0][1]</cwptext.f02c2f46>
   <cwptext.fdf3674b>bring back [0]</cwptext.fdf3674b>
   <!-- Logistics/Harbor/Harbor.Advice.cs -->
-  <cwptext.0b47416b>; link [0] to an oxygen generator or vent and the station refills them by itself</cwptext.0b47416b>
   <cwptext.0d451905>no place for [0] kinds ([1][2])</cwptext.0d451905>
   <cwptext.25d2f53f>full areas in [0]: [1]</cwptext.25d2f53f>
   <cwptext.5c43522d>[0] refillable oxygen tanks at the station, far over the target of [1] (kept for refilling; only full ones sell, put them in the scrap crate to scrap them)</cwptext.5c43522d>
@@ -1541,6 +1540,7 @@
   <cwptext.be277369>empty [0] at the station (the station's, not taken for recycling; carry them aboard if you want that)</cwptext.be277369>
   <cwptext.bed6053b>storage: [0]</cwptext.bed6053b>
   <cwptext.c144ce9e>the most: [0] ×[1] ([2])</cwptext.c144ce9e>
+  <cwptext.c96ad1f5>; [0]: fix that and the station refills them by itself</cwptext.c96ad1f5>
   <!-- Logistics/Harbor/Harbor.Balance.cs -->
   <cwptext.65a2646a>the balance of ship and station is switched off</cwptext.65a2646a>
   <cwptext.821006ad>only [0] on the sub, [1] kept there</cwptext.821006ad>
@@ -1637,6 +1637,7 @@
   <cwptext.1717771c>Only [1]% oxygen left in the station's [0]. That room has no oxygen source of its own (just the air next door), everyone back to the sub or put on a mask!</cwptext.1717771c>
   <cwptext.678d895e>Only [1]% oxygen left in the station's [0]: [2] [3], it can't keep up. Everyone back to the sub or put on a mask!</cwptext.678d895e>
   <cwptext.755dd347>Only [1]% oxygen left in the station's [0]: [2] [3] and there are no tanks left. Everyone back to the sub or put on a mask!</cwptext.755dd347>
+  <cwptext.757f60bf>station [0] is down to [1]% oxygen, [2] [3], [4] is on the way to swap the oxygen tank!</cwptext.757f60bf>
   <cwptext.78fe6059>[0]% left</cwptext.78fe6059>
   <cwptext.83153d72>Only [1]% oxygen left in the station's [0]: [2] [3]. I'll swap the tank!</cwptext.83153d72>
   <cwptext.af9e8645> is empty</cwptext.af9e8645>
@@ -1652,6 +1653,7 @@
   <cwptext.5d96d3dc> (we need [0])</cwptext.5d96d3dc>
   <cwptext.67efb81f>missing on the sub but at the station: [0] (carry it over yourself if you want it, bots don't take the station's things aboard)</cwptext.67efb81f>
   <cwptext.9ad05d83>[1] [0][2]</cwptext.9ad05d83>
+  <cwptext.b5a19409>missing on the sub but at the station: [0]</cwptext.b5a19409>
   <cwptext.b93b9938> ([0] kept)</cwptext.b93b9938>
   <cwptext.e96ff1c2>no machine that needs fuel</cwptext.e96ff1c2>
   <cwptext.f8e964b6>our station [0]: [1] | [2][3]</cwptext.f8e964b6>
@@ -1775,6 +1777,11 @@
   <cwptext.dd64b779>close to [0] ([1] m)</cwptext.dd64b779>
   <cwptext.e6a0e77a>a door to the sea</cwptext.e6a0e77a>
   <cwptext.f53f471a>[0] in the same room</cwptext.f53f471a>
+  <!-- Logistics/Storage/Storage.Refill.cs -->
+  <cwptext.0bb1e9dd>needs power and a link to an oxygen generator or vent</cwptext.0bb1e9dd>
+  <cwptext.2115226a>broken or under water</cwptext.2115226a>
+  <cwptext.847b2e4e>needs a link to an oxygen generator or vent</cwptext.847b2e4e>
+  <cwptext.cdac5c56>needs power</cwptext.cdac5c56>
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwptext.0f4a7aff>Putting the [0] together in one cabinet.</cwptext.0f4a7aff>
   <cwptext.34bae664>[0] is nearly spent, taking it away for [1].</cwptext.34bae664>

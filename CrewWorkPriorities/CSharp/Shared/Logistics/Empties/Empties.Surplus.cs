@@ -23,10 +23,13 @@ namespace CrewWorkPriorities
         private static HashSet<Item> surplus => Mine.surplus;
 
         /// <summary>The station's used-up things may be taken apart: &lt;HomeFixes stationscrap&gt; and scrapping itself on.</summary>
-        private static bool StationScrapOn => Fixes.StationScrap.On && Settings.Scrap != "off";
+        internal static bool StationScrapOn => Fixes.StationScrap.On && Settings.Scrap != "off";
 
         /// <summary>A station thing that goes to the deconstructor (null of the ownership rule's veto: HomeScope.MaySalvage).</summary>
         private static bool StationSpent(Item item) => StationScrapOn && item.Condition <= 0f;
+
+        /// <summary>It waits to be taken apart: nothing gathers it into a cabinet meanwhile (a crate of them is carried off whole).</summary>
+        internal static bool WaitsForScrap(Item item) => item.Condition <= 0f && surplus.Contains(item);
 
         /// <summary>How many used-up things of the station wait to be taken apart (the household list).</summary>
         internal static int ScrapLeft
@@ -41,7 +44,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// At a survey's start: per kind of tank, cell or bottle the station owns, how many are ready and how many used up, and which
-        /// of the used-up ones are too many. The better kind is kept (quality, then price), and what is on its way already stays chosen.
+        /// of the used-up ones are too many. The better kind is kept (quality, then price), and what is on its way already stays chosen. The
+        /// station's own lying aboard count too: a crate of them the sub sailed off with goes on to the machine at the next docking.
         /// </summary>
         private static void CountSurplus()
         {
@@ -63,7 +67,8 @@ namespace CrewWorkPriorities
             foreach (var item in candidates)
             {
                 if (item.Removed || HomeScope.NotOurs(item) || item.HasTag(ReactorFuelTag) || !HomeScope.IsHome(item.Submarine) || HomeScope.Origin(item, quiet: true) != HomePlace.Station) { continue; }
-                if (!surplus.Contains(item) && (item.Submarine != HomeScope.Station || !Loose(item) || item.GetRootInventoryOwner() is Character)) { continue; }
+                if (!surplus.Contains(item) && (!Loose(item) || item.GetRootInventoryOwner() is Character ||
+                    (item.Submarine != HomeScope.Station && (Storage.IsRefillerKind(item.Container, false) || Storage.IsRefillerKind(item.Container, true))))) { continue; }
                 string kind = SurplusKind(item.Prefab, gaps, stationRows, out int need);
                 if (!groups.TryGetValue(kind, out var g)) { g = (need, 0, new List<Item>()); }
                 if (item.ConditionPercentage >= ReadyFrom) { g.Ready++; }

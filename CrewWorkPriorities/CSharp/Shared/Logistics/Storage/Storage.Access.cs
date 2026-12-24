@@ -117,6 +117,13 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>2.26.2: a cabinet of the place takes the thing and has room for it, whoever may open it.</summary>
+        internal static bool RoomAt(Item item, HomePlace place)
+        {
+            EnsureMap(GameClock.Now);
+            return WithRoom(item, place).Any();
+        }
+
         /// <summary>Adds our bots that may open the cabinet and haven't found it out of reach.</summary>
         private static void AddOpeners(Item cabinet, HashSet<int> into)
         {

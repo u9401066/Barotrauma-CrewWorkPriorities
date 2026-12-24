@@ -23,6 +23,10 @@ namespace CrewWorkPriorities
         public override bool AllowInFriendlySubs => true;
         /// <summary>Vanilla mustn't put the carried things away between the pick-up and the put-in.</summary>
         public override bool AllowAutomaticItemUnequipping => false;
+        /// <summary>A diving suit fits no pocket: it is carried on the body, and nobody takes it off him for being no use there.</summary>
+        public override bool KeepDivingGearOn => Items.Exists(i => character.HasEquippedItem(i) && DivingGear.IsDivingGear(i));
+        /// <summary>The same while something else goes first.</summary>
+        public override bool KeepDivingGearOnAlsoWhenInactive => KeepDivingGearOn;
 
         /// <summary>The items of the load.</summary>
         public readonly List<Item> Items;

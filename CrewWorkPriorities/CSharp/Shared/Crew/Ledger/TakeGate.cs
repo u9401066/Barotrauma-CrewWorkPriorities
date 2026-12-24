@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         /// <summary>The item lies in the designated deconstruct bin (wired by P3: DeconBins.Holds).</summary>
         public static Func<Item, bool> InDeconBin = item => false;
 
-        /// <summary>2.23.0: the item is a piece or the crate of a haul under way (wired: BulkHaul.Claims).</summary>
+        /// <summary>2.23.0: the item is a piece or the crate of a haul under way (wired: BulkHaul.Claims; 2.26.2: or of a load somebody fetches for the other side, Harbor.Carries).</summary>
         public static Func<Item, bool> Hauled = item => false;
 
         /// <summary>A refusal's journal line (set by PlayerRequests' module: "[CWP 玩家要求] …"; Crew can't write the board's journal).</summary>

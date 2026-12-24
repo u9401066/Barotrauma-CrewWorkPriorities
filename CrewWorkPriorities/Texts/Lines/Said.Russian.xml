@@ -480,9 +480,9 @@
   <cwptext.e46d7cb3>Моя смена. [0], отдыхай.</cwptext.e46d7cb3>
   <!-- Combat/Turrets/Gunnery.Sector.cs -->
   <cwptext.2b92bf77>Рядом враги, иду к орудию: [0]!</cwptext.2b92bf77>
-  <cwptext.51b45ca8>достает</cwptext.51b45ca8>
-  <cwptext.ce8c31f9>не достает</cwptext.ce8c31f9>
+  <cwptext.d18c01a2>вне сектора</cwptext.d18c01a2>
   <cwptext.e4919596>Рядом враги, иду помогать к орудию: [0]!</cwptext.e4919596>
+  <cwptext.f0fcca6b>в секторе</cwptext.f0fcca6b>
   <!-- Combat/Turrets/Gunnery.Standby.cs -->
   <cwptext.54a88c1b>оставаться никому не нужно</cwptext.54a88c1b>
   <cwptext.85057966>готовность (медик, [0])</cwptext.85057966>
@@ -1473,7 +1473,6 @@
   <!-- Logistics/Empties/Empties.Board.cs -->
   <cwptext.43e55ebd>пустая тара: [0]</cwptext.43e55ebd>
   <cwptext.5fcfb966>только для того, кто это несет</cwptext.5fcfb966>
-  <cwptext.8adcc5a0>то, что переработано</cwptext.8adcc5a0>
   <!-- Logistics/Empties/Empties.Classify.cs -->
   <cwptext.e03737b2>не пустая тара</cwptext.e03737b2>
   <!-- Logistics/Empties/Empties.Plan.cs -->
@@ -1503,6 +1502,7 @@
   <cwptext.3c03e1e7>сейчас не изготовить</cwptext.3c03e1e7>
   <cwptext.5e426a60>принадлежит станции (в переработку не берем)</cwptext.5e426a60>
   <cwptext.6da50f12>[0] (лишнее на подлодке)</cwptext.6da50f12>
+  <cwptext.8adcc5a0>то, что переработано</cwptext.8adcc5a0>
   <cwptext.b56d6062>[0]×[1] (лишнее на подлодке)</cwptext.b56d6062>
   <cwptext.b79366f2>нет рецепта для переработки</cwptext.b79366f2>
   <cwptext.f739f5e0>не хватает: [0]</cwptext.f739f5e0>
@@ -1531,7 +1531,6 @@
   <cwptext.f02c2f46>поменять местами [0][1]</cwptext.f02c2f46>
   <cwptext.fdf3674b>принести обратно: [0]</cwptext.fdf3674b>
   <!-- Logistics/Harbor/Harbor.Advice.cs -->
-  <cwptext.0b47416b>; подключите [0] к генератору кислорода или воздухозабору, и станция будет заправлять их сама</cwptext.0b47416b>
   <cwptext.0d451905>некуда положить, видов: [0] ([1][2])</cwptext.0d451905>
   <cwptext.25d2f53f>[0]: заполнены зоны: [1]</cwptext.25d2f53f>
   <cwptext.5c43522d>заправляемых кислородных баллонов на станции [0], намного больше цели [1] (держим для заправки; продать можно только полные, на разборку положите в ящик для разборки)</cwptext.5c43522d>
@@ -1541,6 +1540,7 @@
   <cwptext.be277369>на станции пустое: [0] (принадлежит станции, в переработку не берем; если нужно, перенесите на борт)</cwptext.be277369>
   <cwptext.bed6053b>хранение: [0]</cwptext.bed6053b>
   <cwptext.c144ce9e>больше всего: [0] ×[1] ([2])</cwptext.c144ce9e>
+  <cwptext.c96ad1f5>; [0]: исправьте это, и станция будет заправлять их сама</cwptext.c96ad1f5>
   <!-- Logistics/Harbor/Harbor.Balance.cs -->
   <cwptext.65a2646a>баланс подлодки и станции выключен</cwptext.65a2646a>
   <cwptext.821006ad>на подлодке только [0], оставить нужно [1]</cwptext.821006ad>
@@ -1637,6 +1637,7 @@
   <cwptext.1717771c>Станция, [0]: осталось [1]% кислорода. Своего источника кислорода там нет (только воздух из соседних помещений), все на подлодку или наденьте маски!</cwptext.1717771c>
   <cwptext.678d895e>Станция, [0]: осталось [1]% кислорода, [2] [3], подачи не хватает. Все на подлодку или наденьте маски!</cwptext.678d895e>
   <cwptext.755dd347>Станция, [0]: осталось [1]% кислорода, [2] [3], баллонов больше нет. Все на подлодку или наденьте маски!</cwptext.755dd347>
+  <cwptext.757f60bf>на станции в отсеке [0] кислорода осталось [1]%, [2]: [3], [4] уже идет менять баллон!</cwptext.757f60bf>
   <cwptext.78fe6059>осталось [0]%</cwptext.78fe6059>
   <cwptext.83153d72>Станция, [0]: осталось [1]% кислорода, [2] [3]. Иду менять баллон!</cwptext.83153d72>
   <cwptext.af9e8645>пусто</cwptext.af9e8645>
@@ -1652,6 +1653,7 @@
   <cwptext.5d96d3dc> (нужно [0])</cwptext.5d96d3dc>
   <cwptext.67efb81f>на подлодке не хватает, а на станции есть: [0] (если нужно, перенесите сами, боты вещи станции на борт не берут)</cwptext.67efb81f>
   <cwptext.9ad05d83>[0]: [1][2]</cwptext.9ad05d83>
+  <cwptext.b5a19409>на подлодке не хватает, а на станции есть: [0]</cwptext.b5a19409>
   <cwptext.b93b9938> (оставить [0])</cwptext.b93b9938>
   <cwptext.e96ff1c2>нет машин, которым нужно топливо</cwptext.e96ff1c2>
   <cwptext.f8e964b6>наша станция [0]: [1] | [2][3]</cwptext.f8e964b6>
@@ -1775,6 +1777,11 @@
   <cwptext.dd64b779>недалеко: [0] ([1] м)</cwptext.dd64b779>
   <cwptext.e6a0e77a>дверь в море</cwptext.e6a0e77a>
   <cwptext.f53f471a>в том же помещении [0]</cwptext.f53f471a>
+  <!-- Logistics/Storage/Storage.Refill.cs -->
+  <cwptext.0bb1e9dd>нужны питание и подключение к генератору кислорода или воздухозабору</cwptext.0bb1e9dd>
+  <cwptext.2115226a>сломана или под водой</cwptext.2115226a>
+  <cwptext.847b2e4e>нужно подключение к генератору кислорода или воздухозабору</cwptext.847b2e4e>
+  <cwptext.cdac5c56>нужно питание</cwptext.cdac5c56>
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwptext.0f4a7aff>[0]: складываю все в один шкаф.</cwptext.0f4a7aff>
   <cwptext.34bae664>[0]: почти пусто, забираю ([1]).</cwptext.34bae664>

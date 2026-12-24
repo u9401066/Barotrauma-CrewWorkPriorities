@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>The tidy scan runs this often (game seconds), the balance's own look less often; the rest of the step once a second.</summary>
+        /// <summary>The tidy scan runs this often (game seconds); the balance has its own time, the rest of the step runs once a second.</summary>
         private const double ScanEvery = 5.0;
         private static ref double nextStep => ref Mine.nextStep;
         private static ref double nextScan => ref Mine.nextScan;
@@ -51,10 +51,10 @@ namespace CrewWorkPriorities
                 StepStay(now);
                 StepCarries(now);
                 StepLeaving(now);
-                if (!Cadence.Due(ref nextScan, now, ScanEvery)) { return; }
                 bool docked = HomeScope.Joined && HomeLoop.Mode == HomeMode.Docked;
                 StepBalance(docked, now);
-                StepTidy(docked, now);
+                SayStay(docked);
+                if (Cadence.Due(ref nextScan, now, ScanEvery)) { StepTidy(docked, now); }
             }
             catch (Exception e) { ModLog.Error("Harbor.Update", e); }
         }

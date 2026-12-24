@@ -20,15 +20,15 @@ namespace CrewWorkPriorities
         private static readonly Identifier RefillableTag = "refillableoxygensource".ToIdentifier();
 
         /// <summary>
-        /// canisters-1 (a): the station's tank shelves that don't refill, named, with what makes them work (a player's change:
-        /// the shelf linked to an oxygen generator or an intake vent, vanilla's allowedlinks); "" with the switch off or none.
+        /// canisters-1 (a): the station's tank shelves that don't refill, named, with what each lacks (a player's change: 2.26.2, power or the
+        /// link to an oxygen generator or an intake vent, whichever it is); "" with the switch off or none.
         /// </summary>
         private static string LinkAdvice()
         {
             if (!Fixes.StationAdvice.On || HomeScope.Station == null || Refuel.StationRefills()) { return ""; }
             var dead = Item.ContainerItems.Where(i => !i.Removed && i.Submarine == HomeScope.Station && i.HasTag(TankShelfTag) && !Storage.RefillerWorks(i)).Take(2).ToList();
             if (dead.Count == 0) { return "；要讓哨站自己充，得有連著製氧機或進氣口的氧氣瓶架"; }
-            return $"；把 {string.Join("、", dead.Select(d => $"{d.Name}#{d.ID} @ {Storage.HullName(d.CurrentHull)}"))} 連到製氧機或進氣口，哨站就能自己充";
+            return $"；{string.Join("、", dead.Select(d => $"{d.Name}#{d.ID} @ {Storage.HullName(d.CurrentHull)}（{Storage.RefillerLacks(d)}）"))}，弄好哨站就能自己充";
         }
 
         /// <summary>The granted station carries' labels and destinations (the live check reads them).</summary>
@@ -44,13 +44,15 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// canisters-5, -6: the station's own empty welding fuel and liquid oxygen tanks (recyclable only aboard, and the station's
-        /// property is not recycled: 「帶上船才能回收」, the owner's choice), its used-up single-use oxygen cells (the decon bin),
+        /// property is not recycled: 「帶上船才能回收」, the owner's choice), its used-up single-use oxygen cells (the decon bin): both only
+        /// while the crew doesn't take them apart by itself (2.26.2, &lt;HomeFixes stationscrap&gt;; the household list counts them);
         /// and its refillable tanks far over the station's target (sold only full; kept to be refilled otherwise).
         /// </summary>
         private static void StationCanisters(List<string> words)
         {
             var recycle = new Dictionary<string, int>();
             int cells = 0, tanks = 0;
+            bool asked = !Empties.StationScrapOn;
             foreach (var c in ItemScan.Of(ScanBucket.FixedContainer))
             {
                 if (c.Removed || c.OwnInventory == null || c.Submarine != HomeScope.Station || !Storage.HoldsSpares(c) || c.HasTag("refuelableitem".ToIdentifier())) { continue; }
@@ -59,8 +61,8 @@ namespace CrewWorkPriorities
                     if (HomeScope.Origin(i, quiet: true) != HomePlace.Station) { continue; }
                     bool oxygen = i.HasTag(Tags.OxygenSource), refillable = i.HasTag(RefillableTag);
                     if (oxygen && refillable && i.ConditionPercentage >= 50f) { tanks++; }
-                    else if (oxygen && !refillable && i.Condition <= 0f) { cells++; }
-                    else if (Empties.Classify(i) == EmptyKind.Recycle) { recycle[i.Name] = recycle.GetValueOrDefault(i.Name) + 1; }
+                    else if (asked && oxygen && !refillable && i.Condition <= 0f) { cells++; }
+                    else if (asked && Empties.Classify(i) == EmptyKind.Recycle) { recycle[i.Name] = recycle.GetValueOrDefault(i.Name) + 1; }
                 }
             }
             if (recycle.Count > 0)

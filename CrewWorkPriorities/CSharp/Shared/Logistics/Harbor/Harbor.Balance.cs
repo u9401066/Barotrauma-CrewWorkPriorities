@@ -88,9 +88,12 @@ namespace CrewWorkPriorities
                 return;
             }
             if (!Cadence.Due(ref nextBalance, now, BalanceEvery)) { return; }
+            long started = Perf.Begin();
+            stay.Counted = true;
+            puts.Clear();
             CountTable(now);
             pendingBalance = 0;
-            var hand = Character.CharacterList.FirstOrDefault(c => c.IsBot && !c.IsDead && !c.Removed && Config.IsManagedBot(c) && HomeScope.IsAtHome(c));
+            var hands = Character.CharacterList.Where(c => c.IsBot && !c.IsDead && !c.Removed && Config.IsManagedBot(c) && HomeScope.IsAtHome(c)).ToList();
             bool full = Fullness(SubCabinets()) > BalanceRules.Full;
             foreach (var row in table)
             {
@@ -99,18 +102,22 @@ namespace CrewWorkPriorities
                 {
                     var give = Pick(row, next, now, spill: false);
                     row.Move = new BalanceMove(next.To, give.Count);
-                    if (give.Count > 0) { OfferRow(row, next.To, give, spill: false, hand); }
+                    if (give.Count > 0) { OfferRow(row, next.To, give, spill: false, hands); }
                     else { row.Stuck = "多的是玩家放的，或有人在用"; }
                 }
                 else if (Fixes.HomeBalance.On && row.Cap > 0 && (full || !Fixes.StationCap.On))
                 {
                     var spill = BalanceRules.Spill(row.Boat, row.Station, CapOf(row));
-                    if (spill.Count > 0) { OfferRow(row, spill.To, Pick(row, spill, now, spill: true), spill: true, hand); }
+                    if (spill.Count > 0) { OfferRow(row, spill.To, Pick(row, spill, now, spill: true), spill: true, hands); }
                 }
                 if (row.Move.Count == 0 && row.Stuck.Length == 0 && row.Station.Missing >= row.Over) { row.Stuck = WhyNone(row); }
             }
             NoteTable();
+            Perf.End(PBalance, started);
         }
+
+        /// <summary>The table's own time (cwp_perf): once every ten seconds in one call.</summary>
+        private static readonly Perf.Slot PBalance = Perf.Part("哨站：兩邊平衡");
 
         /// <summary>The most the station may hold of what the sub sends for want of room (&lt;HomeFixes stationcap&gt; off: any number).</summary>
         private static int CapOf(BalanceRow row) => Fixes.StationCap.On ? row.Cap : int.MaxValue;
@@ -121,34 +128,75 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The first of the giver's things that may go, as many as the move takes: the fullest first, of guns the plainest. Sent over only for
-        /// want of room (<paramref name="spill"/>): never medicine, weapons or explosives, whatever target counts them (as the surplus rule before).
+        /// want of room (<paramref name="spill"/>): never medicine, weapons or explosives, whatever target counts them (as the surplus rule before),
+        /// and whole slots only (a bar off a stack a player marked frees nothing). Pistols only above one for each of the crew.
         /// </summary>
         private static List<Item> Pick(BalanceRow row, BalanceMove move, double now, bool spill)
         {
             var from = move.To == HomeSide.Station ? row.BoatItems : row.StationItems;
             from.Sort(row.Key == GunKey ? byGun : byLoad);
             var claimed = Fabrication.ClaimedItems();
+            bool May(Item item) => !claimed.Contains(item) && MayGive(item, row.Life(move.To), now);
             var give = new List<Item>();
+            if (spill)
+            {
+                // The smallest stacks first: the most slots for the walk.
+                foreach (var slot in from.Where(i => i.ParentInventory != null && Storage.KindOf(i.Prefab) is not (StoreKind.Medicine or StoreKind.MedicalDevice or StoreKind.Weapon or StoreKind.Explosive))
+                    .GroupBy(i => (In: i.ParentInventory, Slot: i.ParentInventory.FindIndex(i))).OrderBy(g => g.Count()))
+                {
+                    var stack = slot.ToList();
+                    if (give.Count + stack.Count <= move.Count && slot.Key.In.GetItemsAt(slot.Key.Slot).Count() == stack.Count && stack.TrueForAll(May)) { give.AddRange(stack); }
+                }
+                return give;
+            }
+            int pistols = row.Key == GunKey ? look.Guns.Sum(g => IsPistol(g.Key) ? g.Value.Boat : 0) : 0;
             foreach (var item in from)
             {
                 if (give.Count >= move.Count) { break; }
-                if (spill && Storage.KindOf(item.Prefab) is StoreKind.Medicine or StoreKind.MedicalDevice or StoreKind.Weapon or StoreKind.Explosive) { continue; }
-                if (!claimed.Contains(item) && MayGive(item, row.Life(move.To), now)) { give.Add(item); }
+                bool pistol = row.Key == GunKey && move.To == HomeSide.Station && IsPistol(item.Prefab);
+                if ((pistol && pistols <= row.Boat.Keep) || !May(item)) { continue; }
+                give.Add(item);
+                if (pistol) { pistols--; }
             }
             return give;
         }
 
+        /// <summary>What the crew wears in peace.</summary>
+        private static bool IsPistol(ItemPrefab prefab) => Weapons.Get(prefab)?.Tier == WeaponTier.Sidearm;
+
+        /// <summary>What each bot was found to have a place for (<see cref="Puts"/>), as of this table.</summary>
+        private static Dictionary<(Character, ItemPrefab, HomePlace), bool> puts => Mine.puts;
+
+        /// <summary>The bot may put this kind of thing away on that side: a cabinet with room it can open and get to (one look per kind and table: the board asks each second).</summary>
+        private static bool Puts(Character bot, Item item, HomePlace side)
+        {
+            var key = (bot, item.Prefab, side);
+            return puts.TryGetValue(key, out bool may) ? may : puts[key] = PlaceFor(bot, item, side) != null;
+        }
+
+        /// <summary>One of them may; where no cabinet of that side has room, one look says it for all.</summary>
+        private static bool AnyonePuts(List<Character> hands, Item item, HomePlace side)
+        {
+            for (int i = 0; i < hands.Count; i++)
+            {
+                if (Puts(hands[i], item, side)) { return true; }
+                if (i == 0 && !Storage.RoomAt(item, side)) { return false; }
+            }
+            return hands.Count == 0;
+        }
+
         /// <summary>Offers the row's items in loads of one kind of item; what isn't offered counts for the backlog.</summary>
-        private static void OfferRow(BalanceRow row, HomeSide side, List<Item> items, bool spill, Character hand)
+        private static void OfferRow(BalanceRow row, HomeSide side, List<Item> items, bool spill, List<Character> hands)
         {
             bool over = side == HomeSide.Station;
+            var to = over ? HomePlace.Station : HomePlace.Sub;
             int offered = 0, nowhere = 0;
             ItemPrefab noRoom = null;
             foreach (var load in Loads(items, row.Floor))
             {
                 if (row.Tier >= BalanceTier.Gear && carries.Values.Count(c => c.Row.Length > 0 && c.Tier >= BalanceTier.Gear) >= LoadsAtOnce) { break; }
                 // Nowhere to put it: no job (each would be granted, find no place and be set aside, again and again).
-                if (!row.Floor && hand != null && (load[0].Prefab == noRoom || PlaceFor(hand, load[0], over ? HomePlace.Station : HomePlace.Sub) == null))
+                if (!row.Floor && (load[0].Prefab == noRoom || !AnyonePuts(hands, load[0], to)))
                 {
                     noRoom = load[0].Prefab;
                     row.Stuck = over ? "哨站沒有地方放" : "船上沒有地方放";
@@ -156,19 +204,23 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 string key = row.Key;
+                var lead = load[0];
+                bool floor = row.Floor;
                 var carry = new Carry
                 {
                     Task = !over ? HomeTask.Aboard : spill ? HomeTask.Surplus : HomeTask.Spares,
                     Items = load,
-                    Destination = (bot, item) => PlaceFor(bot, item, over ? HomePlace.Station : HomePlace.Sub),
-                    To = over ? HomePlace.Station : HomePlace.Sub,
+                    Destination = (bot, item) => PlaceFor(bot, item, to),
+                    To = to,
                     Label = $"{(over ? spill ? "多的搬去哨站" : "搬去哨站" : "哨站的搬上船")}：{load[0].Name} ×{load.Count}",
                     Row = key,
                     Tier = row.Tier,
                     Floor = row.Floor,
-                    Cost = Haul.HandsOnly(load[0]) ? bot => FreeFor(bot, load[0]) ? HullChart.Seconds(bot, load[0].CurrentHull) : float.PositiveInfinity : null,
                     Still = () => Fixes.HomeBalance.On && RowOf(key) is BalanceRow r && (over ? BalanceRules.StillRight(r.Boat, r.Station, spill ? CapOf(r) : 0) : BalanceRules.StillRight(r.Station, r.Boat, 0)),
                 };
+                // Only by one who has a pocket for it and a place to put it (or has it already): the nearest was sent, couldn't start, and the load
+                // rested for five minutes.
+                carry.Cost = bot => carry.Bot == bot || (FreeFor(bot, lead) && (floor || Puts(bot, lead, to))) ? HullChart.Seconds(bot, lead.CurrentHull) : float.PositiveInfinity;
                 carry.Key = new WorkKey(WorkKind.Restock, load[0].ID, (int)carry.Task);
                 float value = spill ? HomeValue.OfChore(HomeTask.Surplus, 1f) : over ? HomeValue.OfBalance(carry.Task, row.Tier, row.Station) : HomeValue.OfBalance(carry.Task, row.Tier, row.Boat);
                 if (Offer(carry, value)) { offered += load.Count; }
@@ -187,7 +239,7 @@ namespace CrewWorkPriorities
         /// The container for the item on that side, asked as if it were that side's already (the ownership boundary would refuse it), its
         /// record left as it was; null: none.
         /// </summary>
-        private static Item PlaceFor(Character bot, Item item, HomePlace side)
+        internal static Item PlaceFor(Character bot, Item item, HomePlace side)
         {
             if (side == HomePlace.Station) { return Upkeep.ProbeCabinet(bot, item); }
             bool had = HomeScope.Recorded(item, out var before);

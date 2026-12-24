@@ -61,6 +61,14 @@ namespace CrewWorkPriorities
             return power;
         }
 
+        /// <summary>2.26.2: what a shelf that doesn't top up lacks, in words: power, oxygen (one fed by a vent), or both.</summary>
+        internal static string RefillerLacks(Item shelf)
+        {
+            bool dry = shelf.GetComponent<Vent>() is Vent vent && !FlowSeenAt(vent) && !Supplied(shelf);
+            bool dark = shelf.GetComponent<Powered>() is Powered p && p.PowerConsumption > 0f && p.Voltage <= 0.1f;
+            return dark && dry ? "要接電，也要連到製氧機或進氣口" : dry ? "要連到製氧機或進氣口" : dark ? "要接電" : "壞了或泡水";
+        }
+
         /// <summary>Oxygen flows into this vent now (what the game itself computed this frame; only meaningful while it is powered).</summary>
         internal static bool FlowSeenAt(Vent vent) => vent != null && vent.TotalOxygenFlow > 0f;
 

@@ -303,6 +303,7 @@ namespace CrewWorkPriorities
         {
             var claimed = new HashSet<Item>();
             BulkHaul.AddClaims(claimed); // 2.23.0 K4: the pieces and the crate of a haul
+            Harbor.AddCarried(claimed); // 2.26.2: a load on its way over the dock
             foreach (var c in Character.CharacterList)
             {
                 if (c.Removed || c.IsDead || c.AIController is not HumanAIController ai) { continue; }

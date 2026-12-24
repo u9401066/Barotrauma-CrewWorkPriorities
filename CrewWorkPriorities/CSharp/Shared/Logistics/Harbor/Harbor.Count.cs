@@ -99,8 +99,7 @@ namespace CrewWorkPriorities
                 var spot = StockTargets.SpotOf(default, item, anyCondition: true);
                 if (spot == StockTargets.Spot.None)
                 {
-                    // What lies in the residents' own machines is no stock to carry, but it feeds them.
-                    if (row.Key == FoodKey && HomeScope.IsHarborMachine(item.Container) && item.GetRootInventoryOwner() is not Character) { row.StationHave++; }
+                    if (InUseThere(row, item)) { row.StationHave++; }
                     return;
                 }
                 station = spot == StockTargets.Spot.StationStocked;
@@ -114,6 +113,26 @@ namespace CrewWorkPriorities
             if (!little && lies) { (station ? row.StationItems : row.BoatItems).Add(item); }
         }
 
+        /// <summary>
+        /// No stock to carry, but the station's want is met by it: food in the residents' own machines, and a suit or a gun's rounds a resident
+        /// has on him or left lying there (while the diver wore his suit another one was brought).
+        /// </summary>
+        private static bool InUseThere(BalanceRow row, Item item)
+        {
+            var holder = item.GetRootInventoryOwner() as Character;
+            if (row.Key == FoodKey) { return holder == null && HomeScope.IsHarborMachine(item.Container); }
+            if (row.Kind != StockKind.Suits && (row.Tier != BalanceTier.Arms || row.Key == GunKey || row.Kind == StockKind.TurretAmmo)) { return false; }
+            return holder != null ? HomeScope.IsDweller(holder)
+                : item.Container == null && HomeScope.PlaceOf(item.Submarine) == HomePlace.Station && HomeScope.Origin(item, quiet: true) == HomePlace.Station;
+        }
+
+        /// <summary>
+        /// What the station keeps of a kind by the last table (null: no row): a crewmate who takes his own kit there leaves as much as a load to
+        /// the sub would (<see cref="StockTargets.StationSpares"/>). Of what it never gives back, what it wants.
+        /// </summary>
+        internal static int? StationKeeps(ItemPrefab prefab) =>
+            table.Count > 0 && rowOf.TryGetValue(prefab, out var row) && row != null ? row.Station.Keep == BalanceSide.All ? row.Station.Want : row.Station.Keep : null;
+
         /// <summary>The item counts for its row: usable for what the row is for.</summary>
         private static bool Good(BalanceRow row, Item item) =>
             row.Target is StockTarget t ? StockTargets.Usable(t, item)
@@ -124,7 +143,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The item may go to the other side: nobody's, free by the players-first rule, in a plain cabinet or crate (or loose), kept for no
-        /// operation, no gun's or machine's load, no source of harm, and not over the dock already this stay. <paramref name="life"/>: air
+        /// operation, promised to nobody (a gun or a piece of gear he is on his way to), no gun's or machine's load, no source of harm, and not over the dock already this stay. <paramref name="life"/>: air
         /// and energy, also what a player put where it is or keeps in a cabinet he set (as the station's spares always did).
         /// </summary>
         private static bool MayGive(Item item, bool life, double now)
@@ -132,6 +151,7 @@ namespace CrewWorkPriorities
             if ((!life && Marked(item)) || crossed.Contains(item) || Claimed(item)) { return false; }
             if (!Takeable(item, null, now) || !Storage.HoldsSpares(item.Container) || FloorSweep.Kept(item)) { return false; }
             if (item.Container != null && look.LoaderItems.Contains(item.Container)) { return false; }
+            if (Armory.Promised(item) || Sidearm.Reserved(item) || Outfit.ReservedBy(item) != null) { return false; }
             return !Armory.IsIssued(item) && !Armory.InsideWeapon(item) && !Hazards.CarriesSource(item) && !Empties.InBin(item) && !Precious.HasHome(item) &&
                 (item.OwnInventory == null || item.OwnInventory.IsEmpty() || item.GetComponent<Wearable>() != null || IsGun(item));
         }

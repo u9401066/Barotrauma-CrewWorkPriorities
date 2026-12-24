@@ -84,6 +84,7 @@ namespace CrewWorkPriorities
                 EndStowLease(state, suit != null && character.HasEquippedItem(suit) ? LeaseEnd.Released : LeaseEnd.Done);
             }
             if (suit == null) { reason = "沒穿"; return false; }
+            if (Harbor.Carries(suit)) { reason = "正在搬這件"; return false; }
             if (suit.HasTag(Tags.DivingGearWearableIndoors) || !suit.IsInteractable(character)) { reason = "室內可穿"; return false; }
             // 2.22.5 (K4, suitdeadline): past the deadline the wait is 30 s at most.
             bool late = PastDeadline(character, now);

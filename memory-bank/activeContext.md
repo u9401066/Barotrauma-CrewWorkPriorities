@@ -4,6 +4,10 @@
 
 ## Current focus
 
+- **2.26.2, merged** (2026-12-24, `int-2.26.2`, G70). Next: start it once in the test copy at the own station and look for the manager's name on the docking
+  line with what is short, `[CWP 哨站] 兩邊平衡`, a full crate going to the deconstructor and back, a bot staying as a player dressed it for two minutes.
+  For the owner: a gift is changed two minutes after he gave it, not at once, because his hold on a bot's gear comes first; whether a mark "a player put it here" from
+  earlier rounds should still hold back stock.
 - **2.26.2, the balance** (2026-12-24): `Harbor.Balance/Needs/Count/Words.cs`; design in `docs/design/2.23-STATION.md` §7. For 2.27.0: a station
   fabricator taking the station's materials (`Fabrication.Usable`), residents' tools besides the suit, the line above which the DLC sells.
 - **2.26.1** (2026-12-24): what the first starts in a copy of the game showed. `AIObjectiveLeaveSub.Clearing` (clear of the hatch

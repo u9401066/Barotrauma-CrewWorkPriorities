@@ -37,6 +37,8 @@ namespace CrewWorkPriorities
             public Item Full;
             /// <summary>2.22.7 (12-18, S7-3) <see cref="Exit.Swap"/>: the topped-up one's cabinet.</summary>
             public ItemContainer Then;
+            /// <summary>2.26.2: a pocketful for the station's cabinets, carried like any load over the dock (null: the one thing).</summary>
+            public List<Item> Load;
         }
 
         private static Plan Stay(string why) => new Plan { Exit = Exit.None, Why = why };

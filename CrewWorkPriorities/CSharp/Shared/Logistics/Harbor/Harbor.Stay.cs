@@ -34,8 +34,8 @@ namespace CrewWorkPriorities
             public readonly Dictionary<string, int> Over = new Dictionary<string, int>(), Aboard = new Dictionary<string, int>();
             /// <summary>Loose station items put away.</summary>
             public int Tidied;
-            /// <summary>The docked line was printed; the radio sentence was said.</summary>
-            public bool Printed, Said;
+            /// <summary>The docked line was printed; the radio sentence was said; 2.26.2: the balance's table was made once (what is short is known).</summary>
+            public bool Printed, Said, Counted;
         }
 
         /// <summary>The stay now (On false: not docked at home).</summary>
@@ -43,7 +43,10 @@ namespace CrewWorkPriorities
         /// <summary>The gaps read for the summary (the sub's and the station's).</summary>
         private static readonly List<StockGap> summaryGaps = new List<StockGap>();
 
-        /// <summary>Once a second: a stay starts at the docking and ends at the undocking; the docked line once the loop is docked.</summary>
+        /// <summary>2.26.2: what the station lacks is known for this stay: the docking report waits for it (it was given up to 15 s before the first table).</summary>
+        internal static bool Counted => !stay.On || stay.Counted;
+
+        /// <summary>Once a second: a stay starts at the docking and ends at the undocking.</summary>
         private static void StepStay(double now)
         {
             bool joined = HomeScope.Joined && HomeScope.Station != null;
@@ -56,27 +59,35 @@ namespace CrewWorkPriorities
                 };
                 stay.SwapMark[0] = Refuel.StationSwaps(false);
                 stay.SwapMark[1] = Refuel.StationSwaps(true);
-                NewTable();
+                NewTable(now);
             }
             else if (!joined && stay.On)
             {
                 stay = new Stay();
-                NewTable();
+                NewTable(now);
             }
-            if (!stay.On || stay.Printed || !Fixes.DockSummary.On || HomeLoop.Mode != HomeMode.Docked) { return; }
+        }
+
+        /// <summary>Once per stay, when the loop is docked and the table is made: the docked line.</summary>
+        private static void SayStay(bool docked)
+        {
+            if (!docked || !stay.On || stay.Printed || !Fixes.DockSummary.On) { return; }
             stay.Printed = true;
             string line = SummaryLine(full: false);
             if (line.Length > 0) { CrewWorkPriorities.Log.Line(line, Color.LightBlue); }
             SayMissing();
         }
 
-        /// <summary>A stay begins or ends: both sides are looked at anew, and what crossed before may cross again.</summary>
-        private static void NewTable()
+        /// <summary>A stay begins or ends: both sides are looked at anew, at once when the loop is docked, and what crossed before may cross again.</summary>
+        private static void NewTable(double now)
         {
             table.Clear();
             crossed.Clear();
             flowSaid = "";
-            nextLook = nextBalance = 0;
+            // Due from now on, with no first wait (Cadence: a timer at 0 first waits a part of its step): with the machines and people not looked
+            // at yet, the station's only spare suits went aboard. A hair before now: a stay may begin at second 0.
+            look = new HomeLook();
+            nextLook = nextBalance = now - 0.001;
         }
 
         /// <summary>What a carry put in: counted for this stay's summary; what crossed the dock stays there for the stay.</summary>

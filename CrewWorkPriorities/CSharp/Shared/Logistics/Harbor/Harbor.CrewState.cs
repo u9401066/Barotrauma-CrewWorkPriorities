@@ -25,6 +25,7 @@ namespace CrewWorkPriorities
             public double nextBalance;
             public readonly HashSet<Item> crossed = new HashSet<Item>();
             public int pendingBalance;
+            public readonly Dictionary<(Character, ItemPrefab, HomePlace), bool> puts = new Dictionary<(Character, ItemPrefab, HomePlace), bool>();
             public HomeLook look = new HomeLook();
             public double nextLook;
             public readonly Dictionary<ItemPrefab, BalanceRow> rowOf = new Dictionary<ItemPrefab, BalanceRow>();

@@ -480,9 +480,9 @@
   <cwptext.e46d7cb3>当直を代わります。[0]は休んでください。</cwptext.e46d7cb3>
   <!-- Combat/Turrets/Gunnery.Sector.cs -->
   <cwptext.2b92bf77>敵がいます。[0]につきます！</cwptext.2b92bf77>
-  <cwptext.51b45ca8>狙える</cwptext.51b45ca8>
-  <cwptext.ce8c31f9>狙えない</cwptext.ce8c31f9>
+  <cwptext.d18c01a2>射界外</cwptext.d18c01a2>
   <cwptext.e4919596>敵がいます。[0]の応援に行きます！</cwptext.e4919596>
+  <cwptext.f0fcca6b>射界内</cwptext.f0fcca6b>
   <!-- Combat/Turrets/Gunnery.Standby.cs -->
   <cwptext.54a88c1b>残る人は不要</cwptext.54a88c1b>
   <cwptext.85057966>待機（医療、[0]）</cwptext.85057966>
@@ -1473,7 +1473,6 @@
   <!-- Logistics/Empties/Empties.Board.cs -->
   <cwptext.43e55ebd>空容器：[0]</cwptext.43e55ebd>
   <cwptext.5fcfb966>持っている人だけ</cwptext.5fcfb966>
-  <cwptext.8adcc5a0>再利用でできた物</cwptext.8adcc5a0>
   <!-- Logistics/Empties/Empties.Classify.cs -->
   <cwptext.e03737b2>空容器ではない</cwptext.e03737b2>
   <!-- Logistics/Empties/Empties.Plan.cs -->
@@ -1503,6 +1502,7 @@
   <cwptext.3c03e1e7>今は作れない</cwptext.3c03e1e7>
   <cwptext.5e426a60>基地の物（再利用には使わない）</cwptext.5e426a60>
   <cwptext.6da50f12>[0]（艦の余り）</cwptext.6da50f12>
+  <cwptext.8adcc5a0>再利用でできた物</cwptext.8adcc5a0>
   <cwptext.b56d6062>[0]×[1]（艦の余り）</cwptext.b56d6062>
   <cwptext.b79366f2>再利用のレシピがない</cwptext.b79366f2>
   <cwptext.f739f5e0>不足：[0]</cwptext.f739f5e0>
@@ -1531,7 +1531,6 @@
   <cwptext.f02c2f46>入れ替え[0][1]</cwptext.f02c2f46>
   <cwptext.fdf3674b>[0]を持ち帰る</cwptext.fdf3674b>
   <!-- Logistics/Harbor/Harbor.Advice.cs -->
-  <cwptext.0b47416b>。[0]を酸素発生器か吸気口につなげば、基地で自動的に補充できる</cwptext.0b47416b>
   <cwptext.0d451905>置き場所がない物[0]種類（[1][2]）</cwptext.0d451905>
   <cwptext.25d2f53f>[0]で満杯の区画：[1]</cwptext.25d2f53f>
   <cwptext.5c43522d>基地の補充式酸素ボンベが[0]本、目標[1]を大きく超過（補充用に保管。売れるのは満タンだけ。分解するなら分解箱へ）</cwptext.5c43522d>
@@ -1541,6 +1540,7 @@
   <cwptext.be277369>基地の空の[0]（基地の物なので再利用しない。再利用するなら艦に運んでください）</cwptext.be277369>
   <cwptext.bed6053b>収納：[0]</cwptext.bed6053b>
   <cwptext.c144ce9e>最多は[0]×[1]（[2]）</cwptext.c144ce9e>
+  <cwptext.c96ad1f5>。[0]。直せば基地で自動的に補充できる</cwptext.c96ad1f5>
   <!-- Logistics/Harbor/Harbor.Balance.cs -->
   <cwptext.65a2646a>艦と基地の融通はオフ</cwptext.65a2646a>
   <cwptext.821006ad>艦には[0]個だけで、[1]個残す必要がある</cwptext.821006ad>
@@ -1637,6 +1637,7 @@
   <cwptext.1717771c>基地の[0]の酸素が残り[1]%です。この部屋には酸素の供給源がなく、隣の空気だけが頼りです。全員、艦に戻るかマスクを着けてください！</cwptext.1717771c>
   <cwptext.678d895e>基地の[0]の酸素が残り[1]%です（[2][3]）。供給が追いつきません。全員、艦に戻るかマスクを着けてください！</cwptext.678d895e>
   <cwptext.755dd347>基地の[0]の酸素が残り[1]%です（[2][3]）。酸素ボンベももうありません。全員、艦に戻るかマスクを着けてください！</cwptext.755dd347>
+  <cwptext.757f60bf>基地の[0]の酸素が残り[1]%、[2]は[3]。[4]が酸素ボンベの交換に向かいました！</cwptext.757f60bf>
   <cwptext.78fe6059>残り[0]%</cwptext.78fe6059>
   <cwptext.83153d72>基地の[0]の酸素が残り[1]%です（[2][3]）。酸素ボンベを交換してきます！</cwptext.83153d72>
   <cwptext.af9e8645>空</cwptext.af9e8645>
@@ -1652,6 +1653,7 @@
   <cwptext.5d96d3dc>（[0]必要）</cwptext.5d96d3dc>
   <cwptext.67efb81f>艦に足りないが基地にある物：[0]（必要なら自分で運んでください。ボットは基地の物を艦に運びません）</cwptext.67efb81f>
   <cwptext.9ad05d83>[0] [1]個[2]</cwptext.9ad05d83>
+  <cwptext.b5a19409>艦に足りないが基地にある物：[0]</cwptext.b5a19409>
   <cwptext.b93b9938>（[0]個残す）</cwptext.b93b9938>
   <cwptext.e96ff1c2>燃料が必要な機器はない</cwptext.e96ff1c2>
   <cwptext.f8e964b6>自分たちの基地[0]：[1]｜[2][3]</cwptext.f8e964b6>
@@ -1775,6 +1777,11 @@
   <cwptext.dd64b779>[0]の近く（[1] m）</cwptext.dd64b779>
   <cwptext.e6a0e77a>海に通じるドア</cwptext.e6a0e77a>
   <cwptext.f53f471a>同じ部屋に[0]</cwptext.f53f471a>
+  <!-- Logistics/Storage/Storage.Refill.cs -->
+  <cwptext.0bb1e9dd>電力と、酸素発生器か吸気口への接続が必要</cwptext.0bb1e9dd>
+  <cwptext.2115226a>故障か水没</cwptext.2115226a>
+  <cwptext.847b2e4e>酸素発生器か吸気口への接続が必要</cwptext.847b2e4e>
+  <cwptext.cdac5c56>電力が必要</cwptext.cdac5c56>
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwptext.0f4a7aff>[0]を同じキャビネットにまとめます。</cwptext.0f4a7aff>
   <cwptext.34bae664>[0]がなくなりかけているので、[1]に回します。</cwptext.34bae664>

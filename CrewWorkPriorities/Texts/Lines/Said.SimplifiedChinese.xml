@@ -480,9 +480,9 @@
   <cwptext.e46d7cb3>换我值班，[0]去休息吧。</cwptext.e46d7cb3>
   <!-- Combat/Turrets/Gunnery.Sector.cs -->
   <cwptext.2b92bf77>有敌踪，我去[0]！</cwptext.2b92bf77>
-  <cwptext.51b45ca8>打得到</cwptext.51b45ca8>
-  <cwptext.ce8c31f9>打不到</cwptext.ce8c31f9>
+  <cwptext.d18c01a2>射界对不到</cwptext.d18c01a2>
   <cwptext.e4919596>有敌踪，我去[0]帮忙！</cwptext.e4919596>
+  <cwptext.f0fcca6b>射界对得到</cwptext.f0fcca6b>
   <!-- Combat/Turrets/Gunnery.Standby.cs -->
   <cwptext.54a88c1b>不用留人</cwptext.54a88c1b>
   <cwptext.85057966>待命（医疗，[0]）</cwptext.85057966>
@@ -1473,7 +1473,6 @@
   <!-- Logistics/Empties/Empties.Board.cs -->
   <cwptext.43e55ebd>空罐：[0]</cwptext.43e55ebd>
   <cwptext.5fcfb966>只给带着的人</cwptext.5fcfb966>
-  <cwptext.8adcc5a0>回收好的</cwptext.8adcc5a0>
   <!-- Logistics/Empties/Empties.Classify.cs -->
   <cwptext.e03737b2>不是空罐</cwptext.e03737b2>
   <!-- Logistics/Empties/Empties.Plan.cs -->
@@ -1503,6 +1502,7 @@
   <cwptext.3c03e1e7>现在不能做</cwptext.3c03e1e7>
   <cwptext.5e426a60>是哨站的东西（不拿来回收）</cwptext.5e426a60>
   <cwptext.6da50f12>[0]（船上多的）</cwptext.6da50f12>
+  <cwptext.8adcc5a0>回收好的</cwptext.8adcc5a0>
   <cwptext.b56d6062>[0]×[1]（船上多的）</cwptext.b56d6062>
   <cwptext.b79366f2>没有回收配方</cwptext.b79366f2>
   <cwptext.f739f5e0>缺 [0]</cwptext.f739f5e0>
@@ -1531,7 +1531,6 @@
   <cwptext.f02c2f46>换位[0][1]</cwptext.f02c2f46>
   <cwptext.fdf3674b>带回[0]</cwptext.fdf3674b>
   <!-- Logistics/Harbor/Harbor.Advice.cs -->
-  <cwptext.0b47416b>；把 [0] 连到制氧机或进气口，哨站就能自己充</cwptext.0b47416b>
   <cwptext.0d451905>没地方放 [0] 种（[1][2]）</cwptext.0d451905>
   <cwptext.25d2f53f>[0]有区满了：[1]</cwptext.25d2f53f>
   <cwptext.5c43522d>哨站能充的氧气罐 [0] 个，远超过目标 [1]（留着充；满的才卖得掉，要拆请放进拆解箱）</cwptext.5c43522d>
@@ -1541,6 +1540,7 @@
   <cwptext.be277369>哨站空的 [0]（是哨站的，不拿来回收；要回收请搬上船）</cwptext.be277369>
   <cwptext.bed6053b>收纳：[0]</cwptext.bed6053b>
   <cwptext.c144ce9e>最多 [0] ×[1]（[2]）</cwptext.c144ce9e>
+  <cwptext.c96ad1f5>；[0]，弄好哨站就能自己充</cwptext.c96ad1f5>
   <!-- Logistics/Harbor/Harbor.Balance.cs -->
   <cwptext.65a2646a>两边平衡关掉了</cwptext.65a2646a>
   <cwptext.821006ad>船上只有 [0] 个、要留 [1] 个</cwptext.821006ad>
@@ -1637,6 +1637,7 @@
   <cwptext.1717771c>哨站[0]氧气只剩 [1]%，这个房间没有自己的供氧机器（只靠隔壁的空气），大家回船上或戴面罩！</cwptext.1717771c>
   <cwptext.678d895e>哨站[0]氧气只剩 [1]%，[2][3]，供氧跟不上，大家先回船上或戴面罩！</cwptext.678d895e>
   <cwptext.755dd347>哨站[0]氧气只剩 [1]%，[2][3]，没有氧气罐了，大家回船上或戴面罩！</cwptext.755dd347>
+  <cwptext.757f60bf>哨站[0]氧气只剩 [1]%，[2][3]，[4] 去换氧气罐了！</cwptext.757f60bf>
   <cwptext.78fe6059>剩 [0]%</cwptext.78fe6059>
   <cwptext.83153d72>哨站[0]氧气只剩 [1]%，[2][3]，我去换氧气罐！</cwptext.83153d72>
   <cwptext.af9e8645>空了</cwptext.af9e8645>
@@ -1652,6 +1653,7 @@
   <cwptext.5d96d3dc>（要 [0]）</cwptext.5d96d3dc>
   <cwptext.67efb81f>船上缺的，站里有：[0]（要的话自己搬，bot 不会把哨站的东西搬上船）</cwptext.67efb81f>
   <cwptext.9ad05d83>[0] [1] 个[2]</cwptext.9ad05d83>
+  <cwptext.b5a19409>船上缺的，站里有：[0]</cwptext.b5a19409>
   <cwptext.b93b9938>（留 [0]）</cwptext.b93b9938>
   <cwptext.e96ff1c2>没有要补燃料的机器</cwptext.e96ff1c2>
   <cwptext.f8e964b6>自家哨站[0]：[1]｜[2][3]</cwptext.f8e964b6>
@@ -1775,6 +1777,11 @@
   <cwptext.dd64b779>靠近[0]（[1] 米）</cwptext.dd64b779>
   <cwptext.e6a0e77a>通往海里的门</cwptext.e6a0e77a>
   <cwptext.f53f471a>同房间有[0]</cwptext.f53f471a>
+  <!-- Logistics/Storage/Storage.Refill.cs -->
+  <cwptext.0bb1e9dd>要接电，也要连到制氧机或进气口</cwptext.0bb1e9dd>
+  <cwptext.2115226a>坏了或泡水</cwptext.2115226a>
+  <cwptext.847b2e4e>要连到制氧机或进气口</cwptext.847b2e4e>
+  <cwptext.cdac5c56>要接电</cwptext.cdac5c56>
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwptext.0f4a7aff>把[0]收到同一个柜子。</cwptext.0f4a7aff>
   <cwptext.34bae664>[0]快没了，拿去[1]。</cwptext.34bae664>

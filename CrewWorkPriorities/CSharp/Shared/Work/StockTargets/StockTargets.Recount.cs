@@ -231,14 +231,18 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.26.2: the station can spare this thing for the crew's own kit: more of its kind lie there than it keeps (a target's kind by
-        /// the docked count and its reserve, anything else by the prefab and stationkeep), those a bot is already fetching left out.
+        /// the docked count and its reserve, anything else by the prefab and the balance's row or stationkeep), those a bot is already fetching left out.
         /// </summary>
         internal static bool StationSpares(Item item)
         {
             int left = 0, reserve = Settings.StationKeep;
             int row = rows.FindIndex(r => r.Target.Side == HomeSide.Sub && PrefabMay(r.Target, item.Prefab));
             if (row >= 0) { reserve = rows[row].Reserve; }
-            else { ItemScan.OfPrefab(item.Prefab.Identifier, countScratch); }
+            else
+            {
+                reserve = Math.Max(reserve, Harbor.StationKeeps(item.Prefab) ?? 0);
+                ItemScan.OfPrefab(item.Prefab.Identifier, countScratch);
+            }
             foreach (var spare in row >= 0 ? rows[row].Spares : countScratch)
             {
                 if (spare.Removed || spare.Condition <= 0f || spare.GetRootInventoryOwner() is Character || HomeScope.LyingPlace(spare) != HomePlace.Station) { continue; }
