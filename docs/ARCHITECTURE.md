@@ -1861,7 +1861,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | a new language (2.24.0) | `Texts/Languages.xml` and its files ([CONTRIBUTING](../CONTRIBUTING.md#adding-a-language)) |
 | a new bot line in every language | `Crew/Speech/Lines.cs` (`Lines.Get`), `Texts/Lines/<Pkg>.<Language>.xml` (listed in `filelist.xml`) |
 | the translation of a line written as a literal (2.23.1) | `Texts/Lines/Said.<Language>.xml` (F3's: `Texts/Log/`) through `tools/texts.py`; `Foundation/Languages` |
-| treat, carry, seek care on the board; caregivers by skill | `Medical/FirstAid/Patients.Board.cs`, `Patients.Caregivers.cs` |
+| treat, carry, seek care on the board; caregivers by skill | `Medical/FirstAid/Patients.Publish.cs`, `Patients.Appraise.cs` |
 | the CPR runner | `Medical/FirstAid/Resuscitation.Fetch.cs` (the plan), `Teamwork/Assistance/Teamwork.LifeSaver.cs` (the run with the board off) |
 | turret, watch, helm, standby and suit leases | `Combat/Turrets/Gunnery.Board.cs`, `Gunnery.Leases.cs`; `Navigation/Helm/HelmWatch.Board.cs`; `Logistics/DivingGear/DivingGear.Board.cs` |
 | the reactor warden (rods to 0) | `DamageControl/Reactor/ReactorFuel.Warden*.cs` (spec, plan, staging, tick, giving up, log), `AIObjectiveFuelWatch.cs`; the arithmetic: `Domain/Fuel/FuelClock.cs` |

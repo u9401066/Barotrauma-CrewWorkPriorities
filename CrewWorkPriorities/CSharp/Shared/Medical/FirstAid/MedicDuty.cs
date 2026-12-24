@@ -9,9 +9,6 @@ namespace CrewWorkPriorities
     /// <summary>Who goes to a patient: whether a medic is free for them, or the helper nearby should, and who treats whom right now.</summary>
     internal static partial class MedicDuty
     {
-        /// <summary>Within this distance of the patient a medic takes over from a first-aider.</summary>
-        private const float HandoffRange = 150f;
-
         /// <summary>
         /// A medic (or the acting medic) who could take care of <paramref name="patient"/>: available, not tied up by a
         /// player order, not treating someone else and not busy fetching gear, fighting or fleeing. For the player and
@@ -25,7 +22,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// This caregiver could take care of <paramref name="patient"/> now (<see cref="HasFreeMedicFor"/> without the
         /// distance rule): available, no player order but first aid (or an escort on standby), not treating someone else,
-        /// not busy fetching gear, fighting or fleeing. 2.21.0's caregiver order (Patients.CareOrder) asks it per caregiver.
+        /// not busy fetching gear, fighting or fleeing.
         /// </summary>
         public static bool FreeFor(Character m, Character patient)
         {
@@ -37,14 +34,11 @@ namespace CrewWorkPriorities
             return treating != null || !Occupied(ai);
         }
 
-        /// <summary>Vanilla's rescue distance between two characters in pixels (climbing counts double), for the caregiver order.</summary>
-        public static float RescueDistance(Character a, Character b) => Distance(a, b);
-
         /// <summary>The medic rather than the helper: not urgent, or the medic is as close (or already at the patient).</summary>
         public static bool MedicFirst(Character medic, Character patient, Character helper)
         {
             if (helper == null || !(Patients.IsVipPatient(patient) || Patients.IsUrgentPatient(patient))) { return true; }
-            return Distance(medic, patient) <= System.Math.Max(Distance(helper, patient), HandoffRange);
+            return Distance(medic, patient) <= System.Math.Max(Distance(helper, patient), Patients.HandoffRange);
         }
 
         /// <summary>Vanilla's rescue distance: climbing counts double.</summary>

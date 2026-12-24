@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
             public const string FireTeam = "滅火隊";
             /// <summary>The door jobs (flood and fire doors).</summary>
             public const string DoorJob = "關門";
-            /// <summary>First aid (the Treat owner and the caregiver order).</summary>
+            /// <summary>First aid (the Treat publisher).</summary>
             public const string Treat = "救治";
             /// <summary>Surgery at a treatment bed.</summary>
             public const string Surgery = "手術";

@@ -340,7 +340,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Medical derive>` | Feature | true |  | now / 立即 | Derive unknown items | 推斷未知物品 | derive="true"：其他模組的醫療物品作者沒寫治療宣告、medical.xml 也沒寫時，照物品自己的效果推出它治什麼，bot 也會用。 |
 | `<Medical derivedweight>` | Value | 0.5 | 0–1 | now / 立即 | Derived item weight | 推斷物品的權重 | derivedweight="0.5"：推出來的物品和其他物品（medical.xml、Neurotrauma、有宣告的）治同一個病症時，它的得分最多是那些物品的這麼多倍， 所以一定先用有根據的（0 到 1 |
 | `<Medical verify>` | Feature | true |  | now / 立即 | Verify treatments | 驗證療效 | verify="true"：物品自己宣告能治、但它自己的效果不降那個病症的（例如 DSW 急救包對縫合後的傷口），bot 不用 |
-| `<Medical caregivers>` | Value | profile | profile, skill | now / 立即 | Caregivers by | 誰當醫護 | caregivers="profile"（預設，和 2.20.7 一樣）：誰去救誰的順序和 2.20.7 一樣——已經在處理的醫官繼續、有空的醫官 （危急的人和玩家：離得比急救員近或 150 像素內的醫官）、代理醫官、已經在處理的急救員、最近的急救員（同距離 ID 小的先），最後才是在忙的醫官 |
+| `<Medical caregivers>` | Value | profile | profile, skill | now / 立即 | Caregivers by | 誰當醫護 | caregivers="profile"（預設）：醫官、代理醫官和 profile 有急救的人可以去 |
 | `<Rounds enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 巡房（2.20.5）：平靜時醫官（或代理醫官）自己去看船上每個船員：走到身邊看 examine 秒，有電的健康掃描器在身上就算檢查過（沒有就只看外表）。 |
 | `<Rounds interval>` | Value | 300 | 30–3600 | now / 立即 | Round interval (s) | 兩輪間隔（秒） |  |
 | `<Rounds every>` | Value | 600 | 60–7200 | now / 立即 | Visit again after (s) | 多久後再看（秒） |  |

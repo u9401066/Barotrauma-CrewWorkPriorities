@@ -2,7 +2,7 @@
 // and patient every second; the answer is kept for the rest of that game second. It is forgotten with the second, on any
 // note in the failure memory (FailMemory.Noted moved: a pause, a back-off or a risk abort may change the answer), and for
 // the pair when the gate's own pause for it begins or ends (NotePause / ForgetPause / ClearWait). APPROX A52 (new in K2): an answer at
-// most one second old, as the caregiver order's once-a-second sweep already was. Hot path (tools/hotpaths.txt): no LINQ, no
+// most one second old, as the board's once-a-second pass is. Hot path (tools/hotpaths.txt): no LINQ, no
 // lambda, no allocation after the first second (the dictionary keeps its capacity).
 using Barotrauma;
 using System;

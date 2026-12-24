@@ -11,6 +11,11 @@ namespace CrewWorkPriorities
         internal const float PlayerCareVitality = 90f;
         /// <summary>Vanilla's normal threshold: below it the player's injuries are real ones, treated like critical.</summary>
         internal const float PlayerUrgentVitality = 75f;
+        /// <summary>Within this distance (px) of the patient a bot is at them, and a medic goes rather than a nearer first-aider (<see cref="MedicDuty"/>).</summary>
+        internal const float HandoffRange = 150f;
+
+        /// <summary>&lt;Medical caregivers="skill"&gt;: for a life anyone may treat, not only medics and first-aiders (false = "profile", the default).</summary>
+        public static bool CaregiversBySkill;
 
         /// <summary>A human not run by the AI: the player (or a crewmate whose AI is switched off).</summary>
         internal static bool IsPlayerPatient(Character c) => c != null && c.IsHuman && !c.IsDead && !c.IsBot;

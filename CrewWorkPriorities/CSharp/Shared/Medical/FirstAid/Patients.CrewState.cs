@@ -28,7 +28,6 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Character, (double At, bool Critical)> missionCache = new Dictionary<Character, (double, bool)>();
             public readonly Dictionary<int, (Character Patient, WorkOffer Offer)> careOffers = new Dictionary<int, (Character, WorkOffer)>();
             public readonly Dictionary<Character, (double FreeSince, double TreatedAt, string Free, double FirstSeen)> nearWatch = new Dictionary<Character, (double, double, string, double)>();
-            public readonly Dictionary<Character, (double Since, string Text)> orderWatch = new Dictionary<Character, (double, string)>();
             public readonly Dictionary<(int Bot, int Hull), double> coverSaid = new Dictionary<(int, int), double>();
             public bool basicSaid;
             public readonly Dictionary<Character, double> lifeUntil = new Dictionary<Character, double>();

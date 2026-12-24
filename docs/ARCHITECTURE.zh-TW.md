@@ -1506,7 +1506,7 @@ flowchart TD
 | 新增一種語言（2.24.0） | `Texts/Languages.xml` 和它的檔案（[貢獻指南](../CONTRIBUTING.zh-TW.md#新增一種語言)） |
 | 新增一句每種語言都有的 bot 台詞 | `Crew/Speech/Lines.cs`（`Lines.Get`）、`Texts/Lines/<套件>.<語言>.xml`（列在 `filelist.xml`） |
 | 直接寫在程式裡的台詞的譯文（2.23.1） | 用 `tools/texts.py` 改 `Texts/Lines/Said.<語言>.xml`（F3 的在 `Texts/Log/`）；`Foundation/Languages` |
-| 救治、抬人、求醫上板；依技能選照顧者 | `Medical/FirstAid/Patients.Board.cs`、`Patients.Caregivers.cs` |
+| 救治、抬人、求醫上板；依技能選照顧者 | `Medical/FirstAid/Patients.Publish.cs`、`Patients.Appraise.cs` |
 | CPR 跑腿 | `Medical/FirstAid/Resuscitation.Fetch.cs`（決定）、`Teamwork/Assistance/Teamwork.LifeSaver.cs`（工作板關掉時的跑腿） |
 | 砲位、值班、駕駛、待命、潛水衣的租約 | `Combat/Turrets/Gunnery.Board.cs`、`Gunnery.Leases.cs`；`Navigation/Helm/HelmWatch.Board.cs`；`Logistics/DivingGear/DivingGear.Board.cs` |
 | 燃料留守（燃料棒燒到 0） | `DamageControl/Reactor/ReactorFuel.Warden*.cs`（規格、計畫、準備下一根、每秒、放棄、紀錄）、`AIObjectiveFuelWatch.cs`；計算：`Domain/Fuel/FuelClock.cs` |

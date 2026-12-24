@@ -8,7 +8,7 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The smoke check of 2.21's medical kinds and g2 on this round's real patients and content: one caregiver per patient, CPR kept while a runner fetches, the life-saver beats CPR's score, strength 0 equals the caregiver order.</summary>
+    /// <summary>The smoke check of 2.21's medical kinds and g2 on this round's real patients and content: one caregiver per patient, CPR kept while a runner fetches, the life-saver beats CPR's score.</summary>
     internal static partial class DevTest
     {
         /// <summary>Runs the care checks on every patient and rescuer present (read-only; cwp_board check and cwp:selftest).</summary>
@@ -21,7 +21,6 @@ namespace CrewWorkPriorities
                 return;
             }
             TreatLeaseSmoke();
-            CareOrderSmoke();
             var unattended = Patients.Unattended(GameClock.Now, 5.0);
             Sweep("救治：危急的病人同一間有空著的人超過 5 秒，一定有人在處理", unattended, Patients.Watched, "個危急的病人");
             // 2.21.1 (R-03): the round's record of one patient with two caregivers for over 5 s (expected none).
@@ -156,22 +155,6 @@ namespace CrewWorkPriorities
                 if (Leases.Holder(offer.Key) == null && PlayerWatch.Treating(p) == null && !blocked) { open.Add($"{p.Name}（{Patients.UrgencyOf(p) ?? "危急"}）：{now - entry.FirstSeen:0} 秒沒人拿、也沒寫原因"); }
             }
             Sweep("救治：每個危急的病人都有人拿著、有玩家在處理，或寫明為什麼沒人能去", open, lives, "個危急的病人");
-        }
-
-        /// <summary>
-        /// caregivers="profile" with minds at strength 0: the caregiver order's pick on the live rows is among the bots
-        /// treating each patient (board off: the 2.20.7 rules decided; on: the leases), any difference lasting over 10 s fails.
-        /// </summary>
-        private static void CareOrderSmoke()
-        {
-            if (!Patients.OrderWatched)
-            {
-                if (!liveRun) { Log("略過照顧者順序的比對：caregivers=\"skill\" 或心智強度不是 0", Color.Orange); }
-                return;
-            }
-            var differs = Patients.OrderDiffers(GameClock.Now, 10.0);
-            int treated = Character.CharacterList.Count(p => Character.CharacterList.Any(c => c != p && c.AIController is HumanAIController ai && MedicDuty.RescueTarget(ai) == p));
-            Sweep("救治：照顧者順序（2.20.7 的優先順序）選的人就是在處理的人（不一致超過 10 秒才算）", differs, treated, "個正在處理的病人");
         }
 
         /// <summary>
