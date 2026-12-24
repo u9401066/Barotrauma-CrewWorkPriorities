@@ -1566,8 +1566,6 @@
   <!-- Logistics/Harbor/Harbor.Tidy.cs -->
   <cwptext.05e6c0e4>基地の整頓：[0]</cwptext.05e6c0e4>
   <!-- Logistics/HomeLoop/HomeJobs.Hands.cs -->
-  <cwptext.0f3b0584>住人はこれに触れません</cwptext.0f3b0584>
-  <cwptext.3db0baf2>住人が開けられる収納がありません</cwptext.3db0baf2>
   <cwptext.4f837107>先に基地の住人に聞いています</cwptext.4f837107>
   <cwptext.fc3dc8cb>基地の住人がやっています</cwptext.fc3dc8cb>
   <!-- Logistics/HomeLoop/HomeJobs.cs -->

@@ -116,7 +116,7 @@ namespace CrewWorkPriorities
             // A tank or cell in a cabinet waits there for a shelf (carried into the bin it would only wait there).
             if (from == Source.Cabinet && kind == EmptyKind.Refill) { return With(Stay($"{why}，原地等")); }
             // 2.26.2: so do the station's used-up things for the deconstructor (hundreds, one by one).
-            if (from == Source.Cabinet && kind == EmptyKind.Scrap && surplus.Contains(item)) { return With(Stay($"{why}，先留在櫃子裡")); }
+            if (from == Source.Cabinet && kind == EmptyKind.Scrap && surplus.Contains(item)) { return With(Stay(why)); }
             // Waiting: the bin of its place (a spent thing doesn't fill the cabinets of its kind). Storage's gathering and
             // reshelving leave the bin's empties alone (Empties.InBin, Storage.GatherTarget), so it stays there.
             var bin = BinTakes(item, bot, place, out string binWhy);

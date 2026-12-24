@@ -1566,8 +1566,6 @@
   <!-- Logistics/Harbor/Harbor.Tidy.cs -->
   <cwptext.05e6c0e4>раскладывание на станции: [0]</cwptext.05e6c0e4>
   <!-- Logistics/HomeLoop/HomeJobs.Hands.cs -->
-  <cwptext.0f3b0584>жители это не трогают</cwptext.0f3b0584>
-  <cwptext.3db0baf2>нет шкафа, который он может открыть</cwptext.3db0baf2>
   <cwptext.4f837107>сначала спрашиваем жителей станции</cwptext.4f837107>
   <cwptext.fc3dc8cb>этим занят житель станции</cwptext.fc3dc8cb>
   <!-- Logistics/HomeLoop/HomeJobs.cs -->

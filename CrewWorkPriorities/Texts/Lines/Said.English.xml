@@ -1566,8 +1566,6 @@
   <!-- Logistics/Harbor/Harbor.Tidy.cs -->
   <cwptext.05e6c0e4>station tidying: [0]</cwptext.05e6c0e4>
   <!-- Logistics/HomeLoop/HomeJobs.Hands.cs -->
-  <cwptext.0f3b0584>residents don't touch this</cwptext.0f3b0584>
-  <cwptext.3db0baf2>no cabinet they can open</cwptext.3db0baf2>
   <cwptext.4f837107>asking the station's residents first</cwptext.4f837107>
   <cwptext.fc3dc8cb>a resident of the station is doing it</cwptext.fc3dc8cb>
   <!-- Logistics/HomeLoop/HomeJobs.cs -->
