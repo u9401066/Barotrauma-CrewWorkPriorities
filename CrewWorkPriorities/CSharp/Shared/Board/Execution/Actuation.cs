@@ -18,6 +18,8 @@ namespace CrewWorkPriorities
         public Identifier Option;
         /// <summary>Builds the executing objective (vanilla first); null: not now.</summary>
         public Func<BoardLease, AIObjectiveManager, AIObjective> Make;
+        /// <summary>The way there leads out of the ship and back: the walk to the site says nothing, so the arrival watchdog leaves it alone (its objective has a time limit of its own).</summary>
+        public bool GoesOut;
         /// <summary>Progress, higher = more done (a gap's opening negated, an item's condition, minus a fire's size); null: arrival only.</summary>
         public Func<BoardLease, float> Measure;
         /// <summary>Seconds on site without <see cref="Measure"/> improving by <see cref="MinStep"/> before the lease ends as stalled.</summary>

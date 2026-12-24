@@ -32,12 +32,13 @@ namespace CrewWorkPriorities
         /// 2.22.9 (§3.8, D-9.10): advisory too while the patient is being operated on, so Treat and Operate never compete
         /// (recheck 3, r3b-1: only while someone is at work on it, Surgery.AtWork; an incision left alone keeps its Treat). 2.22.10.2
         /// C0 (SPEC K2.5): asked through Surgery.HandsOn, which K2 narrows to the hands at the patient (fetching tools doesn't count).
-        /// 2.26.0: and while all their wounds are only being watched (<see cref="OnlyWatched"/>).
+        /// 2.26.0: and while all their wounds are only being watched (<see cref="OnlyWatched"/>). 2.27.0: and while they are out in the
+        /// water (<see cref="BeyondReach"/>).
         /// </summary>
         internal static bool BoardOffer(Character p, out WorkOffer offer)
         {
             if (!TreatOffer(p, out offer)) { return false; }
-            if (PlayerHolds(p, out _) || Surgery.HandsOn(p) || OnlyWatched(p)) { offer = Advisory(offer); }
+            if (PlayerHolds(p, out _) || Surgery.HandsOn(p) || OnlyWatched(p) || BeyondReach(p)) { offer = Advisory(offer); }
             return true;
         }
 
@@ -62,8 +63,9 @@ namespace CrewWorkPriorities
         internal static void PublishTreat(Character p, in WorkOffer offer)
         {
             WorkFeed.Publish(offer);
-            bool waits = offer.Advisory && Leases.Holder(offer.Key) == null && !PlayerHolds(p, out _) && OnlyWatched(p);
-            WorkFeed.Block(offer.Key, waits ? CarePlan.BarWords(TreatBar.Watching) : null, WhyId.Rule);
+            bool idle = offer.Advisory && Leases.Holder(offer.Key) == null && !PlayerHolds(p, out _);
+            var waits = !idle ? TreatBar.None : BeyondReach(p) ? TreatBar.OutOfReach : OnlyWatched(p) ? TreatBar.Watching : TreatBar.None;
+            WorkFeed.Block(offer.Key, waits == TreatBar.None ? null : CarePlan.BarWords(waits), WhyId.Rule);
             careOffers[p.ID] = (p, offer);
         }
 
@@ -114,7 +116,15 @@ namespace CrewWorkPriorities
                     if (holder != null) { Leases.Release(holder, LeaseEnd.Released, "在開刀"); }
                     continue;
                 }
-                if (holder?.Bot is Character held && !held.Removed) { AskCover(held, p, offer, now); }
+                if (holder?.Bot is not Character held || held.Removed) { continue; }
+                // 2.27.0: he was sent and there is nothing left he could do there (the last remedy given, the wounds only watched,
+                // the patient swept outside): the task is let go now, not after he stood idle until it lapsed.
+                if (!TreatPresent(held, p) && Verdict(held, p, offer.Class == WorkClass.Life, floor: true) is TreatBar.Gate or TreatBar.Watching or TreatBar.OutOfReach)
+                {
+                    Leases.Release(holder, LeaseEnd.Released, "他現在幫不上忙");
+                    continue;
+                }
+                AskCover(held, p, offer, now);
             }
             boardPass.Clear();
             if (CaregiversBySkill && !basicSaid) { SayBasicOnlyBoard(); }

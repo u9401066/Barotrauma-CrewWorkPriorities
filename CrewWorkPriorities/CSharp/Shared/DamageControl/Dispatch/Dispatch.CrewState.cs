@@ -43,6 +43,7 @@ namespace CrewWorkPriorities
             public readonly Dictionary<BoardLease, double> actingAt = new Dictionary<BoardLease, double>();
             public readonly Dictionary<BoardLease, SealRun> sealRuns = new Dictionary<BoardLease, SealRun>();
             public readonly HashSet<Gap> sealOffered = new HashSet<Gap>();
+            public readonly List<Gap> heldGaps = new List<Gap>();
             public int weldersZeroed;
             public int sealOutside;
             public int sealFoam;

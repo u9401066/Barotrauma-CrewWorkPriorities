@@ -175,6 +175,8 @@ namespace CrewWorkPriorities
             if (!Dispatch.CanTake(c)) { return false; }
             // On another damage-control job since last second (the reactor, a device, the pumps): not a welder meanwhile.
             if (Dispatch.DutyOf(c) is not (Dispatch.Duty.None or Dispatch.Duty.Seal)) { return false; }
+            // Getting ready to weld a breach from outside: he would hold a place in a room he isn't going to.
+            if (WeldReach.OutsideWelder(c)) { return false; }
             var profile = Config.GetProfile(c);
             // The sub's tools count only for a bot aboard: from our station vanilla would fetch the station's (2.20.6).
             return profile != null && profile.Effective.Any(e => e.Order == FixLeaksId && WorldState.Holds(e.When)) &&
@@ -258,6 +260,18 @@ namespace CrewWorkPriorities
             if (c == null || gap == null || byGap.Count == 0 || !byGap.TryGetValue(gap, out var room)) { return false; }
             if (!c.IsBot || !Config.IsManagedBot(c) || room.Allowed.Contains(c)) { return false; }
             return (c.AIController as HumanAIController)?.ObjectiveManager?.HasOrder<AIObjectiveFixLeaks>() != true;
+        }
+
+        /// <summary>
+        /// Why nobody (or not this bot) goes to a breach that takes no welder from inside, for whom the guard gives no room: the
+        /// room's holes only cost buoyancy and wait; a way through the room (<paramref name="into"/>, a foam grenade) isn't for an
+        /// unarmed bot while a hostile is in or at it. Null: it may.
+        /// </summary>
+        internal static string HeldWhy(Character c, Gap gap, bool into)
+        {
+            if (gap == null || byGap.Count == 0 || !byGap.TryGetValue(gap, out var room)) { return null; }
+            if (room.Deferred) { return "只影響浮力，先處理別的"; }
+            return into && !MayWeld(room.Access, RescueFight.Armed(c)) ? "有敵人，先清場" : null;
         }
 
         /// <summary>The guard gave this bot a room to seal this second (vanilla's own limit on welders doesn't stop it: <see cref="RepairRules"/>).</summary>

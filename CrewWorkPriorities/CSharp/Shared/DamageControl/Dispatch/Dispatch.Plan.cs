@@ -67,6 +67,8 @@ namespace CrewWorkPriorities
         {
             public object Who;
             /// <summary>Seals leaks (its profile, and a welder at hand or aboard).</summary>
+            public bool Welder;
+            /// <summary>A welder with a known breach it can seal from inside (<see cref="CanSealAny"/>).</summary>
             public bool Welds;
             /// <summary>Welding skill, 0-1.</summary>
             public float Seal;

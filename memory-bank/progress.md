@@ -266,6 +266,7 @@ shipped; the owner tests in play.
 - [ ] **2.27.0** The improved edition: talk, ship life, medicine, the right round for the target, other mods, speed, slimming (G60, G68, ROADMAP). Deletions
   first, then shared contracts, then the packages side by side. **2.27.1:** the second half of the slimming, after a round with a stay at the station.
   2.26.2 is merged into the branch (2026-12-24): built on both sides, with and without the test harness; not run.
+  Built, not run: foam at a cluster of holes and the outside weld in calm, one verdict per bot and patient.
 - [ ] **2.28.0** The enemy crews' skill as the player's choice, shipped as vanilla, and PvP (G55, G56, G60).
 - [ ] The leftovers of 2.25.2 (what only play can show, native readers), the 48 kept switches, Gun/Watch on the
   board, S2 (R38/R23) and the older lists: see ROADMAP.

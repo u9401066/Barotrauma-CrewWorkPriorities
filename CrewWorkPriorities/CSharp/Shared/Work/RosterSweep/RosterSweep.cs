@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
             ("Doorways.PickBot", "關艙門"),
             ("AmmoStock.PickBot", "整理彈藥"), ("Sidearm.TryStart", "拿常備武器"), ("Sidearm.Keyholder", "幫人拿武器"),
             ("Armory.Quartermaster", "代領武器"), ("Armory.Distribute", "配發武器"), ("TurretAmmo.PickRunner", "送彈"),
-            ("Husks.Crafter", "合成解藥"), ("Extinguishers.PickBot", "補滅火器"), ("FoamGrenades.PickBot", "丟泡沫手榴彈"),
+            ("Husks.Crafter", "合成解藥"), ("Extinguishers.PickBot", "補滅火器"),
             ("Recharge.TryStart", "換電池或氧氣瓶"), ("FloorSweep.TryStart", "收地上的東西"), ("Storage.TryReshelve", "歸位"),
             ("Tidy.TryStart", "收身上的東西"), ("HealthScanner.TryStart", "拿掃描器"),
             ("Fabrication.TryClear", "清製造機"),

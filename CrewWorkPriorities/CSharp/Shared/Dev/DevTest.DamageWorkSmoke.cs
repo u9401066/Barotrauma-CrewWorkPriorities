@@ -55,15 +55,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Group 焊補 (§10.3, TESTING 2.22.8 焊補/認領), while weldboard decides: (a) every open breach has a Seal offer, (b) no errand 11/17
+        /// Group 焊補 (§10.3, TESTING 2.22.8 焊補/認領), while weldboard decides: (a) every open breach has a Seal offer, (b) no errand 17
         /// claim, (c) a Seal lease with no progress past the stall ended Stalled.
         /// </summary>
         private static void SealSmoke()
         {
             if (!WeldReach.OnBoard) { return; }
             Check("焊補 (a)：每個破洞都有封漏工作", Dispatch.SealUnoffered == 0, $"{Dispatch.SealUnoffered} 次，最後 {Dispatch.SealUnofferedLast}");
-            int claims = RosterSweep.ClaimsOnBoard(ErrandSource.Foam) + RosterSweep.ClaimsOnBoard(ErrandSource.OutsideWeld);
-            Check("焊補 (b)：weldboard 開著，沒有泡沫／船外焊的舊指派", claims == 0, $"{claims} 次");
+            int claims = RosterSweep.ClaimsOnBoard(ErrandSource.OutsideWeld);
+            Check("焊補 (b)：weldboard 開著，沒有船外焊的舊指派", claims == 0, $"{claims} 次");
             Check("焊補 (c)：沒進展的焊補租約都以「卡住」結束", Dispatch.SealStallMissed == 0, $"{Dispatch.SealStallMissed} 次，最後 {Dispatch.SealStallLast}");
         }
 

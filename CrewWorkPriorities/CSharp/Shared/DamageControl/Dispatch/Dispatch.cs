@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
         internal static Duty DutyOf(Character c, out Item item)
         {
             item = null;
-            if (!On || c == null || !duties.TryGetValue(c, out var a)) { return Duty.None; }
+            if (!SealsOnBoard || c == null || !duties.TryGetValue(c, out var a)) { return Duty.None; }
             item = a.Job.Item;
             return a.Job.Duty;
         }
@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
         internal static bool HasDuty(Character c) => DutyOf(c) != Duty.None;
 
         /// <summary>The bot's job as the log writes it ("封破洞", "修 接線盒"…), "" without one.</summary>
-        internal static string DutyName(Character c) => On && c != null && duties.TryGetValue(c, out var a) ? Name(a.Job) : "";
+        internal static string DutyName(Character c) => SealsOnBoard && c != null && duties.TryGetValue(c, out var a) ? Name(a.Job) : "";
 
         /// <summary>The bot has a job other than this device: a skill take-over doesn't pull it away.</summary>
         internal static bool Busy(Character c, Item item) => HasDuty(c) && DutyItem(c) != item;
@@ -105,7 +105,7 @@ namespace CrewWorkPriorities
             if (!Config.Enabled || !Config.IsAuthority || !DamageControl.Active)
             {
                 if (lastPlan.Length > 0 && Config.IsAuthority) { Log.Line("[CWP 損管] 指派：解除", Color.LightGreen); }
-                duties.Clear();
+                Calm(GameClock.Now);
                 Stage = lastTop = lastPlan = "";
                 HullFirst = false;
                 return;
@@ -149,6 +149,26 @@ namespace CrewWorkPriorities
                 changes++;
                 Log.Line($"[CWP 損管] 指派：{PlanText(sorted, plan, occupied)}｜階段：{Stage}", Color.LightBlue);
             }
+        }
+
+        /// <summary>
+        /// Without the alarm there is no threat to share out, but the holes nobody reaches from inside still need somebody
+        /// (<see cref="PublishHeld"/>), and a sealing begun under the alarm is finished: the hands for their cells, and the
+        /// leases as duties. Nothing of the kind: nobody has a duty.
+        /// </summary>
+        private static void Calm(double now)
+        {
+            openJobs.Clear();
+            openOccupied = 0;
+            WeldReach.HeldBreaches(heldGaps, alarm: false);
+            if (!SealsOnBoard || (heldGaps.Count == 0 && offered.Count == 0))
+            {
+                duties.Clear();
+                handOf.Clear();
+                return;
+            }
+            Remember(Crew(out _, out bool urgentPatient), urgentPatient);
+            Apply(now);
         }
 
         /// <summary>
@@ -215,13 +235,15 @@ namespace CrewWorkPriorities
             {
                 // The medics while someone is in urgent need are left out by Plan itself (the self-test checks it there).
                 if (!CanTake(c, false, out var profile)) { continue; }
+                // The sub's welders count only for a bot aboard: from our station vanilla would fetch the station's (2.20.6).
+                bool welder = profile.Effective.Any(e => e.Order == FixLeaksId && WorldState.Holds(e.When)) &&
+                    ((weldersAboard && !HomeScope.InStation(c)) || c.Inventory?.FindItemByTag(WeldingTag, recursive: true) != null);
                 hands.Add(new Hand
                 {
                     Who = c,
-                    // Not while every known breach is held back for it (given up on twice, WeldWatch): it can't target any. The sub's
-                    // welders count only for a bot aboard: from our station vanilla would fetch the station's (2.20.6).
-                    Welds = profile.Effective.Any(e => e.Order == FixLeaksId && WorldState.Holds(e.When)) &&
-                        ((weldersAboard && !HomeScope.InStation(c)) || c.Inventory?.FindItemByTag(WeldingTag, recursive: true) != null) && CanSealAny(known.Count, known.Count(g => TaskSpawner.LeakHeld(c, g))),
+                    Welder = welder,
+                    // Not while every known breach is held back for it (given up on twice, WeldWatch): it can't target any.
+                    Welds = welder && CanSealAny(known.Count, known.Count(g => TaskSpawner.LeakHeld(c, g))),
                     Seal = c.GetSkillLevel(Tags.MechanicalSkill) / 100f,
                     Pumps = profile.Effective.Any(e => e.Order == PumpWaterId && WorldState.Holds(e.When)),
                     Medic = WorldState.IsCaregiver(c),

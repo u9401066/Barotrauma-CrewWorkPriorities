@@ -43,6 +43,8 @@ namespace CrewWorkPriorities
         public bool Succeeded { get; private set; }
         public bool GoingHome { get; private set; }
         public string FailReason { get; private set; }
+        /// <summary>Broken off for something that passes (the ship under way, a hostile near): the breach may be tried again after the cooldown.</summary>
+        public bool Interrupted { get; private set; }
         /// <summary>For cwp_status.</summary>
         public string State => GoingHome ? "回船中" : !tripStarted ? "準備中" : character.CurrentHull != null ? "出艙中" : welding ? "焊補中" : "游過去";
 
@@ -117,13 +119,13 @@ namespace CrewWorkPriorities
             if (lowAir > LowAirLimit) { TurnBack(false, "缺氧"); return; }
             if (character.Vitality < character.MaxVitality * 0.6f) { TurnBack(false, $"受傷了（生命 {character.Vitality:0}）"); return; }
             float speed = Leak.Submarine?.Velocity.Length() ?? 0f;
-            if (speed > WeldReach.Settings.MaxSpeed * 2f) { TurnBack(false, $"船開動了（每秒 {speed:0.0} 公尺）"); return; }
+            if (speed > WeldReach.Settings.MaxSpeed * 2f) { Interrupt($"船開動了（每秒 {speed:0.0} 公尺）"); return; }
             if (character.CurrentHull == null && OutsideRescue.NearestHostile(character.WorldPosition, AbortGap, out var enemy, out float gap))
             {
-                TurnBack(false, $"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）");
+                Interrupt($"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）");
                 return;
             }
-            if (WeldReach.HostileNear(WeldReach.OutsideSpot(Leak, out _), character) is string hostile) { TurnBack(false, hostile); }
+            if (WeldReach.HostileNear(WeldReach.OutsideSpot(Leak, out _), character) is string hostile) { Interrupt(hostile); }
         }
 
         public override void Act(float deltaTime)
@@ -208,7 +210,12 @@ namespace CrewWorkPriorities
                     return false;
                 }
             }
-            if (WeldReach.HostileNear(WeldReach.OutsideSpot(Leak, out _), character) is string hostile) { End(false, hostile); return false; }
+            if (WeldReach.HostileNear(WeldReach.OutsideSpot(Leak, out _), character) is string hostile)
+            {
+                Interrupted = true;
+                End(false, hostile);
+                return false;
+            }
             tripStarted = true;
             return true;
         }
@@ -303,6 +310,13 @@ namespace CrewWorkPriorities
                     // Vanilla's find safety takes it from here.
                     if (++homeTries >= MaxHomeTries) { End(Succeeded, null); }
                 });
+        }
+
+        /// <summary>Turns back for something that passes (<see cref="Interrupted"/>).</summary>
+        private void Interrupt(string note)
+        {
+            Interrupted = true;
+            TurnBack(false, note);
         }
 
         /// <summary>Done out there (sealed, or given up): the way home starts; aboard already, it ends here.</summary>

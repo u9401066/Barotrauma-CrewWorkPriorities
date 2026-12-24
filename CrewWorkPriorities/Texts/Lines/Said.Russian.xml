@@ -610,6 +610,9 @@
   <cwptext.f8557f1d>туда уже идут, или опасности больше нет</cwptext.f8557f1d>
   <!-- DamageControl/Dispatch/Dispatch.Seal.cs -->
   <cwptext.9a80e539>борьба за живучесть: заделать пробоину@[0]</cwptext.9a80e539>
+  <!-- DamageControl/Dispatch/Dispatch.Why.cs -->
+  <cwptext.2e5bd1fe>там враги, сначала нужно их убрать</cwptext.2e5bd1fe>
+  <cwptext.b5c6bbea>страдает только плавучесть, сначала другое</cwptext.b5c6bbea>
   <!-- DamageControl/Dispatch/Dispatch.cs -->
   <cwptext.30198914>генератор кислорода [0]</cwptext.30198914>
   <cwptext.566e6a91>заделать пробоину</cwptext.566e6a91>
@@ -709,10 +712,6 @@
   <cwptext.f59aa94b>пришлось отступить от жара</cwptext.f59aa94b>
   <!-- DamageControl/Fire/FireSafety.cs -->
   <cwptext.a909a4dc>Огонь слишком сильный, отхожу!</cwptext.a909a4dc>
-  <!-- DamageControl/Foam/FoamGrenades.cs -->
-  <cwptext.119eda78>[0]: рядом пробоин [1], брошу пенную гранату!</cwptext.119eda78>
-  <cwptext.668f15fd>[0]: пробоина слишком высоко, не заварить, брошу снизу пенную гранату!</cwptext.668f15fd>
-  <cwptext.fb80feea>пенная граната@[0]</cwptext.fb80feea>
   <!-- DamageControl/Pressure/PressureDoors.Jobs.cs -->
   <cwptext.46522231>обходной путь мимо затопленной зоны неизвестен</cwptext.46522231>
   <cwptext.815fb948>путь через затопленную зону</cwptext.815fb948>
@@ -826,12 +825,14 @@
   <cwptext.a2625975>нет устройства</cwptext.a2625975>
   <cwptext.f7dff578>отсек закрыт из-за пожара</cwptext.f7dff578>
   <!-- DamageControl/Repairs/WeldReach.Board.cs -->
+  <cwptext.119eda78>[0]: рядом пробоин [1], брошу пенную гранату!</cwptext.119eda78>
   <cwptext.20f531fb>изнутри не заварить</cwptext.20f531fb>
   <cwptext.412799ef>CWP этим не управляет</cwptext.412799ef>
   <cwptext.4139af63>нет пенной гранаты</cwptext.4139af63>
   <cwptext.5a1bd63a>ждем, пока вода поднимется, чтобы доплыть и заварить</cwptext.5a1bd63a>
   <cwptext.5dccd652>[0]: до пробоины изнутри не достать, надену скафандр и заварю снаружи.</cwptext.5dccd652>
   <cwptext.63f6c195>пену уже несут</cwptext.63f6c195>
+  <cwptext.668f15fd>[0]: пробоина слишком высоко, не заварить, брошу снизу пенную гранату!</cwptext.668f15fd>
   <cwptext.91648ee6>есть приказ</cwptext.91648ee6>
   <cwptext.eda47a0f>есть срочное дело</cwptext.eda47a0f>
   <cwptext.f5132f32>снаружи уже кто-то заваривает</cwptext.f5132f32>
@@ -2168,6 +2169,7 @@
   <cwptext.3a281ba5>первой помощи нет в списке работ</cwptext.3a281ba5>
   <cwptext.421a8c62>этим занимается игрок</cwptext.421a8c62>
   <cwptext.43392a5b>[0] уже помогает</cwptext.43392a5b>
+  <cwptext.5966a86a>он за бортом</cwptext.5966a86a>
   <cwptext.69ffc02e>нести службу не позволяет здоровье</cwptext.69ffc02e>
   <cwptext.6ef8c62a>не пускают правила станции</cwptext.6ef8c62a>
   <cwptext.77b49a53>пойти некому ([0])</cwptext.77b49a53>

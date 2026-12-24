@@ -831,7 +831,7 @@ Kept until 2.23 decides (D-10.1: no owner round on 2.22.8 or 2.22.9 yet). 留到
 | `boardfixes.fireboard` | 2.22.8 | kept: no owner round on 2.22.8/2.22.9; false runs the old fire team pick |
 | `boardfixes.doorboard` | 2.22.8 | kept: no owner round on 2.22.8/2.22.9; false lets each feature open and close doors itself |
 | `boardfixes.reactorowner` | 2.22.8 | kept: no owner round on 2.22.8/2.22.9; false runs the four old reactor owners (and ClaimBook) |
-| `boardfixes.weldboard` | 2.22.8 | kept: no owner round on 2.22.8/2.22.9; false runs outside welding and foam as separate errands (2.22.7) |
+| `boardfixes.weldboard` | 2.22.8 | kept: no owner round on 2.22.8/2.22.9; false runs outside welding as a separate errand (2.22.7); no foam |
 | `boardfixes.helpboard` | 2.22.8 | kept: no owner round on 2.22.8/2.22.9; false runs the old own pick (2.22.7) |
 | `boardfixes.dockhulls` | 2.22.8 | kept: no owner round on 2.22.8/2.22.9; false separates docking-port hulls by hull number only |
 | `carefixes.outsideretry` | 2.22.6 | kept: no owner round on 2.22.8/2.22.9; false runs the old outside-rescue wait and retry |

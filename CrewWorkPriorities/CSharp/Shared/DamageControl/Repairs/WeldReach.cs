@@ -16,8 +16,8 @@ namespace CrewWorkPriorities
     /// session: the bots took turns standing under them, 34 times, while a player would just have aimed up. Here a managed
     /// bot whose path ended under such a gap is told the beam's reach for it (a postfix on CalculateReach, only for that
     /// gap) and welds it from where it stands. A gap really beyond the beam is judged once, by the first bot that gets
-    /// there: with enough water it is swum up to, water that comes soon is waited for, in a crisis it gets a foam
-    /// grenade, else someone welds it from outside in a suit (<see cref="AIObjectiveOutsideWeld"/>), else it is left
+    /// there (2.27.0: with damage control running or not): with enough water it is swum up to, water that comes soon is waited
+    /// for, in a crisis it gets a foam grenade, else someone welds it from outside in a suit (<see cref="AIObjectiveOutsideWeld"/>), else it is left
     /// alone and the crew is told why and what would work. Until then it is nobody's target (no more turns under it), and
     /// neither is a breach whose spot is inside a known hazard.
     /// </summary>
@@ -30,8 +30,6 @@ namespace CrewWorkPriorities
             Patches = p => p.Patch(typeof(RepairTool), "CalculateReach", typeof(WeldReach), postfix: nameof(ReachPostfix))
         };
 
-        /// <summary>A grenade asked for a breach and not thrown after this many seconds: no longer waited for.</summary>
-        private const double FoamLimit = 120.0;
         /// <summary>Seconds at the end of its path without getting nearer before a gap counts as out of reach from there.</summary>
         internal const double Settle = 3.0;
         private static readonly Identifier WeldingTag = "weldingequipment".ToIdentifier();

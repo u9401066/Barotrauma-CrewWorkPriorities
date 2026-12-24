@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
         Recharge = 9,
         /// <summary>Bringing an extinguisher to its bracket (Extinguishers).</summary>
         Extinguisher = 10,
-        /// <summary>Throwing a foam grenade (FoamGrenades).</summary>
+        /// <summary>Not published any more (2.27.0; the number stays taken): the foam grenade's own errand; the board's Seal offer sends it.</summary>
         Foam = 11,
         /// <summary>The carry-back between the sub and our station (Ownership).</summary>
         CarryBack = 12,

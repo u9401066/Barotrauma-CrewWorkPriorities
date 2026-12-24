@@ -116,8 +116,9 @@ namespace CrewWorkPriorities
             // 2.22.6 (K3 merge, NOTES-K3 §2.1): the ward round's ship test (ShipMode.Calm; the old flags with shipmode off).
             Rounds.Unrest = ShipSignalSource.RoundsUnrest;
             RecoveryBook.SayDone = Recovery.SayDone;
-            // 2.22.5 recheck 5 (r5b-1): a survey nobody can take is a quiet dead letter (no D7 crisis, no Recovered hold).
-            WorkBoard.QuietLetter = Investigation.QuietLetter;
+            // 2.22.5 recheck 5 (r5b-1): a survey nobody can take is a quiet dead letter (no D7 crisis, no Recovered hold); 2.27.0: and
+            // a breach nobody can go out for while damage control isn't running.
+            WorkBoard.QuietLetter = key => Investigation.QuietLetter(key) ?? Dispatch.QuietLetter(key);
             // 2.22.8 (integrator, ROADMAP §2.22.8 review, ARCHITECTURE 2.22.8 stock ledger): the stock ledger's Announce rows as quiet dead letters.
             WorkBoard.QuietPosts = BoardKinds.StockQuietPosts;
             Awareness.CareThreshold = c => Patients.CareThreshold(null, null, c);

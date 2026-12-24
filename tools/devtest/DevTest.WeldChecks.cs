@@ -39,6 +39,11 @@ namespace CrewWorkPriorities
             Check("方法：水夠深 → 游上去；84 秒後夠深 → 等水位（不浪費泡沫、不出艙）", C(false, 228f, 240f, 0f, true, true) == Swim && C(false, 228f, 60f, 84f, true, true) == Wait);
             Check("方法：水 200 秒才夠（或抽得掉）→ 危急有泡沫就丟；沒泡沫 → 從船外；都不行 → 補不了", C(false, 228f, 60f, 200f, true, true) == Foam && C(false, 228f, 60f, inf, false, true) == Outside && C(false, 228f, 60f, inf, false, false) == None);
             Check("方法：不是高度的問題（水也幫不上）→ 不等水；maxwait 0 → 從不等水", C(false, 0f, 300f, inf, false, true) == Outside && C(false, 228f, 60f, 84f, false, false, 0f) == None);
+            // 2.27.0: one bot's fastest way (walk 10 s, 8 s a breach, the grenade carried: 3 s to arm; the trip outside 45 s more).
+            Check("最快的方法：三個洞（走 10 秒＋焊 24 秒）有手榴彈 13 秒 → 泡沫；要繞 40 秒去拿 → 一個一個焊；一樣快 → 焊；沒有手榴彈 → 焊",
+                WeldReach.Pick(34f, 13f, inf, false) == Foam && WeldReach.Pick(34f, 43f, inf, false) == Beam && WeldReach.Pick(34f, 34f, inf, false) == Beam && WeldReach.Pick(34f, inf, inf, false) == Beam);
+            Check("最快的方法：裡面焊不到 → 泡沫 13 秒比船外 55 秒快；沒有手榴彈 → 船外；兩樣都不行 → 補不了（絕不說從裡面焊）",
+                WeldReach.Pick(inf, 13f, 55f, true) == Foam && WeldReach.Pick(inf, inf, 55f, true) == Outside && WeldReach.Pick(inf, 70f, 55f, true) == Outside && WeldReach.Pick(inf, inf, inf, true) == None);
             Check("試焊：光束照著 8 秒都沒變小 → 判定算錯了（5 秒不算）", WeldReach.TrialOver(8.0) && !WeldReach.TrialOver(5.0));
             Check("危害：只會受傷的危害，房間 60 秒內會失去（force 90）→ 照補；300 秒 → 等危害過了；force 0 → 一律等",
                 WeldReach.HazardYields(60f, 90f) && !WeldReach.HazardYields(300f, 90f) && !WeldReach.HazardYields(60f, 0f) && !WeldReach.HazardYields(inf, 90f));

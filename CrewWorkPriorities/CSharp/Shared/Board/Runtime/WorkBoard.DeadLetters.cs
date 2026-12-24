@@ -45,8 +45,8 @@ namespace CrewWorkPriorities
             public int Site;
             /// <summary>2.22.5 recheck 5 (r5b-1): a quiet letter (<see cref="QuietLetter"/>): kept and counted, but no crisis signal.</summary>
             public bool Quiet;
-            /// <summary>2.22.8: the area a quiet letter is from, in its words ("查看": a survey; "庫存": a posted stock row).</summary>
-            public string Area = "查看";
+            /// <summary>2.22.8: the area a quiet letter is from, in its words ("查看": a survey; "庫存": a posted stock row; "損管": a breach without the alarm).</summary>
+            public string Area = "";
         }
 
         /// <summary>
@@ -86,9 +86,10 @@ namespace CrewWorkPriorities
         /// 2.22.5 recheck 5 (r5b-1), set by App/Wiring: a key whose dead letter is quiet (a 查看 survey with &lt;IncidentFixes
         /// survey&gt; on): it stays a dead letter (the board line, the round tally, F3's 為什麼), said once instead of every
         /// minute, and is left out of <see cref="DeadLetterOpen"/> and <see cref="DeadLetterAboard"/>, so a low-value survey
-        /// nobody can take never turns into the ship's D7 crisis or holds an enemy vessel's Recovered (null: none quiet).
+        /// nobody can take never turns into the ship's D7 crisis or holds an enemy vessel's Recovered. Its answer is the area in
+        /// words; null: a loud one.
         /// </summary>
-        internal static Func<WorkKey, bool> QuietLetter;
+        internal static Func<WorkKey, string> QuietLetter = key => null;
         /// <summary>The open dead letters that are not quiet (r5b-1; counted after each solve).</summary>
         private static ref int loudLetters => ref Mine.loudLetters;
 
@@ -191,8 +192,9 @@ namespace CrewWorkPriorities
                 d.Why = why;
                 d.Clock = offer.Clock;
                 d.Site = offer.SiteHull;
-                d.Quiet = QuietLetter != null && QuietLetter(key);
-                d.Area = "查看";
+                string area = QuietLetter(key);
+                d.Quiet = area != null;
+                d.Area = area ?? "";
                 if (layer == Layer.Ship && now - d.Since < ShipLetterSettle)
                 {
                     // A quiet second has no solve, and this is asked after a solve only: without a time of its own the line, and the
@@ -203,7 +205,7 @@ namespace CrewWorkPriorities
                 var said = (SaidKey(key), ReasonKind(reason));
                 if (deadSaid.TryGetValue(said, out double at) && (d.Quiet || now - at < DeadLetterRepeat)) { continue; }
                 deadSaid[said] = now;
-                if (d.Quiet) { Log.Key(LogArea.Board, $"[CWP {Journal.Board}] 剩 {Math.Max(0f, offer.Clock):0} 秒，沒人能去：{offer.Label}：{reason}（查看，不算危機）", Color.Orange); }
+                if (d.Quiet) { Log.Key(LogArea.Board, $"[CWP {Journal.Board}] 剩 {Math.Max(0f, offer.Clock):0} 秒，沒人能去：{offer.Label}：{reason}（{d.Area}，不算危機）", Color.Orange); }
                 else { Log.Key(LogArea.Board, $"[CWP {Journal.Board}] 剩 {Math.Max(0f, offer.Clock):0} 秒，沒人能去：{offer.Label}：{reason}", Color.Red); }
                 // 2.22.4 K2 (<MachineFixes orderask>): when the only hands are under a player's order, one of them asks him.
                 AskOrdered(offer, now);

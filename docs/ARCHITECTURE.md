@@ -979,7 +979,12 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   back-off sits on its own FailMemory sub-key and the life floor sets it aside when the last solve found no other bot
   (A59). Buddy aid, the ward round, Teamwork's medic resupply, the blood bank's draws, blood typing, the outside rescue
   run, the follow-up and the crisis craft are `BoardJobs`; their old picks were deleted in 2.22.9 with `rescueboard`;
-  with the Job kind off they are vanilla's. The medical back-offs (the rescue gate's pause, the failed fetch,
+  with the Job kind off they are vanilla's. 2.27.0, one verdict per bot and patient: `Patients.Verdict` is what the appraisal,
+  the holder's second look and the log (`Incidents.Crew`) ask; `Patients.CanReach` holds vanilla's own test of the way, which the
+  board didn't ask (a patient out in the water is an advisory task, `BeyondReach`: the outside rescue's); the floor
+  for care that takes no vitality (`FirstAidRules.Goes`) is the lease holder's too; a holder who can do nothing there any more is
+  released at once. `MedicDuty.HasFreeMedicFor` and "one helper per patient" stay: they are the brake for a patient nobody holds.
+  The medical back-offs (the rescue gate's pause, the failed fetch,
   the Treat back-off) are `FailMemory` entries on sub-keys 1-3 of the patient's Treat key, so the lease core never holds
   them.
 - **The rescue run (`Medical/OutsideRescue`, `RescueRunMachine`, `<CareFixes outsideretry coverwait>`; off by default in 2.22.6, a trial; on by default from 2.22.7).** Waiting (cover,
@@ -1147,6 +1152,15 @@ flowchart LR
 - **Seal per gap (`DamageControl/Dispatch/Dispatch.Seal`, `Repairs/WeldReach.Board`, D-8.15, D-8.16).** Every open breach
   is a Seal offer; the board picks the fastest method per bot (inside weld, outside weld, foam), a dry welder ends with
   WeldDry (A-8.10). A trip the board takes back is not an outside-weld failure.
+  2.27.0, two holes in it closed. *Foam:* without a verdict `BoardMethod` compares a grenade (`FoamGrenades.Method`: a crisis,
+  `minbreaches` within `radius`, one on its way at a time) with welding every breach in its range one by one; the errand that
+  used to look at clusters is gone. *Outside in calm:* `Dispatch.SealsOnBoard` is `BoardDecides` without the alarm. A verdict
+  keeps every welder away, so `PublishHeld` offers each such breach by itself, one hand, with the breach's clock, whatever
+  hands `SealGuard` gave its room (it gives none), alarm or not. In calm one without a way now (it waits for its water, the ship
+  is under way, a hostile is near) isn't offered until `Review` finds a way, and one nobody can take is a quiet dead letter
+  (`Dispatch.QuietLetter`): neither is a crisis. A trip broken off for something that passes (`Interrupted`) doesn't mark the
+  breach as tried (the third does), and a grenade a bot couldn't get at doesn't keep him off the weld. `Dispatch.Unfinished` offers a trip on until the welder is home: the breach is closed by then, and an
+  offer nobody republishes ends its lease after 6 s. The arrival watchdog leaves a trip alone (`Actuation.GoesOut`).
 - **Help jobs and claims (D-8.17, D-8.18).** Teamwork's take-over, hand-over, clear-path and battery asks and the escort
   reinforcement sorties are board jobs under `helpboard`. ClaimBook stays for the kept switches until 2.23 decides them (D-10.1; P2 is gone);
   the 認領 group counts a claim where a board path is on.

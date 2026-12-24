@@ -90,6 +90,18 @@ namespace CrewWorkPriorities
             return Method.None;
         }
 
+        /// <summary>
+        /// The fastest way of one bot to one breach (seconds; infinite: it can't): welding from inside, which for a cluster is every
+        /// breach a grenade would seal at once; foam; from outside. <paramref name="held"/>: out of the welders' reach from inside.
+        /// A tie goes to the weld, then to foam (nobody leaves the ship for nothing).
+        /// </summary>
+        internal static Method Pick(float weld, float foam, float outside, bool held)
+        {
+            if (!held && !(foam < weld)) { return Method.Beam; }
+            if (float.IsInfinity(foam) && float.IsInfinity(outside)) { return Method.None; }
+            return foam <= outside ? Method.Foam : Method.Outside;
+        }
+
         /// <summary>The unit vector pointing out of the hull at a breach: away from the room it leads into.</summary>
         internal static Vector2 Outward(Vector2 gap, Vector2 roomMin, Vector2 roomMax, bool sideWall)
         {

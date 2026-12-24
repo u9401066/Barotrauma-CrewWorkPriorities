@@ -18,8 +18,6 @@ namespace CrewWorkPriorities
         public readonly Vector2 Center;
         public bool Armed { get; private set; }
         public Vector2 DropPosition { get; private set; }
-        /// <summary>Kept up to date by <see cref="FoamGrenades.Update"/>: enough breaches left around the target.</summary>
-        public bool Worthwhile = true;
         /// <summary>For one breach no welder reaches (<see cref="WeldReach"/>), not a cluster.</summary>
         public bool Single;
         private AIObjectiveGetItem getGrenade;
@@ -46,7 +44,7 @@ namespace CrewWorkPriorities
                 IsCompleted = true;
                 Priority = 0f;
             }
-            else if (!Config.Enabled || !FoamGrenades.Settings.Enabled || DamageControl.Level < 2 || !Worthwhile)
+            else if (!Config.Enabled || !FoamGrenades.Settings.Enabled || DamageControl.Level < 2)
             {
                 Priority = 0f;
                 Abandon = true;

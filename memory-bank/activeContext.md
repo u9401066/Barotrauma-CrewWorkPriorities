@@ -50,7 +50,7 @@
 - [ ] For the owner: may the crew refill or recycle empties a player put away; may it ask its questions at any friendly outpost; somebody at the inner door
   when an outer hatch has a hole; the 48 kept switches (proposal: all go in 2.27.0); the reactor's warden (proposal: a simpler rule).
 - [ ] Built against the word of the notes, on purpose: a player's own old bandage is cut too, and he is told (`Rounds.Dressings`, one line to change).
-- [ ] Known, for 2.27.0: foam grenades hardly ever thrown since 2.22.8, no outside weld in calm since 2.22.9.
+- [ ] Repaired on the 2.27.0 branch, never seen in play: foam grenades at a cluster (lost since 2.22.8), the outside weld in calm (since 2.22.9).
 - [ ] Guesses of the final review that only play can judge: nobody into a ballast tank with a creature 25 s from the hull, out at 12 s; good rounds
   brought below half a load; the board's self-check at 1 and 4 ms; no medicine for the stock while anybody has the fabricator open.
 - [ ] For 2.27.0: at an outpost of our own team fuel rods, weapons, extinguishers, tanks and the floor sweep may still take the mission's cargo

@@ -229,9 +229,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The first rule that bars the bot from the patient's Treat task (null: none): the failure memory (not its holder),
-        /// itself, the caregiver rule of the mode (profile: caregivers and first-aiders only; skill: anyone fit for a life),
-        /// WhyNotTreat's rules with the cached rescue gate, the passengers' rule. The Treat back-off (its own sub-key,
+        /// The first rule that bars the bot from the patient's Treat task (null: none): the failure memory (not its holder), then
+        /// <see cref="Verdict"/> (the caregiver rule of the mode, profile: caregivers and first-aiders only, skill: anyone fit for
+        /// a life; WhyNotTreat's rules with the cached rescue gate; the passengers' rule). The Treat back-off (its own sub-key,
         /// BackOffKey) is one of WhyNotTreat's rules; it never holds the life floor (treatbackoff, always on since 2.22.9): a
         /// Life patient for whom the last solve found no other feasible bot (2.22.6 review care-3, 2.21.1 T).
         /// </summary>
@@ -239,19 +239,16 @@ namespace CrewWorkPriorities
         {
             bool holder = Leases.Holder(offer.Key)?.Bot == bot;
             if (!holder && FailMemory.Holds(bot, offer.Key, now) is string kept) { return kept; }
-            if (bot == p) { return CarePlan.BarWords(TreatBar.Self); }
-            if (!MayTreatAtAll(bot, offer.Class == WorkClass.Life)) { return CarePlan.BarWords(TreatBar.NotCaregiver); }
             // 2.22.6 recheck r2a-1: the lease's holder is never backed off its own patient (as FailMemory above), so a carer
             // the floor let through is not dropped on the way when the floor closes behind it.
             bool floor = holder || (offer.Class == WorkClass.Life && t.LastOthers == 0);
-            var bar = Bar(bot, p, bot.AIController as HumanAIController, floor, false, true, out _);
+            var bar = Verdict(bot, p, offer.Class == WorkClass.Life, floor);
             if (bar == TreatBar.Gate)
             {
                 t.Gate++;
                 t.GateBot ??= bot;
             }
             if (bar != TreatBar.None) { return CarePlan.BarWords(bar); }
-            if (Outsider(p) && !Passengers.MayTreat(bot, p)) { return CarePlan.BarWords(TreatBar.Passenger); }
             if (floor && BackedOff(bot, p)) { t.FloorPass++; }
             return null;
         }

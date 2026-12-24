@@ -176,9 +176,6 @@
   <cwplog.ced41709>火场安全</cwplog.ced41709>
   <cwplog.fc4b2bd9>（撑不住）</cwplog.fc4b2bd9>
   <!-- DamageControl/Foam/FoamGrenades.cs -->
-  <cwplog.34c3a234>（先去拿）</cwplog.34c3a234>
-  <cwplog.39c03ecd>泡沫手榴弹：[0][1] → [2] 构不到的破洞（焊枪和水位都到不了）</cwplog.39c03ecd>
-  <cwplog.a76dfd0e>泡沫手榴弹：[0][1] → [2] 附近破洞 [3] 个</cwplog.a76dfd0e>
   <cwplog.eeea2fbc>泡沫手榴弹</cwplog.eeea2fbc>
   <!-- DamageControl/Pressure/PressureDoors.Compartments.cs -->
   <cwplog.0d0bbc22>，关门保干只关已经淹满受压的那一区（不看 doorhorizon 预测）</cwplog.0d0bbc22>

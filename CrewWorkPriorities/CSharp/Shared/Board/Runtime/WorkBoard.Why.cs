@@ -29,7 +29,10 @@ namespace CrewWorkPriorities
             {
                 return WhyId.Unreachable;
             }
-            if (words.StartsWith("走不到", StringComparison.Ordinal) || words.StartsWith("過不去", StringComparison.Ordinal)) { return WhyId.Unreachable; }
+            if (words.StartsWith("走不到", StringComparison.Ordinal) || words.StartsWith("過不去", StringComparison.Ordinal) || words.StartsWith("他在船外", StringComparison.Ordinal))
+            {
+                return WhyId.Unreachable;
+            }
             if (words.StartsWith("走不開", StringComparison.Ordinal)) { return WhyId.Busy; }
             if (words.StartsWith("自己受傷", StringComparison.Ordinal)) { return WhyId.Hurt; }
             if (words.StartsWith("沒有有子彈的槍", StringComparison.Ordinal)) { return WhyId.NoTool; }

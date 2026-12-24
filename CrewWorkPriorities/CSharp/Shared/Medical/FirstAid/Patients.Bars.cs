@@ -39,6 +39,8 @@ namespace CrewWorkPriorities
         Passenger,
         /// <summary>2.22.6: the patient is gone (dead or removed).</summary>
         Gone,
+        /// <summary>2.27.0: vanilla's first aid doesn't lead there (<see cref="Patients.CanReach"/>): the patient is outside, or on a vessel not joined to the bot's.</summary>
+        OutOfReach,
     }
 
     /// <summary>WhyNotTreat's rules as codes (2.22.6 §3.1, §3.3).</summary>
@@ -47,7 +49,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The first rule that bars <paramref name="bot"/> from treating <paramref name="p"/> (2.21.0's order): itself, unable,
         /// the roster's free test (only with <paramref name="roster"/>: the board asked it already), hurt, off duty, no rescue
-        /// loop, unaware, the back-off (FailMemory with rescueboard on, the owner's table off; never on the life floor's pass
+        /// loop, unaware, out of reach, the back-off (FailMemory with rescueboard on, the owner's table off; never on the life floor's pass
         /// with treatbackoff on), the rescue gate (<paramref name="cached"/>: K2's per-second cache), the station rule.
         /// <paramref name="rosterWhy"/>: the roster's own words when it refused.
         /// </summary>
@@ -58,10 +60,7 @@ namespace CrewWorkPriorities
             if (ai == null || bot.IsIncapacitated) { return TreatBar.Unable; }
             if (roster)
             {
-                // 2.22.10.1 review round 5 (medical-r5-1): priced as the published offer (Patients.Publish): a hold to renew is Life.
-                var need = new FreeNeed(WorkKind.Treat, LifeAtStake(p) || Triage.WearingOff(p) ? WorkClass.Life : WorkClass.Support, float.NaN, p.CurrentHull,
-                    FreeFlags.Aboard | FreeFlags.BothHands, FreeClaims.Escape);
-                if (Roster.WhyNot(bot, need) is string why)
+                if (Roster.WhyNot(bot, TreatNeed(p)) is string why)
                 {
                     rosterWhy = why;
                     return TreatBar.Roster;
@@ -71,6 +70,7 @@ namespace CrewWorkPriorities
             if (Triage.OffDuty(bot)) { return TreatBar.OffDuty; }
             if (RescueLoop(ai) == null) { return TreatBar.NoRescue; }
             if (!Awareness.Knows(bot, Awareness.Kind.Patient, p)) { return TreatBar.Unaware; }
+            if (!CanReach(bot, p)) { return TreatBar.OutOfReach; }
             // 2.21.1 (T, treatbackoff; always on since 2.22.9): the back-off never holds the life floor's round back.
             if (!floor && BackedOff(bot, p)) { return TreatBar.BackOff; }
             if (!(cached ? RescueGate.AllowsCached(bot, p) : RescueGate.Allows(bot, p))) { return LeftToHeal(p) ? TreatBar.Watching : TreatBar.Gate; }
@@ -81,6 +81,52 @@ namespace CrewWorkPriorities
             }
             return TreatBar.None;
         }
+
+        /// <summary>
+        /// The board's whole verdict on one bot and one patient but the roster's free test (the clearing asks that itself): the
+        /// caregiver rule of the mode, <see cref="Bar"/>, the passengers' rule. The appraisal, the holder's second look
+        /// (<see cref="BoardCare"/>) and the log (<see cref="VerdictWords"/>) all ask here, so nobody is sent who then is told no.
+        /// </summary>
+        internal static TreatBar Verdict(Character bot, Character p, bool life, bool floor)
+        {
+            if (bot == p) { return TreatBar.Self; }
+            if (!MayTreatAtAll(bot, life)) { return TreatBar.NotCaregiver; }
+            var bar = Bar(bot, p, bot.AIController as HumanAIController, floor, roster: false, cached: true, out _);
+            return bar == TreatBar.None && Outsider(p) && !Passengers.MayTreat(bot, p) ? TreatBar.Passenger : bar;
+        }
+
+        /// <summary>The verdict with its words for the log, the roster's free test last ("" when nothing bars the bot).</summary>
+        internal static string VerdictWords(Character bot, Character p, out TreatBar bar)
+        {
+            var need = TreatNeed(p);
+            bar = Verdict(bot, p, need.Class == WorkClass.Life, floor: false);
+            if (bar != TreatBar.None || Roster.WhyNot(bot, need) is not string why) { return CarePlan.BarWords(bar); }
+            bar = TreatBar.Roster;
+            return why;
+        }
+
+        /// <summary>
+        /// What a Treat task asks of the roster. 2.22.10.1 review round 5 (medical-r5-1): priced as the published offer
+        /// (Patients.Publish): a hold to renew is Life.
+        /// </summary>
+        private static FreeNeed TreatNeed(Character p) =>
+            new FreeNeed(WorkKind.Treat, LifeAtStake(p) || Triage.WearingOff(p) ? WorkClass.Life : WorkClass.Support, float.NaN, p.CurrentHull,
+                FreeFlags.Aboard | FreeFlags.BothHands, FreeClaims.Escape);
+
+        /// <summary>
+        /// Vanilla's first aid leads from this bot to this patient (AIObjectiveRescueAll.IsValidTargetForAI): both out in the
+        /// water, or the patient in a room of the bot's vessel or one joined to it of the same side. Who is outside while the
+        /// bot is inside is the outside rescue's.
+        /// </summary>
+        internal static bool CanReach(Character bot, Character p) => bot.Submarine is not Submarine sub
+            ? p.Submarine == null && p.CurrentHull == null
+            : p.CurrentHull is Hull hull && (hull.Submarine == sub || sub.IsEntityFoundOnThisSub(hull, includingConnectedSubs: true, allowDifferentTeam: false, allowDifferentType: true));
+
+        /// <summary>
+        /// The patient is out in the water: no work the board can give anybody until somebody brings them in. It sends bots aboard
+        /// only, and none of them gets there; a bot out there (the rescuer, an escort) sees to them without a task.
+        /// </summary>
+        internal static bool BeyondReach(Character p) => p.CurrentHull == null;
 
         /// <summary>
         /// The Treat back-off holds this pair now: FailMemory's TreatBackOff (§3.11) on its own sub-key (BackOffKey, 2.22.6
