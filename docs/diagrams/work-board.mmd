@@ -2,8 +2,8 @@
 %% source (the code this diagram draws, at the commit it is part of):
 %%   CrewWorkPriorities/CSharp/Shared/App/BoardKinds.cs, BoardKinds.Logistics.cs   every kind's KindSpec; BoardJobs.Sources (damage control, medical, logistics, help, power)
 %%   CrewWorkPriorities/CSharp/Shared/DamageControl/{Dispatch,Fire,Doors}/*.Board.cs, Medical/FirstAid/Patients.Appraise.cs, Patients.Board.cs, Medical/Surgery/SurgeryJobs
-%%   CrewWorkPriorities/CSharp/Shared/Combat/Boarding/Boarding.Board.cs, Extract.Board.cs, Combat/Turrets/Gunnery.Board.cs, Gunnery.Leases.cs (Gun, Watch: owner-solved, Leases.Request)
-%%   CrewWorkPriorities/CSharp/Shared/Logistics/HomeLoop/HomeJobs.Spec.cs, SubWatch.Spec.cs (Keep, Deliver, Restock); Logistics/Departure/Departure.Recall.cs (ErrandSource.Recall)
+%%   CrewWorkPriorities/CSharp/Shared/Combat/Boarding/Boarding.Board.cs, Extract.Board.cs, Combat/Turrets/Gunnery.Board.cs, Gunnery.Leases.cs (Gun: owner-solved, Leases.Request)
+%%   CrewWorkPriorities/CSharp/Shared/Logistics/HomeLoop/HomeJobs.Spec.cs (Deliver, Restock), Duties/ShipWatch/ShipWatch.Spec.cs (Keep); Logistics/Departure/Departure.Recall.cs (ErrandSource.Recall)
 %%   CrewWorkPriorities/CSharp/Shared/Work/RosterSweep/RosterSweep.Errands.cs, Board/Roster/ClaimBook.cs   owner claims through Leases.Request
 %%   CrewWorkPriorities/CSharp/Shared/Board/Feed/WorkFeed.cs        WorkFeed.Publish, WorkKey (kind, target, slot), class, clock, site, TTL
 %%   CrewWorkPriorities/CSharp/Shared/Board/Roster/Roster.cs, PlayerWatch.cs   bots and observed players; players counted, never assigned
@@ -23,7 +23,7 @@ flowchart LR
         P2["Medical 醫療<br/>treat, carry, surgery"]
         P3["Combat 戰鬥<br/>boarding, extract, ammo"]
         P4["Logistics 後勤<br/>stock, refuel, salvage"]
-        P5["Home chores 母港雜務<br/>sub watch, deliver, restock"]
+        P5["Home chores 母港雜務<br/>ship's watch, deliver, restock"]
         P6["Departure 出港<br/>recall crew aboard 召回"]
         P1 ~~~ P2
         P3 ~~~ P4
@@ -36,7 +36,7 @@ flowchart LR
     CELL["Cell value 每格價值<br/>bot × offer, in expected<br/>lives saved 預期救回人命"]
     FM["FailMemory 失敗記憶<br/>a lease ended stalled or<br/>too risky: that bot is kept<br/>off that task a while<br/>暫不再派"]
     SOLVE["ClearingHouse.SolveLayered<br/>Life → Ship → Rest 分層<br/>one Hungarian assignment<br/>per layer 每層一次指派;<br/>then a greedy budget trim"]
-    OWN["Owner-solved 功能自派<br/>turret gunner, watch,<br/>errands: Leases.Request"]
+    OWN["Owner-solved 功能自派<br/>turret gunner,<br/>errands: Leases.Request"]
     ADMIT["LeaseRules.Admit 准入<br/>on both paths<br/>兩條路都要過:<br/>grant, pause old, refuse"]
     LEASE(["Lease 租約<br/>one holder per task<br/>一件工作一個人"])
 

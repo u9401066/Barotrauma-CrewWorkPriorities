@@ -2,8 +2,8 @@
 %% source (the code this diagram draws, at the commit it is part of):
 %%   CrewWorkPriorities/CSharp/Shared/App/BoardKinds.cs, BoardKinds.Logistics.cs   every kind's KindSpec; BoardJobs.Sources (damage control, medical, logistics, help, power)
 %%   CrewWorkPriorities/CSharp/Shared/DamageControl/{Dispatch,Fire,Doors}/*.Board.cs, Medical/FirstAid/Patients.Appraise.cs, Patients.Board.cs, Medical/Surgery/SurgeryJobs
-%%   CrewWorkPriorities/CSharp/Shared/Combat/Boarding/Boarding.Board.cs, Extract.Board.cs, Combat/Turrets/Gunnery.Board.cs, Gunnery.Leases.cs (Gun, Watch: owner-solved, Leases.Request)
-%%   CrewWorkPriorities/CSharp/Shared/Logistics/HomeLoop/HomeJobs.Spec.cs, SubWatch.Spec.cs (Keep, Deliver, Restock); Logistics/Departure/Departure.Recall.cs (ErrandSource.Recall)
+%%   CrewWorkPriorities/CSharp/Shared/Combat/Boarding/Boarding.Board.cs, Extract.Board.cs, Combat/Turrets/Gunnery.Board.cs, Gunnery.Leases.cs (Gun: owner-solved, Leases.Request)
+%%   CrewWorkPriorities/CSharp/Shared/Logistics/HomeLoop/HomeJobs.Spec.cs (Deliver, Restock), Duties/ShipWatch/ShipWatch.Spec.cs (Keep); Logistics/Departure/Departure.Recall.cs (ErrandSource.Recall)
 %%   CrewWorkPriorities/CSharp/Shared/Work/RosterSweep/RosterSweep.Errands.cs, Board/Roster/ClaimBook.cs   owner claims through Leases.Request
 %%   CrewWorkPriorities/CSharp/Shared/Board/Feed/WorkFeed.cs        WorkFeed.Publish, WorkKey (kind, target, slot), class, clock, site, TTL
 %%   CrewWorkPriorities/CSharp/Shared/Board/Roster/Roster.cs, PlayerWatch.cs   bots and observed players; players counted, never assigned

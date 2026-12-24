@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
         public WorkOffer Offer;
         /// <summary>The publishing feature's mechanism words (Audit.Mechanism.Request, .Stock, .Harbor).</summary>
         public string Owner = "";
-        /// <summary>Which side the work is on (Station: counted by the station gate, refused by the sub watch).</summary>
+        /// <summary>Which side the work is on (Station: counted by the station gate, refused by the ship's watch).</summary>
         public HomePlace Place = HomePlace.Sub;
         /// <summary>A bot's seconds to do it (+infinity: it can't, e.g. no hands free); null: the chart's walk to the offer's site.</summary>
         public Func<Character, float> Cost;

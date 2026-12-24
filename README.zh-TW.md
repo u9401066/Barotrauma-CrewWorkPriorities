@@ -312,7 +312,7 @@ CWP 不改任何遊戲內容，模組的武器、藥品、裝備都依它們的�
 | [![Neurotrauma 醫療照護](docs/images/medical-care.png)](docs/images/medical-care.png)<br/>**醫療照護：**傷勢預測、照護計畫、一條物資規則和跑腿。 | [![搬運、手術與回合鐘](docs/images/medical-surgery.png)](docs/images/medical-surgery.png)<br/>**搬運、手術與回合鐘：**病床或就地開刀、一定縫合；有人在救你時回合會撐住。 |
 | [![船上的狀態機](docs/images/state-machines.png)](docs/images/state-machines.png)<br/>**船上的狀態機：**事故決定船況，船況決定收尾與雜務。 | [![船員的狀態機](docs/images/crew-machines.png)](docs/images/crew-machines.png)<br/>**船員的狀態機：**租約帶動每個船員；出港召回再回到工作板。 |
 | [![戰鬥與損管](docs/images/combat.png)](docs/images/combat.png)<br/>**戰鬥與損管：**船員知道的事觸發每個應變；控制住之後收尾。 | [![與其他模組相容](docs/images/compatibility.png)](docs/images/compatibility.png)<br/>**與其他模組相容：**轉接器宣告事實；改到同一個方法的補丁會被回報。 |
-| [![母港與哨站](docs/images/home-port.png)](docs/images/home-port.png)<br/>**母港與哨站：**家務、留船值班、居民的東西、出港召回。 | [![物資與裝備](docs/images/logistics.png)](docs/images/logistics.png)<br/>**物資與裝備：**一本庫存帳、每個缺口第一個做得到的補救、收納與裝備。 |
+| [![母港與哨站](docs/images/home-port.png)](docs/images/home-port.png)<br/>**母港與哨站：**家務、值班、居民的東西、出港召回。 | [![物資與裝備](docs/images/logistics.png)](docs/images/logistics.png)<br/>**物資與裝備：**一本庫存帳、每個缺口第一個做得到的補救、收納與裝備。 |
 | [![把哨站當家](docs/images/station-home.png)](docs/images/station-home.png)<br/>**把哨站當家：**家務清單、誰做什麼、遇襲時怎麼辦、哪些由你決定。 | |
 
 ## 設定

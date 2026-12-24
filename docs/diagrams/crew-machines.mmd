@@ -1,5 +1,5 @@
 %% card: The crew's state machines | 船員的狀態機 | 4 of the 12 machines, and the roster between them: who is free, and what still holds him; the departure recall goes back to the work board. | 12 個狀態機中的 4 個，加上中間的名冊：誰有空、還被什麼事留住；出港召回再回到工作板。
-%% source (code at 2.27.0, the roster, the escort and the warden; the rest at 2.22.10.1):
+%% source (code at 2.27.0, the roster, the escort and the ship's watch; the rest at 2.22.10.1):
 %%   CrewWorkPriorities/CSharp/Shared/Domain/Machines/MachineCatalog.cs (the 12 specs), ShipModeMachine.cs, IncidentMachine.cs,
 %%     RecoveryMachine.cs (RecoverySignals), LeaseMirror.cs, CasualtyMachine.cs,
 %%     ClueMachine.cs, RescueRunMachine.cs, DepartureMachine.cs
@@ -8,7 +8,7 @@
 %%   CrewWorkPriorities/CSharp/Shared/Domain/Ship/ShipSignals.cs, ShipGate.cs; Board/Roster/Roster.Free.cs, Roster.Held.cs
 %%   CrewWorkPriorities/CSharp/Shared/Board/Incidents/IncidentBook.cs; Medical/Casualty/Casualty.Feed.cs (casualty incident)
 %%   CrewWorkPriorities/CSharp/Shared/Logistics/Departure/Departure.Machine.cs (recall as pinned board jobs)
-%%   CrewWorkPriorities/CSharp/Shared/Escort/Objective/AIObjectiveEscort.cs, DamageControl/Reactor/AIObjectiveFuelWatch.cs (phases of a task)
+%%   CrewWorkPriorities/CSharp/Shared/Escort/Objective/AIObjectiveEscort.cs, Duties/ShipWatch/ShipWatch.cs (what the watch does)
 %%   docs/generated/MACHINES.md (states, events, timeouts)
 %% The ship's 7 machines (incidents, ship mode, recovery, casualty incident, outside rescue) are docs/diagrams/state-machines.mmd.
 flowchart LR
@@ -20,7 +20,7 @@ flowchart LR
     RO(["名冊 Roster: who is free 誰有空<br/>An order, an escape or a rest<br/>still holds 2, 3 or 10 s<br/>命令、逃生、休養還會留住他"])
     CR["傷兵 Casualty retreat<br/>OnDuty → Retreating → InCare<br/>→ Settling · LightDuty"]
     ES(["陪同 Escort<br/>Prepare · Standby · Gather<br/>Follow · Return"])
-    WA(["顧爐 Reactor warden<br/>Stage · Near · Recall<br/>Hold · Swapped"])
+    WA(["值班 Ship's watch<br/>Seat · Round · Rod<br/>坐砲塔 · 巡檢 · 換燃料棒"])
     CL["線索 Clue<br/>Unseen → Offered<br/>→ Seen / Expired"]
     DP["出港 Departure<br/>Idle → Checking → Ready<br/>Recalling → Missing"]
 
