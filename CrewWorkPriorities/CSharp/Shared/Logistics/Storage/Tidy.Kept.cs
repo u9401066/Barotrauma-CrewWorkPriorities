@@ -27,8 +27,11 @@ namespace CrewWorkPriorities
             return job != null && !GunRuled(character, item) && job.Prefab.GetJobItems(job.Variant, _ => true).Any(j => j.ItemIdentifier == item.Prefab.Identifier);
         }
 
-        /// <summary>2.26.2: a gun, on a bot that keeps one everyday gun: the one its job started it with is judged like any other (a captain kept both).</summary>
-        private static bool GunRuled(Character character, Item item) => Weapons.Get(item) is { IsWeapon: true, Ranged: true } && Sidearm.ArmOf(character) != null;
+        /// <summary>
+        /// 2.26.2: a pistol, on a bot that keeps one everyday gun: the one its job started it with is judged like any other (a captain
+        /// kept both). Not a job's stun gun or harpoon gun: nobody would hand it out again.
+        /// </summary>
+        private static bool GunRuled(Character character, Item item) => Weapons.Get(item) is { IsWeapon: true, Tier: WeaponTier.Sidearm } && Sidearm.ArmOf(character) != null;
 
         /// <summary>A player put it on this bot (this round, or marked from an earlier one).</summary>
         internal static bool IsGiven(Item item, Character character) =>
@@ -102,11 +105,13 @@ namespace CrewWorkPriorities
             var job = character.Info?.Job;
             if (job != null)
             {
+                // The rounds of a job's pistol go with it.
+                var orphans = new HashSet<ItemPrefab>(Armory.RoundsLeftOver(character, null).Select(r => r.Prefab));
                 foreach (var jobItem in job.Prefab.GetJobItems(job.Variant, _ => true))
                 {
                     var id = jobItem.ItemIdentifier;
                     // The wrench it started with, while it carries something that does its job: back to a cabinet.
-                    Quota(i => i.Prefab.Identifier == id && !GunRuled(character, i) && !Toolkit.Replaced(i, kept.Keys), Math.Max(1, jobItem.Amount), "職業物品");
+                    Quota(i => i.Prefab.Identifier == id && !GunRuled(character, i) && !orphans.Contains(i.Prefab) && !Toolkit.Replaced(i, kept.Keys), Math.Max(1, jobItem.Amount), "職業物品");
                 }
             }
             // 2.21.1 (D-03, <StationFixes stowfire>): one working extinguisher while the bot still fights a fire (Tidy.Fire.cs).

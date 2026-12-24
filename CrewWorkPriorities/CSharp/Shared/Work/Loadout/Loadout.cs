@@ -59,6 +59,8 @@ namespace CrewWorkPriorities
             Executor.Trips.Prune(manager);
             if (character.Inventory == null) { return; }
             long settleStarted = Perf.Begin();
+            // 2.26.2: a player has just changed what it wears or fights with: nothing is fetched, put back on or tidied away for a while (the calm only).
+            bool dressed = Ownership.Dressed(character) && WorldState.Holds(Cond.Peace);
 
             foreach (var pair in state.Gear)
             {
@@ -67,7 +69,7 @@ namespace CrewWorkPriorities
                 if (manager.Objectives.Contains(gs.Objective))
                 {
                     // Already covered some other way (handed an item, picked up an equivalent): stop the trip to the cabinet.
-                    if (!pair.Key.fill && pair.Key.entry is CarryEntry carried && CountCarried(character, carried) >= carried.Count)
+                    if (!pair.Key.fill && ((dressed && pair.Key.entry is WearEntry) || (pair.Key.entry is CarryEntry carried && CountCarried(character, carried) >= carried.Count)))
                     {
                         manager.Objectives.Remove(gs.Objective);
                         gs.Objective = null;
@@ -99,8 +101,6 @@ namespace CrewWorkPriorities
             Outfit.Settle(manager, character, now);
             Tidy.Settle(manager, character, now);
 
-            // 2.26.2: a player has just changed what it wears or fights with: nothing is fetched, put back on or tidied away for a while (the calm only).
-            bool dressed = Ownership.Dressed(character) && WorldState.Holds(Cond.Peace);
             if (!dressed) { WearCarried(character, profile, state, now); }
 
             Perf.End(PSettle, settleStarted);
@@ -110,12 +110,12 @@ namespace CrewWorkPriorities
             if (at == RestockAt.None) { return; }
             AfterTrip(character, profile, state, now);
             if (Timed(PDive, () => DivingGear.Ensure(manager, character, now) || DivingGear.TryStowSuit(manager, character, now))) { return; }
+            if (dressed) { return; }
             if (at == RestockAt.Aboard)
             {
                 Timed(PBack, () => StationSide(manager, character, profile, state, now));
                 return;
             }
-            if (dressed) { return; }
             long pickStarted = Perf.Begin();
             var carryList = CarryFor(character, profile);
             var current = Executor.Trips.Active(manager, out var currentInfo);

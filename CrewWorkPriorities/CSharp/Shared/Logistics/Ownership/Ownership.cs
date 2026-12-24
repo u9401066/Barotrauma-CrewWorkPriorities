@@ -74,7 +74,9 @@ namespace CrewWorkPriorities
         {
             if (item == null || bot == null || bot == player || player?.IsPlayer != true || !Config.IsManagedBot(bot)) { return; }
             NoteTouched(item, player);
-            if (item.GetComponent<Barotrauma.Items.Components.Wearable>() != null || Weapons.IsWeapon(item) || ItemCatalog.Of(item)?.AmmoFor.Count > 0) { dressed[bot] = GameClock.Now; }
+            if (item.GetComponent<Barotrauma.Items.Components.Wearable>() != null || Weapons.IsWeapon(item) ||
+                // Not a syringe: a syringe gun takes those, and is no weapon.
+                ItemCatalog.Of(item)?.AmmoFor.Any(p => Weapons.Get(p)?.IsWeapon == true) == true) { dressed[bot] = GameClock.Now; }
         }
 
         /// <summary>2.22.1: a bot delivered the item to that player (into a machine's input, at their feet): counted as the player's move.</summary>

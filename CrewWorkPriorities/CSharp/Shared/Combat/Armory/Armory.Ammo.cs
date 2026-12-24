@@ -23,29 +23,34 @@ namespace CrewWorkPriorities
             if (ammo.TryGetValue(bot, out var state) && state.Objective != null)
             {
                 if (manager.Objectives.Contains(state.Objective)) { return; }
-                bool noWay = state.Objective.Abandon && LeftBe(bot) == null;
+                bool noWay = state.Objective.Abandon && LeftBe(bot) == null, brought = units > state.UnitsAtStart;
+                // Cut short (held, called off, no way there) says nothing about the pockets: a dry gun doesn't wait half a minute for it.
+                state.Gained = brought || !state.Objective.IsCompleted;
                 state.Objective = null;
                 // 8C-12 (review combat-8): a sortie's top-up counts once rounds were really picked up.
-                if (state.Sortie && units > state.UnitsAtStart) { SortieTopUps++; }
+                if (state.Sortie && brought) { SortieTopUps++; }
                 state.Sortie = false;
                 state.EndedAt = now;
-                state.Gained = units > state.UnitsAtStart;
                 // Somebody else took them first: nobody's way is blocked.
-                if (noWay && !state.Gained && state.Rounds is { Removed: false } left && left.GetRootInventoryOwner() is not Character) { failed[(bot, state.Rounds.RootContainer ?? state.Rounds)] = now + FailCooldown; }
+                if (noWay && !brought && state.Rounds is { Removed: false } left && left.GetRootInventoryOwner() is not Character) { failed[(bot, state.Rounds.RootContainer ?? state.Rounds)] = now + FailCooldown; }
             }
             int want = Math.Max(arm.Ammo, IsLoaded(weapon, bot, info) ? 0 : 1);
             if (units >= want) { return; }
-            bool dry = Dry(weapon, bot, info);
-            if (!GunRules.MayGoForRounds(state == null ? double.PositiveInfinity : now - state.EndedAt, state?.Gained == true, state != null && units <= state.UnitsAtStart, dry,
-                Sidearm.RoomForAmmo(bot, info)))
+            bool dry = Dry(weapon, bot, info), room = Sidearm.RoomForAmmo(bot, info);
+            // Dry, and no other gun on it that shoots: only then do the rounds come before everything.
+            bool helpless = dry && !HasOtherGun(bot, weapon);
+            // Vanilla would drop what it holds (this gun, or the pistol it fights with) to have a hand for the magazine.
+            if (dry && !room && !helpless && bot.HeldItems.Any()) { return; }
+            if (!GunRules.MayGoForRounds(state == null ? double.PositiveInfinity : now - state.EndedAt, state?.Gained == true, state != null && units <= state.UnitsAtStart, dry, room))
             {
                 return;
             }
             // Nothing that fits and still shoots within reach: no point searching the cabinets mid-fight.
             if (AmmoSupply(info, bot) <= 0f) { return; }
             // 2.25.0: spare rounds are fetched by the heavy weapon's rule (Armory.Draw.cs): back before the enemy, by a clear way. A
-            // dry gun is worth no more than none: its rounds are fetched whatever the clock says.
-            bool hurry = Sidearm.Tiers && !dry;
+            // dry gun is worth no more than none: its rounds are fetched whatever the clock says (2.26.2: not by a bot that has a loaded
+            // pistol besides: it left the fight for them).
+            bool hurry = Sidearm.Tiers && !helpless;
             if (hurry && WhyNoRounds(bot, info, now) is string stay)
             {
                 NoteStay(bot, weapon, $"先不去拿備彈，{stay}");
@@ -92,7 +97,7 @@ namespace CrewWorkPriorities
                 if (item.Removed || item.GetRootInventoryOwner() is Character || (best != null && best.Prefab == known && item.Prefab != known)) { continue; }
                 float far = Vector2.Distance(bot.WorldPosition, item.WorldPosition) / Math.Max(0.05f, item.ConditionPercentage / 100f);
                 if (far >= bestFar && !(item.Prefab == known && best.Prefab != known)) { continue; }
-                if (failed.ContainsKey((bot, item.RootContainer ?? item)) || ammo.Any(a => a.Key != bot && a.Value.Rounds == item && UnderWay(a.Key, a.Value)) || !MayFetch(item, info, bot) || (hurry && LateFor(bot, item, now) != null)) { continue; }
+                if (FailedLately(bot, item) || ammo.Any(a => a.Key != bot && a.Value.Rounds == item && UnderWay(a.Key, a.Value)) || !MayFetch(item, info, bot) || (hurry && LateFor(bot, item, now) != null)) { continue; }
                 best = item;
                 bestFar = far;
             }
@@ -104,6 +109,11 @@ namespace CrewWorkPriorities
 
         /// <summary>Not a round for it, in it or in the pockets.</summary>
         private static bool Dry(Item weapon, Character bot, WeaponInfo info) => info.Ammo.Length > 0 && !IsLoaded(weapon, bot, info) && SpareAmmo(bot, info) <= 0f;
+
+        /// <summary>2.26.2: besides this one the bot has a gun that shoots, or rounds on it for one (a stunner or a tool doesn't count).</summary>
+        private static bool HasOtherGun(Character bot, Item but) =>
+            bot.Inventory.FindAllItems(i => i != but && Weapons.IsWeapon(i) && Weapons.Works(i), recursive: true)
+                .Any(g => Weapons.Get(g) is { Ranged: true } info && info.Tier != WeaponTier.Special && !Dry(g, bot, info));
 
         /// <summary>2.25.0: why the bot doesn't go for spare rounds now: it is in the fight, or would be late from every cabinet that has some (null: it may go).</summary>
         private static string WhyNoRounds(Character bot, WeaponInfo info, double now)
@@ -119,7 +129,7 @@ namespace CrewWorkPriorities
             return late;
         }
 
-        /// <summary>2.25.0: once a second in a boarding: a trip for spare rounds the enemy would beat after all is called off (not a dry gun's).</summary>
+        /// <summary>2.25.0: once a second in a boarding: a trip for spare rounds the enemy would beat after all is called off (not those of a dry gun that is all it has).</summary>
         private static void CallOffRounds()
         {
             foreach (var pair in ammo)
@@ -127,7 +137,7 @@ namespace CrewWorkPriorities
                 var bot = pair.Key;
                 var state = pair.Value;
                 if (state.Objective is not AIObjectiveGetItem trip || state.Gun == null || state.Gun.Removed || ManagerOf(bot) is not AIObjectiveManager m || !m.Objectives.Contains(trip)) { continue; }
-                if (Weapons.Get(state.Gun) is not WeaponInfo info || Dry(state.Gun, bot, info)) { continue; }
+                if (Weapons.Get(state.Gun) is not WeaponInfo info || (Dry(state.Gun, bot, info) && !HasOtherGun(bot, state.Gun))) { continue; }
                 string why = trip.TargetItem is Item rounds ? WhyLate(bot, rounds) : Cleared ? "敵人清掉了" : CombatRoles.Engaged(bot, out _) ? "敵人到了" : null;
                 if (why == null) { continue; }
                 Executor.Trips.Drop(m, trip, Cleared ? TripEnd.Pruned : TripEnd.Preempted, why);
@@ -209,7 +219,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Ammo for this kind of weapon the bot could go and get: still shoots, on our sub, not in someone's hands or
-        /// another gun, not locked away from this bot (security cabinets need the right ID). In carried-stack units.
+        /// another gun, not locked away from this bot (security cabinets need the right ID), not where it found no way a moment
+        /// ago (2.26.2: a dry gun with such rounds counted as fed, and the bot got nothing else). In carried-stack units.
         /// </summary>
         public static float AmmoSupply(WeaponInfo info, Character bot)
         {
@@ -220,7 +231,7 @@ namespace CrewWorkPriorities
             foreach (var item in AmmoAboard(info, now))
             {
                 if (item.Removed || item.Condition <= 0f) { continue; }
-                if (item.GetRootInventoryOwner() is Character || !Loadout.IsRestockSource(item, bot) || Shut(item, bot)) { continue; }
+                if (item.GetRootInventoryOwner() is Character || !Loadout.IsRestockSource(item, bot) || Shut(item, bot) || FailedLately(bot, item)) { continue; }
                 units += Weapons.AmmoUnits(item);
             }
             units = (float)Math.Round(units, 3);

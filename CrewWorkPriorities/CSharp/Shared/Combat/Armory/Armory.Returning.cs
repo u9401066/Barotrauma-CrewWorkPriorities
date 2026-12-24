@@ -88,6 +88,14 @@ namespace CrewWorkPriorities
 
         // ---------- returning ----------
 
+        /// <summary>2.26.2: a return trip called off, nobody's fault: the weapon stays on the bot and the try isn't counted.</summary>
+        private static void CallBack(Issue record, string why)
+        {
+            if (record.Objective == null) { return; }
+            if (ManagerOf(record.Bot) is AIObjectiveManager m && m.Objectives.Contains(record.Objective)) { Executor.Trips.Drop(m, record.Objective, TripEnd.Preempted, why); }
+            record.Objective = null;
+        }
+
         /// <summary>
         /// Issued weapons go back once the boarding is over: to their home by the storage plan (<see cref="Storage.HomeFor"/>,
         /// 2.20.7: the cabinet the rest of their kind goes to), else the cabinet they came from; the one that became the bot's
@@ -112,7 +120,7 @@ namespace CrewWorkPriorities
                     if (record.Objective != null && weapon.Container != null)
                     {
                         // Its rounds go in with it.
-                        LeaveHere(bot, record.Target);
+                        LeaveHere(bot, record.Target, null);
                         lastReturn = now;
                         Log.Line($"[CWP] {bot.Name} 已歸還 {weapon.Name} 到 {weapon.Container.Name} @ {Storage.HullName(weapon.Container.CurrentHull)}", Color.LightGreen);
                         Speech.Say(bot, Talk.Chatter, Topic.Armory, Lines.Get("combat.arm.return", "[item]放回[where]了。", ("item", weapon.Name), ("where", weapon.Container.Name)), "cwparmreturn", 120f);
@@ -121,6 +129,17 @@ namespace CrewWorkPriorities
                 }
                 var manager = ManagerOf(bot);
                 if (manager == null) { continue; }
+                // 2.26.2: a player handed it back to him: his now. And nothing goes back while someone has hold of him or changes his gear.
+                if (Tidy.IsGiven(weapon, bot))
+                {
+                    issued.Remove(weapon);
+                    continue;
+                }
+                if (LeftBe(bot) is string why)
+                {
+                    CallBack(record, why);
+                    continue;
+                }
                 if (record.Objective != null)
                 {
                     if (manager.Objectives.Contains(record.Objective)) { continue; }

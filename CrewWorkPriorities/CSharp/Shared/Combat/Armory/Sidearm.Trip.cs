@@ -266,7 +266,7 @@ namespace CrewWorkPriorities
                     if (ArmOf(bot) is ArmEntry arm && LockOf(bot) != job.Gun && Usable(bot, arm, job.Gun) != null) { SetLock(bot, job.Gun, "剛去拿的"); }
                     Log.Line($"[CWP 常備] {bot.Name} 帶上 {job.Gun.Name}{(job.Keyholder != null ? $"（{job.Keyholder.Name} 拿給他）" : "")}（{AmmoText(job.Gun, bot)}）", Color.LightGreen);
                     // 2.26.2: the one it wore, and its rounds, stay in the cabinet this one came from.
-                    if (job.Keyholder == null) { Armory.LeaveHere(bot, job.Origin); }
+                    if (job.Keyholder == null) { Armory.LeaveHere(bot, job.Origin, job.Gun); }
                     return;
                 }
                 // Interrupted by something more urgent (peace over, a crisis): not the weapon's fault.

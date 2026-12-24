@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The bot may set out for rounds: <paramref name="since"/> seconds after its last trip for them ended (+infinity: none yet).
-        /// <paramref name="gained"/>: that one brought some; <paramref name="gone"/>: it has no more now than when it set out then (put
+        /// <paramref name="gained"/>: that one brought some or was cut short; <paramref name="gone"/>: it has no more now than when it set out then (put
         /// away, dropped, or fired); <paramref name="dry"/>: not a round left for the gun; <paramref name="room"/>: its pockets take
         /// more. No room: only the first load of a dry gun.
         /// </summary>

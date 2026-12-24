@@ -59,8 +59,9 @@ namespace CrewWorkPriorities
             }
             locks.TryGetValue(bot, out var locked);
             bool serves = locked != null && Usable(bot, arm, locked.Weapon) != null;
-            // 2.26.2: a pistol a player gave it is the one it wears; the crew's own goes back (it kept both).
-            if (serves && !Tidy.IsGiven(locked.Weapon, bot) && Armory.BestHeld(bot, arm, out float liked, i => Weapons.Get(i).Tier == WeaponTier.Sidearm && Tidy.IsGiven(i, bot)) is Item gift && liked > Useless)
+            // 2.26.2: a pistol a player gave it is the one it wears; the crew's own goes back (it kept both). Not in place of a guard's heavy
+            // gun (<Sidearm guards>): the gift stays beside that.
+            if (serves && Weapons.Get(locked.Weapon).Tier != WeaponTier.Heavy && !Tidy.IsGiven(locked.Weapon, bot) && Armory.BestHeld(bot, arm, out float liked, i => Weapons.Get(i).Tier == WeaponTier.Sidearm && Tidy.IsGiven(i, bot)) is Item gift && liked > Useless)
             {
                 SetLock(bot, gift, "玩家給的");
                 return gift;

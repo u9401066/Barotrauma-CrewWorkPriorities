@@ -108,6 +108,11 @@ namespace CrewWorkPriorities
             cause = next;
             if (next != DrawCause.None) { lastDraw = now; }
             if (next is not (DrawCause.None or DrawCause.Order)) { lastAlarm = now; }
+            if (next != old && next is not (DrawCause.None or DrawCause.Order))
+            {
+                // 2.26.2: what was on its way back stays out: it was put away in the new alarm and fetched again.
+                foreach (var pair in issued) { if (pair.Key.GetRootInventoryOwner() == pair.Value.Bot) { CallBack(pair.Value, CauseWord(next)); } }
+            }
             if (next == old || !Sidearm.Tiers) { return; }
             if (old == DrawCause.None)
             {

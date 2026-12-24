@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
             /// <summary>2.26.2: the rounds it went for.</summary>
             public Item Rounds;
             public float UnitsAtStart;
-            /// <summary>2.26.2: when its last trip ended, and whether that brought any (<see cref="GunRules.MayGoForRounds"/>).</summary>
+            /// <summary>2.26.2: when its last trip ended, and whether that brought any or was cut short (<see cref="GunRules.MayGoForRounds"/>).</summary>
             public double EndedAt = double.NegativeInfinity;
             public bool Gained;
             /// <summary>8C-12: the trip is a sortie's top-up (counted only once it brought rounds: review combat-8).</summary>
@@ -185,7 +185,7 @@ namespace CrewWorkPriorities
                 if (p.Weapon.GetRootInventoryOwner() == bot)
                 {
                     if (!p.Keep) { NoteIssued(bot, p.Weapon, p.Origin); }
-                    LeaveHere(bot, p.Origin);
+                    LeaveHere(bot, p.Origin, p.Weapon);
                 }
                 else if (p.Objective.Abandon && LeftBe(bot) == null)
                 {
@@ -208,7 +208,7 @@ namespace CrewWorkPriorities
         /// <summary>The bot has a weapon the armory gave it, out of a cabinet: its until the alarm is over (<see cref="ReturnWeapons"/>).</summary>
         private static void NoteIssued(Character bot, Item weapon, ItemContainer origin)
         {
-            if (origin?.Item == null || issued.ContainsKey(weapon)) { return; }
+            if (origin?.Item == null || (issued.TryGetValue(weapon, out var before) && before.Bot == bot)) { return; }
             issued[weapon] = new Issue { Bot = bot, Origin = origin };
             CarryLedger.Claim(bot, weapon, "登艦配槍", "登艦時配發（入侵結束後歸還）", () => IsIssued(weapon));
         }

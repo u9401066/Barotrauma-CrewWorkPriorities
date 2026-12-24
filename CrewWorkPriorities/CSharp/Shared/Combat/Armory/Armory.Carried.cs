@@ -88,12 +88,15 @@ namespace CrewWorkPriorities
             var left = new List<Item>();
             if (bot?.Inventory == null) { return left; }
             var guns = bot.Inventory.FindAllItems(i => i != leaving && Weapons.Get(i).WeaponLike, recursive: true);
+            var carry = Config.GetProfile(bot) is Profile profile ? Loadout.CarryFor(bot, profile) : null;
             foreach (var unit in CarryLedger.Units(bot))
             {
                 var item = unit.Item;
                 // A round or a magazine, not steel for a scrap cannon; not a spear that is a weapon itself.
                 if ((item.GetComponent<Projectile>() == null && item.OwnInventory == null) || Weapons.Get(item).WeaponLike || Tidy.IsGiven(item, bot)) { continue; }
                 if (ItemCatalog.Of(item)?.AmmoFor.Any(p => Weapons.Get(p) is { IsWeapon: true, Ranged: true }) != true) { continue; }
+                // What its profile has it carry would only be fetched again.
+                if (carry?.Any(e => e.Matches(item)) == true) { continue; }
                 // Nor what it brings somebody else (a claim still stands).
                 if (!guns.Any(g => Weapons.IsAmmoFor(item, Weapons.Get(g))) && CarryLedger.LiveClaim(bot, item, GameClock.Now) == null) { left.Add(item); }
             }
@@ -103,19 +106,22 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The bot stands at a cabinet it has just taken a gun from or put one into: the gun this one takes the place of goes in there, and
         /// so do the rounds that fit none of its guns any more. No walk for it, nothing on the floor; what the cabinet doesn't take
-        /// stays for tidying in the calm.
+        /// stays for tidying in the calm. Never <paramref name="taken"/>, the one it has just come for: without an everyday gun (&lt;Sidearm
+        /// maxrank&gt;, enabled="false"), or for one the profile names, the rule alone would send that one straight back.
         /// </summary>
-        internal static void LeaveHere(Character bot, ItemContainer cabinet)
+        internal static void LeaveHere(Character bot, ItemContainer cabinet, Item taken)
         {
-            if (cabinet?.Item == null || cabinet.Item.Removed || bot?.Inventory == null || Config.GetProfile(bot)?.Arm is not ArmEntry arm) { return; }
+            if (cabinet?.Item == null || cabinet.Item.Removed || bot?.Inventory == null || Config.GetProfile(bot)?.Arm is not ArmEntry arm || LeftBe(bot) != null) { return; }
             if (!cabinet.Item.HasAccess(bot) || Vector2.DistanceSquared(bot.WorldPosition, cabinet.Item.WorldPosition) > AtCabinet * AtCabinet) { return; }
             var belt = BeltOf(bot, arm);
-            bool feeds = belt.Facts.Any(g => g.Feeds);
+            bool heavyTime = HeavyTime(bot);
+            bool Remains(int i) => belt.Guns[i] == taken || GunRules.Stays(belt.Facts, i, heavyTime);
+            bool armed = Enumerable.Range(0, belt.Guns.Count).Any(i => belt.Facts[i].Feeds && Remains(i));
             for (int i = 0; i < belt.Guns.Count; i++)
             {
                 var gun = belt.Guns[i];
                 // Never the last thing it can fight with, nor what somebody else has a claim on (an escort's kit, vanilla's fight).
-                if (!feeds || GunRules.Stays(belt.Facts, i, HeavyTime(bot)) || gun.ParentInventory is not CharacterInventory) { continue; }
+                if (!armed || Remains(i) || gun.ParentInventory is not CharacterInventory) { continue; }
                 if (!IsIssued(gun) && CarryLedger.LiveClaim(bot, gun, GameClock.Now) != null) { continue; }
                 if (PutIn(bot, gun, cabinet, null)) { issued.Remove(gun); }
             }
@@ -148,6 +154,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static string LeftBe(Character bot)
         {
+            // Down: the gun it was on its way to is for somebody who can use it.
+            if (bot.IsIncapacitated) { return "倒下了"; }
             if (PlayerWatch.HandsOn(bot) != null || (bot.SelectedBy is Character by && by != bot && !by.Removed && !by.IsDead && Sides.IsCrew(by))) { return "有人扶著他或正在看他身上"; }
             return !wasBoarded && Ownership.Dressed(bot) ? "玩家剛換過他的裝備" : null;
         }

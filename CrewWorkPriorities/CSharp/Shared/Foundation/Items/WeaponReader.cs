@@ -158,6 +158,9 @@ namespace CrewWorkPriorities
             Narrow(rounds, r => !Named(r, "mobilebattery"));
             var loaded = new HashSet<string>(rounds.Where(IsMagazine).SelectMany(Holds), StringComparer.OrdinalIgnoreCase);
             Narrow(rounds, r => IsMagazine(r) || !Named(r, loaded));
+            // Nor the odd cartridge no magazine takes: one shot, counted as a whole load (a depleted uranium round for a rifle).
+            int magazines = rounds.Count(IsMagazine);
+            if (magazines * 2 >= rounds.Count) { Narrow(rounds, IsMagazine); }
             feed.Rounds.UnionWith(rounds);
             feed.Ids = ids.Where(id => rounds.Any(r => Named(r, id))).ToArray();
             if (feed.Ids.Length == 0) { feed.Ids = ids.ToArray(); }
