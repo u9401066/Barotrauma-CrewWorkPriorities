@@ -1124,7 +1124,7 @@
   <cwp.setting.homefixes.powersense>哨站用電夠不夠和怎麼補</cwp.setting.homefixes.powersense>
   <cwp.setting.homefixes.powersense.desc>停靠自家哨站時每 5 秒比較哨站發電能供多少、設備用多少（電池充電另外算），說出哪裡不對、怎麼補：加燃料、修理、接電線、把充電率調低，或從設備目錄買最便宜的發電機（寫出價格、材料和要先做的研究；設備目錄要有 Home &amp; Harbor）。玩家打開哨站的發電機、電池、接線盒時也會聽到，最多每分鐘一次。不會替你買、接線或開關任何東西。關：原版（沒有這個行為）。</cwp.setting.homefixes.powersense.desc>
   <cwp.setting.homefixes.household>家務清單</cwp.setting.homefixes.household>
-  <cwp.setting.homefixes.household.desc>「!狀態」和 cwp_home 列出船上和哨站要處理的事（用電、氧氣、燃料、進水、壞掉的設備、空罐），每件寫出誰做：船員在做、排隊、要你決定。靠港時說一次最要緊的一件，要你決定的也寫進停靠摘要。關：原版（沒有這張清單）。</cwp.setting.homefixes.household.desc>
+  <cwp.setting.homefixes.household.desc>「!狀態」和 cwp_home 列出船上和哨站要處理的事（用電、氧氣、燃料、進水、壞掉的設備、空罐），每件寫出誰做：船員在做、排隊、要你決定。靠港時說一次最要緊的一件，要你決定的也寫進停靠摘要。哨站有管理員時由他回報：靠港一次、危及人命或停電時馬上、你問的時候；船員就不再說同一件事。關：原版（沒有這張清單）。</cwp.setting.homefixes.household.desc>
   <cwp.setting.homefixes.stationhands>居民一起做事</cwp.setting.homefixes.stationhands>
   <cwp.setting.homefixes.stationhands.desc>自己哨站的居民先接哨站的工作，船員不用全包：換氧氣瓶和發電機燃料、收東西、打掃、整箱搬空罐（機器在船上時搬到對接口）。有多少工作就多少人一起做。他們自己的工作、有玩家在跟他們說話、有危險時都優先；顧店和辦公桌的人留在原位。從不碰船、你的東西、藥品和武器。關：居民只做自己的事。</cwp.setting.homefixes.stationhands.desc>
   <cwp.setting.homefixes.stationscrap>哨站用完的東西拿去拆</cwp.setting.homefixes.stationscrap>

@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
         public static Worded Join(string zhMark, string otherMark, IEnumerable<Worded> parts)
         {
             var list = parts.Where(p => !p.IsEmpty).ToList();
-            string said = string.Join(Languages.IsCjk(Lines.Language) ? zhMark : otherMark, list.Select(p => p.Said));
+            string said = string.Join(Languages.Mark(Lines.Language, zhMark, otherMark), list.Select(p => p.Said));
             if (Languages.Wanted) { PhraseBook.Note(Phrase.Row(list.Select(p => PhraseBook.Find(p.Said) ?? Phrase.Raw(p.Said)).ToList(), zhMark, otherMark, said)); }
             return new Worded(string.Join(zhMark, list.Select(p => p.Zh)), said);
         }

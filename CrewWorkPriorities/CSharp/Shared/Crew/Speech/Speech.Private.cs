@@ -70,10 +70,25 @@ namespace CrewWorkPriorities
         /// <summary>The player hears this bot: near him in the same place, or a radio at both ends.</summary>
         internal static bool Hears(Character bot, Character player)
         {
-            if (!CanSpeak(bot) || player == null) { return false; }
+            if (!MaySay(bot) || player == null) { return false; }
             if (bot.CurrentHull != null && bot.CurrentHull == player.CurrentHull) { return true; }
             return ChatMessage.CanUseRadio(bot, out var radio) && Awareness.Receives(player, radio);
         }
+
+        /// <summary>2.26.2: whose lines go out: the crew's bots, and the manager of our own station.</summary>
+        private static bool MaySay(Character c) => CanSpeak(c) || HomeScope.IsManager(c);
+
+        /// <summary>2.26.2: a player hears him over the radio (a headset at both ends, one team, in range).</summary>
+        internal static bool OnRadio(Character c)
+        {
+            if (!ChatMessage.CanUseRadio(c, out var radio)) { return false; }
+            foreach (var player in Character.CharacterList) { if (Players.Present(player) && Awareness.Receives(player, radio)) { return true; } }
+            return false;
+        }
+
+        /// <summary>2.26.2: who says something about our station on the radio: its manager when a player hears him there, else as <see cref="Anyone"/>.</summary>
+        internal static Character ForStation(System.Func<Character, bool> prefer, System.Func<Character, bool> eligible) =>
+            HomeScope.Manager is Character he && OnRadio(he) ? he : Anyone(prefer, eligible);
 
         /// <summary>
         /// Who tells the player: <paramref name="prefer"/> (the one who saw it, the one who goes) if he can hear it, else the

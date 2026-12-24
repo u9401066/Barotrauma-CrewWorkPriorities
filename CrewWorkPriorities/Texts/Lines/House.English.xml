@@ -46,7 +46,7 @@
   <cwpline.house.pw.minutes>, the batteries last about [n] more minutes</cwpline.house.pw.minutes>
   <cwpline.house.pw.some>some devices</cwpline.house.pw.some>
   <cwpline.house.pw.device>[item] ([room])[more]</cwpline.house.pw.device>
-  <cwpline.house.pw.more>, one of [n]</cwpline.house.pw.more>
+  <cwpline.house.pw.more> ([n] in all)</cwpline.house.pw.more>
   <cwpline.house.pw.buy>you could add [set] from the device catalog</cwpline.house.pw.buy>
   <cwpline.house.pw.research>research [research] first, then you can add [set]</cwpline.house.pw.research>
   <cwpline.house.pw.needmore>it needs more generators</cwpline.house.pw.needmore>
@@ -64,9 +64,9 @@
   <cwpline.house.row.oxygen>Oxygen</cwpline.house.row.oxygen>
   <cwpline.house.row.fuel>Fuel</cwpline.house.row.fuel>
   <cwpline.house.row.left>, about [n] minutes left with the spares</cwpline.house.row.left>
-  <cwpline.house.row.dispensers>oxygen machine(s)</cwpline.house.row.dispensers>
-  <cwpline.house.row.generators>generator(s)</cwpline.house.row.generators>
-  <cwpline.house.row.due>[kind]: [n] [machine] need fresh [item] (lowest [low]%[left])</cwpline.house.row.due>
+  <cwpline.house.row.dispensers>oxygen machines</cwpline.house.row.dispensers>
+  <cwpline.house.row.generators>generators</cwpline.house.row.generators>
+  <cwpline.house.row.due>[kind]: fresh [item] needed in [n] of the [machine] (lowest [low]%[left])</cwpline.house.row.due>
   <cwpline.house.row.fetch>[name] is on it</cwpline.house.row.fetch>
   <cwpline.house.row.nospare>there is none to put in, buy or craft [item] and put it in a station cabinet</cwpline.house.row.nospare>
   <cwpline.house.row.spares>[kind]: spare [item] in the station [have]/[want][left]</cwpline.house.row.spares>
@@ -107,4 +107,29 @@
   <cwpline.house.balance.lack>The station lacks [items] and the ship can't spare any, buy some or bring some back</cwpline.house.balance.lack>
   <cwpline.house.balance.item>[item] ×[n]</cwpline.house.balance.item>
   <cwpline.house.balance.more>[items], [n] kinds in all</cwpline.house.balance.more>
+  <cwpline.house.mgr.word>[news].</cwpline.house.mgr.word>
+  <cwpline.house.mgr.ask>This one needs you: [what]</cwpline.house.mgr.ask>
+  <cwpline.house.mgr.relay>The outpost manager asks me to pass this on: [text]</cwpline.house.mgr.relay>
+  <cwpline.house.mgr.fine>All is well at the station, nothing needs you.</cwpline.house.mgr.fine>
+  <cwpline.house.mgr.down>[name] is down in [room], somebody come quickly!</cwpline.house.mgr.down>
+  <cwpline.house.mgr.helped>[name] is down in [room], [helper] is on the way.</cwpline.house.mgr.helped>
+  <cwpline.house.brief.due>Fresh [item] is needed in [n] of the station's [machine]</cwpline.house.brief.due>
+  <cwpline.house.brief.soon>somebody will see to it soon</cwpline.house.brief.soon>
+  <cwpline.house.brief.spares>The station is running low on spare [item]</cwpline.house.brief.spares>
+  <cwpline.house.brief.carry>the crew will bring some over from the ship</cwpline.house.brief.carry>
+  <cwpline.house.brief.stock>Home can't supply [what], buy them or bring them back</cwpline.house.brief.stock>
+  <cwpline.house.brief.water>There is water in [n] of the station's rooms</cwpline.house.brief.water>
+  <cwpline.house.brief.broken>Repairs are due on [n] of the devices, first of all [item] ([room])</cwpline.house.brief.broken>
+  <cwpline.house.brief.dirt>[n] of the rooms could do with a cleaning</cwpline.house.brief.dirt>
+  <cwpline.house.brief.cleaning>[name] is on it</cwpline.house.brief.cleaning>
+  <cwpline.house.brief.nocleaner>something to clean with is missing</cwpline.house.brief.nocleaner>
+  <cwpline.house.brief.pile>[n] used-up things have piled up in the station to be taken apart</cwpline.house.brief.pile>
+  <cwpline.house.brief.empties>[n] empties are waiting to be recycled</cwpline.house.brief.empties>
+  <cwpline.house.brief.shelf>[n] empties are waiting for a refill and no shelf here refills them, add one or take them aboard</cwpline.house.brief.shelf>
+  <cwpline.house.brief.rods>put the spent fuel rods you don't keep into the deconstruct box and somebody will take them apart</cwpline.house.brief.rods>
+  <cwpline.house.brief.power.fine>The station has enough power again</cwpline.house.brief.power.fine>
+  <cwpline.house.brief.power.odd>The station still has enough power, but something needs a look</cwpline.house.brief.power.odd>
+  <cwpline.house.brief.power.low>The station is short of power</cwpline.house.brief.power.low>
+  <cwpline.house.brief.power.out>Parts of the station have no power</cwpline.house.brief.power.out>
+  <cwpline.house.brief.power.left>The station is short of power, the batteries last about [n] more minutes</cwpline.house.brief.power.left>
 </infotexts>

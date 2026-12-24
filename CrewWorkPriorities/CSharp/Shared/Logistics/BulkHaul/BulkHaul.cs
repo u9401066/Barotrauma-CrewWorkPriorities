@@ -301,28 +301,43 @@ namespace CrewWorkPriorities
             var live = hauls.Where(x => !x.Over).ToList();
             int scrap = Empties.ScrapLeft;
             var left = scrap > 0 ? Worded.Line("house.row.scrapleft", "哨站用完的還有 [n] 件要拆", ("n", $"{scrap}")) : default;
+            // The manager's words (2.26.2): what is left, one haul of it, and what would help.
+            var pile = scrap > 0 ? Worded.Line("house.brief.pile", "哨站堆了 [n] 件用完的東西要拆", ("n", $"{scrap}")) : default;
+            string ask = null;
             bool aboard = false, ashore = false;
             if (scrap > 0) { MachinesNow(out aboard, out ashore); }
             // Nothing is bought unasked: what would help is said.
-            if (scrap >= ManyLeft && aboard && !ashore) { left = Worded.Join("；", "; ", new[] { left, Worded.Line("house.row.ownmachine", "哨站裝一台拆解機，居民就能自己拆") }); }
+            if (scrap >= ManyLeft && aboard && !ashore)
+            {
+                var own = Worded.Line("house.row.ownmachine", "哨站裝一台拆解機，居民就能自己拆");
+                left = Worded.Join("；", "; ", new[] { left, own });
+                ask = own.Said;
+            }
             if (live.Count > 0)
             {
                 var words = Worded.Join("；", "; ", live.Select(Carrying).Append(left));
                 bool busy = live.Any(h => h.Bot != null);
                 words = Worded.Line("house.row.empties", "空罐：[what]", ("what", words));
-                return new HouseRow(words.Zh, busy ? HouseBy.Crew : HouseBy.Queued, HouseWeight.Empties, words.Said);
+                return new HouseRow(words.Zh, busy ? HouseBy.Crew : HouseBy.Queued, HouseWeight.Empties, words.Said,
+                    Worded.Join("，", ", ", new[] { pile, Carrying(live.Find(h => h.Bot != null) ?? live[0]) }).Said, ask);
             }
             if (scrap > 0)
             {
                 bool any = aboard || ashore;
-                if (!any) { left = Worded.Join("，", ", ", new[] { left, Worded.Line("house.row.nomachine", "家裡沒有能用、有電的拆解機") }); }
+                if (!any)
+                {
+                    left = Worded.Join("，", ", ", new[] { left, Worded.Line("house.row.nomachine", "家裡沒有能用、有電的拆解機") });
+                    ask = left.Said;
+                }
                 var words = Worded.Line("house.row.empties", "空罐：[what]", ("what", left));
-                return new HouseRow(words.Zh, any ? HouseBy.Queued : HouseBy.Player, HouseWeight.Empties, words.Said);
+                return new HouseRow(words.Zh, any ? HouseBy.Queued : HouseBy.Player, HouseWeight.Empties, words.Said, any ? Worded.Join("，", ", ", new[] { pile, Household.Soon() }).Said : null, ask);
             }
             int due = Empties.DueCount, rods = Empties.SpentRodsLeft, waiting = Empties.WaitingInPlace;
-            if (due > 0) { return new HouseRow($"空罐：{due} 件要回收{(waiting > 0 ? $"，{waiting} 件等充" : "")}", HouseBy.Queued, HouseWeight.Empties); }
+            if (due > 0) { return new HouseRow($"空罐：{due} 件要回收{(waiting > 0 ? $"，{waiting} 件等充" : "")}", HouseBy.Queued, HouseWeight.Empties, brief: Lines.Get("house.brief.empties", "有 [n] 件空罐等著回收", ("n", $"{due}"))); }
             if (rods + waiting == 0) { return null; }
-            return new HouseRow($"空罐：{waiting} 件等充（這裡沒有會充的架子：裝一個，或帶回船上充）、用完的燃料棒 {rods}；不留的放進拆解箱，船員會整箱拿去拆", HouseBy.Player, HouseWeight.Empties);
+            return new HouseRow($"空罐：{waiting} 件等充（這裡沒有會充的架子：裝一個，或帶回船上充）、用完的燃料棒 {rods}；不留的放進拆解箱，船員會整箱拿去拆", HouseBy.Player, HouseWeight.Empties, ask: waiting > 0
+                ? Lines.Get("house.brief.shelf", "有 [n] 件空罐等著充，這裡沒有會充的架子，裝一個或帶回船上", ("n", $"{waiting}"))
+                : Lines.Get("house.brief.rods", "用完的燃料棒不留的話，放進拆解箱就會有人拿去拆"));
         }
 
         /// <summary>From this many used-up things on, a deconstructor of the station's own is worth a word.</summary>

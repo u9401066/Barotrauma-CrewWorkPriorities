@@ -107,4 +107,29 @@
   <cwpline.house.balance.lack>哨站缺 [items]，船上也分不出來，買或帶回來</cwpline.house.balance.lack>
   <cwpline.house.balance.item>[item] ×[n]</cwpline.house.balance.item>
   <cwpline.house.balance.more>[items] 等 [n] 項</cwpline.house.balance.more>
+  <cwpline.house.mgr.word>[news]。</cwpline.house.mgr.word>
+  <cwpline.house.mgr.ask>要麻煩你：[what]</cwpline.house.mgr.ask>
+  <cwpline.house.mgr.relay>哨站管理員要我轉告：[text]</cwpline.house.mgr.relay>
+  <cwpline.house.mgr.fine>哨站都好，沒有要你處理的。</cwpline.house.mgr.fine>
+  <cwpline.house.mgr.down>[name] 倒在[room]，快來人！</cwpline.house.mgr.down>
+  <cwpline.house.mgr.helped>[name] 倒在[room]，[helper] 去救了。</cwpline.house.mgr.helped>
+  <cwpline.house.brief.due>哨站有 [n] 台[machine]要換[item]</cwpline.house.brief.due>
+  <cwpline.house.brief.soon>很快會有人去處理</cwpline.house.brief.soon>
+  <cwpline.house.brief.spares>哨站備用的[item]不夠了</cwpline.house.brief.spares>
+  <cwpline.house.brief.carry>船員會從船上搬過來</cwpline.house.brief.carry>
+  <cwpline.house.brief.stock>家裡補不到[what]，要買或帶回來</cwpline.house.brief.stock>
+  <cwpline.house.brief.water>哨站有 [n] 間房間進水</cwpline.house.brief.water>
+  <cwpline.house.brief.broken>有 [n] 件設備要修，最急的是[item]（[room]）</cwpline.house.brief.broken>
+  <cwpline.house.brief.dirt>有 [n] 間房間髒了</cwpline.house.brief.dirt>
+  <cwpline.house.brief.cleaning>[name] 在打掃</cwpline.house.brief.cleaning>
+  <cwpline.house.brief.nocleaner>缺打掃用的東西</cwpline.house.brief.nocleaner>
+  <cwpline.house.brief.pile>哨站堆了 [n] 件用完的東西要拆</cwpline.house.brief.pile>
+  <cwpline.house.brief.empties>有 [n] 件空罐等著回收</cwpline.house.brief.empties>
+  <cwpline.house.brief.shelf>有 [n] 件空罐等著充，這裡沒有會充的架子，裝一個或帶回船上</cwpline.house.brief.shelf>
+  <cwpline.house.brief.rods>用完的燃料棒不留的話，放進拆解箱就會有人拿去拆</cwpline.house.brief.rods>
+  <cwpline.house.brief.power.fine>哨站的電夠用了</cwpline.house.brief.power.fine>
+  <cwpline.house.brief.power.odd>哨站的電還夠，但有地方要處理</cwpline.house.brief.power.odd>
+  <cwpline.house.brief.power.low>哨站的電不夠用</cwpline.house.brief.power.low>
+  <cwpline.house.brief.power.out>哨站有些地方已經沒電了</cwpline.house.brief.power.out>
+  <cwpline.house.brief.power.left>哨站的電不夠用，電池大約再撐 [n] 分鐘</cwpline.house.brief.power.left>
 </infotexts>

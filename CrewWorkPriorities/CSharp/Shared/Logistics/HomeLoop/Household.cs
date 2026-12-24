@@ -30,10 +30,15 @@ namespace CrewWorkPriorities
         /// <summary>The words in the speech language, for the radio and "!status" (a source that has none: <see cref="Text"/>).</summary>
         public readonly string Said;
 
-        /// <summary>A row.</summary>
-        public HouseRow(string text, HouseBy by, float weight, string said = null)
+        /// <summary>2.26.2: how the station's manager puts it: what is the matter and who sees to it (null: only a player can), and what he asks a player for ("" or null: nothing).</summary>
+        public readonly string Brief, Ask;
+
+        /// <summary>A row; without words of its own for the manager it is said as it stands.</summary>
+        public HouseRow(string text, HouseBy by, float weight, string said = null, string brief = null, string ask = null)
         {
             Said = said ?? text;
+            Brief = brief ?? (by == HouseBy.Player ? null : Said);
+            Ask = ask ?? (by == HouseBy.Player ? Said : null);
             Text = text;
             By = by;
             Weight = weight;

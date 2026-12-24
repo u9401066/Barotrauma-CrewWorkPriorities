@@ -301,7 +301,7 @@ namespace CrewWorkPriorities
                 : !station || HomeScope.Joined
                     ? $"{place}的{machine.Item.Name}{state}，大家都有命令在身或在忙，沒有人能去換氧氣瓶！請派人去換，或解除命令。"
                     : $"{place}的{machine.Item.Name}{state}，船沒有停靠，哨站裡沒有人能去換氧氣瓶！請自己換或戴面罩。";
-            Speech.Say(Speech.Anyone(c => HomeScope.SpeaksFor(c, sub), HomeScope.Available), Talk.Alert, Topic.Damage, text, $"cwphomenoswap{sub?.ID}", 120f, crew: true);
+            Speech.Say(station ? Speech.ForStation(c => HomeScope.SpeaksFor(c, sub), HomeScope.Available) : Speech.Anyone(c => HomeScope.SpeaksFor(c, sub), HomeScope.Available), Talk.Alert, Topic.Damage, text, $"cwphomenoswap{sub?.ID}", 120f, crew: true);
         }
 
         private static void Follow(Machine machine, Job job, double now)

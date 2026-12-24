@@ -17,6 +17,10 @@ namespace CrewWorkPriorities
             public const int Slot = 87;
             public double nextStep;
             public int saidStay;
+            public int hisStay;
+            public double hisAt = double.NegativeInfinity;
+            public double wordAt = double.NegativeInfinity;
+            public readonly HashSet<Character> downSaid = new HashSet<Character>();
         }
     }
 }

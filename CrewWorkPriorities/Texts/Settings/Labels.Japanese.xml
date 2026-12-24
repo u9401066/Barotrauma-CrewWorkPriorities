@@ -1124,7 +1124,7 @@
   <cwp.setting.homefixes.powersense>基地の電力の助言</cwp.setting.homefixes.powersense>
   <cwp.setting.homefixes.powersense.desc>自分の基地にドッキング中、5秒ごとに、基地の発電機が出せる電力と機器の消費（バッテリーの充電は別）を比べ、何が悪いか、どう直すかを伝えます：燃料、修理、電線、充電率を下げること、または機器カタログで買える最も安い発電機と、その価格、材料、研究（カタログにはHome &amp; Harborが必要）。基地で電力機器を開いたプレイヤーにも、最大で1分に1回伝えます。購入、配線、切り替えを勝手に行うことはありません。オフ：バニラ（いずれもなし）。</cwp.setting.homefixes.powersense.desc>
   <cwp.setting.homefixes.household>家事リスト</cwp.setting.homefixes.household>
-  <cwp.setting.homefixes.household.desc>!status と cwp_home で、艦と基地に必要なこと（電力、酸素、燃料、水、壊れた機器、空容器）と、それぞれ誰がするか（乗組員が対応中、順番待ち、あなた）を示します。最も重要なことはドッキング時に1回伝え、あなたにしか決められないことはドッキング時の要約に入ります。オフ：バニラ（リストなし）。</cwp.setting.homefixes.household.desc>
+  <cwp.setting.homefixes.household.desc>!status と cwp_home で、艦と基地に必要なこと（電力、酸素、燃料、水、壊れた機器、空容器）と、それぞれ誰がするか（乗組員が対応中、順番待ち、あなた）を示します。最も重要なことはドッキング時に1回伝え、あなたにしか決められないことはドッキング時の要約に入ります。基地に管理人がいれば乗組員の代わりに管理人が報告します：ドッキング時に1回、人命や電力の危機にはすぐ、聞かれたとき。オフ：バニラ（リストなし）。</cwp.setting.homefixes.household.desc>
   <cwp.setting.homefixes.stationhands>住人も一緒に働く</cwp.setting.homefixes.stationhands>
   <cwp.setting.homefixes.stationhands.desc>自分の基地の住人が、基地の仕事を乗組員より先に引き受けます：酸素タンクと発電機の燃料交換、片付け、掃除、空容器の箱ごとの運搬（機械が艦にあるときはドックまで）。仕事がある分だけ何人でも働きます。本人の仕事、話しかけているプレイヤー、危険への対応が優先で、店番と机仕事の人は持ち場を離れません。艦、あなたの物、医薬品、武器には決して触れません。オフ：住人は自分の仕事だけをします。</cwp.setting.homefixes.stationhands.desc>
   <cwp.setting.homefixes.stationscrap>基地の使い切った物を分解</cwp.setting.homefixes.stationscrap>

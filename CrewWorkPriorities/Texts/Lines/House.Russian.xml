@@ -107,4 +107,29 @@
   <cwpline.house.balance.lack>Станции не хватает: [items], и подлодке нечем поделиться, купите или привезите</cwpline.house.balance.lack>
   <cwpline.house.balance.item>[item] ×[n]</cwpline.house.balance.item>
   <cwpline.house.balance.more>[items], всего видов: [n]</cwpline.house.balance.more>
+  <cwpline.house.mgr.word>[news].</cwpline.house.mgr.word>
+  <cwpline.house.mgr.ask>Тут нужен ты: [what]</cwpline.house.mgr.ask>
+  <cwpline.house.mgr.relay>Управляющий просил передать: [text]</cwpline.house.mgr.relay>
+  <cwpline.house.mgr.fine>На станции всё в порядке, от тебя ничего не нужно.</cwpline.house.mgr.fine>
+  <cwpline.house.mgr.down>[name] без сознания, место: [room]. Скорее сюда!</cwpline.house.mgr.down>
+  <cwpline.house.mgr.helped>[name] без сознания, место: [room]. На помощь идёт [helper].</cwpline.house.mgr.helped>
+  <cwpline.house.brief.due>На станции [machine] ([n] шт.) ждут замены: [item]</cwpline.house.brief.due>
+  <cwpline.house.brief.soon>скоро этим займутся</cwpline.house.brief.soon>
+  <cwpline.house.brief.spares>На станции кончается запас: [item]</cwpline.house.brief.spares>
+  <cwpline.house.brief.carry>команда принесёт с подлодки</cwpline.house.brief.carry>
+  <cwpline.house.brief.stock>Дома не достать: [what]. Купи или привези</cwpline.house.brief.stock>
+  <cwpline.house.brief.water>На станции затоплено помещений: [n]</cwpline.house.brief.water>
+  <cwpline.house.brief.broken>В ремонт устройств: [n], срочнее всего [item] ([room])</cwpline.house.brief.broken>
+  <cwpline.house.brief.dirt>Грязных помещений: [n]</cwpline.house.brief.dirt>
+  <cwpline.house.brief.cleaning>убирает [name]</cwpline.house.brief.cleaning>
+  <cwpline.house.brief.nocleaner>нечем убирать</cwpline.house.brief.nocleaner>
+  <cwpline.house.brief.pile>На станции скопилось израсходованного на разбор: [n]</cwpline.house.brief.pile>
+  <cwpline.house.brief.empties>Пустой тары на переработку: [n]</cwpline.house.brief.empties>
+  <cwpline.house.brief.shelf>Пустая тара ждёт заправки: [n], а заправлять тут негде. Поставь стойку или забери на борт</cwpline.house.brief.shelf>
+  <cwpline.house.brief.rods>если отработанные стержни не нужны, положи их в ящик на разбор, их разберут</cwpline.house.brief.rods>
+  <cwpline.house.brief.power.fine>Станции снова хватает энергии</cwpline.house.brief.power.fine>
+  <cwpline.house.brief.power.odd>Энергии станции пока хватает, но кое-что надо поправить</cwpline.house.brief.power.odd>
+  <cwpline.house.brief.power.low>Станции не хватает энергии</cwpline.house.brief.power.low>
+  <cwpline.house.brief.power.out>Часть станции уже без энергии</cwpline.house.brief.power.out>
+  <cwpline.house.brief.power.left>Станции не хватает энергии, батарей хватит примерно на [n] мин.</cwpline.house.brief.power.left>
 </infotexts>

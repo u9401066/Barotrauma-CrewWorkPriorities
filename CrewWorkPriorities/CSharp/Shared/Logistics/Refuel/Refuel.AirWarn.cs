@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
             string text;
             if (machine == null)
             {
-                speaker = Speech.Anyone(c => HomeScope.SpeaksFor(c, station), HomeScope.Available);
+                speaker = Speech.ForStation(c => HomeScope.SpeaksFor(c, station), HomeScope.Available);
                 text = stationHasOne
                     ? PhraseBook.Text($"哨站{room}氧氣只剩 {oxygen:0}%，這個房間沒有自己的供氧機器（只靠隔壁的空氣），大家回船上或戴面罩！")
                     : PhraseBook.Text($"哨站{room}氧氣只剩 {oxygen:0}%，哨站沒有供氧的機器，大家回船上或戴面罩！");
@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
                 }
                 else
                 {
-                    speaker = Speech.Anyone(c => HomeScope.SpeaksFor(c, station), HomeScope.Available);
+                    speaker = Speech.ForStation(c => HomeScope.SpeaksFor(c, station), HomeScope.Available);
                     text = !Settings.Station ? PhraseBook.Text($"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}（設定不管哨站的機器），大家回船上或戴面罩！")
                         : !AnySpare(machine, level, DrawNeed.Critical, now) ? PhraseBook.Text($"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}，沒有氧氣瓶了，大家回船上或戴面罩！")
                         : machine.Note == NoHandNote ? PhraseBook.Text($"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}，沒有人有空去換氧氣瓶，請派人去換或解除命令，大家先回船上或戴面罩！")

@@ -54,24 +54,39 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>2.26.2: a resident machine whose worker stays at it (a shop counter, the manager's desk), read from its definition; cached per prefab.</summary>
-        public static bool IsDeskJob(Item item)
+        public static bool IsDeskJob(Item item) => Declares(item, deskAttribute, desks,
+            value => float.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float reach) && reach > 0f);
+
+        /// <summary>2.26.2: the declared attribute (of a resident machine's element) and its value that make it the desk of the station's manager.</summary>
+        private static string managerAttribute, managerValue;
+        /// <summary>Each item prefab's manager answer once worked out.</summary>
+        private static readonly Dictionary<ItemPrefab, bool> managerDesks = new Dictionary<ItemPrefab, bool>();
+
+        /// <summary>2.26.2: declares how a resident machine's definition says that whoever works there manages the station.</summary>
+        internal static void ManagerDesk(string attribute, string value)
         {
-            if (string.IsNullOrEmpty(deskAttribute) || !IsResidentMachine(item)) { return false; }
-            if (desks.TryGetValue(item.Prefab, out bool desk)) { return desk; }
+            (managerAttribute, managerValue) = (attribute, value);
+            managerDesks.Clear();
+        }
+
+        /// <summary>2.26.2: the desk of the station's manager, read from its definition; cached per prefab.</summary>
+        public static bool IsManagerDesk(Item item) =>
+            Declares(item, managerAttribute, managerDesks, value => string.Equals(value, managerValue, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>One of a resident machine's elements has the attribute with a value that will do; remembered per prefab in <paramref name="known"/>.</summary>
+        private static bool Declares(Item item, string attribute, Dictionary<ItemPrefab, bool> known, Func<string, bool> ok)
+        {
+            if (string.IsNullOrEmpty(attribute) || !IsResidentMachine(item)) { return false; }
+            if (known.TryGetValue(item.Prefab, out bool yes)) { return yes; }
             var root = item.Prefab.ConfigElement?.Element;
             if (root != null)
             {
                 foreach (var element in root.Elements())
                 {
-                    foreach (var a in element.Attributes())
-                    {
-                        desk |= string.Equals(a.Name.LocalName, deskAttribute, StringComparison.OrdinalIgnoreCase) &&
-                            float.TryParse(a.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float reach) && reach > 0f;
-                    }
+                    foreach (var a in element.Attributes()) { yes |= string.Equals(a.Name.LocalName, attribute, StringComparison.OrdinalIgnoreCase) && ok(a.Value); }
                 }
             }
-            desks[item.Prefab] = desk;
-            return desk;
+            return known[item.Prefab] = yes;
         }
 
         /// <summary>Declares a pest tag (a character file's Tags).</summary>
@@ -167,8 +182,9 @@ namespace CrewWorkPriorities
             pestTags.Clear();
             itemKinds.Clear();
             pests.Clear();
-            deskAttribute = null;
+            deskAttribute = managerAttribute = managerValue = null;
             desks.Clear();
+            managerDesks.Clear();
         }
     }
 }

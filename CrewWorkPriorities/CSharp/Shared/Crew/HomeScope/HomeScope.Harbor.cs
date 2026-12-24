@@ -58,6 +58,36 @@ namespace CrewWorkPriorities
             foreach (var step in objective.SubObjectives) { AddRepairs(step, depth + 1); }
         }
 
+        /// <summary>2.26.2: a resident of our station, awake and able to talk, whose work is the manager's desk (<see cref="HomeFacts.IsManagerDesk"/>).</summary>
+        internal static bool IsManager(Character c)
+        {
+            if (!IsDweller(c) || c.IsKnockedDown || c.SpeechImpediment >= 100f || c.AIController is not HumanAIController { ObjectiveManager: AIObjectiveManager manager }) { return false; }
+            foreach (var order in manager.CurrentOrders)
+            {
+                if (order?.Objective is AIObjectiveOperateItem { Component.Item: Item desk } && HomeFacts.IsManagerDesk(desk)) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 2.26.2: the voice of our station while it is home: its manager, when nobody talks to him (the content's own conversation
+        /// makes him follow whoever does by a forced order). Null: none, he is down or busy, or &lt;HomeFixes household&gt; is off;
+        /// then the crew says it.
+        /// </summary>
+        internal static Character Manager
+        {
+            get
+            {
+                if (Station == null || !Fixes.HouseholdList.On || !IsHome(Station)) { return null; }
+                foreach (var c in Character.CharacterList)
+                {
+                    // Two desks: the other manager speaks while this one is talked to.
+                    if (IsManager(c) && ((HumanAIController)c.AIController).ObjectiveManager.ForcedOrder == null) { return c; }
+                }
+                return null;
+            }
+        }
+
         /// <summary>A Home &amp; Harbor workstation, pen or planter (or a container inside one): never a place to store into or take from.</summary>
         internal static bool IsHarborMachine(Item item)
         {

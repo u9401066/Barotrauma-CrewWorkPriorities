@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
         /// <summary>The parts of a row in a language, with its mark between them (none: a space after a sentence, where the language writes one).</summary>
         private string Joined(string language, PhraseTexts.Set set)
         {
-            string mark = Languages.IsCjk(language) ? cjkMark : otherMark;
+            string mark = Languages.Mark(language, cjkMark, otherMark);
             var sb = new StringBuilder();
             foreach (var part in parts)
             {

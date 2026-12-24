@@ -107,4 +107,29 @@
   <cwpline.house.balance.lack>基地に[items]が足りず、艦にも余裕がない。買うか持ち帰って</cwpline.house.balance.lack>
   <cwpline.house.balance.item>[item]×[n]</cwpline.house.balance.item>
   <cwpline.house.balance.more>[items]など[n]種</cwpline.house.balance.more>
+  <cwpline.house.mgr.word>[news]。</cwpline.house.mgr.word>
+  <cwpline.house.mgr.ask>お願いしたいこと：[what]</cwpline.house.mgr.ask>
+  <cwpline.house.mgr.relay>基地の管理人からの伝言です：[text]</cwpline.house.mgr.relay>
+  <cwpline.house.mgr.fine>基地は問題ありません。お願いすることもありません。</cwpline.house.mgr.fine>
+  <cwpline.house.mgr.down>[name]が[room]で倒れています、誰か早く！</cwpline.house.mgr.down>
+  <cwpline.house.mgr.helped>[name]が[room]で倒れています、[helper]が向かっています。</cwpline.house.mgr.helped>
+  <cwpline.house.brief.due>基地の[machine][n]台に新しい[item]が必要</cwpline.house.brief.due>
+  <cwpline.house.brief.soon>すぐに誰かが対応します</cwpline.house.brief.soon>
+  <cwpline.house.brief.spares>基地の予備の[item]が足りません</cwpline.house.brief.spares>
+  <cwpline.house.brief.carry>乗組員が艦から運んできます</cwpline.house.brief.carry>
+  <cwpline.house.brief.stock>[what]は基地で補充できません。買うか持ち帰ってください</cwpline.house.brief.stock>
+  <cwpline.house.brief.water>基地の[n]部屋が浸水しています</cwpline.house.brief.water>
+  <cwpline.house.brief.broken>修理が必要な機器が[n]台、いちばん急ぐのは[item]（[room]）です</cwpline.house.brief.broken>
+  <cwpline.house.brief.dirt>[n]部屋が汚れています</cwpline.house.brief.dirt>
+  <cwpline.house.brief.cleaning>[name]が掃除中です</cwpline.house.brief.cleaning>
+  <cwpline.house.brief.nocleaner>掃除の道具が足りません</cwpline.house.brief.nocleaner>
+  <cwpline.house.brief.pile>基地に使い切った物が[n]個たまっています</cwpline.house.brief.pile>
+  <cwpline.house.brief.empties>空容器が[n]個、回収待ちです</cwpline.house.brief.empties>
+  <cwpline.house.brief.shelf>補充待ちの空容器が[n]個ありますが、補充できる棚がありません。設置するか艦へ運んでください</cwpline.house.brief.shelf>
+  <cwpline.house.brief.rods>使用済み燃料棒が不要なら、分解箱に入れておけば誰かが分解します</cwpline.house.brief.rods>
+  <cwpline.house.brief.power.fine>基地の電力は足りるようになりました</cwpline.house.brief.power.fine>
+  <cwpline.house.brief.power.odd>基地の電力はまだ足りていますが、手を入れる所があります</cwpline.house.brief.power.odd>
+  <cwpline.house.brief.power.low>基地の電力が足りません</cwpline.house.brief.power.low>
+  <cwpline.house.brief.power.out>基地の一部はもう停電しています</cwpline.house.brief.power.out>
+  <cwpline.house.brief.power.left>基地の電力不足、バッテリーは残り約[n]分</cwpline.house.brief.power.left>
 </infotexts>

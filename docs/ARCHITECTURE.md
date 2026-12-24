@@ -1349,12 +1349,17 @@ flowchart LR
     A --> L["Household.Register<br/>power, oxygen, fuel, stock, water,<br/>devices, empties, other features' rows"]
     A --> F["Dispatch.PowerFeed<br/>the starved loads' answer"]
     L --> S["!status, cwp_home,<br/>docked summary, one docking line"]
+    L -->|"Bulletin"| M["The station's manager reports<br/>(HomeScope.Manager)"]
 ```
 
 - **The list.** `Household` (`Logistics/HomeLoop`) holds one source per row (`Register(name, order, Func<HouseRow?>)`),
   asked only when the list is shown or said. A row says what is wrong, what to do and who: 船員在做 (someone is on it),
   排隊 (the crew will), 要你決定 (only a player). `HouseWeight` follows the order of answers at home; the heaviest row is the
   one sentence on docking (the 2.22.1 "還缺" sentence is not said while the list is on: it is a row).
+- **The station's manager says it (2.26.2).** With a resident at the DLC's manager desk (`HomeScope.Manager`) the docking report is his:
+  `Household.Bulletin` puts at most three rows into short sentences (`HouseRow.Brief`, `Ask`), `ManagerSays` picks radio, aloud or a crew
+  member who passes it on, and `Speech.ForStation` makes him the speaker of the station's alarms. Without him all is said as before
+  ([when and how](design/2.23-STATION.md#2262-the-manager-is-the-voice-of-the-station)).
 - **The reading.** Every 5 s while docked at home `StationPower.Read` adds up, per grid of vanilla's, what the sources give and
   the devices draw; the batteries' charging is kept apart. Grids are joined by one-way links (`StationPower.Links`): a relay
   that is on gives only at its output, at most its MaxPower; a battery gives at its output, for good only what it is charged
