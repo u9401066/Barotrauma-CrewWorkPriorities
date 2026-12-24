@@ -979,7 +979,12 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   back-off sits on its own FailMemory sub-key and the life floor sets it aside when the last solve found no other bot
   (A59). Buddy aid, the ward round, Teamwork's medic resupply, the blood bank's draws, blood typing, the outside rescue
   run, the follow-up and the crisis craft are `BoardJobs`; their old picks were deleted in 2.22.9 with `rescueboard`;
-  with the Job kind off they are vanilla's. The medical back-offs (the rescue gate's pause, the failed fetch,
+  with the Job kind off they are vanilla's. 2.27.0, one verdict per bot and patient: `Patients.Verdict` is what the appraisal,
+  the holder's second look and the log (`Incidents.Crew`) ask; `Patients.CanReach` holds vanilla's own test of the way, which the
+  board didn't ask (a patient outside with every bot inside is an advisory task, `BeyondReach`: the outside rescue's); the floor
+  for care that takes no vitality (`FirstAidRules.Goes`) is the lease holder's too; a holder who can do nothing there any more is
+  released at once. `MedicDuty.HasFreeMedicFor` and "one helper per patient" stay: they are the brake for a patient nobody holds.
+  The medical back-offs (the rescue gate's pause, the failed fetch,
   the Treat back-off) are `FailMemory` entries on sub-keys 1-3 of the patient's Treat key, so the lease core never holds
   them.
 - **The rescue run (`Medical/OutsideRescue`, `RescueRunMachine`, `<CareFixes outsideretry coverwait>`; off by default in 2.22.6, a trial; on by default from 2.22.7).** Waiting (cover,

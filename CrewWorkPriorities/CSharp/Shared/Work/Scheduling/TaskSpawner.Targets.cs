@@ -79,11 +79,7 @@ namespace CrewWorkPriorities
                     // A player's call for first aid about them counts too (2.20.7, Awareness.Asked).
                     // (2.21.0: the one rule, Patients.Hurt, which the work board's Treat publisher asks too.)
                     if (!Patients.Hurt(c, character, objective.objectiveManager)) { continue; }
-                    // Vanilla treats a patient out in the water only from out there too.
-                    bool reachable = character.Submarine == null
-                        ? c.Submarine == null && c.CurrentHull == null
-                        : c.CurrentHull != null && character.Submarine.IsEntityFoundOnThisSub(c.CurrentHull, includingConnectedSubs: true, allowDifferentTeam: false, allowDifferentType: true);
-                    if (!reachable) { continue; }
+                    if (!Patients.CanReach(character, c)) { continue; }
                     if (!Awareness.Knows(character, Awareness.Kind.Patient, c)) { continue; }
                     rescue.ReportedTargets.Add(c);
                     // "醫官 X 得知乘客 Y 受傷（第一次受傷後 t 秒）": once per caregiver and injury.

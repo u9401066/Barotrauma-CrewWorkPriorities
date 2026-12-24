@@ -1,6 +1,7 @@
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace CrewWorkPriorities
@@ -24,9 +25,10 @@ namespace CrewWorkPriorities
                 var character = __instance.character;
                 if (character == null || !Config.IsManagedBot(character)) { return; }
                 // Vanilla ranks first aid by the vitality missing: Neurotrauma's organ damage or a cut artery at full
-                // vitality ranks 0 and nobody ever goes. A medic (or the crew's best without one awake) goes at a modest priority.
-                if (__result > 100f - QuietCarePriority && __instance.Targets.Count > 0 && (character.IsMedic || !AnyMedicAwake(character)) &&
-                    __instance.Targets.Any(t => t != character && (MedicalKnowledge.NeedsCare(t) || Triage.Serious(t))))
+                // vitality ranks 0 and nobody ever goes. A medic (or the crew's best without one awake) goes at a modest priority,
+                // and so does whoever the board gave the patient to (2.27.0: it sent him, and here he was told there is nothing
+                // to do; the executor lifts a priority, never a 0).
+                if (__result > 100f - QuietCarePriority && __instance.Targets.Count > 0 && Goes(character, __instance.Targets))
                 {
                     __result = 100f - QuietCarePriority;
                     return;
@@ -45,6 +47,17 @@ namespace CrewWorkPriorities
                 __result = worst;
             }
             catch (Exception e) { ModLog.Error("RescueAll.GetTargetPriority", e); }
+        }
+
+        /// <summary>One of the targets is this bot's to see to whatever the vitality says: leased to it, or a medic's (or the best there is) with something to treat.</summary>
+        private static bool Goes(Character bot, HashSet<Character> targets)
+        {
+            bool medic = bot.IsMedic || !AnyMedicAwake(bot);
+            foreach (var t in targets)
+            {
+                if (t != bot && (Patients.LeasedTo(bot, t) || (medic && (MedicalKnowledge.NeedsCare(t) || Triage.Serious(t))))) { return true; }
+            }
+            return false;
         }
 
         /// <summary>First aid for what takes no vitality (Neurotrauma): above tidying and clean-up, below guns and repairs.</summary>

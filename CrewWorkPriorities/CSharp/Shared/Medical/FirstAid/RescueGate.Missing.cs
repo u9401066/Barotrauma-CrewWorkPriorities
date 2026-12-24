@@ -60,13 +60,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The "nothing usable" text for <paramref name="bot"/> and <paramref name="patient"/>: with missingwhy the reason per
-        /// remedy, else the base text.
-        /// </summary>
-        internal static string Explain(Character bot, Character patient) => Explain(bot, patient, out _);
-
-        /// <summary>
-        /// <see cref="Explain(Character, Character)"/>, and (2.22.8 missingnow, 8M-9) whether every remedy it names is aboard and
-        /// within reach but not usable now (given already and waiting to work, a temporary measure on, too early): nothing is
+        /// remedy, else the base text; and (2.22.8 missingnow, 8M-9) whether every remedy it names is aboard and within reach but
+        /// not usable now (given already and waiting to work, a temporary measure on, too early): nothing is
         /// missing then, and CarePlan says the surgery's or the board's reason instead of 「缺藥」.
         /// </summary>
         internal static string Explain(Character bot, Character patient, out bool aboardOnly)

@@ -1227,7 +1227,7 @@ Used by: App, App/Outcomes, Dev, Medical/FirstAid
 
 Uses: Board/Execution, Board/Feed, Board/Incidents, Board/Jobs, Board/Journal, Board/Leases, Board/Roster, Board/Runtime, Board/Ship, Crew/HomeScope, Crew/Situation, Crew/Speech, Domain/Machines, Domain/Medical, Domain/Scheduling, Domain/Ship, Foundation/Configuration, Foundation/Crews, Foundation/Diagnostics, Foundation/Modules, Integrations/Neurotrauma, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Rounds, Medical/Supplies, Medical/Surgery, Medical/Triage, Work/RosterSweep
 
-Used by: App, App/Outcomes, Dev, Medical/Casualty, Medical/Efficacy, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Medical/Surgery, Navigation/Helm, Teamwork/Assistance
+Used by: App, App/Incidents, App/Outcomes, Dev, Medical/Casualty, Medical/Efficacy, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Medical/Surgery, Navigation/Helm, Teamwork/Assistance
 
 ### Medical/Rounds
 
@@ -1487,7 +1487,7 @@ Used by: App, App/Outcomes, App/Reports, Combat/AmmoStock, Combat/StationDefence
 
 Uses: Board/Execution, Board/Leases, Board/Minds, Board/Risk, Board/Roster, Board/Runtime, Combat/Armory, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Ledger, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Doors, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, Domain/Mind, Domain/Scheduling, Domain/Ship, Escort/Objective, Foundation/Configuration, Foundation/Crews, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/Equipment, Logistics/Harbor, Logistics/Outfit, Logistics/Ownership, Logistics/Storage, Medical/Casualty, Medical/OutsideRescue, Medical/Triage, Navigation/Helm, Navigation/Return, Navigation/Stuck, Work/Loadout, Work/Scheduling
 
-Used by: App, App/Incidents, App/Outcomes, App/Reports, DamageControl/Fire, DamageControl/Pressure, DamageControl/Recovery, DamageControl/Repairs, Dev, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/Supplies, Hauling/Haul, Logistics/CombatGear, Logistics/Departure, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/Outfit, Logistics/Ownership, Logistics/Recharge, Logistics/Salvage, Logistics/Storage, Medical/BuddyAid, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Medical/Surgery, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Work/Loadout, Work/Priorities, Work/Scheduling
+Used by: App, App/Outcomes, App/Reports, DamageControl/Fire, DamageControl/Pressure, DamageControl/Recovery, DamageControl/Repairs, Dev, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/Supplies, Hauling/Haul, Logistics/CombatGear, Logistics/Departure, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/Outfit, Logistics/Ownership, Logistics/Recharge, Logistics/Salvage, Logistics/Storage, Medical/BuddyAid, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Medical/Surgery, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Work/Loadout, Work/Priorities, Work/Scheduling
 
 ### Logistics/Empties
 
@@ -2016,7 +2016,7 @@ Used by: Dev
 | `HazardIncidents` (2 files) | The breach and fire incidents' shared reads and their player line (2.22.4). |  |
 | `Incidents` (6 files) | While trace is on, logs crew injuries, device damage, the reactor, damage control and hull state, and for every open problem why no bot is handling it. Lines repeat only when the situation changes. |  |
 
-Uses: Board/Chart, Board/Execution, Board/Feed, Board/Incidents, Board/Journal, Board/Leases, Board/Roster, Board/Runtime, Combat/Boarding, Combat/Kills, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Identity, Crew/Ledger, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Fire, Domain/Machines, Domain/Scheduling, Domain/Ship, Foundation/Configuration, Foundation/Crews, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/DivingGear, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Triage
+Uses: Board/Chart, Board/Execution, Board/Feed, Board/Incidents, Board/Journal, Board/Leases, Board/Roster, Board/Runtime, Combat/Boarding, Combat/Kills, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Identity, Crew/Ledger, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Fire, Domain/Machines, Domain/Scheduling, Domain/Ship, Foundation/Configuration, Foundation/Crews, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Plan, Medical/Triage
 
 Used by: App, App/Outcomes, Dev
 

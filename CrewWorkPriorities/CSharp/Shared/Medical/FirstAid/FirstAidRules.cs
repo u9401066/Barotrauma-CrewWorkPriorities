@@ -121,11 +121,7 @@ namespace CrewWorkPriorities
                 {
                     return;
                 }
-                if (character.Submarine != null)
-                {
-                    if (!character.Submarine.IsEntityFoundOnThisSub(target.CurrentHull, includingConnectedSubs: true, allowDifferentTeam: false, allowDifferentType: true)) { return; }
-                }
-                else if (target.Submarine != null) { return; }
+                if (!Patients.CanReach(character, target)) { return; }
                 if (target.IsBot && HumanAIController.IsActive(target) && target.AIController is HumanAIController targetAI)
                 {
                     var targetManager = targetAI.ObjectiveManager;

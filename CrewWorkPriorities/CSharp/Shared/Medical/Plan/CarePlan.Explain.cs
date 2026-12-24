@@ -52,6 +52,7 @@ namespace CrewWorkPriorities
             TreatBar.Passenger => "乘客規則",
             TreatBar.Gone => "病人不在了",
             TreatBar.Roster => "名冊不讓",
+            TreatBar.OutOfReach => "他在船外",
             _ => "",
         };
 
@@ -257,12 +258,11 @@ namespace CrewWorkPriorities
         {
             if (string.Equals(reason, BarWords(TreatBar.Unaware), StringComparison.Ordinal)) { return CareBlock.Unaware; }
             if (string.Equals(reason, BarWords(TreatBar.Station), StringComparison.Ordinal) || string.Equals(reason, BarWords(TreatBar.Watching), StringComparison.Ordinal)) { return CareBlock.Held; }
-            return CareBlock.Board;
+            return string.Equals(reason, BarWords(TreatBar.OutOfReach), StringComparison.Ordinal) ? CareBlock.Outside : CareBlock.Board;
         }
 
         /// <summary>
-        /// The outside rescue's reason (§3.1 order 5) when its run has none: its dead letter, else the 2.22.5 own pick's status
-        /// (rescueboard off: that path's own words, the one exception to "built here", ARCHITECTURE A58), else nobody can go out.
+        /// The outside rescue's reason (§3.1 order 5) when its run has none: its dead letter, else its status, else nobody can go out.
         /// </summary>
         private static string OutsideReason(Character p, WorkKey key)
         {
