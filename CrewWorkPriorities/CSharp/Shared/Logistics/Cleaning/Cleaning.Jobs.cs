@@ -1,7 +1,7 @@
 // 2.23.0 K3 (SPEC-2.23.0 §3): one home job per dirty room (kind Restock, HomeTask.Clean, class Chore), as many at a time as
 // there are sprayers, at most two. The home loop's rules hold as for every home job: only docked and quiet, the station gate,
-// the sub watch, a player's order first, withdrawn on the departure recall. A station room no crew member took within
-// ResidentsAfter seconds is offered to an idle resident of the station (StationHands), with the station's own things only.
+// the sub watch, a player's order first, withdrawn on the departure recall. 2.26.2: a station room is a resident's before the
+// crew's (HomeJob.Hand, StationHands), with the station's own things only.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -15,12 +15,6 @@ namespace CrewWorkPriorities
         private const int MaxJobs = 2;
         /// <summary>A room whose last try failed is left alone this long (s).</summary>
         private const double SkipFor = 600.0;
-        /// <summary>A station room waits this long for a crew member before a resident is asked (s).</summary>
-        private const double ResidentsAfter = 20.0;
-        /// <summary>One resident objective may take this long (s).</summary>
-        private const double ResidentTimeout = 300.0;
-        /// <summary>The name of the chore for the station's hands (one resident per name).</summary>
-        private const string HandsTag = "clean";
 
         /// <summary>One offered room.</summary>
         private sealed class Job
@@ -40,11 +34,7 @@ namespace CrewWorkPriorities
         /// <summary>The rooms offered or being cleaned by the crew.</summary>
         private static Dictionary<Hull, Job> jobs => Mine.jobs;
         /// <summary>Scratch: the jobs to look at.</summary>
-        private static List<Job> scratch => Mine.scratch;
-        /// <summary>The resident helping now, its objective and since when (null: none).</summary>
-        private static ref Character resident => ref Mine.resident;
-        private static ref AIObjectiveCleanRoom residentWork => ref Mine.residentWork;
-        private static ref double residentSince => ref Mine.residentSince;
+        private static readonly List<Job> scratch = new List<Job>();
         /// <summary>Times a resident took a room this round.</summary>
         private static ref int helped => ref Mine.helped;
 
@@ -54,44 +44,36 @@ namespace CrewWorkPriorities
             get
             {
                 foreach (var job in jobs.Values) { if (job.Bot != null) { return job.Bot.Name; } }
-                return resident?.Name;
+                return null;
             }
         }
 
         /// <summary>Rooms being cleaned or offered (a sprayer each).</summary>
-        private static int Busy => jobs.Count + (resident != null ? 1 : 0);
+        private static int Busy => jobs.Count;
 
-        /// <summary>Once a second: a job whose room may not be cleaned now is withdrawn at once; the resident's work is followed.</summary>
+        /// <summary>Once a second: a job whose room may not be cleaned now is withdrawn at once.</summary>
         private static void StepJobs(bool home, double now)
         {
-            if (jobs.Count > 0)
+            if (jobs.Count == 0) { return; }
+            scratch.Clear();
+            scratch.AddRange(jobs.Values);
+            foreach (var job in scratch)
             {
-                scratch.Clear();
-                scratch.AddRange(jobs.Values);
-                foreach (var job in scratch)
-                {
-                    string why = home ? StopWhy(job.Hull) : "不在家了";
-                    if (why != null) { HomeJobs.Withdraw(job.Key, why); }
-                    if (HomeJobs.Of(job.Key) == null && Leases.Holder(job.Key) == null) { jobs.Remove(job.Hull); }
-                }
-                scratch.Clear();
+                string why = home ? StopWhy(job.Hull, StationHands.HolderOf(job.Key) != null) : "不在家了";
+                if (why != null) { HomeJobs.Withdraw(job.Key, why); }
+                if (HomeJobs.Of(job.Key) == null && Leases.Holder(job.Key) == null && StationHands.HolderOf(job.Key) == null) { jobs.Remove(job.Hull); }
             }
-            if (resident != null) { StepResident(home, now); }
+            scratch.Clear();
         }
 
-        /// <summary>Offers the most pressing rooms while there are tools; a station room nobody took goes to a resident.</summary>
+        /// <summary>Offers the most pressing rooms while there are tools.</summary>
         private static void Offer(double now)
         {
             if (Lack.Length > 0 || HomeLoop.Mode != HomeMode.Docked) { return; }
             foreach (var room in due)
             {
-                if (jobs.TryGetValue(room.Hull, out var waiting))
-                {
-                    if (waiting.Bot == null && resident == null && now - waiting.Since >= ResidentsAfter) { AskResident(room, waiting, now); }
-                    continue;
-                }
+                if (jobs.ContainsKey(room.Hull)) { continue; }
                 if (Busy >= Math.Min(MaxJobs, Math.Max(1, sprayers.Count)) || now < room.SkipUntil || StopWhy(room.Hull) != null) { continue; }
-                if (resident != null && residentWork?.Room == room.Hull) { continue; }
                 if (!PickKit(null, room.Hull, false, out _, out _)) { continue; }
                 Publish(room, now);
             }
@@ -115,6 +97,7 @@ namespace CrewWorkPriorities
                 Start = bot => Start(job, bot),
                 Wanted = () => jobs.ContainsKey(hull) && (job.Bot != null || room.Due),
                 Ended = (lease, end, why) => Ended(job, lease, end, why),
+                Hand = station ? HandOf(job) : null,
             });
             if (published) { jobs[hull] = job; }
         }
@@ -153,9 +136,9 @@ namespace CrewWorkPriorities
             if (objective?.Failure is string failure)
             {
                 if (rooms.TryGetValue(job.Hull, out var room)) { room.SkipUntil = GameClock.Now + SkipFor; }
-                Journal.Note(Tag, $"{lease?.Bot?.Name ?? "?"} 沒打掃成 {Storage.HullName(job.Hull)}：{failure}，{SkipFor / 60:0} 分鐘內不再去", always: true);
+                Journal.Note(Tag, $"{job.Bot?.Name ?? "?"} 沒打掃成 {Storage.HullName(job.Hull)}：{failure}，{SkipFor / 60:0} 分鐘內不再去", always: true);
             }
-            else if (objective != null && !objective.IsCompleted) { Journal.Note(Tag, $"{lease?.Bot?.Name ?? "?"} 先不打掃 {Storage.HullName(job.Hull)}：{why}"); }
+            else if (objective != null && !objective.IsCompleted) { Journal.Note(Tag, $"{job.Bot?.Name ?? "?"} 先不打掃 {Storage.HullName(job.Hull)}：{why}"); }
             job.Bot = null;
             job.Objective = null;
             // Off the list, so the home job isn't wanted any more (HomeJobs.Step takes it off the board); the next scan offers the room again.
@@ -163,50 +146,30 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Nobody of the crew was free: an idle resident is offered the station room, with the station's own sprayer and liquid
-        /// only (they never touch the sub, a player's things or what the generators keep: <see cref="PickKit"/>).
+        /// 2.26.2: a resident does the station's room with the station's own sprayer and liquid (they never touch the sub, a
+        /// player's things or what the generators keep: <see cref="PickKit"/>); what he still holds at the end is put down.
         /// </summary>
-        private static void AskResident(Room room, Job waiting, double now)
+        private static HandPart HandOf(Job job) => new HandPart
         {
-            if (HomeScope.PlaceOf(room.Hull.Submarine) != HomePlace.Station) { return; }
-            CountBottles();
-            if (!PickKit(null, room.Hull, true, out var sprayer, out var bottle)) { return; }
-            var hull = room.Hull;
-            Character who = null;
-            AIObjectiveCleanRoom work = null;
-            bool taken = StationHands.Offer(HandsTag, (c, manager) =>
+            Appraise = (who, offer) =>
             {
-                who = c;
-                return work = new AIObjectiveCleanRoom(c, manager, hull, sprayer, bottle) { OwnPriority = AIObjectiveCleanRoom.ResidentPriority };
-            }, c => WorldState.HasHands(c, both: true), hull);
-            if (!taken || who == null || work == null) { return; }
-            resident = who;
-            residentWork = work;
-            residentSince = now;
-            helped++;
-            HomeJobs.Withdraw(waiting.Key, $"哨站的 {who.Name} 去打掃了");
-            jobs.Remove(hull);
-            Journal.Note(Tag, $"船員都在忙，哨站的 {who.Name} 幫忙打掃 {Storage.HullName(hull)}", always: true);
-        }
-
-        /// <summary>The resident's work: over when it is done, given up, taken away or must stop; a sprayer still in its hands is put down.</summary>
-        private static void StepResident(bool home, double now)
-        {
-            string why = home ? StopWhy(residentWork.Room) : "不在家了";
-            if (now - residentSince > ResidentTimeout) { why ??= "太久了"; }
-            var manager = (resident.AIController as HumanAIController)?.ObjectiveManager;
-            bool gone = resident.Removed || resident.IsDead || manager == null;
-            bool over = gone || residentWork.IsCompleted || residentWork.Abandon || (now - residentSince > 5.0 && !manager.Objectives.Contains(residentWork));
-            if (!over && why == null) { return; }
-            if (!over)
+                if (!WorldState.HasHands(who, both: true)) { return Appraisal.Blocked("兩手沒空"); }
+                CountBottles();
+                return PickKit(null, job.Hull, true, out _, out _) ? BoardJobs.ChoreAppraisal(who, job.Hull, Weights.Default.DefaultWork, offer.Class) : Appraisal.Blocked("哨站沒有能用的清潔工具");
+            },
+            Make = (who, manager) =>
             {
-                residentWork.Abandon = true;
-                manager.Objectives.Remove(residentWork);
-            }
-            if (!residentWork.IsCompleted && rooms.TryGetValue(residentWork.Room, out var room)) { room.SkipUntil = Math.Max(room.SkipUntil, now + ResidentsAfter); }
-            residentWork.PutDown();
-            resident = null;
-            residentWork = null;
-        }
+                CountBottles();
+                if (StopWhy(job.Hull, resident: true) != null || !PickKit(null, job.Hull, true, out var sprayer, out var bottle)) { return null; }
+                job.Bot = who;
+                helped++;
+                return job.Objective = new AIObjectiveCleanRoom(who, manager, job.Hull, sprayer, bottle) { OwnPriority = AIObjectiveCleanRoom.ResidentPriority };
+            },
+            Ended = (who, run, done, why) =>
+            {
+                (run as AIObjectiveCleanRoom)?.PutDown();
+                Ended(job, null, done ? LeaseEnd.Done : LeaseEnd.Preempted, why);
+            },
+        };
     }
 }

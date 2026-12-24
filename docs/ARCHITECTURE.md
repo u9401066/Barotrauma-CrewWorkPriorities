@@ -758,7 +758,7 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-10.12 | 2.22.10.2 | cutinarrest's cause of an arrest is presumed: a sign a needle holds (tamponade, pneumothorax) at its serious strength (5) or more that an urgent row of the plan treats; Neurotrauma gives a tamponade no arrest threshold of its own, so a serious one beside blood loss is still named the cause (the cut still needs someone at CPR; the F3 line says 推定) (`Surgery.ArrestCause`) | code |
 | A-10.13 | 2.22.10.2 | A caregiver sent on an errand costs a patient who needs a medic now a fixed 30 s (A2's WorkTreat), not that patient's own clock (`Teamwork.CareWait`; the real wait is a 2.23 item) | code |
 | A-10.14 | 2.22.10.2 | The hands a patient's care is already in (a Treat, surgery or closing lease, the operation's hands, a surgeon a waiting operation may get) cost twice A-10.13 for an errand (`Teamwork.HoldWait`) | code |
-| A-23.21 | 2.23.0 | The station's alert: an enemy in the water that attacks us or the hull (within 10 m of it, its own AI in the attack), or one of half an armed human or more, known to the crew, within 60 m and closer by 5 m than 5 s before; it steps down after 30 s without one and at most after 180 s, and an enemy that didn't attack by then is ignored until it does, comes inside or is more than 90 m away (`StationDefence.OutsideThreat`, `Hysteresis.StationAlertSettle`, `.StationAlertCeiling`) | code |
+| A-23.21 | 2.23.0 | The station's alert: 2.26.2: a creature in the water whose blow opened a wall in the last 30 s, or that is after us within 10 m of a room with an open breach; a hostile human who attacks, or of half an armed human or more, known to the crew, within 60 m and closer by 5 m than 5 s before; it steps down after 30 s without one and at most after 180 s, and its enemy is then set aside until a newer blow, until it comes inside or is more than 90 m away (`StationDefence.OutsideThreat`, `Hysteresis.StationAlertSettle`, `.StationAlertCeiling`) | code |
 | A-23.22 | 2.23.0 | After an attack the station's chores wait at most 120 s for the crew's urgent wounded, fires and breaches (`Hysteresis.StationClearCeiling`) | code |
 | A-23.23 | 2.23.0 | The station's fighters: an outmatched one waits once per alarm, at most 10 s; one still fetching a weapon counts for the first 45 s of a wave; a creature below vanilla's danger floor weighs a quarter of an armed human; the fight is lost after 5 s of "can't win" and on again after 10 s of "can" (`StationDefence.Force`, `.Withdraw`) | code |
 | A-23.24 | 2.23.0 | A creature seen out of every room for 3 looks (1 s each, not in the round's first 15 s) came from the water, so inside our station it is an intruder unless penned or a pet (`HomeScope.TrackWild`) | code |
@@ -1387,7 +1387,7 @@ flowchart LR
     ST["SupplySource, TakeGate,<br/>StockLedger, Harbor"] -->|"what may be taken,<br/>what stays"| CL
     ST --> NE
     CL -->|HomeTask.Clean| HJ["HomeJobs, kind Restock"]
-    CL -->|"nobody free for 20 s"| SH["StationHands<br/>an idle resident"]
+    HJ -->|"a station room: asked first"| SH["StationHands<br/>a resident to spare"]
     NE -->|"NestBurn, NestGuard"| BJ["BoardJobs, kind Job"]
     HJ --> CR["AIObjectiveCleanRoom<br/>Hull.CleanSection"]
     SH --> CR
@@ -1499,7 +1499,10 @@ tanks took the better part of an hour. `<StockFixes bulkhaul bulkmin>` carries a
 ```mermaid
 stateDiagram-v2
     [*] --> Waiting: pile found, crate worth it, pieces and crate claimed
-    Waiting --> Filling: the board grants it, or an idle resident takes it
+    [*] --> AtDock: a standing crate already full of them is the haul (2.26.2)
+    Waiting --> Filling: a resident to spare takes it, or the board grants it
+    Filling --> AtDock: a resident, and the exit is aboard: the crate set down at the dock
+    AtDock --> Delivering: the board grants it to the crew
     Filling --> Delivering: crate full, or nothing left
     Delivering --> Filling: crate empty, pieces left
     Delivering --> AwaitsMachine: deconstructor full or busy for more than 20 s, crate put down beside it
@@ -1518,6 +1521,9 @@ stateDiagram-v2
   groups the routine's survey by exit. The players' decon bin and what they marked for deconstruction (`Item.DeconstructItems`)
   are piles too. A recycle kind goes to the bin beside the fabricator, and the batches are fetched from there: a fabricator's
   own input would block other recipes.
+- **A full crate is a haul (2.26.2).** A station fills its crates with the very empties to be moved, and then no empty crate is left
+  to move them with. `AdoptCrates`: at least `bulkmin` pieces with one way out in a standing crate, and the crate is carried off as
+  it is; what else is in it comes back with it. Refills count every working shelf beside the first one, not three slots.
 - **Worth it** is arithmetic in `Domain/Home/BulkRules.cs`: at least `bulkmin` pieces, a crate that takes them, fewer seconds
   than one by one. A second bot joins only when it brings the end 60 s closer; with a slow deconstructor it never does.
 - **What fits is the content's.** A crate is a holdable, and an oxygen tank stacks to 1 in a holdable's inventory: a metal crate
@@ -1539,13 +1545,13 @@ stateDiagram-v2
   ends however that went. An alarm doesn't count as nobody having time.
 - **Access.** `CanInteractWith` doesn't ask for a cabinet's ID card, so `Item.HasAccess` is asked when the pieces are chosen
   (at least one bot may take all of them), when the board or a resident offers a pair of hands, and before each piece.
-- **Station hands** (`Logistics/HomeLoop/StationHands.cs`, `<HomeFixes stationhands>`): an idle resident of our station gets the
-  caller's objective in its own list, ranked by `StationHands.Rank` (from `PriorityRules`' postfix) whatever the objective says
-  itself: 3.5, above idling (1) and tidying (3) and below every order, and 0 while anything else of its own asks for it (fire,
-  rescue, intruders, a leak, refuelling, its safety). No order or workstation, not a merchant, hands free. It is taken back at
-  any alert, at the recall, or after 30 s of something else. `MayTouch` keeps them off the sub's and the players' things,
-  medicine, weapons and ammunition. Hauls wholly inside the station are offered to them before the board; cleaning asks
-  them when no crew member is free.
+- **Station hands** (`Logistics/HomeLoop/StationHands.cs`, `<HomeFixes stationhands>`, 2.26.2): a station job is one offer with two
+  pools of hands. Its `HandPart` says how a resident does it, with the crew's own objective; `BoardJobs.Publish` and `HomeJobs.Step`
+  ask `StationHands.Takes` first, and while a resident has the job it is off the board (blocked on the feed for a home job). Who goes
+  is decided by the job's own appraisal. `StationHands.Rank` (from `PriorityRules`' postfix) ranks the chore 2 above his
+  workstation's order (without one 3.5, above idling and tidying), and 0 while anything of his own asks for him (`OwnWork`). The
+  workstation's order is never taken from him: Home & Harbor counts it. `MayTouch` keeps them off the sub's and the players'
+  things, medicine, weapons and ammunition. Which jobs, whom it asks and what stops them: [2.23-STATION](design/2.23-STATION.md).
 ## The station under attack (2.23.0)
 
 `Combat/StationDefence` steps one machine a second (`StationDefenceMachine`: Quiet, Alert, Defend, Clear) and is the only

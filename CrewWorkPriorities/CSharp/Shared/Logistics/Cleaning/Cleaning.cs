@@ -223,15 +223,15 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Why nobody cleans this room now (null: somebody may): the station's alarm, a fire or water in it, a hostile in it,
-        /// the crew called aboard. Asked before a job is offered and once a second while it is carried out.
+        /// the crew called aboard (nothing to a <paramref name="resident"/>). Asked before a job is offered and once a second while it is carried out.
         /// </summary>
-        internal static string StopWhy(Hull hull)
+        internal static string StopWhy(Hull hull, bool resident = false)
         {
             if (!On) { return "打掃關著"; }
             if (hull == null || hull.Removed) { return "房間不在了"; }
             if (StationAlarm.On) { return "哨站警戒中"; }
             if (HomeScope.Recall) { return "要開船了"; }
-            if (HomeScope.SubNeedsHands()) { return "船上需要人手"; }
+            if (!resident && HomeScope.SubNeedsHands()) { return "船上需要人手"; }
             if (hull.FireSources.Count > 0) { return "房間失火"; }
             if (hull.WaterPercentage >= FloodWater) { return "房間淹水"; }
             return HostileIn(hull) ? "房間裡有敵人" : null;

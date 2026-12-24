@@ -12,6 +12,20 @@ namespace CrewWorkPriorities
         /// <summary>The routine's own gate: peace, no crisis, nobody boarding, no fight.</summary>
         internal static bool Peaceful => Peace();
 
+        /// <summary>2.26.2: a haul is done and there may be more of its kind: the next round soon, not in ten minutes.</summary>
+        internal static void LookAgain(double now)
+        {
+            lookAgain = pass != null;
+            nextRun = System.Math.Min(nextRun, now + FirstRun / 3.0);
+        }
+
+        /// <summary>A haul ended while a round was under way: the next one follows soon.</summary>
+        private static ref bool lookAgain => ref Mine.lookAgain;
+
+        /// <summary>2.26.2: the piece may go into the deconstructor: whose it is allows it, and no machine refused it lately.</summary>
+        internal static bool MayScrap(Item item) =>
+            (HomeScope.MaySalvage(HomeScope.SalvageOrigin(item)) || StationSpent(item)) && !(scrapHeld.TryGetValue(item, out var held) && GameClock.Now < held.Until);
+
         /// <summary>Everything a planner, a trip or another bot already counts on.</summary>
         internal static HashSet<Item> TakenNow() => Taken();
 

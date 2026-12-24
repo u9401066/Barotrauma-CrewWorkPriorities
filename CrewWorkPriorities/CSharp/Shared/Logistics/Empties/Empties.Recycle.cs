@@ -177,7 +177,7 @@ namespace CrewWorkPriorities
                 if (now - at < MadeSettle || Busy(item)) { continue; }
                 var bot = PickBot(item, null);
                 if (bot == null) { return false; }
-                var home = Storage.HomeFor(item, bot);
+                var home = Storage.HomeFor(item, bot) ?? Ashore(item, bot);
                 if (home == null)
                 {
                     made.Remove(item);
@@ -189,6 +189,19 @@ namespace CrewWorkPriorities
                 if (StartTrip(bot, item, plan, Source.Cabinet, routine: true)) { return true; }
             }
             return false;
+        }
+
+        /// <summary>
+        /// 2.26.2: the sub has no room for a material the deconstructor gave (hundreds of the station's empties make hundreds of bars,
+        /// and a full output stops the machine): into the station's cabinets, and the station's from then on. Null: nowhere.
+        /// </summary>
+        private static ItemContainer Ashore(Item item, Character bot)
+        {
+            if (!StationScrapOn || !HomeScope.Joined || !item.Prefab.Category.HasFlag(MapEntityCategory.Material) || item.Submarine == HomeScope.Station ||
+                HomeScope.WhyNotAt(bot, HomeScope.Station, HomeWork.Upkeep, false, quiet: true) != null) { return null; }
+            var box = Storage.ContainerIn(bot, item, HomePlace.Station)?.GetComponent<ItemContainer>();
+            if (box != null) { HomeScope.Record(item, HomePlace.Station); }
+            return box;
         }
 
         /// <summary>An item someone is already taking somewhere (a move, a cleanup, a fetch), a batch's or salvage run's, or one of our trips'.</summary>

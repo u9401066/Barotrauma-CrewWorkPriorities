@@ -202,13 +202,13 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// An idle deconstructor of the sub that takes the scrap now (on, powered, nothing in its input) and the bot may
-        /// use; never the station's property (<see cref="HomeScope.MaySalvage(HomePlace)"/>). Under scrap="safe" also one that
+        /// use; the station's property only when it is used up (2.26.2, <see cref="StationSpent"/>; before: never). Under scrap="safe" also one that
         /// makes something of this item at its condition (<see cref="MachineYields"/>) and that nobody has selected.
         /// </summary>
         private static Deconstructor ScrapMachine(Item item, Character bot, out string why)
         {
             why = null;
-            if (!HomeScope.MaySalvage(HomeScope.SalvageOrigin(item))) { why = StationScrapWhy; return null; }
+            if (!HomeScope.MaySalvage(HomeScope.SalvageOrigin(item)) && !StationSpent(item)) { why = StationScrapWhy; return null; }
             IEnumerable<Deconstructor> machines = Fabrication.Machines().Decons;
             // 2.21.0 g4 (S3): only a machine that makes something of it at its condition, nobody standing at it; a refusal at the machine waits.
             bool safe = Settings.Scrap == "safe";
@@ -298,6 +298,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static IEnumerable<int> SurveySteps(double now, List<(Item Item, Source From)> list)
         {
+            CountSurplus();
+            yield return 0;
             var seen = new HashSet<Item>();
             void Add(Item item, Source from)
             {

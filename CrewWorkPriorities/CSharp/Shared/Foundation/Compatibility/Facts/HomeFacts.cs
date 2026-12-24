@@ -41,6 +41,39 @@ namespace CrewWorkPriorities
             itemKinds.Clear();
         }
 
+        /// <summary>2.26.2: the declared attribute (of a resident machine's element) that keeps whoever works there at the desk.</summary>
+        private static string deskAttribute;
+        /// <summary>Each item prefab's desk answer once worked out.</summary>
+        private static readonly Dictionary<ItemPrefab, bool> desks = new Dictionary<ItemPrefab, bool>();
+
+        /// <summary>2.26.2: declares the attribute that makes a resident machine a desk job (above 0: he stays within that distance).</summary>
+        internal static void DeskAttribute(string attribute)
+        {
+            deskAttribute = attribute;
+            desks.Clear();
+        }
+
+        /// <summary>2.26.2: a resident machine whose worker stays at it (a shop counter, the manager's desk), read from its definition; cached per prefab.</summary>
+        public static bool IsDeskJob(Item item)
+        {
+            if (string.IsNullOrEmpty(deskAttribute) || !IsResidentMachine(item)) { return false; }
+            if (desks.TryGetValue(item.Prefab, out bool desk)) { return desk; }
+            var root = item.Prefab.ConfigElement?.Element;
+            if (root != null)
+            {
+                foreach (var element in root.Elements())
+                {
+                    foreach (var a in element.Attributes())
+                    {
+                        desk |= string.Equals(a.Name.LocalName, deskAttribute, StringComparison.OrdinalIgnoreCase) &&
+                            float.TryParse(a.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float reach) && reach > 0f;
+                    }
+                }
+            }
+            desks[item.Prefab] = desk;
+            return desk;
+        }
+
         /// <summary>Declares a pest tag (a character file's Tags).</summary>
         internal static void PestTag(Identifier tag)
         {
@@ -134,6 +167,8 @@ namespace CrewWorkPriorities
             pestTags.Clear();
             itemKinds.Clear();
             pests.Clear();
+            deskAttribute = null;
+            desks.Clear();
         }
     }
 }

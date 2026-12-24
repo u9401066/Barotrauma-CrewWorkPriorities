@@ -18,9 +18,13 @@ namespace CrewWorkPriorities
             public const int Slot = 185;
             public readonly List<Hand> hands = new List<Hand>();
             public readonly Dictionary<Character, double> resting = new Dictionary<Character, double>();
-            public readonly Dictionary<string, double> waits = new Dictionary<string, double>();
+            public readonly Dictionary<WorkKey, double> waits = new Dictionary<WorkKey, double>();
+            public readonly List<Character> spare = new List<Character>();
+            public double spareAt = double.NegativeInfinity;
             public double nextStep;
             public int taken;
+            public int finished;
+            public int saidStay;
         }
     }
 }

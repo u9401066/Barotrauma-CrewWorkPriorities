@@ -83,6 +83,8 @@
   <cwptext.9d26af1c>其他</cwptext.9d26af1c>
   <cwptext.dc9fa5c0>空罐</cwptext.dc9fa5c0>
   <cwptext.f8c262ef>滅火器</cwptext.f8c262ef>
+  <!-- Board/Jobs/BoardJobs.Hands.cs -->
+  <cwptext.41013274>哨站的居民去做了</cwptext.41013274>
   <!-- Board/Jobs/BoardJobs.Wave2.cs -->
   <cwptext.3ea8cd4e>不在船艙裡</cwptext.3ea8cd4e>
   <cwptext.4647927c>太危險</cwptext.4647927c>
@@ -418,7 +420,7 @@
   <cwptext.0450040a>哨站守不住：敵人約 [0] 人份，能打的 [1] 人；全部撤回船上，要不要離港由你決定</cwptext.0450040a>
   <cwptext.3492539a>敵人沒了，先救傷患、滅火、補洞，雜事最多再等 2 分鐘</cwptext.3492539a>
   <cwptext.7df2d03d>哨站裡有 [0]，能打的 [1] 人</cwptext.7df2d03d>
-  <cwptext.b4a86ccc>外面有敵人，雜事先停</cwptext.b4a86ccc>
+  <cwptext.c7a01a34>外面有敵人正要進來，雜事先停（發電機和氧氣照換）</cwptext.c7a01a34>
   <cwptext.ff67c58d>哨站警報：[0]</cwptext.ff67c58d>
   <!-- Combat/StationDefence/StationDefence.Withdraw.cs -->
   <cwptext.14c6ee4c>[0] 已經抓著他</cwptext.14c6ee4c>
@@ -1277,21 +1279,16 @@
   <cwptext.4901ccae>手上或身上不方便</cwptext.4901ccae>
   <cwptext.6cb72408>剛才走不到箱子</cwptext.6cb72408>
   <cwptext.83549b49>打不開 [0]</cwptext.83549b49>
+  <cwptext.8dab2ac2>不是居民的工作</cwptext.8dab2ac2>
   <cwptext.c2ab79c7>剛才走不到 [0]</cwptext.c2ab79c7>
   <cwptext.e1f31dac>大批搬運：[0]</cwptext.e1f31dac>
   <cwptext.e50cc9fc>大批[0]</cwptext.e50cc9fc>
   <!-- Logistics/BulkHaul/BulkHaul.cs -->
   <cwptext.0c8d32e4>，[0] 件等充</cwptext.0c8d32e4>
-  <cwptext.0fc45347>等有空的人</cwptext.0fc45347>
-  <cwptext.14b4ef20>等機器空出來</cwptext.14b4ef20>
-  <cwptext.35fd831f>空罐：[0]（[1]）</cwptext.35fd831f>
-  <cwptext.906632cd>空罐：[0] 用[1]搬 [2]</cwptext.906632cd>
   <cwptext.a47cad92>空罐：[0] 件等充（這裡沒有會充的架子：裝一個，或帶回船上充）、用完的燃料棒 [1]；不留的放進拆解箱，船員會整箱拿去拆</cwptext.a47cad92>
-  <cwptext.a6b5f1c7>[0]，剩把箱子放回去</cwptext.a6b5f1c7>
   <cwptext.ac4085dd>空罐：[0] 件要回收[1]</cwptext.ac4085dd>
   <cwptext.c946ea54>試了 [0] 次都沒做成</cwptext.c946ea54>
   <cwptext.ddca9263>要出港了</cwptext.ddca9263>
-  <cwptext.e42f2550>[0]，還有 [1] 件 → [2]</cwptext.e42f2550>
   <!-- Logistics/Cleaning/AIObjectiveBurnNest.cs -->
   <cwptext.36c983fc>[0] 一直在火焰的路上</cwptext.36c983fc>
   <cwptext.3c044f3a>沒有人掩護，這把工具會起火</cwptext.3c044f3a>
@@ -1311,8 +1308,9 @@
   <cwptext.e57b1ea8>工具不見了</cwptext.e57b1ea8>
   <cwptext.f7c419ad>[0] 被 [1] 拿走了</cwptext.f7c419ad>
   <!-- Logistics/Cleaning/Cleaning.Jobs.cs -->
-  <cwptext.9a000833>哨站的 [0] 去打掃了</cwptext.9a000833>
+  <cwptext.0c170aa8>兩手沒空</cwptext.0c170aa8>
   <cwptext.aeafd107>打掃：[0]</cwptext.aeafd107>
+  <cwptext.e0a6496c>哨站沒有能用的清潔工具</cwptext.e0a6496c>
   <cwptext.e28f84c8>不在家了</cwptext.e28f84c8>
   <!-- Logistics/Cleaning/Cleaning.Supply.cs -->
   <cwptext.0e01b361>製作</cwptext.0e01b361>
@@ -1567,6 +1565,11 @@
   <cwptext.f57c4076>多的搬去哨站：[0] ×[1]</cwptext.f57c4076>
   <!-- Logistics/Harbor/Harbor.Tidy.cs -->
   <cwptext.05e6c0e4>哨站收納：[0]</cwptext.05e6c0e4>
+  <!-- Logistics/HomeLoop/HomeJobs.Hands.cs -->
+  <cwptext.0f3b0584>居民不碰這個</cwptext.0f3b0584>
+  <cwptext.3db0baf2>沒有他打得開的櫃子</cwptext.3db0baf2>
+  <cwptext.4f837107>先問哨站的居民</cwptext.4f837107>
+  <cwptext.fc3dc8cb>哨站的居民在做</cwptext.fc3dc8cb>
   <!-- Logistics/HomeLoop/HomeJobs.cs -->
   <cwptext.d491ec30>有狀況，先不接家裡的工作</cwptext.d491ec30>
   <!-- Logistics/HomeLoop/HomeLoop.cs -->
@@ -1652,6 +1655,8 @@
   <cwptext.9a2dc3b6>用不了這台機器</cwptext.9a2dc3b6>
   <cwptext.cf2b9c8d>別人在換</cwptext.cf2b9c8d>
   <cwptext.f0c44bf3>[0]換燃料：[1]</cwptext.f0c44bf3>
+  <!-- Logistics/Refuel/Refuel.Hands.cs -->
+  <cwptext.29969d87>哨站沒有他拿得到的備品</cwptext.29969d87>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwptext.069aa4cf>裡面是 [0]，不該放這裡</cwptext.069aa4cf>
   <cwptext.0819d900>大家回船上或戴面罩！</cwptext.0819d900>

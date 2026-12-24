@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
             public Character Leaving;
             /// <summary>Since when <see cref="Leaving"/> should put it down.</summary>
             public double LeavingSince;
-            /// <summary><see cref="Bot"/> is a resident of the station (no lease, no board).</summary>
+            /// <summary><see cref="Bot"/> is a resident of the station (no lease; StationHands has the job).</summary>
             public bool Resident;
             /// <summary>The run under way.</summary>
             public AIObjectiveBulkHaul Run;
@@ -122,6 +122,8 @@ namespace CrewWorkPriorities
             public float OneByOne, Expected;
             /// <summary>Failed runs.</summary>
             public int Failures;
+            /// <summary>2.26.2: how often a resident brought it to the dock (a crate that doesn't get there is the crew's).</summary>
+            public int DockRuns;
             /// <summary>Over: forgotten at the next step.</summary>
             public bool Over;
             /// <summary>Its board job (built once).</summary>
@@ -162,6 +164,16 @@ namespace CrewWorkPriorities
         {
             foreach (var h in hauls) { if (h.Bot == c && h.Station) { return true; } }
             return false;
+        }
+
+        /// <summary>2.26.2: a pile is on its way to a deconstructor: single pieces for it wait for their crate.</summary>
+        internal static bool OnMachine
+        {
+            get
+            {
+                foreach (var h in hauls) { if (!h.Over && h.Machine != null) { return true; } }
+                return false;
+            }
         }
 
         /// <summary>The players' decon bin is being carried off by crate: no single trips for its pieces meanwhile (DeconBins.Publish).</summary>
@@ -213,7 +225,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Follow(Haul h, double now)
         {
-            FollowResident(h, now);
+            FollowResident(h);
             SetDownIfLeft(h, now);
             if (h.Over || h.Bot != null) { return; }
             string why = !On ? "bulkhaul 關了" : LostCrate(h);
@@ -257,6 +269,7 @@ namespace CrewWorkPriorities
             }
             string per = h.Done > 0 ? $"{h.Done}/{h.Pieces} 件，{h.Worked:0} 秒，每件 {h.Worked / h.Done:0.#} 秒（估計一件一件搬每件 {h.OneByOne / Math.Max(1, h.Pieces):0.#} 秒）" : $"一件都沒搬到（{h.Pieces} 件）";
             if (failed != null && !HomeScope.Recall) { rest[(h.From, h.Side)] = now + GiveUpAfter; }
+            else if (failed == null && h.From == Pile.Empties) { Empties.LookAgain(now); }
             Journal.Note(Tag, $"大批搬運{(failed == null ? "做完了" : $"停下：{failed}")}：{h.What} → {Where(h)}，{per}{(h.Out > 0 ? $"；{h.Out} 件拿不到或不能處理" : "")}" +
                 $"{(h.Load.Count > 0 ? $"；{h.Load.Count} 件還在箱子裡，照平常收" : "")}{crate}", always: true);
         }
@@ -277,21 +290,62 @@ namespace CrewWorkPriorities
         /// <summary>"解構儀 @ 工作間".</summary>
         private static string Where(Haul h) => h.To?.Item is Item to ? $"{to.Name} @ {Storage.HullName(to.CurrentHull)}" : "?";
 
-        /// <summary>The household list's row (null: nothing to say): on the way, waiting, or what only a player can decide.</summary>
+        /// <summary>
+        /// The household list's row (null: nothing to say): who carries what (2.26.2: every haul), how much is left to take apart, what
+        /// waits, or what only a player can decide.
+        /// </summary>
         private static HouseRow? Row()
         {
-            var h = hauls.FirstOrDefault(x => !x.Over);
-            if (h != null)
+            var live = hauls.Where(x => !x.Over).ToList();
+            int scrap = Empties.ScrapLeft;
+            var left = scrap > 0 ? Worded.Line("house.row.scrapleft", "哨站用完的還有 [n] 件要拆", ("n", $"{scrap}")) : default;
+            bool aboard = false, ashore = false;
+            if (scrap > 0) { MachinesNow(out aboard, out ashore); }
+            // Nothing is bought unasked: what would help is said.
+            if (scrap >= ManyLeft && aboard && !ashore) { left = Worded.Join("；", "; ", new[] { left, Worded.Line("house.row.ownmachine", "哨站裝一台拆解機，居民就能自己拆") }); }
+            if (live.Count > 0)
             {
-                string left = $"{h.What}，還有 {h.Left.Count + h.Load.Count} 件 → {Where(h)}";
-                if (h.Left.Count + h.Load.Count == 0) { left = $"{h.What}，剩把箱子放回去"; }
-                if (h.Bot != null) { return new HouseRow($"空罐：{h.Bot.Name} 用{h.Crate.Name}搬 {left}", HouseBy.Crew, HouseWeight.Empties); }
-                return new HouseRow($"空罐：{left}（{(h.AwaitsMachine ? "等機器空出來" : "等有空的人")}）", HouseBy.Queued, HouseWeight.Empties);
+                var words = Worded.Join("；", "; ", live.Select(Carrying).Append(left));
+                bool busy = live.Any(h => h.Bot != null);
+                words = Worded.Line("house.row.empties", "空罐：[what]", ("what", words));
+                return new HouseRow(words.Zh, busy ? HouseBy.Crew : HouseBy.Queued, HouseWeight.Empties, words.Said);
+            }
+            if (scrap > 0)
+            {
+                bool any = aboard || ashore;
+                if (!any) { left = Worded.Join("，", ", ", new[] { left, Worded.Line("house.row.nomachine", "家裡沒有能用、有電的拆解機") }); }
+                var words = Worded.Line("house.row.empties", "空罐：[what]", ("what", left));
+                return new HouseRow(words.Zh, any ? HouseBy.Queued : HouseBy.Player, HouseWeight.Empties, words.Said);
             }
             int due = Empties.DueCount, rods = Empties.SpentRodsLeft, waiting = Empties.WaitingInPlace;
             if (due > 0) { return new HouseRow($"空罐：{due} 件要回收{(waiting > 0 ? $"，{waiting} 件等充" : "")}", HouseBy.Queued, HouseWeight.Empties); }
             if (rods + waiting == 0) { return null; }
             return new HouseRow($"空罐：{waiting} 件等充（這裡沒有會充的架子：裝一個，或帶回船上充）、用完的燃料棒 {rods}；不留的放進拆解箱，船員會整箱拿去拆", HouseBy.Player, HouseWeight.Empties);
+        }
+
+        /// <summary>From this many used-up things on, a deconstructor of the station's own is worth a word.</summary>
+        private const int ManyLeft = 60;
+
+        /// <summary>Is there a working deconstructor with power on the sub, and in the station (never a resident's)?</summary>
+        private static void MachinesNow(out bool aboard, out bool ashore)
+        {
+            aboard = ashore = false;
+            foreach (var item in ItemScan.Of(ScanBucket.Deconstructor))
+            {
+                if (item.Removed || item.Condition <= 0f || HomeScope.IsHarborMachine(item) || item.GetComponent<Deconstructor>()?.HasPower != true) { continue; }
+                var place = HomeScope.PlaceOf(item.Submarine);
+                aboard |= place == HomePlace.Sub;
+                ashore |= place == HomePlace.Station;
+            }
+        }
+
+        /// <summary>One haul in words: who carries it, how many pieces, where to; or what it waits for.</summary>
+        private static Worded Carrying(Haul h)
+        {
+            var n = $"{h.Left.Count + h.Load.Count}";
+            var to = h.To?.Item?.Name ?? "?";
+            if (h.Bot != null) { return Worded.Line("house.row.haul", "[name] 整箱搬 [n] 件去 [to]", ("name", h.Bot.Name), ("n", n), ("to", to)); }
+            return h.AwaitsMachine ? Worded.Line("house.row.haulmachine", "[n] 件在等 [to]空出來", ("n", n), ("to", to)) : Worded.Line("house.row.haulhands", "[n] 件等人搬去 [to]", ("n", n), ("to", to));
         }
 
         /// <summary>cwp_status.</summary>

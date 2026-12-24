@@ -1125,8 +1125,10 @@
   <cwp.setting.homefixes.powersense.desc>自分の基地にドッキング中、5秒ごとに、基地の発電機が出せる電力と機器の消費（バッテリーの充電は別）を比べ、何が悪いか、どう直すかを伝えます：燃料、修理、電線、充電率を下げること、または機器カタログで買える最も安い発電機と、その価格、材料、研究（カタログにはHome &amp; Harborが必要）。基地で電力機器を開いたプレイヤーにも、最大で1分に1回伝えます。購入、配線、切り替えを勝手に行うことはありません。オフ：バニラ（いずれもなし）。</cwp.setting.homefixes.powersense.desc>
   <cwp.setting.homefixes.household>家事リスト</cwp.setting.homefixes.household>
   <cwp.setting.homefixes.household.desc>!status と cwp_home で、艦と基地に必要なこと（電力、酸素、燃料、水、壊れた機器、空容器）と、それぞれ誰がするか（乗組員が対応中、順番待ち、あなた）を示します。最も重要なことはドッキング時に1回伝え、あなたにしか決められないことはドッキング時の要約に入ります。オフ：バニラ（リストなし）。</cwp.setting.homefixes.household.desc>
-  <cwp.setting.homefixes.stationhands>手の空いた住人が手伝う</cwp.setting.homefixes.stationhands>
-  <cwp.setting.homefixes.stationhands.desc>自分の基地で手の空いた住人（持ち場も指示もない人）が、空容器の運搬や掃除など、基地の雑務を手伝います。本人の仕事が優先で、警報が出れば手伝いをやめます。艦、あなたの物、医薬品、武器には決して触れません（掃除で余ったエタノールを使うことはあります）。オフ：住人は自分の仕事だけをします。</cwp.setting.homefixes.stationhands.desc>
+  <cwp.setting.homefixes.stationhands>住人も一緒に働く</cwp.setting.homefixes.stationhands>
+  <cwp.setting.homefixes.stationhands.desc>自分の基地の住人が、基地の仕事を乗組員より先に引き受けます：酸素タンクと発電機の燃料交換、片付け、掃除、空容器の箱ごとの運搬（機械が艦にあるときはドックまで）。仕事がある分だけ何人でも働きます。本人の仕事、話しかけているプレイヤー、危険への対応が優先で、店番と机仕事の人は持ち場を離れません。艦、あなたの物、医薬品、武器には決して触れません。オフ：住人は自分の仕事だけをします。</cwp.setting.homefixes.stationhands.desc>
+  <cwp.setting.homefixes.stationscrap>基地の使い切った物を分解</cwp.setting.homefixes.stationscrap>
+  <cwp.setting.homefixes.stationscrap.desc>自分の基地に停泊中：使い切ったタンクや電池のうち、基地に必要な数を大きく超える分を、箱ごと分解機（基地または艦）へ運びます。補充できるものは、まず必要な数を残して補充します。分解しない物：残量のある物、品質の高い物、あなたが置いた物や触った物、貴重品、医薬品、武器、燃料棒。オフ：基地の物は決して分解しません。</cwp.setting.homefixes.stationscrap.desc>
   <cwp.setting.carefixes.opiateguard>アヘン系薬物の禁忌</cwp.setting.carefixes.opiateguard>
   <cwp.setting.carefixes.opiateguard.desc>Neurotraumaがある場合：呼吸停止や心停止、低酸素血症30以上（Deep Sea Warfareの強化アヘン系薬物は20以上）、またはアヘン過剰摂取10以上の患者には、アヘン系薬物を使いません。不足リストと製作目標からも外します。手術の麻酔では、過剰摂取25の上限だけを守ります。Neurotraumaがなければ何も変わりません。オフ：過剰摂取25でだけ止めます。</cwp.setting.carefixes.opiateguard.desc>
   <cwp.setting.carefixes.lifefirst>急変時は救命を優先</cwp.setting.carefixes.lifefirst>

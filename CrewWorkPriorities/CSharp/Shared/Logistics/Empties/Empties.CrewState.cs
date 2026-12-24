@@ -19,6 +19,8 @@ namespace CrewWorkPriorities
         private sealed class CrewState : ModuleState
         {
             public const int Slot = 53;
+            public bool lookAgain;
+            public readonly HashSet<Item> surplus = new HashSet<Item>();
             public double nextBack;
             public readonly Dictionary<Item, double> dueSince = new Dictionary<Item, double>();
             public readonly Dictionary<Item, string> backWhy = new Dictionary<Item, string>();

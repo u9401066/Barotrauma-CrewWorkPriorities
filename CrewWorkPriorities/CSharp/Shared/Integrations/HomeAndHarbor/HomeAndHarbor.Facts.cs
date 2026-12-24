@@ -15,6 +15,8 @@ namespace CrewWorkPriorities
         internal const string CreatureGenerator = "CreatureResourceGeneratorComponent";
         /// <summary>The tag the vent pests carry in their character file (InfestableVentComponent spawns them).</summary>
         private static readonly Identifier OutpostPest = "outpostpest".ToIdentifier();
+        /// <summary>2.26.2: a workstation's attribute that keeps its dweller within this distance of it (the shop, HR and the manager have it).</summary>
+        private const string DeskDistance = "DeskJobWanderDistance";
         /// <summary>The adapter's key (integration.xml), to find it among the loaded adapters.</summary>
         private const string AdapterKey = "homeandharbor";
 
@@ -37,6 +39,7 @@ namespace CrewWorkPriorities
             HomeFacts.ResidentMachineType(ResourceGenerator);
             HomeFacts.PenType(CreatureGenerator);
             HomeFacts.PestTag(OutpostPest);
+            HomeFacts.DeskAttribute(DeskDistance);
             DeclareCatalog();
         }
 

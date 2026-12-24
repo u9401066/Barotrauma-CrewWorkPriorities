@@ -83,6 +83,8 @@
   <cwptext.9d26af1c>その他</cwptext.9d26af1c>
   <cwptext.dc9fa5c0>空容器</cwptext.dc9fa5c0>
   <cwptext.f8c262ef>消火器</cwptext.f8c262ef>
+  <!-- Board/Jobs/BoardJobs.Hands.cs -->
+  <cwptext.41013274>基地の住人がやりに行きました</cwptext.41013274>
   <!-- Board/Jobs/BoardJobs.Wave2.cs -->
   <cwptext.3ea8cd4e>艦の部屋の中にいない</cwptext.3ea8cd4e>
   <cwptext.4647927c>危険すぎる</cwptext.4647927c>
@@ -418,7 +420,7 @@
   <cwptext.0450040a>基地を守りきれません：敵は約[0]人分、戦えるのは[1]人です。全員艦に戻ってください。出港するかどうかの判断は任せます</cwptext.0450040a>
   <cwptext.3492539a>敵はいなくなりました。まず負傷者、火災、浸水に対応します。雑務は最長であと2分待ちます</cwptext.3492539a>
   <cwptext.7df2d03d>基地に[0]がいます。戦えるのは[1]人です</cwptext.7df2d03d>
-  <cwptext.b4a86ccc>外に敵がいるため、雑務は中断</cwptext.b4a86ccc>
+  <cwptext.c7a01a34>外の敵が侵入しかけています。雑務は中断します（発電機と酸素の交換は続けます）</cwptext.c7a01a34>
   <cwptext.ff67c58d>基地警報：[0]</cwptext.ff67c58d>
   <!-- Combat/StationDefence/StationDefence.Withdraw.cs -->
   <cwptext.14c6ee4c>[0]がすでにつかんでいる</cwptext.14c6ee4c>
@@ -1277,21 +1279,16 @@
   <cwptext.4901ccae>手か体がふさがっている</cwptext.4901ccae>
   <cwptext.6cb72408>さっきはクレートまで行けなかった</cwptext.6cb72408>
   <cwptext.83549b49>[0]を開けられない</cwptext.83549b49>
+  <cwptext.8dab2ac2>住人の仕事ではありません</cwptext.8dab2ac2>
   <cwptext.c2ab79c7>さっきは[0]まで行けなかった</cwptext.c2ab79c7>
   <cwptext.e1f31dac>まとめて運搬：[0]</cwptext.e1f31dac>
   <cwptext.e50cc9fc>まとめて運搬[0]</cwptext.e50cc9fc>
   <!-- Logistics/BulkHaul/BulkHaul.cs -->
   <cwptext.0c8d32e4>、補充待ち[0]個</cwptext.0c8d32e4>
-  <cwptext.0fc45347>手の空く人を待っている</cwptext.0fc45347>
-  <cwptext.14b4ef20>機械が空くのを待っている</cwptext.14b4ef20>
-  <cwptext.35fd831f>空容器：[0]個（[1]）</cwptext.35fd831f>
-  <cwptext.906632cd>空容器：[0]が[1]で[2]個を運搬中</cwptext.906632cd>
   <cwptext.a47cad92>空容器：補充待ち[0]個（ここに補充できる棚がない。設置するか、艦に持ち帰って補充）、使用済み燃料棒[1]本。残さない物は分解箱に入れれば、乗組員が箱ごと分解に運ぶ</cwptext.a47cad92>
-  <cwptext.a6b5f1c7>[0]、あとはクレートを戻すだけ</cwptext.a6b5f1c7>
   <cwptext.ac4085dd>空容器：再利用待ち[0]個[1]</cwptext.ac4085dd>
   <cwptext.c946ea54>[0]回試して失敗</cwptext.c946ea54>
   <cwptext.ddca9263>まもなく出港</cwptext.ddca9263>
-  <cwptext.e42f2550>[0]、残り[1]個 → [2]</cwptext.e42f2550>
   <!-- Logistics/Cleaning/AIObjectiveBurnNest.cs -->
   <cwptext.36c983fc>[0]がずっと炎の先にいる</cwptext.36c983fc>
   <cwptext.3c044f3a>援護する人がおらず、この工具は火災を起こす</cwptext.3c044f3a>
@@ -1311,8 +1308,9 @@
   <cwptext.e57b1ea8>工具がなくなった</cwptext.e57b1ea8>
   <cwptext.f7c419ad>[0]を[1]に取られた</cwptext.f7c419ad>
   <!-- Logistics/Cleaning/Cleaning.Jobs.cs -->
-  <cwptext.9a000833>基地の[0]が掃除に行った</cwptext.9a000833>
+  <cwptext.0c170aa8>両手がふさがっています</cwptext.0c170aa8>
   <cwptext.aeafd107>掃除：[0]</cwptext.aeafd107>
+  <cwptext.e0a6496c>基地に使える掃除道具がありません</cwptext.e0a6496c>
   <cwptext.e28f84c8>もう基地にいない</cwptext.e28f84c8>
   <!-- Logistics/Cleaning/Cleaning.Supply.cs -->
   <cwptext.0e01b361>製作</cwptext.0e01b361>
@@ -1567,6 +1565,11 @@
   <cwptext.f57c4076>余剰を基地へ：[0]×[1]</cwptext.f57c4076>
   <!-- Logistics/Harbor/Harbor.Tidy.cs -->
   <cwptext.05e6c0e4>基地の整頓：[0]</cwptext.05e6c0e4>
+  <!-- Logistics/HomeLoop/HomeJobs.Hands.cs -->
+  <cwptext.0f3b0584>住人はこれに触れません</cwptext.0f3b0584>
+  <cwptext.3db0baf2>住人が開けられる収納がありません</cwptext.3db0baf2>
+  <cwptext.4f837107>先に基地の住人に聞いています</cwptext.4f837107>
+  <cwptext.fc3dc8cb>基地の住人がやっています</cwptext.fc3dc8cb>
   <!-- Logistics/HomeLoop/HomeJobs.cs -->
   <cwptext.d491ec30>問題が発生中のため、基地の仕事は見合わせ</cwptext.d491ec30>
   <!-- Logistics/HomeLoop/HomeLoop.cs -->
@@ -1652,6 +1655,8 @@
   <cwptext.9a2dc3b6>この機械は使えない</cwptext.9a2dc3b6>
   <cwptext.cf2b9c8d>他の人が交換中</cwptext.cf2b9c8d>
   <cwptext.f0c44bf3>[0]の燃料交換：[1]</cwptext.f0c44bf3>
+  <!-- Logistics/Refuel/Refuel.Hands.cs -->
+  <cwptext.29969d87>基地に住人が取れる予備がありません</cwptext.29969d87>
   <!-- Logistics/Refuel/Refuel.Jobs.cs -->
   <cwptext.069aa4cf>違う物（[0]）が入っている</cwptext.069aa4cf>
   <cwptext.0819d900>全員、艦に戻るかマスクを着けてください！</cwptext.0819d900>

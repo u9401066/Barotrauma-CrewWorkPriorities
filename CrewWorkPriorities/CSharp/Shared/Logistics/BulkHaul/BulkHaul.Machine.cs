@@ -60,6 +60,7 @@ namespace CrewWorkPriorities
                 .Where(d => d != null && !d.Item.Removed && HomeScope.IsHome(d.Item.Submarine) && !HomeScope.IsHarborMachine(d.Item) &&
                     d.Item.Condition > 0f && d.HasPower && d.InputContainer != null && d.OutputContainer != null && d.Item.HasAccess(who) && items.Any(i => Empties.MachineYields(i, d.Item)))
                 .OrderBy(d => WhyBusy(d) == null ? 0 : 1)
+                .ThenBy(d => Feeds(d) ? 1 : 0) // 2.26.2: two machines, two piles
                 .ThenBy(d => HomeScope.PlaceOf(d.Item.Submarine) == side ? 0 : 1)
                 .ThenBy(d => Vector2.DistanceSquared(d.Item.WorldPosition, items[0].WorldPosition)).FirstOrDefault();
 
@@ -119,9 +120,11 @@ namespace CrewWorkPriorities
             why = WhyBusy(d, bot);
             if (why != null)
             {
-                if (ours == null || !d.IsActive) { StowOutput(d); }
+                if (ours == null || !d.IsActive) { StowOutput(d, 1); }
                 return Fed.Later;
             }
+            // 2.26.2: before the first piece: a pile gives more than one thing, so two slots of the output should be free.
+            if (ours == null && !d.IsActive) { StowOutput(d, 2); }
             var next = h.Box.Inventory.AllItems.FirstOrDefault(i => h.Load.Contains(i) && (!MayFeed(h.From, d, i) || input.CanBePut(i)));
             if (next != null && !MayFeed(h.From, d, next))
             {
@@ -134,7 +137,9 @@ namespace CrewWorkPriorities
             {
                 if (ours == null)
                 {
-                    ours = new MachineRun { Machine = d, Before = new HashSet<Item>(d.OutputContainer.Inventory.AllItems), Side = h.Side, By = bot.Name };
+                    // 2.26.2: what a machine aboard makes of the station's used-up things stays where things are made of it.
+                    var side = h.From == Pile.Empties && HomeScope.PlaceOf(d.Item.Submarine) is HomePlace at and not HomePlace.Away ? at : h.Side;
+                    ours = new MachineRun { Machine = d, Before = new HashSet<Item>(d.OutputContainer.Inventory.AllItems), Side = side, By = bot.Name };
                     runs.Add(ours);
                 }
                 ours.Pieces[next] = h.From;
@@ -271,10 +276,10 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>A full output holds the load up: what lies in it goes to storage.</summary>
-        private static void StowOutput(Deconstructor d)
+        /// <summary>A full output holds the load up: with fewer than <paramref name="least"/> slots free, what lies in it goes to storage.</summary>
+        private static void StowOutput(Deconstructor d, int least)
         {
-            if (d.OutputContainer == null || FreeSlots(d.OutputContainer.Inventory) > 0) { return; }
+            if (d.OutputContainer == null || FreeSlots(d.OutputContainer.Inventory) >= least) { return; }
             Empties.StowOutput(d.OutputContainer.Inventory.AllItems.Where(o => TakeGate.Judge(o) == PlayerFirstVerdict.Free).ToList(), GameClock.Now);
         }
     }

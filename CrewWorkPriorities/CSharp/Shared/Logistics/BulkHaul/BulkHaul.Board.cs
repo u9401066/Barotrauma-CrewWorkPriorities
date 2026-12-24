@@ -1,7 +1,9 @@
 // 2.23.0 K4 (SPEC-2.23.0 §4). A haul is one board job (ErrandSource.BulkHaul, Target the crate, class Upkeep): the board picks
 // who, the grant builds AIObjectiveBulkHaul through the trip table (Cond.Peace), and its end leaves the haul where it stands,
-// so the next bot goes on with the same crate. One that lies wholly in our station is offered to an idle resident first.
+// so the next bot goes on with the same crate. 2.26.2: the station's residents are asked first (BoardJob.Hand): for a haul that lies
+// wholly in the station, and for the station's part of one that goes aboard: they fill the crate and set it down at the dock.
 using Barotrauma;
+using Barotrauma.Items.Components;
 using System;
 using System.Linq;
 
@@ -14,8 +16,6 @@ namespace CrewWorkPriorities
         private const int Source = (int)ErrandSource.BulkHaul;
         /// <summary>The report's group (the round line 雜務's 空罐).</summary>
         private const string Group = "空罐";
-        /// <summary>The residents' chore tag (StationHands.Offer).</summary>
-        private const string HandTag = "bulkhaul";
         /// <summary>One run lasts this long at most (seconds): a crate route of a whole station fits in it several times.</summary>
         private const double RunLimit = 900.0;
         /// <summary>Nothing moved and no place reached for this long: the run is stuck.</summary>
@@ -34,7 +34,6 @@ namespace CrewWorkPriorities
             foreach (var h in hauls)
             {
                 if (h.Over || h.Leaving != null || (h.Bot == null && !Ready(h))) { continue; }
-                if (h.Bot == null && OfferResident(h)) { continue; }
                 if (h.Bot != null && h.Resident) { continue; }
                 h.Job.Offer = OfferOf(h);
                 BoardJobs.Publish(h.Job);
@@ -62,6 +61,7 @@ namespace CrewWorkPriorities
             Wanted = () => !h.Over && (h.Bot != null || (h.Leaving == null && Ready(h))),
             Closed = (bot, cause, why) => Closed(h, bot, !h.TimedOut && BoardJobs.Interrupted(cause), why),
             Group = Group,
+            Hand = HandOf(h),
             About = h, // 2.25.0: the key is the crate; the next haul may use the same one
         };
 
@@ -79,15 +79,15 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Why this one can't do the haul as it stands (null: it can): the crate, the exit or a cabinet with a piece is out of its reach
-        /// or asks for an ID card it hasn't. On the way back only the crate counts.
+        /// or asks for an ID card it hasn't. On the way back only the crate counts; <paramref name="toDock"/>: not the exit.
         /// </summary>
-        private static string WhyNoAccess(Haul h, Character c)
+        private static string WhyNoAccess(Haul h, Character c, bool toDock = false)
         {
             if (Storage.Unreachable(c, h.Crate)) { return "剛才走不到箱子"; }
             if (!h.Crate.HasAccess(c)) { return $"拿不到 {h.Crate.Name}"; }
             if (h.Returning || h.Left.Count + h.Load.Count == 0) { return null; }
-            if (Storage.Unreachable(c, h.To.Item)) { return $"剛才走不到 {h.To.Item.Name}"; }
-            if (!h.To.Item.HasAccess(c)) { return $"打不開 {h.To.Item.Name}"; }
+            if (!toDock && Storage.Unreachable(c, h.To.Item)) { return $"剛才走不到 {h.To.Item.Name}"; }
+            if (!toDock && !h.To.Item.HasAccess(c)) { return $"打不開 {h.To.Item.Name}"; }
             return AccessTo(h.Left, c) < h.Left.Count ? "東西在的櫃子打不開" : null;
         }
 
@@ -159,29 +159,69 @@ namespace CrewWorkPriorities
 
         // ---------------------------------------------------------------- the station's residents
 
-        /// <summary>A haul wholly in our station, of nothing but plain station things: an idle resident takes it (true).</summary>
-        private static bool OfferResident(Haul h)
+        /// <summary>How a resident does this haul, or the station's part of it.</summary>
+        private static HandPart HandOf(Haul h) => new HandPart
         {
-            if (!h.StationOnly || !Fixes.StationHands.On || StationHands.Holder(HandTag) != null) { return false; }
-            if (!StationHands.MayTouch(h.Crate) || !h.Left.Concat(h.Load).All(StationHands.MayTouch)) { return false; }
-            return StationHands.Offer(HandTag, (c, manager) =>
+            Appraise = (who, offer) => AppraiseHand(h, who),
+            Make = (who, manager) =>
             {
-                var run = new AIObjectiveBulkHaul(c, manager, h);
-                Began(h, c, run, resident: true);
+                if (h.Bot != null || h.Leaving != null || !Ready(h) || HandPartOf(h) is not bool toDock) { return null; }
+                if (toDock) { h.DockRuns++; }
+                var run = new AIObjectiveBulkHaul(who, manager, h, toDock);
+                Began(h, who, run, resident: true);
                 return run;
-            }, c => Empties.HandsForCrate(c, ofCrew: false) && WhyNoAccess(h, c) == null, RoomOf(h));
+            },
+            Ended = (who, run, done, why) => Closed(h, who, !h.TimedOut && h.Run?.Failure == null, why),
+        };
+
+        /// <summary>
+        /// The residents' part of a haul (null: none): all of it when it lies wholly in the station (false); else filling the crate
+        /// and bringing it to the dock (true), while something of it still lies in the station away from there. Only plain
+        /// station things.
+        /// </summary>
+        private static bool? HandPartOf(Haul h)
+        {
+            if (h.Returning || !StationHands.MayTouch(h.Crate) || !h.Left.TrueForAll(StationHands.MayTouch) || !h.Load.All(StationHands.MayTouch)) { return null; }
+            if (h.StationOnly) { return false; }
+            if (h.Load.Count + h.Left.Count == 0 || DockRoom() is not Hull dock) { return null; }
+            return h.DockRuns < 2 && ((h.Left.Count > 0 && !h.Delivering) || RoomOf(h) != dock) ? true : (bool?)null;
         }
 
-        /// <summary>A resident's run has no lease: its end is seen here, and its own time limits.</summary>
-        private static void FollowResident(Haul h, double now)
+        /// <summary>A resident may take it: two hands that can carry a crate, the cabinets open to him, the walk.</summary>
+        private static Appraisal AppraiseHand(Haul h, Character who)
         {
-            if (h.Bot == null || !h.Resident) { return; }
-            string why = AbortRun(h);
-            bool gone = StationHands.Holder(HandTag) != h.Bot || h.Run == null || h.Run.IsCompleted || h.Run.Abandon;
-            if (why == null && !gone) { return; }
-            var who = h.Bot;
-            StationHands.Withdraw(HandTag, why ?? "做完了");
-            Closed(h, who, !h.TimedOut && h.Run?.Failure == null, why ?? "叫去做別的");
+            if (HandPartOf(h) is not bool toDock) { return Appraisal.Blocked("不是居民的工作"); }
+            if (!Empties.HandsForCrate(who, ofCrew: false)) { return Appraisal.Blocked("手上或身上不方便"); }
+            if (WhyNoAccess(h, who, toDock) is string closed) { return Appraisal.Blocked(closed); }
+            return BoardJobs.ChoreAppraisal(who, RoomOf(h), Weights.Default.DefaultWork, WorkClass.Upkeep, h.Crate.ID);
+        }
+
+        /// <summary>The station's room at the dock the sub lies at (the docked port's room, or the nearest one to it; null: not docked).</summary>
+        internal static Hull DockRoom()
+        {
+            double now = GameClock.Now;
+            if (now < dockRoomUntil && dockRoom?.Removed != true) { return dockRoom; }
+            dockRoomUntil = now + DockRoomFor;
+            dockRoom = null;
+            foreach (var port in DockingPort.List)
+            {
+                if (port?.Item == null || !port.Docked || port.Item.Submarine != HomeScope.Station || !WorldState.IsCrewSub(port.DockingTarget?.Item?.Submarine)) { continue; }
+                dockRoom = port.Item.CurrentHull ?? Senses.Nearest(port.Item.WorldPosition, HomeScope.Station);
+                break;
+            }
+            return dockRoom;
+        }
+
+        /// <summary>The dock's room is looked for this often (s).</summary>
+        private const double DockRoomFor = 10.0;
+        private static ref Hull dockRoom => ref Mine.dockRoom;
+        private static ref double dockRoomUntil => ref Mine.dockRoomUntil;
+
+        /// <summary>A resident's run has no lease: its own time limits are seen here, its end by StationHands.</summary>
+        private static void FollowResident(Haul h)
+        {
+            if (h.Bot == null || !h.Resident || AbortRun(h) is not string why) { return; }
+            StationHands.Withdraw(h.Job.Offer.Key, why);
         }
     }
 }

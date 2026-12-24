@@ -83,6 +83,8 @@ namespace CrewWorkPriorities
         /// sent back aboard for it (<see cref="BoardJobs.Could"/>). Null: the job asks nothing of the kind.
         /// </summary>
         public Func<Character, bool> Can;
+        /// <summary>2.26.2: how a resident of the station does this job; asked before the crew. Null: the crew's alone.</summary>
+        public HandPart Hand;
     }
 
     /// <summary>
@@ -127,7 +129,7 @@ namespace CrewWorkPriorities
             if (job.Wanted != null && !job.Wanted()) { return false; }
             if (Suspended(job.Offer) != null) { return false; }
             var key = job.Offer.Key;
-            if (RestsEmpty(job)) { return false; }
+            if (RestsEmpty(job) || GivenToHand(job)) { return false; }
             // 2.22.7 (K2, §3.7, §11): a wave-2 job (Closed set) within its source's cap and the wave's total (a held key always).
             if (job.Closed != null && !heard.Contains(key) && !Admit(job.Offer)) { return false; }
             if (!jobs.ContainsKey(key)) { Published++; }

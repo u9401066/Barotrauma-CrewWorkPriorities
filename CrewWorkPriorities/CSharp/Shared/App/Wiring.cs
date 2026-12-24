@@ -162,6 +162,8 @@ namespace CrewWorkPriorities
             WorkBoard.PlayerAsked = Partners.NoteAskedByBoard;
             // 2.23.0 (K2): the chores stop while our station is under attack or being cleared.
             BoardJobs.Suspended = StationDefence.Suspends;
+            // 2.26.2: a station job goes to a resident before the crew.
+            BoardJobs.HandTakes = StationHands.Takes;
             // 2.22.7 review (jobs-3): a legacy run (jobswave2 off) of an owner whose 2.22.6 pick claimed an errand is held the
             // same way (a pinned Errand lease, the roster sees the bot busy; the lapse stops the run).
             // R36 kept jobswave2 2.22.10

@@ -8,6 +8,7 @@
   <cwpline.house.line>[row] ([by])</cwpline.house.line>
   <cwpline.house.by.crew>команда занимается</cwpline.house.by.crew>
   <cwpline.house.by.queued>в очереди</cwpline.house.by.queued>
+  <cwpline.house.by.residents>заняты жители</cwpline.house.by.residents>
   <cwpline.house.by.player>решать тебе</cwpline.house.by.player>
   <cwpline.house.pw.full>[trouble]. Что делать: [fix]</cwpline.house.pw.full>
   <cwpline.house.pw.cut>энергия: участок, где [what], не подключен ни к одному источнику, а потребляет [load] кВт[minutes]</cwpline.house.pw.cut>
@@ -82,4 +83,17 @@
   <cwpline.house.row.broken>Устройства: в ремонт [n], хуже всего [item] ([room]), [pct]%</cwpline.house.row.broken>
   <cwpline.house.row.repairing>чинит [name]</cwpline.house.row.repairing>
   <cwpline.house.row.residents>чинят жители станции</cwpline.house.row.residents>
+  <cwpline.house.row.hands>Жители за работой ([n]): [who] (могут помочь ещё: [free])</cwpline.house.row.hands>
+  <cwpline.house.hand.who>[name] — [work]</cwpline.house.hand.who>
+  <cwpline.house.hand.refuel>меняет баллоны и топливо</cwpline.house.hand.refuel>
+  <cwpline.house.hand.haul>носит пустую тару ящиками</cwpline.house.hand.haul>
+  <cwpline.house.hand.clean>убирает</cwpline.house.hand.clean>
+  <cwpline.house.hand.tidy>раскладывает вещи</cwpline.house.hand.tidy>
+  <cwpline.house.row.empties>Пустая тара: [what]</cwpline.house.row.empties>
+  <cwpline.house.row.scrapleft>осталось разобрать израсходованного на станции: [n]</cwpline.house.row.scrapleft>
+  <cwpline.house.row.ownmachine>с разборщиком на станции жители справятся сами</cwpline.house.row.ownmachine>
+  <cwpline.house.row.nomachine>дома нет исправного разборщика с питанием</cwpline.house.row.nomachine>
+  <cwpline.house.row.haul>[name] несёт ящиком ([n] шт.), цель: [to]</cwpline.house.row.haul>
+  <cwpline.house.row.haulmachine>[n] шт. ждут, пока освободится [to]</cwpline.house.row.haulmachine>
+  <cwpline.house.row.haulhands>[n] шт. ждут свободных рук, цель: [to]</cwpline.house.row.haulhands>
 </infotexts>

@@ -24,6 +24,17 @@ namespace CrewWorkPriorities
             Check("家園：同隊但不是前哨站（接駁艇，算船）→ 不算哨站",
                 !HomeScope.Counts(false, true, false, true, true, 0, 10) && !HomeScope.Counts(true, true, false, true, true, 0, 10));
 
+            // 2.26.2: who outside counts for the station's alarm (human, broke a wall, at a breach, attacks, comes closer, set aside).
+            Check("哨站警報：外面的生物靠近、咬船殼、打外面的人都不算；打破牆或在破洞旁才算",
+                !StationDefenceRules.OutsideCounts(false, false, false, true, true, false) && StationDefenceRules.OutsideCounts(false, true, false, false, false, false) &&
+                StationDefenceRules.OutsideCounts(false, false, true, false, false, false));
+            Check("哨站警報：警戒結束後擱著，只有新的一擊（或敵對的人攻擊）才再算",
+                !StationDefenceRules.OutsideCounts(false, false, true, false, false, true) && StationDefenceRules.OutsideCounts(false, true, false, false, false, true) &&
+                !StationDefenceRules.OutsideCounts(true, false, false, false, true, true) && StationDefenceRules.OutsideCounts(true, false, false, true, false, true));
+            // 2.26.2: the station's used-up things (need, ready, used up) → to take apart.
+            Check("哨站用完的：留到需要的 3 倍，至少留一整份需要",
+                BulkRules.ToScrap(15, 64, 295) == 280 && BulkRules.ToScrap(15, 20, 40) == 15 && BulkRules.ToScrap(15, 0, 30) == 0 && BulkRules.ToScrap(0, 0, 5) == 2);
+
             // The two tiers on plain values, and the <Home enabled> switch.
             Check("家園：一般層 = 船，或接上的哨站；enabled=false → 只有船",
                 HomeScope.Home(true, false, false, false) && HomeScope.Home(false, true, true, true) &&
