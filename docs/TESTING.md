@@ -139,9 +139,8 @@ those never run in `cwp_board check`.
 | Roster (`RosterSmoke`) | Rows are the managed bots and the players, no duplicates, players never assignable; `PlayerWatch` sees every player the old checks (helm, periscopes, reactor) see; every fire-team member and duty holder has its lease and the other way round; a tethered bot is never refused a life by its tether alone while nobody else can take it; every "與舊判斷不一致" line of the round is explained |
 | Free tests (`SweepSmoke`) | Every site that asked this round is a converted one; the recorded old and new verdicts differ only where a tether, a lease or a player explains it; no far site called a warden free since its grant (except the life floor); every errand lease has its latch |
 | Care (`CareSmoke`) | Every arrest-treating item at oxygen −50 beats CPR on the list and in vanilla's comparison; one caregiver per patient; a holder treats only its patient (or a life in the nets); every life task has a holder, a player or a logged reason; **an urgent patient with a free bot in the same room for > 5 s is being treated**; the CPR runner never fetches a non-life-saver for a patient who needs CPR |
-| Stations (`StationsSmoke`) | No bot holds two of gun, watch and helm; none on a player; a seat a player sits at has no bot lease after the grace; a post or helm lease not present for 15 s is paused; the planner's seats at minds 0 equal 2.20.7's except where a lease or tether explains it; drafts at minds 0 bit-equal with and without the mind's term; no watch hand-over in combat or a crisis; damage reserve never posted |
+| Stations (`StationsSmoke`) | No bot holds two of gun and helm; none on a player; a seat a player sits at has no bot lease after the grace; a post or helm lease not present for 15 s is paused; the planner's seats at minds 0 equal 2.20.7's except where a lease or tether explains it; drafts at minds 0 bit-equal with and without the mind's term; damage reserve never posted |
 | Minds (`MindsSmoke`) | Every trait in the table is a loaded vanilla trait; every bot's trait resolves and `Info.PersonalityTrait` is never changed; every refusal this round was allowed (no floor, an alternative, a reason from the list, no player distrusted) and journalled; no task refused by every able bot for > 10 s; every line exists in all three languages, fills with this crew's names and fits a chat line; the `SetOrder` patches are really installed |
-| Reactor warden (`FuelWardenSmoke`) | Vanilla's burn formula against the burn measured on the rods (15 %); the safe clock is kept by the game (a critical rod that burns out untouched before it fails); live wardens are ours, aboard, within the leash or walking back, with a loadable next rod; swaps above 2 % compared with the measured seconds left; every swap-only reactor inside the horizon has a warden, an open offer or a logged reason; no warden in danger; never a rod job beside a warden; no recall cycle within 60 s |
 | Far fire (`ReachSmoke`) | Per turret: base range, loaded round, derived reach; a round that bursts within 1 s is never extended, no reach above 100 m, hitscan turrets extended; every turret's `AIRange` is back at its base outside the call (no leak this round); no far shot at anything but the flagged hostile |
 | Safe scrap and station tanks (`EmptiesLiveSmoke`) | The list of what `safe` scraps in your content (`拆解名單：…`, printed when typed); each has an output at 0 % on a loaded deconstructor, no recipe takes it at 0 %, no container tops it up (all read through vanilla's own parsing, not the rule's); what is kept because "有容器能把它充回來（X）" really is refilled by every X in the round (2.23.1); vanilla's extinguisher is on the list unless your content gives it another way out; after undocking every thing on the wrong side has its tag; with a station every tag became a record; a lent item due back for > 30 s with a free bot has a back trip |
 | 2.21.3 fixes (`FixesSmoke`) | The fire's proxy clock counts welding fuel and oxygen tanks as exploding and a wrench not (loaded prefabs); the sub alert names the husk parasite only at its own icon threshold (≥ 50 %); every 2.21.3 switch and number is written on its element of the installed `priorities.xml` (the switches that are off are named) (the `cwp_board legacy` round case was deleted in 2.22.9 with the command) |
@@ -159,7 +158,7 @@ first-round section that is not here was folded into one of these.
 | Group | Since | What it checks |
 | --- | --- | --- |
 | 領域規則, 工作板, 名冊, 空閒判斷 | 2.21.0 | The board's pure rules on the live snapshot, the leases and the roster, the free test (see the table above) |
-| 救治, 崗位, 心智, 顧爐, 安全拆解 | 2.21.0 | Care, gun/watch/helm seats, the minds, the reactor warden, safe scrap and station tanks |
+| 救治, 崗位, 心智, 安全拆解 | 2.21.0 | Care, gun and helm seats, the minds, safe scrap and station tanks |
 | 2.21.3 修正, 醫藥, 近身協同, 戰備換裝, 裝備評分 | 2.21.1-2.21.3 | The 2.21.3 fixes, every harmful affliction's treatment (2.22.6 care on the board, 2.22.8 doses), fire coordination, combat loadout, armour ratings |
 | 帳本, 相容與不變式, 船況修正 | 2.22.0 | The ledger against the old clocks, bindings and monitors, ballast/ascend/air |
 | 母港, 玩家要求, 庫存目標, 哨站 | 2.22.1 | The home loop, chat requests, stock targets and crafting, the outpost's spares |
@@ -1027,13 +1026,6 @@ These mistakes have led to wrong conclusions before:
   add a row in a copy (e.g. `<Pack mod="Vanilla"><Ban item="antibleeding1" /></Pack>`). Nothing of it ran in the game:
   look for `[CWP 禁用]` at round start, after a round ends at an outpost (a store taking items off its shelves), and in
   `cwp_medical`.
-- **The watch rotation** (2.20.5; `RotationChecks` in `cwp:selftest`, 24 checks; no scenario of its own): who is next
-  on the roster (least watch time for the share, then off watch longest, then nearest), busy bots skipped, a zero share
-  only when nobody else can, nobody to take over, when a shift may change (shift stood, at least 60 s, quiet for 60 s,
-  retry after 30 s), the better gunner on a contact (by `swapskill`, never back), and whole voyages of one, two, three
-  and eight bots and of shares 2/1/1. The pure rules were also run once outside the game against the built DLL (22 of
-  22). Not run in the game: look for `[CWP] 值班交接：換班／代班／敵蹤`, `砲塔換班` and the roster in the `砲塔：` line of
-  `cwp_status`.
 - **Other mods' broken definitions** (2.20.5; `ContentFixChecks` in `cwp:selftest`, 25 checks; no scenario of its own):
   the move rule between `afflictiontypes` and `afflictionidentifiers` on made-up sets (wrong way round both ways, valid
   in both, neither, empty, duplicates, case), the rewrite through vanilla's setters on a real `DamageModifier` (a right

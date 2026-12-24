@@ -209,20 +209,26 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool CanTake(Character c) => CanTake(c, UrgentPatient(), out _);
 
-        private static bool CanTake(Character c, bool urgentPatient, out Profile profile)
+        /// <summary>
+        /// Counts as a hand: <see cref="CanTake(Character)"/>, and the ship's watch at his gun with a hostile known, whom the roster keeps
+        /// while somebody else is free (whether that one can weld, only the dispatch knows). The board asks him when nobody else bids.
+        /// </summary>
+        internal static bool IsHand(Character c) => CanTake(c, UrgentPatient(), out _, FreeFlags.LifeFloor);
+
+        private static bool CanTake(Character c, bool urgentPatient, out Profile profile, FreeFlags asked = FreeFlags.None)
         {
             profile = null;
             if (c == null || !c.IsBot || !Config.IsManagedBot(c)) { return false; }
             // At home (2.20.6): a bot in our joined station may be given the sub's job (the sub's work comes first). 2.21.0: the
             // common part through the roster, the rest stays here. 2.22.9 (D1): the roster's verdict alone (2.20.7's expression is gone).
-            if (!Roster.Free(c, DutyNeed, "Dispatch.CanTake")) { return false; }
+            if (!Roster.Free(c, DutyNeed.With(asked), "Dispatch.CanTake")) { return false; }
             profile = Config.GetProfile(c);
             if (profile == null || FireSafety.Escaping(c) || Meltdown.Evacuating(c) || BloodBank.FetchingFor(c)) { return false; }
             if (WorldState.Boarded && FightsFirst(profile)) { return false; }
             return !(urgentPatient && WorldState.IsCaregiver(c));
         }
 
-        /// <summary>The bots that can be given a job (<see cref="CanTake(Character)"/>). Players and ordered bots on a reactor count against its quota.</summary>
+        /// <summary>The bots that can be given a job (<see cref="IsHand"/>). Players and ordered bots on a reactor count against its quota.</summary>
         private static List<Hand> Crew(out int occupied, out bool urgentPatient)
         {
             var hands = new List<Hand>();
@@ -234,7 +240,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 // The medics while someone is in urgent need are left out by Plan itself (the self-test checks it there).
-                if (!CanTake(c, false, out var profile)) { continue; }
+                if (!CanTake(c, false, out var profile, FreeFlags.LifeFloor)) { continue; }
                 // The sub's welders count only for a bot aboard: from our station vanilla would fetch the station's (2.20.6).
                 bool welder = profile.Effective.Any(e => e.Order == FixLeaksId && WorldState.Holds(e.When)) &&
                     ((weldersAboard && !HomeScope.InStation(c)) || c.Inventory?.FindItemByTag(WeldingTag, recursive: true) != null);
@@ -249,7 +255,7 @@ namespace CrewWorkPriorities
                     Medic = WorldState.IsCaregiver(c),
                     Designated = reactors.Any(i => DamageControl.ReactorHand(i) == c),
                     Allotted = job => SealGuard.AllottedTo(c, job.Gaps),
-                    // 2.21.0: nothing beyond a tethered bot's leash (the reactor warden), the reactor's own room aside.
+                    // 2.21.0: nothing off the boat for a tethered bot (the ship's watch).
                     Barred = job => SealGuard.Bars(c, job.Item, job.Clock) || Roster.TetherBlocks(c, job.Item?.CurrentHull ?? job.Hull),
                     Skill = job => Skill(c, job)
                 });

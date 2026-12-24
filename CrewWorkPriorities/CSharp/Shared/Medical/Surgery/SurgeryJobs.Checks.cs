@@ -33,8 +33,6 @@ namespace CrewWorkPriorities
         internal static int RoundCloses { get => Mine.RoundCloses; private set => Mine.RoundCloses = value; }
         /// <summary>The round's dead letters, operate and close (RESULT surgery_none).</summary>
         internal static int RoundNone { get => Mine.RoundNone; private set => Mine.RoundNone = value; }
-        /// <summary>The round's reactor hand-overs to an operation.</summary>
-        internal static int RoundHandoffs { get => Mine.RoundHandoffs; private set => Mine.RoundHandoffs = value; }
         /// <summary>2.22.9 review (board-1): open incisions left with the board's jobs not on (the radio call made, closing handed to vanilla).</summary>
         internal static int RoundOffBoard { get => Mine.RoundOffBoard; private set => Mine.RoundOffBoard = value; }
         /// <summary>The operations whose off-board line was written (once per operation).</summary>
@@ -73,10 +71,10 @@ namespace CrewWorkPriorities
             if (noneWhy.Count < 16 || noneWhy.ContainsKey(words)) { noneWhy[words] = noneWhy.TryGetValue(words, out int n) ? n + 1 : 1; }
         }
 
-        /// <summary>The round line (§10.2): 手術：開刀租約 n、縫合 c、沒人能做 d（原因…）；反應爐交接 h. Null: nothing this round.</summary>
+        /// <summary>The round line (§10.2): 手術：開刀租約 n、縫合 c、沒人能做 d（原因…）. Null: nothing this round.</summary>
         internal static string RoundLine()
         {
-            if (RoundLeases + RoundCloses + RoundNone + RoundHandoffs + RoundOffBoard == 0) { return null; }
+            if (RoundLeases + RoundCloses + RoundNone + RoundOffBoard == 0) { return null; }
             var b = new StringBuilder();
             b.Append("手術：開刀租約 ").Append(RoundLeases).Append("、縫合 ").Append(RoundCloses).Append("、沒人能做 ").Append(RoundNone);
             if (noneWhy.Count > 0)
@@ -91,7 +89,6 @@ namespace CrewWorkPriorities
                 }
                 b.Append('）');
             }
-            b.Append("；反應爐交接 ").Append(RoundHandoffs);
             if (RoundOffBoard > 0) { b.Append("；工作板沒開時傷口開著求助 ").Append(RoundOffBoard); }
             return b.ToString();
         }

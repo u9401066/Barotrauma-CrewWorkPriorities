@@ -156,7 +156,7 @@ namespace CrewWorkPriorities
             Check($"工作板：綁定的工作目標優先度和執行器一致（{seen} 個）", bad.Count == 0, string.Join("；", bad.Take(6)));
         }
 
-        /// <summary>No CWP objective (the warden's watch, the cover, the runner's hand-over) left alive without a live lease after its end's callbacks ran.</summary>
+        /// <summary>No CWP objective (the reactor owner's, the cover, the runner's hand-over) left alive without a live lease after its end's callbacks ran.</summary>
         private static void BoardOrphanChecks(double now)
         {
             var orphans = new List<string>();
@@ -168,14 +168,13 @@ namespace CrewWorkPriorities
                     if (o == null || o.IsCompleted || o.Abandon || Executor.LeasesOf(o).Count > 0) { continue; }
                     bool cwpKind = Executor.History.TryGetValue(o, out var last) && last != null &&
                         (last.Kind == WorkKind.Fuel || last.Kind == WorkKind.Cover || last.Kind == WorkKind.Help);
-                    bool warden = o.GetType().Name == "AIObjectiveFuelWatch";
-                    if (!cwpKind && !warden) { continue; }
+                    if (!cwpKind) { continue; }
                     // The end's callback runs at the holder's next Apply: a few seconds of grace.
-                    if (last != null && !double.IsNaN(last.EndedAt) && now - last.EndedAt < 5.0) { continue; }
-                    orphans.Add($"{c.Name}：{Journal.Describe(o)}（{(last != null ? $"{last.Label} 的租約已結束" : "從來沒綁租約")}）");
+                    if (!double.IsNaN(last.EndedAt) && now - last.EndedAt < 5.0) { continue; }
+                    orphans.Add($"{c.Name}：{Journal.Describe(o)}（{last.Label} 的租約已結束）");
                 }
             }
-            Check("工作板：CWP 的新工作目標（燃料留守、掩護、跑腿）都有活的租約", orphans.Count == 0, string.Join("；", orphans.Take(6)));
+            Check("工作板：CWP 的新工作目標（反應爐、掩護、跑腿）都有活的租約", orphans.Count == 0, string.Join("；", orphans.Take(6)));
         }
 
         /// <summary>Feed keys unique; no entry silent past twice its TTL without a lease (the sweep would have expired it).</summary>

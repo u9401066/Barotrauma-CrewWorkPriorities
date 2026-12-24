@@ -18,6 +18,8 @@
   <cwptext.d969ec27>など[0]人</cwptext.d969ec27>
   <!-- App/Outcomes/Outcomes.DamageWork.cs -->
   <cwptext.133be42e>基地</cwptext.133be42e>
+  <cwptext.23223a65>当直</cwptext.23223a65>
+  <cwptext.950a35c9>原子炉</cwptext.950a35c9>
   <!-- App/Outcomes/Outcomes.Incidents.cs -->
   <cwptext.9ca241db>火災</cwptext.9ca241db>
   <!-- App/Outcomes/Outcomes.OffVanilla.cs -->
@@ -47,7 +49,6 @@
   <cwptext.63a854ee>敵が侵入中</cwptext.63a854ee>
   <cwptext.899af0a9>艦が平穏ではない</cwptext.899af0a9>
   <!-- App/Wiring.cs -->
-  <cwptext.8f389bc8>原子炉の担当</cwptext.8f389bc8>
   <cwptext.c917d96d>消火班</cwptext.c917d96d>
   <!-- Board/Execution/Actuator.Watch.cs -->
   <cwptext.e34c0fb4>他の人が修理中</cwptext.e34c0fb4>
@@ -99,9 +100,6 @@
   <cwptext.1f866da8>人命</cwptext.1f866da8>
   <cwptext.4941684a>艦外</cwptext.4941684a>
   <cwptext.bdfe1e02>艦</cwptext.bdfe1e02>
-  <!-- Board/Journal/Journal.cs -->
-  <cwptext.220f71df>燃料</cwptext.220f71df>
-  <cwptext.2af2f917>交代</cwptext.2af2f917>
   <!-- Board/Leases/Leases.Grant.cs -->
   <cwptext.5a6a2b3c>負傷</cwptext.5a6a2b3c>
   <cwptext.8048a7f6>（[0]）</cwptext.8048a7f6>
@@ -416,8 +414,6 @@
   <cwptext.bbe42bca>[0][1][2][3]を仕留めました！</cwptext.bbe42bca>
   <cwptext.cb09227a>お見事！</cwptext.cb09227a>
   <cwptext.f62ec113>命中！</cwptext.f62ec113>
-  <!-- Combat/StationDefence/StationDefence.Force.cs -->
-  <cwptext.a535b0d4>艦の当直</cwptext.a535b0d4>
   <!-- Combat/StationDefence/StationDefence.Report.cs -->
   <cwptext.0450040a>基地を守りきれません：敵は約[0]人分、戦えるのは[1]人です。全員艦に戻ってください。出港するかどうかの判断は任せます</cwptext.0450040a>
   <cwptext.3492539a>敵はいなくなりました。まず負傷者、火災、浸水に対応します。雑務は最長であと2分待ちます</cwptext.3492539a>
@@ -443,8 +439,6 @@
   <!-- Combat/Turrets/FiringLanes.cs -->
   <cwptext.853184fa>[0]（[1]（[2]）が発砲中）</cwptext.853184fa>
   <cwptext.cf5e5733>砲台</cwptext.cf5e5733>
-  <!-- Combat/Turrets/Gunnery.Board.cs -->
-  <cwptext.201d058e>[0]は別の仕事に行きました。[1]は私が見ます。</cwptext.201d058e>
   <!-- Combat/Turrets/Gunnery.Boss.cs -->
   <cwptext.a635aedf>巨大な生物！[0]に[1]がいます。全員戦闘配置、まず潜水服を着てください！</cwptext.a635aedf>
   <!-- Combat/Turrets/Gunnery.Callouts.cs -->
@@ -463,11 +457,8 @@
   <cwptext.eb98d95a>[0]方向に[1]（[2] m）</cwptext.eb98d95a>
   <cwptext.f67de0e0>[0]で[1]を発見（[2]）</cwptext.f67de0e0>
   <!-- Combat/Turrets/Gunnery.Draft.cs -->
-  <cwptext.08648311>当直は不要</cwptext.08648311>
-  <cwptext.23223a65>当直</cwptext.23223a65>
   <cwptext.868a8f17>砲台につく必要がなくなった</cwptext.868a8f17>
   <cwptext.d237bd51>戦闘配置の解除</cwptext.d237bd51>
-  <cwptext.d8edd41d>当直の交代</cwptext.d8edd41d>
   <!-- Combat/Turrets/Gunnery.Lead.cs -->
   <cwptext.88f22a26>[0]、方位[1]</cwptext.88f22a26>
   <cwptext.9f756282>確認済みの敵はいない</cwptext.9f756282>
@@ -477,13 +468,12 @@
   <cwptext.35ceda0b>活力[0]%</cwptext.35ceda0b>
   <cwptext.78eed717>、[0]方向に[1]</cwptext.78eed717>
   <cwptext.f3d3e54d>[0][1]、向かいます！</cwptext.f3d3e54d>
-  <!-- Combat/Turrets/Gunnery.Rotation.cs -->
-  <cwptext.e46d7cb3>当直を代わります。[0]は休んでください。</cwptext.e46d7cb3>
-  <!-- Combat/Turrets/Gunnery.Sector.cs -->
-  <cwptext.2b92bf77>敵がいます。[0]につきます！</cwptext.2b92bf77>
+  <!-- Combat/Turrets/Gunnery.Seat.cs -->
+  <cwptext.a9d8c73f>[0]で当直につきます[1]。</cwptext.a9d8c73f>
   <cwptext.d18c01a2>射界外</cwptext.d18c01a2>
-  <cwptext.e4919596>敵がいます。[0]の応援に行きます！</cwptext.e4919596>
   <cwptext.f0fcca6b>射界内</cwptext.f0fcca6b>
+  <!-- Combat/Turrets/Gunnery.Sector.cs -->
+  <cwptext.e4919596>敵がいます。[0]の応援に行きます！</cwptext.e4919596>
   <!-- Combat/Turrets/Gunnery.Standby.cs -->
   <cwptext.54a88c1b>残る人は不要</cwptext.54a88c1b>
   <cwptext.85057966>待機（医療、[0]）</cwptext.85057966>
@@ -499,9 +489,6 @@
   <cwptext.4e2ca2da>右下</cwptext.4e2ca2da>
   <cwptext.5419b907>右上</cwptext.5419b907>
   <cwptext.81cdb5c2>中央</cwptext.81cdb5c2>
-  <!-- Combat/Turrets/Gunnery.Watch.cs -->
-  <cwptext.a90e91d7>ドッキング中</cwptext.a90e91d7>
-  <cwptext.a9d8c73f>[0]で当直につきます[1]。</cwptext.a9d8c73f>
   <!-- Combat/Turrets/Gunnery.cs -->
   <cwptext.0646f674>左上</cwptext.0646f674>
   <cwptext.0a1f487f>右上</cwptext.0a1f487f>
@@ -553,7 +540,6 @@
   <cwptext.7733e64b>基地警報中</cwptext.7733e64b>
   <cwptext.80ea1a84>艦にも同じ種類の仕事があり、艦が優先</cwptext.80ea1a84>
   <cwptext.8f43a164>艦に[0]人残す必要がある</cwptext.8f43a164>
-  <cwptext.a73e79a3>当直は一時停止中</cwptext.a73e79a3>
   <cwptext.dae32b19>消火</cwptext.dae32b19>
   <cwptext.df24501d>まもなく出港のため、すでに基地にいる人だけが行う</cwptext.df24501d>
   <!-- Crew/Identity/Sides.cs -->
@@ -742,8 +728,8 @@
   <!-- DamageControl/Reactor/ReactorFuel.OwnerStep.cs -->
   <cwptext.1c8d434a>原子炉が壊れている（修理はダメージコントロールの仕事）</cwptext.1c8d434a>
   <cwptext.425cd627>冷却</cwptext.425cd627>
-  <cwptext.45be5a32>監視</cwptext.45be5a32>
   <cwptext.56425809>原子炉の担当がオフ</cwptext.56425809>
+  <cwptext.6851a71a>なし</cwptext.6851a71a>
   <cwptext.799e4c2c>プレイヤーが操作している</cwptext.799e4c2c>
   <cwptext.aa839767>原子炉の担当：[0]（[1]）</cwptext.aa839767>
   <cwptext.bf0546c0>起動</cwptext.bf0546c0>
@@ -764,37 +750,10 @@
   <cwptext.fb6829c1>場所を取るので、分解して再利用できます</cwptext.fb6829c1>
   <!-- DamageControl/Reactor/ReactorFuel.Stow.cs -->
   <cwptext.746fb6c0>[0]を片付ける</cwptext.746fb6c0>
-  <!-- DamageControl/Reactor/ReactorFuel.Warden.cs -->
-  <cwptext.0c67bc44>原子炉の燃料番</cwptext.0c67bc44>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenPlan.cs -->
-  <cwptext.00bb172b>原子炉の燃料番（[0]、最短[1]秒）</cwptext.00bb172b>
-  <cwptext.1c04b287>もう一方の原子炉に番人がいる（一度に1基だけ）</cwptext.1c04b287>
-  <cwptext.1e6c1b55>敵が侵入中</cwptext.1e6c1b55>
-  <cwptext.27993cc6>次の燃料棒のあるキャビネットまで行けない</cwptext.27993cc6>
-  <cwptext.32a82e14>原子炉への道に火災か浸水</cwptext.32a82e14>
-  <cwptext.4aa1f216>緊急修理中</cwptext.4aa1f216>
-  <cwptext.4cf81d37>主艦にない（対象外）</cwptext.4cf81d37>
-  <cwptext.4f69445f>原子炉室で火災</cwptext.4f69445f>
-  <cwptext.52804b86>原子炉室が浸水</cwptext.52804b86>
-  <cwptext.5b3ea375>入れられる燃料棒が艦内にない</cwptext.5b3ea375>
-  <cwptext.687d9e55>緊急修理中（[0]）</cwptext.687d9e55>
-  <cwptext.7b1ccba3>まだ余裕がある（約[0]秒）</cwptext.7b1ccba3>
-  <cwptext.7e8857ad>燃料番がオフ</cwptext.7e8857ad>
-  <cwptext.88747465>作業ボードで燃料番を扱っていない</cwptext.88747465>
-  <cwptext.8947ef09>燃えている燃料棒がない</cwptext.8947ef09>
-  <cwptext.b4346f33>燃料棒が燃えていない</cwptext.b4346f33>
-  <cwptext.ce008123>横に追加して古い物を使い切れる</cwptext.ce008123>
-  <cwptext.d263e27a>手動制御では同じ熱量の物だけ交換するが、艦内にない</cwptext.d263e27a>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenSpec.cs -->
-  <cwptext.da4eaa4d>別の仕事</cwptext.da4eaa4d>
-  <cwptext.ff266223>原子炉を見ている</cwptext.ff266223>
   <!-- DamageControl/Reactor/ReactorFuel.Watching.cs -->
-  <cwptext.092aeee2>[0]が対応中：[1]（通常の燃料棒交換）</cwptext.092aeee2>
   <cwptext.a0790ac0>[0]の燃料棒がなくなりかけています。交換してきます。</cwptext.a0790ac0>
   <cwptext.a1416435>[0]の燃料棒がなくなりかけています。1本追加してきます。</cwptext.a1416435>
   <cwptext.cbd9adab>[0]の燃料がなくなりかけていますが、艦内に予備の燃料棒がありません！</cwptext.cbd9adab>
-  <cwptext.cfc3bd27>原子炉が停止しているか壊れている</cwptext.cfc3bd27>
-  <cwptext.f1297958>過熱中、先に余分な燃料棒を抜く（通常の燃料棒交換）</cwptext.f1297958>
   <cwptext.f83c5a3b>[0]の燃料棒が多すぎて過熱しています。抜いてきます！</cwptext.f83c5a3b>
   <!-- DamageControl/Recovery/Recovery.Doors.cs -->
   <cwptext.7b048ba9>事後の開け直し：[0]</cwptext.7b048ba9>
@@ -886,6 +845,7 @@
   <cwptext.1be2cd76>問題が発生中</cwptext.1be2cd76>
   <cwptext.7bee6514>出港準備中</cwptext.7bee6514>
   <cwptext.8a319394>基地にいない</cwptext.8a319394>
+  <cwptext.a90e91d7>ドッキング中</cwptext.a90e91d7>
   <cwptext.f989d978>ドッキングしたばかり</cwptext.f989d978>
   <!-- Domain/Home/HomeResponse.cs -->
   <cwptext.573d1a6e>火</cwptext.573d1a6e>
@@ -1014,6 +974,12 @@
   <!-- Duties/Investigation/Investigation.cs -->
   <cwptext.8b360e59>[0]に火は見当たりません。煙は別の場所から流れてきたのかもしれません。</cwptext.8b360e59>
   <cwptext.ab88eac7>[0]を見てきました。異常ありません。</cwptext.ab88eac7>
+  <!-- Duties/ShipWatch/ShipWatch.Spec.cs -->
+  <cwptext.e46d7cb3>当直を代わります。[0]は休んでください。</cwptext.e46d7cb3>
+  <!-- Duties/ShipWatch/ShipWatch.cs -->
+  <cwptext.52d88ca4>当直は無効</cwptext.52d88ca4>
+  <cwptext.a063e871>働ける人数が足りない</cwptext.a063e871>
+  <cwptext.b5c65960>艦を放棄する</cwptext.b5c65960>
   <!-- Escort/Objective/AIObjectiveEscort.Air.cs -->
   <cwptext.9c901b8a>[0]、酸素ボンベが[1]だったので、新しい物に替えました！</cwptext.9c901b8a>
   <cwptext.ee0c349c>酸素が残り[0]%で、予備のボンベもありません。長くはもちません！</cwptext.ee0c349c>
@@ -1195,6 +1161,8 @@
   <cwptext.311bd697>わかりました。この[1][0]個を艦に運びます。</cwptext.311bd697>
   <cwptext.58b09386>わかりました。[0]を艦に運びます。</cwptext.58b09386>
   <cwptext.b5e426d6>運搬</cwptext.b5e426d6>
+  <!-- Hauling/Mining/Cutters.cs -->
+  <cwptext.220f71df>燃料</cwptext.220f71df>
   <!-- Hauling/Mining/Mining.Threats.cs -->
   <cwptext.c78427bd>[0]が[1]から[2] mの所にいます</cwptext.c78427bd>
   <!-- Hauling/Mining/Mining.cs -->
@@ -1592,13 +1560,6 @@
   <cwptext.d491ec30>問題が発生中のため、基地の仕事は見合わせ</cwptext.d491ec30>
   <!-- Logistics/HomeLoop/HomeLoop.cs -->
   <cwptext.a571c092>基地の仕事</cwptext.a571c092>
-  <!-- Logistics/HomeLoop/SubWatch.Keep.cs -->
-  <cwptext.01ec01bd>艦の当直中（基地でプレイヤーが負傷、救助に行ける）</cwptext.01ec01bd>
-  <cwptext.c990fd71>艦の当直中</cwptext.c990fd71>
-  <!-- Logistics/HomeLoop/SubWatch.cs -->
-  <cwptext.1b9222b0>原子炉を見ている人が当直を兼ねる</cwptext.1b9222b0>
-  <cwptext.7e28caf0>働けるボットが[0]人未満</cwptext.7e28caf0>
-  <cwptext.e1f77bea>作業ボードに当直がない</cwptext.e1f77bea>
   <!-- Logistics/Outfit/Outfit.Fit.cs -->
   <cwptext.e3b032e0>医者</cwptext.e3b032e0>
   <!-- Logistics/Outfit/Outfit.Gifts.cs -->
@@ -1830,6 +1791,8 @@
   <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
   <cwptext.27a2d837>見回り担当だけ</cwptext.27a2d837>
   <cwptext.281b9bda>保守の見回り</cwptext.281b9bda>
+  <cwptext.781bf398>点検巡回（艦内）</cwptext.781bf398>
+  <cwptext.7c2fe74c>点検巡回（ステーション）</cwptext.7c2fe74c>
   <cwptext.a95183cb>見回り担当ではないか、手が離せない</cwptext.a95183cb>
   <!-- Logistics/Upkeep/Upkeep.Rules.cs -->
   <cwptext.153f0974>スキル不足（成功率[0]）</cwptext.153f0974>
@@ -2338,7 +2301,6 @@
   <cwptext.fe7e242a>材料は別の医者が持っている</cwptext.fe7e242a>
   <!-- Medical/Supplies/MedicalCrafting.CrisisJob.cs -->
   <cwptext.1a219e33>組立機が使用中か、10秒以内にプレイヤーが使った</cwptext.1a219e33>
-  <cwptext.298b3fc3>持ち場を守っている</cwptext.298b3fc3>
   <cwptext.2f1e5282>治療できる人が取る必要がある</cwptext.2f1e5282>
   <cwptext.4957c500>救命薬を取りに行く：[0] → [1]</cwptext.4957c500>
   <cwptext.8ba41105>救命薬を製作：[0] → [1]</cwptext.8ba41105>
@@ -2358,6 +2320,7 @@
   <cwptext.a2b925d7>待ちすぎた</cwptext.a2b925d7>
   <!-- Medical/Surgery/AIObjectiveOperate.cs -->
   <cwptext.9d11cdf4>[0]に呼ばれた</cwptext.9d11cdf4>
+  <cwptext.da4eaa4d>別の仕事</cwptext.da4eaa4d>
   <!-- Medical/Surgery/AIObjectiveToBed.Room.cs -->
   <cwptext.4431f23f>患者が自分で起き上がった</cwptext.4431f23f>
   <cwptext.5be0b617>[0]に任せてその場で治療</cwptext.5be0b617>

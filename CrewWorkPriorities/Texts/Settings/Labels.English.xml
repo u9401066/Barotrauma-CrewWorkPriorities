@@ -66,7 +66,7 @@
   <cwp.setting.homefixes.summary>Docked summary</cwp.setting.homefixes.summary>
   <cwp.setting.homefixes.summary.desc>One summary line on the console and radio when docking settles.</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.playercare>Player patients at the outpost: no hands cap</cwp.setting.homefixes.playercare>
-  <cwp.setting.homefixes.playercare.desc>A player hurt in our outpost is not held back by the outpost hands cap; the sub watch, the tether and the recall still hold.</cwp.setting.homefixes.playercare.desc>
+  <cwp.setting.homefixes.playercare.desc>A player hurt in our outpost is not held back by the outpost hands cap; the ship's watch and the recall still hold.</cwp.setting.homefixes.playercare.desc>
   <cwp.setting.homefixes.cleanupcrates>No carries into cleanup crates</cwp.setting.homefixes.cleanupcrates>
   <cwp.setting.homefixes.cleanupcrates.desc>Station carries and the last-resort crate tier skip crates the vanilla "clean up items" order empties (allowcleanup tag and standing on the floor, such as the dock metal crates; on a shelf or pallet they are used as any other); vanilla cleanup no longer takes items whose home is such a crate. Off: earlier 2.22.7.</cwp.setting.homefixes.cleanupcrates.desc>
   <cwp.setting.homefixes.stationspares>Keep station partial tanks</cwp.setting.homefixes.stationspares>
@@ -371,8 +371,8 @@
   <cwp.setting.fieldsoffire.large>Large hostile from strength</cwp.setting.fieldsoffire.large>
   <cwp.setting.fieldsoffire.sight>Rock blocks cover</cwp.setting.fieldsoffire.sight>
   <cwp.setting.fieldsoffire.sight.desc>A rock between the turret and the hostile means no cover.</cwp.setting.fieldsoffire.sight.desc>
-  <cwp.setting.gunnery.watch>Turret watch</cwp.setting.gunnery.watch>
-  <cwp.setting.gunnery.watch.desc>One bot stays at a turret while under way.</cwp.setting.gunnery.watch.desc>
+  <cwp.setting.gunnery.watch>Ship's watch</cwp.setting.gunnery.watch>
+  <cwp.setting.gunnery.watch.desc>One bot always stays with the boat, docked or at sea: he changes the fuel rods, answers leaks and fires, walks the round, and otherwise sits at a turret.</cwp.setting.gunnery.watch.desc>
   <cwp.setting.gunnery.watchpriority>Watch priority</cwp.setting.gunnery.watchpriority>
   <cwp.setting.gunnery.shift>Watch shift (s)</cwp.setting.gunnery.shift>
   <cwp.setting.gunnery.swapskill>Skill gain to swap</cwp.setting.gunnery.swapskill>
@@ -510,17 +510,8 @@
   <cwp.setting.reactorfuel.burndown.desc>Rods are burnt down instead of pulled early.</cwp.setting.reactorfuel.burndown.desc>
   <cwp.setting.reactorfuel.putaway>Put away what comes out</cwp.setting.reactorfuel.putaway>
   <cwp.setting.reactorfuel.putaway.desc>What comes out of a reactor is put away by whoever took it out.</cwp.setting.reactorfuel.putaway.desc>
-  <cwp.setting.reactorfuel.warden>Reactor warden</cwp.setting.reactorfuel.warden>
-  <cwp.setting.reactorfuel.warden.desc>On a reactor that can only swap one for one, one bot minds the last stretch of the rod.</cwp.setting.reactorfuel.warden.desc>
-  <cwp.setting.reactorfuel.horizon>Warden starts at (s)</cwp.setting.reactorfuel.horizon>
-  <cwp.setting.reactorfuel.leash>Warden leash (s)</cwp.setting.reactorfuel.leash>
-  <cwp.setting.reactorfuel.margin>Warden margin (s)</cwp.setting.reactorfuel.margin>
-  <cwp.setting.reactorfuel.swapat>Swap at (s)</cwp.setting.reactorfuel.swapat>
-  <cwp.setting.reactorfuel.lastswapat>Last rod swap at (s)</cwp.setting.reactorfuel.lastswapat>
-  <cwp.setting.reactorfuel.stage>Where the next rod waits</cwp.setting.reactorfuel.stage>
-  <cwp.setting.reactorfuel.stagewalk>Cabinet close enough (s)</cwp.setting.reactorfuel.stagewalk>
-  <cwp.setting.reactorfuel.chain>Chain leftovers</cwp.setting.reactorfuel.chain>
-  <cwp.setting.reactorfuel.chain.desc>Short leftovers are loaded one after another while the warden feeds the reactor.</cwp.setting.reactorfuel.chain.desc>
+  <cwp.setting.reactorfuel.margin>Spare time for the trip (s)</cwp.setting.reactorfuel.margin>
+  <cwp.setting.reactorfuel.lastswapat>Change the last rod at (s)</cwp.setting.reactorfuel.lastswapat>
   <cwp.setting.weldreach.enabled>Enabled</cwp.setting.weldreach.enabled>
   <cwp.setting.weldreach.enabled.desc>Welding uses the beam's real reach, and breaches out of reach get a plan.</cwp.setting.weldreach.enabled.desc>
   <cwp.setting.weldreach.maxwait>Wait for water (s)</cwp.setting.weldreach.maxwait>
@@ -1089,8 +1080,6 @@
   <cwp.setting.combatfixes.armoryammo.desc>The crew's own sortie (no player order) gets an ammo top-up for the gun it holds, never a weapon; the top-up runs once the escort is done. Off: vanilla (no sortie ammo top-up).</cwp.setting.combatfixes.armoryammo.desc>
   <cwp.setting.combatfixes.fightback>Fight back while repairing</cwp.setting.combatfixes.fightback>
   <cwp.setting.combatfixes.fightback.desc>Under fire (an enemy vessel shooting, monsters breaking the hull) a forecast splits the hands between the guns and the leaks: a gun that reaches the attacker stays manned and gets ammunition, unless leaving it is what saves the ship. Welders take the holes that matter first, and you are told the way out when the ship would go first. Off: the fixed shares for damage control and a crisis.</cwp.setting.combatfixes.fightback.desc>
-  <cwp.setting.homefixes.keepwatch>Steady ship watch</cwp.setting.homefixes.keepwatch>
-  <cwp.setting.homefixes.keepwatch.desc>The watch holder counts as present while aboard and within its leash, whatever it is doing; its watch objective is put back after vanilla clears it; no watch change while the ship is in combat or flooding. Off: the 2.22.7 watch.</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationdefence>Defends the station</cwp.setting.homefixes.stationdefence>
   <cwp.setting.homefixes.stationdefence.desc>Your own station under attack has a plan: chores and trips to the station stop once an enemy gets in, a wall breaks, or an enemy vessel or people come for it (a creature that only swims outside or gnaws at a hull it can't break is ignored); everyone who fights boarders fights here and guards the people and the reactor in between; one bot keeps the ship. Against a strong enemy a lone fighter waits up to 10 seconds, once. A fight the crew can't win ends with everyone back aboard, the downed too, but never while a player is in the station on his feet; the ship never undocks by itself. Off: vanilla's fights, and only what is said when boarded.</cwp.setting.homefixes.stationdefence.desc>
   <cwp.setting.homefixes.responseorder>Check the order of answers</cwp.setting.homefixes.responseorder>
@@ -1259,7 +1248,6 @@
   <cwp.choice.all>All</cwp.choice.all>
   <cwp.choice.ask>Ask</cwp.choice.ask>
   <cwp.choice.auto>Auto</cwp.choice.auto>
-  <cwp.choice.cabinet>Cabinet</cwp.choice.cabinet>
   <cwp.choice.care>Full care</cwp.choice.care>
   <cwp.choice.best>The best weapon</cwp.choice.best>
   <cwp.choice.changes>Changes</cwp.choice.changes>
@@ -1275,7 +1263,6 @@
   <cwp.choice.off>Off</cwp.choice.off>
   <cwp.choice.on>On</cwp.choice.on>
   <cwp.choice.outside>Outside</cwp.choice.outside>
-  <cwp.choice.pocket>Pocket</cwp.choice.pocket>
   <cwp.choice.problems>Problems</cwp.choice.problems>
   <cwp.choice.profile>By profile</cwp.choice.profile>
   <cwp.choice.recycle>Recycle</cwp.choice.recycle>

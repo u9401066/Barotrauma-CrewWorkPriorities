@@ -82,8 +82,6 @@ namespace CrewWorkPriorities
         private static void TryChores(Submarine mainSub, Watch watch, double now)
         {
             if ((!Settings.BurnUp && !Settings.PutAway) || WorldState.InCombat || DamageControl.Active || PlayerHere(watch.Item)) { return; }
-            // 2.21.0: a reactor a warden holds gets no rod job (the warden swaps; the burnt-out rod comes out with its swap).
-            if (WardenHolds(watch.Item)) { return; }
             if (nextBurnUp.TryGetValue(watch.Item, out double next) && now < next) { return; }
             nextBurnUp[watch.Item] = now + BurnUpEvery;
             if (Settings.BurnUp && TryBurnUp(mainSub, watch, now)) { return; }
@@ -93,7 +91,7 @@ namespace CrewWorkPriorities
         private static bool TryBurnUp(Submarine mainSub, Watch watch, double now)
         {
             var leftovers = Item.ItemList.Where(i => IsLeftover(i) && watch.Container.CanBeContained(i) && (!Settings.Leftovers || RodPlace(i) == HomePlace.Sub) &&
-                    !(burnTried.TryGetValue(i, out double until) && now < until) && !IsStaged(i))
+                    !(burnTried.TryGetValue(i, out double until) && now < until))
                 .OrderBy(i => Settings.Leftovers ? i.ConditionPercentage : 0f).ThenBy(i => Vector2.DistanceSquared(i.WorldPosition, watch.Item.WorldPosition)).ToList();
             if (leftovers.Count == 0 || BurnUpWhyNot(watch.Item, leftovers[0]) != null) { return false; }
             foreach (var rod in leftovers.Take(4))

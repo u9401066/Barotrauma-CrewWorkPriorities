@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The bot's personal term for a task, in the unit of <paramref name="neutral"/> (seconds of cost for the gunnery
-        /// planner, the helm, the warden; points for board bids); finite, 0 at strength 0 and on a running Life/Ship clock.
+        /// planner, the helm; points for board bids); finite, 0 at strength 0 and on a running Life/Ship clock.
         /// For a kind the board solves the value is a bid (positive: keener), otherwise a cost (positive: less willing).
         /// </summary>
         public static float Term(Character bot, in WorkOffer offer, float neutral)

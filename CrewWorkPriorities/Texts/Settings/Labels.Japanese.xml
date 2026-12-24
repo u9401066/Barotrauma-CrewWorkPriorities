@@ -66,7 +66,7 @@
   <cwp.setting.homefixes.summary>ドッキング時の要約</cwp.setting.homefixes.summary>
   <cwp.setting.homefixes.summary.desc>ドッキングが落ち着いたら、コンソールと無線で要約を1行伝えます。</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.playercare>前哨基地のプレイヤー患者：人数制限なし</cwp.setting.homefixes.playercare>
-  <cwp.setting.homefixes.playercare.desc>自分たちの前哨基地で負傷したプレイヤーには、前哨基地の人数制限を適用しません。艦の当直、当直の範囲、呼び戻しは変わりません。</cwp.setting.homefixes.playercare.desc>
+  <cwp.setting.homefixes.playercare.desc>自分たちの前哨基地で負傷したプレイヤーには、前哨基地の人数制限を適用しません。艦の当直と呼び戻しは変わりません。</cwp.setting.homefixes.playercare.desc>
   <cwp.setting.homefixes.cleanupcrates>片付けで空にされるクレートへ運ばない</cwp.setting.homefixes.cleanupcrates>
   <cwp.setting.homefixes.cleanupcrates.desc>前哨基地への運搬と、最後の手段のクレートで、バニラの「アイテム削除」の指示が空にするクレート（allowcleanup タグ付きで床に置かれた物。ドッキング部の金属クレートなど。棚やパレットの上の物は普通に使います）を避けます。そのクレートが定位置のアイテムも、バニラの片付けでは取りません。オフ：以前の2.22.7。</cwp.setting.homefixes.cleanupcrates.desc>
   <cwp.setting.homefixes.stationspares>前哨基地の使いかけボンベを残す</cwp.setting.homefixes.stationspares>
@@ -371,8 +371,8 @@
   <cwp.setting.fieldsoffire.large>大型の敵とみなす強さ</cwp.setting.fieldsoffire.large>
   <cwp.setting.fieldsoffire.sight>岩は援護をさえぎる</cwp.setting.fieldsoffire.sight>
   <cwp.setting.fieldsoffire.sight.desc>砲台と敵の間に岩があれば、援護できないとみなします。</cwp.setting.fieldsoffire.sight.desc>
-  <cwp.setting.gunnery.watch>砲台の当直</cwp.setting.gunnery.watch>
-  <cwp.setting.gunnery.watch.desc>航行中、ボット1人が砲台に残ります。</cwp.setting.gunnery.watch.desc>
+  <cwp.setting.gunnery.watch>艦の当直</cwp.setting.gunnery.watch>
+  <cwp.setting.gunnery.watch.desc>停泊中も航行中も、ボット1人が必ず艦に残ります。燃料棒の交換、浸水と火災への対応、艦内の巡回を行い、用がなければ砲台に座ります。</cwp.setting.gunnery.watch.desc>
   <cwp.setting.gunnery.watchpriority>当直の優先度</cwp.setting.gunnery.watchpriority>
   <cwp.setting.gunnery.shift>当直の1回の時間（秒）</cwp.setting.gunnery.shift>
   <cwp.setting.gunnery.swapskill>入れ替えに必要なスキル差</cwp.setting.gunnery.swapskill>
@@ -510,17 +510,8 @@
   <cwp.setting.reactorfuel.burndown.desc>燃料棒を早めに抜かず、最後まで使います。</cwp.setting.reactorfuel.burndown.desc>
   <cwp.setting.reactorfuel.putaway>取り出した物を片付ける</cwp.setting.reactorfuel.putaway>
   <cwp.setting.reactorfuel.putaway.desc>原子炉から取り出した物は、取り出した人が片付けます。</cwp.setting.reactorfuel.putaway.desc>
-  <cwp.setting.reactorfuel.warden>原子炉の番人</cwp.setting.reactorfuel.warden>
-  <cwp.setting.reactorfuel.warden.desc>1対1でしか交換できない原子炉では、ボット1人が燃料棒の最後の時間を見守ります。</cwp.setting.reactorfuel.warden.desc>
-  <cwp.setting.reactorfuel.horizon>番を始める残り時間（秒）</cwp.setting.reactorfuel.horizon>
-  <cwp.setting.reactorfuel.leash>番人が離れられる距離（秒）</cwp.setting.reactorfuel.leash>
-  <cwp.setting.reactorfuel.margin>番人の余裕（秒）</cwp.setting.reactorfuel.margin>
-  <cwp.setting.reactorfuel.swapat>交換する残り時間（秒）</cwp.setting.reactorfuel.swapat>
-  <cwp.setting.reactorfuel.lastswapat>最後の燃料棒を交換する残り時間（秒）</cwp.setting.reactorfuel.lastswapat>
-  <cwp.setting.reactorfuel.stage>次の燃料棒の置き場所</cwp.setting.reactorfuel.stage>
-  <cwp.setting.reactorfuel.stagewalk>キャビネットが十分近い距離（秒）</cwp.setting.reactorfuel.stagewalk>
-  <cwp.setting.reactorfuel.chain>使いかけを続けて使う</cwp.setting.reactorfuel.chain>
-  <cwp.setting.reactorfuel.chain.desc>番人が原子炉に燃料を入れている間、残りの少ない使いかけを次々に入れます。</cwp.setting.reactorfuel.chain.desc>
+  <cwp.setting.reactorfuel.margin>移動の余裕（秒）</cwp.setting.reactorfuel.margin>
+  <cwp.setting.reactorfuel.lastswapat>残り何秒で交換するか</cwp.setting.reactorfuel.lastswapat>
   <cwp.setting.weldreach.enabled>有効</cwp.setting.weldreach.enabled>
   <cwp.setting.weldreach.enabled.desc>溶接は光線が実際に届く距離で行い、届かない浸水箇所には別の方法を考えます。</cwp.setting.weldreach.enabled.desc>
   <cwp.setting.weldreach.maxwait>水位を待つ時間（秒）</cwp.setting.weldreach.maxwait>
@@ -1089,8 +1080,6 @@
   <cwp.setting.combatfixes.armoryammo.desc>乗組員が自分の判断で（プレイヤーの指示なしに）艦外へ出るとき、手にしている銃の弾薬を補充します。武器は取りません。補充は護衛が終わってから行います。オフ：バニラ（出動時の弾薬補充なし）。</cwp.setting.combatfixes.armoryammo.desc>
   <cwp.setting.combatfixes.fightback>修理しながら反撃</cwp.setting.combatfixes.fightback>
   <cwp.setting.combatfixes.fightback.desc>攻撃を受けている間（敵艦の砲撃、船体を破るモンスター）、予測にもとづいて人手を砲座と浸水箇所に分けます。敵に届く砲には常に砲手がつき、弾薬も運ばれます。砲手を溶接に回さないと艦が守れない場合だけは例外です。重要な浸水箇所から塞ぎ、艦が先に持たなくなるときは離脱する方向を知らせます。オフ：損傷対応と危機時に決まった割合の乗組員を残します。</cwp.setting.combatfixes.fightback.desc>
-  <cwp.setting.homefixes.keepwatch>艦の当直を安定させる</cwp.setting.homefixes.keepwatch>
-  <cwp.setting.homefixes.keepwatch.desc>当直の担当は、艦内で持ち場の範囲にいれば、何をしていても当直中とみなします。バニラが消した当直の目標は元に戻し、戦闘中や浸水中は当直を交代しません。オフ：2.22.7の当直。</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationdefence>基地を防衛</cwp.setting.homefixes.stationdefence>
   <cwp.setting.homefixes.stationdefence.desc>自分の基地が攻撃されたときの方針です。敵が中に入ったとき、壁が破られたとき、敵の艦や人間が攻めてきたときは、雑務と基地への用事を止めます（外を泳ぐだけ、外壁をかじっても破れない生き物は無視します）。乗り込んできた敵と戦う人は全員ここでも戦い、合間には人々と原子炉を守ります。ボット1人は艦に残ります。強い敵には、1人きりの戦闘員は1回だけ、最長10秒待ちます。勝てない戦いは、倒れた人も含めて全員が艦に戻って終わりますが、基地に立っているプレイヤーがいる間は撤退しません。艦が勝手に出港することはありません。オフ：バニラの戦闘と、乗り込まれたときのセリフだけ。</cwp.setting.homefixes.stationdefence.desc>
   <cwp.setting.homefixes.responseorder>対応の順番を確認</cwp.setting.homefixes.responseorder>
@@ -1259,7 +1248,6 @@
   <cwp.choice.all>すべて</cwp.choice.all>
   <cwp.choice.ask>確認する</cwp.choice.ask>
   <cwp.choice.auto>自動</cwp.choice.auto>
-  <cwp.choice.cabinet>キャビネット</cwp.choice.cabinet>
   <cwp.choice.care>完全な手当て</cwp.choice.care>
   <cwp.choice.best>一番良い武器</cwp.choice.best>
   <cwp.choice.changes>変化のみ</cwp.choice.changes>
@@ -1275,7 +1263,6 @@
   <cwp.choice.off>オフ</cwp.choice.off>
   <cwp.choice.on>オン</cwp.choice.on>
   <cwp.choice.outside>艦外</cwp.choice.outside>
-  <cwp.choice.pocket>ポケット</cwp.choice.pocket>
   <cwp.choice.problems>問題のみ</cwp.choice.problems>
   <cwp.choice.profile>プロファイルに従う</cwp.choice.profile>
   <cwp.choice.recycle>再利用</cwp.choice.recycle>

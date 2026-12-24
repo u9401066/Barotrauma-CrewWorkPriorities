@@ -28,9 +28,6 @@ namespace CrewWorkPriorities
                 if (!Config.IsAuthority || !Config.IsManagedBot(___character) || Config.GetProfile(___character) == null) { return; }
                 TaskSpawner.PurgeVanillaDelayed(__instance);
                 TaskSpawner.EnsureTasks(__instance, ___character, force: true);
-                // 2.22.8 K6 (8S-1, <HomeFixes keepwatch>, ARCHITECTURE 2.22.8 keep watch): the keep-watch objective back on its lease in the frame
-                // vanilla's Objectives.Clear() dropped it (Ref R123).
-                SubWatch.Rebind(__instance, ___character);
             }
             catch (Exception e) { ModLog.Error("CreateAutonomousObjectives", e); }
         }

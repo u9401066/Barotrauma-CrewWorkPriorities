@@ -39,8 +39,6 @@ namespace CrewWorkPriorities
             public bool subLeaks;
             public bool subPatients;
             public bool SubRefuelOpen;
-            public Character KeepParked;
-            public Character KeepYielding;
             public double nextFind;
             public double nextPrune;
             public double crewSeen = double.NegativeInfinity;

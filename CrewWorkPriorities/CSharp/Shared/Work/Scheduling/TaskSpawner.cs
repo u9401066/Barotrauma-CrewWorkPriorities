@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
         /// <summary>Fallback work every bot pitches in on during damage control, even if someone else is assigned to it.</summary>
         private static readonly HashSet<Identifier> CrisisHelp = new[] { "operatereactor", "fixleaks", "pumpwater", "repairsystems" }
             .Select(s => s.ToIdentifier()).ToHashSet();
-        private static readonly Identifier OperateReactor = "operatereactor".ToIdentifier();
+        private static readonly Identifier OperateReactor = "operatereactor".ToIdentifier(), OperateWeapons = "operateweapons".ToIdentifier();
 
         // Orders CreateObjective can build without a target item.
         private static readonly HashSet<Identifier> Untargeted = new[]
@@ -133,6 +133,8 @@ namespace CrewWorkPriorities
             for (int rank = 0; rank < profile.Effective.Count; rank++)
             {
                 var entry = profile.Effective[rank];
+                // The watch's turret task is the gunnery's alone: a second one, for another turret, called him away from his own.
+                if (entry.Order == OperateWeapons && Gunnery.KeepsSeat(character)) { continue; }
                 var existing = FindExisting(manager, entry);
                 if (existing != null)
                 {
@@ -252,9 +254,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The idle by the profile (idleroom, idle); 2.21.0: a tethered bot (the reactor warden) idles in the tethered room
+        /// The idle by the profile (idleroom, idle); 2.21.0: a tethered bot (the ship's watch) idles in the tethered room
         /// whatever the profile says, and once the tether is gone its idle is what it was before (vanilla keeps an idle's
-        /// room across objective rebuilds, so a former warden would otherwise stand in the reactor room all round). 2.22.1
+        /// room across objective rebuilds, so a former watch would otherwise stand in the reactor room all round). 2.22.1
         /// (&lt;HomeFixes rest&gt;): resting at home (HomeLoop.RestHull) pins it the same way, and gives it back the same way.
         /// </summary>
         private static void ApplyIdle(AIObjectiveManager manager, Character character, Profile profile, BotState state)

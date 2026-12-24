@@ -37,9 +37,7 @@ namespace CrewWorkPriorities
         public float Worth;
         /// <summary>For a tether: the room it keeps the holder near.</summary>
         public Hull TetherHull;
-        /// <summary>For a tether: walking seconds allowed from <see cref="TetherHull"/> (refreshed by its owner every second).</summary>
-        public float Leash = float.PositiveInfinity;
-        /// <summary>For a tether: the refusal's words ("在顧反應爐").</summary>
+        /// <summary>Why a tethered bot refuses work off the boat, in words ("在值班").</summary>
         public string TetherWhy = "";
         /// <summary>Bumped on every grant of the same key (a re-grant is a new lease).</summary>
         public int Epoch;
@@ -132,7 +130,7 @@ namespace CrewWorkPriorities
         public WorkKind Kind => Key.Kind;
 
         /// <summary>The rules' view of it.</summary>
-        public LeaseRow ToRow() => new LeaseRow(Key, Bot?.ID ?? 0, Class, Hold, State, GrantedAt, LastBeat, Worth, TetherHull?.ID ?? 0, Leash);
+        public LeaseRow ToRow() => new LeaseRow(Key, Bot?.ID ?? 0, Class, Hold, State, GrantedAt, LastBeat, Worth, TetherHull?.ID ?? 0);
 
         /// <summary>Its label for the journal and the console ("砲位（下右）").</summary>
         internal string Label => string.IsNullOrEmpty(Offer.Label) ? WorkKinds.Label(Key.Kind) : Offer.Label;

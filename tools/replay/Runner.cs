@@ -110,7 +110,7 @@ namespace CrewWorkPriorities
             var rows = r.GetProperty("rows").EnumerateArray().Select(m => new MemberRow(Int(m, "id"), Bool(m, "player"), 0, 0f, 0f, (MemberFitness)Int(m, "fit"),
                 (MemberAvail)Int(m, "avail"), 0f, 0f, 0f, 0f, true, false, false)).ToList();
             var leases = r.GetProperty("leases").EnumerateArray().Select(l => new LeaseRow(Key(l.GetProperty("k")), Int(l, "m"), (WorkClass)Int(l, "c"), (LeaseHold)Int(l, "h"),
-                (LeaseState)Int(l, "s"), Num(l, "g"), Num(l, "b"), (float)Num(l, "w"), Int(l, "th"), (float)Num(l, "le"))).ToList();
+                (LeaseState)Int(l, "s"), Num(l, "g"), Num(l, "b"), (float)Num(l, "w"), Int(l, "th"))).ToList();
             var declined = new Dictionary<WorkKey, double>();
             foreach (var d in r.GetProperty("declined").EnumerateArray()) { declined[Key(d.GetProperty("k"))] = Num(d, "since"); }
             var graced = new HashSet<WorkKey>(r.GetProperty("graced").EnumerateArray().Select(Key));

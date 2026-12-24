@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 2.21.0 bot lines (WP6 stations: gun, watch, helm, standby, suits). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="Russian" nowhitespace="false">
-  <cwpline.stations.watch.parked>Меня вызывают, у орудия пока никто не дежурит: [gun].</cwpline.stations.watch.parked>
+  <!-- 2.27.0 (package W): the ship's watch in "!status" and cwp_home. -->
+  <cwpline.watch.none>Вахта: сейчас никого.</cwpline.watch.none>
+  <cwpline.watch.now>Вахта: [who], [doing]</cwpline.watch.now>
+  <cwpline.watch.seat>на посту: [gun]</cwpline.watch.seat>
+  <cwpline.watch.round>обходит судно</cwpline.watch.round>
+  <cwpline.watch.rod>меняет топливный стержень</cwpline.watch.rod>
+  <cwpline.watch.aboard>на борту</cwpline.watch.aboard>
   <cwpline.stations.suit.deferred>Остаюсь у орудия, за скафандром пойду, когда отсек начнет затапливать всерьез.</cwpline.stations.suit.deferred>
   <!-- 2.22.9 C0 (SPEC-2.22.9 §9): new lines said by K1-K4; settings.* and board.* are host-only (F3 / console). -->
   <cwpline.helm.none>За штурвал встать некому: [reason]. Если нужно, отдай приказ.</cwpline.helm.none>

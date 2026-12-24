@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
                 return AdmitVerdict.Grant;
             }
             // A site's life-floor pass found nobody else by its own whole test: no alternative, whatever the common part counts.
-            int alternatives = (need.Flags & FreeFlags.LifeFloor) != 0 && offer.Class == WorkClass.Life ? 0 : Roster.Alternatives(need, bot, offer.Key);
+            int alternatives = (need.Flags & FreeFlags.LifeFloor) != 0 && offer.Class <= WorkClass.Ship ? 0 : Roster.Alternatives(need, bot, offer.Key);
             // 2.21.1 (4f, 4d): a bot that just handed this task over as stuck said "換人吧": someone else, while someone else can.
             if (!draft && alternatives > 0 && StalledRecently(bot, offer.Key)) { why = StalledRefusal; return AdmitVerdict.Refuse; }
             // 2.22.2 (C0): the failure memory's block (null delegate on the base: nothing changes).
@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
                 why = held.Reason;
                 return held;
             }
-            // Alternatives 0: the clearing's candidates passed Roster.WhyNot, whose tether test refuses a life beyond the leash
+            // Alternatives 0: the clearing's candidates passed Roster.WhyNot, whose tether test refuses a life beyond the tether
             // while an untethered bot could take it, so a tethered winner of a Life task is the life floor (drop the tether).
             var admit = Admit(bot, offer, now, alternatives: 0);
             if (!admit.Granted)
@@ -149,11 +149,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Admission (LeaseRules.Admit) against the bot's live unparked exclusive or reserve lease and its tether. A tether
-        /// asked by a bot that has one already is refused here (one per bot, parked or not). For a new tether the site
-        /// seconds are from the current lease's site to the tether's room (is the current work within reach of it); else
-        /// from the offer's site to the tether's room. A task without a room (or a bot without a tether) leaves them at 0, and
-        /// the hull chart never returns NaN (unknown rooms fall back to straight-line distance, unreachable is +∞), so
-        /// 2.21.0's B-03 ("NaN is beyond the leash") doesn't arise on this path (the 2.21.1 draft's nansite switch is gone).
+        /// asked by a bot that has one already is refused here (one per bot, parked or not).
         /// </summary>
         private static AdmitResult Admit(Character bot, in WorkOffer offer, double now, int alternatives)
         {
@@ -166,19 +162,12 @@ namespace CrewWorkPriorities
             if (current != null && current.Key.Equals(offer.Key)) { current = null; }
             var tether = TetherOf(bot);
             if (tether != null && tether.Key.Equals(offer.Key)) { tether = null; }
-            float siteSeconds = 0f;
-            float leash = LeaseRules.DefaultLeash;
+            // A new tether asks where the bot's current work is; anything else where the offer is.
             var site = HullOf(offer.SiteHull);
-            if (hold == LeaseHold.Tether)
-            {
-                // The tether's own leash (<ReactorFuel leash>) decides whether the current work is within reach of it.
-                leash = Executor.Spec(offer.Key.Kind).Leash?.Invoke() ?? LeaseRules.DefaultLeash;
-                var currentSite = current == null ? null : HullOf(current.Offer.SiteHull);
-                if (currentSite != null && site != null) { siteSeconds = HullChart.Seconds(currentSite, site); }
-            }
-            else if (tether?.TetherHull != null && site != null) { siteSeconds = HullChart.Seconds(site, tether.TetherHull); }
+            bool beyond = hold != LeaseHold.Tether ? Beyond(tether, site)
+                : current != null && site != null && HullOf(current.Offer.SiteHull) is Hull at && at.Submarine != site.Submarine && !WorldState.IsCrewSub(at.Submarine);
             return LeaseRules.Admit(offer, current != null, current != null ? current.ToRow() : default, now, ClearingHouse.Horizon,
-                tether != null, tether != null ? tether.ToRow() : default, siteSeconds, alternatives, leash);
+                tether != null, tether != null ? tether.ToRow() : default, beyond, alternatives);
         }
 
         /// <summary>
@@ -229,7 +218,7 @@ namespace CrewWorkPriorities
             }
             else if (admit.Verdict == AdmitVerdict.GrantAndDropTether && AnyTetherOf(bot) is BoardLease dropped)
             {
-                End(dropped, LeaseEnd.Fallback, $"去救人（{lease.Label}）", silent: false);
+                End(dropped, LeaseEnd.Fallback, $"沒有別人能去：{lease.Label}", silent: false);
             }
             Character before = null;
             // One holder per key (a pinned key is its bot's own: another bot asking for it is a publisher's slip, handed over too).

@@ -66,7 +66,7 @@
   <cwp.setting.homefixes.summary>Сводка в порту</cwp.setting.homefixes.summary>
   <cwp.setting.homefixes.summary.desc>Одна строка сводки в консоли и по рации, когда стыковка завершена.</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.playercare>Раненые игроки на станции: без лимита рук</cwp.setting.homefixes.playercare>
-  <cwp.setting.homefixes.playercare.desc>Лимит рабочих рук на станции не мешает лечить игрока, раненного на нашей станции; вахта на подлодке, привязка и сбор на борт действуют как прежде.</cwp.setting.homefixes.playercare.desc>
+  <cwp.setting.homefixes.playercare.desc>Лимит рабочих рук на станции не мешает лечить игрока, раненного на нашей станции; вахта и сбор на борт действуют как прежде.</cwp.setting.homefixes.playercare.desc>
   <cwp.setting.homefixes.cleanupcrates>Не носить в ящики для уборки</cwp.setting.homefixes.cleanupcrates>
   <cwp.setting.homefixes.cleanupcrates.desc>При переноске на станции и выборе ящика на крайний случай пропускаются ящики, которые опустошает ванильный приказ «Убрать предметы» (тег allowcleanup и стоят на полу, например металлические ящики в доке; ящики на стеллаже или поддоне используются как обычно); ванильная уборка больше не берет предметы, место которых в таком ящике. Выкл.: как в ранних 2.22.7.</cwp.setting.homefixes.cleanupcrates.desc>
   <cwp.setting.homefixes.stationspares>Беречь неполные баллоны станции</cwp.setting.homefixes.stationspares>
@@ -371,8 +371,8 @@
   <cwp.setting.fieldsoffire.large>Крупный враг от силы</cwp.setting.fieldsoffire.large>
   <cwp.setting.fieldsoffire.sight>Скала мешает прикрытию</cwp.setting.fieldsoffire.sight>
   <cwp.setting.fieldsoffire.sight.desc>Если между орудием и врагом скала, прикрытия нет.</cwp.setting.fieldsoffire.sight.desc>
-  <cwp.setting.gunnery.watch>Дежурство у орудия</cwp.setting.gunnery.watch>
-  <cwp.setting.gunnery.watch.desc>На ходу один бот остается у орудия.</cwp.setting.gunnery.watch.desc>
+  <cwp.setting.gunnery.watch>Вахта на судне</cwp.setting.gunnery.watch>
+  <cwp.setting.gunnery.watch.desc>На судне всегда остаётся один бот, и у причала, и в море: меняет топливные стержни, идёт на течи и пожары, обходит отсеки, а в остальное время сидит у орудия.</cwp.setting.gunnery.watch.desc>
   <cwp.setting.gunnery.watchpriority>Приоритет дежурства</cwp.setting.gunnery.watchpriority>
   <cwp.setting.gunnery.shift>Смена дежурства (с)</cwp.setting.gunnery.shift>
   <cwp.setting.gunnery.swapskill>Выигрыш в навыке для перехода</cwp.setting.gunnery.swapskill>
@@ -510,17 +510,8 @@
   <cwp.setting.reactorfuel.burndown.desc>Стержни дожигаются до конца, а не вынимаются раньше времени.</cwp.setting.reactorfuel.burndown.desc>
   <cwp.setting.reactorfuel.putaway>Убирать то, что вынуто</cwp.setting.reactorfuel.putaway>
   <cwp.setting.reactorfuel.putaway.desc>То, что вынуто из реактора, убирает тот, кто это вынул.</cwp.setting.reactorfuel.putaway.desc>
-  <cwp.setting.reactorfuel.warden>Дежурный у реактора</cwp.setting.reactorfuel.warden>
-  <cwp.setting.reactorfuel.warden.desc>Если в реакторе можно только менять один стержень на другой, один бот следит за тем, как догорает последний.</cwp.setting.reactorfuel.warden.desc>
-  <cwp.setting.reactorfuel.horizon>Начало дежурства при (с)</cwp.setting.reactorfuel.horizon>
-  <cwp.setting.reactorfuel.leash>Как далеко отходит дежурный (с)</cwp.setting.reactorfuel.leash>
-  <cwp.setting.reactorfuel.margin>Запас времени дежурного (с)</cwp.setting.reactorfuel.margin>
-  <cwp.setting.reactorfuel.swapat>Менять при (с)</cwp.setting.reactorfuel.swapat>
-  <cwp.setting.reactorfuel.lastswapat>Менять последний стержень при (с)</cwp.setting.reactorfuel.lastswapat>
-  <cwp.setting.reactorfuel.stage>Где ждет следующий стержень</cwp.setting.reactorfuel.stage>
-  <cwp.setting.reactorfuel.stagewalk>Шкаф достаточно близко (с)</cwp.setting.reactorfuel.stagewalk>
-  <cwp.setting.reactorfuel.chain>Остатки один за другим</cwp.setting.reactorfuel.chain>
-  <cwp.setting.reactorfuel.chain.desc>Пока дежурный следит за реактором, короткие остатки ставятся один за другим.</cwp.setting.reactorfuel.chain.desc>
+  <cwp.setting.reactorfuel.margin>Запас времени на дорогу (с)</cwp.setting.reactorfuel.margin>
+  <cwp.setting.reactorfuel.lastswapat>Менять стержень при (с)</cwp.setting.reactorfuel.lastswapat>
   <cwp.setting.weldreach.enabled>Включено</cwp.setting.weldreach.enabled>
   <cwp.setting.weldreach.enabled.desc>При сварке учитывается настоящая длина луча, а для пробоин вне досягаемости составляется план.</cwp.setting.weldreach.enabled.desc>
   <cwp.setting.weldreach.maxwait>Ждать воду (с)</cwp.setting.weldreach.maxwait>
@@ -1089,8 +1080,6 @@
   <cwp.setting.combatfixes.armoryammo.desc>Перед собственной вылазкой команды (не по приказу игрока) пополняются боеприпасы к оружию в руках, но само оружие не берется; пополнение идет после сопровождения. Выкл.: ванильное поведение (без пополнения).</cwp.setting.combatfixes.armoryammo.desc>
   <cwp.setting.combatfixes.fightback>Отстреливаться во время ремонта</cwp.setting.combatfixes.fightback>
   <cwp.setting.combatfixes.fightback.desc>Под огнем (стреляет вражеская подлодка, монстры пробивают корпус) руки делятся между орудиями и пробоинами по прогнозу: орудие, которое достает до врага, не остается без стрелка и боеприпасов, если только уход стрелка не спасает подлодку. Сначала завариваются важные пробоины, а если подлодка не выдержит раньше врага, вам скажут, куда уходить. Выкл.: постоянные доли команды для борьбы с повреждениями и в кризис.</cwp.setting.combatfixes.fightback.desc>
-  <cwp.setting.homefixes.keepwatch>Постоянная вахта на подлодке</cwp.setting.homefixes.keepwatch>
-  <cwp.setting.homefixes.keepwatch.desc>Вахтенный считается на посту, пока он на борту и в пределах привязки, чем бы ни занимался; если ванильная игра снимает его задачу, она возвращается; в бою и при затоплении вахта не меняется. Выкл.: вахта из 2.22.7.</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationdefence>Оборона станции</cwp.setting.homefixes.stationdefence>
   <cwp.setting.homefixes.stationdefence.desc>На случай нападения на вашу станцию есть план: мелкие дела и походы на станцию прекращаются, когда враг внутри, пробита стена или нападают вражеская подлодка или люди (существо, которое только плавает снаружи или грызет корпус и не может его пробить, не в счет); все, кто отбивает абордаж, дерутся и здесь, а между боями охраняют людей и реактор; один бот остается на подлодке. Против сильного врага одинокий боец один раз ждет других, не дольше 10 секунд. Если бой не выиграть, все возвращаются на борт и забирают тех, кто без сознания, но никогда — пока на станции есть игрок на ногах; сама подлодка не отчаливает. Выкл.: ванильный бой и только обычные реплики при вторжении.</cwp.setting.homefixes.stationdefence.desc>
   <cwp.setting.homefixes.responseorder>Проверять порядок действий</cwp.setting.homefixes.responseorder>
@@ -1259,7 +1248,6 @@
   <cwp.choice.all>Все</cwp.choice.all>
   <cwp.choice.ask>Спрашивать</cwp.choice.ask>
   <cwp.choice.auto>Авто</cwp.choice.auto>
-  <cwp.choice.cabinet>Шкаф</cwp.choice.cabinet>
   <cwp.choice.care>Полная забота</cwp.choice.care>
   <cwp.choice.best>Лучшее оружие</cwp.choice.best>
   <cwp.choice.changes>Изменения</cwp.choice.changes>
@@ -1275,7 +1263,6 @@
   <cwp.choice.off>Выкл.</cwp.choice.off>
   <cwp.choice.on>Вкл.</cwp.choice.on>
   <cwp.choice.outside>Снаружи</cwp.choice.outside>
-  <cwp.choice.pocket>Карман</cwp.choice.pocket>
   <cwp.choice.problems>Проблемы</cwp.choice.problems>
   <cwp.choice.profile>По профилю</cwp.choice.profile>
   <cwp.choice.recycle>Переработка</cwp.choice.recycle>

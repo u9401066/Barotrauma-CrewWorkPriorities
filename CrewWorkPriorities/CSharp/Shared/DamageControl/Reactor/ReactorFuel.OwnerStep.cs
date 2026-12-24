@@ -1,7 +1,7 @@
 // 2.22.8 (K3, SPEC-2.22.8 §3.7): the reactor owner's second. Per watched reactor: the reading (the damage-control need, the
 // meltdown model, PowerFeed's starved causes, the 2.20.7 swap path's ask), the mode by ReactorRules (OwnerHold dwell), the one
 // offer on the reactor's Fuel key (class by the most urgent need: Ship for overheating, no power, a source down, an overload
-// or a rod swap; Station or Ship by the safe clock for the warden, as 2.21.0; Upkeep for the auto chore), and the executor
+// or a rod swap; Upkeep for the auto chore), and the executor
 // switched at the holder's safe point when the mode changed under a held lease. Hot path (ReactorOwner.Publish): no LINQ,
 // no allocation but a label on a mode change and the switch's closure.
 using Barotrauma;
@@ -15,8 +15,6 @@ namespace CrewWorkPriorities
     {
         /// <summary>A swap the 2.20.7 path asked for stays wanted this long without being asked again (it asks once a second).</summary>
         private const double SwapAskHold = 3.0;
-        /// <summary>The warden's assessment counts this long (it runs once a second in Check).</summary>
-        private const double AssessFresh = 2.5;
 
         /// <summary>Once a second (ReactorOwner.Publish): every watched reactor's owner step; off, any owner offer is withdrawn.</summary>
         internal static void PublishOwners(double now)
@@ -56,7 +54,7 @@ namespace CrewWorkPriorities
                 seat.PlayerKept = false;
             }
             NotePlayerKept(seat, reactor);
-            string idle = IdleWhy(watch, seat, mode, now);
+            string idle = IdleWhy(watch, mode);
             if (idle != null)
             {
                 Withdraw(watch, idle);
@@ -65,12 +63,11 @@ namespace CrewWorkPriorities
             WorkFeed.Publish(OwnerOffer(watch, seat, mode));
             seat.Published = true;
             seat.Idle = null;
-            watch.View.Published = mode == ReactorMode.Ward;
             var lease = seat.Lease;
             if (lease == null || !lease.Live || Leases.Holder(lease.Key) != lease)
             {
                 // Recheck 3 (r3b-1): an operate or swap offer nobody holds (the round line's 有工作沒主人).
-                if (mode != ReactorMode.Ward) { unheldSeconds++; }
+                unheldSeconds++;
                 return;
             }
             if (seat.Exec != mode && seat.Pending != mode && lease.State != LeaseState.Parked) { QueueSwitch(watch, seat, lease, mode); }
@@ -98,19 +95,17 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Why no owner offer stands now (null: one does): a player at the controls (the player's settings win), the meltdown
-        /// blast coming (Leave: nobody goes), or Ward without the warden's own need (its assessment fresh, no rod job running).
+        /// Why no owner offer stands now (null: one does): nothing to do, a player at the controls (the player's settings win), a bot
+        /// ordered to operate it, or the meltdown blast coming (Leave: nobody goes).
         /// </summary>
-        private static string IdleWhy(Watch watch, Seat seat, ReactorMode mode, double now)
+        private static string IdleWhy(Watch watch, ReactorMode mode)
         {
+            if (mode == ReactorMode.Idle) { return "沒有要做的"; }
             if (mode == ReactorMode.Leave) { return "熔毀撤離：沒人去反應爐"; }
-            if (mode != ReactorMode.Ward && mode != ReactorMode.Swap && PlayerHere(watch.Item)) { return "玩家在控制台"; }
+            if (mode == ReactorMode.Swap) { return null; }
+            if (PlayerHere(watch.Item)) { return "玩家在控制台"; }
             // 2.22.8 review (reactor-power-6): an order to operate it wins; the owner does not sit idle holding the lease.
-            if (mode != ReactorMode.Ward && mode != ReactorMode.Swap && OrderedOnto(watch.Reactor)) { return "有人奉命操作反應爐（命令優先）"; }
-            if (mode != ReactorMode.Ward) { return null; }
-            var v = watch.View;
-            if (!v.Needs || now - seat.AssessedAt > AssessFresh || jobs.ContainsKey(watch.Item)) { return "沒有要做的"; }
-            return null;
+            return OrderedOnto(watch.Reactor) ? "有人奉命操作反應爐（命令優先）" : null;
         }
 
         /// <summary>A bot has a current order operating <paramref name="reactor"/> (no LINQ).</summary>
@@ -128,13 +123,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The owner's offer on the reactor's Fuel key: Ward the warden's own (Station, Ship inside the recall window); Cool and
-        /// PowerUp Ship with the meltdown's or the power clock and the device lives (Weights.DeviceLivesMeltdown / Power × aboard,
+        /// The owner's offer on the reactor's Fuel key: Cool and PowerUp Ship with the meltdown's or the power clock and the device lives (Weights.DeviceLivesMeltdown / Power × aboard,
         /// §4.2); Swap Ship with the safe seconds as errand 28 had them; Auto Upkeep (Rest-layer points), Ship while an overload is live (PowerFeedLives × aboard).
         /// </summary>
         private static WorkOffer OwnerOffer(Watch watch, Seat seat, ReactorMode mode)
         {
-            if (mode == ReactorMode.Ward) { return OfferFor(watch); }
             var item = watch.Item;
             var w = Weights.Default;
             int aboard = Math.Max(1, HazardMap.Aboard());
@@ -155,7 +148,7 @@ namespace CrewWorkPriorities
             {
                 ReactorMode.Cool => DamageControl.MeltdownSeconds(watch.Reactor),
                 ReactorMode.PowerUp => DamageControl.PowerClock,
-                ReactorMode.Swap => float.IsInfinity(watch.View.Safe) || float.IsNaN(watch.View.Safe) ? Settings.Lead : Math.Max(0f, watch.View.Safe),
+                ReactorMode.Swap => float.IsInfinity(watch.Clock.Safe) || float.IsNaN(watch.Clock.Safe) ? Settings.Lead : Math.Max(0f, watch.Clock.Safe),
                 _ => float.PositiveInfinity,
             };
             var stake = cls == WorkClass.Upkeep ? new Stake(Layer.Rest, 0f, 0f, w.DefaultWork, points: Config.MinPriority) : new Stake(Layer.Ship, lives, w.LifeQ, w.DefaultWork);
@@ -170,7 +163,6 @@ namespace CrewWorkPriorities
             if (seat.Published)
             {
                 seat.Published = false;
-                watch.View.Published = false;
                 WorkFeed.Resolve(FuelKey(watch.Item), WorkOutcome.Gone, why);
             }
             if (seat.Idle == why) { return; }
@@ -187,14 +179,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// At the safe point: still this lease and this mode → the warden's state forgotten (its objective, its staged rod put
-        /// away) or the operate objective dropped, the owner's rod job dropped for a more urgent mode, then the new executor.
+        /// At the safe point: still this lease and this mode → the operate objective dropped, the owner's rod job dropped for a more
+        /// urgent mode, then the new executor.
         /// </summary>
         private static void SwitchTo(Watch watch, Seat seat, BoardLease lease, ReactorMode mode)
         {
             if (seat.Lease != lease || !lease.Live || seat.Mode != mode || seat.Pending != mode) { return; }
             var from = seat.Exec;
-            if (WardenOf(lease) is Warden w) { Forget(w, $"反應爐主人改去{ModeWord(mode)}"); }
             bool operate = mode is ReactorMode.Cool or ReactorMode.PowerUp or ReactorMode.Auto;
             if (!operate) { StopOperate(seat, lease.Bot); }
             if (from == ReactorMode.Swap && ReactorRules.Urgency(mode) > ReactorRules.Urgency(ReactorMode.Swap)) { DropOwnedJob(watch, $"改去{ModeWord(mode)}"); }
@@ -239,46 +230,41 @@ namespace CrewWorkPriorities
             if (lease.Live) { Leases.Release(lease, LeaseEnd.Done, "改回自動控制了"); }
         }
 
-        /// <summary>The owner's rod job dropped for a more urgent mode (its rods put away as a failed swap's).</summary>
-        private static void DropOwnedJob(Watch watch, string why)
+        /// <summary>The owner's rod job dropped: for a more urgent mode, or (<paramref name="leaveSpare"/>) for the next owner, who finds the rod (<see cref="PutBack"/>).</summary>
+        private static void DropOwnedJob(Watch watch, string why, bool leaveSpare = false)
         {
             if (!jobs.TryGetValue(watch.Item, out var job) || !job.Owned) { return; }
             jobs.Remove(watch.Item);
             var manager = ManagerOf(job.Bot);
             if (manager != null && manager.Objectives.Contains(job.Objective)) { Executor.Trips.Drop(manager, job.Objective, TripEnd.Preempted, why); }
-            var spare = job.Objective.Spare;
-            if (Settings.PutAway)
-            {
-                var held = new System.Collections.Generic.List<Item>(job.Objective.TakenOut);
-                if (spare != null && !spare.Removed && spare.GetRootInventoryOwner() == job.Bot) { held.Add(spare); }
-                QueueStow(job.Bot, held, GameClock.Now);
-            }
+            PutBack(job, leaveSpare, GameClock.Now);
             CrewWorkPriorities.Log.Detail(LogArea.Damage, $"[CWP 反應爐] {Label(watch.Item)}：{job.Bot.Name} 的「{job.Objective.What}」先停（{why}）");
         }
 
         /// <summary>
         /// The 2.20.7 swap path (Check) wants a rod swapped on this reactor: noted for the owner's Swap mode (in danger: the
-        /// early swap). The owner's bot when it holds the lease in Swap mode and may go now; null: the owner's offer says it.
+        /// early swap). The owner's bot when it holds the lease in Swap mode and may go now, from our station too; null: the owner's
+        /// offer says it.
         /// </summary>
         private static Character TakeSwap(Watch watch, double now)
         {
             var seat = watch.Seat;
             seat.SwapAsk = now;
-            seat.SwapDanger = watch.View.Danger != null;
+            seat.SwapDanger = watch.Clock.Danger != null;
             var lease = seat.Lease;
             if (lease == null || !lease.Live || lease.State == LeaseState.Parked || seat.Exec != ReactorMode.Swap || lease.Bot == null) { return null; }
             var bot = lease.Bot;
-            return WorldState.IsAvailable(bot) && !bot.LockHands && WorldState.IsAboard(bot, watch.Item.Submarine) ? bot : null;
+            return WorldState.IsAvailable(bot) && !bot.LockHands && (WorldState.IsAboard(bot, watch.Item.Submarine) || HomeScope.IsAtHome(bot)) ? bot : null;
         }
 
         /// <summary>The owner's lease on <paramref name="reactor"/> (null: the owner is off or nobody holds it).</summary>
         private static BoardLease OwnerLease(Item reactor) =>
             OwnerOn && reactor != null && watches.TryGetValue(reactor, out var watch) && watch.Seat.Lease is BoardLease l && l.Live && Leases.Holder(l.Key) == l ? l : null;
 
-        /// <summary>A mode in a word for the lines (看守, 降溫, 上電, 換燃料, 改自動, 撤離).</summary>
+        /// <summary>A mode in a word for the lines (沒事, 降溫, 上電, 換燃料, 改自動, 撤離).</summary>
         internal static string ModeWord(ReactorMode mode) => mode switch
         {
-            ReactorMode.Ward => "看守",
+            ReactorMode.Idle => "沒事",
             ReactorMode.Cool => "降溫",
             ReactorMode.PowerUp => "上電",
             ReactorMode.Swap => "換燃料",

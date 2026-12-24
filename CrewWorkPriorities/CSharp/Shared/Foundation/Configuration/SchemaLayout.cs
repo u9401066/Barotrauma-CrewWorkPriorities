@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
             // Restore (Advanced); doorboard also reaches incidentfixes.recoverydoors and shipfixes.pressuredoors (their
             // publishers state intents when it is on; their labels are unchanged). The K5 and K6 switches of FIXPLAN-1218
             // §3.1-§3.3 (combatfixes armedwindow escortgap escortammo gunnergrace stableline armoryammo, incidentfixes
-            // covertenure, homefixes keepwatch stationpatient, carefixes opiateguard lifefirst needlerenew deusizine castbandage
+            // covertenure, homefixes stationpatient, carefixes opiateguard lifefirst needlerenew deusizine castbandage
             // bloodfit missingnow memokey arrestfirst) are Restore too (false is the 2.22.7 path) and apply at once.
             "shipfixes.powerfeed",
             // 2.22.9 (C0, SPEC-2.22.9 §3.4, decisionLog G20): the reclassification review. Each of these runs no CWP code for its
@@ -80,8 +80,8 @@ namespace CrewWorkPriorities
             "homefixes.craft", "homefixes.deconbin", "homefixes.stock", "homefixes.summary", "homefixes.rest", "shipfixes.ascend",
             "shipfixes.airalert", "gearfixes.approach",
             // 2.22.10 (C0, SPEC-2.22.10 §3.1, D-10.2, decisionLog "2.22.10 reclassification"): five batch-B keys whose false runs
-            // no CWP code for their behaviour (no advice sentence, no round-end tags, no width folding, no station-patient clock
-            // or yield, no sortie ammo top-up). keepwatch, stableline, surgerycall and cleanupcrates failed (false runs the older
+            // no CWP code for their behaviour (no advice sentence, no round-end tags, no width folding, no station-patient clock,
+            // no sortie ammo top-up). keepwatch (gone in 2.27.0), stableline, surgerycall and cleanupcrates failed (false runs the older
             // rule) and stay Restore until 2.23 with the other kept keys (Fixes.KeptRows).
             "homefixes.stationadvice", "homefixes.endtags", "homefixes.widthfold", "homefixes.stationpatient", "combatfixes.armoryammo",
             // 2.25.2 (package F): the split between the guns and the leaks under fire by a forecast (false = the fixed shares).

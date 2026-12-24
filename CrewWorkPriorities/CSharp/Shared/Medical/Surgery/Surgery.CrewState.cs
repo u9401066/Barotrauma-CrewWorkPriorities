@@ -48,7 +48,6 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Character, PlayerNote> playerNotes = new Dictionary<Character, PlayerNote>();
             public readonly Dictionary<Character, Promise> promises = new Dictionary<Character, Promise>();
             public readonly List<(int Slot, Worth Worth)> clearable = new List<(int, Worth)>();
-            public readonly Dictionary<Character, (WorkKey Key, string Label, double At)> handoffs = new Dictionary<Character, (WorkKey, string, double)>();
             public readonly Dictionary<Character, StationWait> stationWaits = new Dictionary<Character, StationWait>();
             public int StationReasons;
             public readonly Dictionary<ItemPrefab, Kind> kinds = new Dictionary<ItemPrefab, Kind>();

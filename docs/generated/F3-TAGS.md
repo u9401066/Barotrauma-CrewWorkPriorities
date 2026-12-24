@@ -3,7 +3,7 @@
 
 Every `[CWP <tag>]` CWP prints, by the log area `cwp_log <area> key|detail|off` and `<Logging detail>` open (`Foundation/Diagnostics/LogAreas.cs`). **Key** tags print by default; the others are detail lines of their area (every line also goes to the log file). The lines follow the player's language, the tags stay as they are. 每個 `[CWP 標籤]` 屬於哪一區、預設是否顯示、在哪些檔案印出；內容跟著玩家的語言，標籤不變。
 
-143 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
+144 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
 
 Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報告`, `效能`, `自檢`, `手術`, `留船`, `潛水裝`, `駕駛`, `出港`, `庫存`.
 
@@ -14,6 +14,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 事故]` | incidents |  | `App/Outcomes/Outcomes.Incidents.cs`, `Board/Incidents/IncidentBook.Hazard.cs`, `Logistics/Salvage/PostBattle.cs` |
 | `[CWP 交班]` | hand-over |  | `Escort/Order/Escort.Taken.cs` |
 | `[CWP 人手]` | hands |  | no literal (printed through a variable) |
+| `[CWP 值班]` |  |  | no literal (printed through a variable) |
 | `[CWP 協作]` | teamwork |  | `Medical/Surgery/AIObjectiveToBed.Room.cs`, `Teamwork/Assistance/Teamwork.Ashore.cs`, `Teamwork/Assistance/Teamwork.Board.cs`, `Teamwork/Assistance/Teamwork.Help.cs` and 5 more |
 | `[CWP 名冊]` | roster |  | no literal (printed through a variable) |
 | `[CWP 執行器]` | actuator |  | `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs`, `Board/Execution/Executor.TripGuard.cs`, `Board/Execution/Labels.cs` |
@@ -59,7 +60,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 巡房]` | ward round |  | `Medical/Rounds/Rounds.Board.cs`, `Medical/Rounds/Rounds.Dressings.cs`, `Medical/Rounds/Rounds.Visits.cs` |
 | `[CWP 後排救護]` | rear-line care |  | `Medical/FirstAid/RearAid.cs` |
 | `[CWP 急救]` | first aid |  | `Medical/FirstAid/FirstAidRules.Held.cs`, `Medical/FirstAid/MedicDuty.cs`, `Medical/FirstAid/RescueGate.cs`, `Medical/FirstAid/Resuscitation.Across.cs` and 9 more |
-| `[CWP 手術]` | surgery |  | `Medical/Surgery/AIObjectiveOperate.cs`, `Medical/Surgery/Surgery.Arrest.cs`, `Medical/Surgery/Surgery.BedRange.cs`, `Medical/Surgery/Surgery.Board.cs` and 14 more |
+| `[CWP 手術]` | surgery |  | `Medical/Surgery/AIObjectiveOperate.cs`, `Medical/Surgery/Surgery.Arrest.cs`, `Medical/Surgery/Surgery.BedRange.cs`, `Medical/Surgery/Surgery.Board.cs` and 13 more |
 | `[CWP 手術台]` | operating table |  | `Medical/Surgery/TablePrep.cs` |
 | `[CWP 掃描器]` | scanner |  | `Medical/Supplies/HealthScanner.Choice.cs`, `Medical/Supplies/HealthScanner.Upkeep.cs` |
 | `[CWP 生命徵象]` | vital signs |  | `Medical/Triage/Triage.Neurotrauma.cs` |
@@ -139,9 +140,9 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | Tag | In English | Key | Printed in |
 | --- | --- | --- | --- |
 | `[CWP 出港]` | departure |  | `Logistics/Departure/Departure.Home.cs`, `Logistics/Departure/Departure.Machine.cs`, `Logistics/Departure/Departure.Missing.cs`, `Logistics/Departure/Departure.Pilot.cs` and 2 more |
-| `[CWP 哨站]` | station |  | `Crew/HomeScope/HomeScope.Staffing.cs`, `Crew/HomeScope/HomeScope.cs`, `Logistics/Harbor/Harbor.Carries.cs`, `Logistics/HomeLoop/StationHands.Show.cs` and 7 more |
+| `[CWP 哨站]` | station |  | `Crew/HomeScope/HomeScope.Staffing.cs`, `Crew/HomeScope/HomeScope.cs`, `Logistics/Harbor/Harbor.Carries.cs`, `Logistics/HomeLoop/StationHands.Show.cs` and 6 more |
 | `[CWP 接線]` | wiring |  | `Logistics/PowerWiring/PowerWiring.Connect.cs`, `Logistics/PowerWiring/PowerWiring.cs` |
-| `[CWP 母港]` | home port |  | `Dev/DevTest.HarborSmoke.cs`, `Logistics/Harbor/Harbor.Stay.cs`, `Logistics/HomeLoop/HomeLoop.Console.cs`, `Logistics/HomeLoop/Household.Say.cs` and 1 more |
+| `[CWP 母港]` | home port |  | `Dev/DevTest.HarborSmoke.cs`, `Logistics/Harbor/Harbor.Stay.cs`, `Logistics/HomeLoop/HomeLoop.Console.cs`, `Logistics/HomeLoop/Household.Say.cs` |
 | `[CWP 清潔]` | cleaning |  | `Logistics/Cleaning/Cleaning.cs` |
 | `[CWP 玩家要求]` | player requests |  | `Teamwork/Requests/PlayerRequests.Book.cs`, `Teamwork/Requests/PlayerRequests.Reply.cs`, `Teamwork/Requests/PlayerRequests.cs` |
 | `[CWP 蟲巢]` | nests |  | `Logistics/Cleaning/Nests.cs` |

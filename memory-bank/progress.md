@@ -272,6 +272,8 @@ shipped; the owner tests in play.
     The real rules run offline over a save and 400,000 random tables; built on both sides and with the harness. **Not run in the game.**
     Reviewed the same day: emptied tanks may cross back to be filled, a full sub at home sells again instead of waiting for a carry that is gone,
     a stock job handed over goes on, "to be bought" only for what the crew doesn't make itself.
+  - [x] **The ship's watch** (2026-12-24, merged, G72): one hand keeps the boat, docked and at sea, in place of the reactor warden, the dock watch and
+    the gun watch's own roster; changing a rod is ordinary exclusive work. Built on both sides and with the harness. **Not run in the game.**
 - [ ] **2.28.0** The enemy crews' skill as the player's choice, shipped as vanilla, and PvP (G55, G56, G60).
 - [ ] The leftovers of 2.25.2 (what only play can show, native readers), the 48 kept switches, Gun/Watch on the
   board, S2 (R38/R23) and the older lists: see ROADMAP.

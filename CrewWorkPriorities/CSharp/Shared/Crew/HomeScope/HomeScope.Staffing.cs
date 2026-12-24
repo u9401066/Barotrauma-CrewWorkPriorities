@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
         internal static Func<Character, bool> CwpStationJob = c => false;
 
         /// <summary>
-        /// 2.22.1: a sub watch holds the Keep lease aboard (SubWatch.Held), so the gate keeps no further bot back for the sub
+        /// 2.22.1: the ship's watch holds the Keep lease aboard (ShipWatch), so the gate keeps no further bot back for the sub
         /// (<see cref="SubWatchFor"/>: the sub count is 0 then, else &lt;Home subwatch&gt;). Set in App/Wiring.cs.
         /// </summary>
         internal static Func<bool> WatchHeld = () => false;
@@ -178,18 +178,6 @@ namespace CrewWorkPriorities
         internal static Func<Character, string> Tethered = c => null;
 
         /// <summary>
-        /// 2.22.8 (FIXPLAN-1218 8S-1, &lt;HomeFixes keepwatch&gt;): the sub watch whose Keep lease is parked (an order, a reflex):
-        /// it still takes no ordinary station work. Set by SubWatch each second (null: none); cleared at the round start.
-        /// </summary>
-        internal static ref Character KeepParked => ref Mine.KeepParked;
-
-        /// <summary>
-        /// 2.22.8 (8S-2, &lt;HomeFixes stationpatient&gt;): the sub watch whose tether gives way for a player hurt in our station
-        /// (SubWatch widens its leash to him meanwhile): it may take that rescue. Set by SubWatch (null: none).
-        /// </summary>
-        internal static ref Character KeepYielding => ref Mine.KeepYielding;
-
-        /// <summary>
         /// The bot may take this target where it is: always off the station; in our station while it is home, by <see cref="WhyNotAt"/>.
         /// <paramref name="capExempt"/> (hotfix 2.22.6.1, H3): the station hands cap doesn't count (a player patient);
         /// <paramref name="crewLife"/> (2.25.1): the life is one of the crew's (<see cref="StationGate"/>).
@@ -212,18 +200,11 @@ namespace CrewWorkPriorities
                 if (!quiet) { NoteRefusal(bot, kind, AlarmWords); }
                 return AlarmWords;
             }
-            // 2.21.0: a bot minding something (the reactor warden's tether, Board/Roster) takes no ordinary station work.
-            // 2.22.8 stationpatient: the watch's tether gives way for a hurt player's rescue (KeepYielding).
-            if (!lifeCritical && Tethered(bot) is string tether && !(kind == HomeWork.Rescue && bot == KeepYielding))
+            // 2.21.0: a bot with a tether (the ship's watch, Board/Roster) takes no ordinary station work.
+            if (!lifeCritical && Tethered(bot) is string tether)
             {
                 if (!quiet) { NoteRefusal(bot, kind, tether); }
                 return tether;
-            }
-            // 2.22.8 keepwatch: nor does a watch whose lease is parked for a moment.
-            if (!lifeCritical && bot == KeepParked)
-            {
-                if (!quiet) { NoteRefusal(bot, kind, "值班暫停中"); }
-                return "值班暫停中";
             }
             // A bot already on a station target keeps it while it is among the first to the cap, and isn't sent off by the watch.
             bool incumbent = stationWorkers.Contains(bot);

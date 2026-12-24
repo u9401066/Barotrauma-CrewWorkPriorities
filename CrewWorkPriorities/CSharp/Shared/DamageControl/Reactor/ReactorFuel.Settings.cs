@@ -29,9 +29,8 @@ namespace CrewWorkPriorities
             /// <summary>Say it on the radio at sea when the fuel gets that low.</summary>
             public static bool Warn = true;
             /// <summary>
-            /// 2.20.7: the bot sent for a swap waits at the reactor until the worn rod is down to the recycle line (the vanilla
-            /// recipe takes a rod at 10 % or less; never above &lt;ReactorFuel low&gt;), unless it would run out first: no more
-            /// 11-13 % rods nobody can reload or recycle. false: swapped when the bot gets there (2.20.6).
+            /// 2.20.7: the bot sent for a swap waits at the reactor, the next rod in hand. 2.27.0: until the worn one has
+            /// <see cref="LastSwapAt"/> seconds left, at once in danger (<see cref="HoldReason"/>). false: swapped when the bot gets there.
             /// </summary>
             public static bool Wait = true;
             /// <summary>
@@ -65,31 +64,10 @@ namespace CrewWorkPriorities
             /// false: vanilla's put-away (2.20.6).
             /// </summary>
             public static bool PutAway = true;
-            /// <summary>
-            /// 2.21.0, the reactor warden (the Fuel kind of the work board): on a main-sub reactor that can only swap one for
-            /// one, one bot minds the last stretch of a rod (or a leftover), the next rod staged, near the reactor, and swaps at
-            /// about 0 % (<see cref="SwapAt"/>). Also turns on the fixes D1-D4 (rods judged in condition points, the burn read
-            /// exactly, fuel trips not deferred when the reactor would run dry, no rods from inside worn gear). false (or the
-            /// board's fuel kind off): 2.20.7 exactly. The round-only switch of cwp_board legacy.
-            /// </summary>
-            public static bool Warden = true;
-            /// <summary>Seconds the critical rod still lasts (expected) when a warden starts minding it (a leftover is minded whatever it lasts).</summary>
-            public static float Horizon = 180f;
-            /// <summary>The farthest the warden may be from the reactor, in walking seconds (less when the safe seconds run short).</summary>
-            public static float Leash = 45f;
-            /// <summary>Seconds kept in hand on top of walking back and fetching the rod.</summary>
+            /// <summary>Seconds kept in hand on top of the walk when damage control asks whether a fuel trip can wait (<see cref="FuelUrgent"/>).</summary>
             public static float Margin = 15f;
-            /// <summary>The warden swaps when the rod has this many seconds left at the burn now, while the other live rods carry the load.</summary>
-            public static float SwapAt = 1f;
-            /// <summary>...and this many on the last live rod (its death darkens the reactor).</summary>
+            /// <summary>The bot waiting at the reactor swaps when the worn rod has this many seconds left at the burn now.</summary>
             public static float LastSwapAt = 5f;
-            /// <summary>Where the next rod waits: "auto" (reserved in its home cabinet when that is within <see cref="StageWalk"/> of the reactor, else in the warden's pocket), "pocket" or "cabinet" (reserved wherever it lies in a cabinet).</summary>
-            public static string Stage = "auto";
-            /// <summary>The home cabinet is close enough to reserve the rod in place (walking seconds to the reactor's room).</summary>
-            public static float StageWalk = 8f;
-            /// <summary>Leftovers that only last the staging round trip are loaded one after another while a warden feeds the reactor (false: a leftover must be worth a refuel trip, as 2.20.7).</summary>
-            public static bool Chain = true;
-
             public static void Load(SectionReader r)
             {
                 Enabled = r.Bool("enabled", true);
@@ -107,15 +85,9 @@ namespace CrewWorkPriorities
                 MinLeft = r.Float("minleft", 0.5f, 0f, 10f);
                 BurnDown = r.Bool("burndown", true);
                 PutAway = r.Bool("putaway", true);
-                Warden = r.Bool("warden", true);
-                Horizon = r.Float("horizon", 180f, 60f, 1200f);
-                Leash = r.Float("leash", 45f, 10f, 120f);
                 Margin = r.Float("margin", 15f, 5f, 60f);
-                SwapAt = r.Float("swapat", 1f, 0.5f, 10f);
                 LastSwapAt = r.Float("lastswapat", 5f, 0.5f, 30f);
-                Stage = r.Choice("stage", "auto", "auto", "pocket", "cabinet");
-                StageWalk = r.Float("stagewalk", 8f, 0f, 30f);
-                Chain = r.Bool("chain", true);
+                r.RetireQuiet(CrewWorkPriorities.Fixes.RetiredIn("ReactorFuel"));
             }
         }
     }

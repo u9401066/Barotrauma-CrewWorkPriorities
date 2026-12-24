@@ -158,14 +158,12 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>Sets a tether's room, leash seconds and refusal words (the Fuel kind every second).</summary>
-        public static void SetTether(BoardLease lease, Hull hull, float leash, string why)
-        {
-            if (lease == null || !lease.Live || lease.Hold != LeaseHold.Tether) { return; }
-            lease.TetherHull = hull ?? lease.TetherHull;
-            lease.Leash = float.IsNaN(leash) ? lease.Leash : Math.Max(0f, leash);
-            if (!string.IsNullOrEmpty(why)) { lease.TetherWhy = why; }
-        }
+        /// <summary>
+        /// Work at <paramref name="site"/> is beyond the tether: off the boat it holds its bot aboard (our own craft docked to her count
+        /// as aboard). The one test for the free test, vanilla's target loops and the admission.
+        /// </summary>
+        internal static bool Beyond(BoardLease tether, Hull site) =>
+            tether?.TetherHull != null && site != null && site.Submarine != tether.TetherHull.Submarine && !WorldState.IsCrewSub(site.Submarine);
 
         /// <summary>
         /// The last round goes, or CWP is unloaded: every lease still live ends. Each one's spec.OnEnd(LeaseEnd.Reset) and Ended run
@@ -301,7 +299,7 @@ namespace CrewWorkPriorities
             WorkBoard.Rerank(lease.Bot);
         }
 
-        /// <summary>Resumes a lease now; its OnResume is queued and the holder re-ranks.</summary>
+        /// <summary>Resumes a lease now; the holder re-ranks.</summary>
         private static void ResumeNow(BoardLease lease, double now)
         {
             if (!lease.Live) { return; }
@@ -316,8 +314,6 @@ namespace CrewWorkPriorities
             lease.ParkedBy = null;
             lease.LastBeat = now;
             Journal.Lease(lease, Journal.VerbResumed, string.IsNullOrEmpty(was) ? "" : $"（剛才：{was}）");
-            var spec = Executor.Spec(lease.Kind);
-            if (spec.OnResume != null) { WorkBoard.Queue(lease.Bot, lease.Kind, () => spec.OnResume(lease)); }
             WorkBoard.Rerank(lease.Bot);
         }
     }

@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
                 return;
             }
             var top = rows.OrderByDescending(r => r.Row.Weight).First();
-            var speaker = SubWatch.Watcher ?? Speech.Anyone(c => HomeScope.IsAtHome(c));
+            var speaker = ShipWatch.Watcher ?? Speech.Anyone(c => HomeScope.IsAtHome(c));
             if (speaker == null) { return; }
             string text = Storage.Then(Lines.Get("house.dock", "到家了，最要緊的是：[item]。", ("item", SaidLine(top.Row))), tip);
             if (!Speech.Say(speaker, Talk.Report, Topic.Readiness, text, "cwphousedock", DockHold, crew: true)) { return; }
@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
             string news = Harbor.LackNews();
             if (news.Length == 0) { return; }
             bool said = ManagerSays(Talk.Report, Topic.Readiness, news, "cwphouselack", LackHold) ||
-                ((SubWatch.Watcher ?? Speech.Anyone(c => HomeScope.IsAtHome(c))) is Character speaker && Speech.Say(speaker, Talk.Report, Topic.Readiness, news, "cwphouselack", LackHold, crew: true));
+                ((ShipWatch.Watcher ?? Speech.Anyone(c => HomeScope.IsAtHome(c))) is Character speaker && Speech.Say(speaker, Talk.Report, Topic.Readiness, news, "cwphouselack", LackHold, crew: true));
             if (said) { Harbor.LackTold(); }
         }
 

@@ -170,7 +170,7 @@ namespace CrewWorkPriorities
         private static string LineFor(Mind mind, string id, int occasion, params (string Key, string Value)[] vars)
         {
             if (string.IsNullOrEmpty(id)) { return ""; }
-            // Another package's own line (e.g. the warden's "fuel.…"): said as it is, without the trait's group.
+            // Another package's own line (e.g. "fuel.…"): said as it is, without the trait's group.
             if (!id.StartsWith("mind.", StringComparison.Ordinal)) { return MindRules.Cut(Lines.Get(id, "", vars)); }
             int n = MindRules.Variant(mind.State.Seed, occasion ^ mind.Occasion++);
             return MindRules.Cut(Lines.Get($"{id}.{GroupOf(mind)}.{n}", Fallback(id), vars));

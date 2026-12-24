@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
             {
                 if (!Config.IsManagedBot(character) || character.AIController is not HumanAIController ai) { return; }
                 if (ai.ObjectiveManager.HasOrder<AIObjectiveExtinguishFires>()) { return; }
-                // 2.21.0: the reactor warden doesn't walk beyond its leash for a fire (Board/Roster).
+                // 2.21.0: the ship's watch doesn't leave the boat for a fire (Board/Roster).
                 if (Config.IsAuthority && Roster.TetherBlocks(character, hull))
                 {
                     __result = false;

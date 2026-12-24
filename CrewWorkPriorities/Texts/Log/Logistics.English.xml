@@ -267,12 +267,6 @@
   <cwplog.78c558d2>enough</cwplog.78c558d2>
   <cwplog.9d51b7ed>not enough</cwplog.9d51b7ed>
   <cwplog.d978f08e>the power doesn't get through</cwplog.d978f08e>
-  <!-- Logistics/HomeLoop/SubWatch.Keep.cs -->
-  <cwplog.1a8d955d>Self-check: [0], watching the sub, was taken for idle ([1])</cwplog.1a8d955d>
-  <cwplog.9ed6d368>Self-check: the sub was in a fight or flooding and the watch changed within [0] s</cwplog.9ed6d368>
-  <cwplog.9eebe5ac>[0] is hurt at the station: [1], watching the sub, may go and help (leash now [2] s)</cwplog.9eebe5ac>
-  <!-- Logistics/HomeLoop/SubWatch.Spec.cs -->
-  <cwplog.32e3cb98>[0] watches the sub ([1])</cwplog.32e3cb98>
   <!-- Logistics/Outfit/AIObjectiveChangeClothes.cs -->
   <cwplog.5ec792ca>gone already</cwplog.5ec792ca>
   <cwplog.6b9b485f>never met [0]</cwplog.6b9b485f>
@@ -357,6 +351,7 @@
   <cwplog.18e5b0f5>always on something more urgent, someone else goes</cwplog.18e5b0f5>
   <cwplog.22dc7bf6>ordinary refuelling at the [0] waits: [1]</cwplog.22dc7bf6>
   <cwplog.23da0f71>[0]% or more</cwplog.23da0f71>
+  <cwplog.26909fac>[0]: [1] wasn't swapped ([2]) → another look in [3] s</cwplog.26909fac>
   <cwplog.42c31506>[0] is broken, no swap until it is repaired</cwplog.42c31506>
   <cwplog.857af303>nobody free to swap it</cwplog.857af303>
   <cwplog.89c37202>not swapped after [0] s</cwplog.89c37202>

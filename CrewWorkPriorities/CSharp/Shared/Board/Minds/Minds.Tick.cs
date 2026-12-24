@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
             foreach (var lease in Leases.All(bot))
             {
                 if (lease == null || lease.State == LeaseState.Parked) { continue; }
-                if (lease.Kind is WorkKind.Gun or WorkKind.Watch or WorkKind.Helm or WorkKind.Fuel or WorkKind.Standby) { return true; }
+                if (lease.Kind is WorkKind.Gun or WorkKind.Keep or WorkKind.Helm or WorkKind.Fuel or WorkKind.Standby) { return true; }
             }
             return false;
         }

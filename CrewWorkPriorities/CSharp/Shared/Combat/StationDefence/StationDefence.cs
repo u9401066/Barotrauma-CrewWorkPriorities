@@ -11,7 +11,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// 哨站防守 (2.23.0, &lt;HomeFixes stationdefence&gt;): what the crew does when our own station is attacked. It only connects
     /// what exists: the armory and the combat loadout arm the fighters (WorldState.Boarded), vanilla's fight loop fights, the
-    /// gunnery mans the guns, the sub watch keeps the sub, the board treats, puts out and seals. New here: the alarm that
+    /// gunnery mans the guns, the ship's watch keeps the sub, the board treats, puts out and seals. New here: the alarm that
     /// stops the chores also while the enemy is still outside, waiting for enough fighters, the guard rooms, and leaving a
     /// lost fight for the sub. It never undocks and never moves a player.
     /// </summary>

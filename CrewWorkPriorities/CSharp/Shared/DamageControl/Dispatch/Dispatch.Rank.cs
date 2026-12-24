@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Fuel rods during damage control (the board deciding the duties): only the bot with the power job; 2.21.0 (D3, with
-        /// the reactor warden's fixes): not deferred either for the warden or for a trip whose reactor would run out before the
+        /// the exact burn): not deferred for a trip whose reactor would run out before the
         /// bot gets there.
         /// </summary>
         internal static bool DefersFuel(Character c) => BoardDecides && DutyOf(c) != Duty.Power && !ReactorFuel.FuelUrgent(c);

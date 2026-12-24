@@ -7,7 +7,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// 2.21 phase 3, the roster sweep: the features' own "is this bot free" tests asked through the roster
     /// (<see cref="Free(Character, in FreeNeed, string)"/>: since 2.22.9 the roster alone decides, D1; a tethered bot, the
-    /// reactor warden, is refused far work and work beyond its leash), and their one-bot jobs ("latches") registered as
+    /// ship's watch, is refused far work and work off the boat), and their one-bot jobs ("latches") registered as
     /// Errand leases (<see cref="Claim"/>, kept for the Tier B paths: a job whose bot stopped doing it for its class's limit
     /// ends early). Keeps the last verdict per site and bot (free, tethered) and every registered job, for
     /// DevTest.SweepSmoke and cwp_board check. Each site keeps its own threshold and extras; only the common part moved.
@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         {
             /// <summary>The roster's verdict (free).</summary>
             public bool New;
-            /// <summary>The bot held a tether (the reactor warden) then.</summary>
+            /// <summary>The bot held a tether (the ship's watch) then.</summary>
             public bool Tethered;
             /// <summary>The bot held an exclusive lease then.</summary>
             public bool Leased;
@@ -70,13 +70,13 @@ namespace CrewWorkPriorities
         internal static IReadOnlyCollection<string> Asked => asked;
 
         /// <summary>
-        /// A swept site's free test (2.22.9: the roster decides, Roster.Refused; the site's own extras stay at the site). While
+        /// A swept site's free test (2.22.9: the roster decides, Roster.WhyNot; the site's own extras stay at the site). While
         /// the board is active the verdict is kept per site and bot, and a bot refused by its tether alone gets one line per
         /// tether lease ("[CWP 燃料] … 不接：…").
         /// </summary>
         public static bool Free(Character bot, in FreeNeed need, string site)
         {
-            string refused = Roster.Refused(bot, need, site);
+            string refused = Roster.WhyNot(bot, need, site);
             bool free = refused == null;
             asked.Add(site);
             ReleaseCleared();
@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
             };
             if (tether != null && free && (need.Flags & FreeFlags.Far) != 0)
             {
-                // Far work for a warden: only the life floor may let it through (nobody untethered could take it).
+                // Far work for the watch: only the life floor may let it through (nobody untethered could take it).
                 v.LifeFloor = need.Class == WorkClass.Life && ((need.Flags & FreeFlags.LifeFloor) != 0 || Roster.Alternatives(need, bot) == 0);
             }
             verdicts[key] = v;
@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
             {
                 string why = refused;
                 told[key] = tether;
-                Journal.Note(Journal.Fuel, $"{bot.Name} {why}，不接：{WorkOf(site)}");
+                Journal.Note(Journal.Watch, $"{bot.Name} {why}，不接：{WorkOf(site)}");
             }
             return free;
         }
@@ -128,12 +128,12 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The life floor picked <paramref name="bot"/> (nobody else by the site's whole test): its tether, if any, is handed
-        /// back (Fallback: the tether's owner takes over as in 2.20.7), so the leash doesn't hold the life work back.
+        /// back (Fallback: the tether's owner takes over as in 2.20.7), so it doesn't hold the life work back.
         /// </summary>
         public static void LifeFloor(Character bot, string site)
         {
             if (bot == null || Leases.TetherOf(bot) is not BoardLease tether) { return; }
-            Journal.Note(Journal.Fuel, $"{bot.Name}：沒有別人能去，先去救人（{WorkOf(site)}），{tether.Label}交出去");
+            Journal.Note(Journal.Watch, $"{bot.Name}：沒有別人能去，先去救人（{WorkOf(site)}），{tether.Label}交出去");
             Leases.Release(tether, LeaseEnd.Fallback, $"去救人（{WorkOf(site)}）");
         }
 

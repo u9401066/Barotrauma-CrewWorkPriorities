@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
     /// <summary>2.22.10 (D-10.1): one batch-B Restore switch kept until 2.23, with the version that added it and its reason.</summary>
     internal readonly struct KeptKey
     {
-        /// <summary>"section.attr", lower case ("homefixes.keepwatch").</summary>
+        /// <summary>"section.attr", lower case ("homefixes.handover").</summary>
         public readonly string Key;
         /// <summary>The version that added the switch ("2.22.8").</summary>
         public readonly string From;
@@ -182,6 +182,15 @@ namespace CrewWorkPriorities
             new RetiredKey("Upkeep", "restockpriority", "2.27.0", "補哨站的優先度"),
             new RetiredKey("HomeFixes", "stationcap", "2.27.0", "哨站多的有上限"),
             new RetiredKey("HomeFixes", "handover", "2.27.0", "哨站搬運換手不砍新的人"),
+            // 2.27.0 (package W): the reactor warden, the dock watch and the gun watch are one, the ship's watch.
+            new RetiredKey("HomeFixes", "keepwatch", "2.27.0", "留船值班不亂換人"),
+            new RetiredKey("ReactorFuel", "warden", "2.27.0", "燃料留守（現在由值班的人換燃料棒）"),
+            new RetiredKey("ReactorFuel", "horizon", "2.27.0", "燃料留守：最後幾秒開始顧"),
+            new RetiredKey("ReactorFuel", "leash", "2.27.0", "燃料留守：離反應爐多遠"),
+            new RetiredKey("ReactorFuel", "swapat", "2.27.0", "燃料留守：剩幾秒換"),
+            new RetiredKey("ReactorFuel", "stage", "2.27.0", "燃料留守：下一根放哪裡"),
+            new RetiredKey("ReactorFuel", "stagewalk", "2.27.0", "燃料留守：櫃子多近算近"),
+            new RetiredKey("ReactorFuel", "chain", "2.27.0", "燃料留守：剩棒一根接一根"),
         };
 
         /// <summary>The retired attributes of one element (read once per settings load; not a per-tick path).</summary>
@@ -256,7 +265,6 @@ namespace CrewWorkPriorities
             new KeptKey("homefixes.stationspares", "2.22.7", "false runs the 2.22.6.1 station spares"),
             new KeptKey("homefixes.stationfuel", "2.22.7", "false runs the 2.22.6.1 station fuel"),
             new KeptKey("homefixes.playercare", "2.22.6.1", "false runs the 2.22.6 player care at home"),
-            new KeptKey("homefixes.keepwatch", "2.22.8", "false runs the 2.22.7 watch re-pick (failed the D-10.2 rule)"),
             new KeptKey("incidentfixes.boardwater", "2.22.6.1", "false runs the 2.22.6 boarding water rule"),
             new KeptKey("incidentfixes.ownsortie", "2.22.6.1", "false runs the 2.22.6 sortie rule"),
             new KeptKey("carefixes.opiateguard", "2.22.8", "false blocks opiates only at overdose 25"),

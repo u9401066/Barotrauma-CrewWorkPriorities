@@ -23,8 +23,8 @@ namespace CrewWorkPriorities
         private static Dictionary<(Character Bot, Item Gun), double> refused => Mine.refused;
         /// <summary>A gun offer lives this long without a republish (two updates).</summary>
         private const float OfferTtl = 4f;
-        /// <summary>What the watch is worth while nothing is known out there (a lookout, below any real work).</summary>
-        private const float QuietWatchValue = LeaseRules.QuietWatch;
+        /// <summary>What a second gunner is worth while nothing is known out there (a lookout, below any real work).</summary>
+        private const float QuietWatchValue = 5f;
         /// <summary>Drafting a bot that holds a Station lease (the helm) costs this many seconds.</summary>
         private const float StationLeaseSeconds = 15f;
 
@@ -92,33 +92,12 @@ namespace CrewWorkPriorities
                 continuity: Continuity.Continuous, ttl: OfferTtl, stake: sub == 0 ? PostStake() : null);
         }
 
-        /// <summary>The watch's offer (Sub 1: the next watcher's during a handover): a lookout (low) in peace, its turret's worth once something is known out there.</summary>
-        private static WorkOffer WatchOffer(Gun g, int sub = 0) =>
-            new WorkOffer(WatchKey(sub), (sub == 1 ? "接班" : "值班") + (g == null ? "" : $"（{g.Name}）"), "砲塔值班", WatchValue(g), siteHull: SiteOf(g)?.ID ?? 0,
-                cls: WorkClass.Station, continuity: Continuity.Continuous, ttl: OfferTtl);
-
-        /// <summary>What the watch at this turret is worth: <see cref="QuietWatchValue"/>, raised to the turret's battle-station value while the alarm is up.</summary>
-        private static float WatchValue(Gun g)
+        /// <summary>What the second gunner at this turret is worth: <see cref="QuietWatchValue"/>, raised to the turret's battle-station value while the alarm is up.</summary>
+        private static float MateValue(Gun g)
         {
             if (!Alarm || g == null) { return QuietWatchValue; }
             return g.Threat >= MinThreat ? HotValue + g.Threat : FacingValue + Math.Max(g.Facing, 0f);
         }
-
-        /// <summary>Puts the watch on the board while it runs (Watch kind computed or on); resolved once when it stops (not every update in port).</summary>
-        private static void PublishWatch(bool wanted)
-        {
-            if (!wanted)
-            {
-                if (watchOffered) { Resolve(WatchKey(0), "不用值班"); }
-                watchOffered = false;
-                return;
-            }
-            Publish(WatchOffer(GunOf(watch)));
-            watchOffered = WorkBoard.Active;
-        }
-
-        /// <summary>The watch's offer is on the board (published and not resolved since).</summary>
-        private static ref bool watchOffered => ref Mine.watchOffered;
 
         /// <summary>
         /// May be drafted with the Gun kind on: the planner's test (<see cref="Draftable"/>) and the roster's (a Life or Ship

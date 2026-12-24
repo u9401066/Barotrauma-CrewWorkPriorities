@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
             int index = 0;
             foreach (var f in fighters)
             {
-                if (!Config.IsManagedBot(f) || Gunnery.HoldsPost(f) || SubWatch.IsWatch(f)) { continue; }
+                if (!Config.IsManagedBot(f) || Gunnery.HoldsPost(f) || ShipWatch.IsWatch(f)) { continue; }
                 int post = StationDefenceRules.PostFor(index++, posts.Count);
                 if (post >= 0) { postOf[f] = posts[post]; }
             }

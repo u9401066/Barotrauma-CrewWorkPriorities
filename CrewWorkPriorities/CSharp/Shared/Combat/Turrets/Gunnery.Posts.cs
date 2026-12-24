@@ -94,7 +94,8 @@ namespace CrewWorkPriorities
                 failed[gun.Item] = now + FailCooldown;
                 return false;
             }
-            DropTurretTasks(bot, manager, created, watch);
+            if (bot == watcher) { watch = created; }
+            DropTurretTasks(bot, manager, created);
             posts[bot] = new Post { Gun = gun, Objective = created };
             postObjectives.Add(created);
             Drafted(bot, now);
@@ -147,7 +148,7 @@ namespace CrewWorkPriorities
             DamageControl.Level >= 2 ? "危急損管" : DamageControl.Active ? "損管/急救" : "待命（船沒受損，至少留一人應變）";
 
         /// <summary>Someone of ours is down, badly hurt, or unfit by Neurotrauma's signs (a passenger or dweller in our care: urgent): the medic's work.</summary>
-        private static bool SeriousPatient() =>
+        internal static bool SeriousPatient() =>
             Character.CharacterList.Any(c => c.IsHuman && !c.Removed && !c.IsDead && Patients.CareOf(c) != CareLevel.None &&
                 (Sides.IsCrew(c) ? c.IsIncapacitated || Casualty.IsWounded(c) || Triage.Serious(c) : Patients.IsUrgent(c)));
 
@@ -220,7 +221,6 @@ namespace CrewWorkPriorities
 
         private static void ReleasePosts(string reason)
         {
-            ReturnToWatch();
             NotePostStakes();
             ResolveGuns();
             PublishReserve(0);

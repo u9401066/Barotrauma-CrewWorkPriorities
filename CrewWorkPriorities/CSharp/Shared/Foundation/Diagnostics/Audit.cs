@@ -68,8 +68,8 @@ namespace CrewWorkPriorities
             public const string Treat = "救治";
             /// <summary>Surgery at a treatment bed.</summary>
             public const string Surgery = "手術";
-            /// <summary>The reactor warden.</summary>
-            public const string Warden = "顧爐";
+            /// <summary>The reactor's owner (its rods and its controls).</summary>
+            public const string Reactor = "反應爐";
             /// <summary>The sub alert for players outside or at a station.</summary>
             public const string SubAlert = "船況通報";
             /// <summary>Radio sharing of what the crew knows.</summary>
@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
             public const string CombatGear = "戰備換裝";
             /// <summary>2.22.0: the ship picture (ShipPicture), when a ledger countdown names no writer of its own.</summary>
             public const string Domains = "全船領域";
-            /// <summary>2.22.1: the home port's loop, its backlog, the sub watch and the rest (HomeLoop, HomeJobs, SubWatch).</summary>
+            /// <summary>2.22.1: the home port's loop, its backlog and the rest (HomeLoop, HomeJobs).</summary>
             public const string HomePort = "母港";
             /// <summary>2.22.1: the players' requests and the deliveries to them (PlayerRequests, Deliveries, FabricatorHelp, TakeGate).</summary>
             public const string Request = "玩家要求";

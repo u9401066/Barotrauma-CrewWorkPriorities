@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-762 keys: Feature 330, Ops 18, Value 368, Restore 46; 46 kept restore switches, 119 retired keys (both below).
+754 keys: Feature 328, Ops 18, Value 363, Restore 45; 45 kept restore switches, 127 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -54,7 +54,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Minds orders>` | Value | line | line, vanilla | now / 立即 | Order replies | 回答命令的方式 | orders="line"：玩家的命令一定立刻照辦，只有回話帶性格（膽小的被派去有敵人的房間會說「一定要我去嗎……是。 |
 | `<Minds lines>` | Feature | true |  | now / 立即 | Personality lines | 性格台詞 | lines="false"：性格台詞只寫紀錄不說出來。 |
 | `<Board mode>` | Value | on | on, shadow, off | now / 立即 | Work board mode | 工作板模式 | mode：on＝工作板派工 |
-| `<Board kinds>` | Value | treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel,keep,deliver,restock,job,boarding,extract |  | now / 立即 | Board kinds | 工作板負責的種類 |  |
+| `<Board kinds>` | Value | treat,carry,seekcare,selfcare,gun,helm,standby,suit,fuel,keep,deliver,restock,job,boarding,extract |  | now / 立即 | Board kinds | 工作板負責的種類 |  |
 | `<Board shadow>` | Value |  |  | now / 立即 | Shadow kinds | 只計算不執行的種類 | shadow：那一種交給原版。 |
 | `<Board players>` | Feature | true |  | now / 立即 | Count players' work | 算玩家在做的事 | players：玩家在焊破洞／顧反應爐時損管少派人 |
 | `<Board backlog>` | Feature | true |  | now / 立即 | Shortage radio line | 人手不足的無線電 |  |
@@ -166,21 +166,14 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<ReactorFuel reserve>` | Value | 20 | 0–600 | now / 立即 | Fuel reserve (min) | 燃料至少夠幾分鐘 |  |
 | `<ReactorFuel reserverods>` | Value | 2 | 0–20 | now / 立即 | Least spare rods | 至少幾根燃料棒 |  |
 | `<ReactorFuel warn>` | Feature | true |  | now / 立即 | Low fuel warning | 燃料不足警告 |  |
-| `<ReactorFuel wait>` | Feature | true |  | now / 立即 | Wait for the worn rod | 等舊棒燒到回收線 | wait（2.20.7）：派去換棒的人到了反應爐，會拿著新棒在旁邊等舊棒燒到回收線（從燃料棒自己的回收配方讀，原版 10%，不會高於 low）再換， 除非 8 秒內就會燒完 |
+| `<ReactorFuel wait>` | Feature | true |  | now / 立即 | Wait for the worn rod | 等舊棒燒到回收線 | wait：派去換棒的人到了反應爐，會拿著下一根在旁邊等舊的那根燒到剩 lastswapat 秒（預設 5）再換 |
 | `<ReactorFuel burnup>` | Feature | true |  | now / 立即 | Burn up leftover rods | 殘棒一起燒 | burnup（2.20.7）：船上 10-19% 的剩棒（回收不了、也不夠當備品），在自動控制、其餘燃料棒撐得住負載、有空槽、溫度不高時， 由沒事的人加進反應爐當第二根燒完（balance 會調低分裂率，發熱不變 |
 | `<ReactorFuel leftovers>` | Feature | true |  | now / 立即 | Use leftovers first | 先用殘棒 | leftovers（2.20.7）：剩的先用。 |
 | `<ReactorFuel minleft>` | Value | 0.5 | 0–10 | now / 立即 | Burnt out at (%) | 剩多少算燒完（%） |  |
 | `<ReactorFuel burndown>` | Feature | true |  | now / 立即 | Burn rods down | 燒到底 | burndown（2.20.7）：燒完再拿。 |
 | `<ReactorFuel putaway>` | Feature | true |  | now / 立即 | Put away what comes out | 拿出來的收好 | putaway（2.20.7）：從反應爐拿出來的由拿的人收好：燒完的（沒有反應爐會再燒它）交給回收（空罐回收 |
-| `<ReactorFuel warden>` | Feature | true |  | now / 立即 | Reactor warden | 反應爐看守 | warden（2.21.0，燃料留守，工作板的 fuel 種類）：只能一換一的反應爐（滿槽、手動、訊號控制、有人在操作）在最後 horizon 秒（預計，預設 180） 或燒的是剩棒時，由一個 bot 留守：下一根放在旁邊的燃料棒櫃保留（stage="auto"：櫃子離反應爐 stagewalk 秒內）或拿在身上， … |
-| `<ReactorFuel horizon>` | Value | 180 | 60–1200 | now / 立即 | Warden starts at (s) | 剩多久開始看守（秒） |  |
-| `<ReactorFuel leash>` | Value | 45 | 10–120 | now / 立即 | Warden leash (s) | 看守最遠離幾秒路程 |  |
-| `<ReactorFuel margin>` | Value | 15 | 5–60 | now / 立即 | Warden margin (s) | 看守的保留時間（秒） |  |
-| `<ReactorFuel swapat>` | Value | 1 | 0.5–10 | now / 立即 | Swap at (s) | 剩幾秒換 |  |
-| `<ReactorFuel lastswapat>` | Value | 5 | 0.5–30 | now / 立即 | Last rod swap at (s) | 最後一根剩幾秒換 |  |
-| `<ReactorFuel stage>` | Value | auto | auto, pocket, cabinet | now / 立即 | Where the next rod waits | 下一根放哪裡 | stage="auto"：櫃子離反應爐 stagewalk 秒內）或拿在身上， 離反應爐不超過 leash 秒路程（預設 45 |
-| `<ReactorFuel stagewalk>` | Value | 8 | 0–30 | now / 立即 | Cabinet close enough (s) | 櫃子多近算夠近（秒） |  |
-| `<ReactorFuel chain>` | Feature | true |  | now / 立即 | Chain leftovers | 殘棒接著燒 |  |
+| `<ReactorFuel margin>` | Value | 15 | 5–60 | now / 立即 | Spare time for the trip (s) | 趕路多留幾秒 | margin：損管中問「這趟換棒能不能等」時，在走路時間上多留的秒數。 |
+| `<ReactorFuel lastswapat>` | Value | 5 | 0.5–30 | now / 立即 | Change the last rod at (s) | 剩幾秒才換 |  |
 | `<WeldReach enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 焊補可及（2.20.1）：照焊槍光束實際的距離焊（原版少算約 60px，挑高的房間天花板焊不到） |
 | `<WeldReach maxwait>` | Value | 90 | 0–600 | now / 立即 | Wait for water (s) | 等水位幾秒 |  |
 | `<WeldReach foam>` | Feature | true |  | now / 立即 | Foam unreachable breaches | 丟泡沫手榴彈 | foam 危急時丟泡沫手榴彈 |
@@ -482,10 +475,10 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<FieldsOfFire hold>` | Value | 40 | 5–110 | now / 立即 | Battle stations hold (s) | 戰鬥崗位維持幾秒 |  |
 | `<FieldsOfFire large>` | Value | 300 | 0–100000 | now / 立即 | Large hostile from strength | 多強算大型 |  |
 | `<FieldsOfFire sight>` | Feature | true |  | now / 立即 | Rock blocks cover | 岩壁擋住不算掩護 | sight 中間有岩壁不算 |
-| `<Gunnery watch>` | Feature | true |  | now / 立即 | Turret watch | 砲塔值班 | watch/ammorunner="false"、combatgunners="0" 關閉 |
+| `<Gunnery watch>` | Feature | true |  | now / 立即 | Ship's watch | 值班 | watch/ammorunner="false"、combatgunners="0" 關閉 |
 | `<Gunnery watchpriority>` | Value | 50 | 1–? | now / 立即 | Watch priority | 值班的優先度 |  |
 | `<Gunnery shift>` | Value | 480 | 0–7200 | now / 立即 | Watch shift (s) | 一班多久（秒） |  |
-| `<Gunnery swapskill>` | Value | 10 | 0–100 | now / 立即 | Skill gain to swap | 技能高多少才換 | swapskill：技能高多少才換人或當第二砲手 |
+| `<Gunnery swapskill>` | Value | 10 | 0–100 | now / 立即 | Skill gain to swap | 技能高多少才換 | swapskill：技能高多少才當第二砲手 |
 | `<Gunnery combatgunners>` | Value | 6 | 0–20 | now / 立即 | Battle station gunners | 戰鬥崗位最多幾人 |  |
 | `<Gunnery combatpriority>` | Value | 59.2 | 1–? | now / 立即 | Battle station priority | 戰鬥崗位的優先度 |  |
 | `<Gunnery repairshare>` | Value | 0.4 | 0–0.9 | now / 立即 | Crew kept for repairs | 留給損管的人手比例 |  |
@@ -796,7 +789,6 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<HomeFixes stationspares>` | Restore (kept to 2.23) | true |  | now / 立即 | Keep station partial tanks | 哨站換下的半罐留著用 | stationspares：哨站沒有會充的氧氣瓶架時，從哨站機器換下 40% 以上的氧氣瓶收進哨站的櫃子當備品（不交給空罐回收）， 最多留 &lt;Home reserveoxygen&gt; 個（多的照舊交給回收） |
 | `<HomeFixes stationfuel>` | Restore (kept to 2.23) | true |  | now / 立即 | Fuel outpost machines from the ship | 哨站發電機空了從船上拿 | stationfuel：哨站的燃料機器（酒精發電機）空了、哨站沒有備品時，從船上超過要留的量的燃料拿去換上，換上就改記成哨站的 |
 | `<HomeFixes playercare>` | Restore (kept to 2.23) | true |  | now / 立即 | Player patients at the outpost: no hands cap | 哨站玩家傷患不受人手上限 | playercare：哨站裡的玩家傷患不受 &lt;Home stationhands&gt; 的人數上限（醫官不再說「先不做哨站的照顧傷患：哨站已經有 N 人在做」） |
-| `<HomeFixes keepwatch>` | Restore (kept to 2.23) | true |  | now / 立即 | Steady ship watch | 留船值班不亂換人 | keepwatch="true"（12-18 遊戲紀錄 §3.1 8S-1）：留船值班不亂換人：值班的人只要在船上、在牽繩範圍內就算在崗，不管在做什麼 |
 | `<IncidentFixes boardwater>` | Restore (kept to 2.23) | true |  | now / 立即 | Boarding cover in the water | 敵船旁水中掩護照登艦例外 | boardwater：玩家在敵船旁的水裡（敵船 30 公尺內），不論手上拿什麼（切割器、推進器）都保留登艦掩護 |
 | `<IncidentFixes ownsortie>` | Restore (kept to 2.23) | true |  | now / 立即 | Board-sent cover is not a player order | 工作板派的掩護不算玩家命令 | ownsortie：登艦和拖出的租約由工作板自己派出護衛，只有玩家真的下了命令才算「玩家命令」暫停 |
 | `<CareFixes opiateguard>` | Restore (kept to 2.23) | true |  | now / 立即 | Opiate contraindications | 鴉片類藥物禁忌 | opiateguard="true"（12-18 遊戲紀錄 §3.3 8M-3）：鴉片類藥物禁忌（只在有 Neurotrauma 時）：呼吸停止、心跳停止、缺氧 30 以上（Deep Sea Warfare 的強效鴉片是 20）或鴉片過量 10 以上的病人不給鴉片類藥物，缺藥清單和製作目標也不列 |
@@ -851,7 +843,6 @@ Kept until 2.23 decides (D-10.1: no owner round on 2.22.8 or 2.22.9 yet). 留到
 | `homefixes.stationspares` | 2.22.7 | kept: no owner round on 2.22.8/2.22.9; false runs the 2.22.6.1 station spares |
 | `homefixes.stationfuel` | 2.22.7 | kept: no owner round on 2.22.8/2.22.9; false runs the 2.22.6.1 station fuel |
 | `homefixes.playercare` | 2.22.6.1 | kept: no owner round on 2.22.8/2.22.9; false runs the 2.22.6 player care at home |
-| `homefixes.keepwatch` | 2.22.8 | kept: no owner round on 2.22.8/2.22.9; false runs the 2.22.7 watch re-pick (failed the D-10.2 rule) |
 | `incidentfixes.boardwater` | 2.22.6.1 | kept: no owner round on 2.22.8/2.22.9; false runs the 2.22.6 boarding water rule |
 | `incidentfixes.ownsortie` | 2.22.6.1 | kept: no owner round on 2.22.8/2.22.9; false runs the 2.22.6 sortie rule |
 | `carefixes.opiateguard` | 2.22.8 | kept: no owner round on 2.22.8/2.22.9; false blocks opiates only at overdose 25 |
@@ -995,5 +986,13 @@ A settings file that names one is noted once per start and the key is ignored. 2
 | `<Upkeep restockpriority>` | 2.27.0 | 補哨站的優先度 |
 | `<HomeFixes stationcap>` | 2.27.0 | 哨站多的有上限 |
 | `<HomeFixes handover>` | 2.27.0 | 哨站搬運換手不砍新的人 |
+| `<HomeFixes keepwatch>` | 2.27.0 | 留船值班不亂換人 |
+| `<ReactorFuel warden>` | 2.27.0 | 燃料留守（現在由值班的人換燃料棒） |
+| `<ReactorFuel horizon>` | 2.27.0 | 燃料留守：最後幾秒開始顧 |
+| `<ReactorFuel leash>` | 2.27.0 | 燃料留守：離反應爐多遠 |
+| `<ReactorFuel swapat>` | 2.27.0 | 燃料留守：剩幾秒換 |
+| `<ReactorFuel stage>` | 2.27.0 | 燃料留守：下一根放哪裡 |
+| `<ReactorFuel stagewalk>` | 2.27.0 | 燃料留守：櫃子多近算近 |
+| `<ReactorFuel chain>` | 2.27.0 | 燃料留守：剩棒一根接一根 |
 | `<Speech language>` | own note | &lt;Speech language&gt; 已移除，不再讀取：每個人用自己的語言（設定視窗最上面的 Language / 語言，或聊天打 !lang） |
 | `<Dispatch margin>` | own note | 設定 Dispatch.margin 已退休（2.22.9 刪除了用它的舊損管派工，沒有作用，可以從設定檔刪掉） |

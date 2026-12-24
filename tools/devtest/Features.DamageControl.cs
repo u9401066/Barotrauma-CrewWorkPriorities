@@ -132,27 +132,11 @@ namespace CrewWorkPriorities
         internal static float HeatIn(Item reactorItem, Item rod) =>
             reactorItem?.GetComponent<ItemContainer>() is ItemContainer c && rod != null ? Heat(c, rod) : 0f;
 
-        /// <summary>
-        /// For the smoke checks and BurnWhyNot: a warden would feed this reactor this rod (structural: the warden and the
-        /// board's fuel kind on, the reactor swap-only, it takes the rod, like for like on manual control, and the rod outlasts
-        /// the staging round trip, so leftovers stop counting spent on swap-only subs).
-        /// </summary>
-        internal static bool WardenFeedsRod(Item reactor, Item rod) => reactor != null && watches.TryGetValue(reactor, out var watch) && WardenFeeds(watch, rod);
-
-        /// <summary>
-        /// For the upkeep smoke: the most a worn rod in this reactor comes out at under the rule (%): with a warden feeding
-        /// it the last-rod swap point at the burn now; otherwise 2.20.7's line, or earlier when the rod would run out within
-        /// the hold safety first.
-        /// </summary>
+        /// <summary>For the upkeep smoke: the most a worn rod in this reactor comes out at (%): its last seconds at the burn now.</summary>
         internal static float WorstPull(Item reactor, Item rod)
         {
-            if (reactor == null || rod == null) { return float.NaN; }
-            if (watches.TryGetValue(reactor, out var watch) && Fixes && watch.SwapOnly && watch.Item.Submarine == Submarine.MainSub)
-            {
-                float burn = FuelClock.BurnNow(Exempt(reactor) ? 0f : watch.Reactor.FissionRate, Consumption(watch.Reactor));
-                return rod.MaxCondition > 0f ? 100f * burn * System.Math.Max(Settings.SwapAt, Settings.LastSwapAt) / rod.MaxCondition : 0f;
-            }
-            return System.Math.Max(PullAt(rod.Prefab), RateOf(reactor) * HoldSafety);
+            if (rod == null || reactor?.GetComponent<Reactor>() is not Reactor r) { return float.NaN; }
+            return rod.MaxCondition > 0f ? 100f * FuelClock.BurnNow(Exempt(reactor) ? 0f : r.FissionRate, Consumption(r)) * Settings.LastSwapAt / rod.MaxCondition : 0f;
         }
     }
 

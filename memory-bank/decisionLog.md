@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查、2.22.10.2 第三次複查、2.23.0 把哨站當家和「要玩家付出代價的事由玩家選」、2.25.2 一次發布、每個玩家自己的語言、平時帶手槍、倒下的玩家搬到病床、大家是同一隊、敵船船員的程度由玩家選、好幾組船員用一個引擎、自檢改在回合結束時自動跑與憲法 v1.0.3 修訂、狀態放進物件而且每回合全新、離線執行不寫進擁有者的資料夾、2.27.0 改成改進優化版而敵船船員和 PvP 移到 2.28.0、模擬器的結論是數值不改、暫時撐著的傷算還沒處理完、不急的刀只在靠港開、先把敵人打死再省彈藥、好彈看來源和價錢而且不改任何 prefab、一個空位只答應一次、湊不齊的配方沒人白跑、瘦身和速度排進 2.27.0、更新紀錄根目錄只放兩版），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查、2.22.10.2 第三次複查、2.23.0 把哨站當家和「要玩家付出代價的事由玩家選」、2.25.2 一次發布、每個玩家自己的語言、平時帶手槍、倒下的玩家搬到病床、大家是同一隊、敵船船員的程度由玩家選、好幾組船員用一個引擎、自檢改在回合結束時自動跑與憲法 v1.0.3 修訂、狀態放進物件而且每回合全新、離線執行不寫進擁有者的資料夾、2.27.0 改成改進優化版而敵船船員和 PvP 移到 2.28.0、模擬器的結論是數值不改、暫時撐著的傷算還沒處理完、不急的刀只在靠港開、先把敵人打死再省彈藥、好彈看來源和價錢而且不改任何 prefab、一個空位只答應一次、湊不齊的配方沒人白跑、留在船上的人是一個有用的班、瘦身和速度排進 2.27.0、更新紀錄根目錄只放兩版），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,17 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G72 - 2026-12-24 - Who stays aboard is one useful hand, the ship's watch
+
+- Context: three mechanisms kept somebody aboard: the reactor's warden (never ran in a played round), the dock watch (idle 75 % of its time) and the
+  turret watch at sea. The owner: the hand who stays should also maintain the boat and man a gun when there is nothing to do.
+- Decision: one role with one lease, docked and at sea. In this order: his own life duties, the rod change 75 s ahead, the first on the spot at a
+  leak, a fire or an alarm, a round of the boat with its overhaul, and otherwise the seat at the best turret. He leaves the boat only for a life or the
+  ship, and only when nobody else can. In calm he doesn't fire at a creature that only swims by our own berth.
+- Consequences: `<HomeFixes keepwatch>` and seven `<ReactorFuel>` keys retired; `WorkKind.Watch` and `Relief` are gone. The bids, the shift and the 75 s
+  are estimates.
+- Status: merged into 2.27.0, not run in the game.
 
 ## G71 - 2026-12-24 - The station gets what it uses up, and nothing else by itself
 

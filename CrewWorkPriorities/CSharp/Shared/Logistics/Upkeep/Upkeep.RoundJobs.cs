@@ -20,6 +20,8 @@ namespace CrewWorkPriorities
 
         /// <summary>The round's job (built once per round of the game).</summary>
         private static ref BoardJob roundJob => ref Mine.roundJob;
+        /// <summary>What a round of the boat costs anybody but the ship's watch, in seconds: it is his (2.27.0).</summary>
+        private const float WatchFirst = 90f;
         /// <summary>A round is due and waits for the board's walker (jobswave2 on).</summary>
         private static ref bool roundDue => ref Mine.roundDue;
 
@@ -38,23 +40,36 @@ namespace CrewWorkPriorities
             Group = Group,
         };
 
+        /// <summary>
+        /// The ship's watch has a round of the boat ahead (ShipWatch: at sea a new one walks it before he sits): he is walking it now, or it is
+        /// due and nobody has it yet, as long as <paramref name="fresh"/>.
+        /// </summary>
+        internal static bool RoundAhead(Character watch, bool fresh) => RoundTarget(watch) != null || (fresh && walk == null && roundDue && !roundAshore);
+
         /// <summary>The round's job on the board: pinned to the walker while a round runs, open while one is due.</summary>
         private static void PublishRound()
         {
             if (!Settings.Round || (walk == null && !roundDue)) { return; }
             var job = RoundJob();
             if (walk != null && walk.Walker == null) { return; }
-            job.Offer = BoardJobs.ChoreOffer(1, RoundSource, "保養巡檢", "Upkeep", Settings.RoundPriority, WorkClass.Upkeep, walk?.Target,
+            job.Offer = BoardJobs.ChoreOffer(1, RoundSource, roundAshore ? "保養巡檢（哨站）" : "保養巡檢（船上）", "Upkeep", Settings.RoundPriority, WorkClass.Upkeep, walk?.Target,
                 pinnedTo: walk?.Walker.ID ?? 0);
             BoardJobs.Publish(job);
         }
 
-        /// <summary>A bot that may walk the round (the board's variant of MayWalk: the roster's free test is the board's).</summary>
-        private static bool MayWalkBoard(Character c) =>
-            c.IsBot && !c.IsDead && !c.Removed && Config.IsManagedBot(c) && c.AIController is HumanAIController && RoundJob(c.Info?.Job?.Prefab?.Identifier.Value) &&
-            WorldState.IsAvailable(c) && !WorldState.IsCaregiver(c) && HomeScope.IsAtHome(c) && !overhauls.ContainsKey(c);
+        /// <summary>
+        /// A bot that may walk the round (the board's variant of MayWalk: the roster's free test is the board's). The boat's: the watch
+        /// too, whatever his job; the station's: whoever its gate lets in.
+        /// </summary>
+        private static bool MayWalkBoard(Character c)
+        {
+            if (!c.IsBot || c.IsDead || c.Removed || !Config.IsManagedBot(c) || c.AIController is not HumanAIController || !WorldState.IsAvailable(c) || !HomeScope.IsAtHome(c) || overhauls.ContainsKey(c)) { return false; }
+            if (!roundAshore && ShipWatch.IsWatch(c)) { return true; }
+            return RoundJob(c.Info?.Job?.Prefab?.Identifier.Value) && !WorldState.IsCaregiver(c) &&
+                (!roundAshore || HomeScope.WhyNotAt(c, HomeScope.Station, HomeWork.Upkeep, false, quiet: true) == null);
+        }
 
-        /// <summary>One bot's cell: the walker only while a round runs; else a bot that may walk, a recent walker dearer.</summary>
+        /// <summary>One bot's cell: the walker only while a round runs; else a bot that may walk, a recent walker dearer; the boat's is the watch's first.</summary>
         private static Appraisal RoundAppraise(Character bot)
         {
             if (walk != null) { return walk.Walker == bot ? new Appraisal(Weights.Default.DefaultWork, false, 0f, default, 0f, 0f) : Appraisal.Blocked("只給巡檢的人"); }
@@ -64,6 +79,7 @@ namespace CrewWorkPriorities
             {
                 turn = TurnSeconds * (float)Math.Max(0.0, 1.0 - (GameClock.Now - at) / (3.0 * Math.Max(1.0, Settings.Interval)));
             }
+            if (!roundAshore && !ShipWatch.IsWatch(bot)) { turn += WatchFirst; }
             return new Appraisal(Weights.Default.DefaultWork + turn, false, 0f, default, 0f, 0f);
         }
 

@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
         Distrust,
         /// <summary>Not its trade and someone better is free.</summary>
         NotMyTrade,
-        /// <summary>A rule, not a personality: a lease holds it (the reactor warden won't go far). Logged as 規則.</summary>
+        /// <summary>A rule, not a personality: a lease holds it (the ship's watch won't leave the boat). Logged as 規則.</summary>
         Rule,
     }
 

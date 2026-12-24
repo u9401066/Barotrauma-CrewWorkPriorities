@@ -207,7 +207,6 @@
   <!-- Combat/Turrets/Gunnery.Board.cs -->
   <cwplog.0096528f>租約結束</cwplog.0096528f>
   <cwplog.9e3f6259>收到玩家指令</cwplog.9e3f6259>
-  <cwplog.a0529219>砲塔值班暫停：[0] 在處理 [1]，沒有空閒的人接手</cwplog.a0529219>
   <cwplog.a08e04a7>玩家接手</cwplog.a08e04a7>
   <cwplog.b35f580e>被叫去做別的（[0]）</cwplog.b35f580e>
   <!-- Combat/Turrets/Gunnery.Draft.cs -->
@@ -243,8 +242,6 @@
   <cwplog.ea74f4e9>看不到是誰在打</cwplog.ea74f4e9>
   <cwplog.eb9ee2d3>[0] 秒內打不停對方</cwplog.eb9ee2d3>
   <cwplog.ec45c586>沒有砲能還擊</cwplog.ec45c586>
-  <!-- Combat/Turrets/Gunnery.Handover.cs -->
-  <cwplog.212bb38d>無法行動</cwplog.212bb38d>
   <!-- Combat/Turrets/Gunnery.Leases.cs -->
   <cwplog.38e756fe>砲位交給原版（工作板的砲位沒開）</cwplog.38e756fe>
   <cwplog.9b1f9cb8>沒接（[0]）</cwplog.9b1f9cb8>
@@ -253,6 +250,7 @@
   <!-- Combat/Turrets/Gunnery.Plan.cs -->
   <cwplog.9fce59fc>規劃錯誤：[0] 有 [1] 個崗位（[2]）</cwplog.9fce59fc>
   <!-- Combat/Turrets/Gunnery.Posts.cs -->
+  <cwplog.212bb38d>無法行動</cwplog.212bb38d>
   <cwplog.e5487ab4>有傷患要醫官看</cwplog.e5487ab4>
   <!-- Combat/Turrets/Gunnery.Sector.cs -->
   <cwplog.27c8e429>傷勢嚴重，先去治療</cwplog.27c8e429>
@@ -261,15 +259,6 @@
   <cwplog.eb683e70>第二砲手 [0] 從 [1] 下來（[2]）</cwplog.eb683e70>
   <!-- Combat/Turrets/Gunnery.Standby.cs -->
   <cwplog.d76ac214>醫療回報</cwplog.d76ac214>
-  <!-- Combat/Turrets/Gunnery.Watch.cs -->
-  <cwplog.107bc847>砲塔值班：目前沒有可以站崗的 bot（都有玩家指令、無法行動或沒有可用砲塔）</cwplog.107bc847>
-  <cwplog.33da59c3>[0] 不再由本模組管理</cwplog.33da59c3>
-  <cwplog.53d8ef21>[0] 傷勢嚴重（[1]），先去治療</cwplog.53d8ef21>
-  <cwplog.7db28697>[0] 無法行動</cwplog.7db28697>
-  <cwplog.a367b2af>[0] 奉命操砲</cwplog.a367b2af>
-  <cwplog.e4790df1>剛離港</cwplog.e4790df1>
-  <cwplog.ef25928c>重傷</cwplog.ef25928c>
-  <cwplog.f6b90916>[0] 是醫官，有傷患要看</cwplog.f6b90916>
   <!-- Combat/Turrets/PreciousRounds.Crew.cs -->
   <cwplog.3b721ae3>彈藥：[0] 把好彈 [1] 裝進了 [2]（外面沒有值得的目標，船上還有普通彈）</cwplog.3b721ae3>
   <cwplog.5ce29e9a>彈藥：好彈留給 BOSS 和敵船，平常先裝普通彈；[0]</cwplog.5ce29e9a>

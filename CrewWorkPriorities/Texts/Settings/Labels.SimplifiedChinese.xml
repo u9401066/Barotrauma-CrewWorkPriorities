@@ -66,7 +66,7 @@
   <cwp.setting.homefixes.summary>停靠摘要</cwp.setting.homefixes.summary>
   <cwp.setting.homefixes.summary.desc>停靠稳定后在控制台和无线电说一行摘要。</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.playercare>哨站玩家伤患不受人手上限</cwp.setting.homefixes.playercare>
-  <cwp.setting.homefixes.playercare.desc>在我方哨站受伤的玩家不受哨站人手上限限制；留船值班、看守和召回照旧。</cwp.setting.homefixes.playercare.desc>
+  <cwp.setting.homefixes.playercare.desc>在我方哨站受伤的玩家不受哨站人手上限限制；值班的人和召回照旧。</cwp.setting.homefixes.playercare.desc>
   <cwp.setting.homefixes.cleanupcrates>不往原版会清空的货箱搬</cwp.setting.homefixes.cleanupcrates>
   <cwp.setting.homefixes.cleanupcrates.desc>哨站搬运和收纳最后的货箱，不选原版“收拾东西”会清空的货箱（allowcleanup 标签而且放在地上，例如对接舱的金属箱；放在货架或栈板上的照常用）；归处就是这种货箱的东西，原版收拾不拿。关：照这几场之前的 2.22.7。</cwp.setting.homefixes.cleanupcrates.desc>
   <cwp.setting.homefixes.stationspares>哨站换下的半罐留着用</cwp.setting.homefixes.stationspares>
@@ -371,8 +371,8 @@
   <cwp.setting.fieldsoffire.large>多强算大型</cwp.setting.fieldsoffire.large>
   <cwp.setting.fieldsoffire.sight>岩壁挡住不算掩护</cwp.setting.fieldsoffire.sight>
   <cwp.setting.fieldsoffire.sight.desc>炮塔和敌人之间有岩壁时不算掩护。</cwp.setting.fieldsoffire.sight.desc>
-  <cwp.setting.gunnery.watch>炮塔值班</cwp.setting.gunnery.watch>
-  <cwp.setting.gunnery.watch.desc>航行中留一个 bot 在炮塔值班。</cwp.setting.gunnery.watch.desc>
+  <cwp.setting.gunnery.watch>值班</cwp.setting.gunnery.watch>
+  <cwp.setting.gunnery.watch.desc>停靠或航行都有一个 bot 留在船上：换燃料棒、顾破洞和火、巡船，没事就坐炮塔。</cwp.setting.gunnery.watch.desc>
   <cwp.setting.gunnery.watchpriority>值班的优先级</cwp.setting.gunnery.watchpriority>
   <cwp.setting.gunnery.shift>一班多久（秒）</cwp.setting.gunnery.shift>
   <cwp.setting.gunnery.swapskill>技能高多少才换</cwp.setting.gunnery.swapskill>
@@ -510,17 +510,8 @@
   <cwp.setting.reactorfuel.burndown.desc>燃料棒烧到底，不提早拔。</cwp.setting.reactorfuel.burndown.desc>
   <cwp.setting.reactorfuel.putaway>拿出来的收好</cwp.setting.reactorfuel.putaway>
   <cwp.setting.reactorfuel.putaway.desc>从反应堆拿出来的东西由拿的人收好。</cwp.setting.reactorfuel.putaway.desc>
-  <cwp.setting.reactorfuel.warden>反应堆看守</cwp.setting.reactorfuel.warden>
-  <cwp.setting.reactorfuel.warden.desc>只能一换一的反应堆，由一个 bot 顾着最后一段。</cwp.setting.reactorfuel.warden.desc>
-  <cwp.setting.reactorfuel.horizon>剩多久开始看守（秒）</cwp.setting.reactorfuel.horizon>
-  <cwp.setting.reactorfuel.leash>看守最远离几秒路程</cwp.setting.reactorfuel.leash>
-  <cwp.setting.reactorfuel.margin>看守的保留时间（秒）</cwp.setting.reactorfuel.margin>
-  <cwp.setting.reactorfuel.swapat>剩几秒换</cwp.setting.reactorfuel.swapat>
-  <cwp.setting.reactorfuel.lastswapat>最后一根剩几秒换</cwp.setting.reactorfuel.lastswapat>
-  <cwp.setting.reactorfuel.stage>下一根放哪里</cwp.setting.reactorfuel.stage>
-  <cwp.setting.reactorfuel.stagewalk>柜子多近算够近（秒）</cwp.setting.reactorfuel.stagewalk>
-  <cwp.setting.reactorfuel.chain>残棒接着烧</cwp.setting.reactorfuel.chain>
-  <cwp.setting.reactorfuel.chain.desc>看守时把只够撑一下的残棒接着放进去。</cwp.setting.reactorfuel.chain.desc>
+  <cwp.setting.reactorfuel.margin>赶路多留几秒</cwp.setting.reactorfuel.margin>
+  <cwp.setting.reactorfuel.lastswapat>剩几秒才换</cwp.setting.reactorfuel.lastswapat>
   <cwp.setting.weldreach.enabled>启用</cwp.setting.weldreach.enabled>
   <cwp.setting.weldreach.enabled.desc>照焊枪光束实际的距离焊，构不到的破洞另想办法。</cwp.setting.weldreach.enabled.desc>
   <cwp.setting.weldreach.maxwait>等水位几秒</cwp.setting.weldreach.maxwait>
@@ -1089,8 +1080,6 @@
   <cwp.setting.combatfixes.armoryammo.desc>船员自行出舱（不是玩家命令的）替手上的枪补弹药，从不拿武器；护卫结束后才去补。关：原版（出舱不补弹药）。</cwp.setting.combatfixes.armoryammo.desc>
   <cwp.setting.combatfixes.fightback>边打边修</cwp.setting.combatfixes.fightback>
   <cwp.setting.combatfixes.fightback.desc>挨打时（敌船开火、怪物打破船壳）照预估把人手分给炮位和破洞：打得到对方的炮一直有人、有人送弹，除非把炮手叫去补洞才保得住船。先补要紧的洞；预估船会先撑不住时会告诉你往哪里撤。关：照固定比例留人损管（危急时更多）。</cwp.setting.combatfixes.fightback.desc>
-  <cwp.setting.homefixes.keepwatch>留船值班不乱换人</cwp.setting.homefixes.keepwatch>
-  <cwp.setting.homefixes.keepwatch.desc>值班的人只要在船上、在牵绳范围内就算在岗，不管在做什么；原版清掉的值班目标会补回；战斗或淹水时不换值班。关：2.22.7 的值班。</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationdefence>哨站遇袭会防守</cwp.setting.homefixes.stationdefence>
   <cwp.setting.homefixes.stationdefence.desc>自家哨站被攻击时有对策：敌人进来、墙被打破、敌船或敌人攻过来时，杂事和去哨站的差事停下来（只在外面游、啃不破船壳的怪物不管）；会打登舰者的人都打，没事时守在有人的地方和反应堆旁；船上留一个人。敌人强时，落单的人先等其他人，只等一次，最多 10 秒。真的打不过才全部撤回船上、倒下的人一起带走；有醒着的玩家在哨站里就不撤，船从不自己离港。关：原版的战斗，加上登舰时原有的反应。</cwp.setting.homefixes.stationdefence.desc>
   <cwp.setting.homefixes.responseorder>应变顺序自检</cwp.setting.homefixes.responseorder>
@@ -1259,7 +1248,6 @@
   <cwp.choice.all>全部</cwp.choice.all>
   <cwp.choice.ask>询问</cwp.choice.ask>
   <cwp.choice.auto>自动</cwp.choice.auto>
-  <cwp.choice.cabinet>柜子</cwp.choice.cabinet>
   <cwp.choice.care>完整照顾</cwp.choice.care>
   <cwp.choice.best>最好的武器</cwp.choice.best>
   <cwp.choice.changes>只印变化</cwp.choice.changes>
@@ -1275,7 +1263,6 @@
   <cwp.choice.off>关</cwp.choice.off>
   <cwp.choice.on>开</cwp.choice.on>
   <cwp.choice.outside>船外</cwp.choice.outside>
-  <cwp.choice.pocket>口袋</cwp.choice.pocket>
   <cwp.choice.problems>只印问题</cwp.choice.problems>
   <cwp.choice.profile>照配置文件</cwp.choice.profile>
   <cwp.choice.recycle>回收</cwp.choice.recycle>

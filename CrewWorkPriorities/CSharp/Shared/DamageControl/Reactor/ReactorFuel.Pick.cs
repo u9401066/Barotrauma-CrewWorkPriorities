@@ -17,12 +17,8 @@ namespace CrewWorkPriorities
         public float Total, Needed;
         /// <summary>One rod's burn (% a second) at the current number of rods; 0: unknown.</summary>
         public float Rate;
-        /// <summary>The burn the rod tests use (2.20.7's <see cref="Rate"/>, or with the 2.21.0 fixes condition points).</summary>
+        /// <summary>The burn the rod tests use (condition points; without the board's fuel kind 2.20.7's <see cref="Rate"/>).</summary>
         public RodBurn Burn;
-        /// <summary>2.21.0: the rod is chosen for a warden, who stays: a leftover only has to last <see cref="StageSeconds"/> (the chain).</summary>
-        public bool Warden;
-        /// <summary>The staging round trip a leftover must outlast with a warden (two walks from the rods' home plus the margin).</summary>
-        public float StageSeconds;
         /// <summary>The fuel that stays and lasts the lead time: the rods but the worn one (or all of them when adding).</summary>
         public float Rest;
         /// <summary>The weakest runs out within the lead time and the rods that last no longer carry the load (2.20.6: low, or about to run out).</summary>
@@ -155,8 +151,6 @@ namespace CrewWorkPriorities
             {
                 if (!Loadable(item, bot) || !container.CanBeContained(item)) { continue; }
                 if (badSpares.TryGetValue(item, out double until) && GameClock.Now < until) { continue; }
-                // 2.21.0: a rod a warden keeps for a reactor is that reactor's warden's (it may choose it again).
-                if (StagedFor(item) is Item reactorOf && !(plan.Warden && reactorOf == watch.Item)) { continue; }
                 if (bot != null && (!item.IsInteractable(bot) || Armory.IsLocked(item, bot))) { continue; }
                 if (!watch.Reactor.AutoTemp && wornHeat > 0f && Math.Abs(Heat(container, item) - wornHeat) > wornHeat * LikeForLike) { continue; }
                 (Settings.Leftovers && RodPlace(item) == HomePlace.Station ? station : own).Add(item);
@@ -194,14 +188,11 @@ namespace CrewWorkPriorities
             var at = bot?.WorldPosition ?? watch.Item.WorldPosition;
             if (!Settings.Leftovers) { return list.OrderBy(i => OldScore(watch, plan, i)).First(); }
             bool heatFirst = !Settings.Balance || !watch.Reactor.AutoTemp;
-            // 2.21.0: a warden stays by the reactor, so a leftover only has to outlast the staging round trip (the chain).
-            bool chain = plan.Warden && Settings.Chain;
-            var covering = list.Where(i => (chain && i.ConditionPercentage < Settings.Fresh ? plan.Burn.Outlasts(i, plan.StageSeconds) : Lasts(i, plan.Burn)) &&
-                plan.Rest + Heat(container, i) >= plan.Needed).ToList();
+            var covering = list.Where(i => Lasts(i, plan.Burn) && plan.Rest + Heat(container, i) >= plan.Needed).ToList();
             if (covering.Count > 0)
             {
                 plan.Covers = true;
-                var useful = covering.Where(i => chain && i.ConditionPercentage < Settings.Fresh || Useful(i, plan.Burn)).ToList();
+                var useful = covering.Where(i => Useful(i, plan.Burn)).ToList();
                 plan.Useful = useful.Count > 0;
                 plan.Fullest = !plan.Useful || WorldState.InCombat || DamageControl.Active;
                 return (plan.Useful ? useful : covering)

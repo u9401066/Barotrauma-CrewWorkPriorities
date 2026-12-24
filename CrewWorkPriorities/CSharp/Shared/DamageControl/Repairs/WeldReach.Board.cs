@@ -5,7 +5,7 @@
 //   outside  AIObjectiveOutsideWeld, under this class's outside rules (settings, a breach to the sea, one trip at a time,
 //            the cooldown after a failed trip, no fight, the sub nearly at rest, no uncovered hostile: StayInside and the
 //            fields of fire) and PickOutside's per-bot rules (both hands, not on a rescue, a buddy, a breach, the fire team
-//            or a gun, no orders, aboard, not wounded, not fighting; a tethered bot stays aboard: far work)
+//            or a gun, no orders, aboard, not wounded, not fighting; the ship's watch only while no other bot can)
 //   foam     AIObjectiveFoamGrenade, when FoamGrenades.Method (K1) says this bot can (crisis, a grenade in reach): for a breach
 //            no welder reaches, and (2.27.0) for an ordinary cluster when it is quicker than welding its breaches one by one
 // Several possible: the fastest one (Pick). A breach waiting for its water, or with nothing that works, stays blocked with the
@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
         private static ref bool? boardSwitch => ref Mine.boardSwitch;
         /// <summary>The foam grenades the board sent, by breach (the bot and its objective).</summary>
         private static Dictionary<Gap, (Character Bot, AIObjectiveFoamGrenade Objective)> boardFoams => Mine.boardFoams;
-        /// <summary>The roster's far-work need of an outside trip (a tethered bot, the reactor warden, stays aboard).</summary>
+        /// <summary>The roster's far-work need of an outside trip (a tethered bot, the ship's watch, stays aboard while somebody else can go).</summary>
         private static readonly FreeNeed OutsideNeed = new FreeNeed(WorkKind.DamageDuty, WorkClass.Ship, float.NaN, null, FreeFlags.Far | FreeFlags.MainSub | FreeFlags.BothHands, FreeClaims.None);
 
         /// <summary>&lt;BoardFixes weldboard&gt;, latched for the round (a Restore switch applied at the next round; 2.22.9: no legacy round any more).</summary>
@@ -144,13 +144,26 @@ namespace CrewWorkPriorities
         {
             if (c == null || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { return "不歸 CWP 管"; }
             if (!WorldState.HasHands(c, both: true)) { return "手不空"; }
-            if (OutsideRescue.IsRescuer(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || FireFighting.IsAssigned(c) || Gunnery.IsGunner(c)) { return "在做別的急事"; }
+            if (OutsideRescue.IsRescuer(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || FireFighting.IsAssigned(c)) { return "在做別的急事"; }
+            // The watch sits at a gun only while there is nothing better to do; with a hostile known he stays there like any gunner.
+            if (Gunnery.IsGunner(c) && (!ShipWatch.IsWatch(c) || Gunnery.HoldsPostAny(c) || Gunnery.AlarmOn)) { return "在做別的急事"; }
             var manager = ai.ObjectiveManager;
             if (Escort.HasActiveOrders(manager) || manager.CurrentOrder != null) { return "有命令在身"; }
             if (c.CurrentHull == null || !HomeScope.IsAtHome(c)) { return "不在船上"; }
             if (Casualty.IsWounded(c)) { return "受傷了"; }
             if (manager.CurrentObjective is AIObjectiveCombat) { return "在戰鬥"; }
-            return Roster.TetherWhyNot(c, OutsideNeed);
+            // Who has the boat's watch goes only while nobody else could.
+            return Leases.TetherOf(c) != null && AnyoneElseOutside() ? Roster.TetherReason(c) : null;
+        }
+
+        /// <summary>A bot without a tether, on nothing as urgent, could go outside now by the roster and the rules above (which ask this only of who has a tether).</summary>
+        private static bool AnyoneElseOutside()
+        {
+            foreach (var o in Roster.Bots)
+            {
+                if (Leases.TetherOf(o) == null && Leases.Of(o)?.Class is not (WorkClass.Life or WorkClass.Ship) && Roster.WhyNot(o, OutsideNeed) == null && OutsideUnfit(o) == null) { return true; }
+            }
+            return false;
         }
 
         /// <summary>The trip out for this breach is still under way, the swim home included.</summary>

@@ -164,7 +164,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Some managed bot could take this overhaul once free: a repair job in its profile that covers it, vanilla's success
-        /// at <see cref="SkilledEnough"/> or better, and for a station device not tethered aboard (the sub watch, the warden).
+        /// at <see cref="SkilledEnough"/> or better, and for a station device not tethered aboard (the ship's watch).
         /// </summary>
         private static bool AnyoneCapable(Item item) => Character.CharacterList.Any(c => Capable(c, item));
 

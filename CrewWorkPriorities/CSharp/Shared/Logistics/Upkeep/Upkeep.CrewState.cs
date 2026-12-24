@@ -34,6 +34,7 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Hull, double> visitedAt = new Dictionary<Hull, double>();
             public int FirstVisited;
             public Walk walk;
+            public bool roundAshore;
             public readonly Dictionary<Character, double> lastWalked = new Dictionary<Character, double>();
             public readonly HashSet<Hull> walkable = new HashSet<Hull>();
             public double lastRoundStart = GameClock.Now;

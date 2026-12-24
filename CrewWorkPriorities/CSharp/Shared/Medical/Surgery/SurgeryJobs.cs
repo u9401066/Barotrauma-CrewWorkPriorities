@@ -4,8 +4,7 @@
 // (SurgeryNeed's old expression); its appraisal is SurgeonGate (the feasibility verdict, the skill floor a refusal: A-9.2),
 // the walk to the patient, and the expected lives a failed Neurotrauma skill check costs (APPROX A-9.2). The closer's job is
 // Life, offered only while an open incision has had nobody's hands on it for <Surgery closeupdelay> s. The grant runs the
-// existing AIObjectiveOperate (no new executor); the lifecycle's EndCause ends it (D10: no new machine). A reactor warden
-// granted an operation has its tether dropped by the grant (Leases.Admit, GrantAndDropTether) and says who took the reactor.
+// existing AIObjectiveOperate (no new executor); the lifecycle's EndCause ends it (D10: no new machine).
 // Wiring (NOTES-K2 §1, integrator): Offer from App/BoardKinds.MedicalJobs; the round line, RESULT and Check from Dev.
 using Barotrauma;
 using Microsoft.Xna.Framework;
@@ -78,8 +77,6 @@ namespace CrewWorkPriorities
         private static Dictionary<int, Record> records => Mine.records;
         /// <summary>Records to forget (reused).</summary>
         private static readonly List<int> gone = new List<int>();
-        /// <summary>A tethered bot seen in an appraisal: the tether's key and label (the hand-over line after a grant).</summary>
-        private static Dictionary<Character, (WorkKey Key, string Label)> tethers => Mine.tethers;
         /// <summary>The offers and appraisals' time (效能 line, §11: at most 0.05 ms a second).</summary>
         private static readonly Perf.Slot perf = Perf.Own("手術");
         /// <summary>When <see cref="Offer"/> last ran (NaN: not this round; the self-check (e) sees a want nobody offers).</summary>
@@ -245,15 +242,11 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The feasible appraisal: the walk to the patient (running for Life work), plus <paramref name="extra"/> seconds; the
         /// expected lives of a failed check (1 − skill ÷ <see cref="SureSkill"/>, at least 0) × the stake's S·q for Life work.
-        /// A tethered bot is remembered (its hand-over line after a grant).
         /// </summary>
         private static Appraisal Walk(Record rec, Character bot, Character p, bool life, float extra)
         {
             float seconds = HullChart.Seconds(bot, p.CurrentHull, running: life, out bool exact);
             if (float.IsInfinity(seconds) || float.IsNaN(seconds)) { return Block(rec, bot, "走不到病人那裡", GameClock.Now); }
-            // 2.22.9 review (board-3): an untethered appraisal forgets an older snapshot (no hand-over line for a tether given up long ago).
-            if (Leases.TetherOf(bot) is BoardLease tether) { tethers[bot] = (tether.Key, tether.Label); }
-            else { tethers.Remove(bot); }
             float miss = System.Math.Max(0f, 1f - NtBridge.SurgerySkill(bot) / SureSkill);
             float lives = life ? miss * rec.Lives : 0f;
             return new Appraisal(seconds + extra, exact, 0f, default, 0f, lives);
@@ -289,9 +282,8 @@ namespace CrewWorkPriorities
             {
                 if (rec.RefusedSaid != why) { Log.Detail(LogArea.Medical, $"[CWP 手術] 開刀 {p.Name} → {bot.Name} 不成（{why}）", Color.LightGray); }
                 rec.RefusedSaid = why;
-                // 2.22.9 review (board-4): the patient's gate is read again at once; the tether snapshot goes (nothing was handed over).
+                // 2.22.9 review (board-4): the patient's gate is read again at once.
                 rec.PatientAt = double.NaN;
-                tethers.Remove(bot);
                 return null;
             }
             RoundLeases++;
@@ -302,7 +294,6 @@ namespace CrewWorkPriorities
             Log.Key(LogArea.Medical, $"[CWP 手術] 開刀 {p.Name} → {bot.Name}（技能 {NtBridge.SurgerySkill(bot):0} ≥ {Surgery.Settings.SkillOpen:0}，路程 {walk:0} 秒，{stake}）；縫合 待命", Color.LightGreen);
             Speech.Say(bot, life ? Talk.Alert : Talk.Chatter, Topic.Medic, Lines.Get("care.surgery.go", "[patient]要開刀，我來。", ("patient", p.DisplayName)),
                 $"cwpsurgerygo{p.ID}", 120f, fresh: true);
-            Handoff(bot, now);
             return new Actuation { Make = (l, m) => op.Objective };
         }
 
@@ -323,18 +314,7 @@ namespace CrewWorkPriorities
             RoundCloses++;
             rec.CloseWhy = null;
             Speech.Say(bot, Talk.Alert, Topic.Medic, Lines.Get("care.surgery.close", "[patient]的傷口還開著，我來縫合。", ("patient", p.DisplayName)), $"cwpsurgeryclose{p.ID}", 60f, fresh: true);
-            Handoff(bot, now);
             return new Actuation { Make = (l, m) => objective };
-        }
-
-        /// <summary>The granted bot had a tether when appraised and has none now (the grant dropped it): the hand-over line follows.</summary>
-        private static void Handoff(Character bot, double now)
-        {
-            if (!tethers.TryGetValue(bot, out var t)) { return; }
-            tethers.Remove(bot);
-            if (Leases.TetherOf(bot) != null) { return; }
-            RoundHandoffs++;
-            Surgery.NoteHandoff(bot, t.Key, t.Label, now);
         }
 
         /// <summary>A surgery or closing lease ended: written when it wasn't done (the operation's own watch decides what follows).</summary>

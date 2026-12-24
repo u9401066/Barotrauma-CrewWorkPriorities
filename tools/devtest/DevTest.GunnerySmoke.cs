@@ -243,7 +243,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The live duty right now and the last plan made in play: nobody both on watch and at a post, the watch and its
+        /// The live duty right now and the last plan made in play: the watch and its
         /// second gunner on different turrets, no turret with two posts, a second gunner not kept on while other work holds
         /// it away; the last plan planned again is the same, and nobody in it pinned at a turret the plan rated cold.
         /// </summary>
@@ -251,7 +251,6 @@ namespace CrewWorkPriorities
         {
             var duty = Gunnery.Duty;
             var bad = new List<string>();
-            if (duty.Watcher != null && duty.Posts.Any(p => p.Bot == duty.Watcher)) { bad.Add($"{duty.Watcher.Name} 同時值班又在戰鬥崗位"); }
             if (duty.Mate != null && (duty.Mate == duty.Watcher || duty.Posts.Any(p => p.Bot == duty.Mate))) { bad.Add($"第二砲手 {duty.Mate.Name} 也是值班或崗位"); }
             if (duty.WatchGun != null && duty.WatchGun == duty.MateGun) { bad.Add($"值班和第二砲手都在 {duty.WatchGun.Name}"); }
             if (duty.Mate != null && duty.MateAway > Gunnery.MateAwayLimit) { bad.Add($"第二砲手 {duty.Mate.Name} 離開 {duty.MateGun?.Name ?? "砲塔"} 去做別的 {duty.MateAway:0} 秒，還占著那座砲塔"); }

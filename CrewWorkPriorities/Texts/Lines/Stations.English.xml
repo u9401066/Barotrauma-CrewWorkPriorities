@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 2.21.0 bot lines (WP6 stations: gun, watch, helm, standby, suits). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="English" nowhitespace="false">
-  <cwpline.stations.watch.parked>I've been called away, so nobody's watching from [gun] for now.</cwpline.stations.watch.parked>
+  <!-- 2.27.0 (package W): the ship's watch in "!status" and cwp_home. -->
+  <cwpline.watch.none>Watch: nobody at the moment.</cwpline.watch.none>
+  <cwpline.watch.now>Watch: [who], [doing]</cwpline.watch.now>
+  <cwpline.watch.seat>at [gun]</cwpline.watch.seat>
+  <cwpline.watch.round>on a round of the boat</cwpline.watch.round>
+  <cwpline.watch.rod>changing a fuel rod</cwpline.watch.rod>
+  <cwpline.watch.aboard>aboard</cwpline.watch.aboard>
   <cwpline.stations.suit.deferred>I'll stay on the gun and get my suit once my room is really flooding.</cwpline.stations.suit.deferred>
   <!-- 2.22.9 C0 (SPEC-2.22.9 §9): new lines said by K1-K4; settings.* and board.* are host-only (F3 / console). -->
   <cwpline.helm.none>Nobody can take the helm: [reason]. Order someone if you need it.</cwpline.helm.none>

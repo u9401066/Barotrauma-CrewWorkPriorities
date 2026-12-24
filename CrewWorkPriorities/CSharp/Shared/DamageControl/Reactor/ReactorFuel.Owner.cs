@@ -1,14 +1,15 @@
 // 2.22.8 (K3, SPEC-2.22.8 §3.7 R1-R3, D-8.9, D-8.10, D-8.27; <BoardFixes reactorowner>, latched at round start): the reactor's
 // single owner. The Fuel kind is the owner kind: one key per reactor (FuelKey), re-priced every second by its most urgent
 // need and never re-keyed, one lease kept across the modes (ReactorRules.Mode with the OwnerHold dwell), one objective at a
-// time: Ward the 2.21.0 warden (AIObjectiveFuelWatch, unchanged), Cool/PowerUp/Auto vanilla's AIObjectiveOperateItem with
-// option "powerup" and Override false (Ref R111, R110), Swap the 2.20.7 rod job run by the owner (errand 28's rules, the
-// early swap in danger kept; AIObjectiveSwapRod stays its executor: cut item D-8.29), Leave no objective (Meltdown's
-// AIObjectiveLeaveBlast takes everyone out). The objectives are managed here, not by the actuator (one run per lease, no
-// mode change). Off: the 2.22.7 warden spec exactly (every callback below hands over to the warden's).
+// time: Cool/PowerUp/Auto vanilla's AIObjectiveOperateItem with option "powerup" and Override false (Ref R111, R110), Swap the
+// 2.20.7 rod job run by the owner (AIObjectiveSwapRod stays its executor: cut item D-8.29), Leave no objective (Meltdown's
+// AIObjectiveLeaveBlast takes everyone out), Idle no offer at all. The objectives are managed here, not by the actuator (one run
+// per lease, no mode change). 2.27.0: an ordinary, exclusive piece of work; the warden who stood by a reactor is gone, the ship's
+// watch (Duties/ShipWatch) is who usually takes it (OwnerCost).
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -24,7 +25,7 @@ namespace CrewWorkPriorities
         private sealed class Seat
         {
             /// <summary>The mode the owner is in.</summary>
-            public ReactorMode Mode = ReactorMode.Ward;
+            public ReactorMode Mode = ReactorMode.Idle;
             /// <summary>The last second the current mode was still wanted (the dwell's start, ReactorRules.Mode).</summary>
             public double Since;
             /// <summary>The owner lease (null: none held).</summary>
@@ -53,8 +54,6 @@ namespace CrewWorkPriorities
             public bool PlayerKept;
             /// <summary>Why no offer stands (the last words logged), so it is said once.</summary>
             public string Idle;
-            /// <summary>When the warden's assessment last ran for this reactor (its Needs is this second's).</summary>
-            public double AssessedAt = double.NegativeInfinity;
             /// <summary>The Auto chore's end is queued for the holder's safe point.</summary>
             public bool Ending;
             /// <summary>"Driven by a circuit, left alone" was logged this round (review reactor-power-4).</summary>
@@ -65,51 +64,88 @@ namespace CrewWorkPriorities
         private static ref bool? ownerSwitch => ref Mine.ownerSwitch;
 
         /// <summary>
-        /// The single owner runs: &lt;BoardFixes reactorowner&gt; (latched) on top of the warden's own conditions (fuel management
-        /// on, the warden on and not in a legacy round, the Fuel kind on the board), on the server.
+        /// The single owner runs: &lt;BoardFixes reactorowner&gt; (latched), fuel management on and the Fuel kind on the board, on the
+        /// server.
         /// </summary>
         internal static bool OwnerOn => Config.IsAuthority && Fixes && (ownerSwitch ??= CrewWorkPriorities.Fixes.BoardReactorOwner.On);
 
-        /// <summary>The Fuel kind's spec: the owner's, which is the 2.22.7 warden's whenever the owner is off or minds the fuel.</summary>
+        /// <summary>The Fuel kind's spec: the reactor owner's.</summary>
         internal static KindSpec OwnerSpec() => new KindSpec(WorkKind.Fuel)
         {
             Solver = KindSolver.Board,
             ParkCap = true,
-            NeedOf = WardenNeed,
+            NeedOf = OwnerNeed,
             Cost = OwnerCost,
-            Leash = () => Settings.Leash,
             Band = OwnerBand,
             Present = OwnerPresent,
             OnGrant = OwnerGranted,
             OnPark = OwnerParked,
-            OnResume = OwnerResumed,
             OnEnd = OwnerEnded,
-            OnRelief = WardenRelief,
         };
+
+        /// <summary>The Fuel lease's key on a reactor.</summary>
+        private static WorkKey FuelKey(Item reactor) => new WorkKey(WorkKind.Fuel, reactor.ID, 0);
+
+        /// <summary>The watched reactor a Fuel key is about.</summary>
+        private static Watch WatchOfKey(in WorkKey key)
+        {
+            foreach (var watch in watches.Values) { if (watch.Item.ID == key.Target) { return watch; } }
+            return null;
+        }
+
+        /// <summary>Who may be asked: aboard or at home, both hands, not unfit or escaping (a player order refuses it).</summary>
+        private static FreeNeed OwnerNeed(WorkOffer offer) => new FreeNeed(WorkKind.Fuel, offer.Class, float.NaN, Leases.HullOf(offer.SiteHull),
+            FreeFlags.Aboard | FreeFlags.BothHands, FreeClaims.Unfit | FreeClaims.Escape);
+
+        /// <summary>The reactor's own checks: ours, hands not locked, the reactor usable by it and its room not unsafe for it.</summary>
+        private static bool MayTend(Watch watch, Character c)
+        {
+            if (c == null || !Config.IsManagedBot(c) || c.LockHands || c.AIController is not HumanAIController ai) { return false; }
+            var item = watch.Item;
+            if (!item.IsInteractable(c) || !watch.Container.HasRequiredItems(c, addMessage: false)) { return false; }
+            return item.CurrentHull == null || !ai.UnsafeHulls.Contains(item.CurrentHull);
+        }
 
         /// <summary>The seat of a lease's reactor while the owner runs (null: off, or not a reactor we watch).</summary>
         private static Seat SeatOf(BoardLease lease) => lease != null && OwnerOn && WatchOfKey(lease.Key) is Watch w ? w.Seat : null;
 
-        /// <summary>The seat serves an operate mode or a swap now (not the warden): its callbacks are the owner's own.</summary>
-        private static bool OwnMode(Seat seat) => seat != null && seat.Mode != ReactorMode.Ward;
+        /// <summary>What a rod change or a chore at the reactor costs whoever has something better to do there and then, in seconds.</summary>
+        private const float OutOfTheWay = 60f;
 
         /// <summary>
-        /// A bot's cost: the warden's (the walk to the next rod and on, an engineer's 10 s, the way from its work) while the
-        /// owner minds the fuel or swaps a rod; for the controls the walk to them, 10 s less for an engineer and up to 10 s less
-        /// for skill (PickHand's skill first, APPROX), +infinity when it can't use them or is leaving a blast. A spare (leaving
-        /// a fire, a surgeon at work) bids only while no other bot could take the controls (recheck 3 r3b-1: 2.22.7 PickHand's
-        /// last-resort spare; a reactor without a hand melts down).
+        /// A bot's cost: the walk to the reactor, 10 s less for an engineer; for the controls also up to 10 s less for skill
+        /// (PickHand's skill first, APPROX); +infinity when it can't use them or is leaving a blast. A spare (leaving a fire, a
+        /// surgeon at work) bids only while no other bot could take them (recheck 3 r3b-1: a reactor without a hand melts down).
+        /// 2.27.0: a rod change and the way back to automatic are the ship's watch's in calm; with a hostile known, whoever sits at a
+        /// gun is the last to go, and nobody leaves a battle post for them. Only while somebody better placed could go: the clock runs,
+        /// and seconds put on top of the only hand's walk would make him seem too late to be sent at all. Whoever has it keeps it.
         /// </summary>
         private static float OwnerCost(Character bot, WorkOffer offer)
         {
             var watch = WatchOfKey(offer.Key);
-            var seat = watch == null || !OwnerOn ? null : watch.Seat;
-            if (seat == null || seat.Mode is ReactorMode.Ward or ReactorMode.Swap) { return WardenCost(bot, offer); }
-            if (Meltdown.Evacuating(bot)) { return float.PositiveInfinity; }
-            float cost = ControlCost(watch, bot);
-            if (float.IsInfinity(cost) || !SpareHand(bot)) { return cost; }
-            return RegularHandAboard(watch) ? float.PositiveInfinity : cost;
+            if (watch == null || !OwnerOn || Meltdown.Evacuating(bot)) { return float.PositiveInfinity; }
+            var mode = watch.Seat.Mode;
+            float cost = mode == ReactorMode.Swap ? TendCost(watch, bot) : ControlCost(watch, bot);
+            if (float.IsInfinity(cost)) { return cost; }
+            if (SpareHand(bot)) { return RegularHandAboard(watch) ? float.PositiveInfinity : cost; }
+            if (mode is not (ReactorMode.Swap or ReactorMode.Auto)) { return cost; }
+            if (Leases.Holder(offer.Key)?.Bot == bot) { return cost; }
+            var need = OwnerNeed(offer);
+            if (!Gunnery.AlarmOn) { return ShipWatch.Watcher is Character first && first != bot && Could(watch, first, need) ? cost + OutOfTheWay : cost; }
+            if (!Gunnery.IsGunner(bot) || !Roster.Bots.Any(c => !Gunnery.IsGunner(c) && Could(watch, c, need))) { return cost; }
+            return Gunnery.HoldsPostAny(bot) ? float.PositiveInfinity : cost + OutOfTheWay;
         }
+
+        /// <summary>The walk to the reactor to change a rod (+infinity: it can't use the reactor or get there).</summary>
+        private static float TendCost(Watch watch, Character bot)
+        {
+            float walk = watch.Item.CurrentHull is Hull hull && MayTend(watch, bot) ? HullChart.Seconds(bot, hull) : float.PositiveInfinity;
+            return float.IsNaN(walk) ? float.PositiveInfinity : Math.Max(0f, walk - (Speech.IsJob(bot, "engineer") ? 10f : 0f));
+        }
+
+        /// <summary>This bot could change the rod now: free by the roster, on nothing as urgent, able to get there.</summary>
+        private static bool Could(Watch watch, Character c, in FreeNeed need) =>
+            Leases.Of(c)?.Class is not (WorkClass.Life or WorkClass.Ship) && !SpareHand(c) && !float.IsInfinity(TendCost(watch, c)) && Roster.WhyNot(c, need) == null;
 
         /// <summary>A bot that takes the controls only when nobody else can (2.22.7 PickHand's spare): leaving a fire, a surgeon at work.</summary>
         private static bool SpareHand(Character bot) =>
@@ -145,7 +181,7 @@ namespace CrewWorkPriorities
             var hull = watch.Item.CurrentHull;
             // 2.22.8 review (reactor-power-1): a room unsafe only for its fire doesn't rule a bot out when the hand rule lets it run
             // the controls there (2.22.7's PickHand exception), else an overheating reactor that set its room on fire had no owner.
-            if (hull == null || !(MayWard(watch, bot) || MayRunInFire(watch, bot))) { return float.PositiveInfinity; }
+            if (hull == null || !(MayTend(watch, bot) || MayRunInFire(watch, bot))) { return float.PositiveInfinity; }
             float walk = HullChart.Seconds(bot, hull);
             if (float.IsInfinity(walk) || float.IsNaN(walk)) { return float.PositiveInfinity; }
             float skill = Math.Min(watch.Reactor.DegreeOfSuccess(bot), 1f);
@@ -156,7 +192,7 @@ namespace CrewWorkPriorities
             return Math.Max(0f, cost);
         }
 
-        /// <summary>MayWard's checks except the unsafe room, with the room unsafe only for its fire and FireSafety's hand rule allowing it.</summary>
+        /// <summary>MayTend's checks except the unsafe room, with the room unsafe only for its fire and FireSafety's hand rule allowing it.</summary>
         private static bool MayRunInFire(Watch watch, Character bot)
         {
             if (bot == null || !Config.IsManagedBot(bot) || bot.LockHands || bot.AIController is not HumanAIController) { return false; }
@@ -165,14 +201,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The band of the lease's objective: the warden's for its FuelWatch; the owner's operate objective by mode (Cool through
+        /// The band of the lease's objective: the owner's operate objective by mode (Cool through
         /// FireSafety.OverheatPriority at <see cref="Bands.ReactorCool"/>, PowerUp <see cref="Bands.ReactorPowerUp"/>, Auto the
         /// Cool band, as the Bands note says), and FireSafety.RunsReactor for a hand given the controls (PriorityRules' rule for
         /// the hand); anything else (the rod job's trip) keeps its value. A badly hurt bot's deferral stands.
         /// </summary>
         private static float OwnerBand(BoardLease lease, AIObjective objective, float ruled)
         {
-            if (objective is AIObjectiveFuelWatch) { return WardenBand(lease, objective, ruled); }
             var seat = SeatOf(lease);
             if (seat == null || objective != seat.Operate || Casualty.Defers(lease.Bot, objective)) { return ruled; }
             var reactor = seat.Operate.Component as Reactor;
@@ -183,11 +218,9 @@ namespace CrewWorkPriorities
             return band;
         }
 
-        /// <summary>Presence: the warden's while it minds the fuel; the operate objective alive; a swap the 2.20.7 path still wants or the owner runs.</summary>
+        /// <summary>Presence: the operate objective alive; a swap the 2.20.7 path still wants or the owner runs.</summary>
         private static bool OwnerPresent(BoardLease lease)
         {
-            var w = WardenOf(lease);
-            if (w != null) { return WardenPresent(lease); }
             var watch = WatchOfKey(lease.Key);
             var seat = watch == null || !OwnerOn ? null : watch.Seat;
             if (seat == null || seat.Lease != lease) { return false; }
@@ -205,14 +238,14 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Granted: the warden's grant while the owner is off or minds the fuel; else the seat takes the lease and its mode's executor starts.</summary>
+        /// <summary>Granted: the seat takes the lease and its mode's executor starts.</summary>
         private static void OwnerGranted(BoardLease lease)
         {
             var watch = WatchOfKey(lease.Key);
             var seat = watch == null || !OwnerOn ? null : watch.Seat;
             if (seat == null)
             {
-                WardenGranted(lease);
+                Leases.Release(lease, LeaseEnd.Released, "反應爐不用人了");
                 return;
             }
             seat.Lease = lease;
@@ -223,9 +256,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Starts <paramref name="mode"/>'s executor on the held lease (at the holder's safe point): Ward the warden's grant;
-        /// Cool, PowerUp and Auto the operate objective; Swap waits for the 2.20.7 swap path, which runs it with this bot; Leave
-        /// lets the lease go (nobody goes to a reactor about to blow).
+        /// Starts <paramref name="mode"/>'s executor on the held lease (at the holder's safe point): Cool, PowerUp and Auto the
+        /// operate objective; Swap waits for the 2.20.7 swap path, which runs it with this bot; Leave and Idle let the lease go
+        /// (nobody goes to a reactor about to blow; nothing is left to do).
         /// </summary>
         private static void Begin(Watch watch, Seat seat, BoardLease lease, ReactorMode mode)
         {
@@ -234,13 +267,8 @@ namespace CrewWorkPriorities
             seat.Pending = NoExec;
             seat.Ending = false;
             modeStarts[(int)mode]++;
-            // The warden's leash (a stretch of minding the fuel) doesn't bind the owner's other work: the controls are the reactor's.
-            if (mode != ReactorMode.Ward) { Leases.SetTether(lease, watch.Item.CurrentHull, float.PositiveInfinity, "反應爐主人"); }
             switch (mode)
             {
-                case ReactorMode.Ward:
-                    WardenGranted(lease);
-                    break;
                 case ReactorMode.Cool:
                 case ReactorMode.PowerUp:
                 case ReactorMode.Auto:
@@ -249,9 +277,9 @@ namespace CrewWorkPriorities
                 case ReactorMode.Swap:
                     // The 2.20.7 swap path starts the rod job with this bot at its next check (TakeSwap).
                     break;
-                case ReactorMode.Leave:
-                    Leases.Release(lease, LeaseEnd.Released, "熔毀撤離：主人也離開");
-                    break;
+                default:
+                    Leases.Release(lease, LeaseEnd.Released, mode == ReactorMode.Leave ? "熔毀撤離：主人也離開" : "沒有要做的了");
+                    return;
             }
             OwnerLine(watch, seat, lease.Bot, mode);
         }
@@ -290,28 +318,37 @@ namespace CrewWorkPriorities
             if (bot != null && op.Component?.Item is Item item && bot.SelectedItem == item) { bot.SelectedItem = null; }
         }
 
-        /// <summary>Parked: the warden's park; for the owner's own modes a yield to more urgent work is counted and said.</summary>
+        /// <summary>Parked: the rod he waits with goes in before he leaves; a yield of the controls to more urgent work is counted and said.</summary>
         private static void OwnerParked(BoardLease lease, string why)
         {
-            if (WardenOf(lease) != null) { WardenParked(lease, why); }
             var watch = WatchOfKey(lease.Key);
-            // 2.22.8 review (reactor-power-7): a yield only when the owner ran the controls (not the warden minding the fuel).
-            if (watch == null || !OwnerOn || lease.Cause != Leases.ParkCause.Preempted || !RanControls(watch.Seat)) { return; }
-            Yielded(watch, lease.Bot, why);
+            if (watch == null || !OwnerOn) { return; }
+            SwapBeforeLeaving(watch, lease);
+            // 2.22.8 review (reactor-power-7): a yield only when the owner ran the controls.
+            if (lease.Cause == Leases.ParkCause.Preempted && RanControls(watch.Seat)) { Yielded(watch, lease.Bot, why); }
         }
 
-        /// <summary>Resumed: the warden's resume (the operate objective was only capped meanwhile).</summary>
-        private static void OwnerResumed(BoardLease lease)
+        /// <summary>
+        /// The bot with the swap is called away (an order, his own escape, more urgent work, another hand): standing at the reactor with
+        /// the next rod he puts it in now. True: done, or there was nothing of his to do (the job ends at the next check).
+        /// </summary>
+        private static bool SwapBeforeLeaving(Watch watch, BoardLease lease)
         {
-            if (WardenOf(lease) != null) { WardenResumed(lease); }
+            if (!jobs.TryGetValue(watch.Item, out var job) || !job.Owned || job.Bot != lease.Bot || job.Objective.Done) { return true; }
+            if (!job.Objective.SwapNow()) { return false; }
+            Speech.Say(lease.Bot, Talk.Report, Topic.Damage, Lines.Get("fuel.early", "要走了，燃料棒我先提早換掉，剩的放回去。"), $"cwpfuelearly{watch.Item.ID}", 30f, fresh: true);
+            return true;
         }
 
-        /// <summary>Ended: the warden's end; the owner's objective removed, the seat freed; outranked counts as a yield.</summary>
+        /// <summary>
+        /// Ended: a swap he had begun is made on the spot, or his rod is left lying for the next one, who starts at once; the owner's
+        /// objective removed, the seat freed; outranked counts as a yield.
+        /// </summary>
         private static void OwnerEnded(BoardLease lease, LeaseEnd end, string why)
         {
-            if (WardenOf(lease) != null) { WardenEnded(lease, end, why); }
             var watch = WatchOfKey(lease.Key);
             if (watch == null) { return; }
+            if (!SwapBeforeLeaving(watch, lease)) { DropOwnedJob(watch, why, leaveSpare: true); }
             var seat = watch.Seat;
             if (seat.Lease != lease) { return; }
             bool ran = RanControls(seat);
@@ -323,20 +360,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The owner's executor is an operate mode (Cool, PowerUp, Auto): it had the controls, so leaving is a yield.</summary>
         private static bool RanControls(Seat seat) => seat != null && seat.Exec is ReactorMode.Cool or ReactorMode.PowerUp or ReactorMode.Auto;
-
-        /// <summary>
-        /// The warden would end its lease (no more need, danger, relief…) while the owner still has another mode to serve: the
-        /// warden's state goes (its objective, its staged rod put away) and the lease stays for the owner. True: kept.
-        /// </summary>
-        private static bool OwnerKeeps(Warden w, string why)
-        {
-            if (w?.Lease == null || !OwnerOn) { return false; }
-            var seat = w.Watch.Seat;
-            if (seat.Lease != w.Lease || !OwnMode(seat) || seat.Mode == ReactorMode.Leave) { return false; }
-            Forget(w, why);
-            seat.Exec = NoExec;
-            return true;
-        }
 
         /// <summary>The rod errand's 2.22.8 board path is on: the owner carries the swap on its lease.</summary>
         private static bool RodOnBoard() => OwnerOn;

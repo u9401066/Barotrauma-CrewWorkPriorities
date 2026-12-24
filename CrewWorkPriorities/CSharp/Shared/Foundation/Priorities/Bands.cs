@@ -35,8 +35,6 @@ namespace CrewWorkPriorities
         public const float GearTrip = 59.5f;
         /// <summary>59.6: the diving-suit trip and a serious husk treatment (Executor.Trips.DivePriority, HuskMeds: TopPriority + 0.6).</summary>
         public const float SuitTrip = 59.6f;
-        /// <summary>59.7: the reactor warden called back (AIObjectiveFuelWatch.RecallPriority); also the cap LowestOrderPriority − 0.3.</summary>
-        public const float FuelRecall = 59.7f;
         /// <summary>59.75: the life-saver run during CPR (Teamwork.LifeSaverPriority); also an outside rescue (TopPriority + 0.75) and the cap LowestOrderPriority − 0.25.</summary>
         public const float LifeSaver = 59.75f;
         /// <summary>59.8: buddy aid (BuddyAid.Priority = TopPriority + 0.8); also the cap LowestOrderPriority − 0.2 of the damage-control bands.</summary>
@@ -51,8 +49,7 @@ namespace CrewWorkPriorities
         // ---- 2.22.0 P4 (behaviour): constants the ascend or the casualty machine need, appended here only.
 
         // ---- 2.22.8 (C0, SPEC-2.22.8 §3.7, §4.4; K3): the reactor owner's bands by mode, today's values named (FireTeam above
-        // is the board-granted fire team's band, K1). Ward, Swap and Leave keep their objectives' own bands (FuelWatch, FuelRecall,
-        // LeaveBlast); Auto is the Cool band's operate objective.
+        // is the board-granted fire team's band, K1). Swap and Leave keep their objectives' own bands (the rod trip, LeaveBlast); Auto is the Cool band's operate objective.
         /// <summary>59.5: the owner's Cool mode, today's overheat hand (PriorityRules: TopPriority + 0.5, capped at LowestOrderPriority − 0.1).</summary>
         public const float ReactorCool = 59.5f;
         /// <summary>59.15: the owner's PowerUp mode, today's no-power hand on the power duty (Dispatch.DutyPriority, the same value as <see cref="DamageDuty"/>).</summary>

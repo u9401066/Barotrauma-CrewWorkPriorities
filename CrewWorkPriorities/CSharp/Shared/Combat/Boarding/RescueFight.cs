@@ -56,7 +56,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// A downed or badly hurt crewmate in the intruder's room the bot knows about, or any escort-mission passenger in
         /// that room (protecting them is the job; the bot already knows the intruder). 2.23.0 (&lt;HomeFixes stationdefence&gt;):
-        /// one of our station's own people too (not for the sub watch: it stays aboard), unless they are armed themselves or the
+        /// one of our station's own people too (not for the ship's watch: it stays aboard), unless they are armed themselves or the
         /// crew is giving the station up (then only the crew's own downed hold anyone back): their lives count.
         /// </summary>
         private static Character Victim(Character enemy, Character bot)
@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
                 c != bot && !c.Removed && !c.IsDead && c.IsHuman && c.CurrentHull == hull &&
                 ((c.OnOurTeam() && Defenceless(c) && Awareness.Knows(bot, Awareness.Kind.Patient, c)) ||
                  (Passengers.Settings.Guard && Passengers.IsPassenger(c)) ||
-                 (Fixes.HomeStationDefence.On && !StationDefence.Withdrawing && !SubWatch.IsWatch(bot) && HomeScope.IsDweller(c) && !Armed(c))));
+                 (Fixes.HomeStationDefence.On && !StationDefence.Withdrawing && !ShipWatch.IsWatch(bot) && HomeScope.IsDweller(c) && !Armed(c))));
         }
 
         /// <summary>

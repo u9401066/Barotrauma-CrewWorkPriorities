@@ -1,6 +1,6 @@
 // 2.22.1 P1 home loop: the module, its once-a-second step and the mode (SPEC §3.1). The rest is HomeLoop.Rest.cs, the
 // idle-like cleanup and the idle clocks HomeLoop.Idle.cs, cwp_home HomeLoop.Console.cs; the jobs are HomeJobs', the watch
-// SubWatch's. The contract's members (Mode, Resting, IdleLike, RestHull, Command) are frozen.
+// ShipWatch's. The contract's members (Mode, Resting, IdleLike, RestHull, Command) are frozen.
 using Barotrauma;
 using System;
 
@@ -9,7 +9,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// 母港自主 (2.22.1, SPEC §3): docked at our own station, idle time restores stocks. This module keeps the loop's mode
     /// (HomeMode), decides when the crew rests, and answers cwp_home. The jobs themselves are HomeJobs' (published by the
-    /// requests, the stock targets and the station's upkeep); the sub watch is SubWatch's.
+    /// requests, the stock targets and the station's upkeep); the ship's watch is ShipWatch's.
     /// </summary>
     internal static partial class HomeLoop
     {
@@ -41,8 +41,8 @@ namespace CrewWorkPriorities
         public static HomeMode Mode { get => Mine.Mode; private set => Mine.Mode = value; }
 
         /// <summary>
-        /// The stay's own mode as of the last step, whatever &lt;HomeFixes loop&gt; says: the sub watch and the cleanup's idle
-        /// rule follow the stay; the jobs and the rest follow <see cref="Mode"/>.
+        /// The stay's own mode as of the last step, whatever &lt;HomeFixes loop&gt; says: the cleanup's idle
+        /// rule follows the stay; the jobs and the rest follow <see cref="Mode"/>.
         /// </summary>
         internal static HomeMode Stay { get => Mine.Stay; private set => Mine.Stay = value; }
 
@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error("HomeLoop.Step", e); }
         }
 
-        /// <summary>The crew's second: the stay and the mode (a line on each change), the jobs, the watch, the rest, the idle clocks.</summary>
+        /// <summary>The crew's second: the stay and the mode (a line on each change), the jobs, the rest, the idle clocks.</summary>
         private static void Step(double now)
         {
             SteppedAt = now;
@@ -98,7 +98,6 @@ namespace CrewWorkPriorities
                 ModeChanged(old, mode, now);
             }
             HomeJobs.Step(Mode);
-            SubWatch.Step(Stay, now);
             StepRest(now);
             StepIdle(now);
         }

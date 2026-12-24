@@ -221,8 +221,6 @@ namespace CrewWorkPriorities
             DerivationChecks();
             // 2.20.5's ban list (DevTest.BanChecks): the rows, who a row forbids what, missing items, the salvage rule.
             BanChecks();
-            // 2.20.5's watch rotation (DevTest.RotationChecks): who is next, when a shift may change, the better gunner on a contact, crew sizes.
-            RotationChecks();
             // 2.20.5's repairs of other mods' definitions (DevTest.ContentFixChecks): the move rule, the rewrite, skill aliases, extinguishers.
             ContentFixChecks();
             // 2.20.7's storage smoke checks on the loaded content and the sub/station of this round (DevTest.StorageSmoke).
@@ -241,7 +239,6 @@ namespace CrewWorkPriorities
             SweepSmoke(); // every site asking Roster.Free (DevTest.SweepSmoke)
             CareSmoke(); // the medical kinds and g2 (DevTest.CareSmoke)
             MindsSmoke(); // traits, strength 0, floors, lines (DevTest.MindsSmoke)
-            FuelWardenSmoke(); // the reactor warden and g3 (DevTest.FuelWardenSmoke)
             MedicineSmoke(); // 2.21.1: every harmful affliction's treatments really work (DevTest.MedicineSmoke)
             Log($"自我測試：通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
         }

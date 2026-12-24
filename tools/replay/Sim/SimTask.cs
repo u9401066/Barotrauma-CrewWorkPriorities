@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
             SimKind.Fire => new WorkKey(WorkKind.FireTeam, Id, slot),
             SimKind.Care => new WorkKey(WorkKind.Treat, Id),
             SimKind.Gun => new WorkKey(WorkKind.Gun, Id),
-            SimKind.Watch => new WorkKey(WorkKind.Watch, Id),
+            SimKind.Watch => new WorkKey(WorkKind.Gun, Id, 2), // only its seat: the sim has no tethers
             SimKind.Helm => new WorkKey(WorkKind.Helm, Id),
             SimKind.Reserve => new WorkKey(WorkKind.Standby, Id, 1),
             SimKind.Stock => new WorkKey(WorkKind.Restock, Id),

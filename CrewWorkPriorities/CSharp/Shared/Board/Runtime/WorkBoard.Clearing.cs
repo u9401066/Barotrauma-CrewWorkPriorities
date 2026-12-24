@@ -109,8 +109,8 @@ namespace CrewWorkPriorities
         internal static IReadOnlyDictionary<WorkKey, Layer> LastGrantLayers => grantLayers;
         /// <summary>
         /// The bids of the bots that pass the offer's free test; <paramref name="consider"/>: with the mind's term and verdict
-        /// (board-solved). Life work nobody bids on while a tether is out is bid on again with the life floor (a tethered bot
-        /// refused only by its tether bids: the free test's "someone else could" counts bots the cost then rules out, such as
+        /// (board-solved). Life work, and the ship's and the stations', nobody bids on while a tether is out is bid on again with the life
+        /// floor (a tethered bot refused only by its tether, and the ship's watch kept at his seat, bids: the free test's "someone else could" counts bots the cost then rules out, such as
         /// the rescuer and the patient; Award's Admit drops the tether of a winner). Never for a cover request.
         /// </summary>
         private static void Bid(in WorkOffer offer, KindSpec spec, IReadOnlyList<Character> bots, bool consider)
@@ -128,7 +128,7 @@ namespace CrewWorkPriorities
                 made = BidWith(offer, spec, bots, consider, need, scope: false, stationOnly: true);
             }
             // A cover request (Life with coverclass) saves no life by itself: the one asking goes anyway, so no life floor.
-            if (consider && made == 0 && offer.Class == WorkClass.Life && offer.Key.Kind != WorkKind.Cover && Leases.TetherCount > 0) { BidWith(offer, spec, bots, consider, need.With(FreeFlags.LifeFloor)); }
+            if (consider && made == 0 && offer.Class <= WorkClass.Station && offer.Key.Kind != WorkKind.Cover && Leases.TetherCount > 0) { BidWith(offer, spec, bots, consider, need.With(FreeFlags.LifeFloor)); }
         }
 
         /// <summary>2.22.10 (selfcheck-10): bids this round left out by <see cref="DockScope"/> (a station bot, per offer and tick).</summary>

@@ -172,7 +172,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool Welder(Character c, bool toolsAboard)
         {
-            if (!Dispatch.CanTake(c)) { return false; }
+            if (!Dispatch.IsHand(c)) { return false; }
             // On another damage-control job since last second (the reactor, a device, the pumps): not a welder meanwhile.
             if (Dispatch.DutyOf(c) is not (Dispatch.Duty.None or Dispatch.Duty.Seal)) { return false; }
             // Getting ready to weld a breach from outside: he would hold a place in a room he isn't going to.
@@ -191,8 +191,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Who suits a room best, lowest first: the distance to its nearest breach (px, climbing counts triple) less the
-        /// welding skill (as the dispatch picks its welders: 20 px a point); medics after everyone else, a bot under some
-        /// order last. Outside damage control (no job is given, each bot seals by its own list) a bot whose profile lists
+        /// welding skill (as the dispatch picks its welders: 20 px a point); medics and the ship's watch kept at his gun (2.27.0)
+        /// after everyone else, a bot under some order last. Outside damage control (no job is given, each bot seals by its own list) a bot whose profile lists
         /// the leaks further down ranks behind (4 m a place).
         /// </summary>
         private static float Cost(Character c, Room room)
@@ -203,7 +203,7 @@ namespace CrewWorkPriorities
                 best = Math.Min(best, Math.Abs(gap.WorldPosition.X - c.WorldPosition.X) + 3f * Math.Abs(gap.WorldPosition.Y - c.WorldPosition.Y));
             }
             best -= 20f * c.GetSkillLevel(Tags.MechanicalSkill);
-            if (WorldState.IsCaregiver(c)) { best += 20000f; }
+            if (WorldState.IsCaregiver(c) || (Gunnery.KeepsSeat(c) && !Dispatch.CanTake(c))) { best += 20000f; }
             if ((c.AIController as HumanAIController)?.ObjectiveManager?.CurrentOrder != null) { best += 50000f; }
             if (!Dispatch.On) { best += 400f * Math.Max(0, Config.GetProfile(c)?.Effective.FindIndex(e => e.Order == FixLeaksId) ?? 0); }
             return best;

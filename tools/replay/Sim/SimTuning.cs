@@ -124,7 +124,7 @@ namespace CrewWorkPriorities
             float floor = (6 - (int)l.Class) * 1000f, factor = (1f + Stick(l.State)) / (1f + LeaseRules.Stick(l.State));
             float worth = factor == 1f ? l.Worth : floor + Math.Max(0f, Math.Min(999f, l.Worth - floor)) * factor;
             double granted = l.GrantedAt + (Tenure(l.Class) - LeaseRules.MinTenure(l.Class));
-            return new LeaseRow(l.Key, l.MemberId, l.Class, l.Hold, l.State, granted, l.LastBeat, worth, l.TetherHull, l.Leash);
+            return new LeaseRow(l.Key, l.MemberId, l.Class, l.Hold, l.State, granted, l.LastBeat, worth, l.TetherHull);
         }
     }
 

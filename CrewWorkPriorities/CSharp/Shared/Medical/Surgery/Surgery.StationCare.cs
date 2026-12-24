@@ -1,8 +1,8 @@
 // 2.22.8 K6 (FIXPLAN-1218 §3.1 8S-2, <HomeFixes stationpatient>): a player hurt at our station. The 12-18 outpost rounds left a
 // player in Serious state in the station for minutes with neither a medic at a bed nor a word why. The policy: which medic and
 // which bed stay the existing ones (the treat lease for the medic, BedFor's nearest usable bed of the ship or the station
-// medbay, the same-place bonus favouring the station's own; surgery at a station bed under H1's player gates), the keep-watch
-// tether yields for him (SubWatch.Keep.cs), and this watch makes sure that within 30 s he has a medic with him at a bed, an
+// medbay, the same-place bonus favouring the station's own; surgery at a station bed under H1's player gates), a medic
+// who has the ship's watch lets it go (ShipWatch), and this watch makes sure that within 30 s he has a medic with him at a bed, an
 // operation, a medic on its way (the treat lease, the walk job) or a stated reason on the console and the radio.
 using Barotrauma;
 using Microsoft.Xna.Framework;

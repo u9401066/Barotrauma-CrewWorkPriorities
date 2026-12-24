@@ -21,10 +21,10 @@ namespace CrewWorkPriorities
             HomeWatchAboardCheck(now);
             HomeRestOnceCheck();
             HomeLoopSwitchCheck();
-            HomeWatchSwitchCheck();
+            WatchTetherCheck();
             HomeRestSwitchCheck();
             // 2.22.8 K6 (ARCHITECTURE 2.22.8 keep watch, information only; the dev harness prints it, a live check prints only failures).
-            if (!liveRun) { Log($"母港：留船值班接回 {SubWatch.Rebinds} 次、哨站受傷說明 {Surgery.StationReasons} 次、海圖裡港口通道（ID 被釋放）的房間 {HullChart.FreedRooms} 間"); }
+            if (!liveRun) { Log($"母港：哨站受傷說明 {Surgery.StationReasons} 次、海圖裡港口通道（ID 被釋放）的房間 {HullChart.FreedRooms} 間"); }
         }
 
         /// <summary>The mode is Away exactly when our station isn't joined as home (a mode that changed within 2 s, or a step older than 3 s, isn't judged).</summary>
@@ -58,10 +58,10 @@ namespace CrewWorkPriorities
         /// <summary>Docked with a watch wanted (two or more fit bots), someone holds it aboard, or I10's 30 s haven't run out.</summary>
         private static void HomeWatchAboardCheck(double now)
         {
-            if (!SubWatch.Wanted) { return; }
-            double missing = SubWatch.MissingSince;
+            if (!ShipWatch.Wanted || HomeLoop.Stay is not (HomeMode.Docked or HomeMode.Busy)) { return; }
+            double missing = ShipWatch.MissingSince;
             Check("母港：停靠時有人在船上值班（或還在 30 秒內）", double.IsNaN(missing) || now - missing < 30.0,
-                $"{now - missing:0} 秒沒人在船上值班（{SubWatch.Watcher?.Name ?? "沒有人拿值班"}）");
+                $"{now - missing:0} 秒沒人在船上值班（{ShipWatch.Watcher?.Name ?? "沒有人拿值班"}）");
         }
 
         /// <summary>The rest line was said at most once in this rest period, and never twice within 10 minutes.</summary>
@@ -86,12 +86,12 @@ namespace CrewWorkPriorities
                 orphans.Count > 0 ? $"沒有工作的租約：{string.Join("、", orphans.Take(3))}" : unfed.Count > 0 ? $"不在工作板上：{string.Join("、", unfed.Take(3))}" : $"{HomeJobs.All.Count} 件");
         }
 
-        /// <summary>watch: at most one Keep lease and its tether aboard the main sub (2.22.9: watch retired, always on).</summary>
-        private static void HomeWatchSwitchCheck()
+        /// <summary>The ship's watch: at most one Keep lease, its tether aboard the main sub.</summary>
+        private static void WatchTetherCheck()
         {
             var keeps = Leases.Table.Where(l => l.Kind == WorkKind.Keep).ToList();
             bool aboard = keeps.All(l => l.TetherHull != null && l.TetherHull.Submarine == Submarine.MainSub);
-            Check("母港 watch：最多一個值班，綁在船上", keeps.Count <= 1 && aboard,
+            Check("值班：最多一個，綁在船上", keeps.Count <= 1 && aboard,
                 $"值班租約 {keeps.Count}：{string.Join("、", keeps.Select(l => $"{l.Bot?.Name}@{(l.TetherHull == null ? "?" : HullChart.RoomName(l.TetherHull))}"))}");
         }
 

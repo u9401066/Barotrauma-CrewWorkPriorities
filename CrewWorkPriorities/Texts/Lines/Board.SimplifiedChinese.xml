@@ -11,7 +11,6 @@
   <cwpline.board.kind.seekcare>求医</cwpline.board.kind.seekcare>
   <cwpline.board.kind.selfcare>自己治疗</cwpline.board.kind.selfcare>
   <cwpline.board.kind.gun>炮位</cwpline.board.kind.gun>
-  <cwpline.board.kind.watch>值班</cwpline.board.kind.watch>
   <cwpline.board.kind.helm>驾驶</cwpline.board.kind.helm>
   <cwpline.board.kind.standby>待命</cwpline.board.kind.standby>
   <cwpline.board.kind.suitup>穿潜水衣</cwpline.board.kind.suitup>
@@ -19,12 +18,11 @@
   <cwpline.board.kind.fuel>燃料留守</cwpline.board.kind.fuel>
   <cwpline.board.kind.help>帮忙拿东西</cwpline.board.kind.help>
   <cwpline.board.kind.cover>掩护</cwpline.board.kind.cover>
-  <cwpline.board.kind.relief>交班</cwpline.board.kind.relief>
   <cwpline.board.kind.fireteam>灭火队</cwpline.board.kind.fireteam>
   <cwpline.board.kind.duty>损管任务</cwpline.board.kind.duty>
   <cwpline.board.kind.door>关门</cwpline.board.kind.door>
   <cwpline.board.kind.errand>差事</cwpline.board.kind.errand>
-  <cwpline.board.kind.keep>留船值班</cwpline.board.kind.keep>
+  <cwpline.board.kind.keep>值班</cwpline.board.kind.keep>
   <cwpline.board.kind.deliver>送给玩家</cwpline.board.kind.deliver>
   <cwpline.board.kind.restock>母港工作</cwpline.board.kind.restock>
   <cwpline.board.kind.job>工作</cwpline.board.kind.job>

@@ -98,8 +98,7 @@ namespace CrewWorkPriorities
                     var l = leaseRows[i];
                     recordLine.Append(i > 0 ? "," : "").Append("{\"k\":").Append(Key(l.Key)).Append(",\"m\":").Append(l.MemberId).Append(",\"c\":").Append((int)l.Class)
                         .Append(",\"h\":").Append((int)l.Hold).Append(",\"s\":").Append((int)l.State).Append(",\"g\":").Append(Num(l.GrantedAt))
-                        .Append(",\"b\":").Append(Num(l.LastBeat)).Append(",\"w\":").Append(Num(l.Worth)).Append(",\"th\":").Append(l.TetherHull)
-                        .Append(",\"le\":").Append(Num(l.Leash)).Append('}');
+                        .Append(",\"b\":").Append(Num(l.LastBeat)).Append(",\"w\":").Append(Num(l.Worth)).Append(",\"th\":").Append(l.TetherHull).Append('}');
                 }
                 recordLine.Append("],\"declined\":[");
                 bool first = true;

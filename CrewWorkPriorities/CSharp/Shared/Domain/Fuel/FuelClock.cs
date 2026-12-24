@@ -199,18 +199,9 @@ namespace CrewWorkPriorities
             return -1;
         }
 
-        /// <summary>The leash: walking seconds the warden may be from the reactor, min(setting, safe − margin − fetch), never below 0.</summary>
-        public static float Leash(float setting, float safe, float margin, float fetch) =>
-            Math.Max(0f, Math.Min(setting, safe - margin - fetch));
-
-        /// <summary>The warden must head back now: walking back, fetching and the margin no longer fit in the safe seconds, or it is beyond the leash.</summary>
-        public static bool MustRecall(float walkBack, float fetch, float margin, float safe, float setting) =>
-            walkBack + fetch + margin >= safe || walkBack > setting;
-
         /// <summary>
-        /// Swap now: the rod has at most <paramref name="swapAt"/> seconds left at the burn now (or is out). The caller passes
-        /// &lt;ReactorFuel swapat&gt; (1 s) when the other live rods carry the load now, &lt;ReactorFuel lastswapat&gt; (5 s)
-        /// otherwise (the last live rod: a blackout follows its death); read every frame in the warden's Act, not at 1 Hz.
+        /// Swap now: the rod has at most <paramref name="swapAt"/> seconds left at the burn now (or is out;
+        /// &lt;ReactorFuel lastswapat&gt;: a blackout follows its death). Read every frame by whoever waits at the reactor.
         /// </summary>
         public static bool SwapNow(float condition, float burnNow, float swapAt) => condition <= 0f || condition <= burnNow * swapAt;
     }

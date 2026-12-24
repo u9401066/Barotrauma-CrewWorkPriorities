@@ -98,15 +98,14 @@ namespace CrewWorkPriorities
             if (bot != null) { lastEvent[bot] = (what ?? "", why ?? "", GameClock.Now); }
         }
 
-        /// <summary>"燃料留守（反應爐，最快 75 秒，栓繩 45 秒）" or what the bot does without a lease.</summary>
+        /// <summary>"值班；保養巡檢（暫停：玩家命令）" or what the bot does without a lease.</summary>
         private static string NowWords(Character bot, AIObjectiveManager manager)
         {
             var parts = new List<string>();
             foreach (var l in Leases.All(bot))
             {
-                string state = l.State == LeaseState.Parked ? $"，暫停：{l.ParkWhy}" : "";
-                string tether = l.Hold == LeaseHold.Tether && !float.IsInfinity(l.Leash) ? $"，栓繩 {l.Leash:0} 秒" : "";
-                parts.Add($"{l.Label}{(state.Length + tether.Length > 0 ? $"（{(state + tether).TrimStart('，')}）" : "")}");
+                string state = l.State == LeaseState.Parked ? $"暫停：{l.ParkWhy}" : "";
+                parts.Add($"{l.Label}{(state.Length > 0 ? $"（{state}）" : "")}");
             }
             if (parts.Count == 0) { return Leases.Doing(manager); }
             return string.Join("；", parts);
@@ -139,7 +138,7 @@ namespace CrewWorkPriorities
         /// <summary>What holding a lease does, in words.</summary>
         private static string HoldWords(BoardLease l) => l.Hold switch
         {
-            LeaseHold.Tether => float.IsInfinity(l.Leash) ? "栓著" : $"栓繩 {l.Leash:0} 秒",
+            LeaseHold.Tether => "不離船",
             LeaseHold.Pinned => "自己的事",
             LeaseHold.Reserve => "待命",
             _ => ClassWords(l.Class),

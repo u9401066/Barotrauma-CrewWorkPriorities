@@ -52,11 +52,11 @@ namespace CrewWorkPriorities
             {
                 if (l.Key.Equals(key) || l.Hold == LeaseHold.Pinned || (takeOut && l.Kind == WorkKind.Treat && l.Key.Target == p.ID)) { continue; }
                 if (l.Class is WorkClass.Life or WorkClass.Ship) { why = "手上有救命或救船的工作"; break; }
-                if (l.Class == WorkClass.Station || l.Kind is WorkKind.Gun or WorkKind.Watch or WorkKind.Helm or WorkKind.Fuel or WorkKind.Keep) { why = "在崗位上"; break; }
+                if (l.Class == WorkClass.Station) { why = "在崗位上"; break; }
                 if (l.Kind is WorkKind.DamageDuty or WorkKind.FireTeam or WorkKind.DoorJob) { why = "在損管"; break; }
             }
             crisisLeases.Clear();
-            return why ?? (Leases.TetherOf(bot) != null ? "守著崗位" : null);
+            return why;
         }
 
         /// <summary>

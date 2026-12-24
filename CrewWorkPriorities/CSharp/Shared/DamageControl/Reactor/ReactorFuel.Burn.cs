@@ -26,8 +26,8 @@ namespace CrewWorkPriorities
             if (rod == null || rod.Removed || !rod.HasTag(FuelTag)) { return "不是燃料棒"; }
             float left = rod.ConditionPercentage;
             if (rod.Container?.GetComponent<Reactor>() != null) { return rod.Condition > 0f ? null : "在反應爐裡燒完了（0%）"; }
-            // 2.21.0: a warden's staged next rod is fuel whatever it is (recycling and the chores leave it alone).
-            if (IsStaged(rod)) { return null; }
+            // The next rod of a swap under way is fuel whatever it is (recycling leaves it alone).
+            if (jobs.Count > 0 && jobs.Values.Any(j => j.Objective.Spare == rod)) { return null; }
             // 2.20.6's rule (or the feature off): what the recycle recipe doesn't take still counts as fuel.
             if (!Settings.Enabled || !Settings.Leftovers) { return left > SpentAt(rod.Prefab) ? null : $"剩 {left:0.#}%，在回收線 {SpentAt(rod.Prefab):0}% 以下"; }
             if (left <= Settings.MinLeft) { return $"剩 {left:0.#}%（{Settings.MinLeft:0.#}% 以下算燒完）"; }
@@ -43,8 +43,6 @@ namespace CrewWorkPriorities
             {
                 if (watch.Item.Removed || !watch.Container.CanBeContained(rod)) { continue; }
                 if (CouldBurnUp(watch)) { return null; }
-                // 2.21.0: a warden feeds this swap-only reactor, so a leftover that lasts the staging round trip is loaded too.
-                if (WardenFeeds(watch, rod)) { return null; }
                 // Where it can only replace a rod, the refuel prefers one worth the trip (Best). One that isn't is spent only if
                 // recycling takes it (at or below the recycle line): above it, it stays aboard anyway and is the refuel's last
                 // resort, so it is fuel (12-09 re-check: counted spent, it fell out of the spares and raised false low-fuel

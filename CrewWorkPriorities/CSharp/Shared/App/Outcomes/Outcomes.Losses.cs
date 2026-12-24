@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
     /// 【失手】 a crew member died, a reactor with a load ran out of fuel, or a dry room of the main sub went over half full:
     /// who was idle at that moment. 【傷亡】 a crew member died (recorded through Audit.Lost, which the first-aid owner's
     /// evidence joins) or went down: the cause, the room, the suit, the objective, the leases and the order. Each names the
-    /// mechanism that had the work: a lease's owner, the dispatch or warden while they run, else vanilla.
+    /// mechanism that had the work: a lease's owner, the dispatch or the reactor's owner while they run, else vanilla.
     /// </summary>
     internal static partial class Outcomes
     {
@@ -136,9 +136,9 @@ namespace CrewWorkPriorities
                 if (!fueled.Contains(item) || item.Condition <= 0f || r.CorrectTurbineOutput <= 0f) { fuelOutSince.Remove(item); continue; }
                 if (!fuelOutSince.TryGetValue(item, out double since)) { fuelOutSince[item] = since = now; }
                 if (now - since < FuelOutAfter) { continue; }
-                bool warden = Leases.Holder(new WorkKey(WorkKind.Fuel, item.ID, 0)) != null || ReactorFuel.Fixes;
+                bool owned = Leases.Holder(new WorkKey(WorkKind.Fuel, item.ID, 0)) != null || ReactorFuel.Fixes;
                 // Once per reactor and round (the key): a second burn-out the same round is the same failure.
-                Audit.Note(Audit.Category.Lost, warden ? Audit.Mechanism.Warden : Audit.Mechanism.Vanilla, $"燃料:{item.ID}",
+                Audit.Note(Audit.Category.Lost, owned ? Audit.Mechanism.Reactor : Audit.Mechanism.Vanilla, $"燃料:{item.ID}",
                     $"{item.Name} 燃料燒完 {now - since:0} 秒（負載 {r.CorrectTurbineOutput:0}%）；當時閒著：{IdleWords()}");
             }
             return looked;

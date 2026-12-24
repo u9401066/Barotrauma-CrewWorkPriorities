@@ -11,7 +11,6 @@
   <cwpline.board.kind.seekcare>поход к медику</cwpline.board.kind.seekcare>
   <cwpline.board.kind.selfcare>самолечение</cwpline.board.kind.selfcare>
   <cwpline.board.kind.gun>место у орудия</cwpline.board.kind.gun>
-  <cwpline.board.kind.watch>дежурство у орудия</cwpline.board.kind.watch>
   <cwpline.board.kind.helm>место у штурвала</cwpline.board.kind.helm>
   <cwpline.board.kind.standby>готовность</cwpline.board.kind.standby>
   <cwpline.board.kind.suitup>надевание скафандра</cwpline.board.kind.suitup>
@@ -19,12 +18,11 @@
   <cwpline.board.kind.fuel>присмотр за топливом реактора</cwpline.board.kind.fuel>
   <cwpline.board.kind.help>доставка средств спасения</cwpline.board.kind.help>
   <cwpline.board.kind.cover>прикрытие</cwpline.board.kind.cover>
-  <cwpline.board.kind.relief>смена на посту</cwpline.board.kind.relief>
   <cwpline.board.kind.fireteam>пожарная команда</cwpline.board.kind.fireteam>
   <cwpline.board.kind.duty>борьба за живучесть</cwpline.board.kind.duty>
   <cwpline.board.kind.door>закрытие двери</cwpline.board.kind.door>
   <cwpline.board.kind.errand>поручение</cwpline.board.kind.errand>
-  <cwpline.board.kind.keep>вахта на подлодке</cwpline.board.kind.keep>
+  <cwpline.board.kind.keep>вахта на корабле</cwpline.board.kind.keep>
   <cwpline.board.kind.deliver>доставка игроку</cwpline.board.kind.deliver>
   <cwpline.board.kind.restock>работа в домашнем порту</cwpline.board.kind.restock>
   <cwpline.board.kind.job>работа</cwpline.board.kind.job>

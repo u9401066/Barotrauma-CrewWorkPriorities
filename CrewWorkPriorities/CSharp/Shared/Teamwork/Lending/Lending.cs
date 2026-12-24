@@ -190,8 +190,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The nearest crewmate with one it isn't using, and nothing at <paramref name="busy"/> or above to do. 2.21.1 (7b,
-        /// lendroster, retired into the base in 2.22.9): the free part through the roster ("Lending.FindLender": a warden idling at its reactor
-        /// isn't free for a walk beyond its leash, nor a bot on a more important lease); a life-saver for CPR is Life work.
+        /// lendroster, retired into the base in 2.22.9): the free part through the roster ("Lending.FindLender": the watch idling at his post
+        /// isn't free for a walk off the boat, nor a bot on a more important lease); a life-saver for CPR is Life work.
         /// </summary>
         private static Character FindLender(Character borrower, Func<Item, bool> match, bool surplus, out Item item, float busy = Busy)
         {

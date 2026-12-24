@@ -287,7 +287,7 @@ Packages of SPEC-2.22.10: K1 board core, K2 medical/combat stations/navigation, 
 
 **Left for later by 2.23.0, with reasons.**
 
-- **The 48 kept restore switches:** still undecided (D-10.1); 2.23.0, 2.25.2 and 2.26.0 removed none. The seven rounds played on
+- **The 48 kept restore switches:** still undecided (D-10.1); 2.23.0, 2.25.2 and 2.26.0 removed none, 2.27.0 so far three. The seven rounds played on
   12-22 and 12-23 never fell back to an old way; the proposal is to remove them all in 2.27.0.
 - **The station's own guns by the crew:** vanilla's station commander orders the residents; taking them over needs a rule for
   who mans them.
@@ -380,7 +380,7 @@ Packages of SPEC-2.22.10: K1 board core, K2 medical/combat stations/navigation, 
 with its reason in `Fixes.KeptRows` ("kept: no owner round on 2.22.8/2.22.9" and what its false branch still runs) and
 sits on the settings window's tab 進階（暫留，2.23 決定）. 2.23 retires each one that an owner round shows on with no
 fallback or failure line (A-9.5); four of them failed the reclassification rule (keepwatch, stableline, surgerycall,
-cleanupcrates: their false runs an older rule). The 48: jobswave2, fireboard, doorboard, reactorowner, weldboard, helpboard, dockhulls; outsideretry; from 2.22.6.1 playergates, surgerycall, prepsafe, coldstore, muzzlefrom, lanewall, laneshoo, combataside, handover, playercare, boardwater, ownsortie, switchrelay, fuelgens, refilltag; from 2.22.7 cleanupcrates, stationcap, stationspares, stationfuel, noplace, mainrepick, emptybin, shelfswap, cellsuse; from 2.22.8 armedwindow, covertenure, escortgap, escortammo, gunnergrace, stableline, keepwatch, opiateguard, lifefirst, needlerenew, deusizine, castbandage, bloodfit, missingnow, memokey, arrestfirst. (handover and stationcap went in 2.27.0 with what they switched.) With them wait the rod swap into
+cleanupcrates: their false runs an older rule). The 48 (45 since 2.27.0: handover and stationcap went with the new balance, keepwatch with the ship's watch): jobswave2, fireboard, doorboard, reactorowner, weldboard, helpboard, dockhulls; outsideretry; from 2.22.6.1 playergates, surgerycall, prepsafe, coldstore, muzzlefrom, lanewall, laneshoo, combataside, handover, playercare, boardwater, ownsortie, switchrelay, fuelgens, refilltag; from 2.22.7 cleanupcrates, stationcap, stationspares, stationfuel, noplace, mainrepick, emptybin, shelfswap, cellsuse; from 2.22.8 armedwindow, covertenure, escortgap, escortammo, gunnergrace, stableline, keepwatch, opiateguard, lifefirst, needlerenew, deusizine, castbandage, bloodfit, missingnow, memokey, arrestfirst. With them wait the rod swap into
 `AIObjectiveSwap` and deleting `ClaimBook`.
 
 From the design's gap list, not yet ordered:

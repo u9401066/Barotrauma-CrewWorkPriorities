@@ -4,6 +4,13 @@
 
 ## Current focus
 
+- **2.27.0, the ship's watch** (2026-12-24, merged, G72): `Duties/ShipWatch` (the `Keep` lease, a tether that means "aboard": `Leases.Beyond`),
+  `Domain/Watch/WatchRules.cs`, the seat in `Gunnery.Seat.cs`. To see in play: with a creature known at sea he goes to his gun and the round ends;
+  nobody is called from a carry to take the watch; a leak with only one welder aboard is sealed by the watch; do bots reach every periscope while docked.
+  For the owner: a longer lead for the rod (now 75 s) or a short brown-out when the one sent is knocked out in the last 20 seconds; may a lone spare
+  hand on watch leave the boat to reinforce an escort. For the release texts: in port the watch now sits at a turret and doesn't fire at what
+  only swims by at our own berth (bots didn't man the guns there before either); only somebody with no work in hand takes over a shift; with a
+  hostile known the watch still seals a leak or takes the helm if nobody else can.
 - **2.27.0, the balance without deadlock** (2026-12-24, `w2270-a2`, G71): `DockGate.May` (`Crew/HomeScope`) for whatever crosses the dock,
   `Harbor.FloorOf` for what a side keeps, `Harbor.StationWant` for what the station uses up (`HomeNeeds.UsesAlone` reads a world step's use from the
   content), `TakeGate.MarkOf` for a player's marks, `Storage.MayOffer` for what may be offered to a carrier. First stay at the station: does
@@ -52,7 +59,7 @@
 - [ ] The first 2.26.0 evening: the fifteen rows of TESTING; above all the fabricator, a gun in under 5 s, no tidying in a fight, the second round.
 - [ ] What 2.26.0 costs per second in play (offline figures say only that the work is less), and what a solve is made of (`[CWP 量測]`).
 - [ ] For the owner: may the crew refill or recycle empties a player put away; may it ask its questions at any friendly outpost; somebody at the inner door
-  when an outer hatch has a hole; the 48 kept switches (proposal: all go in 2.27.0); the reactor's warden (proposal: a simpler rule).
+  when an outer hatch has a hole; the 48 kept switches (proposal: all go in 2.27.0); the reactor's warden is gone (G72).
 - [ ] Built against the word of the notes, on purpose: a player's own old bandage is cut too, and he is told (`Rounds.Dressings`, one line to change).
 - [ ] Repaired on the 2.27.0 branch, never seen in play: foam grenades at a cluster (lost since 2.22.8), the outside weld in calm (since 2.22.9).
 - [ ] Guesses of the final review that only play can judge: nobody into a ballast tank with a creature 25 s from the hull, out at 12 s; good rounds

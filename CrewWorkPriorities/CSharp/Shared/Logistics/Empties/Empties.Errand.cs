@@ -5,7 +5,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The empties on the crew roster (2.21.0, phase 3): the free test of a trip asks <see cref="Roster.Free(Character, in FreeNeed, string)"/>
-    /// (a tethered reactor warden is refused a trip into the station; 2.22.9, D1: the roster's verdict alone, 2.20.7's old
+    /// (the ship's watch is refused a trip into the station; 2.22.9, D1: the roster's verdict alone, 2.20.7's old
     /// expression is gone). 2.22.7: every trip is a board job's run (ErrandSource.EmptiesTrip 27, Empties.Board.cs); the 2.21
     /// Errand lease is gone.
     /// </summary>

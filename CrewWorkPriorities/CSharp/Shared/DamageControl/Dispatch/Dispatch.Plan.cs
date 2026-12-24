@@ -115,7 +115,7 @@ namespace CrewWorkPriorities
         /// Can take the job at all: no medic while someone is in urgent need (<paramref name="urgentPatient"/>: they stay with the
         /// patients); welds for the leaks (and has one of the job's rooms from the seal guard), runs pumps, is
         /// the reactor's picked hand, can repair the device (skill above 0); and isn't kept off it (unarmed, a hostile in
-        /// the device's room; 2.21.0: beyond a tethered bot's leash, which is the only bar a sealing or pumping job can have).
+        /// the device's room; 2.21.0: off the boat for a tethered bot, which is the only bar a sealing or pumping job can have).
         /// Checked by cwp:selftest.
         /// </summary>
         internal static bool Qualifies(Hand hand, Job job, bool urgentPatient) => !(urgentPatient && hand.Medic) && job.Duty switch

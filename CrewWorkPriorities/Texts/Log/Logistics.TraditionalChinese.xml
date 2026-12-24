@@ -267,12 +267,6 @@
   <cwplog.78c558d2>夠</cwplog.78c558d2>
   <cwplog.9d51b7ed>不夠</cwplog.9d51b7ed>
   <cwplog.d978f08e>電過不來</cwplog.d978f08e>
-  <!-- Logistics/HomeLoop/SubWatch.Keep.cs -->
-  <cwplog.1a8d955d>自檢：留船值班的 [0] 被當成沒在做（[1]）</cwplog.1a8d955d>
-  <cwplog.9ed6d368>自檢：船在戰鬥或進水，留船值班 [0] 秒內換了人</cwplog.9ed6d368>
-  <cwplog.9eebe5ac>[0] 在哨站受傷：留船值班的 [1] 可以過去救（繩長放到 [2] 秒）</cwplog.9eebe5ac>
-  <!-- Logistics/HomeLoop/SubWatch.Spec.cs -->
-  <cwplog.32e3cb98>[0] 留船值班（[1]）</cwplog.32e3cb98>
   <!-- Logistics/Outfit/AIObjectiveChangeClothes.cs -->
   <cwplog.5ec792ca>已經不在了</cwplog.5ec792ca>
   <cwplog.6b9b485f>沒碰到 [0]</cwplog.6b9b485f>
@@ -357,6 +351,7 @@
   <cwplog.18e5b0f5>一直在做更急的事，換人</cwplog.18e5b0f5>
   <cwplog.22dc7bf6>[0]一般的換燃料先等：[1]</cwplog.22dc7bf6>
   <cwplog.23da0f71>[0]% 以上</cwplog.23da0f71>
+  <cwplog.26909fac>[0]：[1] 沒換成（[2]）→ [3] 秒後再看</cwplog.26909fac>
   <cwplog.42c31506>[0] 壞了，修好之前不換</cwplog.42c31506>
   <cwplog.857af303>沒有人有空去換</cwplog.857af303>
   <cwplog.89c37202>做了 [0] 秒還沒換好</cwplog.89c37202>

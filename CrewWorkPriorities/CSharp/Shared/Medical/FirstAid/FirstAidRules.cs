@@ -177,7 +177,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The first-aid check's rules after the rescue gate, for a rescuer going to someone else: the station's gate, the
-        /// reactor warden's leash and the Treat lease. 2.22.10.1 review (correct-r1-5): the rescue gate's errand over the dock
+        /// ship's watch's tether and the Treat lease. 2.22.10.1 review (correct-r1-5): the rescue gate's errand over the dock
         /// asks them too, so the item isn't handed to a bot these rules then keep away from the patient.
         /// </summary>
         internal static bool MayGo(Character character, Character target)
@@ -189,7 +189,7 @@ namespace CrewWorkPriorities
             bool life = LifeWork(target);
             if (HomeScope.Station != null && target?.CurrentHull?.Submarine is Submarine where && where == HomeScope.Station &&
                 !HomeScope.MayWorkAt(character, where, HomeWork.Rescue, life, StationCapExempt(target), Sides.IsCrew(target))) { return false; }
-            // 2.21.0: the reactor warden stays within its leash, except for a life with a clock (Board/Roster).
+            // 2.21.0: the ship's watch stays aboard, except for a life with a clock (Board/Roster).
             if (Roster.TetherBlocks(character, target?.CurrentHull, life)) { return false; }
             // 2.21.0: with the work board's Treat on, only the leased patient, itself, a life nobody holds or one in its room (Patients.Treat).
             return Patients.TreatAllows(character, target);
@@ -206,7 +206,7 @@ namespace CrewWorkPriorities
             patient.IsIncapacitated || patient.Oxygen < 0f || Triage.Critical(patient) || Triage.Urgent(patient);
 
         /// <summary>
-        /// Care that goes past the station's gate and the reactor warden's leash: <see cref="LifeCritical"/>, or a hold that may be
+        /// Care that goes past the station's gate and the ship's watch's tether: <see cref="LifeCritical"/>, or a hold that may be
         /// renewed now or wore off (<see cref="Triage.WearingOff"/>; false with &lt;CareFixes wearoff&gt; off, so that is 2.22.10).
         /// 2.22.10.1 review r3 (correct-r3-1, medical-r3-1): the board priced the renewal as Life, but these gates still took it
         /// for ordinary care, so the rescuer it was given was turned back until the sign was past critical (play 12-21).

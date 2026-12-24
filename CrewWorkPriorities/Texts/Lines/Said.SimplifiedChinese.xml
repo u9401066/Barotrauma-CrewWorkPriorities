@@ -18,6 +18,8 @@
   <cwptext.d969ec27> 等 [0] 人</cwptext.d969ec27>
   <!-- App/Outcomes/Outcomes.DamageWork.cs -->
   <cwptext.133be42e>哨站</cwptext.133be42e>
+  <cwptext.23223a65>值班</cwptext.23223a65>
+  <cwptext.950a35c9>反应堆</cwptext.950a35c9>
   <!-- App/Outcomes/Outcomes.Incidents.cs -->
   <cwptext.9ca241db>火灾</cwptext.9ca241db>
   <!-- App/Outcomes/Outcomes.OffVanilla.cs -->
@@ -47,7 +49,6 @@
   <cwptext.63a854ee>有敌人登舰</cwptext.63a854ee>
   <cwptext.899af0a9>船上不平静</cwptext.899af0a9>
   <!-- App/Wiring.cs -->
-  <cwptext.8f389bc8>反应堆主人</cwptext.8f389bc8>
   <cwptext.c917d96d>灭火队</cwptext.c917d96d>
   <!-- Board/Execution/Actuator.Watch.cs -->
   <cwptext.e34c0fb4>别人在修</cwptext.e34c0fb4>
@@ -99,9 +100,6 @@
   <cwptext.1f866da8>人命</cwptext.1f866da8>
   <cwptext.4941684a>在船外</cwptext.4941684a>
   <cwptext.bdfe1e02>船</cwptext.bdfe1e02>
-  <!-- Board/Journal/Journal.cs -->
-  <cwptext.220f71df>燃料</cwptext.220f71df>
-  <cwptext.2af2f917>交班</cwptext.2af2f917>
   <!-- Board/Leases/Leases.Grant.cs -->
   <cwptext.5a6a2b3c>受伤了</cwptext.5a6a2b3c>
   <cwptext.8048a7f6>在[0]</cwptext.8048a7f6>
@@ -416,8 +414,6 @@
   <cwptext.bbe42bca>[0][1][2]打死 [3]！</cwptext.bbe42bca>
   <cwptext.cb09227a>漂亮！</cwptext.cb09227a>
   <cwptext.f62ec113>打中了！</cwptext.f62ec113>
-  <!-- Combat/StationDefence/StationDefence.Force.cs -->
-  <cwptext.a535b0d4>留船值班</cwptext.a535b0d4>
   <!-- Combat/StationDefence/StationDefence.Report.cs -->
   <cwptext.0450040a>哨站守不住：敌人约 [0] 人份，能打的 [1] 人；全部撤回船上，要不要离港由你决定</cwptext.0450040a>
   <cwptext.3492539a>敌人没了，先救伤员、灭火、补洞，杂事最多再等 2 分钟</cwptext.3492539a>
@@ -443,8 +439,6 @@
   <!-- Combat/Turrets/FiringLanes.cs -->
   <cwptext.853184fa>[0]（[1] [2]在开炮）</cwptext.853184fa>
   <cwptext.cf5e5733>炮塔</cwptext.cf5e5733>
-  <!-- Combat/Turrets/Gunnery.Board.cs -->
-  <cwptext.201d058e>[0]去忙了，[1]我来顾。</cwptext.201d058e>
   <!-- Combat/Turrets/Gunnery.Boss.cs -->
   <cwptext.a635aedf>大型怪物！[0]有 [1]，全员就战斗岗位，先穿好潜水服！</cwptext.a635aedf>
   <!-- Combat/Turrets/Gunnery.Callouts.cs -->
@@ -463,11 +457,8 @@
   <cwptext.eb98d95a>[0]方 [1]（[2] 米）</cwptext.eb98d95a>
   <cwptext.f67de0e0>[0]发现 [1]（[2]）</cwptext.f67de0e0>
   <!-- Combat/Turrets/Gunnery.Draft.cs -->
-  <cwptext.08648311>不用值班</cwptext.08648311>
-  <cwptext.23223a65>值班</cwptext.23223a65>
   <cwptext.868a8f17>炮塔不用再上炮</cwptext.868a8f17>
   <cwptext.d237bd51>战斗岗位解除</cwptext.d237bd51>
-  <cwptext.d8edd41d>接班</cwptext.d8edd41d>
   <!-- Combat/Turrets/Gunnery.Lead.cs -->
   <cwptext.88f22a26>[0] 方位 [1]</cwptext.88f22a26>
   <cwptext.9f756282>没有已知敌踪</cwptext.9f756282>
@@ -477,13 +468,12 @@
   <cwptext.35ceda0b>生命 [0]%</cwptext.35ceda0b>
   <cwptext.78eed717>，[0]方有[1]</cwptext.78eed717>
   <cwptext.f3d3e54d>我去[0][1]！</cwptext.f3d3e54d>
-  <!-- Combat/Turrets/Gunnery.Rotation.cs -->
-  <cwptext.e46d7cb3>换我值班，[0]去休息吧。</cwptext.e46d7cb3>
-  <!-- Combat/Turrets/Gunnery.Sector.cs -->
-  <cwptext.2b92bf77>有敌踪，我去[0]！</cwptext.2b92bf77>
+  <!-- Combat/Turrets/Gunnery.Seat.cs -->
+  <cwptext.a9d8c73f>我去[0]值班[1]。</cwptext.a9d8c73f>
   <cwptext.d18c01a2>射界对不到</cwptext.d18c01a2>
-  <cwptext.e4919596>有敌踪，我去[0]帮忙！</cwptext.e4919596>
   <cwptext.f0fcca6b>射界对得到</cwptext.f0fcca6b>
+  <!-- Combat/Turrets/Gunnery.Sector.cs -->
+  <cwptext.e4919596>有敌踪，我去[0]帮忙！</cwptext.e4919596>
   <!-- Combat/Turrets/Gunnery.Standby.cs -->
   <cwptext.54a88c1b>不用留人</cwptext.54a88c1b>
   <cwptext.85057966>待命（医疗，[0]）</cwptext.85057966>
@@ -499,9 +489,6 @@
   <cwptext.4e2ca2da>下右</cwptext.4e2ca2da>
   <cwptext.5419b907>上右</cwptext.5419b907>
   <cwptext.81cdb5c2>中</cwptext.81cdb5c2>
-  <!-- Combat/Turrets/Gunnery.Watch.cs -->
-  <cwptext.a90e91d7>停靠中</cwptext.a90e91d7>
-  <cwptext.a9d8c73f>我去[0]值班[1]。</cwptext.a9d8c73f>
   <!-- Combat/Turrets/Gunnery.cs -->
   <cwptext.0646f674>左上</cwptext.0646f674>
   <cwptext.0a1f487f>右上</cwptext.0a1f487f>
@@ -553,7 +540,6 @@
   <cwptext.7733e64b>哨站警报中</cwptext.7733e64b>
   <cwptext.80ea1a84>船上还有同类的工作，船先</cwptext.80ea1a84>
   <cwptext.8f43a164>船上要留 [0] 人</cwptext.8f43a164>
-  <cwptext.a73e79a3>值班暂停中</cwptext.a73e79a3>
   <cwptext.dae32b19>灭火</cwptext.dae32b19>
   <cwptext.df24501d>要开船了，只有已经在哨站的人做</cwptext.df24501d>
   <!-- Crew/Identity/Sides.cs -->
@@ -742,8 +728,8 @@
   <!-- DamageControl/Reactor/ReactorFuel.OwnerStep.cs -->
   <cwptext.1c8d434a>反应堆坏了（修理是损管的工作）</cwptext.1c8d434a>
   <cwptext.425cd627>降温</cwptext.425cd627>
-  <cwptext.45be5a32>看守</cwptext.45be5a32>
   <cwptext.56425809>反应堆主人关闭</cwptext.56425809>
+  <cwptext.6851a71a>没事</cwptext.6851a71a>
   <cwptext.799e4c2c>玩家在控制台</cwptext.799e4c2c>
   <cwptext.aa839767>反应堆主人：[0]（[1]）</cwptext.aa839767>
   <cwptext.bf0546c0>上电</cwptext.bf0546c0>
@@ -764,37 +750,10 @@
   <cwptext.fb6829c1>占空间，可以拆解回收</cwptext.fb6829c1>
   <!-- DamageControl/Reactor/ReactorFuel.Stow.cs -->
   <cwptext.746fb6c0>收好[0]</cwptext.746fb6c0>
-  <!-- DamageControl/Reactor/ReactorFuel.Warden.cs -->
-  <cwptext.0c67bc44>燃料留守</cwptext.0c67bc44>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenPlan.cs -->
-  <cwptext.00bb172b>燃料留守（[0]，最快 [1] 秒）</cwptext.00bb172b>
-  <cwptext.1c04b287>另一座反应堆已经有人留守（一次只留守一座）</cwptext.1c04b287>
-  <cwptext.1e6c1b55>有敌人登船</cwptext.1e6c1b55>
-  <cwptext.27993cc6>放下一根燃料棒的柜子那边过不去</cwptext.27993cc6>
-  <cwptext.32a82e14>去反应堆的路上起火或淹水</cwptext.32a82e14>
-  <cwptext.4aa1f216>危急抢修中</cwptext.4aa1f216>
-  <cwptext.4cf81d37>不在主船上（不管）</cwptext.4cf81d37>
-  <cwptext.4f69445f>反应堆房间起火</cwptext.4f69445f>
-  <cwptext.52804b86>反应堆房间淹水</cwptext.52804b86>
-  <cwptext.5b3ea375>船上没有能换上的燃料棒</cwptext.5b3ea375>
-  <cwptext.687d9e55>危急抢修中（[0]）</cwptext.687d9e55>
-  <cwptext.7b1ccba3>还久（约 [0] 秒）</cwptext.7b1ccba3>
-  <cwptext.7e8857ad>燃料留守关闭</cwptext.7e8857ad>
-  <cwptext.88747465>工作板的燃料留守没开</cwptext.88747465>
-  <cwptext.8947ef09>没有在烧的燃料棒</cwptext.8947ef09>
-  <cwptext.b4346f33>燃料棒没在烧</cwptext.b4346f33>
-  <cwptext.ce008123>可以加在旁边让旧的烧完</cwptext.ce008123>
-  <cwptext.d263e27a>手动控制时只换热量相同的，船上没有</cwptext.d263e27a>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenSpec.cs -->
-  <cwptext.da4eaa4d>别的事</cwptext.da4eaa4d>
-  <cwptext.ff266223>在顾反应堆</cwptext.ff266223>
   <!-- DamageControl/Reactor/ReactorFuel.Watching.cs -->
-  <cwptext.092aeee2>[0] 正在[1]（照一般换棒）</cwptext.092aeee2>
   <cwptext.a0790ac0>[0]的燃料棒快烧完了，我去换一根。</cwptext.a0790ac0>
   <cwptext.a1416435>[0]的燃料棒快烧完了，我去再放一根。</cwptext.a1416435>
   <cwptext.cbd9adab>[0]快没燃料了，船上没有备用燃料棒！</cwptext.cbd9adab>
-  <cwptext.cfc3bd27>反应堆关着或坏了</cwptext.cfc3bd27>
-  <cwptext.f1297958>过热，先拿掉多的燃料棒（照一般换棒）</cwptext.f1297958>
   <cwptext.f83c5a3b>[0]燃料棒太多，过热了，我去拿掉！</cwptext.f83c5a3b>
   <!-- DamageControl/Recovery/Recovery.Doors.cs -->
   <cwptext.7b048ba9>收尾重开：[0]</cwptext.7b048ba9>
@@ -886,6 +845,7 @@
   <cwptext.1be2cd76>有状况</cwptext.1be2cd76>
   <cwptext.7bee6514>准备出港</cwptext.7bee6514>
   <cwptext.8a319394>不在家</cwptext.8a319394>
+  <cwptext.a90e91d7>停靠中</cwptext.a90e91d7>
   <cwptext.f989d978>刚靠港</cwptext.f989d978>
   <!-- Domain/Home/HomeResponse.cs -->
   <cwptext.573d1a6e>火</cwptext.573d1a6e>
@@ -1014,6 +974,12 @@
   <!-- Duties/Investigation/Investigation.cs -->
   <cwptext.8b360e59>[0]没看到火，烟可能是从别处飘过来的。</cwptext.8b360e59>
   <cwptext.ab88eac7>[0]看过了，没事。</cwptext.ab88eac7>
+  <!-- Duties/ShipWatch/ShipWatch.Spec.cs -->
+  <cwptext.e46d7cb3>换我值班，[0]去休息吧。</cwptext.e46d7cb3>
+  <!-- Duties/ShipWatch/ShipWatch.cs -->
+  <cwptext.52d88ca4>值班关闭</cwptext.52d88ca4>
+  <cwptext.a063e871>能做事的人不够</cwptext.a063e871>
+  <cwptext.b5c65960>要弃船了</cwptext.b5c65960>
   <!-- Escort/Objective/AIObjectiveEscort.Air.cs -->
   <cwptext.9c901b8a>[0]，你的氧气罐[1]，帮你换了一瓶新的！</cwptext.9c901b8a>
   <cwptext.ee0c349c>我的氧气只剩 [0]%，也没有备用瓶了，撑不久！</cwptext.ee0c349c>
@@ -1195,6 +1161,8 @@
   <cwptext.311bd697>好，我把这 [0] 个[1]搬回船上。</cwptext.311bd697>
   <cwptext.58b09386>好，我把[0]搬回船上。</cwptext.58b09386>
   <cwptext.b5e426d6>搬运</cwptext.b5e426d6>
+  <!-- Hauling/Mining/Cutters.cs -->
+  <cwptext.220f71df>燃料</cwptext.220f71df>
   <!-- Hauling/Mining/Mining.Threats.cs -->
   <cwptext.c78427bd>[0] 离[1] [2] 米</cwptext.c78427bd>
   <!-- Hauling/Mining/Mining.cs -->
@@ -1592,13 +1560,6 @@
   <cwptext.d491ec30>有状况，先不接家里的工作</cwptext.d491ec30>
   <!-- Logistics/HomeLoop/HomeLoop.cs -->
   <cwptext.a571c092>家里的工作</cwptext.a571c092>
-  <!-- Logistics/HomeLoop/SubWatch.Keep.cs -->
-  <cwptext.01ec01bd>在留船值班（哨站有玩家受伤，可以去救）</cwptext.01ec01bd>
-  <cwptext.c990fd71>在留船值班</cwptext.c990fd71>
-  <!-- Logistics/HomeLoop/SubWatch.cs -->
-  <cwptext.1b9222b0>顾反应堆的人值班</cwptext.1b9222b0>
-  <cwptext.7e28caf0>能做事的 bot 不到 [0] 个</cwptext.7e28caf0>
-  <cwptext.e1f77bea>工作板没有值班</cwptext.e1f77bea>
   <!-- Logistics/Outfit/Outfit.Fit.cs -->
   <cwptext.e3b032e0>医官</cwptext.e3b032e0>
   <!-- Logistics/Outfit/Outfit.Gifts.cs -->
@@ -1830,6 +1791,8 @@
   <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
   <cwptext.27a2d837>只给巡检的人</cwptext.27a2d837>
   <cwptext.281b9bda>保养巡检</cwptext.281b9bda>
+  <cwptext.781bf398>保养巡检（船上）</cwptext.781bf398>
+  <cwptext.7c2fe74c>保养巡检（哨站）</cwptext.7c2fe74c>
   <cwptext.a95183cb>不是巡检的人或走不开</cwptext.a95183cb>
   <!-- Logistics/Upkeep/Upkeep.Rules.cs -->
   <cwptext.153f0974>技能不够（成功率 [0]）</cwptext.153f0974>
@@ -2338,7 +2301,6 @@
   <cwptext.fe7e242a>材料在另一位医官身上</cwptext.fe7e242a>
   <!-- Medical/Supplies/MedicalCrafting.CrisisJob.cs -->
   <cwptext.1a219e33>制造机忙或玩家 10 秒内动过</cwptext.1a219e33>
-  <cwptext.298b3fc3>守着岗位</cwptext.298b3fc3>
   <cwptext.2f1e5282>取出的药要由能治的人拿</cwptext.2f1e5282>
   <cwptext.4957c500>取药救命：[0] → [1]</cwptext.4957c500>
   <cwptext.8ba41105>做药救命：[0] → [1]</cwptext.8ba41105>
@@ -2358,6 +2320,7 @@
   <cwptext.a2b925d7>等太久</cwptext.a2b925d7>
   <!-- Medical/Surgery/AIObjectiveOperate.cs -->
   <cwptext.9d11cdf4>被叫去[0]</cwptext.9d11cdf4>
+  <cwptext.da4eaa4d>别的事</cwptext.da4eaa4d>
   <!-- Medical/Surgery/AIObjectiveToBed.Room.cs -->
   <cwptext.4431f23f>病人自己起来了</cwptext.4431f23f>
   <cwptext.5be0b617>交给 [0] 就地治疗</cwptext.5be0b617>

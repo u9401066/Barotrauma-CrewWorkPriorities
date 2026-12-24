@@ -1,6 +1,6 @@
 // 2.23.0 K3 (SPEC-2.23.0 §3): one home job per dirty room (kind Restock, HomeTask.Clean, class Chore), as many at a time as
 // there are sprayers, at most two. The home loop's rules hold as for every home job: only docked and quiet, the station gate,
-// the sub watch, a player's order first, withdrawn on the departure recall. 2.26.2: a station room is a resident's before the
+// the ship's watch, a player's order first, withdrawn on the departure recall. 2.26.2: a station room is a resident's before the
 // crew's (HomeJob.Hand, StationHands), with the station's own things only.
 using Barotrauma;
 using System;
