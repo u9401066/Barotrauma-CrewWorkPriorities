@@ -88,6 +88,8 @@ namespace CrewWorkPriorities
         {
             var bot = r.Bot;
             if (Lingering != null) { return Lingering; }
+            // 2.26.2: what a player has just taken off it or put on it stays that way for a while.
+            if (Armory.LeftBe(bot) is string left) { return left; }
             float q = QuietNeeded(bot);
             double quiet = QuietFor(now);
             if (quiet < q) { return $"安靜 {Math.Max(0, quiet):0}/{q:0} 秒"; }
@@ -167,7 +169,7 @@ namespace CrewWorkPriorities
                 Finish(r, now);
                 return;
             }
-            trip.Abort = () => Triggered ? "又開戰" : null;
+            trip.Abort = () => Triggered ? "又開戰" : Armory.LeftBe(bot);
             trip.Done = o => OnRestored(r, o);
             var site = bot.CurrentHull;
             var info = new TripInfo(Kind, label, Armory.Settings.ReturnPriority, Cond.NotBoarded);
@@ -218,8 +220,8 @@ namespace CrewWorkPriorities
                 steps.TryGetValue(r, out var step);
                 var ending = manager != null ? Executor.Trips.EndOf(trip, manager) : null;
                 r.Trip = null;
-                // A fight or a diving suit stopping the step is no failure of the change back (review).
-                bool interrupted = ending?.Interrupted == true || trip.Failure is "又開戰" or AIObjectiveChangeClothes.DiveWorn;
+                // A fight, a player or a diving suit stopping the step is no failure of the change back (review).
+                bool interrupted = ending?.Interrupted == true || trip.CalledOff || trip.Failure == AIObjectiveChangeClothes.DiveWorn;
                 if (!Progressed(r, step) && !interrupted)
                 {
                     r.Fails++;

@@ -1065,12 +1065,16 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
 - **A garment kept for a crewmate stays where it is** (`Outfit.Claimed`): gathering, the floor sweep and vanilla's tidying leave alone
   what somebody is about to put on, and a profile's `<Wear>` fetch leaves it too (2.26.2). A fighter hands nothing over that costs it more
   than twice the margin, nor what protects it better than what it gets (`Outfit.Yield.cs`).
+- **What a player does with a bot's gear stands for a while** (2.26.2, `Armory.LeftBe`): while he holds it or has its things open, and for
+  `<HomeFixes playerhold>` after he put a gun, rounds or something to wear on it or took it off, nobody fetches, swaps, hands over or puts back
+  anything for it: the armory, the sidearm (also what a crewmate brings), the escort's kit but for its air, the change back after a fight, the swaps,
+  tidying. A trip under way is called off, no failure. With enemies inside only the hold counts.
 - **Two bots swap what they wear** (2.26.2, `Outfit.Exchange.cs`), bags with their contents. `Outfit.TryYield` picks the pair: a fighter
   the thing protects better first, then the crewmate who gains most; the giver may lose no more than `Unfair` allows. `PackPlan` (Domain)
   finds a place for every stack of both before anything comes off; then all of it changes places at once, or all of it goes back. What
   the crewmate wears doesn't do for the giver: the way by a cabinet stays, only from a cabinet that takes the old one.
 - **A player's gift comes off when there is a need** (2.26.2, `Outfit.Gifts.cs`): the everyday swaps change it for something clearly better
-  (twice the usual gain), or hand it to a crewmate, at once, and the bot tells the giver why. The same kind given to the same bot again is
+  (twice the usual gain), or hand it to a crewmate, once `playerhold` has passed since the player last changed its gear, and the bot tells the giver why. The same kind given to the same bot again is
   an order (`Tidy.IsOrdered`, saved on the item): it stays on. Combat gear and the `<Wear>` list still leave every gift on.
 - **Our own station is where the crew is supplied from** (2.26.2, `<HomeFixes stationgear>`). `HomeScope.Supply.cs` says when, once a
   second: joined, calm, no alarm there, nobody needed aboard, no recall; a bot aboard only while the sub can spare it.

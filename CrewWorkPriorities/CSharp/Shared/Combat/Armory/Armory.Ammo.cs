@@ -70,7 +70,12 @@ namespace CrewWorkPriorities
                 AllowStealing = false,
                 SpeakIfFails = false
             };
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Ammo, string.Join("/", info.Ammo), priority, DrawCond));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Ammo, string.Join("/", info.Ammo), priority, DrawCond)
+            {
+                // 2.26.2: out of our station's stock they are the crew's own from then on (else the recall had it put them back). Asked of
+                // the stack, not of where the bot stands: such a trip ends with the station's alarm, one to the sub's cabinet doesn't.
+                FromStation = HomeScope.LyingPlace(rounds) == HomePlace.Station
+            });
             if (state == null)
             {
                 state = new AmmoState();

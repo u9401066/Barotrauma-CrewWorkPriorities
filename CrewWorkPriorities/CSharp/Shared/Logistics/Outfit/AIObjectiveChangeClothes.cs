@@ -52,6 +52,8 @@ namespace CrewWorkPriorities
         public Item Old;
         /// <summary>Why it failed, in words (null: it didn't).</summary>
         public string Failure;
+        /// <summary><see cref="Abort"/> stopped it: not the thing's fault, nor the cabinet's.</summary>
+        public bool CalledOff;
         private AIObjectiveGoTo goTo;
         private AIObjectiveEscortReach reach;
         private Item own;
@@ -98,7 +100,7 @@ namespace CrewWorkPriorities
             if (Abort?.Invoke() is string why)
             {
                 Failure = why;
-                Abandon = true;
+                CalledOff = Abandon = true;
                 return;
             }
             if (Into != null)
@@ -182,6 +184,12 @@ namespace CrewWorkPriorities
         private void ActExchange()
         {
             own ??= character.Inventory?.GetItemInLimbSlot(Slot);
+            // A player is at the gear of one of them, or has just changed it: called off, nobody's fault (no reason, so the thing isn't set aside).
+            if ((Armory.LeftBe(character) ?? Armory.LeftBe(With)) != null)
+            {
+                Abandon = true;
+                return;
+            }
             if (Outfit.WhyNoExchange(character, With, Slot, own, Target, packs: false) is string why)
             {
                 Failure = why;

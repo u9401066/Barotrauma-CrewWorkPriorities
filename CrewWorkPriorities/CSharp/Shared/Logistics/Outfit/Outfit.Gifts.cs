@@ -18,16 +18,23 @@ namespace CrewWorkPriorities
         /// <summary>The bot gave up a player's gift of this kind: getting one again is an order.</summary>
         internal static bool GaveUp(Item item, Character bot) => gaveUp.Contains((item.Prefab.Identifier, bot));
 
-        /// <summary>The worn thing with the player who gave it (one from an earlier round: whoever of the players is there); no item: no gift.</summary>
+        /// <summary>The worn thing with the player who gave it (null: one of several, in an earlier round); no item: no gift.</summary>
         private static (Item Item, Character From) GiftOf(Item worn, Character bot) =>
-            Tidy.IsGiven(worn, bot) ? (worn, Ownership.PlayerToucher(worn) ?? Character.CharacterList.FirstOrDefault(Players.Present)) : default;
+            Tidy.IsGiven(worn, bot) ? (worn, Ownership.PlayerToucher(worn) ?? OnlyPlayer()) : default;
 
-        /// <summary>The bot tells the giver why his gift is off: for a crewmate (<paramref name="to"/>) or for something better. False: it was no gift.</summary>
+        /// <summary>The one player there is (null: none, or several: nobody is told "what you gave me" who didn't).</summary>
+        private static Character OnlyPlayer()
+        {
+            var players = Character.CharacterList.Where(Players.Present).Take(2).ToList();
+            return players.Count == 1 ? players[0] : null;
+        }
+
+        /// <summary>The bot tells the giver why his gift is off: for a crewmate (<paramref name="to"/>) or for something better. False: it was no gift, or nobody knows whose (then the bot says the change as any other).</summary>
         private static bool TellGiver(Character bot, (Item Item, Character From) gift, Item off, Character to, Item instead)
         {
             if (gift.Item == null || gift.Item != off) { return false; }
             gaveUp.Add((off.Prefab.Identifier, bot));
-            if (gift.From == null || gift.From.Removed) { return true; }
+            if (gift.From == null || gift.From.Removed) { return false; }
             string id = $"cwpgift{off.ID}";
             if (to != null) { Speech.SayTo(bot, gift.From, Talk.Report, Topic.Outfit, $"{gift.From.DisplayName}，你給我的{off.Name}，{to.DisplayName}比我更需要，讓給他了。要我留著就再給我一次。", id, 60f); }
             else { Speech.SayTo(bot, gift.From, Talk.Report, Topic.Outfit, $"{gift.From.DisplayName}，你給我的{off.Name}我換掉了，{instead.Name}更好用。要我用原本那件就再給我一次。", id, 60f); }

@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
         {
             machine?.End(Key);
             State = StationDefenceState.Quiet;
-            StationAlarm.Set(false);
+            StationAlarm.Set(false, threat: false);
             quietSince = double.NaN;
             intruders.Clear();
             EndWithdrawal();
@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
                 Changed(old, state, now);
                 if (!timedOut) { break; }
             }
-            StationAlarm.Set(State != StationDefenceState.Quiet);
+            StationAlarm.Set(State != StationDefenceState.Quiet, threat: State is StationDefenceState.Alert or StationDefenceState.Defend);
             StepWithdrawal(now);
             StepPosts();
             StepReport(now);

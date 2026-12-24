@@ -12,6 +12,7 @@ namespace CrewWorkPriorities
         {
             public const int Slot = 182;
             public bool On;
+            public bool Threat;
         }
     }
 }

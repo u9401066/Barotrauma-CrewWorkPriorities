@@ -53,12 +53,12 @@ namespace CrewWorkPriorities
         /// <summary>
         /// B9 (2.26.0): the intruders the crew knew of are dealt with, though the ship still counts as boarded for some seconds. Nobody goes for
         /// a better weapon or more rounds any more, and who is on the way turns round; whoever has nothing at all is still armed. On 12-23
-        /// two rifles were handed out half a second after the last intruder's death, and one was back 78 s later. Not for the
-        /// station's alarm: it ends by itself, and a moment without a known intruder isn't its end. Each is asked again: the situation is
+        /// two rifles were handed out half a second after the last intruder's death, and one was back 78 s later. In the
+        /// station it is the defence that says so (<see cref="StationAlarm.Threat"/>): a moment without a known intruder isn't the end there. Each is asked again: the situation is
         /// worked out once a second, and those two rifles were handed out while the dead one still stood in its list. Nor while a hostile
         /// craft lies alongside or closes in: the first of its boarders is no end, and the armory would open again ten seconds later.
         /// </summary>
-        private static bool Cleared => cause == DrawCause.Boarding && !WorldState.Intruders.Any(HomeScope.HostileHere) && !(CombatGear.MoreToCome && Sidearm.HeavyFor("enemy"));
+        private static bool Cleared => cause == DrawCause.Station ? !StationAlarm.Threat : cause == DrawCause.Boarding && !WorldState.Intruders.Any(HomeScope.HostileHere) && !(CombatGear.MoreToCome && Sidearm.HeavyFor("enemy"));
 
         /// <summary>A trip's condition: in a boarding the engine drops it when that is over; else the armory does (<see cref="NoteCause"/>).</summary>
         private static Cond DrawCond => cause is DrawCause.Boarding or DrawCause.Station && wasBoarded ? Cond.Boarded : Cond.None;
@@ -74,7 +74,8 @@ namespace CrewWorkPriorities
         {
             if (!Sidearm.Tiers) { return boarded ? DrawCause.Boarding : DrawCause.None; }
             if (boarded) { return StationAlarm.On && !WorldState.Intruders.Any(i => i != null && !HomeScope.InStation(i)) ? DrawCause.Station : DrawCause.Boarding; }
-            if (StationAlarm.On && Sidearm.HeavyFor("station")) { return DrawCause.Station; }
+            // 2.26.2: not while only the wounded and the leaks are left (every free bot was sent for a rifle then, the medics too).
+            if (StationAlarm.Threat && Sidearm.HeavyFor("station")) { return DrawCause.Station; }
             if (CombatGear.Approach && Sidearm.HeavyFor("enemy")) { return DrawCause.Enemy; }
             foreach (var c in Character.CharacterList)
             {

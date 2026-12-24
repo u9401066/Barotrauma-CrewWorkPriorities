@@ -250,8 +250,8 @@ namespace CrewWorkPriorities
             // A hand-over runs in the keyholder's list.
             if (job.Keyholder != null) { manager = (job.Keyholder.AIController as HumanAIController)?.ObjectiveManager ?? manager; }
             bool running = manager.Objectives.Contains(job.Objective) && !job.Objective.Abandon && !(job.Objective is AIObjectiveHandOver { Done: true });
-            // 2.26.2: held, or a player is at its gear: called off like an interruption.
-            if (running && job.Keyholder == null && Armory.LeftBe(bot) != null) { job.Lapsed = true; }
+            // 2.26.2: held, or a player is at its gear: called off like an interruption, also what somebody else is bringing it.
+            if (running && Armory.LeftBe(bot) != null) { job.Lapsed = true; }
             if (running && now - job.Started < JobTimeout && !job.Lapsed) { return; }
             // 2.21: a lapsed lease (at something else all the while) calls it off like an interruption, not the weapon's fault.
             bool lapsed = running && job.Lapsed && now - job.Started < JobTimeout;

@@ -44,8 +44,8 @@ namespace CrewWorkPriorities
         {
             if (other.Inventory is not CharacterInventory inv || Config.GetProfile(other) is not Profile profile || Unfit(other, info) != null) { return null; }
             var state = Get(other);
-            // 2.26.2: nobody undresses for one a player is dressing, nor for a slot something is already set aside for (three uniforms in ten seconds).
-            if (handed && (Ownership.Dressed(other) || reserved.Any(r => r.Value.By == other && now < r.Value.Until && !r.Key.Removed && Info(r.Key).Slot == info.Slot))) { return null; }
+            // 2.26.2: nobody undresses for one a player holds or is dressing, nor for a slot something is already set aside for (three uniforms in ten seconds).
+            if (handed && (Armory.LeftBe(other) != null || reserved.Any(r => r.Value.By == other && now < r.Value.Until && !r.Key.Removed && Info(r.Key).Slot == info.Slot))) { return null; }
             if (Holding(state, info.Slot, now) || (handed ? state.Ignored.TryGetValue(item, out double until) && now < until : !Candidate(other, item, state, now))) { return null; }
             var worn = inv.GetItemInLimbSlot(info.Slot);
             if (worn == item || LeftAlone(other, profile, info.Slot, worn, now, out float floor) || info.Protection < floor - 0.01f || ProfilesChoice(profile, info.Slot, worn, item)) { return null; }

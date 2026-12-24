@@ -122,7 +122,9 @@ namespace CrewWorkPriorities
                 var manager = ManagerOf(h.Keyholder);
                 bool running = manager != null && manager.Objectives.Contains(h.Objective) && !h.Objective.Abandon && !h.Objective.Done &&
                     now - h.Started < HandoverLimit && !h.Lapsed && !h.Keyholder.IsDead && !pair.Key.IsDead && !pair.Key.Removed;
-                if (running) { continue; }
+                // 2.26.2: a player is at the recipient's gear, or he is down: called off, and the gun is offered again later.
+                string left = running ? LeftBe(pair.Key) : null;
+                if (running && left == null) { continue; }
                 handovers.Remove(pair.Key);
                 LetGoHandover(h, done: !h.Weapon.Removed && h.Weapon.GetRootInventoryOwner() == pair.Key);
                 if (manager != null && manager.Objectives.Contains(h.Objective)) { manager.Objectives.Remove(h.Objective); }
@@ -134,10 +136,10 @@ namespace CrewWorkPriorities
                 }
                 else
                 {
-                    failed[(pair.Key, h.Weapon)] = now + FailCooldown;
+                    if (left == null) { failed[(pair.Key, h.Weapon)] = now + FailCooldown; }
                     // 2.26.2: it stays on the one who fetched it, and goes back like any other the armory gave out.
                     if (!h.Weapon.Removed && h.Weapon.GetRootInventoryOwner() == h.Keyholder) { NoteIssued(h.Keyholder, h.Weapon, h.Origin); }
-                    Log.Line($"[CWP] 代領：{h.Keyholder.Name} 沒能把 {h.Weapon.Name} 交給 {pair.Key.Name}", Color.Orange);
+                    Log.Line($"[CWP] 代領：{h.Keyholder.Name} 沒能把 {h.Weapon.Name} 交給 {pair.Key.Name}{(left == null ? "" : $"（{left}）")}", Color.Orange);
                 }
             }
         }

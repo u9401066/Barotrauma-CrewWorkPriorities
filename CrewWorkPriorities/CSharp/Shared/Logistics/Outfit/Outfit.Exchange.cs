@@ -37,6 +37,7 @@ namespace CrewWorkPriorities
         /// <summary>Why the two can't swap what they wear in the slot now (null: they can): the state of both, and with <paramref name="packs"/> room for both pockets' contents.</summary>
         internal static string WhyNoExchange(Character a, Character b, InvSlotType slot, Item his, Item theirs, bool packs = true)
         {
+            if ((Armory.LeftBe(a) ?? Armory.LeftBe(b)) is string left) { return left; }
             if (a.Inventory?.GetItemInLimbSlot(slot) != his || b.Inventory?.GetItemInLimbSlot(slot) != theirs) { return "身上穿的已經不一樣了"; }
             if (HomeScope.PlaceOf(a.Submarine) != HomeScope.PlaceOf(b.Submarine)) { return $"{b.Name} 到碼頭另一邊去了"; }
             if (!Teammate(b, a) || a.LockHands || b.LockHands) { return $"{b.Name} 不能換"; }

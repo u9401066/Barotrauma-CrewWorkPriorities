@@ -32,6 +32,9 @@
   <cwplog.8f4ea616>ammunition stock</cwplog.8f4ea616>
   <!-- Combat/Armory/Armory.Arming.cs -->
   <cwplog.b3450fdc>Weapons: [0]</cwplog.b3450fdc>
+  <!-- Combat/Armory/Armory.Carried.cs -->
+  <cwplog.2a444cb5>a player has just changed his gear</cwplog.2a444cb5>
+  <cwplog.5097a1ea>somebody is holding him or going through his things</cwplog.5097a1ea>
   <!-- Combat/Armory/Armory.Draw.cs -->
   <cwplog.2acbf228>armory open: whoever has the time gets a heavy weapon, the others use a pistol first</cwplog.2acbf228>
   <cwplog.473602d0>enemy sub closing in</cwplog.473602d0>
@@ -43,7 +46,7 @@
   <cwplog.a7a76993>[0] → [1] ([2] on the rack)</cwplog.a7a76993>
   <cwplog.c82ace9c>a player ordered to fight</cwplog.c82ace9c>
   <!-- Combat/Armory/Armory.Quartermaster.cs -->
-  <cwplog.1ab17c8a>Weapon pickup: [0] couldn't give [1] to [2]</cwplog.1ab17c8a>
+  <cwplog.59c4fe9f>Weapon pickup: [0] couldn't give [1] to [2][3]</cwplog.59c4fe9f>
   <!-- Combat/Armory/Armory.Racks.cs -->
   <cwplog.c4db23f1>[0] heavy weapons ([1] loaded)</cwplog.c4db23f1>
   <!-- Combat/Armory/Armory.Returning.cs -->

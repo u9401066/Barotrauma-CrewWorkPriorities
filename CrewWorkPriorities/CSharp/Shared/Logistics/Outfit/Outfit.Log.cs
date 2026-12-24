@@ -20,8 +20,8 @@ namespace CrewWorkPriorities
         internal static void Settle(AIObjectiveManager manager, Character character, double now)
         {
             if (!states.TryGetValue(character, out var state) || state.Objective == null) { return; }
-            // 2.26.2: a player has just dressed it: a change begun before that is called off, nobody's fault.
-            if (Ownership.Dressed(character) && manager.Objectives.Contains(state.Objective)) { Executor.Trips.Drop(manager, state.Objective, TripEnd.Preempted, "玩家剛換過他的裝備"); }
+            // 2.26.2: a player holds it or has just dressed it: a change begun before that is called off, nobody's fault.
+            if (manager.Objectives.Contains(state.Objective) && Armory.LeftBe(character) is string left) { Executor.Trips.Drop(manager, state.Objective, TripEnd.Preempted, left); }
             if (manager.Objectives.Contains(state.Objective)) { return; }
             var objective = state.Objective;
             var yieldTo = state.YieldTo;
