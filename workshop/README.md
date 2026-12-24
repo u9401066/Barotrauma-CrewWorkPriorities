@@ -108,8 +108,8 @@ The description's languages line follows `CrewWorkPriorities/Texts/Languages.xml
 testing line says plainly when the version has not been played yet: change it once it has.
 
 The description shows three films of the game, `docs/images/demos/` (mining, escort, first-aid), after the introduction; more would push it over
-7,800 bytes, so the picture stories and the diagrams are gallery images. Say beside a film what was set up for it (places, wounds, orders, light;
-first aid needs Neurotrauma). The addresses are `https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/...`: push
+7,800 bytes, so the picture stories and the diagrams are gallery images. The README says beside each film what was set up for it (places, wounds,
+orders, light; first aid needs Neurotrauma); the description leaves that out (the owner, 12-24). The addresses are `https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/...`: push
 `main` to GitHub before pasting the description.
 
 **When a diagram changes** (its source in `docs/diagrams/`, from the repository root, Windows PowerShell):
