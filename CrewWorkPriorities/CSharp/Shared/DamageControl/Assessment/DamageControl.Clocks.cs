@@ -120,13 +120,6 @@ namespace CrewWorkPriorities
         internal static float PumpRate(Pump pump) =>
             PumpRate(pump.IsActive, pump.Disabled, pump.HasPower, pump.Item.Condition, pump.FlowPercentage, pump.CurrFlow);
 
-        /// <summary>For the self-test: why a room isn't counted as dry ("" when it is).</summary>
-        internal static string WetReason(Hull hull) =>
-            hull == null ? "" : hull.IsWetRoom ? "濕艙" : ballastWhy.TryGetValue(hull, out string why) ? why : "";
-
-        /// <summary>For the self-test: what the pumps take out of this room's pool per second.</summary>
-        internal static float PoolPumped(Hull hull) => hull != null && poolOf.TryGetValue(hull, out var pool) ? pool.Pumped : 0f;
-
         /// <summary>A room meant to stay dry: not a wet room, no pump wired to fill it or tagged ballast in it.</summary>
         internal static bool MeantDry(Hull hull) => hull != null && !hull.IsWetRoom && !ballast.Contains(hull);
 

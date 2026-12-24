@@ -73,6 +73,7 @@ The selection table is in [tools/README](../../tools/README.md#the-pre-commit-ho
 | a doc in `.githooks/visual-docs.tsv` | `VISUALDOCS` |
 | `*.xml`; scripts in `tools/` or `.githooks/` | `XML`; `SCRIPTS` |
 | `*.cs` under `CrewWorkPriorities/CSharp/Shared` | `GREPS` (A4, A8), `LINT` on those files with their ratchets, `BUILD DedicatedServer` + `INSPECT`, `SAID` (2.23.1; also for `Texts/Lines/Said.*` and `medical*.xml`), `BINDCHECK`, and `CHECKPATCH` when patches are touched |
+| `tools/devtest/` (2.27.0, the test harness; in range mode whatever selects `BUILD`) | `HARNESS` (both targets built with `-DevTest`, then the binding check), `LINT` on those files |
 | client code (`CSharp/Client`, `#if CLIENT`) | also `BUILD Barotrauma` |
 | `tools/crews/`, `tools/ratchet.txt` (2.26.0) | `BUILD DedicatedServer` + `INSPECT`, whose `CREWS` line says whose every static field is, that none of them holds a crew's state, and what a new round makes of that state (CWP130 to CWP138) |
 | `CSharp/Shared/Domain/`, `tools/replay/` (what the replay build compiles) | `MACHINES` |
@@ -106,8 +107,8 @@ decision G1).
 
 ## Article 4: `check-all.ps1`, the manual full run
 
-`tools/check-all.ps1` runs everything: four builds (server and client, against LuaCs's references and the installed
-game), the binding check, the patch check, `inspect.ps1 check`, lint, XML, the digest self-test, the replay build and
+`tools/check-all.ps1` runs everything: six builds (server and client, against LuaCs's references, the installed game and,
+since 2.27.0, with the test harness), the binding check, the patch check, `inspect.ps1 check`, lint, XML, the digest self-test, the replay build and
 machine checker, the HarmonyX version, the settings labels and the greps. It ends with `CHECK OK` or `CHECK FAILED (n)`.
 
 It is run by hand **only**:

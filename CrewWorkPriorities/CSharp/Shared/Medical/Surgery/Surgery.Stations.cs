@@ -120,17 +120,6 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The test harness: the stations aboard now.</summary>
-        internal static IReadOnlyList<Station> RefreshNow()
-        {
-            RefreshStations();
-            return stations;
-        }
-
-        /// <summary>The test harness: what this item's effects make it.</summary>
-        internal static (bool Station, float Range, bool Ventilates, bool SameHullOnly, bool Conditional, bool TakesOthers, bool LieOn) Recognise(Item item) =>
-            KindOf(item) is Kind k ? (true, k.Range, k.Ventilates, k.SameHullOnly, k.Conditional, k.TakesOthers, k.LieOn) : (false, 0f, false, false, false, false, false);
-
         internal static Vector2 Centre(Station s) => s.Item.WorldPosition;
 
         /// <summary>The same room: the bed's hull, or one joined to it by an open gap without a door (one room split in two hulls).</summary>

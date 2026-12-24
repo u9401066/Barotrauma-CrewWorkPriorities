@@ -58,14 +58,8 @@ namespace CrewWorkPriorities
         /// <summary>For the test harness: this open boundary door can't be shut now, every button of it in the flames' reach.</summary>
         internal static bool InFlames(Door door) => door != null && doorsInFlames.ContainsKey(door);
 
-        /// <summary>For the test harness: since when (Timing.TotalTime) every button of this door has been in the flames' reach (NaN: not now).</summary>
-        internal static double InFlamesSince(Door door) => door != null && doorsInFlames.TryGetValue(door, out double at) ? at : double.NaN;
-
         /// <summary>Open boundary doors of contained fires that nobody free gets to without crossing the compartment, and since when.</summary>
         private static Dictionary<Door, double> doorsCutOff => Mine.doorsCutOff;
-
-        /// <summary>For the test harness: since when nobody has been able to get to this door's button without crossing the fire's compartment (NaN: not now).</summary>
-        internal static double CutOffSince(Door door) => door != null && doorsCutOff.TryGetValue(door, out double at) ? at : double.NaN;
 
         /// <summary>
         /// A door the crew shut on a fire still being contained is open again and no player opened it (a bot walking its

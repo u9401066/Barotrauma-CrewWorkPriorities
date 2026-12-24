@@ -361,14 +361,5 @@ namespace CrewWorkPriorities
 
         /// <summary>A bot under orders is kept out of the fire it left (<see cref="AIObjectiveLeaveFire"/>), for cwp_status.</summary>
         internal static void HeldForLife() => holds++;
-
-        /// <summary>For the test harness: the escape taking this bot out of the flames right now (null: none).</summary>
-        internal static AIObjectiveLeaveFire EscapeOf(Character c) => c != null && states.TryGetValue(c, out var s) ? s.Escape : null;
-
-        /// <summary>For the test harness: how often the reactor's hand touched the controls in the flames this round.</summary>
-        internal static int Touches => touches;
-
-        /// <summary>For the test harness: what decided the bot's last escape (預測, 原版找安全處往火裡帶, 已在範圍內, 超時, 撐不住…).</summary>
-        internal static string EscapeReason(Character c) => c != null && states.TryGetValue(c, out var s) ? s.Why : "";
     }
 }

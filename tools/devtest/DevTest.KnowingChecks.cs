@@ -44,16 +44,5 @@ namespace CrewWorkPriorities
 
             ParasiteContentCheck();
         }
-
-        /// <summary>
-        /// 2.21.1 (6d', parasite), on the loaded content: the sub alert's threshold for naming the infected is the parasite's
-        /// own icon threshold, well past the dormant stage nobody can see (2.21.0: 5 %). Also in the live check.
-        /// </summary>
-        private static void ParasiteContentCheck()
-        {
-            bool husk = AfflictionPrefab.Prefabs.TryGet("huskinfection".ToIdentifier(), out var parasite);
-            Check("船況通報（實際內容）：畫皮寄生蟲到原版的圖示門檻才說（≥ 50%，不是 5%）",
-                husk && parasite.ShowIconToOthersThreshold >= 50f, husk ? $"ShowIconToOthersThreshold {parasite.ShowIconToOthersThreshold:0}" : "huskinfection 沒載入");
-        }
     }
 }

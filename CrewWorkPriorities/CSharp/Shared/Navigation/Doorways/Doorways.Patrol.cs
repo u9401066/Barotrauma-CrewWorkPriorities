@@ -84,9 +84,6 @@ namespace CrewWorkPriorities
         /// <summary>As <see cref="ShouldClose(Door, out bool)"/>, not counting <paramref name="closer"/> (the bot sent to close it).</summary>
         private static bool ShouldClose(Door door, out bool urgent, Character closer) => WhyLeave(door, out urgent, closer) == null;
 
-        /// <summary>Why an open way out is left as it is (see the overload); null: it should be closed.</summary>
-        internal static string WhyLeave(Door door, out bool urgent) => WhyLeave(door, out urgent, null);
-
         /// <summary>
         /// Why an open way out (or airlock door) is left as it is; null: it should be closed. Urgent: the sea runs into a
         /// room that isn't meant to be wet, or a hostile is out there. <paramref name="closer"/> (the bot holding the door job, or

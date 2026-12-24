@@ -55,7 +55,7 @@ flowchart TB
 
 | Layer | Folders | What's in it |
 | --- | --- | --- |
-| 6. App | `App`, `Dev` | `App` puts everything together: the plugin, the list of features and their order, the calls from lower to upper layers (including the board's connections to the features: `BoardKinds`, `RosterClaims`), reports and the incident log. `Dev` is the test harness and the live checks (`cwp_board check`). |
+| 6. App | `App`, `Dev` | `App` puts everything together: the plugin, the list of features and their order, the calls from lower to upper layers (including the board's connections to the features: `BoardKinds`, `RosterClaims`), reports and the incident log. `Dev` is the self-check in play (`cwp_board check`); the test harness is in `tools/devtest`, not in the mod (2.27.0). |
 | 5. Features | `Work`, `Teamwork`, `Combat`, `Medical`, `DamageControl`, `Logistics`, `Escort`, `Hauling`, `Exploration`, `Navigation`, `Duties`, `Integrations` | What the bots do. Features may use each other. They publish work on the board and ask it for leases. `Integrations` (2.22.2) holds one folder per other mod: its `integration.xml` (how it is detected), its medical pack, and its code adapter if any (Neurotrauma). |
 | 4. Board (2.21.0) | `Board` | The work board: the feed of open tasks (`WorkFeed`), the roster (`Roster`, `PlayerWatch`: who is free, players seen at work), the leases (`Leases`), the executor that applies a lease to a priority (`Executor`), the hull chart (`HullChart`), the tick (`WorkBoard`), the minds (`Minds`, `TraitSource`), the journal and `cwp_board` (`Journal`, `BoardConsole`); the ship's mode (`Board/Ship`) and the tracked state machines (`Board/Machines`). It never names a feature. |
 | 3. Crew | `Crew` | What the features share: the situation (`WorldState`, `ShipFacts`), who knows what (`Awareness`), and how the crew talks (`Speech`, and `Lines` for the localized 2.21 lines); since 2.22.0 the ship's ledger (`Crew/Ledger`: `ShipLedger`, `ItemScan`, `PlayerTouch`, `Actuate`). |
@@ -91,8 +91,8 @@ commands, LuaCs hooks, Harmony patches, the think hook and the settings files th
    to upper layers. On the way the crew's state objects are made (`Crews`, [below](#where-state-lives-2260)).
 2. `Modules.PatchAll` installs every feature's patches. If a vanilla method is missing in this version of the game, only
    that one patch is skipped, with a line in the console.
-3. The console commands (`cwp_status`…) and the round-start hook are added, and the test harness starts if its flag file
-   exists.
+3. The console commands (`cwp_status`…) and the round-start hook are added, and the test harness starts if it was
+   copied in (`-DevTest`) and its flag file exists.
 
 Once all mods have loaded, `Config.Load` reads `priorities.xml` and builds the item catalog.
 
@@ -342,7 +342,7 @@ call of a slot is `Perf.Now()`, never `Perf.Begin()`. The log file gets it all a
 fully the first time each method runs, on the game's thread, every time the mod is loaded: about 26,000 methods. `WarmUp`
 (`Foundation/Modules`, an ordinary object the plugin holds) compiles them in the background instead: started in the first frame
 after the load, on the server or for a single-player session (a multiplayer client decides nothing), two threads below
-normal priority, the largest methods first, the test harness last. It runs none of them and no static constructor. It goes on
+normal priority, the largest methods first, the self-check last. It runs none of them and no static constructor. It goes on
 while the round loads and runs, since what it leaves over falls on the game's thread; `Dispose` stops it before anything else.
 `Perf.Compiled` tells the table how far it is.
 
@@ -1861,7 +1861,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | what bots say | `Crew/Speech`, and the feature that says it |
 | a setting | the feature's `Settings` class, and its notes in `priorities.xml` |
 | which methods are patched | the feature's `Register()`; all of them: `tools/patchlist.txt` |
-| a test scenario | `Dev/DevTest.Scenarios.cs` (the list) and the file named there |
+| a test scenario | `tools/devtest/DevTest.Scenarios.cs` (the list) and the file named there |
 | what fills the ship's ledger each second, and in which order (2.27.0) | `App/ShipPicture.cs` |
 | the ship's ledger, the item buckets, device writes (2.22.0) | `Crew/Ledger` (`ShipLedger`, `ItemScan`, `Actuate`, `PlayerTouch`); the writers: `DamageControl/Assessment/DamageControl.Ledger.cs`, `Logistics/DivingGear/SuitRun.Ledger.cs` |
 | the invariant monitors I1, I2, I5 (2.22.0) | `App/Outcomes/Outcomes.Invariants.cs`, `Outcomes.ClockOwner.cs`, `Outcomes.Progress.cs`, `Outcomes.PlayerFirst.cs` |

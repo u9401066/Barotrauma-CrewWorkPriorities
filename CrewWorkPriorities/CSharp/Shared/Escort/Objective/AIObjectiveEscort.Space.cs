@@ -169,12 +169,6 @@ namespace CrewWorkPriorities
         internal bool Exposed(Character charge) =>
             charge != null && character.Submarine == charge.Submarine && (character.CurrentHull == null) == (charge.CurrentHull == null) && charge.CanSeeTarget(character);
 
-        /// <summary>Stepping out of the line right now (the smoke check reads it).</summary>
-        internal bool SteppingAside => steppingAside;
-
-        /// <summary>Following its charge right now (the job, with its go-to in place; the smoke check reads it).</summary>
-        internal bool FollowingNow => job == Job.Follow && follow != null && subObjectives.Contains(follow);
-
         /// <summary>A mineral in the charge's line of fire, or right next to what they are cutting: theirs.</summary>
         private bool ChargesMineral(Item item)
         {

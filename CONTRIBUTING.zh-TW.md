@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
 6. 執行 `.\inspect.ps1 update`，查看索引和補丁清單的變化，再和程式一起暫存；hook 會挑出它們需要的檢查。
 7. 讓它在執行的地方查得到：在 `cwp_board check` 的某個檢查組（`Dev/DevTest.*`）加一行只讀檢查；可重現的案例放進
    `tools/samples`（附預期結果），不要寫用完就丟的腳本。不要寫重複程式邏輯的單元測試。只有要求在伺服器上跑時，
-   才在 `Dev/DevTest.Scenarios.cs` 加情境（最好附 `off` 對照）。
+   才在 `tools/devtest/DevTest.Scenarios.cs`（不在模組裡）加情境（最好附 `off` 對照）。
 
 ### 新的欄位放哪裡？（2.26.0）
 

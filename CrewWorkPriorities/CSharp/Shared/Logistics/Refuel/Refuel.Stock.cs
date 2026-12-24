@@ -94,46 +94,5 @@ namespace CrewWorkPriorities
             }
             return list;
         }
-
-        /// <summary>One machine as the swap rules see it now (the smoke check compares the parts with each other).</summary>
-        internal sealed class MachineProbe
-        {
-            public Item Machine;
-            public HomePlace Place;
-            public bool Oxygen, Wanted, Due, TopUp, Critical;
-            public float Level, Threshold, Leave;
-            /// <summary>The spare a swap would take now (no bot asked), and what the check right before the swap says of it (null: wanted).</summary>
-            public Item Spare;
-            public string Recheck;
-            /// <summary>How many of the home's loose items fit its fuel slot at all.</summary>
-            public int Fitting;
-            /// <summary>A swap of it is under way (its spare is spoken for).</summary>
-            public bool Busy;
-        }
-
-        /// <summary>Every machine of home as the swap rules see it this second (assessing measures nothing new: the burn is kept).</summary>
-        internal static List<MachineProbe> ProbeMachines()
-        {
-            var list = new List<MachineProbe>();
-            double now = GameClock.Now;
-            RefreshSpares(now);
-            foreach (var m in machines.Where(m => !m.Item.Removed && m.Container.Inventory != null).ToList())
-            {
-                float level = FuelLevel(m, out _);
-                float left = SecondsLeft(level, m.Rate);
-                bool failing = AirFailingOn(m.Sub);
-                bool critical = Critical(m.Oxygen, PeopleOn(m.Sub), failing, level, Threshold(m), left, Settings.Lead);
-                bool due = m.Item.Condition > 0f && DueNow(m, level, left, failing);
-                bool topUp = !due && m.Item.Condition > 0f && m.Place == HomePlace.Station && leaving && TopUpDue(level, Leave(m));
-                var spare = due || topUp ? PickSpare(m, null, level, NeedOf(critical), now, topUp) : null;
-                list.Add(new MachineProbe
-                {
-                    Machine = m.Item, Place = m.Place, Oxygen = m.Oxygen, Wanted = Wanted(m.Place, Settings.Station, Settings.Sub, critical), Due = due, TopUp = topUp,
-                    Critical = critical, Level = level, Threshold = Threshold(m), Leave = Leave(m), Spare = spare,
-                    Recheck = spare != null ? NotNeeded(m, spare, topUp) : null, Fitting = spares.Count(s => Fits(m, s.Item.Prefab)), Busy = TripOf(m) != null
-                });
-            }
-            return list;
-        }
     }
 }

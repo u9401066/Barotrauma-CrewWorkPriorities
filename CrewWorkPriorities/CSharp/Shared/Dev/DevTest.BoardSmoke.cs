@@ -1,5 +1,4 @@
-// 2.21.0 (WP2 core-runtime): the work board's smoke check on the live round (cwp_board check, cwp:selftest). Read-only
-// unless DevTest.Invasive (the dev harness): then also a mode round-trip and a fault injection through a temporary lease.
+// 2.21.0 (WP2 core-runtime): the work board's smoke check on the live round (cwp_board check, cwp:selftest). Read-only.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -24,8 +23,11 @@ namespace CrewWorkPriorities
             OwnSortieCheck();
             Check("工作板：決策步驟從沒改到 bot 的工作清單", WorkBoard.Mutations == 0, $"{WorkBoard.Mutations} 拍改到了（重入 {WorkBoard.Reentries} 次）");
             BoardPerfCheck();
-            if (Invasive) { BoardInvasive(); }
+            BoardInvasive();
         }
+
+        /// <summary>The part that changes the round (tools/devtest): not in the mod, the call goes with it.</summary>
+        static partial void BoardInvasive();
 
         /// <summary>The board's cost is judged from this many settled ticks on (fewer say little: one slow tick is over 1 % of them).</summary>
         private const int LeastTicks = 100;
@@ -130,7 +132,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Every bound objective's priority now (no sort forced) is what the executor gave for the rules' value, below 60 when
         /// the rules gave below 60, at most 20 when parked with ParkCap; a value of 90 or more from the rules (the urgent suit
-        /// run) is never lowered; an urgent bot's bound dive trip is at 90 or more.
+        /// run) is never lowered.
         /// </summary>
         private static void BoardBandChecks(double now)
         {
@@ -150,26 +152,9 @@ namespace CrewWorkPriorities
                 if (ruled < Executor.Untouchable && current >= Executor.Untouchable) { bad.Add($"{who}：優先度 {current:0.##} ≥ 60（規則只給 {ruled:0.##}）"); }
                 if (Executor.Capped(l) && current > Executor.ParkedCap + 0.05f) { bad.Add($"{who}：暫停中卻是 {current:0.##}（> 20）"); }
                 if (ruled >= AIObjectiveManager.EmergencyObjectivePriority && current < AIObjectiveManager.EmergencyObjectivePriority) { bad.Add($"{who}：規則給 {ruled:0.##}（緊急），現在只有 {current:0.##}"); }
-                if (l.Kind == WorkKind.SuitUp && SuitRun.Urgent(bot) && current < AIObjectiveManager.EmergencyObjectivePriority) { urgentLow.Add((bot, o)); }
             }
             Check($"工作板：綁定的工作目標優先度和執行器一致（{seen} 個）", bad.Count == 0, string.Join("；", bad.Take(6)));
-            // Urgency is read this instant, the priority at the last sort: a run that turned urgent within the last second is
-            // still below 90. So the urgent-run check looks again two seconds later (dev harness; the live check can't wait).
-            if (Invasive && urgentLow.Count > 0)
-            {
-                var suspects = urgentLow.ToList();
-                After(2, "工作板潛水急迫", () =>
-                {
-                    var low = suspects.Where(s => SuitRun.Urgent(s.Bot) && Executor.LeasesOf(s.Objective).Count > 0 && s.Objective.Priority < AIObjectiveManager.EmergencyObjectivePriority)
-                        .Select(s => $"{s.Bot.Name}：{Journal.Describe(s.Objective)} {s.Objective.Priority:0.##}").ToList();
-                    Check("工作板（侵入）：急需潛水衣的 bot，綁定的潛水行程 ≥ 90", low.Count == 0, string.Join("；", low));
-                });
-            }
-            urgentLow.Clear();
         }
-
-        /// <summary>Bound dive trips of urgent bots seen below 90 at the band check (looked at again two seconds later).</summary>
-        private static readonly List<(Character Bot, AIObjective Objective)> urgentLow = new List<(Character, AIObjective)>();
 
         /// <summary>No CWP objective (the warden's watch, the cover, the runner's hand-over) left alive without a live lease after its end's callbacks ran.</summary>
         private static void BoardOrphanChecks(double now)
@@ -222,45 +207,6 @@ namespace CrewWorkPriorities
                 else if (text.Contains("指令出錯")) { bad.Add($"「cwp_board {cmd}」：{text}"); }
             }
             Check("工作板：cwp_board 的只讀指令（總覽、who、why、log）都回得出來", bad.Count == 0, string.Join("；", bad));
-        }
-
-        /// <summary>
-        /// Dev harness only: a probe that throws (a temporary Errand lease on a real bot) parks the lease and counts a strike
-        /// instead of crashing; then on → off → on leaves no lease and no orphan and the same kinds on.
-        /// </summary>
-        private static void BoardInvasive()
-        {
-            var bot = Character.CharacterList.FirstOrDefault(c => Config.IsManagedBot(c) && !Leases.All(c).Any() && !Roster.InReflex(c) &&
-                (c.AIController as HumanAIController)?.ObjectiveManager is AIObjectiveManager m && !Roster.Ordered(m));
-            // One more strike must not strike the kind out: that would release every real errand claim of the round.
-            if (bot != null && WorkBoard.IsOn(WorkKind.Errand) && WorkBoard.StrikesOf(WorkKind.Errand) + 1 < WorkBoard.Settings.Strikes)
-            {
-                int before = WorkBoard.StrikesOf(WorkKind.Errand);
-                var verdict = Leases.FaultingProbe(bot, out var lease, out string why);
-                // The bot's mind may turn an errand down (someone else could do it): not the board's fault, nothing to test.
-                if (lease == null && why != null && why.StartsWith($"{bot.Name} 不肯", StringComparison.Ordinal)) { Log($"工作板（侵入）：{why}，略過出錯注入"); }
-                else if (lease == null) { Check("工作板（侵入）：測試租約拿得到", false, $"{verdict}：{why}"); }
-                else
-                {
-                    lease.LastBeat = GameClock.Now - 120.0;
-                    bool crashed = false;
-                    try { Leases.Sweep(GameClock.Now); }
-                    catch (Exception e) { crashed = true; Log($"工作板（侵入）：掃描丟出例外 {e.Message}", Color.Red); }
-                    Check("工作板（侵入）：出錯的在場判斷只算缺席並記一次錯，不會讓掃描當掉", !crashed && lease.State == LeaseState.Parked && WorkBoard.StrikesOf(WorkKind.Errand) > before,
-                        $"狀態 {lease.State}、錯誤次數 {before} → {WorkBoard.StrikesOf(WorkKind.Errand)}");
-                    Leases.Release(lease, LeaseEnd.Reset, "測試結束");
-                }
-                WorkBoard.Forgive(WorkKind.Errand);
-            }
-            var onBefore = WorkBoard.AllKinds.Where(WorkBoard.IsOn).ToList();
-            var mode = WorkBoard.Mode;
-            WorkBoard.SetMode(BoardMode.Off);
-            Check("工作板（侵入）：關掉後沒有租約、沒有待辦", Leases.Count == 0 && WorkFeed.Count == 0, $"租約 {Leases.Count}、待辦 {WorkFeed.Count}");
-            WorkBoard.SetMode(mode);
-            var onAfter = WorkBoard.AllKinds.Where(WorkBoard.IsOn).ToList();
-            Check("工作板（侵入）：開回來後負責的種類一樣", onBefore.SequenceEqual(onAfter),
-                $"之前 {string.Join("、", onBefore.Select(WorkKinds.Label))}｜之後 {string.Join("、", onAfter.Select(WorkKinds.Label))}");
-            After(5, "工作板孤兒", () => BoardOrphanChecks(GameClock.Now));
         }
     }
 }

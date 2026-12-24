@@ -185,10 +185,7 @@ namespace CrewWorkPriorities
             SeekOnBoard(c, state.Seek);
         }
 
-        /// <summary>Taken off duty (pure): badly hurt, bleeding hard, passing out soon, or unfit by Neurotrauma's signs.</summary>
-        internal static bool Unfit(float vitality, float bleeding, bool fading, Triage.Vitals signs) => Unfit(vitality, bleeding, fading, signs, WoundedVitality);
-
-        /// <summary>The same with the bot's own vitality line (2.21.0: its mind may shift <see cref="WoundedVitality"/>, <see cref="WoundedAt"/>).</summary>
+        /// <summary>Taken off duty (pure): below the bot's own vitality line (2.21.0: its mind may shift <see cref="WoundedVitality"/>, <see cref="WoundedAt"/>), bleeding hard, passing out soon, or unfit by Neurotrauma's signs.</summary>
         internal static bool Unfit(float vitality, float bleeding, bool fading, Triage.Vitals signs, float woundedBelow) =>
             vitality < woundedBelow || bleeding > Triage.SevereBleeding || fading || signs.OffDuty;
 
@@ -261,9 +258,5 @@ namespace CrewWorkPriorities
             }
             return best;
         }
-
-        public static string Summary() =>
-            (states.Count == 0 ? "傷兵後送：沒有" : $"傷兵後送：{string.Join("、", states.Keys.Select(c => $"{c.Name}（生命 {AIObjectiveRescueAll.GetVitalityFactor(c):0}%）"))}") +
-            (lightDuty.Count > 0 ? $"｜沒藥可治、先做輕的工作：{string.Join("、", lightDuty.Select(c => c.Name))}" : "");
     }
 }

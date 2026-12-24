@@ -12,7 +12,7 @@ A folder uses its own layer and the ones below it, never above. The few calls up
 
 | Layer | Folders | Holds |
 | --- | --- | --- |
-| 6 App / Dev | `App`, `Dev` | Plugin, `ModuleList` (order matters), wiring, reports; test harness and `cwp_board check` |
+| 6 App / Dev | `App`, `Dev` | Plugin, `ModuleList` (order matters), wiring, reports; `cwp_board check` (the test harness is in `tools/devtest`) |
 | 5 Features | `Work`, `Teamwork`, `Combat`, `Medical`, `DamageControl`, `Logistics`, `Escort`, `Hauling`, `Exploration`, `Navigation`, `Duties`, `Integrations` | What the bots do; publish work and ask for leases. `Integrations`: one adapter per other mod |
 | 4 Board | `Board` | Feed, roster, leases, executor, hull chart, minds, journal, `cwp_board`; the ship's mode (`Board/Ship`) and tracked machines (`Board/Machines`) |
 | 3 Crew | `Crew` | Situation (`WorldState`, `ShipFacts`), `Awareness`, `Speech`, `Lines`, the ship ledger (`Crew/Ledger`) |

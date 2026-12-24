@@ -98,12 +98,6 @@ namespace CrewWorkPriorities
             if (!forAll) { Speech.Say(c, Talk.Help, Topic.Damage, $"{room}的破洞我焊不到，先做別的，誰能過去補一下？", $"cwpweld{hull?.ID}", 120f, crew: true); }
         }
 
-        /// <summary>
-        /// The gap is farther than the beam gets to (<see cref="WeldReach.Limit"/>) and it isn't welding (its path ended short
-        /// of it): out of reach for anyone with the same tool, not a weld something blocks. Checked by cwp:selftest.
-        /// </summary>
-        internal static bool OutOfReach(float distance, float limit, bool welding) => !welding && distance >= limit;
-
         /// <summary>What the fix is doing: walking (its path finished, unreachable, or still going), or welding.</summary>
         private static string Doing(Character c, AIObjectiveFixLeak fix)
         {

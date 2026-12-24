@@ -323,9 +323,10 @@ namespace CrewWorkPriorities
             if (Afflict(p, "cardiacarrest", 50f, t) == null || Afflict(p, "stasis", 2f, t) == null) { return; }
             Triage.Forget(p);
             var offered = Ask(p, u, null);
+            bool stable = double.IsInfinity(Triage.Of(p).Unconscious) && double.IsInfinity(Triage.Of(p).Death);
             Check("停滯袋裡：什麼都不用", !offered.Any(x => x.Value > 0f), Offered(offered));
-            Check("停滯袋裡：傷勢預測算穩定、不算危急", Triage.Held(p) && Triage.Of(p).Stable && !Triage.Critical(p) && !Patients.IsUrgentPatient(p),
-                $"停滯={Triage.Held(p)} 穩定={Triage.Of(p).Stable} 危急={Triage.Critical(p)} 急救優先={Patients.IsUrgentPatient(p)}");
+            Check("停滯袋裡：傷勢預測算穩定、不算危急", Triage.Held(p) && stable && !Triage.Critical(p) && !Patients.IsUrgentPatient(p),
+                $"停滯={Triage.Held(p)} 穩定={stable} 危急={Triage.Critical(p)} 急救優先={Patients.IsUrgentPatient(p)}");
             bool target = true, minor = false;
             FirstAidRules.RescueTargetPostfix(p, u, ref minor, false, ref target, __runOriginal: true);
             Check("停滯袋裡：CWP 管理的 bot 不把他當急救目標（不會過去一直做 CPR）", !target);

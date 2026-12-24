@@ -35,7 +35,6 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Hull, float> ownRates = new Dictionary<Hull, float>();
             public readonly Dictionary<Hull, bool> enterable = new Dictionary<Hull, bool>();
             public double sampledAt = double.NegativeInfinity;
-            public bool TestOff;
             public readonly Dictionary<Character, Plan> plans = new Dictionary<Character, Plan>();
             public int commits;
             public int switches;

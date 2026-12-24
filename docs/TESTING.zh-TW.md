@@ -115,7 +115,7 @@ flowchart TD
 遊戲會停 0.26 到 1.6 秒；2.26.0 起由 `<Board livecheck>` 決定：`end`（預設，只在回合結束時）、`spread`（開局約 60 秒起也跑，一部分一部分
 放進各格畫面剩下的時間；最貴的一部分仍在一格裡用約 60 毫秒）、`start`（照 2.25.2）。想在回合還在進行時就看到失敗，用 `spread`。
 
-開發測試通道裡的 `cwp:selftest` 跑同樣的檢查，再加上會改動回合的部分（真的下命令、模式關掉再打開、在租約裡製造錯誤、暫時標記砲塔）；這些在 `cwp_board check` 裡永遠不跑。
+複製[測試通道](#實測)進去之後，`cwp:selftest` 跑同樣的檢查，再加上會改動回合的部分（真的下命令、模式關掉再打開、在租約裡製造錯誤、暫時標記砲塔）；這些在 `cwp_board check` 裡永遠不跑。
 
 | 部分 | 檢查什麼（每項都可能失敗） |
 | --- | --- |
@@ -540,8 +540,14 @@ OldClass -> NewClass
 
 ## 實測
 
-測試通道的程式在 `CrewWorkPriorities/CSharp/Shared/Dev`，只有在 `LocalMods/CrewWorkPriorities/devtest.flag` 存在時才會啟用。
-**正式遊玩前請刪除這個檔案。**
+測試通道（情境、指令、`cwp:selftest`）在 `tools/devtest`，不是模組的一部分（2.27.0）：玩家拿到的只有自檢（`CSharp/Shared/Dev`）。
+`build.ps1 -DevTest` 和 `install-to-game.ps1 -DevTest` 會把它複製到自檢旁邊，成為同一個類別的其他部分。只有在
+`LocalMods/CrewWorkPriorities/devtest.flag` 存在時才會啟用。**正式遊玩前請刪除這個檔案，再不加 `-DevTest` 安裝一次。**
+
+模組只透過沒有內容的 `partial` 方法呼叫它（`CrewWorkPrioritiesPlugin.StartHarness`，以及自檢裡會改動回合的部分：`BoardInvasive`、
+`MindsInvasive`、`SettingsInvasive`）；沒有測試通道時，編譯器會直接去掉這些呼叫。測試通道在功能裡要讀或要設定的東西，放在它的
+`Features.<區域>.cs`。改功能時可能弄壞它而沒有人發現：hook 在暫存了 `tools/devtest` 的檔案時、以及發布時，會連它一起編譯。
+壞掉而沒有人需要的情境就刪除，不要移植。
 
 ### 開始之前
 
@@ -554,8 +560,8 @@ OldClass -> NewClass
 
 ### 執行步驟
 
-1. 用 `.\install-to-game.ps1` 安裝模組。如果不想更動已安裝的版本，可以把 repo 的 `CrewWorkPriorities` 資料夾複製到
-   例如 `LocalMods/CWPTest`，再把 `config_player.xml` 裡的 `LocalMods/CrewWorkPriorities/filelist.xml` 改成新資料夾的路徑。
+1. 用 `.\install-to-game.ps1 -DevTest` 安裝模組和測試通道。如果不想更動已安裝的版本，可以把 repo 的 `CrewWorkPriorities` 資料夾複製到
+   例如 `LocalMods/CWPTest`，把 `tools/devtest` 的檔案複製到它的 `CSharp/Shared/Dev`，再把 `config_player.xml` 裡的 `LocalMods/CrewWorkPriorities/filelist.xml` 改成新資料夾的路徑。
    旗標檔和指令檔仍要放在 `LocalMods/CrewWorkPriorities`。
 2. 建立空白檔案 `devtest.flag`。
 3. 用隨機密碼和其他連接埠啟動伺服器，並把輸出寫到檔案。目前的測試都在 Git Bash 裡執行，輸出會原樣存下，
@@ -567,7 +573,7 @@ OldClass -> NewClass
 
 4. 等到出現 `[CWP 測試] 開發測試通道已啟用`，下一行應該是 `[CWP] 已載入設定 … 84/85 段模組設定、0 個警告`
    （2.21.3；少的那一段是已經停用的 `<HomePort>`）。
-   兩行都沒有出現，表示模組沒有載入，請搜尋 `Compilation failed`。
+   兩行都沒有出現，表示模組沒有載入，請搜尋 `Compilation failed`。只有第二行，表示沒有把測試通道複製進去。
 5. 把指令寫進 `devtest_cmd.txt`，每行一個。請先寫到暫存檔再改名，以免伺服器讀到只寫了一半的內容。
    伺服器每秒讀取一次，讀完就刪除。`cwp:` 開頭的是測試指令，其餘的是伺服器主控台指令，例如：
 
@@ -825,11 +831,11 @@ K-01 Nautilus、6 個 bot、沒有玩家、完整物理，在下表的修正之�
   以及出港整備清單的哨站那幾行。
 - **watch [off]**（2.20.5，要 Neurotrauma；`cwp:selftest` 裡的 `WatchChecks`，共 30 項，沒有 Neurotrauma 時 26 項）：一個不是醫官的 bot 兩手撕裂傷 12。
   40 秒內沒有人把他當急救目標（包括他自己），兩處都要在觀察；接著左手加到 30（超過上限 25），15 秒內要有人去處理。`off` 關掉觀察對照（第一項預期失敗）。
-  生命低於 50% 或很急時結果標為不準。**其他情境都會在這一場把觀察關掉**（`Watch.TestOff`，和巡房一樣）：它們測的是馬上治療（`medrules` 對剛加上的病症問、
+  生命低於 50% 或很急時結果標為不準。**其他情境都會在這一場把觀察關掉**（`Watch.Settings.Enabled`，和巡房一樣）：它們測的是馬上治療（`medrules` 對剛加上的病症問、
   `selfcare` 要輕傷被治療、`ntcare`、`radiation`、`operate`、`bed`、`bloodbank`、`passenger`）。還沒有在遊戲裡跑過。最後一行是 `情境 watch … 結果：…｜通過 N、失敗 M`。
 - **無效治療、其他模組的物品**（2.20.5；`cwp:selftest` 裡的 `EfficacyChecks`，共 25 項，沒有 Neurotrauma 時 23 項；沒有自己的情境）：一次用藥的判斷
   （出血 30 上繃帶、止痛藥看狀態、抗生素只讓感染長得慢、Neurotrauma 2 秒內算回來的別的模組物品、無法判斷的情形）、等多久、不同時候兩次沒降才停用、
-  同時用兩種不判斷、其他模組物品的排名、來源的分類；有 Neurotrauma 時再檢查它有程式的物品都不算其他模組的。**所有情境都會關掉學習**（`Efficacy.TestOff`）：
+  同時用兩種不判斷、其他模組物品的排名、來源的分類；有 Neurotrauma 時再檢查它有程式的物品都不算其他模組的。**所有情境都會關掉學習**（`<Medical learn>`）：
   手動設的病症會讓 bot 學到「治療沒效」。都沒有在遊戲裡跑過：請看 `[CWP 醫療] … 沒有降`、`… 沒有效果` 和回合開始時的 `[CWP 相容] 其他模組的醫療物品`。
 - **沒寫宣告的其他模組醫療物品**（2.20.5；`cwp:selftest` 裡的 `DerivationChecks`，共 19 項；沒有自己的情境）：`Derivation.Derive` 對照真實物品寫的假物品
   的判斷（原版繃帶和抗菌膠的寫法要推回它們自己的宣告、鴉片類飛鏢、興奮劑、只作用在用的人身上的點心、皮蟲共生針、主要是增益的止痛藥、聖水、武器、
@@ -854,10 +860,10 @@ K-01 Nautilus、6 個 bot、沒有玩家、完整物理，在下表的修正之�
   （`stationhands`、`subwatch` 只擋要離開船的人、叫回上船）、船上什麼時候需要所有人手、誰的危急（哨站的房間永遠不會讓船進入損管）、
   物品原處的規則，以及砲塔的修正（停靠中的自家哨站裡的敵人不是砲塔目標）。都是純規則，有沒有 DLC 都跑。都沒有在遊戲裡跑過：停靠自家哨站時請看
   `[CWP 哨站] 和自家哨站 … 接上了` 和 `cwp_status` 的「家園範圍：」行。
-- **物歸原處**（2.20.6；`cwp:selftest` 裡的 `OwnershipChecks`，共 20 項；沒有自己的情境）：依原處能不能收（哨站櫃子的東西不進船上的櫃子、在哨站的 bot
+- **物歸原處**（2.20.6；`cwp:selftest` 裡的 `OwnershipChecks`，共 19 項；沒有自己的情境）：依原處能不能收（哨站櫃子的東西不進船上的櫃子、在哨站的 bot
   帶著的船上氧氣瓶不放上哨站的架子、掉在哨站地上的船上東西撿起來還是船上的、哨站地上的東西記成哨站的、船上用完的氧氣瓶不上哨站的充氣架、外面帶回來的
   兩邊都可以、外面的櫃子不歸家裡管）、跨處取用（一般需要不行；緊急只在用的一方沒有能用的、而且多於保留數時：31 個保留 3 可以、3 個保留 3 不行；救命連
-  保留數也可以用，一瓶 10% 不值得用的不算能用）、拿起來時的紀錄（手上換到口袋不改、帶著的面罩裡的氧氣瓶跟面罩、沒紀錄帶在身上算船上、從別人手上接過來
+  保留數也可以用）、拿起來時的紀錄（手上換到口袋不改、帶著的面罩裡的氧氣瓶跟面罩、沒紀錄帶在身上算船上、從別人手上接過來
   算船上、剛生成的不記）、拆解（哨站的不拆）、把關（不看 `<Storage>` 都擋 bot，不擋玩家），以及用型別名稱認 Home & Harbor 的機器。都是純規則，有沒有
   DLC 都跑；純規則也在遊戲外對著編好的 DLL 跑過一次（37 項全過）。`lint_cwp.py` 的 R5～R7 讓每個挑櫃子的地方都要問這個把關。都沒有在遊戲裡跑過：
   停靠自家哨站時請看有沒有來源和目的地不同處的「[CWP 收納]」（應該沒有）、「帶回原處」，以及 `cwp_status` 的「物歸原處：」行。

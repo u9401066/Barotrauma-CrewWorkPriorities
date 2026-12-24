@@ -125,8 +125,5 @@ namespace CrewWorkPriorities
             $"環境危害：目前 {hazards.Count} 處{(hazards.Count > 0 ? $"（{string.Join("、", hazards.Select(h => h.Reason).Distinct().Take(4))}）" : "")}｜發現 {found} 處、停在邊緣 {holds} 次、退出來 {escapes} 次{AboardSummary()}";
 
         internal static bool Any => hazards.Count > 0;
-
-        /// <summary>Dev harness: the hazards known right now.</summary>
-        internal static string TestList(Character c) => string.Join("、", hazards.Select(h => $"{h.Reason}{(h.Hull != null ? $"@{Storage.HullName(h.Hull)}" : $" {h.Radius / 100f:0} 公尺")}{(c != null && h.For != null && !h.For(c) ? "（對他無害）" : "")}"));
     }
 }

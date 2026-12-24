@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
         internal static bool Holds(Character medic) => round != null && round.Medic == medic;
 
         /// <summary>Whom this caregiver goes to now (null: nobody, the round is held up or over).</summary>
-        internal static Character TargetOf(Character medic) => Holds(medic) && busy == null && Config.Enabled && Settings.Enabled && !TestOff ? round.Target : null;
+        internal static Character TargetOf(Character medic) => Holds(medic) && busy == null && Config.Enabled && Settings.Enabled ? round.Target : null;
 
         /// <summary>
         /// The caregiver is with them: close, in the same sub, in sight and off the ladder (it would stand on it for the
@@ -164,22 +164,6 @@ namespace CrewWorkPriorities
             lastClosing = console;
             Log.Line($"[CWP 巡房] {console}", radio != null ? Color.Orange : interrupted != null ? Color.LightBlue : Color.LightGreen);
             if (radio != null) { Speech.Say(r.Medic, Talk.Report, Topic.Medic, radio, "cwproundsdone", 30f, crew: true); }
-        }
-
-        /// <summary>The test harness: whether a round is under way, by whom, to whom now, how many are left, the counts so far, and how the last one ended.</summary>
-        internal static (Character Medic, Character Target, int Left, int Rounds, int Visits, int Found, string Busy, string LastClosing) TestState =>
-            (round?.Medic, round?.Target, round?.Due.Count ?? 0, rounds, visits, found, busy, lastClosing);
-
-        /// <summary>The test harness: the next round may start at once (the interval counts as over, nobody counts as visited).</summary>
-        internal static void TestRestart()
-        {
-            TestOff = false;
-            round = null;
-            visited.Clear();
-            retry.Clear();
-            misses.Clear();
-            lastStart = double.NegativeInfinity;
-            nextStep = 0.0;
         }
     }
 }

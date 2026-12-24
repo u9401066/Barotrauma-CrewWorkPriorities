@@ -129,7 +129,7 @@ also ran about 60 s in, all in one frame, which stopped the game for 0.26 to 1.6
 time in the frames' headroom; the dearest part still takes about 60 ms in one frame), `start` (as 2.25.2). `spread` is for
 evenings in which a failure should still be looked at while the round runs.
 
-Under the dev harness, `cwp:selftest` runs the same checks plus the parts that change the round (a real order, a mode round trip off and on, a fault injected into a lease, a temporary flag on a turret);
+With the [test harness](#live-tests) copied in, `cwp:selftest` runs the same checks plus the parts that change the round (a real order, a mode round trip off and on, a fault injected into a lease, a temporary flag on a turret);
 those never run in `cwp_board check`.
 
 | Part | What is checked (each can fail) |
@@ -604,8 +604,16 @@ output before and after to see whether anything moved.
 
 ## Live tests
 
-The test harness is in `CrewWorkPriorities/CSharp/Shared/Dev`. It's inactive unless
-`LocalMods/CrewWorkPriorities/devtest.flag` exists. **Delete that file before playing.**
+The test harness (scenarios, commands, `cwp:selftest`) is in `tools/devtest` and not part of the mod (2.27.0): what players
+get has only the self-check (`CSharp/Shared/Dev`). `build.ps1 -DevTest` and `install-to-game.ps1 -DevTest` copy the harness in
+beside it, as more parts of the same class. It's inactive unless `LocalMods/CrewWorkPriorities/devtest.flag` exists.
+**Delete that file and install again without `-DevTest` before playing.**
+
+The mod calls the harness only through `partial` methods without a body (`CrewWorkPrioritiesPlugin.StartHarness`, and
+`BoardInvasive`, `MindsInvasive`, `SettingsInvasive` for the parts of the self-check that change the round); without the harness
+the compiler drops those calls. What the harness reads or sets inside a feature is in its `Features.<Area>.cs`. A change to a feature can break it
+unseen: the hook builds with it when a file of `tools/devtest` is staged, and at the release. A scenario that breaks and that
+nobody needs is deleted, not ported.
 
 ### Before you start
 
@@ -621,8 +629,9 @@ The test harness is in `CrewWorkPriorities/CSharp/Shared/Dev`. It's inactive unl
 
 ### Running a test
 
-1. Install the mod: `.\install-to-game.ps1`. To leave your installed copy untouched, copy the repository's
-   `CrewWorkPriorities` folder to, for example, `LocalMods/CWPTest`, and change the path in `config_player.xml` from
+1. Install the mod with the harness: `.\install-to-game.ps1 -DevTest`. To leave your installed copy untouched, copy the
+   repository's `CrewWorkPriorities` folder to, for example, `LocalMods/CWPTest`, and the files of `tools/devtest` into its
+   `CSharp/Shared/Dev`, and change the path in `config_player.xml` from
    `LocalMods/CrewWorkPriorities/filelist.xml` to that folder. The flag and command files still go in
    `LocalMods/CrewWorkPriorities`.
 2. Create an empty `devtest.flag`.
@@ -636,7 +645,7 @@ The test harness is in `CrewWorkPriorities/CSharp/Shared/Dev`. It's inactive unl
 
 4. Wait for `[CWP 測試] 開發測試通道已啟用`. The next line should be
    `[CWP] 已載入設定 … 84/85 段模組設定、0 個警告` (2.21.3; the one missing is the retired `<HomePort>`).
-   If neither appears, the mod didn't load: look for `Compilation failed`.
+   If neither appears, the mod didn't load: look for `Compilation failed`. Only the second: the harness wasn't copied in.
 5. Send commands by writing `devtest_cmd.txt`, one per line. Write to a temporary file and then rename it, so the server
    never reads a half-written file. It's read once a second, then deleted. Lines starting with `cwp:` are for the
    harness, the rest are server console commands. For example:
@@ -987,8 +996,8 @@ These mistakes have led to wrong conclusions before:
   that isn't a medic gets lacerations 12 on both arms. For 40 s nobody may take it as a rescue target (itself included)
   and both cuts must be watched; then the left arm goes to 30 (over the limit of 25) and someone has to take it within
   15 s. `off` switches watching off (the control: its first check is expected to fail). Under 50 % vitality or urgent the
-  run is marked not valid. **Every other scenario switches watching off** for the session (`Watch.TestOff`, as with the
-  ward round): they check immediate treatment (`medrules` asks on fresh afflictions, `selfcare` counts on light cuts
+  run is marked not valid. **Every other scenario switches watching off** for the session (`Watch.Settings.Enabled`, as with
+  the ward round): they check immediate treatment (`medrules` asks on fresh afflictions, `selfcare` counts on light cuts
   being treated, `ntcare`, `radiation`, `operate`, `bed`, `bloodbank`, `passenger`). Not run in the game yet. The last
   line reads `情境 watch … 結果：…｜通過 N、失敗 M`.
 - **Treatments that do nothing, other mods' items** (2.20.5; `EfficacyChecks` in `cwp:selftest`, 25 checks, 23 without
@@ -996,7 +1005,7 @@ These mistakes have led to wrong conclusions before:
   its state, an antibiotic that only slows an infection, another mod's item that Neurotrauma works back within 2 s, the
   cases that can't be judged), the settle time, the count of two failures at two different times, the overlap that keeps
   two items from being judged, the rank of another mod's item, the kinds of origin; with Neurotrauma also that none of
-  its coded items is foreign. **Every scenario switches learning off** (`Efficacy.TestOff`): afflictions set by hand
+  its coded items is foreign. **Every scenario switches learning off** (`<Medical learn>`): afflictions set by hand
   would teach that the treatments didn't help. Nothing of it ran in the game: look for `[CWP 醫療] … 沒有降`,
   `… 沒有效果` and the `[CWP 相容] 其他模組的醫療物品` line at round start.
 - **Other mods' medical items that declare nothing** (2.20.5; `DerivationChecks` in `cwp:selftest`, 19 checks; no
@@ -1038,13 +1047,12 @@ These mistakes have led to wrong conclusions before:
   room never raises the sub's), the item origin rule, and the turret fix (a hostile inside our docked station is no turret
   target). All pure, with or without the DLC. Nothing of it ran in the game: docked at your own station look for
   `[CWP 哨站] 和自家哨站 … 接上了` and the `家園範圍：` line of `cwp_status`.
-- **The ownership boundary** (2.20.6; `OwnershipChecks` in `cwp:selftest`, 20 checks; no scenario of its own): what may
+- **The ownership boundary** (2.20.6; `OwnershipChecks` in `cwp:selftest`, 19 checks; no scenario of its own): what may
   be stored where by its origin (a station cabinet's item never into a sub locker, a sub tank carried in the station never
   onto a station shelf, a sub item dropped on the station floor stays the sub's when picked up, a station floor item is
   recorded as the station's, a spent sub tank never onto a station refiller, things from away into either place, a
   container away is no business of home), taking across places (normal never; critical only when the consumer has
-  nothing usable and above the reserve: 31 of 3 yes, 3 of 3 no; rescue even at the reserve, and a 10 % tank that isn't
-  worth using doesn't count as usable), the record when someone takes a thing (hand to pocket doesn't relabel, a tank in a
+  nothing usable and above the reserve: 31 of 3 yes, 3 of 3 no; rescue even at the reserve), the record when someone takes a thing (hand to pocket doesn't relabel, a tank in a
   carried mask takes the mask's record, nothing recorded and carried is the sub's, from someone's hands the sub's, just
   spawned nothing), salvage (never the station's), the guard (refuses a bot whatever `<Storage>` says, never a player), and
   Home & Harbor's machines by type name. All pure, with or without the DLC; the pure rules also ran once outside the game

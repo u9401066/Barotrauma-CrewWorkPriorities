@@ -21,13 +21,6 @@ namespace CrewWorkPriorities
         /// <summary>The empty answer (no allocation).</summary>
         private static readonly List<Item> none = new List<Item>();
 
-        /// <summary>Look through the sub again on the next question (the test harness adds items within the second).</summary>
-        internal static void Forget()
-        {
-            indexAt = double.NegativeInfinity;
-            if (ItemScan.Snapshot) { ItemScan.Refresh(GameClock.Now); }
-        }
-
         /// <summary>The usable items of <paramref name="id"/> anywhere (callers judge them); never null.</summary>
         internal static IReadOnlyList<Item> Copies(Identifier id)
         {

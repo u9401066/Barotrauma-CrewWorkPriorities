@@ -209,33 +209,8 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error("BloodTypes.Treatment", e); }
         }
 
-        /// <summary>Neurotrauma's blood type afflictions ("a_negative"…).</summary>
-        internal static bool IsBloodType(string id) => Parse(id) != null;
-
         /// <summary>The type on the donor card in the ID card, or null (for the test harness).</summary>
         internal static string CardType(Character c) => c == null ? null : FromCard(c);
-
-        /// <summary>The test harness: what the blood really is (known or not), to make it known for a scenario.</summary>
-        internal static string ActualType(Character c) => Actual(c);
-
-        /// <summary>
-        /// The test harness: forget what this round learned about this person (the campaign record is never touched), and
-        /// say what it was, to put back with <see cref="RestoreRound"/>.
-        /// </summary>
-        internal static (string Type, bool Stale) ForgetRound(Character c)
-        {
-            var was = (thisRound.TryGetValue(c, out var type) ? type : null, stale.Contains(c));
-            thisRound.Remove(c);
-            stale.Remove(c);
-            return was;
-        }
-
-        /// <summary>The test harness: what this round knew about this person before a test, back as it was.</summary>
-        internal static void RestoreRound(Character c, (string Type, bool Stale) was)
-        {
-            if (was.Type != null) { thisRound[c] = was.Type; } else { thisRound.Remove(c); }
-            if (was.Stale) { stale.Add(c); } else { stale.Remove(c); }
-        }
 
         public static string Display(string type) => type == null ? "未知" : type.Replace("_positive", "+").Replace("_negative", "-").ToUpperInvariant();
 

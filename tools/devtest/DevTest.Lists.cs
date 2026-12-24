@@ -50,8 +50,6 @@ namespace CrewWorkPriorities
                 (path.CurrentNode is WayPoint node ? $" 下一點 #{node.ID} 差 ({(node.WorldPosition.X - c.WorldPosition.X) / 100f:0.0}, {(node.WorldPosition.Y - c.WorldPosition.Y) / 100f:0.0}){(node.ConnectedDoor is Door d ? $" {Doorways.Label(d)}{(d.IsOpen ? "開" : "關")}" : "")}" : ""));
         }
 
-        private static IEnumerable<Character> ManagedBots() => Character.CharacterList.Where(c => Config.IsManagedBot(c) && c.CurrentHull != null);
-
         private static string Bots()
         {
             var sb = new StringBuilder("船員：");

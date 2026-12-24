@@ -106,8 +106,6 @@ namespace CrewWorkPriorities
         private const double TailLimit = 300.0;
         /// <summary>The breaches the crew knows of, as of the last refresh.</summary>
         internal static IReadOnlyList<Gap> KnownBreaches { get => Mine.KnownBreaches; private set => Mine.KnownBreaches = value; }
-        /// <summary>For the test harness: seconds until damage control ends if nothing starts it again (0: not running).</summary>
-        internal static double ActiveLeft => Active ? Math.Max(0, HoldTime - (GameClock.Now - lastTrigger)) : 0;
         public static bool ReactorBroken { get => Mine.ReactorBroken; private set => Mine.ReactorBroken = value; }
         public static int Breaches { get => Mine.Breaches; private set => Mine.Breaches = value; }
         public static int FloodedRooms { get => Mine.FloodedRooms; private set => Mine.FloodedRooms = value; }

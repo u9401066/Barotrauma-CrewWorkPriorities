@@ -62,11 +62,6 @@ namespace CrewWorkPriorities
         /// <summary>Nobody saving it this long: bots trapped behind the fire leave (the reactor's hand and the fire team after <see cref="HandHold"/>).</summary>
         private const double TrappedHold = 3.0, HandHold = 8.0;
 
-        /// <summary>For the test harness: bots sent out of a blast, run-ups found past saving, and early starts from behind the fire, this round.</summary>
-        internal static int Evacuations => evacuations;
-        internal static int DoomedCount => doomed;
-        internal static int TrappedStarts => trappedStarts;
-
         /// <summary>This reactor is running up to a meltdown the crew knows about (the leave-the-blast job holds until it isn't).</summary>
         internal static bool Running(Item reactor) => reactor != null && runs.ContainsKey(reactor);
 
@@ -75,9 +70,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The bot is leaving a blast, or waiting out of it.</summary>
         internal static bool Evacuating(Character c) => c != null && escapes.ContainsKey(c);
-
-        /// <summary>For the test harness: how the bot is getting out of the blast (None: not leaving one).</summary>
-        internal static WayKind WayOf(Character c) => c != null && escapes.TryGetValue(c, out var escape) ? escape.Kind : WayKind.None;
 
         /// <summary>
         /// The bot is on its way out of a blast, or waits out of its reach: vanilla's finding safety waits (it would stop in

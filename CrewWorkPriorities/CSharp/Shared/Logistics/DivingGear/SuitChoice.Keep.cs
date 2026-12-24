@@ -59,8 +59,5 @@ namespace CrewWorkPriorities
             if (Outfit.IsReserved(gear, bot) || KeptForPlayers(gear)) { parts.Add($"別人要或留給玩家 +{Reserved / 100f:0}"); }
             return string.Join("、", parts);
         }
-
-        /// <summary>Every bot's current pick (the smoke check reads them).</summary>
-        internal static List<(Character Bot, Item Item)> Picks() => commits.Keys.ToList().Select(b => (b, Committed(b))).Where(p => p.Item2 != null).ToList();
     }
 }

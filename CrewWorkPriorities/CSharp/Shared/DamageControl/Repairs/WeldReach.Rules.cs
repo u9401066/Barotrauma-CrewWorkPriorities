@@ -60,16 +60,6 @@ namespace CrewWorkPriorities
         /// <summary>Vanilla's reach doesn't get there, the beam does: the bot is told the longer reach for this gap.</summary>
         internal static bool Extends(float distance, float vanilla, float limit) => distance >= vanilla && distance < limit - 2f;
 
-        /// <summary>The aim point's height above the floor with this much water in the room.</summary>
-        internal static float AimHeight(float standAim, float waterDepth) => waterDepth >= SwimDepth ? Math.Max(standAim, waterDepth + SwimLift) : standAim;
-
-        /// <summary>How far a gap that high is from the aim point straight under it (<paramref name="side"/>: how near the bot gets sideways).</summary>
-        internal static float FromBelow(float gapAboveFloor, float aimHeight, float side = 0f)
-        {
-            float up = Math.Max(0f, gapAboveFloor - aimHeight);
-            return MathF.Sqrt(up * up + side * side);
-        }
-
         /// <summary>How high above the floor a welder on it reaches.</summary>
         internal static float Top(float standAim, float limit) => standAim + limit;
 
@@ -98,28 +88,6 @@ namespace CrewWorkPriorities
             if (foam) { return Method.Foam; }
             if (outside) { return Method.Outside; }
             return Method.None;
-        }
-
-        /// <summary>The segment passes through the inside of the box (touching its edge doesn't count).</summary>
-        internal static bool Crosses(Vector2 min, Vector2 max, Vector2 a, Vector2 b)
-        {
-            Vector2 d = b - a;
-            float t0 = 0f, t1 = 1f;
-            for (int axis = 0; axis < 2; axis++)
-            {
-                float from = axis == 0 ? a.X : a.Y, dir = axis == 0 ? d.X : d.Y, lo = axis == 0 ? min.X : min.Y, hi = axis == 0 ? max.X : max.Y;
-                if (Math.Abs(dir) < 0.0001f)
-                {
-                    if (from <= lo || from >= hi) { return false; }
-                    continue;
-                }
-                float ta = (lo - from) / dir, tb = (hi - from) / dir;
-                if (ta > tb) { (ta, tb) = (tb, ta); }
-                t0 = Math.Max(t0, ta);
-                t1 = Math.Min(t1, tb);
-                if (t0 >= t1 - 0.0001f) { return false; }
-            }
-            return true;
         }
 
         /// <summary>The unit vector pointing out of the hull at a breach: away from the room it leads into.</summary>

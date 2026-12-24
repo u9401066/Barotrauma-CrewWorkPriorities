@@ -349,11 +349,6 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Dev harness: reports and diagnoses so far, whether this patient was diagnosed, and the last report's state.</summary>
-        internal static (int Reports, int Diagnoses, string LastKey) TestCounts => (reports, diagnoses, lastKey);
-
-        internal static bool TestDiagnosed(Character patient) => diagnosed.ContainsKey(patient);
-
         public static string Summary() => !Settings.Enabled ? "醫療回報：關閉" :
             $"醫療回報：回報 {reports} 次、確診 {diagnoses} 次（每 {Settings.Interval:0} 秒或有變化時，最少隔 {Settings.Gap:0} 秒；cwp_medreport 馬上回報）{(standbys > 0 ? $"｜沒藥可給而待命 {standbys} 次" : "")}";
     }

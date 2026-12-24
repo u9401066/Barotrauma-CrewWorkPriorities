@@ -148,32 +148,6 @@ namespace CrewWorkPriorities
         /// <summary>Seconds since this person last gave blood (null: not this round).</summary>
         internal static double? SinceDrawn(Character c) => c != null && drawn.TryGetValue(c, out var d) ? GameClock.Now - d.At : (double?)null;
 
-        /// <summary>The test harness: count this person as having just given blood (true), or as not having given (false).</summary>
-        internal static void SetDrawn(Character c, bool now)
-        {
-            if (c == null) { return; }
-            if (now) { drawn[c] = new Donation { At = GameClock.Now, Before = 0f, After = Level(c, BloodLossId) }; }
-            else
-            {
-                drawn.Remove(c);
-                passengerDrawn.Remove(c);
-            }
-            MedicalKnowledge.Forget(c);
-            Triage.Forget(c);
-        }
-
-        /// <summary>The test harness: decide on the next tick, as if the last draw had started long ago (the other rules stay).</summary>
-        internal static void DecideNow()
-        {
-            // 2.22.10 (§3.4): the update is a Cadence timer now, whose 0 means "first run, wait the offset": due now instead.
-            nextUpdate = GameClock.Now;
-            nextStart = 0;
-            lastWhy = disabled = null;
-        }
-
-        /// <summary>The test harness: what the bank is doing ("" when nothing).</summary>
-        internal static string Doing => job == null ? "" : $"{job.Medic.Name} {job.What}";
-
         /// <summary>The strongest of this affliction on them (any limb), 0 when there is none.</summary>
         private static float Level(Character c, Identifier id)
         {

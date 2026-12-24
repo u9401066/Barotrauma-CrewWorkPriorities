@@ -324,7 +324,7 @@ namespace CrewWorkPriorities
             foreach (var c in ManagedBots()) { c.CharacterHealth.ReduceAfflictionOnAllLimbs(AfflictionPrefab.BurnType, 1000f); }
             // What a scenario cut short left behind: suits locked away, the suit run's control switch, the sub held in place.
             Unlock();
-            SuitRun.TestOff = false;
+            SuitRun.Settings.Enabled = true;
             if (Submarine.LockY) { Log("解除船的垂直移動鎖定"); }
             Submarine.LockY = false;
         }

@@ -25,6 +25,37 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// 2.21.1, the fire's clock, on the loaded content (a smoke check, not the rule again): the items the proxy clock
+        /// counts as exploding in a fire are the ones whose data says so (welding fuel and oxygen tanks: OnFire then an
+        /// explosion), and a plain tool isn't one; a missing prefab (a mod replaced it) says so instead of passing.
+        /// </summary>
+        private static void FireContentChecks()
+        {
+            string Facts(string id)
+            {
+                if (!ItemPrefab.Prefabs.TryGet(id.ToIdentifier(), out var p)) { return $"{id}:沒載入"; }
+                var f = FireFighting.FireFacts(p);
+                return $"{id}:{(f.Burns ? "燒" : "-")}{(f.Explodes ? "爆" : "-")}";
+            }
+            bool Explodes(string id) => ItemPrefab.Prefabs.TryGet(id.ToIdentifier(), out var p) && FireFighting.FireFacts(p).Explodes;
+            bool Known(string id) => ItemPrefab.Prefabs.TryGet(id.ToIdentifier(), out _);
+            Check("火的代理時鐘（實際內容）：焊接燃料罐、氧氣瓶會在火裡爆；扳手不會",
+                Explodes("weldingfueltank") && Explodes("oxygentank") && Known("wrench") && !Explodes("wrench"),
+                string.Join("、", new[] { "weldingfueltank", "oxygentank", "wrench" }.Select(Facts)));
+        }
+
+        /// <summary>
+        /// 2.21.1 (6d', parasite), on the loaded content: the sub alert's threshold for naming the infected is the parasite's
+        /// own icon threshold, well past the dormant stage nobody can see (2.21.0: 5 %). Also in the live check.
+        /// </summary>
+        private static void ParasiteContentCheck()
+        {
+            bool husk = AfflictionPrefab.Prefabs.TryGet("huskinfection".ToIdentifier(), out var parasite);
+            Check("船況通報（實際內容）：畫皮寄生蟲到原版的圖示門檻才說（≥ 50%，不是 5%）",
+                husk && parasite.ShowIconToOthersThreshold >= 50f, husk ? $"ShowIconToOthersThreshold {parasite.ShowIconToOthersThreshold:0}" : "huskinfection 沒載入");
+        }
+
+        /// <summary>
         /// Every 2.21.1 switch and number is written on its element of the installed priorities.xml: a missing attribute
         /// silently takes its default, so a renamed or forgotten one couldn't be turned off (the typo check only warns about
         /// attributes it doesn't know, not about ones that are missing). The switches that are off are named.

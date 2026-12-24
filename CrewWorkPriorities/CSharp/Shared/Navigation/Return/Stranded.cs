@@ -105,9 +105,6 @@ namespace CrewWorkPriorities
             SendHome(manager, bot, $"在{bot.Submarine?.Info?.Name ?? "這個地點"}裡沒事做 {now - since:0} 秒", "這裡沒我的事了，我先回船上。");
         }
 
-        /// <summary>Idle in a site this long so far (the smoke check reads it); 0 if not idling there.</summary>
-        internal static double IdleFor(Character bot) => idleSince.TryGetValue(bot, out double since) ? GameClock.Now - since : 0.0;
-
         /// <summary>
         /// Home now: adds the come-aboard (unless one runs already) and says why, "[CWP 回船] X 被解除陪同 → 回主艦". It gets
         /// out of the site on its own (<see cref="Travel"/>'s leave-first) and swims home along the recorded route.

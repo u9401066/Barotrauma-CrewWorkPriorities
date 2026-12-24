@@ -40,10 +40,11 @@ import doccheck  # noqa: E402
 EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'
 CSHARP = 'CrewWorkPriorities/CSharp/'
 SHARED = 'CrewWorkPriorities/CSharp/Shared/'
+# 2.27.0 (R4): the test harness, not part of the mod: build.ps1 -DevTest copies it into Shared/Dev.
+HARNESS = 'tools/devtest/'
 TSV = '.githooks/visual-docs.tsv'
 
 # ---- git ----
-
 
 def git(*args, check=True):
     p = subprocess.run(('git',) + args, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -52,14 +53,11 @@ def git(*args, check=True):
         raise SystemExit(f'PRECOMMIT git {" ".join(args)} failed')
     return p.stdout if p.returncode == 0 else None
 
-
 ROOT = git('rev-parse', '--show-toplevel').decode('utf-8').strip()
 os.chdir(ROOT)
 
-
 def zlist(data):
     return [x for x in (data or b'').decode('utf-8', 'replace').split('\0') if x]
-
 
 class Blobs:
     """git cat-file --batch: the bytes of <rev>:<path>, or None when it doesn't exist."""
@@ -82,9 +80,7 @@ class Blobs:
         self.p.stdout.read(1)  # the newline after the object
         return data if head[1] == b'blob' else None
 
-
 BLOBS = Blobs()
-
 
 class Scope:
     """Which files changed, and where their old and new versions are read from."""
@@ -139,16 +135,13 @@ class Scope:
     def old(self, path):
         return None if self.old_rev == EMPTY_TREE or self.old_rev is None else BLOBS.get(f'{self.old_rev}:{path}')
 
-
 def text(data):
     return data.decode('utf-8-sig', 'replace') if data is not None else None
-
 
 # ---- running the tools ----
 
 PWSH = shutil.which('pwsh') or shutil.which('powershell.exe') or shutil.which('powershell')
 ENV = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT='1', DOTNET_NOLOGO='1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')
-
 
 def decode(data):
     for enc in ('utf-8', 'oem', 'mbcs'):
@@ -158,28 +151,23 @@ def decode(data):
             pass
     return data.decode('latin-1')
 
-
 def tidy(line):
     """Tool output with the repository's absolute path left out (the output may be pasted into an issue)."""
     for form in (ROOT, ROOT.replace('/', '\\')):
         line = re.sub(re.escape(form), '.', line, flags=re.I)
     return line.rstrip()
 
-
 def run(cmd):
     p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=ENV)
     return p.returncode, [tidy(x) for x in decode(p.stdout).splitlines() if x.strip()]
-
 
 def ps(script):
     """A PowerShell snippet run from the repository root, with tools/env.ps1 loaded ($Game, $Work, $Repo, ...)."""
     body = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $ErrorActionPreference = 'Continue'; . '.\\tools\\env.ps1'; " + script
     return run([PWSH, '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', body])
 
-
 def py(*args):
     return run([sys.executable, '-I'] + list(args))
-
 
 PREFLIGHT = r"""
 $req = [ordered]@{}
@@ -203,7 +191,6 @@ NEEDS = {
 }
 _missing = None
 
-
 def missing(*groups):
     """What a group of checks needs that this machine lacks (tools/work/pub from publicize.ps1, LuaCs, the game)."""
     global _missing
@@ -221,18 +208,14 @@ def missing(*groups):
     return sorted({m for m in _missing for w in want if m.startswith(w)} |
                   {m for m in _missing if m in ('PowerShell', 'tools/env.ps1 did not load')})
 
-
 # ---- the checks ----
-
 
 class Result:
     def __init__(self, status, summary, details=()):
         self.status, self.summary, self.details = status, summary, list(details)
 
-
 def ok_if(good, summary, details=()):
     return Result('ok' if good else 'FAILED', summary, details if not good else ())
-
 
 CLIENT_IF = re.compile(r'^\s*#\s*(if|elif)\b.*\bCLIENT\b', re.M)
 PATCH_RX = re.compile(r'\.Patch\(|\b\w+(Prefix|Postfix|Finalizer|Transpiler)\s*\(')
@@ -251,9 +234,9 @@ A8_RULES = [  # check-all.ps1's A8 greps (SPEC-2.22.3), on code lines of the cha
 ]
 A4_WRAPS = ['DamageControl/Fire/AIObjectiveLeaveFire.cs', 'DamageControl/Reactor/AIObjectiveLeaveBlast.cs',
             'Exploration/Hazards/AIObjectiveLeaveHazard.cs', 'Logistics/DivingGear/AIObjectiveAirPocket.cs',
-            'Medical/Briefing/AIObjectiveStandBy.cs', 'Escort/Tasks/AIObjectiveEscortReach.cs', 'Dev/AIObjectiveTestGo.cs']
+            'Medical/Briefing/AIObjectiveStandBy.cs', 'Escort/Tasks/AIObjectiveEscortReach.cs', HARNESS + 'AIObjectiveTestGo.cs']
 # 2.22.8 (C0, SPEC-2.22.8 §3.3): the door gate is the only door writer (BattleDoors and Doorways.Closing write through it).
-A4_DOOR_OK = re.compile(r'(^|/)Navigation/Doorways/DoorGate[^/]*\.cs$|(^|/)Dev/', re.I)
+A4_DOOR_OK = re.compile(r'(^|/)Navigation/Doorways/DoorGate[^/]*\.cs$', re.I)
 A10_TERMS = ['ShipMode', 'Roster.WhyNot', 'Breach', 'Fire', 'FrameDriver', 'phase|相位']
 A10_DOCS = ['docs/ARCHITECTURE.md', 'docs/ARCHITECTURE.zh-TW.md', 'docs/design/2.22-DESIGN.zh-TW.md']
 # 2.22.10 (K4): DOCGEN's inputs besides the folders select() names: the hand docs it scans, the tag table, the round-line
@@ -267,12 +250,13 @@ DOCGEN_INPUTS = ('README.md', 'README.zh-TW.md', 'docs/ARCHITECTURE.md', 'docs/A
                  'tools/mainmenu.py', 'CrewWorkPriorities/ModConfig.xml', 'CrewWorkPriorities/Config/MainMenu.xml',
                  'CrewWorkPriorities/filelist.xml')
 
+def wrap_path(rel):
+    return rel if rel.startswith(HARNESS) else SHARED + rel
 
 def code_lines(t):
     for n, line in enumerate(t.splitlines(), 1):
         if not line.lstrip().startswith('//'):
             yield n, line
-
 
 def check_a8(scope, cs):
     hits = []
@@ -289,7 +273,6 @@ def check_a8(scope, cs):
                     hits.append(f'A8 {name}: {rel}:{n}: {line.strip()}')
     return ok_if(not hits, f'GREPS A8 rules={len(A8_RULES)} files={len(cs)} findings={len(hits)}', hits)
 
-
 def check_a4(scope, cs, wraps):
     bad = []
     for path in cs:
@@ -301,13 +284,12 @@ def check_a4(scope, cs, wraps):
             if re.search(r'\.TrySetState\(', line, re.I):
                 bad.append(f'A4 TrySetState: {rel}:{n}: {line.strip()}')
     for rel in wraps:
-        t = text(scope.new(SHARED + rel))
+        t = text(scope.new(wrap_path(rel)))
         if t is None:
             bad.append(f'WRAPS {rel} is missing (moved? update check-all.ps1 and .githooks/precommit.py)')
         elif not re.search(r':\s*(CwpRetreat|CwpGoHold)\b', t, re.I):
             bad.append(f'WRAPS {rel} does not derive from CwpRetreat or CwpGoHold')
     return ok_if(not bad, f'GREPS A4 files={len(cs)} wraps={len(wraps)} findings={len(bad)}', bad)
-
 
 def check_a10(scope, docs):
     bad = []
@@ -319,7 +301,6 @@ def check_a10(scope, docs):
         bad += [f'A10 {doc} does not mention {term}' for term in A10_TERMS if not re.search(term, t, re.I)]
     return ok_if(not bad, f'GREPS A10 docs={len(docs)} terms={len(A10_TERMS)} missing={len(bad)}', bad)
 
-
 def check_xml(scope, files):
     bad = []
     for path in files:
@@ -329,7 +310,6 @@ def check_xml(scope, files):
         except ET.ParseError as e:
             bad.append(f'XML ERROR {path}: {e}')
     return ok_if(not bad, f'XML files={len(files)} bad={len(bad)}', bad)
-
 
 def check_scripts(scope, files):
     bad = []
@@ -350,7 +330,6 @@ def check_scripts(scope, files):
                 bad.append(f'SH {path}: CRLF line endings (.gitattributes keeps .githooks/* LF)')
     return ok_if(not bad, f'SCRIPTS files={len(files)} bad={len(bad)}', bad)
 
-
 def check_lint(scope, cs, full):
     lint = ['tools/lint_cwp.py', SHARED.rstrip('/')]
     if full:
@@ -358,12 +337,11 @@ def check_lint(scope, cs, full):
         return ok_if(code == 0 and out and re.search(r'findings=0', out[-1]), ' '.join(out[-1:]) + ' (whole source)', out)
     tmp = tempfile.mkdtemp(prefix='cwp-lint-')
     try:
-        rels = [p[len(SHARED):] for p in cs]
+        # The harness's files under the path they get in the build (a file that moved there is its old one's new version).
+        rels = ['Dev/' + p[len(HARNESS):] if p.startswith(HARNESS) else p[len(SHARED):] for p in cs]
         with open(os.path.join(tmp, 'files.txt'), 'w', encoding='utf-8') as f:
-            f.write('\n'.join(rels) + '\n')
+            f.write('\n'.join(sorted(set(rels))) + '\n')
         for side, get in (('old', scope.old), ('new', scope.new)):
-            if side == 'new' and not scope.staged:
-                continue  # range: the working tree
             for p, r in zip(cs, rels):
                 data = get(p)
                 if data is not None:
@@ -371,17 +349,13 @@ def check_lint(scope, cs, full):
                     os.makedirs(os.path.dirname(target), exist_ok=True)
                     with open(target, 'wb') as f:
                         f.write(data)
-        args = lint + ['--files', os.path.join(tmp, 'files.txt'), '--old', os.path.join(tmp, 'old')]
-        if scope.staged:
-            args += ['--new', os.path.join(tmp, 'new')]
-        code, out = py(*args)
+        code, out = py(*lint, '--files', os.path.join(tmp, 'files.txt'), '--old', os.path.join(tmp, 'old'), '--new', os.path.join(tmp, 'new'))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     delta = next((x for x in out if x.startswith('RATCHET delta')), '')
     increases = re.findall(r'(R\d+)=\+[1-9]\d*', delta)
     summary = (out[-1] if out else 'LINT no output') + (f'; ratchet up: {",".join(increases)}' if increases else '; ratchets not up')
     return ok_if(code == 0 and out and 'findings=0' in out[-1], summary, out)
-
 
 def check_digest():
     lines, good = [], True
@@ -392,7 +366,6 @@ def check_digest():
         good = good and code == 0 and 'fail=0' in last
     return ok_if(good, '; '.join(lines), lines)
 
-
 def check_machines():
     if not PWSH or not shutil.which('dotnet'):
         return Result('skipped', 'MACHINES not possible here: missing ' + ('PowerShell' if not PWSH else 'dotnet (the .NET SDK)'))
@@ -400,7 +373,6 @@ def check_machines():
     line = next((x for x in out if x.startswith('MACHINES ')), None)
     good = code == 0 and line is not None and line.endswith('problems=0')
     return ok_if(good, line or 'MACHINES no result (REPLAY build failed?)', out[-25:])
-
 
 def check_settings():
     gone = missing('inspect-tool')
@@ -412,7 +384,6 @@ def check_settings():
     code, labels = py('tools/settings_labels.py', 'tools/work/settings.tsv', 'CrewWorkPriorities/Texts/Settings')
     last = labels[-1] if labels else 'no output'
     return ok_if(code == 0 and re.match(r'^labels: (\d+)/\1/\1, orphans 0( \(.*\))?$', last), f'{out[-1] if out else ""}; {last}', labels[-40:])
-
 
 def check_docgen():
     """2.22.10 (K4): DOCGEN: inspect.ps1 docs -Check (the settings key list, the machine dump, tools/docgen.py --check)."""
@@ -430,12 +401,10 @@ def check_docgen():
         return Result('skipped', last + ' (a generated doc could not be made here)', details)
     return Result('ok', last)
 
-
 def check_doccheck(scope_get, fn, **how):
     """A doccheck.py check on the hook's view of the files (staged text when staged, else the working tree)."""
     good, summary, details = fn(scope_get, **how)
     return ok_if(good, summary, details)
-
 
 def check_said(client, strict):
     """2.23.1 (L1): SAID: the crew's lines written as literals (inspect.ps1 texts over the builds just made) have their texts in
@@ -451,7 +420,6 @@ def check_said(client, strict):
     if p.returncode != 0 and not strict and summary.startswith('SAID '):
         summary += ' (reported only; the release gate asks for them)'
     return ok_if(p.returncode == 0 or (not strict and summary.startswith('SAID ')), summary, [x.strip() for x in lines[:-1]])
-
 
 def check_build(client, bind, patch, strict=False, since='HEAD'):
     """One build per target against LuaCs's references (what the game compiles), inspect check on it, then bindcheck and
@@ -490,11 +458,25 @@ def check_build(client, bind, patch, strict=False, since='HEAD'):
                             ok_if(not bad and n_ok > 0, f'PATCHES {t} ok={n_ok} fail={len(bad)}', bad or out[-10:])))
     return results
 
+def check_harness():
+    """2.27.0 (R4): the mod with the test harness (tools/devtest) copied in, both targets, and what it uses of the installed game.
+    Its files are removed again: the checks above read the mod's own build."""
+    gone = missing('build-server', 'game-server', 'build-client', 'game-client')
+    if gone:
+        return Result('skipped', 'HARNESS a build was not possible here: missing ' + ', '.join(gone))
+    lines, details = [], []
+    for t in ('DedicatedServer', 'Barotrauma'):
+        code, out = ps(f"& \"$Repo\\tools\\build.ps1\" -Target {t} -DevTest; $dll = Join-Path $Work 'cwp_luacs_devtest_{t}.dll'; "
+                       "if (Test-Path $dll) { & \"$Repo\\tools\\bindcheck.ps1\" -Dll $dll }; "
+                       f"Remove-Item -Recurse -Force $dll, (Join-Path $Work 'src_devtest_{t}'), (Join-Path $Work 'csc_luacs_devtest_{t}.rsp') -ErrorAction SilentlyContinue")
+        line = next((x for x in reversed(out) if x.startswith('BUILD ')), 'BUILD no result')
+        lines += [line.split(' -> ')[0], out[-1] if out else 'no output']
+        details += [] if 'errors=0' in line and 'missing=0' in lines[-1] else out[-40:]
+    return ok_if(not details, '; '.join(lines), details)
 
 # ---- visual docs ----
 
 FENCE = re.compile(r'^ {0,3}(`{3,}|~{3,})\s*([\w-]*)')
-
 
 def registered(scope):
     data = scope.new(TSV) if scope.staged else (open(TSV, 'rb').read() if os.path.isfile(TSV) else None)
@@ -505,7 +487,6 @@ def registered(scope):
         cols = [c.strip() for c in line.split('\t') if c.strip()]
         out[cols[0]] = cols[1:]
     return out
-
 
 def mermaid_blocks(t):
     lines, blocks, i = t.splitlines(), [], 0
@@ -523,7 +504,6 @@ def mermaid_blocks(t):
             blocks.append((i, '\n'.join(x.strip() for x in lines[i + 1:j] if x.strip())))
         i = j + 1
     return lines, blocks
-
 
 def check_doc(scope, doc, pngs):
     data = scope.new(doc)
@@ -556,7 +536,6 @@ def check_doc(scope, doc, pngs):
         problems.append(f'{doc}: has a <!-- demo --> but no registered screenshot (demos only with real screenshots)')
     return problems
 
-
 def visual_docs(scope, everything=False):
     reg = registered(scope)
     tool_changed = any(p in (TSV, '.githooks/visual-docs', '.githooks/precommit.py') for p in scope.files)
@@ -568,9 +547,7 @@ def visual_docs(scope, everything=False):
         good += not found
     return docs, problems, f'VISUALDOCS docs={len(docs)} ok={good} problems={len(problems)}'
 
-
 # ---- selection ----
-
 
 def select(scope):
     """[(name, reason, run)] for the changed files: the selection table of tools/README.md."""
@@ -578,6 +555,7 @@ def select(scope):
     has = set(files)
     cs = [p for p in files if p.startswith(CSHARP) and p.endswith('.cs')]
     shared_cs = [p for p in cs if p.startswith(SHARED)]
+    harness = [p for p in files if p.startswith(HARNESS)]
 
     def texts(path):
         return [t for t in (text(scope.new(path)), text(scope.old(path))) if t is not None]
@@ -605,7 +583,7 @@ def select(scope):
                 or re.search(r'^CrewWorkPriorities/(.+/)?medical[^/]*\.xml$', p)]  # 2.22.10 review spec-8: fix= names
     settings += [p for p in any_text(shared_cs, SETTINGS_RX) if p not in settings]
     digest = [p for p in files if p == 'tools/digest.py' or p.startswith('tools/samples/')]
-    wraps = [r for r in A4_WRAPS if SHARED + r in has]
+    wraps = [r for r in A4_WRAPS if wrap_path(r) in has]
     a10 = [d for d in A10_DOCS if d in has]
     reg = registered(scope)
     vis = [p for p in files if p in reg or p in (TSV, '.githooks/visual-docs', '.githooks/precommit.py')]
@@ -655,8 +633,9 @@ def select(scope):
         sel.append(('GREPS A10', n(a10, 'doc'), lambda: check_a10(scope, a10)))
     if lint_full:
         sel.append(('LINT', n(lint_full) + ' (the linter or its lists: whole source)', lambda: check_lint(scope, shared_cs, True)))
-    elif shared_cs:
-        sel.append(('LINT', n(shared_cs, '.cs file') + ' (changed files only)', lambda: check_lint(scope, shared_cs, False)))
+    if harness or (shared_cs and not lint_full):
+        lint_cs = shared_cs + [p for p in harness if p.endswith('.cs')]
+        sel.append(('LINT', n(lint_cs, '.cs file') + ' (changed files only)', lambda: check_lint(scope, lint_cs, False)))
     if digest:
         sel.append(('DIGEST', n(digest), check_digest))
     if settings:
@@ -681,8 +660,10 @@ def select(scope):
         client = bool(client_files) or bool(tools_build) or bool(said)
         reason = n(build_why) + ('; client build: ' + n(client_files or tools_build or said) if client else '; server only')
         sel.append(('BUILD', reason, lambda: check_build(client, bind, bool(patch_files), not scope.staged, scope.old_rev or 'HEAD')))
+    # The harness is built when it changes, and at the release: a feature's commit may break it without a word.
+    if harness or (build_why and not scope.staged):
+        sel.append(('HARNESS', n(harness) if harness else 'the release gate', check_harness))
     return sel
-
 
 def main():
     argv = sys.argv[1:]
@@ -718,7 +699,7 @@ def main():
     if '--dry-run' in argv:
         print(f'PRECOMMIT selected={len(sel)} dry run, nothing checked (scope: {scope.label})')
         return 0
-    wt = {'BUILD', 'MACHINES', 'SETTINGS', 'DIGEST', 'DOCGEN'} & {s[0] for s in sel} | ({'LINT'} if any(s[0] == 'LINT' and 'whole' in s[1] for s in sel) else set())
+    wt = {'BUILD', 'HARNESS', 'MACHINES', 'SETTINGS', 'DIGEST', 'DOCGEN'} & {s[0] for s in sel} | ({'LINT'} if any(s[0] == 'LINT' and 'whole' in s[1] for s in sel) else set())
     if scope.staged and scope.unstaged and wt:
         print(f'NOTE {len(scope.unstaged)} staged file(s) also have unstaged changes; {", ".join(sorted(wt))} read the working tree: '
               + ', '.join(scope.unstaged[:4]) + (', ...' if len(scope.unstaged) > 4 else ''))
@@ -741,7 +722,6 @@ def main():
     print(f'PRECOMMIT selected={len(sel)} results={len(results)} ok={good} failed={failed} skipped={skipped} (scope: {scope.label}{rule}; '
           'only the checks above ran, not a full check)')
     return 1 if failed or (gate and skipped) else 0
-
 
 if __name__ == '__main__':
     sys.exit(main())

@@ -100,8 +100,6 @@
   <!-- Board/Journal/Journal.cs -->
   <cwptext.220f71df>燃料</cwptext.220f71df>
   <cwptext.2af2f917>交班</cwptext.2af2f917>
-  <!-- Board/Leases/Leases.Detour.cs -->
-  <cwptext.861c87d4>测试：会出错的租约</cwptext.861c87d4>
   <!-- Board/Leases/Leases.Grant.cs -->
   <cwptext.5a6a2b3c>受伤了</cwptext.5a6a2b3c>
   <cwptext.8048a7f6>在[0]</cwptext.8048a7f6>
@@ -1080,7 +1078,6 @@
   <cwptext.a5b0c88f>不明的辐射来源</cwptext.a5b0c88f>
   <cwptext.b13509ad>[0] [1] 里</cwptext.b13509ad>
   <cwptext.b8e67664>注意！[0]的[1]一直在放辐射（[2] 米内都照得到，隔着柜子也一样）：我们不靠近，请把它拆解或丢出船外！</cwptext.b8e67664>
-  <cwptext.c568cbb9>辐射病</cwptext.c568cbb9>
   <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
   <cwptext.7580b023>[0]，再下去我的潜水服会撑不住（最多 [1] 米），我在这里等你。</cwptext.7580b023>
   <cwptext.81f1ca25>[0]，[1]有[2]，我过不去，在这里等你！</cwptext.81f1ca25>
@@ -2479,6 +2476,7 @@
   <cwptext.90e9b42e>心室颤动</cwptext.90e9b42e>
   <cwptext.95cc535d> 次</cwptext.95cc535d>
   <cwptext.b8cd27f6>脑损伤</cwptext.b8cd27f6>
+  <cwptext.c568cbb9>辐射病</cwptext.c568cbb9>
   <cwptext.d4a6fd32>中风</cwptext.d4a6fd32>
   <cwptext.d7ddedec>内出血</cwptext.d7ddedec>
   <cwptext.dc98015e>主动脉破裂</cwptext.dc98015e>

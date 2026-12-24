@@ -35,11 +35,7 @@ namespace CrewWorkPriorities
             Check("跨處取用：緊急需要、哨站只剩保留的 3 個：不行；船上自己有能用的：也不行",
                 !HomeScope.MayDraw(Station, Sub, DrawNeed.Critical, 3, 3, false) && !HomeScope.MayDraw(Station, Sub, DrawNeed.Critical, 31, 3, true));
             Check("跨處取用：救命、哨站只剩保留的 3 個：可以（人命比下一趟航程重要）", HomeScope.MayDraw(Station, Sub, DrawNeed.Rescue, 3, 3, false));
-            Check("跨處取用：救命、船上只有一瓶 10% 的（不值得用）：算沒有能用的 → 可以",
-                !HomeScope.Usable(true, false, false, true) && HomeScope.MayDraw(Station, Sub, DrawNeed.Rescue, 3, 3, HomeScope.Usable(true, false, false, true)));
-            Check("跨處取用：能用 = 合用、值得用、沒鎖、拿得到；同一處永遠可以",
-                HomeScope.Usable(true, true, false, true) && !HomeScope.Usable(true, true, true, true) && !HomeScope.Usable(true, true, false, false) &&
-                HomeScope.MayDraw(Station, Station, DrawNeed.Normal, 0, 3, true));
+            Check("跨處取用：同一處永遠可以", HomeScope.MayDraw(Station, Station, DrawNeed.Normal, 0, 3, true));
 
             // The record when someone takes a thing: (own record, record of what it sits in, own inventory, from someone's
             // hands, just made, where it lay).

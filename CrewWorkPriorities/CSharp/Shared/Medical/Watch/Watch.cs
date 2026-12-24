@@ -65,9 +65,6 @@ namespace CrewWorkPriorities
             public string Why = "";
         }
 
-        /// <summary>Dev harness only: watching off (every scenario but "watch" counts on immediate treatment).</summary>
-        internal static ref bool TestOff => ref Mine.TestOff;
-
         /// <summary>The trend is the change over this many seconds (Neurotrauma updates every 2 or 4 s).</summary>
         private const double Span = 30.0;
         /// <summary>Samples kept per affliction (one a second).</summary>
@@ -97,7 +94,7 @@ namespace CrewWorkPriorities
         private static ref int healed => ref Mine.healed;
         private static ref int turns => ref Mine.turns;
 
-        internal static bool On => Settings.Enabled && !TestOff && Config.Enabled && Config.IsAuthority;
+        internal static bool On => Settings.Enabled && Config.Enabled && Config.IsAuthority;
 
         /// <summary>
         /// From the per-bot tick: once a second, samples every listed affliction on the crew and decides. While treatments
@@ -283,7 +280,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled) { return "先觀察再治療：關閉"; }
             var now = tracks.Values.Where(t => t.Watched).GroupBy(t => t.Patient).Select(g => $"{g.Key.Name} {g.Count()} 處").ToList();
-            return $"先觀察再治療：{(TestOff ? "測試中關閉｜" : "")}觀察中 {(now.Count == 0 ? "沒有" : string.Join("、", now))}｜自己好了 {healed} 處｜轉為治療 {turns} 次｜{ReserveSummary()}";
+            return $"先觀察再治療：觀察中 {(now.Count == 0 ? "沒有" : string.Join("、", now))}｜自己好了 {healed} 處｜轉為治療 {turns} 次｜{ReserveSummary()}";
         }
     }
 }

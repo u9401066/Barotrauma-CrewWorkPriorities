@@ -42,13 +42,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Its own wounds wait for its damage-control duty or the fire team: that job's objective ranks above the cap
         /// (<paramref name="duty"/>: its priority, 0 without one; a duty the bot doesn't act on is no reason to wait), not
-        /// urgent, not a casualty, vitality at least <see cref="DutyVitality"/> and its selfcare threshold, no heavy bleeding.
-        /// Checked by cwp:selftest.
+        /// urgent, not a casualty, vitality at least the bot's own line (2.21.0: its mind may shift <see cref="DutyVitality"/>,
+        /// <see cref="DutyAt"/>) and its selfcare threshold, no heavy bleeding. Checked by cwp:selftest.
         /// </summary>
-        internal static bool DutyFirst(bool urgent, bool wounded, float vitality, float selfCare, float bleeding, float duty, float ceiling) =>
-            DutyFirst(urgent, wounded, vitality, selfCare, bleeding, duty, ceiling, DutyVitality);
-
-        /// <summary>The same with the bot's own line for well enough (2.21.0: its mind may shift <see cref="DutyVitality"/>, <see cref="DutyAt"/>).</summary>
         internal static bool DutyFirst(bool urgent, bool wounded, float vitality, float selfCare, float bleeding, float duty, float ceiling, float dutyVitality) =>
             duty > ceiling && !urgent && !wounded && vitality >= System.Math.Max(dutyVitality, selfCare) && bleeding < Triage.HeavyBleeding;
 
@@ -95,14 +91,6 @@ namespace CrewWorkPriorities
         private static AIObjective FireObjective(AIObjectiveManager manager) =>
             manager.CurrentOrders.Select(o => o.Objective).FirstOrDefault(o => o is AIObjectiveExtinguishFires) ?? manager.GetObjective<AIObjectiveExtinguishFires>();
 
-        /// <summary>For the test harness: its fire-team job or dispatch duty ranks above where its own care would be capped.</summary>
-        internal static bool DutyAhead(AIObjectiveManager manager, Character c)
-        {
-            bool fire = DamageControl.Active && FireFighting.Burning && FireFighting.IsAssigned(c);
-            float below = fire ? FireFighting.Priority - 0.1f : Dispatch.DutyPriority - 0.1f;
-            return (fire || Dispatch.HasDuty(c)) && JobRank(manager, c, fire) > below;
-        }
-
         /// <summary>
         /// Its room needs diving gear (vanilla's line, with CWP's suit rule), its own room fills from its breaches or its pool
         /// of dry rooms fills soon, or it is on its way out of such a room to a suit (<see cref="DivingGear.OwnFlood"/>).
@@ -147,9 +135,6 @@ namespace CrewWorkPriorities
             Log.Line($"[CWP 自我治療] {c.Name}：{text}", now == null ? Color.LightGreen : Color.LightBlue);
             return ceiling;
         }
-
-        /// <summary>Waiting right now for that reason ("suit", "fire", "duty"), for the test harness.</summary>
-        internal static string Waiting(Character c) => c != null && waiting.TryGetValue(c, out string why) ? why : null;
 
         /// <summary>For cwp_status.</summary>
         internal static string Summary() =>

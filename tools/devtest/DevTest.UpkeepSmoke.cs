@@ -196,8 +196,5 @@ namespace CrewWorkPriorities
             Log($"  船上的燃料棒（不在反應爐裡）：能換的 {spare}、剩棒 {left}、用完（可回收）{spent}");
             Check("燃料棒：一根只屬於一類（能換的／剩棒／用完），設定怎麼改都一樣", mixed.Count == 0, Few(mixed));
         }
-
-        /// <summary>The first few of a list for a check's detail, with how many in all.</summary>
-        private static string Few(List<string> list) => list.Count == 0 ? "" : $"{list.Count} 個：{string.Join("；", list.Take(8))}{(list.Count > 8 ? "…" : "")}";
     }
 }

@@ -3,7 +3,8 @@
 # checks the changed files call for (the release gate: sh .githooks/pre-commit --range <previous release tag>..HEAD; the
 # selection table is in tools\README.md). Run this after a game or LuaCs update, when every binding may break, or when
 # the owner asks for it. What it runs:
-#  1. builds: server and client, against LuaCs's publicized references (what the game uses) and against the installed game
+#  1. builds: server and client, against LuaCs's publicized references (what the game uses) and against the installed game;
+#     2.27.0: and with the test harness (tools\devtest) against the first
 #  2. binding check: every game type/member the built mod references still exists in the installed game
 #     (LuaCs's references can be an older game build: a removed member is a MissingMethodException in play)
 #  3. patch check: every Harmony target and patch method signature in patchlist.txt
@@ -26,7 +27,7 @@
 # 12. (2.22.5, SPEC-2.22.5 A4) the wraps grep: each of the 7 leave/hold objectives derives from CwpRetreat or CwpGoHold
 #     (an error since K3 merged: $WrapsEnforced), and no door is written with TrySetState outside
 #     the door gate (2.22.8: Navigation\Doorways\DoorGate*.cs; BattleDoors and the caught-in-a-hatch release write through
-#     it) (the Dev scenarios set up their test state)
+#     it)
 # Run publicize.ps1 once per game update first: the builds against the installed game use its copy in tools\work\pub,
 # and fail here when that copy is from another game version. Exit code 1 if anything failed.
 . "$PSScriptRoot\env.ps1"
@@ -42,6 +43,12 @@ foreach ($target in 'DedicatedServer', 'Barotrauma') {
         $line
         if ($line -notmatch 'errors=0') { $failed++ }
     }
+}
+# 2.27.0: the mod with the test harness copied in (tools\devtest); in files of its own, read by nothing below.
+foreach ($target in 'DedicatedServer', 'Barotrauma') {
+    $line = & "$PSScriptRoot\build.ps1" -Target $target -DevTest | Select-Object -Last 1
+    $line
+    if ($line -notmatch 'errors=0') { $failed++ }
 }
 foreach ($target in 'DedicatedServer', 'Barotrauma') {
     $dll = Join-Path $Work "cwp_luacs_$target.dll"
@@ -132,7 +139,7 @@ if ($a10 -gt 0) { $failed++ }
 $WrapsEnforced = $true
 $wrapFiles = @('DamageControl\Fire\AIObjectiveLeaveFire.cs', 'DamageControl\Reactor\AIObjectiveLeaveBlast.cs',
     'Exploration\Hazards\AIObjectiveLeaveHazard.cs', 'Logistics\DivingGear\AIObjectiveAirPocket.cs',
-    'Medical\Briefing\AIObjectiveStandBy.cs', 'Escort\Tasks\AIObjectiveEscortReach.cs', 'Dev\AIObjectiveTestGo.cs')
+    'Medical\Briefing\AIObjectiveStandBy.cs', 'Escort\Tasks\AIObjectiveEscortReach.cs', '..\..\..\tools\devtest\AIObjectiveTestGo.cs')
 $wraps = 0
 foreach ($rel in $wrapFiles) {
     $path = Join-Path $ModSource "CSharp\Shared\$rel"
@@ -141,7 +148,7 @@ foreach ($rel in $wrapFiles) {
 }
 $doorWrites = 0
 foreach ($hit in ($code | Select-String -Pattern '\.TrySetState\(')) {
-    if ($hit.Line.TrimStart().StartsWith('//') -or $hit.Path -match '\\Navigation\\Doorways\\DoorGate[^\\]*\.cs$|\\Dev\\') { continue }
+    if ($hit.Line.TrimStart().StartsWith('//') -or $hit.Path -match '\\Navigation\\Doorways\\DoorGate[^\\]*\.cs$') { continue }
     "A4 TrySetState: $($hit.Path.Substring($ModSource.Length + 1)):$($hit.LineNumber): $($hit.Line.Trim())"
     $doorWrites++
 }

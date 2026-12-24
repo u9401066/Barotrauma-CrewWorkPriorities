@@ -267,9 +267,6 @@ namespace CrewWorkPriorities
         internal static SupplyAsk GateAsk(Character rescuer, Character patient) =>
             new SupplyAsk(rescuer, rescuer, patient, null, DrawNeed.Rescue, life: patient != null).WithKey(patient != null ? Resuscitation.HelpKey(patient) : default);
 
-        /// <summary>Look through the sub again on the next question (the test harness adds items within the second; SupplySource's index).</summary>
-        internal static void ForgetAboard() => SupplySource.Forget();
-
         private static Dictionary<(Character, string), double> notedReason => Mine.notedReason;
         private const double ReasonEvery = 300.0;
 

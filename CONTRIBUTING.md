@@ -194,7 +194,7 @@ namespace CrewWorkPriorities
    hook picks the checks they need.
 7. Make it checkable where it runs: a read-only line in a `cwp_board check` group (`Dev/DevTest.*`), and a
    reproducible case as a sample in `tools/samples` (with its expected output), never a throwaway script. Don't write
-   unit tests that repeat the logic. A server scenario (`Dev/DevTest.Scenarios.cs`, ideally with an `off` control) only
+   unit tests that repeat the logic. A server scenario (`tools/devtest/DevTest.Scenarios.cs`, not in the mod, ideally with an `off` control) only
    when a server run is asked for.
 
 ### Where do I put a new field? (2.26.0)

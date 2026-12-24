@@ -15,8 +15,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static class Bands
     {
-        /// <summary>59.05: self-care deferred below a damage-control duty (SelfCare: Dispatch.DutyPriority − 0.1 at the default toppriority).</summary>
-        public const float DeferredSelfCare = 59.05f;
         /// <summary>59.15: a damage-control job from the dispatch (Dispatch.DutyPriority = TopPriority + 0.15; below the battle stations).</summary>
         public const float DamageDuty = 59.15f;
         /// <summary>59.2: the battle stations' default combat priority (Gunnery.Settings.CombatPriority; its settings default is TopPriority + 0.2).</summary>

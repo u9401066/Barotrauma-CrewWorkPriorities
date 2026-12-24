@@ -5,8 +5,8 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Read-only views of the storage map and plan for the smoke checks (Dev/DevTest.StorageSmoke.cs): which cabinets the
-    /// map holds, a kind's main cabinet, and where gathering would take an item. They answer with the same code the bots
+    /// Read-only views of the storage map and plan for the smoke checks: which cabinets the map holds and a kind's main
+    /// cabinet (where gathering would take an item: the test harness, tools/devtest). They answer with the same code the bots
     /// use; they decide nothing themselves.
     /// </summary>
     internal static partial class Storage
@@ -41,30 +41,6 @@ namespace CrewWorkPriorities
             if (sample != null) { return PlanFor(place, kind, sample).Main?.Item; }
             if (plans.TryGetValue((place, kind), out var plan) && plan.Main != null && !plan.Main.Item.Removed) { return plan.Main.Item; }
             return boxes.Values.FirstOrDefault(b => b.Place == place && !b.Mobile && b.Item.HasTag(HomeTag(kind)))?.Item;
-        }
-
-        /// <summary>How many cabinets at a place carry a kind's main-cabinet tag (one is right).</summary>
-        internal static int MainTags(HomePlace place, StoreKind kind) => boxes.Values.Count(b => b.Place == place && b.Item.HasTag(HomeTag(kind)));
-
-        /// <summary>The kind's main cabinet can hold this item at all (its rules and labels; room not needed).</summary>
-        internal static bool MainTakes(Item cabinet, Item item) =>
-            cabinet != null && item != null && boxes.TryGetValue(cabinet, out var box) && Takes(box, item, HomeZone(item.Prefab));
-
-        /// <summary>
-        /// Where gathering would move <paramref name="item"/> next, if it lay in <paramref name="at"/> (default: where it
-        /// lies); null: it stays. The waits after a move are ignored (the decision itself is checked), the rest of what may
-        /// be moved (a player's placing, treasures, issued weapons, turret ammo, spent tanks, an empty in the empties bin) is not.
-        /// </summary>
-        internal static Item GatherTarget(Item item, Character bot, Item at = null)
-        {
-            if (item == null || bot == null || NeedsRefill(item, out _)) { return null; }
-            var where = at ?? item.Container;
-            if (where == null || !boxes.TryGetValue(where, out var from)) { return null; }
-            // Gathering leaves the empties bin's empties alone (FindGather's Empties.InBin, read here from where it would lie).
-            if (where.HasTag(Empties.BinTag) && Empties.Classify(item) != EmptyKind.Keep) { return null; }
-            if (item.Removed || item.Illegitimate || item.IgnoreByAI(bot) || placedByPlayer.ContainsKey(item) || item.HasTag(PlacedTag)) { return null; }
-            if (Precious.HasHome(item) || Armory.IsIssued(item) || ItemCatalog.Of(item)?.TurretAmmo == true) { return null; }
-            return GatherStep(item, bot, from)?.To.Item;
         }
     }
 }

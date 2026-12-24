@@ -50,16 +50,6 @@ namespace CrewWorkPriorities
         /// <summary>Patient and item pairs this round that were given as a step.</summary>
         private static HashSet<(Character, Identifier)> stepped => Mine.stepped;
 
-        /// <summary>Ask again for this patient (the test harness changes afflictions, skills and items within the frame).</summary>
-        private static void ForgetSteps(Character c)
-        {
-            var health = c?.CharacterHealth;
-            if (health == null) { return; }
-            foreach (var key in stepCache.Keys.Where(k => k.Item1 == health).ToList()) { stepCache.Remove(key); }
-            signed.Remove(health);
-            RescueGate.ForgetAboard();
-        }
-
         /// <summary>
         /// The steps to do first on this patient there (no limb: on the whole patient, each affliction where it is) for this
         /// user. Asked about a limb, only the afflictions on that limb: one on no limb is treated with no limb by vanilla.

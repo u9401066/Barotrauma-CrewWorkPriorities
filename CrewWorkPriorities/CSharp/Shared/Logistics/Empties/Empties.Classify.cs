@@ -163,10 +163,6 @@ namespace CrewWorkPriorities
             !Weapons.IsWeapon(item) && (item.OwnInventory == null || item.OwnInventory.IsEmpty()) &&
             !item.Prefab.Category.HasFlag(MapEntityCategory.Medical) && !item.HasTag(Tags.DontTakeItems);
 
-        /// <summary>The recipe recycles <paramref name="prefab"/> and takes it at <paramref name="percent"/> (the smoke check's "a real recipe").</summary>
-        internal static bool RecipeTakes(FabricationRecipe recipe, ItemPrefab prefab, float percent) =>
-            recipe != null && recipe.RequiredItems.Any(r => IsRecycleRequirement(r) && r.ItemPrefabs.Contains(prefab) && r.IsConditionSuitable(percent));
-
         /// <summary>
         /// Lying where a spent thing may be taken from for refilling, recycling or the bin: on a floor, in a pocket or a bag,
         /// in storage, or on a shelf/dock; never in a machine it feeds (a reactor, a fabricator at work), nor in someone's gear.

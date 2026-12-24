@@ -1,5 +1,5 @@
 // target: CrewWorkPriorities/CSharp/Shared/Dev/DevTest.MindsSmoke.cs
-// 2.21.0 minds (WP7). Called from DevTest.Checks.cs (cwp:selftest) and DevTest.LiveCheck (cwp_board check, read-only).
+// 2.21.0 minds (WP7). Called by DevTest.LiveCheck (cwp_board check, read-only) and cwp:selftest.
 using Barotrauma;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     /// <summary>The smoke check of 2.21's minds on this round's crew and content: every trait known or neutral, strength 0 identical to neutral, floors hold, lines exist in every language, the trait never written.</summary>
     internal static partial class DevTest
     {
-        /// <summary>Runs the minds checks on the live crew (the parts that change the round only under the dev harness).</summary>
+        /// <summary>Runs the minds checks on the live crew.</summary>
         private static void MindsSmoke()
         {
             var bots = Character.CharacterList.Where(Config.IsManagedBot).ToList();
@@ -22,10 +22,11 @@ namespace CrewWorkPriorities
             MindsLines(bots);
             MindsSmallCrew();
             MindsPatch();
-            if (!Invasive) { return; }
-            MindsStrengths(bots);
-            MindsOrders(bots);
+            MindsInvasive(bots);
         }
+
+        /// <summary>The part that changes the round (tools/devtest): not in the mod, the call goes with it.</summary>
+        static partial void MindsInvasive(List<Character> bots);
 
         /// <summary>The trait table against the loaded traits, every bot's trait, the vectors' bounds, vanilla's trait never written.</summary>
         private static void MindsTraits(List<Character> bots)
@@ -171,114 +172,6 @@ namespace CrewWorkPriorities
             bool prefix = info?.Prefixes.Any(p => p.PatchMethod.DeclaringType == typeof(Escort) && p.PatchMethod.Name == nameof(Escort.SetOrderPrefix)) == true;
             bool postfix = info?.Postfixes.Any(p => p.PatchMethod.DeclaringType == typeof(Escort) && p.PatchMethod.Name == nameof(Escort.SetOrderPostfix)) == true;
             Check("心智：命令回話的補丁（Escort 合併的 SetOrder 補丁）在 AIObjectiveManager.SetOrder 上", prefix && postfix, method == null ? "找不到 SetOrder" : $"前置 {prefix}、後置 {postfix}");
-        }
-
-        /// <summary>
-        /// Invasive: the verdicts of every bot on every live task at strength 1 and 0 (round-only override, restored), and at 0
-        /// the gunnery planner's draft costs bit-equal with and without the minds.
-        /// </summary>
-        private static void MindsStrengths(List<Character> bots)
-        {
-            float saved = Minds.RoundStrength;
-            var offers = WorkFeed.Live().Select(e => e.Offer).ToList();
-            try
-            {
-                Minds.DryRun = true;
-                foreach (float s in new[] { 1f, 0f })
-                {
-                    Minds.Command($"minds {s}");
-                    var bad = new List<string>();
-                    foreach (var offer in offers)
-                    {
-                        foreach (var bot in bots)
-                        {
-                            var need = Executor.Spec(offer.Key.Kind).NeedOf?.Invoke(offer) ?? FreeNeed.For(offer);
-                            int alternatives = Roster.Alternatives(need, bot, offer.Key);
-                            var v = Minds.Consider(bot, offer, alternatives);
-                            float term = Minds.Term(bot, offer, 30f);
-                            if (float.IsNaN(term) || float.IsInfinity(term)) { bad.Add($"{bot.Name}／{offer.Label}：個人項 {term}"); }
-                            if (!v.Declines) { continue; }
-                            if (s <= 0f) { bad.Add($"{bot.Name} 在強度 0 拒絕 {offer.Label}"); }
-                            if (offer.NoDecline) { bad.Add($"{bot.Name} 拒絕不能拒絕的 {offer.Label}"); }
-                            if (alternatives <= 0) { bad.Add($"{bot.Name} 拒絕 {offer.Label} 但沒有別人"); }
-                            if (!MindRules.IsPersonal(v.Reason)) { bad.Add($"{bot.Name}：理由 {v.Reason} 不在清單上"); }
-                        }
-                    }
-                    Check($"心智（強度 {s:0}）：{bots.Count} 個 bot × {offers.Count} 件事的判斷守規則", bad.Count == 0, string.Join("；", bad.Take(5)));
-                }
-                // Strength 0: the gunnery planner's draft cost is the same with and without the minds, bit for bit.
-                var plan = Gunnery.LastPlan;
-                if (plan.Bots != null && plan.Guns != null && plan.Bots.Count > 0)
-                {
-                    var guns = plan.Guns.ToList();
-                    var with = Gunnery.HandsFor(plan.Bots, guns, GameClock.Now);
-                    Minds.Bypass = true;
-                    var without = Gunnery.HandsFor(plan.Bots, guns, GameClock.Now);
-                    Minds.Bypass = false;
-                    var differ = with.Zip(without, (a, b) => (a, b)).Select((p, i) => (p, i))
-                        .Where(x => BitConverter.SingleToInt32Bits(x.p.a.Draft) != BitConverter.SingleToInt32Bits(x.p.b.Draft))
-                        .Select(x => $"{plan.Bots[x.i].Name}：{x.p.a.Draft} ≠ {x.p.b.Draft}").ToList();
-                    Check($"心智（強度 0）：砲位規劃的調派代價和沒有心智時一模一樣（{plan.Bots.Count} 個 bot）", differ.Count == 0, string.Join("；", differ.Take(4)));
-                }
-            }
-            finally
-            {
-                Minds.DryRun = false;
-                Minds.Bypass = false;
-                Minds.Command(float.IsNaN(saved) ? "minds clear" : $"minds {saved.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
-            }
-        }
-
-        /// <summary>
-        /// Invasive: a harmless "wait" order through the patched SetOrder on a real bot without orders gives exactly one
-        /// acknowledgement (in character; with level quiet and mute="mind"; with orders="vanilla"; with speech off: vanilla's)
-        /// and the objective vanilla creates; the order is dismissed after each try.
-        /// </summary>
-        private static void MindsOrders(List<Character> bots)
-        {
-            var bot = bots.FirstOrDefault(b => Speech.CanSpeak(b) && b.AIController is HumanAIController ai && !ai.ObjectiveManager.HasOrders());
-            if (bot == null || !OrderPrefab.Prefabs.TryGet("wait".ToIdentifier(), out OrderPrefab wait))
-            {
-                Log("心智：沒有能說話又沒命令的 bot（或沒有 wait 命令），略過命令回話測試", Color.Orange);
-                return;
-            }
-            var manager = ((HumanAIController)bot.AIController).ObjectiveManager;
-            var order = new Order(wait, null, null, null).WithManualPriority(CharacterInfo.HighestManualOrderPriority);
-            var level = Speech.Level;
-            var muted = Speech.Muted;
-            bool enabled = Speech.Enabled;
-            string orders = Minds.Settings.Orders;
-            void Try(string how)
-            {
-                int before = bot.aiChatMessageQueue.Count;
-                var made = manager.SetOrder(order, speak: true);
-                int lines = bot.aiChatMessageQueue.Count - before;
-                var expected = manager.CreateObjective(order)?.GetType();
-                manager.SetOrder(order.GetDismissal(), speak: false);
-                Check($"心智：{bot.Name} 收到等待命令（{how}）回一句話、目標和原版一樣", lines == 1 && made?.GetType() == expected,
-                    $"說了 {lines} 句，目標 {made?.GetType().Name ?? "無"}／原版 {expected?.Name ?? "無"}");
-            }
-            try
-            {
-                Try("性格台詞");
-                Speech.Level = SpeechLevel.Quiet;
-                Speech.Muted = new HashSet<Topic>(muted) { Topic.Mind };
-                Try("安靜、靜音 mind");
-                Speech.Level = level;
-                Speech.Muted = muted;
-                Minds.Settings.Orders = "vanilla";
-                Try("orders=vanilla");
-                Minds.Settings.Orders = orders;
-                Speech.Enabled = false;
-                Try("CWP 對話關閉：原版的回答");
-            }
-            finally
-            {
-                Speech.Level = level;
-                Speech.Muted = muted;
-                Speech.Enabled = enabled;
-                Minds.Settings.Orders = orders;
-            }
         }
     }
 }

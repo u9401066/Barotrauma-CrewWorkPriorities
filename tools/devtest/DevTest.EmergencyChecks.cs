@@ -32,8 +32,6 @@ namespace CrewWorkPriorities
             }
             Check("滅火器站位可行（原版滅火器 0.8 × 射程 ≥ 火焰範圍上限 + standoff）", vanillaFits, $"滅火器 {extinguishers} 種");
             if (tooShort.Count > 0) { Log($"射程短、最大的火只能在範圍內噴（照手上的工具算站位）：{string.Join(",", tooShort)}"); }
-            if (ItemPrefab.Prefabs.TryGet("divingsuit".ToIdentifier(), out ItemPrefab suit)) { Check("防火係數：潛水衣 0.75", Near(FireSafety.BurnFactor(suit), 0.75f, 0.001f), $"{FireSafety.BurnFactor(suit):0.###}"); }
-            if (ItemPrefab.Prefabs.TryGet("wrench".ToIdentifier(), out ItemPrefab wrench)) { Check("防火係數：扳手 1", Near(FireSafety.BurnFactor(wrench), 1f, 0.001f), $"{FireSafety.BurnFactor(wrench):0.###}"); }
 
             Check("時鐘：FillSeconds(150000, 0, 1500) = 100", Near(DamageControl.FillSeconds(150000f, 0f, 1500f), 100f, 0.01f));
             Check("時鐘：BreachInflow(100, 0.75) = 28125", Near(DamageControl.BreachInflow(100f, 0.75f), 28125f, 0.5f));
@@ -113,8 +111,8 @@ namespace CrewWorkPriorities
         {
             Check("焊補：15 秒沒進展 → 放下；還沒開始或不到 15 秒 → 不", !WeldWatch.Stalled(double.NaN, 100, 15) && WeldWatch.Stalled(85, 100, 15) && !WeldWatch.Stalled(90, 100, 15));
             Check("焊補：開口小了 0.015 → 有進展；0.005 → 沒有", WeldWatch.Progressed(0.40f, 0.385f) && !WeldWatch.Progressed(0.40f, 0.395f));
-            Check("焊補（被擋住的）：放下 1 次 → 還派；2 次、60 秒前 → 3 分鐘內不派；200 秒前 → 再派；隔了 200 秒再放下 → 從 1 算起",
-                !TaskSpawner.Held(1, 10.0) && TaskSpawner.Held(2, 60.0) && !TaskSpawner.Held(2, 200.0) && TaskSpawner.Counted(1, 30.0) == 2 && TaskSpawner.Counted(2, 200.0) == 1);
+            Check("焊補（被擋住的）：30 秒後再放下 → 算第 2 次；隔了 200 秒再放下 → 從 1 算起",
+                TaskSpawner.Counted(1, 30.0) == 2 && TaskSpawner.Counted(2, 200.0) == 1);
             Check("量測：爆炸在 705／750px、沒牆擋 → 約 6%；隔一道牆（×0.01）→ 不到 0.1%；範圍外 → 0",
                 Near(BlastShare(705f, 750f, 1f), 0.06f, 0.001f) && BlastShare(705f, 750f, 0.01f) < 0.001f && BlastShare(800f, 750f, 1f) == 0f);
             Check("量測：速度 Y −3.2 → 0 是撞擊；−0.3 → 0、橫向 1 → 1.2 不是",

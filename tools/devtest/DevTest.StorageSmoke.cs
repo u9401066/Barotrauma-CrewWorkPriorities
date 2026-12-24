@@ -18,8 +18,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class DevTest
     {
-        /// <summary>Failures named one by one per check, at most this many (then a count).</summary>
-        private const int SmokeShow = 12;
         /// <summary>Items looked at (cabinet contents and floors), at most.</summary>
         private const int SmokeItems = 900;
 
@@ -47,16 +45,6 @@ namespace CrewWorkPriorities
             MainSmoke(bot, cabinets);
             Log(Storage.Command("home"));
         }
-
-        /// <summary>Reports up to <see cref="SmokeShow"/> named failures of one check, then a pass/fail line for it.</summary>
-        private static void SmokeResult(string name, List<string> failures, int looked)
-        {
-            foreach (var f in failures.Take(SmokeShow)) { Check($"{name}：{f}", false); }
-            if (failures.Count > SmokeShow) { Log($"…{name}：另有 {failures.Count - SmokeShow} 件同樣失敗", Color.Red); }
-            if (failures.Count == 0) { Check($"{name}（看了 {looked} 件）", true); }
-        }
-
-        private static string At(Item item) => item == null ? "（無）" : $"{item.Name}#{item.ID} @ {Storage.HullName(item.CurrentHull)}";
 
         /// <summary>Every item prefab (other mods too) gets a kind without an error; the kinds of a few vanilla items people check.</summary>
         private static void KindSweep()

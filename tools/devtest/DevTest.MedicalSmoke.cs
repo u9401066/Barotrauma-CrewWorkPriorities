@@ -24,20 +24,6 @@ namespace CrewWorkPriorities
             PatientSmoke();
         }
 
-        /// <summary>One verdict line per failing item or person (at most ten, then how many more), one passing line otherwise.</summary>
-        private static void Sweep(string name, List<string> failures, int count, string unit)
-        {
-            if (failures.Count == 0)
-            {
-                Check($"{name}（{count} {unit}）", true);
-                return;
-            }
-            foreach (var f in failures.Take(10)) { Check(name, false, f); }
-            if (failures.Count > 10) { Check(name, false, $"還有 {failures.Count - 10} 個"); }
-        }
-
-        private static string ItemLabel(ItemPrefab p) => $"{p.Name.Value}[{p.Identifier}]（{p.ContentPackage?.Name ?? "?"}）";
-
         /// <summary>A medical item: tagged medical or chem, or one that declares a treatment.</summary>
         private static bool MedicalPrefab(ItemPrefab p) =>
             MedicalKnowledge.IsMedicine(p.Identifier) ||

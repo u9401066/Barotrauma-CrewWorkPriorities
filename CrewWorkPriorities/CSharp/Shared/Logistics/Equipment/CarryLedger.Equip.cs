@@ -81,9 +81,6 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>When the item was first seen on vanilla's re-equip list (null: not seen there).</summary>
-        internal static double? UnequippedSince(Item item) => item != null && unequippedSince.TryGetValue(item, out double since) ? since : null;
-
         /// <summary>
         /// Prefix of vanilla's AIController.TakeItem: a managed bot about to equip <paramref name="item"/> (into the hands, or
         /// worn) whose slot holds something vanilla can't move to a free backpack slot. That thing goes into a bag now, or a

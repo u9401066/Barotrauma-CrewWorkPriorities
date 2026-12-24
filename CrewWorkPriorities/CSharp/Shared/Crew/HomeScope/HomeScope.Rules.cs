@@ -96,7 +96,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Taking from one place for use in another: always within one place; across places only for a flagged need
-        /// while the consumer has nothing usable of its own. A rescue ignores the source's reserve (a life outranks the next
+        /// while the consumer has nothing usable of its own (usable: it fits, is worth using, isn't locked away and can be
+        /// reached; a 10 % tank isn't, one spent tank must not block a draw). A rescue ignores the source's reserve (a life outranks the next
         /// voyage); a critical need leaves the reserve there. Normal needs (loadout, comfort, upgrades, crafting stock,
         /// the station's reactor fuel) never cross. A restock (2.20.7) is no emergency and a transfer for good: it takes
         /// only what the source holds above its reserve, whatever the consumer still has (it is below its own reserve).
@@ -129,12 +130,6 @@ namespace CrewWorkPriorities
         internal static bool RescueAcross(HomePlace itemSide, HomePlace treatSide, HomePlace origin, HomePlace consumer, bool consumerHasUsableAtHome) =>
             itemSide != HomePlace.Away && treatSide != HomePlace.Away && itemSide != treatSide &&
             MayDraw(origin == HomePlace.Away ? itemSide : origin, consumer, DrawNeed.Rescue, 0, 0, consumerHasUsableAtHome);
-
-        /// <summary>
-        /// The consumer's own item counts as "has usable" only when it fits, is worth using (a 10 % tank isn't), isn't
-        /// locked away and can be reached: one spent tank must not block a draw.
-        /// </summary>
-        internal static bool Usable(bool fits, bool worth, bool locked, bool reachable) => fits && worth && !locked && reachable;
 
         /// <summary>
         /// A bot may put on (or use up) a piece of gear of this origin where it stands (checked by cwp:selftest): the crew's
@@ -209,12 +204,5 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool PatientHere(bool crewSub, bool station, bool stationHome, bool stationLife, bool lifeCritical) =>
             crewSub || (station && (stationHome || (lifeCritical && stationLife)));
-
-        /// <summary>
-        /// A resident machine of the station (Home &amp; Harbor's workstation, pen, planter: every resource generator) by its
-        /// component types' names, as declared to <see cref="HomeFacts"/> (2.22.7, H1: the names are the adapter's; none
-        /// declared: false).
-        /// </summary>
-        internal static bool IsHarborMachineType(IReadOnlyList<string> typeNames) => HomeFacts.KindOfChain(typeNames) != 0;
     }
 }

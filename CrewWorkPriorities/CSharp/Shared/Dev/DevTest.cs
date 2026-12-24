@@ -1,171 +1,68 @@
 using Barotrauma;
-using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
-using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Development harness, inert unless LocalMods/CrewWorkPriorities/devtest.flag exists (delete it for normal play).
-    /// A dedicated server ignores redirected console input, so commands come from devtest_cmd.txt in the same folder
-    /// (one per line, read once a second, then deleted): "cwp:..." runs a CWP check or scenario, anything else goes to
-    /// the server console (gamemode, startgame, spawnitem...). Output: "[CWP 測試]" lines.
+    /// The self-check in play (cwp_board check, and by itself at a round's end): every part's checks on this round, read-only,
+    /// printing only the failures and one summary line. The test harness (scenarios, cwp:selftest, and the parts of these checks
+    /// that change the round) isn't in the mod: tools/devtest, other parts of this class, copied in with -DevTest (2.27.0).
     /// </summary>
     internal static partial class DevTest
     {
-        private const string Dir = "LocalMods/CrewWorkPriorities";
-        private static string Flag => Path.Combine(Dir, "devtest.flag");
-        private static string CmdFile => Path.Combine(Dir, "devtest_cmd.txt");
-        private static double next;
-        private static Level level;
-        private static readonly List<(double At, string Name, Action Act)> scheduled = new List<(double, string, Action)>();
-
-        public static void Init()
-        {
-            if (!File.Exists(Flag)) { return; }
-            Config.Testing = true;
-            LuaCsSetup.Instance.Hook.Add("think", "cwp.devtest", (object[] args) =>
-            {
-                Think();
-                return null;
-            });
-            Log("開發測試通道已啟用（devtest.flag 存在；正式遊玩請刪掉）");
-        }
-
+        /// <summary>One line of a check, in the console and the log file.</summary>
         private static void Log(string text, Color? color = null) => CrewWorkPriorities.Log.Line($"[CWP 測試] {text}", color ?? Color.Cyan);
 
-        /// <summary>
-        /// Nobody connected counts as "every player infinitely far off": vanilla keeps all conscious bots in simple physics
-        /// (no dragging, colliders only), which isn't what a crew near its player does. "cwp:physics real" turns this off.
-        /// </summary>
-        private static bool fullPhysics = true;
+        /// <summary>The passes and failures counted so far (<see cref="LiveRun.Step"/> takes a live check's out).</summary>
+        private static int pass, fail;
 
-        private static void SetPhysics()
+        /// <summary>One verdict: counted, and printed when it is a failure (the test harness prints the passes too).</summary>
+        private static void Check(string name, bool ok, string detail = "")
         {
-            foreach (var c in Character.CharacterList)
-            {
-                if (!c.IsHuman || c.Params == null || c.Params.SimplePhysicsDistanceIndoors == (fullPhysics ? float.MaxValue : 2000f)) { continue; }
-                c.Params.SimplePhysicsDistanceIndoors = fullPhysics ? float.MaxValue : 2000f;
-                c.Params.SimplePhysicsDistanceOutdoors = fullPhysics ? float.MaxValue : 10000f;
-            }
+            // 2.22.6.1 (R1, selfcheck-7): the same failure (name and detail) twice in one live check counts and prints once
+            // (a doubled hull id made one check fail twice and doubled lc_fail; the cause itself is 2.22.8's).
+            if (!ok && live != null && !live.Seen.Add($"{name}|{detail}")) { return; }
+            if (ok) { pass++; } else { fail++; }
+            // 2.21.0: cwp_board check (DevTest.LiveCheck) prints only the failures.
+            if (ok && liveRun) { return; }
+            Log($"{(ok ? "通過" : "失敗")}：{name}{(detail.Length > 0 ? $"（{detail}）" : "")}", ok ? Color.LightGreen : Color.Red);
         }
 
-        private static string PhysicsReport()
+        /// <summary>One verdict line per failing item or person (at most ten, then how many more), one passing line otherwise.</summary>
+        private static void Sweep(string name, List<string> failures, int count, string unit)
         {
-            var bots = Character.CharacterList.Where(c => c.IsBot && c.IsHuman && !c.IsDead).ToList();
-            return $"測試用{(fullPhysics ? "完整物理（像旁邊有玩家）" : "原版設定（沒有玩家：簡化物理）")}｜清醒的 bot {bots.Count(c => !c.IsIncapacitated)} 個，簡化物理 {bots.Count(c => !c.IsIncapacitated && c.AnimController.SimplePhysicsEnabled)} 個";
+            if (failures.Count == 0)
+            {
+                Check($"{name}（{count} {unit}）", true);
+                return;
+            }
+            foreach (var f in failures.Take(10)) { Check(name, false, f); }
+            if (failures.Count > 10) { Check(name, false, $"還有 {failures.Count - 10} 個"); }
         }
 
-        private static void Think()
+        /// <summary>Failures named one by one per check, at most this many (then a count).</summary>
+        private const int SmokeShow = 12;
+
+        /// <summary>Reports up to <see cref="SmokeShow"/> named failures of one check, then a pass/fail line for it.</summary>
+        private static void SmokeResult(string name, List<string> failures, int looked)
         {
-            // A dedicated server with nobody connected counts "the whole crew down" and ends the round after 120 s.
-#if SERVER
-            if (GameMain.Server != null && GameMain.GameSession?.IsRunning == true) { GameMain.Server.EndRoundTimer = 0f; }
-#endif
-            SetPhysics();
-            double now = GameClock.Now;
-            if (Level.Loaded != level)
-            {
-                // A new round: what an unfinished scenario still had to do would act on characters that are gone.
-                if (scheduled.Count > 0) { Log($"換關卡 → 取消 {scheduled.Count} 個還沒做的測試步驟", Color.Orange); }
-                scheduled.Clear();
-                level = Level.Loaded;
-                Config.Enabled = true;
-                Unlock();
-                SuitRun.TestOff = false;
-                Rounds.TestOff = false;
-                Watch.TestOff = false;
-                Efficacy.TestOff = false;
-                FieldsOfFire.TestNoGuns = false;
-                if (mineCoverWeak is float weak) { Mining.Settings.Weak = weak; }
-                mineCoverWeak = null;
-                Submarine.LockY = false;
-                SiteRules(true);
-                Hazards.Settings.Enabled = Triage.Settings.Enabled = Escort.Settings.Formation = true;
-                CloseCombat.Trace = null;
-                OutsideRescue.Settings.Grip = true;
-            }
-            for (int i = scheduled.Count - 1; i >= 0; i--)
-            {
-                if (scheduled[i].At > now) { continue; }
-                var (_, name, act) = scheduled[i];
-                scheduled.RemoveAt(i);
-                try { act(); }
-                catch (Exception e) { Log($"{name} 例外：{e}", Color.Red); }
-            }
-            if (!Cadence.Due(ref next, now, 1.0)) { return; }
-            if (!File.Exists(CmdFile)) { return; }
-            string[] lines;
-            try
-            {
-                lines = File.ReadAllLines(CmdFile);
-                File.Delete(CmdFile);
-            }
-            catch { return; }
-            foreach (var raw in lines)
-            {
-                string line = raw.Trim();
-                if (line.Length == 0 || line.StartsWith("#")) { continue; }
-                Log($"> {line}");
-                try
-                {
-                    if (line.StartsWith("cwp:")) { Run(line.Substring(4).Trim()); }
-                    else { DebugConsole.ExecuteCommand(line); }
-                }
-                catch (Exception e) { Log($"{line} 例外：{e}", Color.Red); }
-            }
+            foreach (var f in failures.Take(SmokeShow)) { Check($"{name}：{f}", false); }
+            if (failures.Count > SmokeShow) { Log($"…{name}：另有 {failures.Count - SmokeShow} 件同樣失敗", Color.Red); }
+            if (failures.Count == 0) { Check($"{name}（看了 {looked} 件）", true); }
         }
 
-        private static void After(double seconds, string name, Action act) => scheduled.Add((GameClock.Now + seconds, name, act));
+        /// <summary>A thing and where it is, for a failure.</summary>
+        private static string At(Item item) => item == null ? "（無）" : $"{item.Name}#{item.ID} @ {Storage.HullName(item.CurrentHull)}";
 
-        private static void Run(string command)
-        {
-            var parts = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            switch (parts.Length > 0 ? parts[0] : "")
-            {
-                case "selftest": SelfTest(); break;
-                case "bots": Log(Bots()); break;
-                case "inv": Log(Inventories()); break;
-                case "status": Log(Reports.Status()); break;
-                case "medical": Log(MedicalKnowledge.Command()); break;
-                case "ready": Log(Readiness.Report()); break;
-                case "perf": Log(Perf.Report()); break;
-                case "cpu": CpuTest(parts.Length > 1 && int.TryParse(parts[1], out int span) ? span : 40); break;
-                case "storage": Log(Storage.Report()); break;
-                case "orders": Log(Orders(parts.Length > 1 ? string.Join(" ", parts.Skip(1)) : "")); break;
-                case "arms": Log(Arms(parts.Length > 1 ? string.Join(" ", parts.Skip(1)) : "")); break;
-                case "watch":
-                    int seconds = parts.Length > 1 && int.TryParse(parts[1], out int s) ? s : 60;
-                    for (int t = 10; t <= seconds; t += 10) { After(t, "watch", () => Log(Bots())); }
-                    break;
-                case "scenario":
-                    fullPhysics = !parts.Contains("real");
-                    OutsideRescue.Settings.FullPhysics = !parts.Contains("nofix");
-                    SetPhysics();
-                    Scenario(parts.Length > 1 ? parts[1] : "", parts);
-                    After(8, "physics report", () => Log(PhysicsReport()));
-                    break;
-                case "quiet": QuietTest(); break;
-                case "site": ForceSite(parts); break;
-                case "sites": Log(SitesReport()); break;
-                case "park": Park(parts.Length > 1 ? parts[1] : "wreck"); break;
-                case "physics":
-                    if (parts.Length > 1) { fullPhysics = parts[1] != "real"; SetPhysics(); }
-                    After(1, "physics report", () => Log(PhysicsReport()));
-                    break;
-                case "leaks": Log($"進水檢查：{(Site(parts.Length > 1 ? parts[1] : "beacon") is Submarine leaking ? $"{leaking.Info?.Name}，積水過半的房間 {Hull.HullList.Count(h => h.Submarine == leaking && h.WaterPercentage > 50f)}，{SeaWays(leaking)}" : "沒有這個地點")}"); break;
-                case "doors": Doors(parts); break;
-                case "look": Look(parts.Length > 1 ? parts[1] : ""); break;
-                case "shelves": Log(Shelves()); break;
-                case "fixall":
-                    FixAll();
-                    Log("已修好牆和設備、熄火、乾艙排水、補氧、治好燒傷");
-                    break;
-                default: Log($"不認得 cwp:{command}", Color.Orange); break;
-            }
-        }
+        /// <summary>An item prefab with its identifier and the mod it comes from, for a failure.</summary>
+        private static string ItemLabel(ItemPrefab p) => $"{p.Name.Value}[{p.Identifier}]（{p.ContentPackage?.Name ?? "?"}）";
+
+        /// <summary>The first few of a list for a check's detail, with how many in all.</summary>
+        private static string Few(List<string> list) => list.Count == 0 ? "" : $"{list.Count} 個：{string.Join("；", list.Take(8))}{(list.Count > 8 ? "…" : "")}";
+
+        /// <summary>The managed bots inside a hull.</summary>
+        private static IEnumerable<Character> ManagedBots() => Character.CharacterList.Where(c => Config.IsManagedBot(c) && c.CurrentHull != null);
     }
 }

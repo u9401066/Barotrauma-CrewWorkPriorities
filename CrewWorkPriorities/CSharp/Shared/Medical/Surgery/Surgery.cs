@@ -230,29 +230,6 @@ namespace CrewWorkPriorities
         /// <summary>A conscious bot on its way to or waiting by a bed (Casualty leaves it alone).</summary>
         internal static bool Walking(Character c) => JobOf(c) is Job j && j.How == How.Walk;
 
-        /// <summary>The test harness: forget cooldowns and cached decisions now.</summary>
-        internal static void DecideNow()
-        {
-            cooldowns.Clear();
-            recalls.Clear();
-            decisions.Clear();
-            needs.Clear();
-            routes.Clear();
-            ForgetInPlace(null);
-            notes.Clear();
-            printed.Clear();
-            nextTick = nextGuard = nextStations = 0;
-        }
-
-        /// <summary>The test harness: the last reason logged for not moving this patient (null: none).</summary>
-        internal static string LastNote(Character p) => p != null && notes.TryGetValue(p, out var why) ? why : null;
-
-        /// <summary>The test harness: patients let go by the guard so far this round.</summary>
-        internal static int DropCount => dropped;
-
-        /// <summary>The test harness: this patient's rescue was kept alive for the bed (said once per job).</summary>
-        internal static bool WasHeld(Character p) => p != null && heldSaid.Contains(p);
-
         /// <summary>For cwp_status.</summary>
         public static string Summary()
         {

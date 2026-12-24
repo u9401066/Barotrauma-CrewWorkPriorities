@@ -32,7 +32,6 @@ namespace CrewWorkPriorities
             public int rounds;
             public int visits;
             public int found;
-            public bool TestOff;
             public string lastClosing;
         }
     }

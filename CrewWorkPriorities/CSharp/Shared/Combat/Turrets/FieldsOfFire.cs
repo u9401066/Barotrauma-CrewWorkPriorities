@@ -174,24 +174,6 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>A work spot within a manned (or with <paramref name="includeMannable"/> a mannable) turret's field of fire, whatever comes.</summary>
-        internal static bool CoversPoint(Vector2 point, out string byGun, bool includeMannable = false)
-        {
-            byGun = null;
-            if (!Settings.Enabled) { return false; }
-            Refresh(GameClock.Now);
-            var cover = Best(point, null, out _, out byGun);
-            return cover == Cover.Manned || (includeMannable && cover == Cover.Mannable);
-        }
-
-        /// <summary>A usable turret that could aim at the point, manned or not (the test harness picks a spot with it).</summary>
-        internal static Gunnery.Gun AimableAt(Vector2 point, float strength)
-        {
-            Refresh(GameClock.Now);
-            return fields.FirstOrDefault(f => !f.Gun.Item.Removed && f.Unusable == null && Suits(f.Profile, strength, Settings.Large) &&
-                CanAim(f.Profile, f.Gun.Item.WorldPosition, f.Min, f.Max, f.Gun.Turret.AIRange, point, Settings.Reach, out _))?.Gun;
-        }
-
         /// <summary>
         /// Someone is about to work out there near <paramref name="enemy"/>: the gunners stand to (battle stations for
         /// <see cref="Settings.Hold"/> seconds after the last request) and the turrets that can reach it get a gunner.

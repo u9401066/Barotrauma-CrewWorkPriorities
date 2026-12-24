@@ -292,13 +292,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Another planner's batch or salvage run has this item on its list (2.20.7: the empties' recycling reserves its
-        /// materials the same way): a bot's live <see cref="AIObjectiveFabricate"/> with it among its ingredients, or an
-        /// <see cref="AIObjectiveSalvage"/> taking it to the deconstructor.
+        /// Every item on another planner's list now (2.20.7: the empties' recycling reserves its materials the same way): the
+        /// ingredients of a bot's live <see cref="AIObjectiveFabricate"/>, and what an <see cref="AIObjectiveSalvage"/> takes to
+        /// the deconstructor. A new set: the caller may add to it.
         /// </summary>
-        internal static bool Claimed(Item item) => item != null && ClaimedItems().Contains(item);
-
-        /// <summary>Every item <see cref="Claimed"/> now (a new set: the caller may add to it).</summary>
         internal static HashSet<Item> ClaimedItems()
         {
             var claimed = new HashSet<Item>();

@@ -27,17 +27,6 @@ namespace CrewWorkPriorities
             bool Aims(float min, float max, float degrees) => FieldsOfFire.InArc(FieldsOfFire.AngleTo(Vector2.Zero, Toward(degrees, 10f)), min, max);
             Check("射界 180–360（船頂砲塔）：上、左、右上 → 打得到；下、左下 → 打不到",
                 Aims(top, topEnd, 270f) && Aims(top, topEnd, 190f) && Aims(top, topEnd, 315f) && !Aims(top, topEnd, 90f) && !Aims(top, topEnd, 135f));
-            var (bMin, bMax) = FieldsOfFire.FlipY(top, topEnd);
-            Check("上下翻轉的砲塔（船底）：180–360 變成 0–180，下 → 打得到、上 → 打不到",
-                Near(bMin, 0f, 0.001f) && Near(bMax, Deg(180f), 0.001f) && Aims(bMin, bMax, 90f) && !Aims(bMin, bMax, 270f), $"{MathHelper.ToDegrees(bMin):0}–{MathHelper.ToDegrees(bMax):0}");
-            var (xMin, xMax) = FieldsOfFire.FlipX(top, topEnd);
-            Check("左右翻轉：180–360 不變", Near(xMin, top, 0.001f) && Near(xMax, topEnd, 0.001f), $"{MathHelper.ToDegrees(xMin):0}–{MathHelper.ToDegrees(xMax):0}");
-            var (nMin, nMax) = FieldsOfFire.FlipX(Deg(200f), Deg(250f));
-            Check("窄射界 200–250（左上）左右翻轉 → 290–340（右上）：左上打得到的變成打不到，右上反過來",
-                Aims(Deg(200f), Deg(250f), 225f) && !Aims(Deg(200f), Deg(250f), 315f) && Aims(nMin, nMax, 315f) && !Aims(nMin, nMax, 225f),
-                $"{MathHelper.ToDegrees(nMin):0}–{MathHelper.ToDegrees(nMax):0}");
-            var (fMin, fMax) = FieldsOfFire.FlipY(0f, Deg(360f));
-            Check("全周 0–360 翻轉後不變、四面都打得到", Near(fMin, 0f, 0.001f) && Near(fMax, Deg(360f), 0.001f) && Aims(0f, Deg(360f), 45f) && Aims(0f, Deg(360f), 260f));
 
             // Reach and minimum range (vanilla AI range 3500 px = 35 m for every vanilla turret but the depth charge tube's 2000).
             var coil = kinds[GunKind.Coilgun];

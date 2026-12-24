@@ -23,10 +23,6 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Rooms with a wired smoke detector in them (as of the last scan, every 15 seconds).</summary>
-        internal static IEnumerable<Hull> SmokeDetectorRooms() =>
-            detectors.Where(d => d is SmokeDetector && !d.Item.Removed && d.Item.CurrentHull != null).Select(d => d.Item.CurrentHull);
-
         private static void Alarms(double now)
         {
             foreach (var reactor in ShipFacts.Reactors)

@@ -102,8 +102,5 @@ namespace CrewWorkPriorities
         /// <summary>Following into a site from the water: CWP has the steering now (the smoke check reads it).</summary>
         internal static bool OwnsEntry(Character bot) =>
             bot != null && chases.TryGetValue(bot, out var s) && s.Ours && GameClock.Now - s.OwnerSeen < 2.0;
-
-        /// <summary>When vanilla's pathfinder was last asked for this bot and what it said (the smoke check reads it).</summary>
-        internal static bool VanillaHasWay(Character bot) => bot != null && chases.TryGetValue(bot, out var s) && s.VanillaWay;
     }
 }

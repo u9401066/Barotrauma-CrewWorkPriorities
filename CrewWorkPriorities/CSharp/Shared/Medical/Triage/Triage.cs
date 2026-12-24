@@ -48,8 +48,6 @@ namespace CrewWorkPriorities
             public string Cause = "";
             public bool Trend;
             internal double At;
-
-            public bool Stable => double.IsInfinity(Unconscious) && double.IsInfinity(Death);
         }
 
         private sealed class Track
@@ -97,14 +95,6 @@ namespace CrewWorkPriorities
             var outlook = Held(c) ? new Outlook() : Forecast(c, trend: !BloodBank.Exempt(c));
             outlook.At = now;
             return outlooks[c] = outlook;
-        }
-
-        /// <summary>Forecast again on the next ask (the test harness changes afflictions within the second).</summary>
-        internal static void Forget(Character c)
-        {
-            outlooks.Remove(c);
-            vitals.Remove(c);
-            ForgetLapse(c);
         }
 
         /// <summary>Paused (medical.xml &lt;Hold&gt;, a stasis bag): nothing to rush for, whatever the numbers say.</summary>

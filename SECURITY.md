@@ -24,7 +24,7 @@ here can matter to everyone who hosts with it.
 - A chat line, an item or a settings file that crashes the host or makes CWP read or write files outside its own
   places (`ModConfigs/CrewWorkPriorities/settings.xml` and `settings.prev.xml`; `medical.txt`, `catalog.txt` and the
   board's `record_*.jsonl` written by console commands).
-- The dev test harness (`devtest.flag`) running in a shipped mod.
+- The dev test harness (`tools/devtest`, `devtest.flag`) in a shipped mod.
 - Personal data in the repository or in a release: player names, Steam IDs, save names, Windows user paths.
 
 Bugs in vanilla Barotrauma or in LuaCs go to those projects. That LuaCs runs C# mods with full trust is how it works,

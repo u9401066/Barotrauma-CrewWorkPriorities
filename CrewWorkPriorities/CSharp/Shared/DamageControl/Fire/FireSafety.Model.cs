@@ -131,24 +131,6 @@ namespace CrewWorkPriorities
             return factor;
         }
 
-        /// <summary>The burn share of a wearable item, from its prefab (the self-test checks the diving suit).</summary>
-        internal static float BurnFactor(ItemPrefab prefab)
-        {
-            float k = 1f;
-            var wearable = prefab?.ConfigElement?.Element?.Elements().FirstOrDefault(e => e.Name.LocalName.Equals("Wearable", StringComparison.OrdinalIgnoreCase));
-            if (wearable == null) { return k; }
-            foreach (var m in wearable.Elements().Where(e => e.Name.LocalName.Equals("damagemodifier", StringComparison.OrdinalIgnoreCase)))
-            {
-                string types = $"{Attr(m, "afflictiontypes")},{Attr(m, "afflictionidentifiers")}";
-                if (!types.Split(',').Any(t => t.Trim().Equals("burn", StringComparison.OrdinalIgnoreCase))) { continue; }
-                if (float.TryParse(Attr(m, "damagemultiplier"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float value)) { k *= value; }
-            }
-            return k;
-        }
-
-        private static string Attr(XElement e, string name) =>
-            e.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase))?.Value ?? "";
-
         /// <summary>Vitality one point of burn costs, from the burn affliction's own data (Neurotrauma's changed one too).</summary>
         internal static float VitalityPerBurn(Character c)
         {

@@ -196,17 +196,11 @@ namespace CrewWorkPriorities
                     false, draft, walk);
             }).ToList();
 
-        /// <summary>For the smoke check: walking seconds from the bot to the turret as the plan counts them.</summary>
-        internal static float WalkSeconds(Character bot, Gun g) => Walk(bot, g);
-
         /// <summary>
         /// For the smoke check: the watch, its turret, the second gunner, its turret and how long it has been working at
         /// something else (0: at its turret), and every post.
         /// </summary>
         internal static (Character Watcher, Gun WatchGun, Character Mate, Gun MateGun, double MateAway, IReadOnlyList<(Character Bot, Gun Gun)> Posts) Duty =>
             (watcher, GunOf(watch), mate, GunOf(mateWatch), double.IsNaN(mateAway) ? 0.0 : GameClock.Now - mateAway, posts.Select(p => (p.Key, p.Value.Gun)).ToList());
-
-        /// <summary>For the smoke check: a second gunner kept from its turret longer than this has been held on to too long (the release delay plus two updates).</summary>
-        internal static double MateAwayLimit => HandoverDelay + 2 * UpdateInterval;
     }
 }

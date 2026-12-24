@@ -77,10 +77,6 @@ namespace CrewWorkPriorities
             return null;
         }
 
-        /// <summary>The bot acts on its job: the objective it runs through is raised to the duty's priority (every duty boost is at least that).</summary>
-        internal static bool Acting(Character c) =>
-            c?.AIController is HumanAIController ai && DutyObjective(ai.ObjectiveManager, c) is AIObjective o && Ranked(o);
-
         /// <summary>The objective is ranked at the duty's priority.</summary>
         private static bool Ranked(AIObjective o) => o.Priority >= DutyPriority - 0.01f;
 

@@ -182,10 +182,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Known(Affliction a, bool scans, Character patient) => Visible(a, scans) || (a != null && Triage.HeldNow(patient, a.Identifier));
 
-        /// <summary>The bed rows' afflictions and their with/forbids ids (for the self-test's "ids exist" check).</summary>
-        private static IEnumerable<Identifier> BedIds() =>
-            bedRows.SelectMany(r => new[] { r.Affliction }.Concat(r.With.Select(w => w.Id)).Concat(r.Forbids.Select(f => f.Id)));
-
         /// <summary>
         /// What on the patient only surgery cures, as far as the crew can know (<paramref name="scans"/>: a health scanner
         /// looked): the same filters as the "left over" report (strength, worth treating, not ignored, not a symptom) or

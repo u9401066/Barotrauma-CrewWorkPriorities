@@ -66,9 +66,6 @@ namespace CrewWorkPriorities
             public bool Worked, Useless;
         }
 
-        /// <summary>Dev harness only: nothing is learnt (the scenarios set afflictions by hand).</summary>
-        internal static ref bool TestOff => ref Mine.TestOff;
-
         private static List<Dose> doses => Mine.doses;
         private static Dictionary<(Identifier Item, Identifier Affliction), Pair> pairs => Mine.pairs;
         private static HashSet<(Identifier Item, Identifier Affliction)> useless => Mine.useless;
@@ -81,7 +78,7 @@ namespace CrewWorkPriorities
         private static ref int unknown => ref Mine.unknown;
 
         /// <summary>Learning is on (the setting, the medical knowledge in use, where bots are simulated).</summary>
-        internal static bool On => MedicalKnowledge.Settings.Learn && !TestOff && MedicalKnowledge.Settings.Use && Config.Enabled && Config.IsAuthority;
+        internal static bool On => MedicalKnowledge.Settings.Learn && MedicalKnowledge.Settings.Use && Config.Enabled && Config.IsAuthority;
 
         /// <summary>Some pair was given up on this round (the filters cost nothing until then).</summary>
         internal static bool AnyUseless => useless.Count > 0;

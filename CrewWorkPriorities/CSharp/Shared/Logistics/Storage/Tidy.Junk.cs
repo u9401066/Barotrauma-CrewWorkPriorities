@@ -14,15 +14,5 @@ namespace CrewWorkPriorities
         private static List<Item> Junk(Character character, Profile profile, IReadOnlyList<CarryEntry> carryList, HumanAIController ai, CharacterInventory inv, bool full, double now) =>
             CarryLedger.Orphans(character, Kept(character, profile, carryList, ai, inv, full), now, slotsOnly: full);
 
-        /// <summary>What tidying would put back now (the smoke check): the same choice as a trip, without starting one.</summary>
-        internal static List<Item> JunkFor(Character character)
-        {
-            var profile = Config.GetProfile(character);
-            if (profile == null || character.Inventory is not CharacterInventory inv || character.AIController is not HumanAIController ai) { return new List<Item>(); }
-            return Junk(character, profile, Loadout.CarryFor(character, profile), ai, inv, full: false, GameClock.Now);
-        }
-
-        /// <summary>The item the bot's tidying trip is carrying now (null: none).</summary>
-        internal static Item TripItem(Character character) => states.TryGetValue(character, out var state) && state.Objective != null ? state.Item : null;
     }
 }

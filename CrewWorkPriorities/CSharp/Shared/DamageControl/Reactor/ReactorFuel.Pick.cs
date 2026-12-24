@@ -242,28 +242,5 @@ namespace CrewWorkPriorities
             string why = plan.Leftovers > 0 ? $"剩的都撐不到 {UsefulSeconds:0} 秒，不值得專程換（平時多放一根燒完，不然留到沒有更好的再用）" : "沒有剩的";
             return $"{rod.Name}（{rod.ConditionPercentage:0}%，{why}{station}；{counts}）";
         }
-
-        /// <summary>
-        /// For the smoke check: this reactor's plan as the swap would make it now, the rod chosen for any of our bots (none
-        /// asked, so no reach or lock), and every rod it chose among. Null for something that isn't a watched reactor.
-        /// </summary>
-        internal static FuelPlan ProbePlan(Item reactorItem, out List<Item> candidates)
-        {
-            candidates = new List<Item>();
-            if (reactorItem == null || !watches.TryGetValue(reactorItem, out var watch)) { return null; }
-            var plan = MakePlan(watch);
-            ChooseRod(watch, null, plan, candidates);
-            return plan;
-        }
-
-        /// <summary>For the smoke check: whether a rod would last the lead time at this plan's burn.</summary>
-        internal static bool LastsIn(FuelPlan plan, Item rod) => rod != null && Lasts(rod, plan.Burn);
-
-        /// <summary>For the smoke check: whether a rod is worth a refuel trip at this plan's burn.</summary>
-        internal static bool UsefulIn(FuelPlan plan, Item rod) => rod != null && Useful(rod, plan.Burn);
-
-        /// <summary>For the smoke check: the fuel this rod adds in this reactor.</summary>
-        internal static float HeatIn(Item reactorItem, Item rod) =>
-            reactorItem?.GetComponent<ItemContainer>() is ItemContainer c && rod != null ? Heat(c, rod) : 0f;
     }
 }

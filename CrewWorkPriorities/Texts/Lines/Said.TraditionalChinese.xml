@@ -100,8 +100,6 @@
   <!-- Board/Journal/Journal.cs -->
   <cwptext.220f71df>燃料</cwptext.220f71df>
   <cwptext.2af2f917>交班</cwptext.2af2f917>
-  <!-- Board/Leases/Leases.Detour.cs -->
-  <cwptext.861c87d4>測試：會出錯的租約</cwptext.861c87d4>
   <!-- Board/Leases/Leases.Grant.cs -->
   <cwptext.5a6a2b3c>受傷了</cwptext.5a6a2b3c>
   <cwptext.8048a7f6>在[0]</cwptext.8048a7f6>
@@ -1080,7 +1078,6 @@
   <cwptext.a5b0c88f>不明的輻射來源</cwptext.a5b0c88f>
   <cwptext.b13509ad>[0] [1] 裡</cwptext.b13509ad>
   <cwptext.b8e67664>注意！[0]的[1]一直在放輻射（[2] 公尺內都照得到，隔著櫃子也一樣）：我們不靠近，請把它拆解或丟出船外！</cwptext.b8e67664>
-  <cwptext.c568cbb9>輻射病</cwptext.c568cbb9>
   <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
   <cwptext.7580b023>[0]，再下去我的潛水衣會撐不住（最多 [1] 公尺），我在這裡等你。</cwptext.7580b023>
   <cwptext.81f1ca25>[0]，[1]有[2]，我過不去，在這裡等你！</cwptext.81f1ca25>
@@ -2479,6 +2476,7 @@
   <cwptext.90e9b42e>心室顫動</cwptext.90e9b42e>
   <cwptext.95cc535d> 次</cwptext.95cc535d>
   <cwptext.b8cd27f6>腦損傷</cwptext.b8cd27f6>
+  <cwptext.c568cbb9>輻射病</cwptext.c568cbb9>
   <cwptext.d4a6fd32>中風</cwptext.d4a6fd32>
   <cwptext.d7ddedec>內出血</cwptext.d7ddedec>
   <cwptext.dc98015e>主動脈破裂</cwptext.dc98015e>

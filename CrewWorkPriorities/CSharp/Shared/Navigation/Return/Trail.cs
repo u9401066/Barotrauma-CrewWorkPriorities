@@ -103,10 +103,6 @@ namespace CrewWorkPriorities
         private static ref int arrivedTotal => ref Mine.arrivedTotal;
         private static ref int stuckTotal => ref Mine.stuckTotal;
 
-        /// <summary>Tests: whether this module is steering the bot home right now, else why it isn't.</summary>
-        internal static string DebugState(Character bot) =>
-            steering.TryGetValue(bot, out var s) && GameClock.Now - s.LastCall < 0.5 ? $"回航路線：往 {s.Goal}（第 {s.Index} 點）" : lastSkip.TryGetValue(bot, out string why) ? $"回航路線沒接手：{why}" : "回航路線沒接手";
-
         private static string Describe(ISpatialEntity target) => target switch
         {
             Hull h => $"{h.DisplayName?.Value}@{h.Submarine?.Info?.Name}",
@@ -139,32 +135,6 @@ namespace CrewWorkPriorities
             Vector2 d = bot.WorldPosition - sub.WorldPosition;
             int i = (int)Math.Round(Math.Atan2(d.Y, d.X) / (Math.PI / 4));
             return $"船的{Bearings[(i + 8) % 8]}方 {d.Length() * Physics.DisplayToRealWorldRatio:0} 公尺";
-        }
-
-        /// <summary>Dev harness: the bot's way out as if it had just swum it.</summary>
-        internal static void TestRoute(Character bot, List<Vector2> points)
-        {
-            var route = new Route();
-            route.Points.AddRange(points.Select(p => new Crumb(p, null)));
-            routes[bot] = route;
-            steering.Remove(bot);
-        }
-
-        /// <summary>Dev harness: the way from our sub to where it was put, as if it had swum it.</summary>
-        internal static void TestPrepend(Character c, List<Vector2> points)
-        {
-            if (!routes.TryGetValue(c, out var route) || !route.Active) { routes[c] = route = new Route(); }
-            route.Points.InsertRange(0, points.Select(p => new Crumb(p, null)));
-            steering.Remove(c);
-        }
-
-        /// <summary>Dev harness: what the bot's route-following is doing.</summary>
-        internal static string TestState(Character bot)
-        {
-            string skip = lastSkip.TryGetValue(bot, out var why) ? $"｜{why}" : "";
-            if (!steering.TryGetValue(bot, out var s)) { return "沒在用路線" + skip; }
-            string route = s.Route == null ? "沒有路線" : $"路線 {s.Index}/{s.Route.Points.Count}，卡住 {s.Stucks} 次";
-            return $"{route}｜{s.Decision}｜目的地 {s.Goal}｜{GameClock.Now - s.LastCall:0.0} 秒前{skip}";
         }
 
         public static string Summary()

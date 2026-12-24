@@ -100,8 +100,6 @@
   <!-- Board/Journal/Journal.cs -->
   <cwptext.220f71df>топливо</cwptext.220f71df>
   <cwptext.2af2f917>передача смены</cwptext.2af2f917>
-  <!-- Board/Leases/Leases.Detour.cs -->
-  <cwptext.861c87d4>проверка: закрепление, которое дает сбой</cwptext.861c87d4>
   <!-- Board/Leases/Leases.Grant.cs -->
   <cwptext.5a6a2b3c>есть ранения</cwptext.5a6a2b3c>
   <cwptext.8048a7f6>место: [0]</cwptext.8048a7f6>
@@ -1080,7 +1078,6 @@
   <cwptext.a5b0c88f>неизвестный источник радиации</cwptext.a5b0c88f>
   <cwptext.b13509ad>[0], [1]</cwptext.b13509ad>
   <cwptext.b8e67664>Осторожно! [0]: [1] все время излучает радиацию (на [2] м, даже через шкаф). Мы не подходим, разберите это или выбросьте за борт!</cwptext.b8e67664>
-  <cwptext.c568cbb9>лучевая болезнь</cwptext.c568cbb9>
   <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
   <cwptext.7580b023>[0], глубже мой скафандр не выдержит (предел [1] м), жду тебя здесь.</cwptext.7580b023>
   <cwptext.81f1ca25>[0], [1]: там [2], мне не пройти. Жду тебя здесь!</cwptext.81f1ca25>
@@ -2479,6 +2476,7 @@
   <cwptext.90e9b42e>фибрилляция сердца</cwptext.90e9b42e>
   <cwptext.95cc535d> раз</cwptext.95cc535d>
   <cwptext.b8cd27f6>повреждение мозга</cwptext.b8cd27f6>
+  <cwptext.c568cbb9>лучевая болезнь</cwptext.c568cbb9>
   <cwptext.d4a6fd32>инсульт</cwptext.d4a6fd32>
   <cwptext.d7ddedec>внутреннее кровотечение</cwptext.d7ddedec>
   <cwptext.dc98015e>разрыв аорты</cwptext.dc98015e>

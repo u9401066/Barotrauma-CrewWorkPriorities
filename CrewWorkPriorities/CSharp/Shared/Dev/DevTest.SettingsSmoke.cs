@@ -3,8 +3,7 @@
 // code under test.
 // 2.22.3 K2 (§8.3): labels in three languages (CWP's own Texts/Settings packs, loaded quietly first: Ref R29 TextManager.cs
 // TextPacks, TextPack.VerifyLoaded), every section has a tab, the presets name known keys, the snapshot's values against what
-// Config and the Fixes switches hold now (and, only in the dev harness, a no-op write through cwp_config: the revision rises, the
-// file stays), access by owner, the master gate (patched methods, leases) and the wire's round trip on the real snapshot.
+// Config and the Fixes switches hold now, access by owner, the master gate (patched methods, leases) and the wire's round trip on the real snapshot.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -72,8 +71,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Item 4: every Fixes switch and number and the root's values in the snapshot equal what the code reads now; in the dev
-        /// harness only, a no-op cwp_config set (a setting at its shipped value set to it) raises the revision and leaves the file.
+        /// Item 4: every Fixes switch and number and the root's values in the snapshot equal what the code reads now.
         /// </summary>
         private static void SettingsValuesSmoke(SettingsSnapshot snapshot)
         {
@@ -97,17 +95,11 @@ namespace CrewWorkPriorities
             Same("minpriority", Num(Config.MinPriority));
             Same("combatrange", Num(Config.CombatRange));
             Sweep("設定選單 快照的值等於現在讀到的值", bad, Fixes.All.Count - 1 + Fixes.Numbers.Count + 6, "項");
-            if (!Invasive) { return; }
-            var plain = snapshot.Rows.FirstOrDefault(r => r.Type == SettingType.Float && !r.FromUser && r.Value == r.Shipped && r.Section.Length > 0);
-            if (plain == null) { return; }
-            byte[] before = File.Exists(UserSettings.FilePath) ? File.ReadAllBytes(UserSettings.FilePath) : null;
-            int revision = SettingsService.Revision;
-            string said = ConfigConsole.Command($"set {plain.Section}.{plain.Attr} {plain.Shipped}");
-            byte[] after = File.Exists(UserSettings.FilePath) ? File.ReadAllBytes(UserSettings.FilePath) : null;
-            bool same = before == null ? after == null : after != null && before.SequenceEqual(after);
-            Check("設定選單 不改值的套用：版本 +1、檔案不變", SettingsService.Revision == revision + 1 && same,
-                $"{plain.Key}={plain.Shipped}：版本 {revision}→{SettingsService.Revision}、檔案{(same ? "沒變" : "變了")}｜{said}");
+            SettingsInvasive(snapshot);
         }
+
+        /// <summary>The part that writes a setting (tools/devtest): not in the mod, the call goes with it.</summary>
+        static partial void SettingsInvasive(SettingsSnapshot snapshot);
 
         /// <summary>Item 5: on a server only the owner may write (nobody without an owner); in single player the player may.</summary>
         private static void SettingsAccessSmoke()
