@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
                 c != bot && !c.Removed && !c.IsDead && c.IsHuman && c.CurrentHull == hull &&
                 ((c.OnOurTeam() && Defenceless(c) && Awareness.Knows(bot, Awareness.Kind.Patient, c)) ||
                  (Passengers.Settings.Guard && Passengers.IsPassenger(c)) ||
-                 (Fixes.HomeStationDefence.On && !StationDefence.Withdrawing && !SubWatch.IsWatch(bot) && HomeScope.IsDweller(c) && !Armed(c))));
+                 (Fixes.HomeStationDefence.On && !StationDefence.Withdrawing && !ShipWatch.IsWatch(bot) && HomeScope.IsDweller(c) && !Armed(c))));
         }
 
         /// <summary>

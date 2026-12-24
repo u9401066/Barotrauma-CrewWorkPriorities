@@ -9,7 +9,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// 保養巡檢 (the upkeep round, 2.20.7, modelled on the medic's ward round). Every &lt;Upkeep interval&gt; seconds in quiet
     /// times one engineer, mechanic or assistant (taking turns, the one whose last round is longest ago) walks home's
-    /// rooms: the sub's, then our station's while it is joined and its gate lets the bot go (HomeScope.WhyNotAt). Being
+    /// rooms: the boat's (2.27.0: the ship's watch first), and while our station is joined every other round the station's. Being
     /// there is what makes the crew know (awareness: a worn device is only noticed by looking), so what is broken or
     /// leaking on the way is reported the usual way and the overhaul may take the worn ones; what the round found (devices,
     /// leaks, machines running low, empty tanks) is one console line at the end. Anything more important interrupts (<see cref="AIObjectiveUpkeepRound"/> ranks at &lt;Upkeep
@@ -65,6 +65,8 @@ namespace CrewWorkPriorities
         internal static int FirstVisited { get => Mine.FirstVisited; private set => Mine.FirstVisited = value; }
 
         private static ref Walk walk => ref Mine.walk;
+        /// <summary>The round due or under way is our station's, not the boat's.</summary>
+        private static ref bool roundAshore => ref Mine.roundAshore;
         private static Dictionary<Character, double> lastWalked => Mine.lastWalked;
         /// <summary>Hulls with a waypoint in them (rooms a bot can be sent to), per sub, built once per round of the game.</summary>
         private static HashSet<Hull> walkable => Mine.walkable;
@@ -109,7 +111,9 @@ namespace CrewWorkPriorities
             roundBusy = Busy();
             if (walk == null)
             {
-                bool due = roundBusy == null && (now - lastRoundStart >= Settings.Interval || EarlyRound(now));
+                bool early = EarlyRound(now), due = roundBusy == null && (early || now - lastRoundStart >= Settings.Interval);
+                // Turn about at our own station; nobody for the station's in as long again: the boat's.
+                if (early || !HomeScope.Joined || HomeScope.Recall || now - lastRoundStart >= 2 * Settings.Interval) { roundAshore = false; }
                 // 2.22.7: with <BoardFixes jobswave2> on the round is a board job (the board picks the walker, Upkeep.RoundJobs.cs).
                 roundDue = due && BoardJobs.Wave2;
                 // 2.22.9 review (removal-1): the old pick only with jobswave2 off; on, with the board's jobs off, vanilla.
@@ -166,31 +170,23 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A round for <paramref name="walker"/>: the rooms, the sub's, and the station's when the gate lets this bot go there;
-        /// false: no room to walk (the interval starts again).
+        /// A round for <paramref name="walker"/>: the rooms of the boat or of the station, whichever's turn it is; false: no room to walk
+        /// (the interval starts again).
         /// </summary>
         private static bool StartRoundFor(Character walker, double now)
         {
             // 2.26.0 (play 12-23): on the board nobody had listed the rooms yet, so the ten-minute round was granted and had none to walk,
             // unless recovery had asked about one before.
             FillWalkable();
-            var rooms = Hull.HullList.Where(h => WorldState.IsCrewSub(h.Submarine) && Walkable(walker, h)).ToList();
-            int subRooms = rooms.Count;
-            var station = HomeScope.Station;
-            string stationNote = "";
-            if (station != null && HomeScope.Joined)
-            {
-                string why = HomeScope.WhyNotAt(walker, station, HomeWork.Upkeep, false, quiet: true);
-                if (why == null) { rooms.AddRange(Hull.HullList.Where(h => h.Submarine == station && Walkable(walker, h))); }
-                else { stationNote = $"（哨站這次不去：{why}）"; }
-            }
+            bool ashore = roundAshore && HomeScope.Station != null;
+            var rooms = Hull.HullList.Where(h => (ashore ? h.Submarine == HomeScope.Station : WorldState.IsCrewSub(h.Submarine)) && Walkable(walker, h)).ToList();
             lastRoundStart = now;
             if (rooms.Count == 0) { return false; }
             rounds++;
             walk = new Walk { Walker = walker, Started = now, LastWorked = now };
             walk.Due.AddRange(rooms);
             int first = TakeAsked(walk, now);
-            Log($"{walker.Name} 開始保養巡檢（第 {rounds} 輪）：船上 {subRooms} 間{(rooms.Count > subRooms ? $"、哨站 {rooms.Count - subRooms} 間" : "")}{stationNote}" +
+            Log($"{walker.Name} 開始保養巡檢（第 {rounds} 輪）：{(ashore ? "哨站" : "船上")} {rooms.Count} 間" +
                 $"{(first > 0 ? $"｜事故後先巡 {first} 間（{askedWhy}）" : "")}", Color.LightBlue);
             NextRoom(walk);
             return walk != null;
@@ -246,6 +242,7 @@ namespace CrewWorkPriorities
             walk = null;
             if (w == null) { return; }
             if (w.Walker != null) { lastWalked[w.Walker] = GameClock.Now; }
+            roundAshore = !roundAshore;
             lastRoundLine = RoundLine(w, interrupted);
             int finds = w.Broken.Count + w.Worn + w.Leaks + w.LowMachines.Count + w.Empties;
             roundFinds += finds;

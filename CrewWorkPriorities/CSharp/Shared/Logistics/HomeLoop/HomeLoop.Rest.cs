@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
         /// </summary>
         public static Hull RestHull(Character bot)
         {
-            if (!Resting || !Fixes.HomeRest.On || Mode != HomeMode.Docked || bot == null || !Config.IsManagedBot(bot) || SubWatch.IsWatch(bot)) { return null; }
+            if (!Resting || !Fixes.HomeRest.On || Mode != HomeMode.Docked || bot == null || !Config.IsManagedBot(bot) || ShipWatch.IsWatch(bot)) { return null; }
             if (Submarine.MainSub == null) { return null; }
             return ProfileRoom(bot) ?? DockRoom(GameClock.Now);
         }
@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
             }
             restSaidAt = now;
             var room = DockRoom(now);
-            Journal.Note(Audit.Mechanism.HomePort, $"家裡的事都做完了：有空的人回船上休息（{(room == null ? "各自的房間" : HullChart.RoomName(room))}，值班 {SubWatch.Watcher?.Name ?? "沒有"}）", always: true);
+            Journal.Note(Audit.Mechanism.HomePort, $"家裡的事都做完了：有空的人回船上休息（{(room == null ? "各自的房間" : HullChart.RoomName(room))}，值班 {ShipWatch.Watcher?.Name ?? "沒有"}）", always: true);
             PrintSummary();
         }
 
@@ -128,7 +128,7 @@ namespace CrewWorkPriorities
         /// <summary>Who says the rest line: the watch, else the first managed bot at home that can speak and holds no work.</summary>
         private static Character Speaker()
         {
-            if (SubWatch.Watcher is Character watch && Speech.CanSpeak(watch)) { return watch; }
+            if (ShipWatch.Watcher is Character watch && Speech.CanSpeak(watch)) { return watch; }
             foreach (var c in Roster.Bots)
             {
                 if (Speech.CanSpeak(c) && HomeScope.IsAtHome(c) && Leases.Of(c) == null) { return c; }

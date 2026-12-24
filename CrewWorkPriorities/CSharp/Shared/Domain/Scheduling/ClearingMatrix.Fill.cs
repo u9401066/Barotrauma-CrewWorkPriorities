@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Admit's rules (IMPL.md 3.4) for a bot that doesn't hold this task: a tether goes only to an untethered bot whose
-        /// current lease is less important; a tethered bot takes no far work but a life nobody untethered can save; a
+        /// current lease is less important; a tethered bot takes no far work but a life or the ship's own nobody untethered can do; a
         /// standby needs a free bot and a bot on standby yields only to Life, Ship and work for a player; outside an emergency a lease inside
         /// its tenure is kept; the task must be worth more than the current lease with its stick.
         /// </summary>
@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
                 if (hasT) { return teth.Key.Equals(offer.Key) ? Block.None : Block.Busy; }
                 return hasC && !ownC && !(offer.Class < cur.Class) ? Block.Busy : Block.None;
             }
-            if (hasT && (offer.Needs & WorkNeeds.Far) != 0 && !(offer.Class == WorkClass.Life && untethered == 0)) { return Block.Tether; }
+            if (hasT && (offer.Needs & WorkNeeds.Far) != 0 && !(offer.Class <= WorkClass.Ship && untethered == 0)) { return Block.Tether; }
             if (!hasC || ownC) { return Block.None; }
             if (hold == LeaseHold.Reserve) { return Block.Reserve; }
             if (cur.Hold == LeaseHold.Reserve) { return LeaseRules.BreaksReserve(offer) ? Block.None : Block.Reserve; }

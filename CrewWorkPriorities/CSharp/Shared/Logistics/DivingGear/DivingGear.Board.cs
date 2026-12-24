@@ -87,14 +87,14 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The bot sits at a turret for us: at a turret's controls now, holding a Gun or Watch lease that isn't parked. A
+        /// The bot sits at a turret for us: at a turret's controls now, holding a Gun lease or the ship's watch that isn't parked. A
         /// lease alone isn't enough: a watch stays "present" while its holder repairs elsewhere in a crisis or with nobody to
         /// stand in, and such a bot must not put off its suit.
         /// </summary>
         internal static bool Seated(Character c)
         {
             if (c == null || !Leases.AtTurret(c)) { return false; }
-            try { return Leases.All(c).Any(l => (l.Kind == WorkKind.Gun || l.Kind == WorkKind.Watch) && l.State != LeaseState.Parked); }
+            try { return Leases.All(c).Any(l => (l.Kind is WorkKind.Gun or WorkKind.Keep) && l.State != LeaseState.Parked); }
             catch (Exception e) { WorkBoard.Strike(WorkKind.SuitUp, e); return false; }
         }
 

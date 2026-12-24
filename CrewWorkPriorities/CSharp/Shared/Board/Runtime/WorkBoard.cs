@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
     /// <see cref="ComputeRoster"/> and <see cref="ComputeSolve"/>, once a second at the end of WorldState.Refreshed, only reads and decides (roster, chart, feed
     /// and lease sweeps, minds, clearing, sequencer, backlog, invariants) into a queue of actions; <see cref="Apply"/>, from
     /// each bot's SortObjectives prefix before the modules run, carries out that bot's queued actions (the kinds' OnGrant,
-    /// OnPark, OnResume, OnEnd: creating, binding and removing objectives) and the board-wide ones. Game thread only,
+    /// OnPark, OnEnd: creating, binding and removing objectives) and the board-wide ones. Game thread only,
     /// authority only; exceptions count strikes per kind, and every owner's board code runs through <see cref="Guard"/>.
     /// 2.22.9 (K1, SPEC-2.22.9 §3.1, D1, D-9.7): three strikes in a row isolate that kind for the round (<see cref="Isolate"/>:
     /// not decided, not computed, its leases ended <see cref="EndCause.Isolated"/>, one red line), so vanilla's own objectives
@@ -88,7 +88,6 @@ namespace CrewWorkPriorities
             {
                 case WorkKind.None: return false;
                 case WorkKind.Help: return !SwitchedOff(kind) && Listed(WorkKind.Treat);
-                case WorkKind.Relief: return !SwitchedOff(kind) && (Listed(WorkKind.Watch) || Listed(WorkKind.Fuel));
                 case WorkKind.Cover: return Minds.Settings.Refuse && (!kindOverride.TryGetValue(kind, out var c) || c != BoardMode.Off);
                 case WorkKind.FireTeam:
                 case WorkKind.DamageDuty:
@@ -105,28 +104,19 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.9 (K1, §3.1): the kind (or the parent it follows) is isolated for the round: a help request goes with its
-        /// treatment, a relief with both kinds it relieves.
+        /// treatment.
         /// </summary>
         private static bool Isolated(WorkKind kind)
         {
             if (struck.Count == 0) { return false; }
             if (struck.Contains(kind)) { return true; }
-            return kind switch
-            {
-                WorkKind.Help => struck.Contains(WorkKind.Treat),
-                WorkKind.Relief => struck.Contains(WorkKind.Watch) && struck.Contains(WorkKind.Fuel),
-                _ => false,
-            };
+            return kind == WorkKind.Help && struck.Contains(WorkKind.Treat);
         }
 
         /// <summary>The kind (or its parent) is in shadow by the round's switch or &lt;Board shadow&gt;.</summary>
         private static bool Shadowed(WorkKind kind)
         {
-            switch (kind)
-            {
-                case WorkKind.Help: if (Shadowed(WorkKind.Treat)) { return true; } break;
-                case WorkKind.Relief: if (Shadowed(WorkKind.Watch) && Shadowed(WorkKind.Fuel)) { return true; } break;
-            }
+            if (kind == WorkKind.Help && Shadowed(WorkKind.Treat)) { return true; }
             if (kindOverride.TryGetValue(kind, out var mode)) { return mode == BoardMode.Shadow; }
             return Settings.Shadow.Contains(kind);
         }

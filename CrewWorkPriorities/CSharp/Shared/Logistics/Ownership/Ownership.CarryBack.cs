@@ -113,8 +113,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The sub can spare this bot for a walk into the station (ordinary work: the cap with the bots already on station
         /// targets, the sub watch, no recall; the counts are the station gate's, <see cref="HomeScope.StationWorkers"/>).
-        /// 2.22.1: a held watch (HomeLoop's SubWatch) stands for &lt;Home subwatch&gt; (HomeScope.SubWatchFor), and a bot minding
-        /// something (the watch itself, the reactor warden: HomeScope.Tethered) is never the one spared, as in HomeScope.WhyNotAt.
+        /// 2.22.1: a held watch (ShipWatch) stands for &lt;Home subwatch&gt; (HomeScope.SubWatchFor), and a bot minding
+        /// something (the watch itself: HomeScope.Tethered) is never the one spared, as in HomeScope.WhyNotAt.
         /// </summary>
         private static bool MaySpare(Character character) =>
             HomeScope.Tethered(character) == null &&

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// The safe point: the queue of the kinds' callbacks (OnGrant, OnPark, OnResume, OnEnd, the owners' Ended, voiced lines),
+    /// The safe point: the queue of the kinds' callbacks (OnGrant, OnPark, OnEnd, the owners' Ended, voiced lines),
     /// carried out from a bot's SortObjectives prefix before its modules run, never inside vanilla's target loops.
     /// </summary>
     internal static partial class WorkBoard

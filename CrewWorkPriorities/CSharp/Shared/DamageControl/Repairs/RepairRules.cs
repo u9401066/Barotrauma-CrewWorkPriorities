@@ -193,7 +193,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Why the repair filter keeps the bot off the device now (null: it may): corroding under water until pumped out, in a
-        /// compartment shut in for its fire, the station gate, a tethered bot's leash. <paramref name="quiet"/>: the station
+        /// compartment shut in for its fire, the station gate, a tether. <paramref name="quiet"/>: the station
         /// gate doesn't write its line.
         /// </summary>
         internal static string Denied(Character bot, Item item, bool quiet)

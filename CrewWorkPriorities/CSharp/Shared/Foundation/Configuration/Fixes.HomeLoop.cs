@@ -3,7 +3,7 @@
 // turned every switch off for a round) is retired.
 namespace CrewWorkPriorities
 {
-    /// <summary>&lt;HomeFixes&gt; (2.22.1 母港自主, SPEC §9): the home loop, the sub watch and the rest. On by default; "false" is 2.22.0.</summary>
+    /// <summary>&lt;HomeFixes&gt; (2.22.1 母港自主, SPEC §9): the home loop and the rest. On by default; "false" is 2.22.0.</summary>
     internal static partial class Fixes
     {
         /// <summary>rest (P1): nothing left on the home backlog: one line, then the free bots rest aboard instead of wandering.</summary>
@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// playercare (hotfix 2.22.6.1, H3): a player patient in our station is not held back by &lt;Home stationhands&gt;'s cap
-        /// (the tether, the sub watch and the recall still hold). Off: 2.22.6.
+        /// (the ship's watch and the recall still hold). Off: 2.22.6.
         /// </summary>
         public static readonly Switch HomePlayerCare = Add("HomeFixes", "playercare", true, "哨站玩家傷患不受人手上限");
     }

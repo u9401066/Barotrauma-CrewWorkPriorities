@@ -86,9 +86,9 @@ namespace CrewWorkPriorities
             // 2.22.1: and a home job on the station's side (HomeJobs).
             HomeScope.CwpStationJob = c => (Ownership.OnTrip(c) && HomeScope.InStation(c)) || Refuel.OnStationJob(c) || Upkeep.OnStationJob(c) || Empties.OnStationJob(c) || HomeJobs.OnStationJob(c) || Nests.OnStationJob(c) ||
                 (Executor.Trips.FromStation(c) && !HomeScope.InStation(c)); // 2.26.2: on its way there for its gear
-            // 2.22.1 母港自主: the sub watch held aboard (the station gate), and what the take gate needs from the features:
+            // 2.22.1 母港自主: the ship's watch held aboard (the station gate), and what the take gate needs from the features:
             // a player's recent move (Ownership), a player's own craft (Fabrication, P3 sets it), the decon bin (P3).
-            HomeScope.WatchHeld = () => SubWatch.Held;
+            HomeScope.WatchHeld = () => ShipWatch.Watcher != null;
             TakeGate.PlayerMovedWithin = Ownership.PlayerTouchedWithin;
             TakeGate.MovedBy = Ownership.PlayerToucher;
             TakeGate.InDeconBin = DeconBins.Holds;
@@ -142,7 +142,7 @@ namespace CrewWorkPriorities
             // 2.22.2 review (spec-9, §20.3): one out-of-place rule for every instruction to a player.
             Speech.OutOfPlace = (p, now, away) => away ? Surgery.UnderFire(p, now) : Surgery.Untimely(p, now);
             // 2.21.0: what the roster needs from the features (orders, fitness, reflexes, the 2.20 claims), every kind's
-            // executor spec, and the tether (the reactor warden takes no ordinary station work).
+            // executor spec, and the tether (the ship's watch takes no ordinary station work).
             RosterClaims.Connect();
             BoardKinds.Connect();
             // 2.22.7 C0 (SPEC-2.22.7 §3.8, W2): the trip table moved into Board (Executor.Trips); its two feature calls.

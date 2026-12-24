@@ -19,6 +19,7 @@ namespace CrewWorkPriorities
             Audit.Report("哨站", StationRoundLine);
             Audit.Report("戰鬥協助", CombatAssistRoundLine);
             Audit.Report("攻防", Gunnery.FightRoundLine); // 2.25.2
+            Audit.Report("值班", ShipWatch.RoundLine); // 2.27.0
             Audit.Report("受傷", InjuryLog.RoundLine); // 2.26.0
         }
 
@@ -33,9 +34,8 @@ namespace CrewWorkPriorities
             return $"給藥：記了 {DoseLog.Logged} 次，違規 {DoseLog.Wrong}{wrong}；胸腔針警告 {DoseLog.Warnings}";
         }
 
-        /// <summary>The 哨站 line (review experience-6): "哨站：受傷說明 s；留船值班接回 r" ("" when both are 0).</summary>
-        private static string StationRoundLine() =>
-            Surgery.StationReasons + SubWatch.Rebinds == 0 ? "" : $"哨站：受傷說明 {Surgery.StationReasons}；留船值班接回 {SubWatch.Rebinds}";
+        /// <summary>The 哨站 line (review experience-6): "哨站：受傷說明 s" ("" when 0).</summary>
+        private static string StationRoundLine() => Surgery.StationReasons == 0 ? "" : $"哨站：受傷說明 {Surgery.StationReasons}";
 
         /// <summary>
         /// The 戰鬥協助 line (FIXPLAN-1218 §3.2, reviews combat-6 and spec-5): the K5 counters, "" when all are 0. Gunnery's own
@@ -56,12 +56,12 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The ASCII fields of the [CWP RESULT] line (§10.2): " fire_leases=… fire_unstaffed=… door_jobs=… door_refused=…
         /// door_writers2=… door_src_unknown=… reactor_owners=… reactor_nonowner=… power_feed=… power_fixed=… battery_jobs=…
-        /// welders_zeroed=… dose_logged=… dose_wrong=…" (i7 is Outcomes.SingleWriter's).
+        /// welders_zeroed=… dose_logged=… dose_wrong=…", then the ship's watch's own (i7 is Outcomes.SingleWriter's).
         /// </summary>
         internal static string DamageWorkResultFields() =>
             string.Format(CultureInfo.InvariantCulture, " fire_leases={0} fire_unstaffed={1}{2} reactor_owners={3} reactor_nonowner={4}"
                 + " power_feed={5} power_fixed={6} battery_jobs={7} welders_zeroed={8} dose_logged={9} dose_wrong={10}",
                 FireFighting.RoundLeases, FireFighting.RoundUnstaffed, DoorIntents.ResultFields(), ReactorOwner.Owners, ReactorOwner.NonOwnerZeroed,
-                PowerFeed.Answered, PowerFeed.Fixed, PowerFeed.BatteryJobs, Dispatch.WeldersZeroed, DoseLog.Logged, DoseLog.Wrong);
+                PowerFeed.Answered, PowerFeed.Fixed, PowerFeed.BatteryJobs, Dispatch.WeldersZeroed, DoseLog.Logged, DoseLog.Wrong) + ShipWatch.ResultFields();
     }
 }

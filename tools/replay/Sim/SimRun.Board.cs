@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
         private SimLease Take(SimHand hand, SimTask task, in WorkOffer offer, SimLease held)
         {
             var current = Current(hand);
-            var admit = LeaseRules.Admit(offer, current != null, current != null ? tune.Told(current.Row()) : default, now, ClearingHouse.Horizon, false, default, 0f, 0, LeaseRules.DefaultLeash);
+            var admit = LeaseRules.Admit(offer, current != null, current != null ? tune.Told(current.Row()) : default, now, ClearingHouse.Horizon, false, default, false, 0);
             if (!admit.Granted) { return null; }
             Meter.Grants++;
             // As played: a share of the jobs fails the moment it is given (SimOptions.Fails).

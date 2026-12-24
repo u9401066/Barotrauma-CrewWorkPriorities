@@ -18,6 +18,7 @@
   <cwptext.d969ec27> и другие (всего [0])</cwptext.d969ec27>
   <!-- App/Outcomes/Outcomes.DamageWork.cs -->
   <cwptext.133be42e>станция</cwptext.133be42e>
+  <cwptext.23223a65>дежурство</cwptext.23223a65>
   <cwptext.950a35c9>Реактор</cwptext.950a35c9>
   <!-- App/Outcomes/Outcomes.Incidents.cs -->
   <cwptext.9ca241db>пожар</cwptext.9ca241db>
@@ -99,9 +100,6 @@
   <cwptext.1f866da8>жизни</cwptext.1f866da8>
   <cwptext.4941684a>снаружи подлодки</cwptext.4941684a>
   <cwptext.bdfe1e02>подлодка</cwptext.bdfe1e02>
-  <!-- Board/Journal/Journal.cs -->
-  <cwptext.220f71df>топливо</cwptext.220f71df>
-  <cwptext.2af2f917>передача смены</cwptext.2af2f917>
   <!-- Board/Leases/Leases.Grant.cs -->
   <cwptext.5a6a2b3c>есть ранения</cwptext.5a6a2b3c>
   <cwptext.8048a7f6>место: [0]</cwptext.8048a7f6>
@@ -414,8 +412,6 @@
   <cwptext.bbe42bca>[0] [1][2] — минус [3]!</cwptext.bbe42bca>
   <cwptext.cb09227a>Красота!</cwptext.cb09227a>
   <cwptext.f62ec113>Есть!</cwptext.f62ec113>
-  <!-- Combat/StationDefence/StationDefence.Force.cs -->
-  <cwptext.a535b0d4>вахта на подлодке</cwptext.a535b0d4>
   <!-- Combat/StationDefence/StationDefence.Report.cs -->
   <cwptext.0450040a>станцию не удержать: врагов примерно на [0] чел., бойцов у нас [1]; все обратно на подлодку, отчаливать или нет, решать вам</cwptext.0450040a>
   <cwptext.3492539a>врагов больше нет; сначала раненые, пожары и течи, мелкие дела подождут не больше 2 минут</cwptext.3492539a>
@@ -441,8 +437,6 @@
   <!-- Combat/Turrets/FiringLanes.cs -->
   <cwptext.853184fa>[0] ([1], [2], ведет огонь)</cwptext.853184fa>
   <cwptext.cf5e5733>орудие</cwptext.cf5e5733>
-  <!-- Combat/Turrets/Gunnery.Board.cs -->
-  <cwptext.201d058e>[0]: появилось другое дело. К орудию встаю я: [1].</cwptext.201d058e>
   <!-- Combat/Turrets/Gunnery.Boss.cs -->
   <cwptext.a635aedf>Огромная тварь! [1], [0]. Все по боевым постам, сначала скафандры!</cwptext.a635aedf>
   <!-- Combat/Turrets/Gunnery.Callouts.cs -->
@@ -461,11 +455,8 @@
   <cwptext.eb98d95a>[0] — [1] ([2] м)</cwptext.eb98d95a>
   <cwptext.f67de0e0>[0]: обнаружено [1] ([2])</cwptext.f67de0e0>
   <!-- Combat/Turrets/Gunnery.Draft.cs -->
-  <cwptext.08648311>дежурство не нужно</cwptext.08648311>
-  <cwptext.23223a65>дежурство</cwptext.23223a65>
   <cwptext.868a8f17>у орудия больше никто не нужен</cwptext.868a8f17>
   <cwptext.d237bd51>боевые посты сняты</cwptext.d237bd51>
-  <cwptext.d8edd41d>следующая смена</cwptext.d8edd41d>
   <!-- Combat/Turrets/Gunnery.Lead.cs -->
   <cwptext.88f22a26>[0], [1]</cwptext.88f22a26>
   <cwptext.9f756282>врагов не видно</cwptext.9f756282>
@@ -475,13 +466,12 @@
   <cwptext.35ceda0b>живучесть [0]%</cwptext.35ceda0b>
   <cwptext.78eed717>, [0] — [1]</cwptext.78eed717>
   <cwptext.f3d3e54d>Иду к орудию: [0][1]!</cwptext.f3d3e54d>
-  <!-- Combat/Turrets/Gunnery.Rotation.cs -->
-  <cwptext.e46d7cb3>Моя смена. [0], отдыхай.</cwptext.e46d7cb3>
-  <!-- Combat/Turrets/Gunnery.Sector.cs -->
-  <cwptext.2b92bf77>Рядом враги, иду к орудию: [0]!</cwptext.2b92bf77>
+  <!-- Combat/Turrets/Gunnery.Seat.cs -->
+  <cwptext.a9d8c73f>Буду дежурить у орудия: [0][1].</cwptext.a9d8c73f>
   <cwptext.d18c01a2>вне сектора</cwptext.d18c01a2>
-  <cwptext.e4919596>Рядом враги, иду помогать к орудию: [0]!</cwptext.e4919596>
   <cwptext.f0fcca6b>в секторе</cwptext.f0fcca6b>
+  <!-- Combat/Turrets/Gunnery.Sector.cs -->
+  <cwptext.e4919596>Рядом враги, иду помогать к орудию: [0]!</cwptext.e4919596>
   <!-- Combat/Turrets/Gunnery.Standby.cs -->
   <cwptext.54a88c1b>оставаться никому не нужно</cwptext.54a88c1b>
   <cwptext.85057966>готовность (медик, [0])</cwptext.85057966>
@@ -497,9 +487,6 @@
   <cwptext.4e2ca2da>внизу справа</cwptext.4e2ca2da>
   <cwptext.5419b907>вверху справа</cwptext.5419b907>
   <cwptext.81cdb5c2>в центре</cwptext.81cdb5c2>
-  <!-- Combat/Turrets/Gunnery.Watch.cs -->
-  <cwptext.a90e91d7>в доке</cwptext.a90e91d7>
-  <cwptext.a9d8c73f>Буду дежурить у орудия: [0][1].</cwptext.a9d8c73f>
   <!-- Combat/Turrets/Gunnery.cs -->
   <cwptext.0646f674>слева сверху</cwptext.0646f674>
   <cwptext.0a1f487f>справа сверху</cwptext.0a1f487f>
@@ -545,7 +532,6 @@
   <cwptext.7733e64b>на станции тревога</cwptext.7733e64b>
   <cwptext.80ea1a84>на подлодке есть такая же работа, подлодка важнее</cwptext.80ea1a84>
   <cwptext.8f43a164>на подлодке должны остаться: [0]</cwptext.8f43a164>
-  <cwptext.a73e79a3>вахты приостановлены</cwptext.a73e79a3>
   <cwptext.dae32b19>тушение пожаров</cwptext.dae32b19>
   <cwptext.df24501d>скоро отплываем, делают только те, кто уже на станции</cwptext.df24501d>
   <!-- Crew/Identity/Sides.cs -->
@@ -850,6 +836,7 @@
   <cwptext.1be2cd76>есть неприятности</cwptext.1be2cd76>
   <cwptext.7bee6514>готовимся к отплытию</cwptext.7bee6514>
   <cwptext.8a319394>не дома</cwptext.8a319394>
+  <cwptext.a90e91d7>в доке</cwptext.a90e91d7>
   <cwptext.f989d978>только что причалили</cwptext.f989d978>
   <!-- Domain/Home/HomeResponse.cs -->
   <cwptext.573d1a6e>огонь</cwptext.573d1a6e>
@@ -971,6 +958,12 @@
   <!-- Duties/Investigation/Investigation.cs -->
   <cwptext.8b360e59>[0]: огня нет, дым, наверное, принесло откуда-то еще.</cwptext.8b360e59>
   <cwptext.ab88eac7>[0]: все проверено, порядок.</cwptext.ab88eac7>
+  <!-- Duties/ShipWatch/ShipWatch.Spec.cs -->
+  <cwptext.e46d7cb3>Моя смена. [0], отдыхай.</cwptext.e46d7cb3>
+  <!-- Duties/ShipWatch/ShipWatch.cs -->
+  <cwptext.52d88ca4>вахта отключена</cwptext.52d88ca4>
+  <cwptext.a063e871>слишком мало работников</cwptext.a063e871>
+  <cwptext.b5c65960>покидаем судно</cwptext.b5c65960>
   <!-- Escort/Objective/AIObjectiveEscort.Air.cs -->
   <cwptext.9c901b8a>[0], твой баллон: [1]. Ставлю новый!</cwptext.9c901b8a>
   <cwptext.ee0c349c>У меня [0]% кислорода и нет запасного баллона, долго не протяну!</cwptext.ee0c349c>
@@ -1152,6 +1145,8 @@
   <cwptext.311bd697>Хорошо, отнесу на подлодку: [1], [0] шт.</cwptext.311bd697>
   <cwptext.58b09386>Хорошо, отнесу на подлодку: [0].</cwptext.58b09386>
   <cwptext.b5e426d6>переноска</cwptext.b5e426d6>
+  <!-- Hauling/Mining/Cutters.cs -->
+  <cwptext.220f71df>топливо</cwptext.220f71df>
   <!-- Hauling/Mining/Mining.Threats.cs -->
   <cwptext.c78427bd>[0] в [2] м ([1])</cwptext.c78427bd>
   <!-- Hauling/Mining/Mining.cs -->
@@ -1538,13 +1533,6 @@
   <cwptext.d491ec30>есть неприятности, домашние дела подождут</cwptext.d491ec30>
   <!-- Logistics/HomeLoop/HomeLoop.cs -->
   <cwptext.a571c092>домашние дела</cwptext.a571c092>
-  <!-- Logistics/HomeLoop/SubWatch.Keep.cs -->
-  <cwptext.01ec01bd>на вахте на подлодке (на станции ранен игрок, помочь можно)</cwptext.01ec01bd>
-  <cwptext.c990fd71>на вахте на подлодке</cwptext.c990fd71>
-  <!-- Logistics/HomeLoop/SubWatch.cs -->
-  <cwptext.1b9222b0>вахту несет тот, кто следит за реактором</cwptext.1b9222b0>
-  <cwptext.7e28caf0>работать могут меньше [0] ботов</cwptext.7e28caf0>
-  <cwptext.e1f77bea>на доске задач нет вахты</cwptext.e1f77bea>
   <!-- Logistics/Outfit/Outfit.Fit.cs -->
   <cwptext.e3b032e0>медик</cwptext.e3b032e0>
   <!-- Logistics/Outfit/Outfit.Gifts.cs -->
@@ -1773,6 +1761,8 @@
   <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
   <cwptext.27a2d837>только для того, кто делает обход</cwptext.27a2d837>
   <cwptext.281b9bda>обход с осмотром устройств</cwptext.281b9bda>
+  <cwptext.781bf398>обход судна</cwptext.781bf398>
+  <cwptext.7c2fe74c>обход станции</cwptext.7c2fe74c>
   <cwptext.a95183cb>обход делает не он, или отойти нельзя</cwptext.a95183cb>
   <!-- Logistics/Upkeep/Upkeep.Rules.cs -->
   <cwptext.153f0974>не хватает навыка (шанс успеха [0])</cwptext.153f0974>
@@ -2280,7 +2270,6 @@
   <cwptext.fe7e242a>материалы у другого медика</cwptext.fe7e242a>
   <!-- Medical/Supplies/MedicalCrafting.CrisisJob.cs -->
   <cwptext.1a219e33>фабрикатор занят или последние 10 с им пользовался игрок</cwptext.1a219e33>
-  <cwptext.298b3fc3>на своем посту</cwptext.298b3fc3>
   <cwptext.2f1e5282>взять должен тот, кто умеет лечить</cwptext.2f1e5282>
   <cwptext.4957c500>принести спасительное лекарство: [0] → [1]</cwptext.4957c500>
   <cwptext.8ba41105>изготовить спасительное лекарство: [0] → [1]</cwptext.8ba41105>

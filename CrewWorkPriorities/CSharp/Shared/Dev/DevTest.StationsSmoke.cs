@@ -7,7 +7,7 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The smoke check of 2.21's station kinds on this sub and crew: one station lease per bot, posts and helm with presence, the seat plan with the board's costs at strength 0 against Gunnery's own planner (Gun/Watch stay on it until 2.22.10), suits deferred only without a flood clock.</summary>
+    /// <summary>The smoke check of 2.21's station kinds on this sub and crew: one station lease per bot, posts and helm with presence, the seat plan with the board's costs at strength 0 against Gunnery's own planner (Gun stays on it), suits deferred only without a flood clock.</summary>
     internal static partial class DevTest
     {
         /// <summary>A post or helm lease whose holder has done something else this long and isn't parked was never taken back.</summary>
@@ -21,13 +21,11 @@ namespace CrewWorkPriorities
         private static void StationsSmoke(Submarine sub)
         {
             var leases = Leases.All().Where(l => l?.Bot != null).ToList();
-            var seats = leases.Where(l => l.Kind == WorkKind.Gun || l.Kind == WorkKind.Watch || l.Kind == WorkKind.Helm).ToList();
+            var seats = leases.Where(l => l.Kind == WorkKind.Gun || l.Kind == WorkKind.Helm).ToList();
             OneStationEach(seats);
             StationsPlayers(seats);
             StationsAway();
             DraftTermSmoke();
-            var standIn = Gunnery.StandIns.Where(s => s.Combat || s.Level >= 2).Select(s => $"{s.Who}（{(s.Combat ? "戰鬥中" : $"損管等級 {s.Level}")}）").ToList();
-            Check($"值班：戰鬥或危急損管時沒有代班或換班交接（本回合 {Gunnery.StandIns.Count} 次）", standIn.Count == 0, string.Join("；", standIn.Take(4)));
             var posts = Gunnery.Duty.Posts;
             var posted = leases.Where(l => l.Kind == WorkKind.Standby && l.Key.Sub == 1 && l.State != LeaseState.Parked && posts.Any(p => p.Bot == l.Bot))
                 .Select(l => $"{l.Bot.Name}@{posts.First(p => p.Bot == l.Bot).Gun?.Name}").ToList();
@@ -93,12 +91,12 @@ namespace CrewWorkPriorities
             Check($"補貨索引：{scope}配裝項目的候選包含所有符合的物品、每件只算一次（{size}）", missed.Count == 0, string.Join("；", missed.Take(4)));
         }
 
-        /// <summary>No bot holds two of Gun / Watch / Helm at once (a parked one beside the lease that parked it is allowed).</summary>
+        /// <summary>No bot holds two of Gun / Helm at once (a parked one beside the lease that parked it is allowed).</summary>
         private static void OneStationEach(List<BoardLease> seats)
         {
             var twice = seats.Where(l => l.State != LeaseState.Parked).GroupBy(l => l.Bot).Where(g => g.Count() > 1)
                 .Select(g => $"{g.Key.Name}：{string.Join("、", g.Select(l => $"{WorkKinds.Label(l.Kind)} {l.Key}"))}").ToList();
-            Check($"砲位／值班／駕駛：沒有 bot 同時拿兩個（{seats.Count} 個租約）", twice.Count == 0, string.Join("；", twice.Take(4)));
+            Check($"砲位／駕駛：沒有 bot 同時拿兩個（{seats.Count} 個租約）", twice.Count == 0, string.Join("；", twice.Take(4)));
         }
 
         /// <summary>
@@ -108,7 +106,7 @@ namespace CrewWorkPriorities
         private static void StationsPlayers(List<BoardLease> seats)
         {
             var onPlayer = seats.Where(l => PlayerWatch.IsHuman(l.Bot) || !l.Bot.IsBot).Select(l => $"{l.Bot.Name}：{WorkKinds.Label(l.Kind)} {l.Key}").ToList();
-            Check("砲位／值班／駕駛：沒有租約給玩家", onPlayer.Count == 0, string.Join("；", onPlayer.Take(4)));
+            Check("砲位／駕駛：沒有租約給玩家", onPlayer.Count == 0, string.Join("；", onPlayer.Take(4)));
             var taken = new List<string>();
             var duty = Gunnery.Duty;
             foreach (var g in Gunnery.Guns)
@@ -119,8 +117,7 @@ namespace CrewWorkPriorities
                 {
                     taken.Add($"{g.Name}：玩家坐了 {player:0} 秒，{l.Bot.Name} 還拿著{(l.Key.Sub == 1 ? "第二砲手" : "砲位")}");
                 }
-                bool watching = duty.WatchGun == g && duty.Watcher != null && seats.Any(l => l.Kind == WorkKind.Watch && l.Bot == duty.Watcher && l.State != LeaseState.Parked);
-                if (watching) { taken.Add($"{g.Name}：玩家坐了 {player:0} 秒，{duty.Watcher.Name} 還在那裡值班"); }
+                if (duty.WatchGun == g && duty.Watcher != null) { taken.Add($"{g.Name}：玩家坐了 {player:0} 秒，{duty.Watcher.Name} 還在那裡值班"); }
             }
             var helm = HelmWatch.Duty;
             if (helm.Lease != null && helm.Lease.State != LeaseState.Parked && helm.PlayerFor >= PlayerSeatLimit)

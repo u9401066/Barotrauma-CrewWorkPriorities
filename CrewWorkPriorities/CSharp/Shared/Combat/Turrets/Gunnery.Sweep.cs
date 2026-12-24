@@ -20,6 +20,13 @@ namespace CrewWorkPriorities
             // 2.22.2 review (spec-10, SPEC C1/M2): sampled timing of the per-frame turret patch.
             long sampled = Perf.SampleBegin(TurretSlot);
             bool runOriginal = TurretAmmo.CrewAIOperatePrefix(__instance, character, objective, ref __result);
+            // At our own berth the watch looks around and leaves alone what only swims by (the owner, 12-24); a wall that breaks raises
+            // the station's alarm, and he shoots.
+            if (HomeScope.Joined && !StationAlarm.On && OnlyWaits(character))
+            {
+                __instance.currentTarget = null;
+                __result = runOriginal = false;
+            }
             SweepPrefix(character, out __state);
             Perf.SampleEnd(TurretSlot, sampled);
             return runOriginal;

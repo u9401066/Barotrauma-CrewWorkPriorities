@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
             if (Off(p, GameClock.Now) is string off) { return off; }
             bed = BedFor(p, p, out string noBed, new Need { Cause = cause, Surgical = true });
             if (bed == null) { return noBed; }
-            // With the bed's room: the reactor's warden doesn't leave it for this.
+            // With the bed's room: the ship's watch doesn't go ashore for this.
             if (Roster.WhyNot(p, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Rounds.Priority, bed.Hull, FreeFlags.Aboard, FreeClaims.Unfit | FreeClaims.Escape | FreeClaims.Leased)) is string busy)
             {
                 return $"他{busy}";

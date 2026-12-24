@@ -17,8 +17,8 @@ namespace CrewWorkPriorities
 
     /// <summary>
     /// How one kind of work is done (the executor's registration, DESIGN I): who solves it, the priority its leased
-    /// objective gets (2.21.0 keeps each kind's 2.20.7 number), how presence is seen, and what to do on grant, park,
-    /// resume, end and relief. A feature builds its kinds' specs; App/BoardKinds.cs hands them to <see cref="Executor.Define"/>.
+    /// objective gets (2.21.0 keeps each kind's 2.20.7 number), how presence is seen, and what to do on grant, park
+    /// and end. A feature builds its kinds' specs; App/BoardKinds.cs hands them to <see cref="Executor.Define"/>.
     /// </summary>
     internal sealed class KindSpec
     {
@@ -53,8 +53,6 @@ namespace CrewWorkPriorities
         public Func<WorkOffer, FreeNeed> NeedOf;
         /// <summary>Board-solved: a bot's neutral cost in seconds (walk plus work; +infinity infeasible). Null: the chart's walk to the site.</summary>
         public Func<Character, WorkOffer, float> Cost;
-        /// <summary>A tether kind: the walk (seconds) its tether allows now (&lt;ReactorFuel leash&gt;), for admission. Null: LeaseRules.DefaultLeash.</summary>
-        public Func<float> Leash;
         /// <summary>
         /// Granted: create or retarget the objective and bind it (<see cref="Executor.Bind"/>). Every callback below runs at a
         /// safe point (WorkBoard.Apply, from the holder's SortObjectives prefix), never inside vanilla's target loops, and never
@@ -63,12 +61,8 @@ namespace CrewWorkPriorities
         public Action<BoardLease> OnGrant;
         /// <summary>Parked, with the reason.</summary>
         public Action<BoardLease, string> OnPark;
-        /// <summary>Resumed.</summary>
-        public Action<BoardLease> OnResume;
         /// <summary>Ended, with how and why (remove or release the objective; vanilla takes over a lease that couldn't be held).</summary>
         public Action<BoardLease, LeaseEnd, string> OnEnd;
-        /// <summary>A relief was granted to the second bot for this lease (make before break; the owner flips when it arrives).</summary>
-        public Action<BoardLease, Character> OnRelief;
 
         /// <summary>
         /// 2.21.1: the spec holds only while this says so, read at use time (the claims' spec, &lt;HandoverFixes claimspecs&gt;);

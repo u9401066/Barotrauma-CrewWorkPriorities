@@ -265,12 +265,6 @@
   <cwplog.78c558d2>enough</cwplog.78c558d2>
   <cwplog.9d51b7ed>not enough</cwplog.9d51b7ed>
   <cwplog.d978f08e>the power doesn't get through</cwplog.d978f08e>
-  <!-- Logistics/HomeLoop/SubWatch.Keep.cs -->
-  <cwplog.1a8d955d>Self-check: [0], watching the sub, was taken for idle ([1])</cwplog.1a8d955d>
-  <cwplog.9ed6d368>Self-check: the sub was in a fight or flooding and the watch changed within [0] s</cwplog.9ed6d368>
-  <cwplog.9eebe5ac>[0] is hurt at the station: [1], watching the sub, may go and help (leash now [2] s)</cwplog.9eebe5ac>
-  <!-- Logistics/HomeLoop/SubWatch.Spec.cs -->
-  <cwplog.32e3cb98>[0] watches the sub ([1])</cwplog.32e3cb98>
   <!-- Logistics/Outfit/AIObjectiveChangeClothes.cs -->
   <cwplog.5ec792ca>gone already</cwplog.5ec792ca>
   <cwplog.6b9b485f>never met [0]</cwplog.6b9b485f>

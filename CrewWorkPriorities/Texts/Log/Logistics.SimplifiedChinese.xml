@@ -265,12 +265,6 @@
   <cwplog.78c558d2>够</cwplog.78c558d2>
   <cwplog.9d51b7ed>不够</cwplog.9d51b7ed>
   <cwplog.d978f08e>电过不来</cwplog.d978f08e>
-  <!-- Logistics/HomeLoop/SubWatch.Keep.cs -->
-  <cwplog.1a8d955d>自检：留船值班的 [0] 被当成没在做（[1]）</cwplog.1a8d955d>
-  <cwplog.9ed6d368>自检：船在战斗或进水，留船值班 [0] 秒内换了人</cwplog.9ed6d368>
-  <cwplog.9eebe5ac>[0] 在哨站受伤：留船值班的 [1] 可以过去救（绳长放到 [2] 秒）</cwplog.9eebe5ac>
-  <!-- Logistics/HomeLoop/SubWatch.Spec.cs -->
-  <cwplog.32e3cb98>[0] 留船值班（[1]）</cwplog.32e3cb98>
   <!-- Logistics/Outfit/AIObjectiveChangeClothes.cs -->
   <cwplog.5ec792ca>已经不在了</cwplog.5ec792ca>
   <cwplog.6b9b485f>没碰到 [0]</cwplog.6b9b485f>

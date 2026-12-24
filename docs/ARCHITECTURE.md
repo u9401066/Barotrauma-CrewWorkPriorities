@@ -378,14 +378,14 @@ one owner on that question.
   No lease is ever on a player (a board invariant).
 - **The executor keeps vanilla's rank.** `Executor.Adjust` runs after `PriorityRules.Rank`, starts from its value, never
   touches an order, an emergency (≥ 90) or anything ruled ≥ 60 or ≤ 0, clamps to 59.9, and parks a paused lease's
-  objective at ≤ 20. A tethered bot's (the reactor warden's) unleased objective beyond its leash drops to ≤ 14.
+  objective at ≤ 20. A tethered bot's (the ship's watch's) unleased objective off the boat drops to ≤ 14.
 - **Minds.** `Minds.Term` is a bounded personal term on a bid or cost (0 at strength 0, never on a running life or
   ship clock); `Minds.Consider` may refuse with a reason from a closed list. **Floors** are enforced where grants happen
   (Request, Draft, Solve), never inside the mind: a clock, a player as the one who gains, a chore, or nobody else able
   can't be refused, and a task every bot refused is drafted within 10 s.
 - **Decisions take records.** Every grant, pause, resume, end, refusal, draft and backlog change goes through `Journal`
   (`[CWP 交班]`, `[CWP 心智]`, `[CWP 人手]`…), and `cwp_board why <name>` says why a bot holds what it holds.
-- **An NPC is never made to do something silently.** A refusal, a draft, a volunteer, a warden leaving or a kind handed
+- **An NPC is never made to do something silently.** A refusal, a draft, a volunteer, a watch passed on or a kind handed
   to vanilla is said (radio line through `Speech`/`Lines`, or at least the journal), and an order is always answered.
 - **Off means vanilla (2.22.9, Article 14).** Every board path is behind `WorkBoard.IsOn(kind)` (or its own Feature
   switch); off, shadow or a kind missing from `kinds` means CWP picks nobody for that work and vanilla acts. Owners run
@@ -449,7 +449,7 @@ order and a kind that is off.
   fires, boarders) and the downed from the truth, so it never makes the crew omniscient.
 - **Cover follows the work it protects.** A cover offer copies the protected work's class and clock (`coverclass`), so
   cover for a rescue is a life the minds can't refuse, while the clearing never takes a cover bot off a patient, ship
-  work, a gun, the helm, the watch, standby or a warden's reactor.
+  work, a gun, the helm, standby or the reactor.
 - **Fire coordination is one table and one writer.** `CloseCombat.Rules.cs` holds every coordination rule with its word,
   text and audit counter, and every `[CWP 協同]` line and count names it. A held shot is seen on both paths: CWP's own
   `UseWeapon` gate and vanilla's ray in `Attack` (a postfix, because vanilla returns before `UseWeapon`). Standing aside
@@ -535,11 +535,17 @@ for the next trip and on the players' work. Everything is switched in `<HomeFixe
   pinned through `TaskSpawner.ApplyIdle`).
 - **Home work is only published through `HomeJobs.Publish`**, onto two board kinds: `Deliver` (a player's request; runs
   away too) and `Restock` (everything else; docked only). `HomeJobs.Spec` is their `KindSpec`: the free test, the cost
-  (+∞ for the sub watch at a station job, the station gate for a chore, a 2.20.7 home errand for a chore; a delivery
+  (+∞ for the ship's watch at a station job, the station gate for a chore, a 2.20.7 home errand for a chore; a delivery
   ignores the station's hands cap and only adds 60 s for a bot on an errand), the band (`jobpriority`,
   `deliverpriority`), grant, presence and end. Three failures withdraw a job.
-- **The sub watch** is a `Keep` tether lease (`SubWatch`); the reactor warden aboard counts. While it is held
-  `<Home subwatch>` is not used, and `HomeScope.WatchHeld` makes the station gate count it.
+- **The ship's watch** (2.27.0, `Duties/ShipWatch`) replaces the reactor warden, the dock watch and the gun watch's own roster:
+  one hand who stays with the boat, docked, leaving and at sea, by one board-solved `Keep` lease. The lease is a tether that
+  means "aboard" (`Leases.Beyond`). He is given no work: the rod (`Fuel`, exclusive now), leaks, fires, the round of the boat and
+  the overhaul are offers he bids for like everybody. What calls him off is one table (`Domain/Watch/WatchRules.Leaves`, asked
+  through `Roster.KeptAtPost`): in port everything aboard, at sea a life and the ship's own work, with a hostile known only what
+  nobody else could do. Nobody takes the watch from him before `<Gunnery shift>` is up and it has been quiet for a minute; then
+  whoever stood least takes over. With nothing to do he sits at a turret (`Combat/Turrets/Gunnery.Seat.cs`), which battle stations
+  turn into a post in place. While he holds the watch `<Home subwatch>` is not used (`HomeScope.WatchHeld`).
 - **The take gate** (`Crew/Ledger/TakeGate.cs`, pure rule `Domain/Home/PlayerFirstRule.cs`) is asked by every home taker
   (Storage, FloorSweep, Harbor, Fabrication, MedicalCrafting, StockTargets, the Deliver objective): never what a player
   holds or has open, a resident's, the decon bin's (except its own job), or what a player moved or made within
@@ -587,7 +593,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
 - **Layered exact solve** (`ClearingHouse.Layers`): Life, then Ship, then Rest, one Hungarian assignment per layer on
   what the layers above left; tenure and the churn cap keep stability except for emergencies, and tenure doesn't keep a bot
-  at a board chore from a gun, nor from the watch with something known out there (2.26.0, `LeaseRules.TenureHolds`: `Admit` and the matrix ask the same rule).
+  at a board chore from a gun (2.26.0, `LeaseRules.TenureHolds`: `Admit` and the matrix ask the same rule).
 - **Inputs.** `PathCache` runs vanilla's `PathFinder` with one representative bot per class, its node penalties
   included (CWP's avoid rules join through `GetNodePenalty`; the stay-inside barrier is skipped while querying);
   `HullChart.Seconds` turns a route into seconds at walking or running speed. `HazardMap` gives the per-hull risk terms
@@ -1154,8 +1160,7 @@ flowchart LR
   the reactor and the helm; it fails a write point outside the writer's files, and a relay's `IsOn` has no writer at all.
 - **Stock ledger at sea.** I6 reads `StockLedger.UncoveredAtSea`; Announce rows become quiet board dead letters through
   `WorkBoard.QuietPosts` (keyed `restock:<stock>/-1`, area 庫存).
-- **Keep watch and dock hull keys (8S-1, 8S-3).** `SubWatch.Rebind` puts the keep-watch objective back in the frame
-  vanilla's `CreateAutonomousObjectives` cleared it (Ref R123); `HullChart.KeyOf`/`HullOfKey` give a docking passage's
+- **Dock hull keys (8S-3).** `HullChart.KeyOf`/`HullOfKey` give a docking passage's
   freed-ID hulls keys of their own (Ref R124).
 - **Combat assistance and medication order (K5, K6).** Each item is a switch-gated change in its feature (see CHANGELOG
   2.22.8); the counts are on the 戰鬥協助, 給藥 and 哨站 round lines, the checks in `cwp_board check` (TESTING 2.22.8).
@@ -1796,10 +1801,10 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `WorldState.Refreshed` (after the dispatch) | `ShipPicture.Tick` | The ship's ledger, from this second's clocks, before the board (2.22.0) |
 | `WorldState.Refreshed` (last) | `WorkBoard.Compute` | The board's tick runs on the fresh situation, after the dispatch (2.21.0) |
 | `Board`'s delegates (`KindSpec` per kind, `BoardConsole.Check`, `BoardConsole.CheckSteps` (2.26.0), `Minds.Boss`, `Journal.Describe`) | `App/BoardKinds.cs` | The board never names a feature: each kind's spec (need, cost, presence, grant/park/end), the live checks, the boss for the minds, the names of CWP trips in the journal (the legacy round was deleted in 2.22.9) |
-| `Roster.KeptAtPost` (default: nobody is kept) | `Gunnery.KeptAtPost` in `App/RosterClaims.cs` | A gunner whose gun reaches the attacker isn't called to other work of the ship under fire (2.25.2) |
+| `Roster.KeptAtPost` (default: nobody is kept) | `ShipWatch.Stays`, then `Gunnery.KeptAtPost`, in `App/RosterClaims.cs` | What the ship's watch isn't called off for (2.27.0); a gunner whose gun reaches the attacker isn't called to other work of the ship under fire (2.25.2) |
 | `Roster` claims (`RosterClaims.Connect`) | `App/RosterClaims.cs` | What the features claim (fire team, duties, escort, reflexes) for the roster's free test |
-| `HomeScope.Tethered` | `Roster.TetherReason` | A tethered bot (the warden) refuses ordinary station work |
-| `HomeScope.WatchHeld`, `TakeGate.PlayerMovedWithin`/`MovedBy`/`InDeconBin`/`Hauled` (`PlayerMade`/`MadeFor` set by `Fabrication`) | `SubWatch.Held`, `Ownership.PlayerTouchedWithin`/`PlayerToucher`, `DeconBins.Holds`, `BulkHaul.Claims` (2.23.0) | The station gate counts the sub watch; the take gate's facts come from the features (2.22.1) |
+| `HomeScope.Tethered` | `Roster.TetherReason` | A tethered bot (the ship's watch) refuses ordinary station work |
+| `HomeScope.WatchHeld`, `TakeGate.PlayerMovedWithin`/`MovedBy`/`InDeconBin`/`Hauled` (`PlayerMade`/`MadeFor` set by `Fabrication`) | `ShipWatch.Watcher`, `Ownership.PlayerTouchedWithin`/`PlayerToucher`, `DeconBins.Holds`, `BulkHaul.Claims` (2.23.0) | The station gate counts the ship's watch; the take gate's facts come from the features (2.22.1) |
 | `Phases.Set` × 8 | the 1 Hz chain split into phases 0–7 (`ItemScan.Swap` … `Outcomes.Slice`) | The frame driver (think hook) runs one phase per frame while `<RuntimeFixes slicer>` is on; `WorldState.Refreshed` stays the lazy chain for slicer=false (2.22.4) |
 | `ShipMode.Signals` | `ShipSignalSource.Read` | The ship mode (L0) reads incidents, combat, flooding and the recall without naming a feature (2.22.4) |
 | `Speech.ShipCrisis`, `HomeScope.SubNeedsHands` | `ShipMode.Crisis`, `ShipMode.NeedsHands` while `ShipMode.Live` | The radio's crisis and the station's hands follow the ship mode; null/the old flags when `shipmode` is off (2.22.4) |
@@ -1851,7 +1856,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | adapters for other mods (2.22.2) | `Integrations/<mod>/`; facts and fixes listed by `cwp_compat` |
 | the combat loadout and its change back (2.21.3, `<GearFixes>`) | `Logistics/CombatGear` (`.Plan.cs` triggers and planner, `.Trip.cs`, `.Restore.cs`; `.Ports.cs` what it asks of the rest); the contact clock: `Domain/Gear/ContactClock.cs`; the hostile craft: `Combat/Turrets/Gunnery.Craft.cs`; the swap itself: `Logistics/Outfit/Outfit.Swap.cs` (lint R16) |
 | how armour rates for a fight (2.21.3, `<GearFixes rating firstpick>`) | `Logistics/Outfit/Outfit.Threats.cs`, `.Durability.cs`, `.Rating.cs` (one modifier table); the mixes: `Domain/Gear/ThreatMix.cs` |
-| who goes to the turrets, battle stations, boss fights | `Combat/Turrets`; who sits where: `Gunnery.Planner.cs` (the seat assignment, pure), `Gunnery.Lead.cs` (the lead enemy, "can aim"), `Gunnery.Sector.cs` (the watch's turret, the second gunner), `Gunnery.Plan.cs` (battle stations), `Gunnery.Fight.cs` (`Move`) |
+| who goes to the turrets, battle stations, boss fights | `Combat/Turrets`; who sits where: `Gunnery.Planner.cs` (the seat assignment, pure), `Gunnery.Lead.cs` (the lead enemy, "can aim"), `Gunnery.Seat.cs` (the watch's seat), `Gunnery.Sector.cs` (its turret by the threat, the second gunner), `Gunnery.Plan.cs` (battle stations), `Gunnery.Fight.cs` (`Move`) |
 | what the turrets cover outside (fields of fire, weapon kinds), before a hostile keeps someone aboard | `Combat/Turrets/FieldsOfFire*.cs` |
 | who treats whom, and in which order | `Medical/FirstAid`, `Medical/Triage` |
 | who is a patient, who is urgent (crew, players, passengers, dwellers, a mission's people) | `Medical/FirstAid/Patients.Kinds.cs`, `Patients.Urgency.cs`, `Patients.Mission.cs` |
@@ -1890,7 +1895,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | the translation of a line written as a literal (2.23.1) | `Texts/Lines/Said.<Language>.xml` (F3's: `Texts/Log/`) through `tools/texts.py`; `Foundation/Languages` |
 | treat, carry, seek care on the board; caregivers by skill | `Medical/FirstAid/Patients.Publish.cs`, `Patients.Appraise.cs` |
 | the CPR runner | `Medical/FirstAid/Resuscitation.Fetch.cs` (the plan), `Teamwork/Assistance/Teamwork.LifeSaver.cs` (the run with the board off) |
-| turret, watch, helm, standby and suit leases | `Combat/Turrets/Gunnery.Board.cs`, `Gunnery.Leases.cs`; `Navigation/Helm/HelmWatch.Board.cs`; `Logistics/DivingGear/DivingGear.Board.cs` |
+| turret, helm, standby and suit leases | `Combat/Turrets/Gunnery.Board.cs`, `Gunnery.Leases.cs`; `Navigation/Helm/HelmWatch.Board.cs`; `Logistics/DivingGear/DivingGear.Board.cs` |
 | the reactor's rods (2.27.0: exclusive work of the `Fuel` kind; the warden is gone) | `DamageControl/Reactor/ReactorFuel.Watching.cs` (when), `.Pick.cs` (which rod), `.Job.cs` and `AIObjectiveSwapRod.cs` (the trip, the wait at the reactor), `.Owner*.cs` (who); the arithmetic: `Domain/Fuel/FuelClock.cs` |
 | turret firing lanes: crew out of a manned turret's lane, the shot held while crew is in it (2.22.0.2, `<CombatFixes muzzlelanes playerguard turretlane lanerescue>`; 2.22.6.1: from the muzzle, nothing behind the pivot, crew behind a wall not counted, a blocker told to move, `<CombatFixes muzzlefrom lanewall laneshoo>`) | `Combat/Turrets/FiringLanes.cs` (the lanes, the path penalty), `.Muzzle.cs` (2.22.6.1: where the round leaves, the wall test, the bot gunner's gate), `.Guard.cs` (the `TryLaunch` hold, per trigger press, the shoo), `.Crew.cs` (moving out, rescue waits); limb capsules and blast radius: `Combat/CloseCombat/CloseCombat.Shapes.cs` |
 | safe scrap | `Logistics/Empties/Empties.Safe.cs` |
@@ -1905,7 +1910,8 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | the invariant monitors I1, I2, I5 (2.22.0) | `App/Outcomes/Outcomes.Invariants.cs`, `Outcomes.ClockOwner.cs`, `Outcomes.Progress.cs`, `Outcomes.PlayerFirst.cs` |
 | the ascend when the sub sinks (2.22.0, `<ShipFixes ascend>`) | `Navigation/Helm/HelmWatch.Ascend.cs`, `HelmWatch.AscendHelm.cs` |
 | ballast while sinking, air and pressure on the alert, the air need (2.22.0) | `DamageControl/SealGuard/SealGuard.Sinking.cs`; `Teamwork/SubAlert/SubAlert.Air.cs`; `DamageControl/Dispatch/Dispatch.AirNeed.cs` |
-| the home loop, home jobs, sub watch, rest, `cwp_home` (2.22.1) | `Logistics/HomeLoop` |
+| the home loop, home jobs, rest, `cwp_home` (2.22.1) | `Logistics/HomeLoop` |
+| the ship's watch: who has it, what calls him off, his seat (2.27.0) | `Duties/ShipWatch` (`ShipWatch.cs` the role, `.Spec.cs` who takes it), `Domain/Watch/WatchRules.cs` (the numbers and the table), `Combat/Turrets/Gunnery.Seat.cs` (the seat) |
 | player requests in chat, deliveries, fabricator help (2.22.1) | `Teamwork/Requests`; the grammar and matching: `Domain/Home/ChatRequest.cs`, `ItemMatch.cs` |
 | the players' answers `!buy` `!operate` `!wire`, buying, consent, wiring help (2.23.0) | `Teamwork/Requests/PlayerRequests.Decisions.cs`; `Logistics/Purchase`, `Medical/Surgery/Surgery.Consent.cs`, `Logistics/PowerWiring`; the shared question: `Domain/Home/PlayerQuestion.cs` |
 | the take gate, "never a player's things" (2.22.1) | `Crew/Ledger/TakeGate.cs`, `Domain/Home/PlayerFirstRule.cs` |

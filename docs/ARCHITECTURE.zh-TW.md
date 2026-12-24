@@ -374,7 +374,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   判斷和廣播一樣用 `Receives`（戴著耳機、原版的 `CanReceive`）。船況通報（`SubAlert.Tell`）也算廣播：說話的人和收到的人都記下它的內容。
   通報只帶船員已經知道的事（破洞、火、入侵者），倒地的人照實點名，所以不會讓船員變成全知。
 - **掩護跟著被保護的工作**：掩護的工作複製被保護工作的類別和時鐘（`coverclass`），所以為救人求的掩護是心智不能拒絕的人命；
-  指派也不會把掩護的人從傷患、船務、砲位、駕駛、值班、待命或顧爐的反應爐拉走。
+  指派也不會把掩護的人從傷患、船務、砲位、駕駛、待命或反應爐拉走。
 - **開火協同是一張規則表、一個寫入者**：`CloseCombat.Rules.cs` 列出每條協同規則和它的字、說明、稽核計數，每一行 `[CWP 協同]` 和每個計數都寫出規則。
   停火從兩條路都看得到：CWP 自己的 `UseWeapon` 關卡，和原版 `Attack` 裡的射線（用 postfix，因為原版在 `UseWeapon` 之前就 return）。
   退開是每個（bot、敵人）一個鎖定，放在 `CloseCombat.StandAside.cs`，每次 `Act` 的 prefix 重新套上，因為原版的冷卻會在約 10 秒後結束外面設的 Retreat，
@@ -438,7 +438,11 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **家裡的工作只經 `HomeJobs.Publish` 上工作板**，兩種：`Deliver`（玩家要求；不在家也跑）和 `Restock`（其他全部；只在停靠時）。
   `HomeJobs.Spec` 是它們的 `KindSpec`：空閒判斷、成本（值班的人接哨站工作、雜事被哨站閘門擋、雜事時手上有 2.20.7 的家裡差事，都是 +∞；
   送東西給玩家不看哨站人手上限，有差事的人只加 60 秒）、優先度（`jobpriority`、`deliverpriority`）、拿到、在場、結束。失敗 3 次撤掉。
-- **留船值班**是一張 `Keep` 栓繩租約（`SubWatch`）；船上顧反應爐的人也算。有人值班時不用 `<Home subwatch>`，`HomeScope.WatchHeld` 讓哨站閘門算進去。
+- **值班**（2.27.0，`Duties/ShipWatch`）取代燃料留守、留船值班和砲塔自己的輪值：停靠、要開船、航行都是同一個人留在船上，由工作板派一張
+  `Keep` 租約。它是栓繩，意思就是「在船上」（`Leases.Beyond`）。沒有人派工作給他：換燃料棒（`Fuel`，現在是獨占的工作）、破洞、火、巡船、
+  整修都是報價，他和大家一樣競標。什麼事叫得動他是一張表（`Domain/Watch/WatchRules.Leaves`，經 `Roster.KeptAtPost` 問）：停靠時船上的事都行；
+  海上只有人命和船自己的事；知道外面有敵人時，只有別人做不了的。值滿 `<Gunnery shift>`、而且平靜一分鐘以前沒有人接他的班，之後由值最少的人接。
+  沒事時他坐砲塔（`Combat/Turrets/Gunnery.Seat.cs`），戰鬥崗位開始時那個座位就地變成崗位。有人值班時不用 `<Home subwatch>`（`HomeScope.WatchHeld`）。
 - **拿東西的把關**（`Crew/Ledger/TakeGate.cs`，純規則 `Domain/Home/PlayerFirstRule.cs`）：每個家裡會拿東西的地方都問它
   （收納、地板巡查、哨站、加工、醫療加工、庫存目標、送東西）：不拿玩家手上或正打開的、居民的、拆解箱裡的（拆解箱自己的工作除外）、
   玩家 `playerhold` 秒內動過或做好的。玩家自己的要求只放寬「他自己」動過或做好的（`Ownership.PlayerToucher`、`Fabrication.MadeFor`）。
@@ -471,7 +475,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **風險上限**（`Risk.WithinCap`）：人命和船的工作最多 `min(20%, ½·可救的命)`，但不低於財產的 1%；財產和拾回 1%；已經沒救的不冒險。
   路上的風險連續 2 秒超過上限的 1.25 倍，執行器和 `Boarding.Watch` 就中止；`FailMemory` 讓那個 bot 30 秒內不再接這件事。
 - **分層精確求解**（`ClearingHouse.Layers`）：人命、船、其他，依序在上一層剩下的人裡各做一次匈牙利指派；任期和換手上限維持穩定，
-  緊急的不受限；手上只是工作板雜務的人，任期也不擋他上砲位，有已知敵蹤時也不擋他接值班（2.26.0，`LeaseRules.TenureHolds`：`Admit` 和矩陣問同一條）。
+  緊急的不受限；手上只是工作板雜務的人，任期也不擋他上砲位（2.26.0，`LeaseRules.TenureHolds`：`Admit` 和矩陣問同一條）。
 - **輸入。** `PathCache` 用原版 `PathFinder`，每個職類一個代表 bot，連同它的節點懲罰（CWP 的迴避規則經 `GetNodePenalty` 加入；查詢時
   不套用留在船內的屏障）；`HullChart.Seconds` 用走路或跑步速度把路線換成秒數。`HazardMap` 給每間艙房的風險項（水壓、溺水、缺氧、火、
   輻射、我方船和敵船上能打的敵人、我方砲塔射線）。`WorkBoard.Events` 遇到門、破洞、淹水、火、對接、射線和死亡就重算，至少每
@@ -864,7 +868,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 
 救火隊、門、反應爐、缺電的負載和破洞，各自只有一個由工作板授予的主人；2.22.7 的舊路留在開關後面
 （`<BoardFixes fireboard doorboard reactorowner weldboard helpboard>`、`<ShipFixes powerfeed>`；依 D-10.1 暫留到 2.23，見 2.22.9 和 2.22.10）。
-12-18 的項目（戰鬥協助、給藥順序、留船值班、港口通道的房間編號）是各功能裡有開關的修正。
+12-18 的項目（戰鬥協助、給藥順序、港口通道的房間編號）是各功能裡有開關的修正。
 
 誰決定一扇門要怎樣、誰可以寫它？
 
@@ -902,8 +906,7 @@ flowchart LR
   繼電器的 `IsOn` 完全沒有寫入者。
 - **海上的庫存帳**：I6 讀 `StockLedger.UncoveredAtSea`；只能宣布的列經 `WorkBoard.QuietPosts` 變成安靜的工作板死信
   （鍵 `restock:<庫存>/-1`，區域 庫存）。
-- **留船值班和港口通道的房間編號（8S-1、8S-3）**：`SubWatch.Rebind` 在原版 `CreateAutonomousObjectives` 清掉值班目標的同一格補回
-  （Ref R123）；`HullChart.KeyOf`／`HullOfKey` 給港口通道釋放了 ID 的房間自己的鍵（Ref R124）。
+- **港口通道的房間編號（8S-3）**：`HullChart.KeyOf`／`HullOfKey` 給港口通道釋放了 ID 的房間自己的鍵（Ref R124）。
 - **戰鬥協助和給藥順序（K5、K6）**：每一項都是各功能裡有開關的修改（見 CHANGELOG 2.22.8）；次數在「戰鬥協助」「給藥」「哨站」回合行，
   檢查在 `cwp_board check`（TESTING 2.22.8）。
 
@@ -1442,10 +1445,10 @@ flowchart TD
 | `WorldState.Refreshed`（損管調度之後） | `ShipPicture.Tick` | 全船帳本，用這一秒的時鐘，排在工作板前面（2.22.0） |
 | `WorldState.Refreshed`（最後） | `WorkBoard.Compute` | 工作板在最新狀況上計算，排在損管調度後面（2.21.0） |
 | `Board` 的委派（每種工作的 `KindSpec`、`BoardConsole.Check`、`BoardConsole.CheckSteps`（2.26.0）、`Minds.Boss`、`Journal.Describe`） | `App/BoardKinds.cs` | 工作板從不直接叫功能：每種工作的規格（需求、成本、在場、拿到／暫停／結束）、回合中檢查、給心智看的 BOSS、紀錄裡 CWP 行程的名稱（legacy 回合 2.22.9 刪了） |
-| `Roster.KeptAtPost`（預設：不留任何人） | `App/RosterClaims.cs` 的 `Gunnery.KeptAtPost` | 挨打時，砲打得到對方的砲手不會被叫去做船上別的事（2.25.2） |
+| `Roster.KeptAtPost`（預設：不留任何人） | `App/RosterClaims.cs`：先 `ShipWatch.Stays`，再 `Gunnery.KeptAtPost` | 值班的人不會被哪些事叫走（2.27.0）；挨打時，砲打得到對方的砲手不會被叫去做船上別的事（2.25.2） |
 | `Roster` 的認領（`RosterClaims.Connect`） | `App/RosterClaims.cs` | 各功能的認領（滅火隊、損管任務、陪同、反射）給名冊的空閒判斷用 |
-| `HomeScope.Tethered` | `Roster.TetherReason` | 被栓住的 bot（燃料留守）不接一般的哨站工作 |
-| `HomeScope.WatchHeld`、`TakeGate.PlayerMovedWithin`／`MovedBy`／`InDeconBin`／`Hauled`（`PlayerMade`／`MadeFor` 由 `Fabrication` 設） | `SubWatch.Held`、`Ownership.PlayerTouchedWithin`／`PlayerToucher`、`DeconBins.Holds`、`BulkHaul.Claims`（2.23.0） | 哨站閘門算進留船值班；拿東西把關的事實由各功能提供（2.22.1） |
+| `HomeScope.Tethered` | `Roster.TetherReason` | 被栓住的 bot（值班的人）不接一般的哨站工作 |
+| `HomeScope.WatchHeld`、`TakeGate.PlayerMovedWithin`／`MovedBy`／`InDeconBin`／`Hauled`（`PlayerMade`／`MadeFor` 由 `Fabrication` 設） | `ShipWatch.Watcher`、`Ownership.PlayerTouchedWithin`／`PlayerToucher`、`DeconBins.Holds`、`BulkHaul.Claims`（2.23.0） | 哨站閘門算進值班的人；拿東西把關的事實由各功能提供（2.22.1） |
 | `Phases.Set` × 8 | 每秒的連鎖分成第 0–7 段（`ItemScan.Swap` … `Outcomes.Slice`） | `<RuntimeFixes slicer>` 開著時，畫格驅動（think 掛鉤）每格畫面跑一段；`WorldState.Refreshed` 留作 slicer=false 的舊路（2.22.4） |
 | `ShipMode.Signals` | `ShipSignalSource.Read` | 全船狀態（L0）讀事故、交戰、進水和召回，不直接叫功能（2.22.4） |
 | `Speech.ShipCrisis`、`HomeScope.SubNeedsHands` | `ShipMode.Live` 時接 `ShipMode.Crisis`、`ShipMode.NeedsHands` | 無線電的危急和哨站人手照全船狀態；`shipmode` 關時照舊旗標（2.22.4） |
@@ -1492,7 +1495,7 @@ flowchart TD
 | 其他 mod 的轉接器（2.22.2） | `Integrations/<mod>/`；事實和修正用 `cwp_compat` 看 |
 | 戰備換裝和換回（2.21.3，`<GearFixes>`） | `Logistics/CombatGear`（`.Plan.cs` 觸發和規劃、`.Trip.cs`、`.Restore.cs`；`.Ports.cs` 對其他模組的呼叫）；接敵時鐘：`Domain/Gear/ContactClock.cs`；敵船：`Combat/Turrets/Gunnery.Craft.cs`；換衣服本身：`Logistics/Outfit/Outfit.Swap.cs`（lint R16） |
 | 護甲在戰鬥中的評分（2.21.3，`<GearFixes rating firstpick>`） | `Logistics/Outfit/Outfit.Threats.cs`、`.Durability.cs`、`.Rating.cs`（同一張防護表）；敵人組合：`Domain/Gear/ThreatMix.cs` |
-| 誰去砲塔、戰鬥崗位、BOSS 戰 | `Combat/Turrets`；誰坐哪座：`Gunnery.Planner.cs`（座位指派，純規則）、`Gunnery.Lead.cs`（領頭的敵人、「打得到」）、`Gunnery.Sector.cs`（值班的砲塔、第二砲手）、`Gunnery.Plan.cs`（戰鬥崗位）、`Gunnery.Fight.cs`（`Move`） |
+| 誰去砲塔、戰鬥崗位、BOSS 戰 | `Combat/Turrets`；誰坐哪座：`Gunnery.Planner.cs`（座位指派，純規則）、`Gunnery.Lead.cs`（領頭的敵人、「打得到」）、`Gunnery.Seat.cs`（值班的座位）、`Gunnery.Sector.cs`（照敵蹤轉向、第二砲手）、`Gunnery.Plan.cs`（戰鬥崗位）、`Gunnery.Fight.cs`（`Move`） |
 | 砲塔掩護得到船外哪裡（射界、武器種類），決定船外有敵人時要不要把人留在船上 | `Combat/Turrets/FieldsOfFire*.cs` |
 | 誰治療誰、先後順序 | `Medical/FirstAid`、`Medical/Triage` |
 | 誰是病人、誰危急（船員、玩家、乘客、居民、任務要救的人） | `Medical/FirstAid/Patients.Kinds.cs`、`Patients.Urgency.cs`、`Patients.Mission.cs` |
@@ -1531,7 +1534,7 @@ flowchart TD
 | 直接寫在程式裡的台詞的譯文（2.23.1） | 用 `tools/texts.py` 改 `Texts/Lines/Said.<語言>.xml`（F3 的在 `Texts/Log/`）；`Foundation/Languages` |
 | 救治、抬人、求醫上板；依技能選照顧者 | `Medical/FirstAid/Patients.Publish.cs`、`Patients.Appraise.cs` |
 | CPR 跑腿 | `Medical/FirstAid/Resuscitation.Fetch.cs`（決定）、`Teamwork/Assistance/Teamwork.LifeSaver.cs`（工作板關掉時的跑腿） |
-| 砲位、值班、駕駛、待命、潛水衣的租約 | `Combat/Turrets/Gunnery.Board.cs`、`Gunnery.Leases.cs`；`Navigation/Helm/HelmWatch.Board.cs`；`Logistics/DivingGear/DivingGear.Board.cs` |
+| 砲位、駕駛、待命、潛水衣的租約 | `Combat/Turrets/Gunnery.Board.cs`、`Gunnery.Leases.cs`；`Navigation/Helm/HelmWatch.Board.cs`；`Logistics/DivingGear/DivingGear.Board.cs` |
 | 反應爐的燃料棒（2.27.0：`Fuel` 種類是獨占的工作，不再有留守） | `DamageControl/Reactor/ReactorFuel.Watching.cs`（什麼時候）、`.Pick.cs`（哪一根）、`.Job.cs` 和 `AIObjectiveSwapRod.cs`（那一趟、在爐邊等）、`.Owner*.cs`（誰去）；計算：`Domain/Fuel/FuelClock.cs` |
 | 砲口射線：有人操作的砲塔射線上不站人、有人在射線上就不發（2.22.0.2，`<CombatFixes muzzlelanes playerguard turretlane lanerescue>`；2.22.6.1：從砲口起算、轉軸後不算、牆後的人不算、叫擋砲的人讓開，`<CombatFixes muzzlefrom lanewall laneshoo>`） | `Combat/Turrets/FiringLanes.cs`（射線、路線加權）、`.Muzzle.cs`（2.22.6.1：砲彈離開的位置、牆的判斷、bot 砲手的檢查）、`.Guard.cs`（`TryLaunch` 擋砲、按扳機計數、叫人讓開）、`.Crew.cs`（離開射線、救人等待）；肢體膠囊和爆炸範圍：`Combat/CloseCombat/CloseCombat.Shapes.cs` |
 | 安全拆解 | `Logistics/Empties/Empties.Safe.cs` |
@@ -1546,7 +1549,8 @@ flowchart TD
 | 不變式監視器 I1、I2、I5（2.22.0） | `App/Outcomes/Outcomes.Invariants.cs`、`Outcomes.ClockOwner.cs`、`Outcomes.Progress.cs`、`Outcomes.PlayerFirst.cs` |
 | 船下沉時上浮（2.22.0，`<ShipFixes ascend>`） | `Navigation/Helm/HelmWatch.Ascend.cs`、`HelmWatch.AscendHelm.cs` |
 | 下沉時壓載照補、空氣和水壓通報、空氣需求（2.22.0） | `DamageControl/SealGuard/SealGuard.Sinking.cs`；`Teamwork/SubAlert/SubAlert.Air.cs`；`DamageControl/Dispatch/Dispatch.AirNeed.cs` |
-| 母港心跳、家裡的工作、留船值班、休息、`cwp_home`（2.22.1） | `Logistics/HomeLoop` |
+| 母港心跳、家裡的工作、休息、`cwp_home`（2.22.1） | `Logistics/HomeLoop` |
+| 值班：誰值、什麼叫得動他、他的座位（2.27.0） | `Duties/ShipWatch`（`ShipWatch.cs` 角色、`.Spec.cs` 誰來值）、`Domain/Watch/WatchRules.cs`（數字和那張表）、`Combat/Turrets/Gunnery.Seat.cs`（座位） |
 | 聊天要東西、送東西、加工台缺料（2.22.1） | `Teamwork/Requests`；文法和比對：`Domain/Home/ChatRequest.cs`、`ItemMatch.cs` |
 | 玩家的回答 `!買` `!開刀` `!接線`、代為採購、開刀同意、接線幫手（2.23.0） | `Teamwork/Requests/PlayerRequests.Decisions.cs`；`Logistics/Purchase`、`Medical/Surgery/Surgery.Consent.cs`、`Logistics/PowerWiring`；共用的提問：`Domain/Home/PlayerQuestion.cs` |
 | 拿東西的把關、不拿玩家的東西（2.22.1） | `Crew/Ledger/TakeGate.cs`、`Domain/Home/PlayerFirstRule.cs` |

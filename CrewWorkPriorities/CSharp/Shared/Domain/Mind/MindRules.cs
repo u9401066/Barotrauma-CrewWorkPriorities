@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class MindRules
     {
-        /// <summary>The largest personal term in seconds of cost (gunnery draft, helper cost, the warden's walk).</summary>
+        /// <summary>The largest personal term in seconds of cost (gunnery draft, helper cost).</summary>
         public const float SecondsCap = 30f;
         /// <summary>The largest personal term in board points.</summary>
         public const float PointsCap = 100f;
@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
             switch (kind)
             {
                 case WorkKind.Gun:
-                case WorkKind.Watch:
+                case WorkKind.Keep:
                 case WorkKind.Helm:
                 case WorkKind.Standby:
                     // Initiative and sense of duty lower the draft; danger raises it for the risk-averse (tough lowers it).

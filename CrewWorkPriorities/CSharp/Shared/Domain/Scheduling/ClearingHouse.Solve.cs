@@ -17,9 +17,9 @@ namespace CrewWorkPriorities
         /// current holder is a keep; a holder left out is not a release, its lease ends by its own rules), and the notes:
         /// honoured declines, floors waiting, drafts, transfers held back, offers left open and why.
         /// <paramref name="declinedSince"/> is the caller's state between solves (since when every feasible bidder has
-        /// declined each key), updated here; null: no times kept. A tether (the reactor warden) is held beside one exclusive
+        /// declined each key), updated here; null: no times kept. A tether (the ship's watch) is held beside one exclusive
         /// task, so tether offers are cleared first and the other offers then, with the new tether holders tethered (no far
-        /// work) and the churn cap shared: a warden is never moved off its tether just because it was matched to another task.
+        /// work) and the churn cap shared: the watch is never moved off its tether just because it was matched to another task.
         /// </summary>
         public static ClearingPlan Solve(IReadOnlyList<WorkOffer> offers, IReadOnlyList<MemberRow> members, IReadOnlyList<BidRow> bids,
             IReadOnlyList<LeaseRow> leases, double now, IDictionary<WorkKey, double> declinedSince) =>

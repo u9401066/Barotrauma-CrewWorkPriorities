@@ -158,7 +158,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// On the live Life offers: a tethered bot (the reactor warden) is never kept from one by its tether alone while no
+        /// On the live Life offers: a tethered bot (the ship's watch) is never kept from one by its tether alone while no
         /// untethered bot can take it (the life floor), counted here independently over the crew.
         /// </summary>
         private static void TetherLifeSmoke()

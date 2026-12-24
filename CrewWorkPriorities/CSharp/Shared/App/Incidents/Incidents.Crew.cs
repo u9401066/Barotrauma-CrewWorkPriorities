@@ -122,7 +122,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Why CWP keeps this bot from the patient, as its first-aid target check would (null: nothing of CWP's): the rescue
-        /// gate, a stasis or hold, our station's gate, the reactor warden's leash, the work board's Treat lease; 2.22.2: a patient
+        /// gate, a stasis or hold, our station's gate, the ship's watch's tether, the work board's Treat lease; 2.22.2: a patient
         /// down on an enemy vessel (Extract.WhyFor: "倒在敵船（拖出：X / 等掩護 / 沒人能去：原因）").
         /// </summary>
         private static (string Code, string Text)? CwpBlocker(Character patient, Character bot)

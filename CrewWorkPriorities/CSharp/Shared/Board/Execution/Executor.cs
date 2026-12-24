@@ -1,6 +1,6 @@
 // contract 2.21.0 (base commit, revision 2), filled by WP2 core-runtime: the objective → leases binding, the adjustment of
 // the 2.20.7 rules' value after PriorityRules.Rank (fail-open: an exception returns false and is a strike for the kind),
-// and the tether's cap on vanilla's own work beyond the leash (Executor.Tether.cs).
+// and the tether's cap on vanilla's own work off the boat (Executor.Tether.cs).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -105,7 +105,7 @@ namespace CrewWorkPriorities
         /// lease of a kind that is on is bound to the objective and the value changes; false: leave <paramref name="ruled"/>.
         /// Rules (WP2): not a managed bot, an order, <paramref name="vanilla"/> ≥ vanilla's emergency priority or
         /// <paramref name="ruled"/> ≥ <see cref="Untouchable"/> → false; a tethered bot's objective no lease holds whose
-        /// target room is beyond the leash (Roster.TetherBlocks; a life excepted) → min(ruled, 14); no lease bound → false;
+        /// target room is off the boat (Roster.TetherBlocks; a life excepted) → min(ruled, 14); no lease bound → false;
         /// parked and <see cref="KindSpec.ParkCap"/> (a pinned lease only when its owner parked it) →
         /// min(ruled, <see cref="ParkedCap"/>); <paramref name="ruled"/> ≤ 0 → false; else spec.Band(lease, objective, ruled)
         /// clamped to [0, <see cref="Ceiling"/>] (null Band → false). The whole call is inside a try/catch that returns false
@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
             try
             {
                 changed = isBound ? Leased(objective, bot, manager, vanilla, ruled, leases, ref kind, out priority)
-                    : CapBeyondLeash(objective, bot, manager, vanilla, ruled, ref kind, out priority);
+                    : CapOffTheBoat(objective, bot, manager, vanilla, ruled, ref kind, out priority);
             }
             catch (Exception e)
             {

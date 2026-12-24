@@ -66,7 +66,7 @@
   <cwp.setting.homefixes.summary>停靠摘要</cwp.setting.homefixes.summary>
   <cwp.setting.homefixes.summary.desc>停靠穩定後在主控台和無線電說一行摘要。</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.playercare>哨站玩家傷患不受人手上限</cwp.setting.homefixes.playercare>
-  <cwp.setting.homefixes.playercare.desc>在我方哨站受傷的玩家不受哨站人手上限限制；留船值班、看守和召回照舊。</cwp.setting.homefixes.playercare.desc>
+  <cwp.setting.homefixes.playercare.desc>在我方哨站受傷的玩家不受哨站人手上限限制；值班的人和召回照舊。</cwp.setting.homefixes.playercare.desc>
   <cwp.setting.homefixes.handover>哨站搬運換手不砍新的人</cwp.setting.homefixes.handover>
   <cwp.setting.homefixes.handover.desc>哨站搬運換手給別人時，舊的人只收好自己身上的，不再把新的人剛接的工作砍掉；換手不擱置 5 分鐘，玩家剛放的東西不派，留船值班的人不接。關：照 2.22.6。</cwp.setting.homefixes.handover.desc>
   <cwp.setting.homefixes.cleanupcrates>不往原版會清空的貨箱搬</cwp.setting.homefixes.cleanupcrates>
@@ -375,8 +375,8 @@
   <cwp.setting.fieldsoffire.large>多強算大型</cwp.setting.fieldsoffire.large>
   <cwp.setting.fieldsoffire.sight>岩壁擋住不算掩護</cwp.setting.fieldsoffire.sight>
   <cwp.setting.fieldsoffire.sight.desc>砲塔和敵人之間有岩壁時不算掩護。</cwp.setting.fieldsoffire.sight.desc>
-  <cwp.setting.gunnery.watch>砲塔值班</cwp.setting.gunnery.watch>
-  <cwp.setting.gunnery.watch.desc>航行中留一個 bot 在砲塔值班。</cwp.setting.gunnery.watch.desc>
+  <cwp.setting.gunnery.watch>值班</cwp.setting.gunnery.watch>
+  <cwp.setting.gunnery.watch.desc>停靠或航行都有一個 bot 留在船上：換燃料棒、顧破洞和火、巡船，沒事就坐砲塔。</cwp.setting.gunnery.watch.desc>
   <cwp.setting.gunnery.watchpriority>值班的優先度</cwp.setting.gunnery.watchpriority>
   <cwp.setting.gunnery.shift>一班多久（秒）</cwp.setting.gunnery.shift>
   <cwp.setting.gunnery.swapskill>技能高多少才換</cwp.setting.gunnery.swapskill>
@@ -1084,8 +1084,6 @@
   <cwp.setting.combatfixes.armoryammo.desc>船員自行出艙（不是玩家命令的）替手上的槍補彈藥，從不拿武器；護衛結束後才去補。關：原版（出艙不補彈藥）。</cwp.setting.combatfixes.armoryammo.desc>
   <cwp.setting.combatfixes.fightback>邊打邊修</cwp.setting.combatfixes.fightback>
   <cwp.setting.combatfixes.fightback.desc>挨打時（敵船開火、怪物打破船殼）照預估把人手分給砲位和破洞：打得到對方的砲一直有人、有人送彈，除非把砲手叫去補洞才保得住船。先補要緊的洞；預估船會先撐不住時會告訴你往哪裡撤。關：照固定比例留人損管（危急時更多）。</cwp.setting.combatfixes.fightback.desc>
-  <cwp.setting.homefixes.keepwatch>留船值班不亂換人</cwp.setting.homefixes.keepwatch>
-  <cwp.setting.homefixes.keepwatch.desc>值班的人只要在船上、在牽繩範圍內就算在崗，不管在做什麼；原版清掉的值班目標會補回；戰鬥或淹水時不換值班。關：2.22.7 的值班。</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationdefence>哨站遇襲會防守</cwp.setting.homefixes.stationdefence>
   <cwp.setting.homefixes.stationdefence.desc>自家哨站被攻擊時有對策：敵人進來、牆被打破、敵船或敵人攻過來時，雜事和去哨站的差事停下來（只在外面游、啃不破船殼的怪物不管）；會打登艦者的人都打，沒事時守在有人的地方和反應爐旁；船上留一個人。敵人強時，落單的人先等其他人，只等一次，最多 10 秒。真的打不過才全部撤回船上、倒下的人一起帶走；有醒著的玩家在哨站裡就不撤，船從不自己離港。關：原版的戰鬥，加上登艦時原有的反應。</cwp.setting.homefixes.stationdefence.desc>
   <cwp.setting.homefixes.responseorder>應變順序自檢</cwp.setting.homefixes.responseorder>

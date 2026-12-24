@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
                 var l = s.Leases[i];
                 sb.Append(i == 0 ? "\n    " : ",\n    ").Append($"{{\"key\": {Str(l.Key.ToString())}, \"member\": {l.MemberId}, \"name\": {Str(Journal.NameOf(l.MemberId))}, " +
                     $"\"class\": {Str(l.Class.ToString())}, \"hold\": {Str(l.Hold.ToString())}, \"state\": {Str(l.State.ToString())}, \"grantedAt\": {Num(l.GrantedAt)}, " +
-                    $"\"lastBeat\": {Num(l.LastBeat)}, \"worth\": {Num(l.Worth)}, \"tetherHull\": {l.TetherHull}, \"leash\": {Num(l.Leash)}}}");
+                    $"\"lastBeat\": {Num(l.LastBeat)}, \"worth\": {Num(l.Worth)}, \"tetherHull\": {l.TetherHull}}}");
             }
             sb.Append("\n  ],\n  \"bids\": [");
             for (int i = 0; i < s.Bids.Count; i++)

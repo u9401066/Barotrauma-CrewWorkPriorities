@@ -8,9 +8,8 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Turret watch: while the sub is under way one bot always sits at a turret, in shifts by a roster (a stand-in when
-    /// it's called away, the best gunner once a contact is known); it moves to the turret facing the hostiles the crew
-    /// knows about (sonar, periscopes, crew outside, heard).
+    /// Turret watch: whoever has the ship's watch (Duties/ShipWatch) and nothing to do sits at a turret; at sea at the one
+    /// facing the hostiles the crew knows about (sonar, periscopes, crew outside, heard), in port at one near the reactor.
     /// Battle stations: in combat a share of the crew mans the threatened turrets ahead of repairs (skill only ranks
     /// who goes where), the rest stays on damage control and first aid. One planner decides who sits where
     /// (<see cref="PlanPosts"/>).
@@ -29,9 +28,7 @@ namespace CrewWorkPriorities
 
         private const double UpdateInterval = 2.0;
         private const double ScanInterval = 10.0;
-        /// <summary>The watch starts this long after leaving the dock (bots finish stowing gear first).</summary>
-        private const double UndockDelay = 20.0;
-        /// <summary>Watcher busy elsewhere this long (in peace) -> a free crewmate takes over the watch.</summary>
+        /// <summary>The second gunner busy elsewhere this long comes off his turret.</summary>
         private const double HandoverDelay = 20.0;
         /// <summary>A turret whose watch falls through (unreachable, no controller) is skipped this long.</summary>
         private const double FailCooldown = 60.0;
@@ -134,7 +131,6 @@ namespace CrewWorkPriorities
         private static ref double nextScan => ref Mine.nextScan;
         private static ref Character watcher => ref Mine.watcher;
         private static ref AIObjectiveOperateItem watch => ref Mine.watch;
-        private static ref double awaySince => ref Mine.awaySince;
         private static ref string lastNote => ref Mine.lastNote;
         /// <summary>Battle stations also before the first shot: a known hostile within a turret's range (held this long after).</summary>
         private const double AlertHold = 15.0;
@@ -161,9 +157,9 @@ namespace CrewWorkPriorities
         private const double ReleaseDelay = 8.0;
         private static ref double excessSince => ref Mine.excessSince;
 
-        /// <summary>The watch's turret task, the next watcher's on its way during a handover, or the second gunner's (all at the watch's priority).</summary>
-        public static bool IsWatch(AIObjective objective) => objective != null && (objective == watch || objective == incomingWatch || objective == mateWatch);
-        /// <summary>The watcher's own turret task only, not the second gunner's or the next watcher's (other work may take the watcher itself, never those two).</summary>
+        /// <summary>The watch's turret task, the one's he is relieving, or the second gunner's (all at the watch's priority).</summary>
+        public static bool IsWatch(AIObjective objective) => objective != null && (objective == watch || objective == relievedWatch || objective == mateWatch);
+        /// <summary>The watcher's own turret task only, not the second gunner's (other work may take the watcher itself, never him).</summary>
         public static bool IsMainWatch(AIObjective objective) => objective != null && objective == watch;
         public static bool IsPost(AIObjective objective) => postObjectives.Count > 0 && objective != null && postObjectives.Contains(objective);
         /// <summary>
@@ -177,16 +173,20 @@ namespace CrewWorkPriorities
         /// a hand (the dispatch, the helpers) uses <see cref="HoldsPost"/>.
         /// </summary>
         public static bool HoldsPostAny(Character character) => character != null && posts.ContainsKey(character);
-        /// <summary>On the watch, at a battle station or seated at a turret by its profile (a parked seat lease isn't, as for <see cref="HoldsPost"/>).</summary>
+        /// <summary>On the watch at sea, at a battle station or seated at a turret by its profile (a parked seat lease isn't, as for <see cref="HoldsPost"/>).</summary>
         public static bool IsGunner(Character character) => character != null &&
-            ((character == watcher && !SeatParked(watchLease)) || (character == incoming && !SeatParked(incomingLease)) || (character == mate && !SeatParked(mateLease)) ||
+            ((KeepsSeat(character) && !OnlyWaits(character)) || (character == mate && !SeatParked(mateLease)) ||
              HoldsPost(character) || guns.Any(g => g.Gunner == character));
         /// <summary>The seat's lease is parked (2.22.9: gunpost is retired, always on).</summary>
         private static bool SeatParked(BoardLease lease) => lease != null && Parked(lease);
 
-        /// <summary>The watch's own priority; in combat whatever ranks higher, the watch or the profile's gunnery.</summary>
+        /// <summary>
+        /// The watch's own priority; in combat whatever ranks higher, the watch or the profile's gunnery. At a dock, and while he has
+        /// other work on the board, his seat is only where he waits: under every chore, over idling.
+        /// </summary>
         public static float Priority(Character character, AIObjective objective)
         {
+            if (objective == watch && (WorldState.Docked || Leases.Of(character) != null)) { return WaitingRank; }
             // Crisis in peace time: every hand to damage control, the watch waits.
             float priority = DamageControl.Level >= 2 && !WorldState.InCombat ? Config.MinPriority : Settings.WatchPriority;
             var profile = Config.GetProfile(character);
@@ -203,6 +203,7 @@ namespace CrewWorkPriorities
             if (Settings.Off)
             {
                 Release("已關閉");
+                ReleaseMate("已關閉");
                 ReleasePosts(null);
                 return;
             }
@@ -217,30 +218,27 @@ namespace CrewWorkPriorities
             WatchFire(mainSub, now);
             TurretAmmo.Update(mainSub, guns, now);
             AmmoStock.Update(mainSub, guns, now);
-            // 2.22.9 K3 (D1): a kind off (board mode off or shadow, or struck out) means vanilla: no post (Gun) or no watch
-            // (Watch) is kept, and the ones the planner had are let go with the reason (PostsOn, WatchKept, PostsOffWhy).
+            // 2.22.9 K3 (D1): the kind off (board mode off or shadow, or struck out) means vanilla: no post is kept, and the ones the
+            // planner had are let go with the reason (PostsOn, PostsOffWhy).
             string postsOff = PostsOffWhy;
-            string watchOff = Settings.Watch ? "值班交給原版（工作板的值班沒開）" : "已關閉";
             // 2.20.7: one owner of who sits where. Battle stations take the watch (and its second gunner) over as
             // posts, so the watch's own moves never compete with the posts' planner.
             BossWatch(mainSub, now);
             bool stations = Stations(now);
             if (PostsOn && stations)
             {
-                StandTo(now);
-                // Not quiet: no shift change right after the fight (the watch's own update doesn't run meanwhile).
-                Tally(now);
+                if (!atStations) { StandTo(); }
                 UpdatePosts(mainSub, prefab, now);
                 ReportFire(mainSub, now);
             }
             else
             {
                 ReleasePosts(postsOff ?? (alerted ? "敵人離開射程" : "戰鬥結束或不用再掩護"));
-                if (WatchKept) { UpdateWatch(mainSub, prefab, now); }
-                else { Release(watchOff); }
+                UpdateSeat(mainSub, prefab, now);
             }
-            // 2.21.0: the seats just decided hold their leases on the work board (Gun / Watch kinds on; nothing otherwise).
-            SyncLeases(mainSub, now);
+            if (!Settled) { lastAlarm = now; }
+            // 2.21.0: the seats just decided hold their leases on the work board (the Gun kind on; nothing otherwise).
+            SyncLeases(now);
             atStations = stations;
             Callout(mainSub, stations, now);
             BattleCallouts(mainSub, stations, now);
@@ -275,8 +273,8 @@ namespace CrewWorkPriorities
         {
             if (Settings.Off) { return "砲塔：值班與砲手調度已關閉"; }
             string duty = (watcher == null ? "無" : $"{watcher.Name} @ {GunOf(watch)?.Name ?? "?"}" +
-                (double.IsNaN(awaySince) ? "" : $"（暫離 {GameClock.Now - awaySince:0} 秒）")) +
-                (mate == null ? "" : $"＋第二砲手 {mate.Name} @ {GunOf(mateWatch)?.Name ?? "?"}") + RosterText();
+                (relieved == null ? "" : $"（{relieved.Name} 等他坐好才下來）")) +
+                (mate == null ? "" : $"＋第二砲手 {mate.Name} @ {GunOf(mateWatch)?.Name ?? "?"}") + ShipWatch.Turns();
             string list = guns.Count == 0 ? "（沒有砲塔）" : string.Join("、", guns.Select(g =>
                 $"{g.Name} 威脅 {g.Threat:0.#} {(g.Gunner != null ? g.Gunner.Name : g.Busy ? "有人" : "無人")}"));
             string stations = posts.Count == 0 ? "" : $"｜戰鬥崗位 {string.Join("、", posts.Select(p => $"{p.Key.Name}@{p.Value.Gun.Name}"))}（留 {Reserve} 人損管/急救）";

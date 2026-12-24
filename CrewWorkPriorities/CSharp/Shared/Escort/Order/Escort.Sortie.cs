@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
         private static Dictionary<int, SortieCall> sortieCalls => Mine.sortieCalls;
         /// <summary>Targets to forget (reused).</summary>
         private static readonly List<int> sortieGone = new List<int>();
-        /// <summary>The roster's far-work need of a sortie (a tethered bot, the reactor warden, stays aboard), as PickReinforcement's.</summary>
+        /// <summary>The roster's far-work need of a sortie (a tethered bot, the ship's watch, stays aboard), as PickReinforcement's.</summary>
         private static readonly FreeNeed SortieNeed = new FreeNeed(WorkKind.Errand, WorkClass.Station, float.NaN, null, FreeFlags.Far | FreeFlags.MainSub,
             FreeClaims.Unfit | FreeClaims.Caregiver | FreeClaims.FireTeam | FreeClaims.Rescuer | FreeClaims.Buddy | FreeClaims.Breach);
 

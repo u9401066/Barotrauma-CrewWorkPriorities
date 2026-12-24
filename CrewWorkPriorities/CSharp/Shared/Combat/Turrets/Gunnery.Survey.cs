@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
                 }
             }
             // 2.21.0 with the Gun kind on: a player at a turret through PlayerWatch (one definition, a grace after they leave).
-            // How long a player has sat there is kept with the Watch kind on too: the watch comes off a player's turret.
+            // How long a player has sat there is kept for the watch too: it comes off a player's turret.
             bool board = GunOn;
             bool track = board || WatchOn;
             foreach (var g in guns)
@@ -113,7 +113,8 @@ namespace CrewWorkPriorities
                     foreach (var g in guns.Where(g => c.IsAnySelectedItem(g.Controller.Item))) { g.Busy = true; }
                     continue;
                 }
-                if (c.AIController is not HumanAIController ai || !WorldState.IsAvailable(c)) { continue; }
+                // At a dock the watch only waits at his periscope: he counts as no gunner (Gunnery.Seat.cs).
+                if (c.AIController is not HumanAIController ai || !WorldState.IsAvailable(c) || OnlyWaits(c)) { continue; }
                 if (ai.ObjectiveManager.CurrentObjective is not AIObjectiveOperateItem op || op.Component is not Turret turret) { continue; }
                 var gun = guns.FirstOrDefault(g => g.Turret == turret);
                 if (gun == null) { continue; }

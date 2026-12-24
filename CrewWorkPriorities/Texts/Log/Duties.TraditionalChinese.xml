@@ -13,4 +13,6 @@
   <!-- Duties/Investigation/Investigation.cs -->
   <cwplog.4c6f1f2f>[0] 沒看成 [1]（[2]）</cwplog.4c6f1f2f>
   <cwplog.ecf47b45>被叫去做別的</cwplog.ecf47b45>
+  <!-- Duties/ShipWatch/ShipWatch.Spec.cs -->
+  <cwplog.d2584e71>[0] 值班（[1]，本回合 [2] 分）</cwplog.d2584e71>
 </infotexts>

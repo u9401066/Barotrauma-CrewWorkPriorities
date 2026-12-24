@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
                 return;
             }
             var top = rows.OrderByDescending(r => r.Row.Weight).First();
-            var speaker = SubWatch.Watcher ?? Speech.Anyone(c => HomeScope.IsAtHome(c));
+            var speaker = ShipWatch.Watcher ?? Speech.Anyone(c => HomeScope.IsAtHome(c));
             if (speaker == null) { return; }
             string text = Lines.Get("house.dock", "到家了，最要緊的是：[item]。", ("item", SaidLine(top.Row)));
             if (Speech.Say(speaker, Talk.Report, Topic.Readiness, text, "cwphousedock", DockHold, crew: true) && top.Name == PowerName) { StationPower.Told(now); }

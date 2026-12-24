@@ -28,8 +28,8 @@ namespace CrewWorkPriorities
         public const string Mind = "心智";
         /// <summary>Area tag: traits (unknown trait, overrides).</summary>
         public const string Trait = "性格";
-        /// <summary>Area tag: the reactor's fuel and its warden.</summary>
-        public const string Fuel = "燃料";
+        /// <summary>Area tag: the ship's watch.</summary>
+        public const string Watch = "值班";
         /// <summary>How many lines cwp_board log keeps.</summary>
         public const int Keep = 200;
         /// <summary>An identical line is printed at most once in this many seconds.</summary>

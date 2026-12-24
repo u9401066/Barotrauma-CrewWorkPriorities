@@ -8,7 +8,6 @@
   <cwpline.care.runner.self>[item]を持ってこられる人がいないので、自分で取りに行きます。心肺蘇生を少し中断します。</cwpline.care.runner.self>
   <!-- 2.22.10.1 (bringacross): a remedy brought over the dock for a patient who needs no CPR. -->
   <cwpline.care.runner.across>[runner]、[p]に必要な[item]はドッキングの向こう側にあります。持ってきてください！</cwpline.care.runner.across>
-  <!-- 2.21.1 (7a, <CareFixes surgeryroster>): the reactor warden goes to operate because nobody else can. [who] who takes the reactor over. -->
   <!-- 2.22.6 (SPEC-2.22.6 §9): care on the work board; written by the integrator at C0, said by K1 (care.*), K3 (outside.*), K4 (care.craft.crisis, evac.carry). -->
   <cwpline.care.nobody>[player]、今はそちらに行ける人がいません（[why]）。[advice]</cwpline.care.nobody>
   <!-- 2.22.6 review: care.nobody's [why], short and in the player's language. -->

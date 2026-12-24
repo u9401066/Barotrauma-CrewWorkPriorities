@@ -351,7 +351,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (c == charge || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
-                // 2.21: the common part through the roster (far work: a tethered bot, the reactor warden, stays aboard).
+                // 2.21: the common part through the roster (far work: a tethered bot, the ship's watch, stays aboard).
                 // R36 kept helpboard 2.23: this pick runs only with helpboard off or the board's jobs off (Escort.Sortie.cs).
                 if (!RosterSweep.Free(c, SortieNeed, "Escort.PickReinforcement")) { continue; }
                 // From aboard (while the sub can spare one), or already out there near them without an order (2.20.4).

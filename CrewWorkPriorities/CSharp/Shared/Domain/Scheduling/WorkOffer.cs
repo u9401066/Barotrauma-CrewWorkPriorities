@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
         Armed = 8,
         /// <summary>Must wear a diving suit to get there.</summary>
         Suit = 16,
-        /// <summary>Far work: outside, an escort, another sub or station, a long trip. A tethered bot (the reactor warden) refuses it.</summary>
+        /// <summary>Far work: outside, an escort, another sub or station, a long trip. A tethered bot (the ship's watch) refuses it.</summary>
         Far = 32,
         /// <summary>A player is the one helped (a wounded player, a player to carry or cover): a mind never declines it (floor F-player).</summary>
         ForPlayer = 64,

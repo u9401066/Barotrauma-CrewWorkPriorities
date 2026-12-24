@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
             bool deliver = offer.Key.Kind == WorkKind.Deliver;
             if (job.Place == HomePlace.Station)
             {
-                if (SubWatch.IsWatch(bot)) { return float.PositiveInfinity; }
+                if (ShipWatch.IsWatch(bot)) { return float.PositiveInfinity; }
                 if (deliver ? HomeScope.Tethered(bot) != null
                     : HomeScope.Station != null && HomeScope.WhyNotAt(bot, HomeScope.Station, HomeWork.Upkeep, false, quiet: true) != null) { return float.PositiveInfinity; }
             }
@@ -87,7 +87,7 @@ namespace CrewWorkPriorities
             if (job == null || bot == null) { return null; }
             if (job.Place == HomePlace.Station && offer.Key.Kind != WorkKind.Deliver)
             {
-                if (SubWatch.IsWatch(bot)) { return "留船值班"; }
+                if (ShipWatch.IsWatch(bot)) { return "值班"; }
                 if (HomeScope.Station != null && HomeScope.WhyNotAt(bot, HomeScope.Station, HomeWork.Upkeep, false, quiet: true) is string gate) { return "哨站先不派：" + gate; }
             }
             return OnHomeErrand(bot) ? "在做別的家務" : "做不到或到不了";

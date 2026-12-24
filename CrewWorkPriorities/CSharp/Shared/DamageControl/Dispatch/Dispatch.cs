@@ -227,7 +227,7 @@ namespace CrewWorkPriorities
                     Medic = WorldState.IsCaregiver(c),
                     Designated = reactors.Any(i => DamageControl.ReactorHand(i) == c),
                     Allotted = job => SealGuard.AllottedTo(c, job.Gaps),
-                    // 2.21.0: nothing beyond a tethered bot's leash (the reactor warden), the reactor's own room aside.
+                    // 2.21.0: nothing off the boat for a tethered bot (the ship's watch).
                     Barred = job => SealGuard.Bars(c, job.Item, job.Clock) || Roster.TetherBlocks(c, job.Item?.CurrentHull ?? job.Hull),
                     Skill = job => Skill(c, job)
                 });

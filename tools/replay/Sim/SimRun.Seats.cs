@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>No alarm: the posts go; one stands watch at sea, the one who stood least first (Gunnery.Rotation).</summary>
+        /// <summary>No alarm: the posts go; one stands watch at sea, the one who stood least first (ShipWatch).</summary>
         private void Quiet()
         {
             foreach (var t in tasks.Where(t => !t.Over && (t.Kind == SimKind.Gun || t.Kind == SimKind.Reserve)).ToList()) { Finish(t, done: true); }

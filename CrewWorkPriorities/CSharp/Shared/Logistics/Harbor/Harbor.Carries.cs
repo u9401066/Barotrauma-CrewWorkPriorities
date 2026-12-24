@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
         {
             if (carry.Items.Count == 0 || value <= 0f || carries.ContainsKey(carry.Key) || HomeJobs.Of(carry.Key) != null) { return false; }
             var lead = carry.Items[0];
-            // 2.22.6.1 (H4): a station carry is far work, so a tethered bot (the sub watch, the reactor warden) is never given
+            // 2.22.6.1 (H4): a station carry is far work, so a tethered bot (the ship's watch) is never given
             // one, also not in the solve that grants its watch (the matrix's Tether block sees the new watch lease's row).
             var needs = (Fixes.HarborHandover.On ? WorkNeeds.Far : WorkNeeds.None) | (carry.Floor ? WorkNeeds.BothHands : WorkNeeds.None);
             var offer = new WorkOffer(carry.Key, carry.Label, Audit.Mechanism.Harbor, value, siteHull: lead.CurrentHull?.ID ?? 0, cls: HomeTasks.ClassOf(carry.Task), needs: needs);

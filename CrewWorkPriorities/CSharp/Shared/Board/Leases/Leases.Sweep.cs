@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
                 return;
             }
             // Out cold, paralysed or without hands: no work at all, of any class (Casualty drops the wounded state once a bot
-            // is down, so Unfit alone would let a downed warden hold the reactor and keep 2.20.7 out). Its own needs stay.
+            // is down, so Unfit alone would let a downed bot hold on to his work). Its own needs stay.
             if (lease.Hold != LeaseHold.Pinned && !WorldState.IsAble(bot))
             {
                 End(lease, LeaseEnd.Unfit, "倒下了", silent: false, EndCause.Unfit, Audit.Mechanism.Sweep);

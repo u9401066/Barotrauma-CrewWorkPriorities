@@ -80,6 +80,8 @@ namespace CrewWorkPriorities
             // Weapons, turrets and husks.
             Armory.Register(),
             Gunnery.Register(),
+            // 2.27.0: who stays with the boat (its seat is the gunnery's).
+            ShipWatch.Register(),
             // What the turrets cover outside (asked before a hostile out there keeps someone aboard).
             FieldsOfFire.Register(),
             AmmoStock.Register(),
@@ -135,7 +137,7 @@ namespace CrewWorkPriorities
             // 2.23.0 (K4): large piles of them by crate, after the routine whose survey names them; the residents who lend a hand.
             BulkHaul.Register(),
             StationHands.Register(),
-            // 2.22.1 母港自主: the home loop (mode, backlog, the sub watch, the rest), after every 2.20.7 home routine above (they
+            // 2.22.1 母港自主: the home loop (mode, backlog, the rest), after every 2.20.7 home routine above (they
             // pick their bots first and count as its backlog); then what publishes home jobs: the players' requests, the stock
             // targets with their crafting and the decon bin, and the station's spares, surplus, tidying and docked summary.
             HomeLoop.Register(),

@@ -27,7 +27,8 @@ namespace CrewWorkPriorities
             // The suit run when it is urgent (its own room about to crush it: SuitRun.Urgent, priority 96) is a reflex too.
             Roster.InReflex = c => FireSafety.Escaping(c) || Meltdown.Evacuating(c) || SelfRescue.IsBreaching(c) || SuitRun.Urgent(c);
             Roster.Claimed = Claimed;
-            Roster.KeptAtPost = Gunnery.KeptAtPost; // 2.25.2: a gunner under fire stays at the gun
+            // 2.27.0: what the watch isn't called off for; 2.25.2: a gunner under fire stays at the gun.
+            Roster.KeptAtPost = (Character c, in FreeNeed need) => ShipWatch.Stays(c, need) ?? Gunnery.KeptAtPost(c, need);
             // 2.22.1: docked at home, vanilla's cleanup spinning on refused items is idle too (HomeLoop.IdleLike).
             // 2.25.0 (W3): idle on purpose, and why a home job costs a bot infinity (for the idle count's reasons).
             IdleWatch.OnPurpose = RestsOnPurpose;
@@ -37,7 +38,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Why an idle bot stands there on purpose (null: it doesn't): a player's order, standing by (told to, or kept back by the
-        /// board as a reserve for repairs or patients, 2.26.0), a post it is tethered to, the sub watch, wounds; docked with the
+        /// board as a reserve for repairs or patients, 2.26.0), the watch seated at his turret, wounds; docked with the
         /// home's work done, the rest.
         /// </summary>
         private static string RestsOnPurpose(Character c)
@@ -45,8 +46,8 @@ namespace CrewWorkPriorities
             var manager = (c.AIController as HumanAIController)?.ObjectiveManager;
             if (manager?.CurrentObjective is AIObjectiveStandBy) { return "待命"; }
             if (Roster.Ordered(manager)) { return "照玩家命令"; }
-            if (SubWatch.IsWatch(c)) { return "留船值班"; }
-            if (Leases.TetherOf(c) != null) { return "守著崗位"; }
+            // The watch rests on purpose only at his turret; standing about he is as idle as anybody.
+            if (ShipWatch.IsWatch(c) && Leases.AtTurret(c)) { return "值班（坐砲塔）"; }
             if (Leases.CurrentOf(c) is BoardLease { Hold: LeaseHold.Reserve }) { return "待命"; }
             if (Roster.Unfit(c)) { return "受傷或輪休"; }
             return HomeLoop.Resting ? "家裡的事做完了，休息" : null;

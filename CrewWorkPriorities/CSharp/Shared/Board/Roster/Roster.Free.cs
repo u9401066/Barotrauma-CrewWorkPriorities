@@ -82,9 +82,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A tethered bot (the reactor warden) refuses far work and work whose room is beyond its leash (null: no objection).
-        /// Life work is refused by the tether only while an untethered bot could take it (the life floor: nobody else → the
-        /// tether doesn't stand in the way, and Admit's GrantAndDropTether or the warden's relief takes over). "Could" is
+        /// A tethered bot (the ship's watch) refuses far work and work off the boat (Leases.Beyond; null: no objection).
+        /// Life work, and the ship's own, is refused by the tether only while an untethered bot could take it (the life floor: nobody else → the
+        /// tether doesn't stand in the way, and Admit's GrantAndDropTether takes over). "Could" is
         /// only the roster's common part; a site whose own extras (the patient, the rescuer, a suit, its busy test) left
         /// nobody asks again with <see cref="FreeFlags.LifeFloor"/>, and the tether then gives way.
         /// </summary>
@@ -93,14 +93,12 @@ namespace CrewWorkPriorities
             var tether = Leases.TetherOf(bot);
             if (tether == null) { return null; }
             string why = string.IsNullOrEmpty(tether.TetherWhy) ? "走不開" : tether.TetherWhy;
-            bool beyond = (need.Flags & FreeFlags.Far) != 0 ||
-                (need.Site != null && tether.TetherHull != null && HullChart.Seconds(need.Site, tether.TetherHull) > tether.Leash);
-            if (!beyond) { return null; }
-            if (need.Class == WorkClass.Life && ((need.Flags & FreeFlags.LifeFloor) != 0 || !UntetheredCould(need, bot))) { return null; }
+            if ((need.Flags & FreeFlags.Far) == 0 && !Leases.Beyond(tether, need.Site)) { return null; }
+            if (need.Class <= WorkClass.Ship && ((need.Flags & FreeFlags.LifeFloor) != 0 || !UntetheredCould(need, bot))) { return null; }
             return why;
         }
 
-        /// <summary>Another bot without a tether could take work with this need now (no recursion: untethered bots never reach the Life branch).</summary>
+        /// <summary>Another bot without a tether could take work with this need now (no recursion: untethered bots never reach that branch).</summary>
         internal static bool UntetheredCould(in FreeNeed need, Character except)
         {
             foreach (var c in BotsNow(scanUntethered))
@@ -112,15 +110,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// For vanilla's own target loops (the IsValidTarget postfixes of leaks, repairs, fires, cleanup, rescue) and the idle
-        /// room: true when a tethered bot's target room is beyond its leash, unless <paramref name="life"/> (a patient whose
+        /// room: true when a tethered bot's target room is off the boat, unless <paramref name="life"/> (a patient whose
         /// life has a clock).
         /// </summary>
-        public static bool TetherBlocks(Character bot, Hull target, bool life = false)
-        {
-            if (life || bot == null || target == null) { return false; }
-            var tether = Leases.TetherOf(bot);
-            return tether != null && tether.TetherHull != null && HullChart.Seconds(target, tether.TetherHull) > tether.Leash;
-        }
+        public static bool TetherBlocks(Character bot, Hull target, bool life = false) => !life && Leases.Beyond(Leases.TetherOf(bot), target);
 
         /// <summary>The room a tethered bot idles in (its tether's room; null: not tethered).</summary>
         public static Hull TetherHull(Character bot) => Leases.TetherOf(bot)?.TetherHull;

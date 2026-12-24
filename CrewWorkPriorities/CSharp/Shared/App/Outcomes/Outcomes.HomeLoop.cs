@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
                 foreach (var bot in Roster.Bots)
                 {
                     looked++;
-                    if (SubWatch.IsWatch(bot) || Leases.TetherOf(bot) != null || Leases.Of(bot) != null) { continue; }
+                    if (Leases.TetherOf(bot) != null || Leases.Of(bot) != null) { continue; }
                     double since = HomeLoop.IdleSince(bot);
                     if (double.IsNaN(since) || now - since < IdleLimit) { continue; }
                     var job = HomeJobs.OpenFor(bot);
@@ -45,9 +45,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// I10 留船值班 (SPEC §10): docked past settle with the watch switch on and at least two managed bots, nobody aboard
-        /// holds the Keep lease (or the warden's tether) for more than 30 s. One line per stay. Its case is the stay while a
-        /// watch is wanted.
+        /// I10 留船值班 (SPEC §10): docked at home past settle with the ship's watch wanted, nobody aboard holds the Keep lease for more
+        /// than 30 s. One line per stay. Its case is the stay while a watch is wanted.
         /// </summary>
         private sealed class SubWatchMonitor : InvariantMonitor
         {
@@ -60,17 +59,17 @@ namespace CrewWorkPriorities
             /// <summary>"留船值班".</summary>
             public override string Words => "留船值班";
 
-            /// <summary>The wanted watch missing aboard for <see cref="MissingLimit"/> s (SubWatch.MissingSince), with who holds it if anyone.</summary>
+            /// <summary>The wanted watch missing aboard for <see cref="MissingLimit"/> s (ShipWatch.MissingSince), with who holds it if anyone.</summary>
             public override int Check(double now, List<Violation> into)
             {
-                if (!SubWatch.Wanted) { return 0; }
-                double since = SubWatch.MissingSince;
+                if (!ShipWatch.Wanted || HomeLoop.Stay is not (HomeMode.Docked or HomeMode.Busy)) { return 0; }
+                double since = ShipWatch.MissingSince;
                 if (!double.IsNaN(since) && now - since >= MissingLimit)
                 {
-                    var holder = SubWatch.Watcher;
+                    var holder = ShipWatch.Watcher;
                     string who = holder == null ? "沒有人拿值班" : $"{holder.Name} 拿了值班但不在船上";
                     into.Add(new Violation(Id, $"I10:{HomeLoop.StayNumber}",
-                        $"I10 停靠 {now - since:0} 秒沒有人在船上值班（{who}；能做事的 bot {SubWatch.Fit} 個）", WorkClass.Station, Audit.Mechanism.HomePort));
+                        $"I10 停靠 {now - since:0} 秒沒有人在船上值班（{who}；能做事的 bot {ShipWatch.Fit} 個）", WorkClass.Station, Audit.Mechanism.Clearing));
                 }
                 return 1;
             }

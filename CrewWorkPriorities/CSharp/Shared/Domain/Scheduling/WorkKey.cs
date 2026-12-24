@@ -7,7 +7,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// What kind of work a task on the crew work board is (2.21.0). The first eleven are the kinds the board can grant
-    /// (&lt;Board kinds&gt;); Help, Cover and Relief are requests made by a bot's mind or a feature for one of them; FireTeam,
+    /// (&lt;Board kinds&gt;); Help and Cover are requests made by a bot's mind or a feature for one of them; FireTeam,
     /// DamageDuty, DoorJob and Errand are 2.20 claims registered as leases (phase 3) and still granted by their old owners.
     /// </summary>
     internal enum WorkKind
@@ -24,10 +24,8 @@ namespace CrewWorkPriorities
         SelfCare,
         /// <summary>A battle post or the second gunner at one turret.</summary>
         Gun,
-        /// <summary>The standing turret watch.</summary>
-        Watch,
         /// <summary>The helm watch (holding the sub while a player is outside, or steering when nobody does).</summary>
-        Helm,
+        Helm = 7, // the numbers are what a recorded board says (6 was the gun watch, now Keep's)
         /// <summary>Staying free for care (Sub 0) or damage control (Sub 1): a reserve without an objective of its own.</summary>
         Standby,
         /// <summary>Fetching and putting on a diving suit before it is urgent (pinned).</summary>
@@ -40,17 +38,15 @@ namespace CrewWorkPriorities
         Help,
         /// <summary>A request: go with a crewmate into a room with a known hostile.</summary>
         Cover,
-        /// <summary>A request: take over a continuous task from its holder (Target and Sub name the task: Sub is the old kind).</summary>
-        Relief,
         /// <summary>2.20 claim: a member of a fire team.</summary>
-        FireTeam,
+        FireTeam = 15, // 14 was a request nobody ever made
         /// <summary>2.20 claim: a damage-control duty given by the dispatch.</summary>
         DamageDuty,
         /// <summary>2.20 claim: closing or opening a door for a flood or a fire.</summary>
         DoorJob,
         /// <summary>2.20 claim: any other one-bot job of a feature (a latch: crafting, blood, an ammo run, a trip).</summary>
         Errand,
-        /// <summary>2.22.1: the sub watch while docked at home (one bot aboard for the reactor, fires and leaks; a tether).</summary>
+        /// <summary>The ship's watch (2.27.0; from 2.22.1 only docked at home): one hand who stays with the boat; a tether.</summary>
         Keep,
         /// <summary>2.22.1: bringing a human player what they asked for or what their fabricator lacks (Sub: the HomeTask).</summary>
         Deliver,
@@ -71,7 +67,7 @@ namespace CrewWorkPriorities
         Life = 0,
         /// <summary>The ship (flooding, power, fire).</summary>
         Ship = 1,
-        /// <summary>A station (gun, watch, helm, the reactor warden while nothing is due).</summary>
+        /// <summary>A station (gun, watch, helm).</summary>
         Station = 2,
         /// <summary>Helping a crewmate.</summary>
         Support = 3,
@@ -86,7 +82,7 @@ namespace CrewWorkPriorities
     {
         /// <summary>Occupies the bot: at most one per bot.</summary>
         Exclusive,
-        /// <summary>Keeps the bot within a walk of a place (the reactor warden): at most one per bot, beside one exclusive lease inside the leash.</summary>
+        /// <summary>Keeps the bot aboard (the ship's watch): at most one per bot, beside one exclusive lease aboard.</summary>
         Tether,
         /// <summary>The bot's own need (self-care, its suit): never blocks other work, ordered by the same scale.</summary>
         Pinned,
@@ -101,7 +97,7 @@ namespace CrewWorkPriorities
         public readonly WorkKind Kind;
         /// <summary>The game entity id of what the work is about (0: none).</summary>
         public readonly int Target;
-        /// <summary>A small sub-key (a slot family, the old kind of a relief, 0 usually).</summary>
+        /// <summary>A small sub-key (a slot family, 0 usually).</summary>
         public readonly int Sub;
 
         /// <summary>2.21.1: the sub-key of an open, read-only offer (<see cref="WorkOffer.Advisory"/>: a damage-control threat nobody was sent to).</summary>
@@ -152,9 +148,9 @@ namespace CrewWorkPriorities
         /// <summary>The kinds the board can grant (the default of &lt;Board kinds&gt;; "suit" names SuitUp and StowSuit; 2.22.1 adds keep, deliver, restock).</summary>
         public static readonly WorkKind[] Granted =
         {
-            WorkKind.Treat, WorkKind.Carry, WorkKind.SeekCare, WorkKind.SelfCare, WorkKind.Gun, WorkKind.Watch, WorkKind.Helm,
+            WorkKind.Treat, WorkKind.Carry, WorkKind.SeekCare, WorkKind.SelfCare, WorkKind.Gun, WorkKind.Helm,
             WorkKind.Standby, WorkKind.SuitUp, WorkKind.StowSuit, WorkKind.Fuel,
-            // 2.22.1 母港自主: the sub watch and the home jobs (board-solved; nothing publishes them until the packages do).
+            // 2.22.1 母港自主: the ship's watch and the home jobs (board-solved).
             WorkKind.Keep, WorkKind.Deliver, WorkKind.Restock,
             // 2.22.2 (C0): BoardJobs (K4), the boarding party and the extraction (K3); nothing publishes them until the packages do.
             WorkKind.Job, WorkKind.Boarding, WorkKind.Extract,
@@ -181,7 +177,6 @@ namespace CrewWorkPriorities
             WorkKind.SeekCare => "求醫",
             WorkKind.SelfCare => "自己治療",
             WorkKind.Gun => "砲位",
-            WorkKind.Watch => "值班",
             WorkKind.Helm => "駕駛",
             WorkKind.Standby => "待命",
             WorkKind.SuitUp => "穿潛水衣",
@@ -189,12 +184,11 @@ namespace CrewWorkPriorities
             WorkKind.Fuel => "反應爐",
             WorkKind.Help => "幫忙拿東西",
             WorkKind.Cover => "掩護",
-            WorkKind.Relief => "交班",
             WorkKind.FireTeam => "滅火隊",
             WorkKind.DamageDuty => "損管任務",
             WorkKind.DoorJob => "關門",
             WorkKind.Errand => "差事",
-            WorkKind.Keep => "留船值班",
+            WorkKind.Keep => "值班",
             WorkKind.Deliver => "送給玩家",
             WorkKind.Restock => "母港工作",
             WorkKind.Job => "工作",
@@ -208,7 +202,7 @@ namespace CrewWorkPriorities
         {
             WorkKind.Treat or WorkKind.Help or WorkKind.Boarding or WorkKind.Extract => WorkClass.Life,
             WorkKind.Fuel or WorkKind.FireTeam or WorkKind.DamageDuty or WorkKind.DoorJob => WorkClass.Ship,
-            WorkKind.Gun or WorkKind.Watch or WorkKind.Helm or WorkKind.Standby or WorkKind.Relief or WorkKind.Keep => WorkClass.Station,
+            WorkKind.Gun or WorkKind.Helm or WorkKind.Standby or WorkKind.Keep => WorkClass.Station,
             WorkKind.Carry or WorkKind.SeekCare or WorkKind.SelfCare or WorkKind.Cover or WorkKind.SuitUp or WorkKind.Deliver => WorkClass.Support,
             WorkKind.StowSuit => WorkClass.Chore,
             _ => WorkClass.Upkeep,
@@ -227,6 +221,8 @@ namespace CrewWorkPriorities
         public static bool TryParse(string word, List<WorkKind> into)
         {
             string w = (word ?? "").Trim().ToLowerInvariant();
+            // 2.27.0: the gun watch and the dock watch are one, the ship's.
+            if (w == "watch") { w = "keep"; }
             if (w == "suit") { into.Add(WorkKind.SuitUp); into.Add(WorkKind.StowSuit); return true; }
             foreach (WorkKind k in Enum.GetValues(typeof(WorkKind)))
             {

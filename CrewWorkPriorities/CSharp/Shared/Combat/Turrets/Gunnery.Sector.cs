@@ -9,10 +9,8 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The watch's sector and its second gunner (2.20.7). The watch turns by the lead threat's bearing at once (stay while
     /// its turret covers it, else the closest free one that does, with a hold), not by a distance score. On a contact a
-    /// seated watcher is never stood up: if its turret covers the threat it stays and a better gunner takes a second
-    /// turret that covers it; if not, the watch changes sector, or the better gunner, being closer, takes over while the
-    /// old watcher keeps its seat until the new one has sat down. Battle stations take them over as posts (<see cref="StandTo"/>)
-    /// and give the watch back when they stand down.
+    /// seated watcher is never stood up: a better gunner takes a second turret that covers it. Battle stations take them over
+    /// as posts (<see cref="StandTo"/>).
     /// </summary>
     internal static partial class Gunnery
     {
@@ -56,17 +54,13 @@ namespace CrewWorkPriorities
         internal static int MateTooSoon { get => Mine.MateTooSoon; private set => Mine.MateTooSoon = value; }
         /// <summary>8C-8: the shortest time between two second-gunner picks this round (s; +∞ under two picks).</summary>
         internal static double MateShortest { get => Mine.MateShortest; private set => Mine.MateShortest = value; }
-        /// <summary>The watcher battle stations took over as a post, and its shift so far (it gets the watch back).</summary>
-        private static ref Character stoodDown => ref Mine.stoodDown;
-        private static ref double stoodStint => ref Mine.stoodStint;
-
         /// <summary>The guns as the sector rule sees them for <paramref name="bot"/>: free (not the other watch gunner's), covering the lead after the walk, the walk.</summary>
         private static List<SectorGun> SectorView(Character bot, double now, Gun other)
         {
             var view = new List<SectorGun>(guns.Count);
             foreach (var g in guns)
             {
-                bool free = g != other && g != incomingGun && !g.Busy && (g.Gunner == null || g.Gunner == bot) && Usable(g, bot, now);
+                bool free = g != other && g != GunOf(relievedWatch) && !g.Busy && (g.Gunner == null || g.Gunner == bot) && Usable(g, bot, now);
                 float walk = Walk(bot, g);
                 view.Add(new SectorGun(free, CoversLead(g, walk), walk));
             }
@@ -86,7 +80,7 @@ namespace CrewWorkPriorities
             Share(view, cur, gun, mate, GunOf(mateWatch));
             sectorOut = known && cur >= 0 && !view[cur].Covers ? sectorOut + 1 : 0;
             bool lost = cur < 0 || !view[cur].Free;
-            int to = lost && !known ? IndexOf(PickGun(watcher, now, exclude: gun, other: GunOf(mateWatch)))
+            int to = lost && !known ? IndexOf(PickGun(watcher, now, exclude: gun))
                 : WatchSector(view, cur, known, now - sectorMoveAt, sectorOut, Settings.SectorHold);
             if (to < 0 || to == cur) { return false; }
             var target = guns[to];
@@ -117,52 +111,25 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A contact and a better free gunner (by swapskill): never stands the seated watcher up. Its turret covers the
-        /// threat → the better one takes a second turret that does. It doesn't → the better one takes over only if it gets
-        /// to a covering turret sooner (by more than the switch cost), the old watcher seated until then; else the watch
-        /// changes sector itself. True: a handover was started (nothing else for the watch this update).
+        /// A fresh contact the watch's turret covers, and a better free gunner (by swapskill): he takes a second turret that covers it.
+        /// The seated watcher is never stood up; one whose turret doesn't cover it changes sector himself (<see cref="SteerWatch"/>).
         /// </summary>
-        private static bool Reinforce(Submarine mainSub, OrderPrefab prefab, double now)
+        private static void Reinforce(OrderPrefab prefab, double now)
         {
-            KeepMate(mainSub, prefab, now);
-            if (!FreshLead || WorldState.InCombat || incoming != null || mate != null || watch == null) { return false; }
-            var (bot, _) = BestGunner(mainSub, now, watcher);
-            if (bot == null) { return false; }
-            float mine = watcher.GetSkillLevel(WeaponsSkill), best = bot.GetSkillLevel(WeaponsSkill);
-            if (!BetterGunnerTakes(true, mine, best, Settings.SwapSkill)) { return false; }
-            var own = GunOf(watch);
-            if (own != null && CoversLead(own, Walk(watcher, own)))
+            var mainSub = Submarine.MainSub;
+            if (!Settings.Second || !GunOn || !FreshLead || mate != null || GunOf(watch) is not Gun own || !CoversLead(own, Walk(watcher, own))) { return; }
+            var bot = Roster.Bots.Where(c => !KeepsSeat(c) && !WorldState.IsCaregiver(c) && (Config.GetProfile(c)?.Watch ?? 1f) > 0f && WorldState.IsAboard(c, mainSub) && Roster.Free(c, MateNeed, "Gunnery.Mate"))
+                .OrderByDescending(c => c.GetSkillLevel(WeaponsSkill)).FirstOrDefault();
+            float better = bot == null ? 0f : bot.GetSkillLevel(WeaponsSkill) - watcher.GetSkillLevel(WeaponsSkill);
+            if (better <= 0f || better < Settings.SwapSkill) { return; }
+            var second = Covering(bot, now, own);
+            if (second == null)
             {
-                // 2.22.9 K3 (D1): the second gunner is a Gun seat: none with the Gun kind off.
-                if (!Settings.Second || !GunOn) { return false; }
-                var second = Covering(bot, now, own);
-                if (second == null)
-                {
-                    Note($"[CWP 射界] 敵蹤：{watcher.Name} 在 {own.Name} 射界對得到 {LeadText(mainSub)}；沒有第二座對得到的空砲塔給 {bot.Name}", Color.LightBlue);
-                    return false;
-                }
-                if (!WorthMate(second) || MateResting(bot, now) || (mateRefused.TryGetValue((bot, second.Item), out double until) && now < until)) { return false; }
-                StartMate(bot, second, prefab, now, $"{watcher.Name} 留在 {own.Name}（射界對得到）");
-                return false;
+                Note($"[CWP 射界] 敵蹤：{watcher.Name} 在 {own.Name} 射界對得到 {LeadText(mainSub)}；沒有第二座對得到的空砲塔給 {bot.Name}", Color.LightBlue);
+                return;
             }
-            var target = Covering(watcher, now, GunOf(mateWatch));
-            if (target == null || Walk(bot, target) + Settings.SwitchCost >= Walk(watcher, target)) { return false; }
-            // 2.26.0: the board first, then the task and the sentence, as for the second gunner (StartMate).
-            var lease = AskNextWatch(bot, target, null, now, out string refusal);
-            if (lease == null && refusal != null)
-            {
-                Journal.Note(Journal.Handover, $"值班：{bot.Name} 沒接（{refusal}），{watcher.Name} 繼續值班");
-                return false;
-            }
-            var old = watcher;
-            var gun = HandOver(bot, prefab, now, keepSeat: true, to: target);
-            if (gun == null) { Drop(ref lease, LeaseEnd.Released, "到不了砲塔"); return false; }
-            incomingLease = lease;
-            BindTo(lease, incomingWatch);
-            Log($"[CWP 射界] 值班交接：敵蹤（{LeadText(mainSub)}）→ {bot.Name}（武器 {best:0}）去 {gun.Name}，" +
-                $"{old.Name}（武器 {mine:0}）在 {own?.Name ?? "砲塔"} 等他坐好再下來", Color.LightBlue);
-            Speech.Say(bot, Talk.Report, Topic.Gunnery, $"有敵蹤，我去{gun.Name}！", "cwpwatchcontact", 30f, fresh: true);
-            return incoming != null;
+            if (!WorthMate(second) || MateResting(bot, now) || (mateRefused.TryGetValue((bot, second.Item), out double until) && now < until)) { return; }
+            StartMate(bot, second, prefab, now, $"{watcher.Name} 留在 {own.Name}（射界對得到）");
         }
 
         /// <summary>The free turret (not <paramref name="other"/>) closest to <paramref name="bot"/> that covers the lead after its walk.</summary>
@@ -210,7 +177,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void StartMate(Character bot, Gun gun, OrderPrefab prefab, double now, string why)
         {
-            var offer = OfferFor(gun, 1, WatchValue(gun));
+            var offer = OfferFor(gun, 1, MateValue(gun));
             Publish(offer);
             var lease = Ask(WorkKind.Gun, bot, offer, GunNeed(SiteOf(gun)), $"第二砲手：{gun.Name}", null, draft: false, out string refusal);
             if (lease == null && refusal != null)
@@ -338,59 +305,32 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Battle stations go up: the watcher, the next watcher on its way and the second gunner keep their turrets as
-        /// posts (no walk, no new pick); the watch itself pauses until the stations stand down.
+        /// Battle stations go up: whoever sits (the watch, the one he is relieving, the second gunner) keeps his turret as a post, no
+        /// walk, no new pick; the watch keeps his own lease beside it and is the watch again when they stand down. A watch busy with
+        /// other work is the planner's to draft when he is done.
         /// </summary>
-        private static void StandTo(double now)
+        private static void StandTo()
         {
             var turned = new List<string>();
-            void Keep(Character bot, AIObjectiveOperateItem objective, Gun gun)
+            void Keep(Character bot, AIObjectiveOperateItem objective)
             {
-                if (bot == null || objective == null || gun == null || posts.ContainsKey(bot)) { return; }
+                if (bot == null || GunOf(objective) is not Gun gun || posts.ContainsKey(bot) || (bot != mate && Leases.Of(bot) != null)) { return; }
                 if (ManagerOf(bot) is not AIObjectiveManager m || !m.Objectives.Contains(objective) || objective.Abandon) { return; }
                 posts[bot] = new Post { Gun = gun, Objective = objective };
                 postObjectives.Add(objective);
                 turned.Add($"{bot.Name}@{gun.Name}");
             }
-            if (watcher != null)
-            {
-                stoodDown = watcher;
-                stoodStint = stint;
-            }
-            Keep(watcher, watch, GunOf(watch));
-            Keep(incoming, incomingWatch, incomingGun);
-            Keep(mate, mateWatch, GunOf(mateWatch));
-            if (watcher == null && incoming == null && mate == null) { return; }
-            EndHandover();
-            // 2.21.0: the second gunner's seat lease (Gun sub 1) goes now, as ReturnToWatch drops a post's: left live, it would
-            // be the "current" lease that refuses the post's own Gun lease ("剛接手") and pulls the seated gunner off its turret.
+            Keep(watcher, watch);
+            Keep(relieved, relievedWatch);
+            Keep(mate, mateWatch);
+            relieved = null;
+            relievedWatch = null;
+            // 2.21.0: the second gunner's seat lease (Gun sub 1) goes now: left live, it would be the "current" lease that refuses the
+            // post's own Gun lease ("剛接手") and pulls the seated gunner off its turret.
             Drop(ref mateLease, LeaseEnd.Released, "轉為戰鬥崗位");
             mate = null;
             mateWatch = null;
-            watcher = null;
-            watch = null;
-            awaySince = double.NaN;
-            lastNote = null;
             if (turned.Count > 0) { Log($"[CWP 射界] 戰鬥崗位：值班的人留在原來的砲塔，轉為崗位（{string.Join("、", turned)}）", Color.LightBlue); }
-        }
-
-        /// <summary>Battle stations stand down: the watcher they took over gets the watch back where it sits (its shift goes on).</summary>
-        private static void ReturnToWatch()
-        {
-            var bot = stoodDown;
-            stoodDown = null;
-            if (bot == null || !WatchKept || watcher != null || !posts.TryGetValue(bot, out var post)) { return; }
-            if (ManagerOf(bot) is not AIObjectiveManager m || !m.Objectives.Contains(post.Objective) || post.Objective.Abandon) { return; }
-            posts.Remove(bot);
-            postObjectives.Remove(post.Objective);
-            // 2.21.0: the seat's Gun lease goes, its Watch lease is asked for after the update (SyncLeases), bound to the same task.
-            Drop(ref post.Lease, LeaseEnd.Released, "崗位轉回值班");
-            watcher = bot;
-            watch = post.Objective;
-            stint = stoodStint;
-            awaySince = double.NaN;
-            lastNote = null;
-            Log($"[CWP 射界] 戰鬥崗位解除：{bot.Name} 留在 {post.Gun.Name} 繼續值班", Color.LightGreen);
         }
     }
 }

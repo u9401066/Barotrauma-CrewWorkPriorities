@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Our bots aboard that may take chores, at one now or not: no order, no tether to a post, nothing that keeps them from working
-        /// (2.25.0: the reactor warden and one with an order counted, and nobody came back for the work they can't do).
+        /// (2.25.0: the watch and one with an order counted, and nobody came back for the work they can't do).
         /// </summary>
         private static int Aboard()
         {

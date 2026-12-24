@@ -51,13 +51,11 @@ namespace CrewWorkPriorities
             {
                 sb.Append($"｜停靠 {HomeScope.StationName(HomeScope.Station)} {DockedFor(now) / 60.0:0} 分");
             }
-            var watcher = SubWatch.Watcher;
-            string watch = watcher == null ? (SubWatch.Wanted ? "還沒有人" : "不需要")
-                : watcher == SubWatch.Warden() ? $"{watcher.Name}（顧反應爐）" : watcher.Name;
-            sb.Append($"｜值班：{watch}");
+            string watch = ShipWatch.Status();
+            if (watch.Length > 0) { sb.Append("｜").Append(watch); }
             sb.Append($"｜待辦：{HomeBacklog.Words()}");
             sb.Append(Resting ? "｜休息中" : "");
-            sb.Append($"｜本回合：上板 {HomeJobs.Published}、做完 {HomeJobs.Finished}、撤回 {HomeJobs.Withdrawn}、放棄 {HomeJobs.GivenUp}、值班 {SubWatch.Grants} 次、休息 {RestPeriods} 次");
+            sb.Append($"｜本回合：上板 {HomeJobs.Published}、做完 {HomeJobs.Finished}、撤回 {HomeJobs.Withdrawn}、放棄 {HomeJobs.GivenUp}、休息 {RestPeriods} 次");
             var jobs = HomeJobs.All;
             foreach (var job in jobs.Take(JobLines))
             {

@@ -11,7 +11,6 @@
   <cwpline.board.kind.seekcare>seeking care</cwpline.board.kind.seekcare>
   <cwpline.board.kind.selfcare>self-treatment</cwpline.board.kind.selfcare>
   <cwpline.board.kind.gun>a gun post</cwpline.board.kind.gun>
-  <cwpline.board.kind.watch>the turret watch</cwpline.board.kind.watch>
   <cwpline.board.kind.helm>the helm</cwpline.board.kind.helm>
   <cwpline.board.kind.standby>standby</cwpline.board.kind.standby>
   <cwpline.board.kind.suitup>suiting up</cwpline.board.kind.suitup>
@@ -19,12 +18,11 @@
   <cwpline.board.kind.fuel>the reactor fuel watch</cwpline.board.kind.fuel>
   <cwpline.board.kind.help>fetching the life-saver</cwpline.board.kind.help>
   <cwpline.board.kind.cover>cover</cwpline.board.kind.cover>
-  <cwpline.board.kind.relief>the relief</cwpline.board.kind.relief>
   <cwpline.board.kind.fireteam>the fire team</cwpline.board.kind.fireteam>
   <cwpline.board.kind.duty>damage control</cwpline.board.kind.duty>
   <cwpline.board.kind.door>closing a door</cwpline.board.kind.door>
   <cwpline.board.kind.errand>an errand</cwpline.board.kind.errand>
-  <cwpline.board.kind.keep>the sub watch</cwpline.board.kind.keep>
+  <cwpline.board.kind.keep>the ship's watch</cwpline.board.kind.keep>
   <cwpline.board.kind.deliver>bringing a player something</cwpline.board.kind.deliver>
   <cwpline.board.kind.restock>home-port work</cwpline.board.kind.restock>
   <cwpline.board.kind.job>a job</cwpline.board.kind.job>

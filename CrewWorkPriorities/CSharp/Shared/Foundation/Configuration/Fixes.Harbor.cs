@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// handover (2.22.6.1 H4): a station carry handed to another bot keeps the new carrier's objective (the old holder's
         /// end puts away only its own pockets), a hand-over sets nothing aside, the offer leaves out what a player put down
-        /// or holds (TakeGate), and the sub watch or the reactor warden (a tether) is never given a station carry. Off: 2.22.6.
+        /// or holds (TakeGate), and the ship's watch (a tether) is never given a station carry. Off: 2.22.6.
         /// </summary>
         public static readonly Switch HarborHandover = Add("HomeFixes", "handover", true, "哨站搬運換手不砍新的人");
 

@@ -184,7 +184,7 @@ namespace CrewWorkPriorities
         private static Character PickHelper(Vector2 near, float priority, Func<Character, bool> accept, Func<Character, float> cost = null, Character except = null,
             WorkClass cls = WorkClass.Support, bool looking = false)
         {
-            // 2.21: the common part through the roster, the job's room as the site (beyond a tethered bot's leash: not it).
+            // 2.21: the common part through the roster, the job's room as the site (off the boat: not a tethered bot).
             var need = new FreeNeed(WorkKind.Errand, cls, priority, Hull.FindHull(near, null, useWorldCoordinates: true), FreeFlags.MainSub,
                 FreeClaims.Unfit | FreeClaims.Helper | FreeClaims.Post | FreeClaims.Rescuer);
             // R36 kept helpboard 2.23

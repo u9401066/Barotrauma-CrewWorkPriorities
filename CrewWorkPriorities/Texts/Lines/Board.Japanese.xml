@@ -11,7 +11,6 @@
   <cwpline.board.kind.seekcare>受診</cwpline.board.kind.seekcare>
   <cwpline.board.kind.selfcare>自分の手当て</cwpline.board.kind.selfcare>
   <cwpline.board.kind.gun>砲座</cwpline.board.kind.gun>
-  <cwpline.board.kind.watch>砲台の当直</cwpline.board.kind.watch>
   <cwpline.board.kind.helm>操舵</cwpline.board.kind.helm>
   <cwpline.board.kind.standby>待機</cwpline.board.kind.standby>
   <cwpline.board.kind.suitup>潜水服の着用</cwpline.board.kind.suitup>
@@ -19,7 +18,6 @@
   <cwpline.board.kind.fuel>原子炉の燃料番</cwpline.board.kind.fuel>
   <cwpline.board.kind.help>救命用品の運搬</cwpline.board.kind.help>
   <cwpline.board.kind.cover>援護</cwpline.board.kind.cover>
-  <cwpline.board.kind.relief>交代</cwpline.board.kind.relief>
   <cwpline.board.kind.fireteam>消火班</cwpline.board.kind.fireteam>
   <cwpline.board.kind.duty>ダメージコントロール</cwpline.board.kind.duty>
   <cwpline.board.kind.door>ドアの閉鎖</cwpline.board.kind.door>

@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
         Grant,
         /// <summary>Granted; the bot's current exclusive lease is parked (park and resume).</summary>
         GrantAndPark,
-        /// <summary>Granted by the life floor beyond a tether's leash: the tether ends with its owner's fallback (the warden goes to save a life).</summary>
+        /// <summary>Granted by the life floor off the boat: the tether ends with its owner's fallback (whoever keeps the boat goes to save a life).</summary>
         GrantAndDropTether,
         /// <summary>Refused, with a reason.</summary>
         Refuse,
@@ -77,12 +77,10 @@ namespace CrewWorkPriorities
         public readonly float Worth;
         /// <summary>For a tether: the room it keeps the holder near (entity id), else 0.</summary>
         public readonly int TetherHull;
-        /// <summary>For a tether: the most walking seconds allowed from there, else +infinity.</summary>
-        public readonly float Leash;
 
         /// <summary>Builds a row.</summary>
         public LeaseRow(WorkKey key, int memberId, WorkClass cls, LeaseHold hold, LeaseState state, double grantedAt, double lastBeat, float worth,
-            int tetherHull = 0, float leash = float.PositiveInfinity)
+            int tetherHull = 0)
         {
             Key = key;
             MemberId = memberId;
@@ -93,7 +91,6 @@ namespace CrewWorkPriorities
             LastBeat = lastBeat;
             Worth = worth;
             TetherHull = tetherHull;
-            Leash = leash;
         }
     }
 
@@ -198,8 +195,6 @@ namespace CrewWorkPriorities
         public const float ClockWorth = 500f;
         /// <summary>Seconds beyond the planning horizon a clock starts to raise a task's worth.</summary>
         public const float ClockLead = 60f;
-        /// <summary>The walk (seconds) a tether allows when the caller has no leash of its own for a tether offer (&lt;ReactorFuel leash&gt;'s default).</summary>
-        public const float DefaultLeash = 45f;
 
         /// <summary>
         /// What a task is worth for comparing it with another: class first ((6 - class) x 1000), then within the class the
@@ -232,8 +227,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The current lease's minimum tenure keeps its bot from this offer. Never from an emergency or a floor
-        /// (<see cref="SkipsTenure"/>), and since 2.26.0 not from a gun, or from the watch with something known out there
-        /// (<see cref="QuietWatch"/>), while the lease is a chore of the board (a job of class
+        /// (<see cref="SkipsTenure"/>), and since 2.26.0 not from a gun while the lease is a chore of the board (a job of class
         /// Support or lower: tidying, fetching a pistol, loading a rack): on 12-23 the best gunner sat out 15 s over a uniform
         /// while crawlers came in. The worth is still compared, and care, life and ship work keep their tenure.
         /// </summary>
@@ -242,10 +236,7 @@ namespace CrewWorkPriorities
             && !(AtTheGuns(offer) && current.Key.Kind == WorkKind.Job && current.Class >= WorkClass.Support)
             && now - current.GrantedAt < MinTenure(current.Class);
 
-        /// <summary>What a watch is worth while nothing is known out there (its publisher raises it on a contact): a change of shift waits for a chore.</summary>
-        public const float QuietWatch = 5f;
-
-        private static bool AtTheGuns(in WorkOffer offer) => offer.Key.Kind == WorkKind.Gun || (offer.Key.Kind == WorkKind.Watch && offer.Value > QuietWatch);
+        private static bool AtTheGuns(in WorkOffer offer) => offer.Key.Kind == WorkKind.Gun;
 
         /// <summary>
         /// A bot kept back on standby (a reserve) is taken off it for Life and Ship work, for work a player waits on
@@ -259,20 +250,18 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Whether a bot holding <paramref name="current"/> (if <paramref name="hasCurrent"/>: its live exclusive or reserve
         /// lease) may take <paramref name="offer"/> (IMPL.md 3.4 rev 2, in order): asking again for a held key is a heartbeat;
-        /// 1 a pinned task (the bot's own need) is granted; 2 a tether (the reactor warden) is refused to a bot already
-        /// tethered, parks a current lease of a less important class that lies beyond the leash and is refused for one of the
-        /// same or a more important class there ("正在做更急的"; for a tether offer <paramref name="siteSeconds"/> is the walk
-        /// between the current lease's site and the offer's, compared with <paramref name="tetherLeash"/>, the tether kind's configured leash (NaN: <see cref="DefaultLeash"/>); siteSeconds NaN: unknown = beyond);
-        /// 3 a tethered bot refuses far work and work beyond the leash (<paramref name="siteSeconds"/>: the walk from the
-        /// task's site to the tethered room; NaN: unknown = beyond) in the tether's words, except Life work no untethered bot can
-        /// take (<paramref name="alternatives"/> 0), which drops the tether (never a cover request: a guard for someone else's
+        /// 1 a pinned task (the bot's own need) is granted; 2 a tether (the ship's watch: its holder stays aboard) is refused to a bot
+        /// already tethered, parks a current lease of a less important class that lies off the boat (<paramref name="beyond"/>) and is
+        /// refused for one of the same or a more important class there ("正在做更急的"); 3 a tethered bot refuses far work and work off the
+        /// boat (<paramref name="beyond"/>) in the tether's words, except a life or the ship's own work (a breach only reached from outside) no untethered bot can take
+        /// (<paramref name="alternatives"/> 0), which drops the tether (never a cover request: a guard for someone else's
         /// work saves no life by itself); 4 a reserve (standby) needs a free bot, and a reserve
         /// yields only to Life, Ship, care and work for a player (<see cref="BreaksReserve"/>; "留著待命"); 5 no current lease: granted; 6 outside an emergency a lease inside its
         /// minimum tenure is kept ("剛接手"; <see cref="TenureHolds"/>), else the task must be worth more than the current one with its stick
         /// (GrantAndPark; <see cref="HeldWorth"/>: the stick never crosses a class) or it is refused ("正在做更要緊的（X）").
         /// </summary>
         public static AdmitResult Admit(in WorkOffer offer, bool hasCurrent, in LeaseRow current, double now, float horizon,
-            bool hasTether, in LeaseRow tether, float siteSeconds, int alternatives, float tetherLeash)
+            bool hasTether, in LeaseRow tether, bool beyond, int alternatives)
         {
             LeaseHold hold = WorkKinds.HoldOf(offer.Key.Kind);
             bool hasC = hasCurrent && (current.Hold == LeaseHold.Exclusive || current.Hold == LeaseHold.Reserve);
@@ -281,25 +270,23 @@ namespace CrewWorkPriorities
             // 1. The bot's own needs never compete for exclusivity.
             if (hold == LeaseHold.Pinned) { return new AdmitResult(AdmitVerdict.Grant, "自己的事"); }
             string currentLabel = hasC ? WorkKinds.Label(current.Key.Kind) : "";
-            // 2. A tether: one per bot; it parks only less important work beyond its leash.
+            // 2. A tether: one per bot; it parks only less important work off the boat.
             if (hold == LeaseHold.Tether)
             {
                 if (hasTether) { return new AdmitResult(AdmitVerdict.Refuse, $"已經在顧{WorkKinds.Label(tether.Key.Kind)}"); }
                 if (!hasC) { return new AdmitResult(AdmitVerdict.Grant, "有空"); }
-                bool beyond = !(siteSeconds <= (float.IsNaN(tetherLeash) ? DefaultLeash : tetherLeash));
                 if (!beyond) { return new AdmitResult(AdmitVerdict.Grant, $"就在附近，{currentLabel}照做"); }
                 if (offer.Class < current.Class) { return new AdmitResult(AdmitVerdict.GrantAndPark, $"先顧{WorkKinds.Label(offer.Key.Kind)}，{currentLabel}暫停", current.Key); }
                 return new AdmitResult(AdmitVerdict.Refuse, "正在做更急的");
             }
-            // 3. A tethered bot stays within its leash; only a life nobody else can save drops the tether.
+            // 3. A tethered bot stays aboard; only a life or the ship's own work nobody else can do drops the tether.
             if (hasTether)
             {
-                bool far = (offer.Needs & WorkNeeds.Far) != 0 || !(siteSeconds <= tether.Leash);
-                if (far)
+                if (beyond || (offer.Needs & WorkNeeds.Far) != 0)
                 {
-                    if (offer.Class == WorkClass.Life && alternatives <= 0 && offer.Key.Kind != WorkKind.Cover)
+                    if (offer.Class <= WorkClass.Ship && alternatives <= 0 && offer.Key.Kind != WorkKind.Cover)
                     {
-                        return new AdmitResult(AdmitVerdict.GrantAndDropTether, $"沒有別人能去，先去救人（{WorkKinds.Label(tether.Key.Kind)}交出去）", tether.Key);
+                        return new AdmitResult(AdmitVerdict.GrantAndDropTether, $"沒有別人能去，先去（{WorkKinds.Label(tether.Key.Kind)}交出去）", tether.Key);
                     }
                     return new AdmitResult(AdmitVerdict.Refuse, TetherWords(tether));
                 }
@@ -335,7 +322,7 @@ namespace CrewWorkPriorities
             return floor + Math.Min(999f, within * (1f + Stick(lease.State)));
         }
 
-        /// <summary>What a tethered bot says when it refuses work beyond its leash ("在顧燃料留守，不能走遠").</summary>
+        /// <summary>What a tethered bot says when it refuses work off the boat ("在顧值班，不能走遠").</summary>
         public static string TetherWords(in LeaseRow tether) => $"在顧{WorkKinds.Label(tether.Key.Kind)}，不能走遠";
 
         /// <summary>No presence for longer than the class allows (or <paramref name="parkAfter"/> when the kind sets its own): park it.</summary>

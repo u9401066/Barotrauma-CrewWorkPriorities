@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
         private static ref bool? boardSwitch => ref Mine.boardSwitch;
         /// <summary>The foam grenades the board sent, by breach (the bot and its objective).</summary>
         private static Dictionary<Gap, (Character Bot, AIObjectiveFoamGrenade Objective)> boardFoams => Mine.boardFoams;
-        /// <summary>The roster's far-work need of an outside trip (a tethered bot, the reactor warden, stays aboard).</summary>
+        /// <summary>The roster's far-work need of an outside trip (a tethered bot, the ship's watch, stays aboard while somebody else can go).</summary>
         private static readonly FreeNeed OutsideNeed = new FreeNeed(WorkKind.DamageDuty, WorkClass.Ship, float.NaN, null, FreeFlags.Far | FreeFlags.MainSub | FreeFlags.BothHands, FreeClaims.None);
 
         /// <summary>&lt;BoardFixes weldboard&gt;, latched for the round (a Restore switch applied at the next round; 2.22.9: no legacy round any more).</summary>

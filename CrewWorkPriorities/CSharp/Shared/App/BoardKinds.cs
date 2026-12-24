@@ -5,7 +5,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// Hands every kind's spec to the board's executor (App knows the features; the board doesn't): the medical kinds,
-    /// the turret and helm kinds, the suits, the reactor warden and the minds' cover requests; and connects cwp_board's
+    /// the turret and helm kinds, the suits, the reactor's owner, the ship's watch and the minds' cover requests; and connects cwp_board's
     /// "check" (the live checks in Dev). Called once from Wiring.
     /// </summary>
     internal static partial class BoardKinds
@@ -21,12 +21,11 @@ namespace CrewWorkPriorities
             Executor.Define(Patients.CarryBoardSpec());
             Executor.Define(Patients.SeekCareBoardSpec());
             Executor.Define(Gunnery.GunSpec()); // V3 no-risk: owner-solved: Gunnery seats the gunner by its own post test (board-2 Gun is K2's).
-            Executor.Define(Gunnery.WatchSpec()); // V3 no-risk: owner-solved: Gunnery seats the watch by its own post test (board-2 Watch is K2's).
             Executor.Define(Gunnery.StandbySpec());
             Executor.Define(HelmWatch.HelmSpec());
             Executor.Define(DivingGear.SuitUpSpec()); // V3 no-risk: pinned to the bot putting on its own suit (it makes the bot safer).
             Executor.Define(DivingGear.StowSuitSpec()); // V3 no-risk: pinned to the bot taking off its own suit, only where the air is safe.
-            // 2.22.8 (C0, SPEC-2.22.8 §3.7; K3): the reactor's single owner (C0: the 2.22.5 warden spec it wraps).
+            // 2.22.8 (C0, SPEC-2.22.8 §3.7; K3): the reactor's single owner.
             Executor.Define(ReactorOwner.Spec());
             Executor.Define(Minds.CoverSpec());
             Executor.Define(ClaimSpec(WorkKind.FireTeam)); // V3 no-risk: a claim its owner registers after its own test (the board's FireTeam spec is board-solved).
@@ -65,11 +64,10 @@ namespace CrewWorkPriorities
             // 2.22.2 (K4, SPEC §2.7): the order each CWP objective shows on the client's crew list. 2.22.7 C0: what CWP's own
             // objectives are is the Board's (Executor.Owned reads Executor.Trips itself).
             Labels.For = ObjectiveLabels.For;
-            // 2.22.1 母港自主: the sub watch and the home jobs (Deliver: the players' requests; Restock: the stock targets and the station).
-            Executor.Define(SubWatch.KeepSpec());
-            // 2.22.10 (K1, SPEC-2.22.10 §3.2 V1, CWP121): the two kinds that had only the executor's made-up default spec get it
+            // 2.27.0 (package W): the ship's watch; 2.22.1 母港自主: the home jobs (Deliver: the players' requests; Restock: the stock targets and the station).
+            Executor.Define(ShipWatch.Spec());
+            // 2.22.10 (K1, SPEC-2.22.10 §3.2 V1, CWP121): the kind that had only the executor's made-up default spec gets it
             // by name (the same new KindSpec(kind) the default makes: behaviour-equal), so every kind is registered here.
-            Executor.Define(new KindSpec(WorkKind.Relief)); // V3 no-risk: a request a mind or a feature makes for its holder's task; the board grants nothing.
             Executor.Define(new KindSpec(WorkKind.Errand)); // V3 no-risk: a feature's one-bot claim registered after its own free test; the board grants nothing.
             Executor.Define(HomeJobs.Spec(WorkKind.Deliver));
             Executor.Define(HomeJobs.Spec(WorkKind.Restock));

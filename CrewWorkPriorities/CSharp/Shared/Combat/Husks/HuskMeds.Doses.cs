@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Who can bring a dose: not already bringing one, not just failed this patient; caregivers first, then other
         /// bots; carrying one first; nearest first; on the same sub (or both outside, close). 2.21.1 (7b, &lt;CareFixes
-        /// huskroster&gt;): free through the roster ("HuskMeds.Giver": a warden isn't sent beyond its leash while someone
+        /// huskroster&gt;): free through the roster ("HuskMeds.Giver": the ship's watch isn't sent off the boat while someone
         /// else could go; treating an infection is Life work). <paramref name="giving"/> false: only who says the reminder.
         /// </summary>
         private static IEnumerable<Character> Dispensers(Character patient, double now, bool treat, bool giving = true)

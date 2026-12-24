@@ -268,7 +268,7 @@ namespace CrewWorkPriorities
             if (!Roster.Free(c, TeamNeed, "FireFighting.Eligible")) { return false; }
             if (BloodBank.FetchingFor(c) || c.AIController is not HumanAIController) { return false; }
             // A fire in the station is life-critical: during a departure recall only for a bot already in the station. 2.21.0: not
-            // a fire beyond a tethered bot's leash (the reactor warden; vanilla's own fire targets are kept within it too).
+            // a fire off the boat for a tethered bot (the ship's watch; vanilla's own fire targets are kept aboard too).
             if (!burning.Any(h => Awareness.Knows(c, Awareness.Kind.Fire, h) && HomeScope.MayWorkAt(c, h.Submarine, HomeWork.Fire, lifeCritical: true) &&
                 !Roster.TetherBlocks(c, h))) { return false; }
             var entry = Config.GetProfile(c)?.Effective.FirstOrDefault(e => e.Order == ExtinguishFires);

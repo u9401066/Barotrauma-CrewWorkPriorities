@@ -11,7 +11,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// Who is on the crew and who is free (phase 3): one row a second per managed bot and per observed player, and the one
     /// free test (<see cref="WhyNot"/>) that replaces the hand-written ones: managed, available where the work is, hands,
-    /// player orders, the site's own threshold, the 2.20 claims it names, and a tether (the reactor warden refuses far work).
+    /// player orders, the site's own threshold, the 2.20 claims it names, and a tether (the ship's watch refuses far work).
     /// Players are counted as workforce and never assigned.
     /// </summary>
     internal static partial class Roster

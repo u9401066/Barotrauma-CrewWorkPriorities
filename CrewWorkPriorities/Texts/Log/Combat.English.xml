@@ -208,7 +208,6 @@
   <!-- Combat/Turrets/Gunnery.Board.cs -->
   <cwplog.0096528f>lease over</cwplog.0096528f>
   <cwplog.9e3f6259>got a player's order</cwplog.9e3f6259>
-  <cwplog.a0529219>turret watch paused: [0] is dealing with [1], nobody free to take over</cwplog.a0529219>
   <cwplog.a08e04a7>a player took over</cwplog.a08e04a7>
   <cwplog.b35f580e>called to something else ([0])</cwplog.b35f580e>
   <!-- Combat/Turrets/Gunnery.Draft.cs -->
@@ -244,8 +243,6 @@
   <cwplog.ea74f4e9>can't see who is attacking</cwplog.ea74f4e9>
   <cwplog.eb9ee2d3>the attacker can't be silenced within [0] s</cwplog.eb9ee2d3>
   <cwplog.ec45c586>no gun of ours can shoot back</cwplog.ec45c586>
-  <!-- Combat/Turrets/Gunnery.Handover.cs -->
-  <cwplog.212bb38d>can't act</cwplog.212bb38d>
   <!-- Combat/Turrets/Gunnery.Leases.cs -->
   <cwplog.38e756fe>turrets left to vanilla (the board's turrets are off)</cwplog.38e756fe>
   <cwplog.9b1f9cb8>not taken ([0])</cwplog.9b1f9cb8>
@@ -254,6 +251,7 @@
   <!-- Combat/Turrets/Gunnery.Plan.cs -->
   <cwplog.9fce59fc>planning error: [0] has [1] seats ([2])</cwplog.9fce59fc>
   <!-- Combat/Turrets/Gunnery.Posts.cs -->
+  <cwplog.212bb38d>can't act</cwplog.212bb38d>
   <cwplog.e5487ab4>someone hurt needs the medic</cwplog.e5487ab4>
   <!-- Combat/Turrets/Gunnery.Sector.cs -->
   <cwplog.27c8e429>badly hurt, gets treated first</cwplog.27c8e429>
@@ -262,15 +260,6 @@
   <cwplog.eb683e70>The second gunner [0] leaves [1] ([2])</cwplog.eb683e70>
   <!-- Combat/Turrets/Gunnery.Standby.cs -->
   <cwplog.d76ac214>medical report</cwplog.d76ac214>
-  <!-- Combat/Turrets/Gunnery.Watch.cs -->
-  <cwplog.107bc847>turret watch: no bot can stand watch now (all under a player's orders, unable to act or without a turret)</cwplog.107bc847>
-  <cwplog.33da59c3>[0] is no longer managed by this mod</cwplog.33da59c3>
-  <cwplog.53d8ef21>[0] is badly hurt ([1]) and gets treated first</cwplog.53d8ef21>
-  <cwplog.7db28697>[0] can't act</cwplog.7db28697>
-  <cwplog.a367b2af>[0] is ordered to a turret</cwplog.a367b2af>
-  <cwplog.e4790df1>just left port</cwplog.e4790df1>
-  <cwplog.ef25928c>badly hurt</cwplog.ef25928c>
-  <cwplog.f6b90916>[0] is a medic, and someone is hurt</cwplog.f6b90916>
   <!-- Combat/Turrets/PreciousRounds.Crew.cs -->
   <cwplog.3b721ae3>Ammunition: [0] put the good round [1] into [2] (nothing worth it outside, and plain rounds aboard)</cwplog.3b721ae3>
   <cwplog.5ce29e9a>Ammunition: good rounds are kept for bosses and enemy vessels, plain ones go in first; [0]</cwplog.5ce29e9a>

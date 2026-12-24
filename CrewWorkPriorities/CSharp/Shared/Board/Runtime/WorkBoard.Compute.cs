@@ -119,7 +119,7 @@ namespace CrewWorkPriorities
             long started = Perf.Begin();
             try
             {
-                // The chart serves 2.21's features whatever the board's mode (the CPR runner's trips, the warden's walk).
+                // The chart serves 2.21's features whatever the board's mode (the CPR runner's trips).
                 Timed(ref chartPerf, "工作板：海圖", HullChart.Refresh);
                 ScheduleLiveCheck(now);
                 if (!modeSaid && Submarine.MainSub != null)

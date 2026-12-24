@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The plan of this update and its differences applied (only with the Gun kind on). 2.21.0: who may be drafted is asked of the roster too (Life/Ship leases, tethers, reflexes) and a damage-control standby is never
         /// drafted; drafting a bot also costs what its current lease is worth (Support 10 s, Upkeep 4, Chore 1) and its mind's
-        /// term; a turret beyond a tethered bot's leash is out of its reach; a parked post pins nothing; every new seat asks
+        /// term; a turret off the boat is out of a tethered bot's reach; a parked post pins nothing; every new seat asks
         /// for its lease first (refused: the next hand at the next update; every hand declined: the least unwilling is drafted).
         /// </summary>
         private static void PlanPosts(Submarine mainSub, OrderPrefab prefab, double now, List<Character> crew, List<Gun> hot, List<Gun> wanted, int target, bool release)
@@ -150,7 +150,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Walking seconds from the bot to each turret; infinity where it can't use it, and (2.21.0)
-        /// where the turret is beyond a tethered bot's leash (the reactor warden is never posted far from the reactor).
+        /// where the turret is beyond a tethered bot's reach (the ship's watch: off the boat).
         /// </summary>
         private static float[] Walks(Character bot, List<Gun> cand, double now)
         {

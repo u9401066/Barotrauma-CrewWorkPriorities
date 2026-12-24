@@ -177,7 +177,7 @@ namespace CrewWorkPriorities
         /// <summary>The skill a kind is about (null: none that makes it "not my trade").</summary>
         private static string SkillOf(WorkKind kind) => kind switch
         {
-            WorkKind.Gun or WorkKind.Watch or WorkKind.Cover => "weapons",
+            WorkKind.Gun or WorkKind.Cover => "weapons",
             WorkKind.Helm => "helm",
             WorkKind.Treat or WorkKind.Help => "medical",
             WorkKind.Fuel => "mechanical",

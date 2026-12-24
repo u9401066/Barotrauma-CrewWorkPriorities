@@ -18,6 +18,7 @@
   <cwptext.d969ec27> and others ([0] in all)</cwptext.d969ec27>
   <!-- App/Outcomes/Outcomes.DamageWork.cs -->
   <cwptext.133be42e>the station</cwptext.133be42e>
+  <cwptext.23223a65>keep watch</cwptext.23223a65>
   <cwptext.950a35c9>Reactor</cwptext.950a35c9>
   <!-- App/Outcomes/Outcomes.Incidents.cs -->
   <cwptext.9ca241db>fire</cwptext.9ca241db>
@@ -99,9 +100,6 @@
   <cwptext.1f866da8>lives</cwptext.1f866da8>
   <cwptext.4941684a>outside the sub</cwptext.4941684a>
   <cwptext.bdfe1e02>sub</cwptext.bdfe1e02>
-  <!-- Board/Journal/Journal.cs -->
-  <cwptext.220f71df>fuel</cwptext.220f71df>
-  <cwptext.2af2f917>hand over</cwptext.2af2f917>
   <!-- Board/Leases/Leases.Grant.cs -->
   <cwptext.5a6a2b3c>hurt</cwptext.5a6a2b3c>
   <cwptext.8048a7f6>at [0]</cwptext.8048a7f6>
@@ -414,8 +412,6 @@
   <cwptext.bbe42bca>[0] [1][2] got [3]!</cwptext.bbe42bca>
   <cwptext.cb09227a>Beautiful!</cwptext.cb09227a>
   <cwptext.f62ec113>Got it!</cwptext.f62ec113>
-  <!-- Combat/StationDefence/StationDefence.Force.cs -->
-  <cwptext.a535b0d4>watch the sub</cwptext.a535b0d4>
   <!-- Combat/StationDefence/StationDefence.Report.cs -->
   <cwptext.0450040a>we can't hold the station: enemies worth about [0] people, [1] of us can fight; everyone back to the sub, whether we leave is up to you</cwptext.0450040a>
   <cwptext.3492539a>the enemies are gone; the wounded, fires and leaks first, the chores wait 2 minutes at most</cwptext.3492539a>
@@ -441,8 +437,6 @@
   <!-- Combat/Turrets/FiringLanes.cs -->
   <cwptext.853184fa>[0] ([1] is firing [2])</cwptext.853184fa>
   <cwptext.cf5e5733>turret</cwptext.cf5e5733>
-  <!-- Combat/Turrets/Gunnery.Board.cs -->
-  <cwptext.201d058e>[0] is busy, I'll man [1].</cwptext.201d058e>
   <!-- Combat/Turrets/Gunnery.Boss.cs -->
   <cwptext.a635aedf>A huge creature! [1], [0]. Everyone to battle stations, suits on first!</cwptext.a635aedf>
   <!-- Combat/Turrets/Gunnery.Callouts.cs -->
@@ -461,11 +455,8 @@
   <cwptext.eb98d95a>[1], [0] ([2] m)</cwptext.eb98d95a>
   <cwptext.f67de0e0>[0] spotted [1] ([2])</cwptext.f67de0e0>
   <!-- Combat/Turrets/Gunnery.Draft.cs -->
-  <cwptext.08648311>no watch needed</cwptext.08648311>
-  <cwptext.23223a65>keep watch</cwptext.23223a65>
   <cwptext.868a8f17>no need to man the turret any more</cwptext.868a8f17>
   <cwptext.d237bd51>battle stations are over</cwptext.d237bd51>
-  <cwptext.d8edd41d>next watch</cwptext.d8edd41d>
   <!-- Combat/Turrets/Gunnery.Lead.cs -->
   <cwptext.88f22a26>[0], [1]</cwptext.88f22a26>
   <cwptext.9f756282>no known enemies</cwptext.9f756282>
@@ -475,13 +466,12 @@
   <cwptext.35ceda0b>vitality [0]%</cwptext.35ceda0b>
   <cwptext.78eed717>, [1] on the [0]</cwptext.78eed717>
   <cwptext.f3d3e54d>I'm going to [0][1]!</cwptext.f3d3e54d>
-  <!-- Combat/Turrets/Gunnery.Rotation.cs -->
-  <cwptext.e46d7cb3>My watch now. [0], get some rest.</cwptext.e46d7cb3>
-  <!-- Combat/Turrets/Gunnery.Sector.cs -->
-  <cwptext.2b92bf77>Enemies about, I'm going to [0]!</cwptext.2b92bf77>
+  <!-- Combat/Turrets/Gunnery.Seat.cs -->
+  <cwptext.a9d8c73f>I'll keep watch at [0][1].</cwptext.a9d8c73f>
   <cwptext.d18c01a2>outside its arc</cwptext.d18c01a2>
-  <cwptext.e4919596>Enemies about, I'm going to help at [0]!</cwptext.e4919596>
   <cwptext.f0fcca6b>in its arc</cwptext.f0fcca6b>
+  <!-- Combat/Turrets/Gunnery.Sector.cs -->
+  <cwptext.e4919596>Enemies about, I'm going to help at [0]!</cwptext.e4919596>
   <!-- Combat/Turrets/Gunnery.Standby.cs -->
   <cwptext.54a88c1b>nobody needs to stay</cwptext.54a88c1b>
   <cwptext.85057966>standing by (medical, [0])</cwptext.85057966>
@@ -497,9 +487,6 @@
   <cwptext.4e2ca2da>lower right</cwptext.4e2ca2da>
   <cwptext.5419b907>upper right</cwptext.5419b907>
   <cwptext.81cdb5c2>centre</cwptext.81cdb5c2>
-  <!-- Combat/Turrets/Gunnery.Watch.cs -->
-  <cwptext.a90e91d7>docked</cwptext.a90e91d7>
-  <cwptext.a9d8c73f>I'll keep watch at [0][1].</cwptext.a9d8c73f>
   <!-- Combat/Turrets/Gunnery.cs -->
   <cwptext.0646f674>upper left</cwptext.0646f674>
   <cwptext.0a1f487f>upper right</cwptext.0a1f487f>
@@ -545,7 +532,6 @@
   <cwptext.7733e64b>station alarm</cwptext.7733e64b>
   <cwptext.80ea1a84>the sub has the same work to do, the sub comes first</cwptext.80ea1a84>
   <cwptext.8f43a164>[0] have to stay on the sub</cwptext.8f43a164>
-  <cwptext.a73e79a3>watches are paused</cwptext.a73e79a3>
   <cwptext.dae32b19>fight fires</cwptext.dae32b19>
   <cwptext.df24501d>about to leave, only those already at the station do it</cwptext.df24501d>
   <!-- Crew/Identity/Sides.cs -->
@@ -850,6 +836,7 @@
   <cwptext.1be2cd76>there's trouble</cwptext.1be2cd76>
   <cwptext.7bee6514>getting ready to leave</cwptext.7bee6514>
   <cwptext.8a319394>away from home</cwptext.8a319394>
+  <cwptext.a90e91d7>docked</cwptext.a90e91d7>
   <cwptext.f989d978>just docked</cwptext.f989d978>
   <!-- Domain/Home/HomeResponse.cs -->
   <cwptext.573d1a6e>fire</cwptext.573d1a6e>
@@ -971,6 +958,12 @@
   <!-- Duties/Investigation/Investigation.cs -->
   <cwptext.8b360e59>No fire in [0], the smoke may have drifted in from somewhere else.</cwptext.8b360e59>
   <cwptext.ab88eac7>Had a look at [0], all fine.</cwptext.ab88eac7>
+  <!-- Duties/ShipWatch/ShipWatch.Spec.cs -->
+  <cwptext.e46d7cb3>My watch now. [0], get some rest.</cwptext.e46d7cb3>
+  <!-- Duties/ShipWatch/ShipWatch.cs -->
+  <cwptext.52d88ca4>the watch is switched off</cwptext.52d88ca4>
+  <cwptext.a063e871>too few who can work</cwptext.a063e871>
+  <cwptext.b5c65960>abandoning ship</cwptext.b5c65960>
   <!-- Escort/Objective/AIObjectiveEscort.Air.cs -->
   <cwptext.9c901b8a>[0], your tank [1]. I put in a new one!</cwptext.9c901b8a>
   <cwptext.ee0c349c>I'm down to [0]% oxygen with no spare tank, I won't last long!</cwptext.ee0c349c>
@@ -1152,6 +1145,8 @@
   <cwptext.311bd697>OK, I'll bring these [0] [1] to the sub.</cwptext.311bd697>
   <cwptext.58b09386>OK, I'll bring [0] to the sub.</cwptext.58b09386>
   <cwptext.b5e426d6>hauling</cwptext.b5e426d6>
+  <!-- Hauling/Mining/Cutters.cs -->
+  <cwptext.220f71df>fuel</cwptext.220f71df>
   <!-- Hauling/Mining/Mining.Threats.cs -->
   <cwptext.c78427bd>[0] is [2] m from [1]</cwptext.c78427bd>
   <!-- Hauling/Mining/Mining.cs -->
@@ -1538,13 +1533,6 @@
   <cwptext.d491ec30>there's trouble, no jobs at home for now</cwptext.d491ec30>
   <!-- Logistics/HomeLoop/HomeLoop.cs -->
   <cwptext.a571c092>jobs at home</cwptext.a571c092>
-  <!-- Logistics/HomeLoop/SubWatch.Keep.cs -->
-  <cwptext.01ec01bd>watching the sub (a player is hurt at the station, may go and help)</cwptext.01ec01bd>
-  <cwptext.c990fd71>watching the sub</cwptext.c990fd71>
-  <!-- Logistics/HomeLoop/SubWatch.cs -->
-  <cwptext.1b9222b0>whoever minds the reactor keeps the watch</cwptext.1b9222b0>
-  <cwptext.7e28caf0>fewer than [0] bots able to work</cwptext.7e28caf0>
-  <cwptext.e1f77bea>the work board has no watch</cwptext.e1f77bea>
   <!-- Logistics/Outfit/Outfit.Fit.cs -->
   <cwptext.e3b032e0>the medic</cwptext.e3b032e0>
   <!-- Logistics/Outfit/Outfit.Gifts.cs -->
@@ -1773,6 +1761,8 @@
   <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
   <cwptext.27a2d837>only for whoever does the round</cwptext.27a2d837>
   <cwptext.281b9bda>maintenance round</cwptext.281b9bda>
+  <cwptext.781bf398>round of the boat</cwptext.781bf398>
+  <cwptext.7c2fe74c>round of the station</cwptext.7c2fe74c>
   <cwptext.a95183cb>not the one doing the round, or can't get away</cwptext.a95183cb>
   <!-- Logistics/Upkeep/Upkeep.Rules.cs -->
   <cwptext.153f0974>not skilled enough (chance of success [0])</cwptext.153f0974>
@@ -2280,7 +2270,6 @@
   <cwptext.fe7e242a>the other medic has the materials</cwptext.fe7e242a>
   <!-- Medical/Supplies/MedicalCrafting.CrisisJob.cs -->
   <cwptext.1a219e33>the fabricator is busy or a player used it within 10 s</cwptext.1a219e33>
-  <cwptext.298b3fc3>holding their post</cwptext.298b3fc3>
   <cwptext.2f1e5282>someone who can treat has to take it</cwptext.2f1e5282>
   <cwptext.4957c500>fetch life-saving medicine: [0] → [1]</cwptext.4957c500>
   <cwptext.8ba41105>make life-saving medicine: [0] → [1]</cwptext.8ba41105>

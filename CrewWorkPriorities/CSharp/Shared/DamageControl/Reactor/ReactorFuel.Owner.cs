@@ -9,6 +9,7 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -116,7 +117,8 @@ namespace CrewWorkPriorities
         /// (PickHand's skill first, APPROX); +infinity when it can't use them or is leaving a blast. A spare (leaving a fire, a
         /// surgeon at work) bids only while no other bot could take them (recheck 3 r3b-1: a reactor without a hand melts down).
         /// 2.27.0: a rod change and the way back to automatic are the ship's watch's in calm; with a hostile known, whoever sits at a
-        /// gun is the last to go, and in a fight nobody leaves a battle post for them while another hand could.
+        /// gun is the last to go, and nobody leaves a battle post for them. Only while somebody better placed could go: the clock runs,
+        /// and seconds put on top of the only hand's walk would make him seem too late to be sent at all. Whoever has it keeps it.
         /// </summary>
         private static float OwnerCost(Character bot, WorkOffer offer)
         {
@@ -127,9 +129,11 @@ namespace CrewWorkPriorities
             if (float.IsInfinity(cost)) { return cost; }
             if (SpareHand(bot)) { return RegularHandAboard(watch) ? float.PositiveInfinity : cost; }
             if (mode is not (ReactorMode.Swap or ReactorMode.Auto)) { return cost; }
-            if (!Gunnery.AlarmOn) { return SubWatch.IsWatch(bot) ? cost : cost + OutOfTheWay; }
-            if (Gunnery.HoldsPostAny(bot) && UnpostedHand(watch, offer)) { return float.PositiveInfinity; }
-            return Gunnery.IsGunner(bot) ? cost + OutOfTheWay : cost;
+            if (Leases.Holder(offer.Key)?.Bot == bot) { return cost; }
+            var need = OwnerNeed(offer);
+            if (!Gunnery.AlarmOn) { return ShipWatch.Watcher is Character first && first != bot && Could(watch, first, need) ? cost + OutOfTheWay : cost; }
+            if (!Gunnery.IsGunner(bot) || !Roster.Bots.Any(c => !Gunnery.IsGunner(c) && Could(watch, c, need))) { return cost; }
+            return Gunnery.HoldsPostAny(bot) ? float.PositiveInfinity : cost + OutOfTheWay;
         }
 
         /// <summary>The walk to the reactor to change a rod (+infinity: it can't use the reactor or get there).</summary>
@@ -139,17 +143,9 @@ namespace CrewWorkPriorities
             return float.IsNaN(walk) ? float.PositiveInfinity : Math.Max(0f, walk - (Speech.IsJob(bot, "engineer") ? 10f : 0f));
         }
 
-        /// <summary>Somebody without a battle post could change the rod now: free by the roster, on nothing as urgent, able to get there.</summary>
-        private static bool UnpostedHand(Watch watch, WorkOffer offer)
-        {
-            var need = OwnerNeed(offer);
-            foreach (var c in Roster.Bots)
-            {
-                if (!Gunnery.HoldsPostAny(c) && Leases.Of(c)?.Class is not (WorkClass.Life or WorkClass.Ship) && !SpareHand(c) && Roster.WhyNot(c, need) == null &&
-                    !float.IsInfinity(TendCost(watch, c))) { return true; }
-            }
-            return false;
-        }
+        /// <summary>This bot could change the rod now: free by the roster, on nothing as urgent, able to get there.</summary>
+        private static bool Could(Watch watch, Character c, in FreeNeed need) =>
+            Leases.Of(c)?.Class is not (WorkClass.Life or WorkClass.Ship) && !SpareHand(c) && !float.IsInfinity(TendCost(watch, c)) && Roster.WhyNot(c, need) == null;
 
         /// <summary>A bot that takes the controls only when nobody else can (2.22.7 PickHand's spare): leaving a fire, a surgeon at work.</summary>
         private static bool SpareHand(Character bot) =>

@@ -4,17 +4,17 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The tether's rule in the executor (critique 0 #3): vanilla's own loops without a CWP target filter (pumps, batteries,
-    /// operating devices, a go-to) can't pull a tethered bot (the reactor warden) beyond its leash and back: such an
-    /// objective no lease holds is capped below the warden's Near band. A patient is never capped here (a life is excepted;
+    /// operating devices, a go-to) can't pull a tethered bot (the ship's watch) off the boat and back: such an
+    /// objective no lease holds is capped below its own work aboard. A patient is never capped here (a life is excepted;
     /// the rescue loops have their own tether filter with the life clock).
     /// </summary>
     internal static partial class Executor
     {
-        /// <summary>The cap for a tethered bot's unleased work beyond its leash (below the warden's Near band, 15).</summary>
+        /// <summary>The cap for a tethered bot's unleased work off the boat.</summary>
         public const float TetherCap = 14f;
 
-        /// <summary>Rule 2: a tethered bot's top-level objective whose target room is beyond the leash → min(ruled, <see cref="TetherCap"/>).</summary>
-        private static bool CapBeyondLeash(AIObjective objective, Character bot, AIObjectiveManager manager, float vanilla, float ruled, ref WorkKind kind, out float priority)
+        /// <summary>Rule 2: a tethered bot's top-level objective whose target room is off the boat → min(ruled, <see cref="TetherCap"/>).</summary>
+        private static bool CapOffTheBoat(AIObjective objective, Character bot, AIObjectiveManager manager, float vanilla, float ruled, ref WorkKind kind, out float priority)
         {
             priority = ruled;
             if (Untouched(objective, bot, manager, vanilla, ruled)) { return false; }

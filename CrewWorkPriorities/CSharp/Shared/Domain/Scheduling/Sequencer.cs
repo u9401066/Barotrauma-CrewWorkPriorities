@@ -216,11 +216,11 @@ namespace CrewWorkPriorities
             return offer.HasClock ? new BacklogRow(offer.Key, BacklogStatus.Unstaffed, 0f, 0, "沒有人排到") : new BacklogRow(offer.Key, BacklogStatus.Waiting);
         }
 
-        /// <summary>Whether what a player is observed doing is this kind of work (the helm, a gun or the watch, the reactor, a patient, a breach).</summary>
+        /// <summary>Whether what a player is observed doing is this kind of work (the helm, a gun, the reactor, a patient, a breach).</summary>
         private static bool Serves(PlayerDoing doing, WorkKind kind) => doing switch
         {
             PlayerDoing.Helm => kind == WorkKind.Helm,
-            PlayerDoing.Turret => kind == WorkKind.Gun || kind == WorkKind.Watch,
+            PlayerDoing.Turret => kind == WorkKind.Gun,
             PlayerDoing.Reactor => kind == WorkKind.Fuel,
             PlayerDoing.Patient => kind == WorkKind.Treat || kind == WorkKind.Carry || kind == WorkKind.Help,
             PlayerDoing.Welding or PlayerDoing.Repairing => kind == WorkKind.DamageDuty,

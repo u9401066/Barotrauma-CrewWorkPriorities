@@ -183,10 +183,10 @@ namespace CrewWorkPriorities
             WorkKind.DamageDuty => Audit.Mechanism.Dispatch,
             WorkKind.DoorJob => Audit.Mechanism.DoorJob,
             WorkKind.Errand => Audit.Mechanism.Errand,
-            WorkKind.Keep => Audit.Mechanism.HomePort,
+            WorkKind.Keep => Audit.Mechanism.Clearing,
             WorkKind.Deliver => Audit.Mechanism.Request,
             WorkKind.Restock => HomeJobs.MechanismOf(lease.Key),
-            WorkKind.Cover or WorkKind.Relief => Audit.Mechanism.Mind,
+            WorkKind.Cover => Audit.Mechanism.Mind,
             _ => lease.Drafted ? Audit.Mechanism.Mind : Audit.Mechanism.Clearing,
         };
 
