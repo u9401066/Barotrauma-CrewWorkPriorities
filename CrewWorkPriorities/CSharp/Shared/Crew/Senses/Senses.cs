@@ -124,7 +124,8 @@ namespace CrewWorkPriorities
                 {
                     ShipEvents.Publish(ShipEventKind.HullDamaged, __instance.ID, Hull.FindHull(worldPosition)?.ID ?? 0, attack.StructureDamage);
                     // 2.22.4: vanilla's AddDamage has just run SetDamage on each section the attack touched, so a new outer gap is there now.
-                    WallGaps(__instance);
+                    // 2.26.2: a wall that this very blow opened is what makes an enemy outside a threat to the station.
+                    if (WallGaps(__instance)) { HomeScope.NoteBroke(attacker); }
                 }
                 if (!Settings.Enabled || Settings.Knock <= 0f || !Config.IsAuthority || attack == null || attack.StructureDamage <= 0f) { return; }
                 var sub = __instance.Submarine;
@@ -140,14 +141,16 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error("Senses.HullHit", e); }
         }
 
-        /// <summary>2.22.4: each open outer gap of a hit wall's sections: its open edge, once (the hull-hit postfix).</summary>
-        private static void WallGaps(Structure wall)
+        /// <summary>2.22.4: each open outer gap of a hit wall's sections: its open edge, once (the hull-hit postfix). True: one of them is new.</summary>
+        private static bool WallGaps(Structure wall)
         {
+            int before = openGaps.Count;
             for (int i = 0; i < wall.SectionCount; i++)
             {
                 var gap = wall.GetSection(i)?.gap;
                 if (gap != null) { GapOpen(gap); }
             }
+            return openGaps.Count > before;
         }
 
         /// <summary>

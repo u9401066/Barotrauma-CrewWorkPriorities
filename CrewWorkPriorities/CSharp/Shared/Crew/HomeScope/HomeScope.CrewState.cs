@@ -21,6 +21,7 @@ namespace CrewWorkPriorities
             public readonly HashSet<Item> residentRepairs = new HashSet<Item>();
             public double residentsAt = double.NegativeInfinity;
             public readonly Dictionary<Character, double> attackedAt = new Dictionary<Character, double>();
+            public readonly Dictionary<Character, double> brokeAt = new Dictionary<Character, double>();
             public readonly List<Character> stationIntruders = new List<Character>();
             public readonly Dictionary<Character, int> outsideLooks = new Dictionary<Character, int>();
             public readonly Dictionary<Item, HomePlace> origins = new Dictionary<Item, HomePlace>();

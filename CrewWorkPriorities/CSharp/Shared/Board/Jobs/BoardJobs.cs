@@ -174,13 +174,6 @@ namespace CrewWorkPriorities
                 // its source no longer lists it (the salvage item in the bot's hands, the ammo box the grant reserved): the
                 // source scans for new work, the job's Wanted says whether the granted work is still worth finishing.
                 bool held = !heard.Contains(pair.Key) && Held(pair.Key);
-                // 2.23.0: suspended while under way: taken from its bot for something more urgent (no failure), offered again later.
-                if (held && Suspended(pair.Value.Offer) is string why)
-                {
-                    if (Leases.Holder(pair.Key) is BoardLease lease) { Leases.Release(lease, LeaseEnd.Preempted, why); }
-                    gone.Add(pair.Key);
-                    continue;
-                }
                 bool wanted = heard.Contains(pair.Key) || held;
                 if (wanted && pair.Value.Wanted != null)
                 {
@@ -190,6 +183,13 @@ namespace CrewWorkPriorities
                         Log.Problem(LogArea.Board, $"[CWP 工作板] {pair.Value.Offer.Label} 的 Wanted 出錯（{e.Message}）");
                         wanted = false;
                     }
+                }
+                // 2.23.0: suspended while under way: taken from its bot for something more urgent (no failure), offered again later.
+                // 2.26.2: asked after Wanted: work that is done ends as done (12-24: four finished swaps were logged as called back).
+                if (wanted && held && Suspended(pair.Value.Offer) is string why)
+                {
+                    if (Leases.Holder(pair.Key) is BoardLease lease) { Leases.Release(lease, LeaseEnd.Preempted, why); }
+                    wanted = false;
                 }
                 if (!wanted) { gone.Add(pair.Key); }
                 else if (held) { WorkFeed.Publish(pair.Value.Offer); }
