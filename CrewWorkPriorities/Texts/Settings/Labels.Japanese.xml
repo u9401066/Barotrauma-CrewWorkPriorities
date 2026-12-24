@@ -70,7 +70,7 @@
   <cwp.setting.homefixes.handover>前哨基地の運搬は引き継ぎ後も続く</cwp.setting.homefixes.handover>
   <cwp.setting.homefixes.handover.desc>前哨基地の運搬を別のボットに引き継いだとき、新しい担当の仕事をそのまま続けます（前の担当は自分の持ち物だけを片付けます）。5分間の保留はせず、プレイヤーが置いたばかりの物は対象にせず、艦の当直には任せません。オフ：2.22.6の動作。</cwp.setting.homefixes.handover.desc>
   <cwp.setting.homefixes.cleanupcrates>片付けで空にされるクレートへ運ばない</cwp.setting.homefixes.cleanupcrates>
-  <cwp.setting.homefixes.cleanupcrates.desc>前哨基地への運搬と、最後の手段のクレートで、バニラの「アイテム削除」の指示が空にするクレート（allowcleanup タグ付き。ドッキング部の金属クレートなど）を避けます。そのクレートが定位置のアイテムも、バニラの片付けでは取りません。オフ：以前の2.22.7。</cwp.setting.homefixes.cleanupcrates.desc>
+  <cwp.setting.homefixes.cleanupcrates.desc>前哨基地への運搬と、最後の手段のクレートで、バニラの「アイテム削除」の指示が空にするクレート（allowcleanup タグ付きで床に置かれた物。ドッキング部の金属クレートなど。棚やパレットの上の物は普通に使います）を避けます。そのクレートが定位置のアイテムも、バニラの片付けでは取りません。オフ：以前の2.22.7。</cwp.setting.homefixes.cleanupcrates.desc>
   <cwp.setting.homefixes.stationcap>前哨基地へ運ぶ余剰に上限</cwp.setting.homefixes.stationcap>
   <cwp.setting.homefixes.stationcap.desc>艦の棚がほぼ満杯のとき余剰を基地へ運び、基地の在庫が「艦に残す量＋前哨基地の目標」に達したら止めます。オフ：満杯でなくても余剰をすべて運びます。</cwp.setting.homefixes.stationcap.desc>
   <cwp.setting.homefixes.stationspares>前哨基地の使いかけボンベを残す</cwp.setting.homefixes.stationspares>
@@ -233,7 +233,7 @@
   <cwp.setting.stockfixes.homelist>基地で買い物リストを伝える</cwp.setting.stockfixes.homelist>
   <cwp.setting.stockfixes.homelist.desc>自分の基地にドッキングするたびに1回、次の港で買う物を伝えます（基地にショップがあれば価格も）。「購入の提案」と「備蓄台帳」が必要。これはただのリストです。乗組員が買うのは、「不足品の購入」をオンにして、!buy と答えたときだけです。オフ：ショップのある港でだけ伝えます。</cwp.setting.stockfixes.homelist.desc>
   <cwp.setting.stockfixes.bulkhaul>大量の物はクレートで運ぶ</cwp.setting.stockfixes.bulkhaul>
-  <cwp.setting.stockfixes.bulkhaul.desc>行き先が同じ大量の空容器（分解機、補充棚、空容器箱）や、分解の印を付けた物、分解箱に入れた物を、空のクレートに集めて一度に運び、1つずつ降ろします。クレートは元に戻します。中身の入った機器は自動で作業を続けます。オフ：1回に1個。</cwp.setting.stockfixes.bulkhaul.desc>
+  <cwp.setting.stockfixes.bulkhaul.desc>行き先が同じ大量の空容器（分解機、補充棚、空容器箱）や、分解の印を付けた物、分解箱に入れた物を、空のクレートに集めて一度に運び、1つずつ降ろします。クレートは元に戻します。すでに大量に入っているクレートはそのまま運びます。中身の入った機器は自動で作業を続けます。オフ：1回に1個。</cwp.setting.stockfixes.bulkhaul.desc>
   <cwp.setting.stockfixes.bulkmin>クレートを使う最少個数</cwp.setting.stockfixes.bulkmin>
   <cwp.setting.stockfixes.bulkmin.desc>クレートで運ぶ、行き先が同じ物の最少個数。「大量の物はクレートで運ぶ」とあわせて使います。</cwp.setting.stockfixes.bulkmin.desc>
   <cwp.setting.homefixes.deconbin>分解箱</cwp.setting.homefixes.deconbin>
@@ -727,7 +727,7 @@
   <cwp.setting.outfit.overprofile>プロファイルは最低基準</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>プロファイルの防護装備は固定ではなく最低基準で、より良い防具があれば替えます。</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>他の人に譲る</cwp.setting.outfit.yield>
-  <cwp.setting.outfit.yield.desc>身につけている物が仲間にとって明らかに価値が高い場合、譲ります。</cwp.setting.outfit.yield.desc>
+  <cwp.setting.outfit.yield.desc>身につけている物が仲間にとって明らかに価値が高い場合、その場で交換して譲ります。ポケットの中身はそれぞれが持ち続けます。あなたが渡した物も、本当に必要なときは交換し、理由を伝えます。同じ物をもう一度渡せば、着け続けます。</cwp.setting.outfit.yield.desc>
   <cwp.setting.outfit.hold>スロットを維持する時間（秒）</cwp.setting.outfit.hold>
   <cwp.setting.outfit.playerwait>プレイヤーの物に触れない時間（秒）</cwp.setting.outfit.playerwait>
   <cwp.setting.outfit.maxslow>最大の減速</cwp.setting.outfit.maxslow>
@@ -1116,7 +1116,7 @@
   <cwp.setting.homefixes.keepwatch>艦の当直を安定させる</cwp.setting.homefixes.keepwatch>
   <cwp.setting.homefixes.keepwatch.desc>当直の担当は、艦内で持ち場の範囲にいれば、何をしていても当直中とみなします。バニラが消した当直の目標は元に戻し、戦闘中や浸水中は当直を交代しません。オフ：2.22.7の当直。</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationdefence>基地を防衛</cwp.setting.homefixes.stationdefence>
-  <cwp.setting.homefixes.stationdefence.desc>自分の基地が攻撃されたときの方針です。敵がまだ外にいるうちから、雑務と基地への用事を止めます。乗り込んできた敵と戦う人は全員ここでも戦い、合間には人々と原子炉を守ります。ボット1人は艦に残ります。強い敵には、1人きりの戦闘員は1回だけ、最長10秒待ちます。勝てない戦いは、倒れた人も含めて全員が艦に戻って終わりますが、基地に立っているプレイヤーがいる間は撤退しません。艦が勝手に出港することはありません。オフ：バニラの戦闘と、乗り込まれたときのセリフだけ。</cwp.setting.homefixes.stationdefence.desc>
+  <cwp.setting.homefixes.stationdefence.desc>自分の基地が攻撃されたときの方針です。敵が中に入ったとき、壁が破られたとき、敵の艦や人間が攻めてきたときは、雑務と基地への用事を止めます（外を泳ぐだけ、外壁をかじっても破れない生き物は無視します）。乗り込んできた敵と戦う人は全員ここでも戦い、合間には人々と原子炉を守ります。ボット1人は艦に残ります。強い敵には、1人きりの戦闘員は1回だけ、最長10秒待ちます。勝てない戦いは、倒れた人も含めて全員が艦に戻って終わりますが、基地に立っているプレイヤーがいる間は撤退しません。艦が勝手に出港することはありません。オフ：バニラの戦闘と、乗り込まれたときのセリフだけ。</cwp.setting.homefixes.stationdefence.desc>
   <cwp.setting.homefixes.responseorder>対応の順番を確認</cwp.setting.homefixes.responseorder>
   <cwp.setting.homefixes.responseorder.desc>読み取り専用：基地にドッキング中、より急ぎの仕事（人命、侵入者、火災、浸水など）が30秒以上待たされているのに、それができる手の空いたボットが急ぎでない仕事をしているとき、両方の名前をF3に赤で表示します。何も変更しません。オフ：確認なし。</cwp.setting.homefixes.responseorder.desc>
   <cwp.setting.homefixes.stationpatient>基地の患者に医者か理由を</cwp.setting.homefixes.stationpatient>
@@ -1172,7 +1172,7 @@
   <cwp.setting.carefixes.arrestfirst.desc>誰か（プレイヤーかボット）が心停止している間、一番腕のいい医者が砲座を離れて蘇生にあたり、救命に関係のない製作は割り当てません。オフ：砲座が医者を引き止めることがあります。</cwp.setting.carefixes.arrestfirst.desc>
   <!-- 2.23.0 K3: cleaning and vent nests -->
   <cwp.setting.homefixes.cleaning>基地の汚れた部屋を掃除</cwp.setting.homefixes.cleaning>
-  <cwp.setting.homefixes.cleaning.desc>Home &amp; Harborの自分の基地にドッキング中、通気口に巣ができるほど汚れた部屋を、噴霧器と洗浄液（エタノール）で、最も汚れた部屋から掃除します。発電機と医療に残す量には手を付けず、塗装した壁は掃除しません。手の空いた乗組員がいなければ、基地の手の空いた住人が手伝うことがあります。噴霧器がなければ備蓄リストに加えます。オフ：バニラ。誰も掃除しません。</cwp.setting.homefixes.cleaning.desc>
+  <cwp.setting.homefixes.cleaning.desc>Home &amp; Harborの自分の基地にドッキング中、通気口に巣ができるほど汚れた部屋を、噴霧器と洗浄液（エタノール）で、最も汚れた部屋から掃除します。発電機と医療に残す量には手を付けず、塗装した壁は掃除しません。基地の手の空いた住人が先に掃除し、いなければ乗組員がします。噴霧器がなければ備蓄リストに加えます。オフ：バニラ。誰も掃除しません。</cwp.setting.homefixes.cleaning.desc>
   <cwp.setting.homefixes.nests>通気口の巣を焼き払う</cwp.setting.homefixes.nests>
   <cwp.setting.homefixes.nests.desc>艦や自分の基地の通気口で乗組員が見つけた巣を、溶接工具（またはフレーマー）で焼き払います。武装した仲間が消火器を持って援護します。通気口のそばに爆発物があるとき、炎の先に人がいるとき、警報中（巣の害虫によるものを除く）は行いません。オフ：バニラ。巣はあなたが対処します。</cwp.setting.homefixes.nests.desc>
   <cwp.section.actuatorfixes>実行器の修正</cwp.section.actuatorfixes>

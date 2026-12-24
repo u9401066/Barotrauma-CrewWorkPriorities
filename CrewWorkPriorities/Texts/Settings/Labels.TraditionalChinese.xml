@@ -70,7 +70,7 @@
   <cwp.setting.homefixes.handover>哨站搬運換手不砍新的人</cwp.setting.homefixes.handover>
   <cwp.setting.homefixes.handover.desc>哨站搬運換手給別人時，舊的人只收好自己身上的，不再把新的人剛接的工作砍掉；換手不擱置 5 分鐘，玩家剛放的東西不派，留船值班的人不接。關：照 2.22.6。</cwp.setting.homefixes.handover.desc>
   <cwp.setting.homefixes.cleanupcrates>不往原版會清空的貨箱搬</cwp.setting.homefixes.cleanupcrates>
-  <cwp.setting.homefixes.cleanupcrates.desc>哨站搬運和收納最後的貨箱，不選原版「收拾東西」會清空的貨箱（allowcleanup 標籤，例如對接艙的金屬箱）；歸處就是這種貨箱的東西，原版收拾不拿。關：照這幾場之前的 2.22.7。</cwp.setting.homefixes.cleanupcrates.desc>
+  <cwp.setting.homefixes.cleanupcrates.desc>哨站搬運和收納最後的貨箱，不選原版「收拾東西」會清空的貨箱（allowcleanup 標籤而且放在地上，例如對接艙的金屬箱；放在貨架或棧板上的照常用）；歸處就是這種貨箱的東西，原版收拾不拿。關：照這幾場之前的 2.22.7。</cwp.setting.homefixes.cleanupcrates.desc>
   <cwp.setting.homefixes.stationcap>哨站多的有上限</cwp.setting.homefixes.stationcap>
   <cwp.setting.homefixes.stationcap.desc>船上櫃子快滿時多的搬去哨站，哨站已經有「船上要留的量＋哨站自己的目標」以上就停。關：船上多的都搬去，不管滿不滿。</cwp.setting.homefixes.stationcap.desc>
   <cwp.setting.homefixes.stationspares>哨站換下的半罐留著用</cwp.setting.homefixes.stationspares>
@@ -233,7 +233,7 @@
   <cwp.setting.stockfixes.homelist>在家說下個港口要買什麼</cwp.setting.stockfixes.homelist>
   <cwp.setting.stockfixes.homelist.desc>停在自己的站點時，每次停靠說一次下個港口要買什麼（站點有商店時附價格）。需要「建議購買」和「庫存帳」。這只是清單：你開了「代為採購」並打 !買，船員才會買。關：只在有商店的港口說。</cwp.setting.stockfixes.homelist.desc>
   <cwp.setting.stockfixes.bulkhaul>大批空罐用箱子搬</cwp.setting.stockfixes.bulkhaul>
-  <cwp.setting.stockfixes.bulkhaul.desc>去處相同（拆解機、會充的架子、空罐箱）的一大批空罐，或你標記要拆、放進拆解箱的東西，用空箱子收齊、一次搬過去、一件一件放進去，箱子放回原處。機器裝滿後自己拆，不用人等。關：一趟一件。</cwp.setting.stockfixes.bulkhaul.desc>
+  <cwp.setting.stockfixes.bulkhaul.desc>去處相同（拆解機、會充的架子、空罐箱）的一大批空罐，或你標記要拆、放進拆解箱的東西，用空箱子收齊、一次搬過去、一件一件放進去，箱子放回原處；已經裝了一大批的箱子直接整箱端走。機器裝滿後自己拆，不用人等。關：一趟一件。</cwp.setting.stockfixes.bulkhaul.desc>
   <cwp.setting.stockfixes.bulkmin>幾件以上用箱子</cwp.setting.stockfixes.bulkmin>
   <cwp.setting.stockfixes.bulkmin.desc>去處相同的東西至少這麼多件才用箱子搬。跟著「大批空罐用箱子搬」。</cwp.setting.stockfixes.bulkmin.desc>
   <cwp.setting.homefixes.deconbin>指定拆解箱</cwp.setting.homefixes.deconbin>
@@ -727,7 +727,7 @@
   <cwp.setting.outfit.overprofile>設定檔只是下限</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>設定檔裡的防護裝備是下限，有更好的可以換。</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>讓給更需要的人</cwp.setting.outfit.yield>
-  <cwp.setting.outfit.yield.desc>對隊友明顯更有價值的裝備讓出去。</cwp.setting.outfit.yield.desc>
+  <cwp.setting.outfit.yield.desc>對隊友明顯更有價值的裝備讓出去：兩個人當面交換，口袋裡的東西各自帶走。你給的，真的有需要時也會換，他會告訴你原因；同一種再給他一次，他就一直穿著。</cwp.setting.outfit.yield.desc>
   <cwp.setting.outfit.hold>一格維持幾秒</cwp.setting.outfit.hold>
   <cwp.setting.outfit.playerwait>玩家動過的東西多久不碰（秒）</cwp.setting.outfit.playerwait>
   <cwp.setting.outfit.maxslow>最多接受的減速</cwp.setting.outfit.maxslow>
@@ -1116,7 +1116,7 @@
   <cwp.setting.homefixes.keepwatch>留船值班不亂換人</cwp.setting.homefixes.keepwatch>
   <cwp.setting.homefixes.keepwatch.desc>值班的人只要在船上、在牽繩範圍內就算在崗，不管在做什麼；原版清掉的值班目標會補回；戰鬥或淹水時不換值班。關：2.22.7 的值班。</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationdefence>哨站遇襲會防守</cwp.setting.homefixes.stationdefence>
-  <cwp.setting.homefixes.stationdefence.desc>自家哨站被攻擊時有對策：雜事和去哨站的差事停下來（敵人還在外面時也停）；會打登艦者的人都打，沒事時守在有人的地方和反應爐旁；船上留一個人。敵人強時，落單的人先等其他人，只等一次，最多 10 秒。真的打不過才全部撤回船上、倒下的人一起帶走；有醒著的玩家在哨站裡就不撤，船從不自己離港。關：原版的戰鬥，加上登艦時原有的反應。</cwp.setting.homefixes.stationdefence.desc>
+  <cwp.setting.homefixes.stationdefence.desc>自家哨站被攻擊時有對策：敵人進來、牆被打破、敵船或敵人攻過來時，雜事和去哨站的差事停下來（只在外面游、啃不破船殼的怪物不管）；會打登艦者的人都打，沒事時守在有人的地方和反應爐旁；船上留一個人。敵人強時，落單的人先等其他人，只等一次，最多 10 秒。真的打不過才全部撤回船上、倒下的人一起帶走；有醒著的玩家在哨站裡就不撤，船從不自己離港。關：原版的戰鬥，加上登艦時原有的反應。</cwp.setting.homefixes.stationdefence.desc>
   <cwp.setting.homefixes.responseorder>應變順序自檢</cwp.setting.homefixes.responseorder>
   <cwp.setting.homefixes.responseorder.desc>只看不改：停靠在家時，比較急的事（人命、入侵者、火、進水…）等了 30 秒以上，卻有做得到的 bot 在做比較不急的事，F3 紅字寫出兩件事。關：不檢查。</cwp.setting.homefixes.responseorder.desc>
   <cwp.setting.homefixes.stationpatient>哨站傷患有醫官或理由</cwp.setting.homefixes.stationpatient>
@@ -1172,7 +1172,7 @@
   <cwp.setting.carefixes.arrestfirst.desc>任何人（玩家或 bot）心跳停止時，最好的醫官離開砲位去急救，也不派不救命的製作。關：砲位可能留住醫官。</cwp.setting.carefixes.arrestfirst.desc>
   <!-- 2.23.0 K3: cleaning and vent nests -->
   <cwp.setting.homefixes.cleaning>在家打掃房間</cwp.setting.homefixes.cleaning>
-  <cwp.setting.homefixes.cleaning.desc>停靠在自己的 Home &amp; Harbor 哨站時，髒到通風口會長蟲巢的房間由 bot 用噴灑器和清潔劑（乙醇）打掃，最髒的先；不動發電機和醫藥要留的量，不碰油漆過的牆。船員都在忙時，閒著的哨站居民可以幫忙。沒有噴灑器時排進庫存目標。關：原版，沒有人打掃。</cwp.setting.homefixes.cleaning.desc>
+  <cwp.setting.homefixes.cleaning.desc>停靠在自己的 Home &amp; Harbor 哨站時，髒到通風口會長蟲巢的房間由 bot 用噴灑器和清潔劑（乙醇）打掃，最髒的先；不動發電機和醫藥要留的量，不碰油漆過的牆。閒著的哨站居民先掃，沒有人時船員掃。沒有噴灑器時排進庫存目標。關：原版，沒有人打掃。</cwp.setting.homefixes.cleaning.desc>
   <cwp.setting.homefixes.nests>燒掉通風口的蟲巢</cwp.setting.homefixes.nests>
   <cwp.setting.homefixes.nests.desc>船員看過的蟲巢（船上或自己哨站的通風口）由一個 bot 用焊槍（或噴火器）燒掉，另一個帶武器的人帶滅火器掩護；旁邊有會爆炸的東西、有人在火焰的路上、警戒中（蟲巢自己的害蟲除外）都不燒。關：原版，蟲巢由你處理。</cwp.setting.homefixes.nests.desc>
   <cwp.section.actuatorfixes>執行器修正</cwp.section.actuatorfixes>

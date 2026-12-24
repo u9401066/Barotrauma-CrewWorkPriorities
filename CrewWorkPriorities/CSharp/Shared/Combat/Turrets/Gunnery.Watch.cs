@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
                     watchLease = asked;
                     BindTo(asked, watch);
                 }
-                string toward = Settings.Plan && lead != null ? $"（{(CoversLead(gun, Walk(bot, gun)) ? "打得到" : "打不到")} {LeadText(mainSub)}）"
+                string toward = Settings.Plan && lead != null ? $"（{(CoversLead(gun, Walk(bot, gun)) ? "射界對得到" : "射界對不到")} {LeadText(mainSub)}）"
                     : gun.Facing >= MinFacing ? $"（{Toward(gun, mainSub)}）" : "";
                 Log($"[CWP] 砲塔值班：{bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）→ {gun.Name}{toward}", Color.LightBlue);
                 Speech.Say(bot, Talk.Chatter, Topic.Gunnery, $"我去{gun.Name}值班{toward}。", "cwpwatch", 300f);

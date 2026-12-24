@@ -95,12 +95,12 @@ namespace CrewWorkPriorities
             {
                 bool dry = gun != null && TurretAmmo.IsDry(gun.Item);
                 Log($"[CWP] 砲塔值班：{gun?.Name ?? "砲塔"} {(dry ? "沒彈藥了" : "有人使用或不能用")}，{watcher.Name} 改到 {target.Name}" +
-                    (known ? $"（{(view[to].Covers ? "打得到" : "打不到")} {LeadText(mainSub)}）" : ""), Color.LightBlue);
+                    (known ? $"（{(view[to].Covers ? "射界對得到" : "射界對不到")} {LeadText(mainSub)}）" : ""), Color.LightBlue);
                 return true;
             }
             sectorMoveAt = now + view[to].Walk;
             sectorOut = 0;
-            Log($"[CWP 射界] 值班轉向 {target.Name}：{LeadText(mainSub)}｜{watcher.Name} 從 {gun.Name}（打不到）走過去約 {view[to].Walk:0} 秒", Color.LightBlue);
+            Log($"[CWP 射界] 值班轉向 {target.Name}：{LeadText(mainSub)}｜{watcher.Name} 從 {gun.Name}（射界對不到）走過去約 {view[to].Walk:0} 秒", Color.LightBlue);
             return true;
         }
 
@@ -138,11 +138,11 @@ namespace CrewWorkPriorities
                 var second = Covering(bot, now, own);
                 if (second == null)
                 {
-                    Note($"[CWP 射界] 敵蹤：{watcher.Name} 在 {own.Name} 打得到 {LeadText(mainSub)}；沒有第二座打得到的空砲塔給 {bot.Name}", Color.LightBlue);
+                    Note($"[CWP 射界] 敵蹤：{watcher.Name} 在 {own.Name} 射界對得到 {LeadText(mainSub)}；沒有第二座對得到的空砲塔給 {bot.Name}", Color.LightBlue);
                     return false;
                 }
                 if (!WorthMate(second) || MateResting(bot, now) || (mateRefused.TryGetValue((bot, second.Item), out double until) && now < until)) { return false; }
-                StartMate(bot, second, prefab, now, $"{watcher.Name} 留在 {own.Name}（打得到）");
+                StartMate(bot, second, prefab, now, $"{watcher.Name} 留在 {own.Name}（射界對得到）");
                 return false;
             }
             var target = Covering(watcher, now, GunOf(mateWatch));

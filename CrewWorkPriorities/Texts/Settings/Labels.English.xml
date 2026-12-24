@@ -70,7 +70,7 @@
   <cwp.setting.homefixes.handover>Outpost carries survive a hand-over</cwp.setting.homefixes.handover>
   <cwp.setting.homefixes.handover.desc>A station carry handed to another bot keeps the new carrier's job (the old one only puts away its own pockets), nothing is set aside for 5 minutes, what a player just put down is not offered, and the sub watch never takes one. Off: 2.22.6.</cwp.setting.homefixes.handover.desc>
   <cwp.setting.homefixes.cleanupcrates>No carries into cleanup crates</cwp.setting.homefixes.cleanupcrates>
-  <cwp.setting.homefixes.cleanupcrates.desc>Station carries and the last-resort crate tier skip crates the vanilla "clean up items" order empties (allowcleanup tag, such as the dock metal crates); vanilla cleanup no longer takes items whose home is such a crate. Off: earlier 2.22.7.</cwp.setting.homefixes.cleanupcrates.desc>
+  <cwp.setting.homefixes.cleanupcrates.desc>Station carries and the last-resort crate tier skip crates the vanilla "clean up items" order empties (allowcleanup tag and standing on the floor, such as the dock metal crates; on a shelf or pallet they are used as any other); vanilla cleanup no longer takes items whose home is such a crate. Off: earlier 2.22.7.</cwp.setting.homefixes.cleanupcrates.desc>
   <cwp.setting.homefixes.stationcap>Cap station surplus</cwp.setting.homefixes.stationcap>
   <cwp.setting.homefixes.stationcap.desc>What a nearly full ship sends over stops once the outpost holds what the ship keeps plus the outpost target. Off: whatever the ship has too much of goes over, full or not.</cwp.setting.homefixes.stationcap.desc>
   <cwp.setting.homefixes.stationspares>Keep station partial tanks</cwp.setting.homefixes.stationspares>
@@ -233,7 +233,7 @@
   <cwp.setting.stockfixes.homelist>Shopping list at home</cwp.setting.stockfixes.homelist>
   <cwp.setting.stockfixes.homelist.desc>Docked at your own station, the purchase list is said once per docking as what to buy at the next port (with prices when the station has stores). Needs 'Suggest purchases' and 'Stock ledger'. It is only a list: the crew buys only if you turned on 'Buy what is missing' and answered !buy. Off: the list is said only at a port with stores.</cwp.setting.stockfixes.homelist.desc>
   <cwp.setting.stockfixes.bulkhaul>Large piles by crate</cwp.setting.stockfixes.bulkhaul>
-  <cwp.setting.stockfixes.bulkhaul.desc>A pile of empties with one way out (deconstructor, refill shelf, empties bin), or of what you marked or put in the decon bin, is gathered in an empty crate, carried in one go and unloaded piece by piece; the crate goes back. A machine full of pieces works on by itself. Off: one piece per trip.</cwp.setting.stockfixes.bulkhaul.desc>
+  <cwp.setting.stockfixes.bulkhaul.desc>A pile of empties with one way out (deconstructor, refill shelf, empties bin), or of what you marked or put in the decon bin, is gathered in an empty crate, carried in one go and unloaded piece by piece; the crate goes back. A crate already holding a pile of them is carried off as it is. A machine full of pieces works on by itself. Off: one piece per trip.</cwp.setting.stockfixes.bulkhaul.desc>
   <cwp.setting.stockfixes.bulkmin>Pieces worth a crate</cwp.setting.stockfixes.bulkmin>
   <cwp.setting.stockfixes.bulkmin.desc>The fewest pieces with the same way out that are carried by crate. Goes with 'Large piles by crate'.</cwp.setting.stockfixes.bulkmin.desc>
   <cwp.setting.homefixes.deconbin>Deconstruct bin</cwp.setting.homefixes.deconbin>
@@ -727,7 +727,7 @@
   <cwp.setting.outfit.overprofile>Profile as a floor</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>A profile's protective wear is a floor for better armour, not a fixed pick.</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>Hand over to others</cwp.setting.outfit.yield>
-  <cwp.setting.outfit.yield.desc>A worn item worth clearly more to a crewmate is handed over.</cwp.setting.outfit.yield.desc>
+  <cwp.setting.outfit.yield.desc>A worn item worth clearly more to a crewmate is handed over: the two swap on the spot, and each keeps what is in his pockets. What you gave a bot is changed too when there is a real need, and he tells you why; give him the same again and he keeps it on.</cwp.setting.outfit.yield.desc>
   <cwp.setting.outfit.hold>Keep a slot (s)</cwp.setting.outfit.hold>
   <cwp.setting.outfit.playerwait>Leave players' items (s)</cwp.setting.outfit.playerwait>
   <cwp.setting.outfit.maxslow>Most slowdown</cwp.setting.outfit.maxslow>
@@ -1116,7 +1116,7 @@
   <cwp.setting.homefixes.keepwatch>Steady ship watch</cwp.setting.homefixes.keepwatch>
   <cwp.setting.homefixes.keepwatch.desc>The watch holder counts as present while aboard and within its leash, whatever it is doing; its watch objective is put back after vanilla clears it; no watch change while the ship is in combat or flooding. Off: the 2.22.7 watch.</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationdefence>Defends the station</cwp.setting.homefixes.stationdefence>
-  <cwp.setting.homefixes.stationdefence.desc>Your own station under attack has a plan: chores and trips to the station stop, also while the enemy is still outside; everyone who fights boarders fights here and guards the people and the reactor in between; one bot keeps the ship. Against a strong enemy a lone fighter waits up to 10 seconds, once. A fight the crew can't win ends with everyone back aboard, the downed too, but never while a player is in the station on his feet; the ship never undocks by itself. Off: vanilla's fights, and only what is said when boarded.</cwp.setting.homefixes.stationdefence.desc>
+  <cwp.setting.homefixes.stationdefence.desc>Your own station under attack has a plan: chores and trips to the station stop once an enemy gets in, a wall breaks, or an enemy vessel or people come for it (a creature that only swims outside or gnaws at a hull it can't break is ignored); everyone who fights boarders fights here and guards the people and the reactor in between; one bot keeps the ship. Against a strong enemy a lone fighter waits up to 10 seconds, once. A fight the crew can't win ends with everyone back aboard, the downed too, but never while a player is in the station on his feet; the ship never undocks by itself. Off: vanilla's fights, and only what is said when boarded.</cwp.setting.homefixes.stationdefence.desc>
   <cwp.setting.homefixes.responseorder>Check the order of answers</cwp.setting.homefixes.responseorder>
   <cwp.setting.homefixes.responseorder.desc>Read-only: docked at home, a red F3 line when more urgent work (lives, intruders, fire, flooding...) waits over 30 seconds while a bot that is free for it does something less urgent, naming both. Changes nothing. Off: no check.</cwp.setting.homefixes.responseorder.desc>
   <cwp.setting.homefixes.stationpatient>Station patients get a medic or a reason</cwp.setting.homefixes.stationpatient>
@@ -1172,7 +1172,7 @@
   <cwp.setting.carefixes.arrestfirst.desc>While anyone (player or bot) is in cardiac arrest, the best medic leaves a gun post to resuscitate, and no crafting that saves no life is handed out. Off: a gun post may keep the medic.</cwp.setting.carefixes.arrestfirst.desc>
   <!-- 2.23.0 K3: cleaning and vent nests -->
   <cwp.setting.homefixes.cleaning>Clean dirty rooms at home</cwp.setting.homefixes.cleaning>
-  <cwp.setting.homefixes.cleaning.desc>Docked at our own Home &amp; Harbor station, rooms dirty enough for a nest to grow in their vents are cleaned with a sprayer and its cleaning liquid (ethanol), the dirtiest first; never below what the generators and the medicine keep, never over painted walls. With no crew free, an idle station resident may help. No sprayer: one is put on the stock list. Off: vanilla, nobody cleans.</cwp.setting.homefixes.cleaning.desc>
+  <cwp.setting.homefixes.cleaning.desc>Docked at our own Home &amp; Harbor station, rooms dirty enough for a nest to grow in their vents are cleaned with a sprayer and its cleaning liquid (ethanol), the dirtiest first; never below what the generators and the medicine keep, never over painted walls. The station's idle residents do it first, the crew when none is free. No sprayer: one is put on the stock list. Off: vanilla, nobody cleans.</cwp.setting.homefixes.cleaning.desc>
   <cwp.setting.homefixes.nests>Burn out vent nests</cwp.setting.homefixes.nests>
   <cwp.setting.homefixes.nests.desc>A nest the crew has seen in a vent of the ship or our station is burned out with a welding tool (or a flamer) while an armed crewmate covers with an extinguisher; not with anything explosive by the vent, a person in the flame's way or during an alert (the nest's own pests excepted). Off: vanilla, the nest is yours.</cwp.setting.homefixes.nests.desc>
   <cwp.section.actuatorfixes>Actuator fixes</cwp.section.actuatorfixes>
