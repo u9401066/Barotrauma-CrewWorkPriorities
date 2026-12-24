@@ -256,7 +256,7 @@ BOSS 或敵船在的時候、船上沒有普通彈的時候（打仗時要砲裡
 ## 6. 收納和整理
 
 **CWP 看什麼。** 自己船上可以互動、標了 `container`、`locker`、`crate`、`cargocontainer`、`suppliescontainer`
-或 `weaponholder` 的容器就是收納櫃（放在貨架或棧板上的貨箱也算：櫃子都放不下的就放那裡；任務的貨箱不算）。每個櫃子屬於一區：先看房間名稱（`med`、
+或 `weaponholder` 的容器就是收納櫃（放在貨架或棧板上的貨箱也算：櫃子都放不下的就放那裡；任務的貨箱不算；躺在櫃子裡的 `mobilecontainer`（工具箱、醫療箱）也一樣）。每個櫃子屬於一區：先看房間名稱（`med`、
 `reactor`/`engine`/`electrical`、`command`/`bridge`、`airlock`/`dock`、`armory`、`cargo`/`stowage`/`storage`），
 再看同一間的設備（製造機、分解機、反應爐、引擎、導航台、對接口，以及標了 `medcontainer`、`toxcontainer`、
 `divingsuitcontainer`、`oxygentankcontainer`、`weaponholder`、`securecontainer`、`ammoboxcontainer`、

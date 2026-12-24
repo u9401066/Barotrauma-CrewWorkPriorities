@@ -60,6 +60,8 @@ namespace CrewWorkPriorities
             public string Why;
             /// <summary>Not fixed furniture: a crate on a shelf or on the floor (last of all; <see cref="TakesOverflow"/>).</summary>
             public bool Mobile;
+            /// <summary>2.26.2: a toolbox or medical box lying in a cabinet (<see cref="IsKit"/>); Mobile too.</summary>
+            public bool Kit;
             /// <summary>Which home place the cabinet is in (each has its own plan).</summary>
             public HomePlace Place;
         }

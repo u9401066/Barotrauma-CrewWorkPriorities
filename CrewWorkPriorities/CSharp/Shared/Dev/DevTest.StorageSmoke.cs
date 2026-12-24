@@ -181,8 +181,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// For every item in the cabinets and on the floors at home: its home (HomeFor) is a cabinet of the map (or a
-        /// working refill shelf for a spent tank) with room for it, allowed by the ownership boundary, a crate only if it
-        /// already holds the same; with no home, no cabinet that the item's own labels accept has room; gathering would take
+        /// working refill shelf for a spent tank) with room for it, allowed by the ownership boundary, a crate on the floor only if
+        /// it already holds the same; with no home, no cabinet that the item's own labels accept has room; gathering would take
         /// an item in a cabinet where putting it away would; and once put away, gathering leaves it there.
         /// </summary>
         private static void HomeSmoke(Character bot, List<Item> cabinets)
@@ -213,11 +213,11 @@ namespace CrewWorkPriorities
                     }
                     homed++;
                     var box = home.GetComponent<ItemContainer>();
-                    bool crate = Storage.CabinetInfo(home, out _, out _, out bool c1) && c1;
-                    if (!cabinetSet.Contains(home) && !(spent && Storage.IsRefiller(home, battery))) { real.Add($"{At(item)} 的家 {At(home)} 不是收納家具"); }
+                    bool known = Storage.CabinetInfo(home, out _, out _, out bool crate);
+                    if (!known && !(spent && Storage.IsRefiller(home, battery))) { real.Add($"{At(item)} 的家 {At(home)} 不是收納家具"); }
                     else if (home.GetComponent<Wearable>() != null || home.GetRootInventoryOwner() is Character) { real.Add($"{At(item)} 的家 {At(home)} 是身上的東西"); }
                     else if (item.Container != home && box?.Inventory.CanBePut(item) != true) { real.Add($"{At(item)} 的家 {At(home)} 沒有空位"); }
-                    else if (crate && !home.OwnInventory.AllItems.Any(i => i.Prefab == item.Prefab)) { real.Add($"{At(item)} 的家是貨箱 {At(home)}，裡面卻沒有同樣的東西"); }
+                    else if (crate && home.Container == null && !home.OwnInventory.AllItems.Any(i => i.Prefab == item.Prefab)) { real.Add($"{At(item)} 的家是貨箱 {At(home)}，裡面卻沒有同樣的東西"); }
                     else if (!HomeScope.MayStore(item, home)) { real.Add($"{At(item)}（{HomeScope.PlaceName(HomeScope.Origin(item, quiet: true))}的）的家 {At(home)} 在另一處"); }
                     else if (spent && Storage.IsRefillerKind(home, battery) && !Storage.RefillerWorks(home)) { real.Add($"沒滿的 {At(item)} 的家是不會充的 {At(home)}"); }
                     if (spent) { continue; }

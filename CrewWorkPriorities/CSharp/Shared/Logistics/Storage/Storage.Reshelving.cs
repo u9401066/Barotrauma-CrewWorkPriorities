@@ -149,7 +149,7 @@ namespace CrewWorkPriorities
             foreach (var from in boxes.Values)
             {
                 // The bot's own place only: the station's chores are the station's (its staffing is HomeScope's).
-                if (from.Place != place || from.Item.Removed || from.Item.HasTag(SecureTag) || !from.Item.HasAccess(character) || !from.Item.IsInteractable(character)) { continue; }
+                if (from.Place != place || from.Kit || from.Item.Removed || from.Item.HasTag(SecureTag) || !from.Item.HasAccess(character) || !from.Item.IsInteractable(character)) { continue; }
                 foreach (var item in from.Container.Inventory.AllItems)
                 {
                     if (!NeedsRefill(item, out bool battery) || item.ConditionPercentage >= RefillTripBelow || IsRefiller(from.Item, battery) || !Movable(item, character, now)) { continue; }

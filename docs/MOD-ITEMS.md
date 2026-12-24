@@ -311,7 +311,7 @@ shelves without their tag aren't used. The sub's own batteries are vanilla's `ch
 ## 6. Storage and tidying
 
 **What CWP looks at.** Storage is any interactable container of the crew's sub tagged `container`, `locker`, `crate`,
-`cargocontainer`, `suppliescontainer` or `weaponholder` (crates on a shelf or pallet included: those take what no cabinet has room for; never a mission's). Each belongs to a zone: by room
+`cargocontainer`, `suppliescontainer` or `weaponholder` (crates on a shelf or pallet included: those take what no cabinet has room for; never a mission's; and a `mobilecontainer`, a toolbox or medical box, that lies in one of them). Each belongs to a zone: by room
 name (`med`, `reactor`/`engine`/`electrical`, `command`/`bridge`, `airlock`/`dock`, `armory`, `cargo`/`stowage`/
 `storage`), else by a device in the room (fabricators, deconstructors, reactors, engines, the nav terminal, docking
 ports, containers tagged `medcontainer`, `toxcontainer`, `divingsuitcontainer`, `oxygentankcontainer`, `weaponholder`,

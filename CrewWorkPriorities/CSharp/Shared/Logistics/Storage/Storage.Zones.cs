@@ -163,6 +163,16 @@ namespace CrewWorkPriorities
         internal static bool IsHomeStorage(Item item) =>
             item != null && StorageAt(item, HomeScope.IsHome(item.Submarine)) && item.GetComponent<Wearable>() == null && !item.HasTag(MobileContainerTag);
 
+        /// <summary>
+        /// 2.26.2: a toolbox, a medical box or a pouch lying in a cabinet of home (eight empty ones with 60 slots took a slot each and
+        /// were never used): storage for what fits it once the cabinets are full (<see cref="TakesOverflow"/>). Nothing worn,
+        /// powered (an artifact case) or cold, and nothing is ever gathered out of it.
+        /// </summary>
+        private static bool IsKit(Item item) =>
+            item.HasTag(MobileContainerTag) && item.ParentInventory?.Owner is Item cabinet && cabinet.ParentInventory == null && IsHomeStorage(cabinet) &&
+            item.GetComponent<ItemContainer>() != null && item.GetComponent<Wearable>() == null && item.GetComponent<Powered>() == null &&
+            !IsColdBox(item) && !item.HasTag(Tags.DontTakeItems) && !item.NonInteractable && !HomeScope.NotOurs(item);
+
         private static bool StorageAt(Item item, bool home)
         {
             // 2.26.2: a mission's crate stands on the same pallet as ours: nothing is sorted out of it, nothing put in.

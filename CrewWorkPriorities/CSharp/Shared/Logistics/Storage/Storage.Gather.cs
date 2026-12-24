@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
         {
             // The bot's own place only: the station's chores are the station's (its staffing is HomeScope's).
             var place = HomeScope.PlaceOf(character.Submarine);
-            var list = boxes.Values.Where(b => b.Place == place && !b.Item.Removed && b.Container?.Inventory != null).ToList();
+            var list = boxes.Values.Where(b => b.Place == place && !b.Kit && !b.Item.Removed && b.Container?.Inventory != null).ToList();
             double map = mapUntil;
             var at = character.WorldPosition;
             float bestGain = 0f, bestDistance = float.MaxValue;
