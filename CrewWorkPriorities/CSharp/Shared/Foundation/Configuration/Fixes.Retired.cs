@@ -232,7 +232,7 @@ namespace CrewWorkPriorities
             new KeptKey("boardfixes.fireboard", "2.22.8", "false runs the old fire team pick"),
             new KeptKey("boardfixes.doorboard", "2.22.8", "false lets each feature open and close doors itself"),
             new KeptKey("boardfixes.reactorowner", "2.22.8", "false runs the four old reactor owners (and ClaimBook)"),
-            new KeptKey("boardfixes.weldboard", "2.22.8", "false runs outside welding and foam as separate errands (2.22.7)"),
+            new KeptKey("boardfixes.weldboard", "2.22.8", "false runs outside welding as a separate errand (2.22.7); no foam"),
             new KeptKey("boardfixes.helpboard", "2.22.8", "false runs the old own pick (2.22.7)"),
             new KeptKey("boardfixes.dockhulls", "2.22.8", "false separates docking-port hulls by hull number only"),
             new KeptKey("carefixes.outsideretry", "2.22.6", "false runs the old outside-rescue wait and retry"),

@@ -306,13 +306,12 @@ SPEC-2.22.10 的工作包：K1 工作板核心、K2 醫療／砲位／導航、K
   `LocalPath.Cancel`。
 - **效能目標** T1（3.75-4.44 %，目標 < 1.5 %）、T2、T3、T7（12-18 基準），先在 2.22.10 的一局上量。
 
-**9 個沒標記的 AddObjective（R38）和 2 個 Leases.Request（R23）**（2.22.10 沒達成驗收 S2）：
+**9 個沒標記的 AddObjective（R38）和 2 個 Leases.Request（R23）**（2.22.10 沒達成驗收 S2；泡沫差事在 2.27.0 拿掉了，剩 8 個）：
 
 | 位置 | 為什麼還是直接加 | 跟著什麼一起走 |
 | --- | --- | --- |
 | `DamageControl/Doors/DoorControl.cs:171` | 2.20.7 的門工作，只在 `doorboard="false"` 時跑 | 暫留開關 |
 | `DamageControl/Doors/DoorControl.FireDoors.cs:101` | 同一條路的防火門關閉 | 暫留開關 |
-| `DamageControl/Foam/FoamGrenades.cs:190` | 泡沫差事，`weldboard="false"` | 暫留開關 |
 | `DamageControl/Repairs/WeldReach.Outside.cs:115` | 船外焊補差事，`weldboard="false"` | 暫留開關 |
 | `Logistics/Upkeep/Upkeep.Round.cs:159` | 保養巡查的舊挑人，`jobswave2="false"` | 暫留開關 |
 | `Navigation/Doorways/Doorways.Patrol.cs:153` | 門口巡查的挑人，`doorboard="false"` | 暫留開關 |

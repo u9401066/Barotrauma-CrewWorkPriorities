@@ -610,6 +610,9 @@
   <cwptext.f8557f1d>有人去了，或威脅沒了</cwptext.f8557f1d>
   <!-- DamageControl/Dispatch/Dispatch.Seal.cs -->
   <cwptext.9a80e539>損管：封破洞@[0]</cwptext.9a80e539>
+  <!-- DamageControl/Dispatch/Dispatch.Why.cs -->
+  <cwptext.2e5bd1fe>有敵人，先清場</cwptext.2e5bd1fe>
+  <cwptext.b5c6bbea>只影響浮力，先處理別的</cwptext.b5c6bbea>
   <!-- DamageControl/Dispatch/Dispatch.cs -->
   <cwptext.30198914>製氧機 [0]</cwptext.30198914>
   <cwptext.566e6a91>封破洞</cwptext.566e6a91>
@@ -709,10 +712,6 @@
   <cwptext.f59aa94b>剛撐不住退出來</cwptext.f59aa94b>
   <!-- DamageControl/Fire/FireSafety.cs -->
   <cwptext.a909a4dc>火太大了，我先退出來！</cwptext.a909a4dc>
-  <!-- DamageControl/Foam/FoamGrenades.cs -->
-  <cwptext.119eda78>[0]附近有 [1] 個破洞，我去丟泡沫手榴彈！</cwptext.119eda78>
-  <cwptext.668f15fd>[0]的破洞太高焊不到，我去底下丟泡沫手榴彈！</cwptext.668f15fd>
-  <cwptext.fb80feea>泡沫手榴彈@[0]</cwptext.fb80feea>
   <!-- DamageControl/Pressure/PressureDoors.Jobs.cs -->
   <cwptext.46522231>還不知道不經過淹水區的路</cwptext.46522231>
   <cwptext.815fb948>要穿過淹水的那一區</cwptext.815fb948>
@@ -826,12 +825,14 @@
   <cwptext.a2625975>沒有裝置</cwptext.a2625975>
   <cwptext.f7dff578>艙段因火封閉</cwptext.f7dff578>
   <!-- DamageControl/Repairs/WeldReach.Board.cs -->
+  <cwptext.119eda78>[0]附近有 [1] 個破洞，我去丟泡沫手榴彈！</cwptext.119eda78>
   <cwptext.20f531fb>裡面焊不到</cwptext.20f531fb>
   <cwptext.412799ef>不歸 CWP 管</cwptext.412799ef>
   <cwptext.4139af63>沒有泡沫手榴彈可用</cwptext.4139af63>
   <cwptext.5a1bd63a>等水位再游上去焊</cwptext.5a1bd63a>
   <cwptext.5dccd652>[0]的破洞從裡面搆不到，我穿潛水衣從船外焊。</cwptext.5dccd652>
   <cwptext.63f6c195>已經有人去丟泡沫</cwptext.63f6c195>
+  <cwptext.668f15fd>[0]的破洞太高焊不到，我去底下丟泡沫手榴彈！</cwptext.668f15fd>
   <cwptext.91648ee6>有命令在身</cwptext.91648ee6>
   <cwptext.eda47a0f>在做別的急事</cwptext.eda47a0f>
   <cwptext.f5132f32>已經有人在船外焊</cwptext.f5132f32>

@@ -1068,7 +1068,7 @@
   <cwp.setting.boardfixes.reactorowner>反应炉只有一个主人</cwp.setting.boardfixes.reactorowner>
   <cwp.setting.boardfixes.reactorowner.desc>过热、没电、换燃料棒、改回自动都由同一个人做，破洞或火灾更急时会让出；玩家的命令永远优先。关：旧的四个主人。下一回合生效。</cwp.setting.boardfixes.reactorowner.desc>
   <cwp.setting.boardfixes.weldboard>船外焊补和泡沫上板</cwp.setting.boardfixes.weldboard>
-  <cwp.setting.boardfixes.weldboard.desc>补破洞时由工作板决定从里面焊、到船外焊、还是丢泡沫手榴弹。关：船外焊补和泡沫是各自的杂务。下一回合生效。</cwp.setting.boardfixes.weldboard.desc>
+  <cwp.setting.boardfixes.weldboard.desc>补破洞时由工作板决定从里面焊、到船外焊、还是丢泡沫手榴弹。关：船外焊补是自己的杂务，也没有人丢泡沫。下一回合生效。</cwp.setting.boardfixes.weldboard.desc>
   <cwp.setting.boardfixes.helpboard>协作杂务上板</cwp.setting.boardfixes.helpboard>
   <cwp.setting.boardfixes.helpboard.desc>接手、送补给、分弹药、清路由工作板决定谁去。关：旧的自己挑人。下一回合生效。</cwp.setting.boardfixes.helpboard.desc>
   <cwp.setting.boardfixes.dockhulls>港口通道房间不撞号</cwp.setting.boardfixes.dockhulls>

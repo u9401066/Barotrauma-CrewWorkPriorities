@@ -1068,7 +1068,7 @@
   <cwp.setting.boardfixes.reactorowner>原子炉の担当は1人</cwp.setting.boardfixes.reactorowner>
   <cwp.setting.boardfixes.reactorowner.desc>過熱、停電、燃料棒の交換、自動制御への復帰を、すべて同じ乗組員が行います。浸水や火災の方が急ぎなら、そちらを優先します。プレイヤーの指示が常に優先です。オフ：以前の4つの担当。次のラウンドから適用。</cwp.setting.boardfixes.reactorowner.desc>
   <cwp.setting.boardfixes.weldboard>艦外の溶接とフォームをボードに</cwp.setting.boardfixes.weldboard>
-  <cwp.setting.boardfixes.weldboard.desc>浸水箇所をふさぐとき、中から溶接するか、外から溶接するか、フォームグレネードを投げるかを、作業ボードが選びます。オフ：艦外の溶接とフォームは別々の用事になります。次のラウンドから適用。</cwp.setting.boardfixes.weldboard.desc>
+  <cwp.setting.boardfixes.weldboard.desc>浸水箇所をふさぐとき、中から溶接するか、外から溶接するか、フォームグレネードを投げるかを、作業ボードが選びます。オフ：艦外の溶接は単独の用事になり、フォームグレネードは誰も投げません。次のラウンドから適用。</cwp.setting.boardfixes.weldboard.desc>
   <cwp.setting.boardfixes.helpboard>連携の雑務をボードに</cwp.setting.boardfixes.helpboard>
   <cwp.setting.boardfixes.helpboard.desc>持ち場の交代、物資の運搬、弾薬の分け合い、道の確保：誰が行くかを作業ボードが決めます。オフ：それぞれが手伝う人を選びます。次のラウンドから適用。</cwp.setting.boardfixes.helpboard.desc>
   <cwp.setting.boardfixes.dockhulls>ドッキング通路の部屋を区別</cwp.setting.boardfixes.dockhulls>

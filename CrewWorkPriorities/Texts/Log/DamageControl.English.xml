@@ -176,9 +176,6 @@
   <cwplog.ced41709>fire scene safety</cwplog.ced41709>
   <cwplog.fc4b2bd9> (can't take it)</cwplog.fc4b2bd9>
   <!-- DamageControl/Foam/FoamGrenades.cs -->
-  <cwplog.34c3a234> (getting it first)</cwplog.34c3a234>
-  <cwplog.39c03ecd>Foam grenade: [0][1] → a leak in [2] nobody can reach (neither the welder nor the water)</cwplog.39c03ecd>
-  <cwplog.a76dfd0e>Foam grenade: [0][1] → [3] leaks near [2]</cwplog.a76dfd0e>
   <cwplog.eeea2fbc>foam grenade</cwplog.eeea2fbc>
   <!-- DamageControl/Pressure/PressureDoors.Compartments.cs -->
   <cwplog.0d0bbc22>, doors that keep it dry are only shut on what's flooded already (no doorhorizon forecast)</cwplog.0d0bbc22>

@@ -35,8 +35,8 @@ namespace CrewWorkPriorities
         public static readonly Switch BoardReactorOwner = Add("BoardFixes", "reactorowner", true, "反應爐只有一個主人");
         /// <summary>
         /// weldboard (2.22.8 C0, SPEC-2.22.8 §3.9; K4 (foam: K1); Restore; applies next round): When a breach is sealed,
-        /// the work board chooses: weld from inside, weld from outside, or throw a foam grenade. Off: outside welding and
-        /// foam are separate errands.
+        /// the work board chooses: weld from inside, weld from outside, or throw a foam grenade. Off: outside welding is
+        /// a separate errand and nobody throws foam (2.27.0: the errand that threw it is gone).
         /// </summary>
         public static readonly Switch WeldBoard = Add("BoardFixes", "weldboard", true, "船外焊補和泡沫上板");
         /// <summary>

@@ -361,13 +361,12 @@ Packages of SPEC-2.22.10: K1 board core, K2 medical/combat stations/navigation, 
 - **The perf targets** T1 (3.75-4.44 % against < 1.5 %), T2, T3 and T7 (12-18 baseline), to be measured on a 2.22.10
   round first.
 
-**The 9 untagged AddObjective sites (R38) and the 2 Leases.Request sites (R23)** (acceptance S2 not met in 2.22.10):
+**The 9 untagged AddObjective sites (R38) and the 2 Leases.Request sites (R23)** (acceptance S2 not met in 2.22.10; the foam errand went in 2.27.0, so 8 are left):
 
 | Site | Why it is still a direct add | Goes with |
 | --- | --- | --- |
 | `DamageControl/Doors/DoorControl.cs:171` | the 2.20.7 door job, runs only with `doorboard="false"` | the kept switch |
 | `DamageControl/Doors/DoorControl.FireDoors.cs:101` | the fire-door close of the same path | the kept switch |
-| `DamageControl/Foam/FoamGrenades.cs:190` | the foam errand, `weldboard="false"` | the kept switch |
 | `DamageControl/Repairs/WeldReach.Outside.cs:115` | the outside-weld errand, `weldboard="false"` | the kept switch |
 | `Logistics/Upkeep/Upkeep.Round.cs:159` | the upkeep round's old pick, `jobswave2="false"` | the kept switch |
 | `Navigation/Doorways/Doorways.Patrol.cs:153` | the door patrol pick, `doorboard="false"` | the kept switch |

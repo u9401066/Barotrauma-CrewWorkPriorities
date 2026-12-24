@@ -1,6 +1,6 @@
 // 2.22.8 K4 (SPEC-2.22.8 §3.6, §10.3 認領 b; ARCHITECTURE 2.22.8 seal). The claim API counts its callers by source this round, and apart the
 // claims made while that source's 2.22.8 board path was on (the path's own switch latched for the round and its board
-// deciding), which the self-check expects to be none: weldboard (errands 11 and 17: WeldReach.OnBoard), helpboard (19
+// deciding), which the self-check expects to be none: weldboard (errand 17: WeldReach.OnBoard), helpboard (19
 // Teamwork's non-medical kinds, 18 the sortie), survey (22: Investigation.OnBoard), doorboard (23: DoorIntents.BoardDecides),
 // reactorowner (28: declared by its owner through BoardPath, since lint A8 keeps the errand's name in DamageControl/Reactor/).
 using Barotrauma;
@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
         /// <summary>The source's 2.22.8 board path is on now (its claim should no longer be made).</summary>
         private static bool BoardPathOn(ErrandSource source) => source switch
         {
-            ErrandSource.Foam or ErrandSource.OutsideWeld => WeldReach.OnBoard,
+            ErrandSource.OutsideWeld => WeldReach.OnBoard,
             ErrandSource.Teamwork => Teamwork.HelpClaimOnBoard,
             ErrandSource.Sortie => Escort.SortieOnBoard,
             ErrandSource.Investigation => Investigation.OnBoard,

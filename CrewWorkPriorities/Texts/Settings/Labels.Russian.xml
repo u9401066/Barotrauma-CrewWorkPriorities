@@ -1068,7 +1068,7 @@
   <cwp.setting.boardfixes.reactorowner>Один ответственный за реактор</cwp.setting.boardfixes.reactorowner>
   <cwp.setting.boardfixes.reactorowner.desc>Перегрев, нехватку энергии, замену стержней и возврат реактора на автоматику берет на себя один и тот же член команды; он уступает, если пробоина или пожар важнее. Приказ игрока всегда на первом месте. Выкл.: прежние четыре ответственных. Со следующего раунда.</cwp.setting.boardfixes.reactorowner.desc>
   <cwp.setting.boardfixes.weldboard>Сварка снаружи и пена через доску</cwp.setting.boardfixes.weldboard>
-  <cwp.setting.boardfixes.weldboard.desc>Как заделать пробоину, решает доска задач: заварить изнутри, заварить снаружи или бросить пенную гранату. Выкл.: сварка снаружи и пена — отдельные поручения. Со следующего раунда.</cwp.setting.boardfixes.weldboard.desc>
+  <cwp.setting.boardfixes.weldboard.desc>Как заделать пробоину, решает доска задач: заварить изнутри, заварить снаружи или бросить пенную гранату. Выкл.: сварка снаружи — отдельное поручение, а пенных гранат никто не бросает. Со следующего раунда.</cwp.setting.boardfixes.weldboard.desc>
   <cwp.setting.boardfixes.helpboard>Взаимопомощь через доску</cwp.setting.boardfixes.helpboard>
   <cwp.setting.boardfixes.helpboard.desc>Смена на посту, доставка припасов, передача боеприпасов и расчистка пути: кто пойдет, решает доска задач. Выкл.: каждая функция сама выбирает помощника. Со следующего раунда.</cwp.setting.boardfixes.helpboard.desc>
   <cwp.setting.boardfixes.dockhulls>Стыковочные переходы считаются отдельно</cwp.setting.boardfixes.dockhulls>

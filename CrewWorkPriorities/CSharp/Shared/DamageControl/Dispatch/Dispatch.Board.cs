@@ -54,6 +54,12 @@ namespace CrewWorkPriorities
         internal static bool BoardDecides => On && WorkBoard.IsOn(WorkKind.DamageDuty);
 
         /// <summary>
+        /// The board gives out the sealing of a breach it has an offer for, alarm or not (2.27.0; <see cref="BoardDecides"/> is
+        /// this with damage control running, when it gives out every duty).
+        /// </summary>
+        internal static bool SealsOnBoard => Config.Enabled && Config.IsAuthority && WorkBoard.IsOn(WorkKind.DamageDuty);
+
+        /// <summary>
         /// ADDENDUM §3.3: the board-solved DamageDuty spec. 2.22.9 (D-9.1): the only DamageDuty spec (M5's ActuatedSpec, the
         /// dispatch's own pick, is deleted with &lt;ActuatorFixes damage&gt; and &lt;BoardFixes damageboard&gt;).
         /// </summary>
@@ -112,7 +118,7 @@ namespace CrewWorkPriorities
         {
             if (bot == null || !offered.TryGetValue(offer.Key, out var d)) { return Appraisal.Blocked("工作撤回了"); }
             if (!handOf.TryGetValue(bot, out var hand)) { return Appraisal.Blocked("現在不能派損管"); }
-            if (!Qualifies(hand, d.Job, boardUrgent)) { return Appraisal.Blocked(boardUrgent && hand.Medic ? "有人急需治療（醫護先顧傷患）" : d.Job.Duty == Duty.Seal ? "不能焊這裡" : "修不了這個"); }
+            if (!Fits(hand, d)) { return Appraisal.Blocked(boardUrgent && hand.Medic ? "有人急需治療（醫護先顧傷患）" : d.Job.Duty == Duty.Seal ? "不能焊這裡" : "修不了這個"); }
             float method = float.NaN;
             string why = FailMemory.Holds(bot, offer.Key, GameClock.Now) ?? Denied(bot, d, out method);
             if (why != null) { return Appraisal.Blocked(why); }
@@ -125,6 +131,15 @@ namespace CrewWorkPriorities
             if (block != null) { return Appraisal.Blocked(block); }
             return new Appraisal(Math.Max(0f, seconds), exact, Combine(parts), parts, 0f, 0f);
         }
+
+        /// <summary>
+        /// The hand can take the duty at all: <see cref="Qualifies"/>; a breach out of the welders' reach from inside asks for a
+        /// welder and the leash only, because the seal guard gives nobody a room for it (<see cref="SealGuard.HeldWhy"/> says what
+        /// of its rules still holds there).
+        /// </summary>
+        private static bool Fits(Hand hand, BoardDuty d) => d.Target is Gap gap && WeldReach.Holds(gap)
+            ? hand.Welder && !(boardUrgent && hand.Medic) && !(hand.Barred?.Invoke(d.Job) ?? false)
+            : Qualifies(hand, d.Job, boardUrgent);
 
         /// <summary>
         /// The neutral cost in seconds (the board's cells read the stakes and Appraise): the walk, the work (a seal by the bot's
@@ -148,9 +163,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The feasibility statics for the duty's target (called, never copied); null: allowed. 2.22.8 (K4, W1, weldboard
-        /// deciding): a breach judged out of reach from inside asks how this bot would seal it (WeldReach.BoardMethod: outside
-        /// or foam, with <paramref name="seconds"/>; nothing: why); NaN seconds: the walk decides.
+        /// The feasibility statics for the duty's target (called, never copied); null: allowed. A breach also asks how this bot
+        /// would seal it (WeldReach.BoardMethod: outside or foam, with <paramref name="seconds"/>; nothing: why); NaN seconds:
+        /// the walk decides.
         /// </summary>
         private static string Denied(Character bot, BoardDuty d, out float seconds)
         {
@@ -159,15 +174,14 @@ namespace CrewWorkPriorities
             {
                 case Gap gap:
                     if (gap.Removed || gap.Open <= 0f) { return "破洞已經補好"; }
-                    if (WeldReach.Holds(gap) && WeldReach.OnBoard)
-                    {
-                        if (WeldReach.BoardMethod(bot, gap, out seconds, out string way) == WeldReach.Method.None) { return way; }
-                        return MaySealAt(bot, gap) ? null : "哨站不給焊";
-                    }
-                    if (WeldReach.Holds(gap)) { return "要從外面焊"; }
+                    bool held = WeldReach.Holds(gap);
+                    if (held && !WeldReach.OnBoard) { return "要從外面焊"; }
                     // 2.25.2 (fightback): sealing from inside goes on under fire: nobody leaves the ship for it (the welder who would
                     // drift out is turned back by StayInside.WeldPostfix), and the seal guard lets a room being hit wait.
-                    return TaskSpawner.LeakDenied(bot, gap) ?? (!Fixes.FightBack.On && !gap.IsRoomToRoom && StayInside.Holds is string stay ? stay : null);
+                    if (!held && (TaskSpawner.LeakDenied(bot, gap) ?? (!Fixes.FightBack.On && !gap.IsRoomToRoom ? StayInside.Holds : null)) is string no) { return no; }
+                    if (held && !MaySealAt(bot, gap)) { return "哨站不給焊"; }
+                    var method = WeldReach.BoardMethod(bot, gap, out seconds, out string way);
+                    return method == WeldReach.Method.None ? way : held ? SealGuard.HeldWhy(bot, gap, method == WeldReach.Method.Foam) : null;
                 case Item item when item.GetComponent<Pump>() != null:
                     // Ref R3: vanilla's AIObjectiveOperateItem.GetPriority is 0 for an item in another sub (non-order).
                     return item.Submarine != bot.Submarine ? "泵浦在另一艘船上" : null;
@@ -183,16 +197,17 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Once a second after the plan (board mode): every threat's job as `hands` offers, each with its stake; the keys no
-        /// longer published are withdrawn (a key a lease still holds stays known until the lease ends).
+        /// Once a second after the plan: every threat's job as `hands` offers, each with its stake (damage control running), and
+        /// the breaches out of reach from inside (alarm or not); the keys no longer published are withdrawn (a key a lease still
+        /// holds stays known until the lease ends, and a sealing under way is offered on, <see cref="Unfinished"/>).
         /// </summary>
         private static void Publish()
         {
             offeredNow.Clear();
             sealOffered.Clear();
-            if (Config.IsAuthority && BoardDecides)
+            var w = Weights.Default;
+            if (BoardDecides)
             {
-                var w = Weights.Default;
                 int aboard = Aboard();
                 int pumps = 0;
                 foreach (var job in openJobs)
@@ -206,8 +221,9 @@ namespace CrewWorkPriorities
                         default: PublishItem(job, job.Hands, aboard, w); break;
                     }
                 }
-                CheckSealOffers();
             }
+            if (SealsOnBoard) { PublishHeld(w); }
+            if (BoardDecides) { CheckSealOffers(); }
             offeredGone.Clear();
             foreach (var key in offered.Keys)
             {
@@ -215,7 +231,7 @@ namespace CrewWorkPriorities
             }
             foreach (var key in offeredGone)
             {
-                if (Leases.Holder(key) is BoardLease l && l.Live && BoardDecides) { continue; }
+                if (SealsOnBoard && Leases.Holder(key) is BoardLease l && l.Live && (Unfinished(offered[key]) || BoardDecides)) { continue; }
                 WorkFeed.Resolve(key, WorkOutcome.Gone, "破洞補好了，或威脅沒了");
                 offered.Remove(key);
             }
@@ -277,11 +293,11 @@ namespace CrewWorkPriorities
             _ => item.GetComponent<Pump>() != null ? w.DeviceLivesPumps : w.DeviceLives,
         };
 
-        /// <summary>Publishes one duty offer (republished each second, TTL <see cref="DutyTtl"/>); <paramref name="clock"/>: the job's when NaN.</summary>
+        /// <summary>Publishes one duty offer (republished each second, TTL <see cref="DutyTtl"/>); <paramref name="clock"/>: the job's when NaN. Only the alarm's duties can't be declined.</summary>
         private static void Offer(WorkKey key, Job job, Entity target, Hull site, string label, Stake stake, bool seal, float clock = float.NaN)
         {
             var offer = new WorkOffer(key, label, "Dispatch", LeaseRules.ClassValue(WorkClass.Ship), clock: DutyClock(float.IsNaN(clock) ? job.Clock : clock), siteHull: site?.ID ?? 0,
-                cls: WorkClass.Ship, needs: seal ? WorkNeeds.BothHands | WorkNeeds.Welder : WorkNeeds.None, ttl: DutyTtl, floor: true, stake: stake);
+                cls: WorkClass.Ship, needs: seal ? WorkNeeds.BothHands | WorkNeeds.Welder : WorkNeeds.None, ttl: DutyTtl, floor: On, stake: stake);
             offered[key] = new BoardDuty { Job = job, Target = target, Site = site, Offer = offer };
             offeredNow.Add(key);
             WorkFeed.Publish(offer);

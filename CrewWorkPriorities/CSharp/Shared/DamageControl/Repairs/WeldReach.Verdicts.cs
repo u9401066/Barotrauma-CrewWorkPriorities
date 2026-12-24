@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
             /// <summary>The gap above the floor, the reach found there (to the gap's middle) and the distance it was seen from.</summary>
             public float GapUp, Limit, Seen;
             public float WaterNeeded;
-            public bool FoamTried, OutsideTried;
+            public bool OutsideTried;
             public string OutsideWhy;
             public double JobSince;
         }
@@ -89,7 +89,8 @@ namespace CrewWorkPriorities
             // A grenade only for a breach to the sea (not worth one for a wall between two rooms).
             // 2.22.9 recheck 2 (r2a-4): no foam or outside plan nobody would carry out (weldboard on, the board not deciding): the
             // verdict is Method.None (it expires after Recheck) or the wait for water, never a held plan without an actuator.
-            bool foam = Acts && Settings.Foam && !v.FoamTried && !foamed.Contains(v.Gap) && !v.Gap.IsRoomToRoom && FoamGrenades.CanFoam(v.Gap);
+            // 2.27.0: only the board's Seal offer sends a grenade.
+            bool foam = OnBoard && Settings.Foam && !foamed.Contains(v.Gap) && !v.Gap.IsRoomToRoom && FoamGrenades.CanFoam(v.Gap);
             outsideWhy = Acts ? OutsideBlocked(v) : "現在沒有人手能出艙";
             return Choose(false, v.WaterNeeded, water, wait, Settings.MaxWait, foam, outsideWhy == null);
         }
@@ -125,10 +126,9 @@ namespace CrewWorkPriorities
                 case Method.WaitWater:
                     Say(v, $"{room}的破洞{high}，從地板搆不到。水再淹高一點（約 {wait:0} 秒）就游上去焊，先別去底下站。");
                     break;
-                // 2.22.8 (K4, weldboard): on the board the Seal offer sends the grenade or the welder (per bot, WeldReach.Board.cs).
-                // 2.22.9 review (removal-1, D1): weldboard on but the board not deciding: vanilla; the old errands only with weldboard off.
+                // 2.22.8 (K4, weldboard): on the board the Seal offer sends the grenade or the welder (per bot, WeldReach.Board.cs);
+                // weldboard off (2.22.9 review, removal-1, D1): the old errand for the welder.
                 case Method.Foam:
-                    if (!BoardSwitch && !FoamGrenades.Request(v.Gap)) { v.FoamTried = true; }
                     break;
                 case Method.Outside:
                     if (!BoardSwitch && !StartOutside(v, now)) { v.OutsideTried = true; }
@@ -169,22 +169,7 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 // 2.22.8 (K4, weldboard): the board's grenade is the Seal lease's (WeldReach.Board.cs); its plan stands while it is on its way.
-                if (v.Method == Method.Foam && OnBoard && BoardFoamBusy(gap)) { continue; }
-                if (v.Method == Method.Foam && !OnBoard)
-                {
-                    if (FoamGrenades.Busy(gap))
-                    {
-                        if (now - v.JobSince < FoamLimit) { continue; }
-                        FoamGrenades.Cancel(gap);
-                    }
-                    // Thrown: the foam needs a moment. Still open after that, or nobody got to a grenade: not again.
-                    if (FoamGrenades.FoamedNear(gap.WorldPosition))
-                    {
-                        foamed.Add(gap);
-                        if (now - v.JobSince < FoamLimit + 60.0) { continue; }
-                    }
-                    v.FoamTried = true;
-                }
+                if (v.Method == Method.Foam && BoardFoamBusy(gap)) { continue; }
                 if (v.Method == Method.Outside && OutsideBusy(v)) { continue; }
                 // Looked at again by whoever comes next (not while a job runs).
                 if (v.Method == Method.None && now - v.Since >= Settings.Recheck)

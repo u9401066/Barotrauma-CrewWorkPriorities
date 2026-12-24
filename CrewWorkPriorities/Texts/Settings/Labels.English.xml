@@ -1068,7 +1068,7 @@
   <cwp.setting.boardfixes.reactorowner>One reactor owner</cwp.setting.boardfixes.reactorowner>
   <cwp.setting.boardfixes.reactorowner.desc>Overheating, no power, swapping fuel rods and putting the reactor back on automatic are all done by the same crew member, who gives way when a breach or a fire is more urgent. A player's order always comes first. Off: the four old owners. Applies next round.</cwp.setting.boardfixes.reactorowner.desc>
   <cwp.setting.boardfixes.weldboard>Outside welding and foam on the board</cwp.setting.boardfixes.weldboard>
-  <cwp.setting.boardfixes.weldboard.desc>When a breach is sealed, the work board chooses: weld from inside, weld from outside, or throw a foam grenade. Off: outside welding and foam are separate errands. Applies next round.</cwp.setting.boardfixes.weldboard.desc>
+  <cwp.setting.boardfixes.weldboard.desc>When a breach is sealed, the work board chooses: weld from inside, weld from outside, or throw a foam grenade. Off: outside welding is an errand of its own, and nobody throws foam. Applies next round.</cwp.setting.boardfixes.weldboard.desc>
   <cwp.setting.boardfixes.helpboard>Teamwork chores on the board</cwp.setting.boardfixes.helpboard>
   <cwp.setting.boardfixes.helpboard.desc>Taking over a station, bringing supplies, sharing ammo and clearing a path: the work board picks who goes. Off: each picks its own helper. Applies next round.</cwp.setting.boardfixes.helpboard.desc>
   <cwp.setting.boardfixes.dockhulls>Docking passages keep their own rooms</cwp.setting.boardfixes.dockhulls>

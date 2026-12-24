@@ -16,14 +16,9 @@ namespace CrewWorkPriorities
         private sealed class CrewState : ModuleState
         {
             public const int Slot = 73;
-            public bool? weldLatch;
             public readonly Dictionary<Character, AIObjectiveFoamGrenade> boardRuns = new Dictionary<Character, AIObjectiveFoamGrenade>();
             public readonly List<Item> stored = new List<Item>();
             public double storedNext;
-            public int ErrandsWhileWeldBoard;
-            public Job job;
-            public Gap requested;
-            public int requestTries;
             public List<Gap> latest = new List<Gap>();
             public readonly List<(Vector2 Position, double Time)> recent = new List<(Vector2, double)>();
             public double nextTry;

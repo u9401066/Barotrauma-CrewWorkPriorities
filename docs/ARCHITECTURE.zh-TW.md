@@ -896,6 +896,11 @@ flowchart LR
   過載只在手動的反應爐時交給主人；電池低於帳本目標、反應爐有餘量時充電（A-8.8）。抽水 0/秒的原因只回報（PumpWhy）。
 - **每個破洞上工作板（`DamageControl/Dispatch/Dispatch.Seal`、`Repairs/WeldReach.Board`，D-8.15、D-8.16）**：每個開著的破洞一個封洞工作；
   工作板依每個人選最快的方法（艙內焊、船外焊、泡沫），焊槍沒燃料就以 WeldDry 結束（A-8.10）。被工作板收回的船外焊不算失敗。
+  2.27.0 補上兩個漏洞。*泡沫*：沒有判定的破洞，`BoardMethod` 拿手榴彈（`FoamGrenades.Method`：危急、`radius` 內有 `minbreaches` 個、
+  一次只有一顆在路上）和「範圍內一個一個焊」比時間；以前負責看密集破洞的那個差事拿掉了。*平時從船外焊*：`Dispatch.SealsOnBoard`
+  就是不看警報的 `BoardDecides`。判定會擋住所有焊工，所以 `PublishHeld` 替每個這樣的破洞單獨發一個工作：一個人、用破洞自己的時鐘、
+  不管 `SealGuard` 給了那間幾個名額（一個都不會給），有沒有警報都發；平時可以推掉，只在等水位的不發。`Dispatch.Unfinished`
+  在焊工回到船上以前一直續發：那時洞已經封好，沒有人續發的工作 6 秒後租約就會結束。出艙的那一趟不算「走不到」（`Actuation.GoesOut`）。
 - **協作工作和認領（D-8.17、D-8.18）**：接手、遞物、清路、送電池和增援出艙在 `helpboard` 下是工作板的工作。ClaimBook 只留給暫留的開關，
   到 2.23 決定（D-10.1；P2 已刪）；認領那組算工作板路徑開著時的直接指派。
 - **單一寫入者（CWP120、I7）**：規則裡的表（`tools/inspect/Analyzers/CWP120.cs`）列出誰可以寫門、反應爐和駕駛台；它擋下寫入者檔案以外的寫入點，

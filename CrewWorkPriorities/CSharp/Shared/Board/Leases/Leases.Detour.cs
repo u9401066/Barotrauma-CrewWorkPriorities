@@ -11,8 +11,8 @@ namespace CrewWorkPriorities
         /// <summary>The detour of a shared loop at work on another target of the same kind (another patient, fire, breach).</summary>
         internal const string LoopElsewhere = "同一個迴圈在別處做";
 
-        /// <summary>The arrival watchdog watches this lease: an exclusive one, not Help (the smoke check asks the same).</summary>
-        internal static bool Watches(BoardLease lease) => lease != null && lease.Hold == LeaseHold.Exclusive && lease.Kind != WorkKind.Help;
+        /// <summary>The arrival watchdog watches this lease: an exclusive one, not Help, not one whose way leads outside (the smoke check asks the same).</summary>
+        internal static bool Watches(BoardLease lease) => lease != null && lease.Hold == LeaseHold.Exclusive && lease.Kind != WorkKind.Help && Actuator.Of(lease)?.Act.GoesOut != true;
 
         /// <summary>
         /// 2.26.0: where the holder walks to now: the offer's site, or, once the thing to carry is on the bot, the place it goes

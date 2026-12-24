@@ -1,19 +1,20 @@
 // 2.22.8 K4 (SPEC-2.22.8 §3.9 W1, K-9, D-8.15; <BoardFixes weldboard>, latched at the round's first read). With the damage
-// duties on the board (Dispatch.BoardDecides) every known breach is a Seal offer; a breach this class judged out of reach
-// from inside is no longer skipped. The Seal appraisal asks here, per bot, how that bot would seal it, and the grant runs
-// that way (fixed per lease, Dispatch.Seal.cs):
+// duties on the board (Dispatch.SealsOnBoard) the Seal appraisal asks here, per bot, how that bot would seal a breach, and the
+// grant runs that way (fixed per lease, Dispatch.Seal.cs):
 //   inside   vanilla's AIObjectiveFixLeak (a breach with no verdict; the beam's reach and the judging as before)
 //   outside  AIObjectiveOutsideWeld, under this class's outside rules (settings, a breach to the sea, one trip at a time,
 //            the cooldown after a failed trip, no fight, the sub nearly at rest, no uncovered hostile: StayInside and the
 //            fields of fire) and PickOutside's per-bot rules (both hands, not on a rescue, a buddy, a breach, the fire team
 //            or a gun, no orders, aboard, not wounded, not fighting; a tethered bot stays aboard: far work)
-//   foam     AIObjectiveFoamGrenade, when FoamGrenades.Method (K1) says this bot can (crisis, a grenade in reach)
-// Both possible: the faster one. A breach waiting for its water, or with nothing that works, stays blocked with the reason.
+//   foam     AIObjectiveFoamGrenade, when FoamGrenades.Method (K1) says this bot can (crisis, a grenade in reach): for a breach
+//            no welder reaches, and (2.27.0) for an ordinary cluster when it is quicker than welding its breaches one by one
+// Several possible: the fastest one (Pick). A breach waiting for its water, or with nothing that works, stays blocked with the
+// reason. 2.27.0: without the alarm too (one breach, two breaches): a breach out of reach from inside has a verdict and the
+// board an offer for it (Dispatch.PublishHeld). From 2.22.9 on both hung on the alarm, so in calm nobody ever went out.
 // Ref R102: Barotrauma v1.15.40.0 (0d8280eb13) AIObjectiveFixLeak.cs :97 (FindItemByTag "weldingequipment"), :131 (no
 // WeldingFuel item above condition 0 → the refuel sub-objective; on its abandon the fix is abandoned): the fuel test of
 // "焊料用完" (FuelOut). Idea-only, API use.
-// The verdict rules (Judge, Decide, the beam) are unchanged; weldboard off, or the board not deciding: errand 17
-// (StartOutside) and the grenade request (FoamGrenades.Request) run as in 2.22.7.
+// weldboard off, or the board not deciding: errand 17 (StartOutside) as in 2.22.7, and no foam grenade.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -43,57 +44,74 @@ namespace CrewWorkPriorities
         /// <summary>&lt;BoardFixes weldboard&gt;, latched for the round (a Restore switch applied at the next round; 2.22.9: no legacy round any more).</summary>
         internal static bool BoardSwitch => boardSwitch ??= Fixes.WeldBoard.On;
 
-        /// <summary>The Seal offer chooses the method per bot: weldboard on for this round and the board deciding the damage duties.</summary>
-        internal static bool OnBoard => BoardSwitch && Dispatch.BoardDecides;
+        /// <summary>The Seal offer chooses the method per bot: weldboard on for this round and the board giving out the sealing, alarm or not.</summary>
+        internal static bool OnBoard => BoardSwitch && Dispatch.SealsOnBoard;
 
         /// <summary>
-        /// 2.22.9 recheck 2 (r2a-4, D1, D10): someone will act on a foam or outside verdict: the old errands (weldboard off) or the
-        /// board's Seal offer (<see cref="OnBoard"/>). False (weldboard on, the board not deciding): neither is chosen, and a
-        /// verdict keeps no vanilla welder off its breach.
+        /// 2.22.9 recheck 2 (r2a-4, D1, D10): someone will act on an outside verdict: the old errand (weldboard off) or the board's
+        /// Seal offer (<see cref="OnBoard"/>). False (weldboard on, the board not deciding): none is chosen, and a verdict keeps no
+        /// vanilla welder off its breach.
         /// </summary>
         internal static bool Acts => !BoardSwitch || OnBoard;
 
         /// <summary>
+        /// The known breaches with a verdict into <paramref name="into"/>, but those that only wait for their water when
+        /// <paramref name="waiting"/> is false: the board offers each of them (<see cref="Dispatch"/>), or nobody would come.
+        /// </summary>
+        internal static void HeldBreaches(List<Gap> into, bool waiting)
+        {
+            into.Clear();
+            if (verdicts.Count == 0 || !OnBoard) { return; }
+            foreach (var gap in DamageControl.KnownBreaches)
+            {
+                if (!gap.Removed && gap.Open > 0f && verdicts.TryGetValue(gap, out var v) && (waiting || v.Method != Method.WaitWater)) { into.Add(gap); }
+            }
+        }
+
+        /// <summary>
         /// How <paramref name="bot"/> would seal <paramref name="gap"/> now (OnBoard): <see cref="Method.Beam"/> for a breach with
-        /// no verdict (vanilla's weld from inside; <paramref name="seconds"/> NaN: the walk decides), <see cref="Method.Outside"/>
-        /// or <see cref="Method.Foam"/> with their seconds (the faster when both work), else <see cref="Method.None"/> with
-        /// <paramref name="why"/>. No allocation.
+        /// no verdict (vanilla's weld from inside; <paramref name="seconds"/> NaN: the walk decides) unless foam seals its
+        /// cluster sooner; else <see cref="Method.Outside"/> or <see cref="Method.Foam"/> with their seconds (the faster when
+        /// both work), or <see cref="Method.None"/> with <paramref name="why"/>. No allocation.
         /// </summary>
         internal static Method BoardMethod(Character bot, Gap gap, out float seconds, out string why)
         {
             seconds = float.NaN;
             why = null;
-            if (!OnBoard || gap == null || !verdicts.TryGetValue(gap, out var v)) { return Method.Beam; }
-            if (v.Method == Method.WaitWater)
+            if (!OnBoard || gap == null) { return Method.Beam; }
+            float foamSeconds, weldSeconds, outSeconds = float.PositiveInfinity;
+            string foamWhy = null, outWhy = null;
+            if (!verdicts.TryGetValue(gap, out var v))
             {
-                why = "等水位再游上去焊";
-                return Method.None;
+                if (!FoamGrenades.Method(bot, gap, asked: false, out foamSeconds)) { return Method.Beam; }
+                weldSeconds = HullChart.Seconds(bot, RoomOf(gap, bot), running: true, out _) + Dispatch.WeldSeconds * FoamGrenades.Count(gap.WorldPosition);
             }
-            bool foam = FoamFor(bot, v, out float foamSeconds, out string foamWhy);
-            bool outside = OutsideFor(bot, v, out float outSeconds, out string outWhy);
-            if (foam && (!outside || foamSeconds <= outSeconds))
+            else
             {
-                seconds = foamSeconds;
-                return Method.Foam;
+                if (v.Method == Method.WaitWater)
+                {
+                    why = "等水位再游上去焊";
+                    return Method.None;
+                }
+                weldSeconds = float.PositiveInfinity;
+                if (!FoamFor(bot, v, out foamSeconds, out foamWhy)) { foamSeconds = float.PositiveInfinity; }
+                if (!OutsideFor(bot, v, out outSeconds, out outWhy)) { outSeconds = float.PositiveInfinity; }
             }
-            if (outside)
-            {
-                seconds = outSeconds;
-                return Method.Outside;
-            }
-            why = outWhy ?? foamWhy ?? "裡面焊不到";
-            return Method.None;
+            var method = Pick(weldSeconds, foamSeconds, outSeconds, v != null);
+            if (method == Method.None) { why = outWhy ?? foamWhy ?? "裡面焊不到"; }
+            else if (method != Method.Beam) { seconds = method == Method.Foam ? foamSeconds : outSeconds; }
+            return method;
         }
 
-        /// <summary>Foam for this bot: the verdict's own foam rules (a breach to the sea, not foamed nor tried) and K1's per-bot method.</summary>
+        /// <summary>Foam for this bot: the verdict's own foam rules (a breach to the sea, not foamed yet) and K1's per-bot method.</summary>
         private static bool FoamFor(Character bot, Verdict v, out float seconds, out string why)
         {
             seconds = float.PositiveInfinity;
             why = null;
             var gap = v.Gap;
-            if (!Settings.Foam || v.FoamTried || foamed.Contains(gap) || gap.IsRoomToRoom) { return false; }
-            if (boardFoams.TryGetValue(gap, out var f) && f.Bot != bot && FoamLive(f.Objective)) { why = "已經有人去丟泡沫"; return false; }
-            if (!FoamGrenades.Method(bot, gap, out seconds)) { why = "沒有泡沫手榴彈可用"; return false; }
+            if (!Settings.Foam || foamed.Contains(gap) || gap.IsRoomToRoom) { return false; }
+            if (boardFoams.TryGetValue(gap, out var f) && f.Bot != bot && FoamGrenades.OnItsWay(f.Objective)) { why = "已經有人去丟泡沫"; return false; }
+            if (!FoamGrenades.Method(bot, gap, v.Method == Method.Foam, out seconds)) { why = "沒有泡沫手榴彈可用"; return false; }
             return !float.IsNaN(seconds) && !float.IsInfinity(seconds);
         }
 
@@ -132,6 +150,9 @@ namespace CrewWorkPriorities
             if (manager.CurrentObjective is AIObjectiveCombat) { return "在戰鬥"; }
             return Roster.TetherWhyNot(c, OutsideNeed);
         }
+
+        /// <summary>The trip out for this breach is still under way, the swim home included.</summary>
+        internal static bool TripUnderWay(Gap gap) => outside != null && outsideFor?.Gap == gap && !outside.Finished && !outside.Abandon;
 
         /// <summary>
         /// The board's outside trip for <paramref name="gap"/> (Dispatch's Seal actuation, Make): registered as this class's one
@@ -177,25 +198,31 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The board's foam grenade for <paramref name="gap"/> (Dispatch's Seal actuation, Make): a single-breach grenade
-        /// (AIObjectiveFoamGrenade.Single). <paramref name="faster"/>: an outside trip was possible but slower. Null: another bot's
-        /// grenade for it is on its way.
+        /// The board's foam grenade for <paramref name="gap"/> (Dispatch's Seal actuation, Make): for a breach with a verdict one of
+        /// its own (AIObjectiveFoamGrenade.Single), else one for the cluster round it. Null: another bot's grenade for it is on its way.
         /// </summary>
-        internal static AIObjective MakeFoam(Character bot, Gap gap, AIObjectiveManager manager, bool faster)
+        internal static AIObjectiveFoamGrenade MakeFoam(Character bot, Gap gap, AIObjectiveManager manager)
         {
             if (bot == null || manager == null || gap == null) { return null; }
-            if (boardFoams.TryGetValue(gap, out var f) && FoamLive(f.Objective)) { return f.Bot == bot ? f.Objective : null; }
-            var objective = new AIObjectiveFoamGrenade(bot, gap, manager) { Single = true };
+            if (boardFoams.TryGetValue(gap, out var f) && FoamGrenades.OnItsWay(f.Objective)) { return f.Bot == bot ? f.Objective : null; }
+            verdicts.TryGetValue(gap, out var v);
+            var objective = new AIObjectiveFoamGrenade(bot, gap, manager) { Single = v != null };
             boardFoams[gap] = (bot, objective);
             FoamGrenades.BoardRunStarted(bot, objective);
-            if (verdicts.TryGetValue(gap, out var v) && v.Method != Method.Foam)
+            if (v != null && v.Method != Method.Foam)
             {
                 v.Method = Method.Foam;
                 v.JobSince = GameClock.Now;
             }
-            Log.Detail(LogArea.Damage, $"[CWP 焊補] 破洞 G{gap.ID}（{FoamGrenades.Name(gap)}，船殼外側）→ {bot.Name} 泡沫（危機，{(faster ? "比焊快" : "裡面焊不到")}）", Color.Orange);
-            Speech.Say(bot, Talk.Report, Topic.Foam, $"{FoamGrenades.Name(gap)}的破洞太高焊不到，我去底下丟泡沫手榴彈！", "cwpfoam",
-                BreachSpeechKey(gap), default, 30f, fresh: true); // 2.22.9 (K4, D-8.37): one event with the breach incident
+            string name = FoamGrenades.Name(gap);
+            int count = FoamGrenades.Count(gap.WorldPosition);
+            Log.Detail(LogArea.Damage, $"[CWP 焊補] 破洞 G{gap.ID}（{name}，船殼外側）→ {bot.Name} 泡沫（危機，{(v != null ? "裡面焊不到" : $"附近破洞 {count} 個，比一個一個焊快")}）", Color.Orange);
+            // 2.22.9 (K4, D-8.37): one event with the breach incident.
+            if (v != null)
+            {
+                Speech.Say(bot, Talk.Report, Topic.Foam, $"{name}的破洞太高焊不到，我去底下丟泡沫手榴彈！", "cwpfoam", BreachSpeechKey(gap), default, 30f, fresh: true);
+            }
+            else { Speech.Say(bot, Talk.Report, Topic.Foam, $"{name}附近有 {count} 個破洞，我去丟泡沫手榴彈！", "cwpfoam", BreachSpeechKey(gap), default, 30f, fresh: true); }
             return objective;
         }
 
@@ -209,11 +236,8 @@ namespace CrewWorkPriorities
             if (f.Objective.Armed) { foamed.Add(gap); }
         }
 
-        /// <summary>A grenade run still on its way (not armed, not given up).</summary>
-        private static bool FoamLive(AIObjectiveFoamGrenade o) => o != null && !o.Armed && !o.Abandon && !o.IsCompleted;
-
         /// <summary>The board's grenade for this breach is on its way (Review leaves the verdict's plan alone meanwhile).</summary>
-        private static bool BoardFoamBusy(Gap gap) => boardFoams.Count > 0 && boardFoams.TryGetValue(gap, out var f) && FoamLive(f.Objective);
+        internal static bool BoardFoamBusy(Gap gap) => boardFoams.Count > 0 && boardFoams.TryGetValue(gap, out var f) && FoamGrenades.OnItsWay(f.Objective);
 
         /// <summary>
         /// W3 (A-8.10): the bot's welding tool (the one its leak fixing uses) has a fuel slot and no welding fuel above

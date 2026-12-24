@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
 
         /// <summary>The Seal runs by lease (forgotten at the lease's end).</summary>
         private static Dictionary<BoardLease, SealRun> sealRuns => Mine.sealRuns;
+        /// <summary>The breaches out of reach from inside that need somebody this second (reused).</summary>
+        private static List<Gap> heldGaps => Mine.heldGaps;
         /// <summary>The breaches with a Seal offer this second (焊補 self-check a).</summary>
         private static HashSet<Gap> sealOffered => Mine.sealOffered;
         /// <summary>W3 this round: welders zeroed; Seal runs sent outside; Seal runs that threw foam.</summary>
@@ -66,7 +68,7 @@ namespace CrewWorkPriorities
             return method switch
             {
                 WeldReach.Method.Outside => SealOutside(bot, gap),
-                WeldReach.Method.Foam => SealFoam(bot, gap),
+                WeldReach.Method.Foam => SealFoam(gap),
                 _ => Seal(bot, gap),
             };
         }
@@ -87,6 +89,7 @@ namespace CrewWorkPriorities
             return new Actuation
             {
                 Label = FixLeaksId,
+                GoesOut = true,
                 Make = (l, m) =>
                 {
                     var trip = WeldReach.MakeOutside(l.Bot, gap, m);
@@ -105,24 +108,28 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>The foam grenade (WeldReach.MakeFoam): done when the breach is closed; the objective completes itself once armed.</summary>
-        private static Actuation SealFoam(Character bot, Gap gap)
+        /// <summary>
+        /// The foam grenade (WeldReach.MakeFoam): done when its one breach is closed; one for a cluster goes on to the next breach
+        /// there and is called off when welders sealed most of it. The objective completes itself once armed.
+        /// </summary>
+        private static Actuation SealFoam(Gap gap)
         {
-            bool faster = WeldReach.Holds(gap);
+            AIObjectiveFoamGrenade run = null;
             return new Actuation
             {
                 Label = FixLeaksId,
                 Make = (l, m) =>
                 {
-                    var grenade = WeldReach.MakeFoam(l.Bot, gap, m, faster);
-                    if (grenade != null)
+                    run = WeldReach.MakeFoam(l.Bot, gap, m);
+                    if (run != null)
                     {
                         sealFoam++;
-                        NoteSeal(l, gap, WeldReach.Method.Foam, grenade);
+                        NoteSeal(l, gap, WeldReach.Method.Foam, run);
                     }
-                    return grenade;
+                    return run;
                 },
-                Done = l => gap.Removed || gap.Open <= 0f,
+                Done = l => run?.Single == true && (gap.Removed || gap.Open <= 0f),
+                Abort = l => FoamGrenades.Thinned(run) ? "附近的破洞差不多補好了" : null,
                 OnStop = (l, o) => WeldReach.FoamStopped(gap, o),
             };
         }
@@ -160,31 +167,88 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A seal job: its hands spread over its breaches in reach (an outside or foam verdict keeps the Errand), one key per gap
-        /// and hand. 2.22.8 (K4, W1, &lt;BoardFixes weldboard&gt; deciding): every known breach, those judged out of reach from
-        /// inside included (the appraisal chooses the method per bot), and at least one offer per breach.
+        /// A seal job: its hands spread over its breaches in reach from inside, one key per gap and hand. 2.22.8 (K4, W1,
+        /// &lt;BoardFixes weldboard&gt; deciding): at least one offer per breach. Those out of reach: <see cref="PublishHeld"/>.
         /// </summary>
         private static void PublishSeal(Job job, int aboard, Weights w)
         {
-            bool every = WeldReach.OnBoard;
-            var gaps = (job.Gaps ?? DamageControl.KnownBreaches).Where(g => !g.Removed && g.Open > 0f && (every || !WeldReach.Holds(g))).ToList();
+            var gaps = (job.Gaps ?? DamageControl.KnownBreaches).Where(g => !g.Removed && g.Open > 0f && !WeldReach.Holds(g)).ToList();
             if (gaps.Count == 0) { return; }
             int hands = Math.Min(job.Hands, gaps.Count * WorkKey.FamilySlots);
-            if (every) { hands = Math.Max(hands, gaps.Count); }
+            if (WeldReach.OnBoard) { hands = Math.Max(hands, gaps.Count); }
             for (int i = 0; i < hands; i++)
             {
-                var gap = gaps[i % gaps.Count];
-                int hand = i / gaps.Count;
-                var site = gap.linkedTo.OfType<Hull>().FirstOrDefault();
                 int onGap = (hands - (i % gaps.Count) + gaps.Count - 1) / gaps.Count;
-                // §4.2 (APPROX): a sink or crush clock threatens everyone aboard, a room-only flood the people in its rooms; this gap's share of the inflow, split over its hands.
-                // 2.22.2 review fix: a pool whose clock is the hull's (it sinks the sub before it fills) is a sink clock too.
-                float lives = (job.Kind == DamageControl.ThreatKind.Pool && !HullBinds(job.Clock) ? DamageControl.PeopleInPool(site) : aboard * w.ShipLossShareSink) * DamageControl.GapShare(gap) / Math.Max(1, onGap);
-                float d = gap.Open * WeldSeconds;
-                var stake = new Stake(Layer.Ship, lives, w.LifeQ, d, uses: new StockUse(new StockId(StockKind.WeldFuel), d));
-                Offer(SealKey(gap, hand), job, gap, site, $"損管：封破洞@{Awareness.RoomName(site)}", stake, true);
-                sealOffered.Add(gap);
+                OfferSeal(gaps[i % gaps.Count], i / gaps.Count, onGap, job, aboard, w);
             }
+        }
+
+        /// <summary>
+        /// The breaches out of reach from inside, one offer and one hand each, whatever hands the seal guard gave their rooms (it
+        /// gives none for them) and with or without the alarm: a verdict keeps every welder away, so somebody has to be asked for
+        /// the other way. In calm those that only wait for their water aren't offered (under the alarm: blocked, with the reason).
+        /// </summary>
+        private static void PublishHeld(Weights w)
+        {
+            WeldReach.HeldBreaches(heldGaps, waiting: On);
+            if (heldGaps.Count == 0) { return; }
+            int aboard = Aboard();
+            foreach (var gap in heldGaps)
+            {
+                if (PlayersCount && PlayerAt(gap)) { sealOffered.Add(gap); }
+                else { OfferHeld(gap, aboard, w); }
+            }
+        }
+
+        /// <summary>A player is welding this breach: he is the one hand it needs.</summary>
+        private static bool PlayerAt(Gap gap)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (PlayerWatch.IsHuman(c) && PlayerWatch.WeldingGap(c) == gap) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>One breach out of reach from inside, as a job of its own with the breach's own clock.</summary>
+        private static void OfferHeld(Gap gap, int aboard, Weights w)
+        {
+            var site = gap.linkedTo.OfType<Hull>().FirstOrDefault();
+            string room = Awareness.RoomName(site);
+            var job = new Job
+            {
+                Kind = DamageControl.MeantDry(site) ? DamageControl.ThreatKind.Pool : DamageControl.ThreatKind.Buoyancy,
+                Clock = DamageControl.BreachClock(gap), Hull = site, Gaps = new List<Gap> { gap }, Text = $"{room}的破洞（裡面焊不到）",
+            };
+            OfferSeal(gap, 0, 1, job, aboard, w);
+        }
+
+        /// <summary>
+        /// One seal offer. §4.2 (APPROX): a sink or crush clock threatens everyone aboard, a room-only flood the people in its
+        /// rooms; this gap's share of the inflow, split over its hands (<paramref name="onGap"/>). 2.22.2 review fix: a pool whose
+        /// clock is the hull's (it sinks the sub before it fills) is a sink clock too.
+        /// </summary>
+        private static void OfferSeal(Gap gap, int hand, int onGap, Job job, int aboard, Weights w)
+        {
+            var site = gap.linkedTo.OfType<Hull>().FirstOrDefault();
+            float lives = (job.Kind == DamageControl.ThreatKind.Pool && !HullBinds(job.Clock) ? DamageControl.PeopleInPool(site) : aboard * w.ShipLossShareSink) * DamageControl.GapShare(gap) / Math.Max(1, onGap);
+            float d = gap.Open * WeldSeconds;
+            var stake = new Stake(Layer.Ship, lives, w.LifeQ, d, uses: new StockUse(new StockId(StockKind.WeldFuel), d));
+            Offer(SealKey(gap, hand), job, gap, site, $"損管：封破洞@{Awareness.RoomName(site)}", stake, true);
+            sealOffered.Add(gap);
+        }
+
+        /// <summary>
+        /// A leased sealing that is no longer published but isn't over: the trip outside until the welder is home (the breach is
+        /// closed by then; an offer that lapsed would let go of him out there), a grenade on its way to the rest of a cluster, and
+        /// what was begun under the alarm once it is off. It is offered on, so the lease lives.
+        /// </summary>
+        private static bool Unfinished(BoardDuty d)
+        {
+            if (d.Target is not Gap gap || d.Job.Duty != Duty.Seal) { return false; }
+            if (!WeldReach.TripUnderWay(gap) && !WeldReach.BoardFoamBusy(gap) && (BoardDecides || gap.Removed || gap.Open <= 0f)) { return false; }
+            WorkFeed.Publish(d.Offer);
+            return true;
         }
 
         /// <summary>

@@ -1,8 +1,8 @@
-// contract 2.22.8 C0 (SPEC-2.22.8 §3.1 F3, §3.9 W1, §4.3); body K1. The foam grenade as a second method of another offer:
-// the Seal appraisal (K4) asks whether this bot can foam the gap and how long it takes (fetch, walk, arm) and keeps the faster
-// method; the Seal lease's foam executor is WeldReach.MakeFoam, whose runs register here (BoardRunStarted/Stopped). K1's own
-// SealAct and the always-false fire overload were removed in the 2.22.8 review (governance-8, Art. 14). The 2.20.1 errand (errand 11, FoamGrenades.Update) runs only
-// while the Seal duty isn't on the board with <BoardFixes weldboard> (read at round start).
+// contract 2.22.8 C0 (SPEC-2.22.8 §3.1 F3, §3.9 W1, §4.3); body K1. The foam grenade as a second method of a Seal offer: the
+// appraisal (WeldReach.BoardMethod) asks whether this bot can foam the gap and how long it takes (fetch, walk, arm) and keeps the
+// faster way; the lease's executor is WeldReach.MakeFoam, whose runs register here (BoardRunStarted/Stopped). 2.27.0: the only
+// way a grenade is sent; the 2.20.1 errand with its own pick (errand 11) is gone. It was the one that looked at a cluster, and it
+// had been off since 2.22.8, so an ordinary cluster never got a grenade.
 // Fire: no method (foam is not a fire method, D-8.34). Vanilla's foam grenade (Content/Items/Jobgear/Mechanic/mechanic_talent_items.xml :280-326, fixfoamgrenade)
 // is a Throwable whose OnBroken effects are two Explosions (force 0.5; structuredamage -200: it repairs walls) and fixfoam
 // particles (Particles/ParticlePrefabs.xml :4902, no extinguishing); a FireSource is put out only by a RepairTool's
@@ -24,8 +24,6 @@ namespace CrewWorkPriorities
         /// <summary>The stored grenades are listed again this often (seconds).</summary>
         private const double StoredRefresh = 1.0;
 
-        /// <summary>&lt;BoardFixes weldboard&gt; as read at round start (null: not read yet this round).</summary>
-        private static ref bool? weldLatch => ref Mine.weldLatch;
         /// <summary>The board's foam runs (a Seal lease's foam method) by bot.</summary>
         private static Dictionary<Character, AIObjectiveFoamGrenade> boardRuns => Mine.boardRuns;
         /// <summary>The fresh grenades aboard that nobody carries (refreshed once a second when asked).</summary>
@@ -33,31 +31,19 @@ namespace CrewWorkPriorities
         /// <summary>When <see cref="stored"/> was last listed.</summary>
         private static ref double storedNext => ref Mine.storedNext;
 
-        /// <summary>Errand 11 claims made this round while &lt;BoardFixes weldboard&gt; was on (the Seal duty off the board then).</summary>
-        internal static int ErrandsWhileWeldBoard { get => Mine.ErrandsWhileWeldBoard; private set => Mine.ErrandsWhileWeldBoard = value; }
-
-        /// <summary>&lt;BoardFixes weldboard&gt; for this round (latched at round start; 2.22.9: no legacy round any more).</summary>
-        internal static bool WeldBoardRound => weldLatch ??= Fixes.WeldBoard.On;
-
-        /// <summary>
-        /// The 2.20.1 errand picks its own bot (errand 11): weldboard off this round, or the Seal duty not on the board (the
-        /// damage board or its actuator off), so a crisis never loses its foam.
-        /// </summary>
-        internal static bool ErrandPicks => !WeldBoardRound || !Dispatch.BoardDecides;
-
         /// <summary>
         /// The bot can seal <paramref name="breach"/> with a foam grenade in <paramref name="seconds"/> (fetch, walk, arm): the
         /// feature on, a crisis (the precious rule), the foam rules (a cluster of <see cref="Settings.MinBreaches"/> within
-        /// <see cref="Settings.Radius"/>, or the breach asked for by WeldReach), a dry room at the breach, no grenade lately
+        /// <see cref="Settings.Radius"/>, or <paramref name="asked"/>: this one breach, which no welder reaches), a dry room at the breach, no grenade lately
         /// within range, no other grenade on its way, a grenade carried or one stored aboard (not from our station), within
         /// reach of the bot.
         /// </summary>
-        internal static bool Method(Character bot, Gap breach, out float seconds)
+        internal static bool Method(Character bot, Gap breach, bool asked, out float seconds)
         {
             seconds = float.PositiveInfinity;
             if (bot == null || breach == null || breach.Removed || !ShipFacts.IsLeak(breach) || !bot.IsBot || !Config.IsManagedBot(bot)) { return false; }
             if (!Config.Enabled || !Settings.Enabled || !Precious.Allowed || FoamedNear(breach.WorldPosition)) { return false; }
-            if (OtherRun(bot) || (requested != breach && Count(breach.WorldPosition, latest) < Settings.MinBreaches)) { return false; }
+            if (GameClock.Now < nextTry || OtherRun(bot) || (!asked && Count(breach.WorldPosition) < Settings.MinBreaches)) { return false; }
             var site = DryRoom(breach);
             if (site == null || bot.CurrentHull == null || !WorldState.IsAvailable(bot) || !HomeScope.IsAtHome(bot)) { return false; }
             if (Vector2.Distance(bot.WorldPosition, breach.WorldPosition) > MaxDistance) { return false; }
@@ -83,33 +69,32 @@ namespace CrewWorkPriorities
             if (bot != null && run != null) { boardRuns[bot] = run; }
         }
 
-        /// <summary>A board foam run stopped: an armed grenade's drop is remembered (cooldown, the request answered).</summary>
+        /// <summary>
+        /// A board foam run stopped: an armed grenade's drop is remembered (cooldown); one the bot gave up on (locked cabinet, no
+        /// path) fails for the next bot too, so nobody tries for a while, longer each time.
+        /// </summary>
         internal static void BoardRunStopped(Character bot, AIObjectiveFoamGrenade run)
         {
             if (bot != null && boardRuns.TryGetValue(bot, out var mine) && mine == run) { boardRuns.Remove(bot); }
-            if (run == null || !run.Armed) { return; }
-            recent.Add((run.DropPosition, GameClock.Now));
-            if (requested == run.Target) { requested = null; }
-            failures = 0;
+            if (run == null) { return; }
+            double now = GameClock.Now;
+            if (run.Armed)
+            {
+                recent.Add((run.DropPosition, now));
+                failures = 0;
+            }
+            else if (run.Abandon && DamageControl.Level >= 2 && ShipFacts.IsBreach(run.Target)) { nextTry = now + FailCooldown * Math.Min(++failures, 4); }
         }
 
-        /// <summary>Another bot's grenade is on its way (the errand's, or a board run): one at a time.</summary>
+        /// <summary>A run not armed, given up or done yet.</summary>
+        internal static bool OnItsWay(AIObjectiveFoamGrenade run) => run != null && !run.Armed && !run.Abandon && !run.IsCompleted;
+
+        /// <summary>Another bot's grenade is on its way: one at a time.</summary>
         private static bool OtherRun(Character bot)
         {
-            if (job != null && job.Bot != bot && !job.Objective.Armed) { return true; }
             foreach (var pair in boardRuns)
             {
-                if (pair.Key != bot && !pair.Value.Armed && !pair.Value.Abandon && !pair.Value.IsCompleted) { return true; }
-            }
-            return false;
-        }
-
-        /// <summary>A board foam run is on its way to this breach.</summary>
-        private static bool BoardBusy(Gap gap)
-        {
-            foreach (var pair in boardRuns)
-            {
-                if (pair.Value.Target == gap && !pair.Value.Armed && !pair.Value.Abandon && !pair.Value.IsCompleted) { return true; }
+                if (pair.Key != bot && OnItsWay(pair.Value)) { return true; }
             }
             return false;
         }
@@ -138,15 +123,6 @@ namespace CrewWorkPriorities
             }
             if (best == null) { return float.PositiveInfinity; }
             return HullChart.Seconds(bot, best.CurrentHull, running: true, out _) + HullChart.Seconds(best.CurrentHull, site);
-        }
-
-        /// <summary>The stored fresh grenades aboard (<see cref="GrenadeStored"/>'s walk), listed at most once a second.</summary>
-        private static void ListStored()
-        {
-            double now = GameClock.Now;
-            if (!Cadence.Due(ref storedNext, now, StoredRefresh)) { return; }
-            stored.Clear();
-            GrenadeStored(stored);
         }
     }
 }

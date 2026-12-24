@@ -171,7 +171,7 @@ namespace CrewWorkPriorities
         internal static bool CanSealFor(Character bot, Hull hull)
         {
             if (bot == null || hull == null || !handOf.TryGetValue(bot, out var hand)) { return false; }
-            if (!hand.Welds || (boardUrgent && hand.Medic)) { return false; }
+            if (!hand.Welder || (boardUrgent && hand.Medic)) { return false; }
             double now = GameClock.Now;
             bool anyOffer = false;
             foreach (var pair in offered)
@@ -179,9 +179,9 @@ namespace CrewWorkPriorities
                 var d = pair.Value;
                 if (d.Job.Duty != Duty.Seal || d.Target is not Gap gap || !gap.linkedTo.Contains(hull)) { continue; }
                 anyOffer = true;
-                if (Qualifies(hand, d.Job, boardUrgent) && !FailMemory.IsHeld(bot, pair.Key, now) && Denied(bot, d, out _) == null) { return true; }
+                if (Fits(hand, d) && !FailMemory.IsHeld(bot, pair.Key, now) && Denied(bot, d, out _) == null) { return true; }
             }
-            return !anyOffer;
+            return !anyOffer && hand.Welds;
         }
 
         /// <summary>Every managed bot able to work gave up twice on every one of the hull's breaches (the failure memory holds them all).</summary>

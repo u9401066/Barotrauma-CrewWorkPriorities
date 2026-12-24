@@ -260,6 +260,18 @@ namespace CrewWorkPriorities
             return (c.AIController as HumanAIController)?.ObjectiveManager?.HasOrder<AIObjectiveFixLeaks>() != true;
         }
 
+        /// <summary>
+        /// Why nobody (or not this bot) goes to a breach that takes no welder from inside, for whom the guard gives no room: the
+        /// room's holes only cost buoyancy and wait; a way through the room (<paramref name="into"/>, a foam grenade) isn't for an
+        /// unarmed bot while a hostile is in or at it. Null: it may.
+        /// </summary>
+        internal static string HeldWhy(Character c, Gap gap, bool into)
+        {
+            if (gap == null || byGap.Count == 0 || !byGap.TryGetValue(gap, out var room)) { return null; }
+            if (room.Deferred) { return "只影響浮力，先處理別的"; }
+            return into && !MayWeld(room.Access, RescueFight.Armed(c)) ? "有敵人，先清場" : null;
+        }
+
         /// <summary>The guard gave this bot a room to seal this second (vanilla's own limit on welders doesn't stop it: <see cref="RepairRules"/>).</summary>
         internal static bool Allotted(Character c) => c != null && allotted.ContainsKey(c);
 

@@ -1147,6 +1147,13 @@ flowchart LR
 - **Seal per gap (`DamageControl/Dispatch/Dispatch.Seal`, `Repairs/WeldReach.Board`, D-8.15, D-8.16).** Every open breach
   is a Seal offer; the board picks the fastest method per bot (inside weld, outside weld, foam), a dry welder ends with
   WeldDry (A-8.10). A trip the board takes back is not an outside-weld failure.
+  2.27.0, two holes in it closed. *Foam:* without a verdict `BoardMethod` compares a grenade (`FoamGrenades.Method`: a crisis,
+  `minbreaches` within `radius`, one on its way at a time) with welding every breach in its range one by one; the errand that
+  used to look at clusters is gone. *Outside in calm:* `Dispatch.SealsOnBoard` is `BoardDecides` without the alarm. A verdict
+  keeps every welder away, so `PublishHeld` offers each such breach by itself, one hand, with the breach's clock, whatever
+  hands `SealGuard` gave its room (it gives none), alarm or not; in calm it may be declined, and one that only waits for its
+  water isn't offered. `Dispatch.Unfinished` offers a trip on until the welder is home: the breach is closed by then, and an
+  offer nobody republishes ends its lease after 6 s. The arrival watchdog leaves a trip alone (`Actuation.GoesOut`).
 - **Help jobs and claims (D-8.17, D-8.18).** Teamwork's take-over, hand-over, clear-path and battery asks and the escort
   reinforcement sorties are board jobs under `helpboard`. ClaimBook stays for the kept switches until 2.23 decides them (D-10.1; P2 is gone);
   the 認領 group counts a claim where a board path is on.
