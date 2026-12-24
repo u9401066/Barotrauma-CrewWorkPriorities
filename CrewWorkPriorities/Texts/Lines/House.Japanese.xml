@@ -73,8 +73,6 @@
   <cwpline.house.row.carry>艦から運んでくる</cwpline.house.row.carry>
   <cwpline.house.row.nonespare>艦にも余りがない</cwpline.house.row.nonespare>
   <cwpline.house.row.buy>[why]、[item]を買うか作る</cwpline.house.row.buy>
-  <cwpline.house.row.kinds>一部のアイテム（F3コンソールに一覧）</cwpline.house.row.kinds>
-  <cwpline.house.row.stock>備蓄：[what]は基地で補充できない。買うか持ち帰る</cwpline.house.row.stock>
   <cwpline.house.row.water>浸水：[n]部屋、[rooms]</cwpline.house.row.water>
   <cwpline.house.row.welding>[name]が浸水箇所を溶接中</cwpline.house.row.welding>
   <cwpline.house.row.leaks>[n]か所が溶接待ち</cwpline.house.row.leaks>
@@ -102,8 +100,13 @@
   <cwpline.house.balance.over>基地へ [items]</cwpline.house.balance.over>
   <cwpline.house.balance.back>艦へ [items]</cwpline.house.balance.back>
   <cwpline.house.balance.flow>両側の補給：[flow]</cwpline.house.balance.flow>
-  <cwpline.house.balance.short>[item] [have]/[want]</cwpline.house.balance.short>
-  <cwpline.house.balance.lack>基地に[items]が足りず、艦にも余裕がない。買うか持ち帰って</cwpline.house.balance.lack>
+  <cwpline.house.balance.lack>両側とも不足：[items]</cwpline.house.balance.lack>
+  <cwpline.house.balance.both>[item]あと[n]個（艦[a]、基地[b]）、[how]</cwpline.house.balance.both>
+  <cwpline.house.balance.how.make>作れる</cwpline.house.balance.how.make>
+  <cwpline.house.balance.how.buy>買うしかない</cwpline.house.balance.how.buy>
+  <cwpline.house.balance.how.wait>まだ運べない</cwpline.house.balance.how.wait>
+  <cwpline.house.balance.tool>[who]は[item]がないと動きません。艦から勝手には持ってきません</cwpline.house.balance.tool>
+  <cwpline.house.balance.marktip>触られたくないキャビネットは、開いて「!cabinet keep」と言ってください。</cwpline.house.balance.marktip>
   <cwpline.house.balance.item>[item]×[n]</cwpline.house.balance.item>
   <cwpline.house.balance.more>[items]など[n]種</cwpline.house.balance.more>
   <cwpline.house.mgr.word>[news]。</cwpline.house.mgr.word>
@@ -114,9 +117,8 @@
   <cwpline.house.mgr.helped>[name]が[room]で倒れています、[helper]が向かっています。</cwpline.house.mgr.helped>
   <cwpline.house.brief.due>基地の[machine][n]台に新しい[item]が必要</cwpline.house.brief.due>
   <cwpline.house.brief.soon>すぐに誰かが対応します</cwpline.house.brief.soon>
-  <cwpline.house.brief.spares>基地の予備の[item]が足りません</cwpline.house.brief.spares>
+  <cwpline.house.brief.spares>基地の予備の[item]は [have]/[want] しかありません</cwpline.house.brief.spares>
   <cwpline.house.brief.carry>乗組員が艦から運んできます</cwpline.house.brief.carry>
-  <cwpline.house.brief.stock>[what]は基地で補充できません。買うか持ち帰ってください</cwpline.house.brief.stock>
   <cwpline.house.brief.water>基地の[n]部屋が浸水しています</cwpline.house.brief.water>
   <cwpline.house.brief.broken>修理が必要な機器が[n]台、いちばん急ぐのは[item]（[room]）です</cwpline.house.brief.broken>
   <cwpline.house.brief.dirt>[n]部屋が汚れています</cwpline.house.brief.dirt>

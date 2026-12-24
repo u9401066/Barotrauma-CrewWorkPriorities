@@ -23,6 +23,7 @@ namespace CrewWorkPriorities
             public readonly HashSet<Item> sailSaid = new HashSet<Item>();
             public readonly List<BalanceRow> table = new List<BalanceRow>();
             public double nextBalance;
+            public readonly Dictionary<string, double> promised = new Dictionary<string, double>();
             public readonly HashSet<Item> crossed = new HashSet<Item>();
             public int pendingBalance;
             public readonly Dictionary<(Character, ItemPrefab, HomePlace), bool> puts = new Dictionary<(Character, ItemPrefab, HomePlace), bool>();

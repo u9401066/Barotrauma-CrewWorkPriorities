@@ -73,8 +73,6 @@
   <cwpline.house.row.carry>carried over from the ship</cwpline.house.row.carry>
   <cwpline.house.row.nonespare>the ship has none to spare</cwpline.house.row.nonespare>
   <cwpline.house.row.buy>[why], buy or craft [item]</cwpline.house.row.buy>
-  <cwpline.house.row.kinds>some items (listed in the F3 console)</cwpline.house.row.kinds>
-  <cwpline.house.row.stock>Stock: home can't supply [what], buy them or bring them back</cwpline.house.row.stock>
   <cwpline.house.row.water>Water: [n] room(s), [rooms]</cwpline.house.row.water>
   <cwpline.house.row.welding>[name] is welding the leaks</cwpline.house.row.welding>
   <cwpline.house.row.leaks>[n] leak(s) waiting to be welded</cwpline.house.row.leaks>
@@ -102,8 +100,13 @@
   <cwpline.house.balance.over>to the station: [items]</cwpline.house.balance.over>
   <cwpline.house.balance.back>aboard: [items]</cwpline.house.balance.back>
   <cwpline.house.balance.flow>Supplies both ways: [flow]</cwpline.house.balance.flow>
-  <cwpline.house.balance.short>[item] [have]/[want]</cwpline.house.balance.short>
-  <cwpline.house.balance.lack>The station lacks [items] and the ship can't spare any, buy some or bring some back</cwpline.house.balance.lack>
+  <cwpline.house.balance.lack>Short on both sides: [items]</cwpline.house.balance.lack>
+  <cwpline.house.balance.both>[n] more [item] ([a] aboard, [b] in the station), [how]</cwpline.house.balance.both>
+  <cwpline.house.balance.how.make>we can make them</cwpline.house.balance.how.make>
+  <cwpline.house.balance.how.buy>to be bought</cwpline.house.balance.how.buy>
+  <cwpline.house.balance.how.wait>can't be moved yet</cwpline.house.balance.how.wait>
+  <cwpline.house.balance.tool>[who] can't work without [item]; I won't take one off the ship unasked</cwpline.house.balance.tool>
+  <cwpline.house.balance.marktip>For a cabinet to be left alone, open it and say "!cabinet keep".</cwpline.house.balance.marktip>
   <cwpline.house.balance.item>[item] ×[n]</cwpline.house.balance.item>
   <cwpline.house.balance.more>[items], [n] kinds in all</cwpline.house.balance.more>
   <cwpline.house.mgr.word>[news].</cwpline.house.mgr.word>
@@ -114,9 +117,8 @@
   <cwpline.house.mgr.helped>[name] is down in [room], [helper] is on the way.</cwpline.house.mgr.helped>
   <cwpline.house.brief.due>Fresh [item] is needed in [n] of the station's [machine]</cwpline.house.brief.due>
   <cwpline.house.brief.soon>somebody will see to it soon</cwpline.house.brief.soon>
-  <cwpline.house.brief.spares>The station is running low on spare [item]</cwpline.house.brief.spares>
+  <cwpline.house.brief.spares>Only [have]/[want] spare [item] left in the station</cwpline.house.brief.spares>
   <cwpline.house.brief.carry>the crew will bring some over from the ship</cwpline.house.brief.carry>
-  <cwpline.house.brief.stock>Home can't supply [what], buy them or bring them back</cwpline.house.brief.stock>
   <cwpline.house.brief.water>There is water in [n] of the station's rooms</cwpline.house.brief.water>
   <cwpline.house.brief.broken>Repairs are due on [n] of the devices, first of all [item] ([room])</cwpline.house.brief.broken>
   <cwpline.house.brief.dirt>[n] of the rooms could do with a cleaning</cwpline.house.brief.dirt>

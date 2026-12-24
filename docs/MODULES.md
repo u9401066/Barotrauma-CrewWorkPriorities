@@ -122,6 +122,7 @@ Used by: Combat/Armory, Combat/Turrets, Dev, Escort/Objective, Foundation/Items,
 | `PurchaseUse` | What a purchase is for (its order on the list, and its own on/off in \<Purchase>). |  |
 | `QuestionState` | Where a question to a player stands (`PlayerQuestion.State`). |  |
 | `RequestVerb` | What a player's chat command asks for (SPEC §5.1). |  |
+| `RowState` | 2.27.0: what becomes of a row's shortage: every one has an answer. |  |
 | `StockGap` | One target's state now: how many there are, how many are wanted, and how the gap can be closed. |  |
 | `StockRules` | The default stock targets (design D5; P3 reads \<HomeStock> over them). |  |
 | `StockTarget` | One stock target of the home port: what, where, how many, and whether the crew may craft toward it. |  |

@@ -4,6 +4,10 @@
 
 ## Current focus
 
+- **2.27.0, the balance without deadlock** (2026-12-24, `w2270-a2`, G71): `DockGate.May` (`Crew/HomeScope`) for whatever crosses the dock,
+  `Harbor.FloorOf` for what a side keeps, `Harbor.StationWant` for what the station uses up (`HomeNeeds.UsesAlone` reads a world step's use from the
+  content), `TakeGate.MarkOf` for a player's marks, `Storage.MayOffer` for what may be offered to a carrier. First stay at the station: does
+  `[CWP 哨站] 兩邊平衡` send no gun, suit, tool or steel over; are the generators still running after a trip; is `自檢：…沒有說法` absent.
 - **2.26.2, merged** (2026-12-24, `int-2.26.2`, G70). Next: start it once in the test copy at the own station and look for the manager's name on the docking
   line with what is short, `[CWP 哨站] 兩邊平衡`, a full crate going to the deconstructor and back, a bot staying as a player dressed it for two minutes.
   For the owner: a gift is changed two minutes after he gave it, not at once, because his hold on a bot's gear comes first; whether a mark "a player put it here" from

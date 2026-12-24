@@ -52,7 +52,10 @@ namespace CrewWorkPriorities
             public readonly List<Item> BoatItems = new List<Item>(), StationItems = new List<Item>();
             /// <summary>What crosses now: no more than may go.</summary>
             public BalanceMove Move;
-            /// <summary>Why nothing crosses although a side is short ("" when nothing stops it).</summary>
+            /// <summary>What becomes of its shortage, and how many nobody brings.</summary>
+            public RowState State;
+            public int Left;
+            /// <summary>Why the shortage isn't met from the other side, or not whole ("": there is none, or it is coming).</summary>
             public string Stuck = "";
 
             /// <summary>The station's shortage worth a trip: a quarter of what its machines' spares should be, else <see cref="Batch"/>.</summary>
@@ -87,16 +90,19 @@ namespace CrewWorkPriorities
             var hands = Character.CharacterList.Where(c => c.IsBot && !c.IsDead && !c.Removed && Config.IsManagedBot(c) && HomeScope.IsAtHome(c)).ToList();
             foreach (var row in table)
             {
-                var next = Fixes.HomeBalance.On ? BalanceRules.Next(row.Boat, row.Station, row.Batch, row.Over) : default;
-                if (next.To == HomeSide.Station && Withheld(row)) { next = default; }
-                if (next.Count > 0)
+                var next = BalanceRules.Next(row.Boat, row.Station, row.Batch, row.Over);
+                string held = next.Count > 0 && (!Fixes.HomeBalance.On || (next.To == HomeSide.Station && Withheld(row))) ? Upkeep.RestockNote() : "";
+                int coming = 0;
+                if (next.Count > 0 && held.Length == 0)
                 {
-                    var give = Pick(row, next, now, out string why);
+                    var give = Pick(row, next, now, out held);
                     row.Move = new BalanceMove(next.To, give.Count);
-                    if (give.Count > 0) { OfferRow(row, next.To, give, hands); }
-                    else { row.Stuck = why; }
+                    if (give.Count > 0) { coming = give.Count - OfferRow(row, next.To, give, hands, ref held); }
                 }
-                if (row.Move.Count == 0 && row.Stuck.Length == 0 && row.Station.Missing >= row.Over) { row.Stuck = WhyNone(row); }
+                bool craftable = row.Target is StockTarget t && StockTargets.RowOf(t.Key)?.Gap.Craftable > 0;
+                row.State = BalanceRules.State(row.Boat, row.Station, row.Batch, row.Over, next, coming, craftable, out row.Left);
+                row.Stuck = row.State is RowState.None or RowState.Coming ? "" : row.State == RowState.Blocked ? held : WhyNone(row);
+                Unsaid(row, now);
             }
             NoteTable();
             Perf.End(PBalance, started);
@@ -108,9 +114,38 @@ namespace CrewWorkPriorities
         /// <summary>The spares of the station's machines are left to the players: &lt;Upkeep restock&gt; is off (2.27.0).</summary>
         private static bool Withheld(BalanceRow row) => row.Machines > 0 && !Upkeep.Restocks;
 
-        /// <summary>Why the station's shortage isn't met by the sub.</summary>
-        private static string WhyNone(BalanceRow row) =>
-            !Fixes.HomeBalance.On || Withheld(row) ? Upkeep.RestockNote() : row.Boat.Have == 0 ? "船上也沒有能用的" : $"船上只有 {row.Boat.Have} 個、要留 {row.Boat.Keep} 個";
+        /// <summary>Why the other side doesn't meet the shortage (the station's first).</summary>
+        private static string WhyNone(BalanceRow row)
+        {
+            bool station = row.Station.Missing > 0;
+            var other = station ? row.Boat : row.Station;
+            string where = station ? "船上" : "哨站";
+            return other.Have == 0 ? $"{where}也沒有能用的" : $"{where}只有 {other.Have} 個、要留 {other.Keep} 個";
+        }
+
+        /// <summary>A row may say "coming" this long with nothing of it on offer (game seconds).</summary>
+        private const double OfferWithin = 180.0;
+        /// <summary>Since when each row has said so.</summary>
+        private static Dictionary<string, double> promised => Mine.promised;
+
+        /// <summary>
+        /// The balance's own check (2.27.0): what a row calls "coming" is offered or carried, or others are while it waits its turn. If not, for
+        /// three minutes, the row has no answer after all: one line a stay, and the self-check names it.
+        /// </summary>
+        private static void Unsaid(BalanceRow row, double now)
+        {
+            if (row.State != RowState.Coming || carries.Values.Any(c => c.Row.Length > 0))
+            {
+                promised.Remove(row.Key);
+                return;
+            }
+            if (!promised.TryGetValue(row.Key, out double since)) { promised[row.Key] = since = now; }
+            if (now - since < OfferWithin || !stay.Unsaid.Add(row.Key)) { return; }
+            Log($"自檢：{row.Name.Zh} 缺 {row.Boat.Missing + row.Station.Missing}，沒有說法", Microsoft.Xna.Framework.Color.Orange);
+        }
+
+        /// <summary>The rows of this stay whose shortage had no answer (the live check).</summary>
+        internal static IReadOnlyCollection<string> UnsaidRows => stay.Unsaid;
 
         /// <summary>
         /// The first of the giver's things that may go, as many as the move takes, the fullest first.
@@ -136,7 +171,8 @@ namespace CrewWorkPriorities
                 if (give.Count >= move.Count) { break; }
                 if (May(item)) { give.Add(item); }
             }
-            why = first ?? "";
+            // Counted, but in no cabinet: loose aboard or in a machine's output.
+            why = first ?? (give.Count < move.Count ? "還散在地上或機器裡，收好才能搬" : "");
             return give;
         }
 
@@ -161,8 +197,11 @@ namespace CrewWorkPriorities
             return hands.Count == 0;
         }
 
-        /// <summary>Offers the row's items in loads of one kind of item; what isn't offered counts for the backlog.</summary>
-        private static void OfferRow(BalanceRow row, HomeSide side, List<Item> items, List<Character> hands)
+        /// <summary>
+        /// Offers the row's items in loads of one kind of item; what isn't offered yet counts for the backlog. Returns how many find no room there
+        /// (<paramref name="why"/> says it).
+        /// </summary>
+        private static int OfferRow(BalanceRow row, HomeSide side, List<Item> items, List<Character> hands, ref string why)
         {
             bool over = side == HomeSide.Station;
             var to = over ? HomePlace.Station : HomePlace.Sub;
@@ -175,7 +214,7 @@ namespace CrewWorkPriorities
                 if (!row.Floor && (load[0].Prefab == noRoom || !AnyonePuts(hands, load[0], to)))
                 {
                     noRoom = load[0].Prefab;
-                    row.Stuck = over ? "哨站沒有地方放" : "船上沒有地方放";
+                    why = over ? "哨站沒有地方放" : "船上沒有地方放";
                     nowhere += load.Count;
                     continue;
                 }
@@ -199,9 +238,13 @@ namespace CrewWorkPriorities
                 carry.Cost = bot => carry.Bot == bot || (FreeFor(bot, lead) && (floor || Puts(bot, lead, to))) ? HullChart.Seconds(bot, lead.CurrentHull) : float.PositiveInfinity;
                 carry.Key = new WorkKey(WorkKind.Restock, load[0].ID, (int)carry.Task);
                 float value = HomeValue.OfBalance(carry.Task, row.Tier, over ? row.Station : row.Boat);
-                if (Offer(carry, value)) { offered += load.Count; }
+                if (!Offer(carry, value)) { continue; }
+                offered += load.Count;
+                // A player once put it where it is: he is told how to keep a cabinet to himself.
+                stay.TookPlaced |= over && load.Exists(Storage.PlayerPlaced);
             }
             pendingBalance += items.Count - offered - nowhere;
+            return nowhere;
         }
 
         /// <summary>The row with this key (null: none now).</summary>

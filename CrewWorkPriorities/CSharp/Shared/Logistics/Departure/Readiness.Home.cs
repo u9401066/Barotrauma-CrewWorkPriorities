@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
             homeGaps.Clear();
             StockTargets.Gaps(HomeSide.Sub, homeGaps);
             int aboard = homeGaps.Count;
-            StockTargets.Gaps(HomeSide.Station, homeGaps);
+            Harbor.StationGaps(homeGaps);
             var stuck = Stuck(homeGaps.Take(aboard));
             var ashore = Stuck(homeGaps.Skip(aboard));
             ashore.AddRange(Harbor.SpareLines.Where(l => l.Stuck.Length > 0).Select(l => $"哨站{l.Name} {l.Have}/{l.Target}（{l.Stuck}）"));

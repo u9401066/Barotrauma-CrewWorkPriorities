@@ -105,12 +105,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// "哨站：備品": each spare line's target covers at least one per machine. 2.22.9: stationstock and loop are retired (always on).
+        /// "哨站：備品": each spare line's target covers at least one per machine, and no shortage was called "coming" with nothing on offer. 2.22.9: stationstock and loop are retired (always on).
         /// </summary>
         private static void HarborStock()
         {
             var low = Harbor.SpareLines.Where(l => l.Machines > 0 && l.Target < l.Machines).Select(l => $"{l.Name} 目標 {l.Target}、{l.Machines} 台").ToList();
             Check("哨站：備品至少每台一個", low.Count == 0, Few(low));
+            Check("哨站：兩邊缺的都有說法", Harbor.UnsaidRows.Count == 0, Few(Harbor.UnsaidRows.ToList()));
         }
 
         /// <summary>

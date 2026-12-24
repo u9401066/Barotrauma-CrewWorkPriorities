@@ -40,6 +40,8 @@ namespace CrewWorkPriorities
             public int Crew, Residents, Guards;
             /// <summary>What the station's workstations ask for (identifier or tag), and one that does.</summary>
             public readonly Dictionary<Identifier, Item> Asked = new Dictionary<Identifier, Item>();
+            /// <summary>Of these, one that nothing in the station answers.</summary>
+            public Identifier Unmet;
             /// <summary>Reactors of the station, the rods a world step takes from them and those in them.</summary>
             public int Reactors;
             public float RodsAlone, RodsHeld;
@@ -89,6 +91,12 @@ namespace CrewWorkPriorities
                 }
                 else if (item.GetComponent<Turret>() != null) { AddLoaders(l, item, station); }
                 else if (station) { foreach (var asked in HomeNeeds.AsksFor(item.Prefab)) { l.Asked.TryAdd(asked, item); } }
+            }
+            foreach (var asked in l.Asked.Keys)
+            {
+                if (!l.Unmet.IsEmpty) { break; }
+                ItemScan.Candidates(p => p.Identifier == asked || p.Tags.Contains(asked), scan);
+                if (!scan.Exists(i => !i.Removed && HomeScope.LyingPlace(i) == HomePlace.Station && (i.Prefab.Identifier == asked || i.HasTag(asked)))) { l.Unmet = asked; }
             }
             foreach (var item in ItemScan.Of(ScanBucket.Reactor))
             {
@@ -254,8 +262,7 @@ namespace CrewWorkPriorities
                 return;
             }
             int stack = Math.Max(1, prefab.GetMaxStackSize(null));
-            (row.Boat, row.Station) = BalanceRules.Material(row.BoatHave, row.StationHave, stack);
-            row.Batch = BalanceRules.Batch(stack);
+            (row.Boat, row.Station) = BalanceRules.Material(row.BoatHave, row.StationHave, stack, out row.Batch);
         }
 
         /// <summary>Guns on that side that fire this kind of round.</summary>

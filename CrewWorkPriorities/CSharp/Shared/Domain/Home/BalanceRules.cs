@@ -22,6 +22,21 @@ namespace CrewWorkPriorities
         Crates,
     }
 
+    /// <summary>2.27.0: what becomes of a row's shortage: every one has an answer.</summary>
+    internal enum RowState
+    {
+        /// <summary>Nothing is missing (or less than a trip is worth).</summary>
+        None,
+        /// <summary>The other side gives it: offered, or on its way.</summary>
+        Coming,
+        /// <summary>The other side could give it, and something holds it back (no room, a player just put it there).</summary>
+        Blocked,
+        /// <summary>Neither side has it to spare; the crew can make it.</summary>
+        Make,
+        /// <summary>... and can't make it.</summary>
+        Buy,
+    }
+
     /// <summary>One side of a row: what it has (what is on its way there included), what it wants, and what it never gives away.</summary>
     internal readonly struct BalanceSide
     {
@@ -96,6 +111,18 @@ namespace CrewWorkPriorities
             return default;
         }
 
+        /// <summary>
+        /// What becomes of the shortage: <paramref name="move"/> is what the rule would send, <paramref name="coming"/> how many of those are
+        /// offered or carried; <paramref name="left"/>: how many are missing beyond that. A shortage under its batch is none.
+        /// </summary>
+        public static RowState State(in BalanceSide boat, in BalanceSide station, int batch, int over, in BalanceMove move, int coming, bool craftable, out int left)
+        {
+            int least = Math.Max(1, batch);
+            int missing = (boat.Missing >= least ? boat.Missing : 0) + (station.Missing >= Math.Max(least, over) ? station.Missing : 0);
+            left = Math.Max(0, missing - Math.Max(0, coming));
+            return missing == 0 ? RowState.None : left == 0 ? RowState.Coming : move.Count >= missing ? RowState.Blocked : craftable ? RowState.Make : RowState.Buy;
+        }
+
         /// <summary>A load already offered is still right: the receiver, with the load, isn't over what it may hold, and the giver, without it, isn't short.</summary>
         public static bool StillRight(in BalanceSide from, in BalanceSide to, int most) => to.Have <= Math.Max(to.Want, most) && from.Have >= from.Want;
 
@@ -124,11 +151,13 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A material: up to a stack aboard where something is made of it (the crafts take from the sub alone, and at sea nothing can be
-        /// fetched); nothing in the station uses its own. What neither side has is no shortage here.
+        /// fetched); nothing in the station uses its own. What neither side has is no shortage here. <paramref name="batch"/>: a quarter of a
+        /// stack missing is worth a trip, whatever little the station has.
         /// </summary>
-        public static (BalanceSide Boat, BalanceSide Station) Material(int boatHave, int stationHave, int stack)
+        public static (BalanceSide Boat, BalanceSide Station) Material(int boatHave, int stationHave, int stack, out int batch)
         {
             int want = Math.Min(stack, boatHave + stationHave);
+            batch = stack - boatHave >= Batch(stack) ? 1 : Batch(stack);
             return (new BalanceSide(boatHave, want, want + Slack(stack)), new BalanceSide(stationHave, 0, 0));
         }
 
