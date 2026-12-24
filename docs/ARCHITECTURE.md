@@ -543,8 +543,9 @@ for the next trip and on the players' work. Everything is switched in `<HomeFixe
   means "aboard" (`Leases.Beyond`). He is given no work: the rod (`Fuel`, exclusive now), leaks, fires, the round of the boat and
   the overhaul are offers he bids for like everybody. What calls him off is one table (`Domain/Watch/WatchRules.Leaves`, asked
   through `Roster.KeptAtPost`): in port everything aboard, at sea a life and the ship's own work, with a hostile known only what
-  nobody else could do. Nobody takes the watch from him before `<Gunnery shift>` is up and it has been quiet for a minute; then
-  whoever stood least takes over. With nothing to do he sits at a turret (`Combat/Turrets/Gunnery.Seat.cs`), which battle stations
+  nobody else could do; the damage-control dispatch still counts him as a hand then, the last one (`Dispatch.IsHand`), because only
+  it knows whether the others can weld. Nobody takes the watch from him before `<Gunnery shift>` is up and it has been quiet for a
+  minute; then whoever stood least and has no work in hand takes over. With nothing to do he sits at a turret (`Combat/Turrets/Gunnery.Seat.cs`), which battle stations
   turn into a post in place. While he holds the watch `<Home subwatch>` is not used (`HomeScope.WatchHeld`).
 - **The take gate** (`Crew/Ledger/TakeGate.cs`, pure rule `Domain/Home/PlayerFirstRule.cs`) is asked by every home taker
   (Storage, FloorSweep, Harbor, Fabrication, MedicalCrafting, StockTargets, the Deliver objective): never what a player

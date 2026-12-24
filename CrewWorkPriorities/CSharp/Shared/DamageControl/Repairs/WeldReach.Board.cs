@@ -6,7 +6,7 @@
 //   outside  AIObjectiveOutsideWeld, under this class's outside rules (settings, a breach to the sea, one trip at a time,
 //            the cooldown after a failed trip, no fight, the sub nearly at rest, no uncovered hostile: StayInside and the
 //            fields of fire) and PickOutside's per-bot rules (both hands, not on a rescue, a buddy, a breach, the fire team
-//            or a gun, no orders, aboard, not wounded, not fighting; a tethered bot stays aboard: far work)
+//            or a gun, no orders, aboard, not wounded, not fighting; the ship's watch only while no other bot can)
 //   foam     AIObjectiveFoamGrenade, when FoamGrenades.Method (K1) says this bot can (crisis, a grenade in reach)
 // Both possible: the faster one. A breach waiting for its water, or with nothing that works, stays blocked with the reason.
 // Ref R102: Barotrauma v1.15.40.0 (0d8280eb13) AIObjectiveFixLeak.cs :97 (FindItemByTag "weldingequipment"), :131 (no
@@ -124,13 +124,26 @@ namespace CrewWorkPriorities
         {
             if (c == null || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { return "不歸 CWP 管"; }
             if (!WorldState.HasHands(c, both: true)) { return "手不空"; }
-            if (OutsideRescue.IsRescuer(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || FireFighting.IsAssigned(c) || Gunnery.IsGunner(c)) { return "在做別的急事"; }
+            if (OutsideRescue.IsRescuer(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || FireFighting.IsAssigned(c)) { return "在做別的急事"; }
+            // The watch sits at a gun only while there is nothing better to do; with a hostile known he stays there like any gunner.
+            if (Gunnery.IsGunner(c) && (!ShipWatch.IsWatch(c) || Gunnery.HoldsPostAny(c) || Gunnery.AlarmOn)) { return "在砲塔"; }
             var manager = ai.ObjectiveManager;
             if (Escort.HasActiveOrders(manager) || manager.CurrentOrder != null) { return "有命令在身"; }
             if (c.CurrentHull == null || !HomeScope.IsAtHome(c)) { return "不在船上"; }
             if (Casualty.IsWounded(c)) { return "受傷了"; }
             if (manager.CurrentObjective is AIObjectiveCombat) { return "在戰鬥"; }
-            return Roster.TetherWhyNot(c, OutsideNeed);
+            // Who has the boat's watch goes only while nobody else could.
+            return Leases.TetherOf(c) != null && AnyoneElseOutside() ? Roster.TetherReason(c) : null;
+        }
+
+        /// <summary>A bot without a tether, on nothing as urgent, could go outside now by the roster and the rules above (which ask this only of who has a tether).</summary>
+        private static bool AnyoneElseOutside()
+        {
+            foreach (var o in Roster.Bots)
+            {
+                if (Leases.TetherOf(o) == null && Leases.Of(o)?.Class is not (WorkClass.Life or WorkClass.Ship) && Roster.WhyNot(o, OutsideNeed) == null && OutsideUnfit(o) == null) { return true; }
+            }
+            return false;
         }
 
         /// <summary>
