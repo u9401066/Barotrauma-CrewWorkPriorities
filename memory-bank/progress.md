@@ -10,6 +10,15 @@ The full notes per version are in [CHANGELOG](../CHANGELOG.md); the plan is in [
 Dates are release dates from the CHANGELOG, with the release or hotfix branch where one exists. "Static checks only" means nothing in that version ran in the game before it
 shipped; the owner tests in play.
 
+### 2.26.2 (hotfix, under way)
+
+- [ ] **The sub and our station in balance** (2026-12-24, branch `hotfix-2.26.2-hf7`, owner's decision of that day): one table and one carry both ways
+  (`Logistics/Harbor`, rule `Domain/Home/BalanceRules.cs`, switch `<HomeFixes balance>`) in place of the spares, the surplus and the stock targets'
+  draws. The rule was run offline over a real save and made-up homes: stable after one round, the next moves nothing. Not run in the game.
+  Reviewed the same day: the sub's stack of a material comes before the station's (crafts take from the sub alone), a broken fabricator still counts, what
+  no pocket takes goes one at a time without dropping what is worn, medicine never leaves for want of room, spares go a quarter at a time.
+  Open: whether a thing a player once put into the right cabinet still counts as put aside by him (it holds back most materials aboard).
+
 ### 2.25 line: one crew with its players
 
 - [x] **2.25.2** (2026-12-23, tag `v2.25.2` = 9444350e) One release for everything since 2.23.0 (2.23.1, 2.24.0, 2.25.0, 2.25.1 and 2.25.2;

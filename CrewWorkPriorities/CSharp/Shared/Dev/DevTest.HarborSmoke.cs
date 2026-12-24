@@ -53,21 +53,21 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// "哨站：多的東西不碰玩家的": on real items, nothing in a player's hands or pockets, nothing in a player-designated
-        /// home (cwp_storage home), nothing a player put down and nothing the armory issued is surplus; every item an open
-        /// Surplus carry holds is none of these either. With &lt;HomeFixes surplus="false"&gt;, no Surplus job is offered.
+        /// home (cwp_storage home), nothing a player put down and nothing the armory issued may cross the dock (air and energy aside); every item an open
+        /// Surplus carry holds is none of these either.
         /// </summary>
         private static void HarborSurplus()
         {
             var bad = new List<string>();
             foreach (var player in Roster.Players.Where(p => p?.Inventory != null && !p.Removed))
             {
-                bad.AddRange(player.Inventory.FindAllItems(recursive: true).Where(Harbor.SurplusMay).Select(i => $"{player.Name} 身上的 {i.Name}"));
+                bad.AddRange(player.Inventory.FindAllItems(recursive: true).Where(Harbor.MayCross).Select(i => $"{player.Name} 身上的 {i.Name}"));
             }
             foreach (var cabinet in ItemScan.Of(ScanBucket.FixedContainer).Where(c => !c.Removed && c.OwnInventory != null && HomeScope.PlaceOf(c.Submarine) == HomePlace.Sub))
             {
                 foreach (var item in cabinet.OwnInventory.AllItems)
                 {
-                    if ((Storage.PlayerHome(cabinet) || Storage.PlayerPlaced(item) || Armory.IsIssued(item)) && Harbor.SurplusMay(item)) { bad.Add($"{cabinet.Name} 裡的 {item.Name}"); }
+                    if ((Storage.PlayerHome(cabinet) || Storage.PlayerPlaced(item) || Armory.IsIssued(item)) && Harbor.MayCross(item)) { bad.Add($"{cabinet.Name} 裡的 {item.Name}"); }
                 }
             }
             foreach (var (_, item, bot) in Harbor.Carried.Where(c => c.Task == HomeTask.Surplus && !c.Item.Removed))

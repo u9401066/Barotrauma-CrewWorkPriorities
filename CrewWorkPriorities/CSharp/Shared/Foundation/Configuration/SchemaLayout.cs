@@ -130,6 +130,8 @@ namespace CrewWorkPriorities
             "stockfixes.craftset",
             // 2.26.2: the crew's gear out of our own station (false: the station's things stay there); read each second.
             "homefixes.stationgear",
+            // 2.26.2: the stocks of the sub and our station in balance (false: no stock crosses the dock by itself); read at each look.
+            "homefixes.balance",
         };
 
         /// <summary>

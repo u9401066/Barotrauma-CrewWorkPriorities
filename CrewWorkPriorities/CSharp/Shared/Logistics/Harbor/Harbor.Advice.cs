@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The granted station carries' labels and destinations (the live check reads them).</summary>
-        internal static IEnumerable<(string Label, Item To)> CarryTargets => carries.Values.Where(c => c.Bot != null && c.To != null).Select(c => (c.Label, c.To));
+        internal static IEnumerable<(string Label, Item To)> CarryTargets => carries.Values.Where(c => c.Bot != null && c.Into != null).Select(c => (c.Label, c.Into));
 
         /// <summary>The advice words (each a 「要你決定」 part) added to <paramref name="words"/>.</summary>
         private static void Advice(List<string> words)
@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
                     "（是哨站的，不拿來回收；要回收請搬上船）");
             }
             if (cells > 0) { words.Add($"哨站用完的一次性氧氣電池 ×{cells}（要拆請放進拆解箱：cwp_storage decon）"); }
-            int want = StationWant(StockKind.O2Tanks);
+            int want = SpareLines.Where(l => l.Oxygen).Select(l => l.Target).DefaultIfEmpty(0).Max();
             if (want > 0 && tanks >= FarOver * want)
             {
                 words.Add($"哨站能充的氧氣瓶 {tanks} 個，遠超過目標 {want}（留著充；滿的才賣得掉，要拆請放進拆解箱）");

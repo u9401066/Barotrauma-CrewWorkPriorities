@@ -889,16 +889,21 @@
   <cwptext.03db8091>備蓄の補充</cwptext.03db8091>
   <cwptext.044908ee>掃除</cwptext.044908ee>
   <cwptext.168fa14a>プレイヤーに届ける</cwptext.168fa14a>
+  <cwptext.5cc98983>基地の物を艦へ運ぶ</cwptext.5cc98983>
   <cwptext.d3b8912d>分解箱</cwptext.d3b8912d>
+  <cwptext.e535401f>余剰を基地へ運ぶ</cwptext.e535401f>
+  <cwptext.fe4b65c8>基地へ運ぶ</cwptext.fe4b65c8>
   <!-- Domain/Home/PlayerFirstRule.cs -->
   <cwptext.d0b51215>持って行ける</cwptext.d0b51215>
   <!-- Domain/Home/StockTarget.cs -->
+  <cwptext.3e317037>基地の電池</cwptext.3e317037>
   <cwptext.501f37e3>酸素ボンベ</cwptext.501f37e3>
   <cwptext.67aabcbb>予備の燃料棒</cwptext.67aabcbb>
   <cwptext.adef1fdc>基地の燃料</cwptext.adef1fdc>
   <cwptext.b35b12e0>バッテリーの電力</cwptext.b35b12e0>
   <cwptext.c3613010>基地の酸素ボンベ</cwptext.c3613010>
   <cwptext.df8c01dc>潜水服</cwptext.df8c01dc>
+  <cwptext.f5fcf346>基地の燃料棒</cwptext.f5fcf346>
   <cwptext.f995f224>溶接燃料</cwptext.f995f224>
   <!-- Domain/Home/WireRules.cs -->
   <cwptext.4aa22bb1>壊れているか、まだ固定されていない</cwptext.4aa22bb1>
@@ -1536,19 +1541,22 @@
   <cwptext.be277369>基地の空の[0]（基地の物なので再利用しない。再利用するなら艦に運んでください）</cwptext.be277369>
   <cwptext.bed6053b>収納：[0]</cwptext.bed6053b>
   <cwptext.c144ce9e>最多は[0]×[1]（[2]）</cwptext.c144ce9e>
-  <!-- Logistics/Harbor/Harbor.Leaving.cs -->
-  <cwptext.08a8f939>出港：基地の物は基地に戻す</cwptext.08a8f939>
-  <!-- Logistics/Harbor/Harbor.Spares.cs -->
+  <!-- Logistics/Harbor/Harbor.Balance.cs -->
+  <cwptext.65a2646a>艦と基地の融通はオフ</cwptext.65a2646a>
   <cwptext.821006ad>艦には[0]個だけで、[1]個残す必要がある</cwptext.821006ad>
   <cwptext.86c9ad59>艦にも使える物がない</cwptext.86c9ad59>
-  <cwptext.be8788af>基地の予備の補充：[0]×[1]</cwptext.be8788af>
+  <cwptext.ae302c66>艦に置き場所がない</cwptext.ae302c66>
+  <cwptext.beeb33d4>余りはプレイヤーが置いた物か、使用中</cwptext.beeb33d4>
+  <cwptext.bf475af2>基地に置き場所がない</cwptext.bf475af2>
+  <!-- Logistics/Harbor/Harbor.Leaving.cs -->
+  <cwptext.08a8f939>出港：基地の物は基地に戻す</cwptext.08a8f939>
   <!-- Logistics/Harbor/Harbor.Stay.cs -->
+  <cwptext.0f2768c8>艦へ [0]</cwptext.0f2768c8>
   <cwptext.13261672>ドッキングから[0]分</cwptext.13261672>
   <cwptext.13b1995f>基地の整頓[0]</cwptext.13b1995f>
-  <cwptext.17fbc349>余剰を基地へ[0]</cwptext.17fbc349>
   <cwptext.3e355cd7>完了：[0]</cwptext.3e355cd7>
   <cwptext.4d1b086e>判断をお任せすること：[0]</cwptext.4d1b086e>
-  <cwptext.5494d9a1>基地の燃料 +[0]</cwptext.5494d9a1>
+  <cwptext.546f25fe>基地へ [0]</cwptext.546f25fe>
   <cwptext.7cab6b59>空容器[0]個が補充棚待ち（基地に補充できる棚がない[1]）</cwptext.7cab6b59>
   <cwptext.86aaa9ab>まだ不足：[0]</cwptext.86aaa9ab>
   <cwptext.a1fd8f13>残っている仕事：[0]</cwptext.a1fd8f13>
@@ -1558,11 +1566,7 @@
   <cwptext.d0d44f73>当直[0]</cwptext.d0d44f73>
   <cwptext.d7c3eedc>プレイヤーへの届け物[0]回</cwptext.d7c3eedc>
   <cwptext.dd2606f7>まだなし</cwptext.dd2606f7>
-  <cwptext.e46415ad>基地の酸素ボンベ +[0]</cwptext.e46415ad>
   <cwptext.fbe83097>備蓄の補充[0]回</cwptext.fbe83097>
-  <!-- Logistics/Harbor/Harbor.Surplus.cs -->
-  <cwptext.490fb14a>キャビネットがほぼ満杯</cwptext.490fb14a>
-  <cwptext.f57c4076>余剰を基地へ：[0]×[1]</cwptext.f57c4076>
   <!-- Logistics/Harbor/Harbor.Tidy.cs -->
   <cwptext.05e6c0e4>基地の整頓：[0]</cwptext.05e6c0e4>
   <!-- Logistics/HomeLoop/HomeJobs.Hands.cs -->
@@ -2717,8 +2721,7 @@
   <cwptext.f001555d>基地にいる人</cwptext.f001555d>
   <!-- Work/StockTargets/StockTargets.Jobs.cs -->
   <cwptext.1b174563>[0]を片付けて[1]を補充</cwptext.1b174563>
-  <cwptext.236cda39>基地から補充</cwptext.236cda39>
-  <cwptext.331df561>基地から[0]を取って[1]を補充</cwptext.331df561>
+  <cwptext.58c31f5e>在庫補充→[0]</cwptext.58c31f5e>
   <!-- Work/StockTargets/StockTargets.Orders.cs -->
   <cwptext.112c09be>[0]に組立機のレシピがない</cwptext.112c09be>
   <cwptext.1ee53590>自動製作がオフ（&lt;HomeFixes craft="false"&gt;）</cwptext.1ee53590>

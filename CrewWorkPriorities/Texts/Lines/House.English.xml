@@ -96,4 +96,15 @@
   <cwpline.house.row.haul>[name] is taking [n] by the crate to the [to]</cwpline.house.row.haul>
   <cwpline.house.row.haulmachine>[n] waiting for the [to] to be free</cwpline.house.row.haulmachine>
   <cwpline.house.row.haulhands>[n] waiting for hands, for the [to]</cwpline.house.row.haulhands>
+  <!-- 2.26.2: the balance of sub and station (Harbor.Words.cs) -->
+  <cwpline.house.balance.fuel>generator fuel</cwpline.house.balance.fuel>
+  <cwpline.house.balance.guns>guns for the guards</cwpline.house.balance.guns>
+  <cwpline.house.balance.food>food</cwpline.house.balance.food>
+  <cwpline.house.balance.over>to the station: [items]</cwpline.house.balance.over>
+  <cwpline.house.balance.back>aboard: [items]</cwpline.house.balance.back>
+  <cwpline.house.balance.flow>Supplies both ways: [flow]</cwpline.house.balance.flow>
+  <cwpline.house.balance.short>[item] [have]/[want]</cwpline.house.balance.short>
+  <cwpline.house.balance.lack>The station lacks [items] and the ship can't spare any, buy some or bring some back</cwpline.house.balance.lack>
+  <cwpline.house.balance.item>[item] ×[n]</cwpline.house.balance.item>
+  <cwpline.house.balance.more>[items], [n] kinds in all</cwpline.house.balance.more>
 </infotexts>

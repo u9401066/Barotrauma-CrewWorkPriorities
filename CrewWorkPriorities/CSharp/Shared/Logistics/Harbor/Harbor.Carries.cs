@@ -8,7 +8,7 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// The station's carries on the work board (SPEC §3.3): every spare load, surplus stack and loose station item is one
+    /// The station's carries on the work board (SPEC §3.3): every load that crosses the dock (Harbor.Balance.cs) and loose station item is one
     /// Restock job (key: the lead item's entity id, the HomeTask as sub-key), offered through <see cref="HomeJobs.Publish"/>
     /// only, station-side (<see cref="HomePlace.Station"/>: the station gate counts it, the watch never takes it, the
     /// departure withdraws it). The board picks the bot; the grant picks the container for that bot and starts one
@@ -18,34 +18,35 @@ namespace CrewWorkPriorities
     {
         /// <summary>A failed or released carry's items wait this long before they are offered again (no loop on the same tank).</summary>
         private const double CarrySkip = 300.0;
-        /// <summary>A load is at most this many items (a bot's pockets; the grant trims it to the bot's free slots).</summary>
-        private const int LoadMax = 6;
+        /// <summary>A load is at most this many pocket slots (the grant trims it to the bot's free ones; a slot takes a small stack of most things).</summary>
+        private const int LoadSlots = 6;
 
         /// <summary>One carry the station offers: what, where to, and how it went.</summary>
         private sealed class Carry
         {
-            /// <summary>Spares, Surplus or Tidy.</summary>
+            /// <summary>Spares, Surplus, Aboard or Tidy.</summary>
             public HomeTask Task;
             /// <summary>The board key (Restock, the lead item's id, the task).</summary>
             public WorkKey Key;
             /// <summary>The load (trimmed to the bot's free slots at the grant).</summary>
             public List<Item> Items;
-            /// <summary>The container chosen for the bot at the grant (null before).</summary>
-            public Item To;
+            /// <summary>The container chosen for the bot at the grant (null before, and for a crate that goes on the floor).</summary>
+            public Item Into;
             /// <summary>Picks the container for a bot and the lead item (null: none takes it).</summary>
             public Func<Character, Item, Item> Destination;
-            /// <summary>The items become the station's in hand (the sub's spares and surplus moving over).</summary>
-            public bool Reown;
+            /// <summary>The side they go to: in hand they are that side's (null: they stay the station's, tidying).</summary>
+            public HomePlace? To;
             /// <summary>The board's and the console's words.</summary>
             public string Label;
             /// <summary>The reason still holds before the grant (the switch, the shortage).</summary>
             public Func<bool> Still;
             /// <summary>A bot's seconds to it (null: the walk to where it lies; +infinity: it can't).</summary>
             public Func<Character, float> Cost;
-            /// <summary>Spares: true for the oxygen line, false for fuel (unused by the other tasks).</summary>
-            public bool Oxygen;
-            /// <summary>Surplus: the stock target's key it comes from ("" for the others).</summary>
-            public string Target = "";
+            /// <summary>The balance's row it is of ("": tidying), and that row's tier.</summary>
+            public string Row = "";
+            public BalanceTier Tier;
+            /// <summary>One crate in both hands, on the floor where no shelf takes it.</summary>
+            public bool Floor;
             /// <summary>Who carries it (null: not granted).</summary>
             public Character Bot;
             /// <summary>The carry under way.</summary>
@@ -66,10 +67,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The item is set aside after a failed carry.</summary>
         private static bool SetAside(Item item, double now) => carrySkip.TryGetValue(item, out double until) && now < until;
-
-        /// <summary>How many items carries of this task (and, for spares, this line) hold now.</summary>
-        private static int InFlight(HomeTask task, bool? oxygen = null) =>
-            carries.Values.Where(c => c.Task == task && (oxygen == null || c.Oxygen == oxygen)).Sum(c => c.Items.Count);
 
         /// <summary>
         /// May a bot take this item for the station's work: there, loose or in a cabinet (never on someone), not a player's
@@ -95,7 +92,7 @@ namespace CrewWorkPriorities
             var lead = carry.Items[0];
             // 2.22.6.1 (H4): a station carry is far work, so a tethered bot (the sub watch, the reactor warden) is never given
             // one, also not in the solve that grants its watch (the matrix's Tether block sees the new watch lease's row).
-            var needs = Fixes.HarborHandover.On ? WorkNeeds.Far : WorkNeeds.None;
+            var needs = (Fixes.HarborHandover.On ? WorkNeeds.Far : WorkNeeds.None) | (carry.Floor ? WorkNeeds.BothHands : WorkNeeds.None);
             var offer = new WorkOffer(carry.Key, carry.Label, Audit.Mechanism.Harbor, value, siteHull: lead.CurrentHull?.ID ?? 0, cls: HomeTasks.ClassOf(carry.Task), needs: needs);
             var job = new HomeJob
             {
@@ -133,8 +130,9 @@ namespace CrewWorkPriorities
         {
             if (bot?.AIController is not HumanAIController ai || bot.Inventory is not CharacterInventory inv) { return null; }
             double now = GameClock.Now;
-            int free = Pockets.FreeAnySlots(inv);
-            var items = carry.Items.Where(i => Takeable(i, bot, now)).Take(Math.Min(free, LoadMax)).ToList();
+            if (carry.Row.Length > 0 && !FreeFor(bot, carry.Items[0])) { return null; }
+            int free = Haul.HandsOnly(carry.Items[0]) ? 1 : Math.Min(Pockets.FreeAnySlots(inv), LoadSlots) * Math.Max(1, carry.Items[0].Prefab.GetMaxStackSize(inv));
+            var items = carry.Items.Where(i => Takeable(i, bot, now)).Take(free).ToList();
             carry.StartHeld = false;
             if (items.Count == 0)
             {
@@ -142,17 +140,21 @@ namespace CrewWorkPriorities
                 return null;
             }
             var to = carry.Destination(bot, items[0]);
-            if (to?.GetComponent<ItemContainer>() is not ItemContainer box) { return null; }
+            var box = to?.GetComponent<ItemContainer>();
+            var floor = box == null && carry.Floor ? CrateSpot(bot) : null;
+            if (box == null && floor == null) { return null; }
+            // No more than fits: what doesn't go in would lie on the floor (vanilla drops it).
+            if (box != null) { items = items.Take(Math.Max(1, box.Inventory.HowManyCanBePut(items[0].Prefab))).ToList(); }
             carry.Items = items;
-            carry.To = to;
+            carry.Into = to;
             carry.Bot = bot;
             carry.HandedOff = false;
             var manager = ai.ObjectiveManager;
-            var objective = new AIObjectiveHarborCarry(bot, manager, items, box, carry.Reown ? HomePlace.Station : (HomePlace?)null);
+            var objective = new AIObjectiveHarborCarry(bot, manager, items, box, carry.To, floor);
             carry.Objective = objective;
             // 2.22.7 S7-11: shown as 母港搬運(…), not 整理彈藥(…); still Stock (damage control defers it).
             Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stock, carry.Label, Fixes.HomeJobPriority.Value, Cond.None) { Word = TripInfo.HarborWord });
-            Log($"{bot.Name}：{HomeTasks.Label(carry.Task)} {Names(items)} → {to.Name} @ {Storage.HullName(to.CurrentHull)}", Color.LightBlue);
+            Log($"{bot.Name}：{HomeTasks.Label(carry.Task)} {Names(items)} → {(to != null ? to.Name : "地上")} @ {Storage.HullName(to != null ? to.CurrentHull : floor as Hull ?? (floor as WayPoint)?.CurrentHull)}", Color.LightBlue);
             return objective;
         }
 
@@ -183,16 +185,15 @@ namespace CrewWorkPriorities
             carries.Remove(carry.Key);
             var bot = carry.Bot;
             var objective = carry.Objective;
-            int stored = objective?.Stored ?? 0;
-            if (stored > 0) { CountDone(carry, stored); }
+            int stored = objective?.Stored.Count ?? 0;
+            if (stored > 0) { CountDone(carry, objective.Stored); }
             double now = GameClock.Now;
             if (bot?.AIController is HumanAIController ai)
             {
                 if (objective != null && ai.ObjectiveManager.Objectives.Contains(objective)) { ai.ObjectiveManager.Objectives.Remove(objective); }
                 foreach (var item in carry.Items.Where(i => !i.Removed && i.GetRootInventoryOwner() == bot))
                 {
-                    // Not over yet: it is the sub's again aboard (the restock's rule); in the station it stays the station's.
-                    if (carry.Reown && HomeScope.PlaceOf(bot.Submarine) == HomePlace.Sub) { HomeScope.Record(item, HomePlace.Sub); }
+                    Belongs(carry, item, bot);
                     // 2.23.0: under attack it stays in the pocket (the tidying puts it away after); no walk to a cabinet now.
                     if (!StationAlarm.On) { ai.StoreItem(item); }
                 }
@@ -203,7 +204,7 @@ namespace CrewWorkPriorities
             // 2.22.6.1 (H4): a carry handed on that the next bot never started, or one that couldn't start because the old
             // holder still had the load in its pockets, is no failure of the load: offered again once it is put away.
             if (Fixes.HarborHandover.On && bot == null && (carry.HandedOff || (end == LeaseEnd.Released && carry.StartHeld))) { return; }
-            foreach (var item in carry.Items.Where(i => !i.Removed && (carry.To == null || i.Container != carry.To))) { carrySkip[item] = now + CarrySkip; }
+            foreach (var item in carry.Items.Where(i => !i.Removed && (carry.Into == null || i.Container != carry.Into))) { carrySkip[item] = now + CarrySkip; }
             if (bot != null) { Log($"{bot.Name}：{HomeTasks.Label(carry.Task)} 放進 {stored}/{carry.Items.Count}（{end}{(string.IsNullOrEmpty(why) ? "" : $"：{why}")}），沒放進的 {CarrySkip / 60:0} 分鐘內不再搬", Color.LightGray); }
         }
 
@@ -217,8 +218,8 @@ namespace CrewWorkPriorities
         {
             var bot = lease.Bot;
             var own = lease.Objective as AIObjectiveHarborCarry;
-            int stored = own?.Stored ?? 0;
-            if (stored > 0) { CountDone(carry, stored); }
+            int stored = own?.Stored.Count ?? 0;
+            if (stored > 0) { CountDone(carry, own.Stored); }
             int kept = PutAway(carry, bot, own?.Items ?? carry.Items);
             if (own == null && kept == 0) { return; }
             Log($"{bot.Name}：{HomeTasks.Label(carry.Task)} 放進 {stored}/{own?.Items.Count ?? 0}（{end}{(string.IsNullOrEmpty(why) ? "" : $"：{why}")}），{carry.Bot.Name} 接著搬" +
@@ -234,31 +235,50 @@ namespace CrewWorkPriorities
         {
             var bot = lease.Bot;
             var objective = carry.Objective;
-            int stored = objective?.Stored ?? 0;
-            if (stored > 0) { CountDone(carry, stored); }
+            int stored = objective?.Stored.Count ?? 0;
+            if (stored > 0) { CountDone(carry, objective.Stored); }
             int kept = PutAway(carry, bot, carry.Items);
-            var left = carry.Items.Where(i => !i.Removed && (carry.To == null || i.Container != carry.To)).ToList();
+            var left = carry.Items.Where(i => !i.Removed && (carry.Into == null || i.Container != carry.Into)).ToList();
             carry.Bot = null;
             carry.Objective = null;
-            carry.To = null;
+            carry.Into = null;
             carry.HandedOff = true;
             carry.Items = left.Count > 0 ? left : carry.Items;
             Log($"{bot.Name}：{HomeTasks.Label(carry.Task)} 放進 {stored}/{(objective?.Items.Count ?? 0)}（{end}{(string.IsNullOrEmpty(why) ? "" : $"：{why}")}），" +
                 $"沒放進的留給下一個人{(kept > 0 ? $"（身上的 {kept} 件先收好）" : "")}", Color.LightGray);
         }
 
-        /// <summary>What of these items the bot still has is put away on the side it is on (the sub's again aboard when reowned); returns how many.</summary>
+        /// <summary>What of these items the bot still has is put away on the side it is on (that side's again); returns how many.</summary>
         private static int PutAway(Carry carry, Character bot, IEnumerable<Item> items)
         {
             if (bot?.AIController is not HumanAIController ai) { return 0; }
             int n = 0;
             foreach (var item in items.Where(i => !i.Removed && i.GetRootInventoryOwner() == bot).ToList())
             {
-                if (carry.Reown && HomeScope.PlaceOf(bot.Submarine) == HomePlace.Sub) { HomeScope.Record(item, HomePlace.Sub); }
+                Belongs(carry, item, bot);
                 ai.StoreItem(item);
                 n++;
             }
             return n;
+        }
+
+        /// <summary>A thing that didn't arrive belongs to the side its carrier stands on (the restock's rule): there it is put away.</summary>
+        private static void Belongs(Carry carry, Item item, Character bot)
+        {
+            var place = HomeScope.PlaceOf(bot.Submarine);
+            if (carry.To != null && place != HomePlace.Away) { HomeScope.Record(item, place); }
+        }
+
+        /// <summary>Where a crate no shelf takes is put down: the station's widest dry room that is no pen, clear of doors and ladders (null: none).</summary>
+        private static ISpatialEntity CrateSpot(Character bot)
+        {
+            Hull best = null;
+            foreach (var hull in Hull.HullList)
+            {
+                if (hull.Submarine != HomeScope.Station || hull.IsWetRoom || hull.WaterPercentage > 5f || hull.FireSources.Count > 0 || HomeScope.IsPen(hull)) { continue; }
+                if (best == null || hull.Rect.Width > best.Rect.Width) { best = hull; }
+            }
+            return best == null ? null : BulkHaul.SpotNear(best, bot.WorldPosition);
         }
 
         /// <summary>
@@ -273,17 +293,46 @@ namespace CrewWorkPriorities
             foreach (var key in carries.Where(p => p.Value.Bot == null && HomeJobs.Of(p.Key) == null && Leases.Holder(p.Key) == null).Select(p => p.Key).ToList()) { carries.Remove(key); }
         }
 
-        /// <summary>Groups items into loads: the same prefab from the same container together, at most <see cref="LoadMax"/> each.</summary>
-        private static List<List<Item>> Loads(IEnumerable<Item> items)
+        /// <summary>
+        /// The items as loads: one kind of item each, what lies together kept together, at most
+        /// <see cref="LoadSlots"/> pocket slots (<paramref name="single"/>: a crate by itself; so is anything no pocket takes: a suit,
+        /// an extinguisher, a box of turret ammunition).
+        /// </summary>
+        private static List<List<Item>> Loads(List<Item> items, bool single)
         {
             var loads = new List<List<Item>>();
-            foreach (var group in items.GroupBy(i => (i.Prefab, Holder: i.Container)))
+            foreach (var group in items.GroupBy(i => i.Prefab))
             {
-                var list = group.ToList();
-                for (int at = 0; at < list.Count; at += LoadMax) { loads.Add(list.Skip(at).Take(LoadMax).ToList()); }
+                int most = single || Haul.HandsOnly(group.First()) ? 1 : LoadSlots * Math.Max(1, PocketStack(group.Key));
+                var list = group.OrderBy(i => i.Container?.ID ?? 0).ToList();
+                for (int at = 0; at < list.Count; at += most) { loads.Add(list.Skip(at).Take(most).ToList()); }
             }
             return loads;
         }
+
+        /// <summary>
+        /// The bot can take a thing no pocket holds without dropping what it carries or wears there: vanilla puts down whatever is in the
+        /// way and fits no pocket (another suit on it, a crate in its hands). What fits a pocket: always.
+        /// </summary>
+        private static bool FreeFor(Character bot, Item item)
+        {
+            if (!Haul.HandsOnly(item)) { return true; }
+            if (bot?.Inventory is not CharacterInventory inv) { return false; }
+            foreach (var slots in item.AllowedSlots)
+            {
+                bool free = true;
+                for (int i = 0; i < inv.Capacity && free; i++)
+                {
+                    free = !slots.HasFlag(inv.SlotTypes[i]) || inv.GetItemAt(i) is not Item there || there == item || !Haul.HandsOnly(there);
+                }
+                if (free) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>How many of a kind one pocket slot takes.</summary>
+        private static int PocketStack(ItemPrefab prefab) =>
+            Character.CharacterList.FirstOrDefault(c => Config.IsManagedBot(c) && c.Inventory != null) is Character bot ? prefab.GetMaxStackSize(bot.Inventory) : 1;
 
         /// <summary>"氧氣瓶 ×3" for a load (the names that occur, with counts).</summary>
         private static string Names(IEnumerable<Item> items) =>

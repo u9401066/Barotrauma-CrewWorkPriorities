@@ -62,6 +62,7 @@ namespace CrewWorkPriorities
             Capabilities.Clear();
             HomeFacts.Clear();
             HomeCatalog.Clear();
+            HomeNeeds.Clear();
             VentFacts.Clear();
         }
     }

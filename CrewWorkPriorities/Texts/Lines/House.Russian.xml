@@ -96,4 +96,15 @@
   <cwpline.house.row.haul>[name] несёт ящиком ([n] шт.), цель: [to]</cwpline.house.row.haul>
   <cwpline.house.row.haulmachine>[n] шт. ждут, пока освободится [to]</cwpline.house.row.haulmachine>
   <cwpline.house.row.haulhands>[n] шт. ждут свободных рук, цель: [to]</cwpline.house.row.haulhands>
+  <!-- 2.26.2: the balance of sub and station (Harbor.Words.cs) -->
+  <cwpline.house.balance.fuel>топливо генераторов</cwpline.house.balance.fuel>
+  <cwpline.house.balance.guns>оружие охраны</cwpline.house.balance.guns>
+  <cwpline.house.balance.food>еда</cwpline.house.balance.food>
+  <cwpline.house.balance.over>на станцию: [items]</cwpline.house.balance.over>
+  <cwpline.house.balance.back>на борт: [items]</cwpline.house.balance.back>
+  <cwpline.house.balance.flow>Снабжение в обе стороны: [flow]</cwpline.house.balance.flow>
+  <cwpline.house.balance.short>[item] [have]/[want]</cwpline.house.balance.short>
+  <cwpline.house.balance.lack>Станции не хватает: [items], и подлодке нечем поделиться, купите или привезите</cwpline.house.balance.lack>
+  <cwpline.house.balance.item>[item] ×[n]</cwpline.house.balance.item>
+  <cwpline.house.balance.more>[items], всего видов: [n]</cwpline.house.balance.more>
 </infotexts>

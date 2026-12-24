@@ -23,6 +23,7 @@ namespace CrewWorkPriorities
             {
                 DeclareBase();
                 DeclareInfestation(); // 2.23.0 K3: the vents and the dirt rule (HomeAndHarbor.Infestation.cs)
+                DeclareNeeds(); // 2.26.2: what the station needs from the sub (HomeAndHarbor.Needs.cs)
             }
         }
 

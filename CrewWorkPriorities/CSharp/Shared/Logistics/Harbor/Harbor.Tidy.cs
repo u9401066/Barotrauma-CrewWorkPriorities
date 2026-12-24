@@ -50,7 +50,6 @@ namespace CrewWorkPriorities
                     Key = new WorkKey(WorkKind.Restock, item.ID, (int)HomeTask.Tidy),
                     Items = new List<Item> { item },
                     Destination = (bot, it) => Storage.ContainerFor(bot, it),
-                    Reown = false,
                     Label = $"哨站收納：{item.Name}",
                     Cost = bot => Storage.MayPut(bot, item, GameClock.Now) ? HullChart.Seconds(bot, item.CurrentHull) : float.PositiveInfinity,
                     Still = () => item.ParentInventory == null,

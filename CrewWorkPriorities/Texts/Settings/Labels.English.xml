@@ -72,7 +72,7 @@
   <cwp.setting.homefixes.cleanupcrates>No carries into cleanup crates</cwp.setting.homefixes.cleanupcrates>
   <cwp.setting.homefixes.cleanupcrates.desc>Station carries and the last-resort crate tier skip crates the vanilla "clean up items" order empties (allowcleanup tag, such as the dock metal crates); vanilla cleanup no longer takes items whose home is such a crate. Off: earlier 2.22.7.</cwp.setting.homefixes.cleanupcrates.desc>
   <cwp.setting.homefixes.stationcap>Cap station surplus</cwp.setting.homefixes.stationcap>
-  <cwp.setting.homefixes.stationcap.desc>Ship surplus stops going to the outpost once the outpost holds what the ship keeps plus the outpost target. Off: earlier 2.22.7.</cwp.setting.homefixes.stationcap.desc>
+  <cwp.setting.homefixes.stationcap.desc>What a nearly full ship sends over stops once the outpost holds what the ship keeps plus the outpost target. Off: whatever the ship has too much of goes over, full or not.</cwp.setting.homefixes.stationcap.desc>
   <cwp.setting.homefixes.stationspares>Keep station partial tanks</cwp.setting.homefixes.stationspares>
   <cwp.setting.homefixes.stationspares.desc>At an outpost with no refill shelf, tanks swapped out at 40% or more stay in an outpost cabinet as spares (up to the outpost oxygen reserve count) and are used first once a machine is 15% below them; the departure top-up waits for the first swap after arrival. Off: earlier 2.22.7.</cwp.setting.homefixes.stationspares.desc>
   <cwp.setting.homefixes.stationfuel>Fuel outpost machines from the ship</cwp.setting.homefixes.stationfuel>
@@ -1348,4 +1348,6 @@
   <cwp.setting.homefixes.outposthands.desc>Docked at someone else's outpost with the crew ashore and work waiting on the sub, up to two idle bots go back aboard. Off: they stay ashore until the departure recall.</cwp.setting.homefixes.outposthands.desc>
   <cwp.setting.homefixes.stationgear>Gear up at our own outpost</cwp.setting.homefixes.stationgear>
   <cwp.setting.homefixes.stationgear.desc>Docked at your own outpost in calm, the crew changes into better clothes, armour, bags and tools lying there and fills its everyday kit there; the old ones stay in the outpost. Never from residents, from cabinets you set, or what you just put down, and the outpost keeps its reserve. Off: the outpost's things stay there.</cwp.setting.homefixes.stationgear.desc>
+  <cwp.setting.homefixes.balance>Balance ship and outpost</cwp.setting.homefixes.balance>
+  <cwp.setting.homefixes.balance.desc>Docked at your own outpost, the crew keeps both sides supplied from each other. The outpost gets air, generator fuel, cells, food, and guns and ammo for its guards and turrets; the ship gets what it is short of. Ores and materials go to where things are made, crates for new modules into the outpost. Each side keeps its own need first; things you put somewhere yourself stay, except air and fuel for the outpost's machines. Off: no stock crosses the dock by itself, only emergencies.</cwp.setting.homefixes.balance.desc>
 </infotexts>

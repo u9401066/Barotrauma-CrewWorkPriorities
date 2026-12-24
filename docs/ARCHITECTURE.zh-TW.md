@@ -451,8 +451,10 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   選的配方換了，自動送的就撤掉；而且（`fabwhole`，2.26.0）船員湊得齊的配方才自動送，湊不齊就只說缺什麼。加工台裡、連著的櫃子裡、玩家身上的
   算已經有了，不會再去拿那些；剛做好、還在成品格裡的不會說成「還差」。自動送的正在送，玩家又打「!缺」要同一樣，就是同一件要求：不送第二份，也不再撤掉。
 - **庫存目標**（`Work/StockTargets`）：`<HomeStock>` 蓋在 `StockRules.Defaults` 上，每 5 秒由庫存帳數一次（2.22.7；`ItemScan`，`ItemIndex` 已刪除）；缺口照順序補：收好散落的、
-  從哨站拿它保留量以上的、再做（`CraftPlanner`、救命材料保留；配方做出來不算數的不做）。`DeconBins` 跑拆解箱的拆解工作；收納從不把拆解箱當成家。
-- **哨站**（`Logistics/Harbor`）：照機器和用量補備品、從船上搬多的（看 `StockTargets.Gaps`，船上留整備清單和目標量較大的那個）、收納、
+  哨站多的搬上船（哨站那邊的「互相補給」）、再做（`CraftPlanner`、救命材料保留；配方做出來不算數的不做）。`DeconBins` 跑拆解箱的拆解工作；收納從不把拆解箱當成家。
+- **哨站**（`Logistics/Harbor`）：兩邊的庫存互相補給（2.26.2，`<HomeFixes balance>`）：一張表寫兩邊有多少、要多少、至少留多少，一條純規則
+  （`Domain/Home/BalanceRules.cs`），來回同一種搬運；要多少看機器、人、槍和哪一邊能做東西，DLC 多出來的需要由 `HomeNeeds` 說
+  （[設計](design/2.23-STATION.zh-TW.md#7-船和哨站互相補給2262)）；收納、
   收拾空轉的過濾（`FloorSweep.Harbor.cs`）、出港放回、停靠摘要。
 - **監視器**：I6 庫存有路、I9 在家不閒、I10 留船值班、I11 有求必應、I12 不拿玩家的東西（`App/Outcomes/Outcomes.HomeStock.cs`、
   `Outcomes.HomeLoop.cs`、`Outcomes.Requests.cs`）。「母港」領域（`App/Domains/HomeDomain.cs`）只有那一格背後的套件全開時才是「有做」；
@@ -644,6 +646,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 | A-25.40 | 2.25.2 | 病人還救得回來多久：Neurotrauma 的速率攤成每秒，當作沒有人幫他，往前算 300 秒；界線是低血氧 70、腦損傷 100 或三成機會心跳、呼吸停止（`Domain/Medical/LifeLine`、`Triage.Line`） | code |
 | A-25.41 | 2.25.2 | 把倒下的人搬到病床：還沒選到搬的人算 10 秒，床邊 10 秒（床本身就能治的 2 秒），緊急開刀 65 秒，治療 20 秒；剩不到 9 秒的路就一定搬到床邊（`Surgery.TimeForBed`） | code |
 | A-26.2 | 2.26.2 | 替槍拿備彈：上一趟有拿到（空槍的：或中途被打斷），5 秒後才再去；沒拿到、或拿到的又不見了，30 秒後；口袋沒位子就不去，只有空槍的第一份例外（`GunRules.MayGoForRounds`）。沒有路的櫃子只有那個 bot 60 秒內不再去（敵人在船內而他什麼都沒有時 15 秒）；大家都有槍、裡面沒有敵人時，軍械庫每 5 秒才安排一次（`Armory`） | code |
+| A-26.71 | 2.26.2 | 自家哨站沒人在幾個世界步：上次離開多久（Home & Harbor 自己數的），最少 3、最多 15；不知道就當 3。照這個備發電機燃料（每台每步 1 瓶）和食物（每步居民的三分之一）（`BalanceRules.UsualSteps`、`MostSteps`） | 程式 |
 
 ## 設定視窗、撤離和保乾（2.22.3）
 
@@ -1547,7 +1550,7 @@ flowchart TD
 | 玩家的回答 `!買` `!開刀` `!接線`、代為採購、開刀同意、接線幫手（2.23.0） | `Teamwork/Requests/PlayerRequests.Decisions.cs`；`Logistics/Purchase`、`Medical/Surgery/Surgery.Consent.cs`、`Logistics/PowerWiring`；共用的提問：`Domain/Home/PlayerQuestion.cs` |
 | 拿東西的把關、不拿玩家的東西（2.22.1） | `Crew/Ledger/TakeGate.cs`、`Domain/Home/PlayerFirstRule.cs` |
 | 庫存目標、在家製作、拆解箱（2.22.1） | `Work/StockTargets`、`Domain/Home/StockTarget.cs`；玩家開的機器：`Work/Fabrication/Fabrication.Players.cs` |
-| 哨站備品、搬多的、收納、出港、停靠摘要（2.22.1） | `Logistics/Harbor`；收拾空轉：`Logistics/Storage/FloorSweep.Harbor.cs` |
+| 船和哨站互相補給（2.26.2）、哨站收納、出港、停靠摘要（2.22.1） | `Logistics/Harbor`，規則：`Domain/Home/BalanceRules.cs`；收拾空轉：`Logistics/Storage/FloorSweep.Harbor.cs` |
 | 家務清單、哨站用電和該買什麼（2.23.0） | `Logistics/HomeLoop`（`Household`、`StationPower`），規則：`Domain/Home/PowerBook.cs`；DLC 的設備目錄：`Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs` |
 | 打掃髒房間、燒掉通風口蟲巢（2.23.0，`<HomeFixes cleaning nests>`） | `Logistics/Cleaning`；算式：`Domain/Home/DirtRules.cs`；DLC 的事實：`Integrations/HomeAndHarbor/HomeAndHarbor.Infestation.cs`，經由 `Foundation/Compatibility/Facts/VentFacts.cs` |
 | 傷兵狀態機（2.22.0，`<CareFixes casualtymachine>`） | `Domain/Machines/CasualtyMachine.cs`（規格）、`Medical/Casualty/Casualty.Machine.cs` |

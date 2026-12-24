@@ -136,7 +136,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// The defaults: suits = crew + 1, oxygen tanks = 2 per suit, welding fuel 2, extinguishers 2, spare fuel rods 2 per
-        /// reactor, charged cells 1 per crew member; the station keeps 2 oxygen and 2 fuel per machine (C9). Medicine stays
+        /// reactor, charged cells 1 per crew member; the station keeps 2 oxygen and 2 fuel per machine (C9), 2.26.2: 2 rods per reactor of
+        /// its own (rods and generator fuel were one kind: a station without a reactor kept eight) and 2 cells. Medicine stays
         /// the medic kit's (MedicalCrafting), not repeated here.
         /// </summary>
         public static readonly StockTarget[] Defaults =
@@ -150,6 +151,8 @@ namespace CrewWorkPriorities
             new StockTarget(StockKind.Cells, "", HomeSide.Sub, TargetScale.PerCrew, 1f, 0, true, false, "電池"),
             new StockTarget(StockKind.O2Tanks, "", HomeSide.Station, TargetScale.PerMachine, 2f, 0, false, true, "哨站氧氣瓶"),
             new StockTarget(StockKind.ReactorFuel, "", HomeSide.Station, TargetScale.PerMachine, 2f, 0, false, false, "哨站燃料"),
+            new StockTarget(StockKind.FuelRods, "", HomeSide.Station, TargetScale.PerMachine, 2f, 0, false, false, "哨站燃料棒"),
+            new StockTarget(StockKind.Cells, "", HomeSide.Station, TargetScale.Fixed, 0f, 2, false, false, "哨站電池"),
         };
 
         /// <summary>
@@ -190,10 +193,10 @@ namespace CrewWorkPriorities
         /// 2.22.7 (C0, SPEC-2.22.7 §3.1, contract for K1's ledger): a row's remedies, best first (the ledger tries them in this
         /// order and publishes the first one possible now through its owner, §3.2). Oxygen tanks are never crafted (D5: vanilla
         /// makes them empty); medicine is report-only (MedicalCrafting stays its crafter, D-7.22); the battery is charged by
-        /// 2.22.8's PowerFeed jobs, else announced; the station's rows take from the sub's surplus. Never null; empty for a kind with no row.
+        /// 2.22.8's PowerFeed jobs, else announced; the station's rows take what the sub can spare (Harbor.Balance.cs). Never null; empty for a kind with no row.
         /// </summary>
         public static IReadOnlyList<RemedyKind> Remedies(StockKind kind, HomeSide side) => side == HomeSide.Station
-            ? (kind is StockKind.O2Tanks or StockKind.ReactorFuel ? move : none)
+            ? move
             : kind switch
             {
                 StockKind.Suits => suits,

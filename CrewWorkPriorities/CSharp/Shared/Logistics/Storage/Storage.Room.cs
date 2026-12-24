@@ -155,9 +155,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.7 recheck 4 (r4b-2): a station target (StockTargets, HomeSide.Station) counts this kind. Recheck 5 (r5a-1): the
-        /// station's fuel target is StockKind.ReactorFuel, which has no prefab rule of its own (PrefabMay): its rods by the fuel
-        /// tag, as StockTargets.StationReserve maps FuelRods to it.
+        /// 2.22.7 recheck 4 (r4b-2): a station target (StockTargets, HomeSide.Station) counts this kind. The generators' fuel target
+        /// (StockKind.ReactorFuel) has no prefab rule of its own (PrefabMay): 2.26.2, what those generators burn (rods have a target now).
         /// </summary>
         private static bool StationKeeps(ItemPrefab prefab)
         {
@@ -165,7 +164,7 @@ namespace CrewWorkPriorities
             {
                 if (t.Side != HomeSide.Station) { continue; }
                 bool fuel = t.Kind == StockKind.ReactorFuel && t.Variant.Length == 0;
-                if (fuel ? prefab.Tags.Contains(ReactorFuelTag) : StockTargets.PrefabMay(t, prefab)) { return true; }
+                if (fuel ? Refuel.StationBurns(prefab) : StockTargets.PrefabMay(t, prefab)) { return true; }
             }
             return false;
         }

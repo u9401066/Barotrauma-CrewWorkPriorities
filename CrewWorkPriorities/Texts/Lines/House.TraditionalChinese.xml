@@ -96,4 +96,15 @@
   <cwpline.house.row.haul>[name] 整箱搬 [n] 件去 [to]</cwpline.house.row.haul>
   <cwpline.house.row.haulmachine>[n] 件在等 [to]空出來</cwpline.house.row.haulmachine>
   <cwpline.house.row.haulhands>[n] 件等人搬去 [to]</cwpline.house.row.haulhands>
+  <!-- 2.26.2: the balance of sub and station (Harbor.Words.cs) -->
+  <cwpline.house.balance.fuel>發電機燃料</cwpline.house.balance.fuel>
+  <cwpline.house.balance.guns>守衛的槍</cwpline.house.balance.guns>
+  <cwpline.house.balance.food>食物</cwpline.house.balance.food>
+  <cwpline.house.balance.over>搬去哨站 [items]</cwpline.house.balance.over>
+  <cwpline.house.balance.back>搬上船 [items]</cwpline.house.balance.back>
+  <cwpline.house.balance.flow>兩邊補給：[flow]</cwpline.house.balance.flow>
+  <cwpline.house.balance.short>[item] [have]/[want]</cwpline.house.balance.short>
+  <cwpline.house.balance.lack>哨站缺 [items]，船上也分不出來，買或帶回來</cwpline.house.balance.lack>
+  <cwpline.house.balance.item>[item] ×[n]</cwpline.house.balance.item>
+  <cwpline.house.balance.more>[items] 等 [n] 項</cwpline.house.balance.more>
 </infotexts>
