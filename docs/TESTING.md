@@ -318,7 +318,7 @@ only with `cwp_log report detail`): what each feature cost. The figures count fr
 | A row | ms a second, calls, µs a call, the longest call (at which second; the innermost part that holds at least half of it; how much of it was compiling, and waiting for the garbage collector), calls over 8 ms, KB and ms of collecting a second. `└` marks a part of a feature: its time is in the feature's row already. A row is written from 0.05 ms a second or a longest call of 4 ms; the last row adds up the rest |
 
 A long call whose time is mostly 編譯 happens once per start of the mod and is no fault of the feature it is named with. With
-`<RuntimeFixes warmup>` most of it is done before the round (the line `[CWP] 預先編譯：…` says when), but not all: code .NET makes
+`<RuntimeFixes warmup>` most of it is done before the round (the line `[CWP] 預先編譯：…` in the log file says when), but not all: code .NET makes
 per use of a generic type, and the game's own methods, still compile when they first run.
 
 ### Lines to look for in the first 2.22.9 rounds
@@ -532,13 +532,29 @@ On the logs of 12-18 and 12-22 the rules would have said at most 17 lines in a r
 | A at the sonar, B at a gun | B alone hears A's new contacts |
 | A and B out, A with two escorts, walk 30 m apart | One escort goes with B, says so, comes back when you meet |
 
+### What to look at in F3 (2.27.0)
+
+Normal work is a detail line now, whatever its colour was: the held fire, the bots not sent to a breach, the battle doors, a second gunner's seat. Look for
+them in the log file, or open their area (`cwp_log combat detail`).
+
+| Look at | It should say | If not |
+| --- | --- | --- |
+| F3 on entering a lobby or a game | One green `[CWP] … 已載入：…`, no other line of CWP but orange or red ones | More green lines: they should be `Log.Detail` |
+| The first round's start | One `[CWP 相容] 你的模組 N 個：有專門資料 N（未修 N）、和其他模組共用 N 個原版方法` where CWP decides; nothing on a client | |
+| The names in the settings window, and what the crew says, with the texts packed | Words, not keys; the same in every language | Keys: `PhraseTexts.Packs` found no file of the package |
+| `<RuntimeFixes quietf3>` on: F3 in the lobby | Short, and its last row is `[CWP] 這裡收起了 N 行（…）`; red lines of other mods are there | A red line missing: it is in `logs/console_cl_*.log`, report it |
+| `cwp_status`, `cwp_compat`, `help`, with F3 left open and closed in between | The whole answer | `QuietConsole`'s answer window |
+| `cwp_log f3`, then `cwp_log f3 key`, as the host | Every line, then the fold; no `Server command:` row. `cwp_log board detail` is still answered by the server | The row appears: `RelayToServer` was set back |
+| A round with modded armour, tranquilizers or calyxanide aboard | No yellow `Potentially invalid damage modifier`; with `quietf3` no `set the tags of the use target` and no `the sound has a different type`. The sounds of a door, the reactor and an explosive still play | `[CWP 相容] 其他模組的定義：…` in the log file says what was changed |
+| The same evening's second start | Hardly any yellow: what you have seen once is held | `logs/console_seen.txt` isn't written |
+
 ### What to look at in the first 2.26.0 round
 
 Nothing of 2.26.0 has been played. These fifteen matter most; the figures come after them.
 
 | Look at | It should say | If not |
 | --- | --- | --- |
-| The load, then the whole evening ([the crew's state in objects](ARCHITECTURE.md#where-state-lives-2260)) | `[CWP 相容] 綁定 N/N`, and no red `Crews.…` line | Red `Crews.<class>`: a type of the game is gone, that feature is off |
+| The load, then the whole evening ([the crew's state in objects](ARCHITECTURE.md#where-state-lives-2260)) | `[CWP] … 已載入：…｜綁定 N/N`, and no red `Crews.…` line | Red `Crews.<class>`: a type of the game is gone, that feature is off |
 | Second 60 of each round, and its end | Nothing at second 60: no freeze, no summary. At the end `[CWP 回合] 自檢：2.21 檢查：…失敗 N`, and `lc_fail`/`lc_none` in RESULT are not −1. When N is not 0, red lines stand before the report: `[CWP 測試] 失敗：…` for each, then `[CWP 自檢] …失敗 N` | A freeze: `<Board livecheck>` is not `end`. No line at the end: the program closed (`自檢：伺服器正在關，沒有跑`), or `<Audit>` is off |
 | The evening's second round, and one after a crash to the lobby or a save loaded in the middle of a round | As normal as the first. `cwp_status` says `模組：127 個，都正常` on a server. Nobody keeps the last round's task, patient or post; one kill is cheered once. Starting in port, the log has no `[CWP 掌舵] 自動駕駛改為原地待命` in the first seconds | A line said twice: a handler of the last round is still on. A feature silent from the second round on: something still holds the last round's object. A red `模組「…」重置`: a step of that module threw. Report it with the log |
 | Help at the fabricator: pick a recipe the crew can complete, then one it can't (`<HomeFixes fabwhole>`) | "…I'll get…", then "… is in the …" (`放進 … 了`), and the parts are in the machine. For the other one line, `…的料不夠，還差…`, and nobody runs | `[CWP 玩家要求] #n … 還拿著 …（拿到 60 秒 or more）`: the hand-over is still out of reach. A line about parts after `玩家換了配方或離開加工台` |
@@ -564,7 +580,7 @@ orange only from 5 % on, and `Neurotrauma 自己的宣告對不上載入的病�
 
 | Look at | It should say | If not |
 | --- | --- | --- |
-| F3, some seconds after a lobby or a single-player game was entered | `[CWP] 預先編譯：N 個方法，S 秒`, before the round when the lobby took longer than S. RESULT `warm=` is the percent that was done when the round began | `warm=-1`: it was off, or never started (it only runs on the server or in single player) |
+| The log file, some seconds after a lobby or a single-player game was entered | `[CWP] 預先編譯：N 個方法，S 秒`, before the round when the lobby took longer than S. RESULT `warm=` is the percent that was done when the round began | `warm=-1`: it was off, or never started (it only runs on the server or in single player) |
 | `[CWP 相容]` at the first round's start, or `cwp_compat` | No 「CWP 開始預先編譯後才被改的小方法」 | A mod changed the game after its loading. Where its effect is missing on the bots, play with `<RuntimeFixes warmup="false">`, and report the names |
 | `perf_avg`, `perf_slow` | Under the 36.4 (at sea) and 38.1 ms a second (docked) of 2.25.2 on 12-23. The goal is 15, and 2.26.0 alone is not expected to reach it | Higher: the crew's state in objects costs about 1 ms by estimate, more than that is a fault |
 | Seconds 0 to 20 of the evening's first round: `start_max`, `start_16`, and `jit_ms` (the whole round) | Clearly under those of an evening's first round played with `<RuntimeFixes warmup="false">`. No version before 2.26.0 measured this stretch: a high `start_max` alone says nothing about the warm-up (the first scans are in it) | Not lower than with `warmup="false"`: the compiling ahead does not help here |
@@ -634,7 +650,7 @@ nobody needs is deleted, not ported.
 
 1. Install the mod with the harness: `.\install-to-game.ps1 -DevTest`. To leave your installed copy untouched, copy the
    repository's `CrewWorkPriorities` folder to, for example, `LocalMods/CWPTest`, and the files of `tools/devtest` into its
-   `CSharp/Shared/Dev`, and change the path in `config_player.xml` from
+   `CSharp/Shared/Dev`, pack its texts as an install does (`python tools/texts.py pack <that folder>`), and change the path in `config_player.xml` from
    `LocalMods/CrewWorkPriorities/filelist.xml` to that folder. The flag and command files still go in
    `LocalMods/CrewWorkPriorities`.
 2. Create an empty `devtest.flag`.
@@ -647,7 +663,7 @@ nobody needs is deleted, not ported.
    ```
 
 4. Wait for `[CWP 測試] 開發測試通道已啟用`. The next line should be
-   `[CWP] 已載入設定 … 84/85 段模組設定、0 個警告` (2.21.3; the one missing is the retired `<HomePort>`).
+   `[CWP] … 已載入：設定 N/M 段、…｜綁定 N/N｜…` (2.27.0; before, `[CWP] 已載入設定 …`), with no orange `[CWP] …` line before it.
    If neither appears, the mod didn't load: look for `Compilation failed`. Only the second: the harness wasn't copied in.
 5. Send commands by writing `devtest_cmd.txt`, one per line. Write to a temporary file and then rename it, so the server
    never reads a half-written file. It's read once a second, then deleted. Lines starting with `cwp:` are for the

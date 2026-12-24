@@ -23,6 +23,11 @@ if (Test-Path $GameMod) {
 }
 robocopy $ModSource $GameMod /MIR /NFL /NDL /NJH /NJS /NP /XF devtest.flag devtest_cmd.txt devtest_cmd.tmp catalog.txt medical.txt | Out-Null
 if ($LASTEXITCODE -ge 8) { "robocopy failed ($LASTEXITCODE)"; exit 1 }
+# 2.27.0: one text file per language in the installed copy (the game prints a console line for each file it reads late).
+if (Get-Command python -ErrorAction SilentlyContinue) {
+    & python -I (Join-Path $PSScriptRoot 'texts.py') pack $GameMod
+    if ($LASTEXITCODE -ne 0) { "installed, but with the repository's split text files (above: why): it works, repair the texts and install again"; exit 1 }
+} else { "note: no Python here, so the text files stay split; it works, F3 prints more lines while the game starts" }
 if ($DevTest) { Copy-Item $HarnessFiles.FullName (Join-Path $GameMod 'CSharp\Shared\Dev') -ErrorAction Stop }
 "installed $ModSource -> $GameMod$(if ($DevTest) { " with the test harness ($($HarnessFiles.Count) files): install again without -DevTest before playing" })"
 exit 0

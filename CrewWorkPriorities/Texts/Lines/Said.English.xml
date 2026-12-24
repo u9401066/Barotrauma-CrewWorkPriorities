@@ -244,7 +244,7 @@
   <cwptext.a4406320>standing weapon: [0] takes [1]</cwptext.a4406320>
   <cwptext.a803b94f>can't open that cabinet</cwptext.a803b94f>
   <!-- Combat/Armory/Sidearm.Lock.cs -->
-  <cwptext.aa9f276a>it is gone</cwptext.aa9f276a>
+  <cwptext.aa9f276a>is gone</cwptext.aa9f276a>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
   <cwptext.3ef7339f>hand over [0]</cwptext.3ef7339f>
   <cwptext.5c8fe38b>standing ammo [0]</cwptext.5c8fe38b>
@@ -861,7 +861,7 @@
   <cwptext.60448219>in the deconstruct bin</cwptext.60448219>
   <cwptext.79b13b45>a player has it open</cwptext.79b13b45>
   <cwptext.92818f9a>being hauled by the crate</cwptext.92818f9a>
-  <cwptext.97e7b212>a player has it on him</cwptext.97e7b212>
+  <cwptext.97e7b212>on a player</cwptext.97e7b212>
   <cwptext.982f2591>a player just made it</cwptext.982f2591>
   <cwptext.ac8ccc9c>a player just put it there</cwptext.ac8ccc9c>
   <cwptext.d0b51215>may be taken</cwptext.d0b51215>
@@ -1727,8 +1727,8 @@
   <cwptext.61a0bdf3>pick up: [0]</cwptext.61a0bdf3>
   <cwptext.e895596c>There's [0] on the floor, I'll put it away.</cwptext.e895596c>
   <!-- Logistics/Storage/FloorSweep.Trips.cs -->
-  <cwptext.0303a452>needed for an operation</cwptext.0303a452>
-  <cwptext.3c8eae6d>laid beside [0] for them to use</cwptext.3c8eae6d>
+  <cwptext.0303a452>needed for surgery</cwptext.0303a452>
+  <cwptext.3c8eae6d>put next to [0] for them</cwptext.3c8eae6d>
   <!-- Logistics/Storage/FloorSweep.cs -->
   <cwptext.2d6a45fb>move [0] away</cwptext.2d6a45fb>
   <cwptext.61c69384>[0] is blocking the way, I'll move it.</cwptext.61c69384>

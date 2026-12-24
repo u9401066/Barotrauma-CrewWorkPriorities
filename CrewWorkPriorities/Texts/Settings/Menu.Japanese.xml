@@ -115,4 +115,10 @@
   <cwpmenu.mods.others>その他のMOD</cwpmenu.mods.others>
   <cwpmenu.mods.counts>設定は不要です。[content]個はアイテム、職業、生物の機能から判断し、[places]個は艦と場所（構造は毎ラウンド読み取り）、[looks]個は見た目、音、画面だけを変えます。[programs]個は独自のプログラムだけで、その動作はCWPからは分かりません。一覧はコンソールで cwp_mods と入力してください。</cwpmenu.mods.counts>
   <cwpmenu.mods.absent>CWPが対応していて、有効になっていないMOD：[mods]</cwpmenu.mods.absent>
+  <cwpmenu.f3.row>[CWP] [n] 行を折りたたみました（[who]）。うち [r] 行は警告・エラーの繰り返しです。cwp_log f3 で全部表示。全文は logs/[file]</cwpmenu.f3.row>
+  <cwpmenu.f3.game>ゲーム [n]</cwpmenu.f3.game>
+  <cwpmenu.f3.more>他 [k] 個のMOD [n]</cwpmenu.f3.more>
+  <cwpmenu.f3.again>（さらに [n] 回）</cwpmenu.f3.again>
+  <cwpmenu.f3.all>[CWP] このゲームを離れるまで、F3にすべての行を表示します。cwp_log f3 key で折りたたみます。</cwpmenu.f3.all>
+  <cwpmenu.f3.fold>[CWP] F3で、繰り返しの行と他のMODの通常の行を折りたたみます。</cwpmenu.f3.fold>
 </infotexts>

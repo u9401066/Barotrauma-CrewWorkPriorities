@@ -21,6 +21,12 @@ are put into lines too, so they are in the first set as well. Two sets:
                                           the code no longer has (not asked with --server: that list lacks the client's), every
                                           complete language (Texts/Languages.xml) has every text, and no text has a [number] its
                                           source lacks. What a language that is not complete lacks is only counted.
+  python tools/texts.py pack <mod folder> 2.27.0, for an INSTALLED copy only (install-to-game.ps1 calls it): the Text files its
+                                          filelist.xml names become one per language, Texts/<Language>.xml. The game prints a white
+                                          console line for every English text file it reads late, before any mod runs, and CWP had
+                                          half of them. Read back and compared tag for tag first; with one difference, a tag that
+                                          comes twice, a file that is missing or something nested nothing is changed. The
+                                          repository keeps its split files and is refused.
 
 A changed literal is a new key: its old translations go, so a text can never say something its line no longer says.
 """
@@ -297,6 +303,97 @@ def check(server):
     return 1 if problems else 0
 
 
+def packed_rows(folder, filelist, renamed=None):
+    """The Text files of a filelist.xml's text: ({language: {tag: text}} as the game would read them, their paths, problems)."""
+    texts, paths, problems = {}, [], []
+    known, names = {l.name for l in LANGUAGES.values()}, {}
+    for row in ET.fromstring(filelist).iter('Text'):
+        path = row.get('file').replace('%ModDir%', folder)
+        paths.append(os.path.normpath(path))
+        path = (renamed or {}).get(os.path.normpath(path), path)
+        try:
+            root = ET.parse(path).getroot()
+        except (OSError, ET.ParseError) as e:
+            problems.append(f'{row.get("file")}: {e}')
+            continue
+        language = root.get('language')
+        if root.tag != 'infotexts' or language not in known:
+            problems.append(f'{row.get("file")}: <{root.tag} language="{language}"> is no language of Texts/Languages.xml')
+            continue
+        for e in root:
+            if len(e) or e.attrib:
+                problems.append(f'{row.get("file")}: <{e.tag}> has something inside or an attribute')
+            # The game's identifiers don't tell capitals from small letters.
+            elif (language, e.tag.lower()) in names:
+                problems.append(f'{row.get("file")}: <{e.tag}> is in {names[language, e.tag.lower()]} already')
+            else:
+                names[language, e.tag.lower()] = row.get('file')
+                texts.setdefault(language, {})[e.tag] = e.text or ''
+    return texts, paths, problems
+
+
+def pack(folder):
+    """One text file per language in an installed copy of the mod; nothing is touched unless both sides say the same."""
+    folder = os.path.abspath(folder)
+    listed = os.path.join(folder, 'filelist.xml')
+    if os.path.exists(FILELIST) and os.path.exists(listed) and os.path.samefile(listed, FILELIST):
+        print('PACK refused: this is the repository, its texts stay split')
+        return 2
+    with open(listed, encoding='utf-8', newline='') as f:
+        before = f.read()
+    texts, paths, problems = packed_rows(folder, before)
+    row = re.compile(r'[ \t]*<Text file="[^"]*"\s*/>\r?\n')
+    if len(row.findall(before)) != len(paths):
+        problems.append(f'filelist.xml: {len(paths)} Text entries, but {len(row.findall(before))} written as one line each')
+    order = [l for l in LANGUAGES.values() if l.name in texts]
+    made = {os.path.normpath(os.path.join(folder, 'Texts', f'{l.file}.xml')): l for l in order}
+    if not problems and set(paths) == set(made):
+        print(f'PACK nothing to do: one file for each of {len(made)} languages')
+        return 0
+    parts = {path: path + '.new' for path in made}
+    try:
+        if not problems:
+            newline = '\r\n' if '\r\n' in before else '\n'
+            rows = iter([''.join(f'  <Text file="%ModDir%/Texts/{l.file}.xml" />{newline}' for l in order)])
+            after = row.sub(lambda m: next(rows, ''), before)
+            for path, l in made.items():
+                out = ['<?xml version="1.0" encoding="utf-8"?>',
+                       f'<!-- All of CWP\'s texts in this language, put together at the install by tools/texts.py pack. The source has them in',
+                       f'     several files (Texts/ in the repository): a change made here is lost at the next install. -->',
+                       f'<infotexts language="{l.name}" nowhitespace="{"true" if l.cjk else "false"}">']
+                out += [f'  <{tag}>{escape(text)}</{tag}>' for tag, text in texts[l.name].items()] + ['</infotexts>']
+                with open(parts[path], 'w', encoding='utf-8', newline='\n') as f:
+                    f.write('\n'.join(out) + '\n')
+            # The other side, read from the disk through the new filelist.xml.
+            again, _, problems = packed_rows(folder, after, parts)
+            for l in order:
+                old, new = texts[l.name], again.get(l.name, {})
+                problems += [f'{l.name}: {tag} is not the same' for tag in old if new.get(tag) != old[tag]]
+                if list(old) != list(new):
+                    problems.append(f'{l.name}: {len(old)} tags became {len(new)}, or their order changed')
+        if problems:
+            for p in problems[:20]:
+                print('  ' + p)
+            print(f'PACK refused, nothing changed: problems={len(problems)}')
+            return 1
+        for path in paths:
+            if path not in made:
+                os.remove(path)
+        for path, part in parts.items():
+            os.replace(part, path)
+        with open(listed, 'w', encoding='utf-8', newline='') as f:
+            f.write(after)
+    finally:
+        for part in parts.values():
+            if os.path.exists(part):
+                os.remove(part)
+    for place in sorted({os.path.dirname(p) for p in paths}, key=len, reverse=True):
+        if os.path.isdir(place) and not os.listdir(place):
+            os.rmdir(place)
+    print(f'PACK {len(paths)} text files -> {len(made)}: ' + ' '.join(f'{l.file}={len(texts[l.name])}' for l in order) + ', every text the same')
+    return 0
+
+
 def main(argv):
     sys.stdout.reconfigure(encoding='utf-8')
     if argv[:1] == ['update']:
@@ -307,6 +404,8 @@ def main(argv):
         return missing(argv[1], next((a for a in argv[2:] if a in ('said', 'log')), None), 'all' in argv[2:])
     if argv[:1] == ['check']:
         return check('--server' in argv)
+    if argv[:1] == ['pack'] and len(argv) == 2:
+        return pack(argv[1])
     print(__doc__)
     return 2
 

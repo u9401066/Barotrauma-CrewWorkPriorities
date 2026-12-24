@@ -115,4 +115,10 @@
   <cwpmenu.mods.others>Остальные моды</cwpmenu.mods.others>
   <cwpmenu.mods.counts>Настраивать нечего. По предметам, профессиям и существам распознаны: [content]. Лодки и места, их устройство читается каждый раунд: [places]. Меняют только картинку, звук или окна: [looks]. Состоят только из своей программы, и что она делает, CWP прочесть не может: [programs]. Список выводит команда cwp_mods.</cwpmenu.mods.counts>
   <cwpmenu.mods.absent>CWP знает и эти моды, но они не включены: [mods]</cwpmenu.mods.absent>
+  <cwpmenu.f3.row>[CWP] Свёрнуто строк: [n] ([who]), из них повторы предупреждений и ошибок: [r]. Показать всё: cwp_log f3. Полностью: logs/[file]</cwpmenu.f3.row>
+  <cwpmenu.f3.game>игра [n]</cwpmenu.f3.game>
+  <cwpmenu.f3.more>ещё модов: [k], строк: [n]</cwpmenu.f3.more>
+  <cwpmenu.f3.again>(ещё [n] раз)</cwpmenu.f3.again>
+  <cwpmenu.f3.all>[CWP] F3 снова показывает все строки, пока вы не выйдете из этой игры. Свернуть: cwp_log f3 key.</cwpmenu.f3.all>
+  <cwpmenu.f3.fold>[CWP] F3 теперь сворачивает повторы и обычные сообщения других модов.</cwpmenu.f3.fold>
 </infotexts>

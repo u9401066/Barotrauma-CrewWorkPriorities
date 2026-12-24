@@ -276,6 +276,11 @@ python texts.py fill English work\done.tsv           # lines of "key<TAB>text"
 python texts.py check
 ```
 
+**In the installed mod there is one text file per language** (2.27.0): `texts.py pack <mod folder>` puts all the files its `filelist.xml`
+names together as `Texts/<Language>.xml`, because the game prints a white console line for every English text file it reads late. It
+compares both sides tag for tag first and changes nothing when one differs, comes twice or is missing. `install-to-game.ps1` calls it;
+the repository keeps its split files (`pack` refuses to run there).
+
 In a text, `[0]`, `[1]`… may stand in any order or be left out; a text that is put after a name begins with a space, one put
 after a sentence doesn't.
 
@@ -413,8 +418,8 @@ flowchart TD
 
 | Script | What it does |
 | --- | --- |
-| `install-to-game.ps1` | Replaces the mod in `LocalMods` with the one in the repository. The old one is kept in `work/backups`. Close the game first. `-DevTest` (2.27.0): with the test harness (`devtest/`), for a test server; an install without it takes it out again. Refuses when a file of the harness is in the repository's mod. |
-| `sync-from-game.ps1` | The other way round, for changes made only in the game's copy. It refuses if it would overwrite work in the repository: uncommitted changes, an older version in the game, or different source files. `-Force` skips that check. A harness installed with `-DevTest` stays out. |
+| `install-to-game.ps1` | Replaces the mod in `LocalMods` with the one in the repository. The old one is kept in `work/backups`. Close the game first. The installed copy gets one text file per language (`texts.py pack`, 2.27.0; without Python they stay split, which works too). `-DevTest` (2.27.0): with the test harness (`devtest/`), for a test server; an install without it takes it out again. Refuses when a file of the harness is in the repository's mod. |
+| `sync-from-game.ps1` | The other way round, for changes made only in the game's copy. It refuses if it would overwrite work in the repository: uncommitted changes, an older version in the game, or different source files. `-Force` skips that check. `Texts` and `filelist.xml` are never synced (2.27.0: the installed ones are packed); change those in the repository. A harness installed with `-DevTest` stays out. |
 | `make-preview.py` | Draws the workshop previews: `workshop/preview.gif` (an animated diagram) and `CrewWorkPriorities/PreviewImage.png`. Needs Python 3.9+ with Pillow. |
 | `make-scenes.py [name ...] [--frame s]` | Draws the picture stories (`docs/images/scenes/*.png`, 1920x1080: five stories and the replay of a real round, from `scenes/replay.tsv` and `replay/boats/played.tsv`) and the moving one (`breach.gif`, 960x540), and writes `docs/images/scenes/scenes.tsv`. Stops at a text that leaves its panel and at a picture over 1 MiB. Needs Python 3.9+ with Pillow and Windows' fonts. |
 | `drawing.py` | The palette, the pen, the people, monsters and ship parts that `make-preview.py` and `make-scenes.py` draw with. Not a command. |

@@ -11,7 +11,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The player's mods at work: at every round start the mods are looked for, the facts of the enabled ones declared (each unless
-    /// its switch says "off"), and one line each written ("[CWP 整合] …") when something changed. A mod that isn't there costs nothing
+    /// its switch says "off"), and one detail line each written ("[CWP 整合] …") when something changed. A mod that isn't there costs nothing
     /// and says nothing. The first round of a session also says what is known to go wrong with one that is.
     /// </summary>
     internal static partial class Integrations
@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
             string text = string.Join("\n", lines);
             if (text == printed) { return; }
             printed = text;
-            foreach (var line in lines) { Log.Key(LogArea.Safety, line, Color.LightGreen); }
+            foreach (var line in lines) { Log.Detail(LogArea.Safety, line, Color.LightGreen); }
         }
 
         /// <summary>
@@ -172,7 +172,7 @@ namespace CrewWorkPriorities
             PlayerFacts.MakeFolder();
             if (problemsSaid || !Config.IsAuthority) { return; }
             problemsSaid = true;
-            Log.Key(LogArea.Safety, "[CWP 整合] " + Summary(), Color.LightBlue);
+            Log.Detail(LogArea.Safety, "[CWP 整合] " + Summary(), Color.LightBlue);
             if (!neighbours) { return; }
             foreach (var row in Mods.Rows)
             {

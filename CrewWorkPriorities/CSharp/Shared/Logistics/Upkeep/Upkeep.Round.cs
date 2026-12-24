@@ -246,7 +246,7 @@ namespace CrewWorkPriorities
             lastRoundLine = RoundLine(w, interrupted);
             int finds = w.Broken.Count + w.Worn + w.Leaks + w.LowMachines.Count + w.Empties;
             roundFinds += finds;
-            Log(lastRoundLine, finds > 0 ? Color.Orange : interrupted != null ? Color.LightBlue : Color.LightGreen);
+            Log(lastRoundLine, finds > 0 || interrupted != null ? Color.LightBlue : Color.LightGreen);
         }
 
         /// <summary>The round's console line.</summary>

@@ -183,7 +183,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 例外]` | exceptions |  | `Dev/DevTest.LiveCheck.cs`, `Foundation/Diagnostics/ModLog.cs` |
 | `[CWP 整合]` | integration | key | `Foundation/Compatibility/Facts/PlayerFacts.cs`, `Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs`, `Integrations/HomeAndHarbor/HomeAndHarbor.Infestation.cs`, `Integrations/Integrations.Cover.cs` and 1 more |
 | `[CWP 模組安全]` | mod safety | key | `Foundation/Safety/ModList.cs`, `Foundation/Safety/SaveGuard.cs` |
-| `[CWP 相容]` | compatibility | key | `App/Settings/SettingsClient.cs`, `Foundation/Compatibility/Bindings.cs`, `Foundation/Compatibility/Compat.Settings.cs`, `Foundation/Compatibility/Compat.Skips.cs` and 6 more |
+| `[CWP 相容]` | compatibility | key | `App/Reports/LoadLines.cs`, `App/Settings/SettingsClient.cs`, `Foundation/Compatibility/Bindings.cs`, `Foundation/Compatibility/Compat.Settings.cs` and 8 more |
 | `[CWP 設定]` | settings | key | `App/RoundGate.cs`, `App/Settings/SettingsWindow.Verdict.cs`, `Dev/DevTest.SettingsSmoke.cs`, `Foundation/Compatibility/Compat.Settings.cs` and 7 more |
 | `[CWP 設定選單]` | settings menu |  | `App/Settings/SettingsClient.cs`, `App/Settings/SettingsMenu.cs` |
 
@@ -196,7 +196,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 效能]` | performance | key | `Dev/DevTest.PerfSmoke.cs`, `Foundation/Diagnostics/Perf.Table.cs`, `Foundation/Diagnostics/Perf.Window.cs`, `Foundation/Modules/FrameDriver.cs` and 1 more |
 | `[CWP 測試]` | test |  | `Dev/DevTest.OpsSmoke.cs`, `Dev/DevTest.cs` |
 | `[CWP 稽核]` | audit |  | `App/Outcomes/Outcomes.Actuator.cs`, `Foundation/Diagnostics/Audit.Record.cs`, `Foundation/Diagnostics/Audit.cs` |
-| `[CWP 紀錄]` | records |  | `Foundation/Diagnostics/LogFile.cs` |
+| `[CWP 紀錄]` | records |  | `Foundation/Diagnostics/ConsoleLog.cs`, `Foundation/Diagnostics/LogFile.cs` |
 | `[CWP 自檢]` | self-check | key | `Board/Journal/BoardConsole.cs`, `Dev/DevTest.LiveCheck.cs`, `Logistics/Departure/Departure.Machine.cs`, `Logistics/Departure/Departure.Missing.cs` and 2 more |
 | `[CWP 追蹤]` | tracking |  | `App/Reports/Reports.Trace.cs` |
 | `[CWP 量測]` |  |  | `Foundation/Diagnostics/Perf.Table.cs` |

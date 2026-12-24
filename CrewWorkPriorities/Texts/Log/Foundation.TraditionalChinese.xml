@@ -14,7 +14,6 @@
   <cwplog.172f1d40>（找不到）→ 停用：「名字; 指令」那一行不吞掉（原版會說找不到玩家，要求照樣受理）</cwplog.172f1d40>
   <cwplog.abe2b2f8>（找不到）→ 停用：客戶端回報的配方（!缺 &lt;產品&gt; 照樣可用）</cwplog.abe2b2f8>
   <!-- Foundation/Compatibility/Compat.Settings.cs -->
-  <cwplog.0f2d3f2c>設定同步：已綁定 cwp.cfg.get/set（LuaCs Networking）</cwplog.0f2d3f2c>
   <cwplog.102077cd>[0] 不是房主，也沒有全部權限</cwplog.102077cd>
   <cwplog.11a55bb7>讀取</cwplog.11a55bb7>
   <cwplog.1894c931>看不懂 [0] 送來的設定[1]請求（格式不是 [2]？之後同類的不再說）</cwplog.1894c931>
@@ -34,18 +33,14 @@
   <cwplog.a7153246>檢查失敗：[0]</cwplog.a7153246>
   <!-- Foundation/Compatibility/ContentFixes.Extinguisher.cs -->
   <cwplog.05d92e4d>相容修正（滅火器）</cwplog.05d92e4d>
-  <cwplog.ac7afd2d>[0] 的「[1]」：噴到人時不會撲滅身上的火（定義裡少了原版的這項效果）→ 已補上：被噴到的人燃燒每秒減 [2]，和原版一樣</cwplog.ac7afd2d>
   <!-- Foundation/Compatibility/ContentFixes.Modifiers.cs -->
-  <cwplog.53d96d0e>[0] 的[1]：防護寫在類型欄的 [2] 其實是病症名稱 → 已改成依名稱比對（原本這項防護沒有作用）</cwplog.53d96d0e>
   <cwplog.5b784cb5>相容修正（防護）</cwplog.5b784cb5>
-  <cwplog.603def78>[0] 的[1]：防護寫在名稱欄的 [2] 其實是病症類型 → 已改成依類型比對（原本這項防護沒有作用）</cwplog.603def78>
-  <cwplog.e0876d46>角色「[0]」的身體</cwplog.e0876d46>
   <!-- Foundation/Compatibility/ContentFixes.Skills.cs -->
   <cwplog.710c9048>相容修正（技能）</cwplog.710c9048>
-  <cwplog.e06445da>[0] 的「[1]」：技能加成寫成 [2]，遊戲裡沒有這個技能 → 已改成 [3]（[4]，原本這項加成沒有作用）</cwplog.e06445da>
+  <!-- Foundation/Compatibility/ContentFixes.Source.cs -->
+  <cwplog.fdb31f78>相容修正（定義）</cwplog.fdb31f78>
   <!-- Foundation/Compatibility/ContentFixes.cs -->
   <cwplog.87afd33b>相容修正（掃描）</cwplog.87afd33b>
-  <cwplog.c4714bbf>（不明模組）</cwplog.c4714bbf>
   <cwplog.df442e9a>相容修正</cwplog.df442e9a>
   <!-- Foundation/Compatibility/Facts/IntegrationData.cs -->
   <cwplog.31158d95>整合資料 [0]</cwplog.31158d95>
@@ -155,6 +150,8 @@
   <cwplog.5f6ade51>工作排程與補貨</cwplog.5f6ade51>
   <cwplog.d9b9b84a>庫存目標</cwplog.d9b9b84a>
   <cwplog.ee827493>[CWP 稽核]【[0]】[1]（機制：[2]）</cwplog.ee827493>
+  <!-- Foundation/Diagnostics/ConsoleLog.cs -->
+  <cwplog.40434952>主控台檔寫不進去，這次不再寫：[0]</cwplog.40434952>
   <!-- Foundation/Diagnostics/LogFile.cs -->
   <cwplog.64e29223>紀錄檔寫不進去，這次開伺服器不再寫：[0]</cwplog.64e29223>
   <!-- Foundation/Diagnostics/ModLog.cs -->

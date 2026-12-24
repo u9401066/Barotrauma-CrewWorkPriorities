@@ -57,6 +57,8 @@ namespace CrewWorkPriorities
             {
                 bool alone = PlayMode.LeftAlone;
                 HideOrders(alone);
+                // 2.27.0: other mods' definitions, before the round's items are made from them (once per load).
+                ContentFixes.AtSource(!alone);
                 if (Config.IsAuthority) { Config.PollForChanges(force: true); }
                 bool want = !alone && (!Config.IsAuthority || Config.EnabledInFile);
                 if (!want && !off)
@@ -103,11 +105,12 @@ namespace CrewWorkPriorities
             if (!hide) { hidden.Clear(); }
         }
 
-        /// <summary>CWP is unloaded: its patches, its orders' place in the menu and its objectives.</summary>
+        /// <summary>CWP is unloaded: its patches, its orders' place in the menu, its repairs of definitions and its objectives.</summary>
         internal static void Remove()
         {
             try { HideOrders(false); }
             catch (System.Exception e) { ModLog.Error("RoundGate.Remove", e); }
+            ContentFixes.AtSource(false);
             harmony?.UnpatchSelf();
             harmony = null;
             // This assembly's own objectives would keep running old code after a reload.

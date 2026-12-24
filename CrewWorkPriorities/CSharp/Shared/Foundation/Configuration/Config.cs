@@ -107,12 +107,12 @@ namespace CrewWorkPriorities
         internal static bool LastLoadOk { get; private set; }
 
         /// <summary>
-        /// 2.22.2 review (foundation-3): a load's line where the host sees it: a success as a key line, a failure (the old
-        /// settings kept) as a problem, never a hidden detail line.
+        /// 2.22.2 review (foundation-3): a load's line: a failure (the old settings kept) as a problem, where the host sees
+        /// it; a success as a detail line (2.27.0: the one load line says how many settings there are, LoadLines).
         /// </summary>
         internal static void Report(string line)
         {
-            if (LastLoadOk) { Log.Key(LogArea.Safety, line, Color.LightGreen); }
+            if (LastLoadOk) { Log.Detail(LogArea.Safety, line, Color.LightGreen); }
             else { Log.Problem(LogArea.Safety, line, Color.Orange); }
         }
 
@@ -253,7 +253,7 @@ namespace CrewWorkPriorities
                 foreach (var w in warnings) { Log.Problem(LogArea.Safety, $"[CWP] {w}", Color.Orange); }
                 // 2.22.2 (K1, §10): what the host's settings.xml changed and which of its entries nobody knows.
                 string userLine = UserSettings.LoadLine(warnings.Where(w => w.EndsWith(UserTag, StringComparison.Ordinal)).ToList());
-                if (userLine != null) { Log.Key(LogArea.Safety, userLine, Color.LightGreen); }
+                if (userLine != null) { if (warnings.Any(w => w.EndsWith(UserTag, StringComparison.Ordinal))) { Log.Problem(LogArea.Safety, userLine, Color.Orange); } else { Log.Detail(LogArea.Safety, userLine, Color.LightGreen); } }
                 // 2.22.9 (C0, SPEC-2.22.9 §3.2): one note per server start about retired keys the files still set.
                 string retired = SectionReader.RetiredNote(Fixes.RetiredWords, Fixes.RetiredForcedOn);
                 if (retired != null) { Log.Key(LogArea.Safety, "[CWP 設定] " + retired, Color.LightGreen); }

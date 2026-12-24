@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
             }
             if (objective.Failure == null) { return; }
             state.Ignored[target] = now + IgnoreTime;
-            Log.Line($"[CWP 換裝] {character.Name} 沒換成 {target.Name}（{objective.Failure}）→ 10 分鐘內不再試這件", Color.Orange);
+            Log.Detail(LogArea.Logistics, $"[CWP 換裝] {character.Name} 沒換成 {target.Name}（{objective.Failure}）→ 10 分鐘內不再試這件", Color.LightBlue);
         }
 
         /// <summary>Logs, once per kind and reason a round, that a better-scoring item is never put on.</summary>

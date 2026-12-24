@@ -158,7 +158,7 @@ namespace CrewWorkPriorities
         internal static void NoteStray(Character bot, Item item, string where, bool back)
         {
             Count("換裝掉東西");
-            Log($"[CWP 戰備] {bot?.Name} 換裝時 {item?.Name} 掉到 {where}{(back ? "，已放回身上" : "，放不回去")}（機制：{Mechanism}）", Color.Orange);
+            Log($"[CWP 戰備] {bot?.Name} 換裝時 {item?.Name} 掉到 {where}{(back ? "，已放回身上" : "，放不回去")}（機制：{Mechanism}）", back ? Color.LightBlue : Color.Orange);
             if (events.Count > 256) { events.RemoveRange(0, 64); }
             events.Add(new GearEvent(GearEventKind.Stray, bot, InvSlotType.None, item, null, null, where, GameClock.Now));
         }

@@ -30,6 +30,9 @@ namespace CrewWorkPriorities
         /// <summary>When each recently printed text was printed (pruned when it grows).</summary>
         private static readonly Dictionary<string, double> printed = new Dictionary<string, double>(StringComparer.Ordinal);
 
+        /// <summary>What <see cref="News"/> said last, by its id (this session).</summary>
+        private static readonly Dictionary<string, string> told = new Dictionary<string, string>(StringComparer.Ordinal);
+
         /// <summary>The second the per-second budget counts in.</summary>
         private static double second = -1;
 
@@ -71,6 +74,19 @@ namespace CrewWorkPriorities
             try { built = text(); }
             catch (Exception e) { ModLog.Error("Log.Detail", e); return; }
             Write(area, LogLevel.Detail, built, color);
+        }
+
+        /// <summary>
+        /// 2.27.0: what is the same in most rounds (which medicine other mods bring): a key line the first time in a session and
+        /// whenever it says something else, a detail line otherwise. <paramref name="what"/> is compared instead of the text (null:
+        /// the text): "" is never worth a key line. Not held back by the 20 lines a second.
+        /// </summary>
+        public static void News(LogArea area, string id, string text, Color? color = null, string what = null)
+        {
+            what ??= text;
+            bool same = what.Length == 0 || (told.TryGetValue(id, out string last) && last == what);
+            told[id] = what;
+            Write(area, same ? LogLevel.Detail : LogLevel.Key, text, color, metered: false);
         }
 
         /// <summary>

@@ -28,7 +28,8 @@ CWP 是 C# 程式碼：在允許 C#（`CsRunPolicy`）時，由 LuaCs 在遊戲�
 1. 使用本儲存庫的 GitHub 私密漏洞回報：**Security** 分頁，然後 **Report a vulnerability**。
 2. 如果沒有這個選項，就開一個 issue，只寫「有安全問題要回報」，不寫細節。擁有者會另外找私下聯絡的方式。
 
-請附上 CWP 版本（模組 `filelist.xml` 裡的 `modversion`）、遊戲和 LuaCs 的版本、你做了什麼、發生了什麼。不要公開貼出利用細節、未處理的日誌或存檔。分享日誌前，把玩家名稱和 Steam ID 換掉（像 `tools/samples` 那樣用 `Player1…`、`Bot1…`）。
+請附上 CWP 版本（模組 `filelist.xml` 裡的 `modversion`）、遊戲和 LuaCs 的版本、你做了什麼、發生了什麼。不要公開貼出利用細節、未處理的日誌或存檔。分享日誌前，把玩家名稱和 Steam ID 換掉（像 `tools/samples` 那樣用 `Player1…`、`Bot1…`）。`logs/` 裡的 `console_` 檔（2.27.0）公開之前先看過：遊戲主控台收到的全部都在裡面，包括你的帳號名稱
+（路徑裡的 Windows 使用者名稱會寫成 `%USERPROFILE%`）。
 
 這是一個人維護的業餘專案，沒有固定的回應時間。確認的問題會在下一版修正，修正發佈後，CHANGELOG 會在 **Security** 底下列出。
 

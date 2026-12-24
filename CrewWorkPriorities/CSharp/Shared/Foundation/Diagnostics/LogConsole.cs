@@ -22,6 +22,12 @@ namespace CrewWorkPriorities
         /// <summary>&lt;Board log="all"&gt; is set (kept current by the heartbeat): the Board area prints its detail.</summary>
         internal static bool BoardAll;
 
+        /// <summary>
+        /// 2.27.0: cwp_log f3 [detail|key] on a player's own computer (QuietConsole): every line in F3 again, or the fold. Null where nobody
+        /// has an F3 to fold (a server).
+        /// </summary>
+        internal static Func<string, string> F3;
+
         /// <summary>The round's counters (printed per level; held back as closed detail, repeats, over the per-second budget).</summary>
         private static int key, detail, problem, closed, repeats, over;
 
@@ -108,11 +114,15 @@ namespace CrewWorkPriorities
             return $"[CWP 回合] 主控台：印出 {shown} 行（重點 {key}、細節 {detail}、問題 {problem}）｜省略 {held} 行（細節 {closed}、重複 {repeats}、超量 {over}）｜每分鐘最多 {peakMinute} 行";
         }
 
-        /// <summary>cwp_log: no words lists the areas; "&lt;area|all&gt; key|detail|off" sets one or all for this session.</summary>
+        /// <summary>cwp_log: no words lists the areas; "&lt;area|all&gt; key|detail|off" sets one or all for this session; f3: <see cref="F3"/>.</summary>
         internal static string Command(string arg)
         {
             var words = (arg ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (words.Length == 0) { return Listing(); }
+            if (words[0].Equals("f3", StringComparison.OrdinalIgnoreCase))
+            {
+                return F3?.Invoke(words.Length > 1 ? words[1] : "detail") ?? "[CWP] cwp_log f3 是給玩家自己遊戲的 F3 用的，伺服器沒有 F3 可以收";
+            }
             if (words.Length < 2 || !TryShows(words[1], out var shows)) { return "[CWP] 用法：cwp_log <區域|all> key|detail|off（區域：" + string.Join("、", LogAreas.Names.Select(n => $"{n.English}/{n.Chinese}")) + "）"; }
             if (words[0].Equals("all", StringComparison.OrdinalIgnoreCase) || words[0] == "全部")
             {

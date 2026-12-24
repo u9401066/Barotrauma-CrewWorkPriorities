@@ -65,6 +65,10 @@ namespace CrewWorkPriorities
 
         private static int Count(Way way) => Covers().Count(c => c.Way == way);
 
+        /// <summary>For the first round's one line (App/Reports/LoadLines): how many mods, how many CWP has data for, how many of their faults stay open.</summary>
+        internal static (int Mods, int Known, int Open) Numbers() =>
+            (Covers().Count(c => c.Way != Way.Base), Count(Way.Known), adapters.Sum(a => a.Fixes()?.Count(f => f.Apply == null) ?? 0));
+
         /// <summary>One line: "你的模組 77 個：…".</summary>
         private static string Summary() => $"你的模組 {Covers().Count(c => c.Way != Way.Base)} 個：CWP 有專門資料 {Count(Way.Known)}、照內容的功能認 {Count(Way.Content)}、" +
             $"船和地點 {Count(Way.Places)}（每回合讀格局）、只有自己的程式（CWP 讀不到它做什麼）{Count(Way.Program)}、對 bot 沒有影響 {Count(Way.Looks)}；明細打 cwp_mods";

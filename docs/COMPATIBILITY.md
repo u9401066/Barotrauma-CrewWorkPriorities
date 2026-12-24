@@ -57,14 +57,14 @@ flowchart LR
   what they hold and where they are, exits by doors and openings. `cwp_catalog` writes how every item was classified;
   `<Weapon>` in `priorities.xml` fixes a misrecognised weapon. Every area in detail, with what isn't automatic:
   [MOD-ITEMS](MOD-ITEMS.md).
-- **Behaviour only, in isolated patches.** 101 Harmony patches on 98 game methods (2.26.0, `tools/patchlist.txt`; the game client 102), nearly all bot behaviour (objective priorities and
+- **Behaviour only, in isolated patches.** 101 Harmony patches on 98 game methods (2.26.0, `tools/patchlist.txt`; the game client 102, since 2.27.0 103), nearly all bot behaviour (objective priorities and
   validity, combat, rescue, steering, storage). A feature's error is caught and logged without stopping the others;
   a game method that no longer exists only disables that one patch.
 - **Server-side.** All of it runs where the bots are simulated (the server, or single player). Client-only mods
   (rendering, HUD, performance plugins) don't touch it.
 - **Every feature can be switched off** (`enabled="false"` in its section) if it clashes with another mod.
-- **Compatibility report.** At the first round start: `[CWP 相容] CWP 改了 87 個原版方法；…` lists other mods (C# and
-  Lua) that patch the same methods; `cwp_compat` shows it any time. Since 2.26.0 it also names the small game methods
+- **Compatibility report.** `cwp_compat` lists other mods (C# and Lua) that patch the same methods (`[CWP 相容] CWP 改了 N
+  個原版方法；…`); the log file has it from the first round start on, F3 one line with their number. Since 2.26.0 it also names the small game methods
   another mod changed after CWP began to be compiled ahead (「CWP 開始預先編譯後才被改的小方法」): CWP may not see that change;
   `<RuntimeFixes warmup="false">` is the way back. A mod that patches while it loads is not affected.
 - **What a save keeps.** Item tags only: `cwphome:` (a kind's main cabinet), `cwpemptybin`, `cwpplayerplaced` and, since
@@ -89,10 +89,10 @@ flowchart LR
 flowchart TD
     U["Game, LuaCs or a mod updated"] --> L{"CWP loads?"}
     L -->|"Package Error: Crew Work Priorities:<br/>Compilation failed"| X["Stop: no part of CWP runs.<br/>Players: report it, wait for a CWP update.<br/>Maintainer: publicize.ps1, check-all.ps1 by hand,<br/>fix the call (Compat)"]
-    L -->|"yes"| B["At load: [CWP 相容] 綁定 N/N"]
+    L -->|"yes"| B["At load, one line: [CWP] … 已載入：…｜綁定 N/N"]
     B -->|"green"| R
     B -->|"red: [CWP 相容] 紅：…（找不到）→ 停用：…<br/>or [CWP] 找不到 X.Y"| P["Only that part is off;<br/>note what the line names"]
-    P --> R["First round start: [CWP 相容] other mods on the same methods,<br/>[CWP 相容] Neurotrauma version line, [CWP 整合] per known mod that is there"]
+    P --> R["First round start, one line: [CWP 相容] 你的模組 N 個…共用 N 個原版方法,<br/>and [CWP 相容] per known problem; the lists are in the log file"]
     R --> C["cwp_mods: how each mod is covered;<br/>cwp_compat: fixes and 未修, skipped methods"]
     C --> D{"Bots misbehave next to another mod?"}
     D -->|"no"| OK["Play"]
@@ -203,6 +203,29 @@ the first round's console, `<Facts neighbours="false">` keeps that quiet, and sh
 | Quality Ammo Boxes LUA 2954460511 | 1.1.2 | a red line per ammunition box, which is made all the same | in play |
 | Advanced AI 3822006749, Crew Initiative 3852883015, Crew Mining 3850406123, Improved Bots 3852045630, PathFinding Overhaul 3853853786, NTCS Bot AI Support 3853158818, Smarter Bot AI 3343911734 and forks, AI NPCs 3074046183, AICRew 3850056821 | – | they command the same bots; the host is also told by a server message | their Workshop pages |
 | Enhanced Reactors: Reactor Management 3354732876, Hazardous Reactors 2547888957 | – | the author says bots can't run the reactor | their Workshop pages |
+
+### 2.27.0: the player's own console
+
+`<RuntimeFixes quietf3>` (published off) puts one prefix on the game client's private `DebugConsole.AddMessage` (`App/Settings/QuietConsole.cs`): a
+line that repeats, or a package's plain notice, stays out of F3's list and is counted. It is held back there and nowhere else: the game's own
+`ConsoleLogs`, its list of messages (crash report, `dumptofile`) and every `MessageHandler` listener have it, and CWP writes all of it to
+`logs/console_cl_*.log` (a server: `console_sv_*.log`). Errors and orange lines show the first time and again after a minute with their count; a
+warning until you have seen it once in an open F3 (`logs/console_seen.txt`; delete it to see all again); 30 seconds after a typed command, and as long as F3
+stays open, everything shows. Mod authors looking for their own print: `cwp_log f3`. When
+the file can't be written (a full disk), nothing is held back any more. With the setting off the prefix returns at its first test and no
+file is written.
+
+### 2.27.0: definitions repaired before the items are made
+
+Before a round's items exist (`RoundGate.Check`, once per load), CWP repairs other mods' definitions in memory
+(`Foundation/Compatibility/ContentFixes.Source.cs`), on the server and on every client that has CWP. Only attributes change, never an element or a
+file, and they are put back when CWP is unloaded or leaves a mode alone.
+
+| What | When | What the game does |
+| --- | --- | --- |
+| Armour that names an affliction where its type belongs, or the other way round | `<ContentFixes wearables>` (on), as before 2.27.0 on the finished item | The armour protects as its author wrote it, and the warning per item is gone |
+| `tags` on an effect with a use target, written as `statuseffecttags` and `settags` | `<RuntimeFixes quietf3>` | The same: that is what the game makes of `tags` there |
+| `type` on a sound inside an effect (client) | `<RuntimeFixes quietf3>` | The same: the game ignores it |
 
 ## Tested with
 

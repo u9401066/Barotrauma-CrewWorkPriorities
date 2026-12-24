@@ -6,11 +6,7 @@
   <cwplog.deff3294>Home &amp; Harbor：找不到研究纪录（版本不同？），哨站用电的购买建议不检查研究</cwplog.deff3294>
   <!-- Integrations/HomeAndHarbor/HomeAndHarbor.Infestation.cs -->
   <cwplog.4c7711c4>Home &amp; Harbor 的通风口虫巢读不到（DLC 改版了？）：bot 不清虫巢，也不为虫巢打扫</cwplog.4c7711c4>
-  <!-- Integrations/Integrations.Cover.cs -->
-  <cwplog.6bd6752a>你的模组 [0] 个：CWP 有专门资料 [1]、照内容的功能认 [2]、船和地点 [3]（每回合读格局）、只有自己的程序（CWP 读不到它做什么）[4]、对 bot 没有影响 [5]；明细打 cwp_mods</cwplog.6bd6752a>
   <!-- Integrations/Integrations.cs -->
-  <cwplog.35ecbf1a>：你关掉了（&lt;Integrations&gt;），照留：</cwplog.35ecbf1a>
-  <cwplog.3ad6d43d>[0]：只认出，不需要特别处理</cwplog.3ad6d43d>
   <cwplog.9dbf0c6e>整合</cwplog.9dbf0c6e>
   <cwplog.cfa8dcf8>整合 [0]</cwplog.cfa8dcf8>
   <!-- Integrations/Neurotrauma/NeurotraumaCare.cs -->

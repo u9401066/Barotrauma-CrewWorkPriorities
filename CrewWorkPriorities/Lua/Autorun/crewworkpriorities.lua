@@ -21,7 +21,7 @@ local COMMANDS = {
     { name = "meditems", args = true, help = "醫療物品：每個模組的每種醫療物品 CWP 怎麼用（medical.xml、Neurotrauma、宣告、自動判讀、不用和原因）；可加關鍵字過濾，例如 cwp_meditems Enhanced" },
     { name = "home", args = true, help = "母港（2.22.1）：停靠時誰在值班、待辦、玩家的要求、庫存目標和哨站備品；cwp_home bring <物品> [數量] 叫人把東西送給你的角色（單人遊戲也能用；在伺服器主控台打就送給房主）" },
     -- 2.22.2
-    { name = "log", args = true, help = "主控台紀錄（2.22.2）：cwp_log <區域|all> key|detail|off 打開或關閉某一區的細節；紀錄檔都寫在 ModConfigs/CrewWorkPriorities/logs" },
+    { name = "log", args = true, help = "主控台紀錄（2.22.2）：cwp_log <區域|all> key|detail|off 打開或關閉某一區的細節；紀錄檔都寫在 ModConfigs/CrewWorkPriorities/logs；cwp_log f3 讓這台電腦的 F3 顯示每一行，cwp_log f3 key 收起重複和雜訊（2.27.0）" },
     { name = "config", args = true, help = "使用者設定（2.22.2）：cwp_config 看兩個檔的位置和覆蓋幾項；get/set/reset <段>.<屬性> [值]、schema、import <改過的 priorities.xml>、preset vanilla|balanced|autonomy|prev（2.22.3）" },
     { name = "items", args = true, help = "物品（2.22.2）：cwp_items removed [n] 列出 CWP 拆掉或合併掉的東西；cwp_items unknown 列出存檔裡模組沒載入的物品" },
     -- 2.23.1
@@ -101,6 +101,11 @@ if CLIENT then
         local hook = "cwp." .. cmd.name
         Game.AddCommand("cwp_" .. cmd.name, "Crew Work Priorities: " .. cmd.help, function(args)
             local arg = cmd.args and joinArgs(args) or nil
+            -- 2.27.0: this player's own F3 (C# QuietConsole), never the server's business.
+            if cmd.name == "log" and arg ~= nil and string.sub(string.lower(arg), 1, 2) == "f3" then
+                print(callCs(hook, arg))
+                return
+            end
             if Game.IsMultiplayer then
                 local message = Networking.Start(hook)
                 if cmd.args then message.WriteString(arg) end

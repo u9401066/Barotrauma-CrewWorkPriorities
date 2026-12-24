@@ -115,4 +115,10 @@
   <cwpmenu.mods.others>其他模组</cwpmenu.mods.others>
   <cwpmenu.mods.counts>不用特别设置：[content] 个照物品、职业和生物的功能认，[places] 个是船和地点（每回合读格局），[looks] 个只改画面、声音或界面；[programs] 个只有自己的程序，CWP 读不到它做什么。明细在控制台打 cwp_mods。</cwpmenu.mods.counts>
   <cwpmenu.mods.absent>CWP 也认得，但没有启用：[mods]</cwpmenu.mods.absent>
+  <cwpmenu.f3.row>[CWP] 这里收起了 [n] 行（[who]），其中 [r] 行是重复的警告或错误｜cwp_log f3 全部放出来｜完整内容在 logs/[file]</cwpmenu.f3.row>
+  <cwpmenu.f3.game>游戏 [n]</cwpmenu.f3.game>
+  <cwpmenu.f3.more>其他 [k] 个模组 [n]</cwpmenu.f3.more>
+  <cwpmenu.f3.again>（又 [n] 次）</cwpmenu.f3.again>
+  <cwpmenu.f3.all>[CWP] F3 又显示每一行，直到离开这场游戏｜cwp_log f3 key 再收起来</cwpmenu.f3.all>
+  <cwpmenu.f3.fold>[CWP] F3 现在收起重复的行和其他模组的一般消息</cwpmenu.f3.fold>
 </infotexts>

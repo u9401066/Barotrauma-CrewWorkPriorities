@@ -134,6 +134,13 @@ namespace CrewWorkPriorities
             // Never "both empty": that would match every affliction. A moved entry is never empty, so this can't happen.
             if (sort == null || sort.Types.Count + sort.Ids.Count == 0) { return false; }
             Rewrite(modifier, sort);
+            SaySorted(sort, package, debugName);
+            return true;
+        }
+
+        /// <summary>What moved, once per item (a limb's: per package) and entry.</summary>
+        private static void SaySorted(KeySort sort, ContentPackage package, string debugName)
+        {
             string pack = PackageName(package);
             string owner = OwnerName(debugName, out bool wearable);
             // A limb's debug name is its character's (a person's name for humans): one line per package and entry.
@@ -149,7 +156,6 @@ namespace CrewWorkPriorities
                 Say($"{pack}|{keyOwner}|totype|{type.Value.ToLowerInvariant()}",
                     $"{pack} 的{who}：防護寫在名稱欄的 {type.Value} 其實是病症類型 → 已改成依類型比對（原本這項防護沒有作用）");
             }
-            return true;
         }
 
         /// <summary>Postfix on DamageModifier's constructor (wearables, limbs, ragdolls, a client's prefab tooltips).</summary>

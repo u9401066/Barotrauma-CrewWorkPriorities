@@ -88,7 +88,10 @@ namespace CrewWorkPriorities
             lock (gate) { lacking.Clear(); }
         }
 
-        /// <summary>One console line per distinct repair this session; the same line goes into cwp_compat's list.</summary>
+        /// <summary>How many repairs were made this session (the load line).</summary>
+        internal static int Repairs { get { lock (gate) { return repaired.Count; } } }
+
+        /// <summary>One line in the log file per distinct repair this session; the same line goes into cwp_compat's list.</summary>
         private static void Say(string key, string line)
         {
             lock (gate)
@@ -96,7 +99,7 @@ namespace CrewWorkPriorities
                 if (!said.Add(key)) { return; }
                 repaired.Add(line);
             }
-            Log.Line("[CWP 相容] " + line, Color.LightBlue);
+            Log.Detail(LogArea.Safety, "[CWP 相容] " + line, Color.LightBlue);
         }
 
         /// <summary>A suspicious entry deliberately not repaired: listed by cwp_compat once, not said.</summary>

@@ -29,6 +29,8 @@ namespace CrewWorkPriorities
             SettingsMenu.Register(),
             // 2.25.0: the same window as a page of the game's own Settings menu, tab Mod Settings.
             ModSettingsTab.Register(),
+            // 2.27.0: F3 shows each kind of line once (its patch stays when CWP is disabled; the setting is read at the load).
+            QuietConsole.Register(),
 #endif
             // 2.24.0: every player is sent the crew's lines in his own language (the chat's per-receiver hook).
             SpokenLines.Register(),

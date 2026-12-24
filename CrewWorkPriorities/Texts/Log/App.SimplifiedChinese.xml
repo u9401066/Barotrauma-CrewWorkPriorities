@@ -38,12 +38,8 @@
   <cwplog.e55a6e90>电池充电工作</cwplog.e55a6e90>
   <cwplog.eba1e76f>血库工作</cwplog.eba1e76f>
   <!-- App/CrewWorkPrioritiesPlugin.cs -->
-  <cwplog.006b8cf4>（[0] 个没成功，第一次用到时再编译）</cwplog.006b8cf4>
-  <cwplog.0eccd3e5>相容性报告会在第一回合开始时列出（Lua 模组那时才装好补丁）；cwp_compat 随时可看</cwplog.0eccd3e5>
   <cwplog.2b8b9671>消耗纪录读取</cwplog.2b8b9671>
-  <cwplog.6dccb14d>预先编译：[0] 个方法，[1] 秒[2]</cwplog.6dccb14d>
   <cwplog.6f96f58b>预先编译</cwplog.6f96f58b>
-  <cwplog.723583bf>物品目录：扫描 [0] 个物品（含模组），依功能分类；cwp_catalog 可输出检查</cwplog.723583bf>
   <!-- App/Heartbeat.cs -->
   <cwplog.b985eff0>主回圈</cwplog.b985eff0>
   <!-- App/Incidents/Incidents.Crew.cs -->
@@ -51,11 +47,8 @@
   <cwplog.d0a05735>严重</cwplog.d0a05735>
   <!-- App/Incidents/Incidents.Crisis.cs -->
   <cwplog.19a91e04>关闭</cwplog.19a91e04>
-  <cwplog.2212ad76>破洞 [0]</cwplog.2212ad76>
   <cwplog.468f2248>更新</cwplog.468f2248>
   <cwplog.953077d9>没燃料</cwplog.953077d9>
-  <!-- App/Incidents/Incidents.cs -->
-  <cwplog.4ecb9f57> 等 [0] 间</cwplog.4ecb9f57>
   <!-- App/Outcomes/Outcomes.Actuator.cs -->
   <cwplog.0744fc50>[0] 淹过一半（[1]%）：[2] 有空、有损管任务能接却没派（[3]）</cwplog.0744fc50>
   <cwplog.e202af80>调度</cwplog.e202af80>
@@ -165,17 +158,27 @@
   <cwplog.af0dffd4>I12 [0] 拿了 [1]：[2]（[3]）</cwplog.af0dffd4>
   <cwplog.b1f2c30d>[0] 秒了还没回覆</cwplog.b1f2c30d>
   <!-- App/Outcomes/Outcomes.Round.cs -->
+  <cwplog.0b4b50da>｜稽核本身出错 [0] 次</cwplog.0b4b50da>
+  <cwplog.0b9e6075>计数：[0]</cwplog.0b9e6075>
   <cwplog.0d3adf23>效能</cwplog.0d3adf23>
+  <cwplog.1696dabb>自检：没有潜艇，没有跑</cwplog.1696dabb>
+  <cwplog.35f8a0cb>报告：[0]</cwplog.35f8a0cb>
   <cwplog.3f2f3e18>计数</cwplog.3f2f3e18>
   <cwplog.525bc058>自检</cwplog.525bc058>
+  <cwplog.58f8e8f1>[0]：出错（[1]）</cwplog.58f8e8f1>
   <cwplog.7e19738f>结果监看：回合开始</cwplog.7e19738f>
   <cwplog.88c33f04>结束</cwplog.88c33f04>
+  <cwplog.94acab51>稽核：[0]｜监看：[1][2]</cwplog.94acab51>
   <cwplog.959f7236>例外</cwplog.959f7236>
+  <cwplog.98c7e0d7>自检：服务器正在关，没有跑</cwplog.98c7e0d7>
+  <cwplog.9d2df9f7>伤亡：死亡 [0]（[1]）｜倒下 [2] 次｜记录的损失 [3]</cwplog.9d2df9f7>
   <cwplog.9eac1a12>结果监看：回合报告 [0]</cwplog.9eac1a12>
   <cwplog.a8519a92>报告</cwplog.a8519a92>
+  <cwplog.ad98a406>结束：CWP [0]｜船 [1]｜长 [2] 分 [3] 秒｜bot [4]、玩家 [5]</cwplog.ad98a406>
   <cwplog.af479eaf>相容</cwplog.af479eaf>
   <cwplog.c83a6fc5>伤亡</cwplog.c83a6fc5>
   <cwplog.cb21e9e6>稽核</cwplog.cb21e9e6>
+  <cwplog.f926aa35>自检：[0]</cwplog.f926aa35>
   <!-- App/Outcomes/Outcomes.Safety.cs -->
   <cwplog.1eb5ce89>拾回</cwplog.1eb5ce89>
   <cwplog.66e8da5d>物品移除</cwplog.66e8da5d>
@@ -201,6 +204,13 @@
   <cwplog.cf4613d6>收尾</cwplog.cf4613d6>
   <cwplog.d211761a>命令</cwplog.d211761a>
   <cwplog.dd59c145>时钟</cwplog.dd59c145>
+  <!-- App/Reports/LoadLines.cs -->
+  <cwplog.028afa3e>[0] 已载入：[1]｜绑定 [2]/[3]｜补好其他模组 [4] 处｜明细：cwp_compat、日志文件</cwplog.028afa3e>
+  <cwplog.4578d345>你的模组 [0] 个：有专门资料 [1]（未修 [2]）、和其他模组共用 [3] 个原版方法｜明细：cwp_mods、cwp_compat</cwplog.4578d345>
+  <cwplog.48e4deeb>载入行</cwplog.48e4deeb>
+  <cwplog.82bab62e>第一回合的相容行</cwplog.82bab62e>
+  <cwplog.866a5408>设置 [0]/[1] 段、你改了 [2] 项</cwplog.866a5408>
+  <cwplog.d7f5b132>设置没读成（原因见上面）</cwplog.d7f5b132>
   <!-- App/RoundClose.cs -->
   <cwplog.149ccffa>路网还原</cwplog.149ccffa>
   <cwplog.232e0f97>路线记忆</cwplog.232e0f97>
@@ -231,6 +241,9 @@
   <cwplog.c5c3fc31>建立模组设置分页</cwplog.c5c3fc31>
   <cwplog.cf2d9b5b>全部重设</cwplog.cf2d9b5b>
   <cwplog.facd59a8>模组设置分页</cwplog.facd59a8>
+  <!-- App/Settings/QuietConsole.cs -->
+  <cwplog.123ac8bc>安静控制台（看过的警告）</cwplog.123ac8bc>
+  <cwplog.8703bcbe>安静控制台</cwplog.8703bcbe>
   <!-- App/Settings/SettingsClient.Language.cs -->
   <cwplog.5804d376>告诉服务器语言</cwplog.5804d376>
   <cwplog.ea1a3e59>读取语言</cwplog.ea1a3e59>
@@ -248,7 +261,6 @@
   <cwplog.ee92d0ad>失败：服务器送来的设置看不懂（格式不同？开头“[0]”）</cwplog.ee92d0ad>
   <!-- App/Settings/SettingsMenu.cs -->
   <cwplog.27cf77e3>失败：[0]（[1]: [2]）[3]</cwplog.27cf77e3>
-  <cwplog.6b645751>按钮已加入暂停选单（第 [0] 颗，共 [1] 颗）</cwplog.6b645751>
   <cwplog.7dd4ec8d>找不到暂停选单的按钮栏（原版改了？）</cwplog.7dd4ec8d>
   <cwplog.bfc646c4>设置选单</cwplog.bfc646c4>
   <cwplog.c5f63041>开启设置窗口</cwplog.c5f63041>

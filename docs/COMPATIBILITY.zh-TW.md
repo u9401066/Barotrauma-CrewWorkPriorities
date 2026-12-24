@@ -53,11 +53,11 @@ flowchart LR
 - **依功能辨識模組內容，不靠名稱。** 武器看元件和彈藥需求（照原版的讀法，`tags=` 也讀）、藥品看治療資料、潛水裝和氧氣瓶看標籤、
   櫃子看裝什麼和放在哪、出口看門和開口。`cwp_catalog` 會輸出每個物品被歸成什麼；辨識錯的武器用 `priorities.xml` 的 `<Weapon>` 修正。
   每個部分的細節和哪些不是自動的：[其他模組的物品](MOD-ITEMS.zh-TW.md)。
-- **只改行為，補丁彼此隔離。** 101 個 Harmony 補丁改到 98 個原版方法（2.26.0，`tools/patchlist.txt`；遊戲本體 102 個），幾乎都只針對 bot 行為（工作優先度與條件、戰鬥、急救、移動、收納）。
+- **只改行為，補丁彼此隔離。** 101 個 Harmony 補丁改到 98 個原版方法（2.26.0，`tools/patchlist.txt`；遊戲本體 102 個，2.27.0 起 103 個），幾乎都只針對 bot 行為（工作優先度與條件、戰鬥、急救、移動、收納）。
   某個功能出錯會被記錄下來，不影響其他功能；某個原版方法不存在了只停用那一個補丁。
 - **只在伺服器端執行。** 全部在模擬 bot 的那一端（伺服器或單人遊戲）；只在用戶端的模組（畫面、HUD、效能外掛）碰不到它。
 - **每個功能都能關**（該段 `enabled="false"`），跟別的模組打架時可以只關那一部分。
-- **相容性報告。** 第一回合開始時 `[CWP 相容] CWP 改了 87 個原版方法；…` 列出改到同一個方法的其他模組（C# 和 Lua），`cwp_compat` 隨時可看。
+- **相容性報告。** `cwp_compat` 列出改到同一個方法的其他模組（C# 和 Lua；`[CWP 相容] CWP 改了 N 個原版方法；…`）；第一回合開始後紀錄檔裡也有，F3 只有一行數量。
   2.26.0 起也列出「CWP 開始預先編譯後才被改的小方法」：CWP 可能看不到那個改動，`<RuntimeFixes warmup="false">` 可以退回。
   載入時就裝好補丁的模組不受影響。
 - **存檔裡留下什麼。** 只有物品標籤：`cwphome:`（每類的主櫃）、`cwpemptybin`、`cwpplayerplaced`，以及 2.21.0 起的 `cwporigin_station`／`cwporigin_sub`
@@ -80,10 +80,10 @@ flowchart LR
 flowchart TD
     U["遊戲、LuaCs 或某個模組更新了"] --> L{"CWP 有載入嗎？"}
     L -->|"Package Error: Crew Work Priorities:<br/>Compilation failed"| X["停：CWP 整個都沒跑。<br/>玩家：回報，等 CWP 更新。<br/>維護者：publicize.ps1、手動跑 check-all.ps1，<br/>修正那個呼叫（Compat）"]
-    L -->|"有"| B["載入時：[CWP 相容] 綁定 N/N"]
+    L -->|"有"| B["載入時一行：[CWP] … 已載入：…｜綁定 N/N"]
     B -->|"綠色"| R
     B -->|"紅色：[CWP 相容] 紅：…（找不到）→ 停用：…<br/>或 [CWP] 找不到 X.Y"| P["只停用那一部分；<br/>記下那一行寫的名字"]
-    P --> R["第一回合開始：[CWP 相容] 改到同一方法的其他模組、<br/>[CWP 相容] Neurotrauma 版本行、有啟用的認得的模組各一行 [CWP 整合]"]
+    P --> R["第一回合開始，一行：[CWP 相容] 你的模組 N 個…共用 N 個原版方法，<br/>已知問題各一行 [CWP 相容]；清單在紀錄檔"]
     R --> C["cwp_mods：每個模組怎麼照顧；<br/>cwp_compat：修正和「未修」、被跳過的方法"]
     C --> D{"bot 在某個模組旁邊行為不對？"}
     D -->|"沒有"| OK["照常玩"]
@@ -175,6 +175,26 @@ Neurotrauma 還會照它的程式找，所以換了名字的本機複本也行�
 | Quality Ammo Boxes LUA 2954460511 | 1.1.2 | 每做一箱彈藥印一行紅字，箱子照樣做好 | 遊玩時看到 |
 | Advanced AI 3822006749、Crew Initiative 3852883015、Crew Mining 3850406123、Improved Bots 3852045630、PathFinding Overhaul 3853853786、NTCS Bot AI Support 3853158818、Smarter Bot AI 3343911734 和分支、AI NPCs 3074046183、AICRew 3850056821 | – | 指揮同一批 bot；也會用伺服器訊息告訴房主 | 它們的工坊頁面 |
 | Enhanced Reactors: Reactor Management 3354732876、Hazardous Reactors 2547888957 | – | 作者說 bot 顧不了那個反應爐 | 它們的工坊頁面 |
+
+### 2.27.0：玩家自己的主控台
+
+`<RuntimeFixes quietf3>`（預設關）在遊戲本體私有的 `DebugConsole.AddMessage` 上放一個前置補丁（`App/Settings/QuietConsole.cs`）：重複的行、模組的一般通知不進
+F3 的清單，只計數。只有那個清單少了它：遊戲自己的 `ConsoleLogs`、它的訊息列表（當機報告、`dumptofile`）和每個 `MessageHandler` 監聽者都照樣收到，CWP 也全部寫進
+`logs/console_cl_*.log`（伺服器：`console_sv_*.log`）。錯誤和橘色的行第一次一定顯示，一分鐘後再來會附上次數再顯示；警告到你打開 F3 看過一次為止
+（`logs/console_seen.txt`，刪掉就全部再出現一次）；輸入指令後 30 秒內、以及 F3 一直開著的時候，全部顯示。模組作者要找自己印的東西：`cwp_log f3`。
+檔案寫不進去時（磁碟滿了），F3 什麼都不收，恢復每一行都顯示。
+設定關著時，補丁第一個判斷就返回，也不寫檔。
+
+### 2.27.0：在物品做出來之前修好定義
+
+回合的物品出現之前（`RoundGate.Check`，每次載入一次），CWP 在記憶體裡修好其他模組的定義（`Foundation/Compatibility/ContentFixes.Source.cs`），伺服器和每個有裝 CWP 的
+用戶端都做。只改屬性，不增減任何元素，也不改檔案；CWP 卸載或不插手的模式會改回原樣。
+
+| 改什麼 | 什麼時候 | 遊戲的行為 |
+| --- | --- | --- |
+| 防護把病症名稱寫在類型欄，或反過來 | `<ContentFixes wearables>`（開），2.27.0 以前是在做好的物品上修 | 防護照作者的意思作用，每件物品一行的警告消失 |
+| 有使用目標的效果上的 `tags`，改寫成 `statuseffecttags` 和 `settags` | `<RuntimeFixes quietf3>` | 一樣：遊戲本來就這樣解讀 |
+| 效果裡的音效上的 `type`（用戶端） | `<RuntimeFixes quietf3>` | 一樣：遊戲不看它 |
 
 ## 測試過的環境
 

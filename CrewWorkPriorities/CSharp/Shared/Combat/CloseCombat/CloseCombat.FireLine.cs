@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
             if (now - since.Since >= LineGrace) { combat.isAimBlocked = true; }
             if (lineLog.TryGetValue(bot, out double last) && now - last < LogRepeat) { return; }
             lineLog[bot] = now;
-            Log.Line($"[CWP 射線] {bot.Name} 暫停開火（{enemy.DisplayName}）：{why}，打不到就不浪費彈藥", Color.Yellow);
+            Log.Detail(LogArea.Combat, $"[CWP 射線] {bot.Name} 暫停開火（{enemy.DisplayName}）：{why}，打不到就不浪費彈藥", Color.LightBlue);
             Speech.Say(bot, Talk.Report, Topic.FireLine, $"{why}，打不到{enemy.DisplayName}，先不開槍。", "cwpfireline", 60f, fresh: true);
         }
 

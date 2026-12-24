@@ -305,11 +305,9 @@
   <cwplog.fc284ce9>破洞所在的墙</cwplog.fc284ce9>
   <!-- DamageControl/SealGuard/SealGuard.Danger.cs -->
   <cwplog.07661a07>只影响浮力，先不补[0]</cwplog.07661a07>
-  <cwplog.182d2384>有武器，但这间现在不派更多人</cwplog.182d2384>
   <cwplog.1b957ec7>已经等了 [0] 秒</cwplog.1b957ec7>
   <cwplog.1e320075>没有炮塔打得到：[0]</cwplog.1e320075>
   <cwplog.2a057842>船 [0]内就保不住、[1] 秒都没有带武器的人能去 → 来不及了，照派 [2]</cwplog.2a057842>
-  <cwplog.2b5e807f>[0] 不派去 [1]：[2] [3]（[4]）→ [5]</cwplog.2b5e807f>
   <cwplog.302a5420>没有带武器的人能去清，等配枪、等牠离开或玩家处理</cwplog.302a5420>
   <cwplog.35f358b7>里面有</cwplog.35f358b7>
   <cwplog.4965a991>[0]，但没有带武器的人能去补 → 没带武器的还是不派，用无线电求援｜[1]</cwplog.4965a991>

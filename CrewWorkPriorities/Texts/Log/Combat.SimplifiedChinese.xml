@@ -74,10 +74,8 @@
   <!-- Combat/Armory/Sidearm.Trip.cs -->
   <cwplog.b446dea8>[0] 没拿到 [1]（路线不通或被拿走）→ 先找别把</cwplog.b446dea8>
   <!-- Combat/Boarding/BattleDoors.cs -->
-  <cwplog.3fbcdadb>进入战斗（敌人在船外）→ 关上 [0] 扇舱间的门[1]</cwplog.3fbcdadb>
   <cwplog.407a05c3>战斗关门</cwplog.407a05c3>
   <cwplog.7c9e53b2>战备水密门</cwplog.7c9e53b2>
-  <cwplog.92e17253>，[0] 扇有人站在门口，等一下再关</cwplog.92e17253>
   <!-- Combat/Boarding/Boarding.Board.cs -->
   <cwplog.cba1c131>[0] 在敌船 [1] [2]（敌人 [3]：[4]）→ [5]（[6]；自身风险 [7]）跟进</cwplog.cba1c131>
   <!-- Combat/Boarding/Boarding.WaterLines.cs -->
@@ -94,15 +92,11 @@
   <cwplog.a47b6d38>自身风险 [0]；离我们的船 [1] 秒）</cwplog.a47b6d38>
   <!-- Combat/Boarding/Extract.cs -->
   <cwplog.52438d07>[0] 从敌船 [1] 救回来了</cwplog.52438d07>
-  <!-- Combat/Boarding/RescueFight.cs -->
-  <cwplog.a4285aea>[0]：[1] 进了[2]，[3] 在里面 → 先清除入侵者</cwplog.a4285aea>
-  <cwplog.bbdedaee>[0]：[1] 在 [2] 身边（[3]）→ 先清除入侵者，再让人进去救</cwplog.bbdedaee>
   <!-- Combat/CloseCombat/CloseCombat.Discipline.cs -->
   <cwplog.727ab81a>[0] 先不开火（[1]，[2] 米）：打得中的机会 [3]%（散布 ±[4]°、武器技能 [5]），等牠近一点</cwplog.727ab81a>
   <!-- Combat/CloseCombat/CloseCombat.FireLine.cs -->
   <cwplog.2440fee0>[0] @ [1]：[2] 在射线或落点上（[3]）→ 不开炮（muzzlefrom）</cwplog.2440fee0>
   <cwplog.74e3f0b2>[0] @ [1]：[2] 离射线或落点不到 [3] 米 → 不开炮</cwplog.74e3f0b2>
-  <cwplog.ab81093a>[0] 暂停开火（[1]）：[2]，打不到就不浪费弹药</cwplog.ab81093a>
   <cwplog.faae175d>[0] @ [1]：[2]，打不到 [3] → 不开炮（省炮弹）</cwplog.faae175d>
   <!-- Combat/CloseCombat/CloseCombat.Gate.cs -->
   <cwplog.05eb5c6e>[0] 在射线上或爆炸范围内</cwplog.05eb5c6e>
@@ -114,10 +108,6 @@
   <cwplog.c2b142a5>在射线上</cwplog.c2b142a5>
   <!-- Combat/CloseCombat/CloseCombat.Guests.cs -->
   <cwplog.4374c046>开火</cwplog.4374c046>
-  <!-- Combat/CloseCombat/CloseCombat.Shooters.cs -->
-  <cwplog.02dbbbb7>刚误伤过队友，先停火 [0] 秒</cwplog.02dbbbb7>
-  <cwplog.9a06d0d7>已经有 [0] 人在打（同一只在船内最多 [1] 个射手）</cwplog.9a06d0d7>
-  <cwplog.a710427c>[0] 暂停开火（[1]）：[2]</cwplog.a710427c>
   <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
   <cwplog.d5725f15>有人</cwplog.d5725f15>
   <!-- Combat/CloseCombat/CloseCombat.cs -->
@@ -205,12 +195,8 @@
   <cwplog.a214419d>炮口</cwplog.a214419d>
   <cwplog.f0b89dd0>炮口射线</cwplog.f0b89dd0>
   <!-- Combat/Turrets/Gunnery.Board.cs -->
-  <cwplog.0096528f>租约结束</cwplog.0096528f>
   <cwplog.9e3f6259>收到玩家指令</cwplog.9e3f6259>
-  <cwplog.a08e04a7>玩家接手</cwplog.a08e04a7>
-  <cwplog.b35f580e>被叫去做别的（[0]）</cwplog.b35f580e>
   <!-- Combat/Turrets/Gunnery.Draft.cs -->
-  <cwplog.04f3a7c2>到不了炮塔</cwplog.04f3a7c2>
   <cwplog.ce9fe8e7>炮塔值班</cwplog.ce9fe8e7>
   <!-- Combat/Turrets/Gunnery.Fight.cs -->
   <cwplog.ab8e4237>战斗</cwplog.ab8e4237>
@@ -242,21 +228,10 @@
   <cwplog.ea74f4e9>看不到是谁在打</cwplog.ea74f4e9>
   <cwplog.eb9ee2d3>[0] 秒内打不停对方</cwplog.eb9ee2d3>
   <cwplog.ec45c586>没有炮能还击</cwplog.ec45c586>
-  <!-- Combat/Turrets/Gunnery.Leases.cs -->
-  <cwplog.38e756fe>炮位交给原版（工作板的炮位没开）</cwplog.38e756fe>
-  <cwplog.9b1f9cb8>没接（[0]）</cwplog.9b1f9cb8>
-  <cwplog.eb32dc4e>玩家在用 [0]</cwplog.eb32dc4e>
-  <cwplog.f134f6f9>已关闭</cwplog.f134f6f9>
   <!-- Combat/Turrets/Gunnery.Plan.cs -->
   <cwplog.9fce59fc>规划错误：[0] 有 [1] 个岗位（[2]）</cwplog.9fce59fc>
   <!-- Combat/Turrets/Gunnery.Posts.cs -->
   <cwplog.212bb38d>无法行动</cwplog.212bb38d>
-  <cwplog.e5487ab4>有伤员要医官看</cwplog.e5487ab4>
-  <!-- Combat/Turrets/Gunnery.Sector.cs -->
-  <cwplog.27c8e429>伤势严重，先去治疗</cwplog.27c8e429>
-  <cwplog.51fbc34a>炮塔暂时不能用（起火、进水或缺氧）</cwplog.51fbc34a>
-  <cwplog.7f31bbac>[0] 秒没有敌踪</cwplog.7f31bbac>
-  <cwplog.eb683e70>第二炮手 [0] 从 [1] 下来（[2]）</cwplog.eb683e70>
   <!-- Combat/Turrets/Gunnery.Standby.cs -->
   <cwplog.d76ac214>医疗回报</cwplog.d76ac214>
   <!-- Combat/Turrets/PreciousRounds.Crew.cs -->

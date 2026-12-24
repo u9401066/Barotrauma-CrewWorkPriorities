@@ -1,7 +1,7 @@
 // contract 2.22.3 C0 (SPEC-2.22.3 §4.6, §8.3). Owner after C0: K2. Called by LiveCheck's group "設定選單" (DevTest.LiveCheck.cs,
 // integrator). Smoke and edge checks on this round's real state, read-only, only failures print; no logic mirrored from the
 // code under test.
-// 2.22.3 K2 (§8.3): labels in three languages (CWP's own Texts/Settings packs, loaded quietly first: Ref R29 TextManager.cs
+// 2.22.3 K2 (§8.3): labels in three languages (CWP's own packs, loaded quietly first: Ref R29 TextManager.cs
 // TextPacks, TextPack.VerifyLoaded), every section has a tab, the presets name known keys, the snapshot's values against what
 // Config and the Fixes switches hold now, access by owner, the master gate (patched methods, leases) and the wire's round trip on the real snapshot.
 using Barotrauma;
@@ -55,18 +55,11 @@ namespace CrewWorkPriorities
             Check("設定選單 每個設定都有三種語言的名稱", ok, "標籤 " + string.Join("、", parts));
         }
 
-        /// <summary>CWP's Texts/Settings packs of a language, each loaded (VerifyLoaded first: the Texts getter would log a line).</summary>
+        /// <summary>CWP's own packs of a language, each loaded (VerifyLoaded first: the Texts getter would log a line).</summary>
         private static List<TextPack> OwnSettingsPacks(string language)
         {
-            var list = new List<TextPack>();
-            if (!TextManager.TextPacks.TryGetValue(new LanguageIdentifier(language.ToIdentifier()), out var packs)) { return list; }
-            foreach (var pack in packs)
-            {
-                string path = pack?.ContentFile?.Path?.Value;
-                if (path == null || path.Replace('\\', '/').IndexOf("/Texts/Settings/", StringComparison.OrdinalIgnoreCase) < 0) { continue; }
-                pack.VerifyLoaded();
-                list.Add(pack);
-            }
+            var list = PhraseTexts.Packs(language).ToList();
+            foreach (var pack in list) { pack.VerifyLoaded(); }
             return list;
         }
 

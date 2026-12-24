@@ -14,7 +14,6 @@
   <cwplog.172f1d40> (not found) → off: the "name; order" line isn't swallowed (vanilla says the player isn't found, the request is taken all the same)</cwplog.172f1d40>
   <cwplog.abe2b2f8> (not found) → off: the recipe a client reports (!need &lt;product&gt; still works)</cwplog.abe2b2f8>
   <!-- Foundation/Compatibility/Compat.Settings.cs -->
-  <cwplog.0f2d3f2c>Settings sync: cwp.cfg.get/set bound (LuaCs Networking)</cwplog.0f2d3f2c>
   <cwplog.102077cd>[0] is not the host and doesn't have every permission</cwplog.102077cd>
   <cwplog.11a55bb7>read</cwplog.11a55bb7>
   <cwplog.1894c931>Can't read the settings request ([1]) from [0] (not format [2]? further ones of the kind aren't mentioned)</cwplog.1894c931>
@@ -34,18 +33,14 @@
   <cwplog.a7153246>The check failed: [0]</cwplog.a7153246>
   <!-- Foundation/Compatibility/ContentFixes.Extinguisher.cs -->
   <cwplog.05d92e4d>compatibility fix (extinguishers)</cwplog.05d92e4d>
-  <cwplog.ac7afd2d>"[1]" of [0]: spraying someone doesn't put out the flames on them (the definition lacks vanilla's effect) → added: burning goes down [2] a second, as in vanilla</cwplog.ac7afd2d>
   <!-- Foundation/Compatibility/ContentFixes.Modifiers.cs -->
-  <cwplog.53d96d0e>[1] of [0]: the protection's type field says [2], which is an affliction's name → now matched by name (it did nothing before)</cwplog.53d96d0e>
   <cwplog.5b784cb5>compatibility fix (protection)</cwplog.5b784cb5>
-  <cwplog.603def78>[1] of [0]: the protection's name field says [2], which is an affliction type → now matched by type (it did nothing before)</cwplog.603def78>
-  <cwplog.e0876d46>the body of character "[0]"</cwplog.e0876d46>
   <!-- Foundation/Compatibility/ContentFixes.Skills.cs -->
   <cwplog.710c9048>compatibility fix (skills)</cwplog.710c9048>
-  <cwplog.e06445da>"[1]" of [0]: a skill bonus for [2], a skill the game doesn't have → changed to [3] ([4], it did nothing before)</cwplog.e06445da>
+  <!-- Foundation/Compatibility/ContentFixes.Source.cs -->
+  <cwplog.fdb31f78>compatibility fix (definitions)</cwplog.fdb31f78>
   <!-- Foundation/Compatibility/ContentFixes.cs -->
   <cwplog.87afd33b>compatibility fix (scanner)</cwplog.87afd33b>
-  <cwplog.c4714bbf> (unknown mod)</cwplog.c4714bbf>
   <cwplog.df442e9a>compatibility fix</cwplog.df442e9a>
   <!-- Foundation/Compatibility/Facts/IntegrationData.cs -->
   <cwplog.31158d95>integration data [0]</cwplog.31158d95>
@@ -155,6 +150,8 @@
   <cwplog.5f6ade51>work scheduling and restocking</cwplog.5f6ade51>
   <cwplog.d9b9b84a>stock targets</cwplog.d9b9b84a>
   <cwplog.ee827493>[CWP 稽核] [[0]] [1] (mechanism: [2])</cwplog.ee827493>
+  <!-- Foundation/Diagnostics/ConsoleLog.cs -->
+  <cwplog.40434952>the console file can't be written, no more of it this time: [0]</cwplog.40434952>
   <!-- Foundation/Diagnostics/LogFile.cs -->
   <cwplog.64e29223>Can't write the log file, not writing any more until the next server start: [0]</cwplog.64e29223>
   <!-- Foundation/Diagnostics/ModLog.cs -->

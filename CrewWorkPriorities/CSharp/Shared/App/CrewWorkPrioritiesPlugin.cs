@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
                 try { ConsumptionFile.Load(); }
                 catch (System.Exception e) { ModLog.Error("消耗紀錄讀取", e); }
                 // Lua mods have patched by now: which of them (and of the C# mods) touch CWP's methods.
-                CompatReport.RoundStarted();
+                if (CompatReport.RoundStarted()) { LoadLines.Round(); }
                 Integrations.RoundStarted();
                 // 2.21.1: the round's opening line (version, sub, crew, every switch).
                 Outcomes.RoundStarted();
@@ -111,10 +111,15 @@ namespace CrewWorkPriorities
                         StartWarmUp();
                     }
                     GameNames.Look();
+                    // 2.27.0: before the test: a client's file too is written while he plays, not at the round's end.
+                    LogFile.Tick();
+                    ConsoleLog.Tick();
+#if CLIENT
+                    QuietConsole.Tick();
+#endif
                     if (!Config.IsAuthority) { return null; }
                     SayWarmUp();
                     ModList.Tick();
-                    LogFile.Tick();
                     // 2.25.1: LuaCs calls this in a pause too (single player); the crew's clock stands still then (GameClock).
                     if (CoroutineManager.Paused) { return null; }
                     Perf.FrameMark.Open();
@@ -129,7 +134,7 @@ namespace CrewWorkPriorities
         public void OnLoadCompleted()
         {
             // Orders/jobs/items from other mods are only guaranteed to exist once loading is done.
-            // 2.22.2: the load lines are key lines (a bare "[CWP] …" line is Detail since the review fix of LogAreas.IsKeyTag).
+            // 2.27.0: the console gets one line for the whole load (LoadLines, at the end) and what went wrong; the rest is in the log file.
             Config.Report(Config.Load());
             // 2.25.1: loaded into a round that already runs (a tutorial, a reload): its start, which decides, is past.
             if (GameMain.GameSession?.IsRunning == true)
@@ -142,15 +147,21 @@ namespace CrewWorkPriorities
 #if CLIENT
             ModSettingsTab.Start();
 #endif
-            Log.Key(LogArea.Other, $"[CWP] 物品目錄：掃描 {ItemCatalog.Count} 個物品（含模組），依功能分類；cwp_catalog 可輸出檢查", Color.LightGreen);
-            Log.Key(LogArea.Other, "[CWP] 相容性報告會在第一回合開始時列出（Lua 模組那時才裝好補丁）；cwp_compat 隨時可看", Color.LightGreen);
+            Log.Detail(LogArea.Other, $"[CWP] 物品目錄：掃描 {ItemCatalog.Count} 個物品（含模組），依功能分類；cwp_catalog 可輸出檢查", Color.LightGreen);
             // 2.22.0: every tie to code CWP doesn't compile against (patch targets, reflection), green when all held, then one
             // red line per failure saying what is switched off (Bindings). Neurotrauma's contract is added once a round.
             Compat.Bind();
             // 2.22.3 C0 (§3.5): the settings sync's receives on the server (Compat.Settings, K2).
             Compat.BindSettings();
-            Log.Line(Bindings.Line(), Bindings.Failed == 0 ? Color.LightGreen : Color.Red);
+            if (Bindings.Failed == 0) { Log.Detail(LogArea.Safety, Bindings.Line(), Color.LightGreen); }
+            else { Log.Problem(LogArea.Safety, Bindings.Line()); }
             Bindings.SayFailures();
+            LoadLines.Loaded();
+            // 2.27.0 (<RuntimeFixes quietf3>): after the settings, before LuaCs runs the Lua mods and their prints.
+            if (Fixes.QuietF3.On) { ConsoleLog.Start(); }
+#if CLIENT
+            QuietConsole.Start();
+#endif
             firstFrame = true;
         }
 
@@ -185,7 +196,7 @@ namespace CrewWorkPriorities
         {
             if (warmUp == null || !warmUp.Finished(out int count, out int missed, out double seconds)) { return; }
             string left = missed > 0 ? $"（{missed} 個沒成功，第一次用到時再編譯）" : "";
-            Log.Key(LogArea.Other, $"[CWP] 預先編譯：{count} 個方法，{seconds:0.0} 秒{left}", Color.LightGreen);
+            Log.Detail(LogArea.Other, $"[CWP] 預先編譯：{count} 個方法，{seconds:0.0} 秒{left}", Color.LightGreen);
         }
 
         public void PreInitPatching() { }
@@ -209,12 +220,16 @@ namespace CrewWorkPriorities
 #if CLIENT
             // 2.25.0 S1: vanilla's Settings menu keeps no page (and no reference) of an unloaded CWP.
             ModSettingsTab.Stop();
+            QuietConsole.Stop();
 #endif
             RoundGate.Remove();
             Modules.LetGo();
             // 2.22.2 review (runtime-4): the last lines (a reload's, a shutdown's) are written before the assembly goes.
             try { LogFile.Flush(); }
             catch (System.Exception) { /* disposing: nothing more to do */ }
+            // 2.27.0: lets go of the game's hook, or this assembly would stay in memory.
+            try { ConsoleLog.Stop(); }
+            catch (System.Exception) { /* the same */ }
         }
     }
 }

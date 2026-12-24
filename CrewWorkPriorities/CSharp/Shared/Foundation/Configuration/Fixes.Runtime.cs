@@ -38,6 +38,12 @@ namespace CrewWorkPriorities
         /// </summary>
         public static readonly Switch Precompile = Add("RuntimeFixes", "warmup", true, "預先編譯");
         /// <summary>
+        /// quietf3 (2.27.0 Q, default off): F3 on this machine shows each kind of line from the game and other mods once and counts the rest
+        /// (QuietConsole; everything goes to a console_ file, ConsoleLog), and two harmless kinds of warnings of other mods' definitions
+        /// are taken away at their source (ContentFixes.AtSource). Read when CWP is loaded. Off: the game's console, no file.
+        /// </summary>
+        public static readonly Switch QuietF3 = Add("RuntimeFixes", "quietf3", false, "F3 收起雜訊");
+        /// <summary>
         /// settingsmenu (2.22.3 C0, SPEC §6; K1): the "CWP 設定" button in the pause menu on this machine (read per machine at
         /// launch, the server too since the 2.22.3 review: it answers reason=disabled when its own was off at launch).
         /// </summary>

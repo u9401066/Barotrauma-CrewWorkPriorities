@@ -5,6 +5,7 @@ GameSession|StartRound|LevelData,Boolean|RoundGate|prefix=StartRoundPrefix
 SaveUtil|SaveGame|CampaignDataPath,Boolean|CampaignSave|postfix=SavedPostfix
 [client] GUI|TogglePauseMenu||SettingsMenu|postfix=PauseMenuPostfix
 [client] SettingsService|Save|*|ModSettingsTab|prefix=SavePrefix
+[client] DebugConsole|AddMessage|ColoredText|QuietConsole|prefix=AddMessagePrefix
 [server] GameServer|SendChatMessage|*|SpokenLines|prefix=BroadcastPrefix;finalizer=BroadcastFinalizer
 [server] GameServer|SendDirectChatMessage|ChatMessage,Client|SpokenLines|prefix=DirectPrefix
 AIObjectiveFixLeaks|IsValidTarget|Gap,Character,Boolean|TaskSpawner|postfix=FixLeaksValidPostfix

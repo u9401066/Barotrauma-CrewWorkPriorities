@@ -145,11 +145,12 @@ The [architecture notes](docs/ARCHITECTURE.md) have the detail behind each box.
   folder first**. Your own settings live in `ModConfigs/CrewWorkPriorities/settings.xml` and survive the update. If old
   source files stay behind, the mod won't load.
 
-**Did it work?** When the game starts, the console shows `[CWP] settings loaded: …` with the number of sections read and the
-warnings. Once the first round starts, `[CWP 相容]` lists any other mods that change the same methods. If both lines are
-missing, LuaCs isn't enabled or may not run C#. If it says `Compilation failed`, the game and LuaCs versions probably
-don't match. On a server or in single player, `[CWP] compiled ahead: … methods, … s` appears a few seconds after you enter the
-lobby or the game: CWP got itself ready in the background, so that the first round doesn't have to (`<RuntimeFixes warmup>`).
+**Did it work?** When you enter a lobby or a game, the console shows one line, `[CWP] … loaded: …`, with the version, the settings
+sections read, how many settings you changed and how many patches were bound. Once the first round starts, a `[CWP 相容]` line says
+how many mods it adapts to and how many methods it shares with other mods (`cwp_compat` lists them); it's in F3 in single player,
+for a host in the server's log file. If the first line is missing, LuaCs isn't enabled or may not run C#. If it says `Compilation
+failed`, the game and LuaCs versions probably don't match. On a server or in single player CWP then gets itself ready in the
+background, so that the first round doesn't have to (`<RuntimeFixes warmup>`; the log file says when it is done).
 
 | Way to play | What CWP does there (2.26.0) |
 | --- | --- |
@@ -406,6 +407,10 @@ page (`docs/images/cards/`). The Mermaid sources, with the files each was checke
   still sets one gets one note per server start.
 - **A quieter console:** only problems and key lines print by default. `cwp_log <area> detail` opens an area's detail
   lines, and every line is still written to `ModConfigs/CrewWorkPriorities/logs`.
+- **F3 without other mods' noise (off by default):** with **Fold noise in F3** (`<RuntimeFixes quietf3>`) your F3 shows each kind of line
+  from the game and other mods once and counts the rest in one row. Errors and the answers to your commands always show. All of it is in a
+  `console_` file in the same folder; look through such a file before you post it, the game writes your account's name into it.
+  `cwp_log f3` shows every line again, `cwp_log f3 key` folds them, also without the setting.
 
 At 2.26.0 there are 329 feature switches, 382 values, 18 for upkeep and the 48 kept ones. Every key, its kind, default, range, when it
 applies and its labels: [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md).
@@ -417,7 +422,7 @@ applies and its labels: [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md)
 | `cwp_status` | What each bot is doing and will do next, what it carries, jobs nobody covers, whether every feature is working, and the audit of this round |
 | `cwp_board` | The work board: open tasks, who holds what, what can't be covered. `who`, `why <bot \| task>` (the lives gained, what is subtracted, the runner-up), `log [n]`, `check` (the self-checks, read-only; also run at each round's end), `on`/`off`/`shadow [kind]`, `minds`, `trait <name> <trait>`, `record on\|off`, `dump` |
 | `cwp_config` | Your `ModConfigs` settings file: `get`, `set`, `reset <section>.<attribute>`, `schema`, `import <file>`, `preset vanilla\|balanced\|autonomy\|prev` |
-| `cwp_log` | Which console areas print detail; `cwp_log <area\|all> key\|detail\|off` |
+| `cwp_log` | Which console areas print detail; `cwp_log <area\|all> key\|detail\|off`; `cwp_log f3 [key]`: your own F3 |
 | `cwp_compat` | Which other mods (C# and Lua) change the same game methods, vanilla originals another mod skipped, small methods changed so late that CWP may have missed it (2.26.0), and each mod adapter's fixes |
 | `cwp_mods` | How CWP covers each of your mods: its own data, recognised by function, boats and places, nothing for the bots; what it recognised in it and what is known to go wrong (also written to `reports/mods.txt`) |
 | `cwp_medical` | What CWP knows about every affliction (vanilla and mods), what treats it and where that knowledge comes from; the full list goes to `medical.txt` |

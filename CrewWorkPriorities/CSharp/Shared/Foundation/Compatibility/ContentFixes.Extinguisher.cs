@@ -45,8 +45,7 @@ namespace CrewWorkPriorities
         private static bool Is(XElement element, string name) => element.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>Vanilla reads attributes ignoring case.</summary>
-        private static string Attribute(XElement element, string name) =>
-            element.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase))?.Value;
+        private static string Attribute(XElement element, string name) => Written(element, name)?.Value;
 
         private static float Number(XElement element, string name) =>
             float.TryParse(Attribute(element, name), NumberStyles.Float, CultureInfo.InvariantCulture, out float value) ? value : 0f;
