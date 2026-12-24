@@ -207,6 +207,9 @@ switches, and what went wrong:
 [CWP RESULT] v=2.21.3 lc_fail=0 lc_none=1 lost=1 exc=0 perf_max=47.1@schedule audit=4
 ```
 
+Since 2.27.0 a counter that is 0 isn't written, so every field in the line says something; only `persist_ok` (0: a read failed) and
+`warm` always are.
+
 Since 2.22.4 the RESULT line also carries (each only when its part ran):
 - frame and phases (`<RuntimeFixes slicer>`): `frame_max` (worst CWP ms in one engine frame), `frame_slow` (frames over
   8 ms), `phase_max` (slowest phase run), `lazy` (runs of the old 1 Hz chain; with the slicer on it should stay 0),
@@ -220,8 +223,7 @@ Since 2.22.4 the RESULT line also carries (each only when its part ran):
   percent of CWP's methods that `<RuntimeFixes warmup>` had compiled when the round began; −1: it is off).
 - the longest call (2.26.0): `perf_max_jit` and `perf_max_gc`, what of `perf_max` was compiling and waiting for the garbage
   collector, in ms; `perf_max=…@phase-3` is a phase of the second by its number (as in 「相位 3 火警與派工」).
-- machines: `l3_looser` (the bot machine looser than the old checks: must be 0), `mach_bad`, `mach_inv`, `lease_bad`,
-  `ship_diff`.
+- machines: `l3_looser` (the bot machine looser than the old checks: must be 0), `mach_bad`, `mach_inv`, `lease_bad`.
 - incidents: `inc_breach`, `inc_fire`, `inc_unexplained` (unstaffed with no stated reason while someone was free).
 - old damage paths (until 2.22.8): `oldpath=a/b/c/d/e/f/g/h/i` (the 損管舊路徑 round line, the evidence for D2). P1/P2 were
   deleted in 2.22.9; the field is gone and `shared=` (seconds of the shared judgement, P3) and `sealsafety=` (the A2
@@ -229,12 +231,9 @@ Since 2.22.4 the RESULT line also carries (each only when its part ran):
 
 Since 2.22.5 also:
 - open water (`<IncidentFixes waterparty>`): `water_cover` (water calls answered by a board party), `water_nobody` (dead
-  letters: nobody could go), `water_diff` (the old reinforcement rule and the board disagreed: the evidence for deleting
-  `waterparty` in 2.22.9; every disagreement should be the board's richer inputs: monsters, the risk cap, StayInside).
+  letters: nobody could go).
 - recovery (`<IncidentFixes recovery recoverydoors>`): `recov_done`, `recov_overdue`, `recov_doors` (doors reopened).
 - survey (`<IncidentFixes survey>`): `clue_expired` (clues nobody looked at within `cluehorizon`).
-- mirrors (`<MachineFixes mirrors>`, 2.22.5 review): `mirror_illegal` (escort or warden writes the table does not allow:
-  must be 0) and `mirror_late` (the most mirror runs past their horizon at one sweep).
 
 Since 2.22.6 also:
 - care on the work board (`<CareFixes careplan explicitstakes rescueboard>`): `care_patients` (patients with a plan this

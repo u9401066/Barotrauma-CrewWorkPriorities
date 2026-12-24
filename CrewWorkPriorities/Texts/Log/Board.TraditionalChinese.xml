@@ -50,7 +50,6 @@
   <cwplog.199fb7c0>標籤 [0] 的選項應是 [1]，目標建成 [2]（列表圖示可能不對）</cwplog.199fb7c0>
   <!-- Board/Feed/WorkFeed.cs -->
   <cwplog.0d0bdbfa>工作板超過 [0] 件，生命和船的工作照收（沒有可以先丟的雜務）</cwplog.0d0bdbfa>
-  <cwplog.a1502921>WorkFeed 訂閱者</cwplog.a1502921>
   <!-- Board/Incidents/IncidentBook.Hazard.cs -->
   <cwplog.3a5462ef>[0] → 已派，但這個艙沒有補洞的租約</cwplog.3a5462ef>
   <cwplog.b54d6922>[0] → 已控制，但還有火源</cwplog.b54d6922>
@@ -116,9 +115,6 @@
   <cwplog.b53bd379>卡住但沒人可換（照做，不交出）：[0]：[1] [2]</cwplog.b53bd379>
   <!-- Board/Leases/Leases.cs -->
   <cwplog.5fe6a6aa>工作板重置（[0]）</cwplog.5fe6a6aa>
-  <!-- Board/Machines/Mirrors.cs -->
-  <cwplog.68f5133d>鏡像不合法的轉移：[0] [1] → [2]（[3]）</cwplog.68f5133d>
-  <cwplog.8b69a504>狀態鏡像</cwplog.8b69a504>
   <!-- Board/Machines/Tracked.cs -->
   <cwplog.6cbe7429>不變式：[0] [1]</cwplog.6cbe7429>
   <!-- Board/Minds/Minds.Cost.cs -->

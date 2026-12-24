@@ -29,10 +29,6 @@ namespace CrewWorkPriorities
         internal static readonly Identifier Deconstruct = "deconstructitems".ToIdentifier();
         /// <summary>Vanilla's order: fix leaks.</summary>
         internal static readonly Identifier FixLeaks = "fixleaks".ToIdentifier();
-        /// <summary>Vanilla's order: repair systems.</summary>
-        internal static readonly Identifier Repair = "repairsystems".ToIdentifier();
-        /// <summary>Vanilla's order: pump water.</summary>
-        internal static readonly Identifier Pump = "pumpwater".ToIdentifier();
         /// <summary>CWP's hidden order: carrying a patient.</summary>
         internal static readonly Identifier Carry = "cwpcarry".ToIdentifier();
         /// <summary>CWP's hidden order: a door job.</summary>

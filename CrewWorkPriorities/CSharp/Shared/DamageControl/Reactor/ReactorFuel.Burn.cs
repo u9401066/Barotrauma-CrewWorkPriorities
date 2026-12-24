@@ -82,12 +82,6 @@ namespace CrewWorkPriorities
         /// <summary>For the smoke check: this watched reactor could burn up any leftover (<see cref="CouldBurnUp"/>).</summary>
         internal static bool BurnsUpIn(Item reactorItem) => reactorItem != null && watches.TryGetValue(reactorItem, out var watch) && CouldBurnUp(watch);
 
-        /// <summary>
-        /// A rod with <paramref name="percent"/> left keeps burning at least &lt;ReactorFuel lead&gt; seconds at
-        /// <paramref name="rate"/> (% a second); with no burn known, while it is above &lt;ReactorFuel low&gt;.
-        /// </summary>
-        internal static bool Lasts(float percent, float rate) => rate > 0f ? percent / rate > Settings.Lead : percent > Settings.Low;
-
         /// <summary>A refuel rod is worth the trip when it lasts this many lead times (so the next trip is that far away).</summary>
         private const float UsefulLeads = 4f;
         /// <summary>...and at least this many seconds, whatever the lead.</summary>
@@ -96,17 +90,13 @@ namespace CrewWorkPriorities
         /// <summary>How long (s) a rod loaded by a refuel must burn for the trip to be worth it.</summary>
         internal static float UsefulSeconds => Math.Max(Settings.Lead * UsefulLeads, UsefulAtLeast);
 
-        /// <summary>
-        /// A rod with <paramref name="percent"/> left is worth a refuel trip at <paramref name="rate"/>: it burns
-        /// <see cref="UsefulSeconds"/> before it runs out (one that barely outlasts the lead is due again within seconds, or
-        /// a couple of minutes beside another; 12-09 review). With no burn known, <see cref="Lasts"/>.
-        /// </summary>
-        internal static bool Useful(float percent, float rate) => rate > 0f ? percent / rate > UsefulSeconds : Lasts(percent, rate);
-
-        /// <summary><see cref="Lasts(float, float)"/> for one rod at a burn (2.21.0 fixes: in condition points, so thorium and quality rods count right).</summary>
+        /// <summary>The rod keeps burning at least &lt;ReactorFuel lead&gt; seconds at this burn (2.21.0 fixes: in condition points, so thorium and quality rods count right).</summary>
         private static bool Lasts(Item rod, in RodBurn burn) => burn.Outlasts(rod, Settings.Lead);
 
-        /// <summary><see cref="Useful(float, float)"/> for one rod at a burn.</summary>
+        /// <summary>
+        /// The rod is worth a refuel trip at this burn: it burns <see cref="UsefulSeconds"/> before it runs out (one that barely
+        /// outlasts the lead is due again within seconds, or a couple of minutes beside another; 12-09 review).
+        /// </summary>
         private static bool Useful(Item rod, in RodBurn burn) => burn.Outlasts(rod, UsefulSeconds);
 
         /// <summary>

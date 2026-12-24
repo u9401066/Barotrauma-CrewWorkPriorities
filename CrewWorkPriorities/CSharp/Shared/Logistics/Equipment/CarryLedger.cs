@@ -182,13 +182,6 @@ namespace CrewWorkPriorities
             return "身上";
         }
 
-        /// <summary>
-        /// Claims <paramref name="item"/> on <paramref name="bot"/> for <paramref name="owner"/> until the time
-        /// <paramref name="until"/> (<see cref="Permanent"/>: for good). A claim by the same owner replaces the older one.
-        /// </summary>
-        internal static void Claim(Character bot, Item item, string owner, string reason, double until) =>
-            AddClaim(bot, item, new CarryClaim { Owner = owner, Reason = reason, Until = until });
-
         /// <summary>Claims <paramref name="item"/> on <paramref name="bot"/> while <paramref name="holds"/> is true, and <c>grace</c> seconds more.</summary>
         internal static void Claim(Character bot, Item item, string owner, string reason, Func<bool> holds) =>
             AddClaim(bot, item, new CarryClaim { Owner = owner, Reason = reason, Holds = holds, Grace = Settings.Grace });

@@ -81,8 +81,6 @@ namespace CrewWorkPriorities
         public static double FramePeakAt { get; private set; }
         /// <summary>2.22.10: timer sites whose first due time got an offset this round (the 效能 line's 錯開 count).</summary>
         public static int Staggered { get; private set; }
-        /// <summary>2.22.10: DueNow sites outside C0's life-critical table (self-check 計時器 (b); empty: fine).</summary>
-        public static IReadOnlyList<string> StrayNowSites => strayNow;
 
         /// <summary>
         /// True when <paramref name="now"/> reached <paramref name="next"/>; then <paramref name="next"/> becomes now + step.

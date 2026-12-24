@@ -1,8 +1,7 @@
 // contract 2.22.4 C0 (SPEC-2.22.4 §3.3, §4.2). Owner after fan-out: K2 (ShipModeRules.Next; the struct's fields are frozen,
 // append only). C0 adds EnemyFighting and Quiet to the spec's surface: the two after-battle gates (AmmoStock, MedicalCrafting)
 // run while the combat flag still holds, so the mode-based Calm would never let them run (see Quiet). Pure.
-// 2.22.4 K2: Next (priority, settle, docking); the fields appended after EnemyFighting carry the 2.22.3 answers for the
-// shadow comparison ("[CWP 船況] 與舊旗標不一致") and the words of what raised the mode (WithOld).
+// 2.22.4 K2: Next (priority, settle, docking); Why, the words of what raised the mode.
 namespace CrewWorkPriorities
 {
     /// <summary>One second's signals for the ship's mode (L0), read by App/ShipSignalSource.cs (K2) from the game.</summary>
@@ -31,12 +30,6 @@ namespace CrewWorkPriorities
         /// <summary>C0 addition: an enemy-vessel incident is in Detected..Working (IncidentBook.Calm's own term; Quiet reads it).</summary>
         public readonly bool EnemyFighting;
 
-        /// <summary>2.22.4 K2: the 2.22.3 radio crisis (InCombat, Boarded, or Speech.Unsettled's terms), for the shadow comparison.</summary>
-        public readonly bool OldCrisis;
-        /// <summary>2.22.4 K2: the 2.22.3 HomeScope.NeedsHands answer, for the shadow comparison.</summary>
-        public readonly bool OldNeedsHands;
-        /// <summary>2.22.4 K2: the 2.22.3 after-battle gate (IncidentBook.Calm), for the shadow comparison.</summary>
-        public readonly bool OldQuiet;
         /// <summary>2.22.4 K2: what holds the highest signal, in words ("敵船交戰中"; "" when nothing), for the journal line.</summary>
         public readonly string Why;
 
@@ -56,14 +49,14 @@ namespace CrewWorkPriorities
         /// <summary>The signals (the spec's ten, then EnemyFighting).</summary>
         public ShipSignals(bool docked, bool threat, bool engaged, bool flooding, bool abandon, bool deadLetter,
                            bool enemyOpen, bool fireOpen, bool breachOpen, bool recall, bool enemyFighting = false)
-            : this(docked, threat, engaged, flooding, abandon, deadLetter, enemyOpen, fireOpen, breachOpen, recall, enemyFighting, false, false, true, "",
+            : this(docked, threat, engaged, flooding, abandon, deadLetter, enemyOpen, fireOpen, breachOpen, recall, enemyFighting, "",
                   true, false, false, false, false, false)
         {
         }
 
-        /// <summary>Every field (WithOld's and WithGates' copy).</summary>
+        /// <summary>Every field (<see cref="With"/>'s copy).</summary>
         private ShipSignals(bool docked, bool threat, bool engaged, bool flooding, bool abandon, bool deadLetter, bool enemyOpen,
-            bool fireOpen, bool breachOpen, bool recall, bool enemyFighting, bool oldCrisis, bool oldNeedsHands, bool oldQuiet, string why,
+            bool fireOpen, bool breachOpen, bool recall, bool enemyFighting, string why,
             bool peace, bool boarded, bool damageActive, bool fireActive, bool damageHigh, bool enemyHeld)
         {
             Peace = peace;
@@ -83,24 +76,16 @@ namespace CrewWorkPriorities
             BreachOpen = breachOpen;
             Recall = recall;
             EnemyFighting = enemyFighting;
-            OldCrisis = oldCrisis;
-            OldNeedsHands = oldNeedsHands;
-            OldQuiet = oldQuiet;
             Why = why ?? "";
         }
 
-        /// <summary>2.22.4 K2: the same signals with the 2.22.3 answers and the words of what holds the mode.</summary>
-        public ShipSignals WithOld(bool oldCrisis, bool oldNeedsHands, bool oldQuiet, string why) =>
-            new ShipSignals(Docked, Threat, Engaged, Flooding, Abandon, DeadLetter, EnemyOpen, FireOpen, BreachOpen, Recall, EnemyFighting,
-                oldCrisis, oldNeedsHands, oldQuiet, why, Peace, Boarded, DamageActive, FireActive, DamageHigh, EnemyHeld);
-
         /// <summary>
-        /// 2.22.10 (C0, SPEC-2.22.10 §3.6): the same signals with the old flags the private crisis predicates read, so
+        /// 2.22.10 (C0, SPEC-2.22.10 §3.6): the same signals with the words of what holds the mode and the old flags the private crisis predicates read, so
         /// ShipModeRules.Gate can reproduce each of them exactly (App/ShipSignalSource.cs reads them; lint R29 keeps them there).
         /// </summary>
-        public ShipSignals WithGates(bool peace, bool boarded, bool damageActive, bool fireActive, bool damageHigh, bool enemyHeld) =>
+        public ShipSignals With(string why, bool peace, bool boarded, bool damageActive, bool fireActive, bool damageHigh, bool enemyHeld) =>
             new ShipSignals(Docked, Threat, Engaged, Flooding, Abandon, DeadLetter, EnemyOpen, FireOpen, BreachOpen, Recall, EnemyFighting,
-                OldCrisis, OldNeedsHands, OldQuiet, Why, peace, boarded, damageActive, fireActive, damageHigh, enemyHeld);
+                why, peace, boarded, damageActive, fireActive, damageHigh, enemyHeld);
     }
 
     /// <summary>The ship mode's rules (L0, §3.3): the event of a tick and the answers its readers use. Pure.</summary>

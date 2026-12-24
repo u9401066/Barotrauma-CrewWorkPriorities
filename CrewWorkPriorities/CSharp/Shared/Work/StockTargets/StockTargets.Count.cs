@@ -85,9 +85,6 @@ namespace CrewWorkPriorities
         /// <summary>The rows of the last count (the monitor and the live check).</summary>
         internal static IReadOnlyList<Row> Rows => rows;
 
-        /// <summary>Spent fuel rods on the sub that nothing aboard can recycle now (never auto-scrapped; P4's summary names them).</summary>
-        public static IReadOnlyList<(string Name, int Count)> SpentRods => spentRods;
-
         /// <summary>The spent rods in the summary's words ("" when none): 「用完的燃料棒 28（放進拆解箱就會拆）」.</summary>
         public static string SpentRodsWords()
         {

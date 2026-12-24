@@ -244,10 +244,6 @@ namespace CrewWorkPriorities
             nextTick = nextGuard = nextStations = 0;
         }
 
-        /// <summary>The test harness: what is going on with this patient ("" when nothing).</summary>
-        internal static string Describe(Character p) =>
-            JobOf(p) is Job j ? $"{j.Stage}/{j.How}/{j.Carrier?.Name ?? "-"}{(j.Failure != null ? $"（{j.Failure}）" : "")}" : "";
-
         /// <summary>The test harness: the last reason logged for not moving this patient (null: none).</summary>
         internal static string LastNote(Character p) => p != null && notes.TryGetValue(p, out var why) ? why : null;
 

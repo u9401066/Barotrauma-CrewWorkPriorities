@@ -150,12 +150,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The step engine waits with its preparations (a bandage before a cast) while the patient is in arrest and the
-        /// life-savers come first: in play the broken leg's bandage was given before the adrenaline.
-        /// </summary>
-        internal static bool PausesSteps(Character patient, Identifier forAffliction) => PausesSteps(patient, forAffliction, null);
-
-        /// <summary>
-        /// <see cref="PausesSteps(Character, Identifier)"/> for one rescuer. 2.22.8 lifefirst (8M-4): also while the patient's
+        /// life-savers come first: in play the broken leg's bandage was given before the adrenaline. 2.22.8 lifefirst (8M-4): also while the patient's
         /// signs are acute or the life is gone (<see cref="LifeCase"/>), but then only when the rescuer can have one of the
         /// life-savers (otherwise the cast's bandage is still worth giving). In arrest the steps always wait, as before.
         /// </summary>

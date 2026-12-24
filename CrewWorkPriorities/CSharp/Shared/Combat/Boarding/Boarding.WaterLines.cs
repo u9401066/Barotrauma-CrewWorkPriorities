@@ -16,28 +16,6 @@ namespace CrewWorkPriorities
         /// <summary>The water publisher's lines and counts (2.22.5 §10).</summary>
         internal static partial class Water
         {
-            /// <summary>The rule's last reading of a charge (the shadow's comparison).</summary>
-            private readonly struct Note
-            {
-                /// <summary>Game seconds of the reading.</summary>
-                public readonly double At;
-                /// <summary>q_raw.</summary>
-                public readonly float QRaw;
-                /// <summary>Threats near.</summary>
-                public readonly int Threats;
-                /// <summary>The rule asked for help.</summary>
-                public readonly bool Need;
-
-                /// <summary>Builds a reading.</summary>
-                public Note(double at, float qRaw, int threats, bool need)
-                {
-                    At = at;
-                    QRaw = qRaw;
-                    Threats = threats;
-                    Need = need;
-                }
-            }
-
             /// <summary>Seconds between two readings of a charge's turret-lane hold (it asks the gunners, so not every second).</summary>
             private const double LaneEvery = 3.0;
             /// <summary>A charge's dead-letter journal line at most this often (§10.1).</summary>
@@ -49,8 +27,8 @@ namespace CrewWorkPriorities
             /// <summary>The StayInside reason is not said within this long of the window opening (one message per event, §3.1).</summary>
             private const double StaySaidWindow = 30.0;
 
-            /// <summary>The rule's last reading per charge id.</summary>
-            private static Dictionary<int, Note> notes => Mine.notes;
+            /// <summary>The rule's last reading per charge id: when, and whether it asked for help.</summary>
+            private static Dictionary<int, (double At, bool Need)> notes => Mine.notes;
             /// <summary>The live water leases (by id): their end may bring the holder home (<see cref="Ends"/>).</summary>
             private static HashSet<int> waterLeases => Mine.waterLeases;
             /// <summary>Dead letters this round by the reason's kind (the round line's 最常見).</summary>
@@ -73,18 +51,11 @@ namespace CrewWorkPriorities
                 stayWas = holds;
             }
 
-            /// <summary>Remembers the rule's reading of a charge (the shadow compares with it).</summary>
-            private static void Remember(Character c, float qRaw, int n, bool need, double now)
+            /// <summary>Remembers the rule's reading of a charge.</summary>
+            private static void Remember(Character c, bool need, double now)
             {
                 if (notes.Count > 64) { notes.Clear(); }
-                notes[c.ID] = new Note(now, qRaw, n, need);
-            }
-
-            /// <summary>The shadow's words for the board's side: "要求（q 0.42）", "沒有要求（q_raw −0.10）", "沒有讀到".</summary>
-            internal static string Explain(Character charge)
-            {
-                if (charge == null || !notes.TryGetValue(charge.ID, out var note) || GameClock.Now - note.At > 5.0) { return "沒有讀到（不是船外的對象）"; }
-                return note.Need ? $"要求（敵人 {note.Threats}，q_raw {note.QRaw:0.00}）" : $"沒有要求（敵人 {note.Threats}，q_raw {note.QRaw:0.00}）";
+                notes[c.ID] = (now, need);
             }
 
             /// <summary>Game seconds of the rule's last reading of the charge (NaN: none; the self-check's (a) asks only about a charge the publisher read).</summary>
@@ -96,9 +67,6 @@ namespace CrewWorkPriorities
             /// </summary>
             internal static bool Needs(Character charge) =>
                 charge != null && notes.TryGetValue(charge.ID, out var note) && note.Need && GameClock.Now - note.At <= 2.0;
-
-            /// <summary>One disagreement of the old HelpRule with the board (Escort.ShadowHelp).</summary>
-            internal static void NoteDiff() => Diff++;
 
             /// <summary>The most common dead-letter reason this round ("" none).</summary>
             internal static string TopReason()

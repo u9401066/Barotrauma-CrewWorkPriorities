@@ -778,8 +778,6 @@
   <cwptext.b4346f33>燃料棒沒在燒</cwptext.b4346f33>
   <cwptext.ce008123>可以加在旁邊讓舊的燒完</cwptext.ce008123>
   <cwptext.d263e27a>手動控制時只換熱量相同的，船上沒有</cwptext.d263e27a>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenShadow.cs -->
-  <cwptext.45b58711>剩 [0] 秒</cwptext.45b58711>
   <!-- DamageControl/Reactor/ReactorFuel.WardenSpec.cs -->
   <cwptext.da4eaa4d>別的事</cwptext.da4eaa4d>
   <cwptext.ff266223>在顧反應爐</cwptext.ff266223>
@@ -1624,6 +1622,7 @@
   <!-- Logistics/Refuel/Refuel.AirWarn.cs -->
   <cwptext.12464a7e>哨站[0]氧氣只剩 [1]%，哨站沒有供氧的機器，大家回船上或戴面罩！</cwptext.12464a7e>
   <cwptext.1717771c>哨站[0]氧氣只剩 [1]%，這個房間沒有自己的供氧機器（只靠隔壁的空氣），大家回船上或戴面罩！</cwptext.1717771c>
+  <cwptext.45b58711>剩 [0] 秒</cwptext.45b58711>
   <cwptext.678d895e>哨站[0]氧氣只剩 [1]%，[2][3]，供氧跟不上，大家先回船上或戴面罩！</cwptext.678d895e>
   <cwptext.755dd347>哨站[0]氧氣只剩 [1]%，[2][3]，沒有氧氣瓶了，大家回船上或戴面罩！</cwptext.755dd347>
   <cwptext.78fe6059>剩 [0]%</cwptext.78fe6059>

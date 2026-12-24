@@ -1,5 +1,5 @@
 // contract 2.22.5 C0 (SPEC-2.22.5 §3.1 W1/W3, §4.3); 2.22.5 K1: written. Frozen surface: Tick, Danger, Covered, DeadLetters,
-// Diff, Covers and Boarding.Armed. Wiring: Tick in phase 4 after ShipMode.Tick (App/Wiring.cs IncidentsAndShipMode, both
+// Covers and Boarding.Armed. Wiring: Tick in phase 4 after ShipMode.Tick (App/Wiring.cs IncidentsAndShipMode, both
 // slicer modes), Danger as HazardMap.HostileOutside (App/RiskSources.cs). It does not depend on enemyvessel. 2.22.9 (D1):
 // waterparty is retired, always on; with the Boarding kind or the board off the offers are swept and vanilla acts.
 // Ref R48 (EventManager.cs:1081–1104 @ v1.15.40.0: a monster of CombatStrength < 20 is ignored; its outside danger is
@@ -67,8 +67,6 @@ namespace CrewWorkPriorities
             public static int Covered { get => Mine.Covered; private set => Mine.Covered = value; }
             /// <summary>Water offers that went dead-letter this round (死信), one per spell.</summary>
             public static int DeadLetters { get => Mine.DeadLetters; private set => Mine.DeadLetters = value; }
-            /// <summary>Disagreements of the old HelpRule shadow with the board this round (舊規則不同; Escort.ShadowHelp adds them through <see cref="NoteDiff"/>).</summary>
-            public static int Diff { get => Mine.Diff; private set => Mine.Diff = value; }
             /// <summary>Spells of a charge needing help this round (the round line's 求援 N).</summary>
             internal static int Requests { get => Mine.Requests; private set => Mine.Requests = value; }
 

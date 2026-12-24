@@ -183,6 +183,8 @@ flowchart TD
 [CWP RESULT] v=2.21.3 lc_fail=0 lc_none=1 lost=1 exc=0 perf_max=47.1@schedule audit=4
 ```
 
+2.27.0 起，數到 0 的欄位不寫，留在行裡的都有意義；只有 `persist_ok`（0：讀取失敗）和 `warm` 一定會寫。
+
 2.22.4 起 RESULT 行還有（各自的部分有跑才有）：
 - 畫格與分段（`<RuntimeFixes slicer>`）：`frame_max`（CWP 一格畫面用掉最多的毫秒）、`frame_slow`（超過 8 毫秒的格數）、
   `phase_max`（最慢的一段）、`lazy`（舊的每秒一次跑了幾次；分段開著時應該是 0）、`board_avg`／`board_max`（工作板名冊＋求解）、
@@ -193,17 +195,15 @@ flowchart TD
   （工作追蹤和事件紀錄），都是每秒毫秒；`warm`（回合開始時 `<RuntimeFixes warmup>` 已經編譯好百分之幾；−1：沒有開）。
 - 最長的那一次（2.26.0）：`perf_max_jit`、`perf_max_gc`（`perf_max` 裡面編譯、等垃圾回收各幾毫秒）；`perf_max=…@phase-3` 是每秒流程的第幾段
   （就是「相位 3 火警與派工」的 3）。
-- 狀態機：`l3_looser`（bot 狀態機比舊判斷鬆的次數，必須是 0）、`mach_bad`、`mach_inv`、`lease_bad`、`ship_diff`。
+- 狀態機：`l3_looser`（bot 狀態機比舊判斷鬆的次數，必須是 0）、`mach_bad`、`mach_inv`、`lease_bad`。
 - 事故：`inc_breach`、`inc_fire`、`inc_unexplained`（沒人管、沒說原因、又有人有空）。
 - 舊的損管路徑（到 2.22.8 為止）：`oldpath=a/b/c/d/e/f/g/h/i`（回合行「損管舊路徑」，D2 的根據）。P1/P2 在 2.22.9 刪了，
   這個欄位也拿掉，換成 `shared=`（共用判斷 P3 的秒數）和 `sealsafety=`（A2 封洞安全），在損管那行是「共用規則 n 秒、A2 封洞安全 s 秒」。
 
 2.22.5 起還有：
-- 開放水域（`<IncidentFixes waterparty>`）：`water_cover`（水中求援有工作板派人去）、`water_nobody`（死信：沒人能去）、`water_diff`
-  （舊的增援規則和工作板意見不同：2.22.9 刪掉 `waterparty` 的根據；每一次不同都應該是工作板多看了東西：怪物、風險上限、不准出艙）。
+- 開放水域（`<IncidentFixes waterparty>`）：`water_cover`（水中求援有工作板派人去）、`water_nobody`（死信：沒人能去）。
 - 收尾（`<IncidentFixes recovery recoverydoors>`）：`recov_done`、`recov_overdue`、`recov_doors`（重開的門）。
 - 查看（`<IncidentFixes survey>`）：`clue_expired`（查看期限 `cluehorizon` 內沒人去看的線索）。
-- 鏡像（`<MachineFixes mirrors>`，2.22.5 審查）：`mirror_illegal`（陪同或顧爐表不允許的寫入：必須是 0）和 `mirror_late`（一次掃描時最多幾個鏡像超過觀察時限）。
 
 2.22.6 起還有：
 - 醫療上工作板（`<CareFixes careplan explicitstakes rescueboard>`）：`care_patients`（本回合有計畫的病人）、`care_plans`（做過的計畫）、

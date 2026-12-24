@@ -15,9 +15,6 @@ namespace CrewWorkPriorities
     {
         private static ref int acks => ref Mine.acks;
 
-        /// <summary>Acknowledgements said through the minds this round (the smoke check counts them).</summary>
-        internal static int Acks => acks;
-
         /// <summary>Before the order is set: our line will answer it (vanilla's is turned off) when it can be said now.</summary>
         internal static void SetOrderPrefix(AIObjectiveManager __instance, Character ___character, ref bool speak, out bool __state)
         {

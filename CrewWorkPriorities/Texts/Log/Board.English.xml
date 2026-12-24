@@ -50,7 +50,6 @@
   <cwplog.199fb7c0>label [0] should have the option [1] but the goal was built with [2] (the crew list's icon may be wrong)</cwplog.199fb7c0>
   <!-- Board/Feed/WorkFeed.cs -->
   <cwplog.0d0bdbfa>More than [0] jobs on the work board; life and ship work is still taken (no chore to drop first)</cwplog.0d0bdbfa>
-  <cwplog.a1502921>WorkFeed subscriber</cwplog.a1502921>
   <!-- Board/Incidents/IncidentBook.Hazard.cs -->
   <cwplog.3a5462ef>[0] → assigned, but nobody has a leak lease for this room</cwplog.3a5462ef>
   <cwplog.b54d6922>[0] → under control, but something still burns</cwplog.b54d6922>
@@ -116,9 +115,6 @@
   <cwplog.b53bd379>Stuck with nobody to replace them (goes on, not handed over): [0]: [1] [2]</cwplog.b53bd379>
   <!-- Board/Leases/Leases.cs -->
   <cwplog.5fe6a6aa>work board reset ([0])</cwplog.5fe6a6aa>
-  <!-- Board/Machines/Mirrors.cs -->
-  <cwplog.68f5133d>Illegal transition in the mirror: [0] [1] → [2] ([3])</cwplog.68f5133d>
-  <cwplog.8b69a504>state mirror</cwplog.8b69a504>
   <!-- Board/Machines/Tracked.cs -->
   <cwplog.6cbe7429>Invariant: [0] [1]</cwplog.6cbe7429>
   <!-- Board/Minds/Minds.Cost.cs -->

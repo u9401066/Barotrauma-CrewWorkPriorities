@@ -778,8 +778,6 @@
   <cwptext.b4346f33>the rods aren't burning</cwptext.b4346f33>
   <cwptext.ce008123>can be added so the old one burns out</cwptext.ce008123>
   <cwptext.d263e27a>under manual control only a rod with the same heat goes in, none aboard</cwptext.d263e27a>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenShadow.cs -->
-  <cwptext.45b58711>[0] s left</cwptext.45b58711>
   <!-- DamageControl/Reactor/ReactorFuel.WardenSpec.cs -->
   <cwptext.da4eaa4d>something else</cwptext.da4eaa4d>
   <cwptext.ff266223>minding the reactor</cwptext.ff266223>
@@ -1624,6 +1622,7 @@
   <!-- Logistics/Refuel/Refuel.AirWarn.cs -->
   <cwptext.12464a7e>Only [1]% oxygen left in the station's [0] and the station has no oxygen source. Everyone back to the sub or put on a mask!</cwptext.12464a7e>
   <cwptext.1717771c>Only [1]% oxygen left in the station's [0]. That room has no oxygen source of its own (just the air next door), everyone back to the sub or put on a mask!</cwptext.1717771c>
+  <cwptext.45b58711>[0] s left</cwptext.45b58711>
   <cwptext.678d895e>Only [1]% oxygen left in the station's [0]: [2] [3], it can't keep up. Everyone back to the sub or put on a mask!</cwptext.678d895e>
   <cwptext.755dd347>Only [1]% oxygen left in the station's [0]: [2] [3] and there are no tanks left. Everyone back to the sub or put on a mask!</cwptext.755dd347>
   <cwptext.78fe6059>[0]% left</cwptext.78fe6059>

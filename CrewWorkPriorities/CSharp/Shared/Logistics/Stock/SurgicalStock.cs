@@ -52,9 +52,6 @@ namespace CrewWorkPriorities
         /// <summary>Game seconds of the next look (Cadence).</summary>
         private static ref double next => ref Mine.next;
 
-        /// <summary>The rows appended to the targets now (the self-check).</summary>
-        internal static IReadOnlyList<StockTarget> Rows => rows;
-
         /// <summary>The report-only rows now (StockLedger.CountSurgical).</summary>
         internal static IReadOnlyList<(string Item, string Label, int Want)> Reports => reports;
 

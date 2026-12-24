@@ -1,9 +1,6 @@
-// contract 2.22.5 C0 (SPEC-2.22.5 §3.1 W2, §4.3); 2.22.5 K1: written. The spec places these members in Escort.Reinforce.cs;
-// that file is 388 lines, so they live in this part (same class, K1 owns both files). With the board's water offers live
-// (Boarding.Water.Live: <IncidentFixes waterparty>, <IncidentFixes boarding> and the board on for Boarding), the Reinforce send
-// loop is skipped and the old HelpRule runs here as a counted shadow, every 5 s, without LINQ (hot path: tools/hotpaths.txt).
-// The party reading without LINQ (ReadParty, PartiesInto: 2.22.4's loop, Parties() and Charges() as loops, in the same
-// order) serves both paths.
+// 2.22.5 (W2): with the board's water offers live (Boarding.Water.Live) the Reinforce send loop answers only a charge neither
+// publisher does (VesselGap). The party reading without LINQ (ReadParty, PartiesInto: 2.22.4's loop, Parties() and Charges() as
+// loops, in the same order) and the counts of what that loop sends. The rule's comparison with the board went in 2.27.0.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -11,24 +8,13 @@ using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The escort's old reinforcement rule as a shadow of the board's water offers (2.22.5 W2).</summary>
+    /// <summary>The escort's reinforcement rule read on whoever is out there, and what its own loop sends (2.22.5 W2).</summary>
     internal static partial class Escort
     {
-        /// <summary>The shadow's step (s).</summary>
-        private const double ShadowEvery = 5.0;
-
-        /// <summary>The shadow's next run (Cadence.Due).</summary>
-        private static ref double nextShadow => ref Mine.nextShadow;
-        /// <summary>The charges the old rule and the board disagree on now (one line per spell).</summary>
-        private static HashSet<Character> disagreeing => Mine.disagreeing;
-        /// <summary>Scratch: this run's disagreeing charges.</summary>
-        private static readonly HashSet<Character> disagreeNow = new HashSet<Character>();
-        /// <summary>Scratch: the parties (reused by the shadow and the send loop).</summary>
+        /// <summary>Scratch: the parties (reused by the send loop).</summary>
         private static List<Character> parties => Mine.parties;
         /// <summary>Scratch: a party's group (its escorts out and the charge).</summary>
         private static readonly List<Character> partyGroup = new List<Character>();
-        /// <summary>The perf slot (§11: ≤ 0.1 ms every 5 s).</summary>
-        private static readonly Perf.Slot shadowPerf = Perf.Own("增援影子");
 
         /// <summary>Sends by the old Reinforce loop this round (0 while the water offers are live: self-check 開放水域 b).</summary>
         internal static int OwnSends { get => Mine.OwnSends; private set => Mine.OwnSends = value; }
@@ -36,41 +22,6 @@ namespace CrewWorkPriorities
         internal static double LastSendAt { get => Mine.LastSendAt; private set => Mine.LastSendAt = value; }
         /// <summary>2.22.5 recheck 4 (r4b-1): sends by the old loop this round for a charge in the enemy-vessel gap (<see cref="VesselGap"/>).</summary>
         internal static int GapSends { get => Mine.GapSends; private set => Mine.GapSends = value; }
-
-        /// <summary>
-        /// Every 5 s while the water offers are live: HelpRule for each of the parties, compared with Boarding.Water.Answered;
-        /// each disagreement spell is one Detail line "[CWP 增援] 舊規則/工作板不同：…" and counted (water_diff).
-        /// </summary>
-        internal static void ShadowHelp(double now)
-        {
-            if (!Cadence.Due(ref nextShadow, now, ShadowEvery)) { return; }
-            long started = Perf.Begin();
-            try
-            {
-                disagreeNow.Clear();
-                PartiesInto(parties);
-                foreach (var charge in parties)
-                {
-                    // r4b-1: a charge in the enemy-vessel gap is the old loop's own (UpdateReinforce sends for him), not a difference.
-                    if (VesselGap(charge)) { continue; }
-                    string why = ReadParty(charge, null, out _, out _);
-                    // 2.22.5 review (water-7): a charge the vessel publisher covers was answered by the board too (its offers);
-                    // recheck 5 (r5a-1): so is a downed one the Extract publisher answers.
-                    bool board = Boarding.Water.Answered(charge) || Extract.Covers(charge);
-                    // 2.25.1: someone only to be brought home, nobody hostile near: the old rule never asked for that.
-                    if ((why != null) == board || Boarding.Water.Fetching(charge)) { continue; }
-                    disagreeNow.Add(charge);
-                    if (!disagreeing.Add(charge)) { continue; }
-                    Boarding.Water.NoteDiff();
-                    string old = why != null ? $"「{why}」" : "沒有要求";
-                    CrewWorkPriorities.Log.Detail(LogArea.Combat, $"[CWP 增援] 舊規則/工作板不同：{charge.Name} 舊規則 {old} → 工作板 {Boarding.Water.Explain(charge)}");
-                }
-                disagreeing.IntersectWith(disagreeNow);
-                disagreeNow.Clear();
-                parties.Clear();
-            }
-            finally { Perf.End(shadowPerf, started); }
-        }
 
         /// <summary>
         /// HelpRule's reading of one party (2.22.4's send loop, without LINQ): the hostiles near any of the group (its escorts

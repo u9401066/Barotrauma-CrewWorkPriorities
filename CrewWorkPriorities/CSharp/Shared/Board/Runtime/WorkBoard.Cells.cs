@@ -56,8 +56,6 @@ namespace CrewWorkPriorities
         internal static IReadOnlyDictionary<WorkKey, Layer> LastLayers => layers;
         /// <summary>Each offer's stake in the last solve.</summary>
         internal static IReadOnlyDictionary<WorkKey, Stake> LastStakes => stakes;
-        /// <summary>The people aboard at the last solve.</summary>
-        internal static int LastAboard => aboard;
 
         /// <summary>Starts a solve's cells: the switches read once, the memory of the last solve dropped.</summary>
         private static void BeginCells()

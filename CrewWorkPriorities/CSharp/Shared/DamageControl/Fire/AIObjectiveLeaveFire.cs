@@ -81,9 +81,6 @@ namespace CrewWorkPriorities
         /// <summary>Where it is heading, for the log and the test harness: the room (going to a room), or the spot's room.</summary>
         internal Hull Heading => room ?? (float.IsNaN(spotX) ? null : Hull.FindHull(new Vector2(spotX, character.WorldPosition.Y), character.CurrentHull));
 
-        /// <summary>Heading for another room through a door or a hatch (vanilla's go-to), not along the floor.</summary>
-        internal bool ToRoom => room != null;
-
         public AIObjectiveLeaveFire(Character character, AIObjectiveManager objectiveManager, float secondsOut, Hull fled, HashSet<Hull> keepOut = null) : base(character, objectiveManager, 1f)
         {
             this.secondsOut = secondsOut;

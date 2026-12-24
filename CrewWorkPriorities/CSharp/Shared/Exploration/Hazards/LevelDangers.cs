@@ -64,9 +64,6 @@ namespace CrewWorkPriorities
         private static ref int learnt => ref Mine.learnt;
         private static ref int avoided => ref Mine.avoided;
 
-        public static string Summary() =>
-            !Settings.Enabled ? "自動危險迴避：關閉" : $"自動危險迴避：地圖上會傷人的地形 {spots.Count(s => double.IsInfinity(s.Until))} 處、受傷後記下 {learnt} 處、繞開 {avoided} 次";
-
         /// <summary>
         /// The push away from one danger (pure): nothing beyond its size plus the margin, growing to 1 at its edge and inside.
         /// Checked by cwp:selftest.

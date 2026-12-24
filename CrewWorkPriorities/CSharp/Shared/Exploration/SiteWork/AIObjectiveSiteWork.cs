@@ -59,8 +59,6 @@ namespace CrewWorkPriorities
             site = room?.Submarine;
         }
 
-        public string Status => $"{(restore ? $"修復 {site?.Info?.Name}" : $"搜索 {Storage.HullName(room)}")}{(what != null ? $"／{what}" : "")}";
-
         public override float GetPriority()
         {
             if (finished || !Config.Enabled || !Config.IsAuthority || !SiteWork.Settings.Enabled)

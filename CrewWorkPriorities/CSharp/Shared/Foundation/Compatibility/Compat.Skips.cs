@@ -104,9 +104,6 @@ namespace CrewWorkPriorities
         /// <summary>For the live check: the round's calls and skips of a method (0, 0: never seen).</summary>
         internal static (long Calls, long Skipped) SeenOf(string method) => seen.TryGetValue(method, out var n) ? n : default;
 
-        /// <summary>The methods the postfixes reported this round.</summary>
-        internal static int SeenMethods => seen.Count;
-
         /// <summary>Round start: the counts start over.</summary>
         internal static void ResetSkips()
         {

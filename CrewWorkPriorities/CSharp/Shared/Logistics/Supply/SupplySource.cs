@@ -76,9 +76,6 @@ namespace CrewWorkPriorities
         /// <summary>K1: the same ask on behalf of errand <paramref name="key"/> (its own claims are no gate).</summary>
         public SupplyAsk WithKey(WorkKey key) => new SupplyAsk(Taker, User, Patient, Site, Need, Life, Reserve, ByName, FromTaker, For, key);
 
-        /// <summary>A rescue or treatment: the user takes it for the patient (DrawNeed.Rescue; vanilla's search at the patient).</summary>
-        public static SupplyAsk Rescue(Character user, Character patient, bool life) => new SupplyAsk(user, user, patient, null, DrawNeed.Rescue, life);
-
         /// <summary>A surgery's tool or suture: the surgeon takes it, used at <paramref name="site"/> (DrawNeed.Rescue; fetched by name).</summary>
         public static SupplyAsk Surgery(Character surgeon, Character patient, Item site, bool life) =>
             new SupplyAsk(surgeon, surgeon, patient, site, DrawNeed.Rescue, life, 0, true, false, null, default);

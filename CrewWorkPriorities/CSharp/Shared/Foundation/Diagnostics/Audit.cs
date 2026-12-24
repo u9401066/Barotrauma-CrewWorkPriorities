@@ -74,8 +74,6 @@ namespace CrewWorkPriorities
             public const string SubAlert = "船況通報";
             /// <summary>Radio sharing of what the crew knows.</summary>
             public const string Radio = "無線電";
-            /// <summary>The roster's free test.</summary>
-            public const string Roster = "名冊";
             /// <summary>The restock pass and the work scheduler (Loadout, TaskSpawner).</summary>
             public const string Loadout = "工作排程與補貨";
             /// <summary>A one-bot errand latch (RosterSweep.Claim).</summary>

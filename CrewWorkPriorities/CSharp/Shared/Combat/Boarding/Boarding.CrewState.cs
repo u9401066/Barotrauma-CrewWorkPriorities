@@ -60,9 +60,8 @@ namespace CrewWorkPriorities
                 public double LiveSince = double.NaN;
                 public int Covered;
                 public int DeadLetters;
-                public int Diff;
                 public int Requests;
-                public readonly Dictionary<int, Note> notes = new Dictionary<int, Note>();
+                public readonly Dictionary<int, (double At, bool Need)> notes = new Dictionary<int, (double, bool)>();
                 public readonly HashSet<int> waterLeases = new HashSet<int>();
                 public readonly Dictionary<string, int> reasons = new Dictionary<string, int>();
                 public bool stayWas;

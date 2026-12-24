@@ -44,9 +44,6 @@ namespace CrewWorkPriorities
             offers = null;
         }
 
-        /// <summary>There is a catalog.</summary>
-        internal static bool Any => Offers.Count > 0;
-
         /// <summary>Every offer (read on first use; a reader that fails is asked no more).</summary>
         internal static IReadOnlyList<HomeOffer> Offers
         {

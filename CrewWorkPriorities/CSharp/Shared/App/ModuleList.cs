@@ -42,8 +42,6 @@ namespace CrewWorkPriorities
             DomainHost.Register(),
             // 2.22.2: the actuator (it ticks in WorldState.Refreshed, App/Wiring.cs): the last round's trips, kept to compare with.
             Actuator.Register(),
-            // 2.22.5 (C0): the escort/warden mirrors, stepped by their features' writes: the sweep that ends dropped runs.
-            Mirrors.Register(),
             // 2.25.0 (W3): how much of the crew's time is idle, and why (read only).
             IdleWatch.Register(),
 

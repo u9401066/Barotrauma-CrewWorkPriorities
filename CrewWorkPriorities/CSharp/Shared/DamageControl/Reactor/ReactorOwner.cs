@@ -31,13 +31,6 @@ namespace CrewWorkPriorities
         /// <summary>Publishes each reactor's owner offer, re-priced by its need (hot path: no LINQ, no allocation but a label on a mode change).</summary>
         internal static void Publish(double now) => ReactorFuel.PublishOwners(now);
 
-        /// <summary>
-        /// The owner lease's actuation: none. The owner's objectives are started, switched and stopped by its seat at the
-        /// holder's safe point (one lease, several executors in turn), which the actuator (one run per lease, no mode change)
-        /// can't do; so the kind defines no Act and this stays null by design.
-        /// </summary>
-        internal static Actuation Act(BoardLease lease) => null;
-
         /// <summary>PriorityRules set a non-owner's autonomous reactor operate to 0 (counted, said once a minute per bot).</summary>
         internal static void NoteNonOwnerZero(Character bot) => ReactorFuel.NoteNonOwnerZero(bot);
 

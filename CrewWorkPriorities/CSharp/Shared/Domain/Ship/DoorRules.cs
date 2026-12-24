@@ -62,17 +62,5 @@ namespace CrewWorkPriorities
             if (a.Want != b.Want) { return a.Want == DoorWant.Close; }
             return a.At < b.At;
         }
-
-        /// <summary>
-        /// The 2.22.3 reopen rule by the real source (§3.4, D-8.6): true while a door that <paramref name="source"/> moved at
-        /// <paramref name="since"/> is still to be left alone at <paramref name="now"/> (a bot or an automation: 5 s; a player or
-        /// an unknown source: 45 s). NaN <paramref name="since"/> (never moved): false.
-        /// </summary>
-        public static bool Hold(DoorSource source, double since, double now)
-        {
-            if (double.IsNaN(since)) { return false; }
-            double hold = source is DoorSource.Bot or DoorSource.Automation ? BotHold : PlayerHold;
-            return now - since < hold;
-        }
     }
 }

@@ -25,9 +25,6 @@ namespace CrewWorkPriorities
             MaxCondition = maxCondition;
             Heat = heat;
         }
-
-        /// <summary>Percent left.</summary>
-        public float Percent => MaxCondition > 0f ? 100f * Condition / MaxCondition : 0f;
     }
 
     /// <summary>One reactor's reading at one moment.</summary>

@@ -112,9 +112,6 @@ namespace CrewWorkPriorities
         /// <summary>A rescan is due after this many game seconds.</summary>
         private const double Interval = 1.0;
 
-        /// <summary>Game seconds of the last scan (NaN: none this round).</summary>
-        public static double At => front.At;
-
         /// <summary>How many items the last scan walked.</summary>
         public static int Scanned => front.Scanned;
 

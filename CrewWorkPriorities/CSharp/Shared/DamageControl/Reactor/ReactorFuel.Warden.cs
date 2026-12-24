@@ -72,23 +72,6 @@ namespace CrewWorkPriorities
         /// <summary>The wardens by reactor (at most one live lease at a time: IMPL 5.3).</summary>
         private static Dictionary<Item, Warden> wardens => Mine.wardens;
 
-        /// <summary>The Fuel kind's spec (board-solved: the warden is picked from the bots' bids).</summary>
-        public static KindSpec WardenSpec() => new KindSpec(WorkKind.Fuel)
-        {
-            Solver = KindSolver.Board,
-            ParkCap = true,
-            NeedOf = WardenNeed,
-            Cost = WardenCost,
-            Leash = () => Settings.Leash,
-            Band = WardenBand,
-            Present = WardenPresent,
-            OnGrant = WardenGranted,
-            OnPark = WardenParked,
-            OnResume = WardenResumed,
-            OnEnd = WardenEnded,
-            OnRelief = WardenRelief
-        };
-
         /// <summary>The bot holds a reactor's live Fuel lease.</summary>
         internal static bool IsWarden(Character c)
         {

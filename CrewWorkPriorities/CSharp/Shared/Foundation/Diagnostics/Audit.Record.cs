@@ -106,9 +106,6 @@ namespace CrewWorkPriorities
         /// <summary>Losses recorded this round (the "lost=" of [CWP RESULT]).</summary>
         internal static int LostCount => lost.Count;
 
-        /// <summary>The round's losses.</summary>
-        internal static IEnumerable<LostRecord> Losses => lost.Values;
-
         /// <summary>Anomaly lines of one category this round.</summary>
         internal static int Noted(string category) => categories.TryGetValue(category ?? "", out int n) ? n : 0;
 

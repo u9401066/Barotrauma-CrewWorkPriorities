@@ -37,9 +37,6 @@ namespace CrewWorkPriorities
         private static ref bool wayOutNamed => ref Mine.wayOutNamed;
         private static ref string stateKey => ref Mine.stateKey;
 
-        /// <summary>Gunners taken off a gun for the leaks under fire this round (0 but for a forecast that saves the ship).</summary>
-        internal static int CalledOff => calledOff;
-
         /// <summary>The crew is calling the way out, or has just done so: nobody asks the pilot for anything else (Partners.AskPilot).</summary>
         internal static bool CallingAway => !double.IsNaN(losingSince) || GameClock.Now - wayOutAt < AdviceGap;
 

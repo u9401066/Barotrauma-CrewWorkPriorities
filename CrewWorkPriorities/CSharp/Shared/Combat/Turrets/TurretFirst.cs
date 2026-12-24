@@ -91,9 +91,6 @@ namespace CrewWorkPriorities
             if (f.Item != null && !f.Item.Removed && f.Item.Condition > 0f) { firing.Add(f); }
         }
 
-        /// <summary>The firing turrets now (read-only: the live check).</summary>
-        internal static IReadOnlyList<Firing> Now => firing;
-
         /// <summary>
         /// From Gunnery.SweepPostfix (Turret.CrewAIOperate, after vanilla): a managed bot of ours at the controls of one of
         /// our turrets aims at the firing turret it can reach and fires when vanilla's own tests say the shot is good. True:

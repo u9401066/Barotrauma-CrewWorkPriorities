@@ -220,9 +220,6 @@ namespace CrewWorkPriorities
             return list;
         }
 
-        /// <summary>The plugin's own version constant (null: not there; 2.0.14h1 still said 2.0.12).</summary>
-        public static string Version() => Static("NTInfo", "Version")?.ToString();
-
         public static List<string> Addons() =>
             (Dictionary("NTInfo", "RegisteredAddons")?.Keys.Cast<object>() ?? Enumerable.Empty<object>())
             .Concat(Dictionary("NTInfo", "LuaRegisteredAddons")?.Keys.Cast<object>() ?? Enumerable.Empty<object>())

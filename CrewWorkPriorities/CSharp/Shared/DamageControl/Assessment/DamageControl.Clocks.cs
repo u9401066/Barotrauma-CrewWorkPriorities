@@ -41,8 +41,8 @@ namespace CrewWorkPriorities
             public float Volume, Water, Inflow, Pumped, Measured, Seconds = float.PositiveInfinity, Unpowered = float.PositiveInfinity;
             /// <summary>A pump here (not run by signals) that vanilla's pumping out would still turn to full (AIObjectivePumpWater.IsReady).</summary>
             public bool HasPump, DarkPump, IdlePump;
-            /// <summary>What its pumps could take out per second (they stand still while it is dry), and the inflow broken into it lately (2.25.2, the balance under fire).</summary>
-            public float Capacity, Hit;
+            /// <summary>What its pumps could take out per second (they stand still while it is dry; 2.25.2, the balance under fire).</summary>
+            public float Capacity;
             public bool Full => Water >= Volume * 0.98f;
             public float Net => Math.Max(Inflow - Pumped, Measured);
         }

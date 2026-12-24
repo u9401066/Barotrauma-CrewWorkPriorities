@@ -32,9 +32,6 @@ namespace CrewWorkPriorities
         /// <summary>Runs one order may ask for.</summary>
         private const int MaxRuns = 5;
 
-        /// <summary>The open orders (the live check, cwp_home through P1).</summary>
-        internal static IReadOnlyList<CraftOrder> Orders => orders;
-
         /// <summary>TryCraftFor: checks and plans the order, keeps it and offers its first run now; false with why in words.</summary>
         private static bool Order(Character player, ItemPrefab prefab, int count, out string why)
         {

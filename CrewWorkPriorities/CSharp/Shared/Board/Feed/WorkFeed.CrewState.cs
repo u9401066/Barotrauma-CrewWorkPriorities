@@ -16,13 +16,7 @@ namespace CrewWorkPriorities
             public const int Slot = 223;
             public readonly Dictionary<WorkKey, FeedEntry> entries = new Dictionary<WorkKey, FeedEntry>();
             public readonly List<FeedEntry> order = new List<FeedEntry>();
-            public readonly Queue<WorkOffer> deferred = new Queue<WorkOffer>();
-            public int delivering;
-            public long sequence;
             public int live;
-            public int DeferredCount;
-            public int DeferredLost;
-            public int DroppedCount;
         }
     }
 }

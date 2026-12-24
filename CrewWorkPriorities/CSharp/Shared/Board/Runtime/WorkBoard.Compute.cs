@@ -87,22 +87,10 @@ namespace CrewWorkPriorities
         /// <summary>Objective counts per bot at the tick's start (the mutation check).</summary>
         private static Dictionary<Character, int> objectiveCounts => Mine.objectiveCounts;
 
-        /// <summary>The last clearing's bids.</summary>
-        internal static IReadOnlyList<BidRow> LastBids => lastBids;
-
         /// <summary>Perf sub-slots.</summary>
         private static Perf.Slot tickPerf, rosterPerf, chartPerf, mindsPerf, solvePerf, sweepPerf, invariantsPerf, eventsPerf;
         /// <summary>2.26.0: what a solve is made of: the bids, the clearing house, the grants, the recorder (the rest: dead letters, the backlog).</summary>
         private static Perf.Slot bidPerf, matchPerf, grantPerf, recordPerf;
-
-        /// <summary>
-        /// The 1 Hz decision step for the lazy path (2.22.4 §4.3): <see cref="ComputeRoster"/> then <see cref="ComputeSolve"/>.
-        /// </summary>
-        public static void Compute()
-        {
-            ComputeRoster();
-            ComputeSolve();
-        }
 
         /// <summary>
         /// The roster half of the 1 Hz decision step (2.22.4 K1, phase 5 工作板：名冊; connected last in WorldState.Refreshed

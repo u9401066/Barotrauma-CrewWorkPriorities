@@ -292,12 +292,5 @@ namespace CrewWorkPriorities
             for (int i = 0; i < rows.Length; i++) { keys[i] = rows[i].Key; }
             return keys;
         }
-
-        /// <summary>The kept reason of "section.attr" (null: not kept).</summary>
-        public static string KeptReason(string key)
-        {
-            foreach (var k in KeptRows) { if (string.Equals(k.Key, key, System.StringComparison.OrdinalIgnoreCase)) { return k.Reason; } }
-            return null;
-        }
     }
 }

@@ -114,12 +114,6 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The reopen rule by the real source (2.22.3 §3.9, D-8.6, DoorRules.Hold): true while the door's last move is to be left
-        /// alone at <paramref name="now"/>. No change seen: false.
-        /// </summary>
-        internal static bool Holds(Door door, double now) => Last(door, out var source, out double at) && DoorRules.Hold(source, at, now);
-
-        /// <summary>
         /// A press or interact on <paramref name="item"/> (a door or a button) by <paramref name="user"/> (the TryInteract prefix: a
         /// key hit or a forced press). The same user's press of the same item only refreshes its time (a bot at a panel presses
         /// every frame), so the ring isn't flooded. No allocation.

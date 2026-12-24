@@ -152,15 +152,6 @@ namespace CrewWorkPriorities
             c != null && records.Values.Any(r => r.Bot == c && (r.Pending != null || r.State is GearState.Claimed or GearState.Fetching or GearState.Returning ||
                 (r.State == GearState.Restoring && r.Trip != null)));
 
-        /// <summary>One line for cwp_status: the records by state (with why a change back waits or was put off).</summary>
-        internal static string Summary()
-        {
-            if (records.Count == 0) { return "戰備換裝：待命，沒有換上的護甲"; }
-            double now = GameClock.Now;
-            return "戰備換裝：" + string.Join("、", records.Values.Select(r => $"{r.Bot.Name} {SlotWords(r.Slot)} {r.Armour?.Name}（{StateWords(r.State)}" +
-                (now < r.RetryAt ? $"；延後：{r.RetryWhy}" : r.Waiting != null ? $"；等：{r.Waiting}" : "") + "）"));
-        }
-
         /// <summary>
         /// Once a second: the triggers, the records (each state's checks, DISPLACED, the change back), then the planner. The
         /// change back never asks the combatgear switch (IB5): a record made before it was turned off still changes back.

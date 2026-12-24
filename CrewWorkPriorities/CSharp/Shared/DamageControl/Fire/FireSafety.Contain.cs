@@ -26,9 +26,6 @@ namespace CrewWorkPriorities
         /// <summary>Every room of every compartment being shut in right now (rebuilt once a second).</summary>
         internal static IReadOnlyCollection<Hull> ContainedArea => containedArea;
 
-        /// <summary>For cwp_status and the test harness: bots taken out of contained compartments this round.</summary>
-        internal static int Evacuated => evacuated;
-
         /// <summary>The burning room and every room joined to it by an opening without a door (those can't be shut).</summary>
         internal static HashSet<Hull> Compartment(Hull hull)
         {

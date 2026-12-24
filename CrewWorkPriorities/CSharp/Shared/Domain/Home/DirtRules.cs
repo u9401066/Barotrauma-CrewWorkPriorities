@@ -14,8 +14,6 @@ namespace CrewWorkPriorities
         public const float RecurringShare = 0.25f;
         /// <summary>A room no vent of which can be infested is only cleaned for the look of it: from the whole threshold on.</summary>
         public const float LooksShare = 1f;
-        /// <summary>Below this share of the wanted level a room counts as clean (what is left is out of reach or fading).</summary>
-        public const float CleanShare = 0.1f;
 
         /// <summary>The dirt the infestation counts: the mean dirtiness (0 to 1) and each stain at <paramref name="perStain"/>.</summary>
         public static float Value(float dirtiness, int stains, float perStain) => Math.Max(0f, dirtiness) + Math.Max(0, stains) * Math.Max(0f, perStain);

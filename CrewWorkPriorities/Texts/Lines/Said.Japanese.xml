@@ -778,8 +778,6 @@
   <cwptext.b4346f33>燃料棒が燃えていない</cwptext.b4346f33>
   <cwptext.ce008123>横に追加して古い物を使い切れる</cwptext.ce008123>
   <cwptext.d263e27a>手動制御では同じ熱量の物だけ交換するが、艦内にない</cwptext.d263e27a>
-  <!-- DamageControl/Reactor/ReactorFuel.WardenShadow.cs -->
-  <cwptext.45b58711>残り[0]秒</cwptext.45b58711>
   <!-- DamageControl/Reactor/ReactorFuel.WardenSpec.cs -->
   <cwptext.da4eaa4d>別の仕事</cwptext.da4eaa4d>
   <cwptext.ff266223>原子炉を見ている</cwptext.ff266223>
@@ -1624,6 +1622,7 @@
   <!-- Logistics/Refuel/Refuel.AirWarn.cs -->
   <cwptext.12464a7e>基地の[0]の酸素が残り[1]%で、基地に酸素の供給源がありません。全員、艦に戻るかマスクを着けてください！</cwptext.12464a7e>
   <cwptext.1717771c>基地の[0]の酸素が残り[1]%です。この部屋には酸素の供給源がなく、隣の空気だけが頼りです。全員、艦に戻るかマスクを着けてください！</cwptext.1717771c>
+  <cwptext.45b58711>残り[0]秒</cwptext.45b58711>
   <cwptext.678d895e>基地の[0]の酸素が残り[1]%です（[2][3]）。供給が追いつきません。全員、艦に戻るかマスクを着けてください！</cwptext.678d895e>
   <cwptext.755dd347>基地の[0]の酸素が残り[1]%です（[2][3]）。酸素ボンベももうありません。全員、艦に戻るかマスクを着けてください！</cwptext.755dd347>
   <cwptext.78fe6059>残り[0]%</cwptext.78fe6059>
