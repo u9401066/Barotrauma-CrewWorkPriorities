@@ -128,9 +128,8 @@ switch, every line five languages, and a mod that isn't installed costs nothing.
 - **The right round for the target:** a gunner facing a shelled creature or an enemy hull calls for the round that does more to it, and a free hand
   brings it. He never stops shooting for it, and nobody free means no swap. At your gun you are asked first.
 - **Other mods:** calm animals left alone and mines not taken for bosses, guns ranked by what they do, any reactor known as one, powered suits
-  only as a last resort, a folder for facts players add, notes on mods that need a setting, a page of recommended mods and a table of what CWP
-  makes of each installed one.
-- **Fixes from play:** a change of hands that doesn't end the job, asking before a player's things are moved, saying who can open a locked cabinet.
+  only as a last resort, a page of recommended mods, and the known problems of the installed ones in `!status`.
+- **Fixes from play:** saying who can open a locked cabinet.
 - **Speed** (goal: under 1.5 % of the server's time, never reached yet): all crew-wide timers in one sweep with a budget. In calm, docked and with
   nobody hurt, that sweep runs at a third of its pace and goes back to full pace in the second something happens; docked and idle should cost less than
   half of sailing (on 12-23 it cost more). The slow walks through all items are taken apart, the armory's look for ammunition first. What to do
@@ -138,16 +137,18 @@ switch, every line five languages, and a mod that isn't installed costs nothing.
   played round, never offline.
 - **Slimming: one answer per question.** Of about 165,000 lines that run in play, by estimate 6,300 are old ways beside new ones, or one rule written
   several times. The first half goes in 2.27.0: old ways nobody can reach, checks that can't fail, the test harness out of the shipped mod
-  (13,470 lines that never run in play), and, if the owner agrees, the 48 kept restore switches. It also mends what piling up had broken: foam grenades
-  (hardly thrown since 2.22.8), the outside weld in calm (nobody sent since 2.22.9), the three settings for restocking the outpost, and bots sent to a patient
-  who then don't treat. The new features bring about 10,000 lines back.
+  (13,470 lines that never run in play), and, if the owner agrees, the kept restore switches (45 left). The new features bring about 10,000 lines back.
+
+**On the branch already, not played yet:** foam at a cluster of holes and the outside weld in calm; whoever is sent to a patient treats him; the own station
+gets what it uses up, a cabinet can be kept to yourselves (`!cabinet keep`), and whoever carries a thing finishes the job; one hand on the ship's
+watch in place of the reactor's warden, the dock watch and the gun watch; the page "Your mods", a folder for facts players add, notes on mods with a
+known problem, and `cwp_mods`.
 
 Order: the deletions first, then shared contracts, the packages side by side, texts, review, tuning with the simulator and the talk meter. What isn't
 ready moves to 2.27.1.
 
 **2.27.1: the second half of the slimming,** after a played round with a stay at the station: one carrier for "take this there" (written seven times
-today), one cleaner for one floor, one seat at a gun, the station's jobs on the board, one answer to "is it calm". The reactor's warden
-only with the owner's yes.
+today), one cleaner for one floor, one seat at a gun, the station's jobs on the board, one answer to "is it calm".
 
 ## 2.28.0: enemy crews and PvP
 
@@ -168,7 +169,7 @@ Planned for 2.27.0 until 2026-12-23, when the owner asked for the improved editi
   whether the first round stutters less, what CWP costs per second now, whether a second round of the same evening is as normal as the first.
 - **Answers that wait for the owner:** may the crew refill or recycle empty things a player put away; may it ask its questions at any friendly
   outpost; should somebody stand at the inner door when an outer hatch has a hole.
-- **The mission's cargo at an outpost of our own team** (for 2.27.0): the game doesn't mark it there, so the search for fuel rods, weapons,
+- **The mission's cargo at an outpost of our own team** (for 2.27.0): the game doesn't mark it there, so the search for weapons,
   extinguishers and tanks, and the sweeping of the floor, can still take it. Recipes and restocking no longer do.
 - **Three values kept over a round "for now"** (`tools/crews/rounds.txt`): how long noses stay quiet after a smoke, at which cabinet
   gathering goes on, whether the worn devices were already named in this port. New each round would be cleaner, and a change of behaviour.

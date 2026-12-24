@@ -1,7 +1,7 @@
-%% card: Home port and outposts | 母港與哨站 | Docked at your Home & Harbor station or any outpost: home jobs, the ship's watch, residents, the recall, and who may take which side's things. | 停靠自家哨站或任何哨站：家務、留船值班、居民、出港召回，以及誰能拿哪一邊的東西。
+%% card: Home port and outposts | 母港與哨站 | Docked at your Home & Harbor station or any outpost: home jobs, the ship's watch, residents, the recall, and who may take which side's things. | 停靠自家哨站或任何哨站：家務、值班的人、居民、出港召回，以及誰能拿哪一邊的東西。
 %% source (code at this commit, paths under CrewWorkPriorities/CSharp/Shared/):
-%%   Crew/HomeScope/HomeScope.cs (IsHome, IsLifeHome, Refresh), HomeScope.Rules.cs (Counts, MayDraw, MayStaff,
-%%     StationCap, SubWatchFor), HomeScope.Staffing.cs (the station gate), HomeScope.Harbor.cs (ResidentRepairs,
+%%   Crew/HomeScope/HomeScope.cs (IsHome, IsLifeHome, Refresh), DockGate.cs (May, WhyNot), HomeScope.Rules.cs (Counts, MayStaff,
+%%     SubWatchFor), HomeScope.Staffing.cs (the station gate), HomeScope.Harbor.cs (ResidentRepairs,
 %%     IsHarborMachine, IsPen), HomeScope.Settings.cs (<Home stationhands subwatch linger recalldwell>)
 %%   Domain/Home/HomeMode.cs (HomeModes.Decide, Rests), Domain/Home/HomeTask.cs
 %%   Logistics/HomeLoop/HomeLoop.cs (Step, BusyCause), HomeJobs.cs (Publish); Duties/ShipWatch/ShipWatch.cs (Keep lease)
@@ -33,7 +33,7 @@ flowchart LR
     JOBS -->|"sub chores<br/>船上雜事"| SCOPE
     SCOPE -->|"all done<br/>做完"| REST
 
-    DRAW["Item of the other place?<br/>另一邊的東西？<br/>MayDraw"]
+    DRAW["Item of the other place?<br/>另一邊的東西？<br/>DockGate"]
     EVEN(["Even its reserve<br/>保留量也拿"])
     ABOVE(["Only above its reserve<br/>只拿保留量以上"])
     NEVER(["Never<br/>不拿"])
@@ -41,7 +41,7 @@ flowchart LR
     DRAW -->|"rescue, none usable<br/>救命且自己沒得用"| EVEN
     DRAW -->|"restock; critical, none usable<br/>補貨；緊急且自己沒得用"| ABOVE
     DRAW -->|"better gear, daily kit, in calm<br/>平時換裝、補日用品"| ABOVE
-    DRAW -->|"residents', or marked by you<br/>居民的、你指定的"| NEVER
+    DRAW -->|"residents', or in a<br/>cabinet you keep<br/>居民的、「別動」的<br/>櫃子裡的"| NEVER
 
     subgraph DEP["Departure 出港 · DepartureMachine"]
         HELM["Player at the helm<br/>recalldwell s<br/>玩家在駕駛台"]

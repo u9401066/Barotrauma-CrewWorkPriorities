@@ -279,7 +279,7 @@ shipped; the owner tests in play.
     without a line works like the listed job with the same main skill. `inspect.ps1 mods` runs the table over 12 mod lists. **Not run in the game.**
     Left: the known problems in `!status` (with T1-8), `<Animal temper>` (with M1), rows 2 to 7 of M21.
 - [ ] **2.28.0** The enemy crews' skill as the player's choice, shipped as vanilla, and PvP (G55, G56, G60).
-- [ ] The leftovers of 2.25.2 (what only play can show, native readers), the 48 kept switches, Gun/Watch on the
+- [ ] The leftovers of 2.25.2 (what only play can show, native readers), the 45 kept switches left, Gun/Watch on the
   board, S2 (R38/R23) and the older lists: see ROADMAP.
 
 ## Blocked

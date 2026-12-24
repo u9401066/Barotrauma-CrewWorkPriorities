@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
         internal static bool IsLeftover(Item i)
         {
             if (Settings.Leftovers) { return Loadable(i, null) && i.ConditionPercentage < Settings.Fresh; }
-            return !i.Removed && !i.Illegitimate && i.HasTag(FuelTag) && i.ConditionPercentage > SpentAt(i.Prefab) && i.ConditionPercentage < Math.Min(Settings.Fresh, UseUpFrom) &&
+            return !i.Removed && !HomeScope.NotOurs(i) && i.HasTag(FuelTag) && i.ConditionPercentage > SpentAt(i.Prefab) && i.ConditionPercentage < Math.Min(Settings.Fresh, UseUpFrom) &&
                 WorldState.IsCrewSub(i.Submarine) && i.Container?.GetComponent<Reactor>() == null && i.GetRootInventoryOwner() is not Character;
         }
 

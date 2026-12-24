@@ -156,12 +156,12 @@ namespace CrewWorkPriorities
             return Leases.TetherOf(c) != null && AnyoneElseOutside() ? Roster.TetherReason(c) : null;
         }
 
-        /// <summary>A bot without a tether, on nothing as urgent, could go outside now by the roster and the rules above (which ask this only of who has a tether).</summary>
+        /// <summary>A welder without a tether, on nothing as urgent, could go outside now by the roster and the rules above (which ask this only of who has a tether).</summary>
         private static bool AnyoneElseOutside()
         {
             foreach (var o in Roster.Bots)
             {
-                if (Leases.TetherOf(o) == null && Leases.Of(o)?.Class is not (WorkClass.Life or WorkClass.Ship) && Roster.WhyNot(o, OutsideNeed) == null && OutsideUnfit(o) == null) { return true; }
+                if (Leases.TetherOf(o) == null && Dispatch.IsWelder(o) && Leases.Of(o)?.Class is not (WorkClass.Life or WorkClass.Ship) && Roster.WhyNot(o, OutsideNeed) == null && OutsideUnfit(o) == null) { return true; }
             }
             return false;
         }

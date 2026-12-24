@@ -161,6 +161,9 @@ namespace CrewWorkPriorities
             item != null && !item.Removed && item.Condition > 0f && item.HasTag(WeldingTag) &&
             WorldState.IsCrewSub(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine);
 
+        /// <summary>A hand this second that seals leaks: a welder at hand or aboard, his profile lists them, and no urgent patient keeps him.</summary>
+        internal static bool IsWelder(Character bot) => bot != null && handOf.TryGetValue(bot, out var hand) && hand.Welder && !(boardUrgent && hand.Medic);
+
         /// <summary>
         /// 2.22.4 review (incidents-1/-2): the breach incident's free test asks the owner whether <paramref name="bot"/> could
         /// take a seal of <paramref name="hull"/> now, by the board's own seal cell (<see cref="Appraise"/>): a hand this second,
@@ -170,8 +173,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool CanSealFor(Character bot, Hull hull)
         {
-            if (bot == null || hull == null || !handOf.TryGetValue(bot, out var hand)) { return false; }
-            if (!hand.Welder || (boardUrgent && hand.Medic)) { return false; }
+            if (hull == null || !IsWelder(bot)) { return false; }
+            var hand = handOf[bot];
             double now = GameClock.Now;
             bool anyOffer = false;
             foreach (var pair in offered)

@@ -62,6 +62,8 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 if (!WorldState.IsCrewSub(item.Submarine) && !(item.GetRootInventoryOwner() is Character owner && owner.OnOurTeam())) { continue; }
+                // 2.27.0: nobody feeds a mission's rods to a reactor, nor those in a cabinet the players keep: they last nobody any longer.
+                if (HomeScope.NotOurs(item)) { continue; }
                 // 2.20.7: spent is what no reactor here burns any more (the empties recycle it); the rest is fuel, leftovers first.
                 bool burns = Settings.Leftovers ? WantsToBurn(item) : item.ConditionPercentage > SpentAt(item.Prefab);
                 if (!burns) { o.Spent++; }
