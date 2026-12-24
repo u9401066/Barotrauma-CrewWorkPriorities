@@ -301,7 +301,7 @@ namespace CrewWorkPriorities
             bool any = false;
             foreach (var item in Item.ItemList)
             {
-                if (!FreshGrenade(item) || item.Illegitimate || !WorldState.IsCrewSub(item.Submarine)) { continue; }
+                if (!FreshGrenade(item) || HomeScope.NotOurs(item) || !WorldState.IsCrewSub(item.Submarine)) { continue; }
                 if (item.GetRootInventoryOwner() is Character) { continue; }
                 if (into == null) { return true; }
                 into.Add(item);

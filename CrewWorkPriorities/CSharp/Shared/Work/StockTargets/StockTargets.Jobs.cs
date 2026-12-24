@@ -192,6 +192,8 @@ namespace CrewWorkPriorities
         {
             var item = job.Item;
             if (item.Removed || bot.AIController is not HumanAIController ai || !TakeGate.May(item, bot, Audit.Mechanism.Stock)) { return null; }
+            // Handed over with the thing in the last holder's pocket: he puts it away himself.
+            if (item.GetRootInventoryOwner() is Character other && other != bot) { return null; }
             var container = Storage.HomeFor(item, bot);
             if (container == null)
             {
@@ -209,17 +211,27 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A job ended: it leaves the registry. A move that didn't arrive sets its item aside for a while. Crafts and the bin's runs are told.
+        /// 2.27.0: handed to somebody else (who starts only after this, Leases.Grant) it stays offered for him, unless the machine runs already
+        /// or the thing is gone: it was called over, so the next one was stopped within a second and the thing waited five minutes after all.
         /// </summary>
         private static void End(StockJob job, LeaseEnd end, string why)
         {
-            job.Over = true;
-            if (jobs.TryGetValue(job.Key, out var held) && held == job) { jobs.Remove(job.Key); }
+            bool goesOn = end == LeaseEnd.Relieved && job.Objective is not AIObjectiveFabricate { Started: true } && job.Item?.Removed != true;
+            job.Over = !goesOn;
+            if (!goesOn && jobs.TryGetValue(job.Key, out var held) && held == job) { jobs.Remove(job.Key); }
             double now = GameClock.Now;
             switch (job.Task)
             {
-                case HomeTask.Craft: CraftEnded(job, end, why, now); return;
-                case HomeTask.Decon: DeconBins.Ended(job, end, why, now); return;
+                case HomeTask.Craft: CraftEnded(job, end, why, now); break;
+                case HomeTask.Decon: DeconBins.Ended(job, end, why, now); break;
+                default: MoveEnded(job, end, why, now); break;
             }
+            if (goesOn) { (job.Bot, job.Objective) = (null, null); }
+        }
+
+        /// <summary>A move ended: arrived, or its item is put away by the one who has it and (not handed over) set aside for a while.</summary>
+        private static void MoveEnded(StockJob job, LeaseEnd end, string why, double now)
+        {
             var item = job.Item;
             if (item == null || item.Removed || job.Bot == null) { return; }
             bool arrived = item.GetRootInventoryOwner() is not Character && HomeScope.PlaceOf(item.Submarine) == HomePlace.Sub && item.Container != null &&

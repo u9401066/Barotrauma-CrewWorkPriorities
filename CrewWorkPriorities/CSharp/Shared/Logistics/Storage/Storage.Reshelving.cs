@@ -107,10 +107,11 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Working tank shelves, oxygen generators and charging docks at home (any mod using vanilla's tags;
         /// <see cref="IsRefiller"/>): our sub's, and our station's while it is joined (a spent station tank tops up on the
-        /// station's own shelf; who may use which is the ownership boundary's, <see cref="HomeScope.MayStore(HomePlace, Item)"/>).
+        /// station's own shelf; who may use which is the ownership boundary's, <see cref="HomeScope.MayStore(HomePlace, Item)"/>). None
+        /// the players keep to themselves (2.27.0).
         /// </summary>
         internal static IEnumerable<Item> Refillers(bool battery) =>
-            Item.ContainerItems.Where(i => !i.Removed && IsRefiller(i, battery) && i.CurrentHull != null && HomeScope.IsHome(i.Submarine));
+            Item.ContainerItems.Where(i => !i.Removed && IsRefiller(i, battery) && i.CurrentHull != null && HomeScope.IsHome(i.Submarine) && !Kept(i));
 
         /// <summary>
         /// The nearest working shelf/dock of the right kind with room for <paramref name="item"/> that the bot may use, in

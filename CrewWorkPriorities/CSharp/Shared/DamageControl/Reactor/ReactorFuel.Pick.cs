@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool Loadable(Item i, Character bot)
         {
-            if (i == null || i.Removed || i.Illegitimate || !i.HasTag(FuelTag) || i.Container?.GetComponent<Reactor>() != null) { return false; }
+            if (i == null || i.Removed || !i.HasTag(FuelTag) || HomeScope.NotOurs(i) || i.Container?.GetComponent<Reactor>() != null) { return false; }
             if (!Settings.Leftovers) { return IsSpare(i); }
             if (i.GetRootInventoryOwner() is Character holder)
             {
