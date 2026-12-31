@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP10 logistics: g4 scrap and g5 station tanks). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <cwpline.gaps.lent>Quedan [count] objetos nuestros al otro lado del muelle ([items]). Ya los marqué. Los recogeremos la próxima vez que volvamos a la base.</cwpline.gaps.lent>
+</infotexts>

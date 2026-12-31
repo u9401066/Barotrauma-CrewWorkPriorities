@@ -17,6 +17,9 @@ namespace CrewWorkPriorities
             Languages.OfClient = PlayerLanguages.Of;
 #if SERVER
             Compat.LanguageTold = PlayerLanguages.FromClient;
+            Compat.CargoReply = CrewDecisions.Reply;
+#elif CLIENT
+            CrewDecisions.Show = CargoPrompt.Show;
 #endif
 
             // New settings: the bots' work is planned again from the start, and the medical knowledge is built again on
@@ -134,6 +137,10 @@ namespace CrewWorkPriorities
             // people for the air unless "none".
             Awareness.CaredPatient = c => Patients.KindOf(c) == PatientKind.Dweller ? Passengers.Reported(c) : Passengers.Settings.Dispatch && Patients.KnownOutsider(c);
             Awareness.CountDwellers = () => Passengers.Settings.Dwellers != DwellerCare.None;
+            HomeScope.CargoAllows = Storage.MayStoreOnCargo;
+            Speech.Approach = Conversation.Approach;
+            Speech.FollowTalk = Conversation.Update;
+            Speech.Listener = CargoSpace.Listener;
             Speech.Replaced = Kills.Replaces;
             // 2.22.2 review (spec-16): an enemy sub contained or recovered still has able hostiles aboard or near (the boarding
             // fight), so it stays a crisis for speech; only Closed is calm. (spec-18): a Ship stake skips the caps only when sinking.

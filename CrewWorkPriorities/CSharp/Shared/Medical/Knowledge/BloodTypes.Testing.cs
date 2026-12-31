@@ -1,7 +1,6 @@
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -27,6 +26,21 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool TestRunning => test.Objective != null && !test.Objective.IsCompleted && !test.Objective.Abandon;
 
+        /// <summary>
+        /// A respiratory arrest can happen while the ship is calm. Leave the medic free while a known patient has a
+        /// Life task, even when someone else is giving first aid. The blood bank's emergency test is a separate job.
+        /// </summary>
+        internal static bool RoutineAllowed()
+        {
+            if (!OnBoard || !MedicalKnowledge.Settings.SafeBlood || !MedicalKnowledge.HasBloodTypes ||
+                !(ShipMode.Live ? ShipMode.Calm : WorldState.Holds(Cond.Peace) && !DamageControl.Active && !WorldState.Boarded)) { return false; }
+            foreach (var patient in Character.CharacterList)
+            {
+                if (Patients.CareOffer(patient, out var care) && care.Class == WorkClass.Life && !care.Advisory) { return false; }
+            }
+            return true;
+        }
+
         private static void Testing()
         {
             if (!MedicalKnowledge.Settings.SafeBlood || !MedicalKnowledge.HasBloodTypes || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
@@ -50,8 +64,7 @@ namespace CrewWorkPriorities
             // 2.22.6 (§3.5): the gate is the ship mode's Calm while it is live, else the old flags. 2.22.9 (D1, rescueboard
             // retired): only on the board's jobs; the board grants the medic (BloodTypes.Board.cs). Off or isolated: nobody is
             // sent (vanilla); the 2.22.5 own pick and its RosterSweep claim are deleted.
-            if (!OnBoard || !(ShipMode.Live ? ShipMode.Calm : WorldState.Holds(Cond.Peace) && !DamageControl.Active && !WorldState.Boarded)) { return; }
-            if (!Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == Analyser && !HomeScope.NotOurs(i) && WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine))) { return; }
+            if (!RoutineAllowed()) { return; }
             typingTarget = NextUntested(now);
         }
     }

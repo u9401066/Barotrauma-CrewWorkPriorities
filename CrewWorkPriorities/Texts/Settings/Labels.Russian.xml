@@ -8,9 +8,13 @@
   <cwp.setting.boardfixes.jobswave2>Мелкие дела распределяет доска задач</cwp.setting.boardfixes.jobswave2>
   <cwp.setting.boardfixes.jobswave2.desc>Раскладывание вещей, уборка, порядок, пустая тара, замена топлива, зарядка, обслуживание, возврат вещей, огнетушители, фабрикатор, передача вещей, боеприпасы орудий, личное оружие, арсенал, боевое снаряжение и лекарства: кто пойдет, решает доска задач. Выкл.: каждая функция сама выбирает бота. Со следующего раунда.</cwp.setting.boardfixes.jobswave2.desc>
   <cwp.setting.boardfixes.solvemax>Наибольший интервал между расчетами (с)</cwp.setting.boardfixes.solvemax>
+  <cwp.setting.boardfixes.solvemax.desc>Если событий нет, доска всё равно перераспределит работу через этот интервал.</cwp.setting.boardfixes.solvemax.desc>
   <cwp.setting.boardfixes.pathsperframe>Поисков пути за кадр</cwp.setting.boardfixes.pathsperframe>
+  <cwp.setting.boardfixes.pathsperframe.desc>Ограничивает число новых расчётов маршрута за кадр. Меньше расчётов снижает нагрузку, но дольше приходится ждать точного пути.</cwp.setting.boardfixes.pathsperframe.desc>
   <cwp.setting.carefixes.casualtysettle>Сколько ждать после выздоровления (с)</cwp.setting.carefixes.casualtysettle>
+  <cwp.setting.carefixes.casualtysettle.desc>Бот вернётся к работе, только если его состояние останется стабильным всё это время.</cwp.setting.carefixes.casualtysettle.desc>
   <cwp.setting.carefixes.casualtymargin>Запас выздоровления (живучесть)</cwp.setting.carefixes.casualtymargin>
+  <cwp.setting.carefixes.casualtymargin.desc>На сколько пунктов живучесть должна превысить порог ранения, чтобы бот снова считался здоровым.</cwp.setting.carefixes.casualtymargin.desc>
   <!-- 2.22.6: medical care on the work board -->
   <cwp.setting.carefixes.outsideretry>Спасение снаружи ищет другой путь</cwp.setting.carefixes.outsideretry>
   <cwp.setting.carefixes.outsideretry.desc>Если спасатель снаружи не может пройти, он пробует другой выход или обходит подлодку снаружи; если рядом враги, ждет прикрытия; отказываясь, всегда называет причину. С 2.22.7 включено по умолчанию (в 2.22.6 было выключено, пробный режим).</cwp.setting.carefixes.outsideretry.desc>
@@ -30,9 +34,13 @@
   <cwp.setting.combatfixes.standasideall>Отходить от любого врага</cwp.setting.combatfixes.standasideall>
   <cwp.setting.combatfixes.standasideall.desc>Небойцы отходят от любого врага, а не только от вооруженных и хасков.</cwp.setting.combatfixes.standasideall.desc>
   <cwp.setting.combatfixes.stayrange>Опасная близость вражеского судна (м)</cwp.setting.combatfixes.stayrange>
+  <cwp.setting.combatfixes.stayrange.desc>Если вооружённое судно противника ближе этого расстояния к корпусу, экипаж остаётся внутри.</cwp.setting.combatfixes.stayrange.desc>
   <cwp.setting.combatfixes.stayhold>Держать после последнего признака (с)</cwp.setting.combatfixes.stayhold>
+  <cwp.setting.combatfixes.stayhold.desc>Столько секунд экипаж не выходит за борт после последнего контакта с судном или попадания с него.</cwp.setting.combatfixes.stayhold.desc>
   <cwp.setting.combatfixes.lanerange>Длина линии огня (м)</cwp.setting.combatfixes.lanerange>
+  <cwp.setting.combatfixes.lanerange.desc>На этом расстоянии от орудия экипаж учитывает линию огня при выборе пути и предупреждениях. Сам выстрел проверяется до конца траектории.</cwp.setting.combatfixes.lanerange.desc>
   <cwp.setting.combatfixes.lanewidth>Половина ширины линии огня (м)</cwp.setting.combatfixes.lanewidth>
+  <cwp.setting.combatfixes.lanewidth.desc>Отступ от оси ствола в каждую сторону. К нему добавляются размеры снаряда и радиус взрыва.</cwp.setting.combatfixes.lanewidth.desc>
   <cwp.setting.combatfixes.muzzlefrom>Линия огня начинается у дула</cwp.setting.combatfixes.muzzlefrom>
   <cwp.setting.combatfixes.muzzlefrom.desc>Линия огня орудия начинается там, откуда вылетает снаряд; позади дула учитывается только взрыв снаряда, позади оси — ничего. Боты-стрелки используют ту же линию. Выкл.: от оси (2.22.6).</cwp.setting.combatfixes.muzzlefrom.desc>
   <cwp.setting.combatfixes.lanewall>Люди за стеной не на линии огня</cwp.setting.combatfixes.lanewall>
@@ -44,25 +52,41 @@
   <cwp.setting.combatfixes.combataside>Охрана отходит с линии огня в бою</cwp.setting.combatfixes.combataside>
   <cwp.setting.combatfixes.combataside.desc>Охранник, который дерется рядом с подопечным, сначала уходит с его линии огня, как и при сопровождении. Выкл.: только при сопровождении (2.22.6).</cwp.setting.combatfixes.combataside.desc>
   <cwp.setting.damagefixes.fireclockmax>Наибольший срок для пожара (с)</cwp.setting.damagefixes.fireclockmax>
+  <cwp.setting.damagefixes.fireclockmax.desc>Даже для небольшого пожара вдали от оборудования доска не отводит на тушение больше этого времени.</cwp.setting.damagefixes.fireclockmax.desc>
   <cwp.setting.gearfixes.approach>Снаряжаться при подходе вражеской подлодки</cwp.setting.gearfixes.approach>
   <cwp.setting.gearfixes.approach.desc>Переодевание начинается, когда вражеское судно подходит, еще до абордажа.</cwp.setting.gearfixes.approach.desc>
   <cwp.setting.gearfixes.approachwindow>Предупреждение о подходе (с)</cwp.setting.gearfixes.approachwindow>
+  <cwp.setting.gearfixes.approachwindow.desc>Если до встречи с приближающимся вражеским судном осталось меньше этого времени, пора готовить боевое снаряжение.</cwp.setting.gearfixes.approachwindow.desc>
   <cwp.setting.gearfixes.alarm>Снаряжаться по тревоге из-за чудовищ</cwp.setting.gearfixes.alarm>
   <cwp.setting.gearfixes.alarm.desc>По боевой тревоге из-за чудовищ охрана тоже надевает броню. Большинство чудовищ на борт не проникает.</cwp.setting.gearfixes.alarm.desc>
   <cwp.setting.gearfixes.margin>Быть готовым до контакта за (с)</cwp.setting.gearfixes.margin>
+  <cwp.setting.gearfixes.margin.desc>Бот идёт за бронёй, только если успеет надеть её за столько секунд до встречи с врагом.</cwp.setting.gearfixes.margin.desc>
   <cwp.setting.gearfixes.maxtrip>Самый долгий путь к броне (с)</cwp.setting.gearfixes.maxtrip>
+  <cwp.setting.gearfixes.maxtrip.desc>Если идти за бронёй дольше, бот остаётся в том, что на нём уже надето.</cwp.setting.gearfixes.maxtrip.desc>
   <cwp.setting.gearfixes.gainmin>Наименьшая польза, ради которой стоит идти</cwp.setting.gearfixes.gainmin>
+  <cwp.setting.gearfixes.gainmin.desc>Бот пойдёт за бронёй, только если она повысит боевую оценку снаряжения хотя бы на эту величину.</cwp.setting.gearfixes.gainmin.desc>
   <cwp.setting.gearfixes.combatslow>Допустимое замедление</cwp.setting.gearfixes.combatslow>
+  <cwp.setting.gearfixes.combatslow.desc>Какую долю скорости в отсеках охранник готов потерять ради защиты. Для бойцов подмены предел на треть ниже.</cwp.setting.gearfixes.combatslow.desc>
   <cwp.setting.gearfixes.priority>Приоритет переодевания</cwp.setting.gearfixes.priority>
+  <cwp.setting.gearfixes.priority.desc>Чем выше значение, тем раньше бот отложит другие дела, чтобы надеть боевое снаряжение.</cwp.setting.gearfixes.priority.desc>
   <cwp.setting.gearfixes.restoreafter>Переодеться обратно через (с)</cwp.setting.gearfixes.restoreafter>
+  <cwp.setting.gearfixes.restoreafter.desc>После абордажа бот ждёт столько секунд тишины и возврата оружия, прежде чем снять боевое снаряжение.</cwp.setting.gearfixes.restoreafter.desc>
   <cwp.setting.gearfixes.flapwindow>Окно повторной тревоги (с)</cwp.setting.gearfixes.flapwindow>
+  <cwp.setting.gearfixes.flapwindow.desc>Если бой возобновится вскоре после смены одежды, в следующий раз экипаж дольше останется в броне.</cwp.setting.gearfixes.flapwindow.desc>
   <cwp.setting.gearfixes.flapquiet>Тишина после повторной тревоги (с)</cwp.setting.gearfixes.flapquiet>
+  <cwp.setting.gearfixes.flapquiet.desc>Столько секунд тишины нужно после повторной тревоги, чтобы боты вернулись к обычной одежде.</cwp.setting.gearfixes.flapquiet.desc>
   <cwp.setting.gearfixes.brokenat>Броня считается сломанной при (%)</cwp.setting.gearfixes.brokenat>
+  <cwp.setting.gearfixes.brokenat.desc>Бот не наденет броню, если её прочность в процентах не превышает этот порог.</cwp.setting.gearfixes.brokenat.desc>
   <cwp.setting.handoverfixes.budgetwindow>Окно учета отлучек (с)</cwp.setting.handoverfixes.budgetwindow>
+  <cwp.setting.handoverfixes.budgetwindow.desc>За какой период суммировать отлучки бота от назначенной работы.</cwp.setting.handoverfixes.budgetwindow.desc>
   <cwp.setting.handoverfixes.budgetseconds>Допустимая отлучка (с)</cwp.setting.handoverfixes.budgetseconds>
+  <cwp.setting.handoverfixes.budgetseconds.desc>Когда общая длительность отлучек за выбранный период достигнет этого предела, доска освободит задание.</cwp.setting.handoverfixes.budgetseconds.desc>
   <cwp.setting.handoverfixes.watchfactor>Предел пути (× первая оценка)</cwp.setting.handoverfixes.watchfactor>
+  <cwp.setting.handoverfixes.watchfactor.desc>Во сколько раз разрешено превысить первую оценку пути до цели, прежде чем доска освободит задание.</cwp.setting.handoverfixes.watchfactor.desc>
   <cwp.setting.handoverfixes.watchslack>Дополнительное время в пути (с)</cwp.setting.handoverfixes.watchslack>
+  <cwp.setting.handoverfixes.watchslack.desc>Столько секунд добавляется к расчётному пределу пути на случай небольших задержек.</cwp.setting.handoverfixes.watchslack.desc>
   <cwp.setting.handoverfixes.leftgap>Пауза между фразами «придется отложить» (с)</cwp.setting.handoverfixes.leftgap>
+  <cwp.setting.handoverfixes.leftgap.desc>Минимальная пауза между сообщениями ботов о том, какую работу им придётся отложить.</cwp.setting.handoverfixes.leftgap.desc>
   <cwp.setting.homefixes.summary>Сводка в порту</cwp.setting.homefixes.summary>
   <cwp.setting.homefixes.summary.desc>Одна строка сводки в консоли и по рации, когда стыковка завершена.</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.playercare>Раненые игроки на станции: без лимита рук</cwp.setting.homefixes.playercare>
@@ -78,12 +102,17 @@
   <cwp.setting.homefixes.endtags>Конец раунда в доке сохраняет происхождение вещей</cwp.setting.homefixes.endtags>
   <cwp.setting.homefixes.endtags.desc>Если раунд закончился, пока подлодка пристыкована к вашей станции, на одолженных вещах записываются метки происхождения, как и при отстыковке (нужны метки происхождения из раздела «Пустая тара»); то, что несет команда, считается находящимся на борту. В следующем раунде метки прочитаются, и вещь станции из кармана не уберут как вещь подлодки. Выкл.: ванильное поведение (в конце раунда меток нет; при отстыковке одолженные вещи помечаются).</cwp.setting.homefixes.endtags.desc>
   <cwp.setting.homefixes.surplusmargin>Держать сверх цели перед продажей</cwp.setting.homefixes.surplusmargin>
+  <cwp.setting.homefixes.surplusmargin.desc>Сколько лишних единиц каждого предмета оставить сверх нормы, прежде чем отложить остаток на продажу.</cwp.setting.homefixes.surplusmargin.desc>
   <cwp.setting.homefixes.rest>Отдыхать, когда все сделано</cwp.setting.homefixes.rest>
   <cwp.setting.homefixes.rest.desc>Когда домашние дела закончились, одна фраза, и свободные боты отдыхают на борту.</cwp.setting.homefixes.rest.desc>
   <cwp.setting.homefixes.settle>Ждать после стыковки (с)</cwp.setting.homefixes.settle>
+  <cwp.setting.homefixes.settle.desc>После стыковки экипаж ждёт столько секунд, прежде чем браться за дела на своей станции.</cwp.setting.homefixes.settle.desc>
   <cwp.setting.homefixes.busyabove>Занят, если приоритет выше</cwp.setting.homefixes.busyabove>
+  <cwp.setting.homefixes.busyabove.desc>Бота не отвлекают на дела станции, если приоритет его занятия выше этого порога. Обычная уборка и отдых не мешают.</cwp.setting.homefixes.busyabove.desc>
   <cwp.setting.homefixes.jobpriority>Приоритет домашних дел</cwp.setting.homefixes.jobpriority>
+  <cwp.setting.homefixes.jobpriority.desc>Чем выше значение, тем охотнее бот выбирает работу на своей станции вместо других повседневных дел.</cwp.setting.homefixes.jobpriority.desc>
   <cwp.setting.homefixes.restafter>Отдых через (с)</cwp.setting.homefixes.restafter>
+  <cwp.setting.homefixes.restafter.desc>Если на станции столько секунд нет дел в очереди, экипаж переходит к отдыху.</cwp.setting.homefixes.restafter.desc>
   <cwp.setting.incidentfixes.enemyvessel>Происшествие: вражеское судно</cwp.setting.incidentfixes.enemyvessel>
   <cwp.setting.incidentfixes.enemyvessel.desc>Вражеская подлодка поблизости становится происшествием с этапами. Выкл.: ни одна функция о вражеских судах не действует.</cwp.setting.incidentfixes.enemyvessel.desc>
   <cwp.setting.incidentfixes.checklist>Чек-лист после боя</cwp.setting.incidentfixes.checklist>
@@ -93,6 +122,7 @@
   <cwp.setting.incidentfixes.salvagewrecks>Добыча из обломков и руин</cwp.setting.incidentfixes.salvagewrecks>
   <cwp.setting.incidentfixes.salvagewrecks.desc>Полезные вещи приносят из обломков и руин, где уже побывала команда, если их ядро мертво и там не замечено врагов и чудовищ. Никогда не с аванпоста, дружественной или нейтральной подлодки и никогда с тела игрока.</cwp.setting.incidentfixes.salvagewrecks.desc>
   <cwp.setting.incidentfixes.waterrange>Дальность угрозы в открытой воде (м)</cwp.setting.incidentfixes.waterrange>
+  <cwp.setting.incidentfixes.waterrange.desc>В этом радиусе вокруг подопечного в воде экипаж учитывает угрозы и вооружённых союзников, способных помочь.</cwp.setting.incidentfixes.waterrange.desc>
   <cwp.setting.incidentfixes.recovery>Чек-лист после происшествий</cwp.setting.incidentfixes.recovery>
   <cwp.setting.incidentfixes.recovery.desc>После каждого происшествия выполняется чек-лист (двери, осмотр, скафандры...); когда все готово, команда говорит: «Снова в готовности». Выкл.: без чек-листа.</cwp.setting.incidentfixes.recovery.desc>
   <cwp.setting.incidentfixes.recoverydeadline>Срок восстановления (с)</cwp.setting.incidentfixes.recoverydeadline>
@@ -104,12 +134,19 @@
   <cwp.setting.incidentfixes.ownsortie>Прикрытие от доски — не приказ игрока</cwp.setting.incidentfixes.ownsortie>
   <cwp.setting.incidentfixes.ownsortie.desc>Абордаж или эвакуация приостанавливаются из-за приказа игрока, только если приказ настоящий, а рулевой, снятый ради спасения жизни, считается вынужденной передачей поста. Выкл.: 2.22.6.</cwp.setting.incidentfixes.ownsortie.desc>
   <cwp.setting.incidentfixes.cluehorizon>Помнить признаки (с)</cwp.setting.incidentfixes.cluehorizon>
+  <cwp.setting.incidentfixes.cluehorizon.desc>Через сколько секунд перестать искать источник неподтверждённого сигнала или снять невыполненную проверку.</cwp.setting.incidentfixes.cluehorizon.desc>
   <cwp.setting.incidentfixes.range>Дальность происшествия (м)</cwp.setting.incidentfixes.range>
+  <cwp.setting.incidentfixes.range.desc>На каком расстоянии от подлодки обнаруженное вражеское судно требует совместных действий экипажа.</cwp.setting.incidentfixes.range.desc>
   <cwp.setting.incidentfixes.silentafter>Орудие молчит, если тихо (с)</cwp.setting.incidentfixes.silentafter>
+  <cwp.setting.incidentfixes.silentafter.desc>Если за орудием противника никого нет и оно столько секунд не стреляло, его перестают считать активной угрозой.</cwp.setting.incidentfixes.silentafter.desc>
   <cwp.setting.incidentfixes.boardhands>Размер абордажной группы</cwp.setting.incidentfixes.boardhands>
+  <cwp.setting.incidentfixes.boardhands.desc>Сколько ботов можно отправить на вражеское судно для зачистки.</cwp.setting.incidentfixes.boardhands.desc>
   <cwp.setting.incidentfixes.salvagehands>Размер группы сбора</cwp.setting.incidentfixes.salvagehands>
+  <cwp.setting.incidentfixes.salvagehands.desc>Сколько ботов могут одновременно переносить добычу с зачищенного судна.</cwp.setting.incidentfixes.salvagehands.desc>
   <cwp.setting.incidentfixes.salvagetime>Время на сбор (с)</cwp.setting.incidentfixes.salvagetime>
+  <cwp.setting.incidentfixes.salvagetime.desc>Сколько времени дать всей группе на сбор добычи после зачистки судна.</cwp.setting.incidentfixes.salvagetime.desc>
   <cwp.setting.incidentfixes.salvageminprice>Ценность от цены</cwp.setting.incidentfixes.salvageminprice>
+  <cwp.setting.incidentfixes.salvageminprice.desc>Предметы без другой причины для сбора берут, если их базовая цена в игре не ниже этой суммы.</cwp.setting.incidentfixes.salvageminprice.desc>
   <cwp.setting.integrations.neurotrauma>Поддержка Neurotrauma</cwp.setting.integrations.neurotrauma>
   <cwp.setting.integrations.neurotrauma.desc>Медики разбираются в его травмах, группах крови, органах и операциях, применяют его лекарства и операционные столы. Выкл.: пропадает только деление недугов на группы. Чтобы отключить лечение CWP, есть настройки «Медицина», «Хирургия» и «Банк крови».</cwp.setting.integrations.neurotrauma.desc>
   <cwp.setting.integrations.enhancedarmaments>Поддержка Enhanced Armaments</cwp.setting.integrations.enhancedarmaments>
@@ -134,11 +171,14 @@
   <cwp.setting.integrations.ntmissions.desc>Медики поддерживают его пациентов в пути и не пытаются лечить то, что лечат только на месте. Пробные препараты остаются на ваше усмотрение.</cwp.setting.integrations.ntmissions.desc>
   <cwp.setting.integrations.ntgenes>Поддержка NTCS Gene Adaptation</cwp.setting.integrations.ntgenes>
   <cwp.setting.integrations.ntgenes.desc>Медики отличают действие хорошего гена от болезни и говорят, какой испорченный ген снять.</cwp.setting.integrations.ntgenes.desc>
+  <cwp.setting.integrations.realsonar>Импульсы Real Sonar</cwp.setting.integrations.realsonar>
+  <cwp.setting.integrations.realsonar.desc>В автоматическом режиме при включённом Real Sonar экипаж не принимает обычные и направленные импульсы за взрывы. Если отключить эту настройку, экипаж может уйти на проверку. Урон от сонара не меняется.</cwp.setting.integrations.realsonar.desc>
   <cwp.setting.facts.player>Читать ваши поправки</cwp.setting.facts.player>
   <cwp.setting.facts.player.desc>Если CWP неверно понял предмет другого мода, это исправит файл в папке ModConfigs/CrewWorkPriorities/facts (пример там же, example.txt): оружие, лекарства, назначение предмета. Обновления CWP папку не трогают. Читает ее только хост.</cwp.setting.facts.player.desc>
   <cwp.setting.facts.neighbours>Сообщать об известных сбоях</cwp.setting.facts.neighbours>
   <cwp.setting.facts.neighbours.desc>В первом раунде консоль называет включенные моды, которые дают сбои, забивают консоль или командуют теми же ботами, и говорит, что делать. На этой странице это видно всегда.</cwp.setting.facts.neighbours.desc>
   <cwp.setting.knowingfixes.stalehold>Помнить последнее увиденное (с)</cwp.setting.knowingfixes.stalehold>
+  <cwp.setting.knowingfixes.stalehold.desc>Как долго помнить последние показания из отсека, откуда перестали поступать свежие сведения.</cwp.setting.knowingfixes.stalehold.desc>
   <cwp.setting.machinefixes.orderask>Спрашивать, прежде чем оставить приказ</cwp.setting.machinefixes.orderask>
   <cwp.setting.machinefixes.orderask.desc>Если бот выполняет приказ игрока, но только он может заняться спасением жизни или подлодки, он спрашивает этого игрока. Сам он приказ никогда не меняет.</cwp.setting.machinefixes.orderask.desc>
   <cwp.setting.homefixes.requests>Просьбы игроков о предметах</cwp.setting.homefixes.requests>
@@ -150,10 +190,15 @@
   <cwp.setting.homefixes.widthfold>Понимать полноширинные команды чата</cwp.setting.homefixes.widthfold>
   <cwp.setting.homefixes.widthfold.desc>Команды чата сами превращают полноширинные буквы, цифры и знаки (так пишут в азиатских раскладках) в обычные: выделенный сервер пропускает это преобразование. Выкл.: ванильное поведение (без преобразования: выделенный сервер не понимает полноширинных команд).</cwp.setting.homefixes.widthfold.desc>
   <cwp.setting.homefixes.deliverpriority>Приоритет доставки</cwp.setting.homefixes.deliverpriority>
+  <cwp.setting.homefixes.deliverpriority.desc>Чем выше значение, тем быстрее свободный бот отдаст предпочтение доставке по просьбе игрока.</cwp.setting.homefixes.deliverpriority.desc>
   <cwp.setting.homefixes.playerhold>Не трогать вещи игроков (с)</cwp.setting.homefixes.playerhold>
+  <cwp.setting.homefixes.playerhold.desc>Столько секунд боты не трогают вещи, которые игрок только что переместил или изготовил.</cwp.setting.homefixes.playerhold.desc>
   <cwp.setting.homefixes.fabdwell>Сколько рецепт должен ждать (с)</cwp.setting.homefixes.fabdwell>
+  <cwp.setting.homefixes.fabdwell.desc>Боты принесут недостающие материалы, если игрок не меняет выбранный рецепт всё это время.</cwp.setting.homefixes.fabdwell.desc>
   <cwp.setting.homefixes.requestmax>Наибольшее число предметов за просьбу</cwp.setting.homefixes.requestmax>
+  <cwp.setting.homefixes.requestmax.desc>Если игрок запросит больше предметов, экипаж ограничит количество этим числом и сообщит об этом.</cwp.setting.homefixes.requestmax.desc>
   <cwp.setting.runtimefixes.framecap>Время CWP за кадр (мс)</cwp.setting.runtimefixes.framecap>
+  <cwp.setting.runtimefixes.framecap.desc>Когда CWP израсходует столько миллисекунд за кадр, оставшиеся части фоновых задач подождут до следующего.</cwp.setting.runtimefixes.framecap.desc>
   <cwp.setting.runtimefixes.logtiers>Уровни журнала в консоли</cwp.setting.runtimefixes.logtiers>
   <cwp.setting.runtimefixes.logtiers.desc>Консоль показывает проблемы и главное; подробности по разделам через cwp_log. Выкл.: все строки.</cwp.setting.runtimefixes.logtiers.desc>
   <cwp.setting.runtimefixes.logfile>Файл журнала</cwp.setting.runtimefixes.logfile>
@@ -161,7 +206,9 @@
   <cwp.setting.runtimefixes.patchclock>Замерять каждый патч (диагностика)</cwp.setting.runtimefixes.patchclock>
   <cwp.setting.runtimefixes.patchclock.desc>Со следующего раунда время каждого патча CWP замеряется весь раунд без выборки. Для отладки; занимает немного времени.</cwp.setting.runtimefixes.patchclock.desc>
   <cwp.setting.runtimefixes.phasebudget>Бюджет фазы (мс)</cwp.setting.runtimefixes.phasebudget>
+  <cwp.setting.runtimefixes.phasebudget.desc>Сколько миллисекунд выделять на один этап обновления. Для более лёгких этапов берётся часть этого времени.</cwp.setting.runtimefixes.phasebudget.desc>
   <cwp.setting.runtimefixes.slicedms>Время распределенной работы за кадр (мс)</cwp.setting.runtimefixes.slicedms>
+  <cwp.setting.runtimefixes.slicedms.desc>Сколько миллисекунд за кадр может занять каждая задача, разбитая на части.</cwp.setting.runtimefixes.slicedms.desc>
   <cwp.setting.runtimefixes.speechcaps>Ограничение реплик</cwp.setting.runtimefixes.speechcaps>
   <cwp.setting.runtimefixes.speechcaps.desc>Одно событие, одна реплика, один говорящий, с лимитом на бота и на всю подлодку. На спасение жизни, затопление и ответы лимит не действует.</cwp.setting.runtimefixes.speechcaps.desc>
   <cwp.setting.runtimefixes.usersettings>Файл пользовательских настроек</cwp.setting.runtimefixes.usersettings>
@@ -169,8 +216,11 @@
   <cwp.setting.runtimefixes.snapshot>Снимок предметов</cwp.setting.runtimefixes.snapshot>
   <cwp.setting.runtimefixes.snapshot.desc>Ежесекундные проверки считают по одному общему снимку предметов, а не обходят их каждая сама.</cwp.setting.runtimefixes.snapshot.desc>
   <cwp.setting.runtimefixes.botlines>Реплик на бота в минуту</cwp.setting.runtimefixes.botlines>
+  <cwp.setting.runtimefixes.botlines.desc>Сколько обычных сообщений один бот может передать по радио за минуту. Срочные исключения не учитываются.</cwp.setting.runtimefixes.botlines.desc>
   <cwp.setting.runtimefixes.shiplines>Реплик в минуту на всю подлодку</cwp.setting.runtimefixes.shiplines>
+  <cwp.setting.runtimefixes.shiplines.desc>Общий предел обычных радиосообщений экипажа в минуту. Срочные исключения не учитываются.</cwp.setting.runtimefixes.shiplines.desc>
   <cwp.setting.runtimefixes.eventhold>Событие закреплено за говорящим (с)</cwp.setting.runtimefixes.eventhold>
+  <cwp.setting.runtimefixes.eventhold.desc>Как долго после первого доклада другие боты не повторяют сообщение о том же событии.</cwp.setting.runtimefixes.eventhold.desc>
   <cwp.setting.runtimefixes.settingsmenu>Окно настроек в меню паузы</cwp.setting.runtimefixes.settingsmenu>
   <cwp.setting.runtimefixes.settingsmenu.desc>Кнопка «Настройки CWP» в меню паузы, а на сервере — окно настроек для всех, кто подключился. Подействует при следующем запуске игры или сервера; cwp_config продолжает работать.</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>Окно настроек на вкладке «Настройки модов»</cwp.setting.runtimefixes.modsettings>
@@ -192,19 +242,27 @@
   <cwp.setting.shipfixes.ascend>Всплывать, если подлодка тонет</cwp.setting.shipfixes.ascend>
   <cwp.setting.shipfixes.ascend.desc>Если за штурвалом никого нет, а подлодка опускается к опасной глубине или ее затапливает, автопилот ведет ее вверх.</cwp.setting.shipfixes.ascend.desc>
   <cwp.setting.shipfixes.ascendat>Всплывать, если до раздавливания (с)</cwp.setting.shipfixes.ascendat>
+  <cwp.setting.shipfixes.ascendat.desc>Если до раздавливания корпуса осталось меньше этого времени, экипаж начинает всплытие.</cwp.setting.shipfixes.ascendat.desc>
   <cwp.setting.shipfixes.ascendflood>Всплывать при доле затопления</cwp.setting.shipfixes.ascendflood>
+  <cwp.setting.shipfixes.ascendflood.desc>Экипаж начинает всплытие, когда вода занимает больше этой доли объёма сухих отсеков. 0,5 означает половину.</cwp.setting.shipfixes.ascendflood.desc>
   <cwp.setting.shipfixes.airalert>Воздух и давление в оповещениях</cwp.setting.shipfixes.airalert>
   <cwp.setting.shipfixes.airalert.desc>Оповещение о состоянии подлодки сообщает и об отсеках, где кончается воздух или скоро будет смертельное давление.</cwp.setting.shipfixes.airalert.desc>
   <cwp.setting.shipfixes.playersuitahead>За сколько приносить скафандр (с)</cwp.setting.shipfixes.playersuitahead>
+  <cwp.setting.shipfixes.playersuitahead.desc>За сколько секунд до опасных для жизни условий в отсеке игрока отправить бота за скафандром.</cwp.setting.shipfixes.playersuitahead.desc>
   <cwp.setting.shipfixes.edgememory>Обходить место, где застряли (с)</cwp.setting.shipfixes.edgememory>
+  <cwp.setting.shipfixes.edgememory.desc>Столько секунд боты стараются обходить участок пути, на котором застряли.</cwp.setting.shipfixes.edgememory.desc>
   <cwp.setting.shipfixes.evacmargin>Запас времени на эвакуацию (с)</cwp.setting.shipfixes.evacmargin>
+  <cwp.setting.shipfixes.evacmargin.desc>Сколько секунд добавить к расчётному времени выхода, чтобы начать эвакуацию с запасом.</cwp.setting.shipfixes.evacmargin.desc>
   <cwp.setting.shipfixes.pressuredoors>Закрывать двери, чтобы в отсеках было сухо</cwp.setting.shipfixes.pressuredoors>
   <cwp.setting.shipfixes.pressuredoors.desc>Когда в затапливаемой зоне нет людей без защиты, двери из нее в сухие отсеки закрываются. Если там игрок, ему только кричат. Без функции «Поход за скафандром» учитываются только зоны, уже затопленные доверху и под давлением.</cwp.setting.shipfixes.pressuredoors.desc>
   <cwp.setting.shipfixes.doorhorizon>Горизонт для дверей (с)</cwp.setting.shipfixes.doorhorizon>
+  <cwp.setting.shipfixes.doorhorizon.desc>При решении о закрытии дверей учитываются отсеки, которые могут стать смертельно опасными за это время.</cwp.setting.shipfixes.doorhorizon.desc>
   <cwp.setting.shipfixes.starvedwhy>Диагностика нехватки энергии</cwp.setting.shipfixes.starvedwhy>
   <cwp.setting.shipfixes.starvedwhy.desc>Для каждого важного устройства, которое включено, но без питания, находится одна причина. Только в консоли; «Устранять нехватку энергии» опирается на эти причины, поэтому без этой функции прекращаются и ее ремонт, вопросы о реле и передача дел реакторщику.</cwp.setting.shipfixes.starvedwhy.desc>
   <cwp.setting.shipfixes.brokenlink>Звено сломано при (%)</cwp.setting.shipfixes.brokenlink>
+  <cwp.setting.shipfixes.brokenlink.desc>Распределительная коробка, реле или батарея с такой прочностью или ниже считаются вышедшими из строя.</cwp.setting.shipfixes.brokenlink.desc>
   <cwp.setting.shipfixes.suitminutes>Срок возврата скафандров (мин)</cwp.setting.shipfixes.suitminutes>
+  <cwp.setting.shipfixes.suitminutes.desc>За сколько минут после отбоя тревоги нужно убрать использованные скафандры на место.</cwp.setting.shipfixes.suitminutes.desc>
   <cwp.setting.shipfixes.readydevices>Список изношенных устройств перед отплытием</cwp.setting.shipfixes.readydevices>
   <cwp.setting.shipfixes.readydevices.desc>Проверка перед отплытием называет двигатели, насосы и сонар, состояние которых ниже порога ремонта. Выкл.: не называет.</cwp.setting.shipfixes.readydevices.desc>
   <cwp.setting.shipfixes.switchrelay>Выключенное реле — не авария</cwp.setting.shipfixes.switchrelay>
@@ -214,6 +272,7 @@
   <cwp.setting.shipfixes.refilltag>Заправляемы только баллоны с меткой</cwp.setting.shipfixes.refilltag>
   <cwp.setting.shipfixes.refilltag.desc>Безопасная разборка учитывает условие по тегам самой полки для заправки: заправляемыми считаются только соответствующие источники кислорода, поэтому отработанный одноразовый кислородный элемент — это пустая тара. Выкл.: 2.22.6 (считается все, что принимает полка).</cwp.setting.shipfixes.refilltag.desc>
   <cwp.setting.stationfixes.trackseconds>Помнить контакты (с)</cwp.setting.stationfixes.trackseconds>
+  <cwp.setting.stationfixes.trackseconds.desc>Сколько секунд после обнаружения контакта станция ориентируется на его последнее известное положение.</cwp.setting.stationfixes.trackseconds.desc>
   <cwp.setting.homefixes.stock>Пополнять запасы дома</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>Когда подлодка стоит дома, запасы ниже цели пополняются.</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.craft>Автоизготовление (дома и в море)</cwp.setting.homefixes.craft>
@@ -267,23 +326,33 @@
   <cwp.setting.logging.detail>Разделы с подробностями (через запятую)</cwp.setting.logging.detail>
   <cwp.setting.logging.detail.desc>В консоли F3 показываются и подробные строки этих разделов; в файле журнала они есть всегда.</cwp.setting.logging.detail.desc>
   <cwp.setting.minds.strength>Сила характера</cwp.setting.minds.strength>
+  <cwp.setting.minds.strength.desc>Чем выше значение, тем сильнее черты характера влияют на выбор работы. Ноль убирает это влияние.</cwp.setting.minds.strength.desc>
   <cwp.setting.minds.refuse>Боты могут отказываться</cwp.setting.minds.refuse>
   <cwp.setting.minds.refuse.desc>Бот может отказаться от работы, назвав причину, если ее может сделать кто-то другой; но никогда — от спасения жизни или срочной работы.</cwp.setting.minds.refuse.desc>
   <cwp.setting.minds.orders>Ответы на приказы</cwp.setting.minds.orders>
+  <cwp.setting.minds.orders.desc>Можно оставить обычные ответы или дать боту отвечать в своём стиле. Приказ выполняется сразу в обоих случаях.</cwp.setting.minds.orders.desc>
   <cwp.setting.minds.lines>Реплики с характером</cwp.setting.minds.lines>
   <cwp.setting.minds.lines.desc>Реплики с характером произносятся вслух. Выкл.: только в журнале.</cwp.setting.minds.lines.desc>
   <cwp.setting.board.mode>Режим доски задач</cwp.setting.board.mode>
+  <cwp.setting.board.mode.desc>Доска может распределять работу, только рассчитывать назначения для сравнения или вовсе не участвовать.</cwp.setting.board.mode.desc>
   <cwp.setting.board.kinds>Виды работ на доске</cwp.setting.board.kinds>
+  <cwp.setting.board.kinds.desc>Перечислите через запятую виды работ, которыми управляет доска. Остальные остаются за обычным ИИ.</cwp.setting.board.kinds.desc>
   <cwp.setting.board.shadow>Виды работ в теневом режиме</cwp.setting.board.shadow>
+  <cwp.setting.board.shadow.desc>Для перечисленных видов работ доска только рассчитывает назначения и не меняет действия экипажа.</cwp.setting.board.shadow.desc>
   <cwp.setting.board.players>Учитывать работу игроков</cwp.setting.board.players>
   <cwp.setting.board.players.desc>Борьба за живучесть, которую ведут сами игроки, учитывается, поэтому ботов посылается меньше.</cwp.setting.board.players.desc>
   <cwp.setting.board.backlog>Нехватка рук по рации</cwp.setting.board.backlog>
   <cwp.setting.board.backlog.desc>Фраза «Рук не хватает» по рации.</cwp.setting.board.backlog.desc>
   <cwp.setting.board.backloggap>Пауза между фразами о нехватке рук (с)</cwp.setting.board.backloggap>
+  <cwp.setting.board.backloggap.desc>Сколько секунд ждать между предупреждениями о нехватке людей для срочных дел.</cwp.setting.board.backloggap.desc>
   <cwp.setting.board.smallcrew>Размер малой команды</cwp.setting.board.smallcrew>
+  <cwp.setting.board.smallcrew.desc>Если команда не больше этого размера, доска планирует для каждого бота три следующих дела.</cwp.setting.board.smallcrew.desc>
   <cwp.setting.board.strikes>Ошибок до передачи ванильной игре (в этом раунде)</cwp.setting.board.strikes>
+  <cwp.setting.board.strikes.desc>После стольких ошибок подряд доска передаёт этот вид работы обычному ИИ до конца раунда.</cwp.setting.board.strikes.desc>
   <cwp.setting.board.log>Журнал доски</cwp.setting.board.log>
+  <cwp.setting.board.log.desc>Выберите, записывать ли только изменения назначений, все расчёты или ничего.</cwp.setting.board.log.desc>
   <cwp.setting.board.livecheck>Автоматическая самопроверка</cwp.setting.board.livecheck>
+  <cwp.setting.board.livecheck.desc>Выберите, когда автоматически проверять работу доски. Проверка в конце раунда не прерывает игру.</cwp.setting.board.livecheck.desc>
   <cwp.setting.ammostock.enabled>Включено</cwp.setting.ammostock.enabled>
   <cwp.setting.ammostock.enabled.desc>Включает и выключает запас боеприпасов.</cwp.setting.ammostock.enabled.desc>
   <cwp.setting.ammostock.merge>Объединять неполные ящики</cwp.setting.ammostock.merge>
@@ -291,10 +360,13 @@
   <cwp.setting.ammostock.topup>Пополнять зарядники</cwp.setting.ammostock.topup>
   <cwp.setting.ammostock.topup.desc>Ящик в заряднике, где мало боеприпасов, пополняется или меняется из запаса на борту.</cwp.setting.ammostock.topup.desc>
   <cwp.setting.ammostock.make>Изготавливать новые ящики</cwp.setting.ammostock.make>
+  <cwp.setting.ammostock.make.desc>Боты могут делать боеприпасы только из пустых ящиков, использовать также сырьё при нехватке ящиков или не производить их совсем.</cwp.setting.ammostock.make.desc>
   <cwp.setting.ammostock.reserve>Запасных ящиков на зарядник</cwp.setting.ammostock.reserve>
+  <cwp.setting.ammostock.reserve.desc>Сколько запасных ящиков обычных боеприпасов держать на каждую ячейку зарядного устройства турели.</cwp.setting.ammostock.reserve.desc>
   <cwp.setting.ammostock.scrapcrates>Разбирать пустые ящики</cwp.setting.ammostock.scrapcrates>
   <cwp.setting.ammostock.scrapcrates.desc>Пустые ящики, оставленные на полу, относят на разборку.</cwp.setting.ammostock.scrapcrates.desc>
   <cwp.setting.ammostock.priority>Приоритет</cwp.setting.ammostock.priority>
+  <cwp.setting.ammostock.priority.desc>Чем выше значение, тем раньше бот займётся пополнением боезапаса в спокойное время.</cwp.setting.ammostock.priority.desc>
   <cwp.setting.preciousrounds.enabled>Включено</cwp.setting.preciousrounds.enabled>
   <cwp.setting.preciousrounds.enabled.desc>Снаряды для турелей из инопланетных материалов или в несколько раз дороже обычных берегут для боссов и вражеских подлодок; в остальное время сначала заряжают обычные. Если других нет, их используют, а то, что зарядил игрок, остается. Выкл.: как в ванильной игре, первым заряжают лучший снаряд, кто бы ни был снаружи.</cwp.setting.preciousrounds.enabled.desc>
   <cwp.setting.preciousrounds.putback>Убирать их, когда спокойно</cwp.setting.preciousrounds.putback>
@@ -302,16 +374,23 @@
   <cwp.setting.armory.enabled>Включено</cwp.setting.armory.enabled>
   <cwp.setting.armory.enabled.desc>Включает и выключает выдачу оружия при вторжении.</cwp.setting.armory.enabled.desc>
   <cwp.setting.armory.mincombat>Наименьшая боевая ценность оружия</cwp.setting.armory.mincombat>
+  <cwp.setting.armory.mincombat.desc>Предмет попадает в список оружия для выдачи, если его боевая ценность в игре не ниже этого порога.</cwp.setting.armory.mincombat.desc>
   <cwp.setting.armory.returnafter>Вернуть оружие через (с)</cwp.setting.armory.returnafter>
+  <cwp.setting.armory.returnafter.desc>Сколько секунд после отбоя ждать, прежде чем вернуть выданное оружие и боеприпасы в арсенал.</cwp.setting.armory.returnafter.desc>
   <cwp.setting.armory.returnpriority>Приоритет возврата</cwp.setting.armory.returnpriority>
+  <cwp.setting.armory.returnpriority.desc>Чем выше значение, тем раньше после боя бот отнесёт выданное оружие обратно.</cwp.setting.armory.returnpriority.desc>
   <cwp.setting.sidearm.enabled>Включено</cwp.setting.sidearm.enabled>
   <cwp.setting.sidearm.enabled.desc>Включает и выключает личное оружие.</cwp.setting.sidearm.enabled.desc>
   <cwp.setting.sidearm.priority>Приоритет</cwp.setting.sidearm.priority>
+  <cwp.setting.sidearm.priority.desc>Чем выше значение, тем раньше бот возьмёт личное оружие и боеприпасы в мирное время.</cwp.setting.sidearm.priority.desc>
   <cwp.setting.sidearm.ammo>Запасные боеприпасы</cwp.setting.sidearm.ammo>
+  <cwp.setting.sidearm.ammo.desc>Сколько запасных комплектов боеприпасов носить для личного оружия.</cwp.setting.sidearm.ammo.desc>
   <cwp.setting.sidearm.maxrank>Наивысший ранг оружия</cwp.setting.sidearm.maxrank>
+  <cwp.setting.sidearm.maxrank.desc>Личное оружие получают боты, чей номер в очереди на вооружение не превышает это значение.</cwp.setting.sidearm.maxrank.desc>
   <cwp.setting.sidearm.lock>Держаться одного оружия</cwp.setting.sidearm.lock>
   <cwp.setting.sidearm.lock.desc>Бот держится одного личного оружия и меняет его, только если оно потеряно, сломано, разряжено или явно хуже.</cwp.setting.sidearm.lock.desc>
   <cwp.setting.sidearm.margin>Менять, если лучше на (%)</cwp.setting.sidearm.margin>
+  <cwp.setting.sidearm.margin.desc>Бот сменит закреплённое за ним оружие, если оценка нового выше как минимум на этот процент.</cwp.setting.sidearm.margin.desc>
   <cwp.setting.sidearm.peace>Оружие в мирное время</cwp.setting.sidearm.peace>
   <cwp.setting.sidearm.peace.desc>sidearm: только пистолет; винтовки, дробовики и пистолеты-пулеметы остаются в арсенале, пока не понадобятся. best: всегда лучшее оружие.</cwp.setting.sidearm.peace.desc>
   <cwp.setting.sidearm.heavyfor>Когда брать тяжелое оружие</cwp.setting.sidearm.heavyfor>
@@ -325,27 +404,39 @@
   <cwp.setting.battledoors.reopen>Открывать после боя</cwp.setting.battledoors.reopen>
   <cwp.setting.battledoors.reopen.desc>После боя двери снова открываются, кроме тех, за которыми вода или огонь.</cwp.setting.battledoors.reopen.desc>
   <cwp.setting.battledoors.delay>Закрыть через (с)</cwp.setting.battledoors.delay>
+  <cwp.setting.battledoors.delay.desc>Через сколько секунд боя с внешним противником начать закрывать открытые межотсечные двери.</cwp.setting.battledoors.delay.desc>
   <cwp.setting.battledoors.reopendelay>Открыть через (с)</cwp.setting.battledoors.reopendelay>
+  <cwp.setting.battledoors.reopendelay.desc>Через сколько секунд после боя снова открыть закрытые экипажем двери, если с обеих сторон нет огня и затопления.</cwp.setting.battledoors.reopendelay.desc>
   <cwp.setting.closecombat.enabled>Включено</cwp.setting.closecombat.enabled>
   <cwp.setting.closecombat.enabled.desc>Включает и выключает правила ближнего боя.</cwp.setting.closecombat.enabled.desc>
   <cwp.setting.closecombat.warn>Предупреждать игроков</cwp.setting.closecombat.warn>
   <cwp.setting.closecombat.warn.desc>Бот просит игрока, который стоит на пути, отойти.</cwp.setting.closecombat.warn.desc>
   <cwp.setting.closecombat.meleeslots>Ботов врукопашную на одного врага</cwp.setting.closecombat.meleeslots>
+  <cwp.setting.closecombat.meleeslots.desc>Сколько бойцов могут одновременно атаковать одного врага врукопашную. Игрок тоже учитывается. Ноль снимает ограничение.</cwp.setting.closecombat.meleeslots.desc>
   <cwp.setting.closecombat.risk>Допустимый риск попасть в своих</cwp.setting.closecombat.risk>
+  <cwp.setting.closecombat.risk.desc>Бот воздержится от выстрела, если расчётная вероятность попасть в союзника выше этой доли. 0,05 означает 5 %.</cwp.setting.closecombat.risk.desc>
   <cwp.setting.closecombat.playerrisk>Допустимый риск для игроков</cwp.setting.closecombat.playerrisk>
+  <cwp.setting.closecombat.playerrisk.desc>Отдельный предел риска для игрока. При нуле бот не стреляет, если может задеть игрока.</cwp.setting.closecombat.playerrisk.desc>
   <cwp.setting.closecombat.closerange>Не стрелять ближе (пикс.)</cwp.setting.closecombat.closerange>
+  <cwp.setting.closecombat.closerange.desc>Если союзник попадает в конус огня ближе этого расстояния от ствола, бот не стреляет даже при малом риске.</cwp.setting.closecombat.closerange.desc>
   <cwp.setting.closecombat.gate>Проверять каждый выстрел</cwp.setting.closecombat.gate>
   <cwp.setting.closecombat.gate.desc>Каждый выстрел, в том числе при зажатом спуске, заново проверяется: нет ли на линии своих.</cwp.setting.closecombat.gate.desc>
   <cwp.setting.closecombat.discipline>Дисциплина огня</cwp.setting.closecombat.discipline>
   <cwp.setting.closecombat.discipline.desc>Стрелять, только если есть шанс попасть, а из автоматического оружия — короткими очередями.</cwp.setting.closecombat.discipline.desc>
   <cwp.setting.closecombat.minhit>Наименьшая доля попаданий</cwp.setting.closecombat.minhit>
+  <cwp.setting.closecombat.minhit.desc>Бот ждёт более точного прицела, пока ожидаемая доля попаданий ниже порога. 0,15 означает 15 %.</cwp.setting.closecombat.minhit.desc>
   <cwp.setting.closecombat.turretmargin>Отступ орудия от своих снаружи (пикс.)</cwp.setting.closecombat.turretmargin>
+  <cwp.setting.closecombat.turretmargin.desc>Стрелок не открывает огонь из турели, если союзник за бортом слишком близко к траектории или точке попадания.</cwp.setting.closecombat.turretmargin.desc>
   <cwp.setting.closecombat.pierce>Допускать стрельбу навылет</cwp.setting.closecombat.pierce>
   <cwp.setting.closecombat.pierce.desc>Допускается выстрел, который проходит сквозь своего и все равно попадает во врага. Снаружи — никогда.</cwp.setting.closecombat.pierce.desc>
   <cwp.setting.closecombat.fireline>Проверка линии огня</cwp.setting.closecombat.fireline>
+  <cwp.setting.closecombat.fireline.desc>Проверять прицел и препятствия перед выстрелом только за бортом, везде или оставить проверку обычному ИИ.</cwp.setting.closecombat.fireline.desc>
   <cwp.setting.closecombat.roomshooters>Стрелков на одного врага на борту</cwp.setting.closecombat.roomshooters>
+  <cwp.setting.closecombat.roomshooters.desc>Сколько ботов могут одновременно стрелять по одному врагу внутри подлодки. Ноль снимает ограничение.</cwp.setting.closecombat.roomshooters.desc>
   <cwp.setting.closecombat.crowd>Сколько людей считать толпой</cwp.setting.closecombat.crowd>
+  <cwp.setting.closecombat.crowd.desc>При таком числе членов экипажа в отсеке действуют более строгие правила стрельбы. Ноль отключает их.</cwp.setting.closecombat.crowd.desc>
   <cwp.setting.closecombat.crowdrisk>Риск в толпе</cwp.setting.closecombat.crowdrisk>
+  <cwp.setting.closecombat.crowdrisk.desc>Максимальная вероятность задеть союзника в тесной группе. 0,02 означает 2 %.</cwp.setting.closecombat.crowdrisk.desc>
   <cwp.setting.closecombat.toolsdown>Рядом со своими инструмент не оружие</cwp.setting.closecombat.toolsdown>
   <cwp.setting.closecombat.toolsdown.desc>Сварочный аппарат и резак не используются как оружие, пока в том же помещении есть свои.</cwp.setting.closecombat.toolsdown.desc>
   <cwp.setting.closecombat.tooclose>Не стрелять мимо своего вплотную</cwp.setting.closecombat.tooclose>
@@ -365,40 +456,59 @@
   <cwp.setting.husks.craft>Изготавливать лекарство</cwp.setting.husks.craft>
   <cwp.setting.husks.craft.desc>После встречи с хасками изготавливается каликсанид.</cwp.setting.husks.craft.desc>
   <cwp.setting.husks.stock>Сколько доз лекарства держать</cwp.setting.husks.stock>
+  <cwp.setting.husks.stock.desc>Сколько доз средства от заражения оболочником держать после обнаружения угрозы. При нуле лекарство готовят только для заражённых.</cwp.setting.husks.stock.desc>
   <cwp.setting.husks.stockpriority>Приоритет изготовления лекарства</cwp.setting.husks.stockpriority>
+  <cwp.setting.husks.stockpriority.desc>Чем выше значение, тем раньше медик пополнит запас лекарства. При заражении действует приоритет первой помощи.</cwp.setting.husks.stockpriority.desc>
   <cwp.setting.husks.antibiotics>Антибиотики</cwp.setting.husks.antibiotics>
   <cwp.setting.husks.antibiotics.desc>От заражения паразитами дают антибиотики.</cwp.setting.husks.antibiotics.desc>
   <cwp.setting.husks.antibioticitems>Предметы-антибиотики</cwp.setting.husks.antibioticitems>
+  <cwp.setting.husks.antibioticitems.desc>Укажите идентификаторы антибиотиков через запятую. В режиме auto учитываются и препараты из модов, дающие сопротивление инфекции.</cwp.setting.husks.antibioticitems.desc>
   <cwp.setting.husks.prevent>Профилактические дозы</cwp.setting.husks.prevent>
+  <cwp.setting.husks.prevent.desc>Давать антибиотики для профилактики только при контакте с оболочником, всем при угрозе или никому.</cwp.setting.husks.prevent.desc>
   <cwp.setting.husks.maxorgandamage>Предел повреждения органов</cwp.setting.husks.maxorgandamage>
+  <cwp.setting.husks.maxorgandamage.desc>Если повреждение органов достигло этого уровня, бот не вводит антибиотик от заражения оболочником.</cwp.setting.husks.maxorgandamage.desc>
   <cwp.setting.injuries.enabled>Включено</cwp.setting.injuries.enabled>
   <cwp.setting.injuries.enabled.desc>Включает и выключает реплики о ранениях.</cwp.setting.injuries.enabled.desc>
   <cwp.setting.injuries.every>Пауза между репликами (с)</cwp.setting.injuries.every>
+  <cwp.setting.injuries.every.desc>Удары по одному пострадавшему от того же нападающего тем же оружием за этот период объединяются в одну запись.</cwp.setting.injuries.every.desc>
   <cwp.setting.kills.enabled>Включено</cwp.setting.kills.enabled>
   <cwp.setting.kills.enabled.desc>Включает и выключает реплики об убитых врагах.</cwp.setting.kills.enabled.desc>
   <cwp.setting.kills.players>Хвалить и игроков</cwp.setting.kills.players>
   <cwp.setting.kills.players.desc>Товарищ по команде хвалит и за врага, убитого игроком.</cwp.setting.kills.players.desc>
   <cwp.setting.kills.merge>Объединять убийства за (с)</cwp.setting.kills.merge>
+  <cwp.setting.kills.merge.desc>Сколько секунд объединять последовательные убийства в одну реплику. О победе над боссом сообщают отдельно.</cwp.setting.kills.merge.desc>
   <cwp.setting.fieldsoffire.enabled>Включено</cwp.setting.fieldsoffire.enabled>
   <cwp.setting.fieldsoffire.enabled.desc>Включает и выключает учет секторов обстрела.</cwp.setting.fieldsoffire.enabled.desc>
   <cwp.setting.fieldsoffire.reach>Множитель дальности</cwp.setting.fieldsoffire.reach>
+  <cwp.setting.fieldsoffire.reach.desc>Умножает фактическую дальность турели при оценке того, сможет ли она прикрыть экипаж за бортом.</cwp.setting.fieldsoffire.reach.desc>
   <cwp.setting.fieldsoffire.grace>Орудие без стрелка прикрывает еще (с)</cwp.setting.fieldsoffire.grace>
+  <cwp.setting.fieldsoffire.grace.desc>Сколько секунд после запроса прикрытия считать свободную турель доступной, пока стрелок идёт к ней.</cwp.setting.fieldsoffire.grace.desc>
   <cwp.setting.fieldsoffire.hold>Боевые посты держать (с)</cwp.setting.fieldsoffire.hold>
+  <cwp.setting.fieldsoffire.hold.desc>Сколько секунд удерживать боевые посты после запроса прикрытия.</cwp.setting.fieldsoffire.hold.desc>
   <cwp.setting.fieldsoffire.large>Крупный враг от силы</cwp.setting.fieldsoffire.large>
+  <cwp.setting.fieldsoffire.large.desc>Начиная с этой силы цель считают крупной. Для неё учитывают прикрытие рельсотронами и глубинными бомбами.</cwp.setting.fieldsoffire.large.desc>
   <cwp.setting.fieldsoffire.sight>Скала мешает прикрытию</cwp.setting.fieldsoffire.sight>
   <cwp.setting.fieldsoffire.sight.desc>Если между орудием и врагом скала, прикрытия нет.</cwp.setting.fieldsoffire.sight.desc>
   <cwp.setting.gunnery.watch>Вахта на судне</cwp.setting.gunnery.watch>
   <cwp.setting.gunnery.watch.desc>На судне всегда остаётся один бот, и у причала, и в море: меняет топливные стержни, идёт на течи и пожары, обходит отсеки, а в остальное время сидит у орудия.</cwp.setting.gunnery.watch.desc>
   <cwp.setting.gunnery.watchpriority>Приоритет дежурства</cwp.setting.gunnery.watchpriority>
+  <cwp.setting.gunnery.watchpriority.desc>Чем выше значение, тем реже дежурный отвлекается от турели на другие обычные задачи.</cwp.setting.gunnery.watchpriority.desc>
   <cwp.setting.gunnery.shift>Смена дежурства (с)</cwp.setting.gunnery.shift>
+  <cwp.setting.gunnery.shift.desc>Через сколько секунд спокойного дежурства передавать пост следующему боту. Ноль отключает ротацию.</cwp.setting.gunnery.shift.desc>
   <cwp.setting.gunnery.swapskill>Выигрыш в навыке для перехода</cwp.setting.gunnery.swapskill>
+  <cwp.setting.gunnery.swapskill.desc>Насколько навык оружия свободного бойца должен превосходить навык дежурного для замены при появлении врага.</cwp.setting.gunnery.swapskill.desc>
   <cwp.setting.gunnery.combatgunners>Стрелков на боевых постах</cwp.setting.gunnery.combatgunners>
+  <cwp.setting.gunnery.combatgunners.desc>Сколько ботов можно направить к турелям в бою. Ноль отключает назначение на боевые посты.</cwp.setting.gunnery.combatgunners.desc>
   <cwp.setting.gunnery.combatpriority>Приоритет боевых постов</cwp.setting.gunnery.combatpriority>
+  <cwp.setting.gunnery.combatpriority.desc>Чем выше значение, тем чаще в бою бот предпочтёт работу у орудия другим автоматическим задачам.</cwp.setting.gunnery.combatpriority.desc>
   <cwp.setting.gunnery.repairshare>Доля команды для ремонта</cwp.setting.gunnery.repairshare>
+  <cwp.setting.gunnery.repairshare.desc>Какую долю экипажа оставлять для ремонта при распределении стрелков на повреждённой подлодке.</cwp.setting.gunnery.repairshare.desc>
   <cwp.setting.gunnery.crisisshare>Доля команды в кризис</cwp.setting.gunnery.crisisshare>
+  <cwp.setting.gunnery.crisisshare.desc>Какую долю экипажа в критической ситуации оставить для борьбы за живучесть, когда нужны и стрелки.</cwp.setting.gunnery.crisisshare.desc>
   <cwp.setting.gunnery.ammorunner>Подносчик боеприпасов</cwp.setting.gunnery.ammorunner>
   <cwp.setting.gunnery.ammorunner.desc>В бою свободный член команды подносит боеприпасы к орудию со стрелком, где их мало.</cwp.setting.gunnery.ammorunner.desc>
   <cwp.setting.gunnery.lowammo>Мало боеприпасов при (%)</cwp.setting.gunnery.lowammo>
+  <cwp.setting.gunnery.lowammo.desc>При таком остатке боеприпасов в процентах стрелку пора запросить пополнение.</cwp.setting.gunnery.lowammo.desc>
   <cwp.setting.gunnery.shootrocks>Стрелять по камням</cwp.setting.gunnery.shootrocks>
   <cwp.setting.gunnery.shootrocks.desc>Боты-стрелки, как в ванильной игре, стреляют по разрушаемым камням на пути. Выкл.: берегут боеприпасы.</cwp.setting.gunnery.shootrocks.desc>
   <cwp.setting.gunnery.sweep>Обзор в перископ</cwp.setting.gunnery.sweep>
@@ -408,86 +518,139 @@
   <cwp.setting.gunnery.callouts>Сообщать о врагах</cwp.setting.gunnery.callouts>
   <cwp.setting.gunnery.callouts.desc>С боевого поста бот сообщает по рации, где враги.</cwp.setting.gunnery.callouts.desc>
   <cwp.setting.gunnery.bossstrength>Босс от силы</cwp.setting.gunnery.bossstrength>
+  <cwp.setting.gunnery.bossstrength.desc>Противник с такой боевой силой или выше вызывает особый режим боя с боссом. Ноль отключает его.</cwp.setting.gunnery.bossstrength.desc>
   <cwp.setting.gunnery.bossrange>Дальность босса</cwp.setting.gunnery.bossrange>
+  <cwp.setting.gunnery.bossrange.desc>На каком расстоянии в метрах от подлодки обнаруженный босс требует полной боевой готовности.</cwp.setting.gunnery.bossrange.desc>
   <cwp.setting.gunnery.planhold>Держать новое орудие (с)</cwp.setting.gunnery.planhold>
+  <cwp.setting.gunnery.planhold.desc>Сколько секунд стрелок должен оставаться у новой турели после переназначения, прежде чем план можно пересмотреть.</cwp.setting.gunnery.planhold.desc>
   <cwp.setting.gunnery.switchcost>Цена смены орудия (с)</cwp.setting.gunnery.switchcost>
+  <cwp.setting.gunnery.switchcost.desc>Сколько секунд добавлять к оценке пути при смене орудия. Чем больше, тем реже стрелки меняют посты.</cwp.setting.gunnery.switchcost.desc>
   <cwp.setting.gunnery.sectorhold>Держать сектор (с)</cwp.setting.gunnery.sectorhold>
+  <cwp.setting.gunnery.sectorhold.desc>Как долго после смены сектора дежурный продолжает его прикрывать, прежде чем снова повернуть орудие.</cwp.setting.gunnery.sectorhold.desc>
   <cwp.setting.gunnery.second>Второй стрелок</cwp.setting.gunnery.second>
   <cwp.setting.gunnery.second.desc>Более умелый свободный стрелок занимает второе орудие, которое достает до цели.</cwp.setting.gunnery.second.desc>
   <cwp.setting.awareness.enabled>Включено</cwp.setting.awareness.enabled>
   <cwp.setting.awareness.enabled.desc>Команда действует только по тому, что кто-то заметил. Выкл.: обо всем на борту известно сразу.</cwp.setting.awareness.enabled.desc>
   <cwp.setting.awareness.hearing>Дальность слуха</cwp.setting.awareness.hearing>
+  <cwp.setting.awareness.hearing.desc>Базовая дальность слышимости в пикселях. Двери и стены уменьшают расстояние, с которого бот различит звук.</cwp.setting.awareness.hearing.desc>
   <cwp.setting.awareness.shout>Дальность крика</cwp.setting.awareness.shout>
+  <cwp.setting.awareness.shout.desc>Как далеко в пикселях разносится крик о помощи, который могут услышать другие члены экипажа.</cwp.setting.awareness.shout.desc>
   <cwp.setting.awareness.skill>Навык чутья</cwp.setting.awareness.skill>
+  <cwp.setting.awareness.skill.desc>Начиная с этого уровня нужного навыка бот может сам заметить поблизости требующее ремонта устройство.</cwp.setting.awareness.skill.desc>
   <cwp.setting.awareness.skillrange>Дальность чутья</cwp.setting.awareness.skillrange>
+  <cwp.setting.awareness.skillrange.desc>На каком расстоянии в пикселях опытный бот замечает неполадки по своей специальности.</cwp.setting.awareness.skillrange.desc>
   <cwp.setting.awareness.playerreports>Доклады персонажа игрока</cwp.setting.awareness.playerreports>
   <cwp.setting.awareness.playerreports.desc>В одиночной игре ваш персонаж докладывает о том, что вы видите, как это делают боты.</cwp.setting.awareness.playerreports.desc>
   <cwp.setting.awareness.awayalerts>Тревоги, когда вы не на борту</cwp.setting.awareness.awayalerts>
   <cwp.setting.awareness.awayalerts.desc>Игрок вне подлодки слышит по рации, если на борту что-то случилось.</cwp.setting.awareness.awayalerts.desc>
   <cwp.setting.awareness.chatinterval>Пауза между докладами в чате (с)</cwp.setting.awareness.chatinterval>
+  <cwp.setting.awareness.chatinterval.desc>Минимальная пауза между сообщениями экипажа в чате о том, что удалось обнаружить.</cwp.setting.awareness.chatinterval.desc>
   <cwp.setting.awareness.chatperbot>Пауза между докладами одного бота (с)</cwp.setting.awareness.chatperbot>
+  <cwp.setting.awareness.chatperbot.desc>Сколько секунд один бот ждёт между своими докладами об обнаруженных проблемах.</cwp.setting.awareness.chatperbot.desc>
   <cwp.setting.awareness.playercalls>Просьбы игроков о первой помощи</cwp.setting.awareness.playercalls>
   <cwp.setting.awareness.playercalls.desc>Если игрок просит первую помощь, пассажир или житель в этом помещении становится известным пациентом.</cwp.setting.awareness.playercalls.desc>
   <cwp.setting.home.enabled>Включено</cwp.setting.home.enabled>
   <cwp.setting.home.enabled.desc>У вашей станции подлодка и станция для работы CWP — один дом. Выкл.: сбор перед отплытием там все равно идет, как на любом аванпосте («Сбор перед отплытием»), но без раскладывания, возврата вещей и остановки работ на станции.</cwp.setting.home.enabled.desc>
   <cwp.setting.home.stationhands>Рабочих рук на станции</cwp.setting.home.stationhands>
+  <cwp.setting.home.stationhands.desc>Сколько ботов занимать обычными делами станции, пока на подлодке тоже есть работа.</cwp.setting.home.stationhands.desc>
   <cwp.setting.home.subwatch>Ботов оставлять на борту</cwp.setting.home.subwatch>
+  <cwp.setting.home.subwatch.desc>Сколько свободных ботов оставить на подлодке, распределяя обычную работу на станции.</cwp.setting.home.subwatch.desc>
   <cwp.setting.home.linger>Держать жизнеобеспечение станции (с)</cwp.setting.home.linger>
+  <cwp.setting.home.linger.desc>Сколько секунд после ухода последнего члена экипажа ещё поддерживать жизнеобеспечение станции.</cwp.setting.home.linger.desc>
   <cwp.setting.home.recalldwell>Сбор, если за штурвалом уже (с)</cwp.setting.home.recalldwell>
+  <cwp.setting.home.recalldwell.desc>Сколько секунд игрок должен оставаться у штурвала при стоянке, чтобы экипаж получил сигнал вернуться на борт.</cwp.setting.home.recalldwell.desc>
   <cwp.setting.home.reserveoxygen>Кислородный резерв станции</cwp.setting.home.reserveoxygen>
+  <cwp.setting.home.reserveoxygen.desc>Сколько кислородных баллонов оставить станции при передаче запасов на подлодку. Перед отходом о нехватке сообщат.</cwp.setting.home.reserveoxygen.desc>
   <cwp.setting.home.reservefuel>Топливный резерв станции</cwp.setting.home.reservefuel>
+  <cwp.setting.home.reservefuel.desc>Сколько единиц топлива оставить станции при передаче запасов на подлодку. Перед отходом о нехватке сообщат.</cwp.setting.home.reservefuel.desc>
   <cwp.setting.senses.enabled>Включено</cwp.setting.senses.enabled>
   <cwp.setting.senses.enabled.desc>Звуки и дым расходятся по отсекам и дверям подлодки.</cwp.setting.senses.enabled.desc>
   <cwp.setting.senses.doors>Насколько двери глушат звук (пикс.)</cwp.setting.senses.doors>
+  <cwp.setting.senses.doors.desc>Столько пикселей добавляется к пути звука за каждую закрытую дверь. Чем больше, тем хуже слышно за дверью.</cwp.setting.senses.doors.desc>
   <cwp.setting.senses.walls>Глушение стенами</cwp.setting.senses.walls>
+  <cwp.setting.senses.walls.desc>Во сколько раз сокращается дальность слышимости через стену. При значении 3 звук слышен на трети обычной дальности.</cwp.setting.senses.walls.desc>
   <cwp.setting.senses.smell>Чувствовать запах дыма</cwp.setting.senses.smell>
   <cwp.setting.senses.smell.desc>Дым расходится, и его запах слышен в других отсеках.</cwp.setting.senses.smell.desc>
   <cwp.setting.senses.spread>Распространение дыма</cwp.setting.senses.spread>
+  <cwp.setting.senses.spread.desc>Какая доля разницы в концентрации дыма переходит за секунду в соседний отсек через открытый проход.</cwp.setting.senses.spread.desc>
   <cwp.setting.senses.leak>Просачивание через закрытую дверь</cwp.setting.senses.leak>
+  <cwp.setting.senses.leak.desc>Какую долю дыма по сравнению с открытым проходом пропускает закрытая дверь. 0,02 означает 2 %.</cwp.setting.senses.leak.desc>
   <cwp.setting.senses.smellat>Порог запаха</cwp.setting.senses.smellat>
+  <cwp.setting.senses.smellat.desc>Начиная с этой концентрации дыма бот без маски или скафандра чувствует запах гари.</cwp.setting.senses.smellat.desc>
   <cwp.setting.senses.clear>Рассеивание дыма</cwp.setting.senses.clear>
+  <cwp.setting.senses.clear.desc>Какая доля дыма рассеивается за секунду в отсеке, где нет огня.</cwp.setting.senses.clear.desc>
   <cwp.setting.senses.blast>Слышимость взрывов</cwp.setting.senses.blast>
+  <cwp.setting.senses.blast.desc>Радиус слышимости равен радиусу поражения, умноженному на это число. Ноль отключает слышимость взрывов.</cwp.setting.senses.blast.desc>
   <cwp.setting.senses.knock>Дальность слышимости удара по корпусу (пикс.)</cwp.setting.senses.knock>
+  <cwp.setting.senses.knock.desc>На каком расстоянии экипаж слышит удар по корпусу. При нуле такие звуки не учитываются.</cwp.setting.senses.knock.desc>
+  <cwp.setting.speech.approach>Подойти для разговора</cwp.setting.speech.approach>
+  <cwp.setting.speech.approach.desc>В спокойной обстановке свободный член экипажа подходит к игроку на той же лодке. Срочные сообщения и ответы на приказы передаются сразу. Через 15 секунд он говорит с места.</cwp.setting.speech.approach.desc>
   <cwp.setting.speech.enabled>Включено</cwp.setting.speech.enabled>
   <cwp.setting.speech.enabled.desc>Реплики команды CWP и правила речи.</cwp.setting.speech.enabled.desc>
   <cwp.setting.speech.level>Разговорчивость</cwp.setting.speech.level>
+  <cwp.setting.speech.level.desc>Выберите, слышать ли все реплики, только доклады и тревоги, только тревоги и просьбы о помощи или ничего.</cwp.setting.speech.level.desc>
   <cwp.setting.speech.cooldown>Множитель паузы</cwp.setting.speech.cooldown>
+  <cwp.setting.speech.cooldown.desc>Умножает паузу до повторения той же фразы. Значение 2 удваивает ожидание.</cwp.setting.speech.cooldown.desc>
   <cwp.setting.speech.perbot>На одного бота (с)</cwp.setting.speech.perbot>
+  <cwp.setting.speech.perbot.desc>Минимальный интервал между докладами и обычными репликами одного бота. Срочные предупреждения не ждут.</cwp.setting.speech.perbot.desc>
   <cwp.setting.speech.crew>На всю команду (с)</cwp.setting.speech.crew>
+  <cwp.setting.speech.crew.desc>Минимальная пауза между обычными репликами разных членов экипажа, чтобы они не говорили одновременно.</cwp.setting.speech.crew.desc>
   <cwp.setting.speech.chatter>Болтовня (с)</cwp.setting.speech.chatter>
+  <cwp.setting.speech.chatter.desc>Как часто на всей подлодке может прозвучать необязательная реплика в спокойной обстановке.</cwp.setting.speech.chatter.desc>
   <cwp.setting.speech.log>Реплики в консоль</cwp.setting.speech.log>
   <cwp.setting.speech.log.desc>Каждая сказанная реплика пишется и в консоль.</cwp.setting.speech.log.desc>
   <cwp.setting.speech.mute>Отключенные группы реплик</cwp.setting.speech.mute>
+  <cwp.setting.speech.mute.desc>Перечислите через запятую темы, по которым боты не должны говорить. Пустой список ничего не заглушает.</cwp.setting.speech.mute.desc>
   <cwp.setting.speech.crewlines>Реплики один раз на команду</cwp.setting.speech.crewlines>
+  <cwp.setting.speech.crewlines.desc>Укажите через запятую начала идентификаторов стандартных реплик. О том же событии скажет один бот за всю команду.</cwp.setting.speech.crewlines.desc>
   <cwp.setting.speech.crewhold>Удержание таких реплик (с)</cwp.setting.speech.crewhold>
+  <cwp.setting.speech.crewhold.desc>Сколько секунд после первого сообщения о событии другие боты не повторяют ту же фразу. Учитывается множитель паузы.</cwp.setting.speech.crewhold.desc>
   <cwp.setting.speech.ownlines>Реплики отдельно по пациентам</cwp.setting.speech.ownlines>
   <cwp.setting.speech.ownlines.desc>Ванильная реплика «нет средств для лечения» считается отдельно для каждого пациента, а собственные реплики медика не заглушаются чужими.</cwp.setting.speech.ownlines.desc>
   <cwp.setting.speech.perplayer>Каждому игроку на его языке</cwp.setting.speech.perplayer>
   <cwp.setting.speech.perplayer.desc>Каждый игрок читает реплики экипажа на выбранном им языке, а если не выбирал, то на языке своей игры. Выкл.: все читают на языке сервера.</cwp.setting.speech.perplayer.desc>
   <cwp.setting.speech.quiethold>Пауза шумовых реплик (с)</cwp.setting.speech.quiethold>
+  <cwp.setting.speech.quiethold.desc>Общая для экипажа пауза между однотипными фоновыми репликами. Учитывается множитель паузы.</cwp.setting.speech.quiethold.desc>
   <cwp.setting.speech.quietlines>Шумовые реплики</cwp.setting.speech.quietlines>
+  <cwp.setting.speech.quietlines.desc>Перечислите через запятую начала идентификаторов фоновых реплик. Для отдельной паузы можно написать fireturret:90.</cwp.setting.speech.quietlines.desc>
   <cwp.setting.crisis.floodeta>Срок затопления (с)</cwp.setting.crisis.floodeta>
+  <cwp.setting.crisis.floodeta.desc>Если с текущей скоростью воды все сухие отсеки заполнятся за это время, ситуация считается критической.</cwp.setting.crisis.floodeta.desc>
   <cwp.setting.crisis.breachesperhand>Пробоин на сварщика</cwp.setting.crisis.breachesperhand>
+  <cwp.setting.crisis.breachesperhand.desc>При таком числе пробоин на каждого занятого сварщика объявляется кризис. Пробоины в балласте и шлюзах не учитываются.</cwp.setting.crisis.breachesperhand.desc>
   <cwp.setting.dispatch.reactorhands>Рук у реактора</cwp.setting.dispatch.reactorhands>
+  <cwp.setting.dispatch.reactorhands.desc>Сколько человек можно выделить на устранение неполадок реактора при борьбе за живучесть.</cwp.setting.dispatch.reactorhands.desc>
   <cwp.setting.dispatch.pumphands>Рук у насосов</cwp.setting.dispatch.pumphands>
+  <cwp.setting.dispatch.pumphands.desc>Сколько человек можно направить к насосам при борьбе за живучесть.</cwp.setting.dispatch.pumphands.desc>
   <cwp.setting.dispatch.hold>Не менять работу (с)</cwp.setting.dispatch.hold>
+  <cwp.setting.dispatch.hold.desc>Сколько секунд сохранять назначение, чтобы боты не сменяли друг друга на одном и том же посту.</cwp.setting.dispatch.hold.desc>
   <cwp.setting.dispatch.horizon>Горизонт срочности (с)</cwp.setting.dispatch.horizon>
+  <cwp.setting.dispatch.horizon.desc>На сколько секунд вперёд прогнозировать угрозу подлодке при выборе самых срочных работ.</cwp.setting.dispatch.horizon.desc>
   <cwp.setting.dispatch.activate>Ранний запуск (с)</cwp.setting.dispatch.activate>
+  <cwp.setting.dispatch.activate.desc>Начать борьбу за живучесть заранее, если за это время грозит потеря плавучести, раздавливание или полное затопление. Ноль отключает ранний запуск.</cwp.setting.dispatch.activate.desc>
   <cwp.setting.extinguishers.enabled>Включено</cwp.setting.extinguishers.enabled>
   <cwp.setting.extinguishers.enabled.desc>Включает и выключает уход за огнетушителями.</cwp.setting.extinguishers.enabled.desc>
   <cwp.setting.extinguishers.swapbelow>Менять ниже (%)</cwp.setting.extinguishers.swapbelow>
+  <cwp.setting.extinguishers.swapbelow.desc>Бот заменит огнетушитель на более полный, когда заряд опустится ниже этого процента.</cwp.setting.extinguishers.swapbelow.desc>
   <cwp.setting.extinguishers.priority>Приоритет</cwp.setting.extinguishers.priority>
+  <cwp.setting.extinguishers.priority.desc>Чем выше значение, тем раньше бот займётся заменой разряженных огнетушителей.</cwp.setting.extinguishers.priority.desc>
   <cwp.setting.fireteam.minteam>Наименьшая пожарная команда</cwp.setting.fireteam.minteam>
+  <cwp.setting.fireteam.minteam.desc>Сколько человек по возможности посылать тушить пожар, даже если расчётное время позволяет обойтись меньшим числом.</cwp.setting.fireteam.minteam.desc>
   <cwp.setting.fireteam.holdback>Остальные не мешают</cwp.setting.fireteam.holdback>
   <cwp.setting.fireteam.holdback.desc>Остальные продолжают работу, а не бегут все сразу за огнетушителями.</cwp.setting.fireteam.holdback.desc>
   <cwp.setting.firesafety.enabled>Включено</cwp.setting.firesafety.enabled>
   <cwp.setting.firesafety.enabled.desc>Боты держатся на безопасном расстоянии от огня и вовремя уходят.</cwp.setting.firesafety.enabled.desc>
   <cwp.setting.firesafety.standoff>Расстояние до огня (пикс.)</cwp.setting.firesafety.standoff>
+  <cwp.setting.firesafety.standoff.desc>Какой запас расстояния оставлять между местом тушения и краем зоны, где пламя наносит урон.</cwp.setting.firesafety.standoff.desc>
   <cwp.setting.firesafety.exposure>Время в огне (с)</cwp.setting.firesafety.exposure>
+  <cwp.setting.firesafety.exposure.desc>Сколько секунд разрешено провести в огне при проходе через него. Если бот застрял в огне, он отходит сразу.</cwp.setting.firesafety.exposure.desc>
   <cwp.setting.firesafety.escapemargin>Запас времени на выход (с)</cwp.setting.firesafety.escapemargin>
+  <cwp.setting.firesafety.escapemargin.desc>Сколько секунд должно оставаться в запасе после выхода из огня. Если времени меньше, бот отступает.</cwp.setting.firesafety.escapemargin.desc>
   <cwp.setting.firesafety.fightvitality>Наименьшая живучесть для тушения (%)</cwp.setting.firesafety.fightvitality>
+  <cwp.setting.firesafety.fightvitality.desc>Бот войдёт в зону ожогов только при прогнозе, что после тушения и выхода останется больше этого процента живучести.</cwp.setting.firesafety.fightvitality.desc>
   <cwp.setting.firesafety.firetime>Потушить за (с)</cwp.setting.firesafety.firetime>
+  <cwp.setting.firesafety.firetime.desc>По этому времени рассчитывается размер пожарной команды. Чем меньше срок, тем больше людей потребуется.</cwp.setting.firesafety.firetime.desc>
   <cwp.setting.firesafety.reentry>Ждать перед возвращением (с)</cwp.setting.firesafety.reentry>
+  <cwp.setting.firesafety.reentry.desc>Сколько секунд после выхода из огня бот остаётся в безопасности, прежде чем сможет вернуться.</cwp.setting.firesafety.reentry.desc>
   <cwp.setting.firesafety.touch>Дотронуться до пульта реактора</cwp.setting.firesafety.touch>
   <cwp.setting.firesafety.touch.desc>Если реактор перегревается, а его пульт в огне: дотронуться до пульта (включить автоматику) и уйти.</cwp.setting.firesafety.touch.desc>
   <cwp.setting.firesafety.contain>Запирать проигранный пожар</cwp.setting.firesafety.contain>
@@ -495,24 +658,35 @@
   <cwp.setting.foamgrenade.enabled>Включено</cwp.setting.foamgrenade.enabled>
   <cwp.setting.foamgrenade.enabled.desc>Включает и выключает пенные гранаты.</cwp.setting.foamgrenade.enabled.desc>
   <cwp.setting.foamgrenade.items>Предметы-гранаты</cwp.setting.foamgrenade.items>
+  <cwp.setting.foamgrenade.items.desc>Укажите через запятую идентификаторы гранат, которыми боты могут заделывать пробоины ремонтной пеной.</cwp.setting.foamgrenade.items.desc>
   <cwp.setting.foamgrenade.minbreaches>Наименьшее число пробоин</cwp.setting.foamgrenade.minbreaches>
+  <cwp.setting.foamgrenade.minbreaches.desc>Сколько близких пробоин должно быть в зоне действия одной гранаты, чтобы экипаж решил её потратить.</cwp.setting.foamgrenade.minbreaches.desc>
   <cwp.setting.foamgrenade.radius>Радиус</cwp.setting.foamgrenade.radius>
+  <cwp.setting.foamgrenade.radius.desc>В этом радиусе в пикселях от точки броска считают пробоины, которые можно закрыть одной гранатой.</cwp.setting.foamgrenade.radius.desc>
   <cwp.setting.foamgrenade.cooldown>Перезарядка (с)</cwp.setting.foamgrenade.cooldown>
+  <cwp.setting.foamgrenade.cooldown.desc>Сколько секунд после выброса пены не бросать ещё одну гранату в ту же область.</cwp.setting.foamgrenade.cooldown.desc>
   <cwp.setting.meltdown.enabled>Включено</cwp.setting.meltdown.enabled>
   <cwp.setting.meltdown.enabled.desc>Если реактор уже не спасти, людей рядом с ним эвакуируют.</cwp.setting.meltdown.enabled.desc>
   <cwp.setting.meltdown.margin>Запас к радиусу взрыва (пикс.)</cwp.setting.meltdown.margin>
+  <cwp.setting.meltdown.margin.desc>На сколько пикселей дальше расчётной границы взрыва реактора отводить экипаж при эвакуации.</cwp.setting.meltdown.margin.desc>
   <cwp.setting.meltdown.lead>Уходить раньше на (с)</cwp.setting.meltdown.lead>
+  <cwp.setting.meltdown.lead.desc>Если к реактору нельзя безопасно подойти, на столько секунд раньше начать отход из опасной зоны.</cwp.setting.meltdown.lead.desc>
   <cwp.setting.reactorfuel.enabled>Включено</cwp.setting.reactorfuel.enabled>
   <cwp.setting.reactorfuel.enabled.desc>Включает и выключает заботу о топливе реактора.</cwp.setting.reactorfuel.enabled.desc>
   <cwp.setting.reactorfuel.low>Менять стержень при (%)</cwp.setting.reactorfuel.low>
+  <cwp.setting.reactorfuel.low.desc>При таком остатке топлива в процентах пора заменить самый израсходованный стержень.</cwp.setting.reactorfuel.low.desc>
   <cwp.setting.reactorfuel.lead>Или если выгорит за (с)</cwp.setting.reactorfuel.lead>
+  <cwp.setting.reactorfuel.lead.desc>Бот отправится за стержнем заранее, если при текущем расходе топлива осталось меньше чем на это время.</cwp.setting.reactorfuel.lead.desc>
   <cwp.setting.reactorfuel.fresh>Новый стержень от (%)</cwp.setting.reactorfuel.fresh>
+  <cwp.setting.reactorfuel.fresh.desc>Стержни с меньшим остатком топлива считаются начатыми. Подходящие начатые стержни расходуются в первую очередь.</cwp.setting.reactorfuel.fresh.desc>
   <cwp.setting.reactorfuel.relieve>Вынимать лишние стержни</cwp.setting.reactorfuel.relieve>
   <cwp.setting.reactorfuel.relieve.desc>Если реактор перегревается, а топлива больше, чем нужно, лишние стержни вынимаются.</cwp.setting.reactorfuel.relieve.desc>
   <cwp.setting.reactorfuel.balance>Ровная температура</cwp.setting.reactorfuel.balance>
   <cwp.setting.reactorfuel.balance.desc>Автоматика держит температуру ровной при замене стержней.</cwp.setting.reactorfuel.balance.desc>
   <cwp.setting.reactorfuel.reserve>Запас топлива (мин)</cwp.setting.reactorfuel.reserve>
+  <cwp.setting.reactorfuel.reserve.desc>Если топлива в реакторах и запасах при текущем расходе хватит на меньшее число минут, экипаж сообщит о нехватке.</cwp.setting.reactorfuel.reserve.desc>
   <cwp.setting.reactorfuel.reserverods>Наименьшее число запасных стержней</cwp.setting.reactorfuel.reserverods>
+  <cwp.setting.reactorfuel.reserverods.desc>Пока расход неизвестен, экипаж определяет нехватку топлива по общему числу доступных стержней.</cwp.setting.reactorfuel.reserverods.desc>
   <cwp.setting.reactorfuel.warn>Предупреждать о нехватке топлива</cwp.setting.reactorfuel.warn>
   <cwp.setting.reactorfuel.warn.desc>В море о нехватке топлива говорится по рации.</cwp.setting.reactorfuel.warn.desc>
   <cwp.setting.reactorfuel.wait>Ждать старый стержень</cwp.setting.reactorfuel.wait>
@@ -522,66 +696,95 @@
   <cwp.setting.reactorfuel.leftovers>Сначала остатки</cwp.setting.reactorfuel.leftovers>
   <cwp.setting.reactorfuel.leftovers.desc>Любой стержень с остатком топлива не хуже нового; первым берется самый выгоревший.</cwp.setting.reactorfuel.leftovers.desc>
   <cwp.setting.reactorfuel.minleft>Выгорел при (%)</cwp.setting.reactorfuel.minleft>
+  <cwp.setting.reactorfuel.minleft.desc>Если в снятом стержне осталось не больше этого процента топлива, бот не станет возвращать его в реактор.</cwp.setting.reactorfuel.minleft.desc>
   <cwp.setting.reactorfuel.burndown>Дожигать стержни до конца</cwp.setting.reactorfuel.burndown>
   <cwp.setting.reactorfuel.burndown.desc>Стержни дожигаются до конца, а не вынимаются раньше времени.</cwp.setting.reactorfuel.burndown.desc>
   <cwp.setting.reactorfuel.putaway>Убирать то, что вынуто</cwp.setting.reactorfuel.putaway>
   <cwp.setting.reactorfuel.putaway.desc>То, что вынуто из реактора, убирает тот, кто это вынул.</cwp.setting.reactorfuel.putaway.desc>
   <cwp.setting.reactorfuel.margin>Запас времени на дорогу (с)</cwp.setting.reactorfuel.margin>
+  <cwp.setting.reactorfuel.margin.desc>Сколько секунд сверх времени на дорогу оставлять на замену стержня при выборе срочных работ.</cwp.setting.reactorfuel.margin.desc>
   <cwp.setting.reactorfuel.lastswapat>Менять стержень при (с)</cwp.setting.reactorfuel.lastswapat>
+  <cwp.setting.reactorfuel.lastswapat.desc>В спокойной обстановке бот ждёт у реактора, пока топлива в старом стержне не останется на столько секунд.</cwp.setting.reactorfuel.lastswapat.desc>
   <cwp.setting.weldreach.enabled>Включено</cwp.setting.weldreach.enabled>
   <cwp.setting.weldreach.enabled.desc>При сварке учитывается настоящая длина луча, а для пробоин вне досягаемости составляется план.</cwp.setting.weldreach.enabled.desc>
   <cwp.setting.weldreach.maxwait>Ждать воду (с)</cwp.setting.weldreach.maxwait>
+  <cwp.setting.weldreach.maxwait.desc>Бот подождёт, если за это время вода поднимется достаточно для сварки вплавь. При нуле ждать не будет.</cwp.setting.weldreach.maxwait.desc>
   <cwp.setting.weldreach.foam>Пена для недоступных пробоин</cwp.setting.weldreach.foam>
   <cwp.setting.weldreach.foam.desc>Пенная граната для пробоины, до которой иначе не достать, только в кризис.</cwp.setting.weldreach.foam.desc>
   <cwp.setting.weldreach.outside>Заваривать снаружи</cwp.setting.weldreach.outside>
   <cwp.setting.weldreach.outside.desc>Если изнутри никак не достать, кто-то в скафандре заваривает снаружи.</cwp.setting.weldreach.outside.desc>
   <cwp.setting.weldreach.clear>Без врагов в радиусе (м)</cwp.setting.weldreach.clear>
+  <cwp.setting.weldreach.clear.desc>Бот не выйдет на сварку, если в этом радиусе от пробоины есть враг вне прикрытия турелей.</cwp.setting.weldreach.clear.desc>
   <cwp.setting.weldreach.maxspeed>Наибольшая скорость подлодки (м/с)</cwp.setting.weldreach.maxspeed>
+  <cwp.setting.weldreach.maxspeed.desc>При большей скорости подлодки экипаж откладывает сварку снаружи.</cwp.setting.weldreach.maxspeed.desc>
   <cwp.setting.weldreach.recheck>Проверить снова через (с)</cwp.setting.weldreach.recheck>
+  <cwp.setting.weldreach.recheck.desc>Через сколько секунд снова проверить, можно ли заделать ранее недоступную пробоину.</cwp.setting.weldreach.recheck.desc>
   <cwp.setting.weldreach.hazards>Избегать опасностей</cwp.setting.weldreach.hazards>
   <cwp.setting.weldreach.hazards.desc>Не вести сварку с места, где есть известная опасность.</cwp.setting.weldreach.hazards.desc>
   <cwp.setting.sealguard.enabled>Включено</cwp.setting.sealguard.enabled>
   <cwp.setting.sealguard.enabled.desc>Безоружных сварщиков не посылают туда, где враг, а число сварщиков на отсек ограничено.</cwp.setting.sealguard.enabled.desc>
   <cwp.setting.sealguard.reach>Дальность врага (м)</cwp.setting.sealguard.reach>
+  <cwp.setting.sealguard.reach.desc>Враг снаружи на таком расстоянии мешает сварке пробоины. При нуле учитываются только враги внутри.</cwp.setting.sealguard.reach.desc>
   <cwp.setting.sealguard.ballastwelders>Сварщиков на балластный отсек</cwp.setting.sealguard.ballastwelders>
+  <cwp.setting.sealguard.ballastwelders.desc>Сколько сварщиков обычно можно направить в один балластный отсек или шлюз.</cwp.setting.sealguard.ballastwelders.desc>
   <cwp.setting.sealguard.roomwelders>Сварщиков на сухой отсек</cwp.setting.sealguard.roomwelders>
+  <cwp.setting.sealguard.roomwelders.desc>Сколько сварщиков обычно могут одновременно заделывать пробоины в одном сухом отсеке.</cwp.setting.sealguard.roomwelders.desc>
   <cwp.setting.sealguard.bigroomwelders>Сварщиков на большой отсек</cwp.setting.sealguard.bigroomwelders>
+  <cwp.setting.sealguard.bigroomwelders.desc>Сколько сварщиков разрешено выделить на один сухой отсек, признанный большим по площади.</cwp.setting.sealguard.bigroomwelders.desc>
   <cwp.setting.sealguard.bigroom>Большой отсек от (м²)</cwp.setting.sealguard.bigroom>
+  <cwp.setting.sealguard.bigroom.desc>Начиная с этой площади к отсеку применяется отдельный лимит сварщиков для больших помещений.</cwp.setting.sealguard.bigroom.desc>
   <cwp.setting.sealguard.maxwelders>Сварщиков на всю подлодку</cwp.setting.sealguard.maxwelders>
+  <cwp.setting.sealguard.maxwelders.desc>Сколько ботов на всей подлодке могут одновременно заваривать пробоины, пока нет непосредственной угрозы гибели.</cwp.setting.sealguard.maxwelders.desc>
   <cwp.setting.sealguard.force>Ждать нельзя, если меньше (с)</cwp.setting.sealguard.force>
+  <cwp.setting.sealguard.force.desc>Если до потери отсека осталось меньше этого времени, сварщики идут сразу, даже при угрозе со стороны врагов.</cwp.setting.sealguard.force.desc>
   <cwp.setting.sealguard.lastresort>Крайняя мера через (с)</cwp.setting.sealguard.lastresort>
+  <cwp.setting.sealguard.lastresort.desc>При угрозе гибели подлодки и отсутствии вооружённых бойцов через столько секунд отправляют даже безоружных. Ноль запрещает это.</cwp.setting.sealguard.lastresort.desc>
   <cwp.setting.sealguard.maxwait>Задерживать не дольше (с)</cwp.setting.sealguard.maxwait>
+  <cwp.setting.sealguard.maxwait.desc>Через сколько секунд задержки из-за врага всё же отправить вооружённых сварщиков в сухой отсек. При нуле они продолжают ждать.</cwp.setting.sealguard.maxwait.desc>
   <cwp.setting.sealguard.calmballast>Заваривать балласт в затишье боя</cwp.setting.sealguard.calmballast>
   <cwp.setting.sealguard.calmballast.desc>Если идет бой, но врагов на борту нет, один бот заваривает пробоины в балластном отсеке или шлюзе, когда рядом с ними 10 секунд нет врагов и есть другие свободные руки. Выкл.: такие пробоины ждут конца боя.</cwp.setting.sealguard.calmballast.desc>
   <cwp.setting.sealguard.buoyancyrisk>Плавучесть под угрозой за (с)</cwp.setting.sealguard.buoyancyrisk>
+  <cwp.setting.sealguard.buoyancyrisk.desc>Если подлодка может потерять плавучесть за это время, пробоины балластных отсеков требуют срочного ремонта.</cwp.setting.sealguard.buoyancyrisk.desc>
   <cwp.setting.investigate.enabled>Включено</cwp.setting.investigate.enabled>
   <cwp.setting.investigate.enabled.desc>Боты ходят проверять дым и шум.</cwp.setting.investigate.enabled.desc>
   <cwp.setting.investigate.priority>Приоритет дыма</cwp.setting.investigate.priority>
+  <cwp.setting.investigate.priority.desc>Чем выше значение, тем раньше свободный бот прервёт обычное дело, чтобы найти источник дыма.</cwp.setting.investigate.priority.desc>
   <cwp.setting.investigate.noise>Приоритет шума</cwp.setting.investigate.noise>
+  <cwp.setting.investigate.noise.desc>Чем выше значение, тем раньше бот пойдёт проверять место, где слышал взрыв или удар по корпусу.</cwp.setting.investigate.noise.desc>
   <cwp.setting.investigate.timeout>Отказаться через (с)</cwp.setting.investigate.timeout>
+  <cwp.setting.investigate.timeout.desc>Сколько секунд бот может искать источник сигнала, прежде чем прекратить проверку.</cwp.setting.investigate.timeout.desc>
   <cwp.setting.lights.enabled>Включено</cwp.setting.lights.enabled>
   <cwp.setting.lights.enabled.desc>Сопровождающие берут фонарик.</cwp.setting.lights.enabled.desc>
   <cwp.setting.lights.holddark>Не стрелять в темноту</cwp.setting.lights.holddark>
   <cwp.setting.lights.holddark.desc>По врагам, которые не освещены, дальше видимости и не нападают, пока не стреляют.</cwp.setting.lights.holddark.desc>
   <cwp.setting.lights.sight>Видимость без света (м)</cwp.setting.lights.sight>
+  <cwp.setting.lights.sight.desc>На каком расстоянии в метрах бот ещё может различить цель без освещения.</cwp.setting.lights.sight.desc>
   <cwp.setting.escort.enabled>Включено</cwp.setting.escort.enabled>
   <cwp.setting.escort.enabled.desc>Приказ о сопровождении: боты выходят наружу с игроком, охраняют его, помогают и лечат.</cwp.setting.escort.enabled.desc>
   <cwp.setting.escort.outposts>И на дружественные аванпосты</cwp.setting.escort.outposts>
   <cwp.setting.escort.outposts.desc>Сопровождающие идут за игроком и на дружественный аванпост.</cwp.setting.escort.outposts.desc>
   <cwp.setting.escort.guardrange>Дальность охраны</cwp.setting.escort.guardrange>
+  <cwp.setting.escort.guardrange.desc>В этом радиусе вокруг игрока охрана вступает в бой с противником. Расстояние задаётся в пикселях.</cwp.setting.escort.guardrange.desc>
   <cwp.setting.escort.leash>Предел удаления</cwp.setting.escort.leash>
+  <cwp.setting.escort.leash.desc>Если сопровождающий отстал от игрока больше чем на столько пикселей, он бросает погоню или сбор и догоняет его.</cwp.setting.escort.leash.desc>
   <cwp.setting.escort.bighealth>Здоровье крупного чудовища</cwp.setting.escort.bighealth>
+  <cwp.setting.escort.bighealth.desc>Существ с таким запасом здоровья сопровождающие трогают только при нападении. Ноль снимает ограничение.</cwp.setting.escort.bighealth.desc>
   <cwp.setting.escort.collect>Собирать</cwp.setting.escort.collect>
   <cwp.setting.escort.collect.desc>Помощники подбирают то, что бросил игрок, и отбитые минералы.</cwp.setting.escort.collect.desc>
   <cwp.setting.escort.mine>Добывать</cwp.setting.escort.mine>
   <cwp.setting.escort.mine.desc>Помощники добывают минералы плазменным резаком.</cwp.setting.escort.mine.desc>
   <cwp.setting.escort.collectrange>Дальность сбора</cwp.setting.escort.collectrange>
+  <cwp.setting.escort.collectrange.desc>В каком радиусе вокруг игрока помощник собирает добычу и ищет минералы. Расстояние задаётся в пикселях.</cwp.setting.escort.collectrange.desc>
   <cwp.setting.escort.care>Лечить при живучести ниже (%)</cwp.setting.escort.care>
+  <cwp.setting.escort.care.desc>Сопровождающий медик начнёт лечить игрока, если живучесть упадёт ниже этого процента.</cwp.setting.escort.care.desc>
   <cwp.setting.escort.ammo>Запасные магазины</cwp.setting.escort.ammo>
+  <cwp.setting.escort.ammo.desc>Сколько запасных магазинов или стопок боеприпасов охранник берёт с собой при выходе.</cwp.setting.escort.ammo.desc>
   <cwp.setting.escort.chorepriority>Приоритет мелких дел на борту</cwp.setting.escort.chorepriority>
+  <cwp.setting.escort.chorepriority.desc>Чем выше значение, тем раньше сопровождающий на борту пополнит снаряжение и уберёт принесённые вещи.</cwp.setting.escort.chorepriority.desc>
   <cwp.setting.escort.scooter>Брать скутер</cwp.setting.escort.scooter>
   <cwp.setting.escort.scooter.desc>Брать с собой подводный скутер, если он есть у игрока.</cwp.setting.escort.scooter.desc>
   <cwp.setting.escort.freeslots>Свободных ячеек</cwp.setting.escort.freeslots>
+  <cwp.setting.escort.freeslots.desc>Сколько ячеек рюкзака и сумок помощник освобождает перед выходом. При нуле специальная подготовка не нужна.</cwp.setting.escort.freeslots.desc>
   <cwp.setting.escort.keepclear>Не стоять на линии огня</cwp.setting.escort.keepclear>
   <cwp.setting.escort.keepclear.desc>Не стоять на линии огня игрока, пока он режет, варит или стреляет.</cwp.setting.escort.keepclear.desc>
   <cwp.setting.escort.formation>Строй</cwp.setting.escort.formation>
@@ -591,17 +794,25 @@
   <cwp.setting.escort.reinforce>Посылать подкрепление</cwp.setting.escort.reinforce>
   <cwp.setting.escort.reinforce.desc>Команда посылает вооруженных людей к отряду, который в меньшинстве или где кто-то без сознания.</cwp.setting.escort.reinforce.desc>
   <cwp.setting.escort.reinforcements>Подкрепление на отряд</cwp.setting.escort.reinforcements>
+  <cwp.setting.escort.reinforcements.desc>Сколько дополнительных бойцов можно направить на помощь одной группе за бортом.</cwp.setting.escort.reinforcements.desc>
   <cwp.setting.escort.keepaboard>Оставлять на борту</cwp.setting.escort.keepaboard>
+  <cwp.setting.escort.keepaboard.desc>Сколько способных действовать членов экипажа, включая игроков, оставить на борту при отправке спасателей и подкрепления.</cwp.setting.escort.keepaboard.desc>
   <cwp.setting.escort.reinforcerange>Дальность подкрепления (пикс.)</cwp.setting.escort.reinforcerange>
+  <cwp.setting.escort.reinforcerange.desc>Если группа находится дальше этого расстояния от подлодки, подкрепление с борта не отправляют.</cwp.setting.escort.reinforcerange.desc>
   <cwp.setting.escort.scooteron>Скутер включать дальше (пикс.)</cwp.setting.escort.scooteron>
+  <cwp.setting.escort.scooteron.desc>Бот достанет подводный скутер, только если до цели больше указанного числа пикселей.</cwp.setting.escort.scooteron.desc>
   <cwp.setting.escort.scooteroff>Скутер выключать ближе (пикс.)</cwp.setting.escort.scooteroff>
+  <cwp.setting.escort.scooteroff.desc>На каком расстоянии до цели бот убирает скутер, чтобы не мешать движению вблизи.</cwp.setting.escort.scooteroff.desc>
   <cwp.setting.escort.scooterhold>Держать скутер (с)</cwp.setting.escort.scooterhold>
+  <cwp.setting.escort.scooterhold.desc>Сколько секунд после смены режима бот старается не доставать и не убирать скутер снова.</cwp.setting.escort.scooterhold.desc>
   <cwp.setting.escort.scooterhatch>Без скутера после люка (с)</cwp.setting.escort.scooterhatch>
+  <cwp.setting.escort.scooterhatch.desc>Сколько секунд после выхода через люк бот плывёт без скутера.</cwp.setting.escort.scooterhatch.desc>
   <cwp.setting.escort.dismisshome>Отпущенный идет домой</cwp.setting.escort.dismisshome>
   <cwp.setting.escort.dismisshome.desc>Если бота отпустили вне подлодки, он сразу возвращается на борт.</cwp.setting.escort.dismisshome.desc>
   <cwp.setting.escort.asideclear>Отходить только при свободной линии</cwp.setting.escort.asideclear>
   <cwp.setting.escort.asideclear.desc>Уходить с линии огня игрока, только если между ними нет преград.</cwp.setting.escort.asideclear.desc>
   <cwp.setting.escort.asidemax>Отходить не дольше (с)</cwp.setting.escort.asidemax>
+  <cwp.setting.escort.asidemax.desc>Как долго сопровождающий уступает линию огня, прежде чем снова догонять игрока. Ноль снимает ограничение.</cwp.setting.escort.asidemax.desc>
   <cwp.setting.escort.airfirst>Сначала воздух</cwp.setting.escort.airfirst>
   <cwp.setting.escort.airfirst.desc>Лишние вещи уступают место запасному кислородному баллону.</cwp.setting.escort.airfirst.desc>
   <cwp.setting.hazards.enabled>Включено</cwp.setting.hazards.enabled>
@@ -617,26 +828,37 @@
   <cwp.setting.hazards.learn>Учиться на ранениях</cwp.setting.hazards.learn>
   <cwp.setting.hazards.learn.desc>Место, где кого-то ранило, какое-то время обходят стороной.</cwp.setting.hazards.learn.desc>
   <cwp.setting.hazards.memory>Помнить (с)</cwp.setting.hazards.memory>
+  <cwp.setting.hazards.memory.desc>Как долго обходить место, где кто-то получил урон или сработал электрический разряд.</cwp.setting.hazards.memory.desc>
   <cwp.setting.hazards.depthmargin>Запас глубины (м)</cwp.setting.hazards.depthmargin>
+  <cwp.setting.hazards.depthmargin.desc>Экипаж ограничивает глубину погружения пределом скафандра за вычетом этого запаса в метрах.</cwp.setting.hazards.depthmargin.desc>
   <cwp.setting.hazards.aboard>Радиация на борту</cwp.setting.hazards.aboard>
   <cwp.setting.hazards.aboard.desc>Предметы на борту, которые облучают всех рядом, замечают и обходят.</cwp.setting.hazards.aboard.desc>
   <cwp.setting.hazards.dose>Предел дозы облучения</cwp.setting.hazards.dose>
+  <cwp.setting.hazards.dose.desc>При такой лучевой болезни бот войдёт в зону известного источника радиации только по приказу или ради спасения себя.</cwp.setting.hazards.dose.desc>
   <cwp.setting.hazards.emitters>Все вредные источники</cwp.setting.hazards.emitters>
   <cwp.setting.hazards.emitters.desc>Не только радиация: все, чем предмет вредит живучести тех, кто рядом.</cwp.setting.hazards.emitters.desc>
   <cwp.setting.dangers.enabled>Включено</cwp.setting.dangers.enabled>
   <cwp.setting.dangers.enabled.desc>Боты обходят известные опасные места.</cwp.setting.dangers.enabled.desc>
   <cwp.setting.dangers.margin>Отступ (пикс.)</cwp.setting.dangers.margin>
+  <cwp.setting.dangers.margin.desc>Сколько пикселей дополнительно оставлять между маршрутом бота и границей опасного участка за бортом.</cwp.setting.dangers.margin.desc>
   <cwp.setting.dangers.memory>Помнить (с)</cwp.setting.dangers.memory>
+  <cwp.setting.dangers.memory.desc>Как долго избегать места, где член экипажа ранее получил травму.</cwp.setting.dangers.memory.desc>
   <cwp.setting.dangers.radius>Размер запомненного места (пикс.)</cwp.setting.dangers.radius>
+  <cwp.setting.dangers.radius.desc>В каком радиусе от места травмы бот считает путь опасным и ищет обход.</cwp.setting.dangers.radius.desc>
   <cwp.setting.sitework.enabled>Включено</cwp.setting.sitework.enabled>
   <cwp.setting.sitework.enabled.desc>Боты собирают добычу и чинят на объектах, таких как обломки и руины.</cwp.setting.sitework.enabled.desc>
   <cwp.setting.sitework.minvalue>Наименьшая ценность</cwp.setting.sitework.minvalue>
+  <cwp.setting.sitework.minvalue.desc>При обыске помещения бот берёт предметы от этой цены. Для полезных расходников предусмотрены исключения.</cwp.setting.sitework.minvalue.desc>
   <cwp.setting.sitework.skill>Наименьший шанс починить</cwp.setting.sitework.skill>
+  <cwp.setting.sitework.skill.desc>При меньшем шансе успешного ремонта бот пропустит устройство на маяке, чтобы не пострадать и не повредить его.</cwp.setting.sitework.skill.desc>
   <cwp.setting.supplies.enabled>Включено</cwp.setting.supplies.enabled>
   <cwp.setting.supplies.enabled.desc>Вне подлодки боты следят за воздухом и обратной дорогой.</cwp.setting.supplies.enabled.desc>
   <cwp.setting.supplies.margin>Множитель времени на возвращение</cwp.setting.supplies.margin>
+  <cwp.setting.supplies.margin.desc>Умножает расчётное время обратного пути при оценке запаса воздуха. Значение 1,5 даёт ещё половину времени в запасе.</cwp.setting.supplies.margin.desc>
   <cwp.setting.supplies.reserve>Воздуха по прибытии (с)</cwp.setting.supplies.reserve>
+  <cwp.setting.supplies.reserve.desc>На сколько секунд должно хватить оставшегося кислорода после возвращения на подлодку.</cwp.setting.supplies.reserve.desc>
   <cwp.setting.supplies.notice>Предупредить за (с)</cwp.setting.supplies.notice>
+  <cwp.setting.supplies.notice.desc>За сколько секунд до расчётного момента разворота впервые предупредить ведущего группы о запасе воздуха.</cwp.setting.supplies.notice.desc>
   <cwp.setting.supplies.leave>Уходить без приказа</cwp.setting.supplies.leave>
   <cwp.setting.supplies.leave.desc>Боты сами уходят, когда это необходимо.</cwp.setting.supplies.leave.desc>
   <cwp.setting.supplies.ammo>Сообщать, что кончились боеприпасы</cwp.setting.supplies.ammo>
@@ -650,6 +872,7 @@
   <cwp.setting.sites.unsnag>Огибать преграды</cwp.setting.sites.unsnag>
   <cwp.setting.sites.unsnag.desc>Огибать край, за который зацепился плывущий бот.</cwp.setting.sites.unsnag.desc>
   <cwp.setting.sites.siteidle>Без дела на объекте (с)</cwp.setting.sites.siteidle>
+  <cwp.setting.sites.siteidle.desc>Если бот на объекте столько секунд без приказа и работы, он возвращается на борт. Ноль отключает возврат по бездействию.</cwp.setting.sites.siteidle.desc>
   <cwp.setting.sites.holdsteer>Вести внутрь объекта</cwp.setting.sites.holdsteer>
   <cwp.setting.sites.holdsteer.desc>Пока ванильная игра не находит входа на объект, CWP продолжает вести бота по пути игрока.</cwp.setting.sites.holdsteer.desc>
   <cwp.setting.sites.outsidedoors>Открывать двери объекта снаружи</cwp.setting.sites.outsidedoors>
@@ -663,18 +886,25 @@
   <cwp.setting.contentfixes.extinguisher>Исправлять действие огнетушителя</cwp.setting.contentfixes.extinguisher>
   <cwp.setting.contentfixes.extinguisher.desc>Возвращает огнетушителю, который его потерял, ванильное действие на горящего человека.</cwp.setting.contentfixes.extinguisher.desc>
   <cwp.setting.contentfixes.skillaliases>Другие названия навыков</cwp.setting.contentfixes.skillaliases>
+  <cwp.setting.contentfixes.skillaliases.desc>Задайте через запятую пары «ошибочное имя=верное имя». Исправление применяется только для неизвестных названий навыков.</cwp.setting.contentfixes.skillaliases.desc>
   <cwp.setting.audit.enabled>Включено</cwp.setting.audit.enabled>
   <cwp.setting.audit.enabled.desc>Аудит записывает аномалии и печатает отчет за раунд.</cwp.setting.audit.enabled.desc>
   <cwp.setting.audit.lines>Строки аудита</cwp.setting.audit.lines>
+  <cwp.setting.audit.lines.desc>Можно выводить только проблемы и итог раунда, все подсчёты или хранить данные без вывода для cwp_status.</cwp.setting.audit.lines.desc>
   <cwp.setting.mining.enabled>Включено</cwp.setting.mining.enabled>
   <cwp.setting.mining.enabled.desc>Приказ о добыче: боты добывают минералы рядом с вами или вокруг подлодки.</cwp.setting.mining.enabled.desc>
   <cwp.setting.mining.range>Радиус «рядом со мной» (м)</cwp.setting.mining.range>
+  <cwp.setting.mining.range.desc>На каком расстоянии от места отдачи приказа искать ресурсы при добыче рядом с игроком.</cwp.setting.mining.range.desc>
   <cwp.setting.mining.subrange>Радиус «вокруг подлодки» (м)</cwp.setting.mining.subrange>
+  <cwp.setting.mining.subrange.desc>На каком расстоянии от корпуса искать ресурсы при добыче вокруг подлодки.</cwp.setting.mining.subrange.desc>
   <cwp.setting.mining.safedistance>Безопасное расстояние (м)</cwp.setting.mining.safedistance>
+  <cwp.setting.mining.safedistance.desc>Если враг без прикрытия турелей ближе к выходу, месту добычи или самому добытчику, работу откладывают.</cwp.setting.mining.safedistance.desc>
   <cwp.setting.mining.freeslots>Свободных ячеек</cwp.setting.mining.freeslots>
+  <cwp.setting.mining.freeslots.desc>Сколько мест в инвентаре добытчик должен освободить перед выходом за ресурсами.</cwp.setting.mining.freeslots.desc>
   <cwp.setting.mining.plants>И растения тоже</cwp.setting.mining.plants>
   <cwp.setting.mining.plants.desc>Растения тоже собираются, вручную.</cwp.setting.mining.plants.desc>
   <cwp.setting.mining.weak>Живучесть слабого врага</cwp.setting.mining.weak>
+  <cwp.setting.mining.weak.desc>Вооружённый добытчик может не ждать из-за врага с такой живучестью или ниже. Ноль отключает это послабление.</cwp.setting.mining.weak.desc>
   <cwp.setting.mining.combatwait>Любой бой держит добытчиков на борту</cwp.setting.mining.combatwait>
   <cwp.setting.mining.combatwait.desc>Любой бой держит добытчиков на борту, как раньше.</cwp.setting.mining.combatwait.desc>
   <cwp.setting.neurotrauma.bots>Первая помощь с Neurotrauma</cwp.setting.neurotrauma.bots>
@@ -684,6 +914,7 @@
   <cwp.setting.departure.enabled>Включено</cwp.setting.departure.enabled>
   <cwp.setting.departure.enabled.desc>Когда игрок встает за штурвал, сообщается результат проверки безопасности перед отплытием. Только проверка и доклад: у сбора на борт свой переключатель.</cwp.setting.departure.enabled.desc>
   <cwp.setting.departure.repeat>Повторить через (с)</cwp.setting.departure.repeat>
+  <cwp.setting.departure.repeat.desc>Если перед выходом нашли проблему, через сколько секунд повторить проверку при возвращении игрока к штурвалу.</cwp.setting.departure.repeat.desc>
   <cwp.setting.departure.recall>Сбор перед отплытием</cwp.setting.departure.recall>
   <cwp.setting.departure.recall.desc>После первых пяти минут раунда, если игрок после стыковки с нашей станцией или любым аванпостом встал за штурвал: доска задач возвращает на борт тех, кто вне подлодки (доске нужен вид работ job), а о тех, кто не вернулся, говорится с указанием причины. Сбор длится, пока игрок за штурвалом; при отстыковке называются все, кто остался снаружи. Игроков только называют, но не отзывают; приказ игрока всегда важнее. Выкл.: ванильное поведение (без сбора и имен).</cwp.setting.departure.recall.desc>
   <cwp.setting.departure.recallwait>Ожидание сбора (с)</cwp.setting.departure.recallwait>
@@ -691,25 +922,35 @@
   <cwp.setting.readiness.enabled>Включено</cwp.setting.readiness.enabled>
   <cwp.setting.readiness.enabled.desc>У аванпоста один раз говорится, чего не хватает для рейса.</cwp.setting.readiness.enabled.desc>
   <cwp.setting.readiness.delay>Задержка (с)</cwp.setting.readiness.delay>
+  <cwp.setting.readiness.delay.desc>Сколько секунд после начала раунда ждать до первого доклада о готовности подлодки.</cwp.setting.readiness.delay.desc>
   <cwp.setting.suitchoice.enabled>Включено</cwp.setting.suitchoice.enabled>
   <cwp.setting.suitchoice.enabled.desc>Выбирается ближайший скафандр, который выдержит глубину и в котором есть кислород.</cwp.setting.suitchoice.enabled.desc>
   <cwp.setting.suitchoice.keep>Держаться выбранного скафандра</cwp.setting.suitchoice.keep>
+  <cwp.setting.suitchoice.keep.desc>Бот сменит доступный скафандр, только если затраты на другой ниже этой доли первоначальной оценки. При 1 выбирается любой более выгодный вариант.</cwp.setting.suitchoice.keep.desc>
   <cwp.setting.suitrun.enabled>Включено</cwp.setting.suitrun.enabled>
   <cwp.setting.suitrun.enabled.desc>При затоплении каждый бот получает скафандр, до которого успеет добраться, или прячется от давления. Прогноз давления отсюда нужен и для эвакуации, и для закрытия дверей в сухие отсеки.</cwp.setting.suitrun.enabled.desc>
   <cwp.setting.suitrun.margin>Запас времени (с)</cwp.setting.suitrun.margin>
+  <cwp.setting.suitrun.margin.desc>Сколько секунд должно оставаться до смертельной опасности при выходе из каждого отсека на пути за скафандром.</cwp.setting.suitrun.margin.desc>
   <cwp.setting.suitrun.avoid>Обходить отсеки под давлением</cwp.setting.suitrun.avoid>
   <cwp.setting.suitrun.avoid.desc>Путь огибает отсек со смертельным давлением, если есть другая дорога.</cwp.setting.suitrun.avoid.desc>
   <cwp.setting.empties.enabled>Включено</cwp.setting.empties.enabled>
   <cwp.setting.empties.enabled.desc>Пустые баллоны, аккумуляторы и стержни заправляют, сдают на переработку или кладут в ящик для пустой тары.</cwp.setting.empties.enabled.desc>
   <cwp.setting.empties.recycle>Переработка</cwp.setting.empties.recycle>
+  <cwp.setting.empties.recycle.desc>В режиме auto боты перерабатывают пустую тару по доступным рецептам. В режиме off остаются заправка и уборка.</cwp.setting.empties.recycle.desc>
   <cwp.setting.empties.scrap>Разборка</cwp.setting.empties.scrap>
+  <cwp.setting.empties.scrap.desc>Выберите безопасную разборку пустой тары без другого применения, разборку израсходованных предметов или запрет разборки.</cwp.setting.empties.scrap.desc>
   <cwp.setting.empties.bin>Ящик для пустой тары</cwp.setting.empties.bin>
+  <cwp.setting.empties.bin.desc>Укажите тег, идентификатор или часть названия шкафа для пустой тары. Оставьте поле пустым для автоматического выбора.</cwp.setting.empties.bin.desc>
   <cwp.setting.empties.interval>Обычный интервал (с)</cwp.setting.empties.interval>
+  <cwp.setting.empties.interval.desc>Через сколько секунд снова обходить места хранения и собирать израсходованные предметы.</cwp.setting.empties.interval.desc>
   <cwp.setting.empties.priority>Приоритет</cwp.setting.empties.priority>
+  <cwp.setting.empties.priority.desc>Чем выше значение, тем раньше экипаж займётся зарядкой, переработкой и уборкой пустой тары.</cwp.setting.empties.priority.desc>
   <cwp.setting.empties.cross>Заправлять на другой стороне</cwp.setting.empties.cross>
   <cwp.setting.empties.cross.desc>Если на своей стороне нет полки для заправки, баллон можно заправить на другой стороне дома (подлодка или станция).</cwp.setting.empties.cross.desc>
   <cwp.setting.empties.batch>Партий за одну переработку</cwp.setting.empties.batch>
+  <cwp.setting.empties.batch.desc>Сколько партий одного вида пустой тары запустить на фабрикаторе за раз, если хватает материалов.</cwp.setting.empties.batch.desc>
   <cwp.setting.empties.backevery>Проверять каждые (с)</cwp.setting.empties.backevery>
+  <cwp.setting.empties.backevery.desc>Как часто возвращать заряженные предметы с другой стороны стыковки. При нуле их забирают только во время обычного обхода.</cwp.setting.empties.backevery.desc>
   <cwp.setting.empties.origintags>Метки происхождения</cwp.setting.empties.origintags>
   <cwp.setting.empties.origintags.desc>Предметы помнят, откуда они: с подлодки или со станции.</cwp.setting.empties.origintags.desc>
   <cwp.setting.pockets.enabled>Включено</cwp.setting.pockets.enabled>
@@ -719,74 +960,117 @@
   <cwp.setting.outfit.enabled>Включено</cwp.setting.outfit.enabled>
   <cwp.setting.outfit.enabled.desc>Боты переодеваются в одежду и броню, которые лучше подходят для их работы.</cwp.setting.outfit.enabled.desc>
   <cwp.setting.outfit.priority>Приоритет</cwp.setting.outfit.priority>
+  <cwp.setting.outfit.priority.desc>Чем выше значение, тем раньше бот сменит одежду или снаряжение на более подходящее.</cwp.setting.outfit.priority.desc>
   <cwp.setting.outfit.margin>Наименьший выигрыш</cwp.setting.outfit.margin>
+  <cwp.setting.outfit.margin.desc>Насколько должна вырасти оценка снаряжения, чтобы бот пошёл за обновкой.</cwp.setting.outfit.margin.desc>
   <cwp.setting.outfit.slotvalue>Ценность ячейки</cwp.setting.outfit.slotvalue>
+  <cwp.setting.outfit.slotvalue.desc>Сколько очков к оценке одежды или сумки добавляет каждая обычная ячейка для вещей.</cwp.setting.outfit.slotvalue.desc>
   <cwp.setting.outfit.overprofile>Профиль как минимум</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>Защитная одежда из профиля — это минимум: броню получше надеть можно.</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>Уступать другим</cwp.setting.outfit.yield>
   <cwp.setting.outfit.yield.desc>Надетая вещь, которая явно полезнее товарищу, передается ему: оба меняются на месте, содержимое карманов остается у каждого. То, что боту дали вы, он тоже сменит, если это действительно нужно, и скажет почему; дайте ему то же еще раз — и он будет носить это дальше.</cwp.setting.outfit.yield.desc>
   <cwp.setting.outfit.hold>Не менять ячейку (с)</cwp.setting.outfit.hold>
+  <cwp.setting.outfit.hold.desc>Сколько секунд после замены снаряжения в одной ячейке бот не подбирает новую замену для неё.</cwp.setting.outfit.hold.desc>
   <cwp.setting.outfit.playerwait>Не трогать вещи игроков (с)</cwp.setting.outfit.playerwait>
+  <cwp.setting.outfit.playerwait.desc>Сколько секунд боты не примеряют вещи, которые игрок недавно взял или положил.</cwp.setting.outfit.playerwait.desc>
   <cwp.setting.outfit.maxslow>Предельное замедление</cwp.setting.outfit.maxslow>
+  <cwp.setting.outfit.maxslow.desc>Допустимая доля потери скорости от одежды в отсеках. Для медика предел вдвое ниже, для охраны в полтора раза выше.</cwp.setting.outfit.maxslow.desc>
   <cwp.setting.recharge.enabled>Включено</cwp.setting.recharge.enabled>
   <cwp.setting.recharge.enabled.desc>В снаряжении, где кончается баллон или аккумулятор, его меняют на свежий.</cwp.setting.recharge.enabled.desc>
   <cwp.setting.recharge.priority>Приоритет</cwp.setting.recharge.priority>
+  <cwp.setting.recharge.priority.desc>Чем выше значение, тем раньше бот заменит разряженную батарею или опустевший баллон в снаряжении.</cwp.setting.recharge.priority.desc>
   <cwp.setting.recharge.below>Ниже (%)</cwp.setting.recharge.below>
+  <cwp.setting.recharge.below.desc>При меньшем остатке заряда или содержимого баллона в процентах бот ищет замену.</cwp.setting.recharge.below.desc>
   <cwp.setting.refuel.enabled>Включено</cwp.setting.refuel.enabled>
   <cwp.setting.refuel.enabled.desc>Домашние машины, которым нужно топливо, обслуживает свободный бот.</cwp.setting.refuel.enabled.desc>
   <cwp.setting.refuel.station>Машины станции</cwp.setting.refuel.station>
   <cwp.setting.refuel.station.desc>Обслуживаются машины домашней станции.</cwp.setting.refuel.station.desc>
   <cwp.setting.refuel.sub>Машины подлодки</cwp.setting.refuel.sub>
+  <cwp.setting.refuel.sub.desc>Выберите, обслуживать ли все устройства подлодки, только необходимые при угрозе удушья или никакие.</cwp.setting.refuel.sub.desc>
   <cwp.setting.refuel.oxygen>Менять кислород ниже (%)</cwp.setting.refuel.oxygen>
+  <cwp.setting.refuel.oxygen.desc>При меньшем остатке кислорода в процентах бот заменяет баллон в устройстве подачи воздуха.</cwp.setting.refuel.oxygen.desc>
   <cwp.setting.refuel.fuel>Менять топливо ниже (%)</cwp.setting.refuel.fuel>
+  <cwp.setting.refuel.fuel.desc>Если топлива в другом устройстве осталось меньше этого процента, бот подбирает замену.</cwp.setting.refuel.fuel.desc>
   <cwp.setting.refuel.fuellead>Запас времени для топлива (с)</cwp.setting.refuel.fuellead>
+  <cwp.setting.refuel.fuellead.desc>Когда незаправляемого топлива при текущем расходе хватит меньше чем на это время, пора его заменить.</cwp.setting.refuel.fuellead.desc>
   <cwp.setting.refuel.critical>Критический кислород (%)</cwp.setting.refuel.critical>
+  <cwp.setting.refuel.critical.desc>При меньшем проценте кислорода в занятом отсеке или рядом с ним замена баллона становится срочной.</cwp.setting.refuel.critical.desc>
   <cwp.setting.refuel.lead>Запас времени для кислорода (с)</cwp.setting.refuel.lead>
+  <cwp.setting.refuel.lead.desc>Если источник кислорода иссякнет за это время, а рядом есть люди, его пополнение получает приоритет спасения жизни.</cwp.setting.refuel.lead.desc>
   <cwp.setting.refuel.priority>Приоритет</cwp.setting.refuel.priority>
+  <cwp.setting.refuel.priority.desc>Определяет место обычной заправки устройств в очереди работ, пока людям хватает воздуха.</cwp.setting.refuel.priority.desc>
   <cwp.setting.refuel.airwarn>Предупреждение о воздухе станции (%)</cwp.setting.refuel.airwarn>
+  <cwp.setting.refuel.airwarn.desc>Если кислород в занятом отсеке станции падает ниже этого процента, экипаж предупредит по радио.</cwp.setting.refuel.airwarn.desc>
   <cwp.setting.refuel.leaveoxygen>Кислород при отплытии (%)</cwp.setting.refuel.leaveoxygen>
+  <cwp.setting.refuel.leaveoxygen.desc>Перед отходом бот пополнит источник кислорода станции, если остаток ниже этого процента.</cwp.setting.refuel.leaveoxygen.desc>
   <cwp.setting.refuel.leavefuel>Топливо при отплытии (%)</cwp.setting.refuel.leavefuel>
+  <cwp.setting.refuel.leavefuel.desc>Перед отходом бот заменит другое топливо станции при меньшем остатке в процентах. Ноль отключает пополнение.</cwp.setting.refuel.leavefuel.desc>
   <cwp.setting.refuel.topuppriority>Приоритет пополнения</cwp.setting.refuel.topuppriority>
+  <cwp.setting.refuel.topuppriority.desc>Чем выше значение, тем раньше свободный бот пополнит запасы в устройствах станции перед отходом.</cwp.setting.refuel.topuppriority.desc>
   <cwp.setting.floorsweep.enabled>Включено</cwp.setting.floorsweep.enabled>
   <cwp.setting.floorsweep.enabled.desc>Вещи, оставленные на полу, подбирают и убирают.</cwp.setting.floorsweep.enabled.desc>
   <cwp.setting.floorsweep.priority>Приоритет</cwp.setting.floorsweep.priority>
+  <cwp.setting.floorsweep.priority.desc>Чем выше значение, тем раньше бот подберёт оставленные на полу вещи и уберёт их в подходящее место.</cwp.setting.floorsweep.priority.desc>
   <cwp.setting.floorsweep.settle>Сколько должно пролежать (с)</cwp.setting.floorsweep.settle>
+  <cwp.setting.floorsweep.settle.desc>Бот подбирает только вещи, пролежавшие на полу не меньше этого времени. Так можно ненадолго положить предмет.</cwp.setting.floorsweep.settle.desc>
   <cwp.setting.floorsweep.vanillawaits>Уборка игры по нашим правилам</cwp.setting.floorsweep.vanillawaits>
   <cwp.setting.floorsweep.vanillawaits.desc>В бою никто не убирает; только что положенное и то, за чем уже идёт другой, не трогают. Выкл.: как в самой игре.</cwp.setting.floorsweep.vanillawaits.desc>
+  <cwp.setting.storage.suitsoncargo>Скафандры на грузовых стеллажах</cwp.setting.storage.suitsoncargo>
+  <cwp.setting.storage.suitsoncargo.desc>Разрешает экипажу оставлять скафандры на стеллажах для ящиков и поддонах. Если отключить, специальные шкафы всё равно используются.</cwp.setting.storage.suitsoncargo.desc>
+  <cwp.setting.storage.ammooncargo>Ящики с боеприпасами на грузовых стеллажах</cwp.setting.storage.ammooncargo>
+  <cwp.setting.storage.ammooncargo.desc>Разрешает хранить боеприпасы турелей на грузовых стеллажах и поддонах. Отдельные полки и загрузчики работают в любом случае.</cwp.setting.storage.ammooncargo.desc>
+  <cwp.setting.storage.cargoprompt>Спрашивать об освобождении места в порту</cwp.setting.storage.cargoprompt>
+  <cwp.setting.storage.cargoprompt.desc>На аванпосте с магазином экипаж спросит одного игрока, если снаряжение заняло стеллажи. Проверка — !cargo status, убрать — !cargo clear, отменить — !cargo skip. Нужны запросы, хранение по зонам и возврат вещей.</cwp.setting.storage.cargoprompt.desc>
   <cwp.setting.storage.enabled>Включено</cwp.setting.storage.enabled>
-  <cwp.setting.storage.enabled.desc>Предметы убирают в шкафы своей зоны.</cwp.setting.storage.enabled.desc>
+  <cwp.setting.storage.enabled.desc>Вещи убирают в шкафы по зонам. Чтобы оставить место для груза, откройте «Снабжение → Груз и стеллажи» во время раунда. Костюмы и ящики с боеприпасами для турелей настраиваются отдельно.</cwp.setting.storage.enabled.desc>
   <cwp.setting.storage.reshelve>Возвращать в свою зону</cwp.setting.storage.reshelve>
   <cwp.setting.storage.reshelve.desc>В спокойное время предметы не из той зоны переносят обратно.</cwp.setting.storage.reshelve.desc>
   <cwp.setting.storage.reshelvepriority>Приоритет возврата в зону</cwp.setting.storage.reshelvepriority>
+  <cwp.setting.storage.reshelvepriority.desc>Чем выше значение, тем раньше бот перенесёт вещи из неподходящих шкафов в их зону хранения.</cwp.setting.storage.reshelvepriority.desc>
   <cwp.setting.storage.range>Дальность присоединения к зоне</cwp.setting.storage.range>
+  <cwp.setting.storage.range.desc>Шкаф в отсеке без своей зоны относят к ближайшему профильному устройству в пределах этого расстояния в метрах.</cwp.setting.storage.range.desc>
   <cwp.setting.storage.gather>Собирать в главный шкаф</cwp.setting.storage.gather>
   <cwp.setting.storage.gather.desc>В спокойное время разбросанные запасы собирают в их главный шкаф.</cwp.setting.storage.gather.desc>
   <cwp.setting.storage.moves>Переносок одновременно</cwp.setting.storage.moves>
+  <cwp.setting.storage.moves.desc>Сколько переносок одновременно может выполнять весь экипаж при сортировке, сборе и пополнении запасов.</cwp.setting.storage.moves.desc>
   <cwp.setting.storage.idlescan>Поиск без дела (с)</cwp.setting.storage.idlescan>
+  <cwp.setting.storage.idlescan.desc>Как часто свободный бот проверяет, не нужно ли перенести вещи в другую зону хранения.</cwp.setting.storage.idlescan.desc>
   <cwp.setting.storage.refillcheck>Только настоящие полки для заправки</cwp.setting.storage.refillcheck>
   <cwp.setting.storage.refillcheck.desc>Полкой для заправки считается только та, что действительно заправляет.</cwp.setting.storage.refillcheck.desc>
   <cwp.setting.storage.workshop>Радиус мастерской</cwp.setting.storage.workshop>
+  <cwp.setting.storage.workshop.desc>Шкафы в этом радиусе в метрах от фабрикатора или деконструктора относят к мастерской. Ноль отключает правило.</cwp.setting.storage.workshop.desc>
   <cwp.setting.tidy.enabled>Включено</cwp.setting.tidy.enabled>
   <cwp.setting.tidy.enabled.desc>Боты убирают вещи в шкафы.</cwp.setting.tidy.enabled.desc>
   <cwp.setting.tidy.priority>Приоритет</cwp.setting.tidy.priority>
+  <cwp.setting.tidy.priority.desc>Чем выше значение, тем раньше бот вернёт ненужные вещи из инвентаря на место.</cwp.setting.tidy.priority.desc>
   <cwp.setting.tidy.fullpriority>Приоритет при полном инвентаре</cwp.setting.tidy.fullpriority>
+  <cwp.setting.tidy.fullpriority.desc>Верхний предел приоритета уборки, если в инвентаре не хватает места для нужного снаряжения.</cwp.setting.tidy.fullpriority.desc>
   <cwp.setting.carry.grace>Отсрочка (с)</cwp.setting.carry.grace>
+  <cwp.setting.carry.grace.desc>На сколько секунд после работы или боя оставить взятые для этого предметы у бота, прежде чем убрать их.</cwp.setting.carry.grace.desc>
   <cwp.setting.carry.unequipped>Ждать после снятия (с)</cwp.setting.carry.unequipped>
+  <cwp.setting.carry.unequipped.desc>Через сколько секунд перестать ждать, что бот снова возьмёт отложенную вещь в руки. При нуле действует обычное поведение игры.</cwp.setting.carry.unequipped.desc>
   <cwp.setting.carry.free>Сначала освободить место</cwp.setting.carry.free>
   <cwp.setting.carry.free.desc>Если надеть вещь мешает то, что в руках или в ячейке, это сначала убирают в сумку.</cwp.setting.carry.free.desc>
   <cwp.setting.carry.summary>Интервал сводки (с)</cwp.setting.carry.summary>
+  <cwp.setting.carry.summary.desc>Как часто записывать сводку о том, зачем каждый бот носит свои вещи. Ноль отключает эти записи.</cwp.setting.carry.summary.desc>
   <cwp.setting.upkeep.enabled>Включено</cwp.setting.upkeep.enabled>
   <cwp.setting.upkeep.enabled.desc>Когда подлодка стоит дома, чинят устройства, обходят помещения и пополняют запасы станции.</cwp.setting.upkeep.enabled.desc>
   <cwp.setting.upkeep.overhaul>Ремонт ниже (%)</cwp.setting.upkeep.overhaul>
+  <cwp.setting.upkeep.overhaul.desc>На стоянке свободный бот доводит устройства с меньшей прочностью до 100 %. Ноль отключает такой ремонт.</cwp.setting.upkeep.overhaul.desc>
   <cwp.setting.upkeep.overhaulpriority>Приоритет ремонта</cwp.setting.upkeep.overhaulpriority>
+  <cwp.setting.upkeep.overhaulpriority.desc>Чем выше значение, тем раньше свободный специалист займётся профилактическим ремонтом на стоянке.</cwp.setting.upkeep.overhaulpriority.desc>
   <cwp.setting.upkeep.overhaulhands>Рук на ремонте</cwp.setting.upkeep.overhaulhands>
+  <cwp.setting.upkeep.overhaulhands.desc>Сколько специалистов одновременно могут доводить изношенное оборудование до полной прочности на стоянке.</cwp.setting.upkeep.overhaulhands.desc>
   <cwp.setting.upkeep.round>Обход</cwp.setting.upkeep.round>
   <cwp.setting.upkeep.round.desc>Время от времени один бот обходит помещения дома.</cwp.setting.upkeep.round.desc>
   <cwp.setting.upkeep.interval>Интервал обхода (с)</cwp.setting.upkeep.interval>
+  <cwp.setting.upkeep.interval.desc>Как часто начинать технический обход отсеков. Столько же времени проходит от начала раунда до первого обхода.</cwp.setting.upkeep.interval.desc>
   <cwp.setting.upkeep.roundpriority>Приоритет обхода</cwp.setting.upkeep.roundpriority>
+  <cwp.setting.upkeep.roundpriority.desc>Чем выше значение, тем раньше бот пойдёт искать повреждения и протечки при плановом обходе.</cwp.setting.upkeep.roundpriority.desc>
   <cwp.setting.upkeep.restock>Пополнять станцию</cwp.setting.upkeep.restock>
   <cwp.setting.upkeep.restock.desc>Если запасы станции ниже резерва, их пополняют излишками с подлодки.</cwp.setting.upkeep.restock.desc>
   <cwp.setting.upkeep.medkeep>Топливо для медицины на борту</cwp.setting.upkeep.medkeep>
+  <cwp.setting.upkeep.medkeep.desc>Сколько дополнительных единиц топлива, которое служит и медицинским сырьём, оставить на борту сверх обычного запаса.</cwp.setting.upkeep.medkeep.desc>
   <cwp.setting.bans.enabled>Включено</cwp.setting.bans.enabled>
   <cwp.setting.bans.enabled.desc>Действует список запретов. Выкл.: запрещенные предметы снова обычные.</cwp.setting.bans.enabled.desc>
   <cwp.setting.bans.stores>Магазины</cwp.setting.bans.stores>
@@ -797,8 +1081,12 @@
   <cwp.setting.medreport.enabled.desc>Медики сообщают диагнозы и состояние команды.</cwp.setting.medreport.enabled.desc>
   <cwp.setting.medreport.diagnose>Называть диагноз</cwp.setting.medreport.diagnose>
   <cwp.setting.medreport.diagnose.desc>Диагноз называется, когда медик впервые осматривает пациента.</cwp.setting.medreport.diagnose.desc>
+  <cwp.setting.medreport.actions>Сообщать об оказанной помощи</cwp.setting.medreport.actions>
+  <cwp.setting.medreport.actions.desc>Члены экипажа сообщают о лечении, подаче кислорода, СЛР, передаче медикаментов и переноске пациентов. Отключение не влияет на помощь.</cwp.setting.medreport.actions.desc>
   <cwp.setting.medreport.interval>Интервал докладов (с)</cwp.setting.medreport.interval>
+  <cwp.setting.medreport.interval.desc>Как часто медик сообщает о состоянии экипажа при наличии тяжёлых пациентов. При нуле доклад звучит только при изменениях.</cwp.setting.medreport.interval.desc>
   <cwp.setting.medreport.gap>Наименьшая пауза (с)</cwp.setting.medreport.gap>
+  <cwp.setting.medreport.gap.desc>Сколько секунд должно пройти между двумя медицинскими докладами, даже если состояние пациентов меняется.</cwp.setting.medreport.gap.desc>
   <cwp.setting.medreport.standby>Оставаться рядом с пациентом</cwp.setting.medreport.standby>
   <cwp.setting.medreport.standby.desc>Если дать нечего, медик остается рядом с самым тяжелым пациентом.</cwp.setting.medreport.standby.desc>
   <cwp.setting.medreport.outsiders>Сообщать о смерти посторонних</cwp.setting.medreport.outsiders>
@@ -812,7 +1100,9 @@
   <cwp.setting.buddyaid.toair>Вытаскивать к воздуху</cwp.setting.buddyaid.toair>
   <cwp.setting.buddyaid.toair.desc>Тех, кто без сознания в отсеке без воздуха, сначала вытаскивают туда, где можно дышать.</cwp.setting.buddyaid.toair.desc>
   <cwp.setting.buddyaid.breathe>Дышать можно при (%)</cwp.setting.buddyaid.breathe>
+  <cwp.setting.buddyaid.breathe.desc>Для спасения задыхающегося подойдёт отсек, где доля кислорода не ниже этого процента.</cwp.setting.buddyaid.breathe.desc>
   <cwp.setting.buddyaid.far>Нести маску, если дальше (м)</cwp.setting.buddyaid.far>
+  <cwp.setting.buddyaid.far.desc>Если до пригодного для дыхания отсека по прямой дальше этого расстояния, бот принесёт маску вместо переноски пострадавшего.</cwp.setting.buddyaid.far.desc>
   <cwp.setting.buddyaid.awake>Маска для тех, кто задыхается</cwp.setting.buddyaid.awake>
   <cwp.setting.buddyaid.awake.desc>Пассажир, который еще на ногах, но задыхается, получает маску, пока не упал.</cwp.setting.buddyaid.awake.desc>
   <cwp.setting.passengers.enabled>Включено</cwp.setting.passengers.enabled>
@@ -820,9 +1110,13 @@
   <cwp.setting.passengers.guard>Охранять пассажиров</cwp.setting.passengers.guard>
   <cwp.setting.passengers.guard.desc>Команда защищает пассажиров.</cwp.setting.passengers.guard.desc>
   <cwp.setting.passengers.care>Забота о пассажирах</cwp.setting.passengers.care>
+  <cwp.setting.passengers.care.desc>Можно сначала осмотреть пассажира и доложить о нём с учётом запаса лекарств либо лечить наравне с игроком.</cwp.setting.passengers.care.desc>
   <cwp.setting.passengers.reserve>Запас для команды</cwp.setting.passengers.reserve>
+  <cwp.setting.passengers.reserve.desc>Сколько единиц каждого препарата оставить экипажу при лечении пассажиров, пока их состояние не стало критическим.</cwp.setting.passengers.reserve.desc>
   <cwp.setting.passengers.urgent>Срочно ниже (%)</cwp.setting.passengers.urgent>
+  <cwp.setting.passengers.urgent.desc>При меньшем проценте живучести пассажиру или жителю станции требуется срочная помощь без ограничения расхода лекарств.</cwp.setting.passengers.urgent.desc>
   <cwp.setting.passengers.dwellers>Забота о жителях</cwp.setting.passengers.dwellers>
+  <cwp.setting.passengers.dwellers.desc>Для жителей своей станции можно отключить помощь, оставить доклады, разрешить спасение при удушье или лечить как пассажиров.</cwp.setting.passengers.dwellers.desc>
   <cwp.setting.passengers.dispatch>Посылать к пассажирам</cwp.setting.passengers.dispatch>
   <cwp.setting.passengers.dispatch.desc>О раненом пассажире может узнать вся команда, и к нему посылают медика.</cwp.setting.passengers.dispatch.desc>
   <cwp.setting.passengers.airlife>Спасать жизнь и в режиме «только воздух»</cwp.setting.passengers.airlife>
@@ -832,11 +1126,13 @@
   <cwp.setting.rescuegate.enabled>Включено</cwp.setting.rescuegate.enabled>
   <cwp.setting.rescuegate.enabled.desc>Боты идут только к тем пациентам, которым действительно могут помочь.</cwp.setting.rescuegate.enabled.desc>
   <cwp.setting.rescuegate.wait>Ждать после отказа (с)</cwp.setting.rescuegate.wait>
+  <cwp.setting.rescuegate.wait.desc>После неудачной попытки спасатель столько секунд не возвращается к тому же пациенту без срочной причины.</cwp.setting.rescuegate.wait.desc>
   <cwp.setting.resuscitation.cpr>Реанимация</cwp.setting.resuscitation.cpr>
   <cwp.setting.resuscitation.cpr.desc>Реанимация при остановке сердца, что бы ни говорило ванильное правило о кислороде.</cwp.setting.resuscitation.cpr.desc>
   <cwp.setting.resuscitation.lifefirst>Сначала жизнь</cwp.setting.resuscitation.lifefirst>
   <cwp.setting.resuscitation.lifefirst.desc>При остановке сердца сначала дают только то, что спасает жизнь; остальные раны подождут.</cwp.setting.resuscitation.lifefirst.desc>
   <cwp.setting.resuscitation.watch>Тревога «нет реанимации» через (с)</cwp.setting.resuscitation.watch>
+  <cwp.setting.resuscitation.watch.desc>Через сколько секунд без реанимации и попыток доставить спасительное средство экипаж сообщит причину задержки. Ноль отключает проверку.</cwp.setting.resuscitation.watch.desc>
   <cwp.setting.resuscitation.mission>Объявлять спасательные задания</cwp.setting.resuscitation.mission>
   <cwp.setting.resuscitation.mission.desc>Спасательное задание объявляется вместе с тем, что нужно взять с собой.</cwp.setting.resuscitation.mission.desc>
   <cwp.setting.resuscitation.holdguns>Не ставить медиков к орудиям</cwp.setting.resuscitation.holdguns>
@@ -844,7 +1140,9 @@
   <cwp.setting.resuscitation.runner>Помощник приносит средства спасения</cwp.setting.resuscitation.runner>
   <cwp.setting.resuscitation.runner.desc>Спасатель-одиночка продолжает реанимацию, а товарищ приносит то, что спасет жизнь.</cwp.setting.resuscitation.runner.desc>
   <cwp.setting.resuscitation.fetchwithin>Идти без помощника, если близко (с)</cwp.setting.resuscitation.fetchwithin>
+  <cwp.setting.resuscitation.fetchwithin.desc>Если помощника нет, спасатель сам сходит за нужным средством, когда путь туда и обратно укладывается в это время.</cwp.setting.resuscitation.fetchwithin.desc>
   <cwp.setting.resuscitation.callwait>Ждать помощника (с)</cwp.setting.resuscitation.callwait>
+  <cwp.setting.resuscitation.callwait.desc>Сколько секунд при реанимации ждать ответа на просьбу принести средство, прежде чем пойти за ним самому.</cwp.setting.resuscitation.callwait.desc>
   <cwp.setting.medical.enabled>Включено</cwp.setting.medical.enabled>
   <cwp.setting.medical.enabled.desc>Боты используют medical.xml и таблицы самой Neurotrauma, а не только способы лечения, заявленные предметами.</cwp.setting.medical.enabled.desc>
   <cwp.setting.medical.safeblood>Безопасная кровь</cwp.setting.medical.safeblood>
@@ -852,6 +1150,7 @@
   <cwp.setting.medical.leftovers>Сообщать, что осталось</cwp.setting.medical.leftovers>
   <cwp.setting.medical.leftovers.desc>Сообщать, что еще осталось и чего спасатель вылечить не может.</cwp.setting.medical.leftovers.desc>
   <cwp.setting.medical.kit>Размер аптечки</cwp.setting.medical.kit>
+  <cwp.setting.medical.kit.desc>Сколько единиц каждого средства требуется для проверки аптечки перед выходом, если в правилах не указано другое количество.</cwp.setting.medical.kit.desc>
   <cwp.setting.medical.craft>Изготавливать для аптечки</cwp.setting.medical.craft>
   <cwp.setting.medical.craft.desc>Свободный медик изготавливает то из аптечки, что умеет фабрикатор.</cwp.setting.medical.craft.desc>
   <cwp.setting.medical.steps>Шаги по порядку</cwp.setting.medical.steps>
@@ -861,23 +1160,31 @@
   <cwp.setting.medical.salvage>Добывать ингредиенты разборкой</cwp.setting.medical.salvage>
   <cwp.setting.medical.salvage.desc>Недостающий ингредиент получают, разобрав что-нибудь ненужное.</cwp.setting.medical.salvage.desc>
   <cwp.setting.medical.salvagemax>Предельная цена для разборки</cwp.setting.medical.salvagemax>
+  <cwp.setting.medical.salvagemax.desc>Предметы дороже этой базовой цены не разбирают ради медицинских материалов, даже если они есть в списке.</cwp.setting.medical.salvagemax.desc>
   <cwp.setting.medical.salvagewait>Не трогать вещи игроков (с)</cwp.setting.medical.salvagewait>
+  <cwp.setting.medical.salvagewait.desc>Сколько секунд после того, как игрок выпустил вещь из рук, её нельзя разбирать для получения медицинских материалов.</cwp.setting.medical.salvagewait.desc>
   <cwp.setting.medical.learn>Учиться на лечении</cwp.setting.medical.learn>
   <cwp.setting.medical.learn.desc>Предмет, который дважды не помог, в этом раунде от этого больше не применяется.</cwp.setting.medical.learn.desc>
   <cwp.setting.medical.foreignweight>Вес предметов из других модов</cwp.setting.medical.foreignweight>
+  <cwp.setting.medical.foreignweight.desc>Ограничивает оценку лекарства из другого мода долей оценки проверенного средства от того же недуга.</cwp.setting.medical.foreignweight.desc>
   <cwp.setting.medical.settle>Оценивать через (с)</cwp.setting.medical.settle>
+  <cwp.setting.medical.settle.desc>Через сколько секунд после применения оценивать результат лечения. Для препаратов длительного действия наблюдение может занять больше времени.</cwp.setting.medical.settle.desc>
   <cwp.setting.medical.derive>Определять неизвестные предметы</cwp.setting.medical.derive>
   <cwp.setting.medical.derive.desc>Медицинские предметы других модов, о которых ничего не заявлено, применяются по их настоящему действию.</cwp.setting.medical.derive.desc>
   <cwp.setting.medical.derivedweight>Вес определенных предметов</cwp.setting.medical.derivedweight>
+  <cwp.setting.medical.derivedweight.desc>Ограничивает оценку средства, действие которого определено автоматически, долей оценки известного лекарства от того же недуга.</cwp.setting.medical.derivedweight.desc>
   <cwp.setting.medical.verify>Проверять лечение</cwp.setting.medical.verify>
   <cwp.setting.medical.verify.desc>Прежде чем выбрать лечение, проверяется, что оно делает на самом деле.</cwp.setting.medical.verify.desc>
   <cwp.setting.medical.dressings>Старые повязки и гипс</cwp.setting.medical.dressings>
   <cwp.setting.medical.dressings.desc>На обходе в спокойное время ненужную грязную повязку снимают, повязку на ране меняют, гипс с зажившей конечности снимают: из-за них человек всё время ходит медленнее. То, что держит сломанные кости, остаётся. Выкл.: как в 2.25.2.</cwp.setting.medical.dressings.desc>
   <cwp.setting.medical.caregivers>Кто считается медиком</cwp.setting.medical.caregivers>
+  <cwp.setting.medical.caregivers.desc>По профилю помогают медики, их заместители и боты с задачей первой помощи. По навыку в экстренном случае могут помочь и другие.</cwp.setting.medical.caregivers.desc>
   <cwp.setting.outsiderescue.enabled>Включено</cwp.setting.outsiderescue.enabled>
   <cwp.setting.outsiderescue.enabled.desc>Боты спасают тех, кто без сознания снаружи подлодки.</cwp.setting.outsiderescue.enabled.desc>
   <cwp.setting.outsiderescue.range>Дальность</cwp.setting.outsiderescue.range>
+  <cwp.setting.outsiderescue.range.desc>На каком расстоянии от подлодки в пикселях экипаж ищет пострадавших для спасения за бортом.</cwp.setting.outsiderescue.range.desc>
   <cwp.setting.outsiderescue.hostilegap>Расстояние до врага</cwp.setting.outsiderescue.hostilegap>
+  <cwp.setting.outsiderescue.hostilegap.desc>При появлении врага ближе этого расстояния в пикселях спасатель ждёт прикрытия. При кровотечении допустимое расстояние сокращается.</cwp.setting.outsiderescue.hostilegap.desc>
   <cwp.setting.outsiderescue.grip>Держать за торс</cwp.setting.outsiderescue.grip>
   <cwp.setting.outsiderescue.grip.desc>Под водой того, кого тянут, держат и за торс.</cwp.setting.outsiderescue.grip.desc>
   <cwp.setting.outsiderescue.fullphysics>Полная физика при перетаскивании</cwp.setting.outsiderescue.fullphysics>
@@ -885,8 +1192,11 @@
   <cwp.setting.rounds.enabled>Включено</cwp.setting.rounds.enabled>
   <cwp.setting.rounds.enabled.desc>В спокойное время медик навещает каждого в команде и осматривает его.</cwp.setting.rounds.enabled.desc>
   <cwp.setting.rounds.interval>Интервал обхода (с)</cwp.setting.rounds.interval>
+  <cwp.setting.rounds.interval.desc>Минимальное время между началами медицинских обходов и от начала раунда до первого обхода.</cwp.setting.rounds.interval.desc>
   <cwp.setting.rounds.every>Навестить снова через (с)</cwp.setting.rounds.every>
+  <cwp.setting.rounds.every.desc>Через сколько секунд после осмотра медика можно снова направить к тому же члену экипажа на плановом обходе.</cwp.setting.rounds.every.desc>
   <cwp.setting.rounds.examine>Осматривать (с)</cwp.setting.rounds.examine>
+  <cwp.setting.rounds.examine.desc>Сколько секунд медик проводит рядом с каждым членом экипажа во время планового осмотра.</cwp.setting.rounds.examine.desc>
   <cwp.setting.rounds.players>Навещать игроков</cwp.setting.rounds.players>
   <cwp.setting.rounds.players.desc>Игроков тоже навещают.</cwp.setting.rounds.players.desc>
   <cwp.setting.rounds.passengers>Навещать пассажиров</cwp.setting.rounds.passengers>
@@ -896,21 +1206,31 @@
   <cwp.setting.bloodbank.enabled>Включено</cwp.setting.bloodbank.enabled>
   <cwp.setting.bloodbank.enabled.desc>Медик берет кровь, чтобы на борту был запас.</cwp.setting.bloodbank.enabled.desc>
   <cwp.setting.bloodbank.perperson>Пакетов на человека</cwp.setting.bloodbank.perperson>
+  <cwp.setting.bloodbank.perperson.desc>Сколько совместимых пакетов крови держать на борту для каждого члена экипажа с известной группой крови.</cwp.setting.bloodbank.perperson.desc>
   <cwp.setting.bloodbank.oneg>Запас крови O-</cwp.setting.bloodbank.oneg>
+  <cwp.setting.bloodbank.oneg.desc>Сколько пакетов O− оставлять в запасе, пока на борту есть пассажиры или люди с неизвестной группой крови.</cwp.setting.bloodbank.oneg.desc>
   <cwp.setting.bloodbank.cooldown>Между заборами крови (с)</cwp.setting.bloodbank.cooldown>
+  <cwp.setting.bloodbank.cooldown.desc>Как долго после сдачи крови человек не может стать донором снова. В этот период обычную кровопотерю от сдачи не лечат.</cwp.setting.bloodbank.cooldown.desc>
   <cwp.setting.bloodbank.players>Брать кровь у игроков</cwp.setting.bloodbank.players>
+  <cwp.setting.bloodbank.players.desc>Выберите, могут ли боты попросить игрока сдать кровь или должны всегда обходиться без его участия.</cwp.setting.bloodbank.players.desc>
   <cwp.setting.bloodbank.passengers>Брать кровь у пассажиров</cwp.setting.bloodbank.passengers>
+  <cwp.setting.bloodbank.passengers.desc>Разрешить забор крови у пассажиров только в экстренных ситуациях или полностью его запретить.</cwp.setting.bloodbank.passengers.desc>
   <cwp.setting.bloodbank.unfit>Недуги, при которых нельзя быть донором</cwp.setting.bloodbank.unfit>
+  <cwp.setting.bloodbank.unfit.desc>Перечислите через запятую идентификаторы состояний, при наличии которых человек исключается из числа доноров.</cwp.setting.bloodbank.unfit.desc>
   <cwp.setting.bloodbank.missions>Задания, где нужна кровь</cwp.setting.bloodbank.missions>
+  <cwp.setting.bloodbank.missions.desc>Укажите через запятую идентификаторы заданий, для которых помимо сопровождения нужен увеличенный запас крови.</cwp.setting.bloodbank.missions.desc>
   <cwp.setting.scanner.enabled>Включено</cwp.setting.scanner.enabled>
   <cwp.setting.scanner.enabled.desc>Медики держат при себе заряженный сканер здоровья.</cwp.setting.scanner.enabled.desc>
   <cwp.setting.scanner.priority>Приоритет</cwp.setting.scanner.priority>
+  <cwp.setting.scanner.priority.desc>Чем выше значение, тем раньше медик займётся поиском сканера здоровья и его обслуживанием.</cwp.setting.scanner.priority.desc>
   <cwp.setting.scanner.helmet>Шлем важнее сканера</cwp.setting.scanner.helmet>
   <cwp.setting.scanner.helmet.desc>Пока нужен шлем, шлем надевают, а сканер убирают в сумку.</cwp.setting.scanner.helmet.desc>
   <cwp.setting.scanner.wait>Ждать аккумулятор (с)</cwp.setting.scanner.wait>
+  <cwp.setting.scanner.wait.desc>Сколько секунд после отправки помощника за батареей медик ждёт доставку, прежде чем искать другую батарею сам.</cwp.setting.scanner.wait.desc>
   <cwp.setting.scanner.spares>Заряжать запасные</cwp.setting.scanner.spares>
   <cwp.setting.scanner.spares.desc>Запасные сканеры дома тоже держат заряженными.</cwp.setting.scanner.spares.desc>
   <cwp.setting.scanner.below>Менять аккумулятор ниже (%)</cwp.setting.scanner.below>
+  <cwp.setting.scanner.below.desc>При меньшем заряде в процентах батарею сканера здоровья заменяют. Для остального снаряжения действует общий порог.</cwp.setting.scanner.below.desc>
   <cwp.setting.scanner.players>Сканеры игроков</cwp.setting.scanner.players>
   <cwp.setting.scanner.players.desc>К разряженному сканеру игрока приносят аккумулятор.</cwp.setting.scanner.players.desc>
   <cwp.setting.surgery.enabled>Включено</cwp.setting.surgery.enabled>
@@ -920,6 +1240,7 @@
   <cwp.setting.surgery.shock>Койки при шоке</cwp.setting.surgery.shock>
   <cwp.setting.surgery.shock.desc>Пациентов в шоке кладут у койки.</cwp.setting.surgery.shock.desc>
   <cwp.setting.surgery.surgery>Кого отправлять на операцию</cwp.setting.surgery.surgery>
+  <cwp.setting.surgery.surgery.desc>Кого доставлять к операционному столу, если поможет только операция. Можно выбрать всех, только потерявших сознание или никого.</cwp.setting.surgery.surgery.desc>
   <cwp.setting.surgery.walk>Идти к койке своими ногами</cwp.setting.surgery.walk>
   <cwp.setting.surgery.walk.desc>Пациента, который может идти, об этом просят.</cwp.setting.surgery.walk.desc>
   <cwp.setting.surgery.lie>Ложиться</cwp.setting.surgery.lie>
@@ -931,25 +1252,39 @@
   <cwp.setting.surgery.tellplayers>Говорить игрокам</cwp.setting.surgery.tellplayers>
   <cwp.setting.surgery.tellplayers.desc>Игрока-пациента просят подойти к койке.</cwp.setting.surgery.tellplayers.desc>
   <cwp.setting.surgery.reach>Считать прибывшим в пределах</cwp.setting.surgery.reach>
+  <cwp.setting.surgery.reach.desc>На какой доле радиуса действия кровати считать, что пациента уже доставили. 0,75 означает три четверти радиуса.</cwp.setting.surgery.reach.desc>
   <cwp.setting.surgery.keep>Считать на месте в пределах</cwp.setting.surgery.keep>
+  <cwp.setting.surgery.keep.desc>В пределах этой доли радиуса действия кровати пациент остаётся на месте, даже если немного сдвинулся после прибытия.</cwp.setting.surgery.keep.desc>
   <cwp.setting.surgery.margin>Запас времени (с)</cwp.setting.surgery.margin>
+  <cwp.setting.surgery.margin.desc>Если ожидаемого времени до смерти не хватит на переноску с таким запасом, помощь начнут на месте.</cwp.setting.surgery.margin.desc>
   <cwp.setting.surgery.wait>Ожидание (с)</cwp.setting.surgery.wait>
+  <cwp.setting.surgery.wait.desc>Сколько секунд пациент, пришедший сам, ждёт начала операции у кровати, прежде чем сможет уйти.</cwp.setting.surgery.wait.desc>
   <cwp.setting.surgery.recall>Позвать снова (с)</cwp.setting.surgery.recall>
+  <cwp.setting.surgery.recall.desc>Как долго не вызывать пациента повторно по той же причине, если ожидание закончилось или его увели.</cwp.setting.surgery.recall.desc>
   <cwp.setting.surgery.cooldown>Пауза (с)</cwp.setting.surgery.cooldown>
+  <cwp.setting.surgery.cooldown.desc>Сколько секунд после неудачной переноски ждать перед следующей попыткой доставить пациента к кровати.</cwp.setting.surgery.cooldown.desc>
   <cwp.setting.surgery.surgeryeta>Самое долгое перетаскивание (с)</cwp.setting.surgery.surgeryeta>
+  <cwp.setting.surgery.surgeryeta.desc>Если расчётная переноска займёт больше времени, пациента не тащат к кровати только ради операции.</cwp.setting.surgery.surgeryeta.desc>
   <cwp.setting.surgery.operate>Оперировать</cwp.setting.surgery.operate>
   <cwp.setting.surgery.operate.desc>Боты оперируют по описаниям операций из medical.xml. Нужен вид работ job на доске задач: если доска выключена, в теневом режиме или без job, CWP не оперирует (об открытом надрезе все равно зовут на помощь по рации). Выкл.: пациентов только кладут у койки.</cwp.setting.surgery.operate.desc>
   <cwp.setting.surgery.inplace>Оперировать на месте</cwp.setting.surgery.inplace>
+  <cwp.setting.surgery.inplace.desc>Разрешить операцию на месте для пациента без сознания, если нет подходящей кровати, или всегда требовать кровать.</cwp.setting.surgery.inplace.desc>
   <cwp.setting.surgery.skillopen>Навык для надреза</cwp.setting.surgery.skillopen>
+  <cwp.setting.surgery.skillopen.desc>Минимальный навык медика для разреза и наложения швов. В Neurotrauma проверяется навык хирургии.</cwp.setting.surgery.skillopen.desc>
   <cwp.setting.surgery.skilldeep>Навык для глубоких шагов</cwp.setting.surgery.skilldeep>
+  <cwp.setting.surgery.skilldeep.desc>Минимальный навык для сложных этапов, включая сверление и установку имплантатов. В Neurotrauma проверяется хирургия.</cwp.setting.surgery.skilldeep.desc>
   <cwp.setting.surgery.procedures>Операции</cwp.setting.surgery.procedures>
+  <cwp.setting.surgery.procedures.desc>Перечислите через запятую идентификаторы разрешённых операций из medical.xml или укажите all для всех доступных.</cwp.setting.surgery.procedures.desc>
   <cwp.setting.surgery.kit>Инструменты хирургического набора</cwp.setting.surgery.kit>
   <cwp.setting.surgery.kit.desc>Инструменты из хирургического набора учитываются.</cwp.setting.surgery.kit.desc>
   <cwp.setting.surgery.closeup>Зашивать за другими</cwp.setting.surgery.closeup>
   <cwp.setting.surgery.closeup.desc>Пациента, оставленного с открытым надрезом, зашивает кто-то другой.</cwp.setting.surgery.closeup.desc>
   <cwp.setting.surgery.closeupdelay>Зашивать через (с)</cwp.setting.surgery.closeupdelay>
+  <cwp.setting.surgery.closeupdelay.desc>Через сколько секунд отсутствия хирурга другой член экипажа должен попытаться зашить оставленный разрез.</cwp.setting.surgery.closeupdelay.desc>
   <cwp.setting.surgery.shockabort>Прервать при шоке</cwp.setting.surgery.shockabort>
+  <cwp.setting.surgery.shockabort.desc>Если травматический шок достигнет этого уровня, хирург остановит операцию и зашьёт разрез.</cwp.setting.surgery.shockabort.desc>
   <cwp.setting.surgery.maxattempts>Попыток на шаг</cwp.setting.surgery.maxattempts>
+  <cwp.setting.surgery.maxattempts.desc>После стольких безрезультатных применений инструмента хирург прекращает попытки выполнить этот этап.</cwp.setting.surgery.maxattempts.desc>
   <cwp.setting.surgery.outsiders>Оперировать посторонних</cwp.setting.surgery.outsiders>
   <cwp.setting.surgery.outsiders.desc>Пассажира без сознания, которому положена полная забота, оперируют как члена команды.</cwp.setting.surgery.outsiders.desc>
   <cwp.setting.surgery.arrestfirst>Сначала остановка сердца</cwp.setting.surgery.arrestfirst>
@@ -965,7 +1300,9 @@
   <cwp.setting.triage.enabled>Включено</cwp.setting.triage.enabled>
   <cwp.setting.triage.enabled.desc>Очередность пациентов зависит от того, как скоро им станет хуже.</cwp.setting.triage.enabled.desc>
   <cwp.setting.triage.soon>Срочно, если в пределах (с)</cwp.setting.triage.soon>
+  <cwp.setting.triage.soon.desc>Если по прогнозу пациент потеряет сознание за это время, ему нужна срочная помощь независимо от текущей живучести.</cwp.setting.triage.soon.desc>
   <cwp.setting.triage.horizon>Горизонт прогноза (с)</cwp.setting.triage.horizon>
+  <cwp.setting.triage.horizon.desc>На сколько секунд вперёд оценивать состояние пациентов. Тем, кто может умереть за это время, помогают в первую очередь.</cwp.setting.triage.horizon.desc>
   <cwp.setting.triage.vitals>Жизненные показатели Neurotrauma</cwp.setting.triage.vitals>
   <cwp.setting.triage.vitals.desc>Жизненные показатели Neurotrauma учитываются при любой живучести.</cwp.setting.triage.vitals.desc>
   <cwp.setting.triage.arrest>Прогноз при остановке сердца</cwp.setting.triage.arrest>
@@ -973,11 +1310,15 @@
   <cwp.setting.watch.enabled>Включено</cwp.setting.watch.enabled>
   <cwp.setting.watch.enabled.desc>За мелкими ранами, которые заживут сами, сначала наблюдают, а не лечат.</cwp.setting.watch.enabled.desc>
   <cwp.setting.watch.rise>Скорость ухудшения</cwp.setting.watch.rise>
+  <cwp.setting.watch.rise.desc>Если тяжесть недуга растёт быстрее указанного числа пунктов в минуту, медик переходит от наблюдения к лечению.</cwp.setting.watch.rise.desc>
   <cwp.setting.watch.hold>Продолжать лечение (с)</cwp.setting.watch.hold>
+  <cwp.setting.watch.hold.desc>После решения начать лечение медик столько секунд не переводит пациента обратно под наблюдение.</cwp.setting.watch.hold.desc>
   <cwp.setting.watch.recheck>Должно уменьшиться за (с)</cwp.setting.watch.recheck>
+  <cwp.setting.watch.recheck.desc>Если за это время недуг не ослабнет, медик начнёт лечение. Для отдельных недугов срок задаётся отдельно.</cwp.setting.watch.recheck.desc>
   <cwp.setting.watch.players>Наблюдать за игроками</cwp.setting.watch.players>
   <cwp.setting.watch.players.desc>За ранами игроков тоже наблюдают.</cwp.setting.watch.players.desc>
   <cwp.setting.watch.reserve>Лекарства на случай опасности</cwp.setting.watch.reserve>
+  <cwp.setting.watch.reserve.desc>Сколько последних доз каждого лекарства беречь для опасных случаев. Ноль отключает резерв.</cwp.setting.watch.reserve.desc>
   <cwp.setting.doorways.enabled>Включено</cwp.setting.doorways.enabled>
   <cwp.setting.doorways.enabled.desc>Вежливость в дверях, закрывать за собой, обход внешних дверей.</cwp.setting.doorways.enabled.desc>
   <cwp.setting.doorways.courtesy>Вежливость</cwp.setting.doorways.courtesy>
@@ -987,21 +1328,27 @@
   <cwp.setting.doorways.closebehind>Закрывать за собой</cwp.setting.doorways.closebehind>
   <cwp.setting.doorways.closebehind.desc>Дверь закрывает тот бот, который прошел последним.</cwp.setting.doorways.closebehind.desc>
   <cwp.setting.doorways.delay>Закрыть через (с)</cwp.setting.doorways.delay>
+  <cwp.setting.doorways.delay.desc>Если открытой дверью столько секунд никто не пользуется, бот пойдёт её закрывать.</cwp.setting.doorways.delay.desc>
   <cwp.setting.doorways.priority>Приоритет</cwp.setting.doorways.priority>
+  <cwp.setting.doorways.priority.desc>Чем выше значение, тем раньше бот закроет оставленные открытыми двери.</cwp.setting.doorways.priority.desc>
   <cwp.setting.doorways.idlespread>Рассредоточить свободный экипаж</cwp.setting.doorways.idlespread>
   <cwp.setting.doorways.idlespread.desc>Свободные боты выбирают отсеки, где меньше других свободных, и не стоят в проходах и на лестницах.</cwp.setting.doorways.idlespread.desc>
   <cwp.setting.helm.enabled>Включено</cwp.setting.helm.enabled>
   <cwp.setting.helm.enabled.desc>Если вы оставили штурвал на ходу, автопилот удерживает подлодку, а за штурвал встает бот.</cwp.setting.helm.enabled.desc>
   <cwp.setting.helm.priority>Приоритет</cwp.setting.helm.priority>
+  <cwp.setting.helm.priority.desc>Чем выше значение, тем охотнее бот займёт пустующий пост у штурвала, чтобы удерживать подлодку на месте.</cwp.setting.helm.priority.desc>
   <cwp.setting.helm.delay>Задержка (с)</cwp.setting.helm.delay>
+  <cwp.setting.helm.delay.desc>Через сколько секунд после ухода игрока от ручного управления остановить движущуюся подлодку и удерживать позицию.</cwp.setting.helm.delay.desc>
   <cwp.setting.helm.outside>Когда кто-то выходит наружу</cwp.setting.helm.outside>
   <cwp.setting.helm.outside.desc>Также когда кто-то выходит из подлодки.</cwp.setting.helm.outside.desc>
   <cwp.setting.helm.crew>Посылать бота</cwp.setting.helm.crew>
   <cwp.setting.helm.crew.desc>За штурвал посылают и бота. Выкл.: подлодку удерживает только автопилот.</cwp.setting.helm.crew.desc>
   <cwp.setting.helm.speed>На ходу, если быстрее (м/с)</cwp.setting.helm.speed>
+  <cwp.setting.helm.speed.desc>Если скорость выше этого порога, уход игрока от ручного управления требует остановить подлодку.</cwp.setting.helm.speed.desc>
   <cwp.setting.trail.enabled>Включено</cwp.setting.trail.enabled>
   <cwp.setting.trail.enabled.desc>Боты, вернувшиеся на борт, докладывают об этом и располагаются.</cwp.setting.trail.enabled.desc>
   <cwp.setting.trail.report>Интервал докладов (с)</cwp.setting.trail.report>
+  <cwp.setting.trail.report.desc>Как часто возвращающийся бот сообщает, где он находится. Ноль отключает промежуточные доклады.</cwp.setting.trail.report.desc>
   <cwp.setting.trail.settle>Располагаться в отсеке</cwp.setting.trail.settle>
   <cwp.setting.trail.settle.desc>Возвращение на борт заканчивается в нормальном отсеке, а не в люке или шлюзе.</cwp.setting.trail.settle.desc>
   <cwp.setting.selfrescue.enabled>Включено</cwp.setting.selfrescue.enabled>
@@ -1011,7 +1358,9 @@
   <cwp.setting.selfrescue.cutwalls>Резать стены снаружи</cwp.setting.selfrescue.cutwalls>
   <cwp.setting.selfrescue.cutwalls.desc>Снаружи подлодки застрявший бот может прорезать корпус.</cwp.setting.selfrescue.cutwalls.desc>
   <cwp.setting.selfrescue.breachafter>Резать после застреваний</cwp.setting.selfrescue.breachafter>
+  <cwp.setting.selfrescue.breachafter.desc>После скольких застреваний в одном месте бот может попытаться прорезать дверь на подлодке.</cwp.setting.selfrescue.breachafter.desc>
   <cwp.setting.selfrescue.blockseconds>Преграда держится (с)</cwp.setting.selfrescue.blockseconds>
+  <cwp.setting.selfrescue.blockseconds.desc>Как долго считать участок, где бот застрял, непроходимым и искать обходной путь.</cwp.setting.selfrescue.blockseconds.desc>
   <cwp.setting.selfrescue.clearitems>Убирать предметы</cwp.setting.selfrescue.clearitems>
   <cwp.setting.selfrescue.clearitems.desc>То, что лежит на пути, уносят.</cwp.setting.selfrescue.clearitems.desc>
   <cwp.setting.selfrescue.nudge>Подтолкнуть</cwp.setting.selfrescue.nudge>
@@ -1037,7 +1386,9 @@
   <cwp.setting.teamwork.ashore>Забирать упавших с аванпоста</cwp.setting.teamwork.ashore>
   <cwp.setting.teamwork.ashore.desc>При стыковке с дружественным аванпостом бот относит на борт игрока или члена экипажа без сознания; если рядом враг, никто не идет. Выкл.: никто не идет.</cwp.setting.teamwork.ashore.desc>
   <cwp.setting.teamwork.skillgap>Разница в навыке (%)</cwp.setting.teamwork.skillgap>
+  <cwp.setting.teamwork.skillgap.desc>Насколько выше в процентных пунктах должен быть шанс успеха помощника, чтобы он взял работу на себя.</cwp.setting.teamwork.skillgap.desc>
   <cwp.setting.teamwork.range>Дальность (м)</cwp.setting.teamwork.range>
+  <cwp.setting.teamwork.range.desc>На каком расстоянии искать свободного напарника, способного помочь с текущей задачей.</cwp.setting.teamwork.range.desc>
   <cwp.setting.partners.medic>Помощник у пациента</cwp.setting.partners.medic>
   <cwp.setting.partners.medic.desc>Пока вы лечите, бот приносит недостающее и подсказывает, что спасет жизнь и сколько осталось времени; пациент остается вашим.</cwp.setting.partners.medic.desc>
   <cwp.setting.partners.spotter>Наводчик у вашего орудия</cwp.setting.partners.spotter>
@@ -1059,8 +1410,11 @@
   <cwp.setting.lending.askplayers>Просить у игроков</cwp.setting.lending.askplayers>
   <cwp.setting.lending.askplayers.desc>Просить у игрока по рации, если нужная вещь есть только у него.</cwp.setting.lending.askplayers.desc>
   <cwp.setting.lending.wait>Ожидание (с)</cwp.setting.lending.wait>
+  <cwp.setting.lending.wait.desc>Сколько секунд после просьбы ждать, пока игрок передаст нужную вещь, положит её в шкаф или оставит на полу.</cwp.setting.lending.wait.desc>
   <cwp.setting.homestock.stationkeep>Оставлять на станции</cwp.setting.homestock.stationkeep>
+  <cwp.setting.homestock.stationkeep.desc>Сколько предметов каждого вида оставить на станции при пополнении запасов подлодки, если у станции нет своей нормы.</cwp.setting.homestock.stationkeep.desc>
   <cwp.setting.homestock.maxjobs>Работ одновременно</cwp.setting.homestock.maxjobs>
+  <cwp.setting.homestock.maxjobs.desc>Сколько заданий на переноску запасов между станцией и подлодкой одновременно выставлять на доску.</cwp.setting.homestock.maxjobs.desc>
   <cwp.setting.homestock.append>Ваши цели дополняют исходные</cwp.setting.homestock.append>
   <cwp.setting.homestock.append.desc>Ваши строки &lt;Target&gt; добавляются к встроенным целям, а не заменяют их. Выкл.: ваши строки заменяют весь встроенный список.</cwp.setting.homestock.append.desc>
   <!-- 2.22.8 (C0, SPEC-2.22.8 §8, FIXPLAN-1218 §3.1-§3.3) -->

@@ -63,6 +63,7 @@ namespace CrewWorkPriorities
             }
             if (tab == SettingTab.Advanced) { AddNote(list, Text("cwpmenu.advanced.note", "這一頁是暫留的還原開關（2.23 決定去留）和主機的維運設定；關掉一項還原開關就回到上一版 CWP 的做法。")); }
             var rows = (snapshot.Rows ?? Array.Empty<SettingRow>()).Where(r => r.Tab == tab).ToList();
+            rows = FilterTab(list, tab, rows);
             // 2.25.0: what the cabinet at hand is for (not while the server has it switched off).
             if (tab == SettingTab.Logistics && rows.Exists(r => r.Key == "stockfixes.assign" && Parse(r.Value) == 1f)) { AddCabinet(list); }
             if (tab == SettingTab.Mods) { AddMods(list, rows); }
@@ -94,12 +95,18 @@ namespace CrewWorkPriorities
         private static void AddSections(GUIListBox list, List<SettingRow> rows, bool withTab = false)
         {
             bool mayEdit = MayEdit;
-            foreach (var group in rows.GroupBy(r => (withTab ? r.Tab.ToString() : "") + "|" + (r.Section ?? "")).OrderBy(g => withTab ? (int)g.First().Tab : 0).ThenBy(g => g.Min(r => r.Order)))
+            foreach (var group in rows.GroupBy(r => (r.Tab, Group: Category(r)))
+                .OrderBy(g => withTab ? (int)g.Key.Tab : 0).ThenBy(g => g.Key.Group == CargoGroup ? 0 : 1).ThenBy(g => g.Min(r => r.Order)))
             {
                 var first = group.First();
-                string header = SectionName(first.Section);
+                string header = CategoryName(group.Key.Group);
                 AddHeader(list, withTab ? TabName(first.Tab) + "　›　" + header : header);
-                foreach (var row in group.OrderBy(r => r.Order)) { AddRow(list, row, mayEdit); }
+                foreach (var row in group.OrderBy(r => r.Order))
+                {
+                    AddRow(list, row, mayEdit);
+                    ExplainRequirements(list, row);
+                    if (withTab || group.Key.Group == CargoGroup || explanations.Contains(row.Tab)) { AddNote(list, DescriptionOf(row)); }
+                }
             }
         }
 
@@ -350,13 +357,15 @@ namespace CrewWorkPriorities
             string.IsNullOrEmpty(row.Section) ? "cwp.setting.root." + (row.Attr ?? row.Key ?? "").ToLowerInvariant() : "cwp.setting." + row.Key;
 
         /// <summary>A row's label: its tag, else the schema's words, else the key (§5 K1 task 4).</summary>
-        private static string LabelOf(SettingRow row) => Text(LabelKeyOf(row), string.IsNullOrEmpty(row.Words) || !Languages.IsSource(Languages.Here) ? row.Key : row.Words);
+        private static string LabelOf(SettingRow row) =>
+            (row.Attr == "enabled" && !string.IsNullOrEmpty(row.Section) ? SectionName(row.Section) + " · " : "")
+            + Text(LabelKeyOf(row), string.IsNullOrEmpty(row.Words) || !Languages.IsSource(Languages.Here) ? row.Key : row.Words);
 
         /// <summary>A row's tooltip: its description (tag ".desc", else the words), then the key, the range and the shipped value.</summary>
         private static string TipOf(SettingRow row)
         {
             // The schema's own words are Traditional Chinese: a reader of another language gets the key and the range alone.
-            string desc = Text(LabelKeyOf(row) + ".desc", Languages.IsSource(Languages.Here) ? row.Words ?? "" : "");
+            string desc = DescriptionOf(row);
             string range = float.IsNaN(row.Min) && float.IsNaN(row.Max) ? ""
                 : "　" + Text("cwpmenu.tip.range", "範圍 [min]–[max]", ("min", Bound(row.Min)), ("max", Bound(row.Max)));
             string choices = row.Choices == null || row.Choices.Length == 0 ? "" : "\n" + string.Join(", ", row.Choices);
@@ -368,13 +377,14 @@ namespace CrewWorkPriorities
         private static string Bound(float f) => float.IsNaN(f) ? "…" : f.ToString(CultureInfo.InvariantCulture);
 
         /// <summary>
-        /// The search's test: the key, the section, the label shown, the schema's words and the label in each language CWP
+        /// Search the key, section, category, local description, schema words and labels in each language CWP
         /// ships contain the text (case ignored).
         /// </summary>
         private static bool Matches(SettingRow row, string q)
         {
             bool In(string s) => !string.IsNullOrEmpty(s) && s.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
-            if (In(row.Key) || In(row.Section) || In(row.Words) || In(LabelOf(row))) { return true; }
+            if (In(row.Key) || In(row.Section) || In(row.Words) || In(LabelOf(row))
+                || In(CategoryName(Category(row))) || In(DescriptionOf(row))) { return true; }
             string tag = LabelKeyOf(row);
             foreach (var language in Languages.Offered.Select(e => e.Name))
             {

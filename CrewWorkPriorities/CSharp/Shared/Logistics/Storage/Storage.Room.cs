@@ -142,7 +142,7 @@ namespace CrewWorkPriorities
             if (item.ConditionPercentage < SaleCondition) { return false; }
             if (item.HasTag(Tags.IgnoredByAI) || item.OrderedToBeIgnored || (item.OwnInventory != null && !item.OwnInventory.IsEmpty())) { return false; }
             if (skip.TryGetValue(item, out double until) && now < until) { return false; }
-            if (PlayerPlaced(item) || Precious.HasHome(item) || Armory.IsIssued(item) || Hazards.CarriesSource(item) || TablePrep.Staged(item)) { return false; }
+            if (PlayerPlaced(item) || OnCargoRack(item) || Precious.HasHome(item) || Armory.IsIssued(item) || Hazards.CarriesSource(item) || TablePrep.Staged(item)) { return false; }
             if (ItemCatalog.Of(item)?.TurretAmmo == true || TakeGate.Judge(item) != PlayerFirstVerdict.Free) { return false; }
             var kind = KindOf(item.Prefab);
             if (kind is StoreKind.Medicine or StoreKind.MedicalDevice or StoreKind.Weapon or StoreKind.Ammo or StoreKind.Explosive) { return false; }

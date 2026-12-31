@@ -79,7 +79,8 @@ namespace CrewWorkPriorities
         {
             Lookups++;
             // 2.22.8 memokey (8M-11): an opened-up or just-dosed patient is computed fresh (MemoSuitable.Stamp.cs).
-            if (Off || suitability == null || health == null || Unsettled(health))
+            // An examination deliberately sees the reserve. Never replay it as permission to treat, or cache a one-dose grant.
+            if (Off || suitability == null || health == null || Passengers.FreshChoice(health.Character) || Unsettled(health))
             {
                 FirstAidRules.TreatmentRules(health, suitability, user, limb, ignoreHidden, predictFuture);
                 return;
@@ -152,6 +153,20 @@ namespace CrewWorkPriorities
             a.Input.CopyFrom(input);
             a.Output.Fill(output);
             a.Asked = asked;
+        }
+
+        /// <summary>
+        /// A treatment can start a delayed effect before strength changes, including one given by a player.
+        /// Invalidate only this patient's keys. Keep their hash slots reusable until the second rolls over.
+        /// </summary>
+        internal static void Treated(CharacterHealth health)
+        {
+            if (!Fixes.CareMemoKey.On || health == null) { return; }
+            generation++;
+            for (int i = 0; i < used; i++)
+            {
+                if (answers[i].Key.Health == health) { answers[i].Key = default; }
+            }
         }
 
         /// <summary>Forgets every kept answer (a new second, a round, a difference).</summary>

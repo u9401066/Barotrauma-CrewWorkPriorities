@@ -92,9 +92,10 @@ namespace CrewWorkPriorities
             string name = ItemPrefab.Prefabs.TryGet(id, out var prefab) ? prefab.Name.Value : id.Value;
             var places = new Dictionary<string, int>();
             var gates = new Dictionary<string, int>();
+            bool device = MedicalKnowledge.IsDevice(id);
             foreach (var i in Of(id))
             {
-                if (i.Removed || i.Prefab.Identifier != id || i.Condition <= 0f) { continue; }
+                if (i.Removed || i.Prefab.Identifier != id || !MedicalKnowledge.Counts(i.ConditionPercentage, device)) { continue; }
                 var root = i.GetRootInventoryOwner();
                 string place = root is Character holder ? $"{holder.Name} 身上"
                     : HomeScope.PlaceOf(i.Submarine) switch { HomePlace.Station => "站裡", HomePlace.Away => "別的船或關卡", _ => i.Container != null ? "船上的櫃子" : "船上地上" };

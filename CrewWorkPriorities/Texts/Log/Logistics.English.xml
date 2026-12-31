@@ -40,6 +40,8 @@
   <cwplog.f3269007>big haul [0]: [1] → [2], [3][4][5][6]</cwplog.f3269007>
   <cwplog.f898bba9>waited [0] minutes, [1]</cwplog.f898bba9>
   <cwplog.fe98df7c>nobody took over for [0] minutes</cwplog.fe98df7c>
+  <!-- Logistics/CargoSpace/CargoSpace.cs -->
+  <cwplog.ae5bbb71>Cargo space</cwplog.ae5bbb71>
   <!-- Logistics/Cleaning/Cleaning.Jobs.cs -->
   <cwplog.e9772177>[0] didn't get [1] clean: [2], not again for [3] minutes</cwplog.e9772177>
   <!-- Logistics/Cleaning/Cleaning.cs -->
@@ -475,6 +477,7 @@
   <cwplog.62a442f8>Making room: [0] takes the full [1] from [2] to [3] ([4]) so an empty one can go there</cwplog.62a442f8>
   <cwplog.81b25cca>Gathering [0] ×[1] → [2] [3] ([4], from [5])</cwplog.81b25cca>
   <cwplog.97963a68>[0]: [1] takes [2] ([3]% left) from [4] to [5]</cwplog.97963a68>
+  <cwplog.c6e7b5ea>[0] moves [1] from [2] to [3] to clear a cargo slot</cwplog.c6e7b5ea>
   <cwplog.f6bffbff>For sale: [0] moves the surplus [1] from [2] to the for-sale cabinet [3]</cwplog.f6bffbff>
   <!-- Logistics/Storage/Storage.Room.cs -->
   <cwplog.0409e6e7>[0] lines of tidying detail in the last 10 minutes are only in the log file (cwp_log logistics detail shows them)</cwplog.0409e6e7>

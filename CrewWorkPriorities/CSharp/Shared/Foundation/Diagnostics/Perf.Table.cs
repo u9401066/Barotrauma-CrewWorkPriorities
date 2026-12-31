@@ -85,6 +85,7 @@ namespace CrewWorkPriorities
             sb.Append($"第 {since - roundAt:0} 到 {now - roundAt:0} 秒｜功能 {Share(now) * 10.0:0.00} 毫秒/秒｜{DiagnosticWords(now)}｜抽樣的補丁 {Patches(seconds):0.00}（不在功能內）");
             sb.Append($"｜配置 {spent.Bytes / MegaByte / seconds:0.00} MB/秒、回收停頓 {spent.PauseMs / seconds:0.00} 毫秒/秒｜編譯 {spent.JitMs:0} 毫秒");
             sb.Append(Compiled() is (int done, int all) ? $"｜預先編譯 {done}/{all}（開局時 {compiledAtStart}%）" : "｜預先編譯 沒有開");
+            sb.Append($"｜patchclock={(PatchClock.On ? 1 : 0)} record={(Fixes.Record.On ? 1 : 0)}");
             sb.Append($"\n畫格：超過 8 毫秒 {round.Over8}、超過 16.7 毫秒 {round.Over16}、超過 250 毫秒 {round.Lost}{Slowest(round)}");
             AddStart(sb);
             sb.Append('\n').Append(Columns);

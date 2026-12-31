@@ -1,13 +1,7 @@
 # Roadmap
 
-What comes after 2.26.2, in order, and what each step changes for the crew. What has shipped is in the
-[CHANGELOG](CHANGELOG.md); the reasoning behind the 2.22 line is the [2.22 design](docs/design/2.22-DESIGN.zh-TW.md)
-(Traditional Chinese). [繁體中文](ROADMAP.zh-TW.md)
-
-**Status (2026-12-24):** 2.26.2 repairs what the first evening of 2.26.1 showed (three rounds, 55 minutes, ten bots, about 77 mods, no exception) and brings
-back functions that later versions had lost. CWP took 2.7 to 3.8 % of the server's time there; the goal is under 1.5 %. Next is a played evening of 2.26.2 with a stay at the own station, then
-2.27.0, whose first part (old ways and layers taken out, about 3,200 lines, and the test harness out of the mod) is done on its branch. Version numbers below are plans, not promises: an item moves when a review or a played round
-says it is not ready, and the move is written here.
+**2026-12-31 · 2.27.0** brings clearer settings, one-off decisions and coordinated crews. See the [release notes](CHANGELOG.md) and [繁體中文](ROADMAP.zh-TW.md).
+The next play session should include a station visit, a human host, the client HUD and comparable performance recordings. Enemy crews and PvP remain on the 2.28 plan.
 
 ## At a glance
 
@@ -20,7 +14,7 @@ flowchart LR
     W["Once for the world:<br/>level, items, clock,<br/>settings, texts"]
     X["53 repairs from two<br/>played rounds; good turret<br/>rounds kept for bosses"]
   end
-  subgraph B["2.27.0, planned: the improved edition"]
+  subgraph B["2.27.0, settings and teamwork"]
     T["Talk: more wordings,<br/>a memory of what<br/>happened"]
     S["Ship life: supplies,<br/>missions, watches,<br/>a quiet boat"]
     O["Medicine, other mods,<br/>the right round for<br/>the target"]
@@ -112,6 +106,8 @@ Beside it: an offline crew simulator for trying other values of the board's numb
 crew talks, and picture stories that show what the crew does.
 
 ## 2.27.0: the improved edition
+
+The emergency board groups help by patient. In the round, the crew asks permission for a particular action. Settings can be searched by description. The scope below records the original plan. See the [changelog](CHANGELOG.md) for what shipped.
 
 Asked for by the owner on 2026-12-23: better play in every corner, built on what 2.26.0 changed inside. **Plans, not promises**; each new behaviour gets a
 switch, every line five languages, and a mod that isn't installed costs nothing.

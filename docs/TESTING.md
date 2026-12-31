@@ -175,6 +175,43 @@ first-round section that is not here was folded into one of these.
 | 守站 | 2.23.0 | (a) the station's alarm is on exactly while the defence isn't quiet, never with `<HomeFixes stationdefence>` off; (b) five seconds into an alarm nobody holds a home stock job or a chore |
 | 好彈 | 2.26.0 | With no boss and no enemy vessel about and a plain spare aboard that this bot can get at, no bot put a precious round into a turret (a round already on its way when the boss left doesn't count, nor one for a gun that ran dry in a fight). With no plain spare aboard a good round is right, in calm too |
 
+**Emergency teams.** In a private sandbox with Neurotrauma CS 2.1.2, one medic and two other healthy bots, run
+`cwp:ntresources` (wait for NT-RESOURCES DONE), `cwp:nttiming`, `cwp:ntdispatch` and `cwp:scenario medrules` separately.
+Then run `cwp:scenario ntcare arrestsuit` and inspect `cwp_board emergency` during the first 30 seconds.
+Check the named lead against the actual Treat lease. A dedicated medical runner and a stretcher have separate
+leases only when needed. A live emergency must not lose the medic to routine blood typing. Once the patient is
+safe or gone, stale responsibilities must disappear. Check a plain game as well.
+
+**Performance.** Compare complete `[CWP 量測]` blocks with `python -I tools/perf_compare.py before.log after.log`.
+Use `--before 1 --after 1` for the first pair, `--check` for the example. Match the ship, bot count, duration, mods,
+recording and patch clock. At round end the gameplay frame is closed before automatic checks. Compare `frame_max`
+with the slowest named frame and the 8 ms, 60 Hz and lost-frame counts. During a private dev run, `cwp:cpu 10`
+alternates the whole server process between three enabled and three disabled windows. Keep this run separate
+from normal gameplay samples.
+
+**Settings and cargo.** In a round, open Logistics and filter to Cargo and racks. Check the two independent storage
+switches and the outpost prompt, then search for a word that occurs only in the description. Switches only hides
+numbers and lists. Show descriptions displays the same explanation as the tooltip. A pending edit must survive
+filtering, switching tabs and clearing search. Check a read-only client, Japanese and both Spanish locales.
+With an occupied rack and a free locker at a trading outpost, skip once, then request `!cargo clear`. Verify the
+original speaker walks up when idle, urgent reports arrive immediately, and the crew leave mission crates and
+player items alone. Try a full locker, a selected cargo mission, departure and the five-minute limit.
+`cwp:deliverycheck` in a dev server round exercises chat parsing, rack policy and sonar classification.
+Repeat after changing both cargo permissions and setting `realsonar="off"` in the isolated copy and reloading.
+
+**Sonar pings (查看).** Real Sonar 2.1.1 uses `Explosion` for both modes of the navigation terminal, sonar monitor
+and shuttle terminal (`command.xml`, lines 32–51, 135–154 and 237–256). The six effects carry afflictions. In the game
+`Item.ApplyStatusEffect` passes the item to `StatusEffect.Apply`, which passes that item and the original explosion
+instance to `Explosion.Explode`. Run `inspect.ps1 mods` for the detection cases. The read-only check uses the loaded effects. It asks how the same effect sounds with
+and without its terminal as the source, and checks that electrical faults on the terminal still register.
+Without matching content the ping case has no sample.
+
+In play, leave hearing and investigation enabled. In a quiet compartment try repeated normal and directional pings.
+Check `[CWP 線索]` and `cwp_board log` for a false blast or a survey. As a control, observe a real explosion in the same
+compartment with a bot in earshot. It should still be heard. Count only pings that actually reach the XML effect,
+as the mod's Lua hook can cancel it. Check damage to exposed divers separately. Set `<Integrations realsonar>` to
+`off` and repeat. The original blast rule should now apply to the XML pulse. Restore `auto` and check again.
+
 **When `近身協同`, `戰備換裝` or `裝備評分` is red:** the line names the bot, item or room. These features have run
 once, on the test server before the post-run fixes (see [the first run](#the-first-run-game-115381)); run
 `cwp:scenario tangle gear` again (the 12-10 fight again: a Team2 boarder with a knife
@@ -995,6 +1032,10 @@ These mistakes have led to wrong conclusions before:
   antiseptic sprayer and one bag of saline. Besides the usual checks (alive, nothing left open, no cut without a
   painkiller, the infection below 1) the wash must have appeared (`caviclean`) and at least one bag of saline must be
   gone. Each second's line shows the wash and the saline count; the suture must come only after the infection is gone.
+- **Treatment declarations** (2.27.0). In `cwp:scenario medrules`, a restriction for one wound must still block its
+  item until another wound qualifies for the item's declared use. Check both wound orders, the contribution of a
+  matching wound on another limb and a CWP restriction on the same use. Compare the selection patch in `cwp_perf`
+  with the same patients, supplies and patch clock.
 - **Neurotrauma coverage** (2.20.5; `NtCoverageChecks` in `cwp:selftest`, no scenario of its own): the pure rules (an
   item too worn to work, two entries of one item being different cases, what is worth the trip to the bed, the vital
   signs for blood loss, a cut artery, internal bleeding and traumatic shock) run with or without Neurotrauma; with it,
@@ -1258,3 +1299,17 @@ Version 2.15.0, 1 December 2026, no players connected, full physics, submarine K
 | `cpu 40`, idle crew | About 7 ms more per second with CWP on (179.6 compared with 172.7 ms/s) |
 
 Each result is from one to four runs, so small differences don't mean much.
+
+## Decisions during play (2.27)
+
+Dock with gear blocking cargo racks, examine a passenger who needs the last reserved dose, or offer a batch of ore. Check the named speaker, subject, cost and three buttons without opening chat. Confirm one question, decline another and ignore the third for 45 seconds. Compare the resulting orders and inventory with the original menu values. Replay the first answer after a second question appears. Switch character, change stock and leave the round while a question is open. Only the first timely click by the intended player may grant that specific action. On a server check that the second player sees no panel and cannot answer for the first.
+
+### What to check before calling a treatment effective
+
+In a fresh isolated NT CS round, run `cwp:scenario ntcare arrestsuit` before any scenario that clears afflictions. Measure assignment time, oxygen, hypoxemia and respiratory arrest separately. The [NT update](https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/MiscellaneousShared/HumanUpdate.cs#L156-L172) skips a character without [luabotomy](https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/Assets/Content/XML/Afflictions/Functionality.xml#L4-L24). Preserve it and check that NT refreshes it during the run. A fixed reading after losing that marker is invalid evidence.
+
+Compare `cwp:scenario ntcare arrestsuit bagtest` in a separate run. An empty bag, ordinary oxygen and oxygenite have [different effects](https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/Assets/Content/XML/Items/OtherEquipment.xml#L616-L643). Observe the direct changes in one frame. During the longer run, [recovery](https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/Components/Afflictions/AfflictionData.cs#L112-L145) can follow a drop in hypoxemia to 70 or less if other conditions permit. An attempt in the journal alone proves neither effect. Links pin the upstream 26 December snapshot. Verify the installed workshop package separately.
+
+Use `cwp:decisions` to check one-use replies and `cwp:passengerchoice` on a fresh vanilla boat to test the last dose. For `cwp:orechoice` use a calm boat with a powered deconstructor and a common locker with space. It checks the proposed job and withdrawal before processing.
+
+Check the actual radio speaker and patient during first aid. An empty bag must never produce an oxygen report. Compare two real uses by one medic with a second helper taking over CPR. Disabling `MedReport.actions` silences these reports and leaves the care unchanged.

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP6 stations: gun, watch, helm, standby, suits). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Castilian Spanish" nowhitespace="false">
+  <!-- 2.27.0 (package W): the ship's watch in "!status" and cwp_home. -->
+  <cwpline.watch.none>Ahora mismo no hay nadie de guardia.</cwpline.watch.none>
+  <cwpline.watch.now>De guardia — [who], [doing]</cwpline.watch.now>
+  <cwpline.watch.seat>en [gun]</cwpline.watch.seat>
+  <cwpline.watch.round>de ronda por el submarino</cwpline.watch.round>
+  <cwpline.watch.rod>cambiando una barra de combustible</cwpline.watch.rod>
+  <cwpline.watch.aboard>a bordo</cwpline.watch.aboard>
+  <cwpline.stations.suit.deferred>Me quedaré en el cañón. Iré por el traje cuando la sala empiece a inundarse de verdad.</cwpline.stations.suit.deferred>
+  <!-- 2.22.9 C0 (SPEC-2.22.9 §9): new lines said by K1-K4; settings.* and board.* are host-only (F3 / console). -->
+  <cwpline.helm.none>Nadie puede tomar el timón porque [reason]. Si hace falta, dale la orden a alguien.</cwpline.helm.none>
+  <cwpline.gun.none>Nadie puede manejar [turret] porque [reason].</cwpline.gun.none>
+</infotexts>

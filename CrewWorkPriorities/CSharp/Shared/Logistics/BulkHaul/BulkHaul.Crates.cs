@@ -59,6 +59,8 @@ namespace CrewWorkPriorities
             if (item.NonInteractable || item.HiddenInGame || item.Condition <= 0f || !HomeScope.IsHome(item.Submarine) || item.GetRootInventoryOwner() is Character) { return false; }
             if (Item.DeconstructItems.Contains(item) || HomeScope.IsPen(item.CurrentHull) || HomeScope.IsHarborMachine(item) || Storage.InSalePile(item) || Precious.HasHome(item)) { return false; }
             var holder = item.Container;
+            // Leave a reserved rack's existing crates alone. A haul already under way may still return its own crate.
+            if (Storage.CargoRack(holder) && holder.Submarine == Storage.MapVessel && CargoSpace.Reserved) { return false; }
             if (holder != null && (holder.HasTag(Tags.DontTakeItems) || holder.GetComponent<ItemContainer>()?.RequiredItems.Count > 0)) { return false; }
             var room = item.CurrentHull ?? holder?.CurrentHull;
             return room != null && room.FireSources.Count == 0 && room.WaterPercentage < 30f && TakeGate.Judge(item) == PlayerFirstVerdict.Free;

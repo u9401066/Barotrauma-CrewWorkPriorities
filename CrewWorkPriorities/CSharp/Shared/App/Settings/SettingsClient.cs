@@ -199,7 +199,7 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>Finds LuaCs's networking and its methods and registers the two receives; null when done, else why not.</summary>
+        /// <summary>Finds LuaCs's networking and its methods and registers the receives; null when done, else why not.</summary>
         private static string Lookup()
         {
             networking = LuaCsSetup.Instance?.GetType().GetProperty("Networking")?.GetValue(LuaCsSetup.Instance);
@@ -223,6 +223,7 @@ namespace CrewWorkPriorities
             receive.Invoke(networking, new object[] { SettingsWire.State, Delegate.CreateDelegate(type, typeof(SettingsClient).GetMethod(nameof(OnState), flags)) });
             receive.Invoke(networking, new object[] { SettingsWire.Result, Delegate.CreateDelegate(type, typeof(SettingsClient).GetMethod(nameof(OnResult), flags)) });
             receive.Invoke(networking, new object[] { SettingsWire.Language, Delegate.CreateDelegate(type, typeof(SettingsClient).GetMethod(nameof(OnLanguage), flags)) });
+            receive.Invoke(networking, new object[] { SettingsWire.Cargo, Delegate.CreateDelegate(type, typeof(SettingsClient).GetMethod(nameof(OnCargo), flags)) });
             return null;
         }
 

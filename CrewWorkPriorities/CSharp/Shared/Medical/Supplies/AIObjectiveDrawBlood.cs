@@ -74,10 +74,15 @@ namespace CrewWorkPriorities
                 Fail("戰鬥中，在崗位上或在救人");
                 return;
             }
-            var pack = character.Inventory?.FindItem(i => i.Prefab.Identifier == BloodBank.EmptyPack && i.Condition > 0f, recursive: true);
+            var pack = BloodTypes.InHand(character, BloodBank.EmptyPack);
             if (pack == null)
             {
-                TryAddSubObjective(ref getItem, () => new AIObjectiveGetItem(character, BloodBank.EmptyPack, objectiveManager, equip: false) { SpeakIfFails = false },
+                if (getItem != null && !subObjectives.Contains(getItem)) { getItem = null; }
+                if (getItem != null) { return; }
+                var key = new WorkKey(WorkKind.Job, Donor.ID, (int)ErrandSource.BloodBank);
+                var fetch = BloodTypes.FetchFor(this, character, objectiveManager, BloodBank.EmptyPack, key);
+                if (fetch == null) { Fail("拿不到空血袋"); return; }
+                TryAddSubObjective(ref getItem, () => fetch,
                     onCompleted: () => RemoveSubObjective(ref getItem),
                     onAbandon: () => Fail("拿不到空血袋"));
                 return;

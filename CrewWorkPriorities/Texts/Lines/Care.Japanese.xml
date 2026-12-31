@@ -74,4 +74,9 @@
   <cwpline.care.guests>今回は乗客を乗せています：[names]。誰か怪我をしたら、私のところへ寄こしてください。</cwpline.care.guests>
   <!-- 2.26.0: a player's watched wounds got clearly worse since he was told (Watch.Say); [what] up to three of them by name. -->
   <cwpline.care.mild.again>[player]、[what]は様子を見ています。今は薬はいりません。悪くなったらすぐ行きます。</cwpline.care.mild.again>
+  <cwpline.care.used>[patient]に[item]を使いました。</cwpline.care.used>
+  <cwpline.care.air>[patient]にバッグバルブマスクで酸素を送りました。</cwpline.care.air>
+  <cwpline.care.cpr>[patient]に心肺蘇生を行っています！</cwpline.care.cpr>
+  <cwpline.care.delivered>[patient]に[item]を渡しました。</cwpline.care.delivered>
+  <cwpline.care.moved>[patient]を[room]まで運びました。</cwpline.care.moved>
 </infotexts>

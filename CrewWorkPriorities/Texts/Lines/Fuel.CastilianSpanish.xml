@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (the reactor and its rods). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Castilian Spanish" nowhitespace="false">
+  <cwpline.fuel.early>Tengo que irme. Voy a cambiar la barra antes de tiempo y guardar lo que queda.</cwpline.fuel.early>
+  <cwpline.fuel.nobody>¡La barra del reactor se agotará en unos [n] segundos y nadie puede cambiarla!</cwpline.fuel.nobody>
+  <cwpline.fuel.player>[player], a la barra le quedan unos [n] segundos. Es hora de cambiarla.</cwpline.fuel.player>
+</infotexts>

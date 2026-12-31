@@ -49,6 +49,8 @@ namespace CrewWorkPriorities
         public string Dlc = "", Program = "";
         /// <summary>What CWP gets from the mod or does for it (a capability's name, "medicine", "roles"…). Empty: CWP only recognises it.</summary>
         public string[] Gives = Array.Empty<string>();
+        /// <summary>Afflictions carried by this package's sonar pulses.</summary>
+        public string[] PingEffects = Array.Empty<string>();
         /// <summary>What the mod's own program brings, and its whole medicine pack, stay when the player switches the row off.</summary>
         public bool Keeps;
         /// <summary>The version CWP's data was read from ("" when none was noted).</summary>
@@ -86,6 +88,7 @@ namespace CrewWorkPriorities
             {
                 Key = KeyOf(e), Name = Text("name"), Workshop = Words(Text("workshop")), Packages = Words(Text("packages")),
                 Dlc = Text("dlc"), Program = Text("program"), Gives = Words(Text("gives")), Keeps = Text("keeps") == "true", Tested = Text("tested"),
+                PingEffects = Words(Text("pingeffects")),
                 Problems = e.Elements("Problem").Select(p => new ModProblem((string)p.Attribute("line"), (string)p.Attribute("upto"))).ToList(), Neighbour = neighbour,
             };
         }

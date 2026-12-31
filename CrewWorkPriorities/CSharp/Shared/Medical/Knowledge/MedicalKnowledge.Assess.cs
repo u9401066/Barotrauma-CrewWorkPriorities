@@ -274,11 +274,12 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static int StationStock(Identifier id)
         {
-            if (HomeScope.Station == null) { return 0; }
+            if (HomeScope.Station == null || ItemBans.Banned(id)) { return 0; }
+            bool device = IsDevice(id);
             int n = 0;
             foreach (var i in MedStock.Of(id))
             {
-                if (i.Prefab.Identifier != id || i.Removed || HomeScope.NotOurs(i) || i.GetRootInventoryOwner() is Character) { continue; }
+                if (i.Prefab.Identifier != id || i.Removed || !Counts(i.ConditionPercentage, device) || HomeScope.NotOurs(i) || i.GetRootInventoryOwner() is Character) { continue; }
                 if (HomeScope.PlaceOf(i.Submarine) == HomePlace.Station && HomeScope.Origin(i, quiet: true) == HomePlace.Station) { n++; }
             }
             return n;

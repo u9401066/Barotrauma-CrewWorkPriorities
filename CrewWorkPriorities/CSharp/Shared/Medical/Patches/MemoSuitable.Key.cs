@@ -197,8 +197,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The afflictions in one number, as <see cref="MedStock.Fingerprint"/> counts them (how many of at least 1 that are
-        /// no buff, and their strengths rounded down to 5 with their identifiers).
+        /// The old key uses <see cref="MedStock.Fingerprint"/>'s five-point buckets. NT decisions also depend on
+        /// sub-unit markers and buffs. With memokey on include exact strengths in the pass we already make.
         /// </summary>
         private static long Fingerprint(CharacterHealth health)
         {
@@ -206,12 +206,19 @@ namespace CrewWorkPriorities
             int n = all.Count;
             if (afflictionBuffer.Length < n) { afflictionBuffer = new Affliction[Math.Max(n, afflictionBuffer.Length * 2)]; }
             all.CopyTo(afflictionBuffer, 0);
+            bool exact = Fixes.CareMemoKey.On && Triage.VitalSignsAvailable;
             long count = 0, sum = 0;
             for (int i = 0; i < n; i++)
             {
                 var a = afflictionBuffer[i];
                 afflictionBuffer[i] = null;
-                if (a?.Prefab == null || a.Prefab.IsBuff || a.Strength < 1f) { continue; }
+                if (a?.Prefab == null) { continue; }
+                if (exact)
+                {
+                    sum = Step(Step(sum, a.Prefab.Identifier.GetHashCode()), Bits(a.Strength));
+                    continue;
+                }
+                if (a.Prefab.IsBuff || a.Strength < 1f) { continue; }
                 count++;
                 sum += (long)(a.Strength / 5f) * 31L + (a.Prefab.Identifier.GetHashCode() & 0x3FF);
             }

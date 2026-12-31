@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.10.2 bot lines (K2: the life-critical operation, makeroom, cutinarrest, table prep (SPEC K2)). Created empty at C0 so each package writes only its own family; tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Castilian Spanish" nowhitespace="false">
+  <cwpline.surgery.cutinarrest>¡Sigue con la RCP, no pares! Estoy haciendo un drenaje a [patient]. Es la única forma de que el corazón vuelva a latir.</cwpline.surgery.cutinarrest>
+  <cwpline.surgery.cutinarrest.breath>¡Sigue con la RCP, no pares! Estoy haciendo un drenaje a [patient]. Es la única forma de que vuelva a respirar.</cwpline.surgery.cutinarrest.breath>
+  <!-- 2.26.0: operations that can wait (Surgery.Elective.cs) and old dressings on the ward round (Rounds.Dressings.cs). [what] is the affliction's game name, [items] what is missing, [room] where the bed is. -->
+  <cwpline.care.elective.call>[patient], estamos en puerto y todo está tranquilo. Ven a [room] para que pueda tratarte por [what].</cwpline.care.elective.call>
+  <cwpline.care.elective.off>Surgió un imprevisto. La operación de [patient] tendrá que esperar.</cwpline.care.elective.off>
+  <cwpline.care.elective.player>[player], para curar [what] necesitas una operación. No hay prisa. Ven a la cama de [room] cuando quieras y te operaré.</cwpline.care.elective.player>
+  <cwpline.care.elective.short>[player], para curar [what] necesitas una operación. Aún falta [items]. Te avisaré cuando lo tengamos todo.</cwpline.care.elective.short>
+  <cwpline.care.elective.nobody>[player], para curar [what] necesitas una operación y nadie a bordo puede hacerla. Pídeselo a un médico en puerto.</cwpline.care.elective.nobody>
+  <cwpline.care.elective.hire>[player], para curar [what] necesitas una operación. Nadie a bordo puede hacerla y en la clínica del puerto no la ofrecen. Hay que contratar a alguien con suficiente habilidad médica.</cwpline.care.elective.hire>
+  <cwpline.care.dressing.cast>[patient], el hueso ya sanó. Voy a quitarte el yeso.</cwpline.care.dressing.cast>
+  <cwpline.care.dressing.off>[patient], ya no necesitas ese vendaje viejo. Te lo quitaré para que camines mejor.</cwpline.care.dressing.off>
+  <cwpline.care.dressing.fresh>[patient], ese vendaje está sucio. Aquí tienes uno limpio.</cwpline.care.dressing.fresh>
+</infotexts>

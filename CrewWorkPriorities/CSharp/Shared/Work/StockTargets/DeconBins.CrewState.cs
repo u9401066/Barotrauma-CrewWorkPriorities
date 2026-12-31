@@ -20,6 +20,10 @@ namespace CrewWorkPriorities
             public readonly List<Item> waiting = new List<Item>();
             public readonly HashSet<Item> cannot = new HashSet<Item>();
             public double lookedAt = double.NegativeInfinity;
+            public readonly HashSet<Item> oreOutside = new HashSet<Item>();
+            public double oreNext;
+            public bool oreAsked;
+            public OreBatch oreRun;
         }
     }
 }

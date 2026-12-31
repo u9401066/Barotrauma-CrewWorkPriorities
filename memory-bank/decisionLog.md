@@ -9,6 +9,20 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G75 - 2026-12-31 - Report what each helper did, separate from the outcome
+
+- Context: a treatment prefix ran even for an empty resuscitation bag. A test that cleared every affliction had disabled NT updates.
+- Decision: preserve and check NT's character marker. Use inventory changes, oxygen, the CPR animation, a real handoff or confirmed transport to trigger a report by that actor. Each action keeps the medical mute and speech limits.
+- Consequences: a report can say that oxygen was given without claiming the patient recovered. A helper taking over can speak independently.
+- Status: 2.27.0. The three gas conditions, the actual speaker and repeat suppression passed on the isolated server.
+
+## G74 - 2026-12-31 - Let the player decide a single action in the round
+
+- Context: a crew member sometimes needs a decision about one patient or a specific batch of cargo. Opening chat interrupts play.
+- Decision: settings stay in the menu. Offer a private three-button question to one player. Authority checks the subject again when the player clicks. A timeout, a stale subject, a different player or a replay can never authorize work.
+- Consequences: a yes only releases the stated work to its normal safety rules. Routine questions can wait for a nearby speaker. A medic stays by the patient.
+- Status: 2.27.0. The live server and the client HUD need separate checks.
+
 ## G73 - 2026-12-24 - Which mods are there is asked once, and a mod is found by its id
 
 - Context: every integration looked for its mod itself, by a display name; a renamed upload or a local copy was missed. Players couldn't see what CWP

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.0 bot lines (P4: the ascend, air and pressure on the radio, the stranded casualty). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <cwpline.ship.ascend.start>¡Nos hundimos! ¡Voy a hacernos subir!</cwpline.ship.ascend.start>
+  <cwpline.ship.ascend.handback>[player], te dejo el timón. Nos hundíamos y estaba haciendo subir el submarino.</cwpline.ship.ascend.handback>
+  <cwpline.ship.ascend.handback.anyone>Te dejo el timón. Nos hundíamos y estaba haciendo subir el submarino.</cwpline.ship.ascend.handback.anyone>
+  <cwpline.ship.ascend.nopower>¡Nos hundimos y el timón no tiene corriente! ¡No puedo hacernos subir!</cwpline.ship.ascend.nopower>
+  <cwpline.ship.ascend.broken>¡Nos hundimos y el timón está averiado! ¡No puedo hacernos subir!</cwpline.ship.ascend.broken>
+  <cwpline.ship.ascend.nohelm>¡Nos hundimos y no hay ningún timón operativo para subir!</cwpline.ship.ascend.nohelm>
+  <cwpline.ship.air.room>¡Atención! ¡En unos [n] segundos se acabará el aire cerca de [room]!</cwpline.ship.air.room>
+  <cwpline.ship.pressure.room>¡[room] está casi inundado! ¡La presión será letal en unos [n] segundos! ¡Quien no tenga traje, que salga!</cwpline.ship.pressure.room>
+  <cwpline.ship.air.room.now>¡Atención! ¡Se está acabando el aire cerca de [room]!</cwpline.ship.air.room.now>
+  <cwpline.ship.pressure.room.now>¡La presión en [room] ya es letal! ¡Quien no tenga traje, que salga!</cwpline.ship.pressure.room.now>
+  <cwpline.ship.casualty.stranded>¡No puedo llegar hasta [medic]! ¡Que alguien me ayude!</cwpline.ship.casualty.stranded>
+  <cwpline.ship.casualty.stranded.anyone>¡No puedo llegar a la enfermería! ¡Que alguien me ayude!</cwpline.ship.casualty.stranded.anyone>
+  <cwpline.ship.stayinside.back>¡El submarino enemigo está disparando! ¡Vuelvo adentro!</cwpline.ship.stayinside.back>
+  <cwpline.ship.playersuit.fetch>¡[player], no tienes traje de buceo! ¡Voy a traerte uno!</cwpline.ship.playersuit.fetch>
+  <cwpline.ship.stuck.edge>¡Por aquí no puedo pasar! ¡Entraré por otro lado!</cwpline.ship.stuck.edge>
+  <cwpline.ship.stuck.noway>¡No puedo salir de [room], no hay paso! ¡Por favor, vuelvan a buscarme!</cwpline.ship.stuck.noway>
+  <!-- 2.22.3 (K3): pressure evacuation and keeping dry rooms dry (SPEC-2.22.3 §7). -->
+  <cwpline.ship.evac.going>¡En unos [n] segundos será mortal quedarse en [room]! ¡Me retiro a [dest]!</cwpline.ship.evac.going>
+  <cwpline.ship.evac.ordered>[player], en unos [n] segundos será mortal quedarse en [room] y sigo cumpliendo tu orden. ¿Salgo?</cwpline.ship.evac.ordered>
+  <cwpline.ship.evac.door.shout>¡[player], sal de [room]! Debemos cerrar [door] para que no se inunde [dry]. ¡No quiero dejarte dentro!</cwpline.ship.evac.door.shout>
+  <cwpline.ship.evac.door.closing>¡Ya no queda nadie en [room]! ¡Cierro [door] para que no se inunde [dry]!</cwpline.ship.evac.door.closing>
+  <cwpline.ship.door.between>la puerta entre [a] y [b]</cwpline.ship.door.between>
+</infotexts>

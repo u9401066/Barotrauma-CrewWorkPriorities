@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2 K4 bot lines (the actuator). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <!-- The risk abort (ADDENDUM §4.7): the room and the hazard that rose. -->
+  <cwpline.actuator.risk.retreat>¡[room] es demasiado peligroso ([term])! ¡Me retiro!</cwpline.actuator.risk.retreat>
+  <!-- 2.22.2 review: the hazard words of the risk lines (the worst risk term) and a place outside the hulls. -->
+  <cwpline.risk.term.pressure>presión letal</cwpline.risk.term.pressure>
+  <cwpline.risk.term.drowning>riesgo de ahogarse</cwpline.risk.term.drowning>
+  <cwpline.risk.term.lowair>falta de aire</cwpline.risk.term.lowair>
+  <cwpline.risk.term.fire>fuego</cwpline.risk.term.fire>
+  <cwpline.risk.term.radiation>radiación</cwpline.risk.term.radiation>
+  <cwpline.risk.term.hostile>enemigos</cwpline.risk.term.hostile>
+  <cwpline.risk.term.lane>fuego de torreta</cwpline.risk.term.lane>
+  <cwpline.risk.term.high>riesgo excesivo</cwpline.risk.term.high>
+  <cwpline.room.outside>Exterior</cwpline.room.outside>
+</infotexts>

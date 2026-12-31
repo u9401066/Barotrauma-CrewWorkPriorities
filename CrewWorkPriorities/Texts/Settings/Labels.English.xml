@@ -8,9 +8,13 @@
   <cwp.setting.boardfixes.jobswave2>Chores assigned by the work board</cwp.setting.boardfixes.jobswave2>
   <cwp.setting.boardfixes.jobswave2.desc>Storage, sweeping, tidying, empties, refuelling, recharging, upkeep, returning things, extinguishers, the fabricator, lending, turret ammo, sidearms, the armory, combat gear and cures: the work board picks who goes. Off: each feature picks its own bot. Applies next round.</cwp.setting.boardfixes.jobswave2.desc>
   <cwp.setting.boardfixes.solvemax>Longest wait between solves (s)</cwp.setting.boardfixes.solvemax>
+  <cwp.setting.boardfixes.solvemax.desc>The board reviews assignments at least this often even without new events. Shorter waits require more calculations.</cwp.setting.boardfixes.solvemax.desc>
   <cwp.setting.boardfixes.pathsperframe>Path searches per frame</cwp.setting.boardfixes.pathsperframe>
+  <cwp.setting.boardfixes.pathsperframe.desc>Limit how many routes the crew can start checking in one frame. Lower values can smooth out play but delay route decisions.</cwp.setting.boardfixes.pathsperframe.desc>
   <cwp.setting.carefixes.casualtysettle>Recovered time before work (s)</cwp.setting.carefixes.casualtysettle>
+  <cwp.setting.carefixes.casualtysettle.desc>A wounded crew member must stay well for this long before taking on work again.</cwp.setting.carefixes.casualtysettle.desc>
   <cwp.setting.carefixes.casualtymargin>Recovery margin (vitality)</cwp.setting.carefixes.casualtymargin>
+  <cwp.setting.carefixes.casualtymargin.desc>Require this many vitality points above the injury threshold before returning to work. This helps prevent repeated stops.</cwp.setting.carefixes.casualtymargin.desc>
   <!-- 2.22.6: medical care on the work board -->
   <cwp.setting.carefixes.outsideretry>Outside rescue tries another way</cwp.setting.carefixes.outsideretry>
   <cwp.setting.carefixes.outsideretry.desc>An outside rescue that cannot get through tries another exit or goes around outside; with enemies near it waits for cover; giving up always says why. On by default from 2.22.7 (off in 2.22.6, a trial).</cwp.setting.carefixes.outsideretry.desc>
@@ -30,9 +34,13 @@
   <cwp.setting.combatfixes.standasideall>Stand aside from every enemy</cwp.setting.combatfixes.standasideall>
   <cwp.setting.combatfixes.standasideall.desc>Non-fighters step aside from every enemy, not only armed ones and husks.</cwp.setting.combatfixes.standasideall.desc>
   <cwp.setting.combatfixes.stayrange>Hostile craft range (m)</cwp.setting.combatfixes.stayrange>
+  <cwp.setting.combatfixes.stayrange.desc>Keep the crew inside when an armed hostile vessel comes this close to the sub.</cwp.setting.combatfixes.stayrange.desc>
   <cwp.setting.combatfixes.stayhold>Hold after last sign (s)</cwp.setting.combatfixes.stayhold>
+  <cwp.setting.combatfixes.stayhold.desc>Keep the crew inside this long after the last close sighting or hit from the hostile vessel.</cwp.setting.combatfixes.stayhold.desc>
   <cwp.setting.combatfixes.lanerange>Lane length (m)</cwp.setting.combatfixes.lanerange>
+  <cwp.setting.combatfixes.lanerange.desc>When planning routes and calling out danger, crew consider this much of the firing line ahead of a turret.</cwp.setting.combatfixes.lanerange.desc>
   <cwp.setting.combatfixes.lanewidth>Lane half-width (m)</cwp.setting.combatfixes.lanewidth>
+  <cwp.setting.combatfixes.lanewidth.desc>Keep this much space on each side of the muzzle, plus room for the projectile and its blast.</cwp.setting.combatfixes.lanewidth.desc>
   <cwp.setting.combatfixes.muzzlefrom>Gun lanes start at the muzzle</cwp.setting.combatfixes.muzzlefrom>
   <cwp.setting.combatfixes.muzzlefrom.desc>A turret lane starts where the round leaves; behind the muzzle only the round's blast counts, nothing behind the pivot. Bot gunners use the same lane. Off: from the pivot (2.22.6).</cwp.setting.combatfixes.muzzlefrom.desc>
   <cwp.setting.combatfixes.lanewall>Crew behind a wall are not in the lane</cwp.setting.combatfixes.lanewall>
@@ -44,25 +52,41 @@
   <cwp.setting.combatfixes.combataside>Escorts step aside in a fight</cwp.setting.combatfixes.combataside>
   <cwp.setting.combatfixes.combataside.desc>An escort fighting next to its charge steps out of the charge's line of fire first, as it does while following. Off: only while following (2.22.6).</cwp.setting.combatfixes.combataside.desc>
   <cwp.setting.damagefixes.fireclockmax>Longest fire deadline (s)</cwp.setting.damagefixes.fireclockmax>
+  <cwp.setting.damagefixes.fireclockmax.desc>Cap how long the board thinks a fire can wait, even for a small flame far from equipment.</cwp.setting.damagefixes.fireclockmax.desc>
   <cwp.setting.gearfixes.approach>Gear up as an enemy sub closes</cwp.setting.gearfixes.approach>
   <cwp.setting.gearfixes.approach.desc>A hostile craft closing in starts the swap before anyone is aboard.</cwp.setting.gearfixes.approach.desc>
   <cwp.setting.gearfixes.approachwindow>Approach warning (s)</cwp.setting.gearfixes.approachwindow>
+  <cwp.setting.gearfixes.approachwindow.desc>Start considering combat gear when an approaching hostile vessel is expected to arrive within this time.</cwp.setting.gearfixes.approachwindow.desc>
   <cwp.setting.gearfixes.alarm>Gear up on monster alarm</cwp.setting.gearfixes.alarm>
   <cwp.setting.gearfixes.alarm.desc>The battle alarm against monsters also has security suit up. Most monsters never board.</cwp.setting.gearfixes.alarm.desc>
   <cwp.setting.gearfixes.margin>Done before contact (s)</cwp.setting.gearfixes.margin>
+  <cwp.setting.gearfixes.margin.desc>Only fetch combat gear if the crew can finish changing this long before contact.</cwp.setting.gearfixes.margin.desc>
   <cwp.setting.gearfixes.maxtrip>Longest walk to armour (s)</cwp.setting.gearfixes.maxtrip>
+  <cwp.setting.gearfixes.maxtrip.desc>Skip the armour trip if the walk to the gear would take longer than this.</cwp.setting.gearfixes.maxtrip.desc>
   <cwp.setting.gearfixes.gainmin>Least gain worth a trip</cwp.setting.gearfixes.gainmin>
+  <cwp.setting.gearfixes.gainmin.desc>Fetch armour only if it would raise the wearer's combat score by at least this much.</cwp.setting.gearfixes.gainmin.desc>
   <cwp.setting.gearfixes.combatslow>Most slowdown accepted</cwp.setting.gearfixes.combatslow>
+  <cwp.setting.gearfixes.combatslow.desc>Set the movement penalty security will accept indoors. At 0.45 they can lose up to 45% of their speed. Stand-in fighters accept less.</cwp.setting.gearfixes.combatslow.desc>
   <cwp.setting.gearfixes.priority>Trip priority</cwp.setting.gearfixes.priority>
+  <cwp.setting.gearfixes.priority.desc>Raise this to make fetching combat gear take precedence over more of the crew's current tasks.</cwp.setting.gearfixes.priority.desc>
   <cwp.setting.gearfixes.restoreafter>Change back after (s)</cwp.setting.gearfixes.restoreafter>
+  <cwp.setting.gearfixes.restoreafter.desc>After a boarding, wait for this much quiet before changing back. Weapons are returned first.</cwp.setting.gearfixes.restoreafter.desc>
   <cwp.setting.gearfixes.flapwindow>Flap window (s)</cwp.setting.gearfixes.flapwindow>
+  <cwp.setting.gearfixes.flapwindow.desc>If fighting resumes this soon after changing back, use the longer quiet period next time.</cwp.setting.gearfixes.flapwindow.desc>
   <cwp.setting.gearfixes.flapquiet>Quiet after a flap (s)</cwp.setting.gearfixes.flapquiet>
+  <cwp.setting.gearfixes.flapquiet.desc>After fighting resumes soon after a gear change, require this much quiet before taking combat gear off again.</cwp.setting.gearfixes.flapquiet.desc>
   <cwp.setting.gearfixes.brokenat>Broken armour at (%)</cwp.setting.gearfixes.brokenat>
+  <cwp.setting.gearfixes.brokenat.desc>Ignore armour at or below this condition percentage when choosing what to wear.</cwp.setting.gearfixes.brokenat.desc>
   <cwp.setting.handoverfixes.budgetwindow>Absence window (s)</cwp.setting.handoverfixes.budgetwindow>
+  <cwp.setting.handoverfixes.budgetwindow.desc>Look back this far when adding up how long the assigned crew member has been away from a task.</cwp.setting.handoverfixes.budgetwindow.desc>
   <cwp.setting.handoverfixes.budgetseconds>Absence allowed (s)</cwp.setting.handoverfixes.budgetseconds>
+  <cwp.setting.handoverfixes.budgetseconds.desc>Release the job for someone else once the assigned crew member has been away this long in total during the window.</cwp.setting.handoverfixes.budgetseconds.desc>
   <cwp.setting.handoverfixes.watchfactor>Travel limit (× first ETA)</cwp.setting.handoverfixes.watchfactor>
+  <cwp.setting.handoverfixes.watchfactor.desc>Multiply the first travel estimate by this value to set how long to wait for the assigned crew member to arrive.</cwp.setting.handoverfixes.watchfactor.desc>
   <cwp.setting.handoverfixes.watchslack>Extra travel time (s)</cwp.setting.handoverfixes.watchslack>
+  <cwp.setting.handoverfixes.watchslack.desc>Allow these extra seconds beyond the travel limit before offering the job to someone else.</cwp.setting.handoverfixes.watchslack.desc>
   <cwp.setting.handoverfixes.leftgap>Time between "leaving it" lines (s)</cwp.setting.handoverfixes.leftgap>
+  <cwp.setting.handoverfixes.leftgap.desc>Space out reports about setting work aside by at least this long.</cwp.setting.handoverfixes.leftgap.desc>
   <cwp.setting.homefixes.summary>Docked summary</cwp.setting.homefixes.summary>
   <cwp.setting.homefixes.summary.desc>One summary line on the console and radio when docking settles.</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.playercare>Player patients at the outpost: no hands cap</cwp.setting.homefixes.playercare>
@@ -78,12 +102,17 @@
   <cwp.setting.homefixes.endtags>Docked round change keeps origins</cwp.setting.homefixes.endtags>
   <cwp.setting.homefixes.endtags.desc>A round that ends while still docked at your outpost writes the origin marks on lent items, as undocking does (needs Empties origin tags); what the crew carries counts as aboard. The next round gets them back, so an outpost item in a pocket is not stored as the sub's. Off: vanilla (no round-end marks; undocking still marks lent items).</cwp.setting.homefixes.endtags.desc>
   <cwp.setting.homefixes.surplusmargin>Kept above target before selling</cwp.setting.homefixes.surplusmargin>
+  <cwp.setting.homefixes.surplusmargin.desc>Keep this many extra items above each stock target before moving any surplus to the sale pile.</cwp.setting.homefixes.surplusmargin.desc>
   <cwp.setting.homefixes.rest>Rest when done</cwp.setting.homefixes.rest>
   <cwp.setting.homefixes.rest.desc>When the home backlog is empty, one line, then the free bots rest aboard.</cwp.setting.homefixes.rest.desc>
   <cwp.setting.homefixes.settle>Wait after docking (s)</cwp.setting.homefixes.settle>
+  <cwp.setting.homefixes.settle.desc>Give the crew this long to get settled after docking before starting home port chores.</cwp.setting.homefixes.settle.desc>
   <cwp.setting.homefixes.busyabove>Busy above priority</cwp.setting.homefixes.busyabove>
+  <cwp.setting.homefixes.busyabove.desc>Leave a crew member on their current task if its priority exceeds this value when assigning home port chores.</cwp.setting.homefixes.busyabove.desc>
   <cwp.setting.homefixes.jobpriority>Home job priority</cwp.setting.homefixes.jobpriority>
+  <cwp.setting.homefixes.jobpriority.desc>Raise this to put home port tasks ahead of more jobs, or lower it to let other work go first.</cwp.setting.homefixes.jobpriority.desc>
   <cwp.setting.homefixes.restafter>Rest after (s)</cwp.setting.homefixes.restafter>
+  <cwp.setting.homefixes.restafter.desc>Let the crew rest once the task list has stayed empty for this long.</cwp.setting.homefixes.restafter.desc>
   <cwp.setting.incidentfixes.enemyvessel>Enemy vessel incidents</cwp.setting.incidentfixes.enemyvessel>
   <cwp.setting.incidentfixes.enemyvessel.desc>An enemy sub within range becomes an incident with stages. Off: none of the vessel features act.</cwp.setting.incidentfixes.enemyvessel.desc>
   <cwp.setting.incidentfixes.checklist>Post-battle checklist</cwp.setting.incidentfixes.checklist>
@@ -93,6 +122,7 @@
   <cwp.setting.incidentfixes.salvagewrecks>Salvage wrecks and ruins</cwp.setting.incidentfixes.salvagewrecks>
   <cwp.setting.incidentfixes.salvagewrecks.desc>Useful items are brought back from wrecks and ruins the crew has been in, once their core is dead and no enemy or monster is known there. Never from an outpost, a friendly or neutral sub, never a player's body.</cwp.setting.incidentfixes.salvagewrecks.desc>
   <cwp.setting.incidentfixes.waterrange>Open-water threat range (m)</cwp.setting.incidentfixes.waterrange>
+  <cwp.setting.incidentfixes.waterrange.desc>Count enemies within this distance of a person outside when deciding whether to send armed backup.</cwp.setting.incidentfixes.waterrange.desc>
   <cwp.setting.incidentfixes.recovery>Recovery checklist after incidents</cwp.setting.incidentfixes.recovery>
   <cwp.setting.incidentfixes.recovery.desc>After every incident a checklist (doors, survey, suits...) runs; when all of it is done the crew says "back to readiness". Off: no recovery.</cwp.setting.incidentfixes.recovery.desc>
   <cwp.setting.incidentfixes.recoverydeadline>Recovery deadline (s)</cwp.setting.incidentfixes.recoverydeadline>
@@ -104,12 +134,19 @@
   <cwp.setting.incidentfixes.ownsortie>Board-sent cover is not a player order</cwp.setting.incidentfixes.ownsortie>
   <cwp.setting.incidentfixes.ownsortie.desc>A boarding or extraction lease is paused as a player's order only for a real player order, and a helmsman taken for life-saving work is a forced hand-over. Off: 2.22.6.</cwp.setting.incidentfixes.ownsortie.desc>
   <cwp.setting.incidentfixes.cluehorizon>Clue memory (s)</cwp.setting.incidentfixes.cluehorizon>
+  <cwp.setting.incidentfixes.cluehorizon.desc>Drop a clue after this long without a fresh sighting or without anyone taking it up.</cwp.setting.incidentfixes.cluehorizon.desc>
   <cwp.setting.incidentfixes.range>Incident range (m)</cwp.setting.incidentfixes.range>
+  <cwp.setting.incidentfixes.range.desc>Treat a hostile vessel within this distance of the sub as an incident the crew needs to handle.</cwp.setting.incidentfixes.range.desc>
   <cwp.setting.incidentfixes.silentafter>Turret silent after (s)</cwp.setting.incidentfixes.silentafter>
+  <cwp.setting.incidentfixes.silentafter.desc>Stop counting an unmanned enemy turret as able to fire once it has been silent this long.</cwp.setting.incidentfixes.silentafter.desc>
   <cwp.setting.incidentfixes.boardhands>Boarding party size</cwp.setting.incidentfixes.boardhands>
+  <cwp.setting.incidentfixes.boardhands.desc>Limit how many crew members can join a party sent aboard a hostile vessel.</cwp.setting.incidentfixes.boardhands.desc>
   <cwp.setting.incidentfixes.salvagehands>Salvage crew size</cwp.setting.incidentfixes.salvagehands>
+  <cwp.setting.incidentfixes.salvagehands.desc>Limit how many crew members can salvage at once. Lower it to leave more people aboard.</cwp.setting.incidentfixes.salvagehands.desc>
   <cwp.setting.incidentfixes.salvagetime>Salvage time (s)</cwp.setting.incidentfixes.salvagetime>
+  <cwp.setting.incidentfixes.salvagetime.desc>Give the whole crew this much time to salvage once the hostile vessel is clear.</cwp.setting.incidentfixes.salvagetime.desc>
   <cwp.setting.incidentfixes.salvageminprice>Valuable from price</cwp.setting.incidentfixes.salvageminprice>
+  <cwp.setting.incidentfixes.salvageminprice.desc>For items with no other salvage use, require at least this base price to count as valuable.</cwp.setting.incidentfixes.salvageminprice.desc>
   <cwp.setting.integrations.neurotrauma>Neurotrauma support</cwp.setting.integrations.neurotrauma>
   <cwp.setting.integrations.neurotrauma.desc>The medics know its injuries, blood types, organs and surgery, and use its medicines and operating tables. Off: only the grouping of its ailments goes. To turn CWP's care off, use Medical, Surgery or Blood bank.</cwp.setting.integrations.neurotrauma.desc>
   <cwp.setting.integrations.enhancedarmaments>Enhanced Armaments support</cwp.setting.integrations.enhancedarmaments>
@@ -134,11 +171,14 @@
   <cwp.setting.integrations.ntmissions.desc>The medics keep its transport patients alive on the way without trying to cure what only the destination can, and leave its trial drugs to you.</cwp.setting.integrations.ntmissions.desc>
   <cwp.setting.integrations.ntgenes>NTCS Gene Adaptation support</cwp.setting.integrations.ntgenes>
   <cwp.setting.integrations.ntgenes.desc>The medics tell what a good gene does from an illness, and say which tainted gene to take out.</cwp.setting.integrations.ntgenes.desc>
+  <cwp.setting.integrations.realsonar>Real Sonar pings</cwp.setting.integrations.realsonar>
+  <cwp.setting.integrations.realsonar.desc>Auto keeps the crew from investigating normal and directional pings as explosions when Real Sonar is enabled. With this off, pings may trigger an investigation. Sonar damage is unchanged.</cwp.setting.integrations.realsonar.desc>
   <cwp.setting.facts.player>Read your own corrections</cwp.setting.facts.player>
   <cwp.setting.facts.player.desc>When CWP takes another mod's item for the wrong thing, a file in ModConfigs/CrewWorkPriorities/facts (see example.txt there) puts it right: weapons, medicine, what an item is for. Updates of CWP leave the folder alone. Read by the host only.</cwp.setting.facts.player.desc>
   <cwp.setting.facts.neighbours>Say what is known to go wrong</cwp.setting.facts.neighbours>
   <cwp.setting.facts.neighbours.desc>In the first round the console names an enabled mod that is known to fail, flood the console or command the same bots, with what to do. This page shows it either way.</cwp.setting.facts.neighbours.desc>
   <cwp.setting.knowingfixes.stalehold>Keep last seen (s)</cwp.setting.knowingfixes.stalehold>
+  <cwp.setting.knowingfixes.stalehold.desc>Keep the last known conditions in a room for this long without a fresh observation.</cwp.setting.knowingfixes.stalehold.desc>
   <cwp.setting.machinefixes.orderask>Ask before leaving an order</cwp.setting.machinefixes.orderask>
   <cwp.setting.machinefixes.orderask.desc>A bot on a player's order that is the only one free for a life or ship job asks that player. It never changes the order.</cwp.setting.machinefixes.orderask.desc>
   <cwp.setting.homefixes.requests>Player item requests</cwp.setting.homefixes.requests>
@@ -150,10 +190,15 @@
   <cwp.setting.homefixes.widthfold>Read full-width chat commands</cwp.setting.homefixes.widthfold>
   <cwp.setting.homefixes.widthfold.desc>The chat commands turn full-width letters, digits and punctuation (！拿 鋼 ５, Brady；拿 鋼) into plain ones themselves: the dedicated server skips the usual conversion. Off: vanilla (no width folding: the dedicated server does not read full-width commands).</cwp.setting.homefixes.widthfold.desc>
   <cwp.setting.homefixes.deliverpriority>Delivery priority</cwp.setting.homefixes.deliverpriority>
+  <cwp.setting.homefixes.deliverpriority.desc>Raise this to put deliveries requested by players ahead of more tasks.</cwp.setting.homefixes.deliverpriority.desc>
   <cwp.setting.homefixes.playerhold>Leave players' things (s)</cwp.setting.homefixes.playerhold>
+  <cwp.setting.homefixes.playerhold.desc>Leave items where a player moved or made them for this long before allowing automatic collection.</cwp.setting.homefixes.playerhold.desc>
   <cwp.setting.homefixes.fabdwell>Recipe dwell (s)</cwp.setting.homefixes.fabdwell>
+  <cwp.setting.homefixes.fabdwell.desc>Keep the same recipe selected at the fabricator this long before the crew fetch missing ingredients.</cwp.setting.homefixes.fabdwell.desc>
   <cwp.setting.homefixes.requestmax>Most items per request</cwp.setting.homefixes.requestmax>
+  <cwp.setting.homefixes.requestmax.desc>If a player asks for more than this, the crew report the limit and accept only that many items.</cwp.setting.homefixes.requestmax.desc>
   <cwp.setting.runtimefixes.framecap>CWP time per frame (ms)</cwp.setting.runtimefixes.framecap>
+  <cwp.setting.runtimefixes.framecap.desc>Once CWP has spent this much time in a frame, postpone work that can be split up until the next frame.</cwp.setting.runtimefixes.framecap.desc>
   <cwp.setting.runtimefixes.logtiers>Console log levels</cwp.setting.runtimefixes.logtiers>
   <cwp.setting.runtimefixes.logtiers.desc>The console shows problems and key lines; details per area with cwp_log. Off: every line.</cwp.setting.runtimefixes.logtiers.desc>
   <cwp.setting.runtimefixes.logfile>Log file</cwp.setting.runtimefixes.logfile>
@@ -161,7 +206,9 @@
   <cwp.setting.runtimefixes.patchclock>Time every patch (diagnostic)</cwp.setting.runtimefixes.patchclock>
   <cwp.setting.runtimefixes.patchclock.desc>From the next round, every CWP patch is timed without sampling for the whole round. For debugging; costs a little time.</cwp.setting.runtimefixes.patchclock.desc>
   <cwp.setting.runtimefixes.phasebudget>Phase budget (ms)</cwp.setting.runtimefixes.phasebudget>
+  <cwp.setting.runtimefixes.phasebudget.desc>Set the time budget for each stage of work spread across frames. Repeated overruns are logged for diagnosis.</cwp.setting.runtimefixes.phasebudget.desc>
   <cwp.setting.runtimefixes.slicedms>Spread job time per frame (ms)</cwp.setting.runtimefixes.slicedms>
+  <cwp.setting.runtimefixes.slicedms.desc>Give each split task this much time per frame. Lower values can reduce stutter but take longer to finish.</cwp.setting.runtimefixes.slicedms.desc>
   <cwp.setting.runtimefixes.speechcaps>Speech caps</cwp.setting.runtimefixes.speechcaps>
   <cwp.setting.runtimefixes.speechcaps.desc>One event, one line, one speaker, with per-bot and ship-wide caps. Life, sinking and replies are exempt.</cwp.setting.runtimefixes.speechcaps.desc>
   <cwp.setting.runtimefixes.usersettings>User settings file</cwp.setting.runtimefixes.usersettings>
@@ -169,8 +216,11 @@
   <cwp.setting.runtimefixes.snapshot>Item snapshot</cwp.setting.runtimefixes.snapshot>
   <cwp.setting.runtimefixes.snapshot.desc>Per-second readers count from one item snapshot instead of their own walks.</cwp.setting.runtimefixes.snapshot.desc>
   <cwp.setting.runtimefixes.botlines>Lines per bot per minute</cwp.setting.runtimefixes.botlines>
+  <cwp.setting.runtimefixes.botlines.desc>Cap each crew member's radio messages per minute during a crisis. Exempt reports still get through.</cwp.setting.runtimefixes.botlines.desc>
   <cwp.setting.runtimefixes.shiplines>Lines per minute, whole ship</cwp.setting.runtimefixes.shiplines>
+  <cwp.setting.runtimefixes.shiplines.desc>Cap radio messages across the whole crew per minute during a crisis. Exempt reports still get through.</cwp.setting.runtimefixes.shiplines.desc>
   <cwp.setting.runtimefixes.eventhold>Event speaker hold (s)</cwp.setting.runtimefixes.eventhold>
+  <cwp.setting.runtimefixes.eventhold.desc>Give the first speaker this long to report an event without other crew repeating it.</cwp.setting.runtimefixes.eventhold.desc>
   <cwp.setting.runtimefixes.settingsmenu>Settings window in pause menu</cwp.setting.runtimefixes.settingsmenu>
   <cwp.setting.runtimefixes.settingsmenu.desc>The CWP Settings button in the pause menu, and on a server the settings window for everyone who joins. Takes effect at the next launch of the game or server; cwp_config keeps working.</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>Settings window in the Mod Settings tab</cwp.setting.runtimefixes.modsettings>
@@ -192,19 +242,27 @@
   <cwp.setting.shipfixes.ascend>Ascend when sinking</cwp.setting.shipfixes.ascend>
   <cwp.setting.shipfixes.ascend.desc>Nobody at the helm and the ship sinking toward crush depth or flooding: the autopilot heads up.</cwp.setting.shipfixes.ascend.desc>
   <cwp.setting.shipfixes.ascendat>Ascend at crush clock (s)</cwp.setting.shipfixes.ascendat>
+  <cwp.setting.shipfixes.ascendat.desc>Begin ascending when the estimated time to hull collapse falls below this value. Raise it to act sooner.</cwp.setting.shipfixes.ascendat.desc>
   <cwp.setting.shipfixes.ascendflood>Ascend at flooded share</cwp.setting.shipfixes.ascendflood>
+  <cwp.setting.shipfixes.ascendflood.desc>Begin ascending when water fills more than this share of normally dry rooms by volume. At 0.5 the threshold is half.</cwp.setting.shipfixes.ascendflood.desc>
   <cwp.setting.shipfixes.airalert>Air and pressure in ship alerts</cwp.setting.shipfixes.airalert>
   <cwp.setting.shipfixes.airalert.desc>The ship alert also tells of rooms running out of air and of lethal pressure coming.</cwp.setting.shipfixes.airalert.desc>
   <cwp.setting.shipfixes.playersuitahead>Suit lead time (s)</cwp.setting.shipfixes.playersuitahead>
+  <cwp.setting.shipfixes.playersuitahead.desc>Send a suit this many seconds before the player's room is expected to become lethal.</cwp.setting.shipfixes.playersuitahead.desc>
   <cwp.setting.shipfixes.edgememory>Avoid stuck spot for (s)</cwp.setting.shipfixes.edgememory>
+  <cwp.setting.shipfixes.edgememory.desc>After getting stuck on a route, avoid that stretch for this long before trying it again.</cwp.setting.shipfixes.edgememory.desc>
   <cwp.setting.shipfixes.evacmargin>Evacuation margin (s)</cwp.setting.shipfixes.evacmargin>
+  <cwp.setting.shipfixes.evacmargin.desc>Add this much safety time to the estimated walk out so the crew evacuate sooner.</cwp.setting.shipfixes.evacmargin.desc>
   <cwp.setting.shipfixes.pressuredoors>Close doors to keep rooms dry</cwp.setting.shipfixes.pressuredoors>
   <cwp.setting.shipfixes.pressuredoors.desc>A flooding area empty of unprotected people has its doors to dry rooms closed. A player there only gets a shout. Without the suit run only areas already full and under pressure count.</cwp.setting.shipfixes.pressuredoors.desc>
   <cwp.setting.shipfixes.doorhorizon>Door horizon (s)</cwp.setting.shipfixes.doorhorizon>
+  <cwp.setting.shipfixes.doorhorizon.desc>When deciding which doors to close, include rooms expected to become lethal within this time in the flooded area.</cwp.setting.shipfixes.doorhorizon.desc>
   <cwp.setting.shipfixes.starvedwhy>Power shortage diagnosis</cwp.setting.shipfixes.starvedwhy>
   <cwp.setting.shipfixes.starvedwhy.desc>One cause for every important device that is on but has no power. Console only; "Act on power shortages" reads these causes, so turning this off also stops its repairs, relay questions and reactor hand-offs.</cwp.setting.shipfixes.starvedwhy.desc>
   <cwp.setting.shipfixes.brokenlink>Broken link at (%)</cwp.setting.shipfixes.brokenlink>
+  <cwp.setting.shipfixes.brokenlink.desc>Treat a junction box, relay or battery at or below this condition percentage as a break in the power supply.</cwp.setting.shipfixes.brokenlink.desc>
   <cwp.setting.shipfixes.suitminutes>Suit stow deadline (min)</cwp.setting.shipfixes.suitminutes>
+  <cwp.setting.shipfixes.suitminutes.desc>Aim to stow the suits used during an incident within this many minutes after the ship quiets down.</cwp.setting.shipfixes.suitminutes.desc>
   <cwp.setting.shipfixes.readydevices>List worn devices before leaving</cwp.setting.shipfixes.readydevices>
   <cwp.setting.shipfixes.readydevices.desc>The departure check lists engines, pumps and sonar below the overhaul threshold. Off: not listed.</cwp.setting.shipfixes.readydevices.desc>
   <cwp.setting.shipfixes.switchrelay>Switched-off relay is no blackout</cwp.setting.shipfixes.switchrelay>
@@ -214,6 +272,7 @@
   <cwp.setting.shipfixes.refilltag>Only tagged tanks count as refillable</cwp.setting.shipfixes.refilltag>
   <cwp.setting.shipfixes.refilltag.desc>Safe scrap honours a refilling shelf's own tag condition: only refillable oxygen sources count as refillable, so a spent single-use oxygen cell is an empty. Off: 2.22.6 (everything the shelf takes counts).</cwp.setting.shipfixes.refilltag.desc>
   <cwp.setting.stationfixes.trackseconds>Contact memory (s)</cwp.setting.stationfixes.trackseconds>
+  <cwp.setting.stationfixes.trackseconds.desc>Keep using the last sonar contact to guide the search for this long after it disappears.</cwp.setting.stationfixes.trackseconds.desc>
   <cwp.setting.homefixes.stock>Restock at home</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>Docked at home, stocks below their target are refilled.</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.craft>Auto-craft (at home and at sea)</cwp.setting.homefixes.craft>
@@ -267,23 +326,33 @@
   <cwp.setting.logging.detail>Detail areas (comma separated)</cwp.setting.logging.detail>
   <cwp.setting.logging.detail.desc>F3 also shows the detail lines of these areas; the log file always has them.</cwp.setting.logging.detail.desc>
   <cwp.setting.minds.strength>Personality strength</cwp.setting.minds.strength>
+  <cwp.setting.minds.strength.desc>Raise this to give personality more influence over which jobs crew volunteer for. Zero is neutral. Smaller crews feel less effect.</cwp.setting.minds.strength.desc>
   <cwp.setting.minds.refuse>Bots may refuse</cwp.setting.minds.refuse>
   <cwp.setting.minds.refuse.desc>Bots may decline a job for a stated reason when someone else can do it; never life work or a clock.</cwp.setting.minds.refuse.desc>
   <cwp.setting.minds.orders>Order replies</cwp.setting.minds.orders>
+  <cwp.setting.minds.orders.desc>Choose personal replies or the game's standard acknowledgements. Crew obey player orders immediately either way.</cwp.setting.minds.orders.desc>
   <cwp.setting.minds.lines>Personality lines</cwp.setting.minds.lines>
   <cwp.setting.minds.lines.desc>Personality lines are said aloud. Off: only logged.</cwp.setting.minds.lines.desc>
   <cwp.setting.board.mode>Work board mode</cwp.setting.board.mode>
+  <cwp.setting.board.mode.desc>Turn the board on to assign work, use shadow mode to preview decisions, or switch it off for vanilla behaviour.</cwp.setting.board.mode.desc>
   <cwp.setting.board.kinds>Board kinds</cwp.setting.board.kinds>
+  <cwp.setting.board.kinds.desc>Choose which jobs the board assigns. Removing job also disables automatic surgery and suturing.</cwp.setting.board.kinds.desc>
   <cwp.setting.board.shadow>Shadow kinds</cwp.setting.board.shadow>
+  <cwp.setting.board.shadow.desc>Preview assignments for the listed job types while the base game remains in control of them.</cwp.setting.board.shadow.desc>
   <cwp.setting.board.players>Count players' work</cwp.setting.board.players>
   <cwp.setting.board.players.desc>Players' own damage control work counts, so fewer bots are sent.</cwp.setting.board.players.desc>
   <cwp.setting.board.backlog>Shortage radio line</cwp.setting.board.backlog>
   <cwp.setting.board.backlog.desc>The "short-handed" line on the radio.</cwp.setting.board.backlog.desc>
   <cwp.setting.board.backloggap>Time between shortage lines (s)</cwp.setting.board.backloggap>
+  <cwp.setting.board.backloggap.desc>Wait at least this long between shortage alerts even when several urgent tasks lack crew.</cwp.setting.board.backloggap.desc>
   <cwp.setting.board.smallcrew>Small crew size</cwp.setting.board.smallcrew>
+  <cwp.setting.board.smallcrew.desc>At or below this crew size, the board plans the next three tasks for each bot.</cwp.setting.board.smallcrew.desc>
   <cwp.setting.board.strikes>Errors before vanilla takes over (this round)</cwp.setting.board.strikes>
+  <cwp.setting.board.strikes.desc>After this many consecutive errors for one job type, hand it back to the base game for the rest of the round.</cwp.setting.board.strikes.desc>
   <cwp.setting.board.log>Board log</cwp.setting.board.log>
+  <cwp.setting.board.log.desc>Log assignment changes only, record every board calculation, or turn board logging off.</cwp.setting.board.log.desc>
   <cwp.setting.board.livecheck>Automatic self-check</cwp.setting.board.livecheck>
+  <cwp.setting.board.livecheck.desc>Check at round end only, or also about a minute after the start. Spreading the extra check across frames reduces stutter.</cwp.setting.board.livecheck.desc>
   <cwp.setting.ammostock.enabled>Enabled</cwp.setting.ammostock.enabled>
   <cwp.setting.ammostock.enabled.desc>Turns ammo stock on or off.</cwp.setting.ammostock.enabled.desc>
   <cwp.setting.ammostock.merge>Merge partial boxes</cwp.setting.ammostock.merge>
@@ -291,10 +360,13 @@
   <cwp.setting.ammostock.topup>Top up loaders</cwp.setting.ammostock.topup>
   <cwp.setting.ammostock.topup.desc>A loader's box low on ammo is topped up or swapped from spares aboard.</cwp.setting.ammostock.topup.desc>
   <cwp.setting.ammostock.make>Make new boxes</cwp.setting.ammostock.make>
+  <cwp.setting.ammostock.make.desc>Auto refills empty boxes first and makes new ones from materials only when no empties remain. You can also recycle only or stop crafting.</cwp.setting.ammostock.make.desc>
   <cwp.setting.ammostock.reserve>Spare boxes per loader</cwp.setting.ammostock.reserve>
+  <cwp.setting.ammostock.reserve.desc>Set spare ammunition per loader slot in full boxes. Crafting stops once the stock target is met.</cwp.setting.ammostock.reserve.desc>
   <cwp.setting.ammostock.scrapcrates>Scrap empty crates</cwp.setting.ammostock.scrapcrates>
   <cwp.setting.ammostock.scrapcrates.desc>Empty crates left on the floor are taken to be deconstructed.</cwp.setting.ammostock.scrapcrates.desc>
   <cwp.setting.ammostock.priority>Priority</cwp.setting.ammostock.priority>
+  <cwp.setting.ammostock.priority.desc>Raise this to give routine turret ammunition handling and restocking higher priority.</cwp.setting.ammostock.priority.desc>
   <cwp.setting.preciousrounds.enabled>Enabled</cwp.setting.preciousrounds.enabled>
   <cwp.setting.preciousrounds.enabled.desc>Turret rounds made of alien material, or many times the price of a plain one, are kept for bosses and enemy vessels; otherwise plain ones are loaded first. With nothing else left they are used, and what a player loads stays in. Off: vanilla loads the best round first, whatever is outside.</cwp.setting.preciousrounds.enabled.desc>
   <cwp.setting.preciousrounds.putback>Put them back in calm</cwp.setting.preciousrounds.putback>
@@ -302,16 +374,23 @@
   <cwp.setting.armory.enabled>Enabled</cwp.setting.armory.enabled>
   <cwp.setting.armory.enabled.desc>Turns armory on or off.</cwp.setting.armory.enabled.desc>
   <cwp.setting.armory.mincombat>Least combat value of a weapon</cwp.setting.armory.mincombat>
+  <cwp.setting.armory.mincombat.desc>Exclude items below this combat rating from weapon selection so ordinary tools are less likely to be issued.</cwp.setting.armory.mincombat.desc>
   <cwp.setting.armory.returnafter>Return weapons after (s)</cwp.setting.armory.returnafter>
+  <cwp.setting.armory.returnafter.desc>Wait this long after danger passes before returning weapons to their original places. Set to -1 to keep them.</cwp.setting.armory.returnafter.desc>
   <cwp.setting.armory.returnpriority>Return priority</cwp.setting.armory.returnpriority>
+  <cwp.setting.armory.returnpriority.desc>Raise this to move weapon returns ahead of more post-combat chores.</cwp.setting.armory.returnpriority.desc>
   <cwp.setting.sidearm.enabled>Enabled</cwp.setting.sidearm.enabled>
   <cwp.setting.sidearm.enabled.desc>Turns sidearm on or off.</cwp.setting.sidearm.enabled.desc>
   <cwp.setting.sidearm.priority>Priority</cwp.setting.sidearm.priority>
+  <cwp.setting.sidearm.priority.desc>Raise this to put collecting a sidearm ahead of more routine tasks.</cwp.setting.sidearm.priority.desc>
   <cwp.setting.sidearm.ammo>Spare ammo</cwp.setting.sidearm.ammo>
+  <cwp.setting.sidearm.ammo.desc>Set how many spare loads each armed crew member carries. Zero means no spare ammunition.</cwp.setting.sidearm.ammo.desc>
   <cwp.setting.sidearm.maxrank>Highest arm rank</cwp.setting.sidearm.maxrank>
+  <cwp.setting.sidearm.maxrank.desc>Issue sidearms only to roles at or above this rank in the queue. With the default roles, 1 arms security only.</cwp.setting.sidearm.maxrank.desc>
   <cwp.setting.sidearm.lock>Keep one sidearm</cwp.setting.sidearm.lock>
   <cwp.setting.sidearm.lock.desc>A bot keeps one sidearm and swaps only when it is lost, broken, empty or clearly worse.</cwp.setting.sidearm.lock.desc>
   <cwp.setting.sidearm.margin>Better by (%) to swap</cwp.setting.sidearm.margin>
+  <cwp.setting.sidearm.margin.desc>Once a sidearm is locked in, replace it only if another weapon scores at least this percentage higher twice in a row.</cwp.setting.sidearm.margin.desc>
   <cwp.setting.sidearm.peace>Carried in peace</cwp.setting.sidearm.peace>
   <cwp.setting.sidearm.peace.desc>sidearm: only a pistol; rifles, shotguns and submachine guns stay in the armory until they are needed. best: always the best weapon.</cwp.setting.sidearm.peace.desc>
   <cwp.setting.sidearm.heavyfor>Draw heavy weapons for</cwp.setting.sidearm.heavyfor>
@@ -325,27 +404,39 @@
   <cwp.setting.battledoors.reopen>Reopen after battle</cwp.setting.battledoors.reopen>
   <cwp.setting.battledoors.reopen.desc>Doors are opened again after the battle, except where water or fire is.</cwp.setting.battledoors.reopen.desc>
   <cwp.setting.battledoors.delay>Close after (s)</cwp.setting.battledoors.delay>
+  <cwp.setting.battledoors.delay.desc>When undocked and fighting enemies outside the sub, wait this long before closing doors between rooms.</cwp.setting.battledoors.delay.desc>
   <cwp.setting.battledoors.reopendelay>Reopen after (s)</cwp.setting.battledoors.reopendelay>
+  <cwp.setting.battledoors.reopendelay.desc>Wait this long after combat before reopening doors closed for battle.</cwp.setting.battledoors.reopendelay.desc>
   <cwp.setting.closecombat.enabled>Enabled</cwp.setting.closecombat.enabled>
   <cwp.setting.closecombat.enabled.desc>Turns close combat on or off.</cwp.setting.closecombat.enabled.desc>
   <cwp.setting.closecombat.warn>Warn players</cwp.setting.closecombat.warn>
   <cwp.setting.closecombat.warn.desc>A bot tells a player in its way to move.</cwp.setting.closecombat.warn.desc>
   <cwp.setting.closecombat.meleeslots>Melee bots per enemy</cwp.setting.closecombat.meleeslots>
+  <cwp.setting.closecombat.meleeslots.desc>Limit how many people fight one enemy at close range. Players already in melee count too. Zero removes the limit.</cwp.setting.closecombat.meleeslots.desc>
   <cwp.setting.closecombat.risk>Accepted friendly-fire risk</cwp.setting.closecombat.risk>
+  <cwp.setting.closecombat.risk.desc>Hold fire if the estimated chance of hitting a crewmate per second exceeds this fraction. A value of 0.05 means 5%.</cwp.setting.closecombat.risk.desc>
   <cwp.setting.closecombat.playerrisk>Accepted risk for players</cwp.setting.closecombat.playerrisk>
+  <cwp.setting.closecombat.playerrisk.desc>Use this risk limit for players in the line of fire. At zero, wait until the player is clear before shooting.</cwp.setting.closecombat.playerrisk.desc>
   <cwp.setting.closecombat.closerange>No-fire range (px)</cwp.setting.closecombat.closerange>
+  <cwp.setting.closecombat.closerange.desc>Hold fire when a crewmate is this close to the muzzle, even if the estimated risk is low.</cwp.setting.closecombat.closerange.desc>
   <cwp.setting.closecombat.gate>Check every shot</cwp.setting.closecombat.gate>
   <cwp.setting.closecombat.gate.desc>Every round fired, including held-trigger shots, is checked again for crewmates.</cwp.setting.closecombat.gate.desc>
   <cwp.setting.closecombat.discipline>Fire discipline</cwp.setting.closecombat.discipline>
   <cwp.setting.closecombat.discipline.desc>Fire only when the shot is likely to land, and automatic weapons in bursts.</cwp.setting.closecombat.discipline.desc>
   <cwp.setting.closecombat.minhit>Least hit share</cwp.setting.closecombat.minhit>
+  <cwp.setting.closecombat.minhit.desc>Require this share of the spread to hit the enemy before firing. Raising it can save ammunition.</cwp.setting.closecombat.minhit.desc>
   <cwp.setting.closecombat.turretmargin>Turret margin to crew outside (px)</cwp.setting.closecombat.turretmargin>
+  <cwp.setting.closecombat.turretmargin.desc>Hold turret fire if a crewmate in the water comes this close to the shot path or impact point. Zero removes the extra margin.</cwp.setting.closecombat.turretmargin.desc>
   <cwp.setting.closecombat.pierce>Accept piercing shots</cwp.setting.closecombat.pierce>
   <cwp.setting.closecombat.pierce.desc>A round that passes a crewmate and still hits the enemy is accepted. Never outside.</cwp.setting.closecombat.pierce.desc>
   <cwp.setting.closecombat.fireline>Line of fire check</cwp.setting.closecombat.fireline>
+  <cwp.setting.closecombat.fireline.desc>Check whether shots can reach the target in open water only, in all fights, or never. Open water applies to either shooter or target.</cwp.setting.closecombat.fireline.desc>
   <cwp.setting.closecombat.roomshooters>Shooters per hostile inside</cwp.setting.closecombat.roomshooters>
+  <cwp.setting.closecombat.roomshooters.desc>Limit how many bots shoot one enemy indoors. Anyone under direct attack may still fight back. Zero removes the limit.</cwp.setting.closecombat.roomshooters.desc>
   <cwp.setting.closecombat.crowd>Crowd size</cwp.setting.closecombat.crowd>
+  <cwp.setting.closecombat.crowd.desc>Apply stricter fire rules once this many crewmates are in the shooter's and enemy's rooms. Zero disables the crowd rule.</cwp.setting.closecombat.crowd.desc>
   <cwp.setting.closecombat.crowdrisk>Risk in a crowd</cwp.setting.closecombat.crowdrisk>
+  <cwp.setting.closecombat.crowdrisk.desc>Use this stricter risk limit in crowded rooms. It cannot exceed the usual friendly-fire limit.</cwp.setting.closecombat.crowdrisk.desc>
   <cwp.setting.closecombat.toolsdown>No tools as weapons near crew</cwp.setting.closecombat.toolsdown>
   <cwp.setting.closecombat.toolsdown.desc>A welder or cutter is not used as a weapon while a crewmate shares the room.</cwp.setting.closecombat.toolsdown.desc>
   <cwp.setting.closecombat.tooclose>Never fire past a close crewmate</cwp.setting.closecombat.tooclose>
@@ -365,40 +456,59 @@
   <cwp.setting.husks.craft>Craft the cure</cwp.setting.husks.craft>
   <cwp.setting.husks.craft.desc>Calyxanide is crafted after meeting husks.</cwp.setting.husks.craft.desc>
   <cwp.setting.husks.stock>Cure doses to keep</cwp.setting.husks.stock>
+  <cwp.setting.husks.stock.desc>Try to craft more husk cure when the supply falls below this many doses.</cwp.setting.husks.stock.desc>
   <cwp.setting.husks.stockpriority>Cure crafting priority</cwp.setting.husks.stockpriority>
+  <cwp.setting.husks.stockpriority.desc>Raise this to put crafting replacement husk cures ahead of more tasks.</cwp.setting.husks.stockpriority.desc>
   <cwp.setting.husks.antibiotics>Antibiotics</cwp.setting.husks.antibiotics>
   <cwp.setting.husks.antibiotics.desc>Antibiotics are given against husk infection.</cwp.setting.husks.antibiotics.desc>
   <cwp.setting.husks.antibioticitems>Antibiotic items</cwp.setting.husks.antibioticitems>
+  <cwp.setting.husks.antibioticitems.desc>Use auto to find medicines that grant husk resistance, or enter item IDs separated by commas.</cwp.setting.husks.antibioticitems.desc>
   <cwp.setting.husks.prevent>Preventive doses</cwp.setting.husks.prevent>
+  <cwp.setting.husks.prevent.desc>Give preventive doses only to those near or fighting husks, to everyone while husks threaten the crew, or to nobody.</cwp.setting.husks.prevent.desc>
   <cwp.setting.husks.maxorgandamage>Organ damage limit</cwp.setting.husks.maxorgandamage>
+  <cwp.setting.husks.maxorgandamage.desc>Stop giving antibiotics at this level of organ damage to avoid worsening it.</cwp.setting.husks.maxorgandamage.desc>
   <cwp.setting.injuries.enabled>Enabled</cwp.setting.injuries.enabled>
   <cwp.setting.injuries.enabled.desc>Turns injuries on or off.</cwp.setting.injuries.enabled.desc>
   <cwp.setting.injuries.every>Line interval (s)</cwp.setting.injuries.every>
+  <cwp.setting.injuries.every.desc>Group repeated hits from the same attacker and weapon on one victim. Wait at least this long between reports.</cwp.setting.injuries.every.desc>
   <cwp.setting.kills.enabled>Enabled</cwp.setting.kills.enabled>
   <cwp.setting.kills.enabled.desc>Turns kills on or off.</cwp.setting.kills.enabled.desc>
   <cwp.setting.kills.players>Cheer players' kills</cwp.setting.kills.players>
   <cwp.setting.kills.players.desc>A crewmate also cheers for a player's kill.</cwp.setting.kills.players.desc>
   <cwp.setting.kills.merge>Merge kills within (s)</cwp.setting.kills.merge>
+  <cwp.setting.kills.merge.desc>Group kills within this time into one report. Set to 0 to report kills separately.</cwp.setting.kills.merge.desc>
   <cwp.setting.fieldsoffire.enabled>Enabled</cwp.setting.fieldsoffire.enabled>
   <cwp.setting.fieldsoffire.enabled.desc>Turns fields of fire on or off.</cwp.setting.fieldsoffire.enabled.desc>
   <cwp.setting.fieldsoffire.reach>Reach multiplier</cwp.setting.fieldsoffire.reach>
+  <cwp.setting.fieldsoffire.reach.desc>Multiply each turret's usual reach by this value when estimating cover. A value of 1 keeps the original reach.</cwp.setting.fieldsoffire.reach.desc>
   <cwp.setting.fieldsoffire.grace>Unmanned turret grace (s)</cwp.setting.fieldsoffire.grace>
+  <cwp.setting.fieldsoffire.grace.desc>Count an unmanned turret as available cover for this long after the first request against a threat.</cwp.setting.fieldsoffire.grace.desc>
   <cwp.setting.fieldsoffire.hold>Battle stations hold (s)</cwp.setting.fieldsoffire.hold>
+  <cwp.setting.fieldsoffire.hold.desc>Keep gunners at battle stations this long after the last request for covering fire.</cwp.setting.fieldsoffire.hold.desc>
   <cwp.setting.fieldsoffire.large>Large hostile from strength</cwp.setting.fieldsoffire.large>
+  <cwp.setting.fieldsoffire.large.desc>Treat enemies at this strength as large targets for railguns or depth charges. Vitality is used when strength is unavailable.</cwp.setting.fieldsoffire.large.desc>
   <cwp.setting.fieldsoffire.sight>Rock blocks cover</cwp.setting.fieldsoffire.sight>
   <cwp.setting.fieldsoffire.sight.desc>A rock between the turret and the hostile means no cover.</cwp.setting.fieldsoffire.sight.desc>
   <cwp.setting.gunnery.watch>Ship's watch</cwp.setting.gunnery.watch>
   <cwp.setting.gunnery.watch.desc>One bot always stays with the boat, docked or at sea: he changes the fuel rods, answers leaks and fires, walks the round, and otherwise sits at a turret.</cwp.setting.gunnery.watch.desc>
   <cwp.setting.gunnery.watchpriority>Watch priority</cwp.setting.gunnery.watchpriority>
+  <cwp.setting.gunnery.watchpriority.desc>Raise this to give routine turret watch higher priority over other duties.</cwp.setting.gunnery.watchpriority.desc>
   <cwp.setting.gunnery.shift>Watch shift (s)</cwp.setting.gunnery.shift>
+  <cwp.setting.gunnery.shift.desc>Rotate to the next gunner after this long. At zero, the same gunner stays until called away.</cwp.setting.gunnery.shift.desc>
   <cwp.setting.gunnery.swapskill>Skill gain to swap</cwp.setting.gunnery.swapskill>
+  <cwp.setting.gunnery.swapskill.desc>When a contact appears, require this much extra weapons skill before reassigning a gunner to a turret.</cwp.setting.gunnery.swapskill.desc>
   <cwp.setting.gunnery.combatgunners>Battle station gunners</cwp.setting.gunnery.combatgunners>
+  <cwp.setting.gunnery.combatgunners.desc>Limit how many crew can man turrets facing hostiles in combat. Set to 0 to disable battle stations.</cwp.setting.gunnery.combatgunners.desc>
   <cwp.setting.gunnery.combatpriority>Battle station priority</cwp.setting.gunnery.combatpriority>
+  <cwp.setting.gunnery.combatpriority.desc>Raise this to put manning turrets in combat ahead of more tasks and keep gunners at their posts.</cwp.setting.gunnery.combatpriority.desc>
   <cwp.setting.gunnery.repairshare>Crew kept for repairs</cwp.setting.gunnery.repairshare>
+  <cwp.setting.gunnery.repairshare.desc>When damage control is needed, reserve this share of the crew for repairs and first aid. A value of 0.4 keeps 40% free.</cwp.setting.gunnery.repairshare.desc>
   <cwp.setting.gunnery.crisisshare>Crew kept in a crisis</cwp.setting.gunnery.crisisshare>
+  <cwp.setting.gunnery.crisisshare.desc>During a crisis, reserve this share of the crew for damage control and first aid, leaving fewer people for turrets.</cwp.setting.gunnery.crisisshare.desc>
   <cwp.setting.gunnery.ammorunner>Ammo runner</cwp.setting.gunnery.ammorunner>
   <cwp.setting.gunnery.ammorunner.desc>In combat a free crewmate brings ammo to a manned turret running low.</cwp.setting.gunnery.ammorunner.desc>
   <cwp.setting.gunnery.lowammo>Low ammo at (%)</cwp.setting.gunnery.lowammo>
+  <cwp.setting.gunnery.lowammo.desc>Replace ammunition boxes or shells in combat when their condition falls below this percentage.</cwp.setting.gunnery.lowammo.desc>
   <cwp.setting.gunnery.shootrocks>Shoot rocks</cwp.setting.gunnery.shootrocks>
   <cwp.setting.gunnery.shootrocks.desc>Bot gunners fire at a destructible rock in the way, as vanilla does. Off: they save the ammo.</cwp.setting.gunnery.shootrocks.desc>
   <cwp.setting.gunnery.sweep>Periscope sweep</cwp.setting.gunnery.sweep>
@@ -408,86 +518,139 @@
   <cwp.setting.gunnery.callouts>Hostile callouts</cwp.setting.gunnery.callouts>
   <cwp.setting.gunnery.callouts.desc>At battle stations a bot radios where the hostiles are.</cwp.setting.gunnery.callouts.desc>
   <cwp.setting.gunnery.bossstrength>Boss from strength</cwp.setting.gunnery.bossstrength>
+  <cwp.setting.gunnery.bossstrength.desc>Treat enemies at this strength as bosses, using vitality when strength is unavailable. Zero disables boss detection.</cwp.setting.gunnery.bossstrength.desc>
   <cwp.setting.gunnery.bossrange>Boss range</cwp.setting.gunnery.bossrange>
+  <cwp.setting.gunnery.bossrange.desc>Prepare suits and man battle stations when a known boss comes within this distance in metres.</cwp.setting.gunnery.bossrange.desc>
   <cwp.setting.gunnery.planhold>Keep a new turret (s)</cwp.setting.gunnery.planhold>
+  <cwp.setting.gunnery.planhold.desc>Keep a gunner on a new turret this long unless it can no longer aim at any known hostile.</cwp.setting.gunnery.planhold.desc>
   <cwp.setting.gunnery.switchcost>Turret change cost (s)</cwp.setting.gunnery.switchcost>
+  <cwp.setting.gunnery.switchcost.desc>Add this many seconds to the walking time when comparing a turret change with staying put. Raise it to reduce switching.</cwp.setting.gunnery.switchcost.desc>
   <cwp.setting.gunnery.sectorhold>Sector hold (s)</cwp.setting.gunnery.sectorhold>
+  <cwp.setting.gunnery.sectorhold.desc>Keep the watch in a new sector for this long after arrival to reduce unnecessary trips back and forth.</cwp.setting.gunnery.sectorhold.desc>
   <cwp.setting.gunnery.second>Second gunner</cwp.setting.gunnery.second>
   <cwp.setting.gunnery.second.desc>A better gunner who is free takes a second turret covering the contact.</cwp.setting.gunnery.second.desc>
   <cwp.setting.awareness.enabled>Enabled</cwp.setting.awareness.enabled>
   <cwp.setting.awareness.enabled.desc>The crew only acts on what someone perceived. Off: everything aboard is known at once.</cwp.setting.awareness.enabled.desc>
   <cwp.setting.awareness.hearing>Hearing range</cwp.setting.awareness.hearing>
+  <cwp.setting.awareness.hearing.desc>Set how far away crew can hear nearby activity, in pixels.</cwp.setting.awareness.hearing.desc>
   <cwp.setting.awareness.shout>Shout range</cwp.setting.awareness.shout>
+  <cwp.setting.awareness.shout.desc>Set how far a shouted report carries without a radio, in pixels.</cwp.setting.awareness.shout.desc>
   <cwp.setting.awareness.skill>Sensing skill</cwp.setting.awareness.skill>
+  <cwp.setting.awareness.skill.desc>Crew with this much of the relevant repair skill can sense nearby faults out of sight. Zero disables this ability.</cwp.setting.awareness.skill.desc>
   <cwp.setting.awareness.skillrange>Sensing range</cwp.setting.awareness.skillrange>
+  <cwp.setting.awareness.skillrange.desc>Limit how far skilled crew can sense faulty equipment, in pixels.</cwp.setting.awareness.skillrange.desc>
   <cwp.setting.awareness.playerreports>Player character reports</cwp.setting.awareness.playerreports>
   <cwp.setting.awareness.playerreports.desc>In single player, your character reports what you see, as the bots do.</cwp.setting.awareness.playerreports.desc>
   <cwp.setting.awareness.awayalerts>Alerts when away</cwp.setting.awareness.awayalerts>
   <cwp.setting.awareness.awayalerts.desc>A player away from the sub hears on the radio when things go wrong aboard.</cwp.setting.awareness.awayalerts.desc>
   <cwp.setting.awareness.chatinterval>Chat report interval (s)</cwp.setting.awareness.chatinterval>
+  <cwp.setting.awareness.chatinterval.desc>Space out crew reports in chat by at least this long across the ship. Zero removes the extra limit.</cwp.setting.awareness.chatinterval.desc>
   <cwp.setting.awareness.chatperbot>Chat reports per bot (s)</cwp.setting.awareness.chatperbot>
+  <cwp.setting.awareness.chatperbot.desc>Wait at least this long before the same crew member reports another observation in chat.</cwp.setting.awareness.chatperbot.desc>
   <cwp.setting.awareness.playercalls>Players' first aid calls</cwp.setting.awareness.playercalls>
   <cwp.setting.awareness.playercalls.desc>A player's call for first aid makes a passenger or resident in the room a known patient.</cwp.setting.awareness.playercalls.desc>
   <cwp.setting.home.enabled>Enabled</cwp.setting.home.enabled>
   <cwp.setting.home.enabled.desc>Docked at your own outpost, the sub and the outpost are one home for CWP's work. Off: the departure recall still runs there like at any outpost (Departure recall), without the station's put-away, pick-up and work stop.</cwp.setting.home.enabled.desc>
   <cwp.setting.home.stationhands>Outpost hands</cwp.setting.home.stationhands>
+  <cwp.setting.home.stationhands.desc>While the sub has routine work pending, limit how many crew can do chores at your outpost. The limit lifts when the sub is caught up.</cwp.setting.home.stationhands.desc>
   <cwp.setting.home.subwatch>Bots kept aboard</cwp.setting.home.subwatch>
+  <cwp.setting.home.subwatch.desc>Keep at least this many available crew aboard the sub when others go to help at the outpost.</cwp.setting.home.subwatch.desc>
   <cwp.setting.home.linger>Outpost linger (s)</cwp.setting.home.linger>
+  <cwp.setting.home.linger.desc>Keep the outpost covered for life support this long after the last crew member leaves it.</cwp.setting.home.linger.desc>
   <cwp.setting.home.recalldwell>Recall after helm (s)</cwp.setting.home.recalldwell>
+  <cwp.setting.home.recalldwell.desc>When docked at your outpost, using the sub's helm for this long calls the crew back aboard for departure.</cwp.setting.home.recalldwell.desc>
   <cwp.setting.home.reserveoxygen>Outpost oxygen reserve</cwp.setting.home.reserveoxygen>
+  <cwp.setting.home.reserveoxygen.desc>Keep this many oxygen tanks for the outpost when the sub needs to borrow supplies.</cwp.setting.home.reserveoxygen.desc>
   <cwp.setting.home.reservefuel>Outpost fuel reserve</cwp.setting.home.reservefuel>
+  <cwp.setting.home.reservefuel.desc>When the sub needs fuel, leave this many units at the outpost, up to what the station can use.</cwp.setting.home.reservefuel.desc>
   <cwp.setting.senses.enabled>Enabled</cwp.setting.senses.enabled>
   <cwp.setting.senses.enabled.desc>Sounds and smoke travel through the ship's rooms and doors.</cwp.setting.senses.enabled.desc>
   <cwp.setting.senses.doors>Door sound distance (px)</cwp.setting.senses.doors>
+  <cwp.setting.senses.doors.desc>Add this many pixels to the sound path for each closed door. Higher values make sounds harder to hear through doors.</cwp.setting.senses.doors.desc>
   <cwp.setting.senses.walls>Wall damping</cwp.setting.senses.walls>
+  <cwp.setting.senses.walls.desc>Divide hearing distance through walls by this number. A value of 3 cuts the range to one third.</cwp.setting.senses.walls.desc>
   <cwp.setting.senses.smell>Smell smoke</cwp.setting.senses.smell>
   <cwp.setting.senses.smell.desc>Smoke spreads and can be smelled in other rooms.</cwp.setting.senses.smell.desc>
   <cwp.setting.senses.spread>Smoke spread</cwp.setting.senses.spread>
+  <cwp.setting.senses.spread.desc>Each second, this fraction of the smoke concentration difference passes through a fully open door.</cwp.setting.senses.spread.desc>
   <cwp.setting.senses.leak>Closed door leak</cwp.setting.senses.leak>
+  <cwp.setting.senses.leak.desc>Treat a closed door as this far open for smoke spread. Set to 0 to stop smoke leaking through it.</cwp.setting.senses.leak.desc>
   <cwp.setting.senses.smellat>Smell threshold</cwp.setting.senses.smellat>
+  <cwp.setting.senses.smellat.desc>Crew can smell smoke at this concentration. Lower it for earlier detection.</cwp.setting.senses.smellat.desc>
   <cwp.setting.senses.clear>Smoke clearing</cwp.setting.senses.clear>
+  <cwp.setting.senses.clear.desc>Set the fraction of smoke that clears each second in a room without fire. A value of 0.02 clears 2% per second.</cwp.setting.senses.clear.desc>
   <cwp.setting.senses.blast>Blast hearing</cwp.setting.senses.blast>
+  <cwp.setting.senses.blast.desc>Multiply the blast damage radius by this number to get the distance at which crew can hear it.</cwp.setting.senses.blast.desc>
   <cwp.setting.senses.knock>Hull knock range (px)</cwp.setting.senses.knock>
+  <cwp.setting.senses.knock.desc>Crew can hear hull impacts within this distance in pixels. Set to 0 to disable impact hearing.</cwp.setting.senses.knock.desc>
+  <cwp.setting.speech.approach>Walk over to talk</cwp.setting.speech.approach>
+  <cwp.setting.speech.approach.desc>In calm conditions an idle speaker approaches a player on the same sub. Urgent calls, orders and reports that cannot wait go out immediately. After 15 seconds the speaker calls from where they are.</cwp.setting.speech.approach.desc>
   <cwp.setting.speech.enabled>Enabled</cwp.setting.speech.enabled>
   <cwp.setting.speech.enabled.desc>CWP's crew lines and speech rules.</cwp.setting.speech.enabled.desc>
   <cwp.setting.speech.level>Speech level</cwp.setting.speech.level>
+  <cwp.setting.speech.level.desc>Choose silence, warnings and calls for help, reports as well, or all lines including chatter.</cwp.setting.speech.level.desc>
   <cwp.setting.speech.cooldown>Cooldown multiplier</cwp.setting.speech.cooldown>
+  <cwp.setting.speech.cooldown.desc>Multiply each line's usual cooldown by this value. At 2 the crew wait twice as long before repeating it.</cwp.setting.speech.cooldown.desc>
   <cwp.setting.speech.perbot>Per bot (s)</cwp.setting.speech.perbot>
+  <cwp.setting.speech.perbot.desc>Leave this much time between reports or casual remarks from the same crew member.</cwp.setting.speech.perbot.desc>
   <cwp.setting.speech.crew>Whole crew (s)</cwp.setting.speech.crew>
+  <cwp.setting.speech.crew.desc>Space out reports and chatter across the crew, even when different people are speaking.</cwp.setting.speech.crew.desc>
   <cwp.setting.speech.chatter>Chatter (s)</cwp.setting.speech.chatter>
+  <cwp.setting.speech.chatter.desc>After anyone makes a casual remark, wait at least this long before the next one.</cwp.setting.speech.chatter.desc>
   <cwp.setting.speech.log>Log lines to console</cwp.setting.speech.log>
   <cwp.setting.speech.log.desc>Every line said also goes to the console.</cwp.setting.speech.log.desc>
   <cwp.setting.speech.mute>Muted line groups</cwp.setting.speech.mute>
+  <cwp.setting.speech.mute.desc>Enter topics separated by commas. For example, tidy,outfit silences comments about tidying and changing clothes.</cwp.setting.speech.mute.desc>
   <cwp.setting.speech.crewlines>Once-per-crew lines</cwp.setting.speech.crewlines>
+  <cwp.setting.speech.crewlines.desc>List vanilla line ID prefixes separated by commas to stop several crew members reporting the same event.</cwp.setting.speech.crewlines.desc>
   <cwp.setting.speech.crewhold>Once-per-crew hold (s)</cwp.setting.speech.crewhold>
+  <cwp.setting.speech.crewhold.desc>After one crew member gives a shared report, suppress repeats from the rest of the crew for this long.</cwp.setting.speech.crewhold.desc>
   <cwp.setting.speech.ownlines>Per-patient lines</cwp.setting.speech.ownlines>
   <cwp.setting.speech.ownlines.desc>Vanilla's "can't treat" line counts per patient, and a medic's own lines aren't muted by others.</cwp.setting.speech.ownlines.desc>
   <cwp.setting.speech.perplayer>Each player in their own language</cwp.setting.speech.perplayer>
   <cwp.setting.speech.perplayer.desc>Every player reads the crew's lines in the language they chose, or their game's. Off: everyone reads them in the server's language.</cwp.setting.speech.perplayer.desc>
   <cwp.setting.speech.quiethold>Noise line hold (s)</cwp.setting.speech.quiethold>
+  <cwp.setting.speech.quiethold.desc>Wait this long between repeats of the same noisy vanilla line across the crew.</cwp.setting.speech.quiethold.desc>
   <cwp.setting.speech.quietlines>Noise lines</cwp.setting.speech.quietlines>
+  <cwp.setting.speech.quietlines.desc>List vanilla line prefixes separated by commas to reduce repetition. Use fireturret:60 to give firing calls their own 60-second wait.</cwp.setting.speech.quietlines.desc>
   <cwp.setting.crisis.floodeta>Flood clock (s)</cwp.setting.crisis.floodeta>
+  <cwp.setting.crisis.floodeta.desc>Treat flooding as critical when all remaining dry rooms could fill within this time at the current inflow.</cwp.setting.crisis.floodeta.desc>
   <cwp.setting.crisis.breachesperhand>Breaches per welder</cwp.setting.crisis.breachesperhand>
+  <cwp.setting.crisis.breachesperhand.desc>Treat the situation as critical once the average number of breaches per available welder reaches this value.</cwp.setting.crisis.breachesperhand.desc>
   <cwp.setting.dispatch.reactorhands>Reactor hands</cwp.setting.dispatch.reactorhands>
+  <cwp.setting.dispatch.reactorhands.desc>Limit how many crew may repair, operate or refuel the reactor at once during damage control.</cwp.setting.dispatch.reactorhands.desc>
   <cwp.setting.dispatch.pumphands>Pump hands</cwp.setting.dispatch.pumphands>
+  <cwp.setting.dispatch.pumphands.desc>Send up to this many people to switch on pumps when the sub has power and is taking on water. Zero sends nobody.</cwp.setting.dispatch.pumphands.desc>
   <cwp.setting.dispatch.hold>Keep a job (s)</cwp.setting.dispatch.hold>
+  <cwp.setting.dispatch.hold.desc>Keep crew on a damage control task this long before switching jobs unless they can no longer do it.</cwp.setting.dispatch.hold.desc>
   <cwp.setting.dispatch.horizon>Urgent horizon (s)</cwp.setting.dispatch.horizon>
+  <cwp.setting.dispatch.horizon.desc>Prioritise failures expected within this time. Less urgent work follows the usual order of hull, fire, power, oxygen and other repairs.</cwp.setting.dispatch.horizon.desc>
   <cwp.setting.dispatch.activate>Early activation (s)</cwp.setting.dispatch.activate>
+  <cwp.setting.dispatch.activate.desc>Start damage control early if the sub could lose buoyancy, sink too deep or flood its dry rooms within this time. Zero disables early activation.</cwp.setting.dispatch.activate.desc>
   <cwp.setting.extinguishers.enabled>Enabled</cwp.setting.extinguishers.enabled>
   <cwp.setting.extinguishers.enabled.desc>Turns extinguishers on or off.</cwp.setting.extinguishers.enabled.desc>
   <cwp.setting.extinguishers.swapbelow>Swap below (%)</cwp.setting.extinguishers.swapbelow>
+  <cwp.setting.extinguishers.swapbelow.desc>Replace a mounted extinguisher with a fuller one when its charge falls below this percentage.</cwp.setting.extinguishers.swapbelow.desc>
   <cwp.setting.extinguishers.priority>Priority</cwp.setting.extinguishers.priority>
+  <cwp.setting.extinguishers.priority.desc>Raise this to put replacing depleted extinguishers ahead of more tasks.</cwp.setting.extinguishers.priority.desc>
   <cwp.setting.fireteam.minteam>Smallest fire team</cwp.setting.fireteam.minteam>
+  <cwp.setting.fireteam.minteam.desc>Aim for at least this many firefighters when people and extinguishers are available. More urgent damage control still comes first.</cwp.setting.fireteam.minteam.desc>
   <cwp.setting.fireteam.holdback>Others hold back</cwp.setting.fireteam.holdback>
   <cwp.setting.fireteam.holdback.desc>Others keep their work instead of all running for extinguishers.</cwp.setting.fireteam.holdback.desc>
   <cwp.setting.firesafety.enabled>Enabled</cwp.setting.firesafety.enabled>
   <cwp.setting.firesafety.enabled.desc>Bots keep a safe distance from flames and leave in time.</cwp.setting.firesafety.enabled.desc>
   <cwp.setting.firesafety.standoff>Standoff (px)</cwp.setting.firesafety.standoff>
+  <cwp.setting.firesafety.standoff.desc>Stand this many pixels beyond the flames' reach when spraying an extinguisher.</cwp.setting.firesafety.standoff.desc>
   <cwp.setting.firesafety.exposure>Exposure (s)</cwp.setting.firesafety.exposure>
+  <cwp.setting.firesafety.exposure.desc>Pull a crew member out after this much time within reach of the flames.</cwp.setting.firesafety.exposure.desc>
   <cwp.setting.firesafety.escapemargin>Escape margin (s)</cwp.setting.firesafety.escapemargin>
+  <cwp.setting.firesafety.escapemargin.desc>Retreat when the estimated time a firefighter can still withstand the heat barely covers the way out plus this safety margin.</cwp.setting.firesafety.escapemargin.desc>
   <cwp.setting.firesafety.fightvitality>Least vitality to fight fire (%)</cwp.setting.firesafety.fightvitality>
+  <cwp.setting.firesafety.fightvitality.desc>Keep crew below this vitality percentage away from fires, including fires at overheating reactors.</cwp.setting.firesafety.fightvitality.desc>
   <cwp.setting.firesafety.firetime>Put out within (s)</cwp.setting.firesafety.firetime>
+  <cwp.setting.firesafety.firetime.desc>Estimate staffing from how quickly the fire should be out. A shorter target calls for more firefighters when available.</cwp.setting.firesafety.firetime.desc>
   <cwp.setting.firesafety.reentry>Re-entry wait (s)</cwp.setting.firesafety.reentry>
+  <cwp.setting.firesafety.reentry.desc>Wait this long before returning to a fire after retreating, even under player orders.</cwp.setting.firesafety.reentry.desc>
   <cwp.setting.firesafety.touch>Touch reactor controls</cwp.setting.firesafety.touch>
   <cwp.setting.firesafety.touch.desc>An overheating reactor with its controls in the flames: touch them and get out.</cwp.setting.firesafety.touch.desc>
   <cwp.setting.firesafety.contain>Contain a lost fire</cwp.setting.firesafety.contain>
@@ -495,24 +658,35 @@
   <cwp.setting.foamgrenade.enabled>Enabled</cwp.setting.foamgrenade.enabled>
   <cwp.setting.foamgrenade.enabled.desc>Turns foam grenade on or off.</cwp.setting.foamgrenade.enabled.desc>
   <cwp.setting.foamgrenade.items>Grenade items</cwp.setting.foamgrenade.items>
+  <cwp.setting.foamgrenade.items.desc>List the item IDs of foam grenades the crew may use to seal breaches, separated by commas.</cwp.setting.foamgrenade.items.desc>
   <cwp.setting.foamgrenade.minbreaches>Least breaches</cwp.setting.foamgrenade.minbreaches>
+  <cwp.setting.foamgrenade.minbreaches.desc>Consider foam for a cluster of this many breaches in a crisis. A single breach beyond welding reach can also qualify.</cwp.setting.foamgrenade.minbreaches.desc>
   <cwp.setting.foamgrenade.radius>Radius</cwp.setting.foamgrenade.radius>
+  <cwp.setting.foamgrenade.radius.desc>Set the radius in pixels for grouping nearby breaches. A larger radius includes holes farther apart.</cwp.setting.foamgrenade.radius.desc>
   <cwp.setting.foamgrenade.cooldown>Cooldown (s)</cwp.setting.foamgrenade.cooldown>
+  <cwp.setting.foamgrenade.cooldown.desc>Wait this long before using another foam grenade in the same spot.</cwp.setting.foamgrenade.cooldown.desc>
   <cwp.setting.meltdown.enabled>Enabled</cwp.setting.meltdown.enabled>
   <cwp.setting.meltdown.enabled.desc>A reactor that can't be saved in time is evacuated.</cwp.setting.meltdown.enabled.desc>
   <cwp.setting.meltdown.margin>Blast margin (px)</cwp.setting.meltdown.margin>
+  <cwp.setting.meltdown.margin.desc>Move this many pixels beyond the reactor's blast radius when evacuating.</cwp.setting.meltdown.margin.desc>
   <cwp.setting.meltdown.lead>Early leave (s)</cwp.setting.meltdown.lead>
+  <cwp.setting.meltdown.lead.desc>When the reactor cannot be saved safely, start leaving this many seconds earlier than the estimated escape time requires.</cwp.setting.meltdown.lead.desc>
   <cwp.setting.reactorfuel.enabled>Enabled</cwp.setting.reactorfuel.enabled>
   <cwp.setting.reactorfuel.enabled.desc>Turns reactor fuel on or off.</cwp.setting.reactorfuel.enabled.desc>
   <cwp.setting.reactorfuel.low>Swap rod at (%)</cwp.setting.reactorfuel.low>
+  <cwp.setting.reactorfuel.low.desc>Prepare to replace the weakest rod in the reactor when it reaches this percentage of fuel remaining.</cwp.setting.reactorfuel.low.desc>
   <cwp.setting.reactorfuel.lead>Or run out within (s)</cwp.setting.reactorfuel.lead>
+  <cwp.setting.reactorfuel.lead.desc>Also prepare a replacement if the rod will run out within this time at the current burn rate.</cwp.setting.reactorfuel.lead.desc>
   <cwp.setting.reactorfuel.fresh>New rod from (%)</cwp.setting.reactorfuel.fresh>
+  <cwp.setting.reactorfuel.fresh.desc>Count rods at or above this percentage as fresh. Usable leftovers below it are used first.</cwp.setting.reactorfuel.fresh.desc>
   <cwp.setting.reactorfuel.relieve>Remove surplus rods</cwp.setting.reactorfuel.relieve>
   <cwp.setting.reactorfuel.relieve.desc>Overheating with more fuel than needed: take the surplus rods out.</cwp.setting.reactorfuel.relieve.desc>
   <cwp.setting.reactorfuel.balance>Steady heat</cwp.setting.reactorfuel.balance>
   <cwp.setting.reactorfuel.balance.desc>Automatic control keeps the heat steady when rods change.</cwp.setting.reactorfuel.balance.desc>
   <cwp.setting.reactorfuel.reserve>Fuel reserve (min)</cwp.setting.reactorfuel.reserve>
+  <cwp.setting.reactorfuel.reserve.desc>Flag low fuel when loaded and spare rods together would last less than this many minutes at the measured burn rate.</cwp.setting.reactorfuel.reserve.desc>
   <cwp.setting.reactorfuel.reserverods>Least spare rods</cwp.setting.reactorfuel.reserverods>
+  <cwp.setting.reactorfuel.reserverods.desc>Before a burn rate is available, flag low fuel when the total number of rods falls below this value.</cwp.setting.reactorfuel.reserverods.desc>
   <cwp.setting.reactorfuel.warn>Low fuel warning</cwp.setting.reactorfuel.warn>
   <cwp.setting.reactorfuel.warn.desc>Low fuel is said on the radio at sea.</cwp.setting.reactorfuel.warn.desc>
   <cwp.setting.reactorfuel.wait>Wait for the worn rod</cwp.setting.reactorfuel.wait>
@@ -522,66 +696,95 @@
   <cwp.setting.reactorfuel.leftovers>Use leftovers first</cwp.setting.reactorfuel.leftovers>
   <cwp.setting.reactorfuel.leftovers.desc>Any rod with fuel left is as good as new; swaps take the most used one first.</cwp.setting.reactorfuel.leftovers.desc>
   <cwp.setting.reactorfuel.minleft>Burnt out at (%)</cwp.setting.reactorfuel.minleft>
+  <cwp.setting.reactorfuel.minleft.desc>Treat loose rods at or below this percentage as spent so nobody makes a trip for a few seconds of fuel.</cwp.setting.reactorfuel.minleft.desc>
   <cwp.setting.reactorfuel.burndown>Burn rods down</cwp.setting.reactorfuel.burndown>
   <cwp.setting.reactorfuel.burndown.desc>Rods are burnt down instead of pulled early.</cwp.setting.reactorfuel.burndown.desc>
   <cwp.setting.reactorfuel.putaway>Put away what comes out</cwp.setting.reactorfuel.putaway>
   <cwp.setting.reactorfuel.putaway.desc>What comes out of a reactor is put away by whoever took it out.</cwp.setting.reactorfuel.putaway.desc>
   <cwp.setting.reactorfuel.margin>Spare time for the trip (s)</cwp.setting.reactorfuel.margin>
+  <cwp.setting.reactorfuel.margin.desc>Allow these extra seconds beyond walking time when deciding whether a fuel delivery can wait.</cwp.setting.reactorfuel.margin.desc>
   <cwp.setting.reactorfuel.lastswapat>Change the last rod at (s)</cwp.setting.reactorfuel.lastswapat>
+  <cwp.setting.reactorfuel.lastswapat.desc>A crew member waiting at the reactor changes the worn rod when it has this many seconds of fuel left.</cwp.setting.reactorfuel.lastswapat.desc>
   <cwp.setting.weldreach.enabled>Enabled</cwp.setting.weldreach.enabled>
   <cwp.setting.weldreach.enabled.desc>Welding uses the beam's real reach, and breaches out of reach get a plan.</cwp.setting.weldreach.enabled.desc>
   <cwp.setting.weldreach.maxwait>Wait for water (s)</cwp.setting.weldreach.maxwait>
+  <cwp.setting.weldreach.maxwait.desc>Wait for rising water if it will let a welder swim up to the breach within this time. Zero skips the wait.</cwp.setting.weldreach.maxwait.desc>
   <cwp.setting.weldreach.foam>Foam unreachable breaches</cwp.setting.weldreach.foam>
   <cwp.setting.weldreach.foam.desc>A foam grenade for a breach nothing else reaches, in a crisis only.</cwp.setting.weldreach.foam.desc>
   <cwp.setting.weldreach.outside>Weld from outside</cwp.setting.weldreach.outside>
   <cwp.setting.weldreach.outside.desc>Someone in a diving suit welds it from outside when nothing inside works.</cwp.setting.weldreach.outside.desc>
   <cwp.setting.weldreach.clear>Clear of hostiles (m)</cwp.setting.weldreach.clear>
+  <cwp.setting.weldreach.clear.desc>Avoid welding outside when an enemy within this distance of the breach is beyond turret cover.</cwp.setting.weldreach.clear.desc>
   <cwp.setting.weldreach.maxspeed>Highest sub speed (m/s)</cwp.setting.weldreach.maxspeed>
+  <cwp.setting.weldreach.maxspeed.desc>Keep welders aboard while the sub is moving faster than this speed in metres per second.</cwp.setting.weldreach.maxspeed.desc>
   <cwp.setting.weldreach.recheck>Recheck after (s)</cwp.setting.weldreach.recheck>
+  <cwp.setting.weldreach.recheck.desc>Recheck a skipped breach after this long to see if a welder can reach it.</cwp.setting.weldreach.recheck.desc>
   <cwp.setting.weldreach.hazards>Avoid hazards</cwp.setting.weldreach.hazards>
   <cwp.setting.weldreach.hazards.desc>No welding from a spot inside a known hazard.</cwp.setting.weldreach.hazards.desc>
   <cwp.setting.sealguard.enabled>Enabled</cwp.setting.sealguard.enabled>
   <cwp.setting.sealguard.enabled.desc>No unarmed welder is sent to a room with a hostile, and welders per room are limited.</cwp.setting.sealguard.enabled.desc>
   <cwp.setting.sealguard.reach>Hostile reach (m)</cwp.setting.sealguard.reach>
+  <cwp.setting.sealguard.reach.desc>Treat enemies this close outside a breach as guarding it. At zero only enemies inside count.</cwp.setting.sealguard.reach.desc>
   <cwp.setting.sealguard.ballastwelders>Welders per ballast room</cwp.setting.sealguard.ballastwelders>
+  <cwp.setting.sealguard.ballastwelders.desc>Start with this many welders per ballast tank or airlock when only buoyancy is affected. More may join if buoyancy is at risk.</cwp.setting.sealguard.ballastwelders.desc>
   <cwp.setting.sealguard.roomwelders>Welders per dry room</cwp.setting.sealguard.roomwelders>
+  <cwp.setting.sealguard.roomwelders.desc>Assign this many welders per ordinary dry room to avoid crowding everyone around one leak.</cwp.setting.sealguard.roomwelders.desc>
   <cwp.setting.sealguard.bigroomwelders>Welders per big room</cwp.setting.sealguard.bigroomwelders>
+  <cwp.setting.sealguard.bigroomwelders.desc>Use this welder count for dry rooms that meet the large-room size threshold.</cwp.setting.sealguard.bigroomwelders.desc>
   <cwp.setting.sealguard.bigroom>Big room from (m²)</cwp.setting.sealguard.bigroom>
+  <cwp.setting.sealguard.bigroom.desc>Use the large-room welder count when a dry room covers at least this many square metres.</cwp.setting.sealguard.bigroom.desc>
   <cwp.setting.sealguard.maxwelders>Most welders ship-wide</cwp.setting.sealguard.maxwelders>
+  <cwp.setting.sealguard.maxwelders.desc>Limit the total welders assigned across the sub. Rooms close to being lost can receive extra hands.</cwp.setting.sealguard.maxwelders.desc>
   <cwp.setting.sealguard.force>Can't wait under (s)</cwp.setting.sealguard.force>
+  <cwp.setting.sealguard.force.desc>When a room has less time left than this, send armed welders even with enemies present, up to one per breach and five per room.</cwp.setting.sealguard.force.desc>
   <cwp.setting.sealguard.lastresort>Last resort after (s)</cwp.setting.sealguard.lastresort>
+  <cwp.setting.sealguard.lastresort.desc>If the whole sub is at risk and no armed welder can go, allow unarmed welders after this wait. Zero disables this last resort.</cwp.setting.sealguard.lastresort.desc>
   <cwp.setting.sealguard.maxwait>Held back for (s)</cwp.setting.sealguard.maxwait>
+  <cwp.setting.sealguard.maxwait.desc>Send armed welders into a dry room after enemies block repairs for this long. Zero disables this time-based override.</cwp.setting.sealguard.maxwait.desc>
   <cwp.setting.sealguard.calmballast>Weld ballast holes in the quiet part of a fight</cwp.setting.sealguard.calmballast>
   <cwp.setting.sealguard.calmballast.desc>While a fight goes on and nobody has boarded, one bot welds the holes in a ballast tank or airlock when nothing hostile has been near them for 10 seconds and other hands are free. Off: such holes wait until the fight is over.</cwp.setting.sealguard.calmballast.desc>
   <cwp.setting.sealguard.buoyancyrisk>Buoyancy at risk within (s)</cwp.setting.sealguard.buoyancyrisk>
+  <cwp.setting.sealguard.buoyancyrisk.desc>Treat buoyancy repairs as urgent if the sub could lose lift or sink too deep within this time.</cwp.setting.sealguard.buoyancyrisk.desc>
   <cwp.setting.investigate.enabled>Enabled</cwp.setting.investigate.enabled>
   <cwp.setting.investigate.enabled.desc>Bots go to look at smoke and noises.</cwp.setting.investigate.enabled.desc>
   <cwp.setting.investigate.priority>Smoke priority</cwp.setting.investigate.priority>
+  <cwp.setting.investigate.priority.desc>Raise this to put tracing smoke to its source ahead of more tasks.</cwp.setting.investigate.priority.desc>
   <cwp.setting.investigate.noise>Noise priority</cwp.setting.investigate.noise>
+  <cwp.setting.investigate.noise.desc>Raise this to investigate explosions or hull impacts ahead of more tasks.</cwp.setting.investigate.noise.desc>
   <cwp.setting.investigate.timeout>Give up after (s)</cwp.setting.investigate.timeout>
+  <cwp.setting.investigate.timeout.desc>Stop looking for the source of smoke or noise after this long without finding it.</cwp.setting.investigate.timeout.desc>
   <cwp.setting.lights.enabled>Enabled</cwp.setting.lights.enabled>
   <cwp.setting.lights.enabled.desc>Escorts carry a flashlight.</cwp.setting.lights.enabled.desc>
   <cwp.setting.lights.holddark>Hold fire in the dark</cwp.setting.lights.holddark>
   <cwp.setting.lights.holddark.desc>Hostiles not lit, farther than sight and not attacking are not fired at yet.</cwp.setting.lights.holddark.desc>
   <cwp.setting.lights.sight>Sight without light (m)</cwp.setting.lights.sight>
+  <cwp.setting.lights.sight.desc>Crew can make out targets within this distance in metres even in total darkness.</cwp.setting.lights.sight.desc>
   <cwp.setting.escort.enabled>Enabled</cwp.setting.escort.enabled>
   <cwp.setting.escort.enabled.desc>The escort order: bots go out with a player and guard, help and treat them.</cwp.setting.escort.enabled.desc>
   <cwp.setting.escort.outposts>Into friendly outposts</cwp.setting.escort.outposts>
   <cwp.setting.escort.outposts.desc>Escorts also follow the player into a friendly outpost.</cwp.setting.escort.outposts.desc>
   <cwp.setting.escort.guardrange>Guard range</cwp.setting.escort.guardrange>
+  <cwp.setting.escort.guardrange.desc>Guards engage enemies within this many pixels of the player and fight back against attackers targeting the party.</cwp.setting.escort.guardrange.desc>
   <cwp.setting.escort.leash>Leash</cwp.setting.escort.leash>
+  <cwp.setting.escort.leash.desc>Beyond this distance in pixels, escorts break off a chase or collection trip to catch up with the player.</cwp.setting.escort.leash.desc>
   <cwp.setting.escort.bighealth>Big monster health</cwp.setting.escort.bighealth>
+  <cwp.setting.escort.bighealth.desc>Fight monsters at or above this health only if they attack the party. Zero removes the size restriction.</cwp.setting.escort.bighealth.desc>
   <cwp.setting.escort.collect>Collect</cwp.setting.escort.collect>
   <cwp.setting.escort.collect.desc>Helpers pick up what the player drops and minerals cut loose.</cwp.setting.escort.collect.desc>
   <cwp.setting.escort.mine>Mine</cwp.setting.escort.mine>
   <cwp.setting.escort.mine.desc>Helpers mine with a plasma cutter.</cwp.setting.escort.mine.desc>
   <cwp.setting.escort.collectrange>Collect range</cwp.setting.escort.collectrange>
+  <cwp.setting.escort.collectrange.desc>Set how far escorts look for items to collect, in pixels.</cwp.setting.escort.collectrange.desc>
   <cwp.setting.escort.care>Treat below vitality (%)</cwp.setting.escort.care>
+  <cwp.setting.escort.care.desc>Have the escort medic treat the player when their vitality falls below this percentage.</cwp.setting.escort.care.desc>
   <cwp.setting.escort.ammo>Spare magazines</cwp.setting.escort.ammo>
+  <cwp.setting.escort.ammo.desc>Set the number of spare magazines or ammunition stacks a guard takes along. Zero means no spares.</cwp.setting.escort.ammo.desc>
   <cwp.setting.escort.chorepriority>Aboard chore priority</cwp.setting.escort.chorepriority>
+  <cwp.setting.escort.chorepriority.desc>Raise this to prioritise restocking escort gear and stowing recovered items while waiting aboard.</cwp.setting.escort.chorepriority.desc>
   <cwp.setting.escort.scooter>Take a scooter</cwp.setting.escort.scooter>
   <cwp.setting.escort.scooter.desc>Take a scooter along when the player carries one.</cwp.setting.escort.scooter.desc>
   <cwp.setting.escort.freeslots>Free slots</cwp.setting.escort.freeslots>
+  <cwp.setting.escort.freeslots.desc>Helpers leave unneeded items aboard to free this many backpack and bag slots before departure. Set to 0 to disable.</cwp.setting.escort.freeslots.desc>
   <cwp.setting.escort.keepclear>Keep out of the line of fire</cwp.setting.escort.keepclear>
   <cwp.setting.escort.keepclear.desc>Out of the player's line of fire while they cut, weld or shoot.</cwp.setting.escort.keepclear.desc>
   <cwp.setting.escort.formation>Formation</cwp.setting.escort.formation>
@@ -591,17 +794,25 @@
   <cwp.setting.escort.reinforce>Send reinforcements</cwp.setting.escort.reinforce>
   <cwp.setting.escort.reinforce.desc>The crew sends armed hands to a party that is outnumbered or has someone down.</cwp.setting.escort.reinforce.desc>
   <cwp.setting.escort.reinforcements>Reinforcements per party</cwp.setting.escort.reinforcements>
+  <cwp.setting.escort.reinforcements.desc>Limit the armed reinforcements sent to each party outside when outnumbered or when someone goes down.</cwp.setting.escort.reinforcements.desc>
   <cwp.setting.escort.keepaboard>Kept aboard</cwp.setting.escort.keepaboard>
+  <cwp.setting.escort.keepaboard.desc>Keep at least this many able people aboard when sending reinforcements. Players count too.</cwp.setting.escort.keepaboard.desc>
   <cwp.setting.escort.reinforcerange>Reinforce range (px)</cwp.setting.escort.reinforcerange>
+  <cwp.setting.escort.reinforcerange.desc>Only send reinforcements to a party within this many pixels of the sub.</cwp.setting.escort.reinforcerange.desc>
   <cwp.setting.escort.scooteron>Scooter on beyond (px)</cwp.setting.escort.scooteron>
+  <cwp.setting.escort.scooteron.desc>Take out a scooter when the destination is farther away than this. This applies to other crew as well as escorts.</cwp.setting.escort.scooteron.desc>
   <cwp.setting.escort.scooteroff>Scooter off within (px)</cwp.setting.escort.scooteroff>
+  <cwp.setting.escort.scooteroff.desc>Put the scooter back in its slot when the crew member gets this close to the destination.</cwp.setting.escort.scooteroff.desc>
   <cwp.setting.escort.scooterhold>Scooter hold (s)</cwp.setting.escort.scooterhold>
+  <cwp.setting.escort.scooterhold.desc>Wait this long after drawing or stowing a scooter before switching again.</cwp.setting.escort.scooterhold.desc>
   <cwp.setting.escort.scooterhatch>No scooter after a hatch (s)</cwp.setting.escort.scooterhatch>
+  <cwp.setting.escort.scooterhatch.desc>Wait this long after leaving a room before using the scooter so the crew can clear the hatch.</cwp.setting.escort.scooterhatch.desc>
   <cwp.setting.escort.dismisshome>Home when dismissed</cwp.setting.escort.dismisshome>
   <cwp.setting.escort.dismisshome.desc>Dismissed while away, a bot goes straight home.</cwp.setting.escort.dismisshome.desc>
   <cwp.setting.escort.asideclear>Step aside only with a clear line</cwp.setting.escort.asideclear>
   <cwp.setting.escort.asideclear.desc>Step out of the player's line of fire only with a clear line between them.</cwp.setting.escort.asideclear.desc>
   <cwp.setting.escort.asidemax>Step aside at most (s)</cwp.setting.escort.asidemax>
+  <cwp.setting.escort.asidemax.desc>Limit how long an escort pauses to clear the player's line of fire. Zero allows an unlimited pause.</cwp.setting.escort.asidemax.desc>
   <cwp.setting.escort.airfirst>Air first</cwp.setting.escort.airfirst>
   <cwp.setting.escort.airfirst.desc>Clutter makes way for the spare oxygen tank.</cwp.setting.escort.airfirst.desc>
   <cwp.setting.hazards.enabled>Enabled</cwp.setting.hazards.enabled>
@@ -617,26 +828,37 @@
   <cwp.setting.hazards.learn>Learn from injuries</cwp.setting.hazards.learn>
   <cwp.setting.hazards.learn.desc>A place where someone got hurt is kept clear of for a while.</cwp.setting.hazards.learn.desc>
   <cwp.setting.hazards.memory>Remember for (s)</cwp.setting.hazards.memory>
+  <cwp.setting.hazards.memory.desc>Avoid a spot where someone was hurt or a discharge coil fired for this long.</cwp.setting.hazards.memory.desc>
   <cwp.setting.hazards.depthmargin>Depth margin (m)</cwp.setting.hazards.depthmargin>
+  <cwp.setting.hazards.depthmargin.desc>Subtract this many metres from the suit's depth rating to set the crew's safe diving limit.</cwp.setting.hazards.depthmargin.desc>
   <cwp.setting.hazards.aboard>Radiation aboard</cwp.setting.hazards.aboard>
   <cwp.setting.hazards.aboard.desc>Items aboard that irradiate whoever is near are watched and avoided.</cwp.setting.hazards.aboard.desc>
   <cwp.setting.hazards.dose>Radiation dose limit</cwp.setting.hazards.dose>
+  <cwp.setting.hazards.dose.desc>At this level of radiation sickness, enter a known radiation zone only under orders or to escape danger.</cwp.setting.hazards.dose.desc>
   <cwp.setting.hazards.emitters>All harmful emitters</cwp.setting.hazards.emitters>
   <cwp.setting.hazards.emitters.desc>Not only radiation: anything an item gives everyone near it that costs vitality.</cwp.setting.hazards.emitters.desc>
   <cwp.setting.dangers.enabled>Enabled</cwp.setting.dangers.enabled>
   <cwp.setting.dangers.enabled.desc>Bots keep clear of known dangers.</cwp.setting.dangers.enabled.desc>
   <cwp.setting.dangers.margin>Margin (px)</cwp.setting.dangers.margin>
+  <cwp.setting.dangers.margin.desc>Leave this many extra pixels beyond the edge of a hazard when going around it.</cwp.setting.dangers.margin.desc>
   <cwp.setting.dangers.memory>Remember for (s)</cwp.setting.dangers.memory>
+  <cwp.setting.dangers.memory.desc>Avoid a location for this long after an injury reveals a hazard there.</cwp.setting.dangers.memory.desc>
   <cwp.setting.dangers.radius>Learnt spot size (px)</cwp.setting.dangers.radius>
+  <cwp.setting.dangers.radius.desc>Mark this radius in pixels around the site of an injury as dangerous.</cwp.setting.dangers.radius.desc>
   <cwp.setting.sitework.enabled>Enabled</cwp.setting.sitework.enabled>
   <cwp.setting.sitework.enabled.desc>Bots loot and repair at sites such as wrecks and ruins.</cwp.setting.sitework.enabled.desc>
   <cwp.setting.sitework.minvalue>Least value to take</cwp.setting.sitework.minvalue>
+  <cwp.setting.sitework.minvalue.desc>Collect ordinary finds worth at least this much. Crew also take fuel rods, tanks, batteries and medicine in good condition.</cwp.setting.sitework.minvalue.desc>
   <cwp.setting.sitework.skill>Least repair chance</cwp.setting.sitework.skill>
+  <cwp.setting.sitework.skill.desc>Skip repairs below this chance of success to avoid shocks or damage. A value of 0.4 means 40%.</cwp.setting.sitework.skill.desc>
   <cwp.setting.supplies.enabled>Enabled</cwp.setting.supplies.enabled>
   <cwp.setting.supplies.enabled.desc>Bots watch their air and the way back when away from the sub.</cwp.setting.supplies.enabled.desc>
   <cwp.setting.supplies.margin>Return time multiplier</cwp.setting.supplies.margin>
+  <cwp.setting.supplies.margin.desc>Multiply estimated travel time by this value when budgeting oxygen for the return trip. A value of 1.5 allows 50% extra time.</cwp.setting.supplies.margin.desc>
   <cwp.setting.supplies.reserve>Air on arrival (s)</cwp.setting.supplies.reserve>
+  <cwp.setting.supplies.reserve.desc>Plan the return trip so the crew still have this many seconds of oxygen on arrival.</cwp.setting.supplies.reserve.desc>
   <cwp.setting.supplies.notice>Notice before (s)</cwp.setting.supplies.notice>
+  <cwp.setting.supplies.notice.desc>Warn the party leader this many seconds before the crew need to head back for air.</cwp.setting.supplies.notice.desc>
   <cwp.setting.supplies.leave>Leave on their own</cwp.setting.supplies.leave>
   <cwp.setting.supplies.leave.desc>Bots leave on their own when they have to.</cwp.setting.supplies.leave.desc>
   <cwp.setting.supplies.ammo>Say when out of ammo</cwp.setting.supplies.ammo>
@@ -650,6 +872,7 @@
   <cwp.setting.sites.unsnag>Unsnag</cwp.setting.sites.unsnag>
   <cwp.setting.sites.unsnag.desc>Get around an edge a swimming bot is held up at.</cwp.setting.sites.unsnag.desc>
   <cwp.setting.sites.siteidle>Idle at a site (s)</cwp.setting.sites.siteidle>
+  <cwp.setting.sites.siteidle.desc>Return to the sub after this long idle at a site without a local order or task. Zero disables automatic return.</cwp.setting.sites.siteidle.desc>
   <cwp.setting.sites.holdsteer>Keep steering into a site</cwp.setting.sites.holdsteer>
   <cwp.setting.sites.holdsteer.desc>While vanilla finds no way into a site, CWP keeps steering along the player's route.</cwp.setting.sites.holdsteer.desc>
   <cwp.setting.sites.outsidedoors>Open site doors from outside</cwp.setting.sites.outsidedoors>
@@ -663,18 +886,25 @@
   <cwp.setting.contentfixes.extinguisher>Fix extinguisher effect</cwp.setting.contentfixes.extinguisher>
   <cwp.setting.contentfixes.extinguisher.desc>Gives an extinguisher that lost it vanilla's effect on a burning person.</cwp.setting.contentfixes.extinguisher.desc>
   <cwp.setting.contentfixes.skillaliases>Skill name aliases</cwp.setting.contentfixes.skillaliases>
+  <cwp.setting.contentfixes.skillaliases.desc>Fix unknown skill names on clothing bonuses. Use entries like medic=medical separated by commas.</cwp.setting.contentfixes.skillaliases.desc>
   <cwp.setting.audit.enabled>Enabled</cwp.setting.audit.enabled>
   <cwp.setting.audit.enabled.desc>The audit records anomalies and prints a round report.</cwp.setting.audit.enabled.desc>
   <cwp.setting.audit.lines>Audit lines</cwp.setting.audit.lines>
+  <cwp.setting.audit.lines.desc>Show only problems and the round summary, include every count as it happens, or silence audit output.</cwp.setting.audit.lines.desc>
   <cwp.setting.mining.enabled>Enabled</cwp.setting.mining.enabled>
   <cwp.setting.mining.enabled.desc>The mining order: bots mine near you or around the sub.</cwp.setting.mining.enabled.desc>
   <cwp.setting.mining.range>Near me range (m)</cwp.setting.mining.range>
+  <cwp.setting.mining.range.desc>For a near-me mining order, search within this radius of the player's position when the order was given.</cwp.setting.mining.range.desc>
   <cwp.setting.mining.subrange>Around the sub range (m)</cwp.setting.mining.subrange>
+  <cwp.setting.mining.subrange.desc>For an around-the-sub mining order, look for minerals within this many metres of the hull.</cwp.setting.mining.subrange.desc>
   <cwp.setting.mining.safedistance>Safe distance (m)</cwp.setting.mining.safedistance>
+  <cwp.setting.mining.safedistance.desc>Have miners return to the sub when a hostile approaches within this distance.</cwp.setting.mining.safedistance.desc>
   <cwp.setting.mining.freeslots>Free slots</cwp.setting.mining.freeslots>
+  <cwp.setting.mining.freeslots.desc>Have miners try to free this many inventory slots for ore before setting out.</cwp.setting.mining.freeslots.desc>
   <cwp.setting.mining.plants>Plants too</cwp.setting.mining.plants>
   <cwp.setting.mining.plants.desc>Plants are picked by hand too.</cwp.setting.mining.plants.desc>
   <cwp.setting.mining.weak>Weak hostile vitality</cwp.setting.mining.weak>
+  <cwp.setting.mining.weak.desc>Armed miners can keep working near enemies at or below this vitality. Zero disables the exception.</cwp.setting.mining.weak.desc>
   <cwp.setting.mining.combatwait>Any fight keeps miners in</cwp.setting.mining.combatwait>
   <cwp.setting.mining.combatwait.desc>Any fight keeps the miners aboard, as before.</cwp.setting.mining.combatwait.desc>
   <cwp.setting.neurotrauma.bots>First aid with Neurotrauma</cwp.setting.neurotrauma.bots>
@@ -684,6 +914,7 @@
   <cwp.setting.departure.enabled>Enabled</cwp.setting.departure.enabled>
   <cwp.setting.departure.enabled.desc>When a player takes the helm, the departure safety check is said. Only the check and its report: the recall has its own switch.</cwp.setting.departure.enabled.desc>
   <cwp.setting.departure.repeat>Repeat after (s)</cwp.setting.departure.repeat>
+  <cwp.setting.departure.repeat.desc>If the departure check found a problem, check again when the player returns to the helm after this wait.</cwp.setting.departure.repeat.desc>
   <cwp.setting.departure.recall>Recall the crew before leaving port</cwp.setting.departure.recall>
   <cwp.setting.departure.recall.desc>After the round's first five minutes, a player at the helm after docking, at our station or any outpost: crew outside the sub are sent back aboard by the work board (it needs the board's job kind), and whoever does not come back is named with the reason. The recall lasts while a player holds the helm; whoever is outside at undocking is named. Players are named, never recalled; a player's order always wins. Off: vanilla (no recall, no names).</cwp.setting.departure.recall.desc>
   <cwp.setting.departure.recallwait>Recall wait (s)</cwp.setting.departure.recallwait>
@@ -691,25 +922,35 @@
   <cwp.setting.readiness.enabled>Enabled</cwp.setting.readiness.enabled>
   <cwp.setting.readiness.enabled.desc>Docked at an outpost, what is missing for the trip is said once.</cwp.setting.readiness.enabled.desc>
   <cwp.setting.readiness.delay>Delay (s)</cwp.setting.readiness.delay>
+  <cwp.setting.readiness.delay.desc>Wait this long after the round starts before reporting the departure checklist while docked.</cwp.setting.readiness.delay.desc>
   <cwp.setting.suitchoice.enabled>Enabled</cwp.setting.suitchoice.enabled>
   <cwp.setting.suitchoice.enabled.desc>The closest suit that holds the depth and has oxygen is picked.</cwp.setting.suitchoice.enabled.desc>
   <cwp.setting.suitchoice.keep>Keep the chosen suit</cwp.setting.suitchoice.keep>
+  <cwp.setting.suitchoice.keep.desc>Switch suits only if another costs less than this share of the current choice to reach. At 1, always choose the cheaper route.</cwp.setting.suitchoice.keep.desc>
   <cwp.setting.suitrun.enabled>Enabled</cwp.setting.suitrun.enabled>
   <cwp.setting.suitrun.enabled.desc>When flooding, each bot gets a suit it can reach in time, or hides from pressure. Evacuation and keeping dry rooms dry use its pressure forecast.</cwp.setting.suitrun.enabled.desc>
   <cwp.setting.suitrun.margin>Margin (s)</cwp.setting.suitrun.margin>
+  <cwp.setting.suitrun.margin.desc>Plan the suit run to clear each room and reach the suit this many seconds before conditions become lethal.</cwp.setting.suitrun.margin.desc>
   <cwp.setting.suitrun.avoid>Avoid crushing rooms</cwp.setting.suitrun.avoid>
   <cwp.setting.suitrun.avoid.desc>Paths go round a room under crushing pressure when there is another way.</cwp.setting.suitrun.avoid.desc>
   <cwp.setting.empties.enabled>Enabled</cwp.setting.empties.enabled>
   <cwp.setting.empties.enabled.desc>Spent tanks, cells and rods are refilled, recycled or put in the empties bin.</cwp.setting.empties.enabled.desc>
   <cwp.setting.empties.recycle>Recycle</cwp.setting.empties.recycle>
+  <cwp.setting.empties.recycle.desc>Auto recycles spent items at the fabricator when a recipe exists. Refilling and collecting empties can continue with recycling off.</cwp.setting.empties.recycle.desc>
   <cwp.setting.empties.scrap>Deconstruct</cwp.setting.empties.scrap>
+  <cwp.setting.empties.scrap.desc>Safe mode applies extra safeguards. Spent mode also accepts depleted items that yield materials and have no recycling recipe. Off stops dismantling.</cwp.setting.empties.scrap.desc>
   <cwp.setting.empties.bin>Empties bin</cwp.setting.empties.bin>
+  <cwp.setting.empties.bin.desc>Choose the empties bin by container tag, ID or part of its name. Leave blank for automatic selection.</cwp.setting.empties.bin.desc>
   <cwp.setting.empties.interval>Routine interval (s)</cwp.setting.empties.interval>
+  <cwp.setting.empties.interval.desc>Run the first empties collection soon after docking, then repeat at this interval.</cwp.setting.empties.interval.desc>
   <cwp.setting.empties.priority>Priority</cwp.setting.empties.priority>
+  <cwp.setting.empties.priority.desc>Raise this to put trips for empty tanks and spent cells ahead of more chores.</cwp.setting.empties.priority.desc>
   <cwp.setting.empties.cross>Refill at the other place</cwp.setting.empties.cross>
   <cwp.setting.empties.cross.desc>A tank may be refilled on the other home place's shelf when its own has none.</cwp.setting.empties.cross.desc>
   <cwp.setting.empties.batch>Recycle batches</cwp.setting.empties.batch>
+  <cwp.setting.empties.batch.desc>Start up to this many batches of the same spent item at once when materials allow.</cwp.setting.empties.batch.desc>
   <cwp.setting.empties.backevery>Look back every (s)</cwp.setting.empties.backevery>
+  <cwp.setting.empties.backevery.desc>When using a rack at the other location, check this often to bring back one full or stalled item. Zero waits for the routine collection.</cwp.setting.empties.backevery.desc>
   <cwp.setting.empties.origintags>Origin tags</cwp.setting.empties.origintags>
   <cwp.setting.empties.origintags.desc>Items remember whether they came from the sub or the outpost.</cwp.setting.empties.origintags.desc>
   <cwp.setting.pockets.enabled>Enabled</cwp.setting.pockets.enabled>
@@ -719,74 +960,117 @@
   <cwp.setting.outfit.enabled>Enabled</cwp.setting.outfit.enabled>
   <cwp.setting.outfit.enabled.desc>Bots change into better clothes and armour for their job.</cwp.setting.outfit.enabled.desc>
   <cwp.setting.outfit.priority>Priority</cwp.setting.outfit.priority>
+  <cwp.setting.outfit.priority.desc>Raise this to let crew change into better everyday clothing ahead of more tasks.</cwp.setting.outfit.priority.desc>
   <cwp.setting.outfit.margin>Least gain</cwp.setting.outfit.margin>
+  <cwp.setting.outfit.margin.desc>Only make a clothing trip if the new outfit improves the wearer's score by at least this much.</cwp.setting.outfit.margin.desc>
   <cwp.setting.outfit.slotvalue>Slot value</cwp.setting.outfit.slotvalue>
+  <cwp.setting.outfit.slotvalue.desc>Give each ordinary pocket or bag slot this many points when comparing gear.</cwp.setting.outfit.slotvalue.desc>
   <cwp.setting.outfit.overprofile>Profile as a floor</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>A profile's protective wear is a floor for better armour, not a fixed pick.</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>Hand over to others</cwp.setting.outfit.yield>
   <cwp.setting.outfit.yield.desc>A worn item worth clearly more to a crewmate is handed over: the two swap on the spot, and each keeps what is in his pockets. What you gave a bot is changed too when there is a real need, and he tells you why; give him the same again and he keeps it on.</cwp.setting.outfit.yield.desc>
   <cwp.setting.outfit.hold>Keep a slot (s)</cwp.setting.outfit.hold>
+  <cwp.setting.outfit.hold.desc>Keep a newly equipped item in its slot this long before considering another change.</cwp.setting.outfit.hold.desc>
   <cwp.setting.outfit.playerwait>Leave players' items (s)</cwp.setting.outfit.playerwait>
+  <cwp.setting.outfit.playerwait.desc>Leave clothing alone this long after a player picks it up or puts it down.</cwp.setting.outfit.playerwait.desc>
   <cwp.setting.outfit.maxslow>Most slowdown</cwp.setting.outfit.maxslow>
+  <cwp.setting.outfit.maxslow.desc>Limit the indoor speed penalty from everyday clothing. Medics accept half this fraction and security accept 1.5 times as much.</cwp.setting.outfit.maxslow.desc>
   <cwp.setting.recharge.enabled>Enabled</cwp.setting.recharge.enabled>
   <cwp.setting.recharge.enabled.desc>Gear with a low tank or cell gets a fresh one.</cwp.setting.recharge.enabled.desc>
   <cwp.setting.recharge.priority>Priority</cwp.setting.recharge.priority>
+  <cwp.setting.recharge.priority.desc>Raise this to put replacing tanks and cells in equipment ahead of more tasks.</cwp.setting.recharge.priority.desc>
   <cwp.setting.recharge.below>Below (%)</cwp.setting.recharge.below>
+  <cwp.setting.recharge.below.desc>Replace a tank or cell in stored or carried gear when its charge falls below this percentage.</cwp.setting.recharge.below.desc>
   <cwp.setting.refuel.enabled>Enabled</cwp.setting.refuel.enabled>
   <cwp.setting.refuel.enabled.desc>Home machines that need fuel get it from an idle bot.</cwp.setting.refuel.enabled.desc>
   <cwp.setting.refuel.station>Outpost machines</cwp.setting.refuel.station>
   <cwp.setting.refuel.station.desc>The home outpost's machines are looked after.</cwp.setting.refuel.station.desc>
   <cwp.setting.refuel.sub>Sub machines</cwp.setting.refuel.sub>
+  <cwp.setting.refuel.sub.desc>Choose whether to service no machines aboard, only those critical to life support, or all eligible machines.</cwp.setting.refuel.sub.desc>
   <cwp.setting.refuel.oxygen>Oxygen swap below (%)</cwp.setting.refuel.oxygen>
+  <cwp.setting.refuel.oxygen.desc>Schedule a replacement when a machine's oxygen supply falls below this percentage.</cwp.setting.refuel.oxygen.desc>
   <cwp.setting.refuel.fuel>Fuel swap below (%)</cwp.setting.refuel.fuel>
+  <cwp.setting.refuel.fuel.desc>Before the burn rate is known, replace fuels such as ethanol below this percentage remaining.</cwp.setting.refuel.fuel.desc>
   <cwp.setting.refuel.fuellead>Fuel lead (s)</cwp.setting.refuel.fuellead>
+  <cwp.setting.refuel.fuellead.desc>Once the burn rate is known, change fuel when this many seconds remain. Zero uses only the percentage threshold.</cwp.setting.refuel.fuellead.desc>
   <cwp.setting.refuel.critical>Critical oxygen (%)</cwp.setting.refuel.critical>
+  <cwp.setting.refuel.critical.desc>Treat oxygen replacement as life-critical when air in an occupied room or its neighbour falls below this percentage.</cwp.setting.refuel.critical.desc>
   <cwp.setting.refuel.lead>Oxygen lead (s)</cwp.setting.refuel.lead>
+  <cwp.setting.refuel.lead.desc>Replace an oxygen source urgently if people are present and it could run out within this time.</cwp.setting.refuel.lead.desc>
   <cwp.setting.refuel.priority>Priority</cwp.setting.refuel.priority>
+  <cwp.setting.refuel.priority.desc>Raise this to put routine machine refuelling ahead of other chores when nobody's air supply is at risk.</cwp.setting.refuel.priority.desc>
   <cwp.setting.refuel.airwarn>Outpost air warning (%)</cwp.setting.refuel.airwarn>
+  <cwp.setting.refuel.airwarn.desc>Give a radio warning when oxygen in an occupied outpost room drops below this percentage.</cwp.setting.refuel.airwarn.desc>
   <cwp.setting.refuel.leaveoxygen>Oxygen on leaving (%)</cwp.setting.refuel.leaveoxygen>
+  <cwp.setting.refuel.leaveoxygen.desc>Aim to top up outpost oxygen machines to this percentage while docked and during recall. Zero disables top-ups.</cwp.setting.refuel.leaveoxygen.desc>
   <cwp.setting.refuel.leavefuel>Fuel on leaving (%)</cwp.setting.refuel.leavefuel>
+  <cwp.setting.refuel.leavefuel.desc>Top up other machine fuels at the outpost to this percentage before departure. Zero disables top-ups.</cwp.setting.refuel.leavefuel.desc>
   <cwp.setting.refuel.topuppriority>Top-up priority</cwp.setting.refuel.topuppriority>
+  <cwp.setting.refuel.topuppriority.desc>Raise this to have idle crew prioritise topping up outpost oxygen and fuel while docked.</cwp.setting.refuel.topuppriority.desc>
   <cwp.setting.floorsweep.enabled>Enabled</cwp.setting.floorsweep.enabled>
   <cwp.setting.floorsweep.enabled.desc>Items left on the floor are picked up and stored.</cwp.setting.floorsweep.enabled.desc>
   <cwp.setting.floorsweep.priority>Priority</cwp.setting.floorsweep.priority>
+  <cwp.setting.floorsweep.priority.desc>Raise this to put collecting and stowing loose items on the floor ahead of more tasks.</cwp.setting.floorsweep.priority.desc>
   <cwp.setting.floorsweep.settle>Settle (s)</cwp.setting.floorsweep.settle>
+  <cwp.setting.floorsweep.settle.desc>Wait this long before picking up an item from the floor so players can set things down briefly.</cwp.setting.floorsweep.settle.desc>
   <cwp.setting.floorsweep.vanillawaits>The game's tidying keeps our rules</cwp.setting.floorsweep.vanillawaits>
   <cwp.setting.floorsweep.vanillawaits.desc>In a fight nobody tidies up, and what was just put down or is being fetched by someone else stays where it is. Off: the game's own way.</cwp.setting.floorsweep.vanillawaits.desc>
+  <cwp.setting.storage.suitsoncargo>Store diving suits on cargo racks</cwp.setting.storage.suitsoncargo>
+  <cwp.setting.storage.suitsoncargo.desc>Allow crew to put suits on crate shelves and cargo pallets. Off keeps delivery slots free for crates. Dedicated suit lockers still work.</cwp.setting.storage.suitsoncargo.desc>
+  <cwp.setting.storage.ammooncargo>Store turret ammo boxes on cargo racks</cwp.setting.storage.ammooncargo>
+  <cwp.setting.storage.ammooncargo.desc>Allow crew to put turret ammunition on crate shelves and pallets. Off leaves ammo shelves and loaders available.</cwp.setting.storage.ammooncargo.desc>
+  <cwp.setting.storage.cargoprompt>Ask to clear cargo racks at port</cwp.setting.storage.cargoprompt>
+  <cwp.setting.storage.cargoprompt.desc>When gear occupies cargo space at a trading outpost, ask one player before moving it. Use !cargo status, !cargo clear or !cargo skip. Needs requests, zoned storage and reshelving.</cwp.setting.storage.cargoprompt.desc>
   <cwp.setting.storage.enabled>Enabled</cwp.setting.storage.enabled>
-  <cwp.setting.storage.enabled.desc>Items go to the cabinets of their zone.</cwp.setting.storage.enabled.desc>
+  <cwp.setting.storage.enabled.desc>Store items in the right cabinets for each zone. To keep cargo space free, open Logistics → Cargo and racks during a round and set diving suits and turret ammo boxes separately.</cwp.setting.storage.enabled.desc>
   <cwp.setting.storage.reshelve>Reshelve</cwp.setting.storage.reshelve>
   <cwp.setting.storage.reshelve.desc>Items in the wrong zone are moved back in peace.</cwp.setting.storage.reshelve.desc>
   <cwp.setting.storage.reshelvepriority>Reshelve priority</cwp.setting.storage.reshelvepriority>
+  <cwp.setting.storage.reshelvepriority.desc>Raise this to put returning misplaced items to suitable cabinets ahead of more chores.</cwp.setting.storage.reshelvepriority.desc>
   <cwp.setting.storage.range>Zone join range</cwp.setting.storage.range>
+  <cwp.setting.storage.range.desc>Let cabinets in unzoned rooms join a nearby zone within this many metres. Zero disables this search.</cwp.setting.storage.range.desc>
   <cwp.setting.storage.gather>Gather to main cabinet</cwp.setting.storage.gather>
   <cwp.setting.storage.gather.desc>In peace, scattered stock is gathered to its main cabinet.</cwp.setting.storage.gather.desc>
   <cwp.setting.storage.moves>Moves at once</cwp.setting.storage.moves>
+  <cwp.setting.storage.moves.desc>Limit simultaneous trips across the crew for reshelving, refilling and gathering stock. Lower it to free people for other work.</cwp.setting.storage.moves.desc>
   <cwp.setting.storage.idlescan>Idle scan (s)</cwp.setting.storage.idlescan>
+  <cwp.setting.storage.idlescan.desc>Set how often idle crew look for items to move. Shorter intervals make them check more often.</cwp.setting.storage.idlescan.desc>
   <cwp.setting.storage.refillcheck>Real refill shelves only</cwp.setting.storage.refillcheck>
   <cwp.setting.storage.refillcheck.desc>Only a shelf that really refills counts as a refill shelf.</cwp.setting.storage.refillcheck.desc>
   <cwp.setting.storage.workshop>Workshop range</cwp.setting.storage.workshop>
+  <cwp.setting.storage.workshop.desc>Include nearby cabinets within this many metres of a fabricator or deconstructor in the workshop zone. Medical cabinets stay separate. Zero disables this rule.</cwp.setting.storage.workshop.desc>
   <cwp.setting.tidy.enabled>Enabled</cwp.setting.tidy.enabled>
   <cwp.setting.tidy.enabled.desc>Bots tidy items into cabinets.</cwp.setting.tidy.enabled.desc>
   <cwp.setting.tidy.priority>Priority</cwp.setting.tidy.priority>
+  <cwp.setting.tidy.priority.desc>Raise this to put stowing unneeded items from crew backpacks ahead of more chores.</cwp.setting.tidy.priority.desc>
   <cwp.setting.tidy.fullpriority>Full priority</cwp.setting.tidy.fullpriority>
+  <cwp.setting.tidy.fullpriority.desc>Use this priority to free space when a full backpack blocks restocking.</cwp.setting.tidy.fullpriority.desc>
   <cwp.setting.carry.grace>Grace (s)</cwp.setting.carry.grace>
+  <cwp.setting.carry.grace.desc>Keep items reserved for this long after the task or fight that needed them ends.</cwp.setting.carry.grace.desc>
   <cwp.setting.carry.unequipped>Unequipped wait (s)</cwp.setting.carry.unequipped>
+  <cwp.setting.carry.unequipped.desc>Allow stowing an item after it has waited this long to be equipped again. Set to 0 to keep waiting indefinitely.</cwp.setting.carry.unequipped.desc>
   <cwp.setting.carry.free>Free the slot first</cwp.setting.carry.free>
   <cwp.setting.carry.free.desc>An equip blocked by what is in the hands or slot puts that into a bag first.</cwp.setting.carry.free.desc>
   <cwp.setting.carry.summary>Summary interval (s)</cwp.setting.carry.summary>
+  <cwp.setting.carry.summary.desc>Set how often to report each crew member's item count and how many items are still needed. Zero disables the summary.</cwp.setting.carry.summary.desc>
   <cwp.setting.upkeep.enabled>Enabled</cwp.setting.upkeep.enabled>
   <cwp.setting.upkeep.enabled.desc>Docked at home, devices are overhauled, rooms are walked and the outpost is restocked.</cwp.setting.upkeep.enabled.desc>
   <cwp.setting.upkeep.overhaul>Overhaul below (%)</cwp.setting.upkeep.overhaul>
+  <cwp.setting.upkeep.overhaul.desc>When safely docked, idle skilled crew fully repair devices below this condition percentage. Zero disables overhauls.</cwp.setting.upkeep.overhaul.desc>
   <cwp.setting.upkeep.overhaulpriority>Overhaul priority</cwp.setting.upkeep.overhaulpriority>
+  <cwp.setting.upkeep.overhaulpriority.desc>Raise this to prioritise equipment overhauls while docked. Lower it to let routine chores go first.</cwp.setting.upkeep.overhaulpriority.desc>
   <cwp.setting.upkeep.overhaulhands>Overhaul hands</cwp.setting.upkeep.overhaulhands>
+  <cwp.setting.upkeep.overhaulhands.desc>Limit how many crew can overhaul devices at once while docked, leaving others free for different tasks.</cwp.setting.upkeep.overhaulhands.desc>
   <cwp.setting.upkeep.round>Upkeep round</cwp.setting.upkeep.round>
   <cwp.setting.upkeep.round.desc>One bot walks home's rooms now and then.</cwp.setting.upkeep.round.desc>
   <cwp.setting.upkeep.interval>Round interval (s)</cwp.setting.upkeep.interval>
+  <cwp.setting.upkeep.interval.desc>Start the first maintenance round this long after the round begins, then repeat at this interval.</cwp.setting.upkeep.interval.desc>
   <cwp.setting.upkeep.roundpriority>Round priority</cwp.setting.upkeep.roundpriority>
+  <cwp.setting.upkeep.roundpriority.desc>Raise this to put routine maintenance rounds ahead of more tasks.</cwp.setting.upkeep.roundpriority.desc>
   <cwp.setting.upkeep.restock>Restock the outpost</cwp.setting.upkeep.restock>
   <cwp.setting.upkeep.restock.desc>The outpost's spares below its reserve are restocked from the sub's surplus.</cwp.setting.upkeep.restock.desc>
   <cwp.setting.upkeep.medkeep>Medical fuel kept aboard</cwp.setting.upkeep.medkeep>
+  <cwp.setting.upkeep.medkeep.desc>Keep this many extra units of fuels used in medicine, such as ethanol, beyond the departure checklist target.</cwp.setting.upkeep.medkeep.desc>
   <cwp.setting.bans.enabled>Enabled</cwp.setting.bans.enabled>
   <cwp.setting.bans.enabled.desc>The ban list applies. Off: banned items are ordinary items again.</cwp.setting.bans.enabled.desc>
   <cwp.setting.bans.stores>Stores</cwp.setting.bans.stores>
@@ -797,8 +1081,12 @@
   <cwp.setting.medreport.enabled.desc>Caregivers report diagnoses and the crew's condition.</cwp.setting.medreport.enabled.desc>
   <cwp.setting.medreport.diagnose>Say the diagnosis</cwp.setting.medreport.diagnose>
   <cwp.setting.medreport.diagnose.desc>The diagnosis is said when a caregiver first looks at a patient.</cwp.setting.medreport.diagnose.desc>
+  <cwp.setting.medreport.actions>Report care actions</cwp.setting.medreport.actions>
+  <cwp.setting.medreport.actions.desc>Crew members report treatments, oxygen, CPR, supplies handed over and patient transfers. Turning this off leaves care unchanged.</cwp.setting.medreport.actions.desc>
   <cwp.setting.medreport.interval>Report interval (s)</cwp.setting.medreport.interval>
+  <cwp.setting.medreport.interval.desc>Repeat the crew health report at this interval while someone is seriously hurt. At zero, only report changes.</cwp.setting.medreport.interval.desc>
   <cwp.setting.medreport.gap>Least gap (s)</cwp.setting.medreport.gap>
+  <cwp.setting.medreport.gap.desc>Leave this much time between crew health reports even when conditions change repeatedly.</cwp.setting.medreport.gap.desc>
   <cwp.setting.medreport.standby>Stand by the patient</cwp.setting.medreport.standby>
   <cwp.setting.medreport.standby.desc>With nothing to give, the caregiver stays by the worst patient.</cwp.setting.medreport.standby.desc>
   <cwp.setting.medreport.outsiders>Report outsiders' deaths</cwp.setting.medreport.outsiders>
@@ -812,7 +1100,9 @@
   <cwp.setting.buddyaid.toair>Drag to air</cwp.setting.buddyaid.toair>
   <cwp.setting.buddyaid.toair.desc>The downed in a room without air are dragged where they can breathe first.</cwp.setting.buddyaid.toair.desc>
   <cwp.setting.buddyaid.breathe>Breathable at (%)</cwp.setting.buddyaid.breathe>
+  <cwp.setting.buddyaid.breathe.desc>Move a crewmate who is short of air to a room with at least this oxygen percentage.</cwp.setting.buddyaid.breathe.desc>
   <cwp.setting.buddyaid.far>Bring a mask beyond (m)</cwp.setting.buddyaid.far>
+  <cwp.setting.buddyaid.far.desc>Bring a mask if breathable air is farther than this straight-line distance, to avoid a long drag.</cwp.setting.buddyaid.far.desc>
   <cwp.setting.buddyaid.awake>Mask for the breathless</cwp.setting.buddyaid.awake>
   <cwp.setting.buddyaid.awake.desc>A passenger still standing but out of breath gets a mask before collapsing.</cwp.setting.buddyaid.awake.desc>
   <cwp.setting.passengers.enabled>Enabled</cwp.setting.passengers.enabled>
@@ -820,9 +1110,13 @@
   <cwp.setting.passengers.guard>Guard passengers</cwp.setting.passengers.guard>
   <cwp.setting.passengers.guard.desc>The crew protects passengers.</cwp.setting.passengers.guard.desc>
   <cwp.setting.passengers.care>Passenger care</cwp.setting.passengers.care>
+  <cwp.setting.passengers.care.desc>Report mode examines passengers first and rations supplies. Full care treats them like crew.</cwp.setting.passengers.care.desc>
   <cwp.setting.passengers.reserve>Supplies kept for crew</cwp.setting.passengers.reserve>
+  <cwp.setting.passengers.reserve.desc>Keep this many units of each supply for crew until a passenger or resident needs urgent care.</cwp.setting.passengers.reserve.desc>
   <cwp.setting.passengers.urgent>Urgent below (%)</cwp.setting.passengers.urgent>
+  <cwp.setting.passengers.urgent.desc>Below this vitality percentage, treat a passenger or resident as urgent and allow use of supplies reserved for crew.</cwp.setting.passengers.urgent.desc>
   <cwp.setting.passengers.dwellers>Resident care</cwp.setting.passengers.dwellers>
+  <cwp.setting.passengers.dwellers.desc>Leave residents alone, report injuries, add air and emergency aid, or care for them like passengers while docked at home.</cwp.setting.passengers.dwellers.desc>
   <cwp.setting.passengers.dispatch>Dispatch to passengers</cwp.setting.passengers.dispatch>
   <cwp.setting.passengers.dispatch.desc>A hurt passenger is a patient the whole crew can know about, and a medic is sent.</cwp.setting.passengers.dispatch.desc>
   <cwp.setting.passengers.airlife>Life care under air</cwp.setting.passengers.airlife>
@@ -832,11 +1126,13 @@
   <cwp.setting.rescuegate.enabled>Enabled</cwp.setting.rescuegate.enabled>
   <cwp.setting.rescuegate.enabled.desc>Bots only go to patients they can really help.</cwp.setting.rescuegate.enabled.desc>
   <cwp.setting.rescuegate.wait>Wait after giving up (s)</cwp.setting.rescuegate.wait>
+  <cwp.setting.rescuegate.wait.desc>After giving up a rescue attempt, wait this long before retrying the same patient under normal conditions.</cwp.setting.rescuegate.wait.desc>
   <cwp.setting.resuscitation.cpr>CPR</cwp.setting.resuscitation.cpr>
   <cwp.setting.resuscitation.cpr.desc>CPR for a cardiac arrest whatever vanilla's oxygen rule says.</cwp.setting.resuscitation.cpr.desc>
   <cwp.setting.resuscitation.lifefirst>Life first</cwp.setting.resuscitation.lifefirst>
   <cwp.setting.resuscitation.lifefirst.desc>In arrest, only what saves the life is given first; other wounds wait.</cwp.setting.resuscitation.lifefirst.desc>
   <cwp.setting.resuscitation.watch>No-CPR alert after (s)</cwp.setting.resuscitation.watch>
+  <cwp.setting.resuscitation.watch.desc>Report why CPR or life-saving supplies are missing if nobody is acting after this wait. Zero disables the alert.</cwp.setting.resuscitation.watch.desc>
   <cwp.setting.resuscitation.mission>Announce rescue missions</cwp.setting.resuscitation.mission>
   <cwp.setting.resuscitation.mission.desc>A rescue mission is announced with what to take along.</cwp.setting.resuscitation.mission.desc>
   <cwp.setting.resuscitation.holdguns>Medics stay off guns</cwp.setting.resuscitation.holdguns>
@@ -844,7 +1140,9 @@
   <cwp.setting.resuscitation.runner>Runner brings life-savers</cwp.setting.resuscitation.runner>
   <cwp.setting.resuscitation.runner.desc>A lone rescuer stays at CPR while a crewmate brings the life-saver.</cwp.setting.resuscitation.runner.desc>
   <cwp.setting.resuscitation.fetchwithin>Fetch it yourself within (s)</cwp.setting.resuscitation.fetchwithin>
+  <cwp.setting.resuscitation.fetchwithin.desc>If no runner is available, let the rescuer fetch a life-saving item when the round trip fits within this time.</cwp.setting.resuscitation.fetchwithin.desc>
   <cwp.setting.resuscitation.callwait>Wait for a runner (s)</cwp.setting.resuscitation.callwait>
+  <cwp.setting.resuscitation.callwait.desc>After calling for supplies, continue CPR for this long before considering a trip if nobody responds.</cwp.setting.resuscitation.callwait.desc>
   <cwp.setting.medical.enabled>Enabled</cwp.setting.medical.enabled>
   <cwp.setting.medical.enabled.desc>Bots use medical.xml and Neurotrauma's own tables, not only items' declared treatments.</cwp.setting.medical.enabled.desc>
   <cwp.setting.medical.safeblood>Safe blood</cwp.setting.medical.safeblood>
@@ -852,6 +1150,7 @@
   <cwp.setting.medical.leftovers>Say what's left</cwp.setting.medical.leftovers>
   <cwp.setting.medical.leftovers.desc>Say what is left that the rescuer cannot treat.</cwp.setting.medical.leftovers.desc>
   <cwp.setting.medical.kit>Kit count</cwp.setting.medical.kit>
+  <cwp.setting.medical.kit.desc>Set the default quantity for each medical supply on the departure checklist. Individual item targets take precedence.</cwp.setting.medical.kit.desc>
   <cwp.setting.medical.craft>Craft kit items</cwp.setting.medical.craft>
   <cwp.setting.medical.craft.desc>A free medic makes kit items the fabricator can make.</cwp.setting.medical.craft.desc>
   <cwp.setting.medical.steps>Steps in order</cwp.setting.medical.steps>
@@ -861,23 +1160,31 @@
   <cwp.setting.medical.salvage>Salvage ingredients</cwp.setting.medical.salvage>
   <cwp.setting.medical.salvage.desc>A missing ingredient is had by deconstructing something expendable.</cwp.setting.medical.salvage.desc>
   <cwp.setting.medical.salvagemax>Most value to salvage</cwp.setting.medical.salvagemax>
+  <cwp.setting.medical.salvagemax.desc>Protect items worth more than this base price from being dismantled for medical ingredients.</cwp.setting.medical.salvagemax.desc>
   <cwp.setting.medical.salvagewait>Leave players' items (s)</cwp.setting.medical.salvagewait>
+  <cwp.setting.medical.salvagewait.desc>Protect items a player carried from medical salvage for this long after the player lets go.</cwp.setting.medical.salvagewait.desc>
   <cwp.setting.medical.learn>Learn from treatments</cwp.setting.medical.learn>
   <cwp.setting.medical.learn.desc>An item that didn't help twice is not used for that this round.</cwp.setting.medical.learn.desc>
   <cwp.setting.medical.foreignweight>Other mods' item weight</cwp.setting.medical.foreignweight>
+  <cwp.setting.medical.foreignweight.desc>Limit another mod's medicine to this share of a proven treatment's score for the same condition. At 1, use the declared score.</cwp.setting.medical.foreignweight.desc>
   <cwp.setting.medical.settle>Judge after (s)</cwp.setting.medical.settle>
+  <cwp.setting.medical.settle.desc>Wait this long before judging whether a treatment worked. Medicines that act over time get longer.</cwp.setting.medical.settle.desc>
   <cwp.setting.medical.derive>Derive unknown items</cwp.setting.medical.derive>
   <cwp.setting.medical.derive.desc>Other mods' medical items that declare nothing are used by what their effects do.</cwp.setting.medical.derive.desc>
   <cwp.setting.medical.derivedweight>Derived item weight</cwp.setting.medical.derivedweight>
+  <cwp.setting.medical.derivedweight.desc>Cap a treatment inferred from item effects at this share of a known or explicitly listed treatment's score.</cwp.setting.medical.derivedweight.desc>
   <cwp.setting.medical.verify>Verify treatments</cwp.setting.medical.verify>
   <cwp.setting.medical.verify.desc>A treatment is checked against what it really does before it is chosen.</cwp.setting.medical.verify.desc>
   <cwp.setting.medical.dressings>Old bandages and casts</cwp.setting.medical.dressings>
   <cwp.setting.medical.dressings.desc>On the ward round, in calm: a dirty bandage nothing needs comes off, one over a wound is changed, the cast of a healed limb comes off. Each slows its wearer for good. What holds broken bones stays. Off: as in 2.25.2.</cwp.setting.medical.dressings.desc>
   <cwp.setting.medical.caregivers>Caregivers by</cwp.setting.medical.caregivers>
+  <cwp.setting.medical.caregivers.desc>Use designated medics, stand-ins and first-aiders by role, or allow other crew with suitable skills to help in emergencies.</cwp.setting.medical.caregivers.desc>
   <cwp.setting.outsiderescue.enabled>Enabled</cwp.setting.outsiderescue.enabled>
   <cwp.setting.outsiderescue.enabled.desc>Bots rescue the downed outside the sub.</cwp.setting.outsiderescue.enabled.desc>
   <cwp.setting.outsiderescue.range>Range</cwp.setting.outsiderescue.range>
+  <cwp.setting.outsiderescue.range.desc>Consider downed crew in open water for rescue within this many pixels of the main sub.</cwp.setting.outsiderescue.range.desc>
   <cwp.setting.outsiderescue.hostilegap>Hostile gap</cwp.setting.outsiderescue.hostilegap>
+  <cwp.setting.outsiderescue.hostilegap.desc>Normally wait if an enemy is within this distance in pixels of the rescue. Severe bleeding can justify a smaller gap.</cwp.setting.outsiderescue.hostilegap.desc>
   <cwp.setting.outsiderescue.grip>Hold by the torso</cwp.setting.outsiderescue.grip>
   <cwp.setting.outsiderescue.grip.desc>Under water the one towed is held by the torso as well.</cwp.setting.outsiderescue.grip.desc>
   <cwp.setting.outsiderescue.fullphysics>Full physics while dragging</cwp.setting.outsiderescue.fullphysics>
@@ -885,8 +1192,11 @@
   <cwp.setting.rounds.enabled>Enabled</cwp.setting.rounds.enabled>
   <cwp.setting.rounds.enabled.desc>In calm times the medic visits each crewmate to look them over.</cwp.setting.rounds.enabled.desc>
   <cwp.setting.rounds.interval>Round interval (s)</cwp.setting.rounds.interval>
+  <cwp.setting.rounds.interval.desc>Wait this long before the first medical round and between the starts of later rounds.</cwp.setting.rounds.interval.desc>
   <cwp.setting.rounds.every>Visit again after (s)</cwp.setting.rounds.every>
+  <cwp.setting.rounds.every.desc>Wait this long after examining a crew member before including them in another medical round.</cwp.setting.rounds.every.desc>
   <cwp.setting.rounds.examine>Examine for (s)</cwp.setting.rounds.examine>
+  <cwp.setting.rounds.examine.desc>Spend this long examining each crew member during medical rounds.</cwp.setting.rounds.examine.desc>
   <cwp.setting.rounds.players>Visit players</cwp.setting.rounds.players>
   <cwp.setting.rounds.players.desc>Players are visited too.</cwp.setting.rounds.players.desc>
   <cwp.setting.rounds.passengers>Visit passengers</cwp.setting.rounds.passengers>
@@ -896,21 +1206,31 @@
   <cwp.setting.bloodbank.enabled>Enabled</cwp.setting.bloodbank.enabled>
   <cwp.setting.bloodbank.enabled.desc>The medic draws blood to keep packs aboard.</cwp.setting.bloodbank.enabled.desc>
   <cwp.setting.bloodbank.perperson>Packs per person</cwp.setting.bloodbank.perperson>
+  <cwp.setting.bloodbank.perperson.desc>Aim to stock this many compatible blood packs for each crew member with a known blood type.</cwp.setting.bloodbank.perperson.desc>
   <cwp.setting.bloodbank.oneg>O- kept back</cwp.setting.bloodbank.oneg>
+  <cwp.setting.bloodbank.oneg.desc>Keep this many O- packs in reserve when passengers or untested crew are aboard. Otherwise keep one.</cwp.setting.bloodbank.oneg.desc>
   <cwp.setting.bloodbank.cooldown>Between draws (s)</cwp.setting.bloodbank.cooldown>
+  <cwp.setting.bloodbank.cooldown.desc>Wait this long between draws from one donor. During the wait, leave blood loss from donation untreated.</cwp.setting.bloodbank.cooldown.desc>
   <cwp.setting.bloodbank.players>Draw from players</cwp.setting.bloodbank.players>
+  <cwp.setting.bloodbank.players.desc>Choose whether to ask players to donate by radio. Crew never draw blood from players themselves.</cwp.setting.bloodbank.players.desc>
   <cwp.setting.bloodbank.passengers>Draw from passengers</cwp.setting.bloodbank.passengers>
+  <cwp.setting.bloodbank.passengers.desc>Allow a healthy escort passenger to donate once per round as an emergency last resort, or forbid passenger donations.</cwp.setting.bloodbank.passengers.desc>
   <cwp.setting.bloodbank.unfit>Unfit donor afflictions</cwp.setting.bloodbank.unfit>
+  <cwp.setting.bloodbank.unfit.desc>Enter affliction IDs separated by commas. Any listed condition above zero rules the donor out.</cwp.setting.bloodbank.unfit.desc>
   <cwp.setting.bloodbank.missions>Missions needing blood</cwp.setting.bloodbank.missions>
+  <cwp.setting.bloodbank.missions.desc>List mission IDs that need extra blood packs, separated by commas. Escort missions already increase demand.</cwp.setting.bloodbank.missions.desc>
   <cwp.setting.scanner.enabled>Enabled</cwp.setting.scanner.enabled>
   <cwp.setting.scanner.enabled.desc>Caregivers keep a charged health scanner.</cwp.setting.scanner.enabled.desc>
   <cwp.setting.scanner.priority>Priority</cwp.setting.scanner.priority>
+  <cwp.setting.scanner.priority.desc>Raise this to give servicing medical scanner batteries higher priority.</cwp.setting.scanner.priority.desc>
   <cwp.setting.scanner.helmet>Helmet before scanner</cwp.setting.scanner.helmet>
   <cwp.setting.scanner.helmet.desc>While a helmet is needed, the helmet goes on and the scanner into the bag.</cwp.setting.scanner.helmet.desc>
   <cwp.setting.scanner.wait>Wait for a battery (s)</cwp.setting.scanner.wait>
+  <cwp.setting.scanner.wait.desc>Give a crewmate bringing a charged cell this long to arrive before the caregiver fetches one.</cwp.setting.scanner.wait.desc>
   <cwp.setting.scanner.spares>Charge spares</cwp.setting.scanner.spares>
   <cwp.setting.scanner.spares.desc>Spare scanners at home are kept charged too.</cwp.setting.scanner.spares.desc>
   <cwp.setting.scanner.below>Swap cell below (%)</cwp.setting.scanner.below>
+  <cwp.setting.scanner.below.desc>Replace a scanner cell below this charge percentage. Other gear uses the regular recharge setting.</cwp.setting.scanner.below.desc>
   <cwp.setting.scanner.players>Players' scanners</cwp.setting.scanner.players>
   <cwp.setting.scanner.players.desc>A player's scanner that is empty gets a cell brought.</cwp.setting.scanner.players.desc>
   <cwp.setting.surgery.enabled>Enabled</cwp.setting.surgery.enabled>
@@ -920,6 +1240,7 @@
   <cwp.setting.surgery.shock>Shock beds</cwp.setting.surgery.shock>
   <cwp.setting.surgery.shock.desc>Patients in shock are put by a bed.</cwp.setting.surgery.shock.desc>
   <cwp.setting.surgery.surgery>Who goes to surgery</cwp.setting.surgery.surgery>
+  <cwp.setting.surgery.surgery.desc>For conditions requiring surgery, send nobody, only downed patients, or all eligible patients to a bed.</cwp.setting.surgery.surgery.desc>
   <cwp.setting.surgery.walk>Walk to the bed</cwp.setting.surgery.walk>
   <cwp.setting.surgery.walk.desc>A patient who can walk is asked to.</cwp.setting.surgery.walk.desc>
   <cwp.setting.surgery.lie>Lie down</cwp.setting.surgery.lie>
@@ -931,25 +1252,39 @@
   <cwp.setting.surgery.tellplayers>Tell players</cwp.setting.surgery.tellplayers>
   <cwp.setting.surgery.tellplayers.desc>A player patient is told to come to the bed.</cwp.setting.surgery.tellplayers.desc>
   <cwp.setting.surgery.reach>Arrived within</cwp.setting.surgery.reach>
+  <cwp.setting.surgery.reach.desc>Count a patient as delivered within this fraction of the bed's effective range from the centre. A value of 0.75 means three quarters.</cwp.setting.surgery.reach.desc>
   <cwp.setting.surgery.keep>Kept within</cwp.setting.surgery.keep>
+  <cwp.setting.surgery.keep.desc>After arrival, move the patient back only if they drift beyond this share of the bed's effective range.</cwp.setting.surgery.keep.desc>
   <cwp.setting.surgery.margin>Margin (s)</cwp.setting.surgery.margin>
+  <cwp.setting.surgery.margin.desc>Before moving a patient, allow this much survival time beyond the trip. Give care on the spot if time is too short.</cwp.setting.surgery.margin.desc>
   <cwp.setting.surgery.wait>Wait (s)</cwp.setting.surgery.wait>
+  <cwp.setting.surgery.wait.desc>Limit how long a patient who walked to the bed waits for surgery. An operation in progress extends the wait.</cwp.setting.surgery.wait.desc>
   <cwp.setting.surgery.recall>Recall (s)</cwp.setting.surgery.recall>
+  <cwp.setting.surgery.recall.desc>After a patient is moved away or finishes waiting, pause this long before calling them back to the bed.</cwp.setting.surgery.recall.desc>
   <cwp.setting.surgery.cooldown>Cooldown (s)</cwp.setting.surgery.cooldown>
+  <cwp.setting.surgery.cooldown.desc>Pause before retrying an interrupted transfer or unsuccessful operation to avoid repeated interruptions to other care.</cwp.setting.surgery.cooldown.desc>
   <cwp.setting.surgery.surgeryeta>Longest drag (s)</cwp.setting.surgery.surgeryeta>
+  <cwp.setting.surgery.surgeryeta.desc>Skip a transfer for surgery alone if dragging the patient would take longer than this.</cwp.setting.surgery.surgeryeta.desc>
   <cwp.setting.surgery.operate>Operate</cwp.setting.surgery.operate>
   <cwp.setting.surgery.operate.desc>Bots operate using medical.xml's operations. Needs the work board's job kind: with the board off, in shadow or without job there is no CWP surgery (an open incision still gets a radio call for help). Off: patients are only put by the bed.</cwp.setting.surgery.operate.desc>
   <cwp.setting.surgery.inplace>Operate in place</cwp.setting.surgery.inplace>
+  <cwp.setting.surgery.inplace.desc>When no bed is available, allow surgery on the spot only for unconscious patients or disable it entirely.</cwp.setting.surgery.inplace.desc>
   <cwp.setting.surgery.skillopen>Skill to open</cwp.setting.surgery.skillopen>
+  <cwp.setting.surgery.skillopen.desc>Require this skill level to make, retract and close an incision. Neurotrauma uses its surgery skill.</cwp.setting.surgery.skillopen.desc>
   <cwp.setting.surgery.skilldeep>Skill for deep steps</cwp.setting.surgery.skilldeep>
+  <cwp.setting.surgery.skilldeep.desc>Require this skill level for deeper steps such as drilling bone, fixation and implants.</cwp.setting.surgery.skilldeep.desc>
   <cwp.setting.surgery.procedures>Procedures</cwp.setting.surgery.procedures>
+  <cwp.setting.surgery.procedures.desc>Enter all to allow every defined procedure, or list allowed procedure IDs separated by commas, such as ribs,skull.</cwp.setting.surgery.procedures.desc>
   <cwp.setting.surgery.kit>Surgical kit tools</cwp.setting.surgery.kit>
   <cwp.setting.surgery.kit.desc>A surgical kit's tools count.</cwp.setting.surgery.kit.desc>
   <cwp.setting.surgery.closeup>Close up</cwp.setting.surgery.closeup>
   <cwp.setting.surgery.closeup.desc>Someone else closes a patient left open.</cwp.setting.surgery.closeup.desc>
   <cwp.setting.surgery.closeupdelay>Close up after (s)</cwp.setting.surgery.closeupdelay>
+  <cwp.setting.surgery.closeupdelay.desc>If the surgeon leaves or collapses and the incision stays open this long, find someone else to close it.</cwp.setting.surgery.closeupdelay.desc>
   <cwp.setting.surgery.shockabort>Stop at shock</cwp.setting.surgery.shockabort>
+  <cwp.setting.surgery.shockabort.desc>Stop the operation and close the incision when traumatic shock reaches this level.</cwp.setting.surgery.shockabort.desc>
   <cwp.setting.surgery.maxattempts>Most tries per step</cwp.setting.surgery.maxattempts>
+  <cwp.setting.surgery.maxattempts.desc>Give up a surgical step after this many attempts without effect.</cwp.setting.surgery.maxattempts.desc>
   <cwp.setting.surgery.outsiders>Operate on outsiders</cwp.setting.surgery.outsiders>
   <cwp.setting.surgery.outsiders.desc>A passenger under full care who is down is operated on like a crewmate.</cwp.setting.surgery.outsiders.desc>
   <cwp.setting.surgery.arrestfirst>Arrest first</cwp.setting.surgery.arrestfirst>
@@ -965,7 +1300,9 @@
   <cwp.setting.triage.enabled>Enabled</cwp.setting.triage.enabled>
   <cwp.setting.triage.enabled.desc>Patients are ranked by how soon they get worse.</cwp.setting.triage.enabled.desc>
   <cwp.setting.triage.soon>Urgent within (s)</cwp.setting.triage.soon>
+  <cwp.setting.triage.soon.desc>Treat a patient as urgent if they may pass out within this time, even at high vitality.</cwp.setting.triage.soon.desc>
   <cwp.setting.triage.horizon>Forecast horizon (s)</cwp.setting.triage.horizon>
+  <cwp.setting.triage.horizon.desc>Forecast each patient's condition this far ahead. Give priority to those likely to die within that time.</cwp.setting.triage.horizon.desc>
   <cwp.setting.triage.vitals>Neurotrauma vital signs</cwp.setting.triage.vitals>
   <cwp.setting.triage.vitals.desc>Neurotrauma's vital signs count whatever the vitality.</cwp.setting.triage.vitals.desc>
   <cwp.setting.triage.arrest>Forecast arrest</cwp.setting.triage.arrest>
@@ -973,11 +1310,15 @@
   <cwp.setting.watch.enabled>Enabled</cwp.setting.watch.enabled>
   <cwp.setting.watch.enabled.desc>Small wounds that heal on their own are watched first, not treated.</cwp.setting.watch.enabled.desc>
   <cwp.setting.watch.rise>Rising rate</cwp.setting.watch.rise>
+  <cwp.setting.watch.rise.desc>Count a condition as worsening when its strength rises by more than this many points per minute.</cwp.setting.watch.rise.desc>
   <cwp.setting.watch.hold>Hold treat (s)</cwp.setting.watch.hold>
+  <cwp.setting.watch.hold.desc>After switching to treatment, wait at least this long before considering observation again.</cwp.setting.watch.hold.desc>
   <cwp.setting.watch.recheck>Must shrink within (s)</cwp.setting.watch.recheck>
+  <cwp.setting.watch.recheck.desc>Reconsider treatment if a watched condition fails to improve within this time. Individual condition limits take precedence.</cwp.setting.watch.recheck.desc>
   <cwp.setting.watch.players>Watch players</cwp.setting.watch.players>
   <cwp.setting.watch.players.desc>Players' wounds are watched too.</cwp.setting.watch.players.desc>
   <cwp.setting.watch.reserve>Medicine kept for danger</cwp.setting.watch.reserve>
+  <cwp.setting.watch.reserve.desc>Reserve this many doses of each medicine for patients in danger. Set to 0 to keep no reserve.</cwp.setting.watch.reserve.desc>
   <cwp.setting.doorways.enabled>Enabled</cwp.setting.doorways.enabled>
   <cwp.setting.doorways.enabled.desc>Door courtesy, closing behind and patrolling outer doors.</cwp.setting.doorways.enabled.desc>
   <cwp.setting.doorways.courtesy>Courtesy</cwp.setting.doorways.courtesy>
@@ -987,21 +1328,27 @@
   <cwp.setting.doorways.closebehind>Close behind</cwp.setting.doorways.closebehind>
   <cwp.setting.doorways.closebehind.desc>The last bot through closes it.</cwp.setting.doorways.closebehind.desc>
   <cwp.setting.doorways.delay>Close after (s)</cwp.setting.doorways.delay>
+  <cwp.setting.doorways.delay.desc>Send someone to close a door after it has stood open and unused for this long.</cwp.setting.doorways.delay.desc>
   <cwp.setting.doorways.priority>Priority</cwp.setting.doorways.priority>
+  <cwp.setting.doorways.priority.desc>Raise this to put closing unused doors ahead of more tasks.</cwp.setting.doorways.priority.desc>
   <cwp.setting.doorways.idlespread>Spread idle crew</cwp.setting.doorways.idlespread>
   <cwp.setting.doorways.idlespread.desc>Idle bots pick rooms with fewer idle crewmates, and don't stand in doorways or on ladders.</cwp.setting.doorways.idlespread.desc>
   <cwp.setting.helm.enabled>Enabled</cwp.setting.helm.enabled>
   <cwp.setting.helm.enabled.desc>When you leave the helm while moving, the autopilot holds and a bot takes the helm.</cwp.setting.helm.enabled.desc>
   <cwp.setting.helm.priority>Priority</cwp.setting.helm.priority>
+  <cwp.setting.helm.priority.desc>Raise this to give helm watch priority over more of the crew's other duties.</cwp.setting.helm.priority.desc>
   <cwp.setting.helm.delay>Delay (s)</cwp.setting.helm.delay>
+  <cwp.setting.helm.delay.desc>When the player leaves a manual helm and the sub is still moving, wait this long before taking over.</cwp.setting.helm.delay.desc>
   <cwp.setting.helm.outside>When someone goes out</cwp.setting.helm.outside>
   <cwp.setting.helm.outside.desc>Also when someone goes outside the sub.</cwp.setting.helm.outside.desc>
   <cwp.setting.helm.crew>Send a bot</cwp.setting.helm.crew>
   <cwp.setting.helm.crew.desc>Also send a bot to the helm. Off: only the autopilot holds.</cwp.setting.helm.crew.desc>
   <cwp.setting.helm.speed>Moving above (m/s)</cwp.setting.helm.speed>
+  <cwp.setting.helm.speed.desc>Treat the sub as still moving if it exceeds this speed in metres per second when the player leaves manual steering.</cwp.setting.helm.speed.desc>
   <cwp.setting.trail.enabled>Enabled</cwp.setting.trail.enabled>
   <cwp.setting.trail.enabled.desc>Bots coming back aboard report and settle in.</cwp.setting.trail.enabled.desc>
   <cwp.setting.trail.report>Report interval (s)</cwp.setting.trail.report>
+  <cwp.setting.trail.report.desc>Report progress this often on the way back. At zero, report only when stuck or back aboard.</cwp.setting.trail.report.desc>
   <cwp.setting.trail.settle>Settle in a room</cwp.setting.trail.settle>
   <cwp.setting.trail.settle.desc>Coming aboard ends in a proper room, not in the hatch or airlock.</cwp.setting.trail.settle.desc>
   <cwp.setting.selfrescue.enabled>Enabled</cwp.setting.selfrescue.enabled>
@@ -1011,7 +1358,9 @@
   <cwp.setting.selfrescue.cutwalls>Cut walls outside</cwp.setting.selfrescue.cutwalls>
   <cwp.setting.selfrescue.cutwalls.desc>Outside the sub, a stuck bot may cut the hull.</cwp.setting.selfrescue.cutwalls.desc>
   <cwp.setting.selfrescue.breachafter>Cut after stuck events</cwp.setting.selfrescue.breachafter>
+  <cwp.setting.selfrescue.breachafter.desc>Consider cutting a blocked door only after getting stuck this many times at the same spot aboard, if door cutting is allowed.</cwp.setting.selfrescue.breachafter.desc>
   <cwp.setting.selfrescue.blockseconds>Block seconds</cwp.setting.selfrescue.blockseconds>
+  <cwp.setting.selfrescue.blockseconds.desc>Avoid the blocked stretch of route for this long while looking for another way. Set to 0 to leave the route open.</cwp.setting.selfrescue.blockseconds.desc>
   <cwp.setting.selfrescue.clearitems>Clear items</cwp.setting.selfrescue.clearitems>
   <cwp.setting.selfrescue.clearitems.desc>Something lying in the way is carried off.</cwp.setting.selfrescue.clearitems.desc>
   <cwp.setting.selfrescue.nudge>Nudge</cwp.setting.selfrescue.nudge>
@@ -1037,7 +1386,9 @@
   <cwp.setting.teamwork.ashore>Fetch the downed from an outpost</cwp.setting.teamwork.ashore>
   <cwp.setting.teamwork.ashore.desc>Docked at a friendly outpost, a bot carries a player or crewmate who is down in there back aboard; nobody is sent with someone hostile near. Off: nobody goes.</cwp.setting.teamwork.ashore.desc>
   <cwp.setting.teamwork.skillgap>Skill gap (%)</cwp.setting.teamwork.skillgap>
+  <cwp.setting.teamwork.skillgap.desc>Consider a takeover only when the helper's success chance is at least this many percentage points higher.</cwp.setting.teamwork.skillgap.desc>
   <cwp.setting.teamwork.range>Range (m)</cwp.setting.teamwork.range>
+  <cwp.setting.teamwork.range.desc>Look for help within this distance in metres. A wider search may find someone farther away who takes longer to arrive.</cwp.setting.teamwork.range.desc>
   <cwp.setting.partners.medic>A second at your patient</cwp.setting.partners.medic>
   <cwp.setting.partners.medic.desc>While you treat someone, a bot brings what you lack and tells you what saves the life and how long is left; the patient stays yours.</cwp.setting.partners.medic.desc>
   <cwp.setting.partners.spotter>A spotter at your gun</cwp.setting.partners.spotter>
@@ -1059,8 +1410,11 @@
   <cwp.setting.lending.askplayers>Ask players</cwp.setting.lending.askplayers>
   <cwp.setting.lending.askplayers.desc>Ask a player on the radio when only they have it.</cwp.setting.lending.askplayers.desc>
   <cwp.setting.lending.wait>Wait (s)</cwp.setting.lending.wait>
+  <cwp.setting.lending.wait.desc>When only a player has the needed item, wait this long after asking to borrow it.</cwp.setting.lending.wait.desc>
   <cwp.setting.homestock.stationkeep>Outpost keeps</cwp.setting.homestock.stationkeep>
+  <cwp.setting.homestock.stationkeep.desc>Leave this many units at the outpost when the sub draws a supply with no stock target of its own there.</cwp.setting.homestock.stationkeep.desc>
   <cwp.setting.homestock.maxjobs>Jobs at once</cwp.setting.homestock.maxjobs>
+  <cwp.setting.homestock.maxjobs.desc>Offer up to this many transfer jobs at once when restocking at home. Crafting still runs one job per fabricator.</cwp.setting.homestock.maxjobs.desc>
   <cwp.setting.homestock.append>Your targets add to the defaults</cwp.setting.homestock.append>
   <cwp.setting.homestock.append.desc>Your &lt;Target&gt; rows are added to the built-in targets instead of replacing them. Off: your rows replace the whole built-in list.</cwp.setting.homestock.append.desc>
   <!-- 2.22.8 (C0, SPEC-2.22.8 §8, FIXPLAN-1218 §3.1-§3.3) -->

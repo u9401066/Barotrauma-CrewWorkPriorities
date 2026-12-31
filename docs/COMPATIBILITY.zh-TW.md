@@ -23,7 +23,7 @@ flowchart LR
         VC["物品、病症、<br/>指令、潛艇"]
     end
     subgraph C["CWP（伺服器或單人遊戲）"]
-        CP["101 個 Harmony 補丁<br/>（tools/patchlist.txt）"]
+        CP["伺服器 101 個補丁<br/>客戶端 104 個補丁<br/>（tools/patchlist.txt）"]
         CR["依功能辨識：<br/>ItemCatalog、Weapons、medical.xml"]
         CI["認得的模組一張表：<br/>Integrations/（模組）/integration.xml，<br/>每個一個開關，auto 或 off"]
         CC["相容性報告：<br/>[CWP 相容]、cwp_compat"]
@@ -53,7 +53,7 @@ flowchart LR
 - **依功能辨識模組內容，不靠名稱。** 武器看元件和彈藥需求（照原版的讀法，`tags=` 也讀）、藥品看治療資料、潛水裝和氧氣瓶看標籤、
   櫃子看裝什麼和放在哪、出口看門和開口。`cwp_catalog` 會輸出每個物品被歸成什麼；辨識錯的武器用 `priorities.xml` 的 `<Weapon>` 修正。
   每個部分的細節和哪些不是自動的：[其他模組的物品](MOD-ITEMS.zh-TW.md)。
-- **只改行為，補丁彼此隔離。** 101 個 Harmony 補丁改到 98 個原版方法（2.26.0，`tools/patchlist.txt`；遊戲本體 102 個，2.27.0 起 103 個），幾乎都只針對 bot 行為（工作優先度與條件、戰鬥、急救、移動、收納）。
+- **只改行為，補丁彼此隔離。** 伺服器用 101 個補丁修改 98 個方法，客戶端用 104 個補丁修改 101 個方法（2.27.0，`tools/patchlist.txt`），幾乎都只針對 bot 行為（工作優先度與條件、戰鬥、急救、移動、收納）。
   某個功能出錯會被記錄下來，不影響其他功能；某個原版方法不存在了只停用那一個補丁。
 - **只在伺服器端執行。** 全部在模擬 bot 的那一端（伺服器或單人遊戲）；只在用戶端的模組（畫面、HUD、效能外掛）碰不到它。
 - **每個功能都能關**（該段 `enabled="false"`），跟別的模組打架時可以只關那一部分。
@@ -156,6 +156,7 @@ Neurotrauma 還會照它的程式找，所以換了名字的本機複本也行�
 | NT Medical Records | `ntrecords` | 3843082391 | 1.4.1 | 醫療包 |
 | NTCS Mission Expansion | `ntmissions` | 3835893756 | 0.3.0 | 醫療包 |
 | NTCS Gene Adaptation | `ntgenes` | 3774500993 | 1.5.0 | 醫療包 |
+| Real Sonar | `realsonar` | 2936760984 | 2.1.1 | 只辨認已啟用套件的一般與定向聲納脈衝。`off` 恢復原本的爆炸判定。聲音、受傷與暈眩照原模組運作。 |
 | Enhanced Immersion | – | 2968896556 | 1.0.27 | 只認出 |
 | Complete Global Darkness | – | 2874526487 | 1.0.6 | 只認出 |
 
@@ -201,8 +202,8 @@ F3 的清單，只計數。只有那個清單少了它：遊戲自己的 `Consol
 開發和遊玩時啟用約 70 個模組，包括：Enhanced Armaments、DynamicEuropa、More Content for Europa、Barotraumatic、
 EK Mods - Definitive Edition、Improved Husks、Artifacts and Ruins Enhanced、Medkits Assorted、Movable and Sellable Wrecks、
 Deep Sea Warfare、Better Exosuit、Soundproof Walls、Press-R-to-Reload、HealthTimer、PerformanceEnhancement，以及多個潛艇包
-（K-01 Nautilus、K-02 Cataphract、Barreleye…）。其中只有 PerformanceEnhancement 和 CWP 改到同一個原版方法
-（`Ragdoll.UpdateRagdoll`），而且它只在用戶端執行，CWP 在用戶端不作用。逐一確認過的：
+（K-01 Nautilus、K-02 Cataphract、Barreleye…）。PerformanceEnhancement 0.89.7 與 CWP 都掛接用戶端的
+`Ragdoll.UpdateRagdoll` 和 `GUI.TogglePauseMenu`。後者會新增選單控制項，宜在單人遊戲核對。
 
 | 模組 | 結果 |
 | --- | --- |
@@ -210,7 +211,7 @@ Deep Sea Warfare、Better Exosuit、Soundproof Walls、Press-R-to-Reload、Healt
 | Home & Harbor（DLC） | 攻擊艇（「債台高築」的債主、聯盟和分離派的攻擊）的船員是 Team2，原版的 `IsOnPlayerTeam` 把它算成玩家隊；2.21.2 起 CWP 改問 `OnOurTeam()`（主艦那一隊），所以他們是敵人：開火協同裡是有武器的敵人，值班和砲塔看得到的威脅。2.21.3 的戰備換裝要等這種船的船員成為追蹤中的接觸，接近時才會先換；30 公尺內有敵人卻沒人追蹤的船會回報（【戰備】「敵船沒被追蹤到」，監看 M-B10）。還沒在回合裡看過。 |
 | Improved Husks | 覆寫了 `huskinfection`；CWP 的畫皮邏輯靠名稱與抗性運作，不受影響。 |
 | Medkits Assorted | 它的醫療包放得進口袋；CWP 的口袋邏輯適用任何容器。 |
-| PerformanceEnhancement | 只在用戶端執行，不影響跑 CWP 的伺服器。單人遊戲時不要開它的「跳過畫面外角色更新」類選項（畫面外的 bot 會變遲鈍）。 |
+| PerformanceEnhancement | 只在用戶端執行。若提示 LuaCs 也掛接 `MapEntity.UpdateAll`，將 `clientMapEntityUpdateInterval` 設為 1，可能增加 CPU 負載。單人遊戲請保留畫面外角色更新。 |
 
 ## 換潛艇
 

@@ -22,16 +22,19 @@ namespace CrewWorkPriorities
         /// <summary>A cartridge went in for this test (for the log and the test harness).</summary>
         public bool Loaded { get; private set; }
         private readonly float priority;
+        private readonly WorkKey key;
         private AIObjectiveGetItem getItem, getCartridge;
         private AIObjectiveGoTo goTo;
         /// <summary>No cartridge to be had (none aboard, or it wouldn't go in): tested without one.</summary>
         private bool noCartridge;
 
-        public AIObjectiveBloodTest(Character character, AIObjectiveManager manager, Character target, float priority) : base(character, manager, 1f)
+        public AIObjectiveBloodTest(Character character, AIObjectiveManager manager, Character target, float priority,
+            ErrandSource source = ErrandSource.BloodTyping) : base(character, manager, 1f)
         {
             AbandonWhenCannotCompleteSubObjectives = false;
             Target = target;
             this.priority = priority;
+            key = new WorkKey(WorkKind.Job, target?.ID ?? 0, (int)source);
         }
 
         public override float GetPriority()
@@ -54,21 +57,28 @@ namespace CrewWorkPriorities
 
         public override void Act(float deltaTime)
         {
-            // Neurotrauma's own check is on the charge itself (condition), not the percentage.
-            var analyser = character.Inventory?.FindItem(i => i.Prefab.Identifier == BloodTypes.Analyser && i.Condition >= BloodTypes.AnalyserCharge, recursive: true);
+            var analyser = BloodTypes.InHand(character, BloodTypes.Analyser);
             if (analyser == null)
             {
-                TryAddSubObjective(ref getItem, () => new AIObjectiveGetItem(character, BloodTypes.Analyser, objectiveManager, equip: true),
+                if (getItem != null && !subObjectives.Contains(getItem)) { getItem = null; }
+                if (getItem != null) { return; }
+                var fetch = BloodTypes.FetchFor(this, character, objectiveManager, BloodTypes.Analyser, key);
+                if (fetch == null) { Fail("拿不到能用的血液分析儀"); return; }
+                TryAddSubObjective(ref getItem, () => fetch,
                     onCompleted: () => RemoveSubObjective(ref getItem),
                     onAbandon: () => Fail("拿不到能用的血液分析儀"));
                 return;
             }
             if (!noCartridge && !Loaded && analyser.OwnInventory is ItemInventory slot && slot.IsEmpty() && CardFits(Target))
             {
-                var cartridge = character.Inventory.FindItem(i => i.Prefab.Identifier == Cartridge, recursive: true);
+                var cartridge = BloodTypes.InHand(character, Cartridge);
                 if (cartridge == null)
                 {
-                    TryAddSubObjective(ref getCartridge, () => new AIObjectiveGetItem(character, Cartridge, objectiveManager, equip: false),
+                    if (getCartridge != null && !subObjectives.Contains(getCartridge)) { getCartridge = null; }
+                    if (getCartridge != null) { return; }
+                    var fetch = BloodTypes.FetchFor(this, character, objectiveManager, Cartridge, key);
+                    if (fetch == null) { noCartridge = true; return; }
+                    TryAddSubObjective(ref getCartridge, () => fetch,
                         onCompleted: () => RemoveSubObjective(ref getCartridge),
                         onAbandon: () =>
                         {

@@ -3,7 +3,7 @@
 
 Every `[CWP <tag>]` CWP prints, by the log area `cwp_log <area> key|detail|off` and `<Logging detail>` open (`Foundation/Diagnostics/LogAreas.cs`). **Key** tags print by default; the others are detail lines of their area (every line also goes to the log file). The lines follow the player's language, the tags stay as they are. 每個 `[CWP 標籤]` 屬於哪一區、預設是否顯示、在哪些檔案印出；內容跟著玩家的語言，標籤不變。
 
-144 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
+146 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
 
 Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報告`, `效能`, `自檢`, `手術`, `留船`, `潛水裝`, `駕駛`, `出港`, `庫存`.
 
@@ -52,7 +52,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 
 | Tag | In English | Key | Printed in |
 | --- | --- | --- | --- |
-| `[CWP 乘客]` | passengers |  | `Medical/FirstAid/Passengers.Care.cs`, `Medical/FirstAid/Passengers.Dwellers.cs`, `Medical/FirstAid/Passengers.cs` |
+| `[CWP 乘客]` | passengers |  | `Medical/FirstAid/Passengers.Care.cs`, `Medical/FirstAid/Passengers.Choice.cs`, `Medical/FirstAid/Passengers.Dwellers.cs`, `Medical/FirstAid/Passengers.cs` |
 | `[CWP 互助]` | mutual aid |  | `Medical/BuddyAid/AIObjectiveBuddyAir.cs`, `Medical/BuddyAid/BuddyAid.Board.cs`, `Medical/BuddyAid/BuddyAid.BoardDoors.cs`, `Medical/BuddyAid/BuddyAid.Doors.cs` and 2 more |
 | `[CWP 傷兵]` | casualties |  | `Medical/Casualty/AIObjectiveSeekCare.cs`, `Medical/Casualty/Casualty.Machine.cs`, `Medical/Casualty/Casualty.cs` |
 | `[CWP 傷勢]` | injuries |  | `Medical/Triage/Triage.cs` |
@@ -133,6 +133,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 裝備]` | equipment |  | `Dev/DevTest.WearRatingSmoke.cs`, `Logistics/Outfit/Outfit.Durability.cs`, `Logistics/Outfit/Outfit.Threats.cs`, `Work/Loadout/Loadout.PutAway.cs` |
 | `[CWP 裝置]` | devices |  | `App/Outcomes/Outcomes.PlayerFirst.cs` |
 | `[CWP 製造]` | fabrication |  | `Work/Fabrication/Fabrication.Board.cs` |
+| `[CWP 貨位]` |  |  | `Logistics/CargoSpace/CargoSpace.cs`, `Teamwork/Requests/PlayerRequests.Decisions.cs` |
 | `[CWP 雜務]` | chores |  | `Board/Jobs/BoardJobs.Chores.cs`, `Board/Jobs/BoardJobs.Legacy.cs`, `Logistics/Storage/FloorSweep.Board.cs`, `Logistics/Storage/Tidy.Board.cs` |
 
 ## Home
@@ -174,6 +175,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 感知]` | perception |  | `Crew/Awareness/Awareness.CatchUp.cs`, `Teamwork/SubAlert/SubAlert.Tell.cs` |
 | `[CWP 線索]` | clues |  | `Crew/Awareness/Awareness.Clues.cs` |
 | `[CWP 船況]` | ship report |  | `Board/Ship/ShipMode.cs`, `Teamwork/SubAlert/SubAlert.Groups.cs`, `Teamwork/SubAlert/SubAlert.cs` |
+| `[CWP 請示]` |  |  | `Teamwork/Conversation/CrewDecisions.cs` |
 | `[CWP 通報]` | reports |  | `Teamwork/SubAlert/SubAlert.Air.cs`, `Teamwork/SubAlert/SubAlert.AirForecast.cs` |
 
 ## Safety

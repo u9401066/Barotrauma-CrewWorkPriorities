@@ -309,8 +309,8 @@ def settings_doc(repo, tsv):
     out = [HEADER, '# Settings / 設定\n\n',
            'Every key of the settings schema, by the settings window\'s tab, in the order the schema creates them. The notes '
            'are the first sentence of the key\'s note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game '
-           'documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 '
-           '`priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。\n\n',
+           'documentation), falling back to the in-game tooltip. **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 '
+           '`priorities.xml` 該鍵說明的第一句，缺少時取設定視窗的說明。功能開關關掉＝原版。\n\n',
            f'{len(rows)} keys: ' + ', '.join(f'{k} {counts[k]}' for k in ('Feature', 'Ops', 'Value', 'Restore') if k in counts)
            + f'; {len(kept)} kept restore switches, {len(retired)} retired keys (both below).\n\n',
            'Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, '
@@ -337,7 +337,7 @@ def settings_doc(repo, tsv):
                 # so does a key whose schema default is not a literal ("?", e.g. toppriority's LowestOrderPriority - 1).
                 f'`{name}`', KIND_WORDS[kind], cell(r['default'] if r['default'] not in ('', '?') else shipped.get(r['key'], r['default'])),
                 cell(span), APPLIES[layout.applies(r)],
-                cell(en.get(r['label'], '')), cell(zh.get(r['label'], '')), cell(note.get(r['key'], ''))]) + ' |\n')
+                cell(en.get(r['label'], '')), cell(zh.get(r['label'], '')), cell(note.get(r['key']) or zh.get(r['label'] + '.desc', ''))]) + ' |\n')
     out.append('\n## Kept restore switches / 暫留的還原開關\n\n')
     out.append('Kept until 2.23 decides (D-10.1: no owner round on 2.22.8 or 2.22.9 yet). 留到 2.23 決定。\n\n')
     out.append('| Key | Added | Reason |\n| --- | --- | --- |\n')

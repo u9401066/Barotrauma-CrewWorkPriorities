@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.cargo.ask>Свободных мест на стеллажах [free]. Можно убрать снаряжение ([n] шт.) — водолазные костюмы и ящики с боеприпасами для турелей. Освободить места — !cargo clear, оставить как есть — !cargo skip.</cwpline.cargo.ask>
+  <cwpline.cargo.mission>Выбрана доставка груза. Свободных мест на стеллажах [free]. Убрать снаряжение ([n] шт.)? Введите !cargo clear или !cargo skip.</cwpline.cargo.mission>
+  <cwpline.cargo.help>Проверить места — !cargo status, убрать водолазные костюмы и боеприпасы для турелей — !cargo clear, остановить работу и снять бронь — !cargo skip.</cwpline.cargo.help>
+  <cwpline.cargo.status>Свободных мест на стеллажах [free]. Можно убрать [n] шт. Брони нет.</cwpline.cargo.status>
+  <cwpline.cargo.working>Освобождаем стеллажи. Свободных мест [free], осталось перенести [n] шт. Для отмены введите !cargo skip.</cwpline.cargo.working>
+  <cwpline.cargo.reserved>До отхода держим [free] мест свободными. Можно убрать ещё [n] шт. Снять бронь — !cargo skip.</cwpline.cargo.reserved>
+  <cwpline.cargo.none>Свободных мест на стеллажах [free]. Костюмов и ящиков с боеприпасами для турелей, которые можно убрать, нет.</cwpline.cargo.none>
+  <cwpline.cargo.start>Есть! Следующие пять минут свободные члены экипажа будут убирать вещи в подходящие шкафы. Срочные дела важнее. Ход работы — !cargo status, отмена — !cargo skip.</cwpline.cargo.start>
+  <cwpline.cargo.skip>До отхода больше не спрашиваем, вещи не переносим и места не бронируем. Передумаете — введите !cargo clear.</cwpline.cargo.skip>
+  <cwpline.cargo.done>Убрали всё, что могли. Свободных мест [free]. Держим их до отхода. Снять бронь — !cargo skip.</cwpline.cargo.done>
+  <cwpline.cargo.timeout>Пять минут истекли. Перенос остановлен, бронь снята. Свободных мест [free]. Проверьте, есть ли место в других шкафах, и попробуйте снова.</cwpline.cargo.timeout>
+  <cwpline.cargo.left>Отошли от аванпоста. Перенос остановлен, бронь снята.</cwpline.cargo.left>
+  <cwpline.cargo.denied>Решают капитан, хост или администратор. Если их нет, решение принимает игрок, которого выбрал экипаж.</cwpline.cargo.denied>
+  <cwpline.cargo.port>Чтобы попросить экипаж освободить места, пристыкуйтесь к аванпосту с магазином.</cwpline.cargo.port>
+  <cwpline.cargo.off>Чтобы освобождать и бронировать места, включите «Хранение» и «Возвращать в свою зону».</cwpline.cargo.off>
+  <cwpline.cargo.jobs>Чтобы освобождать и бронировать места, включите «Мелкие дела распределяет доска задач» (jobswave2).</cwpline.cargo.jobs>
+  <cwpline.cargo.disabled>Экипаж больше не принимает просьбы игроков. Перенос остановлен, бронь снята.</cwpline.cargo.disabled>
+  <cwpline.choice.delivery>Выбрана доставка. На стеллажах свободно мест — [free]. Убрать скафандры и ящики с боеприпасами ([n] шт.) и оставить место до отплытия?</cwpline.choice.delivery>
+  <cwpline.choice.cargo>На стеллажах свободно мест — [free]. Убрать скафандры и ящики с боеприпасами ([n] шт.) и оставить место для груза до отплытия?</cwpline.choice.cargo>
+  <cwpline.choice.passenger>Осталась одна доза препарата «[item]». Можно использовать её для лечения пассажира [patient] от недуга «[problem]»?</cwpline.choice.passenger>
+  <cwpline.choice.ore>Мы принесли руду «[ore]» ([count] шт.). Переработать её, чтобы получить [products]?</cwpline.choice.ore>
+</infotexts>

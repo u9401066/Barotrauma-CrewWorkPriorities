@@ -31,8 +31,16 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void Publish(double now)
         {
+            // Revoke queued jobs immediately when consent expires or a player moves either end.
+            for (int i = moves.Count - 1; i >= 0; i--)
+            {
+                var m = moves[i];
+                if (m.Cargo && m.Bot == null && (!CargoSpace.Clearing || !CargoOccupant(m.From, m.Item, now) ||
+                    !CargoFurniture(m.From) || !CargoFurniture(m.To) || !StillFits(m))) { moves.RemoveAt(i); }
+            }
             if (!BoardJobs.Wave2 || !Settings.Enabled || !Settings.Reshelve || !Config.Enabled || !Config.IsAuthority || !ShipMode.Gate(ShipGate.Chores)) { return; }
             FindSales(now);
+            FindCargoMove(now);
             if (moves.Count == 0) { return; }
             DropStale(now);
             // 2.25.0 (play 12-22: 226 grants, 61 moves done): none beyond the moves at once, nor one that has no room any more.
@@ -70,9 +78,10 @@ namespace CrewWorkPriorities
             {
                 Offer = BoardJobs.ChoreOffer(job.Item.ID, Source, label, "Storage", Settings.ReshelvePriority, WorkClass.Chore, job.From.Item.CurrentHull),
                 Appraise = (bot, offer) => Appraise(bot, move),
-                Can = bot => move.From.Item.HasAccess(bot) && move.To.Item.HasAccess(bot) && !Unreachable(bot, move.To.Item),
+                Can = bot => move.Cargo ? CargoReady(move, bot) : move.From.Item.HasAccess(bot) && move.To.Item.HasAccess(bot) && !Unreachable(bot, move.To.Item),
                 ActFor = bot => ActFor(bot, move),
-                Wanted = () => moves.Contains(move) && (move.Bot != null || (Settings.Enabled && Settings.Reshelve && ShipMode.Gate(ShipGate.Chores) && !move.Item.Removed)),
+                Wanted = () => moves.Contains(move) && (move.Bot != null || (Settings.Enabled && Settings.Reshelve && ShipMode.Gate(ShipGate.Chores) &&
+                    !move.Item.Removed && (!move.Cargo || (CargoSpace.Clearing && move.Item.Container == move.From.Item)))),
                 Closed = (bot, cause, why) => Closed(move, bot, cause, why),
                 Group = Group,
                 AtOnce = MaxMoves,
@@ -150,6 +159,11 @@ namespace CrewWorkPriorities
         {
             if (bot.CurrentHull == null || !HomeScope.IsHome(bot.Submarine) || HomeScope.PlaceOf(bot.Submarine) != m.From.Place) { return Appraisal.Blocked("不在這個家"); }
             if (bot.Inventory is not CharacterInventory inv || !HasFreeSlot(inv)) { return Appraisal.Blocked("口袋滿了"); }
+            if (m.Cargo)
+            {
+                if (!CargoReady(m, bot)) { return Appraisal.Blocked("目前不能搬這件裝備"); }
+                return ChoreBoard.Trip(bot, m.From.Item.CurrentHull, m.To.Item.CurrentHull, WorkClass.Chore, m.Item.ID);
+            }
             if (!m.From.Item.HasAccess(bot)) { return Appraisal.Blocked("打不開這個櫃子"); }
             // 2.25.0: found by a bot with the key, granted to one without it (12-22: magazines for the locked cabinet, given up twice).
             if (!m.To.Item.HasAccess(bot) || Unreachable(bot, m.To.Item)) { return Appraisal.Blocked("打不開或走不到要放的櫃子"); }
@@ -167,8 +181,13 @@ namespace CrewWorkPriorities
             if (manager == null || m.Bot != null || !ShipMode.Gate(ShipGate.Chores) || !moves.Contains(m)) { return null; }
             if (Running(null) >= MaxMoves || bot.Inventory is not CharacterInventory inv || !HasFreeSlot(inv) || DivingGear.OrderKeepsGear(manager)) { return null; }
             if (!(m.Item.Container == m.From.Item || m.Item.RootContainer == m.From.Item) || !m.From.Item.HasAccess(bot) || !m.From.Item.IsInteractable(bot)) { return null; }
-            if (!Movable(m.Item, bot, now, spent: m.Refill) || !HasPlace(m.To.Container, m.Item, bot)) { return null; }
-            var objective = new AIObjectiveMoveItem(bot, m.Item, manager, null, m.To.Container)
+            if (m.Cargo ? !CargoReady(m, bot) : !Movable(m.Item, bot, now, spent: m.Refill) || !HasPlace(m.To.Container, m.Item, bot)) { return null; }
+            AIObjectiveMoveItem objective = m.Cargo ? new AIObjectiveStockMove(bot, manager, m.Item, m.To.Container)
+            {
+                // One specific piece, never remove a destination's contents, never drop on failure.
+                KeepOnFail = true,
+                CanTake = item => CargoReady(m, bot)
+            } : new AIObjectiveMoveItem(bot, m.Item, manager, null, m.To.Container)
             {
                 TakeWholeStack = true,
                 // Can't put it in: the bot keeps it and tidies it away later (never left on the floor).
@@ -197,6 +216,7 @@ namespace CrewWorkPriorities
         private static string AbortMove(Move m)
         {
             if (m.Bot == null) { return null; }
+            if (m.Cargo && m.Item.Container != m.To.Item && !CargoReady(m, m.Bot)) { return "貨架搬運條件已變"; }
             if (double.IsNaN(m.HeldSince) && m.Item.GetRootInventoryOwner() == m.Bot) { m.HeldSince = GameClock.Now; }
             if (LostPlace(m.To.Item, m.Item, m.Bot) is string lost) { return lost; }
             var manager = (m.Bot.AIController as HumanAIController)?.ObjectiveManager;

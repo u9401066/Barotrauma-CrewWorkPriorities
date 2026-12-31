@@ -134,6 +134,9 @@ namespace CrewWorkPriorities
             yield return ("相容與不變式", InvariantSmoke); // 2.22.0 P3: bindings, the Lua sentinel's hook, the monitors (DevTest.InvariantSmoke)
             yield return ("船況修正", ShipSmoke); // 2.22.0 P4: ballast, ascend, air, the casualty machine (DevTest.ShipSmoke)
             yield return ("母港", HomePortSmoke); // 2.22.1 P1: the home loop, the watch, the backlog, the rest (DevTest.HomePortSmoke)
+            yield return ("貨位指令", CargoChatSmoke);
+            yield return ("貨架收納", CargoStorageSmoke);
+            yield return ("交談派工", ConversationSmoke);
             yield return ("玩家要求", RequestSmoke); // 2.22.1 P2: chat, item match, take gate, fabricator help (DevTest.RequestSmoke)
             yield return ("庫存目標", StockSmoke); // 2.22.1 P3: targets, crafting, the decon bin (DevTest.StockSmoke)
             yield return ("哨站", HarborSmoke); // 2.22.1 P4: spares, surplus, tidy, summary (DevTest.HarborSmoke)

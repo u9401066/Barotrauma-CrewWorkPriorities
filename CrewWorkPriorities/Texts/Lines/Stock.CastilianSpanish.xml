@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.1 bot lines (P3 stock targets: crafting and the decon bin). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Castilian Spanish" nowhitespace="false">
+  <cwpline.stock.craft>Nos falta [item]. Fabricaré [n] en [machine].</cwpline.stock.craft>
+  <cwpline.stock.ready>[player], ya está listo lo que pediste. Encontrarás [item] en [machine].</cwpline.stock.ready>
+</infotexts>

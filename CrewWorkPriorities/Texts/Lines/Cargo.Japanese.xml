@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.cargo.ask>貨物棚の空きは[free]枠です。潜水服と砲塔用弾薬箱が計[n]点あります。「!cargo clear」で場所を空けます。「!cargo skip」で見送ります。</cwpline.cargo.ask>
+  <cwpline.cargo.mission>貨物輸送任務が選ばれました。貨物棚の空きは[free]枠です。装備[n]点を移しますか？「!cargo clear」で移動、「!cargo skip」で見送り。</cwpline.cargo.mission>
+  <cwpline.cargo.help>「!cargo status」で貨物棚の空きを確認、「!cargo clear」で潜水服と砲塔用弾薬箱を移動、「!cargo skip」で作業と取り置きを中止します。</cwpline.cargo.help>
+  <cwpline.cargo.status>貨物棚の空きは[free]枠、移せる装備は[n]点です。取り置きはありません。</cwpline.cargo.status>
+  <cwpline.cargo.working>作業中です。空きは[free]枠、移せる装備は残り[n]点です。「!cargo skip」で中止できます。</cwpline.cargo.working>
+  <cwpline.cargo.reserved>空き[free]枠を出港まで確保しています。棚には移せる装備が[n]点あります。「!cargo skip」で解除できます。</cwpline.cargo.reserved>
+  <cwpline.cargo.none>貨物棚の空きは[free]枠です。移せる潜水服や砲塔用弾薬箱はありません。</cwpline.cargo.none>
+  <cwpline.cargo.start>了解。今から5分間、手の空いた乗員が装備を移します。急用を優先し、適切な収納先がなければ動かしません。「!cargo status」で進捗確認、「!cargo skip」で中止。</cwpline.cargo.start>
+  <cwpline.cargo.skip>今回の停泊中はもう尋ねません。移動と取り置きも中止します。気が変わったら「!cargo clear」と入力してください。</cwpline.cargo.skip>
+  <cwpline.cargo.done>移せる装備はすべて移しました。空き[free]枠を出港まで確保します。「!cargo skip」で解除できます。</cwpline.cargo.done>
+  <cwpline.cargo.timeout>5分経ったので作業と取り置きを中止しました。空きは[free]枠です。他のロッカーの空きを確認してから再度お試しください。</cwpline.cargo.timeout>
+  <cwpline.cargo.left>前哨基地を離れたので、作業と取り置きを終了しました。</cwpline.cargo.left>
+  <cwpline.cargo.denied>船長、ホスト、管理者に指示を頼んでください。全員不在なら、乗員が選んだプレイヤーが決められます。</cwpline.cargo.denied>
+  <cwpline.cargo.port>店舗のある前哨基地にドッキングしてから乗員に頼んでください。</cwpline.cargo.port>
+  <cwpline.cargo.off>棚を空けて場所を確保するには「収納」と「棚に戻す」を有効にしてください。</cwpline.cargo.off>
+  <cwpline.cargo.jobs>棚を空けて場所を確保するには「雑務を作業ボードで割り当て」（jobswave2）を有効にしてください。</cwpline.cargo.jobs>
+  <cwpline.cargo.disabled>乗員がプレイヤーからの依頼を受け付けなくなったため、作業と取り置きを中止しました。</cwpline.cargo.disabled>
+  <cwpline.choice.delivery>輸送任務を選択しました。貨物棚の空きは [free] 枠です。潜水服や弾薬箱を [n] 個移動し、出港まで空けておきますか？</cwpline.choice.delivery>
+  <cwpline.choice.cargo>貨物棚の空きは [free] 枠です。潜水服や弾薬箱を [n] 個移動し、出港まで貨物用に空けておきますか？</cwpline.choice.cargo>
+  <cwpline.choice.passenger>船内の [item] は残り1回分です。乗客 [patient] の [problem] の治療に使ってもいいですか？</cwpline.choice.passenger>
+  <cwpline.choice.ore>[ore] を [count] 個持ち帰りました。分解して [products] にしますか？</cwpline.choice.ore>
+</infotexts>

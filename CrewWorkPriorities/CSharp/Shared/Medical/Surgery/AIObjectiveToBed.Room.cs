@@ -211,6 +211,7 @@ namespace CrewWorkPriorities
             bool overdue = holding && !double.IsNaN(arrivedAt) && now - arrivedAt > ArrivedLimit;
             if (holding && (table != null ? Surgery.Arrived(Patient, table) || (overdue && Patient.CurrentHull == Room) : Patient.CurrentHull == Room))
             {
+                if (NotBrought == null && !NeverMoved) { MedBrief.Brought(character, Patient); }
                 character.DeselectCharacter();
                 Log.Line($"[CWP 協作] 傷患後送：{character.Name} 把 {Patient.Name} 拖到 {Room.DisplayName?.Value}{(table != null && Surgery.Arrived(Patient, table) ? $" 的 {table.Item.Name} 旁" : "")} 了", Color.LightGreen);
                 RoomFinish(true);

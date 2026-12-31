@@ -123,6 +123,10 @@ namespace CrewWorkPriorities
             return ids;
         }
 
+        /// <summary>medrules checks both orders of the same two wounds, before stock or other filters can hide the decision.</summary>
+        internal static bool TestPermits(Identifier item, CharacterHealth health, Limb limb, Character user, params Affliction[] wounds) =>
+            Blocked(item, health, wounds.ToList(), limb, user) == null;
+
         /// <summary>Ask again for this patient (the test harness changes afflictions, skills and items within the frame).</summary>
         private static void ForgetSteps(Character c)
         {

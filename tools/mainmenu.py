@@ -220,7 +220,11 @@ def _texts(folder, lang, packages, order, groups, layout):
         put(f'Category.{tab}.{section or "root"}.DisplayName', f'{words.get(f"cwp.tab.{tab}", tab)} › {title}')
         for r, _, shown, span in groups[(tab, section)]:
             label = r['label'].lower()
-            put(f'{r["key"]}.DisplayName', words.get(label, r['key']))
+            # The capped page points to the individual cargo switches without displacing a saved main-menu key.
+            title = words.get(label, r['key'])
+            if r['key'] == 'storage.enabled':
+                title = words.get('cwpmenu.main.storage', title)
+            put(f'{r["key"]}.DisplayName', title)
             line = r['key']
             if span:
                 line += '　' + words.get('cwpmenu.tip.range', '[min]–[max]').replace('[min]', bound(span[0])).replace('[max]', bound(span[1]))

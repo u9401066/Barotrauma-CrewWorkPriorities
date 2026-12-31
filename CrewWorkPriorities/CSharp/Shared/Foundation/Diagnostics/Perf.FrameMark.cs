@@ -129,7 +129,7 @@ namespace CrewWorkPriorities
             internal static double ElapsedMs => (frameTicks + (Depth > 0 ? Stopwatch.GetTimestamp() - spanStart : 0L)) * msPerTick;
 
             /// <summary>The round's slowest CWP frame after the warm-up, ms (RESULT frame_max).</summary>
-            public static double WorstMs => System.Math.Max(Round.Worst, warm ? frameTicks * msPerTick : 0.0);
+            public static double WorstMs => Round.Worst;
 
             /// <summary>The round's CWP frames over 8 ms after the warm-up (RESULT frame_slow).</summary>
             public static int Slow => Round.Over8;
@@ -142,6 +142,13 @@ namespace CrewWorkPriorities
 
             /// <summary>The self-check's figures after the warm-up: spans measured, their time and the Perf time inside them, ms.</summary>
             internal static (long Spans, double SpanMs, double TimedMs) Check => (spans, spanTotal * msPerTick, timedTotal * msPerTick);
+
+            /// <summary>Close the final gameplay frame before the shutdown checks can add out-of-span patch time.</summary>
+            internal static void Finish()
+            {
+                EndOfFrame();
+                Roll();
+            }
 
             /// <summary>A new frame when the game time or the driver's count changed: the last one is judged.</summary>
             private static void Roll()

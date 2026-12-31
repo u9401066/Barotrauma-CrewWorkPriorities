@@ -26,6 +26,9 @@ namespace CrewWorkPriorities
         public bool Done { get; private set; }
         /// <summary>2.22.10.2 K3: where the item went when the recipient had no room for it, in words (null: into their inventory, or not yet).</summary>
         public string SetDown { get; private set; }
+
+        /// <summary>Only this helper putting the item into the recipient's hands counts as a direct handoff.</summary>
+        internal bool HandedOver { get; private set; }
         private readonly float priority;
         private AIObjectiveGetItem get;
         private AIObjectiveEscortReach reach;
@@ -73,8 +76,15 @@ namespace CrewWorkPriorities
             TryAddSubObjective(ref reach,
                 () => new AIObjectiveEscortReach(character, objectiveManager, Recipient,
                     () => Vector2.DistanceSquared(character.WorldPosition, Recipient.WorldPosition) < HandRange * HandRange && character.CanSeeTarget(Recipient),
-                    () => Recipient.Inventory != null &&
-                        (Recipient.Inventory.TryPutItem(Item, character, CharacterInventory.AnySlot) || Recipient.Inventory.TryPutItem(Item, character, Item.AllowedSlots) || PutAside()),
+                    () =>
+                    {
+                        if (Recipient.Inventory == null) { return false; }
+                        if (Item.GetRootInventoryOwner() == Recipient) { return true; }
+                        if (Item.GetRootInventoryOwner() != character) { return false; }
+                        HandedOver = Recipient.Inventory.TryPutItem(Item, character, CharacterInventory.AnySlot) ||
+                            Recipient.Inventory.TryPutItem(Item, character, Item.AllowedSlots);
+                        return HandedOver || PutAside();
+                    },
                     45f, HandRange * 0.6f),
                 onCompleted: () => Finish(true),
                 onAbandon: () => Finish(false));

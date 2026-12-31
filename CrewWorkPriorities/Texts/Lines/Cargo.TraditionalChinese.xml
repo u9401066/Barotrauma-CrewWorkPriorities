@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpline.cargo.ask>貨架還有 [free] 格空位，有 [n] 件潛水衣或砲塔彈藥箱佔位。要我們騰位就打 !貨位 清空，或打 !貨位 略過。</cwpline.cargo.ask>
+  <cwpline.cargo.mission>選了運貨任務，貨架還有 [free] 格空位。要搬開 [n] 件裝備嗎？打 !貨位 清空，或 !貨位 略過。</cwpline.cargo.mission>
+  <cwpline.cargo.help>貨架：!貨位 狀態 查空位、!貨位 清空 搬開潛水衣和砲塔彈藥箱、!貨位 略過 停止並取消預留。</cwpline.cargo.help>
+  <cwpline.cargo.status>貨架空 [free] 格，有 [n] 件可搬的裝備。目前沒有預留。</cwpline.cargo.status>
+  <cwpline.cargo.working>正在騰位。貨架空 [free] 格，架上還有 [n] 件可搬的裝備。打 !貨位 略過 取消。</cwpline.cargo.working>
+  <cwpline.cargo.reserved>貨架空 [free] 格，預留到離港。架上有 [n] 件可搬的裝備。打 !貨位 略過 解除預留。</cwpline.cargo.reserved>
+  <cwpline.cargo.none>貨架目前空 [free] 格，沒有可搬的潛水衣或砲塔彈藥箱。</cwpline.cargo.none>
+  <cwpline.cargo.start>收到，接下來五分鐘有空的人會試著騰位，急事優先。找不到合適的櫃子就不搬。打 !貨位 狀態 查進度，!貨位 略過 取消。</cwpline.cargo.start>
+  <cwpline.cargo.skip>這次停靠不再詢問，也不再騰位或預留。想改主意可以打 !貨位 清空。</cwpline.cargo.skip>
+  <cwpline.cargo.done>貨架上能搬的裝備都移開了，目前空 [free] 格。空位會留到離港，打 !貨位 略過 可解除。</cwpline.cargo.done>
+  <cwpline.cargo.timeout>五分鐘到了，先停止騰位和預留。貨架目前空 [free] 格，請確認其他櫃子有空間再試。</cwpline.cargo.timeout>
+  <cwpline.cargo.left>已離開前哨站，這次的騰位和預留都結束了。</cwpline.cargo.left>
+  <cwpline.cargo.denied>請船長、房主或管理員下令。他們都不在時，由船員選的那位玩家決定。</cwpline.cargo.denied>
+  <cwpline.cargo.port>要停靠有商店的前哨站才能請船員騰位。</cwpline.cargo.port>
+  <cwpline.cargo.off>無法騰位或預留，請先開啟「分區收納」和「歸位」。</cwpline.cargo.off>
+  <cwpline.cargo.jobs>無法騰位或預留，工作板必須接管第二波雜務（jobswave2）。</cwpline.cargo.jobs>
+  <cwpline.cargo.disabled>船員已停止受理玩家要求，騰位和預留已取消。</cwpline.cargo.disabled>
+  <cwpline.choice.delivery>已選運貨任務。貨架還空 [free] 格，要搬開 [n] 件潛水衣或彈藥箱，預留到離港嗎？</cwpline.choice.delivery>
+  <cwpline.choice.cargo>貨架還空 [free] 格。要搬開 [n] 件潛水衣或彈藥箱，為運貨預留到離港嗎？</cwpline.choice.cargo>
+  <cwpline.choice.passenger>船上只剩最後一份[item]。要讓我用它治療乘客[patient]的[problem]嗎？</cwpline.choice.passenger>
+  <cwpline.choice.ore>這批 [ore] 有 [count] 塊，可以拆出 [products]。要我拿去拆成原料嗎？</cwpline.choice.ore>
+</infotexts>

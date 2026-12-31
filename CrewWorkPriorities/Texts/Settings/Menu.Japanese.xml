@@ -121,4 +121,14 @@
   <cwpmenu.f3.again>（さらに [n] 回）</cwpmenu.f3.again>
   <cwpmenu.f3.all>[CWP] このゲームを離れるまで、F3にすべての行を表示します。cwp_log f3 key で折りたたみます。</cwpmenu.f3.all>
   <cwpmenu.f3.fold>[CWP] F3で、繰り返しの行と他のMODの通常の行を折りたたみます。</cwpmenu.f3.fold>
+  <cwpmenu.group.cargo>貨物と貨物棚</cwpmenu.group.cargo>
+  <cwpmenu.group.all>全カテゴリ</cwpmenu.group.all>
+  <cwpmenu.group.switches>スイッチのみ</cwpmenu.group.switches>
+  <cwpmenu.group.details>説明を表示</cwpmenu.group.details>
+  <cwpmenu.main.storage>区画別収納（貨物棚はラウンド中に ESC）</cwpmenu.main.storage>
+  <cwpmenu.group.blocked>現在の設定では使えません。[items] を確認してください。</cwpmenu.group.blocked>
+  <cwpmenu.cargo.title>[name] からの相談</cwpmenu.cargo.title>
+  <cwpmenu.cargo.yes>はい</cwpmenu.cargo.yes>
+  <cwpmenu.cargo.no>いいえ</cwpmenu.cargo.no>
+  <cwpmenu.cargo.later>見送る</cwpmenu.cargo.later>
 </infotexts>

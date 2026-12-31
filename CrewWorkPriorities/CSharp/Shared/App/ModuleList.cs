@@ -122,6 +122,8 @@ namespace CrewWorkPriorities
             // 2.20.6: nothing stored across the sub and our station (its guard runs ahead of storage's by patch priority).
             Ownership.Register(),
             Storage.Register(),
+            CrewDecisions.Register(),
+            CargoSpace.Register(),
             Sidearm.Register(),
             FloorSweep.Register(),
             Pockets.Register(),

@@ -64,6 +64,11 @@ namespace CrewWorkPriorities
         {
             if (endSaid || !Audit.On || !Config.IsAuthority) { return; }
             endSaid = true;
+            // Close the last gameplay frame exactly once. Shutdown checks can themselves call patched game methods.
+            Perf.FrameMark.Finish();
+            string frameFields = "";
+            Part("畫格", () => frameFields = FrameResultFields());
+            Perf.SayTable();
             SayStart(force: true);
             var lines = new List<string>();
             string live = Part("自檢", () => hurry ? "自檢：伺服器正在關，沒有跑" : Submarine.MainSub == null ? "自檢：沒有潛艇，沒有跑" : "自檢：" + StripTag(LastCheck()));
@@ -80,9 +85,7 @@ namespace CrewWorkPriorities
             foreach (var (what, make) in OpsRoundLines) { lines.Add(Part(what, () => StripTag(make()))); }
             foreach (var line in lines.Where(l => !string.IsNullOrEmpty(l))) { Print($"[CWP 回合] {line}"); }
             if (Part("相容", Compat.SkipLine) is { Length: > 0 } skips) { Log.News(LogArea.Safety, "skips", skips, Color.LightGreen, Compat.Skipped); }
-            // 2.26.0: the last table; into the log file, so a round cut off later still has it (under a millisecond, also in a hurry).
-            Perf.SayTable();
-            Print(Part("RESULT", ResultLine));
+            Print(Part("RESULT", () => ResultLine(frameFields)));
         }
 
         /// <summary>
@@ -118,7 +121,7 @@ namespace CrewWorkPriorities
         private static readonly Regex Zeros = new Regex(@" (?!persist_ok=|warm=)\w+=0(?:\.0+)?(?= |$)", RegexOptions.CultureInvariant);
 
         /// <summary>The pure-ASCII last line: survives any console encoding, so a pasted log always shows the round's numbers.</summary>
-        private static string ResultLine()
+        private static string ResultLine(string frameFields)
         {
             var live = DevTest.LastLive;
             Perf.RoundMax(out double ms, out string slot);
@@ -134,7 +137,7 @@ namespace CrewWorkPriorities
             return Zeros.Replace(string.Format(CultureInfo.InvariantCulture, "[CWP RESULT] v={0} lc_fail={1} lc_none={2} lost={3} exc={4} perf_max={5:0.0}@{6} audit={7} inv={8}{9}{10}",
                 Ascii(Version()), live.Ran ? live.Fail : -1, live.Ran ? live.None : -1, Audit.LostCount, ModLog.Total, ms, slot, Audit.Notes,
                 InvariantTotal(), Fixes.LogTiers.On ? Perf.ResultFields() : "",
-                FrameResultFields() + MachineResultFields() + IncidentResultFields() + Dispatch.SharedFields()
+                frameFields + MachineResultFields() + IncidentResultFields() + Dispatch.SharedFields()
                 + WaterResultFields() + RecoveryResultFields() + SurveyResultFields() + CareResultFields() + LogisticsResultFields() + SingleWriterResultFields()
                 + DamageWorkResultFields() + OffVanillaResultFields() + ConsolidationResultFields() + StationDefenceResultFields()), "");
         }

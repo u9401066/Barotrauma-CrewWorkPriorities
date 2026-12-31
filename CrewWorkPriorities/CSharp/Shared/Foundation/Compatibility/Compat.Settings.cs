@@ -142,6 +142,7 @@ namespace CrewWorkPriorities
                     m.Invoke(networking, new object[] { SettingsWire.Get, Delegate.CreateDelegate(p[1].ParameterType, typeof(Compat).GetMethod(nameof(OnSettingsGet), flags)) });
                     m.Invoke(networking, new object[] { SettingsWire.Set, Delegate.CreateDelegate(p[1].ParameterType, typeof(Compat).GetMethod(nameof(OnSettingsSet), flags)) });
                     m.Invoke(networking, new object[] { SettingsWire.Language, Delegate.CreateDelegate(p[1].ParameterType, typeof(Compat).GetMethod(nameof(OnLanguage), flags)) });
+                    BindCargo(m, p[1].ParameterType);
                     return null;
                 }
                 return "找不到 Receive(string, (IReadMessage, Client) 委派)";

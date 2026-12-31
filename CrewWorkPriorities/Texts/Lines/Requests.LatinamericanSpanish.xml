@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.1 bot lines (P2 player requests: the replies in chat). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <cwpline.request.ok>[player], voy de camino con [item] ×[n].</cwpline.request.ok>
+  <cwpline.request.ack>Entendido, [item]. En cuanto haya alguien libre.</cwpline.request.ack>
+  <cwpline.request.ambiguous>¿A cuál te refieres de la lista? [list].</cwpline.request.ambiguous>
+  <cwpline.request.busy>Todos tienen algo más urgente. [item] tendrá que esperar un poco.</cwpline.request.busy>
+  <cwpline.request.cancel>Solicitudes canceladas — [n].</cwpline.request.cancel>
+  <cwpline.request.cancelnone>No tienes solicitudes pendientes.</cwpline.request.cancelnone>
+  <cwpline.request.clamp>Como máximo [n] a la vez.</cwpline.request.clamp>
+  <cwpline.request.craft>Se puede fabricar. Escribe !craft [item]</cwpline.request.craft>
+  <cwpline.request.craftno>No se puede fabricar [item] porque [why]</cwpline.request.craftno>
+  <cwpline.request.craftok>[item] ×[n] en cola de fabricación. Te lo llevaré cuando esté listo.</cwpline.request.craftok>
+  <cwpline.request.craftstay>[item] ×[n] en cola de fabricación. Quedará en el fabricador. El tablero de tareas está desactivado y nadie puede llevártelo.</cwpline.request.craftstay>
+  <cwpline.request.orderlost>No pude llevarte [item]. Busca en el fabricador o en los armarios.</cwpline.request.orderlost>
+  <cwpline.request.dip> (es para el próximo viaje, repondremos las existencias)</cwpline.request.dip>
+  <cwpline.request.done>[player], ya tienes [item] ×[n] en el inventario.</cwpline.request.done>
+  <cwpline.request.expired>La solicitud de [item] caducó. Si aún lo necesitas, vuelve a pedirlo.</cwpline.request.expired>
+  <cwpline.request.fabask>¿Qué vas a fabricar? Por ejemplo, !need divingsuit</cwpline.request.fabask>
+  <cwpline.request.fabgo>Voy a buscar [lack].</cwpline.request.fabgo>
+  <cwpline.request.fabhelpoff>La ayuda con el fabricador está desactivada (&lt;HomeFixes fabhelp&gt;).</cwpline.request.fabhelpoff>
+  <cwpline.request.fabnone>Ya están todos los ingredientes para [item].</cwpline.request.fabnone>
+  <cwpline.request.feet>[player], tienes el inventario lleno. Dejé [item] ×[n] a tus pies.</cwpline.request.feet>
+  <cwpline.request.few>Solo encontré [item] ×[n]. Te llevo lo que hay.</cwpline.request.few>
+  <cwpline.request.gone>[item] ya no está.</cwpline.request.gone>
+  <cwpline.request.have>Ya tienes [item].</cwpline.request.have>
+  <cwpline.request.help>Comandos con ! — !bring &lt;item&gt; [n], !craft &lt;item&gt; [n], !need [product] (junto a un fabricador), !cancel, !status, !help. Para dirigirte a un bot usa !Brady bring steel 5 o !bring steel 5 @Brady.</cwpline.request.help>
+  <cwpline.request.input>[item] ×[n] está en [machine].</cwpline.request.input>
+  <cwpline.request.noboard>El tablero de tareas está desactivado. Tendrás que recogerlo tú.</cwpline.request.noboard>
+  <cwpline.request.nochar>Necesitas un personaje para pedir ayuda.</cwpline.request.nochar>
+  <cwpline.request.nocraft>¿Qué quieres que fabrique? Por ejemplo, !craft divingsuit</cwpline.request.nocraft>
+  <cwpline.request.noitem>¿Qué quieres que te traiga? Por ejemplo, !bring steel 5</cwpline.request.noitem>
+  <cwpline.request.none>No hay [item] a bordo ni en el puesto avanzado.</cwpline.request.none>
+  <cwpline.request.noneaboard>No hay [item] a bordo.</cwpline.request.noneaboard>
+  <cwpline.request.norecipe>No se puede hacer [item] en un fabricador.</cwpline.request.norecipe>
+  <cwpline.request.returned>[player] se alejó demasiado. Devolví [item] a [container].</cwpline.request.returned>
+  <cwpline.request.retry>Esta vez no pude entregar [item] ([why]). Lo devolví a [container] y volveré a intentarlo pronto.</cwpline.request.retry>
+  <cwpline.request.failed>No pude llevarte [item] ([why]). Lo devolví a [container]. Si aún lo necesitas, vuelve a pedirlo.</cwpline.request.failed>
+  <cwpline.request.undelivered>No pude llevarte [item] ([why]). Si aún lo necesitas, vuelve a pedirlo.</cwpline.request.undelivered>
+  <cwpline.request.scarce>Solo quedan [n]. [other] lo pidió antes.</cwpline.request.scarce>
+  <cwpline.request.taken>[other] pidió [item] antes y se llevó todo.</cwpline.request.taken>
+  <cwpline.request.noreach>[item] sigue ahí, pero no podemos alcanzarlo.</cwpline.request.noreach>
+  <cwpline.request.locked>[item] está bajo llave en [container] y ninguno de nosotros puede abrirlo.</cwpline.request.locked>
+  <cwpline.request.short>Para fabricar [product] aún falta [lack]. Dejaré el resto en su sitio.</cwpline.request.short>
+  <cwpline.request.short.only>Para fabricar [product] aún falta [lack].</cwpline.request.short.only>
+  <cwpline.request.short.store>Para fabricar [product] aún falta [lack]. Lo venden en la tienda de aquí.</cwpline.request.short.store>
+  <cwpline.request.status>Base — [mode]. Tareas pendientes — [backlog]. Tus solicitudes — [n].</cwpline.request.status>
+  <cwpline.request.store>En el puesto avanzado venden [item].</cwpline.request.store>
+  <cwpline.request.unknown>No encuentro nada que se llame «[query]».</cwpline.request.unknown>
+  <cwpline.request.help.cabinet>Abre un armario y di !cabinet weapons para reservarlo para armas. Con !cabinet puedes consultar su uso.</cwpline.request.help.cabinet>
+</infotexts>

@@ -206,13 +206,8 @@ namespace CrewWorkPriorities
             var w = Weights.Default;
             bool running = offer.Class == WorkClass.Life;
             var hull = p.CurrentHull;
-            float walk = Walk(bot, p, running, out bool exact);
-            float required = CarePlan.SkillOf(p, out bool ntRule);
-            float chance = CareStakes.SkillChance(bot.GetSkillLevel(Tags.MedicalSkill), required, ntRule, w);
-            // 2.22.8 arrestfirst (8M-13): in arrest, how well this bot resuscitates (Resuscitation.ArrestFirst.cs, APPROX A-8.K6a).
-            // Review medical-3: only when CPR is really needed (a ventilated or AutoPulse-covered arrest isn't a CPR job).
-            if (Fixes.CareArrestFirst.On && Resuscitation.NeedsCpr(p)) { chance = Math.Min(chance, Resuscitation.CprChance(bot)); }
-            float tau = CareStakes.TreatSeconds(walk, chance, w);
+            float walk = ApproachSeconds(bot, hull, p.WorldPosition, running, out bool exact);
+            float tau = TreatmentSeconds(bot, p, running, walk);
             if (Leases.Holder(offer.Key)?.Bot != bot && bot.AIController is HumanAIController ai && (MedicDuty.RescueTarget(ai) == p || bot.SelectedCharacter == p))
             {
                 tau = Math.Max(0f, tau - w.HolderGrace);
@@ -226,6 +221,29 @@ namespace CrewWorkPriorities
             if (hard != null) { t.First ??= hard; }
             else { t.Feasible++; }
             return new Appraisal(tau, exact, Risk.Combine(parts), parts, 0f, 0f, 0, hard);
+        }
+
+        /// <summary>Walk, expected retries and any handoff for the primary Treat lease. Nearby first aid stays available.</summary>
+        internal static float TreatmentSeconds(Character bot, Character p, bool life, float walk)
+        {
+            var w = Weights.Default;
+            float skill = bot.GetSkillLevel(Tags.MedicalSkill);
+            float required = CarePlan.SkillOf(p, out bool ntRule);
+            float chance = CareStakes.SkillChance(skill, required, ntRule, w);
+            if (Fixes.CareArrestFirst.On)
+            {
+                // APPROX A-8.K6a: only a patient who actually needs CPR uses the CPR chance.
+                if (Resuscitation.NeedsCpr(p)) { chance = Math.Min(chance, Resuscitation.CprChance(bot)); }
+                else if (life && skill < BasicSkill && !p.IsIncapacitated && Triage.VitalsOf(p).Arrest &&
+                    Resuscitation.RespiratoryArrest(p) && !Resuscitation.Ventilated(p))
+                {
+                    // APPROX: a basic helper's ordinary oxygen bag buys time but cannot end the arrest. The next
+                    // caregiver still needs a full treatment interval, independent of the helper's bag skill.
+                    // Price that handoff once. A distant medic can lose, and TreatAllows keeps nearby aid available.
+                    walk += w.WorkTreat;
+                }
+            }
+            return CareStakes.TreatSeconds(walk, chance, w);
         }
 
         /// <summary>
@@ -285,8 +303,8 @@ namespace CrewWorkPriorities
             if (Triage.OffDuty(bot)) { return Appraisal.Blocked(CarePlan.BarWords(TreatBar.OffDuty)); }
             var w = Weights.Default;
             bool running = offer.Class == WorkClass.Life;
-            float walk = Walk(bot, p, running, out bool exact);
             var hull = p.CurrentHull;
+            float walk = ApproachSeconds(bot, hull, p.WorldPosition, running, out bool exact);
             if (hull == null) { return new Appraisal(walk, exact, 0f, default, 0f, 0f); }
             var parts = HazardMap.Appraise(bot, hull.ID, w.WorkCarry, running, false, out string hard);
             return new Appraisal(walk, exact, Risk.Combine(parts), parts, 0f, 0f, 0, hard);
@@ -307,13 +325,22 @@ namespace CrewWorkPriorities
             return new Appraisal(walk, exact, 0f, default, 0f, 0f);
         }
 
-        /// <summary>The walk to the patient (the path cache, running for a life; the straight distance at walking speed when it has no answer).</summary>
-        private static float Walk(Character bot, Character p, bool running, out bool exact)
+        /// <summary>In the same clear room, walk to the patient instead of the room's anchor. Keep the chart's hostile cost.</summary>
+        internal static float ApproachSeconds(Character bot, Hull hull, Vector2 patient, bool running, out bool exact)
         {
-            float walk = HullChart.Seconds(bot, p.CurrentHull, running, out exact);
+            if (hull != null && bot.CurrentHull == hull && WorldState.Intruders.Count == 0)
+            {
+                exact = false;
+                var delta = patient - bot.WorldPosition;
+                float distance = HullGraph.Inside(delta.X, delta.Y);
+                if (distance <= HandoffRange) { return 0f; }
+                PathCache.Find(bot, hull.ID, running, out _, out float speed);
+                return (distance - HandoffRange) / speed;
+            }
+            float walk = HullChart.Seconds(bot, hull, running, out exact);
             if (float.IsInfinity(walk) || float.IsNaN(walk))
             {
-                walk = Vector2.Distance(bot.WorldPosition, p.WorldPosition) / HullGraph.DefaultSpeed;
+                walk = Vector2.Distance(bot.WorldPosition, patient) / HullGraph.DefaultSpeed;
                 exact = false;
             }
             return walk;

@@ -2,6 +2,10 @@
 # mods: name;Workshop id;DLC app id;version, joined by |. off: keys the player switched off. found, packs (medical.xml's, in its order), problems: in the table's order.
 case	mods	off	found	packs	problems
 nothing but the game	Vanilla;;;1.0.0		-	Vanilla	-
+sonar enabled	Vanilla;;;1.0.0|Real Sonar;2936760984;;2.1.1		realsonar	Vanilla	-
+renamed sonar upload	Vanilla;;;1.0.0|Navigation;2936760984;;2.1.1		realsonar	Vanilla	-
+local sonar switched off	Vanilla;;;1.0.0|Real Sonar;;;2.1.1	realsonar	realsonar(off)	Vanilla	-
+unrelated sonar	Vanilla;;;1.0.0|Other Sonar;99;;2.1.1		-	Vanilla	-
 no package at all			-	-	-
 Neurotrauma as published	Vanilla;;;1.0.0|Neurotrauma CS;3744761298;;2.1.1		neurotrauma	Vanilla,neurotrauma	-
 Neurotrauma's upload under a new title	Vanilla;;;1.0.0|Medicine, but hard;3744761298;;3.0.0		neurotrauma	Vanilla,neurotrauma	-

@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
                 "救援",
                 // 2.23.0 (K2): 守站 (the station under attack).
                 "守站");
-            Put(LogArea.Logistics, "回收", "收納", "充電", "彈藥庫存", "裝備", "戰備", "潛水裝", "地板", "換裝", "攜帶", "借用", "庫存",
+            Put(LogArea.Logistics, "貨位", "回收", "收納", "充電", "彈藥庫存", "裝備", "戰備", "潛水裝", "地板", "換裝", "攜帶", "借用", "庫存",
                 "裝置", "搬運", "口袋", "換燃料", "保養", "製造", "整備", "出航檢查", "物品", "打撈",
                 // 2.22.5 (C0, §10.1): 潛水衣 (the suit deadline). 查看 (the survey) is already Movement's (2.20 Investigation).
                 "潛水衣",
@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
             Put(LogArea.Home, "哨站", "母港", "玩家要求", "出港", "清潔", "蟲巢", "接線");
             // 2.22.10 (K4, DOCGEN's tag check): 不出艙 (the stay-inside window, Navigation/Return/StayInside) had no area.
             Put(LogArea.Movement, "艙門", "回船", "掌舵", "自救", "卡住", "陪同", "助推器", "探索", "查看", "危害", "危險迴避", "不出艙", "路網");
-            Put(LogArea.Comms, "對話", "感知", "線索", "船況", "通報", "台詞");
+            Put(LogArea.Comms, "請示", "對話", "感知", "線索", "船況", "通報", "台詞");
             // 2.22.3 (C0): 設定選單 (the settings window, client console) with 設定.
             Put(LogArea.Safety, "相容", "整合", "模組安全", "設定", "設定選單", "例外");
             // 2.26.0: 量測 (the performance table, Perf.Table.cs; detail, so no key tag, and not 效能: digest.py counts those as warnings).

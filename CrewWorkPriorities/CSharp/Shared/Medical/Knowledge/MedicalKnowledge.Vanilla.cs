@@ -381,7 +381,7 @@ namespace CrewWorkPriorities
         {
             var usable = new Dictionary<Identifier, float>();
             Lookup(patient.CharacterHealth, usable, medic, null);
-            return usable.Any(p => p.Value > 0f && Aboard(p.Key));
+            return usable.Any(p => p.Value > 0f && Stocked(p.Key, medic, patient));
         }
     }
 }

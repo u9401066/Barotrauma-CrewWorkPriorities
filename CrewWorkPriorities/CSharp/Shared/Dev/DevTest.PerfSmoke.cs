@@ -112,12 +112,18 @@ namespace CrewWorkPriorities
         private static void FrameMarkCheck()
         {
             if (!Perf.Warm) { return; }
+            var stats = Perf.FrameMark.Round;
+            double peak = Perf.FrameMark.WorstMs;
+            Check("畫格計時：最高值與慢格、遺失畫格統計一致",
+                (peak > 8.0) == (stats.Over8 > 0) && (peak > 1000.0 / 60.0) == (stats.Over16 > 0)
+                && (peak > Timing.AccumulatorMax * 1000.0) == (stats.Lost > 0) && stats.Slowest.Count == Math.Min(3, stats.Over8),
+                $"最高 {peak:0.00} 毫秒，慢格 {stats.Over8}、{stats.Over16}、{stats.Lost}，列出 {stats.Slowest.Count} 格");
             var (spans, spanMs, timedMs) = Perf.FrameMark.Check;
             if (spans == 0) { return; }
             double slack = spanMs * FrameMarkShare + spans * FrameMarkPerSpan;
             bool ok = timedMs <= spanMs * (1.0 + FrameMarkShare) && spanMs - timedMs <= slack;
             Check($"畫格計時 ≈ 頂層計時（{spans} 段，畫格 {spanMs:0.0} 毫秒、頂層 {timedMs:0.0} 毫秒）", ok,
-                timedMs > spanMs ? "頂層計時比畫格還多（重複算了）" : $"差 {spanMs - timedMs:0.0} 毫秒，超過容許的 {slack:0.0}");
+                ok ? "" : timedMs > spanMs ? "頂層計時比畫格還多（重複算了）" : $"差 {spanMs - timedMs:0.0} 毫秒，超過容許的 {slack:0.0}");
         }
     }
 }

@@ -90,6 +90,8 @@ namespace CrewWorkPriorities
             public bool TimedOut;
             /// <summary>2.22.7: surplus carried to the sale pile (RemedyKind.SalePile), not a zone move.</summary>
             public bool Sale;
+            /// <summary>Player-approved move of one suit or turret ammunition box off a cargo rack.</summary>
+            public bool Cargo;
             public AIObjectiveMoveItem Objective;
             public Item Item;
             public Box From, To;

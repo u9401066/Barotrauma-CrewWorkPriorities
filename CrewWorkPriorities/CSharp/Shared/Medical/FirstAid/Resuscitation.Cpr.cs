@@ -10,8 +10,8 @@ namespace CrewWorkPriorities
     /// CPR whatever vanilla's oxygen says, and what each patient was given. Vanilla's rescuer does CPR only while the
     /// patient's oxygen is below zero (AIObjectiveRescue.GiveTreatment: the CPR score is −oxygen × 100); Neurotrauma's
     /// cardiac arrest leaves no available oxygen whatever the lungs hold, and a ventilating bed keeps vanilla's oxygen at
-    /// 100, so a patient in arrest by the bed got no CPR at all. After vanilla decided (not on the frames it only counts
-    /// its 0.5 s down), a managed rescuer at a patient who needs CPR (<see cref="Resuscitation.NeedsCpr"/>) and isn't off
+    /// 100, so a patient in arrest by the bed got no CPR at all. After vanilla decides, or during a dose interval if
+    /// arrest just began, a managed rescuer at a patient who needs CPR (<see cref="Resuscitation.NeedsCpr"/>) and isn't off
     /// to fetch something does it the vanilla way: holds them and switches to the CPR animation (vanilla's UpdateCPR then
     /// pumps, and Neurotrauma's CPR hook works on the heart). Also on a decision that gave a carried item: vanilla's give
     /// returns before its CPR, so a medic with bandages in its pocket bandaged for half a minute while the heart was
@@ -82,6 +82,9 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>Additional arrest checks per second while vanilla counts down after giving a dose.</summary>
+        private const int CprChecksPerSecond = 4;
+
         /// <summary>
         /// Postfix of AIObjectiveRescue.GiveTreatment: CPR for a patient who needs it, when vanilla didn't do it, also when
         /// it gave an item this time (vanilla already holds the patient then; the next item is given during the CPR).
@@ -92,7 +95,13 @@ namespace CrewWorkPriorities
             {
                 // 2.21.0 g2: a fetch it just started, noted for the smoke check (DevTest.CareSmoke).
                 if (Settings.Runner && __state <= 0f && Config.IsAuthority && __instance?.getItemObjective != null) { NoteFetch(__instance); }
-                if (!Settings.Cpr || __state > 0f || !Config.Enabled || !Config.IsAuthority || __instance.Abandon || !Ours(__instance, out var rescuer, out var patient)) { return; }
+                if (!Settings.Cpr || __instance == null) { return; }
+                // A long dose interval can straddle a new arrest. Use the existing timer for cadence, never shorten
+                // it: this is CPR only. On all other countdown frames return before any patient or crew lookup.
+                if (__state > 0f && (int)(__state * CprChecksPerSecond) == (int)(__instance.treatmentTimer * CprChecksPerSecond)) { return; }
+                if (!Config.Enabled || !Config.IsAuthority || __instance.Abandon || !Ours(__instance, out var rescuer, out var patient)) { return; }
+                if (__state > 0f && (!patient.IsIncapacitated || (rescuer.SelectedCharacter == patient && rescuer.AnimController?.Anim == AnimController.Animation.CPR) ||
+                    !Triage.VitalsOf(patient).Arrest)) { return; }
                 // Off to fetch something (Surgery.Transfer lets go first then): no CPR from where it walks.
                 if (__instance.getItemObjective != null || !CprHere(rescuer, patient)) { return; }
                 if (PlayerCpr(patient) is Character player) { LeaveCprTo(player, rescuer, patient); return; }
@@ -204,6 +213,10 @@ namespace CrewWorkPriorities
                 if (Config.IsManagedBot(c) && Settings.HoldGuns) { MedicDuty.NoteSaving(c); }
                 if (!(Config.IsManagedBot(c) || Players.Present(c)) || c.SelectedCharacter is not Character p || c.AnimController?.Anim != AnimController.Animation.CPR) { continue; }
                 if (!cprSeen.TryGetValue(p, out var list)) { cprSeen[p] = list = new List<(double, Character)>(); }
+                if (list.Count == 0 || list[list.Count - 1].By != c || now - list[list.Count - 1].At > 3.0)
+                {
+                    MedBrief.Compressing(c, p);
+                }
                 list.Add((now, c));
                 list.RemoveAll(x => now - x.At > CareSpan);
             }

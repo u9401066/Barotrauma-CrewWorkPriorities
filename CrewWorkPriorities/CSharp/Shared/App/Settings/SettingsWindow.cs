@@ -126,6 +126,9 @@ namespace CrewWorkPriorities
             title = presetLine = notice = result = null;
             tabButtons.Clear();
             lists.Clear();
+            categories.Clear();
+            switchesOnly.Clear();
+            explanations.Clear();
             snapshot = null;
             pending.Clear();
             lastLine = null;

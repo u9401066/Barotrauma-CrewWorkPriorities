@@ -23,6 +23,8 @@ namespace CrewWorkPriorities
         public const string Get = "cwp.cfg.get", State = "cwp.cfg.state", Set = "cwp.cfg.set", Result = "cwp.cfg.result";
         /// <summary>2.24.0: a player's own language: one string, "auto" or a language's name (client to server; back when he chose it in the chat).</summary>
         public const string Language = "cwp.lang";
+        /// <summary>2.27.0: private crew question or cancellation, and the client's opt-in or choice.</summary>
+        public const string Cargo = "cwp.cargo";
         /// <summary>The format number every header starts with, and the most UTF-8 bytes of body in one state page.</summary>
         /// <remarks>2 since 2.27.0: the state's header also carries the mods found (SettingsWire.Mods.cs).</remarks>
         public const int Format = 2, PageBytes = 12000;

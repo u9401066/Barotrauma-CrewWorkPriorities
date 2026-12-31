@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.3 bot lines (R1: fire coordination when crewmates fight hand to hand). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name] a crewmate, [room] a room. -->
+<infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <cwpline.combat.standaside>¡Me aparto, dispara!</cwpline.combat.standaside>
+  <cwpline.combat.selfdefence>¡Me atrapó! ¡Voy a defenderme!</cwpline.combat.selfdefence>
+  <cwpline.combat.lane.muzzle>¡[player], estoy en tu línea de tiro! ¡No dispares!</cwpline.combat.lane.muzzle>
+  <cwpline.combat.lane.back>¡Estoy en la línea de tiro! ¡Vuelvo a entrar!</cwpline.combat.lane.back>
+  <cwpline.combat.lane.rescue>¡[player], salgo a buscar a [name]! ¡No dispares!</cwpline.combat.lane.rescue>
+  <cwpline.combat.lane.rescue.bot>¡[player], [name] está en tu línea de tiro! ¡No dispares, voy a buscarlo!</cwpline.combat.lane.rescue.bot>
+  <cwpline.combat.guard.player>[name] está delante de [turret], a unos [m] m. Se ha bloqueado el disparo. Podrás disparar cuando se despeje la línea de tiro.</cwpline.combat.guard.player>
+  <cwpline.combat.lane.move>¡[player], estoy delante de tu cañón! ¡Ya me aparto!</cwpline.combat.lane.move>
+  <cwpline.combat.guard.player.behind>[name] está detrás de la boca de [turret], a unos [m] m, dentro del radio de la explosión. Se reanudará el fuego cuando se despeje la zona.</cwpline.combat.guard.player.behind>
+  <!-- 2.22.8 K5 (FIXPLAN-1218 8C-9, 8C-10, 8C-11) -->
+  <cwpline.combat.kill.bled>[name] murió desangrándose por las heridas que le causó [who].</cwpline.combat.kill.bled>
+  <cwpline.combat.kill.wounds>[name] murió por las heridas que le causó [who].</cwpline.combat.kill.wounds>
+  <cwpline.combat.kill.me>yo</cwpline.combat.kill.me>
+  <cwpline.combat.alert.holding>[player], [where] aguanta. Resiste, [name] ya va de camino.</cwpline.combat.alert.holding>
+  <cwpline.combat.alert.where.sub>el submarino</cwpline.combat.alert.where.sub>
+  <cwpline.combat.alert.where.station>el puesto avanzado</cwpline.combat.alert.where.station>
+  <!-- 2.25.0 W1: the sidearm and the armory -->
+  <cwpline.combat.sidearm.swap>De momento me sirve [item]. Devuelvo [old] a la armería.</cwpline.combat.sidearm.swap>
+  <cwpline.combat.sidearm.fetch>Llevaré [item] encima, por si acaso.</cwpline.combat.sidearm.fetch>
+  <cwpline.combat.sidearm.bring>[name], te traeré [item] de [where].</cwpline.combat.sidearm.bring>
+  <cwpline.combat.arm.dry>[name], tu arma está descargada. ¡Voy a traerte [item] de [where]!</cwpline.combat.arm.dry>
+  <cwpline.combat.arm.fetch>¡Voy a buscar [item] en [where]!</cwpline.combat.arm.fetch>
+  <cwpline.combat.arm.return>[item] vuelve a estar en [where].</cwpline.combat.arm.return>
+  <!-- 2.26.0: the runner brings the precious rounds; [gun] the turret -->
+  <cwpline.combat.ammo.good>¡Este sí que vale la pena! ¡Voy a llevar la munición buena a [gun]!</cwpline.combat.ammo.good>
+  <!-- 2.25.2: under fire, the way out ([sec] seconds the ship still has, [dir] one of the directions below) -->
+  <cwpline.fight.losing>¡Así solo aguantaremos unos [sec] segundos! ¡Al timón, aléjate [dir]! ¡Sigan disparando y soldando! Si no resistimos, prepárense para abandonar el submarino.</cwpline.fight.losing>
+  <cwpline.fight.losing.helm>¡Así solo aguantaremos unos [sec] segundos! Voy a alejarnos [dir]. ¡Sigan disparando y soldando! Si no resistimos, prepárense para abandonar el submarino.</cwpline.fight.losing.helm>
+  <cwpline.fight.spot>¡Está fuera de nuestro alcance, pero puede darnos! Lleva el submarino [dir] para tenerlo a tiro. Si no puedes, aléjate.</cwpline.fight.spot>
+  <cwpline.fight.noreach>¡Está fuera de nuestro alcance, pero puede darnos! Aléjate [dir] o gira para apuntarle con los cañones.</cwpline.fight.noreach>
+  <!-- no gun shoots back for another reason; [list]: who is outside (added to any of these lines) -->
+  <cwpline.fight.nopower>¡Ningún cañón que lo tenga a tiro tiene corriente! Aléjate [dir]. Devolveremos el fuego en cuanto vuelva la energía.</cwpline.fight.nopower>
+  <cwpline.fight.noammo>¡Los cañones que lo tienen a tiro están descargados y no queda munición a bordo! Aléjate [dir].</cwpline.fight.noammo>
+  <cwpline.fight.outside>Aún siguen fuera [list]. ¡Que vuelvan antes de partir!</cwpline.fight.outside>
+  <cwpline.fight.dir.right>a la derecha</cwpline.fight.dir.right>
+  <cwpline.fight.dir.upright>arriba a la derecha</cwpline.fight.dir.upright>
+  <cwpline.fight.dir.up>hacia arriba</cwpline.fight.dir.up>
+  <cwpline.fight.dir.upleft>arriba a la izquierda</cwpline.fight.dir.upleft>
+  <cwpline.fight.dir.left>a la izquierda</cwpline.fight.dir.left>
+  <cwpline.fight.dir.downleft>abajo a la izquierda</cwpline.fight.dir.downleft>
+  <cwpline.fight.dir.down>hacia abajo</cwpline.fight.dir.down>
+  <cwpline.fight.dir.downright>abajo a la derecha</cwpline.fight.dir.downright>
+  <!-- 2.26.0 (B11): an intruder in a guest's room; nobody there needs a rescue. -->
+  <cwpline.combat.guard>¡Hay [enemy] en [room] y [who] está ahí dentro! ¡Despejen la sala primero!</cwpline.combat.guard>
+</infotexts>

@@ -132,6 +132,7 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error($"整合 {row.Key}", e); }
             var parts = new List<string>();
             if (can > 0) { parts.Add($"能力 {can}"); }
+            if (row.On && row.Does("sonarpings")) { parts.Add($"聲納脈衝效果 {row.PingEffects.Length}"); }
             if (row.Does("medicine")) { parts.Add(row.On || row.Keeps ? "醫療包" : "不能用在人身上的東西"); }
             parts.AddRange(FactWords(facts));
             if (fixes > 0) { parts.Add($"修正 {fixes}"); }

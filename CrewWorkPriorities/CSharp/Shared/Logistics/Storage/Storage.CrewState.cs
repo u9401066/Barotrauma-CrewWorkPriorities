@@ -85,6 +85,8 @@ namespace CrewWorkPriorities
             public bool mapJoined;
             public double mapUntil = double.NegativeInfinity;
             public double nextScan;
+            public double nextCargoScan;
+            public int cargoCursor;
             public readonly List<Move> moves = new List<Move>();
             public int zoned;
             public int moved;

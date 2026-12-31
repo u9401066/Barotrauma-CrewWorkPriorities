@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ref R281. Only the effects carried by the terminal's ping, never the wounds those effects may inflict. -->
+<Integration key="realsonar" name="Real Sonar" workshop="2936760984" packages="Real Sonar" tested="2.1.1" gives="sonarpings"
+             pingeffects="activesonar,sonarsounds,sonarsoundsdirectional,sonarimpact,activesonarbeacon,sonarsoundsbeacon,sonarsoundsbeacondirectional,sonarimpactbeacon,activesonarshuttle,sonarsoundsshuttle,sonarsoundsshuttledirectional,sonarimpactshuttle" />

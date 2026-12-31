@@ -33,6 +33,8 @@ namespace CrewWorkPriorities
             public static bool Enabled = true;
             /// <summary>The diagnosis said when a caregiver first looks at a patient.</summary>
             public static bool Diagnose = true;
+            /// <summary>Each caregiver can say what they actually did, including a helper changing shifts.</summary>
+            public static bool Actions = true;
             /// <summary>Seconds between two crew reports while someone is serious (0: only when something changes).</summary>
             public static float Interval = 180f;
             /// <summary>The least time between two crew reports.</summary>
@@ -46,6 +48,7 @@ namespace CrewWorkPriorities
             {
                 Enabled = r.Bool("enabled", true);
                 Diagnose = r.Bool("diagnose", true);
+                Actions = r.Bool("actions", true);
                 Interval = r.Float("interval", 180f, 0f, 1800f);
                 Gap = r.Float("gap", 45f, 10f, 600f);
                 Standby = r.Bool("standby", true);

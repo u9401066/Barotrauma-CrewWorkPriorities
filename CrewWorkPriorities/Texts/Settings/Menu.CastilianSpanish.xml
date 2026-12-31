@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.3 (K1): the settings window's own strings, cwpmenu.*; [name]-style placeholders. Setting, tab, section and choice names live in Labels.* (K4). -->
+<infotexts language="Castilian Spanish" nowhitespace="false">
+  <cwpmenu.button>Ajustes de CWP</cwpmenu.button>
+  <cwpmenu.title>Ajustes de CWP [version]</cwpmenu.title>
+  <cwpmenu.search>Buscar</cwpmenu.search>
+  <cwpmenu.readonly>Solo el anfitrión y quienes tengan todos los permisos pueden cambiar los ajustes. Estás viendo los valores actuales del servidor.</cwpmenu.readonly>
+  <cwpmenu.noserver>El servidor no responde (puede que no tenga CWP 2.22.3 o posterior)</cwpmenu.noserver>
+  <cwpmenu.disabled>El servidor ha desactivado la ventana de ajustes</cwpmenu.disabled>
+  <cwpmenu.noowner>Este servidor dedicado no tiene anfitrión. Solo quienes tengan todos los permisos pueden cambiar los ajustes. Tú solo puedes consultarlos.</cwpmenu.noowner>
+  <cwpmenu.loading>Cargando los ajustes del servidor…</cwpmenu.loading>
+  <cwpmenu.bindfail>No se pudo iniciar la sincronización de ajustes: [why]</cwpmenu.bindfail>
+  <cwpmenu.versions>El servidor usa CWP [server] y tú usas [mine]</cwpmenu.versions>
+  <cwpmenu.apply>Aplicar ([n])</cwpmenu.apply>
+  <cwpmenu.waiting>Esperando al servidor…</cwpmenu.waiting>
+  <cwpmenu.discard>Descartar cambios</cwpmenu.discard>
+  <cwpmenu.discardnote>Al cerrar se perderán los cambios sin aplicar</cwpmenu.discardnote>
+  <cwpmenu.resetall>Restablecer todo</cwpmenu.resetall>
+  <cwpmenu.resetall.confirm>Todos los ajustes volverán a sus valores predeterminados. Se conservarán las listas de profesiones, personajes y demás en settings.xml. El archivo actual se guardará como settings.prev.xml y podrás recuperarlo con «Anterior». Si usas un perfil sin modificar, se conservará la copia de seguridad previa. ¿Quieres continuar?</cwpmenu.resetall.confirm>
+  <cwpmenu.resetone>Volver al valor predeterminado (al pulsar «Aplicar»)</cwpmenu.resetone>
+  <cwpmenu.retry>Reintentar</cwpmenu.retry>
+  <cwpmenu.close>Cerrar</cwpmenu.close>
+  <cwpmenu.confirm.title>Ajustes de CWP</cwpmenu.confirm.title>
+  <cwpmenu.preset>Perfil: [name]</cwpmenu.preset>
+  <cwpmenu.modified>(modificado)</cwpmenu.modified>
+  <cwpmenu.presets>Perfiles</cwpmenu.presets>
+  <cwpmenu.preset.pick>Perfil…</cwpmenu.preset.pick>
+  <cwpmenu.preset.apply>Aplicar perfil</cwpmenu.preset.apply>
+  <cwpmenu.preset.none>(ninguno)</cwpmenu.preset.none>
+  <cwpmenu.preset.vanilla>Juego base</cwpmenu.preset.vanilla>
+  <cwpmenu.preset.balanced>Equilibrado</cwpmenu.preset.balanced>
+  <cwpmenu.preset.autonomy>Autonomía total</cwpmenu.preset.autonomy>
+  <cwpmenu.preset.prev>Anterior</cwpmenu.preset.prev>
+  <cwpmenu.preset.confirm>Al aplicar «[name]» se reemplazarán los ajustes actuales. El archivo anterior se guardará como settings.prev.xml. Si usas un perfil sin modificar, se conservará la copia de seguridad previa. [what]</cwpmenu.preset.confirm>
+  <cwpmenu.vanilla.what>CWP deja de actuar de inmediato. A partir de la próxima ronda se retirarán sus cambios de comportamiento y los bots funcionarán como en el juego base. Se conservarán las correcciones de objetos de otros mods y sus adaptadores seguirán conectados, pero inactivos. Solo se retirará todo al reiniciar el juego.</cwpmenu.vanilla.what>
+  <cwpmenu.balanced.what>Los ajustes predeterminados de CWP.</cwpmenu.balanced.what>
+  <cwpmenu.autonomy.what>Incluye el perfil Equilibrado. Además, los bots recuperan suministros de submarinos enemigos despejados y nadan con traje de buceo hasta pecios y ruinas cercanos que la tripulación haya visitado para recoger objetos útiles. También se equipan para el combate al sonar la alarma de criaturas.</cwpmenu.autonomy.what>
+  <cwpmenu.prev.what>Recupera el archivo de ajustes anterior. El actual pasará a ser el anterior.</cwpmenu.prev.what>
+  <cwpmenu.nextround>Próxima ronda</cwpmenu.nextround>
+  <cwpmenu.nextlaunch>Al reiniciar el juego</cwpmenu.nextlaunch>
+  <cwpmenu.stale>Otra persona acaba de cambiar los ajustes. Se han vuelto a cargar, aplícalos de nuevo.</cwpmenu.stale>
+  <cwpmenu.elements>Edita estos elementos en settings.xml</cwpmenu.elements>
+  <cwpmenu.section.root>Ajustes básicos</cwpmenu.section.root>
+  <cwpmenu.advanced.note>Aquí están los ajustes de mantenimiento del anfitrión y los interruptores de restauración conservados hasta la decisión prevista para la versión 2.23. Desactivar uno de estos interruptores recupera el comportamiento de la versión anterior de CWP.</cwpmenu.advanced.note>
+  <cwpmenu.empty>No hay ajustes en esta pestaña.</cwpmenu.empty>
+  <cwpmenu.nomatch>No se encontraron ajustes.</cwpmenu.nomatch>
+  <cwpmenu.more>Hay [n] resultados más. Afina la búsqueda.</cwpmenu.more>
+  <cwpmenu.tip.range>intervalo [min]–[max]</cwpmenu.tip.range>
+  <cwpmenu.tip.shipped>valor predeterminado [v]</cwpmenu.tip.shipped>
+  <cwpmenu.overrides>Ajustes distintos de los predeterminados: [n] (en naranja)</cwpmenu.overrides>
+  <cwpmenu.lastwrite>Última aplicación</cwpmenu.lastwrite>
+  <cwpmenu.nowrite>Aún no se han aplicado cambios.</cwpmenu.nowrite>
+  <cwpmenu.done>Cambios aplicados.</cwpmenu.done>
+  <cwpmenu.notdone>No se guardó nada.</cwpmenu.notdone>
+  <cwpmenu.rejected>Sin aplicar: [list]</cwpmenu.rejected>
+  <cwpmenu.sendfail>No se pudo enviar: [why]</cwpmenu.sendfail>
+  <cwpmenu.noresult>El servidor no respondió al intento de aplicar los cambios (puede que no tenga CWP 2.22.3 o posterior)</cwpmenu.noresult>
+  <!-- 2.22.3 review (client-1): results, refused-key reasons and bind failures in the player's language. -->
+  <cwpmenu.result.changed>Ajustes modificados: [n].</cwpmenu.result.changed>
+  <cwpmenu.result.nochange>Sin cambios (los valores ya eran los mismos).</cwpmenu.result.nochange>
+  <cwpmenu.result.reset>Se restablecieron [n] ajustes a sus valores predeterminados.</cwpmenu.result.reset>
+  <cwpmenu.result.preset>Perfil «[name]» aplicado ([n] cambios).</cwpmenu.result.preset>
+  <cwpmenu.result.prev>Se recuperaron los ajustes anteriores ([n] cambios).</cwpmenu.result.prev>
+  <cwpmenu.result.notowner>Solo el anfitrión y quienes tengan todos los permisos pueden cambiar los ajustes.</cwpmenu.result.notowner>
+  <cwpmenu.result.malformed>El servidor no pudo leer la solicitud. ¿Usas una versión de CWP distinta de la del servidor?</cwpmenu.result.malformed>
+  <cwpmenu.result.badfile>No se pudo leer settings.xml y no se guardó nada. Corrige o elimina ese archivo primero.</cwpmenu.result.badfile>
+  <cwpmenu.result.nothing>No se aplicó ningún ajuste.</cwpmenu.result.nothing>
+  <cwpmenu.result.nofile>Aún no hay un archivo de ajustes de usuario, así que no hay nada que restablecer.</cwpmenu.result.nofile>
+  <cwpmenu.result.noreset>Tu archivo no contiene ninguno de estos ajustes.</cwpmenu.result.noreset>
+  <cwpmenu.result.prevfail>No hay ajustes anteriores disponibles (settings.prev.xml no existe o no se puede leer).</cwpmenu.result.prevfail>
+  <cwpmenu.result.previo>No se pudo leer o escribir un archivo. No se realizó el intercambio y settings.xml quedó intacto. Consulta la consola para conocer el motivo.</cwpmenu.result.previo>
+  <cwpmenu.result.badpreset>Perfil desconocido «[name]».</cwpmenu.result.badpreset>
+  <cwpmenu.result.presetmissing>No se pudo leer el archivo de perfil Presets/[name].xml. ¿Faltan archivos del mod?</cwpmenu.result.presetmissing>
+  <cwpmenu.result.saved>El archivo anterior se guardó como settings.prev.xml.</cwpmenu.result.saved>
+  <cwpmenu.result.keptprev>Se conservó settings.prev.xml (el archivo no había cambiado o era un perfil sin modificar).</cwpmenu.result.keptprev>
+  <cwpmenu.result.reloadfail>Falló la recarga. Siguen vigentes los ajustes anteriores. Consulta la consola.</cwpmenu.result.reloadfail>
+  <cwpmenu.result.fileoff>Como priorities.xml tiene usersettings="false", ahora no se lee settings.xml.</cwpmenu.result.fileoff>
+  <cwpmenu.why.control>contiene un carácter de control</cwpmenu.why.control>
+  <cwpmenu.why.bool>debe ser true o false</cwpmenu.why.bool>
+  <cwpmenu.why.number>debe ser un número</cwpmenu.why.number>
+  <cwpmenu.why.range>fuera del intervalo [range]</cwpmenu.why.range>
+  <cwpmenu.why.choice>valores permitidos: [list]</cwpmenu.why.choice>
+  <cwpmenu.why.words>valores desconocidos: [list] (se admite [choices])</cwpmenu.why.words>
+  <cwpmenu.why.unknown>ajuste desconocido</cwpmenu.why.unknown>
+  <cwpmenu.why.shippedonly>solo se lee del archivo priorities.xml incluido con el mod</cwpmenu.why.shippedonly>
+  <cwpmenu.bind.noclient>sin conexión</cwpmenu.bind.noclient>
+  <cwpmenu.bind.nonetworking>LuaCs no tiene servicio de red</cwpmenu.bind.nonetworking>
+  <cwpmenu.bind.noreceive>el servicio de red de LuaCs no puede recibir mensajes</cwpmenu.bind.noreceive>
+  <cwpmenu.bind.nostart>el servicio de red de LuaCs no puede crear mensajes</cwpmenu.bind.nostart>
+  <cwpmenu.bind.nosend>el servicio de red de LuaCs no puede enviar mensajes</cwpmenu.bind.nosend>
+  <cwpmenu.bind.exception>falló la conexión: [why]</cwpmenu.bind.exception>
+  <cwpmenu.choices.note>Tú decides. Los valores predeterminados mantienen el comportamiento habitual. Para comprar, siempre se pide permiso y se usa primero el dinero de quien escriba !buy. Si no alcanza, se recurre a la cuenta de la tripulación. Pedir autorización para operar es más seguro, pero sin respuesta no habrá operación y la lesión podría empeorar. El cableado automático ahorra tiempo, pero los cables van en línea recta y solo se conectan dispositivos sin cables.</cwpmenu.choices.note>
+  <cwpmenu.language.auto>Automático (idioma del juego: [name])</cwpmenu.language.auto>
+  <cwpmenu.language.note>Solo para ti. Se aplica al instante.</cwpmenu.language.note>
+  <cwpmenu.language.tip>El idioma de esta ventana, los mensajes que recibes de la tripulación, la consola F3 y el registro de tu equipo. Si no tienes la ventana de CWP, escribe !lang es o !idioma es en el chat.</cwpmenu.language.tip>
+  <cwpmenu.cabinet>El armario abierto o el que tienes al lado</cwpmenu.cabinet>
+  <cwpmenu.cabinet.set>Asignar uso</cwpmenu.cabinet.set>
+  <cwpmenu.cabinet.what>¿Para qué sirve?</cwpmenu.cabinet.what>
+  <cwpmenu.cabinet.forget>Quitar asignación</cwpmenu.cabinet.forget>
+  <cwpmenu.cabinet.list>Asignados</cwpmenu.cabinet.list>
+  <cwpmenu.cabinet.wrong>Fuera de lugar</cwpmenu.cabinet.wrong>
+  <cwpmenu.cabinet.chat>Se aplica al instante y la respuesta llega por el chat. Para asignar varios tipos, escribe !cabinet weapons ammo.</cwpmenu.cabinet.chat>
+  <cwpmenu.cabinet.now>Se aplica al instante, sin pulsar «Aplicar».</cwpmenu.cabinet.now>
+  <cwpmenu.main.title>CWP: ajustes más usados</cwpmenu.main.title>
+  <cwpmenu.main.full>Todos los ajustes</cwpmenu.main.full>
+  <cwpmenu.main.where>Sala: Ajustes de modificaciones. Ronda: ESC</cwpmenu.main.where>
+  <cwpmenu.main.desc>Aquí solo aparecen los ajustes más usados. Para verlos todos, buscar y usar perfiles, ve a Ajustes › Ajustes de modificaciones en la sala o en un editor, o pulsa ESC durante una ronda. Los cambios que hagas aquí se aplicarán en tu próxima partida.</cwpmenu.main.desc>
+  <cwpmenu.needs>requiere [mod]</cwpmenu.needs>
+  <cwpmenu.mods.off>este mod no está activo</cwpmenu.mods.off>
+  <cwpmenu.mods.server>Estos son los mods que detectó el servidor. Solo cuentan los del servidor, ya que controla la tripulación. Las descripciones proceden de tu versión de CWP.</cwpmenu.mods.server>
+  <cwpmenu.mods.untold>El servidor no indicó sus mods.</cwpmenu.mods.untold>
+  <cwpmenu.mods.none>Ningún mod reconocido por nombre está activo.</cwpmenu.mods.none>
+  <cwpmenu.mods.only>CWP lo reconoce y no requiere ajustes especiales.</cwpmenu.mods.only>
+  <cwpmenu.mods.newer>Los datos de CWP corresponden a la versión [version]. La tuya es más reciente. Avísanos si algo va mal.</cwpmenu.mods.newer>
+  <cwpmenu.mods.others>Otros mods</cwpmenu.mods.others>
+  <cwpmenu.mods.counts>Sin ajustes. CWP reconoce [content] por sus objetos, oficios y criaturas. Los [places] añaden naves o lugares que se leen cada ronda. Los [looks] solo cambian los gráficos, el sonido o las ventanas. Los [programs] tienen programas cuyo funcionamiento CWP no puede leer. Usa cwp_mods en la consola para ver la lista.</cwpmenu.mods.counts>
+  <cwpmenu.mods.absent>CWP también conoce estos mods inactivos — [mods]</cwpmenu.mods.absent>
+  <cwpmenu.f3.row>[CWP] Se agruparon [n] líneas ([who]), incluidas [r] advertencias o errores repetidos. Usa cwp_log f3 para verlas. Consulta logs/[file].</cwpmenu.f3.row>
+  <cwpmenu.f3.game>juego [n]</cwpmenu.f3.game>
+  <cwpmenu.f3.more>[k] mods más [n]</cwpmenu.f3.more>
+  <cwpmenu.f3.again>([n] veces más)</cwpmenu.f3.again>
+  <cwpmenu.f3.all>[CWP] F3 volverá a mostrar todas las líneas hasta que salgas de la partida. Usa cwp_log f3 key para agruparlas.</cwpmenu.f3.all>
+  <cwpmenu.f3.fold>[CWP] Ahora F3 agrupa los mensajes repetidos y avisos de otros mods.</cwpmenu.f3.fold>
+  <cwpmenu.group.cargo>Carga y estantes</cwpmenu.group.cargo>
+  <cwpmenu.group.all>Todas las categorías</cwpmenu.group.all>
+  <cwpmenu.group.switches>Solo interruptores</cwpmenu.group.switches>
+  <cwpmenu.group.details>Ver descripciones</cwpmenu.group.details>
+  <cwpmenu.main.storage>Orden por zonas (estantes en Esc durante la ronda)</cwpmenu.main.storage>
+  <cwpmenu.group.blocked>La configuración actual impide usar esta función. Revisa [items].</cwpmenu.group.blocked>
+  <cwpmenu.cargo.title>[name] pregunta</cwpmenu.cargo.title>
+  <cwpmenu.cargo.yes>Sí</cwpmenu.cargo.yes>
+  <cwpmenu.cargo.no>No</cwpmenu.cargo.no>
+  <cwpmenu.cargo.later>Omitir</cwpmenu.cargo.later>
+</infotexts>

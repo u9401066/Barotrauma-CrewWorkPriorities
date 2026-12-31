@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 bot lines (SPEC-2.23.0 §1: the household list and the station's power). Tags are "cwpline.<id>" as given to Lines.Get or Worded.Line(id, zh-TW fallback, ...); [name]-style placeholders. Phrases nest: a part may start with its own mark. -->
+<infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <cwpline.house.dock>Llegamos a la base. Lo más urgente es [item].</cwpline.house.dock>
+  <cwpline.house.power>En el puesto avanzado, [status].</cwpline.house.power>
+  <cwpline.house.list>Tareas de la base</cwpline.house.list>
+  <cwpline.house.none>Todo al día en la base.</cwpline.house.none>
+  <cwpline.house.line>[row] ([by])</cwpline.house.line>
+  <cwpline.house.by.crew>se encarga la tripulación</cwpline.house.by.crew>
+  <cwpline.house.by.queued>en cola</cwpline.house.by.queued>
+  <cwpline.house.by.residents>se encargan los residentes</cwpline.house.by.residents>
+  <cwpline.house.by.player>tú decides</cwpline.house.by.player>
+  <cwpline.house.pw.full>[trouble]. Hace falta [fix]</cwpline.house.pw.full>
+  <cwpline.house.pw.cut>Electricidad. La sección de [what] consume [load] kW y no tiene ninguna fuente conectada[minutes]</cwpline.house.pw.cut>
+  <cwpline.house.pw.behind>Electricidad. Solo pasan [through] kW por [battery], con la recarga al [set]%. Los equipos conectados después consumen [load] kW y los generadores podrían dar [run][minutes]</cwpline.house.pw.behind>
+  <cwpline.house.pw.apart>Electricidad. A la sección de [what] llegan [through] kW y consume [load] kW. Los generadores producen suficiente, pero la energía no llega[minutes]</cwpline.house.pw.apart>
+  <cwpline.house.pw.heavy>Electricidad. Hay suficiente para los equipos, pero no para cargar también las baterías. [numbers]</cwpline.house.pw.heavy>
+  <cwpline.house.pw.short>Electricidad insuficiente. [numbers][minutes]</cwpline.house.pw.short>
+  <cwpline.house.pw.unclear>Según las cifras hay energía suficiente, pero [what] sigue sin corriente. [numbers]</cwpline.house.pw.unclear>
+  <cwpline.house.pw.enough>Electricidad suficiente. [numbers]</cwpline.house.pw.enough>
+  <cwpline.house.pw.join>tender un cable desde la caja de conexiones de esa sección hasta la de los generadores</cwpline.house.pw.join>
+  <cwpline.house.pw.unplugged>conectar [what] a una caja de conexiones con un cable de alimentación</cwpline.house.pw.unplugged>
+  <cwpline.house.pw.rate>, o subir la recarga de la batería al [pct]% como mínimo</cwpline.house.pw.rate>
+  <cwpline.house.pw.direct>conectar el generador directamente a la caja de conexiones que está después de la batería, sin depender solo de ella[rate]</cwpline.house.pw.direct>
+  <cwpline.house.pw.bridge>tender un cable desde otra sección del puesto avanzado que tiene [kw] kW de sobra</cwpline.house.pw.bridge>
+  <cwpline.house.pw.remain>aún faltarían [kw] kW, [buy]</cwpline.house.pw.remain>
+  <cwpline.house.pw.missing>faltan [kw] kW, [buy]</cwpline.house.pw.missing>
+  <cwpline.house.pw.lower>ajustar la recarga de [what] al [pct]%</cwpline.house.pw.lower>
+  <cwpline.house.pw.reactorlow>poner [what] en automático o subir su potencia, que es insuficiente (la tripulación no maneja el reactor del puesto avanzado)</cwpline.house.pw.reactorlow>
+  <cwpline.house.pw.look>revisar las cajas de conexiones, baterías, relés y distribuidores entre el equipo y el generador</cwpline.house.pw.look>
+  <cwpline.house.pw.fetch>se encarga [name]</cwpline.house.pw.fetch>
+  <cwpline.house.pw.swap>pendiente de cambio, quedan [n] unidades de [fuel] en el puesto avanzado</cwpline.house.pw.swap>
+  <cwpline.house.pw.nospare>no quedan repuestos. Compra o fabrica [fuel] y guárdalo en un armario del puesto avanzado</cwpline.house.pw.nospare>
+  <cwpline.house.pw.fuel>[what] se quedó sin combustible, [who]</cwpline.house.pw.fuel>
+  <cwpline.house.pw.rods.player>te toca cargar las barras. La tripulación no maneja el reactor del puesto avanzado</cwpline.house.pw.rods.player>
+  <cwpline.house.pw.rods.crew>quien maneje el reactor cargará las barras</cwpline.house.pw.rods.crew>
+  <cwpline.house.pw.rods.none>tampoco quedan barras a bordo</cwpline.house.pw.rods.none>
+  <cwpline.house.pw.broken>[what] está averiado, [who]</cwpline.house.pw.broken>
+  <cwpline.house.pw.repairing>[name] lo está reparando</cwpline.house.pw.repairing>
+  <cwpline.house.pw.waitrepair>pendiente de reparación</cwpline.house.pw.waitrepair>
+  <cwpline.house.pw.off.crew>[what] está apagado. Quien lo maneje lo encenderá</cwpline.house.pw.off.crew>
+  <cwpline.house.pw.off.player>[what] está apagado. Te toca encenderlo</cwpline.house.pw.off.player>
+  <cwpline.house.pw.stopped>[what] tiene combustible pero no genera energía. Revisa el aire y el agua de la sala y comprueba si se apagó</cwpline.house.pw.stopped>
+  <cwpline.house.pw.numbers>suministro de [run], consumo de [load] kW[charge]</cwpline.house.pw.numbers>
+  <cwpline.house.pw.charge> (las baterías consumen [kw] más al cargarse)</cwpline.house.pw.charge>
+  <cwpline.house.pw.minutes>, las baterías durarán unos [n] minutos más</cwpline.house.pw.minutes>
+  <cwpline.house.pw.some>varios equipos</cwpline.house.pw.some>
+  <cwpline.house.pw.device>[item] ([room])[more]</cwpline.house.pw.device>
+  <cwpline.house.pw.more> ([n] en total)</cwpline.house.pw.more>
+  <cwpline.house.pw.buy>podrías añadir [set] desde el catálogo de equipos</cwpline.house.pw.buy>
+  <cwpline.house.pw.research>investiga [research] para poder añadir [set]</cwpline.house.pw.research>
+  <cwpline.house.pw.needmore>hacen falta más generadores</cwpline.house.pw.needmore>
+  <cwpline.house.pw.off>apaga [off] por ahora</cwpline.house.pw.off>
+  <cwpline.house.pw.or>[a] o [b]</cwpline.house.pw.or>
+  <cwpline.house.pw.marks>[n] marcos</cwpline.house.pw.marks>
+  <cwpline.house.pw.item>[item] ×[n] ([price])</cwpline.house.pw.item>
+  <cwpline.house.pw.starved>[what] no tiene corriente. [numbers]</cwpline.house.pw.starved>
+  <cwpline.house.pw.around>ningún ajuste de recarga sirve. Pasa los equipos que están después de la batería a la caja de conexiones del generador</cwpline.house.pw.around>
+  <cwpline.house.pw.drain>El submarino atracado consume energía del puesto avanzado porque le falta potencia. [numbers]</cwpline.house.pw.drain>
+  <cwpline.house.pw.undrain>arrancar el reactor del submarino o apagar el relé entre la escotilla y el puesto avanzado</cwpline.house.pw.undrain>
+  <cwpline.house.pw.then>comprobar qué sigue faltando después de la reparación</cwpline.house.pw.then>
+  <cwpline.house.pw.trace>buscar cables cortados, cajas de conexiones averiadas o relés apagados de ahí al generador</cwpline.house.pw.trace>
+  <cwpline.house.pw.relay>[what] solo deja pasar [kw] kW. Pasa algunos equipos a la caja de conexiones anterior</cwpline.house.pw.relay>
+  <cwpline.house.row.oxygen>Oxígeno</cwpline.house.row.oxygen>
+  <cwpline.house.row.fuel>Combustible</cwpline.house.row.fuel>
+  <cwpline.house.row.left>, quedan unos [n] minutos con las reservas</cwpline.house.row.left>
+  <cwpline.house.row.dispensers>generadores de oxígeno</cwpline.house.row.dispensers>
+  <cwpline.house.row.generators>generadores</cwpline.house.row.generators>
+  <cwpline.house.row.due>[kind]. Hay que reponer [item] en [n] equipos de tipo [machine] (mínimo [low]%[left])</cwpline.house.row.due>
+  <cwpline.house.row.fetch>se encarga [name]</cwpline.house.row.fetch>
+  <cwpline.house.row.nospare>no quedan repuestos. Compra o fabrica [item] y guárdalo en un armario del puesto avanzado</cwpline.house.row.nospare>
+  <cwpline.house.row.spares>[kind]. Reservas de [item] en el puesto avanzado [have]/[want][left]</cwpline.house.row.spares>
+  <cwpline.house.row.carry>se trae del submarino</cwpline.house.row.carry>
+  <cwpline.house.row.nonespare>el submarino no tiene de sobra</cwpline.house.row.nonespare>
+  <cwpline.house.row.buy>[why], compra o fabrica [item]</cwpline.house.row.buy>
+  <cwpline.house.row.water>Hay agua en [n] compartimentos ([rooms])</cwpline.house.row.water>
+  <cwpline.house.row.welding>[name] está soldando las fisuras</cwpline.house.row.welding>
+  <cwpline.house.row.leaks>[n] fisuras pendientes de soldar</cwpline.house.row.leaks>
+  <cwpline.house.row.pumping>las bombas están funcionando</cwpline.house.row.pumping>
+  <cwpline.house.row.nopump>el puesto avanzado no tiene bombas operativas. Instala una o dale corriente primero</cwpline.house.row.nopump>
+  <cwpline.house.row.broken>Hay [n] equipos por reparar. El peor es [item] ([room]), al [pct]%</cwpline.house.row.broken>
+  <cwpline.house.row.repairing>[name] está reparando</cwpline.house.row.repairing>
+  <cwpline.house.row.residents>los residentes están reparando</cwpline.house.row.residents>
+  <cwpline.house.row.hands>Hay [n] residentes trabajando ([who]). Podrían ayudar [free] más</cwpline.house.row.hands>
+  <cwpline.house.hand.who>[name] ([work])</cwpline.house.hand.who>
+  <cwpline.house.hand.refuel>reponer tanques y combustible</cwpline.house.hand.refuel>
+  <cwpline.house.hand.haul>transportar envases vacíos en cajas</cwpline.house.hand.haul>
+  <cwpline.house.hand.clean>limpiar</cwpline.house.hand.clean>
+  <cwpline.house.hand.tidy>ordenar</cwpline.house.hand.tidy>
+  <cwpline.house.row.empties>Envases vacíos — [what]</cwpline.house.row.empties>
+  <cwpline.house.row.scrapleft>quedan [n] objetos agotados por desmontar en el puesto avanzado</cwpline.house.row.scrapleft>
+  <cwpline.house.row.ownmachine>con un deconstructor en el puesto avanzado, los residentes podrían hacerlo solos</cwpline.house.row.ownmachine>
+  <cwpline.house.row.nomachine>no hay ningún deconstructor operativo con corriente en la base</cwpline.house.row.nomachine>
+  <cwpline.house.row.haul>[name] lleva [n] en una caja a [to]</cwpline.house.row.haul>
+  <cwpline.house.row.haulmachine>[n] esperan a que se desocupe [to]</cwpline.house.row.haulmachine>
+  <cwpline.house.row.haulhands>[n] esperan a que alguien los lleve a [to]</cwpline.house.row.haulhands>
+  <!-- 2.26.2: the balance of sub and station (Harbor.Words.cs) -->
+  <cwpline.house.balance.fuel>combustible para los generadores</cwpline.house.balance.fuel>
+  <cwpline.house.balance.food>comida</cwpline.house.balance.food>
+  <cwpline.house.balance.over>al puesto avanzado van [items]</cwpline.house.balance.over>
+  <cwpline.house.balance.back>a bordo van [items]</cwpline.house.balance.back>
+  <cwpline.house.balance.flow>Suministros en ambos sentidos — [flow]</cwpline.house.balance.flow>
+  <cwpline.house.balance.lack>Hace falta en ambos lados — [items]</cwpline.house.balance.lack>
+  <cwpline.house.balance.both>[item] ×[n] más ([a] a bordo, [b] en el puesto avanzado), [how]</cwpline.house.balance.both>
+  <cwpline.house.balance.how.make>podemos fabricarlo</cwpline.house.balance.how.make>
+  <cwpline.house.balance.how.buy>hay que comprarlo</cwpline.house.balance.how.buy>
+  <cwpline.house.balance.how.wait>aún no se puede trasladar</cwpline.house.balance.how.wait>
+  <cwpline.house.balance.tool>[who] necesita [item] para trabajar. No lo sacaré del submarino sin permiso</cwpline.house.balance.tool>
+  <cwpline.house.balance.marktip>Para proteger un armario, ábrelo y di «!cabinet keep».</cwpline.house.balance.marktip>
+  <cwpline.house.balance.item>[item] ×[n]</cwpline.house.balance.item>
+  <cwpline.house.balance.more>[items], [n] tipos en total</cwpline.house.balance.more>
+  <cwpline.house.mgr.word>[news].</cwpline.house.mgr.word>
+  <cwpline.house.mgr.ask>Esto requiere tu atención. [what]</cwpline.house.mgr.ask>
+  <cwpline.house.mgr.relay>El responsable del puesto avanzado me pidió que te avisara. [text]</cwpline.house.mgr.relay>
+  <cwpline.house.mgr.fine>Todo en orden en el puesto avanzado. No tienes que hacer nada.</cwpline.house.mgr.fine>
+  <cwpline.house.mgr.down>¡[name] cayó en [room]! ¡Que venga alguien rápido!</cwpline.house.mgr.down>
+  <cwpline.house.mgr.helped>[name] cayó en [room]. [helper] va de camino.</cwpline.house.mgr.helped>
+  <cwpline.house.brief.due>Hay que reponer [item] en [n] equipos de tipo [machine] del puesto avanzado</cwpline.house.brief.due>
+  <cwpline.house.brief.soon>alguien se encargará pronto</cwpline.house.brief.soon>
+  <cwpline.house.brief.spares>Solo quedan [have]/[want] unidades de [item] de reserva en el puesto avanzado</cwpline.house.brief.spares>
+  <cwpline.house.brief.carry>la tripulación traerá más del submarino</cwpline.house.brief.carry>
+  <cwpline.house.brief.water>Hay agua en [n] compartimentos del puesto avanzado</cwpline.house.brief.water>
+  <cwpline.house.brief.broken>Hay que reparar [n] equipos, empezando por [item] ([room])</cwpline.house.brief.broken>
+  <cwpline.house.brief.dirt>Vendría bien limpiar [n] salas</cwpline.house.brief.dirt>
+  <cwpline.house.brief.cleaning>se encarga [name]</cwpline.house.brief.cleaning>
+  <cwpline.house.brief.nocleaner>faltan productos de limpieza</cwpline.house.brief.nocleaner>
+  <cwpline.house.brief.pile>Se han acumulado [n] objetos agotados por desmontar en el puesto avanzado</cwpline.house.brief.pile>
+  <cwpline.house.brief.empties>Hay [n] envases vacíos por reciclar</cwpline.house.brief.empties>
+  <cwpline.house.brief.shelf>Hay [n] envases vacíos por rellenar y ningún soporte para hacerlo. Instala uno o llévalos a bordo</cwpline.house.brief.shelf>
+  <cwpline.house.brief.rods>deja las barras gastadas que no quieras guardar en la caja de desguace y alguien las desmontará</cwpline.house.brief.rods>
+  <cwpline.house.brief.power.fine>El puesto avanzado vuelve a tener suficiente energía</cwpline.house.brief.power.fine>
+  <cwpline.house.brief.power.odd>El puesto avanzado aún tiene suficiente energía, pero hay algo que revisar</cwpline.house.brief.power.odd>
+  <cwpline.house.brief.power.low>Al puesto avanzado le falta energía</cwpline.house.brief.power.low>
+  <cwpline.house.brief.power.out>Hay zonas del puesto avanzado sin corriente</cwpline.house.brief.power.out>
+  <cwpline.house.brief.power.left>Al puesto avanzado le falta energía. Las baterías durarán unos [n] minutos más</cwpline.house.brief.power.left>
+</infotexts>

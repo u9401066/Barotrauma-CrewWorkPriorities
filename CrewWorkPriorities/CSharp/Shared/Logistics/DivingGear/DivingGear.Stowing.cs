@@ -58,7 +58,8 @@ namespace CrewWorkPriorities
                     // is one, and that's where the suit lockers usually are.
                     bool cancel = suit != null && Endangered(ai, character);
                     // The locker filled up meanwhile: vanilla's move would leave the suit at its feet.
-                    if (!cancel && suit != null && state.StowContainer?.Inventory != null && !state.StowContainer.Inventory.CanBePut(suit)) { cancel = true; }
+                    if (!cancel && suit != null && state.StowContainer?.Inventory != null &&
+                        (!Storage.MayStoreOnCargo(state.StowContainer.Item, suit) || !state.StowContainer.Inventory.CanBePut(suit))) { cancel = true; }
                     if (cancel)
                     {
                         Executor.Trips.Drop(manager, state.Stow, TripEnd.Removed, "要繼續穿著或櫃子滿了");
@@ -141,7 +142,7 @@ namespace CrewWorkPriorities
             bool done = locker != null || Storage.Settings.Enabled;
             // <Storage enabled="false">: vanilla's own search, 100 containers a call.
             for (int i = 0; i < 64 && !done; i++) { done = HumanAIController.FindSuitableContainer(character, suit, ai.IgnoredItems, ref index, out locker); }
-            if (locker?.GetComponent<ItemContainer>() is not ItemContainer container)
+            if (locker?.GetComponent<ItemContainer>() is not ItemContainer container || !Storage.MayStoreOnCargo(locker, suit))
             {
                 if (state.StowFailures == 0) { Log.Line($"[CWP] {character.Name}：用不到 {suit.Name} 了，但潛水衣櫃都滿了或打不開，先穿著（稍後再試）", Color.Orange); }
                 StowFailed(state, now, late);
@@ -327,7 +328,7 @@ namespace CrewWorkPriorities
         private static float Takes(Item item, Item suit, Character character)
         {
             var container = item.GetComponent<ItemContainer>();
-            if (container?.Inventory == null || !item.HasAccess(character) || !container.Inventory.CanBePut(suit)) { return 0f; }
+            if (container?.Inventory == null || !Storage.MayStoreOnCargo(item, suit) || !item.HasAccess(character) || !container.Inventory.CanBePut(suit)) { return 0f; }
             var root = item.RootContainer ?? item;
             if (root.GetComponent<Fabricator>() != null || root.GetComponent<Deconstructor>() != null) { return 0f; }
             if (!container.ShouldBeContained(suit, out bool restricted)) { return 0f; }

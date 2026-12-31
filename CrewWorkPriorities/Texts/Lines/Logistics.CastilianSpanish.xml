@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.7 bot lines (logistics wave 2: the stock ledger, the purchase list, the storage room, wreck and ruin salvage; SPEC-2.22.7 §9). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. stock.craft stays in Stock.*.xml (2.22.1). -->
+<infotexts language="Castilian Spanish" nowhitespace="false">
+  <cwpline.stock.advise>Nos falta [items]. Aquí lo venden por unos [price] mk. ¿Quieres comprar?</cwpline.stock.advise>
+  <cwpline.stock.advise.noprice>Nos falta [items]. No puedo consultar los precios. Mira las tiendas de este puerto.</cwpline.stock.advise.noprice>
+  <cwpline.stock.refill>Voy a rellenar [item], que está vacío.</cwpline.stock.refill>
+  <cwpline.storage.full>Los armarios de [zone] están llenos. ¿Vendemos o desmontamos lo que sobra?</cwpline.storage.full>
+  <cwpline.salvage.go>Voy a entrar en [site] para recuperar lo que nos sirva.</cwpline.salvage.go>
+  <cwpline.salvage.back>Ya saqué todo lo útil de [site]. Traje [summary].</cwpline.salvage.back>
+  <cwpline.salvage.stop>¡Hay [enemy] en [site]! ¡Todos atrás!</cwpline.salvage.stop>
+  <cwpline.list.join>[a], [b]</cwpline.list.join>
+  <cwpline.salvage.none>nada</cwpline.salvage.none>
+  <cwpline.salvage.role.weapon>armas</cwpline.salvage.role.weapon>
+  <cwpline.salvage.role.ammo>munición</cwpline.salvage.role.ammo>
+  <cwpline.salvage.role.medical>medicamentos</cwpline.salvage.role.medical>
+  <cwpline.salvage.role.suit>trajes de buceo</cwpline.salvage.role.suit>
+  <cwpline.salvage.role.valuable>objetos de valor</cwpline.salvage.role.valuable>
+  <cwpline.salvage.role.other>otros objetos</cwpline.salvage.role.other>
+  <cwpline.salvage.kind.wreck>el pecio</cwpline.salvage.kind.wreck>
+  <cwpline.salvage.kind.ruin>las ruinas</cwpline.salvage.kind.ruin>
+  <cwpline.salvage.kind.vessel>la nave enemiga</cwpline.salvage.kind.vessel>
+  <cwpline.storage.zone.none>la zona sin clasificar</cwpline.storage.zone.none>
+  <cwpline.storage.zone.medical>la enfermería</cwpline.storage.zone.medical>
+  <cwpline.storage.zone.workshop>el taller</cwpline.storage.zone.workshop>
+  <cwpline.storage.zone.engineering>ingeniería</cwpline.storage.zone.engineering>
+  <cwpline.storage.zone.bridge>el puente</cwpline.storage.zone.bridge>
+  <cwpline.storage.zone.airlock>la esclusa</cwpline.storage.zone.airlock>
+  <cwpline.storage.zone.armory>la armería</cwpline.storage.zone.armory>
+  <cwpline.storage.zone.cargo>la bodega</cwpline.storage.zone.cargo>
+  <cwpline.mine.none>No hay minerales cerca. Iré cuando aparezcan.</cwpline.mine.none>
+  <cwpline.mine.missed>No pude llegar a [n] más. Siguen allí.</cwpline.mine.missed>
+  <cwpline.mine.taken>Alguien más recogió [n].</cwpline.mine.taken>
+  <cwpline.storage.kind.medicine>medicamentos</cwpline.storage.kind.medicine>
+  <cwpline.storage.kind.medicaldevice>equipo médico</cwpline.storage.kind.medicaldevice>
+  <cwpline.storage.kind.diving>equipo de buceo y oxígeno</cwpline.storage.kind.diving>
+  <cwpline.storage.kind.reactorfuel>barras de combustible</cwpline.storage.kind.reactorfuel>
+  <cwpline.storage.kind.battery>baterías</cwpline.storage.kind.battery>
+  <cwpline.storage.kind.weapon>armas</cwpline.storage.kind.weapon>
+  <cwpline.storage.kind.ammo>munición</cwpline.storage.kind.ammo>
+  <cwpline.storage.kind.explosive>explosivos</cwpline.storage.kind.explosive>
+  <cwpline.storage.kind.tool>herramientas</cwpline.storage.kind.tool>
+  <cwpline.storage.kind.weldingfuel>combustible para soldar</cwpline.storage.kind.weldingfuel>
+  <cwpline.storage.kind.material>materiales</cwpline.storage.kind.material>
+  <cwpline.storage.kind.salvage>objetos recuperados</cwpline.storage.kind.salvage>
+  <cwpline.storage.kind.food>comida y plantas</cwpline.storage.kind.food>
+  <cwpline.storage.kind.parts>repuestos</cwpline.storage.kind.parts>
+  <cwpline.storage.kind.other>otros objetos</cwpline.storage.kind.other>
+  <cwpline.storage.cab.set>Ahora reservamos [cabinet] ([room]) para [kinds].</cwpline.storage.cab.set>
+  <cwpline.storage.cab.carryout>Hay [n] objetos de otro tipo dentro. Los sacaremos cuando haya tiempo.</cwpline.storage.cab.carryout>
+  <cwpline.storage.cab.nokey>Ninguno de nosotros puede abrirlo. Tendrás que guardar las cosas tú.</cwpline.storage.cab.nokey>
+  <cwpline.storage.cab.cant>[cabinet] no admite [kinds].</cwpline.storage.cab.cant>
+  <cwpline.storage.cab.forgot>[cabinet] ([room]) ya no está reservado. Lo usaremos según convenga.</cwpline.storage.cab.forgot>
+  <cwpline.storage.cab.notset>[cabinet] ([room]) no tenía un uso asignado.</cwpline.storage.cab.notset>
+  <cwpline.storage.cab.free>[cabinet] ([room]) no tiene un uso asignado.</cwpline.storage.cab.free>
+  <cwpline.storage.cab.yours>Reservaste [cabinet] ([room]) para [kinds].</cwpline.storage.cab.yours>
+  <cwpline.storage.cab.ours>Elegimos [cabinet] ([room]) para [kinds].</cwpline.storage.cab.ours>
+  <cwpline.storage.cab.wrong>Fuera de lugar encontramos [items].</cwpline.storage.cab.wrong>
+  <cwpline.storage.cab.how>Usa !cabinet weapons para asignar uno o más tipos. Otras opciones son !cabinet keep, !cabinet forget, !cabinet list y !cabinet wrong. Tipos disponibles: [kinds].</cwpline.storage.cab.how>
+  <cwpline.storage.cab.unknown>No conozco «[word]». Tipos disponibles: [kinds].</cwpline.storage.cab.unknown>
+  <cwpline.storage.cab.none>Primero abre ese armario o ponte a su lado.</cwpline.storage.cab.none>
+  <cwpline.storage.cab.two>Aquí hay varios armarios. Abre el que quieres y repite la orden.</cwpline.storage.cab.two>
+  <cwpline.storage.cab.notours>[cabinet] no es un armario de nuestro submarino ni de nuestro puesto avanzado.</cwpline.storage.cab.notours>
+  <cwpline.storage.cab.crate>[cabinet] es una caja. Al ser portátil, no se le puede asignar un uso.</cwpline.storage.cab.crate>
+  <cwpline.storage.cab.special>[cabinet] ya está reservado para vender o desmontar objetos.</cwpline.storage.cab.special>
+  <cwpline.storage.cab.off>La organización por zonas está desactivada. Asignar un armario no tendrá efecto.</cwpline.storage.cab.off>
+  <cwpline.storage.cab.list>Armarios que asignaste</cwpline.storage.cab.list>
+  <cwpline.storage.cab.listnone>Aún no hay armarios asignados. Abre uno y di «!cabinet weapons».</cwpline.storage.cab.listnone>
+  <cwpline.storage.cab.row>[cabinet] ([room]) — [what]</cwpline.storage.cab.row>
+  <cwpline.storage.cab.staying>Esto tampoco va aquí, pero no movemos estos objetos. Retíralos tú. [items].</cwpline.storage.cab.staying>
+  <cwpline.storage.cab.wrongall>Objetos fuera de lugar que moveremos cuando haya tiempo</cwpline.storage.cab.wrongall>
+  <cwpline.storage.cab.clean>Todo está en su sitio.</cwpline.storage.cab.clean>
+  <cwpline.storage.cab.more>Y [n] armarios más.</cwpline.storage.cab.more>
+  <cwpline.storage.cab.keep>Ya nadie tocará [cabinet] ([room]).</cwpline.storage.cab.keep>
+  <cwpline.storage.cab.kept>Acordamos no tocar este armario.</cwpline.storage.cab.kept>
+  <cwpline.storage.cab.nobody>nadie lo toca</cwpline.storage.cab.nobody>
+  <cwpline.storage.locked>Nadie puede abrir [cabinet] en [room], así que no hay dónde guardar [item].</cwpline.storage.locked>
+  <cwpline.storage.locked.few>Solo [n] de nosotros pueden abrir [cabinet] en [room]. Los demás no podrán sacar armas si nos atacan. Desbloquéalo o asigna un armario sin cerradura a las armas.</cwpline.storage.locked.few>
+</infotexts>

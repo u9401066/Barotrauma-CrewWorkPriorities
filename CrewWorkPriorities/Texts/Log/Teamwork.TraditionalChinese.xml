@@ -25,6 +25,10 @@
   <cwplog.7677d53d>幫手無法行動</cwplog.7677d53d>
   <cwplog.8a3b2b74>沒完成（被更急的事叫走或做不到）</cwplog.8a3b2b74>
   <cwplog.df243ca5>完成（[0]）</cwplog.df243ca5>
+  <!-- Teamwork/Conversation/Conversation.cs -->
+  <cwplog.2989adbe>交談</cwplog.2989adbe>
+  <!-- Teamwork/Conversation/CrewDecisions.cs -->
+  <cwplog.7fdb1c15>請示</cwplog.7fdb1c15>
   <!-- Teamwork/Lending/Lending.Board.cs -->
   <cwplog.9233ecb4>[0] 沒送到 [1] 給 [2]（[3]）</cwplog.9233ecb4>
   <!-- Teamwork/Lending/Lending.cs -->

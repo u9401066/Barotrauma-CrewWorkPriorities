@@ -300,6 +300,10 @@ namespace CrewWorkPriorities
             if (finished) { return; }
             finished = true;
             success = arrived;
+            if (arrived && character.SelectedCharacter == Patient && NotBrought == null && !NeverMoved)
+            {
+                MedBrief.Brought(character, Patient);
+            }
             RemoveSubObjective(ref goTo);
             var job = Surgery.JobOf(Patient);
             if (job != null && job.Station == bed)

@@ -4,7 +4,8 @@
        workshop   工坊編號，先照這個找（改了名字也找得到）；packages 是名字，沒有編號時照名字；dlc 是 DLC 的 Steam 編號
        program    模組自己的程式（.dll）名稱：程式在、編號和名字都對不上時，照這個檔找
        gives      CWP 從它得到什麼、替它做什麼：surgery、bloodtypes、fractures、organs、consciousness、station（能力）、
-                  medicine（有醫療包）、roles、weapons。沒寫：只認出，也沒有開關
+                  medicine（有醫療包）、roles、weapons、sonarpings（辨認聲納脈衝）。沒寫：只認出，也沒有開關
+       pingeffects 聲納發射時由這個套件送出的症狀識別碼。若同時送出清單以外的症狀，照原本的爆炸規則判斷
        keeps      關掉時，它自己的程式帶來的和整個醫療包照留（沒寫：醫療包只留 <Avoid>）
        tested     CWP 的資料照哪一版寫的；裝的比較新時，「你的模組」會說
        owns       它的東西的名字，核心程式不准寫（lint R26）

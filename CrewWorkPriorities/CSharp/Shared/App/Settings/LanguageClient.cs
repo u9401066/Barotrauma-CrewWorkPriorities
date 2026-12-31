@@ -17,6 +17,7 @@ namespace CrewWorkPriorities
         /// <summary>Every frame: a server just joined is told once.</summary>
         internal static void Tick()
         {
+            CargoPrompt.Tick();
             var client = GameMain.Client;
             if (client == null)
             {
@@ -26,10 +27,15 @@ namespace CrewWorkPriorities
             if (ReferenceEquals(client, told) || client.ConnectedClients.Count == 0) { return; }
             told = client;
             SettingsClient.SendLanguage(Languages.Choice);
+            if (CargoPrompt.Available) { SettingsClient.SendCargo(0, 0); }
         }
 
         /// <summary>A round starts: the server is told again (LuaCs may have reset its handlers in between).</summary>
-        internal static void Again() => told = null;
+        internal static void Again()
+        {
+            told = null;
+            SettingsClient.RebindNextTime();
+        }
 
         /// <summary>The player chose a language in the window: kept, told to the server, and the window shown in it at once.</summary>
         internal static void Choose(string word)

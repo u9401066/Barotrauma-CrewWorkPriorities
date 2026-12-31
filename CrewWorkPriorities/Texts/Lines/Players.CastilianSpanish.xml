@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.25.1 bot lines for several players (names in the line, one line per event). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Castilian Spanish" nowhitespace="false">
+  <!-- Names -->
+  <cwpline.players.more>[list] ([n] en total)</cwpline.players.more>
+  <!-- The helm and the departure: who is still outside. -->
+  <cwpline.helm.playersout>¡[pilot], aún quedan fuera [list]! ¡No zarpes!</cwpline.helm.playersout>
+  <cwpline.departure.pilot.down>¡[pilot], [list] siguen fuera de combate ahí fuera! ¡No te vayas sin ellos!</cwpline.departure.pilot.down>
+  <cwpline.departure.pilot.players>[pilot], aún quedan fuera [list]. Espera antes de desatracar.</cwpline.departure.pilot.players>
+  <cwpline.departure.inwater>en el agua</cwpline.departure.inwater>
+  <cwpline.departure.elsewhere>en otro lugar</cwpline.departure.elsewhere>
+  <!-- Someone down in a wreck or ruin with nobody hostile near. -->
+  <cwpline.water.fetch>[charge] cayó ahí fuera. ¡Voy a traerlo de vuelta!</cwpline.water.fetch>
+  <!-- Medicine with a player at the patient. -->
+  <cwpline.care.runner.covered>¡[player], sigue con la RCP! ¡Voy por [item]!</cwpline.care.runner.covered>
+  <cwpline.care.carry.ask>[player], [patient] cayó en [room]. ¡Arrástralo hasta la cama de [bed] para que podamos atenderlo!</cwpline.care.carry.ask>
+  <cwpline.surgery.left.ask>¡[player], la incisión de [patient] sigue abierta! Si no continúas, pediré a alguien que la cierre.</cwpline.surgery.left.ask>
+  <cwpline.surgery.left.self>¡[player], tu herida sigue abierta! Si no continúas, pediré a alguien que la cierre.</cwpline.surgery.left.self>
+  <!-- Escorts and orders. -->
+  <cwpline.escort.guessed>[player], sigo a cargo de tu escolta. Si no fuiste tú, que repita la orden quien la dio.</cwpline.escort.guessed>
+  <cwpline.order.taken>[first], [second] me dio otra tarea. Ahora voy con [second].</cwpline.order.taken>
+  <!-- Answers in the chat. -->
+  <cwpline.purchase.skip.own>De acuerdo, tú no. [others] aún pueden escribir !buy.</cwpline.purchase.skip.own>
+  <cwpline.request.nobots>Ahora no hay nadie de la tripulación que pueda ayudarte. Tendrás que ir a buscarlo tú.</cwpline.request.nobots>
+  <!-- Danger, to the player it is about. -->
+  <cwpline.meltdown.late>¡[list], el reactor está a punto de explotar! ¡Alejaos de [room]!</cwpline.meltdown.late>
+  <cwpline.combat.guard.inlane>[shooter] quiere disparar con [turret] y estás delante del cañón. ¡Apártate!</cwpline.combat.guard.inlane>
+</infotexts>

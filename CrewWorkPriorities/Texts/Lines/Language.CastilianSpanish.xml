@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0 (L1): the answers of !lang (Crew/Speech/PlayerLanguages.cs). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Castilian Spanish" nowhitespace="false">
+  <cwpline.lang.now>Ahora la tripulación te habla en [name]. Para cambiarlo, escribe !lang seguido de un idioma ([list]) o !lang auto para usar el idioma del juego.</cwpline.lang.now>
+  <cwpline.lang.set>De acuerdo, a partir de ahora te hablaré en [name].</cwpline.lang.set>
+  <cwpline.lang.unknown>No existe el idioma «[word]». Puedes elegir entre [list] o auto.</cwpline.lang.unknown>
+  <cwpline.lang.help>Idioma del juego con !lang auto. Para español, usa !lang es.</cwpline.lang.help>
+</infotexts>

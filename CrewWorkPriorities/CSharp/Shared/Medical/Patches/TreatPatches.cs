@@ -33,6 +33,7 @@ namespace CrewWorkPriorities
             public bool Types;
             /// <summary>BloodTypes.TreatmentPrefix's own state (the analyser's condition before the use).</summary>
             public float Charge;
+            public MedBrief.Treatment Action;
         }
 
         /// <summary>
@@ -45,6 +46,8 @@ namespace CrewWorkPriorities
             __state.Bank = false;
             __state.Draw = new Vector4(-1f, 0f, 0f, 0f);
             // 2.22.8 (FIXPLAN-1218 8M-1): the dose log first, with the limb as vanilla gave it (no switch: diagnostics only).
+            try { __state.Action = new MedBrief.Treatment(__instance, user, character); }
+            catch (Exception e) { ModLog.Error("MedBrief.Before", e); }
             try { DoseLog.Note(__instance, user, character, targetLimb); }
             catch (Exception e) { ModLog.Error("醫療補丁 ApplyTreatment：給藥紀錄", e); }
             if (RescuePatches.OwnerOn(RescuePatches.Owner.Efficacy))
@@ -65,9 +68,18 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The VeryHigh postfix: blood drawn for the blood bank (BloodBank), when its prefix ran.</summary>
+        /// <summary>Refresh the treated patient's NT readings even for a player dose. BloodBank still owns its own draw.</summary>
         public static void FirstPostfix(Character user, Character character, TreatState __state, bool __runOriginal)
         {
+            try
+            {
+                if (__runOriginal && character != null && !character.Removed && Config.Enabled && Config.IsAuthority && Triage.VitalSignsAvailable)
+                {
+                    Triage.Treated(character);
+                    MemoSuitable.Treated(character.CharacterHealth);
+                }
+            }
+            catch (Exception e) { ModLog.Error("TreatPatches.Refresh", e); }
             if (!__state.Bank) { return; }
             try { BloodBank.DrawPostfix(user, character, __state.Draw, __runOriginal); }
             catch (Exception e) { ModLog.Error("醫療補丁 ApplyTreatment 後：血庫", e); }
@@ -87,6 +99,14 @@ namespace CrewWorkPriorities
         /// <summary>The Normal postfix: a blood type learnt from the analyser (BloodTypes; counts the skipped original), when its prefix ran.</summary>
         public static void TypesPostfix(Item __instance, Character user, Character character, TreatState __state, bool __runOriginal)
         {
+            // A passenger may have one authorised dose even when blood typing is disabled.
+            if (__runOriginal && Config.Enabled && Config.IsAuthority)
+            {
+                try { __state.Action.After(user, character); }
+                catch (Exception e) { ModLog.Error("MedBrief.After", e); }
+                try { Passengers.DoseGiven(character, user, __instance); }
+                catch (Exception e) { ModLog.Error("Passengers.DoseGiven", e); }
+            }
             if (!__state.Types) { return; }
             try { BloodTypes.TreatmentPostfix(__instance, user, character, __state.Charge, __runOriginal); }
             catch (Exception e) { ModLog.Error("醫療補丁 ApplyTreatment 後：血型", e); }

@@ -3,7 +3,7 @@
 Reads tools/work/settings.tsv (written by `inspect.ps1 settings`) and the
 CrewWorkPriorities/Texts/Settings/Labels.*.xml files (the languages of Texts/Languages.xml), and checks that:
   - every key has cwp.setting.<key> (root attributes: cwp.setting.root.<attr>) in every complete language;
-  - every Bool and every root attribute also has cwp.setting.<key>.desc;
+  - every setting, including numbers, choices and lists, also has cwp.setting.<key>.desc;
   - every section has cwp.section.<section>, every tab cwp.tab.<tab>, and every Choice value
     cwp.choice.<value> (a space in a value is written as _, which is not allowed in an XML tag);
   - no tag in those namespaces is an orphan (a .desc on a known key is allowed for any type);
@@ -131,8 +131,7 @@ def main():
         names.append(label)
         required.add(label)
         known.add(label)
-        if r['type'] == 'bool' or r['source'] == 'root':
-            required.add(label + '.desc')
+        required.add(label + '.desc')
         for c in filter(None, r.get('choices', '').split(',')):
             required.add('cwp.choice.' + c.replace(' ', '_').lower())
         if r['section']:
@@ -173,6 +172,10 @@ def main():
         texts, problems = read_labels(os.path.join(DIR, name))
         gaps += problems
         partial.append(f'{lang} {len(required & set(texts))} of {len(required)}')
+        # Even an unfinished translation must explain each setting it labels.
+        for label in names:
+            if label in texts and label + '.desc' not in texts:
+                gaps.append(f'{lang}: missing <{label}.desc>')
         for tag in sorted(texts):
             if tag.startswith(SPACES) and tag not in required and not (tag.endswith('.desc') and tag[:-5] in known):
                 orphans.append(f'{lang}: orphan <{tag}>')

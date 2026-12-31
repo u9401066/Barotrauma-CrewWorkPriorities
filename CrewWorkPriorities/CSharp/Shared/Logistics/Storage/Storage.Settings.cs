@@ -9,6 +9,10 @@ namespace CrewWorkPriorities
         internal static class Settings
         {
             public static bool Enabled = true;
+            /// <summary>Permit putting a suit or a turret ammunition box in a cargo rack, independently.</summary>
+            public static bool SuitsOnCargo, AmmoOnCargo;
+            /// <summary>Ask a player once at a safe stop if a delivery slot can be freed.</summary>
+            public static bool CargoPrompt = true;
             public static bool Reshelve = true;
             public static float ReshelvePriority = 12f;
             /// <summary>A container in a room without zone joins the nearest zone device this close (pixels; set in metres).</summary>
@@ -27,6 +31,9 @@ namespace CrewWorkPriorities
             public static void Load(SectionReader r)
             {
                 Enabled = r.Bool("enabled", true);
+                SuitsOnCargo = r.Bool("suitsoncargo", false);
+                AmmoOnCargo = r.Bool("ammooncargo", false);
+                CargoPrompt = r.Bool("cargoprompt", true);
                 Reshelve = r.Bool("reshelve", true);
                 ReshelvePriority = r.Priority("reshelvepriority", 12f);
                 Range = r.Float("range", 6f, 0f, 30f) * 100f;

@@ -135,6 +135,10 @@ namespace CrewWorkPriorities
                 {
                     if (delivered.Count > 128) { delivered.Clear(); }
                     delivered[job.Target] = (job.Client, now);
+                    if (job.Kind is Kind.MedicSupply or Kind.PlayerCare && job.Objective is AIObjectiveHandOver { HandedOver: true })
+                    {
+                        MedBrief.HandedOver(job.Helper, job.Client, job.Target);
+                    }
                 }
                 // 2.22.10.2 K3: a hand-over whose recipient had no room put it in a cabinet there or at their feet (done, said so).
                 string why = ok ? (job.Objective is AIObjectiveHandOver { SetDown: string setDown } ? $"完成（{setDown}）" : "完成") : notBrought != null ? notBrought : !running && now - job.Started >= JobTimeout ? "超時" :

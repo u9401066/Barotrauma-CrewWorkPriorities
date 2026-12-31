@@ -3,7 +3,9 @@
 // the clue machine against Awareness.Clues both ways; every clue on the board (a Ship survey granted or a dead letter);
 // suits past their stow deadline wait 30 s at most.
 using Barotrauma;
+using Barotrauma.Items.Components;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -24,9 +26,47 @@ namespace CrewWorkPriorities
             if (!Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = GameClock.Now;
             ClueRuns(now);
+            SonarClues();
             var wrong = new List<string>();
             DivingGear.DeadlineProblems(wrong, out int late);
             if (late > 0) { Sweep("潛水衣：過了收好期限的，退避最多 30 秒", wrong, late, "件"); }
+        }
+
+        /// <summary>
+        /// Read the loaded ping modes by their direction selector. The very same affliction burst without its
+        /// source should sound like a blast. A wiring or repair fault on the terminal should still be heard too.
+        /// </summary>
+        private static void SonarClues()
+        {
+            if (!Mods.Rows.Any(r => r.Found != null && r.Does("sonarpings"))) { return; }
+            var seen = new HashSet<ItemPrefab>();
+            foreach (var item in ItemScan.World)
+            {
+                if (item.Removed || !seen.Add(item.Prefab) || item.GetComponent<Sonar>() is not Sonar sonar) { continue; }
+                var owner = Mods.Rows.FirstOrDefault(r => r.Found is EnabledMod mod && mod.Package == item.Prefab.ContentPackage);
+                if (owner == null || !owner.Does("sonarpings")) { continue; }
+                foreach (var effect in sonar.GetAllStatusEffects())
+                {
+                    var mode = effect.propertyConditionals?.FirstOrDefault(c => c.AttributeName == nameof(Sonar.UseDirectionalPing).ToIdentifier());
+                    if (mode == null) { continue; }
+                    foreach (var pulse in effect.Explosions)
+                    {
+                        if (!pulse.IgnoreCover || pulse.Attack?.Afflictions.Count is not (2 or 3) || pulse.force != 0f) { continue; }
+                        Check("查看：只略過已啟用轉接的聲納脈衝，失去聲納來源仍算爆炸",
+                            Senses.SoundsLikeBlast(pulse, item) == owner.Off && Senses.SoundsLikeBlast(pulse, null), $"{item.Name}（定向 {mode.AttributeValue}）");
+                    }
+                }
+                foreach (var part in item.Components)
+                {
+                    foreach (var effect in part.GetStatusEffectsOfType(ActionType.OnFailure))
+                    {
+                        foreach (var fault in effect.Explosions)
+                        {
+                            if (fault.force > 0f) { Check("查看：聲納終端故障的爆炸聽得見", Senses.SoundsLikeBlast(fault, item), item.Name); }
+                        }
+                    }
+                }
+            }
         }
 
         /// <summary>§9: survey.go, ready.devices and the clue words exist in every language shipped, filled without a bracket left.</summary>

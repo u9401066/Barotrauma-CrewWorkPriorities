@@ -9,6 +9,7 @@ Art. 13: a published section is never rewritten, only moved verbatim to docs/his
 
 | File | What it holds |
 | --- | --- |
+| [CHANGELOG-2.25-2.26.md](CHANGELOG-2.25-2.26.md) | 2.25.2 – 2.26.1 |
 | [CHANGELOG-2.23.md](CHANGELOG-2.23.md) | 2.23.0 and 2.23.0.1 |
 | [CHANGELOG-2.22.md](CHANGELOG-2.22.md) | the 2.22 line in one page (the roll-up, as of 2.25.2), then 2.22.0 to 2.22.10.2 |
 | [CHANGELOG-2.20-2.21.md](CHANGELOG-2.20-2.21.md) | 2.20.0 to 2.21.3 |

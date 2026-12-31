@@ -151,7 +151,8 @@ namespace CrewWorkPriorities
                 var current = ai.ObjectiveManager.CurrentObjective;
                 bool rescuing = current is AIObjectiveRescueAll;
                 // 2.22.6 (§3.5): this only asks whether some medic could draw; who is free is the board's to say.
-                if (pack && !RescueGate.Reachable(EmptyPack, m))
+                if (!pack && !BloodTypes.CanGet(m, BloodTypes.Analyser)) { continue; }
+                if (pack && !BloodTypes.CanGet(m, EmptyPack))
                 {
                     why ??= $"{m.Name} 拿不到空血袋（船上沒有，或都鎖著、在別人身上）";
                     continue;

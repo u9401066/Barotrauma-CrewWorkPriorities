@@ -180,10 +180,8 @@ namespace CrewWorkPriorities
         private static bool OnlyForIgnored(Identifier item, List<Affliction> on) =>
             ignored.Count > 0 && Watch.EveryTargetWatched(on.Where(a => Counted(a) && Treats(item, a)).Select(a => ignored.ContainsKey(a.Identifier)));
 
-        /// <summary>One is aboard our sub or on one of us (bags too); a banned one never counts (our station's stock is said apart: "站裡有").</summary>
-        private static bool Aboard(Identifier item) =>
-            !ItemBans.Banned(item) && MedStock.Of(item).Any(i => !i.Removed && i.Prefab.Identifier == item &&
-                (WorldState.IsCrewSub(i.Submarine) || (i.GetRootInventoryOwner() is Character owner && Patients.IsCrew(owner))));
+        /// <summary>The same stock as the port checklist, including devices on cooldown and excluding spent supplies.</summary>
+        private static bool Aboard(Identifier item) => CountAboard(item) > 0;
 
         /// <summary>The item works on this affliction: declared, or known to CWP.</summary>
         private static bool Treats(Identifier item, Affliction a) =>

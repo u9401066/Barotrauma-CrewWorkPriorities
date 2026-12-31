@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2 (K1) mod safety: server messages to the clients who may manage the server. Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <!-- [mods]: the packages enabled last session and missing now. -->
+  <cwpline.safety.modsmissing>[CWP] Faltan mods que estaban activos la última vez ([mods]). El juego base elimina sus objetos al cargar la partida.</cwpline.safety.modsmissing>
+  <!-- [count] items, [owners] "mod: n" list, [where] one of the backup lines below. -->
+  <cwpline.safety.unknownitems>[CWP] La partida contiene [count] objetos de mods inactivos ([owners]). El juego base los eliminará la próxima vez que guarde tras la carga. En el submarino actual será al final de esta ronda. [where] Para recuperarlos, vuelve a activar los mods, sustituye la partida por la copia de seguridad y cárgala.</cwpline.safety.unknownitems>
+  <cwpline.safety.backup.done>Copia de seguridad guardada en [path].</cwpline.safety.backup.done>
+  <!-- 2.22.2 deep review 3: the same set as at the last backup: this save still holds them; [path] the earlier backup. -->
+  <cwpline.safety.unknownitems.kept>[CWP] La partida aún contiene [count] objetos de mods inactivos ([owners]). El juego base los eliminará la próxima vez que guarde tras la carga. En el submarino actual será al final de esta ronda. Vuelve a activar los mods y carga esta partida mientras aún los conserve. Los objetos ya eliminados están en la copia anterior ([path]). Restaurarla hará que pierdas las rondas posteriores.</cwpline.safety.unknownitems.kept>
+  <cwpline.safety.backup.off>(Copias de seguridad desactivadas).</cwpline.safety.backup.off>
+  <!-- 2.27.0: another mod known to go wrong ([mod], its name): the first round's console and the settings window's page "Your mods". -->
+  <cwpline.mods.crewai>[mod] da órdenes a los mismos bots que CWP. Las órdenes entrarán en conflicto. Elige uno de los dos mods.</cwpline.mods.crewai>
+  <cwpline.mods.flood>[mod] aún está en desarrollo y escribe una línea cada dos segundos. Conviene desactivarlo para poder leer los demás mensajes.</cwpline.mods.flood>
+  <cwpline.mods.nobots>El autor de [mod] advierte que solo un jugador puede manejar este reactor.</cwpline.mods.nobots>
+  <cwpline.mods.norecords>Los registros de [mod] se pierden al apagar el servidor.</cwpline.mods.norecords>
+  <cwpline.mods.partial>El programa de [mod] no compila en esta versión del juego. Sigue oscureciendo las salas y el mar. No funcionan el brillo de los personajes, los nombres ocultos ni la visión reducida de los monstruos.</cwpline.mods.partial>
+  <cwpline.mods.redline>[mod] muestra un error al fabricar una caja de munición porque se diseñó para una versión anterior del juego. La caja se fabrica de todos modos.</cwpline.mods.redline>
+</infotexts>

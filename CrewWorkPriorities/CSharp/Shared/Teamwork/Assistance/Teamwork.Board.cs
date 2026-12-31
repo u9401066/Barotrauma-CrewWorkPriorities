@@ -86,6 +86,7 @@ namespace CrewWorkPriorities
             {
                 if (!Config.IsManagedBot(medic) || !HomeScope.IsAtHome(medic) || medic.Inventory == null || IsHelper(medic)) { return; }
                 if (cooldown.TryGetValue(key, out double until) && now < until) { return; }
+                if (SpecificDelivery(medic)) { return; }
                 // A banned item (medical.xml <Ban>, 2.20.5) is no medicine: neither what the medic carries nor what is brought.
                 if (Carries(medic, i => ItemCatalog.Of(i)?.IsMedicine == true && i.Condition > 0f && !ItemBans.Banned(i.Prefab))) { return; }
             }
@@ -100,6 +101,28 @@ namespace CrewWorkPriorities
             job.Job.Offer = new WorkOffer(SupplyKey(medic), $"醫療補給 → {medic.Name}", "Teamwork",
                 LeaseRules.ClassValue(WorkClass.Support), siteHull: job.Spare.CurrentHull?.ID ?? 0, cls: WorkClass.Support, ttl: 3f);
             BoardJobs.Publish(job.Job);
+        }
+
+        /// <summary>Keep a second runner from fetching generic supplies while Help is bringing the specific item.
+        /// A hand-over already in progress finishes. The existing Help publisher owns cancellation and reassignment.</summary>
+        internal static bool SpecificDelivery(Character medic)
+        {
+            if (!Leases.Holds(medic, WorkKind.Treat)) { return false; }
+            Leases.AllInto(medic, runnerLeases);
+            bool waiting = false;
+            foreach (var lease in runnerLeases)
+            {
+                if (lease.Kind != WorkKind.Treat || lease.State == LeaseState.Parked) { continue; }
+                var help = new WorkKey(WorkKind.Help, lease.Key.Target);
+                if (WorkFeed.TryGet(help, out var entry) && entry.IsLive && Leases.Holder(help) is BoardLease delivery &&
+                    delivery.State != LeaseState.Parked && delivery.Bot is Character runner && runner != medic && !runner.Removed && !runner.IsDead)
+                {
+                    waiting = true;
+                    break;
+                }
+            }
+            runnerLeases.Clear();
+            return waiting;
         }
 
         /// <summary>The resupply job's key: its offer, and (2.22.10.2 K1) its claim on the spare it brings.</summary>
@@ -127,7 +150,8 @@ namespace CrewWorkPriorities
             {
                 Appraise = (bot, offer) => AppraiseSupply(job, bot),
                 Act = lease => ActSupply(job, key, lease),
-                Wanted = () => SupplyOnBoard && Settings.Enabled && Settings.MedicSupply && !job.Medic.Removed,
+                Wanted = () => SupplyOnBoard && Settings.Enabled && Settings.MedicSupply && !job.Medic.Removed &&
+                    (Running(key) || !SpecificDelivery(job.Medic)),
                 Group = SupplyGroup,
             };
             return job;
@@ -179,7 +203,7 @@ namespace CrewWorkPriorities
             var spare = job.Spare;
             if (helper?.AIController is not HumanAIController || !SupplyOnBoard || spare == null || spare.Removed || Running(key)) { return null; }
             if (spare.GetRootInventoryOwner() is Character holder && holder != helper) { return null; }
-            if (medic.Removed || medic.IsDead || medic.IsIncapacitated) { return null; }
+            if (medic.Removed || medic.IsDead || medic.IsIncapacitated || SpecificDelivery(medic)) { return null; }
             const string because = "身上沒有藥了，傷患還在等";
             return new Actuation
             {

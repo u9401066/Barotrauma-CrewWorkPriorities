@@ -13,6 +13,7 @@
   <cwplog.50d513d6>大批搬运工作</cwplog.50d513d6>
   <cwplog.517568a6>制作工作</cwplog.517568a6>
   <cwplog.65d97de3>归还工作</cwplog.65d97de3>
+  <cwplog.6937893a>矿石加工</cwplog.6937893a>
   <cwplog.769ff075>库存</cwplog.769ff075>
   <cwplog.a4483bb0>灭火器工作</cwplog.a4483bb0>
   <cwplog.adcecf94>随身武器工作</cwplog.adcecf94>
@@ -174,6 +175,7 @@
   <cwplog.9d2df9f7>伤亡：死亡 [0]（[1]）｜倒下 [2] 次｜记录的损失 [3]</cwplog.9d2df9f7>
   <cwplog.9eac1a12>结果监看：回合报告 [0]</cwplog.9eac1a12>
   <cwplog.a8519a92>报告</cwplog.a8519a92>
+  <cwplog.aa5e6fd1>画格</cwplog.aa5e6fd1>
   <cwplog.ad98a406>结束：CWP [0]｜船 [1]｜长 [2] 分 [3] 秒｜bot [4]、玩家 [5]</cwplog.ad98a406>
   <cwplog.af479eaf>相容</cwplog.af479eaf>
   <cwplog.c83a6fc5>伤亡</cwplog.c83a6fc5>
@@ -227,6 +229,11 @@
   <cwplog.d9b72a2d>[0]：CWP 不插手，这一回合完全照原版；换回其他模式自动恢复</cwplog.d9b72a2d>
   <cwplog.f69d1c2e>教学</cwplog.f69d1c2e>
   <cwplog.fad33589>回合闸门</cwplog.fad33589>
+  <!-- App/Settings/CargoPrompt.cs -->
+  <cwplog.7d67f1fe>关闭船员请示</cwplog.7d67f1fe>
+  <cwplog.95dc483a>更新船员请示</cwplog.95dc483a>
+  <cwplog.c419e3a2>回覆船员请示</cwplog.c419e3a2>
+  <cwplog.d688e831>显示船员请示</cwplog.d688e831>
   <!-- App/Settings/LanguageClient.cs -->
   <cwplog.9d6d1bfc>切换语言</cwplog.9d6d1bfc>
   <!-- App/Settings/MainMenuStore.cs -->
@@ -244,6 +251,8 @@
   <!-- App/Settings/QuietConsole.cs -->
   <cwplog.123ac8bc>安静控制台（看过的警告）</cwplog.123ac8bc>
   <cwplog.8703bcbe>安静控制台</cwplog.8703bcbe>
+  <!-- App/Settings/SettingsClient.Cargo.cs -->
+  <cwplog.5e234c6d>读取船员请示</cwplog.5e234c6d>
   <!-- App/Settings/SettingsClient.Language.cs -->
   <cwplog.5804d376>告诉服务器语言</cwplog.5804d376>
   <cwplog.ea1a3e59>读取语言</cwplog.ea1a3e59>
@@ -271,6 +280,9 @@
   <cwplog.56d27bc4>确认</cwplog.56d27bc4>
   <cwplog.75009c14>等待套用结果</cwplog.75009c14>
   <cwplog.c88cc34d>默认组合</cwplog.c88cc34d>
+  <!-- App/Settings/SettingsWindow.Groups.cs -->
+  <cwplog.7e3ef047>设置分类</cwplog.7e3ef047>
+  <cwplog.adb8fbf5>筛选设置</cwplog.adb8fbf5>
   <!-- App/Settings/SettingsWindow.Language.cs -->
   <cwplog.85051e78>选择语言</cwplog.85051e78>
   <cwplog.fc652f49>读取文字</cwplog.fc652f49>

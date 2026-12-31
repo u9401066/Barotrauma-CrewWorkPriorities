@@ -40,6 +40,8 @@
   <cwplog.f3269007>大批搬运[0]：[1] → [2]，[3][4][5][6]</cwplog.f3269007>
   <cwplog.f898bba9>等了 [0] 分钟，[1]</cwplog.f898bba9>
   <cwplog.fe98df7c>[0] 分钟没有人接手</cwplog.fe98df7c>
+  <!-- Logistics/CargoSpace/CargoSpace.cs -->
+  <cwplog.ae5bbb71>货位</cwplog.ae5bbb71>
   <!-- Logistics/Cleaning/Cleaning.Jobs.cs -->
   <cwplog.e9772177>[0] 没打扫成 [1]：[2]，[3] 分钟内不再去</cwplog.e9772177>
   <!-- Logistics/Cleaning/Cleaning.cs -->
@@ -475,6 +477,7 @@
   <cwplog.62a442f8>腾位：[0] 把充好的 [1] 从 [2] 拿到 [3]（[4]），空出位置给没电/没气的</cwplog.62a442f8>
   <cwplog.81b25cca>集中 [0] ×[1] → [2] [3]（[4]，从 [5]）</cwplog.81b25cca>
   <cwplog.97963a68>[0]：[1] 把 [2]（剩 [3]%）从 [4] 拿到 [5]</cwplog.97963a68>
+  <cwplog.c6e7b5ea>腾位：[0] 把 [1] 从 [2] 搬到 [3]，空出货架</cwplog.c6e7b5ea>
   <cwplog.f6bffbff>待售：[0] 把多出来的 [1] 从 [2] 搬到待售柜 [3]</cwplog.f6bffbff>
   <!-- Logistics/Storage/Storage.Room.cs -->
   <cwplog.0409e6e7>近 10 分钟 [0] 行收纳细节只记在日志（cwp_log 打开物流看得到）</cwplog.0409e6e7>

@@ -4,6 +4,7 @@ GameSession|StartRound|LevelData,Boolean|RoundGate|prefix=StartRoundPrefix
 [server] GameServer|Quit|*|RoundClose|prefix=ShutdownPrefix
 SaveUtil|SaveGame|CampaignDataPath,Boolean|CampaignSave|postfix=SavedPostfix
 [client] GUI|TogglePauseMenu||SettingsMenu|postfix=PauseMenuPostfix
+[client] GameScreen|AddToGUIUpdateList||CargoPrompt|postfix=ScreenPostfix
 [client] SettingsService|Save|*|ModSettingsTab|prefix=SavePrefix
 [client] DebugConsole|AddMessage|ColoredText|QuietConsole|prefix=AddMessagePrefix
 [server] GameServer|SendChatMessage|*|SpokenLines|prefix=BroadcastPrefix;finalizer=BroadcastFinalizer

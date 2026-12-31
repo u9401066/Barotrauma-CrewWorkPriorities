@@ -159,6 +159,33 @@ flowchart TD
 | 守站 | 2.23.0 | (a) 哨站警報只在守站狀態不是平時時開著，`<HomeFixes stationdefence>` 關閉時從不開；(b) 警報 5 秒後沒有人還拿著補庫存或雜事 |
 | 好彈 | 2.26.0 | 沒有 BOSS 和敵船、船上有那個 bot 拿得到的普通備彈時，沒有 bot 把好彈裝進砲塔（BOSS 離開時已經在路上的那一發、打仗時砲空了就近拿的都不算）。船上沒有普通備彈時裝好彈是對的，平靜時也一樣 |
 
+**急救分工**　隔離服啟用 Neurotrauma CS 2.1.2，至少一名醫官和兩名健康船員。分開跑 `cwp:ntresources`
+（等 NT-RESOURCES DONE）、`cwp:nttiming`、`cwp:ntdispatch` 及 `cwp:scenario medrules`。接著跑
+`cwp:scenario ntcare arrestsuit`，前 30 秒查看 `cwp_board emergency`，核對主救和救治租約、按需派出的
+送藥及搬運人手。醫官不能在此時被例行驗血叫走。危機解除或傷患離場後，舊分工應消失。另測未安裝 NT 的回合。
+
+**效能比較**　用 `python -I tools/perf_compare.py before.log after.log` 比較完整的 `[CWP 量測]` 表。
+`--before 1 --after 1` 比較第一組，`--check` 核對範例。船、船員人數、時間、模組、錄製與逐次計時要一致。
+收局自檢前先結算遊玩畫格。核對 `frame_max`、最慢畫格和超過 8 毫秒、60 Hz 一格及遺失畫格的次數。
+隔離開發服的 `cwp:cpu 10` 會交替開關 CWP 各三次，量的是整個伺服器程序，這一回合要跟平常遊玩的樣本分開。
+
+**設定與貨位**　回合內開「後勤」，篩選「運貨與貨架」，確認可分別控制潛水服、砲塔彈藥箱和靠港詢問。
+用只出現在說明的詞搜尋，「只看開關」應隱藏數值和清單，「顯示說明」和滑鼠提示應一致。篩選、切頁、清空搜尋後，
+尚未套用的修改仍在。另試唯讀玩家、日文和兩種西班牙文。停靠有商店的前哨站，貨架有裝備且另有空櫃時先略過，
+再打 `!貨位 清空`。確認原說話人有空時會走近、急事立刻通報、任務箱及玩家物品留在原處。另試滿櫃、勾選運貨、
+離港和五分鐘逾時。開發服回合中用 `cwp:deliverycheck` 檢查指令、貨架與聲納判定，再於隔離副本反轉兩個
+貨架開關、設 `realsonar="off"`，重新載入後重測。
+
+**聲納脈衝（查看）**　Real Sonar 2.1.1 在導航終端、聲納螢幕和接駁艇導航終端的兩種發射模式都用了 `Explosion`
+（`command.xml` 第 32–51、135–154、237–256 行）。六個效果都帶有症狀。遊戲的 `Item.ApplyStatusEffect` 把物品交給
+`StatusEffect.Apply`，再由它把該物品與原來的爆炸物件傳給 `Explosion.Explode`。自檢讀取當局載入的效果，比較同一個效果
+有、沒有以該終端為來源時的判定，也檢查同一終端的電路故障仍聽得到。沒載入相應內容時，脈衝這一項沒有樣本。
+
+實測時開著感官和查看，在安靜的艙內分別連發一般和定向脈衝。查看 `[CWP 線索]` 和 `cwp_board log` 有沒有誤報爆炸或派人。
+對照時，在同一艙觀察真爆炸，聽得到的範圍內要有船員，確認他仍聽得到。模組的 Lua 掛鉤可能取消 XML 效果，
+只計入確實觸發這個效果的脈衝。另查暴露在聲納下的潛水員仍會受傷。把 `<Integrations realsonar>` 改成 `off` 再試，
+XML 脈衝會回到原本的爆炸判定。調回 `auto` 後再確認一次。離線用 `inspect.ps1 mods` 檢查有沒有認出模組。
+
 **`近身協同`、`戰備換裝` 或 `裝備評分` 出現紅字時**：那一行會寫出是哪個 bot、物品或房間。這幾項只在測試伺服器跑過一次，而且是在跑完後的修正之前
 （見[第一次跑的結果](#第一次跑的結果遊戲-115381)）；請在測試伺服器再跑一次
 `cwp:scenario tangle gear`（重演 12-10 那場：一個拿刀的 Team2 登艦者跟非戰鬥人員肉搏，旁邊有拿衝鋒槍的警衛；依序是退開、射手在 1.6 公尺外、
@@ -839,6 +866,9 @@ K-01 Nautilus、6 個 bot、沒有玩家、完整物理，在下表的修正之�
 - **operate cavity**（2.20.0）：`operate` 的設定，病人腹腔感染 40；醫官身上有器械、antisepticspray 和一袋食鹽水。除了平常的檢查
   （活著、沒有留著打開的部位、沒在沒止痛時下刀、感染低於 1），還要清洗出現過（`caviclean`）、食鹽水至少少一袋。每秒那一行會寫清洗和食鹽水的數量；
   縫合要在感染清掉之後。
+- **選藥時的物品宣告**（2.27.0）。在 `cwp:scenario medrules` 檢查某處傷口受到用藥限制時，另一種傷要達到治療門檻，才能依物品宣告使用。
+  交換兩種傷的順序，再測另一肢體同種傷勢的加權，以及 CWP 限制同一物品治療同一種傷的情況。用相同的病人、庫存和補丁計時設定，
+  比較 `cwp_perf` 的選藥補丁耗時。
 - **Neurotrauma 治療涵蓋**（2.20.5；`cwp:selftest` 裡的 `NtCoverageChecks`，沒有自己的情境）：純規則（耐久不夠的物品沒有作用、同一個物品的兩條是不是
   不同情況、值不值得去病床、失血／動脈出血／內出血／創傷性休克的生命徵象）有沒有 Neurotrauma 都跑；有 Neurotrauma 時再檢查 medical.xml 的條目和術式
   是不是這一版訂的門檻（針頭 15 和 5、輸血 40、內出血 12、中風 6、燒傷 50 以上…）。都沒有在遊戲裡跑過。`medrules` 的「氣胸用針頭」現在只在問的人
@@ -1004,3 +1034,17 @@ K-01 Nautilus、6 個 bot、沒有玩家、完整物理，在下表的修正之�
 | `cpu 40`（船員閒置） | 開啟 CWP 時，每秒約多用 7 毫秒（179.6 與 172.7 ms/s） |
 
 每項只測了一到四次，小差異不代表有變化。
+
+## 回合中的請示（2.27）
+
+靠港時讓裝備佔用貨架、讓醫官檢查需要最後一份保留藥品的乘客，或提供一批待拆礦石。確認不開聊天就看得見請示者、對象、代價及三顆按鈕。依序試「要」、「不要」、放著等 45 秒。比較實際派工、物品與原本的選單設定。下一題出現後重送上一題的答案，並在提問後換角色、改變庫存或離開回合。只有指定玩家第一次在時限內答應才可執行當下那一件事。多人時確認第二位玩家看不到視窗，也不能代答。
+
+### 怎麼判斷治療生效
+
+在全新隔離 NT CS 回合先跑 `cwp:scenario ntcare arrestsuit`，分別量派工時間、氧氣、缺氧血症和呼吸停止。先前會清除所有狀態的測試不可先跑。[NT 更新函式](https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/MiscellaneousShared/HumanUpdate.cs#L156-L172)會跳過沒有 [luabotomy](https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/Assets/Content/XML/Afflictions/Functionality.xml#L4-L24) 的人。保留這個標記，並驗證 NT 確實在回合內刷新它。失去標記後固定不動的數字不能用來判斷治療失敗。
+
+另跑 `cwp:scenario ntcare arrestsuit bagtest`，在同一畫格比較空袋、普通氧氣瓶和氧化石瓶的[直接效果](https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/Assets/Content/XML/Items/OtherEquipment.xml#L616-L643)。長時間觀察時，缺氧血症降到 70 或以下且滿足其他條件才可能[自然恢復](https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/Components/Afflictions/AfflictionData.cs#L112-L145)。日誌寫了嘗試使用，無法單獨證明以上任一效果。連結固定在作者 12 月 26 日的提交，工坊實裝包另驗。
+
+`cwp:decisions` 驗一次性回覆。用全新原版船跑 `cwp:passengerchoice` 測最後一份藥。船況安定、有通電解構機和空位充足的公共櫃時，用 `cwp:orechoice` 驗證提案與撤單，實際加工前就停下。
+
+急救時核對發話者及病患。空的甦醒球不能報供氧。比較同一人連續兩次施作和另一人接手心肺復甦。關閉 `MedReport.actions` 應只停止動作回報，治療照常。

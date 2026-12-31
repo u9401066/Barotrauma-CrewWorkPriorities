@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.25.2 bot lines to the players as teammates: spotter, second at a patient, requests, who does what. Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Castilian Spanish" nowhitespace="false">
+  <!-- Where something is, seen from a gun or the sub (moving somewhere: cwpline.fight.dir.*). -->
+  <cwpline.partner.at.right>a la derecha</cwpline.partner.at.right>
+  <cwpline.partner.at.upright>arriba a la derecha</cwpline.partner.at.upright>
+  <cwpline.partner.at.up>arriba</cwpline.partner.at.up>
+  <cwpline.partner.at.upleft>arriba a la izquierda</cwpline.partner.at.upleft>
+  <cwpline.partner.at.left>a la izquierda</cwpline.partner.at.left>
+  <cwpline.partner.at.downleft>abajo a la izquierda</cwpline.partner.at.downleft>
+  <cwpline.partner.at.down>abajo</cwpline.partner.at.down>
+  <cwpline.partner.at.downright>abajo a la derecha</cwpline.partner.at.downright>
+  <!-- The spotter, to a player at a gun. -->
+  <cwpline.partner.spot.first>¡[player], [enemy] a [m] m [dir]! ¡Lo tienes a tiro!</cwpline.partner.spot.first>
+  <cwpline.partner.spot.next>¡[player], el siguiente es [enemy], a [m] m [dir]!</cwpline.partner.spot.next>
+  <cwpline.partner.spot.turret>¡[player], [enemy] de la nave enemiga está disparando a [m] m [dir]! ¡Puedes darle!</cwpline.partner.spot.turret>
+  <cwpline.partner.spot.theirs>[player], tu cañón no alcanza a girar hacia [enemy] [dir]. [gunner] lo tiene a tiro con [gun].</cwpline.partner.spot.theirs>
+  <cwpline.partner.spot.empty>[player], tu cañón no alcanza a girar hacia [enemy] [dir]. [gun] sí llega y está libre.</cwpline.partner.spot.empty>
+  <cwpline.partner.sonar>¡[player], [finder] detectó a [enemy] en el sonar, a [m] m [dir]!</cwpline.partner.sonar>
+  <!-- The ammunition of a player's gun. -->
+  <cwpline.partner.ammo.low>[player], a [gun] le queda un [pct]%. ¡Voy por munición, sigue disparando!</cwpline.partner.ammo.low>
+  <cwpline.partner.ammo.good>¡[player], este sí vale la pena! ¡Llevaré la munición buena a [gun], sigue disparando!</cwpline.partner.ammo.good>
+  <cwpline.partner.ammo.empty>[player], [gun] se quedó sin munición. ¡Ya te llevo más!</cwpline.partner.ammo.empty>
+  <cwpline.partner.ammo.none>[player], no quedan reservas para [gun] a bordo. Aprovecha bien lo que te queda.</cwpline.partner.ammo.none>
+  <cwpline.partner.ammo.dry>[player], [gun] está vacío y no hay munición a bordo. Ya no vale la pena quedarse ahí.</cwpline.partner.ammo.dry>
+  <cwpline.partner.ammo.other>[player], no queda munición para [gun]. [other] aún tiene, alcanza el objetivo y está libre.</cwpline.partner.ammo.other>
+  <!-- A player's second at a patient. -->
+  <cwpline.partner.care.bring>[player], [patient] aún necesita [item]. ¡Voy a buscarlo, tú sigue!</cwpline.partner.care.bring>
+  <cwpline.partner.care.use>¡[player], lo primero es salvar a [patient]! ¡Necesita [item] y lo llevas encima!</cwpline.partner.care.use>
+  <cwpline.partner.care.beside>[player], [patient] necesita [item]. ¡Lo tienes al lado, en [box]!</cwpline.partner.care.beside>
+  <cwpline.partner.care.none>[player], no hay [item] a bordo para [patient]. ¡Mantenlo con vida con lo que tengas!</cwpline.partner.care.none>
+  <cwpline.partner.care.late>[player], a [patient] le quedan unos [sec] segundos. ¡Date prisa!</cwpline.partner.care.late>
+  <!-- What the crew asks of a player (never an order; !busy says no). -->
+  <cwpline.partner.ask.pilot>[pilot], ningún cañón alcanza a [enemy] [dir]. ¿Puedes mover el submarino unos [m] m [move]? Así estará al alcance de [gun].</cwpline.partner.ask.pilot>
+  <cwpline.partner.ask.gun>[player], [enemy] está al alcance de [gun], pero ninguno de nosotros puede dejar su puesto. ¿Te encargas?</cwpline.partner.ask.gun>
+  <cwpline.partner.ask.busy>De acuerdo, no te pediremos ayuda durante los próximos [min] minutos.</cwpline.partner.ask.busy>
+  <cwpline.partner.ask.how>Si prefieres que no te lo pidamos, escribe !busy.</cwpline.partner.ask.how>
+  <cwpline.partner.ask.help>La tripulación puede pedirte ayuda. Puedes ignorar la petición o escribir !busy para que no te molesten un rato.</cwpline.partner.ask.help>
+  <cwpline.board.ask>[player], nadie puede dejar su puesto para ocuparse de [first]. ¿Puedes ir tú?</cwpline.board.ask>
+  <!-- A group that splits up outside; how far out someone is. -->
+  <cwpline.escort.split>[first], se han separado. Iré con [second]. [stays] se queda contigo.</cwpline.escort.split>
+  <cwpline.helm.out.far>[name] (a [m] m del casco)</cwpline.helm.out.far>
+  <!-- !status: who does what. -->
+  <cwpline.share.head>Reparto de tareas</cwpline.share.head>
+  <cwpline.share.line>[what] — [who]</cwpline.share.line>
+  <cwpline.share.player>[name] (jugador)</cwpline.share.player>
+  <cwpline.share.helm>Timón</cwpline.share.helm>
+  <cwpline.share.guns>Artillería</cwpline.share.guns>
+  <cwpline.share.patients>Pacientes</cwpline.share.patients>
+  <cwpline.share.repairs>Reparaciones y reactor</cwpline.share.repairs>
+  <cwpline.share.outside>Exterior</cwpline.share.outside>
+  <cwpline.share.ordered>Cumpliendo órdenes de un jugador</cwpline.share.ordered>
+  <cwpline.share.chores>Tareas rutinarias</cwpline.share.chores>
+  <cwpline.share.free>Personal disponible</cwpline.share.free>
+  <cwpline.share.down>Fuera de combate</cwpline.share.down>
+</infotexts>

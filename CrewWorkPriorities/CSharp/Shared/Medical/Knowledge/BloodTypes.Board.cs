@@ -30,8 +30,8 @@ namespace CrewWorkPriorities
         internal static void Publish(double now)
         {
             var target = typingTarget;
-            if (!OnBoard || target == null || test.Objective != null || !MedicalKnowledge.Settings.SafeBlood || !MedicalKnowledge.HasBloodTypes) { return; }
-            if (target.Removed || target.IsDead || Known(target) != null || (ShipMode.Live && !ShipMode.Calm))
+            if (target == null || test.Objective != null) { return; }
+            if (target.Removed || target.IsDead || Known(target) != null || !RoutineAllowed())
             {
                 typingTarget = null;
                 return;
@@ -44,7 +44,8 @@ namespace CrewWorkPriorities
                 Offer = offer,
                 Appraise = (bot, o) => AppraiseTest(bot, target),
                 Act = lease => ActTest(lease, target),
-                Wanted = () => OnBoard && !target.Removed && !target.IsDead && (test.Objective == null ? Known(target) == null : test.Objective.Target == target),
+                Wanted = () => !target.Removed && !target.IsDead && RoutineAllowed() && Known(target) == null &&
+                    (test.Objective == null || (test.Objective.Target == target && TestRunning)),
                 Ended = EndedTest,
                 Group = "驗血型",
             });
@@ -56,7 +57,7 @@ namespace CrewWorkPriorities
             testers.Clear();
             foreach (var m in Character.CharacterList)
             {
-                if (WhyNotTester(m) == null) { testers.Add(m); }
+                if (WhyNotTester(m) == null && CanGet(m, Analyser)) { testers.Add(m); }
             }
             Character best = null;
             float bestDistance = float.MaxValue;
@@ -82,11 +83,12 @@ namespace CrewWorkPriorities
             return Casualty.IsWounded(m) || MedicalKnowledge.NeedsCare(m) ? "自己受傷" : null;
         }
 
-        /// <summary>One medic's cell: its rules, then the running walk to whom it tests (the analyser and cartridge it fetches by name).</summary>
+        /// <summary>One medic's cell: a usable analyser it can get, then the running walk to whom it tests.</summary>
         private static Appraisal AppraiseTest(Character bot, Character target)
         {
             if (WhyNotTester(bot) is string why) { return Appraisal.Blocked(why); }
             if (target.CurrentHull == null) { return Appraisal.Blocked("不在船艙裡"); }
+            if (!CanGet(bot, Analyser)) { return Appraisal.Blocked("拿不到能用的血液分析儀"); }
             float seconds = HullChart.Seconds(bot, target.CurrentHull, running: true, out bool exact);
             if (float.IsInfinity(seconds) || float.IsNaN(seconds)) { return Appraisal.Blocked("走不到"); }
             return new Appraisal(seconds + Weights.Default.DefaultWork, exact, 0f, default, 0f, 0f);
@@ -96,7 +98,8 @@ namespace CrewWorkPriorities
         private static Actuation ActTest(BoardLease lease, Character target)
         {
             var medic = lease.Bot;
-            if (!OnBoard || test.Objective != null || target.Removed || target.IsDead || Known(target) != null || WhyNotTester(medic) != null) { return null; }
+            if (test.Objective != null || target.Removed || target.IsDead || Known(target) != null || !RoutineAllowed() ||
+                WhyNotTester(medic) != null || !CanGet(medic, Analyser)) { return null; }
             var manager = ((HumanAIController)medic.AIController).ObjectiveManager;
             var objective = new AIObjectiveBloodTest(medic, manager, target, TestPriority);
             // V1 grant: the blood test the board granted (ActTest)

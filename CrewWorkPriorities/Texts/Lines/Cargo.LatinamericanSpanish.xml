@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <cwpline.cargo.ask>Hay [free] espacios libres. Podemos mover [n] objetos entre trajes de buceo y cajas de munición para torretas. Escribe !cargo clear para hacer espacio o !cargo skip para dejar todo como está.</cwpline.cargo.ask>
+  <cwpline.cargo.mission>Se eligió una misión de transporte. Hay [free] espacios libres en los estantes. ¿Movemos el equipo ([n] objetos)? Escribe !cargo clear o !cargo skip.</cwpline.cargo.mission>
+  <cwpline.cargo.help>Usa !cargo status para consultar el espacio, !cargo clear para mover trajes de buceo y cajas de munición de torreta, y !cargo skip para detener la tarea y cancelar la reserva.</cwpline.cargo.help>
+  <cwpline.cargo.status>Hay [free] espacios libres y [n] objetos que podemos mover. No hay espacio reservado.</cwpline.cargo.status>
+  <cwpline.cargo.working>Estamos haciendo espacio. Hay [free] espacios libres y quedan [n] objetos por mover. Escribe !cargo skip para cancelar.</cwpline.cargo.working>
+  <cwpline.cargo.reserved>Reservamos [free] espacios hasta zarpar. Podemos mover [n] objetos de los estantes. Usa !cargo skip para cancelar la reserva.</cwpline.cargo.reserved>
+  <cwpline.cargo.none>Hay [free] espacios libres. No hay trajes de buceo ni cajas de munición para torretas que podamos mover.</cwpline.cargo.none>
+  <cwpline.cargo.start>Entendido. Durante cinco minutos, quien esté libre guardará el equipo si encuentra un gabinete adecuado. Las urgencias tienen prioridad. Usa !cargo status para ver el avance o !cargo skip para cancelar.</cwpline.cargo.start>
+  <cwpline.cargo.skip>En esta parada ya no preguntaremos, moveremos equipo ni reservaremos espacio. Si cambias de opinión, escribe !cargo clear.</cwpline.cargo.skip>
+  <cwpline.cargo.done>Movimos todo lo que pudimos. Reservamos [free] espacios hasta zarpar. Escribe !cargo skip para cancelar la reserva.</cwpline.cargo.done>
+  <cwpline.cargo.timeout>Pasaron cinco minutos. Detuvimos la tarea y cancelamos la reserva. Hay [free] espacios libres. Revisa que haya lugar en otros gabinetes antes de volver a intentarlo.</cwpline.cargo.timeout>
+  <cwpline.cargo.left>Salimos del puesto avanzado. Dejamos de mover equipo y cancelamos la reserva.</cwpline.cargo.left>
+  <cwpline.cargo.denied>Pídeselo al capitán, al anfitrión o a un administrador. Si no está ninguno, decide el jugador que eligió la tripulación.</cwpline.cargo.denied>
+  <cwpline.cargo.port>Para pedir que hagamos espacio, atraca en un puesto avanzado con tienda.</cwpline.cargo.port>
+  <cwpline.cargo.off>Para liberar o reservar espacio, activa «Almacenamiento por zonas» y «Devolver objetos a su zona».</cwpline.cargo.off>
+  <cwpline.cargo.jobs>Para liberar o reservar espacio, activa «Asignar labores mediante el tablero de tareas» (jobswave2).</cwpline.cargo.jobs>
+  <cwpline.cargo.disabled>La tripulación ya no acepta solicitudes de los jugadores. Detuvimos la tarea y cancelamos la reserva.</cwpline.cargo.disabled>
+  <cwpline.choice.delivery>Tenemos una entrega y quedan [free] espacios libres. ¿Movemos [n] trajes de buceo o cajas de munición y reservamos el espacio hasta zarpar?</cwpline.choice.delivery>
+  <cwpline.choice.cargo>Quedan [free] espacios en los estantes de carga. ¿Movemos [n] trajes de buceo o cajas de munición para reservar espacio hasta zarpar?</cwpline.choice.cargo>
+  <cwpline.choice.passenger>Nos queda una sola dosis de [item]. ¿La uso para tratar al pasajero [patient] por [problem]?</cwpline.choice.passenger>
+  <cwpline.choice.ore>Trajimos [count] unidades de [ore]. ¿Las descompongo para obtener [products]?</cwpline.choice.ore>
+</infotexts>

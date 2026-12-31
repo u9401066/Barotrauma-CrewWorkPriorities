@@ -96,6 +96,16 @@ namespace CrewWorkPriorities
         /// <summary>The row of a key; null when the table has none.</summary>
         public static ModRow Of(string key) => rows.FirstOrDefault(r => r.Key == key);
 
+        /// <summary>Only the enabled adapter of the package that actually supplied this terminal can identify its pings.</summary>
+        internal static string[] PingEffects(ContentPackage package)
+        {
+            foreach (var row in rows)
+            {
+                if (row.On && row.Found is EnabledMod mod && mod.Package == package && row.Does("sonarpings")) { return row.PingEffects; }
+            }
+            return Array.Empty<string>();
+        }
+
         /// <summary>One of the comma-separated mods (table keys, names or Workshop ids) is enabled.</summary>
         internal static bool Enabled(string words) => ModTable.Enabled(words, rows, All);
 

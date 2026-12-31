@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 bot lines (K2, the station under attack). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <cwpline.defence.alert>¡Vienen enemigos hacia el puesto avanzado! Se suspenden las tareas. ¡Todos preparados!</cwpline.defence.alert>
+  <cwpline.defence.defend>¡Enemigos en el puesto avanzado! ¡[who]! Equipo de combate, reúnanse y avancen. Los demás, dejen lo que estén haciendo y manténganse lejos.</cwpline.defence.defend>
+  <cwpline.defence.withdraw>¡No podemos defender el puesto avanzado! Son demasiados y solo tenemos [n] combatientes. ¡Todos a bordo, traigan a los heridos! Tú decides si desatracamos.</cwpline.defence.withdraw>
+  <cwpline.defence.clear>El puesto avanzado resistió. Pueden retomar sus tareas.</cwpline.defence.clear>
+</infotexts>

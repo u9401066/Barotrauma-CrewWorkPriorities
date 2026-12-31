@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Character, double> needleSeen = new Dictionary<Character, double>();
             public readonly Dictionary<Character, (float Marker, HashSet<Identifier> Signs)> counted = new Dictionary<Character, (float, HashSet<Identifier>)>();
             public readonly Dictionary<(Character, string), (double At, double Left)> lines = new Dictionary<(Character, string), (double, double)>();
-            public readonly Dictionary<Character, (double At, Vitals Value)> vitals = new Dictionary<Character, (double, Vitals)>();
+            public readonly Dictionary<Character, (double At, Vitals Value, Observation Observed)> vitals = new Dictionary<Character, (double, Vitals, Observation)>();
             public readonly Dictionary<Character, Queue<(double At, float[] Values)>> signHistory = new Dictionary<Character, Queue<(double, float[])>>();
             public readonly Dictionary<Character, string> lastSaid = new Dictionary<Character, string>();
             public readonly Dictionary<Character, (double At, Gravity Level)> lastSaidAt = new Dictionary<Character, (double, Gravity)>();

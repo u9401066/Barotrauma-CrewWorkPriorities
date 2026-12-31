@@ -50,11 +50,19 @@ namespace CrewWorkPriorities
         /// <summary>The button could not be placed the last time the menu opened (its layout changed): the self-check's problem.</summary>
         private static string missing;
 
-        /// <summary>The module: the pause menu's postfix, kept when CWP is disabled so the switch can be turned back on.</summary>
+        /// <summary>The pause menu and a non-modal request on the game screen. Keep access to the master switch.</summary>
         internal static Module Register() => new Module("設定選單")
         {
             KeepWhenDisabled = true,
-            Patches = p => p.Patch(typeof(GUI), nameof(GUI.TogglePauseMenu), typeof(SettingsMenu), postfix: nameof(PauseMenuPostfix), args: Type.EmptyTypes),
+            Release = CargoPrompt.Close,
+            Patches = p =>
+            {
+                p.Patch(typeof(GUI), nameof(GUI.TogglePauseMenu), typeof(SettingsMenu), postfix: nameof(PauseMenuPostfix), args: Type.EmptyTypes);
+                CargoPrompt.Available = false;
+                int before = p.Applied;
+                p.Patch(typeof(GameScreen), nameof(GameScreen.AddToGUIUpdateList), typeof(CargoPrompt), postfix: nameof(CargoPrompt.ScreenPostfix), args: Type.EmptyTypes);
+                CargoPrompt.Available = p.Applied > before;
+            },
         };
 
         /// <summary>

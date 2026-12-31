@@ -110,6 +110,12 @@ namespace CrewWorkPriorities
                 else { Fail($"{To.Item.Name} 啟動不了（沒電？）", To.Item); }
                 return;
             }
+            if (To != null && !Storage.MayStoreOnCargo(To.Item, Item))
+            {
+                KeepOnFail = true;
+                Fail($"放不進 {To.Item.Name}", To.Item);
+                return;
+            }
             if (Item.GetRootInventoryOwner() is Character other && other != character && !(Away && other.IsDead && !Sides.IsCrew(other)))
             {
                 Fail($"{Item.Name} 被別人拿走了", Item);

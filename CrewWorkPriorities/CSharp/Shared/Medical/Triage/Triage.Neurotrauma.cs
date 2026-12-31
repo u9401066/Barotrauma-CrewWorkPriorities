@@ -126,7 +126,7 @@ namespace CrewWorkPriorities
         // ---------------------------------------------------------------- live
 
         private const double VitalsCacheTime = 1.0;
-        private static Dictionary<Character, (double At, Vitals Value)> vitals => Mine.vitals;
+        private static Dictionary<Character, (double At, Vitals Value, Observation Observed)> vitals => Mine.vitals;
         private static Dictionary<Character, Queue<(double At, float[] Values)>> signHistory => Mine.signHistory;
         private static Dictionary<Character, string> lastSaid => Mine.lastSaid;
         private static Dictionary<Character, (double At, Gravity Level)> lastSaidAt => Mine.lastSaidAt;
@@ -175,13 +175,15 @@ namespace CrewWorkPriorities
 
         private static readonly Identifier SeizureId = "seizure".ToIdentifier();
 
-        /// <summary>The signs are read: the setting is on and Neurotrauma is there (without it nothing changes).</summary>
+        /// <summary>NT, or another adapter that supplies vital signs independently of the forecast settings.</summary>
         /// <remarks>
         /// 2.22.7 (carried over from 2.22.6): or another adapter declared organ or consciousness signs (Capabilities). 2.22.10
         /// (§3.10): Neurotrauma's code declares both whenever it is loaded, so the capabilities alone answer.
         /// </remarks>
-        internal static bool VitalsActive => Settings.Enabled && Settings.Vitals && Config.Enabled &&
-            (Capabilities.Has(Capability.Organs) || Capabilities.Has(Capability.Consciousness));
+        internal static bool VitalSignsAvailable => Capabilities.Has(Capability.Organs) || Capabilities.Has(Capability.Consciousness);
+
+        /// <summary>The supplied signs are enabled for triage.</summary>
+        internal static bool VitalsActive => Settings.Enabled && Settings.Vitals && Config.Enabled && VitalSignsAvailable;
 
         /// <summary>The ids read for the signs: every sign, and what holds one (the needle), built on first use.</summary>
         private static ref string[] sampled => ref Mine.sampled;
@@ -193,13 +195,14 @@ namespace CrewWorkPriorities
         /// tourniquet) reads 1 only when every limb with that sign has it, else 0: one tourniquet on the left leg holds
         /// nothing on the right.
         /// </summary>
-        private static float[] Sample(Character c)
+        private static float[] Sample(Character c, ref Observation observed, bool record)
         {
             var signs = Rows;
             var ids = Sampled;
             var values = new float[ids.Length];
             foreach (var a in c.CharacterHealth.GetAllAfflictions())
             {
+                if (record) { observed.See(a); }
                 if (a.Strength <= 0f) { continue; }
                 for (int i = 0; i < ids.Length; i++)
                 {
@@ -245,7 +248,8 @@ namespace CrewWorkPriorities
             if (!VitalsActive) { return; }
             CountFaints(c, now);
             if (!signHistory.TryGetValue(c, out var queue)) { signHistory[c] = queue = new Queue<(double, float[])>(); }
-            queue.Enqueue((now, Sample(c)));
+            Observation unused = default;
+            queue.Enqueue((now, Sample(c, ref unused, record: false)));
             while (queue.Count > 8) { queue.Dequeue(); }
         }
 
@@ -254,13 +258,16 @@ namespace CrewWorkPriorities
         {
             if (!VitalsActive || c == null || c.Removed || c.IsDead || c.CharacterHealth == null || !c.IsHuman) { return NoVitals; }
             double now = GameClock.Now;
-            if (vitals.TryGetValue(c, out var known) && now - known.At < VitalsCacheTime && now >= known.At) { return known.Value; }
+            if (vitals.TryGetValue(c, out var known) && now - known.At < VitalsCacheTime && now >= known.At &&
+                known.Observed.Current(c)) { return known.Value; }
             if (vitals.Count > 256) { vitals.Clear(); }
             Vitals value;
-            if (Held(c)) { value = NoVitals; }
+            Observation observed = default;
+            bool held = Held(c);
+            if (held) { value = NoVitals; }
             else
             {
-                var current = Sample(c);
+                var current = Sample(c, ref observed, record: true);
                 float[] past = null;
                 if (signHistory.TryGetValue(c, out var queue))
                 {
@@ -272,7 +279,8 @@ namespace CrewWorkPriorities
                 if (value.OffDuty) { offDutyAt[c] = now; }
                 else if (offDutyAt.TryGetValue(c, out double at) && StaysOff(value.Serious, now - at, OffDutyHold)) { value.OffDuty = true; }
             }
-            vitals[c] = (now, value);
+            observed.Record(c, held);
+            vitals[c] = (now, value, observed);
             return value;
         }
 

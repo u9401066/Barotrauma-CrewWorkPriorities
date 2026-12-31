@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.1 bot lines (P1 home loop: the rest, the watch). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <cwpline.home.rest>Ya acabamos todo en la base. Vamos a descansar. Avísanos si nos necesitas.</cwpline.home.rest>
+  <cwpline.home.watch>Me quedo de guardia a bordo. Avísame si me necesitas.</cwpline.home.watch>
+  <cwpline.home.backaboard>Aún queda trabajo en el submarino. Vuelvo a bordo.</cwpline.home.backaboard>
+</infotexts>

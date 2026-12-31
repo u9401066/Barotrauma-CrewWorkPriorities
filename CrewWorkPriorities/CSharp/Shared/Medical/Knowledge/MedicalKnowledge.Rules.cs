@@ -250,29 +250,26 @@ namespace CrewWorkPriorities
             foreach (var a in on)
             {
                 if (Of(a.Identifier) is not Condition c) { continue; }
-                bool own = false;
+                bool own = false, declared = false;
                 foreach (var r in c.Remedies)
                 {
-                    if (r.Item != item || r.Source == Source.Declared || r.Effect <= 0f) { continue; }
+                    if (r.Item != item) { continue; }
+                    if (r.Source == Source.Declared) { declared |= r.Effect > 0f; continue; }
+                    if (r.Effect <= 0f) { continue; }
                     own = true;
                     if (Holds(r, health, on, limb) && Skilled(r, user, health)) { return null; }
                     any = true;
                 }
-                if (!own && Declares(c, item, a, health)) { return null; }
-                // Its own claim where CWP's entries say nothing is needed there (a hammer for a dirty bandage without a wound).
-                if (!own && c.Remedies.Any(r => r.Item == item && r.Source == Source.Declared && r.Effect > 0f) && NeedlessHere(c.Remedies, health, a)) { any = true; }
+                // A CWP entry replaces this item's declaration for this affliction. Only a remaining declaration needs
+                // vanilla's sum over the other limbs, which walks the patient's whole list of afflictions.
+                if (own || !declared) { continue; }
+                bool enough = a.Prefab.TreatmentThreshold <= a.Prefab.MaxStrength &&
+                    a.Strength + health.GetTotalAdjustedAfflictionStrength(a, 0.3f, includeSameAffliction: false) >= a.Prefab.TreatmentThreshold;
+                if (NeedlessHere(c.Remedies, health, a)) { any = true; }
+                else if (enough) { return null; }
             }
             return any ? "條件不符" : null;
         }
-
-        /// <summary>
-        /// The item itself says it treats this (its SuitableTreatment), and vanilla would treat it now (at its threshold,
-        /// not kept from bots): that stands, whatever CWP's entries for other afflictions say. CWP's own entry for the same
-        /// item and affliction replaces the declaration (with its conditions), so this is only asked without one.
-        /// </summary>
-        private static bool Declares(Condition c, Identifier item, Affliction a, CharacterHealth health) =>
-            a.Prefab.TreatmentThreshold <= a.Prefab.MaxStrength && a.Strength + health.GetTotalAdjustedAfflictionStrength(a, 0.3f, includeSameAffliction: false) >= a.Prefab.TreatmentThreshold &&
-            c.Remedies.Any(r => r.Item == item && r.Source == Source.Declared && r.Effect > 0f) && !NeedlessHere(c.Remedies, health, a);
 
         /// <summary>
         /// CWP's entries say the affliction needs nothing where it is: each of them with &lt;ifany&gt; finds none of what

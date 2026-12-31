@@ -121,4 +121,14 @@
   <cwpmenu.f3.again>（又 [n] 次）</cwpmenu.f3.again>
   <cwpmenu.f3.all>[CWP] F3 又显示每一行，直到离开这场游戏｜cwp_log f3 key 再收起来</cwpmenu.f3.all>
   <cwpmenu.f3.fold>[CWP] F3 现在收起重复的行和其他模组的一般消息</cwpmenu.f3.fold>
+  <cwpmenu.group.cargo>运货与货架</cwpmenu.group.cargo>
+  <cwpmenu.group.all>全部分类</cwpmenu.group.all>
+  <cwpmenu.group.switches>只看开关</cwpmenu.group.switches>
+  <cwpmenu.group.details>显示说明</cwpmenu.group.details>
+  <cwpmenu.main.storage>分区收纳（货架单独设置，回合内按 ESC）</cwpmenu.main.storage>
+  <cwpmenu.group.blocked>当前设置会阻止此功能。请检查 [items]。</cwpmenu.group.blocked>
+  <cwpmenu.cargo.title>[name] 请示</cwpmenu.cargo.title>
+  <cwpmenu.cargo.yes>要</cwpmenu.cargo.yes>
+  <cwpmenu.cargo.no>不要</cwpmenu.cargo.no>
+  <cwpmenu.cargo.later>略过</cwpmenu.cargo.later>
 </infotexts>

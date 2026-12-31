@@ -2,6 +2,8 @@
 <!-- 2.24.0: the crew's lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="Japanese" nowhitespace="true">
+  <!-- App/BoardKinds.Logistics.cs -->
+  <cwptext.9e7d1a1c>対面での会話</cwptext.9e7d1a1c>
   <!-- App/Incidents/EnemyVessel.cs -->
   <cwptext.4e083a8e>[0]秒</cwptext.4e083a8e>
   <cwptext.e4b7553f>艦外</cwptext.e4b7553f>
@@ -1738,6 +1740,7 @@
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwptext.0523fd31>売却用：[0]</cwptext.0523fd31>
   <cwptext.0b104f99>ポケットがいっぱい</cwptext.0b104f99>
+  <cwptext.49fa842d>今はこの装備を移動できない</cwptext.49fa842d>
   <cwptext.616a32e4>入れるキャビネットを開けられないか、たどり着けない</cwptext.616a32e4>
   <cwptext.80122064>売却用</cwptext.80122064>
   <cwptext.8564807c>[0]を集める</cwptext.8564807c>
@@ -1992,6 +1995,8 @@
   <cwptext.0eb1ed93>自分の傷の手当て中</cwptext.0eb1ed93>
   <cwptext.1d67257a>[0]の自己治療（先に[1]）</cwptext.1d67257a>
   <cwptext.220d18df>ダメージコントロールの仕事</cwptext.220d18df>
+  <!-- Medical/Knowledge/AIObjectiveBloodTest.cs -->
+  <cwptext.30d5a35a>使える血液分析器が手に入らない</cwptext.30d5a35a>
   <!-- Medical/Knowledge/BloodTypes.Board.cs -->
   <cwptext.31cbd224>[0]、血液型を調べさせてください。輸血のときに必要です。</cwptext.31cbd224>
   <cwptext.ab3a6f5d>艦内にいないか、動けない</cwptext.ab3a6f5d>
@@ -2611,6 +2616,10 @@
   <cwptext.c3c3bc96>道を空ける</cwptext.c3c3bc96>
   <cwptext.cbec0ebf>弾倉の運搬</cwptext.cbec0ebf>
   <cwptext.effee3a9>負傷者の搬送</cwptext.effee3a9>
+  <!-- Teamwork/Conversation/Conversation.cs -->
+  <cwptext.33d01fc9>相手の前に到着した</cwptext.33d01fc9>
+  <cwptext.486ef708>忙しくて話せない</cwptext.486ef708>
+  <cwptext.5fa6cc2e>もう向かう必要はない</cwptext.5fa6cc2e>
   <!-- Teamwork/Lending/Lending.Board.cs -->
   <cwptext.1fb99777>[0]、艦内に[1]の余りがありません。あなたのを貸してください。</cwptext.1fb99777>
   <cwptext.2af5e51a>貸せる物がないか、手が離せない</cwptext.2af5e51a>
@@ -2691,6 +2700,12 @@
   <!-- Work/StockTargets/DeconBins.Jobs.cs -->
   <cwptext.9df9bc58>分解箱：[0]の分解</cwptext.9df9bc58>
   <cwptext.fa161943>分解箱に戻す→[0]</cwptext.fa161943>
+  <!-- Work/StockTargets/DeconBins.Ore.cs -->
+  <cwptext.12d3a073>鉱石を加工中 [0]</cwptext.12d3a073>
+  <cwptext.238dbf25>すでに別の人が加工中</cwptext.238dbf25>
+  <cwptext.8f14d477>鉱石の加工許可が失効した</cwptext.8f14d477>
+  <cwptext.8f28d3c1>鉱石を取り出せない</cwptext.8f28d3c1>
+  <cwptext.a32da4bf>分解機を使えない</cwptext.a32da4bf>
   <!-- Work/StockTargets/StockTargets.Count.cs -->
   <cwptext.cbeb24fe>使用済み燃料棒[0]本（分解箱に入れれば分解します）</cwptext.cbeb24fe>
   <!-- Work/StockTargets/StockTargets.Craft.cs -->

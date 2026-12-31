@@ -9,7 +9,12 @@ namespace CrewWorkPriorities
     /// <summary>What turret ammunition is aboard, and where.</summary>
     internal static partial class AmmoStock
     {
-        private static bool IsBox(Item item) => item.HasTag(AmmoBoxTag);
+        internal static bool IsBox(Item item) => item.HasTag(AmmoBoxTag);
+
+        /// <summary>A cargo move yields to an active stock job or a box already claimed for a loader.</summary>
+        internal static bool CanReshelve(Item item) =>
+            job?.Item != item && (job?.Objective is not AIObjectiveStockMove move || move.Item != item) &&
+            (job?.Objective is not AIObjectiveMergeAmmo merge || (merge.Source != item && merge.Target != item)) && Free(item);
         private static bool Combinable(Item item) => item.GetComponent<Holdable>()?.CanBeCombined == true;
         /// <summary>In a turret loader: one of ours we track, or any other (a turret without periscope, a shuttle's).</summary>
         private static bool InLoader(Item item) => item.Container != null && (loaderItems.Contains(item.Container) || item.Container.HasTag(AmmoSourceTag));

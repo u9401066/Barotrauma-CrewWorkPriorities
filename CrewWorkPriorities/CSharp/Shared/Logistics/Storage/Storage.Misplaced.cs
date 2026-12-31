@@ -35,9 +35,9 @@ namespace CrewWorkPriorities
         /// source of harm (2.21.1, 12-09: a medkit holding two Ignis Latex Canisters went to the cargo hold) or what lies in one,
         /// turret ammunition (its own shelves and keeper, AmmoStock), the instruments kept by an operating table (TablePrep).
         /// </summary>
-        private static bool Stays(Item item) =>
+        private static bool Stays(Item item, bool cargo = false) =>
             HomeScope.Foreign(item) || Precious.HasHome(item) || Armory.IsIssued(item) || Hazards.CarriesSource(item) || Hazards.CarriesSource(item.Container) ||
-            ItemCatalog.Of(item)?.TurretAmmo == true || TablePrep.Staged(item);
+            (!cargo && (ItemCatalog.Of(item)?.TurretAmmo == true || OnCargoRack(item))) || TablePrep.Staged(item);
 
         /// <summary>What lies in a cabinet the players set for other things and is left there, by name; "" when none.</summary>
         private static string StayWords(Box box) => box.Container?.Inventory == null ? "" :

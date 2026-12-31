@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.8 bot lines (SPEC-2.22.8 §9: the board-granted fire team K1, the door job K2, the reactor owner K3). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Castilian Spanish" nowhitespace="false">
+  <cwpline.fire.team.go>¡Fuego en [room]! ¡Me encargo!</cwpline.fire.team.go>
+  <cwpline.fire.team.more>Voy a ayudar a apagar el fuego en [room].</cwpline.fire.team.more>
+  <cwpline.fire.team.none>Nadie puede combatir el fuego en [room] porque [reason].</cwpline.fire.team.none>
+  <cwpline.fire.why.contain>no se puede controlar, estamos cerrando las puertas de alrededor</cwpline.fire.why.contain>
+  <cwpline.fire.why.noext>no hay extintores que funcionen</cwpline.fire.why.noext>
+  <cwpline.fire.why.given>todos los extintores se usan en otros incendios</cwpline.fire.why.given>
+  <cwpline.fire.why.danger>es demasiado peligroso para cualquiera</cwpline.fire.why.danger>
+  <cwpline.fire.why.profile>nadie tiene asignada la tarea de apagar incendios</cwpline.fire.why.profile>
+  <cwpline.fire.why.other>nadie está libre</cwpline.fire.why.other>
+  <cwpline.door.close>Voy a cerrar [door].</cwpline.door.close>
+  <cwpline.door.player>Acabas de abrir [door], así que la dejaré abierta. Avísame si quieres que la cierre.</cwpline.door.player>
+  <cwpline.reactor.owner>Yo me encargo del reactor.</cwpline.reactor.owner>
+  <cwpline.reactor.yield>Dejo el reactor en automático para atender [need].</cwpline.reactor.yield>
+  <cwpline.reactor.yield.need>algo más urgente</cwpline.reactor.yield.need>
+  <cwpline.reactor.auto>He vuelto a poner el reactor en automático.</cwpline.reactor.auto>
+</infotexts>

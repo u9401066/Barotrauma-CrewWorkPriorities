@@ -72,6 +72,11 @@ namespace CrewWorkPriorities
         /// <summary>The move's start line (from its grant): what goes where and why, quietly (B6).</summary>
         private static void SayStart(Character character, Move job)
         {
+            if (job.Cargo)
+            {
+                Note($"[CWP 收納] 騰位：{character.Name} 把 {job.Item.Name} 從 {Where(job.From)} 搬到 {Where(job.To)}，空出貨架", Color.LightBlue, change: false);
+                return;
+            }
             if (job.Sale)
             {
                 Note($"[CWP 收納] 待售：{character.Name} 把多出來的 {job.Item.Name} 從 {Where(job.From)} 搬到待售櫃 {Where(job.To)}", Color.LightBlue, change: false);
@@ -125,7 +130,7 @@ namespace CrewWorkPriorities
             foreach (var refiller in Refillers(battery))
             {
                 var container = refiller.GetComponent<ItemContainer>();
-                if (container == null || !refiller.HasAccess(character) || !refiller.IsInteractable(character) || !container.Inventory.CanBePut(item)) { continue; }
+                if (container == null || !MayStoreOnCargo(refiller, item) || !refiller.HasAccess(character) || !refiller.IsInteractable(character) || !container.Inventory.CanBePut(item)) { continue; }
                 if (!HomeScope.MayStore(origin, refiller)) { continue; }
                 if (!container.ShouldBeContained(item, out _)) { continue; }
                 float distance = Vector2.DistanceSquared(from, refiller.WorldPosition);

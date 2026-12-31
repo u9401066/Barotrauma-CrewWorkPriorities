@@ -107,6 +107,8 @@ namespace CrewWorkPriorities
             public float StartStrength, LastMarker;
             public int LastCount = -1;
             public readonly HashSet<string> Notes = new HashSet<string>();
+            public readonly Dictionary<Affliction, float> Injuries = new Dictionary<Affliction, float>();
+            public NtAirway Airway;
         }
 
         private static readonly Dictionary<string, (string Id, float Strength, string Marker, string[] Items, int Seconds)> NtCases = new Dictionary<string, (string, float, string, string[], int)>
@@ -124,14 +126,15 @@ namespace CrewWorkPriorities
             bool off = parts.Contains("off");
             string label = $"ntcare {kind}{(off ? " off" : "")}";
             if (!NtBridge.Present) { Log($"情境 {label} 結果：略過（要有 Neurotrauma）｜通過 0、失敗 0", Color.Orange); return; }
-            var bots = ManagedBots().Where(c => !c.IsDead && !c.GodMode).ToList();
+            var bots = ManagedBots().Where(c => !c.IsDead && !c.GodMode && !c.IsIncapacitated && !Triage.Serious(c)).ToList();
             var medic = bots.FirstOrDefault(c => c.IsMedic);
             var patient = bots.Where(c => c != medic && !WorldState.IsCaregiver(c)).OrderByDescending(c => medic == null ? 0f : Vector2.Distance(c.WorldPosition, medic.WorldPosition)).FirstOrDefault();
             if (medic == null || patient == null) { Log($"情境 {label} 結果：略過（要一個醫師和一個不是醫師的 bot）｜通過 0、失敗 0", Color.Orange); return; }
+            if (kind == "arrestsuit" && parts.Contains("bagtest")) { NtBagTest(medic, patient); return; }
             var c = NtCases[kind];
             var run = new NtRun { Kind = kind, Off = off, Patient = patient, Medic = medic };
-            patient.CharacterHealth.RemoveAllAfflictions();
-            medic.CharacterHealth.RemoveAllAfflictions();
+            // NT's UpdateHuman returns early without luabotomy. Clearing every affliction disabled its simulation.
+            if (kind == "arrestsuit") { run.Airway = new NtAirway(); }
             foreach (var id in c.Items) { if (Prefab(id, out var p)) { Entity.Spawner.AddItemToSpawnQueue(p, medic.Inventory); } }
             if (kind == "arrestsuit" && Prefab("divingsuit", out var suit))
             {
@@ -145,14 +148,15 @@ namespace CrewWorkPriorities
                 run.Start = GameClock.Now;
                 if (kind == "organs")
                 {
-                    Hurt(patient, "heartdamage", 92f);
-                    Hurt(patient, "lungdamage", 92f);
-                    Hurt(patient, "kidneydamage", 100f);
+                    Afflict(patient, "heartdamage", 92f, run.Injuries);
+                    Afflict(patient, "lungdamage", 92f, run.Injuries);
+                    Afflict(patient, "kidneydamage", 100f, run.Injuries);
                 }
-                if (kind == "arrestsuit") { Hurt(patient, "hypoxemia", 75f); }
-                Hurt(patient, c.Id, c.Strength);
+                if (kind == "arrestsuit") { Afflict(patient, "hypoxemia", 75f, run.Injuries); }
+                Afflict(patient, c.Id, c.Strength, run.Injuries);
                 run.StartStrength = c.Strength;
                 Triage.Forget(patient);
+                run.Airway?.Sample(patient, run.Start);
                 Log($"情境 {label} +0s：{patient.Name} 生命 {AIObjectiveRescueAll.GetVitalityFactor(patient):0}%｜{Triage.SignsText(patient) ?? "（生命徵象關閉）"}");
             });
             for (int s = 2; s <= c.Seconds + 1; s++)
@@ -162,9 +166,12 @@ namespace CrewWorkPriorities
             }
             After(c.Seconds + 2, label, () =>
             {
-                NtVerdict(run, label, c.Id, c.Seconds);
-                Triage.Settings.Vitals = vitals;
-                if (!patient.Removed && !patient.IsDead) { patient.CharacterHealth.RemoveAllAfflictions(); }
+                try { NtVerdict(run, label, c.Id, c.Seconds); }
+                finally
+                {
+                    Triage.Settings.Vitals = vitals;
+                    if (!patient.Removed && !patient.IsDead) { Restore(run.Injuries, patient); }
+                }
             });
         }
 
@@ -173,6 +180,7 @@ namespace CrewWorkPriorities
             var p = run.Patient;
             var m = run.Medic;
             if (p.Removed || p.IsDead) { run.Notes.Add($"病人 +{sec}s 死亡"); return; }
+            run.Airway?.Sample(p, run.Start);
             if (run.Reached < 0 && m.AIController is HumanAIController ai && MedicDuty.RescueTarget(ai) == p) { run.Reached = sec; }
             float mark = marker.Length > 0 ? MedicalKnowledge.Strongest(p, marker.ToIdentifier()) : 0f;
             int count = marker.Length > 0 ? m.Inventory.FindAllItems(i => i.Prefab.Identifier == (marker == "afthiamine" ? "thiamine" : "antibiotics"), recursive: true).Count : 0;
@@ -195,7 +203,7 @@ namespace CrewWorkPriorities
             if (sec % 10 == 0 || last)
             {
                 Log($"情境 ntcare {run.Kind} +{sec}s：{p.Name} 生命 {AIObjectiveRescueAll.GetVitalityFactor(p):0}%｜{id} {MedicalKnowledge.Strongest(p, id.ToIdentifier()):0}" +
-                    $"{(marker.Length > 0 ? $"｜{marker} {mark:0}" : "")}｜{Triage.SignsText(p) ?? "徵象：無"}｜傷兵 {(wounded ? "是" : "否")}｜{p.Name} 做 {Doing(p)}｜{m.Name} 做 {Doing(m)}");
+                    $"{(marker.Length > 0 ? $"｜{marker} {mark:0}" : "")}{run.Airway?.Status}｜{Triage.SignsText(p) ?? "徵象：無"}｜傷兵 {(wounded ? "是" : "否")}｜{p.Name} 做 {Doing(p)}｜{m.Name} 做 {Doing(m)}");
             }
         }
 
@@ -204,6 +212,7 @@ namespace CrewWorkPriorities
             pass = fail = 0;
             var p = run.Patient;
             bool alive = !p.Removed && !p.IsDead;
+            if (alive) { run.Airway?.Sample(p, run.Start); }
             float end = alive ? MedicalKnowledge.Strongest(p, id.ToIdentifier()) : -1f;
             int reachLimit = run.Kind == "arrestsuit" ? 30 : 60;
             Check($"{label}：醫官 {reachLimit} 秒內來處理", run.Reached >= 0 && run.Reached <= reachLimit, run.Reached < 0 ? "沒來" : $"+{run.Reached}s");
@@ -221,7 +230,8 @@ namespace CrewWorkPriorities
             }
             if (run.Kind == "arrestsuit") { Log($"{label}：病人原版找安全處 {run.FleeSeen} 秒（只看記錄）"); }
             Check($"{label}：病人活著", alive);
-            string summary = $"醫官 {(run.Reached < 0 ? "沒來" : $"+{run.Reached}s")}、{run.Doses} 劑（重疊 {run.Overlaps}）、傷兵 {(run.Wounded < 0 ? "沒有" : $"+{run.Wounded}s")}、" +
+            string care = run.Airway?.Report(label) ?? $"{run.Doses} 劑（重疊 {run.Overlaps}）";
+            string summary = $"醫官 {(run.Reached < 0 ? "沒來" : $"+{run.Reached}s")}、{care}、傷兵 {(run.Wounded < 0 ? "沒有" : $"+{run.Wounded}s")}、" +
                 $"嚴重時做工作 {run.DutySeconds} 秒、{id} {run.StartStrength:0}→{end:0}{(run.Notes.Count > 0 ? "｜" + string.Join("；", run.Notes.Take(4)) : "")}";
             Log($"情境 {label} 結果：{summary}｜{NeurotraumaCare.Summary()}｜通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
         }

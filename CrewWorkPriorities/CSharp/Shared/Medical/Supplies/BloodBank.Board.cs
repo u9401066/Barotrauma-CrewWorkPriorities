@@ -138,7 +138,7 @@ namespace CrewWorkPriorities
         {
             if (WhyNotDrawer(bot) is string why) { return Appraisal.Blocked(why); }
             if (bot == w.Donor) { return Appraisal.Blocked("不能抽自己"); }
-            if (!w.Test && !RescueGate.Reachable(EmptyPack, bot)) { return Appraisal.Blocked("拿不到空血袋"); }
+            if (!BloodTypes.CanGet(bot, w.Test ? BloodTypes.Analyser : EmptyPack)) { return Appraisal.Blocked(w.Test ? "拿不到能用的血液分析儀" : "拿不到空血袋"); }
             if (!Approachable(bot, w.Donor)) { return Appraisal.Blocked(Unsafe(w.Donor)); }
             float seconds = HullChart.Seconds(bot, w.Donor.CurrentHull, running: true, out bool exact);
             if (float.IsInfinity(seconds) || float.IsNaN(seconds)) { return Appraisal.Blocked("走不到"); }
@@ -152,6 +152,7 @@ namespace CrewWorkPriorities
             double now = GameClock.Now;
             if (!OnBoard || job != null || want != w || medic?.AIController is not HumanAIController ai) { return null; }
             if (WhyNotDrawer(medic) != null || medic == w.Donor || !Approachable(medic, w.Donor) || (w.Test && BloodTypes.TestRunning)) { return null; }
+            if (!BloodTypes.CanGet(medic, w.Test ? BloodTypes.Analyser : EmptyPack)) { return null; }
             want = null;
             if (w.Test) { BeginTest(medic, ai, w.Donor, w.Patient, w.Priority, now, w.Why); }
             else { Begin(medic, ai, w.Donor, w.Type, w.Patient, w.Passenger, w.Priority, now, w.Why, w.Line); }
@@ -165,7 +166,7 @@ namespace CrewWorkPriorities
         /// <summary>The test starts (from the board's grant): the objective, the job, the log.</summary>
         private static void BeginTest(Character medic, HumanAIController ai, Character target, Character patient, float priority, double now, string why)
         {
-            var objective = new AIObjectiveBloodTest(medic, ai.ObjectiveManager, target, priority);
+            var objective = new AIObjectiveBloodTest(medic, ai.ObjectiveManager, target, priority, ErrandSource.BloodBank);
             // V1 grant: the test the board granted (BeginTest from the bank job's Act)
             ai.ObjectiveManager.AddObjective(objective);
             job = new Job { Medic = medic, Donor = target, Patient = patient, Test = objective, Started = now, What = $"驗 {target.Name} 的血型" };

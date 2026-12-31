@@ -11,8 +11,8 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// 指定拆解箱 (2.22.1, SPEC §6.3, design D6): a container the players designate (cwp_storage decon &lt;id&gt;, a tag on the
-    /// container like cwphome) whose contents a bot takes to the deconstructor. Nothing else is ever deconstructed at
-    /// home except by the existing empties rules (Empties scrap); never a player's or a resident's thing.
+    /// container like cwphome) whose contents a bot takes to the deconstructor. A separate, one-time crew decision can
+    /// authorize a specific batch of newly mined ore without making the ore cabinet a bin.
     /// </summary>
     internal static partial class DeconBins
     {

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="English" nowhitespace="false">
+  <cwpline.cargo.ask>The racks have [free] free slots. We can move [n] items of gear (diving suits or turret ammo boxes). Type !cargo clear to make room or !cargo skip to leave them.</cwpline.cargo.ask>
+  <cwpline.cargo.mission>Cargo mission selected. The racks have [free] free slots. Should we move the gear ([n] items)? Type !cargo clear or !cargo skip.</cwpline.cargo.mission>
+  <cwpline.cargo.help>Use !cargo status to check rack space, !cargo clear to move diving suits and turret ammo boxes, or !cargo skip to stop and release the space.</cwpline.cargo.help>
+  <cwpline.cargo.status>The racks have [free] open slots and [n] items we can move. No space is reserved.</cwpline.cargo.status>
+  <cwpline.cargo.working>Making room. We have [free] open slots and [n] items left to move. Type !cargo skip to cancel.</cwpline.cargo.working>
+  <cwpline.cargo.reserved>We’re holding [free] slots until departure. We can move [n] items on the racks. Type !cargo skip to release the space.</cwpline.cargo.reserved>
+  <cwpline.cargo.none>The racks have [free] free slots. There are no diving suits or turret ammo boxes we can move.</cwpline.cargo.none>
+  <cwpline.cargo.start>Aye. For five minutes, free hands will move gear to suitable lockers. Urgent work comes first. Type !cargo status to check progress or !cargo skip to cancel.</cwpline.cargo.start>
+  <cwpline.cargo.skip>We won’t ask again, move gear or hold space at this stop. Type !cargo clear if you change your mind.</cwpline.cargo.skip>
+  <cwpline.cargo.done>We’ve moved all the gear we could. We’ll hold the [free] open slots until departure. Type !cargo skip to release them.</cwpline.cargo.done>
+  <cwpline.cargo.timeout>Five minutes are up. We’ve stopped moving gear and released the space. There are [free] open slots. Check the other lockers for space before trying again.</cwpline.cargo.timeout>
+  <cwpline.cargo.left>We’ve left the outpost. We’ve stopped moving gear and released the space.</cwpline.cargo.left>
+  <cwpline.cargo.denied>Ask the captain, host or an admin. If none are here, the player the crew picked can decide.</cwpline.cargo.denied>
+  <cwpline.cargo.port>Dock at an outpost with a shop before asking the crew to make room.</cwpline.cargo.port>
+  <cwpline.cargo.off>Enable Storage and Reshelve to clear or reserve rack space.</cwpline.cargo.off>
+  <cwpline.cargo.jobs>To clear or reserve space, enable Chores assigned by the work board (jobswave2).</cwpline.cargo.jobs>
+  <cwpline.cargo.disabled>The crew stopped taking player requests. We’ve stopped moving gear and released the space.</cwpline.cargo.disabled>
+  <cwpline.choice.delivery>We have a delivery lined up and [free] free rack slots. Shall we move [n] suits or ammo boxes and reserve the space until departure?</cwpline.choice.delivery>
+  <cwpline.choice.cargo>We have [free] free cargo rack slots. Shall we move [n] suits or ammo boxes and keep the space clear for freight until departure?</cwpline.choice.cargo>
+  <cwpline.choice.passenger>We have one dose of [item] left. May I use it to treat the passenger [patient] for [problem]?</cwpline.choice.passenger>
+  <cwpline.choice.ore>We brought in [count] pieces of [ore]. Shall I break them down for [products]?</cwpline.choice.ore>
+</infotexts>

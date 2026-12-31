@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP5 medical: Treat, Carry, SeekCare, the g2 runner). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <!-- g2, the CPR runner: [p] the patient, [state] the arrest (not used in English), [runner] who runs, [item] the life-saver, [where] the room and cabinet. -->
+  <cwpline.care.runner.ask>¡[p] está en paro y no puedo interrumpir la RCP! ¡[runner], tráeme [item]!</cwpline.care.runner.ask>
+  <cwpline.care.runner.ok>¡Voy a buscar [item]!</cwpline.care.runner.ok>
+  <cwpline.care.runner.call>¡[p] está en paro! ¿Puede alguien traer [item] de [where]? Estoy haciendo la RCP.</cwpline.care.runner.call>
+  <cwpline.care.runner.self>Nadie puede traer [item]. Iré yo. Tengo que interrumpir la RCP un momento.</cwpline.care.runner.self>
+  <!-- 2.22.10.1 (bringacross): a remedy brought over the dock for a patient who needs no CPR. -->
+  <cwpline.care.runner.across>[runner], al otro lado del muelle está lo que necesita [p]. ¡Tráeme [item]!</cwpline.care.runner.across>
+  <!-- 2.22.6 (SPEC-2.22.6 §9): care on the work board; written by the integrator at C0, said by K1 (care.*), K3 (outside.*), K4 (care.craft.crisis, evac.carry). -->
+  <cwpline.care.nobody>[player], ahora nadie puede llegar hasta ti ([why]). [advice]</cwpline.care.nobody>
+  <!-- 2.22.6 review: care.nobody's [why], short and in the player's language. -->
+  <cwpline.care.why.missing>no tenemos [item] a bordo</cwpline.care.why.missing>
+  <cwpline.care.why.reach>ahora no hay forma de llegar al medicamento</cwpline.care.why.reach>
+  <cwpline.care.why.cover>hay [enemy] fuera, necesitamos cobertura</cwpline.care.why.cover>
+  <cwpline.care.why.outside>ahora nadie puede salir</cwpline.care.why.outside>
+  <cwpline.care.why.rule>una norma nos impide acercarnos</cwpline.care.why.rule>
+  <cwpline.care.why.surgery>esperamos turno para operar</cwpline.care.why.surgery>
+  <cwpline.care.why.busy>todos los que podrían ir están ocupados</cwpline.care.why.busy>
+  <cwpline.care.advice.come>Si puedes caminar, ven a la enfermería.</cwpline.care.advice.come>
+  <cwpline.care.advice.self>Llevas [item] encima. Úsalo tú primero.</cwpline.care.advice.self>
+  <cwpline.care.deferred>Ahora voy a darle a [patient] el tratamiento que dejamos pendiente.</cwpline.care.deferred>
+  <cwpline.care.craft.crisis>¡Se nos acabó [item] y [patient] lo necesita! ¡Voy a fabricar más!</cwpline.care.craft.crisis>
+  <cwpline.outside.go>¡Salgo a buscar a [patient]!</cwpline.outside.go>
+  <cwpline.outside.wait>Hay [enemy] cerca de [patient]. ¡Espero cobertura para salir!</cwpline.outside.wait>
+  <cwpline.outside.retry>¡Por aquí no puedo pasar! ¡Saldré por [exit] para llegar hasta [patient]!</cwpline.outside.retry>
+  <cwpline.outside.giveup>¡No puedo traer a [patient] de vuelta ([why])! ¡Necesito ayuda!</cwpline.outside.giveup>
+  <!-- 2.22.6 recheck 3 (r3b-1): outside.giveup's [why], short and in the speech language (the detailed reason stays in the log). -->
+  <cwpline.outside.why.cover>no tengo cobertura y [enemy] sigue fuera</cwpline.outside.why.cover>
+  <cwpline.outside.why.lane>las torretas siguen disparando hacia allí</cwpline.outside.why.lane>
+  <cwpline.outside.why.noway>no encuentro por dónde pasar</cwpline.outside.why.noway>
+  <cwpline.outside.why.time>está tardando demasiado</cwpline.outside.why.time>
+  <cwpline.outside.why.nobody>nadie puede salir hasta allí</cwpline.outside.why.nobody>
+  <cwpline.outside.why.gear>mi equipo de buceo no aguantará</cwpline.outside.why.gear>
+  <cwpline.outside.why.grip>no consigo mantener el agarre</cwpline.outside.why.grip>
+  <cwpline.outside.why.room>no hay ningún compartimento seguro a bordo</cwpline.outside.why.room>
+  <cwpline.outside.why.lost>algo salió mal ahí fuera</cwpline.outside.why.lost>
+  <cwpline.evac.carry>¡[room] no aguantará mucho más! ¡Me llevo a [patient]!</cwpline.evac.carry>
+  <!-- 2.22.8 (8M-10, 8S-2): the surgeon named in the surgery call; a hurt player at the station told why nobody is with him. -->
+  <cwpline.care.bed.surgeonwill>[player], [reason]. Acércate a la cama o mesa de operaciones de [room]. Quédate en la misma sala, a menos de 1,8 m. No hace falta que te acuestes. [surgeon] vendrá a operarte. No te alejes durante la operación.</cwpline.care.bed.surgeonwill>
+  <cwpline.care.station.reason>[player], tienes heridas en el puesto avanzado. [why].</cwpline.care.station.reason>
+  <cwpline.care.bed.surgeonme>[player], [reason]. Acércate a la cama o mesa de operaciones de [room] y te operaré. Quédate en la misma sala, a menos de 1,8 m. No hace falta que te acuestes. No te alejes durante la operación.</cwpline.care.bed.surgeonme>
+  <!-- 2.22.10.1 (wearoff): said after the surgery call while a hold wears off: [holder] the chest needle, [s] the seconds left (below 90 s), [m] the minutes left (deadline.min, from 90 s), [what] the held sign, [n] its strength. -->
+  <cwpline.care.bed.deadline>El efecto de [holder] terminará en unos [s] segundos. Después, [what] empeorará rápido.</cwpline.care.bed.deadline>
+  <cwpline.care.bed.deadline.min>El efecto de [holder] terminará en unos [m] minutos. Después, [what] empeorará rápido.</cwpline.care.bed.deadline.min>
+  <cwpline.care.bed.lapsed>Se acabó el efecto de [holder] y [what] va en aumento ([n]). ¡Ahora, por favor!</cwpline.care.bed.lapsed>
+  <cwpline.care.bed.renew>[player], [deadline] Hay que renovarlo.</cwpline.care.bed.renew>
+  <!-- 2.22.10.1 review round 6 (medical-r6-4): the renewal once the hold has worn off, one sentence ([holder], [what], [n] as above). -->
+  <cwpline.care.bed.renew.lapsed>[player], se acabó el efecto de [holder] y [what] va en aumento ([n]). Hay que renovarlo ya.</cwpline.care.bed.renew.lapsed>
+  <!-- 2.22.10.1 (holdround): chat lines to everyone while every player is down: [name] the player, [bot] who treats him, [max] seconds the hold may still add, [left] seconds until vanilla ends the round. -->
+  <cwpline.care.roundhold.start>[bot] está atendiendo a [name] y aún hay esperanza. La ronda se prolongará hasta [max] segundos más.</cwpline.care.roundhold.start>
+  <cwpline.care.roundhold.end.dead>El paciente murió. La ronda terminará en un máximo de [left] segundos.</cwpline.care.roundhold.end.dead>
+  <cwpline.care.roundhold.end.noworker>Nadie está atendiendo al paciente. La ronda terminará en unos [left] segundos.</cwpline.care.roundhold.end.noworker>
+  <cwpline.care.roundhold.end.notsavable>Ya no se puede salvar al paciente. La ronda terminará en unos [left] segundos.</cwpline.care.roundhold.end.notsavable>
+  <cwpline.care.roundhold.end.cap>Se agotó el tiempo extra. La ronda terminará en unos [left] segundos.</cwpline.care.roundhold.end.cap>
+  <cwpline.care.roundhold.end.off>Se desactivó la prórroga. La ronda terminará en unos [left] segundos.</cwpline.care.roundhold.end.off>
+  <cwpline.care.roundhold.end.gone>El paciente abandonó la partida. La ronda terminará en unos [left] segundos.</cwpline.care.roundhold.end.gone>
+  <cwpline.care.bed.need>necesitas una operación</cwpline.care.bed.need>
+  <cwpline.care.station.nobed>no hay camas libres</cwpline.care.station.nobed>
+  <cwpline.care.station.busy>todo el personal médico atiende casos más urgentes</cwpline.care.station.busy>
+  <cwpline.care.station.other>el personal médico aún no puede venir</cwpline.care.station.other>
+  <!-- 2.22.9 C0 (SPEC-2.22.9 §9): new lines said by K1-K4; settings.* and board.* are host-only (F3 / console). -->
+  <cwpline.care.surgery.go>[patient] necesita una operación. Me encargo yo.</cwpline.care.surgery.go>
+  <cwpline.care.surgery.close>La incisión de [patient] sigue abierta. Voy a cerrarla.</cwpline.care.surgery.close>
+  <cwpline.care.surgery.none>[patient] necesita una operación, pero nadie puede hacerla por este motivo: [reason].</cwpline.care.surgery.none>
+  <!-- 2.22.9 (K2 merge, NOTES-K2 §7): the surgery prompt's need for a non-Chinese speech language; [what] is the affliction's game name. -->
+  <cwpline.care.need.surgery>necesitas una operación por [what]</cwpline.care.need.surgery>
+  <!-- 2.22.10 (K2, NOTES-K2 §1): the bed call (a zh-TW literal before) and the bed reasons outside zh-TW; [what] is the affliction's game name. -->
+  <cwpline.care.bed.call>[player], [reason]. Acuéstate en la cama de [room] o quédate a menos de 1,8 m de ella en la misma sala. Es más seguro.</cwpline.care.bed.call>
+  <cwpline.care.need.bed>tienes [what]</cwpline.care.need.bed>
+  <cwpline.care.need.rest>necesitas reposo en cama</cwpline.care.need.rest>
+  <!-- 2.26.0: an escort with everybody aboard, once a round. [names] the guests ("A, B and 3 others" when many). -->
+  <cwpline.care.guests>Hay pasajeros a bordo ([names]). Si alguno se lastima, mándamelo.</cwpline.care.guests>
+  <!-- 2.26.0: a player's watched wounds got clearly worse since he was told (Watch.Say); [what] up to three of them by name. -->
+  <cwpline.care.mild.again>[player], vigilo cómo evoluciona [what]. De momento, sin medicación. Si empeora, iré enseguida.</cwpline.care.mild.again>
+  <cwpline.care.used>Usé [item] en [patient].</cwpline.care.used>
+  <cwpline.care.air>Le di oxígeno a [patient] con el resucitador manual.</cwpline.care.air>
+  <cwpline.care.cpr>¡Le estoy haciendo RCP a [patient]!</cwpline.care.cpr>
+  <cwpline.care.delivered>Le entregué [item] a [patient].</cwpline.care.delivered>
+  <cwpline.care.moved>Trasladé a [patient] a [room].</cwpline.care.moved>
+</infotexts>

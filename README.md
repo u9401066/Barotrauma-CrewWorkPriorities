@@ -181,8 +181,8 @@ switch, with its default and note, is in the [settings reference](docs/generated
   reopens the doors the crew shut, walks the hit rooms again and stows the suits.
 - **In F3:** `[CWP 破洞]` per breach incident (detected, nobody on it with the reason, assigned, working, contained,
   recovered), `[CWP 門]`, `[CWP 收尾]`. A red line names any breach nobody was sent to without a reason.
-- **Known (read in the code, for 2.27.0):** foam grenades have hardly ever been thrown since 2.22.8, and in calm
-  nobody goes for a hole that only an outside weld reaches.
+- Crew can use foam on clustered breaches and weld from outside in calm conditions.
+
 - **Off:** `<ShipFixes pressuredoors>`, `<IncidentFixes recovery>`, `<SealGuard enabled calmballast>`; the board's kinds through
   `<Board kinds>`. The board-run doors and seals (`<BoardFixes doorboard>`, `<BoardFixes weldboard>`) are kept restore
   switches (see [Settings](#settings)).
@@ -333,17 +333,53 @@ switch, with its default and note, is in the [settings reference](docs/generated
   `<Departure enabled>`), `<Departure enabled>` (the departure safety check and its report only), `<Helm enabled>`,
   `<ShipFixes ascend>`, `<SelfRescue enabled routes>`, `<Sites mend offisland>`, `<Doorways idlespread>`.
 
+### Cargo space and settings
+
+In a round open **Logistics → Cargo and racks**. Diving suits and turret ammo boxes stay off cargo racks by default.
+Allow either separately, or turn off the question at trading outposts. Zone storage and dedicated lockers still work.
+Filter a tab by category, use **Switches only** or **Show descriptions**, or search across tabs by label, key or local explanation.
+
+When gear occupies a rack, the crew asks a human captain, host, admin or another available player, in that order.
+Selecting a cargo mission can prompt one reminder. Use `!cargo status`, `!cargo clear` or `!cargo skip`.
+Free hands move eligible gear to suitable storage for up to five minutes. Success holds space until departure.
+`!cargo skip` cancels the job and reminders for this stop. Mission crates and player belongings stay put.
+Keep player requests, storage, reshelving and work-board chores enabled. Free slots do not guarantee mission capacity.
+
+### Who did what in an emergency
+
+With **Medical reports → Report care actions** enabled, the person who used a treatment, supplied oxygen,
+started CPR, handed over medical supplies or carried someone to safety can call it out over the radio.
+Repeated actions by the same person are grouped by cooldown. Changing helpers gives the new helper a voice.
+The medical mute, radio limits and report level still apply. A dose can take time to work.
+
+### When a crewmate needs your decision
+
+With CWP on your client, a private panel shows who is asking and what it costs. Click **Yes**, **No** or **Skip**.
+After 45 seconds it closes without permission. Settings stay in the menu. The server checks the player and the situation again.
+
+- **Freight.** Yes lets the crew clear the racks for this stop. No ends reminders for the visit. Skip leaves things as they are. Selecting a delivery can still prompt one reminder.
+- **A passenger needs the last dose.** In passenger report mode, the caregiver can ask at the bedside about one reserved treatment. Yes allows this caregiver up to 60 seconds to use it once on this patient. Safety checks still apply. No ends requests for this condition. Skip waits at least two minutes. Emergency care keeps its normal priority.
+- **Ore brought aboard.** Once per round, the crew may offer to process 2–4 newly mined pieces of the same kind from one common locker. They must have seen the ore outside this round. This needs player requests, deconstruction bins, work-board chores, calm conditions and an idle powered deconstructor. Yes allows five minutes to start the work, one piece at a time. Mission ore and protected items stay put.
+
+On a client without the panel, cargo commands remain available. A missing reply never spends a dose or authorizes processing.
+
 ### Crew and speech
+
+- For routine reports an idle speaker on the same ship can walk over and face the player. A busy crew, danger
+  or an unreachable player keeps the usual channel available. Warnings, calls for help and order replies go out immediately.
 
 - **What the bots do:** bots only react to what the crew saw, heard, was told over the radio, learned from an alarm or
   noticed through skill. Each bot's vanilla personality trait shapes who volunteers, who refuses, who asks for cover and
   how they answer your orders. A life, a player or a chore can never be refused. Radio chatter is free while the ship is
   calm and limited only in a crisis, when the lines that matter for a life come first.
+  With Real Sonar enabled, its adapter keeps pings from sending a crewmate to investigate an explosion.
+  The crew still responds to injuries. Change this under **Your mods → Real Sonar**.
 - **You are one of the team (2.25.2):** the crew asks players and never assigns them: the pilot for a better position, a free player
   for work nobody else can take. Ignore it, or type `!busy`. `!status` also lists who does what, you included.
 - **Your own language (2.24.0, first released in 2.25.2):** the bots' lines, the settings window and F3 follow each player's own
-  game language, or the choice in the window's first row or with `!lang`: English, 繁體中文, 简体中文, 日本語 or Русский. The last
-  three have not been read by a native speaker yet. F3 has English and Chinese only (with Japanese or Russian you see English), and much
+  game language, or the choice in the window's first row or with `!lang`: English, 繁體中文, 简体中文, 日本語, Русский,
+  Español (España, `!lang es`) or Español (Latinoamérica, `!lang latam`). Spanish still needs native review.
+  F3 has English and Chinese only. Other languages use English for F3, and much
   of its detail is still Chinese.
 - **In F3:** `[CWP 心智]`, `[CWP 船況]` (the ship's mode: docked, cruising, alert, combat, flooding, abandon).
 - **Off:** `<Speech enabled>` or `<Speech level>` (`off`, `quiet`, `normal`, `chatty`), `<Minds refuse>`,
@@ -466,7 +502,8 @@ What such a log holds, drawn: 160 seconds of a round played with 2.25.2, from `t
   fights and 23 docked, one player with ten bots): nobody died or went down, no exception, and many smaller faults: 53 are
   repaired in 2.26.0, the rest are planned for later.
   2.26.1 was played in three rounds (12-24, 55 minutes, one player with ten bots and about 77 mods): no exception; it drove 2.26.2.
-  **2.26.2 itself was only started on a test server**, without a station ([what is not tested](CHANGELOG.md#not-tested)).
+  2.26.2 was started on a test server without a station.
+- **2.27.0** ran focused scenarios on isolated servers. A human client, multiplayer prompts and a full campaign visit to a station still need play testing.
 - **Speed, measured with ten bots:** 2.25.2 took 3.6 % (at sea) and 3.8 % (docked) of the server's time, 2.26.1 2.7 % at sea and 3.8 % docked at a big
   station under a long alarm. Other programs were busy on the same PC in some of these rounds. The goal is under 1.5 %, and it is not reached yet.
 - **Never confirmed in game:** what is new in 2.26.2; of 2.25.2 being carried to a bed, the help for a player at a gun or a patient, and guns against
@@ -521,7 +558,7 @@ Day to day, the pre-commit hook is the check: it runs only what the staged files
 ([CONTRIBUTING](CONTRIBUTING.md#how-to-work)). The full run (`check-all.ps1`) is only for a game or LuaCs update, or when
 the owner asks (CONSTITUTION Art. 20).
 
-**Language:** orders, menus, settings labels and bot lines are in English, 繁體中文, 简体中文, 日本語 and Русский, for each player in their
+**Language:** orders, menus, settings labels and bot lines are in English, 繁體中文, 简体中文, 日本語, Русский and both Spanish locales, for each player in their
 own language. The settings notes in `priorities.xml` are in Traditional Chinese. A new language is one row and its files, no code
 ([how](CONTRIBUTING.md#adding-a-language)); corrections of single lines are welcome.
 

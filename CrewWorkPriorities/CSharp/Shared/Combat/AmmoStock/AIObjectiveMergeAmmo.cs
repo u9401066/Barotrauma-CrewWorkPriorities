@@ -117,14 +117,17 @@ namespace CrewWorkPriorities
                 return;
             }
             // 2.22.2 (K4, SPEC M6): one StockMove puts it back (its container if it still fits, else where storage puts it).
-            bool back = home != null && !home.Item.Removed && home.Inventory.CanBePut(Source);
-            if (putBack != null || back || Source.Condition > 0f)
+            bool reserved = home != null && !Storage.MayStoreOnCargo(home.Item, Source);
+            bool back = !reserved && home != null && !home.Item.Removed && home.Inventory.CanBePut(Source);
+            if (putBack != null || back || reserved || Source.Condition > 0f)
             {
-                TryAddSubObjective(ref putBack, () => new AIObjectiveStockMove(character, objectiveManager, Source, back ? home : null),
+                var destination = back ? home : reserved ? Storage.HomeFor(Source, character) : null;
+                if (reserved && destination == null) { IsCompleted = true; return; }
+                TryAddSubObjective(ref putBack, () => new AIObjectiveStockMove(character, objectiveManager, Source, destination) { KeepOnFail = reserved },
                     onCompleted: () => IsCompleted = true,
                     onAbandon: () =>
                     {
-                        if (Source.IsOwnedBy(character)) { Source.Drop(character); }
+                        if (!reserved && putBack?.KeepOnFail != true && Source.IsOwnedBy(character)) { Source.Drop(character); }
                         IsCompleted = true;
                     });
                 return;

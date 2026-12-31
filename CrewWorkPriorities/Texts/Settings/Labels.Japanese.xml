@@ -8,9 +8,13 @@
   <cwp.setting.boardfixes.jobswave2>雑務を作業ボードで割り当て</cwp.setting.boardfixes.jobswave2>
   <cwp.setting.boardfixes.jobswave2.desc>収納、掃除、整頓、空容器、燃料補給、充電、保守、返却、消火器、組立機、貸し借り、砲台の弾薬、携行武器、武器庫、戦闘装備、治療薬：誰が行くかを作業ボードが決めます。オフ：各機能がそれぞれボットを選びます。次のラウンドから適用。</cwp.setting.boardfixes.jobswave2.desc>
   <cwp.setting.boardfixes.solvemax>計算の最長間隔（秒）</cwp.setting.boardfixes.solvemax>
+  <cwp.setting.boardfixes.solvemax.desc>新しい出来事がなくても、この秒数が経つと作業の割り当てを再計算します。</cwp.setting.boardfixes.solvemax.desc>
   <cwp.setting.boardfixes.pathsperframe>1フレームあたりの経路探索数</cwp.setting.boardfixes.pathsperframe>
+  <cwp.setting.boardfixes.pathsperframe.desc>各フレームで開始できる経路探索の回数です。小さくすると処理負荷が分散します。</cwp.setting.boardfixes.pathsperframe.desc>
   <cwp.setting.carefixes.casualtysettle>回復後、仕事に戻るまでの時間（秒）</cwp.setting.carefixes.casualtysettle>
+  <cwp.setting.carefixes.casualtysettle.desc>回復した状態がこの秒数続いてから作業に復帰します。</cwp.setting.carefixes.casualtysettle.desc>
   <cwp.setting.carefixes.casualtymargin>回復とみなす余裕（活力）</cwp.setting.carefixes.casualtymargin>
+  <cwp.setting.carefixes.casualtymargin.desc>負傷判定の基準をこの数値だけ上回ると、回復とみなします。</cwp.setting.carefixes.casualtymargin.desc>
   <!-- 2.22.6: medical care on the work board -->
   <cwp.setting.carefixes.outsideretry>艦外救助で別の道を試す</cwp.setting.carefixes.outsideretry>
   <cwp.setting.carefixes.outsideretry.desc>艦外救助で通り抜けられないとき、別の出口を試すか外を回り込みます。敵が近くにいるときは援護を待ち、諦めるときは必ず理由を言います。2.22.7から初期値でオン（2.22.6では試験中のためオフ）。</cwp.setting.carefixes.outsideretry.desc>
@@ -30,9 +34,13 @@
   <cwp.setting.combatfixes.standasideall>すべての敵から退く</cwp.setting.combatfixes.standasideall>
   <cwp.setting.combatfixes.standasideall.desc>非戦闘員は、武装した敵やハスクだけでなく、すべての敵から退きます。</cwp.setting.combatfixes.standasideall.desc>
   <cwp.setting.combatfixes.stayrange>敵船を脅威とみなす距離（m）</cwp.setting.combatfixes.stayrange>
+  <cwp.setting.combatfixes.stayrange.desc>武装した敵船の船体がこの距離まで近づくと、乗組員は艦内に留まります。</cwp.setting.combatfixes.stayrange.desc>
   <cwp.setting.combatfixes.stayhold>最後の兆候から維持する時間（秒）</cwp.setting.combatfixes.stayhold>
+  <cwp.setting.combatfixes.stayhold.desc>敵船を最後に確認した時点か、最後に被弾した時点から、この秒数は艦外に出ません。</cwp.setting.combatfixes.stayhold.desc>
   <cwp.setting.combatfixes.lanerange>射線の長さ（m）</cwp.setting.combatfixes.lanerange>
+  <cwp.setting.combatfixes.lanerange.desc>砲口からこの距離までの射線を避けて移動します。</cwp.setting.combatfixes.lanerange.desc>
   <cwp.setting.combatfixes.lanewidth>射線の半幅（m）</cwp.setting.combatfixes.lanewidth>
+  <cwp.setting.combatfixes.lanewidth.desc>弾道の左右に取る余裕です。弾の大きさと爆発範囲も加算します。</cwp.setting.combatfixes.lanewidth.desc>
   <cwp.setting.combatfixes.muzzlefrom>射線を砲口から計算</cwp.setting.combatfixes.muzzlefrom>
   <cwp.setting.combatfixes.muzzlefrom.desc>砲台の射線を、弾が出る位置から計算します。砲口より後ろは砲弾の爆発範囲だけを数え、回転軸より後ろは数えません。ボットの砲手も同じ射線を使います。オフ：回転軸から計算（2.22.6）。</cwp.setting.combatfixes.muzzlefrom.desc>
   <cwp.setting.combatfixes.lanewall>壁の向こうの乗組員は射線に入らない</cwp.setting.combatfixes.lanewall>
@@ -44,25 +52,41 @@
   <cwp.setting.combatfixes.combataside>戦闘中、同行者が射線を空ける</cwp.setting.combatfixes.combataside>
   <cwp.setting.combatfixes.combataside.desc>同行対象のすぐそばで戦う同行者は、ついて行くときと同じように、まず対象の射線から外れます。オフ：ついて行くときだけ（2.22.6）。</cwp.setting.combatfixes.combataside.desc>
   <cwp.setting.damagefixes.fireclockmax>火災の最長制限時間（秒）</cwp.setting.damagefixes.fireclockmax>
+  <cwp.setting.damagefixes.fireclockmax.desc>火災に対処できると作業ボードが見積もる猶予時間の上限です。</cwp.setting.damagefixes.fireclockmax.desc>
   <cwp.setting.gearfixes.approach>敵艦の接近で装備を整える</cwp.setting.gearfixes.approach>
   <cwp.setting.gearfixes.approach.desc>敵船が近づいてきたら、乗り込まれる前に着替えを始めます。</cwp.setting.gearfixes.approach.desc>
   <cwp.setting.gearfixes.approachwindow>接近の警告（秒）</cwp.setting.gearfixes.approachwindow>
+  <cwp.setting.gearfixes.approachwindow.desc>この秒数以内に敵船と接触する見込みなら、戦闘装備の準備を始めます。</cwp.setting.gearfixes.approachwindow.desc>
   <cwp.setting.gearfixes.alarm>モンスター警報で装備を整える</cwp.setting.gearfixes.alarm>
   <cwp.setting.gearfixes.alarm.desc>モンスターに対する戦闘警報でも、警備員が装備を整えます。ほとんどのモンスターは艦内に入ってきません。</cwp.setting.gearfixes.alarm.desc>
   <cwp.setting.gearfixes.margin>接触の何秒前までに終えるか（秒）</cwp.setting.gearfixes.margin>
+  <cwp.setting.gearfixes.margin.desc>敵との接触までにこの秒数の余裕を残して装備できる場合だけ、防具を取りに行きます。</cwp.setting.gearfixes.margin.desc>
   <cwp.setting.gearfixes.maxtrip>防具を取りに行く最長時間（秒）</cwp.setting.gearfixes.maxtrip>
+  <cwp.setting.gearfixes.maxtrip.desc>防具までの予想移動時間がこの秒数を超える場合は取りに行きません。</cwp.setting.gearfixes.maxtrip.desc>
   <cwp.setting.gearfixes.gainmin>取りに行く価値のある最小の向上</cwp.setting.gearfixes.gainmin>
+  <cwp.setting.gearfixes.gainmin.desc>戦闘評価がこの数値以上改善する場合だけ、装備を取りに行きます。</cwp.setting.gearfixes.gainmin.desc>
   <cwp.setting.gearfixes.combatslow>許容する最大の減速</cwp.setting.gearfixes.combatslow>
+  <cwp.setting.gearfixes.combatslow.desc>戦闘中に警備員が許容する艦内の移動速度低下率です。0.2で20％です。</cwp.setting.gearfixes.combatslow.desc>
   <cwp.setting.gearfixes.priority>装備を取りに行く優先度</cwp.setting.gearfixes.priority>
+  <cwp.setting.gearfixes.priority.desc>高いほど、ほかの作業より戦闘装備を取りに行くことを優先します。</cwp.setting.gearfixes.priority.desc>
   <cwp.setting.gearfixes.restoreafter>元の服に戻すまでの時間（秒）</cwp.setting.gearfixes.restoreafter>
+  <cwp.setting.gearfixes.restoreafter.desc>敵の侵入を退けた後、平穏な状態がこの秒数続くと元の服に戻します。</cwp.setting.gearfixes.restoreafter.desc>
   <cwp.setting.gearfixes.flapwindow>再戦闘を繰り返しとみなす時間（秒）</cwp.setting.gearfixes.flapwindow>
+  <cwp.setting.gearfixes.flapwindow.desc>着替えてからこの秒数以内に再び戦闘になった場合、次の着替えを遅らせます。</cwp.setting.gearfixes.flapwindow.desc>
   <cwp.setting.gearfixes.flapquiet>繰り返し後に待つ平穏時間（秒）</cwp.setting.gearfixes.flapquiet>
+  <cwp.setting.gearfixes.flapquiet.desc>戦闘が続けて起きた場合は、この秒数だけ平穏が続いてから普段着に戻します。</cwp.setting.gearfixes.flapquiet.desc>
   <cwp.setting.gearfixes.brokenat>防具を破損とみなす状態（%）</cwp.setting.gearfixes.brokenat>
+  <cwp.setting.gearfixes.brokenat.desc>状態がこの割合以下の防具は装備候補から外します。</cwp.setting.gearfixes.brokenat.desc>
   <cwp.setting.handoverfixes.budgetwindow>不在を集計する時間枠（秒）</cwp.setting.handoverfixes.budgetwindow>
+  <cwp.setting.handoverfixes.budgetwindow.desc>この期間内に作業を離れていた時間を、途中で復帰しても合算します。</cwp.setting.handoverfixes.budgetwindow.desc>
   <cwp.setting.handoverfixes.budgetseconds>許容する不在時間（秒）</cwp.setting.handoverfixes.budgetseconds>
+  <cwp.setting.handoverfixes.budgetseconds.desc>立ち往生や出発の遅れが合計でこの秒数に達すると、別のボットに作業を譲ります。</cwp.setting.handoverfixes.budgetseconds.desc>
   <cwp.setting.handoverfixes.watchfactor>移動の上限（最初の到着予測の倍数）</cwp.setting.handoverfixes.watchfactor>
+  <cwp.setting.handoverfixes.watchfactor.desc>最初の到着予測にこの倍率を掛けて、進展がない移動の制限時間を決めます。</cwp.setting.handoverfixes.watchfactor.desc>
   <cwp.setting.handoverfixes.watchslack>追加の移動時間（秒）</cwp.setting.handoverfixes.watchslack>
+  <cwp.setting.handoverfixes.watchslack.desc>移動が遅れて作業を引き継ぐまでの制限時間に、この秒数を加えます。</cwp.setting.handoverfixes.watchslack.desc>
   <cwp.setting.handoverfixes.leftgap>「後回しにします」の間隔（秒）</cwp.setting.handoverfixes.leftgap>
+  <cwp.setting.handoverfixes.leftgap.desc>作業を後回しにする報告が続かないよう、この秒数だけ間隔を空けます。</cwp.setting.handoverfixes.leftgap.desc>
   <cwp.setting.homefixes.summary>ドッキング時の要約</cwp.setting.homefixes.summary>
   <cwp.setting.homefixes.summary.desc>ドッキングが落ち着いたら、コンソールと無線で要約を1行伝えます。</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.playercare>前哨基地のプレイヤー患者：人数制限なし</cwp.setting.homefixes.playercare>
@@ -78,12 +102,17 @@
   <cwp.setting.homefixes.endtags>ドッキング中のラウンド終了でも持ち主を保持</cwp.setting.homefixes.endtags>
   <cwp.setting.homefixes.endtags.desc>自分の前哨基地にドッキングしたままラウンドが終わるとき、出港時と同じように、置いたままの物に元の場所の印を付けます（「空容器」の「元の場所の印」が必要）。乗組員の持ち物は艦の物として数えます。次のラウンドで印を読み戻すので、ポケットに入った前哨基地の物が艦の物として収納されることはありません。オフ：バニラ（ラウンド終了時の印なし。出港時の印は付きます）。</cwp.setting.homefixes.endtags.desc>
   <cwp.setting.homefixes.surplusmargin>売却前に目標より多く残す数</cwp.setting.homefixes.surplusmargin>
+  <cwp.setting.homefixes.surplusmargin.desc>品目ごとの目標数にこの数を上乗せし、それを超えた分だけを売却候補にします。</cwp.setting.homefixes.surplusmargin.desc>
   <cwp.setting.homefixes.rest>終わったら休む</cwp.setting.homefixes.rest>
   <cwp.setting.homefixes.rest.desc>基地の仕事がなくなったら、1行伝えて、手の空いたボットは艦内で休みます。</cwp.setting.homefixes.rest.desc>
   <cwp.setting.homefixes.settle>ドッキング後の待ち時間（秒）</cwp.setting.homefixes.settle>
+  <cwp.setting.homefixes.settle.desc>自分の拠点にドッキングしてから、この秒数が経つと拠点作業を始めます。</cwp.setting.homefixes.settle.desc>
   <cwp.setting.homefixes.busyabove>この優先度を超えたら作業中とみなす</cwp.setting.homefixes.busyabove>
+  <cwp.setting.homefixes.busyabove.desc>これより優先度の高い作業中のボットには、拠点の仕事を割り当てません。</cwp.setting.homefixes.busyabove.desc>
   <cwp.setting.homefixes.jobpriority>基地の仕事の優先度</cwp.setting.homefixes.jobpriority>
+  <cwp.setting.homefixes.jobpriority.desc>高いほど、ほかの作業より拠点の仕事を優先します。</cwp.setting.homefixes.jobpriority.desc>
   <cwp.setting.homefixes.restafter>休むまでの時間（秒）</cwp.setting.homefixes.restafter>
+  <cwp.setting.homefixes.restafter.desc>拠点の未処理作業がない状態がこの秒数続くと、乗組員が休憩に入ります。</cwp.setting.homefixes.restafter.desc>
   <cwp.setting.incidentfixes.enemyvessel>敵艦の緊急事態</cwp.setting.incidentfixes.enemyvessel>
   <cwp.setting.incidentfixes.enemyvessel.desc>範囲内の敵艦を、段階のある緊急事態として扱います。オフ：敵艦に関する機能はすべて動きません。</cwp.setting.incidentfixes.enemyvessel.desc>
   <cwp.setting.incidentfixes.checklist>戦闘後のチェックリスト</cwp.setting.incidentfixes.checklist>
@@ -93,6 +122,7 @@
   <cwp.setting.incidentfixes.salvagewrecks>難破船と遺跡からの回収</cwp.setting.incidentfixes.salvagewrecks>
   <cwp.setting.incidentfixes.salvagewrecks.desc>乗組員が入ったことがあり、中枢が死んでいて、敵やモンスターが確認されていない難破船と遺跡から、使える物を持ち帰ります。前哨基地や友好・中立の潜水艦からは決して取らず、プレイヤーの遺体にも触れません。</cwp.setting.incidentfixes.salvagewrecks.desc>
   <cwp.setting.incidentfixes.waterrange>水中の脅威とみなす距離（m）</cwp.setting.incidentfixes.waterrange>
+  <cwp.setting.incidentfixes.waterrange.desc>水中で救援が必要な人を中心に、この範囲の敵と武装した味方を数えます。</cwp.setting.incidentfixes.waterrange.desc>
   <cwp.setting.incidentfixes.recovery>緊急事態後のチェックリスト</cwp.setting.incidentfixes.recovery>
   <cwp.setting.incidentfixes.recovery.desc>緊急事態が終わるたびにチェックリスト（ドア、見回り、潜水服など）を行い、すべて終わると「待機態勢に戻ります」と言います。オフ：事後処理なし。</cwp.setting.incidentfixes.recovery.desc>
   <cwp.setting.incidentfixes.recoverydeadline>事後処理の期限（秒）</cwp.setting.incidentfixes.recoverydeadline>
@@ -104,12 +134,19 @@
   <cwp.setting.incidentfixes.ownsortie>ボードが出した援護はプレイヤーの指示ではない</cwp.setting.incidentfixes.ownsortie>
   <cwp.setting.incidentfixes.ownsortie.desc>乗り込みや引きずり出しの割り当てが「プレイヤーの指示」で中断するのは、本当にプレイヤーが指示したときだけです。操舵手が救命のために外れるのは、やむを得ない引き継ぎとして扱います。オフ：2.22.6。</cwp.setting.incidentfixes.ownsortie.desc>
   <cwp.setting.incidentfixes.cluehorizon>手がかりの記憶（秒）</cwp.setting.incidentfixes.cluehorizon>
+  <cwp.setting.incidentfixes.cluehorizon.desc>最後に確認してからこの秒数を過ぎた手がかりは調査対象から外します。</cwp.setting.incidentfixes.cluehorizon.desc>
   <cwp.setting.incidentfixes.range>緊急事態とみなす距離（m）</cwp.setting.incidentfixes.range>
+  <cwp.setting.incidentfixes.range.desc>潜水艦からこの距離以内に敵船がいると、乗組員が対処を始めます。</cwp.setting.incidentfixes.range.desc>
   <cwp.setting.incidentfixes.silentafter>砲台が沈黙したとみなす時間（秒）</cwp.setting.incidentfixes.silentafter>
+  <cwp.setting.incidentfixes.silentafter.desc>無人の敵砲台が最後に発砲してからこの秒数が経つと、射撃の脅威から外します。</cwp.setting.incidentfixes.silentafter.desc>
   <cwp.setting.incidentfixes.boardhands>乗り込み班の人数</cwp.setting.incidentfixes.boardhands>
+  <cwp.setting.incidentfixes.boardhands.desc>敵船への乗り込みに同時に向かうボットの人数を制限します。</cwp.setting.incidentfixes.boardhands.desc>
   <cwp.setting.incidentfixes.salvagehands>回収班の人数</cwp.setting.incidentfixes.salvagehands>
+  <cwp.setting.incidentfixes.salvagehands.desc>物資の回収に同時に参加できるボットの人数を制限します。</cwp.setting.incidentfixes.salvagehands.desc>
   <cwp.setting.incidentfixes.salvagetime>回収の時間（秒）</cwp.setting.incidentfixes.salvagetime>
+  <cwp.setting.incidentfixes.salvagetime.desc>敵船の安全を確認した後、乗組員全体が物資の回収に使える時間です。</cwp.setting.incidentfixes.salvagetime.desc>
   <cwp.setting.incidentfixes.salvageminprice>貴重品とみなす価格</cwp.setting.incidentfixes.salvageminprice>
+  <cwp.setting.incidentfixes.salvageminprice.desc>ほかに回収する理由のない物でも、価格がこの金額以上なら貴重品として回収します。</cwp.setting.incidentfixes.salvageminprice.desc>
   <cwp.setting.integrations.neurotrauma>Neurotrauma対応</cwp.setting.integrations.neurotrauma>
   <cwp.setting.integrations.neurotrauma.desc>医師はこのMODの負傷、血液型、臓器、手術を理解し、その薬と手術台を使います。オフ：症状の分類だけがなくなります。CWPの治療を止めたい場合は、医療、手術、血液バンクの設定を使ってください。</cwp.setting.integrations.neurotrauma.desc>
   <cwp.setting.integrations.enhancedarmaments>Enhanced Armaments対応</cwp.setting.integrations.enhancedarmaments>
@@ -134,11 +171,14 @@
   <cwp.setting.integrations.ntmissions.desc>医師は搬送患者を目的地まで持たせます。そこでしか治せない病気は治そうとせず、治験薬の扱いはあなたに任せます。</cwp.setting.integrations.ntmissions.desc>
   <cwp.setting.integrations.ntgenes>NTCS Gene Adaptation対応</cwp.setting.integrations.ntgenes>
   <cwp.setting.integrations.ntgenes.desc>医師は良い遺伝子の効果と病気を区別し、外すべき汚染された遺伝子を伝えます。</cwp.setting.integrations.ntgenes.desc>
+  <cwp.setting.integrations.realsonar>Real Sonar の発信音</cwp.setting.integrations.realsonar>
+  <cwp.setting.integrations.realsonar.desc>自動では Real Sonar が有効なとき、通常および指向性の発信音を爆発と誤認して乗員が持ち場を離れるのを防ぎます。オフでは調査に向かうことがあります。ソナーによるダメージは変わりません。</cwp.setting.integrations.realsonar.desc>
   <cwp.setting.facts.player>自分の修正を読み込む</cwp.setting.facts.player>
   <cwp.setting.facts.player.desc>CWPがほかのMODのアイテムを誤って判断したとき、ModConfigs/CrewWorkPriorities/facts に置いたファイルで直せます（例は example.txt）。武器、薬、アイテムの用途が対象です。CWPを更新しても消えません。ホストだけが読み込みます。</cwp.setting.facts.player.desc>
   <cwp.setting.facts.neighbours>既知の問題を知らせる</cwp.setting.facts.neighbours>
   <cwp.setting.facts.neighbours.desc>最初のラウンドで、不具合がある、ログを埋める、同じボットに指示を出すなどと分かっている有効なMODを、対処とともにコンソールに表示します。このページには常に表示されます。</cwp.setting.facts.neighbours.desc>
   <cwp.setting.knowingfixes.stalehold>最後に見た情報を保つ時間（秒）</cwp.setting.knowingfixes.stalehold>
+  <cwp.setting.knowingfixes.stalehold.desc>監視の途切れた区画の水位と空気の記録を保持し、時間が過ぎると不明扱いにします。</cwp.setting.knowingfixes.stalehold.desc>
   <cwp.setting.machinefixes.orderask>指示を離れる前に確認</cwp.setting.machinefixes.orderask>
   <cwp.setting.machinefixes.orderask.desc>プレイヤーの指示を実行中のボットが、人命や艦の仕事に行ける唯一の人である場合、そのプレイヤーに確認します。指示を勝手に変えることはありません。</cwp.setting.machinefixes.orderask.desc>
   <cwp.setting.homefixes.requests>プレイヤーのアイテム依頼</cwp.setting.homefixes.requests>
@@ -150,10 +190,15 @@
   <cwp.setting.homefixes.widthfold>全角のチャットコマンドを読む</cwp.setting.homefixes.widthfold>
   <cwp.setting.homefixes.widthfold.desc>チャットコマンドの全角の文字、数字、記号（！ｂｒｉｎｇ　ｓｔｅｅｌ　５ など）を、CWPが半角に直して読みます。専用サーバーは通常の変換を行わないためです。オフ：バニラ（変換なし。専用サーバーは全角のコマンドを読めません）。</cwp.setting.homefixes.widthfold.desc>
   <cwp.setting.homefixes.deliverpriority>届け物の優先度</cwp.setting.homefixes.deliverpriority>
+  <cwp.setting.homefixes.deliverpriority.desc>高いほど、プレイヤーから頼まれた品物を届ける仕事を優先します。</cwp.setting.homefixes.deliverpriority.desc>
   <cwp.setting.homefixes.playerhold>プレイヤーの物に触れない時間（秒）</cwp.setting.homefixes.playerhold>
+  <cwp.setting.homefixes.playerhold.desc>プレイヤーが移動または製作した物には、この秒数が経つまで触れません。</cwp.setting.homefixes.playerhold.desc>
   <cwp.setting.homefixes.fabdwell>レシピの表示を不足とみなす時間（秒）</cwp.setting.homefixes.fabdwell>
+  <cwp.setting.homefixes.fabdwell.desc>組立機で同じレシピをこの秒数選び続けると、不足している材料を確認します。</cwp.setting.homefixes.fabdwell.desc>
   <cwp.setting.homefixes.requestmax>1回の依頼の最大数</cwp.setting.homefixes.requestmax>
+  <cwp.setting.homefixes.requestmax.desc>一度にこれより多くの品物を頼むと、依頼数をこの上限まで減らします。</cwp.setting.homefixes.requestmax.desc>
   <cwp.setting.runtimefixes.framecap>1フレームあたりのCWPの処理時間（ミリ秒）</cwp.setting.runtimefixes.framecap>
+  <cwp.setting.runtimefixes.framecap.desc>1フレーム内でCWPの処理時間がこの値に達すると、分割可能な作業を次のフレームに回します。</cwp.setting.runtimefixes.framecap.desc>
   <cwp.setting.runtimefixes.logtiers>コンソールログの段階</cwp.setting.runtimefixes.logtiers>
   <cwp.setting.runtimefixes.logtiers.desc>コンソールには問題と重要な行だけを表示します。分野ごとの詳細は cwp_log で見られます。オフ：すべての行。</cwp.setting.runtimefixes.logtiers.desc>
   <cwp.setting.runtimefixes.logfile>ログファイル</cwp.setting.runtimefixes.logfile>
@@ -161,7 +206,9 @@
   <cwp.setting.runtimefixes.patchclock>全パッチの時間を計測（診断用）</cwp.setting.runtimefixes.patchclock>
   <cwp.setting.runtimefixes.patchclock.desc>次のラウンドから、ラウンドを通してCWPの全パッチを抜き取りなしで計測します。デバッグ用で、少し処理時間がかかります。</cwp.setting.runtimefixes.patchclock.desc>
   <cwp.setting.runtimefixes.phasebudget>段階ごとの時間枠（ミリ秒）</cwp.setting.runtimefixes.phasebudget>
+  <cwp.setting.runtimefixes.phasebudget.desc>CWPの各処理段階に割り当てる時間です。段階によってはその一部だけを使います。</cwp.setting.runtimefixes.phasebudget.desc>
   <cwp.setting.runtimefixes.slicedms>分割した処理の1フレームあたりの時間（ミリ秒）</cwp.setting.runtimefixes.slicedms>
+  <cwp.setting.runtimefixes.slicedms.desc>分割した作業ごとに、次のフレームへ持ち越すまでの処理時間を決めます。</cwp.setting.runtimefixes.slicedms.desc>
   <cwp.setting.runtimefixes.speechcaps>セリフの上限</cwp.setting.runtimefixes.speechcaps>
   <cwp.setting.runtimefixes.speechcaps.desc>1つの出来事につき1行、話すのは1人。ボットごとと艦全体に上限があります。救命、沈没、返事は対象外です。</cwp.setting.runtimefixes.speechcaps.desc>
   <cwp.setting.runtimefixes.usersettings>ユーザー設定ファイル</cwp.setting.runtimefixes.usersettings>
@@ -169,8 +216,11 @@
   <cwp.setting.runtimefixes.snapshot>アイテムのスナップショット</cwp.setting.runtimefixes.snapshot>
   <cwp.setting.runtimefixes.snapshot.desc>毎秒の読み取りは、それぞれ探し回らずに1つのアイテムスナップショットから数えます。</cwp.setting.runtimefixes.snapshot.desc>
   <cwp.setting.runtimefixes.botlines>ボット1人の1分あたりのセリフ数</cwp.setting.runtimefixes.botlines>
+  <cwp.setting.runtimefixes.botlines.desc>ボット1人が1分間に送れる通常の無線連絡の回数を制限します。</cwp.setting.runtimefixes.botlines.desc>
   <cwp.setting.runtimefixes.shiplines>艦全体の1分あたりのセリフ数</cwp.setting.runtimefixes.shiplines>
+  <cwp.setting.runtimefixes.shiplines.desc>乗組員全体が1分間に送れる通常の無線連絡の回数を制限します。</cwp.setting.runtimefixes.shiplines.desc>
   <cwp.setting.runtimefixes.eventhold>出来事の話し手を固定する時間（秒）</cwp.setting.runtimefixes.eventhold>
+  <cwp.setting.runtimefixes.eventhold.desc>同じ出来事について、この秒数は最初に報告した人だけが発言します。</cwp.setting.runtimefixes.eventhold.desc>
   <cwp.setting.runtimefixes.settingsmenu>ポーズメニューの設定ウィンドウ</cwp.setting.runtimefixes.settingsmenu>
   <cwp.setting.runtimefixes.settingsmenu.desc>ポーズメニューの「CWP設定」ボタンと、サーバーでは参加者全員の設定ウィンドウ。次回のゲームまたはサーバーの起動時に有効。cwp_config は引き続き使えます。</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>MOD設定タブの設定ウィンドウ</cwp.setting.runtimefixes.modsettings>
@@ -192,19 +242,27 @@
   <cwp.setting.shipfixes.ascend>沈没中は浮上</cwp.setting.shipfixes.ascend>
   <cwp.setting.shipfixes.ascend.desc>誰も舵を取っておらず、艦が圧壊深度に向かって沈んでいるか浸水しているとき、自動操縦が浮上させます。</cwp.setting.shipfixes.ascend.desc>
   <cwp.setting.shipfixes.ascendat>圧壊まで何秒で浮上するか（秒）</cwp.setting.shipfixes.ascendat>
+  <cwp.setting.shipfixes.ascendat.desc>操舵者がおらず沈降中に、圧壊までの予測時間がこの秒数を下回ると浮上を試みます。</cwp.setting.shipfixes.ascendat.desc>
   <cwp.setting.shipfixes.ascendflood>浮上する浸水の割合</cwp.setting.shipfixes.ascendflood>
+  <cwp.setting.shipfixes.ascendflood.desc>通常は乾いている区画の容積に対して浸水がこの割合を超えた場合も浮上を試みます。0.5で半分です。</cwp.setting.shipfixes.ascendflood.desc>
   <cwp.setting.shipfixes.airalert>艦の警報に空気と水圧を含める</cwp.setting.shipfixes.airalert>
   <cwp.setting.shipfixes.airalert.desc>艦の警報で、空気がなくなりそうな部屋と、致死的な水圧が迫っていることも知らせます。</cwp.setting.shipfixes.airalert.desc>
   <cwp.setting.shipfixes.playersuitahead>潜水服を届ける早さ（秒）</cwp.setting.shipfixes.playersuitahead>
+  <cwp.setting.shipfixes.playersuitahead.desc>プレイヤーのいる区画が致命的な状態になると予想される時刻の何秒前に、潜水服を取りに行くかを決めます。</cwp.setting.shipfixes.playersuitahead.desc>
   <cwp.setting.shipfixes.edgememory>引っかかった場所を避ける時間（秒）</cwp.setting.shipfixes.edgememory>
+  <cwp.setting.shipfixes.edgememory.desc>ボットが立ち往生した経路をこの秒数だけ避けて移動します。</cwp.setting.shipfixes.edgememory.desc>
   <cwp.setting.shipfixes.evacmargin>退避の余裕（秒）</cwp.setting.shipfixes.evacmargin>
+  <cwp.setting.shipfixes.evacmargin.desc>退避に必要な時間にこの秒数を加え、水圧が致命的になる前に避難を始めます。</cwp.setting.shipfixes.evacmargin.desc>
   <cwp.setting.shipfixes.pressuredoors>ドアを閉めて部屋を守る</cwp.setting.shipfixes.pressuredoors>
   <cwp.setting.shipfixes.pressuredoors.desc>浸水中の区域から無防備な人がいなくなったら、乾いた部屋へのドアを閉めます。プレイヤーがいる場合は声をかけるだけです。「潜水服の確保」がオフのときは、すでに水没して水圧がかかっている区域だけが対象です。</cwp.setting.shipfixes.pressuredoors.desc>
   <cwp.setting.shipfixes.doorhorizon>浸水区域とみなす予測時間（秒）</cwp.setting.shipfixes.doorhorizon>
+  <cwp.setting.shipfixes.doorhorizon.desc>この秒数以内に浸水で危険になる区画を予測し、乾いた区画との間のドアを閉じます。</cwp.setting.shipfixes.doorhorizon.desc>
   <cwp.setting.shipfixes.starvedwhy>電力不足の診断</cwp.setting.shipfixes.starvedwhy>
   <cwp.setting.shipfixes.starvedwhy.desc>オンなのに電気が来ていない重要な機器ごとに、原因を1つ示します。コンソールのみ。「電力不足に対応」はこの原因を読むため、これをオフにすると、その修理、リレーの確認、原子炉への引き継ぎも止まります。</cwp.setting.shipfixes.starvedwhy.desc>
   <cwp.setting.shipfixes.brokenlink>接続の破損とみなす状態（%）</cwp.setting.shipfixes.brokenlink>
+  <cwp.setting.shipfixes.brokenlink.desc>停電の原因を調べる際、状態がこの割合以下の中継器、バッテリー、接続箱を故障とみなします。</cwp.setting.shipfixes.brokenlink.desc>
   <cwp.setting.shipfixes.suitminutes>潜水服を片付ける期限（分）</cwp.setting.shipfixes.suitminutes>
+  <cwp.setting.shipfixes.suitminutes.desc>艦内が落ち着いてからこの分数が経つと、潜水服を収納できる最寄りの空き場所を探します。</cwp.setting.shipfixes.suitminutes.desc>
   <cwp.setting.shipfixes.readydevices>出港前に消耗した機器を挙げる</cwp.setting.shipfixes.readydevices>
   <cwp.setting.shipfixes.readydevices.desc>出港チェックで、整備の基準を下回るエンジン、ポンプ、ソナーを挙げます。オフ：挙げません。</cwp.setting.shipfixes.readydevices.desc>
   <cwp.setting.shipfixes.switchrelay>切ってあるリレーは停電ではない</cwp.setting.shipfixes.switchrelay>
@@ -214,6 +272,7 @@
   <cwp.setting.shipfixes.refilltag>タグ付きのボンベだけを補充可能とする</cwp.setting.shipfixes.refilltag>
   <cwp.setting.shipfixes.refilltag.desc>安全な分解で、補充棚のタグ条件に従います。補充式の酸素源だけを補充可能とし、使い切った使い捨ての酸素セルは空容器として扱います。オフ：2.22.6（棚に入る物はすべて対象）。</cwp.setting.shipfixes.refilltag.desc>
   <cwp.setting.stationfixes.trackseconds>ソナーの接触を覚える時間（秒）</cwp.setting.stationfixes.trackseconds>
+  <cwp.setting.stationfixes.trackseconds.desc>ソナーで捉えた位置をこの秒数だけ監視方向の判断に使います。発砲には別の確認が必要です。</cwp.setting.stationfixes.trackseconds.desc>
   <cwp.setting.homefixes.stock>基地で備蓄を補充</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>基地にドッキング中、目標を下回った備蓄を補充します。</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.craft>自動製作（基地と海上）</cwp.setting.homefixes.craft>
@@ -267,23 +326,33 @@
   <cwp.setting.logging.detail>詳細を出す分野（カンマ区切り）</cwp.setting.logging.detail>
   <cwp.setting.logging.detail.desc>F3コンソールに、これらの分野の詳細行も表示します。ログファイルには常に記録されます。</cwp.setting.logging.detail.desc>
   <cwp.setting.minds.strength>性格の強さ</cwp.setting.minds.strength>
+  <cwp.setting.minds.strength.desc>性格がボットの判断に与える影響を調整します。0で影響がなくなります。</cwp.setting.minds.strength.desc>
   <cwp.setting.minds.refuse>ボットは断ることができる</cwp.setting.minds.refuse>
   <cwp.setting.minds.refuse.desc>他にできる人がいるとき、ボットは理由を言って仕事を断ることができます。人命に関わる仕事や時間制限のある仕事は断りません。</cwp.setting.minds.refuse.desc>
   <cwp.setting.minds.orders>指示への返事</cwp.setting.minds.orders>
+  <cwp.setting.minds.orders.desc>性格に合った返事かバニラの返事を選びます。どちらでもプレイヤーの指示にはすぐ従います。</cwp.setting.minds.orders.desc>
   <cwp.setting.minds.lines>性格のセリフ</cwp.setting.minds.lines>
   <cwp.setting.minds.lines.desc>性格のセリフを声に出します。オフ：ログに書くだけ。</cwp.setting.minds.lines.desc>
   <cwp.setting.board.mode>作業ボードのモード</cwp.setting.board.mode>
+  <cwp.setting.board.mode.desc>作業ボードで実際に割り当てるか、計算だけ行うか、バニラに任せるかを選びます。</cwp.setting.board.mode.desc>
   <cwp.setting.board.kinds>ボードの種類</cwp.setting.board.kinds>
+  <cwp.setting.board.kinds.desc>ボードに任せる作業のIDをカンマで区切って指定します。リスト外の作業はバニラに任せます。</cwp.setting.board.kinds.desc>
   <cwp.setting.board.shadow>計算だけ行う種類</cwp.setting.board.shadow>
+  <cwp.setting.board.shadow.desc>計算だけ行う作業のIDをカンマで区切ります。割り当て案を記録し、実際の行動はバニラに任せます。</cwp.setting.board.shadow.desc>
   <cwp.setting.board.players>プレイヤーの作業を数える</cwp.setting.board.players>
   <cwp.setting.board.players.desc>プレイヤー自身のダメージコントロール作業も数え、送るボットを減らします。</cwp.setting.board.players.desc>
   <cwp.setting.board.backlog>人手不足の無線</cwp.setting.board.backlog>
   <cwp.setting.board.backlog.desc>「人手不足」のセリフを無線で伝えます。</cwp.setting.board.backlog.desc>
   <cwp.setting.board.backloggap>人手不足のセリフの間隔（秒）</cwp.setting.board.backloggap>
+  <cwp.setting.board.backloggap.desc>人手不足を繰り返し報告する際に、最低でもこの秒数だけ間隔を空けます。</cwp.setting.board.backloggap.desc>
   <cwp.setting.board.smallcrew>少人数とみなす人数</cwp.setting.board.smallcrew>
+  <cwp.setting.board.smallcrew.desc>乗組員がこの人数以下なら、各ボットが次に行う作業を3件まで順番に並べます。</cwp.setting.board.smallcrew.desc>
   <cwp.setting.board.strikes>バニラに任せるまでのエラー回数（ラウンド内）</cwp.setting.board.strikes>
+  <cwp.setting.board.strikes.desc>同じ種類の作業でこの回数連続して失敗すると、以降そのラウンド中はバニラに任せます。</cwp.setting.board.strikes.desc>
   <cwp.setting.board.log>ボードのログ</cwp.setting.board.log>
+  <cwp.setting.board.log.desc>割り当ての変更だけを記録するか、すべての判断を記録するか、記録を止めるかを選びます。</cwp.setting.board.log.desc>
   <cwp.setting.board.livecheck>自動セルフチェックの時期</cwp.setting.board.livecheck>
+  <cwp.setting.board.livecheck.desc>ラウンド終了時に自動で確認します。開始後にも一括または分割して確認できます。</cwp.setting.board.livecheck.desc>
   <cwp.setting.ammostock.enabled>有効</cwp.setting.ammostock.enabled>
   <cwp.setting.ammostock.enabled.desc>弾薬の備蓄のオン・オフ。</cwp.setting.ammostock.enabled.desc>
   <cwp.setting.ammostock.merge>使いかけの箱をまとめる</cwp.setting.ammostock.merge>
@@ -291,10 +360,13 @@
   <cwp.setting.ammostock.topup>装填機を補充</cwp.setting.ammostock.topup>
   <cwp.setting.ammostock.topup.desc>装填機の弾薬箱の残りが少ないとき、艦内の予備から補充するか交換します。</cwp.setting.ammostock.topup.desc>
   <cwp.setting.ammostock.make>新しい箱を作る</cwp.setting.ammostock.make>
+  <cwp.setting.ammostock.make.desc>自動では空箱を再利用し、足りなければ新品を作ります。再利用だけに絞るか、製作を止めることもできます。</cwp.setting.ammostock.make.desc>
   <cwp.setting.ammostock.reserve>装填機ごとの予備の箱</cwp.setting.ammostock.reserve>
+  <cwp.setting.ammostock.reserve.desc>装填機のスロット1つにつき、この数の予備弾薬箱を確保するように補充します。</cwp.setting.ammostock.reserve.desc>
   <cwp.setting.ammostock.scrapcrates>空のクレートを分解</cwp.setting.ammostock.scrapcrates>
   <cwp.setting.ammostock.scrapcrates.desc>床に残された空のクレートを分解に回します。</cwp.setting.ammostock.scrapcrates.desc>
   <cwp.setting.ammostock.priority>優先度</cwp.setting.ammostock.priority>
+  <cwp.setting.ammostock.priority.desc>高いほど、砲台の弾薬の補充や整理を優先します。</cwp.setting.ammostock.priority.desc>
   <cwp.setting.preciousrounds.enabled>有効</cwp.setting.preciousrounds.enabled>
   <cwp.setting.preciousrounds.enabled.desc>異星の素材で作られた砲弾や、普通の弾の何倍もする砲弾を、ボスと敵艦のために取っておきます。それ以外は普通の弾から装填します。ほかに弾がなければ使い、プレイヤーが装填した弾はそのまま残します。オフ：バニラどおり、外に何がいても一番いい弾から装填します。</cwp.setting.preciousrounds.enabled.desc>
   <cwp.setting.preciousrounds.putback>落ち着いたら戻す</cwp.setting.preciousrounds.putback>
@@ -302,16 +374,23 @@
   <cwp.setting.armory.enabled>有効</cwp.setting.armory.enabled>
   <cwp.setting.armory.enabled.desc>武器庫のオン・オフ。</cwp.setting.armory.enabled.desc>
   <cwp.setting.armory.mincombat>武器とみなす最低の戦闘値</cwp.setting.armory.mincombat>
+  <cwp.setting.armory.mincombat.desc>戦闘値がこれより低い工具などを武器の配給対象から外します。</cwp.setting.armory.mincombat.desc>
   <cwp.setting.armory.returnafter>武器を返すまでの時間（秒）</cwp.setting.armory.returnafter>
+  <cwp.setting.armory.returnafter.desc>警報が解除されてからこの秒数が経つと、貸し出した武器と弾薬を返却します。</cwp.setting.armory.returnafter.desc>
   <cwp.setting.armory.returnpriority>返却の優先度</cwp.setting.armory.returnpriority>
+  <cwp.setting.armory.returnpriority.desc>高いほど、不要になった武器を武器庫に返す仕事を優先します。</cwp.setting.armory.returnpriority.desc>
   <cwp.setting.sidearm.enabled>有効</cwp.setting.sidearm.enabled>
   <cwp.setting.sidearm.enabled.desc>携行武器のオン・オフ。</cwp.setting.sidearm.enabled.desc>
   <cwp.setting.sidearm.priority>優先度</cwp.setting.sidearm.priority>
+  <cwp.setting.sidearm.priority.desc>高いほど、普段携行する武器と弾薬の確保を優先します。</cwp.setting.sidearm.priority.desc>
   <cwp.setting.sidearm.ammo>予備の弾薬</cwp.setting.sidearm.ammo>
+  <cwp.setting.sidearm.ammo.desc>携行武器と一緒に何回分の予備弾薬を持つかを決めます。</cwp.setting.sidearm.ammo.desc>
   <cwp.setting.sidearm.maxrank>携行武器の最高順位</cwp.setting.sidearm.maxrank>
+  <cwp.setting.sidearm.maxrank.desc>平時に武器を携行するのは、配給順位がこの順位以内の乗組員だけです。</cwp.setting.sidearm.maxrank.desc>
   <cwp.setting.sidearm.lock>1つの携行武器を持ち続ける</cwp.setting.sidearm.lock>
   <cwp.setting.sidearm.lock.desc>ボットは1つの携行武器を持ち続け、なくした、壊れた、弾切れ、または明らかに劣るときだけ替えます。</cwp.setting.sidearm.lock.desc>
   <cwp.setting.sidearm.margin>替えるのに必要な差（%）</cwp.setting.sidearm.margin>
+  <cwp.setting.sidearm.margin.desc>別の武器の評価が2回続けてこの割合以上高かった場合に、携行武器を交換します。</cwp.setting.sidearm.margin.desc>
   <cwp.setting.sidearm.peace>平時に持つ武器</cwp.setting.sidearm.peace>
   <cwp.setting.sidearm.peace.desc>sidearm：拳銃だけ。ライフル、ショットガン、サブマシンガンは必要になるまで武器庫に置きます。best：いつも一番良い武器。</cwp.setting.sidearm.peace.desc>
   <cwp.setting.sidearm.heavyfor>重火器を持ち出す場面</cwp.setting.sidearm.heavyfor>
@@ -325,27 +404,39 @@
   <cwp.setting.battledoors.reopen>戦闘後に開け直す</cwp.setting.battledoors.reopen>
   <cwp.setting.battledoors.reopen.desc>戦闘が終わると、浸水や火災のある場所を除いてドアを開け直します。</cwp.setting.battledoors.reopen.desc>
   <cwp.setting.battledoors.delay>閉めるまでの時間（秒）</cwp.setting.battledoors.delay>
+  <cwp.setting.battledoors.delay.desc>停泊中以外で艦外の敵との戦闘が始まってから、この秒数後に区画間のドアを閉めます。</cwp.setting.battledoors.delay.desc>
   <cwp.setting.battledoors.reopendelay>開け直すまでの時間（秒）</cwp.setting.battledoors.reopendelay>
+  <cwp.setting.battledoors.reopendelay.desc>戦闘終了からこの秒数が経つと、乗組員が閉めたドアを開け直します。</cwp.setting.battledoors.reopendelay.desc>
   <cwp.setting.closecombat.enabled>有効</cwp.setting.closecombat.enabled>
   <cwp.setting.closecombat.enabled.desc>近接戦のオン・オフ。</cwp.setting.closecombat.enabled.desc>
   <cwp.setting.closecombat.warn>プレイヤーに警告</cwp.setting.closecombat.warn>
   <cwp.setting.closecombat.warn.desc>ボットが、行く手をふさぐプレイヤーにどくよう伝えます。</cwp.setting.closecombat.warn.desc>
   <cwp.setting.closecombat.meleeslots>敵1体あたりの近接ボット数</cwp.setting.closecombat.meleeslots>
+  <cwp.setting.closecombat.meleeslots.desc>同じ敵に近接攻撃を仕掛ける人数を制限し、残りのボットは射撃を試みます。</cwp.setting.closecombat.meleeslots.desc>
   <cwp.setting.closecombat.risk>許容する誤射の危険</cwp.setting.closecombat.risk>
+  <cwp.setting.closecombat.risk.desc>1秒間の射撃で味方を誤射する確率の上限です。0.05で5％です。</cwp.setting.closecombat.risk.desc>
   <cwp.setting.closecombat.playerrisk>プレイヤーに対して許容する危険</cwp.setting.closecombat.playerrisk>
+  <cwp.setting.closecombat.playerrisk.desc>0では射撃範囲にプレイヤーがいると発砲を控えます。</cwp.setting.closecombat.playerrisk.desc>
   <cwp.setting.closecombat.closerange>発砲しない距離（px）</cwp.setting.closecombat.closerange>
+  <cwp.setting.closecombat.closerange.desc>銃口の前方でこの距離内に味方がいる場合は発砲を控えます。100pxで1mです。</cwp.setting.closecombat.closerange.desc>
   <cwp.setting.closecombat.gate>すべての発射を確認</cwp.setting.closecombat.gate>
   <cwp.setting.closecombat.gate.desc>引き金を引き続けた連射も含め、1発ごとに仲間がいないか確認し直します。</cwp.setting.closecombat.gate.desc>
   <cwp.setting.closecombat.discipline>射撃規律</cwp.setting.closecombat.discipline>
   <cwp.setting.closecombat.discipline.desc>当たる見込みがあるときだけ撃ち、自動火器は短く区切って撃ちます。</cwp.setting.closecombat.discipline.desc>
   <cwp.setting.closecombat.minhit>最低の命中割合</cwp.setting.closecombat.minhit>
+  <cwp.setting.closecombat.minhit.desc>射撃範囲のうち敵に当たる割合がこの値に満たない場合、敵が近づくまで待ちます。</cwp.setting.closecombat.minhit.desc>
   <cwp.setting.closecombat.turretmargin>艦外の乗組員に対する砲台の余裕（px）</cwp.setting.closecombat.turretmargin>
+  <cwp.setting.closecombat.turretmargin.desc>艦外の味方が弾道や着弾点からこの距離以内にいる場合、砲台は発砲を控えます。</cwp.setting.closecombat.turretmargin.desc>
   <cwp.setting.closecombat.pierce>貫通射撃を許可</cwp.setting.closecombat.pierce>
   <cwp.setting.closecombat.pierce.desc>仲間を貫通しても敵に当たる弾を許可します。艦外では決して許可しません。</cwp.setting.closecombat.pierce.desc>
   <cwp.setting.closecombat.fireline>射線の確認</cwp.setting.closecombat.fireline>
+  <cwp.setting.closecombat.fireline.desc>照準と障害物の確認を艦外だけで行うか、艦内でも行うか、バニラに任せるかを選びます。</cwp.setting.closecombat.fireline.desc>
   <cwp.setting.closecombat.roomshooters>艦内の敵1体あたりの射撃人数</cwp.setting.closecombat.roomshooters>
+  <cwp.setting.closecombat.roomshooters.desc>艦内で同じ敵に同時に発砲するボットの人数を制限します。0で無制限です。</cwp.setting.closecombat.roomshooters.desc>
   <cwp.setting.closecombat.crowd>混雑とみなす人数</cwp.setting.closecombat.crowd>
+  <cwp.setting.closecombat.crowd.desc>区画内の乗組員がこの人数以上になると混雑時の射撃制限を適用します。0で無効です。</cwp.setting.closecombat.crowd.desc>
   <cwp.setting.closecombat.crowdrisk>混雑時の危険</cwp.setting.closecombat.crowdrisk>
+  <cwp.setting.closecombat.crowdrisk.desc>混雑した区画で味方を誤射する確率がこの値を超える場合、発砲を控えます。</cwp.setting.closecombat.crowdrisk.desc>
   <cwp.setting.closecombat.toolsdown>仲間の近くで工具を武器にしない</cwp.setting.closecombat.toolsdown>
   <cwp.setting.closecombat.toolsdown.desc>同じ部屋に仲間がいる間は、溶接工具やカッターを武器として使いません。</cwp.setting.closecombat.toolsdown.desc>
   <cwp.setting.closecombat.tooclose>至近の仲間越しに撃たない</cwp.setting.closecombat.tooclose>
@@ -365,40 +456,59 @@
   <cwp.setting.husks.craft>治療薬を製作</cwp.setting.husks.craft>
   <cwp.setting.husks.craft.desc>ハスクに遭遇した後、抗カリクス剤を製作します。</cwp.setting.husks.craft.desc>
   <cwp.setting.husks.stock>備えておく治療薬の数</cwp.setting.husks.stock>
+  <cwp.setting.husks.stock.desc>ハスクの出現後に確保する抗カリクス剤の数です。0では感染者がいる場合だけ製作します。</cwp.setting.husks.stock.desc>
   <cwp.setting.husks.stockpriority>治療薬を製作する優先度</cwp.setting.husks.stockpriority>
+  <cwp.setting.husks.stockpriority.desc>備蓄用の抗カリクス剤を製作する優先度です。感染者がいる場合は応急処置の優先度を使います。</cwp.setting.husks.stockpriority.desc>
   <cwp.setting.husks.antibiotics>抗生物質</cwp.setting.husks.antibiotics>
   <cwp.setting.husks.antibiotics.desc>ハスク感染に抗生物質を使います。</cwp.setting.husks.antibiotics.desc>
   <cwp.setting.husks.antibioticitems>抗生物質のアイテム</cwp.setting.husks.antibioticitems>
+  <cwp.setting.husks.antibioticitems.desc>ハスク感染に使う抗生物質のIDを指定します。autoで効果から自動判定します。</cwp.setting.husks.antibioticitems.desc>
   <cwp.setting.husks.prevent>予防の投与</cwp.setting.husks.prevent>
+  <cwp.setting.husks.prevent.desc>予防投与をハスクとの接触者に限るか、脅威がある間は全員に行うか、予防を止めるかを選びます。</cwp.setting.husks.prevent.desc>
   <cwp.setting.husks.maxorgandamage>臓器損傷の上限</cwp.setting.husks.maxorgandamage>
+  <cwp.setting.husks.maxorgandamage.desc>臓器損傷がこの値に達すると、抗生物質の投与を控えます。</cwp.setting.husks.maxorgandamage.desc>
   <cwp.setting.injuries.enabled>有効</cwp.setting.injuries.enabled>
   <cwp.setting.injuries.enabled.desc>負傷時のセリフのオン・オフ。</cwp.setting.injuries.enabled.desc>
   <cwp.setting.injuries.every>セリフの間隔（秒）</cwp.setting.injuries.every>
+  <cwp.setting.injuries.every.desc>同じ人物が同じ相手の同じ武器で受けた攻撃を、この秒数ごとにまとめて記録します。</cwp.setting.injuries.every.desc>
   <cwp.setting.kills.enabled>有効</cwp.setting.kills.enabled>
   <cwp.setting.kills.enabled.desc>撃破時のセリフのオン・オフ。</cwp.setting.kills.enabled.desc>
   <cwp.setting.kills.players>プレイヤーの撃破も称える</cwp.setting.kills.players>
   <cwp.setting.kills.players.desc>プレイヤーが敵を倒したときも、仲間が歓声を上げます。</cwp.setting.kills.players.desc>
   <cwp.setting.kills.merge>撃破をまとめる時間（秒）</cwp.setting.kills.merge>
+  <cwp.setting.kills.merge.desc>この秒数以内に倒した敵をまとめて報告します。</cwp.setting.kills.merge.desc>
   <cwp.setting.fieldsoffire.enabled>有効</cwp.setting.fieldsoffire.enabled>
   <cwp.setting.fieldsoffire.enabled.desc>射界のオン・オフ。</cwp.setting.fieldsoffire.enabled.desc>
   <cwp.setting.fieldsoffire.reach>射程の倍率</cwp.setting.fieldsoffire.reach>
+  <cwp.setting.fieldsoffire.reach.desc>各砲台の実際の射程にこの倍率を掛けて、味方を援護できる範囲を決めます。</cwp.setting.fieldsoffire.reach.desc>
   <cwp.setting.fieldsoffire.grace>無人砲台の猶予（秒）</cwp.setting.fieldsoffire.grace>
+  <cwp.setting.fieldsoffire.grace.desc>砲手が到着するまで、この秒数は無人の砲台も援護可能とみなします。</cwp.setting.fieldsoffire.grace.desc>
   <cwp.setting.fieldsoffire.hold>戦闘配置を維持する時間（秒）</cwp.setting.fieldsoffire.hold>
+  <cwp.setting.fieldsoffire.hold.desc>援護を要請してから、この秒数は戦闘配置を維持します。</cwp.setting.fieldsoffire.hold.desc>
   <cwp.setting.fieldsoffire.large>大型の敵とみなす強さ</cwp.setting.fieldsoffire.large>
+  <cwp.setting.fieldsoffire.large.desc>敵の強さがこの値以上なら、レールガンと爆雷も援護手段に数えます。</cwp.setting.fieldsoffire.large.desc>
   <cwp.setting.fieldsoffire.sight>岩は援護をさえぎる</cwp.setting.fieldsoffire.sight>
   <cwp.setting.fieldsoffire.sight.desc>砲台と敵の間に岩があれば、援護できないとみなします。</cwp.setting.fieldsoffire.sight.desc>
   <cwp.setting.gunnery.watch>艦の当直</cwp.setting.gunnery.watch>
   <cwp.setting.gunnery.watch.desc>停泊中も航行中も、ボット1人が必ず艦に残ります。燃料棒の交換、浸水と火災への対応、艦内の巡回を行い、用がなければ砲台に座ります。</cwp.setting.gunnery.watch.desc>
   <cwp.setting.gunnery.watchpriority>当直の優先度</cwp.setting.gunnery.watchpriority>
+  <cwp.setting.gunnery.watchpriority.desc>高いほど、平時の砲台当直をほかの作業より優先します。</cwp.setting.gunnery.watchpriority.desc>
   <cwp.setting.gunnery.shift>当直の1回の時間（秒）</cwp.setting.gunnery.shift>
+  <cwp.setting.gunnery.shift.desc>この秒数ごとに当直時間の短い人と交代します。0で交代を止めます。</cwp.setting.gunnery.shift.desc>
   <cwp.setting.gunnery.swapskill>入れ替えに必要なスキル差</cwp.setting.gunnery.swapskill>
+  <cwp.setting.gunnery.swapskill.desc>敵を発見した際、別の砲手の武器スキルが当直者よりこの数値以上高ければ交代します。</cwp.setting.gunnery.swapskill.desc>
   <cwp.setting.gunnery.combatgunners>戦闘配置の砲手数</cwp.setting.gunnery.combatgunners>
+  <cwp.setting.gunnery.combatgunners.desc>戦闘中に砲台につけるボットの人数を制限します。0で自動配置を止めます。</cwp.setting.gunnery.combatgunners.desc>
   <cwp.setting.gunnery.combatpriority>戦闘配置の優先度</cwp.setting.gunnery.combatpriority>
+  <cwp.setting.gunnery.combatpriority.desc>高いほど、戦闘時に砲台につくことをほかの作業より優先します。</cwp.setting.gunnery.combatpriority.desc>
   <cwp.setting.gunnery.repairshare>修理に残す乗組員の割合</cwp.setting.gunnery.repairshare>
+  <cwp.setting.gunnery.repairshare.desc>修理中は、動ける人員のうちこの割合を砲台に回さず修理のために残します。</cwp.setting.gunnery.repairshare.desc>
   <cwp.setting.gunnery.crisisshare>危機時に残す乗組員の割合</cwp.setting.gunnery.crisisshare>
+  <cwp.setting.gunnery.crisisshare.desc>危機の際は、動ける人員のうちこの割合を損害対処のために残します。</cwp.setting.gunnery.crisisshare.desc>
   <cwp.setting.gunnery.ammorunner>弾薬の運び役</cwp.setting.gunnery.ammorunner>
   <cwp.setting.gunnery.ammorunner.desc>戦闘中、手の空いた仲間が、弾薬の少なくなった有人砲台に弾薬を運びます。</cwp.setting.gunnery.ammorunner.desc>
   <cwp.setting.gunnery.lowammo>弾薬不足とみなす残量（%）</cwp.setting.gunnery.lowammo>
+  <cwp.setting.gunnery.lowammo.desc>弾薬箱の残量がこの割合を下回ると、砲台に届ける交換用の弾薬を探します。</cwp.setting.gunnery.lowammo.desc>
   <cwp.setting.gunnery.shootrocks>岩を撃つ</cwp.setting.gunnery.shootrocks>
   <cwp.setting.gunnery.shootrocks.desc>ボットの砲手は、バニラと同じように、行く手をふさぐ破壊可能な岩を撃ちます。オフ：弾薬を節約します。</cwp.setting.gunnery.shootrocks.desc>
   <cwp.setting.gunnery.sweep>潜望鏡で見回す</cwp.setting.gunnery.sweep>
@@ -408,86 +518,139 @@
   <cwp.setting.gunnery.callouts>敵の方位を報告</cwp.setting.gunnery.callouts>
   <cwp.setting.gunnery.callouts.desc>戦闘配置中、ボットが敵の位置を無線で伝えます。</cwp.setting.gunnery.callouts.desc>
   <cwp.setting.gunnery.bossstrength>ボスとみなす強さ</cwp.setting.gunnery.bossstrength>
+  <cwp.setting.gunnery.bossstrength.desc>敵の戦闘力がこの値以上ならボス戦の対応に切り替えます。0で無効です。</cwp.setting.gunnery.bossstrength.desc>
   <cwp.setting.gunnery.bossrange>ボスの距離</cwp.setting.gunnery.bossrange>
+  <cwp.setting.gunnery.bossrange.desc>発見済みのボスがこの距離まで近づくと、砲台に配置し潜水服を準備します。単位はmです。</cwp.setting.gunnery.bossrange.desc>
   <cwp.setting.gunnery.planhold>新しい砲台を維持する時間（秒）</cwp.setting.gunnery.planhold>
+  <cwp.setting.gunnery.planhold.desc>砲手が別の砲台に移った後、次の変更まで最低でもこの秒数だけ留まります。</cwp.setting.gunnery.planhold.desc>
   <cwp.setting.gunnery.switchcost>砲台を替えるコスト（秒）</cwp.setting.gunnery.switchcost>
+  <cwp.setting.gunnery.switchcost.desc>砲台を移る際の所要時間にこの秒数を加えて評価します。大きいほど交代が減ります。</cwp.setting.gunnery.switchcost.desc>
   <cwp.setting.gunnery.sectorhold>担当方向を維持する時間（秒）</cwp.setting.gunnery.sectorhold>
+  <cwp.setting.gunnery.sectorhold.desc>監視方向を変えた後、この秒数は同じ方向を見張ります。</cwp.setting.gunnery.sectorhold.desc>
   <cwp.setting.gunnery.second>2人目の砲手</cwp.setting.gunnery.second>
   <cwp.setting.gunnery.second.desc>手の空いたより腕のいい砲手が、その敵を狙える2つ目の砲台につきます。</cwp.setting.gunnery.second.desc>
   <cwp.setting.awareness.enabled>有効</cwp.setting.awareness.enabled>
   <cwp.setting.awareness.enabled.desc>乗組員は、誰かが気づいたことにだけ反応します。オフ：艦内の出来事はすぐに全員に伝わります。</cwp.setting.awareness.enabled.desc>
   <cwp.setting.awareness.hearing>聞こえる距離</cwp.setting.awareness.hearing>
+  <cwp.setting.awareness.hearing.desc>ボットが音を聞き取れる基本距離をpxで指定します。ドアや壁があると届く距離が短くなります。</cwp.setting.awareness.hearing.desc>
   <cwp.setting.awareness.shout>叫び声の届く距離</cwp.setting.awareness.shout>
+  <cwp.setting.awareness.shout.desc>無線を使わずに叫んだ警告が周囲に届く距離をpxで指定します。</cwp.setting.awareness.shout.desc>
   <cwp.setting.awareness.skill>感知に必要なスキル</cwp.setting.awareness.skill>
+  <cwp.setting.awareness.skill.desc>必要な修理スキルがこの値以上なら、壁越しでも近くの故障に気づきます。</cwp.setting.awareness.skill.desc>
   <cwp.setting.awareness.skillrange>感知できる距離</cwp.setting.awareness.skillrange>
+  <cwp.setting.awareness.skillrange.desc>専門技能のある乗組員が機器の故障や原子炉の過熱に気づける距離をpxで指定します。</cwp.setting.awareness.skillrange.desc>
   <cwp.setting.awareness.playerreports>プレイヤーキャラクターの報告</cwp.setting.awareness.playerreports>
   <cwp.setting.awareness.playerreports.desc>シングルプレイで、ボットと同じように、あなたのキャラクターが見たものを報告します。</cwp.setting.awareness.playerreports.desc>
   <cwp.setting.awareness.awayalerts>離れているときの警報</cwp.setting.awareness.awayalerts>
   <cwp.setting.awareness.awayalerts.desc>艦を離れているプレイヤーに、艦内で問題が起きたことを無線で知らせます。</cwp.setting.awareness.awayalerts.desc>
   <cwp.setting.awareness.chatinterval>チャット報告の間隔（秒）</cwp.setting.awareness.chatinterval>
+  <cwp.setting.awareness.chatinterval.desc>艦全体の通常のチャット報告に間隔を空けます。火災、侵入者、応急処置の通報は除きます。</cwp.setting.awareness.chatinterval.desc>
   <cwp.setting.awareness.chatperbot>ボットごとのチャット報告の間隔（秒）</cwp.setting.awareness.chatperbot>
+  <cwp.setting.awareness.chatperbot.desc>同じボットがチャットで通常の報告を繰り返すまでの最短時間です。</cwp.setting.awareness.chatperbot.desc>
   <cwp.setting.awareness.playercalls>プレイヤーの応急処置要請</cwp.setting.awareness.playercalls>
   <cwp.setting.awareness.playercalls.desc>プレイヤーが応急処置を呼ぶと、その部屋の乗客や住人が患者として把握されます。</cwp.setting.awareness.playercalls.desc>
   <cwp.setting.home.enabled>有効</cwp.setting.home.enabled>
   <cwp.setting.home.enabled.desc>自分の前哨基地にドッキング中は、CWPの作業で艦と前哨基地を1つの拠点として扱います。オフ：出港時の呼び戻しは他の前哨基地と同じように行います（「出港前に乗組員を呼び戻す」を参照）が、基地の物の片付け、持ち帰り、作業の停止は行いません。</cwp.setting.home.enabled.desc>
   <cwp.setting.home.stationhands>前哨基地の人数</cwp.setting.home.stationhands>
+  <cwp.setting.home.stationhands.desc>艦内に仕事が残っている間、前哨基地の通常作業に回せるボットの人数を制限します。</cwp.setting.home.stationhands.desc>
   <cwp.setting.home.subwatch>艦内に残すボット</cwp.setting.home.subwatch>
+  <cwp.setting.home.subwatch.desc>前哨基地へ人を送る際、少なくともこの人数のボットが艦内で動けるようにします。</cwp.setting.home.subwatch.desc>
   <cwp.setting.home.linger>前哨基地の維持時間（秒）</cwp.setting.home.linger>
+  <cwp.setting.home.linger.desc>最後の乗組員が前哨基地を離れた後も、この秒数は生命維持設備の管理を続けます。</cwp.setting.home.linger.desc>
   <cwp.setting.home.recalldwell>舵についてから呼び戻すまで（秒）</cwp.setting.home.recalldwell>
+  <cwp.setting.home.recalldwell.desc>停泊中にプレイヤーがこの秒数だけ操舵席にいると、出港に向けて乗組員を呼び戻します。</cwp.setting.home.recalldwell.desc>
   <cwp.setting.home.reserveoxygen>前哨基地の酸素の予備</cwp.setting.home.reserveoxygen>
+  <cwp.setting.home.reserveoxygen.desc>生命維持のために酸素ボンベを借りる際、前哨基地に残しておく本数です。</cwp.setting.home.reserveoxygen.desc>
   <cwp.setting.home.reservefuel>前哨基地の燃料の予備</cwp.setting.home.reservefuel>
+  <cwp.setting.home.reservefuel.desc>生命維持のために燃料を借りる際、前哨基地に残す燃料の数です。</cwp.setting.home.reservefuel.desc>
   <cwp.setting.senses.enabled>有効</cwp.setting.senses.enabled>
   <cwp.setting.senses.enabled.desc>音と煙が、艦の部屋とドアを通って伝わります。</cwp.setting.senses.enabled.desc>
   <cwp.setting.senses.doors>ドアが加える音の距離（px）</cwp.setting.senses.doors>
+  <cwp.setting.senses.doors.desc>閉じたドアを1枚通るたびに、音が伝わる経路にこの距離を加えます。</cwp.setting.senses.doors.desc>
   <cwp.setting.senses.walls>壁による減衰</cwp.setting.senses.walls>
+  <cwp.setting.senses.walls.desc>壁越しに音が届く距離をこの値で割ります。3なら通常の3分の1です。</cwp.setting.senses.walls.desc>
   <cwp.setting.senses.smell>煙のにおい</cwp.setting.senses.smell>
   <cwp.setting.senses.smell.desc>煙が広がり、他の部屋でもにおいに気づきます。</cwp.setting.senses.smell.desc>
   <cwp.setting.senses.spread>煙の広がり</cwp.setting.senses.spread>
+  <cwp.setting.senses.spread.desc>煙の濃度差のうち、開いたドアや破口を通って隣の区画へ毎秒伝わる割合です。</cwp.setting.senses.spread.desc>
   <cwp.setting.senses.leak>閉じたドアからの漏れ</cwp.setting.senses.leak>
+  <cwp.setting.senses.leak.desc>開いたドアに比べて閉じたドアから漏れる煙の割合です。0なら通しません。</cwp.setting.senses.leak.desc>
   <cwp.setting.senses.smellat>においに気づく濃さ</cwp.setting.senses.smellat>
+  <cwp.setting.senses.smellat.desc>煙の濃さがこの値以上になると、マスクや潜水服を着けていない人がにおいに気づきます。</cwp.setting.senses.smellat.desc>
   <cwp.setting.senses.clear>煙の消え方</cwp.setting.senses.clear>
+  <cwp.setting.senses.clear.desc>火のない区画で煙が毎秒薄くなる割合です。</cwp.setting.senses.clear.desc>
   <cwp.setting.senses.blast>爆発が聞こえる距離</cwp.setting.senses.blast>
+  <cwp.setting.senses.blast.desc>爆発のダメージ半径にこの倍率を掛けて、音が届く範囲を求めます。</cwp.setting.senses.blast.desc>
   <cwp.setting.senses.knock>艦体への衝突が聞こえる距離（px）</cwp.setting.senses.knock>
+  <cwp.setting.senses.knock.desc>船体に何かがぶつかる音を聞き取れる距離です。0で無効です。</cwp.setting.senses.knock.desc>
+  <cwp.setting.speech.approach>近づいて話す</cwp.setting.speech.approach>
+  <cwp.setting.speech.approach.desc>平時は手の空いた乗組員が同じ潜水艦のプレイヤーに近づきます。緊急連絡と命令への返事は即時。15秒以内に着けないとその場で話します。</cwp.setting.speech.approach.desc>
   <cwp.setting.speech.enabled>有効</cwp.setting.speech.enabled>
   <cwp.setting.speech.enabled.desc>CWPの乗組員のセリフと会話のルール。</cwp.setting.speech.enabled.desc>
   <cwp.setting.speech.level>話す量</cwp.setting.speech.level>
+  <cwp.setting.speech.level.desc>無言、警告と救援要請のみ、報告まで、雑談を含む全発言から選びます。</cwp.setting.speech.level.desc>
   <cwp.setting.speech.cooldown>待ち時間の倍率</cwp.setting.speech.cooldown>
+  <cwp.setting.speech.cooldown.desc>同じセリフを繰り返すまでの待ち時間に掛ける倍率です。2で待ち時間が倍になります。</cwp.setting.speech.cooldown.desc>
   <cwp.setting.speech.perbot>ボットごとの間隔（秒）</cwp.setting.speech.perbot>
+  <cwp.setting.speech.perbot.desc>同じボットが報告や雑談を続ける際の最短間隔です。救援要請はすぐに伝えます。</cwp.setting.speech.perbot.desc>
   <cwp.setting.speech.crew>乗組員全体の間隔（秒）</cwp.setting.speech.crew>
+  <cwp.setting.speech.crew.desc>乗組員の報告や雑談が重ならないよう、艦全体で発言の間隔を空けます。</cwp.setting.speech.crew.desc>
   <cwp.setting.speech.chatter>雑談の間隔（秒）</cwp.setting.speech.chatter>
+  <cwp.setting.speech.chatter.desc>別のボットが話す場合も、次の雑談までこの秒数だけ間隔を空けます。</cwp.setting.speech.chatter.desc>
   <cwp.setting.speech.log>セリフをコンソールに表示</cwp.setting.speech.log>
   <cwp.setting.speech.log.desc>話したセリフをすべてコンソールにも出します。</cwp.setting.speech.log.desc>
   <cwp.setting.speech.mute>オフにするセリフの種類</cwp.setting.speech.mute>
+  <cwp.setting.speech.mute.desc>聞きたくない話題のIDをカンマで区切ります。例は tidy,outfit,diving です。</cwp.setting.speech.mute.desc>
   <cwp.setting.speech.crewlines>全体で1回だけのセリフ</cwp.setting.speech.crewlines>
+  <cwp.setting.speech.crewlines.desc>同じ出来事について1人だけが話すバニラのセリフのIDの先頭部分を、カンマで区切ります。</cwp.setting.speech.crewlines.desc>
   <cwp.setting.speech.crewhold>全体で1回だけのセリフの維持時間（秒）</cwp.setting.speech.crewhold>
+  <cwp.setting.speech.crewhold.desc>最初の報告からこの秒数は、ほかの乗組員が同じ出来事について同じセリフを繰り返すのを防ぎます。</cwp.setting.speech.crewhold.desc>
   <cwp.setting.speech.ownlines>患者ごとのセリフ</cwp.setting.speech.ownlines>
   <cwp.setting.speech.ownlines.desc>バニラの「治療できない」のセリフを患者ごとに数えます。医者自身のセリフは、他の人が話した直後でも消えません。</cwp.setting.speech.ownlines.desc>
   <cwp.setting.speech.perplayer>プレイヤーごとの言語</cwp.setting.speech.perplayer>
   <cwp.setting.speech.perplayer.desc>乗組員のセリフを、各プレイヤーが選んだ言語（選んでいなければゲームの言語）で表示します。オフ：全員がサーバーの言語で読みます。</cwp.setting.speech.perplayer.desc>
   <cwp.setting.speech.quiethold>雑音セリフの間隔（秒）</cwp.setting.speech.quiethold>
+  <cwp.setting.speech.quiethold.desc>繰り返しの多いセリフを次に話せるまでの時間を艦全体で共有します。</cwp.setting.speech.quiethold.desc>
   <cwp.setting.speech.quietlines>雑音セリフ</cwp.setting.speech.quietlines>
+  <cwp.setting.speech.quietlines.desc>頻繁に出るセリフのIDの先頭部分をカンマで区切ります。fireturret:90 のように個別の秒数も指定できます。</cwp.setting.speech.quietlines.desc>
   <cwp.setting.crisis.floodeta>危機とみなす水没までの時間（秒）</cwp.setting.crisis.floodeta>
+  <cwp.setting.crisis.floodeta.desc>現在の流入量で乾いた区画がこの秒数以内に水没する見込みなら、危機と判定します。</cwp.setting.crisis.floodeta.desc>
   <cwp.setting.crisis.breachesperhand>溶接担当1人あたりの浸水箇所</cwp.setting.crisis.breachesperhand>
+  <cwp.setting.crisis.breachesperhand.desc>溶接できるボット1人あたりの破口がこの数以上になると、危機と判定します。</cwp.setting.crisis.breachesperhand.desc>
   <cwp.setting.dispatch.reactorhands>原子炉の人数</cwp.setting.dispatch.reactorhands>
+  <cwp.setting.dispatch.reactorhands.desc>緊急時に原子炉の修理、操作、燃料補給を同時に担当する人数を制限します。</cwp.setting.dispatch.reactorhands.desc>
   <cwp.setting.dispatch.pumphands>ポンプの人数</cwp.setting.dispatch.pumphands>
+  <cwp.setting.dispatch.pumphands.desc>浸水時に電力があればポンプを起動しに行く人数です。0では派遣しません。</cwp.setting.dispatch.pumphands.desc>
   <cwp.setting.dispatch.hold>仕事を続ける時間（秒）</cwp.setting.dispatch.hold>
+  <cwp.setting.dispatch.hold.desc>担当が頻繁に変わらないよう、続行できる限りこの秒数は同じ作業を続けます。</cwp.setting.dispatch.hold.desc>
   <cwp.setting.dispatch.horizon>緊急とみなす時間（秒）</cwp.setting.dispatch.horizon>
+  <cwp.setting.dispatch.horizon.desc>被害が深刻になるまでの予測時間がこの秒数を超える作業は、通常の修理順に従います。</cwp.setting.dispatch.horizon.desc>
   <cwp.setting.dispatch.activate>早めの開始（秒）</cwp.setting.dispatch.activate>
+  <cwp.setting.dispatch.activate.desc>浮力喪失、危険深度への沈降、水没がこの秒数以内に予測されると早めに対処します。0で早期対応を止めます。</cwp.setting.dispatch.activate.desc>
   <cwp.setting.extinguishers.enabled>有効</cwp.setting.extinguishers.enabled>
   <cwp.setting.extinguishers.enabled.desc>消火器機能のオン・オフ。</cwp.setting.extinguishers.enabled.desc>
   <cwp.setting.extinguishers.swapbelow>交換する残量（%）</cwp.setting.extinguishers.swapbelow>
+  <cwp.setting.extinguishers.swapbelow.desc>消火器の残量がこの割合を下回ると交換します。</cwp.setting.extinguishers.swapbelow.desc>
   <cwp.setting.extinguishers.priority>優先度</cwp.setting.extinguishers.priority>
+  <cwp.setting.extinguishers.priority.desc>高いほど、残量の少ない消火器の交換を優先します。</cwp.setting.extinguishers.priority.desc>
   <cwp.setting.fireteam.minteam>消火班の最少人数</cwp.setting.fireteam.minteam>
+  <cwp.setting.fireteam.minteam.desc>消火に向かえる乗組員の中から、最低でもこの人数を確保するようにします。</cwp.setting.fireteam.minteam.desc>
   <cwp.setting.fireteam.holdback>他の人は控える</cwp.setting.fireteam.holdback>
   <cwp.setting.fireteam.holdback.desc>全員が消火器を取りに走らず、他の人は自分の仕事を続けます。</cwp.setting.fireteam.holdback.desc>
   <cwp.setting.firesafety.enabled>有効</cwp.setting.firesafety.enabled>
   <cwp.setting.firesafety.enabled.desc>ボットは炎から安全な距離を保ち、間に合ううちに離れます。</cwp.setting.firesafety.enabled.desc>
   <cwp.setting.firesafety.standoff>消火時の距離（px）</cwp.setting.firesafety.standoff>
+  <cwp.setting.firesafety.standoff.desc>消火器を使うときに、炎の届く範囲からこの距離だけ離れます。</cwp.setting.firesafety.standoff.desc>
   <cwp.setting.firesafety.exposure>炎の中にいられる時間（秒）</cwp.setting.firesafety.exposure>
+  <cwp.setting.firesafety.exposure.desc>通り抜ける途中でも、炎の届く範囲にこの秒数いると退避します。</cwp.setting.firesafety.exposure.desc>
   <cwp.setting.firesafety.escapemargin>脱出の余裕（秒）</cwp.setting.firesafety.escapemargin>
+  <cwp.setting.firesafety.escapemargin.desc>耐えられる残り時間が脱出に必要な時間とこの余裕の合計を下回ると退避します。</cwp.setting.firesafety.escapemargin.desc>
   <cwp.setting.firesafety.fightvitality>消火に必要な最低活力（%）</cwp.setting.firesafety.fightvitality>
+  <cwp.setting.firesafety.fightvitality.desc>活力がこの割合未満のボットには、消火や炎に包まれた原子炉への対処を任せません。</cwp.setting.firesafety.fightvitality.desc>
   <cwp.setting.firesafety.firetime>消火の制限時間（秒）</cwp.setting.firesafety.firetime>
+  <cwp.setting.firesafety.firetime.desc>この時間内に鎮火するために必要な消火担当の人数を見積もります。</cwp.setting.firesafety.firetime.desc>
   <cwp.setting.firesafety.reentry>再び入るまでの時間（秒）</cwp.setting.firesafety.reentry>
+  <cwp.setting.firesafety.reentry.desc>火から退避した後は、プレイヤーの指示があってもこの秒数を待ってから再進入します。</cwp.setting.firesafety.reentry.desc>
   <cwp.setting.firesafety.touch>原子炉の操作盤に触れる</cwp.setting.firesafety.touch>
   <cwp.setting.firesafety.touch.desc>過熱した原子炉の操作盤が炎の中にあるとき、触れて（自動制御を入れて）すぐ離れます。</cwp.setting.firesafety.touch.desc>
   <cwp.setting.firesafety.contain>消せない火災を封じ込める</cwp.setting.firesafety.contain>
@@ -495,24 +658,35 @@
   <cwp.setting.foamgrenade.enabled>有効</cwp.setting.foamgrenade.enabled>
   <cwp.setting.foamgrenade.enabled.desc>フォームグレネードのオン・オフ。</cwp.setting.foamgrenade.enabled.desc>
   <cwp.setting.foamgrenade.items>グレネードのアイテム</cwp.setting.foamgrenade.items>
+  <cwp.setting.foamgrenade.items.desc>破口をふさぐためにボットが使える発泡グレネードのアイテムIDを指定します。</cwp.setting.foamgrenade.items.desc>
   <cwp.setting.foamgrenade.minbreaches>最少の浸水箇所数</cwp.setting.foamgrenade.minbreaches>
+  <cwp.setting.foamgrenade.minbreaches.desc>一度にこの数以上の破口をふさげる場合だけ、発泡グレネードを使います。</cwp.setting.foamgrenade.minbreaches.desc>
   <cwp.setting.foamgrenade.radius>範囲</cwp.setting.foamgrenade.radius>
+  <cwp.setting.foamgrenade.radius.desc>グレネードを投げる位置を決める際、この半径内にある破口を数えます。</cwp.setting.foamgrenade.radius.desc>
   <cwp.setting.foamgrenade.cooldown>待ち時間（秒）</cwp.setting.foamgrenade.cooldown>
+  <cwp.setting.foamgrenade.cooldown.desc>発泡グレネードを使ってから次に使えるまでの最短時間です。</cwp.setting.foamgrenade.cooldown.desc>
   <cwp.setting.meltdown.enabled>有効</cwp.setting.meltdown.enabled>
   <cwp.setting.meltdown.enabled.desc>間に合わない原子炉からは避難します。</cwp.setting.meltdown.enabled.desc>
   <cwp.setting.meltdown.margin>爆発範囲の余裕（px）</cwp.setting.meltdown.margin>
+  <cwp.setting.meltdown.margin.desc>原子炉から退避する際、爆発半径よりさらにこの距離だけ離れた場所を探します。</cwp.setting.meltdown.margin.desc>
   <cwp.setting.meltdown.lead>早めの退避（秒）</cwp.setting.meltdown.lead>
+  <cwp.setting.meltdown.lead.desc>原子炉の爆発から逃れるための移動時間に、この秒数の余裕を加えます。</cwp.setting.meltdown.lead.desc>
   <cwp.setting.reactorfuel.enabled>有効</cwp.setting.reactorfuel.enabled>
   <cwp.setting.reactorfuel.enabled.desc>原子炉の燃料機能のオン・オフ。</cwp.setting.reactorfuel.enabled.desc>
   <cwp.setting.reactorfuel.low>燃料棒を交換する残量（%）</cwp.setting.reactorfuel.low>
+  <cwp.setting.reactorfuel.low.desc>最も消耗している燃料棒の残量がこの割合まで減ると交換します。</cwp.setting.reactorfuel.low.desc>
   <cwp.setting.reactorfuel.lead>または燃え尽きるまでの時間（秒）</cwp.setting.reactorfuel.lead>
+  <cwp.setting.reactorfuel.lead.desc>現在の消費速度でこの秒数以内に燃料棒が尽きる見込みの場合も、交換を準備します。</cwp.setting.reactorfuel.lead.desc>
   <cwp.setting.reactorfuel.fresh>新品とみなす残量（%）</cwp.setting.reactorfuel.fresh>
+  <cwp.setting.reactorfuel.fresh.desc>燃料がこの割合以上残っている棒を、新しい交換用燃料棒として扱います。</cwp.setting.reactorfuel.fresh.desc>
   <cwp.setting.reactorfuel.relieve>余分な燃料棒を抜く</cwp.setting.reactorfuel.relieve>
   <cwp.setting.reactorfuel.relieve.desc>必要以上の燃料で過熱しているとき、余分な燃料棒を抜きます。</cwp.setting.reactorfuel.relieve.desc>
   <cwp.setting.reactorfuel.balance>温度を安定させる</cwp.setting.reactorfuel.balance>
   <cwp.setting.reactorfuel.balance.desc>燃料棒が変わっても、自動制御が温度を安定させます。</cwp.setting.reactorfuel.balance.desc>
   <cwp.setting.reactorfuel.reserve>燃料の備え（分）</cwp.setting.reactorfuel.reserve>
+  <cwp.setting.reactorfuel.reserve.desc>原子炉内の燃料と予備を合わせても、実測した消費量でこの分数を下回る場合は警告します。</cwp.setting.reactorfuel.reserve.desc>
   <cwp.setting.reactorfuel.reserverods>予備燃料棒の最少数</cwp.setting.reactorfuel.reserverods>
+  <cwp.setting.reactorfuel.reserverods.desc>消費速度が分かるまでは、使える燃料棒の総数がこの本数を下回ると警告します。</cwp.setting.reactorfuel.reserverods.desc>
   <cwp.setting.reactorfuel.warn>燃料不足の警告</cwp.setting.reactorfuel.warn>
   <cwp.setting.reactorfuel.warn.desc>海上で燃料が少ないとき、無線で伝えます。</cwp.setting.reactorfuel.warn.desc>
   <cwp.setting.reactorfuel.wait>古い燃料棒を待つ</cwp.setting.reactorfuel.wait>
@@ -522,66 +696,95 @@
   <cwp.setting.reactorfuel.leftovers>使いかけを先に使う</cwp.setting.reactorfuel.leftovers>
   <cwp.setting.reactorfuel.leftovers.desc>燃料が残っていれば新品と同じように使えます。交換では、一番使い込んだ物から使います。</cwp.setting.reactorfuel.leftovers.desc>
   <cwp.setting.reactorfuel.minleft>燃え尽きたとみなす残量（%）</cwp.setting.reactorfuel.minleft>
+  <cwp.setting.reactorfuel.minleft.desc>残量がこの割合以下の予備燃料棒は使用済みとみなし、取りに行きません。</cwp.setting.reactorfuel.minleft.desc>
   <cwp.setting.reactorfuel.burndown>燃料棒を使い切る</cwp.setting.reactorfuel.burndown>
   <cwp.setting.reactorfuel.burndown.desc>燃料棒を早めに抜かず、最後まで使います。</cwp.setting.reactorfuel.burndown.desc>
   <cwp.setting.reactorfuel.putaway>取り出した物を片付ける</cwp.setting.reactorfuel.putaway>
   <cwp.setting.reactorfuel.putaway.desc>原子炉から取り出した物は、取り出した人が片付けます。</cwp.setting.reactorfuel.putaway.desc>
   <cwp.setting.reactorfuel.margin>移動の余裕（秒）</cwp.setting.reactorfuel.margin>
+  <cwp.setting.reactorfuel.margin.desc>燃料交換を後回しにできるか判断する際、原子炉までの移動時間にこの秒数を加えます。</cwp.setting.reactorfuel.margin.desc>
   <cwp.setting.reactorfuel.lastswapat>残り何秒で交換するか</cwp.setting.reactorfuel.lastswapat>
+  <cwp.setting.reactorfuel.lastswapat.desc>原子炉に着いたら残り時間がこの秒数になるまで待って交換します。危険な場合はすぐに交換します。</cwp.setting.reactorfuel.lastswapat.desc>
   <cwp.setting.weldreach.enabled>有効</cwp.setting.weldreach.enabled>
   <cwp.setting.weldreach.enabled.desc>溶接は光線が実際に届く距離で行い、届かない浸水箇所には別の方法を考えます。</cwp.setting.weldreach.enabled.desc>
   <cwp.setting.weldreach.maxwait>水位を待つ時間（秒）</cwp.setting.weldreach.maxwait>
+  <cwp.setting.weldreach.maxwait.desc>この秒数以内に泳いで破口に届く水位になる見込みなら、溶接担当は水位の上昇を待ちます。</cwp.setting.weldreach.maxwait.desc>
   <cwp.setting.weldreach.foam>届かない浸水箇所にフォーム</cwp.setting.weldreach.foam>
   <cwp.setting.weldreach.foam.desc>危機のときだけ、他に手の届かない浸水箇所にフォームグレネードを使います。</cwp.setting.weldreach.foam.desc>
   <cwp.setting.weldreach.outside>外から溶接</cwp.setting.weldreach.outside>
   <cwp.setting.weldreach.outside.desc>中からではどうにもならないとき、潜水服を着た人が外から溶接します。</cwp.setting.weldreach.outside.desc>
   <cwp.setting.weldreach.clear>敵がいないことを確認する範囲（m）</cwp.setting.weldreach.clear>
+  <cwp.setting.weldreach.clear.desc>破口からこの範囲内に砲台で対処できない敵がいる場合、艦外溶接を見送ります。</cwp.setting.weldreach.clear.desc>
   <cwp.setting.weldreach.maxspeed>艦の最高速度（m/s）</cwp.setting.weldreach.maxspeed>
+  <cwp.setting.weldreach.maxspeed.desc>潜水艦がこの速度を超えている間は、船体を溶接するために艦外へ出ません。</cwp.setting.weldreach.maxspeed.desc>
   <cwp.setting.weldreach.recheck>再確認までの時間（秒）</cwp.setting.weldreach.recheck>
+  <cwp.setting.weldreach.recheck.desc>破口に届く手段がないときは、この秒数が経ってから再確認します。</cwp.setting.weldreach.recheck.desc>
   <cwp.setting.weldreach.hazards>危険を避ける</cwp.setting.weldreach.hazards>
   <cwp.setting.weldreach.hazards.desc>既知の危険の中からは溶接しません。</cwp.setting.weldreach.hazards.desc>
   <cwp.setting.sealguard.enabled>有効</cwp.setting.sealguard.enabled>
   <cwp.setting.sealguard.enabled.desc>敵のいる部屋に武器のない溶接担当を送らず、部屋ごとの溶接人数を制限します。</cwp.setting.sealguard.enabled.desc>
   <cwp.setting.sealguard.reach>敵の届く範囲（m）</cwp.setting.sealguard.reach>
+  <cwp.setting.sealguard.reach.desc>溶接の安全を確認する際、船体の外側で破口からこの距離以内にいる敵も考慮します。</cwp.setting.sealguard.reach.desc>
   <cwp.setting.sealguard.ballastwelders>バラスト室ごとの溶接人数</cwp.setting.sealguard.ballastwelders>
+  <cwp.setting.sealguard.ballastwelders.desc>バラスト室やエアロック1室につき、同時に溶接へ向かう人数を制限します。</cwp.setting.sealguard.ballastwelders.desc>
   <cwp.setting.sealguard.roomwelders>乾いた部屋ごとの溶接人数</cwp.setting.sealguard.roomwelders>
+  <cwp.setting.sealguard.roomwelders.desc>標準的な大きさの乾いた区画1室で、同時に溶接する人数を制限します。</cwp.setting.sealguard.roomwelders.desc>
   <cwp.setting.sealguard.bigroomwelders>大きな部屋ごとの溶接人数</cwp.setting.sealguard.bigroomwelders>
+  <cwp.setting.sealguard.bigroomwelders.desc>大きな区画1室で同時に溶接する人数を制限します。</cwp.setting.sealguard.bigroomwelders.desc>
   <cwp.setting.sealguard.bigroom>大きな部屋とみなす広さ（m²）</cwp.setting.sealguard.bigroom>
+  <cwp.setting.sealguard.bigroom.desc>床面積がこの値以上なら、大きな区画用の溶接人数の上限を使います。</cwp.setting.sealguard.bigroom.desc>
   <cwp.setting.sealguard.maxwelders>艦全体の溶接人数の上限</cwp.setting.sealguard.maxwelders>
+  <cwp.setting.sealguard.maxwelders.desc>ほかの作業にも人手を残すため、艦全体で同時に溶接する人数を制限します。</cwp.setting.sealguard.maxwelders.desc>
   <cwp.setting.sealguard.force>待てない残り時間（秒）</cwp.setting.sealguard.force>
+  <cwp.setting.sealguard.force.desc>この秒数以内に重大な被害が見込まれる場合、敵の排除を待たず通常の人数制限を緩めて溶接します。</cwp.setting.sealguard.force.desc>
   <cwp.setting.sealguard.lastresort>最後の手段までの時間（秒）</cwp.setting.sealguard.lastresort>
+  <cwp.setting.sealguard.lastresort.desc>艦全体が危険で武装した人がいない場合、この秒数後に非武装の人も派遣します。0では派遣しません。</cwp.setting.sealguard.lastresort.desc>
   <cwp.setting.sealguard.maxwait>待たせる最長時間（秒）</cwp.setting.sealguard.maxwait>
+  <cwp.setting.sealguard.maxwait.desc>乾いた区画で敵にこの秒数妨げられると、武装した溶接担当を送り込みます。</cwp.setting.sealguard.maxwait.desc>
   <cwp.setting.sealguard.calmballast>戦闘の合間にバラスト室も溶接</cwp.setting.sealguard.calmballast>
   <cwp.setting.sealguard.calmballast.desc>戦闘中で乗り込まれていないとき、バラスト室やエアロックの穴の近くに10秒間敵がおらず、ほかにも手が空いていれば、1人が溶接に行きます。オフ：戦闘が終わるまで待ちます。</cwp.setting.sealguard.calmballast.desc>
   <cwp.setting.sealguard.buoyancyrisk>浮力が危ないとみなす時間（秒）</cwp.setting.sealguard.buoyancyrisk>
+  <cwp.setting.sealguard.buoyancyrisk.desc>この秒数以内に浮力を失う見込みなら、バラスト室の破口を緊急扱いにします。</cwp.setting.sealguard.buoyancyrisk.desc>
   <cwp.setting.investigate.enabled>有効</cwp.setting.investigate.enabled>
   <cwp.setting.investigate.enabled.desc>ボットが煙や物音を確かめに行きます。</cwp.setting.investigate.enabled.desc>
   <cwp.setting.investigate.priority>煙の優先度</cwp.setting.investigate.priority>
+  <cwp.setting.investigate.priority.desc>高いほど、煙のにおいがどこから来たかを調べる作業を優先します。</cwp.setting.investigate.priority.desc>
   <cwp.setting.investigate.noise>物音の優先度</cwp.setting.investigate.noise>
+  <cwp.setting.investigate.noise.desc>高いほど、原因不明の衝撃音や爆発音の調査を優先します。</cwp.setting.investigate.noise.desc>
   <cwp.setting.investigate.timeout>諦めるまでの時間（秒）</cwp.setting.investigate.timeout>
+  <cwp.setting.investigate.timeout.desc>この秒数以内に調査が終わらない場合、別の乗組員に任せます。</cwp.setting.investigate.timeout.desc>
   <cwp.setting.lights.enabled>有効</cwp.setting.lights.enabled>
   <cwp.setting.lights.enabled.desc>同行者がフラッシュライトを持ちます。</cwp.setting.lights.enabled.desc>
   <cwp.setting.lights.holddark>暗闇では発砲を控える</cwp.setting.lights.holddark>
   <cwp.setting.lights.holddark.desc>照らされておらず、見える距離より遠く、攻撃もしてこない敵は、まだ撃ちません。</cwp.setting.lights.holddark.desc>
   <cwp.setting.lights.sight>明かりなしで見える距離（m）</cwp.setting.lights.sight>
+  <cwp.setting.lights.sight.desc>この距離より遠く、光が当たっていない敵には、攻撃を受けるまで発砲を控えます。</cwp.setting.lights.sight.desc>
   <cwp.setting.escort.enabled>有効</cwp.setting.escort.enabled>
   <cwp.setting.escort.enabled.desc>同行の指示：ボットがプレイヤーと一緒に外に出て、護衛、手伝い、治療をします。</cwp.setting.escort.enabled.desc>
   <cwp.setting.escort.outposts>友好的な前哨基地にも入る</cwp.setting.escort.outposts>
   <cwp.setting.escort.outposts.desc>同行者は、友好的な前哨基地の中にもプレイヤーについて行きます。</cwp.setting.escort.outposts.desc>
   <cwp.setting.escort.guardrange>護衛の範囲</cwp.setting.escort.guardrange>
+  <cwp.setting.escort.guardrange.desc>護衛はプレイヤーからこの範囲にいる敵や、一行を攻撃している敵と戦います。単位はpxです。</cwp.setting.escort.guardrange.desc>
   <cwp.setting.escort.leash>離れられる距離</cwp.setting.escort.leash>
+  <cwp.setting.escort.leash.desc>プレイヤーからこの距離を超えて離れると、追跡や回収を中断して追いつきます。単位はpxです。</cwp.setting.escort.leash.desc>
   <cwp.setting.escort.bighealth>大型モンスターとみなす体力</cwp.setting.escort.bighealth>
+  <cwp.setting.escort.bighealth.desc>体力がこの値以上の敵とは攻撃されたときだけ戦います。0では大きさを問わず戦います。</cwp.setting.escort.bighealth.desc>
   <cwp.setting.escort.collect>拾う</cwp.setting.escort.collect>
   <cwp.setting.escort.collect.desc>助手が、プレイヤーの落とした物や、切り出された鉱物を拾います。</cwp.setting.escort.collect.desc>
   <cwp.setting.escort.mine>採掘</cwp.setting.escort.mine>
   <cwp.setting.escort.mine.desc>助手がプラズマカッターで採掘します。</cwp.setting.escort.mine.desc>
   <cwp.setting.escort.collectrange>拾う範囲</cwp.setting.escort.collectrange>
+  <cwp.setting.escort.collectrange.desc>補助役が落とした物や切り出した鉱石を探す半径をpxで指定します。</cwp.setting.escort.collectrange.desc>
   <cwp.setting.escort.care>治療する活力（%）</cwp.setting.escort.care>
+  <cwp.setting.escort.care.desc>プレイヤーの活力がこの割合を下回ると、同行する医師が治療を試みます。</cwp.setting.escort.care.desc>
   <cwp.setting.escort.ammo>予備の弾倉</cwp.setting.escort.ammo>
+  <cwp.setting.escort.ammo.desc>護衛が予備として携行する弾倉や弾薬の束の数です。</cwp.setting.escort.ammo.desc>
   <cwp.setting.escort.chorepriority>艦内の雑務の優先度</cwp.setting.escort.chorepriority>
+  <cwp.setting.escort.chorepriority.desc>護衛が艦内で待機する間に、装備の補充や回収品の収納を行う優先度です。</cwp.setting.escort.chorepriority.desc>
   <cwp.setting.escort.scooter>水中スクーターを持つ</cwp.setting.escort.scooter>
   <cwp.setting.escort.scooter.desc>プレイヤーが水中スクーターを持っているとき、1台持って行きます。</cwp.setting.escort.scooter.desc>
   <cwp.setting.escort.freeslots>空けておくスロット</cwp.setting.escort.freeslots>
+  <cwp.setting.escort.freeslots.desc>出発前に回収品用の空きスロットをこの数だけ確保します。0で無効です。</cwp.setting.escort.freeslots.desc>
   <cwp.setting.escort.keepclear>射線に入らない</cwp.setting.escort.keepclear>
   <cwp.setting.escort.keepclear.desc>プレイヤーが切断、溶接、射撃をしている間、その射線に入りません。</cwp.setting.escort.keepclear.desc>
   <cwp.setting.escort.formation>隊形</cwp.setting.escort.formation>
@@ -591,17 +794,25 @@
   <cwp.setting.escort.reinforce>増援を送る</cwp.setting.escort.reinforce>
   <cwp.setting.escort.reinforce.desc>数で負けているか、倒れた人がいる一行に、乗組員が武装した人員を送ります。</cwp.setting.escort.reinforce.desc>
   <cwp.setting.escort.reinforcements>一行あたりの増援の数</cwp.setting.escort.reinforcements>
+  <cwp.setting.escort.reinforcements.desc>艦外で救援が必要な一行ごとに、派遣する武装した増援の人数を制限します。</cwp.setting.escort.reinforcements.desc>
   <cwp.setting.escort.keepaboard>艦内に残す人数</cwp.setting.escort.keepaboard>
+  <cwp.setting.escort.keepaboard.desc>増援を出しても、プレイヤーを含め行動できる乗組員を最低この人数だけ艦内に残します。</cwp.setting.escort.keepaboard.desc>
   <cwp.setting.escort.reinforcerange>増援を送る距離（px）</cwp.setting.escort.reinforcerange>
+  <cwp.setting.escort.reinforcerange.desc>潜水艦からこの距離以内にいる一行だけに増援を送ります。</cwp.setting.escort.reinforcerange.desc>
   <cwp.setting.escort.scooteron>水中スクーターを使う距離（px）</cwp.setting.escort.scooteron>
+  <cwp.setting.escort.scooteron.desc>目的地までの距離がこの値を超えると、水中スクーターを取り出します。</cwp.setting.escort.scooteron.desc>
   <cwp.setting.escort.scooteroff>水中スクーターをしまう距離（px）</cwp.setting.escort.scooteroff>
+  <cwp.setting.escort.scooteroff.desc>目的地までの距離がこの値を下回ると、水中スクーターをしまいます。</cwp.setting.escort.scooteroff.desc>
   <cwp.setting.escort.scooterhold>水中スクーターを維持する時間（秒）</cwp.setting.escort.scooterhold>
+  <cwp.setting.escort.scooterhold.desc>水中スクーターを出し入れした後、この秒数は再び切り替えるのを控えます。</cwp.setting.escort.scooterhold.desc>
   <cwp.setting.escort.scooterhatch>ハッチを出た後に使わない時間（秒）</cwp.setting.escort.scooterhatch>
+  <cwp.setting.escort.scooterhatch.desc>ハッチから出た直後は、この秒数が経つまで水中スクーターを使いません。</cwp.setting.escort.scooterhatch.desc>
   <cwp.setting.escort.dismisshome>同行を解かれたら帰艦</cwp.setting.escort.dismisshome>
   <cwp.setting.escort.dismisshome.desc>離れた場所で同行を解かれたボットは、まっすぐ艦に戻ります。</cwp.setting.escort.dismisshome.desc>
   <cwp.setting.escort.asideclear>見通しがあるときだけよける</cwp.setting.escort.asideclear>
   <cwp.setting.escort.asideclear.desc>2人の間に見通しがあるときだけ、プレイヤーの射線から外れます。</cwp.setting.escort.asideclear.desc>
   <cwp.setting.escort.asidemax>よけている最長時間（秒）</cwp.setting.escort.asidemax>
+  <cwp.setting.escort.asidemax.desc>射線をよけている時間がこの秒数に達すると、再び追従を優先します。0で無制限です。</cwp.setting.escort.asidemax.desc>
   <cwp.setting.escort.airfirst>酸素を優先</cwp.setting.escort.airfirst>
   <cwp.setting.escort.airfirst.desc>予備の酸素ボンベのために、余計な物をどけます。</cwp.setting.escort.airfirst.desc>
   <cwp.setting.hazards.enabled>有効</cwp.setting.hazards.enabled>
@@ -617,26 +828,37 @@
   <cwp.setting.hazards.learn>負傷から学ぶ</cwp.setting.hazards.learn>
   <cwp.setting.hazards.learn.desc>誰かが負傷した場所を、しばらくの間避けます。</cwp.setting.hazards.learn.desc>
   <cwp.setting.hazards.memory>覚えている時間（秒）</cwp.setting.hazards.memory>
+  <cwp.setting.hazards.memory.desc>環境による負傷やコイルの放電を確認した場所を、この秒数だけ避けます。</cwp.setting.hazards.memory.desc>
   <cwp.setting.hazards.depthmargin>深度の余裕（m）</cwp.setting.hazards.depthmargin>
+  <cwp.setting.hazards.depthmargin.desc>潜水服が耐えられる深度からこの距離を引き、それより深くには潜りません。</cwp.setting.hazards.depthmargin.desc>
   <cwp.setting.hazards.aboard>艦内の放射線</cwp.setting.hazards.aboard>
   <cwp.setting.hazards.aboard.desc>近くの人に放射線を浴びせる艦内のアイテムを見張り、避けます。</cwp.setting.hazards.aboard.desc>
   <cwp.setting.hazards.dose>放射線量の上限</cwp.setting.hazards.dose>
+  <cwp.setting.hazards.dose.desc>放射線障害がこの値に達すると、退避中や指示を受けた場合を除き、既知の線源を避けます。</cwp.setting.hazards.dose.desc>
   <cwp.setting.hazards.emitters>有害な発生源すべて</cwp.setting.hazards.emitters>
   <cwp.setting.hazards.emitters.desc>放射線だけでなく、近くの全員の活力を削るアイテムの効果をすべて対象にします。</cwp.setting.hazards.emitters.desc>
   <cwp.setting.dangers.enabled>有効</cwp.setting.dangers.enabled>
   <cwp.setting.dangers.enabled.desc>ボットは既知の危険地点を避けます。</cwp.setting.dangers.enabled.desc>
   <cwp.setting.dangers.margin>余裕（px）</cwp.setting.dangers.margin>
+  <cwp.setting.dangers.margin.desc>艦外を泳ぐとき、危険範囲の周囲にこの距離だけ余裕を取って迂回します。</cwp.setting.dangers.margin.desc>
   <cwp.setting.dangers.memory>覚えている時間（秒）</cwp.setting.dangers.memory>
+  <cwp.setting.dangers.memory.desc>敵の攻撃によらず乗組員が負傷した場所を、この秒数だけ危険地点として記憶します。</cwp.setting.dangers.memory.desc>
   <cwp.setting.dangers.radius>学んだ危険地点の広さ（px）</cwp.setting.dangers.radius>
+  <cwp.setting.dangers.radius.desc>負傷が発生した地点を中心に、この半径の範囲を危険とみなします。</cwp.setting.dangers.radius.desc>
   <cwp.setting.sitework.enabled>有効</cwp.setting.sitework.enabled>
   <cwp.setting.sitework.enabled.desc>難破船や遺跡などの探索地点で、ボットが物資を集めたり修理したりします。</cwp.setting.sitework.enabled.desc>
   <cwp.setting.sitework.minvalue>持ち帰る最低の価値</cwp.setting.sitework.minvalue>
+  <cwp.setting.sitework.minvalue.desc>探索中はこの価格以上の物を回収します。燃料や医薬品などの役立つ物資は例外です。</cwp.setting.sitework.minvalue.desc>
   <cwp.setting.sitework.skill>修理の最低成功率</cwp.setting.sitework.skill>
+  <cwp.setting.sitework.skill.desc>探索中は修理の成功率がこの値を下回る機器を修理対象から外します。</cwp.setting.sitework.skill.desc>
   <cwp.setting.supplies.enabled>有効</cwp.setting.supplies.enabled>
   <cwp.setting.supplies.enabled.desc>艦を離れている間、ボットは酸素と帰り道に気を配ります。</cwp.setting.supplies.enabled.desc>
   <cwp.setting.supplies.margin>帰りの時間の倍率</cwp.setting.supplies.margin>
+  <cwp.setting.supplies.margin.desc>帰艦にかかる予測時間にこの倍率を掛け、必要な酸素量を見積もります。</cwp.setting.supplies.margin.desc>
   <cwp.setting.supplies.reserve>到着時に残す酸素（秒）</cwp.setting.supplies.reserve>
+  <cwp.setting.supplies.reserve.desc>帰り道に使う酸素に加え、帰艦時にこの秒数ぶんの酸素が残るようにします。</cwp.setting.supplies.reserve.desc>
   <cwp.setting.supplies.notice>事前に知らせる時間（秒）</cwp.setting.supplies.notice>
+  <cwp.setting.supplies.notice.desc>帰艦に必要な分しか酸素が残らなくなる時刻の、この秒数前に知らせます。</cwp.setting.supplies.notice.desc>
   <cwp.setting.supplies.leave>自分で戻る</cwp.setting.supplies.leave>
   <cwp.setting.supplies.leave.desc>必要になれば、ボットは自分の判断で戻ります。</cwp.setting.supplies.leave.desc>
   <cwp.setting.supplies.ammo>弾切れを伝える</cwp.setting.supplies.ammo>
@@ -650,6 +872,7 @@
   <cwp.setting.sites.unsnag>引っかかりを外す</cwp.setting.sites.unsnag>
   <cwp.setting.sites.unsnag.desc>泳いでいるボットが引っかかった縁を回り込みます。</cwp.setting.sites.unsnag.desc>
   <cwp.setting.sites.siteidle>探索地点で何もしない時間の上限（秒）</cwp.setting.sites.siteidle>
+  <cwp.setting.sites.siteidle.desc>探索先で指示も作業もない状態がこの秒数続くと、潜水艦に戻ります。</cwp.setting.sites.siteidle.desc>
   <cwp.setting.sites.holdsteer>探索地点へ誘導し続ける</cwp.setting.sites.holdsteer>
   <cwp.setting.sites.holdsteer.desc>バニラが探索地点に入る道を見つけられない間、CWPがプレイヤーの通った道に沿って誘導し続けます。</cwp.setting.sites.holdsteer.desc>
   <cwp.setting.sites.outsidedoors>探索地点のドアを外から開ける</cwp.setting.sites.outsidedoors>
@@ -663,18 +886,25 @@
   <cwp.setting.contentfixes.extinguisher>消火器の効果を修正</cwp.setting.contentfixes.extinguisher>
   <cwp.setting.contentfixes.extinguisher.desc>効果を失った消火器に、燃えている人に対するバニラの効果を戻します。</cwp.setting.contentfixes.extinguisher.desc>
   <cwp.setting.contentfixes.skillaliases>スキル名の別名</cwp.setting.contentfixes.skillaliases>
+  <cwp.setting.contentfixes.skillaliases.desc>衣服のスキル名の誤記を補正します。medic=medical のような対応をカンマで区切って指定します。</cwp.setting.contentfixes.skillaliases.desc>
   <cwp.setting.audit.enabled>有効</cwp.setting.audit.enabled>
   <cwp.setting.audit.enabled.desc>監査は異常を記録し、ラウンドの報告を出します。</cwp.setting.audit.enabled.desc>
   <cwp.setting.audit.lines>監査の表示</cwp.setting.audit.lines>
+  <cwp.setting.audit.lines.desc>監査で見つかった問題だけを記録するか、結果をすべて記録するか、表示を止めるかを選びます。</cwp.setting.audit.lines.desc>
   <cwp.setting.mining.enabled>有効</cwp.setting.mining.enabled>
   <cwp.setting.mining.enabled.desc>採掘の指示：ボットがあなたの近くか潜水艦の周りで採掘します。</cwp.setting.mining.enabled.desc>
   <cwp.setting.mining.range>「自分の近く」の範囲（m）</cwp.setting.mining.range>
+  <cwp.setting.mining.range.desc>「自分の近く」で採掘を指示すると、指示したときのプレイヤーの位置を中心にこの半径内の資源を探します。</cwp.setting.mining.range.desc>
   <cwp.setting.mining.subrange>「潜水艦の周り」の範囲（m）</cwp.setting.mining.subrange>
+  <cwp.setting.mining.subrange.desc>「潜水艦の周り」で採掘を指示すると、艦を中心にこの半径内の資源を探します。</cwp.setting.mining.subrange.desc>
   <cwp.setting.mining.safedistance>安全距離（m）</cwp.setting.mining.safedistance>
+  <cwp.setting.mining.safedistance.desc>出口や採掘場所、艦外にいる採掘担当の近くに、この距離以内の危険な敵がいれば待機します。</cwp.setting.mining.safedistance.desc>
   <cwp.setting.mining.freeslots>空けておくスロット</cwp.setting.mining.freeslots>
+  <cwp.setting.mining.freeslots.desc>採掘に出る前に、資源を入れる空きスロットをこの数だけ確保します。</cwp.setting.mining.freeslots.desc>
   <cwp.setting.mining.plants>植物も採る</cwp.setting.mining.plants>
   <cwp.setting.mining.plants.desc>植物も手で採ります。</cwp.setting.mining.plants.desc>
   <cwp.setting.mining.weak>弱い敵とみなす活力</cwp.setting.mining.weak>
+  <cwp.setting.mining.weak.desc>武装していれば、敵の活力がこの値以下のときは採掘を続けます。0でこの例外を無効にします。</cwp.setting.mining.weak.desc>
   <cwp.setting.mining.combatwait>戦闘中は採掘に出ない</cwp.setting.mining.combatwait>
   <cwp.setting.mining.combatwait.desc>どんな戦闘でも、以前のように採掘担当を艦内にとどめます。</cwp.setting.mining.combatwait.desc>
   <cwp.setting.neurotrauma.bots>Neurotraumaでの応急処置</cwp.setting.neurotrauma.bots>
@@ -684,6 +914,7 @@
   <cwp.setting.departure.enabled>有効</cwp.setting.departure.enabled>
   <cwp.setting.departure.enabled.desc>プレイヤーが舵につくと、出港の安全チェックを伝えます。チェックとその報告だけで、呼び戻しには専用のスイッチがあります。</cwp.setting.departure.enabled.desc>
   <cwp.setting.departure.repeat>再チェックまでの時間（秒）</cwp.setting.departure.repeat>
+  <cwp.setting.departure.repeat.desc>出港前の安全確認で、同じ危険を再び報告するまでの最短時間です。</cwp.setting.departure.repeat.desc>
   <cwp.setting.departure.recall>出港前に乗組員を呼び戻す</cwp.setting.departure.recall>
   <cwp.setting.departure.recall.desc>ラウンド開始から5分を過ぎ、自分の基地か前哨基地にドッキングした後にプレイヤーが舵につくと、艦の外にいる乗組員を作業ボードが艦内に戻します（ボードの種類 job が必要）。戻らない人は、理由とともに名前を挙げます。プレイヤーが舵についている間、呼び戻しは続き、出港時に外にいる人の名前も挙げます。プレイヤーは名前を挙げるだけで呼び戻さず、プレイヤーの指示が常に優先します。オフ：バニラ（呼び戻しも名前もなし）。</cwp.setting.departure.recall.desc>
   <cwp.setting.departure.recallwait>呼び戻しを待つ時間（秒）</cwp.setting.departure.recallwait>
@@ -691,25 +922,35 @@
   <cwp.setting.readiness.enabled>有効</cwp.setting.readiness.enabled>
   <cwp.setting.readiness.enabled.desc>前哨基地にドッキング中、航海に足りない物を1回伝えます。</cwp.setting.readiness.enabled.desc>
   <cwp.setting.readiness.delay>待ち時間（秒）</cwp.setting.readiness.delay>
+  <cwp.setting.readiness.delay.desc>ドッキングしてからこの秒数が経つと、不足物資や未完了の修理を報告します。</cwp.setting.readiness.delay.desc>
   <cwp.setting.suitchoice.enabled>有効</cwp.setting.suitchoice.enabled>
   <cwp.setting.suitchoice.enabled.desc>その深度に耐え、酸素のある、一番近い潜水服を選びます。</cwp.setting.suitchoice.enabled.desc>
   <cwp.setting.suitchoice.keep>選んだ潜水服を保つ度合い</cwp.setting.suitchoice.keep>
+  <cwp.setting.suitchoice.keep.desc>小さいほど選択済みの潜水服を優先し、わずかな距離の差で行き先を変えにくくなります。</cwp.setting.suitchoice.keep.desc>
   <cwp.setting.suitrun.enabled>有効</cwp.setting.suitrun.enabled>
   <cwp.setting.suitrun.enabled.desc>浸水時、各ボットに間に合う潜水服を割り当て、間に合わなければ水圧から隠れさせます。退避と、乾いた部屋を守るドアの閉鎖も、この水圧予測を使います。</cwp.setting.suitrun.enabled.desc>
   <cwp.setting.suitrun.margin>余裕（秒）</cwp.setting.suitrun.margin>
+  <cwp.setting.suitrun.margin.desc>水圧で経路が通れなくなるまでに、この秒数の余裕を持って到達できる潜水服を選びます。</cwp.setting.suitrun.margin.desc>
   <cwp.setting.suitrun.avoid>水圧で危険な部屋を避ける</cwp.setting.suitrun.avoid>
   <cwp.setting.suitrun.avoid.desc>別の道があれば、致死的な水圧の部屋を迂回します。</cwp.setting.suitrun.avoid.desc>
   <cwp.setting.empties.enabled>有効</cwp.setting.empties.enabled>
   <cwp.setting.empties.enabled.desc>使い切ったボンベ、セル、燃料棒を、補充するか、再利用するか、空容器箱に入れます。</cwp.setting.empties.enabled.desc>
   <cwp.setting.empties.recycle>再利用</cwp.setting.empties.recycle>
+  <cwp.setting.empties.recycle.desc>自動では補充できない使用済み容器を、組立機のレシピで再利用します。</cwp.setting.empties.recycle.desc>
   <cwp.setting.empties.scrap>分解</cwp.setting.empties.scrap>
+  <cwp.setting.empties.scrap.desc>安全モードはほかに使い道のない使用済み品だけを分解します。再利用レシピのない残量0の品まで広げるか、無効にもできます。</cwp.setting.empties.scrap.desc>
   <cwp.setting.empties.bin>空容器箱</cwp.setting.empties.bin>
+  <cwp.setting.empties.bin.desc>空容器を置く収納棚のタグ、ID、名前を指定します。空欄では作業場の近くから自動で選びます。</cwp.setting.empties.bin.desc>
   <cwp.setting.empties.interval>通常の間隔（秒）</cwp.setting.empties.interval>
+  <cwp.setting.empties.interval.desc>補充や再利用ができる空容器、空のボンベ、使用済み電池を探す間隔です。</cwp.setting.empties.interval.desc>
   <cwp.setting.empties.priority>優先度</cwp.setting.empties.priority>
+  <cwp.setting.empties.priority.desc>高いほど、空容器の回収と処理を優先します。</cwp.setting.empties.priority.desc>
   <cwp.setting.empties.cross>もう一方の場所で補充</cwp.setting.empties.cross>
   <cwp.setting.empties.cross.desc>自分の側に補充棚がないとき、拠点のもう一方の棚でボンベを補充できます。</cwp.setting.empties.cross.desc>
   <cwp.setting.empties.batch>1回に再利用する組数</cwp.setting.empties.batch>
+  <cwp.setting.empties.batch.desc>1回の再利用作業で組立機にまとめて依頼する製作回数の上限です。</cwp.setting.empties.batch.desc>
   <cwp.setting.empties.backevery>確認に戻る間隔（秒）</cwp.setting.empties.backevery>
+  <cwp.setting.empties.backevery.desc>別の場所で補充したボンベや電池を取りに戻る間隔です。0では通常の巡回時だけ確認します。</cwp.setting.empties.backevery.desc>
   <cwp.setting.empties.origintags>元の場所の印</cwp.setting.empties.origintags>
   <cwp.setting.empties.origintags.desc>アイテムが、艦の物か前哨基地の物かを覚えます。</cwp.setting.empties.origintags.desc>
   <cwp.setting.pockets.enabled>有効</cwp.setting.pockets.enabled>
@@ -719,74 +960,117 @@
   <cwp.setting.outfit.enabled>有効</cwp.setting.outfit.enabled>
   <cwp.setting.outfit.enabled.desc>ボットは、仕事により適した服や防具に着替えます。</cwp.setting.outfit.enabled.desc>
   <cwp.setting.outfit.priority>優先度</cwp.setting.outfit.priority>
+  <cwp.setting.outfit.priority.desc>高いほど、より良い衣服や防具への着替えを優先します。</cwp.setting.outfit.priority.desc>
   <cwp.setting.outfit.margin>最小の向上</cwp.setting.outfit.margin>
+  <cwp.setting.outfit.margin.desc>今の装備より評価がこの数値以上高い場合だけ着替えます。</cwp.setting.outfit.margin.desc>
   <cwp.setting.outfit.slotvalue>スロットの価値</cwp.setting.outfit.slotvalue>
+  <cwp.setting.outfit.slotvalue.desc>衣服やバッグを評価する際、汎用スロット1つにつき加える点数です。</cwp.setting.outfit.slotvalue.desc>
   <cwp.setting.outfit.overprofile>プロファイルは最低基準</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>プロファイルの防護装備は固定ではなく最低基準で、より良い防具があれば替えます。</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>他の人に譲る</cwp.setting.outfit.yield>
   <cwp.setting.outfit.yield.desc>身につけている物が仲間にとって明らかに価値が高い場合、その場で交換して譲ります。ポケットの中身はそれぞれが持ち続けます。あなたが渡した物も、本当に必要なときは交換し、理由を伝えます。同じ物をもう一度渡せば、着け続けます。</cwp.setting.outfit.yield.desc>
   <cwp.setting.outfit.hold>スロットを維持する時間（秒）</cwp.setting.outfit.hold>
+  <cwp.setting.outfit.hold.desc>着替えた部位は、この秒数が経つまで再び交換しません。</cwp.setting.outfit.hold.desc>
   <cwp.setting.outfit.playerwait>プレイヤーの物に触れない時間（秒）</cwp.setting.outfit.playerwait>
+  <cwp.setting.outfit.playerwait.desc>プレイヤーが手放したばかりの装備は、この秒数が経つまで使いません。</cwp.setting.outfit.playerwait.desc>
   <cwp.setting.outfit.maxslow>最大の減速</cwp.setting.outfit.maxslow>
+  <cwp.setting.outfit.maxslow.desc>艦内での減速率がこの値を超える服は避けます。医師は半分、警備員は1.5倍が上限です。</cwp.setting.outfit.maxslow.desc>
   <cwp.setting.recharge.enabled>有効</cwp.setting.recharge.enabled>
   <cwp.setting.recharge.enabled.desc>ボンベやセルの残りが少ない装備に、新しい物を入れます。</cwp.setting.recharge.enabled.desc>
   <cwp.setting.recharge.priority>優先度</cwp.setting.recharge.priority>
+  <cwp.setting.recharge.priority.desc>高いほど、装備の電池や酸素ボンベの交換を優先します。</cwp.setting.recharge.priority.desc>
   <cwp.setting.recharge.below>基準の残量（%）</cwp.setting.recharge.below>
+  <cwp.setting.recharge.below.desc>装備の電池やボンベの残量がこの割合を下回ると満充填の物に交換し、外した物を補充します。</cwp.setting.recharge.below.desc>
   <cwp.setting.refuel.enabled>有効</cwp.setting.refuel.enabled>
   <cwp.setting.refuel.enabled.desc>燃料が必要な拠点の機器に、手の空いたボットが補給します。</cwp.setting.refuel.enabled.desc>
   <cwp.setting.refuel.station>前哨基地の機器</cwp.setting.refuel.station>
   <cwp.setting.refuel.station.desc>自分の前哨基地の機器の面倒を見ます。</cwp.setting.refuel.station.desc>
   <cwp.setting.refuel.sub>艦の機器</cwp.setting.refuel.sub>
+  <cwp.setting.refuel.sub.desc>潜水艦の機器をすべて補給対象にするか、生命維持に必要な場合だけにするか、補給しないかを選びます。</cwp.setting.refuel.sub.desc>
   <cwp.setting.refuel.oxygen>酸素を交換する残量（%）</cwp.setting.refuel.oxygen>
+  <cwp.setting.refuel.oxygen.desc>酸素供給装置のボンベの残量がこの割合を下回ると交換します。</cwp.setting.refuel.oxygen.desc>
   <cwp.setting.refuel.fuel>燃料を交換する残量（%）</cwp.setting.refuel.fuel>
+  <cwp.setting.refuel.fuel.desc>消費速度が分かるまでは、酸素以外の燃料の残量がこの割合を下回ると交換します。</cwp.setting.refuel.fuel.desc>
   <cwp.setting.refuel.fuellead>燃料の余裕時間（秒）</cwp.setting.refuel.fuellead>
+  <cwp.setting.refuel.fuellead.desc>補充できない燃料がこの秒数以内に尽きる場合に交換します。0では残量の割合だけで判断します。</cwp.setting.refuel.fuellead.desc>
   <cwp.setting.refuel.critical>危険な酸素残量（%）</cwp.setting.refuel.critical>
+  <cwp.setting.refuel.critical.desc>人のいる区画や隣の区画の酸素濃度がこの割合を下回ると、ボンベ交換を緊急扱いにします。</cwp.setting.refuel.critical.desc>
   <cwp.setting.refuel.lead>酸素の余裕時間（秒）</cwp.setting.refuel.lead>
+  <cwp.setting.refuel.lead.desc>人がいる場所で酸素源がこの秒数以内に尽きる見込みなら、交換を緊急扱いにします。</cwp.setting.refuel.lead.desc>
   <cwp.setting.refuel.priority>優先度</cwp.setting.refuel.priority>
+  <cwp.setting.refuel.priority.desc>酸欠の危険がないときに機器の燃料や酸素を補給する優先度です。</cwp.setting.refuel.priority.desc>
   <cwp.setting.refuel.airwarn>前哨基地の空気の警告（%）</cwp.setting.refuel.airwarn>
+  <cwp.setting.refuel.airwarn.desc>前哨基地で人のいる区画の酸素濃度がこの割合を下回ると、無線で知らせます。</cwp.setting.refuel.airwarn.desc>
   <cwp.setting.refuel.leaveoxygen>離れるときの酸素（%）</cwp.setting.refuel.leaveoxygen>
+  <cwp.setting.refuel.leaveoxygen.desc>出港前に前哨基地の酸素供給装置をこの割合以上まで補充します。0で無効です。</cwp.setting.refuel.leaveoxygen.desc>
   <cwp.setting.refuel.leavefuel>離れるときの燃料（%）</cwp.setting.refuel.leavefuel>
+  <cwp.setting.refuel.leavefuel.desc>出港前に前哨基地の酸素以外の燃料をこの割合以上まで補充します。0で無効です。</cwp.setting.refuel.leavefuel.desc>
   <cwp.setting.refuel.topuppriority>補充の優先度</cwp.setting.refuel.topuppriority>
+  <cwp.setting.refuel.topuppriority.desc>停泊中に手の空いたボットが前哨基地の機器を補充する優先度です。</cwp.setting.refuel.topuppriority.desc>
   <cwp.setting.floorsweep.enabled>有効</cwp.setting.floorsweep.enabled>
   <cwp.setting.floorsweep.enabled.desc>床に残された物を拾って収納します。</cwp.setting.floorsweep.enabled.desc>
   <cwp.setting.floorsweep.priority>優先度</cwp.setting.floorsweep.priority>
+  <cwp.setting.floorsweep.priority.desc>高いほど、床に落ちた物の回収を優先します。</cwp.setting.floorsweep.priority.desc>
   <cwp.setting.floorsweep.settle>対象にするまでの時間（秒）</cwp.setting.floorsweep.settle>
+  <cwp.setting.floorsweep.settle.desc>床に置いたばかりの物は、この秒数が経つまで拾いません。</cwp.setting.floorsweep.settle.desc>
   <cwp.setting.floorsweep.vanillawaits>ゲーム標準の片付けも同じ決まりで</cwp.setting.floorsweep.vanillawaits>
   <cwp.setting.floorsweep.vanillawaits.desc>戦闘中は誰も片付けません。置いたばかりの物、ほかの人が取りに向かっている物には触りません。オフ：ゲーム標準のまま。</cwp.setting.floorsweep.vanillawaits.desc>
+  <cwp.setting.storage.suitsoncargo>貨物棚に潜水服を収納</cwp.setting.storage.suitsoncargo>
+  <cwp.setting.storage.suitsoncargo.desc>乗組員が潜水服を貨物棚やパレットに置くことを許可します。オフでも潜水服専用ロッカーは使います。</cwp.setting.storage.suitsoncargo.desc>
+  <cwp.setting.storage.ammooncargo>貨物棚に砲塔用弾薬箱を収納</cwp.setting.storage.ammooncargo>
+  <cwp.setting.storage.ammooncargo.desc>乗組員が弾薬箱を貨物棚やパレットに置くことを許可します。オフでも弾薬棚と装填装置は使います。</cwp.setting.storage.ammooncargo.desc>
+  <cwp.setting.storage.cargoprompt>寄港時に貨物棚の整理を確認</cwp.setting.storage.cargoprompt>
+  <cwp.setting.storage.cargoprompt.desc>店のある拠点で装備が棚を占めているとき、プレイヤー1人に尋ねます。!cargo status で確認、!cargo clear で整理、!cargo skip で中止。依頼、区分収納、片付けが必要です。</cwp.setting.storage.cargoprompt.desc>
   <cwp.setting.storage.enabled>有効</cwp.setting.storage.enabled>
-  <cwp.setting.storage.enabled.desc>アイテムを、その区画のキャビネットに入れます。</cwp.setting.storage.enabled.desc>
+  <cwp.setting.storage.enabled.desc>区画ごとに適切な棚へ収納します。貨物用の空きを確保するにはラウンド中に「物流 → 貨物と貨物棚」で潜水服と砲塔用弾薬箱を個別に設定してください。</cwp.setting.storage.enabled.desc>
   <cwp.setting.storage.reshelve>棚に戻す</cwp.setting.storage.reshelve>
   <cwp.setting.storage.reshelve.desc>平時に、違う区画にある物を元の区画へ戻します。</cwp.setting.storage.reshelve.desc>
   <cwp.setting.storage.reshelvepriority>棚に戻す優先度</cwp.setting.storage.reshelvepriority>
+  <cwp.setting.storage.reshelvepriority.desc>物を元の場所に戻す作業、在庫の整理、許可を得た貨物棚の片付けに使う優先度です。</cwp.setting.storage.reshelvepriority.desc>
   <cwp.setting.storage.range>区画に含める距離</cwp.setting.storage.range>
+  <cwp.setting.storage.range.desc>区画の用途が未指定なら、この距離内にある機器に合わせて収納棚の分類を決めます。</cwp.setting.storage.range.desc>
   <cwp.setting.storage.gather>メイン保管棚に集める</cwp.setting.storage.gather>
   <cwp.setting.storage.gather.desc>平時に、散らばった備蓄をメイン保管棚に集めます。</cwp.setting.storage.gather.desc>
   <cwp.setting.storage.moves>同時に運ぶ数</cwp.setting.storage.moves>
+  <cwp.setting.storage.moves.desc>乗組員全体が同時に行える収納先の移し替え件数を制限します。</cwp.setting.storage.moves.desc>
   <cwp.setting.storage.idlescan>空き時間の確認間隔（秒）</cwp.setting.storage.idlescan>
+  <cwp.setting.storage.idlescan.desc>手の空いたボットが、棚に戻す必要のある物を探す間隔です。</cwp.setting.storage.idlescan.desc>
   <cwp.setting.storage.refillcheck>本当に補充できる棚だけ</cwp.setting.storage.refillcheck>
   <cwp.setting.storage.refillcheck.desc>実際に補充できる棚だけを補充棚とみなします。</cwp.setting.storage.refillcheck.desc>
   <cwp.setting.storage.workshop>作業場の範囲</cwp.setting.storage.workshop>
+  <cwp.setting.storage.workshop.desc>組立機や分解機からこの距離以内にある収納棚を作業場用として扱います。</cwp.setting.storage.workshop.desc>
   <cwp.setting.tidy.enabled>有効</cwp.setting.tidy.enabled>
   <cwp.setting.tidy.enabled.desc>ボットがアイテムをキャビネットに片付けます。</cwp.setting.tidy.enabled.desc>
   <cwp.setting.tidy.priority>優先度</cwp.setting.tidy.priority>
+  <cwp.setting.tidy.priority.desc>高いほど、持ち歩く必要がなくなった物を早めに収納します。</cwp.setting.tidy.priority.desc>
   <cwp.setting.tidy.fullpriority>満杯時の優先度</cwp.setting.tidy.fullpriority>
+  <cwp.setting.tidy.fullpriority.desc>持ち物が満杯で空きを作る必要がある場合は、通常の片付けに代わってこの優先度を使います。</cwp.setting.tidy.fullpriority.desc>
   <cwp.setting.carry.grace>猶予（秒）</cwp.setting.carry.grace>
+  <cwp.setting.carry.grace.desc>作業や戦闘が終わった後も、この秒数は使用していた物を片付けずに残します。</cwp.setting.carry.grace.desc>
   <cwp.setting.carry.unequipped>手放すまでの時間（秒）</cwp.setting.carry.unequipped>
+  <cwp.setting.carry.unequipped.desc>ゲーム側が手から外した物を再装備に備えて残す時間です。0では期限を設けません。</cwp.setting.carry.unequipped.desc>
   <cwp.setting.carry.free>先に場所を空ける</cwp.setting.carry.free>
   <cwp.setting.carry.free.desc>手やスロットの物が装備の邪魔になるとき、先にそれをバッグに入れます。</cwp.setting.carry.free.desc>
   <cwp.setting.carry.summary>要約の間隔（秒）</cwp.setting.carry.summary>
+  <cwp.setting.carry.summary.desc>各ボットの所持品と用途のなくなった物の数を記録する間隔です。0で記録を止めます。</cwp.setting.carry.summary.desc>
   <cwp.setting.upkeep.enabled>有効</cwp.setting.upkeep.enabled>
   <cwp.setting.upkeep.enabled.desc>基地にドッキング中、機器を整備し、部屋を見回り、前哨基地に補充します。</cwp.setting.upkeep.enabled.desc>
   <cwp.setting.upkeep.overhaul>整備する状態（%）</cwp.setting.upkeep.overhaul>
+  <cwp.setting.upkeep.overhaul.desc>停泊中、この割合未満の機器を手の空いたボットが100％まで整備します。0で無効です。</cwp.setting.upkeep.overhaul.desc>
   <cwp.setting.upkeep.overhaulpriority>整備の優先度</cwp.setting.upkeep.overhaulpriority>
+  <cwp.setting.upkeep.overhaulpriority.desc>高いほど、停泊中の予防整備を優先します。</cwp.setting.upkeep.overhaulpriority.desc>
   <cwp.setting.upkeep.overhaulhands>整備の人数</cwp.setting.upkeep.overhaulhands>
+  <cwp.setting.upkeep.overhaulhands.desc>同時に予防整備を行えるボットの人数を制限します。</cwp.setting.upkeep.overhaulhands.desc>
   <cwp.setting.upkeep.round>保守の見回り</cwp.setting.upkeep.round>
   <cwp.setting.upkeep.round.desc>ときどき、ボット1人が拠点の部屋を見回ります。</cwp.setting.upkeep.round.desc>
   <cwp.setting.upkeep.interval>見回りの間隔（秒）</cwp.setting.upkeep.interval>
+  <cwp.setting.upkeep.interval.desc>最初の点検巡回を始めるまでの時間と、次の巡回を始めるまでの間隔です。</cwp.setting.upkeep.interval.desc>
   <cwp.setting.upkeep.roundpriority>見回りの優先度</cwp.setting.upkeep.roundpriority>
+  <cwp.setting.upkeep.roundpriority.desc>高いほど、浸水や故障を見つけるための区画巡回を優先します。</cwp.setting.upkeep.roundpriority.desc>
   <cwp.setting.upkeep.restock>前哨基地の補充</cwp.setting.upkeep.restock>
   <cwp.setting.upkeep.restock.desc>前哨基地の予備が基準を下回ると、艦の余剰から補充します。</cwp.setting.upkeep.restock.desc>
   <cwp.setting.upkeep.medkeep>艦に残す医療用燃料</cwp.setting.upkeep.medkeep>
+  <cwp.setting.upkeep.medkeep.desc>エタノールなど医薬品の材料にもなる燃料を、通常の備蓄に加えてこの数だけ艦内に残します。</cwp.setting.upkeep.medkeep.desc>
   <cwp.setting.bans.enabled>有効</cwp.setting.bans.enabled>
   <cwp.setting.bans.enabled.desc>禁止リストを適用します。オフ：禁止アイテムは普通のアイテムに戻ります。</cwp.setting.bans.enabled.desc>
   <cwp.setting.bans.stores>ショップ</cwp.setting.bans.stores>
@@ -797,8 +1081,12 @@
   <cwp.setting.medreport.enabled.desc>医療担当が、診断と乗組員の状態を報告します。</cwp.setting.medreport.enabled.desc>
   <cwp.setting.medreport.diagnose>診断を伝える</cwp.setting.medreport.diagnose>
   <cwp.setting.medreport.diagnose.desc>医療担当が初めて患者を見たとき、診断を伝えます。</cwp.setting.medreport.diagnose.desc>
+  <cwp.setting.medreport.actions>救護内容を報告</cwp.setting.medreport.actions>
+  <cwp.setting.medreport.actions.desc>処置、酸素供給、心肺蘇生、物資の受け渡し、患者の搬送を担当者が報告します。オフでも救護は続きます。</cwp.setting.medreport.actions.desc>
   <cwp.setting.medreport.interval>報告の間隔（秒）</cwp.setting.medreport.interval>
+  <cwp.setting.medreport.interval.desc>重傷者がいる間の定期報告の間隔です。0では状況が変わったときだけ報告します。</cwp.setting.medreport.interval.desc>
   <cwp.setting.medreport.gap>最短の間隔（秒）</cwp.setting.medreport.gap>
+  <cwp.setting.medreport.gap.desc>負傷者の状態が変わっても、次の医療報告まで最低限この秒数だけ待ちます。</cwp.setting.medreport.gap.desc>
   <cwp.setting.medreport.standby>患者のそばで待機</cwp.setting.medreport.standby>
   <cwp.setting.medreport.standby.desc>与える物がないとき、医療担当は最も重い患者のそばにいます。</cwp.setting.medreport.standby.desc>
   <cwp.setting.medreport.outsiders>部外者の死亡を報告</cwp.setting.medreport.outsiders>
@@ -812,7 +1100,9 @@
   <cwp.setting.buddyaid.toair>空気のある場所へ運ぶ</cwp.setting.buddyaid.toair>
   <cwp.setting.buddyaid.toair.desc>空気のない部屋で倒れている人を、まず呼吸のできる場所へ運びます。</cwp.setting.buddyaid.toair.desc>
   <cwp.setting.buddyaid.breathe>呼吸できる酸素量（%）</cwp.setting.buddyaid.breathe>
+  <cwp.setting.buddyaid.breathe.desc>酸欠の人を運ぶ先には、酸素濃度がこの割合以上の区画を選びます。</cwp.setting.buddyaid.breathe.desc>
   <cwp.setting.buddyaid.far>マスクを届ける距離（m）</cwp.setting.buddyaid.far>
+  <cwp.setting.buddyaid.far.desc>呼吸できる区画までの直線距離がこの値を超える場合、本人を運ぶ代わりにマスクを届けます。</cwp.setting.buddyaid.far.desc>
   <cwp.setting.buddyaid.awake>息の苦しい人にマスク</cwp.setting.buddyaid.awake>
   <cwp.setting.buddyaid.awake.desc>まだ立っていても息が切れている乗客に、倒れる前にマスクをつけます。</cwp.setting.buddyaid.awake.desc>
   <cwp.setting.passengers.enabled>有効</cwp.setting.passengers.enabled>
@@ -820,9 +1110,13 @@
   <cwp.setting.passengers.guard>乗客を守る</cwp.setting.passengers.guard>
   <cwp.setting.passengers.guard.desc>乗組員が乗客を守ります。</cwp.setting.passengers.guard.desc>
   <cwp.setting.passengers.care>乗客の手当て</cwp.setting.passengers.care>
+  <cwp.setting.passengers.care.desc>乗客を診察して報告し物資を節約するか、プレイヤーと同じように手当てするかを選びます。</cwp.setting.passengers.care.desc>
   <cwp.setting.passengers.reserve>乗組員用に残す物資</cwp.setting.passengers.reserve>
+  <cwp.setting.passengers.reserve.desc>緊急時を除き、各医療物資をこの数だけ乗組員用に残します。</cwp.setting.passengers.reserve.desc>
   <cwp.setting.passengers.urgent>緊急とみなす活力（%）</cwp.setting.passengers.urgent>
+  <cwp.setting.passengers.urgent.desc>乗客や住人の活力がこの割合を下回ると緊急扱いになり、備蓄品も使えるようになります。</cwp.setting.passengers.urgent.desc>
   <cwp.setting.passengers.dwellers>住人の手当て</cwp.setting.passengers.dwellers>
+  <cwp.setting.passengers.dwellers.desc>住人への対応を、なし、状態報告、救命処置、乗客と同じ手当てから選びます。</cwp.setting.passengers.dwellers.desc>
   <cwp.setting.passengers.dispatch>乗客のもとへ派遣</cwp.setting.passengers.dispatch>
   <cwp.setting.passengers.dispatch.desc>負傷した乗客を、乗組員全員が把握できる患者として扱い、医者を送ります。</cwp.setting.passengers.dispatch.desc>
   <cwp.setting.passengers.airlife>「空気のみ」でも救命</cwp.setting.passengers.airlife>
@@ -832,11 +1126,13 @@
   <cwp.setting.rescuegate.enabled>有効</cwp.setting.rescuegate.enabled>
   <cwp.setting.rescuegate.enabled.desc>ボットは、本当に助けられる患者のところにだけ行きます。</cwp.setting.rescuegate.enabled.desc>
   <cwp.setting.rescuegate.wait>諦めた後の待ち時間（秒）</cwp.setting.rescuegate.wait>
+  <cwp.setting.rescuegate.wait.desc>患者の手当てを断念したボットは、緊急時を除き、この秒数を置いてから再び向かいます。</cwp.setting.rescuegate.wait.desc>
   <cwp.setting.resuscitation.cpr>心肺蘇生</cwp.setting.resuscitation.cpr>
   <cwp.setting.resuscitation.cpr.desc>バニラの酸素の条件に関係なく、心停止には心肺蘇生を行います。</cwp.setting.resuscitation.cpr.desc>
   <cwp.setting.resuscitation.lifefirst>救命を優先</cwp.setting.resuscitation.lifefirst>
   <cwp.setting.resuscitation.lifefirst.desc>心停止のときは、命を救う処置だけを先に行い、他の傷は後にします。</cwp.setting.resuscitation.lifefirst.desc>
   <cwp.setting.resuscitation.watch>心肺蘇生なしの警告までの時間（秒）</cwp.setting.resuscitation.watch>
+  <cwp.setting.resuscitation.watch.desc>心肺蘇生も救命処置の準備もないままこの秒数が経つと警告します。0で警告を止めます。</cwp.setting.resuscitation.watch.desc>
   <cwp.setting.resuscitation.mission>救助任務を知らせる</cwp.setting.resuscitation.mission>
   <cwp.setting.resuscitation.mission.desc>救助任務の開始時に、持って行く物とあわせて知らせます。</cwp.setting.resuscitation.mission.desc>
   <cwp.setting.resuscitation.holdguns>医者は砲台につかない</cwp.setting.resuscitation.holdguns>
@@ -844,7 +1140,9 @@
   <cwp.setting.resuscitation.runner>運び役が救命用品を届ける</cwp.setting.resuscitation.runner>
   <cwp.setting.resuscitation.runner.desc>1人で救助している人は心肺蘇生を続け、仲間が救命用品を届けます。</cwp.setting.resuscitation.runner.desc>
   <cwp.setting.resuscitation.fetchwithin>自分で取りに行く時間（秒以内）</cwp.setting.resuscitation.fetchwithin>
+  <cwp.setting.resuscitation.fetchwithin.desc>物資を届けられる人がいないとき、往復がこの秒数以内なら救助者本人が取りに行きます。</cwp.setting.resuscitation.fetchwithin.desc>
   <cwp.setting.resuscitation.callwait>運び役を待つ時間（秒）</cwp.setting.resuscitation.callwait>
+  <cwp.setting.resuscitation.callwait.desc>物資を要請してからこの秒数は心肺蘇生を続け、応答がなければ自分で取りに行きます。</cwp.setting.resuscitation.callwait.desc>
   <cwp.setting.medical.enabled>有効</cwp.setting.medical.enabled>
   <cwp.setting.medical.enabled.desc>ボットは、アイテムに書かれた治療だけでなく、medical.xml とNeurotrauma自身の表も使います。</cwp.setting.medical.enabled.desc>
   <cwp.setting.medical.safeblood>安全な輸血</cwp.setting.medical.safeblood>
@@ -852,6 +1150,7 @@
   <cwp.setting.medical.leftovers>残りを伝える</cwp.setting.medical.leftovers>
   <cwp.setting.medical.leftovers.desc>救助者が治療できない症状が残っていれば伝えます。</cwp.setting.medical.leftovers.desc>
   <cwp.setting.medical.kit>医療キットの数</cwp.setting.medical.kit>
+  <cwp.setting.medical.kit.desc>出港前に確認する医療物資ごとの標準備蓄数です。medical.xml の品目別指定が優先されます。</cwp.setting.medical.kit.desc>
   <cwp.setting.medical.craft>医療キットの中身を製作</cwp.setting.medical.craft>
   <cwp.setting.medical.craft.desc>手の空いた医者が、製薬機や組立機で作れる医療用品を作ります。</cwp.setting.medical.craft.desc>
   <cwp.setting.medical.steps>手順どおりに</cwp.setting.medical.steps>
@@ -861,23 +1160,31 @@
   <cwp.setting.medical.salvage>分解して材料を得る</cwp.setting.medical.salvage>
   <cwp.setting.medical.salvage.desc>なくなってもよい物を分解して、足りない材料を手に入れます。</cwp.setting.medical.salvage.desc>
   <cwp.setting.medical.salvagemax>分解してよい最大の価値</cwp.setting.medical.salvagemax>
+  <cwp.setting.medical.salvagemax.desc>医薬品の材料を得るための分解では、基本価格がこの値を超える物を除外します。</cwp.setting.medical.salvagemax.desc>
   <cwp.setting.medical.salvagewait>プレイヤーの物に触れない時間（秒）</cwp.setting.medical.salvagewait>
+  <cwp.setting.medical.salvagewait.desc>プレイヤーが手放した物や、乗組員が艦外から持ち帰った物は、この秒数が経つまで分解しません。</cwp.setting.medical.salvagewait.desc>
   <cwp.setting.medical.learn>治療から学ぶ</cwp.setting.medical.learn>
   <cwp.setting.medical.learn.desc>2回効かなかったアイテムは、そのラウンドでは同じ症状に使いません。</cwp.setting.medical.learn.desc>
   <cwp.setting.medical.foreignweight>他のMODのアイテムの重み</cwp.setting.medical.foreignweight>
+  <cwp.setting.medical.foreignweight.desc>同じ症状に既知の治療薬がある場合、他のMODの薬の評価に上限を設けます。1では評価を下げません。</cwp.setting.medical.foreignweight.desc>
   <cwp.setting.medical.settle>効果を判断するまでの時間（秒）</cwp.setting.medical.settle>
+  <cwp.setting.medical.settle.desc>薬を使ってから効果を判定するまでの待ち時間です。持続効果がある場合はさらに待ちます。</cwp.setting.medical.settle.desc>
   <cwp.setting.medical.derive>不明なアイテムを推定</cwp.setting.medical.derive>
   <cwp.setting.medical.derive.desc>用途の書かれていない他のMODの医療アイテムを、実際の効果に応じて使います。</cwp.setting.medical.derive.desc>
   <cwp.setting.medical.derivedweight>推定したアイテムの重み</cwp.setting.medical.derivedweight>
+  <cwp.setting.medical.derivedweight.desc>同じ症状に明示された治療法がある場合、効果から推定した治療薬の相対評価に上限を設けます。</cwp.setting.medical.derivedweight.desc>
   <cwp.setting.medical.verify>治療を検証</cwp.setting.medical.verify>
   <cwp.setting.medical.verify.desc>治療を選ぶ前に、実際の効果と照らし合わせて確認します。</cwp.setting.medical.verify.desc>
   <cwp.setting.medical.dressings>古い包帯とギプス</cwp.setting.medical.dressings>
   <cwp.setting.medical.dressings.desc>平穏なときの回診で、不要になった汚れた包帯を外し、傷があれば新しいものに替え、骨折が治ったギプスを外します。どれも着けている間ずっと歩みが遅くなります。骨折を支えているものはそのままです。オフ：2.25.2 と同じ。</cwp.setting.medical.dressings.desc>
   <cwp.setting.medical.caregivers>医療担当の決め方</cwp.setting.medical.caregivers>
+  <cwp.setting.medical.caregivers.desc>医療担当を救護用の設定に従って選ぶか、緊急時にはほかの乗組員にも技能に応じて救護を任せるかを選びます。</cwp.setting.medical.caregivers.desc>
   <cwp.setting.outsiderescue.enabled>有効</cwp.setting.outsiderescue.enabled>
   <cwp.setting.outsiderescue.enabled.desc>ボットが、艦の外で倒れている人を救助します。</cwp.setting.outsiderescue.enabled.desc>
   <cwp.setting.outsiderescue.range>範囲</cwp.setting.outsiderescue.range>
+  <cwp.setting.outsiderescue.range.desc>水中で倒れた仲間を助けに行く際の、潜水艦からの最大距離をpxで指定します。</cwp.setting.outsiderescue.range.desc>
   <cwp.setting.outsiderescue.hostilegap>敵との距離</cwp.setting.outsiderescue.hostilegap>
+  <cwp.setting.outsiderescue.hostilegap.desc>水中の負傷者からこの距離以内に敵がいる場合、救助者は待機します。単位はpxです。</cwp.setting.outsiderescue.hostilegap.desc>
   <cwp.setting.outsiderescue.grip>胴体をつかむ</cwp.setting.outsiderescue.grip>
   <cwp.setting.outsiderescue.grip.desc>水中で引いている相手の胴体もつかみます。</cwp.setting.outsiderescue.grip.desc>
   <cwp.setting.outsiderescue.fullphysics>引きずる間は完全な物理演算</cwp.setting.outsiderescue.fullphysics>
@@ -885,8 +1192,11 @@
   <cwp.setting.rounds.enabled>有効</cwp.setting.rounds.enabled>
   <cwp.setting.rounds.enabled.desc>平穏なときに、医者が乗組員を1人ずつ訪ねて診察します。</cwp.setting.rounds.enabled.desc>
   <cwp.setting.rounds.interval>回診の間隔（秒）</cwp.setting.rounds.interval>
+  <cwp.setting.rounds.interval.desc>最初の回診を開始するまでの時間と、次の回診を始めるまでの最短間隔です。</cwp.setting.rounds.interval.desc>
   <cwp.setting.rounds.every>再び訪ねるまでの時間（秒）</cwp.setting.rounds.every>
+  <cwp.setting.rounds.every.desc>一度診察した乗組員を次の回診で訪ねるまで、この秒数だけ間隔を空けます。</cwp.setting.rounds.every.desc>
   <cwp.setting.rounds.examine>診察の時間（秒）</cwp.setting.rounds.examine>
+  <cwp.setting.rounds.examine.desc>回診で医療担当が乗組員1人の診察にかける時間です。</cwp.setting.rounds.examine.desc>
   <cwp.setting.rounds.players>プレイヤーも回診</cwp.setting.rounds.players>
   <cwp.setting.rounds.players.desc>プレイヤーも回診します。</cwp.setting.rounds.players.desc>
   <cwp.setting.rounds.passengers>乗客も回診</cwp.setting.rounds.passengers>
@@ -896,21 +1206,31 @@
   <cwp.setting.bloodbank.enabled>有効</cwp.setting.bloodbank.enabled>
   <cwp.setting.bloodbank.enabled.desc>医者が採血して、艦内の血液パックを保ちます。</cwp.setting.bloodbank.enabled.desc>
   <cwp.setting.bloodbank.perperson>1人あたりのパック数</cwp.setting.bloodbank.perperson>
+  <cwp.setting.bloodbank.perperson.desc>血液型が分かっている乗組員1人につき、適合する血液パックをこの数だけ確保します。</cwp.setting.bloodbank.perperson.desc>
   <cwp.setting.bloodbank.oneg>O-の取り置き</cwp.setting.bloodbank.oneg>
+  <cwp.setting.bloodbank.oneg.desc>乗客や血液型未検査の乗組員がいる場合、この数のO-型血液パックを取り置きます。それ以外は1つです。</cwp.setting.bloodbank.oneg.desc>
   <cwp.setting.bloodbank.cooldown>採血の間隔（秒）</cwp.setting.bloodbank.cooldown>
+  <cwp.setting.bloodbank.cooldown.desc>採血後、同じ人から再び採血できるようになるまでの待ち時間です。</cwp.setting.bloodbank.cooldown.desc>
   <cwp.setting.bloodbank.players>プレイヤーから採血</cwp.setting.bloodbank.players>
+  <cwp.setting.bloodbank.players.desc>プレイヤーに献血の許可を求めるか、採血対象から常に外すかを選びます。</cwp.setting.bloodbank.players.desc>
   <cwp.setting.bloodbank.passengers>乗客から採血</cwp.setting.bloodbank.passengers>
+  <cwp.setting.bloodbank.passengers.desc>緊急時だけ乗客から採血するか、常に採血対象から外すかを選びます。</cwp.setting.bloodbank.passengers.desc>
   <cwp.setting.bloodbank.unfit>採血できない症状</cwp.setting.bloodbank.unfit>
+  <cwp.setting.bloodbank.unfit.desc>症状が少しでもある間は採血を見送る状態異常のIDを、カンマで区切って指定します。</cwp.setting.bloodbank.unfit.desc>
   <cwp.setting.bloodbank.missions>血液が必要な任務</cwp.setting.bloodbank.missions>
+  <cwp.setting.bloodbank.missions.desc>護衛任務以外に血液の備蓄を増やす任務のIDを、カンマで区切って指定します。</cwp.setting.bloodbank.missions.desc>
   <cwp.setting.scanner.enabled>有効</cwp.setting.scanner.enabled>
   <cwp.setting.scanner.enabled.desc>医療担当が、充電済みのヘルススキャナーを持ちます。</cwp.setting.scanner.enabled.desc>
   <cwp.setting.scanner.priority>優先度</cwp.setting.scanner.priority>
+  <cwp.setting.scanner.priority.desc>高いほど、ヘルススキャナーの電池補充を優先します。</cwp.setting.scanner.priority.desc>
   <cwp.setting.scanner.helmet>スキャナーよりヘルメット</cwp.setting.scanner.helmet>
   <cwp.setting.scanner.helmet.desc>ヘルメットが必要な間は、ヘルメットをかぶり、スキャナーはバッグに入れます。</cwp.setting.scanner.helmet.desc>
   <cwp.setting.scanner.wait>バッテリーを待つ時間（秒）</cwp.setting.scanner.wait>
+  <cwp.setting.scanner.wait.desc>医師はこの秒数だけ電池が届くのを待ち、届かなければ自分で取りに行きます。</cwp.setting.scanner.wait.desc>
   <cwp.setting.scanner.spares>予備も充電</cwp.setting.scanner.spares>
   <cwp.setting.scanner.spares.desc>基地にある予備のスキャナーも充電しておきます。</cwp.setting.scanner.spares.desc>
   <cwp.setting.scanner.below>セルを交換する残量（%）</cwp.setting.scanner.below>
+  <cwp.setting.scanner.below.desc>ヘルススキャナーの電池残量がこの割合を下回ると、交換用の電池を探します。</cwp.setting.scanner.below.desc>
   <cwp.setting.scanner.players>プレイヤーのスキャナー</cwp.setting.scanner.players>
   <cwp.setting.scanner.players.desc>プレイヤーのスキャナーが空になったら、セルを届けます。</cwp.setting.scanner.players.desc>
   <cwp.setting.surgery.enabled>有効</cwp.setting.surgery.enabled>
@@ -920,6 +1240,7 @@
   <cwp.setting.surgery.shock>ショック用ベッド</cwp.setting.surgery.shock>
   <cwp.setting.surgery.shock.desc>ショック状態の患者をベッドのそばに運びます。</cwp.setting.surgery.shock.desc>
   <cwp.setting.surgery.surgery>手術に運ぶ対象</cwp.setting.surgery.surgery>
+  <cwp.setting.surgery.surgery.desc>手術が必要な患者のうち、倒れた人だけをベッドへ運ぶか、全員を対象にするか、搬送を止めるかを選びます。</cwp.setting.surgery.surgery.desc>
   <cwp.setting.surgery.walk>ベッドまで歩く</cwp.setting.surgery.walk>
   <cwp.setting.surgery.walk.desc>歩ける患者には歩いてもらいます。</cwp.setting.surgery.walk.desc>
   <cwp.setting.surgery.lie>横になる</cwp.setting.surgery.lie>
@@ -931,25 +1252,39 @@
   <cwp.setting.surgery.tellplayers>プレイヤーに伝える</cwp.setting.surgery.tellplayers>
   <cwp.setting.surgery.tellplayers.desc>患者のプレイヤーに、ベッドまで来るよう伝えます。</cwp.setting.surgery.tellplayers.desc>
   <cwp.setting.surgery.reach>到着とみなす範囲</cwp.setting.surgery.reach>
+  <cwp.setting.surgery.reach.desc>ベッドの有効範囲にこの割合まで近づくと、治療位置に到着したとみなします。</cwp.setting.surgery.reach.desc>
   <cwp.setting.surgery.keep>とどまる範囲</cwp.setting.surgery.keep>
+  <cwp.setting.surgery.keep.desc>ベッドの有効範囲に対してこの割合の距離内なら、患者の位置を調整し直しません。</cwp.setting.surgery.keep.desc>
   <cwp.setting.surgery.margin>余裕（秒）</cwp.setting.surgery.margin>
+  <cwp.setting.surgery.margin.desc>予測される生存時間が搬送時間とこの余裕の合計に満たない場合、その場で処置します。</cwp.setting.surgery.margin.desc>
   <cwp.setting.surgery.wait>待ち時間（秒）</cwp.setting.surgery.wait>
+  <cwp.setting.surgery.wait.desc>意識のあるボットはベッドのそばでこの秒数待ち、手術が始まらなければ作業に戻ります。</cwp.setting.surgery.wait.desc>
   <cwp.setting.surgery.recall>呼び戻し（秒）</cwp.setting.surgery.recall>
+  <cwp.setting.surgery.recall.desc>手術を待っても誰も来なかった場合、同じけがではこの秒数が経つまで再びベッドへ向かいません。</cwp.setting.surgery.recall.desc>
   <cwp.setting.surgery.cooldown>再実行までの時間（秒）</cwp.setting.surgery.cooldown>
+  <cwp.setting.surgery.cooldown.desc>搬送や手術がうまくいかなかった場合、再試行までこの秒数だけ待ちます。</cwp.setting.surgery.cooldown.desc>
   <cwp.setting.surgery.surgeryeta>引きずる最長時間（秒）</cwp.setting.surgery.surgeryeta>
+  <cwp.setting.surgery.surgeryeta.desc>手術のために患者をベッドまで引いていく時間がこの秒数を超える場合、搬送を見送ります。</cwp.setting.surgery.surgeryeta.desc>
   <cwp.setting.surgery.operate>手術する</cwp.setting.surgery.operate>
   <cwp.setting.surgery.operate.desc>ボットが medical.xml の手術を行います。作業ボードの種類 job が必要で、ボードがオフ、計算だけ、または job がない場合、CWPの手術はありません（開いたままの切開部については、引き続き無線で助けを呼びます）。オフ：患者をベッドのそばに運ぶだけ。</cwp.setting.surgery.operate.desc>
   <cwp.setting.surgery.inplace>その場で手術</cwp.setting.surgery.inplace>
+  <cwp.setting.surgery.inplace.desc>使用できるベッドがない場合、意識のない患者をその場で手術するか、必ずベッドを使うかを選びます。</cwp.setting.surgery.inplace.desc>
   <cwp.setting.surgery.skillopen>切開に必要なスキル</cwp.setting.surgery.skillopen>
+  <cwp.setting.surgery.skillopen.desc>切開、開創、縫合に必要な最低医療スキルです。Neurotraumaでは手術スキルを使います。</cwp.setting.surgery.skillopen.desc>
   <cwp.setting.surgery.skilldeep>深部の処置に必要なスキル</cwp.setting.surgery.skilldeep>
+  <cwp.setting.surgery.skilldeep.desc>骨の穿孔や固定、脊髄へのインプラント挿入に必要な最低スキルです。</cwp.setting.surgery.skilldeep.desc>
   <cwp.setting.surgery.procedures>手術の種類</cwp.setting.surgery.procedures>
+  <cwp.setting.surgery.procedures.desc>medical.xml の手術IDをカンマで区切り、ボットに許可する手術を指定します。allですべて許可します。</cwp.setting.surgery.procedures.desc>
   <cwp.setting.surgery.kit>手術キットの器具</cwp.setting.surgery.kit>
   <cwp.setting.surgery.kit.desc>手術キットの中の器具も数えます。</cwp.setting.surgery.kit.desc>
   <cwp.setting.surgery.closeup>縫合を引き継ぐ</cwp.setting.surgery.closeup>
   <cwp.setting.surgery.closeup.desc>切開したまま残された患者を、別の人が縫合します。</cwp.setting.surgery.closeup.desc>
   <cwp.setting.surgery.closeupdelay>縫合を引き継ぐまでの時間（秒）</cwp.setting.surgery.closeupdelay>
+  <cwp.setting.surgery.closeupdelay.desc>執刀者が傷口を開いたまま離れた場合、この秒数後に別の人を縫合に向かわせます。</cwp.setting.surgery.closeupdelay.desc>
   <cwp.setting.surgery.shockabort>中止するショックの強さ</cwp.setting.surgery.shockabort>
+  <cwp.setting.surgery.shockabort.desc>外傷性ショックがこの値に達すると、手術を中止して傷口を縫合します。</cwp.setting.surgery.shockabort.desc>
   <cwp.setting.surgery.maxattempts>手順ごとの最大試行回数</cwp.setting.surgery.maxattempts>
+  <cwp.setting.surgery.maxattempts.desc>同じ手順をこの回数試しても効果がない場合、その手順を打ち切ります。</cwp.setting.surgery.maxattempts.desc>
   <cwp.setting.surgery.outsiders>部外者も手術</cwp.setting.surgery.outsiders>
   <cwp.setting.surgery.outsiders.desc>「完全な手当て」の対象で倒れている乗客を、仲間と同じように手術します。</cwp.setting.surgery.outsiders.desc>
   <cwp.setting.surgery.arrestfirst>心停止を優先</cwp.setting.surgery.arrestfirst>
@@ -965,7 +1300,9 @@
   <cwp.setting.triage.enabled>有効</cwp.setting.triage.enabled>
   <cwp.setting.triage.enabled.desc>どれだけ早く悪化するかで、患者の順番を決めます。</cwp.setting.triage.enabled.desc>
   <cwp.setting.triage.soon>緊急とみなす時間（秒）</cwp.setting.triage.soon>
+  <cwp.setting.triage.soon.desc>現時点の活力が高くても、この秒数以内に意識を失う見込みの患者は緊急扱いにします。</cwp.setting.triage.soon.desc>
   <cwp.setting.triage.horizon>予測する時間（秒）</cwp.setting.triage.horizon>
+  <cwp.setting.triage.horizon.desc>この時間内に死亡するおそれのある患者を優先します。</cwp.setting.triage.horizon.desc>
   <cwp.setting.triage.vitals>Neurotraumaのバイタルサイン</cwp.setting.triage.vitals>
   <cwp.setting.triage.vitals.desc>活力に関係なく、Neurotraumaのバイタルサインを考慮します。</cwp.setting.triage.vitals.desc>
   <cwp.setting.triage.arrest>心停止の予測</cwp.setting.triage.arrest>
@@ -973,11 +1310,15 @@
   <cwp.setting.watch.enabled>有効</cwp.setting.watch.enabled>
   <cwp.setting.watch.enabled.desc>自然に治る小さな傷は、治療せずにまず様子を見ます。</cwp.setting.watch.enabled.desc>
   <cwp.setting.watch.rise>悪化とみなす速さ</cwp.setting.watch.rise>
+  <cwp.setting.watch.rise.desc>症状の強さが1分あたりこの数値を超えて増すと、悪化と判断します。</cwp.setting.watch.rise.desc>
   <cwp.setting.watch.hold>治療に切り替えた後の維持時間（秒）</cwp.setting.watch.hold>
+  <cwp.setting.watch.hold.desc>経過観察から治療へ切り替えた後は、この秒数が経つまで観察のみに戻しません。</cwp.setting.watch.hold.desc>
   <cwp.setting.watch.recheck>小さくなるべき時間（秒）</cwp.setting.watch.recheck>
+  <cwp.setting.watch.recheck.desc>この時間内に十分な改善がなければ治療を始めます。medical.xml の症状別指定が優先されます。</cwp.setting.watch.recheck.desc>
   <cwp.setting.watch.players>プレイヤーも経過観察</cwp.setting.watch.players>
   <cwp.setting.watch.players.desc>プレイヤーの傷も様子を見ます。</cwp.setting.watch.players.desc>
   <cwp.setting.watch.reserve>危険時に残す薬</cwp.setting.watch.reserve>
+  <cwp.setting.watch.reserve.desc>薬ごとに最後のこの数を危険な状態の患者用に残します。0では取り置きません。</cwp.setting.watch.reserve.desc>
   <cwp.setting.doorways.enabled>有効</cwp.setting.doorways.enabled>
   <cwp.setting.doorways.enabled.desc>ドアの譲り合い、通った後に閉めること、外部ドアの見回り。</cwp.setting.doorways.enabled.desc>
   <cwp.setting.doorways.courtesy>譲り合い</cwp.setting.doorways.courtesy>
@@ -987,21 +1328,27 @@
   <cwp.setting.doorways.closebehind>通ったら閉める</cwp.setting.doorways.closebehind>
   <cwp.setting.doorways.closebehind.desc>最後に通ったボットが閉めます。</cwp.setting.doorways.closebehind.desc>
   <cwp.setting.doorways.delay>閉めるまでの時間（秒）</cwp.setting.doorways.delay>
+  <cwp.setting.doorways.delay.desc>出口が開いたままこの秒数使われなければ、乗組員を閉めに向かわせます。</cwp.setting.doorways.delay.desc>
   <cwp.setting.doorways.priority>優先度</cwp.setting.doorways.priority>
+  <cwp.setting.doorways.priority.desc>高いほど、開けたままの出口を閉める仕事を優先します。</cwp.setting.doorways.priority.desc>
   <cwp.setting.doorways.idlespread>手の空いた乗組員を分散</cwp.setting.doorways.idlespread>
   <cwp.setting.doorways.idlespread.desc>手の空いたボットは、同じく手の空いた仲間が少ない部屋を選び、出入り口やはしごの上に立ちません。</cwp.setting.doorways.idlespread.desc>
   <cwp.setting.helm.enabled>有効</cwp.setting.helm.enabled>
   <cwp.setting.helm.enabled.desc>艦が動いているときにあなたが舵を離れると、自動操縦が位置を維持し、ボットが舵を取ります。</cwp.setting.helm.enabled.desc>
   <cwp.setting.helm.priority>優先度</cwp.setting.helm.priority>
+  <cwp.setting.helm.priority.desc>潜水艦の位置を維持するためにボットを操舵席へ向かわせる優先度です。</cwp.setting.helm.priority.desc>
   <cwp.setting.helm.delay>待ち時間（秒）</cwp.setting.helm.delay>
+  <cwp.setting.helm.delay.desc>手動操舵で航行中にプレイヤーが操舵席を離れた場合、この秒数後に位置維持に切り替えます。</cwp.setting.helm.delay.desc>
   <cwp.setting.helm.outside>誰かが外に出たとき</cwp.setting.helm.outside>
   <cwp.setting.helm.outside.desc>誰かが艦の外に出たときにも同じようにします。</cwp.setting.helm.outside.desc>
   <cwp.setting.helm.crew>ボットを送る</cwp.setting.helm.crew>
   <cwp.setting.helm.crew.desc>ボットも舵に送ります。オフ：自動操縦が位置を維持するだけ。</cwp.setting.helm.crew.desc>
   <cwp.setting.helm.speed>航行中とみなす速度（m/s）</cwp.setting.helm.speed>
+  <cwp.setting.helm.speed.desc>操舵席が無人になったとき、この速度を超えていれば航行中とみなします。</cwp.setting.helm.speed.desc>
   <cwp.setting.trail.enabled>有効</cwp.setting.trail.enabled>
   <cwp.setting.trail.enabled.desc>艦に戻ってきたボットが、報告して部屋に落ち着きます。</cwp.setting.trail.enabled.desc>
   <cwp.setting.trail.report>報告の間隔（秒）</cwp.setting.trail.report>
+  <cwp.setting.trail.report.desc>帰艦中に進捗を無線で報告する間隔です。0では立ち往生したときと帰艦時だけ知らせます。</cwp.setting.trail.report.desc>
   <cwp.setting.trail.settle>部屋に落ち着く</cwp.setting.trail.settle>
   <cwp.setting.trail.settle.desc>艦に戻ったら、ハッチやエアロックにとどまらず、きちんとした部屋まで進みます。</cwp.setting.trail.settle.desc>
   <cwp.setting.selfrescue.enabled>有効</cwp.setting.selfrescue.enabled>
@@ -1011,7 +1358,9 @@
   <cwp.setting.selfrescue.cutwalls>外から壁を切る</cwp.setting.selfrescue.cutwalls>
   <cwp.setting.selfrescue.cutwalls.desc>艦の外で引っかかったボットが、艦体を切ることがあります。</cwp.setting.selfrescue.cutwalls.desc>
   <cwp.setting.selfrescue.breachafter>切るまでの引っかかり回数</cwp.setting.selfrescue.breachafter>
+  <cwp.setting.selfrescue.breachafter.desc>艦内では同じ場所でこの回数立ち往生してから、ドアの切断を試みます。</cwp.setting.selfrescue.breachafter.desc>
   <cwp.setting.selfrescue.blockseconds>ふさがれたとみなす時間（秒）</cwp.setting.selfrescue.blockseconds>
+  <cwp.setting.selfrescue.blockseconds.desc>通れなかった経路をこの秒数避け、別の道を探します。0で一時的な通行制限を止めます。</cwp.setting.selfrescue.blockseconds.desc>
   <cwp.setting.selfrescue.clearitems>物をどける</cwp.setting.selfrescue.clearitems>
   <cwp.setting.selfrescue.clearitems.desc>道をふさいでいる物を運び出します。</cwp.setting.selfrescue.clearitems.desc>
   <cwp.setting.selfrescue.nudge>少し動かす</cwp.setting.selfrescue.nudge>
@@ -1037,7 +1386,9 @@
   <cwp.setting.teamwork.ashore>前哨基地で倒れた人を連れ戻す</cwp.setting.teamwork.ashore>
   <cwp.setting.teamwork.ashore.desc>友好的な前哨基地にドッキング中、中で倒れたプレイヤーや乗組員をボットが艦内へ運ぶ。近くに敵がいれば行かない。オフ：誰も行かない。</cwp.setting.teamwork.ashore.desc>
   <cwp.setting.teamwork.skillgap>スキルの差（%）</cwp.setting.teamwork.skillgap>
+  <cwp.setting.teamwork.skillgap.desc>手伝う人の成功率が担当者より何ポイント高ければ交代するかを決めます。</cwp.setting.teamwork.skillgap.desc>
   <cwp.setting.teamwork.range>範囲（m）</cwp.setting.teamwork.range>
+  <cwp.setting.teamwork.range.desc>作業地点からこの距離以内にいる人を手伝いの候補にします。</cwp.setting.teamwork.range.desc>
   <cwp.setting.partners.medic>治療中の補佐</cwp.setting.partners.medic>
   <cwp.setting.partners.medic.desc>負傷者の手当て中、足りない物をボットが持ってきて、命を救う物と残り時間を知らせる。患者はあなたのまま。</cwp.setting.partners.medic.desc>
   <cwp.setting.partners.spotter>砲座の観測手</cwp.setting.partners.spotter>
@@ -1059,8 +1410,11 @@
   <cwp.setting.lending.askplayers>プレイヤーに頼む</cwp.setting.lending.askplayers>
   <cwp.setting.lending.askplayers.desc>プレイヤーしか持っていないとき、無線で頼みます。</cwp.setting.lending.askplayers.desc>
   <cwp.setting.lending.wait>待ち時間（秒）</cwp.setting.lending.wait>
+  <cwp.setting.lending.wait.desc>必要な物をプレイヤーだけが持っている場合、貸してほしいと頼み、この秒数だけ受け渡しを待ちます。</cwp.setting.lending.wait.desc>
   <cwp.setting.homestock.stationkeep>前哨基地に残す量</cwp.setting.homestock.stationkeep>
+  <cwp.setting.homestock.stationkeep.desc>前哨基地に品目別の備蓄目標がない場合、潜水艦へ補給する際にこの数を基地に残します。</cwp.setting.homestock.stationkeep.desc>
   <cwp.setting.homestock.maxjobs>同時に行う仕事の数</cwp.setting.homestock.maxjobs>
+  <cwp.setting.homestock.maxjobs.desc>備蓄を補うために作業ボードへ同時に出す運搬依頼の件数を制限します。</cwp.setting.homestock.maxjobs.desc>
   <cwp.setting.homestock.append>自分の目標を標準に追加</cwp.setting.homestock.append>
   <cwp.setting.homestock.append.desc>あなたが書いた &lt;Target&gt; の行を、内蔵の目標と置き換えずに追加します。オフ：あなたの行が内蔵のリスト全体を置き換えます。</cwp.setting.homestock.append.desc>
   <!-- 2.22.8 (C0, SPEC-2.22.8 §8, FIXPLAN-1218 §3.1-§3.3) -->

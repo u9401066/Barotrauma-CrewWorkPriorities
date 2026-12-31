@@ -74,4 +74,9 @@
   <cwpline.care.guests>這趟有乘客同行：[names]。誰受傷了就叫他來找我。</cwpline.care.guests>
   <!-- 2.26.0: a player's watched wounds got clearly worse since he was told (Watch.Say); [what] up to three of them by name. -->
   <cwpline.care.mild.again>[player]，你的[what]我看著，現在不用藥；變嚴重我馬上過去。</cwpline.care.mild.again>
+  <cwpline.care.used>我已對[patient]使用[item]。</cwpline.care.used>
+  <cwpline.care.air>我用甦醒球幫[patient]供氧了。</cwpline.care.air>
+  <cwpline.care.cpr>我正在替[patient]做心肺復甦！</cwpline.care.cpr>
+  <cwpline.care.delivered>我把[item]交給[patient]了。</cwpline.care.delivered>
+  <cwpline.care.moved>我已把[patient]送到[room]。</cwpline.care.moved>
 </infotexts>

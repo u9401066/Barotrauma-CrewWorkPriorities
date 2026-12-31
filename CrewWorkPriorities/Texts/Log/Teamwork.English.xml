@@ -25,6 +25,10 @@
   <cwplog.7677d53d>the helper can't move</cwplog.7677d53d>
   <cwplog.8a3b2b74>not finished (called to something more urgent, or can't do it)</cwplog.8a3b2b74>
   <cwplog.df243ca5>done ([0])</cwplog.df243ca5>
+  <!-- Teamwork/Conversation/Conversation.cs -->
+  <cwplog.2989adbe>Conversation</cwplog.2989adbe>
+  <!-- Teamwork/Conversation/CrewDecisions.cs -->
+  <cwplog.7fdb1c15>Crew decision</cwplog.7fdb1c15>
   <!-- Teamwork/Lending/Lending.Board.cs -->
   <cwplog.9233ecb4>[0] didn't bring [1] to [2] ([3])</cwplog.9233ecb4>
   <!-- Teamwork/Lending/Lending.cs -->

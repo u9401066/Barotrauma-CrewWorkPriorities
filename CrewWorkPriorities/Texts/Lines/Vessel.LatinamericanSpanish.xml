@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2 K3 bot lines (the enemy vessel: the boarding party, the extraction, the risk abort). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <cwpline.vessel.board>¡[player], voy a abordar contigo! ¡Te cubro!</cwpline.vessel.board>
+  <cwpline.vessel.extract>¡Voy a sacar a [name] a rastras del submarino enemigo!</cwpline.vessel.extract>
+  <cwpline.vessel.abort>¡Es demasiado peligroso estar en [room] ([why])! ¡Me retiro!</cwpline.vessel.abort>
+  <cwpline.vessel.retreat>Aquí es demasiado peligroso. Vuelvo a nuestro submarino.</cwpline.vessel.retreat>
+  <!-- 2.22.5 (C0 for K1, SPEC-2.22.5 §9): open-water backup. -->
+  <cwpline.water.ask>¡Hay [n] enemigos rodeando a [charge]! ¡Necesitamos refuerzos!</cwpline.water.ask>
+  <cwpline.water.go>¡Salgo con armas para apoyar a [charge]!</cwpline.water.go>
+  <cwpline.water.off>[charge], asunto resuelto. Nos quedamos a bordo.</cwpline.water.off>
+  <cwpline.water.nobody>[player], nadie a bordo puede salir a ayudarte ([why]). ¡Vuelve al submarino!</cwpline.water.nobody>
+  <cwpline.water.why.stay>orden de permanecer a bordo por estar al alcance de torretas enemigas</cwpline.water.why.stay>
+  <!-- 2.22.10 (C0, SPEC-2.22.10 §9): the open-water backup reasons as ids (K2 replaces the free-text why). -->
+  <cwpline.water.why.lane>en la línea de tiro</cwpline.water.why.lane>
+  <cwpline.water.why.risk>demasiado peligroso ahí fuera</cwpline.water.why.risk>
+  <cwpline.water.why.busy>todos están ocupados</cwpline.water.why.busy>
+  <cwpline.water.why.nobody>nadie puede salir</cwpline.water.why.nobody>
+</infotexts>

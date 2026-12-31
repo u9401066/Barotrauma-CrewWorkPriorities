@@ -25,6 +25,9 @@ namespace CrewWorkPriorities
         {
             public double At;
             public readonly HashSet<Identifier> Seen = new HashSet<Identifier>();
+            public DoseChoice Dose;
+            public HashSet<Affliction> Declined;
+            public double AskAfter;
         }
 
         /// <summary>Looked over again (for something new and serious) at most this often.</summary>
@@ -82,7 +85,7 @@ namespace CrewWorkPriorities
             {
                 if (suitability[id] <= 0f) { continue; }
                 int aboard = CrewStock(p, id);
-                if (!Rationed(aboard, Settings.Reserve, MedicalKnowledge.IsReusable(id))) { continue; }
+                if (!Rationed(aboard, Settings.Reserve, MedicalKnowledge.IsReusable(id)) || AllowedDose(p, medic, id, aboard)) { continue; }
                 suitability.Remove(id);
                 // None aboard isn't kept for anyone (only no "I need X" for something that isn't there).
                 if (aboard > 0 && keptFor.Add((p, id)))
@@ -103,9 +106,12 @@ namespace CrewWorkPriorities
         /// <see cref="Ration"/> would keep this supply from the passenger now (not urgent, the last few aboard). The step
         /// engine asks before a first step: no bandage goes on for a cast the crew keeps.
         /// </summary>
-        internal static bool Keeps(Character p, Character medic, Identifier item) =>
-            Settings.Report && Settings.Reserve > 0 && medic != p && TreatedNow(p) && !Urgent(p) && !ForMission(p) &&
-            Rationed(CrewStock(p, item), Settings.Reserve, MedicalKnowledge.IsReusable(item));
+        internal static bool Keeps(Character p, Character medic, Identifier item)
+        {
+            if (!Settings.Report || Settings.Reserve <= 0 || medic == p || !TreatedNow(p) || Urgent(p) || ForMission(p)) { return false; }
+            int aboard = CrewStock(p, item);
+            return Rationed(aboard, Settings.Reserve, MedicalKnowledge.IsReusable(item)) && !AllowedDose(p, medic, item, aboard);
+        }
 
         /// <summary>
         /// Kept for the crew: the last <paramref name="reserve"/> of a supply; never a reusable device
@@ -155,8 +161,18 @@ namespace CrewWorkPriorities
             chart.At = now;
             var fresh = first ? found : found.Where(f => !chart.Seen.Contains(f.Affliction.Identifier) && f.Affliction.Strength >= NewProblem).ToList();
             foreach (var f in found) { chart.Seen.Add(f.Affliction.Identifier); }
-            if (!first && fresh.Count == 0) { return; }
+            if (first || fresh.Count > 0) { Report(p, medic, urgent, first, found, fresh); }
 
+            // One question per bedside exam. A skipped case can return without repeating the whole report.
+            if (!urgent && medic.CanInteractWith(p))
+            {
+                try { OfferDose(chart, p, medic, found); }
+                catch (Exception e) { ModLog.Error("Passengers.OfferDose", e); }
+            }
+        }
+
+        private static void Report(Character p, Character medic, bool urgent, bool first, List<MedicalKnowledge.Finding> found, List<MedicalKnowledge.Finding> fresh)
+        {
             var o = Triage.Of(p);
             string when = o.Death < Triage.Settings.Horizon ? $"照現在的情況約 {Math.Max(o.Death, 1):0} 秒內有生命危險。" : "";
             string problems = fresh.Count == 0 ? "沒有要處理的傷病" : string.Join("、", fresh.Take(Listed).Select(Line)) + (fresh.Count > Listed ? $" 等 {fresh.Count} 項" : "");

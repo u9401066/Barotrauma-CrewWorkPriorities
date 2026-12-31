@@ -117,5 +117,9 @@ namespace CrewWorkPriorities
         RackLoad = 54,
         /// <summary>2.25.0 (W3): going back aboard from an outpost because work waits there (OutpostHands; a BoardJob).</summary>
         BackAboard = 60,
+        /// <summary>One idle speaker walking to the listener for a routine report.</summary>
+        Conversation = 61,
+        /// <summary>Processing one approved batch of freshly mined ore.</summary>
+        OreChoice = 62,
     }
 }

@@ -1,82 +1,82 @@
-[b]Crew Work Priorities 2.26.2 — Release Notes[/b]
-24 December 2026 · replaces 2.26.1
+[b]Crew Work Priorities 2.27.0[/b]
+31 December 2026 · Changes since 2.26.2
 
-This release repairs what the first evening of 2.26.1 showed, brings back functions that later versions had lost, and makes ship and own station (Home & Harbor) one home that crew and residents run together.
+Keep your cargo racks free and let the crew keep sorting everything else. In an emergency you can see who is helping each patient, who is on the way and what is holding them up.
 
 [b]New[/b]
 [list]
-[*][b]Ship and station supply each other.[/b] Each side keeps its own need first. A young station gets oxygen, energy, food and arms; ores and materials go to where things are made.
-[*][b]Residents work beside the crew.[/b] They change oxygen tanks and generator fuel, tidy up, clean and haul by the crate. Their own desks, a player talking to them and any danger come first.
-[*][b]Used-up things are taken apart.[/b] Refillable ones are kept up to the need. Anything useful, valuable or placed by you is left alone.
-[*][b]The station's manager reports to you[/b] after docking, at once when power, air or a life is in danger, and on !status.
-[*][b]Two bots swap what they wear, backpacks included.[/b] The medical backpack goes to the medic. What you gave a bot is changed only for a real need, and he tells you why.
-[*][b]Gear from your own station.[/b] Docked there, bots change into better clothes, armour, bags and tools and fill their kit.
+[*]In a round, open [b]ESC → CWP Settings[/b]. Choose a category or Switches only. Show descriptions below the options, or search all tabs by name, key or explanation.
+[*][b]Logistics → Cargo and racks[/b] has three switches. Suits and turret ammo boxes stay off racks by default. You can allow either separately or silence the question at trading outposts.
+[*]The crew member who treated a patient, started CPR, delivered supplies or moved them reports the action. Toggle Report care actions under medical reports.
+[*]Click Yes, No or Skip in a private crew question about cargo space, a passenger’s last dose or a batch of ore. No chat entry needed. Your settings stay in the menu.
+[*]Use [b]!cargo status[/b] to check space. At a trading outpost, [b]!cargo clear[/b] asks free hands to move gear to suitable storage. You can help. [b]!cargo skip[/b] cancels the work and reservation and stops reminders for this visit.
+[*]In F3, [b]cwp_board emergency[/b] lists the lead rescuer for each emergency, anyone bringing medicine or moving the patient, the time left when known, and reasons for delays.
+[*]Crew dialogue, chat commands and settings in Spanish for Spain (!lang es) and Latin America (!lang latam).
+[*]Your mods and cwp_mods show how CWP handles your mod list. Settings that need a missing mod are greyed out.
 [/list]
-[b]Back again[/b]
+[b]Improved[/b]
 [list]
-[*]Crates on shelves and pallets, and boxes in cabinets, are storage once the cabinets are full.
-[*]Spare diving suits are hung on small craft, for example the Crate Transport Mule.
+[*]The crew weighs travel time, skill and handover time when choosing who treats a patient. Routine blood typing makes way for emergency care. Urgent blood bank checks still run.
+[*]With Neurotrauma the crew rechecks sudden arrest, changes in oxygen and stasis, and treatments given by players. A medic can start CPR between doses without giving the next dose early.
+[*]One rotating watch covers the ship at sea and in port. An idle crewmate can walk over for a routine report. Alarms and calls for help go out immediately.
+[*]Open a cabinet and say !cabinet keep to reserve it for players. At a Home & Harbor station, the crew reports when storage is full and keeps supplies where they are needed.
 [/list]
 [b]Fixed[/b]
 [list]
-[*]Bots no longer collect several guns or carry rounds that don't fit.
-[*]The crew leaves a bot alone while you change its gear, and for two minutes after.
-[*]A creature that only swims outside no longer stops the whole station. Generators and oxygen are served during an alarm.
-[*]A welder keeps the breach he was sent to; guns no longer stand empty for a patient nobody can help.
-[*]With your own shuttle docked, the ship no longer counts as being in port.
+[*]Real Sonar pings no longer trigger false explosion reports. Crew still respond to actual damage.
+[*]Avoid duplicate medicine runs, empty supplies and devices with too little charge. Existing donor cards are protected.
+[*]Crew can use foam on clustered breaches again and weld outside in calm conditions. A pending supply run no longer blocks a fuel change.
 [/list]
 [b]Before you update[/b]
 [list]
-[*]Back up your save.
-[*]The first stay at your station may bring a lot of material out of old empties. Keep some cabinets free.
-[*]If the mod does not load, delete ModConfig.xml in %LocalAppData%\Daedalic Entertainment GmbH\Barotrauma\WorkshopMods\Installed\3860369128 and report it.
+[*]Back up your save. Keep player requests, zoned storage, reshelving and work-board chores enabled to clear racks.
+[*]The crew waits for your agreement, works for up to five minutes and keeps the space free until departure after a successful clear. Mission cargo and player belongings stay put.
 [/list]
 [b]Known limitations[/b]
 [list]
-[*]Started on a test server only, in short rounds without a station. Everything about the station, the residents and the swaps was checked in the code, not in play.
-[*]Japanese, Russian and Simplified Chinese have not been checked by native speakers.
+[*]A mission may require specific slots. If there is nowhere safe to move gear, it stays on the rack.
+[*]Spanish, Japanese, Russian and Simplified Chinese still need native-speaker review. Spanish uses English for translated F3 lines. Some technical output remains in Chinese.
 [/list]
-Your orders always win, and the new behaviours can be switched off. Please report problems with the round's log.
-Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
+Full changes https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
 
-[hr][/hr]
-[b]Crew Work Priorities 2.26.2 正式發布說明[/b]
-2026 年 12 月 24 日 · 取代 2.26.1
+[hr]
+[b]船員工作優先度 2.27.0[/b]
+2026 年 12 月 31 日 · 自 2.26.2 以來的更新
 
-本版修正 2.26.1 第一次實際遊玩時發現的問題，找回後來版本遺失的功能，並讓船和自己的哨站（Home & Harbor）成為同一個家，由船員和居民一起照顧。
+想留貨位運貨，可以只關潛水衣或砲塔彈藥箱上架，船員照常整理其他物品。遇到急症，也能看出誰在救人、誰去送藥，哪一步還需要幫忙。
 
 [b]新增[/b]
 [list]
-[*][b]船和哨站互相補給。[/b]兩邊都先留夠自己的。剛起步的哨站由船供應氧氣、能源、食物和軍火；礦和材料送到能做東西的那邊。
-[*][b]居民和船員一起做事。[/b]換氧氣瓶和發電機燃料、收拾、打掃、整箱搬運。他們自己的崗位、正在和玩家說話或有危險時優先。
-[*][b]用完的東西會拿去拆。[/b]能充填的先留下需要的量；有用的、貴重的、你放的都不動。
-[*][b]哨站管理員向你回報。[/b]靠港後說一次；電力、空氣或人命有危險時馬上說；輸入「!狀態」時也會回答。
-[*][b]兩個 NPC 直接互換身上的裝備，包括背包。[/b]醫療背包交給醫官。你給的裝備只有真正需要時才換，並會告訴你原因。
-[*][b]在自己的哨站換裝和補給。[/b]停靠時，NPC 會換上那裡更好的衣服、護甲、包包和工具，並補齊隨身用品。
+[*]回合中開啟 [b]ESC → CWP 設定[/b]，選分類或「只看開關」。每項說明都能直接顯示在選項下方，也能用名稱、鍵名或說明跨頁搜尋。
+[*][b]後勤 → 運貨與貨架[/b] 有三個開關。潛水衣和砲塔彈藥箱預設不上架，可分別允許。靠港詢問也可單獨關掉。
+[*]騰貨位、動用最後一份乘客用藥、拆解帶回的礦石，直接在浮窗選「要／不要／略過」。45 秒沒回覆就關閉，選單設定照舊。
+[*]給藥、供氧、開始心肺復甦、交付用品、搬運傷員到達，會由動手的船員自己說。可在醫療回報關閉「回報救治動作」。
+[*]用 [b]!貨位 狀態[/b] 查空格。停靠有商店的前哨站時，打 [b]!貨位 清空[/b] 請有空的船員把裝備搬進合適的櫃子，也能一起搬。[b]!貨位 略過[/b] 取消搬運和留位，這次停靠不再提醒。
+[*]F3 輸入 [b]cwp_board emergency[/b] 查看急症分工子板，逐人列出主救人員、必要的送藥和搬運工作、已知的剩餘時限及受阻原因。
+[*]新增西班牙西語（!lang es）和拉美西語（!lang latam），涵蓋船員對話、聊天指令及設定。
+[*]「你的模組」及 cwp_mods 可查 CWP 怎麼配合已載入的模組，缺少必要模組的設定會顯示為灰色。
 [/list]
-[b]找回的功能[/b]
+[b]調整[/b]
 [list]
-[*]櫃子滿了以後，貨架和棧板上的貨箱、櫃子裡的盒子又能收納東西。
-[*]多的潛水衣會掛到小艇上，例如 Crate Transport Mule。
+[*]急救分工會考慮路程、技能和交給醫官接手的時間。有急症時，例行驗血暫停，血庫的緊急檢查照常。
+[*]使用 Neurotrauma 時，心跳或呼吸突然停止、缺氧程度改變、進出停滯或玩家給藥後，都會重新判斷。給藥倒數時可以先做 CPR，給藥間隔照舊。
+[*]航行和靠港共用船上輪值。有空的船員可走到你面前做日常回報。警報和求救直接傳達。
+[*]打開櫃子說「!櫃子 別動」就能保留給玩家。Home & Harbor 母港會依需求調度補給，哨站放滿了會回報缺空間。
 [/list]
 [b]修正[/b]
 [list]
-[*]NPC 不再一直多拿槍，也不再攜帶不合用的彈藥。
-[*]你替 NPC 換裝備時，以及換完後兩分鐘內，船員不會插手。
-[*]只在外面游的生物不再讓整個哨站停工；警報期間，發電機和氧氣照常更換。
-[*]派去補破洞的人不再中途被換掉；砲塔不再為了救不了的傷患空著。
-[*]掛著自己的小艇時，船不再被當成停靠中。
+[*]Real Sonar 聲納脈衝不再誤報爆炸，實際傷害照常處理。
+[*]避免重複派人送藥、使用空耗材或電量不足的裝置，並保護既有的捐血卡。
+[*]密集破洞又能用泡沫手榴彈，平時也能派人到船外焊補。補給工作排隊時，反應爐仍可換棒。
 [/list]
-[b]更新前請注意[/b]
+[b]更新前須知[/b]
 [list]
-[*]請先備份存檔。
-[*]第一次停靠自己的哨站時，可能會從舊空罐拆出大量材料，請先空出一些櫃子。
-[*]模組沒有載入時，請刪除 %LocalAppData%\Daedalic Entertainment GmbH\Barotrauma\WorkshopMods\Installed\3860369128 裡的 ModConfig.xml，並回報。
+[*]請先備份存檔。清架搬運需要開啟玩家要求、分區收納、歸位及工作板的雜務派工。
+[*]你同意後船員才搬，最多搬五分鐘，完成後留位到離港。任務貨物和玩家物品留在原處。
 [/list]
 [b]已知限制[/b]
 [list]
-[*]只在測試伺服器跑過短回合，而且沒有哨站。哨站、居民和互換裝備的部分只檢查過程式，還沒有實際遊玩。
-[*]日文、俄文、簡體中文還沒有母語者校閱。
+[*]特定運貨任務可能需要指定空位。裝備沒有安全的地方可放，就會留在貨架上。
+[*]西語、日文、俄文及簡體中文仍待母語玩家校閱。西語的 F3 訊息沿用英文，部分技術資訊仍為中文。
 [/list]
-你的命令永遠優先，新行為都可以關閉。回報問題時請附上該回合的紀錄檔。
-完整更新紀錄：https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md
+完整更新紀錄 https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md

@@ -306,7 +306,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary><see cref="MayStore(HomePlace, Item)"/> for this item, by its <see cref="Origin"/>.</summary>
-        internal static bool MayStore(Item item, Item container) => MayStore(Station == null ? HomePlace.Away : Origin(item), container);
+        internal static bool MayStore(Item item, Item container) =>
+            MayStore(Station == null ? HomePlace.Away : Origin(item), container) && CargoAllows(container, item);
+
+        /// <summary>The storage policy for this destination and item, wired once by App.</summary>
+        internal static System.Func<Item, Item, bool> CargoAllows = (container, item) => true;
 
         /// <summary>
         /// A loose item may be tidied away where it lies (vanilla cleanup, the floor sweep): not food in a pen, and not

@@ -45,7 +45,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool Searchable(Item i, Character character, Item item, IEnumerable<Item> ignored, HomePlace origin, HomePlace? place = null)
         {
-            if (!HomeScope.MayStore(origin, i)) { return false; }
+            if (!HomeScope.MayStore(origin, i) || !MayStoreOnCargo(i, item)) { return false; }
             if (i == item || i.RootContainer == item || (ignored != null && ignored.Contains(i)) || !Look.Open(i, character, place)) { return false; }
             if (place != null) { return true; }
             var sub = item.Submarine ?? character.Submarine;

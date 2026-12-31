@@ -94,6 +94,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool TakesKind(ItemContainer container, Item item)
         {
+            if (!MayStoreOnCargo(container.Item, item)) { return false; }
             if (container.HasSubContainers || container.ContainableItems is not { Count: > 0 } labels) { return true; }
             foreach (var label in labels) { if (label.MatchesItem(item)) { return true; } }
             return false;

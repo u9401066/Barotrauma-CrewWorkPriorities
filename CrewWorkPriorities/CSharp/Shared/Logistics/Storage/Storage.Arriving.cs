@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
         /// <summary>The cabinet takes the thing now, and its place isn't spoken for (asked again right before a trip: it was chosen a while ago).</summary>
         internal static bool HasPlace(ItemContainer container, Item item, Character bot)
         {
-            if (container?.Inventory == null || container.Item.Removed || !container.Inventory.CanBePut(item)) { return false; }
+            if (container?.Inventory == null || container.Item.Removed || !MayStoreOnCargo(container.Item, item) || !container.Inventory.CanBePut(item)) { return false; }
             SeeArrivals(GameClock.Now);
             return !boxes.TryGetValue(container.Item, out var box) || Leaves(box, item, bot);
         }
@@ -189,7 +189,9 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static string LostPlace(Item cabinet, Item item, Character bot)
         {
-            if (cabinet == null || item == null || bot == null || item.GetRootInventoryOwner() != bot) { return null; }
+            if (cabinet == null || item == null || bot == null) { return null; }
+            if (!MayStoreOnCargo(cabinet, item)) { return $"{cabinet.Name} 留給貨物，換別的地方"; }
+            if (item.GetRootInventoryOwner() != bot) { return null; }
             return cabinet.Removed || cabinet.OwnInventory?.CanBePut(item) != true ? $"{cabinet.Name} 沒位子了，換別的地方" : null;
         }
     }

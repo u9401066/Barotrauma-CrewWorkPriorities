@@ -80,6 +80,7 @@ namespace CrewWorkPriorities
             public bool Fresh;
             /// <summary>2.25.2: for this player's ears only (null: everyone who hears it).</summary>
             public Character To;
+            public Func<bool> Wanted;
             public double Asked;
             public double At;
         }
@@ -112,6 +113,7 @@ namespace CrewWorkPriorities
         public static void Load(SectionReader r)
         {
             Enabled = r.Bool("enabled", true);
+            ApproachEnabled = r.Bool("approach", true);
             Level = SpeechLevel.Chatty;
             string level = r.Text("level");
             if (!string.IsNullOrEmpty(level))
@@ -189,7 +191,7 @@ namespace CrewWorkPriorities
         /// isn't on the crew's radio: no cap and no gap holds it, it holds no other line back and drops none.
         /// </summary>
         private static bool SayLine(Character bot, Talk kind, Topic topic, string text, string id, float cooldown, float delay,
-            ChatMessageType? type, bool crew, bool fresh, string eventKey, Stake stake, Character to = null)
+            ChatMessageType? type, bool crew, bool fresh, string eventKey, Stake stake, Character to = null, Func<bool> wanted = null)
         {
             if (string.IsNullOrEmpty(text) || !Config.IsAuthority || !MaySay(bot)) { return false; }
             if (!Enabled || !Allows(kind)) { mutedLevel++; return false; }
@@ -237,7 +239,7 @@ namespace CrewWorkPriorities
                 if (crew) { crewUntil[key] = now + hold; }
             }
             Admitted(gate, exempt, bot, evKey, now);
-            var line = new Line { Bot = bot, Kind = kind, Topic = topic, Text = text, Key = key, Type = type, Crew = crew, Fresh = fresh, To = to, Asked = now, At = at };
+            var line = new Line { Bot = bot, Kind = kind, Topic = topic, Text = text, Key = key, Type = type, Crew = crew, Fresh = fresh, To = to, Wanted = wanted, Asked = now, At = at };
             if (at - now < 0.05) { Send(line, now); }
             else { queue.Add(line); }
             return true;
@@ -273,6 +275,7 @@ namespace CrewWorkPriorities
         /// <summary>Says the queued lines whose time has come (from every bot's objective sort, a few times a second).</summary>
         public static void Flush()
         {
+            FollowTalk?.Invoke();
             if (queue.Count == 0) { return; }
             double now = GameClock.Now;
             for (int i = 0; i < queue.Count; i++)
@@ -299,12 +302,21 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static void Send(Line line, double now)
+        private static void Deliver(Line line, double now)
         {
             // Our own cooldown decides; vanilla gets the id (its own lines with that id wait) but no cooldown of its own.
             // 2.23.1: a line still written in Traditional Chinese at its call is said in the speech language (PhraseBook.Said).
             string text = line.Text;
-            if (line.To == null || !Compat.Voice(line.Bot, line.To, text))
+            if (line.To != null && !Players.Present(line.To)) { return; }
+            bool privateLine = line.To != null && GameMain.NetworkMember != null;
+            if (privateLine)
+            {
+                if (!Compat.Voice(line.Bot, line.To, text))
+                {
+                    Compat.DirectMessage(Compat.ClientOf(line.To), text);
+                }
+            }
+            else
             {
                 text = SpokenLines.Out(line.Bot, line.Text);
                 sending = true;

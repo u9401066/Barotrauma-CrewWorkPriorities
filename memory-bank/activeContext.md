@@ -1,8 +1,16 @@
 # Active Context
 
-> 中文摘要：目前的焦點：2.26.2 發布了（槍和彈藥、哨站警報、居民一起做事、船和哨站互相補給、連背包互換、箱子和小艇收納），只在測試伺服器跑過短回合，等作者停靠自己的哨站玩一個晚上。它已併進 dev-2.27（第一部分「刪舊程式」R1、R2、R4、R8、R9 也在），接著做加速和瘦身的第二部分。
+> 中文摘要：2.27.0 聚焦設定與分工，回合中的一次性決定另走船員請示。真人視窗、多人工坊組合和整晚效能仍待實玩。
 
 ## Current focus
+
+- **2.27.0, 2026-12-31.** Settings, emergency dispatch and single-action questions. Run the controlled NT scenario with the NT character marker intact. Verify the panel with two clients, compare recordings with the same crew and installed packages, and have speakers of both Spanish variants review the text.
+
+- **Sonar pings** (2026-12-31, `fix/sonar-pings`). The XML ping carries afflictions, so counting afflictions alone
+  raises a false blast clue. Check both modes, the `auto` and `off` settings and a real blast near the same console in play. Local inspection found the
+  package in the Workshop cache only. See the sonar case in [TESTING](../docs/TESTING.md).
+
+- **Cargo space** (2.27 topic). A player needs room for the next delivery before taking the mission. Check only the main sub at a safe stop. Never load, unpack or dispose of mission cargo. Only a human can ask the crew to move existing gear. Check the storage paths again when integrating the other 2.27 worktrees.
 
 - **2.27.0, the mods module** (2026-12-24, merged, G73): `Foundation/Compatibility/Facts/Mods.cs` is the only reader of the enabled packages (lint R46),
   `Domain/Mods/ModTable.cs` the rule, `SchemaNeeds.cs` which settings need a mod: a new setting that only matters at the own station or with
@@ -100,4 +108,4 @@
 
 ## Updated
 
-2026-12-24
+2026-12-31

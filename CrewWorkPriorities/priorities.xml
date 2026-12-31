@@ -2,6 +2,11 @@
 <!--
   Crew Work Priorities 設定檔（存檔後 5 秒內自動重新載入，或用 cwp_reload）
 
+  2.27.0：回合內的設定可選分類、只看開關、直接看說明。後勤 → 運貨與貨架可分開調整潛水衣與砲塔彈藥箱。
+  靠港時 !貨位 狀態、!貨位 清空、!貨位 略過。日常回報走近玩家再說由 <Speech approach> 控制。
+  cwp_board emergency 按急救傷患列出主救、送藥與搬運分工。例行驗血暫時讓位給緊急救治，血庫的緊急用血檢查仍照常。
+  支援西班牙與拉美兩種西語，分別用 !lang es、!lang latam。F3 的西語使用英文。
+
   根節點 trace="true"：記錄每個 bot 每次換工作（做什麼、修哪個裝置（耐久%，關鍵裝置另列失能%）、次高的工作是什麼），
   以及 [CWP 事件]：傷患（含玩家）、待修/損毀裝置、反應爐狀態、淹水/缺氧/著火/沒電、人手缺口，
   沒人處理時附上每個 bot 的原因（在忙什麼、技能不足、房間危險、不知道…）。
@@ -1190,6 +1195,13 @@
     （寫了任何 <Carry> 就取代預設清單）。
 
   ======== 2.6.0 新增（遊戲 1.15） ========
+  貨架留位（<Storage suitsoncargo="false" ammooncargo="false" cargoprompt="true">）
+    suitsoncargo 和 ammooncargo 分別決定船員能不能用運貨架收潛水衣和砲塔彈藥箱。預設都不放，其他分區收納照常。
+    cargoprompt 開啟時，停靠前哨站後，安全且能騰出貨位才問一位真人。以真人船長、房主、其他在船上的真人為序。
+    玩家可用 !cargo status 查看、!cargo clear 請船員騰位、!cargo skip 略過。未同意不為了騰位搬東西。
+    搬運交給工作板，玩家可以一起動手。只移到有空間的合適收納處，沒有位置就留在原處。任務物品、保留櫃和玩家受保護的物品不動。
+    這是接任務前的準備。可用格數不保證任務能接，也不改遊戲派發貨物的規則。
+
   分區收納（<Storage>，只限我方 bot）：原版收東西時選「標籤最合（專用櫃 > 偏好櫃 > 次選 > 一般 > 備用櫃）× 離 bot 最近」的櫃子，
   沒有專屬標籤的東西就塞進 bot 當時附近的櫃子，之後誰都找不到。現在船上每個櫃子依位置分區：
     1. 房間名稱：醫務室 → 醫療區、反應爐/引擎室/電機 → 工程區、主控室 → 主控室、氣閘/對接口 → 出入口、軍械庫 → 軍械、貨艙/儲藏 → 貨艙；
@@ -3931,11 +3943,12 @@
          要在 Neurotrauma 下關掉 CWP 的醫療，用 <Medical enabled>、<Surgery enabled>、<BloodBank enabled>，不是這個開關。
        enhancedarmaments：醫療包、護甲／武器／彈藥的角色、讀不出來的武器分級。
        haloweapons：UNSC 止血泡沫只用在自己身上（給別人用時，效果落在使用者身上），和物品角色。
+       realsonar：只在啟用 Real Sonar 時辨認一般和定向聲納脈衝，避免誤報爆炸和派人查看。off 恢復原本的爆炸判定，兩種設定都保留聲納傷害。
        homeandharbor：off 時不清通風口蟲巢，也不打掃會長巢的房間。哨站的東西是什麼、缺什麼照樣認得：居民自己的機器不碰，
          兩邊平衡不會把哨站的食物、潛水裝和蓋模組的貨箱搬走。要整個不管哨站，用 <Home enabled>。
        deepseawarfare、artifactsandruins、ekmods、improvedhusks、barotraumatic、ntrecords、ntmissions、ntgenes：它的醫療包。
        cwp_mods 列出每個模組怎麼照顧；cwp_compat 列出修補、未修項，和哪些模組改了同一個原版方法。 -->
-  <Integrations neurotrauma="auto" enhancedarmaments="auto" haloweapons="auto" homeandharbor="auto" deepseawarfare="auto" artifactsandruins="auto" ekmods="auto" improvedhusks="auto" barotraumatic="auto" ntrecords="auto" ntmissions="auto" ntgenes="auto" />
+  <Integrations neurotrauma="auto" enhancedarmaments="auto" haloweapons="auto" homeandharbor="auto" deepseawarfare="auto" artifactsandruins="auto" ekmods="auto" improvedhusks="auto" barotraumatic="auto" ntrecords="auto" ntmissions="auto" ntgenes="auto" realsonar="auto" />
 
   <!-- 你的更正（2.27.0）：CWP 把別的模組的東西認錯時，在 ModConfigs/CrewWorkPriorities/facts/ 放一個 .xml 檔更正（那個資料夾裡有 example.txt）；
        更新 CWP 不會蓋掉，也可以給別人用。只在主機（或單人遊戲）讀，載入設定和開局時各讀一次。
@@ -4323,7 +4336,9 @@
          沒選就跟他的遊戲語言。false：全部人都用伺服器遊戲的語言（2.23 的做法）。
          以前的 language="…" 已移除：語言是每個玩家自己的選擇，不在這個檔裡；你以前寫的值不再使用（主控台說一次），沒選過就照遊戲的語言。
          mute="mind" 只關掉性格的閒話（拒絕、自願、求掩護…），對玩家命令的回話不會被關掉；mute="board" 關掉「人手不足」那句。 -->
-  <Speech enabled="true" level="chatty" cooldown="1" perbot="6" crew="2" chatter="30" log="true" mute="" crewlines="notreatableafflictions,foundwoundedtarget,foundunconscioustarget,listrequiredtreatments,targethealed,cannottreatpatient" crewhold="120" quietlines="fireturret,newtargetspotted,identifiedtargetspotted,unidentifiedtargetspotted,killedtarget,sonartarget,leaksfixed,swappingoxygentank,getdivinggear" quiethold="45" ownlines="true" perplayer="true" />
+  <!-- 當面交談。平時沒事的船員會靠近同船的玩家再回報，危急、出勤、走不到或等太久就用原本的通訊方式。
+       只影響 CWP 主動回報和閒聊，警報、求救、射擊指示與命令確認不等人走到。可在通訊分頁單獨關閉。 -->
+  <Speech enabled="true" approach="true" level="chatty" cooldown="1" perbot="6" crew="2" chatter="30" log="true" mute="" crewlines="notreatableafflictions,foundwoundedtarget,foundunconscioustarget,listrequiredtreatments,targethealed,cannottreatpatient" crewhold="120" quietlines="fireturret,newtargetspotted,identifiedtargetspotted,unidentifiedtargetspotted,killedtarget,sonartarget,leaksfixed,swappingoxygentank,getdivinggear" quiethold="45" ownlines="true" perplayer="true" />
   <!-- NPC 心智（2.21.0）：每個 bot 依原版的性格特質（專業、放鬆、粗魯、強硬、諧星、大舌頭、膽小、瘋狂）出價、拒絕、自願、要求掩護，回答玩家命令時也帶性格。
        strength：性格強度 0-1（0 = 完全中性，等於沒有心智）；實際強度再乘「人少」係數：bot 越少越溫和（3 個 bot ×0.4，預設 0.5 → 0.2，幾乎不會拒絕，
          性格主要表現在台詞、誰先去求醫／穿潛水衣、誰自願；6 個以上 ×1）。refuse：可不可以拒絕（只在有別人能做、不是人命或有時限的船況、
@@ -4382,7 +4397,7 @@
        workshop：製造機/拆解機旁邊幾公尺內的櫃子算工作檯區（0 = 不用）；cwp_storage home <類別> <櫃子編號> 指定主櫃
        （2.22.1：玩家指定的主櫃另外記一個標籤，母港搬多的東西時不從那裡拿；歸位不拿玩家的東西；
        在家時 <HomeFixes stationtidy> 開著，[CWP 收納] 每件東西每次停靠只寫一行） -->
-  <Storage enabled="true" reshelve="true" reshelvepriority="12" range="6" gather="true" moves="2" idlescan="10" refillcheck="true" workshop="5" />
+  <Storage enabled="true" suitsoncargo="false" ammooncargo="false" cargoprompt="true" reshelve="true" reshelvepriority="12" range="6" gather="true" moves="2" idlescan="10" refillcheck="true" workshop="5" />
   <!-- 口袋收納：bot 把該帶的東西收進身上的工具帶/藥品腰帶/子彈帶/背包，主欄位留給撿東西 -->
   <Pockets enabled="true" />
   <!-- 隨手充電換氣：櫃子裡或身上裝備的氧氣瓶/電池低於 below% 就換一個滿的，舊的拿去充；priority 比收納高、比工作低；
@@ -4469,7 +4484,8 @@
        有人嚴重時每 interval 秒再報（0：只在有變化時）；standby：沒有藥能給時醫官在病床或最重的病人旁待命。cwp_medreport 馬上報一次 -->
   <!-- outsiders（2.20.7，預設 true）：受過傷的乘客、居民死亡時也報，附上最後的狀況、最後一分鐘船員做了什麼（CPR 幾秒、給了什麼）和失敗的任務；
        上一局救援任務的倖存者死了，沒有人說一句話。false：只報船員 -->
-  <MedReport enabled="true" diagnose="true" interval="180" gap="45" standby="true" outsiders="true" />
+  <!-- actions：實際參與救護的船員會說明給藥、供氧、開始 CPR、交付用品和搬到哪裡。遵守醫療靜音與頻率限制，關掉不影響治療。 -->
+  <MedReport enabled="true" diagnose="true" actions="true" interval="180" gap="45" standby="true" outsiders="true" />
   <!-- 巡房（2.20.5）：平靜時醫官（或代理醫官）自己去看船上每個船員：走到身邊看 examine 秒，有電的健康掃描器在身上就算檢查過（沒有就只看外表）。
        interval 兩輪的開始至少隔幾秒（每回合開始後也先等這麼久）；every 同一個人隔幾秒再看；players="false" 不看玩家。
        passengers（2.20.7，預設 true）：護送任務的乘客、會治療的居民（dwellers="care"）也巡，船上的先；受傷的、任務要救的人排前面，其他人近的先（2.26.0）；

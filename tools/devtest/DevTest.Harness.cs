@@ -123,6 +123,23 @@ namespace CrewWorkPriorities
             var parts = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             switch (parts.Length > 0 ? parts[0] : "")
             {
+                case "nttiming": NtTimingSmoke(); break;
+                case "ntresources": NtResources(); break;
+                case "decisions": DecisionChecks(); break;
+                case "orechoice": OreChoiceSmoke(); break;
+                case "passengerchoice": PassengerChoice(); break;
+                case "ntdispatch": NtDispatchChecks(); break;
+                case "emergency": Log(BoardConsole.Command("emergency")); break;
+                case "deliverycheck":
+                    pass = fail = 0;
+                    CargoChatSmoke();
+                    CargoStorageSmoke();
+                    ConversationSmoke();
+                    FrameMarkCheck();
+                    int beforeSonar = pass + fail;
+                    SonarClues();
+                    Log($"貨位、交談、畫格及聲納：通過 {pass}、失敗 {fail}、聲納檢查 {pass + fail - beforeSonar}、語言 {Lines.Shipped.Length}");
+                    break;
                 case "selftest": SelfTest(); break;
                 case "bots": Log(Bots()); break;
                 case "inv": Log(Inventories()); break;

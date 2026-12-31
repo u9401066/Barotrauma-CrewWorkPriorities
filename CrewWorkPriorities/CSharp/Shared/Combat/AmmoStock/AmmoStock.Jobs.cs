@@ -254,7 +254,9 @@ namespace CrewWorkPriorities
                 .Where(i => !i.Removed && i.HasTag(AmmoShelfTag) && WorldState.IsCrewSub(i.Submarine) && i.GetComponent<ItemContainer>() != null)
                 .Select(i => i.GetComponent<ItemContainer>())
                 .ToList();
-            int free = shelves.Sum(s => Enumerable.Range(0, s.Capacity).Count(n => s.Inventory.GetItemAt(n) == null));
+            // Count only shelves an ammunition box can use, so an empty one cannot take the last legal slot.
+            int free = shelves.Where(s => Storage.MayStoreOnCargo(s.Item, loose[0].Box))
+                .Sum(s => Enumerable.Range(0, s.Capacity).Count(n => s.Inventory.GetItemAt(n) == null));
             foreach (var (box, empty) in loose)
             {
                 if (free < (empty ? 2 : 1)) { continue; }

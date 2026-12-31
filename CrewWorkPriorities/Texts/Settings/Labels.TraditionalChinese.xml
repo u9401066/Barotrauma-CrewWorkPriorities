@@ -8,9 +8,13 @@
   <cwp.setting.boardfixes.jobswave2>雜務第二波上板</cwp.setting.boardfixes.jobswave2>
   <cwp.setting.boardfixes.jobswave2.desc>收納、掃地、整理、空罐、換燃料、充電、保養、物歸原主、滅火器、製造機、借東西、砲彈、配槍、軍需、戰備、解藥，誰去做都由工作板決定。關：各功能自己挑人。下一回合生效。</cwp.setting.boardfixes.jobswave2.desc>
   <cwp.setting.boardfixes.solvemax>最長多久重排一次（秒）</cwp.setting.boardfixes.solvemax>
+  <cwp.setting.boardfixes.solvemax.desc>即使沒有新事件，工作板也會在這段時間內重新分派工作。調短會更常計算。</cwp.setting.boardfixes.solvemax.desc>
   <cwp.setting.boardfixes.pathsperframe>每格畫面最多尋路次數</cwp.setting.boardfixes.pathsperframe>
+  <cwp.setting.boardfixes.pathsperframe.desc>限制每格畫面可開始的尋路次數。調低可減少卡頓，船員可能要多等一會兒才知道路線。</cwp.setting.boardfixes.pathsperframe.desc>
   <cwp.setting.carefixes.casualtysettle>恢復後多久才回去工作（秒）</cwp.setting.carefixes.casualtysettle>
+  <cwp.setting.carefixes.casualtysettle.desc>受傷船員必須連續保持恢復狀態這麼久，才會重新接工作。</cwp.setting.carefixes.casualtysettle.desc>
   <cwp.setting.carefixes.casualtymargin>恢復要高出受傷門檻幾點</cwp.setting.carefixes.casualtymargin>
+  <cwp.setting.carefixes.casualtymargin.desc>生命力要超過受傷門檻這麼多點才算恢復，可避免剛好轉就反覆停工。</cwp.setting.carefixes.casualtymargin.desc>
   <!-- 2.22.6：醫療上工作板 -->
   <cwp.setting.carefixes.outsideretry>出艙救援換路</cwp.setting.carefixes.outsideretry>
   <cwp.setting.carefixes.outsideretry.desc>船外救援走不到就換一個出口或從船外繞過去；有敵人時等掩護一起出去；放棄一定說原因。2.22.7 起預設開（2.22.6 預設關，試驗中）。</cwp.setting.carefixes.outsideretry.desc>
@@ -30,9 +34,13 @@
   <cwp.setting.combatfixes.standasideall>對所有敵人都退開</cwp.setting.combatfixes.standasideall>
   <cwp.setting.combatfixes.standasideall.desc>非戰鬥職務對所有敵人都退開，不只是有武器的和畫皮。</cwp.setting.combatfixes.standasideall.desc>
   <cwp.setting.combatfixes.stayrange>敵船多近算威脅（公尺）</cwp.setting.combatfixes.stayrange>
+  <cwp.setting.combatfixes.stayrange.desc>武裝敵船靠到這個距離內，船員會留在船上，避免冒險出艙。</cwp.setting.combatfixes.stayrange.desc>
   <cwp.setting.combatfixes.stayhold>最後一次看到後維持多久（秒）</cwp.setting.combatfixes.stayhold>
+  <cwp.setting.combatfixes.stayhold.desc>敵船離開警戒範圍或最後一次擊中我方後，船員還會留在船上這麼久。</cwp.setting.combatfixes.stayhold.desc>
   <cwp.setting.combatfixes.lanerange>射線長度（公尺）</cwp.setting.combatfixes.lanerange>
+  <cwp.setting.combatfixes.lanerange.desc>船員規劃路線和發出警告時，會避開砲口前方這段距離的射線。</cwp.setting.combatfixes.lanerange.desc>
   <cwp.setting.combatfixes.lanewidth>射線半寬（公尺）</cwp.setting.combatfixes.lanewidth>
+  <cwp.setting.combatfixes.lanewidth.desc>砲口兩側各留這麼寬的安全距離，還會加上彈體和爆炸範圍。</cwp.setting.combatfixes.lanewidth.desc>
   <cwp.setting.combatfixes.muzzlefrom>射線從砲口起算</cwp.setting.combatfixes.muzzlefrom>
   <cwp.setting.combatfixes.muzzlefrom.desc>砲塔的射線從砲彈離開的地方算起；砲口後方只算砲彈的爆炸範圍，轉軸後面都不算。bot 砲手也用同一條射線。關：從轉軸起算（2.22.6）。</cwp.setting.combatfixes.muzzlefrom.desc>
   <cwp.setting.combatfixes.lanewall>牆後的人不算在射線上</cwp.setting.combatfixes.lanewall>
@@ -44,25 +52,41 @@
   <cwp.setting.combatfixes.combataside>護衛交戰中讓開射線</cwp.setting.combatfixes.combataside>
   <cwp.setting.combatfixes.combataside.desc>護衛在陪同對象旁邊交戰時，也先讓開對象的射線，和跟隨時一樣。關：只有跟隨時讓開（2.22.6）。</cwp.setting.combatfixes.combataside.desc>
   <cwp.setting.damagefixes.fireclockmax>火的時鐘上限（秒）</cwp.setting.damagefixes.fireclockmax>
+  <cwp.setting.damagefixes.fireclockmax.desc>即使小火離設備很遠，工作板估算還能等多久才需滅火時，也不會超過這個值。</cwp.setting.damagefixes.fireclockmax.desc>
   <cwp.setting.gearfixes.approach>敵船接近先換裝</cwp.setting.gearfixes.approach>
   <cwp.setting.gearfixes.approach.desc>敵船接近時，在有人登艦前就開始換裝。</cwp.setting.gearfixes.approach.desc>
   <cwp.setting.gearfixes.approachwindow>敵船多久會到就開始換（秒）</cwp.setting.gearfixes.approachwindow>
+  <cwp.setting.gearfixes.approachwindow.desc>估計敵船會在這段時間內靠近時，就開始考慮換上戰鬥裝備。</cwp.setting.gearfixes.approachwindow.desc>
   <cwp.setting.gearfixes.alarm>怪物警報換裝</cwp.setting.gearfixes.alarm>
   <cwp.setting.gearfixes.alarm.desc>怪物的戰鬥警報也讓保安換裝（大部分怪物不會登艦）。</cwp.setting.gearfixes.alarm.desc>
   <cwp.setting.gearfixes.margin>接觸前多久要換好（秒）</cwp.setting.gearfixes.margin>
+  <cwp.setting.gearfixes.margin.desc>船員只會選擇能在交戰前提前這麼久完成的換裝行程。</cwp.setting.gearfixes.margin.desc>
   <cwp.setting.gearfixes.maxtrip>去拿護甲最遠走幾秒</cwp.setting.gearfixes.maxtrip>
+  <cwp.setting.gearfixes.maxtrip.desc>預估走到護甲所在處超過這麼久，就放棄這趟換裝。</cwp.setting.gearfixes.maxtrip.desc>
   <cwp.setting.gearfixes.gainmin>值得跑一趟的最小戰力增加</cwp.setting.gearfixes.gainmin>
+  <cwp.setting.gearfixes.gainmin.desc>新護甲至少能讓戰力評分增加這麼多，船員才會特地去拿。</cwp.setting.gearfixes.gainmin.desc>
   <cwp.setting.gearfixes.combatslow>戰鬥時最多接受的減速</cwp.setting.gearfixes.combatslow>
+  <cwp.setting.gearfixes.combatslow.desc>保全在室內作戰時能接受的減速比例。0.45 表示最多慢 45%，臨時戰鬥人員的上限更低。</cwp.setting.gearfixes.combatslow.desc>
   <cwp.setting.gearfixes.priority>換裝的優先度</cwp.setting.gearfixes.priority>
+  <cwp.setting.gearfixes.priority.desc>調高會讓船員更優先去換戰鬥裝備，也更容易暫停手邊工作。</cwp.setting.gearfixes.priority.desc>
   <cwp.setting.gearfixes.restoreafter>安靜多久後換回來（秒）</cwp.setting.gearfixes.restoreafter>
+  <cwp.setting.gearfixes.restoreafter.desc>敵人登艦後要平靜這麼久，船員才會換回原裝，且會先歸還武器。</cwp.setting.gearfixes.restoreafter.desc>
   <cwp.setting.gearfixes.flapwindow>換回後多久內又打起來算反覆（秒）</cwp.setting.gearfixes.flapwindow>
+  <cwp.setting.gearfixes.flapwindow.desc>換回原裝後這麼快又開戰，下次就會採用較長的平靜等待時間。</cwp.setting.gearfixes.flapwindow.desc>
   <cwp.setting.gearfixes.flapquiet>反覆後要安靜多久才換回（秒）</cwp.setting.gearfixes.flapquiet>
+  <cwp.setting.gearfixes.flapquiet.desc>短時間內再度開戰後，船員要連續平靜這麼久才會脫下戰鬥裝備。</cwp.setting.gearfixes.flapquiet.desc>
   <cwp.setting.gearfixes.brokenat>護甲狀況低於多少不穿（%）</cwp.setting.gearfixes.brokenat>
+  <cwp.setting.gearfixes.brokenat.desc>耐久度等於或低於這個百分比的護甲，即使找得到也不會穿。</cwp.setting.gearfixes.brokenat.desc>
   <cwp.setting.handoverfixes.budgetwindow>缺席累計的時間窗（秒）</cwp.setting.handoverfixes.budgetwindow>
+  <cwp.setting.handoverfixes.budgetwindow.desc>從現在往回算這段時間，把負責人離開工作的秒數加起來。</cwp.setting.handoverfixes.budgetwindow.desc>
   <cwp.setting.handoverfixes.budgetseconds>容許缺席幾秒</cwp.setting.handoverfixes.budgetseconds>
+  <cwp.setting.handoverfixes.budgetseconds.desc>在缺席計算期間內累計離開這麼久，就會釋出工作讓別人接手。</cwp.setting.handoverfixes.budgetseconds.desc>
   <cwp.setting.handoverfixes.watchfactor>最多走原估計的幾倍</cwp.setting.handoverfixes.watchfactor>
+  <cwp.setting.handoverfixes.watchfactor.desc>把最初估計的路程時間乘上這個倍數，決定最多等多久讓負責人抵達。</cwp.setting.handoverfixes.watchfactor.desc>
   <cwp.setting.handoverfixes.watchslack>到達時間的寬限（秒）</cwp.setting.handoverfixes.watchslack>
+  <cwp.setting.handoverfixes.watchslack.desc>算完路程時間上限後，再多等這幾秒才考慮交給別人。</cwp.setting.handoverfixes.watchslack.desc>
   <cwp.setting.handoverfixes.leftgap>「我先放著」兩句至少隔幾秒</cwp.setting.handoverfixes.leftgap>
+  <cwp.setting.handoverfixes.leftgap.desc>船員暫時擱下工作時，兩次說明之間至少間隔這麼久。</cwp.setting.handoverfixes.leftgap.desc>
   <cwp.setting.homefixes.summary>停靠摘要</cwp.setting.homefixes.summary>
   <cwp.setting.homefixes.summary.desc>停靠穩定後在主控台和無線電說一行摘要。</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.playercare>哨站玩家傷患不受人手上限</cwp.setting.homefixes.playercare>
@@ -78,12 +102,17 @@
   <cwp.setting.homefixes.endtags>停靠中換輪也記原處</cwp.setting.homefixes.endtags>
   <cwp.setting.homefixes.endtags.desc>還停靠在自家哨站時結束回合，也像離港時一樣把放在另一邊的東西記在物品上（要開 Empties 的原處記號）；船員身上的算船上。下一回合會記回來，哨站的東西在口袋裡不會被當成船上的收走。關：原版（回合結束不記；離港時照樣記）。</cwp.setting.homefixes.endtags.desc>
   <cwp.setting.homefixes.surplusmargin>待售前，超過目標量多留幾個</cwp.setting.homefixes.surplusmargin>
+  <cwp.setting.homefixes.surplusmargin.desc>每種物資達到目標庫存後，再多留這麼多件，剩下的才可送到待售區。</cwp.setting.homefixes.surplusmargin.desc>
   <cwp.setting.homefixes.rest>做完說一次就休息</cwp.setting.homefixes.rest>
   <cwp.setting.homefixes.rest.desc>家裡的事做完說一句，有空的人回船上休息。</cwp.setting.homefixes.rest.desc>
   <cwp.setting.homefixes.settle>停靠後多久開始（秒）</cwp.setting.homefixes.settle>
+  <cwp.setting.homefixes.settle.desc>停靠後先等這麼久，讓船員就位再開始處理母港雜務。</cwp.setting.homefixes.settle.desc>
   <cwp.setting.homefixes.busyabove>優先度高於多少算在忙</cwp.setting.homefixes.busyabove>
+  <cwp.setting.homefixes.busyabove.desc>手邊工作的優先度高於這個值時，船員不會被叫去做母港雜務。</cwp.setting.homefixes.busyabove.desc>
   <cwp.setting.homefixes.jobpriority>家裡工作的優先度</cwp.setting.homefixes.jobpriority>
+  <cwp.setting.homefixes.jobpriority.desc>調高會讓船員更早處理母港工作，調低可讓其他工作先做。</cwp.setting.homefixes.jobpriority.desc>
   <cwp.setting.homefixes.restafter>待辦清空多久後休息（秒）</cwp.setting.homefixes.restafter>
+  <cwp.setting.homefixes.restafter.desc>待辦清單連續空著這麼久後，船員才會進入休息狀態。</cwp.setting.homefixes.restafter.desc>
   <cwp.setting.incidentfixes.enemyvessel>敵船事故</cwp.setting.incidentfixes.enemyvessel>
   <cwp.setting.incidentfixes.enemyvessel.desc>範圍內的敵船成為事故，照階段處理。關：下面的敵船功能都不動。</cwp.setting.incidentfixes.enemyvessel.desc>
   <cwp.setting.incidentfixes.checklist>戰後清單</cwp.setting.incidentfixes.checklist>
@@ -93,6 +122,7 @@
   <cwp.setting.incidentfixes.salvagewrecks>沉船遺跡拾回</cwp.setting.incidentfixes.salvagewrecks>
   <cwp.setting.incidentfixes.salvagewrecks.desc>從船員進去過、核心已死、沒有已知敵人或怪物的沉船和遺跡拿回有用的東西。從不拿哨站、友方、中立的東西，也不碰玩家的遺體。</cwp.setting.incidentfixes.salvagewrecks.desc>
   <cwp.setting.incidentfixes.waterrange>船外敵人範圍（公尺）</cwp.setting.incidentfixes.waterrange>
+  <cwp.setting.incidentfixes.waterrange.desc>評估船外人員是否需要武裝增援時，只計算他身邊這個範圍內的敵人。</cwp.setting.incidentfixes.waterrange.desc>
   <cwp.setting.incidentfixes.recovery>事故收尾清單</cwp.setting.incidentfixes.recovery>
   <cwp.setting.incidentfixes.recovery.desc>每個事故結束後列收尾清單（門、巡查、潛水衣…），全部完成才說「回到備戰」。關：不做收尾。</cwp.setting.incidentfixes.recovery.desc>
   <cwp.setting.incidentfixes.recoverydeadline>收尾期限（秒）</cwp.setting.incidentfixes.recoverydeadline>
@@ -104,12 +134,19 @@
   <cwp.setting.incidentfixes.ownsortie>工作板派的掩護不算玩家命令</cwp.setting.incidentfixes.ownsortie>
   <cwp.setting.incidentfixes.ownsortie.desc>登艦或拖出的租約只有真的玩家命令才暫停；掌舵的人被救命工作調走算不得已換手。關：2.22.6。</cwp.setting.incidentfixes.ownsortie.desc>
   <cwp.setting.incidentfixes.cluehorizon>線索保留（秒）</cwp.setting.incidentfixes.cluehorizon>
+  <cwp.setting.incidentfixes.cluehorizon.desc>線索這麼久沒有再被看見，或提出後一直沒人接手，就會失效。</cwp.setting.incidentfixes.cluehorizon.desc>
   <cwp.setting.incidentfixes.range>敵船多近算事故（公尺）</cwp.setting.incidentfixes.range>
+  <cwp.setting.incidentfixes.range.desc>敵船進入本船周圍這個範圍，船員就會把它列為需要處理的威脅。</cwp.setting.incidentfixes.range.desc>
   <cwp.setting.incidentfixes.silentafter>砲塔停火多久算不能打（秒）</cwp.setting.incidentfixes.silentafter>
+  <cwp.setting.incidentfixes.silentafter.desc>敵方砲塔沒人操作且這麼久沒開火後，評估登艦風險時就不再把它算作能開火。</cwp.setting.incidentfixes.silentafter.desc>
   <cwp.setting.incidentfixes.boardhands>登艦隊人數</cwp.setting.incidentfixes.boardhands>
+  <cwp.setting.incidentfixes.boardhands.desc>派隊登上敵船時，一隊最多安排這麼多名船員。</cwp.setting.incidentfixes.boardhands.desc>
   <cwp.setting.incidentfixes.salvagehands>同時拾回的人數</cwp.setting.incidentfixes.salvagehands>
+  <cwp.setting.incidentfixes.salvagehands.desc>限制同時離船拾回物資的人數，調低可讓更多人留在本船。</cwp.setting.incidentfixes.salvagehands.desc>
   <cwp.setting.incidentfixes.salvagetime>拾回的總時間（秒）</cwp.setting.incidentfixes.salvagetime>
+  <cwp.setting.incidentfixes.salvagetime.desc>確認敵船安全後，整隊最多花這麼久拾回物資。</cwp.setting.incidentfixes.salvagetime.desc>
   <cwp.setting.incidentfixes.salvageminprice>多少錢以上算值錢</cwp.setting.incidentfixes.salvageminprice>
+  <cwp.setting.incidentfixes.salvageminprice.desc>沒有其他拾回用途的物品，原版標價至少要到這個數字才算值錢。</cwp.setting.incidentfixes.salvageminprice.desc>
   <cwp.setting.integrations.neurotrauma>Neurotrauma 轉接</cwp.setting.integrations.neurotrauma>
   <cwp.setting.integrations.neurotrauma.desc>醫官認得它的傷病、血型、器官和手術，會用它的藥和手術台。關：只少了病名的歸類。要關掉 CWP 的醫療，用「醫療」「手術」「血庫」自己的開關。</cwp.setting.integrations.neurotrauma.desc>
   <cwp.setting.integrations.enhancedarmaments>Enhanced Armaments 轉接</cwp.setting.integrations.enhancedarmaments>
@@ -134,11 +171,14 @@
   <cwp.setting.integrations.ntmissions.desc>醫官讓它的運送病人撐到目的地，不去治只有那邊能治的病；臨床試驗藥留給你決定。</cwp.setting.integrations.ntmissions.desc>
   <cwp.setting.integrations.ntgenes>NTCS Gene Adaptation 轉接</cwp.setting.integrations.ntgenes>
   <cwp.setting.integrations.ntgenes.desc>醫官分得出好的基因效果和病，也會說該取下哪個受污染的基因。</cwp.setting.integrations.ntgenes.desc>
+  <cwp.setting.integrations.realsonar>Real Sonar 聲納脈衝</cwp.setting.integrations.realsonar>
+  <cwp.setting.integrations.realsonar.desc>自動時，啟用 Real Sonar 才會忽略一般和定向脈衝引起的爆炸誤報，船員不會為此離開崗位。關閉時，脈衝可能引發查看。兩種設定都保留聲納傷害。</cwp.setting.integrations.realsonar.desc>
   <cwp.setting.facts.player>讀你自己的更正</cwp.setting.facts.player>
   <cwp.setting.facts.player.desc>CWP 把別的模組的東西認錯時，在 ModConfigs/CrewWorkPriorities/facts 放一個檔更正（那裡有 example.txt）：武器、藥、東西是做什麼用的。更新 CWP 不會動到它。只有主機會讀。</cwp.setting.facts.player.desc>
   <cwp.setting.facts.neighbours>說出知道會出的問題</cwp.setting.facts.neighbours>
   <cwp.setting.facts.neighbours.desc>第一回合在主控台說出哪個啟用的模組知道會出問題、洗掉訊息或指揮同一批船員，還有該怎麼辦。這一頁不管開關都會寫。</cwp.setting.facts.neighbours.desc>
   <cwp.setting.knowingfixes.stalehold>保留最後看到的多久（秒）</cwp.setting.knowingfixes.stalehold>
+  <cwp.setting.knowingfixes.stalehold.desc>房間沒人再去查看時，只保留這麼久的上次觀察結果。</cwp.setting.knowingfixes.stalehold.desc>
   <cwp.setting.machinefixes.orderask>照命令時問玩家</cwp.setting.machinefixes.orderask>
   <cwp.setting.machinefixes.orderask.desc>照玩家命令的 bot 是人命或船的工作唯一走得開的人時，問下命令的玩家。絕不改命令。</cwp.setting.machinefixes.orderask.desc>
   <cwp.setting.homefixes.requests>玩家喊話要東西</cwp.setting.homefixes.requests>
@@ -150,10 +190,15 @@
   <cwp.setting.homefixes.widthfold>聊天指令全形轉半形</cwp.setting.homefixes.widthfold>
   <cwp.setting.homefixes.widthfold.desc>聊天指令自己把全形字母、數字和標點（！拿 鋼 ５、Brady；拿 鋼）轉成半形：專用伺服器不做一般的轉換。關：原版（不轉換：專用伺服器讀不懂全形指令）。</cwp.setting.homefixes.widthfold.desc>
   <cwp.setting.homefixes.deliverpriority>送東西給玩家的優先度</cwp.setting.homefixes.deliverpriority>
+  <cwp.setting.homefixes.deliverpriority.desc>調高會讓船員更優先把玩家要求的物品送來。</cwp.setting.homefixes.deliverpriority.desc>
   <cwp.setting.homefixes.playerhold>玩家動過的東西多久不碰（秒）</cwp.setting.homefixes.playerhold>
+  <cwp.setting.homefixes.playerhold.desc>玩家剛移動或製作的物品，在這段時間內不會被船員自動搬走。</cwp.setting.homefixes.playerhold.desc>
   <cwp.setting.homefixes.fabdwell>配方要停留多久才算缺料（秒）</cwp.setting.homefixes.fabdwell>
+  <cwp.setting.homefixes.fabdwell.desc>在加工台選定同一份配方這麼久後，船員才會去找缺少的材料。</cwp.setting.homefixes.fabdwell.desc>
   <cwp.setting.homefixes.requestmax>一次要東西最多幾個</cwp.setting.homefixes.requestmax>
+  <cwp.setting.homefixes.requestmax.desc>一次要求的數量超過上限時，船員會告知玩家並只受理上限內的數量。</cwp.setting.homefixes.requestmax.desc>
   <cwp.setting.runtimefixes.framecap>每格畫面 CWP 最多（毫秒）</cwp.setting.runtimefixes.framecap>
+  <cwp.setting.runtimefixes.framecap.desc>這格畫面花在 CWP 的時間達到上限後，可分段的工作就延到下一格。</cwp.setting.runtimefixes.framecap.desc>
   <cwp.setting.runtimefixes.logtiers>主控台分級</cwp.setting.runtimefixes.logtiers>
   <cwp.setting.runtimefixes.logtiers.desc>主控台只印問題和重點，細節用 cwp_log 分區看。關：全部印出。</cwp.setting.runtimefixes.logtiers.desc>
   <cwp.setting.runtimefixes.logfile>紀錄檔</cwp.setting.runtimefixes.logfile>
@@ -161,7 +206,9 @@
   <cwp.setting.runtimefixes.patchclock>補丁完整計時（診斷）</cwp.setting.runtimefixes.patchclock>
   <cwp.setting.runtimefixes.patchclock.desc>從下一回合起，整回合每個 CWP 補丁都不抽樣、完整計時。除錯用，會多花一點時間。</cwp.setting.runtimefixes.patchclock.desc>
   <cwp.setting.runtimefixes.phasebudget>每段預算（毫秒）</cwp.setting.runtimefixes.phasebudget>
+  <cwp.setting.runtimefixes.phasebudget.desc>分散運算時，每段工作可使用的基準時間。持續超出時會留下效能紀錄。</cwp.setting.runtimefixes.phasebudget.desc>
   <cwp.setting.runtimefixes.slicedms>每個攤開的工作每格畫面（毫秒）</cwp.setting.runtimefixes.slicedms>
+  <cwp.setting.runtimefixes.slicedms.desc>每項可分段的工作在一格畫面內可用的時間。調低能減少卡頓，但完成得較慢。</cwp.setting.runtimefixes.slicedms.desc>
   <cwp.setting.runtimefixes.speechcaps>台詞上限</cwp.setting.runtimefixes.speechcaps>
   <cwp.setting.runtimefixes.speechcaps.desc>一件事一句話一個人說，每個 bot 和全船都有上限；救命、下沉和回話不受限。</cwp.setting.runtimefixes.speechcaps.desc>
   <cwp.setting.runtimefixes.usersettings>使用者設定檔</cwp.setting.runtimefixes.usersettings>
@@ -169,8 +216,11 @@
   <cwp.setting.runtimefixes.snapshot>物品快照</cwp.setting.runtimefixes.snapshot>
   <cwp.setting.runtimefixes.snapshot.desc>每秒的讀取用同一份物品快照，不各自走一遍。</cwp.setting.runtimefixes.snapshot.desc>
   <cwp.setting.runtimefixes.botlines>每個 bot 每分鐘幾句</cwp.setting.runtimefixes.botlines>
+  <cwp.setting.runtimefixes.botlines.desc>危機時每名船員一分鐘內可說的無線電訊息上限，豁免的通報另計。</cwp.setting.runtimefixes.botlines.desc>
   <cwp.setting.runtimefixes.shiplines>全船每分鐘幾句</cwp.setting.runtimefixes.shiplines>
+  <cwp.setting.runtimefixes.shiplines.desc>危機時限制全船一分鐘內的無線電訊息總數，豁免的通報另計。</cwp.setting.runtimefixes.shiplines.desc>
   <cwp.setting.runtimefixes.eventhold>一件事的第一個說話者佔住多久（秒）</cwp.setting.runtimefixes.eventhold>
+  <cwp.setting.runtimefixes.eventhold.desc>同一事件由第一個開口的船員負責通報，這段時間內會省去其他人的重複報告。</cwp.setting.runtimefixes.eventhold.desc>
   <cwp.setting.runtimefixes.settingsmenu>暫停選單的設定視窗</cwp.setting.runtimefixes.settingsmenu>
   <cwp.setting.runtimefixes.settingsmenu.desc>暫停選單裡的「CWP 設定」按鈕；在伺服器上也是所有加入者的設定視窗。下次啟動遊戲或伺服器才生效；cwp_config 照樣能用。</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>模組設定分頁裡的設定視窗</cwp.setting.runtimefixes.modsettings>
@@ -192,19 +242,27 @@
   <cwp.setting.shipfixes.ascend>沒人掌舵時往上浮</cwp.setting.shipfixes.ascend>
   <cwp.setting.shipfixes.ascend.desc>沒人掌舵、船在下沉快到壓壞深度或淹太多時，自動駕駛往上開。</cwp.setting.shipfixes.ascend.desc>
   <cwp.setting.shipfixes.ascendat>壓壞時鐘剩幾秒開始上浮</cwp.setting.shipfixes.ascendat>
+  <cwp.setting.shipfixes.ascendat.desc>預估距離船體被水壓壓壞只剩這麼多秒時，船員會開始上浮。調高會更早行動。</cwp.setting.shipfixes.ascendat.desc>
   <cwp.setting.shipfixes.ascendflood>乾艙淹過多少比例開始上浮</cwp.setting.shipfixes.ascendflood>
+  <cwp.setting.shipfixes.ascendflood.desc>平時乾燥的艙室進水量超過這個體積比例就開始上浮，0.5 表示超過一半。</cwp.setting.shipfixes.ascendflood.desc>
   <cwp.setting.shipfixes.airalert>空氣和水壓上船況通報</cwp.setting.shipfixes.airalert>
   <cwp.setting.shipfixes.airalert.desc>船況通報也說哪裡空氣快沒了、哪裡將有致命水壓。</cwp.setting.shipfixes.airalert.desc>
   <cwp.setting.shipfixes.playersuitahead>提前多久送潛水衣（秒）</cwp.setting.shipfixes.playersuitahead>
+  <cwp.setting.shipfixes.playersuitahead.desc>預估玩家所在房間將變得致命時，提前這麼多秒派人送潛水衣。</cwp.setting.shipfixes.playersuitahead.desc>
   <cwp.setting.shipfixes.edgememory>卡點繞開多久（秒）</cwp.setting.shipfixes.edgememory>
+  <cwp.setting.shipfixes.edgememory.desc>船員在某段路線卡住後，會避開那一段這麼久再試。</cwp.setting.shipfixes.edgememory.desc>
   <cwp.setting.shipfixes.evacmargin>撤離提前量（秒）</cwp.setting.shipfixes.evacmargin>
+  <cwp.setting.shipfixes.evacmargin.desc>估算撤出所需時間後再多留這幾秒，讓船員提早離開危險區。</cwp.setting.shipfixes.evacmargin.desc>
   <cwp.setting.shipfixes.pressuredoors>淨空後關門保乾</cwp.setting.shipfixes.pressuredoors>
   <cwp.setting.shipfixes.pressuredoors.desc>淹水區沒有無防護的人以後，關上通往乾房間的門；有玩家在就只喊一聲。潛水衣路線關著時，只算已經淹滿受壓的區域。</cwp.setting.shipfixes.pressuredoors.desc>
   <cwp.setting.shipfixes.doorhorizon>多久內會致命才算淹水區（秒）</cwp.setting.shipfixes.doorhorizon>
+  <cwp.setting.shipfixes.doorhorizon.desc>評估哪些門需要關閉時，只把這段時間內會變得致命的房間列入淹水區。</cwp.setting.shipfixes.doorhorizon.desc>
   <cwp.setting.shipfixes.starvedwhy>缺電原因診斷</cwp.setting.shipfixes.starvedwhy>
   <cwp.setting.shipfixes.starvedwhy.desc>開著但沒電的重要裝置各找一個原因，只印在主控台；「缺電有人處理」讀這些原因，關掉這項它的修理、問繼電器、交給反應爐主人也都停。</cwp.setting.shipfixes.starvedwhy.desc>
   <cwp.setting.shipfixes.brokenlink>電箱、繼電器、電池狀況低於多少算壞（%）</cwp.setting.shipfixes.brokenlink>
+  <cwp.setting.shipfixes.brokenlink.desc>電箱、繼電器或電池的耐久度等於或低於這個百分比時，就視為供電中斷。</cwp.setting.shipfixes.brokenlink.desc>
   <cwp.setting.shipfixes.suitminutes>潛水衣收好期限（分鐘）</cwp.setting.shipfixes.suitminutes>
+  <cwp.setting.shipfixes.suitminutes.desc>船況平穩後，船員應在這麼多分鐘內收好事故期間用過的潛水衣。</cwp.setting.shipfixes.suitminutes.desc>
   <cwp.setting.shipfixes.readydevices>出港列出低狀況裝置</cwp.setting.shipfixes.readydevices>
   <cwp.setting.shipfixes.readydevices.desc>出港檢查列出狀況低於整修門檻的引擎、壓艙泵、聲納。關：不列。</cwp.setting.shipfixes.readydevices.desc>
   <cwp.setting.shipfixes.switchrelay>開關關著的繼電器不算缺電</cwp.setting.shipfixes.switchrelay>
@@ -214,6 +272,7 @@
   <cwp.setting.shipfixes.refilltag>只有標成可充的才算可充</cwp.setting.shipfixes.refilltag>
   <cwp.setting.shipfixes.refilltag.desc>安全拆解照充氣架自己的標籤條件：只有標成可充的氧氣瓶算可充，用完的一次性氧氣電池是空罐。關：照 2.22.6（架子收的都算可充）。</cwp.setting.shipfixes.refilltag.desc>
   <cwp.setting.stationfixes.trackseconds>聲納接觸記多久（秒）</cwp.setting.stationfixes.trackseconds>
+  <cwp.setting.stationfixes.trackseconds.desc>聲納目標消失後，船員還會依照最後接觸的位置搜尋這麼久。</cwp.setting.stationfixes.trackseconds.desc>
   <cwp.setting.homefixes.stock>在家補到目標量</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>停靠在家時，低於目標量的庫存補滿。</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.craft>自動製作（在家與海上）</cwp.setting.homefixes.craft>
@@ -267,23 +326,33 @@
   <cwp.setting.logging.detail>打開細節行的區域（逗號分開）</cwp.setting.logging.detail>
   <cwp.setting.logging.detail.desc>F3 也顯示這些區域的細節行；紀錄檔一直都有。</cwp.setting.logging.detail.desc>
   <cwp.setting.minds.strength>性格強度</cwp.setting.minds.strength>
+  <cwp.setting.minds.strength.desc>調高會讓性格更影響船員主動接哪些工作。設為 0 時保持中性，人少時影響也會減弱。</cwp.setting.minds.strength.desc>
   <cwp.setting.minds.refuse>可以拒絕</cwp.setting.minds.refuse>
   <cwp.setting.minds.refuse.desc>有別人能做時，bot 可以說出理由拒絕；救命和有時限的工作不會拒絕。</cwp.setting.minds.refuse.desc>
   <cwp.setting.minds.orders>回答命令的方式</cwp.setting.minds.orders>
+  <cwp.setting.minds.orders.desc>可讓船員用自己的口吻或原版台詞回答。兩種方式都會立即服從玩家命令。</cwp.setting.minds.orders.desc>
   <cwp.setting.minds.lines>性格台詞</cwp.setting.minds.lines>
   <cwp.setting.minds.lines.desc>性格台詞說出來。關：只寫進紀錄。</cwp.setting.minds.lines.desc>
   <cwp.setting.board.mode>工作板模式</cwp.setting.board.mode>
+  <cwp.setting.board.mode.desc>開啟時由工作板派工。模擬模式只計算分工，關閉時完全交給原版處理。</cwp.setting.board.mode.desc>
   <cwp.setting.board.kinds>工作板負責的種類</cwp.setting.board.kinds>
+  <cwp.setting.board.kinds.desc>選擇由工作板分派的工作種類。移除 job 也會停用船員自動手術和縫合。</cwp.setting.board.kinds.desc>
   <cwp.setting.board.shadow>只計算不執行的種類</cwp.setting.board.shadow>
+  <cwp.setting.board.shadow.desc>列在這裡的工作只會試算分工，實際行動仍由原版決定。</cwp.setting.board.shadow.desc>
   <cwp.setting.board.players>算玩家在做的事</cwp.setting.board.players>
   <cwp.setting.board.players.desc>玩家自己在做的損管也算，少派 bot。</cwp.setting.board.players.desc>
   <cwp.setting.board.backlog>人手不足的無線電</cwp.setting.board.backlog>
   <cwp.setting.board.backlog.desc>無線電說「人手不足」。</cwp.setting.board.backlog.desc>
   <cwp.setting.board.backloggap>人手不足兩句至少隔幾秒</cwp.setting.board.backloggap>
+  <cwp.setting.board.backloggap.desc>即使多件急事都缺人，工作板也會讓兩次人手不足通報至少隔這麼久。</cwp.setting.board.backloggap.desc>
   <cwp.setting.board.smallcrew>小船人數</cwp.setting.board.smallcrew>
+  <cwp.setting.board.smallcrew.desc>船員總數不超過這個值時，工作板會為每名船員排好接下來三件工作。</cwp.setting.board.smallcrew.desc>
   <cwp.setting.board.strikes>連續出錯幾次本回合交給原版</cwp.setting.board.strikes>
+  <cwp.setting.board.strikes.desc>同一種工作連續出錯達到上限後，這一回合就改由原版處理該種類。</cwp.setting.board.strikes.desc>
   <cwp.setting.board.log>工作板紀錄</cwp.setting.board.log>
+  <cwp.setting.board.log.desc>選擇只記錄分工變動、記錄每次計算，或關閉工作板紀錄。</cwp.setting.board.log.desc>
   <cwp.setting.board.livecheck>自動自檢的時間</cwp.setting.board.livecheck>
+  <cwp.setting.board.livecheck.desc>可只在回合結束時檢查，或在開局約一分鐘後加做一次。分散檢查比較不易卡頓。</cwp.setting.board.livecheck.desc>
   <cwp.setting.ammostock.enabled>啟用</cwp.setting.ammostock.enabled>
   <cwp.setting.ammostock.enabled.desc>彈藥庫存的總開關。</cwp.setting.ammostock.enabled.desc>
   <cwp.setting.ammostock.merge>合併殘彈</cwp.setting.ammostock.merge>
@@ -291,10 +360,13 @@
   <cwp.setting.ammostock.topup>補滿裝填器</cwp.setting.ammostock.topup>
   <cwp.setting.ammostock.topup.desc>裝填器裡的箱子不夠滿時，用船上的備彈補滿或換箱。</cwp.setting.ammostock.topup.desc>
   <cwp.setting.ammostock.make>做新箱子</cwp.setting.ammostock.make>
+  <cwp.setting.ammostock.make.desc>自動模式先回收空箱，沒有空箱才用材料做新箱。也可選擇只回收，或完全不製作。</cwp.setting.ammostock.make.desc>
   <cwp.setting.ammostock.reserve>每格裝填器備幾箱</cwp.setting.ammostock.reserve>
+  <cwp.setting.ammostock.reserve.desc>每個裝填器槽位要備的彈藥量，以滿箱計算。存量足夠就停止製作。</cwp.setting.ammostock.reserve.desc>
   <cwp.setting.ammostock.scrapcrates>拆掉空貨箱</cwp.setting.ammostock.scrapcrates>
   <cwp.setting.ammostock.scrapcrates.desc>地上的空貨箱拿去拆。</cwp.setting.ammostock.scrapcrates.desc>
   <cwp.setting.ammostock.priority>優先度</cwp.setting.ammostock.priority>
+  <cwp.setting.ammostock.priority.desc>調高會讓船員在平時更優先整理和補充砲塔彈藥。</cwp.setting.ammostock.priority.desc>
   <cwp.setting.preciousrounds.enabled>啟用</cwp.setting.preciousrounds.enabled>
   <cwp.setting.preciousrounds.enabled.desc>外星材料做的、或比普通彈貴很多的砲塔彈藥，留給 BOSS 和敵船；其他時候先裝普通彈。船上沒別的彈時照用，玩家自己放進去的也不動。關閉＝原版：不管外面是什麼，最好的先裝。</cwp.setting.preciousrounds.enabled.desc>
   <cwp.setting.preciousrounds.putback>平靜時換回來</cwp.setting.preciousrounds.putback>
@@ -302,16 +374,23 @@
   <cwp.setting.armory.enabled>啟用</cwp.setting.armory.enabled>
   <cwp.setting.armory.enabled.desc>入侵配槍的總開關。</cwp.setting.armory.enabled.desc>
   <cwp.setting.armory.mincombat>算武器的最低戰鬥值</cwp.setting.armory.mincombat>
+  <cwp.setting.armory.mincombat.desc>物品的戰鬥值低於門檻就不會被當成配發武器，可排除一般工具。</cwp.setting.armory.mincombat.desc>
   <cwp.setting.armory.returnafter>多久後把武器放回（秒）</cwp.setting.armory.returnafter>
+  <cwp.setting.armory.returnafter.desc>危機解除後等待這麼久才把武器送回原處。設為 -1 就不歸還。</cwp.setting.armory.returnafter.desc>
   <cwp.setting.armory.returnpriority>放回武器的優先度</cwp.setting.armory.returnpriority>
+  <cwp.setting.armory.returnpriority.desc>調高會讓船員在戰後更優先歸還武器。</cwp.setting.armory.returnpriority.desc>
   <cwp.setting.sidearm.enabled>啟用</cwp.setting.sidearm.enabled>
   <cwp.setting.sidearm.enabled.desc>常備武器的總開關。</cwp.setting.sidearm.enabled.desc>
   <cwp.setting.sidearm.priority>優先度</cwp.setting.sidearm.priority>
+  <cwp.setting.sidearm.priority.desc>調高會讓船員在平時優先去領常備武器。</cwp.setting.sidearm.priority.desc>
   <cwp.setting.sidearm.ammo>備幾份彈藥</cwp.setting.sidearm.ammo>
+  <cwp.setting.sidearm.ammo.desc>每名配槍船員要額外攜帶的彈藥份數。設為 0 就不另帶備彈。</cwp.setting.sidearm.ammo.desc>
   <cwp.setting.sidearm.maxrank>最多到第幾順位</cwp.setting.sidearm.maxrank>
+  <cwp.setting.sidearm.maxrank.desc>只為配槍順位不超過這個數字的職務發槍。預設職務中，填 1 就只配給保全。</cwp.setting.sidearm.maxrank.desc>
   <cwp.setting.sidearm.lock>鎖定一把</cwp.setting.sidearm.lock>
   <cwp.setting.sidearm.lock.desc>鎖定一把常備武器，只在不見、壞掉、沒彈藥或明顯比較差時才換。</cwp.setting.sidearm.lock.desc>
   <cwp.setting.sidearm.margin>好多少才換（%）</cwp.setting.sidearm.margin>
+  <cwp.setting.sidearm.margin.desc>鎖定常備武器後，新武器連續兩次評分都至少高出這個百分比才會換。</cwp.setting.sidearm.margin.desc>
   <cwp.setting.sidearm.peace>平時帶什麼</cwp.setting.sidearm.peace>
   <cwp.setting.sidearm.peace.desc>sidearm：平時只帶手槍，步槍、霰彈槍、衝鋒槍留在軍械庫，有狀況才拿。best：平時就帶最好的一把。</cwp.setting.sidearm.peace.desc>
   <cwp.setting.sidearm.heavyfor>哪些時候拿重火力</cwp.setting.sidearm.heavyfor>
@@ -325,27 +404,39 @@
   <cwp.setting.battledoors.reopen>戰後打開</cwp.setting.battledoors.reopen>
   <cwp.setting.battledoors.reopen.desc>戰鬥結束後把門打開（有進水或火的除外）。</cwp.setting.battledoors.reopen.desc>
   <cwp.setting.battledoors.delay>多久後關門（秒）</cwp.setting.battledoors.delay>
+  <cwp.setting.battledoors.delay.desc>未停靠且只有船外敵人時，交戰這麼久後才關閉艙間的門。</cwp.setting.battledoors.delay.desc>
   <cwp.setting.battledoors.reopendelay>戰後多久打開（秒）</cwp.setting.battledoors.reopendelay>
+  <cwp.setting.battledoors.reopendelay.desc>戰鬥結束後再等這麼久，才重新打開因戰備而關上的門。</cwp.setting.battledoors.reopendelay.desc>
   <cwp.setting.closecombat.enabled>啟用</cwp.setting.closecombat.enabled>
   <cwp.setting.closecombat.enabled.desc>近身混戰的總開關。</cwp.setting.closecombat.enabled.desc>
   <cwp.setting.closecombat.warn>警告玩家</cwp.setting.closecombat.warn>
   <cwp.setting.closecombat.warn.desc>bot 叫擋在前面的玩家閃開。</cwp.setting.closecombat.warn.desc>
   <cwp.setting.closecombat.meleeslots>同一敵人最多幾個近戰</cwp.setting.closecombat.meleeslots>
+  <cwp.setting.closecombat.meleeslots.desc>限制同時貼身攻擊同一敵人的人數，正在纏鬥的玩家也算。設為 0 不限人數。</cwp.setting.closecombat.meleeslots.desc>
   <cwp.setting.closecombat.risk>可接受的誤傷機率</cwp.setting.closecombat.risk>
+  <cwp.setting.closecombat.risk.desc>每秒誤傷隊友的估計機率超過這個比例就停火。0.05 表示 5%。</cwp.setting.closecombat.risk.desc>
   <cwp.setting.closecombat.playerrisk>對玩家可接受的誤傷機率</cwp.setting.closecombat.playerrisk>
+  <cwp.setting.closecombat.playerrisk.desc>玩家在射擊範圍內時使用這個誤傷上限。設為 0 就等玩家離開射線才開火。</cwp.setting.closecombat.playerrisk.desc>
   <cwp.setting.closecombat.closerange>槍口多近不開火（像素）</cwp.setting.closecombat.closerange>
+  <cwp.setting.closecombat.closerange.desc>隊友離槍口不到這個距離時就停火，即使估算的誤傷機率很低也一樣。</cwp.setting.closecombat.closerange.desc>
   <cwp.setting.closecombat.gate>每發都檢查</cwp.setting.closecombat.gate>
   <cwp.setting.closecombat.gate.desc>每一發子彈（包括按住扳機打出的）都再檢查有沒有隊友。</cwp.setting.closecombat.gate.desc>
   <cwp.setting.closecombat.discipline>射擊紀律</cwp.setting.closecombat.discipline>
   <cwp.setting.closecombat.discipline.desc>命中機會夠才開火，自動武器點放。</cwp.setting.closecombat.discipline.desc>
   <cwp.setting.closecombat.minhit>最少命中比例</cwp.setting.closecombat.minhit>
+  <cwp.setting.closecombat.minhit.desc>射擊散布範圍至少有這個比例能打中敵人才開火。調高可節省彈藥。</cwp.setting.closecombat.minhit.desc>
   <cwp.setting.closecombat.turretmargin>砲塔與船外隊友的安全距離（像素）</cwp.setting.closecombat.turretmargin>
+  <cwp.setting.closecombat.turretmargin.desc>船外隊友太靠近砲彈路徑或落點時，砲手會停火。設為 0 取消額外間距。</cwp.setting.closecombat.turretmargin.desc>
   <cwp.setting.closecombat.pierce>接受穿透射擊</cwp.setting.closecombat.pierce>
   <cwp.setting.closecombat.pierce.desc>穿透隊友後仍會命中敵人的射擊可以接受（船外一律不行）。</cwp.setting.closecombat.pierce.desc>
   <cwp.setting.closecombat.fireline>射線檢查</cwp.setting.closecombat.fireline>
+  <cwp.setting.closecombat.fireline.desc>可只在射手或敵人位於開放水域時確認子彈打得到，也可每次都檢查或完全關閉。</cwp.setting.closecombat.fireline.desc>
   <cwp.setting.closecombat.roomshooters>船內同一敵人最多幾人開槍</cwp.setting.closecombat.roomshooters>
+  <cwp.setting.closecombat.roomshooters.desc>限制船內同時朝同一敵人射擊的船員數。正被攻擊的人仍可還擊，設為 0 不限。</cwp.setting.closecombat.roomshooters.desc>
   <cwp.setting.closecombat.crowd>幾人算人多</cwp.setting.closecombat.crowd>
+  <cwp.setting.closecombat.crowd.desc>射手和敵人所在房間內的隊友達到這個人數，就採用較嚴格的開火規則。設為 0 關閉。</cwp.setting.closecombat.crowd.desc>
   <cwp.setting.closecombat.crowdrisk>人多時可接受的誤傷機率</cwp.setting.closecombat.crowdrisk>
+  <cwp.setting.closecombat.crowdrisk.desc>人多時採用這個較低的誤傷風險上限，不會高於平常的設定。</cwp.setting.closecombat.crowdrisk.desc>
   <cwp.setting.closecombat.toolsdown>隊友在旁不用工具當武器</cwp.setting.closecombat.toolsdown>
   <cwp.setting.closecombat.toolsdown.desc>房裡有隊友時，焊槍和切割器不當武器。</cwp.setting.closecombat.toolsdown.desc>
   <cwp.setting.closecombat.tooclose>隊友太近不開火</cwp.setting.closecombat.tooclose>
@@ -365,40 +456,59 @@
   <cwp.setting.husks.craft>自動合成解藥</cwp.setting.husks.craft>
   <cwp.setting.husks.craft.desc>遇到畫皮後合成 Calyxanide。</cwp.setting.husks.craft.desc>
   <cwp.setting.husks.stock>解藥備幾支</cwp.setting.husks.stock>
+  <cwp.setting.husks.stock.desc>船上畫皮解藥少於這個數量時，船員會嘗試製作補足。</cwp.setting.husks.stock.desc>
   <cwp.setting.husks.stockpriority>合成解藥的優先度</cwp.setting.husks.stockpriority>
+  <cwp.setting.husks.stockpriority.desc>調高會讓船員優先補做畫皮解藥。</cwp.setting.husks.stockpriority.desc>
   <cwp.setting.husks.antibiotics>抗生素</cwp.setting.husks.antibiotics>
   <cwp.setting.husks.antibiotics.desc>用抗生素對付畫皮感染。</cwp.setting.husks.antibiotics.desc>
   <cwp.setting.husks.antibioticitems>抗生素物品</cwp.setting.husks.antibioticitems>
+  <cwp.setting.husks.antibioticitems.desc>填 auto 會自動找能提供畫皮抗性的藥物。也可填入以逗號分隔的物品 ID。</cwp.setting.husks.antibioticitems.desc>
   <cwp.setting.husks.prevent>預防用藥</cwp.setting.husks.prevent>
+  <cwp.setting.husks.prevent.desc>可只給接觸畫皮的人預防用藥，有威脅時給全員用藥，或停用預防用藥。</cwp.setting.husks.prevent.desc>
   <cwp.setting.husks.maxorgandamage>器官損傷上限</cwp.setting.husks.maxorgandamage>
+  <cwp.setting.husks.maxorgandamage.desc>器官損傷達到這個值就不再給抗生素，避免藥物加重損傷。</cwp.setting.husks.maxorgandamage.desc>
   <cwp.setting.injuries.enabled>啟用</cwp.setting.injuries.enabled>
   <cwp.setting.injuries.enabled.desc>受傷台詞的總開關。</cwp.setting.injuries.enabled.desc>
   <cwp.setting.injuries.every>多久說一次（秒）</cwp.setting.injuries.every>
+  <cwp.setting.injuries.every.desc>同一人被同一名攻擊者用同種武器連續擊中時，會合併傷情報告並至少間隔這麼久。</cwp.setting.injuries.every.desc>
   <cwp.setting.kills.enabled>啟用</cwp.setting.kills.enabled>
   <cwp.setting.kills.enabled.desc>擊殺台詞的總開關。</cwp.setting.kills.enabled.desc>
   <cwp.setting.kills.players>玩家擊殺也歡呼</cwp.setting.kills.players>
   <cwp.setting.kills.players.desc>玩家擊殺時隊友也歡呼。</cwp.setting.kills.players.desc>
   <cwp.setting.kills.merge>幾秒內的擊殺合成一句</cwp.setting.kills.merge>
+  <cwp.setting.kills.merge.desc>把這段時間內的多次擊殺合併通報。設為 0 可逐次報告。</cwp.setting.kills.merge.desc>
   <cwp.setting.fieldsoffire.enabled>啟用</cwp.setting.fieldsoffire.enabled>
   <cwp.setting.fieldsoffire.enabled.desc>射界的總開關。</cwp.setting.fieldsoffire.enabled.desc>
   <cwp.setting.fieldsoffire.reach>射程倍率</cwp.setting.fieldsoffire.reach>
+  <cwp.setting.fieldsoffire.reach.desc>估算砲塔能掩護多遠時，將各砲原有的射程乘上這個值。1 代表維持原值。</cwp.setting.fieldsoffire.reach.desc>
   <cwp.setting.fieldsoffire.grace>沒人坐的砲塔算掩護幾秒</cwp.setting.fieldsoffire.grace>
+  <cwp.setting.fieldsoffire.grace.desc>首次要求掩護後，即使砲塔還沒人接手，也會暫時把它算作能提供掩護。</cwp.setting.fieldsoffire.grace.desc>
   <cwp.setting.fieldsoffire.hold>戰鬥崗位維持幾秒</cwp.setting.fieldsoffire.hold>
+  <cwp.setting.fieldsoffire.hold.desc>最後一次要求砲火掩護後，砲手仍會在戰鬥崗位上留守這麼久。</cwp.setting.fieldsoffire.hold.desc>
   <cwp.setting.fieldsoffire.large>多強算大型</cwp.setting.fieldsoffire.large>
+  <cwp.setting.fieldsoffire.large.desc>敵人的戰力達到這個值就列為大型目標，供軌道砲或深水炸彈選擇。沒有戰力值時看生命力。</cwp.setting.fieldsoffire.large.desc>
   <cwp.setting.fieldsoffire.sight>岩壁擋住不算掩護</cwp.setting.fieldsoffire.sight>
   <cwp.setting.fieldsoffire.sight.desc>砲塔和敵人之間有岩壁時不算掩護。</cwp.setting.fieldsoffire.sight.desc>
   <cwp.setting.gunnery.watch>值班</cwp.setting.gunnery.watch>
   <cwp.setting.gunnery.watch.desc>停靠或航行都有一個 bot 留在船上：換燃料棒、顧破洞和火、巡船，沒事就坐砲塔。</cwp.setting.gunnery.watch.desc>
   <cwp.setting.gunnery.watchpriority>值班的優先度</cwp.setting.gunnery.watchpriority>
+  <cwp.setting.gunnery.watchpriority.desc>調高會讓船員更優先留在砲塔值班和警戒。</cwp.setting.gunnery.watchpriority.desc>
   <cwp.setting.gunnery.shift>一班多久（秒）</cwp.setting.gunnery.shift>
+  <cwp.setting.gunnery.shift.desc>值班滿這麼久就換下一位砲手。設為 0 不輪班，直到值班者另有任務。</cwp.setting.gunnery.shift.desc>
   <cwp.setting.gunnery.swapskill>技能高多少才換</cwp.setting.gunnery.swapskill>
+  <cwp.setting.gunnery.swapskill.desc>發現敵蹤時，候補砲手的武器技能至少要高出這麼多點，才會考慮調整砲位。</cwp.setting.gunnery.swapskill.desc>
   <cwp.setting.gunnery.combatgunners>戰鬥崗位最多幾人</cwp.setting.gunnery.combatgunners>
+  <cwp.setting.gunnery.combatgunners.desc>戰鬥時最多派這麼多名船員操作能瞄準敵人的砲塔。設為 0 關閉戰鬥佈崗。</cwp.setting.gunnery.combatgunners.desc>
   <cwp.setting.gunnery.combatpriority>戰鬥崗位的優先度</cwp.setting.gunnery.combatpriority>
+  <cwp.setting.gunnery.combatpriority.desc>調高會讓砲手在交戰時優先就位射擊，較不容易被其他工作叫走。</cwp.setting.gunnery.combatpriority.desc>
   <cwp.setting.gunnery.repairshare>留給損管的人手比例</cwp.setting.gunnery.repairshare>
+  <cwp.setting.gunnery.repairshare.desc>需要損管時，從可用人手中留出這個比例修船和急救。0.4 表示留四成。</cwp.setting.gunnery.repairshare.desc>
   <cwp.setting.gunnery.crisisshare>危急時留下的比例</cwp.setting.gunnery.crisisshare>
+  <cwp.setting.gunnery.crisisshare.desc>船況危急時，改留這個比例的人手做損管和急救，減少投入砲塔的人數。</cwp.setting.gunnery.crisisshare.desc>
   <cwp.setting.gunnery.ammorunner>送彈藥</cwp.setting.gunnery.ammorunner>
   <cwp.setting.gunnery.ammorunner.desc>戰鬥中有空的人送彈藥給快沒彈的砲塔。</cwp.setting.gunnery.ammorunner.desc>
   <cwp.setting.gunnery.lowammo>彈藥低於多少算用完（%）</cwp.setting.gunnery.lowammo>
+  <cwp.setting.gunnery.lowammo.desc>戰鬥中彈藥箱或砲彈的剩餘狀況低於這個百分比，就當作用完並換掉。</cwp.setting.gunnery.lowammo.desc>
   <cwp.setting.gunnery.shootrocks>打岩石</cwp.setting.gunnery.shootrocks>
   <cwp.setting.gunnery.shootrocks.desc>bot 砲手照原版打擋路的可破壞岩石。關：省彈藥不打。</cwp.setting.gunnery.shootrocks.desc>
   <cwp.setting.gunnery.sweep>潛望鏡掃視</cwp.setting.gunnery.sweep>
@@ -408,86 +518,139 @@
   <cwp.setting.gunnery.callouts>報敵人方位</cwp.setting.gunnery.callouts>
   <cwp.setting.gunnery.callouts.desc>戰鬥崗位上的 bot 用無線電報敵人在哪。</cwp.setting.gunnery.callouts.desc>
   <cwp.setting.gunnery.bossstrength>多強算頭目</cwp.setting.gunnery.bossstrength>
+  <cwp.setting.gunnery.bossstrength.desc>敵人戰力達標就視為頭目，沒有戰力值時看生命力。設為 0 停用頭目判定。</cwp.setting.gunnery.bossstrength.desc>
   <cwp.setting.gunnery.bossrange>頭目多近</cwp.setting.gunnery.bossrange>
+  <cwp.setting.gunnery.bossrange.desc>已知的頭目接近到這個距離時，船員就會進入戰鬥崗位並準備潛水衣。</cwp.setting.gunnery.bossrange.desc>
   <cwp.setting.gunnery.planhold>新砲位維持幾秒</cwp.setting.gunnery.planhold>
+  <cwp.setting.gunnery.planhold.desc>換砲位後至少留守這麼久，除非新砲塔已瞄不到任何已知敵人。</cwp.setting.gunnery.planhold.desc>
   <cwp.setting.gunnery.switchcost>換砲塔的成本（秒）</cwp.setting.gunnery.switchcost>
+  <cwp.setting.gunnery.switchcost.desc>安排砲位時，除了行走時間，再把換砲算成多花這麼多秒。調高可減少頻繁換位。</cwp.setting.gunnery.switchcost.desc>
   <cwp.setting.gunnery.sectorhold>換區後維持幾秒</cwp.setting.gunnery.sectorhold>
+  <cwp.setting.gunnery.sectorhold.desc>值班砲手換到新的防區後，從抵達時開始計算留守時間，避免來回奔跑。</cwp.setting.gunnery.sectorhold.desc>
   <cwp.setting.gunnery.second>第二砲手</cwp.setting.gunnery.second>
   <cwp.setting.gunnery.second.desc>有更好的砲手有空時，坐第二個能打到目標的砲塔。</cwp.setting.gunnery.second.desc>
   <cwp.setting.awareness.enabled>啟用</cwp.setting.awareness.enabled>
   <cwp.setting.awareness.enabled.desc>船員只對有人察覺到的事反應。關：船上發生的事立刻全知道。</cwp.setting.awareness.enabled.desc>
   <cwp.setting.awareness.hearing>聽覺範圍</cwp.setting.awareness.hearing>
+  <cwp.setting.awareness.hearing.desc>決定船員能從多遠聽見附近的動靜，距離以像素計。</cwp.setting.awareness.hearing.desc>
   <cwp.setting.awareness.shout>喊叫範圍</cwp.setting.awareness.shout>
+  <cwp.setting.awareness.shout.desc>船員不靠無線電、直接喊話時，這個距離內的同伴才能聽到，單位是像素。</cwp.setting.awareness.shout.desc>
   <cwp.setting.awareness.skill>感應的修理技能</cwp.setting.awareness.skill>
+  <cwp.setting.awareness.skill.desc>相關修理技能達到這個值，就能察覺視線外的附近故障。設為 0 關閉。</cwp.setting.awareness.skill.desc>
   <cwp.setting.awareness.skillrange>感應範圍</cwp.setting.awareness.skillrange>
+  <cwp.setting.awareness.skillrange.desc>限制技術熟練的船員能從多遠察覺故障設備，距離以像素計。</cwp.setting.awareness.skillrange.desc>
   <cwp.setting.awareness.playerreports>玩家角色也回報</cwp.setting.awareness.playerreports>
   <cwp.setting.awareness.playerreports.desc>單人遊戲時，你的角色也像 bot 一樣回報看到的事。</cwp.setting.awareness.playerreports.desc>
   <cwp.setting.awareness.awayalerts>離船時的警報</cwp.setting.awareness.awayalerts>
   <cwp.setting.awareness.awayalerts.desc>離開船的玩家會在無線電聽到船上出事。</cwp.setting.awareness.awayalerts.desc>
   <cwp.setting.awareness.chatinterval>聊天回報間隔（秒）</cwp.setting.awareness.chatinterval>
+  <cwp.setting.awareness.chatinterval.desc>全船在聊天頻道回報發現時，兩句至少間隔這麼久。設為 0 取消額外限制。</cwp.setting.awareness.chatinterval.desc>
   <cwp.setting.awareness.chatperbot>同一 bot 回報間隔（秒）</cwp.setting.awareness.chatperbot>
+  <cwp.setting.awareness.chatperbot.desc>同一名船員在聊天頻道回報新發現後，至少要等這麼久才能再報。</cwp.setting.awareness.chatperbot.desc>
   <cwp.setting.awareness.playercalls>玩家呼叫急救</cwp.setting.awareness.playercalls>
   <cwp.setting.awareness.playercalls.desc>玩家呼叫急救時，房裡的乘客或居民成為已知的病人。</cwp.setting.awareness.playercalls.desc>
   <cwp.setting.home.enabled>啟用</cwp.setting.home.enabled>
   <cwp.setting.home.enabled.desc>停靠自家哨站時，船和哨站算同一個家。關：出港召回在那裡照樣進行（和任何前哨站一樣，看出港召回），只是不做哨站的收東西、帶回瓶子和停工。</cwp.setting.home.enabled.desc>
   <cwp.setting.home.stationhands>哨站最多幾人</cwp.setting.home.stationhands>
+  <cwp.setting.home.stationhands.desc>本船還有一般工作時，最多派這麼多人到自家哨站做雜務。船上沒事時不受此限。</cwp.setting.home.stationhands.desc>
   <cwp.setting.home.subwatch>船上至少留幾人</cwp.setting.home.subwatch>
+  <cwp.setting.home.subwatch.desc>派人去哨站幫忙時，船上至少要留下這麼多名有空的船員。</cwp.setting.home.subwatch.desc>
   <cwp.setting.home.linger>哨站維生再算幾秒</cwp.setting.home.linger>
+  <cwp.setting.home.linger.desc>最後一名船員離開哨站後，仍會把哨站列入維生照護這麼久。</cwp.setting.home.linger.desc>
   <cwp.setting.home.recalldwell>坐駕駛台幾秒召回</cwp.setting.home.recalldwell>
+  <cwp.setting.home.recalldwell.desc>停靠自家哨站時，玩家在船上駕駛台停留這麼久，就會召回船員準備出航。</cwp.setting.home.recalldwell.desc>
   <cwp.setting.home.reserveoxygen>哨站留的氧氣瓶</cwp.setting.home.reserveoxygen>
+  <cwp.setting.home.reserveoxygen.desc>船上急需氧氣瓶時，也會盡量留下這麼多瓶給哨站自用。</cwp.setting.home.reserveoxygen.desc>
   <cwp.setting.home.reservefuel>哨站留的燃料</cwp.setting.home.reservefuel>
+  <cwp.setting.home.reservefuel.desc>船上需要借用燃料時，盡量為哨站保留這麼多份，最多留到哨站用得上的量。</cwp.setting.home.reservefuel.desc>
   <cwp.setting.senses.enabled>啟用</cwp.setting.senses.enabled>
   <cwp.setting.senses.enabled.desc>聲音和煙沿著船的房間和門傳。</cwp.setting.senses.enabled.desc>
   <cwp.setting.senses.doors>門加多少聲音距離（像素）</cwp.setting.senses.doors>
+  <cwp.setting.senses.doors.desc>聲音每穿過一扇關著的門，就當成多傳了這麼多像素。調高會更難隔門聽見。</cwp.setting.senses.doors.desc>
   <cwp.setting.senses.walls>牆讓聲音減弱幾倍</cwp.setting.senses.walls>
+  <cwp.setting.senses.walls.desc>聲音穿牆後的傳播距離會除以這個數字。填 3 代表只傳到原來的三分之一。</cwp.setting.senses.walls.desc>
   <cwp.setting.senses.smell>聞到煙</cwp.setting.senses.smell>
   <cwp.setting.senses.smell.desc>煙會擴散，在別的房間也聞得到。</cwp.setting.senses.smell.desc>
   <cwp.setting.senses.spread>煙擴散的比例</cwp.setting.senses.spread>
+  <cwp.setting.senses.spread.desc>門全開時，每秒有這個比例的煙霧濃度差會從濃的一側傳到淡的一側。</cwp.setting.senses.spread.desc>
   <cwp.setting.senses.leak>關著的門漏多少煙</cwp.setting.senses.leak>
+  <cwp.setting.senses.leak.desc>計算煙霧擴散時，把關著的門視為開了這個比例。設為 0 就完全不漏煙。</cwp.setting.senses.leak.desc>
   <cwp.setting.senses.smellat>多少濃度聞得到</cwp.setting.senses.smellat>
+  <cwp.setting.senses.smellat.desc>煙霧濃度達到這個值，船員才會聞到。調低能讓船員更早察覺。</cwp.setting.senses.smellat.desc>
   <cwp.setting.senses.clear>煙散掉的比例</cwp.setting.senses.clear>
+  <cwp.setting.senses.clear.desc>房間內沒有火源時，每秒消散的煙霧比例。0.02 表示每秒散去 2%。</cwp.setting.senses.clear.desc>
   <cwp.setting.senses.blast>爆炸聽得到多遠</cwp.setting.senses.blast>
+  <cwp.setting.senses.blast.desc>把爆炸的傷害半徑乘上這個數字，就是船員聽得見爆炸的距離。</cwp.setting.senses.blast.desc>
   <cwp.setting.senses.knock>船殼撞擊聽得到多遠（像素）</cwp.setting.senses.knock>
+  <cwp.setting.senses.knock.desc>船殼遭撞擊時，這個距離內的船員能聽見。設為 0 就聽不到撞擊聲。</cwp.setting.senses.knock.desc>
+  <cwp.setting.speech.approach>走近玩家當面交談</cwp.setting.speech.approach>
+  <cwp.setting.speech.approach.desc>平安時，空閒船員走近同船玩家再說話。警報、命令確認和急事立即通報。走不到或等了 15 秒就從原處喊話。</cwp.setting.speech.approach.desc>
   <cwp.setting.speech.enabled>啟用</cwp.setting.speech.enabled>
   <cwp.setting.speech.enabled.desc>CWP 的船員台詞和說話規則。</cwp.setting.speech.enabled.desc>
   <cwp.setting.speech.level>說話量</cwp.setting.speech.level>
+  <cwp.setting.speech.level.desc>可關閉所有台詞、只聽警告和求援、再加工作回報，或連閒聊也聽。</cwp.setting.speech.level.desc>
   <cwp.setting.speech.cooldown>冷卻倍率</cwp.setting.speech.cooldown>
+  <cwp.setting.speech.cooldown.desc>把每句台詞原本的冷卻時間乘上這個值。填 2 就要等兩倍久才能再說。</cwp.setting.speech.cooldown.desc>
   <cwp.setting.speech.perbot>同一 bot 間隔（秒）</cwp.setting.speech.perbot>
+  <cwp.setting.speech.perbot.desc>同一名船員的工作回報和閒聊之間至少要隔這麼久。</cwp.setting.speech.perbot.desc>
   <cwp.setting.speech.crew>全船間隔（秒）</cwp.setting.speech.crew>
+  <cwp.setting.speech.crew.desc>不同船員接連回報或閒聊時，全船共用這個最短間隔。</cwp.setting.speech.crew.desc>
   <cwp.setting.speech.chatter>閒聊間隔（秒）</cwp.setting.speech.chatter>
+  <cwp.setting.speech.chatter.desc>全船說完一句閒聊後，至少等這麼久才會再有人閒聊。</cwp.setting.speech.chatter.desc>
   <cwp.setting.speech.log>台詞印到主控台</cwp.setting.speech.log>
   <cwp.setting.speech.log.desc>說的每一句也印到主控台。</cwp.setting.speech.log.desc>
   <cwp.setting.speech.mute>關掉的台詞類別</cwp.setting.speech.mute>
+  <cwp.setting.speech.mute.desc>填入以逗號分隔的主題，例如 tidy,outfit，就能只關掉整理和換裝的台詞。</cwp.setting.speech.mute.desc>
   <cwp.setting.speech.crewlines>全船只說一次的台詞</cwp.setting.speech.crewlines>
+  <cwp.setting.speech.crewlines.desc>填入以逗號分隔的原版台詞 ID 前綴，讓全船在一段時間內只通報一次同一件事。</cwp.setting.speech.crewlines.desc>
   <cwp.setting.speech.crewhold>全船只說一次維持幾秒</cwp.setting.speech.crewhold>
+  <cwp.setting.speech.crewhold.desc>列為全船共用的台詞說過一次後，其他船員在這段時間內不會重複通報。</cwp.setting.speech.crewhold.desc>
   <cwp.setting.speech.ownlines>每個病人各自算</cwp.setting.speech.ownlines>
   <cwp.setting.speech.ownlines.desc>原版「無法治療」每個病人各自算，醫官自己的話不會被別人剛說過而靜音。</cwp.setting.speech.ownlines.desc>
   <cwp.setting.speech.perplayer>每個人用自己的語言</cwp.setting.speech.perplayer>
   <cwp.setting.speech.perplayer.desc>每個玩家看到的船員台詞用他自己選的語言，沒選就跟他的遊戲語言。關：全部人都用伺服器的語言。</cwp.setting.speech.perplayer.desc>
   <cwp.setting.speech.quiethold>雜訊台詞間隔（秒）</cwp.setting.speech.quiethold>
+  <cwp.setting.speech.quiethold.desc>常重複的原版台詞說過一次後，全船要等這麼久才能再說同類台詞。</cwp.setting.speech.quiethold.desc>
   <cwp.setting.speech.quietlines>雜訊台詞</cwp.setting.speech.quietlines>
+  <cwp.setting.speech.quietlines.desc>用逗號列出要減少重複的原版台詞前綴。可用 fireturret:60 單獨限制開火通報。</cwp.setting.speech.quietlines.desc>
   <cwp.setting.crisis.floodeta>幾秒內淹滿算危急</cwp.setting.crisis.floodeta>
+  <cwp.setting.crisis.floodeta.desc>照目前進水速度，若剩下的乾艙在這段時間內就會淹滿，船員會視為危急。</cwp.setting.crisis.floodeta.desc>
   <cwp.setting.crisis.breachesperhand>每個焊工對付幾個破洞</cwp.setting.crisis.breachesperhand>
+  <cwp.setting.crisis.breachesperhand.desc>平均每名能焊補的船員要處理的破洞達到這個數量，就視為危急。</cwp.setting.crisis.breachesperhand.desc>
   <cwp.setting.dispatch.reactorhands>反應爐最多幾人</cwp.setting.dispatch.reactorhands>
+  <cwp.setting.dispatch.reactorhands.desc>損管期間，限制同時修理、操作反應爐或更換燃料棒的人數。</cwp.setting.dispatch.reactorhands.desc>
   <cwp.setting.dispatch.pumphands>開泵浦的人數</cwp.setting.dispatch.pumphands>
+  <cwp.setting.dispatch.pumphands.desc>船上有電且正在進水時，最多派這麼多人去開泵浦。設為 0 不派人。</cwp.setting.dispatch.pumphands.desc>
   <cwp.setting.dispatch.hold>一件工作至少做幾秒</cwp.setting.dispatch.hold>
+  <cwp.setting.dispatch.hold.desc>損管人員接手後至少做這麼久再換工作，除非已經無法繼續。</cwp.setting.dispatch.hold.desc>
   <cwp.setting.dispatch.horizon>多久內算緊急（秒）</cwp.setting.dispatch.horizon>
+  <cwp.setting.dispatch.horizon.desc>預估在這段時間內就會出事的工作優先搶修。其他工作依船殼、火災、供電、氧氣等順序處理。</cwp.setting.dispatch.horizon.desc>
   <cwp.setting.dispatch.activate>提早啟動（秒）</cwp.setting.dispatch.activate>
+  <cwp.setting.dispatch.activate.desc>預估這段時間內會失去浮力、下沉過深或淹滿乾艙，就提早啟動損管。設為 0 停用預警。</cwp.setting.dispatch.activate.desc>
   <cwp.setting.extinguishers.enabled>啟用</cwp.setting.extinguishers.enabled>
   <cwp.setting.extinguishers.enabled.desc>滅火器的總開關。</cwp.setting.extinguishers.enabled.desc>
   <cwp.setting.extinguishers.swapbelow>低於多少換（%）</cwp.setting.extinguishers.swapbelow>
+  <cwp.setting.extinguishers.swapbelow.desc>架上滅火器剩餘量低於這個百分比時，船員會找更滿的替換。</cwp.setting.extinguishers.swapbelow.desc>
   <cwp.setting.extinguishers.priority>優先度</cwp.setting.extinguishers.priority>
+  <cwp.setting.extinguishers.priority.desc>調高會讓船員更優先替換快用完的滅火器。</cwp.setting.extinguishers.priority.desc>
   <cwp.setting.fireteam.minteam>滅火班至少幾人</cwp.setting.fireteam.minteam>
+  <cwp.setting.fireteam.minteam.desc>人手和滅火器足夠時，至少派這麼多人一起救火。更緊急的損管工作仍優先。</cwp.setting.fireteam.minteam.desc>
   <cwp.setting.fireteam.holdback>其他人不搶</cwp.setting.fireteam.holdback>
   <cwp.setting.fireteam.holdback.desc>其他人繼續原本的工作，不一窩蜂去拿滅火器。</cwp.setting.fireteam.holdback.desc>
   <cwp.setting.firesafety.enabled>啟用</cwp.setting.firesafety.enabled>
   <cwp.setting.firesafety.enabled.desc>bot 和火保持安全距離，及時離開。</cwp.setting.firesafety.enabled.desc>
   <cwp.setting.firesafety.standoff>站多遠噴（像素）</cwp.setting.firesafety.standoff>
+  <cwp.setting.firesafety.standoff.desc>船員站在火焰能燒到的範圍外，再多退這麼多像素噴灑。</cwp.setting.firesafety.standoff.desc>
   <cwp.setting.firesafety.exposure>在火裡最多幾秒</cwp.setting.firesafety.exposure>
+  <cwp.setting.firesafety.exposure.desc>船員進入火焰範圍達到這麼久，就會被要求撤出。</cwp.setting.firesafety.exposure.desc>
   <cwp.setting.firesafety.escapemargin>離開的安全時間（秒）</cwp.setting.firesafety.escapemargin>
+  <cwp.setting.firesafety.escapemargin.desc>估計火中還能撐的時間扣掉撤離路程後，若剩不到這幾秒就立刻撤退。</cwp.setting.firesafety.escapemargin.desc>
   <cwp.setting.firesafety.fightvitality>生命多少以上才去救火（%）</cwp.setting.firesafety.fightvitality>
+  <cwp.setting.firesafety.fightvitality.desc>生命力低於這個百分比的船員不會被派去救火或處理著火的過熱反應爐。</cwp.setting.firesafety.fightvitality.desc>
   <cwp.setting.firesafety.firetime>幾秒內撲滅</cwp.setting.firesafety.firetime>
+  <cwp.setting.firesafety.firetime.desc>依照希望撲滅火勢的時間估算需要幾人。調短會傾向多派人，實際速度仍看人手。</cwp.setting.firesafety.firetime.desc>
   <cwp.setting.firesafety.reentry>退出後等幾秒再進去</cwp.setting.firesafety.reentry>
+  <cwp.setting.firesafety.reentry.desc>因火勢撤出後，至少等這麼久才能再進入，玩家下令時也一樣。</cwp.setting.firesafety.reentry.desc>
   <cwp.setting.firesafety.touch>碰一下反應爐控制</cwp.setting.firesafety.touch>
   <cwp.setting.firesafety.touch.desc>過熱的反應爐控制台在火裡時，碰一下（開自動控制）就離開。</cwp.setting.firesafety.touch.desc>
   <cwp.setting.firesafety.contain>關門圍堵</cwp.setting.firesafety.contain>
@@ -495,24 +658,35 @@
   <cwp.setting.foamgrenade.enabled>啟用</cwp.setting.foamgrenade.enabled>
   <cwp.setting.foamgrenade.enabled.desc>泡沫手榴彈的總開關。</cwp.setting.foamgrenade.enabled.desc>
   <cwp.setting.foamgrenade.items>手榴彈物品</cwp.setting.foamgrenade.items>
+  <cwp.setting.foamgrenade.items.desc>填入可用來封堵破洞的泡沫手榴彈物品 ID，多種用逗號分隔。</cwp.setting.foamgrenade.items.desc>
   <cwp.setting.foamgrenade.minbreaches>至少幾個破洞</cwp.setting.foamgrenade.minbreaches>
+  <cwp.setting.foamgrenade.minbreaches.desc>危急時，附近破洞達到這個數量才會考慮用一顆泡沫彈一起封堵。焊不到的單一破洞也可使用。</cwp.setting.foamgrenade.minbreaches.desc>
   <cwp.setting.foamgrenade.radius>範圍</cwp.setting.foamgrenade.radius>
+  <cwp.setting.foamgrenade.radius.desc>以像素設定計算相鄰破洞的半徑。調大會把距離較遠的破洞也算在同一組。</cwp.setting.foamgrenade.radius.desc>
   <cwp.setting.foamgrenade.cooldown>冷卻（秒）</cwp.setting.foamgrenade.cooldown>
+  <cwp.setting.foamgrenade.cooldown.desc>同一地點用過泡沫手榴彈後，至少要等這麼久才能再用一顆。</cwp.setting.foamgrenade.cooldown.desc>
   <cwp.setting.meltdown.enabled>啟用</cwp.setting.meltdown.enabled>
   <cwp.setting.meltdown.enabled.desc>救不回來的反應爐，附近的人撤離。</cwp.setting.meltdown.enabled.desc>
   <cwp.setting.meltdown.margin>爆炸範圍外多留（像素）</cwp.setting.meltdown.margin>
+  <cwp.setting.meltdown.margin.desc>撤離可能爆炸的反應爐時，除了爆炸半徑，還會再退這麼多像素。</cwp.setting.meltdown.margin.desc>
   <cwp.setting.meltdown.lead>提早幾秒離開</cwp.setting.meltdown.lead>
+  <cwp.setting.meltdown.lead.desc>反應爐無法安全搶救時，在估算的撤離路程之外再提前這麼多秒離開。</cwp.setting.meltdown.lead.desc>
   <cwp.setting.reactorfuel.enabled>啟用</cwp.setting.reactorfuel.enabled>
   <cwp.setting.reactorfuel.enabled.desc>反應爐燃料的總開關。</cwp.setting.reactorfuel.enabled.desc>
   <cwp.setting.reactorfuel.low>剩多少換燃料棒（%）</cwp.setting.reactorfuel.low>
+  <cwp.setting.reactorfuel.low.desc>反應爐中剩餘量最少的燃料棒降到這個百分比時，就準備更換。</cwp.setting.reactorfuel.low.desc>
   <cwp.setting.reactorfuel.lead>或幾秒內會燒完</cwp.setting.reactorfuel.lead>
+  <cwp.setting.reactorfuel.lead.desc>依目前消耗速度，燃料棒會在這段時間內燒完時也會準備更換。</cwp.setting.reactorfuel.lead.desc>
   <cwp.setting.reactorfuel.fresh>多少以上算新棒（%）</cwp.setting.reactorfuel.fresh>
+  <cwp.setting.reactorfuel.fresh.desc>剩餘量達這個百分比才算新棒。低於門檻但還能用的舊棒會優先用完。</cwp.setting.reactorfuel.fresh.desc>
   <cwp.setting.reactorfuel.relieve>過熱時抽掉多的燃料棒</cwp.setting.reactorfuel.relieve>
   <cwp.setting.reactorfuel.relieve.desc>過熱且燃料多於需要時，抽掉多的燃料棒。</cwp.setting.reactorfuel.relieve.desc>
   <cwp.setting.reactorfuel.balance>穩住溫度</cwp.setting.reactorfuel.balance>
   <cwp.setting.reactorfuel.balance.desc>燃料棒增減時自動控制保持溫度穩定。</cwp.setting.reactorfuel.balance.desc>
   <cwp.setting.reactorfuel.reserve>燃料至少夠幾分鐘</cwp.setting.reactorfuel.reserve>
+  <cwp.setting.reactorfuel.reserve.desc>以目前耗用速度估算，反應爐內和備用燃料合計撐不到這麼多分鐘就算不足。</cwp.setting.reactorfuel.reserve.desc>
   <cwp.setting.reactorfuel.reserverods>至少幾根燃料棒</cwp.setting.reactorfuel.reserverods>
+  <cwp.setting.reactorfuel.reserverods.desc>還沒量到燃料消耗速度時，先以燃料棒總數是否低於這個值判斷庫存不足。</cwp.setting.reactorfuel.reserverods.desc>
   <cwp.setting.reactorfuel.warn>燃料不足警告</cwp.setting.reactorfuel.warn>
   <cwp.setting.reactorfuel.warn.desc>航行中燃料太少時用無線電說。</cwp.setting.reactorfuel.warn.desc>
   <cwp.setting.reactorfuel.wait>等舊棒燒到回收線</cwp.setting.reactorfuel.wait>
@@ -522,66 +696,95 @@
   <cwp.setting.reactorfuel.leftovers>先用殘棒</cwp.setting.reactorfuel.leftovers>
   <cwp.setting.reactorfuel.leftovers.desc>有燃料的棒子跟新的一樣好，換棒先用用過的。</cwp.setting.reactorfuel.leftovers.desc>
   <cwp.setting.reactorfuel.minleft>剩多少算燒完（%）</cwp.setting.reactorfuel.minleft>
+  <cwp.setting.reactorfuel.minleft.desc>散放的燃料棒剩餘量不超過這個百分比，就當成燒完，不再特地去拿來用。</cwp.setting.reactorfuel.minleft.desc>
   <cwp.setting.reactorfuel.burndown>燒到底</cwp.setting.reactorfuel.burndown>
   <cwp.setting.reactorfuel.burndown.desc>燃料棒燒到底，不提早拔。</cwp.setting.reactorfuel.burndown.desc>
   <cwp.setting.reactorfuel.putaway>拿出來的收好</cwp.setting.reactorfuel.putaway>
   <cwp.setting.reactorfuel.putaway.desc>從反應爐拿出來的東西由拿的人收好。</cwp.setting.reactorfuel.putaway.desc>
   <cwp.setting.reactorfuel.margin>趕路多留幾秒</cwp.setting.reactorfuel.margin>
+  <cwp.setting.reactorfuel.margin.desc>評估還能不能延後送燃料時，會在行走時間之外多留這幾秒。</cwp.setting.reactorfuel.margin.desc>
   <cwp.setting.reactorfuel.lastswapat>剩幾秒才換</cwp.setting.reactorfuel.lastswapat>
+  <cwp.setting.reactorfuel.lastswapat.desc>守在反應爐旁的船員會等舊棒估計只夠再燒這麼多秒時才換上新棒。</cwp.setting.reactorfuel.lastswapat.desc>
   <cwp.setting.weldreach.enabled>啟用</cwp.setting.weldreach.enabled>
   <cwp.setting.weldreach.enabled.desc>照焊槍光束實際的距離焊，搆不到的破洞另想辦法。</cwp.setting.weldreach.enabled.desc>
   <cwp.setting.weldreach.maxwait>等水位幾秒</cwp.setting.weldreach.maxwait>
+  <cwp.setting.weldreach.maxwait.desc>若水位能在這段時間內升到足以游上去焊補，就先等水位。設為 0 不等。</cwp.setting.weldreach.maxwait.desc>
   <cwp.setting.weldreach.foam>丟泡沫手榴彈</cwp.setting.weldreach.foam>
   <cwp.setting.weldreach.foam.desc>危急時對搆不到的破洞丟泡沫手榴彈。</cwp.setting.weldreach.foam.desc>
   <cwp.setting.weldreach.outside>從船外焊</cwp.setting.weldreach.outside>
   <cwp.setting.weldreach.outside.desc>裡面焊不到時，派人穿潛水衣從船外焊。</cwp.setting.weldreach.outside.desc>
   <cwp.setting.weldreach.clear>周圍幾公尺沒敵人</cwp.setting.weldreach.clear>
+  <cwp.setting.weldreach.clear.desc>破洞附近這個距離內若有砲塔掩護不到的敵人，船員就不會出去焊補。</cwp.setting.weldreach.clear.desc>
   <cwp.setting.weldreach.maxspeed>船速上限（公尺／秒）</cwp.setting.weldreach.maxspeed>
+  <cwp.setting.weldreach.maxspeed.desc>船速高於這個值時不會派人出艙焊補，以免追不上船。</cwp.setting.weldreach.maxspeed.desc>
   <cwp.setting.weldreach.recheck>幾秒後再看</cwp.setting.weldreach.recheck>
+  <cwp.setting.weldreach.recheck.desc>暫時無法處理的破洞，等這麼久後再檢查是否有辦法焊到。</cwp.setting.weldreach.recheck.desc>
   <cwp.setting.weldreach.hazards>避開危害</cwp.setting.weldreach.hazards>
   <cwp.setting.weldreach.hazards.desc>不在已知危害的範圍裡焊。</cwp.setting.weldreach.hazards.desc>
   <cwp.setting.sealguard.enabled>啟用</cwp.setting.sealguard.enabled>
   <cwp.setting.sealguard.enabled.desc>有敵人的房間不派沒武器的人補洞，每間房補洞人數有限。</cwp.setting.sealguard.enabled.desc>
   <cwp.setting.sealguard.reach>破洞外幾公尺的敵人也算</cwp.setting.sealguard.reach>
+  <cwp.setting.sealguard.reach.desc>破洞外這個距離內的敵人也會擋住焊補。設為 0 就只看船內敵人。</cwp.setting.sealguard.reach.desc>
   <cwp.setting.sealguard.ballastwelders>壓載艙幾人補</cwp.setting.sealguard.ballastwelders>
+  <cwp.setting.sealguard.ballastwelders.desc>只影響浮力的壓載艙或氣閘，每間先派這麼多名焊工。浮力受威脅時可再加人。</cwp.setting.sealguard.ballastwelders.desc>
   <cwp.setting.sealguard.roomwelders>乾艙幾人補</cwp.setting.sealguard.roomwelders>
+  <cwp.setting.sealguard.roomwelders.desc>一般乾艙破損時，每個房間安排這麼多名焊工，避免全船擠在同一處。</cwp.setting.sealguard.roomwelders.desc>
   <cwp.setting.sealguard.bigroomwelders>大房間幾人補</cwp.setting.sealguard.bigroomwelders>
+  <cwp.setting.sealguard.bigroomwelders.desc>面積達到大房間門檻的乾艙，改用這個人數安排焊補。</cwp.setting.sealguard.bigroomwelders.desc>
   <cwp.setting.sealguard.bigroom>幾平方公尺算大房間</cwp.setting.sealguard.bigroom>
+  <cwp.setting.sealguard.bigroom.desc>乾艙面積達到這麼多平方公尺，就套用大房間的焊工人數。</cwp.setting.sealguard.bigroom.desc>
   <cwp.setting.sealguard.maxwelders>全船最多幾人補</cwp.setting.sealguard.maxwelders>
+  <cwp.setting.sealguard.maxwelders.desc>限制全船同時分派到各艙補洞的總人數。時間緊迫的艙室可例外增派。</cwp.setting.sealguard.maxwelders.desc>
   <cwp.setting.sealguard.force>幾秒內會失去就不等</cwp.setting.sealguard.force>
+  <cwp.setting.sealguard.force.desc>艙室撐不到這麼多秒時，即使有敵人也會派武裝焊工搶修，最多每個破洞一人、每艙五人。</cwp.setting.sealguard.force.desc>
   <cwp.setting.sealguard.lastresort>最後手段等幾秒</cwp.setting.sealguard.lastresort>
+  <cwp.setting.sealguard.lastresort.desc>整艘船即將失守又等不到武裝焊工時，等這麼久後也可派未武裝的人。設為 0 禁止。</cwp.setting.sealguard.lastresort.desc>
   <cwp.setting.sealguard.maxwait>被擋幾秒後照補</cwp.setting.sealguard.maxwait>
+  <cwp.setting.sealguard.maxwait.desc>乾艙因敵人阻擋這麼久仍沒修好，就派武裝焊工進去。設為 0 不因等待過久而強行進入。</cwp.setting.sealguard.maxwait.desc>
   <cwp.setting.sealguard.calmballast>戰鬥空檔也補壓載艙</cwp.setting.sealguard.calmballast>
   <cwp.setting.sealguard.calmballast.desc>戰鬥中、沒有人登艦時，壓載艙和氣閘的破洞附近 10 秒沒有敵人、又還有人閒著，就派一個人去補。關：等整場打完才補。</cwp.setting.sealguard.calmballast.desc>
   <cwp.setting.sealguard.buoyancyrisk>幾秒內失去浮力算危險</cwp.setting.sealguard.buoyancyrisk>
+  <cwp.setting.sealguard.buoyancyrisk.desc>預估船會在這段時間內失去浮力或下沉過深，就會提高搶修浮力的急迫性。</cwp.setting.sealguard.buoyancyrisk.desc>
   <cwp.setting.investigate.enabled>啟用</cwp.setting.investigate.enabled>
   <cwp.setting.investigate.enabled.desc>bot 去查看煙和聲響。</cwp.setting.investigate.enabled.desc>
   <cwp.setting.investigate.priority>查看煙的優先度</cwp.setting.investigate.priority>
+  <cwp.setting.investigate.priority.desc>調高會讓船員更優先循著煙霧尋找火源。</cwp.setting.investigate.priority.desc>
   <cwp.setting.investigate.noise>查看聲響的優先度</cwp.setting.investigate.noise>
+  <cwp.setting.investigate.noise.desc>調高會讓船員更優先查看爆炸聲或船殼撞擊聲的來源。</cwp.setting.investigate.noise.desc>
   <cwp.setting.investigate.timeout>幾秒後放棄</cwp.setting.investigate.timeout>
+  <cwp.setting.investigate.timeout.desc>尋找煙霧或異響來源超過這麼久仍沒有結果，就放棄本次調查。</cwp.setting.investigate.timeout.desc>
   <cwp.setting.lights.enabled>啟用</cwp.setting.lights.enabled>
   <cwp.setting.lights.enabled.desc>陪同的人帶手電筒。</cwp.setting.lights.enabled.desc>
   <cwp.setting.lights.holddark>暗處不亂開火</cwp.setting.lights.holddark>
   <cwp.setting.lights.holddark.desc>沒照到、太遠又沒攻擊的敵人先不開火。</cwp.setting.lights.holddark.desc>
   <cwp.setting.lights.sight>沒光也看得到的距離（公尺）</cwp.setting.lights.sight>
+  <cwp.setting.lights.sight.desc>即使周圍完全沒光，船員仍能辨認這個距離內的目標。</cwp.setting.lights.sight.desc>
   <cwp.setting.escort.enabled>啟用</cwp.setting.escort.enabled>
   <cwp.setting.escort.enabled.desc>陪同出艙命令：bot 跟玩家出去，保護、幫忙和治療。</cwp.setting.escort.enabled.desc>
   <cwp.setting.escort.outposts>進友善前哨站</cwp.setting.escort.outposts>
   <cwp.setting.escort.outposts.desc>陪同的人也跟玩家進友善前哨站。</cwp.setting.escort.outposts.desc>
   <cwp.setting.escort.guardrange>保護範圍</cwp.setting.escort.guardrange>
+  <cwp.setting.escort.guardrange.desc>護衛會對付進入玩家周圍這個範圍的敵人，也會還擊攻擊小隊的目標。距離以像素計。</cwp.setting.escort.guardrange.desc>
   <cwp.setting.escort.leash>最遠距離</cwp.setting.escort.leash>
+  <cwp.setting.escort.leash.desc>陪同者離玩家超過這麼多像素時，會先放下追敵或撿物等工作趕上玩家。</cwp.setting.escort.leash.desc>
   <cwp.setting.escort.bighealth>大怪物的生命</cwp.setting.escort.bighealth>
+  <cwp.setting.escort.bighealth.desc>生命值達到門檻的大型怪物，只有攻擊小隊時才還擊。設為 0 就不依體型避戰。</cwp.setting.escort.bighealth.desc>
   <cwp.setting.escort.collect>撿東西</cwp.setting.escort.collect>
   <cwp.setting.escort.collect.desc>幫手撿玩家丟下的東西和切下來的礦物。</cwp.setting.escort.collect.desc>
   <cwp.setting.escort.mine>採礦</cwp.setting.escort.mine>
   <cwp.setting.escort.mine.desc>幫手用電漿切割器採礦。</cwp.setting.escort.mine.desc>
   <cwp.setting.escort.collectrange>撿東西範圍</cwp.setting.escort.collectrange>
+  <cwp.setting.escort.collectrange.desc>設定陪同者會在多大範圍內尋找可撿的物品，距離以像素計。</cwp.setting.escort.collectrange.desc>
   <cwp.setting.escort.care>生命低於多少治療（%）</cwp.setting.escort.care>
+  <cwp.setting.escort.care.desc>玩家生命力低於這個百分比時，隨隊醫護就會嘗試治療。</cwp.setting.escort.care.desc>
   <cwp.setting.escort.ammo>備用彈匣</cwp.setting.escort.ammo>
+  <cwp.setting.escort.ammo.desc>護衛出發時額外帶上的彈匣或成疊彈藥數量。設為 0 不帶備彈。</cwp.setting.escort.ammo.desc>
   <cwp.setting.escort.chorepriority>在船上雜務的優先度</cwp.setting.escort.chorepriority>
+  <cwp.setting.escort.chorepriority.desc>調高會讓陪同者在船上待命時更優先補齊裝備、收好帶回的物品。</cwp.setting.escort.chorepriority.desc>
   <cwp.setting.escort.scooter>帶推進器</cwp.setting.escort.scooter>
   <cwp.setting.escort.scooter.desc>玩家帶推進器時也帶一台。</cwp.setting.escort.scooter.desc>
   <cwp.setting.escort.freeslots>空格數</cwp.setting.escort.freeslots>
+  <cwp.setting.escort.freeslots.desc>助手出發前會把非必要物品留在船上，盡量騰出這麼多格背包和提袋空間。設為 0 關閉。</cwp.setting.escort.freeslots.desc>
   <cwp.setting.escort.keepclear>不擋射線</cwp.setting.escort.keepclear>
   <cwp.setting.escort.keepclear.desc>玩家切割、焊接或射擊時不擋在前面。</cwp.setting.escort.keepclear.desc>
   <cwp.setting.escort.formation>隊形</cwp.setting.escort.formation>
@@ -591,17 +794,25 @@
   <cwp.setting.escort.reinforce>派援軍</cwp.setting.escort.reinforce>
   <cwp.setting.escort.reinforce.desc>隊伍寡不敵眾或有人倒下時，船員派武裝援軍。</cwp.setting.escort.reinforce.desc>
   <cwp.setting.escort.reinforcements>每隊最多幾個援軍</cwp.setting.escort.reinforcements>
+  <cwp.setting.escort.reinforcements.desc>船外小隊被圍或有人倒下時，每隊最多派這麼多名武裝船員增援。</cwp.setting.escort.reinforcements.desc>
   <cwp.setting.escort.keepaboard>至少留船幾人</cwp.setting.escort.keepaboard>
+  <cwp.setting.escort.keepaboard.desc>派出援軍時，船上至少要留這麼多名能行動的人，玩家也算。</cwp.setting.escort.keepaboard.desc>
   <cwp.setting.escort.reinforcerange>多近才派援軍（像素）</cwp.setting.escort.reinforcerange>
+  <cwp.setting.escort.reinforcerange.desc>只有小隊離本船不超過這個距離，才會派人出去支援。</cwp.setting.escort.reinforcerange.desc>
   <cwp.setting.escort.scooteron>多遠開推進器（像素）</cwp.setting.escort.scooteron>
+  <cwp.setting.escort.scooteron.desc>目的地比這個距離遠時，船員會拿出水下推進器趕路。這也適用於沒有陪同玩家的船員。</cwp.setting.escort.scooteron.desc>
   <cwp.setting.escort.scooteroff>多近收推進器（像素）</cwp.setting.escort.scooteroff>
+  <cwp.setting.escort.scooteroff.desc>接近目的地到這個距離內，船員就會把手上的推進器收回裝備格。</cwp.setting.escort.scooteroff.desc>
   <cwp.setting.escort.scooterhold>推進器維持幾秒</cwp.setting.escort.scooterhold>
+  <cwp.setting.escort.scooterhold.desc>拿出或收起推進器後，至少維持這麼久才會再切換，避免頻繁換手。</cwp.setting.escort.scooterhold.desc>
   <cwp.setting.escort.scooterhatch>出艙後幾秒不用推進器</cwp.setting.escort.scooterhatch>
+  <cwp.setting.escort.scooterhatch.desc>剛游出艙室時，先等這麼久再使用推進器，以免卡在艙口。</cwp.setting.escort.scooterhatch.desc>
   <cwp.setting.escort.dismisshome>解除後回船</cwp.setting.escort.dismisshome>
   <cwp.setting.escort.dismisshome.desc>在外面被解除陪同時直接回船。</cwp.setting.escort.dismisshome.desc>
   <cwp.setting.escort.asideclear>射線清楚才讓開</cwp.setting.escort.asideclear>
   <cwp.setting.escort.asideclear.desc>只在兩人之間沒有阻擋時才讓開射線。</cwp.setting.escort.asideclear.desc>
   <cwp.setting.escort.asidemax>讓開最多幾秒</cwp.setting.escort.asidemax>
+  <cwp.setting.escort.asidemax.desc>陪同者為了讓開玩家的射線，最多暫停跟隨這麼久。設為 0 不限時間。</cwp.setting.escort.asidemax.desc>
   <cwp.setting.escort.airfirst>氧氣優先</cwp.setting.escort.airfirst>
   <cwp.setting.escort.airfirst.desc>雜物讓位給備用氧氣瓶。</cwp.setting.escort.airfirst.desc>
   <cwp.setting.hazards.enabled>啟用</cwp.setting.hazards.enabled>
@@ -617,26 +828,37 @@
   <cwp.setting.hazards.learn>從受傷學習</cwp.setting.hazards.learn>
   <cwp.setting.hazards.learn.desc>有人受傷的地方暫時避開。</cwp.setting.hazards.learn.desc>
   <cwp.setting.hazards.memory>記住幾秒</cwp.setting.hazards.memory>
+  <cwp.setting.hazards.memory.desc>有人受傷或放電線圈啟動過的地點，船員會避開這麼久。</cwp.setting.hazards.memory.desc>
   <cwp.setting.hazards.depthmargin>深度安全量（公尺）</cwp.setting.hazards.depthmargin>
+  <cwp.setting.hazards.depthmargin.desc>從潛水衣的耐壓深度扣掉這麼多公尺，作為船員下潛的安全上限。</cwp.setting.hazards.depthmargin.desc>
   <cwp.setting.hazards.aboard>船上的輻射</cwp.setting.hazards.aboard>
   <cwp.setting.hazards.aboard.desc>船上會放輻射的物品被記下並避開。</cwp.setting.hazards.aboard.desc>
   <cwp.setting.hazards.dose>輻射病上限</cwp.setting.hazards.dose>
+  <cwp.setting.hazards.dose.desc>輻射病達到這個值後，船員只會為了執行命令或自行逃生而靠近已知的輻射源。</cwp.setting.hazards.dose.desc>
   <cwp.setting.hazards.emitters>所有有害來源</cwp.setting.hazards.emitters>
   <cwp.setting.hazards.emitters.desc>不只輻射，物品對附近的人造成的任何傷害都算。</cwp.setting.hazards.emitters.desc>
   <cwp.setting.dangers.enabled>啟用</cwp.setting.dangers.enabled>
   <cwp.setting.dangers.enabled.desc>bot 避開已知的危險。</cwp.setting.dangers.enabled.desc>
   <cwp.setting.dangers.margin>多留距離（像素）</cwp.setting.dangers.margin>
+  <cwp.setting.dangers.margin.desc>繞開危險區時，除了危險本身的範圍，再多留這麼多像素。</cwp.setting.dangers.margin.desc>
   <cwp.setting.dangers.memory>記住幾秒</cwp.setting.dangers.memory>
+  <cwp.setting.dangers.memory.desc>從受傷經驗得知某處有危險後，船員會避開該地點這麼久。</cwp.setting.dangers.memory.desc>
   <cwp.setting.dangers.radius>學到的危險範圍（像素）</cwp.setting.dangers.radius>
+  <cwp.setting.dangers.radius.desc>有人受傷後，以受傷地點為中心，把這個半徑內的區域標為危險。</cwp.setting.dangers.radius.desc>
   <cwp.setting.sitework.enabled>啟用</cwp.setting.sitework.enabled>
   <cwp.setting.sitework.enabled.desc>bot 在沉船、遺跡等地點拿東西和修理。</cwp.setting.sitework.enabled.desc>
   <cwp.setting.sitework.minvalue>最低價值</cwp.setting.sitework.minvalue>
+  <cwp.setting.sitework.minvalue.desc>探索時一般物品至少值這個價錢才帶回。狀況良好的燃料棒、氣瓶、電池和藥品也會拿。</cwp.setting.sitework.minvalue.desc>
   <cwp.setting.sitework.skill>最低修理成功率</cwp.setting.sitework.skill>
+  <cwp.setting.sitework.skill.desc>修理成功率低於這個比例就先不修，以免觸電或損壞設備。0.4 表示 40%。</cwp.setting.sitework.skill.desc>
   <cwp.setting.supplies.enabled>啟用</cwp.setting.supplies.enabled>
   <cwp.setting.supplies.enabled.desc>離船時 bot 注意氧氣和回程。</cwp.setting.supplies.enabled.desc>
   <cwp.setting.supplies.margin>回程時間倍率</cwp.setting.supplies.margin>
+  <cwp.setting.supplies.margin.desc>計算返船所需氧氣時，會把預估路程時間乘上這個值。填 1.5 就多留一半時間。</cwp.setting.supplies.margin.desc>
   <cwp.setting.supplies.reserve>到船時剩幾秒氧氣</cwp.setting.supplies.reserve>
+  <cwp.setting.supplies.reserve.desc>估算最晚返航時間時，會預留回到船上後還能呼吸這麼多秒的氧氣。</cwp.setting.supplies.reserve.desc>
   <cwp.setting.supplies.notice>提前幾秒提醒</cwp.setting.supplies.notice>
+  <cwp.setting.supplies.notice.desc>接近必須返船的時間時，提前這麼多秒提醒帶隊玩家注意氧氣。</cwp.setting.supplies.notice.desc>
   <cwp.setting.supplies.leave>自己先回船</cwp.setting.supplies.leave>
   <cwp.setting.supplies.leave.desc>不夠時 bot 自己先回船。</cwp.setting.supplies.leave.desc>
   <cwp.setting.supplies.ammo>沒子彈會說</cwp.setting.supplies.ammo>
@@ -650,6 +872,7 @@
   <cwp.setting.sites.unsnag>繞過卡點</cwp.setting.sites.unsnag>
   <cwp.setting.sites.unsnag.desc>繞過擋住游泳 bot 的邊緣。</cwp.setting.sites.unsnag.desc>
   <cwp.setting.sites.siteidle>在地點閒著幾秒回船</cwp.setting.sites.siteidle>
+  <cwp.setting.sites.siteidle.desc>船員在探索地點沒有命令或工作，閒置這麼久就自行返船。設為 0 停用。</cwp.setting.sites.siteidle.desc>
   <cwp.setting.sites.holdsteer>進地點時持續帶路</cwp.setting.sites.holdsteer>
   <cwp.setting.sites.holdsteer.desc>原版找不到路進地點時，CWP 照你游過的路一直帶。</cwp.setting.sites.holdsteer.desc>
   <cwp.setting.sites.outsidedoors>從外面開門</cwp.setting.sites.outsidedoors>
@@ -663,18 +886,25 @@
   <cwp.setting.contentfixes.extinguisher>修正滅火器效果</cwp.setting.contentfixes.extinguisher>
   <cwp.setting.contentfixes.extinguisher.desc>讓失去效果的滅火器恢復原版對著火的人的作用。</cwp.setting.contentfixes.extinguisher.desc>
   <cwp.setting.contentfixes.skillaliases>技能名稱對照</cwp.setting.contentfixes.skillaliases>
+  <cwp.setting.contentfixes.skillaliases.desc>修正衣物加成中無效的技能名稱。用 medic=medical 這種格式，多組用逗號分隔。</cwp.setting.contentfixes.skillaliases.desc>
   <cwp.setting.audit.enabled>啟用</cwp.setting.audit.enabled>
   <cwp.setting.audit.enabled.desc>稽核記錄異常並印回合報告。</cwp.setting.audit.enabled.desc>
   <cwp.setting.audit.lines>稽核印哪些</cwp.setting.audit.lines>
+  <cwp.setting.audit.lines.desc>選擇只印異常和回合摘要、連每次統計都印，或完全關閉稽核輸出。</cwp.setting.audit.lines.desc>
   <cwp.setting.mining.enabled>啟用</cwp.setting.mining.enabled>
   <cwp.setting.mining.enabled.desc>採礦命令：bot 在你附近或船周圍採礦。</cwp.setting.mining.enabled.desc>
   <cwp.setting.mining.range>「我附近」的範圍（公尺）</cwp.setting.mining.range>
+  <cwp.setting.mining.range.desc>下達「我附近」採礦命令時，以當時玩家的位置為中心，在這個半徑內找礦。</cwp.setting.mining.range.desc>
   <cwp.setting.mining.subrange>「船周圍」的範圍（公尺）</cwp.setting.mining.subrange>
+  <cwp.setting.mining.subrange.desc>下達「船周圍」採礦命令時，只搜尋離船殼這麼多公尺內的礦物。</cwp.setting.mining.subrange.desc>
   <cwp.setting.mining.safedistance>安全距離（公尺）</cwp.setting.mining.safedistance>
+  <cwp.setting.mining.safedistance.desc>敵人接近礦工到這個距離時，礦工會先回船避險。</cwp.setting.mining.safedistance.desc>
   <cwp.setting.mining.freeslots>空格數</cwp.setting.mining.freeslots>
+  <cwp.setting.mining.freeslots.desc>礦工出發前會盡量騰出這麼多格空間，把採到的礦物帶回來。</cwp.setting.mining.freeslots.desc>
   <cwp.setting.mining.plants>也採植物</cwp.setting.mining.plants>
   <cwp.setting.mining.plants.desc>也用手採植物。</cwp.setting.mining.plants.desc>
   <cwp.setting.mining.weak>弱小敵人的生命</cwp.setting.mining.weak>
+  <cwp.setting.mining.weak.desc>礦工有武器時，生命力不超過這個值的小型敵人不會讓他停工。設為 0 取消例外。</cwp.setting.mining.weak.desc>
   <cwp.setting.mining.combatwait>有戰鬥就不出去</cwp.setting.mining.combatwait>
   <cwp.setting.mining.combatwait.desc>任何戰鬥都讓採礦的人留在船上（舊做法）。</cwp.setting.mining.combatwait.desc>
   <cwp.setting.neurotrauma.bots>Neurotrauma 下照樣急救</cwp.setting.neurotrauma.bots>
@@ -684,6 +914,7 @@
   <cwp.setting.departure.enabled>啟用</cwp.setting.departure.enabled>
   <cwp.setting.departure.enabled.desc>玩家坐上駕駛台時檢查並回報出航安全。只管檢查和回報：召回有自己的開關。</cwp.setting.departure.enabled.desc>
   <cwp.setting.departure.repeat>幾秒後再檢查</cwp.setting.departure.repeat>
+  <cwp.setting.departure.repeat.desc>上次出航檢查發現問題後，隔這麼久再回到駕駛台就會重新檢查。</cwp.setting.departure.repeat.desc>
   <cwp.setting.departure.recall>出港前叫組員回船</cwp.setting.departure.recall>
   <cwp.setting.departure.recall.desc>回合開始五分鐘後，玩家靠港後坐上駕駛台（自家哨站或任何前哨站）時，在船外的組員由工作板派回船（要工作板的 job）；有人沒回就說出是誰、為什麼。玩家坐在駕駛台時召回就繼續；離港時還在外面的人會點名。玩家只被點名，從不被叫回；玩家的命令永遠優先。關：原版（不叫回、不點名）。</cwp.setting.departure.recall.desc>
   <cwp.setting.departure.recallwait>召回等待（秒）</cwp.setting.departure.recallwait>
@@ -691,25 +922,35 @@
   <cwp.setting.readiness.enabled>啟用</cwp.setting.readiness.enabled>
   <cwp.setting.readiness.enabled.desc>停靠前哨站時報一次缺什麼。</cwp.setting.readiness.enabled.desc>
   <cwp.setting.readiness.delay>延遲（秒）</cwp.setting.readiness.delay>
+  <cwp.setting.readiness.delay.desc>開局後先等這麼久，才會在停靠時回報出航整備清單。</cwp.setting.readiness.delay.desc>
   <cwp.setting.suitchoice.enabled>啟用</cwp.setting.suitchoice.enabled>
   <cwp.setting.suitchoice.enabled.desc>挑撐得住深度、有氧氣、最近的潛水衣。</cwp.setting.suitchoice.enabled.desc>
   <cwp.setting.suitchoice.keep>維持選定的比例</cwp.setting.suitchoice.keep>
+  <cwp.setting.suitchoice.keep.desc>只有另一套潛水衣的取得成本低於原選擇的這個比例才會改選。填 1 就直接選成本較低的。</cwp.setting.suitchoice.keep.desc>
   <cwp.setting.suitrun.enabled>啟用</cwp.setting.suitrun.enabled>
   <cwp.setting.suitrun.enabled.desc>進水時每人分一件來得及拿到的潛水衣，來不及就先躲水壓。撤離和關門保乾也用它的水壓預測。</cwp.setting.suitrun.enabled.desc>
   <cwp.setting.suitrun.margin>保留時間（秒）</cwp.setting.suitrun.margin>
+  <cwp.setting.suitrun.margin.desc>規劃拿潛水衣的路線時，要在沿途艙室變得致命前至少提前這麼多秒通過並拿到衣服。</cwp.setting.suitrun.margin.desc>
   <cwp.setting.suitrun.avoid>繞開受壓的房間</cwp.setting.suitrun.avoid>
   <cwp.setting.suitrun.avoid.desc>有別的路時繞開有致命水壓的房間。</cwp.setting.suitrun.avoid.desc>
   <cwp.setting.empties.enabled>啟用</cwp.setting.empties.enabled>
   <cwp.setting.empties.enabled.desc>空瓶、沒電的電池和燒完的燃料棒送去充、回收或放進空罐箱。</cwp.setting.empties.enabled.desc>
   <cwp.setting.empties.recycle>回收</cwp.setting.empties.recycle>
+  <cwp.setting.empties.recycle.desc>自動模式會用加工台回收有對應配方的耗盡物品。關閉後仍可補充和收進空罐箱。</cwp.setting.empties.recycle.desc>
   <cwp.setting.empties.scrap>拆解</cwp.setting.empties.scrap>
+  <cwp.setting.empties.scrap.desc>安全模式只拆符合保護條件的耗盡物品。耗盡模式也拆沒有回收配方但能拆出材料的零耐久物品。可完全關閉。</cwp.setting.empties.scrap.desc>
   <cwp.setting.empties.bin>空罐箱</cwp.setting.empties.bin>
+  <cwp.setting.empties.bin.desc>填入容器標籤、ID 或名稱的一部分來指定空罐箱。留空由船員自動選擇。</cwp.setting.empties.bin.desc>
   <cwp.setting.empties.interval>日常間隔（秒）</cwp.setting.empties.interval>
+  <cwp.setting.empties.interval.desc>停靠後不久會先整理一次空罐，之後每隔這麼多秒再處理一輪。</cwp.setting.empties.interval.desc>
   <cwp.setting.empties.priority>優先度</cwp.setting.empties.priority>
+  <cwp.setting.empties.priority.desc>調高會讓船員更優先搬運空罐、耗盡的電池等物品。</cwp.setting.empties.priority.desc>
   <cwp.setting.empties.cross>到另一處充</cwp.setting.empties.cross>
   <cwp.setting.empties.cross.desc>自己那一處沒有能充的架子時，到另一處充。</cwp.setting.empties.cross.desc>
   <cwp.setting.empties.batch>一次回收幾批</cwp.setting.empties.batch>
+  <cwp.setting.empties.batch.desc>材料足夠時，一次最多開始這麼多批同種耗盡物品的回收工作。</cwp.setting.empties.batch.desc>
   <cwp.setting.empties.backevery>每幾秒回頭看</cwp.setting.empties.backevery>
+  <cwp.setting.empties.backevery.desc>借用另一邊的架子時，定期取回已充滿或停止充填的一件物品。設為 0 只在例行整理時取回。</cwp.setting.empties.backevery.desc>
   <cwp.setting.empties.origintags>來源標記</cwp.setting.empties.origintags>
   <cwp.setting.empties.origintags.desc>物品記得是從船上還是哨站來的。</cwp.setting.empties.origintags.desc>
   <cwp.setting.pockets.enabled>啟用</cwp.setting.pockets.enabled>
@@ -719,74 +960,117 @@
   <cwp.setting.outfit.enabled>啟用</cwp.setting.outfit.enabled>
   <cwp.setting.outfit.enabled.desc>bot 換上更適合工作的衣服和護甲。</cwp.setting.outfit.enabled.desc>
   <cwp.setting.outfit.priority>優先度</cwp.setting.outfit.priority>
+  <cwp.setting.outfit.priority.desc>調高會讓船員更優先去換適合日常工作的衣物。</cwp.setting.outfit.priority.desc>
   <cwp.setting.outfit.margin>最小增益</cwp.setting.outfit.margin>
+  <cwp.setting.outfit.margin.desc>新衣物至少要比現有穿著多出這麼多評分，船員才會特地去換。</cwp.setting.outfit.margin.desc>
   <cwp.setting.outfit.slotvalue>每格的價值</cwp.setting.outfit.slotvalue>
+  <cwp.setting.outfit.slotvalue.desc>評估衣物和提袋時，每多一格一般收納空間就增加這麼多評分。</cwp.setting.outfit.slotvalue.desc>
   <cwp.setting.outfit.overprofile>設定檔只是下限</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>設定檔裡的防護裝備是下限，有更好的可以換。</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>讓給更需要的人</cwp.setting.outfit.yield>
   <cwp.setting.outfit.yield.desc>對隊友明顯更有價值的裝備讓出去：兩個人當面交換，口袋裡的東西各自帶走。你給的，真的有需要時也會換，他會告訴你原因；同一種再給他一次，他就一直穿著。</cwp.setting.outfit.yield.desc>
   <cwp.setting.outfit.hold>一格維持幾秒</cwp.setting.outfit.hold>
+  <cwp.setting.outfit.hold.desc>某個裝備格換過物品後，至少等這麼久才再次更換，避免反覆換裝。</cwp.setting.outfit.hold.desc>
   <cwp.setting.outfit.playerwait>玩家動過的東西多久不碰（秒）</cwp.setting.outfit.playerwait>
+  <cwp.setting.outfit.playerwait.desc>玩家剛拿過或放下的衣物，在這段時間內不會被船員自動拿去穿。</cwp.setting.outfit.playerwait.desc>
   <cwp.setting.outfit.maxslow>最多接受的減速</cwp.setting.outfit.maxslow>
+  <cwp.setting.outfit.maxslow.desc>日常衣物在室內可接受的減速比例。醫護只接受一半，保全可接受 1.5 倍。</cwp.setting.outfit.maxslow.desc>
   <cwp.setting.recharge.enabled>啟用</cwp.setting.recharge.enabled>
   <cwp.setting.recharge.enabled.desc>氧氣瓶或電池快沒的裝備換新的。</cwp.setting.recharge.enabled.desc>
   <cwp.setting.recharge.priority>優先度</cwp.setting.recharge.priority>
+  <cwp.setting.recharge.priority.desc>調高會讓船員優先替裝備更換氣瓶和電池。</cwp.setting.recharge.priority.desc>
   <cwp.setting.recharge.below>低於多少（%）</cwp.setting.recharge.below>
+  <cwp.setting.recharge.below.desc>收納中或隨身裝備的氣瓶或電池剩餘量低於這個百分比，就會換上充足的備品。</cwp.setting.recharge.below.desc>
   <cwp.setting.refuel.enabled>啟用</cwp.setting.refuel.enabled>
   <cwp.setting.refuel.enabled.desc>家裡要補燃料的機器由有空的 bot 換。</cwp.setting.refuel.enabled.desc>
   <cwp.setting.refuel.station>哨站的機器</cwp.setting.refuel.station>
   <cwp.setting.refuel.station.desc>照顧自家哨站的機器。</cwp.setting.refuel.station.desc>
   <cwp.setting.refuel.sub>船上的機器</cwp.setting.refuel.sub>
+  <cwp.setting.refuel.sub.desc>選擇不替本船機器換燃料、只在維生有危險時更換，或照顧所有適用的機器。</cwp.setting.refuel.sub.desc>
   <cwp.setting.refuel.oxygen>氧氣低於多少換（%）</cwp.setting.refuel.oxygen>
+  <cwp.setting.refuel.oxygen.desc>機器裡的氧氣來源剩餘量低於這個百分比時，就會安排更換。</cwp.setting.refuel.oxygen.desc>
   <cwp.setting.refuel.fuel>燃料低於多少換（%）</cwp.setting.refuel.fuel>
+  <cwp.setting.refuel.fuel.desc>還沒量到消耗速度時，乙醇等燃料剩餘量低於這個百分比就會更換。</cwp.setting.refuel.fuel.desc>
   <cwp.setting.refuel.fuellead>燃料提前量（秒）</cwp.setting.refuel.fuellead>
+  <cwp.setting.refuel.fuellead.desc>量到消耗速度後，預估燃料只夠再用這麼多秒才換。設為 0 就只看剩餘百分比。</cwp.setting.refuel.fuellead.desc>
   <cwp.setting.refuel.critical>危急的氧氣（%）</cwp.setting.refuel.critical>
+  <cwp.setting.refuel.critical.desc>有人所在的房間或相鄰房間氧氣低於這個百分比時，換氧氣就升為救命工作。</cwp.setting.refuel.critical.desc>
   <cwp.setting.refuel.lead>氧氣提前量（秒）</cwp.setting.refuel.lead>
+  <cwp.setting.refuel.lead.desc>有人在場且預估氧氣來源會在這段時間內耗盡，也會緊急更換。</cwp.setting.refuel.lead.desc>
   <cwp.setting.refuel.priority>優先度</cwp.setting.refuel.priority>
+  <cwp.setting.refuel.priority.desc>調高會讓船員更優先處理不涉及缺氧危險的日常換燃料工作。</cwp.setting.refuel.priority.desc>
   <cwp.setting.refuel.airwarn>哨站空氣警告（%）</cwp.setting.refuel.airwarn>
+  <cwp.setting.refuel.airwarn.desc>哨站裡有人使用的房間氧氣低於這個百分比，就在無線電發出一次警告。</cwp.setting.refuel.airwarn.desc>
   <cwp.setting.refuel.leaveoxygen>離開時氧氣補到（%）</cwp.setting.refuel.leaveoxygen>
+  <cwp.setting.refuel.leaveoxygen.desc>停靠和出航召回時，盡量把哨站機器的氧氣補到這個百分比。設為 0 不預補。</cwp.setting.refuel.leaveoxygen.desc>
   <cwp.setting.refuel.leavefuel>離開時燃料補到（%）</cwp.setting.refuel.leavefuel>
+  <cwp.setting.refuel.leavefuel.desc>出航前盡量把哨站機器的其他燃料補到這個百分比。設為 0 不預補。</cwp.setting.refuel.leavefuel.desc>
   <cwp.setting.refuel.topuppriority>補滿的優先度</cwp.setting.refuel.topuppriority>
+  <cwp.setting.refuel.topuppriority.desc>調高會讓停靠時有空的船員更優先替哨站機器預補氧氣和燃料。</cwp.setting.refuel.topuppriority.desc>
   <cwp.setting.floorsweep.enabled>啟用</cwp.setting.floorsweep.enabled>
   <cwp.setting.floorsweep.enabled.desc>地上的東西撿起來收好。</cwp.setting.floorsweep.enabled.desc>
   <cwp.setting.floorsweep.priority>優先度</cwp.setting.floorsweep.priority>
+  <cwp.setting.floorsweep.priority.desc>調高會讓船員更優先撿起地板上的散落物品並收好。</cwp.setting.floorsweep.priority.desc>
   <cwp.setting.floorsweep.settle>放多久才算（秒）</cwp.setting.floorsweep.settle>
+  <cwp.setting.floorsweep.settle.desc>物品在地板上放滿這麼久才會被撿走，方便玩家暫時放下東西。</cwp.setting.floorsweep.settle.desc>
   <cwp.setting.floorsweep.vanillawaits>原版收拾也照規矩</cwp.setting.floorsweep.vanillawaits>
   <cwp.setting.floorsweep.vanillawaits.desc>戰鬥時沒人收東西；剛放下的、別人正在收的也不碰。關掉＝照原版。</cwp.setting.floorsweep.vanillawaits.desc>
+  <cwp.setting.storage.suitsoncargo>把潛水衣放上貨架</cwp.setting.storage.suitsoncargo>
+  <cwp.setting.storage.suitsoncargo.desc>允許船員把潛水服收進箱子貨架（箱子貨櫃）或貨運棧板。關閉可把貨位留給運貨任務，潛水衣專用櫃照常使用。</cwp.setting.storage.suitsoncargo.desc>
+  <cwp.setting.storage.ammooncargo>把砲塔彈藥箱放上貨架</cwp.setting.storage.ammooncargo>
+  <cwp.setting.storage.ammooncargo.desc>允許船員把砲塔彈藥箱收進箱子貨架（箱子貨櫃）或棧板。關閉可為貨櫃留位，彈藥架和裝填器照常使用。</cwp.setting.storage.ammooncargo.desc>
+  <cwp.setting.storage.cargoprompt>靠港時詢問是否清出貨位</cwp.setting.storage.cargoprompt>
+  <cwp.setting.storage.cargoprompt.desc>停靠有商店的前哨站，裝備佔了貨架才請示一位真人。輸入 !貨位 狀態、!貨位 清空 或 !貨位 略過。需要開啟玩家要求、分區收納和歸位。</cwp.setting.storage.cargoprompt.desc>
   <cwp.setting.storage.enabled>啟用</cwp.setting.storage.enabled>
-  <cwp.setting.storage.enabled.desc>東西收進該區的櫃子。</cwp.setting.storage.enabled.desc>
+  <cwp.setting.storage.enabled.desc>依區域把物品收進合適的櫃子。要保留貨位，請在回合內開啟「後勤 → 運貨與貨架」，分別調整潛水服和砲塔彈藥箱。</cwp.setting.storage.enabled.desc>
   <cwp.setting.storage.reshelve>歸位</cwp.setting.storage.reshelve>
   <cwp.setting.storage.reshelve.desc>平時把放錯區的東西搬回去。</cwp.setting.storage.reshelve.desc>
   <cwp.setting.storage.reshelvepriority>歸位的優先度</cwp.setting.storage.reshelvepriority>
+  <cwp.setting.storage.reshelvepriority.desc>調高會讓船員更優先把放錯區的物品送回合適的櫃子。</cwp.setting.storage.reshelvepriority.desc>
   <cwp.setting.storage.range>併入分區的距離</cwp.setting.storage.range>
+  <cwp.setting.storage.range.desc>未分區房間裡的櫃子可併入這麼多公尺內的鄰近分區。設為 0 就不跨區尋找。</cwp.setting.storage.range.desc>
   <cwp.setting.storage.gather>集中到主櫃</cwp.setting.storage.gather>
   <cwp.setting.storage.gather.desc>平時把散開的東西集中到主櫃。</cwp.setting.storage.gather.desc>
   <cwp.setting.storage.moves>同時搬幾件</cwp.setting.storage.moves>
+  <cwp.setting.storage.moves.desc>限制全船同時進行的歸位、補充和集中搬運總數。調低能留更多人做其他事。</cwp.setting.storage.moves.desc>
   <cwp.setting.storage.idlescan>閒著多久找一次（秒）</cwp.setting.storage.idlescan>
+  <cwp.setting.storage.idlescan.desc>船員有空時，隔這麼多秒再找一次需要搬動的物品。調短會更常檢查。</cwp.setting.storage.idlescan.desc>
   <cwp.setting.storage.refillcheck>只算真的會充的架子</cwp.setting.storage.refillcheck>
   <cwp.setting.storage.refillcheck.desc>只有真的會充的架子才算充氣架或充電座。</cwp.setting.storage.refillcheck.desc>
   <cwp.setting.storage.workshop>工作檯區範圍</cwp.setting.storage.workshop>
+  <cwp.setting.storage.workshop.desc>製造機或分解機附近這麼多公尺內的非醫療櫃可歸入工作檯區。設為 0 停用。</cwp.setting.storage.workshop.desc>
   <cwp.setting.tidy.enabled>啟用</cwp.setting.tidy.enabled>
   <cwp.setting.tidy.enabled.desc>bot 把東西收進櫃子。</cwp.setting.tidy.enabled.desc>
   <cwp.setting.tidy.priority>優先度</cwp.setting.tidy.priority>
+  <cwp.setting.tidy.priority.desc>調高會讓船員在平時更優先收好背包中用不到的物品。</cwp.setting.tidy.priority.desc>
   <cwp.setting.tidy.fullpriority>滿了時的優先度</cwp.setting.tidy.fullpriority>
+  <cwp.setting.tidy.fullpriority.desc>背包太滿而無法補給時，改用這個優先度騰出空間。</cwp.setting.tidy.fullpriority.desc>
   <cwp.setting.carry.grace>寬限（秒）</cwp.setting.carry.grace>
+  <cwp.setting.carry.grace.desc>工作或戰鬥結束後，原本要用的物品還會保留這麼久才交給整理工作處理。</cwp.setting.carry.grace.desc>
   <cwp.setting.carry.unequipped>換手後等幾秒放手</cwp.setting.carry.unequipped>
+  <cwp.setting.carry.unequipped.desc>原版移出手中的物品，等這麼久仍沒重新裝備就可收走。設為 0 會一直等。</cwp.setting.carry.unequipped.desc>
   <cwp.setting.carry.free>先騰出位置</cwp.setting.carry.free>
   <cwp.setting.carry.free.desc>要換上的位置被佔著時，先把那件收進袋子。</cwp.setting.carry.free.desc>
   <cwp.setting.carry.summary>摘要間隔（秒）</cwp.setting.carry.summary>
+  <cwp.setting.carry.summary.desc>每隔這麼多秒，為每名船員列出隨身物品和仍有用途的數量。設為 0 不印摘要。</cwp.setting.carry.summary.desc>
   <cwp.setting.upkeep.enabled>啟用</cwp.setting.upkeep.enabled>
   <cwp.setting.upkeep.enabled.desc>停在家裡時整修裝置、巡視房間、補哨站。</cwp.setting.upkeep.enabled.desc>
   <cwp.setting.upkeep.overhaul>低於多少整修（%）</cwp.setting.upkeep.overhaul>
+  <cwp.setting.upkeep.overhaul.desc>平安停靠時，閒置且技術足夠的船員會把低於這個耐久百分比的設備修到全滿。設為 0 關閉。</cwp.setting.upkeep.overhaul.desc>
   <cwp.setting.upkeep.overhaulpriority>整修的優先度</cwp.setting.upkeep.overhaulpriority>
+  <cwp.setting.upkeep.overhaulpriority.desc>調高會讓船員在停靠時更優先整修設備。調低可先處理日常雜務。</cwp.setting.upkeep.overhaulpriority.desc>
   <cwp.setting.upkeep.overhaulhands>同時幾人整修</cwp.setting.upkeep.overhaulhands>
+  <cwp.setting.upkeep.overhaulhands.desc>停靠時最多讓這麼多名船員同時整修設備，其他人可以處理別的工作。</cwp.setting.upkeep.overhaulhands.desc>
   <cwp.setting.upkeep.round>保養巡視</cwp.setting.upkeep.round>
   <cwp.setting.upkeep.round.desc>一個 bot 不時巡視家裡的房間。</cwp.setting.upkeep.round.desc>
   <cwp.setting.upkeep.interval>巡視間隔（秒）</cwp.setting.upkeep.interval>
+  <cwp.setting.upkeep.interval.desc>開局後等這麼久開始第一次保養巡視，之後每隔這麼久再開始下一輪。</cwp.setting.upkeep.interval.desc>
   <cwp.setting.upkeep.roundpriority>巡視的優先度</cwp.setting.upkeep.roundpriority>
+  <cwp.setting.upkeep.roundpriority.desc>調高會讓船員更優先巡視機器、處理日常保養。</cwp.setting.upkeep.roundpriority.desc>
   <cwp.setting.upkeep.restock>補哨站</cwp.setting.upkeep.restock>
   <cwp.setting.upkeep.restock.desc>哨站低於保留量的備品從船上多的補。</cwp.setting.upkeep.restock.desc>
   <cwp.setting.upkeep.medkeep>船上留的醫療用燃料</cwp.setting.upkeep.medkeep>
+  <cwp.setting.upkeep.medkeep.desc>乙醇等燃料也可作為醫療原料。除了整備清單上的需求，船上還要多留這麼多份。</cwp.setting.upkeep.medkeep.desc>
   <cwp.setting.bans.enabled>啟用</cwp.setting.bans.enabled>
   <cwp.setting.bans.enabled.desc>禁用清單生效。關：禁用物品恢復成一般物品。</cwp.setting.bans.enabled.desc>
   <cwp.setting.bans.stores>商店</cwp.setting.bans.stores>
@@ -797,8 +1081,12 @@
   <cwp.setting.medreport.enabled.desc>醫護回報診斷和船員狀況。</cwp.setting.medreport.enabled.desc>
   <cwp.setting.medreport.diagnose>說出診斷</cwp.setting.medreport.diagnose>
   <cwp.setting.medreport.diagnose.desc>醫護第一次看病人時說出診斷。</cwp.setting.medreport.diagnose.desc>
+  <cwp.setting.medreport.actions>回報救治動作</cwp.setting.medreport.actions>
+  <cwp.setting.medreport.actions.desc>由動手的船員說明給藥、供氧、心肺復甦、交付用品和搬運結果。關閉後仍會照常救人。</cwp.setting.medreport.actions.desc>
   <cwp.setting.medreport.interval>報告間隔（秒）</cwp.setting.medreport.interval>
+  <cwp.setting.medreport.interval.desc>有人傷勢嚴重時，隔這麼久再回報全船傷情。設為 0 就只在情況改變時通報。</cwp.setting.medreport.interval.desc>
   <cwp.setting.medreport.gap>最短間隔（秒）</cwp.setting.medreport.gap>
+  <cwp.setting.medreport.gap.desc>即使傷情連續變化，全船兩次醫療報告也至少要隔這麼久。</cwp.setting.medreport.gap.desc>
   <cwp.setting.medreport.standby>在病人旁待命</cwp.setting.medreport.standby>
   <cwp.setting.medreport.standby.desc>沒東西可給時，醫護留在最嚴重的病人旁邊。</cwp.setting.medreport.standby.desc>
   <cwp.setting.medreport.outsiders>乘客死亡也報</cwp.setting.medreport.outsiders>
@@ -812,7 +1100,9 @@
   <cwp.setting.buddyaid.toair>拖到有空氣處</cwp.setting.buddyaid.toair>
   <cwp.setting.buddyaid.toair.desc>沒空氣房間裡倒下的人先拖到能呼吸的地方。</cwp.setting.buddyaid.toair.desc>
   <cwp.setting.buddyaid.breathe>多少氧氣算能呼吸（%）</cwp.setting.buddyaid.breathe>
+  <cwp.setting.buddyaid.breathe.desc>救援者會把缺氧同伴移往氧氣至少達到這個百分比的房間。</cwp.setting.buddyaid.breathe.desc>
   <cwp.setting.buddyaid.far>多遠改送面罩（公尺）</cwp.setting.buddyaid.far>
+  <cwp.setting.buddyaid.far.desc>可呼吸的房間比這個直線距離更遠時，改送面罩給缺氧者，避免長途拖行。</cwp.setting.buddyaid.far.desc>
   <cwp.setting.buddyaid.awake>幫喘不過氣的人戴面罩</cwp.setting.buddyaid.awake>
   <cwp.setting.buddyaid.awake.desc>還站著但快沒氣的乘客，在倒下前幫他戴上面罩。</cwp.setting.buddyaid.awake.desc>
   <cwp.setting.passengers.enabled>啟用</cwp.setting.passengers.enabled>
@@ -820,9 +1110,13 @@
   <cwp.setting.passengers.guard>保護乘客</cwp.setting.passengers.guard>
   <cwp.setting.passengers.guard.desc>船員保護乘客。</cwp.setting.passengers.guard.desc>
   <cwp.setting.passengers.care>照顧程度</cwp.setting.passengers.care>
+  <cwp.setting.passengers.care.desc>通報模式會先檢查、通報並保留船員物資。完整照護會像對待船員一樣救治乘客。</cwp.setting.passengers.care.desc>
   <cwp.setting.passengers.reserve>留給船員幾份</cwp.setting.passengers.reserve>
+  <cwp.setting.passengers.reserve.desc>乘客或居民情況還不緊急時，每種補給品至少留下這麼多份給船員。</cwp.setting.passengers.reserve.desc>
   <cwp.setting.passengers.urgent>低於多少算危急（%）</cwp.setting.passengers.urgent>
+  <cwp.setting.passengers.urgent.desc>乘客或居民生命力低於這個百分比，就視為急症，可動用原本留給船員的物資。</cwp.setting.passengers.urgent.desc>
   <cwp.setting.passengers.dwellers>居民照顧程度</cwp.setting.passengers.dwellers>
+  <cwp.setting.passengers.dwellers.desc>可不介入、只通報、加上供氧和救命處理，或在停靠自家哨站時比照乘客照護居民。</cwp.setting.passengers.dwellers.desc>
   <cwp.setting.passengers.dispatch>派人去照顧乘客</cwp.setting.passengers.dispatch>
   <cwp.setting.passengers.dispatch.desc>受傷的乘客是全船都能知道的病人，會派醫官去。</cwp.setting.passengers.dispatch.desc>
   <cwp.setting.passengers.airlife>只給空氣時也救命</cwp.setting.passengers.airlife>
@@ -832,11 +1126,13 @@
   <cwp.setting.rescuegate.enabled>啟用</cwp.setting.rescuegate.enabled>
   <cwp.setting.rescuegate.enabled.desc>只去處理能用東西治療的傷患。</cwp.setting.rescuegate.enabled.desc>
   <cwp.setting.rescuegate.wait>放棄後幾秒不再去</cwp.setting.rescuegate.wait>
+  <cwp.setting.rescuegate.wait.desc>船員放棄一次救援後，通常會等這麼久才再嘗試處理同一名傷患。</cwp.setting.rescuegate.wait.desc>
   <cwp.setting.resuscitation.cpr>CPR</cwp.setting.resuscitation.cpr>
   <cwp.setting.resuscitation.cpr.desc>心肺停止時照樣做 CPR，不看原版的氧氣規則。</cwp.setting.resuscitation.cpr.desc>
   <cwp.setting.resuscitation.lifefirst>救命優先</cwp.setting.resuscitation.lifefirst>
   <cwp.setting.resuscitation.lifefirst.desc>心肺停止時先給救命的，其他傷等一下。</cwp.setting.resuscitation.lifefirst.desc>
   <cwp.setting.resuscitation.watch>多久沒 CPR 就提醒（秒）</cwp.setting.resuscitation.watch>
+  <cwp.setting.resuscitation.watch.desc>需要急救卻一直沒有人做 CPR、使用或去拿救命用品時，等這麼久就通報原因。設為 0 關閉提醒。</cwp.setting.resuscitation.watch.desc>
   <cwp.setting.resuscitation.mission>宣告救援任務</cwp.setting.resuscitation.mission>
   <cwp.setting.resuscitation.mission.desc>救援任務開始時說要帶什麼。</cwp.setting.resuscitation.mission.desc>
   <cwp.setting.resuscitation.holdguns>醫官不去開砲</cwp.setting.resuscitation.holdguns>
@@ -844,7 +1140,9 @@
   <cwp.setting.resuscitation.runner>有人送救命品</cwp.setting.resuscitation.runner>
   <cwp.setting.resuscitation.runner.desc>救人的人繼續 CPR，由隊友送救命品來。</cwp.setting.resuscitation.runner.desc>
   <cwp.setting.resuscitation.fetchwithin>幾秒內自己去拿</cwp.setting.resuscitation.fetchwithin>
+  <cwp.setting.resuscitation.fetchwithin.desc>沒人能幫忙取物時，如果來回路程在這段時間內，救援者可以自己去拿救命用品。</cwp.setting.resuscitation.fetchwithin.desc>
   <cwp.setting.resuscitation.callwait>等人送來幾秒</cwp.setting.resuscitation.callwait>
+  <cwp.setting.resuscitation.callwait.desc>呼叫同伴送救命用品後，救援者會繼續做 CPR，等這麼久還沒人回應才考慮自己去拿。</cwp.setting.resuscitation.callwait.desc>
   <cwp.setting.medical.enabled>啟用</cwp.setting.medical.enabled>
   <cwp.setting.medical.enabled.desc>bot 用 medical.xml 和 Neurotrauma 自己的表，不只看物品宣告的療效。</cwp.setting.medical.enabled.desc>
   <cwp.setting.medical.safeblood>安全輸血</cwp.setting.medical.safeblood>
@@ -852,6 +1150,7 @@
   <cwp.setting.medical.leftovers>說還剩什麼沒治</cwp.setting.medical.leftovers>
   <cwp.setting.medical.leftovers.desc>說出還有什麼沒辦法治。</cwp.setting.medical.leftovers.desc>
   <cwp.setting.medical.kit>醫療包數量</cwp.setting.medical.kit>
+  <cwp.setting.medical.kit.desc>出港整備清單上每種醫療用品的預設數量。個別藥品若另有指定，就採用該品項的數量。</cwp.setting.medical.kit.desc>
   <cwp.setting.medical.craft>製作醫療用品</cwp.setting.medical.craft>
   <cwp.setting.medical.craft.desc>有空的醫官用製造機做醫療用品。</cwp.setting.medical.craft.desc>
   <cwp.setting.medical.steps>照步驟</cwp.setting.medical.steps>
@@ -861,23 +1160,31 @@
   <cwp.setting.medical.salvage>拆東西取材料</cwp.setting.medical.salvage>
   <cwp.setting.medical.salvage.desc>拆可以犧牲的東西取得缺的材料。</cwp.setting.medical.salvage.desc>
   <cwp.setting.medical.salvagemax>最多拆多貴的東西</cwp.setting.medical.salvagemax>
+  <cwp.setting.medical.salvagemax.desc>拆解物品取得醫療材料時，不會拆原價高於這個數字的物品。</cwp.setting.medical.salvagemax.desc>
   <cwp.setting.medical.salvagewait>玩家的東西多久不碰（秒）</cwp.setting.medical.salvagewait>
+  <cwp.setting.medical.salvagewait.desc>玩家帶過的物品離手後，這段時間內不會被拆來製作醫療用品。</cwp.setting.medical.salvagewait.desc>
   <cwp.setting.medical.learn>從治療學習</cwp.setting.medical.learn>
   <cwp.setting.medical.learn.desc>兩次沒效的物品，本回合不再用來治那種病。</cwp.setting.medical.learn.desc>
   <cwp.setting.medical.foreignweight>其他模組物品的權重</cwp.setting.medical.foreignweight>
+  <cwp.setting.medical.foreignweight.desc>同一病症有已驗證的用藥時，其他模組藥品的評分最多是它的這個比例。填 1 採用原宣告。</cwp.setting.medical.foreignweight.desc>
   <cwp.setting.medical.settle>幾秒後判斷效果</cwp.setting.medical.settle>
+  <cwp.setting.medical.settle.desc>用藥後至少等這麼久再判斷是否有效。持續生效的藥品會多等一段時間。</cwp.setting.medical.settle.desc>
   <cwp.setting.medical.derive>推斷未知物品</cwp.setting.medical.derive>
   <cwp.setting.medical.derive.desc>沒有宣告療效的其他模組藥品，照它的實際效果使用。</cwp.setting.medical.derive.desc>
   <cwp.setting.medical.derivedweight>推斷物品的權重</cwp.setting.medical.derivedweight>
+  <cwp.setting.medical.derivedweight.desc>只靠物品效果推斷出的療法，評分最多是已知或明確標示療法的這個比例。</cwp.setting.medical.derivedweight.desc>
   <cwp.setting.medical.verify>驗證療效</cwp.setting.medical.verify>
   <cwp.setting.medical.verify.desc>選用前先驗證治療真的有效。</cwp.setting.medical.verify.desc>
   <cwp.setting.medical.dressings>拆舊繃帶和石膏</cwp.setting.medical.dressings>
   <cwp.setting.medical.dressings.desc>平靜時巡房順便做：沒有用的髒繃帶拆掉、底下有傷口的換新、骨折好了的石膏拆掉；它們會讓人一直走得比較慢。撐著骨折的不動。關：照 2.25.2。</cwp.setting.medical.dressings.desc>
   <cwp.setting.medical.caregivers>誰當醫護</cwp.setting.medical.caregivers>
+  <cwp.setting.medical.caregivers.desc>依職務時由醫官、代理醫官和有急救職責的人救治。依技能時，危急狀況也允許其他人協助。</cwp.setting.medical.caregivers.desc>
   <cwp.setting.outsiderescue.enabled>啟用</cwp.setting.outsiderescue.enabled>
   <cwp.setting.outsiderescue.enabled.desc>bot 去船外救倒下的人。</cwp.setting.outsiderescue.enabled.desc>
   <cwp.setting.outsiderescue.range>範圍</cwp.setting.outsiderescue.range>
+  <cwp.setting.outsiderescue.range.desc>只有在本船周圍這麼多像素內、倒在水中的船員才會被列入船外救援。</cwp.setting.outsiderescue.range.desc>
   <cwp.setting.outsiderescue.hostilegap>和敵人的距離</cwp.setting.outsiderescue.hostilegap>
+  <cwp.setting.outsiderescue.hostilegap.desc>水中有敵人靠得比這個距離更近時，救援者通常會等待。嚴重出血時可縮短安全距離。</cwp.setting.outsiderescue.hostilegap.desc>
   <cwp.setting.outsiderescue.grip>抓軀幹</cwp.setting.outsiderescue.grip>
   <cwp.setting.outsiderescue.grip.desc>水中拖人時也抓住軀幹。</cwp.setting.outsiderescue.grip.desc>
   <cwp.setting.outsiderescue.fullphysics>拖人時用完整物理</cwp.setting.outsiderescue.fullphysics>
@@ -885,8 +1192,11 @@
   <cwp.setting.rounds.enabled>啟用</cwp.setting.rounds.enabled>
   <cwp.setting.rounds.enabled.desc>平靜時醫官巡房，逐一查看船員。</cwp.setting.rounds.enabled.desc>
   <cwp.setting.rounds.interval>兩輪間隔（秒）</cwp.setting.rounds.interval>
+  <cwp.setting.rounds.interval.desc>開局後等這麼久才開始巡診，兩輪巡診的開始時間也至少要隔這麼久。</cwp.setting.rounds.interval.desc>
   <cwp.setting.rounds.every>多久後再看（秒）</cwp.setting.rounds.every>
+  <cwp.setting.rounds.every.desc>同一名船員接受檢查後，要隔這麼久才會再列入巡診。</cwp.setting.rounds.every.desc>
   <cwp.setting.rounds.examine>每人看幾秒</cwp.setting.rounds.examine>
+  <cwp.setting.rounds.examine.desc>巡診時，醫護會在每名船員身旁停留這麼久進行檢查。</cwp.setting.rounds.examine.desc>
   <cwp.setting.rounds.players>也看玩家</cwp.setting.rounds.players>
   <cwp.setting.rounds.players.desc>玩家也巡。</cwp.setting.rounds.players.desc>
   <cwp.setting.rounds.passengers>也看乘客</cwp.setting.rounds.passengers>
@@ -896,21 +1206,31 @@
   <cwp.setting.bloodbank.enabled>啟用</cwp.setting.bloodbank.enabled>
   <cwp.setting.bloodbank.enabled.desc>醫官抽血，保持船上的血袋。</cwp.setting.bloodbank.enabled.desc>
   <cwp.setting.bloodbank.perperson>每人幾袋</cwp.setting.bloodbank.perperson>
+  <cwp.setting.bloodbank.perperson.desc>每名已知血型的船員，都以備妥這麼多袋相容血液為目標。</cwp.setting.bloodbank.perperson.desc>
   <cwp.setting.bloodbank.oneg>保留幾袋 O-</cwp.setting.bloodbank.oneg>
+  <cwp.setting.bloodbank.oneg.desc>有乘客或尚未驗血型的人時，保留這麼多袋 O- 血。其他時候保留一袋。</cwp.setting.bloodbank.oneg.desc>
   <cwp.setting.bloodbank.cooldown>兩次抽血間隔（秒）</cwp.setting.bloodbank.cooldown>
+  <cwp.setting.bloodbank.cooldown.desc>同一人兩次捐血至少要隔這麼久，期間也不會把捐血造成的失血當作傷勢處理。</cwp.setting.bloodbank.cooldown.desc>
   <cwp.setting.bloodbank.players>向玩家抽血</cwp.setting.bloodbank.players>
+  <cwp.setting.bloodbank.players.desc>選擇是否透過無線電請玩家捐血。即使開啟詢問，船員也不會自行向玩家抽血。</cwp.setting.bloodbank.players.desc>
   <cwp.setting.bloodbank.passengers>向乘客抽血</cwp.setting.bloodbank.passengers>
+  <cwp.setting.bloodbank.passengers.desc>可完全禁止乘客捐血，或只在緊急且別無辦法時讓健康的護送乘客每回合捐一次。</cwp.setting.bloodbank.passengers.desc>
   <cwp.setting.bloodbank.unfit>不能捐血的病症</cwp.setting.bloodbank.unfit>
+  <cwp.setting.bloodbank.unfit.desc>填入以逗號分隔的病症 ID。任一項強度高於 0，就不會選這個人捐血。</cwp.setting.bloodbank.unfit.desc>
   <cwp.setting.bloodbank.missions>需要更多血的任務</cwp.setting.bloodbank.missions>
+  <cwp.setting.bloodbank.missions.desc>填入需要多備血袋的任務 ID，以逗號分隔。護送任務本來就會增加需求。</cwp.setting.bloodbank.missions.desc>
   <cwp.setting.scanner.enabled>啟用</cwp.setting.scanner.enabled>
   <cwp.setting.scanner.enabled.desc>醫護保持健康掃描器有電。</cwp.setting.scanner.enabled.desc>
   <cwp.setting.scanner.priority>優先度</cwp.setting.scanner.priority>
+  <cwp.setting.scanner.priority.desc>調高會讓船員更優先替醫療掃描器補充電池。</cwp.setting.scanner.priority.desc>
   <cwp.setting.scanner.helmet>先戴頭盔</cwp.setting.scanner.helmet>
   <cwp.setting.scanner.helmet.desc>需要頭盔時戴頭盔，掃描器收進袋子。</cwp.setting.scanner.helmet.desc>
   <cwp.setting.scanner.wait>等電池幾秒</cwp.setting.scanner.wait>
+  <cwp.setting.scanner.wait.desc>同伴正在送電池時，醫護會先等這麼久才考慮自行去拿。</cwp.setting.scanner.wait.desc>
   <cwp.setting.scanner.spares>備品也充</cwp.setting.scanner.spares>
   <cwp.setting.scanner.spares.desc>家裡的備用掃描器也保持有電。</cwp.setting.scanner.spares.desc>
   <cwp.setting.scanner.below>電池低於多少換（%）</cwp.setting.scanner.below>
+  <cwp.setting.scanner.below.desc>醫療掃描器的電池電量低於這個百分比就更換，其他裝備仍使用一般充電設定。</cwp.setting.scanner.below.desc>
   <cwp.setting.scanner.players>玩家的掃描器</cwp.setting.scanner.players>
   <cwp.setting.scanner.players.desc>玩家的掃描器沒電時送電池過去。</cwp.setting.scanner.players.desc>
   <cwp.setting.surgery.enabled>啟用</cwp.setting.surgery.enabled>
@@ -920,6 +1240,7 @@
   <cwp.setting.surgery.shock>休克病床</cwp.setting.surgery.shock>
   <cwp.setting.surgery.shock.desc>休克的人送到病床。</cwp.setting.surgery.shock.desc>
   <cwp.setting.surgery.surgery>誰送去手術</cwp.setting.surgery.surgery>
+  <cwp.setting.surgery.surgery.desc>需要手術才能治好的傷勢，可選擇不送床、只送倒下的人，或讓所有符合條件的傷患到床邊。</cwp.setting.surgery.surgery.desc>
   <cwp.setting.surgery.walk>自己走去</cwp.setting.surgery.walk>
   <cwp.setting.surgery.walk.desc>能走的病人自己走過去。</cwp.setting.surgery.walk.desc>
   <cwp.setting.surgery.lie>躺下</cwp.setting.surgery.lie>
@@ -931,25 +1252,39 @@
   <cwp.setting.surgery.tellplayers>告訴玩家</cwp.setting.surgery.tellplayers>
   <cwp.setting.surgery.tellplayers.desc>告訴玩家病人到病床來。</cwp.setting.surgery.tellplayers.desc>
   <cwp.setting.surgery.reach>到達範圍比例</cwp.setting.surgery.reach>
+  <cwp.setting.surgery.reach.desc>病人離床中心的距離小於設備作用範圍的這個比例，才算送到。0.75 表示四分之三。</cwp.setting.surgery.reach.desc>
   <cwp.setting.surgery.keep>維持範圍比例</cwp.setting.surgery.keep>
+  <cwp.setting.surgery.keep.desc>病人到床邊後，只有超出設備作用範圍的這個比例才會被拉回，避免反覆移動。</cwp.setting.surgery.keep.desc>
   <cwp.setting.surgery.margin>保留時間（秒）</cwp.setting.surgery.margin>
+  <cwp.setting.surgery.margin.desc>送床前除了路程時間，還要確認傷患能再撐這麼多秒，否則先就地處理。</cwp.setting.surgery.margin.desc>
   <cwp.setting.surgery.wait>等待（秒）</cwp.setting.surgery.wait>
+  <cwp.setting.surgery.wait.desc>自行走到床邊等手術的傷患，最多等這麼久。手術進行中會延長等待。</cwp.setting.surgery.wait.desc>
   <cwp.setting.surgery.recall>召回（秒）</cwp.setting.surgery.recall>
+  <cwp.setting.surgery.recall.desc>病人被移走或等候結束後，等這麼久才再安排送床，避免立刻又被叫回。</cwp.setting.surgery.recall.desc>
   <cwp.setting.surgery.cooldown>冷卻（秒）</cwp.setting.surgery.cooldown>
+  <cwp.setting.surgery.cooldown.desc>送床中止或手術未順利完成後，稍等這麼久再嘗試，避免反覆打斷其他救治。</cwp.setting.surgery.cooldown.desc>
   <cwp.setting.surgery.surgeryeta>最遠拖幾秒</cwp.setting.surgery.surgeryeta>
+  <cwp.setting.surgery.surgeryeta.desc>只為手術而搬運傷患時，預估拖行時間超過這個值就不安排。</cwp.setting.surgery.surgeryeta.desc>
   <cwp.setting.surgery.operate>動手術</cwp.setting.surgery.operate>
   <cwp.setting.surgery.operate.desc>bot 照 medical.xml 動手術。需要工作板的 job：工作板關掉、只算不做或沒有 job 時，CWP 不開刀（傷口開著時仍用無線電求助）。關：只送到床邊。</cwp.setting.surgery.operate.desc>
   <cwp.setting.surgery.inplace>就地手術</cwp.setting.surgery.inplace>
+  <cwp.setting.surgery.inplace.desc>沒有可用病床時，可讓醫官只替真正昏迷的傷患就地開刀，或禁止就地手術。</cwp.setting.surgery.inplace.desc>
   <cwp.setting.surgery.skillopen>切開所需技能</cwp.setting.surgery.skillopen>
+  <cwp.setting.surgery.skillopen.desc>切開、撐開和縫合所需的最低技能。啟用 Neurotrauma 時採用手術技能。</cwp.setting.surgery.skillopen.desc>
   <cwp.setting.surgery.skilldeep>深層步驟所需技能</cwp.setting.surgery.skilldeep>
+  <cwp.setting.surgery.skilldeep.desc>鑽骨、骨內固定和植入等深層手術步驟需要達到這個技能值。</cwp.setting.surgery.skilldeep.desc>
   <cwp.setting.surgery.procedures>手術項目</cwp.setting.surgery.procedures>
+  <cwp.setting.surgery.procedures.desc>填 all 允許所有已定義的術式，或用逗號列出允許的術式代號，例如 ribs,skull。</cwp.setting.surgery.procedures.desc>
   <cwp.setting.surgery.kit>手術包工具</cwp.setting.surgery.kit>
   <cwp.setting.surgery.kit.desc>手術包裡的工具算數。</cwp.setting.surgery.kit.desc>
   <cwp.setting.surgery.closeup>幫忙縫合</cwp.setting.surgery.closeup>
   <cwp.setting.surgery.closeup.desc>有人幫被留著沒縫的病人縫合。</cwp.setting.surgery.closeup.desc>
   <cwp.setting.surgery.closeupdelay>多久後幫忙縫合（秒）</cwp.setting.surgery.closeupdelay>
+  <cwp.setting.surgery.closeupdelay.desc>醫官離開或倒下後，傷口仍未縫合達這麼久，就找其他能縫合的人接手。</cwp.setting.surgery.closeupdelay.desc>
   <cwp.setting.surgery.shockabort>休克多少停止</cwp.setting.surgery.shockabort>
+  <cwp.setting.surgery.shockabort.desc>傷患的創傷性休克達到這個值時，停止手術並優先縫合。</cwp.setting.surgery.shockabort.desc>
   <cwp.setting.surgery.maxattempts>每步最多試幾次</cwp.setting.surgery.maxattempts>
+  <cwp.setting.surgery.maxattempts.desc>同一步驟連續嘗試這麼多次都沒有效果，就放棄該步驟。</cwp.setting.surgery.maxattempts.desc>
   <cwp.setting.surgery.outsiders>乘客也動手術</cwp.setting.surgery.outsiders>
   <cwp.setting.surgery.outsiders.desc>全面照顧的乘客倒下時也動手術。</cwp.setting.surgery.outsiders.desc>
   <cwp.setting.surgery.arrestfirst>先救心肺停止</cwp.setting.surgery.arrestfirst>
@@ -965,7 +1300,9 @@
   <cwp.setting.triage.enabled>啟用</cwp.setting.triage.enabled>
   <cwp.setting.triage.enabled.desc>照多快會惡化排病人的先後。</cwp.setting.triage.enabled.desc>
   <cwp.setting.triage.soon>幾秒內會昏迷算危急</cwp.setting.triage.soon>
+  <cwp.setting.triage.soon.desc>即使目前生命力還高，預估會在這段時間內昏迷也算急症。</cwp.setting.triage.soon.desc>
   <cwp.setting.triage.horizon>預測多遠（秒）</cwp.setting.triage.horizon>
+  <cwp.setting.triage.horizon.desc>預測傷情會往後看這麼久。預估在這段時間內會死亡的人優先救治。</cwp.setting.triage.horizon.desc>
   <cwp.setting.triage.vitals>Neurotrauma 生命徵象</cwp.setting.triage.vitals>
   <cwp.setting.triage.vitals.desc>不管生命值多少，都看 Neurotrauma 的生命徵象。</cwp.setting.triage.vitals.desc>
   <cwp.setting.triage.arrest>預測心肺停止</cwp.setting.triage.arrest>
@@ -973,11 +1310,15 @@
   <cwp.setting.watch.enabled>啟用</cwp.setting.watch.enabled>
   <cwp.setting.watch.enabled.desc>會自己好的小傷先觀察，不用藥。</cwp.setting.watch.enabled.desc>
   <cwp.setting.watch.rise>多快算在上升</cwp.setting.watch.rise>
+  <cwp.setting.watch.rise.desc>病症強度每分鐘增加超過這麼多點，才會判定為持續惡化。</cwp.setting.watch.rise.desc>
   <cwp.setting.watch.hold>改治療後維持幾秒</cwp.setting.watch.hold>
+  <cwp.setting.watch.hold.desc>從觀察改為治療後，至少維持這麼久才會考慮改回觀察。</cwp.setting.watch.hold.desc>
   <cwp.setting.watch.recheck>幾秒內要變小</cwp.setting.watch.recheck>
+  <cwp.setting.watch.recheck.desc>觀察中的病症要在這段時間內減輕，否則重新評估治療。個別病症另有時限時優先採用。</cwp.setting.watch.recheck.desc>
   <cwp.setting.watch.players>也觀察玩家</cwp.setting.watch.players>
   <cwp.setting.watch.players.desc>玩家的傷也觀察。</cwp.setting.watch.players.desc>
   <cwp.setting.watch.reserve>留給危險的藥</cwp.setting.watch.reserve>
+  <cwp.setting.watch.reserve.desc>每種藥品最後這麼多份留給有危險的人。設為 0 不保留。</cwp.setting.watch.reserve.desc>
   <cwp.setting.doorways.enabled>啟用</cwp.setting.doorways.enabled>
   <cwp.setting.doorways.enabled.desc>門口禮讓、隨手關門、巡外門。</cwp.setting.doorways.enabled.desc>
   <cwp.setting.doorways.courtesy>禮讓</cwp.setting.doorways.courtesy>
@@ -987,21 +1328,27 @@
   <cwp.setting.doorways.closebehind>隨手關門</cwp.setting.doorways.closebehind>
   <cwp.setting.doorways.closebehind.desc>最後通過的人關門。</cwp.setting.doorways.closebehind.desc>
   <cwp.setting.doorways.delay>開多久去關（秒）</cwp.setting.doorways.delay>
+  <cwp.setting.doorways.delay.desc>門開著又沒人使用達這麼久，就會派人去關門。</cwp.setting.doorways.delay.desc>
   <cwp.setting.doorways.priority>優先度</cwp.setting.doorways.priority>
+  <cwp.setting.doorways.priority.desc>調高會讓船員更優先關上無人使用的門。</cwp.setting.doorways.priority.desc>
   <cwp.setting.doorways.idlespread>閒著的人分散開</cwp.setting.doorways.idlespread>
   <cwp.setting.doorways.idlespread.desc>閒著的 bot 選人少的房間，不站在門口和梯子上。</cwp.setting.doorways.idlespread.desc>
   <cwp.setting.helm.enabled>啟用</cwp.setting.helm.enabled>
   <cwp.setting.helm.enabled.desc>你離開駕駛台（船還在動）時，自動駕駛待命並派人掌舵。</cwp.setting.helm.enabled.desc>
   <cwp.setting.helm.priority>優先度</cwp.setting.helm.priority>
+  <cwp.setting.helm.priority.desc>調高會讓值班船員更優先守在駕駛台。</cwp.setting.helm.priority.desc>
   <cwp.setting.helm.delay>延遲（秒）</cwp.setting.helm.delay>
+  <cwp.setting.helm.delay.desc>玩家離開手動駕駛台後，若船仍在移動，等這麼久才接手。</cwp.setting.helm.delay.desc>
   <cwp.setting.helm.outside>有人出艙時</cwp.setting.helm.outside>
   <cwp.setting.helm.outside.desc>有人出艙時也這樣做。</cwp.setting.helm.outside.desc>
   <cwp.setting.helm.crew>派人掌舵</cwp.setting.helm.crew>
   <cwp.setting.helm.crew.desc>也派 bot 去掌舵。關：只有自動駕駛待命。</cwp.setting.helm.crew.desc>
   <cwp.setting.helm.speed>多快算還在動（公尺／秒）</cwp.setting.helm.speed>
+  <cwp.setting.helm.speed.desc>玩家離開手動駕駛台時，船速超過這個值才視為仍在移動。</cwp.setting.helm.speed.desc>
   <cwp.setting.trail.enabled>啟用</cwp.setting.trail.enabled>
   <cwp.setting.trail.enabled.desc>回船的 bot 會回報並找到房間。</cwp.setting.trail.enabled.desc>
   <cwp.setting.trail.report>回報間隔（秒）</cwp.setting.trail.report>
+  <cwp.setting.trail.report.desc>返船途中隔這麼久回報一次進度。設為 0 就只在卡住或已回船時通報。</cwp.setting.trail.report.desc>
   <cwp.setting.trail.settle>進到房間</cwp.setting.trail.settle>
   <cwp.setting.trail.settle.desc>回船後進到房間，不停在艙口或氣閘。</cwp.setting.trail.settle.desc>
   <cwp.setting.selfrescue.enabled>啟用</cwp.setting.selfrescue.enabled>
@@ -1011,7 +1358,9 @@
   <cwp.setting.selfrescue.cutwalls>切船殼</cwp.setting.selfrescue.cutwalls>
   <cwp.setting.selfrescue.cutwalls.desc>在船外可以切船殼進去。</cwp.setting.selfrescue.cutwalls.desc>
   <cwp.setting.selfrescue.breachafter>卡住幾次才切</cwp.setting.selfrescue.breachafter>
+  <cwp.setting.selfrescue.breachafter.desc>在船內同一位置反覆卡住這麼多次後，若允許切門才會考慮切開擋路的門。</cwp.setting.selfrescue.breachafter.desc>
   <cwp.setting.selfrescue.blockseconds>擋住幾秒</cwp.setting.selfrescue.blockseconds>
+  <cwp.setting.selfrescue.blockseconds.desc>卡住後暫時避開這一段路，嘗試繞道。設為 0 就不封鎖路段。</cwp.setting.selfrescue.blockseconds.desc>
   <cwp.setting.selfrescue.clearitems>清走雜物</cwp.setting.selfrescue.clearitems>
   <cwp.setting.selfrescue.clearitems.desc>擋路的東西搬走。</cwp.setting.selfrescue.clearitems.desc>
   <cwp.setting.selfrescue.nudge>推一下</cwp.setting.selfrescue.nudge>
@@ -1037,7 +1386,9 @@
   <cwp.setting.teamwork.ashore>接回倒在據點的人</cwp.setting.teamwork.ashore>
   <cwp.setting.teamwork.ashore.desc>停靠友善據點時，倒在裡面的玩家或船員由一個 bot 抬回船上；旁邊有敵人就不派。關：沒人去接。</cwp.setting.teamwork.ashore.desc>
   <cwp.setting.teamwork.skillgap>技能差多少（%）</cwp.setting.teamwork.skillgap>
+  <cwp.setting.teamwork.skillgap.desc>幫手預估成功率至少要比原負責人高出這麼多個百分點，才會考慮接手。</cwp.setting.teamwork.skillgap.desc>
   <cwp.setting.teamwork.range>範圍（公尺）</cwp.setting.teamwork.range>
+  <cwp.setting.teamwork.range.desc>只向這個距離內的船員尋求協助。調大能找到更遠的幫手，但要多等路程時間。</cwp.setting.teamwork.range.desc>
   <cwp.setting.partners.medic>治療時的副手</cwp.setting.partners.medic>
   <cwp.setting.partners.medic.desc>你在處理傷患時，一個 bot 把你缺的東西拿來，並提醒救命的東西和剩下的時間；傷患還是你的。</cwp.setting.partners.medic.desc>
   <cwp.setting.partners.spotter>砲位的觀測手</cwp.setting.partners.spotter>
@@ -1059,8 +1410,11 @@
   <cwp.setting.lending.askplayers>問玩家</cwp.setting.lending.askplayers>
   <cwp.setting.lending.askplayers.desc>只有玩家有時用無線電問。</cwp.setting.lending.askplayers.desc>
   <cwp.setting.lending.wait>等幾秒</cwp.setting.lending.wait>
+  <cwp.setting.lending.wait.desc>需要的物品只在玩家手上時，借用請求發出後最多等這麼久。</cwp.setting.lending.wait.desc>
   <cwp.setting.homestock.stationkeep>哨站保留</cwp.setting.homestock.stationkeep>
+  <cwp.setting.homestock.stationkeep.desc>哨站沒有為某種物資設定庫存目標時，本船調用前仍會留這麼多件給哨站。</cwp.setting.homestock.stationkeep.desc>
   <cwp.setting.homestock.maxjobs>同時幾件工作</cwp.setting.homestock.maxjobs>
+  <cwp.setting.homestock.maxjobs.desc>母港補貨時，工作板最多同時提出這麼多件搬運工作，製作工作仍按每台製造機一件計。</cwp.setting.homestock.maxjobs.desc>
   <cwp.setting.homestock.append>自訂目標加在預設之後</cwp.setting.homestock.append>
   <cwp.setting.homestock.append.desc>你寫的 &lt;Target&gt; 加在內建目標之後，不取代它們。關：你寫的取代整份內建清單。</cwp.setting.homestock.append.desc>
   <!-- 2.22.8 (C0, SPEC-2.22.8 §8, FIXPLAN-1218 §3.1-§3.3) -->

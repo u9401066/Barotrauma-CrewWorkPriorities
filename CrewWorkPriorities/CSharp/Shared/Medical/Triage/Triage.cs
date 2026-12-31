@@ -48,6 +48,65 @@ namespace CrewWorkPriorities
             public string Cause = "";
             public bool Trend;
             internal double At;
+            internal Observation Observed;
+        }
+
+        /// <summary>
+        /// Emergency changes that cannot wait for the next one-second forecast. Keep references to the non-limb
+        /// markers already visited in Sample. A hit reads a bounded set of fields, never the affliction list.
+        /// Copies belong to a reading, so refreshing the signs first cannot make an old forecast look current.
+        /// </summary>
+        internal struct Observation
+        {
+            private CharacterHealth health;
+            private Affliction heart, breathing, stasis, oxygen, ventilation;
+            private int count, bands;
+
+            /// <summary>Include even a dormant marker. NT can activate it in place without changing the count.</summary>
+            public void See(Affliction a)
+            {
+                switch (a.Identifier.Value)
+                {
+                    case "cardiacarrest": heart = a; break;
+                    case "respiratoryarrest": breathing = a; break;
+                    case "stasis": stasis = a; break;
+                    case "hypoxemia": oxygen = a; break;
+                    case "artificialventilation": ventilation = a; break;
+                }
+            }
+
+            /// <summary>Signs' boundaries, OnHold's stasis threshold and ArrestRates' airway and heart cutoffs.</summary>
+            private int Bands(Character c) =>
+                (c.IsIncapacitated ? 1 : 0) | (c.Oxygen < 0f ? 2 : 0) |
+                (c.OxygenAvailable < CharacterHealth.InsufficientOxygenThreshold ? 4 : 0) |
+                (heart?.Strength >= 0.5f ? 8 : 0) | (breathing?.Strength >= 0.5f ? 16 : 0) |
+                (stasis?.Strength > 0.1f ? 32 : 0) | (ventilation?.Strength > 0.1f ? 64 : 0) |
+                (oxygen?.Strength >= 10f ? 128 : 0) | (oxygen?.Strength >= 15f ? 256 : 0) |
+                (oxygen?.Strength >= 50f ? 512 : 0) | (heart?.Strength > 1f ? 1024 : 0);
+
+            /// <summary>A held patient skipped Sample. Locate the stasis marker once when taking that reading.</summary>
+            public void Record(Character c, bool held)
+            {
+                health = c.CharacterHealth;
+                if (held) { stasis = health.GetAffliction("stasis".ToIdentifier(), allowLimbAfflictions: false); }
+                count = health.afflictions.Count;
+                bands = Bands(c);
+            }
+
+            /// <summary>Also reject a removed marker replaced by another affliction in the same tick.</summary>
+            public bool Current(Character c) => health == null ||
+                (health == c.CharacterHealth && count == health.afflictions.Count && bands == Bands(c) &&
+                 StillThere(heart) && StillThere(breathing) && StillThere(stasis) && StillThere(oxygen) && StillThere(ventilation));
+
+            private bool StillThere(Affliction a) => a == null || health.afflictions.ContainsKey(a);
+        }
+
+        /// <summary>Drop this patient's short-lived readings after an intervention. Keep the history for trends.</summary>
+        internal static void Treated(Character patient)
+        {
+            vitals.Remove(patient);
+            outlooks.Remove(patient);
+            exposures.Remove(patient);
         }
 
         private sealed class Track
@@ -90,9 +149,17 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled || c == null || c.Removed || c.IsDead || c.GodMode || c.CharacterHealth == null || c.CharacterHealth.Unkillable) { return Fine; }
             double now = GameClock.Now;
-            if (outlooks.TryGetValue(c, out var known) && now - known.At < CacheTime) { return known; }
+            if (outlooks.TryGetValue(c, out var known) && now >= known.At && now - known.At < CacheTime &&
+                known.Observed.Current(c)) { return known; }
             if (outlooks.Count > 256) { outlooks.Clear(); }
-            var outlook = Held(c) ? new Outlook() : Forecast(c, trend: !BloodBank.Exempt(c));
+            bool held = Held(c);
+            var outlook = held ? new Outlook() : Forecast(c, trend: !BloodBank.Exempt(c));
+            if (VitalsActive)
+            {
+                // Forecast asks VitalsOf through ArrestRates.For when arrest forecasting is enabled.
+                if (!held && Settings.Arrest && vitals.TryGetValue(c, out var read)) { outlook.Observed = read.Observed; }
+                else { outlook.Observed.Record(c, held); }
+            }
             outlook.At = now;
             return outlooks[c] = outlook;
         }

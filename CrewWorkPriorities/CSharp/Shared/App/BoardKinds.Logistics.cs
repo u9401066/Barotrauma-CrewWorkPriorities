@@ -36,8 +36,10 @@ namespace CrewWorkPriorities
             Nests.Publish,
             // 2.23.0 (K4): the hauls by crate (ErrandSource.BulkHaul).
             BulkHaul.Publish,
+            DeconBins.OreJobs,
             // 2.25.0 (W3): hands back aboard from an outpost (ErrandSource.BackAboard).
             OutpostHands.Publish,
+            Conversation.Publish,
         };
 
         /// <summary>The sources' names, in the same order (their error lines).</summary>
@@ -63,7 +65,9 @@ namespace CrewWorkPriorities
             "出港工作",
             "蟲巢工作",
             "大批搬運工作",
+            "礦石加工",
             "據點派人回船",
+            "當面交談",
         };
 
         /// <summary>2.22.7 (SPEC-2.22.7 §11): one own perf slot per source, so each one's cost reads on the 效能 line.</summary>

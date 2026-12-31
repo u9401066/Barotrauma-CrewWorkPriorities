@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP2 core-runtime: the backlog line and the board's own radio lines). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <!-- The backlog line's words in the speech language (2.21.0 review): a task by its kind and whom, the classes left waiting. -->
+  <cwpline.board.task.who>[task] ([who])</cwpline.board.task.who>
+  <cwpline.board.list>[a], [b]</cwpline.board.list>
+  <cwpline.board.others>el resto</cwpline.board.others>
+  <cwpline.board.waiting>[n] tareas de [what]</cwpline.board.waiting>
+  <cwpline.board.kind.treat>primeros auxilios</cwpline.board.kind.treat>
+  <cwpline.board.kind.carry>traslado en camilla</cwpline.board.kind.carry>
+  <cwpline.board.kind.seekcare>buscar atención médica</cwpline.board.kind.seekcare>
+  <cwpline.board.kind.selfcare>curarse</cwpline.board.kind.selfcare>
+  <cwpline.board.kind.gun>puesto de artillería</cwpline.board.kind.gun>
+  <cwpline.board.kind.helm>timón</cwpline.board.kind.helm>
+  <cwpline.board.kind.standby>espera</cwpline.board.kind.standby>
+  <cwpline.board.kind.suitup>ponerse el traje</cwpline.board.kind.suitup>
+  <cwpline.board.kind.stowsuit>guardar el traje</cwpline.board.kind.stowsuit>
+  <cwpline.board.kind.fuel>el reactor</cwpline.board.kind.fuel>
+  <cwpline.board.kind.help>traer suministros de emergencia</cwpline.board.kind.help>
+  <cwpline.board.kind.cover>cobertura</cwpline.board.kind.cover>
+  <cwpline.board.kind.fireteam>brigada contra incendios</cwpline.board.kind.fireteam>
+  <cwpline.board.kind.duty>control de daños</cwpline.board.kind.duty>
+  <cwpline.board.kind.door>cerrar una puerta</cwpline.board.kind.door>
+  <cwpline.board.kind.errand>recado</cwpline.board.kind.errand>
+  <cwpline.board.kind.keep>la guardia del submarino</cwpline.board.kind.keep>
+  <cwpline.board.kind.deliver>llevarle algo a un jugador</cwpline.board.kind.deliver>
+  <cwpline.board.kind.restock>trabajo en el puerto base</cwpline.board.kind.restock>
+  <cwpline.board.kind.job>trabajo</cwpline.board.kind.job>
+  <cwpline.board.kind.boarding>equipo de abordaje</cwpline.board.kind.boarding>
+  <cwpline.board.kind.extract>sacar a alguien a rastras</cwpline.board.kind.extract>
+  <cwpline.board.class.life>salvamento</cwpline.board.class.life>
+  <cwpline.board.class.ship>submarino</cwpline.board.class.ship>
+  <cwpline.board.class.station>puesto avanzado</cwpline.board.class.station>
+  <cwpline.board.class.support>apoyo</cwpline.board.class.support>
+  <cwpline.board.class.upkeep>mantenimiento</cwpline.board.class.upkeep>
+  <cwpline.board.class.chore>rutina</cwpline.board.class.chore>
+  <!-- 2.21.1 (2a'): the backlog line said by someone it is true of; (4f) a holder the arrival watchdog relieves. -->
+  <cwpline.board.nobody>Nadie puede dejar su puesto para ocuparse de [first]. ¿Quién puede ir?</cwpline.board.nobody>
+  <cwpline.board.late>Llegaré [n] segundos tarde a [first]. ¿Quién está más cerca?</cwpline.board.late>
+  <cwpline.board.left>¡Falta gente! [left] tendrá que esperar. [rest]</cwpline.board.left>
+  <cwpline.board.stalled>Por ahí no puedo pasar. Que se encargue otra persona.</cwpline.board.stalled>
+  <!-- 2.22.4 (§9, <MachineFixes orderask>): the only hand free is under a player's order; it asks him, the order stays. -->
+  <cwpline.bot.ordered.needed>[player], hace falta alguien en [room] para [what]. Solo yo tengo tiempo, pero sigo cumpliendo tu orden. ¿Voy?</cwpline.bot.ordered.needed>
+  <!-- 2.22.9 C0 (SPEC-2.22.9 §9): new lines said by K1-K4; settings.* and board.* are host-only (F3 / console). -->
+  <cwpline.settings.retired>Se ignoraron [n] ajustes retirados. [keys].</cwpline.settings.retired>
+  <cwpline.settings.retired.off>Habías desactivado los primeros [k]. Ahora están siempre activos.</cwpline.settings.retired.off>
+  <cwpline.settings.retired.more>… y [n] más</cwpline.settings.retired.more>
+  <cwpline.board.legacy.retired>El comando cwp_board legacy se retiró en 2.22.9. Ahora, al desactivar una función, se usa el comportamiento del juego base.</cwpline.board.legacy.retired>
+  <cwpline.board.isolated>Tras varios fallos, el juego base se encargará de [kind] durante esta ronda. Motivo: [why].</cwpline.board.isolated>
+  <!-- 2.22.10 (C0, SPEC-2.22.10 §3.7, §9): the person form of a WhyId (Board/Journal/WhyWords.Person), "[name]（[why]）". -->
+  <cwpline.why.busy>otra tarea en curso</cwpline.why.busy>
+  <cwpline.why.nobody>nadie puede hacerlo</cwpline.why.nobody>
+  <cwpline.why.unreachable>no hay forma de llegar</cwpline.why.unreachable>
+  <cwpline.why.noskill>falta habilidad</cwpline.why.noskill>
+  <cwpline.why.notool>falta la herramienta</cwpline.why.notool>
+  <cwpline.why.nogear>falta equipo de buceo</cwpline.why.nogear>
+  <cwpline.why.noair>no hay suficiente aire</cwpline.why.noair>
+  <cwpline.why.danger>demasiado peligroso</cwpline.why.danger>
+  <cwpline.why.ordered>cumpliendo órdenes</cwpline.why.ordered>
+  <cwpline.why.downed>fuera de combate</cwpline.why.downed>
+  <cwpline.why.cover>a la espera de cobertura</cwpline.why.cover>
+  <cwpline.why.saving>salvando a alguien</cwpline.why.saving>
+  <cwpline.why.other>motivo desconocido</cwpline.why.other>
+  <cwpline.why.hurt>con heridas</cwpline.why.hurt>
+  <!-- 2.22.10 review (departure-5): the departure's "not back" reason for a bot still walking aboard under its recall job. -->
+  <cwpline.why.ontheway>aún en camino</cwpline.why.ontheway>
+  <!-- 2.22.10 recheck 4 (r4a-2): someone could go, but the board found it not worth it now: no gain now / the stock is the largest cost. -->
+  <cwpline.why.notnow>aún no es urgente</cwpline.why.notnow>
+  <cwpline.why.costly>se gastarían suministros escasos</cwpline.why.costly>
+</infotexts>

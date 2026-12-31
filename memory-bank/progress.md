@@ -1,11 +1,12 @@
 # Progress
 
-> 中文摘要：CWP 的進度表：已完成的版本（每版一行，最新發布的是 2.26.2）、進行中的 2.27.0（改進優化版，第一部分「刪舊程式」已在分支上）和 2.28.0（敵船船員和 PvP）。
-
-Updated on every important operation, first of all the Memory Bank files (order: progress > activeContext > decisionLog).
-The full notes per version are in [CHANGELOG](../CHANGELOG.md); the plan is in [ROADMAP](../ROADMAP.md).
+> 中文摘要：2.27.0 包含設定說明、貨位、一次性決策與緊急分工。其餘 2.27 計畫留待實玩核對，敵船船員和 PvP 排在 2.28。
 
 ## Done
+
+### 2.27.0 (2026-12-31)
+
+Search and descriptions, cargo protection, crew questions, emergency board, care reports by the actual helper, targeted NT checks, optional Real Sonar handling, both Spanish locales and performance comparisons. See [TESTING](../docs/TESTING.md) for what needs a human client.
 
 Dates are release dates from the CHANGELOG, with the release or hotfix branch where one exists. "Static checks only" means nothing in that version ran in the game before it
 shipped; the owner tests in play.
@@ -179,6 +180,15 @@ shipped; the owner tests in play.
   the LuaCs plugin (2.6.0).
 
 ## Doing
+
+- [ ] **2.27.0, sonar pings** (2026-12-31, `fix/sonar-pings`). Real Sonar 2.1.1 uses six explosion effects for
+  the two ping modes on three terminals. Its data-only adapter lists the pulse effects. Detection tests include
+  missing, switched-off and renamed packages. All 16 mod-list samples matched. Checked the six pulses against
+  six terminal faults and compiled the changed detection methods against both LuaCs targets in isolation.
+  The full checks, module index refresh and a round with the mod enabled are still open.
+
+
+- [ ] Cargo space on the main sub. Separate the two storage choices, ask one player at a safe stop and use the board to put away loose equipment after an explicit reply. Verify against the selected settings and the live cargo tags.
 
 - [ ] **2.26.0: one engine for several crews, and the repairs of 12-23** (`dev-2.26`; G56-G59, G61-G67). Compared and measured offline; nothing of it
   has run in a game.

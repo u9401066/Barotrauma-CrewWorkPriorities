@@ -6,6 +6,7 @@ using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -95,17 +96,45 @@ namespace CrewWorkPriorities
             return noise;
         }
 
+        /// <summary>
+        /// A terminal can use an explosion to send a ping's effects to divers. StatusEffect.Apply passes the very
+        /// explosion in the component's OnUse list. Matching that instance keeps a fault on the same item audible.
+        /// The effects on the divers have already run by the time the postfix asks this.
+        /// </summary>
+        internal static bool SoundsLikeBlast(Explosion explosion, Entity source)
+        {
+            var attack = explosion.Attack;
+            // A harmless flash or a gun's recoil (2.26.0 B12). A weak push from another source stays audible.
+            if (attack == null || (attack.Afflictions.Count == 0 && attack.StructureDamage <= 0f && attack.ItemDamage <= 0f))
+            {
+                return explosion.force > 0f && !(source is Item gun && (gun.GetComponent<RangedWeapon>() != null || gun.GetComponent<Turret>() != null));
+            }
+            if (explosion.force != 0f || attack.Stun > 0f || attack.StructureDamage > 0f || attack.ItemDamage > 0f ||
+                source is not Item item || item.GetComponent<Sonar>() is not Sonar sonar) { return true; }
+
+            var package = item.Prefab.ContentPackage;
+            var signals = Mods.PingEffects(package);
+            if (signals.Length == 0) { return true; }
+            foreach (var effect in sonar.GetStatusEffectsOfType(ActionType.OnUse))
+            {
+                if (!effect.Explosions.Contains(explosion)) { continue; }
+                // A ping can carry afflictions which trigger further effects under water. Preserve direct wounds and stun.
+                foreach (var a in attack.Afflictions.Keys)
+                {
+                    if (a.Prefab.ContentPackage != package || !signals.Contains(a.Prefab.Identifier.Value, StringComparer.OrdinalIgnoreCase) ||
+                        a.Prefab == AfflictionPrefab.Stun || a.Prefab.Effects.Any(e => e.MinVitalityDecrease > 0f || e.MaxVitalityDecrease > 0f)) { return true; }
+                }
+                return false;
+            }
+            return true;
+        }
+
         private static void ExplodePostfix(Explosion __instance, Vector2 worldPosition, Entity damageSource)
         {
             try
             {
                 if (!Settings.Enabled || !Config.IsAuthority) { return; }
-                // Mods play sounds and flashes through harmless explosions: nothing hurt, nothing pushed, nothing to hear.
-                // B12 (2.26.0): a gun's recoil is one too, with a push (vanilla's 1 to 5): a crossbow shot was passed on as a blast to ten people
-                // (12-23). Told by what made it, not by the push: a weak real blast stays audible.
-                var attack = __instance.Attack;
-                bool harmless = attack == null || (attack.Afflictions.Count == 0 && attack.StructureDamage <= 0f && attack.ItemDamage <= 0f);
-                if (harmless && (__instance.force <= 0f || (damageSource is Item gun && (gun.GetComponent<RangedWeapon>() != null || gun.GetComponent<Turret>() != null)))) { return; }
+                if (!SoundsLikeBlast(__instance, damageSource)) { return; }
                 // Out in the water it's the fight's business; at home (our station too while it is home), nobody knows yet what it did.
                 var hull = Hull.FindHull(worldPosition);
                 if (hull?.Submarine == null || !HomeScope.IsHome(hull.Submarine)) { return; }

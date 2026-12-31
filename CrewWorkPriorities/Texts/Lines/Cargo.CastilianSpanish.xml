@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Castilian Spanish" nowhitespace="false">
+  <cwpline.cargo.ask>Quedan [free] huecos libres. Podemos mover [n] objetos entre trajes de buceo y cajas de munición para torretas. Escribe !cargo clear para hacer sitio o !cargo skip para dejarlo así.</cwpline.cargo.ask>
+  <cwpline.cargo.mission>Se ha elegido una misión de transporte. Quedan [free] huecos en los estantes. ¿Apartamos el equipo ([n] objetos)? Escribe !cargo clear o !cargo skip.</cwpline.cargo.mission>
+  <cwpline.cargo.help>Usa !cargo status para consultar el espacio, !cargo clear para apartar trajes de buceo y cajas de munición de torreta, y !cargo skip para parar y anular la reserva.</cwpline.cargo.help>
+  <cwpline.cargo.status>Hay [free] huecos libres y [n] objetos que podemos apartar. No hay sitio reservado.</cwpline.cargo.status>
+  <cwpline.cargo.working>Estamos haciendo sitio. Quedan [free] huecos libres y [n] objetos por mover. Para cancelar, escribe !cargo skip.</cwpline.cargo.working>
+  <cwpline.cargo.reserved>Guardamos [free] huecos hasta zarpar. Podemos apartar [n] objetos de los estantes. Usa !cargo skip para anular la reserva.</cwpline.cargo.reserved>
+  <cwpline.cargo.none>Quedan [free] huecos libres. No hay trajes de buceo ni cajas de munición para torretas que podamos apartar.</cwpline.cargo.none>
+  <cwpline.cargo.start>De acuerdo. Durante cinco minutos, quien esté libre guardará el equipo si encuentra un armario adecuado. Las urgencias van primero. Usa !cargo status para ver el progreso o !cargo skip para cancelar.</cwpline.cargo.start>
+  <cwpline.cargo.skip>Durante esta escala no volveremos a preguntar, mover equipo ni reservar sitio. Si cambias de idea, escribe !cargo clear.</cwpline.cargo.skip>
+  <cwpline.cargo.done>Hemos apartado todo lo que podíamos. Guardamos [free] huecos hasta zarpar. Escribe !cargo skip para anular la reserva.</cwpline.cargo.done>
+  <cwpline.cargo.timeout>Han pasado cinco minutos. Hemos parado y anulado la reserva. Quedan [free] huecos libres. Comprueba que haya sitio en otros armarios antes de volver a intentarlo.</cwpline.cargo.timeout>
+  <cwpline.cargo.left>Hemos zarpado del puesto avanzado. Hemos dejado de mover equipo y anulado la reserva.</cwpline.cargo.left>
+  <cwpline.cargo.denied>Pídeselo al capitán, al anfitrión o a un administrador. Si no hay ninguno, decide el jugador elegido por la tripulación.</cwpline.cargo.denied>
+  <cwpline.cargo.port>Para pedir que hagamos sitio, atraca en un puesto avanzado con tienda.</cwpline.cargo.port>
+  <cwpline.cargo.off>Para hacer sitio o reservarlo, activa «Almacenamiento por zonas» y «Devolver objetos a su zona».</cwpline.cargo.off>
+  <cwpline.cargo.jobs>Para hacer sitio o reservarlo, activa «Asignar labores mediante el tablero de tareas» (jobswave2).</cwpline.cargo.jobs>
+  <cwpline.cargo.disabled>La tripulación ha dejado de aceptar peticiones. Hemos parado de mover equipo y anulado la reserva.</cwpline.cargo.disabled>
+  <cwpline.choice.delivery>Hay una entrega prevista y quedan [free] huecos. ¿Retiramos [n] trajes de buceo o cajas de munición y reservamos el espacio hasta zarpar?</cwpline.choice.delivery>
+  <cwpline.choice.cargo>Quedan [free] huecos en los estantes de carga. ¿Retiramos [n] trajes de buceo o cajas de munición para dejar sitio hasta zarpar?</cwpline.choice.cargo>
+  <cwpline.choice.passenger>Solo nos queda una dosis de [item]. ¿Puedo usarla para tratar al pasajero [patient] por [problem]?</cwpline.choice.passenger>
+  <cwpline.choice.ore>Hemos traído [count] unidades de [ore]. ¿Las descompongo para obtener [products]?</cwpline.choice.ore>
+</infotexts>

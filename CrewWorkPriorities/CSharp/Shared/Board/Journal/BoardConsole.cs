@@ -84,12 +84,13 @@ namespace CrewWorkPriorities
                 case "shadow": return Switch(BoardMode.Shadow, rest);
                 case "legacy": return Tag + Lines.Get("board.legacy.retired", "cwp_board legacy 已在 2.22.9 退役：關掉某個功能現在就是原版行為。");
                 case "check": return Check();
+                case "emergency": return Emergency();
                 case "minds":
                 case "trait": return Minds.Command(args);
                 case "dump": return Dump();
                 case "record": return Record(rest);
                 default:
-                    return $"{Tag}不認得「{verb}」：cwp_board [who | why <名字|工作> | log [n] | on|off|shadow [種類] | check | minds <0..1> | trait <名字> <特質> | dump | record on|off]";
+                    return $"{Tag}不認得「{verb}」：cwp_board [who | emergency | why <名字|工作> | log [n] | on|off|shadow [種類] | check | minds <0..1> | trait <名字> <特質> | dump | record on|off]";
             }
         }
 

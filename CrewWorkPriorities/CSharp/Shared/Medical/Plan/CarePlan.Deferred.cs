@@ -70,12 +70,12 @@ namespace CrewWorkPriorities
             }
             Steps(plan, float.PositiveInfinity, false);
             var key = FollowUpKey(p);
-            string reason = Leases.Holder(key)?.Bot != null ? null
+            string reason = PrimaryCare(p) ?? (Leases.Holder(key)?.Bot != null ? null
                 : !CalmNow() ? "等平靜再做"
                 : followEnded.TryGetValue(p.ID, out double ended) && now - ended < FollowUpRetry ? "剛處理過，稍後再看"
                 : Unchanged(plan) ? "看過了，原版急救沒有能做的（等病況變化）"
                 : !VanillaTakes(p, now) ? "原版急救看不出要做什麼"
-                : "還沒有人接";
+                : "還沒有人接");
             SetWhy(plan, reason == null ? CareBlock.None : CareBlock.Board, reason, now);
             Said(plan, now);
             return true;
@@ -116,6 +116,14 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool CalmNow() => ShipMode.Gate(ShipGate.Calm);
 
+        /// <summary>Care already taking priority over a follow-up. Recheck independently of the ten-second vanilla cache.</summary>
+        internal static string PrimaryCare(Character p)
+        {
+            if (Surgery.HandsOn(p)) { return SurgeryWaits; }
+            if (Patients.PlayerHolds(p, out _)) { return PlayerTreats; }
+            return WorkFeed.TryGet(Patients.TreatKey(p), out var entry) && entry.IsLive ? entry.Offer.Label : null;
+        }
+
         /// <summary>
         /// Once a second from the board jobs' sources (calm): each follow-up plan's CareFollowUp job, unless its
         /// last grant ended less than FollowUpRetry seconds ago. A job not republished is withdrawn by BoardJobs.
@@ -129,7 +137,7 @@ namespace CrewWorkPriorities
                 if (!plan.FollowUp || p == null || p.Removed || p.IsDead) { continue; }
                 if (followEnded.TryGetValue(p.ID, out double ended) && now - ended < FollowUpRetry) { continue; }
                 string then = FollowUpThen(plan);
-                if (then.Length == 0 || Unchanged(plan) || !VanillaTakes(p, now)) { continue; }
+                if (then.Length == 0 || Unchanged(plan) || PrimaryCare(p) != null || !VanillaTakes(p, now)) { continue; }
                 if (!followJobs.TryGetValue(p.ID, out var job))
                 {
                     if (followJobs.Count > 32) { followJobs.Clear(); }
@@ -149,11 +157,16 @@ namespace CrewWorkPriorities
         {
             Appraise = Patients.AppraiseCare,
             Act = lease => FollowUpAct(lease, p),
-            Wanted = () => Of(p) is Plan plan && plan.FollowUp && AnyFollowUp(plan) && CalmNow(),
+            Wanted = () => PendingVisit(p) != null,
             Ended = (lease, end, why) => FollowUpEnded(p, end),
             Group = "延後治療",
             OwnWait = true, // 2.25.0: one key for all of a patient's follow-ups; every end waits FollowUpRetry
         };
+
+        /// <summary>A queued visit and a new grant must both yield when the patient's primary care changes.</summary>
+        private static Plan PendingVisit(Character p) =>
+            p != null && !p.Removed && !p.IsDead && Of(p) is Plan plan && plan.FollowUp && AnyFollowUp(plan) &&
+            CalmNow() && PrimaryCare(p) == null ? plan : null;
 
         /// <summary>
         /// A follow-up grant: the patient becomes the bot's rescue target (the Treat grant's path), the bot says so (chatter, calm
@@ -162,7 +175,7 @@ namespace CrewWorkPriorities
         private static Actuation FollowUpAct(BoardLease lease, Character p)
         {
             var bot = lease?.Bot;
-            if (bot == null || p == null || p.Removed || p.IsDead || Of(p) is not Plan plan || !plan.FollowUp) { return null; }
+            if (bot == null || PendingVisit(p) is not Plan plan) { return null; }
             string then = FollowUpThen(plan);
             Patients.GrantCare(lease);
             // 2.22.6 recheck 3 (r3b-1): medical.xml's then= is zh-TW only, so only the zh-TW care.deferred names it ([then]);

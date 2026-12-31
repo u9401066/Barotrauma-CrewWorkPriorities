@@ -31,6 +31,8 @@ namespace CrewWorkPriorities
         public readonly Deconstructor Machine;
         public readonly Item Source;
         public readonly ItemPrefab Product;
+        /// <summary>Optional consent check before fetching and again immediately before loading.</summary>
+        internal System.Func<bool> Permit;
         public string Failure;
         /// <summary>Failed on the machine's state (in use, no power, full): worth trying again soon.</summary>
         public bool Busy;
@@ -103,6 +105,7 @@ namespace CrewWorkPriorities
             if (WhyNot(Machine, Source, Product) is string why) { Fail(why, busy: true); return; }
             if (Source.ParentInventory != input && Source.GetRootInventoryOwner() != character)
             {
+                if (getItem == null && Permit != null && !Permit()) { Fail("原料已受保護或許可已失效"); return; }
                 TryAddSubObjective(ref getItem,
                     () => new AIObjectiveGetItem(character, Source, objectiveManager, equip: false, priorityModifier: 1f)
                     {
@@ -116,6 +119,7 @@ namespace CrewWorkPriorities
             }
             RemoveSubObjective(ref getItem);
             if (!AtMachine(station)) { return; }
+            if (Permit != null && !Permit()) { Fail("原料已受保護或許可已失效"); return; }
             if (Source.ParentInventory != input && !input.TryPutItem(Source, character)) { Fail($"{name} 放不進分解機"); return; }
             before.UnionWith(Products());
             ItemLedger.Deconstruct(Machine, character, "分解取料"); // 2.22.2 (ADDENDUM §11.3): through the item-removal ledger.

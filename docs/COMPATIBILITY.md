@@ -24,7 +24,7 @@ flowchart LR
         VC["Items, afflictions,<br/>orders, submarines"]
     end
     subgraph C["CWP (server or single player)"]
-        CP["101 Harmony patches<br/>(tools/patchlist.txt)"]
+        CP["101 server patches<br/>104 client patches<br/>(tools/patchlist.txt)"]
         CR["Reading by function:<br/>ItemCatalog, Weapons, medical.xml"]
         CI["The table of known mods:<br/>Integrations/(mod)/integration.xml,<br/>one switch each, auto or off"]
         CC["Compatibility report:<br/>[CWP 相容], cwp_compat"]
@@ -57,7 +57,7 @@ flowchart LR
   what they hold and where they are, exits by doors and openings. `cwp_catalog` writes how every item was classified;
   `<Weapon>` in `priorities.xml` fixes a misrecognised weapon. Every area in detail, with what isn't automatic:
   [MOD-ITEMS](MOD-ITEMS.md).
-- **Behaviour only, in isolated patches.** 101 Harmony patches on 98 game methods (2.26.0, `tools/patchlist.txt`; the game client 102, since 2.27.0 103), nearly all bot behaviour (objective priorities and
+- **Behaviour only, in isolated patches.** 101 server patches on 98 game methods and 104 client patches on 101 methods (2.27.0, `tools/patchlist.txt`), nearly all bot behaviour (objective priorities and
   validity, combat, rescue, steering, storage). A feature's error is caught and logged without stopping the others;
   a game method that no longer exists only disables that one patch.
 - **Server-side.** All of it runs where the bots are simulated (the server, or single player). Client-only mods
@@ -183,6 +183,7 @@ counted there in one line, and `cwp_mods` lists every one with how it is covered
 | NT Medical Records | `ntrecords` | 3843082391 | 1.4.1 | a medicine pack |
 | NTCS Mission Expansion | `ntmissions` | 3835893756 | 0.3.0 | a medicine pack |
 | NTCS Gene Adaptation | `ntgenes` | 3774500993 | 1.5.0 | a medicine pack |
+| Real Sonar | `realsonar` | 2936760984 | 2.1.1 | Recognises both ping modes in the enabled package. `off` restores normal blast detection. The mod keeps control of sound, injuries and stun. |
 | Enhanced Immersion | – | 2968896556 | 1.0.27 | recognised only |
 | Complete Global Darkness | – | 2874526487 | 1.0.6 | recognised only |
 
@@ -232,9 +233,8 @@ file, and they are put back when CWP is unloaded or leaves a mode alone.
 Developed and played with about 70 mods enabled, including: Enhanced Armaments, DynamicEuropa, More Content for
 Europa, Barotraumatic, EK Mods - Definitive Edition, Improved Husks, Artifacts and Ruins Enhanced, Medkits Assorted,
 Movable and Sellable Wrecks, Deep Sea Warfare, Better Exosuit, Soundproof Walls, Press-R-to-Reload, HealthTimer,
-PerformanceEnhancement, and many submarine packs (K-01 Nautilus, K-02 Cataphract, Barreleye...). Only one mod in this
-set patches a game method CWP also patches (PerformanceEnhancement, `Ragdoll.UpdateRagdoll`, on the client only, where
-CWP does nothing). Specific checks:
+PerformanceEnhancement, and many submarine packs (K-01 Nautilus, K-02 Cataphract, Barreleye...). PerformanceEnhancement 0.89.7 shares two client hooks with CWP,
+`Ragdoll.UpdateRagdoll` and `GUI.TogglePauseMenu`. The latter adds menu controls. Check these in single player.
 
 | Mod | Result |
 | --- | --- |
@@ -242,7 +242,7 @@ CWP does nothing). Specific checks:
 | Home & Harbor (DLC) | The attack subs (the loan sharks of "deeply in debt", the coalition and separatist attacks) spawn their crew as Team2, which vanilla's `IsOnPlayerTeam` counts as a player team; since 2.21.2 CWP asks `OnOurTeam()` (the main sub's team), so they are enemies: armed hostiles for the fire coordination, threats for the watch and the turrets. The 2.21.3 combat loadout starts on such a craft's approach only once its crew is a tracked contact; a craft within 30 m with hostiles nobody tracks is reported (【戰備】 "敵船沒被追蹤到", monitor M-B10). Not yet seen in a round. |
 | Improved Husks | Overrides `huskinfection`; CWP's husk logic works by identifier and resistance, unaffected. |
 | Medkits Assorted | Its kits fit in pockets; CWP's pocket logic uses any container. |
-| PerformanceEnhancement | Client-only; no effect on the server where CWP runs. In single player don't enable its "skip off-screen character updates" options (bots off screen would act less often). |
+| PerformanceEnhancement | Client only. When it warns that LuaCs also patches `MapEntity.UpdateAll`, set `clientMapEntityUpdateInterval` to 1. This can cost CPU. Keep off-screen character updates enabled in single player. |
 
 ## Submarines
 

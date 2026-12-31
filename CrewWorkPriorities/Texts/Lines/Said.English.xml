@@ -2,6 +2,8 @@
 <!-- 2.24.0: the crew's lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="English" nowhitespace="false">
+  <!-- App/BoardKinds.Logistics.cs -->
+  <cwptext.9e7d1a1c>Face-to-face conversation</cwptext.9e7d1a1c>
   <!-- App/Incidents/EnemyVessel.cs -->
   <cwptext.4e083a8e>[0] s</cwptext.4e083a8e>
   <cwptext.e4b7553f>outside the sub</cwptext.e4b7553f>
@@ -1738,6 +1740,7 @@
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwptext.0523fd31>for sale: [0]</cwptext.0523fd31>
   <cwptext.0b104f99>pockets full</cwptext.0b104f99>
+  <cwptext.49fa842d>Cannot move this gear right now</cwptext.49fa842d>
   <cwptext.616a32e4>can't open or reach the cabinet for it</cwptext.616a32e4>
   <cwptext.80122064>for sale</cwptext.80122064>
   <cwptext.8564807c>gather [0]</cwptext.8564807c>
@@ -1992,6 +1995,8 @@
   <cwptext.0eb1ed93>seeing to their own wounds</cwptext.0eb1ed93>
   <cwptext.1d67257a>treating themselves for [0] ([1] first)</cwptext.1d67257a>
   <cwptext.220d18df>damage control work</cwptext.220d18df>
+  <!-- Medical/Knowledge/AIObjectiveBloodTest.cs -->
+  <cwptext.30d5a35a>No usable blood analyzer within reach</cwptext.30d5a35a>
   <!-- Medical/Knowledge/BloodTypes.Board.cs -->
   <cwptext.31cbd224>[0], let me test your blood type, we'll need it for transfusions.</cwptext.31cbd224>
   <cwptext.ab3a6f5d>not aboard or can't move</cwptext.ab3a6f5d>
@@ -2611,6 +2616,10 @@
   <cwptext.c3c3bc96>clear the way</cwptext.c3c3bc96>
   <cwptext.cbec0ebf>bring magazines</cwptext.cbec0ebf>
   <cwptext.effee3a9>bring the wounded back</cwptext.effee3a9>
+  <!-- Teamwork/Conversation/Conversation.cs -->
+  <cwptext.33d01fc9>Reached the listener</cwptext.33d01fc9>
+  <cwptext.486ef708>Too busy to talk</cwptext.486ef708>
+  <cwptext.5fa6cc2e>No need to walk over</cwptext.5fa6cc2e>
   <!-- Teamwork/Lending/Lending.Board.cs -->
   <cwptext.1fb99777>[0], there's no spare [1] aboard, lend me yours.</cwptext.1fb99777>
   <cwptext.2af5e51a>has none to lend or can't get away</cwptext.2af5e51a>
@@ -2691,6 +2700,12 @@
   <!-- Work/StockTargets/DeconBins.Jobs.cs -->
   <cwptext.9df9bc58>scrap crate: scrap [0]</cwptext.9df9bc58>
   <cwptext.fa161943>back into the scrap crate→[0]</cwptext.fa161943>
+  <!-- Work/StockTargets/DeconBins.Ore.cs -->
+  <cwptext.12d3a073>Processing ore [0]</cwptext.12d3a073>
+  <cwptext.238dbf25>Someone is already processing the ore</cwptext.238dbf25>
+  <cwptext.8f14d477>Permission to process the ore has expired</cwptext.8f14d477>
+  <cwptext.8f28d3c1>Cannot get to the ore</cwptext.8f28d3c1>
+  <cwptext.a32da4bf>Cannot access the deconstructor</cwptext.a32da4bf>
   <!-- Work/StockTargets/StockTargets.Count.cs -->
   <cwptext.cbeb24fe>spent rods [0] (scrapped once they're in the scrap crate)</cwptext.cbeb24fe>
   <!-- Work/StockTargets/StockTargets.Craft.cs -->

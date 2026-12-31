@@ -120,6 +120,7 @@ namespace CrewWorkPriorities
                 catch (Exception e) { Log($"medrules 例外：{e}", Color.Red); }
                 finally { Restore(touched, patient); }
             }
+            Step(DeclarationThreshold);
             if (!NtBridge.Present) { Step(VanillaRules); }
             else
             {
@@ -234,6 +235,44 @@ namespace CrewWorkPriorities
             offered = Ask(p, u, leg);
             Check("左腳也上了石膏：不再上、不再包", !Offers(offered, "gypsum") && !Offers(offered, "antibleeding1"), Offered(offered));
             if (clean) { Check("兩處都上了石膏：醫官不會為了骨折守著病人（NeedsCare）", !MedicalKnowledge.NeedsCare(p)); }
+        }
+
+        /// <summary>medrules: a restricted use and a declared use of the same item, with or without Neurotrauma.</summary>
+        private static void DeclarationThreshold(Character p, Character u, Dictionary<Affliction, float> t)
+        {
+            var cut = Afflict(p, "lacerations", 20f, t, LimbType.LeftArm);
+            var left = Afflict(p, "bleeding", 1f, t, LimbType.LeftArm);
+            var right = Afflict(p, "bleeding", 1f, t, LimbType.RightArm);
+            if (cut == null || left == null || right == null || !left.Prefab.LimbSpecific ||
+                left.Prefab.TreatmentThreshold <= 0f || left.Prefab.TreatmentThreshold > left.Prefab.MaxStrength)
+            {
+                Log("略過物品宣告測試：需要雙臂流血且流血有可達的治療門檻", Color.Orange);
+                return;
+            }
+            var health = p.CharacterHealth;
+            var limb = health.GetAfflictionLimb(left);
+            var item = "cwp_medrules_probe".ToIdentifier();
+            var cuts = MedicalKnowledge.Of(cut.Identifier).Remedies;
+            var bleeds = MedicalKnowledge.Of(left.Identifier).Remedies;
+            var locked = new MedicalKnowledge.Remedy { Item = item, Source = MedicalKnowledge.Source.Table, Effect = 1f, Requires = "cwp_missing_step" };
+            var claim = new MedicalKnowledge.Remedy { Item = item, Source = MedicalKnowledge.Source.Declared, Effect = 1f };
+            bool Allowed(Affliction first, Affliction second) => MedicalKnowledge.TestPermits(item, health, limb, u, first, second);
+            try
+            {
+                cuts.Add(locked);
+                bleeds.Add(claim);
+                left.Strength = left.Prefab.TreatmentThreshold * 0.8f;
+                right.Strength = 0f;
+                Check("只有左臂流血、未達門檻：不能靠物品宣告繞過割傷限制", !Allowed(cut, left));
+                right.Strength = left.Prefab.TreatmentThreshold;
+                Check("右臂流血使左臂達門檻：兩種傷的順序都能用", Allowed(cut, left) && Allowed(left, cut));
+                claim.Effect = 0f;
+                Check("無療效的宣告不能解除限制", !Allowed(cut, left));
+                claim.Effect = 1f;
+                bleeds.Add(locked);
+                Check("流血也有前置條件：宣告不能繞過同一種傷的限制", !Allowed(left, cut));
+            }
+            finally { bleeds.Remove(locked); bleeds.Remove(claim); cuts.Remove(locked); }
         }
 
         /// <summary>P0-1: an item's own treatment isn't blocked by another affliction's entry, nor picked for it.</summary>

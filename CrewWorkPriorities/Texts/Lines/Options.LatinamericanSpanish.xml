@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 K5 bot lines and answers (SPEC-2.23.0 section 5): what the player decides (purchase, surgery consent, wiring help). Tags are "cwpline.&lt;id&gt;" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <cwpline.purchase.ask>Aquí venden [n] cosas que nos faltan por [price] mk en total. Escribe !buy para comprarlas o !skip para pasar.</cwpline.purchase.ask>
+  <cwpline.purchase.list>Lista de compras — [items]. Total de [price] mk. Quien escriba !buy pagará primero con su cartera y el resto con el banco de la tripulación. La compra estará en la bodega al empezar la próxima ronda. Lista válida durante [min] minutos.</cwpline.purchase.list>
+  <cwpline.purchase.nothere>Para comprar, debemos estar atracados donde haya una tienda y tener activo el registro de existencias.</cwpline.purchase.nothere>
+  <cwpline.purchase.denied>No tienes permiso para gastar el dinero de la tripulación. Alguien con permiso debe escribir !buy.</cwpline.purchase.denied>
+  <cwpline.purchase.nothing>Ahora no hay nada que comprar. Ya tenemos lo necesario, aquí no se vende o se superaría el presupuesto o la reserva de dinero.</cwpline.purchase.nothing>
+  <cwpline.purchase.changed>La lista o algún precio cambió. No se compró nada. Revisa la lista nueva y vuelve a escribir !buy.</cwpline.purchase.changed>
+  <cwpline.purchase.again>Esta es la lista actual. Aún no se ha comprado nada. Vuelve a escribir !buy para confirmar.</cwpline.purchase.again>
+  <cwpline.purchase.poor>Puedes gastar [have] mk, pero esta compra dejaría menos de los [keep] de reserva. No se compró nada.</cwpline.purchase.poor>
+  <cwpline.purchase.failed>La tienda rechazó la venta. No se cobró nada.</cwpline.purchase.failed>
+  <cwpline.purchase.done>Compramos [items] por [price] mk. Estará en la bodega al empezar la próxima ronda.</cwpline.purchase.done>
+  <cwpline.purchase.skip>De acuerdo, no compraremos nada en esta escala.</cwpline.purchase.skip>
+  <cwpline.purchase.help>Compras. Escribe !buy para aceptar la lista o !skip para pasar.</cwpline.purchase.help>
+  <cwpline.consent.ask>[player], ¿me das permiso para operarte por [what]? Primero te daré un analgésico. Quédate junto a la cama durante la operación. Escribe !operate para aceptar o !refuse para rechazar.</cwpline.consent.ask>
+  <cwpline.consent.nosurgery>Los bots no operan en este momento.</cwpline.consent.nosurgery>
+  <cwpline.consent.noneed>Ahora mismo no necesitas ninguna operación.</cwpline.consent.noneed>
+  <cwpline.consent.again>Lee primero la propuesta de operación que acabas de recibir. Luego vuelve a escribir !operate para aceptar.</cwpline.consent.again>
+  <cwpline.consent.yes>Entendido. Quédate junto a la cama. Te operará el primer médico disponible. Si te alejas, se interrumpe la operación.</cwpline.consent.yes>
+  <cwpline.consent.yes.bed>Entendido. Acércate a una cama o mesa de operaciones en los próximos [min] minutos. El médico te operará allí.</cwpline.consent.yes.bed>
+  <cwpline.consent.no>De acuerdo, no te operaremos. Si cambias de opinión, escribe !operate. Si pierdes el conocimiento, intentaremos salvarte de todos modos.</cwpline.consent.no>
+  <cwpline.consent.running>Ya te están operando. Para detener la operación, aléjate de la cama. Primero te cerrarán la incisión.</cwpline.consent.running>
+  <cwpline.consent.help>Antes de operarte te pediremos permiso. Escribe !operate para aceptar o !refuse para rechazar.</cwpline.consent.help>
+  <cwpline.decide.none>No tienes preguntas pendientes.</cwpline.decide.none>
+  <cwpline.wiring.help>Escribe !wire junto a un equipo nuevo para que alguien con conocimientos de electricidad lo conecte.</cwpline.wiring.help>
+  <cwpline.wiring.nothome>Solo conectamos equipos cuando estamos atracados en nuestro propio puesto avanzado.</cwpline.wiring.nothome>
+  <cwpline.wiring.busy>Hay algo más urgente. Vuelve a escribir !wire dentro de un rato.</cwpline.wiring.busy>
+  <cwpline.wiring.nothing>No hay equipos sin conectar cerca de ti. Acércate más.</cwpline.wiring.nothing>
+  <cwpline.wiring.already>Añadí [device] a la lista. Lo conectará quien quede libre.</cwpline.wiring.already>
+  <cwpline.wiring.ok>Entendido. Alguien con conocimientos de electricidad conectará [device].</cwpline.wiring.ok>
+  <cwpline.wiring.gaveup>No pudimos conectar [device]. Tendrás que hacerlo tú.</cwpline.wiring.gaveup>
+  <cwpline.wiring.done>[device] ya está conectado a [box].</cwpline.wiring.done>
+  <cwpline.wiring.no.haswire>[device] ya tiene un cable. No tocamos el cableado existente.</cwpline.wiring.no.haswire>
+  <cwpline.wiring.no.locked>El panel de [device] está bloqueado o el servidor no permite cambiar el cableado.</cwpline.wiring.no.locked>
+  <cwpline.wiring.no.notready>[device] está averiado o sin fijar.</cwpline.wiring.no.notready>
+  <cwpline.wiring.no.choice>[device] es una batería o un reactor. Tú decides cómo conectarlo. Tendrás que hacerlo tú.</cwpline.wiring.no.choice>
+  <cwpline.wiring.no.box>No hay ninguna caja de conexiones cercana a [device] que tenga corriente y un conector libre.</cwpline.wiring.no.box>
+  <cwpline.wiring.no.unknown>La caja de conexiones más cercana recibe corriente a través de un relé o una batería. No sabemos si bastará para [device]. Tendrás que conectarlo tú.</cwpline.wiring.no.unknown>
+  <cwpline.wiring.no.overload>[device] sobrecargaría la red. Primero instala un generador o apaga algún equipo.</cwpline.wiring.no.overload>
+  <cwpline.wiring.no.skill>Nadie tiene la habilidad de electricidad necesaria para conectar [device].</cwpline.wiring.no.skill>
+  <cwpline.wiring.no.parts>Falta un cable o un destornillador en el puesto avanzado. No podemos conectar [device].</cwpline.wiring.no.parts>
+  <cwpline.decide.unclear>No entendí la orden. No se hizo nada.</cwpline.decide.unclear>
+  <cwpline.decide.chat>El propio jugador debe confirmar por el chat. La consola no permite identificar a quien escribe. No se hizo nada.</cwpline.decide.chat>
+  <cwpline.purchase.how>Para comprar escribe solo !buy, sin nada antes ni después. Para pasar escribe !skip.</cwpline.purchase.how>
+  <cwpline.consent.how>Para aceptar la operación escribe solo !operate, sin nada antes ni después. Para rechazar escribe !refuse.</cwpline.consent.how>
+  <cwpline.consent.nochat>[player], necesito tu permiso para operarte. Las solicitudes por chat están desactivadas y no puedo recibir tu respuesta. Mientras sigas consciente, no te operaré.</cwpline.consent.nochat>
+  <cwpline.wiring.how>Para que conectemos un equipo, ponte a su lado y escribe solo !wire.</cwpline.wiring.how>
+</infotexts>

@@ -8,6 +8,7 @@
 
 | 檔案 | 內容 |
 | --- | --- |
+| [CHANGELOG-2.25-2.26.zh-TW.md](CHANGELOG-2.25-2.26.zh-TW.md) | 2.25.2 – 2.26.1 |
 | [CHANGELOG-2.23.zh-TW.md](CHANGELOG-2.23.zh-TW.md) | 2.23.0 和 2.23.0.1 |
 | [CHANGELOG-2.22.zh-TW.md](CHANGELOG-2.22.zh-TW.md) | 2.22 一頁看完（總覽，內容停在 2.25.2），接著 2.22.0 到 2.22.10.2 |
 | [CHANGELOG-2.20-2.21.zh-TW.md](CHANGELOG-2.20-2.21.zh-TW.md) | 2.20.0 到 2.21.3 |

@@ -24,6 +24,16 @@ namespace CrewWorkPriorities
         private static bool Decided(string text, Character player, Client client, bool console, out bool swallow)
         {
             swallow = false;
+            var cargo = CargoSpace.Read(text);
+            if (cargo != CargoSpace.Intent.None)
+            {
+                // A private, addressed reply. Keep the sender from the hook for the authority check.
+                string reply = CargoSpace.Answer(cargo, player, client, console);
+                Tell(client ?? Compat.ClientOf(player), reply);
+                Journal.Note("貨位", $"{player?.Name ?? client?.Name ?? "?"}（{cargo}）：{reply}");
+                swallow = true;
+                return true;
+            }
             var line = DecisionGrammar.Read(text);
             var about = line.About & Live;
             if (line.Kind == DecisionKind.None || about == DecisionAbout.None) { return false; }
@@ -79,7 +89,7 @@ namespace CrewWorkPriorities
         private static string DecisionHelp()
         {
             var live = Live;
-            string help = "";
+            string help = " " + CargoSpace.Help;
             if ((live & DecisionAbout.Purchase) != 0) { help += " " + Lines.Get("purchase.help", "採購：!買 確認清單、!不買 跳過（!buy、!skip）。"); }
             if ((live & DecisionAbout.Surgery) != 0) { help += " " + Lines.Get("consent.help", "開刀前會問你：!開刀 同意、!不開刀 拒絕（!operate、!refuse）。"); }
             if ((live & DecisionAbout.Wiring) != 0) { help += " " + Lines.Get("wiring.help", "站在新裝置旁邊打 !接線（!wire），有電氣技能的人會幫忙接電。"); }

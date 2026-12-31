@@ -10,9 +10,12 @@ namespace CrewWorkPriorities
     /// <summary>The map of home: every cabinet of the sub (and of our station while it is joined) and its zone.</summary>
     internal static partial class Storage
     {
+        /// <summary>The vessel the map is centred on, also used before the first map build for cargo stowage.</summary>
+        internal static Submarine MapVessel => Submarine.MainSub;
+
         private static void EnsureMap(double now)
         {
-            var sub = Submarine.MainSub;
+            var sub = MapVessel;
             bool joined = HomeScope.Station != null && HomeScope.IsHome(HomeScope.Station);
             if (sub == mapSub && joined == mapJoined && now < mapUntil) { return; }
             // 2.21.1 (P2): the rebuild is a part of its own in cwp_perf (two passes over every item).

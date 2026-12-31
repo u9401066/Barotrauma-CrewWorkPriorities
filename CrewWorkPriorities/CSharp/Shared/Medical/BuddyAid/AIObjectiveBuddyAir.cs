@@ -131,7 +131,11 @@ namespace CrewWorkPriorities
                 RemoveSubObjective(ref goTo);
                 string done = BuddyAid.Give(character, Patient, need, item);
                 if (done == null) { Fail($"沒辦法把 {item.Name} 給 {Patient.Name}"); }
-                else { Succeed(done); }
+                else
+                {
+                    if (Patient.IsIncapacitated) { MedBrief.Used(character, Patient, item.Prefab.Name.Value, item.Prefab.Identifier.Value); }
+                    Succeed(done);
+                }
                 return;
             }
             TryAddSubObjective(ref goTo,

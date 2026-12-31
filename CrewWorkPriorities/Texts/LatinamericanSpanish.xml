@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <ordername.cwpescort>Acompáñame fuera</ordername.cwpescort>
+  <orderoptions.cwpescort>Según el oficio,Guardia,Médico,Ayudante</orderoptions.cwpescort>
+  <orderdialog.cwpescort>¡[name], acompáñame cuando salga!</orderdialog.cwpescort>
+  <orderdialog.cwpescort.auto>¡[name], acompáñame cuando salga y ayúdame en lo que puedas!</orderdialog.cwpescort.auto>
+  <orderdialog.cwpescort.guard>¡[name], acompáñame cuando salga y protégeme!</orderdialog.cwpescort.guard>
+  <orderdialog.cwpescort.medic>¡[name], acompáñame cuando salga como médico!</orderdialog.cwpescort.medic>
+  <orderdialog.cwpescort.assist>¡[name], acompáñame cuando salga y ayúdame a recoger y transportar cosas!</orderdialog.cwpescort.assist>
+  <orderdialogself.cwpescort>¡Voy contigo!</orderdialogself.cwpescort>
+  <orderdialogself.cwpescort.auto>¡Voy contigo!</orderdialogself.cwpescort.auto>
+  <orderdialogself.cwpescort.guard>¡Voy contigo para protegerte!</orderdialogself.cwpescort.guard>
+  <orderdialogself.cwpescort.medic>¡Voy contigo como médico!</orderdialogself.cwpescort.medic>
+  <orderdialogself.cwpescort.assist>¡Voy contigo para ayudar!</orderdialogself.cwpescort.assist>
+  <orderdialog.dismissed.cwpescort>[name], ya no hace falta que me acompañes fuera.</orderdialog.dismissed.cwpescort>
+  <ordername.cwpmine>Extraer minerales</ordername.cwpmine>
+  <orderoptions.cwpmine>Cerca de mí,Alrededor del submarino</orderoptions.cwpmine>
+  <orderdialog.cwpmine>¡[name], sal a extraer minerales!</orderdialog.cwpmine>
+  <orderdialog.cwpmine.near>¡[name], extrae los minerales de aquí cerca!</orderdialog.cwpmine.near>
+  <orderdialog.cwpmine.sub>¡[name], extrae los minerales que haya alrededor del submarino!</orderdialog.cwpmine.sub>
+  <orderdialogself.cwpmine>Voy a extraer minerales.</orderdialogself.cwpmine>
+  <orderdialogself.cwpmine.near>Extraeré los minerales de aquí cerca.</orderdialogself.cwpmine.near>
+  <orderdialogself.cwpmine.sub>Extraeré los minerales que rodean el submarino.</orderdialogself.cwpmine.sub>
+  <orderdialog.dismissed.cwpmine>[name], ya puedes dejar de extraer minerales.</orderdialog.dismissed.cwpmine>
+  <ordername.cwphaul>Llevar a bordo</ordername.cwphaul>
+  <orderdialog.cwphaul>¡[name], lleva esto al submarino y guárdalo!</orderdialog.cwphaul>
+  <orderdialogself.cwphaul>Lo llevaré a bordo.</orderdialogself.cwphaul>
+  <orderdialog.dismissed.cwphaul>[name], ya puedes dejar de transportar cosas.</orderdialog.dismissed.cwphaul>
+  <ordername.cwpsite>Exploración</ordername.cwpsite>
+  <orderoptions.cwpsite>Registrar esta sala,Restaurar la estación baliza</orderoptions.cwpsite>
+  <orderdialog.cwpsite>¡[name], ponte a trabajar aquí!</orderdialog.cwpsite>
+  <orderdialog.cwpsite.search>¡[name], registra esta sala y llévate lo que valga la pena!</orderdialog.cwpsite.search>
+  <orderdialog.cwpsite.restore>¡[name], pon en marcha esta estación baliza!</orderdialog.cwpsite.restore>
+  <orderdialogself.cwpsite>Me encargo de este lugar.</orderdialogself.cwpsite>
+  <orderdialogself.cwpsite.search>Registraré esta sala.</orderdialogself.cwpsite.search>
+  <orderdialogself.cwpsite.restore>Restauraré esta estación baliza.</orderdialogself.cwpsite.restore>
+  <orderdialog.dismissed.cwpsite>[name], deja este lugar por ahora.</orderdialog.dismissed.cwpsite>
+  <!-- 2.22.2: hidden orders, only labels in the crew list for CWP's own work (never given as orders) -->
+  <ordername.cwpcarry>Trasladando a un herido</ordername.cwpcarry>
+  <ordername.cwpdoor>Atendiendo una puerta</ordername.cwpdoor>
+  <ordername.cwpstandby>En espera</ordername.cwpstandby>
+  <ordername.cwpretreat>Buscando refugio</ordername.cwpretreat>
+</infotexts>
