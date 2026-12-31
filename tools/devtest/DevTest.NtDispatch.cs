@@ -111,9 +111,14 @@ namespace CrewWorkPriorities
             var item = "scp_condenseddeusizine".ToIdentifier();
             var entry = MedicalKnowledge.Of("hypoxemia".ToIdentifier())?.Remedies.FirstOrDefault(r =>
                 r.Item == item && r.Source == MedicalKnowledge.Source.Table);
-            bool active = Mods.Of("enhancedarmaments")?.On == true && Fixes.CareDeusizine.On &&
-                Mods.OwnsItem("3857459586", item);
-            Check("只在 EA 的 NTCS 覆寫實際生效時限制濃縮神效劑", active == (entry != null) && !Mods.OwnsItem("3857459586", "surgerykit".ToIdentifier()));
+            // Patch 2.1.1 also replaces surgerykit. Compare the same syringe against the actual winning package.
+            var owner = ItemPrefab.Prefabs.TryGet(item, out var prefab)
+                ? Mods.All.FirstOrDefault(m => m.Package == prefab.ContentPackage) : null;
+            bool patched = owner?.Id == "3857459586";
+            bool active = Mods.Of("enhancedarmaments")?.On == true && Fixes.CareDeusizine.On && patched;
+            bool otherOwner = Mods.All.Any(m => m != owner && !string.IsNullOrEmpty(m.Id) && Mods.OwnsItem(m.Id, item));
+            Check("只在 EA 的 NTCS 覆寫實際生效時限制濃縮神效劑",
+                active == (entry != null) && patched == Mods.OwnsItem("3857459586", item) && !otherOwner, owner?.Name ?? "無");
             if (!active || entry == null) { return; }
             Check("濃縮神效劑限醫療 75 的照護者，助手不能代打",
                 entry.MedicOnly && entry.Strict && entry.Skill == "medical:75" && !MedicalKnowledge.CouldUse(entry, helper));

@@ -7,7 +7,8 @@
 ### 2.27.1 (2026-12-31)
 
 - [x] **Emergency care (G76).** In three NT CS 2.1.2 sandbox rounds before the last shock and bedside changes, the mixed-injury patient was awake and breathing through 300 s. First stable samples at 134, 131 and 137 s. Checked delivery ownership, the transfer timeout, compression timing, bag inserts and overlapping treatment limits. Partial mod set, normal battery, no player, no campaign load. Residual organ injuries still require care.
-- [x] **Handoffs.** Count active bedside treatment for the same patient. Guard against a second shock while the first takes effect. Eight checks passed on a live server, including an empty device and delayed AED response.
+- [x] **Handoffs.** Count active bedside treatment for the same patient. Guard against a second shock while the first takes effect. Nine shock checks passed on a live server with both skill levels, including an empty device and delayed AED response.
+- [x] **Final 2.27.1 rescue.** In a fresh isolated round the patient was awake and breathing from the 141 s sample through 300 s. Brain damage reached zero by 230 s. Kidney and heart damage remained. The EA NTCS patch also overrides surgerykit, so the dispatch test compares the same injector against its winning package and other enabled packages.
 - [x] **NT CS integrations.** Trace the incision stun to its source and the concentrated injector to the EA NTCS override. Cover a change of actor, a real hit, a closed incision and the dose thresholds in the dispatch scenario.
 - [x] **Player interface.** Settings tabs, long labels, private crew questions and gene treatment rules. Keep the existing Workshop introduction and carry the 2.26.2 changes into the combined update for readers coming from 2.26.1.
 
