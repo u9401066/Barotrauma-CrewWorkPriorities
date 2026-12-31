@@ -118,7 +118,7 @@ namespace CrewWorkPriorities
                 refreshed |= marker > 0f && marker < previous;
                 changed |= Math.Abs(hypoxemia - 75f) > 0.1f;
                 cleared |= MedicalKnowledge.Strongest(patient, "respiratoryarrest".ToIdentifier()) <= 0.5f;
-                foreach (var entry in DoseLog.BagAttempts(patient, start))
+                foreach (var entry in DoseLog.Attempts(patient, start, "bvm"))
                 {
                     if (!seen.Add(entry)) { continue; }
                     attempts++;
@@ -147,20 +147,30 @@ namespace CrewWorkPriorities
     /// <summary>Count what speech actually delivered or queued during the same game frame, before any other speaker runs.</summary>
     internal static partial class Speech
     {
+        internal static double DiagnosisStamp(Character bot, Character patient) =>
+            botUntil.TryGetValue((bot, $"cwpdiag{patient.ID}".ToIdentifier()), out double at) ? at : double.NegativeInfinity;
+
         internal static int MedicReports() => topicSaid[(int)Topic.Medic] + queue.FindAll(l => l.Topic == Topic.Medic).Count;
         internal static bool AirReport(Character bot, Character patient) =>
             botUntil.ContainsKey((bot, $"cwpcare{bot.ID}:{patient.ID}:air".ToIdentifier()));
     }
 
-    /// <summary>The dev harness alone reads the dose ring for bag attempts since the start of the scenario.</summary>
+    /// <summary>A doctor's actual exam of this exact patient, recorded during the scenario.</summary>
+    internal static partial class MedBrief
+    {
+        internal static bool ExaminedSince(Character patient, double start) =>
+            diagnosed.TryGetValue(patient, out var exam) && exam.At >= start;
+    }
+
+    /// <summary>The dev harness alone reads the dose ring for one patient and item since the start of the scenario.</summary>
     internal static partial class DoseLog
     {
-        internal static IEnumerable<Entry> BagAttempts(Character patient, double start)
+        internal static IEnumerable<Entry> Attempts(Character patient, double start, string item)
         {
             for (int i = count; i > 0; i--)
             {
                 var e = ring[(next - i + Kept) % Kept];
-                if (e?.Patient == patient && e.At >= start && e.Item == "bvm") { yield return e; }
+                if (e?.Patient == patient && e.At >= start && e.Item == item) { yield return e; }
             }
         }
     }

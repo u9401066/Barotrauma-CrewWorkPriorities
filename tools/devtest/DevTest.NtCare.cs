@@ -105,7 +105,9 @@ namespace CrewWorkPriorities
             public double Start;
             public int Reached = -1, FirstDose = -1, Doses, Overlaps, DutySeconds, SentBack, Wounded = -1, FleeSeen;
             public float StartStrength, LastMarker;
-            public int LastCount = -1;
+            public double DiagnosisBefore;
+            public bool MarkerRose;
+            public readonly HashSet<DoseLog.Entry> Seen = new HashSet<DoseLog.Entry>();
             public readonly HashSet<string> Notes = new HashSet<string>();
             public readonly Dictionary<Affliction, float> Injuries = new Dictionary<Affliction, float>();
             public NtAirway Airway;
@@ -146,6 +148,8 @@ namespace CrewWorkPriorities
             After(1, label, () =>
             {
                 run.Start = GameClock.Now;
+                run.DiagnosisBefore = Speech.DiagnosisStamp(medic, patient);
+                if (c.Marker.Length > 0) { run.LastMarker = MedicalKnowledge.Strongest(patient, c.Marker.ToIdentifier()); }
                 if (kind == "organs")
                 {
                     Afflict(patient, "heartdamage", 92f, run.Injuries);
@@ -183,15 +187,31 @@ namespace CrewWorkPriorities
             run.Airway?.Sample(p, run.Start);
             if (run.Reached < 0 && m.AIController is HumanAIController ai && MedicDuty.RescueTarget(ai) == p) { run.Reached = sec; }
             float mark = marker.Length > 0 ? MedicalKnowledge.Strongest(p, marker.ToIdentifier()) : 0f;
-            int count = marker.Length > 0 ? m.Inventory.FindAllItems(i => i.Prefab.Identifier == (marker == "afthiamine" ? "thiamine" : "antibiotics"), recursive: true).Count : 0;
-            if (run.LastCount >= 0 && count < run.LastCount)
+            // An assistant can administer the dose while the named medic examines the patient.
+            // The doctor's own diagnosis for this patient is separate from another responder's drug use.
+            if (marker.Length > 0)
             {
-                run.Doses += run.LastCount - count;
-                if (run.FirstDose < 0) { run.FirstDose = sec; }
-                // Given again while the last dose still worked: the stacking that killed the crewman (play 13:57).
-                if (run.LastMarker > 1f) { run.Overlaps++; run.Notes.Add($"+{sec}s 藥效 {run.LastMarker:0} 時又給一劑"); }
+                if (run.Reached < 0 && MedBrief.ExaminedSince(p, run.Start) && Speech.DiagnosisStamp(m, p) > run.DiagnosisBefore)
+                {
+                    run.Reached = sec;
+                    run.Notes.Add($"+{sec}s {m.Name} 到場確診");
+                }
+                string item = marker == "afthiamine" ? "thiamine" : "antibiotics";
+                foreach (var dose in DoseLog.Attempts(p, run.Start, item))
+                {
+                    if (!run.Seen.Add(dose)) { continue; }
+                    run.Doses++;
+                    if (run.FirstDose < 0) { run.FirstDose = sec; }
+                    run.Notes.Add($"+{sec}s {dose.Bot.Name} 使用 {item}");
+                    if (run.LastMarker > 1f || run.Seen.Any(e => e != dose && Math.Abs(e.At - dose.At) < 1.0))
+                    {
+                        run.Overlaps++;
+                        run.Notes.Add($"+{sec}s 藥效 {run.LastMarker:0} 時又給一劑");
+                    }
+                }
+                // Never count a call alone as proof of effect. NT can apply the medicine over several seconds.
+                if (run.Doses > 0 && mark > run.LastMarker) { run.MarkerRose = true; }
             }
-            run.LastCount = count;
             run.LastMarker = mark;
             bool wounded = Casualty.IsWounded(p);
             if (wounded && run.Wounded < 0) { run.Wounded = sec; }
@@ -220,7 +240,7 @@ namespace CrewWorkPriorities
             Check($"{label}：嚴重時沒在做砲塔、駕駛、補洞、維修（超過 3 秒算失敗）", run.DutySeconds <= 3, $"{run.DutySeconds} 秒");
             if (run.Kind is "infection" or "sepsis")
             {
-                Check($"{label}：給了抗生素、一次一劑（藥效還在時沒再給）", run.Doses >= 1 && run.Overlaps == 0, $"{run.Doses} 劑，重疊 {run.Overlaps} 次");
+                Check($"{label}：給了抗生素、一次一劑（藥效還在時沒再給）", run.Doses >= 1 && run.MarkerRose && run.Overlaps == 0, $"使用 {run.Doses} 次，藥效上升 {run.MarkerRose}，重疊 {run.Overlaps} 次");
                 Check($"{label}：{id} 在退（{run.StartStrength:0} → {end:0}）", alive && end < run.StartStrength, $"{end:0}");
             }
             if (run.Kind == "organs")
@@ -230,7 +250,7 @@ namespace CrewWorkPriorities
             }
             if (run.Kind == "arrestsuit") { Log($"{label}：病人原版找安全處 {run.FleeSeen} 秒（只看記錄）"); }
             Check($"{label}：病人活著", alive);
-            string care = run.Airway?.Report(label) ?? $"{run.Doses} 劑（重疊 {run.Overlaps}）";
+            string care = run.Airway?.Report(label) ?? $"用藥 {run.Doses} 次（藥效上升 {run.MarkerRose}，重疊 {run.Overlaps}）";
             string summary = $"醫官 {(run.Reached < 0 ? "沒來" : $"+{run.Reached}s")}、{care}、傷兵 {(run.Wounded < 0 ? "沒有" : $"+{run.Wounded}s")}、" +
                 $"嚴重時做工作 {run.DutySeconds} 秒、{id} {run.StartStrength:0}→{end:0}{(run.Notes.Count > 0 ? "｜" + string.Join("；", run.Notes.Take(4)) : "")}";
             Log($"情境 {label} 結果：{summary}｜{NeurotraumaCare.Summary()}｜通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);

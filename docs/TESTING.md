@@ -1313,3 +1313,5 @@ Compare `cwp:scenario ntcare arrestsuit bagtest` in a separate run. An empty bag
 Use `cwp:decisions` to check one-use replies and `cwp:passengerchoice` on a fresh vanilla boat to test the last dose. For `cwp:orechoice` use a calm boat with a powered deconstructor and a common locker with space. It checks the proposed job and withdrawal before processing.
 
 Check the actual radio speaker and patient during first aid. An empty bag must never produce an oxygen report. Compare two real uses by one medic with a second helper taking over CPR. Disabling `MedReport.actions` silences these reports and leaves the care unchanged.
+
+In `cwp:scenario ntcare infection`, compare the named patient's treatment with the antibiotic effect marker and the infection trend. The doctor may examine the patient while a different responder gives the dose. Require the named doctor to take the rescue or record a new bedside diagnosis within 60 seconds. A change in a single medic's backpack cannot establish who treated this patient. The arrest case still requires the medic to take the rescue within 30 seconds.

@@ -6,7 +6,7 @@
 
 ### 2.27.0 (2026-12-31)
 
-Search and descriptions, cargo protection, crew questions, emergency board, care reports by the actual helper, targeted NT checks, optional Real Sonar handling, both Spanish locales and performance comparisons. See [TESTING](../docs/TESTING.md) for what needs a human client.
+Search and descriptions, cargo protection, crew questions, emergency board, care reports by the actual helper, targeted NT checks, optional Real Sonar handling, both Spanish locales and performance comparisons. The NT scenario follows the actual caregiver and checks the drug marker when helpers split the work. See [TESTING](../docs/TESTING.md) for what needs a human client.
 
 Dates are release dates from the CHANGELOG, with the release or hotfix branch where one exists. "Static checks only" means nothing in that version ran in the game before it
 shipped; the owner tests in play.
