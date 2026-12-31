@@ -7,6 +7,7 @@
 - **Workshop.** Preserve the bilingual 2.27.0 introduction, examples and diagram order. Keep the combined change note back to 2.26.2 for readers coming from 2.26.1. Verify the installed version before the owner uploads. Use footage from the published build.
 
 - **2.27.1, 2026-12-31 (G76).** Confirm bedside work through a change of surgeon. Check that a spent battery delays the next shock on that patient while other care continues. A runner can bring a loaded bag during the approach. Check the runner, item and recipient through pickup. For the EA NTCS integration, check both load orders against the actual injector owner. The same patch also replaces the surgical kit. Once oxygen is up, stop unnecessary compressions, allow eligible brain treatment and follow torso damage through recovery. Use the five-minute NT case in [TESTING](../docs/TESTING.md). Further play should check the full mod set, a player helping and supplies for rib fixation.
+- **Surgery transfer.** Recheck a bot waking at the station with the previous rescuer still holding it, and a player assisting. A walk already within reach should enter Waiting. Keep emergency drags, climbing and active care protected.
 
 - **2.27 follow-up.** Check the two-row settings tabs and the private question in an isolated client. Keep urgent requests immediate and recheck cancellation before showing a delayed panel.
 

@@ -33,6 +33,7 @@ namespace CrewWorkPriorities
             public float PeakShock, PeakOverdose, LastAnalgesia, LastUncon, LastSafe;
             public double Start;
             public bool EverOpened, Died;
+            public int MovingAtBed, LongestMovingAtBed;
             public readonly HashSet<string> Notes = new HashSet<string>();
             public readonly Dictionary<(Identifier, LimbType), float> Last = new Dictionary<(Identifier, LimbType), float>();
             public Order Order;
@@ -174,6 +175,17 @@ namespace CrewWorkPriorities
                 return;
             }
             var h = p.CharacterHealth;
+            var bedJob = Surgery.JobOf(p);
+            var held = p.SelectedBy;
+            bool near = Surgery.Kept(p, bedJob?.Station ?? run.Bed);
+            bool stillWalking = near && !p.IsIncapacitated && held?.IsPlayer != true &&
+                bedJob is { How: Surgery.How.Walk, Stage: Surgery.Stage.Moving };
+            run.MovingAtBed = stillWalking ? run.MovingAtBed + 1 : 0;
+            run.LongestMovingAtBed = Math.Max(run.LongestMovingAtBed, run.MovingAtBed);
+            if (stillWalking || held != null || sec % 10 == 0)
+            {
+                Log($"operate bed t={sec}s down={p.IsIncapacitated} near={near} job={bedJob?.Stage} patient={Doing(p)} holder={held?.Name} doing={(held == null ? "" : Doing(held))} related={held != null && Surgery.AboutPatient(held, p)}");
+            }
             var now = new Dictionary<(Identifier, LimbType), float>();
             foreach (var a in h.GetAllAfflictions().Where(a => a.Strength > 0f))
             {
@@ -248,6 +260,7 @@ namespace CrewWorkPriorities
                     Check($"{name}：命令後 20 秒內縫好才離開", run.ClosedAfterOrder >= 0 && run.ClosedAfterOrder - run.OrderAt <= 20, run.ClosedAfterOrder < 0 ? "沒有縫好" : $"{run.ClosedAfterOrder - run.OrderAt} 秒");
                     break;
                 default:
+                    Check($"{name}：已在床邊的清醒病人不會一直等著走到病床", run.LongestMovingAtBed < 3, $"{run.LongestMovingAtBed} 秒");
                     Check($"{name}：有下刀", run.EverOpened, run.FirstCut < 0 ? "沒有" : $"{run.FirstCut}s");
                     Check($"{name}：{run.Target} 好了（< {run.Done:0}）", left < run.Done, $"還有 {left:0}");
                     if (run.Case == "cavity")

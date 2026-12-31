@@ -73,7 +73,13 @@ namespace CrewWorkPriorities
             foreach (var h in Character.CharacterList)
             {
                 if (h.SelectedCharacter is not Character patient || !Config.IsManagedBot(h) || !patient.IsHuman) { continue; }
-                if (!patient.IsIncapacitated) { LetGoOfTheAwake(h, patient); continue; }
+                // A bot who wakes up in a rescuer's hands may already have its own bed order. Let the
+                // unrelated-work guard below release that stale grip before the rescuer walks away.
+                if (!patient.IsIncapacitated && (!Walking(patient) || !Config.IsManagedBot(patient) || Operating(patient)))
+                {
+                    LetGoOfTheAwake(h, patient);
+                    continue;
+                }
                 var job = JobOf(patient);
                 bool carrier = job != null && job.Stage == Stage.Moving && job.Carrier == h;
                 bool stray = false;

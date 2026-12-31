@@ -34,6 +34,7 @@ and what is holding up the rescue.
   between regular oxygen treatments if the patient is eligible.
 - During surgery or a handoff, the board recognizes the crewmate actually caring for that patient.
   Scheduling surgery or fetching tools alone does not count as bedside care.
+- A patient who wakes beside the surgical bed can wait there immediately. A rescuer starting unrelated work lets go so the patient can stay by the bed.
 - While a powered AED or defibrillator is waiting to deliver a shock, bots hold off on another shock for that patient. A new cardiac arrest prompts immediate reassessment.
 - Care reports distinguish missing or inaccessible supplies from a dose still working or a treatment that cannot be used yet.
   A missing remedy stays visible even after several other findings. The report also checks the full range for thiamine in kidney damage.

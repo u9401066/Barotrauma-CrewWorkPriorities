@@ -666,6 +666,7 @@ output before and after to see whether anything moved.
 
 In 2.27.1 check handoffs with `cwp:ntdispatch`. After Treat ends, the incident, board and deadline should recognize active surgery, closing or a transfer for that same patient. A plan alone, ended work, a different patient or a responder unable to work must still allow an unstaffed alert.
 The same test checks a passive incision stun, a different actor, actual attacks, damage, mixed effects and closing. With EA NTCS Patch 2.1.1 installed, compare the injector at hypoxemia 27 and 40, then raise blood pressure to 111. Without that override, the extra treatment row must be absent.
+Run `cwp:scenario operate pneumothorax kit` in a fresh NT round. Watch `operate bed` for the patient, holder and bed job. A conscious walker at the station must not stay in Moving for three samples. Verify incision, clamp, retraction, drainage below 1 and closure. A temporary needle alone leaves a residual pneumothorax.
 
 After all other scenarios, run `cwp:ntshock` in the isolated round and allow at least seven seconds for the real charged AED probe. The disposable test subject can be stunned. Verify the manual defibrillator skill requirement, delayed AED effect and retry timing. A pending dose on one patient must leave another patient eligible. Check the emergency fallback for cardiac arrest.
 

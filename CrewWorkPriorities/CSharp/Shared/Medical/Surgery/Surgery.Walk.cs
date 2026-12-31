@@ -60,6 +60,9 @@ namespace CrewWorkPriorities
                 job.Walker = new AIObjectiveWalkToBed(c, manager, bed);
                 // V1 reflex: a conscious bot patient walks itself to a bed (its own care, nobody else sent)
                 manager.AddObjective(job.Walker);
+                // First aid may still have this character selected. A surgical patient already here
+                // can wait for the surgeon immediately, without needing a free tick to walk zero metres.
+                if (need.Surgical && c.SelectedBy?.IsPlayer != true && Kept(c, bed)) { Arrive(job, ""); }
             }
         }
 
