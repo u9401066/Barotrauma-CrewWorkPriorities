@@ -268,12 +268,22 @@ namespace CrewWorkPriorities
                 Fail(double.IsNaN(job.DragStarted) ? $"走到病人身邊太久（{now - job.Started:0} 秒）" : "逾時", false);
                 return pending != null || finished;
             }
+            bool watchDrag = job.Carrier == character && holding && job.Need?.Ventilation == true && bed.Ventilates && !character.IsClimbing &&
+                Patient.CurrentHull != null && character.CurrentHull != null;
+            if (!watchDrag && job.Carrier == character) { job.ResetProgress(); }
             // 2.25.2: watched from the first step towards the patient, not from the grip: an operation where he lies waits for this carry.
             // R20 instance: this carry's own next check
             if (now < nextCheck) { return false; }
             nextCheck = now + 1.0;
             if (Surgery.Worsened(job, character, out string worse)) { Fail($"途中惡化：{worse}", true); }
             else if (holding && !Surgery.LiveRouteSafe(character, Patient, out string route)) { Fail(route, true); }
+            // A valid path can still leave both bodies wedged at its first waypoint. Stop only this transfer
+            // so the rescue can treat in place. Every carrier observes this patient's short ventilation retry.
+            else if (watchDrag && !Surgery.Kept(Patient, bed) &&
+                job.DragStalled(now, Patient.WorldPosition, character.WorldPosition, Surgery.Centre(bed)))
+            {
+                Fail("送往通氣病床途中停滯，先就地處理", true);
+            }
             return pending != null || finished;
         }
 

@@ -36,6 +36,26 @@ namespace CrewWorkPriorities
             public readonly List<(Func<bool> Wanted, Action Deliver)> Lines = new List<(Func<bool>, Action)>();
         }
 
+        /// <summary>Give a routine question to an idle visitor before asking a busy voice on the radio.</summary>
+        internal static Character SpeakerFor(Character player)
+        {
+            Character voice = Speech.VoiceFor(player);
+            if (!Speech.ApproachEnabled || player?.CurrentHull == null || (voice != null && Near(voice, player))) { return voice; }
+            float best = float.MaxValue;
+            foreach (var bot in Character.CharacterList)
+            {
+                if (!Config.IsManagedBot(bot) || !Speech.CanSpeak(bot) || bot.Submarine != player.Submarine) { continue; }
+                float distance = Vector2.DistanceSquared(bot.WorldPosition, player.WorldPosition);
+                if (distance >= best || !Free(bot, player, null)) { continue; }
+                if (Near(bot, player)) { return bot; }
+                var path = Route(bot, player);
+                if (!path.Feasible || path.Seconds >= Wait) { continue; }
+                voice = bot;
+                best = distance;
+            }
+            return voice;
+        }
+
         /// <summary>True takes responsibility for the line. False leaves Speech to deliver it immediately.</summary>
         internal static bool Approach(Character bot, Character player, Func<bool> wanted, Action deliver)
         {

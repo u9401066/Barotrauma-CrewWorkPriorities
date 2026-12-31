@@ -58,6 +58,7 @@ namespace CrewWorkPriorities
             Check("medical.xml 的病症、物品 ID 都存在（術式、<Never>、麻醉藥、每一列）", missing.Count == 0 && noAffliction.Count == 0,
                 string.Join("；", missing.Concat(noAffliction).Take(6)));
             NtSkillChecks();
+            NtTreatmentRanges();
             var propofol = "propofol".ToIdentifier();
             if (ItemPrefab.Prefabs.ContainsKey(propofol))
             {
@@ -125,6 +126,35 @@ namespace CrewWorkPriorities
             }
             if (listed.Count > 0) { Log($"Neurotrauma 自己的宣告對不上載入的病症：{string.Join("、", listed)}"); }
             Check("Neurotrauma 自己宣告對不上的物品都有處理（medical.xml 的列、它的程式、或依效果補上）", loose.Count == 0, string.Join("、", loose));
+        }
+
+        /// <summary>Replay the two kidney readings from the 2.27 round against the treatment rows actually loaded.</summary>
+        private static void NtTreatmentRanges()
+        {
+            var item = "thiamine".ToIdentifier();
+            if (ItemBans.Banned(item)) { return; }
+            var kidney = "kidneydamage".ToIdentifier();
+            var rows = MedicalKnowledge.RemediesFor(kidney)
+                .Where(r => r.Item == item && r.Source == MedicalKnowledge.Source.Table).OrderBy(r => r.From).ToList();
+            var first = rows.FirstOrDefault();
+            var limit = first == null ? null : MedicalKnowledge.ExpiredLimit(rows, first, 100f);
+            bool open = first != null && MedicalKnowledge.ExpiredLimit(rows, first, 74f) == null;
+            bool marked = rows.Any(r => r.From <= 74f && r.UpTo >= 74f && r.Given == "afthiamine");
+            rows.Reverse();
+            Check("腎損傷 74 仍在硫胺適用範圍，100 時回報最後一段上限", open && marked &&
+                limit?.UpTo == 98f && MedicalKnowledge.ExpiredLimit(rows, rows[0], 100f)?.UpTo == 98f,
+                $"規則 {rows.Count} 列，74 適用 {open}，藥效標記 {marked}，100 的上限 {limit?.UpTo}");
+
+            // Independently compare the live marker with the verdict on a dose for this same organ.
+            var marker = "afthiamine".ToIdentifier();
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.Removed || c.IsDead || !Sides.IsCrew(c) || c.CharacterHealth == null || MedicalKnowledge.Strongest(c, marker) <= 0f) { continue; }
+                var a = c.CharacterHealth.GetAllAfflictions().FirstOrDefault(x => x.Identifier == kidney && x.Strength >= 51.01f && x.Strength <= 98f);
+                if (a == null) { continue; }
+                var state = MedicalKnowledge.StandOfDose(item, a, c.CharacterHealth, null, null, out string why);
+                Check("硫胺藥效還在時不重複處理腎損傷", state == MedicalKnowledge.DoseStand.Given, $"腎損傷 {a.Strength:0}，判斷 {state}（{why}）");
+            }
         }
     }
 }

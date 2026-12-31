@@ -5,9 +5,9 @@
   <!-- NT Gene Adaptation & NTCS 1.5.0（Workshop 3774500993，套件名稱是「NTCS Gene Adaptation」）：純 Lua，沒有新物品或病症，
        只改原版基因在 Neurotrauma CS 下的效果。p = 基因純度（強度/100）。 -->
   <Pack mod="ntgenes">
-    <Ignore affliction="increasedswimmingspeed,naturalmeleeweapon,naturalrangedweapon,damageresistance,decreasedoxygenconsumption,increasedwalkingspeed,increasedmeleedamage,healdamage,vigorondamage,hyperactivityondamage,increasedmeleedamageondamage,increasedmeleedamage_temporary,husktransformimmunity"
+    <Ignore affliction="increasedswimmingspeed,naturalmeleeweapon,naturalrangedweapon,damageresistance,decreasedoxygenconsumption,increasedwalkingspeed,increasedmeleedamage,vigorondamage,hyperactivityondamage,increasedmeleedamageondamage,increasedmeleedamage_temporary,husktransformimmunity"
             why="基因拼接器裡的基因（有益的效果）" />
-    <Chronic affliction="tunnelvision,rigidjoints,hypersensitivity,xenobiology,outsideinfluence,glassjaw,decrepify,musculardystrophy,inflamedlung"
+    <Chronic affliction="tunnelvision,rigidjoints,hypersensitivity,xenobiology,outsideinfluence,glassjaw,decrepify,musculardystrophy"
              note="污染的基因造成的：把那個基因從基因拼接器取下" />
     <Procedure id="基因：錘頭鯊女王（healdamage）"
                steps="骨折（四肢、肋骨、顱骨、頸椎）不再惡化，每分鐘癒合 6+39p；骨質損傷同速；器官損傷 0.25 倍、neurotrauma 0.2 倍、壞疽 0.35 倍（敗血症 &lt;5 時）；心跳停止或心室顫動時有很小機率自行解除"

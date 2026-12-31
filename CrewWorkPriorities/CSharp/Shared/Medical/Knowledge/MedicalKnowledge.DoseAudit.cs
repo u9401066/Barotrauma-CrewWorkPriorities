@@ -63,13 +63,15 @@ namespace CrewWorkPriorities
                 if (s < best) { (best, row) = (s, r); }
                 if (best == DoseStand.Open) { break; }
             }
+            // A tie between expired rows must name the last limit, regardless of their order in the package.
+            if (best == DoseStand.Late) { row = ExpiredLimit(c.Remedies, row, Strength(health, row.For)); }
             what = best switch
             {
                 DoseStand.Step => string.Join("、", Split(row.Requires).Where(id => !on.Any(x => x.Identifier == id)).Select(Name)),
                 DoseStand.Given => string.Join("、", Split(row.Given).Where(id => row.GivenAnywhere ? Strength(health, id) > 0f : on.Any(x => x.Identifier == id)).Select(Name)),
                 DoseStand.Forbidden => ForbiddenNames(row, health),
                 DoseStand.Early => $"{a.Prefab.Name.Value}不到 {row.From:0}",
-                DoseStand.Late => $"{a.Prefab.Name.Value}超過 {row.UpTo:0}",
+                DoseStand.Late when row != null => $"{a.Prefab.Name.Value}超過 {row.UpTo:0}",
                 _ => null,
             };
             return best;
@@ -78,12 +80,15 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 8M-8 (&lt;CareFixes bloodfit&gt;): "not yet" with the threshold, when every row of the item for the affliction waits
         /// for more of it (「現在不用（失血不到 40）」) or is past its upto; null otherwise (the finding's own words stand).
+        /// A held dose is blocked by the patient's condition even if there is none left on board.
         /// </summary>
-        internal static string NotYet(Identifier item, Affliction a, CharacterHealth health)
+        internal static string NotYet(Identifier item, Affliction a, CharacterHealth health, out bool held)
         {
+            held = false;
             if (a == null || health == null) { return null; }
             var limb = a.Prefab.LimbSpecific ? health.GetAfflictionLimb(a) : null;
             var stand = StandOfDose(item, a, health, limb, null, out string what);
+            held = stand is DoseStand.Given or DoseStand.Forbidden or DoseStand.Early or DoseStand.Late or DoseStand.Needless or DoseStand.Elsewhere;
             return stand is DoseStand.Early or DoseStand.Late && what != null ? $"現在不用（{what}）" : null;
         }
 

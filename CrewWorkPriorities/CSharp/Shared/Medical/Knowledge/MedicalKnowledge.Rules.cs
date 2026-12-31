@@ -323,10 +323,15 @@ namespace CrewWorkPriorities
         private static Choices Options(List<Remedy> helping, CharacterHealth health, Affliction a)
         {
             var o = new Choices();
-            bool enough = false, needless = NeedlessHere(helping, health, a);
+            bool enough = false, passed = false, needless = NeedlessHere(helping, health, a);
             foreach (var r in helping)
             {
-                if (TooLate(r, health)) { o.Late ??= r; continue; }
+                if (TooLate(r, health))
+                {
+                    passed = true;
+                    o.Late ??= ExpiredLimit(helping, r, Strength(health, r.For));
+                    continue;
+                }
                 if (!Enough(r, health)) { continue; }
                 enough = true;
                 var fit = r.Source == Source.Declared ? (needless ? Fit.Needless : Fit.Open) : StandingFor(r, health, a);
@@ -339,7 +344,7 @@ namespace CrewWorkPriorities
                     case Fit.Forbidden: o.Forbidden ??= r; break;
                 }
             }
-            o.Early = helping.Count > 0 && !enough && o.Late == null;
+            o.Early = helping.Count > 0 && !enough && !passed;
             return o;
         }
 

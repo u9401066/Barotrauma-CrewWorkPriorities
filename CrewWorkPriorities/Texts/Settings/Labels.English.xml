@@ -1494,7 +1494,7 @@
   <cwp.setting.carefixes.clinic>Outpost clinic advice</cwp.setting.carefixes.clinic>
   <cwp.setting.carefixes.clinic.desc>Docked at an outpost whose medical clinic can heal an injury that cannot be treated aboard, the medic tells you once who, what and roughly the price. Bots never spend money; paying is yours. Off: no clinic advice.</cwp.setting.carefixes.clinic.desc>
   <cwp.setting.carefixes.deusizine>Deusizine only for heavy blood loss</cwp.setting.carefixes.deusizine>
-  <cwp.setting.carefixes.deusizine.desc>Deusizine is wanted for blood loss from 40 (or with fibrillation or cardiac arrest) and needs medical skill 72. Off: the old rule.</cwp.setting.carefixes.deusizine.desc>
+  <cwp.setting.carefixes.deusizine.desc>Deusizine is wanted for blood loss from 40 (or with fibrillation or cardiac arrest) and needs medical skill 72. Off: the old rule. The EA NTCS concentrate needs a caregiver with medical skill 75 and blood pressure at most 110 in the patient. For hypoxemia or blood loss, it requires 40 or more.</cwp.setting.carefixes.deusizine.desc>
   <cwp.setting.carefixes.castbandage>Plain bandage before a cast</cwp.setting.carefixes.castbandage>
   <cwp.setting.carefixes.castbandage.desc>The step before a cast prefers a plain bandage over an antibleeding one when bandages are aboard. Off: either kind.</cwp.setting.carefixes.castbandage.desc>
   <cwp.setting.carefixes.bloodfit>Only matching blood in reasons</cwp.setting.carefixes.bloodfit>
@@ -1615,7 +1615,7 @@
   <cwp.tab.comms>Comms</cwp.tab.comms>
   <cwp.tab.mods>Your mods</cwp.tab.mods>
   <cwp.tab.compat>Compatibility</cwp.tab.compat>
-  <cwp.tab.advanced>Advanced (kept until 2.23 decides)</cwp.tab.advanced>
+  <cwp.tab.advanced>Advanced</cwp.tab.advanced>
   <cwp.choice.air>Air only</cwp.choice.air>
   <cwp.choice.all>All</cwp.choice.all>
   <cwp.choice.ask>Ask</cwp.choice.ask>

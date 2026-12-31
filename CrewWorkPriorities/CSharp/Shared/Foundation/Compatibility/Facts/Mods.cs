@@ -109,6 +109,10 @@ namespace CrewWorkPriorities
         /// <summary>One of the comma-separated mods (table keys, names or Workshop ids) is enabled.</summary>
         internal static bool Enabled(string words) => ModTable.Enabled(words, rows, All);
 
+        /// <summary>An installed override must actually own the live item, even when several patches are enabled.</summary>
+        internal static bool OwnsItem(string workshopId, Identifier item) =>
+            ItemPrefab.Prefabs.TryGet(item, out var prefab) && All.Any(m => m.Id == workshopId && m.Package == prefab.ContentPackage);
+
         /// <summary>The enabled mod a medicine pack belongs to; null: its pack isn't read. Not <paramref name="whole"/>: the player switched it off.</summary>
         internal static string PackOf(string words, out bool whole) => ModTable.PackOf(words, rows, All, out whole);
 

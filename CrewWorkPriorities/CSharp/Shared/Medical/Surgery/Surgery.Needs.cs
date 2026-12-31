@@ -243,6 +243,11 @@ namespace CrewWorkPriorities
                 return Decision.None;
             }
             plan = new Plan { Need = need };
+            if (need.Ventilation && failures.TryGetValue(patient, out var last) && GameClock.Now < last.VentilationRetryAt)
+            {
+                plan.Why = $"{last.Why}，{last.VentilationRetryAt - GameClock.Now:0} 秒後再評估轉床";
+                return Decision.InPlace;
+            }
             if (cooldowns.TryGetValue(patient, out double until) && GameClock.Now < until)
             {
                 plan.Why = $"{need.Why}，上次沒送成（{LastFailure(patient) ?? "?"}），{until - GameClock.Now:0} 秒後再試";

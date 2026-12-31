@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
             public double Since = double.NaN, Decided, Published = double.NaN;
             public float OwnTrip = float.PositiveInfinity, RunnerTrip = float.PositiveInfinity;
             /// <summary>Off the board (the Help kind not on, or its grant failed): no task, no CWP pick; the rescuer calls (2.22.9 review, spec-14).</summary>
-            public bool Direct, Called, Told;
+            public bool Direct, Called, Told, Airway;
             /// <summary>2.22.10.1 (bringacross): the remedy of a patient who needs no CPR is brought over the dock (<see cref="AskAcross"/>): no call, no CPR words.</summary>
             public bool Across;
             /// <summary>2.22.10.1 review round 4 (correct-r4-1, medical-r4-1): a CPR record whose life-saver lies only on the other side of the dock.</summary>
@@ -79,9 +79,28 @@ namespace CrewWorkPriorities
             var scored = list.Where(p => p.Value > 0f && p.Value > cpr);
             var useful = (Fixes.CareBringAcross.On ? scored.OrderByDescending(p => p.Value) : scored).Select(p => p.Key).ToList();
             fetches.TryGetValue(patient, out var f);
+            // An assistant using a different remedy cannot acknowledge receipt on the recipient's behalf.
+            if (f != null && f.Rescuer != rescuer && BagComing(f, now) && f.Rescuer.CanInteractWith(patient))
+            {
+                return useful.Any(id => AtHand(id, rescuer, patient)) ? CprFetch.AtHand : CprFetch.Runner;
+            }
+            if (f?.Airway == true && f.Rescuer == rescuer && f.Runner == null && f.Plan == CprFetch.Runner &&
+                now - f.Published < BoardGrace && !CardiacArrest(patient) && !f.Ids.Any(id => AtHand(id, rescuer, patient)))
+            {
+                f.Decided = now;
+                return useful.Any(id => AtHand(id, rescuer, patient)) ? CprFetch.AtHand : CprFetch.Runner;
+            }
+            // Once the only copy leaves the locker, neither a new stock search nor a new loan sees it.
+            // Revalidate the existing runner before asking for another copy. A genuinely new, available treatment
+            // may still be given at the bedside without cancelling that delivery.
+            if (ActiveDelivery(f, rescuer, now, out var delivery) && !AtHand(delivery.Prefab.Identifier, rescuer, patient))
+            {
+                f.Decided = now;
+                return useful.Any(id => AtHand(id, rescuer, patient)) ? CprFetch.AtHand : CprFetch.Runner;
+            }
             if (useful.Any(id => AtHand(id, rescuer, patient)))
             {
-                if (f != null) { EndFetch(f, "拿到了"); }
+                if (f != null && (f.Rescuer == rescuer || !BagComing(f, now))) { EndFetch(f, "拿到了"); }
                 return CprFetch.AtHand;
             }
             // Its fetch just failed (RescueAbandonPostfix): only what is at hand, CPR meanwhile.
@@ -89,14 +108,14 @@ namespace CrewWorkPriorities
             var savers = new HashSet<Identifier>();
             foreach (var aff in LifeAfflictions(patient)) { savers.UnionWith(SaversFor(aff)); }
             var ids = useful.Where(savers.Contains).ToArray();
-            var item = ids.Length == 0 ? null : SupplySource.PickOnSide(ids, RescueGate.GateAsk(rescuer, patient), out _); // 2.22.10.2: the copy judged is fetched
+            var item = ids.Length == 0 ? null : SupplySource.PickOnSide(ids, RescueGate.GateAsk(rescuer, patient), out _, NeurotraumaCare.BagReady); // 2.22.10.2: the copy judged is fetched
             // 2.22.10.1 (bringacross): none on the patient's side of the dock, one on the other: a runner fetching that very item
             // gets it there (vanilla's own fetch searches by identifier, this side only). Review round 4 (correct-r4-1,
             // medical-r4-1): with nobody to run or the call unanswered, the rescuer fetches that very item itself (the rescue's
             // get-item, CprOwnFetch), as on the same side; it priced no trip of its own before, so CPR went on with nothing coming.
             bool across = false;
-            if (item == null && ids.Length > 0 && SupplySource.PickAcross(ids, RescueGate.AcrossAsk(rescuer, patient), out _) is Item far) { item = far; across = true; }
-            bool carried = ids.Length > 0 && Lending.LifeSaverLender(rescuer, SupplySource.AnyOf(ids), out _) is Character;
+            if (item == null && ids.Length > 0 && SupplySource.PickAcross(ids, RescueGate.AcrossAsk(rescuer, patient), out _, NeurotraumaCare.BagReady) is Item far) { item = far; across = true; }
+            bool carried = ids.Length > 0 && Lending.LifeSaverLender(rescuer, DeliveryMatch(ids), out _) is Character;
             if (item == null && !carried)
             {
                 if (f != null) { EndFetch(f, "沒有拿得到的救命品"); }
@@ -115,6 +134,7 @@ namespace CrewWorkPriorities
                 f.OwnFailed = double.NaN;
                 f.Told = false;
             }
+            f.Airway = false;
             f.Across = false;
             f.Far = across;
             f.Ids = ids;
@@ -136,6 +156,47 @@ namespace CrewWorkPriorities
             }
             Act(f, plan, runnerTrip, now);
             return plan;
+        }
+
+        /// <summary>Use the same item predicate in a pocket, a loan and the handover.</summary>
+        internal static Func<Item, bool> DeliveryMatch(IReadOnlyCollection<Identifier> ids)
+        {
+            var match = SupplySource.AnyOf(ids);
+            return item => match(item) && NeurotraumaCare.BagReady(item);
+        }
+
+        /// <summary>One breath or a dose can briefly raise oxygen. The bag is still needed until the arrest clears,
+        /// the bed ventilates, the recipient leaves or the current delivery fails its live checks.</summary>
+        private static bool BagComing(Fetch f, double now) =>
+            f.Item?.Prefab != null && NeurotraumaCare.IsBreathingBag(f.Item.Prefab.Identifier) &&
+            !f.Rescuer.Removed && !f.Rescuer.IsDead && !f.Rescuer.IsIncapacitated && RespiratoryArrest(f.Patient) &&
+            !CardiacArrest(f.Patient) && !Ventilated(f.Patient) && f.Patient.IsIncapacitated &&
+            (Patients.LeasedTo(f.Rescuer, f.Patient) || f.Rescuer.CanInteractWith(f.Patient)) &&
+            ActiveDelivery(f, f.Rescuer, now, out var item) && item == f.Item && !AtHand(item.Prefab.Identifier, f.Rescuer, f.Patient);
+
+        /// <summary>A matching, live handover still has its original item, recipient and runner.
+        /// Let the normal fallback replan after the trip budget, a lost lease, a bad item or a changed emergency.</summary>
+        private static bool ActiveDelivery(Fetch f, Character rescuer, double now, out Item delivery)
+        {
+            delivery = null;
+            if (f == null || f.Across || f.Rescuer != rescuer || f.Plan != CprFetch.Runner || f.Runner == null ||
+                f.Runner.Removed || f.Runner.IsDead || f.Runner.IsIncapacitated || !WorkBoard.IsOn(WorkKind.Help)) { return false; }
+            var lease = Leases.Holder(HelpKey(f.Patient));
+            if (lease?.Bot != f.Runner || lease.State == LeaseState.Parked || lease.Objective == null ||
+                f.Runner.AIController is not HumanAIController ai || !Executor.Alive(ai.ObjectiveManager, lease.Objective)) { return false; }
+            double limit = Settings.CallWait + (float.IsFinite(f.RunnerTrip) ? 2.0 * f.RunnerTrip : 0.0);
+            if (now - lease.GrantedAt > limit) { return false; }
+            foreach (var run in Teamwork.LifeSaverRuns())
+            {
+                if (run.Patient != f.Patient || run.Recipient != rescuer || run.Runner != f.Runner || run.Objective != lease.Objective) { continue; }
+                var item = run.Item;
+                if (!NeurotraumaCare.BagReady(item) || ItemBans.Banned(item.Prefab) ||
+                    !f.Ids.Contains(item.Prefab.Identifier) || !IsLifeSaver(item.Prefab.Identifier, f.Patient) ||
+                    (item.GetRootInventoryOwner() is Character holder && holder != run.Runner)) { return false; }
+                delivery = item;
+                return true;
+            }
+            return false;
         }
 
         /// <summary>A runner is on its way, or being asked for right now (the board's grace, a direct request not yet made).</summary>
@@ -199,7 +260,7 @@ namespace CrewWorkPriorities
         private static void Call(Fetch f)
         {
             // A remedy brought over the dock for a patient who needs no CPR: no call (its words are CPR's), the board keeps looking.
-            if (f.Called || f.Across) { return; }
+            if (f.Called || f.Across || f.Airway) { return; }
             f.Called = true;
             callsMade++;
             string name = f.Item?.Name ?? (f.Ids.Length > 0 ? ItemName(f.Ids[0]) : "救命品");

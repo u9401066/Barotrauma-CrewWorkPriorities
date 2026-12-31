@@ -1494,7 +1494,7 @@
   <cwp.setting.carefixes.clinic>哨站診所建議</cwp.setting.carefixes.clinic>
   <cwp.setting.carefixes.clinic.desc>停在有醫療診所的哨站、船上治不了的傷診所治得好時，醫官會告訴你一次：誰、什麼傷、大約多少錢。bot 不花錢，付不付由你。關：不提診所。</cwp.setting.carefixes.clinic.desc>
   <cwp.setting.carefixes.deusizine>神效劑只在大失血用</cwp.setting.carefixes.deusizine>
-  <cwp.setting.carefixes.deusizine.desc>失血 40 以上（或心室顫動、心跳停止）才要神效劑，需要醫療技能 72。關：舊規則。</cwp.setting.carefixes.deusizine.desc>
+  <cwp.setting.carefixes.deusizine.desc>失血 40 以上（或心室顫動、心跳停止）才要神效劑，需要醫療技能 72。關：舊規則。EA NTCS 濃縮針劑限醫療 75 的照護者使用，血壓超過 110 不用，治療缺氧血症或失血須達 40。</cwp.setting.carefixes.deusizine.desc>
   <cwp.setting.carefixes.castbandage>石膏前先用繃帶</cwp.setting.carefixes.castbandage>
   <cwp.setting.carefixes.castbandage.desc>上石膏前的步驟，船上有繃帶時優先用普通繃帶。關：哪種都可以。</cwp.setting.carefixes.castbandage.desc>
   <cwp.setting.carefixes.bloodfit>只列合血型的血袋</cwp.setting.carefixes.bloodfit>
@@ -1615,7 +1615,7 @@
   <cwp.tab.comms>通訊</cwp.tab.comms>
   <cwp.tab.mods>你的模組</cwp.tab.mods>
   <cwp.tab.compat>相容</cwp.tab.compat>
-  <cwp.tab.advanced>進階（暫留，2.23 決定）</cwp.tab.advanced>
+  <cwp.tab.advanced>進階</cwp.tab.advanced>
   <cwp.choice.air>只給空氣</cwp.choice.air>
   <cwp.choice.all>全部</cwp.choice.all>
   <cwp.choice.ask>詢問</cwp.choice.ask>

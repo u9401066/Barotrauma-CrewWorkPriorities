@@ -230,6 +230,12 @@ file, and they are put back when CWP is unloaded or leaves a mode alone.
 
 ## Tested with
 
+The 2.27.1 emergency scenario uses NT CS 2.1.2, LuaCs 1.0.125, EK Mods, Deep Sea Warfare, HaloWeapons, Enhanced Armaments and its NTCS patch. It follows a downed assistant through delivery, ventilation, treatment and transfer. A normal battery powers the test AutoPulse. Other equipment packs, player intervention and a full campaign can change the result.
+
+- NT CS 2.1.2, `XML/Afflictions/Surgical.xml` lines 5–20. An open incision applies a recurring stun to a bot. CWP only excludes a single, passive, zero-damage stun of strength 1 attributed to the incision's source from friendly fire. A handoff can change the surgeon. Bleeding, shock, attacks and mixed hits stay visible.
+- Enhanced Armaments NTCS Patch 2.1.1, `Medical/drugoverrides.xml` lines 203–249. The concentrated injector requires medical skill 75 and can cause burns even on success. CWP reserves its use for caregivers, rejects blood pressure above 110 and waits for 40 when treating blood loss or hypoxemia. Those thresholds are CWP policy. The EA integration and Deusizine safeguard must be on. An inactive patch or a different winning override leaves the item alone.
+- Medkits Assorted 1.2.0 can display NT buttons on the client. The [NT multiplayer handler](https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/ServerProject/ServerSource/InitializationServerside.cs#L54-L70) checks the required item. Provide the actual tools or the NT kit, plus sutures. The client menu alone grants no tools.
+
 Developed and played with about 70 mods enabled, including: Enhanced Armaments, DynamicEuropa, More Content for
 Europa, Barotraumatic, EK Mods - Definitive Edition, Improved Husks, Artifacts and Ruins Enhanced, Medkits Assorted,
 Movable and Sellable Wrecks, Deep Sea Warfare, Better Exosuit, Soundproof Walls, Press-R-to-Reload, HealthTimer,

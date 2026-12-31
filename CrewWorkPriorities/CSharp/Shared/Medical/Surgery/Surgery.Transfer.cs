@@ -20,11 +20,11 @@ namespace CrewWorkPriorities
         /// <summary>Walking over to the patient before the first grip: this slow (px/s, by <see cref="Distance"/>), plus 30 s.</summary>
         private const float ApproachSpeed = 60f;
         private static System.Collections.Generic.Dictionary<Character, double> fetchNoted => Mine.fetchNoted;
-        /// <summary>The last failed transfer's reason per patient (the test harness reads it).</summary>
-        private static System.Collections.Generic.Dictionary<Character, string> failures => Mine.failures;
+        /// <summary>The last failed transfer per patient. A stalled trip to ventilation pauses only that kind of trip.</summary>
+        private static System.Collections.Generic.Dictionary<Character, (string Why, double VentilationRetryAt)> failures => Mine.failures;
 
         /// <summary>The test harness: why this patient's last transfer failed (null: none this round).</summary>
-        internal static string LastFailure(Character p) => p != null && failures.TryGetValue(p, out var why) ? why : null;
+        internal static string LastFailure(Character p) => p != null && failures.TryGetValue(p, out var last) ? last.Why : null;
 
         /// <summary>
         /// Prefix of AIObjectiveRescue.Act: with nothing else running under the rescue and <see cref="Decide"/> saying Go,
@@ -149,6 +149,7 @@ namespace CrewWorkPriorities
             if (!fresh) { job.Started = now; }
             // The timeout of the drag itself counts from the first grip; walking over to the patient has its own limit.
             job.DragStarted = double.NaN;
+            job.ResetProgress();
             job.ClimbSince = double.NaN;
             job.ApproachLimit = carrier == null || carrier == patient ? float.PositiveInfinity : Distance(carrier.WorldPosition, patient.WorldPosition) / ApproachSpeed + 30f;
             float meters = Vector2.Distance(patient.WorldPosition, Centre(plan.Station)) / 100f;
@@ -222,12 +223,17 @@ namespace CrewWorkPriorities
         internal static void TransferFailed(Job job, Character carrier, string why, bool shortCooldown)
         {
             double now = GameClock.Now;
-            float cd = shortCooldown ? Math.Max(10f, Settings.Cooldown / 4f) : Settings.Cooldown;
-            cooldowns[job.Patient] = now + cd;
+            // Leave surgery and other needs eligible while the medic gets a chance to ventilate in place.
+            double cd = job.VentilationRetryAt - now;
+            if (cd <= 0.0)
+            {
+                cd = shortCooldown ? Math.Max(10f, Settings.Cooldown / 4f) : Settings.Cooldown;
+                cooldowns[job.Patient] = now + cd;
+            }
             decisions.Clear();
             if (shortCooldown) { stopped++; } else { failed++; }
             if (failures.Count > 128) { failures.Clear(); }
-            failures[job.Patient] = why;
+            failures[job.Patient] = (why, job.VentilationRetryAt);
             string what = job.How == How.Walk ? $"{job.Patient.Name} 沒走到病床" : $"{carrier?.Name ?? "?"} {(shortCooldown ? $"停下，不拖 {job.Patient.Name} 了" : $"沒把 {job.Patient.Name} 拖到病床")}";
             Log.Problem(LogArea.Medical, $"[CWP 病床] {what}：{why}（{now - job.Started:0} 秒）→ {cd:0} 秒內不再試", Color.Orange);
             if (shortCooldown && why.StartsWith("途中惡化") && carrier != null)

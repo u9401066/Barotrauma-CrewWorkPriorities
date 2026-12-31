@@ -41,7 +41,7 @@
   <cwpmenu.stale>Настройки только что изменил кто-то другой, они загружены заново; примените еще раз</cwpmenu.stale>
   <cwpmenu.elements>Этот тип меняется в settings.xml</cwpmenu.elements>
   <cwpmenu.section.root>Основное</cwpmenu.section.root>
-  <cwpmenu.advanced.note>Здесь переключатели возврата, оставленные до решения в версии 2.23, и служебные настройки хоста. Если выключить переключатель возврата, CWP будет действовать как в предыдущей версии.</cwpmenu.advanced.note>
+  <cwpmenu.advanced.note>Настройки обслуживания для хоста. Отключите переключатель восстановления, чтобы вернуть прежнее поведение конкретной функции.</cwpmenu.advanced.note>
   <cwpmenu.empty>На этой вкладке нет настроек.</cwpmenu.empty>
   <cwpmenu.nomatch>Подходящих настроек нет.</cwpmenu.nomatch>
   <cwpmenu.more>Еще [n]; уточните поиск.</cwpmenu.more>

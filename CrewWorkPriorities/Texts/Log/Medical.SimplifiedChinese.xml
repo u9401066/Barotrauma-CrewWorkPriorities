@@ -329,6 +329,7 @@
   <cwplog.5ba23545>途中恶化：[0]</cwplog.5ba23545>
   <cwplog.65062acb>抓不住 [0] 次</cwplog.65062acb>
   <cwplog.6b9d88b1>拖不进范围</cwplog.6b9d88b1>
+  <cwplog.826b030f>转送到呼吸机病床途中受阻，先就地处理</cwplog.826b030f>
   <cwplog.d37c38a5>[0] 把 [1] 卡在 [2]（高 [3] px），先放手，回去从上面或梯子上重抓（第 [4] 次）</cwplog.d37c38a5>
   <cwplog.e1bb8425>病人卡在舱口 [0] 次</cwplog.e1bb8425>
   <!-- Medical/Surgery/AIObjectiveWalkToBed.cs -->

@@ -27,8 +27,11 @@ namespace CrewWorkPriorities
         {
             var f = FetchOf(offer.Key.Target);
             if (f == null || bot == null || bot == f.Rescuer || !Teamwork.MayRun(bot, f.Patient, out float wait)) { return float.PositiveInfinity; }
-            if (Busy(bot, offer.Key)) { return float.PositiveInfinity; }
-            if (bot.Inventory?.FindItem(SupplySource.AnyOf(f.Ids), recursive: true) != null) { return HullChart.Seconds(bot, f.Rescuer.CurrentHull) + 2f + wait; }
+            bool carrying = bot.Inventory?.FindItem(DeliveryMatch(f.Ids), recursive: true) != null;
+            if (Busy(bot, offer.Key, carrying)) { return float.PositiveInfinity; }
+            // Do not transfer an active delivery just because a different bot is closer to the now empty locker.
+            if (f.Runner != bot && ActiveDelivery(f, f.Rescuer, GameClock.Now, out _)) { return float.PositiveInfinity; }
+            if (carrying) { return HullChart.Seconds(bot, f.Rescuer.CurrentHull) + 2f + wait; }
             return Teamwork.RunSeconds(bot, f.Item, f.Rescuer) + wait;
         }
 
@@ -38,12 +41,14 @@ namespace CrewWorkPriorities
         /// above (a fight, an escape, another rescue). Its own run doesn't count. 2.22.10.2 K3: a caregiver at a patient and a
         /// Treat holder are no longer barred here; their patient's wait is in the cost (<see cref="Teamwork.RunWait"/>).
         /// </summary>
-        private static bool Busy(Character bot, WorkKey key)
+        private static bool Busy(Character bot, WorkKey key, bool carrying)
         {
             if (bot.AIController is not HumanAIController ai) { return true; }
             if (Leases.Holder(key)?.Bot == bot) { return false; }
             if (Leases.Holds(bot, WorkKind.Carry)) { return true; }
-            if (MedicDuty.RescueTarget(ai) != null && !WorldState.IsCaregiver(bot) && !Leases.Holds(bot, WorkKind.Treat)) { return true; }
+            // A helper going to this patient can bring the bag it already has. Never divert hands on a patient.
+            if (MedicDuty.RescueTarget(ai) is Character target && !WorldState.IsCaregiver(bot) && !Leases.Holds(bot, WorkKind.Treat) &&
+                (!carrying || target.ID != key.Target || bot.SelectedCharacter != null || bot.CanInteractWith(target))) { return true; }
             var current = ai.ObjectiveManager.CurrentObjective;
             return current != null && current is not AIObjectiveIdle && !Roster.IdleLike(current) && current.Priority >= Teamwork.LifeSaverPriority;
         }
@@ -70,7 +75,7 @@ namespace CrewWorkPriorities
             }
             // 2.22.10.1 review (correct-r1-3): the item the rescuer's decision chose (over the dock: the only one that gets there).
             // Round 2 (correct-r2-1, D1): only with <CareFixes bringacross> on; off, the run picks as 2.22.10 did (NearestSpare).
-            var run = Teamwork.RequestLifeSaver(lease.Bot, f.Rescuer, f.Patient, f.Ids, Fixes.CareBringAcross.On ? f.Item : null, f.Across);
+            var run = Teamwork.RequestLifeSaver(lease.Bot, f.Rescuer, f.Patient, f.Ids, Fixes.CareBringAcross.On ? f.Item : null, f.Across, f.Airway);
             if (run == null)
             {
                 // 2.22.9 review (spec-14): no direct pick after a failed grant; the rescuer calls. 2.22.9 recheck 2 (r2a-5): the
@@ -82,6 +87,8 @@ namespace CrewWorkPriorities
                 Call(f);
                 return;
             }
+            // A lender or the runner's own pocket can win over the proposed locker copy.
+            if (run.Item != null) { f.Item = run.Item; }
             Executor.Bind(lease, run);
             // 2.22.10.2 K3: a medic at work went because nobody else got there sooner: said once per patient.
             Teamwork.NoteBusyRunner(lease.Bot, f.Patient, run.Item);

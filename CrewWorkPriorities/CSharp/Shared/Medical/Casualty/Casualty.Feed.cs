@@ -65,6 +65,28 @@ namespace CrewWorkPriorities
             Perf.End(feedPerf, started);
         }
 
+        /// <summary>A real handoff can outlive the Treat lease. A queued operation, tool run or abandoned objective cannot.</summary>
+        internal static Character Bedside(Character p)
+        {
+            if (p == null || p.Removed || p.IsDead) { return null; }
+            var op = Surgery.OpOf(p);
+            if (op != null && op.Patient == p && op.Objective is AIObjectiveOperate action && action.Op == op &&
+                action.Patient == p && action.character == op.Hands && !action.Abandon && !action.IsCompleted &&
+                Surgery.HandsOn(p)) { return op.Hands; }
+
+            // A bedside hand after closing, or an actual transfer. Merely selecting a character is not care.
+            var hand = p.SelectedBy;
+            if (hand == null || hand.Removed || hand.IsDead || hand.IsIncapacitated || hand.SelectedCharacter != p) { return null; }
+            if (Surgery.Dragging(hand, p) || Assigned(new WorkKey(WorkKind.Carry, p.ID)) == hand)
+            {
+                return Resuscitation.UncoveredArrest(p) == null ? hand : null;
+            }
+            return hand.AIController is HumanAIController ai && MedicDuty.RescueTarget(ai) == p ? hand : null;
+        }
+
+        /// <summary>A parked assignment needs another hand. An active one can still be on the way.</summary>
+        private static Character Assigned(WorkKey key) => OpenWork.CareHolder(Leases.Holder(key));
+
         /// <summary>
         /// One patient's signals (§3.4): Present = the Treat task is Life class; Assigned = a Treat, Carry or outside rescue
         /// hand on them or a player treating them (F7); OnSite = that hand is with them; Contained = alive and no longer Life;
@@ -80,13 +102,20 @@ namespace CrewWorkPriorities
             bool onSite = false;
             if (alive)
             {
-                var treat = Leases.Holder(Patients.TreatKey(p))?.Bot;
-                var carry = Leases.Holder(new WorkKey(WorkKind.Carry, key))?.Bot;
-                var outside = CarePlan.OutsideHand(p);
-                var player = present ? PlayerWatch.Treating(p) : null;
-                hand = treat ?? carry ?? outside ?? player;
-                onSite = (treat != null && Patients.TreatPresent(treat, p)) || (carry != null && carry.SelectedCharacter == p)
-                    || (outside != null && outside.SelectedCharacter == p) || player != null;
+                hand = Bedside(p) ?? (present ? PlayerWatch.Treating(p) : null);
+                if (hand == null)
+                {
+                    var treat = Assigned(Patients.TreatKey(p));
+                    var carry = Assigned(new WorkKey(WorkKind.Carry, key));
+                    var outside = Assigned(new WorkKey(WorkKind.Job, key, (int)ErrandSource.OutsideRescue))
+                        ?? Assigned(new WorkKey(WorkKind.Errand, key, (int)ErrandSource.OutsideRescue));
+                    if (carry?.SelectedCharacter == p) { hand = carry; }
+                    else if (outside?.SelectedCharacter == p) { hand = outside; }
+                    else if (treat != null && Patients.TreatPresent(treat, p)) { hand = treat; }
+                    onSite = hand != null;
+                    hand ??= treat ?? carry ?? outside;
+                }
+                else { onSite = true; }
             }
             bool contained = alive && !present;
             bool recovered = alive && (plan == null || plan.FollowUp);

@@ -17,6 +17,7 @@ namespace CrewWorkPriorities
         {
             public const int Slot = 121;
             public readonly HashSet<Character> restored = new HashSet<Character>();
+            public readonly Dictionary<Character, (double Until, bool Arrest)> shocks = new Dictionary<Character, (double, bool)>();
             public int limbs;
             public bool announced;
             public readonly Dictionary<Character, (double At, bool Futile)> futile = new Dictionary<Character, (double, bool)>();

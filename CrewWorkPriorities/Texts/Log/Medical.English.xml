@@ -329,6 +329,7 @@
   <cwplog.5ba23545>got worse on the way: [0]</cwplog.5ba23545>
   <cwplog.65062acb>couldn't get hold of them [0] times</cwplog.65062acb>
   <cwplog.6b9d88b1>couldn't be dragged into range</cwplog.6b9d88b1>
+  <cwplog.826b030f>Transfer to a ventilator bed stalled. Resume care here.</cwplog.826b030f>
   <cwplog.d37c38a5>[0] got [1] stuck at [2] ([3] px high), lets go and takes hold again from above or the ladder (time [4])</cwplog.d37c38a5>
   <cwplog.e1bb8425>the patient stuck in a hatch [0] times</cwplog.e1bb8425>
   <!-- Medical/Surgery/AIObjectiveWalkToBed.cs -->

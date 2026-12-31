@@ -60,7 +60,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>How many tab buttons go in one row.</summary>
-        private static int TabsPerRow(int tabs) => inTab ? (tabs + 1) / 2 : tabs;
+        private static int TabsPerRow(int tabs) => (tabs + 1) / 2;
 
         /// <summary>
         /// A new snapshot: an edit that is already the value in force is no edit any more (kept over a rebuild while its write

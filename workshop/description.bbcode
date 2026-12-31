@@ -1,4 +1,4 @@
-[h1]Crew Work Priorities 2.27.0｜船員工作優先度[/h1]
+[h1]Crew Work Priorities 2.27.1｜船員工作優先度[/h1]
 
 A work board coordinates your AI crew. A medic can treat a casualty while another crewmate brings supplies. The crew asks players for help and leaves the choice to you. [b]Your orders take priority.[/b]
 船員用工作板分工。醫官能留在傷患身邊急救，其他人把藥送過去。船員會向玩家求助，由你決定要不要幫忙。[b]你的命令優先。[/b]
@@ -20,25 +20,26 @@ https://github.com/u9401066/Barotrauma-CrewWorkPriorities
 [/list]
 
 [h2]Settings｜設定[/h2]
-In a round or lobby, open [b]ESC → CWP Settings[/b]. Choose a category, filter with [b]Switches only[/b], show descriptions or search across tabs. The main menu has a smaller selection under Settings → Mod Settings → Crew Work Priorities. Dedicated servers can use cwp_config.
-回合中或大廳按 [b]ESC → CWP 設定[/b]，選分類、只看開關、顯示說明或跨分頁搜尋。主選單的「設定 → 模組設定 → Crew Work Priorities」也能調整常用項目。專用伺服器可用 cwp_config。
+In a round or lobby, open [b]ESC → CWP Settings[/b]. Choose a category, filter with [b]Switches only[/b] or turn on [b]Show descriptions[/b]. Search across tabs by name, key or description. The main menu has a smaller selection under Settings → Mod Settings → Crew Work Priorities. Dedicated servers can use cwp_config.
+回合中或大廳按 [b]ESC → CWP 設定[/b]，可選分類、只看開關或開啟「顯示說明」。用名稱、鍵名或說明跨頁搜尋，試試「貨架」。主選單的「設定 → 模組設定 → Crew Work Priorities」也能調整常用項目。專用伺服器可用 cwp_config。
 
-Crew members report their own treatment, CPR, medical handoffs and patient transfers.
-急救時由實際給藥、供氧、做心肺復甦、送藥或搬運傷員的船員回報。
+[b]New in 2.27｜2.27 新功能[/b]
+Each helper reports their own care actions. Toggle [b]Medical reports → Report care actions[/b].
+急救時由實際給藥、供氧、做心肺復甦、送藥或搬運傷員的船員回報。關閉「醫療報告 → 回報救治動作」後，船員照常救人。
 
 [b]Crew decisions｜船員請示[/b]
-Answer Yes, No or Skip on the HUD for this stop’s cargo space, one passenger’s last dose or a batch of ore. Install CWP on both ends. No answer in 45 seconds means no permission.
-貨架騰位、是否給乘客用最後一份藥、是否拆解這批礦石，直接點畫面上的「要／不要／略過」。雙方都要裝 CWP。45 秒沒回答就關閉，選單設定照舊。
+Click [b]Yes / No / Skip[/b] in the pop-up to clear cargo space, use the last dose for a passenger or process ore. Your settings stay unchanged. Both sides need CWP. No reply in 45 seconds means no approval.
+貨架騰位、是否給乘客用最後一份藥、是否拆解這批礦石，直接點右上角的「要／不要／略過」，只決定這一次。雙方都要裝 CWP。45 秒沒回答就關閉，選單設定照舊。
 
 [b]Saving room for cargo｜留貨位運貨[/b]
-In [b]Logistics → Cargo and racks[/b], diving suits and turret ammo boxes each have a switch. Both stay off racks by default. At a trading outpost use !cargo status, !cargo clear or !cargo skip. Crew move existing gear only with your agreement and a suitable place to put it.
-在 [b]後勤 → 運貨與貨架[/b]，潛水衣和砲塔彈藥箱各有開關，預設不上架。停靠有商店的前哨站時，可用「!貨位 狀態」、「!貨位 清空」或「!貨位 略過」。你同意且有合適空位，船員才會搬走架上的裝備。
+In [b]Logistics → Cargo and racks[/b], diving suits and turret ammo boxes each have a switch. Both stay off racks by default. Zone storage still works. The port prompt has its own switch. At a trading outpost use !cargo status, !cargo clear or !cargo skip. With your approval and room elsewhere, crew clear space and hold it until departure.
+在 [b]後勤 → 運貨與貨架[/b]，潛水衣和砲塔彈藥箱各有開關，預設不上架。分區收納照常運作，靠港詢問也可單獨關閉。停靠有商店的前哨站時，可用「!貨位 狀態」、「!貨位 清空」或「!貨位 略過」。你同意且有合適空位，船員才會搬走架上的裝備。清完後留位到離港。
 
 [h2]What the crew does｜船員會做什麼[/h2]
 [list]
 [*][b]Emergency care｜急救[/b]
-Type [b]cwp_board emergency[/b] in F3 to see who is treating each patient, delivering medicine or carrying them to safety, with deadlines and delays. With Neurotrauma, urgent care takes priority over routine blood typing. Rescuers can start CPR between doses.
-F3 輸入 [b]cwp_board emergency[/b] 查看每位急症傷患的主救、送藥、搬運人員、時限和受阻原因。使用 Neurotrauma 時，急救優先於例行驗血。給藥倒數時也能開始 CPR。
+Type [b]cwp_board emergency[/b] in F3 for each patient's rescuers, supply runs, transfers, deadlines and delays. With Neurotrauma, urgent care comes before blood typing. Bots can start CPR between doses or fetch a loaded Ambu Bag while the medic is on the way.
+F3 輸入 [b]cwp_board emergency[/b] 開啟急症分工子板，查看每位傷患的主救、送藥、搬運人員、時限和受阻原因。使用 Neurotrauma 時，急救優先於例行驗血。給藥倒數時也能開始 CPR。主救趕路時，幫手就能去拿裝好氣瓶的甦醒球。
 [*][b]Damage and fire｜損管與火災[/b]
 Seal leaks, weld from outside when safe, close flooding doors, evacuate and send up to three firefighters per room.
 補漏、情況安全時出艙焊補、進水時關門、疏散人員。每間房最多派三人滅火。
@@ -62,8 +63,8 @@ Please include the CWP version and the [CWP 回合] and [CWP RESULT] lines at th
 回報問題時請附上 CWP 版本及回合結束時的 [CWP 回合] 和 [CWP RESULT]。分享前請先檢查是否含有帳號資料。
 
 [h2]Campaign testing｜戰役測試[/h2]
-2.27.0 still awaits a regular campaign session. Reports from longer stays at a Home & Harbor station are especially helpful.
-2.27.0 仍待一般戰役實測，特別歡迎回報在 Home & Harbor 母港長時間停靠的情形。
+2.27.1 still needs campaign testing, especially long stops at Home & Harbor stations.
+2.27.1 仍待一般戰役實測，特別歡迎回報在 Home & Harbor 母港長時間停靠的情形。
 
 [h2]Languages｜語言[/h2]
 Follows each player's game language. Use [b]Language / 語言[/b] or !lang to choose English, 繁體中文, 简体中文, 日本語, Русский, Español (España) or Español (Latinoamérica). Simplified Chinese, Japanese, Russian and Spanish still need native-speaker review. F3 uses Chinese or English.

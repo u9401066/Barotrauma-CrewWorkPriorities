@@ -9,6 +9,8 @@ namespace CrewWorkPriorities
             Check("交談：玩家請求和船外氧氣提醒不能繞去找船長",
                 !Speech.Routine(Talk.Report, Topic.Teamwork, fresh: false, addressed: false)
                 && !Speech.Routine(Talk.Report, Topic.Escort, fresh: false, addressed: false));
+            Check("交談：已抵達的船員私下提問時不會再次出發",
+                !Speech.Routine(Talk.Report, Topic.Teamwork, fresh: true, addressed: true));
             Check("交談：警告、求救、救援和即時回報不等船員走到",
                 !Speech.Routine(Talk.Alert, Topic.Tidy, fresh: false, addressed: true)
                 && !Speech.Routine(Talk.Help, Topic.Work, fresh: false, addressed: false)

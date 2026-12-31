@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Enhanced Armaments NTCS Patch 2.1.1, Medical/drugoverrides.xml 203–249.
+     成功也會升高血壓、造成燒傷，失敗還會傷害器官。醫療 75 來自物品。
+     40 是 CWP 保留給重症的判斷，與血壓上限 110 一樣由神效劑保護開關控制。
+     needsmod 要求該模組啟用，owner 要求這個物品目前確實來自指定的 Workshop 覆寫。 -->
+<Medical>
+  <Pack mod="enhancedarmaments">
+    <Treat item="scp_condenseddeusizine" needsmod="neurotrauma" owner="3857459586" fix="deusizine"
+           affliction="hypoxemia,bloodloss" type="bloodloss" from="40" forbids="bloodpressure:110"
+           medic="true" skill="medical:75" strict="true" effect="30" kit="false" />
+    <Treat item="scp_condenseddeusizine" needsmod="neurotrauma" owner="3857459586" fix="deusizine"
+           affliction="radiationsickness" type="poison,radiationsickness,airborneinfection" forbids="bloodpressure:110"
+           medic="true" skill="medical:75" strict="true" effect="30" kit="false" />
+  </Pack>
+</Medical>

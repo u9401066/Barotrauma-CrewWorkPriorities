@@ -89,6 +89,26 @@ namespace CrewWorkPriorities
         /// <summary>Too much of it for the entry (upto: antibiotics don't clear an infection above 20).</summary>
         private static bool TooLate(Remedy r, CharacterHealth health) => r.UpTo > 0f && Strength(health, r.For) > r.UpTo;
 
+        /// <summary>
+        /// The upper limit to report for a treatment with several strength ranges. Passing one range does not rule
+        /// out a later one. Keep separate procedures (a different limb or prerequisite) separate. Eligibility and the
+        /// given marker are still tested on each original row, including either side of a gap.
+        /// </summary>
+        internal static Remedy ExpiredLimit(List<Remedy> rows, Remedy first, float strength)
+        {
+            if (first.UpTo <= 0f || strength <= first.UpTo) { return null; }
+            var last = first;
+            foreach (var r in rows)
+            {
+                if (r.For != first.For || r.Item != first.Item || r.Source != first.Source || r.Effect <= 0f ||
+                    r.Limb != first.Limb || r.Requires != first.Requires || r.Forbids != first.Forbids ||
+                    r.IfAny != first.IfAny || r.Given != first.Given || r.GivenAnywhere != first.GivenAnywhere) { continue; }
+                if (r.UpTo <= 0f || strength <= r.UpTo) { return null; }
+                if (r.UpTo > last.UpTo) { last = r; }
+            }
+            return last;
+        }
+
         /// <summary>The user may use the entry: medic="true" entries only by a caregiver (the medic, or the acting medic). No user: yes.</summary>
         internal static bool MedicMay(Remedy r, Character user) => user == null || MedicMay(r, WorldState.IsCaregiver(user));
 

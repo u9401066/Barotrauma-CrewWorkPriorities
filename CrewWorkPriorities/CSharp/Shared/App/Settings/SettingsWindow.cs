@@ -152,7 +152,7 @@ namespace CrewWorkPriorities
             var top = new GUILayoutGroup(new RectTransform(new Vector2(1f, 0.06f), main.RectTransform), isHorizontal: true, childAnchor: Anchor.CenterLeft) { Stretch = true, RelativeSpacing = 0.01f };
             title = new GUITextBlock(new RectTransform(new Vector2(0.58f, 1f), top.RectTransform), "", font: GUIStyle.SubHeadingFont);
             new GUITextBlock(new RectTransform(new Vector2(0.08f, 1f), top.RectTransform), Text("cwpmenu.search", "搜尋"), textAlignment: Alignment.CenterRight);
-            search = new GUITextBox(new RectTransform(new Vector2(0.34f, 1f), top.RectTransform), "");
+            search = new GUITextBox(new RectTransform(new Vector2(0.34f, 1f), top.RectTransform), "") { OverflowClip = true };
             search.OnTextChanged += (box, text) => Guard("搜尋", () => Searched(text));
             presetLine = Line(main);
             notice = Line(main);
@@ -172,7 +172,7 @@ namespace CrewWorkPriorities
                 };
             }
             GUITextBlock.AutoScaleAndNormalize(tabButtons.Values.Select(b => b.TextBlock));
-            content = new GUIFrame(new RectTransform(new Vector2(1f, 0.62f), main.RectTransform), style: "InnerFrame");
+            content = new GUIFrame(new RectTransform(new Vector2(1f, inTab ? 0.62f : 0.56f), main.RectTransform), style: "InnerFrame");
             BuildFooter(main);
         }
 

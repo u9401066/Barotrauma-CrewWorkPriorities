@@ -86,6 +86,13 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Action<Character, Character, string> FriendlyHit;
 
+        internal static Func<Character, Character, bool> IncisionBy;
+
+        /// <summary>Only the passive stun from a known incision. Attacks, damage and mixed hits still count.</summary>
+        internal static bool IncisionPulse(Character patient, Character actor, bool attack, float damage, IReadOnlyList<Affliction> effects)
+            => !attack && damage == 0f && effects?.Count == 1 && effects[0].Identifier == "stun" &&
+               effects[0].Strength == 1f && IncisionBy?.Invoke(patient, actor) == true;
+
         /// <summary>Friendly hits this round (the close combat's rules and the test harness read it).</summary>
         internal static int FriendlyHits { get => Mine.FriendlyHits; private set => Mine.FriendlyHits = value; }
         /// <summary>B2 (2.26.0): hits of a guest aboard on the crew this round.</summary>
@@ -171,6 +178,7 @@ namespace CrewWorkPriorities
                     return;
                 }
                 // 2.22.2 (R19): the real hits into one reused list, no query per limb hit.
+                if (IncisionPulse(victim, attacker, current != null, __result.Damage, __result.Afflictions)) { return; }
                 var hits = Real(__result.Afflictions);
                 if (hits.Count == 0 && __result.Damage < 1f) { return; }
                 string weapon = Weapon(source, attacker);

@@ -123,6 +123,14 @@ namespace CrewWorkPriorities
             var parts = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             switch (parts.Length > 0 ? parts[0] : "")
             {
+                case "ntrescue":
+                    pass = fail = 0;
+                    VentilationDragCheck();
+                    MissingCareWords();
+                    if (NeurotraumaCare.Present) { NtTreatmentRanges(); }
+                    Log($"情境 ntrescue 結果：通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
+                    break;
+                case "ntshock": NtShockSmoke(); break;
                 case "nttiming": NtTimingSmoke(); break;
                 case "ntresources": NtResources(); break;
                 case "decisions": DecisionChecks(); break;

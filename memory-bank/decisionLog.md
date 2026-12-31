@@ -9,6 +9,16 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G76 - 2026-12-31 - Keep emergency supplies and care attached to the patient across handoffs
+
+- An NT incision can periodically stun a bot. Only suppress friendly-fire accounting for that source and effect with zero damage and no attack. Keep the actual game effects and continue to evaluate the patient.
+- For a medical patch, needsmod checks the enabled prerequisite and owner checks the live item against the overriding Workshop package before type expansion. The EA NTCS Patch uses these two gates under the existing EA and Deusizine switches.
+
+- Context: a runner took the last usable bag out of storage and the next inventory check cancelled delivery. A Treat task could end as a surgeon took over.
+- Decision: verify the physical item, recipient and active runner. Check the same patient and actual care when deciding who is responding. Treat a temporary rise in oxygen separately from independent breathing.
+- Consequences: a valid delivery survives a stock change. An expired assignment, an unrelated procedure or an abandoned transfer cannot silence a real alarm. Test outcomes through the final thirty seconds of a five-minute sandbox run.
+- Status: 2.27.1. Recheck in multiplayer when a player takes over at the bedside.
+
 ## G75 - 2026-12-31 - Report what each helper did, separate from the outcome
 
 - Context: a treatment prefix ran even for an empty resuscitation bag. A test that cleared every affliction had disabled NT updates.

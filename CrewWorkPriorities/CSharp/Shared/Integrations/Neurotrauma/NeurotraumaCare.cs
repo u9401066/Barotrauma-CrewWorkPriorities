@@ -60,6 +60,18 @@ namespace CrewWorkPriorities
 
         public static bool Present => NtBridge.Present;
 
+        /// <summary>NT CS XML/Afflictions/Surgical.xml applies a periodic stun to bots with an open incision.
+        /// Its source is the one who opened it, even if another medic has since taken over.</summary>
+        internal static bool IncisionBy(Character patient, Character actor)
+        {
+            if (!Present || patient?.IsBot != true || actor == null || patient.CharacterHealth == null) { return false; }
+            foreach (var a in patient.CharacterHealth.GetAllAfflictions())
+            {
+                if (a.Identifier == "surgeryincision" && a.Strength > 0f && a.Source == actor) { return true; }
+            }
+            return false;
+        }
+
         public static void TargetPostfix(AIObjectiveRescueAll __instance, Character target, ref bool __result)
         {
             try

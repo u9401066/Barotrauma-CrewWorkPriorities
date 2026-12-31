@@ -34,6 +34,7 @@ namespace CrewWorkPriorities
             /// <summary>BloodTypes.TreatmentPrefix's own state (the analyser's condition before the use).</summary>
             public float Charge;
             public MedBrief.Treatment Action;
+            public NeurotraumaCare.Shock Shock;
         }
 
         /// <summary>
@@ -57,7 +58,11 @@ namespace CrewWorkPriorities
             }
             if (RescuePatches.OwnerOn(RescuePatches.Owner.NtCare))
             {
-                try { NeurotraumaCare.LimbPrefix(character, ref targetLimb); }
+                try
+                {
+                    NeurotraumaCare.LimbPrefix(character, ref targetLimb);
+                    __state.Shock = new NeurotraumaCare.Shock(__instance);
+                }
                 catch (Exception e) { ModLog.Error("醫療補丁 ApplyTreatment：Neurotrauma 急救", e); }
             }
             if (RescuePatches.OwnerOn(RescuePatches.Owner.Bank))
@@ -102,6 +107,8 @@ namespace CrewWorkPriorities
             // A passenger may have one authorised dose even when blood typing is disabled.
             if (__runOriginal && Config.Enabled && Config.IsAuthority)
             {
+                try { __state.Shock.After(character); }
+                catch (Exception e) { ModLog.Error("Neurotrauma.Shock", e); }
                 try { __state.Action.After(user, character); }
                 catch (Exception e) { ModLog.Error("MedBrief.After", e); }
                 try { Passengers.DoseGiven(character, user, __instance); }

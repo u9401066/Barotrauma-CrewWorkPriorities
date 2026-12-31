@@ -199,6 +199,12 @@ F3 的清單，只計數。只有那個清單少了它：遊戲自己的 `Consol
 
 ## 測試過的環境
 
+2.27.1 的重傷情境使用 NT CS 2.1.2、LuaCs 1.0.125、EK Mods、Deep Sea Warfare、HaloWeapons、Enhanced Armaments 與其 NTCS 補丁。從助手倒下開始追蹤送件、供氧、治療與轉送。測試的 AutoPulse 使用普通電池。加入其他裝備包、玩家接手與實際戰役都可能改變結果。
+
+- NT CS 2.1.2 的 XML/Afflictions/Surgical.xml 第 5–20 行規定切口會讓 NPC 定期暈眩。只有切口仍開著、來源相同、無攻擊且傷害為零、效果只有強度 1 的暈眩時，才略過誤傷計數。換人縫合不改變切口來源。出血、休克、攻擊和混合傷害仍要處理。
+- Enhanced Armaments NTCS Patch 2.1.1 的 Medical/drugoverrides.xml 第 203–249 行列出濃縮針劑需要醫療 75，成功仍會造成燒傷。CWP 只讓照護者考慮使用，血壓超過 110 不用，治療失血或缺氧血症時達 40 才評估。這些門檻由 CWP 設定。EA 整合和神效劑保護都須啟用，補丁停用或由其他套件覆寫時不套用。
+- Medkits Assorted 1.2.0 的客戶端可顯示 NT 手術按鈕。[NT 多人伺服器](https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/ServerProject/ServerSource/InitializationServerside.cs#L54-L70)仍會檢查必要物品。請備妥實體工具或 NT 手術包，縫線另備。
+
 開發和遊玩時啟用約 70 個模組，包括：Enhanced Armaments、DynamicEuropa、More Content for Europa、Barotraumatic、
 EK Mods - Definitive Edition、Improved Husks、Artifacts and Ruins Enhanced、Medkits Assorted、Movable and Sellable Wrecks、
 Deep Sea Warfare、Better Exosuit、Soundproof Walls、Press-R-to-Reload、HealthTimer、PerformanceEnhancement，以及多個潛艇包

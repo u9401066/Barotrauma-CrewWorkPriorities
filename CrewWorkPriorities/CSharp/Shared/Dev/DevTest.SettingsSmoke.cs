@@ -135,9 +135,13 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void SettingsWireSmoke(SettingsSnapshot snapshot)
         {
+            string getHeader = SettingsWire.EncodeGet();
+            bool get = SettingsWire.TryDecodeGet(getHeader, out var schema, out var mod) && schema == Schema.Version && mod == Config.ModVersion;
+            (string Header, string Body) first = default;
             foreach (bool full in new[] { true, false })
             {
                 var pages = SettingsWire.EncodeState(snapshot, full);
+                if (full) { first = pages[0]; }
                 var back = new List<SettingRow>();
                 var bad = new List<string>();
                 for (int i = 0; i < pages.Count; i++)
@@ -172,10 +176,23 @@ namespace CrewWorkPriorities
             bool result = SettingsWire.TryDecodeResult(resultHeader, resultBody, out var v, out int id) && id == 42 && !v.Ok && v.Revision == 5 &&
                 v.Line == verdict.Line && v.Code == "nothing" && v.Count == 1 && v.Rejected.Count == 1 && v.Rejected[0].Key == "shipfixes.evacmargin" &&
                 v.Rejected[0].Why == outside && SettingsWire.WhyCode(outside).Code == "range";
-            var first = SettingsWire.EncodeState(snapshot, true)[0];
-            bool refused = !SettingsWire.TryDecodeStatePage("2" + first.Header.Substring(1), first.Body, out _) &&
-                !SettingsWire.TryDecodeSet("1|x|apply||1", "", out _) && !SettingsWire.TryDecodeResult("1|1|5", "", out _, out _);
-            Check("設定選單 修改請求和結果經過網路格式來回不變、別的格式不收", set && result && refused, $"請求 {set}、結果 {result}、拒收 {refused}");
+            Check("設定選單 讀取、修改請求和結果經過網路格式來回不變", get && set && result, $"讀取 {get}、請求 {set}、結果 {result}");
+
+            // Change just the format of a real message. A hard-coded "2" became a valid format in 2.27.0.
+            foreach (int other in new[] { SettingsWire.Format - 1, SettingsWire.Format + 1 })
+            {
+                string ChangeFormat(string header) => other.ToString(CultureInfo.InvariantCulture) + header.Substring(header.IndexOf('|'));
+                bool read = SettingsWire.TryDecodeGet(ChangeFormat(getHeader), out _, out _);
+                bool state = SettingsWire.TryDecodeStatePage(ChangeFormat(first.Header), first.Body, out _);
+                bool write = SettingsWire.TryDecodeSet(ChangeFormat(setHeader), setBody, out _);
+                bool reply = SettingsWire.TryDecodeResult(ChangeFormat(resultHeader), resultBody, out _, out _);
+                Check($"設定選單 不接受格式 {other}", !read && !state && !write && !reply, $"接受讀取 {read}、分頁 {state}、修改 {write}、回覆 {reply}");
+            }
+            // Keep the format valid so that these cases reach the revision and field-count checks.
+            string format = SettingsWire.Format.ToString(CultureInfo.InvariantCulture);
+            bool badRevision = SettingsWire.TryDecodeSet(format + "|x|apply||42", setBody, out _);
+            bool shortResult = SettingsWire.TryDecodeResult(format + "|1|5", "", out _, out _);
+            Check("設定選單 拒收修訂號錯誤或欄位不足的訊息", !badRevision && !shortResult, $"接受無效修訂號 {badRevision}、截短回覆 {shortResult}");
         }
 
         /// <summary>Why a row read back differs from the one sent (null: the same; short rows: key, value, shipped, source).</summary>

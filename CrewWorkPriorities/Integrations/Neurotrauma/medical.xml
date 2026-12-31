@@ -58,9 +58,9 @@
     <Treat item="aed" affliction="fibrillation" effect="70" kit="1" note="要裝電池；一定會清除心室顫動與心搏過速" />
     <Treat item="aed" affliction="increasedheartrate" from="70" effect="70" kit="1" note="要裝電池；70 以上才電：只是歸零，原因（失血、缺氧、休克）沒處理會再升" />
     <Treat item="aed" affliction="cardiacarrest" effect="30" kit="1" note="要裝電池；只有部分機率恢復心跳，先 CPR 或腎上腺素" />
-    <Treat item="defibrillator" affliction="fibrillation" skill="medical:60" effect="50" kit="false"
-           note="要裝電池；成功機率看醫療技能；有 AED 就夠，不列入整備（Neurotrauma 新船也不放）" />
-    <Treat item="defibrillator" affliction="increasedheartrate" from="70" skill="medical:60" effect="50" kit="false" note="要裝電池；70 以上才電" />
+    <Treat item="defibrillator" affliction="fibrillation" skill="medical:60" strict="true" effect="50" kit="false"
+           note="要裝電池，醫療 60 以上才用，成功機率看醫療技能。有 AED 就夠，不列入整備" />
+    <Treat item="defibrillator" affliction="increasedheartrate" from="70" skill="medical:60" strict="true" effect="50" kit="false" note="要裝電池，醫療 60 以上才用。心搏過速 70 以上才電" />
     <!-- 2.20.7：手動電擊器也治心跳停止（Neurotrauma 2.0.18 NTItemsData.cs defibrillator：恢復心跳的機率是（醫療÷100）的四次方，醫療 60 約 13%、80 約 41%；
          失敗只是暈 2 秒、電池 −20、5 秒後才能再電，對已經心跳停止的人沒有損失，所以不寫 skill）。effect 20：排在腎上腺素（80）、AED（30）之後，有 AED 先用 AED。
          上一局（救援任務）船上沒有 AED，醫官身上一直帶著充飽電的手動電擊器，CWP 卻不知道它能治心跳停止，評估只列腎上腺素、出港清單只報「AED 0/1」。

@@ -66,6 +66,8 @@ namespace CrewWorkPriorities
                     return;
                 }
                 p.Oxygen = 40f;
+                var deliverable = Resuscitation.DeliveryMatch(new[] { bag.Prefab.Identifier });
+                Check("不派人送空的甦醒球", !deliverable(bag));
                 int reports = Speech.MedicReports();
                 bool needsTank = !pump.HasRequiredContainedItems(medic, false, null);
                 bag.ApplyTreatment(medic, p, torso);
@@ -76,6 +78,11 @@ namespace CrewWorkPriorities
                 bag.Condition = 100f;
                 p.Oxygen = 40f;
                 if (!bag.OwnInventory.TryPutItem(standard, medic)) { Check("裝入普通氧氣瓶", false); return; }
+                Check("可以送普通氧氣瓶的甦醒球", deliverable(bag));
+                var pressure = standard.Condition;
+                standard.Condition = 0f;
+                Check("不派人送氣瓶耗盡的甦醒球", !deliverable(bag));
+                standard.Condition = pressure;
                 bag.ApplyTreatment(medic, p, torso);
                 Check("供氧後由這位醫護回報一次", Speech.MedicReports() == reports + 1 && Speech.AirReport(medic, p));
                 Check("普通氧氣瓶能供氧，呼吸停止仍在", p.Oxygen > 40f && arrest.Strength > 0f,
@@ -85,6 +92,7 @@ namespace CrewWorkPriorities
                 bag.Condition = 100f;
                 p.Oxygen = 40f;
                 if (!bag.OwnInventory.TryPutItem(rich, medic)) { Check("裝入氧化石瓶", false); return; }
+                Check("可以送氧化石瓶的甦醒球", deliverable(bag));
                 bag.ApplyTreatment(medic, p, torso);
                 Check("同一人立即連續供氧不洗頻", Speech.MedicReports() == reports + 1);
                 Check("氧化石瓶能供氧並解除呼吸停止", p.Oxygen > 40f && arrest.Strength <= 0.5f,
@@ -102,6 +110,7 @@ namespace CrewWorkPriorities
         {
             private float minOxygen = float.PositiveInfinity, oxygen, hypoxemia, marker;
             private bool refreshed, changed, cleared;
+            private float initialHypoxemia = float.NaN;
             private readonly HashSet<DoseLog.Entry> seen = new HashSet<DoseLog.Entry>();
             private int attempts, empty, standard, oxygenite, other, unknown;
 
@@ -116,7 +125,8 @@ namespace CrewWorkPriorities
                 float previous = marker;
                 marker = MedicalKnowledge.Strongest(patient, "luabotomy".ToIdentifier());
                 refreshed |= marker > 0f && marker < previous;
-                changed |= Math.Abs(hypoxemia - 75f) > 0.1f;
+                if (float.IsNaN(initialHypoxemia)) { initialHypoxemia = hypoxemia; }
+                changed |= Math.Abs(hypoxemia - initialHypoxemia) > 0.1f;
                 cleared |= MedicalKnowledge.Strongest(patient, "respiratoryarrest".ToIdentifier()) <= 0.5f;
                 foreach (var entry in DoseLog.Attempts(patient, start, "bvm"))
                 {

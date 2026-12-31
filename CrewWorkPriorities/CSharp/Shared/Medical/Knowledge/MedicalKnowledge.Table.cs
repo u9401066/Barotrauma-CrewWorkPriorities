@@ -126,6 +126,9 @@ namespace CrewWorkPriorities
         private static void Treat(XElement e)
         {
             var items = Ids(e, "item");
+            // Optional patch rows. Check ownership before queuing either direct or type-expanded treatments.
+            if (e.Attribute("needsmod") is XAttribute needs && !Mods.Enabled(needs.Value)) { return; }
+            if (e.Attribute("owner") is XAttribute owner && (items.Length != 1 || !Mods.OwnsItem(owner.Value, items[0]))) { return; }
             var afflictions = Ids(e, "affliction");
             bool byType = Ids(e, "type").Length > 0;
             if (items.Length == 0 || (afflictions.Length == 0 && !byType))

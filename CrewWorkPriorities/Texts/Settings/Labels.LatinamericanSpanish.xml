@@ -1494,7 +1494,7 @@
   <cwp.setting.carefixes.clinic>Recomendar la clínica del puesto</cwp.setting.carefixes.clinic>
   <cwp.setting.carefixes.clinic.desc>Si la clínica del puesto avanzado puede tratar una lesión que no se puede curar a bordo, el médico indica una vez quién la tiene, qué lesión es y el precio aproximado. Los bots no gastan dinero, tú decides si pagar. Al desactivarlo, no se recomienda la clínica.</cwp.setting.carefixes.clinic.desc>
   <cwp.setting.carefixes.deusizine>Reservar deusicina para hemorragias graves</cwp.setting.carefixes.deusizine>
-  <cwp.setting.carefixes.deusizine.desc>La deusicina se solicita a partir de 40 de pérdida de sangre o si hay fibrilación o paro cardíaco. Requiere 72 de habilidad médica. Al desactivarlo, se usa la regla anterior.</cwp.setting.carefixes.deusizine.desc>
+  <cwp.setting.carefixes.deusizine.desc>La deusicina se solicita a partir de 40 de pérdida de sangre o si hay fibrilación o paro cardíaco. Requiere 72 de habilidad médica. Al desactivarlo, se usa la regla anterior. El concentrado de EA NTCS requiere personal de salud con 75 de medicina y presión arterial de 110 o menos. Para hipoxemia o pérdida de sangre, el umbral es 40.</cwp.setting.carefixes.deusizine.desc>
   <cwp.setting.carefixes.castbandage>Vendaje normal antes del yeso</cwp.setting.carefixes.castbandage>
   <cwp.setting.carefixes.castbandage.desc>Antes de poner un yeso se prefiere una venda normal a una hemostática si hay vendas normales a bordo. Al desactivarlo, se acepta cualquiera de las dos.</cwp.setting.carefixes.castbandage.desc>
   <cwp.setting.carefixes.bloodfit>Mostrar solo sangre compatible</cwp.setting.carefixes.bloodfit>
@@ -1615,7 +1615,7 @@
   <cwp.tab.comms>Comunicaciones</cwp.tab.comms>
   <cwp.tab.mods>Tus mods</cwp.tab.mods>
   <cwp.tab.compat>Compatibilidad</cwp.tab.compat>
-  <cwp.tab.advanced>Avanzado (pendiente desde 2.23)</cwp.tab.advanced>
+  <cwp.tab.advanced>Avanzado</cwp.tab.advanced>
   <cwp.choice.air>Solo aire</cwp.choice.air>
   <cwp.choice.all>Todo</cwp.choice.all>
   <cwp.choice.ask>Preguntar</cwp.choice.ask>

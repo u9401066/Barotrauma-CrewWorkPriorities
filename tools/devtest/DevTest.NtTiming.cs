@@ -110,6 +110,24 @@ namespace CrewWorkPriorities
                 Check("倒數期間心跳驟停，立即做 CPR 且保留給藥間隔", rescue.performedCpr && medic.SelectedCharacter == patient &&
                     medic.AnimController.Anim == AnimController.Animation.CPR && Math.Abs(rescue.treatmentTimer - 2.24f) < 0.001f,
                     $"倒地={patient.IsIncapacitated} 可接觸={medic.CanInteractWith(patient)} 需 CPR={Resuscitation.NeedsCpr(patient)} 倒數={rescue.treatmentTimer:0.00}");
+                var breath = Afflict(patient, "respiratoryarrest", 100f, touched);
+                if (breath == null) { throw new InvalidOperationException("NT 呼吸停止缺失"); }
+                rescue.treatmentTimer = 2.01f;
+                rescue.GiveTreatment(0.02f);
+                Check("有供氧但也心跳停止時繼續 CPR", medic.AnimController.Anim == AnimController.Animation.CPR);
+                heart.Strength = 0f;
+                rescue.treatmentTimer = 1.76f;
+                rescue.GiveTreatment(0.02f);
+                Check("只有呼吸停止且氧氣已足時停止按壓", patient.Oxygen >= Surgery.AirwayBelow &&
+                    medic.AnimController.Anim != AnimController.Animation.CPR && medic.SelectedCharacter == null);
+                var pulse = "autocpr".ToIdentifier();
+                var choices = new Dictionary<Identifier, float> { [pulse] = 1f };
+                NeurotraumaCare.AirwayOrder(patient, medic, choices);
+                Check("供氧已足時不反覆套 AutoPulse", !choices.ContainsKey(pulse));
+                heart.Strength = 50f;
+                choices[pulse] = 1f;
+                NeurotraumaCare.AirwayOrder(patient, medic, choices);
+                Check("心跳停止保留 AutoPulse", choices.ContainsKey(pulse));
             }
             catch (Exception e) { Check("nttiming 例外", false, e.ToString()); }
             finally
@@ -121,6 +139,98 @@ namespace CrewWorkPriorities
                 MemoSuitable.Treated(patient.CharacterHealth);
             }
             Log($"情境 nttiming 結果：通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
+        }
+
+        /// <summary>cwp:ntshock. Last check of a disposable NT round. The real AED applies a delayed stun.</summary>
+        private static void NtShockSmoke()
+        {
+            var bots = ManagedBots().Where(c => c.IsHuman && !c.IsDead && !c.Removed && !c.IsIncapacitated &&
+                c.CharacterHealth != null && !c.GodMode && !c.CharacterHealth.Unkillable && !Triage.Held(c) && !Triage.Serious(c)).ToList();
+            var medic = bots.OrderByDescending(c => c.GetSkillLevel(Tags.MedicalSkill)).FirstOrDefault();
+            var helper = bots.FirstOrDefault(c => c != medic && c.GetSkillLevel(Tags.MedicalSkill) < 60f);
+            var patient = bots.FirstOrDefault(c => c != medic && c != helper);
+            var spawner = Entity.Spawner;
+            if (!NtBridge.Present || !MedicalKnowledge.Settings.Use || medic == null || helper == null || patient == null ||
+                spawner == null || !Prefab("aed", out var aed) || !Prefab("batterycell", out var cell))
+            {
+                Log("NT-SHOCK DONE pass=0 fail=1，需要 NT、選藥、三名船員和 AED");
+                return;
+            }
+            var items = new Dictionary<ItemPrefab, Item>();
+            bool closed = false;
+            foreach (var prefab in new[] { aed, cell })
+            {
+                spawner.AddItemToSpawnQueue(prefab, medic.Position, medic.Submarine, onSpawned: item =>
+                {
+                    if (closed) { spawner.AddEntityToRemoveQueue(item); }
+                    else { items[prefab] = item; }
+                });
+            }
+            After(1.0, "NT-SHOCK", () =>
+            {
+                closed = true;
+                int before = pass, failed = fail;
+                var touched = new Dictionary<Affliction, float>();
+                var manual = "defibrillator".ToIdentifier();
+                var choices = new Dictionary<Identifier, float>();
+                bool Offered(Character actor, Identifier id)
+                {
+                    MedicalKnowledge.Lookup(patient.CharacterHealth, choices, actor, null);
+                    return choices.TryGetValue(id, out float score) && score > 0f;
+                }
+                void CleanUp()
+                {
+                    if (!patient.Removed) { Restore(touched, patient); MemoSuitable.Treated(patient.CharacterHealth); }
+                    foreach (var item in items.Values) { if (!item.Removed) { spawner.AddEntityToRemoveQueue(item); } }
+                    Log($"NT-SHOCK DONE pass={pass - before} fail={fail - failed}");
+                }
+                try
+                {
+                    var flutter = Afflict(patient, "fibrillation", 20f, touched);
+                    if (flutter == null || items.Count != 2) { throw new InvalidOperationException("缺病症或測試物品"); }
+                    Check("技能不足不能用手動電擊器治心室顫動，仍能用 AED", !Offered(helper, manual) && Offered(helper, aed.Identifier));
+                    if (medic.GetSkillLevel(Tags.MedicalSkill) >= 60f)
+                    {
+                        Check("合格醫官能用手動電擊器治心室顫動", Offered(medic, manual));
+                    }
+                    var arrest = Afflict(patient, "cardiacarrest", 80f, touched);
+                    if (arrest == null) { throw new InvalidOperationException("缺心跳停止"); }
+                    Check("心跳停止仍可用手動電擊器", Offered(helper, manual));
+                    arrest.Strength = 0f;
+                    var device = items[aed];
+                    var battery = items[cell];
+                    var torso = patient.AnimController.GetLimb(LimbType.Torso);
+                    device.ApplyTreatment(medic, patient, torso);
+                    Check("沒裝電池不等電擊", Offered(helper, aed.Identifier));
+                    device.Condition = 100f;
+                    if (!device.OwnInventory.TryPutItem(battery, medic)) { throw new InvalidOperationException("電池放不進 AED"); }
+                    float charge = battery.Condition;
+                    device.ApplyTreatment(medic, patient, torso);
+                    Check("AED 已耗電，助手不搶在效果前再電", battery.Condition < charge && !Offered(helper, aed.Identifier));
+                    var another = new Dictionary<Identifier, float> { [aed.Identifier] = 1f };
+                    NeurotraumaCare.WaitForShock(medic, helper, another);
+                    Check("不影響另一名患者", another.ContainsKey(aed.Identifier));
+                    After(2.1, "NT-SHOCK pending", () =>
+                    {
+                        Check("兩秒後仍等同一名患者的電擊", flutter.Strength > 0f && !Offered(helper, aed.Identifier));
+                    });
+                    After(3.8, "NT-SHOCK done", () =>
+                    {
+                        try
+                        {
+                            Check("NT 延遲電擊已解除心室顫動", flutter.Strength <= 0.5f);
+                            Afflict(patient, "fibrillation", 20f, touched);
+                            Check("再發心室顫動時可以再電", Offered(helper, aed.Identifier));
+                        }
+                        finally { CleanUp(); }
+                    });
+                }
+                catch (Exception e)
+                {
+                    Check("電擊時機測試", false, e.ToString());
+                    CleanUp();
+                }
+            });
         }
 
         /// <summary>An empty vanilla result with hidden afflictions ignored keeps the Ask path from making nested lookups.</summary>

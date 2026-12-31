@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
         /// <summary>The set request's operations.</summary>
         private static readonly string[] Ops = { "apply", "reset", "preset" };
 
-        /// <summary>The get header (§3.5): "1|&lt;this side's schema version&gt;|&lt;this side's mod version&gt;".</summary>
+        /// <summary>The get header (§3.5): "&lt;format&gt;|&lt;this side's schema version&gt;|&lt;this side's mod version&gt;".</summary>
         public static string EncodeGet() => string.Join("|", FormatText, Head(Schema.Version), Head(Config.ModVersion));
 
         /// <summary>A get header read back; false for another format or a malformed header.</summary>

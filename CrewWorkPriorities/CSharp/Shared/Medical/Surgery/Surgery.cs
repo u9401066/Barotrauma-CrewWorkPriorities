@@ -149,6 +149,41 @@ namespace CrewWorkPriorities
             public string Failure;
             public bool Confirmed;
             public AIObjectiveWalkToBed Walker;
+
+            // A ventilation transfer suspends the medic's rescue. Give it less time to stand still than the
+            // navigator's first replan (8 s). Keep the sample on the job when vanilla rebuilds the sub-objective.
+            private const double StillFor = 4.0;
+            private const float DragStep = 50f;
+            private double advancedAt = double.NaN;
+            private Vector2 patientAnchor, carrierAnchor;
+
+            internal double VentilationRetryAt { get; private set; }
+
+            internal void ResetProgress()
+            {
+                advancedAt = double.NaN;
+                VentilationRetryAt = 0.0;
+            }
+
+            /// <summary>Motion of the ship, the carrier alone or a swinging body is not progress. A detour counts.</summary>
+            internal bool DragStalled(double now, Vector2 patientAt, Vector2 carrierAt, Vector2 bedAt)
+            {
+                var body = patientAt - bedAt;
+                var hands = carrierAt - bedAt;
+                if (double.IsNaN(advancedAt) || (Vector2.DistanceSquared(body, patientAnchor) >= DragStep * DragStep &&
+                    Vector2.DistanceSquared(hands, carrierAnchor) >= DragStep * DragStep))
+                {
+                    advancedAt = now;
+                    patientAnchor = body;
+                    carrierAnchor = hands;
+                }
+                if (now - advancedAt >= StillFor)
+                {
+                    VentilationRetryAt = now + AirwayFirstFor;
+                    return true;
+                }
+                return false;
+            }
         }
 
         private static Dictionary<Character, Job> jobs => Mine.jobs;

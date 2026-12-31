@@ -1,5 +1,5 @@
 # The GitHub repository's About box (Constitution Art. 26: the owner applies it, e.g.
 #   gh repo edit --description "<description>" --add-topic <topic> ...).
 # The pre-commit hook's STEAM check reads the two lines below: description at most 350 characters, 1-20 topics.
-description: Crew Work Priorities 2.27.0 for Barotrauma and LuaCs. AI crew share repairs, emergency care and supplies through one work board. Players choose when to help. Searchable settings, cargo rack controls and seven language options including Spanish for Spain and Latin America. 船員工作優先度，讓 AI 船員一起搶修、急救和補給。
+description: Crew Work Priorities 2.27.1 for Barotrauma and LuaCs. AI crew share repairs, emergency care and supplies through one work board. Players choose when to help. Searchable settings, cargo rack controls and seven language options including Spanish for Spain and Latin America. 船員工作優先度，讓 AI 船員一起搶修、急救和補給。
 topics: barotrauma, barotrauma-mod, luacs, csharp, harmony, game-ai, bots, task-scheduling, state-machine, neurotrauma

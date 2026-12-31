@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
             public readonly List<(Item Item, SupplyMiss Why)> explained = new List<(Item, SupplyMiss)>();
             public readonly Dictionary<Character, (double At, Knife Where)> knives = new Dictionary<Character, (double, Knife)>();
             public readonly System.Collections.Generic.Dictionary<Character, double> fetchNoted = new System.Collections.Generic.Dictionary<Character, double>();
-            public readonly System.Collections.Generic.Dictionary<Character, string> failures = new System.Collections.Generic.Dictionary<Character, string>();
+            public readonly Dictionary<Character, (string Why, double VentilationRetryAt)> failures = new Dictionary<Character, (string, double)>();
             public readonly Dictionary<Character, string> urgentSaid = new Dictionary<Character, string>();
             public readonly Dictionary<Character, Job> jobs = new Dictionary<Character, Job>();
             public readonly Dictionary<Character, double> cooldowns = new Dictionary<Character, double>();

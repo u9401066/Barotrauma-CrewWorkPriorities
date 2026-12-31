@@ -49,6 +49,7 @@ namespace CrewWorkPriorities
             public Client Client;
             public Character Speaker;
             public bool Urgent, Visible;
+            public double DisplayAt;
             public Func<bool> Valid;
             public Func<string, string> Text;
             public Action<byte> Answer;
@@ -73,12 +74,30 @@ namespace CrewWorkPriorities
             private bool Send(int number, string name, string text) => Client == null
                 ? Show?.Invoke(number, name, text) == true : Compat.CargoPrompt(Client, number, name, text);
 
+            private string Words()
+            {
+                var language = Languages.OfClient?.Invoke(Client) ?? Languages.Here;
+                return Text(Languages.IsOffered(language) ? language : "English");
+            }
+
+            /// <summary>A private teamwork line is immediate and never starts another walk. Urgent decisions never wait.</summary>
             public void Deliver()
             {
-                if (!Current() || Visible) { return; }
-                var language = Languages.OfClient?.Invoke(Client) ?? Languages.Here;
-                if (!Languages.IsOffered(language)) { language = "English"; }
-                if (!Send(Ticket.Number, Speaker?.Name ?? "CWP", Text(language)))
+                if (!Current() || Visible || DisplayAt > 0) { return; }
+                if (!Urgent && Speaker != null && (Client == null ? Show != null : Compat.CanPrompt(Client)) &&
+                    Speech.Tell(Speaker, Ticket.Player, Word.Other, Topic.Teamwork, Words(), "cwpask" + Key, 0f))
+                {
+                    DisplayAt = GameClock.Now + 1.4;
+                    return;
+                }
+                Display();
+            }
+
+            /// <summary>The ticket clock starts only after sending the panel, with all conditions rechecked.</summary>
+            public void Display()
+            {
+                if (Visible || !Current()) { return; }
+                if (!Send(Ticket.Number, Speaker?.Name ?? "CWP", Words()))
                 {
                     Finish(3);
                     Fallback?.Invoke();
@@ -108,7 +127,7 @@ namespace CrewWorkPriorities
             if (player == null) { return false; }
             var q = new Question
             {
-                Key = key, Ticket = new Ticket(player), Client = Compat.ClientOf(player), Speaker = speaker ?? Speech.VoiceFor(player),
+                Key = key, Ticket = new Ticket(player), Client = Compat.ClientOf(player), Speaker = speaker ?? (urgent ? Speech.VoiceFor(player) : Conversation.SpeakerFor(player)),
                 Urgent = urgent, Text = question, Valid = valid, Answer = decide, Fallback = fallback
             };
             Mine.Open = q;
@@ -134,7 +153,10 @@ namespace CrewWorkPriorities
         {
             var state = Mine;
             var q = state.Open;
-            if (q != null && Cadence.Due(ref state.Next, GameClock.Now, 0.5) && !q.Current()) { q.Finish(3); }
+            double now = GameClock.Now;
+            if (q == null || !Cadence.Due(ref state.Next, now, 0.5)) { return; }
+            if (!q.Current()) { q.Finish(3); }
+            else if (!q.Visible && q.DisplayAt > 0 && now >= q.DisplayAt) { q.Display(); }
         }
     }
 }

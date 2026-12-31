@@ -100,6 +100,15 @@ namespace CrewWorkPriorities
                 // it: this is CPR only. On all other countdown frames return before any patient or crew lookup.
                 if (__state > 0f && (int)(__state * CprChecksPerSecond) == (int)(__instance.treatmentTimer * CprChecksPerSecond)) { return; }
                 if (!Config.Enabled || !Config.IsAuthority || __instance.Abandon || !Ours(__instance, out var rescuer, out var patient)) { return; }
+                // Vanilla can keep pumping throughout the bag's cooldown. In NT, every failed compression
+                // can add torso damage. Stop only this bot's compressions once oxygen is covered.
+                if (rescuer.SelectedCharacter == patient && rescuer.AnimController?.Anim == AnimController.Animation.CPR &&
+                    NeurotraumaCare.Present && patient.Oxygen >= Surgery.AirwayBelow && RespiratoryArrest(patient) && !CardiacArrest(patient))
+                {
+                    rescuer.AnimController.Anim = AnimController.Animation.None;
+                    rescuer.DeselectCharacter();
+                    return;
+                }
                 if (__state > 0f && (!patient.IsIncapacitated || (rescuer.SelectedCharacter == patient && rescuer.AnimController?.Anim == AnimController.Animation.CPR) ||
                     !Triage.VitalsOf(patient).Arrest)) { return; }
                 // Off to fetch something (Surgery.Transfer lets go first then): no CPR from where it walks.
@@ -139,7 +148,8 @@ namespace CrewWorkPriorities
 
         /// <summary>Carried by the rescuer, or by the downed patient (where vanilla's give looks, without a walk).</summary>
         private static bool AtHand(Identifier id, Character rescuer, Character patient) =>
-            AIObjectiveRescue.FindMedicalItem(rescuer.Inventory, id) != null || (patient.IsIncapacitated && AIObjectiveRescue.FindMedicalItem(patient.Inventory, id) != null);
+            NeurotraumaCare.BagReady(AIObjectiveRescue.FindMedicalItem(rescuer.Inventory, id)) ||
+            (patient.IsIncapacitated && NeurotraumaCare.BagReady(AIObjectiveRescue.FindMedicalItem(patient.Inventory, id)));
 
         /// <summary>
         /// This rescuer's fetch for this patient failed within <see cref="FetchFailedFor"/> seconds. 2.22.6 (rescueboard,

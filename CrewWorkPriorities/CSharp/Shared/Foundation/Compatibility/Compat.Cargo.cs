@@ -58,6 +58,17 @@ namespace CrewWorkPriorities
         }
 #endif
 
+        /// <summary>Do not announce a question twice to a client that can only use the chat fallback.</summary>
+        internal static bool CanPrompt(Client client)
+        {
+#if SERVER
+            return cargoBound && networking != null && client?.Connection is NetworkConnection connection &&
+                GameMain.Server?.ConnectedClients.Contains(client) == true && cargoPeers.TryGetValue(connection, out _);
+#else
+            return false;
+#endif
+        }
+
         /// <summary>Ticket zero dismisses the window. A false return lets the caller use the chat question instead.</summary>
         internal static bool CargoPrompt(Client client, int ticket, string speaker, string question)
         {

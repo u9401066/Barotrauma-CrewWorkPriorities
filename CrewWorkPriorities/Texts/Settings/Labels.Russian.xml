@@ -1494,7 +1494,7 @@
   <cwp.setting.carefixes.clinic>Советы о клинике аванпоста</cwp.setting.carefixes.clinic>
   <cwp.setting.carefixes.clinic.desc>Если в клинике аванпоста, где вы стоите, могут вылечить травму, с которой не справиться на борту, медик один раз скажет, кого, от чего и примерно за сколько. Боты никогда не тратят деньги; платить или нет, решать вам. Выкл.: без советов о клинике.</cwp.setting.carefixes.clinic.desc>
   <cwp.setting.carefixes.deusizine>Деусицин только при большой кровопотере</cwp.setting.carefixes.deusizine>
-  <cwp.setting.carefixes.deusizine.desc>Деусицин нужен при кровопотере от 40 (или при фибрилляции либо остановке сердца) и требует навыка медицины 72. Выкл.: прежнее правило.</cwp.setting.carefixes.deusizine.desc>
+  <cwp.setting.carefixes.deusizine.desc>Деусицин нужен при кровопотере от 40 (или при фибрилляции либо остановке сердца) и требует навыка медицины 72. Выкл.: прежнее правило. Концентрат EA NTCS требует медика с навыком 75 и давления у пациента не выше 110. При гипоксемии или кровопотере порог составляет 40.</cwp.setting.carefixes.deusizine.desc>
   <cwp.setting.carefixes.castbandage>Обычный бинт перед гипсом</cwp.setting.carefixes.castbandage>
   <cwp.setting.carefixes.castbandage.desc>Перед наложением гипса предпочитается обычный бинт, а не кровоостанавливающий, если бинты есть на борту. Выкл.: любой из них.</cwp.setting.carefixes.castbandage.desc>
   <cwp.setting.carefixes.bloodfit>В причинах только подходящая кровь</cwp.setting.carefixes.bloodfit>
@@ -1615,7 +1615,7 @@
   <cwp.tab.comms>Связь</cwp.tab.comms>
   <cwp.tab.mods>Ваши моды</cwp.tab.mods>
   <cwp.tab.compat>Совместимость</cwp.tab.compat>
-  <cwp.tab.advanced>Дополнительно (до решения в 2.23)</cwp.tab.advanced>
+  <cwp.tab.advanced>Дополнительно</cwp.tab.advanced>
   <cwp.choice.air>Только воздух</cwp.choice.air>
   <cwp.choice.all>Все</cwp.choice.all>
   <cwp.choice.ask>Спрашивать</cwp.choice.ask>

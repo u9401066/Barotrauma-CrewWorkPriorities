@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
             trip = float.PositiveInfinity;
             if (!Settings.Enabled || rescuer == null || patient == null || ids == null) { return null; }
             Character best = null;
-            if (Lending.LifeSaverLender(rescuer, SupplySource.AnyOf(ids), out var carried) is Character lender && lender != patient && (only == null || only == lender))
+            if (Lending.LifeSaverLender(rescuer, Resuscitation.DeliveryMatch(ids), out var carried) is Character lender && lender != patient && (only == null || only == lender))
             {
                 best = lender;
                 trip = HullChart.Seconds(lender, rescuer.CurrentHull) + 2f + RunWait(lender, patient, out _);
@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
         /// patient's Help errand until the run ends, and the line names it by its id.
         /// </summary>
         internal static AIObjectiveHandOver RequestLifeSaver(Character runner, Character rescuer, Character patient, IReadOnlyCollection<Identifier> ids,
-            Item preferred = null, bool across = false)
+            Item preferred = null, bool across = false, bool airway = false)
         {
             if (!Settings.Enabled || !Config.IsAuthority || runner == null || rescuer == null || patient == null || ids == null || ids.Count == 0) { return null; }
             double now = GameClock.Now;
@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
             if (jobs.FirstOrDefault(j => j.Key == key && !j.Objective.Abandon && !j.Objective.IsCompleted) is Job running) { return running.Objective as AIObjectiveHandOver; }
             // The board's pick is the Help lease's grant, which the clearing paces: a lease handed on within the first run's 5 s
             // stops that run and starts this one (2.22.9 review, spec-14: the direct path and its cooldown are gone).
-            var match = SupplySource.AnyOf(ids);
+            var match = Resuscitation.DeliveryMatch(ids);
             var ask = SupplyAsk.Runner(runner, rescuer, patient, Resuscitation.HelpKey(patient));
             Item item = null;
             Character helper = null;
@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
             }
             if (helper == null)
             {
-                item = SupplySource.PickNearest(ToList(ids), ask, out _, out bool far);
+                item = SupplySource.PickNearest(ToList(ids), ask, out _, out bool far, NeurotraumaCare.BagReady);
                 if (item == null) { return null; }
                 across |= far;
                 helper = Usable(runner, rescuer, patient) && item.IsInteractable(runner) ? runner : null;
@@ -123,7 +123,7 @@ namespace CrewWorkPriorities
             ai.SortTimer = 0f;
             Log.Line(across
                 ? $"[CWP 協作] 醫療補給：{helper.Name} 替 {patient.Name} 從碼頭另一側拿 {SupplySource.Name(item)} → 送到 {Room(rescuer)} 給 {rescuer.Name}"
-                : $"[CWP 協作] 醫療補給：{rescuer.Name} 在 {Room(rescuer)} 替 {patient.Name} CPR → {helper.Name} 把 {SupplySource.Name(item)} 送過去", Color.LightBlue);
+                : $"[CWP 協作] 醫療補給：{rescuer.Name} 在 {Room(rescuer)} 替 {patient.Name} {(airway ? "準備通氣" : "CPR")} → {helper.Name} 把 {SupplySource.Name(item)} 送過去", Color.LightBlue);
             return objective;
         }
 

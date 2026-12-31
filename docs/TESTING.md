@@ -163,7 +163,7 @@ first-round section that is not here was folded into one of these.
 | 帳本, 相容與不變式, 船況修正 | 2.22.0 | The ledger against the old clocks, bindings and monitors, ballast/ascend/air |
 | 母港, 玩家要求, 庫存目標, 哨站 | 2.22.1 | The home loop, chat requests, stock targets and crafting, the outpost's spares |
 | 紀錄、設定與相容, 工作板經濟, 敵我、補丁與敵船, 執行器與戰後 | 2.22.2 | Logging and settings, layers and risk caps, sides and the enemy vessel, the actuator |
-| 設定選單, 撤離, 電力 | 2.22.3 | The settings window, evacuation (2.22.6: the kept carry), starved loads (2.22.8: PowerFeed) |
+| 設定選單, 撤離, 電力 | 2.22.3 | The settings window checks that reading, paging, changing and replying round-trip in the current format. Each decoder must reject the adjacent format numbers. A bad revision and a truncated reply must fail even in the current format. Also covers evacuation (2.22.6: the kept carry), starved loads (2.22.8: PowerFeed) |
 | 效能, 狀態機, 事故 | 2.22.4 | Phases and the frame mark, every machine spec and the lease mirror, breach and fire incidents |
 | 開放水域, 收尾, 查看 | 2.22.5 | Water calls through the board, recovery checklists, clue surveys |
 | 出艙救援 | 2.22.6 | Every outside rescue run ends with a line and a reason |
@@ -193,11 +193,13 @@ from normal gameplay samples.
 switches and the outpost prompt, then search for a word that occurs only in the description. Switches only hides
 numbers and lists. Show descriptions displays the same explanation as the tooltip. A pending edit must survive
 filtering, switching tabs and clearing search. Check a read-only client, Japanese and both Spanish locales.
-With an occupied rack and a free locker at a trading outpost, skip once, then request `!cargo clear`. Verify the
+Check two rows of tabs, including Your mods, Compatibility and Advanced. A long skill mapping must stay inside the editor, retain its full value and leave its reset button accessible. With an occupied rack and a free locker at a trading outpost, verify that the same idle speaker approaches and asks the intended player before the HUD opens. Repeat with a busy worker closer than the idle one. The reply clock starts at display. Remove the item during the pause and verify that an invalid question grants nothing. Mute speech and confirm that the window still works. Skip once, then request `!cargo clear`. Verify the
 original speaker walks up when idle, urgent reports arrive immediately, and the crew leave mission crates and
 player items alone. Try a full locker, a selected cargo mission, departure and the five-minute limit.
 `cwp:deliverycheck` in a dev server round exercises chat parsing, rack policy and sonar classification.
 Repeat after changing both cargo permissions and setting `realsonar="off"` in the isolated copy and reloading.
+
+**Genetic effects.** Run `cwp_board check` with Neurotrauma CS alone and again with NT Gene Adaptation. The crew must leave the beneficial `healdamage` effect alone and report the genetic cause of `inflamedlung` without proposing a dose. Keep testing actual lung damage separately.
 
 **Sonar pings (查看).** Real Sonar 2.1.1 uses `Explosion` for both modes of the navigation terminal, sonar monitor
 and shuttle terminal (`command.xml`, lines 32–51, 135–154 and 237–256). The six effects carry afflictions. In the game
@@ -406,7 +408,7 @@ invariant_fail dock_scoped`).
 | Ledger recount without allocations | The 庫存 round line's 「重算 平均 a 毫秒、最慢 b 毫秒（整個帳 最慢 c 毫秒）」: a and b time the rows' count alone (`StockTargets.CountRows`, the allocation-free part); c is the whole ledger pass with the 30 s slow rows and the sea plan (`PlanSea` still uses LINQ, to 2.23). |
 | Reasons as ids (`WhyId`) | Spoken "nobody can go" lines in the host's language, never a Chinese reason word in an English or Simplified Chinese line; RESULT `why_none` 0. |
 | Invariants as checks | RESULT `invariant_fail` 0; no red 不變式 line. |
-| Kept switches (batch B) | The settings window's tab 進階（暫留，2.23 決定）; with the defaults no 交給原版 line in a normal round. |
+| Kept switches (batch B) | The settings window's tab 進階; with the defaults no 交給原版 line in a normal round. |
 
 `cwp_board check` adds (only failures print): 不變式 (a) every live lease's kind has a spec and every board-started
 objective is bound to a live lease, (b) no Rest lease while a Life offer the bot passed appraisal for stood unfilled in the
@@ -659,6 +661,21 @@ OldClass -> NewClass
 output before and after to see whether anything moved.
 
 ## Live tests
+
+### Respiratory arrest and multiple injuries
+
+In 2.27.1 check handoffs with `cwp:ntdispatch`. After Treat ends, the incident, board and deadline should recognize active surgery, closing or a transfer for that same patient. A plan alone, ended work, a different patient or a responder unable to work must still allow an unstaffed alert.
+The same test checks a passive incision stun, a different actor, actual attacks, damage, mixed effects and closing. With EA NTCS Patch 2.1.1 installed, compare the injector at hypoxemia 27 and 40, then raise blood pressure to 111. Without that override, the extra treatment row must be absent.
+
+After all other scenarios, run `cwp:ntshock` in the isolated round and allow at least seven seconds for the real charged AED probe. The disposable test subject can be stunned. Verify the manual defibrillator skill requirement, delayed AED effect and retry timing. A pending dose on one patient must leave another patient eligible. Check the emergency fallback for cardiac arrest.
+
+Run `cwp:scenario ntcare collapse crew` in a new sandbox with an oxygen generator room, an assistant and a security officer. The fixture sets the medic’s base skill to 62 and stocks two responders before the injury. Compare the actual Help item and the recipient with the delivery on the next tick. An item carried by the runner must not disappear from the plan when the cabinet is empty. If the first three treatments are waiting or contraindicated and the fourth is unavailable, name the missing fourth. With only the first three do not report missing stock.
+
+Confirm a bag with standard oxygen, mannitol and a powered AutoPulse at setup. After oxygen improves, verify that unnecessary compressions stop and an eligible medic can address the brain injury. Cardiac arrest still needs compressions. Sample once a second for 300 seconds. Require at least the last 30 samples awake with both arrests below 1, oxygen above 50, brain injury below 100 and each of heart, lung, liver and kidney damage below 99. Check the actual item holder against the board runner and handover objective. The counter `lost=mismatches/samples` covers items in transit. With zero samples use the handover log. Use a fresh round for each repeat.
+
+In a separate round or after the five minutes, run `cwp:ntrescue`, `cwp:nttiming`, `cwp:ntresources`, `cwp:ntdispatch` and `cwp:scenario ntcare arrestsuit bagtest`. These exercise stalled transfers and care reports, compression timing, blood supplies, dispatch and actual bag inserts. For a treatment with two separate ranges check kidney damage at 74 and 100. Only the latter is past both ranges. An active dose prevents another.
+
+In a private sandbox with NT and one medic, run `cwp:scenario ntcare collapse` with a stocked boat. Start with a respiratory arrest, serious brain and torso injuries and moderate organ damage. Compare oxygen, arrest, brain and kidney damage at the start, during the drag and after five minutes. A stalled transfer must allow treatment at the scene. A runner accepting a bag, a medicine attempt and a surgery announcement are not evidence of recovery. Check for sustained spontaneous breathing, consciousness and absence of new organ failure. Keep the NT update marker active.
 
 The test harness (scenarios, commands, `cwp:selftest`) is in `tools/devtest` and not part of the mod (2.27.0): what players
 get has only the self-check (`CSharp/Shared/Dev`). `build.ps1 -DevTest` and `install-to-game.ps1 -DevTest` copy the harness in

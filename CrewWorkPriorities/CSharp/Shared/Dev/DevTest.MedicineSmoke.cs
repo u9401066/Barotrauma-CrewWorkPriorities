@@ -27,6 +27,18 @@ namespace CrewWorkPriorities
             if (!MedicalKnowledge.Settings.Use || Submarine.MainSub == null) { Check("醫藥：略過（沒有回合或醫療知識關閉）", true); return; }
             var report = new List<string>();
             var conds = MedicalKnowledge.Conditions;
+            // The game defines both gene effects even without NT Gene Adaptation. A harmful one must still be reported.
+            if (AfflictionPrefab.Prefabs.TryGet("healdamage".ToIdentifier(), out var gene) &&
+                gene.AfflictionType == "geneticmaterialbuff".ToIdentifier())
+            {
+                Check("醫藥：基因的恢復效果不列為傷病", MedicalKnowledge.Ignored(gene.Identifier));
+            }
+            if (AfflictionPrefab.Prefabs.TryGet("inflamedlung".ToIdentifier(), out var lung) &&
+                lung.AfflictionType == "geneticmaterialdebuff".ToIdentifier())
+            {
+                Check("醫藥：基因造成的肺部炎症仍須回報原因", !MedicalKnowledge.Ignored(lung.Identifier)
+                    && !string.IsNullOrWhiteSpace(MedicalKnowledge.Chronic(lung.Identifier)));
+            }
             var harmful = conds.Values.Where(c => !c.Prefab.IsBuff && !c.Symptom && !MedicalKnowledge.Ignored(c.Prefab.Identifier) && !MedicalKnowledge.HeldAffliction(c.Prefab.Identifier) &&
                 (c.Danger > 0f || Triage.SignIds.Contains(c.Prefab.Identifier.Value) || (NtBridge.Present && NtBridge.Affliction(c.Prefab.Identifier.Value) != null && c.Matters))).ToList();
             var s1 = new List<string>();

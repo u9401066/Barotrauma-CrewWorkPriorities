@@ -1494,7 +1494,7 @@
   <cwp.setting.carefixes.clinic>前哨基地の診療所の助言</cwp.setting.carefixes.clinic>
   <cwp.setting.carefixes.clinic.desc>艦内で治療できないけがを治せる診療所のある前哨基地にドッキング中、誰の、どんなけがか、おおよその価格を、医者が1回伝えます。ボットはお金を使いません。支払うかどうかはあなた次第です。オフ：診療所の助言なし。</cwp.setting.carefixes.clinic.desc>
   <cwp.setting.carefixes.deusizine>デウシジンは大量失血だけに</cwp.setting.carefixes.deusizine>
-  <cwp.setting.carefixes.deusizine.desc>デウシジンは、失血40以上（または心室細動か心停止）で必要とし、医療スキル72が必要です。オフ：以前の条件。</cwp.setting.carefixes.deusizine.desc>
+  <cwp.setting.carefixes.deusizine.desc>デウシジンは、失血40以上（または心室細動か心停止）で必要とし、医療スキル72が必要です。オフ：以前の条件。EA NTCS の濃縮剤は医療スキル75以上の救護者が使用します。血圧が110を超える場合は使わず、低酸素血症や失血には40以上で検討します。</cwp.setting.carefixes.deusizine.desc>
   <cwp.setting.carefixes.castbandage>ギプスの前は普通の包帯</cwp.setting.carefixes.castbandage>
   <cwp.setting.carefixes.castbandage.desc>ギプスの前の手順では、艦内に普通の包帯があれば、止血包帯よりそちらを優先します。オフ：どちらでも。</cwp.setting.carefixes.castbandage.desc>
   <cwp.setting.carefixes.bloodfit>理由には適合する血液だけ</cwp.setting.carefixes.bloodfit>
@@ -1615,7 +1615,7 @@
   <cwp.tab.comms>通信</cwp.tab.comms>
   <cwp.tab.mods>使用中のMOD</cwp.tab.mods>
   <cwp.tab.compat>互換性</cwp.tab.compat>
-  <cwp.tab.advanced>詳細（2.23で決めるまで残す）</cwp.tab.advanced>
+  <cwp.tab.advanced>詳細</cwp.tab.advanced>
   <cwp.choice.air>空気のみ</cwp.choice.air>
   <cwp.choice.all>すべて</cwp.choice.all>
   <cwp.choice.ask>確認する</cwp.choice.ask>

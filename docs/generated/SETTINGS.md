@@ -778,7 +778,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Neurotrauma bots>` | Feature | true |  | now / 立即 | First aid with Neurotrauma | Neurotrauma 下照樣急救 | bots="true" 讓 CWP 管理的 bot 照常急救 |
 | `<Neurotrauma torso>` | Feature | true |  | now / 立即 | No limb goes to torso | 沒指定部位用在軀幹 | torso="true"：不在某個部位的病症（例如氣胸），治療用在軀幹（原版不指定部位，Neurotrauma 的物品就沒有效果）。 |
 
-## Advanced (kept until 2.23 decides) / 進階（暫留，2.23 決定）
+## Advanced / 進階
 
 | Key | Kind | Default | Range / choices | Applies | English | 繁體中文 | Note / 說明 |
 | --- | --- | --- | --- | --- | --- | --- | --- |

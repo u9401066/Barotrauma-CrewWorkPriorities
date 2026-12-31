@@ -5,6 +5,7 @@
 // covers, and every stocked table slot naming a Medical prefab.
 using Barotrauma;
 using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
 using System.Collections.Generic;
 
 namespace CrewWorkPriorities
@@ -23,6 +24,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void SurgerySupplySmoke()
         {
+            VentilationDragCheck();
             var rules = MedicalKnowledge.SurgeryRules;
             if (rules == null || !Capabilities.Has(Capability.Surgery)) { return; }
             double now = GameClock.Now;
@@ -45,6 +47,34 @@ namespace CrewWorkPriorities
             Check("手術 (i)：makeroom 沒有來回擠掉要用的器械", pong == null, pong ?? "");
             Check("手術 (j)：心跳停止中開刀一定有人在做 CPR（cutinarrest）", arrest == null, arrest ?? "");
             TableSlotCheck();
+        }
+
+        /// <summary>
+        /// The 12-31 rescue was still at the first waypoint after both 8 and 16 seconds (patient offset -0.8, -0.9 m).
+        /// Replay that stationary grip aboard a moving boat. Compare a detour, a snagged patient and a new grip.
+        /// </summary>
+        private static void VentilationDragCheck()
+        {
+            var wedged = new Surgery.Job();
+            var detour = new Surgery.Job();
+            var snag = new Surgery.Job();
+            var offset = new Vector2(-80f, -90f);
+            var target = new Vector2(640f, 0f);
+            bool stopped = false, interrupted = false, snagStopped = false, early = false;
+            for (int second = 0; second <= 4; second++)
+            {
+                var ship = new Vector2(150f * second, 0f);
+                var step = new Vector2(0f, 70f * second);
+                stopped = wedged.DragStalled(second, ship + offset, ship, ship + target);
+                interrupted |= detour.DragStalled(second, ship + offset + step, ship + step, ship + target);
+                snagStopped = snag.DragStalled(second, ship + offset, ship + step, ship + target);
+                if (second < 4 && (stopped || snagStopped)) { early = true; }
+            }
+            Check("通氣轉床：船在航行，病患仍卡著", !early && stopped && snagStopped && wedged.VentilationRetryAt == 12.0,
+                "卡在第一個路點或只有救護者移動，應先留在現場處置八秒");
+            wedged.ResetProgress();
+            Check("通氣轉床：繞路與重新接手", !interrupted && !wedged.DragStalled(16.0, offset, Vector2.Zero, target),
+                "繞路有進展，換人接手也不能沿用先前的停滯時間");
         }
 
         /// <summary>(f): a bot carrying medical.xml's kit is a kit carrier the way Neurotrauma asks (NtBridge.KitCarried).</summary>

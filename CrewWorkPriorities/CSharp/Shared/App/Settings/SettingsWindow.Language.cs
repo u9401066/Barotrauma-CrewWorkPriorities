@@ -49,14 +49,9 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>The first entry, in the window's language and in English: "自動（遊戲語言：繁體中文） / Auto (game language: 繁體中文)".</summary>
-        private static string AutoText()
-        {
-            string game = Languages.NativeName(Languages.Game) ?? Languages.Game;
-            string english = (Lookup("cwpmenu.language.auto", Languages.English) ?? "Auto (game language: [name])").Replace("[name]", game);
-            string here = Text("cwpmenu.language.auto", "自動（遊戲語言：[name]）", ("name", game));
-            return here == english ? english : here + " / " + english;
-        }
+        /// <summary>The current language is already named in the option. A second translation overflows the button.</summary>
+        private static string AutoText() => Text("cwpmenu.language.auto", "自動（遊戲語言：[name]）",
+            ("name", Languages.NativeName(Languages.Game) ?? Languages.Game));
 
         /// <summary>The choice changed: the window is built again where it is, with its tab, its edits, the values and the last result.</summary>
         internal static void InNewLanguage()

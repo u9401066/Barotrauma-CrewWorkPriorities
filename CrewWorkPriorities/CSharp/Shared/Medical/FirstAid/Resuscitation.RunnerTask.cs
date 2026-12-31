@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
             var site = f.Item?.CurrentHull ?? f.Rescuer.CurrentHull;
             var needs = Patients.KindOf(f.Patient) == PatientKind.Player ? WorkNeeds.ForPlayer : WorkNeeds.None;
             string name = f.Item?.Name ?? (f.Ids.Length > 0 ? ItemName(f.Ids[0]) : "救命品");
-            string why = f.Across ? $"{f.Patient.Name} 要的在碼頭另一側" : $"{f.Patient.Name} CPR 中";
+            string why = f.Airway ? $"{f.Patient.Name} 需要通氣" : f.Across ? $"{f.Patient.Name} 要的在碼頭另一側" : $"{f.Patient.Name} CPR 中";
             return new WorkOffer(HelpKey(f.Patient), $"幫忙拿 {name} 給 {f.Rescuer.Name}（{why}）", "急救規則", 400f, clock,
                 site?.ID ?? 0, WorkClass.Life, needs, Continuity.Discrete, ttl: 3f);
         }
@@ -61,10 +61,30 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void RunnerTick(double now)
         {
+            if (EarlyAirwayEnabled())
+            {
+                PrepareAirway(now);
+            }
             if (fetches.Count == 0) { return; }
             foreach (var f in fetches.Values.ToList())
             {
-                if (f.Across)
+                if (f.Airway)
+                {
+                    bool received = !f.Rescuer.Removed && !f.Patient.Removed && f.Ids.Any(id => AtHand(id, f.Rescuer, f.Patient));
+                    var holder = Leases.Holder(Patients.TreatKey(f.Patient));
+                    if (received || !EarlyAirwayEnabled() || f.Plan != CprFetch.Runner || !f.Patient.IsIncapacitated ||
+                        (f.Runner != null && !ActiveDelivery(f, f.Rescuer, now, out _)) ||
+                        (f.Runner == null && now - f.Published >= BoardGrace) || holder?.Bot != f.Rescuer || holder.State == LeaseState.Parked ||
+                        !RespiratoryArrest(f.Patient) || Ventilated(f.Patient) || CardiacArrest(f.Patient) ||
+                        f.Rescuer.IsDead || f.Rescuer.Removed || f.Rescuer.IsIncapacitated ||
+                        now - f.Since > Settings.CallWait + 2.0 * f.RunnerTrip)
+                    {
+                        EndFetch(f, received ? "拿到了" : "通氣支援重新評估");
+                        continue;
+                    }
+                    f.Decided = now;
+                }
+                else if (f.Across)
                 {
                     // Brought over the dock: done once the rescuer holds one; gone when the gate stopped asking (healed, taken on by CPR).
                     bool held = f.Rescuer.Inventory?.FindItem(SupplySource.AnyOf(f.Ids), recursive: true) != null;
@@ -115,7 +135,8 @@ namespace CrewWorkPriorities
                     double since = now - f.Decided, stale = DecideStale;
                     if (f.OwnRescue != null && OwnFetching(f)) { stale = Math.Max(DecideStale, 2.0 * (float.IsInfinity(f.OwnTrip) ? 60f : f.OwnTrip) + OwnRetry); }
                     else if (f.Far && !double.IsNaN(f.OwnFailed) && now - f.OwnFailed < OwnRetry) { since = now - Math.Max(f.Decided, f.OwnFailed); stale = OwnRetry; }
-                    if (f.Patient.Removed || f.Patient.IsDead || !NeedsCpr(f.Patient) || f.Rescuer.Removed || f.Rescuer.IsDead || since > stale)
+                    if (f.Patient.Removed || f.Patient.IsDead || f.Rescuer.Removed || f.Rescuer.IsDead ||
+                        ((!NeedsCpr(f.Patient) || since > stale) && !BagComing(f, now)))
                     {
                         EndFetch(f, f.Patient.IsDead ? "過世了" : !NeedsCpr(f.Patient) ? "不用 CPR 了" : "救的人離開了");
                         continue;
@@ -149,6 +170,32 @@ namespace CrewWorkPriorities
             }
         }
 
+        private static bool EarlyAirwayEnabled() =>
+            Settings.Cpr && Settings.Runner && Teamwork.Settings.Enabled && WorkBoard.IsOn(WorkKind.Help) &&
+            WorkBoard.IsOn(WorkKind.Treat) && NeurotraumaCare.Present && NeurotraumaCare.Settings.Bots;
+
+        /// <summary>Start a parallel supply job when a responder is assigned. CPR still requires bedside contact.
+        /// A short rise in oxygen from a dose is different from sustained ventilation.</summary>
+        private static void PrepareAirway(double now)
+        {
+            foreach (var lease in Leases.Table)
+            {
+                if (lease.Kind != WorkKind.Treat || lease.State == LeaseState.Parked || lease.Bot == null) { continue; }
+                var p = Patients.PatientOf(lease);
+                var medic = lease.Bot;
+                if (p == null || fetches.ContainsKey(p) || !p.IsIncapacitated || !Patients.LeasedTo(medic, p) ||
+                    !RespiratoryArrest(p) || Ventilated(p) || CardiacArrest(p) || !HomeScope.IsAtHome(p) || !HomeScope.IsAtHome(medic)) { continue; }
+                var ids = SaversFor(RespiratoryArrestId).Where(id => NeurotraumaCare.IsBreathingBag(id) && !ItemBans.Banned(id)).ToArray();
+                if (ids.Length == 0 || ids.Any(id => AtHand(id, medic, p))) { continue; }
+                var ask = RescueGate.GateAsk(medic, p);
+                var item = SupplySource.PickOnSide(ids, ask, out _, NeurotraumaCare.BagReady);
+                if (Teamwork.RunnerFor(medic, p, ids, item, out float trip) == null || !float.IsFinite(trip)) { continue; }
+                var f = new Fetch { Patient = p, Rescuer = medic, Ids = ids, Item = item, Airway = true, Decided = now };
+                fetches[p] = f;
+                Act(f, CprFetch.Runner, trip, now);
+            }
+        }
+
         /// <summary>Who is running the patient's life-saver now (null: nobody).</summary>
         private static Character RunnerOf(Character patient) => Teamwork.LifeSaverRuns().FirstOrDefault(r => r.Patient == patient).Runner;
 
@@ -159,6 +206,11 @@ namespace CrewWorkPriorities
             runnersSent++;
             string name = Teamwork.LifeSaverRuns().FirstOrDefault(r => r.Patient == f.Patient).Item?.Name ?? f.Item?.Name ?? "救命品";
             float trip = Teamwork.RunSeconds(runner, f.Item, f.Rescuer);
+            if (f.Airway)
+            {
+                Speech.Say(runner, Talk.Report, Topic.Medic, Lines.Get("care.runner.ok", "好，我去拿[item]。", ("item", name)), $"cwprunnerok{runner.ID}", 30f, fresh: true);
+                return;
+            }
             if (f.Across)
             {
                 CrewWorkPriorities.Log.Key(LogArea.Medical, $"[CWP 急救] {runner.Name} 從碼頭另一側拿 {name} 給 {f.Rescuer.Name}（{f.Patient.Name} 要用，約 {(float.IsInfinity(trip) ? f.RunnerTrip : trip):0} 秒）", Color.LightGreen);

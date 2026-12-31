@@ -41,7 +41,7 @@
   <cwpmenu.stale>Otra persona acaba de cambiar los ajustes. Se han vuelto a cargar, aplícalos de nuevo.</cwpmenu.stale>
   <cwpmenu.elements>Edita estos elementos en settings.xml</cwpmenu.elements>
   <cwpmenu.section.root>Ajustes básicos</cwpmenu.section.root>
-  <cwpmenu.advanced.note>Aquí están los ajustes de mantenimiento del anfitrión y los interruptores de restauración conservados hasta la decisión prevista para la versión 2.23. Desactivar uno de estos interruptores recupera el comportamiento de la versión anterior de CWP.</cwpmenu.advanced.note>
+  <cwpmenu.advanced.note>Opciones de mantenimiento del anfitrión. Desactiva un interruptor de restauración para volver al funcionamiento anterior de esa función.</cwpmenu.advanced.note>
   <cwpmenu.empty>No hay ajustes en esta pestaña.</cwpmenu.empty>
   <cwpmenu.nomatch>No se encontraron ajustes.</cwpmenu.nomatch>
   <cwpmenu.more>Hay [n] resultados más. Afina la búsqueda.</cwpmenu.more>

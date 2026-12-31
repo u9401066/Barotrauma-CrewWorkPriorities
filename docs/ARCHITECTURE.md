@@ -988,6 +988,26 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
 
 ## Medical care on the work board (2.22.6)
 
+**How does an emergency continue across tasks in 2.27.1?**
+
+```mermaid
+flowchart TD
+    T[Main responder assigned] --> B{Needs a loaded bag?}
+    B -->|Yes| H[Publish Help while the responder approaches]
+    H --> V{Runner, item and recipient still match?}
+    V -->|No| R[Reassess delivery]
+    V -->|Yes| G[Confirm handover]
+    B -->|No| A[Assess airway and other injuries]
+    G --> A
+    A --> M{Moving to ventilation?}
+    M -->|Stalled| A
+    M -->|Arrived| S[Check bedside care for this patient]
+    M -->|No| S
+    S -->|No responder and still urgent| T
+```
+
+A Help lease tracks the physical delivery. The NT adapter checks the gas and observes a charged defibrillator's battery before delaying another shock for the same patient. The incident feed, open work and deadline checks also consult active bedside work when a Treat lease ends.
+
 - **The care plan (`Medical/Plan/CarePlan*`, `<CareFixes careplan>`).** The medical read model: one plan per patient with
   a Treat offer, its steps (to air, CPR, stop the bleeding, treat, transfuse, carry, retrieve from outside, surgery), one
   clock and one block reason in a fixed order (Player, Held, Unaware, Missing, Outside, Board, Surgery) with its source

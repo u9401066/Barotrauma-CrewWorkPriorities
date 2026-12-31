@@ -1,6 +1,6 @@
 # Roadmap
 
-**2026-12-31 · 2.27.0** brings clearer settings, one-off decisions and coordinated crews. See the [release notes](CHANGELOG.md) and [繁體中文](ROADMAP.zh-TW.md).
+**2026-12-31 · 2.27.1** follows up on settings and teamwork with fixes for interruptions to Neurotrauma rescues, crew questions and the settings window. See the [release notes](CHANGELOG.md) and [繁體中文](ROADMAP.zh-TW.md).
 The next play session should include a station visit, a human host, the client HUD and comparable performance recordings. Enemy crews and PvP remain on the 2.28 plan.
 
 ## At a glance
@@ -14,11 +14,11 @@ flowchart LR
     W["Once for the world:<br/>level, items, clock,<br/>settings, texts"]
     X["53 repairs from two<br/>played rounds; good turret<br/>rounds kept for bosses"]
   end
-  subgraph B["2.27.0, settings and teamwork"]
+  subgraph B["2.27, settings and teamwork"]
     T["Talk: more wordings,<br/>a memory of what<br/>happened"]
     S["Ship life: supplies,<br/>missions, watches,<br/>a quiet boat"]
-    O["Medicine, other mods,<br/>the right round for<br/>the target"]
-    Z["Speed, and one answer<br/>per question: less code<br/>(second half in 2.27.1)"]
+    O["2.27.1 rescues<br/>Bring an Ambu Bag early,<br/>treat in place if stuck"]
+    Z["Speed, and one answer<br/>per question: less code<br/>(more after a station visit)"]
   end
   subgraph C["2.28.0, planned: more than one crew"]
     C2["Crew 2: an enemy crew,<br/>or the other PvP team"]
@@ -81,6 +81,8 @@ flowchart TD
 | 2.26.0.1 | 2026-12-24 | Hotfix: 2.26.0 did not load (one line LuaCs's compiler refused) |
 | 2.26.1 | 2026-12-24 | Mining and everybody outside: out, to the ore and home again by a door that opens |
 | 2.26.2 | 2026-12-24 | Guns and rounds that fit, an alarm only for who gets in, residents beside the crew, boat and station supplying each other, swaps with backpacks, crates and small craft as storage again |
+| 2.27.0 | 2026-12-31 | Searchable settings, cargo rack switches, one-off questions and the emergency board |
+| 2.27.1 | 2026-12-31 | Earlier Ambu Bag delivery, on-site care if a transfer stalls, prompt timing and settings layout |
 
 ## 2.26.0: one engine for several crews, and the repairs of 12-23
 
@@ -140,11 +142,13 @@ gets what it uses up, a cabinet can be kept to yourselves (`!cabinet keep`), and
 watch in place of the reactor's warden, the dock watch and the gun watch; the page "Your mods", a folder for facts players add, notes on mods with a
 known problem, and `cwp_mods`.
 
-Order: the deletions first, then shared contracts, the packages side by side, texts, review, tuning with the simulator and the talk meter. What isn't
-ready moves to 2.27.1.
+## 2.27.1 Keeping emergency care going
 
-**2.27.1: the second half of the slimming,** after a played round with a stay at the station: one carrier for "take this there" (written seven times
-today), one cleaner for one floor, one seat at a gun, the station's jobs on the board, one answer to "is it calm".
+When breathing stops, a helper can fetch an Ambu Bag while the primary rescuer heads to the patient. If the transfer to a ventilator stalls, the crew
+resumes treatment in place before trying again. Routine questions give the speaker time to talk before the 45-second prompt. Tabs and long text fit the settings window better.
+
+**Follow-up work** after a campaign session with a station visit includes combining the seven ways to move supplies, assigning one cleaner per floor and one
+operator per gun, putting station jobs on the board and using one rule to decide when the boat is calm.
 
 ## 2.28.0: enemy crews and PvP
 

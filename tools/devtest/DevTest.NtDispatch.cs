@@ -74,6 +74,9 @@ namespace CrewWorkPriorities
                 Check("呼吸器已保護病人，助手不再多算交接時間", Resuscitation.Ventilated(p) && Patients.TreatmentSeconds(helper, p, true, 0f) == baseline);
                 Restore(touched, p);
 
+                NtHandoff(medic, helper, p, offer);
+                NtIncisionPulse(medic, helper, p, touched);
+                NtCondensedDose(helper, p, touched);
                 WorkFeed.Publish(offer);
                 var help = Resuscitation.HelpKey(p);
                 if (!WorkFeed.TryGet(help, out var previous) || !previous.IsLive)
@@ -100,6 +103,103 @@ namespace CrewWorkPriorities
                 Restore(touched, p);
             }
             Log($"情境 ntdispatch 結果：通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
+        }
+
+        /// <summary>Follow the active override, without administering the drug or changing any settings.</summary>
+        private static void NtCondensedDose(Character helper, Character p, Dictionary<Affliction, float> touched)
+        {
+            var item = "scp_condenseddeusizine".ToIdentifier();
+            var entry = MedicalKnowledge.Of("hypoxemia".ToIdentifier())?.Remedies.FirstOrDefault(r =>
+                r.Item == item && r.Source == MedicalKnowledge.Source.Table);
+            bool active = Mods.Of("enhancedarmaments")?.On == true && Fixes.CareDeusizine.On &&
+                Mods.OwnsItem("3857459586", item);
+            Check("只在 EA 的 NTCS 覆寫實際生效時限制濃縮神效劑", active == (entry != null) && !Mods.OwnsItem("3857459586", "surgerykit".ToIdentifier()));
+            if (!active || entry == null) { return; }
+            Check("濃縮神效劑限醫療 75 的照護者，助手不能代打",
+                entry.MedicOnly && entry.Strict && entry.Skill == "medical:75" && !MedicalKnowledge.CouldUse(entry, helper));
+            try
+            {
+                Afflict(p, "bloodpressure", 95f, touched);
+                var lack = Afflict(p, "hypoxemia", 27f, touched);
+                MedicalKnowledge.NotYet(item, lack, p.CharacterHealth, out bool mild);
+                Afflict(p, "hypoxemia", 40f, touched);
+                MedicalKnowledge.NotYet(item, lack, p.CharacterHealth, out bool severe);
+                Afflict(p, "bloodpressure", 111f, touched);
+                MedicalKnowledge.NotYet(item, lack, p.CharacterHealth, out bool high);
+                Check("缺氧血症 27 不催藥、40 可評估、血壓超過 110 禁用", mild && !severe && high);
+            }
+            finally { Restore(touched, p); }
+        }
+
+        /// <summary>Check the injury log filter without damaging the patient or changing friendly fire counters.</summary>
+        private static void NtIncisionPulse(Character medic, Character other, Character p, Dictionary<Affliction, float> touched)
+        {
+            var cut = Afflict(p, "surgeryincision", 10f, touched);
+            if (cut == null) { Check("可建立手術切口", false); return; }
+            var original = cut.Source;
+            try
+            {
+                cut.Source = medic;
+                var stun = AfflictionPrefab.Prefabs["stun".ToIdentifier()].Instantiate(1f);
+                var pulse = new[] { stun };
+                Check("切口的被動暈眩不計入誤傷", InjuryLog.IncisionPulse(p, medic, false, 0f, pulse));
+                Check("他人、武器、實際傷害或混合效果仍要記錄",
+                    !InjuryLog.IncisionPulse(p, other, false, 0f, pulse) && !InjuryLog.IncisionPulse(p, medic, true, 0f, pulse) &&
+                    !InjuryLog.IncisionPulse(p, medic, false, 1f, pulse) && !InjuryLog.IncisionPulse(p, medic, false, 0f, new[] { stun, cut }));
+                cut.Strength = 0f;
+                Check("縫合後相同暈眩仍要記錄", !InjuryLog.IncisionPulse(p, medic, false, 0f, pulse));
+            }
+            finally { cut.Source = original; Restore(touched, p); }
+        }
+
+        /// <summary>Exercise the actual operation objective and both offer readers without ticking the AI or applying a dose.</summary>
+        private static void NtHandoff(Character medic, Character other, Character p, WorkOffer offer)
+        {
+            var manager = ((HumanAIController)medic.AIController).ObjectiveManager;
+            var op = new Surgery.Op { Patient = p, Surgeon = medic, Plan = new Surgery.OpPlan(), LastActed = GameClock.Now };
+            op.Objective = new AIObjectiveOperate(medic, manager, op);
+            var otherOffer = new WorkOffer(Patients.TreatKey(other), "救治", "ntdispatch", 400f, 1f, 0, WorkClass.Life);
+            var runner = new WorkOffer(Resuscitation.HelpKey(p), "送藥", "ntdispatch", 400f, 1f, 0, WorkClass.Life);
+            var lease = new BoardLease { Key = offer.Key, Bot = medic, Live = true };
+            Check("有效主救可以接手，不能照顧另一個目標", OpenWork.LeaseDoes(lease, offer) && !OpenWork.LeaseDoes(lease, otherOffer));
+            lease.Live = false;
+            Check("失效主救不能壓掉空窗警報", !OpenWork.LeaseDoes(lease, offer));
+            Surgery.WithTestOperation(op, () =>
+            {
+                Check("手術已排隊但尚未接手仍須求援", Casualty.Bedside(p) == null);
+                manager.Objectives.Add(op.Objective);
+                Check("主救放手後手術接手，同一病人的事故、人手和時鐘都認得醫官",
+                    Casualty.Bedside(p) == medic && OpenWork.Carrier(offer)?.Contains(medic.Name) == true && Outcomes.CarriesOffer(offer));
+                Check("手術不能算成另一名病人的救治或同一人的送藥",
+                    OpenWork.TreatmentHand(otherOffer) != medic && OpenWork.TreatmentHand(runner) == null);
+                op.FetchId = "scalpel".ToIdentifier();
+                Check("醫官離開取工具仍須求援", OpenWork.TreatmentHand(offer) == null);
+                op.FetchId = null;
+                op.Closer = other;
+                Check("已更換收刀者時原醫官的舊動作不算接手", Casualty.Bedside(p) == null);
+                manager.Objectives.Remove(op.Objective);
+                var closer = ((HumanAIController)other.AIController).ObjectiveManager;
+                op.Objective = new AIObjectiveOperate(other, closer, op);
+                closer.Objectives.Add(op.Objective);
+                Check("收刀者實際接手後改由他負責", Casualty.Bedside(p) == other && OpenWork.TreatmentHand(offer) == other);
+                op.Finished = true;
+                Check("收刀完成後沒有新照護者就不能沿用舊手術", Casualty.Bedside(p) == null && OpenWork.TreatmentHand(offer) == null);
+            });
+        }
+    }
+
+    internal static partial class Surgery
+    {
+        /// <summary>Install one operation for this frame. Never replace a real operation or let the test objective run.</summary>
+        internal static void WithTestOperation(Op op, Action inspect)
+        {
+            ops.Add(op.Patient, op);
+            try { inspect(); }
+            finally
+            {
+                ops.Remove(op.Patient);
+                ((HumanAIController)op.Objective.character.AIController).ObjectiveManager.Objectives.Remove(op.Objective);
+            }
         }
     }
 }

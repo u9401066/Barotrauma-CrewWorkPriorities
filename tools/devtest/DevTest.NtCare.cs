@@ -132,6 +132,12 @@ namespace CrewWorkPriorities
             var medic = bots.FirstOrDefault(c => c.IsMedic);
             var patient = bots.Where(c => c != medic && !WorldState.IsCaregiver(c)).OrderByDescending(c => medic == null ? 0f : Vector2.Distance(c.WorldPosition, medic.WorldPosition)).FirstOrDefault();
             if (medic == null || patient == null) { Log($"情境 {label} 結果：略過（要一個醫師和一個不是醫師的 bot）｜通過 0、失敗 0", Color.Orange); return; }
+            if (parts.Contains("collapse"))
+            {
+                if (parts.Contains("crew")) { NtStaffedCollapse(medic, bots); }
+                else { NtCollapse(medic, patient); }
+                return;
+            }
             if (kind == "arrestsuit" && parts.Contains("bagtest")) { NtBagTest(medic, patient); return; }
             var c = NtCases[kind];
             var run = new NtRun { Kind = kind, Off = off, Patient = patient, Medic = medic };

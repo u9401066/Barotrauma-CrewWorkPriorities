@@ -1,82 +1,52 @@
-[b]Crew Work Priorities 2.27.0[/b]
-31 December 2026 · Changes since 2.26.2
+[b]Crew Work Priorities 2.27.1 · Keeping emergency care going[/b]
+Hotfix for 2.27.0.
 
-Keep your cargo racks free and let the crew keep sorting everything else. In an emergency you can see who is helping each patient, who is on the way and what is holding them up.
+With Neurotrauma, one crewmate can fetch an Ambu Bag while another heads to the patient. Open F3 and type [b]cwp_board emergency[/b] to check assignments and delays.
 
-[b]New[/b]
-[list]
-[*]In a round, open [b]ESC → CWP Settings[/b]. Choose a category or Switches only. Show descriptions below the options, or search all tabs by name, key or explanation.
-[*][b]Logistics → Cargo and racks[/b] has three switches. Suits and turret ammo boxes stay off racks by default. You can allow either separately or silence the question at trading outposts.
-[*]The crew member who treated a patient, started CPR, delivered supplies or moved them reports the action. Toggle Report care actions under medical reports.
-[*]Click Yes, No or Skip in a private crew question about cargo space, a passenger’s last dose or a batch of ore. No chat entry needed. Your settings stay in the menu.
-[*]Use [b]!cargo status[/b] to check space. At a trading outpost, [b]!cargo clear[/b] asks free hands to move gear to suitable storage. You can help. [b]!cargo skip[/b] cancels the work and reservation and stops reminders for this visit.
-[*]In F3, [b]cwp_board emergency[/b] lists the lead rescuer for each emergency, anyone bringing medicine or moving the patient, the time left when known, and reasons for delays.
-[*]Crew dialogue, chat commands and settings in Spanish for Spain (!lang es) and Latin America (!lang latam).
-[*]Your mods and cwp_mods show how CWP handles your mod list. Settings that need a missing mod are greyed out.
-[/list]
 [b]Improved[/b]
 [list]
-[*]The crew weighs travel time, skill and handover time when choosing who treats a patient. Routine blood typing makes way for emergency care. Urgent blood bank checks still run.
-[*]With Neurotrauma the crew rechecks sudden arrest, changes in oxygen and stasis, and treatments given by players. A medic can start CPR between doses without giving the next dose early.
-[*]One rotating watch covers the ship at sea and in port. An idle crewmate can walk over for a routine report. Alarms and calls for help go out immediately.
-[*]Open a cabinet and say !cabinet keep to reserve it for players. At a Home & Harbor station, the crew reports when storage is full and keeps supplies where they are needed.
+[*]When an incapacitated patient stops breathing, helpers look for a bag with a usable oxygen or Oxygenite tank. A brief rise in the patient's oxygen no longer cancels the delivery.
+[*]If the trip to a ventilator stalls for four seconds, the rescuer resumes care on the spot. The crew can retry the trip eight seconds later.
+[*]For routine decisions, a crewmate can walk over and speak before the panel opens. The 45-second timer starts when the panel is sent. Urgent questions can go straight to the player.
 [/list]
 [b]Fixed[/b]
 [list]
-[*]Real Sonar pings no longer trigger false explosion reports. Crew still respond to actual damage.
-[*]Avoid duplicate medicine runs, empty supplies and devices with too little charge. Existing donor cards are protected.
-[*]Crew can use foam on clustered breaches again and weld outside in calm conditions. A pending supply run no longer blocks a fuel change.
+[*]With Neurotrauma, rescuers stop unnecessary compressions when the patient still has a heartbeat and enough oxygen. They also wait for a pending shock before using another AED or defibrillator.
+[*]During surgery or a handoff, the work board recognizes the crewmate actually treating the patient.
+[*]Care reports distinguish missing supplies from a dose still working or treatment that has to wait.
+[*]The crew recognizes beneficial gene healing and lung inflammation from tainted genes even without NT Gene Adaptation.
+[*]Settings tabs stay in two rows and long values fit in their fields. Chat-only clients hear each question once.
 [/list]
 [b]Before you update[/b]
-[list]
-[*]Back up your save. Keep player requests, zoned storage, reshelving and work-board chores enabled to clear racks.
-[*]The crew waits for your agreement, works for up to five minutes and keeps the space free until departure after a successful clear. Mission cargo and player belongings stay put.
-[/list]
+Back up your save. For multiplayer choice panels, update CWP on both client and server.
+
 [b]Known limitations[/b]
-[list]
-[*]A mission may require specific slots. If there is nowhere safe to move gear, it stays on the rack.
-[*]Spanish, Japanese, Russian and Simplified Chinese still need native-speaker review. Spanish uses English for translated F3 lines. Some technical output remains in Chinese.
-[/list]
-Full changes https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
+Rescue tests used isolated servers with Neurotrauma. The full mod set, live multiplayer prompts and long campaigns still need play testing.
+https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/v2.27.1/CHANGELOG.md
 
 [hr]
-[b]船員工作優先度 2.27.0[/b]
-2026 年 12 月 31 日 · 自 2.26.2 以來的更新
+[b]船員工作優先度 2.27.1 · 讓急救接得上[/b]
+這次修正 2.27.0 的急救分工、請示時機和設定頁面。
 
-想留貨位運貨，可以只關潛水衣或砲塔彈藥箱上架，船員照常整理其他物品。遇到急症，也能看出誰在救人、誰去送藥，哪一步還需要幫忙。
+使用 Neurotrauma 時，一名船員趕往傷患身邊，另一人就能同時去拿甦醒球。按 F3 輸入 [b]cwp_board emergency[/b]，可查看誰在救人、誰在送物資，以及哪一步卡住了。
 
-[b]新增[/b]
-[list]
-[*]回合中開啟 [b]ESC → CWP 設定[/b]，選分類或「只看開關」。每項說明都能直接顯示在選項下方，也能用名稱、鍵名或說明跨頁搜尋。
-[*][b]後勤 → 運貨與貨架[/b] 有三個開關。潛水衣和砲塔彈藥箱預設不上架，可分別允許。靠港詢問也可單獨關掉。
-[*]騰貨位、動用最後一份乘客用藥、拆解帶回的礦石，直接在浮窗選「要／不要／略過」。45 秒沒回覆就關閉，選單設定照舊。
-[*]給藥、供氧、開始心肺復甦、交付用品、搬運傷員到達，會由動手的船員自己說。可在醫療回報關閉「回報救治動作」。
-[*]用 [b]!貨位 狀態[/b] 查空格。停靠有商店的前哨站時，打 [b]!貨位 清空[/b] 請有空的船員把裝備搬進合適的櫃子，也能一起搬。[b]!貨位 略過[/b] 取消搬運和留位，這次停靠不再提醒。
-[*]F3 輸入 [b]cwp_board emergency[/b] 查看急症分工子板，逐人列出主救人員、必要的送藥和搬運工作、已知的剩餘時限及受阻原因。
-[*]新增西班牙西語（!lang es）和拉美西語（!lang latam），涵蓋船員對話、聊天指令及設定。
-[*]「你的模組」及 cwp_mods 可查 CWP 怎麼配合已載入的模組，缺少必要模組的設定會顯示為灰色。
-[/list]
 [b]調整[/b]
 [list]
-[*]急救分工會考慮路程、技能和交給醫官接手的時間。有急症時，例行驗血暫停，血庫的緊急檢查照常。
-[*]使用 Neurotrauma 時，心跳或呼吸突然停止、缺氧程度改變、進出停滯或玩家給藥後，都會重新判斷。給藥倒數時可以先做 CPR，給藥間隔照舊。
-[*]航行和靠港共用船上輪值。有空的船員可走到你面前做日常回報。警報和求救直接傳達。
-[*]打開櫃子說「!櫃子 別動」就能保留給玩家。Home & Harbor 母港會依需求調度補給，哨站放滿了會回報缺空間。
+[*]傷患失去行動能力且停止呼吸時，幫手會找裝有可用氧氣或 Oxygenite 氣瓶的甦醒球（Ambu Bag）。傷患的氧氣值短暫回升，幫手仍會繼續送。
+[*]搬往呼吸器床位時若卡住四秒，主救會先就地急救。八秒後才可重試這趟搬運。
+[*]一般請示可由船員走近、先開口，再跳出選擇視窗。送出視窗時才開始計算 45 秒。急事可以直接請示。
 [/list]
 [b]修正[/b]
 [list]
-[*]Real Sonar 聲納脈衝不再誤報爆炸，實際傷害照常處理。
-[*]避免重複派人送藥、使用空耗材或電量不足的裝置，並保護既有的捐血卡。
-[*]密集破洞又能用泡沫手榴彈，平時也能派人到船外焊補。補給工作排隊時，反應爐仍可換棒。
+[*]使用 Neurotrauma 時，傷患仍有心跳且氧氣足夠，船員會停止不必要的胸外按壓。AED 或除顫器的電擊尚未生效時，也會暫緩重複電擊。
+[*]手術中或交接時，工作板會認出正在傷患身邊處置的船員，避免誤報無人救治。
+[*]診斷會區分真正缺貨、藥效尚在和目前不宜使用的情況。
+[*]即使沒有安裝 NT Gene Adaptation，也能辨識基因的自癒效果與受污染基因造成的肺部發炎。
+[*]設定分頁固定分兩排，較長的選項會留在欄位內。只有聊天訊息可用時，同一個問題只問一次。
 [/list]
 [b]更新前須知[/b]
-[list]
-[*]請先備份存檔。清架搬運需要開啟玩家要求、分區收納、歸位及工作板的雜務派工。
-[*]你同意後船員才搬，最多搬五分鐘，完成後留位到離港。任務貨物和玩家物品留在原處。
-[/list]
+請先備份存檔。多人遊戲要使用請示視窗，請讓客戶端與伺服器都更新 CWP。
+
 [b]已知限制[/b]
-[list]
-[*]特定運貨任務可能需要指定空位。裝備沒有安全的地方可放，就會留在貨架上。
-[*]西語、日文、俄文及簡體中文仍待母語玩家校閱。西語的 F3 訊息沿用英文，部分技術資訊仍為中文。
-[/list]
-完整更新紀錄 https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md
+急救測試使用搭配 Neurotrauma 的隔離伺服器。完整模組組合、真人多人請示和長時間戰役仍待實玩。
+https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/v2.27.1/CHANGELOG.zh-TW.md

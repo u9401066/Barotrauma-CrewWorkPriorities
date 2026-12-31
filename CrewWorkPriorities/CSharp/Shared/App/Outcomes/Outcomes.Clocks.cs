@@ -117,9 +117,9 @@ namespace CrewWorkPriorities
         /// same work (an open offer's duty included: a fire fighter or a pump duty in the room doesn't carry an unsealed
         /// breach), a bot whose current work aims at it (vanilla), a player seen on it.
         /// </summary>
-        private static bool CarriesOffer(in WorkOffer o)
+        internal static bool CarriesOffer(in WorkOffer o)
         {
-            if (Leases.Holder(o.Key) != null) { return true; }
+            if (OpenWork.LeaseDoes(Leases.Holder(o.Key), o) || OpenWork.TreatmentHand(o) != null) { return true; }
             foreach (var l in Leases.Table)
             {
                 if (OpenWork.LeaseDoes(l, o)) { return true; }

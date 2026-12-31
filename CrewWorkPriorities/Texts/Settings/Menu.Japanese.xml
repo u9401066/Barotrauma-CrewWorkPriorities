@@ -41,7 +41,7 @@
   <cwpmenu.stale>他の人が設定を変更したため、読み込み直しました。もう一度適用してください</cwpmenu.stale>
   <cwpmenu.elements>この種類は settings.xml で編集してください</cwpmenu.elements>
   <cwpmenu.section.root>基本</cwpmenu.section.root>
-  <cwpmenu.advanced.note>ここにあるのは、2.23で扱いを決めるまで残す復元スイッチと、ホスト用の管理設定です。復元スイッチをオフにすると、以前のCWPのやり方に戻ります。</cwpmenu.advanced.note>
+  <cwpmenu.advanced.note>ホスト用の管理設定です。復元スイッチをオフにすると、その機能は以前の動作に戻ります。</cwpmenu.advanced.note>
   <cwpmenu.empty>このタブに設定はありません。</cwpmenu.empty>
   <cwpmenu.nomatch>一致する設定はありません。</cwpmenu.nomatch>
   <cwpmenu.more>ほか[n]件。検索条件を絞ってください。</cwpmenu.more>

@@ -71,16 +71,16 @@ namespace CrewWorkPriorities
         /// The CPR runner's pick (2.21.0 g2; 2.22.10.1 bringacross): on the patient's side the nearest copy of any of
         /// <paramref name="ids"/>, else one over the dock in their order; <paramref name="across"/>: the copy lies over the dock.
         /// </summary>
-        internal static Item PickNearest(IReadOnlyList<Identifier> ids, in SupplyAsk ask, out SupplyMiss why, out bool across) => PickIds(ids, ask, Order.Nearest, out why, out across);
+        internal static Item PickNearest(IReadOnlyList<Identifier> ids, in SupplyAsk ask, out SupplyMiss why, out bool across, Func<Item, bool> usable = null) => PickIds(ids, ask, Order.Nearest, out why, out across, usable);
 
         /// <summary>Only over the dock, in the order of <paramref name="ids"/> (bringacross, when nothing on the treatment's side helps).</summary>
-        internal static Item PickAcross(IReadOnlyList<Identifier> ids, in SupplyAsk ask, out SupplyMiss why) => PickIds(ids, ask, Order.AcrossOnly, out why, out _);
+        internal static Item PickAcross(IReadOnlyList<Identifier> ids, in SupplyAsk ask, out SupplyMiss why, Func<Item, bool> usable = null) => PickIds(ids, ask, Order.AcrossOnly, out why, out _, usable);
 
         /// <summary>On the side of the dock where it is used only, the nearest copy of any of <paramref name="ids"/> (2.22.10.1's RescueGate.NearestTakeable).</summary>
-        internal static Item PickOnSide(IReadOnlyList<Identifier> ids, in SupplyAsk ask, out SupplyMiss why) => PickIds(ids, ask, Order.SideOnly, out why, out _);
+        internal static Item PickOnSide(IReadOnlyList<Identifier> ids, in SupplyAsk ask, out SupplyMiss why, Func<Item, bool> usable = null) => PickIds(ids, ask, Order.SideOnly, out why, out _, usable);
 
         /// <summary>The pick over identifiers (see <see cref="Order"/>).</summary>
-        private static Item PickIds(IReadOnlyList<Identifier> ids, in SupplyAsk ask, Order order, out SupplyMiss why, out bool across)
+        private static Item PickIds(IReadOnlyList<Identifier> ids, in SupplyAsk ask, Order order, out SupplyMiss why, out bool across, Func<Item, bool> usable = null)
         {
             why = SupplyMiss.Unreachable;
             across = false;
@@ -93,7 +93,10 @@ namespace CrewWorkPriorities
             {
                 var s = new Slots();
                 var copies = Copies(ids[k]);
-                for (int i = 0; i < copies.Count; i++) { Gather(copies[i], f, f.Cross, ref s); }
+                for (int i = 0; i < copies.Count; i++)
+                {
+                    if (usable == null || usable(copies[i])) { Gather(copies[i], f, f.Cross, ref s); }
+                }
                 picked[k] = s;
                 if (s.Any) { any = true; }
                 if (s.Why != SupplyMiss.None && (best == SupplyMiss.None || SupplyRules.Rank(s.Why) < SupplyRules.Rank(best))) { best = s.Why; }

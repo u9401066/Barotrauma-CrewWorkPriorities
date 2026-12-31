@@ -67,7 +67,7 @@ flowchart LR
     subgraph P["You (the player)"]
         P1["Command wheel orders<br/>(with CWP's 4 new orders)"]
         P2["Chat: !bring steel 5 / !拿 鋼 5,<br/>!cabinet, !status, !busy, !lang"]
-        P3["F3 console: cwp_status,<br/>cwp_board why, cwp_config"]
+        P3["F3 console: cwp_status,<br/>cwp_board why, cwp_config,<br/>cwp_board emergency"]
         P4["CWP Settings window (ESC)"]
     end
     subgraph C["CWP (server or host only)"]
@@ -119,6 +119,7 @@ flowchart TD
     F --> G["Vanilla objective runs"]
     O["Your order (command wheel)"] -.->|"pauses the lease; the bot<br/>asks you, never leaves your order"| G
     G --> H{"Watched every second"}
+    H -->|"transfer to a ventilator stalls"| VB["Treat in place and reassess"] --> D
     H -->|"bot stopped, left or went down"| I["Handed over to another bot<br/>(logged, cwp_board why)"]
     I --> F
     H -->|"risk too high or no way through"| J["Gave up, says why"]
@@ -217,6 +218,8 @@ switch, with its default and note, is in the [settings reference](docs/generated
   order you can audit, with one `[CWP 給藥]` line per dose and a red line only when a rule is broken. With Neurotrauma
   there is no opiate in arrest. A treatment put off is done in the next calm. In a crisis the one missing life-saver is
   made. Blood is drawn from fitting donors, typed and given.
+- **When breathing stops (2.27.1, with Neurotrauma):** a crewmate can fetch an Ambu Bag with a usable tank while the primary rescuer is on the way.
+  If the transfer to a ventilator stalls for four seconds, the crew resumes care on the spot. Open F3 and type `cwp_board emergency` to see assignments and delays.
 - **When you go down (2.25.2):** first aid where you lie, then bots carry you to a bed or operating table, if there is time for
   the trip and the operation and the way is safe; a torn aorta or carotid artery, a cardiac arrest or heavy internal bleeding is
   treated where you lie. Bots and passengers get the same rule. Someone down in a wreck, a ruin or a friendly outpost is fetched.
@@ -340,6 +343,7 @@ Allow either separately, or turn off the question at trading outposts. Zone stor
 Filter a tab by category, use **Switches only** or **Show descriptions**, or search across tabs by label, key or local explanation.
 
 When gear occupies a rack, the crew asks a human captain, host, admin or another available player, in that order.
+An idle crewmate who can reach you walks over and asks before the window opens. With speech muted, the window opens directly.
 Selecting a cargo mission can prompt one reminder. Use `!cargo status`, `!cargo clear` or `!cargo skip`.
 Free hands move eligible gear to suitable storage for up to five minutes. Success holds space until departure.
 `!cargo skip` cancels the job and reminders for this stop. Mission crates and player belongings stay put.
@@ -438,7 +442,7 @@ page (`docs/images/cards/`). The Mermaid sources, with the files each was checke
 - **Off means vanilla.** Every behaviour has its own switch, and its note in `priorities.xml` says what false does. The
   root `enabled` is the master switch, applied at the next round start. `<Board mode="off" />` hands the whole work board
   to vanilla.
-- **Kept switches:** the tab **Advanced (kept until 2.23 decides)** lists 48 restore switches that are still undecided. Their false
+- **Kept switches:** the tab **Advanced** lists the remaining restore switches. Their false
   branch runs the 2.22.8 behaviour. Switches retired in earlier versions are always on, and an old settings file that
   still sets one gets one note per server start.
 - **A quieter console:** only problems and key lines print by default. `cwp_log <area> detail` opens an area's detail
@@ -503,6 +507,7 @@ What such a log holds, drawn: 160 seconds of a round played with 2.25.2, from `t
   repaired in 2.26.0, the rest are planned for later.
   2.26.1 was played in three rounds (12-24, 55 minutes, one player with ten bots and about 77 mods): no exception; it drove 2.26.2.
   2.26.2 was started on a test server without a station.
+- **2.27.1** rescue changes were tested with several simultaneous injuries on isolated Neurotrauma servers. The full mod set and live multiplayer still need play testing.
 - **2.27.0** ran focused scenarios on isolated servers. A human client, multiplayer prompts and a full campaign visit to a station still need play testing.
 - **Speed, measured with ten bots:** 2.25.2 took 3.6 % (at sea) and 3.8 % (docked) of the server's time, 2.26.1 2.7 % at sea and 3.8 % docked at a big
   station under a long alarm. Other programs were busy on the same PC in some of these rounds. The goal is under 1.5 %, and it is not reached yet.

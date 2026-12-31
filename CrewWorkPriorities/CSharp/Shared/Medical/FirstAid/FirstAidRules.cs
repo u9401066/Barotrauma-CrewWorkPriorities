@@ -42,6 +42,10 @@ namespace CrewWorkPriorities
                 if (!Config.IsAuthority) { return; }
                 MemoSuitable.Run(__instance, treatmentSuitability, user, limb, ignoreHiddenAfflictions, checkTreatmentThreshold,
                     checkTreatmentSuggestionThreshold, predictFutureDuration);
+                if (!ignoreHiddenAfflictions && treatmentSuitability.Count > 0)
+                {
+                    NeurotraumaCare.WaitForShock(__instance.Character, user, treatmentSuitability);
+                }
             }
             catch (Exception e) { ModLog.Error("GetSuitableTreatments", e); }
             finally { Perf.SampleEnd(TreatmentsSlot, sampled); }

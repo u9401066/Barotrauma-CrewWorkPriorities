@@ -1184,8 +1184,6 @@
   <!-- Integrations/ImprovedHusks/medical.xml -->
   <cwptext.487a1388>薬はない。頭に取り付かれたら誰かに引きはがしてもらう</cwptext.487a1388>
   <cwptext.b66d3045>解毒剤はない：約 3 分後に完全に動けなくなる。75 以上でハスク感染を伴う（calyxanide を使う）</cwptext.b66d3045>
-  <!-- Integrations/NTGeneAdaptation/medical.xml -->
-  <cwptext.50a31147>汚染された遺伝子が原因：その遺伝子を遺伝子スプライサーから外す</cwptext.50a31147>
   <!-- Integrations/NTMedicalRecords/medical.xml -->
   <cwptext.fffed492>カルテ端末は治療ではない：患者に使っても使用者にカルテが開くだけ（ボットには画面がなく何も起きない）</cwptext.fffed492>
   <!-- Integrations/NTMissionExpansion/medical.xml -->
@@ -1920,8 +1918,8 @@
   <cwptext.1ad8b651>[0]が迫っています。いったん下がって、後で[1]を助けに行きます！</cwptext.1ad8b651>
   <cwptext.643bf9dd>援護してください、[0]の治療に行きます！</cwptext.643bf9dd>
   <!-- Medical/FirstAid/RescueGate.Missing.cs -->
+  <cwptext.1e658876>[0] 艦内に[1]個（[2]）</cwptext.1e658876>
   <cwptext.27182cae>製作機か分解機の取り出し口の中</cwptext.27182cae>
-  <cwptext.4c341592>艦内</cwptext.4c341592>
   <cwptext.58819df8>[0]に合う血液パックがない</cwptext.58819df8>
   <cwptext.60d3b12e>MOD対応の情報：ボットはこの使い方をしない</cwptext.60d3b12e>
   <cwptext.6d559a52>ドッキングの反対側にあり、運搬中</cwptext.6d559a52>
@@ -1957,6 +1955,8 @@
   <cwptext.ff2fcade>受け取った</cwptext.ff2fcade>
   <cwptext.ff7afb3e>手の届く救命用品がない</cwptext.ff7afb3e>
   <!-- Medical/FirstAid/Resuscitation.RunnerTask.cs -->
+  <cwptext.6486a35d>[0]に人工呼吸が必要</cwptext.6486a35d>
+  <cwptext.6b999a62>人工呼吸の支援を再評価</cwptext.6b999a62>
   <cwptext.7025698c>ボードの手伝いの仕事はバニラに任せる</cwptext.7025698c>
   <cwptext.70ca8805>bringacross がオフ</cwptext.70ca8805>
   <cwptext.7901a13c>もう心肺蘇生は必要ない</cwptext.7901a13c>
@@ -2728,5 +2728,6 @@
   <!-- Work/StockTargets/StockTargets.Sea.cs -->
   <cwptext.76dd5294>空容器[0]個、[1]個は再利用可能</cwptext.76dd5294>
   <!-- medical.xml -->
+  <cwptext.50a31147>汚染された遺伝子が原因：その遺伝子を遺伝子スプライサーから外す</cwptext.50a31147>
   <cwptext.df33a842>切断の傷：10 以下なら毎秒 0.5 ずつ自然に減る。出血と痛みに対処する</cwptext.df33a842>
 </infotexts>

@@ -1184,8 +1184,6 @@
   <!-- Integrations/ImprovedHusks/medical.xml -->
   <cwptext.487a1388>лекарства нет; снять с головы должен помочь кто-то другой</cwptext.487a1388>
   <cwptext.b66d3045>противоядия нет: примерно через 3 минуты полная неподвижность; выше 75 приносит заражение хаском (нужен calyxanide)</cwptext.b66d3045>
-  <!-- Integrations/NTGeneAdaptation/medical.xml -->
-  <cwptext.50a31147>вызвано испорченным геном: вынуть этот ген из генного сплайсера</cwptext.50a31147>
   <!-- Integrations/NTMedicalRecords/medical.xml -->
   <cwptext.fffed492>планшет с историей болезни не лечит: на пациенте он лишь открывает запись тому, кто его применил (у бота нет экрана, ничего не будет)</cwptext.fffed492>
   <!-- Integrations/NTMissionExpansion/medical.xml -->
@@ -1920,8 +1918,8 @@
   <cwptext.1ad8b651>Сюда идет [0], отхожу, а потом вернусь и помогу. Держись, [1]!</cwptext.1ad8b651>
   <cwptext.643bf9dd>Прикройте, иду лечить! Пациент: [0]!</cwptext.643bf9dd>
   <!-- Medical/FirstAid/RescueGate.Missing.cs -->
+  <cwptext.1e658876>[0] на борту [1] ([2])</cwptext.1e658876>
   <cwptext.27182cae>в выходной ячейке фабрикатора или деконструктора</cwptext.27182cae>
-  <cwptext.4c341592>на борту</cwptext.4c341592>
   <cwptext.58819df8>нет подходящего пакета крови ([0])</cwptext.58819df8>
   <cwptext.60d3b12e>по данным поддержки мода боты так это не применяют</cwptext.60d3b12e>
   <cwptext.6d559a52>по ту сторону стыковки, уже несут</cwptext.6d559a52>
@@ -1957,6 +1955,8 @@
   <cwptext.ff2fcade>уже в руках</cwptext.ff2fcade>
   <cwptext.ff7afb3e>средства спасения не достать</cwptext.ff7afb3e>
   <!-- Medical/FirstAid/Resuscitation.RunnerTask.cs -->
+  <cwptext.6486a35d>[0] нуждается в вентиляции лёгких</cwptext.6486a35d>
+  <cwptext.6b999a62>Повторная оценка помощи с вентиляцией лёгких</cwptext.6b999a62>
   <cwptext.7025698c>делами доски о помощи занимается ванильная игра</cwptext.7025698c>
   <cwptext.70ca8805>bringacross выключено</cwptext.70ca8805>
   <cwptext.7901a13c>реанимация больше не нужна</cwptext.7901a13c>
@@ -2728,5 +2728,6 @@
   <!-- Work/StockTargets/StockTargets.Sea.cs -->
   <cwptext.76dd5294>пустая тара: [0], в переработку [1]</cwptext.76dd5294>
   <!-- medical.xml -->
+  <cwptext.50a31147>вызвано испорченным геном: вынуть этот ген из генного сплайсера</cwptext.50a31147>
   <cwptext.df33a842>рана от ампутации: при 10 и ниже само убывает на 0,5 в секунду; лечить кровотечение и боль</cwptext.df33a842>
 </infotexts>

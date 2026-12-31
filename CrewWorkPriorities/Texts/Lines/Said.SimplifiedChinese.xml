@@ -1184,8 +1184,6 @@
   <!-- Integrations/ImprovedHusks/medical.xml -->
   <cwptext.487a1388>没有药；头被附身要有人帮忙推开</cwptext.487a1388>
   <cwptext.b66d3045>没有解药：约 3 分钟后完全不能动；75 以上会带来皮虫感染（用 calyxanide）</cwptext.b66d3045>
-  <!-- Integrations/NTGeneAdaptation/medical.xml -->
-  <cwptext.50a31147>污染的基因造成的：把那个基因从基因拼接器取下</cwptext.50a31147>
   <!-- Integrations/NTMedicalRecords/medical.xml -->
   <cwptext.fffed492>病历平板不是治疗：用在病人身上只会替使用者打开病历（bot 没有画面，什么都不会发生）</cwptext.fffed492>
   <!-- Integrations/NTMissionExpansion/medical.xml -->
@@ -1920,8 +1918,8 @@
   <cwptext.1ad8b651>[0]逼近，我先退开，等一下再上去救[1]！</cwptext.1ad8b651>
   <cwptext.643bf9dd>掩护我，我上去治疗[0]！</cwptext.643bf9dd>
   <!-- Medical/FirstAid/RescueGate.Missing.cs -->
+  <cwptext.1e658876>[0] 船上 [1]（[2]）</cwptext.1e658876>
   <cwptext.27182cae>在制造机或分解机的成品槽</cwptext.27182cae>
-  <cwptext.4c341592>船上 </cwptext.4c341592>
   <cwptext.58819df8>没有合 [0] 的血袋</cwptext.58819df8>
   <cwptext.60d3b12e>整合事实：bot 不这样用</cwptext.60d3b12e>
   <cwptext.6d559a52>在码头另一侧，正在送过来</cwptext.6d559a52>
@@ -1957,6 +1955,8 @@
   <cwptext.ff2fcade>拿到了</cwptext.ff2fcade>
   <cwptext.ff7afb3e>没有拿得到的救命品</cwptext.ff7afb3e>
   <!-- Medical/FirstAid/Resuscitation.RunnerTask.cs -->
+  <cwptext.6486a35d>[0] 需要通气</cwptext.6486a35d>
+  <cwptext.6b999a62>重新评估通气支援</cwptext.6b999a62>
   <cwptext.7025698c>工作板的帮忙交给原版</cwptext.7025698c>
   <cwptext.70ca8805>bringacross 关了</cwptext.70ca8805>
   <cwptext.7901a13c>不用 CPR 了</cwptext.7901a13c>
@@ -2728,5 +2728,6 @@
   <!-- Work/StockTargets/StockTargets.Sea.cs -->
   <cwptext.76dd5294>空罐 [0] 个，[1] 可回收</cwptext.76dd5294>
   <!-- medical.xml -->
+  <cwptext.50a31147>污染的基因造成的：把那个基因从基因拼接器取下</cwptext.50a31147>
   <cwptext.df33a842>截肢的创伤：10 以下每秒自己退 0.5；处理出血与止痛</cwptext.df33a842>
 </infotexts>

@@ -90,6 +90,7 @@ namespace CrewWorkPriorities
         internal static void LifeFirst(Character patient, Character user, Dictionary<Identifier, float> list)
         {
             if (!Settings.LifeFirst || patient == null || user == null || patient == user || list.Count == 0 || !LifeCase(patient)) { return; }
+            NeurotraumaCare.AirwayOrder(patient, user, list);
             var savers = new HashSet<Identifier>();
             foreach (var id in LifeAfflictions(patient)) { savers.UnionWith(SaversFor(id)); }
             var life = list.Where(p => p.Value > 0f && savers.Contains(p.Key)).Select(p => p.Key).ToList();

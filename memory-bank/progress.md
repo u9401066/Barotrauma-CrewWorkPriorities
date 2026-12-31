@@ -1,8 +1,15 @@
 # Progress
 
-> 中文摘要：2.27.0 包含設定說明、貨位、一次性決策與緊急分工。其餘 2.27 計畫留待實玩核對，敵船船員和 PvP 排在 2.28。
+> 中文摘要：2.27.1 補強重傷接手、送藥與移床，2.27.0 包含設定說明、貨位、一次性決策與緊急分工。其餘 2.27 計畫留待實玩核對，敵船船員和 PvP 排在 2.28。
 
 ## Done
+
+### 2.27.1 (2026-12-31)
+
+- [x] **Emergency care (G76).** In three NT CS 2.1.2 sandbox rounds before the last shock and bedside changes, the mixed-injury patient was awake and breathing through 300 s. First stable samples at 134, 131 and 137 s. Checked delivery ownership, the transfer timeout, compression timing, bag inserts and overlapping treatment limits. Partial mod set, normal battery, no player, no campaign load. Residual organ injuries still require care.
+- [x] **Handoffs.** Count active bedside treatment for the same patient. Guard against a second shock while the first takes effect. Eight checks passed on a live server, including an empty device and delayed AED response.
+- [x] **NT CS integrations.** Trace the incision stun to its source and the concentrated injector to the EA NTCS override. Cover a change of actor, a real hit, a closed incision and the dose thresholds in the dispatch scenario.
+- [x] **Player interface.** Settings tabs, long labels, private crew questions and gene treatment rules. Keep the existing Workshop introduction and carry the 2.26.2 changes into the combined update for readers coming from 2.26.1.
 
 ### 2.27.0 (2026-12-31)
 
@@ -180,6 +187,8 @@ shipped; the owner tests in play.
   the LuaCs plugin (2.6.0).
 
 ## Doing
+
+- [ ] **2.27 follow-up.** Verify routine speech before the decision panel, cargo unloading and the last settings tabs. Repeat the port check in a campaign. Check genetic effects with and without NT Gene Adaptation.
 
 - [ ] **2.27.0, sonar pings** (2026-12-31, `fix/sonar-pings`). Real Sonar 2.1.1 uses six explosion effects for
   the two ping modes on three terminals. Its data-only adapter lists the pulse effects. Detection tests include

@@ -1184,8 +1184,6 @@
   <!-- Integrations/ImprovedHusks/medical.xml -->
   <cwptext.487a1388>no hay medicamento. Alguien debe ayudar a desprenderlo de la cabeza</cwptext.487a1388>
   <cwptext.b66d3045>no hay antídoto. Tras unos 3 minutos provoca parálisis total. Por encima de 75 causa infección de vaina (usar calixanidato)</cwptext.b66d3045>
-  <!-- Integrations/NTGeneAdaptation/medical.xml -->
-  <cwptext.50a31147>causado por un gen contaminado: retira ese gen del empalmador genético</cwptext.50a31147>
   <!-- Integrations/NTMedicalRecords/medical.xml -->
   <cwptext.fffed492>la tableta de historias clínicas no sirve como tratamiento. Al usarla con un paciente solo se abre su historial para quien la usa (los bots no tienen pantalla y no ocurre nada)</cwptext.fffed492>
   <!-- Integrations/NTMissionExpansion/medical.xml -->
@@ -1920,8 +1918,8 @@
   <cwptext.1ad8b651>¡Se acerca [0], me retiro un momento y luego iré a ayudar a [1]!</cwptext.1ad8b651>
   <cwptext.643bf9dd>¡Cúbreme, voy a atender a [0]!</cwptext.643bf9dd>
   <!-- Medical/FirstAid/RescueGate.Missing.cs -->
+  <cwptext.1e658876>[0] a bordo [1] ([2])</cwptext.1e658876>
   <cwptext.27182cae>en la ranura de salida de un fabricador o deconstructor</cwptext.27182cae>
-  <cwptext.4c341592>a bordo</cwptext.4c341592>
   <cwptext.58819df8>no hay bolsas de sangre compatibles con [0]</cwptext.58819df8>
   <cwptext.60d3b12e>una integración indica que los bots no lo usan así</cwptext.60d3b12e>
   <cwptext.6d559a52>al otro lado del muelle, ya viene de camino</cwptext.6d559a52>
@@ -1957,6 +1955,8 @@
   <cwptext.ff2fcade>ya lo tiene</cwptext.ff2fcade>
   <cwptext.ff7afb3e>no hay suministros vitales al alcance</cwptext.ff7afb3e>
   <!-- Medical/FirstAid/Resuscitation.RunnerTask.cs -->
+  <cwptext.6486a35d>[0] necesita ventilación asistida</cwptext.6486a35d>
+  <cwptext.6b999a62>Reevaluar el apoyo respiratorio</cwptext.6b999a62>
   <cwptext.7025698c>el juego base gestiona las tareas de ayuda del tablero de tareas</cwptext.7025698c>
   <cwptext.70ca8805>bringacross está desactivado</cwptext.70ca8805>
   <cwptext.7901a13c>ya no hace falta la RCP</cwptext.7901a13c>
@@ -2728,5 +2728,6 @@
   <!-- Work/StockTargets/StockTargets.Sea.cs -->
   <cwptext.76dd5294>[0] envases vacíos, [1] para reciclar</cwptext.76dd5294>
   <!-- medical.xml -->
+  <cwptext.50a31147>causado por un gen contaminado: retira ese gen del empalmador genético</cwptext.50a31147>
   <cwptext.df33a842>herida por amputación: a partir de 10 o menos disminuye por sí sola 0,5 por segundo. Hay que tratar el sangrado y el dolor</cwptext.df33a842>
 </infotexts>

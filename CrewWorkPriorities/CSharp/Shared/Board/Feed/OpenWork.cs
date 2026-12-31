@@ -1,6 +1,7 @@
 // 2.21.1 (S1, review fixes 2): who is on an offer's work, matched on the work and not the room; one rule for the backlog
 // (人手) and the clock watch (時鐘沒人扛), so the two never disagree about an open offer.
 using Barotrauma;
+using System;
 using System.Linq;
 
 namespace CrewWorkPriorities
@@ -14,13 +15,22 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static class OpenWork
     {
+        /// <summary>Wired by App: active treatment that has taken over from the Treat lease.</summary>
+        internal static Func<Character, Character> Bedside;
+
+        /// <summary>Only the patient's primary offer. Its runner or a second patient's offer still needs a separate hand.</summary>
+        internal static Character TreatmentHand(in WorkOffer o) =>
+            o.Key.Kind == WorkKind.Treat && o.Key.Sub == 0 && o.Key.Target > 0 && o.Key.Target <= ushort.MaxValue &&
+            Entity.FindEntityByID((ushort)o.Key.Target) is Character p ? Bedside?.Invoke(p) : null;
+
         /// <summary>Vanilla's tag of a fire extinguisher.</summary>
         private static readonly Identifier ExtinguisherTag = "fireextinguisher".ToIdentifier();
 
         /// <summary>Who carries the offer's work now, in words ("Bot1 的租約", "Bot2（原版）", "玩家 Player1"); null: nobody.</summary>
         internal static string Carrier(in WorkOffer o)
         {
-            if (Leases.Holder(o.Key) is BoardLease holder) { return $"{holder.Bot?.Name} 的租約"; }
+            if (TreatmentHand(o) is Character hand) { return $"{hand.Name} 治療中"; }
+            if (Leases.Holder(o.Key) is BoardLease holder && LeaseDoes(holder, o)) { return $"{holder.Bot?.Name} 的租約"; }
             foreach (var l in Leases.Table)
             {
                 if (LeaseDoes(l, o)) { return $"{l.Bot?.Name} 的租約"; }
@@ -37,8 +47,14 @@ namespace CrewWorkPriorities
             return null;
         }
 
+        /// <summary>Only an active, able holder can cover a casualty. A parked assignment still needs another hand.</summary>
+        internal static Character CareHolder(BoardLease lease) =>
+            lease != null && lease.Live && lease.State != LeaseState.Parked &&
+            lease.Bot is Character c && !c.Removed && !c.IsDead && !c.IsIncapacitated ? c : null;
+
         /// <summary>A live lease does the offer's work (same kind and target; a damage-control duty: the same duty).</summary>
-        internal static bool LeaseDoes(BoardLease l, in WorkOffer o) => l != null && l.Live && WorkKey.SameWork(l.Key, o.Key);
+        internal static bool LeaseDoes(BoardLease l, in WorkOffer o) =>
+            l != null && l.Live && WorkKey.SameWork(l.Key, o.Key) && (o.Key.Kind != WorkKind.Treat || CareHolder(l) != null);
 
         /// <summary>
         /// What a bot's current work aims at (Executor.AimOf) is the offer's work: a fire's room for a fire; its target for

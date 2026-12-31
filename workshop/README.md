@@ -51,27 +51,51 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
 6. The GitHub description: `gh repo edit --description "<the description line of github-about.txt>"` and
    `--add-topic <topic>` for each topic.
 
-## What to upload for 2.26.2
+## What to upload for 2.27.1
 
-Steam has 2.26.1 (uploaded 2026-12-24), with the new description on the Traditional Chinese page only: paste it on the English page too (*Edit title & description*, language English), and take the old tags off.
+The [Workshop change notes](https://steamcommunity.com/sharedfiles/filedetails/changelog/3860369128) cover changes since 2.27.0.
+Keep the 2.27 introduction and existing gallery. The hotfix focuses on coordinated rescues, settings and the timing of crew questions.
 
-| # | What | From |
+Which files go to the game and which go to the website?
+
+```mermaid
+flowchart LR
+    A[LocalMods 2.27.1] --> G[In-game Publish tab]
+    B[Change note and preview] --> G
+    C[Description] --> G
+    C --> S[Steam page in English and Traditional Chinese]
+    D[Gameplay from the released version] --> S
+    E[Repository description and topics] --> H[GitHub About]
+```
+
+What can stop this update before upload?
+
+```mermaid
+flowchart TD
+    V{Installed version matches 2.27.1?}
+    V -->|No| Stop[Stop and check the package]
+    V -->|Yes| T{Release checks complete?}
+    T -->|No| Stop
+    T -->|Yes| U[Update the existing Workshop item]
+    U --> C[Verify the subscribed copy and both language pages]
+```
+
+| Where | File | What to check |
 | --- | --- | --- |
-| 1 | The mod itself, title exactly `Crew Work Priorities` | `LocalMods/CrewWorkPriorities`, after `tools/install-to-game.ps1` (2.26.2) |
-| 2 | Change note, what is new since 2.26.1 | `workshop/changenote.txt` |
-| 3 | Description, with two diagrams: push `main` to GitHub first, they are read from there | `workshop/description.bbcode` |
-| 4 | Preview | `workshop/preview.gif` |
-| 5 | Gallery: the three films (`docs/images/demos/`: mining, escort, first-aid), six picture stories, then the thirteen cards (their footer says 2.26.2) in place of the old ones, in the order below | `docs/images/scenes/`, `docs/images/cards/` |
-| 6 | The GitHub description | `workshop/github-about.txt` |
+| In-game Publish tab | `LocalMods/CrewWorkPriorities/filelist.xml` | The version is `2.27.1`. Keep the package name `Crew Work Priorities` and the existing Workshop item. |
+| Change notes | `workshop/changenote.txt` | One bilingual announcement covering changes since the prior Workshop upload. |
+| English and Traditional Chinese pages | `workshop/description.bbcode` | Paste the bilingual text on both pages. Check that the two diagram links open. |
+| Preview | `workshop/preview.gif` | Keep the existing cover if unchanged. |
+| Gallery | Gameplay from the released version | Lead with the emergency care demonstration. Label staged injuries, supplies and cuts. Identify the version shown in each clip. |
+| GitHub About | `workshop/github-about.txt` | Use the description and topics separately. |
 
-After the first played evening of 2.26.2: the testing line in the description.
+Update the testing note after a regular campaign session. The sandbox demonstration covers a specific patient and set of supplies.
 
 ## Gallery images
 
-The game's publish tab takes only the preview. The gallery is edited on the Workshop item's page in Steam: **Add/edit
-images & videos**, upload the pictures in the order below, then save: the stories first, because they show what the crew
-does, then the diagrams, which show how it is decided. Each is a 1920x1080 PNG under 1 MiB. The stories say "Illustration,
-not gameplay" and the cards "Diagram / 示意圖": drawings of what the code does at that version, never screenshots
+The game’s publish tab takes the preview. Use **Add/edit images & videos** on the Workshop page for the gallery.
+The following illustrations and diagrams are optional reference material. Select only pictures that match the current release and check each card footer before uploading.
+The illustrated scenes and diagrams are labelled separately from real gameplay
 (Constitution Art. 24, [bylaw docs-visual](../.github/bylaws/docs-visual.md) Articles 8 and 9).
 
 | Order | Picture | Title | 標題 |
@@ -122,10 +146,9 @@ powershell.exe -NoProfile -File tools\make-cards.ps1 -Only work-board
 Commit the source with its PNG, its card and both manifests (the hook's `DIAGRAMS` check); after the release, replace
 that card in the gallery. The source format is in [docs/diagrams/README.md](../docs/diagrams/README.md).
 
-## Screenshots for the owner to take
+## Additional gameplay screenshots
 
-The Workshop page and the README carry no screenshot until the owner takes real ones in play (Constitution Art. 24: no
-invented demo). Press F12 in Steam during a round; each shot below shows something the description names.
+Use screenshots from a real round and describe any staged conditions (Constitution Art. 24). Press F12 in Steam during a round to capture the following examples.
 
 | # | Shot | Where it is used |
 | --- | --- | --- |

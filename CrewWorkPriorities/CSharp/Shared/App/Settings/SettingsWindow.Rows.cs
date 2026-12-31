@@ -61,7 +61,7 @@ namespace CrewWorkPriorities
                 AddNote(list, Notice().Item1);
                 return list;
             }
-            if (tab == SettingTab.Advanced) { AddNote(list, Text("cwpmenu.advanced.note", "這一頁是暫留的還原開關（2.23 決定去留）和主機的維運設定；關掉一項還原開關就回到上一版 CWP 的做法。")); }
+            if (tab == SettingTab.Advanced) { AddNote(list, Text("cwpmenu.advanced.note", "這裡可調整主機維護選項。關閉個別還原開關，該項功能就會沿用舊版做法。")); }
             var rows = (snapshot.Rows ?? Array.Empty<SettingRow>()).Where(r => r.Tab == tab).ToList();
             rows = FilterTab(list, tab, rows);
             // 2.25.0: what the cabinet at hand is for (not while the server has it switched off).
@@ -187,7 +187,8 @@ namespace CrewWorkPriorities
                     drop.OnSelected = (c, o) => Guard("修改設定", () => Stage(view, o as string));
                     break;
                 default:
-                    var box = new GUITextBox(rect, row.Type == SettingType.Ids ? IdsShown(value) : value ?? "") { Enabled = mayEdit };
+                    string shown = row.Type == SettingType.Ids ? IdsShown(value) : value ?? "";
+                    var box = new GUITextBox(rect, shown) { Enabled = mayEdit, OverflowClip = true, ToolTip = shown };
                     box.OnTextChanged += (b, t) => Guard("修改設定", () => Stage(view, t));
                     box.OnDeselected += (b, k) => Guard("修改設定", () => Stage(view, b.Text));
                     box.OnEnterPressed = (b, t) => Guard("修改設定", () => b.Deselect());

@@ -187,6 +187,9 @@
 <Medical>
   <!-- 原版（核心套件的名稱是 Vanilla，任何模組組合都會讀）。 -->
   <Pack mod="Vanilla">
+    <!-- Content/AfflictionsGeneticMaterial.xml 這兩種效果不需要另裝 NT Gene Adaptation。 -->
+    <Ignore affliction="healdamage" why="基因拼接器裡的基因（有益的效果）" />
+    <Chronic affliction="inflamedlung" note="污染的基因造成的：把那個基因從基因拼接器取下" />
     <!-- 抗生素的副作用（原版和 Neurotrauma 都有）：不扣生命，只讓喝醉的影響變大，每秒 −1 自己會退。
          以前治療完的「還剩」會說「酒精敏感 27（不知道怎麼治）」 -->
     <Ignore affliction="drunkweakness" why="抗生素的副作用（酒精敏感），不扣生命，自己會退" />
@@ -215,6 +218,7 @@
   <Include file="Integrations/DeepSeaWarfare/medical.xml" />
 
   <Include file="Integrations/EnhancedArmaments/medical.xml" />
+  <Include file="Integrations/EnhancedArmaments/NTCS/medical.xml" />
 
   <Include file="Integrations/ArtifactsAndRuins/medical.xml" />
 

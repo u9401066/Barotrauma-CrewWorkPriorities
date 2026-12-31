@@ -1,8 +1,14 @@
 # Active Context
 
-> 中文摘要：2.27.0 聚焦設定與分工，回合中的一次性決定另走船員請示。真人視窗、多人工坊組合和整晚效能仍待實玩。
+> 中文摘要：2.27.1 補強救援交接與電擊判定，2.27.0 聚焦設定與分工，回合中的一次性決定另走船員請示。真人視窗、多人工坊組合和整晚效能仍待實玩。
 
 ## Current focus
+
+- **Workshop.** Preserve the bilingual 2.27.0 introduction, examples and diagram order. Keep the combined change note back to 2.26.2 for readers coming from 2.26.1. Verify the installed version before the owner uploads. Use footage from the published build.
+
+- **2.27.1, 2026-12-31 (G76).** Confirm bedside work through a change of surgeon. Check that a spent battery delays the next shock on that patient while other care continues. A runner can bring a loaded bag during the approach. Check the runner, item and recipient through pickup. Once oxygen is up, stop unnecessary compressions, allow eligible brain treatment and follow torso damage through recovery. Use the five-minute NT case in [TESTING](../docs/TESTING.md). Further play should check the full mod set, a player helping and supplies for rib fixation.
+
+- **2.27 follow-up.** Check the two-row settings tabs and the private question in an isolated client. Keep urgent requests immediate and recheck cancellation before showing a delayed panel.
 
 - **2.27.0, 2026-12-31.** Settings, emergency dispatch and single-action questions. Run the controlled NT scenario with the NT character marker intact. Verify the panel with two clients, compare recordings with the same crew and installed packages, and have speakers of both Spanish variants review the text.
 

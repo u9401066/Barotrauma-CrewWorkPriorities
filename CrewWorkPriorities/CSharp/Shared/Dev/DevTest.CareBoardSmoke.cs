@@ -21,6 +21,7 @@ namespace CrewWorkPriorities
             Check("醫藥 (a)：每個病人只有一個 Treat 工作", a == null, a ?? "");
             string b = CarePlan.CheckReasons(now);
             Check("醫藥 (b)：每個「沒人治」都有一個原因（來源：計畫）", b == null, b ?? "");
+            if (Fixes.CareMissingNow.On) { MissingCareWords(); }
             string e = CarePlan.CheckRuns(now);
             Check("醫藥 (e)：每個有生命危險的計畫都有傷患事故，沒有治療工作的事故不會一直開著", e == null, e ?? "");
             if (Fixes.CareCraftInCrisis.On)
@@ -34,6 +35,27 @@ namespace CrewWorkPriorities
             string k = Teamwork.CarryScanGap();
             Check("醫藥 (k)：工作板算抬人（開或影子）時，抬人掃描有發出抬人工作", k == null, k ?? "");
             PatchDietSmoke();
+        }
+
+        /// <summary>Replay the 2.27 report in which the first three findings hid the actual supply problem.</summary>
+        private static void MissingCareWords()
+        {
+            var rows = new List<(RescueGate.Miss Why, string Text)>
+            {
+                (RescueGate.Miss.NotNow, "禁忌"), (RescueGate.Miss.NotNow, "等藥效"), (RescueGate.Miss.Watched, "觀察中")
+            };
+            string waiting = RescueGate.ReasonLine(rows, out var first);
+            rows.Add((RescueGate.Miss.NoneAboard, "船上沒有"));
+            string stock = RescueGate.ReasonLine(rows, out var missing);
+            rows.Insert(0, (RescueGate.Miss.Locked, "拿不到"));
+            string both = RescueGate.ReasonLine(rows, out var blocked);
+            rows.Add((RescueGate.Miss.NoneAboard, "缺第二種"));
+            rows.Add((RescueGate.Miss.InPocket, "別人身上"));
+            string capped = RescueGate.ReasonLine(rows, out _);
+            Check("醫藥：第四項缺貨不被禁忌與等待遮住，只有等待時不報缺藥",
+                !RescueGate.NeedsSupply(first) && waiting == "禁忌；等藥效；觀察中" &&
+                missing == RescueGate.Miss.NoneAboard && stock == "船上沒有" && blocked == missing && both == "船上沒有；拿不到" &&
+                capped == "船上沒有；缺第二種；拿不到", $"等待 {waiting}、缺貨 {stock}、缺貨與受阻 {both}、前三項 {capped}");
         }
 
         /// <summary>
