@@ -81,7 +81,6 @@ namespace CrewWorkPriorities
             BoardConsole.TeamReport = Escort.TeamReport;
             BoardConsole.BattleReport = Gunnery.BattleReport;
             BoardConsole.AssaultReport = Boarding.AssaultReport;
-            BoardConsole.RetrievalSource = (int)ErrandSource.OutsideRescue;
             BoardConsole.Check = DevTest.LiveCheck;
             BoardConsole.CheckSteps = DevTest.LiveSteps;
         }

@@ -53,6 +53,7 @@ namespace CrewWorkPriorities
             if (intent == Intent.Skip)
             {
                 s.Decided = true;
+                s.Unsettled.Clear();
                 s.Held = false;
                 s.Deadline = 0;
                 s.OrderedBy = null;

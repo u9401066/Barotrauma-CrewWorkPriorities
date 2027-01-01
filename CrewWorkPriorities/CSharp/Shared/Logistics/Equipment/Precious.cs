@@ -73,13 +73,15 @@ namespace CrewWorkPriorities
 
         public static void ClearCache() => prefabs.Clear();
 
-        public static bool IsPrecious(Item item)
+        public static bool IsPrecious(Item item) => IsProtectedType(item?.Prefab);
+
+        internal static bool IsProtectedType(ItemPrefab prefab)
         {
-            if (item?.Prefab == null || Settings.Items.Length == 0) { return false; }
-            if (!prefabs.TryGetValue(item.Prefab, out bool precious))
+            if (prefab == null || Settings.Items.Length == 0) { return false; }
+            if (!prefabs.TryGetValue(prefab, out bool precious))
             {
-                precious = Settings.Items.Any(id => item.Prefab.Identifier == id || item.Prefab.Tags.Contains(id));
-                prefabs[item.Prefab] = precious;
+                precious = Settings.Items.Any(id => prefab.Identifier == id || prefab.Tags.Contains(id));
+                prefabs[prefab] = precious;
             }
             return precious;
         }

@@ -26,10 +26,26 @@ namespace CrewWorkPriorities
         internal static bool Claim(Item item, WorkKey by)
         {
             if (item == null || item.Removed) { return false; }
-            if (Claimed(item, out var other) && !other.Equals(by)) { return false; }
-            if (claims.Count > 128) { claims.Clear(); }
+            bool held = Claimed(item, out var other);
+            if (held && !other.Equals(by)) { return false; }
+            // A large crew may still be fetching every copy. Sweep stale entries in batches as the table grows.
+            if (!held && claims.Count >= 128 && claims.Count % 32 == 0) { PruneClaims(); }
             claims[item] = (by, GameClock.Now);
             return true;
+        }
+
+        private static bool Lapsed(Item item, double at) =>
+            item.Removed || GameClock.Now - at >= ClaimSeconds || item.GetRootInventoryOwner() is Character;
+
+        private static void PruneClaims()
+        {
+            List<Item> stale = null;
+            foreach (var entry in claims)
+            {
+                if (Lapsed(entry.Key, entry.Value.At)) { (stale ??= new List<Item>()).Add(entry.Key); }
+            }
+            if (stale == null) { return; }
+            foreach (var item in stale) { claims.Remove(item); }
         }
 
         /// <summary>An errand holds this item (<paramref name="by"/>: its key); a lapsed claim is dropped here.</summary>
@@ -37,7 +53,7 @@ namespace CrewWorkPriorities
         {
             by = default;
             if (item == null || !claims.TryGetValue(item, out var c)) { return false; }
-            if (item.Removed || GameClock.Now - c.At >= ClaimSeconds || item.GetRootInventoryOwner() is Character)
+            if (Lapsed(item, c.At))
             {
                 claims.Remove(item);
                 return false;

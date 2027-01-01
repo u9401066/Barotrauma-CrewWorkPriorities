@@ -7,7 +7,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// 2.26.2: what a player gave a bot to wear. The owner, 2026-12-24: when there is a real need it is changed, at once, and the reason is
     /// said ("有需要就換, 馬上換?應該要說明原因"); before, a gift stayed on for good. For its own better piece the bot asks twice the usual
-    /// gain; a crewmate has to gain clearly more anyway (<see cref="TryYield"/>). Given to the same bot once more it is an order
+    /// gain. It never offers a gift to another crewmate. Given to the same bot once more it is an order
     /// (<see cref="Tidy.IsOrdered"/>). What a bot changes for a fight or by its &lt;Wear&gt; list still leaves every gift on.
     /// </summary>
     internal static partial class Outfit
@@ -29,15 +29,14 @@ namespace CrewWorkPriorities
             return players.Count == 1 ? players[0] : null;
         }
 
-        /// <summary>The bot tells the giver why his gift is off: for a crewmate (<paramref name="to"/>) or for something better. False: it was no gift, or nobody knows whose (then the bot says the change as any other).</summary>
-        private static bool TellGiver(Character bot, (Item Item, Character From) gift, Item off, Character to, Item instead)
+        /// <summary>The bot tells the giver why the gift came off for something better. False: it was no gift, or nobody knows whose (then the bot says the change as any other).</summary>
+        private static bool TellGiver(Character bot, (Item Item, Character From) gift, Item off, Item instead)
         {
             if (gift.Item == null || gift.Item != off) { return false; }
             gaveUp.Add((off.Prefab.Identifier, bot));
             if (gift.From == null || gift.From.Removed) { return false; }
             string id = $"cwpgift{off.ID}";
-            if (to != null) { Speech.SayTo(bot, gift.From, Talk.Report, Topic.Outfit, $"{gift.From.DisplayName}，你給我的{off.Name}，{to.DisplayName}比我更需要，讓給他了。要我留著就再給我一次。", id, 60f); }
-            else { Speech.SayTo(bot, gift.From, Talk.Report, Topic.Outfit, $"{gift.From.DisplayName}，你給我的{off.Name}我換掉了，{instead.Name}更好用。要我用原本那件就再給我一次。", id, 60f); }
+            Speech.SayTo(bot, gift.From, Talk.Report, Topic.Outfit, $"{gift.From.DisplayName}，你給我的{off.Name}我換掉了，{instead.Name}更好用。要我用原本那件就再給我一次。", id, 60f);
             return true;
         }
 

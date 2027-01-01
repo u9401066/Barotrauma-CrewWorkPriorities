@@ -1,6 +1,29 @@
 # Active Context
 
-> 中文摘要：2.28.1 的出勤、背包與備藥已有隔離檢查。真人多人視窗、戰役及長時間負載待實玩。
+2.28.4 needs a player pass with a live shop and fabricator, an incoming private question, and an occupied outpost. Check small HUD scales, language changes and two clients. The fuel reserve drill simulates station ownership.
+
+Check equipment preview placement in a real client alongside other tooltip mods. Keep the live installation separate from development.
+
+> 中文摘要：2.28.3 驗證連續工作與授權。
+
+## 2027-01-01 · Turret resupply
+
+Keep crew equipment in the readiness count. A future stock view should split issued, free, reserved and in-transit supplies and show the last observation. Preserve surgery's ability to wait for reserved tools. Use `cwp:scenario medhandoff pressure` to check competition over a specific copy.
+
+Exercise the same-runner change with a real patient and two medics. The controlled handoff drill checks custody and duplicate delivery. It does not assess clinical outcomes. Check fuel cancellation at a shared hatch and when an external mod reserves a crew member.
+
+Check the UI from a player's seat within earshot of an officer and then a runner without a headset. The isolated server checks delivery and inventory but cannot verify a player's screen.
+
+Verify a human-operated gun and opposing arcs with mixed communal stock in play. Exact armour matching and cross-turret reservation of the last box are separate follow-ups.
+
+## 2027-01-01 · 2.28.3 continuity
+
+Check personal forecasts and actual task ownership separately. Exercise supply handoffs, approval timeouts, two fabrication stations, and a return after radio loss.
+
+## 2027-01-01 · 2.28.2 equipment and supplies
+
+Repeat with the production tools scenario for wrong gas, an empty tank, a dry sidearm, a field kit
+and its reservation. Observe the same gear in a real crew. Keep protected stock and player settings intact.
 
 ## 2027-01-01 · dev-2.28 · 2.28.1
 

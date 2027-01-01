@@ -155,22 +155,13 @@ namespace CrewWorkPriorities
             if (lowTank)
             {
                 var container = gear.GetComponent<ItemContainer>();
-                var swap = new AIObjectiveContainItem(character, Tags.OxygenSource, container, manager)
-                {
-                    ItemCount = 1,
-                    ConditionLevel = TankFullCondition,
-                    RemoveExistingWhenNecessary = true,
-                    RemoveExistingPredicate = i => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage < TankFullCondition,
-                    AllowToFindDivingGear = false,
-                    AllowDangerousPressure = true
-                };
-                if (container.HasSubContainers) { swap.TargetSlot = container.FindSuitableSubContainerIndex(Tags.OxygenSource); }
+                var swap = new AIObjectiveToolFill(character, manager, container, null, TankFullCondition, Executor.Trips.DivePriority);
                 state.Dive = swap;
                 state.DiveSuit = false;
                 Executor.Trips.Add(manager, swap, new TripInfo(GearKind.Dive, "換氧氣瓶", Executor.Trips.DivePriority, Cond.None));
                 CheckTripAdded(character, state, lowTank, level);
                 string eta = state.TankRate > 0f ? $"，約 {level / state.TankRate:0} 秒後用完" : "";
-                string spare = HasSpareTank(character) ? "用身上的備用瓶" : "先去換氧氣瓶";
+                string spare = HasSpareTank(character, container) ? "用身上的備用瓶" : "先去換氧氣瓶";
                 Log.Line($"[CWP] {character.Name}：{gear.Name} 氧氣剩 {level:0}%{eta}，{spare}（不脫裝）", Color.LightBlue);
                 Speech.Say(character, Talk.Chatter, Topic.Diving, $"{gear.Name}的氧氣剩 {level:0}%，{spare}。", "cwptank", 60f);
                 return true;

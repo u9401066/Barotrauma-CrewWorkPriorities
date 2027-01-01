@@ -21,7 +21,7 @@
   <cwp.setting.carefixes.coverwait>Outside rescue: wait for cover (s)</cwp.setting.carefixes.coverwait>
   <cwp.setting.carefixes.coverwait.desc>How long an outside rescue waits for cover before it gives up and says why. Needs 'Outside rescue tries another way'.</cwp.setting.carefixes.coverwait.desc>
   <cwp.setting.carefixes.craftincrisis>Craft missing medicine in a crisis</cwp.setting.carefixes.craftincrisis>
-  <cwp.setting.carefixes.craftincrisis.desc>During an incident, if the life-saving medicine is missing but can be made, one bot not on a life or battle station makes that one item. Off: only this crisis crafting stops; calm crafting stays on the work board.</cwp.setting.carefixes.craftincrisis.desc>
+  <cwp.setting.carefixes.craftincrisis.desc>If a critical crew rescue can be supplied in time, make one batch from ordinary shared stock. Ask before using the last materials unless no conscious player can answer. Passenger batches and dismantling still need approval. Off disables crisis crafting only.</cwp.setting.carefixes.craftincrisis.desc>
   <!-- 2.22.6.1 hotfix -->
   <cwp.setting.carefixes.playergates>Player surgery reaches the gates</cwp.setting.carefixes.playergates>
   <cwp.setting.carefixes.playergates.desc>With 'operate on players' on, a player lying on a bed or table, or down at home, really gets to the operation's checks; a downed player is operated on where he lies. Why not goes to the console.</cwp.setting.carefixes.playergates.desc>
@@ -75,8 +75,8 @@
   <cwp.setting.gearfixes.flapwindow.desc>If fighting resumes this soon after changing back, use the longer quiet period next time.</cwp.setting.gearfixes.flapwindow.desc>
   <cwp.setting.gearfixes.flapquiet>Quiet after a flap (s)</cwp.setting.gearfixes.flapquiet>
   <cwp.setting.gearfixes.flapquiet.desc>After fighting resumes soon after a gear change, require this much quiet before taking combat gear off again.</cwp.setting.gearfixes.flapquiet.desc>
-  <cwp.setting.gearfixes.brokenat>Broken armour at (%)</cwp.setting.gearfixes.brokenat>
-  <cwp.setting.gearfixes.brokenat.desc>Ignore armour at or below this condition percentage when choosing what to wear.</cwp.setting.gearfixes.brokenat.desc>
+  <cwp.setting.gearfixes.brokenat>Armour effect cutoff (%)</cwp.setting.gearfixes.brokenat>
+  <cwp.setting.gearfixes.brokenat.desc>Skip armour at or below this value only if its worn effects depend on condition. Ordinary armour has no wear penalty.</cwp.setting.gearfixes.brokenat.desc>
   <cwp.setting.handoverfixes.budgetwindow>Absence window (s)</cwp.setting.handoverfixes.budgetwindow>
   <cwp.setting.handoverfixes.budgetwindow.desc>Look back this far when adding up how long the assigned crew member has been away from a task.</cwp.setting.handoverfixes.budgetwindow.desc>
   <cwp.setting.handoverfixes.budgetseconds>Absence allowed (s)</cwp.setting.handoverfixes.budgetseconds>
@@ -229,6 +229,8 @@
   <cwp.setting.runtimefixes.settingsmenu.desc>The CWP Settings button in the pause menu, and on a server the settings window for everyone who joins. Takes effect at the next launch of the game or server; cwp_config keeps working.</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>Settings window in the Mod Settings tab</cwp.setting.runtimefixes.modsettings>
   <cwp.setting.runtimefixes.modsettings.desc>The same window in the game's own Settings menu, tab Mod Settings, once you are in a lobby or a game. Takes effect the next time you enter a lobby or start a game.</cwp.setting.runtimefixes.modsettings.desc>
+  <cwp.setting.runtimefixes.gearcompare>Compare gear in stores and fabricators</cwp.setting.runtimefixes.gearcompare>
+  <cwp.setting.runtimefixes.gearcompare.desc>Hover over an item in a store or fabricator to see available stats and how they differ from your own gear of the same type. This only changes your display. Purchases, crafting and AI behavior stay the same. Requires LuaCs on the client. For multiplayer, set this in CWP settings in single player before joining.</cwp.setting.runtimefixes.gearcompare.desc>
   <cwp.setting.runtimefixes.quietf3>Fold noise in F3</cwp.setting.runtimefixes.quietf3>
   <cwp.setting.runtimefixes.quietf3.desc>F3 shows each kind of line from the game and other mods once and counts the rest. Errors and answers to your commands always show. Everything is written to console_ files in CWP's log folder. From the next lobby or game on; cwp_log f3 shows it all.</cwp.setting.runtimefixes.quietf3.desc>
   <cwp.setting.runtimefixes.warmup>Prepare CWP before the round</cwp.setting.runtimefixes.warmup>
@@ -280,7 +282,7 @@
   <cwp.setting.homefixes.stock>Restock at home</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>Docked at home, stocks below their target are refilled.</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.gearorders>Crew equipment requests</cwp.setting.homefixes.gearorders>
-  <cwp.setting.homefixes.gearorders.desc>On by default. Requires auto-crafting and the second wave of board jobs. Crew ask for missing gear or an upgrade only when no spare is available and materials suffice. Approve one batch at a time.</cwp.setting.homefixes.gearorders.desc>
+  <cwp.setting.homefixes.gearorders.desc>Requires automatic crafting and second-wave board jobs. Crew ask for missing gear or upgrades. Security checks shared stores, compatibility and known recipes. Ammunition and long guns need separate approvals, one batch at a time.</cwp.setting.homefixes.gearorders.desc>
   <cwp.setting.homefixes.medorders>Pre-departure medicine requests</cwp.setting.homefixes.medorders>
   <cwp.setting.homefixes.medorders.desc>On by default. Requires medical crafting and the second wave of board jobs. At friendly ports a medic checks stock and asks before routine batches. Turn off for automatic restocking. Patient care and surgery continue independently.</cwp.setting.homefixes.medorders.desc>
   <cwp.setting.homefixes.craft>Auto-craft (at home and at sea)</cwp.setting.homefixes.craft>
@@ -978,7 +980,7 @@
   <cwp.setting.outfit.overprofile>Profile as a floor</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>A profile's protective wear is a floor for better armour, not a fixed pick.</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>Hand over to others</cwp.setting.outfit.yield>
-  <cwp.setting.outfit.yield.desc>A worn item worth clearly more to a crewmate is handed over: the two swap on the spot, and each keeps what is in his pockets. What you gave a bot is changed too when there is a real need, and he tells you why; give him the same again and he keeps it on.</cwp.setting.outfit.yield.desc>
+  <cwp.setting.outfit.yield.desc>Exchange gear with a visible or reachable teammate who benefits more. Each person keeps their belongings. A gift can only be replaced for the wearer's own upgrade. Give it twice to keep it on.</cwp.setting.outfit.yield.desc>
   <cwp.setting.outfit.hold>Keep a slot (s)</cwp.setting.outfit.hold>
   <cwp.setting.outfit.hold.desc>Keep a newly equipped item in its slot this long before considering another change.</cwp.setting.outfit.hold.desc>
   <cwp.setting.outfit.playerwait>Leave players' items (s)</cwp.setting.outfit.playerwait>
@@ -1168,7 +1170,7 @@
   <cwp.setting.medical.chains>Make ingredients</cwp.setting.medical.chains>
   <cwp.setting.medical.chains.desc>A missing ingredient a fabricator can make is made first.</cwp.setting.medical.chains.desc>
   <cwp.setting.medical.salvage>Salvage ingredients</cwp.setting.medical.salvage>
-  <cwp.setting.medical.salvage.desc>A missing ingredient is had by deconstructing something expendable.</cwp.setting.medical.salvage.desc>
+  <cwp.setting.medical.salvage.desc>Allow a medic to ask to dismantle one specific shared item for materials. Only an explicit yes permits that item. Turn off to prevent medical dismantling requests.</cwp.setting.medical.salvage.desc>
   <cwp.setting.medical.salvagemax>Most value to salvage</cwp.setting.medical.salvagemax>
   <cwp.setting.medical.salvagemax.desc>Protect items worth more than this base price from being dismantled for medical ingredients.</cwp.setting.medical.salvagemax.desc>
   <cwp.setting.medical.salvagewait>Leave players' items (s)</cwp.setting.medical.salvagewait>
@@ -1416,9 +1418,9 @@
   <cwp.setting.partners.gap>Gap between lines in a fight (s)</cwp.setting.partners.gap>
   <cwp.setting.partners.gap.desc>In a fight the same player is told something at most this often.</cwp.setting.partners.gap.desc>
   <cwp.setting.lending.enabled>Enabled</cwp.setting.lending.enabled>
-  <cwp.setting.lending.enabled.desc>Bots borrow from crewmates what no cabinet has.</cwp.setting.lending.enabled.desc>
+  <cwp.setting.lending.enabled.desc>Ask a reachable teammate for an available spare. Keep gifts, active supplies and task reservations safe.</cwp.setting.lending.enabled.desc>
   <cwp.setting.lending.askplayers>Ask players</cwp.setting.lending.askplayers>
-  <cwp.setting.lending.askplayers.desc>Ask a player on the radio when only they have it.</cwp.setting.lending.askplayers.desc>
+  <cwp.setting.lending.askplayers.desc>With awareness on, ask only about gear a player is visibly holding or wearing. Never take it.</cwp.setting.lending.askplayers.desc>
   <cwp.setting.lending.wait>Wait (s)</cwp.setting.lending.wait>
   <cwp.setting.lending.wait.desc>When only a player has the needed item, wait this long after asking to borrow it.</cwp.setting.lending.wait.desc>
   <cwp.setting.homestock.stationkeep>Outpost keeps</cwp.setting.homestock.stationkeep>

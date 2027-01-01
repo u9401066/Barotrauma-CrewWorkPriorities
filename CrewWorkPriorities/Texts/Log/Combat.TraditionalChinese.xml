@@ -238,8 +238,8 @@
   <cwplog.3b721ae3>彈藥：[0] 把好彈 [1] 裝進了 [2]（外面沒有值得的目標，船上還有普通彈）</cwplog.3b721ae3>
   <cwplog.5ce29e9a>彈藥：好彈留給 BOSS 和敵船，平常先裝普通彈；[0]</cwplog.5ce29e9a>
   <cwplog.70912476>彈藥：沒有值得用好彈的目標了，接下來先裝普通彈；[0]</cwplog.70912476>
+  <cwplog.87b9d612>彈藥：發現[0]，好彈依各砲射界調度。庫存：[1]</cwplog.87b9d612>
   <cwplog.a22949cd>船上現在沒有好彈</cwplog.a22949cd>
-  <cwplog.dc093236>彈藥：[0] 值得用好彈，砲塔接下來先裝：[1]</cwplog.dc093236>
   <cwplog.fdd00518>（[0] 在砲裡）</cwplog.fdd00518>
   <!-- Combat/Turrets/PreciousRounds.cs -->
   <cwplog.0a0acae7>好彈留著</cwplog.0a0acae7>

@@ -8,6 +8,20 @@ namespace CrewWorkPriorities
     /// <summary>Its own air, and tanks for the others.</summary>
     internal sealed partial class AIObjectiveEscort
     {
+        private Character recallLeader;
+        internal bool TeamRecalled => recallLeader != null && recallLeader == Charge && !Abandon;
+
+        /// <summary>Hold the accepted return on this order only. A replacement escort gets its own decision.</summary>
+        internal bool RecallForAir(Character leader)
+        {
+            if (leader == null || Charge != leader || !Stands || !OutsideWithTeam || character.IsIncapacitated) { return false; }
+            recallLeader = leader;
+            nextEval = GameClock.Now;
+            return true;
+        }
+
+        internal bool SeesLeaderAir(Character leader) => Charge == leader && SeesDiver(leader, knownLow: true);
+
         private void CheckOwnAir(double now)
         {
             if (DivingGear.WornDivingGear(character, out float level) == null || level >= OwnTankLow) { return; }

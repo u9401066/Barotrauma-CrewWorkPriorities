@@ -672,6 +672,11 @@ Read from the decompiled game 1.15.40.0 and its content XML.
   `oxygentank` has `displayname="OxygenTankEmpty" outcondition="0.0"` (2 aluminium). Crafting tanks never raises the
   count of usable (half full) tanks; they have to be refilled on a shelf. `batterycell`, `weldingfueltank`,
   `extinguisher`, `fuelrod` and `divingsuit` come out full.
+- In 1.15.41, the fabricator refreshes ingredients at start and completion. Both
+  `MoveIngredientsToInputContainer` and `Fabricate` call `GetSortedSuitableIngredients`.
+  A copper piece qualifies for both core and jacket in the SMG magazine recipe. Sorting again can draw another
+  copper from linked storage and strand a steel piece in the input. For a CWP order with start authorization,
+  preserve the exact ordered pieces for one batch. End the reservation on cancellation, completion or handoff.
 - **A fabricator locks its input and output while it runs.** `Fabricator.StartFabricating` sets
   `inputContainer.Inventory.Locked` and `outputContainer.Inventory.Locked`, and `CancelFabricating` clears them. Every
   output is announced through `OnItemFabricated(item, user)` with the run's user (`Fabricator.cs:682`); a deconstructor

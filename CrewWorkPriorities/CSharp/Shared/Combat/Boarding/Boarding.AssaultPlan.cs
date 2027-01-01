@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
                     !Roster.Free(bot, escort == null ? need : need.With(FreeFlags.AllowOrdered))) { continue; }
                 bool medic = WorldState.IsCaregiver(bot);
                 bool guard = !medic && escort?.Role == EscortRole.Guard &&
-                    (aboard ? RoundsGun(bot) != null : escort.CanCover);
+                    (aboard ? Armory.FieldGun(bot) != null : escort.CanCover);
                 group.Consider(bot.ID, bot.Name, bot.GetSkillLevel(Tags.WeaponsSkill), escort != null, guard, medic);
             }
             return group;
@@ -228,7 +228,7 @@ namespace CrewWorkPriorities
             }
             bool firing = state == IncidentState.Working;
             string label = $"{(station ? "敵對站點" : "敵船")} {target.Info?.Name ?? $"#{target.ID}"}";
-            if (!Players.Able(leader) || !OfficerOnWatch(officer) || officer == leader || !Roster.Fresh || Roster.Unfit(officer))
+            if (!Players.Able(leader) || !CombatRoles.OfficerOnWatch(officer) || officer == leader || !Roster.Fresh || Roster.Unfit(officer))
             {
                 return new AssaultPlan(wanted, 0, 0, target.ID, true, firing, label, "尚未編組", "先確認帶隊玩家、留守軍官與船員名冊");
             }

@@ -75,4 +75,7 @@
   <cwpline.storage.cab.nobody>никто не трогает</cwpline.storage.cab.nobody>
   <cwpline.storage.locked>Никто из нас не может открыть [cabinet] ([room]), и некуда положить [item].</cwpline.storage.locked>
   <cwpline.storage.locked.few>[cabinet] ([room]): открыть может лишь столько наших: [n]. При нападении остальные не достанут оружие. Снимите замок или назначьте для оружия шкаф без замка.</cwpline.storage.locked.few>
+  <cwpline.teamwork.fuel.stop>[runner], мне больше не нужно топливо для сварки!</cwpline.teamwork.fuel.stop>
+  <cwpline.teamwork.fuel.relay>[runner], [worker] передаёт, что топливо для сварки больше не нужно!</cwpline.teamwork.fuel.relay>
+  <cwpline.teamwork.fuel.ack>Принято, [worker]. Топливо не несу.</cwpline.teamwork.fuel.ack>
 </infotexts>

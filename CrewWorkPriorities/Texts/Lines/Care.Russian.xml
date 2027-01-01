@@ -79,4 +79,7 @@
   <cwpline.care.cpr>[patient] — провожу СЛР!</cwpline.care.cpr>
   <cwpline.care.delivered>Передаю [item]. Получатель — [patient].</cwpline.care.delivered>
   <cwpline.care.moved>[patient] уже в отсеке «[room]».</cwpline.care.moved>
+  <cwpline.care.runner.handoff>[runner], теперь я лечу [p]. Неси [item] ко мне!</cwpline.care.runner.handoff>
+  <cwpline.care.runner.handoffrelay>[runner], теперь за лечение [p] отвечает [medic]. Отнеси [item] к [medic]!</cwpline.care.runner.handoffrelay>
+  <cwpline.care.runner.handoffack>Понял, несу [item] к [medic]!</cwpline.care.runner.handoffack>
 </infotexts>

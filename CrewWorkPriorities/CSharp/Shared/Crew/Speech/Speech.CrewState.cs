@@ -34,6 +34,8 @@ namespace CrewWorkPriorities
             public readonly Queue<double> toldTimes = new Queue<double>();
             public int toldMost;
             public readonly List<Line> queue = new List<Line>();
+            public readonly List<Handoff> handoffs = new List<Handoff>();
+            public double nextHandoff;
             public readonly Dictionary<(Character, Identifier), double> botUntil = new Dictionary<(Character, Identifier), double>();
             public readonly Dictionary<Identifier, double> crewUntil = new Dictionary<Identifier, double>();
             public readonly Dictionary<Character, double> botFree = new Dictionary<Character, double>();

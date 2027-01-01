@@ -159,7 +159,8 @@ namespace CrewWorkPriorities
         internal static bool IsFreshFor(Item candidate, ItemContainer gear, bool battery, Character character, float min = FreshCondition)
         {
             if (candidate == null || candidate.Removed || candidate.ConditionPercentage < min) { return false; }
-            if (!Storage.IsRefillable(candidate, out bool kind) || kind != battery || !gear.CanBeContained(candidate)) { return false; }
+            if (gear == null || candidate.Container == gear.Item || !Storage.IsRefillable(candidate, out bool kind) ||
+                kind != battery || Loadout.WrongTank(gear.Item, candidate) || !gear.CanBeContained(candidate) || !gear.ShouldBeContained(candidate, out _)) { return false; }
             if (GearPlace(gear.Item) == HomePlace.Station
                 ? !Loadout.IsSourceOf(HomePlace.Station, candidate, character)
                 : !Loadout.IsRestockSource(candidate, character)) { return false; }
@@ -168,7 +169,7 @@ namespace CrewWorkPriorities
             var holder = candidate.Container;
             if (Storage.IsSled(holder) || !(holder == null || Storage.IsStorageLike(holder) || Storage.IsRefillerKind(holder, battery) || holder.HasTag(MobileContainer))) { return false; }
             // 2.22.7 review (jobs-6): never one a player has, has open or just put down (TakeGate), unless the bot carries it already.
-            return candidate.GetRootInventoryOwner() == character || TakeGate.Judge(candidate) == PlayerFirstVerdict.Free;
+            return Loadout.CanDrawSupply(candidate, character);
         }
 
         /// <summary>

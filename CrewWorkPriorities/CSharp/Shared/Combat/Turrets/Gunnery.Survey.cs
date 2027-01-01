@@ -56,6 +56,7 @@ namespace CrewWorkPriorities
                 g.Threat = 0f;
                 g.Facing = 0f;
                 g.Lead = null;
+                g.AmmoThreat = null;
                 g.LeadScore = 0f;
                 g.Gunner = null;
                 g.Objective = null;
@@ -74,6 +75,7 @@ namespace CrewWorkPriorities
                 bool far = !aware && Vector2.Distance(enemy.WorldPosition, mainSub.WorldPosition) > Sonar.DefaultSonarRange;
                 float weight = Weight(enemy);
                 bool big = IsBoss(enemy);
+                bool inWatch = big && !stale && Vector2.Distance(enemy.WorldPosition, mainSub.WorldPosition) <= Settings.BossRange;
                 Vector2 shift = stale ? PosOf(enemy, now) - enemy.WorldPosition : Vector2.Zero;
                 foreach (var g in guns)
                 {
@@ -83,7 +85,11 @@ namespace CrewWorkPriorities
                     float dist = Vector2.Distance(aim, g.Item.WorldPosition);
                     // Closer counts more: x1.5 point blank, x0.5 at the edge of the range, fading beyond it.
                     float score = weight * (dist <= reach ? 1.5f - dist / reach : 0.5f * reach / dist);
-                    if (dist <= reach && !stale) { g.Threat += score; }
+                    if (dist <= reach && !stale)
+                    {
+                        g.Threat += score;
+                        if (inWatch && (g.AmmoThreat == null || g.Turret.currentTarget == enemy)) { g.AmmoThreat = enemy; }
+                    }
                     if (far) { continue; }
                     g.Facing += score;
                     if (score > g.LeadScore)

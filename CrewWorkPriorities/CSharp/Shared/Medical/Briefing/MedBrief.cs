@@ -186,7 +186,7 @@ namespace CrewWorkPriorities
             if (medic == null) { return list; }
             foreach (var c in Character.CharacterList)
             {
-                if (Listed(c)) { list.Add(EntryOf(c, medic)); }
+                if (Listed(c, medic)) { list.Add(EntryOf(c, medic)); }
             }
             return Sorted(list);
         }

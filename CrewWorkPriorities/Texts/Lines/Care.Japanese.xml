@@ -79,4 +79,7 @@
   <cwpline.care.cpr>[patient]に心肺蘇生を行っています！</cwpline.care.cpr>
   <cwpline.care.delivered>[patient]に[item]を渡しました。</cwpline.care.delivered>
   <cwpline.care.moved>[patient]を[room]まで運びました。</cwpline.care.moved>
+  <cwpline.care.runner.handoff>[runner]、[p]の手当てを引き継いだ。[item]はこっちに頼む！</cwpline.care.runner.handoff>
+  <cwpline.care.runner.handoffrelay>[runner]、[p]の手当ては[medic]が引き継いだ。[item]は[medic]に届けてくれ！</cwpline.care.runner.handoffrelay>
+  <cwpline.care.runner.handoffack>了解、[item]は[medic]に届ける！</cwpline.care.runner.handoffack>
 </infotexts>

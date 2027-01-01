@@ -70,6 +70,7 @@ namespace CrewWorkPriorities
             plan.Print = print;
             plan.FactsAt = now;
             ReadFacts(plan);
+            VisitResult(plan);
         }
 
         /// <summary>
@@ -80,6 +81,7 @@ namespace CrewWorkPriorities
         {
             var p = plan.Patient;
             plan.Deferred.Clear();
+            plan.VisitConditionActive = false;
             plan.Required = 0f;
             plan.NtRule = false;
             plan.Blood = false;
@@ -89,6 +91,9 @@ namespace CrewWorkPriorities
             foreach (var a in health.GetAllAfflictions())
             {
                 if (a?.Prefab == null || a.Prefab.IsBuff || a.Strength < MinStrength) { continue; }
+                // A temporary marker may have worn off while the underlying problem is still present.
+                if (plan.Visit is { } target && a.Identifier == target.Affliction &&
+                    (health.GetAfflictionLimb(a)?.type ?? LimbType.None) == target.Limb) { plan.VisitConditionActive = true; }
                 var f = FactsOf(a.Identifier);
                 if (f.Required > 0f && a.Strength > strongest)
                 {
@@ -96,7 +101,10 @@ namespace CrewWorkPriorities
                     plan.Required = f.Required;
                     plan.NtRule = f.NtItem && !NtVanillaCheck(); // NtItem is only set with Neurotrauma's registry (2.22.10, §3.10)
                 }
-                if (f.Then != null && GivenOn(health, a, f)) { plan.Deferred.Add((a.Identifier, f.Then, f.Surgical)); }
+                if (f.Then != null && GivenOn(health, a, f))
+                {
+                    plan.Deferred.Add((a.Identifier, f.Then, f.Surgical, health.GetAfflictionLimb(a)?.type ?? LimbType.None));
+                }
             }
             HeldSteps(plan, health);
             plan.Blood = MedicalKnowledge.NeedsBlood(p);
@@ -142,7 +150,7 @@ namespace CrewWorkPriorities
                 if (a?.Prefab == null || a.Prefab.IsBuff || a.Strength <= 0f || !Triage.HeldNow(p, a.Identifier)) { continue; }
                 var f = FactsOf(a.Identifier);
                 if (f.HeldThen == null || Deferred(plan, a.Identifier)) { continue; }
-                plan.Deferred.Add((a.Identifier, f.HeldThen, f.Surgical));
+                plan.Deferred.Add((a.Identifier, f.HeldThen, f.Surgical, health.GetAfflictionLimb(a)?.type ?? LimbType.None));
             }
         }
 

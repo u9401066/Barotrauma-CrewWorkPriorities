@@ -125,6 +125,7 @@ namespace CrewWorkPriorities
         private static void ForgetAll()
         {
             events.Clear();
+            Mine.upright.Clear();
             observed.Clear();
             detectors.Clear();
             nextDetectorScan = 0;
@@ -200,7 +201,7 @@ namespace CrewWorkPriorities
         {
             if (!Enabled || Submarine.MainSub == null)
             {
-                if (events.Count > 0 || observed.Count > 0) { ForgetAll(); }
+                if (events.Count > 0 || observed.Count > 0 || Mine.upright.Count > 0) { ForgetAll(); }
                 return;
             }
             double now = GameClock.Now;

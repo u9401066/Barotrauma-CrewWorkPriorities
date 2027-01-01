@@ -87,7 +87,7 @@ namespace CrewWorkPriorities
                     else if (held == null)
                     {
                         // Only locked ones left: a crewmate who can open the cabinet brings one over.
-                        if (sawLocked && Quartermaster(bot, arm, locked, pool, now)) { shortfalls.Remove(bot); continue; }
+                        if (sawLocked && Quartermaster(bot, arm, belt, locked, pool, now)) { shortfalls.Remove(bot); continue; }
                         shortfalls[bot] = sawLocked ? "武器不足（剩下的都上鎖/無權限）"
                             : sawFailed ? "武器不足（剩下的拿不到，可能門禁或路線不通）"
                             : $"武器不足（船上沒有可用的武器{skipped}）";
@@ -178,6 +178,32 @@ namespace CrewWorkPriorities
             return Math.Max(1f, info.Score);
         }
 
+        /// <summary>Limit the effect of a mod's extreme quality bonuses on the declared combat rank.</summary>
+        private const float MaxRankBonus = 0.25f;
+
+        /// <summary>
+        /// The shooter's fit for a gun. Use RangedWeapon.Use's skill-dependent reload and the extra spread for
+        /// this shooter. Ignore transient dual-wield penalties and the gun's own condition. Only quality modifiers
+        /// used by the gun itself improve the rank. Cap the adjustment so explicit profile order still wins.
+        /// </summary>
+        private static float GunFit(Item weapon, Character bot)
+        {
+            if (weapon?.GetComponent<RangedWeapon>() is not RangedWeapon gun || bot == null) { return 1f; }
+            float speed = 1f;
+            if (gun.ReloadSkillRequirement > 0f && gun.ReloadNoSkill > gun.Reload && gun.Reload > 0f)
+            {
+                float skill = MathHelper.Clamp(bot.GetSkillLevel(WeaponsSkill) / gun.ReloadSkillRequirement, 0f, 1f);
+                speed = gun.Reload / MathHelper.Lerp(gun.ReloadNoSkill, gun.Reload, skill);
+            }
+            float miss = MathHelper.Clamp(1f - gun.DegreeOfSuccess(bot), 0f, 1f);
+            float extra = Math.Max(0f, gun.UnskilledSpread - gun.Spread) * miss * miss;
+            // Half the value is independent of rate of fire. Ten extra degrees cost at most a fifth.
+            float accuracy = 1f - Math.Min(0.2f, extra / 50f);
+            float power = 1f + weapon.GetQualityModifier(Quality.StatType.FirepowerMultiplier);
+            float rate = 1f + weapon.GetQualityModifier(Quality.StatType.FiringRateMultiplier);
+            return MathHelper.Clamp(power * (0.5f + 0.5f * speed * rate) * accuracy, 0.5f, 1f + MaxRankBonus);
+        }
+
         /// <summary>
         /// The profile's ranking of a weapon (its list position, if any, plus the combat value) with the combat value
         /// scaled by how well it is supplied (<see cref="WeaponValue"/>); null = an empty gun with nothing to reload it.
@@ -241,9 +267,10 @@ namespace CrewWorkPriorities
             string late = null;
             foreach (var item in pool)
             {
-                // The rounds only lower a gun's worth: one that isn't better fully supplied needn't be looked at.
+                // The upper bound includes the best possible quality gain. List priority remains separate.
                 float full = BaseScore(arm, item);
-                if (full <= 0f || (held != null && full <= bestScore) || !MayIssue(arm, item, belt)) { continue; }
+                if (full <= 0f || !MayIssue(arm, item, belt)) { continue; }
+                if (held != null && full + Math.Max(1f, Weapons.Get(item).Score) * MaxRankBonus <= bestScore) { continue; }
                 // Empty with nothing that fits within reach (spent magazines don't count): not worth fetching.
                 if (Rated(arm, item, bot, arm.Ammo, canFetch: true) is not float score) { noAmmo++; continue; }
                 if (score <= bestScore) { continue; }

@@ -201,17 +201,21 @@ namespace CrewWorkPriorities
             }
             Character first = null;
             float least = float.PositiveInfinity;
+            // A winding cave can cut visual contact long before a radio goes silent. A diver knows their own air.
+            var observer = team.Find(e => e.SeesLeaderAir(charge));
             foreach (var c in team.Select(e => e.character).Append(charge))
             {
-                float spare = Spare(AirLeft(c), c == charge ? leaderHome : WayHome(c));
+                if (c == charge && observer == null) { continue; }
+                float spare = WarningSlack(Spare(AirLeft(c), c == charge ? leaderHome : WayHome(c)), c.IsLowInOxygen);
                 if (spare < least)
                 {
                     least = spare;
                     first = c;
                 }
             }
+            if (track != null) { AskToReturn(charge, team, track, first, least, now); }
             if (first == null || least > Settings.Notice) { return; }
-            var speaker = first.IsBot ? first : team.OrderBy(e => Vector2.DistanceSquared(e.character.WorldPosition, charge.WorldPosition)).First().character;
+            var speaker = first == charge ? observer.character : first;
             string whose = first == charge ? "你的氧氣" : "我的氧氣";
             string detail = $"氧氣還能撐 {AirLeft(first):0} 秒，回船約 {WayHome(first):0} 秒（{Trail.LengthHome(first) / 100f:0} 公尺）";
             if (least > 0f)
@@ -219,7 +223,7 @@ namespace CrewWorkPriorities
                 if (!Say($"air{charge.ID}", now, NoticeInterval)) { return; }
                 notices++;
                 Escort.Log(speaker, $"{first.Name} {detail} → 最多再待 {least:0} 秒", Color.Orange);
-                Speech.Say(speaker, Talk.Report, Topic.Escort, $"{charge.DisplayName}，{whose}最多再待 {Math.Max(least, 10f):0} 秒，就要回頭了。", $"cwpsupplies{charge.ID}", 60f);
+                Speech.Say(speaker, Talk.Report, Topic.Escort, $"{charge.DisplayName}，{whose}最多再待 {Math.Floor(least):0} 秒，就要回頭了。", $"cwpsupplies{charge.ID}", 60f);
                 return;
             }
             if (Say($"back{charge.ID}", now, CallInterval))
@@ -234,9 +238,9 @@ namespace CrewWorkPriorities
                 var bot = escort.character;
                 // Told a moment ago and still not on the way: on its own, with nearly all of the reserve (two of three
                 // died a few metres from the sub when only half of it was left for whatever goes wrong on the way).
-                if (leaving.ContainsKey(bot) || escort.IsDragging) { continue; }
+                if (leaving.ContainsKey(bot) || escort.IsDragging || escort.TeamRecalled) { continue; }
                 float air = AirLeft(bot), home = WayHome(bot);
-                if (Spare(air, home) > -LeaveAfter || track.CanFollow(air, home, bot.IsLowInOxygen)) { continue; }
+                if (!MustTurn(Spare(air, home), air, home, bot.IsLowInOxygen) || track.CanFollow(air, home, bot.IsLowInOxygen)) { continue; }
                 leaving[bot] = air;
                 left++;
                 Escort.Log(bot, $"氧氣還能撐 {air:0} 秒，回船約 {home:0} 秒 → 自己先回船換氧氣，換好再出來", Color.Orange);
@@ -253,6 +257,9 @@ namespace CrewWorkPriorities
             private const float Progress = 300f;
             private readonly Queue<(float Distance, double At)> samples = new Queue<(float, double)>();
             private bool closer;
+            internal bool Returning => closer;
+            internal bool Asked, Recalled;
+            internal Character Limiting;
             internal double LastAt { get; private set; }
 
             // Even a group heading home cannot wait for a lagging escort already short of the air for its own route.

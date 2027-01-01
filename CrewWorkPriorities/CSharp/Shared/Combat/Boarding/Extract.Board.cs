@@ -63,6 +63,10 @@ namespace CrewWorkPriorities
             return Boarding.Way(bot, d.Patient, d.Vessel, kit, out seconds);
         }
 
+        /// <summary>A parked assignment or a handover is not a second guard.</summary>
+        internal static bool GuardOnDuty(BoardLease lease) => lease != null && lease.Live && lease.Kind == WorkKind.Boarding &&
+            lease.State is LeaseState.Travelling or LeaseState.Working;
+
         /// <summary>
         /// Covering fire (rule 1): a Boarding holder, conscious and armed, in <paramref name="hull"/> or a room next to it
         /// (null: none).
@@ -72,9 +76,9 @@ namespace CrewWorkPriorities
             if (hull == null) { return null; }
             foreach (var lease in Leases.Table)
             {
-                if (lease == null || !lease.Live || lease.Kind != WorkKind.Boarding || lease.Bot is not Character bot) { continue; }
-                if (bot.IsDead || bot.IsIncapacitated || !Boarding.KitOf(bot).Armed) { continue; }
-                if (Boarding.Adjacent(hull, bot.CurrentHull ?? bot.AnimController?.CurrentHull)) { return bot; }
+                if (!GuardOnDuty(lease) || lease.Bot is not Character bot || !Config.IsManagedBot(bot)) { continue; }
+                if (!Boarding.Adjacent(hull, bot.CurrentHull ?? bot.AnimController?.CurrentHull)) { continue; }
+                if (lease.Objective is AIObjectiveEscort escort && escort.character == bot && escort.AvailableGuard) { return bot; }
             }
             return null;
         }
@@ -101,6 +105,14 @@ namespace CrewWorkPriorities
                 return;
             }
             bool medic = WorldState.IsCaregiver(lease.Bot);
+            // Another grant may have interrupted the guard since the appraisal. Never cancel an ongoing drag here.
+            var room = d.Patient.CurrentHull ?? d.Patient.AnimController?.CurrentHull;
+            if (medic && HostilesIn(room, d.Patient) > 0 && CoverIn(room) == null)
+            {
+                if (d.Waiting.Count < 8) { d.Waiting.Add(lease.Bot); }
+                Leases.Release(lease, LeaseEnd.Released, NoCover);
+                return;
+            }
             var objective = Escort.SendGuard(lease.Bot, d.Patient, medic, $"把 {d.Patient.Name} 從敵船拖出來", d.Vessel);
             if (objective == null)
             {

@@ -79,4 +79,7 @@
   <cwpline.care.cpr>我正在给[patient]做心肺复苏！</cwpline.care.cpr>
   <cwpline.care.delivered>我把[item]交给[patient]了。</cwpline.care.delivered>
   <cwpline.care.moved>我把[patient]送到[room]了。</cwpline.care.moved>
+  <cwpline.care.runner.handoff>[runner]，我接手救[p]了，[item]改送给我！</cwpline.care.runner.handoff>
+  <cwpline.care.runner.handoffrelay>[runner]，[medic]接手救[p]了，[item]改送给[medic]！</cwpline.care.runner.handoffrelay>
+  <cwpline.care.runner.handoffack>收到，[item]改送给[medic]！</cwpline.care.runner.handoffack>
 </infotexts>

@@ -2,6 +2,7 @@
 <!--
   Crew Work Priorities 設定檔（存檔後 5 秒內自動重新載入，或用 cwp_reload）
 
+  2.28.4：在商店或製造台查看裝備數值，與身上同部位裝備比較。可在設定中關閉 gearcompare。
   2.28.1：出勤分工、備藥與裝備請製。口袋收納會按格位用途放入隨身小包，也支援背包內一層。
   自動換裝在沒有合適空包時可以請示領用已有物資的共用背包。
 
@@ -60,12 +61,13 @@
     畫皮解藥（治 huskinfection 最好的，原版 Calyxanide 或模組的同等藥）、抗生素（antibioticitems="auto"）、
     只寫 treats 的 <Carry> 都從這裡找。cwp_catalog 會把分類結果寫進 catalog.txt 的「物品目錄」段落，可以確認模組物品有沒有被認對。
     工具可以寫功能標籤（扳手 wrenchitem、螺絲起子 screwdriveritem）讓模組的同類工具一起算；但標籤可能也包含功能不同的東西（模組的噴射背包、修補包也帶 weldingequipment），
-    搭配 prefer="value" 時會挑最貴的，所以焊槍、切割器建議指名 ID。用 cwp_catalog 的「工具」段落確認標籤包含哪些物品。
+    焊槍和切割器用 prefer="performance" 篩出能裝進物品欄、作用方向正確且耗材相容的同類工具。用 cwp_catalog 核對。
 
   <Carry>     身上常備物品（只在自己潛艇上補貨，不會去前哨站拿）
     items       物品 ID 或標籤，用逗號分隔；越前面越優先拿（可以省略，改寫 treats，見下）
     count       要維持的數量（含背包/醫療包內）
-    prefer      value = 改用價格與品質挑「最好的」
+    prefer      value = 依價格與品質估值。performance = 第一個 ID 指定標準焊槍或切割器，其後可列同類標籤。
+                比較船體施工量、有效品質加成、射程和可讀的耗材消耗率。已裝填只影響初次領用，缺料要補給。
     upgrade     true = 身上已經有了，但船上有更好的（依上面的排序/價格品質）就去換，舊的放回新的原本的位置
     treats      症狀 ID 或類型（bleeding、burn…）：治療效果不輸 items 中最弱那個的藥品也算數，
                 例如模組的止血泡沫。身上有就不會再去拿繃帶；船上只剩它們時也會拿（排在 items 之後）。
@@ -872,7 +874,10 @@
         （要 C4、發數只有一半，一發約 5.8 倍）。粉碎者（約 2 倍）、穿甲（約 3 倍）、高爆破片（2.8 倍）不算，照原版的順序。
       作者自己設成 0.5 以下的（核彈 0.2、軌道炮魚叉 0.5）維持原版：最後才裝。模組的核彈（爆炸半徑 10 公尺以上）作者沒設時也照 0.2，BOSS 來了也不會先裝。
     什麼時候裝好彈：
-      · 已知的 BOSS 在 bossrange 內（見「BOSS 戰」），或敵船還在打（[CWP 事故] 敵船）；有空格或用完的格子時，送彈的人馬上去拿一發好彈：
+      · 當班 NPC 安全官決定砲塔下一格用哪一級公用備彈，真人操砲只收通知，不必回覆或投票。
+        這座砲能打到已知的 BOSS（bossrange 內）或最近開火的敵船砲塔時，安全官才指示優先用好彈。
+        安全官聯絡不到送彈員，可由聽見命令的船員在同艙碰面時轉告一次。送彈員不等傳話，拿箱前才改選。
+        沒有安全官或沒收到指示就照常補彈。只補空格或低於 lowammo 的格子，送彈員拿到好彈才會報出來。
         砲還能打就不管放多遠；砲空了或只剩最後一發，好彈比普通彈遠超過 30 公尺左右就先拿普通的。裝著的普通彈不會被換掉，砲不會因此停下來。
         作者有設 1 以上的（剛素彈、剛素彈藥箱）算好彈；沒設的模組彈藥，要比普通彈打得重一成以上才特地去拿（重力彈這種不算）。
       · 船上沒有普通的備彈了：平靜時照樣把空的格子補滿（裝著的普通彈不動），不會只帶一兩發就開打；普通彈有了再換回來（下面的 putback）。
@@ -962,7 +967,7 @@
     分配（2.21.1）：一件東西對另一個在船上的隊友明顯更有用（他的增益比自己多 2×margin 以上）就留給他；
       yield="true"（預設）時，身上的東西對隊友好得多，就走過去跟他直接交換（2.26.2；例如助手的醫療背包換醫官的一般背包），包包和口袋裡的東西
       各自帶走，兩邊都放得下才換，換不成就全部還原。先給穿了更能擋的前線的人，他用不到才給別人；讓的人不會變差太多。不跟玩家換。
-      玩家給 bot 穿戴的（2.26.2）：確實有需要才換（隊友更需要，或自己有好得多的，增益要平常的兩倍），你動過他的裝備之後 playerhold 秒（預設 120）就換，並告訴給的人原因；
+      玩家給 bot 穿戴的（2.26.2）：只為自己升級才換（增益要平常的兩倍），不主動轉送給隊友，你動過他的裝備之後 playerhold 秒（預設 120）就換，並告訴給的人原因；
       同一種再給同一個 bot 一次就是命令，他會一直穿著。cwp_status 寫每個 bot 背什麼包、為什麼沒換更好的。
       隊友身上那件自己不合用、櫃子裡有別的可以換時，自己換上那件，把原本那件放進櫃子並保留給隊友 3 分鐘。
     profile 的 <Wear>：有管、船上也有貨的欄位交給 <Wear>（例如醫師的健康掃描器、工程師的護目鏡）。
@@ -1049,7 +1054,8 @@
     進水要穿潛水衣時，已經在領槍的人先把槍拿到（除非自己快沒氣）；被別的事打斷的領槍不再算「拿不到」（原本會冷卻 60 秒改拿遠的）。
     船上沒有對應彈藥的槍，不再派人去櫃子翻備彈。
     選槍考量彈藥（配槍、陪同護衛、戰鬥中換武器都一樣）：只算「還能打」的彈藥：打空的彈匣（還帶著彈藥標籤，等回收）不算，
-      半空的彈匣按剩餘量算；鎖在這個人打不開的櫃子裡的也不算。槍的分數 = 武器排名 ×（0.3 + 0.7 × 彈藥齊備度），
+      半空的彈匣按剩餘量算；鎖在這個人打不開的櫃子裡的也不算。槍的分數 = 武器排名 ×（0.3 + 0.7 × 彈藥齊備度）× 射手適配 × 首發準備度。
+      射手適配看裝填、散布與武器品質。已上膛為 1，身上有彈為 0.95，要去櫃子拿為 0.8（遭登艦時 0.55）。
       齊備度 = （槍裡的 + 身上和拿得到的備彈，最多算到要帶的份數）÷（要帶的份數 + 0.5），一份 = 身上一疊（例如 2 個滿彈匣）。
       所以只有槍裡一個彈匣、船上沒備彈的強槍，只剩三四成分數，會輸給弱一點但彈藥充足的槍（以前是「排名 + 幾分彈藥分」，
       最強的槍幾乎永遠贏）；空槍又找不到彈藥的視同沒用，任何能用的武器都比它好。
@@ -2135,7 +2141,7 @@
     · 被登艦、或敵方人員的船 approachwindow 秒內會到時，保安（沒有保安時由順位最前的助手等頂上）算得出來得及才去穿附近最好的護甲和頭盔；
       醫官、技師維持輕裝；已經在打、在砲位、有命令、穿著潛水裝、受傷的不去（combatgear、approach；怪物警報預設不換：alarm）。
     · 安靜 restoreafter 秒（不早於武器歸還）、不在危險房間才換回平時的衣服，護甲放回它的櫃子，口袋的東西兩邊都搬；換回後很快又開戰就晚一點再換回（flapwindow、flapquiet）。
-    · 護甲照當下已知的敵人評分（登艦者看槍傷刀傷、屍殼看咬傷感染、怪物看咬傷撕裂），會隨耐久變的模組裝備照耐久打折，耐久低的換下時回報（rating）；
+    · 護甲照當下已知的敵人評分（登艦者看槍傷刀傷、屍殼看咬傷感染、怪物看咬傷撕裂），明訂狀態條件的模組護甲依狀態值調整，低值換下時回報（rating）；
       平時最好的戰甲留給前線的人（firstpick）。Enhanced Armaments 的背心只在戰備換裝時評分；平時換裝照 2.21.2。不會自動修護甲、不換防輻射裝備。
     · 全部 false 就是 2.21.2（只有平時換裝）；關掉 combatgear 時已經穿上的照樣換回。紀錄 [CWP 戰備]、[CWP 裝備]；異常【戰備】。
     · 測試：cwp_board check 多三組「近身協同」「戰備換裝」「裝備評分」；開發用 cwp:scenario tangle [off] [gear]。
@@ -3011,7 +3017,7 @@
     · 沒藥可治時：醫官在病床旁（沒有病床就在最重的病人旁）待命，不再到處跑、驗血型或去整理東西（standby；做藥、拿藥照常，
       別的病人能治就去治、治完回來；病人癲癇倒下不會打斷待命）；
       因為生命徵象退下來的人等 45 秒、確定沒人有東西能給他，就先回去做輕的工作（不掌舵、不上砲塔、不派損管），藥一到再回來找醫官。
-    · 藥在別人身上：醫官需要的藥櫃子裡沒有、船員身上有，就照 <Lending> 請他送過來（玩家身上的用無線電問）。
+    · 藥在別人身上：醫官缺藥時照 <Lending> 向看得到或能聯絡的船員求助。只能詢問玩家展示的藥，不會取用玩家背包。
     · 長效藥不連打：物品自己的長效效果還在作用、而且剩下的藥效夠把病症壓到治療門檻以下時不再給同一種
       （原版只往後看 10 秒，120 秒才發揮完的藥會每 2 秒打一劑到整瓶用完）。
     · medical.xml：消輻靈治輻射病（25 以上才打，船上要有 2 支，醫官有材料會做）；「船上沒有 …」先說效果最好的（以前照清單順序，會說到啤酒）。
@@ -3276,14 +3282,14 @@
     不會再把正在穿的潛水衣裡的氧氣瓶拔來裝切割器。噴火器、背在背上的大型鑽具不當切割器用。
   採植物：植物沒有「需要的工具」，原版的切割器永遠切不下來（以前一直對著它燒），現在徒手採（約 1 秒）。沒有切割器也能採植物；
     <Mining plants="false"> 可以只採礦。永遠拆不下來的假礦（偽裝成礦的怪物、鑽探目標）會跳過。你先採走的不再寫成是助手採的。
-  借用（<Lending>）：採礦、陪同要用的切割器或手電筒，櫃子裡沒有時，由沒在用的船員送過來；日常裝備只借對方多出來的。
-    絕不從玩家身上拿：只有你有的時候會用無線電問你（askplayers），等 wait 秒（預設 45）。戰鬥或有敵人登艦時不借。主控台「[CWP 借用]」。
+  借用（<Lending>）：採礦、陪同要用的切割器或手電筒，櫃子裡沒有時，由沒在用的船員送過來；日常裝備只借對方多出來的。須看見或能彼此通報，交付時重查持有人、存量及任務保留。
+    只會詢問看得見你拿著或穿著的物品，絕不從你身上拿（askplayers），等 wait 秒（預設 45）。戰鬥或有敵人登艦時不借。主控台「[CWP 借用]」。
   潛水裝怎麼挑（<SuitChoice>）：原版用「物品的 bot 優先值 × 距離」挑，距離要到 100 公尺才降到 0，而且不看氧氣；戰鬥潛水服的優先值是 2，
     一般潛水服是 1，所以會跑去拿船另一頭的。現在還是先選撐得住這個深度的，再挑走過去最近的（上下樓算 2.5 倍），
     沒氧氣、房間淹水、別人要拿的都往後排；優先值低於 1 的仍然盡量不用。主控台「[CWP 潛水裝] X：拿 …｜比較近但沒拿：…」會寫出原因。
   維修工具（<Toolkit>）：修理速度看的是工具種類（萬用工具 +20%、重型扳手 +40%），原版算的是機器的品質，不是扳手或螺絲起子的品質。
     所以會換成比較快的種類；需要扳手和螺絲起子的人優先用一支萬用工具，換下來的（放在背包裡的也是，你給的除外）收回櫃子，省一格。
-    焊接器和切割器的品質有用，照價格和品質挑。
+    焊接器和切割器由配裝項目的 prefer 決定，預設按施工能力選擇。
   背包：採礦和陪同助手看「能裝礦的格子」挑背包（採礦背包、戰術背包都算），採礦時身上的空背包少 3 格以上就換；醫生看能裝藥的格子。
   船外護衛：
     隊形（<Escort formation>）：拿槍的護衛在你左右排開，站在定點上開火，不再往敵人游（以前被隊友擋住就往前擠，最後疊在一起）；
@@ -3370,7 +3376,7 @@
        輕工作（沒有藥能給）每 10 分鐘重新評估一次，有藥了就回去找醫官。每一步寫 [CWP 狀態] 傷兵 …。false＝2.21.3。
        outsideretry：船外救援走不到就換一個出口或從船外繞過去；有敵人時等掩護一起出去；放棄一定說原因；false＝舊的等待與重試。2.22.6 預設 false（試驗中）；2.22.7 起預設 true：2.22.7 的審查找到的 3 個出艙救援問題（一個重要：掩護的人在病人旁被打倒；兩個小的）在 2.22.7 收尾時修好，之後第 2–5 輪複查都沒有再找到問題。
        coverwait：船外救援等掩護最多幾秒（30–180，預設 60），超過就放棄並說原因（只在 outsideretry 開時有用；一直等不到只說一次，等情況變了才再說）。
-       craftincrisis：事故中如果救命的藥船上沒有、但做得出來，就派一個沒在救命或戰位上的人去做那一樣，做好由能治的人取出；false＝事故中不做藥（平時做藥照常在工作板上）。
+       craftincrisis：只在危急治療來得及時，准用公用普通現料做一批。最後一份先問，無清醒玩家時才可用於救船員。乘客製作和拆解仍要核准。false：關閉危機製作。
        （2.22.6.1 hotfix）playergates：<Surgery players> 讓醫官替玩家開刀的那條路真的走得到：躺上病床或手術台的玩家、在家倒下的玩家都會進開刀關卡
        （以前三道關卡先把所有玩家擋掉，只剩無線電提醒）；倒下的玩家先搬到病床旁（2.25.1，<Surgery carryplayers>），搬不了或關掉時，昏迷夠深（0.5）就就地開刀；
        玩家不開刀的原因每分鐘最多一行寫在主控台「[CWP 手術] 玩家名 不開刀：…」。false＝2.22.6（只用無線電提醒）。
@@ -3512,7 +3518,7 @@
        priority：換裝這趟的優先度（40–69；高於一般迎戰 59、砲位 59.2、補位 59.3，低於召回 59.7、救命 59.75、潛水裝和命令）；
        restoreafter、flapwindow、flapquiet：登艦結束、安靜 restoreafter 秒（30–600，不早於武器歸還）而且不在危險房間才換回平時的衣服，護甲放回櫃子、口袋的東西兩邊都搬；
          平時也合適的護甲就留著穿；換回後 flapwindow 秒內（0–300）又開戰，下次要安靜 flapquiet 秒（60–1200）才換回；穿著潛水裝或在水裡不換；
-       brokenat：耐久低於 brokenat%（0–50）的不穿；
+       brokenat：明訂穿戴效果受狀態影響的模組護甲，狀態值不超過 brokenat%（0–50）時不穿。
        2.21.3 審查修正 1（同樣由上面的開關管）：
          combatgear：迎戰迴圈裡的戰鬥不再算「在做更急的事」（被登艦時保安也會去換）；fightintruders 命令不擋換裝也不擋換回；登艦前（approach、alarm）只等正在拿的槍，
            登艦後才等軍械庫會發給他的槍（寫出是哪一把）；玩家給 bot 穿的、多部位的護甲（例如 Deep Sea Warfare 的整套制服）不換；
@@ -3520,7 +3526,7 @@
            送回櫃子途中又開戰不算換回（不說「打完了」）；櫃子滿了時，平時的衣服先拿出來再把護甲放進去；回合結束的紀錄分「還穿著」和「沒放回」；
          combatslow、技能：速度和武器技能都算全身加總（三件疊加不能超過上限，武器技能全身 -10 以下不穿，每個戰鬥者都算）；評分每少 1 點武器技能扣 1.5 分；
          approach：不在接近（慢於每秒 20 像素）而且離船殼 10 公尺以上的敵船不算；
-         brokenat：耐久低的回報不再說「下次挑別件」（耐久只在同分時比，不會自動修）。
+         brokenat：只有明訂狀態條件的護甲才回報低值，一般護甲不以狀態值推測磨損。
        2.21.3 審查修正 2（同樣由上面的開關管）：
          restoreafter：還在交戰、或有已知敵人的船還在 approachwindow 秒的距離內或靠在船上時，不換回（「還在交戰」「敵船還在附近」「敵船靠上來了」）；
            最後一步做完就算換回完成（不會卡在「換回中」）；等換回時只佔那一格，其他格的平時換裝照常；平時換裝關掉或脫不下來的護甲不交出去，延後再換回；
@@ -3731,7 +3737,7 @@
          拿了就算船員的，不會再被帶回去；船上的東西不會因此搬去哨站。不拿：居民身上、工作站和畜欄裡的，「!櫃子 別動」的櫃子裡的，
          你這次停靠放下的，要拆的，潛水衣和面罩，還有哨站要留的數量（庫存目標的保留量，其他每種 <HomeStock stationkeep> 個；衣服和包包不留，因為舊的會放回去）。
          從船上過去的人照 <Home stationhands subwatch>。F3：「[CWP 哨站] A 從哨站拿 …」「[CWP 換裝] A：X → Y…」。false＝2.26.1（哨站的東西不拿）。 -->
-  <!-- gearorders：平靜時，依隨身與穿戴清單檢查缺件及升級，沒有現貨且材料足夠才請示製作一批。須開 craft。
+  <!-- gearorders：平時缺裝備或能升級才請示，安全官按可動用的槍彈及已學配方分別請製一批。須開 craft。
        medorders：停靠友站時醫官先清點，日常補藥先請示，關閉後恢復自動備藥。急救及手術照常。兩者需要派工板。 -->
   <HomeFixes gearorders="true" medorders="true" endtags="true" cleanupcrates="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" fabwhole="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationscrap="true" stationdefence="true" responseorder="true" outposthands="true" stationgear="true" balance="true" />
 
@@ -3879,6 +3885,8 @@
          遊戲載入模組後，每個方法第一次執行時才編譯，而且在遊戲的主執行緒上，第一回合因此一頓一頓的。在大廳沒做完就在載入關卡和回合中接著做；
          做完時紀錄檔有一行「[CWP] 預先編譯：…」。之後才改遊戲方法的模組（在回合開始時、用計時器），CWP 可能看不到它的改動：
          相容性報告（cwp_compat）會列出來。false＝照 2.25.2，第一次用到才編譯。下次進大廳或開始遊戲才生效。
+       gearcompare（商店與製造裝備比較，預設開啟）：滑鼠移到商店或製造機的品項時，顯示能讀取的數值，以及與自己同類裝備的差異。
+         只影響本機顯示，需在客戶端安裝 LuaCs。多人遊戲請先在本機單人遊戲的 CWP 設定中調整。關閉後不顯示比較。購買、製造與 AI 行為不變。
        quietf3（2.27.0，預設 false）：F3 裡遊戲和其他模組的訊息每一種只顯示一次，其餘只計數，最後一行寫收起了幾行；錯誤和你輸入指令的回答一定顯示。
          全部寫進 logs 的 console_ 檔（每邊留最新 5 個，每個最多 4 MB）；看這台電腦自己的設定，下次進大廳或開始遊戲生效。
          也讓兩種無害的警告不再出現（只改記憶體裡的定義，遊戲做的事一樣）：狀態效果的 tags 改寫成意思相同的 statuseffecttags 加 settags；拿掉音效上遊戲本來就不看的 type。cwp_log f3 全部放出來，cwp_log f3 key 再收起來。
@@ -3891,7 +3899,7 @@
          false＝照 2.22.3 每秒一次跑完（退回舊路就是它跑的次數）。
        patchclock（2.22.4，預設 false，診斷用，下一回合開始時生效）：那一回合每個 CWP 補丁都不抽樣、完整計時，畫格計時也算進畫格外的補丁
          （會多花一點時間；量完請關掉）。 -->
-  <RuntimeFixes logtiers="true" logfile="true" speechcaps="true" usersettings="true" snapshot="true" botlines="4" shiplines="12" eventhold="30" settingsmenu="true" modsettings="true" quietf3="false" patchclock="false" phasebudget="2" framecap="6" slicedms="1" warmup="true" />
+  <RuntimeFixes logtiers="true" logfile="true" speechcaps="true" usersettings="true" snapshot="true" botlines="4" shiplines="12" eventhold="30" settingsmenu="true" modsettings="true" gearcompare="true" quietf3="false" patchclock="false" phasebudget="2" framecap="6" slicedms="1" warmup="true" />
 
   <!-- 主控台細節區（2.22.2）：detail="board,damage" 打開這些區域的細節行（英文或中文名都可，all = 全部）；關著的細節不印在主控台，
        但照樣寫進紀錄檔（<RuntimeFixes logfile>）。也可以用 cwp_log <區域> detail|key|off 在遊戲中切換。空白＝每一區都只印問題和重點。 -->
@@ -4161,7 +4169,7 @@
        之後收進櫃子）；玩家留在製造機輸入格的材料也可以用；沒做成會寫原因（主控台「[CWP 醫療]」「[CWP 製造]」）。
        2.20.5（藥品庫存，要 craft="true"；細節在上面 2.20.5 的說明）：
        chains="true"：缺的材料自己做得出來時先做材料（只往下一層），再合成。false：缺材料就不做。
-       salvage="true"：缺的材料可以拿 medical.xml <Salvage> 列的東西去分解機拆出來時，醫官會去拆、把材料帶回來再合成。false：不拆任何東西。
+       salvage="true"：缺醫療材料時先請示，核准一件後才可拆解。重新檢查同一物品、材料、分解機及保留量。false：不拆任何東西。
        salvagemax="300"：底價超過這個數字的東西不拆（列了也不拆；0 到 100000）。
        salvagewait="300"：玩家身上拿過的東西、船員（bot 也算）從船外帶回來的東西，離手或上船後這麼多秒內不拆（0 到 3600；剛帶回來的東西由你決定要不要留）。
        2.20.5（無效治療；細節在上面 2.20.5 的說明）：
@@ -4396,7 +4404,7 @@
   <BuddyAid enabled="true" players="true" doors="true" toair="true" breathe="60" far="30" awake="true" />
   <!-- 自動換裝：平時換上船上明顯更好的頭盔/外衣/內衣/包包（防護、口袋格數、速度、職業主技能、工作效果；分數高 margin 以上才換）
        2.21.1：slotvalue 一般格每格的分數（包包和衣服口袋一樣）；overprofile="true" 時 <Wear upgrade="true"> 的防具清單只是下限；
-       yield="true" 時把對隊友好得多的東西讓出來（例如醫療背包讓給醫官）；hold 換過的欄位幾秒內不再換；
+       yield="true" 時只向能看見或彼此通報的隊友讓裝，玩家贈物只供本人使用，重複交付即指定保留。hold 換過的欄位幾秒內不再換；
        playerwait 玩家剛拿過或放下的東西幾秒內不碰；maxslow 衣物室內減速上限（醫官一半、保安官 1.5 倍），超過就不穿。
        有害的（穿上會生病、鎖手）、扣主技能 10 以上的一律不穿。全部預設開啟 -->
   <!-- 2.28.1：askbags：無合適空包時，未背包的船員可請示領用共用櫃中有物資的背包。只同意本次、此人和此包，內容有變就取消。 -->
@@ -4538,6 +4546,9 @@
        wearables 設成 false 之後新產生的不再改，已經改過的要重新進遊戲才恢復原樣；extinguisher 設成 false 馬上停止 -->
   <ContentFixes wearables="true" extinguisher="true" skillaliases="medic=medical,weapon=weapons,mechanic=mechanical,electric=electrical,electrician=electrical,engineering=electrical,helmsman=helm" />
   <!-- 協作：技能接手（不擅長修的讓給專家）、送料（焊槍燃料/氧氣瓶送到手上）、傷患後送（拖到醫師/醫務室）；skillgap 百分點、range 公尺 -->
+  <!-- 補給交接：焊工補足燃料或完工後可叫停送燃料，沒收到通知的同伴碰面時再核對。
+       急救主救換手時，已出發的救命品送藥員聽到新主救通知才改送。超時或傷患狀況改變時交回工作板重評。
+       上述通知遵守 Speech 的對話開關、等級與主題靜音。可由親耳聽見的同伴當面轉告一次，不另外派傳令員。 -->
   <Teamwork enabled="true" takeover="true" supply="true" stretcher="true" clearpath="true" medicsupply="true" ammoshare="true" ashore="true" skillgap="25" range="30" />
   <!-- 玩家搭檔（2.25.2）：治療時的副手、砲位的觀測手、玩家聲納的敵蹤、玩家砲位的彈藥、船員請玩家幫忙、護衛跟著隊伍分開、!狀態 列出誰在做什麼；gap 戰鬥中兩句話的間隔（秒） -->
   <Partners medic="true" spotter="true" sonar="true" ammo="true" asks="true" split="true" share="true" gap="15" />
@@ -4736,12 +4747,12 @@
     <Task order="rescue" />
     <Task order="fightintruders" when="boarded" priority="54" />
     <Arm rank="3" />
-    <!-- 扳手、螺絲起子用原版的功能標籤（wrenchitem、screwdriveritem）：模組的同類工具也算。焊槍和切割器指名 ID：模組的噴射背包、修補包也帶 weldingequipment 標籤（補不了破洞），cuttingequipment 也包含遠古武器 -->
+    <!-- 扳手、螺絲起子用原版的功能標籤（wrenchitem、screwdriveritem）：模組的同類工具也算。焊槍和切割器用第一個 ID 決定施工方向，其他同類標籤須通過功能和耗材檢查 -->
     <Carry items="wrenchitem" count="1" priority="45" />
-    <!-- 焰接器挑最好的（有 Thog 模組的電焰接器比較快，它是珍貴工具要明列），船上有更好的會自己去換 -->
-    <Carry items="weldingtool" count="1" prefer="value" upgrade="true" fill="weldingtoolfuel,mobilebattery" priority="44" />
-    <!-- 電漿切割器只裝氧氣罐：裝焊槍燃料會爆炸（原版設定），卡住自救也不會用 -->
-    <Carry items="plasmacutter" count="1" fill="oxygensource" priority="38" when="peace" />
+    <!-- 焊槍可用燃料或相容電池。換裝要看工具本身的施工能力，不能只為換一罐燃料就換掉整把 -->
+    <Carry items="weldingtool,weldingequipment" count="1" prefer="performance" upgrade="true" fill="weldingtoolfuel,mobilebattery" priority="44" />
+    <!-- 原版電漿切割器只裝氧氣罐，電動切割器用相容電池。切割器不裝焊槍燃料 -->
+    <Carry items="plasmacutter,cuttingequipment" count="1" prefer="performance" upgrade="true" fill="oxygensource,mobilebattery" priority="38" when="peace" />
   </Profile>
 
   <Profile id="engineer" inherit="crew">
@@ -4756,7 +4767,7 @@
     <Carry items="screwdriveritem" count="1" priority="45" />
     <Carry items="wrenchitem" count="1" priority="40" when="peace" />
     <!-- 補漏水要用焰接器 -->
-    <Carry items="weldingtool" count="1" prefer="value" upgrade="true" fill="weldingtoolfuel,mobilebattery" priority="38" when="peace" />
+    <Carry items="weldingtool,weldingequipment" count="1" prefer="performance" upgrade="true" fill="weldingtoolfuel,mobilebattery" priority="38" when="peace" />
     <!-- 電工護目鏡（看得到配線）；頭上有別的東西會收進背包再戴 -->
     <Wear slot="head" items="electriciansgoggles" replace="true" priority="35" when="peace" />
   </Profile>
@@ -4774,7 +4785,7 @@
     <Carry items="wrenchitem" count="1" priority="40" when="peace" />
     <Carry items="screwdriveritem" count="1" priority="40" when="peace" />
     <!-- 補破洞是助手的第二項工作：常備一把焊槍（含燃料），不用每次破洞都先跑去櫃子拿、補完又收回去 -->
-    <Carry items="weldingtool" count="1" prefer="value" fill="weldingtoolfuel,mobilebattery" priority="38" when="peace" />
+    <Carry items="weldingtool,weldingequipment" count="1" prefer="performance" fill="weldingtoolfuel,mobilebattery" priority="38" when="peace" />
   </Profile>
 
   <!-- 艦長與其他沒有對應的職業：比照一般船員做事。開船（steer）仍只接受玩家手動指令。

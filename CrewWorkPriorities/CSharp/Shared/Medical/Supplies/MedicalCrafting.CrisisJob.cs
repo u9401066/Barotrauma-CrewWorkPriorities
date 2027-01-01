@@ -89,6 +89,7 @@ namespace CrewWorkPriorities
             float back = HullChart.Seconds(hull, p.CurrentHull);
             float tau = there + craft + back;
             if (float.IsInfinity(tau) || float.IsNaN(tau)) { return Appraisal.Blocked("走不到"); }
+            if (output == null && !TimeToMake(tau, offer.Clock)) { return Appraisal.Blocked("來不及製作再送到病患身邊"); }
             var parts = HazardMap.Route(bot, hull.ID, craft);
             float risk = Risk.Combine(parts);
             if (!Risk.WithinCap(WorkClass.Life, risk, stake.Lives, Weights.Default, out string why)) { return Appraisal.Blocked(why ?? "太危險"); }
@@ -125,7 +126,7 @@ namespace CrewWorkPriorities
             var t = CrisisTarget(remedy, p.Name);
             var pass = new Pass(bot, Untouched(fabs, now), decons, new List<Target> { t }, now);
             var plan = pass.Plan(t);
-            string why = OneBatch(plan, remedy) ?? StartBatch(t, plan, plan.Steps[0], pass, ai, now, out _, crisis: true);
+            string why = OneBatch(plan, remedy) ?? StartBatch(t, plan, plan.Steps[0], pass, ai, now, out _, crisis: true, patient: p);
             if (why != null || job == null)
             {
                 looks.Remove(remedy);

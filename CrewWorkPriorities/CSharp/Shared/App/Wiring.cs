@@ -144,6 +144,7 @@ namespace CrewWorkPriorities
             Speech.Approach = Conversation.Approach;
             Speech.FollowTalk = Conversation.Update;
             Speech.Listener = CargoSpace.Listener;
+            Speech.HandoffCrew = () => Roster.Bots;
             Speech.Replaced = Kills.Replaces;
             // 2.22.2 review (spec-16): an enemy sub contained or recovered still has able hostiles aboard or near (the boarding
             // fight), so it stays a crisis for speech; only Closed is calm. (spec-18): a Ship stake skips the caps only when sinking.

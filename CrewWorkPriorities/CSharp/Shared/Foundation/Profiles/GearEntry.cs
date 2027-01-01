@@ -10,6 +10,22 @@ namespace CrewWorkPriorities
     {
         public Identifier[] Items = Array.Empty<Identifier>();
         public bool PreferValue;
+        /// <summary>The signed work of the named reference tool. Zero keeps the profile's list or value policy.</summary>
+        public float ReferenceWork { get; private set; }
+        internal bool SelectTool(ItemPrefab first)
+        {
+            ReferenceWork = ItemCatalog.Of(first)?.HullWork ?? 0f;
+            return ReferenceWork != 0f && FitsTool(first);
+        }
+
+        /// <summary>Only a pocket tool with the right function and a declared usable supply can stand in by tag.</summary>
+        public bool FitsTool(ItemPrefab prefab)
+        {
+            if (ReferenceWork == 0f) { return true; }
+            var f = ItemCatalog.Of(prefab);
+            return f != null && f.HullWork * ReferenceWork > 0f && f.PortableTool && f.BeamRange > 0f &&
+                (ReferenceWork > 0f || f.HullWork <= ItemFacts.HullCutting) && f.ToolInputs.Any(id => Fill.Contains(id));
+        }
         /// <summary>Swap for a better one found aboard (the old one goes where the new one was).</summary>
         public bool Upgrade;
         public float Priority = 50f;
@@ -30,7 +46,7 @@ namespace CrewWorkPriorities
         public bool Matches(Item item) =>
             item != null && !item.Removed && !ItemBans.Banned(item.Prefab) && (IsListed(item) || (Treats.Length > 0 && Equivalents.ContainsKey(item.Prefab.Identifier)));
 
-        public bool IsListed(Item item) => Items.Any(id => item.Prefab.Identifier == id || item.HasTag(id));
+        public bool IsListed(Item item) => Items.Any(id => item.Prefab.Identifier == id || item.HasTag(id)) && FitsTool(item.Prefab);
 
         /// <summary>Only an affliction given (treats="burn", no items): the item catalog picks the medicine.</summary>
         public bool ByTreatment => Items.Length == 0 && Treats.Length > 0;

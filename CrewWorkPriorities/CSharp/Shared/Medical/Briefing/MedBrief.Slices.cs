@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
             var list = new List<Entry>();
             foreach (var c in crew)
             {
-                if (c == null || !Listed(c)) { continue; }
+                if (c == null || !Listed(c, medic)) { continue; }
                 if (!CachedBrief(c, medic, out var brief))
                 {
                     var info = new MedicalKnowledge.BriefInfo();
@@ -101,8 +101,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A crewmate the report looks at: alive, human, crew, with health, not held by another rule, and worth a place.</summary>
-        private static bool Listed(Character c) =>
-            !c.Removed && !c.IsDead && c.IsHuman && global::CrewWorkPriorities.Patients.IsCrew(c) && c.CharacterHealth != null && !Triage.Held(c) && Reportable(c);
+        private static bool Listed(Character c, Character medic) =>
+            !c.Removed && !c.IsDead && c.IsHuman && global::CrewWorkPriorities.Patients.IsCrew(c) && c.CharacterHealth != null &&
+            (c == medic || Awareness.Knows(medic, Awareness.Kind.Patient, c)) && !Triage.Held(c) && Reportable(c);
 
         /// <summary>The report's order: the downed first, then the gravest, then by triage rank.</summary>
         private static List<Entry> Sorted(List<Entry> list) =>

@@ -10,11 +10,8 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// 2.21.3: condition, honestly. In vanilla it changes nothing about protection (V5), so <see cref="Condition"/> is 1 and
-    /// condition only breaks ties in the combat score; a (mod) prefab whose OnWearing/OnDamaged effects act only above or
-    /// below some condition (<see cref="ConditionDependent"/>) has its protection scaled by the condition fraction (under
-    /// &lt;GearFixes rating&gt;). Armour at or below &lt;GearFixes brokenat&gt;% is never a combat pick (<see cref="Broken"/>); one
-    /// below 25 % is reported once when it comes off (<see cref="ReportWornOut"/>). No repair errand (D4).
+    /// Only gear with an explicit condition-dependent effect uses condition in the combat rating,
+    /// the low-condition threshold and the notice on removal. Ordinary armour does not wear out.
     /// </summary>
     internal static partial class Outfit
     {
@@ -45,8 +42,9 @@ namespace CrewWorkPriorities
             return ConditionDependent(item.Prefab, item, out _) ? ConditionFraction(item) : 1f;
         }
 
-        /// <summary>Condition at or below <paramref name="brokenAt"/> %: never a combat pick (IC3).</summary>
-        internal static bool Broken(Item item, float brokenAt) => item != null && item.MaxCondition > 0f && item.ConditionPercentage <= brokenAt;
+        /// <summary>Apply the combat cutoff only when a condition-dependent effect exists.</summary>
+        internal static bool Broken(Item item, float brokenAt) =>
+            item != null && item.MaxCondition > 0f && item.ConditionPercentage <= brokenAt && ConditionDependent(item.Prefab, item, out _);
 
         /// <summary>
         /// The prefab's protection depends on its condition (C 4.3, listed by S-WR): an OnWearing or OnDamaged effect with a
@@ -69,7 +67,7 @@ namespace CrewWorkPriorities
                 bool sets = false;
                 foreach (var (name, _) in se.PropertyEffects) { sets |= name != ConditionProperty && name != ConditionPercentProperty; }
                 if (!gives && !heals && !sets) { continue; }
-                how = $"{se.Type} 效果只在耐久 {pc.AttributeValue} 時{(gives ? "給病症" : heals ? "治療" : "改屬性")}";
+                how = $"{se.Type} 效果只在狀態值 {pc.AttributeValue} 時{(gives ? "給病症" : heals ? "治療" : "改屬性")}";
                 break;
             }
             conditionDependent[prefab.Identifier] = how;
@@ -77,22 +75,22 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// "&lt;item&gt; 耐久 n%（≤ brokenat 才不挑；不會自動修）" for armour below <see cref="WornOutPercent"/> (null: not worn out).
-        /// 2.21.3 review: no promise of another pick: the condition only breaks ties, and nothing repairs it (D4).
+        /// Only the observed value below <see cref="WornOutPercent"/>. A mod can use it for charge rather than damage.
+        /// Only an item with a condition-dependent effect can trigger the notice.
         /// </summary>
         internal static string WornOutText(Item armour) =>
-            armour == null || !(armour.MaxCondition > 0f) || armour.ConditionPercentage >= WornOutPercent ? null :
-                $"{armour.Name} 耐久 {armour.ConditionPercentage:0}%（≤ {Fixes.GearBrokenAt.Value:0}% 才不挑；不會自動修，要手動修）";
+            armour == null || !(armour.MaxCondition > 0f) || armour.ConditionPercentage >= WornOutPercent ||
+                !ConditionDependent(armour.Prefab, armour, out _) ? null :
+                $"{armour.Name} {armour.ConditionPercentage:0}%";
 
         /// <summary>
-        /// When a combat armour comes off (B's restore): a worn-out one is logged ([CWP 裝備]) and counted ("耐久低") once per
-        /// item and round. No repair errand (D4: vanilla's repair AI doesn't go for loose wearables).
+        /// Report a low reading when a condition-dependent armour comes off, once per item and round.
         /// </summary>
         internal static void ReportWornOut(Character bot, Item armour)
         {
             string text = WornOutText(armour);
             if (text == null || wornOutNoted.Count > 256 || !wornOutNoted.Add(armour)) { return; }
-            Audit.Count(GearMechanism, "耐久低");
+            Audit.Count(GearMechanism, "護甲狀態值低");
             Log.Line($"[CWP 裝備] {bot?.Name ?? "?"}：{text}（機制：{GearMechanism}）", Color.Orange);
         }
 

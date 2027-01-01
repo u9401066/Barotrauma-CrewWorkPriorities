@@ -14,11 +14,14 @@ namespace CrewWorkPriorities
     {
         private static void ScanTakeOver(Submarine mainSub, double now)
         {
+            ReviewRepair(now);
             foreach (var item in Item.RepairableItems.Where(i => !i.Removed && HomeScope.IsHome(i.Submarine)).OrderBy(i => HomeScope.PlaceOf(i.Submarine) == HomePlace.Station ? 1 : 0))
             {
                 foreach (var r in item.Repairables)
                 {
-                    if (r.CurrentFixer is not Character fixer || !fixer.IsBot || !fixer.OnOurTeam() || r.CurrentFixerAction != Repairable.FixActions.Repair) { continue; }
+                    if (r.CurrentFixer is not Character fixer || !fixer.OnOurTeam() || r.CurrentFixerAction != Repairable.FixActions.Repair) { continue; }
+                    if (fixer.IsPlayer) { ObserveRepair(fixer, item, r, now); continue; }
+                    if (!fixer.IsBot) { continue; }
                     float mine = r.DegreeOfSuccess(fixer);
                     if (mine >= GoodEnough || !StillHelps(item, fixer)) { continue; }
                     string key = $"takeover:{item.ID}";

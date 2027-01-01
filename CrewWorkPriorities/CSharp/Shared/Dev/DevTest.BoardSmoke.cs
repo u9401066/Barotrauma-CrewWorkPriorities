@@ -196,6 +196,12 @@ namespace CrewWorkPriorities
             var first = Character.CharacterList.FirstOrDefault(Config.IsManagedBot);
             var commands = new List<string> { "", "who", "log 5", "emergency", "team", "battle" };
             if (first != null) { commands.Add($"why {first.Name}"); }
+            if (WorkBoard.Active)
+            {
+                var candidates = WorkBoard.Candidates();
+                Check("個人待辦：超過預排人數時改用出價候選，不重跑派工",
+                    (candidates != null) == (Roster.Bots.Count > WorkBoard.Settings.SmallCrew), $"船員 {Roster.Bots.Count}，預排上限 {WorkBoard.Settings.SmallCrew}");
+            }
             var bad = new List<string>();
             foreach (var cmd in commands)
             {

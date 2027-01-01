@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
                 if (!Wanted()) { return; }
                 watch.WaitingUntil = 0;
                 watch.Recheck = GameClock.Now + 10;
-                if (!OfficerOnWatch(officer) || !Speech.Hears(officer, leader) ||
+                if (!CombatRoles.OfficerOnWatch(officer) || !Speech.Hears(officer, leader) ||
                     (!watch.Station && !Fixes.IncidentEnemyVessel.On)) { return; }
                 var plan = PlanAssault(officer, leader, watch.Station);
                 if (!plan.TargetKnown || plan.TargetId != id || AssaultEmergency()) { return; }

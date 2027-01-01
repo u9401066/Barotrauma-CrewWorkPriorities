@@ -16,10 +16,13 @@ namespace CrewWorkPriorities
         /// if that fails the spent one goes back. <paramref name="spent"/> null: an empty slot, the fresh one just goes in.
         /// Null: swapped; else why not (Traditional Chinese, for the feature's log line).
         /// </summary>
-        internal static string Exchange(Character character, ItemInventory inventory, Item fresh, Item spent, bool mayDrop)
+        internal static string Exchange(Character character, ItemInventory inventory, Item fresh, Item spent, bool mayDrop, int? slot = null)
         {
             if (character == null || inventory == null || fresh == null) { return "東西不見了"; }
-            if (spent == null) { return inventory.TryPutItem(fresh, character) ? null : $"{fresh.Name} 放不進去"; }
+            bool Put(Item item) => slot.HasValue
+                ? inventory.TryPutItem(item, slot.Value, allowSwapping: false, allowCombine: false, character)
+                : inventory.TryPutItem(item, character);
+            if (spent == null) { return Put(fresh) ? null : $"{fresh.Name} 放不進去"; }
             int index = inventory.FindIndex(spent);
             if (index >= 0) { inventory.TryPutItem(fresh, index, allowSwapping: true, allowCombine: false, character); }
             if (inventory.Contains(fresh)) { return null; }
@@ -29,8 +32,8 @@ namespace CrewWorkPriorities
                 spent.Drop(character);
             }
             if (inventory.Contains(spent)) { return $"{spent.Name} 拿不出來"; }
-            if (inventory.TryPutItem(fresh, character)) { return null; }
-            if (spent.GetRootInventoryOwner() == character || spent.ParentInventory == null) { inventory.TryPutItem(spent, character); }
+            if (Put(fresh)) { return null; }
+            if (spent.GetRootInventoryOwner() == character || spent.ParentInventory == null) { Put(spent); }
             return $"{fresh.Name} 放不進去";
         }
     }

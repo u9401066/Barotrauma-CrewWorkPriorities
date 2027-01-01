@@ -7,9 +7,13 @@ SaveUtil|SaveGame|CampaignDataPath,Boolean|CampaignSave|postfix=SavedPostfix
 [client] GameScreen|AddToGUIUpdateList||CargoPrompt|postfix=ScreenPostfix
 [client] SettingsService|Save|*|ModSettingsTab|prefix=SavePrefix
 [client] DebugConsole|AddMessage|ColoredText|QuietConsole|prefix=AddMessagePrefix
+[client] GUI|Draw|Camera,SpriteBatch|GearCompare|postfix=DrawPostfix
 [server] GameServer|SendChatMessage|*|SpokenLines|prefix=BroadcastPrefix;finalizer=BroadcastFinalizer
 [server] GameServer|SendDirectChatMessage|ChatMessage,Client|SpokenLines|prefix=DirectPrefix
 AIObjectiveFixLeaks|IsValidTarget|Gap,Character,Boolean|TaskSpawner|postfix=FixLeaksValidPostfix
+Fabricator|RefreshAvailableIngredients|*|Fabrication|postfix=LimitInputs
+Fabricator|GetSortedSuitableIngredients|*|Fabrication|postfix=OrderedInputs
+Fabricator|CancelFabricating|*|Fabrication|postfix=EndInputs
 HumanAIController|CalculateHullSafety|Hull,Character,IEnumerable`1|FireSafety|postfix=HullSafetyPostfix
 AIObjectiveExtinguishFires|IsValidTarget|Hull,Character|FireSafety|postfix=FireTargetPostfix
 AIObjectiveExtinguishFire|Act|*|FireSafety|prefix=ExtinguishActPrefix;postfix=ExtinguishActPostfix

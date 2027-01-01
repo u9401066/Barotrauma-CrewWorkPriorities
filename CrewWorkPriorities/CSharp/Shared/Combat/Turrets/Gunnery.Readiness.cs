@@ -39,6 +39,16 @@ namespace CrewWorkPriorities
                 return true;
             }
 
+            /// <summary>One observation for both the aggregate readiness and the individual post.</summary>
+            internal bool Observe(bool intact, bool? powered, bool loaded, bool seated, bool onPost)
+            {
+                if (!intact) { Damaged++; }
+                if (powered == false) { Unpowered++; }
+                if (powered == null) { PowerUnknown++; }
+                if (!loaded) { Unloaded++; }
+                return Add(intact && powered == true && loaded, seated, onPost);
+            }
+
             internal int Filled(int target) => Math.Min(Posted, target);
             internal bool AtStrength(int? target) => target is int n && n > 0 && Posted >= n;
         }
@@ -110,16 +120,13 @@ namespace CrewWorkPriorities
                 var supply = TurretAmmo.SupplyAt(g.Item);
                 bool onPost = seated != null && posts.TryGetValue(seated, out var assignment) && assignment.Gun == g &&
                     ActivePost(assignment.Lease) && assignment.Lease.Bot == seated;
-                bool usable = count.Add(intact && powered == true && supply.Loaded, seated != null, onPost);
+                bool usable = count.Observe(intact, powered, supply.Loaded, seated != null, onPost);
                 if (onPost && view != null)
                 {
-                    view.Note(GoalKind.Battle, 0, "砲位", $"{g.Name}｜{(usable ? "已就緒" : "在位，設備或供彈未就緒")}",
-                        seated, true, GunKey(g));
+                    string status = !intact ? "在位，設備需檢修" : powered == null ? "在位，供電未知" :
+                        !powered.Value ? "在位，電力不足" : !supply.Loaded ? $"在位，{supply.Detail}" : "已就緒";
+                    view.Note(GoalKind.Battle, 0, "砲位", $"{g.Name}｜{status}", seated, usable, GunKey(g));
                 }
-                if (!intact) { count.Damaged++; }
-                if (powered == false) { count.Unpowered++; }
-                if (powered == null) { count.PowerUnknown++; }
-                if (!supply.Loaded) { count.Unloaded++; }
                 if (rows == null) { continue; }
                 string post = seated != null ? $"{seated.Name} 在位" : Coming(g) ? "已安排，未就位" : "無人";
                 string power = powered == null ? "供電未知" : powered.Value ? "有電" : "電力不足";

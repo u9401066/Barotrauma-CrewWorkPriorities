@@ -189,8 +189,12 @@ namespace CrewWorkPriorities
         internal bool OutsideWithTeam => !Abandon && InField && Sides.IsCrew(character) && InSortie(character);
 
         /// <summary>A returning escort and the hands carrying a casualty cannot be the party's cover.</summary>
-        internal bool CanCover => Role == EscortRole.Guard && OutsideWithTeam && job is not (Job.Home or Job.GiveAir or Job.Treat or Job.Drag) &&
-            !character.IsIncapacitated && CloseToCharge && InSortie(Charge) && !Hampered(character) && HasRounds;
+        internal bool AvailableGuard => Role == EscortRole.Guard && OutsideWithTeam && Stands &&
+            job is not (Job.Home or Job.GiveAir or Job.Treat or Job.Drag or Job.Avoid or Job.Kit or Job.Suit) &&
+            !character.IsIncapacitated && !Hampered(character) && HasRounds;
+
+        /// <summary>Across a docking seam, distance alone does not mean the guard reached the leader.</summary>
+        internal bool CanCover => JoinedLeader && AvailableGuard;
 
         private static bool CarriedGun(Item item) =>
             Weapons.Works(item) && Weapons.Get(item) is { IsWeapon: true, Ranged: true };
@@ -200,8 +204,7 @@ namespace CrewWorkPriorities
         /// <summary>A weapon with no known feeding rule proves neither ammunition nor a shortage.</summary>
         internal bool UnknownAmmo => character.Inventory?.FindItem(i => CarriedGun(i) && Weapons.Get(i).Ammo.Length == 0, recursive: true) != null;
 
-        internal bool HasRounds => character.Inventory?.FindItem(i => CarriedGun(i) && Weapons.Get(i).Ammo.Length > 0 &&
-            (Armory.IsLoaded(i, character, Weapons.Get(i)) || Armory.SpareAmmo(character, Weapons.Get(i)) > 0f), recursive: true) != null;
+        internal bool HasRounds => Armory.FieldGun(character) != null;
 
         private bool HasWeapon() =>
             character.Inventory?.FindItem(i => Weapons.IsWeapon(i) && Weapons.Works(i) && (Armory.IsLoaded(i, character, Weapons.Get(i)) || Armory.SpareAmmo(character, Weapons.Get(i)) > 0f), recursive: true) != null;

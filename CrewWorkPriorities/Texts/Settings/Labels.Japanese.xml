@@ -21,7 +21,7 @@
   <cwp.setting.carefixes.coverwait>艦外救助：援護を待つ時間（秒）</cwp.setting.carefixes.coverwait>
   <cwp.setting.carefixes.coverwait.desc>艦外救助で、諦めて理由を言うまでに援護を待つ時間。「艦外救助で別の道を試す」が必要。</cwp.setting.carefixes.coverwait.desc>
   <cwp.setting.carefixes.craftincrisis>危機中に不足薬を製作</cwp.setting.carefixes.craftincrisis>
-  <cwp.setting.carefixes.craftincrisis.desc>緊急事態の間、救命に必要な薬がなくても作れる場合は、人命や戦闘の持ち場についていないボット1人がその1個を作ります。オフ：この危機中の製作だけを止めます。平時の製作は引き続き作業ボードが決めます。</cwp.setting.carefixes.craftincrisis.desc>
+  <cwp.setting.carefixes.craftincrisis.desc>重傷の船員に間に合う場合、共用の一般材料で1回分を製作します。最後の材料は応答できるプレイヤーがいないときだけ自動使用します。乗客用の製作や分解には承認が必要です。オフにすると緊急製作だけが止まります。</cwp.setting.carefixes.craftincrisis.desc>
   <!-- 2.22.6.1 hotfix -->
   <cwp.setting.carefixes.playergates>プレイヤーの手術が条件判定まで進む</cwp.setting.carefixes.playergates>
   <cwp.setting.carefixes.playergates.desc>「プレイヤーも手術」がオンのとき、ベッドや手術台で横になっているプレイヤーや、基地で倒れているプレイヤーが、実際に手術の条件判定まで進みます。倒れているプレイヤーはその場で手術します。手術しない理由はコンソールに出ます。</cwp.setting.carefixes.playergates.desc>
@@ -75,8 +75,8 @@
   <cwp.setting.gearfixes.flapwindow.desc>着替えてからこの秒数以内に再び戦闘になった場合、次の着替えを遅らせます。</cwp.setting.gearfixes.flapwindow.desc>
   <cwp.setting.gearfixes.flapquiet>繰り返し後に待つ平穏時間（秒）</cwp.setting.gearfixes.flapquiet>
   <cwp.setting.gearfixes.flapquiet.desc>戦闘が続けて起きた場合は、この秒数だけ平穏が続いてから普段着に戻します。</cwp.setting.gearfixes.flapquiet.desc>
-  <cwp.setting.gearfixes.brokenat>防具を破損とみなす状態（%）</cwp.setting.gearfixes.brokenat>
-  <cwp.setting.gearfixes.brokenat.desc>状態がこの割合以下の防具は装備候補から外します。</cwp.setting.gearfixes.brokenat.desc>
+  <cwp.setting.gearfixes.brokenat>防具の効果のしきい値（%）</cwp.setting.gearfixes.brokenat>
+  <cwp.setting.gearfixes.brokenat.desc>装着効果が状態値に依存する防具だけ、この値以下なら選びません。通常の防具には適用しません。</cwp.setting.gearfixes.brokenat.desc>
   <cwp.setting.handoverfixes.budgetwindow>不在を集計する時間枠（秒）</cwp.setting.handoverfixes.budgetwindow>
   <cwp.setting.handoverfixes.budgetwindow.desc>この期間内に作業を離れていた時間を、途中で復帰しても合算します。</cwp.setting.handoverfixes.budgetwindow.desc>
   <cwp.setting.handoverfixes.budgetseconds>許容する不在時間（秒）</cwp.setting.handoverfixes.budgetseconds>
@@ -229,6 +229,8 @@
   <cwp.setting.runtimefixes.settingsmenu.desc>ポーズメニューの「CWP設定」ボタンと、サーバーでは参加者全員の設定ウィンドウ。次回のゲームまたはサーバーの起動時に有効。cwp_config は引き続き使えます。</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>MOD設定タブの設定ウィンドウ</cwp.setting.runtimefixes.modsettings>
   <cwp.setting.runtimefixes.modsettings.desc>同じウィンドウをゲーム本体の「設定」のMOD設定タブにも出します（ロビーかゲームに入ってから）。次にロビーに入るかゲームを始めたときに有効になります。</cwp.setting.runtimefixes.modsettings.desc>
+  <cwp.setting.runtimefixes.gearcompare>店と製造機で装備を比較</cwp.setting.runtimefixes.gearcompare>
+  <cwp.setting.runtimefixes.gearcompare.desc>店や製造機の品目にカーソルを合わせると、取得できる数値と、自分の同じ種類の装備との差が表示されます。自分の画面の表示だけが変わり、購入、製造、AI の動作には影響しません。クライアント側に LuaCs が必要です。マルチプレイでは、参加前にシングルプレイの CWP 設定で変更してください。</cwp.setting.runtimefixes.gearcompare.desc>
   <cwp.setting.runtimefixes.quietf3>F3のノイズを折りたたむ</cwp.setting.runtimefixes.quietf3>
   <cwp.setting.runtimefixes.quietf3.desc>ゲームや他のMODの行は、F3に種類ごとに一度だけ表示し、残りは数えます。エラーと入力したコマンドの返答は必ず表示します。すべてCWPのログフォルダーの console_ ファイルに書き込みます。次のロビーまたはゲーム開始から有効。cwp_log f3 で全部表示します。</cwp.setting.runtimefixes.quietf3.desc>
   <cwp.setting.runtimefixes.warmup>ラウンド前にCWPを準備</cwp.setting.runtimefixes.warmup>
@@ -280,7 +282,7 @@
   <cwp.setting.homefixes.stock>基地で備蓄を補充</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>基地にドッキング中、目標を下回った備蓄を補充します。</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.gearorders>乗員の装備製作依頼</cwp.setting.homefixes.gearorders>
-  <cwp.setting.homefixes.gearorders.desc>初期設定はオン。自動製作と第2段階の作業ボードが必要です。予備がなく材料が足りる場合に、不足装備や上位品の製作を相談します。承認は1回分です。</cwp.setting.homefixes.gearorders.desc>
+  <cwp.setting.homefixes.gearorders.desc>自動製作と第2段階の作業が必要です。装備不足や更新を提案します。保安官は共有在庫、適合弾とレシピを確認し、予備弾と長銃を別々に1回ずつ申請します。</cwp.setting.homefixes.gearorders.desc>
   <cwp.setting.homefixes.medorders>出航前の医薬品補充の相談</cwp.setting.homefixes.medorders>
   <cwp.setting.homefixes.medorders.desc>初期設定はオン。医薬品製作と第2段階の作業ボードが必要です。友好拠点に停泊中、医師が在庫を調べて補充の許可を求めます。オフで自動補充に戻ります。患者の治療や手術は続行します。</cwp.setting.homefixes.medorders.desc>
   <cwp.setting.homefixes.craft>自動製作（基地と海上）</cwp.setting.homefixes.craft>
@@ -978,7 +980,7 @@
   <cwp.setting.outfit.overprofile>プロファイルは最低基準</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>プロファイルの防護装備は固定ではなく最低基準で、より良い防具があれば替えます。</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>他の人に譲る</cwp.setting.outfit.yield>
-  <cwp.setting.outfit.yield.desc>身につけている物が仲間にとって明らかに価値が高い場合、その場で交換して譲ります。ポケットの中身はそれぞれが持ち続けます。あなたが渡した物も、本当に必要なときは交換し、理由を伝えます。同じ物をもう一度渡せば、着け続けます。</cwp.setting.outfit.yield.desc>
+  <cwp.setting.outfit.yield.desc>視認または連絡できる仲間と装備を交換し、中身は各自で保持します。贈り物は本人の装備改善に限り交換できます。二度渡すと固定されます。</cwp.setting.outfit.yield.desc>
   <cwp.setting.outfit.hold>スロットを維持する時間（秒）</cwp.setting.outfit.hold>
   <cwp.setting.outfit.hold.desc>着替えた部位は、この秒数が経つまで再び交換しません。</cwp.setting.outfit.hold.desc>
   <cwp.setting.outfit.playerwait>プレイヤーの物に触れない時間（秒）</cwp.setting.outfit.playerwait>
@@ -1168,7 +1170,7 @@
   <cwp.setting.medical.chains>材料を作る</cwp.setting.medical.chains>
   <cwp.setting.medical.chains.desc>足りない材料を作れる場合は、先に作ります。</cwp.setting.medical.chains.desc>
   <cwp.setting.medical.salvage>分解して材料を得る</cwp.setting.medical.salvage>
-  <cwp.setting.medical.salvage.desc>なくなってもよい物を分解して、足りない材料を手に入れます。</cwp.setting.medical.salvage.desc>
+  <cwp.setting.medical.salvage.desc>医師が指定した共有物1個の分解を提案できます。許可した品だけが対象です。オフで医療用の分解を停止します。</cwp.setting.medical.salvage.desc>
   <cwp.setting.medical.salvagemax>分解してよい最大の価値</cwp.setting.medical.salvagemax>
   <cwp.setting.medical.salvagemax.desc>医薬品の材料を得るための分解では、基本価格がこの値を超える物を除外します。</cwp.setting.medical.salvagemax.desc>
   <cwp.setting.medical.salvagewait>プレイヤーの物に触れない時間（秒）</cwp.setting.medical.salvagewait>
@@ -1416,9 +1418,9 @@
   <cwp.setting.partners.gap>戦闘中の声かけの間隔（秒）</cwp.setting.partners.gap>
   <cwp.setting.partners.gap.desc>戦闘中、同じプレイヤーに声をかける間隔の下限。</cwp.setting.partners.gap.desc>
   <cwp.setting.lending.enabled>有効</cwp.setting.lending.enabled>
-  <cwp.setting.lending.enabled.desc>どのキャビネットにもない物を、ボットが仲間から借ります。</cwp.setting.lending.enabled.desc>
+  <cwp.setting.lending.enabled.desc>連絡できる仲間から予備を借ります。贈り物、使用中の消耗品、作業用に確保した物は保護します。</cwp.setting.lending.enabled.desc>
   <cwp.setting.lending.askplayers>プレイヤーに頼む</cwp.setting.lending.askplayers>
-  <cwp.setting.lending.askplayers.desc>プレイヤーしか持っていないとき、無線で頼みます。</cwp.setting.lending.askplayers.desc>
+  <cwp.setting.lending.askplayers.desc>知覚が有効な場合、プレイヤーが手に持つか装着しているのが見える物だけを尋ねます。勝手には取りません。</cwp.setting.lending.askplayers.desc>
   <cwp.setting.lending.wait>待ち時間（秒）</cwp.setting.lending.wait>
   <cwp.setting.lending.wait.desc>必要な物をプレイヤーだけが持っている場合、貸してほしいと頼み、この秒数だけ受け渡しを待ちます。</cwp.setting.lending.wait.desc>
   <cwp.setting.homestock.stationkeep>前哨基地に残す量</cwp.setting.homestock.stationkeep>

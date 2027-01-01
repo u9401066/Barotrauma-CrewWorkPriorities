@@ -67,7 +67,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void Publish(double now)
         {
-            if (!BoardJobs.Wave2 || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority || loanJobs.Count == 0 || WorldState.InCombat || WorldState.Boarded) { return; }
+            if (BoardJobs.Wave2 && Config.Enabled && Config.IsAuthority) { PublishWelder(now); }
+            if (!BoardJobs.Wave2 || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority || loanJobs.Count == 0 || !SafeToLend) { return; }
             foreach (var lj in loanJobs.Values)
             {
                 if (!Open(lj, now)) { continue; }
@@ -121,6 +122,8 @@ namespace CrewWorkPriorities
             {
                 if (LenderFits(c, lj, out _)) { return true; }
             }
+            // An unanswerable request must not compete with the next usable treatment.
+            lj.WantAt = double.NegativeInfinity;
             return false;
         }
 
@@ -176,7 +179,7 @@ namespace CrewWorkPriorities
             item = null;
             var borrower = lj.Borrower;
             if (c == borrower || !OnTeam(c) || !c.IsBot || !Config.IsManagedBot(c) || c.LockHands) { return false; }
-            if (c.CurrentHull == null || borrower.CurrentHull == null || !HomeScope.IsHome(c.Submarine)) { return false; }
+            if (!CanVolunteer(c, borrower)) { return false; }
             if (c.AIController is not HumanAIController || Casualty.IsWounded(c) || Haul.Of(c) != null || SiteWork.Of(c) != null) { return false; }
             foreach (var l in loans.Values)
             {
@@ -185,9 +188,8 @@ namespace CrewWorkPriorities
             // 2.22.7 review (jobs-14): one cached filter, its state in two fields (no closure per appraisal).
             fitsLender = c;
             fitsJob = lj;
-            item = c.Inventory.FindItem(LendFilter, recursive: true);
-            fitsLender = null;
-            fitsJob = null;
+            try { item = c.Inventory.FindItem(LendFilter, recursive: true); }
+            finally { fitsLender = null; fitsJob = null; }
             return item != null;
         }
 
@@ -197,7 +199,7 @@ namespace CrewWorkPriorities
         private static ref LoanJob fitsJob => ref Mine.fitsJob;
         /// <summary>One item the lender may lend for the loan: it matches, legitimate, not in use, surplus when asked.</summary>
         private static readonly System.Func<Item, bool> LendFilter = i =>
-            fitsJob != null && fitsJob.Match(i) && !i.Illegitimate && !InUse(fitsLender, i) && (!fitsJob.Surplus || IsSurplus(fitsLender, i));
+            fitsJob != null && Offerable(fitsLender, i, fitsJob.Match, fitsJob.Surplus);
 
         /// <summary>
         /// The grant (or the old pick): nobody bringing it yet, the lender fit with one to lend, then 2.22.6's hand-over at the
@@ -208,7 +210,8 @@ namespace CrewWorkPriorities
             double now = GameClock.Now;
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null || !Open(lj, now) || !LenderFits(bot, lj, out var item)) { return null; }
-            var objective = new AIObjectiveHandOver(bot, manager, item, lj.Borrower, Teamwork.SupplyPriority);
+            var objective = new AIObjectiveHandOver(bot, manager, item, lj.Borrower, Teamwork.SupplyPriority,
+                () => MayLend(bot, lj.Borrower, item, lj.Match, lj.Surplus) && CountOf(lj) <= lj.Had);
             loans[(lj.Borrower, lj.Key)] = new Loan { Lender = bot, Item = item, Objective = objective, Started = now, Job = lj.Job };
             lj.AskingSince = double.NaN;
             var borrower = lj.Borrower;

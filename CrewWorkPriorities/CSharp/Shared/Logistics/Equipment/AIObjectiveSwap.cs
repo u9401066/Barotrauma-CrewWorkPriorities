@@ -8,6 +8,7 @@ using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
 using System;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -104,7 +105,8 @@ namespace CrewWorkPriorities
             if (owner is Character holder && holder != character) { Leave(holder); return; }
 
             var container = GearContainer;
-            var fresh = character.Inventory.FindItem(i => i != spent && Recharge.IsFreshFor(i, container, battery, character, min), recursive: true);
+            var fresh = character.Inventory.FindAllItems(i => i != spent && Recharge.IsFreshFor(i, container, battery, character, min), recursive: true)
+                .OrderByDescending(i => i.ConditionPercentage).FirstOrDefault();
             if (fresh == null)
             {
                 if (fetch != null) { return; }
@@ -117,6 +119,7 @@ namespace CrewWorkPriorities
                         AllowStealing = false,
                         SpeakIfFails = false,
                         AllowToFindDivingGear = false,
+                        TargetCondition = 0f, // IsFreshFor tests the percentage, including small-capacity modded cells.
                         ItemFilter = i => Recharge.IsFreshFor(i, container, battery, character, min),
                         // From a shelf/dock first: that frees the spot the spent one goes to.
                         GetItemPriority = i => Storage.IsRefiller(i.Container, battery) ? 2f : 1f

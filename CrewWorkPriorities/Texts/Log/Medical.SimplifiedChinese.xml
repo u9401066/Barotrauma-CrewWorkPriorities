@@ -298,6 +298,10 @@
   <cwplog.659609c1>拆</cwplog.659609c1>
   <cwplog.76854f58>（给 [0] 用）</cwplog.76854f58>
   <cwplog.ebc5a896>人倒下了</cwplog.ebc5a896>
+  <!-- Medical/Supplies/MedicalCrafting.Permissions.cs -->
+  <cwplog.20f1b97b>本批制作未获同意</cwplog.20f1b97b>
+  <cwplog.7e20c004>等待制作决定</cwplog.7e20c004>
+  <cwplog.a53148e2>制作条件已变更或来不及送达</cwplog.a53148e2>
   <!-- Medical/Supplies/MedicalCrafting.Plans.cs -->
   <cwplog.11a34bbf>没有能用的制造机</cwplog.11a34bbf>
   <cwplog.2e7cbbeb>缺 [0]（耐久不符，或刚被拿走）</cwplog.2e7cbbeb>
@@ -307,6 +311,7 @@
   <!-- Medical/Supplies/MedicalCrafting.Salvage.cs -->
   <cwplog.3f1e6ae7>没有物品 [0]</cwplog.3f1e6ae7>
   <cwplog.50b08cd3>没有能拆它的分解机</cwplog.50b08cd3>
+  <cwplog.ca47ab93>等待核准拆解指定物品</cwplog.ca47ab93>
   <cwplog.cd04c376>[0] 拆了 [1]，但没看到 [2]（被拿走了，或拆不出来）→ 这一趟不再拆这种，[3] [4] 秒后再试</cwplog.cd04c376>
   <!-- Medical/Supplies/MedicalCrafting.SurgeryCraft.cs -->
   <cwplog.afd22bdc>手术缺 [0]（[1]；船上两侧能用的不够）→ 有配方，排进医疗用品制作</cwplog.afd22bdc>

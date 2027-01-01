@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
         {
             var turret = gun.Item;
             if (turret.Removed || !states.TryGetValue(turret, out var s) || !s.Refill || s.Loader == null ||
-                s.Spare <= 0 || GameClock.Now < s.NoRunnerUntil) { return false; }
+                s.Spare <= 0 || GameClock.Now < s.NoRunnerUntil || RunningTo(s.Loader.Item) || AmmoStock.Servicing(s.Loader.Item)) { return false; }
             if (combat) { return gun.Gunner != null || gun.Busy; }
             return Mine.preparing && Gunnery.SupplyPost(gun) && turret.Condition > 0f;
         }

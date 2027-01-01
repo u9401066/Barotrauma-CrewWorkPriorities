@@ -16,6 +16,13 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void CareBoardSmoke()
         {
+            CareContinuitySmoke();
+            Check("醫藥：近距只聽見一次新倒地撞擊，昏迷者不能喊話",
+                Awareness.FallHeard(true, true, true, false) && !Awareness.FallHeard(false, true, true, false) &&
+                !Awareness.FallHeard(true, false, true, false) && !Awareness.FallHeard(true, true, false, false) &&
+                !Awareness.FallHeard(true, true, true, true) && !Awareness.PatientCry(true, 0, false),
+                "已倒地、沒昏倒、艙外或在游泳都沒有撞擊聲");
+            PatientBatchSmoke();
             double now = GameClock.Now;
             string a = CarePlan.CheckOneTask();
             Check("醫藥 (a)：每個病人只有一個 Treat 工作", a == null, a ?? "");
@@ -35,6 +42,75 @@ namespace CrewWorkPriorities
             string k = Teamwork.CarryScanGap();
             Check("醫藥 (k)：工作板算抬人（開或影子）時，抬人掃描有發出抬人工作", k == null, k ?? "");
             PatchDietSmoke();
+        }
+
+        /// <summary>Local values only. Verify receipts, handoffs and a two-limb follow-up without affecting a live patient.</summary>
+        private static void CareContinuitySmoke()
+        {
+            var receipt = Resuscitation.HelpResult(true, "主救換手");
+            var own = Resuscitation.HelpResult(false, "主救已自行取得");
+            var ended = Resuscitation.HelpResult(false, "拿到了");
+            Check("醫藥：只有交付證據可計為跑腿完成，自取和取消各自保留原因",
+                receipt.Outcome == WorkOutcome.Done && own.Outcome == WorkOutcome.Gone && ended.Outcome == WorkOutcome.Gone &&
+                own.Reason != ended.Reason && receipt.Reason != "主救換手", $"{receipt}、{own}、{ended}");
+            Check("醫藥：換手後不再送給原主救，無主救租約時保留原版救護",
+                Resuscitation.MatchesRecipient(7, 7) && !Resuscitation.MatchesRecipient(7, 8) &&
+                Resuscitation.MatchesRecipient(7, null), "主救 7 → 8");
+            Check("醫藥：原地副手持續 CPR 或使用現有藥物，等主救的送件",
+                Resuscitation.BedsideAid(false, false) == CprFetch.CprOnly &&
+                Resuscitation.BedsideAid(false, true) == CprFetch.Runner &&
+                Resuscitation.BedsideAid(true, false) == CprFetch.AtHand &&
+                Resuscitation.BedsideAid(true, true) == CprFetch.AtHand, "副手不必離開現場");
+            Check("醫藥：只由空閒同伴為照護同一病患的玩家送缺藥",
+                Teamwork.PlayerRun(true, true, false, false) && !Teamwork.PlayerRun(false, true, false, false) &&
+                !Teamwork.PlayerRun(true, false, false, false) && !Teamwork.PlayerRun(true, true, true, false) &&
+                !Teamwork.PlayerRun(true, true, false, true), "玩家失能、患者換人、主救忙碌或已取得藥物均中止");
+
+            var injury = "bleeding".ToIdentifier();
+            var plan = new CarePlan.Plan { Visit = (injury, "複查", LimbType.LeftArm), FollowEnded = 100, VisitPrint = 8, Print = 8 };
+            plan.Deferred.Add((injury, "複查", false, LimbType.RightArm));
+            plan.Deferred.Add((injury, "再次檢查", false, LimbType.LeftArm));
+            bool pending = !CarePlan.VisitCleared(plan);
+            plan.Deferred.RemoveAt(1);
+            plan.VisitConditionActive = true;
+            bool unresolved = !CarePlan.VisitCleared(plan);
+            plan.VisitConditionActive = false;
+            Check("醫藥：複查不靠排序或名稱結案，暫時處置失效仍要確認原部位",
+                pending && unresolved && CarePlan.VisitCleared(plan), "左臂複查、右臂仍待處理");
+            bool bounded = CarePlan.FollowWaiting(plan, 120) && !CarePlan.FollowWaiting(plan, 400);
+            plan.Print++;
+            bool changed = !CarePlan.FollowWaiting(plan, 120);
+            plan.Print--;
+            plan.Visit = null;
+            Check("醫藥：病情有變或中斷時提早重排複查，未變也可到期重試",
+                bounded && changed && CarePlan.FollowWaiting(plan, 102) && !CarePlan.FollowWaiting(plan, 120),
+                "等待 2、20、300 秒");
+        }
+
+        /// <summary>Emergency production is limited by the treatment window, patient class, reserves and prior answers.</summary>
+        private static void PatientBatchSmoke()
+        {
+            Check("醫藥：拒絕本回合不重問，略過三分鐘後重評，兩者都不授權",
+                double.IsPositiveInfinity(MedicalCrafting.BatchRetry(2, 12)) && MedicalCrafting.BatchRetry(3, 12) == 192,
+                "略過與拒絕要分開");
+            Check("醫藥：製藥留出取貨時間，太晚、無法估計的路程或過期需求都不開工",
+                MedicalCrafting.TimeToMake(8, 10) && !MedicalCrafting.TimeToMake(8.01f, 10) &&
+                !MedicalCrafting.TimeToMake(float.NaN, 10) && !MedicalCrafting.TimeToMake(1, float.PositiveInfinity) &&
+                !MedicalCrafting.TimeToMake(1, 0), "抵達加取貨至少 10 秒");
+            Check("醫藥：船員急救可直接用餘料，其他病患和非急需仍須請示",
+                MedicalCrafting.AutoMedicine(true, PatientKind.Crew, false, true, true, false) &&
+                !MedicalCrafting.AutoMedicine(true, PatientKind.Crew, false, false, false, false) &&
+                !MedicalCrafting.AutoMedicine(true, PatientKind.Crew, false, false, true, false) &&
+                !MedicalCrafting.AutoMedicine(false, PatientKind.Crew, false, true, true, false) &&
+                !MedicalCrafting.AutoMedicine(true, PatientKind.Passenger, false, true, false, false) &&
+                !MedicalCrafting.AutoMedicine(true, PatientKind.Dweller, false, true, false, false),
+                "船員、乘客、居民");
+            Check("醫藥：最後一份只容許無清醒玩家時救命使用普通公料，不能翻案",
+                MedicalCrafting.AutoMedicine(true, PatientKind.Player, true, true, false, false) &&
+                !MedicalCrafting.AutoMedicine(true, PatientKind.Player, true, true, true, false) &&
+                !MedicalCrafting.AutoMedicine(true, PatientKind.Crew, true, false, false, false) &&
+                !MedicalCrafting.AutoMedicine(true, PatientKind.Crew, true, true, false, true),
+                "有決策者、私物、否決或略過仍不允許");
         }
 
         /// <summary>Replay the 2.27 report in which the first three findings hid the actual supply problem.</summary>

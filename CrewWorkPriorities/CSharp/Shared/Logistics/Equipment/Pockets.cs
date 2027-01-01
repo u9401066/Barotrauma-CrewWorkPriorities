@@ -151,6 +151,40 @@ namespace CrewWorkPriorities
             return tags.Contains(Medical) || tags.Contains(Surgical) ? c : null;
         }
 
+        /// <summary>A claimed item is not a spare, even in a kit, or inside something else offered for loan.</summary>
+        internal static bool Protected(Character bot, Item item) =>
+            bot == null || item == null || item.Removed || item.Illegitimate || item.OrderedToBeIgnored || item.NonInteractable || item.HiddenInGame || item.IsSalvageMissionItem ||
+            Tidy.IsGiven(item, bot) || Surgery.Keeps(item) || Precious.IsPrecious(item) || Escort.IsHaul(item, bot) || Escort.IsKit(item, bot) ||
+            CarryLedger.LiveClaim(bot, item, GameClock.Now) != null || BulkHaul.Claims(item) || Outfit.ReservedBy(item) != null ||
+            Armory.IsIssued(item) || Armory.Promised(item) || Sidearm.Reserved(item) || Sidearm.LockOf(bot) == item;
+
+        /// <summary>
+        /// Open only pockets that packing can actually use. A medicine kit can be inside a belt, but
+        /// neither a hidden magazine, a tool socket nor a tank in a suit becomes a pocket by nesting it.
+        /// </summary>
+        internal static bool Accessible(Character bot, Item item)
+        {
+            if (bot?.Inventory == null || item == null || item.Removed || item.GetRootInventoryOwner() != bot || !item.HasAccess(bot)) { return false; }
+            for (var inside = item; inside.Container is Item bag; inside = inside.Container)
+            {
+                if (Pocket(bag, bot) is not ItemContainer pocket || inside.ParentInventory != pocket.Inventory ||
+                    !pocket.HasRequiredItems(bot, addMessage: false)) { return false; }
+            }
+            return true;
+        }
+
+        /// <summary>The contents of a packed tool travel with it. Never strip a gift or a supply for another job.</summary>
+        internal static bool CanOffer(Character bot, Item item)
+        {
+            if (bot?.Inventory == null || item == null || item.Removed || bot.HeldItems.Contains(item) ||
+                bot.HasEquippedItem(item) || ItemBans.Banned(item.Prefab) || Protected(bot, item) || !Accessible(bot, item)) { return false; }
+            for (var bag = item.Container; bag != null; bag = bag.Container)
+            {
+                if (bot.HeldItems.Contains(bag) || Protected(bot, bag)) { return false; }
+            }
+            return item.OwnInventory == null || item.OwnInventory.FindItem(i => Protected(bot, i), recursive: true) == null;
+        }
+
         /// <summary>One level of inserts, after the carried bags. The return ledger can look deeper for stray cargo.</summary>
         internal static List<ItemContainer> Bags(Character character, CharacterInventory inv)
         {

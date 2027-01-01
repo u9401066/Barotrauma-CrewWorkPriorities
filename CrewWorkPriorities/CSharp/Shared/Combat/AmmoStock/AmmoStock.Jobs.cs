@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
         {
             foreach (var kind in kinds.OrderBy(k => k.LoadedShare / Math.Max(k.Slots, 1)))
             {
-                foreach (var target in kind.Loaded.Where(b => Combinable(b) && b.ConditionPercentage <= 100f - TopUpGap && !Cooling(b) && !Cooling(b.Container) && !Swapping(b.Container) && !PreciousRounds.Kept(b)).OrderBy(b => b.ConditionPercentage))
+                foreach (var target in kind.Loaded.Where(b => Combinable(b) && b.ConditionPercentage <= 100f - TopUpGap && !Cooling(b) && !Cooling(b.Container) && !Swapping(b.Container) && !TurretAmmo.HeldForRun(b.Container) && !PreciousRounds.Kept(b)).OrderBy(b => b.ConditionPercentage))
                 {
                     var source = kind.Stored.Where(b => b.Prefab == target.Prefab && !b.IsFullCondition && Free(b)).OrderBy(b => b.ConditionPercentage).FirstOrDefault();
                     if (source == null) { continue; }
@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
             {
                 foreach (var loader in kind.Loaders)
                 {
-                    if (loader.Item.Removed || loader.Item.Condition <= 0f || Cooling(loader.Item)) { continue; }
+                    if (loader.Item.Removed || loader.Item.Condition <= 0f || Cooling(loader.Item) || TurretAmmo.HeldForRun(loader.Item)) { continue; }
                     for (int i = 0; i < loader.Capacity; i++)
                     {
                         var current = loader.Inventory.GetItemAt(i);

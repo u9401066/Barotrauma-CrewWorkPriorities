@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
         /// plainer one is aboard to go in instead. With none, the empty slot gets it: a plain shell already in the rack is no reason to go
         /// into the next fight with the other five slots empty.
         /// </summary>
-        internal static bool Kept(ItemContainer loader, Item round) => On && round?.Prefab != null && IsPrecious(loader, round.Prefab) && !Worth && PlainAboard(loader);
+        internal static bool Kept(ItemContainer loader, Item round) => On && round?.Prefab != null && IsPrecious(loader, round.Prefab) && Order(loader) == null && PlainAboard(loader);
 
         /// <summary><see cref="Kept(ItemContainer, Item)"/> for a round in a loader.</summary>
         internal static bool Kept(Item loaded) => loaded.ParentInventory is ItemInventory inside && Kept(inside.Container, loaded);
@@ -136,10 +136,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>What the gun needs now from somebody who looks for a round for it.</summary>
-        private static PreciousRule.Moment MomentOf(ItemContainer loader)
+        private static PreciousRule.Moment MomentOf(ItemContainer loader, bool priority)
         {
             var gun = LeftIn(loader);
-            if (Worth) { return gun.Dry ? PreciousRule.Moment.WorthDry : PreciousRule.Moment.Worth; }
+            if (priority) { return gun.Dry ? PreciousRule.Moment.WorthDry : PreciousRule.Moment.Worth; }
             if (gun.Dry) { return TurretAmmo.Fighting ? PreciousRule.Moment.Dry : PreciousRule.Moment.Quiet; }
             return PlainAboard(loader) ? PreciousRule.Moment.Shooting : PreciousRule.Moment.Quiet;
         }
@@ -166,7 +166,7 @@ namespace CrewWorkPriorities
             {
                 if (!TurretAmmo.IsSpare(item, ids)) { continue; }
                 if (IsPlain(loader, item)) { stock.Plain.Add(item); }
-                else if (IsPrecious(loader, item.Prefab)) { stock.Good.Add(item); }
+                else if (item.ConditionPercentage >= Gunnery.Settings.LowAmmo && IsPrecious(loader, item.Prefab)) { stock.Good.Add(item); }
             }
             scratch.Clear();
             return stock;
@@ -178,15 +178,27 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Prefix of AIObjectiveGetItem.FindTargetItem: a managed bot's search for a round for a turret's loader (vanilla's gunner who
         /// reloads, our runner) ranks them by <see cref="PreciousRule.Share"/> on top of vanilla's own rank, asked anew for every item, so
-        /// a boss counts at once. A round already chosen or in the bot's hands is loaded: vanilla doesn't look twice.
+        /// a boss counts at once. A relay may reopen the search once before pickup. A box in hand stays with the runner.
         /// </summary>
         public static void FindTargetPrefix(AIObjectiveGetItem __instance)
         {
             var loader = __instance.ContainTarget;
-            if (loader?.Item == null || __instance.IdentifiersOrTags == null || !On || __instance.GetItemPriority?.Target is Ranking) { return; }
+            if (loader?.Item == null || __instance.IdentifiersOrTags == null || !On) { return; }
             try
             {
-                if (Config.IsManagedBot(__instance.character) && FeedsTurret(loader.Item)) { __instance.GetItemPriority = new Ranking(loader, __instance.GetItemPriority).Of; }
+                if (!FeedsTurret(loader.Item)) { return; }
+                if (!Config.IsManagedBot(__instance.character) || Facts.Reserved(__instance.character))
+                {
+                    if (__instance.GetItemPriority?.Target is Ranking previous) { __instance.GetItemPriority = previous.Vanilla; }
+                    return;
+                }
+                if (__instance.GetItemPriority?.Target is not Ranking ranking)
+                {
+                    ranking = new Ranking(loader, __instance.character, __instance.GetItemPriority);
+                    __instance.GetItemPriority = ranking.Of;
+                }
+                // Check the order once per search pass, never once per candidate box.
+                ranking.Priority = TurretAmmo.Relayed(__instance, loader) ?? (Order(loader, __instance.character) != null);
             }
             catch (Exception e) { ModLog.Error("PreciousRounds.FindTarget", e); }
         }
@@ -195,22 +207,26 @@ namespace CrewWorkPriorities
         private sealed class Ranking
         {
             private readonly ItemContainer loader;
-            private readonly Func<Item, float> vanilla;
+            private readonly Character bot;
+            public readonly Func<Item, float> Vanilla;
+            public bool Priority;
 
-            public Ranking(ItemContainer loader, Func<Item, float> vanilla)
+            public Ranking(ItemContainer loader, Character bot, Func<Item, float> vanilla)
             {
                 this.loader = loader;
-                this.vanilla = vanilla;
+                this.bot = bot;
+                Vanilla = vanilla;
             }
 
             public float Of(Item item)
             {
-                float rank = vanilla?.Invoke(item) ?? 1f;
+                float rank = Vanilla?.Invoke(item) ?? 1f;
                 if (rank <= 0f || !On) { return rank; }
-                var now = MomentOf(loader);
+                var now = MomentOf(loader, Priority);
                 // Vanilla leaves out only loaders of the very same kind: a gun with another one would lose its plain round to this one.
                 if (item.Container is Item holder && holder != loader.Item && FeedsTurret(holder)) { return LeftIn(loader).Dry ? rank * PreciousRule.FromOtherGun(now) : 0f; }
                 var round = Judge(loader, item.Prefab);
+                if (Priority && round.Better && !Available(loader, item, bot)) { return 0f; }
                 float share = PreciousRule.Share(round.Precious, round.Better, round.HeldBack, item.Prefab.BotPriority, now);
                 // Vanilla halves every kind but the spent one still in the loader: with the gun dry that is no reason to walk farther.
                 return now is PreciousRule.Moment.Dry or PreciousRule.Moment.WorthDry ? share : rank * share;
@@ -231,12 +247,13 @@ namespace CrewWorkPriorities
             {
                 var loader = __instance.ItemContainer;
                 var bot = __instance.character;
-                if (loader?.Item == null || !Config.IsManagedBot(bot) || !FeedsTurret(loader.Item)) { return; }
+                if (loader?.Item == null || !Config.IsManagedBot(bot) || !FeedsTurret(loader.Item) || Facts.Reserved(bot)) { return; }
                 var round = Judge(loader, item.Prefab);
-                bool worth = Worth;
-                if (worth ? round.Better : !round.Precious) { return; }
+                bool worth = Order(loader, bot) != null;
                 // What it already carries to the gun goes in, whoever came or left meanwhile (vanilla would drop it on the way).
                 if (item == __instance.targetItem && item.IsOwnedBy(bot)) { return; }
+                if (worth && round.Better) { __result = Available(loader, item, bot); return; }
+                if (!worth && !round.Precious) { return; }
                 var gun = worth ? default : LeftIn(loader);
                 bool fight = TurretAmmo.Fighting;
                 bool enough = gun.Plain && !(fight && gun.Dry) && (round.HeldBack || (fight && !gun.Low));
@@ -250,7 +267,8 @@ namespace CrewWorkPriorities
         {
             foreach (var spare in spares)
             {
-                if ((!better || Judge(loader, spare.Prefab).Better) && objective.IsValidContainable(spare)) { return true; }
+                if (!spare.Removed && spare.ConditionPercentage >= Gunnery.Settings.LowAmmo &&
+                    (!better || Judge(loader, spare.Prefab).Better) && objective.IsValidContainable(spare)) { return true; }
             }
             return false;
         }

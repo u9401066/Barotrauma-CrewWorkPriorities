@@ -72,8 +72,14 @@ namespace CrewWorkPriorities
             internal bool NtRule;
             /// <summary>Needs blood (Transfuse present, read with the slow facts).</summary>
             internal bool Blood;
-            /// <summary>The deferred steps found (the affliction, its temporary remedy's then, surgical or not).</summary>
-            internal readonly List<(Identifier Affliction, string Then, bool Surgical)> Deferred = new List<(Identifier, string, bool)>();
+            /// <summary>The deferred steps found, including the limb when the underlying condition is local.</summary>
+            internal readonly List<(Identifier Affliction, string Then, bool Surgical, LimbType Limb)> Deferred = new List<(Identifier, string, bool, LimbType)>();
+            /// <summary>Only the lease that walked to this patient may leave a pending visit for verification.</summary>
+            internal BoardLease FollowLease;
+            internal (Identifier Affliction, string Then, LimbType Limb)? Visit;
+            internal long VisitPrint;
+            internal bool VisitConditionActive;
+            internal double FollowEnded = double.NegativeInfinity;
             /// <summary>The deferred steps the journal has named (their Detail line once).</summary>
             internal readonly HashSet<Identifier> DeferredSaid = new HashSet<Identifier>();
             /// <summary>The remedies none aboard for a Missing block (K4's LifeBlocks).</summary>
@@ -177,7 +183,19 @@ namespace CrewWorkPriorities
         /// <summary>Returns a plan to the pool, cleared.</summary>
         private static void Close(Plan plan)
         {
-            if (plan.Patient != null && !plan.FollowUp) { TaskEnded(plan.Patient.ID); }
+            if (plan.Patient != null)
+            {
+                int id = plan.Patient.ID;
+                if (!plan.FollowUp) { TaskEnded(id); }
+                followJobs.Remove(id);
+                vanillaTakes.Remove(id);
+                published.Remove(id);
+            }
+            plan.FollowLease = null;
+            plan.Visit = null;
+            plan.VisitPrint = 0;
+            plan.VisitConditionActive = false;
+            plan.FollowEnded = double.NegativeInfinity;
             plan.Patient = null;
             plan.Steps.Clear();
             plan.Next = null;

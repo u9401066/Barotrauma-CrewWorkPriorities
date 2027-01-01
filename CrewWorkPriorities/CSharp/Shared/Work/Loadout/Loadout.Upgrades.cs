@@ -87,7 +87,7 @@ namespace CrewWorkPriorities
             if (wear != null)
             {
                 var worn = WornItem(character, wear);
-                if (worn == null || !wear.Matches(worn)) { return null; }
+                if (worn == null || !wear.Matches(worn) || Tidy.IsGiven(worn, character)) { return null; }
                 // Never take off diving gear or a bag/toolbelt with things in it for a better one.
                 if (DivingGear.IsDivingGear(worn) || worn.OwnInventory != null) { return null; }
                 baseline = ScoreItem(entry, worn);
@@ -97,13 +97,16 @@ namespace CrewWorkPriorities
                 int count = ((CarryEntry)entry).Count;
                 var carried = character.Inventory.FindAllItems(entry.Matches, recursive: true);
                 if (carried.Count < count) { return null; }
-                baseline = carried.Select(i => ScoreItem(entry, i, character)).OrderByDescending(s => s).ElementAt(count - 1);
+                var old = carried.OrderByDescending(i => ScoreItem(entry, i, character)).ElementAt(count - 1);
+                if (!Pockets.CanOffer(character, old)) { return null; }
+                baseline = ScoreItem(entry, old, character);
             }
             long started = Perf.Begin();
             var best = Scan(entry, fill: false)
                 .Where(i => entry.Matches(i) && i.Condition > 0 && (wear == null || wear.FitsSlot(i)) && !(ignored.TryGetValue(i, out double until) && now < until))
                 // A precious tool only when listed by its identifier (a tag match would bypass Precious.CheckItem).
                 .Where(i => !Precious.IsPrecious(i) || entry.Items.Contains(i.Prefab.Identifier))
+                .Where(i => ReadyUpgrade(entry, i) && TakeGate.Judge(i) == PlayerFirstVerdict.Free && !Fabrication.PlayerMade(i))
                 .Where(i => i.GetRootInventoryOwner() != character && !BulkHaul.Claims(i) && MayFetch(i, character, exchange: true) && !Outfit.IsReserved(i, character) && !Armory.IsLocked(i, character))
                 .Select(i => (item: i, score: ScoreItem(entry, i, character)))
                 .Where(p => p.score > baseline + 0.01f)
@@ -124,14 +127,19 @@ namespace CrewWorkPriorities
                 return;
             }
             int count = ((CarryEntry)entry).Count;
+            // A player, another job or a refill can change both items during the walk.
+            var carried = character.Inventory.FindAllItems(entry.Matches, recursive: true);
+            var old = carried.Where(i => i != us.Target).OrderBy(i => ScoreItem(entry, i, character)).FirstOrDefault();
+            if (!carried.Contains(us.Target) || carried.Count <= count || old == null || !Pockets.CanOffer(character, old) ||
+                !ReadyUpgrade(entry, us.Target) || ScoreItem(entry, us.Target, character) <= ScoreItem(entry, old, character) + 0.01f)
+            {
+                if (carried.Count > count && carried.Contains(us.Target) && Pockets.CanOffer(character, us.Target)) { PutBack(us, us.Target, character); }
+                us.Ignored[us.Target] = now + UpgradeIgnoreTime;
+                return;
+            }
             string message = $"[CWP] {character.Name} 換用較好的 {us.Target.Name}";
             Speech.Say(character, Talk.Chatter, Topic.Outfit, $"換用比較好的{us.Target.Name}。", "cwpupgrade", 120f);
-            var carried = character.Inventory.FindAllItems(entry.Matches, recursive: true);
-            if (carried.Count > count)
-            {
-                var old = carried.Where(i => i != us.Target).OrderBy(i => ScoreItem(entry, i, character)).First();
-                if (PutBack(us, old, character)) { message += $"，{old.Name} 放回原處"; }
-            }
+            if (PutBack(us, old, character)) { message += $"，{old.Name} 放回原處"; }
             Log.Line(message, Color.LightGreen);
         }
 
@@ -141,7 +149,8 @@ namespace CrewWorkPriorities
             var old = WornItem(character, wear);
             if (old == us.Target) { return; }
             // Put on diving gear or a bag meanwhile: keep it, the better one goes back.
-            if (old != null && (DivingGear.IsDivingGear(old) || old.OwnInventory != null))
+            if (old != null && (DivingGear.IsDivingGear(old) || old.OwnInventory != null || Tidy.IsGiven(old, character) ||
+                !wear.Matches(old) || ScoreItem(wear, old) >= ScoreItem(wear, us.Target)))
             {
                 us.Ignored[us.Target] = now + UpgradeIgnoreTime;
                 bool back = PutBack(us, us.Target, character);
@@ -170,6 +179,7 @@ namespace CrewWorkPriorities
         /// <summary>Earlier entries in the list dominate; prefer="value" ranks by price and quality instead.</summary>
         internal static float ScoreItem(GearEntry entry, Item item, Character bot = null)
         {
+            if (entry.ReferenceWork != 0f) { return ToolScore(entry, item.Prefab, item.Quality); }
             if (entry.PreferValue)
             {
                 float price = item.Prefab.DefaultPrice?.Price ?? 0;
@@ -180,7 +190,7 @@ namespace CrewWorkPriorities
             if (entry.ByTreatment) { return entry.Matches(item) ? 1f + entry.TreatmentRank(item) / 10f : 0f; }
             // Equivalent treatments (treats="...") rank after everything listed.
             if (index < 0) { return entry.Matches(item) ? 0.5f : 0f; }
-            return MathF.Pow(4f, entry.Items.Length - 1 - index) + Toolkit.Extra(bot, item);
+            return MathF.Pow(4f, entry.Items.Length - 1 - index) + Toolkit.Extra(bot, item.Prefab);
         }
     }
 }

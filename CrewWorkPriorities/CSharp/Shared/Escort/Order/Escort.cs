@@ -101,10 +101,16 @@ namespace CrewWorkPriorities
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
 
             var charges = new HashSet<Character>();
+            CheckReturns();
             foreach (var c in Character.CharacterList)
             {
                 if (!c.IsBot || c.Removed || c.IsDead) { continue; }
                 var escort = Of(c);
+                if (Settings.Enabled && escort?.OutsideWithTeam == true && Config.IsManagedBot(c) &&
+                    escort.Charge is Character leader && !leader.Removed && !leader.IsDead && !AboardNow(c))
+                {
+                    Mine.outstanding[c] = leader.ID;
+                }
                 if (escort != null && escort.IsOut && escort.Charge != null) { charges.Add(escort.Charge); }
             }
             anyOut = charges.Count > 0;

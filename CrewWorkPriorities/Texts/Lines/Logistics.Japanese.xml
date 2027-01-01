@@ -75,4 +75,7 @@
   <cwpline.storage.cab.nobody>誰も触らない</cwpline.storage.cab.nobody>
   <cwpline.storage.locked>[cabinet]（[room]）を開けられる乗組員がいなくて、[item] を置く場所がない。</cwpline.storage.locked>
   <cwpline.storage.locked.few>[cabinet]（[room]）を開けられるのは [n] 人だけ。襲われたとき、ほかの者は中の武器を取れない。鍵を外すか、鍵のないキャビネットを武器用に指定して。</cwpline.storage.locked.few>
+  <cwpline.teamwork.fuel.stop>[runner]、こっちはもう溶接用燃料はいらない！</cwpline.teamwork.fuel.stop>
+  <cwpline.teamwork.fuel.relay>[runner]、[worker]から伝言だ。もう溶接用燃料はいらないって！</cwpline.teamwork.fuel.relay>
+  <cwpline.teamwork.fuel.ack>了解、[worker]。燃料の配達は中止する。</cwpline.teamwork.fuel.ack>
 </infotexts>

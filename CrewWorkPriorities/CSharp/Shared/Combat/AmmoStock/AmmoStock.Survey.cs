@@ -105,7 +105,7 @@ namespace CrewWorkPriorities
         /// A spare for a loader: a free box, or (2.26.0) one we made or left in the machine for want of a place (one of the last round
         /// too), unless the keeper is fetching that one.
         /// </summary>
-        private static bool Fetchable(Item box, Character bot = null) =>
+        internal static bool Fetchable(Item box, Character bot = null) =>
             Free(box, bot, fromFabricator: (made.Contains(box) || waiting.Contains(box)) && job?.Item != box);
 
         /// <summary>

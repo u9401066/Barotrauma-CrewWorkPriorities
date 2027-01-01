@@ -8,6 +8,51 @@ See [2.25.2 through 2.26.2](docs/history/CHANGELOG-2.25-2.26.md) and
 
 ## [Unreleased]
 
+## [2.28.4] - 2027-01-01
+
+### Added
+
+- Hover over a purchase or fabrication recipe to compare available base stats with similar gear in use. Turn comparisons off under Logistics.
+
+### Changed
+
+- Urgent medicine production and pickup share the patient's care goal. Routine restocking stays with the clinic.
+- Routine prompts wait for the crew's introduction. Urgent requests and muted reports keep their existing flow. Comparison cards leave the reply buttons clear.
+
+### Fixed
+
+- Runners recheck outpost fuel at claim and pickup. They release the claim if a spare becomes available on board or taking the tank would dip into the outpost reserve.
+
+## [2.28.3] - 2027-01-01
+
+**2.28.3 supply handoffs**. NPC security directs turret resupply while the gunner keeps firing. A crewmate who heard the order can relay it in person before pickup. The stock keeper leaves depleted racks at staffed battle stations to the runner. During resuscitation the original runner can redirect a life-saving item after hearing from the new caregiver. Welders can call off fuel deliveries after finishing or refuelling.
+
+With many supply runs underway, cleanup now removes only lapsed reservations. Automated crafting yields materials reserved for delivery. Two welders can request different spare tanks, and a lost tank prompts an earlier retry.
+
+### Changed
+
+- Group emergency roles by patient and include timed ship threats. Distinguish parked work, forecasts and unassigned candidates.
+- Require consent for the specific object used in medical salvage. Recheck the patient, inputs and time for crisis batches. Security can request compatible ammunition and long guns separately.
+- Ask about an early return and withdraw at the oxygen limit. Keep track of unconfirmed returns after an escort order ends.
+
+### Fixed
+
+- Keep approved input pieces in recipe order when one material can fill two roles. Deliver equipment to a requester on watch.
+- Verify care handoffs and follow the original condition and limb. Preserve critical care when a departure recall runs long.
+- Recheck power and ammunition at manned stations, interrupted cargo moves, and separate inputs and outputs for single-item commissions on different machines.
+
+## [2.28.2] - 2027-01-01
+
+### Changed
+
+- Default 2.28.2 welding and cutting profiles compare hull work. Requests show both scores. Initial pickup favours a ready tool.
+- Weapon choice considers the shooter, first shot and spare ammunition. Ordinary armour no longer gets a wear estimate.
+
+### Fixed
+
+- Refills now check the socket, gas and percentage left, protecting installed supplies.
+- Lending and equipment exchanges check observation or contact, gifts and task claims. Medics can try the next available dose.
+
 ## [2.28.1] - 2027-01-01
 
 ### Added

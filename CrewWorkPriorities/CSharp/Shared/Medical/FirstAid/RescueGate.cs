@@ -213,8 +213,10 @@ namespace CrewWorkPriorities
                 string name = ItemPrefab.Prefabs.TryGet(id, out var prefab) ? prefab.Name.Value : id.Value;
                 // 2.21.0 g2: a life-saver is asked for in a fight too (Lending's life flag), with the CPR runner on.
                 bool life = Resuscitation.Settings.Runner && Resuscitation.IsLifeSaver(id, patient);
-                Lending.Request(rescuer, $"med{id}", name, i => i.Prefab.Identifier == id && i.Condition > 0f, GameClock.Now, life: life);
-                return;
+                // An unreachable or protected copy of the strongest medicine need not stop a second choice.
+                if (Lending.Request(rescuer, $"med{id}", name, i => i.Prefab.Identifier == id && i.Condition > 0f &&
+                    (self || i.GetRootInventoryOwner() != patient) && !patient.Removed && !patient.IsDead,
+                    GameClock.Now, life: life) != Lending.Reply.None) { return; }
             }
         }
 

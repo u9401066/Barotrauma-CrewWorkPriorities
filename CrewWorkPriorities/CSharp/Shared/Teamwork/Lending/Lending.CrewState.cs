@@ -28,6 +28,8 @@ namespace CrewWorkPriorities
             public int lent;
             public int failed;
             public double nextUpdate;
+            public WelderLoan welder;
+            public double nextWelderAsk;
         }
     }
 }

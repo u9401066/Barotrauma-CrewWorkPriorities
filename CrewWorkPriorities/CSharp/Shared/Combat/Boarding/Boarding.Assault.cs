@@ -107,20 +107,15 @@ namespace CrewWorkPriorities
             view.Add(GoalKind.Sortie, watch.Leader.ID, "出擊評估", status, null, false);
         }
 
-        private static bool OfficerOnWatch(Character c) => c != null && Config.IsManagedBot(c) && c.IsHuman &&
-            c.Enabled && CombatRoles.IsSecurityJob(c) && WorldState.IsAvailable(c) &&
-            c.CurrentHull != null && WorldState.IsCrewSub(c.Submarine) && !Casualty.IsWounded(c) &&
-            Escort.Of(c) == null && !Facts.Unavailable(c);
-
         /// <summary>Keep the same officer for continuity. The conversation board decides whether it can leave its post.</summary>
         private static Character OfficerFor(Character leader, Character current)
         {
-            if (OfficerOnWatch(current) && Speech.CanSpeak(current)) { return current; }
+            if (CombatRoles.OfficerOnWatch(current) && Speech.CanSpeak(current)) { return current; }
             Character best = null;
             int score = int.MinValue;
             foreach (var c in Character.CharacterList)
             {
-                if (!OfficerOnWatch(c) || !Speech.CanSpeak(c)) { continue; }
+                if (!CombatRoles.OfficerOnWatch(c) || !Speech.CanSpeak(c)) { continue; }
                 int value = c.CurrentHull == leader.CurrentHull ? 2 : Speech.Hears(c, leader) ? 1 : 0;
                 if (value > score || (value == score && c.ID < best.ID)) { best = c; score = value; }
             }

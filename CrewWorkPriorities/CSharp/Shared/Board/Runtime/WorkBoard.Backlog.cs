@@ -12,6 +12,30 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class WorkBoard
     {
+        /// <summary>A prior solve can outlive an offer or handoff. Never advertise a blocked or taken task.</summary>
+        internal static bool AvailableNext(WorkKey key, int bot, out FeedEntry entry) =>
+            WorkFeed.TryGet(key, out entry) && entry.State == FeedState.Open && IsOn(key.Kind) &&
+            (entry.Offer.PinnedTo == 0 || entry.Offer.PinnedTo == bot) && Leases.Holder(key) == null &&
+            !OpenWork.ReadOnlyNow(entry.Offer) && OpenWork.TreatmentHand(entry.Offer) == null;
+
+        /// <summary>Read existing bids once per report. No new path search, assignment or promise of a start time.</summary>
+        internal static Dictionary<int, string> Candidates(int member = 0)
+        {
+            if (!Active || Roster.Bots.Count <= Settings.SmallCrew) { return null; }
+            var best = new Dictionary<int, float>();
+            var labels = new Dictionary<int, string>();
+            foreach (var bid in boardBids)
+            {
+                int bot = bid.MemberId;
+                float score = bid.Neutral + bid.Personal;
+                if ((member != 0 && member != bot) || bid.Declined || !(score > best.GetValueOrDefault(bot)) ||
+                    !AvailableNext(bid.Key, bot, out var entry)) { continue; }
+                best[bot] = score;
+                labels[bot] = entry.Offer.Label;
+            }
+            return labels;
+        }
+
         /// <summary>Advisory seconds of work for a discrete task (the sequencer's estimate; nothing is timed by it).</summary>
         public const float DiscreteWork = 15f;
         /// <summary>Advisory seconds of work for a continuous task (a station is held, not finished).</summary>

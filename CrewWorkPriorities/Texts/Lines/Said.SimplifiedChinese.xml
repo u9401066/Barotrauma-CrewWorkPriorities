@@ -1368,6 +1368,8 @@
   <cwptext.e5e9da14>留下[0]</cwptext.e5e9da14>
   <!-- Logistics/Departure/Departure.Machine.cs -->
   <cwptext.1799e4a8>离港了</cwptext.1799e4a8>
+  <!-- Logistics/Departure/Departure.Recall.cs -->
+  <cwptext.2bd060de>先完成现场任务或等指令解除</cwptext.2bd060de>
   <!-- Logistics/Departure/Departure.Steps.cs -->
   <cwptext.0d85b9da>通海的门开着（[0]），已派人去关</cwptext.0d85b9da>
   <cwptext.51fe9157>船壳破洞 [0] 个</cwptext.51fe9157>
@@ -1570,7 +1572,6 @@
   <cwptext.e3b032e0>医官</cwptext.e3b032e0>
   <!-- Logistics/Outfit/Outfit.Gifts.cs -->
   <cwptext.0d6073ca>[0]，你给我的[1]我换掉了，[2]更好用。要我用原本那件就再给我一次。</cwptext.0d6073ca>
-  <cwptext.d4b5c01b>[0]，你给我的[1]，[2]比我更需要，让给他了。要我留着就再给我一次。</cwptext.d4b5c01b>
   <!-- Logistics/Outfit/Outfit.Log.cs -->
   <cwptext.2e2135df>换上[0]了，比原本的好用。</cwptext.2e2135df>
   <cwptext.55e2c22b>[0]，这个[1]你用比较合适，跟你换。</cwptext.55e2c22b>
@@ -1953,6 +1954,8 @@
   <!-- Medical/FirstAid/Resuscitation.Cpr.cs -->
   <cwptext.422db601>CPR [0] 秒（[1]）</cwptext.422db601>
   <cwptext.95692d2a>没有人处理</cwptext.95692d2a>
+  <!-- Medical/FirstAid/Resuscitation.Help.cs -->
+  <cwptext.e8d4f76b>救护人员换手</cwptext.e8d4f76b>
   <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
   <cwptext.1550fcac>这趟要把人活着带回来：出去救人带[0]，找到人先就地 CPR、止血、输血，再拖回船。[1]</cwptext.1550fcac>
   <cwptext.6df97ce4>船上没有[0]。</cwptext.6df97ce4>
@@ -1961,16 +1964,18 @@
   <cwptext.f1d352ba>[0]（船上 [1]）</cwptext.f1d352ba>
   <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
   <cwptext.6c547cb1>的[0]</cwptext.6c547cb1>
+  <cwptext.7893a034>现场已有可用物品</cwptext.7893a034>
   <cwptext.914e6256>队友身上</cwptext.914e6256>
-  <cwptext.ff2fcade>拿到了</cwptext.ff2fcade>
   <cwptext.ff7afb3e>没有拿得到的救命品</cwptext.ff7afb3e>
   <!-- Medical/FirstAid/Resuscitation.RunnerTask.cs -->
   <cwptext.6486a35d>[0] 需要通气</cwptext.6486a35d>
+  <cwptext.6987549e>跑腿已交给主救</cwptext.6987549e>
   <cwptext.6b999a62>重新评估通气支援</cwptext.6b999a62>
   <cwptext.7025698c>工作板的帮忙交给原版</cwptext.7025698c>
   <cwptext.70ca8805>bringacross 关了</cwptext.70ca8805>
   <cwptext.7901a13c>不用 CPR 了</cwptext.7901a13c>
   <cwptext.7bca3bc3>过世了</cwptext.7bca3bc3>
+  <cwptext.82f121bb>主救已自行取得</cwptext.82f121bb>
   <cwptext.a3a093fc>码头分开了</cwptext.a3a093fc>
   <cwptext.bed353a4>帮忙拿 [0] 给 [1]（[2]）</cwptext.bed353a4>
   <cwptext.eb19f5be>[0] 要的在码头另一侧</cwptext.eb19f5be>
@@ -2161,7 +2166,6 @@
   <!-- Medical/Patches/RescuePatches.cs -->
   <cwptext.fdade9ac>血库</cwptext.fdade9ac>
   <!-- Medical/Plan/CarePlan.Deferred.cs -->
-  <cwptext.0107ee36>看过了，原版急救没有能做的（等病况变化）</cwptext.0107ee36>
   <cwptext.195f65ce>原版急救看不出要做什么</cwptext.195f65ce>
   <cwptext.383443a9>等平静再做</cwptext.383443a9>
   <cwptext.87416cd8>刚处理过，稍后再看</cwptext.87416cd8>
@@ -2316,6 +2320,7 @@
   <cwptext.fe7e242a>材料在另一位医官身上</cwptext.fe7e242a>
   <!-- Medical/Supplies/MedicalCrafting.CrisisJob.cs -->
   <cwptext.1a219e33>制造机忙或玩家 10 秒内动过</cwptext.1a219e33>
+  <cwptext.249dec21>来不及制作再送到病患身边</cwptext.249dec21>
   <cwptext.2f1e5282>取出的药要由能治的人拿</cwptext.2f1e5282>
   <cwptext.4957c500>取药救命：[0] → [1]</cwptext.4957c500>
   <cwptext.8ba41105>做药救命：[0] → [1]</cwptext.8ba41105>
@@ -2609,6 +2614,8 @@
   <cwptext.c4883dcd>是要帮的人</cwptext.c4883dcd>
   <cwptext.f0e46f9b>拿不到那样东西</cwptext.f0e46f9b>
   <cwptext.fbc24a62>[0]，挡路的[1]我来搬。</cwptext.fbc24a62>
+  <!-- Teamwork/Assistance/Teamwork.PlayerRepair.cs -->
+  <cwptext.bb72bfee>玩家请托</cwptext.bb72bfee>
   <!-- Teamwork/Assistance/Teamwork.Stretcher.cs -->
   <cwptext.3e06c0b6>抬人结束</cwptext.3e06c0b6>
   <cwptext.55741a27>抬人 [0] → [1]</cwptext.55741a27>
@@ -2641,11 +2648,18 @@
   <cwptext.2af5e51a>身上没有能借的或走不开</cwptext.2af5e51a>
   <cwptext.8969d95a>好，[0]，我把[1]拿过去给你。</cwptext.8969d95a>
   <cwptext.e870bc81>借给[0]：[1]</cwptext.e870bc81>
+  <!-- Teamwork/Lending/Lending.Welder.cs -->
+  <cwptext.24c00ceb>归还焊枪</cwptext.24c00ceb>
+  <cwptext.a1310403>归还中断</cwptext.a1310403>
+  <cwptext.e14bc848>等借用人归还</cwptext.e14bc848>
+  <cwptext.f9a45a5b>归还 [0] 的焊枪</cwptext.f9a45a5b>
   <!-- Teamwork/Lending/Lending.cs -->
   <cwptext.dcad6e0f>[0]，船上只剩你身上有[1]，可以借我吗？给我、放地上或放进柜子都可以。</cwptext.dcad6e0f>
   <!-- Teamwork/Requests/AIObjectiveDeliver.cs -->
   <cwptext.021538a5>玩家走远了</cwptext.021538a5>
+  <cwptext.0559b0ca>借用物或收件人已变动</cwptext.0559b0ca>
   <cwptext.0d490c5c>玩家不在了</cwptext.0d490c5c>
+  <cwptext.11d2787c>未能放下借用物</cwptext.11d2787c>
   <cwptext.3a6a7e3e>走不到玩家那里</cwptext.3a6a7e3e>
   <cwptext.84b46561>停了</cwptext.84b46561>
   <!-- Teamwork/Requests/PlayerRequests.Ask.cs -->
@@ -2750,6 +2764,7 @@
   <cwptext.43f50983>替[0]做[1]</cwptext.43f50983>
   <cwptext.4e3f014e>技能、品质或配方限制</cwptext.4e3f014e>
   <cwptext.5b4111c1>优先交接</cwptext.5b4111c1>
+  <cwptext.90eef761>代送[0]给[1]</cwptext.90eef761>
   <cwptext.9ee96450>领取[0]</cwptext.9ee96450>
   <cwptext.a549a136>领取</cwptext.a549a136>
   <!-- Work/StockTargets/StockTargets.Sea.cs -->

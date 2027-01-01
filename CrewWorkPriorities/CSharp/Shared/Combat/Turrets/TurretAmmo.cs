@@ -37,6 +37,10 @@ namespace CrewWorkPriorities
         {
             public Character Bot;
             public AIObjectiveContainItem Objective;
+            public ItemContainer Loader;
+            public bool Delivered;
+            public bool PickedUp;
+            public SupplyOrder Relay;
             public string Gun;
             /// <summary>2.21: its Errand lease expired (the runner hasn't been at it for the class's limit): dropped like a failed run.</summary>
             public bool Lapsed;
@@ -91,6 +95,7 @@ namespace CrewWorkPriorities
                 foreach (var loader in Loaders(g.Item)) { loaders.Add(loader.Item); }
             }
             foreach (var turret in states.Keys.Where(t => t.Removed || !guns.Any(g => g.Item == t)).ToList()) { states.Remove(turret); }
+            PreciousRounds.Survey(guns);
             CheckRuns(now);
             if (!combat) { notes.RemoveWhere(k => !k.StartsWith("dry:")); }
             foreach (var g in guns)
@@ -133,8 +138,8 @@ namespace CrewWorkPriorities
         /// <summary>A run is under way or one of these guns needs one now (the balance under fire counts its hand).</summary>
         internal static bool WantsRunner(List<Gunnery.Gun> guns) => AnyRun() || (Dispatching && guns.Any(Needs));
 
-        /// <summary>Load share, empty, the slot most in need and the spare ammo aboard.</summary>
-        private static void Measure(Item turret, State s, double now)
+        /// <summary>Read just this turret's linked loaders. An inspection must not dispatch, scan stores or change the runner's timer.</summary>
+        private static (bool AnySpent, bool SpentLoader) ReadLoaders(Item turret, State s)
         {
             float load = 0f;
             int capacity = 0;
@@ -177,10 +182,17 @@ namespace CrewWorkPriorities
             s.Share = capacity == 0 ? 1f : load / capacity;
             s.HasLoader = capacity > 0;
             s.Empty = s.HasLoader && empty;
+            return (anySpent, spentLoader);
+        }
+
+        /// <summary>Refresh the runner's state and stock only on the usual survey tick.</summary>
+        private static void Measure(Item turret, State s, double now)
+        {
+            var (anySpent, spentLoader) = ReadLoaders(turret, s);
             if (s.Empty) { if (double.IsNaN(s.EmptySince)) { s.EmptySince = now; } }
             else { s.EmptySince = double.NaN; }
             if (!anySpent) { s.Refill = false; }
-            else if (s.Share < LowShare || spentLoader || PreciousRounds.Calls(s.Loader)) { s.Refill = true; }
+            else if (s.Share < LowShare || spentLoader || PreciousRounds.Calls(s.Loader) != null) { s.Refill = true; }
             if (s.Refill && !s.Empty && PreciousRounds.Waits(s.Loader)) { s.Refill = false; } // 2.26.0: only good rounds left to bring
             (s.Spare, s.Leftover) = s.Loader != null && (s.Empty || s.Refill) ? Spare(s.Loader) : (-1, -1);
         }
@@ -212,17 +224,22 @@ namespace CrewWorkPriorities
                 var manager = ManagerOf(run.Bot);
                 bool active = manager != null && manager.Objectives.Contains(run.Objective) && !run.Objective.Abandon;
                 bool able = WorldState.IsAvailable(run.Bot) && manager != null;
-                bool reassigned = able && (Escort.HasActiveOrders(manager) || Facts.Reserved(run.Bot) || Gunnery.IsGunner(run.Bot) ||
+                bool reassigned = able && (!Config.IsManagedBot(run.Bot) || Escort.HasActiveOrders(manager) || Facts.Reserved(run.Bot) || Gunnery.IsGunner(run.Bot) ||
                     (WorldState.IsCaregiver(run.Bot) && Gunnery.SeriousPatient()));
                 bool recalled = run.Preparation && (!Dispatching || !ChoreBoard.On || turret.Removed ||
                     (!combat && !Gunnery.Guns.Any(g => g.Item == turret && Gunnery.SupplyPost(g))));
-                if (active && able && !reassigned && !recalled && !run.Lapsed) { continue; }
+                if (active && able && !reassigned && !recalled && !run.Lapsed)
+                {
+                    ConsiderOrder(turret, run, underway: true);
+                    continue;
+                }
                 entry.Job.State = null;
                 string recall = recalled ? "整備解除或砲位撤回" : reassigned ? "另有任務" : null;
                 LetGo(run, recall ?? "送彈結束");
                 if (run.Objective.IsCompleted)
                 {
-                    Log($"[CWP] 彈藥：{run.Bot.Name} 已把彈藥裝進 {run.Gun}", Color.LightGreen);
+                    if (run.Delivered) { Log($"[CWP] 彈藥：{run.Bot.Name} 已把彈藥裝進 {run.Gun}", Color.LightGreen); }
+                    else { Journal.Note("戰備", $"{run.Gun} 已有彈藥，{run.Bot.Name} 結束送彈"); }
                     continue;
                 }
                 if (recall != null)
@@ -338,10 +355,17 @@ namespace CrewWorkPriorities
             return n;
         }
 
-        /// <summary>Use the last measured loader, independently of the pending offer or a runner's lease.</summary>
+        /// <summary>Recheck the actual slot even between survey ticks. Spare counts belong to the last survey of this loader.</summary>
         internal static (bool Loaded, string Detail) SupplyAt(Item turret)
         {
-            if (!states.TryGetValue(turret, out var s) || !s.HasLoader) { return (false, "裝填狀態未知"); }
+            var s = new State();
+            ReadLoaders(turret, s);
+            if (!s.HasLoader) { return (false, "裝填狀態未知"); }
+            if (s.Loader != null && states.TryGetValue(turret, out var last) && last.Loader == s.Loader)
+            {
+                s.Leftover = last.Leftover;
+                s.Spare = last.Spare;
+            }
             string text = s.Loaded ? $"有彈 {s.Share * 100f:0}%" : s.Empty ? "空彈" : "無可用彈藥，檢查裝填口";
             if (RunOf(turret) is Run run && !run.Lapsed) { text += $"，{run.Bot.Name} 送彈中"; }
             else if (pending?.Item == turret) { text += "，送彈待派"; }

@@ -116,9 +116,10 @@ namespace CrewWorkPriorities
                 if (!worker.IsBot || !Config.IsManagedBot(worker) || !WorldState.IsAvailable(worker) || !HomeScope.IsAtHome(worker)) { continue; }
                 if (worker.AIController is not HumanAIController ai || worker.Inventory == null || IsHelper(worker)) { continue; }
                 var current = ai.ObjectiveManager.CurrentObjective;
-                if (SealGuard.Sealing(worker) && WeldingFuelLow(worker, out float fuel))
+                if (SealGuard.Sealing(worker) && !Facts.Reserved(worker) && WeldingFuelLow(worker, out float fuel, out var welder))
                 {
-                    if (TrySupply(worker, $"supply:fuel:{worker.ID}", i => ItemCatalog.Of(i)?.WeldingFuel == true && i.ConditionPercentage >= 50f,
+                    string fuelKey = $"supply:fuel:{worker.ID}";
+                    if (TrySupply(worker, fuelKey, i => FitsWelder(welder, i, 50f) && SharedFuel(i) && FuelCandidate(fuelKey, i),
                         $"焊槍燃料（剩 {fuel:0}%）", "焊槍快沒燃料了", now, need: DrawNeed.Critical, reserve: HomeScope.Settings.ReserveFuel)) { return; }
                 }
                 if (current != null && current is not AIObjectiveIdle && current is not AIObjectiveFindDivingGear && current is not AIObjectiveFindSafety &&
@@ -130,15 +131,15 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static bool WeldingFuelLow(Character worker, out float fuel)
+        private static bool WeldingFuelLow(Character worker, out float fuel, out Item welder)
         {
             fuel = 100f;
-            var tool = worker.HeldItems.FirstOrDefault(i => i.HasTag("weldingequipment".ToIdentifier()));
+            var tool = welder = worker.HeldItems.FirstOrDefault(i => i.HasTag("weldingequipment".ToIdentifier()));
             if (tool?.OwnInventory == null) { return false; }
             var tank = tool.OwnInventory.AllItems.FirstOrDefault(i => ItemCatalog.Of(i)?.WeldingFuel == true);
             fuel = tank?.ConditionPercentage ?? 0f;
             if (fuel > LowFuel) { return false; }
-            return !Carries(worker, i => ItemCatalog.Of(i)?.WeldingFuel == true && i.Container != tool && i.ConditionPercentage > 10f);
+            return !Carries(worker, i => i.Container != tool && i.ConditionPercentage > 10f && FitsWelder(tool, i, 0f));
         }
 
         private static bool Carries(Character c, Func<Item, bool> match) => c.Inventory.FindItem(i => match(i), recursive: true) != null;
@@ -166,8 +167,13 @@ namespace CrewWorkPriorities
             var helper = PickHelper(spare.WorldPosition, rank, c => !Carries(c, i => i == spare) && spare.IsInteractable(c), cost, except: worker);
             if (helper == null) { return false; }
             var manager = ((HumanAIController)helper.AIController).ObjectiveManager;
-            var objective = new AIObjectiveHandOver(helper, manager, spare, worker, rank);
+            var claim = new WorkKey(WorkKind.Job, spare.ID, (int)ErrandSource.Teamwork);
+            var wanted = FuelDelivery(key, helper, worker, spare, claim);
+            if ((wanted != null && !wanted()) || !SpareAvailable(spare, claim) || !SupplySource.Claim(spare, claim)) { return false; }
+            var objective = new AIObjectiveHandOver(helper, manager, spare, worker, rank, stillWanted: wanted);
             Start(kind, key, helper, worker, spare, objective, what, hold, now);
+            if (!manager.Objectives.Contains(objective)) { SupplySource.Unclaim(spare, claim); return false; }
+            SupplySource.Watch(objective, helper, spare, claim);
             Log.Line($"[CWP 協作] {KindNames[(int)kind]}：{worker.Name} {because}（{Room(worker)}）→ {helper.Name} 拿 {spare.Name} 送過去", Color.LightBlue);
             Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{worker.DisplayName}，{because}，我拿{spare.Name}過去給你，你繼續做。", $"cwpsupply{worker.ID}", 60f, fresh: true);
             return true;

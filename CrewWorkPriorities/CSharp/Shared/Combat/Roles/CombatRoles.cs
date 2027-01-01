@@ -38,6 +38,12 @@ namespace CrewWorkPriorities
         /// <summary>In a room of our home (our sub, or our station's rooms while joined): A and B act only there.</summary>
         internal static bool Inside(Character c) => c != null && c.CurrentHull != null && HomeScope.IsAtHome(c);
 
+        /// <summary>A fit NPC security officer aboard, eligible to brief the leader or direct ammunition without leaving the post.</summary>
+        internal static bool OfficerOnWatch(Character c) => c != null && Config.IsManagedBot(c) && c.IsHuman &&
+            c.Enabled && IsSecurityJob(c) && WorldState.IsAvailable(c) &&
+            c.CurrentHull != null && WorldState.IsCrewSub(c.Submarine) && !Casualty.IsWounded(c) &&
+            Escort.Of(c) == null && !Facts.Unavailable(c);
+
         /// <summary>A crewmate who can act: alive, conscious, of our crew, a human.</summary>
         private static bool Able(Character c) => c != null && !c.Removed && !c.IsDead && !c.IsIncapacitated && c.IsHuman && Sides.IsCrew(c);
 

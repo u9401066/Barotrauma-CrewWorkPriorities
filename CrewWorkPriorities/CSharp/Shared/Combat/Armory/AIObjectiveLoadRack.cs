@@ -1,6 +1,7 @@
 // 2.25.0 (W1): the rounds of a heavy weapon lying in a cabinet are put into it there (Armory.Racks.cs grants it).
 using Barotrauma;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace CrewWorkPriorities
@@ -15,6 +16,8 @@ namespace CrewWorkPriorities
         public override bool AllowAutomaticItemUnequipping => false;
 
         private readonly Item weapon, rounds;
+        /// <summary>Only feed this rack from the stack assigned by the board. Leave personal spares alone.</summary>
+        private readonly HashSet<Item> source = new HashSet<Item>();
         private AIObjectiveGetItem getItem;
         private AIObjectiveGoTo goTo;
         private int approaches;
@@ -26,6 +29,10 @@ namespace CrewWorkPriorities
             AbandonWhenCannotCompleteSubObjectives = false;
             this.weapon = weapon;
             this.rounds = rounds;
+            source.Add(rounds);
+            var inventory = rounds.ParentInventory;
+            int slot = inventory?.FindIndex(rounds) ?? -1;
+            if (slot >= 0) { source.UnionWith(inventory.GetItemsAt(slot)); }
         }
 
         public override float GetPriority()
@@ -45,10 +52,13 @@ namespace CrewWorkPriorities
         public override void Act(float deltaTime)
         {
             if (weapon.Removed || rounds.Removed || weapon.OwnInventory == null) { Fail("槍或彈藥不見了"); return; }
-            if (weapon.GetRootInventoryOwner() is Character) { Fail($"{weapon.Name} 被拿走了"); return; }
+            if (!Armory.IsLoose(weapon) || Armory.Promised(weapon) || Sidearm.Reserved(weapon) || Armory.IsLocked(weapon, character)) { Fail($"{weapon.Name} 被拿走了"); return; }
+            var info = Weapons.Get(weapon);
+            if (!Weapons.IsUsableAmmoFor(rounds, info) || Armory.InsideWeapon(rounds)) { Fail($"{rounds.Name} 裝不進 {weapon.Name}"); return; }
             if (!rounds.IsOwnedBy(character))
             {
-                if (rounds.GetRootInventoryOwner() is Character || Armory.InsideWeapon(rounds)) { Fail($"{rounds.Name} 被拿走了"); return; }
+                if (rounds.GetRootInventoryOwner() is Character || !Loadout.IsRestockSource(rounds, character) || Armory.IsLocked(rounds, character) ||
+                    TakeGate.Judge(rounds) != PlayerFirstVerdict.Free) { Fail($"{rounds.Name} 被拿走了"); return; }
                 TryAddSubObjective(ref getItem,
                     () => new AIObjectiveGetItem(character, rounds, objectiveManager, equip: false) { MustBeSpecificItem = true, TakeWholeStack = true, AllowStealing = false, SpeakIfFails = false },
                     onCompleted: () => RemoveSubObjective(ref getItem),
@@ -72,7 +82,8 @@ namespace CrewWorkPriorities
             RemoveSubObjective(ref goTo);
             int loaded = 0;
             // A magazine, or as many shells as the gun holds.
-            foreach (var round in character.Inventory.FindAllItems(i => i.Prefab == rounds.Prefab && i.Condition > 0f && !Armory.InsideWeapon(i), recursive: true).ToList())
+            foreach (var round in character.Inventory.FindAllItems(i => source.Contains(i) && i.Prefab == rounds.Prefab && Weapons.IsUsableAmmoFor(i, info) &&
+                !Armory.InsideWeapon(i) && !Tidy.IsGiven(i, character) && !Escort.IsKit(i, character), recursive: true).OrderByDescending(i => i == rounds).ToList())
             {
                 if (!weapon.OwnInventory.CanBePut(round) || !weapon.OwnInventory.TryPutItem(round, character)) { break; }
                 loaded++;

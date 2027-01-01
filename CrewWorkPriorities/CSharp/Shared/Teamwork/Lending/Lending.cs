@@ -1,5 +1,4 @@
 using Barotrauma;
-using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -16,7 +15,11 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Lending
     {
-        internal static Module Register() => new Module("借用") { Tick = (m, c) => Update(), Sections = new[] { new SettingsSection("Lending", Settings.Load) } };
+        internal static Module Register()
+        {
+            Ownership.DirectGift = WelderGiven;
+            return new Module("借用") { Tick = (m, c) => Update(), Sections = new[] { new SettingsSection("Lending", Settings.Load) } };
+        }
 
         /// <summary>&lt;Lending&gt;: crewmates lend each other what isn't in any cabinet.</summary>
         internal static class Settings
@@ -52,7 +55,6 @@ namespace CrewWorkPriorities
         private const double AskAgain = 300.0;
         /// <summary>Everyday gear: looked for this often per bot and kind.</summary>
         private const double RestockInterval = 60.0;
-        private static readonly Identifier MobileContainer = "mobilecontainer".ToIdentifier();
 
         private sealed class Loan
         {
@@ -71,6 +73,7 @@ namespace CrewWorkPriorities
         private static ref int lent => ref Mine.lent;
         private static ref int failed => ref Mine.failed;
         private static ref double nextUpdate => ref Mine.nextUpdate;
+        private static bool SafeToLend => !WorldState.InCombat && !WorldState.Boarded;
 
         /// <summary>
         /// Asks for something <paramref name="match"/> fits (called again until it's there or nobody has one).
@@ -84,7 +87,7 @@ namespace CrewWorkPriorities
             var id = (borrower, key);
             // 2.22.7: a board job's loan ends through the job (Lending.Board.cs); a life-saver's is settled here as before.
             if (loans.TryGetValue(id, out var loan) && (loan.Job != null || !Over(loan, borrower, now) || Settle(id, loan, now))) { return Reply.Coming; }
-            bool open = !(refused.TryGetValue(id, out double until) && now < until) && (life || (!WorldState.InCombat && !WorldState.Boarded));
+            bool open = !(refused.TryGetValue(id, out double until) && now < until) && (life || SafeToLend);
             // 2.22.7 (<BoardFixes jobswave2>): an everyday loan is a board job (the board picks the lender); off, the old pick
             // starts the same job through BoardJobs.Legacy. The life-saver for CPR stays the direct hand-over (Life work, now).
             if (open && !life && BoardJobs.Wave2 && Want(borrower, key, label, match, surplus, now)) { return Reply.Coming; }
@@ -97,7 +100,8 @@ namespace CrewWorkPriorities
                 }
                 else
                 {
-                    var objective = new AIObjectiveHandOver(lender, ai.ObjectiveManager, item, borrower, life ? Teamwork.LifeSaverPriority : Teamwork.SupplyPriority);
+                    var objective = new AIObjectiveHandOver(lender, ai.ObjectiveManager, item, borrower, Teamwork.LifeSaverPriority,
+                        () => MayLend(lender, borrower, item, match, surplus));
                     ai.ObjectiveManager.AddObjective(objective);
                     if (ai.ObjectiveManager.Objectives.Contains(objective))
                     {
@@ -156,13 +160,17 @@ namespace CrewWorkPriorities
             var id = (borrower, entry.Key);
             if (!loans.ContainsKey(id) && nextRestock.TryGetValue(id, out double next) && now < next) { return; }
             nextRestock[id] = now + RestockInterval;
-            Request(borrower, entry.Key, entry.Label, i => entry.Matches(i) && i.Condition > 0f, now, players: false, surplus: true);
+            Request(borrower, entry.Key, entry.Label, i => entry.Matches(i) && i.Condition > 0f && Loadout.ReadyUpgrade(entry, i),
+                now, players: false, surplus: true);
         }
 
         /// <summary>Who has something like this on them (for the reason why there is none).</summary>
         internal static string Holders(Character bot, Func<Item, bool> match)
         {
-            var names = Character.CharacterList.Where(c => c != bot && OnTeam(c) && c.Inventory?.FindItem(match, recursive: true) != null).Select(c => c.DisplayName).Take(3).ToList();
+            if (!Settings.Enabled) { return null; }
+            var names = Character.CharacterList.Where(c => c != bot && OnTeam(c) && (c.IsBot
+                ? Awareness.KnowsGearNeed(bot, c) && c.Inventory.FindItem(match, recursive: true) != null
+                : SeenOnPlayer(bot, c, match) != null)).Select(c => c.DisplayName).Take(3).ToList();
             return names.Count == 0 ? null : string.Join("、", names);
         }
 
@@ -202,7 +210,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (c == borrower || !OnTeam(c) || !c.IsBot || !Config.IsManagedBot(c) || c.LockHands) { continue; }
-                if (c.CurrentHull == null || borrower.CurrentHull == null || !HomeScope.IsHome(c.Submarine)) { continue; }
+                if (!CanVolunteer(c, borrower)) { continue; }
                 if (c.AIController is not HumanAIController ai || Casualty.IsWounded(c)) { continue; }
                 if (loans.Values.Any(l => l.Lender == c) || Haul.Of(c) != null || SiteWork.Of(c) != null) { continue; }
                 // Busy with something that matters (it may well need the tool for it); available and without orders: the
@@ -210,7 +218,7 @@ namespace CrewWorkPriorities
                 if (!RosterSweep.Free(c, need, "Lending.FindLender")) { continue; }
                 float d = Vector2.DistanceSquared(c.WorldPosition, borrower.WorldPosition);
                 if (d >= bestDistance) { continue; }
-                var theirs = c.Inventory.FindAllItems(i => match(i) && !i.Illegitimate && !InUse(c, i) && (!surplus || IsSurplus(c, i)), recursive: true).FirstOrDefault();
+                var theirs = c.Inventory.FindItem(i => Offerable(c, i, match, surplus), recursive: true);
                 if (theirs == null) { continue; }
                 best = c;
                 bestDistance = d;
@@ -219,31 +227,51 @@ namespace CrewWorkPriorities
             return best;
         }
 
-        /// <summary>In its hands, worn, or part of something (the tank in a suit, the magazine in a gun).</summary>
-        private static bool InUse(Character c, Item item) =>
-            c.HeldItems.Contains(item) || c.HasEquippedItem(item) || (item.Container != null && !item.Container.HasTag(MobileContainer) && item.Container.GetComponent<Wearable>() == null) ||
-            DivingGear.IsDivingGear(item.Container) || Precious.IsPrecious(item);
+        /// <summary>Check contact before searching anybody else's pockets, both for the board and the direct path.</summary>
+        private static bool CanVolunteer(Character c, Character borrower) =>
+            c.CurrentHull != null && borrower.CurrentHull != null && HomeScope.IsHome(c.Submarine) &&
+            Armory.LeftBe(c) == null && Awareness.KnowsGearNeed(c, borrower);
 
-        /// <summary>More of it than every list that asks for it wants.</summary>
-        private static bool IsSurplus(Character c, Item item)
+        /// <summary>The same offer rule at appraisal, grant and the last step of a loan.</summary>
+        private static bool Offerable(Character lender, Item item, Func<Item, bool> match, bool surplus) =>
+            item != Mine.welder?.Tool && match(item) && !Loadout.UnsafeLoad(item) && Pockets.CanOffer(lender, item) && (!surplus || IsSurplus(lender, item));
+
+        /// <summary>Recheck a promised loan before the actual transfer. A runner cannot fetch back something taken by a player.</summary>
+        internal static bool MayLend(Character lender, Character borrower, Item item, Func<Item, bool> match, bool surplus = false) =>
+            Settings.Enabled && OnTeam(lender) && OnTeam(borrower) && lender.TeamID == borrower.TeamID && Config.IsManagedBot(lender) &&
+            !lender.LockHands && !lender.IsIncapacitated && !item.Removed && Offerable(lender, item, match, surplus) &&
+            Armory.LeftBe(lender) == null && Armory.LeftBe(borrower) == null;
+
+        /// <summary>Each matching loadout must retain enough usable copies at least as good as this one.</summary>
+        internal static bool IsSurplus(Character c, Item item)
         {
             var profile = Config.GetProfile(c);
             if (profile == null) { return false; }
-            return Loadout.CarryFor(c, profile).Where(e => e.Matches(item)).All(e => Loadout.CountCarried(c, e) > e.Count);
+            foreach (var entry in Loadout.CarryFor(c, profile))
+            {
+                if (!entry.Matches(item)) { continue; }
+                float score = Loadout.ScoreItem(entry, item, c);
+                if (c.Inventory.FindAllItems(i => i != item && entry.Matches(i) && i.Condition > 0f && Pockets.Accessible(c, i) &&
+                    Loadout.ReadyUpgrade(entry, i) && !Loadout.NeedsFill(entry, i, out _) && Loadout.ScoreItem(entry, i, c) >= score,
+                    recursive: true).Count < entry.Count) { return false; }
+            }
+            return true;
         }
 
-        /// <summary>The nearest player who can be asked and has one (2.25.1; before, the first in the list), with the item.</summary>
+        /// <summary>A radio does not tell a bot what a player has tucked into a bag.</summary>
+        private static Item SeenOnPlayer(Character bot, Character c, Func<Item, bool> match)
+        {
+            if (!OnTeam(c) || c.TeamID != bot.TeamID || !Awareness.SeesGear(bot, c)) { return null; }
+            return c.Inventory.FindItem(i => (c.HasEquippedItem(i) || c.HeldItems.Contains(i)) &&
+                !DivingGear.IsDivingGear(i.Container) && match(i), recursive: false);
+        }
+
+        /// <summary>The nearest player who can be asked and visibly has one. Only the player can give it.</summary>
         private static Character PlayerWith(Character borrower, Func<Item, bool> match, out Item item)
         {
-            Item found = null;
-            var holder = Players.NearestAble(borrower.WorldPosition, c =>
-            {
-                var theirs = OnTeam(c) ? c.Inventory.FindItem(i => match(i) && !DivingGear.IsDivingGear(i.Container), recursive: true) : null;
-                return theirs != null;
-            });
-            if (holder != null) { found = holder.Inventory.FindItem(i => match(i) && !DivingGear.IsDivingGear(i.Container), recursive: true); }
-            item = found;
-            return holder;
+            var holder = Players.NearestAble(borrower.WorldPosition, c => SeenOnPlayer(borrower, c, match) != null);
+            item = holder == null ? null : SeenOnPlayer(borrower, holder, match);
+            return item == null ? null : holder;
         }
 
         public static string Summary() =>

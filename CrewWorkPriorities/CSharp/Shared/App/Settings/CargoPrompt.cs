@@ -14,6 +14,10 @@ namespace CrewWorkPriorities
         internal static bool Available { get; set; }
         private static CargoPrompt current;
 
+        /// <summary>Keep the player's response buttons clear of item comparisons.</summary>
+        internal static Rectangle? VisibleBounds => current?.shown == true && current.frame?.Visible == true
+            ? current.frame.Rect : (Rectangle?)null;
+
         private readonly int ticket;
         private readonly Character player = Character.Controlled;
         private readonly GameSession session = GameMain.GameSession;

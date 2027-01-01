@@ -6,6 +6,7 @@
   <cwpline.order.kit>出航备药 [item] 只有 [have]/[need]。</cwpline.order.kit>
   <cwpline.order.missing>我的配装缺 [item]，也没有可领的现货。</cwpline.order.missing>
   <cwpline.order.quality>我的 [item] 品质为 [old]，这次至少能做出 [new] 级。</cwpline.order.quality>
+  <cwpline.order.tool>[item] 的船体施工评分是 [new]，我的 [old] 是 [before]。评分考虑施工量、射程和耗材消耗。</cwpline.order.tool>
   <cwpline.order.value>按配装估值，[item] 比我的 [old] 高（[new] 对 [before]）。</cwpline.order.value>
   <cwpline.order.rank>我的岗位配装优先选 [item]，我现在用的是 [old]。</cwpline.order.rank>
   <cwpline.order.ask>[why] 材料足够（[parts]）。要做 [item] ×[n] 吗？</cwpline.order.ask>
@@ -17,4 +18,21 @@
   <cwpline.order.ready>[who]，你的 [item] 做好了，在 [machine]。</cwpline.order.ready>
   <cwpline.order.got>我领到 [item] 了，谢谢。</cwpline.order.got>
   <cwpline.outfit.stocked>我还没有背包。可以领取 [bag] 和里面的物资吗？内有 [items]。</cwpline.outfit.stocked>
+  <cwpline.care.salvage.ask>制作[medicine]还缺材料。要拆掉一件[source]，取得[part] ×[n] 吗？这件物品会消失。</cwpline.care.salvage.ask>
+  <cwpline.care.craft.ask>[patient]需要[item]，制作一批会用掉[parts]。要制作吗？</cwpline.care.craft.ask>
+  <cwpline.care.craft.last>会用掉最后一份材料。</cwpline.care.craft.last>
+  <cwpline.care.craft.patient>当前伤员</cwpline.care.craft.patient>
+  <cwpline.order.longgun>我和可用的公用储物柜都没有长枪。现有 [ammo] 可供 [item] 使用。</cwpline.order.longgun>
+  <cwpline.order.spareammo>[gun] 缺少可用备弹，建议补一批兼容的 [item]。</cwpline.order.spareammo>
+  <cwpline.order.prepareammo>还缺长枪，也没有 [gun] 能用的弹药。这次先备 [item]，长枪会另行请示。</cwpline.order.prepareammo>
+  <cwpline.order.armblocked>目前没有可用的长枪。还缺合适的弹药或材料，请先检查军械库。</cwpline.order.armblocked>
+  <cwpline.escort.return.ask>氧气扣掉回程和预备量，约能再留 [seconds] 秒。现在一起回船吗？</cwpline.escort.return.ask>
+  <cwpline.escort.return.yes>收到，队伍开始返船。正在救援的人先照顾好伤员。</cwpline.escort.return.yes>
+  <cwpline.loan.welder>我看见你拿着焊枪，能借我补 [room] 的破洞吗？同意后请亲手交给我，用完就还。</cwpline.loan.welder>
+  <cwpline.loan.wanted>[room] 需要堵漏。有人能把焊枪亲手交给 [bot] 吗？用完就还。</cwpline.loan.wanted>
+  <cwpline.loan.hand>请把那把焊枪亲手交给我。</cwpline.loan.hand>
+  <cwpline.loan.back>焊枪送回来了，放在你脚边。</cwpline.loan.back>
+  <cwpline.repair.help.ask>[item] 还没修好，我比较熟。要我接手吗？同意后请先松开设备。</cwpline.repair.help.ask>
+  <cwpline.repair.help.done>[item] 已恢复。</cwpline.repair.help.done>
+  <cwpline.repair.help.missing>我缺工具或材料，[item] 还没修好。</cwpline.repair.help.missing>
 </infotexts>

@@ -1,5 +1,6 @@
 // 2.21.3 (R2): the live check's group "戰備換裝" (S-GE 1-6 of SPEC section 8), read-only, on the real sub and content.
 using Barotrauma;
+using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,47 @@ namespace CrewWorkPriorities
             GearFighters();
             GearCarry();
             GearOrdered();
+            GearAmmunition();
+        }
+
+        /// <summary>
+        /// Compare actual projectile weapons on the boat to the no-cabinet decision. An empty magazine found on
+        /// a shelf or a bot must never satisfy its own feed. Vanilla's read-only projectile lookup is the control.
+        /// </summary>
+        private static void GearAmmunition()
+        {
+            var bot = ManagedBots().FirstOrDefault(c => c.Inventory != null && !c.IsDead);
+            if (bot == null) { return; }
+            int tested = 0, dry = 0, empty = 0;
+            var bad = new List<string>();
+            var stock = ItemScan.Of(ScanBucket.FixedContainer).Where(c => !c.Removed && c.OwnInventory != null && WorldState.IsCrewSub(c.Submarine))
+                .SelectMany(c => c.OwnInventory.AllItems);
+            var carried = ManagedBots().Where(c => c.Inventory != null && !c.IsDead).SelectMany(c => c.Inventory.FindAllItems(recursive: true));
+            var sample = stock.Concat(carried).Where(i => !i.Removed).ToList();
+            var empties = sample.Where(i => i.OwnInventory != null && !i.OwnInventory.AllItems.Any()).ToLookup(i => i.Prefab);
+            foreach (var gun in sample)
+            {
+                if (gun.GetComponent<RangedWeapon>() is not RangedWeapon component || gun.OwnInventory == null ||
+                    Weapons.Get(gun) is not { IsWeapon: true, Traits: { Rounds: > 0 }, Ammo: { Length: > 0 } } info) { continue; }
+                var owner = gun.GetRootInventoryOwner() as Character;
+                if (owner != null && (!Config.IsManagedBot(owner) || owner.Inventory == null || owner.IsDead)) { continue; }
+                var who = owner ?? bot;
+                tested++;
+                if (component.FindProjectile() == null && !who.Inventory.FindAllItems(i => info.Rounds.Contains(i.Prefab), recursive: true).Any())
+                {
+                    dry++;
+                    if (Armory.WeaponValue(gun, who, info, info.Score, 1f, canFetch: false) != null) { bad.Add(gun.Name); }
+                }
+                if (info.Magazines.Count == 0) { continue; }
+                foreach (var magazine in info.Magazines.SelectMany(prefab => empties[prefab]))
+                {
+                    empty++;
+                    if (Weapons.IsUsableAmmoFor(magazine, info)) { bad.Add(magazine.Name); }
+                }
+            }
+            if (dry + empty == 0) { return; }
+            Check("戰備換裝（供彈）：缺彈的槍與空彈匣不能算戰力", bad.Count == 0,
+                $"核對 {tested} 把槍、{dry} 次無補給、{empty} 次空匣 {string.Join("、", bad.Take(4))}");
         }
 
         /// <summary>

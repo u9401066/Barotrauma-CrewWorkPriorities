@@ -196,7 +196,17 @@ namespace CrewWorkPriorities
             entry.Fill = Config.SplitIds(e.Attribute("fill")?.Value).ToArray();
             Config.WarnUnknownItems(entry.Fill, owner, $"{tag} fill", warnings);
             entry.FillMin = MathHelper.Clamp(Config.GetFloat(e, "fillmin", 10f), 0f, 99f);
-            entry.PreferValue = string.Equals(e.Attribute("prefer")?.Value?.Trim(), "value", StringComparison.OrdinalIgnoreCase);
+            string preference = e.Attribute("prefer")?.Value?.Trim();
+            entry.PreferValue = string.Equals(preference, "value", StringComparison.OrdinalIgnoreCase);
+            if (string.Equals(preference, "performance", StringComparison.OrdinalIgnoreCase))
+            {
+                if (entry is not CarryEntry || entry.Items.Length == 0 || entry.Treats.Length != 0 ||
+                    !ItemPrefab.Prefabs.TryGet(entry.Items[0], out ItemPrefab first) || !entry.SelectTool(first))
+                {
+                    warnings.Add($"{owner}：<{tag}> performance 需要可攜帶的焊槍或切割器 ID 及相容的耗材");
+                    return false;
+                }
+            }
             entry.Priority = MathHelper.Clamp(Config.GetFloat(e, "priority", defaultPriority), 1f, Config.MaxGearPriority);
             entry.When = ParseConditions(e.Attribute("when")?.Value, owner, warnings);
             return true;

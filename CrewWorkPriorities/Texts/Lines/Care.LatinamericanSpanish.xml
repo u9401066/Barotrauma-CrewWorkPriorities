@@ -79,4 +79,7 @@
   <cwpline.care.cpr>¡Le estoy haciendo RCP a [patient]!</cwpline.care.cpr>
   <cwpline.care.delivered>Le entregué [item] a [patient].</cwpline.care.delivered>
   <cwpline.care.moved>Trasladé a [patient] a [room].</cwpline.care.moved>
+  <cwpline.care.runner.handoff>[runner], ahora estoy atendiendo a [p]. ¡Tráeme [item]!</cwpline.care.runner.handoff>
+  <cwpline.care.runner.handoffrelay>[runner], ahora [medic] está atendiendo a [p]. ¡Llévale [item] a [medic]!</cwpline.care.runner.handoffrelay>
+  <cwpline.care.runner.handoffack>¡Recibido, le llevo [item] a [medic]!</cwpline.care.runner.handoffack>
 </infotexts>

@@ -298,6 +298,10 @@
   <cwplog.659609c1>taking apart</cwplog.659609c1>
   <cwplog.76854f58> (for [0])</cwplog.76854f58>
   <cwplog.ebc5a896>went down</cwplog.ebc5a896>
+  <!-- Medical/Supplies/MedicalCrafting.Permissions.cs -->
+  <cwplog.20f1b97b>Batch not approved</cwplog.20f1b97b>
+  <cwplog.7e20c004>Awaiting a decision on the batch</cwplog.7e20c004>
+  <cwplog.a53148e2>Batch conditions changed or delivery would be too late</cwplog.a53148e2>
   <!-- Medical/Supplies/MedicalCrafting.Plans.cs -->
   <cwplog.11a34bbf>no usable fabricator</cwplog.11a34bbf>
   <cwplog.2e7cbbeb>missing [0] (wrong condition, or just taken)</cwplog.2e7cbbeb>
@@ -307,6 +311,7 @@
   <!-- Medical/Supplies/MedicalCrafting.Salvage.cs -->
   <cwplog.3f1e6ae7>no item [0]</cwplog.3f1e6ae7>
   <cwplog.50b08cd3>no deconstructor that takes it apart</cwplog.50b08cd3>
+  <cwplog.ca47ab93>Awaiting approval to deconstruct the selected item</cwplog.ca47ab93>
   <cwplog.cd04c376>[0] scrapped [1] but there's no [2] (someone took it, or it doesn't give any) → none of this kind any more on this trip, [3] again in [4] s</cwplog.cd04c376>
   <!-- Medical/Supplies/MedicalCrafting.SurgeryCraft.cs -->
   <cwplog.afd22bdc>the surgery is missing [0] ([1]; not enough usable on either side aboard) → there's a recipe, handed to the making of medical supplies</cwplog.afd22bdc>

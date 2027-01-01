@@ -54,11 +54,26 @@ namespace CrewWorkPriorities
             return DivingGear.IsDivingGear(worn) ? $"{slot}(潛水裝)" : $"{slot}(佔用:{worn.Name})";
         }
 
-        private static bool NeedsFill(GearEntry entry, Item tool, out ItemContainer container)
+        /// <summary>Remaining consumable, never tool condition. A negative value means the profile has no applicable refill.</summary>
+        internal static float LoadedPercent(GearEntry entry, Item tool) => LoadedPercent(entry, tool, out _);
+
+        private static float LoadedPercent(GearEntry entry, Item tool, out ItemContainer container)
         {
-            container = tool.GetComponent<ItemContainer>();
-            if (container?.Inventory == null || CompatibleFills(entry, container).Length == 0) { return false; }
-            return !container.Inventory.AllItems.Any(i => entry.IsFill(i) && i.ConditionPercentage > entry.FillMin);
+            container = tool?.GetComponent<ItemContainer>();
+            if (entry.Fill.Length == 0 || container?.Inventory == null || CompatibleFills(entry, container).Length == 0) { return -1f; }
+            float level = 0f;
+            foreach (var item in container.Inventory.AllItems)
+            {
+                if (WrongTank(tool, item)) { return 0f; }
+                if (entry.IsFill(item) && ToolInput(tool, item.Prefab) && container.ShouldBeContained(item, out _)) { level = Math.Max(level, item.ConditionPercentage); }
+            }
+            return level;
+        }
+
+        internal static bool NeedsFill(GearEntry entry, Item tool, out ItemContainer container)
+        {
+            float level = LoadedPercent(entry, tool, out container);
+            return level >= 0f && level <= entry.FillMin;
         }
 
         /// <summary>The fill ids/tags this particular tool can actually hold (e.g. fuel for a welder, batteries for an electric one).</summary>
@@ -68,7 +83,7 @@ namespace CrewWorkPriorities
             if (!fillCache.TryGetValue(key, out var fills))
             {
                 fills = entry.Fill
-                    .Where(id => ItemPrefab.Prefabs.Any(p => (p.Identifier == id || p.Tags.Contains(id)) && container.CanBeContained(p)))
+                    .Where(id => ItemPrefab.Prefabs.Any(p => (p.Identifier == id || p.Tags.Contains(id)) && container.CanBeContained(p) && ToolInput(container.Item, p)))
                     .ToArray();
                 fillCache[key] = fills;
             }

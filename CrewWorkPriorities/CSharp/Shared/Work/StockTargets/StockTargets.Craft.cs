@@ -321,8 +321,10 @@ namespace CrewWorkPriorities
             var recipe = job.Recipe;
             double now = GameClock.Now;
             if (bot == null || manager == null || WhyBusy(fab, now, out _) != null || !CanMake(fab, recipe, bot)) { return null; }
-            var pool = PoolFor(bot, recipe, FloorsFor(job));
-            var missing = Fabrication.Gather(recipe, pool, Fabrication.ClaimedItems(), out var items);
+            var claimed = Fabrication.ClaimedItems();
+            if (job.Order == null) { AddOrderClaims(claimed, null); }
+            var pool = PoolFor(bot, recipe, FloorsFor(job), claimed);
+            var missing = Fabrication.Gather(recipe, pool, claimed, out var items);
             if (missing.Count > 0)
             {
                 Skip(fab.Item, now);
@@ -354,12 +356,12 @@ namespace CrewWorkPriorities
         /// The ingredients the bot may use for the recipe (ItemIndex, Fabrication.Usable, not a player's fresh output, the take
         /// gate free), its own and the nearest first, at most what lies above each material's floor.
         /// </summary>
-        private static List<Item> PoolFor(Character bot, FabricationRecipe recipe, IReadOnlyDictionary<Identifier, int> floors)
+        private static List<Item> PoolFor(Character bot, FabricationRecipe recipe, IReadOnlyDictionary<Identifier, int> floors, HashSet<Item> claimed)
         {
             var list = new List<Item>();
             foreach (var id in recipe.RequiredItems.SelectMany(r => r.ItemPrefabs).Select(p => p.Identifier).Distinct())
             {
-                var usable = Materials(id).Where(i => !i.Removed && Fabrication.Usable(i, bot) && !Fabrication.PlayerMade(i) && TakeGate.Judge(i) == PlayerFirstVerdict.Free)
+                var usable = Materials(id).Where(i => !i.Removed && !claimed.Contains(i) && Fabrication.Usable(i, bot) && !Fabrication.PlayerMade(i) && TakeGate.Judge(i) == PlayerFirstVerdict.Free)
                     .OrderBy(i => i.GetRootInventoryOwner() == bot ? 0 : 1).ThenBy(i => Vector2.DistanceSquared(i.WorldPosition, bot.WorldPosition)).ToList();
                 int floor = floors?.GetValueOrDefault(id) ?? 0;
                 list.AddRange(floor > 0 ? usable.Take(Math.Max(0, usable.Count - floor)) : usable);

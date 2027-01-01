@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
             if (Ownership.TryCarryBack(manager, character, float.NegativeInfinity, now)) { return true; }
             var need = Lacking(character, profile, state, now);
             if (need.Entry != null && Fetch(manager, character, state, need.Entry, need.Fill, need.Priority, need.Tool, need.Tool?.GetComponent<ItemContainer>(), now)) { return true; }
-            if (need.Entry != null && OnSub(need.Entry, need.Fill) && WalkAboard(manager, character, need.Fill ? Speech.Names(need.Entry.Fill) : need.Entry.Label, need.Priority,
+            if (need.Entry != null && OnSub(need.Entry, need.Fill, need.Tool) && WalkAboard(manager, character, need.Fill ? Speech.Names(CompatibleFills(need.Entry, need.Tool.GetComponent<ItemContainer>())) : need.Entry.Label, need.Priority,
                 !need.Fill && IsMedical(need.Entry), now)) { return true; }
             return HomeScope.Supplies(character) &&
                 (TryUpgrade(manager, character, profile, state, float.NegativeInfinity, now) || Outfit.TryStart(manager, character, profile, float.NegativeInfinity, now));
@@ -102,8 +102,7 @@ namespace CrewWorkPriorities
             foreach (var entry in profile.Carry.Cast<GearEntry>().Concat(profile.Wear))
             {
                 if (entry.Fill.Length == 0 || entry.Priority - 1f <= best.Priority || !WorldState.Holds(entry.When) || Waiting(entry, true)) { continue; }
-                var tool = character.Inventory.FindItem(i => entry.Matches(i) && NeedsFill(entry, i, out _), recursive: true);
-                if (tool == null || !(CarriesFill(character, entry, tool.GetComponent<ItemContainer>()) || Aboard(entry, true, now, character))) { continue; }
+                if (!FindFill(character, entry, now, out var tool, out _)) { continue; }
                 best = (entry, true, entry.Priority - 1f, tool);
             }
             return best;

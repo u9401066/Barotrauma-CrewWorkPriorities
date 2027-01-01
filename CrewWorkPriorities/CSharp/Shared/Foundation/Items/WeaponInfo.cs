@@ -20,6 +20,8 @@ namespace CrewWorkPriorities
         public Identifier[] Ammo = Array.Empty<Identifier>();
         /// <summary>2.26.2: the kinds of rounds a bot may carry for it (<see cref="Weapons.IsAmmoFor"/>).</summary>
         public readonly HashSet<ItemPrefab> Rounds = new HashSet<ItemPrefab>();
+        /// <summary>Feed items whose declared slots carry actual projectiles, excluding direct rounds with a payload.</summary>
+        public readonly HashSet<ItemPrefab> Magazines = new HashSet<ItemPrefab>();
         /// <summary>What the requirement excludes although it carries an ammo tag (excludeditems=...).</summary>
         public Identifier[] AmmoExcluded = Array.Empty<Identifier>();
         public string AmmoSource = "無";

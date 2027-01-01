@@ -3,6 +3,7 @@
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file. -->
 <infotexts language="Traditional Chinese" nowhitespace="true">
   <!-- Work/Fabrication/AIObjectiveFabricate.cs -->
+  <cwplog.1e886b5e>[0] 已預留給補給任務</cwplog.1e886b5e>
   <cwplog.3f9876ee>無法開始（輸出槽滿了？）</cwplog.3f9876ee>
   <cwplog.5a542bda>搆不到製造機</cwplog.5a542bda>
   <cwplog.b0b82bb2>材料不符</cwplog.b0b82bb2>

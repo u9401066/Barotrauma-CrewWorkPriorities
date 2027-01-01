@@ -75,4 +75,7 @@
   <cwpline.storage.cab.nobody>nobody touches it</cwpline.storage.cab.nobody>
   <cwpline.storage.locked>None of us can open [cabinet] in [room], so there's nowhere to put [item].</cwpline.storage.locked>
   <cwpline.storage.locked.few>Only [n] of us can open [cabinet] in [room], so the others can't get the weapons out when we're attacked. Unlock it, or set a cabinet without a lock for weapons.</cwpline.storage.locked.few>
+  <cwpline.teamwork.fuel.stop>[runner], I don't need any more welding fuel!</cwpline.teamwork.fuel.stop>
+  <cwpline.teamwork.fuel.relay>[runner], [worker] says no more welding fuel is needed!</cwpline.teamwork.fuel.relay>
+  <cwpline.teamwork.fuel.ack>Copy, [worker]. I'll stop the fuel run.</cwpline.teamwork.fuel.ack>
 </infotexts>

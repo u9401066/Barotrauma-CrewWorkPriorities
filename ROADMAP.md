@@ -1,7 +1,13 @@
 # Roadmap
 
-**2027-01-01 · 2.28.1** brings shared goals, station escorts, production requests, medical supplies and bags together in Move Up. See the [release notes](CHANGELOG.md) and [繁體中文](ROADMAP.zh-TW.md).
+**2027-01-01 · 2.28.4** brings shared goals, station escorts, production requests, medical supplies and bags together in Move Up. See the [release notes](CHANGELOG.md) and [繁體中文](ROADMAP.zh-TW.md).
 Next, verify multiplayer requests and expedition handoffs. Voting, enemy crews and PvP remain future work.
+
+Supply handoffs cover turret rounds, a change of caregiver during resuscitation and welding fuel. Check what nearby players hear, how other mods reserve crew and how a field team receives a retreat order after losing radio contact.
+
+**2.28.4** Check handoffs, authority over scarce materials and field radio loss in multiplayer. Voting and paid trade remain separate work.
+
+**2.28.2 local verification**. Compare the items picked up, refilled, requested and handed over before multiplayer checks.
 
 ## At a glance
 
@@ -20,7 +26,8 @@ flowchart LR
     O["2.27.1 rescues<br/>Bring an Ambu Bag early,<br/>treat in place if stuck"]
     Z["Speed, and one answer<br/>per question: less code<br/>(more after a station visit)"]
   end
-  B --> G["2.28.1 Expedition tasks, bags and medicine"]
+  B --> G["2.28.3 Handoffs, rescue and armory approvals"]
+  G --> H["2.28.4 Gear comparisons, care goals and pickup checks"]
   subgraph C["Future work on multiple crews"]
     C2["Crew 2: an enemy crew,<br/>or the other PvP team"]
     M["Messages: what happened,<br/>whose it is, who knows;<br/>each crew reads only<br/>what it knows"]
@@ -124,8 +131,9 @@ switch, every line five languages, and a mod that isn't installed costs nothing.
   what the station needs; a break when docked.
 - **Medicine:** a medical report that doesn't change its mind, medicines by their names, organs and gel packs that stay cold because
   somebody changes the battery of their box, people brought home from a wreck treated like crew, a downed player who is spoken to.
-- **The right round for the target:** a gunner facing a shelled creature or an enemy hull calls for the round that does more to it, and a free hand
-  brings it. He never stops shooting for it, and nobody free means no swap. At your gun you are asked first.
+- **Matching rounds to creature armor or enemy hulls** is still on the roadmap.
+  The NPC security officer on duty chooses the next box from shared stock. A player at the gun gets a heads-up without a prompt or vote.
+  If the officer is absent or out of contact, normal resupply rules apply. The gunner keeps firing the current rounds while waiting for a runner.
 - **Other mods:** calm animals left alone and mines not taken for bosses, guns ranked by what they do, any reactor known as one, powered suits
   only as a last resort, a page of recommended mods, and the known problems of the installed ones in `!status`.
 - **Fixes from play:** saying who can open a locked cabinet.

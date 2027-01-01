@@ -130,6 +130,7 @@ namespace CrewWorkPriorities
             }
             missionStation = station;
             bool away = InSortie(charge);
+            if (!away || recallLeader != charge || !Supplies.Settings.Enabled || !Supplies.Settings.Leave) { recallLeader = null; }
             bool leaving = !away && Leaving(charge, now);
             if (away || leaving)
             {
@@ -162,8 +163,10 @@ namespace CrewWorkPriorities
             OfferReserve();
             var missing = onOwnSub && !crossing && !character.IsIncapacitated ? NextKit(now) : null;
             Phase next;
+            // A team return lasts until the leader comes back too. Do not launch the first hand back out again.
+            if (TeamRecalled && onOwnSub && !Players.Helpless(charge)) { next = Phase.Standby; }
             // Right after the order: get the kit first (as long as it takes, within reason).
-            if (!prepared && missing != null && FirstKitWindow(Auto, away, now - created, now - excursionStart))
+            else if (!prepared && missing != null && FirstKitWindow(Auto, away, now - created, now - excursionStart))
             {
                 next = Phase.Prepare;
             }

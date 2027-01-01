@@ -21,20 +21,24 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The runner tells the player at the gun that the ammunition is on its way, and nobody else (true: a player sits there; the
-        /// run's F3 line stands for the words when he was told something a moment ago). 2.26.0: once a fight that it is the good rounds that
-        /// come, for what is out there (not to an empty gun: the nearest ones may go in first).
+        /// run's F3 line stands for the words when he was told something a moment ago). The chosen round is unknown until pickup.
         /// </summary>
-        private static bool TellRunner(Character runner, Item turret, ItemContainer loader, string gunName, float share)
+        private static bool TellRunner(Character runner, Item turret, string gunName, float share)
         {
             if (PlayerAt(turret) is not Character p) { return false; }
-            if (!IsEmpty(turret) && PreciousRounds.Calls(loader) && Speech.Tell(runner, p, Word.Gun, Topic.Ammo,
-                Lines.Get("partner.ammo.good", "[player]，這個值得！我把好彈送去[gun]，你繼續打！", ("player", p.DisplayName), ("gun", gunName)), $"cwpgoodfor{turret.ID}", 300f)) { return true; }
             Speech.Tell(runner, p, Word.Gun, Topic.Ammo, IsEmpty(turret)
                 ? Lines.Get("partner.ammo.empty", "[player]，[gun]空了，我馬上拿彈藥過去！", ("player", p.DisplayName), ("gun", gunName))
                 : Lines.Get("partner.ammo.low", "[player]，[gun]剩 [pct]%，我去拿彈藥，你繼續打！", ("player", p.DisplayName), ("gun", gunName), ("pct", $"{share * 100f:0}")),
                 $"cwpammofor{turret.ID}", 15f);
             return true;
         }
+
+        /// <summary>The active runner has the box in hand. Speak once, to the current human gunner if present.</summary>
+        private static bool TellGood(Character runner, Item turret, string gunName) =>
+            PlayerAt(turret) is Character p
+                ? Speech.Tell(runner, p, Word.Gun, Topic.Ammo,
+                    Lines.Get("partner.ammo.good", "[player]，這個值得！我把好彈送去[gun]，你繼續打！", ("player", p.DisplayName), ("gun", gunName)), $"cwpgoodfor{turret.ID}", 300f)
+                : Speech.Say(runner, Talk.Report, Topic.Ammo, Lines.Get("combat.ammo.good", "這個值得！我把好彈送去[gun]！", ("gun", gunName)), "cwpgoodrounds", 300f, fresh: true);
 
         /// <summary>Nothing left aboard for the player's gun: said once, with the gun he could use instead when there is one.</summary>
         private static void TellNoAmmo(Gunnery.Gun g, string key)

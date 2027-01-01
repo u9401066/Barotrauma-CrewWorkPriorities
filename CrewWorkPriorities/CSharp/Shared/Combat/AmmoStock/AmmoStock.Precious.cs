@@ -27,7 +27,8 @@ namespace CrewWorkPriorities
             {
                 foreach (var loader in TurretAmmo.Loaders(g.Item))
                 {
-                    if (loader.Item.Condition <= 0f || Cooling(loader.Item) || PreciousRounds.Stray(loader) is not Item stray || PlainFor(loader, null, stray) is not Item spare) { continue; }
+                    if (loader.Item.Condition <= 0f || Cooling(loader.Item) || TurretAmmo.HeldForRun(loader.Item) ||
+                        PreciousRounds.Stray(loader) is not Item stray || PlainFor(loader, null, stray) is not Item spare) { continue; }
                     // A box loader with an empty or spent slot is the swap's, under the same key. What lies in a depth charge tube was meant.
                     if ((KindOf(loader) != null && NeedySlot(loader) >= 0) || FieldsOfFire.Classify(g.Item.Prefab, g.Turret.RotationLimits) == GunKind.DepthCharge) { continue; }
                     if (!Swapping(loader.Item) && ShelfOf(spare, stray) == null && !PlaceAboard(stray, loader, now)) { continue; }
@@ -100,6 +101,7 @@ namespace CrewWorkPriorities
         /// <summary>The grant: the plain round in, the good one out of its slot, then to its shelf.</summary>
         private static Actuation ActPutBack(BoardLease lease, ItemContainer loader, string gun)
         {
+            if (TurretAmmo.HeldForRun(loader.Item)) { return null; }
             var bot = lease.Bot;
             var good = PreciousRounds.Stray(loader);
             var plain = bot == null || good == null ? null : PlainFor(loader, bot, good);

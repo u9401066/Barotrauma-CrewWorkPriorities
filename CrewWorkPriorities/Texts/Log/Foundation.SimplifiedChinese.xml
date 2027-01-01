@@ -186,6 +186,7 @@
   <cwplog.0149b79b>[0]：&lt;Wear&gt; 的 slot="[1]" 无效（可用 head, innerclothes, outerclothes, headset, card, bag）</cwplog.0149b79b>
   <cwplog.128994c2>[0]：&lt;[1]&gt; treats="[2]" 找不到能治的物品</cwplog.128994c2>
   <cwplog.24f6a052>[0]：&lt;[1]&gt; treats 找不到症状 "[2]"（用症状 ID 或类型，例如 bleeding、burn、damage）</cwplog.24f6a052>
+  <cwplog.4a463d59>[0]：&lt;[1]&gt; performance 需要可携带的焊枪或切割器 ID 及相容的耗材</cwplog.4a463d59>
   <cwplog.4acb1796>[0] 没有指定 profile 也没有任何工作</cwplog.4acb1796>
   <cwplog.54d4a229>[0]：&lt;[1]&gt; 缺少 items</cwplog.54d4a229>
   <cwplog.5733f439>[0]：[1] 重复列出，已略过</cwplog.5733f439>

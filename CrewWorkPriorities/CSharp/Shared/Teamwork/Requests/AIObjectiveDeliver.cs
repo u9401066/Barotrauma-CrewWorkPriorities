@@ -95,6 +95,9 @@ namespace CrewWorkPriorities
         /// <summary>Going back to put the load away.</summary>
         private bool returning;
 
+        /// <summary>A borrowed tool already carried by this bot. No fetching, inventory insertion or machine delivery.</summary>
+        internal Func<Item, bool> ReturnAtFeet;
+
         /// <summary>Builds the load's objective: <paramref name="items"/> for <paramref name="recipient"/> at <paramref name="priority"/>.</summary>
         public AIObjectiveDeliver(Character character, AIObjectiveManager objectiveManager, IEnumerable<Item> items, Character recipient, Item machine,
             float priority, Func<Item, bool> mayTake) : base(character, objectiveManager, 1f)
@@ -276,6 +279,18 @@ namespace CrewWorkPriorities
         /// <summary>One stack: the helped fabricator's input (while that is the place to go: never from beside a player who walked off), the inventory, an idle machine the player has open, the feet.</summary>
         private DeliverWhere Put(Item item)
         {
+            if (ReturnAtFeet != null)
+            {
+                if (!ReturnAtFeet(item) || item.GetRootInventoryOwner() != character || !Awareness.SeesGear(character, Recipient))
+                {
+                    Stop("借用物或收件人已變動");
+                    return DeliverWhere.None;
+                }
+                item.Drop(character);
+                if (item.Removed || item.ParentInventory != null) { Stop("未能放下借用物"); return DeliverWhere.None; }
+                Tidy.Ungive(item);
+                return DeliverWhere.Feet;
+            }
             if (UseMachine() && IdleInput(Machine).Inventory.TryPutItem(item, character))
             {
                 IntoMachine = Machine;

@@ -19,6 +19,7 @@ flowchart LR
     MX["medical.xml：每個模組一段 Pack mod=…、<br/>Avoid 條目"] --> CL
     NT["Neurotrauma 的外掛<br/>（啟用時才讀）"] --> CL
     PS["priorities.xml／settings.xml：<br/>Weapon、Carry、Wear、Job"] --> CL
+    CL --> WK["施工能力、相容耗材"]
     CL --> BT["bot 的判斷<br/>（伺服器或單人遊戲）"]
     CL --> RP["cwp_catalog、cwp_medical、<br/>cwp_meditems、cwp_compat"]
 ```
@@ -208,7 +209,7 @@ BOSS 或敵船在的時候、船上沒有普通彈的時候（打仗時要砲裡
 **自己補上或修正。** `<Carry>`、`<Wear>` 可以寫 ID 或標籤：
 
 ```xml
-<Carry items="weldingtool" count="1" prefer="value" upgrade="true" fill="weldingtoolfuel,mobilebattery" priority="44" />
+<Carry items="weldingtool,weldingequipment" count="1" prefer="performance" upgrade="true" fill="weldingtoolfuel,mobilebattery" priority="44" />
 ```
 
 - 沒寫 `prefer` 時，`items` 裡越前面的越優先；`prefer="value"` 改成看價格和品質。
@@ -218,7 +219,7 @@ BOSS 或敵船在的時候、船上沒有普通彈的時候（打仗時要砲裡
 - `<Precious items="…">`：只在危急時才拿的工具。珍貴工具要用 ID 寫在 `<Carry>` 裡才算數。
 
 **為什麼有些工具要寫 ID。** 標籤是所有帶這個標籤的東西共用的：模組的噴射背包、修補包也帶 `weldingequipment`，卻補不了破洞；
-`cuttingequipment` 也包含遠古武器。搭配 `prefer="value"` 時會挑帶這個標籤最貴的，所以焊槍和切割器要指名。
+`cuttingequipment` 也包含遠古武器。使用 `prefer="performance"` 時，第一個 ID 指定基準工具。只比較可攜帶、施工方向相同且接受指定耗材的工具。評分考慮船體施工量、對應品質加成、射程和可讀的耗材消耗率。燃料剩餘量只影響初次選取與補給。
 `fill` 請寫 `weldingtoolfuel`，不要寫 `weldingfuel`：EK 的金屬泡沫罐標籤是 `weldingfuel`。
 `catalog.txt` 的「工具」段落列出每個標籤包含哪些物品。
 
@@ -388,6 +389,7 @@ flowchart TD
     S["物品沒人用"] --> M1["1 cwp_meditems 關鍵字<br/>（醫療物品）"]
     M1 -->|"看得到種類或原因：禁用、<br/>不用來治療、療效、技能"| FX
     M1 -->|"不是醫療物品，或沒寫原因"| M2["2 cwp_catalog → catalog.txt"]
+    M2 -->|"工具"| TK["確認施工方向、口袋、耗材與工作保留"]
     M2 -->|"沒認出來、沒有彈藥、<br/>戰鬥值低於 30"| FX
     M2 -->|"認出來了"| M3["3 cwp_medical → medical.txt"]
     M3 -->|"宣告不實、ID 寫錯、<br/>生效中的禁用條目"| FX

@@ -9,6 +9,9 @@ namespace CrewWorkPriorities
     {
         private static void CargoStorageSmoke()
         {
+            Check("貨架最後一件剛離架、在手或落地都不能報完成", CargoSpace.ClearConfirmed(0, false, 0) &&
+                !CargoSpace.ClearConfirmed(1, false, 0) && !CargoSpace.ClearConfirmed(0, true, 0) &&
+                !CargoSpace.ClearConfirmed(0, false, 1), "貨架驗收須同時核對架上、在途及中斷物品");
             // A captain can allow just one of the two categories, both or neither. Never change live settings here.
             bool suits = Storage.CargoAllowed(true, false, false, true, false) && !Storage.CargoAllowed(true, false, false, false, true);
             bool boxes = Storage.CargoAllowed(false, true, false, false, true) && !Storage.CargoAllowed(false, true, false, true, false);

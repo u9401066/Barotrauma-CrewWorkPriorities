@@ -8,14 +8,21 @@ namespace CrewWorkPriorities
     /// <summary>What is worn, how full its tank is, and the spare.</summary>
     internal static partial class DivingGear
     {
-        /// <summary>Worn diving gear that holds a tank, and the fullest oxygen source in it (0 if none).</summary>
+        /// <summary>A general pocket in a multi-slot suit does not supply air to the wearer.</summary>
+        internal static int? OxygenSlot(ItemContainer target) =>
+            target.HasSubContainers ? target.FindSuitableSubContainerIndex(Tags.OxygenSource) : null;
+
+        /// <summary>Worn diving gear that holds a tank, and the fullest connected oxygen source in it (0 if none).</summary>
         internal static Item WornDivingGear(Character character, out float level)
         {
             var gear = character.GetEquippedItem(Tags.HeavyDivingGear, InvSlotType.OuterClothes | InvSlotType.InnerClothes)
                 ?? character.GetEquippedItem(Tags.LightDivingGear, InvSlotType.Head);
-            var inventory = gear?.GetComponent<ItemContainer>()?.Inventory;
-            level = inventory?.AllItems.Where(i => i.HasTag(Tags.OxygenSource)).Select(i => i.ConditionPercentage).DefaultIfEmpty(0f).Max() ?? -1f;
-            return inventory != null ? gear : null;
+            var target = gear?.GetComponent<ItemContainer>();
+            if (target?.Inventory == null) { level = -1f; return null; }
+            int? index = OxygenSlot(target);
+            level = target.Inventory.AllItems.Where(i => i.HasTag(Tags.OxygenSource) && (!index.HasValue || target.Inventory.IsInSlot(i, index.Value)))
+                .Select(i => i.ConditionPercentage).DefaultIfEmpty(0f).Max();
+            return gear;
         }
 
         /// <summary>
@@ -61,9 +68,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A tank good enough to swap in, carried in the bot's pockets or bag (not in its gear or tools).</summary>
-        private static bool HasSpareTank(Character character) =>
-            character.Inventory?.FindItem(i => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= TankFullCondition &&
-                (i.Container == null || i.Container.HasTag(MobileContainer)), recursive: true) != null;
+        private static bool HasSpareTank(Character character, ItemContainer target) =>
+            Loadout.CarriedFill(character, target, null, TankFullCondition) != null;
 
         /// <summary>
         /// A suited bot during a flood takes a spare tank along when it has nothing else to fetch, so swapping later
@@ -71,7 +77,9 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool FetchSpareTank(AIObjectiveManager manager, Character character, DiveState state, double now)
         {
-            if (now < state.NextSpare || character.Inventory == null || HasSpareTank(character)) { return false; }
+            if (now < state.NextSpare || character.Inventory == null) { return false; }
+            var slot = WornDivingGear(character, out _)?.GetComponent<ItemContainer>();
+            if (slot == null || HasSpareTank(character, slot)) { return false; }
             if (Executor.Trips.Active(manager, out _) != null) { return false; }
             state.NextSpare = now + SpareRetryInterval;
             var fetch = new AIObjectiveGetItem(character, Tags.OxygenSource, manager, equip: false, checkInventory: false)
@@ -80,7 +88,9 @@ namespace CrewWorkPriorities
                 AllowStealing = false,
                 SpeakIfFails = false,
                 AllowToFindDivingGear = false,
-                ItemFilter = i => i.ConditionPercentage >= TankFullCondition && Loadout.IsRestockSource(i, character) && Storage.MayTakeFrom(i.Container)
+                TargetCondition = 0f,
+                ItemFilter = i => Loadout.CanFetchFill(character, i, slot, null, TankFullCondition),
+                AbortCondition = _ => !character.HasEquippedItem(slot.Item)
             };
             state.Dive = fetch;
             state.DiveSuit = false;

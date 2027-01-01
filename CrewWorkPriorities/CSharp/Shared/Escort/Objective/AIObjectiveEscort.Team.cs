@@ -17,6 +17,7 @@ namespace CrewWorkPriorities
             if (character.IsIncapacitated) { return "失去行動能力"; }
             if (IsDragging) { return "搬運傷員返船"; }
             if (Returning || job == Job.Home) { return "返船中"; }
+            if (TeamRecalled && OnStandby) { return "已返船，等候領隊歸隊"; }
             if (Watching(Charge)) { return "複查止血效果"; }
             if (job == Job.Treat) { return "救治中"; }
             if (job == Job.Suit) { return "穿潛水衣中"; }

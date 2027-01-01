@@ -1368,6 +1368,8 @@
   <cwptext.e5e9da14>[0]を残していく</cwptext.e5e9da14>
   <!-- Logistics/Departure/Departure.Machine.cs -->
   <cwptext.1799e4a8>出港した</cwptext.1799e4a8>
+  <!-- Logistics/Departure/Departure.Recall.cs -->
+  <cwptext.2bd060de>今の作業を終えるか、指示の解除を待つ</cwptext.2bd060de>
   <!-- Logistics/Departure/Departure.Steps.cs -->
   <cwptext.0d85b9da>海に通じるドアが開いています（[0]）。閉めに向かわせました</cwptext.0d85b9da>
   <cwptext.51fe9157>艦体に浸水箇所[0]か所</cwptext.51fe9157>
@@ -1570,7 +1572,6 @@
   <cwptext.e3b032e0>医者</cwptext.e3b032e0>
   <!-- Logistics/Outfit/Outfit.Gifts.cs -->
   <cwptext.0d6073ca>[0]、くれた[1]は替えました。[2]の方が良いので。元の方を使ってほしければ、もう一度渡してください。</cwptext.0d6073ca>
-  <cwptext.d4b5c01b>[0]、くれた[1]は[2]の方が必要なので譲りました。私に持っていてほしければ、もう一度渡してください。</cwptext.d4b5c01b>
   <!-- Logistics/Outfit/Outfit.Log.cs -->
   <cwptext.2e2135df>[0]に着替えました。前の物より良さそうです。</cwptext.2e2135df>
   <cwptext.55e2c22b>[0]、この[1]はあなたの方が合う。交換しよう。</cwptext.55e2c22b>
@@ -1953,6 +1954,8 @@
   <!-- Medical/FirstAid/Resuscitation.Cpr.cs -->
   <cwptext.422db601>心肺蘇生[0]秒（[1]）</cwptext.422db601>
   <cwptext.95692d2a>誰も処置していない</cwptext.95692d2a>
+  <!-- Medical/FirstAid/Resuscitation.Help.cs -->
+  <cwptext.e8d4f76b>救護担当が交代した</cwptext.e8d4f76b>
   <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
   <cwptext.1550fcac>今回は人を生きて連れ帰る必要があります。救助に出るときは[0]を持ち、見つけたらまずその場で心肺蘇生、止血、輸血をして、それから艦まで引きずってください。[1]</cwptext.1550fcac>
   <cwptext.6df97ce4>艦内に[0]がありません。</cwptext.6df97ce4>
@@ -1961,16 +1964,18 @@
   <cwptext.f1d352ba>[0]（艦内に[1]）</cwptext.f1d352ba>
   <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
   <cwptext.6c547cb1>の[0]</cwptext.6c547cb1>
+  <cwptext.7893a034>現場に使える物資がある</cwptext.7893a034>
   <cwptext.914e6256>仲間の持ち物</cwptext.914e6256>
-  <cwptext.ff2fcade>受け取った</cwptext.ff2fcade>
   <cwptext.ff7afb3e>手の届く救命用品がない</cwptext.ff7afb3e>
   <!-- Medical/FirstAid/Resuscitation.RunnerTask.cs -->
   <cwptext.6486a35d>[0]に人工呼吸が必要</cwptext.6486a35d>
+  <cwptext.6987549e>救護担当に渡した</cwptext.6987549e>
   <cwptext.6b999a62>人工呼吸の支援を再評価</cwptext.6b999a62>
   <cwptext.7025698c>ボードの手伝いの仕事はバニラに任せる</cwptext.7025698c>
   <cwptext.70ca8805>bringacross がオフ</cwptext.70ca8805>
   <cwptext.7901a13c>もう心肺蘇生は必要ない</cwptext.7901a13c>
   <cwptext.7bca3bc3>亡くなった</cwptext.7bca3bc3>
+  <cwptext.82f121bb>救護担当が自分で確保した</cwptext.82f121bb>
   <cwptext.a3a093fc>ドッキング解除</cwptext.a3a093fc>
   <cwptext.bed353a4>手伝い：[0]を[1]に届ける（[2]）</cwptext.bed353a4>
   <cwptext.eb19f5be>[0]に必要な物はドッキングの反対側にある</cwptext.eb19f5be>
@@ -2161,7 +2166,6 @@
   <!-- Medical/Patches/RescuePatches.cs -->
   <cwptext.fdade9ac>血液バンク</cwptext.fdade9ac>
   <!-- Medical/Plan/CarePlan.Deferred.cs -->
-  <cwptext.0107ee36>確認済み、バニラの応急処置でできることはない（変化があるまで）</cwptext.0107ee36>
   <cwptext.195f65ce>バニラの応急処置では、何をすべきかわからない</cwptext.195f65ce>
   <cwptext.383443a9>落ち着いてから行う</cwptext.383443a9>
   <cwptext.87416cd8>処置したばかり、後でもう一度確認</cwptext.87416cd8>
@@ -2316,6 +2320,7 @@
   <cwptext.fe7e242a>材料は別の医者が持っている</cwptext.fe7e242a>
   <!-- Medical/Supplies/MedicalCrafting.CrisisJob.cs -->
   <cwptext.1a219e33>組立機が使用中か、10秒以内にプレイヤーが使った</cwptext.1a219e33>
+  <cwptext.249dec21>製作して患者に届ける時間がない</cwptext.249dec21>
   <cwptext.2f1e5282>治療できる人が取る必要がある</cwptext.2f1e5282>
   <cwptext.4957c500>救命薬を取りに行く：[0] → [1]</cwptext.4957c500>
   <cwptext.8ba41105>救命薬を製作：[0] → [1]</cwptext.8ba41105>
@@ -2609,6 +2614,8 @@
   <cwptext.c4883dcd>手伝いを受ける本人</cwptext.c4883dcd>
   <cwptext.f0e46f9b>その物が手に入らない</cwptext.f0e46f9b>
   <cwptext.fbc24a62>[0]、道をふさいでいる[1]をどかします。</cwptext.fbc24a62>
+  <!-- Teamwork/Assistance/Teamwork.PlayerRepair.cs -->
+  <cwptext.bb72bfee>プレイヤーの依頼</cwptext.bb72bfee>
   <!-- Teamwork/Assistance/Teamwork.Stretcher.cs -->
   <cwptext.3e06c0b6>搬送終了</cwptext.3e06c0b6>
   <cwptext.55741a27>搬送[0] → [1]</cwptext.55741a27>
@@ -2641,11 +2648,18 @@
   <cwptext.2af5e51a>貸せる物がないか、手が離せない</cwptext.2af5e51a>
   <cwptext.8969d95a>わかりました、[0]。[1]を持って行きます。</cwptext.8969d95a>
   <cwptext.e870bc81>[0]に貸す：[1]</cwptext.e870bc81>
+  <!-- Teamwork/Lending/Lending.Welder.cs -->
+  <cwptext.24c00ceb>溶接機を返す</cwptext.24c00ceb>
+  <cwptext.a1310403>返却中断</cwptext.a1310403>
+  <cwptext.e14bc848>借り手の返却待ち</cwptext.e14bc848>
+  <cwptext.f9a45a5b>[0] に溶接機を返す</cwptext.f9a45a5b>
   <!-- Teamwork/Lending/Lending.cs -->
   <cwptext.dcad6e0f>[0]、艦内で[1]を持っているのはあなただけです。貸してくれませんか？直接渡すか、床に置くか、キャビネットに入れてください。</cwptext.dcad6e0f>
   <!-- Teamwork/Requests/AIObjectiveDeliver.cs -->
   <cwptext.021538a5>プレイヤーが遠くへ行きすぎた</cwptext.021538a5>
+  <cwptext.0559b0ca>借りた物か返却先が変わった</cwptext.0559b0ca>
   <cwptext.0d490c5c>プレイヤーがいなくなった</cwptext.0d490c5c>
+  <cwptext.11d2787c>借りた物を置けなかった</cwptext.11d2787c>
   <cwptext.3a6a7e3e>プレイヤーのところまで行けない</cwptext.3a6a7e3e>
   <cwptext.84b46561>中止された</cwptext.84b46561>
   <!-- Teamwork/Requests/PlayerRequests.Ask.cs -->
@@ -2750,6 +2764,7 @@
   <cwptext.43f50983>[0]のために[1]を製作</cwptext.43f50983>
   <cwptext.4e3f014e>スキル、品質、レシピの制約</cwptext.4e3f014e>
   <cwptext.5b4111c1>他の乗員への引き継ぎを優先</cwptext.5b4111c1>
+  <cwptext.90eef761>[1] に [0] を届ける</cwptext.90eef761>
   <cwptext.9ee96450>[0]を受け取る</cwptext.9ee96450>
   <cwptext.a549a136>受け取り</cwptext.a549a136>
   <!-- Work/StockTargets/StockTargets.Sea.cs -->

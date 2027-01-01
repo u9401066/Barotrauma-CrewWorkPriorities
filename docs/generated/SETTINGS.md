@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation), falling back to the in-game tooltip. **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句，缺少時取設定視窗的說明。功能開關關掉＝原版。
 
-773 keys: Feature 332, Ops 19, Value 377, Restore 45; 45 kept restore switches, 129 retired keys (both below).
+774 keys: Feature 333, Ops 19, Value 377, Restore 45; 45 kept restore switches, 129 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -92,7 +92,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Investigate priority>` | Value | 50 | 1–? | now / 立即 | Smoke priority | 查看煙的優先度 | 調高會讓船員更優先循著煙霧尋找火源。 |
 | `<Investigate noise>` | Value | 40 | 1–? | now / 立即 | Noise priority | 查看聲響的優先度 | 調高會讓船員更優先查看爆炸聲或船殼撞擊聲的來源。 |
 | `<Investigate timeout>` | Value | 90 | 10–600 | now / 立即 | Give up after (s) | 幾秒後放棄 | 尋找煙霧或異響來源超過這麼久仍沒有結果，就放棄本次調查。 |
-| `<Teamwork enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 協作：技能接手（不擅長修的讓給專家）、送料（焊槍燃料/氧氣瓶送到手上）、傷患後送（拖到醫師/醫務室） |
+| `<Teamwork enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 補給交接：焊工補足燃料或完工後可叫停送燃料，沒收到通知的同伴碰面時再核對。 |
 | `<Teamwork takeover>` | Feature | true |  | now / 立即 | Skill takeover | 技能接手 | 明顯比較擅長的人接手修理。 |
 | `<Teamwork supply>` | Feature | true |  | now / 立即 | Bring supplies | 送料 | 焊槍燃料和氧氣瓶送到手上。 |
 | `<Teamwork stretcher>` | Feature | true |  | now / 立即 | Casualty evacuation | 傷患後送 | 傷患拖到醫官或醫務室。 |
@@ -253,7 +253,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 
 | Key | Kind | Default | Range / choices | Applies | English | 繁體中文 | Note / 說明 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `<CareFixes craftincrisis>` | Feature | true |  | now / 立即 | Craft missing medicine in a crisis | 急救中做缺的藥 | craftincrisis：事故中如果救命的藥船上沒有、但做得出來，就派一個沒在救命或戰位上的人去做那一樣，做好由能治的人取出 |
+| `<CareFixes craftincrisis>` | Feature | true |  | now / 立即 | Craft missing medicine in a crisis | 急救中做缺的藥 | craftincrisis：只在危急治療來得及時，准用公用普通現料做一批。 |
 | `<CareFixes coverwait>` | Value | 60 | 30–180 | now / 立即 | Outside rescue: wait for cover (s) | 出艙救援等掩護（秒） | coverwait：船外救援等掩護最多幾秒（30–180，預設 60），超過就放棄並說原因（只在 outsideretry 開時有用 |
 | `<CareFixes casualtysettle>` | Value | 20 | 5–120 | now / 立即 | Recovered time before work (s) | 恢復後多久才回去工作（秒） | 受傷船員必須連續保持恢復狀態這麼久，才會重新接工作。 |
 | `<CareFixes casualtymargin>` | Value | 10 | 0–40 | now / 立即 | Recovery margin (vitality) | 恢復要高出受傷門檻幾點 | 生命力要超過受傷門檻這麼多點才算恢復，可避免剛好轉就反覆停工。 |
@@ -324,7 +324,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Medical craft>` | Feature | true |  | now / 立即 | Craft kit items | 製作醫療用品 | craft="true"：平時有空的醫官會用船上的材料在製造機做不夠的醫療用品（一次一批 |
 | `<Medical steps>` | Feature | true |  | now / 立即 | Steps in order | 照步驟 | steps="true"（前置步驟）：Neurotrauma 的處置是一串步驟，不是單一物品。 |
 | `<Medical chains>` | Feature | true |  | now / 立即 | Make ingredients | 先做材料 | chains="true"：缺的材料自己做得出來時先做材料（只往下一層），再合成。 |
-| `<Medical salvage>` | Feature | true |  | now / 立即 | Salvage ingredients | 拆東西取材料 | salvage="true"：缺的材料可以拿 medical.xml &lt;Salvage&gt; 列的東西去分解機拆出來時，醫官會去拆、把材料帶回來再合成。 |
+| `<Medical salvage>` | Feature | true |  | now / 立即 | Salvage ingredients | 拆東西取材料 | salvage="true"：缺醫療材料時先請示，核准一件後才可拆解。 |
 | `<Medical salvagemax>` | Value | 300 | 0–100000 | now / 立即 | Most value to salvage | 最多拆多貴的東西 | salvagemax="300"：底價超過這個數字的東西不拆（列了也不拆 |
 | `<Medical salvagewait>` | Value | 300 | 0–3600 | now / 立即 | Leave players' items (s) | 玩家的東西多久不碰（秒） | salvagewait="300"：玩家身上拿過的東西、船員（bot 也算）從船外帶回來的東西，離手或上船後這麼多秒內不拆（0 到 3600 |
 | `<Medical dressings>` | Feature | true |  | now / 立即 | Old bandages and casts | 拆舊繃帶和石膏 | dressings="true"：醫官巡房時順便處理舊敷料（要平靜 |
@@ -521,7 +521,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<GearFixes restoreafter>` | Value | 90 | 30–600 | now / 立即 | Change back after (s) | 安靜多久後換回來（秒） | restoreafter：還在交戰、或有已知敵人的船還在 approachwindow 秒的距離內或靠在船上時，不換回（「還在交戰」「敵船還在附近」「敵船靠上來了」） |
 | `<GearFixes flapwindow>` | Value | 60 | 0–300 | now / 立即 | Flap window (s) | 換回後多久內又打起來算反覆（秒） | 換回原裝後這麼快又開戰，下次就會採用較長的平靜等待時間。 |
 | `<GearFixes flapquiet>` | Value | 240 | 60–1200 | now / 立即 | Quiet after a flap (s) | 反覆後要安靜多久才換回（秒） | flapquiet：登艦結束、安靜 restoreafter 秒（30–600，不早於武器歸還）而且不在危險房間才換回平時的衣服，護甲放回櫃子、口袋的東西兩邊都搬 |
-| `<GearFixes brokenat>` | Value | 5 | 0–50 | now / 立即 | Broken armour at (%) | 護甲狀況低於多少不穿（%） | brokenat：耐久低於 brokenat%（0–50）的不穿 |
+| `<GearFixes brokenat>` | Value | 5 | 0–50 | now / 立即 | Armour effect cutoff (%) | 護甲效果門檻（%） | brokenat：明訂穿戴效果受狀態影響的模組護甲，狀態值不超過 brokenat%（0–50）時不穿。 |
 | `<HomeFixes summary>` | Feature | true |  | now / 立即 | Docked summary | 停靠摘要 | 停靠穩定後在主控台和無線電說一行摘要。 |
 | `<HomeFixes balance>` | Feature | true |  | now / 立即 | Balance ship and outpost | 船和哨站互相補給 | 停在自家哨站時，兩邊互相補給。哨站只補那裡會用掉的：氧氣、發電機燃料、它自己反應爐的燃料棒、食物、幾份止血和止痛的藥、守衛和砲塔的彈藥；槍、潛水衣、工具不會自己過去。船上缺的從哨站拿，材料和礦送上船做東西，新模組用的箱子放進哨站。兩邊都先留夠自己的；你這次停靠放的東西不動，要留的櫃子說「!櫃子 別動」。關：庫存不會自己過橋，只剩救急。 |
 | `<HomeFixes surplusmargin>` | Value | 1 | 0–10 | now / 立即 | Kept above target before selling | 待售前，超過目標量多留幾個 | 每種物資達到目標庫存後，再多留這麼多件，剩下的才可送到待售區。 |
@@ -549,12 +549,13 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<HomeFixes playerhold>` | Value | 120 | 0–1800 | now / 立即 | Leave players' things (s) | 玩家動過的東西多久不碰（秒） | 玩家剛移動或製作的物品，在這段時間內不會被船員自動搬走。 |
 | `<HomeFixes fabdwell>` | Value | 6 | 1–60 | now / 立即 | Recipe dwell (s) | 配方要停留多久才算缺料（秒） | 在加工台選定同一份配方這麼久後，船員才會去找缺少的材料。 |
 | `<HomeFixes requestmax>` | Value | 20 | 1–100 | now / 立即 | Most items per request | 一次要東西最多幾個 | 一次要求的數量超過上限時，船員會告知玩家並只受理上限內的數量。 |
+| `<RuntimeFixes gearcompare>` | Feature | true |  | now / 立即 | Compare gear in stores and fabricators | 商店與製造裝備比較 | gearcompare（商店與製造裝備比較，預設開啟）：滑鼠移到商店或製造機的品項時，顯示能讀取的數值，以及與自己同類裝備的差異。 |
 | `<HomeFixes stationdefence>` | Feature | true |  | now / 立即 | Defends the station | 哨站遇襲會防守 | 自家哨站被攻擊時有對策：敵人進來、牆被打破、敵船或敵人攻過來時，雜事和去哨站的差事停下來（只在外面游、啃不破船殼的怪物不管）；會打登艦者的人都打，沒事時守在有人的地方和反應爐旁；船上留一個人。敵人強時，落單的人先等其他人，只等一次，最多 10 秒。真的打不過才全部撤回船上、倒下的人一起帶走；有醒著的玩家在哨站裡就不撤，船從不自己離港。關：原版的戰鬥，加上登艦時原有的反應。 |
 | `<HomeFixes responseorder>` | Feature | true |  | now / 立即 | Check the order of answers | 應變順序自檢 | 只看不改：停靠在家時，比較急的事（人命、入侵者、火、進水…）等了 30 秒以上，卻有做得到的 bot 在做比較不急的事，F3 紅字寫出兩件事。關：不檢查。 |
 | `<StationFixes trackseconds>` | Value | 60 | 15–300 | now / 立即 | Contact memory (s) | 聲納接觸記多久（秒） | 聲納目標消失後，船員還會依照最後接觸的位置搜尋這麼久。 |
 | `<HomeFixes stock>` | Feature | true |  | now / 立即 | Restock at home | 在家補到目標量 | 停靠在家時，低於目標量的庫存補滿。 |
 | `<HomeFixes craft>` | Feature | true |  | now / 立即 | Auto-craft (at home and at sea) | 自動製作（在家與海上） | 還不夠的庫存，材料夠而且救命的東西用不到時，就做出來：在家停靠時，以及 2.22.7 起在海上（平靜時）補庫存帳的缺口。 |
-| `<HomeFixes gearorders>` | Feature | true |  | now / 立即 | Crew equipment requests | 船員裝備請製 | gearorders：平靜時，依隨身與穿戴清單檢查缺件及升級，沒有現貨且材料足夠才請示製作一批。 |
+| `<HomeFixes gearorders>` | Feature | true |  | now / 立即 | Crew equipment requests | 船員裝備請製 | gearorders：平時缺裝備或能升級才請示，安全官按可動用的槍彈及已學配方分別請製一批。 |
 | `<HomeFixes medorders>` | Feature | true |  | now / 立即 | Pre-departure medicine requests | 醫官出航前備藥請示 | medorders：停靠友站時醫官先清點，日常補藥先請示，關閉後恢復自動備藥。 |
 | `<HomeFixes deconbin>` | Feature | true |  | now / 立即 | Deconstruct bin | 指定拆解箱 | 玩家放進拆解箱（cwp_storage decon）的東西送去拆解台。 |
 | `<StockFixes ledger>` | Feature | true |  | now / 立即 | Stock ledger | 庫存帳 | ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買 |
@@ -650,7 +651,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Outfit slotvalue>` | Value | 4 | 0–20 | now / 立即 | Slot value | 每格的價值 | 評估衣物和提袋時，每多一格一般收納空間就增加這麼多評分。 |
 | `<Outfit overprofile>` | Feature | true |  | now / 立即 | Profile as a floor | 設定檔只是下限 | 設定檔裡的防護裝備是下限，有更好的可以換。 |
 | `<Outfit askbags>` | Feature | true |  | now / 立即 | Ask to take stocked bags | 領用有物資的背包前請示 | askbags：無合適空包時，未背包的船員可請示領用共用櫃中有物資的背包。 |
-| `<Outfit yield>` | Feature | true |  | now / 立即 | Hand over to others | 讓給更需要的人 | 對隊友明顯更有價值的裝備讓出去：兩個人當面交換，口袋裡的東西各自帶走。你給的，真的有需要時也會換，他會告訴你原因；同一種再給他一次，他就一直穿著。 |
+| `<Outfit yield>` | Feature | true |  | now / 立即 | Hand over to others | 讓給更需要的人 | 和看得見或能通報需求的同伴當面交換，雙方保留各自物品。贈物只供本人升級替換，重複交付就一直穿著。 |
 | `<Outfit hold>` | Value | 600 | 0–3600 | now / 立即 | Keep a slot (s) | 一格維持幾秒 | 某個裝備格換過物品後，至少等這麼久才再次更換，避免反覆換裝。 |
 | `<Outfit playerwait>` | Value | 300 | 0–3600 | now / 立即 | Leave players' items (s) | 玩家動過的東西多久不碰（秒） | 玩家剛拿過或放下的衣物，在這段時間內不會被船員自動拿去穿。 |
 | `<Outfit maxslow>` | Value | 0.2 | 0–1 | now / 立即 | Most slowdown | 最多接受的減速 | 日常衣物在室內可接受的減速比例。醫護只接受一半，保全可接受 1.5 倍。 |

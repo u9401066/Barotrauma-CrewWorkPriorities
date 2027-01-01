@@ -29,6 +29,14 @@ is its own.
 
 **Production status**. Check `cwp_board goals` for pending approvals, assigned makers, batch progress and actual pickup. An interrupted trip can be reassigned before fabrication starts.
 
+**Coordination (2.28.4)**. Track urgent production and collection under the patient's care goal. Runners check station fuel again before pickup. Routine prompts follow a crew introduction. Gear comparisons leave room for your reply.
+
+**Equipment comparison (2.28.4)**. With client-side C# enabled, hover a shop purchase or a fabrication recipe to see base attributes next to your equipped item. The difference is preview minus equipped, in percentage points for percentages. A dash means no reliable comparison. Change this local option in Logistics in single player before joining a server.
+
+**Handoffs and decisions (2.28.3)**. Runners verify the recipient when care changes hands. Medical dismantling needs explicit consent. With emergency crafting enabled, a crew rescue can use ordinary shared materials for a timely batch. Making medicine for passengers requires approval. A timely crew rescue may use the last ordinary shared materials when nobody can answer and emergency crafting is enabled. In calm conditions a security officer can request ammunition and a long gun separately. A courier can deliver a single piece of equipment to a crew member on duty. Engineers wait for approval and for the player to let go before taking over a repair. Players hand over loaned welding tools in person and the borrower brings them back. A field leader can be asked about an early return. Reaching the oxygen safety limit still triggers withdrawal.
+
+**Tools and supplies (2.28.2)**. Crew compare welders and cutters by the work they can do. Low fuel calls for a compatible refill. Upgrade and craft requests compare lasting benefits. Use `cwp_carry` and `cwp_board why` to investigate gear and errands.
+
 **Bags and departure (2.28.1)**. Crew without a bag have first pick. When the only suitable shared pack contains supplies, a crew member short of space or preparing to leave asks permission. Turn these requests off under Logistics, Outfit. Pockets can fill compatible kits in the main inventory or inside a bag. Use `cwp_carry` to inspect ordinary space and what each bot keeps.
 
 **Crew requests (2.28.1)**. A crew member can request a missing or preferred piece of equipment. At port a medic checks the kit before departure. Approve one batch, decline or defer in the decision window. A qualified crew member can take the job. Home settings control the two prompts separately.
@@ -111,7 +119,7 @@ flowchart LR
     C6 --> C3
     C6 --> C5
     C3 -->|"radio lines, red F3 lines"| P
-    C3 -.-> ORQ["Crew requests one batch"] --> ORB["Confirm materials and assign a maker"] --> C5
+    C3 -.-> TOOL["Compare tool output and check supplies separately"] --> ORQ["Crew requests one batch"] --> ORB["Check materials, assign and verify receipt"] --> C5
 ```
 
 **What happens in a round when something goes wrong aboard, and where does it stop?**
@@ -140,7 +148,7 @@ flowchart TD
     L -->|"yes, once the ship is quiet"| M["Recovery checklist: doors, survey,<br/>suits, extinguishers, reload, armour"]
     L -->|"no"| N["Back to readiness"]
     M --> N
-    ORP{"Batch still approved?"} -->|"yes"| D
+    ORP{"Batch still needed and approved?"} -->|"yes"| D
     ORP -->|"declined or stale"| ORN["No production"]
 ```
 
@@ -271,6 +279,8 @@ switch, with its default and note, is in the [settings reference](docs/generated
   plain one wait for bosses and enemy vessels; small creatures get plain ones. With no plain round left on the shelves, a good one
   fills an empty slot in calm, and in a fight is brought once the gun is less than half full; a gun about to run dry takes the nearest.
   What you load stays in (rounds loaded before 2.26.0 come out once). Which ones count is read from recipe and price, mods' rounds included.
+  The NPC security officer chooses which guns get priority for good rounds based on what each gun can engage. You can keep firing without answering a prompt. If the runner is out of earshot, a crewmate who heard the order can pass it on in person. The runner keeps moving and can change the choice only before pickup.
+  A new caregiver can redirect a life-saving delivery during resuscitation. A welder can cancel an unneeded fuel run. Both messages can travel through one witness. A missed call leaves medical reassessment to the board and the fuel check to the next meeting.
 - **You at a gun (2.25.2):** you hear what that gun can hit, where and how far, and when ammunition is coming.
 - **Weapons by tier (2.25.2):** in peace the crew wears pistols; rifles, shotguns and submachine guns wait loaded in the armory and
   are fetched when enemies board, the station is attacked, someone goes outside with you, a hostile craft closes in or you order a

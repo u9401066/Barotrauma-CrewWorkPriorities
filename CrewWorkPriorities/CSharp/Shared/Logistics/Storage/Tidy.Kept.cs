@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
             foreach (var entry in carryList.Concat(profile.Carry).Distinct())
             {
                 // Repair tools: the fastest (or the one that is two in one) wherever it is.
-                Quota(entry.Matches, entry.Count, $"配裝：{entry.Label}", i => Loadout.ScoreItem(entry, i, character), Toolkit.IsFor(entry));
+                Quota(entry.Matches, entry.Count, $"配裝：{entry.Label}", i => Loadout.ScoreItem(entry, i, character), Toolkit.IsFor(entry) || entry.ReferenceWork != 0f);
             }
             foreach (var entry in profile.Wear)
             {

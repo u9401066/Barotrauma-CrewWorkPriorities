@@ -21,6 +21,9 @@ namespace CrewWorkPriorities
         private sealed class Fetch
         {
             public Character Rescuer, Patient, Runner;
+            /// <summary>The actual handover retains its receipt even when the dose is used before the next board tick.</summary>
+            public AIObjectiveHandOver Delivery;
+            public RecipientChange Change;
             public Identifier[] Ids = Array.Empty<Identifier>();
             public Item Item;
             public CprFetch Plan;
@@ -62,6 +65,10 @@ namespace CrewWorkPriorities
         internal static bool SelfFetchLogged(Character rescuer, Character patient, double seconds) =>
             selfFetched.TryGetValue((rescuer, patient), out double at) && GameClock.Now - at <= seconds;
 
+        /// <summary>Someone giving immediate aid while the primary walks in does not own the patient's supply run.</summary>
+        internal static CprFetch BedsideAid(bool atHand, bool runner) =>
+            atHand ? CprFetch.AtHand : runner ? CprFetch.Runner : CprFetch.CprOnly;
+
         /// <summary>
         /// The runner rule at a decision of the rescue (null: not its case, 2.20.7 decides): what to do about a life-saver
         /// this rescuer doesn't carry, for a patient who needs CPR now. <see cref="CprFetch.AtHand"/> and
@@ -79,16 +86,27 @@ namespace CrewWorkPriorities
             var scored = list.Where(p => p.Value > 0f && p.Value > cpr);
             var useful = (Fixes.CareBringAcross.On ? scored.OrderByDescending(p => p.Value) : scored).Select(p => p.Key).ToList();
             fetches.TryGetValue(patient, out var f);
-            // An assistant using a different remedy cannot acknowledge receipt on the recipient's behalf.
-            if (f != null && f.Rescuer != rescuer && BagComing(f, now) && f.Rescuer.CanInteractWith(patient))
+            if (f != null && (f.Delivery?.HandedOver == true || f.Change != null || !HelpRecipient(patient, f.Rescuer)))
             {
-                return useful.Any(id => AtHand(id, rescuer, patient)) ? CprFetch.AtHand : CprFetch.Runner;
+                if (PassingToPrimary(f, now)) { return BedsideAid(useful.Any(id => AtHand(id, rescuer, patient)), true); }
+                EndFetch(f, "救護人員換手");
+                f = null;
+            }
+            if (!HelpRecipient(patient, rescuer))
+            {
+                // The Help bid would reject this recipient. Leave the slot free for PrepareAirway even before its first bid.
+                return BedsideAid(useful.Any(id => AtHand(id, rescuer, patient)), f?.Runner != null);
+            }
+            // An assistant using a different remedy cannot acknowledge receipt on the recipient's behalf.
+            if (f != null && f.Rescuer != rescuer && (Patients.LeasedTo(f.Rescuer, patient) || (BagComing(f, now) && f.Rescuer.CanInteractWith(patient))))
+            {
+                return BedsideAid(useful.Any(id => AtHand(id, rescuer, patient)), true);
             }
             if (f?.Airway == true && f.Rescuer == rescuer && f.Runner == null && f.Plan == CprFetch.Runner &&
                 now - f.Published < BoardGrace && !CardiacArrest(patient) && !f.Ids.Any(id => AtHand(id, rescuer, patient)))
             {
                 f.Decided = now;
-                return useful.Any(id => AtHand(id, rescuer, patient)) ? CprFetch.AtHand : CprFetch.Runner;
+                return BedsideAid(useful.Any(id => AtHand(id, rescuer, patient)), true);
             }
             // Once the only copy leaves the locker, neither a new stock search nor a new loan sees it.
             // Revalidate the existing runner before asking for another copy. A genuinely new, available treatment
@@ -96,11 +114,11 @@ namespace CrewWorkPriorities
             if (ActiveDelivery(f, rescuer, now, out var delivery) && !AtHand(delivery.Prefab.Identifier, rescuer, patient))
             {
                 f.Decided = now;
-                return useful.Any(id => AtHand(id, rescuer, patient)) ? CprFetch.AtHand : CprFetch.Runner;
+                return BedsideAid(useful.Any(id => AtHand(id, rescuer, patient)), true);
             }
             if (useful.Any(id => AtHand(id, rescuer, patient)))
             {
-                if (f != null && (f.Rescuer == rescuer || !BagComing(f, now))) { EndFetch(f, "拿到了"); }
+                if (f != null && (f.Rescuer == rescuer || !BagComing(f, now))) { EndFetch(f, "現場已有可用物品"); }
                 return CprFetch.AtHand;
             }
             // Its fetch just failed (RescueAbandonPostfix): only what is at hand, CPR meanwhile.

@@ -15,13 +15,13 @@ namespace CrewWorkPriorities
     /// 出航召回 (the departure recall, 2.20.6; 2.22.10: the departure machine, any docked outpost): docked, a player at the sub's
     /// helm for &lt;Home recalldwell&gt; seconds means the sub is about to leave. The crew outside the sub walk aboard (board
     /// jobs pinned to each bot); at our own station its ordinary work stops ("要開船了"), the bots put down the station's things
-    /// and pick up the sub's lent ones on the way, and one on a life-critical job finishes it first, for at most
-    /// <see cref="CriticalGrace"/> seconds. Not in the first <see cref="StartWindow"/> seconds of a round (Home &amp; Harbor
+    /// and pick up the sub's lent ones on the way. Routine station work has <see cref="CriticalGrace"/> seconds.
+    /// Active care and emergency oxygen swaps can finish before recall. Not in the first <see cref="StartWindow"/> seconds of a round (Home &amp; Harbor
     /// starts the crew in the station, and the helm is where the sonar is).
     /// </summary>
     internal static partial class Departure
     {
-        /// <summary>A life-critical job (an oxygen swap, a rescue) may finish this long (s) after the recall before the walk aboard.</summary>
+        /// <summary>Other station work gets this much time (s). This is never a deadline to abandon a patient.</summary>
         private const double CriticalGrace = 60.0;
         /// <summary>Putting a station thing away (or picking a lent one up) takes at most this long (s); then the walk aboard starts.</summary>
         private const double PutAwayLimit = 20.0;
@@ -60,7 +60,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The walk aboard: above the profile's work (below the fire team and the downed) while a life-critical job may still
-        /// finish; once its time is up, ahead of everything but orders.
+        /// finish. An active rescue or a new player order takes precedence even after this grace.
         /// </summary>
         internal static float RecallPriority(Character c) =>
             GameClock.Now - recallAt < CriticalGrace ? Math.Min(Config.TopPriority + 0.2f, AIObjectiveManager.LowestOrderPriority - 0.25f) : AIObjectiveManager.LowestOrderPriority - 0.1f;
@@ -182,9 +182,9 @@ namespace CrewWorkPriorities
         {
             item = "";
             lineId = "departure.stay.rescue";
-            if (BuddyAid.IsHelping(c)) { return "救人"; }
-            var objective = manager.CurrentObjective;
-            for (int depth = 0; objective != null && depth < 8; depth++)
+            if (BuddyAid.IsHelping(c) || OutsideRescue.IsRescuer(c) || Leases.Of(c) is BoardLease active && CareTask(active.Key)) { return "救人"; }
+            var objective = manager?.CurrentObjective;
+            for (int depth = 0; objective != null && !objective.Abandon && depth < 8; depth++)
             {
                 switch (objective)
                 {

@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// What the item is worth to <paramref name="fighter"/> in this fight (C 4.2): protection (a guard's × 1.5) ×
-        /// <see cref="Condition"/> + 2 × condition fraction + quality × 0.5 + indoor speed change × 40 (a guard's × 0.5) +
+        /// <see cref="Condition"/> + 2 × the same factor + quality × 0.5 + indoor speed change × 40 (a guard's × 0.5) +
         /// <see cref="WeaponsWeight"/> × its weapons skill change (2.21.3 review: a vest that costs 15 weapons skill no longer
         /// wins on protection alone; every fighter shoots). Slots don't count here (B's unfit rules still apply). Nothing worn: 0.
         /// </summary>
@@ -99,8 +99,9 @@ namespace CrewWorkPriorities
             if (fighter == null || item == null) { return 0f; }
             bool guard = Security(fighter);
             var info = CombatInfo(item);
-            float protection = CombatProtection(item, mix) * (guard ? 1.5f : 1f) * Condition(item);
-            return protection + 2f * ConditionFraction(item) + item.Quality * 0.5f + info.Walk * 40f * (guard ? 0.5f : 1f) +
+            float factor = Condition(item);
+            float protection = CombatProtection(item, mix) * (guard ? 1.5f : 1f) * factor;
+            return protection + 2f * factor + item.Quality * 0.5f + info.Walk * 40f * (guard ? 0.5f : 1f) +
                 WeaponsWeight * SkillSum(info, WeaponsSkill);
         }
 
@@ -109,7 +110,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Why the item is never a combat pick against <paramref name="mix"/> (null: it may be): not single-slot armour,
-        /// cursed (Blocked), worn out (condition ≤ <paramref name="brokenAt"/>%), worse than nothing against the mix's main
+        /// cursed (Blocked), dependent on condition and below <paramref name="brokenAt"/>%, worse than nothing against the mix's main
         /// threat (m &gt; 1) or no protection at all (IC1, IC3). Speed and skills per bot are B's (CombatUnfit).
         /// </summary>
         internal static string CombatRefusal(Item item, ThreatMix mix, float brokenAt)
@@ -118,7 +119,7 @@ namespace CrewWorkPriorities
             var info = CombatInfo(item);
             if (!IsCombatSlot(info.Slot)) { return info.Slot == InvSlotType.Bag ? "是包包" : "不是單一部位的護甲（套裝、潛水裝、燈具或功能性裝備）"; }
             if (info.Blocked != null) { return $"不能穿：{info.Blocked}"; }
-            if (Broken(item, brokenAt)) { return $"耐久 {item.ConditionPercentage:0}%（≤ {brokenAt:0}%）"; }
+            if (Broken(item, brokenAt)) { return $"{item.ConditionPercentage:0}%（≤ {brokenAt:0}%）"; }
             var use = !mix.IsEmpty ? mix : ThreatMix.Everyday;
             string main = use.Main;
             float m = main.Length == 0 ? 1f : ModifiersOf(item.Prefab, item.GetComponent<Wearable>()).Multiplier(main.ToIdentifier());
@@ -170,7 +171,7 @@ namespace CrewWorkPriorities
             if (Fighter(character, out _)) { return false; }
             double now = GameClock.Now;
             if (now - keptAt >= KeptInterval) { RefreshKept(now); }
-            if (!kept.TryGetValue(item, out var fighter) || fighter == character || fighter.Removed || fighter.IsDead) { return false; }
+            if (!kept.TryGetValue(item, out var fighter) || !Awareness.KnowsGearNeed(character, fighter)) { return false; }
             if (keptNoted.Count < 512 && keptNoted.Add((character, item)))
             {
                 Audit.Count(GearMechanism, "留給前線");

@@ -21,7 +21,8 @@ namespace CrewWorkPriorities
             public double roundsAt = double.NegativeInfinity;
             public readonly Dictionary<(Character, Item), bool> shut = new Dictionary<(Character, Item), bool>();
             public readonly Dictionary<ItemPrefab, (double Time, List<Item> Items)> ammoLists = new Dictionary<ItemPrefab, (double, List<Item>)>();
-            public readonly Dictionary<(ItemPrefab, Character), (double Time, float Units)> supplyCache = new Dictionary<(ItemPrefab, Character), (double, float)>();
+            public double supplyAt = double.NegativeInfinity;
+            public readonly Dictionary<(ItemPrefab, Character), float> supplyCache = new Dictionary<(ItemPrefab, Character), float>();
             public readonly List<(Character bot, ArmEntry arm, AIObjectiveManager manager)> sortieAmmo = new List<(Character, ArmEntry, AIObjectiveManager)>();
             public int SortieTopUps;
             public bool lockedAnnounced;

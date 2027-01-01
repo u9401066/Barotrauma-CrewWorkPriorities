@@ -14,6 +14,22 @@ namespace CrewWorkPriorities
 
         private static string PlayerCareKey(Character player, Character patient) => $"playercare:{player.ID}:{patient.ID}";
 
+        /// <summary>A spare hand can assist a player. A surgeon or an active first responder must stay with their own patient.</summary>
+        internal static bool PlayerRun(bool available, bool samePatient, bool treating, bool supplied) =>
+            available && samePatient && !treating && !supplied;
+
+        /// <summary>Recheck the original pair before taking the item and again before actually giving it away.</summary>
+        private static bool PlayerDelivery(HelpNeed need, Character runner)
+        {
+            var player = need.Client;
+            var patient = need.Patient;
+            if (patient == null || patient.Removed || patient.IsDead || patient == runner || player?.Inventory == null ||
+                !Players.Able(player) || need.Target == null || need.Target.Removed || need.Target.Condition <= 0f) { return false; }
+            bool same = player.SelectedCharacter == patient || (player.SelectedCharacter == null && PlayerWatch.Treating(patient) == player);
+            return PlayerRun(HelpOnBoard && Settings.Enabled && Partners.Settings.Medic, same, HoldsCare(runner, out _),
+                Carries(player, i => i.Prefab == need.Target.Prefab && i.Condition > 0f));
+        }
+
         /// <summary>
         /// Someone is wanted to bring <paramref name="item"/> to the player for his patient (asked every second while it is true).
         /// False: no board for it, or one was just brought. A trip under way or wanted: true.
@@ -25,7 +41,7 @@ namespace CrewWorkPriorities
             if (Running(key)) { return true; }
             if (Busy(key, now)) { return false; }
             if (!OfferHelp(Kind.PlayerCare, key, player, item, life ? LifeSaverPriority : SupplyPriority, PlayerCareCooldown, $"{item.Name}（{patient.Name}）",
-                $"在處理 {patient.Name}，還缺 {item.Name}", c => !Carries(c, i => i == item) && item.IsInteractable(c), now)) { return false; }
+                $"在處理 {patient.Name}，還缺 {item.Name}", c => c != patient && !HoldsCare(c, out _) && !Carries(c, i => i == item) && item.IsInteractable(c), now)) { return false; }
             if (helpNeeds.TryGetValue(key, out var need)) { (need.Patient, need.Life) = (patient, life); }
             return true;
         }

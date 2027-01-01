@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
     /// turret ammo boxes and their recycle recipes. Modules query it ("the best burn treatment", "what grants husk
     /// resistance") so modded items work without listing them; cwp_catalog writes it out for checking.
     /// </summary>
-    internal static class ItemCatalog
+    internal static partial class ItemCatalog
     {
         /// <summary>Tags vanilla AI looks for on its own, besides those repairs ask for.</summary>
         private static readonly Identifier[] VanillaToolTags = new[]
@@ -180,6 +180,7 @@ namespace CrewWorkPriorities
             f.Battery = prefab.Tags.Contains(BatteryTag);
             f.TurretAmmo = prefab.Tags.Contains(AmmoBoxTag);
             if (root == null) { return f; }
+            ReadTool(f, root);
 
             // What using it does to the target/user: buffs, resistances, side effects.
             foreach (var effect in root.Descendants().Where(e => Is(e, "StatusEffect")))

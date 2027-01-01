@@ -146,8 +146,9 @@ namespace CrewWorkPriorities
             Item sample = null;
             if (need.Fill != null)
             {
-                found = Escort.SpareTank(character, need.FillCondition) != null ||
-                    Item.ItemList.Any(i => !i.Removed && !i.Illegitimate && i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= need.FillCondition && ShelfTank(i));
+                found = Loadout.CarriedFill(character, need.Fill, null, need.FillCondition) != null ||
+                    Item.ItemList.Any(i => !i.Removed && i.HasTag(Tags.OxygenSource) && ShelfTank(i) &&
+                        Loadout.CanFetchFill(character, i, need.Fill, null, need.FillCondition));
             }
             else
             {
@@ -201,6 +202,8 @@ namespace CrewWorkPriorities
                 {
                     ItemCount = 1,
                     ConditionLevel = need.FillCondition,
+                    checkInventory = false, // The parent already checked carried units with the filter below.
+                    GetItemFetchPriority = i => Loadout.CanFetchFill(character, i, need.Fill, null, need.FillCondition) ? 1f : 0f,
                     RemoveExistingWhenNecessary = true,
                     RemoveExistingPredicate = need.RemoveOld,
                     AllowToFindDivingGear = false,

@@ -131,4 +131,49 @@
   <cwpmenu.cargo.yes>Да</cwpmenu.cargo.yes>
   <cwpmenu.cargo.no>Нет</cwpmenu.cargo.no>
   <cwpmenu.cargo.later>Пропустить</cwpmenu.cargo.later>
+  <cwpmenu.compare.buy>Покупка</cwpmenu.compare.buy>
+  <cwpmenu.compare.craft>Изготовление</cwpmenu.compare.craft>
+  <cwpmenu.compare.base>Параметры без бонусов качества</cwpmenu.compare.base>
+  <cwpmenu.compare.worn>Надето</cwpmenu.compare.worn>
+  <cwpmenu.compare.none>Нет подходящей экипировки</cwpmenu.compare.none>
+  <cwpmenu.compare.attribute>Свойство</cwpmenu.compare.attribute>
+  <cwpmenu.compare.new>Новое</cwpmenu.compare.new>
+  <cwpmenu.compare.protection>Защита только закрытых зон</cwpmenu.compare.protection>
+  <cwpmenu.compare.uncertain>Качество не определено</cwpmenu.compare.uncertain>
+  <cwpmenu.compare.head>Голова</cwpmenu.compare.head>
+  <cwpmenu.compare.torso>Корпус</cwpmenu.compare.torso>
+  <cwpmenu.compare.limbs>Конечности</cwpmenu.compare.limbs>
+  <cwpmenu.compare.body>Всё тело</cwpmenu.compare.body>
+  <cwpmenu.compare.quality>Качество</cwpmenu.compare.quality>
+  <cwpmenu.compare.stack>В ячейке</cwpmenu.compare.stack>
+  <cwpmenu.compare.slots>Ячейки</cwpmenu.compare.slots>
+  <cwpmenu.compare.bite>От укусов</cwpmenu.compare.bite>
+  <cwpmenu.compare.blunt>От ударов</cwpmenu.compare.blunt>
+  <cwpmenu.compare.laceration>От порезов</cwpmenu.compare.laceration>
+  <cwpmenu.compare.gunshot>От пуль</cwpmenu.compare.gunshot>
+  <cwpmenu.compare.burn>От ожогов</cwpmenu.compare.burn>
+  <cwpmenu.compare.bleeding>От кровотеч.</cwpmenu.compare.bleeding>
+  <cwpmenu.compare.explosion>От взрыва</cwpmenu.compare.explosion>
+  <cwpmenu.compare.pressure>Глубина</cwpmenu.compare.pressure>
+  <cwpmenu.compare.walk>К ходьбе</cwpmenu.compare.walk>
+  <cwpmenu.compare.swim>К плаванию</cwpmenu.compare.swim>
+  <cwpmenu.compare.repair>К ремонту</cwpmenu.compare.repair>
+  <cwpmenu.compare.weld>Сварка</cwpmenu.compare.weld>
+  <cwpmenu.compare.cut>Резка</cwpmenu.compare.cut>
+  <cwpmenu.compare.reach>Дальность</cwpmenu.compare.reach>
+  <cwpmenu.compare.interval>Интервал</cwpmenu.compare.interval>
+  <cwpmenu.compare.hands>Число рук</cwpmenu.compare.hands>
+  <cwpmenu.compare.spread>Разброс</cwpmenu.compare.spread>
+  <cwpmenu.compare.pierce>Пробитие</cwpmenu.compare.pierce>
+  <cwpmenu.compare.power>Множитель</cwpmenu.compare.power>
+  <cwpmenu.compare.projectiles>За выстрел</cwpmenu.compare.projectiles>
+  <cwpmenu.compare.outfit>Тело и конечности</cwpmenu.compare.outfit>
+  <cwpmenu.compare.helm>Управление</cwpmenu.compare.helm>
+  <cwpmenu.compare.mechanical>Механика</cwpmenu.compare.mechanical>
+  <cwpmenu.compare.electrical>Электрика</cwpmenu.compare.electrical>
+  <cwpmenu.compare.medical>Медицина</cwpmenu.compare.medical>
+  <cwpmenu.compare.weapons>Оружие</cwpmenu.compare.weapons>
+  <cwpmenu.compare.move>К движению</cwpmenu.compare.move>
+  <cwpmenu.compare.propel>К тяге</cwpmenu.compare.propel>
+  <cwpmenu.compare.workbonus>К ремонту</cwpmenu.compare.workbonus>
 </infotexts>

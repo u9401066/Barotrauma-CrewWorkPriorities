@@ -75,6 +75,8 @@ namespace CrewWorkPriorities
             public bool Life;
             /// <summary>Last seen by a scan.</summary>
             public double Seen;
+            /// <summary>Only the engineer the player accepted may take over.</summary>
+            public Character Engineer;
             /// <summary>A helper has been sent (the job is no longer wanted).</summary>
             public bool Started;
             /// <summary>The board job (built once).</summary>
@@ -146,6 +148,7 @@ namespace CrewWorkPriorities
                     !SpareAvailable(need.Target, new WorkKey(WorkKind.Job, need.Target.ID, (int)ErrandSource.Teamwork))) { continue; }
                 var hull = need.Target.CurrentHull ?? (need.Target.GetRootInventoryOwner() as Character)?.CurrentHull;
                 need.Job.Offer = HelpOffer(need, hull?.ID ?? 0);
+                if (need.Engineer != null) { BoardJobs.Pinned(need.Job, need.Engineer); }
                 BoardJobs.Publish(need.Job);
             }
             foreach (string key in helpGone) { helpNeeds.Remove(key); }
@@ -259,8 +262,9 @@ namespace CrewWorkPriorities
             {
                 Make = (l, manager) =>
                 {
-                    if (!SpareAvailable(spare, key) || !SupplySource.Claim(spare, key)) { return null; }
-                    var objective = new AIObjectiveHandOver(helper, manager, spare, client, need.Priority);
+                    Func<bool> wanted = need.Kind == Kind.PlayerCare ? () => PlayerDelivery(need, helper) : FuelDelivery(need.Key, helper, client, spare, key);
+                    if ((wanted != null && !wanted()) || !SpareAvailable(spare, key) || !SupplySource.Claim(spare, key)) { return null; }
+                    var objective = new AIObjectiveHandOver(helper, manager, spare, client, need.Priority, stillWanted: wanted);
                     // 2.22.10.2 review (spec-9): the start and the end lines name the same item #id.
                     Start(need.Kind, need.Key, helper, client, spare, objective, $"{need.What} {SupplySource.Name(spare)}", need.Hold, GameClock.Now, board: true);
                     if (!manager.Objectives.Contains(objective)) { SupplySource.Unclaim(spare, key); return null; }

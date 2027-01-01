@@ -19,6 +19,7 @@ namespace CrewWorkPriorities
         {
             public const int Slot = 214;
             public bool combat, preparing;
+            public double nextRelay, relayUntil;
             public Gunnery.Gun pending;
             public readonly Dictionary<Item, (BoardJob Job, string Label)> turretJobs = new Dictionary<Item, (BoardJob, string)>();
             public readonly HashSet<string> toldEmpty = new HashSet<string>();

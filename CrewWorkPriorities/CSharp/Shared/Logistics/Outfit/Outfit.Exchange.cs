@@ -40,9 +40,9 @@ namespace CrewWorkPriorities
             if ((Armory.LeftBe(a) ?? Armory.LeftBe(b)) is string left) { return left; }
             if (his == null || theirs == null || a.Inventory?.GetItemInLimbSlot(slot) != his || b.Inventory?.GetItemInLimbSlot(slot) != theirs) { return "身上穿的已經不一樣了"; }
             if (!Settings.Enabled || !Settings.Yield || !CanTakeOff(his, a) || !CanTakeOff(theirs, b) ||
-                (slot == InvSlotType.Bag && (Tidy.IsGiven(his, a) || Tidy.IsGiven(theirs, b)))) { return $"{b.Name} 不能換"; }
+                Tidy.IsGiven(his, a) || Tidy.IsGiven(theirs, b)) { return $"{b.Name} 不能換"; }
             if (HomeScope.PlaceOf(a.Submarine) != HomeScope.PlaceOf(b.Submarine)) { return $"{b.Name} 到碼頭另一邊去了"; }
-            if (!Teammate(b, a) || a.LockHands || b.LockHands) { return $"{b.Name} 不能換"; }
+            if (!Teammate(b, a, walking: !packs) || a.LockHands || b.LockHands) { return $"{b.Name} 不能換"; }
             if (HasTrip(b) || CombatGear.Busy(a) || CombatGear.Busy(b) || CombatGear.Holds(b, slot)) { return $"{b.Name} 正在換裝"; }
             if (HumanAIController.HasDivingSuit(a, 0f, requireOxygenTank: false) || HumanAIController.HasDivingSuit(b, 0f, requireOxygenTank: false)) { return "有人穿著潛水衣"; }
             return packs && (Pack(a, his, theirs) == null || Pack(b, theirs, his) == null) ? "兩邊口袋裡的東西放不下" : null;

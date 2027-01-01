@@ -1,21 +1,29 @@
-[b]Crew Work Priorities 2.28.1 · Move Up[/b]
-[list]
-[*]Follow a shared goal with [b]cwp_board goals[/b]. Check the party with [b]cwp_board team[/b].
-[*]Escorts follow orders through mission outposts. A security officer can brief the leader.
-[*]Crew can request equipment. At port a medic can ask for a batch of medicine.
-[*]Bots use compatible kits inside packs and check which slots actually fit. A stocked shared bag needs your approval.
-[*]An escort can help the medic carry spare medicine. Improved NT treatment priorities with Enhanced Armaments.
-[/list]
-Back up your save and update host and clients together.
-https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/v2.28.1/CHANGELOG.md
+[b]2.28.4 · Move Up[/b]
 
-[b]船員工作優先度 2.28.1 · Move Up[/b]
-[list]
-[*]用 [b]cwp_board goals[/b] 看一個目標下的多項分工，用 [b]cwp_board team[/b] 確認隊員位置。
-[*]受命陪同的船員會跟進任務站，安全官可向領隊簡報。
-[*]船員能請製裝備。靠港時醫官會盤點備藥，每次只請示一批。
-[*]背包裡的相容小包也能用。船員會確認格位能放什麼，領用已有物資的共用包前會先問你。
-[*]同隊隨行船員能幫醫官帶一份備藥。修正 EA 與 NT 搭配使用時的急救判斷。
-[/list]
-請先備份存檔，主機與客戶端一起更新。
-https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/v2.28.1/CHANGELOG.zh-TW.md
+[b]New[/b]
+Hover over a shop purchase or fabrication recipe to compare base stats with similar gear in use. Disable the card under Logistics.
+
+[b]Crew coordination[/b]
+Urgent crafting and medicine pickup now appear under the patient's care goal. Routine stock stays with the clinic. Runners recheck station welding fuel before pickup and release stale claims.
+
+[b]Decisions[/b]
+Routine requests wait for a crew introduction. Urgent questions keep their existing timing. Comparison cards leave the reply buttons clear.
+
+[b]Before updating[/b]
+Use the same version on server and clients. Comparisons need client-side LuaCs C#. A dash means no reliable comparison. Talents and scripted effects can change actual results.
+
+[b]2.28.4 船員分工與裝備比較[/b]
+
+[b]新增[/b]
+滑鼠停在商店購買列或製造配方，對照身上同類裝備的基礎數值和差值。可在「後勤」關閉。
+
+[b]分工[/b]
+急製藥物、領取成品與救護按同一位患者追蹤，日常備藥仍歸診所。取用站點焊料前再查存量，條件改變就釋放認領。
+
+[b]請示[/b]
+一般請示先由船員發話，急件照原時機處理。比較卡會避開回覆按鈕。
+
+[b]更新提醒[/b]
+主機與玩家請使用同版。比較功能需用戶端開啟 LuaCs C#。橫線代表無法可靠比較，天賦和腳本可能改變實際效果。
+
+[url=https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md]Full changes[/url] · [url=https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md]完整紀錄[/url]

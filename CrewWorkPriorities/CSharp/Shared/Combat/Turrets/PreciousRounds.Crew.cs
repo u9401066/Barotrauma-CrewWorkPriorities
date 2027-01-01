@@ -17,6 +17,7 @@ namespace CrewWorkPriorities
         internal static void Put(ItemInventory inside, Item round, Character by)
         {
             var loader = inside.Container;
+            TurretAmmo.LoadedBy(loader, round, by);
             if (by == null || loader?.Item == null || !On || !FeedsTurret(loader.Item) || !IsPrecious(loader, round.Prefab)) { return; }
             if (by.IsPlayer != round.HasTag(OwnTag))
             {
@@ -42,7 +43,7 @@ namespace CrewWorkPriorities
             if (worth) { worthAt = now; }
             if (told && worth == wasWorth) { return; }
             if (!told) { Log.Key(LogArea.Combat, $"[CWP] 彈藥：好彈留給 BOSS 和敵船，平常先裝普通彈；{Listed(guns)}"); }
-            if (worth) { Log.Key(LogArea.Combat, $"[CWP] 彈藥：{(Gunnery.Boss is Character boss ? boss.DisplayName : "敵船")} 值得用好彈，砲塔接下來先裝：{Listed(guns)}"); }
+            if (worth) { Log.Key(LogArea.Combat, $"[CWP] 彈藥：發現{(Gunnery.Boss is Character boss ? boss.DisplayName : "敵船")}，好彈依各砲射界調度。庫存：{Listed(guns)}"); }
             else if (told) { Log.Key(LogArea.Combat, $"[CWP] 彈藥：沒有值得用好彈的目標了，接下來先裝普通彈；{Listed(guns)}"); }
             told = true;
             wasWorth = worth;
@@ -62,17 +63,6 @@ namespace CrewWorkPriorities
             return parts.Count == 0 ? "船上現在沒有好彈" : string.Join("；", parts);
         }
 
-        /// <summary>The runner's: something is worth it, and a round better than the plain ones lies aboard for this loader's free or spent slot.</summary>
-        internal static bool Calls(ItemContainer loader)
-        {
-            if (loader == null || !On || !Worth) { return false; }
-            foreach (var item in StockOf(loader).Good)
-            {
-                if (!item.Removed && Judge(loader, item.Prefab).Better) { return true; }
-            }
-            return false;
-        }
-
         /// <summary>
         /// The runner's: only precious spares are left while the gun still has plain rounds: those are shot first, nobody runs yet. Below
         /// half a load somebody does, one shell a trip: a gun with one last shell was fed too late (killing comes before saving); for what
@@ -80,16 +70,12 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Waits(ItemContainer loader)
         {
-            if (loader == null || !On || Worth) { return false; }
+            if (loader == null || !On || Order(loader) != null) { return false; }
             var gun = LeftIn(loader);
             if (!gun.Plain || gun.Dry) { return false; }
             var stock = StockOf(loader);
             return stock.Plain.Count == 0 && stock.Good.Count > 0 && !(gun.Low && stock.Good.Exists(i => !i.Removed && !Judge(loader, i.Prefab).HeldBack));
         }
-
-        /// <summary>The runner says that he brings the good rounds, once a fight (false: he doesn't, or it was said).</summary>
-        internal static bool Say(Character runner, ItemContainer loader, string gun) =>
-            Calls(loader) && Speech.Say(runner, Talk.Report, Topic.Ammo, Lines.Get("combat.ammo.good", "這個值得！我把好彈送去[gun]！", ("gun", gun)), "cwpgoodrounds", 300f, fresh: true);
 
         /// <summary>
         /// The keeper's, in calm: a precious round in this loader that goes back to its shelf (null: none). Not a player's own, and none

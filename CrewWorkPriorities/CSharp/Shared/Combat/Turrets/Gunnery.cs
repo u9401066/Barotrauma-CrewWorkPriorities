@@ -98,6 +98,8 @@ namespace CrewWorkPriorities
             /// <summary>The known hostile that counts most for <see cref="Facing"/>.</summary>
             public Character Lead;
             public float LeadScore;
+            /// <summary>A fresh boss contact inside this gun's arc, combat reach and the ship's boss watch range.</summary>
+            public Character AmmoThreat;
             /// <summary>Managed bot whose current objective is this turret (not ordered).</summary>
             public Character Gunner;
             public AIObjectiveOperateItem Objective;
@@ -203,6 +205,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
             double now = GameClock.Now;
+            TurretAmmo.PassOrders(now);
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             if (!PostsOn) { Mine.musterUntil = double.NegativeInfinity; }
             if (Settings.Off)

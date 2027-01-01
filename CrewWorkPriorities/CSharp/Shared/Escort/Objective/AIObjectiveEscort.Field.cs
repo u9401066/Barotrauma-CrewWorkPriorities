@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
                 wanted = Job.Treat;
             }
             // Its air only just gets it home and the leader stays: home for a fresh tank (and out again).
-            else if (Supplies.IsLeaving(character)) { wanted = Job.Home; }
+            else if (Supplies.IsLeaving(character) || TeamRecalled) { wanted = Job.Home; }
             else
             {
                 wanted = Job.Follow;

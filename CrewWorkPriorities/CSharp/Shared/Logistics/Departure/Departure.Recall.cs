@@ -6,7 +6,7 @@
 // aboard (AIObjectiveGoAboard, added by the actuator: no direct AddObjective, R38; Ref R138, spec R-10.4, idea only:
 // v1.15.40.0 AIObjectiveManager.cs :108-131, AddObjective replaces a same-type objective, so only the broker adds one). A player is
 // never recalled (named only); a bot under a player's order is not recalled (named 被命令了); a bot on life-critical work
-// finishes it for CriticalGrace. The objective is allowed in any sub (AllowInAnySub, 2.22.10 audit departure-2: an abandoned
+// finishes rescue or hands off. Routine station work still uses CriticalGrace. The objective is allowed in any sub (AllowInAnySub, 2.22.10 audit departure-2: an abandoned
 // outpost's TeamID is None and fails every other branch; Ref R147, derived: v1.15.40.0 Characters/AI/Objectives/AIObjective.cs
 // :306-338). 2.22.10 audit (departure-1): a wounded or off-duty bot is recalled too (the job's own free test leaves the Unfit
 // claim out: the walk aboard is its way to care, as in 2.22.9); only a downed one is not.
@@ -56,8 +56,9 @@ namespace CrewWorkPriorities
             {
                 if (c.Removed || c.IsDead || !c.IsHuman || !c.OnOurTeam() || HomeScope.IsDweller(c) || !(c.IsPlayer || Config.IsManagedBot(c))) { continue; }
                 var sub = (c.CurrentHull ?? c.AnimController?.CurrentHull)?.Submarine;
-                if (main == null || (sub != null && WorldState.IsCrewSub(sub)) || WorldState.Unplaced(c)) { continue; }
-                if ((sub == null || !sub.IsConnectedTo(main)) && !c.IsPlayer) { continue; }
+                if (main == null || (sub != null && WorldState.IsCrewSub(sub))) { continue; }
+                // An escort already missing when the pilot first takes the helm still belongs on the roll.
+                if (!OnDepartureRoll(Escort.ExpectedBack(c), WorldState.Unplaced(c), c.IsPlayer || sub != null && sub.IsConnectedTo(main))) { continue; }
                 outside.Add(c);
                 outsideSet.Add(c);
             }
@@ -78,12 +79,31 @@ namespace CrewWorkPriorities
                 cameBack.Add(c);
                 if (keep && aboard) { NoteBack(c); }
             }
-            foreach (var c in cameBack) { recalled.Remove(c); }
+            foreach (var c in cameBack) { recalled.Remove(c); staying.Remove(c); }
             foreach (var c in outside) { recalled.Add(c); }
         }
 
+        /// <summary>The first departure scan must retain a known escort even after orders or contact ended.</summary>
+        internal static bool OnDepartureRoll(bool expected, bool unplaced, bool playerOrConnected) =>
+            expected || !unplaced && playerOrConnected;
+
         /// <summary>The absence of a walkable route never proves a return.</summary>
         internal static bool StillMissing(bool eligible, bool aboard) => eligible && !aboard;
+
+        /// <summary>The medical owner releases its work only when aid ends or is handed off.</summary>
+        internal static bool CareTask(WorkKey key) =>
+            key.Kind is WorkKind.Treat or WorkKind.Carry or WorkKind.Help or WorkKind.Extract ||
+            key.Kind == WorkKind.Job && (ErrandSource)key.Sub is ErrandSource.Surgery or ErrandSource.SurgeryClose or
+                ErrandSource.BuddyAid or ErrandSource.OutsideRescue or ErrandSource.StationWounded;
+
+        internal static bool StayOnTask(string reason, double elapsed) =>
+            reason is "departure.stay.rescue" or "departure.stay.oxygen" || elapsed < CriticalGrace;
+
+        /// <summary>Only recall walks use this guard. Station evacuation remains under the emergency owner.</summary>
+        private static bool WalkAllowed(Character c) =>
+            RecallOn && port != null && outsideSet.Contains(c) && Recallable(c) &&
+            c.AIController is HumanAIController ai && ai.ObjectiveManager != null &&
+            (LifeJob(c, ai.ObjectiveManager, out string id, out _) == null || !StayOnTask(id, GameClock.Now - recallAt));
 
         /// <summary>A pinned return walk needs a connected hull. Open-water rescue belongs to the retrieval team.</summary>
         private static bool CanWalkBack(Character c)
@@ -173,10 +193,10 @@ namespace CrewWorkPriorities
                 else if (c.IsIncapacitated) { down++; }
                 else { bots++; }
             }
-            Log.Key(LogArea.Home, $"[CWP 出港] 召回（{portName}）：在船外 {outside.Count} 人 → 工作板派回船 {bots} 人" +
+            Log.Key(LogArea.Home, $"[CWP 出港] 召回（{portName}）：在船外 {outside.Count} 人 → 待核對回船 {bots} 人" +
                 $"{(underOrders > 0 ? $"；被命令的 {underOrders} 人不叫" : "")}{(sortie > 0 ? $"；自己出擊支援的 {sortie} 人不叫" : "")}" +
                 $"{(down > 0 ? $"；倒下的 {down} 人不叫" : "")}" +
-                $"{(players > 0 ? $"；玩家 {players} 人只點名" : "")}；救命的工作最多再做 {CriticalGrace:0} 秒");
+                $"{(players > 0 ? $"；玩家 {players} 人只點名" : "")}；急救與緊急供氧等交接，其他站務最多再做 {CriticalGrace:0} 秒");
             var speaker = Speech.Anyone(c => Speech.IsJob(c, "captain"));
             Speech.Say(speaker, Talk.Report, Topic.Readiness, Lines.Get("departure.recall", "要開船了，在[place]的人回船！", ("place", portName)),
                 "cwprecall", 60f, crew: true);
@@ -196,7 +216,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Once a second (BoardJobs.Sources, App wires it): while the recall is on, each recallable bot outside gets its pinned
-        /// job; one on life-critical work finishes it first for <see cref="CriticalGrace"/> s (said once).
+        /// job. Rescue and emergency air wait for handoff. Station work gets <see cref="CriticalGrace"/> s.
         /// </summary>
         internal static void Publish(double now)
         {
@@ -204,18 +224,21 @@ namespace CrewWorkPriorities
             for (int i = 0; i < outside.Count; i++)
             {
                 var c = outside[i];
-                if (!Recallable(c) || c.AIController is not HumanAIController ai) { continue; }
-                if (now - recallAt < CriticalGrace && LifeJob(c, ai.ObjectiveManager, out string stayId, out string stayItem) is string what)
+                if (!Recallable(c) || c.AIController is not HumanAIController ai) { staying.Remove(c); continue; }
+                if (LifeJob(c, ai.ObjectiveManager, out string stayId, out string stayItem) is string what && StayOnTask(stayId, now - recallAt))
                 {
-                    // 2.22.10 audit (reasons-4): only a rescue or an oxygen swap is "saving someone"; the rest is station work.
-                    if (staying.TryAdd(c, (what, stayId is "departure.stay.rescue" or "departure.stay.oxygen")))
+                    bool rescue = stayId is "departure.stay.rescue" or "departure.stay.oxygen";
+                    if (!staying.TryGetValue(c, out var old) || old.Rescue != rescue || old.What != what)
                     {
-                        Log.Detail(LogArea.Home, $"[CWP 出港] {c.Name} 先做完{what}再上船（最多 {CriticalGrace:0} 秒）");
+                        staying[c] = (what, rescue);
+                        string limit = rescue ? "等完成或交接" : $"最多 {CriticalGrace:0} 秒";
+                        Log.Detail(LogArea.Home, $"[CWP 出港] {c.Name} 先做完{what}再上船（{limit}）");
                         // Review experience-8: a line id per kind of work (three languages), the item's name from the game.
                         if (HomeScope.InStation(c)) { Speech.Say(c, Talk.Report, Topic.Readiness, Lines.Get(stayId, $"我在站裡{what}，做完就上船。", ("item", stayItem)), $"cwprecallstay{c.ID}", 60f); }
                     }
                     continue;
                 }
+                staying.Remove(c);
                 if (JobFor(c) is BoardJob job) { BoardJobs.Publish(job); }
             }
         }
@@ -237,7 +260,7 @@ namespace CrewWorkPriorities
                 Offer = offer,
                 Appraise = (bot, o) => Appraise(bot, c, room),
                 ActFor = bot => ActFor(bot, c, room),
-                Wanted = () => RecallOn && port != null && outsideSet.Contains(c) && Recallable(c),
+                Wanted = () => WalkAllowed(c),
                 Ended = (lease, end, why) =>
                 {
                     if (walking.TryGetValue(c, out var walk) && walk == lease) { recallEnds[c] = (lease.EndCause, why); }
@@ -255,6 +278,7 @@ namespace CrewWorkPriorities
         private static Appraisal Appraise(Character bot, Character c, Hull room)
         {
             if (bot != c) { return Appraisal.Blocked("叫的是別人"); }
+            if (!WalkAllowed(c)) { return Appraisal.Blocked("先完成現場任務或等指令解除"); }
             var a = BoardJobs.ChoreAppraisal(bot, room, 0f, WorkClass.Support);
             if (a.Feasible)
             {
@@ -288,7 +312,7 @@ namespace CrewWorkPriorities
                 Log.Problem(LogArea.Home, $"[CWP 自檢] 出港 (b)：{bot.Name} 是玩家或照命令做事，卻拿到回船的工作");
                 return null;
             }
-            if ((bot.AIController as HumanAIController)?.ObjectiveManager is not AIObjectiveManager manager) { return null; }
+            if (!WalkAllowed(bot) || (bot.AIController as HumanAIController)?.ObjectiveManager is not AIObjectiveManager manager) { return null; }
             double now = GameClock.Now;
             if (AtHomePort && HomeScope.InStation(bot))
             {
@@ -299,12 +323,13 @@ namespace CrewWorkPriorities
             {
                 Make = (lease, m) =>
                 {
+                    if (!WalkAllowed(bot)) { return null; }
                     walking[bot] = lease;
                     // 2.22.10 recheck 2 (r2a-3): a new walk forgets how the last one ended (走不到 only for the walk that failed).
                     recallEnds.Remove(bot);
-                    return new AIObjectiveGoAboard(bot, m, room);
+                    return new AIObjectiveGoAboard(bot, m, room, wanted: () => WalkAllowed(bot));
                 },
-                Abort = lease => RecallOn ? null : "召回結束",
+                Abort = lease => !RecallOn ? "召回結束" : WalkAllowed(bot) || WorldState.IsCrewSub(Escort.RoomSub(bot)) ? null : "召回讓路給現場工作或指令",
             };
         }
     }

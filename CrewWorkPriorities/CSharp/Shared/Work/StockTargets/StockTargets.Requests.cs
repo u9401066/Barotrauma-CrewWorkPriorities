@@ -15,9 +15,10 @@ namespace CrewWorkPriorities
             internal readonly Dictionary<string, double> Later = new Dictionary<string, double>();
             internal readonly List<Batch> Active = new List<Batch>();
             internal Batch Pending;
+            internal (Character Officer, Item Ammo, WeaponInfo Gun, int Version, double Until) Prepared;
             internal double PendingUntil;
             internal bool WaitingForPlayer;
-            internal double Next, NextKit;
+            internal double Next, NextKit, NextArmory, NextArmsReport;
             internal int Cursor, Catalog = -1;
             internal readonly Dictionary<Identifier, List<ItemPrefab>> ByTag = new Dictionary<Identifier, List<ItemPrefab>>();
             internal bool Port, Reported;
@@ -26,25 +27,33 @@ namespace CrewWorkPriorities
         /// <summary>The offer captures a particular recipe, material quantities and equipment comparison.</summary>
         internal sealed class Batch
         {
-            internal Character Owner, Maker;
+            internal Character Owner, Maker, Courier;
             internal FabricationRecipe Recipe;
             internal Fabricator Fab;
             internal GearEntry Entry;
             internal Item Old, Output;
+            internal WeaponInfo Armament;
+            internal Item PreparedAmmo;
+            internal Item Gun;
+            internal ItemPrefab Feed;
             internal int Quality, Have, Need;
             internal readonly int Version = Config.Version;
             internal Dictionary<ItemPrefab, int> Parts;
+            // Only active orders count these exact items. A bid or a question never reserves stock.
+            internal List<Item> Pledged;
             internal AIObjectiveFabricate Run;
             internal BoardJob Work;
-            internal double Until, IdleSince, RetryAt;
+            internal double Until, IdleSince, RetryAt, ReadyAt;
             internal Character Previous;
-            internal bool Launched;
+            internal bool Launched, CanRelay;
             internal readonly HashSet<Item> Unreachable = new HashSet<Item>();
-            internal readonly List<Item> Doses = new List<Item>();
+            internal readonly List<Item> Outputs = new List<Item>();
             internal readonly HashSet<Item> Received = new HashSet<Item>();
-            internal bool Medical => Entry == null;
+            internal bool Medical => Entry == null && Armament == null;
+            internal bool Ammunition => Armament != null && Product == Feed;
             internal ItemPrefab Product => Recipe.TargetItem;
-            internal string Key => Medical ? $"med/{Product.Identifier}" : $"gear/{Owner.ID}/{Entry.Key}";
+            internal string Key => Medical ? $"med/{Product.Identifier}" : Armament == null ? $"gear/{Owner.ID}/{Entry.Key}" :
+                !Ammunition ? "armory/longgun" : Gun == null ? "armory/preparation" : $"armory/ammo/{Armament.Prefab.Identifier}";
 
             internal string Ask(string lang)
             {
@@ -56,9 +65,24 @@ namespace CrewWorkPriorities
                 {
                     why = Lines.GetIn(lang, "order.kit", "出航備藥 [item] 只有 [have]/[need]。", ("item", item), ("have", Have.ToString()), ("need", Need.ToString()));
                 }
+                else if (Armament != null)
+                {
+                    why = !Ammunition ? Lines.GetIn(lang, "order.longgun", "我和可調用的公庫都沒有長槍。現有 [ammo] 可供 [item] 使用。",
+                        ("ammo", Name(Feed)), ("item", item)) :
+                        Gun == null ? Lines.GetIn(lang, "order.prepareammo", "還缺長槍，也沒有 [gun] 能用的彈藥。這次先備 [item]，長槍會另行請示。",
+                            ("gun", Name(Armament.Prefab)), ("item", item)) :
+                        Lines.GetIn(lang, "order.spareammo", "[gun] 缺少可用備彈，建議補一批相容的 [item]。",
+                            ("gun", Name(Armament.Prefab)), ("item", item));
+                }
                 else if (Old == null)
                 {
                     why = Lines.GetIn(lang, "order.missing", "我的配裝缺 [item]，也沒有可領的現貨。", ("item", item));
+                }
+                else if (Entry.ReferenceWork != 0f)
+                {
+                    why = Lines.GetIn(lang, "order.tool", "[item] 的船體施工評分是 [new]，我的 [old] 是 [before]。評分考慮施工量、射程和耗材消耗。",
+                        ("item", item), ("old", Name(Old.Prefab)), ("new", Loadout.ToolScore(Entry, Product, Quality).ToString("0.##")),
+                        ("before", Loadout.ScoreItem(Entry, Old, Owner).ToString("0.##")));
                 }
                 else if (Old.Prefab == Product)
                 {
@@ -82,17 +106,25 @@ namespace CrewWorkPriorities
         private static bool MayRequest => Config.Enabled && Config.IsAuthority && BoardJobs.Wave2 &&
             ShipMode.Gate(ShipGate.Chores) && ShipMode.Gate(ShipGate.Calm) && !Speech.Policy.InCrisis;
 
-        private static bool Aboard(Character c) => Config.IsManagedBot(c) &&
-            c.Inventory != null && WorldState.IsAvailable(c) && WorldState.IsCrewSub(c.Submarine);
+        private static bool OnShip(Character c) => Config.IsManagedBot(c) &&
+            c.Inventory != null && WorldState.IsCrewSub(c.Submarine);
+
+        private static bool Aboard(Character c) => OnShip(c) && WorldState.IsAvailable(c);
 
         private static bool GearOn => Fixes.HomeCraft.On && Fixes.GearOrders.On;
         private static bool InScope(Batch q) => q.Version == Config.Version && BoardJobs.Wave2 && Aboard(q.Owner) &&
-            (q.Medical ? MedicalCrafting.AskAtPort && MedicalKnowledge.Settings.Craft : GearOn);
+            (q.Medical ? MedicalCrafting.AskAtPort && MedicalKnowledge.Settings.Craft : GearOn && (q.Armament == null || ArmsOfficer(q.Owner)));
 
         private static bool Current(Batch q) => InScope(q) && MayRequest && (!q.Medical || MedicalCrafting.PortReady);
 
-        private static bool Vacant(Production p, Batch q) => !p.Active.Any(a =>
-            a.Owner == q.Owner || a.Fab == q.Fab || a.Product == q.Product);
+        /// <summary>Each single piece of gear belongs to its own requester. Shared kits and multi-output runs keep the product lock.</summary>
+        internal static bool Independent(bool sameOwner, bool sameMachine, bool sameProduct, bool bothSingle) =>
+            !sameOwner && !sameMachine && (!sameProduct || bothSingle);
+
+        private static bool SingleGear(Batch q) => q.Entry != null && q.Recipe.Amount == 1;
+
+        private static bool Vacant(Production p, Batch q) => p.Active.All(a => (a.Armament == null || q.Armament == null) &&
+            Independent(a.Owner == q.Owner, a.Fab == q.Fab, a.Product == q.Product, SingleGear(a) && SingleGear(q)));
 
         private static bool Occupied(Character owner) => Mine.production.Active.Any(a => a.Owner == owner);
 
@@ -144,6 +176,11 @@ namespace CrewWorkPriorities
                 return;
             }
             p.WaitingForPlayer = false;
+            if (q == null && GearOn && Armory.Settings.Enabled && now >= p.NextArmory)
+            {
+                p.NextArmory = now + 45;
+                q = ArmoryOrder(crew, now);
+            }
             if (q == null && GearOn)
             {
                 var owner = crew[p.Cursor++ % crew.Count];
@@ -168,8 +205,9 @@ namespace CrewWorkPriorities
             if (p.Pending == q) { p.Pending = null; }
             p.Next = now + 30;
             p.Later[q.Key] = choice == 2 ? double.PositiveInfinity : now + 180;
+            if (q.PreparedAmmo != null && choice != 1) { ReleasePreparation(p); }
             if (q.Medical && choice != 1) { MedicalCrafting.HoldKit(q.Product.Identifier); }
-            if (!AllowsBatch(choice, () => Confirm(q)))
+            if (!AllowsBatch(choice, () => Confirm(q, approve: true)))
             {
                 if (choice == 1) { Report(q.Owner, Lines.Get("order.changed", "[item] 的需求或製作條件有變，這次先不做。", ("item", q.Product.Name.Value))); }
                 return false;

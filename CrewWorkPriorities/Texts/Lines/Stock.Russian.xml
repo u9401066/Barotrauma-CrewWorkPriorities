@@ -6,6 +6,7 @@
   <cwpline.order.kit>Запас на рейс для [item] — [have]/[need].</cwpline.order.kit>
   <cwpline.order.missing>Для работы мне нужно снаряжение [item], а запасного нет.</cwpline.order.missing>
   <cwpline.order.quality>Качество моего предмета [item] — [old]. Можно сделать как минимум [new].</cwpline.order.quality>
+  <cwpline.order.tool>Для работы с корпусом у [item] оценка [new], а у моего инструмента [old] — [before]. Я сравнил мощность, дальность и расход.</cwpline.order.tool>
   <cwpline.order.value>По оценке снаряжения [item] лучше, чем мой [old] ([new] против [before]).</cwpline.order.value>
   <cwpline.order.rank>Для моей работы предпочтительнее [item]. Сейчас у меня [old].</cwpline.order.rank>
   <cwpline.order.ask>[why] Материалов хватает ([parts]). Изготовить [item] ×[n]?</cwpline.order.ask>
@@ -17,4 +18,21 @@
   <cwpline.order.ready>[who], заказ [item] готов. Заберите в [machine].</cwpline.order.ready>
   <cwpline.order.got>Заказ [item] у меня. Спасибо.</cwpline.order.got>
   <cwpline.outfit.stocked>У меня нет сумки. Можно взять [bag] вместе с содержимым? Внутри [items].</cwpline.outfit.stocked>
+  <cwpline.care.salvage.ask>Для изготовления [medicine] нужны материалы. Разобрать [source] (1 шт.), чтобы получить [part] ×[n]? Исходный предмет исчезнет.</cwpline.care.salvage.ask>
+  <cwpline.care.craft.ask>Для [patient] требуется [item]. Изготовить партию, потратив [parts]?</cwpline.care.craft.ask>
+  <cwpline.care.craft.last>Один из материалов будет полностью израсходован.</cwpline.care.craft.last>
+  <cwpline.care.craft.patient>Пациент</cwpline.care.craft.patient>
+  <cwpline.order.longgun>У меня и в доступных общих шкафах нет длинноствольного оружия. Есть [ammo] для [item].</cwpline.order.longgun>
+  <cwpline.order.spareammo>Нет запасных боеприпасов для [gun]. Предлагаю изготовить совместимые [item].</cwpline.order.spareammo>
+  <cwpline.order.prepareammo>Нужно длинноствольное оружие, но нет боеприпасов для [gun]. Сначала заготовим [item]. Об оружии спрошу отдельно.</cwpline.order.prepareammo>
+  <cwpline.order.armblocked>Длинноствольного оружия нет. Проверьте, есть ли в арсенале подходящие боеприпасы и материалы.</cwpline.order.armblocked>
+  <cwpline.escort.return.ask>С учётом обратного пути и запаса кислорода можем остаться ещё на [seconds] с. Возвращаемся вместе?</cwpline.escort.return.ask>
+  <cwpline.escort.return.yes>Понял, возвращаемся. Кто оказывает помощь, сначала позаботьтесь о раненых.</cwpline.escort.return.yes>
+  <cwpline.loan.welder>Я видел у тебя сварочный аппарат. Дашь заделать пробоину в [room]? Передай его мне в руки, я верну его после работы.</cwpline.loan.welder>
+  <cwpline.loan.wanted>В [room] пробоина. Кто может передать сварочный аппарат прямо в руки [bot]? После работы его вернут.</cwpline.loan.wanted>
+  <cwpline.loan.hand>Передай мне сварочный аппарат прямо в руки.</cwpline.loan.hand>
+  <cwpline.loan.back>Возвращаю сварочный аппарат. Он у тебя под ногами.</cwpline.loan.back>
+  <cwpline.repair.help.ask>Я умею чинить [item]. Подменить тебя? Если да, отпусти оборудование.</cwpline.repair.help.ask>
+  <cwpline.repair.help.done>[item] снова работает.</cwpline.repair.help.done>
+  <cwpline.repair.help.missing>Не хватает инструментов или деталей. [item] всё ещё требует ремонта.</cwpline.repair.help.missing>
 </infotexts>

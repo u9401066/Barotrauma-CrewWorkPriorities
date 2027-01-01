@@ -141,6 +141,14 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void HarborDeparture()
         {
+            Check("出港：救援、緊急供氧超過站務寬限仍先完成，站務可按時交接",
+                Departure.StayOnTask("departure.stay.rescue", 180) && Departure.StayOnTask("departure.stay.oxygen", 180) &&
+                Departure.StayOnTask("departure.stay.topup", 1) && !Departure.StayOnTask("departure.stay.topup", 180));
+            Check("出港：主救、送藥、搬運和手術收刀均受保護，普通補給不鎖住召回",
+                Departure.CareTask(new WorkKey(WorkKind.Treat, 7)) && Departure.CareTask(new WorkKey(WorkKind.Help, 7)) &&
+                Departure.CareTask(new WorkKey(WorkKind.Carry, 7)) &&
+                Departure.CareTask(new WorkKey(WorkKind.Job, 7, (int)ErrandSource.SurgeryClose)) &&
+                !Departure.CareTask(new WorkKey(WorkKind.Job, 7, (int)ErrandSource.Refuel)));
             int down = Harbor.PuttingDown;
             Check("哨站：離港只在召回時放下哨站的東西", down == 0 || HomeScope.Recall, $"{down} 人在放");
         }

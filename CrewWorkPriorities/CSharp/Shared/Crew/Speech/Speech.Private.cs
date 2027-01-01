@@ -46,7 +46,27 @@ namespace CrewWorkPriorities
         internal static bool TellBoarding(Character bot, Character player, string text, bool afterAction) =>
             TellCore(bot, player, Word.Other, Topic.Board, text, "cwpassault", 30f, afterAction);
 
-        private static bool TellCore(Character bot, Character player, Word word, Topic topic, string text, string id, float cooldown, bool afterAction)
+        /// <summary>Only a normal private question waits for its own immediate transport receipt.</summary>
+        internal static bool TellQuestion(Character bot, Character player, string text, string id, System.Action<AIChatMessage> submitted)
+        {
+            if (!QuestionRoute(bot, player, null)) { return false; }
+            ChatMessageType? channel = QuestionRoute(bot, player, ChatMessageType.Default) ? ChatMessageType.Default : null;
+            return TellCore(bot, player, Word.Other, Topic.Teamwork, text, id, 0f, false, submitted, channel);
+        }
+
+        /// <summary>Check the route actually used by the queued line. Large rooms alone do not confer hearing.</summary>
+        internal static bool QuestionRoute(Character bot, Character player, ChatMessageType? channel)
+        {
+            if (!MaySay(bot) || !Players.Present(player)) { return false; }
+            if ((channel == null || channel == ChatMessageType.Default) && bot.CurrentHull != null &&
+                bot.CurrentHull == player.CurrentHull && Senses.Hears(player, bot.WorldPosition, bot.CurrentHull, bot.Submarine,
+                    ChatMessage.SpeakRange * (1f - bot.SpeechImpediment / 100f))) { return true; }
+            return (channel == null || channel == ChatMessageType.Radio) && ChatMessage.CanUseRadio(bot, out var radio) &&
+                Awareness.Receives(player, radio);
+        }
+
+        private static bool TellCore(Character bot, Character player, Word word, Topic topic, string text, string id, float cooldown, bool afterAction,
+            System.Action<AIChatMessage> submitted = null, ChatMessageType? channel = null)
         {
             double now = GameClock.Now;
             if (!MayTell(player, word, now, afterAction) || !Hears(bot, player)) { return false; }
@@ -54,7 +74,7 @@ namespace CrewWorkPriorities
             bool said;
             // The event and the cooldown are this player's own: another player's line of the same words is no repetition.
             string own = $"{id}|{player.ID}";
-            try { said = SayLine(bot, word == Word.Other ? Talk.Report : Talk.Alert, topic, text, own, cooldown, 0f, null, false, true, own, stake, player); }
+            try { said = SayLine(bot, word == Word.Other ? Talk.Report : Talk.Alert, topic, text, own, cooldown, 0f, channel, false, true, own, stake, player, submitted: submitted); }
             catch (System.Exception e) { ModLog.Error("Speech.Tell", e); return false; }
             if (!said) { return false; }
             toldAt[player] = now;

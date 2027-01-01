@@ -19,7 +19,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 名冊]` | roster |  | no literal (printed through a variable) |
 | `[CWP 執行器]` | actuator |  | `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs`, `Board/Execution/Executor.TripGuard.cs`, `Board/Execution/Labels.cs` |
 | `[CWP 工作]` | jobs |  | no literal (printed through a variable) |
-| `[CWP 工作板]` | work board |  | `Board/Chart/HullChart.Keys.cs`, `Board/Chart/HullChart.cs`, `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs` and 17 more |
+| `[CWP 工作板]` | work board |  | `Board/Chart/HullChart.Keys.cs`, `Board/Chart/HullChart.cs`, `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs` and 20 more |
 | `[CWP 心智]` | minds |  | `Board/Minds/Minds.Console.cs`, `Board/Minds/Minds.Cost.cs`, `Board/Minds/Minds.cs` |
 | `[CWP 性格]` | personality |  | `Board/Minds/Minds.Console.cs` |
 | `[CWP 狀態]` | states |  | `Board/Machines/Tracked.cs` |
@@ -72,7 +72,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 自我治療]` | self-treatment |  | `Medical/FirstAid/SelfCare.cs` |
 | `[CWP 血庫]` | blood bank |  | `Medical/Supplies/BloodBank.Board.cs`, `Medical/Supplies/BloodBank.Drawing.cs`, `Medical/Supplies/BloodBank.Follow.cs`, `Medical/Supplies/BloodBank.Players.cs` and 1 more |
 | `[CWP 觀察]` | watching |  | `Medical/Watch/Watch.Reserve.cs`, `Medical/Watch/Watch.Say.cs` |
-| `[CWP 醫療]` | medical |  | `Medical/Briefing/MedBrief.Exam.cs`, `Medical/Briefing/MedBrief.cs`, `Medical/Efficacy/Efficacy.cs`, `Medical/Knowledge/BloodTypes.Board.cs` and 11 more |
+| `[CWP 醫療]` | medical |  | `Medical/Briefing/MedBrief.Exam.cs`, `Medical/Briefing/MedBrief.cs`, `Medical/Efficacy/Efficacy.cs`, `Medical/Knowledge/BloodTypes.Board.cs` and 12 more |
 | `[CWP 醫療回報]` | medical report |  | `Medical/Briefing/MedBrief.Deaths.cs`, `Medical/Briefing/MedBrief.cs` |
 | `[CWP 醫療補丁]` | medical patches |  | `Medical/Patches/RescuePatches.cs` |
 | `[CWP 醫藥]` | medicines |  | `Medical/Briefing/MedBrief.Slices.cs`, `Medical/Clinic/OutpostClinic.Advice.cs`, `Medical/Patches/MemoSuitable.cs`, `Medical/Supplies/MedicalCrafting.Crisis.cs` and 3 more |
@@ -116,7 +116,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 地板]` | floor |  | `Logistics/Storage/FloorSweep.Board.cs`, `Logistics/Storage/FloorSweep.Trips.cs`, `Logistics/Storage/FloorSweep.cs` |
 | `[CWP 庫存]` | stock |  | `Logistics/Stock/CampaignSave.cs`, `Logistics/Stock/ConsumptionFile.cs`, `Logistics/Stock/StockLedger.cs`, `Logistics/Stock/SurgicalStock.cs` and 4 more |
 | `[CWP 彈藥庫存]` | ammunition stock |  | `Combat/AmmoStock/AmmoStock.Board.cs`, `Combat/AmmoStock/AmmoStock.Jobs.cs`, `Combat/AmmoStock/AmmoStock.Keeper.cs`, `Combat/AmmoStock/AmmoStock.Precious.cs` and 2 more |
-| `[CWP 戰備]` | combat readiness |  | `Logistics/CombatGear/CombatGear.Guards.cs`, `Logistics/CombatGear/CombatGear.Log.cs`, `Logistics/CombatGear/CombatGear.Plan.cs` |
+| `[CWP 戰備]` | combat readiness |  | `Combat/Turrets/TurretAmmo.Relay.cs`, `Combat/Turrets/TurretAmmo.cs`, `Logistics/CombatGear/CombatGear.Guards.cs`, `Logistics/CombatGear/CombatGear.Log.cs` and 1 more |
 | `[CWP 戰後]` | after the fight |  | `Logistics/Salvage/PostBattle.cs` |
 | `[CWP 打撈]` | wreck salvage |  | no literal (printed through a variable) |
 | `[CWP 拾回]` | salvage |  | `Logistics/Salvage/SalvageSites.Report.cs`, `Logistics/Salvage/SalvageSites.cs`, `Logistics/Salvage/WreckSalvage.Aftercare.cs`, `Logistics/Salvage/WreckSalvage.Jobs.cs` and 2 more |
@@ -171,7 +171,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | Tag | In English | Key | Printed in |
 | --- | --- | --- | --- |
 | `[CWP 台詞]` | lines |  | no literal (printed through a variable) |
-| `[CWP 對話]` | dialogue |  | `Crew/Speech/Speech.cs` |
+| `[CWP 對話]` | dialogue |  | `Crew/Speech/Speech.Relay.cs`, `Crew/Speech/Speech.cs` |
 | `[CWP 感知]` | perception |  | `Crew/Awareness/Awareness.CatchUp.cs`, `Teamwork/SubAlert/SubAlert.Tell.cs` |
 | `[CWP 線索]` | clues |  | `Crew/Awareness/Awareness.Clues.cs` |
 | `[CWP 船況]` | ship report |  | `Board/Ship/ShipMode.cs`, `Teamwork/SubAlert/SubAlert.Groups.cs`, `Teamwork/SubAlert/SubAlert.cs` |

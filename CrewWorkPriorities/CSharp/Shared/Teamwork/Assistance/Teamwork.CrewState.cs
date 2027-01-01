@@ -19,6 +19,8 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Character, double> ashoreNoted = new Dictionary<Character, double>();
             public readonly Dictionary<Character, SupplyJob> supplyBoard = new Dictionary<Character, SupplyJob>();
             public readonly List<Character> supplyGone = new List<Character>();
+            public RepairVisit playerRepair;
+            public readonly List<BoardLease> repairHolds = new List<BoardLease>();
             public bool? helpSwitch;
             public Kind claimKind;
             public readonly Dictionary<string, HelpNeed> helpNeeds = new Dictionary<string, HelpNeed>();

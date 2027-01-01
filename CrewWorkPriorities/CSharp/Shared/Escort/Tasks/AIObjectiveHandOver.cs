@@ -18,7 +18,9 @@ namespace CrewWorkPriorities
         public override bool ConcurrentObjectives => true;
 
         public readonly Item Item;
-        public readonly Character Recipient;
+        public Character Recipient { get; private set; }
+        /// <summary>Only the owner of a medical delivery may ask for a new recipient or hold the final transfer.</summary>
+        internal System.Func<bool> RecipientLost, AwaitingRecipient;
         /// <summary>What it carries (the board's arrival watchdog).</summary>
         Item ICarryRun.Carried => Item;
         /// <summary>To where the recipient stands now.</summary>
@@ -30,16 +32,23 @@ namespace CrewWorkPriorities
         /// <summary>Only this helper putting the item into the recipient's hands counts as a direct handoff.</summary>
         internal bool HandedOver { get; private set; }
         private readonly float priority;
+        /// <summary>An item lent from a pocket must still belong to the lender and be free to hand over.</summary>
+        private readonly System.Func<bool> mayLend;
+        /// <summary>A directed handover may become obsolete during the walk, even when the item came from a cabinet.</summary>
+        private readonly System.Func<bool> stillWanted;
         private AIObjectiveGetItem get;
         private AIObjectiveEscortReach reach;
 
-        public AIObjectiveHandOver(Character character, AIObjectiveManager objectiveManager, Item item, Character recipient, float priority)
+        public AIObjectiveHandOver(Character character, AIObjectiveManager objectiveManager, Item item, Character recipient, float priority,
+            System.Func<bool> mayLend = null, System.Func<bool> stillWanted = null)
             : base(character, objectiveManager, 1f)
         {
             AbandonWhenCannotCompleteSubObjectives = false;
             Item = item;
             Recipient = recipient;
             this.priority = priority;
+            this.mayLend = mayLend;
+            this.stillWanted = stillWanted;
         }
 
         public override float GetPriority()
@@ -55,9 +64,29 @@ namespace CrewWorkPriorities
 
         public override bool CheckObjectiveState() => Done && !Abandon;
 
+        /// <summary>Keep the item, the original fetch and its ledger entry. Only the walk to the old hand is obsolete.</summary>
+        internal bool Redirect(Character old, Character next)
+        {
+            if (AwaitingRecipient == null || Recipient != old || next == null || next == old || next == character ||
+                Done || Abandon || IsCompleted || HandedOver || SetDown != null || Item == null || Item.Removed) { return false; }
+            RemoveSubObjective(ref reach);
+            Recipient = next;
+            AwaitingRecipient = null;
+            return true;
+        }
+
+        private bool CurrentRecipient() => AwaitingRecipient == null && (stillWanted == null || stillWanted());
+
         public override void Act(float deltaTime)
         {
             if (Done) { return; }
+            if (!CurrentRecipient())
+            {
+                if ((AwaitingRecipient ?? RecipientLost)?.Invoke() != true) { Finish(false); return; }
+                RemoveSubObjective(ref reach);
+                // A change at the bedside does not stop collecting a reserved dose. Never pass it to the old hand.
+                if (Item.GetRootInventoryOwner() is Character) { return; }
+            }
             if (Item.GetRootInventoryOwner() == Recipient)
             {
                 Finish(true);
@@ -65,6 +94,7 @@ namespace CrewWorkPriorities
             }
             if (Item.GetRootInventoryOwner() != character)
             {
+                if (mayLend != null) { Finish(false); return; }
                 RemoveSubObjective(ref reach);
                 TryAddSubObjective(ref get,
                     () => new AIObjectiveGetItem(character, Item, objectiveManager, equip: false) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false },
@@ -75,12 +105,12 @@ namespace CrewWorkPriorities
             RemoveSubObjective(ref get);
             TryAddSubObjective(ref reach,
                 () => new AIObjectiveEscortReach(character, objectiveManager, Recipient,
-                    () => Vector2.DistanceSquared(character.WorldPosition, Recipient.WorldPosition) < HandRange * HandRange && character.CanSeeTarget(Recipient),
+                    () => CurrentRecipient() && Vector2.DistanceSquared(character.WorldPosition, Recipient.WorldPosition) < HandRange * HandRange && character.CanSeeTarget(Recipient),
                     () =>
                     {
-                        if (Recipient.Inventory == null) { return false; }
+                        if (Recipient.Inventory == null || !CurrentRecipient()) { return false; }
                         if (Item.GetRootInventoryOwner() == Recipient) { return true; }
-                        if (Item.GetRootInventoryOwner() != character) { return false; }
+                        if (Item.GetRootInventoryOwner() != character || (mayLend != null && !mayLend())) { return false; }
                         HandedOver = Recipient.Inventory.TryPutItem(Item, character, CharacterInventory.AnySlot) ||
                             Recipient.Inventory.TryPutItem(Item, character, Item.AllowedSlots);
                         return HandedOver || PutAside();

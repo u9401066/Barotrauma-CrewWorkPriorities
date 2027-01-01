@@ -1,6 +1,5 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
-using Barotrauma.Networking;
 using System;
 using Microsoft.Xna.Framework;
 
@@ -29,16 +28,6 @@ namespace CrewWorkPriorities
         {
             if (bot.Inventory is not CharacterInventory inv) { return -1; }
             return BagNeed(inv.GetItemInLimbSlot(InvSlotType.Bag) == null, task, Pockets.FreeAnySlots(inv) <= 1);
-        }
-
-        /// <summary>Only compare a crewmate one can see or who can report a need. No orders or work are assigned here.</summary>
-        private static bool BagPeer(Character bot, Character other)
-        {
-            if (other.Inventory is not CharacterInventory || other.LockHands || HasTrip(other) || CombatGear.Busy(other) || Armory.LeftBe(other) != null) { return false; }
-            if (!Awareness.Enabled) { return true; }
-            if (Awareness.CanReport(other.IsUnconscious, other.SpeechImpediment) &&
-                ChatMessage.CanUseRadio(other, out var radio) && Awareness.Receives(bot, radio)) { return true; }
-            return bot.CurrentHull != null && other.CurrentHull == bot.CurrentHull && Awareness.SeesThroughWindows(bot, other);
         }
 
         /// <summary>Don't leave a pack waiting on a bot who can't make the trip or has another bag on the way.</summary>

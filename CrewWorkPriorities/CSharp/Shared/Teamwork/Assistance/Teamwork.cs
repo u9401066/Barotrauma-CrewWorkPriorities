@@ -127,6 +127,7 @@ namespace CrewWorkPriorities
                 if (running) { job.Objective.Abandon = true; manager.Objectives.Remove(job.Objective); }
                 jobs.Remove(job);
                 bool ok = job.Objective.IsCompleted && !job.Objective.Abandon;
+                if (!ok && job.Kind == Kind.Supply) { RetryLostFuel(job, now); }
                 // 2.22.10.2 K3 (CHALLENGE-2 E7): a carry that ended without bringing the patient is not done (CarryHanded).
                 string notBrought = job.Kind == Kind.Stretcher ? CarryHanded(job.Objective as AIObjectiveToBed, job.Client, ok) : null;
                 if (notBrought != null) { ok = false; }

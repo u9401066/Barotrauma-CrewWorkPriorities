@@ -23,7 +23,8 @@ namespace CrewWorkPriorities
         private static void ShowBatch(GoalView view, Batch q)
         {
             if (q.Owner.Removed || q.Fab.Item.Removed) { return; }
-            string stage = q.Output != null ? "已出料，待領取" : q.Run?.Started == true ? "製造中，待出料" :
+            string stage = q.Output != null && !q.Medical && !WorldState.IsAvailable(q.Owner) ? "已出料，等本人恢復行動" :
+                q.Courier != null ? $"{q.Courier.Name} 代送中" : q.Output != null ? "已出料，待領取" : q.Run?.Started == true ? "製造中，待出料" :
                 q.Maker == null ? "已核准，待接單" : $"{q.Maker.Name} 備料中";
             view.Add(GoalKind.Supply, q.Owner.ID, $"{q.Owner.Name} 的 {q.Product.Name}", stage, null, false);
         }
@@ -34,19 +35,65 @@ namespace CrewWorkPriorities
             if (item == null || item.Removed || item.GetRootInventoryOwner() is Character || item.ParentInventory?.Locked == true ||
                 !WorldState.IsCrewSub(item.Submarine) || Fabrication.PlayerMade(item) || TakeGate.Judge(item) != PlayerFirstVerdict.Free ||
                 q.Fab.Item.Removed || PlayerAt(q.Fab.Item) || item.IgnoreByAI(q.Owner)) { return false; }
-            return q.Owner.Inventory.CanBePut(item, InvSlotType.Any) && !q.Owner.IsItemTakenBySomeoneElse(item);
+            return q.Owner.Inventory.CanBePut(item, InvSlotType.Any) && !q.Owner.IsItemTakenBySomeoneElse(item) &&
+                (!q.Ammunition || Weapons.IsUsableAmmoFor(item, q.Armament));
         }
 
         private static bool StillWanted(Batch q, bool collect) =>
             Mine.production.Active.Contains(q) && (collect == (q.Output != null)) &&
             (!collect && q.Run?.Started == true ? q.Work != null : GameClock.Now < q.Until && Current(q) && !q.Fab.Item.Removed);
 
+        internal static bool RelayDue(bool equipment, bool posted, bool leased, double waited) =>
+            equipment && posted && !leased && waited >= 15;
+
+        private static bool AtPost(Character owner) => Leases.TetherOf(owner) != null ||
+            (owner.AIController as HumanAIController)?.ObjectiveManager.CurrentObjective is AIObjectiveOperateItem;
+
+        /// <summary>Keep the original reservation. A helper may take only that output from its actual machine.</summary>
+        private static bool MayRelay(Batch q, Character helper, Item target)
+        {
+            if (!q.CanRelay || q.Output != target || target == null || target.Removed || !StillWanted(q, true) ||
+                helper == q.Owner || !Aboard(helper) || AtPost(helper) || helper.Submarine != q.Owner.Submarine || q.Owner.CurrentHull == null ||
+                (q.Courier == null && !AtPost(q.Owner)) ||
+                (q.Courier != null && helper != q.Courier) || Outfit.ReservedBy(target) != q.Owner || Fabrication.PlayerMade(target) ||
+                !q.Owner.Inventory.CanBePut(target, InvSlotType.Any) || TakeGate.Judge(target) != PlayerFirstVerdict.Free) { return false; }
+            if (target.GetRootInventoryOwner() is Character holder) { return holder == helper && q.Courier == helper; }
+            return target.ParentInventory == q.Fab.OutputContainer.Inventory && !target.ParentInventory.Locked && !PlayerAt(q.Fab.Item) &&
+                !target.IgnoreByAI(helper) && !helper.IsItemTakenBySomeoneElse(target) && helper.Inventory.CanBePut(target, InvSlotType.Any);
+        }
+
+        private static Actuation RelayBatch(Batch q, Character helper)
+        {
+            var target = q.Output;
+            if (!MayRelay(q, helper, target) || helper.AIController is not HumanAIController ai ||
+                !TakeGate.May(target, helper, Audit.Mechanism.Stock)) { return null; }
+            bool Wanted() => q.Courier == helper && MayRelay(q, helper, target);
+            var run = new AIObjectiveHandOver(helper, ai.ObjectiveManager, target, q.Owner, Fixes.HomeJobPriority.Value, stillWanted: Wanted);
+            var trip = new TripInfo(GearKind.Carry, $"代送{target.Name}給{q.Owner.Name}", Fixes.HomeJobPriority.Value, Cond.Peace);
+            var act = BoardJobs.Carry(helper, run, trip, _ => target.GetRootInventoryOwner() != q.Owner && !Wanted() ? "代送條件改變" : null);
+            if (act != null)
+            {
+                q.Courier = helper;
+                Journal.Note(Tag, $"{helper.Name} 代送 {target.Name} #{target.ID} 給在崗的 {q.Owner.Name}");
+            }
+            return act;
+        }
+
         private static Appraisal ProductionTrip(Batch q, Character bot, bool collect)
         {
             if (!StillWanted(q, collect)) { return Appraisal.Blocked("請製已失效"); }
             if (collect)
             {
-                if (bot != q.Owner || !CanCollect(q)) { return Appraisal.Blocked("等本人領取"); }
+                if (bot != q.Owner && MayRelay(q, bot, q.Output))
+                {
+                    if (q.Output.GetRootInventoryOwner() != bot)
+                    {
+                        var pickup = BoardJobs.ChoreAppraisal(bot, q.Fab.Item.CurrentHull, 2f, WorkClass.Support);
+                        if (!pickup.Feasible) { return pickup; }
+                    }
+                    return BoardJobs.ChoreAppraisal(bot, q.Owner.CurrentHull, 4f, WorkClass.Support, q.Output.ID);
+                }
+                if (bot != q.Owner || (q.CanRelay && AtPost(bot)) || !CanCollect(q)) { return Appraisal.Blocked("等本人領取"); }
                 return BoardJobs.ChoreAppraisal(bot, q.Output.CurrentHull ?? q.Fab.Item.CurrentHull, 2f, WorkClass.Support, q.Output.ID);
             }
             if (bot == q.Previous && GameClock.Now < q.RetryAt + 8) { return Appraisal.Blocked("優先交接"); }
@@ -67,6 +114,13 @@ namespace CrewWorkPriorities
             bool collect = q.Output != null;
             if (now < q.RetryAt || (collect && q.Medical)) { return; }
             if (!StillWanted(q, collect)) { return; }
+            if (collect && !q.CanRelay && !q.Medical && !q.Ammunition && q.Recipe.Amount == 1 &&
+                RelayDue(ItemCatalog.Of(q.Product) is ItemFacts f && !f.IsMedicine && !f.TurretAmmo && f.AmmoFor.Count == 0,
+                    AtPost(q.Owner), q.Work != null && Leases.Holder(q.Work.Offer.Key) != null, now - q.ReadyAt))
+            {
+                q.CanRelay = true;
+                q.Work = null;
+            }
             if (q.Work == null)
             {
                 var source = collect ? ErrandSource.CrewCollect : ErrandSource.CrewMake;
@@ -75,10 +129,10 @@ namespace CrewWorkPriorities
                 {
                     Group = Tag,
                     Offer = BoardJobs.ChoreOffer(q.Owner.ID, (int)source, $"{q.Owner.Name} {role} {q.Product.Name}", Audit.Mechanism.Stock,
-                        q.Medical ? 40f : 30f, WorkClass.Support, q.Fab.Item.CurrentHull, pinnedTo: collect ? q.Owner.ID : 0),
+                        q.Medical ? 40f : 30f, WorkClass.Support, q.Fab.Item.CurrentHull, pinnedTo: collect && !q.CanRelay ? q.Owner.ID : 0),
                     Wanted = () => StillWanted(q, collect),
                     Appraise = (bot, offer) => ProductionTrip(q, bot, collect),
-                    ActFor = bot => collect ? CollectBatch(q, bot) : BeginBatch(q, bot),
+                    ActFor = bot => !collect ? BeginBatch(q, bot) : bot == q.Owner ? CollectBatch(q, bot) : RelayBatch(q, bot),
                     Closed = (bot, end, why) => CloseBatch(q, bot, collect, end, why)
                 };
             }
@@ -102,6 +156,7 @@ namespace CrewWorkPriorities
                 (q.Run != run || !StillWanted(q, false) || !Eligible(q, bot) || PlayerAt(q.Fab.Item)) ? "製作條件改變" : null);
             if (act == null) { return null; }
             q.Run = run;
+            q.Pledged = items;
             q.Maker = bot;
             Journal.Note(Tag, $"{bot.Name} 接下 {q.Owner.Name} 的 {q.Product.Name}，去 {q.Fab.Item.Name} 製作");
             Speech.Say(bot, Talk.Report, Topic.Work, Lines.Get("order.start", "[who] 申請的 [item] 我來做。",
@@ -111,18 +166,20 @@ namespace CrewWorkPriorities
 
         private static Actuation CollectBatch(Batch q, Character bot)
         {
-            if (bot != q.Owner || !StillWanted(q, true) || !CanCollect(q) || bot.AIController is not HumanAIController ai ||
+            if (bot != q.Owner || (q.CanRelay && AtPost(bot)) || !StillWanted(q, true) || !CanCollect(q) || bot.AIController is not HumanAIController ai ||
                 !TakeGate.May(q.Output, bot, Audit.Mechanism.Stock)) { return null; }
-            var get = new AIObjectiveGetItem(bot, q.Output, ai.ObjectiveManager, equip: false)
+            var target = q.Output;
+            var get = new AIObjectiveGetItem(bot, target, ai.ObjectiveManager, equip: false)
             {
                 MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false, AllowToFindDivingGear = false
             };
             return BoardJobs.Carry(bot, get, new TripInfo(GearKind.Carry, $"領取{q.Product.Name}", Fixes.HomeJobPriority.Value, Cond.Peace),
-                abort: lease => q.Output.GetRootInventoryOwner() != bot && (!StillWanted(q, true) || !CanCollect(q)) ? "暫停領取" : null);
+                abort: lease => target.GetRootInventoryOwner() != bot && (q.Output != target || !StillWanted(q, true) || !CanCollect(q)) ? "暫停領取" : null);
         }
 
         private static void CloseBatch(Batch q, Character bot, bool collect, EndCause end, string why)
         {
+            if (collect && bot == q.Courier && q.Output?.GetRootInventoryOwner() != bot) { q.Courier = null; }
             if (!Mine.production.Active.Contains(q) || collect || q.Output != null || q.Maker != bot) { return; }
             if (q.Run?.Started == true)
             {
@@ -168,21 +225,24 @@ namespace CrewWorkPriorities
             if (active.Count == 0) { return false; }
             var q = active.FirstOrDefault(b => b.Fab == fab);
             if (q == null) { return false; }
-            bool consumed = q.Medical ? ReceiptComplete(q.Recipe.Amount, q.Doses.Count) || q.Doses.Contains(item) : q.Output != null;
+            bool consumed = q.Medical || q.Ammunition ? ReceiptComplete(q.Recipe.Amount, q.Outputs.Count) : q.Output != null;
             if (!MatchesOutput(q.Run?.Started == true, consumed, q.Fab == fab, q.Maker == user,
-                q.Product == item.Prefab, GameClock.Now < q.Until && q.Version == Config.Version)) { return false; }
+                q.Product == item.Prefab, GameClock.Now < q.Until && q.Version == Config.Version && OnShip(q.Owner))) { return false; }
+            if (active.Any(a => a.Output == item || a.Outputs.Contains(item))) { return false; }
             TrackStart(q);
+            q.Outputs.Add(item);
             q.Output ??= item;
+            q.ReadyAt = GameClock.Now;
             q.Until = GameClock.Now + 150;
             q.Work = null;
             Journal.Note(Tag, $"{user.Name} 做好 {item.Name} #{item.ID}，品質 {item.Quality}");
             if (q.Medical)
             {
-                q.Doses.Add(item);
                 MedicalCrafting.PortMade(fab, item);
                 return true;
             }
             Outfit.Reserve(item, q.Owner, 150);
+            if (q.Output != item) { return true; }
             Speech.Say(user, Talk.Report, Topic.Work, Lines.Get("order.ready", "[who]，你的 [item] 做好了，在 [machine]。",
                 ("who", q.Owner.Name), ("item", item.Name), ("machine", fab.Item.Name)), "cwporderready", 5f);
             return true;
@@ -201,7 +261,8 @@ namespace CrewWorkPriorities
         {
             foreach (var q in Mine.production.Active)
             {
-                foreach (var dose in q.Doses)
+                if (!q.Medical) { continue; }
+                foreach (var dose in q.Outputs)
                 {
                     if (!dose.Removed && !q.Received.Contains(dose) && dose.GetRootInventoryOwner() is Character medic &&
                         medic.IsMedic && Config.IsManagedBot(medic) && MedicalKnowledge.InStock(dose)) { q.Received.Add(dose); }
@@ -213,11 +274,16 @@ namespace CrewWorkPriorities
         internal static bool AwaitingMedicine => Mine.production.Active.Any(q => q.Medical && q.Output != null);
 
         internal static bool SameDelivery(Item first, Item next) =>
-            Mine.production.Active.All(q => !q.Medical || q.Doses.Contains(first) == q.Doses.Contains(next));
+            Mine.production.Active.All(q => !q.Medical || q.Outputs.Contains(first) == q.Outputs.Contains(next));
+
+        /// <summary>Only work already in the machine survives the owner's temporary inability to act. Collection still needs a fit owner.</summary>
+        internal static bool KeepOrder(bool onShip, bool available, bool started) => onShip && (available || started);
 
         private static void FollowBatch(Production p, Batch q, double now)
         {
-            bool stop = now >= q.Until || !Aboard(q.Owner) || q.Fab.Item.Removed || q.Version != Config.Version || !BoardJobs.Wave2;
+            bool available = WorldState.IsAvailable(q.Owner);
+            bool stop = now >= q.Until || !KeepOrder(OnShip(q.Owner), available, q.Run?.Started == true) ||
+                q.Fab.Item.Removed || q.Version != Config.Version || !BoardJobs.Wave2;
             if (q.Medical && q.Output != null)
             {
                 ObserveMedicine();
@@ -228,7 +294,36 @@ namespace CrewWorkPriorities
                     Report(q.Maker, Lines.Get("order.prepared", "[item] 做好了，已補進出航備藥。", ("item", q.Product.Name.Value)));
                     return;
                 }
-                stop |= q.Doses.Any(i => i.Removed && !q.Received.Contains(i));
+                stop |= q.Outputs.Any(i => i.Removed && !q.Received.Contains(i));
+            }
+            else if (q.Ammunition && q.Output != null)
+            {
+                foreach (var item in q.Outputs)
+                {
+                    if (q.Received.Contains(item)) { continue; }
+                    if (item.Removed) { stop = true; continue; }
+                    if (item.GetRootInventoryOwner() is not Character holder) { continue; }
+                    if (holder != q.Owner) { stop = true; continue; }
+                    if (Weapons.IsUsableAmmoFor(item, q.Armament))
+                    {
+                        q.Received.Add(item);
+                        Outfit.Unreserve(item, q.Owner);
+                    }
+                }
+                if (ReceiptComplete(q.Recipe.Amount, q.Received.Count))
+                {
+                    p.Active.Remove(q);
+                    Journal.Note(Tag, $"{q.Owner.Name} 已領取 {q.Product.Name} {q.Received.Count}/{q.Recipe.Amount}");
+                    Report(q.Owner, Lines.Get("order.got", "我領到 [item] 了，謝謝。", ("item", q.Product.Name.Value)));
+                    if (q.Gun == null) { PrepareLongGun(p, q, now); }
+                    p.NextArmory = now + 5;
+                    return;
+                }
+                if (q.Received.Contains(q.Output) && q.Outputs.FirstOrDefault(i => !q.Received.Contains(i)) is Item next)
+                {
+                    q.Output = next;
+                }
+                stop |= !GearOn || !Armory.Settings.Enabled;
             }
             else if (q.Output != null)
             {
@@ -236,7 +331,7 @@ namespace CrewWorkPriorities
                 {
                     Outfit.Unreserve(q.Output, q.Owner);
                     p.Active.Remove(q);
-                    if (q.Entry is WearEntry wear && q.Owner.AIController is HumanAIController ai && wear.FitsSlot(q.Output) &&
+                    if (!stop && available && q.Entry is WearEntry wear && q.Owner.AIController is HumanAIController ai && wear.FitsSlot(q.Output) &&
                         Loadout.WornItem(q.Owner, wear) == q.Old && MayRequest)
                     {
                         ai.TakeItem(q.Output, q.Owner.Inventory, equip: true, wear: true, dropOtherIfCannotMove: false, allowSwapping: true, storeUnequipped: false);
@@ -245,7 +340,8 @@ namespace CrewWorkPriorities
                     Report(q.Owner, Lines.Get("order.got", "我領到 [item] 了，謝謝。", ("item", q.Product.Name.Value)));
                     return;
                 }
-                stop |= q.Output.Removed || q.Output.GetRootInventoryOwner() is Character || !GearOn;
+                stop |= q.Output.Removed || (q.Output.GetRootInventoryOwner() is Character holder &&
+                    (holder != q.Courier || !Config.IsManagedBot(holder))) || !GearOn || (q.Armament != null && !Armory.Settings.Enabled);
             }
             else if (q.Run?.Started == true)
             {
@@ -259,7 +355,7 @@ namespace CrewWorkPriorities
             else { stop |= !InScope(q); }
             if (!stop) { return; }
             p.Active.Remove(q);
-            if (!q.Medical && q.Output != null) { Outfit.Unreserve(q.Output, q.Owner); }
+            if (!q.Medical) { foreach (var output in q.Outputs) { Outfit.Unreserve(output, q.Owner); } }
             if (q.Work != null) { BoardJobs.Withdraw(q.Work.Offer.Key, "請製取消或逾時"); }
             Journal.Note(Tag, $"{q.Owner.Name} 的 {q.Product.Name} 請製結束，未確認交付");
             if (q.Run?.Started != true) { Report(q.Owner, Lines.Get("order.changed", "[item] 的需求或製作條件有變，這次先不做。", ("item", q.Product.Name.Value))); }

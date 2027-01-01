@@ -34,6 +34,10 @@ namespace CrewWorkPriorities
         /// <summary>The swaps go through the board now (the pilot's switch and the keeper's own top-up setting).</summary>
         private static bool OnBoard => Settings.Enabled && Settings.TopUp && BoardJobs.On;
 
+        /// <summary>Finish an already granted swap before another hand is sent to that loader.</summary>
+        internal static bool Servicing(Item loader) => loader != null && (Swapping(loader) || job?.Item == loader ||
+            (job?.Objective is AIObjectiveMergeAmmo merge && merge.Target?.Container == loader));
+
         /// <summary>
         /// Once a second (BoardJobs.Sources, App): every loader with a spent or empty slot and a full spare that fits is a job,
         /// in the keeper's own peace gate (no battle, no boarders, no damage control). After a battle the checklist raises it
@@ -62,7 +66,8 @@ namespace CrewWorkPriorities
                         Offer = offer,
                         Appraise = (bot, o) => AppraiseSwap(bot, k, l),
                         Act = lease => ActSwap(lease, k, l),
-                        Wanted = () => OnBoard && ShipMode.Gate(ShipGate.Chores) && !l.Item.Removed && NeedySlot(l) >= 0,
+                        Wanted = () => OnBoard && ShipMode.Gate(ShipGate.Chores) && !l.Item.Removed && NeedySlot(l) >= 0 &&
+                            (Swapping(l.Item) || !TurretAmmo.HeldForRun(l.Item)),
                         Ended = (lease, end, why) => SwapEnded(lease, l, end, why),
                         Group = LoadGroup,
                     });
@@ -167,6 +172,7 @@ namespace CrewWorkPriorities
         /// <summary>The full spare (as Swap takes it) nearest to <paramref name="bot"/> (any when null), not one another swap went for.</summary>
         private static Item Spare(Kind kind, ItemContainer loader, Character bot)
         {
+            if (!Swapping(loader.Item) && TurretAmmo.HeldForRun(loader.Item)) { return null; }
             int slot = NeedySlot(loader);
             if (slot < 0) { return null; }
             var current = loader.Inventory.GetItemAt(slot);

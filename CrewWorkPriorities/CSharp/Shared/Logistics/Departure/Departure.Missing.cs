@@ -147,6 +147,7 @@ namespace CrewWorkPriorities
             {
                 return Ordered(c) ? WhyId.Ordered : OnSortie(c) ? WhyId.Busy : WhyId.Unreachable;
             }
+            if (c.IsPlayer && !Contact(c)) { return WhyId.None; }
             if (Players.Helpless(c) || c.IsUnconscious) { return WhyId.Downed; }
             var lease = Leases.Of(c);
             bool hasJob = recallJobs.TryGetValue(c, out var job);
@@ -155,6 +156,8 @@ namespace CrewWorkPriorities
             if (MedicalKnowledge.NeedsCare(c)) { return WhyId.Hurt; }
             if (c.IsPlayer) { return WhyId.None; }
             if (Ordered(c)) { return WhyId.Ordered; }
+            if (LifeJob(c, (c.AIController as HumanAIController)?.ObjectiveManager, out string stayId, out _) != null &&
+                stayId is "departure.stay.rescue" or "departure.stay.oxygen") { return WhyId.Saving; }
             if (recallEnds.TryGetValue(c, out var end) && end.Cause is EndCause.Unreachable or EndCause.Failed or EndCause.Stalled)
             {
                 detail = end.Why ?? "";
@@ -167,14 +170,14 @@ namespace CrewWorkPriorities
                 return WorkBoard.WhyOfWords(block) == WhyId.Danger ? WhyId.Danger : WhyId.Unreachable;
             }
             bool stayingNow = staying.TryGetValue(c, out var stay) && now - recallAt < CriticalGrace;
-            if ((lease != null && lease.Class == WorkClass.Life) || (stayingNow && stay.Rescue) || BuddyAid.IsHelping(c)) { return WhyId.Saving; }
+            if (lease != null && lease.Class == WorkClass.Life) { return WhyId.Saving; }
             // Audit departure-4, reasons-4, reasons-5: Ship work that outranks the walk, station work in its grace, an own sortie.
             if (lease != null && lease.Class == WorkClass.Ship)
             {
                 detail = lease.Label ?? "";
                 return WhyId.Busy;
             }
-            if (stayingNow)
+            if (stayingNow && !stay.Rescue)
             {
                 detail = stay.What ?? "";
                 return WhyId.Busy;

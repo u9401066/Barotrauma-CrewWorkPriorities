@@ -97,6 +97,7 @@ namespace CrewWorkPriorities
                         continue;
                     }
                     if (made) { continue; }
+                    if (WaitingForMedicineAnswer(p, remedy, now)) { continue; }
                     var look = LookAt(remedy, now);
                     if (look.Recipe == null)
                     {

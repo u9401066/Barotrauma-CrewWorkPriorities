@@ -57,12 +57,16 @@ namespace CrewWorkPriorities
             }
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsDead) { continue; }
+                if (c.Removed || c.IsDead) { Mine.upright.Remove(c); continue; }
                 bool ours = c.IsHuman && c.OnOurTeam();
                 bool cared = c.IsHuman && !ours && CaredPatient(c);
                 bool dweller = cared && HomeScope.IsDweller(c);
                 if (ours || cared)
                 {
+                    // A fall can be heard once. Neither an unconscious call nor a permanent beacon.
+                    bool down = c.IsIncapacitated;
+                    bool fell = down && Mine.upright.Remove(c);
+                    if (!down) { Mine.upright.Add(c); }
                     // Out in the water counts too: a headset reaches the crew (not for those who aren't crew: no headset of ours).
                     bool outside = ours && c.Submarine == null && c.CurrentHull == null;
                     if (!outside && c.CurrentHull == null) { continue; }
@@ -78,6 +82,10 @@ namespace CrewWorkPriorities
                     {
                         // Badly hurt and still able to: calls out (a player too, whom the bots can't hear otherwise).
                         float cry = PatientCry(c.IsIncapacitated, vitality, CanReport(c)) ? Settings.ShoutRange : 0f;
+                        if (FallHeard(fell, c.IsUnconscious, !outside && !field, c.AnimController?.InWater == true))
+                        {
+                            cry = hear;
+                        }
                         Touch(Kind.Patient, c, c.CurrentHull, c.WorldPosition, cry, field);
                     }
                 }
@@ -120,6 +128,10 @@ namespace CrewWorkPriorities
 
         internal static bool PatientCry(bool incapacitated, float vitality, bool canReport) =>
             !incapacitated && vitality < CryBelow && canReport;
+
+        /// <summary>Only the impact of a new collapse on a deck. Senses.Hears still applies range, walls and doors.</summary>
+        internal static bool FallHeard(bool justFell, bool unconscious, bool aboard, bool swimming) =>
+            justFell && unconscious && aboard && !swimming;
 
         private static void Touch(Kind kind, Entity target, Hull hull, Vector2 position, float noise, bool fieldPatient = false)
         {

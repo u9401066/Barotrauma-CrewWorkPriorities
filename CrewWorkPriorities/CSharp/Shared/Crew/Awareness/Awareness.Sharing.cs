@@ -92,6 +92,24 @@ namespace CrewWorkPriorities
             return count;
         }
 
+        /// <summary>
+        /// A crew member can volunteer equipment for a need they see or receive. A distress call only
+        /// needs to reach the helper, not a second working transmitter for the reply. Seeing a player
+        /// reveals worn or held equipment only, and a radio is never permission to read a player's pack.
+        /// </summary>
+        internal static bool KnowsGearNeed(Character helper, Character other)
+        {
+            if (helper == null || other == null || helper == other || helper.Removed || other.Removed ||
+                helper.IsDead || other.IsDead || helper.TeamID != other.TeamID) { return false; }
+            if (!Enabled) { return true; }
+            if (CanReport(other) && ChatMessage.CanUseRadio(other, out var radio) && Receives(helper, radio)) { return true; }
+            return SeesGear(helper, other);
+        }
+
+        /// <summary>Personal gear observed directly, without opening somebody's inventory remotely.</summary>
+        internal static bool SeesGear(Character observer, Character other) =>
+            observer.CurrentHull != null && observer.CurrentHull == other.CurrentHull && SeesThroughWindows(observer, other);
+
         internal static bool Receives(Character c, WifiComponent sender)
         {
             if (c.Inventory == null) { return false; }

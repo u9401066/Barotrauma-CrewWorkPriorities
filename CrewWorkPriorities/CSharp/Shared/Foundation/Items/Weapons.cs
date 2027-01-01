@@ -1,4 +1,5 @@
 using Barotrauma;
+using Barotrauma.Items.Components;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -68,7 +69,19 @@ namespace CrewWorkPriorities
         /// Ammo that still shoots: a spent magazine keeps its ammo tag (it waits to be recycled), so tags alone count
         /// empty magazines as ammo.
         /// </summary>
-        public static bool IsUsableAmmoFor(Item item, WeaponInfo info) => item.Condition > 0f && IsAmmoFor(item, info) && !InsideAmmo(item, info);
+        public static bool IsUsableAmmoFor(Item item, WeaponInfo info)
+        {
+            if (item == null || item.Removed || item.Condition <= 0f || !IsAmmoFor(item, info) || InsideAmmo(item, info)) { return false; }
+            // A magazine with a projectile slot needs a live projectile (vanilla keeps a single template in the slot).
+            // Leave opaque resources and shells carrying a payload to their own rules.
+            if (!info.Magazines.Contains(item.Prefab)) { return true; }
+            if (item.OwnInventory == null) { return false; }
+            foreach (var child in item.OwnInventory.AllItems)
+            {
+                if (child != null && !child.Removed && child.Condition > 0f && child.GetComponent<Projectile>() != null) { return true; }
+            }
+            return false;
+        }
 
         /// <summary>
         /// A round inside a magazine is part of that magazine, not a spare of its own (some mods tag both alike: four magazines
@@ -138,6 +151,14 @@ namespace CrewWorkPriorities
             }
 
             if (info.Rounds.Count == 0 && info.Ammo.Length > 0) { info.Rounds.UnionWith(ItemPrefab.Prefabs.Where(p => TaggedFor(p, info))); }
+
+            if (info.Ranged)
+            {
+                foreach (var round in info.Rounds)
+                {
+                    if (round.ConfigElement?.Element is XElement element && WeaponReader.HoldsProjectiles(element, Definitions)) { info.Magazines.Add(round); }
+                }
+            }
 
             if (forced == false) { info.Excluded = "設定排除"; }
             else if (forced == true) { info.Excluded = null; }

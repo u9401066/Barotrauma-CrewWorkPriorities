@@ -119,7 +119,10 @@ namespace CrewWorkPriorities
                     return string.IsNullOrEmpty(stock) ? new GoalLink(GoalKind.Stock, id, role) : new GoalLink(GoalKind.Stock, 0, role, stock);
                 case ErrandSource.Lending: return key.Kind == WorkKind.Job && id > 255 ? new GoalLink(GoalKind.Supply, id >> 8, "借用裝備") : default;
                 case ErrandSource.HuskCure: return new GoalLink(GoalKind.Clinic, 0, "製作抗寄生藥");
-                case ErrandSource.Crafting: return new GoalLink(GoalKind.Clinic, 0, "製藥");
+                case ErrandSource.Crafting:
+                    // CrisisJob.Offer keys both making and collecting by patient. PublishNormal, even on standby, keys by sub.
+                    return key.Kind == WorkKind.Job && id > 0 && id <= ushort.MaxValue && Entity.FindEntityByID((ushort)id) is Character
+                        ? new GoalLink(GoalKind.Care, id, "急救備藥") : new GoalLink(GoalKind.Clinic, 0, "製藥");
                 case ErrandSource.WardRound: return new GoalLink(GoalKind.Clinic, 0, "巡診");
                 case ErrandSource.BloodBank: return new GoalLink(GoalKind.Clinic, id, "備血");
                 case ErrandSource.BloodTyping: return new GoalLink(GoalKind.Clinic, id, "驗血型");

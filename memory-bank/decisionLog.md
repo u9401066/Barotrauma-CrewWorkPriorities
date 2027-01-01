@@ -1,6 +1,28 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查、2.22.10.2 第三次複查、2.23.0 把哨站當家和「要玩家付出代價的事由玩家選」、2.25.2 一次發布、每個玩家自己的語言、平時帶手槍、倒下的玩家搬到病床、大家是同一隊、敵船船員的程度由玩家選、好幾組船員用一個引擎、自檢改在回合結束時自動跑與憲法 v1.0.3 修訂、狀態放進物件而且每回合全新、離線執行不寫進擁有者的資料夾、2.27.0 改成改進優化版而敵船船員和 PvP 移到 2.28.0、模擬器的結論是數值不改、暫時撐著的傷算還沒處理完、不急的刀只在靠港開、先把敵人打死再省彈藥、好彈看來源和價錢而且不改任何 prefab、一個空位只答應一次、湊不齊的配方沒人白跑、留在船上的人是一個有用的班、有哪些模組只問一次、瘦身和速度排進 2.27.0、更新紀錄根目錄只放兩版），每筆有編號、日期、背景、決定、影響和狀態。
+## 2027-01-01 · 2.28.4 coordination
+
+Keep one patient key across treatment, production and pickup without introducing a second dispatch queue. Revalidate scarce fuel at claim and pickup. Let routine questions wait for speech submission and reserve HUD space for the reply. Urgent decisions retain their existing route.
+
+> 中文摘要：2.28.3 拆解一件只許可一次，緊急處置保留既有開關。
+
+## 2027-01-01 · Turret ammunition
+
+Delivery callbacks remain subordinate to the active task. A missed message cannot give a helper new authority. The caregiver switch has the shorter of the original trip budget and the board grace period. The fuel runner checks the job again within actual handover range, including across an open door.
+
+A single face-to-face relay is allowed. Match the actual speech entry and the witnesses present, keep the same trip and respect pickup. A witness never leaves a post just to relay a line.
+
+The owner assigns the next communal turret refill to NPC security. Human gunners receive a report without a question or vote. Loss of the officer or communications leaves ordinary resupply available. This decision grants no rights over personal gear, fabrication inputs or sortie orders.
+
+## 2027-01-01 · 2.28.3 continuity
+
+Reuse the lease board. Place at most one priority question behind a displayed prompt. Silence cannot approve salvage or equipment. Crisis crafting can only bypass a prompt for an eligible timely crew rescue with ordinary stock.
+
+## 2027-01-01 · 2.28.2 equipment and supplies
+
+Decision for 2.28.x. Keep one catalogue and the existing work board. A refill belongs to the tool, and
+temporary depletion alone cannot justify another fabrication. Explicit condition-dependent effects remain
+eligible for evaluation. Restrict equipment offers to observable needs and recheck actual ownership at delivery.
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the

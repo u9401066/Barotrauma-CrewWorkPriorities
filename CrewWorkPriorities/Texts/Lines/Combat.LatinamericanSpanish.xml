@@ -26,6 +26,10 @@
   <cwpline.combat.arm.return>[item] vuelve a estar en [where].</cwpline.combat.arm.return>
   <!-- 2.26.0: the runner brings the precious rounds; [gun] the turret -->
   <cwpline.combat.ammo.good>¡Este sí que vale la pena! ¡Voy a llevar la munición buena a [gun]!</cwpline.combat.ammo.good>
+  <cwpline.combat.ammo.order>¡Hay un enemigo fuerte al alcance de [gun]! Avísenle a quien lleva la munición. ¡Que traiga una caja de la buena en cuanto pueda!</cwpline.combat.ammo.order>
+  <cwpline.combat.ammo.relay>[runner], el agente de seguridad pide que la próxima caja para [gun] sea de munición buena si queda.</cwpline.combat.ammo.relay>
+  <cwpline.combat.ammo.ack>¡Entendido! ¡Voy por munición buena para [gun]!</cwpline.combat.ammo.ack>
+  <cwpline.combat.ammo.direct>[runner], ¡hay un enemigo fuerte al alcance de [gun]! ¡Que la próxima caja sea de munición buena si queda!</cwpline.combat.ammo.direct>
   <!-- 2.25.2: under fire, the way out ([sec] seconds the ship still has, [dir] one of the directions below) -->
   <cwpline.fight.losing>¡Así solo aguantaremos unos [sec] segundos! ¡Al timón, aléjate [dir]! ¡Sigan disparando y soldando! Si no resistimos, prepárense para abandonar el submarino.</cwpline.fight.losing>
   <cwpline.fight.losing.helm>¡Así solo aguantaremos unos [sec] segundos! Voy a alejarnos [dir]. ¡Sigan disparando y soldando! Si no resistimos, prepárense para abandonar el submarino.</cwpline.fight.losing.helm>

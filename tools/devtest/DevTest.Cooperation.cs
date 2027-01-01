@@ -71,6 +71,50 @@ namespace CrewWorkPriorities
             });
         }
 
+        /// <summary>Exercise the feed and both console views synchronously. Notices neither dispatch a hand nor create history.</summary>
+        private static void MedicineGoalScenario()
+        {
+            WorkKey Craft(int id) => new WorkKey(WorkKind.Job, id, (int)ErrandSource.Crafting);
+            bool Free(WorkKey k) => !WorkFeed.TryGet(k, out _) && !WorkFeed.Ended.ContainsKey(k) && Leases.Holder(k) == null;
+            var crew = Roster.Bots.Where(c => c != null && !c.Removed && !c.IsDead && WorldState.IsCrewSub(c.Submarine) &&
+                Free(Craft(c.ID)) && Free(new WorkKey(WorkKind.Help, c.ID))).Take(2).ToArray();
+            if (crew.Length < 2) { Check("救護分工：需要兩名沒有備藥與送藥工作的船員", false); return; }
+            var first = Craft(crew[0].ID);
+            var second = Craft(crew[1].ID);
+            var runner = new WorkKey(WorkKind.Help, crew[0].ID);
+            var normal = MedicalCrafting.NormalOffer(Craft(crew[0].Submarine.ID), 0, null);
+            var clinic = BoardKinds.GoalOf(normal.Key);
+            Check("救護分工：一般製藥仍歸診所，危急備藥不新增等候條件",
+                clinic.Kind == GoalKind.Clinic && clinic.Target == 0 &&
+                BoardKinds.RequirementOf(first).Condition == GoalCondition.None &&
+                BoardKinds.RequirementOf(runner).Condition == GoalCondition.None);
+            void Notice(WorkKey key, string label) =>
+                WorkFeed.Publish(new WorkOffer(key, label, "goals", 400f, clock: 30f, cls: WorkClass.Life, advisory: true));
+            try
+            {
+                Notice(first, "演練甲製藥");
+                Notice(second, "演練乙製藥");
+                Notice(runner, "演練甲送藥");
+                string a = BoardConsole.Command($"goals care #{first.Target}");
+                string b = BoardConsole.Command($"goals care #{second.Target}");
+                Check("救護分工：備藥與送藥同案，不串到另一名患者",
+                    a.Contains("演練甲製藥") && a.Contains("演練甲送藥") && !a.Contains("演練乙") &&
+                    b.Contains("演練乙製藥") && !b.Contains("演練甲"));
+                Notice(first, "演練甲取成品");
+                string report = BoardConsole.Command("emergency");
+                a = BoardConsole.Command($"goals care #{first.Target}");
+                Check("救護分工：同筆工作改取成品，緊急板仍各有一案",
+                    a.Contains("演練甲取成品") && !a.Contains("演練甲製藥") &&
+                    report.Contains($"急救 #{first.Target} ") && report.Contains($"急救 #{second.Target} ") &&
+                    report.Contains("演練甲取成品") && report.Contains("演練乙製藥") &&
+                    !BoardConsole.Command("goals clinic").Contains("演練甲"));
+            }
+            finally
+            {
+                foreach (var key in new[] { first, second, runner }) { WorkFeed.Resolve(key, WorkOutcome.Gone); }
+            }
+        }
+
         private static void CooperationScenario(string[] parts)
         {
             if (GameMain.GameSession?.GameMode?.Preset is not GameModePreset mode || mode.Identifier != "sandbox" ||
@@ -80,6 +124,7 @@ namespace CrewWorkPriorities
                 Log("goals 需要沒有真人、未整備且工作板有空位的沙盒");
                 return;
             }
+            if (parts.Contains("medicine")) { MedicineGoalScenario(); return; }
             WorkKey Job(int id, ErrandSource source) => new WorkKey(WorkKind.Job, id, (int)source);
             var lockDoor = PressureDoors.CloseKey(64001);
             var restore = Job(64001, ErrandSource.DoorRestore);

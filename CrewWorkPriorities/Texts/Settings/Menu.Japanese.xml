@@ -131,4 +131,49 @@
   <cwpmenu.cargo.yes>はい</cwpmenu.cargo.yes>
   <cwpmenu.cargo.no>いいえ</cwpmenu.cargo.no>
   <cwpmenu.cargo.later>見送る</cwpmenu.cargo.later>
+  <cwpmenu.compare.buy>購入前</cwpmenu.compare.buy>
+  <cwpmenu.compare.craft>製造前</cwpmenu.compare.craft>
+  <cwpmenu.compare.base>品質補正前の基本値</cwpmenu.compare.base>
+  <cwpmenu.compare.worn>装備中</cwpmenu.compare.worn>
+  <cwpmenu.compare.none>比較可能な装備なし</cwpmenu.compare.none>
+  <cwpmenu.compare.attribute>項目</cwpmenu.compare.attribute>
+  <cwpmenu.compare.new>候補</cwpmenu.compare.new>
+  <cwpmenu.compare.protection>防護部位のみの軽減率</cwpmenu.compare.protection>
+  <cwpmenu.compare.uncertain>完成品の品質は未確定</cwpmenu.compare.uncertain>
+  <cwpmenu.compare.head>頭部</cwpmenu.compare.head>
+  <cwpmenu.compare.torso>胴体</cwpmenu.compare.torso>
+  <cwpmenu.compare.limbs>四肢</cwpmenu.compare.limbs>
+  <cwpmenu.compare.body>全身</cwpmenu.compare.body>
+  <cwpmenu.compare.quality>品質レベル</cwpmenu.compare.quality>
+  <cwpmenu.compare.stack>携行スタック</cwpmenu.compare.stack>
+  <cwpmenu.compare.slots>スロット数</cwpmenu.compare.slots>
+  <cwpmenu.compare.bite>咬傷軽減</cwpmenu.compare.bite>
+  <cwpmenu.compare.blunt>打撲軽減</cwpmenu.compare.blunt>
+  <cwpmenu.compare.laceration>裂傷軽減</cwpmenu.compare.laceration>
+  <cwpmenu.compare.gunshot>銃創軽減</cwpmenu.compare.gunshot>
+  <cwpmenu.compare.burn>熱傷軽減</cwpmenu.compare.burn>
+  <cwpmenu.compare.bleeding>出血軽減</cwpmenu.compare.bleeding>
+  <cwpmenu.compare.explosion>爆傷軽減</cwpmenu.compare.explosion>
+  <cwpmenu.compare.pressure>耐圧深度</cwpmenu.compare.pressure>
+  <cwpmenu.compare.walk>歩行速度補正</cwpmenu.compare.walk>
+  <cwpmenu.compare.swim>水泳速度補正</cwpmenu.compare.swim>
+  <cwpmenu.compare.repair>修理速度補正</cwpmenu.compare.repair>
+  <cwpmenu.compare.weld>溶接速度</cwpmenu.compare.weld>
+  <cwpmenu.compare.cut>切断速度</cwpmenu.compare.cut>
+  <cwpmenu.compare.reach>有効距離</cwpmenu.compare.reach>
+  <cwpmenu.compare.interval>使用間隔</cwpmenu.compare.interval>
+  <cwpmenu.compare.hands>必要な手</cwpmenu.compare.hands>
+  <cwpmenu.compare.spread>熟練時の拡散</cwpmenu.compare.spread>
+  <cwpmenu.compare.pierce>武器の貫通率</cwpmenu.compare.pierce>
+  <cwpmenu.compare.power>武器ダメージ倍率</cwpmenu.compare.power>
+  <cwpmenu.compare.projectiles>発射弾数</cwpmenu.compare.projectiles>
+  <cwpmenu.compare.outfit>胴体と四肢</cwpmenu.compare.outfit>
+  <cwpmenu.compare.helm>操舵スキル</cwpmenu.compare.helm>
+  <cwpmenu.compare.mechanical>機械スキル</cwpmenu.compare.mechanical>
+  <cwpmenu.compare.electrical>電気スキル</cwpmenu.compare.electrical>
+  <cwpmenu.compare.medical>医療スキル</cwpmenu.compare.medical>
+  <cwpmenu.compare.weapons>武器スキル</cwpmenu.compare.weapons>
+  <cwpmenu.compare.move>移動速度補正</cwpmenu.compare.move>
+  <cwpmenu.compare.propel>推進速度補正</cwpmenu.compare.propel>
+  <cwpmenu.compare.workbonus>修理速度補正</cwpmenu.compare.workbonus>
 </infotexts>

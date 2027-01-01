@@ -3,7 +3,6 @@ using Barotrauma.Items.Components;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Globalization;
 using System.Linq;
 
 namespace CrewWorkPriorities
@@ -21,13 +20,10 @@ namespace CrewWorkPriorities
         /// <summary>Welding fuel in a cutter explodes.</summary>
         private static readonly Identifier WeldingFuel = "weldingtoolfuel".ToIdentifier();
         private static readonly Identifier[] Explosive = new[] { "weldingtoolfuel", "weldingfueltank", "incendiumfueltank" }.Select(s => s.ToIdentifier()).ToArray();
-        /// <summary>A drill barely scratches a hull.</summary>
-        private const float HullCutting = -0.3f;
         private const float FuelLeft = 10f;
         private const int MaxSpares = 3;
         private const double AboardTime = 5.0;
 
-        private static Dictionary<ItemPrefab, float> drains => Mine.drains;
         private static Dictionary<ItemPrefab, (bool Found, double Until)> aboard => Mine.aboard;
 
         /// <summary>
@@ -38,7 +34,7 @@ namespace CrewWorkPriorities
             item != null && !item.Removed && item.Condition > 0f && item.HasTag(Tag) && !item.HasTag(Weapon) && item.AllowedSlots.Contains(InvSlotType.Any) &&
             item.GetComponent<RepairTool>() is RepairTool tool && tool.StructureFixAmount < 0f && tool.HitItems && tool.DeattachSpeed > 0f;
 
-        internal static bool CutsHull(Item item) => Is(item) && item.GetComponent<RepairTool>().StructureFixAmount <= HullCutting;
+        internal static bool CutsHull(Item item) => Is(item) && item.GetComponent<RepairTool>().StructureFixAmount <= ItemFacts.HullCutting;
 
         private static List<RelatedItem> Needs(Item tool) =>
             tool.GetComponent<RepairTool>() is RepairTool t && t.RequiredItems.TryGetValue(RelatedItem.RelationType.Contained, out var list) && list.Count > 0 ? list : null;
@@ -75,26 +71,10 @@ namespace CrewWorkPriorities
         internal static float Speed(Item tool) =>
             tool.GetComponent<RepairTool>() is RepairTool t ? t.DeattachSpeed * (1f + tool.GetQualityModifier(Quality.StatType.RepairToolDeattachTimeMultiplier)) : 0f;
 
-        /// <summary>Condition its fuel loses per second of cutting (0: unknown or none).</summary>
-        private static float Drain(Item tool)
-        {
-            if (drains.TryGetValue(tool.Prefab, out float known)) { return known; }
-            float drain = 0f;
-            foreach (var e in tool.Prefab.ConfigElement?.Element.Descendants() ?? Enumerable.Empty<System.Xml.Linq.XElement>())
-            {
-                string Value(string name) => e.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase))?.Value;
-                if (!e.Name.LocalName.Equals("StatusEffect", StringComparison.OrdinalIgnoreCase) || e.Parent?.Name.LocalName.Equals("RepairTool", StringComparison.OrdinalIgnoreCase) != true ||
-                    Value("type")?.Equals("OnUse", StringComparison.OrdinalIgnoreCase) != true || Value("setvalue") == "true" ||
-                    (Value("target") ?? Value("targettype"))?.Contains("Contained", StringComparison.OrdinalIgnoreCase) != true) { continue; }
-                if (float.TryParse(Value("condition"), NumberStyles.Float, CultureInfo.InvariantCulture, out float v) && v < 0f) { drain = Math.Max(drain, -v); }
-            }
-            return drains[tool.Prefab] = drain;
-        }
-
         /// <summary>How many full ones to take along besides the one inside, to cut <paramref name="seconds"/> worth of minerals.</summary>
         internal static int Spares(Item tool, float seconds)
         {
-            float drain = Drain(tool);
+            float drain = ItemCatalog.Of(tool)?.SupplyDraw ?? 0f;
             if (drain <= 0f || Needs(tool) == null) { return 0; }
             // Half as much again for aiming.
             float each = 100f / drain;

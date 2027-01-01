@@ -42,6 +42,8 @@ namespace CrewWorkPriorities
         public readonly Item ThenWear;
         /// <summary>2.26.2: the crewmate who wears <see cref="Target"/>: the two swap what they wear in the slot (null: it lies somewhere).</summary>
         public Character With;
+        /// <summary>Reappraise a donation once more immediately before changing clothes.</summary>
+        internal Func<bool> ConfirmYield;
         /// <summary>What the trip is for (Outfit's swap by default).</summary>
         public ClothesPurpose Purpose = ClothesPurpose.Peace;
         /// <summary>A reason to stop now (null: go on), asked every frame.</summary>
@@ -165,6 +167,7 @@ namespace CrewWorkPriorities
                     CalledOff = Abandon = true;
                     return;
                 }
+                if (ConfirmYield != null && !ConfirmYield()) { CalledOff = Abandon = true; return; }
                 Failure = Outfit.PutOn(character, Target, Slot, out Old);
                 if (Failure == null)
                 {
@@ -227,7 +230,11 @@ namespace CrewWorkPriorities
                 () => new AIObjectiveEscortReach(character, objectiveManager, With,
                     () => character.SelectedCharacter == null && With.SelectedCharacter == null && character.CanSeeTarget(With) &&
                         Microsoft.Xna.Framework.Vector2.DistanceSquared(character.WorldPosition, With.WorldPosition) < AIObjectiveHandOver.HandRange * AIObjectiveHandOver.HandRange,
-                    () => (Failure = Outfit.Exchange(character, With, Slot, Target, out Old)) == null,
+                    () =>
+                    {
+                        if (ConfirmYield != null && !ConfirmYield()) { CalledOff = true; return false; }
+                        return (Failure = Outfit.Exchange(character, With, Slot, Target, out Old)) == null;
+                    },
                     45f, AIObjectiveHandOver.HandRange * 0.6f),
                 onCompleted: () =>
                 {
@@ -236,7 +243,7 @@ namespace CrewWorkPriorities
                 },
                 onAbandon: () =>
                 {
-                    Failure ??= $"沒碰到 {With.Name}";
+                    if (!CalledOff) { Failure ??= $"沒碰到 {With.Name}"; }
                     Abandon = true;
                 });
         }

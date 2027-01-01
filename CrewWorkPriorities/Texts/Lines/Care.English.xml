@@ -79,4 +79,7 @@
   <cwpline.care.cpr>I'm doing CPR on [patient]!</cwpline.care.cpr>
   <cwpline.care.delivered>I handed [item] to [patient].</cwpline.care.delivered>
   <cwpline.care.moved>I moved [patient] to [room].</cwpline.care.moved>
+  <cwpline.care.runner.handoff>[runner], I'm taking over for [p]. Bring the [item] to me!</cwpline.care.runner.handoff>
+  <cwpline.care.runner.handoffrelay>[runner], [medic] is treating [p] now. Take the [item] to [medic]!</cwpline.care.runner.handoffrelay>
+  <cwpline.care.runner.handoffack>Got it, taking the [item] to [medic]!</cwpline.care.runner.handoffack>
 </infotexts>

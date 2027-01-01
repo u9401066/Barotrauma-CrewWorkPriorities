@@ -21,13 +21,10 @@ namespace CrewWorkPriorities
             public int CarrySourceFlips;
             public string CarrySourceSample = "";
             public readonly Dictionary<int, BoardJob> followJobs = new Dictionary<int, BoardJob>();
-            public readonly Dictionary<int, double> followEnded = new Dictionary<int, double>();
             public readonly Dictionary<int, (bool Takes, double At)> vanillaTakes = new Dictionary<int, (bool, double)>();
-            public readonly Dictionary<int, (string Then, long Print)> visited = new Dictionary<int, (string, long)>();
             public int FollowUps;
             public int FollowUpsDone;
             public readonly HashSet<int> published = new HashSet<int>();
-            public readonly HashSet<int> reached = new HashSet<int>();
             public readonly Dictionary<Identifier, Facts> facts = new Dictionary<Identifier, Facts>();
             public int ntVanilla = -1;
             public readonly Dictionary<int, Plan> plans = new Dictionary<int, Plan>();

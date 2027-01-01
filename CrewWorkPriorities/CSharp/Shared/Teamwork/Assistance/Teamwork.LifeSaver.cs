@@ -81,19 +81,23 @@ namespace CrewWorkPriorities
             double now = GameClock.Now;
             string key = LifeSaverKey(patient);
             // A stopped run waiting for Settle doesn't count (a relieved runner's run, cancelled before the new runner's).
-            if (jobs.FirstOrDefault(j => j.Key == key && !j.Objective.Abandon && !j.Objective.IsCompleted) is Job running) { return running.Objective as AIObjectiveHandOver; }
+            if (jobs.FirstOrDefault(j => j.Key == key && !j.Objective.Abandon && !j.Objective.IsCompleted) is Job running)
+            {
+                if (running.Helper == runner && running.Client == rescuer) { return running.Objective as AIObjectiveHandOver; }
+                CancelLifeSaver(patient, "救護人員換手", running.Helper);
+            }
             // The board's pick is the Help lease's grant, which the clearing paces: a lease handed on within the first run's 5 s
             // stops that run and starts this one (2.22.9 review, spec-14: the direct path and its cooldown are gone).
             var match = Resuscitation.DeliveryMatch(ids);
             var ask = SupplyAsk.Runner(runner, rescuer, patient, Resuscitation.HelpKey(patient));
             Item item = null;
             Character helper = null;
-            // Its own pocket, or a crewmate's (asked in a fight too).
-            if (runner.Inventory?.FindItem(i => match(i) && !DivingGear.IsDivingGear(i.Container), recursive: true) is Item own) { helper = runner; item = own; }
-            else if (Lending.LifeSaverLender(rescuer, match, out var lent) is Character lender && lender != patient && runner == lender)
+            // The runner has the lease now. Recheck its own offer without asking the roster to free it again.
+            if (runner != patient && runner != rescuer && Awareness.KnowsGearNeed(runner, rescuer) &&
+                runner.Inventory?.FindItem(i => Lending.MayLend(runner, rescuer, i, match), recursive: true) is Item own)
             {
-                helper = lender;
-                item = lent;
+                helper = runner;
+                item = own;
             }
             else if (preferred != null && !preferred.Removed && preferred.GetRootInventoryOwner() is not Character && match(preferred) &&
                 SupplySource.Judge(preferred, ask) == SupplyMiss.None && Usable(runner, rescuer, patient) && preferred.IsInteractable(runner))
@@ -112,7 +116,10 @@ namespace CrewWorkPriorities
             var claim = Resuscitation.HelpKey(patient);
             bool loose = item.GetRootInventoryOwner() is not Character;
             if (loose && !SupplySource.Claim(item, claim)) { return null; }
-            var objective = new AIObjectiveHandOver(helper, ai.ObjectiveManager, item, rescuer, LifeSaverPriority);
+            AIObjectiveHandOver objective = null;
+            objective = new AIObjectiveHandOver(helper, ai.ObjectiveManager, item, rescuer, LifeSaverPriority,
+                loose ? null : () => Lending.MayLend(helper, objective.Recipient, item, match),
+                stillWanted: () => Resuscitation.HelpRecipient(patient, objective.Recipient));
             Start(Kind.MedicSupply, key, helper, rescuer, item, objective, $"{SupplySource.Name(item)}（救 {patient.Name}）", LifeSaverCooldown, now);
             if (!ai.ObjectiveManager.Objectives.Contains(objective))
             {
@@ -125,6 +132,42 @@ namespace CrewWorkPriorities
                 ? $"[CWP 協作] 醫療補給：{helper.Name} 替 {patient.Name} 從碼頭另一側拿 {SupplySource.Name(item)} → 送到 {Room(rescuer)} 給 {rescuer.Name}"
                 : $"[CWP 協作] 醫療補給：{rescuer.Name} 在 {Room(rescuer)} 替 {patient.Name} {(airway ? "準備通氣" : "CPR")} → {helper.Name} 把 {SupplySource.Name(item)} 送過去", Color.LightBlue);
             return objective;
+        }
+
+        /// <summary>Bind a spoken change to this exact job. Only a confirmed delivery can change the hand and the receipt.</summary>
+        internal static bool PassLifeSaver(Character patient, Character next, AIObjectiveHandOver run, Func<bool> wanted, Action changed, double until)
+        {
+            if (!Settings.Enabled || run == null || run.AwaitingRecipient != null || patient == null || next == null ||
+                next == run.Recipient || next == patient || next == run.character || wanted == null || changed == null) { return false; }
+            var job = jobs.FirstOrDefault(j => j.Objective == run && j.Key == LifeSaverKey(patient));
+            if (job == null) { return false; }
+            var old = run.Recipient;
+            var runner = job.Helper;
+            var item = run.Item;
+            bool Current() => Settings.Enabled && !job.Lapsed && job.Client == old && job.Target == item &&
+                run.Recipient == old && !run.Done && !run.Abandon && !run.IsCompleted && !item.Removed && !patient.Removed &&
+                !patient.IsDead && Speech.HandoffBot(next) && Speech.HandoffBot(runner) && jobs.Contains(job) &&
+                runner.AIController is HumanAIController ai && Executor.Alive(ai.ObjectiveManager, run) && wanted();
+            if (!Current()) { return false; }
+            string name = SupplySource.Name(item);
+            string call = Lines.Get("care.runner.handoff", "[runner]，我接手救[p]了，[item]改送給我！",
+                ("runner", runner.DisplayName), ("p", patient.DisplayName), ("item", name));
+            string relay = Lines.Get("care.runner.handoffrelay", "[runner]，[medic]接手救[p]了，[item]改送給[medic]！",
+                ("runner", runner.DisplayName), ("medic", next.DisplayName), ("p", patient.DisplayName), ("item", name));
+            string id = $"cwpcarehandoff{patient.ID}";
+            if (!Speech.TryHandoff(next, runner, Topic.Medic, call, id, Current, Heard, relay)) { return false; }
+            run.AwaitingRecipient = () => GameClock.Now < until && Speech.HasPendingHandoff(runner, Topic.Medic, id);
+            return true;
+
+            void Heard()
+            {
+                if (!Current() || !run.Redirect(old, next)) { return; }
+                job.Client = next;
+                changed();
+                Journal.Note(Journal.Handover, $"{patient.Name} 換主救，{runner.Name} 將 {name} 改送給 {next.Name}");
+                Speech.Say(runner, Talk.Help, Topic.Medic, Lines.Get("care.runner.handoffack", "收到，[item]改送給[medic]！",
+                    ("item", name), ("medic", next.DisplayName)), $"cwpcarehandoffack{patient.ID}", 5f, delay: 0.5f, type: null, fresh: true);
+            }
         }
 
         /// <summary>

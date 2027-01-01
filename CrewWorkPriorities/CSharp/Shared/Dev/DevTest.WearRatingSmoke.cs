@@ -113,11 +113,11 @@ namespace CrewWorkPriorities
             {
                 wearSweepRound = WorldState.RoundStart;
                 CrewWorkPriorities.Log.Line($"[CWP 裝備] 評分掃描：穿戴物 {prefabs.Count} 種（{string.Join("、", classes.OrderByDescending(c => c.Value).Select(c => $"{c.Key} {c.Value}"))}）、" +
-                    $"負防護 {negative.Count}、耐久相關 {dependent.Count}、防危害 {hazard.Count}、EA 外衣護甲 {ea.Count}（機制：戰備換裝）", Color.LightBlue);
+                    $"負防護 {negative.Count}、狀態值相關 {dependent.Count}、防危害 {hazard.Count}、EA 外衣護甲 {ea.Count}（機制：戰備換裝）", Color.LightBlue);
             }
             if (!Listing) { return; }
             Log($"  裝備評分：負防護（{negative.Count}）{Few(negative)}");
-            Log($"  裝備評分：防護隨耐久變的（{dependent.Count}，照耐久打折）{Few(dependent)}");
+            Log($"  裝備評分：有狀態值條件的護甲（{dependent.Count}）{Few(dependent)}");
             Log($"  裝備評分：防危害（輻射 ≤ 0.5 或給防護標籤 {string.Join("、", guardTags.Keys.Select(t => t.Value))}；只列出，2.21.3 不換）（{hazard.Count}）{Few(hazard)}");
             Log($"  裝備評分：Enhanced Armaments 外衣護甲（{ea.Count}）{Few(ea)}");
         }
@@ -249,19 +249,36 @@ namespace CrewWorkPriorities
             return parts.Count == 0 ? null : string.Join("；", parts.Distinct());
         }
 
-        /// <summary>IC3 on the live items: single-slot armour at or below brokenat % is never a combat pick; below 25 % has the report text.</summary>
+        /// <summary>
+        /// Even at the strongest cutoff, an ordinary armour with no conditional effects must stay eligible.
+        /// Check actual low-condition gear separately against its refusal and the message on removal.
+        /// </summary>
         private static void WornOutEdge()
         {
-            var armour = Item.ItemList.Where(i => !i.Removed && Outfit.CombatSlot(i) != InvSlotType.None && Outfit.Broken(i, Outfit.BrokenAtDefault)).ToList();
-            if (armour.Count == 0) { return; }
-            var wrong = armour.Where(i => Outfit.CombatRefusal(i, ThreatMix.Boarders, Outfit.BrokenAtDefault) == null || Outfit.WornOutText(i) == null)
-                .Select(i => $"{i.Name}（{i.ConditionPercentage:0}%）").ToList();
-            Sweep($"裝備評分 IC3 耐久 ≤ {Outfit.BrokenAtDefault:0}% 的護甲不會當戰甲、換下時會回報", wrong, armour.Count, "件");
+            var wrong = new List<string>();
+            int tested = 0;
+            foreach (var item in Item.ItemList)
+            {
+                if (item.Removed || Outfit.CombatSlot(item) == InvSlotType.None) { continue; }
+                if (!Outfit.EffectsOf(item.Prefab, item).Any(effect => effect?.HasConditions == true))
+                {
+                    tested++;
+                    if (Outfit.Broken(item, 100f) || Outfit.WornOutText(item) != null || Outfit.Condition(item) != 1f) { wrong.Add(ItemLabel(item.Prefab)); }
+                }
+                else if (item.ConditionPercentage <= Outfit.BrokenAtDefault && Outfit.ConditionDependent(item.Prefab, item, out _))
+                {
+                    tested++;
+                    if (Outfit.CombatRefusal(item, ThreatMix.Boarders, Outfit.BrokenAtDefault) == null || Outfit.WornOutText(item) == null)
+                    {
+                        wrong.Add($"{item.Name}（{item.ConditionPercentage:0}%）");
+                    }
+                }
+            }
+            if (tested > 0) { Sweep("裝備評分 IC3 只對有效果條件的護甲套用剩餘量門檻和回報", wrong, tested, "件"); }
         }
 
         /// <summary>
-        /// The real crew's armour candidates with their reasons (firstpick's fighters; = S-CC 3's list once CombatRoles is merged):
-        /// no caregiver or fixer is one (IB8); the items kept for them now are listed.
+        /// Armour candidates, including security covering as acting medic. Regular caregivers and fixers stay light.
         /// </summary>
         private static void FightersEdge()
         {
@@ -273,8 +290,12 @@ namespace CrewWorkPriorities
             {
                 bool yes = Outfit.Fighter(c, out string why);
                 words.Add($"{c.Name}：{(yes ? "是" : "否")}（{why}）");
-                bool light = WorldState.IsCaregiver(c) || c.Info?.Job?.PrimarySkill?.Identifier.Value is "mechanical" or "electrical";
+                // A security officer covering a missing medic still has a security post. Test the exception in both directions.
+                bool actingGuard = WorldState.ActingMedic == c && CombatRoles.IsSecurityJob(c);
+                bool light = c.IsMedic || (WorldState.IsCaregiver(c) && !actingGuard) ||
+                    c.Info?.Job?.PrimarySkill?.Identifier.Value is "mechanical" or "electrical";
                 if (yes && light) { wrong.Add($"{c.Name}（{why}）"); }
+                if (actingGuard && !light) { Check("裝備評分 firstpick：安全官代理醫師時仍可領戰甲", yes, $"{c.Name}（{why}）"); }
             }
             Sweep("裝備評分 firstpick：醫官／技師不是戰甲候選", wrong, bots.Count, "個 bot");
             if (!Listing) { return; }

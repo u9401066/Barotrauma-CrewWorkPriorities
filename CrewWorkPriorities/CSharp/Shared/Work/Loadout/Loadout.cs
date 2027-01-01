@@ -188,14 +188,7 @@ namespace CrewWorkPriorities
             foreach (var entry in profile.Carry.Cast<GearEntry>().Concat(profile.Wear))
             {
                 if (entry.Fill.Length == 0 || !WorldState.Holds(entry.When)) { continue; }
-                foreach (var tool in character.Inventory.FindAllItems(entry.Matches, recursive: true))
-                {
-                    if (!NeedsFill(entry, tool, out var container)) { continue; }
-                    // A caregiver's scanner: a crewmate brings the cell first (HealthScanner, Recharge).
-                    if (HealthScanner.WaitsForBattery(character, tool)) { break; }
-                    if (CarriesFill(character, entry, container) || Aboard(entry, true, now, character)) { Consider(entry, true, entry.Priority - 1f, tool, container); }
-                    break;
-                }
+                if (FindFill(character, entry, now, out var tool, out var container)) { Consider(entry, true, entry.Priority - 1f, tool, container); }
             }
 
             if (TryUpgrade(manager, character, profile, state, bestPriority, now)) { return; }

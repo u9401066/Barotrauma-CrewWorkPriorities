@@ -6,6 +6,7 @@
   <cwpline.order.kit>Para el viaje tenemos [have]/[need] de [item].</cwpline.order.kit>
   <cwpline.order.missing>Me falta [item] y no hay repuestos.</cwpline.order.missing>
   <cwpline.order.quality>Mi [item] tiene calidad [old]. Podemos fabricar uno de calidad [new] o superior.</cwpline.order.quality>
+  <cwpline.order.tool>[item] obtiene [new] puntos para trabajar en el casco. Mi [old] obtiene [before]. Comparé rendimiento, alcance y consumo.</cwpline.order.tool>
   <cwpline.order.value>Según la valoración del equipo, [item] supera a mi [old] ([new] frente a [before]).</cwpline.order.value>
   <cwpline.order.rank>Para mi puesto tiene prioridad [item]. Ahora uso [old].</cwpline.order.rank>
   <cwpline.order.ask>[why] Hay materiales suficientes ([parts]). ¿Fabricamos [item] ×[n]?</cwpline.order.ask>
@@ -17,4 +18,21 @@
   <cwpline.order.ready>[who], tu pedido de [item] está listo en [machine].</cwpline.order.ready>
   <cwpline.order.got>Ya he recogido [item]. Gracias.</cwpline.order.got>
   <cwpline.outfit.stocked>No tengo bolsa. ¿Puedo coger [bag] con su contenido? Lleva [items].</cwpline.outfit.stocked>
+  <cwpline.care.salvage.ask>Faltan materiales para fabricar [medicine]. ¿Desmontamos una unidad de [source] para obtener [part] ×[n]? Se destruirá el objeto original.</cwpline.care.salvage.ask>
+  <cwpline.care.craft.ask>[patient] necesita [item]. ¿Fabricamos un lote con [parts]?</cwpline.care.craft.ask>
+  <cwpline.care.craft.last>Se agotará uno de los materiales.</cwpline.care.craft.last>
+  <cwpline.care.craft.patient>El paciente</cwpline.care.craft.patient>
+  <cwpline.order.longgun>No tengo un arma larga y tampoco hay ninguna en los armarios comunes a mi alcance. Tenemos [ammo] para [item].</cwpline.order.longgun>
+  <cwpline.order.spareammo>No tenemos munición de reserva para [gun]. Recomiendo fabricar un lote de [item] compatible.</cwpline.order.spareammo>
+  <cwpline.order.prepareammo>Falta un arma larga y tampoco hay munición para [gun]. Primero preparemos [item]. Te preguntaré por el arma aparte.</cwpline.order.prepareammo>
+  <cwpline.order.armblocked>No hay armas largas disponibles. Revisa si hay munición compatible y materiales en la armería.</cwpline.order.armblocked>
+  <cwpline.escort.return.ask>Descontando el regreso y la reserva de oxígeno, nos quedan unos [seconds] segundos. ¿Volvemos juntos?</cwpline.escort.return.ask>
+  <cwpline.escort.return.yes>Entendido, volvemos al submarino. Quienes estén prestando auxilio, protejan primero a los heridos.</cwpline.escort.return.yes>
+  <cwpline.loan.welder>Te vi con un soldador. ¿Me lo prestas para sellar la brecha en [room]? Dámelo en mano y te lo devolveré.</cwpline.loan.welder>
+  <cwpline.loan.wanted>Hay una brecha en [room]. ¿Puede alguien darle un soldador en mano a [bot]? Se devolverá al terminar.</cwpline.loan.wanted>
+  <cwpline.loan.hand>Dame ese soldador en mano, por favor.</cwpline.loan.hand>
+  <cwpline.loan.back>Te he devuelto el soldador. Está a tus pies.</cwpline.loan.back>
+  <cwpline.repair.help.ask>Sé reparar [item]. ¿Quieres que me encargue? Si aceptas, suelta el equipo.</cwpline.repair.help.ask>
+  <cwpline.repair.help.done>[item] vuelve a funcionar.</cwpline.repair.help.done>
+  <cwpline.repair.help.missing>Me faltan herramientas o piezas. Aún hay que reparar [item].</cwpline.repair.help.missing>
 </infotexts>

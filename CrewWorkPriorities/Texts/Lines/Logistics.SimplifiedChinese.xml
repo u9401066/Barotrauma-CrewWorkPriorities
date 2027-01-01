@@ -75,4 +75,7 @@
   <cwpline.storage.cab.nobody>别动</cwpline.storage.cab.nobody>
   <cwpline.storage.locked>[cabinet]（[room]）我们没有人打得开，[item]没地方放。</cwpline.storage.locked>
   <cwpline.storage.locked.few>[cabinet]（[room]）只有我们 [n] 个人打得开，敌人来时其他人拿不到里面的武器。把它解锁，或指定一个没上锁的柜子放武器。</cwpline.storage.locked.few>
+  <cwpline.teamwork.fuel.stop>[runner]，我这里不用再送焊枪燃料了！</cwpline.teamwork.fuel.stop>
+  <cwpline.teamwork.fuel.relay>[runner]，[worker]说不用再送焊枪燃料了！</cwpline.teamwork.fuel.relay>
+  <cwpline.teamwork.fuel.ack>收到，[worker]，我不送燃料了。</cwpline.teamwork.fuel.ack>
 </infotexts>

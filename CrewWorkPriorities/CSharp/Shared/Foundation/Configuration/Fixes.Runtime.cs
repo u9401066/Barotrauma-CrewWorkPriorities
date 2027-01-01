@@ -43,6 +43,8 @@ namespace CrewWorkPriorities
         /// are taken away at their source (ContentFixes.AtSource). Read when CWP is loaded. Off: the game's console, no file.
         /// </summary>
         public static readonly Switch QuietF3 = Add("RuntimeFixes", "quietf3", false, "F3 收起雜訊");
+        /// <summary>gearcompare: local client tooltip for equipment at stores and fabricators. No changes to purchases, recipes or crew decisions.</summary>
+        public static readonly Switch GearCompare = Add("RuntimeFixes", "gearcompare", true, "商店與製造裝備比較");
         /// <summary>
         /// settingsmenu (2.22.3 C0, SPEC §6; K1): the "CWP 設定" button in the pause menu on this machine (read per machine at
         /// launch, the server too since the 2.22.3 review: it answers reason=disabled when its own was off at launch).

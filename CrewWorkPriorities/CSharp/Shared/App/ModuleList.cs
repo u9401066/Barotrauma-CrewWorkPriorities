@@ -31,6 +31,8 @@ namespace CrewWorkPriorities
             ModSettingsTab.Register(),
             // 2.27.0: F3 shows each kind of line once (its patch stays when CWP is disabled; the setting is read at the load).
             QuietConsole.Register(),
+            // Local comparison of previewed items. Inventory and shop state stay with vanilla.
+            GearCompare.Register(),
 #endif
             // 2.24.0: every player is sent the crew's lines in his own language (the chat's per-receiver hook).
             SpokenLines.Register(),

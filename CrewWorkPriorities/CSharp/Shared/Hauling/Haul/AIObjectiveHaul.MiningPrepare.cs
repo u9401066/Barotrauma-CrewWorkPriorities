@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
                 {
                     AllowStealing = false,
                     SpeakIfFails = false,
-                    ItemFilter = i => i.GetRootInventoryOwner() == character || (i.ConditionPercentage >= 80f && Loadout.IsRestockSource(i, character) && Storage.MayTakeFrom(i.Container))
+                    ItemFilter = i => i.ConditionPercentage >= 80f && Loadout.RefillSource(character, i)
                 });
             }
             // The cutter, the tanks and the bag took some of the room again.
@@ -189,6 +189,8 @@ namespace CrewWorkPriorities
             {
                 ItemCount = 1,
                 ConditionLevel = condition,
+                checkInventory = false,
+                GetItemFetchPriority = i => Loadout.CanFetchFill(character, i, into, null, condition) ? 1f : 0f,
                 RemoveExistingWhenNecessary = true,
                 RemoveExistingPredicate = removeOld,
                 AllowToFindDivingGear = false

@@ -26,7 +26,17 @@ namespace CrewWorkPriorities
             // What a player made, or had made, is his for a while: the take gate asks.
             TakeGate.PlayerMade = PlayerMade;
             TakeGate.MadeFor = MadeFor;
-            return new Module("製造管理") { Tick = (m, c) => Update(), Release = Unhook };
+            return new Module("製造管理")
+            {
+                Tick = (m, c) => Update(),
+                Release = Unhook,
+                Patches = p =>
+                {
+                    p.Patch(typeof(Fabricator), nameof(Fabricator.RefreshAvailableIngredients), typeof(Fabrication), postfix: nameof(LimitInputs));
+                    p.Patch(typeof(Fabricator), nameof(Fabricator.GetSortedSuitableIngredients), typeof(Fabrication), postfix: nameof(OrderedInputs));
+                    p.Patch(typeof(Fabricator), nameof(Fabricator.CancelFabricating), typeof(Fabrication), postfix: nameof(EndInputs));
+                }
+            };
         }
 
         private static readonly Identifier DontTakeItems = "donttakeitems".ToIdentifier();
@@ -231,6 +241,8 @@ namespace CrewWorkPriorities
             // The station's property is never an ingredient nor deconstructed (2.20.6 ownership), even carried aboard.
             if (!HomeScope.MaySalvage(HomeScope.SalvageOrigin(item))) { return false; }
             if (item.GetRootInventoryOwner() == bot) { return true; }
+            // A supply errand owns this exact copy until pickup or release. Crafting never owns its key.
+            if (SupplySource.Claimed(item, out _)) { return false; }
             if (!InFabricator(item) && !Salvaged(item) && (!Loadout.IsRestockSource(item, bot, evenBanned: salvage) || Armory.IsLocked(item, bot) || NoTake(item))) { return false; }
             // Stored or lying aboard; in our station only what the crew made in its fabricator (2.20.6).
             return WorldState.IsCrewSub(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine) || (InFabricator(item) && Ours(item));

@@ -200,7 +200,7 @@ namespace CrewWorkPriorities
             if (sorties.ContainsKey(c) || Of(c) != null) { return Appraisal.Blocked("已經在護衛別人"); }
             bool suited = HumanAIController.HasDivingSuit(c, OutsideRescue.MinTank, true, true);
             if (!suited && !OutsideRescue.SuitObtainable(c)) { return Appraisal.Blocked("沒有能穿的潛水衣"); }
-            bool gun = c.Inventory?.FindItem(i => Weapons.IsWeapon(i) && Weapons.Get(i).Ranged, recursive: true) != null;
+            bool gun = Armory.FieldGun(c) != null;
             float score = c.GetSkillLevel(Tags.WeaponsSkill) + (gun ? 30f : 0f) + (suited ? 15f : 0f)
                 - (Gunnery.HoldsPost(c) ? 40f : 0f) - (c.Info?.Job?.Prefab?.Identifier == CaptainJob ? 50f : 0f)
                 - Math.Min(Vector2.Distance(c.WorldPosition, charge.WorldPosition) / 100f, 30f) + (near ? 100f : 0f);

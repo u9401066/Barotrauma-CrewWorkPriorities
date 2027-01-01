@@ -27,8 +27,8 @@ namespace CrewWorkPriorities
             ("brackets", "", "滅火器架一個空、一個快用完：有沒有補好", BracketsScenario),
 
             // The escort order: getting ready, getting out, getting back (DevTest.EscortPrep)
-            ("production", "", "空沙盒測試船員請製、派工、出料與領取", ProductionScenario),
-            ("goals", "", "空沙盒驗證並行分工、解除前置與撤回戰備", CooperationScenario),
+            ("production", "[tools|parallel|armory [empty]] [kit=id] [sample=id]", "空沙盒測試請製與領取，或驗證焊槍補給及小包借物", ProductionScenario),
+            ("goals", "[medicine]", "空沙盒驗證並行分工、解除前置與撤回戰備", CooperationScenario),
             ("stationwalk", "[combat] [care]", "空沙盒的友善任務站：三名護衛和一名救護自行過門，追蹤接敵、治療、歸隊", StationWalk),
             ("escortkit", "[guard|assist]", "口袋全滿、沒有袋子的新人接到陪同命令：準備得完嗎", EscortkitScenario),
             ("escortspace", "", "要求空出的格子比身上有的還多：留下什麼、會不會又補回來", EscortspaceScenario),
@@ -60,6 +60,9 @@ namespace CrewWorkPriorities
             // Trouble aboard (DevTest.Crisis, .Medical)
             ("wounded", "", "工作中的 bot 大量出血、剩約 20%：會不會放下工作去找醫師", WoundedScenario),
             ("medic", "", "醫師身上沒藥、旁邊有人流血：有沒有人送藥來", MedicScenario),
+            ("medhandoff", "[stale]", "無真人沙盒，至少四人，救護換手時原送藥員改交新主救。stale 在收訊前撤回", MedHandoffScenario),
+            ("handoff", "", "無真人沙盒，至少四人，驗證聽見者、沒聽見的人和收件人碰面", HandoffScenario),
+            ("fuelrelay", "[near|remote|reserve]", "無真人沙盒，兩名以上同隊船員。遠端取消或碰面重查焊槍燃料，驗證未盜用備品", FuelRelayScenario),
             ("forecast", "", "各種傷、沒人治療：每 10 秒預測一次，和真正昏迷、死亡的時間差多少", ForecastTest),
             ("triage", "[off] [swap]", "醫師和兩個倒下的人：先救剩下時間少的嗎；off：不看預測", p => TriageTest(p.Contains("off"), p.Contains("swap"))),
             ("fuel", "[same|heavy|double|keep]", "快用完的燃料棒：該換、換成重的、多了一支要拿出來、不該換", FuelScenario),
@@ -99,6 +102,8 @@ namespace CrewWorkPriorities
             ("knock", "", "沒人看得到的房間外殼被撞：誰聽到、有沒有人去看", p => NoiseScenario(p, blast: false)),
             ("check", "", "有通海的艙口開著、有人受傷：出航檢查有沒有說", CheckScenario),
             ("boss", "[物種]", "船右邊有一隻 BOSS：從潛望鏡看到後有沒有進入 BOSS 戰", BossScenario),
+            ("gunorders", "[low]", "Humpback 上砲缺彈，右上方有強敵，核對剛素彈箱去向。low 只給 1% 剛素彈，應補普通彈", GunOrderScenario),
+            ("gunrelay", "[stale|late]", "無真人沙盒，Humpback 8 名船員。當面轉令後裝剛素箱。stale 轉令前移除強敵，仍送普通彈。late 等開始找普通彈才遇敵，原送彈員改送剛素箱", p => GunOrderScenario(p, relay: true)),
             ("battle", "[物種] [數量]", "船的四周都有怪：有沒有去操作面向牠們的砲塔", BattleScenario),
 
             // A team in a site (DevTest.Expedition, .SiteTrouble, .SiteFights). What the round has: "cwp:site" before it starts.

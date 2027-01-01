@@ -115,11 +115,11 @@
   <cwplog.c0c243ed>玩家還在外面</cwplog.c0c243ed>
   <!-- Logistics/Departure/Departure.Recall.cs -->
   <cwplog.0d236f6e>；被命令的 [0] 人不叫</cwplog.0d236f6e>
+  <cwplog.1e95da7c>召回（[0]）：在船外 [1] 人 → 待核對回船 [2] 人[3][4][5][6]；急救與緊急供氧等交接，其他站務最多再做 [7] 秒</cwplog.1e95da7c>
   <cwplog.37d3b5b7>出港 (b)：[0] 是玩家或照命令做事，卻拿到回船的工作</cwplog.37d3b5b7>
   <cwplog.62563ba0>；玩家 [0] 人只點名</cwplog.62563ba0>
   <cwplog.641053eb>；自己出擊支援的 [0] 人不叫</cwplog.641053eb>
   <cwplog.a841726d>；倒下的 [0] 人不叫</cwplog.a841726d>
-  <cwplog.c42b9f2e>召回（[0]）：在船外 [1] 人 → 工作板派回船 [2] 人[3][4][5][6]；救命的工作最多再做 [7] 秒</cwplog.c42b9f2e>
   <!-- Logistics/Departure/Departure.Steps.cs -->
   <cwplog.44fa0fb7>出航安全檢查</cwplog.44fa0fb7>
   <!-- Logistics/Departure/Departure.cs -->
@@ -268,8 +268,6 @@
   <cwplog.78c558d2>夠</cwplog.78c558d2>
   <cwplog.9d51b7ed>不夠</cwplog.9d51b7ed>
   <cwplog.d978f08e>電過不來</cwplog.d978f08e>
-  <!-- Logistics/Outfit/Outfit.Durability.cs -->
-  <cwplog.6687f600>[0] 耐久 [1]%（≤ [2]% 才不挑；不會自動修，要手動修）</cwplog.6687f600>
   <!-- Logistics/Outfit/Outfit.Log.cs -->
   <cwplog.b919dade>[0] 的 [1] ↔ [2] 的 [3]（[4]；[5] 評分 [6]→[7]，[8] 評分 [9]→[10]）</cwplog.b919dade>
   <!-- Logistics/Outfit/Outfit.Swap.cs -->

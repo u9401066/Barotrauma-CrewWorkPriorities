@@ -37,7 +37,6 @@ namespace CrewWorkPriorities
         /// <summary>The own-room reason holds this long after it was last true (the bot walks out of the room to its suit).</summary>
         private const double OwnHold = 30.0;
         private static ref int ownTrips => ref Mine.ownTrips;
-        private static readonly Identifier MobileContainer = "mobilecontainer".ToIdentifier();
         private static readonly Identifier[] DivingTags = new[] { "diving", "deepdiving", "lightdiving" }.Select(s => s.ToIdentifier()).ToArray();
 
         private sealed class DiveState

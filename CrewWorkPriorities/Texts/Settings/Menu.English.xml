@@ -131,4 +131,49 @@
   <cwpmenu.cargo.yes>Yes</cwpmenu.cargo.yes>
   <cwpmenu.cargo.no>No</cwpmenu.cargo.no>
   <cwpmenu.cargo.later>Skip</cwpmenu.cargo.later>
+  <cwpmenu.compare.buy>Buy</cwpmenu.compare.buy>
+  <cwpmenu.compare.craft>Fabricate</cwpmenu.compare.craft>
+  <cwpmenu.compare.base>Base stats excluding quality bonuses</cwpmenu.compare.base>
+  <cwpmenu.compare.worn>Equipped</cwpmenu.compare.worn>
+  <cwpmenu.compare.none>No comparable item equipped</cwpmenu.compare.none>
+  <cwpmenu.compare.attribute>Stat</cwpmenu.compare.attribute>
+  <cwpmenu.compare.new>Preview</cwpmenu.compare.new>
+  <cwpmenu.compare.protection>Protection applies to covered areas</cwpmenu.compare.protection>
+  <cwpmenu.compare.uncertain>Result quality unknown</cwpmenu.compare.uncertain>
+  <cwpmenu.compare.head>Head</cwpmenu.compare.head>
+  <cwpmenu.compare.torso>Torso</cwpmenu.compare.torso>
+  <cwpmenu.compare.limbs>Limbs</cwpmenu.compare.limbs>
+  <cwpmenu.compare.body>Full body</cwpmenu.compare.body>
+  <cwpmenu.compare.quality>Quality level</cwpmenu.compare.quality>
+  <cwpmenu.compare.stack>Carry stack</cwpmenu.compare.stack>
+  <cwpmenu.compare.slots>Slots</cwpmenu.compare.slots>
+  <cwpmenu.compare.bite>Bite resist.</cwpmenu.compare.bite>
+  <cwpmenu.compare.blunt>Blunt resist.</cwpmenu.compare.blunt>
+  <cwpmenu.compare.laceration>Cut protection</cwpmenu.compare.laceration>
+  <cwpmenu.compare.gunshot>Gunshot resist.</cwpmenu.compare.gunshot>
+  <cwpmenu.compare.burn>Burn resist.</cwpmenu.compare.burn>
+  <cwpmenu.compare.bleeding>Bleed resist.</cwpmenu.compare.bleeding>
+  <cwpmenu.compare.explosion>Blast resist.</cwpmenu.compare.explosion>
+  <cwpmenu.compare.pressure>Depth rating</cwpmenu.compare.pressure>
+  <cwpmenu.compare.walk>Walk bonus</cwpmenu.compare.walk>
+  <cwpmenu.compare.swim>Swim bonus</cwpmenu.compare.swim>
+  <cwpmenu.compare.repair>Repair bonus</cwpmenu.compare.repair>
+  <cwpmenu.compare.weld>Welding rate</cwpmenu.compare.weld>
+  <cwpmenu.compare.cut>Cutting rate</cwpmenu.compare.cut>
+  <cwpmenu.compare.reach>Tool reach</cwpmenu.compare.reach>
+  <cwpmenu.compare.interval>Use interval</cwpmenu.compare.interval>
+  <cwpmenu.compare.hands>Hands used</cwpmenu.compare.hands>
+  <cwpmenu.compare.spread>Skilled spread</cwpmenu.compare.spread>
+  <cwpmenu.compare.pierce>Gun piercing</cwpmenu.compare.pierce>
+  <cwpmenu.compare.power>Gun multiplier</cwpmenu.compare.power>
+  <cwpmenu.compare.projectiles>Per shot</cwpmenu.compare.projectiles>
+  <cwpmenu.compare.outfit>Torso and limbs</cwpmenu.compare.outfit>
+  <cwpmenu.compare.helm>Helm</cwpmenu.compare.helm>
+  <cwpmenu.compare.mechanical>Mechanical</cwpmenu.compare.mechanical>
+  <cwpmenu.compare.electrical>Electrical</cwpmenu.compare.electrical>
+  <cwpmenu.compare.medical>Medical</cwpmenu.compare.medical>
+  <cwpmenu.compare.weapons>Weapons</cwpmenu.compare.weapons>
+  <cwpmenu.compare.move>Move bonus</cwpmenu.compare.move>
+  <cwpmenu.compare.propel>Propulsion</cwpmenu.compare.propel>
+  <cwpmenu.compare.workbonus>Repair bonus</cwpmenu.compare.workbonus>
 </infotexts>

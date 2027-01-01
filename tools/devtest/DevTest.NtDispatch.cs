@@ -245,6 +245,24 @@ namespace CrewWorkPriorities
             var otherOffer = new WorkOffer(Patients.TreatKey(other), "救治", "ntdispatch", 400f, 1f, 0, WorkClass.Life);
             var runner = new WorkOffer(Resuscitation.HelpKey(p), "送藥", "ntdispatch", 400f, 1f, 0, WorkClass.Life);
             var fetch = new WorkOffer(Resuscitation.FetchKey(p), "取藥", "ntdispatch", 400f, 1f, 0, WorkClass.Life);
+            bool freeFetch = (!WorkFeed.TryGet(fetch.Key, out var oldFetch) || !oldFetch.IsLive) && Leases.Holder(fetch.Key) == null;
+            if (freeFetch)
+            {
+                try
+                {
+                    WorkFeed.Publish(fetch);
+                    WorkFeed.Block(fetch.Key, "測試交接受阻");
+                    var listed = Rows();
+                    Check("緊急板同時列出取藥及主救，受阻理由與目標板相同",
+                        listed.Any(line => line.StartsWith("  取藥　", StringComparison.Ordinal) && line.Contains("測試交接受阻")) &&
+                        listed.Count(line => line.StartsWith("  主救　", StringComparison.Ordinal)) == 1 &&
+                        BoardConsole.Command($"goals care {p.ID}").Contains("測試交接受阻"));
+                    Check("受阻工作不列為下一件", !WorkBoard.AvailableNext(fetch.Key, medic.ID, out _));
+                }
+                finally { WorkFeed.Resolve(fetch.Key, WorkOutcome.Gone); }
+                Check("已解除的取藥不留在待辦與緊急板", !WorkBoard.AvailableNext(fetch.Key, medic.ID, out _) &&
+                    !Rows().Any(line => line.StartsWith("  取藥　", StringComparison.Ordinal)));
+            }
             var lease = new BoardLease { Key = offer.Key, Bot = medic, Live = true };
             var close = new WorkOffer(SurgeryJobs.CloseKey(p), "縫合", "ntdispatch", 400f, 1f, 0, WorkClass.Life);
             var carrier = new WorkOffer(new WorkKey(WorkKind.Carry, p.ID), "搬運", "ntdispatch", 400f, 1f, 0, WorkClass.Life);

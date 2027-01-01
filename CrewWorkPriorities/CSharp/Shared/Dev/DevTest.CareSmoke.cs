@@ -172,13 +172,29 @@ namespace CrewWorkPriorities
 
             var runs = Teamwork.LifeSaverRuns().ToList();
             var astray = new List<string>();
+            var unsafeChange = new List<string>();
+            int changing = 0;
             foreach (var run in runs)
             {
                 var to = run.Recipient;
+                if (run.Objective is AIObjectiveHandOver hand && hand.AwaitingRecipient != null)
+                {
+                    changing++;
+                    var lease = Leases.Holder(Resuscitation.HelpKey(run.Patient));
+                    var primary = OpenWork.CareHolder(Leases.Holder(Patients.TreatKey(run.Patient)));
+                    if (lease == null || lease.Bot != run.Runner || lease.Objective != hand || primary == null ||
+                        primary == to || hand.Recipient != to || hand.Item != run.Item || hand.HandedOver ||
+                        run.Item.GetRootInventoryOwner() == to)
+                    {
+                        unsafeChange.Add($"{run.Patient.Name}：{run.Runner.Name} 與 {to?.Name} 等待交接時工作或物品不符");
+                    }
+                    continue;
+                }
                 bool atPatient = to != null && (to.SelectedCharacter == run.Patient || (to.AIController is HumanAIController ai && MedicDuty.RescueTarget(ai) == run.Patient));
                 if (!atPatient) { astray.Add($"{run.Runner?.Name} 把 {run.Item?.Name} 送給 {to?.Name}，但 {to?.Name} 不在處理 {run.Patient.Name}"); }
             }
-            Sweep("CPR 跑腿：送救命品的人都是送到正在救那個病人的人手上", astray, runs.Count, "趟跑腿");
+            Sweep("CPR 跑腿：送救命品的人都是送到正在救那個病人的人手上", astray, runs.Count - changing, "趟跑腿");
+            if (changing > 0) { Sweep("CPR 跑腿：換主救待通知時保留原任務，救命品未交給舊主救", unsafeChange, changing, "趟交接"); }
         }
     }
 }

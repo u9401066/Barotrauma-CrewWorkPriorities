@@ -1,6 +1,35 @@
 # Progress
 
-> 中文摘要：2.28.1 整合協作派工、出勤、船員請製、隨身空間及背包請示。
+2.28.4 links urgent medicine production and collection to the individual patient. Outpost fuel pickup rechecks the reserve. A client comparison yields to visible decision buttons. Added focused checks for patient grouping, stock changes, speech timing and prompt clearance.
+
+Added a client-only item comparison for the shop and fabricator with a local switch, seven sets of labels and a small row test.
+
+The 2.28.3 reservation sweep now drops lapsed entries individually. Supply runs keep their item when the table grows beyond 128 entries.
+
+> 中文摘要：2.28.3 增加急救交接、軍械請製和外勤撤離檢查。
+
+## 2027-01-01 · Turret resupply
+
+The same one-witness rule now covers a change of caregiver during an active resuscitation delivery and a welder cancelling an unneeded fuel tank. Handovers retain the original item and the original helper. The shared check uses the game's sent message, the actual listening channel and the live recipient before calling the task owner.
+
+An officer out of direct contact can ask a witness to pass the order on. Only the active trip's box search may restart. The gunrelay scenario checks the officer, witness, runner and loaded item.
+
+On the private Humpback drill a mechanic delivered the specified box after a relay. Removing the threat before the meeting kept the plain box. In the late-contact case an engineer relayed the order to the same assistant who had already selected a plain box. The original objective then delivered the marked physicorium box. A separate run showed that suiting up can legitimately preempt this trip.
+
+Added officer selection to the existing turret supply path. A fresh contact in the gun's arc or a reachable firing mount can justify priority. The runner reports a good round on pickup. The sandbox exercises the officer roster and the in-round check observes actual reports.
+
+## 2027-01-01 · 2.28.3 continuity
+
+Added separate checks for offer state, response authority, input ownership, actual delivery and continuing readiness. Multiplayer and campaign checks remain open.
+
+## 2027-01-01 · 2.28.2 equipment and supplies
+
+Built on v2.28.1. Shared tool facts with mining, routed production and pickups through the same workload score,
+and paired refill and handoff checks with actual inventory transactions. The initial pocket refusal was an active carry claim. In the third mixed sandbox, a bandage from each
+of two different field kits and an advanced scalpel from a surgical kit reached a second bot. Reservation prevented
+lending and release restored it. One production batch was approved once, crafted by another bot and collected by
+the requester. Mixed live checks passed 365 with 4 groups without targets, base 329 with 5 without targets.
+The isolated server ran no campaign. A real multiplayer prompt and long-session performance remain unverified.
 
 ## 2027-01-01 · 2.28.1
 

@@ -26,7 +26,13 @@ namespace CrewWorkPriorities
         internal static float HelpCost(Character bot, WorkOffer offer)
         {
             var f = FetchOf(offer.Key.Target);
-            if (f == null || bot == null || bot == f.Rescuer || !Teamwork.MayRun(bot, f.Patient, out float wait)) { return float.PositiveInfinity; }
+            if (f?.Change != null)
+            {
+                return f.Runner == bot && f.Change.Current(f, GameClock.Now)
+                    ? Teamwork.RunSeconds(bot, f.Item, f.Change.Next) : float.PositiveInfinity;
+            }
+            if (f == null || bot == null || bot == f.Rescuer || f.Delivery?.HandedOver == true ||
+                !HelpRecipient(f.Patient, f.Rescuer) || !Teamwork.MayRun(bot, f.Patient, out float wait)) { return float.PositiveInfinity; }
             bool carrying = bot.Inventory?.FindItem(DeliveryMatch(f.Ids), recursive: true) != null;
             if (Busy(bot, offer.Key, carrying)) { return float.PositiveInfinity; }
             // Do not transfer an active delivery just because a different bot is closer to the now empty locker.
@@ -62,6 +68,12 @@ namespace CrewWorkPriorities
                 Leases.Release(lease, LeaseEnd.Released, "不用了");
                 return;
             }
+            if (f.Change != null && f.Change.Help == lease && f.Change.Current(f, GameClock.Now)) { return; }
+            if (f.Delivery?.HandedOver == true || f.Change != null || !HelpRecipient(f.Patient, f.Rescuer))
+            {
+                EndFetch(f, "救護人員換手");
+                return;
+            }
             if (RunnerOf(f.Patient) is Character other && other != lease.Bot)
             {
                 // A run asked for directly meanwhile serves: the lease isn't needed.
@@ -89,6 +101,8 @@ namespace CrewWorkPriorities
             }
             // A lender or the runner's own pocket can win over the proposed locker copy.
             if (run.Item != null) { f.Item = run.Item; }
+            f.Delivery = run;
+            run.RecipientLost = () => f.Delivery == run && PassingToPrimary(f, GameClock.Now);
             Executor.Bind(lease, run);
             // 2.22.10.2 K3: a medic at work went because nobody else got there sooner: said once per patient.
             Teamwork.NoteBusyRunner(lease.Bot, f.Patient, run.Item);
@@ -115,9 +129,12 @@ namespace CrewWorkPriorities
                 }
                 return;
             }
+            // An old callback can arrive after this same runner has already accepted a replacement run.
+            var f = FetchOf(id);
+            if (f?.Delivery != null && f.Delivery != lease.Objective) { return; }
             // The lease still names the run it was bound to (Leases.End detaches it without forgetting it): only that run stops.
             if (lease.Objective is AIObjective run && run.character == lease.Bot && !run.IsCompleted && !run.Abandon) { Teamwork.CancelLifeSaver(patient, why, lease.Bot); }
-            if (FetchOf(id) is Fetch f && f.Runner == lease.Bot) { f.Runner = null; f.Plan = CprFetch.CallAndCpr; }
+            if (f != null && f.Runner == lease.Bot) { f.Runner = null; f.Plan = CprFetch.CallAndCpr; }
         }
 
         /// <summary>The runner's hand-over stays at least at the downed's priority (unless the runner is badly hurt itself).</summary>

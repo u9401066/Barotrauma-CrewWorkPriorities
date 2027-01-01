@@ -1,15 +1,37 @@
 # Testing
 
+**2.28.4 coordination**. Use an empty sandbox with at least two bots. Run `cwp:scenario goals medicine` for patient-specific production and pickup versus clinic restocking. Run `cwp:scenario fuelrelay reserve` for claim release during simulated station stock changes. Run `cwp:decisions` for the speech gate. On a client check routine introductions, immediate urgent prompts and unobstructed reply buttons.
+
+**Equipment comparison.** Run `pwsh -File tools/samples/gear-compare-tests.ps1`. Check Buy and the cart separately from Sell, then hover the recipe list and selected output. Change equipment while hovering. Cover a missing counterpart, an unknown stat, mixed benefits, different armour regions, long mod names, random quality and a disabled comparison. No preview may spend resources, move equipment or roll a quality result.
+
+**Supply reservations.** Use `cwp:scenario medhandoff pressure` in an isolated Humpback round without players. It reserves 161 distinct objects, checks that a second job cannot claim the first and that fabrication cannot spend it, then releases and reassigns that copy. The drill releases all test reservations before returning and leaves the items in place.
+
+**Medical and welding handoffs.** Run `handoff`, `medhandoff`, `medhandoff stale`, `fuelrelay near` and `fuelrelay remote` with the `cwp:scenario` prefix in fresh isolated Humpback rounds. Use eight bots, full physics and no players. Check that a bystander cannot relay a missed call, the same dose goes to the replacement exactly once, a withdrawn request reaches neither caregiver, and cancelled fuel stays with the runner. The drills use controlled requests and real items. Test actual casualties and leaks separately.
+
+For the mid-trip case, equip the potential runners with suits and oxygen first. The isolated test kit accepts `suit b1` through `suit b8` after battle stations. If a runner leaves to suit up and another bot takes over, record that as a survival interruption and rerun the same-runner check.
+
+**Spoken resupply orders.** Use an isolated Humpback with 8 bots, no players, full physics and battle stations. Run `cwp:scenario gunrelay`, `cwp:scenario gunrelay stale` and `cwp:scenario gunrelay late` in separate fresh rounds. The first checks that the runner changes the choice only after a face-to-face handoff and delivers the marked physicorium box. The second removes the contact after the call and before the meeting. The original trip should deliver a plain box. The third introduces the contact after dispatch and checks the same trip delivers the physicorium box. If the runner hears the officer directly or starts next to the witness, use a fresh round to establish separation. In a separate client check, enable ammo speech and listen nearby for the order, relay and acknowledgement.
+
+**Security and turret rounds.** Use full physics in an isolated Humpback sandbox with an NPC security officer on duty. Check the roster and communications with `cwp:selftest`. In separate fresh rounds run `cwp:scenario gunorders` and `cwp:scenario gunorders low`. Look for a boss within the gun's arc, a gunner at the post and a refill. The first drill matches the actual physicorium box ID in the loader. The second offers a 1% physicorium box and expects a plain one in the loader. Check the officer's order and the runner's log separately to establish who acted.
+
 CWP has no unit tests: nearly everything depends on the running game. Instead, there are offline checks for mistakes
 the compiler can't find, checks that run in a real round on its real crew and content (`cwp_board check`, since
 2.21.0), and, only when a normal round can't set a case up, a scenario on a dedicated server (never a suite by default).
 Then the owner plays. [繁體中文](TESTING.zh-TW.md)
+
+**2.28.3 continuity checks**. Use separate empty test rounds with no players or campaign. Check `cwp:decisions` and `cwp:ntdispatch` for wrong senders, expiry, pauses, handoffs and withdrawn deliveries. Use `cwp:physics full` and confirm zero simplified bots. Run `cwp:scenario production parallel` and `cwp:scenario production armory empty` in fresh sandboxes. Both change test inventory. Require independent inputs and outputs at two machines. Check separate approvals and receipts for ammunition and a gun. The harness answers the questions. Check refusal, skip, disconnect and missing materials with a player. Follow the outcome of a mixed injury with `cwp:scenario ntcare collapse crew`.
 
 **The rule (since 2.21.0):** no tests that restate the code's own logic. A check either compares two independent paths
 (the board's answer against the planner's or an older rule's, a formula against what the game measured) or reads what really happened in the
 round (the journal, the live leases, the objectives the bots hold). A check that can't fail is removed, not kept.
 A case worth keeping goes where it is run again: a de-identified log sample with its expected numbers in
 `tools/samples`, a recorded board round for `tools/replay`, or a group of `cwp_board check`. Never a throwaway script.
+
+## Tools and supplies
+
+Run `cwp:scenario production tools` in an unoccupied sandbox. Add `kit=itemid` for a field kit that takes a bandage or specify a compatible instrument with `sample=itemid`. Verify the recipient receives that exact item and the lender keeps the bag.
+This empties one test bot's inventory. Verify the wrong tank comes out and empty fuel calls for a refill of the same tool.
+A dose in an accessible pocket should be offerable before reservation and after release only. Run `cwp:selftest` to compare the catalogue with actual components and check that installed supplies stay in place.
 
 ## Backpacks and departure
 
@@ -93,7 +115,8 @@ flowchart LR
     SC --> L
     RR --> L
     L --> D
-    SC -.-> ORQ["Empty sandbox production scenario"] --> ORB["Compare actual output and recipient"] --> L
+    SC -.-> TOOLS["cwp:scenario production tools"] --> L
+    SC -.-> ORQ["Separate parallel and armory scenarios"] --> ORB["Compare actual output and recipient"] --> L
 ```
 
 **In what order does a change go through these, and where does it stop?**
@@ -116,7 +139,7 @@ flowchart TD
     PL --> LG["Read the log: digest.py, the RESULT line,<br/>red [CWP 測試], [CWP 自檢]<br/>and [CWP 稽核] lines"]
     LG -->|"red line or failed check"| F
     LG -->|"clean"| OK["Report which checks ran; never claim a full pass"]
-    H --> ORP{"Batch tests pass?"}
+    H --> ORP{"Refill and batch tests pass?"}
     ORP -->|"fail"| F
 ```
 
@@ -235,7 +258,7 @@ first-round section that is not here was folded into one of these.
 | 不變式, 出港, 計時器, 文字 | 2.22.10 | V1-V4, the departure recall, `Cadence` timers, spoken reason ids (see the 2.22.10 first-round section) |
 | 物資, NT 契約 (and new 手術 lines) | 2.22.10.2 | The one supply rule (locked, other side, by a hazard, in someone's hands; the runner fetched the very copy that was judged), Neurotrauma's tables as the source (kit tools, `surgerytool` tags, medical.xml ids, skill hints); 手術 adds the table prep two-path check ("物資規則說 X 能拿，整備卻找不到") |
 | 守站 | 2.23.0 | (a) the station's alarm is on exactly while the defence isn't quiet, never with `<HomeFixes stationdefence>` off; (b) five seconds into an alarm nobody holds a home stock job or a chore |
-| 好彈 | 2.26.0 | With no boss and no enemy vessel about and a plain spare aboard that this bot can get at, no bot put a precious round into a turret (a round already on its way when the boss left doesn't count, nor one for a gun that ran dry in a fight). With no plain spare aboard a good round is right, in calm too |
+| 好彈 | 2.26.0 | Check for wasted rounds in calm and verify that a runner reporting a good round holds a box with enough ammunition. In play, use two guns with separate arcs. Security favours good rounds only on the gun that can engage the threat. A human gunner receives no prompt. Repeat with no officer, lost radio contact or only a 1% good box. Ordinary resupply should still work |
 
 **Emergency teams.** In a private sandbox with Neurotrauma CS 2.1.2, one medic and two other healthy bots, run
 `cwp:ntresources` (wait for NT-RESOURCES DONE), `cwp:nttiming`, `cwp:ntdispatch` and `cwp:scenario medrules` separately.

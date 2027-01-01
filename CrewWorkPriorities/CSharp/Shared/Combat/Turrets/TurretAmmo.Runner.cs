@@ -74,7 +74,8 @@ namespace CrewWorkPriorities
             var loader = s.Loader;
             notes.Remove($"none:{turret.ID}");
             var manager = ManagerOf(bot);
-            if (manager == null || loader == null || manager.CurrentObjective is AIObjectiveCombat || Gunnery.IsGunner(bot) || Escort.HasActiveOrders(manager) ||
+            if (manager == null || !Config.IsManagedBot(bot) || loader == null || RunningTo(loader.Item) || AmmoStock.Servicing(loader.Item) ||
+                manager.CurrentObjective is AIObjectiveCombat || Gunnery.IsGunner(bot) || Escort.HasActiveOrders(manager) ||
                 Facts.Unavailable(bot) || (WorldState.IsCaregiver(bot) && Gunnery.SeriousPatient())) { return false; }
             // A lower-ranked fetch (restocking) waits; the game keeps one contain task per bot.
             var current = Executor.Trips.Active(manager, out var busy);
@@ -91,6 +92,8 @@ namespace CrewWorkPriorities
                 ItemCount = 1,
                 TargetSlot = slot,
                 ConditionLevel = low,
+                // GetItem compares raw condition, while ContainItem checks percent. Don't send the runner after a spent box.
+                GetItemFetchPriority = item => item.ConditionPercentage >= low ? 1f : 0f,
                 Equip = true,
                 RemoveEmpty = true,
                 // Only the spent box in the target slot makes room.
@@ -103,7 +106,7 @@ namespace CrewWorkPriorities
             var condition = RunnerCondition(Mine.preparing, lease != null);
             Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Load, gunName, RunPriority, condition));
             if (!manager.Objectives.Contains(objective)) { return false; }
-            var run = new Run { Bot = bot, Objective = objective, Gun = gunName, Lease = lease, Preparation = condition == Cond.None };
+            var run = new Run { Bot = bot, Objective = objective, Loader = loader, Gun = gunName, Lease = lease, Preparation = condition == Cond.None };
             EntryFor(turret, gunName).Job.State = run; // 2.22.9 (K4, D-7.2): the run is the turret's job state
             if (lease == null)
             {
@@ -114,7 +117,26 @@ namespace CrewWorkPriorities
             string who = gunner?.Name ?? "砲手";
             string duty = run.Preparation ? "戰備補彈" : $"{who} 繼續射擊";
             Log($"[CWP] 彈藥：{bot.Name} 送彈藥到 {gunName}（剩 {s.Share * 100f:0}%，船上備彈 {s.Spare}，{duty}）{(lease != null ? "（工作板）" : "")}", Color.LightBlue);
-            if (!TellRunner(bot, turret, loader, gunName, s.Share) && !PreciousRounds.Say(bot, loader, gunName)) { Speech.Say(bot, Talk.Report, Topic.Ammo, $"我去幫{turret.Name}補彈藥！", "cwpammo", 15f, fresh: true); }
+            ConsiderOrder(turret, run, underway: false);
+            bool warnedEmpty = s.Empty;
+            bool directAtStart = run.Relay?.Direct == true && !run.Relay.Closed;
+            objective.ItemToContainFound += Picked;
+            void Picked(Item box)
+            {
+                objective.ItemToContainFound -= Picked;
+                run.PickedUp = true;
+                if (RunOf(turret) != run || run.Lapsed || !Speech.HandoffBot(bot) || run.Relay?.Changed != true) { return; }
+                if (!PreciousRounds.CarryingGood(bot, loader, box))
+                {
+                    if (!warnedEmpty && directAtStart) { TellRunner(bot, turret, gunName, s.Share); }
+                    return;
+                }
+                if (TellGood(bot, turret, gunName)) { PreciousRounds.Reported(bot, box, low); }
+            }
+            if ((!directAtStart || s.Empty) && !TellRunner(bot, turret, gunName, s.Share) && (s.Empty || run.Relay == null))
+            {
+                Speech.Say(bot, Talk.Report, Topic.Ammo, $"我去幫{turret.Name}補彈藥！", "cwpammo", 15f, fresh: true);
+            }
             return true;
         }
 

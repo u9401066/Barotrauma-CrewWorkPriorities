@@ -25,6 +25,10 @@
   <cwpline.combat.arm.return>[item] を [where] に戻した。</cwpline.combat.arm.return>
   <!-- 2.26.0: the runner brings the precious rounds; [gun] the turret -->
   <cwpline.combat.ammo.good>あれは使う価値がある！いい弾を[gun]に持っていく！</cwpline.combat.ammo.good>
+  <cwpline.combat.ammo.order>[gun]の射程内に強敵だ！次はいい弾を優先するよう、弾薬係に伝えてくれ！</cwpline.combat.ammo.order>
+  <cwpline.combat.ammo.relay>[runner]、警備員からの指示だ！次に[gun]へ運ぶのは、いい弾を優先してくれ！</cwpline.combat.ammo.relay>
+  <cwpline.combat.ammo.ack>了解！[gun]用にいい弾を取ってくる！</cwpline.combat.ammo.ack>
+  <cwpline.combat.ammo.direct>[runner]、[gun]の射程内に強敵だ！次はいい弾を優先してくれ！</cwpline.combat.ammo.direct>
   <!-- 2.25.2: under fire, the way out ([sec] seconds the ship still has, [dir] one of the directions below) -->
   <cwpline.fight.losing>このままだと艦はあと約 [sec] 秒しか持たない！操舵している人は[dir]へ離脱して！砲座も溶接も続けて。どうしても守れないときは艦を捨てる準備を！</cwpline.fight.losing>
   <cwpline.fight.losing.helm>このままだと艦はあと約 [sec] 秒しか持たない！艦を[dir]へ離す。砲座も溶接も続けて。どうしても守れないときは艦を捨てる準備を！</cwpline.fight.losing.helm>

@@ -193,8 +193,20 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 var manager = ai.ObjectiveManager;
-                var objective = new AIObjectiveSalvage(medic, manager, machine, source, product);
+                var consent = RequestSalvage(t, step, medic, source, machine, now);
+                if (consent == null)
+                {
+                    busy = true;
+                    why = "等待核准拆解指定物品";
+                    if (Mine.salvagePermit != null) { continue; }
+                    return why;
+                }
+                var objective = new AIObjectiveSalvage(medic, manager, machine, source, product)
+                {
+                    Permit = () => consent.Current(medic, GameClock.Now)
+                };
                 if (!Assign(manager, objective, $"拆{source.Name}")) { return "醫官現在接不了這件事"; }
+                Mine.salvagePermit = null;
                 job = new Job { Bot = medic, Objective = objective, Kind = JobKind.Salvage, Target = t.Item, Item = step.Item, Started = now, Patient = t.Patient };
                 int aboard = pass.All.GetValueOrDefault(step.Item);
                 Log.Line($"[CWP 醫療] {medic.Name}：{t.Name} 不夠（船上 {t.Have}/{t.Need}{(t.Patient ? "，有傷患要用" : "")}）又缺 {product.Name.Value} → " +

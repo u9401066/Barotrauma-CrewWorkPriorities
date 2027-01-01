@@ -30,7 +30,6 @@ namespace CrewWorkPriorities
                 int need = 0;
                 if (bag)
                 {
-                    if (!BagPeer(character, other)) { continue; }
                     bool departing = Departing(other);
                     need = NeedOf(other, departing);
                     if (need < own || !CanCollectBag(other, item, now, departing)) { continue; }
@@ -43,9 +42,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Another managed bot of the team, alive, awake and at home.</summary>
-        private static bool Teammate(Character other, Character character) =>
+        private static bool Teammate(Character other, Character character, bool walking = false) =>
             other != character && !other.Removed && !other.IsDead && !other.IsIncapacitated && other.TeamID == character.TeamID &&
-            Config.IsManagedBot(other) && Loadout.AtHome(other);
+            Config.IsManagedBot(other) && Loadout.AtHome(other) && other.Inventory is CharacterInventory && !other.LockHands &&
+            !HasTrip(other) && !CombatGear.Busy(other) && Armory.LeftBe(other) == null && (walking || Awareness.KnowsGearNeed(character, other));
 
         /// <summary>
         /// What putting the item on is worth to a crewmate over what it wears there now; null if not for it (or it may not
@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
             if (handed && (Armory.LeftBe(other) != null || reserved.Any(r => r.Value.By == other && now < r.Value.Until && !r.Key.Removed && Info(r.Key).Slot == info.Slot))) { return null; }
             if (Holding(state, info.Slot, now) || (handed ? state.Ignored.TryGetValue(item, out double until) && now < until : !Candidate(other, item, state, now))) { return null; }
             var worn = inv.GetItemInLimbSlot(info.Slot);
-            if (worn == item || LeftAlone(other, profile, info.Slot, worn, now, out float floor) || info.Protection < floor - 0.01f || ProfilesChoice(profile, info.Slot, worn, item)) { return null; }
+            if (worn == item || Tidy.IsGiven(worn, other) || LeftAlone(other, profile, info.Slot, worn, now, out float floor) || info.Protection < floor - 0.01f || ProfilesChoice(profile, info.Slot, worn, item)) { return null; }
             float current = worn == null ? 0f : Current(other, worn);
             float gain = Score(other, item, info) - current;
             return gain > Threshold(info.Slot, current) ? gain : null;
@@ -77,9 +77,9 @@ namespace CrewWorkPriorities
             foreach (var slot in open.Keys)
             {
                 var worn = inv.GetItemInLimbSlot(slot);
-                if (worn == null || (slot == InvSlotType.Bag && Tidy.IsGiven(worn, character))) { continue; }
+                if (worn == null || Tidy.IsGiven(worn, character)) { continue; }
                 var info = Info(worn);
-                var takers = Character.CharacterList.Where(c => Teammate(c, character) && (slot != InvSlotType.Bag || BagPeer(character, c)))
+                var takers = Character.CharacterList.Where(c => Teammate(c, character))
                     .Select(c => (To: c, Gain: Gain(c, worn, info, now, handed: true) ?? 0f, Front: Fighter(c, out _) && Protects(worn, c.Inventory?.GetItemInLimbSlot(slot))))
                     .Where(t => t.Gain > 0f && t.Gain >= 2f * Settings.Margin).OrderByDescending(t => t.Front)
                     .ThenByDescending(t => slot == InvSlotType.Bag ? NeedOf(t.To, Departing(t.To)) : 0)
@@ -119,6 +119,26 @@ namespace CrewWorkPriorities
             return false;
         }
 
+        /// <summary>
+        /// A trip can outlast a need. Recheck the same donor, slot and replacement at the point of
+        /// transfer. A cabinet trip is also a donation, even though the parties never meet there.
+        /// </summary>
+        private static bool StillFair(Character giver, Character receiver, InvSlotType slot, Item worn, Item replacement, bool swap)
+        {
+            double now = GameClock.Now;
+            if (!Settings.Enabled || !Settings.Yield || !Teammate(receiver, giver) || Armory.LeftBe(giver) != null ||
+                worn == null || worn.Removed || giver.Inventory?.GetItemInLimbSlot(slot) != worn || Tidy.IsGiven(worn, giver) ||
+                replacement == null || replacement.Removed || Config.GetProfile(giver) is not Profile profile ||
+                LeftAlone(giver, profile, slot, worn, now, out float floor) || !Suits(giver, profile, slot, worn, replacement, floor, Get(giver), now) ||
+                Gain(receiver, worn, Info(worn), now, handed: true) is not float gain || gain < 2f * Settings.Margin) { return false; }
+            if (swap ? receiver.Inventory.GetItemInLimbSlot(slot) != replacement :
+                !Candidate(giver, replacement, Get(giver), now) || Claimed(replacement, giver) || WantedByOther(replacement, giver) ||
+                replacement.ParentInventory is not ItemInventory box || !(box.CanBePut(worn) || Frees(box, replacement, worn))) { return false; }
+            float from = Current(giver, worn), to = Score(giver, replacement, Info(replacement));
+            return gain - (from - to) >= 2f * Settings.Margin && !(Fighter(giver, out _) && Protects(worn, replacement)) &&
+                Unfair(giver, from, to, gain, receiver) == null;
+        }
+
         /// <summary>The item shields its wearer clearly better in a fight than the other (firstpick's measure).</summary>
         private static bool Protects(Item item, Item other) =>
             CombatSlot(item) != InvSlotType.None && CombatProtection(item, ThreatMix.Boarders) > CombatProtection(other, ThreatMix.Boarders) + 1f;
@@ -155,7 +175,7 @@ namespace CrewWorkPriorities
             if (item == null || other == null || keeping || Fighter(other, out _)) { return null; }
             double now = GameClock.Now;
             if (now - keptAt >= KeptInterval) { RefreshKept(now); }
-            return kept.TryGetValue(item, out var fighter) && fighter != other && !fighter.Removed && !fighter.IsDead ? fighter : null;
+            return kept.TryGetValue(item, out var fighter) && Awareness.KnowsGearNeed(other, fighter) ? fighter : null;
         }
 
         /// <summary>When each worn item was last noted as not handed over (once in ten minutes per item).</summary>

@@ -1,3 +1,5 @@
+using Barotrauma;
+using Barotrauma.Networking;
 using System.Linq;
 using Microsoft.Xna.Framework;
 
@@ -11,6 +13,42 @@ namespace CrewWorkPriorities
             var crew = ManagedBots().Take(2).ToArray();
             if (crew.Length != 2) { Log("DECISIONS DONE pass=0 fail=1，需兩名船員", Color.Orange); return; }
             pass = fail = 0;
+            WelderLoanChecks();
+            PlayerRepairChecks();
+            Check("平時請示等候私人說明，急件、靜音和無視窗保留原流程",
+                CrewDecisions.NeedsIntroduction(false, true, true, true) &&
+                !CrewDecisions.NeedsIntroduction(true, true, true, true) &&
+                !CrewDecisions.NeedsIntroduction(false, true, true, false) &&
+                !CrewDecisions.NeedsIntroduction(false, false, true, true) &&
+                !CrewDecisions.NeedsIntroduction(false, true, false, true));
+            Check("請示未送出或還在排隊時不可搶先開窗，私人送達和實際發話才啟動延遲",
+                !CrewDecisions.Spoke(false, 0d) && !CrewDecisions.Spoke(false, -1d) &&
+                !CrewDecisions.Spoke(false, double.NaN) && CrewDecisions.Spoke(true, 0d) && CrewDecisions.Spoke(false, 1d));
+            Check("一般請示只有送進佇列或已發話才留出開窗時間",
+                CrewDecisions.IntroductionDeadline(18, false, 0) == 18 &&
+                CrewDecisions.IntroductionDeadline(18, true, 0) == 19 &&
+                CrewDecisions.IntroductionDeadline(18, false, 18.5) == 19.5 &&
+                CrewDecisions.IntroductionDeadline(18, true, 4) == 18);
+            var speaker = crew[0];
+            int before = speaker.aiChatMessageQueue.Count;
+            speaker.Speak("cwp test", ChatMessageType.Default, 10f, "cwptestwithdraw".ToIdentifier(), 0f);
+            var pending = speaker.aiChatMessageQueue.Count == before + 1 ? speaker.aiChatMessageQueue[before] : null;
+            CrewDecisions.Withdraw(speaker, pending);
+            Check("撤回尚未說出的請示，只移除自己那句",
+                pending != null && speaker.aiChatMessageQueue.Count == before && !speaker.aiChatMessageQueue.Contains(pending));
+            Check("優先請示只打斷尚未送出且可以重試的問題", CrewDecisions.CanInterrupt(false, true) &&
+                !CrewDecisions.CanInterrupt(true, true) && !CrewDecisions.CanInterrupt(false, false));
+            Check("外勤請示必須緊急且指定真人", CrewDecisions.FieldAllowed(true, true, true) &&
+                !CrewDecisions.FieldAllowed(true, true, false) && !CrewDecisions.FieldAllowed(true, false, true));
+            Check("核准拆解後仍須保留底量、需求與預計產出", MedicalCrafting.CanSpendSource(2, 1, 1, 1, 0, 1) &&
+                !MedicalCrafting.CanSpendSource(1, 1, 1, 1, 0, 1) && !MedicalCrafting.CanSpendSource(2, 1, 0, 1, 0, 1) &&
+                !MedicalCrafting.CanSpendSource(2, 1, 1, 1, 1, 1));
+            string prompt = Lines.GetIn("English", "care.salvage.ask", "製作[medicine]還缺材料。要拆掉一件[source]，取得[part] ×[n] 嗎？這件物品會消失。",
+                ("medicine", "med1"), ("source", "material2"), ("part", "part3"), ("n", "41"));
+            Check("拆解請示列出目標藥、來源、材料與數量", prompt.Contains("med1") && prompt.Contains("material2") &&
+                prompt.Contains("part3") && prompt.Contains("41") && !prompt.Contains("["));
+            Check("玩家剛失能時保留已驗證的拒絕和略過，舊同意不生效", CrewDecisions.HonorAnswer(2, false) &&
+                CrewDecisions.HonorAnswer(3, false) && !CrewDecisions.HonorAnswer(1, false) && CrewDecisions.HonorAnswer(1, true));
             var ticket = new CrewDecisions.Ticket(crew[0]);
             int number = ticket.Number;
             Check("尚未顯示不能代答", !ticket.Take(crew[0], number, 1, 9));

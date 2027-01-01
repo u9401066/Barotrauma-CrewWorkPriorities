@@ -17,6 +17,7 @@ namespace CrewWorkPriorities
         private sealed class CrewState : ModuleState
         {
             public const int Slot = 61;
+            public readonly Dictionary<Fabricator, BatchInputs> inputs = new Dictionary<Fabricator, BatchInputs>();
             public readonly BoardJobs.JobCache<Clearing> clearings = new BoardJobs.JobCache<Clearing>();
             public readonly List<Clearing> dueClears = new List<Clearing>();
             public Clearing clearing;

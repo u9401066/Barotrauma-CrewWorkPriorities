@@ -18,7 +18,6 @@ namespace CrewWorkPriorities
         private sealed class CrewState : ModuleState
         {
             public const int Slot = 35;
-            public readonly Dictionary<ItemPrefab, float> drains = new Dictionary<ItemPrefab, float>();
             public readonly Dictionary<ItemPrefab, (bool Found, double Until)> aboard = new Dictionary<ItemPrefab, (bool, double)>();
         }
     }

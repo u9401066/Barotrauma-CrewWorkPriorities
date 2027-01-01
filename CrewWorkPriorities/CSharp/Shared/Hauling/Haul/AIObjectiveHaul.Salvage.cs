@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
             var suit = DivingGear.WornDivingGear(character, out _);
             var slot = suit?.GetComponent<ItemContainer>();
             if (slot == null) { return false; }
-            var spare = Escort.SpareTank(character, Haul.SalvageTankFull);
+            var spare = Loadout.CarriedFill(character, slot, null, Haul.SalvageTankFull);
             if (spare != null && Escort.SwapTank(character, character, spare) is string done)
             {
                 Haul.Log(character, $"拾回：氧氣只剩 {air:0}% → 出發前換瓶：{done}");
@@ -119,6 +119,8 @@ namespace CrewWorkPriorities
                     AllowToFindDivingGear = false,
                     IsFindDivingGearSubObjective = true,
                     ConditionLevel = full,
+                    checkInventory = false,
+                    GetItemFetchPriority = i => Loadout.CanFetchFill(character, i, slot, null, full) ? 1f : 0f,
                     RemoveExisting = true,
                     RemoveExistingPredicate = t => t.HasTag(Tags.OxygenSource) && t.ConditionPercentage < full,
                     TargetSlot = index,

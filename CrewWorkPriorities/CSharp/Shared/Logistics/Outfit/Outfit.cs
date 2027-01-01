@@ -106,8 +106,8 @@ namespace CrewWorkPriorities
             public float To;
             /// <summary>The difference in words, for the log line.</summary>
             public string Detail;
-            /// <summary>The gifts a player gave that this trip changes, on this bot and on the crewmate it swaps with (no item: none).</summary>
-            public (Item Item, Character From) Gift, TheirGift;
+            /// <summary>The gift this bot changes for an upgrade of its own (no item: none).</summary>
+            public (Item Item, Character From) Gift;
             /// <summary>The crewmate the worn item is handed over to (null: an ordinary change).</summary>
             public Character YieldTo;
             public readonly Dictionary<Item, double> Ignored = new Dictionary<Item, double>();
@@ -236,8 +236,11 @@ namespace CrewWorkPriorities
             state.Detail = Describe(character, worn, target);
             state.YieldTo = yieldTo;
             state.Gift = GiftOf(worn, character);
-            state.TheirGift = swap ? GiftOf(target, yieldTo) : default;
-            state.Objective = new AIObjectiveChangeClothes(character, manager, target, slot) { With = swap ? yieldTo : null };
+            state.Objective = new AIObjectiveChangeClothes(character, manager, target, slot)
+            {
+                With = swap ? yieldTo : null,
+                ConfirmYield = yieldTo == null ? null : () => StillFair(character, yieldTo, slot, worn, target, swap)
+            };
             // The other one doesn't set out for something else meanwhile.
             if (swap) { Get(yieldTo).NextScan = GameClock.Now + ScanInterval * 2.0; }
             Executor.Trips.Add(manager, state.Objective, new TripInfo(GearKind.Wear, $"換穿{target.Name}", Settings.Priority, Cond.Peace)

@@ -143,17 +143,26 @@ namespace CrewWorkPriorities
             {
                 if (!Aboard) { TurnBack(false, "焊槍不在身上"); return; }
                 TryAddSubObjective(ref getTool,
-                    () => new AIObjectiveGetItem(character, WeldingTag, objectiveManager, equip: false, checkInventory: true) { SpeakIfFails = false },
+                    () => new AIObjectiveGetItem(character, WeldingTag, objectiveManager, equip: false, checkInventory: true) { SpeakIfFails = false, ItemFilter = i => !Loadout.UnsafeLoad(i) },
                     onCompleted: () => RemoveSubObjective(ref getTool),
                     onAbandon: () => End(false, "拿不到焊槍"));
                 return;
             }
             RemoveSubObjective(ref getTool);
-            if (item.OwnInventory != null && !item.OwnInventory.AllItems.Any(i => i.HasTag(Tags.WeldingFuel) && i.Condition > 0f))
+            bool fueled = item.OwnInventory?.AllItems.Any(i => i.HasTag(Tags.WeldingFuel) && i.Condition > 0f) == true;
+            // A multi-slot tool with both gases would make vanilla report the fuel fetch complete on every tick.
+            if (fueled && Loadout.UnsafeLoad(item)) { TurnBack(false, "拿不到焊槍"); return; }
+            if (item.OwnInventory != null && !fueled)
             {
                 if (!Aboard) { TurnBack(false, "焊槍沒燃料了"); return; }
                 TryAddSubObjective(ref refuel,
-                    () => new AIObjectiveContainItem(character, Tags.WeldingFuel, item.GetComponent<ItemContainer>(), objectiveManager) { RemoveExisting = true },
+                    () => new AIObjectiveContainItem(character, Tags.WeldingFuel, item.GetComponent<ItemContainer>(), objectiveManager)
+                    {
+                        RemoveExisting = true,
+                        RemoveExistingPredicate = i => i.HasTag(Tags.WeldingFuel) || Loadout.WrongTank(item, i),
+                        checkInventory = false,
+                        GetItemFetchPriority = i => !Loadout.WrongTank(item, i) && Loadout.RefillSource(character, i) ? 1f : 0f
+                    },
                     onCompleted: () => RemoveSubObjective(ref refuel),
                     onAbandon: () => End(false, "焊槍沒燃料，也拿不到"));
                 return;

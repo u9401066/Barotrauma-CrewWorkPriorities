@@ -1,5 +1,7 @@
 # Compatibility
 
+**2.28.4 gear comparisons** require client-side LuaCs C#. The card reads loaded definitions and has no dependency on another preview mod. Incompatible regions or units have no delta. Scripts, talents and temporary effects can change actual results. If another tooltip overlaps, disable comparisons in the single-player Logistics settings.
+
 [繁體中文](COMPATIBILITY.zh-TW.md)
 
 ## Bags in 2.28.1

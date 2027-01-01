@@ -53,6 +53,9 @@ namespace CrewWorkPriorities
             }
             if (Sees(e)) { return "看到"; }
             if (Hears(c, e)) { return "聽到"; }
+            // VisibleHulls can lag behind movement and does not cover every window. A real ray must reach the casualty.
+            if (e.Kind == Kind.Patient && e.Target is Character patient && patient.IsIncapacitated && SameSub(c.Submarine, e.Sub) &&
+                Vector2.DistanceSquared(c.WorldPosition, e.Position) <= 300f * 300f && SeesThroughWindows(c, patient)) { return "看到"; }
             if (monitor != null && SameSub(monitor.Item.Submarine, e.Sub))
             {
                 if (e.Kind == Kind.Breach && monitor.ShowHullIntegrity && !((Gap)e.Target).IsRoomToRoom) { return "監控"; }

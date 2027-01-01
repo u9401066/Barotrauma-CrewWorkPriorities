@@ -176,6 +176,10 @@ namespace CrewWorkPriorities
         /// <summary>A magazine: it holds rounds and is none itself (a railgun shell with a payload is one).</summary>
         private static bool IsMagazine(XElement item) => !Children(item, "Projectile").Any() && Holds(item).Any();
 
+        /// <summary>Only infer a magazine's contents when its own container declares a slot for a projectile.</summary>
+        internal static bool HoldsProjectiles(XElement item, Func<string, IEnumerable<XElement>> find) =>
+            IsMagazine(item) && Holds(item).SelectMany(find).Any(p => Children(p, "Projectile").Any());
+
         /// <summary>What goes into the item.</summary>
         private static IEnumerable<string> Holds(XElement item) => Children(item, "ItemContainer").SelectMany(c => Children(c, "Containable")).SelectMany(RelatedIds);
 

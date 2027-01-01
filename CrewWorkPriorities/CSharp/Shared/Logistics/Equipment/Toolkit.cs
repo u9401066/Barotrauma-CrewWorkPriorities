@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
     /// "addedrepairspeedmultiplier": the repair pack 20 %, the heavy wrench 40 %), not its quality: vanilla reads the
     /// quality of the machine there. So faster kinds are preferred, and for whoever needs both a wrench and a
     /// screwdriver one tool that is both comes first: the two single ones go back into a cabinet and free their places.
-    /// (Welders and cutters do get better with quality; they are picked by value.)
+    /// (Welding and cutting use the tool component and the matching quality stat.)
     /// </summary>
     internal static class Toolkit
     {
@@ -35,17 +35,17 @@ namespace CrewWorkPriorities
         private static float Speed(Item item) => item.Prefab.AddedRepairSpeedMultiplier;
 
         /// <summary>Added to an item's score among its like (below the steps between the items a list names).</summary>
-        internal static float Extra(Character bot, Item item)
+        internal static float Extra(Character bot, ItemPrefab item)
         {
-            if (!Settings.Enabled || !Is(item)) { return 0f; }
-            return Math.Clamp(Speed(item), 0f, 1f) + (bot != null && Needed(bot, item) > 1 ? SavesSlot : 0f);
+            if (!Settings.Enabled || !Kinds.Any(item.Tags.Contains)) { return 0f; }
+            return Math.Clamp(item.AddedRepairSpeedMultiplier, 0f, 1f) + (bot != null && Needed(bot, item) > 1 ? SavesSlot : 0f);
         }
 
         /// <summary>How many of the kinds of tool it's meant to carry this one is.</summary>
-        private static int Needed(Character bot, Item item)
+        private static int Needed(Character bot, ItemPrefab item)
         {
             var profile = Config.GetProfile(bot);
-            return profile == null ? 0 : Kinds.Count(kind => item.HasTag(kind) && Loadout.CarryFor(bot, profile).Any(e => e.Items.Contains(kind)));
+            return profile == null ? 0 : Kinds.Count(kind => item.Tags.Contains(kind) && Loadout.CarryFor(bot, profile).Any(e => e.Items.Contains(kind)));
         }
 
         /// <summary>Something already kept does all this one does, at least as fast.</summary>

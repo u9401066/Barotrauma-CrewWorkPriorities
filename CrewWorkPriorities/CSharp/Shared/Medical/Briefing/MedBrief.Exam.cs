@@ -27,7 +27,8 @@ namespace CrewWorkPriorities
                 var p = e.Patient;
                 // The same sub, or both at home across the docking hatch (the range is in world space).
                 bool near = p.Submarine == medic.Submarine || (HomeScope.IsHome(p.Submarine) && HomeScope.IsHome(medic.Submarine) && p.Submarine.IsConnectedTo(medic.Submarine));
-                if (p == medic || !near || Vector2.DistanceSquared(p.WorldPosition, medic.WorldPosition) > ExamRange * ExamRange) { continue; }
+                if (p == medic || !near || Vector2.DistanceSquared(p.WorldPosition, medic.WorldPosition) > ExamRange * ExamRange ||
+                    (p.CurrentHull != medic.CurrentHull && !Awareness.SeesThroughWindows(medic, p))) { continue; }
                 SayDiagnosis(medic, p, e, now, round: false, speak: true);
             }
             if (diagnosed.Count > 64) { foreach (var gone in diagnosed.Keys.Where(c => c.Removed || c.IsDead).ToList()) { diagnosed.Remove(gone); } }

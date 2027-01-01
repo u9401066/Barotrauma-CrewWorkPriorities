@@ -21,7 +21,7 @@
   <cwp.setting.carefixes.coverwait>出舱救援等掩护（秒）</cwp.setting.carefixes.coverwait>
   <cwp.setting.carefixes.coverwait.desc>船外救援等掩护最多几秒，超过就放弃并说原因。需要“出舱救援换路”。</cwp.setting.carefixes.coverwait.desc>
   <cwp.setting.carefixes.craftincrisis>急救中做缺的药</cwp.setting.carefixes.craftincrisis>
-  <cwp.setting.carefixes.craftincrisis.desc>事故中如果救命的药船上没有、但做得出来，就派一个没在救命或战位上的人去做那一样。关掉时只停掉事故中的做药；平时做药照样由工作板决定。</cwp.setting.carefixes.craftincrisis.desc>
+  <cwp.setting.carefixes.craftincrisis.desc>开启时，危急船员缺药且能及时送达，允许用现有公用普通材料制作一批。如需耗尽材料，先请示，没有清醒的真人能回答时才可自救。为乘客制作或拆解仍须同意。关闭只停用危机制作。</cwp.setting.carefixes.craftincrisis.desc>
   <!-- 2.22.6.1 hotfix -->
   <cwp.setting.carefixes.playergates>玩家开刀过关</cwp.setting.carefixes.playergates>
   <cwp.setting.carefixes.playergates.desc>开着“替玩家开刀”时，躺上病床或手术台、或在家倒下的玩家真的会进入开刀关卡；倒下的玩家就地开刀。不开刀的原因写在控制台。</cwp.setting.carefixes.playergates.desc>
@@ -75,8 +75,8 @@
   <cwp.setting.gearfixes.flapwindow.desc>换回原装后这么快又开战，下次就会采用较长的平静等待时间。</cwp.setting.gearfixes.flapwindow.desc>
   <cwp.setting.gearfixes.flapquiet>反复后要安静多久才换回（秒）</cwp.setting.gearfixes.flapquiet>
   <cwp.setting.gearfixes.flapquiet.desc>短时间内再度开战后，船员要连续平静这么久才会脱下战斗装备。</cwp.setting.gearfixes.flapquiet.desc>
-  <cwp.setting.gearfixes.brokenat>护甲状况低于多少不穿（%）</cwp.setting.gearfixes.brokenat>
-  <cwp.setting.gearfixes.brokenat.desc>耐久度等于或低于这个百分比的护甲，即使找得到也不会穿。</cwp.setting.gearfixes.brokenat.desc>
+  <cwp.setting.gearfixes.brokenat>护甲效果阈值（%）</cwp.setting.gearfixes.brokenat>
+  <cwp.setting.gearfixes.brokenat.desc>仅适用于穿戴效果受状态影响的护甲。状态值不超过阈值就不选，普通护甲不计磨损。</cwp.setting.gearfixes.brokenat.desc>
   <cwp.setting.handoverfixes.budgetwindow>缺席累计的时间窗（秒）</cwp.setting.handoverfixes.budgetwindow>
   <cwp.setting.handoverfixes.budgetwindow.desc>从现在往回算这段时间，把负责人离开工作的秒数加起来。</cwp.setting.handoverfixes.budgetwindow.desc>
   <cwp.setting.handoverfixes.budgetseconds>容许缺席几秒</cwp.setting.handoverfixes.budgetseconds>
@@ -229,6 +229,8 @@
   <cwp.setting.runtimefixes.settingsmenu.desc>暂停菜单里的「CWP 设置」按钮；在服务器上也是所有加入者的设置窗口。下次启动游戏或服务器才生效；cwp_config 照样能用。</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>模组设置分页里的设置窗口</cwp.setting.runtimefixes.modsettings>
   <cwp.setting.runtimefixes.modsettings.desc>同一个窗口也放在游戏自己的「设置」里的「模组设置」分页（进入大厅或开始游戏后）。下次进大厅或开始游戏才生效。</cwp.setting.runtimefixes.modsettings.desc>
+  <cwp.setting.runtimefixes.gearcompare>商店与制造装备对比</cwp.setting.runtimefixes.gearcompare>
+  <cwp.setting.runtimefixes.gearcompare.desc>将鼠标移到商店或制造台的物品上，查看可读取的数值以及与自己同类装备的差异。只影响本机显示，不会改变购买、制造或 AI 行为。需在客户端安装 LuaCs。玩多人游戏前，请先在本机单人游戏的 CWP 设置中调整。</cwp.setting.runtimefixes.gearcompare.desc>
   <cwp.setting.runtimefixes.quietf3>F3 收起杂讯</cwp.setting.runtimefixes.quietf3>
   <cwp.setting.runtimefixes.quietf3.desc>游戏和其他模组的消息，F3 每一种只显示一次，其余只计数。错误和你输入指令的回答一定显示。全部都写进 CWP 日志文件夹的 console_ 文件。下次进大厅或开始游戏生效；cwp_log f3 可全部放出来。</cwp.setting.runtimefixes.quietf3.desc>
   <cwp.setting.runtimefixes.warmup>开局前先准备好 CWP</cwp.setting.runtimefixes.warmup>
@@ -280,7 +282,7 @@
   <cwp.setting.homefixes.stock>在家补到目标量</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>停靠在家时，低于目标量的库存补满。</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.gearorders>船员装备制作申请</cwp.setting.homefixes.gearorders>
-  <cwp.setting.homefixes.gearorders.desc>默认开启。需要自动制作与派工板第二阶段。船员缺装备或可以升级时，确认没有现货且材料足够才申请。每次同意只做一批。</cwp.setting.homefixes.gearorders.desc>
+  <cwp.setting.homefixes.gearorders.desc>启用自动制作和派工板第二阶段后，缺装备或可升级时才请示。安全官核对公库、枪弹兼容性与配方。备弹和长枪分别请示，每次同意只做一批。</cwp.setting.homefixes.gearorders.desc>
   <cwp.setting.homefixes.medorders>医官出航前备药申请</cwp.setting.homefixes.medorders>
   <cwp.setting.homefixes.medorders.desc>默认开启。需要医疗制作与派工板第二阶段。停靠友方站点时清点药品，日常备药先申请。关闭后恢复自动补药。患者急需的用药和手术照常。</cwp.setting.homefixes.medorders.desc>
   <cwp.setting.homefixes.craft>自动制作（在家与海上）</cwp.setting.homefixes.craft>
@@ -978,7 +980,7 @@
   <cwp.setting.outfit.overprofile>配置文件只是下限</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>配置文件里的防护装备是下限，有更好的可以换。</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>让给更需要的人</cwp.setting.outfit.yield>
-  <cwp.setting.outfit.yield.desc>对队友明显更有价值的装备让出去：两个人当面交换，口袋里的东西各自带走。你给的，真的有需要时也会换，他会告诉你原因；同一种再给他一次，他就一直穿着。</cwp.setting.outfit.yield.desc>
+  <cwp.setting.outfit.yield.desc>和能看见或能报告需求的同伴当面交换，双方保留各自物品。赠品只供本人升级替换，重复交付就一直穿着。</cwp.setting.outfit.yield.desc>
   <cwp.setting.outfit.hold>一格维持几秒</cwp.setting.outfit.hold>
   <cwp.setting.outfit.hold.desc>某个装备格换过物品后，至少等这么久才再次更换，避免反覆换装。</cwp.setting.outfit.hold.desc>
   <cwp.setting.outfit.playerwait>玩家动过的东西多久不碰（秒）</cwp.setting.outfit.playerwait>
@@ -1168,7 +1170,7 @@
   <cwp.setting.medical.chains>先做材料</cwp.setting.medical.chains>
   <cwp.setting.medical.chains.desc>缺的材料能做的先做出来。</cwp.setting.medical.chains.desc>
   <cwp.setting.medical.salvage>拆东西取材料</cwp.setting.medical.salvage>
-  <cwp.setting.medical.salvage.desc>拆可以牺牲的东西取得缺的材料。</cwp.setting.medical.salvage.desc>
+  <cwp.setting.medical.salvage.desc>允许医官请示拆解一件指定的公用物品获取材料。只在同意后拆解，未回答、拒绝或跳过都保留原物。关闭后不再提出医疗拆解。</cwp.setting.medical.salvage.desc>
   <cwp.setting.medical.salvagemax>最多拆多贵的东西</cwp.setting.medical.salvagemax>
   <cwp.setting.medical.salvagemax.desc>拆解物品取得医疗材料时，不会拆原价高于这个数字的物品。</cwp.setting.medical.salvagemax.desc>
   <cwp.setting.medical.salvagewait>玩家的东西多久不碰（秒）</cwp.setting.medical.salvagewait>
@@ -1416,9 +1418,9 @@
   <cwp.setting.partners.gap>战斗中两句话的间隔（秒）</cwp.setting.partners.gap>
   <cwp.setting.partners.gap.desc>战斗中对同一位玩家说的话至少隔这么久。</cwp.setting.partners.gap.desc>
   <cwp.setting.lending.enabled>启用</cwp.setting.lending.enabled>
-  <cwp.setting.lending.enabled.desc>向队友借柜子里没有的东西。</cwp.setting.lending.enabled.desc>
+  <cwp.setting.lending.enabled.desc>向能联系的同伴借可用备品。保护玩家赠品、使用中的耗材和任务保留物。</cwp.setting.lending.enabled.desc>
   <cwp.setting.lending.askplayers>问玩家</cwp.setting.lending.askplayers>
-  <cwp.setting.lending.askplayers.desc>只有玩家有时用无线电问。</cwp.setting.lending.askplayers.desc>
+  <cwp.setting.lending.askplayers.desc>开启感知时，只询问能看见玩家拿着或穿着的装备。船员不会自行取走。</cwp.setting.lending.askplayers.desc>
   <cwp.setting.lending.wait>等几秒</cwp.setting.lending.wait>
   <cwp.setting.lending.wait.desc>需要的物品只在玩家手上时，借用请求发出后最多等这么久。</cwp.setting.lending.wait.desc>
   <cwp.setting.homestock.stationkeep>哨站保留</cwp.setting.homestock.stationkeep>

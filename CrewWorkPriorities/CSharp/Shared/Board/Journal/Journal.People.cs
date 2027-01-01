@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
                 sb.Append($"｜{now - ev.At:0} 秒前：{ev.What}{(ev.Why.Length > 0 ? "（" + ev.Why + "）" : "")}");
             }
             sb.Append("｜拒絕：").Append(DeclineWords(bot, now));
-            sb.Append("｜下一件：").Append(NextWords(bot));
+            sb.Append("｜下一件：").Append(NextWords(bot, WorkBoard.Candidates(bot.ID)));
             return sb.ToString();
         }
 
@@ -67,6 +67,7 @@ namespace CrewWorkPriorities
         {
             var sb = new StringBuilder();
             double now = GameClock.Now;
+            var candidates = WorkBoard.Candidates();
             foreach (var c in Character.CharacterList)
             {
                 if (c == null || c.Removed || c.IsDead || !c.OnOurTeam() || !c.IsHuman) { continue; }
@@ -86,7 +87,7 @@ namespace CrewWorkPriorities
                 if (!string.IsNullOrEmpty(mind)) { sb.Append('｜').Append(mind); }
                 else if (!string.IsNullOrEmpty(trait)) { sb.Append('｜').Append(trait); }
                 sb.Append("｜現在：").Append(NowWords(c, manager));
-                sb.Append("｜下一件：").Append(NextWords(c));
+                sb.Append("｜下一件：").Append(NextWords(c, candidates));
                 sb.Append("｜拒絕：").Append(DeclineWords(c, now));
             }
             if (sb.Length == 0) { sb.Append("（現在沒有船員）"); }
@@ -118,20 +119,30 @@ namespace CrewWorkPriorities
             return string.Join("；", parts);
         }
 
-        /// <summary>The bot's next agenda step after the current one (the small crew's sequencer), or 無.</summary>
-        private static string NextWords(Character bot)
+        /// <summary>Separate an existing commitment, a forecast and a large-crew candidate.</summary>
+        private static string NextWords(Character bot, Dictionary<int, string> candidates)
         {
+            if (!WorkBoard.Active) { return "工作板已停用"; }
+            foreach (var held in Leases.All(bot))
+            {
+                if (held.State != LeaseState.Parked || !WorkFeed.TryGet(held.Key, out var job) || !job.IsLive) { continue; }
+                return job.State == FeedState.Blocked ? $"待續受阻：{held.Label}（{job.Why}）" : $"待續：{held.Label}（{held.ParkWhy}）";
+            }
+            if (candidates != null)
+            {
+                return candidates.TryGetValue(bot.ID, out var label) ? $"候選：{label}（尚未指派）" : "未排程（大隊）";
+            }
             AgendaRow? next = null;
             foreach (var a in WorkBoard.LastAgenda)
             {
-                if (a.MemberId != bot.ID) { continue; }
-                var current = Leases.Holder(a.Key);
-                if (current != null && current.Bot == bot && current.State != LeaseState.Parked) { continue; }
+                if (a.MemberId != bot.ID || !WorkBoard.AvailableNext(a.Key, bot.ID, out _)) { continue; }
                 if (next == null || a.Step < next.Value.Step) { next = a; }
             }
-            if (next == null) { return "無"; }
-            string label = WorkFeed.TryGet(next.Value.Key, out var e) ? e.Offer.Label : next.Value.Key.ToString();
-            return $"{label}（約 {next.Value.Start:0} 秒後{(next.Value.Resume ? "，回去接著做" : "")}）";
+            if (next is AgendaRow row && WorkFeed.TryGet(row.Key, out var planned))
+            {
+                return $"預估：{planned.Offer.Label}（約 {row.Start:0} 秒後{(row.Resume ? "，回去接著做" : "")}）";
+            }
+            return "無";
         }
 
         /// <summary>The bot's recent declines in words, or 無.</summary>

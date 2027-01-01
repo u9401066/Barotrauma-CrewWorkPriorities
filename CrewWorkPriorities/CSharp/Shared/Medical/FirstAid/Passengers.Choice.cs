@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
         /// <summary>Keep the clinician by the patient. No player or a busy inbox leaves the normal reserve intact.</summary>
         private static void OfferDose(Chart chart, Character patient, Character medic, List<MedicalKnowledge.Finding> found)
         {
-            if (CrewDecisions.Busy || chart.Dose?.Granted == true || LastDose(chart, patient, medic, found) is not DoseChoice dose) { return; }
+            if (!CrewDecisions.CanAskUrgent || chart.Dose?.Granted == true || LastDose(chart, patient, medic, found) is not DoseChoice dose) { return; }
             chart.Dose = dose;
             string Local(string name, string lang) => GameNames.In(name, lang) ?? name;
             bool asked = CrewDecisions.Ask($"passenger.{patient.ID}", medic,

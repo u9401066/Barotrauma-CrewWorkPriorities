@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
         /// <summary>A bot's kit for going over, read at most once a second per bot.</summary>
         internal readonly struct Kit
         {
-            /// <summary>Carries a ranged weapon with rounds (loaded or spare), as the escort's HasRounds asks.</summary>
+            /// <summary>Dispatch candidate. Opaque weapons can go but cannot establish actual cover.</summary>
             public readonly bool Armed;
             /// <summary>The weapon's name ("" unarmed).</summary>
             public readonly string Weapon;
@@ -241,25 +241,13 @@ namespace CrewWorkPriorities
         {
             double now = GameClock.Now;
             if (kits.TryGetValue(bot, out var kit) && now - kit.At < 1.0) { return kit; }
-            var gun = RoundsGun(bot);
+            var gun = Armory.FieldGun(bot, allowUnknown: true);
             bool suit = HumanAIController.HasDivingSuit(bot, OutsideRescue.MinTank, true, true) || OutsideRescue.SuitObtainable(bot);
-            kit = new Kit(gun != null, gun?.Name, ArmourOf(bot), suit, now);
+            string weapon = gun == null ? "" : Weapons.Get(gun).Ammo.Length == 0 ? $"{gun.Name}（彈藥需求待確認）" : $"{gun.Name}";
+            kit = new Kit(gun != null, weapon, ArmourOf(bot), suit, now);
             if (kits.Count > 64) { kits.Clear(); }
             kits[bot] = kit;
             return kit;
-        }
-
-        /// <summary>The first ranged weapon the character carries that is loaded or has spare rounds (null: none); the escort's HasRounds.</summary>
-        private static Item RoundsGun(Character bot)
-        {
-            if (bot.Inventory == null) { return null; }
-            foreach (var item in bot.Inventory.FindAllItems(recursive: true))
-            {
-                var info = Weapons.IsWeapon(item) ? Weapons.Get(item) : null;
-                if (info == null || !info.Ranged) { continue; }
-                if (Armory.IsLoaded(item, bot, info) || Armory.SpareAmmo(bot, info) > 0f) { return item; }
-            }
-            return null;
         }
 
         /// <summary>
@@ -271,7 +259,7 @@ namespace CrewWorkPriorities
             double now = GameClock.Now;
             if (kits.TryGetValue(c, out var kit) && now - kit.At < 1.0) { return kit.Armed; }
             if (armed.TryGetValue(c, out var a) && now - a.At < 1.0) { return a.Armed; }
-            bool yes = RoundsGun(c) != null;
+            bool yes = Armory.FieldGun(c, allowUnknown: true) != null;
             if (armed.Count > 64) { armed.Clear(); }
             armed[c] = (now, yes);
             return yes;

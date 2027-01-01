@@ -17,6 +17,8 @@ namespace CrewWorkPriorities
         {
             public const int Slot = 226;
             public readonly Dictionary<ItemPrefab, Stock> stocks = new Dictionary<ItemPrefab, Stock>();
+            public readonly Dictionary<Item, Gunnery.Gun> covered = new Dictionary<Item, Gunnery.Gun>();
+            public int GoodReports, BadReports;
             public double worthAt = double.NegativeInfinity;
             public bool wasWorth;
             public bool told;

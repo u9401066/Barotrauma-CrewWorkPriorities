@@ -21,6 +21,7 @@ flowchart LR
     MX["medical.xml: one Pack mod=… per mod,<br/>Avoid rows"] --> CL
     NT["Neurotrauma's plugin<br/>(while it is enabled)"] --> CL
     PS["priorities.xml / settings.xml:<br/>Weapon, Carry, Wear, Job"] --> CL
+    CL --> WK["Tool performance and compatible supplies"]
     CL --> BT["Bots' decisions<br/>(server or single player)"]
     CL --> RP["cwp_catalog, cwp_medical,<br/>cwp_meditems, cwp_compat"]
 ```
@@ -255,7 +256,7 @@ tags replaces two.
 **Adding or correcting it yourself.** `<Carry>` and `<Wear>` take identifiers and tags:
 
 ```xml
-<Carry items="weldingtool" count="1" prefer="value" upgrade="true" fill="weldingtoolfuel,mobilebattery" priority="44" />
+<Carry items="weldingtool,weldingequipment" count="1" prefer="performance" upgrade="true" fill="weldingtoolfuel,mobilebattery" priority="44" />
 ```
 
 - Without `prefer`, earlier entries in `items` win. `prefer="value"` ranks by price and quality instead.
@@ -269,7 +270,7 @@ tags replaces two.
 
 **Why some tools are listed by identifier.** A tag is shared by everything that carries it: modded jetpacks and repair
 packs also carry `weldingequipment` and can't close a breach, and `cuttingequipment` includes ancient weapons. With
-`prefer="value"` the most expensive item with the tag would win, so the welder and the cutter are named. Use `fill`
+`prefer="performance"` the first ID defines the reference tool. Only portable tools with matching work direction and a listed input qualify. The score weighs hull work, the relevant quality bonus, range and declared consumption. Remaining fuel affects pickup and refills only. Use `fill`
 with `weldingtoolfuel`, not `weldingfuel`: EK's metal foam canister is tagged `weldingfuel`. The "工具" section of
 `catalog.txt` lists which items each tag includes.
 
@@ -462,6 +463,7 @@ flowchart TD
     S["Item never used"] --> M1["1 cwp_meditems word<br/>(medical items)"]
     M1 -->|"kind or reason shown: banned,<br/>avoided, value, skill"| FX
     M1 -->|"not medical, or no reason"| M2["2 cwp_catalog → catalog.txt"]
+    M2 -->|"tool"| TK["Check work direction, pocket fit, inputs and claims"]
     M2 -->|"not recognised, no ammo,<br/>combat value below 30"| FX
     M2 -->|"recognised"| M3["3 cwp_medical → medical.txt"]
     M3 -->|"宣告不實, wrong id,<br/>a ban row in force"| FX

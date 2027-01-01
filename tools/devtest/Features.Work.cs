@@ -17,5 +17,27 @@ namespace CrewWorkPriorities
         /// <see cref="AIObjectiveSalvage"/> taking it to the deconstructor.
         /// </summary>
         internal static bool Claimed(Item item) => item != null && ClaimedItems().Contains(item);
+
+        /// <summary>Claim the exact ingredient between two pickup ticks. Never run the child or register the batch.</summary>
+        internal static bool YieldsToDelivery(Character bot, Item item, WorkKey key)
+        {
+            if (!(bot?.AIController is HumanAIController ai) || item == null || item.GetRootInventoryOwner() is Character ||
+                SupplySource.Claimed(item, out _) || !Usable(item, bot)) { return false; }
+            var fab = Fabricators().FirstOrDefault(f => f.fabricatedItem == null && f.InputContainer.Inventory != item.ParentInventory &&
+                f.fabricationRecipes.Count > 0);
+            if (fab == null) { return false; }
+            var before = item.ParentInventory;
+            var job = new AIObjectiveFabricate(bot, ai.ObjectiveManager, fab, fab.fabricationRecipes.Values.First(), new List<Item> { item });
+            job.TryComplete(0.1f);
+            if (!(job.CurrentSubObjective is AIObjectiveGetItem) || !SupplySource.Claim(item, key)) { return false; }
+            try
+            {
+                if (job.CheckObjectiveState() || job.CurrentSubObjective != null) { return false; }
+                job.TryComplete(0.1f);
+                return job.Abandon && !job.Started && !job.SubObjectives.Any() && item.ParentInventory == before &&
+                    SupplySource.Claimed(item, out var owner) && owner.Equals(key);
+            }
+            finally { SupplySource.Unclaim(item, key); }
+        }
     }
 }

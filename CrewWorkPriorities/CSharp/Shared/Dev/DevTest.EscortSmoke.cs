@@ -60,6 +60,11 @@ namespace CrewWorkPriorities
                 {
                     Check("外勤整備：留船、返航、搬運或倒地不算掩護", !escort.CanCover && !row.Contains("可就近掩護"), bot.Name);
                 }
+                if (escort.CanCover)
+                {
+                    Check("外勤整備：掩護須已會合且仍有可用槍彈", escort.JoinedLeader &&
+                        !escort.Avoiding && Armory.FieldGun(bot) != null && row.Contains("可就近掩護"), bot.Name);
+                }
                 if (bot.Inventory != null) { EscortKitCheck(escort, row); }
             }
         }
@@ -81,7 +86,7 @@ namespace CrewWorkPriorities
                     var info = Weapons.Get(gun);
                     if (info.Ammo.Length == 0)
                     {
-                        Check("外勤整備：彈藥需求未知不報有彈或缺彈", row.Contains("彈藥需求待確認") && !escort.HasRounds && !row.Contains("缺相容彈藥"), bot.Name);
+                        Check("外勤整備：彈藥需求未知不報有彈或缺彈", row.Contains("彈藥需求待確認") && !escort.HasRounds && Armory.FieldGun(bot) == null && !row.Contains("缺相容彈藥"), bot.Name);
                     }
                     else if (Armory.Rounds(gun, bot, info, canFetch: false) <= 0f)
                     {

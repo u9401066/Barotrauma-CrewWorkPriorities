@@ -37,9 +37,13 @@ namespace CrewWorkPriorities
         /// the nearest crewmate aboard who can open one, not tied up by an order or a fight, fetches the best of them and
         /// hands it over.
         /// </summary>
-        private static bool Quartermaster(Character bot, ArmEntry arm, HashSet<Item> locked, List<Item> pool, double now)
+        private static bool Quartermaster(Character bot, ArmEntry arm, Belt belt, HashSet<Item> locked, List<Item> pool, double now)
         {
-            foreach (var weapon in locked.Where(pool.Contains).OrderByDescending(i => BaseScore(arm, i)))
+            // The locked list covers every recipient. Only offer guns this one may take, feed and carry.
+            var options = locked.Where(i => pool.Contains(i) && IsLocked(i, bot) && MayIssue(arm, i, belt) && CanStow(bot, i))
+                .Select(i => (Gun: i, Score: Rated(arm, i, bot, arm.Ammo, canFetch: true)))
+                .Where(p => p.Score > 0f).OrderByDescending(p => p.Score);
+            foreach (var (weapon, _) in options)
             {
                 if (handovers.Values.Any(h => h.Weapon == weapon) || FailedLately(bot, weapon)) { continue; }
                 // 2.22.7 (K4, jobswave2): on the board the hand-over is offered (Armory.Board.cs) and the board picks the keyholder.
@@ -83,7 +87,8 @@ namespace CrewWorkPriorities
         private static Handover BeginHandover(Character bot, ArmEntry arm, Item weapon, Character keyholder, double now, BoardLease lease)
         {
             var manager = ManagerOf(keyholder);
-            if (manager == null) { return null; }
+            if (manager == null || bot.Removed || bot.IsDead || bot.Inventory == null || !IsLoose(weapon) || Promised(weapon) || LeftBe(bot) != null || !CanStow(bot, weapon) ||
+                !MayIssue(arm, weapon, BeltOf(bot, arm)) || !(Rated(arm, weapon, bot, arm.Ammo, canFetch: true) > 0f)) { return null; }
             var objective = new AIObjectiveHandOver(keyholder, manager, weapon, bot, ArmPriority(arm));
             // 2.22.7 review (jobs-1): never over another job's live hand-over (vanilla keeps one objective of a type).
             if (Executor.Trips.RefuseUntracked(manager, objective, GearKind.Arm, $"代領{weapon.Name}", ArmPriority(arm))) { return null; }

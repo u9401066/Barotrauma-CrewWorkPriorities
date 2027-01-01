@@ -19,6 +19,12 @@ namespace CrewWorkPriorities
         public bool Poisonous;
         /// <summary>Tool tags it carries that repairs or vanilla AI ask for (wrench, screwdriver, weldingequipment...).</summary>
         public readonly HashSet<Identifier> ToolTags = new HashSet<Identifier>();
+        /// <summary>Signed hull work, quality per level, beam reach and maximum declared consumable draw per use.</summary>
+        public float HullWork, HullQuality, BeamRange, SupplyDraw;
+        public Identifier[] ToolInputs = System.Array.Empty<Identifier>();
+        public bool PortableTool;
+        /// <summary>A mining drill can detach ore without being an effective hull cutter.</summary>
+        internal const float HullCutting = -0.3f;
         public WeaponInfo Weapon;
         /// <summary>Melee: damage per hit (stun counted as 20 a second), seconds between hits, reach; 0 when not melee.</summary>
         public float MeleeHit, MeleeReload, MeleeRange;

@@ -132,6 +132,7 @@ namespace CrewWorkPriorities
             "homefixes.stationgear",
             // 2.26.2: the stocks of the sub and our station in balance (false: no stock crosses the dock by itself); read at each look.
             "homefixes.balance",
+            "runtimefixes.gearcompare",
         };
 
         /// <summary>
@@ -190,6 +191,7 @@ namespace CrewWorkPriorities
             ["homefixes.wiring"] = SettingTab.Choices,
             // 2.25.1: the owner's decision of 2026-12-23 is a choice, not a detail of the medbay.
             ["surgery.carryplayers"] = SettingTab.Choices,
+            ["runtimefixes.gearcompare"] = SettingTab.Logistics,
         };
 
         /// <summary>Sections seen with no table entry (the self-check's list; empty when every section has a tab).</summary>

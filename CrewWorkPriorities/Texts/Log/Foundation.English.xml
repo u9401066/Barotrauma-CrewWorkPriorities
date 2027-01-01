@@ -186,6 +186,7 @@
   <cwplog.0149b79b>[0]: &lt;Wear&gt; slot="[1]" isn't valid (possible: head, innerclothes, outerclothes, headset, card, bag)</cwplog.0149b79b>
   <cwplog.128994c2>[0]: &lt;[1]&gt; treats="[2]": nothing found that treats it</cwplog.128994c2>
   <cwplog.24f6a052>[0]: &lt;[1]&gt; treats: no affliction "[2]" (use an affliction id or type, such as bleeding, burn, damage)</cwplog.24f6a052>
+  <cwplog.4a463d59>[0] &lt;[1]&gt; performance needs a portable welder or cutter ID and a compatible supply.</cwplog.4a463d59>
   <cwplog.4acb1796>[0] has neither a profile nor any work</cwplog.4acb1796>
   <cwplog.54d4a229>[0]: &lt;[1]&gt; has no items</cwplog.54d4a229>
   <cwplog.5733f439>[0]: [1] is listed twice, skipped</cwplog.5733f439>

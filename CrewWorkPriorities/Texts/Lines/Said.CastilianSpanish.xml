@@ -1368,6 +1368,8 @@
   <cwptext.e5e9da14>dejar [0] aquí</cwptext.e5e9da14>
   <!-- Logistics/Departure/Departure.Machine.cs -->
   <cwptext.1799e4a8>ya zarpamos</cwptext.1799e4a8>
+  <!-- Logistics/Departure/Departure.Recall.cs -->
+  <cwptext.2bd060de>Terminar la tarea en curso o esperar a que se retire la orden</cwptext.2bd060de>
   <!-- Logistics/Departure/Departure.Steps.cs -->
   <cwptext.0d85b9da>hay una puerta abierta al mar ([0]), alguien va a cerrarla</cwptext.0d85b9da>
   <cwptext.51fe9157>[0] brechas en el casco</cwptext.51fe9157>
@@ -1570,7 +1572,6 @@
   <cwptext.e3b032e0>el médico</cwptext.e3b032e0>
   <!-- Logistics/Outfit/Outfit.Gifts.cs -->
   <cwptext.0d6073ca>[0], he cambiado lo que me diste, [1], porque [2] me va mejor. Si quieres que siga usando lo de antes, vuelve a dármelo.</cwptext.0d6073ca>
-  <cwptext.d4b5c01b>[0], le he dado a [2] lo que me diste, [1], porque le hacía más falta. Si quieres que me lo quede, vuelve a dármelo.</cwptext.d4b5c01b>
   <!-- Logistics/Outfit/Outfit.Log.cs -->
   <cwptext.2e2135df>Me he puesto [0], es mejor que lo que llevaba.</cwptext.2e2135df>
   <cwptext.55e2c22b>[0], esto te vendría mejor a ti: [1]. ¿Hacemos un cambio?</cwptext.55e2c22b>
@@ -1953,6 +1954,8 @@
   <!-- Medical/FirstAid/Resuscitation.Cpr.cs -->
   <cwptext.422db601>RCP durante [0] s ([1])</cwptext.422db601>
   <cwptext.95692d2a>nadie hizo nada</cwptext.95692d2a>
+  <!-- Medical/FirstAid/Resuscitation.Help.cs -->
+  <cwptext.e8d4f76b>Cambio de responsable de la atención</cwptext.e8d4f76b>
   <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
   <cwptext.1550fcac>Esta vez tenemos que traerlos de vuelta con vida. Lleva [0] cuando salgas. Al encontrarlos, hazles la RCP, detén las hemorragias y ponles sangre allí mismo. Luego arrástralos hasta el submarino. [1]</cwptext.1550fcac>
   <cwptext.6df97ce4>No hay [0] a bordo.</cwptext.6df97ce4>
@@ -1961,16 +1964,18 @@
   <cwptext.f1d352ba>[0] ([1] a bordo)</cwptext.f1d352ba>
   <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
   <cwptext.6c547cb1> en [0]</cwptext.6c547cb1>
+  <cwptext.7893a034>Ya hay suministros utilizables aquí</cwptext.7893a034>
   <cwptext.914e6256> en poder de un tripulante</cwptext.914e6256>
-  <cwptext.ff2fcade>ya lo tiene</cwptext.ff2fcade>
   <cwptext.ff7afb3e>no hay suministros vitales al alcance</cwptext.ff7afb3e>
   <!-- Medical/FirstAid/Resuscitation.RunnerTask.cs -->
   <cwptext.6486a35d>[0] necesita ventilación asistida</cwptext.6486a35d>
+  <cwptext.6987549e>Entrega al responsable completada</cwptext.6987549e>
   <cwptext.6b999a62>Reevaluar el apoyo respiratorio</cwptext.6b999a62>
   <cwptext.7025698c>el juego base gestiona las tareas de ayuda del tablero de tareas</cwptext.7025698c>
   <cwptext.70ca8805>bringacross está desactivado</cwptext.70ca8805>
   <cwptext.7901a13c>ya no hace falta la RCP</cwptext.7901a13c>
   <cwptext.7bca3bc3>ha fallecido</cwptext.7bca3bc3>
+  <cwptext.82f121bb>El responsable ya lo consiguió</cwptext.82f121bb>
   <cwptext.a3a093fc>se ha desacoplado</cwptext.a3a093fc>
   <cwptext.bed353a4>ayudar: llevar [0] a [1] ([2])</cwptext.bed353a4>
   <cwptext.eb19f5be>lo que necesita [0] está al otro lado del muelle</cwptext.eb19f5be>
@@ -2161,7 +2166,6 @@
   <!-- Medical/Patches/RescuePatches.cs -->
   <cwptext.fdade9ac>banco de sangre</cwptext.fdade9ac>
   <!-- Medical/Plan/CarePlan.Deferred.cs -->
-  <cwptext.0107ee36>tras el examen, los primeros auxilios del juego base no pueden hacer nada más hasta que cambie el estado del paciente</cwptext.0107ee36>
   <cwptext.195f65ce>los primeros auxilios del juego base no detectan qué hacer</cwptext.195f65ce>
   <cwptext.383443a9>a la espera de que vuelva la calma</cwptext.383443a9>
   <cwptext.87416cd8>acaba de recibir tratamiento, se revisará más tarde</cwptext.87416cd8>
@@ -2316,6 +2320,7 @@
   <cwptext.fe7e242a>el otro médico lleva los materiales</cwptext.fe7e242a>
   <!-- Medical/Supplies/MedicalCrafting.CrisisJob.cs -->
   <cwptext.1a219e33>el fabricador está ocupado o un jugador lo ha usado en los últimos 10 s</cwptext.1a219e33>
+  <cwptext.249dec21>No hay tiempo para fabricarlo y llevarlo al paciente</cwptext.249dec21>
   <cwptext.2f1e5282>el medicamento debe recogerlo alguien capaz de administrar el tratamiento</cwptext.2f1e5282>
   <cwptext.4957c500>recoger medicación vital: [0] → [1]</cwptext.4957c500>
   <cwptext.8ba41105>fabricar medicación vital: [0] → [1]</cwptext.8ba41105>
@@ -2609,6 +2614,8 @@
   <cwptext.c4883dcd>es quien necesita ayuda</cwptext.c4883dcd>
   <cwptext.f0e46f9b>no puede alcanzar ese objeto</cwptext.f0e46f9b>
   <cwptext.fbc24a62>[0], voy a apartar lo que te bloquea el paso: [1].</cwptext.fbc24a62>
+  <!-- Teamwork/Assistance/Teamwork.PlayerRepair.cs -->
+  <cwptext.bb72bfee>Solicitud de un jugador</cwptext.bb72bfee>
   <!-- Teamwork/Assistance/Teamwork.Stretcher.cs -->
   <cwptext.3e06c0b6>traslado terminado</cwptext.3e06c0b6>
   <cwptext.55741a27>trasladar a [0] → [1]</cwptext.55741a27>
@@ -2641,11 +2648,18 @@
   <cwptext.2af5e51a>no tiene nada que prestar o no puede ausentarse</cwptext.2af5e51a>
   <cwptext.8969d95a>De acuerdo, [0], te llevo [1].</cwptext.8969d95a>
   <cwptext.e870bc81>prestar a [0]: [1]</cwptext.e870bc81>
+  <!-- Teamwork/Lending/Lending.Welder.cs -->
+  <cwptext.24c00ceb>Devolver el soldador</cwptext.24c00ceb>
+  <cwptext.a1310403>Devolución interrumpida</cwptext.a1310403>
+  <cwptext.e14bc848>Esperando la devolución</cwptext.e14bc848>
+  <cwptext.f9a45a5b>Devolver el soldador de [0]</cwptext.f9a45a5b>
   <!-- Teamwork/Lending/Lending.cs -->
   <cwptext.dcad6e0f>[0], solo tú tienes [1] a bordo, ¿me lo prestas? Puedes dármelo, dejarlo en el suelo o guardarlo en un armario.</cwptext.dcad6e0f>
   <!-- Teamwork/Requests/AIObjectiveDeliver.cs -->
   <cwptext.021538a5>el jugador se ha alejado demasiado</cwptext.021538a5>
+  <cwptext.0559b0ca>El objeto prestado o el destinatario cambió</cwptext.0559b0ca>
   <cwptext.0d490c5c>el jugador ya no está</cwptext.0d490c5c>
+  <cwptext.11d2787c>No se pudo dejar el objeto prestado</cwptext.11d2787c>
   <cwptext.3a6a7e3e>no puede llegar hasta el jugador</cwptext.3a6a7e3e>
   <cwptext.84b46561>se ha detenido</cwptext.84b46561>
   <!-- Teamwork/Requests/PlayerRequests.Ask.cs -->
@@ -2750,6 +2764,7 @@
   <cwptext.43f50983>Fabricar [1] para [0]</cwptext.43f50983>
   <cwptext.4e3f014e>Falta habilidad, calidad o receta</cwptext.4e3f014e>
   <cwptext.5b4111c1>Otro tripulante tiene prioridad para tomar el relevo</cwptext.5b4111c1>
+  <cwptext.90eef761>Entregar [0] a [1]</cwptext.90eef761>
   <cwptext.9ee96450>Recoger [0]</cwptext.9ee96450>
   <cwptext.a549a136>Recoger</cwptext.a549a136>
   <!-- Work/StockTargets/StockTargets.Sea.cs -->

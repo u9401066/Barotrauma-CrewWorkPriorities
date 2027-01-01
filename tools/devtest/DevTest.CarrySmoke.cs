@@ -58,6 +58,7 @@ namespace CrewWorkPriorities
                     if (Tidy.IsGiven(item, bot) || Escort.IsHaul(item, bot)) { gifts.Add($"{bot.Name}：{item.Name}#{item.ID}（{(Tidy.IsGiven(item, bot) ? "玩家給的" : "陪同帶回的")}）"); }
                 }
                 CheckBagReturns(bot, junk, trip, now);
+                CheckLoans(bot, now);
                 LockSmoke(bot, junk, locks);
                 BagSmoke(bot, units, kept, now, hidden, bagKinds);
                 GunSmoke(bot, units, kept, now, guns);
@@ -111,6 +112,52 @@ namespace CrewWorkPriorities
             if (examined > 0)
             {
                 Check($"攜帶：{bot.Name} 的贈物包不拆，手術或任務中的物品不隨外包歸還（{examined} 件）", errors.Count == 0, Few(errors));
+            }
+        }
+
+        /// <summary>
+        /// Compare loan decisions with actual contents and the packing list, including field kits
+        /// that have neither a wearable component nor a mobilecontainer tag. Never move anything.
+        /// </summary>
+        private static void CheckLoans(Character bot, double now)
+        {
+            if (!Lending.Settings.Enabled) { return; }
+            var inventory = bot.Inventory.FindAllItems(recursive: true);
+            var errors = new List<string>();
+            var bags = Pockets.Bags(bot, (CharacterInventory)bot.Inventory);
+            int packed = 0, protectedItems = 0;
+            foreach (var item in inventory)
+            {
+                if (item.Removed || item.GetRootInventoryOwner() != bot) { continue; }
+                if (bags.Any(b => b.Inventory == item.ParentInventory))
+                {
+                    packed++;
+                    if (!Pockets.Accessible(bot, item)) { errors.Add($"{item.Container?.Name} → {item.Name}#{item.ID} 入袋後找不到"); }
+                }
+                bool reserved = bot.HasEquippedItem(item) || bot.HeldItems.Contains(item) || Surgery.Keeps(item) ||
+                    CarryLedger.LiveClaim(bot, item, now) != null || Tidy.IsGiven(item, bot) || Escort.IsHaul(item, bot);
+                for (var parent = item.Container; parent != null; parent = parent.Container)
+                {
+                    reserved |= DivingGear.IsDivingGear(parent) || parent.GetComponent<RangedWeapon>() != null ||
+                        parent.GetComponent<RepairTool>() != null || Tidy.IsGiven(parent, bot);
+                }
+                if (reserved)
+                {
+                    protectedItems++;
+                    if (Pockets.CanOffer(bot, item)) { errors.Add($"{item.Name}#{item.ID} 已有用途卻能借出"); }
+                }
+                if (!Pockets.CanOffer(bot, item) || !Lending.IsSurplus(bot, item) || Config.GetProfile(bot) is not Profile profile) { continue; }
+                foreach (var entry in Loadout.CarryFor(bot, profile))
+                {
+                    if (entry.Matches(item) && inventory.Count(i => i != item && entry.Matches(i)) < entry.Count)
+                    {
+                        errors.Add($"{item.Name}#{item.ID} 借出後少於 {entry.Count} 件");
+                    }
+                }
+            }
+            if (packed + protectedItems > 0)
+            {
+                Check($"借用：{bot.Name} 身上可收納的袋內物品 {packed} 件、使用中或受保護 {protectedItems} 件", errors.Count == 0, Few(errors));
             }
         }
 

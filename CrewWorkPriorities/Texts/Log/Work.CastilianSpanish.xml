@@ -3,5 +3,6 @@
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="Castilian Spanish" nowhitespace="false">
   <!-- Work/Fabrication/AIObjectiveFabricate.cs -->
+  <cwplog.1e886b5e>Se ha reservado [0] para una entrega de suministros</cwplog.1e886b5e>
   <cwplog.b8eaa04c>Han cambiado las condiciones de fabricación</cwplog.b8eaa04c>
 </infotexts>

@@ -131,4 +131,49 @@
   <cwpmenu.cargo.yes>要</cwpmenu.cargo.yes>
   <cwpmenu.cargo.no>不要</cwpmenu.cargo.no>
   <cwpmenu.cargo.later>略过</cwpmenu.cargo.later>
+  <cwpmenu.compare.buy>购买预览</cwpmenu.compare.buy>
+  <cwpmenu.compare.craft>制作预览</cwpmenu.compare.craft>
+  <cwpmenu.compare.base>基础数值，不含品质加成</cwpmenu.compare.base>
+  <cwpmenu.compare.worn>身上</cwpmenu.compare.worn>
+  <cwpmenu.compare.none>未装备可比较的同类物品</cwpmenu.compare.none>
+  <cwpmenu.compare.attribute>属性</cwpmenu.compare.attribute>
+  <cwpmenu.compare.new>备选</cwpmenu.compare.new>
+  <cwpmenu.compare.protection>减伤仅适用于防护部位</cwpmenu.compare.protection>
+  <cwpmenu.compare.uncertain>成品品质未定</cwpmenu.compare.uncertain>
+  <cwpmenu.compare.head>头部</cwpmenu.compare.head>
+  <cwpmenu.compare.torso>躯干</cwpmenu.compare.torso>
+  <cwpmenu.compare.limbs>四肢</cwpmenu.compare.limbs>
+  <cwpmenu.compare.body>全身</cwpmenu.compare.body>
+  <cwpmenu.compare.quality>品质等级</cwpmenu.compare.quality>
+  <cwpmenu.compare.stack>随身堆叠上限</cwpmenu.compare.stack>
+  <cwpmenu.compare.slots>收纳格数</cwpmenu.compare.slots>
+  <cwpmenu.compare.bite>咬伤减免</cwpmenu.compare.bite>
+  <cwpmenu.compare.blunt>钝伤减免</cwpmenu.compare.blunt>
+  <cwpmenu.compare.laceration>撕裂伤减免</cwpmenu.compare.laceration>
+  <cwpmenu.compare.gunshot>枪伤减免</cwpmenu.compare.gunshot>
+  <cwpmenu.compare.burn>烧伤减免</cwpmenu.compare.burn>
+  <cwpmenu.compare.bleeding>出血减免</cwpmenu.compare.bleeding>
+  <cwpmenu.compare.explosion>爆炸伤减免</cwpmenu.compare.explosion>
+  <cwpmenu.compare.pressure>耐压深度</cwpmenu.compare.pressure>
+  <cwpmenu.compare.walk>步行速度变化</cwpmenu.compare.walk>
+  <cwpmenu.compare.swim>游泳速度变化</cwpmenu.compare.swim>
+  <cwpmenu.compare.repair>维修速度变化</cwpmenu.compare.repair>
+  <cwpmenu.compare.weld>焊接速率</cwpmenu.compare.weld>
+  <cwpmenu.compare.cut>切割速率</cwpmenu.compare.cut>
+  <cwpmenu.compare.reach>工具作用距离</cwpmenu.compare.reach>
+  <cwpmenu.compare.interval>使用间隔</cwpmenu.compare.interval>
+  <cwpmenu.compare.hands>所需手数</cwpmenu.compare.hands>
+  <cwpmenu.compare.spread>熟练散布角度</cwpmenu.compare.spread>
+  <cwpmenu.compare.pierce>武器穿透率</cwpmenu.compare.pierce>
+  <cwpmenu.compare.power>武器伤害倍率</cwpmenu.compare.power>
+  <cwpmenu.compare.projectiles>每发投射物数</cwpmenu.compare.projectiles>
+  <cwpmenu.compare.outfit>躯干及四肢</cwpmenu.compare.outfit>
+  <cwpmenu.compare.helm>驾驶技能</cwpmenu.compare.helm>
+  <cwpmenu.compare.mechanical>机械技能</cwpmenu.compare.mechanical>
+  <cwpmenu.compare.electrical>电气技能</cwpmenu.compare.electrical>
+  <cwpmenu.compare.medical>医疗技能</cwpmenu.compare.medical>
+  <cwpmenu.compare.weapons>武器技能</cwpmenu.compare.weapons>
+  <cwpmenu.compare.move>移动速度变化</cwpmenu.compare.move>
+  <cwpmenu.compare.propel>推进速度变化</cwpmenu.compare.propel>
+  <cwpmenu.compare.workbonus>维修速度加成</cwpmenu.compare.workbonus>
 </infotexts>

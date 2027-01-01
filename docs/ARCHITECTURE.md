@@ -4,6 +4,28 @@ How Crew Work Priorities (CWP) is put together, and why. What each class does, w
 use it is in the generated [module index](MODULES.md); how to change things is in
 [CONTRIBUTING](../CONTRIBUTING.md). [繁體中文](ARCHITECTURE.zh-TW.md)
 
+## Equipment preview
+
+GearCompare reads the local buy lists and fabricator recipes at the end of the GUI draw. The panel compares the controlled character’s hands or matching slot, rechecks on hover changes and polls for equipment changes four times per second. It reads prefab facts and the deterministic part of a quality prediction. It owns no game controls, claims or network messages.
+
+## Continuity in 2.28.3
+
+One crew feed, a single key for each task and a single lease holder. Emergency and personal reports project
+existing jobs. Keep the actual assignment separate from a forecast, and confirmation of delivery separate
+from the patient's recovery. Recheck the current caregiver, field equipment and post readiness after handoffs.
+Re-evaluate follow-up work if conditions change. The owner of a step verifies its result from the world.
+For manufacturing, different people on independent machines may request the same single piece of gear
+only with disjoint supplies and attributable outputs. Keep bulk medication exclusive. Track started work
+through short incapacity up to its deadline. Never transfer a private item by inference.
+
+## Equipment choices in 2.28.2
+
+Compare the permanent abilities of the tool separately from available compatible supplies. Low fuel, charge,
+air or ammunition calls for replenishment. It is never evidence of tool wear. Compare what a crew member
+can use now, and base production on a lasting improvement over their current kit. Keep player orders, item
+reservations, active treatments and equipment in use safe. Both parties need a credible way to share a need
+before volunteering gear. Recheck ownership, supplies and access before handing anything over.
+
 ## Bags and tasks in 2.28.1
 
 Outfit compares needs between crew members who can communicate. A stocked pack request keeps the recipient, source
@@ -82,7 +104,7 @@ flowchart TB
     G2 -->|"FrameDriver.Frame: one phase a tick"| L2
     L4 -->|"WorkBoard.Apply: create, bind,<br/>remove objectives"| G1
     S -->|"Config.Load, PollForChanges"| L2
-    L5 -.-> ORQ["StockTargets and CrewDecisions"] --> ORB["Approved recipe to board"] --> L4
+    L5 -.-> TOOL["Compare tool output and check supplies separately"] --> ORQ["StockTargets and CrewDecisions"] --> ORB["Verify authority, supplies and handoffs"] --> L4
 ```
 
 | Layer | Folders | What's in it |
@@ -155,7 +177,7 @@ flowchart TD
     P6 -.->|"an invariant broken"| IV["Problem line, once per text per round"]
     MT -.->|"a feature's hook throws"| EX["Caught per feature, the others go on;<br/>cwp_status counts it, the first 3 printed in full"]
     P7 -.->|"spread jobs between phases"| SJ["Item walk, empties, departure, medical look, gathering look:<br/>never past framecap; a pass half done for > 0.5 s<br/>is dropped as stale"]
-    ORP{"Batch still approved?"} -->|"yes"| DQ
+    ORP{"Batch still needed and approved?"} -->|"yes"| DQ
     ORP -->|"declined or stale"| ORN["No production"]
 ```
 

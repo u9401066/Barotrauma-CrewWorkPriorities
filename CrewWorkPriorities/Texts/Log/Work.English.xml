@@ -3,6 +3,7 @@
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="English" nowhitespace="false">
   <!-- Work/Fabrication/AIObjectiveFabricate.cs -->
+  <cwplog.1e886b5e>[0] is reserved for a supply run</cwplog.1e886b5e>
   <cwplog.3f9876ee>can't start (output slot full?)</cwplog.3f9876ee>
   <cwplog.5a542bda>the fabricator is out of reach</cwplog.5a542bda>
   <cwplog.b0b82bb2>wrong materials</cwplog.b0b82bb2>

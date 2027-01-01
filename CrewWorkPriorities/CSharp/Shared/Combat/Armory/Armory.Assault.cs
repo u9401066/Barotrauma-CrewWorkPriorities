@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Own, unclaimed stock only. Avoid TakeGate.May, whose refusals are journalled as attempted pickups.</summary>
         private static bool AssaultFree(Item item, Character officer) =>
-            item != null && !item.Removed && item.Condition > 0f && !item.HiddenInGame &&
+            Weapons.Works(item) && !item.HiddenInGame &&
             item.GetRootInventoryOwner() is not Character && WorldState.IsCrewSub(item.Submarine ?? item.RootContainer?.Submarine) &&
             !TakeGate.Keeps(item) && !Storage.InSalePile(item) && !Storage.RoomPromised(item) &&
             !item.HasTag(Tags.DontTakeItems) && !item.HasTag(Tags.DontTakeItemsUnlessEmergency) &&
@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
                 if (feed?.Container != gun || feed.Removed || feed.Condition <= 0f || !Weapons.TaggedFor(feed.Prefab, info)) { continue; }
                 // IsLoaded may inspect any tagged insert's contents. Do not call it across an inaccessible insert.
                 if (!AssaultFree(feed, officer)) { visible = false; continue; }
-                if (feed.OwnInventory != null && !AssaultOpen(feed, officer)) { visible = false; }
+                if (feed.OwnInventory != null && !AssaultOpen(feed, officer)) { visible = false; continue; }
                 if (!Weapons.IsUsableAmmoFor(feed, info)) { continue; }
                 var unit = AssaultUnit(feed, officer);
                 tally.InGun(feed.ID, unit);
@@ -208,6 +208,25 @@ namespace CrewWorkPriorities
             var tally = new AssaultTally();
             var guns = new List<Item>();
             var supplies = new List<Item>();
+            ReadArmory(officer, guns, supplies, tally);
+            foreach (var spare in supplies)
+            {
+                if (!FreeOfTrip(spare)) { continue; }
+                AssaultFeed? unit = null;
+                foreach (var gun in guns)
+                {
+                    if (!Weapons.IsAmmoFor(spare, Weapons.Get(gun))) { continue; }
+                    unit ??= AssaultUnit(spare, officer);
+                    if (unit != AssaultFeed.Unknown && !Weapons.IsUsableAmmoFor(spare, Weapons.Get(gun))) { continue; }
+                    tally.Spare(gun.ID, spare.ID, unit.Value);
+                }
+            }
+            return tally.Report(fighters);
+        }
+
+        /// <summary>Use the same accessible fixed cabinets for the assault tally and for an officer's production request.</summary>
+        private static void ReadArmory(Character officer, List<Item> guns, List<Item> supplies, AssaultTally tally)
+        {
             bool loading = rackWeapon != null && (rackTrip != null || RackTime);
             var visited = new HashSet<Item>();
             void ReadCabinet(Item box)
@@ -226,32 +245,74 @@ namespace CrewWorkPriorities
                         if (!AssaultFree(item, officer) || !IsLoose(item) || Promised(item) || Sidearm.Reserved(item) || (loading && item == rackWeapon) ||
                             item.GetComponent<RangedWeapon>() == null) { continue; }
                         guns.Add(item);
-                        tally.Gun(item.ID, AssaultLoaded(item, officer, info, tally));
+                        tally?.Gun(item.ID, AssaultLoaded(item, officer, info, tally));
                     }
-                    else if ((!loading || item != rackRounds) && ItemCatalog.Of(item)?.AmmoFor.Count > 0 && AssaultFree(item, officer)) { supplies.Add(item); }
+                    else if ((!loading || !SameStack(item, rackRounds)) && ItemCatalog.Of(item)?.AmmoFor.Count > 0 && AssaultFree(item, officer)) { supplies.Add(item); }
                 }
             }
             foreach (var box in ItemScan.Of(ScanBucket.FixedContainer))
             {
                 if (box != null && !box.Removed && box.ParentInventory == null && WorldState.IsCrewSub(box.Submarine)) { ReadCabinet(box); }
             }
-            foreach (var spare in supplies)
+        }
+
+        /// <summary>Read a single officer's supplies and public stores only. A carried gun must never be counted as public stock.</summary>
+        internal static bool InspectOrders(Character officer, out bool anyHeavy, out Item gun, out int spare, out HashSet<ItemPrefab> freeAmmo)
+        {
+            anyHeavy = false;
+            gun = null;
+            spare = 0;
+            freeAmmo = new HashSet<ItemPrefab>();
+            if (officer == null || !Config.IsAuthority || !Config.IsManagedBot(officer) || officer.IsIncapacitated || officer.Inventory == null ||
+                HomeScope.IsDweller(officer) || !WorldState.IsCrewSub(officer.Submarine)) { return false; }
+            var guns = new List<Item>();
+            var supplies = new List<Item>();
+            ReadArmory(officer, guns, supplies, null);
+            foreach (var item in officer.Inventory.FindAllItems(recursive: true))
             {
-                bool promised = false;
-                foreach (var claim in ammo)
+                if (!Weapons.Works(item) || !Pockets.Accessible(officer, item) || item.Illegitimate || item.OrderedToBeIgnored ||
+                    item.HiddenInGame || item.IsSalvageMissionItem || InsideWeapon(item) || SupplySource.Claimed(item, out _) ||
+                    CarryLedger.LiveClaim(officer, item, GameClock.Now) != null) { continue; }
+                if (Weapons.Get(item) is { IsWeapon: true, Ranged: true, Tier: WeaponTier.Heavy or WeaponTier.Sidearm } &&
+                    item.GetComponent<RangedWeapon>() != null) { guns.Add(item); }
+                else if (ItemCatalog.Of(item)?.AmmoFor.Count > 0) { supplies.Add(item); }
+            }
+            foreach (var ammoItem in supplies)
+            {
+                if (!FreeOfTrip(ammoItem) || SupplySource.Claimed(ammoItem, out _) ||
+                    AssaultUnit(ammoItem, officer) is not (AssaultFeed.Round or AssaultFeed.Magazine)) { continue; }
+                foreach (var prefab in ItemCatalog.Of(ammoItem).AmmoFor)
                 {
-                    if (claim.Value.Rounds == spare && UnderWay(claim.Key, claim.Value)) { promised = true; break; }
-                }
-                if (promised) { continue; }
-                AssaultFeed? unit = null;
-                foreach (var gun in guns)
-                {
-                    if (!Weapons.IsUsableAmmoFor(spare, Weapons.Get(gun))) { continue; }
-                    unit ??= AssaultUnit(spare, officer);
-                    tally.Spare(gun.ID, spare.ID, unit.Value);
+                    if (Weapons.IsUsableAmmoFor(ammoItem, Weapons.Get(prefab))) { freeAmmo.Add(ammoItem.Prefab); break; }
                 }
             }
-            return tally.Report(fighters);
+            foreach (var item in guns)
+            {
+                if (Weapons.Get(item).Tier == WeaponTier.Heavy) { anyHeavy = true; break; }
+            }
+            foreach (var item in guns)
+            {
+                var info = Weapons.Get(item);
+                if ((anyHeavy ? info.Tier != WeaponTier.Heavy : item.GetRootInventoryOwner() != officer) ||
+                    info.Ammo.Length == 0 || info.Rounds.Count == 0 || !AssaultOpen(item, officer) ||
+                    SupplySource.Claimed(item, out _) || freeAmmo.Overlaps(info.Rounds)) { continue; }
+                // A sealed or mod-specific insert is not proof of an empty gun.
+                if (UnknownInsert(item, officer, info)) { continue; }
+                bool loaded = IsLoaded(item, officer, info);
+                if (gun == null || !loaded) { gun = item; }
+                if (!loaded) { break; }
+            }
+            return true;
+        }
+
+        private static bool UnknownInsert(Item gun, Character officer, WeaponInfo info)
+        {
+            foreach (var item in gun.OwnInventory.AllItems)
+            {
+                if (item != null && item.Condition > 0f && Weapons.TaggedFor(item.Prefab, info) &&
+                    AssaultUnit(item, officer) == AssaultFeed.Unknown) { return true; }
+            }
+            return false;
         }
     }
 }

@@ -21,7 +21,7 @@
   <cwp.setting.carefixes.coverwait>Спасение снаружи: ждать прикрытия (с)</cwp.setting.carefixes.coverwait>
   <cwp.setting.carefixes.coverwait.desc>Сколько спасатель снаружи ждет прикрытия, прежде чем отказаться и назвать причину. Требуется «Спасение снаружи ищет другой путь».</cwp.setting.carefixes.coverwait.desc>
   <cwp.setting.carefixes.craftincrisis>Изготовление лекарств в кризис</cwp.setting.carefixes.craftincrisis>
-  <cwp.setting.carefixes.craftincrisis.desc>Если во время происшествия нет жизненно важного лекарства, но его можно изготовить, это делает один бот, не занятый спасением жизней или боем. Выкл.: прекращается только изготовление в кризис; в спокойное время этим занимается доска задач.</cwp.setting.carefixes.craftincrisis.desc>
+  <cwp.setting.carefixes.craftincrisis.desc>Для спасения экипажа можно изготовить одну партию из общих материалов, если хватит времени. Последний запас используют без запроса только при отсутствии игрока в сознании. Разборка и изготовление для пассажиров требуют согласия. Выключение касается только экстренного режима.</cwp.setting.carefixes.craftincrisis.desc>
   <!-- 2.22.6.1 hotfix -->
   <cwp.setting.carefixes.playergates>Операции над игроками проходят проверки</cwp.setting.carefixes.playergates>
   <cwp.setting.carefixes.playergates.desc>Если включено «Оперировать игроков», игрок, лежащий на койке или столе либо без сознания дома, действительно доходит до проверок перед операцией; игрока без сознания оперируют на месте. Причина отказа пишется в консоль.</cwp.setting.carefixes.playergates.desc>
@@ -75,8 +75,8 @@
   <cwp.setting.gearfixes.flapwindow.desc>Если бой возобновится вскоре после смены одежды, в следующий раз экипаж дольше останется в броне.</cwp.setting.gearfixes.flapwindow.desc>
   <cwp.setting.gearfixes.flapquiet>Тишина после повторной тревоги (с)</cwp.setting.gearfixes.flapquiet>
   <cwp.setting.gearfixes.flapquiet.desc>Столько секунд тишины нужно после повторной тревоги, чтобы боты вернулись к обычной одежде.</cwp.setting.gearfixes.flapquiet.desc>
-  <cwp.setting.gearfixes.brokenat>Броня считается сломанной при (%)</cwp.setting.gearfixes.brokenat>
-  <cwp.setting.gearfixes.brokenat.desc>Бот не наденет броню, если её прочность в процентах не превышает этот порог.</cwp.setting.gearfixes.brokenat.desc>
+  <cwp.setting.gearfixes.brokenat>Порог эффекта брони (%)</cwp.setting.gearfixes.brokenat>
+  <cwp.setting.gearfixes.brokenat.desc>Порог действует только на броню, свойства которой зависят от состояния. Обычная броня не получает штраф за износ.</cwp.setting.gearfixes.brokenat.desc>
   <cwp.setting.handoverfixes.budgetwindow>Окно учета отлучек (с)</cwp.setting.handoverfixes.budgetwindow>
   <cwp.setting.handoverfixes.budgetwindow.desc>За какой период суммировать отлучки бота от назначенной работы.</cwp.setting.handoverfixes.budgetwindow.desc>
   <cwp.setting.handoverfixes.budgetseconds>Допустимая отлучка (с)</cwp.setting.handoverfixes.budgetseconds>
@@ -229,6 +229,8 @@
   <cwp.setting.runtimefixes.settingsmenu.desc>Кнопка «Настройки CWP» в меню паузы, а на сервере — окно настроек для всех, кто подключился. Подействует при следующем запуске игры или сервера; cwp_config продолжает работать.</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>Окно настроек на вкладке «Настройки модов»</cwp.setting.runtimefixes.modsettings>
   <cwp.setting.runtimefixes.modsettings.desc>То же окно в меню настроек самой игры, на вкладке настроек модов, когда вы в лобби или в игре. Вступает в силу при следующем входе в лобби или запуске игры.</cwp.setting.runtimefixes.modsettings.desc>
+  <cwp.setting.runtimefixes.gearcompare>Сравнение снаряжения в магазинах и фабрикаторах</cwp.setting.runtimefixes.gearcompare>
+  <cwp.setting.runtimefixes.gearcompare.desc>Наведите курсор на предмет в магазине или фабрикаторе, чтобы увидеть доступные характеристики и сравнить их со своим снаряжением того же типа. Меняется только отображение на вашем экране. Покупки, изготовление предметов и поведение ИИ остаются прежними. На клиенте нужен LuaCs. Перед подключением к серверу измените этот параметр в настройках CWP в одиночной игре.</cwp.setting.runtimefixes.gearcompare.desc>
   <cwp.setting.runtimefixes.quietf3>Сворачивать шум в F3</cwp.setting.runtimefixes.quietf3>
   <cwp.setting.runtimefixes.quietf3.desc>F3 показывает каждый вид строк игры и других модов один раз, остальные считает. Ошибки и ответы на ваши команды видны всегда. Всё пишется в файлы console_ в папке журналов CWP. Действует со следующего лобби или игры; cwp_log f3 показывает всё.</cwp.setting.runtimefixes.quietf3.desc>
   <cwp.setting.runtimefixes.warmup>Подготовить CWP до раунда</cwp.setting.runtimefixes.warmup>
@@ -280,7 +282,7 @@
   <cwp.setting.homefixes.stock>Пополнять запасы дома</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>Когда подлодка стоит дома, запасы ниже цели пополняются.</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.gearorders>Заявки экипажа на снаряжение</cwp.setting.homefixes.gearorders>
-  <cwp.setting.homefixes.gearorders.desc>Включено по умолчанию. Нужны автопроизводство и второй этап доски задач. Если нет запасного предмета, но хватает материалов, экипаж просит изготовить недостающее или улучшенное снаряжение. Одно решение на партию.</cwp.setting.homefixes.gearorders.desc>
+  <cwp.setting.homefixes.gearorders.desc>Нужны автопроизводство и вторая очередь задач. Экипаж запрашивает снаряжение и улучшения. Охрана проверяет запасы, совместимость и рецепты. На боеприпасы и длинноствольное оружие нужны отдельные разрешения на одну партию.</cwp.setting.homefixes.gearorders.desc>
   <cwp.setting.homefixes.medorders>Запрос медика перед отплытием</cwp.setting.homefixes.medorders>
   <cwp.setting.homefixes.medorders.desc>Включено по умолчанию. Нужны изготовление лекарств и второй этап доски задач. На дружественной станции медик проверяет запасы и запрашивает разрешение на пополнение. Отключите для автопополнения. На лечение и операции не влияет.</cwp.setting.homefixes.medorders.desc>
   <cwp.setting.homefixes.craft>Автоизготовление (дома и в море)</cwp.setting.homefixes.craft>
@@ -978,7 +980,7 @@
   <cwp.setting.outfit.overprofile>Профиль как минимум</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>Защитная одежда из профиля — это минимум: броню получше надеть можно.</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>Уступать другим</cwp.setting.outfit.yield>
-  <cwp.setting.outfit.yield.desc>Надетая вещь, которая явно полезнее товарищу, передается ему: оба меняются на месте, содержимое карманов остается у каждого. То, что боту дали вы, он тоже сменит, если это действительно нужно, и скажет почему; дайте ему то же еще раз — и он будет носить это дальше.</cwp.setting.outfit.yield.desc>
+  <cwp.setting.outfit.yield.desc>Обмениваться с теми, кого видно или с кем есть связь. Содержимое остаётся у владельца. Подарок меняют только ради личного улучшения. Повторный подарок закрепляет выбор.</cwp.setting.outfit.yield.desc>
   <cwp.setting.outfit.hold>Не менять ячейку (с)</cwp.setting.outfit.hold>
   <cwp.setting.outfit.hold.desc>Сколько секунд после замены снаряжения в одной ячейке бот не подбирает новую замену для неё.</cwp.setting.outfit.hold.desc>
   <cwp.setting.outfit.playerwait>Не трогать вещи игроков (с)</cwp.setting.outfit.playerwait>
@@ -1168,7 +1170,7 @@
   <cwp.setting.medical.chains>Изготавливать ингредиенты</cwp.setting.medical.chains>
   <cwp.setting.medical.chains.desc>Недостающий ингредиент, который умеет фабрикатор, изготавливается сначала.</cwp.setting.medical.chains.desc>
   <cwp.setting.medical.salvage>Добывать ингредиенты разборкой</cwp.setting.medical.salvage>
-  <cwp.setting.medical.salvage.desc>Недостающий ингредиент получают, разобрав что-нибудь ненужное.</cwp.setting.medical.salvage.desc>
+  <cwp.setting.medical.salvage.desc>Медик может попросить разобрать один конкретный общий предмет. Разборка требует явного согласия. Отключите, чтобы запретить такие запросы.</cwp.setting.medical.salvage.desc>
   <cwp.setting.medical.salvagemax>Предельная цена для разборки</cwp.setting.medical.salvagemax>
   <cwp.setting.medical.salvagemax.desc>Предметы дороже этой базовой цены не разбирают ради медицинских материалов, даже если они есть в списке.</cwp.setting.medical.salvagemax.desc>
   <cwp.setting.medical.salvagewait>Не трогать вещи игроков (с)</cwp.setting.medical.salvagewait>
@@ -1416,9 +1418,9 @@
   <cwp.setting.partners.gap>Пауза между репликами в бою (с)</cwp.setting.partners.gap>
   <cwp.setting.partners.gap.desc>В бою одному игроку говорят что-то не чаще этого.</cwp.setting.partners.gap.desc>
   <cwp.setting.lending.enabled>Включено</cwp.setting.lending.enabled>
-  <cwp.setting.lending.enabled.desc>Боты одалживают у товарищей то, чего нет ни в одном шкафу.</cwp.setting.lending.enabled.desc>
+  <cwp.setting.lending.enabled.desc>Просить запасные вещи у доступных товарищей. Подарки, расходники в работе и вещи для задач защищены.</cwp.setting.lending.enabled.desc>
   <cwp.setting.lending.askplayers>Просить у игроков</cwp.setting.lending.askplayers>
-  <cwp.setting.lending.askplayers.desc>Просить у игрока по рации, если нужная вещь есть только у него.</cwp.setting.lending.askplayers.desc>
+  <cwp.setting.lending.askplayers.desc>При включённом восприятии спрашивать только о видимых вещах в руках или на теле игрока. Самостоятельно их не забирать.</cwp.setting.lending.askplayers.desc>
   <cwp.setting.lending.wait>Ожидание (с)</cwp.setting.lending.wait>
   <cwp.setting.lending.wait.desc>Сколько секунд после просьбы ждать, пока игрок передаст нужную вещь, положит её в шкаф или оставит на полу.</cwp.setting.lending.wait.desc>
   <cwp.setting.homestock.stationkeep>Оставлять на станции</cwp.setting.homestock.stationkeep>

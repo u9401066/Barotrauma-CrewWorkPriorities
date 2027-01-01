@@ -6,6 +6,7 @@
   <cwpline.order.kit>We have [have]/[need] of [item] for the voyage.</cwpline.order.kit>
   <cwpline.order.missing>My loadout needs [item] and there’s no spare.</cwpline.order.missing>
   <cwpline.order.quality>My [item] is quality [old]. We can make at least quality [new].</cwpline.order.quality>
+  <cwpline.order.tool>[item] scores [new] for hull work. My [old] scores [before]. I compared output, reach and supply use.</cwpline.order.tool>
   <cwpline.order.value>My loadout rates [item] above my [old] by value ([new] vs [before]).</cwpline.order.value>
   <cwpline.order.rank>My role calls for [item] ahead of the [old] I use now.</cwpline.order.rank>
   <cwpline.order.ask>[why] We have the materials ([parts]). Make [item] ×[n]?</cwpline.order.ask>
@@ -17,4 +18,21 @@
   <cwpline.order.ready>[who], your [item] is ready at the [machine].</cwpline.order.ready>
   <cwpline.order.got>I picked up my [item]. Thanks.</cwpline.order.got>
   <cwpline.outfit.stocked>I have no bag. May I take the [bag] with its supplies? It contains [items].</cwpline.outfit.stocked>
+  <cwpline.care.salvage.ask>We need materials to make [medicine]. Break down one [source] for [part] ×[n]? This will destroy it.</cwpline.care.salvage.ask>
+  <cwpline.care.craft.ask>[patient] needs [item]. Make a batch using [parts]?</cwpline.care.craft.ask>
+  <cwpline.care.craft.last>This will use the last of a material.</cwpline.care.craft.last>
+  <cwpline.care.craft.patient>The patient</cwpline.care.craft.patient>
+  <cwpline.order.longgun>I have no long gun, and the shared lockers I can access have none. We have [ammo] for [item].</cwpline.order.longgun>
+  <cwpline.order.spareammo>We have no usable spare ammunition for [gun]. I recommend making a batch of compatible [item].</cwpline.order.spareammo>
+  <cwpline.order.prepareammo>We need a long gun and have no ammunition for [gun]. Let's stock [item] first. I'll ask separately about the gun.</cwpline.order.prepareammo>
+  <cwpline.order.armblocked>We have no long gun available. Check the armory for compatible ammunition and materials.</cwpline.order.armblocked>
+  <cwpline.escort.return.ask>After the return trip and reserve, we have about [seconds] seconds left. Head back together now?</cwpline.escort.return.ask>
+  <cwpline.escort.return.yes>Understood, heading back. Anyone giving aid, keep your patient safe.</cwpline.escort.return.yes>
+  <cwpline.loan.welder>I saw you carrying a welding tool. May I borrow it to seal the breach in [room]? If you agree, hand it to me and I'll bring it back.</cwpline.loan.welder>
+  <cwpline.loan.wanted>There's a breach in [room]. Can someone hand a welding tool directly to [bot]? You'll get it back.</cwpline.loan.wanted>
+  <cwpline.loan.hand>Please hand me that welding tool directly.</cwpline.loan.hand>
+  <cwpline.loan.back>I brought your welding tool back. It's at your feet.</cwpline.loan.back>
+  <cwpline.repair.help.ask>I know this [item] well. Want me to take over? If so, let go of it first.</cwpline.repair.help.ask>
+  <cwpline.repair.help.done>[item] is working again.</cwpline.repair.help.done>
+  <cwpline.repair.help.missing>I'm missing tools or parts. [item] still needs repairs.</cwpline.repair.help.missing>
 </infotexts>

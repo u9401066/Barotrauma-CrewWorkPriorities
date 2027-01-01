@@ -81,6 +81,8 @@ namespace CrewWorkPriorities
             /// <summary>2.25.2: for this player's ears only (null: everyone who hears it).</summary>
             public Character To;
             public Func<bool> Wanted;
+            public Action<AIChatMessage> Submitted;
+            public bool TransportAccepted;
             public double Asked;
             public double At;
             public double CooldownUntil;
@@ -195,7 +197,8 @@ namespace CrewWorkPriorities
         /// isn't on the crew's radio: no cap and no gap holds it, it holds no other line back and drops none.
         /// </summary>
         private static bool SayLine(Character bot, Talk kind, Topic topic, string text, string id, float cooldown, float delay,
-            ChatMessageType? type, bool crew, bool fresh, string eventKey, Stake stake, Character to = null, Func<bool> wanted = null)
+            ChatMessageType? type, bool crew, bool fresh, string eventKey, Stake stake, Character to = null, Func<bool> wanted = null,
+            Action<AIChatMessage> submitted = null)
         {
             if (string.IsNullOrEmpty(text) || !Config.IsAuthority || !MaySay(bot)) { return false; }
             if (!Enabled || !Allows(kind)) { mutedLevel++; return false; }
@@ -244,10 +247,16 @@ namespace CrewWorkPriorities
                 botUntil[(bot, key)] = now + hold;
                 if (crew) { crewUntil[key] = now + hold; }
             }
-            var line = new Line { Bot = bot, Kind = kind, Topic = topic, Text = text, Key = key, Type = type, Crew = crew, Fresh = fresh, To = to, Wanted = wanted, Asked = now, At = at };
+            var line = new Line { Bot = bot, Kind = kind, Topic = topic, Text = text, Key = key, Type = type, Crew = crew, Fresh = fresh,
+                To = to, Wanted = wanted, Submitted = submitted, Asked = now, At = at };
             if (hold > 0) { line.CooldownUntil = now + hold; }
             Admitted(gate, exempt, line, evKey, now);
-            if (at - now < 0.05) { Send(line, now); }
+            if (at - now < 0.05)
+            {
+                Send(line, now);
+                // An immediate question rejected by either transport must not consume the player's private gap.
+                if (submitted != null && to != null) { return line.TransportAccepted; }
+            }
             else { queue.Add(line); }
             return true;
         }
@@ -283,6 +292,7 @@ namespace CrewWorkPriorities
         public static void Flush()
         {
             FollowTalk?.Invoke();
+            if (Mine.handoffs.Count != 0) { CheckHandoffs(); }
             if (queue.Count == 0) { return; }
             double now = GameClock.Now;
             for (int i = 0; i < queue.Count; i++)
@@ -303,35 +313,6 @@ namespace CrewWorkPriorities
                 }
                 Send(line, now);
             }
-        }
-
-        private static void Deliver(Line line, double now)
-        {
-            // Our own cooldown decides; vanilla gets the id (its own lines with that id wait) but no cooldown of its own.
-            // 2.23.1: a line still written in Traditional Chinese at its call is said in the speech language (PhraseBook.Said).
-            string text = line.Text;
-            if (line.To != null && !Players.Present(line.To)) { Discard(line); return; }
-            bool privateLine = line.To != null && GameMain.NetworkMember != null;
-            if (privateLine)
-            {
-                if (!Compat.Voice(line.Bot, line.To, text))
-                {
-                    Compat.DirectMessage(Compat.ClientOf(line.To), text);
-                }
-            }
-            else
-            {
-                text = SpokenLines.Out(line.Bot, line.Text);
-                sending = true;
-                try { line.Bot.Speak(text, line.Type, 0f, line.Key, 0f); }
-                finally { sending = false; }
-            }
-            FinishEvent(line, sent: true);
-            said[(int)line.Kind]++;
-            topicSaid[(int)line.Topic]++;
-            if (!LogLines) { return; }
-            string late = now - line.Asked >= 0.5 ? $"（等了 {now - line.Asked:0} 秒）" : "";
-            Log.Detail(LogArea.Comms, $"[CWP 對話] {line.Bot.Name}（{TalkNames[(int)line.Kind]}・{TopicNames[(int)line.Topic]}）{(line.To != null ? $"→ {line.To.Name}" : "")}{late}：{text}", Color.LightGray);
         }
 
         /// <summary>A one-off line about a state that ended: it may be said again as soon as the state comes back.</summary>

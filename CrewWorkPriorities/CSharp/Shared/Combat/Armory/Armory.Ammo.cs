@@ -85,24 +85,55 @@ namespace CrewWorkPriorities
             state.Gun = weapon;
             state.Rounds = rounds;
             state.UnitsAtStart = units;
+            supplyCache.Clear();
         }
 
         /// <summary>Ammunition for the weapon the bot may get: it still shoots, the sub's own, loose, in a cabinet it can open, and not just laid down by a player.</summary>
         internal static bool MayFetch(Item item, WeaponInfo info, Character bot) =>
-            Weapons.IsUsableAmmoFor(item, info) && Loadout.IsRestockSource(item, bot) && !InsideWeapon(item) && !IsLocked(item, bot) && PlayersLeaveIt(item, laidDown: false);
+            AvailableRound(item, info, bot) && !IsLocked(item, bot);
 
-        /// <summary>2.26.2: the rounds to fetch: of the kind the bot has for the gun already, then the nearest, a half-spent magazine counting as twice as far.</summary>
+        /// <summary>Recheck a cached round's contents and ownership. Another trip may already have claimed it.</summary>
+        private static bool AvailableRound(Item item, WeaponInfo info, Character bot)
+        {
+            if (!Weapons.IsUsableAmmoFor(item, info) || InsideWeapon(item) || !Loadout.IsRestockSource(item, bot) ||
+                !PlayersLeaveIt(item, laidDown: false) || item.Container?.HasTag(DontTakeItems) == true) { return false; }
+            if (rackTrip != null && !rackTrip.IsCompleted && !rackTrip.Abandon && SameStack(item, rackRounds)) { return false; }
+            return FreeOfTrip(item, bot);
+        }
+
+        /// <summary>TakeWholeStack reserves the whole source slot until pickup, including its other entities.</summary>
+        private static bool SameStack(Item item, Item target)
+        {
+            if (item == target) { return true; }
+            if (target == null || target.Removed || item.ParentInventory is not Inventory inventory ||
+                target.ParentInventory != inventory || target.Prefab != item.Prefab) { return false; }
+            int slot = inventory.FindIndex(target);
+            return slot >= 0 && inventory.FindIndex(item) == slot;
+        }
+
+        private static bool FreeOfTrip(Item item, Character bot = null)
+        {
+            foreach (var claim in ammo)
+            {
+                if (claim.Key != bot && claim.Value.Objective != null && SameStack(item, claim.Value.Rounds) && UnderWay(claim.Key, claim.Value)) { return false; }
+            }
+            return true;
+        }
+
+        /// <summary>Prefer a familiar load among similar choices. A nearly spent magazine should lose to a full compatible one nearby.</summary>
         private static Item BestRounds(Character bot, Item weapon, WeaponInfo info, bool hurry, double now)
         {
-            var known = bot.Inventory.FindItem(i => Weapons.IsAmmoFor(i, info) && (i.Container == weapon || !InsideWeapon(i)), recursive: true)?.Prefab;
+            var known = bot.Inventory.FindItem(i => Weapons.IsUsableAmmoFor(i, info) && (i.Container == weapon || !InsideWeapon(i)), recursive: true)?.Prefab;
             Item best = null;
             float bestFar = float.PositiveInfinity;
             foreach (var item in AmmoAboard(info, now))
             {
-                if (item.Removed || item.GetRootInventoryOwner() is Character || (best != null && best.Prefab == known && item.Prefab != known)) { continue; }
-                float far = Vector2.Distance(bot.WorldPosition, item.WorldPosition) / Math.Max(0.05f, item.ConditionPercentage / 100f);
-                if (far >= bestFar && !(item.Prefab == known && best.Prefab != known)) { continue; }
-                if (FailedLately(bot, item) || ammo.Any(a => a.Key != bot && a.Value.Rounds == item && UnderWay(a.Key, a.Value)) || !MayFetch(item, info, bot) || (hurry && LateFor(bot, item, now) != null)) { continue; }
+                if (item.Removed || item.GetRootInventoryOwner() is Character) { continue; }
+                float distance = Math.Max(100f, Vector2.Distance(bot.WorldPosition, item.WorldPosition));
+                float far = distance / MathHelper.Clamp(item.ConditionPercentage / 100f, 0.05f, 1f);
+                if (item.Prefab == known) { far *= 0.8f; }
+                if (far >= bestFar) { continue; }
+                if (FailedLately(bot, item) || !MayFetch(item, info, bot) || (hurry && LateFor(bot, item, now) != null)) { continue; }
                 best = item;
                 bestFar = far;
             }
@@ -180,7 +211,6 @@ namespace CrewWorkPriorities
             if (now - roundsAt < AmmoListTime && now >= roundsAt) { return roundsAboard; }
             roundsAt = now;
             roundsAboard.Clear();
-            shut.Clear();
             foreach (var item in Item.ItemList)
             {
                 if (item.Removed || !(ItemCatalog.Of(item)?.AmmoFor.Count > 0) || item.GetRootInventoryOwner() is Character || InsideWeapon(item)) { continue; }
@@ -189,12 +219,13 @@ namespace CrewWorkPriorities
             return roundsAboard;
         }
 
-        /// <summary>The cabinets a bot can't open, asked once while the list of rounds holds.</summary>
+        /// <summary>Cabinet rights and supply totals are shared only within a single plan tick.</summary>
         private static Dictionary<(Character, Item), bool> shut => Mine.shut;
 
         private static bool Shut(Item rounds, Character bot)
         {
-            if (rounds.Container == null) { return IsLocked(rounds, bot); }
+            if (!rounds.IsInteractable(bot)) { return true; }
+            if (rounds.Container == null) { return false; }
             if (!shut.TryGetValue((bot, rounds.Container), out bool locked)) { shut[(bot, rounds.Container)] = locked = IsLocked(rounds, bot); }
             return locked;
         }
@@ -219,8 +250,7 @@ namespace CrewWorkPriorities
             return list;
         }
 
-        private const double SupplyCacheTime = 5.0;
-        private static Dictionary<(ItemPrefab, Character), (double Time, float Units)> supplyCache => Mine.supplyCache;
+        private static Dictionary<(ItemPrefab, Character), float> supplyCache => Mine.supplyCache;
 
         /// <summary>
         /// Ammo for this kind of weapon the bot could go and get: still shoots, on our sub, not in someone's hands or
@@ -231,16 +261,22 @@ namespace CrewWorkPriorities
         {
             if (info == null || info.Ammo.Length == 0) { return float.MaxValue; }
             double now = GameClock.Now;
-            if (supplyCache.TryGetValue((info.Prefab, bot), out var hit) && now - hit.Time < SupplyCacheTime) { return hit.Units; }
+            if (Mine.supplyAt != now)
+            {
+                Mine.supplyAt = now;
+                supplyCache.Clear();
+                shut.Clear();
+            }
+            if (supplyCache.TryGetValue((info.Prefab, bot), out float hit)) { return hit; }
             float units = 0f;
             foreach (var item in AmmoAboard(info, now))
             {
-                if (item.Removed || item.Condition <= 0f) { continue; }
-                if (item.GetRootInventoryOwner() is Character || !Loadout.IsRestockSource(item, bot) || Shut(item, bot) || FailedLately(bot, item)) { continue; }
+                if (item.Removed || item.GetRootInventoryOwner() is Character || !AvailableRound(item, info, bot) ||
+                    Shut(item, bot) || FailedLately(bot, item)) { continue; }
                 units += Weapons.AmmoUnits(item);
             }
             units = (float)Math.Round(units, 3);
-            supplyCache[(info.Prefab, bot)] = (now, units);
+            supplyCache[(info.Prefab, bot)] = units;
             return units;
         }
 
@@ -283,15 +319,19 @@ namespace CrewWorkPriorities
         public static float? WeaponValue(Item weapon, Character bot, WeaponInfo info, float rank, float want, bool canFetch)
         {
             if (info == null || !info.IsWeapon) { return null; }
+            if (info.Ranged) { rank *= GunFit(weapon, bot); }
             if (info.Ammo.Length == 0) { return rank; }
             bool loaded = IsLoaded(weapon, bot, info);
             float inGun = LoadedAmmo(weapon, info);
             if (loaded && inGun <= 0f) { inGun = LoadGuess; }
-            float spare = SpareAmmo(bot, info) + (canFetch ? AmmoSupply(info, bot) : 0f);
+            float carried = SpareAmmo(bot, info);
+            float spare = carried + (canFetch ? AmmoSupply(info, bot) : 0f);
             if (!loaded && spare <= 0f) { return null; }
             float need = Math.Max(1f, want);
             float readiness = MathHelper.Clamp((inGun + Math.Min(spare, need)) / (need + LoadGuess), 0f, 1f);
-            return rank * (DryShare + (1f - DryShare) * readiness);
+            // With an intruder aboard, another trip for the first shot is costlier than a pocket reload.
+            float firstShot = loaded ? 1f : carried > 0f ? 0.95f : wasBoarded ? 0.55f : 0.8f;
+            return rank * (DryShare + (1f - DryShare) * readiness) * firstShot;
         }
 
         internal static bool InsideWeapon(Item item)
@@ -312,6 +352,15 @@ namespace CrewWorkPriorities
             if (info == null || info.Ammo.Length == 0) { return true; }
             var inventory = weapon.OwnInventory;
             if (inventory == null) { return true; }
+            if (info.Traits?.Rounds > 0 && weapon.GetComponent<RangedWeapon>() is RangedWeapon gun)
+            {
+                // HasRequiredContainedItems alone accepts some spent magazines. Ask the engine for the actual shot
+                // without triggering OnUse, and check both the projectile and the magazine that feeds it.
+                var shot = gun.FindProjectile()?.Item;
+                if (shot == null || shot.Removed || shot.Condition <= 0f) { return false; }
+                var feed = shot.Container == weapon ? shot : shot.Container;
+                return feed != null && !feed.Removed && feed.Container == weapon && feed.Condition > 0f && Weapons.TaggedFor(feed.Prefab, info);
+            }
             return inventory.AllItems.Any(i => Weapons.TaggedFor(i.Prefab, info) && i.Condition > 0f && (i.OwnInventory == null || i.OwnInventory.AllItems.Any()));
         }
 
@@ -326,11 +375,11 @@ namespace CrewWorkPriorities
         {
             try
             {
-                if (__result <= 0f || weapon is not RangedWeapon || !Config.Enabled || !Config.IsAuthority) { return; }
+                if (__result <= 0f || weapon is not RangedWeapon || !Config.Enabled || !Settings.Enabled || !Config.IsAuthority) { return; }
                 var bot = __instance.character;
-                if (bot == null || !Config.IsManagedBot(bot) || !weapon.IsEmpty(bot)) { return; }
+                if (bot == null || !Config.IsManagedBot(bot)) { return; }
                 var info = Weapons.Get(weapon.Item);
-                if (info == null || info.Ammo.Length == 0 || SpareAmmo(bot, info) > 0f) { return; }
+                if (info == null || info.Ammo.Length == 0 || IsLoaded(weapon.Item, bot, info) || SpareAmmo(bot, info) > 0f) { return; }
                 bool aboard = bot.CurrentHull != null && WorldState.IsCrewSub(bot.Submarine);
                 if (aboard && AmmoSupply(info, bot) > 0f) { return; }
                 __result = 0f;

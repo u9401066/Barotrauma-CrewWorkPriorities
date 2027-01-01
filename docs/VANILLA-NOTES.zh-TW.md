@@ -500,6 +500,9 @@ flowchart TD
 - **原版的氧氣瓶配方做出來是空瓶。** `Content/Items/Tools/tools.xml`：`oxygentank` 的加工台配方是 `displayname="OxygenTankEmpty" outcondition="0.0"`
   （2 個鋁）。做氧氣瓶不會增加能用的（半瓶以上）氧氣瓶，要放上架子充氣。`batterycell`、`weldingfueltank`、`extinguisher`、`fuelrod`、
   `divingsuit` 做出來是滿的。
+- 1.15.41 的加工台在開工與完工時重讀材料。`MoveIngredientsToInputContainer` 與 `Fabricate` 都呼叫
+  `GetSortedSuitableIngredients`。衝鋒槍彈匣的銅既可做彈芯又可做彈殼，重新排序可能多取連接櫃中的一件銅，
+  留下一件鋼堵住輸入格。有開工授權的單批請製要保留實物和順序，取消、完成或換手就解除。
 - **加工台運轉時會鎖住輸入格和輸出格。** `Fabricator.StartFabricating` 設 `inputContainer.Inventory.Locked` 和 `outputContainer.Inventory.Locked`，
   `CancelFabricating` 解開。每個做出來的東西都經 `OnItemFabricated(item, user)` 通知，帶著開這次的人（`Fabricator.cs:682`）；
   解構儀把開的人記在 `user`。

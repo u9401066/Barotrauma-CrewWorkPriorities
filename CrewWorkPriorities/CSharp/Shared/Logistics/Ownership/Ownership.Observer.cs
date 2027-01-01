@@ -14,6 +14,9 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Ownership
     {
+        /// <summary>Optional observer for a player's successful direct handoff, never a bag or a floor pickup.</summary>
+        internal static Action<Character, Character, Item> DirectGift;
+
         /// <summary>
         /// 2.22.2 review (spec-11, SPEC §3.5 row 4, report only): the round's item moves seen by the put observer, the
         /// baseline of 2.22.5's no-op guards ("物品移動 N 次/分" in the round's report).
@@ -38,6 +41,9 @@ namespace CrewWorkPriorities
                 {
                     Moves++;
                     ShipEvents.Publish(ShipEventKind.ItemPut, item.ID, item.CurrentHull?.ID ?? 0);
+                    if (__runOriginal && user?.IsPlayer == true && item.ParentInventory == __instance &&
+                        __instance is CharacterInventory hands && hands.Owner is Character bot && bot.TeamID == user.TeamID &&
+                        Config.IsManagedBot(bot)) { DirectGift?.Invoke(user, bot, item); }
                 }
             }
             catch (Exception e) { ModLog.Error("Ownership.PutObserver", e); }

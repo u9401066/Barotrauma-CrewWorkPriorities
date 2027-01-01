@@ -234,6 +234,8 @@
   <cwplog.95dc483a>更新船員請示</cwplog.95dc483a>
   <cwplog.c419e3a2>回覆船員請示</cwplog.c419e3a2>
   <cwplog.d688e831>顯示船員請示</cwplog.d688e831>
+  <!-- App/Settings/GearCompare.cs -->
+  <cwplog.953f7966>裝備比較</cwplog.953f7966>
   <!-- App/Settings/LanguageClient.cs -->
   <cwplog.9d6d1bfc>切換語言</cwplog.9d6d1bfc>
   <!-- App/Settings/MainMenuStore.cs -->

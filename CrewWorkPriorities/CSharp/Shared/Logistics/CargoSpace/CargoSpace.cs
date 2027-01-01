@@ -18,7 +18,22 @@ namespace CrewWorkPriorities
             public bool MissionAsked, Selected, Decided, Held;
             public double PollAfter, Deadline;
             public Character OrderedBy, Told;
+            public readonly System.Collections.Generic.HashSet<Item> Unsettled = new System.Collections.Generic.HashSet<Item>();
         }
+
+        /// <summary>Remember an interrupted pickup until its item is actually stored again, or the order ends.</summary>
+        internal static void CheckArrival(Item item)
+        {
+            if (!Clearing || item == null || item.Removed || Storage.CargoRack(item.Container) || Stored(item)) { return; }
+            if (Mine.visit.Unsettled.Add(item)) { Journal.Note(Tag, $"已離架但尚未入櫃：{item.Name}，等待重新收納"); }
+        }
+
+        private static bool Stored(Item item) => item.GetRootInventoryOwner() is Item root &&
+            !root.Removed && root.ParentInventory == null && root.Submarine == Storage.MapVessel &&
+            !Storage.CargoRack(root) && root.GetComponent<Barotrauma.Items.Components.Holdable>() == null;
+
+        internal static bool ClearConfirmed(int left, bool inTransit, int unsettled) =>
+            left == 0 && !inTransit && unsettled == 0;
 
         /// <summary>The module checks for a docking once a second across all the bots.</summary>
         internal static Module Register() => new Module("貨位") { Tick = (m, c) => Tick() };
@@ -159,7 +174,8 @@ namespace CrewWorkPriorities
             else if (s.Deadline > 0)
             {
                 int n = Storage.CargoBlockers(out int free);
-                if (n == 0 && !Storage.CargoInTransit)
+                s.Unsettled.RemoveWhere(item => item.Removed || Stored(item) || Storage.CargoRack(item.Container));
+                if (ClearConfirmed(n, Storage.CargoInTransit, s.Unsettled.Count))
                 {
                     Finish(s, true, Lines.Get("cargo.done", "貨架上能搬的裝備都移開了，目前空 [free] 格。空位會留到離港，打 !貨位 略過 可解除。", ("free", free.ToString())));
                 }
@@ -175,6 +191,7 @@ namespace CrewWorkPriorities
         private static void Finish(Stay s, bool hold, string report)
         {
             var player = s.OrderedBy;
+            s.Unsettled.Clear();
             s.Held = hold;
             s.Deadline = 0;
             Journal.Note(Tag, report);

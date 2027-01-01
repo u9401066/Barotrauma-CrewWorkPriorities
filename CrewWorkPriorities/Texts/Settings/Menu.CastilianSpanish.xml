@@ -131,4 +131,49 @@
   <cwpmenu.cargo.yes>Sí</cwpmenu.cargo.yes>
   <cwpmenu.cargo.no>No</cwpmenu.cargo.no>
   <cwpmenu.cargo.later>Omitir</cwpmenu.cargo.later>
+  <cwpmenu.compare.buy>Compra</cwpmenu.compare.buy>
+  <cwpmenu.compare.craft>Fabricación</cwpmenu.compare.craft>
+  <cwpmenu.compare.base>Valores base sin bonus de calidad</cwpmenu.compare.base>
+  <cwpmenu.compare.worn>Actual</cwpmenu.compare.worn>
+  <cwpmenu.compare.none>Sin equipo comparable</cwpmenu.compare.none>
+  <cwpmenu.compare.attribute>Atributo</cwpmenu.compare.attribute>
+  <cwpmenu.compare.new>Nuevo</cwpmenu.compare.new>
+  <cwpmenu.compare.protection>Protección solo en zonas cubiertas</cwpmenu.compare.protection>
+  <cwpmenu.compare.uncertain>Calidad sin determinar</cwpmenu.compare.uncertain>
+  <cwpmenu.compare.head>Cabeza</cwpmenu.compare.head>
+  <cwpmenu.compare.torso>Torso</cwpmenu.compare.torso>
+  <cwpmenu.compare.limbs>Extremidades</cwpmenu.compare.limbs>
+  <cwpmenu.compare.body>Cuerpo entero</cwpmenu.compare.body>
+  <cwpmenu.compare.quality>Calidad</cwpmenu.compare.quality>
+  <cwpmenu.compare.stack>Pila personal</cwpmenu.compare.stack>
+  <cwpmenu.compare.slots>Espacios</cwpmenu.compare.slots>
+  <cwpmenu.compare.bite>Mordedura</cwpmenu.compare.bite>
+  <cwpmenu.compare.blunt>Golpes</cwpmenu.compare.blunt>
+  <cwpmenu.compare.laceration>Cortes</cwpmenu.compare.laceration>
+  <cwpmenu.compare.gunshot>Disparos</cwpmenu.compare.gunshot>
+  <cwpmenu.compare.burn>Quemaduras</cwpmenu.compare.burn>
+  <cwpmenu.compare.bleeding>Sangrado</cwpmenu.compare.bleeding>
+  <cwpmenu.compare.explosion>Explosiones</cwpmenu.compare.explosion>
+  <cwpmenu.compare.pressure>Profundidad</cwpmenu.compare.pressure>
+  <cwpmenu.compare.walk>Al caminar</cwpmenu.compare.walk>
+  <cwpmenu.compare.swim>Al nadar</cwpmenu.compare.swim>
+  <cwpmenu.compare.repair>Reparación</cwpmenu.compare.repair>
+  <cwpmenu.compare.weld>Soldadura</cwpmenu.compare.weld>
+  <cwpmenu.compare.cut>Corte</cwpmenu.compare.cut>
+  <cwpmenu.compare.reach>Alcance</cwpmenu.compare.reach>
+  <cwpmenu.compare.interval>Intervalo</cwpmenu.compare.interval>
+  <cwpmenu.compare.hands>Manos</cwpmenu.compare.hands>
+  <cwpmenu.compare.spread>Dispersión</cwpmenu.compare.spread>
+  <cwpmenu.compare.pierce>Penetración</cwpmenu.compare.pierce>
+  <cwpmenu.compare.power>Daño del arma</cwpmenu.compare.power>
+  <cwpmenu.compare.projectiles>Proyectiles</cwpmenu.compare.projectiles>
+  <cwpmenu.compare.outfit>Torso y extremidades</cwpmenu.compare.outfit>
+  <cwpmenu.compare.helm>Timón</cwpmenu.compare.helm>
+  <cwpmenu.compare.mechanical>Mecánica</cwpmenu.compare.mechanical>
+  <cwpmenu.compare.electrical>Electricidad</cwpmenu.compare.electrical>
+  <cwpmenu.compare.medical>Medicina</cwpmenu.compare.medical>
+  <cwpmenu.compare.weapons>Armas</cwpmenu.compare.weapons>
+  <cwpmenu.compare.move>Movimiento</cwpmenu.compare.move>
+  <cwpmenu.compare.propel>Propulsión</cwpmenu.compare.propel>
+  <cwpmenu.compare.workbonus>Reparación</cwpmenu.compare.workbonus>
 </infotexts>

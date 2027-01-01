@@ -17,6 +17,8 @@ namespace CrewWorkPriorities
         private sealed class CrewState : ModuleState
         {
             public const int Slot = 113;
+            public readonly Dictionary<(Character, Identifier, Identifier), MedicineRequest> medicineRequests = new Dictionary<(Character, Identifier, Identifier), MedicineRequest>();
+            public readonly Dictionary<(Character, Identifier, Identifier), double> declinedBatches = new Dictionary<(Character, Identifier, Identifier), double>();
             public readonly HashSet<Identifier> portWait = new HashSet<Identifier>();
             public bool normalWanted;
             public bool normalPatient;
@@ -46,6 +48,8 @@ namespace CrewWorkPriorities
             public readonly HashSet<Identifier> planWanted = new HashSet<Identifier>();
             public double planStepAt = double.NaN;
             public readonly Dictionary<Item, double> handled = new Dictionary<Item, double>();
+            public SalvagePermit salvagePermit;
+            public readonly Dictionary<Identifier, double> salvageRetry = new Dictionary<Identifier, double>();
             public readonly HashSet<Item> givenUp = new HashSet<Item>();
             public readonly HashSet<Identifier> barren = new HashSet<Identifier>();
             public double nextTrack;

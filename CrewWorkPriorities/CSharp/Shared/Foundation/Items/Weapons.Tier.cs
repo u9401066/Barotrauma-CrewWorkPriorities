@@ -18,10 +18,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<XElement, ItemPrefab> prefabOf = new Dictionary<XElement, ItemPrefab>();
 
         /// <summary>
-        /// The weapon works: not broken, or one whose reload runs its condition to 0 for a moment (Enhanced Armaments: a
-        /// magazine that goes in takes 100 % off at once and gives it back 1 to 4 seconds later). Such a gun fires again by
-        /// itself. A server puts the crew's magazines in again when a round starts (vanilla's SpawnInventoryItems drops each
-        /// item first, which clears OnInsertedEffectsApplied), so their guns read as broken then.
+        /// A positive condition is a binary usability gate, never a wear score. A reload can take it to zero for a
+        /// moment and restore it automatically. A server also reinserts the crew's magazines at round start.
         /// </summary>
         public static bool Works(Item item) => item != null && !item.Removed && (item.Condition > 0f || Get(item)?.DipsOnReload == true);
 

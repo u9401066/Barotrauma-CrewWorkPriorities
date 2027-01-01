@@ -62,8 +62,6 @@ namespace CrewWorkPriorities
         internal static Func<string, string> BattleReport;
         /// <summary>Pre-departure briefing, registered by App.</summary>
         internal static Func<string, string> AssaultReport;
-        /// <summary>The retrieval job source registered by the medical feature at startup.</summary>
-        internal static int RetrievalSource = -1;
 
         /// <summary>The console's tag.</summary>
         private const string Tag = "[CWP 工作板] ";

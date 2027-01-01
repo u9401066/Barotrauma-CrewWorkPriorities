@@ -33,12 +33,28 @@ namespace CrewWorkPriorities
                 site?.ID ?? 0, WorkClass.Life, needs, Continuity.Discrete, ttl: 3f);
         }
 
-        /// <summary>The Help task is over (resolved on the board; a run still going is left to finish only when it was asked for directly).</summary>
+        /// <summary>A live primary hand supersedes an earlier request. A rescuer can still ask outside the Treat board.</summary>
+        internal static bool HelpRecipient(Character patient, Character rescuer)
+        {
+            if (patient == null || patient.Removed || patient.IsDead || rescuer == null || rescuer.Removed ||
+                rescuer.IsDead || rescuer.IsIncapacitated || rescuer.IsUnconscious) { return false; }
+            var primary = OpenWork.CareHolder(Leases.Holder(Patients.TreatKey(patient)));
+            return MatchesRecipient(rescuer.ID, primary?.ID);
+        }
+
+        internal static bool MatchesRecipient(int recipient, int? primary) => !primary.HasValue || primary.Value == recipient;
+
+        /// <summary>Only the bound runner's own direct transfer is a receipt. At-hand items and cancelled requests release the job.</summary>
+        internal static (WorkOutcome Outcome, string Reason) HelpResult(bool handedOver, string why) =>
+            handedOver ? (WorkOutcome.Done, "跑腿已交給主救") : (WorkOutcome.Gone, why);
+
+        /// <summary>The Help task is over (resolved on the board; the sender and recipient still own the delivery evidence).</summary>
         private static void ResolveHelp(Fetch f, string why)
         {
             if (double.IsNaN(f.Published)) { return; }
             f.Published = double.NaN;
-            try { WorkFeed.Resolve(HelpKey(f.Patient), WorkOutcome.Gone, why); }
+            var result = HelpResult(f.Delivery?.HandedOver == true, why);
+            try { WorkFeed.Resolve(HelpKey(f.Patient), result.Outcome, result.Reason); }
             catch (Exception e) { WorkBoard.Strike(WorkKind.Help, e); }
         }
 
@@ -47,11 +63,8 @@ namespace CrewWorkPriorities
         {
             fetches.Remove(f.Patient);
             ResolveHelp(f, why);
-            if (why != "拿到了")
-            {
-                Teamwork.CancelLifeSaver(f.Patient, why);
-                if (OwnFetching(f)) { f.OwnRun.Abandon = true; }
-            }
+            if (f.Delivery?.HandedOver != true) { Teamwork.CancelLifeSaver(f.Patient, why); }
+            if (OwnFetching(f)) { f.OwnRun.Abandon = true; }
         }
 
         /// <summary>
@@ -68,6 +81,12 @@ namespace CrewWorkPriorities
             if (fetches.Count == 0) { return; }
             foreach (var f in fetches.Values.ToList())
             {
+                if (f.Delivery?.HandedOver == true || f.Change != null || !HelpRecipient(f.Patient, f.Rescuer))
+                {
+                    if (PassingToPrimary(f, now)) { PublishHelp(f, now); continue; }
+                    EndFetch(f, f.Patient.IsDead ? "過世了" : "救護人員換手");
+                    continue;
+                }
                 if (f.Airway)
                 {
                     bool received = !f.Rescuer.Removed && !f.Patient.Removed && f.Ids.Any(id => AtHand(id, f.Rescuer, f.Patient));
@@ -79,18 +98,17 @@ namespace CrewWorkPriorities
                         f.Rescuer.IsDead || f.Rescuer.Removed || f.Rescuer.IsIncapacitated ||
                         now - f.Since > Settings.CallWait + 2.0 * f.RunnerTrip)
                     {
-                        EndFetch(f, received ? "拿到了" : "通氣支援重新評估");
+                        EndFetch(f, received ? "現場已有可用物品" : "通氣支援重新評估");
                         continue;
                     }
                     f.Decided = now;
                 }
                 else if (f.Across)
                 {
-                    // Brought over the dock: done once the rescuer holds one; gone when the gate stopped asking (healed, taken on by CPR).
-                    bool held = f.Rescuer.Inventory?.FindItem(SupplySource.AnyOf(f.Ids), recursive: true) != null;
-                    if (held || f.Patient.Removed || f.Patient.IsDead || f.Rescuer.Removed || f.Rescuer.IsDead)
+                    // Independent acquisition satisfies the need without crediting a runner who never handed anything over.
+                    if (f.Rescuer.Inventory?.FindItem(DeliveryMatch(f.Ids), recursive: true) != null)
                     {
-                        EndFetch(f, held ? "拿到了" : f.Patient.IsDead ? "過世了" : "不用再送了");
+                        EndFetch(f, "主救已自行取得");
                         continue;
                     }
                     // Review round 2 (correct-r2-5): Help switched off: no new runner, but a run already carrying it (or the
@@ -114,13 +132,10 @@ namespace CrewWorkPriorities
                     }
                     SettleOwn(f, now);
                     // Review round 2 (medical-r2-2): the gate may stop asking for a while (a pause, a rescue under way); a run
-                    // under way for a hold that wears off or a life at stake is kept until it arrives. Review round 3
-                    // (correct-r3-2): not while another bot holds the patient's Treat lease: the item would reach hands that
-                    // may not treat; the record then ends when it goes stale, and the holder asks for its own.
+                    // under way for a hold that wears off or a life at stake is kept until it arrives. A new active
+                    // caregiver already ends the old request above, without waiting out AcrossStale.
                     bool going = Teamwork.LifeSaverComing(f.Patient) || OwnFetching(f);
-                    var treats = Leases.Holder(Patients.TreatKey(f.Patient))?.Bot;
-                    bool otherTreats = treats != null && treats != f.Rescuer && !treats.Removed && !treats.IsDead;
-                    if (now - f.Decided > AcrossStale && (otherTreats || !(going && (Triage.WearingOff(f.Patient) || FirstAidRules.LifeCritical(f.Patient)))))
+                    if (now - f.Decided > AcrossStale && !(going && (Triage.WearingOff(f.Patient) || FirstAidRules.LifeCritical(f.Patient))))
                     {
                         EndFetch(f, "不用再送了");
                         continue;

@@ -215,7 +215,8 @@ namespace CrewWorkPriorities
         /// for it. Returns why it couldn't start (null: the medic is on its way). 2.26.0: not at a machine somebody has open, nor with what a
         /// player has his hand on (the parts just put into it for him); a crisis has its own rule (<see cref="Untouched"/>).
         /// </summary>
-        private static string StartBatch(Target t, CraftPlanner.Plan plan, CraftPlanner.Step step, Pass pass, HumanAIController ai, double now, out bool busy, bool crisis = false)
+        private static string StartBatch(Target t, CraftPlanner.Plan plan, CraftPlanner.Step step, Pass pass, HumanAIController ai, double now, out bool busy,
+            bool crisis = false, Character patient = null)
         {
             busy = false;
             var medic = pass.Medic;
@@ -227,11 +228,17 @@ namespace CrewWorkPriorities
                 busy = makers.Count > 0;
                 return Fabrication.WhyNot(pass.Fabs, recipe, medic) ?? "沒有能用的製造機";
             }
-            var pool = Fabrication.Pool(medic, recipe.RequiredItems.SelectMany(r => r.ItemPrefabs).ToHashSet(), pass.Limits(t), i => crisis || TakeGate.Judge(i) == PlayerFirstVerdict.Free);
+            var claimed = Fabrication.ClaimedItems();
+            StockTargets.AddOrderClaims(claimed);
+            var mission = MissionGoods();
+            var pool = Fabrication.Pool(medic, recipe.RequiredItems.SelectMany(r => r.ItemPrefabs).ToHashSet(), pass.Limits(t),
+                i => !claimed.Contains(i) && FreeIngredient(i, medic, mission));
+            if (!crisis && t.Patient && surgeryWanted.TryGetValue(t.Item, out var surgery)) { patient = surgery.Patient; }
             foreach (var fab in free)
             {
-                // What sits in this fabricator's own output goes first: taking it out is what frees the output for the batch.
-                var ordered = pool.OrderBy(i => i.ParentInventory == fab.OutputContainer.Inventory ? 0 : 1).ToList();
+                // Prefer public stock during a rescue. Among equals, empty the output first to make room for the batch.
+                var ordered = pool.OrderBy(i => crisis && !PublicStock(i) ? 1 : 0)
+                    .ThenBy(i => i.ParentInventory == fab.OutputContainer.Inventory ? 0 : 1).ToList();
                 var missing = Fabrication.Gather(recipe, ordered, new HashSet<Item>(), out var items);
                 if (missing.Count > 0) { return $"缺 {string.Join("、", missing.Select(m => m.FirstMatchingPrefab?.Name.Value ?? "?").Distinct().Take(3))}（耐久不符，或剛被拿走）"; }
                 if (Fabrication.OutputBlocked(fab, recipe, items))
@@ -241,10 +248,17 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 bool final = step.Item == t.Item;
-                carrier = null;
                 var manager = ai.ObjectiveManager;
                 var objective = new AIObjectiveFabricate(medic, manager, fab, recipe, items);
+                if (t.Patient)
+                {
+                    var request = new MedicineRequest(t.Item, step.Item, patient, medic, fab, recipe, items, pool, crisis);
+                    if (!AllowPatientBatch(request, now, out string reason)) { busy = true; return reason; }
+                    objective.AuthorizeStart = request.AtMachine;
+                }
+                else { objective.AuthorizeStart = () => PartsStillFree(medic, items); }
                 if (!Assign(manager, objective, Name(step.Item), crisis)) { return "醫官現在接不了這件事"; }
+                carrier = null;
                 job = new Job
                 {
                     Bot = medic,

@@ -248,7 +248,14 @@ namespace CrewWorkPriorities
         {
             if (m.Bot == null || bot != m.Bot) { return; }
             moves.Remove(m);
-            if (!m.Item.Removed) { Settle(m, cause, why, GameClock.Now); }
+            if (!m.Item.Removed)
+            {
+                Settle(m, cause, why, GameClock.Now);
+                if (m.Cargo && m.Item.Container != m.To.Item && m.Item.RootContainer != m.To.Item)
+                {
+                    CargoSpace.CheckArrival(m.Item);
+                }
+            }
             m.Bot = null;
         }
     }

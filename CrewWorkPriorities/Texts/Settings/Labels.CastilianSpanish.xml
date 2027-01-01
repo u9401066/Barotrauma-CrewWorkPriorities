@@ -21,7 +21,7 @@
   <cwp.setting.carefixes.coverwait>Rescate exterior: espera de cobertura (s)</cwp.setting.carefixes.coverwait>
   <cwp.setting.carefixes.coverwait.desc>Tiempo que espera el rescatador antes de abandonar y explicar el motivo. Requiere «Probar otra ruta en rescates exteriores».</cwp.setting.carefixes.coverwait.desc>
   <cwp.setting.carefixes.craftincrisis>Fabricar medicamentos en emergencias</cwp.setting.carefixes.craftincrisis>
-  <cwp.setting.carefixes.craftincrisis.desc>Si falta un medicamento vital que se puede fabricar, un bot libre de tareas de rescate o combate fabrica esa unidad. Al desactivarlo, se suspende solo la fabricación de emergencia. En calma, el tablero de tareas sigue gestionándola.</cwp.setting.carefixes.craftincrisis.desc>
+  <cwp.setting.carefixes.craftincrisis.desc>Para salvar a un tripulante a tiempo, fabrica un lote con materiales comunes. Pide permiso para gastar las últimas unidades salvo si ningún jugador consciente puede responder. Desmontar objetos o fabricar para pasajeros requiere permiso. Desactiva solo la fabricación de emergencia.</cwp.setting.carefixes.craftincrisis.desc>
   <!-- 2.22.6.1 hotfix -->
   <cwp.setting.carefixes.playergates>Evaluar si se puede operar a jugadores</cwp.setting.carefixes.playergates>
   <cwp.setting.carefixes.playergates.desc>Con «Operar a jugadores» activo, se comprueban los requisitos de cirugía si un jugador se tumba en una cama o mesa de operaciones o cae en la base. Si cae, se opera allí mismo. La consola indica por qué se descarta la operación.</cwp.setting.carefixes.playergates.desc>
@@ -75,8 +75,8 @@
   <cwp.setting.gearfixes.flapwindow.desc>Si el combate se reanuda en este plazo tras cambiarse, la próxima vez se esperará más.</cwp.setting.gearfixes.flapwindow.desc>
   <cwp.setting.gearfixes.flapquiet>Calma necesaria tras reanudarse el combate (s)</cwp.setting.gearfixes.flapquiet>
   <cwp.setting.gearfixes.flapquiet.desc>Tras varios combates seguidos, exige este tiempo de calma para volver a la ropa habitual.</cwp.setting.gearfixes.flapquiet.desc>
-  <cwp.setting.gearfixes.brokenat>Estado mínimo de la armadura (%)</cwp.setting.gearfixes.brokenat>
-  <cwp.setting.gearfixes.brokenat.desc>Se descartan las armaduras cuyo estado sea igual o inferior a este porcentaje.</cwp.setting.gearfixes.brokenat.desc>
+  <cwp.setting.gearfixes.brokenat>Umbral del efecto del blindaje (%)</cwp.setting.gearfixes.brokenat>
+  <cwp.setting.gearfixes.brokenat.desc>Se descarta el blindaje en este nivel o por debajo solo si sus efectos dependen del estado. El blindaje normal no se penaliza.</cwp.setting.gearfixes.brokenat.desc>
   <cwp.setting.handoverfixes.budgetwindow>Intervalo para acumular ausencias (s)</cwp.setting.handoverfixes.budgetwindow>
   <cwp.setting.handoverfixes.budgetwindow.desc>Suma los periodos de ausencia de una tarea dentro de este intervalo, aunque el bot la retome.</cwp.setting.handoverfixes.budgetwindow.desc>
   <cwp.setting.handoverfixes.budgetseconds>Ausencia permitida (s)</cwp.setting.handoverfixes.budgetseconds>
@@ -229,6 +229,8 @@
   <cwp.setting.runtimefixes.settingsmenu.desc>Muestra el botón de ajustes de CWP en pausa. En un servidor, habilita la ventana para quienes se conecten. Se aplica al reiniciar el juego o servidor. cwp_config sigue funcionando.</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.runtimefixes.modsettings>Ventana en la pestaña de ajustes de mods</cwp.setting.runtimefixes.modsettings>
   <cwp.setting.runtimefixes.modsettings.desc>Muestra la misma ventana en Ajustes → Ajustes de mods, en la sala de espera o durante la partida. Se aplica al volver a entrar en una sala o iniciar una partida.</cwp.setting.runtimefixes.modsettings.desc>
+  <cwp.setting.runtimefixes.gearcompare>Comparar equipo en tiendas y fabricadores</cwp.setting.runtimefixes.gearcompare>
+  <cwp.setting.runtimefixes.gearcompare.desc>Pasa el cursor sobre un artículo de una tienda o un fabricador para ver los valores disponibles y las diferencias con tu equipo del mismo tipo. Solo cambia lo que ves en pantalla. No afecta a las compras, la fabricación ni el comportamiento de la IA. Requiere LuaCs en el cliente. Para jugar en multijugador, ajusta esta opción en los ajustes de CWP en una partida individual antes de conectarte.</cwp.setting.runtimefixes.gearcompare.desc>
   <cwp.setting.runtimefixes.quietf3>Agrupar mensajes repetidos en F3</cwp.setting.runtimefixes.quietf3>
   <cwp.setting.runtimefixes.quietf3.desc>F3 muestra una línea de cada tipo del juego y otros mods y cuenta las demás. Siempre muestra errores y respuestas a comandos. Todo queda en los archivos console_ de los registros de CWP. Se aplica en la próxima sala o partida. Usa cwp_log f3 para verlo todo.</cwp.setting.runtimefixes.quietf3.desc>
   <cwp.setting.runtimefixes.warmup>Preparar CWP antes de la ronda</cwp.setting.runtimefixes.warmup>
@@ -280,7 +282,7 @@
   <cwp.setting.homefixes.stock>Reponer hasta el objetivo en la base</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>Al atracar en la base, se reponen las existencias que no alcanzan su objetivo.</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.gearorders>Solicitudes de equipo de la tripulación</cwp.setting.homefixes.gearorders>
-  <cwp.setting.homefixes.gearorders.desc>Activado por defecto. Requiere fabricación automática y la segunda fase del tablón de tareas. Si falta equipo o se puede mejorar, la tripulación pregunta cuando hay materiales y no hay repuestos. Cada aprobación cubre un lote.</cwp.setting.homefixes.gearorders.desc>
+  <cwp.setting.homefixes.gearorders.desc>Requiere fabricación automática y tareas de segunda fase. La tripulación puede solicitar equipo o mejoras. Seguridad comprueba las reservas, la compatibilidad y las recetas. La munición y las armas largas se autorizan por separado, un lote cada vez.</cwp.setting.homefixes.gearorders.desc>
   <cwp.setting.homefixes.medorders>Petición de suministros médicos antes de zarpar</cwp.setting.homefixes.medorders>
   <cwp.setting.homefixes.medorders.desc>Activada por defecto. Requiere fabricación médica y la segunda fase del tablón. En puertos aliados, el médico revisa las existencias y pide permiso para reponerlas. Desactívala para reponer automáticamente. Los tratamientos y las operaciones continúan.</cwp.setting.homefixes.medorders.desc>
   <cwp.setting.homefixes.craft>Fabricación automática en la base y en alta mar</cwp.setting.homefixes.craft>
@@ -978,7 +980,7 @@
   <cwp.setting.outfit.overprofile>Protección mínima del perfil</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>El perfil fija una protección mínima. El bot puede cambiar a una armadura mejor.</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>Ceder equipo a quien más lo necesite</cwp.setting.outfit.yield>
-  <cwp.setting.outfit.yield.desc>Si una prenda le sirve mucho más a otro tripulante, se la intercambian allí mismo y cada uno conserva el contenido de sus bolsillos. Si hay una necesidad real, el bot también puede cambiar lo que le diste y te explicará por qué. Si vuelves a darle lo mismo, se lo dejará puesto.</cwp.setting.outfit.yield.desc>
+  <cwp.setting.outfit.yield.desc>Intercambiar equipo con alguien visible o en contacto. Cada cual conserva el contenido. Un regalo solo se cambia para mejorar el equipo propio. Entregarlo dos veces fija la elección.</cwp.setting.outfit.yield.desc>
   <cwp.setting.outfit.hold>Tiempo de reserva de ranura (s)</cwp.setting.outfit.hold>
   <cwp.setting.outfit.hold.desc>Tras cambiar una prenda, se evita volver a cambiar la misma ranura durante este tiempo.</cwp.setting.outfit.hold.desc>
   <cwp.setting.outfit.playerwait>Espera tras el uso de un jugador (s)</cwp.setting.outfit.playerwait>
@@ -1168,7 +1170,7 @@
   <cwp.setting.medical.chains>Fabricar ingredientes</cwp.setting.medical.chains>
   <cwp.setting.medical.chains.desc>Si el fabricador puede producir un ingrediente que falta, lo prepara primero.</cwp.setting.medical.chains.desc>
   <cwp.setting.medical.salvage>Recuperar ingredientes</cwp.setting.medical.salvage>
-  <cwp.setting.medical.salvage.desc>Se desmontan objetos prescindibles para obtener los ingredientes que faltan.</cwp.setting.medical.salvage.desc>
+  <cwp.setting.medical.salvage.desc>Permite al médico pedir autorización para desmontar un objeto común concreto. Solo se desmonta si aceptas. Desactiva la opción para impedir estas solicitudes.</cwp.setting.medical.salvage.desc>
   <cwp.setting.medical.salvagemax>Valor máximo para desmontar</cwp.setting.medical.salvagemax>
   <cwp.setting.medical.salvagemax.desc>No se desmontan objetos cuyo precio base supere este valor para obtener ingredientes médicos.</cwp.setting.medical.salvagemax.desc>
   <cwp.setting.medical.salvagewait>Espera antes de usar objetos del jugador (s)</cwp.setting.medical.salvagewait>
@@ -1416,9 +1418,9 @@
   <cwp.setting.partners.gap>Intervalo entre avisos en combate (s)</cwp.setting.partners.gap>
   <cwp.setting.partners.gap.desc>En combate se espera al menos este tiempo antes de volver a avisar al mismo jugador.</cwp.setting.partners.gap.desc>
   <cwp.setting.lending.enabled>Pedir objetos prestados</cwp.setting.lending.enabled>
-  <cwp.setting.lending.enabled.desc>Los bots piden a sus compañeros los objetos que no encuentran en ningún armario.</cwp.setting.lending.enabled.desc>
+  <cwp.setting.lending.enabled.desc>Pedir repuestos a compañeros con los que haya contacto. Se protegen los regalos, consumibles en uso y objetos reservados para tareas.</cwp.setting.lending.enabled.desc>
   <cwp.setting.lending.askplayers>Pedir a jugadores</cwp.setting.lending.askplayers>
-  <cwp.setting.lending.askplayers.desc>Si solo un jugador tiene el objeto, se le pide por radio.</cwp.setting.lending.askplayers.desc>
+  <cwp.setting.lending.askplayers.desc>Con la percepción activa, preguntar solo por objetos visibles en manos del jugador o que lleve puestos. Nunca quitárselos.</cwp.setting.lending.askplayers.desc>
   <cwp.setting.lending.wait>Espera (s)</cwp.setting.lending.wait>
   <cwp.setting.lending.wait.desc>Si solo un jugador tiene el objeto necesario, el bot se lo pide y espera este tiempo a que lo entregue o lo deje.</cwp.setting.lending.wait.desc>
   <cwp.setting.homestock.stationkeep>Reserva del puesto avanzado</cwp.setting.homestock.stationkeep>
