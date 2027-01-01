@@ -293,15 +293,17 @@ namespace CrewWorkPriorities
         /// <summary>Any ore, to see how much of it a bag takes.</summary>
         internal static ItemPrefab Ore => ItemPrefab.Prefabs.TryGet("titanite".ToIdentifier(), out ItemPrefab p) ? p : ItemPrefab.Prefabs.FirstOrDefault(o => o.Tags.Contains(OreTag));
 
-        /// <summary>How many of a bag's places take this kind of item (a mining bag's take ore, a bandolier's don't).</summary>
+        /// <summary>How many empty, open places take this kind of item. An agreed pack can be partly full.</summary>
         internal static int Room(Item bag, ItemPrefab load)
         {
+            if (bag == null || load == null) { return 0; }
             int room = 0;
             foreach (var container in bag.GetComponents<ItemContainer>())
             {
+                if (!Open(container) || container.Inventory.Locked) { continue; }
                 for (int i = 0; i < container.Inventory.Capacity; i++)
                 {
-                    if (container.CanBeContained(load, i)) { room++; }
+                    if (container.Inventory.IsSlotEmpty(i) && container.CanBeContained(load, i)) { room++; }
                 }
             }
             return room;

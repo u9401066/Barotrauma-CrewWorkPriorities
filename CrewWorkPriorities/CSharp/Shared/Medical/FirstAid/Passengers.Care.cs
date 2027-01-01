@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
             foreach (var id in suitability.Keys.ToList())
             {
                 if (suitability[id] <= 0f) { continue; }
-                int aboard = CrewStock(p, id);
+                int aboard = CrewStock(p, medic, id);
                 if (!Rationed(aboard, Settings.Reserve, MedicalKnowledge.IsReusable(id)) || AllowedDose(p, medic, id, aboard)) { continue; }
                 suitability.Remove(id);
                 // None aboard isn't kept for anyone (only no "I need X" for something that isn't there).
@@ -99,8 +99,9 @@ namespace CrewWorkPriorities
         /// How many of the crew's own this patient's treatment would use from: the sub's count; for a dweller none while the
         /// station has its own (RescueGate takes the station's first, so the crew's reserve isn't touched).
         /// </summary>
-        private static int CrewStock(Character p, Identifier id) =>
-            HomeScope.IsDweller(p) && MedicalKnowledge.StationStock(id) > 0 ? int.MaxValue : MedicalKnowledge.CountAboard(id);
+        private static int CrewStock(Character p, Character medic, Identifier id) =>
+            medic != null && Patients.StaysInPlace(p) && MedicalKnowledge.StationStock(id, RescueGate.GateAsk(medic, p)) > 0
+                ? int.MaxValue : MedicalKnowledge.CountAboard(id);
 
         /// <summary>
         /// <see cref="Ration"/> would keep this supply from the passenger now (not urgent, the last few aboard). The step
@@ -109,7 +110,7 @@ namespace CrewWorkPriorities
         internal static bool Keeps(Character p, Character medic, Identifier item)
         {
             if (!Settings.Report || Settings.Reserve <= 0 || medic == p || !TreatedNow(p) || Urgent(p) || ForMission(p)) { return false; }
-            int aboard = CrewStock(p, item);
+            int aboard = CrewStock(p, medic, item);
             return Rationed(aboard, Settings.Reserve, MedicalKnowledge.IsReusable(item)) && !AllowedDose(p, medic, item, aboard);
         }
 

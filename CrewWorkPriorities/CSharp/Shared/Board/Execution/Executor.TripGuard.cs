@@ -27,6 +27,10 @@ namespace CrewWorkPriorities
             _ => (null, null)
         };
 
+        /// <summary>A canceled move may already have delivered to the exact inventory another hand was filling.</summary>
+        internal static bool Delivered(Item thing, Barotrauma.Items.Components.ItemContainer destination) =>
+            thing != null && !thing.Removed && destination?.Inventory != null && thing.ParentInventory == destination.Inventory;
+
         /// <summary>The trip table's no-silent-replace rule and counters.</summary>
         internal static partial class Trips
         {
@@ -196,10 +200,10 @@ namespace CrewWorkPriorities
                     SilentReplaced++;
                     Audit.Count("執行器", "被同類取代");
                 }
-                else if (end == TripEnd.Abandoned && info.Kind is GearKind.Stow or GearKind.Return or GearKind.Stock && !StoppedByActuator(objective) && !InPlace(objective))
+                else if (end == TripEnd.Abandoned && info.Kind is GearKind.Stow or GearKind.Return or GearKind.Stock && !StoppedByActuator(objective))
                 {
-                    PlaceFailures++;
-                    Audit.Count("執行器", "放置失敗");
+                    var (thing, _) = CarryOf(objective);
+                    if (!InPlace(thing, objective.character)) { Mine.PendingPlaces.Add((thing, objective.character, info.Kind)); }
                 }
             }
 
@@ -207,11 +211,30 @@ namespace CrewWorkPriorities
             /// 2.26.0 (play 12-23: 14 counted, two of them rifles that hung in their cabinet): what the trip carried lies in a container
             /// and on nobody, or somebody else has it: nothing failed to be put away.
             /// </summary>
-            private static bool InPlace(AIObjective objective)
+            private static bool InPlace(Item thing, Character bot)
             {
-                var (thing, _) = CarryOf(objective);
                 if (thing == null || thing.Removed) { return false; }
-                return thing.GetRootInventoryOwner() is Character holder ? holder != objective.character : thing.Container != null;
+                var owner = thing.GetRootInventoryOwner() as Character;
+                return Placed(owner != null, owner == bot, thing.Container != null);
+            }
+
+            /// <summary>A tool inside the carrier's own bag is still on the carrier. Another holder took over.</summary>
+            internal static bool Placed(bool held, bool sameCarrier, bool stored) => held ? !sameCarrier : stored;
+
+            /// <summary>Abandoned can fire inside the transfer. Check the same item on the next watch, or before the round report.</summary>
+            internal static void SettlePlaces()
+            {
+                var pending = Mine.PendingPlaces;
+                if (pending.Count == 0) { return; }
+                foreach (var (thing, bot, kind) in pending)
+                {
+                    if (InPlace(thing, bot)) { continue; }
+                    PlaceFailures++;
+                    Audit.Count("執行器", "放置失敗");
+                    string result = thing == null || thing.Removed ? "無物件" : thing.GetRootInventoryOwner() == bot ? "仍在身上" : "未入櫃";
+                    Audit.Count("執行器", $"放置失敗/{kind}/{result}");
+                }
+                pending.Clear();
             }
 
             /// <summary>

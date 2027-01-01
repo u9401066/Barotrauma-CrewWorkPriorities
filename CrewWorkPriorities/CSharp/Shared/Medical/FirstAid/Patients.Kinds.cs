@@ -106,6 +106,15 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool StaysInPlace(Character c) => KindOf(c) == PatientKind.Dweller;
 
+        /// <summary>Even when two vessels are docked, a station resident must stay on the station.</summary>
+        internal static bool TransferAllowed(bool resident, bool sameVessel, bool connected) =>
+            sameVessel || (!resident && connected);
+
+        /// <summary>Shared by the stretcher and the air rescue, including their retained destinations.</summary>
+        internal static bool TransferAllowed(bool resident, Hull from, Hull to) =>
+            from?.Submarine is Submarine origin && to?.Submarine is Submarine target && !to.Removed &&
+            TransferAllowed(resident, origin == target, origin != target && !resident && origin.IsConnectedTo(target));
+
         /// <summary>Brought air when down or suffocating (buddy aid): the crew, players, passengers and dwellers under dwellers="air" or more.</summary>
         internal static bool GetsAir(Character c) => KindOf(c) is PatientKind.Player or PatientKind.Crew || Passengers.AirFor(c);
     }

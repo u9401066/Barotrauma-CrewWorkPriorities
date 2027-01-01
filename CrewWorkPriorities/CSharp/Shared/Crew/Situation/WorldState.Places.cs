@@ -44,6 +44,13 @@ namespace CrewWorkPriorities
         /// <summary>Not one of ours, and not the respawn shuttle.</summary>
         private static bool Foreign(Submarine sub) => !sub.IsRespawnShuttle && !IsCrewSub(sub);
 
+        /// <summary>A hull outside the crew's vessels with a walkable connection back to them.</summary>
+        internal static bool ConnectedForRecall(Submarine sub)
+        {
+            var main = MainSub;
+            return sub != null && main != null && !IsCrewSub(sub) && sub.IsConnectedTo(main);
+        }
+
         /// <summary>A docked sub that counts as ours. Checked by cwp:selftest.</summary>
         internal static bool OwnDocked(bool sameTeam, bool outpost, bool connected) => sameTeam && !outpost && connected;
 

@@ -38,7 +38,9 @@ namespace CrewWorkPriorities
         internal static string WhyNoExchange(Character a, Character b, InvSlotType slot, Item his, Item theirs, bool packs = true)
         {
             if ((Armory.LeftBe(a) ?? Armory.LeftBe(b)) is string left) { return left; }
-            if (a.Inventory?.GetItemInLimbSlot(slot) != his || b.Inventory?.GetItemInLimbSlot(slot) != theirs) { return "身上穿的已經不一樣了"; }
+            if (his == null || theirs == null || a.Inventory?.GetItemInLimbSlot(slot) != his || b.Inventory?.GetItemInLimbSlot(slot) != theirs) { return "身上穿的已經不一樣了"; }
+            if (!Settings.Enabled || !Settings.Yield || !CanTakeOff(his, a) || !CanTakeOff(theirs, b) ||
+                (slot == InvSlotType.Bag && (Tidy.IsGiven(his, a) || Tidy.IsGiven(theirs, b)))) { return $"{b.Name} 不能換"; }
             if (HomeScope.PlaceOf(a.Submarine) != HomeScope.PlaceOf(b.Submarine)) { return $"{b.Name} 到碼頭另一邊去了"; }
             if (!Teammate(b, a) || a.LockHands || b.LockHands) { return $"{b.Name} 不能換"; }
             if (HasTrip(b) || CombatGear.Busy(a) || CombatGear.Busy(b) || CombatGear.Holds(b, slot)) { return $"{b.Name} 正在換裝"; }
@@ -70,7 +72,7 @@ namespace CrewWorkPriorities
             // A slot for medicine or rounds only first: the ordinary ones stay free for what fits nowhere else.
             places = places.OrderBy(p => Takes(p.New, probes?[0], p.Slot)).ToList();
             if (who.Inventory is not CharacterInventory worn) { return null; }
-            foreach (var bag in Pockets.Bags(who, worn).Where(b => b.Item != from && b.Item != to).Select(b => b.Inventory))
+            foreach (var bag in Pockets.Bags(who, worn).Where(b => SeparatePocket(b.Item, from, to)).Select(b => b.Inventory))
             {
                 for (int i = 0; i < bag.Capacity; i++) { if (bag.IsSlotEmpty(i)) { places.Add((bag, i, null)); } }
             }

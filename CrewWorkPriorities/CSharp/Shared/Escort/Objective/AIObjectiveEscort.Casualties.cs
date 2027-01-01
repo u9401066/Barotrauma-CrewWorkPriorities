@@ -19,8 +19,12 @@ namespace CrewWorkPriorities
             var charge = Charge;
             // Not breathing out in the water: nothing to do for them there (2.20.4).
             bool drowning = Drowning(charge);
-            var medic = drowning ? null : team.Where(e => e.Role == EscortRole.Medic && e.CanTreat(charge))
-                .OrderBy(e => Vector2.DistanceSquared(e.character.WorldPosition, charge.WorldPosition)).FirstOrDefault();
+            var medic = drowning ? null : team.Where(e => e.Role == EscortRole.Medic && !e.CoolingDown(charge, now) &&
+                    (e.Treating == charge || e.CanTreat(charge)))
+                .OrderBy(e => e.Treating == charge ? 0 : 1)
+                .ThenBy(e => Vector2.DistanceSquared(e.character.WorldPosition, charge.WorldPosition))
+                .ThenBy(e => e.character.ID).FirstOrDefault();
+            bool attended = Casualty.Bedside(charge) is Character hand && hand != character;
             bool gaveUp = Escort.TreatGaveUp(charge, now);
             if (Danger(charge.WorldPosition, out var enemy, out float gap))
             {
@@ -31,21 +35,20 @@ namespace CrewWorkPriorities
                 if (double.IsNaN(holdSince)) { holdSince = now; }
                 // A medic still treats in place (leaving the downed to die is worse); with no guard to clear it, the
                 // others only keep clear for a while, then go back to the charge (and drag once the way is clear).
-                if (medic == this && !gaveUp)
+                if (medic == this && !gaveUp && !attended)
                 {
                     treatTarget = charge;
                     return Job.Treat;
                 }
                 // 2.20.2: clearing is limited. In play a lone guard "cleared first" for 68 s against a swarm that kept
                 // coming while the player bled to death beside it. Now one pulls the charge out (the others cover).
-                bool canFight = Role == EscortRole.Guard && HasRounds && !Hampered(character);
                 string why = !Escort.Settings.Evacuate ? null : EvacuateRule(now - holdSince, Hostiles(charge.WorldPosition, DangerGap), OutsideRescue.BleedingOut(charge),
-                    canFight || team.Any(e => e != this && e.Role == EscortRole.Guard && e.HasRounds && !Hampered(e.character)));
+                    team.Any(e => e.CanCover));
                 if (why != null && !team.Any(e => e != this && e.Dragging == charge))
                 {
                     // Whoever can't fight pulls; among fighters the nearest.
                     var puller = team.Where(e => e != medic || team.Count == 1)
-                        .OrderBy(e => e.Role == EscortRole.Guard && e.HasRounds && !Hampered(e.character) && team.Count > 1 ? 1 : 0)
+                        .OrderBy(e => team.Count > 1 && e.CanCover ? 1 : 0)
                         .ThenBy(e => Vector2.DistanceSquared(e.character.WorldPosition, charge.WorldPosition)).FirstOrDefault();
                     if (puller == this && (!evacuate || now >= dragRetry))
                     {
@@ -65,16 +68,17 @@ namespace CrewWorkPriorities
             }
             holdSince = double.NaN;
             evacuate = false;
-            if (CanGiveAir(charge, now))
+            if (CanGiveAir(charge, team, now))
             {
                 airTarget = charge;
                 return Job.GiveAir;
             }
             bool tooLong = Escort.DownedFor(charge, now) > TreatBeforeDrag;
+            if (attended && !tooLong && !drowning) { return Job.Follow; }
             // Someone is already dragging the charge home: the medic goes along instead of tugging at the same body.
             if (team.Any(e => e != this && e.Dragging == charge)) { return Job.Follow; }
             // A lone medic treats for a while, then drags; with company it keeps treating until someone starts dragging.
-            if (medic == this && !gaveUp && (team.Count > 1 || !tooLong))
+            if (medic == this && !gaveUp && !attended && (team.Count > 1 || !tooLong))
             {
                 treatTarget = charge;
                 return Job.Treat;
@@ -83,7 +87,7 @@ namespace CrewWorkPriorities
             if (!dragNow || now < dragRetry) { return Job.Follow; }
             // A guard keeps watch while someone else can drag.
             var dragger = team.Where(e => e != medic || team.Count == 1)
-                .OrderBy(e => e.Role == EscortRole.Guard && team.Count > 2 ? 1 : 0)
+                .OrderBy(e => team.Count > 2 && e.CanCover ? 1 : 0)
                 .ThenBy(e => Vector2.DistanceSquared(e.character.WorldPosition, charge.WorldPosition))
                 .FirstOrDefault();
             if (dragger != this) { return Job.Follow; }
@@ -125,7 +129,7 @@ namespace CrewWorkPriorities
                 // A hostile at them: only a dying mate is pulled out all the same (as the charge is).
                 bool danger = Danger(mate.WorldPosition, out _, out _);
                 if (danger && !(dying && Escort.Settings.Evacuate)) { continue; }
-                var dragger = team.Where(e => e.Role != EscortRole.Medic && !e.IsDragging).OrderBy(e => e.Role == EscortRole.Guard ? 1 : 0)
+                var dragger = team.Where(e => e.Role != EscortRole.Medic && !e.IsDragging).OrderBy(e => e.CanCover ? 1 : 0)
                     .ThenBy(e => Vector2.DistanceSquared(e.character.WorldPosition, mate.WorldPosition)).FirstOrDefault();
                 if (dragger == this)
                 {
@@ -140,12 +144,24 @@ namespace CrewWorkPriorities
         internal static bool MayLeaveCharge(int team, bool mateDying) => team >= 2 || mateDying;
 
         /// <summary>The patient it is treating, for callouts.</summary>
-        internal Character Treating => job == Job.Treat && treat != null ? treatTarget : null;
+        internal Character Treating => job == Job.Treat && treat != null && !treat.Abandon && subObjectives.Contains(treat) ? treat.Target : null;
+
+        private bool CoolingDown(Character patient, double now) => treatCooldown.TryGetValue(patient, out double until) && now < until;
+
+        /// <summary>Critical includes heavy bleeding before vitality falls. A serious mapped injury can have no vanilla score.</summary>
+        internal static bool CareIndicated(float vitality, float threshold, bool critical, bool serious, bool vanilla, bool mapped) =>
+            ((vitality < threshold || critical) && vanilla) || ((critical || serious) && mapped);
 
         private static bool NeedsCare(Character c, float threshold)
         {
+            if (Triage.Held(c)) { return false; }
             if (c.IsIncapacitated || Husks.NeedsCure(c)) { return true; }
-            return (AIObjectiveRescueAll.GetVitalityFactor(c) < threshold || Triage.Urgent(c)) && AIObjectiveRescueAll.GetTreatableAfflictions(c, ignoreTreatmentThreshold: false).Any();
+            float vitality = AIObjectiveRescueAll.GetVitalityFactor(c);
+            bool critical = Triage.Critical(c), serious = Triage.Serious(c);
+            if (vitality >= threshold && !critical && !serious) { return false; }
+            return CareIndicated(vitality, threshold, critical, serious,
+                AIObjectiveRescueAll.GetTreatableAfflictions(c, ignoreTreatmentThreshold: false).Any(),
+                (critical || serious) && MedicalKnowledge.NeedsCare(c));
         }
 
         /// <summary>
@@ -183,36 +199,76 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>Medic: the charge below the care threshold, crewmates out here below 60%. Others: the charge in a bad way with no medic along.</summary>
+        /// <summary>Outside, keep the existing water rescue. In a site, only partners there who saw or heard can take over.</summary>
+        internal static bool CareContact(bool fieldRoom, bool sameSite, bool sameRoom, bool informed) =>
+            !fieldRoom || (sameSite && (sameRoom || informed));
+
+        private bool CanAttend(Character patient, double now)
+        {
+            if (patient == character || character.IsIncapacitated || CoolingDown(patient, now) || Watching(patient)) { return false; }
+            if (patient.SelectedBy != null && patient.SelectedBy != character) { return false; }
+            if (Vector2.DistanceSquared(character.WorldPosition, patient.WorldPosition) > Escort.Settings.Leash * Escort.Settings.Leash) { return false; }
+            var room = patient.CurrentHull;
+            return CareContact(room != null && HomeScope.PlaceOf(room.Submarine) == HomePlace.Away,
+                room != null && character.CurrentHull?.Submarine == room.Submarine, room == character.CurrentHull,
+                Awareness.Knows(character, Awareness.Kind.Patient, patient));
+        }
+
+        /// <summary>In emergencies a partner at the patient beats a medic still on the way. Keep active hands there.</summary>
+        internal static (int Busy, int Reach, int Current, int Role, float Distance, int Id) CareOrder(
+            EscortRole role, bool busy, bool current, bool urgent, float distanceSquared, int id) =>
+            (busy ? 1 : 0, urgent && distanceSquared > Patients.HandoffRange * Patients.HandoffRange ? 1 : 0, current ? 0 : 1,
+             role == EscortRole.Medic ? 0 : role == EscortRole.Assist ? 1 : 2, distanceSquared, id);
+
+        private (int, int, int, int, float, int) CareOrder(Character patient, bool urgent)
+        {
+            bool busy = job is Job.Suit or Job.Drag or Job.GiveAir or Job.Avoid ||
+                objectiveManager.CurrentObjective is AIObjectiveCombat or AIObjectiveFindSafety ||
+                (Treating is Character other && other != patient);
+            return CareOrder(Role, busy, Treating == patient && objectiveManager.CurrentObjective == this, urgent,
+                Vector2.DistanceSquared(character.WorldPosition, patient.WorldPosition), character.ID);
+        }
+
+        private bool TakesCare(Character patient, double now, List<AIObjectiveEscort> team)
+        {
+            if (Casualty.Bedside(patient) is Character hand && hand != character) { return false; }
+            if (Patients.PlayerHolds(patient, out _)) { return false; }
+            bool urgent = Triage.Critical(patient);
+            var mine = CareOrder(patient, urgent);
+            foreach (var other in team)
+            {
+                if (other == this || (patient != Charge && !patient.IsIncapacitated && other.Role != EscortRole.Medic)) { continue; }
+                if (other.CareOrder(patient, urgent).CompareTo(mine) >= 0 || !other.CanAttend(patient, now)) { continue; }
+                if (other.Treating == patient && other.objectiveManager.CurrentObjective == other) { return false; }
+                // Another role with a lower care threshold might not even start this rescue.
+                if (!urgent && !NeedsCare(patient, other.CareLimit(patient))) { continue; }
+                if (other.CanTreat(patient)) { return false; }
+            }
+            return Treating == patient || CanTreat(patient);
+        }
+
+        private float CareLimit(Character patient)
+        {
+            if (Role != EscortRole.Medic) { return patient == Charge ? HelpCare : 0f; }
+            // Above what the rescue itself treats to it would only end at once and start again.
+            return patient == Charge ? Math.Min(Escort.Settings.Care, Patients.CareThreshold(objectiveManager, character, Charge)) : TeamCare;
+        }
+
+        /// <summary>The charge, plus hurt crewmates for a medic or a downed crewmate for backup.</summary>
         private Character PickPatient(double now, List<AIObjectiveEscort> team)
         {
-            var candidates = new List<(Character Who, float Threshold)>();
-            if (Role == EscortRole.Medic)
-            {
-                // Above what the rescue itself treats to (90% for the player) it would only end at once and start again.
-                candidates.Add((Charge, Math.Min(Escort.Settings.Care, Patients.CareThreshold(objectiveManager, character, Charge))));
-                // The downed too (they used to be left out: no longer part of the team).
-                foreach (var mate in Escort.MatesOf(Charge)) { if (mate != character) { candidates.Add((mate, TeamCare)); } }
-            }
-            else if (!team.Any(e => e != this && e.Role == EscortRole.Medic))
-            {
-                candidates.Add((Charge, HelpCare));
-                // No medic along: whoever is down, by the nearest helper (a guard only without one).
-                foreach (var mate in Escort.MatesOf(Charge).Where(c => c != character && c.IsIncapacitated))
-                {
-                    var helper = team.OrderBy(e => e.Role == EscortRole.Guard ? 1 : 0).ThenBy(e => Vector2.DistanceSquared(e.character.WorldPosition, mate.WorldPosition)).First();
-                    if (helper == this) { candidates.Add((mate, 0f)); }
-                }
-            }
+            var candidates = Escort.MatesOf(Charge);
+            candidates.Insert(0, Charge);
             Character best = null;
+            bool keep = false;
             double bestRank = double.MaxValue;
-            foreach (var (who, threshold) in candidates)
+            foreach (var who in candidates)
             {
                 if (who == null || who.Removed || who.IsDead) { continue; }
-                if (treatCooldown.TryGetValue(who, out double until) && now < until) { continue; }
-                if (who.SelectedBy != null && who.SelectedBy != character) { continue; }
-                if (Vector2.Distance(character.WorldPosition, who.WorldPosition) > Escort.Settings.Leash) { continue; }
-                if (!NeedsCare(who, threshold) || !CanTreat(who)) { continue; }
+                if (who != Charge && Role != EscortRole.Medic && !who.IsIncapacitated) { continue; }
+                bool current = Treating == who;
+                if (!CanAttend(who, now) || !NeedsCare(who, current ? 100f : CareLimit(who)) || !TakesCare(who, now, team)) { continue; }
+                if (current) { keep = true; }
                 // Whoever has the least time left.
                 double rank = Triage.Rank(who);
                 if (rank < bestRank)
@@ -222,7 +278,7 @@ namespace CrewWorkPriorities
                 }
             }
             // Stays with the one being treated, unless someone else is about to die and this one isn't.
-            if (job == Job.Treat && treatTarget != null && treat != null && candidates.Any(c => c.Who == treatTarget) && NeedsCare(treatTarget, 100f) &&
+            if (keep && treatTarget != null && treatTarget == Treating &&
                 !(best != null && best != treatTarget && Triage.Of(best).Death < Triage.Settings.Horizon && Triage.Rank(treatTarget) > bestRank + SwitchMargin))
             {
                 return treatTarget;

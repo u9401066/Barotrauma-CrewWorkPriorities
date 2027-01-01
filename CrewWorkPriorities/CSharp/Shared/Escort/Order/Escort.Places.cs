@@ -28,6 +28,35 @@ namespace CrewWorkPriorities
         internal static bool AwayIn(Submarine sub, bool outposts) =>
             Away(sub != null, WorldState.IsCrewSub(sub), HomeScope.PlaceOf(sub) == HomePlace.Station, WorldState.IsFriendlyOutpost(sub), outposts);
 
+        /// <summary>Use the occupied room across a docking seam, as in IsAway. A station visit is not a global change of allegiance.</summary>
+        internal static Submarine RoomSub(Character c) => (c?.CurrentHull ?? c?.AnimController?.CurrentHull)?.Submarine;
+
+        internal static bool OrderedStation(bool automatic, bool crewSub, bool ownStation, bool target) =>
+            !automatic && !crewSub && !ownStation && target;
+
+        /// <summary>
+        /// An explicit escort follows into the active outpost mission's rooms even on a friendly level. Match the first
+        /// loaded submarine of the mission's type, just as AbandonedOutpostMission does. Never use its main-sub fallback,
+        /// visit another outpost on the same level or read enemy positions. Keep the party together on the way back, too.
+        /// </summary>
+        internal static Submarine MissionStation(Character charge, bool automatic)
+        {
+            var sub = RoomSub(charge);
+            if (automatic || sub == null || sub.Removed || sub.Info?.Type != SubmarineType.Outpost ||
+                GameMain.GameSession?.Missions is not { } missions) { return null; }
+            foreach (var mission in missions)
+            {
+                if (mission is not AbandonedOutpostMission site || site.submarineType != SubmarineType.Outpost) { continue; }
+                foreach (var loaded in Submarine.Loaded)
+                {
+                    if (loaded.Info?.Type != site.submarineType) { continue; }
+                    return OrderedStation(automatic, WorldState.IsCrewSub(sub), HomeScope.PlaceOf(sub) == HomePlace.Station,
+                        loaded == sub) ? sub : null;
+                }
+            }
+            return null;
+        }
+
         /// <summary>
         /// Our own vessel: a sub on the crew's team that is no outpost, the main sub and its shuttles and drones, docked or
         /// out on a trip (undocked it is no crew sub and counts as a site). Never a site to send anyone home from: vanilla

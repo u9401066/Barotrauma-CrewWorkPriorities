@@ -206,7 +206,7 @@ namespace CrewWorkPriorities
             }
             foreach (var box in boxes.Values)
             {
-                if (box.Place != place || box.Item.Removed || box.Container?.Inventory == null) { continue; }
+                if (box.Place != place || !Stationary(box) || box.Container?.Inventory == null) { continue; }
                 // A dead shelf never takes a spent one (it would wait there for good); a working one was offered above.
                 if (spent && IsRefillerKind(box.Item, battery)) { continue; }
                 bool inside = box == here;

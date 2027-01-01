@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Hull, double> unknownNoted = new Dictionary<Hull, double>();
             public readonly Dictionary<Character, double> asked = new Dictionary<Character, double>();
             public readonly Dictionary<(Kind, Entity), Event> events = new Dictionary<(Kind, Entity), Event>();
-            public readonly Dictionary<Hull, (float Water, float Oxygen, double Time)> observed = new Dictionary<Hull, (float, float, double)>();
+            public readonly Dictionary<Hull, RoomReading> observed = new Dictionary<Hull, RoomReading>();
             public readonly List<Character> crew = new List<Character>();
             public readonly Dictionary<Character, WifiComponent> radioOut = new Dictionary<Character, WifiComponent>();
             public readonly List<ItemComponent> detectors = new List<ItemComponent>();

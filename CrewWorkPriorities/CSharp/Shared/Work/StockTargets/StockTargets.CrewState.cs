@@ -32,6 +32,7 @@ namespace CrewWorkPriorities
             public List<StockTarget> slotsFor;
             public readonly List<Row> stationScratch = new List<Row>();
             public readonly Dictionary<Identifier, int> seaMade = new Dictionary<Identifier, int>();
+            public readonly Production production = new Production();
             public double nextStep;
             public double nextCount;
             public double nextPlan;

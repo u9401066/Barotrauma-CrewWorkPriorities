@@ -204,6 +204,7 @@ namespace CrewWorkPriorities
             if (!Config.Enabled || !Config.IsAuthority) { return; }
             double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
+            if (!PostsOn) { Mine.musterUntil = double.NegativeInfinity; }
             if (Settings.Off)
             {
                 Release("已關閉");
@@ -220,15 +221,16 @@ namespace CrewWorkPriorities
             FindLead(mainSub, now);
             // 2.25.2 (fightback): under fire or not, before the ammunition and the posts read it.
             WatchFire(mainSub, now);
-            TurretAmmo.Update(mainSub, guns, now);
+            BossWatch(mainSub, now);
+            bool alert = Stations(now);
+            bool stations = NeedStations(alert, Mustering(now), DamageControl.Level);
+            TurretAmmo.Update(mainSub, guns, now, PostsOn && stations);
             AmmoStock.Update(mainSub, guns, now);
             // 2.22.9 K3 (D1): the kind off (board mode off or shadow, or struck out) means vanilla: no post is kept, and the ones the
             // planner had are let go with the reason (PostsOn, PostsOffWhy).
             string postsOff = PostsOffWhy;
             // 2.20.7: one owner of who sits where. Battle stations take the watch (and its second gunner) over as
             // posts, so the watch's own moves never compete with the posts' planner.
-            BossWatch(mainSub, now);
-            bool stations = Stations(now);
             if (PostsOn && stations)
             {
                 if (!atStations) { StandTo(); }
@@ -238,12 +240,14 @@ namespace CrewWorkPriorities
             }
             else
             {
-                ReleasePosts(postsOff ?? (alerted ? "敵人離開射程" : "戰鬥結束或不用再掩護"));
+                ReleasePosts(postsOff ?? (Mustering(now) ? "危急損管，暫緩整備" : alerted ? "敵人離開射程" : "戰鬥結束或不用再掩護"));
                 UpdateSeat(mainSub, prefab, now);
             }
             if (!Settled) { lastAlarm = now; }
             // 2.21.0: the seats just decided hold their leases on the work board (the Gun kind on; nothing otherwise).
             SyncLeases(now);
+            // In a drill a newly assigned gunner can start walking on this very tick. Send its ammunition alongside.
+            TurretAmmo.PreparePosts(guns);
             atStations = stations;
             Callout(mainSub, stations, now);
             BattleCallouts(mainSub, stations, now);

@@ -21,15 +21,13 @@ namespace CrewWorkPriorities
         internal enum Duty { Free, Standby, Round }
 
         /// <summary>
-        /// What a medic takes on (pure). Free: anything. Standing by a patient it can give nothing: what a patient needs
-        /// now, or a single trip (a batch whose ingredients are all there, medicine taken out of a machine); a chain of
-        /// salvaging and making kept it from the bedside for ten minutes for a medicine nobody waits for. On its ward
+        /// What a medic takes on (pure). Free: anything. Standing by: only the patient's direct batch or pickup. On its ward
         /// round: only what a patient needs now. Checked by cwp:selftest.
         /// </summary>
         internal static bool Takes(Duty duty, bool patient, bool indirect) => duty switch
         {
             Duty.Free => true,
-            Duty.Standby => patient || !indirect,
+            Duty.Standby => patient && !indirect,
             _ => patient,
         };
 

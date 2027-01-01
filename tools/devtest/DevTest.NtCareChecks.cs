@@ -87,6 +87,13 @@ namespace CrewWorkPriorities
             Check("forbids 的病症 ID 去掉門檻", MedicalKnowledge.ForbidIds("hypoxemia:30,bloodpressure<70,stroke").Select(i => i.Value).SequenceEqual(new[] { "hypoxemia", "bloodpressure", "stroke" }));
 
             // The scanner's plan (pure).
+            Check("空閒時第一件掃描器先於例行整備，不搶命令、緊急處置或再拿第二件",
+                HealthScanner.PrepareFirst(true, false, false) && !HealthScanner.PrepareFirst(false, false, false) &&
+                !HealthScanner.PrepareFirst(true, true, false) && !HealthScanner.PrepareFirst(true, false, true));
+            Check("掃描器途中被其他工作搶先可續接，真正拿不到仍退避",
+                !HealthScanner.RetryAfter(TripEnd.Preempted, 9) && HealthScanner.RetryAfter(TripEnd.Preempted, 10) &&
+                HealthScanner.RetryAfter(TripEnd.Replaced, 10) && !HealthScanner.RetryAfter(TripEnd.Abandoned, 119) &&
+                !HealthScanner.RetryAfter(TripEnd.TimedOut, 10) && HealthScanner.RetryAfter(TripEnd.Abandoned, 120));
             var P = HealthScanner.Plan.Keep;
             Check("掃描器：要戴頭盔、戴著頭戴式掃描器、船上有頭盔 → 戴頭盔、掃描器收進背包",
                 HealthScanner.Decide(true, true, false, true, false, true, false, true) == HealthScanner.Plan.WearHelmet);

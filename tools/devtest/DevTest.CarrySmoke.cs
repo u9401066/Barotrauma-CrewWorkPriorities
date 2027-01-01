@@ -57,6 +57,7 @@ namespace CrewWorkPriorities
                     if (CarryLedger.LiveClaim(bot, item, now) is CarryLedger.CarryClaim claim) { both.Add($"{bot.Name}：{item.Name}#{item.ID}（{claim.Owner}：{claim.Reason}）"); }
                     if (Tidy.IsGiven(item, bot) || Escort.IsHaul(item, bot)) { gifts.Add($"{bot.Name}：{item.Name}#{item.ID}（{(Tidy.IsGiven(item, bot) ? "玩家給的" : "陪同帶回的")}）"); }
                 }
+                CheckBagReturns(bot, junk, trip, now);
                 LockSmoke(bot, junk, locks);
                 BagSmoke(bot, units, kept, now, hidden, bagKinds);
                 GunSmoke(bot, units, kept, now, guns);
@@ -82,6 +83,35 @@ namespace CrewWorkPriorities
             Check("攜帶：玩家給的、陪同帶回的都不排進歸還", gifts.Count == 0, Few(gifts));
             Check("攜帶：每人最多留一把平時的槍和一把重火力，留著的彈藥都有槍能用", guns.Count == 0, Few(guns));
             Check("攜帶：身上每個像袋子的容器，收納都看得到裡面（或裡面沒有沒人要的東西）", hidden.Count == 0, Few(hidden));
+        }
+
+        /// <summary>Compare the actual return queue with the inventory tree, independent of the ledger's bag enumeration.</summary>
+        private static void CheckBagReturns(Character bot, List<Item> junk, Item trip, double now)
+        {
+            var returning = junk.ToHashSet();
+            if (trip != null) { returning.Add(trip); }
+            var errors = new List<string>();
+            int examined = 0;
+            foreach (var holder in bot.Inventory.FindAllItems(recursive: true))
+            {
+                if (holder.OwnInventory == null || Weapons.IsWeapon(holder)) { continue; }
+                bool gift = Tidy.IsGiven(holder, bot);
+                bool queued = returning.Contains(holder);
+                if (!gift && !queued) { continue; }
+                foreach (var content in holder.OwnInventory.FindAllItems(recursive: true))
+                {
+                    examined++;
+                    if ((gift && returning.Contains(content)) || (queued && (Surgery.Keeps(content) ||
+                        Tidy.IsGiven(content, bot) || CarryLedger.LiveClaim(bot, content, now) != null)))
+                    {
+                        errors.Add($"{holder.Name}#{holder.ID} → {content.Name}#{content.ID}");
+                    }
+                }
+            }
+            if (examined > 0)
+            {
+                Check($"攜帶：{bot.Name} 的贈物包不拆，手術或任務中的物品不隨外包歸還（{examined} 件）", errors.Count == 0, Few(errors));
+            }
         }
 
         /// <summary>The bot's locked sidearm: on it, usable (ammo aboard or melee), not queued to go back.</summary>
@@ -133,6 +163,21 @@ namespace CrewWorkPriorities
         private static void BagSmoke(Character bot, List<CarryLedger.Unit> units, Dictionary<Item, string> kept, double now, List<string> fails, Dictionary<string, bool> kinds)
         {
             var walked = new HashSet<Inventory>(units.Select(u => u.In)) { bot.Inventory };
+            var bags = Pockets.Bags(bot, (CharacterInventory)bot.Inventory);
+            var slots = new HashSet<(Inventory, int)>();
+            Check($"攜帶：{bot.Name} 的袋中物品每格只計一次", units.All(u => slots.Add((u.In, u.Slot))));
+            foreach (var bag in bags)
+            {
+                Check($"攜帶：{bot.Name} 的 {bag.Item.Name} 可手動取放且不是自動注射器",
+                    bag.DrawInventory && bag.AllowAccess && !bag.AutoInject && bag.Item.GetRootInventoryOwner() == bot);
+                for (int slot = 0; slot < bag.Inventory.Capacity; slot++)
+                {
+                    if (bag.Inventory.GetItemAt(slot) != null && !slots.Contains((bag.Inventory, slot)))
+                    {
+                        fails.Add($"{bot.Name}：{bag.Item.Name} #{bag.Item.ID} 的第 {slot} 格不在帳本");
+                    }
+                }
+            }
             foreach (var item in bot.Inventory.FindAllItems(recursive: true))
             {
                 if (item.ParentInventory is not ItemInventory inner || inner.Container is not ItemContainer holder) { continue; }

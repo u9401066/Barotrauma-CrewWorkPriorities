@@ -58,6 +58,9 @@ namespace CrewWorkPriorities
         /// </summary>
         internal string NotBrought { get; private set; }
 
+        /// <summary>Keep the patient's original movement permission even while crossing a doorway.</summary>
+        private readonly bool stationResident;
+
         /// <summary>The patient lies where the carry found them (same room, within 1 m): the settle's self-check of a "done" carry.</summary>
         internal bool NeverMoved => Patient != null && startHull != null && Patient.CurrentHull == startHull && Vector2.Distance(Patient.WorldPosition, startAt) < 100f;
 
@@ -74,6 +77,7 @@ namespace CrewWorkPriorities
             keepHold = false;
             Mode = Modes.Room;
             Room = room;
+            stationResident = Patients.StaysInPlace(patient);
             Identifier = "cwp stretcher".ToIdentifier();
             deepPoint = DeepPoint(room);
             startHull = patient?.CurrentHull;
@@ -182,6 +186,7 @@ namespace CrewWorkPriorities
         {
             if (finished) { return; }
             if (Patient == null || Patient.Removed || Patient.IsDead || Room == null) { RoomFinish(false); }
+            else if (Room.Removed || (startHull != null && !Patients.TransferAllowed(stationResident, startHull, Room))) { RoomFinish(false); }
             else if (!Players.Helpless(Patient)) { RoomHanded("病人自己起來了"); }
             else if (Patient.SelectedBy != null && Patient.SelectedBy != character) { RoomHanded($"{Patient.SelectedBy.Name} 抓著病人"); }
             else if (HandOver() is string handed) { RoomHanded(handed); }

@@ -76,6 +76,8 @@
   <!-- Combat/Boarding/BattleDoors.cs -->
   <cwplog.407a05c3>战斗关门</cwplog.407a05c3>
   <cwplog.7c9e53b2>战备水密门</cwplog.7c9e53b2>
+  <!-- Combat/Boarding/Boarding.Assault.cs -->
+  <cwplog.0aa88f40>安全官出击简报</cwplog.0aa88f40>
   <!-- Combat/Boarding/Boarding.Board.cs -->
   <cwplog.cba1c131>[0] 在敌船 [1] [2]（敌人 [3]：[4]）→ [5]（[6]；自身风险 [7]）跟进</cwplog.cba1c131>
   <!-- Combat/Boarding/Boarding.WaterLines.cs -->
@@ -194,8 +196,6 @@
   <!-- Combat/Turrets/FiringLanes.cs -->
   <cwplog.a214419d>炮口</cwplog.a214419d>
   <cwplog.f0b89dd0>炮口射线</cwplog.f0b89dd0>
-  <!-- Combat/Turrets/Gunnery.Board.cs -->
-  <cwplog.9e3f6259>收到玩家指令</cwplog.9e3f6259>
   <!-- Combat/Turrets/Gunnery.Draft.cs -->
   <cwplog.ce9fe8e7>炮塔值班</cwplog.ce9fe8e7>
   <!-- Combat/Turrets/Gunnery.Fight.cs -->

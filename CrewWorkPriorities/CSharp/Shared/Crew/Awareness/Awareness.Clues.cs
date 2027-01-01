@@ -26,6 +26,8 @@ namespace CrewWorkPriorities
             /// <summary>What made it (for the logs and tests; the crew doesn't know).</summary>
             public string Cause;
             public readonly HashSet<Character> Knowers = new HashSet<Character>();
+            /// <summary>A witness able to speak has reported it.</summary>
+            public bool Announced;
             /// <summary>Who went to look (set by the investigation).</summary>
             public Character Investigator;
             public bool Resolved;
@@ -138,10 +140,12 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The first to notice says so; the radio (or shouting distance) tells the others.</summary>
+        /// <summary>The first witness able to speak tells the others.</summary>
         private static void Notice(Character c, Clue clue, double now)
         {
-            if (!clue.Knowers.Add(c) || clue.Knowers.Count > 1) { return; }
+            clue.Knowers.Add(c);
+            if (clue.Announced || !CanReport(c)) { return; }
+            clue.Announced = true;
             string where = RoomName(clue.Hull);
             string text = clue.Kind switch
             {

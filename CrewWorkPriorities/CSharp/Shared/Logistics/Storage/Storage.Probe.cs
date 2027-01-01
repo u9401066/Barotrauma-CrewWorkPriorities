@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
         internal static List<Item> MapCabinets()
         {
             EnsureMap(GameClock.Now);
-            return boxes.Values.Where(b => !b.Kit && !b.Item.Removed).Select(b => b.Item).ToList();
+            return boxes.Values.Where(b => !b.Kit && Stationary(b)).Select(b => b.Item).ToList();
         }
 
         /// <summary>A cabinet's zone, place and whether it is a crate; false if it isn't on the map.</summary>
@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
             zone = Zone.None;
             place = HomePlace.Away;
             crate = false;
-            if (cabinet == null || !boxes.TryGetValue(cabinet, out var box)) { return false; }
+            if (cabinet == null || !boxes.TryGetValue(cabinet, out var box) || !Stationary(box)) { return false; }
             zone = box.Zone;
             place = box.Place;
             crate = box.Mobile;

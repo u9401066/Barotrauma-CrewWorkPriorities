@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
                 }
                 else if (detector is WaterDetector water && water.WaterDetected && !hull.IsWetRoom)
                 {
-                    Observe(hull, now);
+                    observed[hull] = new RoomReading(hull.WaterPercentage, now, observed.TryGetValue(hull, out var old) ? old : null);
                     foreach (var gap in hull.ConnectedGaps)
                     {
                         if (!gap.IsRoomToRoom && events.TryGetValue((Kind.Breach, gap), out var e)) { Alarm(e, item.Name); }

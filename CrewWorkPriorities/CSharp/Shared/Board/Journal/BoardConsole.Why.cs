@@ -57,6 +57,7 @@ namespace CrewWorkPriorities
             var key = offer.Key;
             var sb = new StringBuilder(Tag);
             sb.Append($"為什麼：{offer.Label}（{key}，{LayerTitle(key)}）");
+            if (OpenWork.TreatmentHand(offer) is Character hand) { return sb.Append($"\n  {hand.Name} 治療中").ToString(); }
             var holder = Leases.Holder(key)?.Bot;
             if (holder != null && WorkBoard.LastCells.TryGetValue((holder.ID, key), out var cell))
             {

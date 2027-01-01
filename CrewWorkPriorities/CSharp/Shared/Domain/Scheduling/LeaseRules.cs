@@ -247,6 +247,12 @@ namespace CrewWorkPriorities
         public static bool BreaksReserve(in WorkOffer offer) =>
             offer.Class <= WorkClass.Ship || (offer.Needs & WorkNeeds.ForPlayer) != 0 || offer.Key.Kind is WorkKind.Treat or WorkKind.Carry or WorkKind.Help;
 
+        /// <summary>A direct medicine job can pause only its own medic's standby. Sub 1 is the damage-control reserve.</summary>
+        internal static bool MayPauseReserve(in WorkOffer offer, in LeaseRow current) =>
+            BreaksReserve(offer) || (offer.Key.Kind == WorkKind.Job && offer.Class == WorkClass.Support &&
+            offer.Needs == WorkNeeds.PatientMedicine && offer.PinnedTo > 0 && offer.PinnedTo == current.MemberId &&
+            current.Key.Kind == WorkKind.Standby && current.Key.Sub == 0 && current.Key.Target == current.MemberId);
+
         /// <summary>
         /// Whether a bot holding <paramref name="current"/> (if <paramref name="hasCurrent"/>: its live exclusive or reserve
         /// lease) may take <paramref name="offer"/> (IMPL.md 3.4 rev 2, in order): asking again for a held key is a heartbeat;
@@ -295,7 +301,7 @@ namespace CrewWorkPriorities
             if (hold == LeaseHold.Reserve && hasC) { return new AdmitResult(AdmitVerdict.Refuse, "在做別的"); }
             if (hasC && current.Hold == LeaseHold.Reserve)
             {
-                if (BreaksReserve(offer)) { return new AdmitResult(AdmitVerdict.GrantAndPark, $"先去{WorkKinds.Label(offer.Key.Kind)}，待命暫停", current.Key); }
+                if (MayPauseReserve(offer, current)) { return new AdmitResult(AdmitVerdict.GrantAndPark, $"先去{WorkKinds.Label(offer.Key.Kind)}，待命暫停", current.Key); }
                 return new AdmitResult(AdmitVerdict.Refuse, "留著待命");
             }
             // 5. Nothing held.

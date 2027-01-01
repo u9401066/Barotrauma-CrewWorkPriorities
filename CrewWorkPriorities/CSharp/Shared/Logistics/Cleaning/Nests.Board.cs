@@ -31,8 +31,8 @@ namespace CrewWorkPriorities
                 if (!nest.Known || nest.Stuck.Length > 0 || !nest.State.Infested) { continue; }
                 if (nest.Burner == null && now < nest.SkipUntil) { continue; }
                 nest.BurnJob ??= MakeBurn(nest);
-                BoardJobs.Publish(nest.BurnJob);
-                if (nest.Burner == null) { continue; }
+                // Make the waiting guard visible. The board admits it only while the burner has a usable lease.
+                if (!BoardJobs.Publish(nest.BurnJob) && nest.Burner == null) { continue; }
                 nest.GuardJob ??= MakeGuard(nest);
                 BoardJobs.Publish(nest.GuardJob);
             }
@@ -61,7 +61,8 @@ namespace CrewWorkPriorities
             Offer = OfferFor(nest, ErrandSource.NestGuard, $"掩護燒蟲巢：{Storage.HullName(nest.Hull)}", WorkNeeds.Armed),
             Appraise = (bot, offer) => AppraiseGuard(nest, bot),
             ActFor = bot => ActGuard(nest, bot),
-            Wanted = () => nest.State.Infested && (nest.Burner != null || nest.Guard != null),
+            Wanted = () => nest.State.Infested && nest.Known && nest.Stuck.Length == 0 &&
+                (nest.Burner != null || (WorkFeed.TryGet(nest.BurnJob.Offer.Key, out var primary) && primary.IsLive)),
             Closed = (bot, cause, why) => { if (nest.Guard == bot) { (nest.Guard, nest.Cover) = (null, null); } },
             Group = Group,
         };

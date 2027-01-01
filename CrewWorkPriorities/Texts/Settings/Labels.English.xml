@@ -115,6 +115,8 @@
   <cwp.setting.homefixes.restafter.desc>Let the crew rest once the task list has stayed empty for this long.</cwp.setting.homefixes.restafter.desc>
   <cwp.setting.incidentfixes.enemyvessel>Enemy vessel incidents</cwp.setting.incidentfixes.enemyvessel>
   <cwp.setting.incidentfixes.enemyvessel.desc>An enemy sub within range becomes an incident with stages. Off: none of the vessel features act.</cwp.setting.incidentfixes.enemyvessel.desc>
+  <cwp.setting.incidentfixes.assaultbrief>Security officer’s assault briefing</cwp.setting.incidentfixes.assaultbrief>
+  <cwp.setting.incidentfixes.assaultbrief.desc>On by default. The security officer automatically briefs the player in charge only if a vessel or outpost shows signs of hostility. The briefing covers available crew, weapons and advice based on visible gear. It never starts combat.</cwp.setting.incidentfixes.assaultbrief.desc>
   <cwp.setting.incidentfixes.checklist>Post-battle checklist</cwp.setting.incidentfixes.checklist>
   <cwp.setting.incidentfixes.checklist.desc>When the vessel is cleared: seal and pump, treat everyone, reload, armour back.</cwp.setting.incidentfixes.checklist.desc>
   <cwp.setting.incidentfixes.salvage>Salvage from the enemy vessel</cwp.setting.incidentfixes.salvage>
@@ -171,6 +173,8 @@
   <cwp.setting.integrations.ntmissions.desc>The medics keep its transport patients alive on the way without trying to cure what only the destination can, and leave its trial drugs to you.</cwp.setting.integrations.ntmissions.desc>
   <cwp.setting.integrations.ntgenes>NTCS Gene Adaptation support</cwp.setting.integrations.ntgenes>
   <cwp.setting.integrations.ntgenes.desc>The medics tell what a good gene does from an illness, and say which tainted gene to take out.</cwp.setting.integrations.ntgenes.desc>
+  <cwp.setting.integrations.crewinitiative>Crew Initiative assignments</cwp.setting.integrations.crewinitiative>
+  <cwp.setting.integrations.crewinitiative.desc>Auto leaves reserved bots to Crew Initiative and skips new jobs it declines (API v1). Off keeps normal dispatch. Other behaviour may still conflict.</cwp.setting.integrations.crewinitiative.desc>
   <cwp.setting.integrations.realsonar>Real Sonar pings</cwp.setting.integrations.realsonar>
   <cwp.setting.integrations.realsonar.desc>Auto keeps the crew from investigating normal and directional pings as explosions when Real Sonar is enabled. With this off, pings may trigger an investigation. Sonar damage is unchanged.</cwp.setting.integrations.realsonar.desc>
   <cwp.setting.facts.player>Read your own corrections</cwp.setting.facts.player>
@@ -275,6 +279,10 @@
   <cwp.setting.stationfixes.trackseconds.desc>Keep using the last sonar contact to guide the search for this long after it disappears.</cwp.setting.stationfixes.trackseconds.desc>
   <cwp.setting.homefixes.stock>Restock at home</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>Docked at home, stocks below their target are refilled.</cwp.setting.homefixes.stock.desc>
+  <cwp.setting.homefixes.gearorders>Crew equipment requests</cwp.setting.homefixes.gearorders>
+  <cwp.setting.homefixes.gearorders.desc>On by default. Requires auto-crafting and the second wave of board jobs. Crew ask for missing gear or an upgrade only when no spare is available and materials suffice. Approve one batch at a time.</cwp.setting.homefixes.gearorders.desc>
+  <cwp.setting.homefixes.medorders>Pre-departure medicine requests</cwp.setting.homefixes.medorders>
+  <cwp.setting.homefixes.medorders.desc>On by default. Requires medical crafting and the second wave of board jobs. At friendly ports a medic checks stock and asks before routine batches. Turn off for automatic restocking. Patient care and surgery continue independently.</cwp.setting.homefixes.medorders.desc>
   <cwp.setting.homefixes.craft>Auto-craft (at home and at sea)</cwp.setting.homefixes.craft>
   <cwp.setting.homefixes.craft.desc>A stock still short is crafted when the materials are there and nothing critical needs them: docked at home, and since 2.22.7 at sea in calm for the stock ledger's gaps.</cwp.setting.homefixes.craft.desc>
   <cwp.setting.stockfixes.ledger>Stock ledger</cwp.setting.stockfixes.ledger>
@@ -506,7 +514,7 @@
   <cwp.setting.gunnery.crisisshare>Crew kept in a crisis</cwp.setting.gunnery.crisisshare>
   <cwp.setting.gunnery.crisisshare.desc>During a crisis, reserve this share of the crew for damage control and first aid, leaving fewer people for turrets.</cwp.setting.gunnery.crisisshare.desc>
   <cwp.setting.gunnery.ammorunner>Ammo runner</cwp.setting.gunnery.ammorunner>
-  <cwp.setting.gunnery.ammorunner.desc>In combat a free crewmate brings ammo to a manned turret running low.</cwp.setting.gunnery.ammorunner.desc>
+  <cwp.setting.gunnery.ammorunner.desc>During battle stations or combat, a free crewmate can deliver compatible ammunition to a low turret with a gunner assigned. Off leaves reloading to the gunner.</cwp.setting.gunnery.ammorunner.desc>
   <cwp.setting.gunnery.lowammo>Low ammo at (%)</cwp.setting.gunnery.lowammo>
   <cwp.setting.gunnery.lowammo.desc>Replace ammunition boxes or shells in combat when their condition falls below this percentage.</cwp.setting.gunnery.lowammo.desc>
   <cwp.setting.gunnery.shootrocks>Shoot rocks</cwp.setting.gunnery.shootrocks>
@@ -762,7 +770,7 @@
   <cwp.setting.escort.enabled>Enabled</cwp.setting.escort.enabled>
   <cwp.setting.escort.enabled.desc>The escort order: bots go out with a player and guard, help and treat them.</cwp.setting.escort.enabled.desc>
   <cwp.setting.escort.outposts>Into friendly outposts</cwp.setting.escort.outposts>
-  <cwp.setting.escort.outposts.desc>Escorts also follow the player into a friendly outpost.</cwp.setting.escort.outposts.desc>
+  <cwp.setting.escort.outposts.desc>Also follow on routine visits to friendly outposts. Escorts you order follow you into the target outpost on combat and rescue missions even with this off. Your own station is always home.</cwp.setting.escort.outposts.desc>
   <cwp.setting.escort.guardrange>Guard range</cwp.setting.escort.guardrange>
   <cwp.setting.escort.guardrange.desc>Guards engage enemies within this many pixels of the player and fight back against attackers targeting the party.</cwp.setting.escort.guardrange.desc>
   <cwp.setting.escort.leash>Leash</cwp.setting.escort.leash>
@@ -965,6 +973,8 @@
   <cwp.setting.outfit.margin.desc>Only make a clothing trip if the new outfit improves the wearer's score by at least this much.</cwp.setting.outfit.margin.desc>
   <cwp.setting.outfit.slotvalue>Slot value</cwp.setting.outfit.slotvalue>
   <cwp.setting.outfit.slotvalue.desc>Give each ordinary pocket or bag slot this many points when comparing gear.</cwp.setting.outfit.slotvalue.desc>
+  <cwp.setting.outfit.askbags>Ask to take stocked bags</cwp.setting.outfit.askbags>
+  <cwp.setting.outfit.askbags.desc>When no suitable empty bag is available, crew can ask to take a stocked bag from shared storage. Turn off to allow only empty bags.</cwp.setting.outfit.askbags.desc>
   <cwp.setting.outfit.overprofile>Profile as a floor</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>A profile's protective wear is a floor for better armour, not a fixed pick.</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>Hand over to others</cwp.setting.outfit.yield>
@@ -1016,11 +1026,11 @@
   <cwp.setting.floorsweep.vanillawaits>The game's tidying keeps our rules</cwp.setting.floorsweep.vanillawaits>
   <cwp.setting.floorsweep.vanillawaits.desc>In a fight nobody tidies up, and what was just put down or is being fetched by someone else stays where it is. Off: the game's own way.</cwp.setting.floorsweep.vanillawaits.desc>
   <cwp.setting.storage.suitsoncargo>Store diving suits on cargo racks</cwp.setting.storage.suitsoncargo>
-  <cwp.setting.storage.suitsoncargo.desc>Allow crew to put suits on crate shelves and cargo pallets. Off keeps delivery slots free for crates. Dedicated suit lockers still work.</cwp.setting.storage.suitsoncargo.desc>
+  <cwp.setting.storage.suitsoncargo.desc>Off by default. Crew keep suits off crate shelves and cargo pallets but still use suit lockers. Clearing gear already on the racks takes a separate order.</cwp.setting.storage.suitsoncargo.desc>
   <cwp.setting.storage.ammooncargo>Store turret ammo boxes on cargo racks</cwp.setting.storage.ammooncargo>
-  <cwp.setting.storage.ammooncargo.desc>Allow crew to put turret ammunition on crate shelves and pallets. Off leaves ammo shelves and loaders available.</cwp.setting.storage.ammooncargo.desc>
+  <cwp.setting.storage.ammooncargo.desc>Off by default. Crew keep turret ammo boxes off crate shelves and cargo pallets but still use ammo shelves and loaders. Clearing existing gear takes a separate order.</cwp.setting.storage.ammooncargo.desc>
   <cwp.setting.storage.cargoprompt>Ask to clear cargo racks at port</cwp.setting.storage.cargoprompt>
-  <cwp.setting.storage.cargoprompt.desc>When gear occupies cargo space at a trading outpost, ask one player before moving it. Use !cargo status, !cargo clear or !cargo skip. Needs requests, zoned storage and reshelving.</cwp.setting.storage.cargoprompt.desc>
+  <cwp.setting.storage.cargoprompt.desc>On by default. At a trading outpost, one player is asked if gear blocks cargo slots. Yes starts clearing. No or Skip ends prompts for this stop. Chat commands are !cargo status, !cargo clear and !cargo skip. Requires requests, zoned storage, reshelving and chores assigned by the work board (jobswave2).</cwp.setting.storage.cargoprompt.desc>
   <cwp.setting.storage.enabled>Enabled</cwp.setting.storage.enabled>
   <cwp.setting.storage.enabled.desc>Store items in the right cabinets for each zone. To keep cargo space free, open Logistics → Cargo and racks during a round and set diving suits and turret ammo boxes separately.</cwp.setting.storage.enabled.desc>
   <cwp.setting.storage.reshelve>Reshelve</cwp.setting.storage.reshelve>

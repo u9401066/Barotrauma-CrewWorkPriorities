@@ -26,8 +26,16 @@ namespace CrewWorkPriorities
             }
             if (ReferenceEquals(client, told) || client.ConnectedClients.Count == 0) { return; }
             told = client;
+            Announce(client, 3);
+        }
+
+        /// <summary>Rebind after a transient join failure. Old servers still need the original (0,0) announcement.</summary>
+        private static void Announce(GameClient client, int retries)
+        {
+            if (!ReferenceEquals(client, told) || !ReferenceEquals(client, GameMain.Client)) { return; }
             SettingsClient.SendLanguage(Languages.Choice);
-            if (CargoPrompt.Available) { SettingsClient.SendCargo(0, 0); }
+            if (!CargoPrompt.Available || (SettingsClient.SendCargo(0, Compat.CargoShown) && SettingsClient.SendCargo(0, 0))) { return; }
+            if (retries > 0) { CoroutineManager.Invoke(() => Announce(client, retries - 1), 2f); }
         }
 
         /// <summary>A round starts: the server is told again (LuaCs may have reset its handlers in between).</summary>

@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
             return EscortRole.Assist;
         }
 
-        private static Dictionary<Character, double> treatedAt => Mine.treatedAt;
+        private static Dictionary<Character, (Character Hand, double At)> treatedAt => Mine.treatedAt;
         private const double TreatMemory = 20.0;
 
         /// <summary>Called for every bot from <see cref="Heartbeat.SortObjectivesPrefix"/>; runs twice a second.</summary>
@@ -154,9 +154,11 @@ namespace CrewWorkPriorities
         private static readonly Identifier MobileContainer = "mobilecontainer".ToIdentifier();
 
         /// <summary>A tank good enough to hand over or swap in, carried loose or in a bag (not in gear or a tool).</summary>
+        internal static bool UsableSpare(Item i, float min) => i != null && !i.Removed && i.HasTag(Tags.OxygenSource) &&
+            i.ConditionPercentage >= min && (i.Container == null || i.Container.HasTag(MobileContainer));
+
         internal static Item SpareTank(Character c, float min) =>
-            c?.Inventory?.FindItem(i => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= min &&
-                (i.Container == null || i.Container.HasTag(MobileContainer)), recursive: true);
+            c?.Inventory?.FindItem(i => UsableSpare(i, min), recursive: true);
 
         /// <summary>
         /// Puts <paramref name="tank"/> into the gear <paramref name="wearer"/> breathes from; the old tanks go into

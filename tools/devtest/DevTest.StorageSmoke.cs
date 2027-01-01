@@ -116,12 +116,40 @@ namespace CrewWorkPriorities
             SmokeResult("收納地圖：製造機/拆解機旁邊的櫃子屬於工作檯", benches, looked);
         }
 
+        /// <summary>Local filling power and a generator's delivered oxygen are independent on a brownout.</summary>
+        private static void RefillPowerChecks()
+        {
+            Check("充氣架：本地電壓必須高於 0.1，充電座仍用自己的門檻",
+                !Storage.RefillPower(10f, 0.1f) && Storage.RefillPower(10f, 0.14f) && Storage.RefillPower(1000f, 0.14f) &&
+                Storage.RefillPower(0f, 0f) && Storage.RefillPower(10f, 0.02f, battery: true));
+            var slot = System.Xml.Linq.XElement.Parse("<Item><StatusEffect type='OnContaining' Condition='2.0'>" +
+                "<Conditional Voltage='gt 0.1' targetcontainer='true' targetitemcomponent='OxygenGenerator'/>" +
+                "<Conditional HasTag='refillableoxygensource'/></StatusEffect></Item>");
+            bool local = Storage.LocalTankFilling(slot);
+            slot.Element("StatusEffect").Element("Conditional").SetAttributeValue("Voltage", "gt 0.5");
+            Check("充氣架：按瓶槽的實際補氣條件辨識低壓模式", local && !Storage.LocalTankFilling(slot));
+            var residual = new Storage.RefillSupply(false, true, 15f, 15f, false);
+            var drained = new Storage.RefillSupply(false, true, 0f, 0f, false);
+            Check("充氣架：低壓斷供時殘流和耗盡都不派人補氣", residual.Agrees && residual.Residual && !residual.CanFill &&
+                drained.Agrees && !drained.Residual && !drained.CanFill);
+            var restored = new Storage.RefillSupply(true, false, 15f, 15f, false);
+            var intake = new Storage.RefillSupply(true, true, 0f, 10f, false);
+            Check("充氣架：恢復供氧或另有進氣口就能補氣", restored.Agrees && restored.CanFill &&
+                intake.Agrees && intake.CanFill && !intake.Residual);
+            var blocked = new Storage.RefillSupply(true, false, 15f, 0f, true);
+            Check("充氣架：有供應卻沒流量、無來源冒流、低壓時出現其他不明流入仍要告警",
+                !blocked.CanFill && !blocked.Agrees && !new Storage.RefillSupply(true, false, 0f, 0f, false).Agrees &&
+                !new Storage.RefillSupply(false, false, 15f, 15f, false).Agrees &&
+                !new Storage.RefillSupply(false, true, 15f, 25f, false).Agrees);
+        }
+
         /// <summary>
         /// Each refill shelf at home: whether it really tops up, and, for a vent shelf on power, whether the wiring CWP reads
         /// (a running oxygen generator or an intake vent with air) agrees with the oxygen the game lets flow into it now.
         /// </summary>
         private static void RefillerSmoke()
         {
+            RefillPowerChecks();
             var failures = new List<string>();
             int looked = 0;
             bool settled = (GameMain.GameSession?.RoundDuration ?? 0f) > 10f;
@@ -132,13 +160,24 @@ namespace CrewWorkPriorities
                 bool works = Storage.RefillerWorks(shelf);
                 var powered = shelf.GetComponent<Powered>();
                 string power = powered == null ? "不用電" : $"電壓 {powered.Voltage:0.##}";
+                if (shelf.GetComponent<OxygenGenerator>() is OxygenGenerator generator)
+                {
+                    power = $"電壓 {generator.Voltage:0.##}，供氧門檻 {generator.MinVoltage:0.##}，送氧量 {generator.CurrFlow:0.##}";
+                }
                 var links = shelf.linkedTo.OfType<Item>().Select(l => l.Name).Distinct().ToList();
                 Log($"充氣架/充電座 {At(shelf)}：{(works ? "會充" : "不會充")}（{power}；連到 {(links.Count == 0 ? "沒有" : string.Join("、", links))}）");
-                if (shelf.GetComponent<Vent>() is not Vent vent || powered == null || powered.Voltage <= 0.1f || !settled) { continue; }
-                bool wiring = Storage.Supplied(shelf), flowing = Storage.FlowSeenAt(vent);
-                if (wiring != flowing)
+                if (shelf.GetComponent<Vent>() is not Vent vent || powered == null ||
+                    !Storage.RefillPower(powered.PowerConsumption, powered.Voltage) || !settled) { continue; }
+                var supply = Storage.SupplyAt(shelf, vent);
+                if (supply.Residual)
                 {
-                    failures.Add($"{At(shelf)}：照接線{(wiring ? "有" : "沒有")}氧氣來源，遊戲裡{(flowing ? "有" : "沒有")}氧氣流進去（連到 {string.Join("、", links)}）");
+                    Log($"充氣架 {At(shelf)}：製氧機低壓停供，殘流 {vent.OxygenFlow:0.##}，不派補氣");
+                    if (works) { failures.Add($"{At(shelf)}：製氧機只剩殘流，卻還會派去充氣"); }
+                }
+                if (!supply.Agrees)
+                {
+                    failures.Add($"{At(shelf)}：照接線{(supply.Wired ? "有" : "沒有")}氧氣來源，遊戲裡{(supply.Flowing ? "有" : "沒有")}氧氣流進去" +
+                        $"（製氧機流量 {vent.OxygenFlow:0.##}，總流量 {vent.TotalOxygenFlow:0.##}，連到 {string.Join("、", links)}）");
                 }
             }
             SmokeResult("充氣架：接線判斷和遊戲裡的氧氣流一致", failures, looked);

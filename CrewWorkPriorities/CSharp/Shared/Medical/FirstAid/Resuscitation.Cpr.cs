@@ -241,6 +241,14 @@ namespace CrewWorkPriorities
         private static bool GivenWithin(Character p, double seconds, bool life) =>
             p != null && careLog.TryGetValue(p, out var list) && list.Any(c => GameClock.Now - c.At <= seconds && (!life || c.Life));
 
+        /// <summary>The current rescuer gave this patient an item during this attempt. Check improvement separately.</summary>
+        internal static bool GivenBy(Character patient, Character rescuer, double since)
+        {
+            if (!careLog.TryGetValue(patient, out var list) || list.Count == 0) { return false; }
+            var last = list[list.Count - 1];
+            return last.By == rescuer && last.At >= since && GameClock.Now - last.At <= 3.0;
+        }
+
         /// <summary>The last item given to them (null: none in the log).</summary>
         private static string LastGiven(Character p, bool life) =>
             p != null && careLog.TryGetValue(p, out var list) ? list.LastOrDefault(c => c.Life == life)?.What : null;

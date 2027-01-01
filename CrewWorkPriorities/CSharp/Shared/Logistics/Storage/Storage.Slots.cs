@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
         /// or suits names what it is for (looked at in vanilla and in 77 mods, 12-23). Asked of the cabinet itself, slot by slot: a
         /// cabinet of an old campaign takes ordinary things in its bag slots too. No allocation.
         /// </summary>
-        private static bool Ordinary(ItemContainer container, int slot)
+        internal static bool Ordinary(ItemContainer container, int slot)
         {
             var slots = container.slotRestrictions;
             if (slot < 0 || slot >= slots.Length) { return false; }

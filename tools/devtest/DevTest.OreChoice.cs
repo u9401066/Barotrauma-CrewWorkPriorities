@@ -74,13 +74,11 @@ namespace CrewWorkPriorities
                 check("原版兩塊榍石共六鈦二鐵並代入請示", text.Contains("×6") && text.Contains("×2") && !text.Contains("[products]") &&
                     batch.Yields.Any(p => p.Key.Identifier == "titanium".ToIdentifier() && p.Value == 3) &&
                     batch.Yields.Any(p => p.Key.Identifier == "iron".ToIdentifier() && p.Value == 1));
-                AnswerOre(batch, 2);
-                check("拒絕不加工", Mine.oreRun == null && BoardJobs.Of(key) == null);
-                AnswerOre(batch, 3);
-                check("逾時、關閉或略過不加工", Mine.oreRun == null && BoardJobs.Of(key) == null);
+                check("視窗未顯示不算答覆", !AnswerOre(batch, Compat.CargoFailed) && Mine.oreRun == null && BoardJobs.Of(key) == null);
+                check("拒絕後不加工也不重問", AnswerOre(batch, 2) && Mine.oreRun == null && BoardJobs.Of(key) == null);
+                check("顯示後逾時或略過不加工也不重問", AnswerOre(batch, 3) && Mine.oreRun == null && BoardJobs.Of(key) == null);
                 first.AddTag(Tags.CargoMissionItem);
-                AnswerOre(batch, 1);
-                check("玩家同意時有任務標記便作廢", OfferOre(items) == null && Mine.oreRun == null);
+                check("任務標記讓同意作廢，不封鎖下次請示", !AnswerOre(batch, 1) && OfferOre(items) == null && Mine.oreRun == null);
                 first.RemoveTag(Tags.CargoMissionItem);
                 first.AddTag(TakeGate.KeepTag);
                 check("保留物品不拆", OfferOre(items) == null);

@@ -76,12 +76,13 @@ namespace CrewWorkPriorities
 
             // A bedside hand after closing, or an actual transfer. Merely selecting a character is not care.
             var hand = p.SelectedBy;
-            if (hand == null || hand.Removed || hand.IsDead || hand.IsIncapacitated || hand.SelectedCharacter != p) { return null; }
+            if (hand == null) { return MedicDuty.EscortHand(p); }
+            if (hand.Removed || hand.IsDead || hand.IsIncapacitated || hand.SelectedCharacter != p) { return null; }
             if (Surgery.Dragging(hand, p) || Assigned(new WorkKey(WorkKind.Carry, p.ID)) == hand)
             {
                 return Resuscitation.UncoveredArrest(p) == null ? hand : null;
             }
-            return hand.AIController is HumanAIController ai && MedicDuty.RescueTarget(ai) == p ? hand : null;
+            return hand.AIController is HumanAIController ai && (MedicDuty.RescueTarget(ai) == p || MedicDuty.EscortAtSide(hand, p)) ? hand : null;
         }
 
         /// <summary>A parked assignment needs another hand. An active one can still be on the way.</summary>
@@ -109,9 +110,9 @@ namespace CrewWorkPriorities
                     var carry = Assigned(new WorkKey(WorkKind.Carry, key));
                     var outside = Assigned(new WorkKey(WorkKind.Job, key, (int)ErrandSource.OutsideRescue))
                         ?? Assigned(new WorkKey(WorkKind.Errand, key, (int)ErrandSource.OutsideRescue));
-                    if (carry?.SelectedCharacter == p) { hand = carry; }
-                    else if (outside?.SelectedCharacter == p) { hand = outside; }
-                    else if (treat != null && Patients.TreatPresent(treat, p)) { hand = treat; }
+                    // Transfer work stays assigned, but a carrier alone cannot cover an arrest.
+                    if (outside?.SelectedCharacter == p && Resuscitation.UncoveredArrest(p) == null) { hand = outside; }
+                    else if (treat?.AIController is HumanAIController ai && MedicDuty.RescueTarget(ai) == p && treat.SelectedCharacter == p) { hand = treat; }
                     onSite = hand != null;
                     hand ??= treat ?? carry ?? outside;
                 }

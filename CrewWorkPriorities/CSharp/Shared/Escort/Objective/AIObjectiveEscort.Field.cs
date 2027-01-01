@@ -13,7 +13,8 @@ namespace CrewWorkPriorities
             var charge = Charge;
             CheckOwnAir(now);
             TrackCharge(now);
-            var team = Escort.TeamOf(charge);
+            // Keep the gathering roster for departure. Once outside, only hands out there can cover or take a casualty.
+            var team = away && OutsideWithTeam ? Supplies.FieldTeam(charge) : Escort.TeamOf(charge);
             if (!team.Contains(this)) { team.Add(this); }
             float toCharge = Vector2.Distance(character.WorldPosition, charge.WorldPosition);
             // Threats first: a guard's fight runs as its own (higher priority) objective, the rest resumes after it.
@@ -26,7 +27,7 @@ namespace CrewWorkPriorities
             // Out of a fire, gas, a turret's sight… first (for a charge down there, the rescue decides).
             else if (InDanger(away && Players.Helpless(charge))) { wanted = Job.Avoid; }
             else if (away && Players.Helpless(charge)) { wanted = DownedJob(now, team); }
-            else if (PickAir(charge, now) is Character thirsty)
+            else if (PickAir(charge, team, now) is Character thirsty)
             {
                 airTarget = thirsty;
                 wanted = Job.GiveAir;
@@ -46,7 +47,7 @@ namespace CrewWorkPriorities
             else
             {
                 wanted = Job.Follow;
-                if (Role == EscortRole.Assist && away && toCharge < Escort.Settings.Leash)
+                if (Role == EscortRole.Assist && away && Escort.IsAway(charge) && toCharge < Escort.Settings.Leash)
                 {
                     // Mining only where the charge stops: the cutter's tank isn't spent on every vein along the way.
                     bool onSite = ChargeOnSite(now);
@@ -147,7 +148,7 @@ namespace CrewWorkPriorities
         {
             var charge = Charge;
             bool aboard = character.CurrentHull != null && HomeScope.IsHome(character.Submarine);
-            if (!aboard || charge == null || !Escort.IsAway(charge) || job is not (Job.Follow or Job.Suit))
+            if (!aboard || charge == null || !InSortie(charge) || job is not (Job.Follow or Job.Suit))
             {
                 stuckSince = double.NaN;
                 return;

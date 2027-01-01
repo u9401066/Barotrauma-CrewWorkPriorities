@@ -41,6 +41,40 @@ namespace CrewWorkPriorities
 
         public override bool CheckObjectiveState() => false;
 
+        // Only this order gets the mission exception. Ordinary visits, autonomous deployments and ownership keep IsAway.
+        private Submarine missionStation;
+
+        private bool InMissionStation(Character c) => missionStation != null && Escort.RoomSub(c) == missionStation;
+        private bool InSortie(Character c) => InMissionStation(c) || Escort.IsAway(c);
+
+        /// <summary>Allow the assigned follower to use the leader's recorded steps inside this station only.</summary>
+        internal bool OnStationWalk(Character lead) =>
+            InField && lead == Charge && InMissionStation(lead) && InMissionStation(character);
+
+        internal static bool BackAboard(bool away, bool leaving, bool wasOut, double homeSeconds) =>
+            !away && !leaving && (!wasOut || homeSeconds >= HomeDelay);
+
+        /// <summary>The first packing pass shares the top-up deadline once the leader has gone out.
+        /// Reinforcements keep their own clock. A stop for air is handled independently.</summary>
+        internal static bool FirstKitWindow(bool auto, bool away, double orderAge, double departureAge) =>
+            auto ? orderAge < RushPrepare : orderAge < PrepareLimit && (!away || departureAge < TopUpLimit);
+
+        /// <summary>Do not turn back for a second kit when crossing a wet-room boundary on a dry docking trip.
+        /// Suit selection and vanilla's checks on the path still run. Resupply for air and a broken connection take priority.</summary>
+        internal static bool CrossingDock(bool following, bool dryKit, bool connected, bool airStopDue) =>
+            following && dryKit && connected && !airStopDue;
+
+        /// <summary>A close report requires both eyes on the leader and feet on the same station.</summary>
+        internal static bool JoinedAtStation(bool sameSite, bool visible, float distanceSquared) =>
+            sameSite && visible && distanceSquared <= 750f * 750f;
+
+        internal bool WithStationLeader()
+        {
+            if (!OnStationWalk(Charge)) { return false; }
+            float d = Vector2.DistanceSquared(character.WorldPosition, Charge.WorldPosition);
+            return JoinedAtStation(true, d <= 750f * 750f && character.CanSeeTarget(Charge), d);
+        }
+
         private void Evaluate(double now)
         {
             // R20 instance: this escort objective's evaluation
@@ -88,7 +122,14 @@ namespace CrewWorkPriorities
             bool onCrewSub = character.CurrentHull != null && HomeScope.IsHome(character.Submarine);
             bool onOwnSub = onCrewSub && Loadout.OnOwnSub(character);
             if (charge.CurrentHull != null && HomeScope.IsHome(charge.Submarine)) { lastChargeHull = charge.CurrentHull; }
-            bool away = Escort.IsAway(charge);
+            var station = Escort.MissionStation(charge, Auto);
+            if (station != missionStation) { kitCheckUntil = 0.0; }
+            if (station != missionStation && station != null)
+            {
+                Escort.Log(character, $"陪同 {charge.Name} 進入任務站 #{station.ID}（{charge.CurrentHull?.RoomName}）→ 繼續跟隨");
+            }
+            missionStation = station;
+            bool away = InSortie(charge);
             bool leaving = !away && Leaving(charge, now);
             if (away || leaving)
             {
@@ -99,7 +140,7 @@ namespace CrewWorkPriorities
             {
                 homeSince = now;
             }
-            bool home = !away && !leaving && (!wasOut || now - homeSince >= HomeDelay);
+            bool home = BackAboard(away, leaving, wasOut, now - homeSince);
             if (home)
             {
                 excursionStart = double.NaN;
@@ -114,11 +155,15 @@ namespace CrewWorkPriorities
                 airStop = now;
                 kitCheckUntil = 0.0;
             }
-            bool topUp = now - excursionStart < TopUpLimit || now - airStop < AirStopLimit;
-            var missing = onOwnSub && !character.IsIncapacitated ? NextKit(now) : null;
+            bool airStopDue = now - airStop < AirStopLimit;
+            bool topUp = now - excursionStart < TopUpLimit || airStopDue;
+            bool crossing = onOwnSub && missionStation != null && CrossingDock(InField, stationKit,
+                character.Submarine.IsConnectedTo(missionStation), airStopDue);
+            OfferReserve();
+            var missing = onOwnSub && !crossing && !character.IsIncapacitated ? NextKit(now) : null;
             Phase next;
             // Right after the order: get the kit first (as long as it takes, within reason).
-            if (!prepared && missing != null && now - created < (Auto ? RushPrepare : PrepareLimit))
+            if (!prepared && missing != null && FirstKitWindow(Auto, away, now - created, now - excursionStart))
             {
                 next = Phase.Prepare;
             }
@@ -128,13 +173,14 @@ namespace CrewWorkPriorities
                 if (!prepared && !(home && Armory.LeftBe(character, since: now) != null))
                 {
                     prepared = true;
-                    if (home) { Speech.Say(character, Talk.Report, Topic.Escort, $"{charge.DisplayName}，{Escort.RoleName(Role)}準備好了{KitShortfall()}，你出艙時我就跟上。", $"cwpescortready{character.ID}", 20f); }
+                    if (home) { Speech.Say(character, Talk.Report, Topic.Escort, $"{charge.DisplayName}，{Escort.RoleName(Role)}會在你出艙時跟上{KitShortfall()}。", $"cwpescortready{character.ID}", 20f); }
                 }
                 if (home) { next = onCrewSub ? Phase.Standby : Phase.Return; }
                 else if (missing != null && onOwnSub && topUp) { next = Phase.Prepare; }
                 else { next = away ? Phase.Follow : Phase.Gather; }
             }
             SetPhase(next, now);
+            Recheck(now);
 
             switch (phase)
             {
@@ -155,7 +201,8 @@ namespace CrewWorkPriorities
                 case Phase.Gather:
                 case Phase.Follow:
                     TrackHaul();
-                    if (withYouDue && Escort.IsAway(character) && Vector2.DistanceSquared(character.WorldPosition, charge.WorldPosition) < WithYouRange * WithYouRange)
+                    if (withYouDue && (missionStation != null ? WithStationLeader() :
+                        InSortie(character) && Vector2.DistanceSquared(character.WorldPosition, charge.WorldPosition) < WithYouRange * WithYouRange))
                     {
                         withYouDue = false;
                         SayWithYou();
@@ -230,9 +277,9 @@ namespace CrewWorkPriorities
                     if (!wasOut)
                     {
                         departureTaken = false;
-                        // An ordered escort answers the order here (already equipped, it is the only answer); the crew's own waits until it is so.
-                        withYouDue = Auto;
-                        if (!Auto) { SayWithYou(); }
+                        // On a station order, do not announce arrival while still on the boat.
+                        withYouDue = Auto || missionStation != null;
+                        if (!withYouDue) { SayWithYou(); }
                         Escort.Log(character, $"跟著 {Charge?.Name} 出去（{Escort.RoleName(Role)}{KitShortfall()}）");
                     }
                     wasOut = true;

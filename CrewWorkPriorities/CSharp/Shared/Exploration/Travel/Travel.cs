@@ -145,6 +145,12 @@ namespace CrewWorkPriorities
                 if (Settings.Leave && LeaveFirst(goTo, bot)) { return false; }
                 return !(Settings.FollowTrail && FollowInside(goTo, bot, deltaTime));
             }
+            // Only this escort may fall back to the leader's steps. Keep departure, airlocks and cutting on the site rules.
+            if (bot.CurrentHull != null && Settings.FollowTrail && goTo.IsFollowOrder && goTo.Target is Character lead &&
+                goTo.SourceObjective is AIObjectiveEscort escort && escort.OnStationWalk(lead))
+            {
+                return !FollowInside(goTo, bot, deltaTime, stationWalk: true);
+            }
             // Not through a wreck or ruin its goal isn't in (vanilla's way "home" led back in through the next hatch).
             if (bot.CurrentHull == null)
             {

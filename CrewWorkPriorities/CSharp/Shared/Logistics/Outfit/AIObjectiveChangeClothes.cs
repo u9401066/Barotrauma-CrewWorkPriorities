@@ -57,6 +57,9 @@ namespace CrewWorkPriorities
         private AIObjectiveGoTo goTo;
         private AIObjectiveEscortReach reach;
         private Item own;
+        private readonly Item originalBag;
+        private readonly bool packedBag;
+        private double nextBagCheck;
         private int approaches;
 
         /// <summary>Put <paramref name="target"/> on in <paramref name="slot"/>.</summary>
@@ -66,6 +69,11 @@ namespace CrewWorkPriorities
             AbandonWhenCannotCompleteSubObjectives = false;
             Target = target;
             Slot = slot;
+            if (slot == InvSlotType.Bag)
+            {
+                originalBag = character.Inventory?.GetItemInLimbSlot(slot);
+                packedBag = Outfit.HasContents(target);
+            }
         }
 
         /// <summary>Take-off mode: walk to <paramref name="into"/>'s cabinet, take the worn <paramref name="worn"/> off into it, then wear <paramref name="thenWear"/> (if carried).</summary>
@@ -113,6 +121,18 @@ namespace CrewWorkPriorities
                 ActExchange();
                 return;
             }
+            // Cancel the walk promptly if permission expired or the player changed the approved load.
+            // The cabinet still does its own check immediately before the swap.
+            if (packedBag && Purpose == ClothesPurpose.Peace && GameClock.Now >= nextBagCheck)
+            {
+                nextBagCheck = GameClock.Now + 1.0;
+                if (!Outfit.MayWearBag(character, Target, originalBag, packedBag))
+                {
+                    Outfit.BagConsent.Used(character, Target);
+                    CalledOff = Abandon = true;
+                    return;
+                }
+            }
             // 2.21.3 (review): the combat loadout never swaps diving gear off (a suit put on during the walk, V16): it stops.
             if (Purpose != ClothesPurpose.Peace && DivingGear.IsDivingGear(character.Inventory?.GetItemInLimbSlot(Slot)))
             {
@@ -139,10 +159,17 @@ namespace CrewWorkPriorities
             if (Target.GetRootInventoryOwner() == character || character.CanInteractWith(reach, checkLinked: false))
             {
                 RemoveSubObjective(ref goTo);
+                if (Slot == InvSlotType.Bag && Purpose == ClothesPurpose.Peace && !Outfit.MayWearBag(character, Target, originalBag, packedBag))
+                {
+                    if (packedBag) { Outfit.BagConsent.Used(character, Target); }
+                    CalledOff = Abandon = true;
+                    return;
+                }
                 Failure = Outfit.PutOn(character, Target, Slot, out Old);
                 if (Failure == null)
                 {
                     IsCompleted = true;
+                    if (packedBag) { Outfit.BagConsent.Used(character, Target); }
                     Done?.Invoke(this);
                 }
                 else { Abandon = true; }
@@ -183,7 +210,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private void ActExchange()
         {
-            own ??= character.Inventory?.GetItemInLimbSlot(Slot);
+            own ??= Slot == InvSlotType.Bag ? originalBag : character.Inventory?.GetItemInLimbSlot(Slot);
             // A player is at the gear of one of them, or has just changed it: called off, nobody's fault (no reason, so the thing isn't set aside).
             if ((Armory.LeftBe(character) ?? Armory.LeftBe(With)) != null)
             {

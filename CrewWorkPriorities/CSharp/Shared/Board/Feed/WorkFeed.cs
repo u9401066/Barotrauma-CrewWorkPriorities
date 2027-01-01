@@ -44,9 +44,22 @@ namespace CrewWorkPriorities
         /// <summary>Game seconds of the last publish or touch.</summary>
         public double LastHeard;
         /// <summary>Where it stands.</summary>
-        public FeedState State;
-        /// <summary>Why it is blocked, resolved or impossible (Traditional Chinese).</summary>
-        public string Why = "";
+        internal FeedState Published;
+        internal string Dependency;
+        internal GoalRule Rule;
+        internal GoalLink Goal;
+        private string reason = "";
+        public FeedState State
+        {
+            get => Dependency != null && Published is FeedState.Open or FeedState.Leased ? FeedState.Blocked : Published;
+            set => Published = value;
+        }
+        /// <summary>The owner's block always survives a temporary wait on a different task.</summary>
+        public string Why
+        {
+            get => State == FeedState.Blocked && Published != FeedState.Blocked ? Dependency : reason;
+            set => reason = value;
+        }
         /// <summary>
         /// 2.22.10 (SPEC-2.22.10 §3.7): a blocked entry's reason as a typed id, given by the publisher (None: the board reads
         /// it from <see cref="Why"/>'s known words, WorkBoard.WhyOfWords).
@@ -90,6 +103,9 @@ namespace CrewWorkPriorities
         public static void Resolve(WorkKey key, WorkOutcome outcome, string why = "")
         {
             if (!entries.TryGetValue(key, out var e) || !e.IsLive) { return; }
+            string result = Words(outcome);
+            if (!string.IsNullOrWhiteSpace(why) && why != result) { result += $"（{why}）"; }
+            FinishGoalTask(e, result, outcome == WorkOutcome.Done);
             e.State = FeedState.Resolved;
             e.Why = string.IsNullOrEmpty(why) ? Words(outcome) : why;
             e.LastHeard = GameClock.Now;
@@ -105,12 +121,12 @@ namespace CrewWorkPriorities
         {
             if (!entries.TryGetValue(key, out var e) || !e.IsLive) { return; }
             bool blocked = why != null;
-            bool wasBlocked = e.State == FeedState.Blocked;
+            bool wasBlocked = e.Published == FeedState.Blocked;
             if (blocked == wasBlocked && (!blocked || (e.Why == why && e.ReasonId == reason))) { return; }
             e.State = blocked ? FeedState.Blocked : Leases.Holder(key) != null ? FeedState.Leased : FeedState.Open;
             e.Why = why ?? "";
             e.ReasonId = blocked ? reason : WhyId.None;
-            e.Version++;
+            e.Version = ++Mine.version;
         }
 
         /// <summary>The entry for a key.</summary>
@@ -156,6 +172,7 @@ namespace CrewWorkPriorities
             for (int i = sweepBuffer.Count - 1; i >= 0; i--)
             {
                 var e = sweepBuffer[i];
+                FinishGoalTask(e, "工作過期");
                 e.State = FeedState.Expired;
                 e.Why = "工作過期";
                 live--;
@@ -171,6 +188,8 @@ namespace CrewWorkPriorities
             order.Clear();
             sweepBuffer.Clear();
             live = 0;
+            Mine.ended.Clear();
+            Mine.cursor = 0;
         }
 
         /// <summary>Live tasks now.</summary>
@@ -182,7 +201,7 @@ namespace CrewWorkPriorities
             double now = GameClock.Now;
             if (entries.TryGetValue(offer.Key, out var e) && e.IsLive)
             {
-                if (Material(e.Offer, offer)) { e.Version++; }
+                if (Material(e.Offer, offer)) { e.Version = ++Mine.version; }
                 e.Offer = offer;
                 e.LastHeard = now;
                 return;
@@ -190,7 +209,11 @@ namespace CrewWorkPriorities
             if (live >= Cap && !MakeRoom(offer)) { return; }
             // A key that ended this second and comes back is a new task with the same identity.
             if (e != null) { order.Remove(e); }
-            e = new FeedEntry { Offer = offer, FirstSeen = now, LastHeard = now, State = FeedState.Open };
+            Mine.ended.Remove(offer.Key);
+            e = new FeedEntry { Offer = offer, FirstSeen = now, LastHeard = now, State = FeedState.Open,
+                Version = ++Mine.version, Rule = Requirement?.Invoke(offer.Key) ?? default };
+            e.Goal = Classify?.Invoke(offer.Key) ?? default;
+            e.Dependency = e.Rule.Wait();
             entries[offer.Key] = e;
             order.Add(e);
             live++;
@@ -220,6 +243,7 @@ namespace CrewWorkPriorities
                 newIsWorse = false;
             }
             if (newIsWorse) { return false; }
+            FinishGoalTask(victim, "容量不足");
             victim.State = FeedState.Expired;
             victim.Why = "工作板太滿，先丟掉";
             live--;
@@ -228,7 +252,9 @@ namespace CrewWorkPriorities
 
         /// <summary>A change the board must hear about: class, room, clock bucket, needs or hands.</summary>
         private static bool Material(in WorkOffer a, in WorkOffer b) =>
-            a.Class != b.Class || a.SiteHull != b.SiteHull || a.Needs != b.Needs || a.MaxHands != b.MaxHands || ClockBucket(a.Clock) != ClockBucket(b.Clock);
+            a.Class != b.Class || a.SiteHull != b.SiteHull || a.Needs != b.Needs || a.MaxHands != b.MaxHands ||
+            a.PinnedTo != b.PinnedTo || a.Advisory != b.Advisory || a.Hard != b.Hard || a.Floor != b.Floor ||
+            a.Continuity != b.Continuity || ClockBucket(a.Clock) != ClockBucket(b.Clock);
 
         /// <summary>The clock's bucket: under 10, 30, 60, 120, 300 s, longer, none.</summary>
         internal static int ClockBucket(float clock)

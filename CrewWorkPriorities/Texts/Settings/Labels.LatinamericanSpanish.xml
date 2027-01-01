@@ -115,6 +115,8 @@
   <cwp.setting.homefixes.restafter.desc>Si no quedan tareas pendientes durante este tiempo, la tripulación pasa a descansar.</cwp.setting.homefixes.restafter.desc>
   <cwp.setting.incidentfixes.enemyvessel>Incidentes con naves enemigas</cwp.setting.incidentfixes.enemyvessel>
   <cwp.setting.incidentfixes.enemyvessel.desc>Un submarino enemigo dentro del alcance inicia un incidente por etapas. Al desactivarlo, no actúa ninguna función relacionada con naves enemigas.</cwp.setting.incidentfixes.enemyvessel.desc>
+  <cwp.setting.incidentfixes.assaultbrief>Informe de asalto del oficial de seguridad</cwp.setting.incidentfixes.assaultbrief>
+  <cwp.setting.incidentfixes.assaultbrief.desc>Activado de forma predeterminada. Solo si hay indicios de que una nave o estación es hostil, el oficial de seguridad le informa automáticamente al jugador al mando qué personal y armas están disponibles. Recomienda equipo según lo que ve. No inicia el combate por su cuenta.</cwp.setting.incidentfixes.assaultbrief.desc>
   <cwp.setting.incidentfixes.checklist>Lista de comprobación tras el combate</cwp.setting.incidentfixes.checklist>
   <cwp.setting.incidentfixes.checklist.desc>Al despejar la nave, se sellan brechas, se bombea el agua, se atiende a los heridos, se recarga la munición y se devuelve la armadura.</cwp.setting.incidentfixes.checklist.desc>
   <cwp.setting.incidentfixes.salvage>Recuperar materiales de naves enemigas</cwp.setting.incidentfixes.salvage>
@@ -171,6 +173,8 @@
   <cwp.setting.integrations.ntmissions.desc>Los médicos estabilizan a los pacientes durante el traslado y dejan el tratamiento definitivo al destino. Tú decides si usar los medicamentos experimentales.</cwp.setting.integrations.ntmissions.desc>
   <cwp.setting.integrations.ntgenes>Compatibilidad con NTCS Gene Adaptation</cwp.setting.integrations.ntgenes>
   <cwp.setting.integrations.ntgenes.desc>El personal médico distingue los efectos genéticos beneficiosos de una enfermedad e indica qué gen contaminado retirar.</cwp.setting.integrations.ntgenes.desc>
+  <cwp.setting.integrations.crewinitiative>Asignaciones de Crew Initiative</cwp.setting.integrations.crewinitiative>
+  <cwp.setting.integrations.crewinitiative.desc>En modo automático, CWP deja libres a los tripulantes reservados por el otro mod y respeta el rechazo de nuevas tareas (API v1). Al desactivarlo, se usa la asignación habitual. Puede haber otros conflictos.</cwp.setting.integrations.crewinitiative.desc>
   <cwp.setting.integrations.realsonar>Pulsos de Real Sonar</cwp.setting.integrations.realsonar>
   <cwp.setting.integrations.realsonar.desc>Con Real Sonar activo, el modo automático evita que la tripulación investigue pulsos normales o direccionales como explosiones. Si lo desactivas, los pulsos podrían provocar una investigación. El daño del sonar sigue igual.</cwp.setting.integrations.realsonar.desc>
   <cwp.setting.facts.player>Leer tus correcciones</cwp.setting.facts.player>
@@ -275,6 +279,10 @@
   <cwp.setting.stationfixes.trackseconds.desc>Una detección del sonar sigue orientando la vigilancia durante este tiempo. Por sí sola no autoriza el disparo.</cwp.setting.stationfixes.trackseconds.desc>
   <cwp.setting.homefixes.stock>Reponer hasta el objetivo en la base</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>Al atracar en la base, se reponen las existencias que no alcanzan su objetivo.</cwp.setting.homefixes.stock.desc>
+  <cwp.setting.homefixes.gearorders>Solicitudes de equipo de la tripulación</cwp.setting.homefixes.gearorders>
+  <cwp.setting.homefixes.gearorders.desc>Activado por defecto. Requiere fabricación automática y la segunda fase del tablero de tareas. Si falta equipo o se puede mejorar, la tripulación pregunta cuando hay materiales y no hay repuestos. Cada aprobación cubre un lote.</cwp.setting.homefixes.gearorders.desc>
+  <cwp.setting.homefixes.medorders>Petición de suministros médicos antes de partir</cwp.setting.homefixes.medorders>
+  <cwp.setting.homefixes.medorders.desc>Activada por defecto. Requiere fabricación médica y la segunda fase del tablero. En puertos aliados, el médico revisa las existencias y pide permiso para reponerlas. Desactívala para reponer automáticamente. Los tratamientos y las operaciones continúan.</cwp.setting.homefixes.medorders.desc>
   <cwp.setting.homefixes.craft>Fabricación automática en la base y en alta mar</cwp.setting.homefixes.craft>
   <cwp.setting.homefixes.craft.desc>Si aún faltan existencias y hay materiales que no necesita ninguna tarea crítica, se fabrican en la base. Desde 2.22.7 también se cubren las carencias del registro de existencias en alta mar cuando hay calma.</cwp.setting.homefixes.craft.desc>
   <cwp.setting.stockfixes.ledger>Registro de existencias</cwp.setting.stockfixes.ledger>
@@ -506,7 +514,7 @@
   <cwp.setting.gunnery.crisisshare>Proporción de tripulación reservada en una crisis</cwp.setting.gunnery.crisisshare>
   <cwp.setting.gunnery.crisisshare.desc>En una crisis se reserva esta fracción del personal disponible para controlar los daños.</cwp.setting.gunnery.crisisshare.desc>
   <cwp.setting.gunnery.ammorunner>Repartir munición</cwp.setting.gunnery.ammorunner>
-  <cwp.setting.gunnery.ammorunner.desc>En combate, un tripulante libre lleva munición a una torreta ocupada si le queda poca.</cwp.setting.gunnery.ammorunner.desc>
+  <cwp.setting.gunnery.ammorunner.desc>Durante los preparativos y el combate, un tripulante disponible lleva munición compatible a las torretas con artillero asignado si les queda poca. Si se desactiva, el artillero se encarga de recargar.</cwp.setting.gunnery.ammorunner.desc>
   <cwp.setting.gunnery.lowammo>Umbral de munición baja (%)</cwp.setting.gunnery.lowammo>
   <cwp.setting.gunnery.lowammo.desc>Cuando una caja baja de este porcentaje, los bots buscan munición de repuesto para la torreta.</cwp.setting.gunnery.lowammo.desc>
   <cwp.setting.gunnery.shootrocks>Disparar a rocas</cwp.setting.gunnery.shootrocks>
@@ -762,7 +770,7 @@
   <cwp.setting.escort.enabled>Activar la orden de escolta</cwp.setting.escort.enabled>
   <cwp.setting.escort.enabled.desc>Los bots salen con el jugador para protegerlo, ayudarlo y atender sus heridas.</cwp.setting.escort.enabled.desc>
   <cwp.setting.escort.outposts>Entrar en puestos avanzados aliados</cwp.setting.escort.outposts>
-  <cwp.setting.escort.outposts.desc>La escolta también sigue al jugador dentro de los puestos avanzados aliados.</cwp.setting.escort.outposts.desc>
+  <cwp.setting.escort.outposts.desc>Seguirte también en visitas normales a puestos aliados. Incluso con esta opción desactivada, tus escoltas te seguirán por orden directa al puesto donde tengas una misión de combate o rescate. Tu propia estación queda excluida.</cwp.setting.escort.outposts.desc>
   <cwp.setting.escort.guardrange>Radio de protección</cwp.setting.escort.guardrange>
   <cwp.setting.escort.guardrange.desc>Los escoltas combaten a los enemigos dentro de este radio en píxeles alrededor del jugador o a quienes ataquen al grupo.</cwp.setting.escort.guardrange.desc>
   <cwp.setting.escort.leash>Distancia máxima de separación</cwp.setting.escort.leash>
@@ -965,6 +973,8 @@
   <cwp.setting.outfit.margin.desc>Solo se cambia una prenda si su puntuación supera a la actual al menos en estos puntos.</cwp.setting.outfit.margin.desc>
   <cwp.setting.outfit.slotvalue>Valor por ranura</cwp.setting.outfit.slotvalue>
   <cwp.setting.outfit.slotvalue.desc>Puntos que aporta cada espacio de uso general al valorar una prenda o mochila.</cwp.setting.outfit.slotvalue.desc>
+  <cwp.setting.outfit.askbags>Pedir permiso para usar bolsas con suministros</cwp.setting.outfit.askbags>
+  <cwp.setting.outfit.askbags.desc>Si no hay una bolsa vacía adecuada, la tripulación puede pedir una con suministros del armario común. Al desactivar esta opción, solo tomará bolsas vacías.</cwp.setting.outfit.askbags.desc>
   <cwp.setting.outfit.overprofile>Protección mínima del perfil</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>El perfil fija una protección mínima. El bot puede cambiar a una armadura mejor.</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>Ceder equipo a quien más lo necesite</cwp.setting.outfit.yield>
@@ -1016,11 +1026,11 @@
   <cwp.setting.floorsweep.vanillawaits>Aplicar reglas a la recogida del juego</cwp.setting.floorsweep.vanillawaits>
   <cwp.setting.floorsweep.vanillawaits.desc>Durante un combate nadie recoge objetos. Tampoco se tocan los que acaban de dejarse o que alguien ya va a recoger. Si se desactiva, se usan las reglas del juego base.</cwp.setting.floorsweep.vanillawaits.desc>
   <cwp.setting.storage.suitsoncargo>Guardar trajes de buceo en estantes de carga</cwp.setting.storage.suitsoncargo>
-  <cwp.setting.storage.suitsoncargo.desc>Permite guardar trajes en estantes para cajas y palés. Al desactivarlo se deja sitio para entregas. Los armarios de buceo siguen disponibles.</cwp.setting.storage.suitsoncargo.desc>
+  <cwp.setting.storage.suitsoncargo.desc>Desactivado por defecto. La tripulación evita dejar trajes en los estantes de carga y las tarimas. Los armarios de buceo siguen disponibles. Para retirar el equipo que ya está allí se necesita otra orden.</cwp.setting.storage.suitsoncargo.desc>
   <cwp.setting.storage.ammooncargo>Guardar cajas de munición en estantes de carga</cwp.setting.storage.ammooncargo>
-  <cwp.setting.storage.ammooncargo.desc>Permite guardar munición de torretas en estantes de carga y palés. Los estantes de munición y cargadores siguen disponibles al desactivarlo.</cwp.setting.storage.ammooncargo.desc>
+  <cwp.setting.storage.ammooncargo.desc>Desactivado por defecto. La tripulación evita dejar cajas de munición en los estantes de carga y las tarimas. Los estantes de munición y cargadores siguen disponibles. El equipo ya guardado se retira con otra orden.</cwp.setting.storage.ammooncargo.desc>
   <cwp.setting.storage.cargoprompt>Preguntar en puerto si hay que hacer sitio</cwp.setting.storage.cargoprompt>
-  <cwp.setting.storage.cargoprompt.desc>Si hay equipo en los estantes al atracar donde hay tiendas, se consulta a un jugador. Usa !cargo status, !cargo clear o !cargo skip. Requiere solicitudes, almacenamiento por zonas y recolocación.</cwp.setting.storage.cargoprompt.desc>
+  <cwp.setting.storage.cargoprompt.desc>Activado por defecto. Si hay equipo en los estantes al atracar en un puesto comercial, se le pregunta a un jugador. «Sí» inicia el traslado. Con «No» u «Omitir» no se vuelve a preguntar durante esta escala. También puedes usar !cargo status, !cargo clear y !cargo skip. Requiere solicitudes, almacenamiento por zonas, reubicación y asignación de tareas por el tablero (jobswave2).</cwp.setting.storage.cargoprompt.desc>
   <cwp.setting.storage.enabled>Almacenamiento por zonas</cwp.setting.storage.enabled>
   <cwp.setting.storage.enabled.desc>Guarda los objetos en los armarios de su zona. Para reservar espacio, abre Logística → Carga y estantes durante la ronda. Los trajes de buceo y las cajas de munición para torretas se ajustan por separado.</cwp.setting.storage.enabled.desc>
   <cwp.setting.storage.reshelve>Devolver objetos a su zona</cwp.setting.storage.reshelve>

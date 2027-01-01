@@ -34,9 +34,9 @@ namespace CrewWorkPriorities
             var bots = Roster.Bots;
             LastAgenda.Clear();
             LastBacklog.Clear();
-            bool planned = bots.Count > 0 && bots.Count <= Settings.SmallCrew && allOffers.Count > 0;
+            bool planned = bots.Count > 0 && bots.Count <= Settings.SmallCrew;
             bool wide = bots.Count > Settings.SmallCrew;
-            if (planned)
+            if (planned && allOffers.Count > 0)
             {
                 leaseRows.Clear();
                 foreach (var l in Leases.Table) { leaseRows.Add(l.ToRow()); }
@@ -50,8 +50,8 @@ namespace CrewWorkPriorities
             {
                 if (e.State == FeedState.Blocked && (planned || wide)) { LastBacklog.Add(new BacklogRow(e.Offer.Key, BacklogStatus.Blocked, 0f, 0, e.Why)); }
             }
-            // Only for a crew the backlog reports on (a small one, or any with backlogall): a large crew with it off stays 2.21.0's.
-            if (bots.Count > 0 && (bots.Count <= Settings.SmallCrew || wide)) { OpenOffers(); }
+            // Even an entirely blocked feed has reasons to report.
+            if (bots.Count > 0) { OpenOffers(); }
             Report(now, bots.Count);
         }
 
@@ -65,7 +65,8 @@ namespace CrewWorkPriorities
             {
                 var o = e.Offer;
                 if (e.State == FeedState.Blocked || o.Advisory || o.PinnedTo != 0) { continue; }
-                if (!(o.Critical || o.Floor || o.HasClock) || Leases.Holder(o.Key) != null) { continue; }
+                if (!(o.Critical || o.Floor || o.HasClock)) { continue; }
+                if (OpenWork.SeparateRole(o.Key) ? OpenWork.CoveredRole(o) : Leases.Holder(o.Key) != null) { continue; }
                 LastBacklog.Add(new BacklogRow(o.Key, BacklogStatus.Unstaffed, 0f, 0, "沒有人拿"));
             }
         }

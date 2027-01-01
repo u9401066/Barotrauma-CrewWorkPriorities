@@ -2,6 +2,10 @@
 <!-- 2.24.0: the crew's lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="Russian" nowhitespace="false">
+  <!-- App/BoardKinds.Goals.cs -->
+  <cwptext.3cd24b4a>Ожидание исполнителя для зачистки гнезда</cwptext.3cd24b4a>
+  <cwptext.841b0f73>Ожидание снятия изоляции отсека</cwptext.841b0f73>
+  <cwptext.ab069631>Ожидание смены снаряжения</cwptext.ab069631>
   <!-- App/BoardKinds.Logistics.cs -->
   <cwptext.9e7d1a1c>Разговор с глазу на глаз</cwptext.9e7d1a1c>
   <!-- App/Incidents/EnemyVessel.cs -->
@@ -113,6 +117,7 @@
   <cwptext.378a6292>тот, кто просил, без сознания или его уже нет</cwptext.378a6292>
   <cwptext.861274a2>больше 60 секунд</cwptext.861274a2>
   <cwptext.a4c87742>тот, кто просил, этим больше не занят</cwptext.a4c87742>
+  <cwptext.d6998f4c>Позиция прикрытия изменилась</cwptext.d6998f4c>
   <cwptext.fe3ca57b>прикрытие: [0] ([1])</cwptext.fe3ca57b>
   <!-- Board/Minds/Minds.Tick.cs -->
   <cwptext.69c02f52>характеры выключены</cwptext.69c02f52>
@@ -502,6 +507,7 @@
   <cwptext.3d9c1d76>идет бой</cwptext.3d9c1d76>
   <cwptext.5f80a93c>есть дело поважнее</cwptext.5f80a93c>
   <cwptext.87fdf4d0>до зарядника не достать</cwptext.87fdf4d0>
+  <cwptext.cc8bacc0>Есть приказ или пациент</cwptext.cc8bacc0>
   <cwptext.d8ba70ee>несет кто-то другой</cwptext.d8ba70ee>
   <cwptext.f2eec52c>доставка боеприпасов: [0]</cwptext.f2eec52c>
   <!-- Combat/Turrets/TurretAmmo.Runner.cs -->
@@ -993,14 +999,12 @@
   <cwptext.b419f061>врагов слишком много ([0])</cwptext.b419f061>
   <!-- Escort/Objective/AIObjectiveEscort.Evaluate.cs -->
   <cwptext.3e725f1d>Принято! Моя роль: [0]. Сначала возьму снаряжение.</cwptext.3e725f1d>
+  <cwptext.411a76e7>[0], я пойду за тобой в роли [1], когда ты выйдешь наружу[2].</cwptext.411a76e7>
   <cwptext.55acccab>[0], я с тобой ([1]).</cwptext.55acccab>
   <cwptext.6cef4074>Мы вернулись, разложу то, что у меня с собой (вещей: [0]).</cwptext.6cef4074>
   <cwptext.9bb4f878> (нет на борту или не достать: [0])</cwptext.9bb4f878>
-  <cwptext.e61caca0>[0], все готово, моя роль: [1][2]. Выйдешь наружу — пойду следом.</cwptext.e61caca0>
   <!-- Escort/Objective/AIObjectiveEscort.Field.cs -->
   <cwptext.11c45078>[0], мне отсюда не выбраться: [1]. Что-нибудь придумаю!</cwptext.11c45078>
-  <!-- Escort/Objective/AIObjectiveEscort.Follow.cs -->
-  <cwptext.f3ca59e6>[0], годного скафандра нигде нет, пойти с тобой не могу!</cwptext.f3ca59e6>
   <!-- Escort/Objective/AIObjectiveEscort.Formation.cs -->
   <cwptext.1ce98c90>врагов [0] (ближайший: [1])</cwptext.1ce98c90>
   <cwptext.26f942fd>их больше нет</cwptext.26f942fd>
@@ -1032,6 +1036,8 @@
   <cwptext.80f9023f>Сумка полна, минералы отсюда мне не унести. Если они нужны на подлодке, дай мне приказ «Добывать минералы».</cwptext.80f9023f>
   <cwptext.b5fc8378>У меня нет резака, с минералами не помогу, но растения могу собрать руками.</cwptext.b5fc8378>
   <cwptext.bd6e0d11>[0]: кончилось вот что: [1]. Минералы резать нечем.</cwptext.bd6e0d11>
+  <!-- Escort/Objective/AIObjectiveEscort.Suit.cs -->
+  <cwptext.f3ca59e6>[0], годного скафандра нигде нет, пойти с тобой не могу!</cwptext.f3ca59e6>
   <!-- Escort/Objective/AIObjectiveEscort.Threats.cs -->
   <cwptext.0172b725>[0]: паралитический яд, [1] антидота у нас с собой нет, а до подлодки [2] м. Сейчас же на подлодку!</cwptext.0172b725>
   <cwptext.0b79b8d9>Осторожно! [0]: [1]!</cwptext.0b79b8d9>
@@ -1734,6 +1740,7 @@
   <cwptext.61c69384>На дороге [0], уберу.</cwptext.61c69384>
   <!-- Logistics/Storage/Storage.Access.cs -->
   <cwptext.17c459d4>это наденет [0]</cwptext.17c459d4>
+  <cwptext.1d059ced>За припасами уже отправились</cwptext.1d059ced>
   <cwptext.3a37039c>все шкафы для этого полны или закрыты: освободите место или откройте</cwptext.3a37039c>
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwptext.0523fd31>на продажу: [0]</cwptext.0523fd31>
@@ -1761,8 +1768,11 @@
   <!-- Logistics/Storage/Storage.Refill.cs -->
   <cwptext.0bb1e9dd>нужны питание и подключение к генератору кислорода или воздухозабору</cwptext.0bb1e9dd>
   <cwptext.2115226a>сломана или под водой</cwptext.2115226a>
+  <cwptext.7fa9c4f0>Подача кислорода заблокирована</cwptext.7fa9c4f0>
   <cwptext.847b2e4e>нужно подключение к генератору кислорода или воздухозабору</cwptext.847b2e4e>
+  <cwptext.a0829939>Низкое напряжение на стойке баллонов и генераторе кислорода</cwptext.a0829939>
   <cwptext.cdac5c56>нужно питание</cwptext.cdac5c56>
+  <cwptext.e3fed053>Низкое напряжение на генераторе кислорода</cwptext.e3fed053>
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwptext.0f4a7aff>[0]: складываю все в один шкаф.</cwptext.0f4a7aff>
   <cwptext.34bae664>[0]: почти пусто, забираю ([1]).</cwptext.34bae664>
@@ -1924,8 +1934,8 @@
   <cwptext.60d3b12e>по данным поддержки мода боты так это не применяют</cwptext.60d3b12e>
   <cwptext.6d559a52>по ту сторону стыковки, уже несут</cwptext.6d559a52>
   <cwptext.78050e03>принадлежит станции</cwptext.78050e03>
-  <cwptext.7d566c19>ничего подходящего ни с собой, ни на борту в пределах досягаемости: [0]</cwptext.7d566c19>
   <cwptext.7db2c39f>от этого недуга не помогает</cwptext.7db2c39f>
+  <cwptext.8508865f>Условия лечения изменились. Ждём повторной оценки.</cwptext.8508865f>
   <cwptext.c43630a6>группа крови не проверена, поэтому только O-, а на борту ее не достать</cwptext.c43630a6>
   <cwptext.c448fcf3>лежит рядом с опасным местом</cwptext.c448fcf3>
   <cwptext.d3019fae>лечение неизвестно[0]</cwptext.d3019fae>
@@ -2299,7 +2309,7 @@
   <cwptext.99d994d2>с ручным сканером здоровья</cwptext.99d994d2>
   <!-- Medical/Supplies/MedicalCrafting.Board.cs -->
   <cwptext.12e951b7>у пациента или на обходе (это не то, что нужно пациенту сейчас)</cwptext.12e951b7>
-  <cwptext.5304213c>медикаменты: изготовить или принести</cwptext.5304213c>
+  <cwptext.2fcf3e02>Сменился назначенный медик или изменились потребности пациента в лекарствах</cwptext.2fcf3e02>
   <cwptext.e241ea02>не медик на борту</cwptext.e241ea02>
   <cwptext.e9ad30cf>до фабрикатора не добраться</cwptext.e9ad30cf>
   <cwptext.f56b42f3>нет фабрикатора</cwptext.f56b42f3>
@@ -2314,6 +2324,8 @@
   <cwptext.b3dc5172>делает это слишком медленно</cwptext.b3dc5172>
   <cwptext.b7490b67>это и есть пациент</cwptext.b7490b67>
   <cwptext.dfe14edb>спасает чью-то жизнь или подлодку</cwptext.dfe14edb>
+  <!-- Medical/Supplies/MedicalCrafting.Jobs.cs -->
+  <cwptext.d3f910f7>Забрать</cwptext.d3f910f7>
   <!-- Medical/Supplies/MedicalCrafting.Plans.cs -->
   <cwptext.05706983>выход фабрикатора полон (кто-то должен его освободить)</cwptext.05706983>
   <cwptext.431d669a>[0]: у нас мало, изготовлю.</cwptext.431d669a>
@@ -2321,6 +2333,10 @@
   <cwptext.8977b27a> (еще рассчитываем, как это изготовить)</cwptext.8977b27a>
   <!-- Medical/Supplies/MedicalCrafting.Salvage.cs -->
   <cwptext.1ab17c14>[0]: не хватает [1], разберу ради этого [2].</cwptext.1ab17c14>
+  <!-- Medical/Supplies/MedicalCrafting.Standby.cs -->
+  <cwptext.11c97f34>Изготовить одну партию</cwptext.11c97f34>
+  <cwptext.5304213c>медикаменты: изготовить или принести</cwptext.5304213c>
+  <cwptext.9b6a24d9>Лекарство для пациента. [0] — [1]</cwptext.9b6a24d9>
   <!-- Medical/Supplies/MedicalCrafting.cs -->
   <cwptext.a2b925d7>слишком долго ждали</cwptext.a2b925d7>
   <!-- Medical/Surgery/AIObjectiveOperate.cs -->
@@ -2725,6 +2741,17 @@
   <cwptext.649600e9>изготавливать нечего</cwptext.649600e9>
   <cwptext.91c4cf88>команда изготавливает вещи только дома в доке (при включенной доске задач)</cwptext.91c4cf88>
   <cwptext.db1aa080>уйдут материалы, отложенные для спасения жизни (пополним позже)</cwptext.db1aa080>
+  <!-- Work/StockTargets/StockTargets.Production.cs -->
+  <cwptext.0f75e535>Исполнитель уже назначен</cwptext.0f75e535>
+  <cwptext.1043585d>Заявка на изготовление</cwptext.1043585d>
+  <cwptext.33b57e4b>Заявка отменена или истекла</cwptext.33b57e4b>
+  <cwptext.3ac2abd5>Заявка больше не действует</cwptext.3ac2abd5>
+  <cwptext.3b37436f>Ожидание заказчика</cwptext.3b37436f>
+  <cwptext.43f50983>Изготовить [1] для [0]</cwptext.43f50983>
+  <cwptext.4e3f014e>Ограничение навыка, качества или рецепта</cwptext.4e3f014e>
+  <cwptext.5b4111c1>Сначала предложим задачу другому члену экипажа</cwptext.5b4111c1>
+  <cwptext.9ee96450>Получить [0]</cwptext.9ee96450>
+  <cwptext.a549a136>Получение</cwptext.a549a136>
   <!-- Work/StockTargets/StockTargets.Sea.cs -->
   <cwptext.76dd5294>пустая тара: [0], в переработку [1]</cwptext.76dd5294>
   <!-- medical.xml -->

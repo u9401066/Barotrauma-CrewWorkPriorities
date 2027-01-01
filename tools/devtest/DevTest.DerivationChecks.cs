@@ -172,11 +172,14 @@ namespace CrewWorkPriorities
                 Derivation.Combine(new[] { never, always }, true) == always && Derivation.Combine(new[] { never, never }, true) == never &&
                 Derivation.Combine(Array.Empty<Derivation.Holds>(), false) == always);
 
-            // In a round: every derived item used is of the derived kind, and none is a kit item.
+            // Compare the live rows with both the efficacy rank and the list of accepted inferred remedies.
             var used = MedicalKnowledge.DerivedItems.Where(d => d.Used).Select(d => d.Prefab.Identifier).ToList();
-            var wrong = used.Where(id => Efficacy.OriginOf(id) != Efficacy.Origin.Derived).Select(id => id.Value).ToList();
+            var rows = MedicalKnowledge.Conditions.Values.SelectMany(c => c.Remedies).Where(r => r.Effect > 0f).ToList();
+            var inferred = rows.Where(r => r.Source == MedicalKnowledge.Source.Derived).Select(r => r.Item).ToHashSet();
+            var wrong = rows.Where(r => (r.Source == MedicalKnowledge.Source.Derived) !=
+                (MedicalKnowledge.TreatmentOrigin(r.Item, r.For) == Efficacy.Origin.Derived)).Select(r => r.Item.Value).ToList();
             var kit = MedicalKnowledge.Kit().Select(k => k.Item).Where(used.Contains).Select(id => id.Value).ToList();
-            Check("自動判讀：用上的物品都歸「自動判讀」，沒有一個在出港整備清單裡", wrong.Count == 0 && kit.Count == 0,
+            Check("自動判讀：逐病症核對推斷與明示來源，推斷物品不進備藥", inferred.SetEquals(used) && wrong.Count == 0 && kit.Count == 0,
                 $"用上 {used.Count} 種；{string.Join("、", wrong.Concat(kit).Take(8))}");
         }
     }

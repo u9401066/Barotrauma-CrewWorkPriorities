@@ -12,6 +12,36 @@ namespace CrewWorkPriorities
     internal static partial class DevTest
     {
         /// <summary>
+        /// Exactly one active table row per condition. Renewal uses a strength limit instead of the
+        /// unconditional given marker. Check both sides with the same predicate used by treatment.
+        /// </summary>
+        private static void NeedleGuardSelfTest()
+        {
+            bool renew = Fixes.CareNeedleRenew.On;
+            foreach (string condition in new[] { "pneumothorax", "tamponade" })
+            {
+                var rows = MedicalKnowledge.RemediesFor(condition.ToIdentifier())
+                    .Where(r => r.Item == "needle" && r.Source == MedicalKnowledge.Source.Table).ToList();
+                var row = rows.FirstOrDefault();
+                bool valid = rows.Count == 1 && row.Temporary && Ids(row.Forbids).Contains("retractedskin");
+                if (valid && renew)
+                {
+                    bool Blocked(float marker) => Ids(row.Forbids).Any(part =>
+                        MedicalKnowledge.ForbidHolds(part, id => id == "needlec" ? marker : 0f));
+                    valid = !Ids(row.Given).Any() && Ids(row.Forbids).Contains("needlec:30") &&
+                        Triage.RenewBelow == 30f && Blocked(100f) && Blocked(31f) && !Blocked(29f) && !Blocked(0f);
+                }
+                else if (valid)
+                {
+                    valid = Ids(row.Given).Contains("needlec") && Triage.RenewBelow == 0f &&
+                        !MedicalKnowledge.ForbidIds(row.Forbids).Contains("needlec".ToIdentifier());
+                }
+                Check($"medical.xml：needle 治 {condition}，{(renew ? "needlec 仍高時不重插，快失效時才允許換針" : "有 needlec 時算已用過、不再用")}",
+                    valid, $"條目 {rows.Count}，given={row?.Given}，forbids={row?.Forbids}");
+            }
+        }
+
+        /// <summary>
         /// 2.22.10.1 review round 7 (correct-r7-1, medical-r7-1): the renewal's 2 lower start is only for a hold marker
         /// (needlec). Saline and Ringer's forbid bloodpressure:110, which is above 0 on every living patient: at blood loss 29
         /// with blood pressure 100 neither is given (their from is 30, with every switch on or off).

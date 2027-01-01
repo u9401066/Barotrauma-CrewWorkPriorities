@@ -128,6 +128,24 @@ namespace CrewWorkPriorities
         /// <summary>The last serial given this round.</summary>
         private static ref int serial => ref Mine.serial;
 
+        /// <summary>Only a live load owned by this request book may join the request, even when slots are reused.</summary>
+        internal static GoalLink GoalFor(WorkKey key)
+        {
+            if (key.Kind != WorkKind.Deliver || key.Target < LoadSlots) { return default; }
+            foreach (var load in loads)
+            {
+                if (load.Finished || !load.Key.Equals(key) || load.Request is not Request r || r.Closed) { continue; }
+                return DeliveryGoal(key, r.Serial, r.Task);
+            }
+            return default;
+        }
+
+        internal static GoalLink DeliveryGoal(WorkKey key, int request, HomeTask task) =>
+            request > 0 && key.Kind == WorkKind.Deliver && key.Target / LoadSlots == request &&
+            key.Sub == (int)task && task is HomeTask.Deliver or HomeTask.FabHelp
+                ? new GoalLink(GoalKind.Request, request, task == HomeTask.FabHelp ? "製造補料" : "送貨")
+                : default;
+
         /// <summary>The open requests (asked, not yet delivered or given up), for the backlog and the docked summary.</summary>
         public static int Open
         {

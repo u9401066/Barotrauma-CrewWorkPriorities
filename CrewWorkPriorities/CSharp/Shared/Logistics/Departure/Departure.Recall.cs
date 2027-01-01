@@ -44,9 +44,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The crew outside the sub now (APPROX A-10.8): living humans of our crew, bots we run and players, never a dweller, in a
-        /// hull of a sub that is not a crew sub but is connected to the main sub (our station, the docked outpost and what is
-        /// docked to it). In the water is not "outside the sub" here, except for a player (2.25.1): wherever he is but aboard, the
-        /// pilot would leave without him. Also counts who of this recall came back. No allocation.
+        /// connected non-crew hull, and players anywhere off the boat. Once called, a missing bot stays on the roll even
+        /// in open water or after losing contact. A roll entry can outlive its walking job. No allocation.
         /// </summary>
         private static void ScanOutside(DepartureState state)
         {
@@ -66,19 +65,36 @@ namespace CrewWorkPriorities
             cameBack.Clear();
             foreach (var c in recalled)
             {
-                if (!outsideSet.Contains(c)) { cameBack.Add(c); }
+                if (outsideSet.Contains(c)) { continue; }
+                bool keep = !c.Removed && !c.IsDead && c.OnOurTeam() && (c.IsPlayer || Config.IsManagedBot(c));
+                var hull = keep ? c.CurrentHull ?? c.AnimController?.CurrentHull : null;
+                bool aboard = main != null && hull != null && WorldState.IsCrewSub(hull.Submarine);
+                if (StillMissing(keep, aboard))
+                {
+                    outside.Add(c);
+                    outsideSet.Add(c);
+                    continue;
+                }
+                cameBack.Add(c);
+                if (keep && aboard) { NoteBack(c); }
             }
-            foreach (var c in cameBack)
-            {
-                recalled.Remove(c);
-                if (!c.Removed && !c.IsDead) { NoteBack(c); }
-            }
+            foreach (var c in cameBack) { recalled.Remove(c); }
             foreach (var c in outside) { recalled.Add(c); }
+        }
+
+        /// <summary>The absence of a walkable route never proves a return.</summary>
+        internal static bool StillMissing(bool eligible, bool aboard) => eligible && !aboard;
+
+        /// <summary>A pinned return walk needs a connected hull. Open-water rescue belongs to the retrieval team.</summary>
+        private static bool CanWalkBack(Character c)
+        {
+            var sub = (c.CurrentHull ?? c.AnimController?.CurrentHull)?.Submarine;
+            return WorldState.ConnectedForRecall(sub);
         }
 
         /// <summary>A bot that goes aboard now: ours to recall, there, alive, able, and not under a player's order (2.22.10 audit crash-1: not removed or dead).</summary>
         private static bool Recallable(Character c) =>
-            c != null && !c.Removed && !c.IsDead && !c.IsPlayer && c.IsBot && Config.IsManagedBot(c) && !c.IsIncapacitated && !Ordered(c) && !OnSortie(c);
+            c != null && !c.Removed && !c.IsDead && !c.IsPlayer && c.IsBot && Config.IsManagedBot(c) && !c.IsIncapacitated && !Ordered(c) && !OnSortie(c) && CanWalkBack(c);
 
         /// <summary>
         /// The bot follows a player's order (an order, or a player's escort order): the player's order wins, it is not recalled.

@@ -1,4 +1,5 @@
 using Barotrauma;
+using Barotrauma.Networking;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
 
@@ -8,7 +9,7 @@ namespace CrewWorkPriorities
     /// Dwellers as eyes (2.20.6). Our station has few detectors (Milda: none for smoke), and its own people, Home &amp;
     /// Harbor's dwellers, are not crew: what only they see would stay unknown until a crew member walks by. While the
     /// station is home, a dweller who sees a fire, a breach, someone down or (2.23.0) an intruder in its own room tells the nearest crew member
-    /// at home (one with a working headset first), who then reports it like any finder: over the radio and with the
+    /// within earshot or radio reach (one with a working headset first), who then reports it like any finder: over the radio and with the
     /// vanilla report. Home &amp; Harbor takes the headset off its dwellers and puts them on another team, so they can't
     /// call it in themselves; this stands in for the station's own word of mouth. Dwellers never become knowers: the crew
     /// knows only once one of them was told.
@@ -30,7 +31,7 @@ namespace CrewWorkPriorities
             if (station == null || !HomeScope.IsHome(station)) { return; }
             foreach (var c in Character.CharacterList)
             {
-                if (HomeScope.IsDweller(c) && !c.IsUnconscious && !c.IsIncapacitated && c.CurrentHull != null && c.SpeechImpediment < 100f) { dwellers.Add(c); }
+                if (HomeScope.IsDweller(c) && CanReport(c) && !c.IsIncapacitated && c.CurrentHull != null) { dwellers.Add(c); }
             }
         }
 
@@ -50,8 +51,10 @@ namespace CrewWorkPriorities
                 foreach (var e in events.Values)
                 {
                     if (!Witnessed(e.Kind) || e.Knowers.Count > 0 || e.Target == dweller) { continue; }
+                    if (e.Kind == Kind.Intruder && e.Target is Character intruder && intruder.InDetectable) { continue; }
                     bool here = e.Target is Gap gap ? gap.linkedTo.Contains(room) : e.Hull == room;
                     if (!here || Listener(dweller) is not Character told) { continue; }
+                    if (e.Kind == Kind.Intruder) { e.LocatedAt = GameClock.Now; }
                     e.Knowers.Add(told);
                     finders.Add((told, e, DwellerHow));
                     dwellerReports++;
@@ -60,18 +63,26 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The crew member a dweller tells: at home, one with a working headset first, then the nearest.</summary>
+        /// <summary>A working relay can win over a nearer listener only if it heard the original call.</summary>
+        internal static bool BetterListener(bool heard, bool relay, float distance, bool bestRelay, float bestDistance) =>
+            heard && (relay != bestRelay ? relay : distance < bestDistance);
+
+        /// <summary>Prefer a relay only among crew who could actually hear this dweller.</summary>
         private static Character Listener(Character dweller)
         {
             Character best = null;
             bool bestRadio = false;
             float bestDistance = float.MaxValue;
+            bool canTransmit = ChatMessage.CanUseRadio(dweller, out var sender);
             foreach (var c in crew)
             {
                 if (!HomeScope.IsAtHome(c)) { continue; }
+                bool local = SameSub(c.Submarine, dweller.Submarine) &&
+                    Senses.Hears(c, dweller.WorldPosition, dweller.CurrentHull, dweller.Submarine, Settings.ShoutRange);
+                bool heard = local || (canTransmit && sender != null && Receives(c, sender));
                 bool radio = radioOut.ContainsKey(c);
                 float distance = Vector2.DistanceSquared(c.WorldPosition, dweller.WorldPosition);
-                if (best != null && (bestRadio && !radio || (bestRadio == radio && distance >= bestDistance))) { continue; }
+                if (!BetterListener(heard, radio, distance, bestRadio, bestDistance)) { continue; }
                 (best, bestRadio, bestDistance) = (c, radio, distance);
             }
             return best;

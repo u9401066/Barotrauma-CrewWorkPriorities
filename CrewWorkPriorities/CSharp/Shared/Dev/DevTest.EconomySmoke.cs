@@ -2,6 +2,7 @@
 // (DevTest.LiveCheck.cs, integrator). Smoke and edge checks on this round's real state, read-only, only failures print; no
 // logic mirrored from the code under test. Other smoke files of K2 are called from here.
 using Barotrauma;
+using Barotrauma.Items.Components;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,6 +26,7 @@ namespace CrewWorkPriorities
         private static void EconomySmoke()
         {
             LayerOrderSmoke();
+            PathDoorSmoke();
             PathCacheSmoke();
             DeadLetterSmoke();
             PostStakesSmoke();
@@ -57,6 +59,23 @@ namespace CrewWorkPriorities
             Check("分層：人命和船的工作不會因為下一層的工作沒人做", broken.Count == 0, Few(broken));
         }
 
+        /// <summary>
+        /// Two door waypoints on a nine-second walk. Borrow the first real door for both steps without moving it.
+        /// Its observed state must win even if the cached count says the opposite (the 12 s vs 9 s regression).
+        /// </summary>
+        private static void PathDoorSmoke()
+        {
+            var door = Door.DoorList.FirstOrDefault();
+            if (door?.Item is not { Removed: false }) { return; }
+            var route = new PathCache.Route { Length = 9f * HullGraph.DefaultSpeed };
+            route.AddDoor(door);
+            route.AddDoor(door);
+            route.DoorsAtSearch = door.IsOpen ? 2 : 0;
+            float expected = door.IsOpen ? 9f : 12f;
+            float actual = PathCache.Seconds(route, 0f, HullGraph.DefaultSpeed);
+            Check("路徑快取：兩個門節點按目前開關估時", actual == expected, $"預期 {expected:0.0} 秒、實際 {actual:0.0} 秒");
+        }
+
         /// <summary>Path cache (§6): for a few bots, the cached walk to their lease's room against one fresh vanilla search.</summary>
         private static void PathCacheSmoke()
         {
@@ -68,9 +87,15 @@ namespace CrewWorkPriorities
                 var bot = lease.Bot;
                 if (bot == null || bot.IsPlayer || !WorkFeed.TryGet(lease.Key, out var entry)) { continue; }
                 var site = Leases.HullOf(entry.Offer.SiteHull);
-                if (site == null || site == bot.CurrentHull || !PathCache.Verify(bot, site, out float cached, out float fresh)) { continue; }
+                if (site == null || site == bot.CurrentHull || !PathCache.Verify(bot, site, out float cached, out float fresh, out var sample)) { continue; }
                 compared++;
-                if (Math.Abs(cached - fresh) > Math.Max(PathTolerance * fresh, PathSlack)) { off.Add($"{bot.Name} → {site.DisplayName}：快取 {cached:0.0} 秒、原版 {fresh:0.0} 秒"); }
+                if (Math.Abs(cached - fresh) > Math.Max(PathTolerance * fresh, PathSlack))
+                {
+                    var route = sample.Route;
+                    off.Add($"{bot.Name} → {site.DisplayName}：快取 {cached:0.0} 秒、原版 {fresh:0.0} 秒" +
+                        $"（艙 #{route.From}→#{route.To}，快取已過 {GameClock.Now - route.At:0.0} 秒，代表 #{route.RepresentativeId}→#{sample.RepresentativeId}，" +
+                        $"步速 {sample.Speed:0.0}，路長 {route.Length:0.0}／{sample.Length:0.0}，關門數：建檔 {route.DoorsAtSearch}、現況 {route.Doors}、重查 {sample.Doors}）");
+                }
             }
             if (compared > 0) { Check("路徑快取：和原版路徑相差不到 25%", off.Count == 0, Few(off)); }
         }

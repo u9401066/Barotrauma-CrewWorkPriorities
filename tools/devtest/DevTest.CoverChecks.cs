@@ -19,6 +19,29 @@ namespace CrewWorkPriorities
 
         private static void CoverChecks()
         {
+            // A player takes another gun, one gunner is still walking, one post lacks power.
+            var stations = new Gunnery.StationCount();
+            stations.Add(working: true, seated: true, onPost: true);
+            stations.Add(working: true, seated: true, onPost: false);
+            stations.Add(working: true, seated: false, onPost: true);
+            stations.Add(working: false, seated: true, onPost: true);
+            Check("戰鬥整備：四座有三座可用、兩座在位，任務要求兩座只完成一座",
+                stations.Total == 4 && stations.Working == 3 && stations.Ready == 2 && stations.Filled(2) == 1);
+            stations.Add(working: true, seated: true, onPost: true);
+            Check("戰鬥整備：需求縮編時，仍在位的多餘砲手不提高任務目標", stations.Filled(1) == 1 && stations.Ready == 3);
+
+            // A previously held post became unreachable. Leave the seat open to the nearest reachable hand.
+            var post = new[] { new Gunnery.PlanGun(true, 30f, 1f) };
+            var crew = new[]
+            {
+                new Gunnery.PlanHand(60f, 0, true, 0f, new[] { float.PositiveInfinity }),
+                new Gunnery.PlanHand(60f, -1, false, 0f, new[] { 15f }),
+                new Gunnery.PlanHand(60f, -1, false, 0f, new[] { 6f })
+            };
+            var relief = Gunnery.AssignSeats(post, crew, 1, 0f);
+            Check("戰鬥整備：原砲手路不通時，改派能在六秒內到達的砲手",
+                relief[0] == -1 && relief[1] == -1 && relief[2] == 0);
+
             var kinds = FieldsOfFire.DefaultKinds();
             float top = Deg(180f), topEnd = Deg(360f);
             Check("射界角度：正下方 90°、正上方 -90°、右方 0°（原版砲塔的量法）",

@@ -44,8 +44,53 @@ namespace CrewWorkPriorities
         private static string Steps(CraftPlanner.Plan plan) =>
             string.Join(">", plan.Steps.Select(s => $"{(s.Kind == CraftPlanner.StepKind.Salvage ? "拆" : "做")}{s.Item}"));
 
+        /// <summary>The match and final admission must agree on whose standby this exact medicine can pause.</summary>
+        private static void StandbyMedicineChecks()
+        {
+            var id = Id("med");
+            var stock = new MedicalCrafting.Target { Item = id, Need = 3, Patient = true };
+            var missing = new[] { id };
+            Check("病患備藥：目前確實缺藥才准離開待命，失效的需求不算",
+                MedicalCrafting.DirectTarget(stock, missing) && !MedicalCrafting.DirectTarget(stock, new[] { Id("other") }));
+            stock.Have = 1;
+            Check("病患備藥：已有可用藥，補足一般庫存不能打斷待命", !MedicalCrafting.DirectTarget(stock, missing));
+            var recipe = MadeFrom("med", 1, ("carbon", 1));
+            var plan = CraftPlanner.Make(id, StockWorld(new Dictionary<string, int> { ["carbon"] = 1 }, recipe));
+            Check("病患備藥：只准直接做指定成品", MedicalCrafting.OneBatch(plan, id) == null && MedicalCrafting.OneBatch(plan, Id("other")) != null);
+            plan.Steps.Insert(0, new CraftPlanner.Step { Item = Id("ore"), Kind = CraftPlanner.StepKind.Salvage });
+            Check("病患備藥：要先拆解就維持待命", MedicalCrafting.OneBatch(plan, id) != null);
+            plan.Steps[0].Kind = CraftPlanner.StepKind.Craft;
+            Check("病患備藥：要先做原料也維持待命", MedicalCrafting.OneBatch(plan, id) != null);
+
+            var key = new WorkKey(WorkKind.Job, 31, (int)ErrandSource.Crafting);
+            var direct = MedicalCrafting.NormalOffer(key, 1, new MedicalCrafting.DirectOrder { Medic = 7, Item = id });
+            var ordinary = MedicalCrafting.NormalOffer(key, 1, null);
+            var standby = new BoardLease { Key = new WorkKey(WorkKind.Standby, 7), Live = true };
+            Check("病患備藥：只接替現有醫療待命，已接手救治或正在補庫的人不適用",
+                MedicalCrafting.DirectDuty(standby, 7) && !MedicalCrafting.DirectDuty(standby, 8) &&
+                !MedicalCrafting.DirectDuty(new BoardLease { Key = new WorkKey(WorkKind.Treat, 8), Live = true }, 7, key) &&
+                !MedicalCrafting.DirectDuty(new BoardLease { Key = key, Live = true, Offer = ordinary }, 7, key) &&
+                MedicalCrafting.DirectDuty(new BoardLease { Key = key, Live = true, Offer = direct }, 7, key));
+            var member = new MemberRow(7, false, 1, 0, 0, MemberFitness.Fit, MemberAvail.Free, 70, 0, 0, 0, true, false, false);
+            bool Agrees(WorkOffer offer, int sub, bool expected)
+            {
+                var held = new LeaseRow(new WorkKey(WorkKind.Standby, 7, sub), 7, WorkClass.Station, LeaseHold.Reserve, LeaseState.Working, 0, 0, 44f);
+                var result = LeaseRules.Admit(offer, true, held, 20, ClearingHouse.Horizon, false, default, false, 0);
+                var matrix = ClearingMatrix.Build(new[] { offer }, new[] { member }, new[] { new BidRow(7, key, offer.Value) }, new[] { held }, 20, null);
+                return result.Verdict == (expected ? AdmitVerdict.GrantAndPark : AdmitVerdict.Refuse) &&
+                    matrix.Why[0, 0] == (expected ? ClearingMatrix.Block.None : ClearingMatrix.Block.Reserve);
+            }
+            Check("病患備藥：配對與接單都只容許指定醫官暫停醫療待命，不動損管與其他人的待命",
+                Agrees(direct, 0, true) && Agrees(direct, 1, false) && Agrees(ordinary, 0, false) &&
+                !LeaseRules.MayPauseReserve(direct, new LeaseRow(new WorkKey(WorkKind.Standby, 8), 8, WorkClass.Station, LeaseHold.Reserve, LeaseState.Working, 0, 0, 44f)));
+            Check("病患備藥：可勝過原地待命，仍是一般支援，不假報人命或玩家命令",
+                direct.Value > MedBrief.StandbyPriority * (1f + LeaseRules.Stick(LeaseState.Working)) && !direct.NoDecline &&
+                direct.Class == WorkClass.Support && direct.Stake.Layer == Layer.Rest && ordinary.Value == LeaseRules.ClassValue(WorkClass.Support));
+        }
+
         private static void MedStockChecks()
         {
+            StandbyMedicineChecks();
             var med = Id("med");
             // The play of 12-07: thiamine takes carbon ×2 and sulphuric acid; 20 carbon, no acid, crawler eggs in a cabinet.
             var thiamine = MadeFrom("med", 3, ("carbon", 2), ("acid", 1));
@@ -152,8 +197,9 @@ namespace CrewWorkPriorities
             Check($"藥品庫存：做好的藥不留在機器裡：自己做的馬上取出；別人留的藥放了 {MedicalCrafting.LeftFor:0} 秒、沒人在用機器才取；不是藥的不取",
                 MedicalCrafting.TakenOut(true, true, true, 0.0) && !MedicalCrafting.TakenOut(false, true, false, MedicalCrafting.LeftFor - 1.0) && MedicalCrafting.TakenOut(false, true, false, MedicalCrafting.LeftFor) &&
                 !MedicalCrafting.TakenOut(false, true, true, 900.0) && !MedicalCrafting.TakenOut(false, false, false, 900.0));
-            Check("藥品庫存：醫官有空時什麼都做；待命時只做傷患現在要用的、或一趟就好的（不為備藥離開病床十幾分鐘）；巡房中只做傷患現在要用的",
-                MedicalCrafting.Takes(MedicalCrafting.Duty.Free, false, true) && MedicalCrafting.Takes(MedicalCrafting.Duty.Standby, true, true) && MedicalCrafting.Takes(MedicalCrafting.Duty.Standby, false, false) &&
+            Check("藥品庫存：待命只接受傷患需要且一趟能完成的藥，巡房只做傷患現在需要的藥",
+                MedicalCrafting.Takes(MedicalCrafting.Duty.Free, false, true) && MedicalCrafting.Takes(MedicalCrafting.Duty.Standby, true, false) &&
+                !MedicalCrafting.Takes(MedicalCrafting.Duty.Standby, true, true) && !MedicalCrafting.Takes(MedicalCrafting.Duty.Standby, false, false) &&
                 !MedicalCrafting.Takes(MedicalCrafting.Duty.Standby, false, true) && MedicalCrafting.Takes(MedicalCrafting.Duty.Round, true, true) && !MedicalCrafting.Takes(MedicalCrafting.Duty.Round, false, false));
             Check("藥品庫存：玩家拿過、或船員剛從船外帶回來 5 分鐘內的不拆；超過 salvagemax 的不拆；其餘可以",
                 MedicalCrafting.Kept(false, false, false, false, false, false, 120.0, 300.0, 50f, 300f) != null && MedicalCrafting.Kept(false, false, false, false, false, false, never, 300.0, 301f, 300f) != null &&

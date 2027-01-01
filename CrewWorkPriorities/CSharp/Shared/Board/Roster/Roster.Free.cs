@@ -38,10 +38,11 @@ namespace CrewWorkPriorities
         public static bool Free(Character bot, in FreeNeed need, string site = null) => WhyNot(bot, need, site) == null;
 
         /// <summary>Why the bot may not take work with this need now, in words (null: it may).</summary>
-        public static string WhyNot(Character bot, in FreeNeed need, string site = null)
+        public static string WhyNot(Character bot, in FreeNeed need, string site = null, bool renewing = false)
         {
             if (site != null) { sites[site] = need; }
             if (bot == null || !Config.IsManagedBot(bot)) { return "不是受管理的 bot"; }
+            if (Facts.Unavailable(bot, renewing, liveOnly: need.Class == WorkClass.Life)) { return "其他模組已保留或暫不接單"; }
             // IsAble, not IsAvailable: what looks after our own outpost while the sub is away asks for the bots left there.
             if (!WorldState.IsAble(bot)) { return "不能行動"; }
             if ((need.Flags & FreeFlags.MainSub) != 0 && !WorldState.IsAvailable(bot)) { return "不在船上"; }

@@ -62,6 +62,7 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void Watch(double now)
         {
+            Executor.Trips.SettlePlaces();
             BoardJobs.Tick(now);
             Monitors?.Invoke(now);
             if (runs.Count == 0) { NoteMedicalRisk(now); return; }
@@ -118,11 +119,13 @@ namespace CrewWorkPriorities
             if (o.Abandon)
             {
                 // 2.26.0 (play 12-23): somebody else has the thing: he was quicker, the holder failed at nothing (as with a repair above).
-                if (Executor.CarryOf(o).Thing is Item thing && !thing.Removed && thing.GetRootInventoryOwner() is Character other && other != bot && !other.IsDead)
+                var (carried, destination) = Executor.CarryOf(o);
+                if (carried is Item thing && !thing.Removed && thing.GetRootInventoryOwner() is Character other && other != bot && !other.IsDead)
                 {
                     Finish(run, LeaseEnd.Released, EndCause.Taken, $"被 {other.Name} 拿走了");
                     return;
                 }
+                if (Executor.Delivered(carried, destination)) { Finish(run, LeaseEnd.Done, EndCause.Done, "完成"); return; }
                 bool unreachable = (bot.AIController as HumanAIController)?.PathSteering?.CurrentPath?.Unreachable == true;
                 Finish(run, LeaseEnd.Expired, unreachable ? EndCause.Unreachable : EndCause.Failed, unreachable ? "原版走不到" : "原版放棄了" + CarryStep(o, bot));
                 return;

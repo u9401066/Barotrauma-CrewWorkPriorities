@@ -115,6 +115,8 @@
   <cwp.setting.homefixes.restafter.desc>拠点の未処理作業がない状態がこの秒数続くと、乗組員が休憩に入ります。</cwp.setting.homefixes.restafter.desc>
   <cwp.setting.incidentfixes.enemyvessel>敵艦の緊急事態</cwp.setting.incidentfixes.enemyvessel>
   <cwp.setting.incidentfixes.enemyvessel.desc>範囲内の敵艦を、段階のある緊急事態として扱います。オフ：敵艦に関する機能はすべて動きません。</cwp.setting.incidentfixes.enemyvessel.desc>
+  <cwp.setting.incidentfixes.assaultbrief>警備員の出撃前報告</cwp.setting.incidentfixes.assaultbrief>
+  <cwp.setting.incidentfixes.assaultbrief.desc>初期設定はオン。船や前哨基地が敵対している証拠がある場合のみ、警備員が隊長役のプレイヤーに出撃できる人数と使える武器を自発的に報告し、目視した装備に応じて助言します。自動で戦闘を始めることはありません。</cwp.setting.incidentfixes.assaultbrief.desc>
   <cwp.setting.incidentfixes.checklist>戦闘後のチェックリスト</cwp.setting.incidentfixes.checklist>
   <cwp.setting.incidentfixes.checklist.desc>敵艦を制圧したら：浸水修理と排水、全員の治療、再装填、防具の返却。</cwp.setting.incidentfixes.checklist.desc>
   <cwp.setting.incidentfixes.salvage>敵艦からの回収</cwp.setting.incidentfixes.salvage>
@@ -171,6 +173,8 @@
   <cwp.setting.integrations.ntmissions.desc>医師は搬送患者を目的地まで持たせます。そこでしか治せない病気は治そうとせず、治験薬の扱いはあなたに任せます。</cwp.setting.integrations.ntmissions.desc>
   <cwp.setting.integrations.ntgenes>NTCS Gene Adaptation対応</cwp.setting.integrations.ntgenes>
   <cwp.setting.integrations.ntgenes.desc>医師は良い遺伝子の効果と病気を区別し、外すべき汚染された遺伝子を伝えます。</cwp.setting.integrations.ntgenes.desc>
+  <cwp.setting.integrations.crewinitiative>Crew Initiative の仕事割り当て</cwp.setting.integrations.crewinitiative>
+  <cwp.setting.integrations.crewinitiative.desc>自動では相手が確保した乗員を譲り、拒否された新しい仕事を割り当てません（API v1 が必要）。オフで通常の割り当てに戻ります。他の動作は競合する可能性があります。</cwp.setting.integrations.crewinitiative.desc>
   <cwp.setting.integrations.realsonar>Real Sonar の発信音</cwp.setting.integrations.realsonar>
   <cwp.setting.integrations.realsonar.desc>自動では Real Sonar が有効なとき、通常および指向性の発信音を爆発と誤認して乗員が持ち場を離れるのを防ぎます。オフでは調査に向かうことがあります。ソナーによるダメージは変わりません。</cwp.setting.integrations.realsonar.desc>
   <cwp.setting.facts.player>自分の修正を読み込む</cwp.setting.facts.player>
@@ -275,6 +279,10 @@
   <cwp.setting.stationfixes.trackseconds.desc>ソナーで捉えた位置をこの秒数だけ監視方向の判断に使います。発砲には別の確認が必要です。</cwp.setting.stationfixes.trackseconds.desc>
   <cwp.setting.homefixes.stock>基地で備蓄を補充</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>基地にドッキング中、目標を下回った備蓄を補充します。</cwp.setting.homefixes.stock.desc>
+  <cwp.setting.homefixes.gearorders>乗員の装備製作依頼</cwp.setting.homefixes.gearorders>
+  <cwp.setting.homefixes.gearorders.desc>初期設定はオン。自動製作と第2段階の作業ボードが必要です。予備がなく材料が足りる場合に、不足装備や上位品の製作を相談します。承認は1回分です。</cwp.setting.homefixes.gearorders.desc>
+  <cwp.setting.homefixes.medorders>出航前の医薬品補充の相談</cwp.setting.homefixes.medorders>
+  <cwp.setting.homefixes.medorders.desc>初期設定はオン。医薬品製作と第2段階の作業ボードが必要です。友好拠点に停泊中、医師が在庫を調べて補充の許可を求めます。オフで自動補充に戻ります。患者の治療や手術は続行します。</cwp.setting.homefixes.medorders.desc>
   <cwp.setting.homefixes.craft>自動製作（基地と海上）</cwp.setting.homefixes.craft>
   <cwp.setting.homefixes.craft.desc>まだ足りない備蓄を、材料があり、重要な物に必要でない場合に製作します。基地にドッキング中と、2.22.7からは海上の平穏なときにも、備蓄台帳の不足分を作ります。</cwp.setting.homefixes.craft.desc>
   <cwp.setting.stockfixes.ledger>備蓄台帳</cwp.setting.stockfixes.ledger>
@@ -506,7 +514,7 @@
   <cwp.setting.gunnery.crisisshare>危機時に残す乗組員の割合</cwp.setting.gunnery.crisisshare>
   <cwp.setting.gunnery.crisisshare.desc>危機の際は、動ける人員のうちこの割合を損害対処のために残します。</cwp.setting.gunnery.crisisshare.desc>
   <cwp.setting.gunnery.ammorunner>弾薬の運び役</cwp.setting.gunnery.ammorunner>
-  <cwp.setting.gunnery.ammorunner.desc>戦闘中、手の空いた仲間が、弾薬の少なくなった有人砲台に弾薬を運びます。</cwp.setting.gunnery.ammorunner.desc>
+  <cwp.setting.gunnery.ammorunner.desc>戦闘配置中や交戦中、砲手が決まった砲塔の弾薬が少なければ、手の空いた乗員が対応する弾薬を運びます。オフでは砲手が装填します。</cwp.setting.gunnery.ammorunner.desc>
   <cwp.setting.gunnery.lowammo>弾薬不足とみなす残量（%）</cwp.setting.gunnery.lowammo>
   <cwp.setting.gunnery.lowammo.desc>弾薬箱の残量がこの割合を下回ると、砲台に届ける交換用の弾薬を探します。</cwp.setting.gunnery.lowammo.desc>
   <cwp.setting.gunnery.shootrocks>岩を撃つ</cwp.setting.gunnery.shootrocks>
@@ -762,7 +770,7 @@
   <cwp.setting.escort.enabled>有効</cwp.setting.escort.enabled>
   <cwp.setting.escort.enabled.desc>同行の指示：ボットがプレイヤーと一緒に外に出て、護衛、手伝い、治療をします。</cwp.setting.escort.enabled.desc>
   <cwp.setting.escort.outposts>友好的な前哨基地にも入る</cwp.setting.escort.outposts>
-  <cwp.setting.escort.outposts.desc>同行者は、友好的な前哨基地の中にもプレイヤーについて行きます。</cwp.setting.escort.outposts.desc>
+  <cwp.setting.escort.outposts.desc>通常の訪問でも友好的な前哨基地に同行します。オフでも、直接命令した同行者は掃討・救出任務の対象基地についてきます。自軍の基地は対象外です。</cwp.setting.escort.outposts.desc>
   <cwp.setting.escort.guardrange>護衛の範囲</cwp.setting.escort.guardrange>
   <cwp.setting.escort.guardrange.desc>護衛はプレイヤーからこの範囲にいる敵や、一行を攻撃している敵と戦います。単位はpxです。</cwp.setting.escort.guardrange.desc>
   <cwp.setting.escort.leash>離れられる距離</cwp.setting.escort.leash>
@@ -965,6 +973,8 @@
   <cwp.setting.outfit.margin.desc>今の装備より評価がこの数値以上高い場合だけ着替えます。</cwp.setting.outfit.margin.desc>
   <cwp.setting.outfit.slotvalue>スロットの価値</cwp.setting.outfit.slotvalue>
   <cwp.setting.outfit.slotvalue.desc>衣服やバッグを評価する際、汎用スロット1つにつき加える点数です。</cwp.setting.outfit.slotvalue.desc>
+  <cwp.setting.outfit.askbags>中身のあるバッグの使用を確認</cwp.setting.outfit.askbags>
+  <cwp.setting.outfit.askbags.desc>適切な空のバッグがなければ、共有棚にある物資入りのバッグの使用許可を求めます。オフにすると空のバッグだけを取ります。</cwp.setting.outfit.askbags.desc>
   <cwp.setting.outfit.overprofile>プロファイルは最低基準</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>プロファイルの防護装備は固定ではなく最低基準で、より良い防具があれば替えます。</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>他の人に譲る</cwp.setting.outfit.yield>
@@ -1016,11 +1026,11 @@
   <cwp.setting.floorsweep.vanillawaits>ゲーム標準の片付けも同じ決まりで</cwp.setting.floorsweep.vanillawaits>
   <cwp.setting.floorsweep.vanillawaits.desc>戦闘中は誰も片付けません。置いたばかりの物、ほかの人が取りに向かっている物には触りません。オフ：ゲーム標準のまま。</cwp.setting.floorsweep.vanillawaits.desc>
   <cwp.setting.storage.suitsoncargo>貨物棚に潜水服を収納</cwp.setting.storage.suitsoncargo>
-  <cwp.setting.storage.suitsoncargo.desc>乗組員が潜水服を貨物棚やパレットに置くことを許可します。オフでも潜水服専用ロッカーは使います。</cwp.setting.storage.suitsoncargo.desc>
+  <cwp.setting.storage.suitsoncargo.desc>初期設定はオフです。乗組員は貨物棚やパレットに潜水服を置かず、専用ロッカーを使います。すでにある装備を移すには別途指示が必要です。</cwp.setting.storage.suitsoncargo.desc>
   <cwp.setting.storage.ammooncargo>貨物棚に砲塔用弾薬箱を収納</cwp.setting.storage.ammooncargo>
-  <cwp.setting.storage.ammooncargo.desc>乗組員が弾薬箱を貨物棚やパレットに置くことを許可します。オフでも弾薬棚と装填装置は使います。</cwp.setting.storage.ammooncargo.desc>
+  <cwp.setting.storage.ammooncargo.desc>初期設定はオフです。乗組員は貨物棚やパレットに砲塔用弾薬箱を置かず、弾薬棚や装填装置を使います。すでにある装備を移すには別途指示が必要です。</cwp.setting.storage.ammooncargo.desc>
   <cwp.setting.storage.cargoprompt>寄港時に貨物棚の整理を確認</cwp.setting.storage.cargoprompt>
-  <cwp.setting.storage.cargoprompt.desc>店のある拠点で装備が棚を占めているとき、プレイヤー1人に尋ねます。!cargo status で確認、!cargo clear で整理、!cargo skip で中止。依頼、区分収納、片付けが必要です。</cwp.setting.storage.cargoprompt.desc>
+  <cwp.setting.storage.cargoprompt.desc>初期設定はオンです。店のある拠点に停泊中、装備が貨物棚を占めているとプレイヤー1人に尋ねます。「はい」で整理し、「いいえ」か「見送る」で出港まで再確認しません。!cargo status、!cargo clear、!cargo skip も使えます。依頼、区分収納、片付け、作業ボードによる雑務の割り当て（jobswave2）が必要です。</cwp.setting.storage.cargoprompt.desc>
   <cwp.setting.storage.enabled>有効</cwp.setting.storage.enabled>
   <cwp.setting.storage.enabled.desc>区画ごとに適切な棚へ収納します。貨物用の空きを確保するにはラウンド中に「物流 → 貨物と貨物棚」で潜水服と砲塔用弾薬箱を個別に設定してください。</cwp.setting.storage.enabled.desc>
   <cwp.setting.storage.reshelve>棚に戻す</cwp.setting.storage.reshelve>

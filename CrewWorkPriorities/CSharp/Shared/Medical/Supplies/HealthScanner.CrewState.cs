@@ -29,7 +29,8 @@ namespace CrewWorkPriorities
             public readonly Dictionary<Character, double> nextScan = new Dictionary<Character, double>();
             public readonly Dictionary<Item, double> flat = new Dictionary<Item, double>();
             public readonly Dictionary<ItemPrefab, bool> prefabScanner = new Dictionary<ItemPrefab, bool>();
-            public readonly Dictionary<Character, (Item Item, double At)> tried = new Dictionary<Character, (Item, double)>();
+            public readonly Dictionary<Character, (Item Item, double At, AIObjective Objective)> tried = new Dictionary<Character, (Item, double, AIObjective)>();
+            public readonly Dictionary<Character, double> nextKit = new Dictionary<Character, double>();
             public int fetched;
             public int helmets;
             public bool? ForceHelmet;

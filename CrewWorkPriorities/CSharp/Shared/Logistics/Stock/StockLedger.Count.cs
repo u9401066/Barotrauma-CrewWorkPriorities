@@ -114,6 +114,11 @@ namespace CrewWorkPriorities
             PurchaseList.Step(now);
         }
 
+        /// <summary>A valid per-reactor reserve with no station reactor. Never masks a broken fixed or ship target.</summary>
+        internal static bool IdleRodReserve(StockTarget target, int wanted, int reactors) =>
+            target.Side == HomeSide.Station && target.Kind == StockKind.FuelRods && target.Scale == TargetScale.PerMachine &&
+            target.Per > 0f && target.Extra == 0 && wanted == 0 && reactors == 0;
+
         /// <summary>The row of a stock, made on first sight (and added to the order).</summary>
         private static Row RowFor(StockId id)
         {
@@ -143,7 +148,8 @@ namespace CrewWorkPriorities
             row.Unit = t.Kind == StockKind.WeldFuel ? "罐" : "個";
             row.Life = t.LifeCritical;
             row.Remedies = StockRules.Remedies(t.Kind, t.Side);
-            row.ReportOnly = false;
+            // No local consumers means no transfer, even when the boat has reactors. Keep the row and its remedy for I6.
+            row.ReportOnly = t.Side == HomeSide.Station && IdleRodReserve(t, r.Gap.Want, Harbor.StationReactors);
             row.Persist = t.Side == HomeSide.Sub;
             // The welding fuel's level is the points rule (DamageControl.WeldFuelLevel), written as its own (WritesWeldFuel).
             row.WriteStock = t.Kind != StockKind.WeldFuel;

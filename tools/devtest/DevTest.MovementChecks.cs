@@ -1,3 +1,6 @@
+using Microsoft.Xna.Framework;
+using System.Collections.Generic;
+
 namespace CrewWorkPriorities
 {
     /// <summary>
@@ -17,6 +20,7 @@ namespace CrewWorkPriorities
                 Escort.Away(true, false, false, true, true) && !Escort.Away(true, false, false, true, false));
             Check("陪同：船上不算、水裡和沉船算出門（照舊）",
                 !Escort.Away(true, true, false, false, true) && Escort.Away(false, false, false, false, false) && Escort.Away(true, false, false, false, false));
+            CaveTrailChecks();
 
             // Which room to leave by: (from home, a real way out, the room is at home, the room is on the bot's sub).
             Check("出艙：在家（船、接上的哨站）只走真正的出口，哨站的氣閘也可以",
@@ -56,6 +60,39 @@ namespace CrewWorkPriorities
                 Recharge.GearPlace(station) == station && Recharge.GearPlace(sub) == sub && Recharge.GearPlace(away) == sub);
             Check("製造機：船上的先，哨站的（接上時）才輪到", Fabrication.MachineRank(sub) < Fabrication.MachineRank(station));
             Check("哨站的工作種類有「保養」（換電池、取出製造好的東西也走哨站的規則）", HomeScope.WorkName(HomeWork.Upkeep).StartsWith("保養"));
+        }
+
+        private static void CaveTrailChecks()
+        {
+            Check("洞穴跟隨：水下隔岩壁，原版判定靠近或相距不到三公尺仍需查視線",
+                Travel.ProbeWater(true, true, 80f * 80f) && Travel.ProbeWater(true, false, 250f * 250f));
+            Check("洞穴跟隨：出入艙口仍由原版接近，遠處才查路線",
+                !Travel.ProbeWater(false, true, 80f * 80f) && !Travel.ProbeWater(false, false, 250f * 250f) &&
+                Travel.ProbeWater(false, false, 300f * 300f));
+
+            // The same swim around a rock, then in open water. The ends are only 80 px apart.
+            var blocked = new List<Trail.Crumb>();
+            var open = new List<Trail.Crumb>();
+            int probes = 0;
+            bool AroundRock(Vector2 from, Vector2 to)
+            {
+                probes++;
+                return !(from.X < 40f && to.X > 40f && from.Y < 200f && to.Y < 200f);
+            }
+            foreach (Vector2 p in new[] { Vector2.Zero, new Vector2(0, 190), new Vector2(80, 300), new Vector2(80, 160), new Vector2(80, 0) })
+            {
+                var crumb = new Trail.Crumb(p, null);
+                Trail.Record(blocked, crumb, AroundRock);
+                Trail.Record(open, crumb, (a, b) => true);
+            }
+            Check("回航：隔著岩壁保留繞行點，同一條路在開放水域可以抄近路",
+                blocked.Count == 5 && blocked[2].World.Y == 300f && open.Count == 2 && probes == 1);
+            var dense = new List<Trail.Crumb>();
+            for (int i = 0; i < 8; i++) { dense.Add(new Trail.Crumb(new Vector2(0, i), null)); }
+            dense.Add(new Trail.Crumb(new Vector2(80, 300), null));
+            probes = 0;
+            Trail.Record(dense, new Trail.Crumb(new Vector2(80, 0), null), AroundRock);
+            Check("回航：狹窄迴廊不逐點探測岩壁，達上限時保留繞路", probes > 0 && probes <= 3 && dense.Count == 10);
         }
     }
 }

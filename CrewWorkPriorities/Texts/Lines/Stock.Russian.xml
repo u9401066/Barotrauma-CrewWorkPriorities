@@ -3,4 +3,18 @@
 <infotexts language="Russian" nowhitespace="false">
   <cwpline.stock.craft>[item]: осталось мало. Изготовлю [n] шт., [machine].</cwpline.stock.craft>
   <cwpline.stock.ready>[player], твой заказ готов: [item]. Забирай: [machine].</cwpline.stock.ready>
+  <cwpline.order.kit>Запас на рейс для [item] — [have]/[need].</cwpline.order.kit>
+  <cwpline.order.missing>Для работы мне нужно снаряжение [item], а запасного нет.</cwpline.order.missing>
+  <cwpline.order.quality>Качество моего предмета [item] — [old]. Можно сделать как минимум [new].</cwpline.order.quality>
+  <cwpline.order.value>По оценке снаряжения [item] лучше, чем мой [old] ([new] против [before]).</cwpline.order.value>
+  <cwpline.order.rank>Для моей работы предпочтительнее [item]. Сейчас у меня [old].</cwpline.order.rank>
+  <cwpline.order.ask>[why] Материалов хватает ([parts]). Изготовить [item] ×[n]?</cwpline.order.ask>
+  <cwpline.order.stocked>Аптечка проверена. Для рейса хватает всех позиций ([n]).</cwpline.order.stocked>
+  <cwpline.order.short>Не хватает медикаментов по [n] позициям, включая [items]. Пока ничего не можем изготовить.</cwpline.order.short>
+  <cwpline.order.changed>Условия изменились. Пока отложу изготовление [item].</cwpline.order.changed>
+  <cwpline.order.start>Беру заказ от [who] на [item].</cwpline.order.start>
+  <cwpline.order.prepared>Запас на рейс пополнен — [item].</cwpline.order.prepared>
+  <cwpline.order.ready>[who], заказ [item] готов. Заберите в [machine].</cwpline.order.ready>
+  <cwpline.order.got>Заказ [item] у меня. Спасибо.</cwpline.order.got>
+  <cwpline.outfit.stocked>У меня нет сумки. Можно взять [bag] вместе с содержимым? Внутри [items].</cwpline.outfit.stocked>
 </infotexts>

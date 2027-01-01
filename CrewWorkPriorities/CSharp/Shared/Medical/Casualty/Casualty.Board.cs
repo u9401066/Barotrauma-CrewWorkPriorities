@@ -33,8 +33,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Character Partner(Character patient)
         {
-            if (patient != null && WorkBoard.IsOn(WorkKind.Treat) && Leases.Holder(Patients.TreatKey(patient))?.Bot is Character holder &&
-                holder != patient && !holder.Removed && !holder.IsDead && !holder.IsIncapacitated && !IsWounded(holder) && HomeScope.IsAtHome(holder))
+            if (patient != null && WorkBoard.IsOn(WorkKind.Treat) && OpenWork.CareHolder(Leases.Holder(Patients.TreatKey(patient))) is Character holder &&
+                holder != patient && !IsWounded(holder) && HomeScope.IsAtHome(holder))
             {
                 return holder;
             }

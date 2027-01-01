@@ -36,8 +36,8 @@ namespace CrewWorkPriorities
         /// <summary>The id prefix of 2.22.1's replies to a player's request (PlayerRequests.Reply).</summary>
         private const string ReplyPrefix = "cwp.request.";
 
-        /// <summary>Who owns an event and until when.</summary>
-        private static Dictionary<string, (Character Bot, double Until)> events => Mine.events;
+        /// <summary>Pending identifies this reservation until the first delivery. A delivered event keeps its original hold.</summary>
+        private static Dictionary<string, (Character Bot, double Until, Line Pending)> events => Mine.events;
 
         /// <summary>When each bot's counted lines of the last minute were said.</summary>
         private static Dictionary<Character, Queue<double>> botTimes => Mine.botTimes;
@@ -96,13 +96,24 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A line the limits let through is said or queued: its event is the bot's now; a counted line counts, an exempt one by its reason.</summary>
-        private static void Admitted(Gate gate, int exempt, Character bot, string evKey, double now)
+        private static void Admitted(Gate gate, int exempt, Line line, string evKey, double now)
         {
             if (!Policy.Caps) { return; }
-            if (evKey != null && (!events.TryGetValue(evKey, out var owner) || owner.Bot != bot || now >= owner.Until))
+            var bot = line.Bot;
+            if (evKey != null)
             {
-                if (events.Count > PruneAt) { PruneEvents(now); }
-                events[evKey] = (bot, now + Policy.EventHold);
+                if (!events.TryGetValue(evKey, out var owner) || owner.Bot != bot || now >= owner.Until)
+                {
+                    if (events.Count > PruneAt) { PruneEvents(now); }
+                    line.EventKey = evKey;
+                    events[evKey] = owner = (bot, now + Policy.EventHold, line);
+                }
+                // A speaker may queue two lines about the same event. Either delivery commits the hold.
+                if (owner.Pending != null)
+                {
+                    line.Reservation = owner.Pending;
+                    owner.Pending.Waiting++;
+                }
             }
             if (gate == Gate.Exempt)
             {
@@ -117,6 +128,28 @@ namespace CrewWorkPriorities
             if (!botTimes.TryGetValue(bot, out var mine)) { botTimes[bot] = mine = new Queue<double>(); }
             mine.Enqueue(now);
             shipTimes.Enqueue(now);
+        }
+
+        /// <summary>An old cancellation cannot free a newer reservation, even by the same speaker.</summary>
+        private static void FinishEvent(Line line, bool sent)
+        {
+            var token = line.Reservation;
+            line.Reservation = null;
+            if (token == null || !events.TryGetValue(token.EventKey, out var owner) || owner.Pending != token) { return; }
+            if (sent) { events[token.EventKey] = (owner.Bot, owner.Until, null); }
+            else if (--token.Waiting == 0) { events.Remove(token.EventKey); }
+        }
+
+        /// <summary>Withdraw only the unsent line's own holds. Also used by queue removal predicates.</summary>
+        private static bool Discard(Line line)
+        {
+            FinishEvent(line, sent: false);
+            if (line.Key.IsEmpty || line.CooldownUntil <= 0) { return true; }
+            var key = (line.Bot, line.Key);
+            if (botUntil.TryGetValue(key, out double until) && until == line.CooldownUntil) { botUntil.Remove(key); }
+            if (line.Crew && crewUntil.TryGetValue(line.Key, out until) && until == line.CooldownUntil) { crewUntil.Remove(line.Key); }
+            line.CooldownUntil = 0;
+            return true;
         }
 
         /// <summary>

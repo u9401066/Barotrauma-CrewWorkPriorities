@@ -65,8 +65,6 @@ namespace CrewWorkPriorities
                 if (!left && (BeingTreated(patient, null) || (!IsAshore(patient) && Caregivers().Any(m => Vector2.Distance(m.WorldPosition, patient.WorldPosition) < 300f)))) { continue; }
                 var destination = Destination(patient, out string why, out var bed);
                 if (destination == null || (destination == patient.CurrentHull && bed == null)) { continue; }
-                // A dweller stays in the station (out of it they would be nobody's patient).
-                if (Patients.StaysInPlace(patient) && destination.Submarine != patient.CurrentHull.Submarine) { continue; }
                 // 2.21.0: a Carry task on the work board (published whenever it computes); a failure strikes the kind.
                 try { WorkFeed.Publish(CarryOffer(patient, destination)); }
                 catch (System.Exception e) { WorkBoard.Strike(WorkKind.Carry, e); }
@@ -163,12 +161,16 @@ namespace CrewWorkPriorities
             // 2.25.2: down in a friendly outpost: aboard first, the rest is decided there.
             if (IsAshore(patient)) { why = "倒在據點裡"; return AboardFrom(patient); }
             var here = patient.CurrentHull;
+            bool local = Patients.StaysInPlace(patient);
+            bool reachable(Hull room) => Patients.TransferAllowed(local, here, room) && HomeScope.IsHome(room.Submarine) &&
+                !float.IsPositiveInfinity(HullChart.Seconds(here, room));
             bool deadly = !Safe(here);
             var free = Caregivers().Where(m => MedicDuty.RescueTarget((HumanAIController)m.AIController) == null).ToList();
-            bool medicComing = free.Any(m => Vector2.Distance(m.WorldPosition, patient.WorldPosition) < MedicNear);
+            bool medicComing = free.Any(m => Vector2.Distance(m.WorldPosition, patient.WorldPosition) < MedicNear && reachable(m.CurrentHull));
             // 2.25.2: no time for a bed and a surgeon who can: cut where they lie, not dragged off to the next medic meanwhile.
             if (!deadly && (medicComing || Surgery.CutHere(patient))) { return null; }
-            if (Surgery.Settings.Stretcher && Surgery.Decide(patient, null, Surgery.Examined(patient), out var plan) == Surgery.Decision.Go)
+            if (Surgery.Settings.Stretcher && Surgery.Decide(patient, null, Surgery.Examined(patient), out var plan) == Surgery.Decision.Go &&
+                reachable(plan.Station.Hull))
             {
                 why = plan.Why;
                 bed = plan;
@@ -176,16 +178,17 @@ namespace CrewWorkPriorities
             }
             // The medic is treating someone else: bring the patient there (a treatment station). Not for convenience
             // through water or danger (the patient lies with the head at the floor): only out of a room that is killing them.
-            var busy = Caregivers().Select(m => (m, MedicDuty.RescueTarget((HumanAIController)m.AIController))).FirstOrDefault(x => x.Item2 != null && x.Item2 != patient).m;
-            if (busy?.CurrentHull != null && busy.CurrentHull != here && Safe(busy.CurrentHull) && HomeScope.IsHome(busy.CurrentHull.Submarine) &&
-                (deadly || Surgery.DragRouteSafe(patient, null, busy.CurrentHull, busy.CurrentHull, out _)))
+            bool safeRoom(Hull room) => room != here && reachable(room) && Safe(room) &&
+                (deadly || Surgery.DragRouteSafe(patient, null, room, room, out _));
+            var busy = Caregivers().FirstOrDefault(m => MedicDuty.RescueTarget((HumanAIController)m.AIController) is Character other &&
+                other != patient && safeRoom(m.CurrentHull));
+            if (busy != null)
             {
                 why = $"醫師 {busy.Name} 正在 {busy.CurrentHull.DisplayName?.Value} 治療別人";
                 return busy.CurrentHull;
             }
-            var medbay = Storage.MedicalHull(patient.WorldPosition);
-            if (medbay != null && medbay != here && Safe(medbay) && (deadly || free.Count == 0 || !medicComing) &&
-                (deadly || Surgery.DragRouteSafe(patient, null, medbay, medbay, out _)))
+            var medbay = Storage.MedicalHull(patient.WorldPosition, room => (local || WorldState.IsCrewSub(room.Submarine)) && safeRoom(room));
+            if (medbay != null)
             {
                 why = deadly ? "這裡會要命" : free.Count == 0 ? "醫師都在忙" : "醫師離得遠";
                 return medbay;
@@ -195,7 +198,7 @@ namespace CrewWorkPriorities
                 why = "這裡會要命";
                 // The nearest safe room at home, the patient's own place first (HomeScope.RankBreathable, as the drag to air).
                 var place = HomeScope.PlaceOf(patient.Submarine);
-                return Hull.HullList.Where(h => h != here && HomeScope.IsHome(h.Submarine) && Safe(h) && OutsideRescue.Settled(h))
+                return Hull.HullList.Where(h => h != here && reachable(h) && Safe(h) && OutsideRescue.Settled(h))
                     .OrderBy(h => HomeScope.RankBreathable(Vector2.Distance(h.WorldPosition, patient.WorldPosition), HomeScope.PlaceOf(h.Submarine) == place, h.OxygenPercentage, 0f, false))
                     .FirstOrDefault();
             }

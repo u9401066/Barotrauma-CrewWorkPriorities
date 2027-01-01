@@ -13,6 +13,28 @@ namespace CrewWorkPriorities
         /// <summary>The vessel the map is centred on, also used before the first map build for cargo stowage.</summary>
         internal static Submarine MapVessel => Submarine.MainSub;
 
+        /// <summary>A cached cabinet may have been picked up since the map was built. A committed crate moves as a unit.</summary>
+        internal static bool InTransit(Item cabinet)
+        {
+            if (cabinet == null) { return false; }
+            if (cabinet.ParentInventory != null && cabinet.GetRootInventoryOwner() is Character) { return true; }
+            return IsCrate(cabinet) && (BulkHaul.Claims(cabinet) || StockLedger.MoveLive(cabinet) || FloorSweep.Moving(cabinet) ||
+                BoardJobs.Busy(new WorkKey(WorkKind.Job, cabinet.ID, (int)ErrandSource.Teamwork)));
+        }
+
+        internal static bool IsCrate(Item item) => item != null && item.HasTag(CrateTag);
+
+        /// <summary>Keep the contents of a carried crate together, including a container inside it.</summary>
+        internal static bool InMovingCrate(Item item)
+        {
+            if (item?.Container is not Item parent) { return false; }
+            if (IsCrate(parent)) { return InTransit(parent); }
+            var root = item.RootContainer;
+            return root != parent && IsCrate(root) && InTransit(root);
+        }
+
+        private static bool Stationary(Box box) => box?.Item is { Removed: false } item && !InTransit(item);
+
         private static void EnsureMap(double now)
         {
             var sub = MapVessel;
@@ -164,14 +186,14 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The sub's medbay (else the room with the medical fabricator or medicine cabinet) nearest to <paramref name="pos"/>;
-        /// the sub's only, as before the map covered our station.
+        /// The nearest medbay (else medical fabricator or cabinet), on the sub unless a rescue supplies its own room filter.
         /// </summary>
-        internal static Hull MedicalHull(Vector2 pos)
+        internal static Hull MedicalHull(Vector2 pos, Func<Hull, bool> allowed = null)
         {
             EnsureMap(GameClock.Now);
             return anchors
-                .Where(a => a.Zone == Zone.Medical && a.Hull != null && !a.Hull.Removed && WorldState.IsCrewSub(a.Hull.Submarine))
+                .Where(a => a.Zone == Zone.Medical && a.Hull != null && !a.Hull.Removed &&
+                    (allowed != null ? allowed(a.Hull) : WorldState.IsCrewSub(a.Hull.Submarine)))
                 .OrderByDescending(a => a.Rank)
                 .ThenBy(a => Vector2.DistanceSquared(a.Pos, pos))
                 .Select(a => a.Hull)

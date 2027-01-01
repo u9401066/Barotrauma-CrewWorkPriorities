@@ -58,6 +58,7 @@ namespace CrewWorkPriorities
             public float floodRate;
             public readonly double[] ledgerRan = { double.NaN, double.NaN, double.NaN, double.NaN };
             public double ClocksAt = double.NaN;
+            public (double At, float Seconds) LedgerAirSample = (double.NaN, float.PositiveInfinity);
             public readonly Dictionary<Hull, (string Why, double At)> pumpSaid = new Dictionary<Hull, (string, double)>();
             public readonly Dictionary<Item, double> handSince = new Dictionary<Item, double>();
             public readonly Dictionary<Item, StarvedLoad> starvedLoads = new Dictionary<Item, StarvedLoad>();

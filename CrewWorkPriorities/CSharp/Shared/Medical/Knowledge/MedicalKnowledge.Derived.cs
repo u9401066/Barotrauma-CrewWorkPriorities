@@ -120,7 +120,6 @@ namespace CrewWorkPriorities
         private static void AddDerived()
         {
             var (table, nt) = Vouched();
-            Derivation.Refresh();
             var heals = new Dictionary<AfflictionPrefab, float>();
             var liveKeys = new HashSet<Identifier>();
             foreach (var p in AfflictionPrefab.Prefabs)
@@ -162,7 +161,7 @@ namespace CrewWorkPriorities
                     if (dead != null) { deadDeclared.Add((id, dead, $"沒有補（{d.Why}）")); }
                     continue;
                 }
-                derivedUsed.Add(id);
+                d.Used = false;
                 List<string> filled = dead != null ? new List<string>() : null;
                 foreach (var c in conditions.Values)
                 {
@@ -171,7 +170,6 @@ namespace CrewWorkPriorities
                     if (effect == 0f) { continue; }
                     // A live declaration for this affliction stays the item's word on it (only the dead keys are filled).
                     if (filled != null && (effect < 0f || c.Remedies.Exists(r => r.Item == id && r.Source == Source.Declared))) { continue; }
-                    filled?.Add(c.Prefab.Identifier.Value);
                     // Not for what heals by itself (only above where it stops doing so; never when it always does).
                     float from = 0f;
                     if (effect > 0f)
@@ -180,8 +178,15 @@ namespace CrewWorkPriorities
                         from = Derivation.DerivedFrom(below, c.Prefab.TreatmentThreshold, c.Prefab.MaxStrength);
                         if (float.IsNaN(from)) { continue; }
                     }
+                    int before = c.Remedies.Count;
                     Add(c, new Remedy { Item = id, Effect = effect, From = from, Source = Source.Derived, Skill = result.Skill, Strict = result.Skill.Length > 0, Kit = false,
                         Note = filled != null ? "自動判讀：宣告對不上載入的病症，依物品自己的效果補上" : "自動判讀：依物品自己的效果推得" });
+                    if (effect > 0f && c.Remedies.Count > before)
+                    {
+                        filled?.Add(c.Prefab.Identifier.Value);
+                        derivedUsed.Add(id);
+                        d.Used = true;
+                    }
                 }
                 if (filled != null) { deadDeclared.Add((id, dead, filled.Count > 0 ? string.Join("、", filled) : "沒有補（效果推不出宣告以外的病症）")); }
             }

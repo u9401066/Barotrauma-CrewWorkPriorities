@@ -83,6 +83,10 @@ namespace CrewWorkPriorities
             public Func<bool> Wanted;
             public double Asked;
             public double At;
+            public double CooldownUntil;
+            public string EventKey;
+            public Line Reservation;
+            public int Waiting;
         }
 
         private static List<Line> queue => Mine.queue;
@@ -211,6 +215,8 @@ namespace CrewWorkPriorities
             var gate = Admit(bot, kind, topic, text, id, eventKey, stake, to != null, now, out string evKey, out int exempt);
             if (gate > Gate.Exempt)
             {
+                // A queued speaker may still be interrupted. Leave an alternate free to retry.
+                if (gate == Gate.Same && events.TryGetValue(evKey, out var owner) && owner.Pending != null) { return false; }
                 // Dropped by the limits: the line waits out its own cooldown, so a caller that asks every tick isn't counted every tick.
                 if (!key.IsEmpty && hold > 0) { Prune(now); botUntil[(bot, key)] = now + hold; }
                 return false;
@@ -230,7 +236,7 @@ namespace CrewWorkPriorities
             else if (to == null)
             {
                 // "Cover me, I'm going in" mustn't come out after "it's too close, I'm backing off" (one-off status lines stay).
-                queue.RemoveAll(l => l.Bot == bot && l.Topic == topic && l.Fresh);
+                queue.RemoveAll(l => l.Bot == bot && l.Topic == topic && l.Fresh && Discard(l));
             }
             if (!key.IsEmpty && hold > 0)
             {
@@ -238,8 +244,9 @@ namespace CrewWorkPriorities
                 botUntil[(bot, key)] = now + hold;
                 if (crew) { crewUntil[key] = now + hold; }
             }
-            Admitted(gate, exempt, bot, evKey, now);
             var line = new Line { Bot = bot, Kind = kind, Topic = topic, Text = text, Key = key, Type = type, Crew = crew, Fresh = fresh, To = to, Wanted = wanted, Asked = now, At = at };
+            if (hold > 0) { line.CooldownUntil = now + hold; }
+            Admitted(gate, exempt, line, evKey, now);
             if (at - now < 0.05) { Send(line, now); }
             else { queue.Add(line); }
             return true;
@@ -291,11 +298,7 @@ namespace CrewWorkPriorities
                     // Not said, so the caller may say it again later.
                     if (mute) { mutedStale++; }
                     else { droppedChatter++; }
-                    if (!line.Key.IsEmpty)
-                    {
-                        botUntil.Remove((line.Bot, line.Key));
-                        if (line.Crew) { crewUntil.Remove(line.Key); }
-                    }
+                    Discard(line);
                     continue;
                 }
                 Send(line, now);
@@ -307,7 +310,7 @@ namespace CrewWorkPriorities
             // Our own cooldown decides; vanilla gets the id (its own lines with that id wait) but no cooldown of its own.
             // 2.23.1: a line still written in Traditional Chinese at its call is said in the speech language (PhraseBook.Said).
             string text = line.Text;
-            if (line.To != null && !Players.Present(line.To)) { return; }
+            if (line.To != null && !Players.Present(line.To)) { Discard(line); return; }
             bool privateLine = line.To != null && GameMain.NetworkMember != null;
             if (privateLine)
             {
@@ -323,6 +326,7 @@ namespace CrewWorkPriorities
                 try { line.Bot.Speak(text, line.Type, 0f, line.Key, 0f); }
                 finally { sending = false; }
             }
+            FinishEvent(line, sent: true);
             said[(int)line.Kind]++;
             topicSaid[(int)line.Topic]++;
             if (!LogLines) { return; }
@@ -342,7 +346,7 @@ namespace CrewWorkPriorities
         internal static void Unsay(string id)
         {
             var key = id.ToIdentifier();
-            mutedStale += queue.RemoveAll(l => l.Key == key);
+            mutedStale += queue.RemoveAll(l => l.Key == key && Discard(l));
         }
 
         private static bool Allows(Talk kind) => Level switch

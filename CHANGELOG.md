@@ -1,10 +1,39 @@
 # Changelog
 
-This page covers the two latest releases for Barotrauma 1.15 with LuaCs.
+This page covers recent releases for Barotrauma 1.15 with LuaCs.
 See [2.25.2 through 2.26.2](docs/history/CHANGELOG-2.25-2.26.md) and
 [older releases](docs/history/README.md) for earlier changes, including
 [the 2.22 overview](docs/history/CHANGELOG-2.22.md).
 [繁體中文](CHANGELOG.zh-TW.md)
+
+## [Unreleased]
+
+## [2.28.1] - 2027-01-01
+
+### Added
+
+- Crew without a bag get first pick. Crew preparing to leave or short on space can ask to use a stocked shared pack. The Outfit setting controls requests. Declining, skipping or changing the contents leaves the transfer unapproved.
+- A nearby escort can carry a spare dose for the team medic. It counts for the medic only after handoff.
+- Track concurrent assignments by goal. A pending prerequisite applies to its own task. Changes in who can take a job wake the board even when the target is unchanged.
+- Added crew equipment requests and a pre-departure medicine check. Approval covers one recipe batch and respects protected supplies.
+- Security officers can brief the human leader on a known hostile vessel or outpost. They distinguish actual escorts from candidates, keep a watch aboard, match spare ammunition to accessible guns and use recent sightings for personal advice. The Combat tab controls the feature.
+
+### Changed
+
+- Medical kits keep their declared uses. Additional uses inferred from effects retain their lower priority for each condition.
+- Travel estimates follow door changes. Refill jobs account for residual flow after a brownout. A single escort delivers oxygen and checks both divers before the swap. A failed Crew Initiative query retries separately for each bot and signal. Rescue assignments use current replies only.
+- A return requires a crew hull. Rescue reports separate treatment, supplies and transfer. A speech impairment limits relays and a water alarm does not reveal oxygen. Interrupted cargo or ore questions can be offered again. The station distinguishes its residents from escorted passengers. Includes the 2.27.2 care and storage checks.
+- In calm conditions, a caregiver without a scanner can fetch a working one before routine restocking. A flat scanner still gets a battery. A medic on standby can make one batch of a missing medicine or collect one finished item for a current patient.
+- The air countdown check now compares compartment readings with the ship minimum from the same sample.
+
+### Fixed
+
+- Pockets can fill compatible kits in the main inventory or one level inside a bag. Item placement checks each slot. Dedicated slots no longer inflate ordinary capacity. Disabling pockets also disables direct packing.
+- Corrected the emergency uses of the Enhanced Armaments NTCS patch injector. Crew prioritise effective arrest care and reassess hypoxemia after recovery.
+- Count the units in each running batch, confirm medical pickup and allow replacement makers before startup. An inconclusive assessment no longer reports an unnamed shortage.
+- A guard with a usable weapon can cross a dry dock without waiting for upgrades. Escorts report joining the leader once they are near and in sight. The board recognises the medic treating that patient and rechecks a delayed call for help before speaking.
+- Ordered escorts stay on duty in the target outpost. Dry dock crossings no longer require a scooter or spare tank, and a failed dry crossing no longer triggers a missing-suit delay. The team report distinguishes entering from travelling.
+- Water trails retain the way around rock even when the leader is close. A clear-out mission without hostages no longer triggers a rescue briefing just because of a tag. Crew injuries inside another station can be seen or reported through the usual channels.
 
 ## [2.27.1] - 2026-12-31
 

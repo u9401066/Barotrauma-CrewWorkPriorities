@@ -29,7 +29,7 @@
   <cwplog.7674fcbe>跟出去</cwplog.7674fcbe>
   <cwplog.db92e426>一直出不去 → 先回去工作 30 秒再試</cwplog.db92e426>
   <!-- Escort/Objective/AIObjectiveEscort.Follow.cs -->
-  <cwplog.55108246>跟不上：找不到潛水衣（或氧氣瓶）→ 先回去工作，1 分鐘後再試</cwplog.55108246>
+  <cwplog.464c8152>找不到潛水衣（或氧氣瓶）</cwplog.464c8152>
   <cwplog.9f10baa5>游 [0] 秒還進不了[1]的開口 → 先照原版跟隨，[2] 秒後再試</cwplog.9f10baa5>
   <!-- Escort/Objective/AIObjectiveEscort.Jobs.cs -->
   <cwplog.133dd272>沒辦法繼續治療 [0]（[1] 秒後再看）</cwplog.133dd272>

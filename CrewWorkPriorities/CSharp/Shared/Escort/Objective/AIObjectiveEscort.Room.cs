@@ -40,9 +40,16 @@ namespace CrewWorkPriorities
         /// before it sets out. Things no cabinet took a moment ago don't count as on their way; with only those left it
         /// gives up (said once), except for air (<see cref="MakeWayForAir"/>). False if nothing can be freed.
         /// </summary>
-        private bool MakeRoom(KitNeed need)
+        private bool Rearrange(KitNeed need, double now)
         {
-            double now = GameClock.Now;
+            if (rearrangeAfter.TryGetValue(need.Key, out double until) && now < until) { return false; }
+            bool possible = MakeRoom(need, now);
+            if (!possible) { rearrangeAfter[need.Key] = now + SpaceInterval; }
+            return possible;
+        }
+
+        private bool MakeRoom(KitNeed need, double now)
+        {
             // The unload chore only runs in peace: otherwise nothing is on its way anywhere.
             bool calm = WorldState.Holds(Cond.Peace) && !DamageControl.Active;
             // Stray things already on their way back to the cabinets: the room comes once they're put away.
@@ -50,7 +57,8 @@ namespace CrewWorkPriorities
             if (Pockets.PackNow(character) > 0 && RoomFor(need)) { return true; }
             if (character.Inventory is not CharacterInventory inv) { return false; }
             var clutter = Clutter(inv, includeHaul: !calm);
-            var stowable = calm ? clutter.Where(i => !OnCooldown(i, now)).ToList() : new List<Item>();
+            // One trip, then check the actual slot again before sending anything else away.
+            var stowable = calm ? clutter.Where(i => !OnCooldown(i, now)).Take(1).ToList() : new List<Item>();
             if (stowable.Count > 0)
             {
                 foreach (var item in stowable)
@@ -61,6 +69,7 @@ namespace CrewWorkPriorities
                 Escort.Log(character, $"身上放不下 {need.Label}：先把 {string.Join("、", stowable.Select(i => i.Name).Distinct())} 收回櫃子");
                 return true;
             }
+            if (calm && PutAwayForKit(need, inv, now)) { return true; }
             if (clutter.Count == 0) { return false; }
             bool air = AirNeed(need) && Escort.Settings.AirFirst;
             bool ammo = !air && AmmoFirst(need);
@@ -187,6 +196,7 @@ namespace CrewWorkPriorities
                 if (inv.SlotTypes[i] != InvSlotType.Any) { continue; }
                 var item = inv.GetItemAt(i);
                 if (item == null || (!includeHaul && haul.Contains(item)) || Tidy.IsGiven(item, character) || clutter.Contains(item)) { continue; }
+                if (OutsideLoad.Protected(character, item)) { continue; }
                 bool surplusTank = item.HasTag(Tags.OxygenSource) && item != spare;
                 if (!surplusTank && (kept.Contains(item) || IsKit(item) || Weapons.IsWeapon(item) || DivingGear.IsDivingGear(item) || item.HasTag(Tags.OxygenSource)))
                 {

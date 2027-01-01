@@ -34,6 +34,8 @@ namespace CrewWorkPriorities
                 var rescuer = __instance.character;
                 var patient = __instance.Target;
                 if (rescuer == null || patient == null || patient.IsDead || !Config.IsManagedBot(rescuer) || (patient.IsIncapacitated && (!DownNeedsItems(patient) || Usable(rescuer, patient)))) { return; }
+                // ActTreat's own abandonment callback already backs off this pair. Do not block a regular rescue after a handoff.
+                if (__instance.SourceObjective is AIObjectiveEscort escort && escort.character == rescuer) { return; }
                 // 2.25.1: vanilla leaves an awake patient a player holds or has the health window of open. That says nothing about the
                 // rescue, so no pause: the player has the task while he gives something (Patients.PlayerHolds), then the medic comes back.
                 if (PlayerWatch.HandsOn(patient) != null) { return; }

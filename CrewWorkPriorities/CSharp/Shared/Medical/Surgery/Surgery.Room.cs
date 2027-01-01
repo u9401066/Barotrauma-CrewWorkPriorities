@@ -137,6 +137,10 @@ namespace CrewWorkPriorities
         {
             foreach (var i in inv.GetItemsAt(slot))
             {
+                // Protect the kit as a whole when clearing a main slot, including untagged field and surgical kits.
+                if (Pockets.Pocket(i, null) != null ||
+                    i.OwnInventory?.FindItem(child => child == wanted || Planned(op, child) || Tidy.IsGiven(child, m) || Keeps(child),
+                        recursive: true) != null) { return Worth.Never; }
                 if (i == wanted || Planned(op, i) || !i.IsInteractable(m) || Tidy.IsGiven(i, m) || TakeGate.Judge(i) != PlayerFirstVerdict.Free) { return Worth.Never; }
             }
             bool medicine = ItemCatalog.Of(first)?.IsMedicine == true;

@@ -3,4 +3,18 @@
 <infotexts language="English" nowhitespace="false">
   <cwpline.stock.craft>We're short on [item]; I'll make [n] at the [machine].</cwpline.stock.craft>
   <cwpline.stock.ready>[player], the [item] you asked for is ready at the [machine].</cwpline.stock.ready>
+  <cwpline.order.kit>We have [have]/[need] of [item] for the voyage.</cwpline.order.kit>
+  <cwpline.order.missing>My loadout needs [item] and there’s no spare.</cwpline.order.missing>
+  <cwpline.order.quality>My [item] is quality [old]. We can make at least quality [new].</cwpline.order.quality>
+  <cwpline.order.value>My loadout rates [item] above my [old] by value ([new] vs [before]).</cwpline.order.value>
+  <cwpline.order.rank>My role calls for [item] ahead of the [old] I use now.</cwpline.order.rank>
+  <cwpline.order.ask>[why] We have the materials ([parts]). Make [item] ×[n]?</cwpline.order.ask>
+  <cwpline.order.stocked>I checked the medical kit. All [n] supplies are stocked for departure.</cwpline.order.stocked>
+  <cwpline.order.short>We’re short on [n] medical supplies, including [items]. No batch is ready to start.</cwpline.order.short>
+  <cwpline.order.changed>Plans or supplies changed. I’ll hold off on making [item].</cwpline.order.changed>
+  <cwpline.order.start>I’ll make the [item] requested by [who].</cwpline.order.start>
+  <cwpline.order.prepared>[item] is ready for the voyage.</cwpline.order.prepared>
+  <cwpline.order.ready>[who], your [item] is ready at the [machine].</cwpline.order.ready>
+  <cwpline.order.got>I picked up my [item]. Thanks.</cwpline.order.got>
+  <cwpline.outfit.stocked>I have no bag. May I take the [bag] with its supplies? It contains [items].</cwpline.outfit.stocked>
 </infotexts>

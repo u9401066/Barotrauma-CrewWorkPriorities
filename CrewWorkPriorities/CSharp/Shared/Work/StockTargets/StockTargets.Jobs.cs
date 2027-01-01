@@ -59,6 +59,9 @@ namespace CrewWorkPriorities
         /// <summary>The live jobs (the monitor, the live check, the decon bins).</summary>
         internal static IReadOnlyCollection<StockJob> Jobs => jobs.Values;
 
+        /// <summary>Only a real stock order joins the shortage, never the machine id or a player's unrelated order.</summary>
+        internal static string StockGoalKey(WorkKey key) => jobs.TryGetValue(key, out var job) ? job.TargetKey : null;
+
         /// <summary>The entity is not to be offered now (a job of it failed lately).</summary>
         internal static bool Skipped(Entity e, double now) => e != null && skip.TryGetValue(e, out double until) && now < until;
 

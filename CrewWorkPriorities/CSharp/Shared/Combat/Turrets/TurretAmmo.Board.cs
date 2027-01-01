@@ -77,7 +77,7 @@ namespace CrewWorkPriorities
         internal static void Publish(double now)
         {
             var gun = pending;
-            if (!ChoreBoard.On || !Config.Enabled || !Config.IsAuthority || gun == null || !combat || Waits(gun.Item) || !Needs(gun.Item)) { return; }
+            if (!ChoreBoard.On || !Config.Enabled || !Config.IsAuthority || gun == null || !Dispatching || Waits(gun.Item) || !Needs(gun)) { return; }
             var turret = gun.Item;
             var entry = EntryFor(turret, gun.Name);
             var s = states[turret];
@@ -96,8 +96,21 @@ namespace CrewWorkPriorities
             : ChoreBoard.Ship();
 
         /// <summary>The turret still needs the run Update chose: a loader slot to fill, fresh ammo aboard, not cooling after a failed run.</summary>
-        private static bool Needs(Item turret) =>
-            states.TryGetValue(turret, out var s) && s.Refill && s.Loader != null && s.Spare > 0 && GameClock.Now >= s.NoRunnerUntil;
+        private static bool Needs(Gunnery.Gun gun)
+        {
+            var turret = gun.Item;
+            if (turret.Removed || !states.TryGetValue(turret, out var s) || !s.Refill || s.Loader == null ||
+                s.Spare <= 0 || GameClock.Now < s.NoRunnerUntil) { return false; }
+            if (combat) { return gun.Gunner != null || gun.Busy; }
+            return Mine.preparing && Gunnery.SupplyPost(gun) && turret.Condition > 0f;
+        }
+
+        /// <summary>Preparing a post never puts the ship into combat or releases special ammunition.</summary>
+        internal static bool RunnerEnabled(bool enabled, bool fighting, bool preparing, bool board, bool crisis) =>
+            enabled && (fighting || (preparing && board && !crisis));
+
+        private static bool Dispatching => RunnerEnabled(Gunnery.Settings.AmmoRunner, combat, Mine.preparing, ChoreBoard.On,
+            DamageControl.Level >= 2 && !Gunnery.Balanced);
 
         /// <summary>
         /// The old runner test as an appraisal: able, not a gunner, aboard, can reach the loader, not fighting, not changing
@@ -111,6 +124,7 @@ namespace CrewWorkPriorities
             if (!ChoreBoard.Able(bot) || Gunnery.IsGunner(bot) || !WorldState.IsAboard(bot, Submarine.MainSub)) { return Appraisal.Blocked("不能去"); }
             if (!s.Loader.Item.IsInteractable(bot)) { return Appraisal.Blocked("碰不到裝填口"); }
             var manager = ManagerOf(bot);
+            if (Escort.HasActiveOrders(manager) || (WorldState.IsCaregiver(bot) && Gunnery.SeriousPatient())) { return Appraisal.Blocked("有指令或傷患要照顧"); }
             if (manager?.CurrentObjective is AIObjectiveCombat) { return Appraisal.Blocked("在戰鬥"); }
             if (Executor.Trips.Active(manager, out var busy) != null && (busy.Kind == GearKind.Dive || busy.Medical || Executor.Trips.PriorityFor(busy) >= RunPriority))
             {
@@ -138,7 +152,7 @@ namespace CrewWorkPriorities
         private static Actuation Act(Item turret, BoardLease lease)
         {
             var gun = pending;
-            if (!ChoreBoard.On || lease.Bot == null || gun == null || gun.Item != turret || Waits(turret) || !Needs(turret)) { return null; }
+            if (!ChoreBoard.On || !Dispatching || lease.Bot == null || gun == null || gun.Item != turret || Waits(turret) || !Needs(gun)) { return null; }
             if (!Begin(lease.Bot, turret, gun.Name, gun.Gunner, states[turret], lease) || RunOf(turret) is not Run run || run.Lease != lease) { return null; }
             pending = null;
             return ChoreBoard.Bound(run.Objective, (float)RunnerWait);
@@ -147,9 +161,9 @@ namespace CrewWorkPriorities
         /// <summary>Still wanted: the fight is on, and the run under way at this turret is the lease's, or the turret is the one Update chose.</summary>
         private static bool Wanted(Item turret)
         {
-            if (!ChoreBoard.On || !combat || turret.Removed) { return false; }
+            if (!ChoreBoard.On || !Dispatching || turret.Removed) { return false; }
             if (RunOf(turret) is Run run) { return run.Lease != null; }
-            return pending?.Item == turret && !Waits(turret) && Needs(turret);
+            return pending?.Item == turret && !Waits(turret) && Needs(pending);
         }
 
         /// <summary>

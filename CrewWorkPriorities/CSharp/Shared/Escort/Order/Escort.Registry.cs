@@ -85,9 +85,11 @@ namespace CrewWorkPriorities
         {
             var mates = new List<Character>();
             if (charge == null) { return mates; }
+            var station = MissionStation(charge, automatic: false);
             foreach (var c in Character.CharacterList)
             {
-                if (c == charge || c.Removed || c.IsDead || !c.IsHuman || !Sides.IsCrew(c) || !IsAway(c)) { continue; }
+                if (c == charge || c.Removed || c.IsDead || !c.IsHuman || !Sides.IsCrew(c) ||
+                    (!IsAway(c) && (station == null || RoomSub(c) != station))) { continue; }
                 if (Of(c)?.Charge == charge || Vector2.DistanceSquared(c.WorldPosition, charge.WorldPosition) < AIObjectiveEscort.TeamRange * AIObjectiveEscort.TeamRange) { mates.Add(c); }
             }
             return mates;
@@ -139,14 +141,18 @@ namespace CrewWorkPriorities
         internal static double DownedFor(Character charge, double now) =>
             downedSince.TryGetValue(charge, out double since) ? now - since : 0.0;
 
-        internal static void NoteTreating(Character patient)
+        internal static void NoteTreating(Character patient, Character hand)
         {
             if (treatedAt.Count > 64) { treatedAt.Clear(); }
-            treatedAt[patient] = GameClock.Now;
+            treatedAt[patient] = (hand, GameClock.Now);
         }
 
         /// <summary>Somebody out there was at it within the last seconds.</summary>
-        internal static bool TreatedLately(Character patient, double now) => treatedAt.TryGetValue(patient, out double at) && now - at < TreatMemory;
+        internal static bool TreatedLately(Character patient, double now) => treatedAt.TryGetValue(patient, out var entry) && now - entry.At < TreatMemory;
+
+        /// <summary>Only a candidate. The caller must verify the current objective and contact at the patient's side.</summary>
+        internal static Character LastHelper(Character patient) =>
+            treatedAt.TryGetValue(patient, out var entry) && GameClock.Now - entry.At < TreatMemory ? entry.Hand : null;
 
         internal static void GaveUpTreating(Character charge) => treatGaveUp[charge] = GameClock.Now;
 

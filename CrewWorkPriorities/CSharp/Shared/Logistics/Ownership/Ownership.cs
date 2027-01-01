@@ -73,7 +73,15 @@ namespace CrewWorkPriorities
         /// <summary>A player puts the item on a bot, or takes it off one (into his hands, a cabinet, onto the floor: Escort's Item.Drop prefix).</summary>
         internal static void NoteDressing(Item item, Character bot, Character player)
         {
-            if (item == null || bot == null || bot == player || player?.IsPlayer != true || !Config.IsManagedBot(bot)) { return; }
+            if (item == null || bot == null || player?.IsPlayer != true) { return; }
+            // Item.Drop reaches this hook before the original clears its holder. A long-carried kit needs
+            // a fresh timestamp on landing at the joined station. Never stamp every item inside the bag.
+            if (bot == player)
+            {
+                if (TakeGate.AtHome && TakeGate.PortableKit(item)) { NoteTouched(item, player); }
+                return;
+            }
+            if (!Config.IsManagedBot(bot)) { return; }
             NoteTouched(item, player);
             if (item.GetComponent<Barotrauma.Items.Components.Wearable>() != null || Weapons.IsWeapon(item) ||
                 // Not a syringe: a syringe gun takes those, and is no weapon.
@@ -127,8 +135,12 @@ namespace CrewWorkPriorities
                 if (byPlayer)
                 {
                     HomeScope.ClearOriginTags(item);
-                    NoteDressing(item, holder, user);
-                    NoteDressing(item, item.GetRootInventoryOwner() as Character, user);
+                    // This put was just recorded. Only a different character's equipment needs checking here.
+                    if (holder != user) { NoteDressing(item, holder, user); }
+                    if (item.GetRootInventoryOwner() is Character previous && previous != user && previous != holder)
+                    {
+                        NoteDressing(item, previous, user);
+                    }
                 }
                 if (HomeScope.Station == null) { return; }
                 if (byPlayer)

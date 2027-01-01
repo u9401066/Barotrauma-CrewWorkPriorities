@@ -17,6 +17,7 @@ namespace CrewWorkPriorities
         private sealed class CrewState : ModuleState
         {
             public const int Slot = 124;
+            public readonly BagConsent.Offers Bags = new BagConsent.Offers();
             public readonly HashSet<Item> wornOutNoted = new HashSet<Item>();
             public readonly HashSet<(Identifier, string)> unfitLogged = new HashSet<(Identifier, string)>();
             public readonly Dictionary<WearEntry, (float Floor, double Until)> floors = new Dictionary<WearEntry, (float, double)>();

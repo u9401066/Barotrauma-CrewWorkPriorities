@@ -52,14 +52,16 @@ namespace CrewWorkPriorities
         {
             normalWanted = normalPatient = false;
             normalRecipe = null;
+            Mine.direct = null;
             var (fabs, decons) = Fabrication.Machines();
             boardFabs = fabs;
             boardDecons = decons;
             if (now < idleUntil || (fabs.Count == 0 && decons.Count == 0)) { return; }
             normalWanted = Waiting(fabs, decons, now, out normalPatient);
-            if (ingredient != null) { return; }
-            foreach (var t in Targets(fabs))
+            var targets = ingredient == null ? Targets(fabs) : new List<Target>();
+            foreach (var t in targets)
             {
+                if (!RoutineAllowed(t)) { continue; }
                 if ((skip.TryGetValue(t.Item, out double until) && now < until) || !MayStart(started.GetValueOrDefault(t.Item), t.Need, MedicalKnowledge.IsReusable(t.Item))) { continue; }
                 normalWanted = true;
                 normalPatient |= t.Patient;
@@ -68,6 +70,8 @@ namespace CrewWorkPriorities
                     foreach (var r in prefab.FabricationRecipes.Values) { normalRecipe ??= r; }
                 }
             }
+            if (normalPatient) { SurveyDirect(targets, now); }
+            else { Mine.directNote = null; }
         }
 
         /// <summary>
@@ -116,10 +120,8 @@ namespace CrewWorkPriorities
         private static void PublishNormal()
         {
             var key = new WorkKey(WorkKind.Job, Submarine.MainSub.ID, (int)ErrandSource.Crafting);
-            float value = LeaseRules.ClassValue(WorkClass.Support);
             int site = boardFabs != null && boardFabs.Count > 0 ? boardFabs[0].Item.CurrentHull?.ID ?? 0 : 0;
-            var offer = new WorkOffer(key, "醫療用品：補做或取出", "MedicalCrafting", value, siteHull: site, cls: WorkClass.Support, ttl: 3f,
-                stake: new Stake(Layer.Rest, 0f, 0f, Weights.Default.DefaultWork, points: value));
+            var offer = NormalOffer(key, site, Mine.direct);
             BoardJobs.Publish(new BoardJob
             {
                 Offer = offer,
@@ -149,8 +151,12 @@ namespace CrewWorkPriorities
         private static Appraisal AppraiseNormal(Character bot, WorkOffer offer)
         {
             if (!bot.IsBot || !bot.IsMedic || !Config.IsManagedBot(bot) || !WorldState.IsAvailable(bot) || !HomeScope.IsHome(bot.Submarine)) { return Appraisal.Blocked("不是在船上的醫官"); }
+            // A held personal pickup rejects another GetItem and would put every medic on the empty-grant cooldown.
+            if (job == null && !normalPatient && StockTargets.AwaitingMedicine && bot.AIController is HumanAIController ai &&
+                Executor.Trips.Kept<AIObjectiveGetItem>(ai.ObjectiveManager, Priority)) { return Appraisal.Blocked("手上那趟先拿完"); }
             if (carrier != null && carrier != bot && GameClock.Now < carrierUntil) { return Appraisal.Blocked("材料在另一位醫官身上"); }
             if (Casualty.IsWounded(bot) || MedicalKnowledge.NeedsCare(bot)) { return Appraisal.Blocked("自己受傷"); }
+            if (offer.Needs == WorkNeeds.PatientMedicine && !ReadyForDirect(bot, offer)) { return Appraisal.Blocked("指定醫官或病患用藥需求已變更"); }
             if (!Takes(BoardDuty(bot), normalPatient, indirect: false)) { return Appraisal.Blocked("在顧病人或巡房（不是病人現在要的藥）"); }
             if (boardFabs == null || boardFabs.Count == 0) { return Appraisal.Blocked("沒有製造機"); }
             float walk = float.PositiveInfinity;
@@ -176,6 +182,10 @@ namespace CrewWorkPriorities
             var bot = lease.Bot;
             double now = GameClock.Now;
             if (!OnBoard || job != null || boardFabs == null || bot?.AIController is not HumanAIController ai || !MayCraft()) { return null; }
+            if (lease.Offer.Needs == WorkNeeds.PatientMedicine)
+            {
+                return StartDirect(lease, ai, now);
+            }
             if (!StartFor(bot, ai, BoardDuty(bot), boardFabs, boardDecons, now) || job == null)
             {
                 idleUntil = now + IdleAfterEmptyGrant;

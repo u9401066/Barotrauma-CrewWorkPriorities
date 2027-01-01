@@ -18,15 +18,26 @@ namespace CrewWorkPriorities
     internal static partial class Outfit
     {
         /// <summary>A crewmate who would gain clearly more from the item than this bot (<paramref name="gain"/>), or null.</summary>
-        private static Character BetterFor(Item item, Character character, float gain, double now)
+        private static Character BetterFor(Item item, Character character, float gain, double now, bool task = false)
         {
             var info = Info(item);
+            bool bag = info.Slot == InvSlotType.Bag;
+            if (bag && (ReservedBy(item) == character || item.GetRootInventoryOwner() == character)) { return null; }
+            int own = bag ? NeedOf(character, task || Departing(character)) : 0;
             foreach (var other in Character.CharacterList)
             {
                 if (!Teammate(other, character)) { continue; }
+                int need = 0;
+                if (bag)
+                {
+                    if (!BagPeer(character, other)) { continue; }
+                    bool departing = Departing(other);
+                    need = NeedOf(other, departing);
+                    if (need < own || !CanCollectBag(other, item, now, departing)) { continue; }
+                }
                 // 2.22.0.1 (fairyield): not for a crewmate who may not take it (it is kept for a fighter).
                 if (KeptAgainst(item, other) != null) { continue; }
-                if (Gain(other, item, info, now) is float theirs && theirs >= gain + 2f * Settings.Margin) { return other; }
+                if (Gain(other, item, info, now) is float theirs && (need > own || (theirs > gain && theirs >= gain + 2f * Settings.Margin))) { return other; }
             }
             return null;
         }
@@ -66,11 +77,13 @@ namespace CrewWorkPriorities
             foreach (var slot in open.Keys)
             {
                 var worn = inv.GetItemInLimbSlot(slot);
-                if (worn == null) { continue; }
+                if (worn == null || (slot == InvSlotType.Bag && Tidy.IsGiven(worn, character))) { continue; }
                 var info = Info(worn);
-                var takers = Character.CharacterList.Where(c => Teammate(c, character))
+                var takers = Character.CharacterList.Where(c => Teammate(c, character) && (slot != InvSlotType.Bag || BagPeer(character, c)))
                     .Select(c => (To: c, Gain: Gain(c, worn, info, now, handed: true) ?? 0f, Front: Fighter(c, out _) && Protects(worn, c.Inventory?.GetItemInLimbSlot(slot))))
-                    .Where(t => t.Gain >= 2f * Settings.Margin).OrderByDescending(t => t.Front).ThenByDescending(t => t.Gain).ToList();
+                    .Where(t => t.Gain > 0f && t.Gain >= 2f * Settings.Margin).OrderByDescending(t => t.Front)
+                    .ThenByDescending(t => slot == InvSlotType.Bag ? NeedOf(t.To, Departing(t.To)) : 0)
+                    .ThenByDescending(t => t.Gain).ToList();
                 if (takers.Count == 0) { continue; }
                 var (alternative, score) = BestOther(character, profile, slot, worn, floors[slot], state, now);
                 foreach (var (to, gain, _) in takers)
@@ -176,6 +189,7 @@ namespace CrewWorkPriorities
                 if (KeptForFighters(item, character)) { continue; }
                 float score = Score(character, item, info);
                 if (score <= bestScore) { continue; }
+                if (slot == InvSlotType.Bag && BetterFor(item, character, score - Current(character, worn), now) != null) { continue; }
                 best = item;
                 bestScore = score;
             }

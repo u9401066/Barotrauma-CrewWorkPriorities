@@ -140,7 +140,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static float SuitabilityFor(Identifier item, ItemPrefab prefab, Identifier affliction, CharacterHealth health = null)
         {
-            if (prefab == null || !AfflictionPrefab.Prefabs.TryGet(affliction, out var aff)) { return 0f; }
+            if (prefab == null || !AfflictionPrefab.Prefabs.TryGet(affliction, out var aff) ||
+                MedicalKnowledge.ExcludedByTable(item, affliction)) { return 0f; }
             float declared = Math.Max(prefab.GetTreatmentSuitability(aff.Identifier), prefab.GetTreatmentSuitability(aff.AfflictionType));
             return declared > 0f ? declared : MedicalKnowledge.OwnEffect(aff, item, health, null);
         }

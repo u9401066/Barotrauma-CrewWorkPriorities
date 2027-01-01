@@ -18,10 +18,31 @@ namespace CrewWorkPriorities
         /// <summary>Wired by App: active treatment that has taken over from the Treat lease.</summary>
         internal static Func<Character, Character> Bedside;
 
+        /// <summary>Each role needs its exact key. A job such as closing an incision also targets the patient.</summary>
+        internal static bool SeparateRole(WorkKey key) =>
+            key.Kind is WorkKind.Treat or WorkKind.Help or WorkKind.Carry or WorkKind.Extract ||
+            (key.Kind == WorkKind.Job && key.Target > 0 && key.Target <= ushort.MaxValue && Entity.FindEntityByID((ushort)key.Target) is Character);
+
+        /// <summary>A real handoff or observed treatment, even when the primary offer has just ended.</summary>
+        internal static Character PrimaryHand(Character p) =>
+            p == null || p.Removed || p.IsDead ? null : Bedside?.Invoke(p) ?? PlayerWatch.Treating(p);
+
         /// <summary>Only the patient's primary offer. Its runner or a second patient's offer still needs a separate hand.</summary>
         internal static Character TreatmentHand(in WorkOffer o) =>
-            o.Key.Kind == WorkKind.Treat && o.Key.Sub == 0 && o.Key.Target > 0 && o.Key.Target <= ushort.MaxValue &&
-            Entity.FindEntityByID((ushort)o.Key.Target) is Character p ? Bedside?.Invoke(p) : null;
+            PrimaryPatient(o.Key) is Character p ? PrimaryHand(p) : null;
+
+        private static Character PrimaryPatient(WorkKey key) =>
+            key.Kind == WorkKind.Treat && key.Sub == 0 && key.Target > 0 && key.Target <= ushort.MaxValue
+                ? Entity.FindEntityByID((ushort)key.Target) as Character : null;
+
+        /// <summary>An escort can reach the patient between publication and the solve. Keep lease-backed rescues in the solver.</summary>
+        internal static Func<Character, Character> EscortRescuer;
+        internal static bool ReadOnlyNow(in WorkOffer o) =>
+            o.Advisory || (PrimaryPatient(o.Key) is Character p && EscortRescuer?.Invoke(p) != null);
+
+        /// <summary>Exact assignment or a bedside takeover of primary care. A shared target alone proves neither.</summary>
+        internal static bool CoveredRole(in WorkOffer o) =>
+            LeaseDoes(Leases.Holder(o.Key), o) || TreatmentHand(o) != null;
 
         /// <summary>Vanilla's tag of a fire extinguisher.</summary>
         private static readonly Identifier ExtinguisherTag = "fireextinguisher".ToIdentifier();
@@ -31,6 +52,7 @@ namespace CrewWorkPriorities
         {
             if (TreatmentHand(o) is Character hand) { return $"{hand.Name} 治療中"; }
             if (Leases.Holder(o.Key) is BoardLease holder && LeaseDoes(holder, o)) { return $"{holder.Bot?.Name} 的租約"; }
+            if (SeparateRole(o.Key)) { return null; }
             foreach (var l in Leases.Table)
             {
                 if (LeaseDoes(l, o)) { return $"{l.Bot?.Name} 的租約"; }
@@ -50,11 +72,12 @@ namespace CrewWorkPriorities
         /// <summary>Only an active, able holder can cover a casualty. A parked assignment still needs another hand.</summary>
         internal static Character CareHolder(BoardLease lease) =>
             lease != null && lease.Live && lease.State != LeaseState.Parked &&
-            lease.Bot is Character c && !c.Removed && !c.IsDead && !c.IsIncapacitated ? c : null;
+            lease.Bot is Character c && Config.IsManagedBot(c) && !c.IsIncapacitated && !c.IsUnconscious ? c : null;
 
         /// <summary>A live lease does the offer's work (same kind and target; a damage-control duty: the same duty).</summary>
         internal static bool LeaseDoes(BoardLease l, in WorkOffer o) =>
-            l != null && l.Live && WorkKey.SameWork(l.Key, o.Key) && (o.Key.Kind != WorkKind.Treat || CareHolder(l) != null);
+            l != null && l.Live && WorkKey.SameWork(l.Key, o.Key) &&
+            (!SeparateRole(o.Key) || (l.Key.Equals(o.Key) && CareHolder(l) != null));
 
         /// <summary>
         /// What a bot's current work aims at (Executor.AimOf) is the offer's work: a fire's room for a fire; its target for
@@ -63,7 +86,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool AimDoes(Entity aim, in WorkOffer o)
         {
-            if (aim == null) { return false; }
+            if (aim == null || SeparateRole(o.Key)) { return false; }
             if (o.Key.Kind == WorkKind.FireTeam) { return aim is Hull room && room.ID == o.Key.Target; }
             if (aim is not Hull && aim.ID == o.Key.Target) { return true; }
             if ((o.Needs & WorkNeeds.Welder) == 0 || aim is not Gap gap) { return false; }
@@ -77,7 +100,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool PlayerDoes(Character p, in WorkOffer o)
         {
-            if (p == null) { return false; }
+            if (p == null || SeparateRole(o.Key)) { return false; }
             if (o.Key.Kind == WorkKind.FireTeam) { return p.CurrentHull?.ID == o.Key.Target && Extinguishing(p); }
             int at = PlayerWatch.DoingTarget(p);
             if (at == 0) { return false; }

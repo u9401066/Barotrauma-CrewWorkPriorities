@@ -7,17 +7,28 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class StationAlarm
     {
-        /// <summary>The station defence is not quiet.</summary>
-        internal static bool On { get => Mine.On; private set => Mine.On = value; }
+        /// <summary>The station may remain under guard after the ship leaves.</summary>
+        internal static bool AtStation { get => Mine.AtStation; private set => Mine.AtStation = value; }
+        private static bool EnemyAtStation { get => Mine.EnemyAtStation; set => Mine.EnemyAtStation = value; }
+
+        /// <summary>Only a shared home extends a station alarm to the ship's own work.</summary>
+        internal static bool Applies(bool active, bool shared, bool stationWork) => active && (shared || stationWork);
+
+        /// <summary>The ship's general alarm for chores and equipment.</summary>
+        internal static bool On => Applies(AtStation, HomeScope.IsHome(HomeScope.Station), false);
+
+        /// <summary>Station-side work also stops for a local alarm after undocking.</summary>
+        internal static bool At(Barotrauma.Submarine sub) =>
+            Applies(AtStation, HomeScope.IsHome(HomeScope.Station), sub != null && sub == HomeScope.Station);
 
         /// <summary>2.26.2: an enemy is still about (not only the wounded, the fires and the leaks he left): what weapons are drawn for.</summary>
-        internal static bool Threat { get => Mine.Threat; private set => Mine.Threat = value; }
+        internal static bool Threat => EnemyAtStation && On;
 
         /// <summary>The station defence's state changed (its only writer).</summary>
         internal static void Set(bool on, bool threat)
         {
-            On = on;
-            Threat = threat;
+            AtStation = on;
+            EnemyAtStation = threat;
         }
     }
 }

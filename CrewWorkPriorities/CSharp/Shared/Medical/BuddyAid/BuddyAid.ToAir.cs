@@ -82,6 +82,12 @@ namespace CrewWorkPriorities
         private static bool Breathable(Hull hull) =>
             hull != null && !hull.Removed && Breathable(hull.OxygenPercentage, hull.WaterPercentage, hull.FireSources.Count > 0, hull.LethalPressure > 0f, Settings.Breathe);
 
+        /// <summary>A cached destination must still be usable by the current rescuer.</summary>
+        private static bool CanDragTo(Hull from, Hull to, bool local, Character rescuer) =>
+            to != from && Patients.TransferAllowed(local, from, to) && HomeScope.IsLifeHome(to.Submarine) && Breathable(to) &&
+            (rescuer?.AIController as HumanAIController)?.UnreachableHulls?.Contains(to) != true &&
+            !float.IsPositiveInfinity(HullChart.Seconds(from, to));
+
         /// <summary>
         /// The best breathable room of home to the patient (<see cref="HomeScope.RankBreathable"/>: the nearest, the
         /// patient's own place first) that can be walked to (on the patient's sub or one docked to it: never across open
@@ -89,19 +95,19 @@ namespace CrewWorkPriorities
         /// </summary>
         private static (Hull Hull, float Distance) NearestAir(Character patient, Character rescuer, double now)
         {
-            if (airTargets.TryGetValue(patient, out var cached) && now - cached.At < AirCacheTime && (cached.Hull == null || Breathable(cached.Hull)))
+            bool local = Patients.StaysInPlace(patient);
+            if (airTargets.TryGetValue(patient, out var cached) && now - cached.At < AirCacheTime &&
+                (cached.Hull == null || CanDragTo(patient.CurrentHull, cached.Hull, local, rescuer)))
             {
                 return (cached.Hull, cached.Distance);
             }
-            var unreachable = (rescuer?.AIController as HumanAIController)?.UnreachableHulls;
             var here = patient.Submarine;
             var place = HomeScope.PlaceOf(here);
             Hull best = null;
             float bestDistance = float.PositiveInfinity, bestRank = float.PositiveInfinity;
             foreach (var hull in Hull.HullList)
             {
-                if (hull == patient.CurrentHull || hull.Submarine == null || here == null || !Breathable(hull) || !HomeScope.IsLifeHome(hull.Submarine) || !hull.Submarine.IsConnectedTo(here)) { continue; }
-                if (unreachable != null && unreachable.Contains(hull)) { continue; }
+                if (!CanDragTo(patient.CurrentHull, hull, local, rescuer)) { continue; }
                 bool blocked = blockedRooms.TryGetValue((patient, hull), out double until) && now < until;
                 float distance = Vector2.Distance(patient.WorldPosition, hull.WorldPosition);
                 float rank = HomeScope.RankBreathable(distance, HomeScope.PlaceOf(hull.Submarine) == place, hull.OxygenPercentage, Settings.Breathe, blocked);
@@ -138,7 +144,13 @@ namespace CrewWorkPriorities
                 assigned.TryGetValue(__instance, out var mine);
                 // 2.22.9 (D1, rescueboard retired): the drag to air is the first step of the patient's Treat lease (vanilla's
                 // rescue does it; the plan publishes the patient's one Carry offer), so nothing more is published here.
-                if (mine != null && current == mine && Breathable(mine)) { return; }
+                if (mine != null && current == mine)
+                {
+                    if (CanDragTo(room, mine, Patients.StaysInPlace(patient), rescuer)) { return; }
+                    __instance.safeHull = null;
+                    assigned.Remove(__instance);
+                    airTargets.Remove(patient);
+                }
                 // Vanilla's own room is never a real choice: its search finds none, and after a failed drag it sets the
                 // rescuer's own room (a reset, when the rescue was put aside, clears it: no failure).
                 if (mine != null && current != null && current != mine)

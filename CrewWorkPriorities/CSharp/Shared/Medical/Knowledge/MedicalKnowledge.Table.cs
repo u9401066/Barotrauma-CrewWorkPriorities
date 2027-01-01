@@ -163,6 +163,8 @@ namespace CrewWorkPriorities
             {
                 foreach (var item in items)
                 {
+                    // A future override can gain or lose an effect while keeping its package and identifier.
+                    if (e.Attribute("backed") is XAttribute evidence && (bool)evidence != Backed(item, c.Prefab)) { continue; }
                     Add(c, new Remedy
                     {
                         Item = item,

@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
             if (hasT && (offer.Needs & WorkNeeds.Far) != 0 && !(offer.Class <= WorkClass.Ship && untethered == 0)) { return Block.Tether; }
             if (!hasC || ownC) { return Block.None; }
             if (hold == LeaseHold.Reserve) { return Block.Reserve; }
-            if (cur.Hold == LeaseHold.Reserve) { return LeaseRules.BreaksReserve(offer) ? Block.None : Block.Reserve; }
+            if (cur.Hold == LeaseHold.Reserve) { return LeaseRules.MayPauseReserve(offer, cur) ? Block.None : Block.Reserve; }
             if (LeaseRules.TenureHolds(offer, cur, now)) { return Block.Tenure; }
             return LeaseRules.WorthOf(offer, ClearingHouse.Horizon) > LeaseRules.HeldWorth(cur) ? Block.None : Block.Busy;
         }

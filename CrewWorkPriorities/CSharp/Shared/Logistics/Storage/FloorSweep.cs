@@ -289,7 +289,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority || item == null || item.Removed || item.ParentInventory != null) { return null; }
             if (character.AIController is not HumanAIController ai || character.Inventory is not CharacterInventory inv || character.LockHands) { return null; }
-            if (ClearOf(item) != null || BoardJobs.Busy(KeyOf(item)) || Carried(item)) { return $"{item.Name} 擋路，已經有人去搬"; }
+            if (Moving(item) || Storage.UsingCrate(item) || Carried(item)) { return $"{item.Name} 擋路，已經有人去搬"; }
             if (!CanCarry(character, inv, item)) { return null; }
             var manager = ai.ObjectiveManager;
             var current = manager.CurrentObjective;

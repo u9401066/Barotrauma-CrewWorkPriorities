@@ -67,4 +67,16 @@
   <!-- 2.22.10 recheck 4 (r4a-2): someone could go, but the board found it not worth it now: no gain now / the stock is the largest cost. -->
   <cwpline.why.notnow>まだ急ぎではない</cwpline.why.notnow>
   <cwpline.why.costly>貴重な物資を使ってしまう</cwpline.why.costly>
+  <cwpline.assault.station>敵対拠点</cwpline.assault.station>
+  <cwpline.assault.ship>敵潜水艦</cwpline.assault.ship>
+  <cwpline.assault.hold>危険と留守番の確認まで待機を。</cwpline.assault.hold>
+  <cwpline.assault.check>出発前に点呼と帰路の確認を。</cwpline.assault.check>
+  <cwpline.assault.issue> あと [n] 人分不足。銃と対応する予備弾を確認してください。</cwpline.assault.issue>
+  <cwpline.assault.suggest> 護衛には [names] を推薦します。ご指示を。</cwpline.assault.suggest>
+  <cwpline.assault.brief>[who]、[site]への出動報告です。護衛 [have]/[need] 名。武器庫に銃 [guns] 丁（装填済み [ready] 丁）、弾 [rounds] 発と弾倉 [mags] 個。さらに [sets] 名分を支給可能。弾薬 [unknown] 点は未確認です。[hold][tip]</cwpline.assault.brief>
+  <cwpline.assault.suit>まず深度に合った潜水服を着てください。</cwpline.assault.suit>
+  <cwpline.assault.air>酸素を確認し、帰りの分を残してください。</cwpline.assault.air>
+  <cwpline.assault.armor>胴体の防護強化を勧めます。</cwpline.assault.armor>
+  <cwpline.assault.helmet>ヘルメットの着用を勧めます。</cwpline.assault.helmet>
+  <cwpline.assault.gun>武器と対応する予備弾を手元に。</cwpline.assault.gun>
 </infotexts>

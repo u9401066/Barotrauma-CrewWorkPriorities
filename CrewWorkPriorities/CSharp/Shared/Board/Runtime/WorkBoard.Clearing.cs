@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
             foreach (var entry in WorkFeed.Live())
             {
                 // 2.21.1 (S1): an open, read-only offer is only seen (the backlog counts it), never bid on, granted or sequenced.
-                if (entry.State == FeedState.Blocked || entry.Offer.Advisory) { continue; }
+                if (entry.State == FeedState.Blocked || OpenWork.ReadOnlyNow(entry.Offer)) { continue; }
                 var offer = entry.Offer;
                 var kind = offer.Key.Kind;
                 var spec = Executor.Spec(kind);
@@ -93,6 +93,7 @@ namespace CrewWorkPriorities
             {
                 if (BudgetDropped(i)) { continue; }
                 var g = plan.Grants[i];
+                if (WorkFeed.TryGet(g.Key, out var current) && current.Rule.Wait() != null) { continue; }
                 LastGrants[g.Key] = g;
                 if (i < plan.Layers.Count) { grantLayers[g.Key] = plan.Layers[i]; }
                 try { Grant(g, bots); }
@@ -193,7 +194,7 @@ namespace CrewWorkPriorities
             {
                 if (offer.PinnedTo != 0 && bot.ID != offer.PinnedTo) { continue; }
                 if (stationOnly && !HomeScope.InStation(bot)) { continue; }
-                try { if (Roster.WhyNot(bot, AskedOf(bot, holding, need)) == null) { candidates.Add(bot); } }
+                try { if (Roster.WhyNot(bot, AskedOf(bot, holding, need), renewing: holding?.Bot == bot) == null) { candidates.Add(bot); } }
                 catch (Exception e) { Strike(key.Kind, e); return -1; }
             }
             scopedNow = scope ? DockScope(offer) : 0;
@@ -298,7 +299,8 @@ namespace CrewWorkPriorities
         /// <summary>One grant of the plan: a lease for a kind that is on, a shadow line for one in shadow.</summary>
         private static void Grant(PlanGrant g, IReadOnlyList<Character> bots)
         {
-            if (!WorkFeed.TryGet(g.Key, out var entry) || !entry.IsLive) { return; }
+            if (!WorkFeed.TryGet(g.Key, out var entry) || !entry.IsLive || entry.State == FeedState.Blocked ||
+                entry.Rule.Wait() != null || OpenWork.ReadOnlyNow(entry.Offer)) { return; }
             var offer = entry.Offer;
             var kind = g.Key.Kind;
             Character bot = null;
@@ -328,7 +330,7 @@ namespace CrewWorkPriorities
                 if (real.Declines && !Leases.Floor(offer, alternatives)) { VoiceDecline(bot, offer, real); }
                 if (!g.Drafted) { verdict = real; }
             }
-            string reason = $"{(string.IsNullOrEmpty(g.Reason) ? "出價最高" : g.Reason)}（{seconds:0} 秒到）{(g.RunnerUp != 0 ? $"｜次佳：{Journal.NameOf(g.RunnerUp)}" : "")}";
+            string reason = $"{(string.IsNullOrEmpty(g.Reason) ? "全隊配對" : g.Reason)}（{seconds:0} 秒到）{(g.RunnerUp != 0 ? $"｜其他人：{Journal.NameOf(g.RunnerUp)}" : "")}";
             if (grantLayers.TryGetValue(g.Key, out var layer)) { reason += $"｜{LayerWords(layer)}"; }
             // 2.22.6.1 (H4 logging): a hand-over's line says why the old holder lost it (its block in the clearing's matrix).
             if (g.Holder != 0 && g.Holder != bot.ID && g.HolderWhy.Length > 0) { reason += $"｜原本 {Journal.NameOf(g.Holder)}：{g.HolderWhy}"; }

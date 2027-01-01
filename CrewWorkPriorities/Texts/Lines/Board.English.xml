@@ -67,4 +67,16 @@
   <!-- 2.22.10 recheck 4 (r4a-2): someone could go, but the board found it not worth it now: no gain now / the stock is the largest cost. -->
   <cwpline.why.notnow>it isn't urgent yet</cwpline.why.notnow>
   <cwpline.why.costly>it would use up scarce supplies</cwpline.why.costly>
+  <cwpline.assault.station>hostile station</cwpline.assault.station>
+  <cwpline.assault.ship>enemy vessel</cwpline.assault.ship>
+  <cwpline.assault.hold> Hold for a risk and watch check.</cwpline.assault.hold>
+  <cwpline.assault.check> Check the roster and return route before leaving.</cwpline.assault.check>
+  <cwpline.assault.issue> We’re [n] kits short. Check guns and matching spares.</cwpline.assault.issue>
+  <cwpline.assault.suggest> I recommend [names] for guard duty. Awaiting orders.</cwpline.assault.suggest>
+  <cwpline.assault.brief>[who], [site] detail. Guards assigned [have]/[need]. Armory has [guns] guns ([ready] loaded), [rounds] loose rounds and [mags] magazines. We can equip [sets] more. [unknown] ammo items unverified.[hold][tip]</cwpline.assault.brief>
+  <cwpline.assault.suit> Suit up for this depth first.</cwpline.assault.suit>
+  <cwpline.assault.air> Check oxygen and keep enough for the swim back.</cwpline.assault.air>
+  <cwpline.assault.armor> Consider better body armor.</cwpline.assault.armor>
+  <cwpline.assault.helmet> Put on a helmet first.</cwpline.assault.helmet>
+  <cwpline.assault.gun> Keep a weapon and matching spare ammo handy.</cwpline.assault.gun>
 </infotexts>

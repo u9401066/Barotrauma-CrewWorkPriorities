@@ -99,6 +99,34 @@ namespace CrewWorkPriorities
         private static Dictionary<Character, (Character Patient, double At)> saving => Mine.saving;
         private static Dictionary<Character, double> gunNoted => Mine.gunNoted;
 
+        /// <summary>A live escort rescue at the patient. An old dose, an order or a trip for supplies does not hold the case.</summary>
+        internal static Character EscortHand(Character patient)
+        {
+            if (patient == null || patient.Removed || patient.IsDead) { return null; }
+            var hand = patient.SelectedBy ?? Escort.LastHelper(patient);
+            return EscortAtSide(hand, patient) ? hand : null;
+        }
+
+        internal static bool EscortAtSide(Character c, Character patient)
+        {
+            if (patient == null || patient.Removed || patient.IsDead || c == null || c == patient || c.Removed || c.IsDead || c.IsIncapacitated ||
+                c.AIController is not HumanAIController ai || ai.ObjectiveManager.CurrentObjective is not AIObjectiveEscort escort ||
+                escort.Abandon || !Config.IsManagedBot(c)) { return false; }
+            if (escort.Watching(patient)) { return true; }
+            if (escort.Treating != patient || escort.SubObjectives.FirstOrDefault() is not AIObjectiveRescue rescue || rescue.Target != patient ||
+                rescue.SourceObjective != escort || rescue.Abandon) { return false; }
+            bool held = c.SelectedCharacter == patient && patient.SelectedBy == c;
+            bool free = c.SelectedCharacter == null && patient.SelectedBy == null;
+            if (!EscortContact(rescue.SubObjectives.Any(), held, free, c.CurrentHull != null && c.CurrentHull == patient.CurrentHull,
+                Vector2.DistanceSquared(c.WorldPosition, patient.WorldPosition))) { return false; }
+            // A nearby helper cannot cover an arrest while nobody is actually resuscitating the patient.
+            return Resuscitation.UncoveredArrest(patient) == null || Resuscitation.CprWithin(patient, 1.5);
+        }
+
+        /// <summary>AIObjectiveRescue.Act uses 200 px for interaction. Between doses stay within the closer handoff range.</summary>
+        internal static bool EscortContact(bool childBusy, bool held, bool free, bool sameRoom, float distanceSquared) =>
+            !childBusy && (held ? distanceSquared <= 200f * 200f : free && sameRoom && distanceSquared <= Patients.HandoffRange * Patients.HandoffRange);
+
         /// <summary>Who the bot is currently treating (null if it isn't doing first aid right now).</summary>
         public static Character RescueTarget(HumanAIController ai) =>
             ai.ObjectiveManager.CurrentObjective is AIObjectiveRescueAll all && all.SubObjectives.FirstOrDefault() is AIObjectiveRescue rescue

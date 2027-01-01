@@ -44,6 +44,9 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>As in StationWant, use the last station survey. A sub's reactor never creates a station reserve.</summary>
+        internal static int StationReactors => look.Reactors;
+
         /// <summary>The balance's air and generator fuel for the station's machines (none: no such machine).</summary>
         internal static IReadOnlyList<SpareLine> SpareLines =>
             table.Where(r => r.Machines > 0).Select(r => new SpareLine(r.Tier == BalanceTier.Air, r.Name.Zh, r.Station.Have, r.Station.Want, r.Machines, r.Stuck)).ToList();

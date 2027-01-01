@@ -2,6 +2,10 @@
 <!-- 2.24.0: the crew's lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="Latinamerican Spanish" nowhitespace="false">
+  <!-- App/BoardKinds.Goals.cs -->
+  <cwptext.3cd24b4a>Esperando que alguien se encargue del nido</cwptext.3cd24b4a>
+  <cwptext.841b0f73>Esperando a que se levante el aislamiento por inundación</cwptext.841b0f73>
+  <cwptext.ab069631>Esperando el cambio de equipo</cwptext.ab069631>
   <!-- App/BoardKinds.Logistics.cs -->
   <cwptext.9e7d1a1c>Conversación en persona</cwptext.9e7d1a1c>
   <!-- App/Incidents/EnemyVessel.cs -->
@@ -113,6 +117,7 @@
   <cwptext.378a6292>quien lo pidió ha caído o ya no está</cwptext.378a6292>
   <cwptext.861274a2>más de 60 segundos</cwptext.861274a2>
   <cwptext.a4c87742>quien lo pidió ya no está en esa tarea</cwptext.a4c87742>
+  <cwptext.d6998f4c>Cambió la posición de cobertura</cwptext.d6998f4c>
   <cwptext.fe3ca57b>cubrir a [0] ([1])</cwptext.fe3ca57b>
   <!-- Board/Minds/Minds.Tick.cs -->
   <cwptext.69c02f52>la toma de decisiones individual está desactivada</cwptext.69c02f52>
@@ -502,6 +507,7 @@
   <cwptext.3d9c1d76>en combate</cwptext.3d9c1d76>
   <cwptext.5f80a93c>atendiendo algo más importante</cwptext.5f80a93c>
   <cwptext.87fdf4d0>no alcanza el cargador</cwptext.87fdf4d0>
+  <cwptext.cc8bacc0>Hay órdenes o pacientes pendientes</cwptext.cc8bacc0>
   <cwptext.d8ba70ee>ya lo trae otra persona</cwptext.d8ba70ee>
   <cwptext.f2eec52c>llevar munición: [0]</cwptext.f2eec52c>
   <!-- Combat/Turrets/TurretAmmo.Runner.cs -->
@@ -993,14 +999,12 @@
   <cwptext.b419f061>demasiados enemigos ([0])</cwptext.b419f061>
   <!-- Escort/Objective/AIObjectiveEscort.Evaluate.cs -->
   <cwptext.3e725f1d>¡Recibido! Seré tu [0], primero voy por mi equipo.</cwptext.3e725f1d>
+  <cwptext.411a76e7>[0], te acompañaré como [1] cuando salgas[2].</cwptext.411a76e7>
   <cwptext.55acccab>[0], voy contigo ([1]).</cwptext.55acccab>
   <cwptext.6cef4074>Ya estamos de vuelta. Voy a guardar los [0] objetos que traje.</cwptext.6cef4074>
   <cwptext.9bb4f878> (no está a bordo o no se puede alcanzar: [0])</cwptext.9bb4f878>
-  <cwptext.e61caca0>[0], todo listo por parte de tu [1][2]. Te seguiré cuando salgas.</cwptext.e61caca0>
   <!-- Escort/Objective/AIObjectiveEscort.Field.cs -->
   <cwptext.11c45078>¡[0], no consigo salir de [1], estoy buscando la manera!</cwptext.11c45078>
-  <!-- Escort/Objective/AIObjectiveEscort.Follow.cs -->
-  <cwptext.f3ca59e6>¡[0], no encuentro un traje de buceo en buen estado, no puedo acompañarte!</cwptext.f3ca59e6>
   <!-- Escort/Objective/AIObjectiveEscort.Formation.cs -->
   <cwptext.1ce98c90>[0] enemigos (el más cercano es [1])</cwptext.1ce98c90>
   <cwptext.26f942fd>se han ido</cwptext.26f942fd>
@@ -1032,6 +1036,8 @@
   <cwptext.80f9023f>Tengo la mochila llena, no me cabe el mineral que hay aquí. Si quieres que lo lleve al submarino, dame la orden de minar.</cwptext.80f9023f>
   <cwptext.b5fc8378>No tengo cortador, así que no puedo extraer mineral, pero sí recoger plantas a mano.</cwptext.b5fc8378>
   <cwptext.bd6e0d11>Se acabó [1] en mi [0], no puedo extraer mineral.</cwptext.bd6e0d11>
+  <!-- Escort/Objective/AIObjectiveEscort.Suit.cs -->
+  <cwptext.f3ca59e6>¡[0], no encuentro un traje de buceo en buen estado, no puedo acompañarte!</cwptext.f3ca59e6>
   <!-- Escort/Objective/AIObjectiveEscort.Threats.cs -->
   <cwptext.0172b725>¡[0] tiene veneno paralizante en el cuerpo, [1] no llevamos antídoto y el submarino está a [2] m! ¡De vuelta al submarino, ya!</cwptext.0172b725>
   <cwptext.0b79b8d9>¡Cuidado! ¡[1] en dirección [0]!</cwptext.0b79b8d9>
@@ -1734,6 +1740,7 @@
   <cwptext.61c69384>[0] bloquea el paso, voy a apartarlo.</cwptext.61c69384>
   <!-- Logistics/Storage/Storage.Access.cs -->
   <cwptext.17c459d4>[0] está a punto de ponérselo</cwptext.17c459d4>
+  <cwptext.1d059ced>Ya fueron por suministros</cwptext.1d059ced>
   <cwptext.3a37039c>todos los armarios adecuados están llenos o cerrados. Primero libera espacio o abre uno</cwptext.3a37039c>
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwptext.0523fd31>para vender: [0]</cwptext.0523fd31>
@@ -1761,8 +1768,11 @@
   <!-- Logistics/Storage/Storage.Refill.cs -->
   <cwptext.0bb1e9dd>necesita corriente y conexión a un generador de oxígeno o a un conducto de ventilación</cwptext.0bb1e9dd>
   <cwptext.2115226a>averiado o bajo el agua</cwptext.2115226a>
+  <cwptext.7fa9c4f0>Flujo de oxígeno bloqueado</cwptext.7fa9c4f0>
   <cwptext.847b2e4e>necesita conexión a un generador de oxígeno o a un conducto de ventilación</cwptext.847b2e4e>
+  <cwptext.a0829939>Voltaje insuficiente en el soporte de botellas y el generador de oxígeno</cwptext.a0829939>
   <cwptext.cdac5c56>necesita corriente</cwptext.cdac5c56>
+  <cwptext.e3fed053>Voltaje insuficiente en el generador de oxígeno</cwptext.e3fed053>
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwptext.0f4a7aff>Voy a reunir [0] en un mismo armario.</cwptext.0f4a7aff>
   <cwptext.34bae664>[0] está a punto de agotarse, me lo llevo para [1].</cwptext.34bae664>
@@ -1924,8 +1934,8 @@
   <cwptext.60d3b12e>una integración indica que los bots no lo usan así</cwptext.60d3b12e>
   <cwptext.6d559a52>al otro lado del muelle, ya viene de camino</cwptext.6d559a52>
   <cwptext.78050e03>pertenece al puesto avanzado</cwptext.78050e03>
-  <cwptext.7d566c19>no llevo nada útil encima ni hay nada a mi alcance a bordo: [0]</cwptext.7d566c19>
   <cwptext.7db2c39f>no alivia esta afección</cwptext.7db2c39f>
+  <cwptext.8508865f>Cambiaron las condiciones del tratamiento. Esperando una nueva evaluación.</cwptext.8508865f>
   <cwptext.c43630a6>se desconoce el grupo sanguíneo, solo se puede usar O- y no hay a bordo</cwptext.c43630a6>
   <cwptext.c448fcf3>se encuentra junto a una fuente de peligro</cwptext.c448fcf3>
   <cwptext.d3019fae>no se conoce ningún tratamiento[0]</cwptext.d3019fae>
@@ -2299,7 +2309,7 @@
   <cwptext.99d994d2>lleva un escáner de salud portátil</cwptext.99d994d2>
   <!-- Medical/Supplies/MedicalCrafting.Board.cs -->
   <cwptext.12e951b7>atiende a un paciente o hace la ronda (el paciente no necesita ahora ese medicamento)</cwptext.12e951b7>
-  <cwptext.5304213c>suministros médicos: fabricar o recoger</cwptext.5304213c>
+  <cwptext.2fcf3e02>Cambió el médico asignado o el medicamento que necesita el paciente</cwptext.2fcf3e02>
   <cwptext.e241ea02>no es un médico a bordo</cwptext.e241ea02>
   <cwptext.e9ad30cf>no puede llegar al fabricador</cwptext.e9ad30cf>
   <cwptext.f56b42f3>no hay fabricador</cwptext.f56b42f3>
@@ -2314,6 +2324,8 @@
   <cwptext.b3dc5172>tarda demasiado en hacerlo</cwptext.b3dc5172>
   <cwptext.b7490b67>es el paciente</cwptext.b7490b67>
   <cwptext.dfe14edb>se ocupa de salvar a alguien o al submarino</cwptext.dfe14edb>
+  <!-- Medical/Supplies/MedicalCrafting.Jobs.cs -->
+  <cwptext.d3f910f7>Recoger</cwptext.d3f910f7>
   <!-- Medical/Supplies/MedicalCrafting.Plans.cs -->
   <cwptext.05706983>la salida del fabricador está llena (alguien debe vaciarla)</cwptext.05706983>
   <cwptext.431d669a>Nos falta [0], voy a fabricar una unidad.</cwptext.431d669a>
@@ -2321,6 +2333,10 @@
   <cwptext.8977b27a> (aún se está calculando cómo fabricarlo)</cwptext.8977b27a>
   <!-- Medical/Supplies/MedicalCrafting.Salvage.cs -->
   <cwptext.1ab17c14>[0] necesita [1], voy a desmantelar [2] para conseguirlo.</cwptext.1ab17c14>
+  <!-- Medical/Supplies/MedicalCrafting.Standby.cs -->
+  <cwptext.11c97f34>Preparar un lote de</cwptext.11c97f34>
+  <cwptext.5304213c>suministros médicos: fabricar o recoger</cwptext.5304213c>
+  <cwptext.9b6a24d9>Medicamento para el paciente. [0] [1]</cwptext.9b6a24d9>
   <!-- Medical/Supplies/MedicalCrafting.cs -->
   <cwptext.a2b925d7>ha esperado demasiado</cwptext.a2b925d7>
   <!-- Medical/Surgery/AIObjectiveOperate.cs -->
@@ -2725,6 +2741,17 @@
   <cwptext.649600e9>no hay nada que fabricar</cwptext.649600e9>
   <cwptext.91c4cf88>la tripulación solo fabrica en la base con el submarino atracado y el tablero de tareas activo</cwptext.91c4cf88>
   <cwptext.db1aa080>usará materiales reservados para suministros vitales (se repondrán después)</cwptext.db1aa080>
+  <!-- Work/StockTargets/StockTargets.Production.cs -->
+  <cwptext.0f75e535>Ya hay alguien a cargo de la fabricación</cwptext.0f75e535>
+  <cwptext.1043585d>Pedir fabricación</cwptext.1043585d>
+  <cwptext.33b57e4b>Solicitud cancelada o caducada</cwptext.33b57e4b>
+  <cwptext.3ac2abd5>La solicitud ya no es válida</cwptext.3ac2abd5>
+  <cwptext.3b37436f>Esperando que lo recoja quien lo pidió</cwptext.3b37436f>
+  <cwptext.43f50983>Fabricar [1] para [0]</cwptext.43f50983>
+  <cwptext.4e3f014e>Falta habilidad, calidad o receta</cwptext.4e3f014e>
+  <cwptext.5b4111c1>Se dará prioridad a otro tripulante para el relevo</cwptext.5b4111c1>
+  <cwptext.9ee96450>Recoger [0]</cwptext.9ee96450>
+  <cwptext.a549a136>Recoger</cwptext.a549a136>
   <!-- Work/StockTargets/StockTargets.Sea.cs -->
   <cwptext.76dd5294>[0] envases vacíos, [1] para reciclar</cwptext.76dd5294>
   <!-- medical.xml -->

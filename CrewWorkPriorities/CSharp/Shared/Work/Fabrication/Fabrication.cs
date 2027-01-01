@@ -314,7 +314,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>How many of this item these fabricators are making right now (the list already in hand).</summary>
-        internal static int Making(List<Fabricator> fabs, Identifier item) => fabs.Count(f => f.fabricatedItem?.TargetItem?.Identifier == item);
+        internal static int Making(List<Fabricator> fabs, Identifier item) =>
+            fabs.Sum(f => f.fabricatedItem is FabricationRecipe recipe && recipe.TargetItem?.Identifier == item
+                ? InProgress(recipe.Amount, f.amountRemaining) : 0);
+
+        /// <summary>Vanilla keeps the current batch in amountRemaining. Only count guaranteed recipe yield.</summary>
+        internal static int InProgress(int amount, int remaining) => Math.Max(1, amount) * Math.Max(1, remaining);
 
         // ---------------------------------------------------------------- clearing a blocked output
 

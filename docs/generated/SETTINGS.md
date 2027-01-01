@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation), falling back to the in-game tooltip. **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句，缺少時取設定視窗的說明。功能開關關掉＝原版。
 
-768 keys: Feature 328, Ops 19, Value 376, Restore 45; 45 kept restore switches, 129 retired keys (both below).
+773 keys: Feature 332, Ops 19, Value 377, Restore 45; 45 kept restore switches, 129 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -17,7 +17,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 
 | Key | Kind | Default | Range / choices | Applies | English | 繁體中文 | Note / 說明 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `<HomeFixes wiring>` | Feature | false |  | now / 立即 | Wire new devices | 幫新裝置接電 | wiring="false"（功能開關，出廠值關 |
+| `<HomeFixes wiring>` | Feature | false |  | now / 立即 | Wire new devices | 幫新裝置接電 | 出廠值關。開：停靠自己的哨站時，這一回合新裝、完全沒有電線的裝置放了一分鐘沒人接，或你在旁邊打 !接線，有電氣技能的人就從哨站拿一條新電線，接到最近的接線盒。代價：線是直直拉過去的，不一定好看；用掉一條電線。不動任何接好的線；會超載、技能不夠、面板鎖著、電池和反應爐都不接，會說原因。 |
 | `<Purchase mode>` | Value | off | off, ask | now / 立即 | Buy what is missing | 代為採購 | mode="ask"：停靠在有商店的地方（含有商店的自己哨站）時，庫存帳裡家裡補不到、這裡買得到的東西列成清單，每次停靠問一次（船員說一句，完整清單私訊給能花錢的人）。 |
 | `<Purchase cap>` | Value | 1000 | 0–100000 | now / 立即 | Most to spend per docking (mk) | 每次停靠最多花（馬克） | cap：每次停靠最多花多少 |
 | `<Purchase keep>` | Value | 3000 | 0–1000000 | now / 立即 | Money the payer keeps (mk) | 付錢的人至少留（馬克） | keep：付錢的人付得出的錢（錢包＋他能動用的船隊帳戶）買完至少留多少，不夠就不買。 |
@@ -116,9 +116,9 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | Key | Kind | Default | Range / choices | Applies | English | 繁體中文 | Note / 說明 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `<DamageFixes fireclockmax>` | Value | 120 | 20–600 | now / 立即 | Longest fire deadline (s) | 火的時鐘上限（秒） | 即使小火離設備很遠，工作板估算還能等多久才需滅火時，也不會超過這個值。 |
-| `<IncidentFixes checklist>` | Feature | true |  | now / 立即 | Post-battle checklist | 戰後清單 | checklist：敵船肅清後的戰後清單（封破口和抽水、每個人都治療、補彈藥、穿回護甲） |
-| `<IncidentFixes recovery>` | Feature | true |  | now / 立即 | Recovery checklist after incidents | 事故收尾清單 | recovery：每個事故結束後列收尾清單（門、巡查、潛水衣…），全部完成才說「回到備戰」 |
-| `<IncidentFixes recoverydoors>` | Feature | true |  | now / 立即 | Reopen doors after recovery | 收尾重開門 | recoverydoors：收尾時把船員為了擋水/擋火關的門重新打開（兩邊都乾、沒火、玩家沒碰過） |
+| `<IncidentFixes checklist>` | Feature | true |  | now / 立即 | Post-battle checklist | 戰後清單 | 敵船肅清後照清單做：補洞抽水、治療、補彈藥、換回裝備。 |
+| `<IncidentFixes recovery>` | Feature | true |  | now / 立即 | Recovery checklist after incidents | 事故收尾清單 | 每個事故結束後列收尾清單（門、巡查、潛水衣…），全部完成才說「回到備戰」。關：不做收尾。 |
+| `<IncidentFixes recoverydoors>` | Feature | true |  | now / 立即 | Reopen doors after recovery | 收尾重開門 | 船員為了擋水或擋火關的門，兩邊都乾、沒火、玩家沒碰過時重新打開。關：不重開。 |
 | `<IncidentFixes recoverydeadline>` | Value | 600 | 120–3600 | next round / 下回合 | Recovery deadline (s) | 收尾期限（秒） | 收尾清單超過這麼多秒還沒完成算逾時（仍會繼續做），再 600 秒才放棄；被戰鬥打斷的時間不算。下一回合生效。 |
 | `<ShipFixes ascend>` | Feature | true |  | now / 立即 | Ascend when sinking | 沒人掌舵時往上浮 | ascend：沒有玩家在駕駛台、沒有 bot 奉命駕駛（命令優先）、船過重在下沉，而且到壓壞深度不到 ascendat 秒或乾艙淹過 ascendflood（0.5＝一半）時， 自動駕駛把船往上開（原版自動駕駛會讓壓載泵浦把水排掉），並用無線電說「船在下沉，我把船往上開」 |
 | `<ShipFixes ascendat>` | Value | 600 | 60–3600 | now / 立即 | Ascend at crush clock (s) | 壓壞時鐘剩幾秒開始上浮 | 預估距離船體被水壓壓壞只剩這麼多秒時，船員會開始上浮。調高會更早行動。 |
@@ -412,11 +412,12 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<CombatFixes lanewidth>` | Value | 1 | 0.5–5 | now / 立即 | Lane half-width (m) | 射線半寬（公尺） | 砲口兩側各留這麼寬的安全距離，還會加上彈體和爆炸範圍。 |
 | `<CombatFixes laneplayers>` | Feature | true |  | now / 立即 | Hold a player's shot at our own people | 玩家的砲口前有自己人時不發 | laneplayers（2.25.1，預設 true）：你開砲時砲口前有自己人，這一砲先不發 |
 | `<CombatFixes armoryammo>` | Feature | true |  | now / 立即 | Ammo top-up for the crew's own sortie | 船員自行出艙補彈藥 | armoryammo="true"（12-18 遊戲紀錄 §3.2 8C-12）：船員自行出艙（不是玩家命令的）替手上的槍補彈藥，從不拿武器 |
-| `<IncidentFixes enemyvessel>` | Feature | true |  | now / 立即 | Enemy vessel incidents | 敵船事故 | enemyvessel：range 公尺內的敵船是一件事故 |
-| `<IncidentFixes salvage>` | Feature | false |  | now / 立即 | Salvage from the enemy vessel | 拾回敵船物資 | salvage（預設 false，玩家自己決定 |
-| `<IncidentFixes salvagewrecks>` | Feature | false |  | now / 立即 | Salvage wrecks and ruins | 沉船遺跡拾回 | salvagewrecks（預設 false）：允許船員到「已經有人進去過、沒有已知敵人或怪物、核心已死」的沉船和遺跡拾回有用的東西 |
+| `<IncidentFixes enemyvessel>` | Feature | true |  | now / 立即 | Enemy vessel incidents | 敵船事故 | 範圍內的敵船成為事故，照階段處理。關：下面的敵船功能都不動。 |
+| `<IncidentFixes salvage>` | Feature | false |  | now / 立即 | Salvage from the enemy vessel | 拾回敵船物資 | 從肅清的敵船拿回武器、彈藥、藥品、潛水衣和值錢的東西。 |
+| `<IncidentFixes salvagewrecks>` | Feature | false |  | now / 立即 | Salvage wrecks and ruins | 沉船遺跡拾回 | 從船員進去過、核心已死、沒有已知敵人或怪物的沉船和遺跡拿回有用的東西。從不拿哨站、友方、中立的東西，也不碰玩家的遺體。 |
 | `<IncidentFixes range>` | Value | 200 | 50–1000 | now / 立即 | Incident range (m) | 敵船多近算事故（公尺） | 敵船進入本船周圍這個範圍，船員就會把它列為需要處理的威脅。 |
 | `<IncidentFixes silentafter>` | Value | 45 | 10–300 | now / 立即 | Turret silent after (s) | 砲塔停火多久算不能打（秒） | 敵方砲塔沒人操作且這麼久沒開火後，評估登艦風險時就不再把它算作能開火。 |
+| `<IncidentFixes assaultbrief>` | Feature | true |  | now / 立即 | Security officer’s assault briefing | 安全官出擊簡報 | assaultbrief：安全官向真人領隊私下回報已知敵艦或敵對站點、可用公庫武器與目視所見的裝備缺口。 |
 | `<IncidentFixes boardhands>` | Value | 2 | 1–4 | now / 立即 | Boarding party size | 登艦隊人數 | 派隊登上敵船時，一隊最多安排這麼多名船員。 |
 | `<IncidentFixes salvagehands>` | Value | 2 | 1–6 | now / 立即 | Salvage crew size | 同時拾回的人數 | 限制同時離船拾回物資的人數，調低可讓更多人留在本船。 |
 | `<IncidentFixes salvagetime>` | Value | 600 | 60–3600 | now / 立即 | Salvage time (s) | 拾回的總時間（秒） | 確認敵船安全後，整隊最多花這麼久拾回物資。 |
@@ -484,7 +485,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Gunnery combatpriority>` | Value | 59.2 | 1–? | now / 立即 | Battle station priority | 戰鬥崗位的優先度 | 調高會讓砲手在交戰時優先就位射擊，較不容易被其他工作叫走。 |
 | `<Gunnery repairshare>` | Value | 0.4 | 0–0.9 | now / 立即 | Crew kept for repairs | 留給損管的人手比例 | 需要損管時，從可用人手中留出這個比例修船和急救。0.4 表示留四成。 |
 | `<Gunnery crisisshare>` | Value | 0.6 | 0–0.9 | now / 立即 | Crew kept in a crisis | 危急時留下的比例 | 船況危急時，改留這個比例的人手做損管和急救，減少投入砲塔的人數。 |
-| `<Gunnery ammorunner>` | Feature | true |  | now / 立即 | Ammo runner | 送彈藥 | 戰鬥中有空的人送彈藥給快沒彈的砲塔。 |
+| `<Gunnery ammorunner>` | Feature | true |  | now / 立即 | Ammo runner | 送彈藥 | 戰鬥整備或交戰時，空閒船員可為已安排砲手且彈量偏低的砲位送相容彈藥。關閉後由砲手自行裝填。 |
 | `<Gunnery lowammo>` | Value | 25 | 1–90 | now / 立即 | Low ammo at (%) | 彈藥低於多少算用完（%） | 戰鬥中彈藥箱或砲彈的剩餘狀況低於這個百分比，就當作用完並換掉。 |
 | `<Gunnery shootrocks>` | Feature | false |  | now / 立即 | Shoot rocks | 打岩石 | shootrocks="false" 不打擋路的可破壞岩石（航道上會傷船的冰刺照打） |
 | `<Gunnery sweep>` | Feature | true |  | now / 立即 | Periscope sweep | 潛望鏡掃視 | sweep：沒目標時來回掃、潛望鏡沿砲口看得更遠 |
@@ -505,10 +506,10 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `<StockFixes bulkhaul>` | Feature | true |  | now / 立即 | Large piles by crate | 大批空罐用箱子搬 | bulkhaul="true"：大批空罐用箱子搬：去處相同的東西至少 bulkmin 件（2–60，預設 6）、離去處有幾公尺以上時， 一個 bot 拿一個空的、沒上鎖、沒人的貨箱（沒有貨箱就用內容收得下的其他手提箱子），走一圈就近收齊，搬到去處一件一件放進去，箱子放回原處。 |
 | `<StockFixes bulkmin>` | Value | 6 | 2–60 | now / 立即 | Pieces worth a crate | 幾件以上用箱子 | 去處相同的東西至少這麼多件才用箱子搬。跟著「大批空罐用箱子搬」。 |
-| `<HomeFixes stationhands>` | Feature | true |  | now / 立即 | Residents work too | 居民一起做事 | stationhands="true"：居民一起做事：自己哨站的居民先接哨站的工作，再輪到船員。 |
-| `<HomeFixes stationscrap>` | Feature | true |  | now / 立即 | Deconstruct the station's used-up things | 哨站用完的東西拿去拆 | stationscrap="true"：哨站用完的東西拿去拆：停靠自己的哨站時，哨站用完（0%）的罐子、電池、油箱，超過需要的整箱拿去拆解機 （哨站的或船上的）。 |
-| `<HomeFixes cleaning>` | Feature | true |  | now / 立即 | Clean dirty rooms at home | 在家打掃房間 | cleaning：停靠在自己的哨站時打掃房間。 |
-| `<HomeFixes nests>` | Feature | true |  | now / 立即 | Burn out vent nests | 燒掉通風口的蟲巢 | nests：通風口的蟲巢（船上和哨站的，要有船員看過那間）由一個 bot 燒掉，一個帶武器的人帶滅火器掩護。 |
+| `<HomeFixes stationhands>` | Feature | true |  | now / 立即 | Residents work too | 居民一起做事 | 自己哨站的居民先接哨站的工作，船員不用全包：換氧氣瓶和發電機燃料、收東西、打掃、整箱搬空罐（機器在船上時搬到對接口）。有多少工作就多少人一起做。他們自己的工作、有玩家在跟他們說話、有危險時都優先；顧店和辦公桌的人留在原位。從不碰船、你的東西、藥品和武器。關：居民只做自己的事。 |
+| `<HomeFixes stationscrap>` | Feature | true |  | now / 立即 | Deconstruct the station's used-up things | 哨站用完的東西拿去拆 | 停靠自己的哨站時：用完的罐子和電池，超過哨站需要很多的，整箱拿去拆解機（哨站的或船上的）。能充的先留下需要的量去充。不拆：還有剩的、品質較好的、你放的或剛動過的、貴重的、藥品、武器、燃料棒。關：哨站的東西一律不拆。 |
+| `<HomeFixes cleaning>` | Feature | true |  | now / 立即 | Clean dirty rooms at home | 在家打掃房間 | 停靠在自己的 Home &amp; Harbor 哨站時，髒到通風口會長蟲巢的房間由 bot 用噴灑器和清潔劑（乙醇）打掃，最髒的先；不動發電機和醫藥要留的量，不碰油漆過的牆。閒著的哨站居民先掃，沒有人時船員掃。沒有噴灑器時排進庫存目標。關：原版，沒有人打掃。 |
+| `<HomeFixes nests>` | Feature | true |  | now / 立即 | Burn out vent nests | 燒掉通風口的蟲巢 | 船員看過的蟲巢（船上或自己哨站的通風口）由一個 bot 用焊槍（或噴火器）燒掉，另一個帶武器的人帶滅火器掩護；旁邊有會爆炸的東西、有人在火焰的路上、警戒中（蟲巢自己的害蟲除外）都不燒。關：原版，蟲巢由你處理。 |
 | `<GearFixes approach>` | Feature | true |  | now / 立即 | Gear up as an enemy sub closes | 敵船接近先換裝 | approach：敵方人員的船 approachwindow 秒內（30–300）會到時就先換 |
 | `<GearFixes approachwindow>` | Value | 120 | 30–300 | now / 立即 | Approach warning (s) | 敵船多久會到就開始換（秒） | 估計敵船會在這段時間內靠近時，就開始考慮換上戰鬥裝備。 |
 | `<GearFixes alarm>` | Feature | false |  | now / 立即 | Gear up on monster alarm | 怪物警報換裝 | alarm：true＝怪物來襲的戰鬥警報也讓保安先換（多數怪物不會登艦，預設 false） |
@@ -521,39 +522,41 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<GearFixes flapwindow>` | Value | 60 | 0–300 | now / 立即 | Flap window (s) | 換回後多久內又打起來算反覆（秒） | 換回原裝後這麼快又開戰，下次就會採用較長的平靜等待時間。 |
 | `<GearFixes flapquiet>` | Value | 240 | 60–1200 | now / 立即 | Quiet after a flap (s) | 反覆後要安靜多久才換回（秒） | flapquiet：登艦結束、安靜 restoreafter 秒（30–600，不早於武器歸還）而且不在危險房間才換回平時的衣服，護甲放回櫃子、口袋的東西兩邊都搬 |
 | `<GearFixes brokenat>` | Value | 5 | 0–50 | now / 立即 | Broken armour at (%) | 護甲狀況低於多少不穿（%） | brokenat：耐久低於 brokenat%（0–50）的不穿 |
-| `<HomeFixes summary>` | Feature | true |  | now / 立即 | Docked summary | 停靠摘要 | summary：靠港安定後、待辦清空時和 cwp_home 時，寫一行停靠摘要（誰值班、做完什麼、還缺什麼、要玩家決定什麼），值班的人用無線電說一次還缺什麼 |
-| `<HomeFixes balance>` | Feature | true |  | now / 立即 | Balance ship and outpost | 船和哨站互相補給 | balance（2.26.2，預設開 |
+| `<HomeFixes summary>` | Feature | true |  | now / 立即 | Docked summary | 停靠摘要 | 停靠穩定後在主控台和無線電說一行摘要。 |
+| `<HomeFixes balance>` | Feature | true |  | now / 立即 | Balance ship and outpost | 船和哨站互相補給 | 停在自家哨站時，兩邊互相補給。哨站只補那裡會用掉的：氧氣、發電機燃料、它自己反應爐的燃料棒、食物、幾份止血和止痛的藥、守衛和砲塔的彈藥；槍、潛水衣、工具不會自己過去。船上缺的從哨站拿，材料和礦送上船做東西，新模組用的箱子放進哨站。兩邊都先留夠自己的；你這次停靠放的東西不動，要留的櫃子說「!櫃子 別動」。關：庫存不會自己過橋，只剩救急。 |
 | `<HomeFixes surplusmargin>` | Value | 1 | 0–10 | now / 立即 | Kept above target before selling | 待售前，超過目標量多留幾個 | 每種物資達到目標庫存後，再多留這麼多件，剩下的才可送到待售區。 |
-| `<HomeFixes stationadvice>` | Feature | true |  | now / 立即 | Outpost canister advice | 哨站空罐怎麼辦的建議 | stationadvice：停靠摘要的「要你決定」多寫：哨站哪個氧氣瓶架要接電、或連到製氧機或進氣口才能自己充 |
-| `<HomeFixes endtags>` | Feature | true |  | now / 立即 | Docked round change keeps origins | 停靠中換輪也記原處 | endtags：還停靠在自家哨站時結束回合，也像離港時一樣把放在另一邊的東西記在物品上（cwporigin_*，要 &lt;Empties origintags&gt;） |
-| `<HomeFixes rest>` | Feature | true |  | now / 立即 | Rest when done | 做完說一次就休息 | rest：家裡的待辦清空 restafter 秒後（預設 30），說一次「家裡的事都做完了」，有空的人回船上休息（Profile 的 idleroom，沒有就靠碼頭最大的乾房間 |
+| `<HomeFixes stationadvice>` | Feature | true |  | now / 立即 | Outpost canister advice | 哨站空罐怎麼辦的建議 | 停靠摘要的「要你決定」寫出：哪個氧氣瓶架要連製氧機或進氣口、哨站的空罐留在哨站、用完的一次性氧氣電池、能充的氧氣瓶遠超過目標。關：原版（沒有這些建議）。 |
+| `<HomeFixes endtags>` | Feature | true |  | now / 立即 | Docked round change keeps origins | 停靠中換輪也記原處 | 還停靠在自家哨站時結束回合，也像離港時一樣把放在另一邊的東西記在物品上（要開 Empties 的原處記號）；船員身上的算船上。下一回合會記回來，哨站的東西在口袋裡不會被當成船上的收走。關：原版（回合結束不記；離港時照樣記）。 |
+| `<HomeFixes rest>` | Feature | true |  | now / 立即 | Rest when done | 做完說一次就休息 | 家裡的事做完說一句，有空的人回船上休息。 |
 | `<HomeFixes settle>` | Value | 20 | 0–300 | now / 立即 | Wait after docking (s) | 停靠後多久開始（秒） | 停靠後先等這麼久，讓船員就位再開始處理母港雜務。 |
 | `<HomeFixes busyabove>` | Value | 30 | 5–55 | now / 立即 | Busy above priority | 優先度高於多少算在忙 | 手邊工作的優先度高於這個值時，船員不會被叫去做母港雜務。 |
 | `<HomeFixes jobpriority>` | Value | 24 | 5–55 | now / 立即 | Home job priority | 家裡工作的優先度 | 調高會讓船員更早處理母港工作，調低可讓其他工作先做。 |
 | `<HomeFixes restafter>` | Value | 30 | 0–600 | now / 立即 | Rest after (s) | 待辦清空多久後休息（秒） | 待辦清單連續空著這麼久後，船員才會進入休息狀態。 |
-| `<HomeFixes stationpatient>` | Feature | true |  | now / 立即 | Station patients get a medic or a reason | 哨站傷患有醫官或理由 | stationpatient="true"（12-18 遊戲紀錄 §3.1 8S-2）：哨站傷患有醫官或理由：在哨站受傷的玩家 30 秒內有醫官到床邊（船上或哨站的醫療室），或說明原因 |
-| `<HomeFixes powersense>` | Feature | true |  | now / 立即 | Station power advice | 哨站用電夠不夠和怎麼補 | powersense="true"（12-21 遊戲紀錄）：哨站用電夠不夠和怎麼補：停靠時每 5 秒讀一次哨站的電網：發電機和反應爐最多能供多少、設備用多少（電池充電另外算）、燃料還能撐多久， 判斷是 沒燃料／不夠／電過不來／充電太快／沒接線／停著／夠，並照順序說怎麼補：燃料（誰去了或缺什麼）、修理、接線、繞過電池，… |
-| `<HomeFixes household>` | Feature | true |  | now / 立即 | Household list | 家務清單 | household="true"：家務清單：「!狀態」（!status）和 cwp_home 最後多一張清單：用電、氧氣、燃料、進水、壞掉的設備、空罐，照要緊的程度排，每件寫誰做：船員在做／排隊／要你決定，和怎麼做 |
+| `<HomeFixes stationpatient>` | Feature | true |  | now / 立即 | Station patients get a medic or a reason | 哨站傷患有醫官或理由 | 在哨站受傷的玩家 30 秒內有醫官到床邊（船上或哨站的醫療室），或說明原因；玩家情況嚴重時值班的牽繩讓開。關：原版（沒有哨站傷患的時限，值班牽繩不讓開）。 |
+| `<HomeFixes powersense>` | Feature | true |  | now / 立即 | Station power advice | 哨站用電夠不夠和怎麼補 | 停靠自家哨站時每 5 秒比較哨站發電能供多少、設備用多少（電池充電另外算），說出哪裡不對、怎麼補：加燃料、修理、接電線、把充電率調低，或從設備目錄買最便宜的發電機（寫出價格、材料和要先做的研究；設備目錄要有 Home &amp; Harbor）。玩家打開哨站的發電機、電池、接線盒時也會聽到，最多每分鐘一次。不會替你買、接線或開關任何東西。關：原版（沒有這個行為）。 |
+| `<HomeFixes household>` | Feature | true |  | now / 立即 | Household list | 家務清單 | 「!狀態」和 cwp_home 列出船上和哨站要處理的事（用電、氧氣、燃料、進水、壞掉的設備、空罐），每件寫出誰做：船員在做、排隊、要你決定。靠港時說一次最要緊的一件，要你決定的也寫進停靠摘要。哨站有管理員時由他回報：靠港一次、危及人命或停電時馬上、你問的時候；船員就不再說同一件事。關：原版（沒有這張清單）。 |
 | `<StockFixes assign>` | Feature | true |  | now / 立即 | Cabinets set by players | 玩家指定櫃子放什麼 | assign="true"：玩家指定櫃子放什麼。 |
 | `<StockFixes armorykey>` | Feature | true |  | now / 立即 | Weapons: key holders first | 軍械先找有鑰匙的人收 | armorykey="true"：地上的武器、彈藥、炸藥先由打得開該放的櫃子（指定的、主櫃、軍械區的）的 bot 收 |
 | `<StockFixes seakeep>` | Value | 6 | 0–50 | now / 立即 | Materials kept at sea | 海上每種材料留幾個 | seakeep（0–50，預設 6）：在海上照庫存帳自己做東西（電池、你自己加的材料目標…）時，每種材料至少留幾個不用，留給修理、醫官做藥和你自己製作。 |
 | `<StockFixes craftset>` | Feature | true |  | now / 立即 | Small craft keep their own set | 小艇留著自己的潛水衣 | craftset="true"：小艇留著自己的一份。 |
-| `<HomeFixes outposthands>` | Feature | true |  | now / 立即 | Back aboard when there is work | 船上有事就從據點派人回去 | outposthands="true"：停在別人的據點、船上能做事的不到兩個人、船上有工作超過 20 秒沒人做時， 閒著的 bot 回船去做（最多到兩個人在船上 |
-| `<HomeFixes stationgear>` | Feature | true |  | now / 立即 | Gear up at our own outpost | 在自家哨站換好裝備、補日常用品 | stationgear="true"：自己的哨站是補給船員的家。 |
-| `<HomeFixes requests>` | Feature | true |  | now / 立即 | Player item requests | 玩家喊話要東西 | requests：玩家在聊天打「!拿 鋼 5」「!bring steel 5」（中英文、全形半形都行，「!拿鋼5」「x5」「×5」也可以），有空的 bot 拿去給他 （放進背包，放不下就放進他正在用、沒在跑的加工台，再不行放腳邊） |
-| `<HomeFixes fabhelp>` | Feature | true |  | now / 立即 | Bring missing fabricator materials | 加工台缺料送過去 | fabhelp：玩家站在加工台前打「!缺」（或「!缺 潛水衣」），bot 把那個配方缺的材料拿來、放進加工台（沒在跑時） |
-| `<HomeFixes fabwhole>` | Feature | true |  | now / 立即 | Only whole recipes | 湊不齊就不送 | fabwhole（2.26.0）：自動送之前先算船上湊不湊得齊（加工台裡、連著的櫃子裡、他身上的都算他已經有的）。 |
-| `<HomeFixes widthfold>` | Feature | true |  | now / 立即 | Read full-width chat commands | 聊天指令全形轉半形 | widthfold：聊天指令自己把全形字母、數字、標點（U+FF01–U+FF5E）和全形空白轉成半形。 |
+| `<HomeFixes outposthands>` | Feature | true |  | now / 立即 | Back aboard when there is work | 船上有事就從據點派人回去 | 停在別人的據點、船員都在岸上、船上卻有事沒人做時，最多兩個閒著的 bot 回船。關：等出港召回才回來。 |
+| `<HomeFixes stationgear>` | Feature | true |  | now / 立即 | Gear up at our own outpost | 在自家哨站換好裝備、補日常用品 | 停靠在自家哨站、平時，船員會換上那裡更好的衣服、護甲、包包和工具，日常用品也在那裡補，舊的留在哨站。不拿居民的、你指定用途的櫃子裡的、你剛放下的，哨站的保留量也會留著。關：哨站的東西不拿。 |
+| `<HomeFixes requests>` | Feature | true |  | now / 立即 | Player item requests | 玩家喊話要東西 | 玩家在聊天打「!拿 鋼 5」，由 bot 拿過去。 |
+| `<HomeFixes fabhelp>` | Feature | true |  | now / 立即 | Bring missing fabricator materials | 加工台缺料送過去 | 「!缺」或加工台上缺料的配方：bot 把缺的東西送過去。 |
+| `<HomeFixes fabwhole>` | Feature | true |  | now / 立即 | Only whole recipes | 湊不齊就不送 | 你選好配方、船上的材料湊不齊時，只說缺什麼、這裡的商店有沒有賣，不先送一部分。打「!缺」照樣有多少送多少。關：有多少送多少。 |
+| `<HomeFixes widthfold>` | Feature | true |  | now / 立即 | Read full-width chat commands | 聊天指令全形轉半形 | 聊天指令自己把全形字母、數字和標點（！拿 鋼 ５、Brady；拿 鋼）轉成半形：專用伺服器不做一般的轉換。關：原版（不轉換：專用伺服器讀不懂全形指令）。 |
 | `<HomeFixes deliverpriority>` | Value | 45 | 5–55 | now / 立即 | Delivery priority | 送東西給玩家的優先度 | 調高會讓船員更優先把玩家要求的物品送來。 |
 | `<HomeFixes playerhold>` | Value | 120 | 0–1800 | now / 立即 | Leave players' things (s) | 玩家動過的東西多久不碰（秒） | 玩家剛移動或製作的物品，在這段時間內不會被船員自動搬走。 |
 | `<HomeFixes fabdwell>` | Value | 6 | 1–60 | now / 立即 | Recipe dwell (s) | 配方要停留多久才算缺料（秒） | 在加工台選定同一份配方這麼久後，船員才會去找缺少的材料。 |
 | `<HomeFixes requestmax>` | Value | 20 | 1–100 | now / 立即 | Most items per request | 一次要東西最多幾個 | 一次要求的數量超過上限時，船員會告知玩家並只受理上限內的數量。 |
-| `<HomeFixes stationdefence>` | Feature | true |  | now / 立即 | Defends the station | 哨站遇襲會防守 | stationdefence="true"：哨站遇襲會防守（狀態：平時 → 警戒 → 守站 → 清理 → 平時）： 警戒（敵船 |
-| `<HomeFixes responseorder>` | Feature | true |  | now / 立即 | Check the order of answers | 應變順序自檢 | responseorder="true"：應變順序自檢（I13）：人命 → 入侵者 → 火 → 破洞進水 → 反應爐和氧氣 → 電力 → 可以等的傷患 → 巢穴 → 故障的裝置 → 庫存和燃料 → 髒污 → 空罐和收拾 |
+| `<HomeFixes stationdefence>` | Feature | true |  | now / 立即 | Defends the station | 哨站遇襲會防守 | 自家哨站被攻擊時有對策：敵人進來、牆被打破、敵船或敵人攻過來時，雜事和去哨站的差事停下來（只在外面游、啃不破船殼的怪物不管）；會打登艦者的人都打，沒事時守在有人的地方和反應爐旁；船上留一個人。敵人強時，落單的人先等其他人，只等一次，最多 10 秒。真的打不過才全部撤回船上、倒下的人一起帶走；有醒著的玩家在哨站裡就不撤，船從不自己離港。關：原版的戰鬥，加上登艦時原有的反應。 |
+| `<HomeFixes responseorder>` | Feature | true |  | now / 立即 | Check the order of answers | 應變順序自檢 | 只看不改：停靠在家時，比較急的事（人命、入侵者、火、進水…）等了 30 秒以上，卻有做得到的 bot 在做比較不急的事，F3 紅字寫出兩件事。關：不檢查。 |
 | `<StationFixes trackseconds>` | Value | 60 | 15–300 | now / 立即 | Contact memory (s) | 聲納接觸記多久（秒） | 聲納目標消失後，船員還會依照最後接觸的位置搜尋這麼久。 |
-| `<HomeFixes stock>` | Feature | true |  | now / 立即 | Restock at home | 在家補到目標量 | stock：停靠時把潛水衣、氧氣瓶、焊槍燃料、滅火器、備用燃料棒、電池補到目標量（目標量在 &lt;HomeStock&gt;）：先把船上散落的（地上、留在加工台或解構儀裡的） 收回該放的櫃子，再從哨站拿它留夠之後多的 |
-| `<HomeFixes craft>` | Feature | true |  | now / 立即 | Auto-craft (at home and at sea) | 自動製作（在家與海上） | craft：自動製作（在家與海上）：在家停靠時補庫存目標、以及 2.22.7 起在海上（平靜時）補庫存帳的缺口：材料夠、不吃救命保留量才做。 |
-| `<HomeFixes deconbin>` | Feature | true |  | now / 立即 | Deconstruct bin | 指定拆解箱 | deconbin：玩家用 cwp_storage decon &lt;櫃子 ID&gt; 指定的拆解箱（cwp_storage decon 列出、cwp_storage decon off &lt;ID&gt; 取消）， 裡面的東西由 bot 拿去最近的空解構儀（哨站的也行），拆出來的收進櫃子 |
+| `<HomeFixes stock>` | Feature | true |  | now / 立即 | Restock at home | 在家補到目標量 | 停靠在家時，低於目標量的庫存補滿。 |
+| `<HomeFixes craft>` | Feature | true |  | now / 立即 | Auto-craft (at home and at sea) | 自動製作（在家與海上） | 還不夠的庫存，材料夠而且救命的東西用不到時，就做出來：在家停靠時，以及 2.22.7 起在海上（平靜時）補庫存帳的缺口。 |
+| `<HomeFixes gearorders>` | Feature | true |  | now / 立即 | Crew equipment requests | 船員裝備請製 | gearorders：平靜時，依隨身與穿戴清單檢查缺件及升級，沒有現貨且材料足夠才請示製作一批。 |
+| `<HomeFixes medorders>` | Feature | true |  | now / 立即 | Pre-departure medicine requests | 醫官出航前備藥請示 | medorders：停靠友站時醫官先清點，日常補藥先請示，關閉後恢復自動備藥。 |
+| `<HomeFixes deconbin>` | Feature | true |  | now / 立即 | Deconstruct bin | 指定拆解箱 | 玩家放進拆解箱（cwp_storage decon）的東西送去拆解台。 |
 | `<StockFixes ledger>` | Feature | true |  | now / 立即 | Stock ledger | 庫存帳 | ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買 |
 | `<StockFixes advisebuy>` | Feature | true |  | now / 立即 | Suggest purchases | 建議購買 | advisebuy：船上補不到也做不出時，列出建議購買的清單（在有商店的港口附上價格） |
 | `<StockFixes storage>` | Feature | true |  | now / 立即 | Storage room | 收納容量 | storage：收納有容量：櫃子快滿時，把拆解箱裡的拿去拆、把可賣的放到你指定的待售櫃（cwp_storage sale） |
@@ -571,7 +574,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Lights holddark>` | Feature | true |  | now / 立即 | Hold fire in the dark | 暗處不亂開火 | holddark 沒照到、比 sight 公尺遠、也沒攻擊我們的先不開火 |
 | `<Lights sight>` | Value | 5 | 1–30 | now / 立即 | Sight without light (m) | 沒光也看得到的距離（公尺） | 即使周圍完全沒光，船員仍能辨認這個距離內的目標。 |
 | `<Escort enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 陪同出艙（說明見上面 &lt;Escort&gt;）。 |
-| `<Escort outposts>` | Feature | false |  | now / 立即 | Into friendly outposts | 進友善前哨站 | 陪同的人也跟玩家進友善前哨站。 |
+| `<Escort outposts>` | Feature | false |  | now / 立即 | Into friendly outposts | 進友善前哨站 | 開啟後，平常拜訪友善前哨站時也會跟進。親自指派的陪同會跟進清剿或救援的任務站，自家哨站除外。 |
 | `<Escort guardrange>` | Value | 1200 | 200–5000 | now / 立即 | Guard range | 保護範圍 | 護衛會對付進入玩家周圍這個範圍的敵人，也會還擊攻擊小隊的目標。距離以像素計。 |
 | `<Escort leash>` | Value | 2500 | 500–10000 | now / 立即 | Leash | 最遠距離 | 陪同者離玩家超過這麼多像素時，會先放下追敵或撿物等工作趕上玩家。 |
 | `<Escort bighealth>` | Value | 1000 | 0–100000 | now / 立即 | Big monster health | 大怪物的生命 | 生命值達到門檻的大型怪物，只有攻擊小隊時才還擊。設為 0 就不依體型避戰。 |
@@ -641,12 +644,13 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Empties backevery>` | Value | 15 | 0–120 | now / 立即 | Look back every (s) | 每幾秒回頭看 | 借用另一邊的架子時，定期取回已充滿或停止充填的一件物品。設為 0 只在例行整理時取回。 |
 | `<Empties origintags>` | Feature | true |  | now / 立即 | Origin tags | 來源標記 | origintags：離港時放錯邊的東西記在物品上（跟著存檔），下次回家帶回（false = 不寫，舊做法） 2.22.1：在家時 &lt;HomeFixes stationtidy&gt; 開著，「原地等」（那一處沒有會充的架子）的空罐不再每一輪寫一行，算在停靠摘要的「要你決定」裡 |
 | `<Pockets enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 口袋收納：bot 把該帶的東西收進身上的工具帶/藥品腰帶/子彈帶/背包，主欄位留給撿東西 |
-| `<Outfit enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 自動換裝：平時換上船上明顯更好的頭盔/外衣/內衣/包包（防護、口袋格數、速度、職業主技能、工作效果 |
+| `<Outfit enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 2.28.1：askbags：無合適空包時，未背包的船員可請示領用共用櫃中有物資的背包。 |
 | `<Outfit priority>` | Value | 30 | 1–? | now / 立即 | Priority | 優先度 | 調高會讓船員更優先去換適合日常工作的衣物。 |
 | `<Outfit margin>` | Value | 3 | 0–100 | now / 立即 | Least gain | 最小增益 | 新衣物至少要比現有穿著多出這麼多評分，船員才會特地去換。 |
 | `<Outfit slotvalue>` | Value | 4 | 0–20 | now / 立即 | Slot value | 每格的價值 | 評估衣物和提袋時，每多一格一般收納空間就增加這麼多評分。 |
-| `<Outfit overprofile>` | Feature | true |  | now / 立即 | Profile as a floor | 設定檔只是下限 | overprofile="true" 時 &lt;Wear upgrade="true"&gt; 的防具清單只是下限 |
-| `<Outfit yield>` | Feature | true |  | now / 立即 | Hand over to others | 讓給更需要的人 | yield="true" 時把對隊友好得多的東西讓出來（例如醫療背包讓給醫官） |
+| `<Outfit overprofile>` | Feature | true |  | now / 立即 | Profile as a floor | 設定檔只是下限 | 設定檔裡的防護裝備是下限，有更好的可以換。 |
+| `<Outfit askbags>` | Feature | true |  | now / 立即 | Ask to take stocked bags | 領用有物資的背包前請示 | askbags：無合適空包時，未背包的船員可請示領用共用櫃中有物資的背包。 |
+| `<Outfit yield>` | Feature | true |  | now / 立即 | Hand over to others | 讓給更需要的人 | 對隊友明顯更有價值的裝備讓出去：兩個人當面交換，口袋裡的東西各自帶走。你給的，真的有需要時也會換，他會告訴你原因；同一種再給他一次，他就一直穿著。 |
 | `<Outfit hold>` | Value | 600 | 0–3600 | now / 立即 | Keep a slot (s) | 一格維持幾秒 | 某個裝備格換過物品後，至少等這麼久才再次更換，避免反覆換裝。 |
 | `<Outfit playerwait>` | Value | 300 | 0–3600 | now / 立即 | Leave players' items (s) | 玩家動過的東西多久不碰（秒） | 玩家剛拿過或放下的衣物，在這段時間內不會被船員自動拿去穿。 |
 | `<Outfit maxslow>` | Value | 0.2 | 0–1 | now / 立即 | Most slowdown | 最多接受的減速 | 日常衣物在室內可接受的減速比例。醫護只接受一半，保全可接受 1.5 倍。 |
@@ -668,9 +672,9 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<FloorSweep settle>` | Value | 20 | 0–600 | now / 立即 | Settle (s) | 放多久才算（秒） | 物品在地板上放滿這麼久才會被撿走，方便玩家暫時放下東西。 |
 | `<FloorSweep vanillawaits>` | Feature | true |  | now / 立即 | The game's tidying keeps our rules | 原版收拾也照規矩 | vanillawaits（2.26.0，12-23 遊戲紀錄：72 次原版收拾有 38 次在戰鬥中，玩家剛放下的水下推進器一秒後就被拿走）：原版的「整理物品」和閒著時順手撿的， 跟船員自己的雜務守一樣的規矩：戰鬥、有人登艦、損管時先停 |
 | `<Storage enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 分區收納：櫃子依位置分區（醫療/工作檯/工程/主控/出入口/軍械/貨艙），收東西放進該區 |
-| `<Storage suitsoncargo>` | Feature | false |  | now / 立即 | Store diving suits on cargo racks | 把潛水衣放上貨架 | 允許船員把潛水服收進箱子貨架（箱子貨櫃）或貨運棧板。關閉可把貨位留給運貨任務，潛水衣專用櫃照常使用。 |
-| `<Storage ammooncargo>` | Feature | false |  | now / 立即 | Store turret ammo boxes on cargo racks | 把砲塔彈藥箱放上貨架 | 允許船員把砲塔彈藥箱收進箱子貨架（箱子貨櫃）或棧板。關閉可為貨櫃留位，彈藥架和裝填器照常使用。 |
-| `<Storage cargoprompt>` | Feature | true |  | now / 立即 | Ask to clear cargo racks at port | 靠港時詢問是否清出貨位 | 停靠有商店的前哨站，裝備佔了貨架才請示一位真人。輸入 !貨位 狀態、!貨位 清空 或 !貨位 略過。需要開啟玩家要求、分區收納和歸位。 |
+| `<Storage suitsoncargo>` | Feature | false |  | now / 立即 | Store diving suits on cargo racks | 把潛水衣放上貨架 | 預設關閉，船員不會把潛水衣放上箱子貨架（箱子貨櫃）或貨運棧板。潛水衣專用櫃照常使用。已放上去的裝備要另行騰位。 |
+| `<Storage ammooncargo>` | Feature | false |  | now / 立即 | Store turret ammo boxes on cargo racks | 把砲塔彈藥箱放上貨架 | 預設關閉，船員不會把砲塔彈藥箱放上箱子貨架（箱子貨櫃）或貨運棧板。彈藥架和裝填器照常使用。已放上去的裝備要另行騰位。 |
+| `<Storage cargoprompt>` | Feature | true |  | now / 立即 | Ask to clear cargo racks at port | 靠港時詢問是否清出貨位 | 預設開啟。停靠有商店的前哨站時，裝備佔用貨架才請示一位玩家。選「要」才搬，「不要」或「略過」本次停靠不再問。也可用 !貨位 狀態、!貨位 清空、!貨位 略過。需開啟玩家要求、分區收納、歸位，並由工作板派發雜務（jobswave2）。 |
 | `<Storage reshelve>` | Feature | true |  | now / 立即 | Reshelve | 歸位 | reshelve：平時把放錯區的搬回去 （2.20.7）每類東西一個主櫃，收東西、歸位、騰位都問同一個判斷 |
 | `<Storage reshelvepriority>` | Value | 12 | 1–? | now / 立即 | Reshelve priority | 歸位的優先度 | 調高會讓船員更優先把放錯區的物品送回合適的櫃子。 |
 | `<Storage range>` | Value | 6 | 0–30 | now / 立即 | Zone join range | 併入分區的距離 | 未分區房間裡的櫃子可併入這麼多公尺內的鄰近分區。設為 0 就不跨區尋找。 |
@@ -749,6 +753,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `<Integrations artifactsandruins>` | Value | auto | auto, off | now / 立即 | Artifacts and Ruins Enhanced support | Artifacts and Ruins Enhanced 轉接 | 醫官知道哪一種藥治它的異星感染，也絕不會注射那些有害的血清。 |
 | `<Integrations barotraumatic>` | Value | auto | auto, off | now / 立即 | Barotraumatic support | Barotraumatic 轉接 | 醫官知道它的怪物造成的效果哪些會自己退、哪些沒有藥。 |
+| `<Integrations crewinitiative>` | Value | auto | auto, off | now / 立即 | Crew Initiative assignments | Crew Initiative 派工讓權 | crewinitiative：API v1 回報已保留的船員由對方派遣，拒絕接單時不新派。 |
 | `<Integrations deepseawarfare>` | Value | auto | auto, off | now / 立即 | Deep Sea Warfare support | Deep sea Warfare 轉接 | 它的醫療包、解藥和強效止痛藥，照真正有用的地方用；火藥絕不會用在傷患身上。 |
 | `<Integrations ekmods>` | Value | auto | auto, off | now / 立即 | EK Mods - Definitive Edition support | EK Mods - Definitive Edition 轉接 | 醫官不會去治它內部用的隱藏標記。 |
 | `<Integrations enhancedarmaments>` | Value | auto | auto, off | now / 立即 | Enhanced Armaments support | Enhanced Armaments 轉接 | enhancedarmaments：醫療包、護甲／武器／彈藥的角色、讀不出來的武器分級。 |
@@ -799,17 +804,17 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<CombatFixes laneshoo>` | Restore (kept to 2.23) | true |  | now / 立即 | Tell whoever blocks the gun to move | 叫擋砲口的人讓開 | laneshoo：擋住砲擊的 bot 馬上被叫開：一行 [CWP 砲口]「X 擋住 Y → 叫他讓開」，玩家的砲時說「[玩家]，我擋到你的砲口了，馬上讓開！」 （每人 30 秒一次），重新規劃路線，在船外又不是有理由出去的就回船內 |
 | `<CombatFixes combataside>` | Restore (kept to 2.23) | true |  | now / 立即 | Escorts step aside in a fight | 護衛交戰中讓開射線 | combataside：護衛交戰時（原版的戰鬥接手移動）也先讓開陪同對象的射線，再照原版開火 |
 | `<CombatFixes armedwindow>` | Restore (kept to 2.23) | true |  | now / 立即 | A calmed enemy craft stops blocking outside work | 敵船穩住後不擋出艙 | armedwindow="true"（12-18 遊戲紀錄 §3.2 8C-4）：敵船穩住後不擋出艙：敵船事件穩住後，光是砲塔還在不再擋住出艙 |
-| `<IncidentFixes covertenure>` | Restore (kept to 2.23) | true |  | now / 立即 | Cover keeps its holders | 掩護不頻繁換人 | covertenure="true"（12-18 遊戲紀錄 §3.2 8C-5）：掩護不頻繁換人：登艦掩護和拖出在授予後 30 秒（準備時 40 秒）不換人，緊急時也一樣 |
+| `<IncidentFixes covertenure>` | Restore (kept to 2.23) | true |  | now / 立即 | Cover keeps its holders | 掩護不頻繁換人 | 登艦掩護和拖出在準備時有最短任期，緊急時也一樣，每次換手都記錄。關：2.22.7 的任期。 |
 | `<CombatFixes escortgap>` | Restore (kept to 2.23) | true |  | now / 立即 | Escorts enter through cut holes | 護衛從破洞進房 | escortgap="true"（12-18 遊戲紀錄 §3.2 8C-6）：護衛從破洞進房：護衛在水中、玩家在房間裡時，游到那間房最近的對外破口進去。 |
 | `<CombatFixes escortammo>` | Restore (kept to 2.23) | true |  | now / 立即 | Escorts make room for ammo | 護衛丟雜物換彈藥 | escortammo="true"（12-18 遊戲紀錄 §3.2 8C-7）：護衛丟雜物換彈藥：戰鬥中護衛的槍沒彈藥時，把最沒用的雜物放在自己船的地上，換一份彈藥。 |
 | `<CombatFixes gunnergrace>` | Restore (kept to 2.23) | true |  | now / 立即 | Keep the second gunner | 第二砲手不亂換 | gunnergrace="true"（12-18 遊戲紀錄 §3.2 8C-8）：第二砲手不亂換：第二砲手選定後，一段時間內不換人，除非倒下或有命令。 |
 | `<CombatFixes stableline>` | Restore (kept to 2.23) | true |  | now / 立即 | No "stable" while a player is down | 玩家倒下時不說穩住 | stableline="true"（12-18 遊戲紀錄 §3.2 8C-11）：玩家倒下時不說穩住：玩家危急或倒下時，船況通報不說「穩定下來了」，改說「船上穩住了，你撐著，有人過去」。 |
-| `<HomeFixes cleanupcrates>` | Restore (kept to 2.23) | true |  | now / 立即 | No carries into cleanup crates | 不往原版會清空的貨箱搬 | cleanupcrates：原版「收拾東西」會清空的貨箱（allowcleanup 標籤而且放在地上，例如哨站對接艙的金屬箱、化學藥劑箱 |
-| `<HomeFixes stationspares>` | Restore (kept to 2.23) | true |  | now / 立即 | Keep station partial tanks | 哨站換下的半罐留著用 | stationspares：哨站沒有會充的氧氣瓶架時，從哨站機器換下 40% 以上的氧氣瓶收進哨站的櫃子當備品（不交給空罐回收）， 最多留 &lt;Home reserveoxygen&gt; 個（多的照舊交給回收） |
-| `<HomeFixes stationfuel>` | Restore (kept to 2.23) | true |  | now / 立即 | Fuel outpost machines from the ship | 哨站發電機空了從船上拿 | stationfuel：哨站的燃料機器（酒精發電機）空了、哨站沒有備品時，從船上超過要留的量的燃料拿去換上，換上就改記成哨站的 |
-| `<HomeFixes playercare>` | Restore (kept to 2.23) | true |  | now / 立即 | Player patients at the outpost: no hands cap | 哨站玩家傷患不受人手上限 | playercare：哨站裡的玩家傷患不受 &lt;Home stationhands&gt; 的人數上限（醫官不再說「先不做哨站的照顧傷患：哨站已經有 N 人在做」） |
-| `<IncidentFixes boardwater>` | Restore (kept to 2.23) | true |  | now / 立即 | Boarding cover in the water | 敵船旁水中掩護照登艦例外 | boardwater：玩家在敵船旁的水裡（敵船 30 公尺內），不論手上拿什麼（切割器、推進器）都保留登艦掩護 |
-| `<IncidentFixes ownsortie>` | Restore (kept to 2.23) | true |  | now / 立即 | Board-sent cover is not a player order | 工作板派的掩護不算玩家命令 | ownsortie：登艦和拖出的租約由工作板自己派出護衛，只有玩家真的下了命令才算「玩家命令」暫停 |
+| `<HomeFixes cleanupcrates>` | Restore (kept to 2.23) | true |  | now / 立即 | No carries into cleanup crates | 不往原版會清空的貨箱搬 | 哨站搬運和收納最後的貨箱，不選原版「收拾東西」會清空的貨箱（allowcleanup 標籤而且放在地上，例如對接艙的金屬箱；放在貨架或棧板上的照常用）；歸處就是這種貨箱的東西，原版收拾不拿。關：照這幾場之前的 2.22.7。 |
+| `<HomeFixes stationspares>` | Restore (kept to 2.23) | true |  | now / 立即 | Keep station partial tanks | 哨站換下的半罐留著用 | 哨站沒有會充的架子時，換下 40% 以上的氧氣瓶收進哨站的櫃子當備品（最多到哨站的氧氣備量），機器比它少 15% 時先用；離港前補滿只要撐到到港後第一次換瓶。關：照這幾場之前的 2.22.7。 |
+| `<HomeFixes stationfuel>` | Restore (kept to 2.23) | true |  | now / 立即 | Fuel outpost machines from the ship | 哨站發電機空了從船上拿 | 哨站的燃料機器（酒精發電機）空了、哨站沒有備品時，從船上超過要留的燃料拿去換上，換上就算哨站的。關：照這幾場之前的 2.22.7。 |
+| `<HomeFixes playercare>` | Restore (kept to 2.23) | true |  | now / 立即 | Player patients at the outpost: no hands cap | 哨站玩家傷患不受人手上限 | 在我方哨站受傷的玩家不受哨站人手上限限制；值班的人和召回照舊。 |
+| `<IncidentFixes boardwater>` | Restore (kept to 2.23) | true |  | now / 立即 | Boarding cover in the water | 敵船旁水中掩護照登艦例外 | 玩家在敵船旁的水裡，不論手上拿什麼都保留登艦掩護；敵船壓制後，不出艙的時段不再擋下或叫回他的掩護。關：2.22.6。 |
+| `<IncidentFixes ownsortie>` | Restore (kept to 2.23) | true |  | now / 立即 | Board-sent cover is not a player order | 工作板派的掩護不算玩家命令 | 登艦或拖出的租約只有真的玩家命令才暫停；掌舵的人被救命工作調走算不得已換手。關：2.22.6。 |
 | `<CareFixes opiateguard>` | Restore (kept to 2.23) | true |  | now / 立即 | Opiate contraindications | 鴉片類藥物禁忌 | opiateguard="true"（12-18 遊戲紀錄 §3.3 8M-3）：鴉片類藥物禁忌（只在有 Neurotrauma 時）：呼吸停止、心跳停止、缺氧 30 以上（Deep Sea Warfare 的強效鴉片是 20）或鴉片過量 10 以上的病人不給鴉片類藥物，缺藥清單和製作目標也不列 |
 | `<CareFixes lifefirst>` | Restore (kept to 2.23) | true |  | now / 立即 | Life first when acute | 危急時先救命 | lifefirst="true"（12-18 遊戲紀錄 §3.3 8M-4）：危急時先救命：不只心跳停止，生命徵象危急時也先做救命的處置（止血照做） |
 | `<CareFixes needlerenew>` | Restore (kept to 2.23) | true |  | now / 立即 | Renew chest needles early | 胸針提早換 | needlerenew="true"（12-18 遊戲紀錄 §3.3 8M-5）：胸針提早換：裝了 Neurotrauma 時，氣胸或心包填塞的胸針在藥效結束前約 200 秒重新插（2.22.10.1 起 |

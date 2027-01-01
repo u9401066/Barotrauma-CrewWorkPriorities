@@ -44,29 +44,11 @@ namespace CrewWorkPriorities
             bool survivor = c.HumanPrefab?.Identifier == NtmeSurvivor;
             foreach (var m in Missions())
             {
-                if (m is EscortMission escort && escort.characters.Contains(c) && !escort.terroristCharacters.Contains(c)) { return Name(m); }
+                if (m is EscortMission escort && escort.characters.Contains(c) && !c.HasTeamChange("terrorist")) { return Name(m); }
                 if (m is AbandonedOutpostMission outpost && outpost.requireRescue.Contains(c)) { return Name(m); }
                 if ((survivor || c.IsEscorted) && BringsBack(m)) { return Name(m); }
             }
             return null;
-        }
-
-        /// <summary>
-        /// An abandoned outpost's hostage of this round (its requireRescue), once brought home (aboard, or into our station
-        /// while it is home). Vanilla spawns them as friendly NPCs and never marks them escorted, so they were nobody's
-        /// patient: brought aboard in arrest they got no first aid, CPR or surgery while the mission failed with their death.
-        /// A passenger from then on (<see cref="Passengers.IsPassenger"/>). Not while still in the outpost: the first-aid
-        /// dispatch would send a medic from the sub into the hostile outpost. Only the missions' own lists, nothing that asks
-        /// who is a patient (it is asked by that).
-        /// </summary>
-        internal static bool Hostage(Character c)
-        {
-            if (c == null || !HomeScope.IsAtHome(c)) { return false; }
-            foreach (var m in Missions())
-            {
-                if (m is AbandonedOutpostMission outpost && outpost.requireRescue.Contains(c)) { return true; }
-            }
-            return false;
         }
 
         /// <summary>A mission of the round whose people are still to be brought back alive: hostages, a crew rescue, an escort's guest who fell out (null: none).</summary>
@@ -103,10 +85,26 @@ namespace CrewWorkPriorities
         internal static bool BringsBack(Mission m)
         {
             if (m == null) { return false; }
-            if (m is EscortMission || (m is AbandonedOutpostMission outpost && outpost.requireRescue.Count > 0)) { return true; }
+            if (m is EscortMission) { return true; }
+            var outpost = m as AbandonedOutpostMission;
             var prefab = m.Prefab;
-            if (prefab == null) { return false; }
-            return prefab.Identifier == NtmeRescue || Rescue(prefab.Type.Value) || prefab.Tags.Any(t => Rescue(t.Value));
+            return RescueObjective(prefab?.Identifier ?? default, prefab?.Type ?? default, prefab?.Tags,
+                outpost != null, outpost?.requireRescue.Count > 0, outpost?.requireKill.Count > 0);
+        }
+
+        /// <summary>
+        /// An outpost can be saved by eliminating hostiles alone. Its actual hostages come first, even on a mixed mission.
+        /// The destroy type remains decisive before enemies spawn and after they disappear. Other mods can still use tags.
+        /// </summary>
+        internal static bool RescueObjective(Identifier id, Identifier type, IEnumerable<Identifier> tags,
+            bool outpost, bool hostages, bool killTargets)
+        {
+            if (outpost)
+            {
+                if (hostages) { return true; }
+                if (killTargets || type == "outpostdestroy".ToIdentifier()) { return false; }
+            }
+            return id == NtmeRescue || Rescue(type.Value) || tags?.Any(t => Rescue(t.Value)) == true;
         }
 
         private static bool Rescue(string word) => word != null && word.Contains("rescue", StringComparison.OrdinalIgnoreCase);

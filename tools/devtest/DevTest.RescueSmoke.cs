@@ -24,13 +24,72 @@ namespace CrewWorkPriorities
         private static void RescueSmoke()
         {
             LifeSaverSmoke();
+            InjectorEvidenceSmoke();
             CannotTreatTextSmoke();
+            RescueObjectiveSmoke();
             if (Submarine.MainSub == null) { Log("略過搶救的角色煙霧測試：沒有進行中的回合", Color.Orange); return; }
             RescuePeopleSmoke();
             RescueMissionSmoke();
         }
 
+        /// <summary>Compare the winning injector's loaded status effects with both rescue lists, independent of its advertised score.</summary>
+        private static void InjectorEvidenceSmoke()
+        {
+            var item = "scp_adrenaline".ToIdentifier();
+            var arrest = "cardiacarrest".ToIdentifier();
+            var lack = "hypoxemia".ToIdentifier();
+            var original = "adrenaline".ToIdentifier();
+            if (!ItemPrefab.Prefabs.TryGet(item, out var prefab) || ItemBans.Banned(item) ||
+                !AfflictionPrefab.Prefabs.TryGet(arrest, out var heart) || !AfflictionPrefab.Prefabs.TryGet(lack, out var oxygen)) { return; }
+            var owner = Mods.All.FirstOrDefault(m => m.Package == prefab.ContentPackage);
+            bool patched = owner?.Id == "3857459586" && Mods.Of("enhancedarmaments")?.On == true && Mods.Of("neurotrauma")?.On == true;
+            bool veto = MedicalKnowledge.ExcludedByTable(item, arrest);
+            var dose = MedicalKnowledge.Of(lack)?.Remedies.FirstOrDefault(r => r.Item == item && r.Source == MedicalKnowledge.Source.Table);
+            if (!patched)
+            {
+                Check("沒啟用 EA 的 NTCS 注射器覆寫時不套用它的急救規則", !veto && dose == null);
+                return;
+            }
+            bool coded = NtBridge.CodedItems().Any(i => i.ToIdentifier() == item);
+            bool restart = coded || EffectScan.Lowers(prefab, heart).Patient;
+            bool treatsLack = coded || EffectScan.Lowers(prefab, oxygen).Patient;
+            var first = Resuscitation.SaversFor(arrest).ToHashSet();
+            Check("注射器的宣告不能獨自讓它列為心跳停止的救命品", veto == !restart &&
+                (restart || (!first.Contains(item) && MedicalKnowledge.NoUse(item, arrest, null, null) &&
+                    Resuscitation.SuitabilityFor(item, prefab, arrest) == 0f)), owner.Name);
+            Check("注射器的缺氧血症處置依病人實際效果，限醫療 35", (dose != null) == treatsLack &&
+                (!treatsLack || (dose.Strict && dose.Skill == "medical:35" && Resuscitation.SaversFor(lack).Contains(item))));
+            if (!ItemBans.Banned(original) && ItemPrefab.Prefabs.ContainsKey(original))
+            {
+                Check("原版腎上腺素仍可優先搶救心跳停止", first.Contains(original));
+            }
+        }
+
         private static readonly string[] LifeIds = { "cardiacarrest", "respiratoryarrest", "fibrillation", "hypoxemia" };
+
+        /// <summary>Fixed controls for the mining outpost's misleading tag, mixed objectives and tag-only rescue missions.</summary>
+        private static void RescueObjectiveSmoke()
+        {
+            var id = "RescueminersColition1".ToIdentifier();
+            var tags = new[] { "RescueminersColition".ToIdentifier() };
+            var destroy = "OutpostDestroy".ToIdentifier();
+            Check("清剿礦站的泥偶迅猛龍，不因任務標籤誤報有人質",
+                !Patients.RescueObjective(id, destroy, tags, outpost: true, hostages: false, killTargets: true));
+            Check("尚未生成或已清空敵人的清剿站點，不發接回人質簡報",
+                !Patients.RescueObjective(id, destroy, tags, outpost: true, hostages: false, killTargets: false));
+            Check("自訂站點只有明確清剿目標時，清剿優先於救援標籤",
+                !Patients.RescueObjective(id, "custom".ToIdentifier(), tags, outpost: true, hostages: false, killTargets: true));
+            Check("混合任務既要清剿又有人質，仍要把人帶回來",
+                Patients.RescueObjective(id, destroy, Array.Empty<Identifier>(), outpost: true, hostages: true, killTargets: true));
+            Check("只有待救人質，即使任務名稱與標籤都沒有救援字樣仍須接人",
+                Patients.RescueObjective("visitors".ToIdentifier(), "custom".ToIdentifier(), null, outpost: true, hostages: true, killTargets: false));
+            Check("尚未生成人質的救援站點，保留明確救援類型",
+                Patients.RescueObjective("station".ToIdentifier(), "OutpostRescue".ToIdentifier(), null, outpost: true, hostages: false, killTargets: false));
+            Check("非站點模組用救援標籤標記的任務仍須接人",
+                Patients.RescueObjective("wreck".ToIdentifier(), "custom".ToIdentifier(), tags, outpost: false, hostages: false, killTargets: false));
+            Check("無標籤的船員救援仍可由任務識別碼判斷",
+                Patients.RescueObjective("ntme_crewrescue".ToIdentifier(), "wreck".ToIdentifier(), null, outpost: false, hostages: false, killTargets: false));
+        }
 
         /// <summary>
         /// Every item prefab that declares a treatment for an arrest, fibrillation or hypoxemia (any enabled mod) is a
@@ -214,6 +273,13 @@ namespace CrewWorkPriorities
             var problems = new List<string>();
             var lines = new List<string>();
             var missions = GameMain.GameSession?.Missions?.ToList() ?? new List<Mission>();
+            var visitors = Character.CharacterList.Where(c => !c.Removed && !c.IsDead && HomeScope.InStation(c) &&
+                (c.IsEscorted || missions.OfType<AbandonedOutpostMission>().Any(m => m.requireRescue.Contains(c)))).ToList();
+            if (visitors.Count > 0)
+            {
+                Check($"哨站身分：{visitors.Count} 名護送對象或人質未列入居民與駐站人手",
+                    !visitors.Any(HomeScope.IsDweller) && !visitors.Any(Patients.StaysInPlace));
+            }
             foreach (var m in missions)
             {
                 try
@@ -227,9 +293,12 @@ namespace CrewWorkPriorities
                             problems.Add($"{c.Name}：護送任務「{Patients.Name(m)}」的乘客，卻不算任務要救的人");
                         }
                     }
-                    // Vanilla never marks a hostage escorted: they are passengers here (Patients.Hostage), or nobody treats them.
-                    if (m is AbandonedOutpostMission outpost && Passengers.Settings.Enabled)
+                    // Vanilla never marks a hostage escorted: the mission's rescue roster identifies these patients.
+                    if (m is AbandonedOutpostMission outpost)
                     {
+                        if (outpost.requireRescue.Count > 0 && !back) { problems.Add($"「{Patients.Name(m)}」有人質卻未列為救援"); }
+                        if (outpost.requireRescue.Count == 0 && outpost.requireKill.Count > 0 && back) { problems.Add($"「{Patients.Name(m)}」只需清剿卻列為救援"); }
+                        if (!Passengers.Settings.Enabled) { continue; }
                         foreach (var c in outpost.requireRescue.Where(c => !c.Removed && !c.IsDead))
                         {
                             // Still in the outpost: not yet (no medic is sent into it); brought home: a patient.

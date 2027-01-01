@@ -129,6 +129,12 @@ namespace CrewWorkPriorities
         /// <summary>No known breach lets water into this room's pool.</summary>
         internal static bool PoolSealed(Hull hull) => hull == null || !poolOf.TryGetValue(hull, out var pool) || pool.Breaches.Count == 0;
 
+        /// <summary>The first room of this measured, connected pool. An unrelated or already detached gap keeps its own key.</summary>
+        internal static int FloodAnchor(Hull room, Gap gap = null) =>
+            room != null && !room.Removed && poolOf.TryGetValue(room, out var pool) && pool.Hulls.Count > 0 &&
+            (pool.Water > 0f || pool.Breaches.Count > 0) &&
+            !pool.Hulls[0].Removed && (gap == null || pool.Breaches.Contains(gap)) ? pool.Hulls[0].ID : 0;
+
         /// <summary>
         /// Seconds until this room (with the dry rooms linked to it in the editor) is full from its own known breaches, as if
         /// none of the water ran on, minus what its pumps take out (infinite: no known breach, or not a dry room). Live run

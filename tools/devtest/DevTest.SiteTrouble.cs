@@ -247,7 +247,15 @@ namespace CrewWorkPriorities
             if (parts.Contains("enter") && Doorstep(e.Route[0].CurrentHull, 0f) is Vector2 sill) { way.Insert(0, sill); way.Insert(0, e.Position); }
             After(12, "air walk", () => Walk(e, way, 1, () => After(8, "air cut", () =>
             {
-                Log($"情境 air：現在 " + string.Join("｜", e.Team.Select(c => $"{c.Name} 氧氣還能撐 {Supplies.AirLeft(c):0} 秒，回船 {Supplies.WayHome(c):0} 秒（{Trail.LengthHome(c) / 100f:0} 公尺），還能再待 {Supplies.Spare(c):0} 秒")));
+                string AirReport(Character c, bool route)
+                {
+                    float air = Supplies.AirLeft(c), homeSeconds = Supplies.WayHome(c);
+                    float spare = Supplies.Spare(air, homeSeconds);
+                    return route
+                        ? $"{c.Name} 氧氣還能撐 {air:0} 秒，回船 {homeSeconds:0} 秒（{Trail.LengthHome(c) / 100f:0} 公尺），還能再待 {spare:0} 秒"
+                        : $"{c.Name} 還能撐 {air:0} 秒，還能再待 {spare:0} 秒";
+                }
+                Log("情境 air：現在 " + string.Join("｜", e.Team.Select(c => AirReport(c, true))));
                 foreach (var c in e.Team)
                 {
                     var gear = DivingGear.WornDivingGear(c, out float level);
@@ -259,7 +267,7 @@ namespace CrewWorkPriorities
                     worn.Condition = worn.MaxCondition * MathHelper.Clamp(percent / 100f, 0.02f, 1f);
                 }
                 double start = GameClock.Now;
-                After(3, "air now", () => Log($"　　扣氧氣之後：" + string.Join("｜", e.Team.Select(c => $"{c.Name} 還能撐 {Supplies.AirLeft(c):0} 秒，還能再待 {Supplies.Spare(c):0} 秒"))));
+                After(3, "air now", () => Log("　　扣氧氣之後：" + string.Join("｜", e.Team.Select(c => AirReport(c, false)))));
                 var home = new Dictionary<Character, double>();
                 var again = new HashSet<Character>();
                 void Watch(int n)

@@ -190,11 +190,11 @@ namespace CrewWorkPriorities
             Check("工作板：待辦件數和計數一致", count == WorkFeed.Count, $"列出 {count}、計數 {WorkFeed.Count}");
         }
 
-        /// <summary>cwp_board, who, why &lt;first bot&gt;, log 5: no exception, not empty.</summary>
+        /// <summary>Exercise read-only board views during a round without issuing battle orders.</summary>
         private static void BoardConsoleChecks()
         {
             var first = Character.CharacterList.FirstOrDefault(Config.IsManagedBot);
-            var commands = new List<string> { "", "who", "log 5" };
+            var commands = new List<string> { "", "who", "log 5", "emergency", "team", "battle" };
             if (first != null) { commands.Add($"why {first.Name}"); }
             var bad = new List<string>();
             foreach (var cmd in commands)
@@ -204,8 +204,44 @@ namespace CrewWorkPriorities
                 catch (Exception e) { bad.Add($"「cwp_board {cmd}」例外 {e.GetType().Name}：{e.Message}"); continue; }
                 if (string.IsNullOrWhiteSpace(text)) { bad.Add($"「cwp_board {cmd}」是空的"); }
                 else if (text.Contains("指令出錯")) { bad.Add($"「cwp_board {cmd}」：{text}"); }
+                else if (cmd == "who") { BoardBlockedView(text); }
+                else if (cmd == "battle") { BoardBattleView(text); }
             }
-            Check("工作板：cwp_board 的只讀指令（總覽、who、why、log）都回得出來", bad.Count == 0, string.Join("；", bad));
+            Check("工作板：cwp_board 的只讀指令（總覽、who、why、log、emergency、team、battle）都回得出來", bad.Count == 0, string.Join("；", bad));
+        }
+
+        /// <summary>Only compare tasks still blocked since the forecast. A publisher may have cleared one between solves.</summary>
+        private static void BoardBlockedView(string text)
+        {
+            var blocked = WorkBoard.LastBacklog.Where(r => r.Status == BacklogStatus.Blocked).Select(r => r.Key).ToHashSet();
+            foreach (var e in WorkFeed.Live())
+            {
+                if (e.State != FeedState.Blocked || !blocked.Contains(e.Offer.Key)) { continue; }
+                Check("工作板：who 列出受阻工作和發布者目前的原因", text.Contains($"受阻｜{e.Offer.Label}（{e.Why}）"), e.Offer.Label);
+            }
+        }
+
+        /// <summary>A post or an ammo job alone must never count as a working station. Read real selected items on both hands.</summary>
+        private static void BoardBattleView(string text)
+        {
+            if (!Config.Enabled || PlayMode.LeftAlone || GameMain.GameSession == null || Gunnery.Settings.Off) { return; }
+            var lines = text.Split('\n');
+            int count = 0, ready = 0;
+            foreach (var gun in Gunnery.Guns)
+            {
+                if (gun.Item.Removed || gun.Turret == null) { continue; }
+                count++;
+                string row = lines.FirstOrDefault(s => s.StartsWith($"  #{gun.Item.ID} ", StringComparison.Ordinal));
+                Check("戰鬥整備：每座砲都能單獨查詢", row != null, gun.Name);
+                if (row == null || !row.Contains("｜就緒｜")) { continue; }
+                ready++;
+                var controls = gun.Controller?.Item;
+                bool attended = controls != null && !controls.Removed && Character.CharacterList.Any(c =>
+                    !c.Removed && !c.IsDead && !c.IsIncapacitated && Sides.IsCrew(c) && (c.SelectedItem == controls || c.SelectedSecondaryItem == controls));
+                Check("戰鬥整備：就緒的砲有人實際操作，砲與控制器仍可用", attended && controls.Condition > 0f && gun.Item.Condition > 0f, gun.Name);
+                Check("戰鬥整備：待派或送彈中不能取代砲內彈藥", row.Contains("｜有彈 "), gun.Name);
+            }
+            if (count > 0) { Check("戰鬥整備：總數符合逐砲就緒情況", lines[0].Contains($"砲位就緒 {ready}/{count}"), lines[0]); }
         }
     }
 }

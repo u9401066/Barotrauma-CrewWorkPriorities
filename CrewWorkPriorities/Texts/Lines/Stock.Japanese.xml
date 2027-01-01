@@ -3,4 +3,18 @@
 <infotexts language="Japanese" nowhitespace="true">
   <cwpline.stock.craft>[item]が不足しています。[machine]で[n]個作ります。</cwpline.stock.craft>
   <cwpline.stock.ready>[player]、頼まれていた[item]が[machine]でできています。</cwpline.stock.ready>
+  <cwpline.order.kit>出航用の[item]は[have]/[need]です。</cwpline.order.kit>
+  <cwpline.order.missing>装備に[item]が足りず、予備もありません。</cwpline.order.missing>
+  <cwpline.order.quality>手持ちの[item]は品質[old]です。品質[new]以上のものが作れます。</cwpline.order.quality>
+  <cwpline.order.value>装備の評価額は[item]が[new]で、手持ちの[old]の[before]を上回ります。</cwpline.order.value>
+  <cwpline.order.rank>私の職種では今の[old]より[item]が優先です。</cwpline.order.rank>
+  <cwpline.order.ask>[why] 材料（[parts]）は揃っています。[item]を[n]個作りますか？</cwpline.order.ask>
+  <cwpline.order.stocked>医薬品を確認しました。出航用の[n]品目はすべて揃っています。</cwpline.order.stocked>
+  <cwpline.order.short>医薬品が[n]品目不足しています（[items]など）。今すぐ作れるものはありません。</cwpline.order.short>
+  <cwpline.order.changed>状況が変わったので[item]の製作は見送ります。</cwpline.order.changed>
+  <cwpline.order.start>[who]が依頼した[item]を私が作ります。</cwpline.order.start>
+  <cwpline.order.prepared>出航用の[item]ができました。</cwpline.order.prepared>
+  <cwpline.order.ready>[who]、[item]ができました。[machine]にあります。</cwpline.order.ready>
+  <cwpline.order.got>[item]を受け取りました。ありがとう。</cwpline.order.got>
+  <cwpline.outfit.stocked>バッグを持っていません。[bag] を中身ごと使ってもいいですか？ 中身は [items] です。</cwpline.outfit.stocked>
 </infotexts>

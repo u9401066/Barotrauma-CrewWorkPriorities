@@ -9,7 +9,7 @@ namespace CrewWorkPriorities
     /// <summary>A disposable round with an uninjured medic, no escort mission and at most one anti-rad dose.</summary>
     internal static partial class DevTest
     {
-        private static void PassengerChoice()
+        private static void PassengerChoice(int waiting = 0)
         {
             var medic = ManagedBots().Where(c => c.IsMedic && !c.IsIncapacitated && WorldState.IsCrewSub(c.Submarine))
                 .OrderByDescending(HealthScanner.Usable).FirstOrDefault();
@@ -18,6 +18,19 @@ namespace CrewWorkPriorities
                 Passengers.Settings.Reserve < 1 || !Prefab("antirad", out var drug) || MedicalKnowledge.CountAboardDirect(drug.Identifier) > 1)
             {
                 Log("PASSENGER-CHOICE DONE pass=0 fail=1，需船內醫官、乘客評估與保留藥品、船上最多一份 antirad");
+                return;
+            }
+            // With NT the radiation icon is hidden. Let the real medic equip a charged scanner before creating the fixture.
+            var radiation = MedicalKnowledge.Of("radiationsickness".ToIdentifier());
+            if (!MedicalKnowledge.Shows(radiation, false) && MedicalKnowledge.Shows(radiation, true) && !HealthScanner.Usable(medic))
+            {
+                if (waiting >= 90)
+                {
+                    Log("PASSENGER-CHOICE DONE pass=0 fail=1，90 秒內醫官仍無可用的健康掃描器，無法辨認輻射病", Color.Red);
+                    return;
+                }
+                if (waiting == 0) { Log("乘客用藥：輻射病須掃描，等醫官取得有電的健康掃描器（最多 90 秒）"); }
+                After(1, "passenger scanner", () => PassengerChoice(waiting + 1));
                 return;
             }
             Item spawned = null;
@@ -90,11 +103,21 @@ namespace CrewWorkPriorities
                 check("同幀先查一般選藥，最後一份仍保留", !Offered() && Keeps(patient, medic, id));
                 List<MedicalKnowledge.Finding> found;
                 examining = true;
-                try { found = MedicalKnowledge.Assess(patient, medic); }
+                try
+                {
+                    if (problem != null && !MedicalKnowledge.Shows(MedicalKnowledge.Of(problem.Identifier), false))
+                    {
+                        check("沒有掃描器時不能憑空看見隱藏的輻射病",
+                            !MedicalKnowledge.Assess(patient, medic, scanner: false).Any(f => f.Affliction == problem));
+                    }
+                    found = MedicalKnowledge.Assess(patient, medic);
+                }
                 finally { examining = false; }
                 DoseChoice Ask() => chart.Dose = LastDose(chart, patient, medic, found);
                 var dose = Ask();
-                check("實際評估找出僅剩的一份可用消輻靈", dose != null && dose.Problem == problem && dose.Medicine == id);
+                var finding = found.FirstOrDefault(f => f.Affliction == problem);
+                check($"實際評估找出僅剩的一份可用消輻靈（掃描器可用={HealthScanner.Usable(medic)}，找到病症={finding != null}，藥品={finding?.Item}，份數={finding?.Aboard}，原因={finding?.Problem}）",
+                    dose != null && dose.Problem == problem && dose.Medicine == id);
                 if (dose == null) { return; }
                 check("評估與等候答覆時均不授權", dose.Pending() && !Offered());
                 check("拒絕時不給藥，同傷情複查不再問，重送同意也無效", !dose.Answer(2) && !dose.Answer(1) && !Offered() && Ask() == null);

@@ -53,7 +53,8 @@ namespace CrewWorkPriorities
         /// Sends the medic for one item of medicine waiting in a machine that isn't running (the nearest machine first);
         /// the rest of its kind comes along once the medic stands there (<see cref="TakeRest"/>).
         /// </summary>
-        private static bool TryCollect(Character medic, HumanAIController ai, Duty duty, List<Fabricator> fabs, List<Deconstructor> decons, double now)
+        private static bool TryCollect(Character medic, HumanAIController ai, Duty duty, List<Fabricator> fabs, List<Deconstructor> decons, double now,
+            Identifier direct = default)
         {
             var outputs = fabs.Where(f => f.fabricatedItem == null).Select(f => (Machine: f.Item, Output: f.OutputContainer.Inventory))
                 .Concat(decons.Where(d => !d.IsActive).Select(d => (Machine: d.Item, Output: d.OutputContainer.Inventory)))
@@ -78,6 +79,8 @@ namespace CrewWorkPriorities
                     if (!ours && !medicine) { continue; }
                     there.Add(item);
                     if (!sitting.TryGetValue(item, out double since)) { sitting[item] = since = now; }
+                    if (!direct.IsEmpty && (inUse || !ours || !left.Patient || left.Prefab != item.Prefab ||
+                        item.Prefab.Identifier != direct || machine.GetComponent<Fabricator>() == null)) { continue; }
                     if (pick != null || !TakenOut(ours, medicine, inUse, now - since) || !Takes(duty, ours && left.Patient, indirect: false)) { continue; }
                     if ((leftAlone.TryGetValue(item, out double until) && now < until) || !machine.IsInteractable(medic) || medic.IsItemTakenBySomeoneElse(item)) { continue; }
                     // 2.22.1: never what a player made or has open there (the logged 60-s grab of a player's gel): the take gate decides.
@@ -93,20 +96,20 @@ namespace CrewWorkPriorities
             }
             foreach (var gone in sitting.Keys.Where(i => !there.Contains(i)).ToList()) { sitting.Remove(gone); }
             foreach (var gone in leftAlone.Keys.Where(i => !there.Contains(i)).ToList()) { leftAlone.Remove(gone); }
-            return pick != null && Collect(medic, ai, pick, from, now, crisis: false);
+            return pick != null && Collect(medic, ai, pick, from, now, crisis: false, single: !direct.IsEmpty);
         }
 
         /// <summary>
         /// Sends the medic to take <paramref name="pick"/> out of <paramref name="from"/> (the job; false: vanilla didn't take
         /// the objective). 2.22.6 (§3.7): also the crisis craft's second step, what it made for a patient (<paramref name="crisis"/>).
         /// </summary>
-        private static bool Collect(Character medic, HumanAIController ai, Item pick, Item from, double now, bool crisis)
+        private static bool Collect(Character medic, HumanAIController ai, Item pick, Item from, double now, bool crisis, bool single = false)
         {
             var manager = ai.ObjectiveManager;
             var objective = new AIObjectiveGetItem(medic, pick, manager, equip: false) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false };
             if (!Assign(manager, objective, $"取出{pick.Name}", crisis)) { return false; }
             var j = new Job { Bot = medic, Objective = objective, Kind = JobKind.Collect, Target = pick.Prefab.Identifier, Item = pick.Prefab.Identifier, Started = now, Output = pick, Machine = from };
-            objective.Completed += () => TakeRest(j);
+            if (!single) { objective.Completed += () => TakeRest(j); }
             job = j;
             string sat = sitting.TryGetValue(pick, out double since) ? $"在那裡 {now - since:0} 秒了" : "剛做好";
             Log.Detail(LogArea.Medical, $"[CWP 醫療] {medic.Name} 去{from.Name}取出 {pick.Name}（留在機器裡急救拿不到；{sat}）", Color.LightBlue);
@@ -124,6 +127,8 @@ namespace CrewWorkPriorities
             if (output == null || output.Locked || medic.Inventory == null || !medic.CanInteractWith(j.Machine, checkLinked: false)) { return; }
             foreach (var item in output.AllItems.Where(i => i.Prefab == j.Output.Prefab && !i.Removed).ToList())
             {
+                if (Fabrication.PlayerMade(item) || !StockTargets.SameDelivery(j.Output, item) ||
+                    medic.IsItemTakenBySomeoneElse(item) || !TakeGate.May(item, medic, Audit.Mechanism.Stock)) { continue; }
                 if (medic.Inventory.TryPutItem(item, medic, CharacterInventory.AnySlot)) { j.Extra++; }
             }
         }
@@ -138,6 +143,7 @@ namespace CrewWorkPriorities
                 Log.Problem(LogArea.Medical, $"[CWP 醫療] {j.Bot.Name} 沒取出 {Name(j.Item)}（被別人拿走了，或拿不到）", Color.Orange);
                 return;
             }
+            StockTargets.ObserveMedicine();
             collected += 1 + j.Extra;
             Log.Detail(LogArea.Medical, $"[CWP 醫療] {j.Bot.Name} 從{j.Machine.Name}取出 {Name(j.Item)}×{1 + j.Extra}：帶在身上可以直接用，多的之後收進櫃子", Color.LightGreen);
         }

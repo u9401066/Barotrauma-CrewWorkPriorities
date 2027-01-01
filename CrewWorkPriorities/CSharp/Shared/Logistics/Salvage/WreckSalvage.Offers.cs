@@ -99,6 +99,15 @@ namespace CrewWorkPriorities
             BoardJobs.Publish(s.Job);
         }
 
+        /// <summary>Group bundles by the source site even after the lead item is picked up.</summary>
+        internal static int SourceSite(WorkKey key)
+        {
+            var job = BoardJobs.Of(key);
+            if (siteOffers.TryGet(key.Target, out var siteJob, out var site) && job == siteJob && site.Site != null) { return site.Site.ID; }
+            if (itemOffers.TryGet(key.Target, out var itemJob, out var item) && job == itemJob) { return item.Vessel; }
+            return 0;
+        }
+
         /// <summary>The two lists hold the same items in the same order.</summary>
         private static bool Same(List<Item> a, List<Item> b)
         {

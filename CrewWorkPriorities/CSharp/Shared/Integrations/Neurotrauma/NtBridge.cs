@@ -90,13 +90,30 @@ namespace CrewWorkPriorities
             return items;
         }
 
-        /// <summary>What the suture (or drainage) clears, and what must be there for it (Case: drainage).</summary>
+        /// <summary>
+        /// Entries of Neurotrauma's suture and drainage tables that only count with one of its settings (NTItemsData;
+        /// NT_HardmodeAorticRupture keeps suture from closing an aortic rupture). Kept when the setting (false when missing)
+        /// equals When. The tamponade changed twice: 2.0.13 suture with the setting off and drainage with it on; 2.0.14h1
+        /// both with it off; 2.0.18 drainage with it off, suture only with it on ("Open / Close Surgery" cures it). This is
+        /// 2.0.18's; until 2.20.1 it was 2.0.13's, which hid the drainage that works by default.
+        /// </summary>
+        private static readonly (string Affliction, bool Drainage, string Setting, bool When)[] ClearGates =
+        {
+            ("tamponade", false, "NT_OpenCloseTamponade", true),
+            ("tamponade", true, "NT_OpenCloseTamponade", false),
+            ("aorticrupture", false, "NT_HardmodeAorticRupture", false),
+        };
+
+        private static bool Gated(string affliction, bool drainage) =>
+            ClearGates.Any(g => g.Affliction == affliction && g.Drainage == drainage && (Setting(g.Setting) is true) != g.When);
+
+        /// <summary>Effective entries for knowledge and diagnostics, after NT settings. Case is the prerequisite for drainage.</summary>
         public static List<(string Affliction, string Case)> Clears(bool drainage)
         {
             var table = Dictionary("NTItems", drainage ? "DrainageAfflictions" : "SutureAfflictions");
             if (table == null) { return new List<(string, string)>(); }
             return table.Values.Cast<object>().Select(v => (Member(v, "AfflictionID")?.ToString(), Member(v, "Case")?.ToString() ?? ""))
-                .Where(p => !string.IsNullOrEmpty(p.Item1)).ToList();
+                .Where(p => !string.IsNullOrEmpty(p.Item1) && !Gated(p.Item1, drainage)).ToList();
         }
 
         public static List<string> AnalyzerShows() => Strings("NTItems", "HematologyDetectable");

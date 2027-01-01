@@ -1,52 +1,21 @@
-[b]Crew Work Priorities 2.27.1 · Keeping emergency care going[/b]
-Hotfix for 2.27.0.
-
-With Neurotrauma, one crewmate can fetch an Ambu Bag while another heads to the patient. Open F3 and type [b]cwp_board emergency[/b] to check assignments and delays.
-
-[b]Improved[/b]
+[b]Crew Work Priorities 2.28.1 · Move Up[/b]
 [list]
-[*]When an incapacitated patient stops breathing, helpers look for a bag with a usable oxygen or Oxygenite tank. A brief rise in the patient's oxygen no longer cancels the delivery.
-[*]If the trip to a ventilator stalls for four seconds, the rescuer resumes care on the spot. The crew can retry the trip eight seconds later.
-[*]For routine decisions, a crewmate can walk over and speak before the panel opens. The 45-second timer starts when the panel is sent. Urgent questions can go straight to the player.
+[*]Follow a shared goal with [b]cwp_board goals[/b]. Check the party with [b]cwp_board team[/b].
+[*]Escorts follow orders through mission outposts. A security officer can brief the leader.
+[*]Crew can request equipment. At port a medic can ask for a batch of medicine.
+[*]Bots use compatible kits inside packs and check which slots actually fit. A stocked shared bag needs your approval.
+[*]An escort can help the medic carry spare medicine. Improved NT treatment priorities with Enhanced Armaments.
 [/list]
-[b]Fixed[/b]
+Back up your save and update host and clients together.
+https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/v2.28.1/CHANGELOG.md
+
+[b]船員工作優先度 2.28.1 · Move Up[/b]
 [list]
-[*]With Neurotrauma, rescuers stop unnecessary compressions when the patient still has a heartbeat and enough oxygen. They also wait for a pending shock before using another AED or defibrillator.
-[*]During surgery or a handoff, the work board recognizes the crewmate actually treating the patient.
-[*]Care reports distinguish missing supplies from a dose still working or treatment that has to wait.
-[*]The crew recognizes beneficial gene healing and lung inflammation from tainted genes even without NT Gene Adaptation.
-[*]Settings tabs stay in two rows and long values fit in their fields. Chat-only clients hear each question once.
+[*]用 [b]cwp_board goals[/b] 看一個目標下的多項分工，用 [b]cwp_board team[/b] 確認隊員位置。
+[*]受命陪同的船員會跟進任務站，安全官可向領隊簡報。
+[*]船員能請製裝備。靠港時醫官會盤點備藥，每次只請示一批。
+[*]背包裡的相容小包也能用。船員會確認格位能放什麼，領用已有物資的共用包前會先問你。
+[*]同隊隨行船員能幫醫官帶一份備藥。修正 EA 與 NT 搭配使用時的急救判斷。
 [/list]
-[b]Before you update[/b]
-Back up your save. For multiplayer choice panels, update CWP on both client and server.
-
-[b]Known limitations[/b]
-Rescue tests used isolated servers with Neurotrauma. The full mod set, live multiplayer prompts and long campaigns still need play testing.
-https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/v2.27.1/CHANGELOG.md
-
-[hr]
-[b]船員工作優先度 2.27.1 · 讓急救接得上[/b]
-這次修正 2.27.0 的急救分工、請示時機和設定頁面。
-
-使用 Neurotrauma 時，一名船員趕往傷患身邊，另一人就能同時去拿甦醒球。按 F3 輸入 [b]cwp_board emergency[/b]，可查看誰在救人、誰在送物資，以及哪一步卡住了。
-
-[b]調整[/b]
-[list]
-[*]傷患失去行動能力且停止呼吸時，幫手會找裝有可用氧氣或 Oxygenite 氣瓶的甦醒球（Ambu Bag）。傷患的氧氣值短暫回升，幫手仍會繼續送。
-[*]搬往呼吸器床位時若卡住四秒，主救會先就地急救。八秒後才可重試這趟搬運。
-[*]一般請示可由船員走近、先開口，再跳出選擇視窗。送出視窗時才開始計算 45 秒。急事可以直接請示。
-[/list]
-[b]修正[/b]
-[list]
-[*]使用 Neurotrauma 時，傷患仍有心跳且氧氣足夠，船員會停止不必要的胸外按壓。AED 或除顫器的電擊尚未生效時，也會暫緩重複電擊。
-[*]手術中或交接時，工作板會認出正在傷患身邊處置的船員，避免誤報無人救治。
-[*]診斷會區分真正缺貨、藥效尚在和目前不宜使用的情況。
-[*]即使沒有安裝 NT Gene Adaptation，也能辨識基因的自癒效果與受污染基因造成的肺部發炎。
-[*]設定分頁固定分兩排，較長的選項會留在欄位內。只有聊天訊息可用時，同一個問題只問一次。
-[/list]
-[b]更新前須知[/b]
-請先備份存檔。多人遊戲要使用請示視窗，請讓客戶端與伺服器都更新 CWP。
-
-[b]已知限制[/b]
-急救測試使用搭配 Neurotrauma 的隔離伺服器。完整模組組合、真人多人請示和長時間戰役仍待實玩。
-https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/v2.27.1/CHANGELOG.zh-TW.md
+請先備份存檔，主機與客戶端一起更新。
+https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/v2.28.1/CHANGELOG.zh-TW.md

@@ -26,6 +26,7 @@ namespace CrewWorkPriorities
         {
             WaterLines();
             if (!Config.IsAuthority || Submarine.MainSub == null) { return; }
+            if (Supplies.Settings.Enabled && Config.Enabled) { FieldSuppliesCheck(); }
             double now = GameClock.Now;
             double last = Boarding.Water.LastTick;
             Check("開放水域：發布者每秒都有跑", !double.IsNaN(last) && now - last <= 2.5, double.IsNaN(last) ? "這回合還沒跑過" : $"上次 {now - last:0.0} 秒前");
@@ -38,6 +39,66 @@ namespace CrewWorkPriorities
             Boarding.Water.OnVessel(onVessel);
             Check("開放水域：沒有替在敵船上的人發船外支援", onVessel.Count == 0, string.Join("、", onVessel));
             BoardWaterCheck();
+        }
+
+        /// <summary>Check actual field rosters against the ship and station rooms. Probe a long swim with a stop on a private track.</summary>
+        private static void FieldSuppliesCheck()
+        {
+            var wrong = new List<string>();
+            int looked = 0;
+            foreach (var leader in Escort.Charges())
+            {
+                if (!Sides.IsCrew(leader) || !Escort.IsAway(leader)) { continue; }
+                var field = Supplies.FieldTeam(leader);
+                foreach (var mate in Escort.TeamOf(leader))
+                {
+                    var bot = mate.character;
+                    if (!mate.InField) { continue; }
+                    looked++;
+                    if (field.Contains(mate))
+                    {
+                        var spare = Escort.SpareTank(bot, AIObjectiveEscort.SpareTankMin);
+                        if (spare != null && bot.NeedsAir && DivingGear.WornDivingGear(bot, out _) != null &&
+                            !(Supplies.AirLeft(bot, spare) < Supplies.AirLeft(bot)))
+                        {
+                            wrong.Add($"{bot.Name} 仍把要交出去的氧氣瓶算進返程用量");
+                        }
+                        if (HomeScope.IsAtHome(bot) || !Sides.IsCrew(bot)) { wrong.Add($"{bot.Name} 在船上或不屬於我方"); }
+                    }
+                    else if (Sides.IsCrew(bot) && bot.CurrentHull == null && bot.AnimController?.CurrentHull == null)
+                    {
+                        wrong.Add($"{bot.Name} 在海裡卻漏算");
+                    }
+                }
+            }
+            if (looked > 0) { Sweep("外勤補給：核對外勤名單及捐出備瓶後的餘氧", wrong, looked, "人"); }
+            Check("外勤補給：已在送氣的隊員優先，否則取近者，等距時只選一人",
+                AIObjectiveEscort.AirBefore(true, 100f, 17, false, 1f, 3) &&
+                !AIObjectiveEscort.AirBefore(false, 1f, 3, true, 100f, 17) &&
+                AIObjectiveEscort.AirBefore(false, 1f, 17, false, 2f, 3) &&
+                AIObjectiveEscort.AirBefore(false, 2f, 3, false, 2f, 17) &&
+                !AIObjectiveEscort.AirBefore(false, 2f, 17, false, 2f, 3));
+            // A 750 px detour each way adds ten seconds to a twenty second swim.
+            float enough = Supplies.Settings.Reserve + 30f * Supplies.Settings.Margin;
+            Check("外勤補給：交出氧氣後仍須能折返並留足預備量",
+                Supplies.EnoughAfterDelivery(enough + 0.1f, 20f, 750f) &&
+                !Supplies.EnoughAfterDelivery(enough - 0.1f, 20f, 750f) &&
+                Supplies.EnoughAfterDelivery(enough - 0.1f, 20f, 0f));
+            if (!Supplies.Settings.Leave) { return; }
+
+            // Travel at 1 m/s toward the boat for 30 s, then stay still. Exercise the old 20 s rollover.
+            var track = new Supplies.ReturnTrack();
+            bool uninterrupted = true;
+            for (int t = 0; t <= 30; t += 2)
+            {
+                track.Observe(6000f - t * 100f, t);
+                if (t >= 6 && !track.CanFollow(90f, 30f, false)) { uninterrupted = false; }
+            }
+            bool emergency = !track.CanFollow(20f, 30f, false) && !track.CanFollow(90f, 30f, true);
+            for (int t = 32; t <= 42; t += 2) { track.Observe(3000f, t); }
+            bool stalled = !track.CanFollow(90f, 30f, false);
+            Check("外勤補給：回游時保持隊形，停下或缺氧時能自行撤退", uninterrupted && stalled && emergency,
+                $"持續回游 {uninterrupted}、停下 {stalled}、缺氧 {emergency}");
         }
 
         /// <summary>§9: the water lines exist in every language shipped, filled without a bracket left.</summary>

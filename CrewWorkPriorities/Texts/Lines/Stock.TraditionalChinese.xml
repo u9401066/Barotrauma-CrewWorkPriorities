@@ -3,4 +3,18 @@
 <infotexts language="Traditional Chinese" nowhitespace="true">
   <cwpline.stock.craft>[item] 不夠，我用[machine]做 [n] 個。</cwpline.stock.craft>
   <cwpline.stock.ready>[player]，你要的[item]做好了，在[machine]。</cwpline.stock.ready>
+  <cwpline.order.kit>出航備藥 [item] 只有 [have]/[need]。</cwpline.order.kit>
+  <cwpline.order.missing>我的配裝缺 [item]，也沒有可領的現貨。</cwpline.order.missing>
+  <cwpline.order.quality>我的 [item] 品質是 [old]，這次能做出至少 [new] 級。</cwpline.order.quality>
+  <cwpline.order.value>按配裝估值，[item] 比我的 [old] 高（[new] 對 [before]）。</cwpline.order.value>
+  <cwpline.order.rank>我的職務配裝優先選 [item]，我現在用的是 [old]。</cwpline.order.rank>
+  <cwpline.order.ask>[why] 材料足夠（[parts]）。要做 [item] ×[n] 嗎？</cwpline.order.ask>
+  <cwpline.order.stocked>出航備藥清點完畢，[n] 項都足夠。</cwpline.order.stocked>
+  <cwpline.order.short>出航備藥有 [n] 項不足，包括 [items]。目前沒有能直接開工的批次。</cwpline.order.short>
+  <cwpline.order.changed>[item] 的需求或製作條件有變，這次先不做。</cwpline.order.changed>
+  <cwpline.order.start>[who] 申請的 [item] 我來做。</cwpline.order.start>
+  <cwpline.order.prepared>[item] 做好了，已補進出航備藥。</cwpline.order.prepared>
+  <cwpline.order.ready>[who]，你的 [item] 做好了，在 [machine]。</cwpline.order.ready>
+  <cwpline.order.got>我領到 [item] 了，謝謝。</cwpline.order.got>
+  <cwpline.outfit.stocked>我還沒有背包。可以領用 [bag] 和裡面的物資嗎？內有 [items]。</cwpline.outfit.stocked>
 </infotexts>

@@ -24,6 +24,7 @@ namespace CrewWorkPriorities
             if (bot == null) { why = "沒有人"; return AdmitVerdict.Refuse; }
             if (PlayerWatch.IsHuman(bot) || bot.IsPlayer) { why = PlayerRefusal; return AdmitVerdict.Refuse; }
             if (!Config.IsManagedBot(bot)) { why = "不是受管理的 bot"; return AdmitVerdict.Refuse; }
+            if (Facts.Unavailable(bot, Holder(offer.Key)?.Bot == bot, liveOnly: offer.Class == WorkClass.Life)) { why = "其他模組已保留或暫不接單"; return AdmitVerdict.Refuse; }
             var kind = offer.Key.Kind;
             if (offer.Key.IsEmpty || !WorkBoard.IsOn(kind)) { why = "工作板沒開"; return AdmitVerdict.Refuse; }
             // 2.21.1 (S1): an open, read-only offer is on the feed to be seen, never granted.
@@ -81,6 +82,7 @@ namespace CrewWorkPriorities
         internal static BoardLease Award(Character bot, in WorkOffer offer, in FreeNeed need, string reason, bool drafted, MindVerdict verdict, out string why)
         {
             if (bot == null || PlayerWatch.IsHuman(bot) || bot.IsPlayer || !Config.IsManagedBot(bot)) { why = PlayerRefusal; return null; }
+            if (Facts.Unavailable(bot, Holder(offer.Key)?.Bot == bot, liveOnly: offer.Class == WorkClass.Life)) { why = "其他模組已保留或暫不接單"; return null; }
             if (offer.Advisory) { why = AdvisoryRefusal; return null; }
             double now = GameClock.Now;
             if (byKey.TryGetValue(offer.Key, out var held) && held.Bot == bot)
@@ -246,8 +248,22 @@ namespace CrewWorkPriorities
             if (spec.OnGrant != null)
             {
                 var kind = offer.Key.Kind;
-                if (before == null || offer.Class <= WorkClass.Ship) { WorkBoard.Queue(bot, kind, () => spec.OnGrant(lease)); }
-                else { WorkBoard.Queue(before, kind, () => WorkBoard.Queue(bot, kind, () => { if (lease.Live) { spec.OnGrant(lease); } })); }
+                // The reservation may change while the grant waits for Apply or the previous holder's release.
+                // Only the exact lease still in the table may start or be handed back, even on a same-bot regrant.
+                void ApplyGrant()
+                {
+                    if (!lease.Live) { return; }
+                    bool reserved = Facts.Reserved(bot);
+                    if (!lease.Live || Holder(lease.Key) != lease) { return; }
+                    if (reserved)
+                    {
+                        End(lease, LeaseEnd.Released, "其他模組已保留船員", silent: false, EndCause.Handed);
+                        return;
+                    }
+                    spec.OnGrant(lease);
+                }
+                if (before == null || offer.Class <= WorkClass.Ship) { WorkBoard.Queue(bot, kind, ApplyGrant); }
+                else { WorkBoard.Queue(before, kind, () => WorkBoard.Queue(bot, kind, ApplyGrant)); }
             }
             if (WorkFeed.TryGet(offer.Key, out var entry) && entry.State == FeedState.Open) { entry.State = FeedState.Leased; }
             WorkBoard.Rerank(bot);

@@ -20,6 +20,7 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<string, Func<ModRow, CodeAdapter>> Code = new Dictionary<string, Func<ModRow, CodeAdapter>>(StringComparer.Ordinal)
         {
             ["neurotrauma"] = r => new NeurotraumaAdapter(r),
+            ["crewinitiative"] = r => new ExpeditionAdapter(r),
             ["enhancedarmaments"] = r => new EnhancedArmaments(r),
             ["haloweapons"] = r => new HaloWeapons(r),
             ["homeandharbor"] = r => new HomeAndHarbor(r),
@@ -143,6 +144,7 @@ namespace CrewWorkPriorities
         /// <summary>The declared facts in words ("只對自己用 1、物品角色 23").</summary>
         private static IEnumerable<string> FactWords(Facts f)
         {
+            if (f.Assignments) { yield return "外部派工讓權"; }
             if (f.Treatments > 0) { yield return $"用藥修正 {f.Treatments}"; }
             if (f.Roles > 0) { yield return $"物品角色 {f.Roles}"; }
             if (f.Emitters > 0) { yield return $"危險源 {f.Emitters}"; }
@@ -161,6 +163,10 @@ namespace CrewWorkPriorities
                     string state = fix.Apply == null ? "未修" : Mods.Of(code.Key)?.On == true ? $"已修 {fix.Applied} 次" : "關閉";
                     lines.Add($"  {code.Key}｜{fix.Id}｜{state}｜{fix.Reason}（開關 <Integrations {code.Key}>）");
                 }
+            }
+            if (Mods.Rows.Any(r => r.On && r.Does("reservations")))
+            {
+                lines.Add(Facts.HasAssignments ? "  外部派工讓權已連接" : "  未連接外部派工介面，仍可能重複派工");
             }
             if (lines.Count == 1) { lines.Add("  沒有"); }
             lines.Add($"  已宣告：用藥修正 {TreatmentFacts.Count}、物品角色 {ItemRoles.Count}、危險源 {HazardEmitters.Count}、傷勢別名 {AfflictionAliases.Count}、能力 {Capabilities.Count}");

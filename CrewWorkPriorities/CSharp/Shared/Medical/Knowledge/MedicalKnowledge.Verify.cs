@@ -82,6 +82,13 @@ namespace CrewWorkPriorities
             {
                 foreach (var r in c.Remedies)
                 {
+                    // A declaration and a correction coexist in the report. Never let the declaration reintroduce
+                    // a treatment excluded in every case. A separate valid case still stands.
+                    if (r.Source == Source.Table && r.From >= 999f &&
+                        !c.Remedies.Any(o => o.Item == r.Item && o.Source != Source.Declared && o.Effect > 0f && o.From < 999f))
+                    {
+                        (c.Excluded ??= new HashSet<Identifier>()).Add(r.Item);
+                    }
                     if (r.Source != Source.Declared || r.Effect <= 0f || c.Remedies.Any(o => o.Source != Source.Declared && o.Item == r.Item)) { continue; }
                     if (!Backed(r.Item, c.Prefab)) { unbacked[(r.Item, c.Prefab.Identifier)] = OnlyOnUser(r.Item, c.Prefab); }
                 }
@@ -138,10 +145,13 @@ namespace CrewWorkPriorities
         internal static bool NoUse(Identifier item, Identifier affliction, Character user, Character patient)
         {
             if (Efficacy.Useless(item, affliction)) { return true; }
-            if (!Settings.Verify) { return false; }
-            Build();
-            return unbacked.TryGetValue((item, affliction), out bool onlyUser) && (!onlyUser || user == null || user != patient);
+            if (ExcludedByTable(item, affliction)) { return true; }
+            return Settings.Verify && unbacked.TryGetValue((item, affliction), out bool onlyUser) && (!onlyUser || user == null || user != patient);
         }
+
+        /// <summary>A table veto applies independently of automatic effect verification.</summary>
+        internal static bool ExcludedByTable(Identifier item, Identifier affliction) =>
+            Of(affliction)?.Excluded?.Contains(item) == true;
 
         /// <summary>Why the declaration isn't used (null: it is).</summary>
         internal static string Unbacked(Identifier item, Identifier affliction)

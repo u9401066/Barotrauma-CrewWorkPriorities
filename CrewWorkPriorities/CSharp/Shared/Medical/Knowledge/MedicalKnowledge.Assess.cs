@@ -227,13 +227,13 @@ namespace CrewWorkPriorities
             !i.Removed && !ItemBans.Banned(i.Prefab) && Counts(i.ConditionPercentage, IsDevice(i.Prefab.Identifier)) && Ours(i) && !(i.GetRootInventoryOwner() is Character holder && holder.IsPlayer);
 
         /// <summary>The medic's stock of each of these items, in one look at the items aboard (not one per medicine).</summary>
-        internal static Dictionary<Identifier, int> StockOf(ICollection<Identifier> items)
+        internal static Dictionary<Identifier, int> StockOf(ICollection<Identifier> items, float minimum = 0f)
         {
             var stock = new Dictionary<Identifier, int>();
             foreach (var i in Each(items))
             {
                 var id = i.Prefab.Identifier;
-                if (items.Contains(id) && InStock(i)) { stock[id] = stock.GetValueOrDefault(id) + 1; }
+                if (items.Contains(id) && i.ConditionPercentage >= minimum && InStock(i)) { stock[id] = stock.GetValueOrDefault(id) + 1; }
             }
             return stock;
         }
@@ -272,7 +272,7 @@ namespace CrewWorkPriorities
         /// never hides a shortage aboard; only "can it be had now, at home" asks it: the rescue gate's word on what lies across
         /// the dock, and the medical report's "站裡有".
         /// </summary>
-        internal static int StationStock(Identifier id)
+        internal static int StationStock(Identifier id, SupplyAsk? treatment = null)
         {
             if (HomeScope.Station == null || ItemBans.Banned(id)) { return 0; }
             bool device = IsDevice(id);
@@ -280,7 +280,12 @@ namespace CrewWorkPriorities
             foreach (var i in MedStock.Of(id))
             {
                 if (i.Prefab.Identifier != id || i.Removed || !Counts(i.ConditionPercentage, device) || HomeScope.NotOurs(i) || i.GetRootInventoryOwner() is Character) { continue; }
-                if (HomeScope.PlaceOf(i.Submarine) == HomePlace.Station && HomeScope.Origin(i, quiet: true) == HomePlace.Station) { n++; }
+                if (HomeScope.PlaceOf(i.Submarine) != HomePlace.Station || HomeScope.Origin(i, quiet: true) != HomePlace.Station) { continue; }
+                // Stock reports count the whole station. A reserve exemption needs a copy this medic can actually fetch.
+                if (treatment is SupplyAsk ask && (ask.Taker == null || !i.HasAccess(ask.Taker) ||
+                    SupplySource.Judge(i, ask) != SupplyMiss.None || i.CurrentHull == null ||
+                    float.IsPositiveInfinity(HullChart.Seconds(ask.Taker, i.CurrentHull)))) { continue; }
+                n++;
             }
             return n;
         }

@@ -76,6 +76,7 @@ namespace CrewWorkPriorities
             public List<PlanGun> planGunViews = new List<PlanGun>();
             public List<PlanHand> planHands = new List<PlanHand>();
             public int planSeats;
+            public int? stationGoal;
             public int[] planResult = Array.Empty<int>();
             public double lastAlarm = double.NegativeInfinity;
             public double sectorMoveAt = double.NegativeInfinity;
@@ -96,6 +97,7 @@ namespace CrewWorkPriorities
             public int MateTooSoon;
             public double MateShortest = double.PositiveInfinity;
             public bool atStations;
+            public double musterUntil = double.NegativeInfinity;
             public double unreachedSince = double.NaN;
             public Character unreached;
             public bool postStakesWere;

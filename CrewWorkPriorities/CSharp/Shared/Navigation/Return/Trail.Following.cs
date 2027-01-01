@@ -138,8 +138,11 @@ namespace CrewWorkPriorities
 
         private sealed class Chase
         {
+            public Route Route;
+            public bool Entering;
             public int Index = -1;
             public double NextScan;
+            public double NextAdvance;
             public float Best = float.MaxValue;
             public double LastProgress;
             public int Around = -1;
@@ -160,15 +163,22 @@ namespace CrewWorkPriorities
             if (!routes.TryGetValue(charge, out var route) || !route.Active || route.Points.Count < 2) { return false; }
             var points = route.Points;
             double now = GameClock.Now;
-            if (!chase.TryGetValue(bot, out var state))
+            if (!chase.TryGetValue(bot, out var state) || state.Route != route || state.Entering != entering)
             {
                 if (chase.Count > 64) { chase.Clear(); }
-                chase[bot] = state = new Chase { LastProgress = now };
+                chase[bot] = state = new Chase { Route = route, Entering = entering, LastProgress = now };
             }
             // R20 instance: one follower's pause
             if (now < state.PauseUntil) { return false; }
             if (now >= state.NextScan || state.Index >= points.Count)
             {
+                // The near-water case runs every frame. Check sight only with an active trail, at most five times a second.
+                if (!entering && InSight(bot, charge))
+                {
+                    state.Index = -1;
+                    state.NextScan = now + 0.2;
+                    return false;
+                }
                 int best = -1, last = points.Count - 1;
                 if (entering)
                 {
@@ -202,7 +212,9 @@ namespace CrewWorkPriorities
                 return true;
             }
             Vector2 direction = points[state.Index] - bot.WorldPosition;
-            if (direction.LengthSquared() < ArriveRange * ArriveRange && state.Index < points.Count - 1)
+            // A bend can put the next point behind rock even when this one is already within reach.
+            if (direction.LengthSquared() < ArriveRange * ArriveRange && state.Index < points.Count - 1 &&
+                (entering || (Cadence.Due(ref state.NextAdvance, now, 0.2) && Clear(bot, points[state.Index + 1]))))
             {
                 state.Index++;
                 state.Best = float.MaxValue;

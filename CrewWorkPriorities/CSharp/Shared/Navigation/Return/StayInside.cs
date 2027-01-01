@@ -68,7 +68,7 @@ namespace CrewWorkPriorities
             if (!Config.IsAuthority || !Config.Enabled) { return; }
             double now = GameClock.Now;
             Refresh(now);
-            if (!open || bot == null || !Config.IsManagedBot(bot) || bot.IsIncapacitated || (bot.Submarine != null && !HomeScope.IsHome(bot.Submarine)))
+            if (!open || bot == null || !Config.IsManagedBot(bot) || bot.IsIncapacitated || Facts.Reserved(bot) || (bot.Submarine != null && !HomeScope.IsHome(bot.Submarine)))
             {
                 held.Remove(bot);
                 return;

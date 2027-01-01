@@ -79,14 +79,15 @@ namespace CrewWorkPriorities
         private static ref int learnedCount => ref Mine.learnedCount;
         private static ref double learnedSeconds => ref Mine.learnedSeconds;
 
-        /// <summary>An escort-mission passenger of this round, or an abandoned outpost's hostage (<see cref="Patients.Hostage"/>), alive and not hostile.</summary>
+        /// <summary>An escort passenger or a rescued hostage (<see cref="HomeScope.Hostage"/>) brought home, alive and not hostile.</summary>
         internal static bool IsPassenger(Character c) => c != null && !c.IsDead && IsOrWasPassenger(c);
 
         /// <summary>The same, alive or not: the hit that kills a guest is the one the injury log has to name (2.26.0).</summary>
         internal static bool IsOrWasPassenger(Character c) =>
             // Not IsHostileEscortee: vanilla sets it on the planned terrorists at the start (skipping them would give them
             // away); once they turn, their team changes and they drop out here.
-            Settings.Enabled && c != null && !c.Removed && Patients.FriendlyNpcHuman(c) && (c.IsEscorted || Patients.Hostage(c)) && !c.HasTeamChange("terrorist");
+            Settings.Enabled && c != null && !c.Removed && Patients.FriendlyNpcHuman(c) &&
+            (c.IsEscorted || (HomeScope.IsAtHome(c) && HomeScope.Hostage(c))) && !c.HasTeamChange("terrorist");
 
         /// <summary>
         /// Vanilla's first-aid check for a passenger (or a dweller the crew treats now, <see cref="TreatedNow"/>), minus the

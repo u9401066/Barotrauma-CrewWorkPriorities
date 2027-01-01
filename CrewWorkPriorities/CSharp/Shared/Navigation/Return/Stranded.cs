@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
         /// <summary>Called per bot from <see cref="Heartbeat.SortObjectivesPrefix"/>.</summary>
         public static void Update(AIObjectiveManager manager, Character bot)
         {
-            if (!Config.IsAuthority || !Config.Enabled || !Config.IsManagedBot(bot) || bot.IsIncapacitated) { return; }
+            if (!Config.IsAuthority || !Config.Enabled || !Config.IsManagedBot(bot) || bot.IsIncapacitated || Facts.Reserved(bot)) { return; }
             double now = GameClock.Now;
             if (bot.CurrentHull != null && InSite(bot.Submarine))
             {

@@ -14,7 +14,6 @@ namespace CrewWorkPriorities
     {
         /// <summary>A gift from a player, marked on the item so it holds across rounds (the campaign keeps the bot's inventory).</summary>
         private static readonly Identifier GivenTag = "cwpgiven".ToIdentifier();
-        private static readonly Identifier MobileContainer = "mobilecontainer".ToIdentifier();
         /// <summary>A gift given once more after the bot had changed it for something better (2.26.2): an order, it stays on.</summary>
         private static readonly Identifier OrderedTag = "cwpgivenagain".ToIdentifier();
 
@@ -103,7 +102,7 @@ namespace CrewWorkPriorities
             }
             // 2.26.2: a spare lies in a slot or a bag. The battery in the lamp on a gun was taken for the baton's spare, and the gun stayed for it.
             var bags = Pockets.Bags(character, inv);
-            bool Spare(Item it) => it.Container == null || it.Container.HasTag(MobileContainer) || bags.Any(b => b.Item == it.Container);
+            bool Spare(Item it) => it.ParentInventory == inv || bags.Any(b => b.Inventory == it.ParentInventory);
             // One spare fill besides what is loaded in the tools.
             foreach (var entry in profile.Carry.Cast<GearEntry>().Concat(profile.Wear).Where(e => e.Fill.Length > 0))
             {

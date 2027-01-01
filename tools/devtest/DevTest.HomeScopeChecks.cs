@@ -10,6 +10,14 @@ namespace CrewWorkPriorities
     {
         private static void HomeScopeChecks()
         {
+            Check("哨站後送：居民留在原站，船員可走連通艙，解纜後不能沿用跨船位置",
+                Patients.TransferAllowed(true, true, false) && !Patients.TransferAllowed(true, false, true) &&
+                Patients.TransferAllowed(false, false, true) && !Patients.TransferAllowed(false, false, false));
+            Check("哨站警報：連通時暫停兩側雜務，解纜後只暫停站內，解除後都能繼續",
+                StationAlarm.Applies(true, true, false) && StationAlarm.Applies(true, true, true) &&
+                !StationAlarm.Applies(true, false, false) && StationAlarm.Applies(true, false, true) &&
+                !StationAlarm.Applies(false, false, true) && !StationAlarm.Applies(false, true, false));
+
             // When the station counts: (life tier, own team, outpost, connected, crew inside, seconds since crew left, linger).
             Check("家園：自家哨站停靠中 → 一般和維生都算", HomeScope.Counts(false, true, true, true, false, double.PositiveInfinity, 10) &&
                 HomeScope.Counts(true, true, true, true, false, double.PositiveInfinity, 10));

@@ -57,6 +57,13 @@ namespace CrewWorkPriorities
 
         /// <summary>The blockers wanted lately.</summary>
         private static Dictionary<Item, Fix> fixes => Mine.fixes;
+
+        /// <summary>A pump downstream of this live repair. The blocker's own room does not identify the flooded pool.</summary>
+        internal static Hull BlockedPumpRoom(Item blocker) =>
+            blocker != null && !blocker.Removed && fixes.TryGetValue(blocker, out var fix) &&
+            (fix.Offered || fix.Bot != null) && DamageControl.Broken(blocker) && fix.Load is Item load && !load.Removed &&
+            load.GetComponent<Pump>() != null ? load.CurrentHull : null;
+
         /// <summary>Blockers to forget (reused).</summary>
         private static readonly List<Item> forget = new List<Item>();
         /// <summary>Repairs asked, granted and finished this round.</summary>

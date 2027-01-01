@@ -72,6 +72,7 @@ namespace CrewWorkPriorities
             Step("回合結束縫合", Surgery.RoundEnding);
             Step("路線記憶", RouteBook.RoundEnding);
             Step("錄製求解", WorkBoard.SaveRecord);
+            Executor.Trips.SettlePlaces();
             Outcomes.RoundEnded(hurry);
             // 2.23.1: the sites' waypoints as the level made them, after the report has read the counts.
             Step("路網還原", RouteMend.RoundEnding);

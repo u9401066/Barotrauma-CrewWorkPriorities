@@ -123,6 +123,8 @@ namespace CrewWorkPriorities
             /// <summary>Neurotrauma's blood analyser shows it.</summary>
             public bool Analyzer;
             public readonly List<Remedy> Remedies = new List<Remedy>();
+            /// <summary>Items explicitly ruled out here, even when their prefab also declares a score.</summary>
+            public HashSet<Identifier> Excluded;
         }
 
         private static readonly Dictionary<Identifier, Condition> conditions = new Dictionary<Identifier, Condition>();
@@ -217,6 +219,7 @@ namespace CrewWorkPriorities
                     }
                 }
                 AddDeclared();
+                Derivation.Refresh(); // Check optional effect guards against the current prefab and code registries.
                 LoadTable();
                 ApplySkillHints(); // 2.22.10.2 K4: the items' own skill hints, medical.xml only where stricter
                 if (NtBridge.Present) { AddNeurotrauma(); } // R37 nt-presence: the rows its own code needs (suture, drainage, its registries)
@@ -265,8 +268,13 @@ namespace CrewWorkPriorities
         internal static bool SameCase(Remedy a, Remedy b) => a.From == b.From && a.UpTo == b.UpTo && a.Limb == b.Limb && a.Requires == b.Requires;
 
         /// <summary>The ways known to treat it, best first (only those that help).</summary>
-        public static IEnumerable<Remedy> RemediesFor(Identifier affliction) =>
-            Of(affliction)?.Remedies.Where(r => r.Effect > 0f).OrderByDescending(r => r.Effect) ?? Enumerable.Empty<Remedy>();
+        public static IEnumerable<Remedy> RemediesFor(Identifier affliction)
+        {
+            var c = Of(affliction);
+            if (c == null) { return Enumerable.Empty<Remedy>(); }
+            return c.Remedies.Where(r => r.Effect > 0f && r.From < 999f && c.Excluded?.Contains(r.Item) != true)
+                .OrderByDescending(r => r.Effect);
+        }
 
         /// <summary>Why nobody should treat this patient now (medical.xml &lt;Hold&gt;), or null.</summary>
         public static string OnHold(Character patient)

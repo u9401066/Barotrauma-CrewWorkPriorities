@@ -48,10 +48,27 @@ namespace CrewWorkPriorities
             !NoUse(item, affliction, medic, patient) && Avoided(item, null) == null && !ItemBans.Banned(item) &&
             !(Fixes.CareOpiateGuard.On && FirstAidRules.OpiateBlocked(patient?.CharacterHealth, item));
 
+        internal static bool DeferClaim(bool declared, bool external, bool urgent, bool allEarly) =>
+            declared && external && !urgent && allEarly;
+
+        /// <summary>A missing add-on's declaration alone cannot override all verified thresholds for the same finding.</summary>
+        internal static bool OptionalClaim(Remedy r, Affliction a, Character patient)
+        {
+            if (r.Source != Source.Declared || patient?.CharacterHealth == null || Efficacy.OriginOf(r.Item) != Efficacy.Origin.Foreign) { return false; }
+            bool early = false;
+            foreach (var row in RemediesFor(a.Identifier))
+            {
+                if (row.Source != Source.Table || IsSurgical(row) || row.From >= 999f) { continue; }
+                if (row.Item == r.Item || TooLate(row, patient.CharacterHealth) || Enough(row, patient.CharacterHealth)) { return false; }
+                early = true;
+            }
+            return DeferClaim(r.Source == Source.Declared, true, FirstAidRules.LifeCritical(patient) || Triage.WearingOff(patient), early);
+        }
+
         /// <summary>The missing ones in the order to name them: easiest to get first, then the best.</summary>
         private static IEnumerable<Remedy> MissingOrder(IEnumerable<Remedy> missing, Affliction a, Character medic, Character patient) =>
             // Only the best few by effect are ranked by how to get them: a plan per item rebuilds the fabrication pass (review 12-09).
-            missing.Where(r => Askable(r.Item, a.Identifier, medic, patient)).OrderByDescending(r => r.Effect).Take(4)
+            missing.Where(r => Askable(r.Item, a.Identifier, medic, patient) && !OptionalClaim(r, a, patient)).OrderByDescending(r => r.Effect).Take(4)
                 .OrderBy(r => ObtainRank(r.Item)).ThenByDescending(r => r.Effect);
 
         /// <summary>

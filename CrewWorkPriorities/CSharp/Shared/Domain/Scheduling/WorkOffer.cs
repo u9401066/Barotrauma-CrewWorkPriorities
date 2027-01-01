@@ -24,6 +24,8 @@ namespace CrewWorkPriorities
         Far = 32,
         /// <summary>A player is the one helped (a wounded player, a player to carry or cover): a mind never declines it (floor F-player).</summary>
         ForPlayer = 64,
+        /// <summary>One patient's direct medicine batch or its collection, pinned to the attending medic.</summary>
+        PatientMedicine = 128,
     }
 
     /// <summary>How a task behaves when its holder leaves.</summary>

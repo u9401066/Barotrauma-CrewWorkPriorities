@@ -11,8 +11,8 @@ namespace CrewWorkPriorities
         private sealed class CrewState : ModuleState
         {
             public const int Slot = 182;
-            public bool On;
-            public bool Threat;
+            public bool AtStation;
+            public bool EnemyAtStation;
         }
     }
 }

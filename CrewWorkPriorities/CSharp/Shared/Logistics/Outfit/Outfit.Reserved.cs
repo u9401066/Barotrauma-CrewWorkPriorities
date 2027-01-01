@@ -32,6 +32,11 @@ namespace CrewWorkPriorities
         internal static void Reserve(Item item, Character by, double seconds)
         {
             if (item == null || by == null) { return; }
+            // Starting the escort's kit trip must not restart the single-use authorisation clock.
+            if (Mine.Bags.Pending is BagConsent.Offer q && q.Bot == by && q.Bag == item && GameClock.Now < q.Until)
+            {
+                seconds = System.Math.Min(seconds, q.Until - GameClock.Now);
+            }
             if (reserved.Count > 64)
             {
                 // 2.21.3 review: only what has run out or lost its holder goes (clearing it all dropped the combat loadout's

@@ -73,6 +73,15 @@ namespace CrewWorkPriorities
             Executor.Define(HomeJobs.Spec(WorkKind.Restock));
             // The minds' appraisal of a boss fight (Board can't name Combat).
             Minds.Boss = () => Gunnery.Boss;
+            WorkFeed.Classify = GoalOf;
+            WorkFeed.Requirement = RequirementOf;
+            GoalView.FieldOrders = Escort.AddGoals;
+            GoalView.FieldOrders += Gunnery.AddGoals;
+            GoalView.FieldOrders += StockTargets.ProductionGoal;
+            BoardConsole.TeamReport = Escort.TeamReport;
+            BoardConsole.BattleReport = Gunnery.BattleReport;
+            BoardConsole.AssaultReport = Boarding.AssaultReport;
+            BoardConsole.RetrievalSource = (int)ErrandSource.OutsideRescue;
             BoardConsole.Check = DevTest.LiveCheck;
             BoardConsole.CheckSteps = DevTest.LiveSteps;
         }
@@ -80,6 +89,7 @@ namespace CrewWorkPriorities
         /// <summary>The board jobs' sources, once a second (BoardJobs.Tick): the ammo pilot, the post-battle checklist, wreck salvage.</summary>
         private static void Jobs(double now)
         {
+            StockTargets.PublishProduction(now);
             AmmoStock.PublishJobs(now);
             WreckSalvage.Publish(now);
         }

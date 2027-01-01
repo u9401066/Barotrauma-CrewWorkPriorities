@@ -18,7 +18,8 @@ namespace CrewWorkPriorities
         private readonly Character player = Character.Controlled;
         private readonly GameSession session = GameMain.GameSession;
         private readonly GameClient connection = GameMain.Client;
-        private readonly double expires = GameClock.Now + 45.0;
+        private double expires = GameClock.Now + 45.0;
+        private bool shown;
         private GUIFrame frame;
         private GUITextBlock clock;
         private int seconds;
@@ -69,17 +70,26 @@ namespace CrewWorkPriorities
             {
                 Tick();
                 if (current == null || GUI.PauseMenuOpen || GUI.DisableHUD || CharacterHUD.HideHUD) { return; }
-                current.Countdown();
-                current.frame.AddToGUIUpdateList();
+                var prompt = current;
+                if (!prompt.shown) { prompt.expires = GameClock.Now + 45.0; }
+                prompt.Countdown();
+                prompt.frame.AddToGUIUpdateList();
+                if (!prompt.shown)
+                {
+                    prompt.shown = true;
+                    if (!prompt.Notify(Compat.CargoShown)) { Close(); }
+                }
             }
             catch (Exception e)
             {
+                var prompt = current;
                 Close();
+                if (prompt?.Valid() == true) { prompt.Notify(Compat.CargoFailed); }
                 SettingsMenu.Fail("更新船員請示", e);
             }
         }
 
-        /// <summary>Detach before sending. A delayed click on this frame cannot answer a newer ticket.</summary>
+        /// <summary>Detached buttons cannot answer a newer ticket.</summary>
         internal static void Close()
         {
             var old = current?.frame;
@@ -94,14 +104,19 @@ namespace CrewWorkPriorities
             catch (Exception e) { SettingsMenu.Fail("關閉船員請示", e); }
         }
 
+        private bool Notify(byte choice)
+        {
+            if (connection != null) { return SettingsClient.SendCargo(ticket, choice); }
+            CrewDecisions.Reply(null, ticket, choice);
+            return true;
+        }
+
         private void Answer(byte choice)
         {
-            if (!ReferenceEquals(this, current) || GUI.PauseMenuOpen) { return; }
-            bool valid = Valid();
-            Close();
-            if (!valid) { return; }
-            if (connection == null) { CrewDecisions.Reply(null, ticket, choice); }
-            else { SettingsClient.SendCargo(ticket, choice); }
+            if (!ReferenceEquals(this, current) || !shown || GUI.PauseMenuOpen) { return; }
+            if (!Valid()) { Close(); return; }
+            if (connection == null) { Close(); Notify(choice); }
+            else if (Notify(choice)) { Close(); }
         }
 
         private void Countdown()

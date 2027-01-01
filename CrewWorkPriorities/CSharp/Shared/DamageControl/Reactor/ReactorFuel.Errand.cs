@@ -12,6 +12,9 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class ReactorFuel
     {
+        /// <summary>Identify the fallback's pinned claim. Under reactor ownership the Fuel lease covers the same work.</summary>
+        internal static WorkKey RodClaimKey(int id) => new WorkKey(WorkKind.Errand, id, (int)ErrandSource.ReactorRod);
+
 
         /// <summary>
         /// Registers a rod job as an Errand lease (claims on): a Ship task pinned to its bot, held while the job runs; its

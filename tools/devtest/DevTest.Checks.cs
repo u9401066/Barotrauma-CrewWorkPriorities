@@ -35,6 +35,33 @@ namespace CrewWorkPriorities
             Log($"quiet：{bots.Count} 個 bot 各說 fireturret、killedtarget、outofammo 一次；預期 fireturret 只出現 1 句、killedtarget 0 句（改由擊殺歡呼說），" +
                 $"outofammo {bots.Count} 句（不在清單）｜之前：{before}");
             After(3, "quiet", () => Log($"quiet 之後：{Speech.Summary()}"));
+            DelayedReportCheck(bots[0], bots[1]);
+        }
+
+        /// <summary>Exercise the real queue, cancellation and delivery with two speakers and one event.</summary>
+        private static void DelayedReportCheck(Character first, Character relief)
+        {
+            if (!Speech.Policy.Caps || Speech.Policy.EventHold <= 0)
+            {
+                Log("quiet：事件去重未開啟，略過接報檢查", Color.Orange);
+                return;
+            }
+            string key = $"cwpquiet.{GameClock.Now:R}";
+            bool TryReport(Character who, string suffix, float delay) =>
+                Speech.Say(who, Talk.Alert, Topic.Medic, "（測試）我來接手通報！", key + suffix, key, Speech.LifeWarning, 30f, delay);
+            if (!TryReport(first, ".first", 1f))
+            {
+                Log("quiet：第一位無法發話，略過接報檢查", Color.Orange);
+                return;
+            }
+            bool waited = !TryReport(relief, ".relief", 1f);
+            Speech.Unsay(key + ".first");
+            bool delivered = TryReport(relief, ".relief", 0f);
+            bool held = !TryReport(first, ".again", 1f);
+            Speech.Unsay(key + ".relief");
+            Speech.Unsay(key + ".again");
+            Log($"quiet：延遲通報先排隊 {waited}、取消後由第二位補報 {delivered}、已播不重複 {held}",
+                waited && delivered && held ? Color.LightGreen : Color.Red);
         }
 
         /// <summary>
@@ -228,7 +255,13 @@ namespace CrewWorkPriorities
             MedicalSmoke(); // 2.20.7: every medical item and character present (DevTest.MedicalSmoke): reusable, patients, urgency, the gate.
             // 2.20.7's escorts and getting home, on the loaded content and this round (DevTest.EscortSmoke).
             EscortSmoke();
+            AssaultArmoryChecks();
+            AssaultPlanChecks();
+            AssaultGearChecks();
+            AssaultBriefChecks();
             EmptiesSmoke(); // 2.20.7's empties on every loaded prefab and the empties at home now (DevTest.EmptiesSmoke).
+            BagAllocationChecks();
+            EscortBagChecks();
             CarrySmoke(); // 2.20.7's carry ledger on the bots of this round and what they carry (DevTest.CarrySmoke): claims, the lock, the bags.
             RodsSmoke(); // 2.20.7: every fuel rod and reactor present (DevTest.RodsSmoke): leftovers first, burn down, nothing burnable spent.
             RescueSmoke(); // 2.20.7: resuscitation, surgery for passengers, the mission's people (DevTest.RescueSmoke).

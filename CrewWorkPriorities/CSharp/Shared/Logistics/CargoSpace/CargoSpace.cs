@@ -15,9 +15,9 @@ namespace CrewWorkPriorities
         /// <summary>The visit ends when we leave this trading outpost, including a departure without a round change.</summary>
         private sealed class Stay
         {
-            public bool Asked, MissionAsked, Selected, Decided, Held;
+            public bool MissionAsked, Selected, Decided, Held;
             public double PollAfter, Deadline;
-            public Character OrderedBy;
+            public Character OrderedBy, Told;
         }
 
         /// <summary>The module checks for a docking once a second across all the bots.</summary>
@@ -44,17 +44,17 @@ namespace CrewWorkPriorities
         internal static Character Listener() => PickPlayer(aboard: false);
 
         /// <summary>Routine outpost questions go to someone on our sub or at the connected station.</summary>
-        internal static Character PickPlayer(bool aboard)
+        internal static Character PickPlayer(bool aboard, System.Func<Character, bool> canAnswer = null)
         {
             if (GameMain.NetworkMember == null)
             {
                 var player = Character.Controlled;
-                return Here(player) && (!aboard || (player.Submarine != null && WorldState.IsAvailable(player))) ? player : null;
+                return Here(player) && (canAnswer == null || canAnswer(player)) && (!aboard || (player.Submarine != null && WorldState.IsAvailable(player))) ? player : null;
             }
             Character owner = null, admin = null, other = null;
             foreach (var c in Character.CharacterList)
             {
-                if (!Here(c) || (aboard && (c.Submarine == null || !WorldState.IsAvailable(c)))) { continue; }
+                if (!Here(c) || (canAnswer != null && !canAnswer(c)) || (aboard && (c.Submarine == null || !WorldState.IsAvailable(c)))) { continue; }
                 if (Speech.IsJob(c, "captain")) { return c; }
                 var client = Compat.ClientOf(c);
                 if (SettingsAccess.IsOwner(client)) { owner = c; }
@@ -83,14 +83,15 @@ namespace CrewWorkPriorities
             var crew = Mine;
             if (!Cadence.Due(ref crew.next, now, 1.0)) { return; }
             var s = Current(now);
-            if (s == null || s.Decided || s.MissionAsked || !CanAsk) { return; }
+            if (s == null || s.Decided || !CanAsk) { return; }
             bool mission = MissionSelected();
             bool justSelected = mission && !s.Selected;
             s.Selected = mission;
-            if ((!mission && s.Asked) || (!justSelected && now < s.PollAfter)) { return; }
+            if (!justSelected && now < s.PollAfter) { return; }
             s.PollAfter = now + 5.0;
             var player = PickPlayer(aboard: true);
             if (player == null || CrewDecisions.Busy) { return; }
+            if (s.Told == player && (!mission || s.MissionAsked) && !CrewDecisions.CanShow(player)) { return; }
             int n = Storage.CargoBlockers(out int free);
             if (n > 0) { Ask(s, player, mission, n, free, now); }
         }
@@ -105,7 +106,7 @@ namespace CrewWorkPriorities
             double checkedAt = now;
             bool Wanted()
             {
-                if (Mine.visit != s || s.Decided || (!mission && s.MissionAsked) || !CanAsk || !PurchaseList.AtStore
+                if (Mine.visit != s || s.Decided || !CanAsk || !PurchaseList.AtStore
                     || !Here(player) || player.Submarine == null || !WorldState.IsAvailable(player)) { return false; }
                 // A walk rechecks several times per second. Keep cancellation immediate but bound the full searches.
                 if (GameClock.Now - checkedAt < 1.0) { return true; }
@@ -119,17 +120,24 @@ namespace CrewWorkPriorities
                 : Lines.GetIn(lang, "choice.cargo", "貨架還空 [free] 格。要搬開 [n] 件潛水衣或彈藥箱，為運貨預留到離港嗎？", ("free", free.ToString()), ("n", n.ToString()));
             void Decide(byte choice)
             {
-                if (choice == 3) { return; }
+                if (choice == 3) { s.Decided = true; return; }
                 checkedAt = double.NegativeInfinity;
                 if (!Wanted()) { return; }
                 var client = Compat.ClientOf(player);
                 Compat.DirectMessage(client, Answer(choice == 1 ? Intent.Clear : Intent.Skip, player, client, false));
             }
-            if (CrewDecisions.Ask("cargo", null, Question, Wanted, Decide, recipient: player,
-                fallback: () => Tell(player, mission ? "cwpcargomission" : "cwpcargoask", ask, Wanted)))
+            // A queued walk isn't delivery. Remember only a successful chat fallback, never as a HUD reply.
+            void Chat()
             {
-                s.Asked = true;
+                if (s.Told == player && (!mission || s.MissionAsked)) { return; }
+                checkedAt = double.NegativeInfinity;
+                if (!Wanted() || !Compat.DirectMessage(Compat.ClientOf(player), ask)) { return; }
+                s.Told = player;
                 s.MissionAsked = mission;
+            }
+            if (CrewDecisions.Ask("cargo", null, Question, Wanted, Decide, recipient: player, fallback: Chat,
+                interrupted: () => s.PollAfter = GameClock.Now + 5.0))
+            {
                 Journal.Note(Tag, $"請示 {player.Name}：貨架空 {free} 格，佔位裝備 {n} 件，已選運貨任務 {mission}");
             }
         }

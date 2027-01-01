@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// "帳本 = 舊時鐘": every running countdown the ledger holds of the kinds damage control and the suit run write (the
-        /// soonest of each) agrees with the property it was copied from, read now, the ledger's age taken off; and the
+        /// soonest of each) agrees with the property it was copied from, read now with age taken off or at publication for air; and the
         /// other way round, a running clock has its countdown (an absent one reads infinite, and infinite agrees only with
         /// infinite). Only what a writer copied in the ledger's own second is compared; a writer that didn't run that
         /// second isn't called (or is out for the round): a failure. Nothing to check before the first tick.
@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
             double clocksAge = DamageControl.ClocksAt - at;
             var bad = new List<string>();
             var compared = new List<string>();
-            void Compare(string what, StockKind kind, bool wrote, float old, double age, bool comparable = true)
+            void Compare(string what, StockKind kind, bool wrote, float old, double age, bool comparable = true, double? sampledAt = null)
             {
                 if (!wrote)
                 {
@@ -75,28 +75,45 @@ namespace CrewWorkPriorities
                     bad.Add($"{what}：帳本和時鐘差 {age:0.0} 秒（帳本沒跟上）");
                     return;
                 }
-                float copied = ShipLedger.TrySoonest(kind, false, out var soonest) ? Math.Max(0f, soonest.Seconds - (float)age) : float.PositiveInfinity;
+                float raw = ShipLedger.TrySoonest(kind, false, out var soonest) ? soonest.Seconds : float.PositiveInfinity;
                 compared.Add(what);
-                // 2.22.6.1 (R1, selfcheck-14): a clock far off (over LedgerFar s, or none) on both sides agrees: across the
-                // sample gap one side may just have crossed into "none" (938 s against ∞ was a false failure).
-                if (Far(copied) && Far(old)) { return; }
-                if (!StockMath.Agrees(copied, old, LedgerTolerance + (float)Math.Abs(age)))
+                if (sampledAt is double sourceAt)
+                {
+                    if (!LedgerSampleAgrees(raw, at, (sourceAt, old)))
+                    {
+                        bad.Add($"{what}：帳本 {DamageControl.Seconds(raw)}、寫入時鐘 {DamageControl.Seconds(old)}（取樣差 {sourceAt - at:0.0} 秒）");
+                    }
+                    return;
+                }
+                float copied = Math.Max(0f, raw - (float)age);
+                if (!LedgerValuesAgree(copied, old, LedgerTolerance + (float)Math.Abs(age)))
                 {
                     bad.Add($"{what}：帳本 {DamageControl.Seconds(copied)}、時鐘 {DamageControl.Seconds(old)}");
                 }
             }
             bool Wrote(DamageControl.LedgerPart part) => DamageControl.LedgerRan(part) == at;
-            static bool Far(float seconds) => float.IsInfinity(seconds) || float.IsNaN(seconds) || seconds > LedgerFar;
             Compare("過重", StockKind.Buoyancy, Wrote(DamageControl.LedgerPart.Hull), DamageControl.BuoyancyClock, clocksAge);
             Compare("壓壞深度", StockKind.DepthMargin, Wrote(DamageControl.LedgerPart.Hull), DamageControl.CrushClock, clocksAge);
             Compare("電池", StockKind.Battery, Wrote(DamageControl.LedgerPart.Power), DamageControl.PowerClock, clocksAge);
-            Compare("空氣（最短的房間）", StockKind.Air, Wrote(DamageControl.LedgerPart.Air), DamageControl.AirClock, clocksAge);
+            var air = DamageControl.LedgerAirSample;
+            Compare("空氣（最短的房間）", StockKind.Air, Wrote(DamageControl.LedgerPart.Air), air.Seconds, clocksAge, sampledAt: air.At);
             Compare("淹滿（最快的水池）", StockKind.DryVolume, Wrote(DamageControl.LedgerPart.Flood), DamageControl.SoonestPool(), clocksAge);
             // The forecast counts down from its sample by itself: read now, its age is the time since the copy.
             float lethal = SuitRun.SoonestLethal(at, out bool sameSample);
             Compare("致命水壓（最快的房間）", StockKind.Pressure, SuitRun.LedgerRan == at, lethal, now - at, sameSample);
             if (bad.Count == 0 && compared.Count == 0) { return; }
             Check($"帳本 = 舊時鐘（誤差 {LedgerTolerance:0} 秒加帳本的 {now - at:0.0} 秒）：{string.Join("、", compared)}", bad.Count == 0, string.Join("；", bad));
+        }
+
+        // The oxygen slope can change on every world refresh. Compare the room minimum to the aggregate from that sample.
+        private static bool LedgerSampleAgrees(float raw, double at, (double At, float Seconds) sample)
+            => Math.Abs(sample.At - at) <= LedgerStale && LedgerValuesAgree(raw, sample.Seconds, LedgerTolerance);
+
+        private static bool LedgerValuesAgree(float copied, float old, float tolerance)
+        {
+            // 2.22.6.1 (R1, selfcheck-14): a far clock may have just crossed into "none" (938 s against ∞).
+            static bool Far(float seconds) => float.IsInfinity(seconds) || float.IsNaN(seconds) || seconds > LedgerFar;
+            return (Far(copied) && Far(old)) || StockMath.Agrees(copied, old, tolerance);
         }
 
         /// <summary>

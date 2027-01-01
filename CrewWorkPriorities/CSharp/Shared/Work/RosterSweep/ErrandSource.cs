@@ -121,5 +121,9 @@ namespace CrewWorkPriorities
         Conversation = 61,
         /// <summary>Processing one approved batch of freshly mined ore.</summary>
         OreChoice = 62,
+        /// <summary>One crew member's approved batch.</summary>
+        CrewMake = 63,
+        /// <summary>Collect the specific piece of equipment produced by that batch.</summary>
+        CrewCollect = 64,
     }
 }

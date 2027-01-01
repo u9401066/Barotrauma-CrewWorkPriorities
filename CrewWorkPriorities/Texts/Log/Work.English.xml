@@ -6,6 +6,7 @@
   <cwplog.3f9876ee>can't start (output slot full?)</cwplog.3f9876ee>
   <cwplog.5a542bda>the fabricator is out of reach</cwplog.5a542bda>
   <cwplog.b0b82bb2>wrong materials</cwplog.b0b82bb2>
+  <cwplog.b8eaa04c>Production conditions have changed</cwplog.b8eaa04c>
   <cwplog.d21ab6bb>the fabricator is broken</cwplog.d21ab6bb>
   <cwplog.ee245f08>the output slot is full</cwplog.ee245f08>
   <!-- Work/Fabrication/Fabrication.Board.cs -->

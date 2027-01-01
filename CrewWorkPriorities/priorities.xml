@@ -2,11 +2,15 @@
 <!--
   Crew Work Priorities 設定檔（存檔後 5 秒內自動重新載入，或用 cwp_reload）
 
+  2.28.1：出勤分工、備藥與裝備請製。口袋收納會按格位用途放入隨身小包，也支援背包內一層。
+  自動換裝在沒有合適空包時可以請示領用已有物資的共用背包。
+
   2.27.1：急救時可先請隊友送裝好氣瓶的甦醒球。氧氣穩定後接續處理其他重傷，轉送通氣床卡住時先就地處置。
   由既有的工作板、急救與協作設定控制。個別請示只決定當下這一件事。
 
   2.27.0：回合內的設定可選分類、只看開關、直接看說明。後勤 → 運貨與貨架可分開調整潛水衣與砲塔彈藥箱。
   靠港時 !貨位 狀態、!貨位 清空、!貨位 略過。日常回報走近玩家再說由 <Speech approach> 控制。
+  cwp_board assault [ship|station] 查安全官出擊簡報。prepare ship 或 prepare station 指定籌備目標，stop 停止跟進。
   cwp_board emergency 按急救傷患列出主救、送藥與搬運分工。例行驗血暫時讓位給緊急救治，血庫的緊急用血檢查仍照常。
   支援西班牙與拉美兩種西語，分別用 !lang es、!lang latam。F3 的西語使用英文。
 
@@ -742,7 +746,7 @@
       砲塔射界內沒有敵人超過 10 秒、而另一座有威脅的砲塔沒人用時，砲手改去那座。
       正在幫隊友送氧氣/開門、或正在切開自己出路的人不會被叫去上砲。
       主控台「戰鬥崗位：A（武器 N）→ 砲塔（威脅 T）｜可用 X 人，留 Y 人損管/急救」「戰鬥崗位解除：...」。
-    彈藥（ammorunner="true"，只在戰鬥中）：原版砲手要等「所有裝填器都空了」才自己去裝，一次只拿一個；
+    彈藥（ammorunner="true"，戰鬥整備或交戰中）：原版砲手要等「所有裝填器都空了」才自己去裝，一次只拿一個；
       裝填失敗一次就把裝填器列入忽略、喊「沒辦法裝填」後放棄砲塔；損管時助手的補彈藥任務又被降到最低，打一打就沒彈。
       現在有人在用的砲塔（bot 砲手或玩家坐在潛望鏡前）彈藥低於一半、或有一個裝填器的彈藥都用得差不多時，
       派一個有空的人「送砲彈」：補空格，或把低於 lowammo%（預設 25）的彈藥箱換成新的（舊箱帶走，剩的彈藥之後還能用），
@@ -1164,7 +1168,7 @@
     出發：你穿上潛水衣（不是淹水時，穿上後 2 分鐘內）、走進氣閘（房名含 airlock；只是有通往海裡艙門的走道房要穿著潛水衣才算）、
           或已經在船外/殘骸/遺跡/別的船裡，
           他就停下工作（缺裝備時先花最多 30 秒補）、照你的樣子穿上潛水裝、到你身邊，跟著你出去。
-          友善前哨站不算出艙（outposts="true" 才跟進去）。
+          平常拜訪友善前哨站時，outposts="true" 才跟進去。親自指派的陪同會跟進清剿或救援的任務站，自家哨站除外。
     在外面（所有角色）：照原版「跟隨」的方式游在你附近；被攻擊時邊跟著你邊還擊（不會追著怪跑掉、也不會逃回船裡）；
           自己的氧氣瓶低於 20% 用備用瓶換上；你的氧氣瓶低於 15% 且身上沒有滿的瓶子（或你倒地瓶子空了）時，
           最近、帶著備用瓶的人游過來幫你換上（舊瓶收進他的背包）；卡住時不會切船殼自救。
@@ -1200,7 +1204,11 @@
   ======== 2.6.0 新增（遊戲 1.15） ========
   貨架留位（<Storage suitsoncargo="false" ammooncargo="false" cargoprompt="true">）
     suitsoncargo 和 ammooncargo 分別決定船員能不能用運貨架收潛水衣和砲塔彈藥箱。預設都不放，其他分區收納照常。
-    cargoprompt 開啟時，停靠前哨站後，安全且能騰出貨位才問一位真人。以真人船長、房主、其他在船上的真人為序。
+    cargoprompt 開啟時，停靠有商店的前哨站後，安全且能騰出貨位才問一位真人。依序找真人船長、房主、管理員、其他在船上或相連前哨站的真人。
+    需開啟玩家要求、分區收納、歸位，並由工作板實際派發雜務（jobswave2）。開啟自動請示不等於同意搬運。
+    在浮動視窗選「要」「不要」或「略過」。後兩項本次停靠不再問。沒有視窗支援時可由聊天指令處理。
+    貨架和礦物請示若因失聯、危機或視窗未顯示而中斷，安全後重新核對人選和物品再問。礦物一旦回答，本回合不再問。
+    新版連線在視窗出現後才開始 45 秒倒數。看到後逾時不執行，舊版客戶端沿用送出時開始倒數的方式。
     玩家可用 !cargo status 查看、!cargo clear 請船員騰位、!cargo skip 略過。未同意不為了騰位搬東西。
     搬運交給工作板，玩家可以一起動手。只移到有空間的合適收納處，沒有位置就留在原處。任務物品、保留櫃和玩家受保護的物品不動。
     這是接任務前的準備。可用格數不保證任務能接，也不改遊戲派發貨物的規則。
@@ -3723,7 +3731,9 @@
          拿了就算船員的，不會再被帶回去；船上的東西不會因此搬去哨站。不拿：居民身上、工作站和畜欄裡的，「!櫃子 別動」的櫃子裡的，
          你這次停靠放下的，要拆的，潛水衣和面罩，還有哨站要留的數量（庫存目標的保留量，其他每種 <HomeStock stationkeep> 個；衣服和包包不留，因為舊的會放回去）。
          從船上過去的人照 <Home stationhands subwatch>。F3：「[CWP 哨站] A 從哨站拿 …」「[CWP 換裝] A：X → Y…」。false＝2.26.1（哨站的東西不拿）。 -->
-  <HomeFixes endtags="true" cleanupcrates="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" fabwhole="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationscrap="true" stationdefence="true" responseorder="true" outposthands="true" stationgear="true" balance="true" />
+  <!-- gearorders：平靜時，依隨身與穿戴清單檢查缺件及升級，沒有現貨且材料足夠才請示製作一批。須開 craft。
+       medorders：停靠友站時醫官先清點，日常補藥先請示，關閉後恢復自動備藥。急救及手術照常。兩者需要派工板。 -->
+  <HomeFixes gearorders="true" medorders="true" endtags="true" cleanupcrates="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" fabwhole="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationscrap="true" stationdefence="true" responseorder="true" outposthands="true" stationgear="true" balance="true" />
 
   <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。
        ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買；false＝只有停靠在家時才補（2.22.1）。
@@ -3929,7 +3939,10 @@
        2.22.7：salvagewrecks（預設 false）：允許船員到「已經有人進去過、沒有已知敵人或怪物、核心已死」的沉船和遺跡拾回有用的東西；從不拿哨站、友方、中立的東西，
          也不碰玩家的遺體；true＝開。一個地點最多 salvagehands 人、salvagetime 秒；我們的船開走時收工回船。
        2.22.8：covertenure="true"（12-18 遊戲紀錄 §3.2 8C-5）：掩護不頻繁換人：登艦掩護和拖出在授予後 30 秒（準備時 40 秒）不換人，緊急時也一樣；掩護者倒下、受傷、下班或沒有有子彈的槍就交出去，每次換手都記錄。false＝2.22.7 的任期。 -->
-  <IncidentFixes enemyvessel="true" checklist="true" salvage="false" salvagewrecks="false" recovery="true" recoverydoors="true" boardwater="true" ownsortie="true" range="200" silentafter="45" boardhands="2" salvagehands="2" salvagetime="600" salvageminprice="200" waterrange="30" recoverydeadline="600" cluehorizon="600" covertenure="true" />
+  <!-- assaultbrief：安全官向真人領隊私下回報已知敵艦或敵對站點、可用公庫武器與目視所見的裝備缺口。
+       cwp_board assault [ship|station] 查詢編組、彈藥與建議。prepare ship 或 prepare station 關注指定目標，stop 停止本次跟進。
+       不會替玩家宣戰、移動軍械或改掉原有指令。需要工作板啟用登艦支援，敵艦沿用 enemyvessel。 -->
+  <IncidentFixes enemyvessel="true" assaultbrief="true" checklist="true" salvage="false" salvagewrecks="false" recovery="true" recoverydoors="true" boardwater="true" ownsortie="true" range="200" silentafter="45" boardhands="2" salvagehands="2" salvagetime="600" salvageminprice="200" waterrange="30" recoverydeadline="600" cluehorizon="600" covertenure="true" />
 
   <!-- 狀態機（2.22.4）：
        2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：shipmode、botmachine、leasemachine、mirrors；文中它們的說明只是行為說明，「false＝…」已不適用。
@@ -3946,12 +3959,13 @@
          要在 Neurotrauma 下關掉 CWP 的醫療，用 <Medical enabled>、<Surgery enabled>、<BloodBank enabled>，不是這個開關。
        enhancedarmaments：醫療包、護甲／武器／彈藥的角色、讀不出來的武器分級。
        haloweapons：UNSC 止血泡沫只用在自己身上（給別人用時，效果落在使用者身上），和物品角色。
+       crewinitiative：API v1 回報已保留的船員由對方派遣，拒絕接單時不新派。off 沿用原派工，雙開仍可能衝突。
        realsonar：只在啟用 Real Sonar 時辨認一般和定向聲納脈衝，避免誤報爆炸和派人查看。off 恢復原本的爆炸判定，兩種設定都保留聲納傷害。
        homeandharbor：off 時不清通風口蟲巢，也不打掃會長巢的房間。哨站的東西是什麼、缺什麼照樣認得：居民自己的機器不碰，
          兩邊平衡不會把哨站的食物、潛水裝和蓋模組的貨箱搬走。要整個不管哨站，用 <Home enabled>。
        deepseawarfare、artifactsandruins、ekmods、improvedhusks、barotraumatic、ntrecords、ntmissions、ntgenes：它的醫療包。
        cwp_mods 列出每個模組怎麼照顧；cwp_compat 列出修補、未修項，和哪些模組改了同一個原版方法。 -->
-  <Integrations neurotrauma="auto" enhancedarmaments="auto" haloweapons="auto" homeandharbor="auto" deepseawarfare="auto" artifactsandruins="auto" ekmods="auto" improvedhusks="auto" barotraumatic="auto" ntrecords="auto" ntmissions="auto" ntgenes="auto" realsonar="auto" />
+  <Integrations neurotrauma="auto" enhancedarmaments="auto" haloweapons="auto" homeandharbor="auto" deepseawarfare="auto" artifactsandruins="auto" ekmods="auto" improvedhusks="auto" barotraumatic="auto" ntrecords="auto" ntmissions="auto" ntgenes="auto" realsonar="auto" crewinitiative="auto" />
 
   <!-- 你的更正（2.27.0）：CWP 把別的模組的東西認錯時，在 ModConfigs/CrewWorkPriorities/facts/ 放一個 .xml 檔更正（那個資料夾裡有 example.txt）；
        更新 CWP 不會蓋掉，也可以給別人用。只在主機（或單人遊戲）讀，載入設定和開局時各讀一次。
@@ -4106,7 +4120,7 @@
        （以前每 2 秒就打一劑），針頭插著時不再插，醫官也不會為了「藥效還在」的傷守在病人旁邊。物品自己宣告能治的傷不受別的病症的條件影響：
        病人有中風（要開顱才能縫），手上的一般傷口照樣可以縫；挑「為哪個傷用這個物品」時也只算條件成立的（不會為了中風去縫軀幹）。
        引流（Neurotrauma 的 drainage）只在軀幹開刀撐開後才用：以前胸腔沒打開也會拿引流去「治」氣胸（什麼都沒發生，每 2 秒重來，
-       針頭永遠輪不到）。心包填塞跟著 Neurotrauma 的設定：預設縫合處理，NT_OpenCloseTamponade 開著時改成引流。
+       針頭永遠輪不到）。心包填塞跟著 Neurotrauma 的設定：2.0.18 預設需引流，NT_OpenCloseTamponade 開著時才是撐開後縫合。
        石膏失敗也會用掉（成功率＝醫療技能/40），所以只有醫療 40 以上的人上石膏（medical.xml 的 strict="true"）；
        石膏前的繃帶不列入下面的 kit（整備清單的「止血」已經算了）。
        steps="true"（前置步驟）：Neurotrauma 的處置是一串步驟，不是單一物品。原版只在某個物品「治得了」某個傷時才用它，
@@ -4355,7 +4369,7 @@
   <Minds strength="0.5" refuse="true" orders="line" lines="true" />
   <!-- 游泳順暢化（抄捷徑、過頭算到、弧線過彎、游泳/走路不來回切換）；enabled="false" 恢復原版 -->
   <Swimming enabled="true" />
-  <!-- 值班（永遠一個人留在船上，沒事坐砲塔；shift 秒換班，由值最少的人接，0 = 不輪班；份額見 <Profile watch>）、戰鬥崗位（戰鬥中面向敵蹤的砲塔都派人，船沒受損只留一人應變）、戰鬥中送砲彈；watch/ammorunner="false"、combatgunners="0" 關閉；
+  <!-- 值班（永遠一個人留在船上，沒事坐砲塔；shift 秒換班，由值最少的人接，0 = 不輪班；份額見 <Profile watch>）、戰鬥崗位（戰鬥中面向敵蹤的砲塔都派人，船沒受損只留一人應變）、戰鬥整備和交戰中送砲彈；watch/ammorunner="false"、combatgunners="0" 關閉；
        shootrocks="false" 不打擋路的可破壞岩石（航道上會傷船的冰刺照打）；sweep：沒目標時來回掃、潛望鏡沿砲口看得更遠；ahead：沒敵蹤時值班坐瞄得到前方的砲塔；
        swapskill：技能高多少才當第二砲手；planhold 改派後至少坐幾秒、switchcost 換砲塔的代價（秒）、sectorhold 值班轉向後幾秒內不再轉、second 有敵蹤時派第二砲手 -->
   <Gunnery watch="true" watchpriority="50" shift="480" swapskill="10" combatgunners="6" combatpriority="59.2" repairshare="0.4" crisisshare="0.6" ammorunner="true" lowammo="25" shootrocks="false" sweep="true" ahead="true" callouts="true" bossstrength="800" bossrange="90" planhold="12" switchcost="8" sectorhold="10" second="true" />
@@ -4385,7 +4399,8 @@
        yield="true" 時把對隊友好得多的東西讓出來（例如醫療背包讓給醫官）；hold 換過的欄位幾秒內不再換；
        playerwait 玩家剛拿過或放下的東西幾秒內不碰；maxslow 衣物室內減速上限（醫官一半、保安官 1.5 倍），超過就不穿。
        有害的（穿上會生病、鎖手）、扣主技能 10 以上的一律不穿。全部預設開啟 -->
-  <Outfit enabled="true" priority="30" margin="3" slotvalue="4" overprofile="true" yield="true" hold="600" playerwait="300" maxslow="0.2" />
+  <!-- 2.28.1：askbags：無合適空包時，未背包的船員可請示領用共用櫃中有物資的背包。只同意本次、此人和此包，內容有變就取消。 -->
+  <Outfit enabled="true" askbags="true" priority="30" margin="3" slotvalue="4" overprofile="true" yield="true" hold="600" playerwait="300" maxslow="0.2" />
   <!-- 收納：平時把背包裡用不到的雜物放回櫃子（2.20.7：自己走去 <Storage> 指定的櫃子；被打斷不算失敗，整處沒櫃子時那一種東西 10 分鐘不再試）；
        背包滿到補貨放不下時，以補貨的優先度（上限 fullpriority）先收 -->
   <Tidy enabled="true" priority="20" fullpriority="45" />

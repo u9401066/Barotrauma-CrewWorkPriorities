@@ -11,6 +11,33 @@ namespace CrewWorkPriorities
     {
         private static void SuitRunChecks()
         {
+            bool dry = AIObjectiveEscort.DryEscortFloor(false, false, 0f, 100f, 0f);
+            bool wet = AIObjectiveEscort.DryEscortFloor(false, true, 0f, 100f, 0f);
+            Check("陪同：乾燥任務站不模仿領隊穿衣或拿推進器，入水和非任務場合維持原版",
+                !AIObjectiveEscort.MimicDiver(true, dry) && AIObjectiveEscort.MimicDiver(true, wet) && AIObjectiveEscort.MimicDiver(false, dry));
+            Check("陪同：穿著潛水服走乾燥對接通道不必再找衣，脫離對接或任何一人入水都不能沿用",
+                AIObjectiveEscort.WalkToStation(true, dry, dry) && !AIObjectiveEscort.WalkToStation(false, dry, dry) &&
+                !AIObjectiveEscort.WalkToStation(true, dry, wet) && !AIObjectiveEscort.WalkToStation(true, wet, dry));
+            Check("陪同：濕艙、淹水、低氧和致命水壓都不能當乾燥通道",
+                !AIObjectiveEscort.DryEscortFloor(true, false, 0f, 100f, 0f) && !AIObjectiveEscort.DryEscortFloor(false, false, 50f, 100f, 0f) &&
+                !AIObjectiveEscort.DryEscortFloor(false, false, 0f, 20f, 0f) && !AIObjectiveEscort.DryEscortFloor(false, false, 0f, 100f, 1f));
+            Check("陪同：改走乾燥站區可解除缺裝等待，連續卡住的退避仍保留",
+                AIObjectiveEscort.ClearSuitWait(15, 60, 60) && !AIObjectiveEscort.ClearSuitWait(15, 45, 60));
+            Check("陪同：過站尋路失敗不報缺裝，真正涉水缺裝才報，已穿妥或免防護不報",
+                !AIObjectiveEscort.MissingEscortSuit(true, false, AIObjectiveEscort.WalkToStation(true, dry, dry)) &&
+                AIObjectiveEscort.MissingEscortSuit(true, false, AIObjectiveEscort.WalkToStation(true, dry, wet)) &&
+                !AIObjectiveEscort.MissingEscortSuit(true, true, false) && !AIObjectiveEscort.MissingEscortSuit(false, false, false));
+            Check("陪同：任務站已有上膛武器或半匣可用彈藥就能跟進，空槍與耗盡的彈匣仍須補給",
+                AIObjectiveEscort.EscortRounds(true, true, 0f) == 1f && AIObjectiveEscort.EscortRounds(true, false, 0.25f) == 1f &&
+                AIObjectiveEscort.EscortRounds(true, false, 0f) == 0f);
+            Check("陪同：乾燥任務站仍按設定帶齊醫護物資，護衛和助手不等額外物品",
+                AIObjectiveEscort.EscortCarryCount(true, EscortRole.Medic, 4) == 4 &&
+                AIObjectiveEscort.EscortCarryCount(true, EscortRole.Guard, 2) == 0 &&
+                AIObjectiveEscort.EscortCarryCount(true, EscortRole.Assist, 2) == 0);
+            Check("陪同：下水後恢復額外攜帶量，已上膛不抵扣備彈",
+                AIObjectiveEscort.EscortCarryCount(false, EscortRole.Guard, 2) == 2 &&
+                AIObjectiveEscort.EscortCarryCount(false, EscortRole.Assist, 3) == 3 &&
+                AIObjectiveEscort.EscortRounds(false, true, 0f) == 0f && AIObjectiveEscort.EscortRounds(false, false, 1.25f) == 1.25f);
             float never = float.PositiveInfinity;
             // Pressure (Gap.cs: a full room gains 15 × size/100 × open a second per breach; 80 crushes).
             Check("水壓：已經 90 → 0 秒", SuitRun.LethalEta(100000f, 100000f, 0f, 90f, 7.2f, false) == 0f);

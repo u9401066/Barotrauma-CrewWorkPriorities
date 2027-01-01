@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
             Character dark = null;
             float darkGap = float.MaxValue;
             bool threatAttacks = false;
-            bool site = character.CurrentHull != null && WorldState.IsSite(character.Submarine);
+            bool site = character.CurrentHull != null && (WorldState.IsSite(character.Submarine) || InMissionStation(character));
             var mates = site ? Escort.MatesOf(charge) : null;
             foreach (var c in Character.CharacterList)
             {
@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
             }
             if (IsFighting(ai, threat)) { return; }
             // The charge is heading (or back) home: out here, catch up instead of starting another fight.
-            if (character.CurrentHull == null && !Escort.IsAway(charge)) { return; }
+            if (character.CurrentHull == null && !InSortie(charge)) { return; }
             // Stick with the current fight (switching resets aiming and reloading) unless the new one is going for the charge.
             var current = ai.ObjectiveManager.Objectives.OfType<AIObjectiveCombat>().FirstOrDefault(o => !o.Abandon &&
                 o.Mode != AIObjectiveCombat.CombatMode.Retreat && o.Enemy != null && !o.Enemy.Removed && !o.Enemy.IsDead && !o.Enemy.IsIncapacitated);
@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
             var enemy = threat;
             ai.AddCombatObjective(AIObjectiveCombat.CombatMode.Offensive, enemy, 0f,
                 abortCondition: _ => !IsOut || !Stands || Evacuating || enemy.Removed || enemy.IsDead || Charge == null || Charge.Removed || !WithinLeash(enemy) ||
-                    (character.CurrentHull == null && !Escort.IsAway(Charge)) || Hampered(character));
+                    (character.CurrentHull == null && !InSortie(Charge)) || Hampered(character));
             if (!calledOut.TryGetValue(enemy, out double last) || now - last > 30.0)
             {
                 calledOut[enemy] = now;
@@ -134,7 +134,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private void WarnParalysis(Character charge, List<AIObjectiveEscort> team, double now)
         {
-            if (character.CurrentHull != null || charge == null || !Escort.IsAway(charge)) { return; }
+            if (character.CurrentHull != null || charge == null || !InSortie(charge)) { return; }
             var group = team.Select(e => e.character).Append(charge).Where(c => c != null && !c.IsDead).Distinct().ToList();
             var worst = group.OrderByDescending(Triage.Paralysis).FirstOrDefault();
             float level = Triage.Paralysis(worst);
@@ -162,7 +162,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private void WarnFading(Character charge, List<AIObjectiveEscort> team, double now)
         {
-            if (character.CurrentHull != null || charge == null || !Escort.IsAway(charge)) { return; }
+            if (character.CurrentHull != null || charge == null || !InSortie(charge)) { return; }
             if (team.Any(e => e.character.ID < character.ID)) { return; }
             foreach (var c in team.Select(e => e.character).Append(charge).Distinct())
             {
@@ -185,13 +185,25 @@ namespace CrewWorkPriorities
         private static bool IsFighting(HumanAIController ai, Character enemy) =>
             ai.ObjectiveManager.Objectives.Any(o => o is AIObjectiveCombat combat && combat.Enemy == enemy && !combat.Abandon);
 
-        /// <summary>Carries a gun at all, and rounds for one (loaded or spare).</summary>
-        internal bool HasGun => character.Inventory?.FindItem(i => Weapons.IsWeapon(i) && Weapons.Get(i).Ranged, recursive: true) != null;
+        /// <summary>Follow starts when the leader leaves, even if the escort is still at the suit locker.</summary>
+        internal bool OutsideWithTeam => !Abandon && InField && Sides.IsCrew(character) && InSortie(character);
 
-        internal bool HasRounds => character.Inventory?.FindItem(i => Weapons.IsWeapon(i) && Weapons.Get(i).Ranged &&
+        /// <summary>A returning escort and the hands carrying a casualty cannot be the party's cover.</summary>
+        internal bool CanCover => Role == EscortRole.Guard && OutsideWithTeam && job is not (Job.Home or Job.GiveAir or Job.Treat or Job.Drag) &&
+            !character.IsIncapacitated && CloseToCharge && InSortie(Charge) && !Hampered(character) && HasRounds;
+
+        private static bool CarriedGun(Item item) =>
+            Weapons.Works(item) && Weapons.Get(item) is { IsWeapon: true, Ranged: true };
+
+        internal bool HasGun => character.Inventory?.FindItem(CarriedGun, recursive: true) != null;
+
+        /// <summary>A weapon with no known feeding rule proves neither ammunition nor a shortage.</summary>
+        internal bool UnknownAmmo => character.Inventory?.FindItem(i => CarriedGun(i) && Weapons.Get(i).Ammo.Length == 0, recursive: true) != null;
+
+        internal bool HasRounds => character.Inventory?.FindItem(i => CarriedGun(i) && Weapons.Get(i).Ammo.Length > 0 &&
             (Armory.IsLoaded(i, character, Weapons.Get(i)) || Armory.SpareAmmo(character, Weapons.Get(i)) > 0f), recursive: true) != null;
 
         private bool HasWeapon() =>
-            character.Inventory?.FindItem(i => Weapons.IsWeapon(i) && (Armory.IsLoaded(i, character, Weapons.Get(i)) || Armory.SpareAmmo(character, Weapons.Get(i)) > 0f), recursive: true) != null;
+            character.Inventory?.FindItem(i => Weapons.IsWeapon(i) && Weapons.Works(i) && (Armory.IsLoaded(i, character, Weapons.Get(i)) || Armory.SpareAmmo(character, Weapons.Get(i)) > 0f), recursive: true) != null;
     }
 }

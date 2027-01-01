@@ -9,6 +9,59 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G87 - 2027-01-01 - Bind a bag decision to the contents
+
+An empty-pack rule stranded usable supplies. Taking every loaded bag would redistribute personal equipment.
+Ask once for an eligible shared pack, keep the recipient, source and item identities on the server, and recheck
+them on collection. Count ordinary space by slot and admit accessible field kits one level inside a bag.
+A mixed-mod sandbox reproduced the old errors and exercised a changed offer. Decided for 2.28.1.
+
+## G86 - A machine event is only a production receipt
+
+Track physical products through pickup. Requests wait for consent without holding up treatment. A withdrawn trip may reopen before startup, never after. Count pending quantities by recipe. Distinguish an uncertain treatment option from a verified shortage.
+
+## G85 - Require consent for a specific batch
+
+Use the existing decision window and work board. Protect reserves even after consent. A new shortage needs a new decision. Medicine for a patient retains priority.
+
+## G84 - 2027-01-01 - Keep one issuer per task
+
+Group tasks by purpose and the identity known to their publisher. Resolve prerequisites before the board takes bids. A waiting task never freezes independent work or overrides a player's order. Existing publishers retain the decision to start or cancel their own work. Only a confirmed outcome counts as done. Actual field orders enter the view without acquiring another lease.
+
+## G83 - 2027-01-01 - Require contact for arrival and treatment
+
+Once an ordered guard has a usable load for the connected dry station, keep moving through the docking compartment. Keep the game's route protection and air checks. Require proximity and sight inside that station for the arrival call. The last escort to start treatment identifies a candidate cheaply. Check its current objective, patient, range and resuscitation before treating that case as covered. For a conscious leader still bleeding after a dose, allow up to seven seconds of observation only if blood loss is easing and vitality has risen. Stop on deterioration or a 1.5 second plateau.
+
+## G82 - 2027-01-01 - Keep an ordered escort on the mission station
+
+Bind the exception to the leader's occupied room on the outpost selected by the active mission. Keep visitor preferences, the home station, enemy recognition, forced entry, salvage and auto dispatch independent. A follower can retrace the leader's steps on a friendly station without enabling cutting there. Treat the underwater trail as a separate navigation problem. In a foreign room people still need to see, hear or receive a report about an injured teammate. A room change invalidates their previous location.
+
+## G81 - 2027-01-01 - Plan a sortie without changing orders
+
+The officer can recommend a roster and equipment. A player decides whether to leave. The station must belong to the opposing side with an eyewitness able to report a hostile human. Private inventory is outside the observer's knowledge. Separate real spare ammunition from the magazine already in each gun. Count only the common stores still accessible to the officer. Recheck the target at the end of a conversation and keep the watch local to one crew and round.
+
+## G80 - 2027-01-01 - Recheck changing conditions at handoff
+
+Preserve the route geometry and read door states when estimating. Check the source behind a vent before assigning a refill. Account for the donor's return without the cylinder and recheck the recipient on arrival. A failure of one external query delays its retry by two game seconds. Only ordinary new work can be held by a denial up to five seconds old. Life work needs current evidence. Only a confirmed reservation ends an active job.
+
+## G79 - 2026-12-31 - Evidence for each role and notification
+
+- Context. The same patient can need several independent tasks. Knowing a target once, sending a message or starting a walk does not confirm the outcome.
+- Decision. Keep one board and ask for specific evidence of each role, sighting, boarding and HUD delivery. Retain the authority checks and legacy prompt fallback.
+- Consequences. Crew can help without assuming other roles have been filled. Unconfirmed returns remain outstanding and an interrupted question may be offered again.
+- Status. In development.
+
+## G78 - 2026-12-31 - Check the result of a handoff
+
+- Context. A consulted medic, empty local reserve and abandoned transfer triggered separate diagnostics in one round.
+- Decision. Share the fixes from 2.27.2. The actual bedside actor, station reactor count and resulting inventory supply the evidence.
+- Consequences. The original failure thresholds stay in place.
+- Status. In development.
+
+## G77 - 2026-12-31 - Share observations across the board and mod integrations
+
+Use the existing board and its bedside query for the emergency report. An active assignment, bedside attendance and treatment effect answer different questions. Keep the mod-specific passive effect in the NT adapter and leave unrecognized effects visible to the injury log. Read setting-filtered NT rows in the knowledge table and its report. Keep offline recipe verification outside the game. See [handoff cases](../docs/design/2.28-EMERGENCY.md) and [care review](../docs/design/2.28-CARE.md).
+
 ## G76 - 2026-12-31 - Keep emergency supplies and care attached to the patient across handoffs
 
 - An NT incision can periodically stun a bot. Only suppress friendly-fire accounting for that source and effect with zero damage and no attack. Keep the actual game effects and continue to evaluate the patient.

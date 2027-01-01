@@ -2,6 +2,10 @@
 <!-- 2.24.0: the crew's lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- App/BoardKinds.Goals.cs -->
+  <cwptext.3cd24b4a>等人接手清巢</cwptext.3cd24b4a>
+  <cwptext.841b0f73>等隔水任务解除</cwptext.841b0f73>
+  <cwptext.ab069631>等穿戴任务结束</cwptext.ab069631>
   <!-- App/BoardKinds.Logistics.cs -->
   <cwptext.9e7d1a1c>当面交谈</cwptext.9e7d1a1c>
   <!-- App/Incidents/EnemyVessel.cs -->
@@ -113,6 +117,7 @@
   <cwptext.378a6292>要求的人倒下或不在了</cwptext.378a6292>
   <cwptext.861274a2>超过 60 秒</cwptext.861274a2>
   <cwptext.a4c87742>要求的人不再做那件事</cwptext.a4c87742>
+  <cwptext.d6998f4c>掩护位置已改变</cwptext.d6998f4c>
   <cwptext.fe3ca57b>掩护 [0]（[1]）</cwptext.fe3ca57b>
   <!-- Board/Minds/Minds.Tick.cs -->
   <cwptext.69c02f52>心智关闭</cwptext.69c02f52>
@@ -502,6 +507,7 @@
   <cwptext.3d9c1d76>在战斗</cwptext.3d9c1d76>
   <cwptext.5f80a93c>在做更要紧的事</cwptext.5f80a93c>
   <cwptext.87fdf4d0>碰不到装填口</cwptext.87fdf4d0>
+  <cwptext.cc8bacc0>有指令或伤员要照顾</cwptext.cc8bacc0>
   <cwptext.d8ba70ee>别人在送</cwptext.d8ba70ee>
   <cwptext.f2eec52c>送弹：[0]</cwptext.f2eec52c>
   <!-- Combat/Turrets/TurretAmmo.Runner.cs -->
@@ -993,14 +999,12 @@
   <cwptext.b419f061>敌人太多（[0] 只）</cwptext.b419f061>
   <!-- Escort/Objective/AIObjectiveEscort.Evaluate.cs -->
   <cwptext.3e725f1d>收到！我当[0]，先去拿装备。</cwptext.3e725f1d>
+  <cwptext.411a76e7>[0]，[1]会在你出舱时跟上[2]。</cwptext.411a76e7>
   <cwptext.55acccab>[0]，我跟着你（[1]）。</cwptext.55acccab>
   <cwptext.6cef4074>回到船上了，我把带回来的 [0] 件东西放好。</cwptext.6cef4074>
   <cwptext.9bb4f878>（船上没有或拿不到：[0]）</cwptext.9bb4f878>
-  <cwptext.e61caca0>[0]，[1]准备好了[2]，你出舱时我就跟上。</cwptext.e61caca0>
   <!-- Escort/Objective/AIObjectiveEscort.Field.cs -->
   <cwptext.11c45078>[0]，我卡在[1]出不去，正在想办法！</cwptext.11c45078>
-  <!-- Escort/Objective/AIObjectiveEscort.Follow.cs -->
-  <cwptext.f3ca59e6>[0]，我找不到能用的潜水服，没办法跟你出去！</cwptext.f3ca59e6>
   <!-- Escort/Objective/AIObjectiveEscort.Formation.cs -->
   <cwptext.1ce98c90>[0] 名敌人（最近的是[1]）</cwptext.1ce98c90>
   <cwptext.26f942fd>牠们走了</cwptext.26f942fd>
@@ -1032,6 +1036,8 @@
   <cwptext.80f9023f>背包满了，旁边的矿我装不下了。要我搬回船上，请用“采矿”指令。</cwptext.80f9023f>
   <cwptext.b5fc8378>我没有切割器，矿没办法帮忙采，植物我可以徒手采。</cwptext.b5fc8378>
   <cwptext.bd6e0d11>我的[0]没有[1]了，没办法采矿。</cwptext.bd6e0d11>
+  <!-- Escort/Objective/AIObjectiveEscort.Suit.cs -->
+  <cwptext.f3ca59e6>[0]，我找不到能用的潜水服，没办法跟你出去！</cwptext.f3ca59e6>
   <!-- Escort/Objective/AIObjectiveEscort.Threats.cs -->
   <cwptext.0172b725>[0]中了麻痹毒，[1]队上没有解药，船在 [2] 米外，现在回船！</cwptext.0172b725>
   <cwptext.0b79b8d9>小心！[0]有 [1]！</cwptext.0b79b8d9>
@@ -1734,6 +1740,7 @@
   <cwptext.61c69384>有[0]挡在路上，我先把它搬开。</cwptext.61c69384>
   <!-- Logistics/Storage/Storage.Access.cs -->
   <cwptext.17c459d4>[0] 要穿</cwptext.17c459d4>
+  <cwptext.1d059ced>已有人去拿来补给</cwptext.1d059ced>
   <cwptext.3a37039c>能放它的柜子都满了或打不开：先空出位置或打开柜子才收得进去</cwptext.3a37039c>
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwptext.0523fd31>待售：[0]</cwptext.0523fd31>
@@ -1761,8 +1768,11 @@
   <!-- Logistics/Storage/Storage.Refill.cs -->
   <cwptext.0bb1e9dd>要接电，也要连到制氧机或进气口</cwptext.0bb1e9dd>
   <cwptext.2115226a>坏了或泡水</cwptext.2115226a>
+  <cwptext.7fa9c4f0>氧气流受阻</cwptext.7fa9c4f0>
   <cwptext.847b2e4e>要连到制氧机或进气口</cwptext.847b2e4e>
+  <cwptext.a0829939>充气架和制氧机电压不足</cwptext.a0829939>
   <cwptext.cdac5c56>要接电</cwptext.cdac5c56>
+  <cwptext.e3fed053>制氧机电压不足</cwptext.e3fed053>
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwptext.0f4a7aff>把[0]收到同一个柜子。</cwptext.0f4a7aff>
   <cwptext.34bae664>[0]快没了，拿去[1]。</cwptext.34bae664>
@@ -1924,8 +1934,8 @@
   <cwptext.60d3b12e>整合事实：bot 不这样用</cwptext.60d3b12e>
   <cwptext.6d559a52>在码头另一侧，正在送过来</cwptext.6d559a52>
   <cwptext.78050e03>是站方的</cwptext.78050e03>
-  <cwptext.7d566c19>身上和船上拿得到的地方都没有能用的东西：[0]</cwptext.7d566c19>
   <cwptext.7db2c39f>效果不降这个病症</cwptext.7db2c39f>
+  <cwptext.8508865f>治疗条件已变，等待重新评估</cwptext.8508865f>
   <cwptext.c43630a6>血型没验过，只能用 O-，船上拿不到</cwptext.c43630a6>
   <cwptext.c448fcf3>放在危险源旁边</cwptext.c448fcf3>
   <cwptext.d3019fae>没有已知治法[0]</cwptext.d3019fae>
@@ -2299,7 +2309,7 @@
   <cwptext.99d994d2>带手持扫描器</cwptext.99d994d2>
   <!-- Medical/Supplies/MedicalCrafting.Board.cs -->
   <cwptext.12e951b7>在顾病人或巡房（不是病人现在要的药）</cwptext.12e951b7>
-  <cwptext.5304213c>医疗用品：补做或取出</cwptext.5304213c>
+  <cwptext.2fcf3e02>指定医官或病患用药需求已变更</cwptext.2fcf3e02>
   <cwptext.e241ea02>不是在船上的医官</cwptext.e241ea02>
   <cwptext.e9ad30cf>走不到制造机</cwptext.e9ad30cf>
   <cwptext.f56b42f3>没有制造机</cwptext.f56b42f3>
@@ -2314,6 +2324,8 @@
   <cwptext.b3dc5172>这人做太慢</cwptext.b3dc5172>
   <cwptext.b7490b67>就是病人</cwptext.b7490b67>
   <cwptext.dfe14edb>手上有救命或救船的工作</cwptext.dfe14edb>
+  <!-- Medical/Supplies/MedicalCrafting.Jobs.cs -->
+  <cwptext.d3f910f7>取出</cwptext.d3f910f7>
   <!-- Medical/Supplies/MedicalCrafting.Plans.cs -->
   <cwptext.05706983>制造机输出格满了（等人取出）</cwptext.05706983>
   <cwptext.431d669a>[0]不够，我去做一个。</cwptext.431d669a>
@@ -2321,6 +2333,10 @@
   <cwptext.8977b27a>（制作规划计算中）</cwptext.8977b27a>
   <!-- Medical/Supplies/MedicalCrafting.Salvage.cs -->
   <cwptext.1ab17c14>[0]缺[1]，我拿[2]去拆。</cwptext.1ab17c14>
+  <!-- Medical/Supplies/MedicalCrafting.Standby.cs -->
+  <cwptext.11c97f34>直接做一批</cwptext.11c97f34>
+  <cwptext.5304213c>医疗用品：补做或取出</cwptext.5304213c>
+  <cwptext.9b6a24d9>病患备药：[0] [1]</cwptext.9b6a24d9>
   <!-- Medical/Supplies/MedicalCrafting.cs -->
   <cwptext.a2b925d7>等太久</cwptext.a2b925d7>
   <!-- Medical/Surgery/AIObjectiveOperate.cs -->
@@ -2725,6 +2741,17 @@
   <cwptext.649600e9>没有要做的东西</cwptext.649600e9>
   <cwptext.91c4cf88>只有停靠在家（工作板开着）时才会帮忙做</cwptext.91c4cf88>
   <cwptext.db1aa080>会用到留给救命库存的材料（之后再补）</cwptext.db1aa080>
+  <!-- Work/StockTargets/StockTargets.Production.cs -->
+  <cwptext.0f75e535>已有人接单制作</cwptext.0f75e535>
+  <cwptext.1043585d>申请制作</cwptext.1043585d>
+  <cwptext.33b57e4b>制作申请取消或超时</cwptext.33b57e4b>
+  <cwptext.3ac2abd5>制作申请已失效</cwptext.3ac2abd5>
+  <cwptext.3b37436f>等本人领取</cwptext.3b37436f>
+  <cwptext.43f50983>替[0]做[1]</cwptext.43f50983>
+  <cwptext.4e3f014e>技能、品质或配方限制</cwptext.4e3f014e>
+  <cwptext.5b4111c1>优先交接</cwptext.5b4111c1>
+  <cwptext.9ee96450>领取[0]</cwptext.9ee96450>
+  <cwptext.a549a136>领取</cwptext.a549a136>
   <!-- Work/StockTargets/StockTargets.Sea.cs -->
   <cwptext.76dd5294>空罐 [0] 个，[1] 可回收</cwptext.76dd5294>
   <!-- medical.xml -->

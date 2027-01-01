@@ -116,6 +116,8 @@ namespace CrewWorkPriorities
         /// <summary>The board key of an item's sweep.</summary>
         private static WorkKey KeyOf(Item item) => new WorkKey(WorkKind.Job, item.ID, Source);
 
+        internal static bool Moving(Item item) => BoardJobs.Busy(KeyOf(item)) || ClearOf(item) != null;
+
         /// <summary>The item's job and state (made once).</summary>
         private static Sweep StateOf(Item item)
         {
@@ -225,7 +227,7 @@ namespace CrewWorkPriorities
         {
             if (item == null || item.Removed || (skip.TryGetValue(item, out var s) && now < s.Until)) { return false; }
             // 2.22.7 review (jobs-4): a unit the stock ledger moves is the ledger's (never two bots after one item).
-            if (StockLedger.MoveLive(item)) { return false; }
+            if (StockLedger.MoveLive(item) || Storage.UsingCrate(item)) { return false; }
             if (!Storage.MayOffer(item, now, out _, put: false)) { return false; }
             if (prefabFails.TryGetValue(item.Prefab, out var pf) && now < pf.Until) { return false; }
             bool inBag = item.ParentInventory != null;

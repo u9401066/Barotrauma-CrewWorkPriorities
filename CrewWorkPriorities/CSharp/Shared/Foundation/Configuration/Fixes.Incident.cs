@@ -49,6 +49,8 @@ namespace CrewWorkPriorities
         public static readonly Number IncidentRange = AddNumber("IncidentFixes", "range", 200f, 50f, 1000f);
         /// <summary>silentafter (K3): seconds after its last launch a turret no longer counts as able to fire (when nobody operates it).</summary>
         public static readonly Number SilentAfter = AddNumber("IncidentFixes", "silentafter", 45f, 10f, 300f);
+        /// <summary>Offer a security briefing on a known hostile contact. This never starts a fight.</summary>
+        public static readonly Switch AssaultBrief = Add("IncidentFixes", "assaultbrief", true, "安全官出擊簡報");
         /// <summary>boardhands (K3): bots in a boarding party.</summary>
         public static readonly Number BoardHands = AddNumber("IncidentFixes", "boardhands", 2f, 1f, 4f);
         /// <summary>salvagehands (K4): bots salvaging at the same time.</summary>

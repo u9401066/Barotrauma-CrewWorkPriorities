@@ -150,6 +150,7 @@ namespace CrewWorkPriorities
             yield return ("效能", PerfSmoke); // 2.22.4 K1: phases, no lazy run, the sliced scan, the frame mark (DevTest.PerfSmoke)
             yield return ("狀態機", StateMachineSmoke); // 2.22.4 K2: specs, crew machines, lease mirrors, the monotone rule (DevTest.StateMachineSmoke)
             yield return ("事故", IncidentSmoke); // 2.22.4 K3: breach and fire incidents against the hulls (DevTest.IncidentSmoke)
+            yield return ("外勤整備", EscortTeamSmoke);
             yield return ("開放水域", WaterSmoke); // 2.22.5 K1: open-water calls through the board, shadow diff, danger (DevTest.WaterSmoke)
             yield return ("收尾", RecoverySmoke); // 2.22.5 K2: recovery machines, checklists, door restore (DevTest.RecoverySmoke)
             yield return ("查看", ClueSmoke); // 2.22.5 K4: clue machine, survey jobs, readiness reports (DevTest.ClueSmoke)

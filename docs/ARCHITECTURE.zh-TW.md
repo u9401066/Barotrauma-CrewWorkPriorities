@@ -4,6 +4,36 @@
 都列在自動產生的[模組索引](MODULES.md)（英文說明，模組名稱與遊戲內相同）；要修改程式請看
 [貢獻指南](../CONTRIBUTING.zh-TW.md)。[English](ARCHITECTURE.md)
 
+## 2.28.1 背包與任務
+
+換裝先比較能彼此通報的船員需求。請示使用共用櫃中的預裝背包時，伺服器會記住領用人、來源與內容，抵達後重驗。
+收納與攜帶帳本共用小包辨識。自動存放只往背包內多看一層，通用格和指定物品能放的格子分開計算。
+備藥分工依實物所有者記帳。
+
+## 2.28 的分工與回報
+
+**製作交接**。一隊同時一個請示視窗，分別追蹤各申請人和製造台。換人前撤銷舊工作的開工權，醫療取料時核對實物。
+
+**請製流程**。船員請示 → 船隊內核准 → 派工 → 出料事件 → 領裝或補藥。病患交由原醫療調度處理。派工前重查配方和保留量以外的材料。
+
+**合作派工**。App 將工作編號對應到目標。派工板在同一輪處理可並行的工作，出價前檢查前置條件，授予時再確認。相依工作可等資源釋出或主責到位。各功能仍負責現場安全與最終結果。查詢時合併待辦、實際派工與出艙令，短期結果按船隊與回合隔離。
+
+**任務站**。陪同目標會比對領隊所在房間和當局任務選中的站點。親自指派的隊員能繼續跟隨、掩護和救護，站點權屬維持原樣。友站失去路線時可沿領隊足跡跟進，無權破門。乾路判定看兩端環境，途中的防護由原版逐段檢查。隊員必須在同一站內、距領隊 7.5 公尺以內並看得見對方才回報會合。派工會確認陪同目標裡的救護動作與現場接觸，送藥、其他患者、缺人復甦仍可求援。原版救護結束後，若清醒領隊的出血持續減少、生命回升，隨行醫護可在身邊複查最多七秒。失去視線、惡化或停止改善就重新評估。
+
+**出擊簡報**。安全官留船籌備，由真人領隊決定是否出發。只採用可辨識的敵艦與有敵對證據的站點。建議人選與實際陪同名單分開。公庫只計可動用裝備，槍、實彈與不明容量分開列。只對可見的外穿裝備提出建議，記憶限於同一安全官和玩家的短期目擊。戰況改變、指揮官更換或失去目標時重新檢查。既有派工板保留交戰、掩護和撤離的決定權。
+
+派工板授單及開始執行前會核對外部保留。某名船員的查詢出錯，只延後重查該項。救命任務和已在進行的工作都不會因過期回覆而停下。
+
+路徑快取保存路線及沿途的門。派工估時與自檢都重讀門的開關狀態，原版新路徑仍以 25% 或兩秒的容差核對。充氣架本身的電壓條件和製氧機的工作門檻各自判定。停電後管內殘流不能證明還能持續補氣。
+
+外勤交接氧氣瓶前，先扣掉要送出的那瓶，確認餘氧仍足以返航。隊員會核對誰已出艙、接近得到對方且餘氧足夠。已有合格的同伴在送氣時優先讓他完成。到達後重新確認對方是否仍缺氧，以及自己是否仍留足返程用量。
+
+目擊者即使無法說話也能自保。轉告同伴要有人聽得到或有能通話的無線電，入侵者移動後需要新的目擊，水位警報只提供水位資訊。玩家看見視窗之前，請示仍可能中斷。急救每個角色都要分別確認有人在做。召回的船員確實登上己方船艦後才算回船。
+
+戰鬥整備分開列出這次所需的值勤砲位和全船可用砲位。外勤隊員即使集結也可能還缺裝備。兩種報告沿用實際工作條件，查詢時不會另外派工。
+
+搬運居民時目的地限於站內。在自家站靠泊，玩家剛移動的可攜包在保護期內連同內容物受到保護。同一固定櫃內散放的物品仍可使用。解纜後站內警報不會連帶暫停本船的日常工作。
+
 ## 重點
 
 - CWP 是 C# 外掛。LuaCs 會在遊戲啟動時編譯 `CrewWorkPriorities/CSharp/Shared` 底下所有 `.cs`，玩家不需要另外建置。
@@ -27,7 +57,7 @@ flowchart TB
     end
     subgraph C["CWP：CrewWorkPriorities/CSharp/Shared"]
         L6["6 組裝 App、Dev<br/>ModuleList、Wiring、Heartbeat、<br/>BoardKinds、RosterClaims、cwp_board check"]
-        L5["5 功能<br/>Work、Combat、Medical、DamageControl、<br/>Escort、Logistics……Integrations"]
+        L5["5 功能<br/>Work、Combat（含出擊簡報）、Medical、DamageControl、<br/>Escort（含站內任務）、Logistics……Integrations"]
         L4["4 工作板 Board<br/>WorkFeed、Roster、Leases、Executor、<br/>WorkBoard、ShipMode、Machines"]
         L3["3 船員共用 Crew<br/>WorldState、ShipFacts、Awareness、<br/>Speech、Ledger"]
         L2["2 基礎 Foundation<br/>Modules、Config、ItemCatalog、<br/>Compatibility、FrameDriver、Phases"]
@@ -45,6 +75,7 @@ flowchart TB
     G2 -->|"FrameDriver.Frame：每格一個相位"| L2
     L4 -->|"WorkBoard.Apply：建立、綁定、<br/>移除工作目標"| G1
     S -->|"Config.Load、PollForChanges"| L2
+    L5 -.-> ORQ["StockTargets 與 CrewDecisions"] --> ORB["核准配方進派工板"] --> L4
 ```
 
 | 層 | 資料夾 | 內容 |
@@ -112,6 +143,8 @@ flowchart TD
     P6 -.->|"不變量不成立"| IV["問題行，同一句每回合只寫一次"]
     MT -.->|"某個功能的函式丟出例外"| EX["每個功能各自攔截，其他照跑；<br/>cwp_status 計數，前 3 次印完整內容"]
     P7 -.->|"相位之間的分段工作"| SJ["物品掃描、空罐盤點、出航檢查、醫療回報、庫存集中：<br/>不超過 framecap；做到一半超過 0.5 秒<br/>就當過期丟掉"]
+    ORP{"請製仍有效？"} -->|"同意"| DQ
+    ORP -->|"否或失效"| ORN["不開工"]
 ```
 
 ```text
@@ -808,6 +841,10 @@ flowchart TD
 
 幫忙任務追蹤實際交件。NT 整合會核對氣瓶，確認電擊器耗電後才對同一位傷患暫緩再次電擊。救治工作結束時，傷患事故、待辦和時限檢查也會核對實際的床邊處置。
 
+2.28 的 `InjuryLog` 只在沒有攻擊、傷害為零且僅有一項效果時，才交給醫療整合層判斷。
+`Integrations/Neurotrauma` 會核對 NPC 身上仍有未縫合的切口、開刀者與效果來源相同，且暈眩強度正好為 1。
+未載入這項整合或無法確認來源時，照常檢查受傷與誤傷。
+
 - **治療計畫（`Medical/Plan/CarePlan*`、`<CareFixes careplan>`）**：醫療的讀取模型。每個有 Treat 工作的病人一張計畫：步驟（送到有空氣的地方、
   CPR、止血、治療、輸血、抬、從船外帶回、手術）、一個時限、一個原因，原因照固定順序（玩家、規則、不知道、缺藥、出艙、工作板、手術）並標來源。
   文字只在 `CarePlan.Explain` 組（出艙救援只給狀態和參數，`OutsideRescue.PlanState`），而且只在計畫的輸入改變時組。Treat 工作沒了、但還有
@@ -1492,6 +1529,8 @@ flowchart TD
 | `WorldState.Refreshed`（損管調度之後） | `ShipPicture.Tick` | 全船帳本，用這一秒的時鐘，排在工作板前面（2.22.0） |
 | `WorldState.Refreshed`（最後） | `WorkBoard.Compute` | 工作板在最新狀況上計算，排在損管調度後面（2.21.0） |
 | `Board` 的委派（每種工作的 `KindSpec`、`BoardConsole.Check`、`BoardConsole.CheckSteps`（2.26.0）、`Minds.Boss`、`Journal.Describe`） | `App/BoardKinds.cs` | 工作板從不直接叫功能：每種工作的規格（需求、成本、在場、拿到／暫停／結束）、回合中檢查、給心智看的 BOSS、紀錄裡 CWP 行程的名稱（legacy 回合 2.22.9 刪了） |
+| `BoardConsole.TeamReport`、`BoardConsole.BattleReport`、`BoardConsole.RetrievalSource`（2.28） | `App/BoardKinds.cs` | 探索隊按船員當下陪同的領隊分組。砲位各自回報現況，只有明確輸入 `battle start` 或 `battle stop` 才會改變臨時命令。急救分工依工作來源辨識出艙救援。 |
+| `Facts.RegisterAssignments`（2.28） | 選用模組的整合程式 | 外部模組可保留船員或拒接新工作。保留時也會解除既有的工作板派工。由主機查詢，重建模組清單時清除查詢入口。 |
 | `Roster.KeptAtPost`（預設：不留任何人） | `App/RosterClaims.cs`：先 `ShipWatch.Stays`，再 `Gunnery.KeptAtPost` | 值班的人不會被哪些事叫走（2.27.0）；挨打時，砲打得到對方的砲手不會被叫去做船上別的事（2.25.2） |
 | `Roster` 的認領（`RosterClaims.Connect`） | `App/RosterClaims.cs` | 各功能的認領（滅火隊、損管任務、陪同、反射）給名冊的空閒判斷用 |
 | `HomeScope.Tethered` | `Roster.TetherReason` | 被栓住的 bot（值班的人）不接一般的哨站工作 |

@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         private sealed class CrewState : ModuleState
         {
             public const int Slot = 214;
-            public bool combat;
+            public bool combat, preparing;
             public Gunnery.Gun pending;
             public readonly Dictionary<Item, (BoardJob Job, string Label)> turretJobs = new Dictionary<Item, (BoardJob, string)>();
             public readonly HashSet<string> toldEmpty = new HashSet<string>();

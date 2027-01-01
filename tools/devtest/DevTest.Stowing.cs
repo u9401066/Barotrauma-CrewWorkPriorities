@@ -136,6 +136,7 @@ namespace CrewWorkPriorities
         /// <summary>A bot with a toolbelt and loose tools/medicine: they go into the belt.</summary>
         private static void PocketsScenario(string[] parts)
         {
+            if (parts.Contains("packed")) { PackedBagScenario(); return; }
             var spawner = Entity.Spawner;
             var bot = ManagedBots().FirstOrDefault(c => c.Inventory.GetItemInLimbSlot(InvSlotType.Bag) == null);
             if (bot == null || !Prefab("toolbelt", out var belt)) { Log("每個 bot 都有背包欄的東西了", Color.Orange); return; }

@@ -159,9 +159,20 @@ namespace CrewWorkPriorities
             {
                 walk[i] = !Usable(cand[i], bot, now) ? float.PositiveInfinity
                     : Roster.TetherWhyNot(bot, GunNeed(SiteOf(cand[i]))) != null ? float.PositiveInfinity
-                    : Walk(bot, cand[i]);
+                    : PostWalk(bot, cand[i]);
             }
             return walk;
+        }
+
+        /// <summary>
+        /// Use the same route to the controls' room as the clock watch. Keep unreachable routes infinite.
+        /// A gunner already at the controls has no walk, even in a large room.
+        /// </summary>
+        private static float PostWalk(Character bot, Gun gun)
+        {
+            if (bot.IsAnySelectedItem(gun.Controller.Item)) { return 0f; }
+            var site = SiteOf(gun);
+            return site == null || bot.CurrentHull == null ? Walk(bot, gun) : HullChart.Seconds(bot, site);
         }
 
         /// <summary>

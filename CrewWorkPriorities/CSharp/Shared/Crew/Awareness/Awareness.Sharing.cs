@@ -10,6 +10,11 @@ namespace CrewWorkPriorities
     /// <summary>Telling the others, in the room or over the radio.</summary>
     internal static partial class Awareness
     {
+        /// <summary>A witness can still know something even if unable to pass it on.</summary>
+        internal static bool CanReport(bool unconscious, float impediment) => !unconscious && impediment < 100f;
+
+        private static bool CanReport(Character c) => c != null && !c.Removed && !c.IsDead && CanReport(c.IsUnconscious, c.SpeechImpediment);
+
         /// <summary>
         /// Every finder tells those within earshot; anyone who knows and has a working radio reports it to the radio
         /// net (once per event). A crew member who only heard it shouted relays it over the radio.
@@ -19,6 +24,7 @@ namespace CrewWorkPriorities
             var told = new Dictionary<Character, Told>();
             foreach (var (who, e, how) in finders)
             {
+                if (!CanReport(who)) { continue; }
                 // Goes out over the radio below.
                 if (radioOut.ContainsKey(who) && !e.Broadcast) { continue; }
                 var entry = Entry(told, who);
@@ -100,7 +106,7 @@ namespace CrewWorkPriorities
         /// <summary>The vanilla report (report icon + chat line); skipped if the same report is still up. The chat line is throttled.</summary>
         private static void Say(Character reporter, Event e)
         {
-            if (reporter.SpeechImpediment >= 100f || reporter.IsUnconscious) { return; }
+            if (!CanReport(reporter)) { return; }
             if (!reporter.IsBot && (GameMain.NetworkMember != null || !Settings.PlayerReports)) { return; }
             var id = ReportOrders[(int)e.Kind];
             // Out in the water there is no room for a report icon: call it in.

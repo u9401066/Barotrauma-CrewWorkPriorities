@@ -1,6 +1,55 @@
 # Progress
 
-> 中文摘要：2.27.1 補強重傷接手、送藥與移床，2.27.0 包含設定說明、貨位、一次性決策與緊急分工。其餘 2.27 計畫留待實玩核對，敵船船員和 PvP 排在 2.28。
+> 中文摘要：2.28.1 整合協作派工、出勤、船員請製、隨身空間及背包請示。
+
+## 2027-01-01 · 2.28.1
+
+The first mixed-content check found a conflict between a raw medical exclusion and the filtered treatment list.
+Read the original exclusion and separately check both treatment lists. On a repeat in an isolated eight-bot
+sandbox the self-check passed 1,258 checks, with 47 more in the medical dispatch scenario. A second-level kit
+received the dressing and the mixed 12-slot bag reported three ordinary slots. No player campaign was loaded.
+After a cross-review of swaps, the ledger and helper duties, the mixed server with the repository harness passed
+1,267 checks and 47 dispatch checks. The cabinet scenario verified that a simulated yes equipped the stocked belt
+on its intended wearer with its contents intact and no outstanding reservation. On a separate server without
+third-party gear, 1,095 checks passed. A controlled helper shortage moved one real dressing only after a full
+recipient gained space. The 36 focused careplan tool tests passed. Both server tests used eight bots.
+The first staged hook identified an out-of-date module index and a Workshop description over the byte budget.
+Regenerate the index and trim the new copy. Human responses, actual campaign equipment and long sessions need play.
+
+## Candidate work
+
+### Production follow-up (2.28.1)
+
+Separate the answer, assignment, machine and medical pickup. Recheck the 10:24 modded blood loss report, delivery of a multi-item batch, reassignment and a missing recipient in an isolated server.
+
+### Crew production requests (2.28.1)
+
+Test the path from a personal loadout gap or a pre-departure medicine count through consent, assignment, machine output and collection. Keep treatment independent.
+
+### Shared work on the board (2027-01-01)
+
+Tie repeated offers, leases, field orders and patient handoffs to the crew's own target. Keep work keys distinct. Record the reason when a dependent task waits, and distinguish withdrawal from completion. Check the battle runner's non-combat orders, the former reactor operator and a metal crate picked up in transit.
+
+### A party of four at the dock (2027-01-01)
+
+In an isolated sandbox with a full outpost connected to a Dugong, three guards and a medic entered, approached the leader, fought and returned. The medic gave three doses but the board still requested a hand. Track the active rescue under the escort, check for contact again at radio delivery and keep another patient's requests independent. The test records the party at the same time and checks actual home positions. A second run exposed a gap between the last dose and bleeding subsiding. The medic can watch an improving leader briefly, releasing the case on deterioration or loss of contact.
+
+### Escort through the station door (2027-01-01)
+
+The mining outpost round showed four escort orders followed by four return decisions about thirteen seconds after follow began. The next three vanilla follow orders led to combat. Added an explicit-order exception for the actual mission station, a dry crossing check, a distinction between setting off and entering, and visibility checks at flooded bends. Hostages take precedence over misleading rescue tags. A run on the original terrain is still outstanding. Crew injuries in foreign rooms can now be observed through the normal perception and reporting paths.
+
+### Security briefing (2027-01-01)
+
+Added optional pre-departure reports for a known hostile vessel or hostile station, with a human leader, distinct suggested and confirmed escorts, a home watch, public stock matching and short-lived visual advice. The command tracks a target without issuing orders. Thirty isolated policy checks passed. Still to test in game are station allegiance and sightings, real public cabinets, delivery to the right person and cancellation during the approach.
+
+### 2.28.0 playtest and follow-up (2027-01-01)
+
+The installed candidate was compared with the packed snapshot after backing up 2.27.1. Keep that build fixed for the playtest. Later work in dev-2.28 rechecks doors, oxygen supply and spare tank deliveries. The Crew Initiative adapter retries each failed query separately. The isolated checks passed with the API absent (2) and simulated (36). In-game co-existence remains unverified.
+
+### Move Up and the 2.27.2 fixes (2026-12-31)
+
+- Five 2.27.1 rounds, eight audits, one round with three failed checks. Port the 2.27.2 fixes without mixing the separate release candidates. The station job was taken one sampling interval after I9. Two damage-control handoffs described lower raw bids as the maximum.
+- Exercise interrupted requests, role-specific care, departure and contact, then compare turret and expedition reports with actual attendance. Keep the campaign, its original settings and the published package intact.
 
 ## Done
 
@@ -189,6 +238,14 @@ shipped; the owner tests in play.
   the LuaCs plugin (2.6.0).
 
 ## Doing
+
+- [ ] 2.28 integration review. Based on 2.27.1. Verify the emergency board during handoffs, filter NT diagnostic rows like the remedy table, and keep passive treatment recognition inside its adapter. The alternate tamponade operation is still gated.
+
+- 2.28 NT care review in `tools/careplan` covers the drain recipe, package checks, XML drift, candidate output and a narrow replay of the dedicated server's surgery fixture. The only live priority change it can propose is drain rank 3–5. No game-side JSON loader or automatic install.
+
+- [ ] **2.28.0, battle stations** (2026-12-31, `dev-2.28`). Track the prerequisites of each station independently. Check a dry gun beside a working gun, a missing runner and cancellation.
+- [ ] **2.28.0, Move Up.** Added escort and gun reports, temporary battle stations, field supply checks, blocked causes and optional external job reservations. Next verify two leaders, a dry gun beside a working gun and a real add-on handoff in play.
+  Both builds and structure checks passed, including crew state and the registered patches. The focused lint covered 31 changed C# files. The two new console lines have translations. Verification in a round, the full lint and the release gate are pending.
 
 - [ ] **2.27 follow-up.** Verify routine speech before the decision panel, cargo unloading and the last settings tabs. Repeat the port check in a campaign. Check genetic effects with and without NT Gene Adaptation.
 

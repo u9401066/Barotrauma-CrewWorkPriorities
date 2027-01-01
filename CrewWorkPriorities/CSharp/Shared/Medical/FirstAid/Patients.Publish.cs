@@ -52,15 +52,12 @@ namespace CrewWorkPriorities
             // 2.22.2 (K4, ADDENDUM §21.6 postbattlecare): after a battle a watched small wound is a Support task (the checklist's "treat everyone").
             var cls = life ? WorkClass.Life : HealsAlone(p) && !PostBattle.RaisesCare(p) ? WorkClass.Upkeep : WorkClass.Support;
             var outlook = Triage.Of(p);
-            double clock = !double.IsInfinity(outlook.Death) ? outlook.Death : outlook.Unconscious;
             float value = (cls == WorkClass.Life ? 400f : cls == WorkClass.Support ? 40f : 10f) * (MissionCritical(p) ? 2f : 1f);
             var needs = WorkNeeds.BothHands | (kind == PatientKind.Player ? WorkNeeds.ForPlayer : WorkNeeds.None);
-            clock = Math.Min(clock, lapse);
-            float at = double.IsInfinity(clock) ? float.PositiveInfinity : (float)Math.Max(1.0, clock);
             // 2.22.6 (§3.2, explicitstakes; always on since 2.22.9): the stake stated from Triage, S = 1 for every life; an acute
             // Neurotrauma sign without a forecast gets its short clock (APPROX A42), so the life isn't priced in points.
             Stake? stake = StakeOf(p, cls == WorkClass.Life, outlook, value, out float stated, lapse);
-            if (float.IsInfinity(at) && !float.IsInfinity(stated)) { at = Math.Max(1f, stated); }
+            float at = Math.Max(1f, stated);
             offer = new WorkOffer(TreatKey(p), $"救治 {p.Name}", "急救規則", value, at, p.CurrentHull?.ID ?? 0, cls, needs, Continuity.Discrete, ttl: 3f, stake: stake);
             return true;
         }
@@ -130,7 +127,7 @@ namespace CrewWorkPriorities
             if (Resuscitation.CprWithin(p, 1.5) || p.SelectedBy != null || Surgery.HandsOn(p)) { return true; }
             foreach (var c in Character.CharacterList)
             {
-                if (c != p && c.AIController is HumanAIController ai && MedicDuty.RescueTarget(ai) == p) { return true; }
+                if (c != p && c.AIController is HumanAIController ai && (MedicDuty.RescueTarget(ai) == p || MedicDuty.EscortAtSide(c, p))) { return true; }
             }
             return false;
         }

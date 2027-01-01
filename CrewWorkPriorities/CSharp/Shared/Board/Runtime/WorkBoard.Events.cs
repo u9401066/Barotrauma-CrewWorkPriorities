@@ -61,6 +61,7 @@ namespace CrewWorkPriorities
         private static void Watch(double now)
         {
             ScanHulls();
+            WorkFeed.RefreshGoals();
             FeedChanges();
             LeaseChanges();
             int hash = 17;

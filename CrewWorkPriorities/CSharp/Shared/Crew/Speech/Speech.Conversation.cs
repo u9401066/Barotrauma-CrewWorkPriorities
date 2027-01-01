@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
         /// <summary>Only routine lines may wait. A broadcast keeps its channel and a private question keeps its recipient.</summary>
         private static void Send(Line line, double now)
         {
-            if (line.Wanted?.Invoke() == false) { return; }
+            if (line.Wanted?.Invoke() == false) { Discard(line); return; }
             if (ApproachEnabled && Approach != null && Routine(line.Kind, line.Topic, line.Fresh, line.To != null)
                 && CanSpeak(line.Bot) && !Policy.InCrisis)
             {
@@ -53,18 +53,27 @@ namespace CrewWorkPriorities
             Approach(line.Bot, listener, () => StillWanted(line), () => FinishTalk(line));
 
         /// <summary>Apply Flush's crisis rule during the walk too. A private Word.Other also needs calm at arrival.</summary>
-        private static bool StillWanted(Line line) =>
-            Enabled && Config.Enabled && Config.IsAuthority && Allows(line.Kind) && !Muted.Contains(line.Topic)
-            && !(line.To == null && line.Kind == Talk.Chatter && Policy.Caps && Policy.InCrisis)
-            && !(line.To != null && line.Fresh && Policy.InCrisis)
-            && (line.To == null || Players.Present(line.To)) && (line.Wanted?.Invoke() ?? true);
+        private static bool StillWanted(Line line)
+        {
+            bool wanted = Enabled && Config.Enabled && Config.IsAuthority && Allows(line.Kind) && !Muted.Contains(line.Topic)
+                && !(line.To == null && line.Kind == Talk.Chatter && Policy.Caps && Policy.InCrisis)
+                && !(line.To != null && line.Fresh && Policy.InCrisis)
+                && (line.To == null || Players.Present(line.To)) && (line.Wanted?.Invoke() ?? true);
+            if (!wanted) { Discard(line); }
+            return wanted;
+        }
 
         private static void FinishTalk(Line line)
         {
             if (!StillWanted(line)) { return; }
             if (!MaySay(line.Bot))
             {
-                if (line.To != null) { Compat.DirectMessage(Compat.ClientOf(line.To), line.Text); }
+                if (line.To != null)
+                {
+                    Compat.DirectMessage(Compat.ClientOf(line.To), line.Text);
+                    FinishEvent(line, sent: true);
+                }
+                else { Discard(line); }
                 return;
             }
             Deliver(line, GameClock.Now);

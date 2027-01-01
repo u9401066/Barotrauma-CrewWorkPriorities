@@ -38,6 +38,7 @@ namespace CrewWorkPriorities
                 public int Refused;
                 public int SilentReplaced;
                 public int PlaceFailures;
+                public readonly List<(Item Thing, Character Bot, GearKind Kind)> PendingPlaces = new List<(Item, Character, GearKind)>();
                 public readonly List<AIObjective> atRisk = new List<AIObjective>();
                 public double roundEndedAt = double.NaN;
                 public double roundStartedAt = GameClock.Now;

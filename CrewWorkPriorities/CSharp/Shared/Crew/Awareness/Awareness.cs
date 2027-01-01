@@ -55,6 +55,8 @@ namespace CrewWorkPriorities
             public Submarine Sub;
             /// <summary>When it started (or CWP first saw it).</summary>
             public double Since;
+            /// <summary>Direct sight, sound or a witness report. A radio relay cannot renew an intruder's position.</summary>
+            public double LocatedAt = double.NegativeInfinity;
             /// <summary>Heard within this distance (0 = silent).</summary>
             public float Noise;
             public bool Alive;
@@ -71,6 +73,8 @@ namespace CrewWorkPriorities
         /// stale&gt;): kept for stalehold seconds more, then unknown (not dry: <see cref="Unknown"/>).
         /// </summary>
         private const double ObservationTtl = 60.0;
+        /// <summary>As for a gunner's fresh contact, an intruder needs fresh evidence after 15 seconds.</summary>
+        private const double IntruderMemory = 15.0;
         private const double DetectorRescan = 15.0;
         private const float OutsideSight = 1500f;
         /// <summary>The same chat line from anyone in the crew is not repeated within this many seconds.</summary>
@@ -83,7 +87,7 @@ namespace CrewWorkPriorities
         private static readonly string[] KindNames = { "火災", "破洞", "損壞裝置", "傷患", "入侵者", "反應爐過熱" };
 
         private static Dictionary<(Kind, Entity), Event> events => Mine.events;
-        private static Dictionary<Hull, (float Water, float Oxygen, double Time)> observed => Mine.observed;
+        private static Dictionary<Hull, RoomReading> observed => Mine.observed;
         private static List<Character> crew => Mine.crew;
         private static Dictionary<Character, WifiComponent> radioOut => Mine.radioOut;
         private static List<ItemComponent> detectors => Mine.detectors;
@@ -145,15 +149,29 @@ namespace CrewWorkPriorities
         /// no knower left (they all died: as in 2.21.0).
         /// </summary>
         public static bool Known(Kind kind, Entity target) =>
-            !Enabled || (target != null && events.TryGetValue((kind, target), out var e) && e.Knowers.Count > 0 && (e.Broadcast || AnyAwake(e.Knowers)));
+            !Enabled || (target != null && events.TryGetValue((kind, target), out var e) && e.Knowers.Count > 0 && Current(e) && (e.Broadcast || AnyAwake(e.Knowers)));
 
         public static bool Knows(Character c, Kind kind, Entity target) =>
-            !Enabled || (target != null && events.TryGetValue((kind, target), out var e) && e.Knowers.Contains(c));
+            !Enabled || (target != null && events.TryGetValue((kind, target), out var e) && e.Knowers.Contains(c) && Current(e));
+
+        /// <summary>Only a recent report about this room can be used to send help here.</summary>
+        internal static bool IntruderContact(bool sameRoom, double age) => sameRoom && age >= 0 && age <= IntruderMemory;
+
+        private static Hull IntruderRoom(Character c) => c.CurrentHull ?? c.AnimController?.CurrentHull;
+
+        private static bool Current(Event e) => e.Kind != Kind.Intruder ||
+            (e.Target is Character c && IntruderContact(e.Hull == IntruderRoom(c), GameClock.Now - e.LocatedAt));
+
+        /// <summary>The room reported to the caregiver. Never transfer a sighting to a new room between scans.</summary>
+        internal static bool KnowsIntruderAt(Character caregiver, Character intruder, Hull room) =>
+            !Enabled ? IntruderRoom(intruder) == room :
+            events.TryGetValue((Kind.Intruder, intruder), out var e) && e.Hull == room && e.Knowers.Contains(caregiver) && Current(e);
 
         /// <summary>The room's water level as last seen by the crew (unseen = dry).</summary>
         public static float Water(Hull hull) => !Enabled ? hull.WaterPercentage : Observation(hull, out var o) ? o.Water : 0f;
 
-        public static float Oxygen(Hull hull) => !Enabled ? hull.OxygenPercentage : Observation(hull, out var o) ? o.Oxygen : 100f;
+        public static float Oxygen(Hull hull) => !Enabled ? hull.OxygenPercentage :
+            observed.TryGetValue(hull, out var o) && o.AirKnown(GameClock.Now, Kept) ? o.Oxygen : 100f;
 
         public static float WaterVolume(Hull hull) => !Enabled ? hull.WaterVolume : Water(hull) / 100f * hull.Volume;
 
@@ -161,21 +179,22 @@ namespace CrewWorkPriorities
         internal static double WaterSeenAt(Hull hull) =>
             !Enabled ? GameClock.Now : hull != null && observed.TryGetValue(hull, out var o) ? o.Time : double.NegativeInfinity;
 
-        /// <summary>The room was seen recently enough for its last values to stand (60 s plus stalehold).</summary>
-        private static bool Observation(Hull hull, out (float Water, float Oxygen, double Time) o) =>
+        /// <summary>The room's water was seen recently enough for its last value to stand (60 s plus stalehold).</summary>
+        private static bool Observation(Hull hull, out RoomReading o) =>
             observed.TryGetValue(hull, out o) && GameClock.Now - o.Time < Kept;
 
         /// <summary>How long a room's last seen values stand (seconds): 60 and the hold (&lt;KnowingFixes stalehold&gt;; 2.22.9: stale retired, always).</summary>
         private static double Kept => ObservationTtl + Fixes.StaleHold.Value;
 
         /// <summary>
-        /// 2.21.1 (WP10): nobody has seen the room within 60 s plus the hold (or ever): its water and air are unknown, not
-        /// dry (damage control's base ring doesn't start from it). Always false with awareness off.
+        /// The base ring needs both water and air. A lone water alarm cannot certify breathable air.
         /// </summary>
-        internal static bool Unknown(Hull hull) => Enabled && hull != null && !Observation(hull, out _);
+        internal static bool Unknown(Hull hull) => Enabled && hull != null &&
+            (!Observation(hull, out var o) || !o.AirKnown(GameClock.Now, Kept));
 
-        /// <summary>2.22.0: the crew knows the room's water and air now (seen within the time its values stand; always with awareness off): the ledger's basis for a room's air.</summary>
-        internal static bool Seen(Hull hull) => hull != null && (!Enabled || Observation(hull, out _));
+        /// <summary>The ledger reads live air. Only a direct reading this update can vouch for that value.</summary>
+        internal static bool Seen(Hull hull) => hull != null &&
+            (!Enabled || (observed.TryGetValue(hull, out var o) && o.AirAt == GameClock.Now));
 
         public static void Refresh()
         {

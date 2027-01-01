@@ -192,6 +192,7 @@ namespace CrewWorkPriorities
             Pass pass = null;
             foreach (var t in targets)
             {
+                if (!RoutineAllowed(t)) { continue; }
                 if ((skip.TryGetValue(t.Item, out double until) && now < until) || !Takes(duty, t.Patient, indirect: false)) { continue; }
                 int n = started.GetValueOrDefault(t.Item);
                 if (!MayStart(n, t.Need, MedicalKnowledge.IsReusable(t.Item)))

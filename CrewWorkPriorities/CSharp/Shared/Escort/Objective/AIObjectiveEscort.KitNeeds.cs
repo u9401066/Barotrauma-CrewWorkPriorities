@@ -20,7 +20,8 @@ namespace CrewWorkPriorities
             if (!(Role == EscortRole.Assist && Escort.Settings.Collect))
             {
                 int missing = list.Where(n => n.Fill == null && n.Have() < n.Count).Sum(n => Math.Min(2, (int)Math.Ceiling(n.Count - n.Have())));
-                if (Pockets.FreeAnySlots(inv) + Pockets.FreeBagSlots(character) > missing) { return; }
+                if (!NeedDepartureBag(Pockets.FreeAnySlots(inv) + Pockets.FreeBagSlots(character), missing,
+                    list.Any(n => rearrangeAfter.ContainsKey(n.Key) && n.Have() < n.Count))) { return; }
             }
             // The helper's is for ore.
             var bag = Outfit.FindBag(character, GameClock.Now, Role == EscortRole.Assist ? Outfit.Ore : null);
@@ -35,7 +36,20 @@ namespace CrewWorkPriorities
             });
         }
 
-        private List<KitNeed> BuildNeeds()
+        /// <summary>An actual blocked pickup outweighs the rough count of free places.</summary>
+        internal static bool NeedDepartureBag(int free, int missing, bool blocked) => missing > 0 && (blocked || free <= missing);
+
+        private bool NeedsScooter => Escort.Settings.Scooter && OutsideLoad.UsesScooter(Charge);
+        private bool NeedsCutter => Role == EscortRole.Assist && Escort.Settings.Mine && Escort.Settings.Collect;
+
+        /// <summary>Keep the medic's configured supplies. A guard's or helper's extra carry list can wait aboard.</summary>
+        internal static int EscortCarryCount(bool dry, EscortRole role, int requested) =>
+            dry && role != EscortRole.Medic ? 0 : requested;
+
+        /// <summary>A station departure needs one usable load. A water trip still wants the configured spare stacks.</summary>
+        internal static float EscortRounds(bool dry, bool loaded, float spare) => dry ? (loaded || spare > 0f ? 1f : 0f) : spare;
+
+        private List<KitNeed> BuildNeeds(bool dry)
         {
             var list = new List<KitNeed>();
             if (character.Inventory == null) { return list; }
@@ -64,21 +78,21 @@ namespace CrewWorkPriorities
                 Score = i => i.ConditionPercentage
             });
             // Only one that runs, and only to keep up with one that runs: otherwise it just takes up a slot.
-            if (Escort.Settings.Scooter && OutsideLoad.UsesScooter(Charge))
+            if (NeedsScooter)
             {
                 list.Add(new KitNeed
                 {
                     Key = "scooter",
                     Label = "推進器",
-                    Have = () => character.Inventory.FindAllItems(i => i.HasTag(Tags.Scooter), recursive: true).Count,
-                    Has = i => i.HasTag(Tags.Scooter),
+                    Have = () => OutsideLoad.UsesScooter(character) ? 1f : 0f,
+                    Has = Scooters.Ready,
                     Ids = new[] { Tags.Scooter },
-                    Source = i => Scooters.Charged(i) && Loadout.IsRestockSource(i, character),
+                    Source = i => Scooters.Ready(i) && Loadout.IsRestockSource(i, character),
                     Score = i => i.ContainedItems.Max(b => b.ConditionPercentage)
                 });
             }
-            if (Role == EscortRole.Guard) { AddWeaponNeeds(list); }
-            if (Role == EscortRole.Assist && Escort.Settings.Mine && Escort.Settings.Collect) { AddCutterNeeds(list); }
+            if (Role == EscortRole.Guard) { AddWeaponNeeds(list, dry); }
+            if (!dry && NeedsCutter) { AddCutterNeeds(list); }
             int n = 0;
             foreach (var (roles, entry) in Escort.Settings.Kit)
             {
@@ -89,7 +103,8 @@ namespace CrewWorkPriorities
                 {
                     Key = $"carry{n}",
                     Label = e.Label,
-                    Count = e.Count,
+                    Supply = e,
+                    Count = EscortCarryCount(dry, Role, e.Count),
                     Have = () => Loadout.CountCarried(character, e),
                     Has = e.Matches,
                     Ids = e.SearchIds,
@@ -97,12 +112,16 @@ namespace CrewWorkPriorities
                     Score = i => Loadout.ScoreItem(e, i)
                 });
             }
-            AddBagNeed(list);
+            if (!dry) { AddBagNeed(list); }
+            else
+            {
+                // Keep the predicates for items carried already, without reporting optional gear as missing.
+                foreach (var need in list) { if (!ForStationWalk(need.Key)) { need.Count = 0f; } }
+            }
             return list;
         }
 
-        private bool IsSpareTank(Item i) =>
-            i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= SpareTankMin && (i.Container == null || i.Container.HasTag("mobilecontainer".ToIdentifier()));
+        private bool IsSpareTank(Item i) => Escort.UsableSpare(i, SpareTankMin);
 
         /// <summary>
         /// B14 (2.26.0): the weapons other escorts are out to fetch. On 12-23 two guards went for one rifle, and the second found it gone and
@@ -129,13 +148,22 @@ namespace CrewWorkPriorities
         /// ammo in the bot's pockets or within its reach aboard first (more ammo to go, more points), then by combat
         /// value. An empty gun with nothing that fits and still shoots (spent magazines don't) ranks below any club.
         /// </summary>
-        private void AddWeaponNeeds(List<KitNeed> list)
+        private void AddWeaponNeeds(List<KitNeed> list, bool dry)
         {
             Item held = null;
             float heldScore = 0f;
+            bool ready = false;
             foreach (var item in character.Inventory.FindAllItems(Weapons.IsWeapon, recursive: true))
             {
                 var info = Weapons.Get(item);
+                // The first usable ranged weapon in hand beats a trip to upgrade or fill spare stacks.
+                if (dry && info?.Ranged == true && info.Ammo.Length > 0 && Weapons.Works(item) &&
+                    EscortRounds(true, Armory.IsLoaded(item, character, info), Armory.SpareAmmo(character, info)) > 0f)
+                {
+                    held = item;
+                    ready = true;
+                    break;
+                }
                 float s = WeaponScore(item, info);
                 if (s > heldScore)
                 {
@@ -149,8 +177,9 @@ namespace CrewWorkPriorities
             float threshold = heldUsable ? heldScore + Math.Max(5f, 0.25f * Math.Max(1f, Weapons.Get(held).Score)) : heldScore;
             Item best = null;
             float bestScore = threshold;
-            var spoken = SpokenFor();
-            foreach (var item in Armory.LooseWeapons(GameClock.Now))
+            var spoken = ready ? null : SpokenFor();
+            IReadOnlyList<Item> choices = ready ? Array.Empty<Item>() : Armory.LooseWeapons(GameClock.Now);
+            foreach (var item in choices)
             {
                 // Promised to somebody else: the one this bot was just fetching when it was sent out is still its own.
                 if (!Armory.IsLoose(item) || Armory.IsIssued(item) || spoken.Contains(item) || Armory.Promised(item, character) || Sidearm.Reserved(item, character)) { continue; }
@@ -194,14 +223,14 @@ namespace CrewWorkPriorities
                 var info = Weapons.Get(gun);
                 // Keep the gun itself as kit.
                 list.Add(new KitNeed { Key = "gun", Label = gun.Name, Have = () => 1f, Has = i => i == gun });
-                if (info != null && info.Ammo.Length > 0 && Escort.Settings.Ammo > 0)
+                if (info != null && info.Ammo.Length > 0 && (Escort.Settings.Ammo > 0 || (dry && info.Ranged)))
                 {
                     list.Add(new KitNeed
                     {
                         Key = $"ammo{gun.Prefab.Identifier}",
                         Label = $"{gun.Name} 的彈藥",
-                        Count = Escort.Settings.Ammo,
-                        Have = () => Armory.SpareAmmo(character, info),
+                        Count = dry ? 1f : Escort.Settings.Ammo,
+                        Have = () => EscortRounds(dry, dry && Armory.IsLoaded(gun, character, info), Armory.SpareAmmo(character, info)),
                         // A spent magazine keeps the ammo tag: only ones that still shoot.
                         Has = i => Weapons.IsUsableAmmoFor(i, info),
                         Ids = info.Ammo,
@@ -210,7 +239,7 @@ namespace CrewWorkPriorities
                     });
                 }
             }
-            AddLightNeed(list, gun);
+            if (!dry) { AddLightNeed(list, gun); }
         }
 
         /// <summary>
@@ -270,7 +299,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private float WeaponScore(Item item, WeaponInfo info)
         {
-            if (info == null || !info.IsWeapon) { return 0f; }
+            if (info == null || !info.IsWeapon || !Weapons.Works(item)) { return 0f; }
             if (Armory.WeaponValue(item, character, info, Math.Max(1f, info.Score), Escort.Settings.Ammo, canFetch: true) is not float value) { return 0.5f; }
             return value + (info.Ranged ? 1000f : 0f);
         }

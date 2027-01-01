@@ -1,7 +1,7 @@
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
-using System.Linq;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
@@ -25,71 +25,89 @@ namespace CrewWorkPriorities
             }
         }
 
-        private bool ChargeAirLow(Character charge, double now, out float level)
+        private Character observedCharge;
+
+        /// <summary>Only a nearby visible diving partner can be assessed. A change of leader starts a new sample.</summary>
+        private bool SeesDiver(Character target, bool knownLow = false)
         {
-            if (DivingGear.WornDivingGear(charge, out level) == null) { lowAirSince = double.NaN; return false; }
-            if (level >= (Players.Helpless(charge) ? 5f : ChargeTankLow)) { lowAirSince = double.NaN; return false; }
+            if (!OutsideWithTeam || target == null || target == character || target.Removed || target.IsDead ||
+                !target.NeedsAir || !Sides.IsCrew(target) || !InSortie(target)) { return false; }
+            return Vector2.DistanceSquared(character.WorldPosition, target.WorldPosition) <= Leash * Leash &&
+                (knownLow || AirLow(target)) && character.CanSeeTarget(target);
+        }
+
+        private bool CanGiveAir(Character charge, List<AIObjectiveEscort> team, double now)
+        {
+            if (observedCharge != charge) { observedCharge = charge; lowAirSince = double.NaN; }
+            if (!SeesDiver(charge)) { lowAirSince = double.NaN; return false; }
             if (double.IsNaN(lowAirSince)) { lowAirSince = now; }
-            return now - lowAirSince >= LowAirConfirm;
+            return now - lowAirSince >= LowAirConfirm && DeliversTo(charge, team, now);
         }
 
-        /// <summary>The charge's tank (in the water) is nearly empty and they carry no full one; or they're down with an empty one.</summary>
-        private bool CanGiveAir(Character charge, double now)
+        /// <summary>Look at the current escort roster once. Keep the messenger until it stops being able to help.</summary>
+        private bool DeliversTo(Character patient, List<AIObjectiveEscort> team, double now)
         {
-            if (charge.Inventory == null) { return false; }
-            // Sampled even while waiting: the reading has to stay low for a few seconds before anyone acts on it.
-            bool low = ChargeAirLow(charge, now, out _);
-            if (now < giveAirUntil || !low) { return false; }
-            bool downed = Players.Helpless(charge);
-            if (!downed && Escort.SpareTank(charge, SpareTankMin) != null) { return false; }
-            if (charge.CurrentHull != null && !charge.AnimController.HeadInWater && charge.CurrentHull.OxygenPercentage > 30f) { return false; }
-            if (Escort.SpareTank(character, SpareTankMin) == null) { return false; }
-            // The nearest escort with a spare goes.
-            float mine = Vector2.DistanceSquared(character.WorldPosition, charge.WorldPosition);
-            return !Escort.TeamOf(charge).Any(e => e != this && Escort.SpareTank(e.character, SpareTankMin) != null &&
-                Vector2.DistanceSquared(e.character.WorldPosition, charge.WorldPosition) < mine);
-        }
-
-        /// <summary>
-        /// Who needs a tank: the charge first; then a crewmate nearly out with no spare, from someone who has enough
-        /// left for itself.
-        /// </summary>
-        private Character PickAir(Character charge, double now)
-        {
-            if (CanGiveAir(charge, now)) { return charge; }
-            if (now < giveAirUntil || Escort.SpareTank(character, SpareTankMin) == null) { return null; }
-            if (job == Job.GiveAir && airTarget != null && airTarget != charge && reach != null && AirLow(airTarget)) { return airTarget; }
-            if (DivingGear.WornDivingGear(character, out float own) == null || own < 40f) { return null; }
-            foreach (var mate in Escort.MatesOf(charge))
+            if (Donation(patient, now) == null) { return false; }
+            float mine = Vector2.DistanceSquared(character.WorldPosition, patient.WorldPosition);
+            foreach (var other in team)
             {
-                if (mate == character || !AirLow(mate) || Vector2.Distance(mate.WorldPosition, character.WorldPosition) > Leash) { continue; }
-                float mine = Vector2.DistanceSquared(character.WorldPosition, mate.WorldPosition);
-                if (Escort.TeamOf(charge).Any(e => e != this && e.character != mate && Escort.SpareTank(e.character, SpareTankMin) != null &&
-                    Vector2.DistanceSquared(e.character.WorldPosition, mate.WorldPosition) < mine)) { continue; }
-                return mate;
+                if (other == this || other.character == patient || other.Charge != Charge) { continue; }
+                float theirs = Vector2.DistanceSquared(other.character.WorldPosition, patient.WorldPosition);
+                if (!AirBefore(other.SendingTo(patient), theirs, other.character.ID, SendingTo(patient), mine, character.ID)) { continue; }
+                if (other.SeesDiver(patient, knownLow: true) && other.Donation(patient, now) != null) { return false; }
+            }
+            return true;
+        }
+
+        internal static bool AirBefore(bool active, float distance, int id, bool otherActive, float otherDistance, int otherId) =>
+            active != otherActive ? active : distance != otherDistance ? distance < otherDistance : id < otherId;
+
+        private bool SendingTo(Character c) => job == Job.GiveAir && airTarget == c && reach?.Target == c && !reach.Abandon;
+
+        /// <summary>A closer guard cannot block delivery while dragging, retreating or short of its own air.</summary>
+        private Item Donation(Character target, double now)
+        {
+            if (now < giveAirUntil || !WorldState.IsAble(character) || character.IsLowInOxygen || IsDragging ||
+                Supplies.IsLeaving(character) || job is Job.Suit or Job.Avoid or Job.Drag or Job.Home ||
+                (target != Charge && (job == Job.Treat || (job == Job.GiveAir && airTarget != target && reach != null)))) { return null; }
+            if (character.NeedsAir && (DivingGear.WornDivingGear(character, out float own) == null ||
+                own < (target == Charge ? OwnTankLow : 40f))) { return null; }
+            var tank = Escort.SpareTank(character, SpareTankMin);
+            return tank != null && Supplies.CanDonate(character, tank, Vector2.Distance(character.WorldPosition, target.WorldPosition))
+                ? tank : null;
+        }
+
+        /// <summary>The charge first, then a nearby teammate. A new spare or a breathable room ends the request.</summary>
+        private Character PickAir(Character charge, List<AIObjectiveEscort> team, double now)
+        {
+            if (CanGiveAir(charge, team, now)) { return charge; }
+            if (!OutsideWithTeam || now < giveAirUntil || Escort.SpareTank(character, SpareTankMin) == null) { return null; }
+            var mates = Escort.MatesOf(charge);
+            if (airTarget != null && SendingTo(airTarget) && mates.Contains(airTarget) && SeesDiver(airTarget) &&
+                DeliversTo(airTarget, team, now)) { return airTarget; }
+            foreach (var mate in mates)
+            {
+                if (SeesDiver(mate) && DeliversTo(mate, team, now)) { return mate; }
             }
             return null;
         }
 
         private static bool AirLow(Character c)
         {
-            if (c.Removed || c.IsDead || !c.NeedsAir || DivingGear.WornDivingGear(c, out float level) == null || level >= (Players.Helpless(c) ? 5f : ChargeTankLow)) { return false; }
+            if (DivingGear.WornDivingGear(c, out float level) == null || level >= (Players.Helpless(c) ? 5f : ChargeTankLow)) { return false; }
             if (c.CurrentHull != null && !c.AnimController.HeadInWater && c.CurrentHull.OxygenPercentage > 30f) { return false; }
             return Players.Helpless(c) || Escort.SpareTank(c, SpareTankMin) == null;
         }
 
-        private bool GiveAir()
+        private bool GiveAir(Character charge)
         {
-            var tank = Escort.SpareTank(character, SpareTankMin);
-            var charge = airTarget ?? Charge;
-            if (tank == null || charge == null) { return false; }
+            // The reach objective can finish after a split or after the partner has changed tanks.
+            if (!SendingTo(charge) || Charge == null || !SeesDiver(charge) ||
+                Vector2.DistanceSquared(character.WorldPosition, charge.WorldPosition) >= HandRange * HandRange ||
+                (charge != Charge && !Escort.MatesOf(Charge).Contains(charge))) { return true; }
+            var tank = Donation(charge, GameClock.Now);
+            if (tank == null || DivingGear.WornDivingGear(charge, out float before) == null) { return true; }
             giveAirUntil = GameClock.Now + 30.0;
-            // Read again right at the swap: they may have put a full tank in themselves on the way.
-            if (DivingGear.WornDivingGear(charge, out float before) == null || before >= (Players.Helpless(charge) ? 5f : ChargeTankLow))
-            {
-                Escort.Log(character, $"{charge.Name} 的氧氣其實還有 {Math.Max(before, 0f):0}%，不用換");
-                return true;
-            }
             string done = Escort.SwapTank(character, charge, tank);
             if (done == null)
             {

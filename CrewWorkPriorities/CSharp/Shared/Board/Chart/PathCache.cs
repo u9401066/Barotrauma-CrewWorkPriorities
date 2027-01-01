@@ -2,6 +2,7 @@
 // logging, counting or memory while it is true), Seconds and Clear. CWP102: no float literal here other than 0, 1, 0.5.
 // The search itself and the invalidation: PathCache.Search.cs.
 using Barotrauma;
+using Barotrauma.Items.Components;
 using FarseerPhysics;
 using Microsoft.Xna.Framework;
 using System;
@@ -52,8 +53,34 @@ namespace CrewWorkPriorities
             public byte Class;
             /// <summary>Vanilla's SteeringPath.TotalLength, world pixels (+infinity: unreachable).</summary>
             public float Length = float.PositiveInfinity;
-            /// <summary>Closed doors on it when it was found.</summary>
-            public int Doors;
+            /// <summary>The bot whose node penalties were used for this search.</summary>
+            public int RepresentativeId;
+            /// <summary>Closed door steps at search time, for comparison reports only.</summary>
+            public int DoorsAtSearch;
+            /// <summary>One entry per door waypoint, including doors that were open. No list for a doorless walk.</summary>
+            private List<Door> doorSteps;
+
+            /// <summary>Keep each step the fresh path counts, even when two waypoints share a door.</summary>
+            internal void AddDoor(Door door)
+            {
+                (doorSteps ??= new List<Door>()).Add(door);
+                if (!door.IsOpen) { DoorsAtSearch++; }
+            }
+
+            /// <summary>Ordinary doors can open or close without a route invalidation. Only their delay changes.</summary>
+            public int Doors
+            {
+                get
+                {
+                    if (doorSteps == null) { return 0; }
+                    int closed = 0;
+                    foreach (var door in doorSteps)
+                    {
+                        if (door.Item is { Removed: false } && !door.IsOpen) { closed++; }
+                    }
+                    return closed;
+                }
+            }
             /// <summary>The rooms it passes (each once, in order).</summary>
             public int[] Hulls = Array.Empty<int>();
             /// <summary>Pixels walked in each of <see cref="Hulls"/>.</summary>

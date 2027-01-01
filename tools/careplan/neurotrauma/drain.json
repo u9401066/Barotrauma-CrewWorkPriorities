@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "mod": "neurotrauma",
+  "operation": "drain",
+  "target": "pneumothorax",
+  "limb": "torso",
+  "rank": 4,
+  "sources": {
+    "nt_version": "https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/Assets/Content/filelist.xml#L2",
+    "nt_pack": "Neurotrauma CS 3744761298 2.1.2 filelist.xml:2",
+    "nt_condition": "https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/Components/Afflictions/AfflictionData.cs#L932-L945",
+    "nt_needle": "https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/Components/Items/ItemData.cs#L1714-L1751",
+    "nt_needle_decay": "https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/Components/Afflictions/AfflictionData.cs#L1818-L1826",
+    "nt_bag": "Neurotrauma CS 3744761298 2.1.2 XML/Items/OtherEquipment.xml:473-509",
+    "nt_station": "Neurotrauma CS 3744761298 2.1.2 XML/Items/OtherEquipment.xml:882-886",
+    "nt_safe": "https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/Components/Afflictions/AfflictionData.cs#L1324-L1337",
+    "nt_check": "https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/Common/HelperFunctions.cs#L1048-L1057",
+    "nt_skill": "https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/Common/HelperFunctions.cs#L1105-L1130",
+    "nt_pain": "https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/Common/HelperFunctions.cs#L1949-L1952",
+    "nt_tools": "https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/UISurgery/ButtonData.cs#L134-L162",
+    "nt_server": "https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/ServerProject/ServerSource/InitializationServerside.cs#L54-L70",
+    "nt_surgical": "Neurotrauma CS 3744761298 2.1.2 XML/Afflictions/Surgical.xml:5-46",
+    "nt_incision": "https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/Components/Items/ItemData.cs#L1909-L1933",
+    "nt_clamp": "https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/Components/Items/ItemData.cs#L1936-L1946",
+    "nt_retract": "https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/Components/Items/ItemData.cs#L1949-L1966",
+    "nt_drain": "https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/Components/Items/ItemData.cs#L1667-L1711",
+    "nt_close": "https://github.com/LukakoE00/Neurotrauma-CS/blob/494a26c37927303d8e7223c1ca8709b1fc3fe942/SharedProject/SharedSource/Components/Items/ItemData.cs#L1552-L1664",
+    "cwp_needle": "CWP 2.27.1 CrewWorkPriorities/Integrations/Neurotrauma/medical.xml:82-100",
+    "cwp_bag": "CWP 2.27.1 CrewWorkPriorities/Integrations/Neurotrauma/medical.xml:140-141",
+    "cwp_rules": "CWP 2.27.1 CrewWorkPriorities/Integrations/Neurotrauma/medical.xml:338-348",
+    "cwp_operation": "CWP 2.27.1 CrewWorkPriorities/Integrations/Neurotrauma/medical.xml:360-362",
+    "cwp_renew": "CWP 2.27.1 CrewWorkPriorities/CSharp/Shared/Medical/Knowledge/MedicalKnowledge.Limits.cs:140-151",
+    "cwp_gate": "CWP 2.27.1 CrewWorkPriorities/CSharp/Shared/Medical/Surgery/Surgery.Operate.cs:163-197",
+    "cwp_starts": "CWP 2.27.1 CrewWorkPriorities/CSharp/Shared/Medical/Surgery/Surgery.Surgeon.cs:19-41",
+    "cwp_prepare": "CWP 2.27.1 CrewWorkPriorities/CSharp/Shared/Medical/Surgery/Surgery.Surgeon.cs:59-82",
+    "cwp_kit": "CWP 2.27.1 CrewWorkPriorities/CSharp/Shared/Medical/Surgery/Surgery.Operating.cs:89-128",
+    "cwp_work": "CWP 2.27.1 CrewWorkPriorities/CSharp/Shared/Medical/Surgery/Surgery.Operating.cs:32-82",
+    "cwp_steps": "CWP 2.27.1 CrewWorkPriorities/CSharp/Shared/Medical/Surgery/Surgery.Steps.cs:85-170",
+    "cwp_takeover": "CWP 2.27.1 CrewWorkPriorities/CSharp/Shared/Medical/Surgery/Surgery.Board.cs:108-164",
+    "cwp_acceptance": "CWP 2.27.1 tools/devtest/DevTest.Operate.cs:240-265"
+  },
+  "steps": [
+    {
+      "id": "assess",
+      "kind": "assess",
+      "item": "",
+      "after": [],
+      "requires": ["patient_alive", "nt_present"],
+      "verify": ["pneumothorax>=5", "limb=torso"],
+      "sources": ["nt_version", "nt_pack", "nt_condition", "cwp_operation", "cwp_gate"],
+      "note": "以 NT CS 玩家套件 2.1.2 的資料配對公開程式快照，快照清單標記 2.1.1。CWP 從氣胸 5 起評估軀幹緊急引流。先辨識呼吸與循環風險。"
+    },
+    {
+      "id": "ventilate",
+      "kind": "support",
+      "item": "bvm",
+      "after": ["assess"],
+      "requires": ["ventilation_needed", "oxygentank|oxygenitetank", "tank_condition>0"],
+      "verify": ["oxygen_improving|ventilation_confirmed"],
+      "sources": ["nt_bag", "nt_station", "cwp_bag", "cwp_gate"],
+      "note": "按需分工，可與備料並行。甦醒球每次消耗瓶內氣量，普通氧氣只改善缺氧，氧化石瓶還能解除呼吸停止。持續核對供氧，必要時請同伴接手。"
+    },
+    {
+      "id": "needle",
+      "kind": "temporary",
+      "item": "needle",
+      "after": ["assess"],
+      "requires": ["stasis<0.1", "limb=torso", "pneumothorax>=15|renewal_due", "retractedskin_absent", "medical>=20"],
+      "verify": ["needlec>=1", "drain_pending"],
+      "sources": ["nt_needle", "nt_check", "nt_condition", "nt_needle_decay", "cwp_needle", "cwp_renew"],
+      "note": "等候處置時按需暫時減壓。NT 成功會把針效設為 100，之後每秒減 0.15，氣胸通常降至 15 左右。CWP 補針與衰退保護啟用時，針效低於 30 可依規則提前補針。需備實體針，消耗受模組倍率影響。"
+    },
+    {
+      "id": "prepare",
+      "kind": "prepare",
+      "item": "",
+      "after": ["assess"],
+      "requires": ["patient_alive", "stasis<0.1", "surgeon_available", "surgery_skill>=30", "surgerykit|physical_tools", "drainage>=1", "suture>=1"],
+      "verify": ["tools_ready", "closer_available", "arrest_covered|no_arrest"],
+      "sources": ["nt_skill", "nt_tools", "nt_server", "nt_station", "nt_safe", "cwp_rules", "cwp_prepare", "cwp_gate", "cwp_kit", "cwp_takeover"],
+      "note": "主刀技能須達 CWP 設定下限，預設 30。核對實體器械或伺服器認可的手術包及操作距離，引流用品與縫線另備。病床區需 safesurgery 至少 30。僅在設定允許且不必優先移床時，才可就地替昏迷至少 0.5 的傷患開刀。若無人維持必要的急救，先穩定傷患。"
+    },
+    {
+      "id": "analgesia",
+      "kind": "analgesia",
+      "item": "",
+      "after": ["prepare"],
+      "requires": ["overdose_checked", "pain_control_needed|already_numb"],
+      "verify": ["analgesia>=1|unconsciousness>=0.1", "analgesia>=8|anesthesia_supported|unconsciousness>=0.1"],
+      "sources": ["nt_pain", "cwp_rules", "cwp_starts", "cwp_work"],
+      "note": "NT 要求止痛至少 1 或昏迷至少 0.1。CWP 通常以止痛 8 開始。anesthesia_supported 需同時啟用 propofol 支援、有麻醉效果、止痛至少 2。依藥效及過量限制選 opium、antidama1、antidama2 或符合條件的 propofol，已有足夠效果時不追加。"
+    },
+    {
+      "id": "incise",
+      "kind": "open",
+      "item": "advscalpel",
+      "after": ["analgesia"],
+      "requires": ["stasis<0.1", "analgesia>=1|unconsciousness>=0.1", "safesurgery>=30|unconsciousness>=0.1", "surgeryincision<1", "surgery_skill>=30"],
+      "verify": ["surgeryincision>=99"],
+      "sources": ["nt_incision", "nt_pain", "nt_skill", "nt_surgical", "cwp_rules", "cwp_steps", "cwp_work"],
+      "note": "先確認 CWP 的術前止痛及床位條件。同次手術已切開就等狀態成熟，避免重複切開。遇既有外部切口交由專用收刀流程評估。持續監測出血與創傷性休克。"
+    },
+    {
+      "id": "clamp",
+      "kind": "open",
+      "item": "advhemostat",
+      "after": ["incise"],
+      "requires": ["stasis<0.1", "analgesia>=1|unconsciousness>=0.1", "analgesia>=2|unconsciousness>=0.1", "surgeryincision>=99", "clampedbleeding<1"],
+      "verify": ["clampedbleeding>=99"],
+      "sources": ["nt_clamp", "nt_pain", "nt_surgical", "cwp_rules", "cwp_work", "cwp_steps"],
+      "note": "止血鉗沿用同一切口。CWP 繼續操作需止痛至少 2 或昏迷。確認止血狀態達標才可撐開。"
+    },
+    {
+      "id": "retract",
+      "kind": "open",
+      "item": "advretractors",
+      "after": ["clamp"],
+      "requires": ["stasis<0.1", "analgesia>=1|unconsciousness>=0.1", "analgesia>=2|unconsciousness>=0.1", "safesurgery>=30|unconsciousness>=0.1", "clampedbleeding>=99", "retractedskin<1", "surgery_skill>=30"],
+      "verify": ["retractedskin>=99"],
+      "sources": ["nt_retract", "nt_skill", "nt_surgical", "cwp_rules", "cwp_work", "cwp_steps"],
+      "note": "CWP 額外要求安全手術狀態至少 30 或昏迷至少 0.1。離床時另核對就地手術條件。撐開後持續檢查安全狀態。"
+    },
+    {
+      "id": "drain",
+      "kind": "treat",
+      "item": "drainage",
+      "after": ["retract"],
+      "requires": ["stasis<0.1", "limb=torso", "retractedskin>=99", "pneumothorax>=1", "drainage>=1", "analgesia>=2|unconsciousness>=0.1"],
+      "verify": ["pneumothorax<1", "needlec<1"],
+      "sources": ["nt_drain", "cwp_operation", "cwp_steps"],
+      "note": "NT 逐項清除氣胸及仍有效的針效，成功後依消耗倍率決定是否用掉引流用品。CWP 以氣胸低於 1 驗收，另查是否仍有針效。"
+    },
+    {
+      "id": "close",
+      "kind": "close",
+      "item": "suture",
+      "after": ["drain"],
+      "requires": ["incision_open", "suture>=1", "surgery_skill>=30"],
+      "verify": ["surgeryincision<=0.1", "clampedbleeding<=0.1", "retractedskin<=0.1"],
+      "sources": ["nt_close", "nt_skill", "cwp_rules", "cwp_steps", "cwp_takeover"],
+      "note": "正常引流後收刀。中途取消且已有切口時也能直接轉到此步。每個開口部位另備縫線，失敗可能耗掉縫線並增加內傷，應重查傷口並請人接手。"
+    },
+    {
+      "id": "observe",
+      "kind": "observe",
+      "item": "",
+      "after": ["close"],
+      "requires": ["patient_alive", "surgeryincision<=0.1", "clampedbleeding<=0.1", "retractedskin<=0.1"],
+      "verify": ["pneumothorax<1", "oxygen_stable", "shock_checked", "bleeding_checked"],
+      "sources": ["nt_condition", "nt_surgical", "cwp_operation", "cwp_work", "cwp_acceptance"],
+      "note": "追蹤存活、供氧、氣胸回升、失血及休克。只完成收刀或暫時減壓時保留後續照護，狀態惡化重新評估並求援。"
+    }
+  ],
+  "abort": {
+    "after_open": "close",
+    "when_unsafe": "stabilize",
+    "on_failure": "escalate",
+    "note": "艙室不安全、遭登艦、休克達中止門檻或心跳停止且無人支援時先穩定傷患。已切開時停止擴大切口，保留縫線，由主刀或接替者收刀。止痛失效先評估能否恢復，不能恢復就中止。驗收失敗時求援並記錄原因，單獨收刀不能算作引流成功。"
+  }
+}

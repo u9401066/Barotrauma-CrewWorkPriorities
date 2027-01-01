@@ -142,6 +142,11 @@ namespace CrewWorkPriorities
         private static WhyId ReasonOf(Character c, double now, out string detail)
         {
             detail = "";
+            // Do not reveal injuries or an exact position from a lost contact.
+            if (!c.IsPlayer && !CanWalkBack(c))
+            {
+                return Ordered(c) ? WhyId.Ordered : OnSortie(c) ? WhyId.Busy : WhyId.Unreachable;
+            }
             if (Players.Helpless(c) || c.IsUnconscious) { return WhyId.Downed; }
             var lease = Leases.Of(c);
             bool hasJob = recallJobs.TryGetValue(c, out var job);

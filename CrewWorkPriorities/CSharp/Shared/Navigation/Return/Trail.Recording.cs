@@ -1,6 +1,8 @@
 using Barotrauma;
 using FarseerPhysics;
 using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace CrewWorkPriorities
@@ -40,7 +42,7 @@ namespace CrewWorkPriorities
                     route = new Route();
                     routes[c] = route;
                 }
-                Add(route, new Crumb(c.WorldPosition, c.Submarine, c.CurrentHull != null));
+                Record(route.Points, new Crumb(c.WorldPosition, c.Submarine, c.CurrentHull != null), OpenWater);
             }
             foreach (var c in routes.Keys.Where(c => c.Removed || c.IsDead || (!routes[c].Active && now - routes[c].Ended > KeepAfterReturn)).ToList())
             {
@@ -50,27 +52,35 @@ namespace CrewWorkPriorities
             guided.RemoveWhere(c => c.Removed || c.IsDead);
         }
 
-        private static void Add(Route route, Crumb crumb)
+        /// <summary>Cut a loop only when the old point can reach the new one without crossing a wall.</summary>
+        internal static void Record(List<Crumb> points, Crumb crumb, Func<Vector2, Vector2, bool> openWater)
         {
             Vector2 position = crumb;
-            var points = route.Points;
             if (points.Count > 0 && Vector2.DistanceSquared(points[points.Count - 1], position) < Step * Step) { return; }
-            // Came back to where it was before: the way out is the shorter one, without the detour.
+            // A winding passage can put many old points across a rock. Keep the detour if the budget runs out.
+            int probes = 0;
             for (int i = 0; i < points.Count - 2; i++)
             {
-                // Not through a wall: the next room can be this close.
-                if (points[i].Sub == crumb.Sub && Vector2.DistanceSquared(points[i], position) < LoopCut * LoopCut && Open(points[i], crumb))
+                if (points[i].Sub != crumb.Sub || Vector2.DistanceSquared(points[i], position) >= LoopCut * LoopCut) { continue; }
+                if (crumb.Sub == null)
                 {
-                    points.RemoveRange(i + 1, points.Count - i - 1);
-                    break;
+                    if (++probes > 3) { break; }
+                    if (!openWater(points[i], position)) { continue; }
                 }
+                else if (!Open(points[i], crumb)) { continue; }
+                points.RemoveRange(i + 1, points.Count - i - 1);
+                break;
             }
             if (points.Count < MaxPoints) { points.Add(crumb); }
         }
 
+        private static bool OpenWater(Vector2 a, Vector2 b) =>
+            Submarine.CheckVisibility(ConvertUnits.ToSimUnits(a), ConvertUnits.ToSimUnits(b),
+                ignoreLevel: false, ignoreSubs: false, ignoreSensors: true) == null;
+
         /// <summary>No wall between two points of the same sub.</summary>
         private static bool Open(Crumb a, Crumb b) =>
-            a.Sub == null || Submarine.PickBody(ConvertUnits.ToSimUnits(a.World - a.Sub.Position), ConvertUnits.ToSimUnits(b.World - b.Sub.Position),
+            Submarine.PickBody(ConvertUnits.ToSimUnits(a.World - a.Sub.Position), ConvertUnits.ToSimUnits(b.World - b.Sub.Position),
                 collisionCategory: Physics.CollisionWall) == null;
     }
 }

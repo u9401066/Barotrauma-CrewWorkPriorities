@@ -1,7 +1,7 @@
 # Roadmap
 
-**2026-12-31 · 2.27.1** follows up on settings and teamwork with fixes for interruptions to Neurotrauma rescues, crew questions and the settings window. See the [release notes](CHANGELOG.md) and [繁體中文](ROADMAP.zh-TW.md).
-The next play session should include a station visit, a human host, the client HUD and comparable performance recordings. Enemy crews and PvP remain on the 2.28 plan.
+**2027-01-01 · 2.28.1** brings shared goals, station escorts, production requests, medical supplies and bags together in Move Up. See the [release notes](CHANGELOG.md) and [繁體中文](ROADMAP.zh-TW.md).
+Next, verify multiplayer requests and expedition handoffs. Voting, enemy crews and PvP remain future work.
 
 ## At a glance
 
@@ -16,15 +16,16 @@ flowchart LR
   end
   subgraph B["2.27, settings and teamwork"]
     T["Talk: more wordings,<br/>a memory of what<br/>happened"]
-    S["Ship life: supplies,<br/>missions, watches,<br/>a quiet boat"]
+    S["Ship life: supplies,<br/>station missions, watches,<br/>a quiet boat"]
     O["2.27.1 rescues<br/>Bring an Ambu Bag early,<br/>treat in place if stuck"]
     Z["Speed, and one answer<br/>per question: less code<br/>(more after a station visit)"]
   end
-  subgraph C["2.28.0, planned: more than one crew"]
+  B --> G["2.28.1 Expedition tasks, bags and medicine"]
+  subgraph C["Future work on multiple crews"]
     C2["Crew 2: an enemy crew,<br/>or the other PvP team"]
     M["Messages: what happened,<br/>whose it is, who knows;<br/>each crew reads only<br/>what it knows"]
   end
-  C1 --> E["The same code:<br/>board, damage control,<br/>combat, medical"]
+  C1 --> E["The same code:<br/>board, damage control,<br/>combat, briefings, medical"]
   W --> E
   T --> E
   S --> E
@@ -150,7 +151,46 @@ resumes treatment in place before trying again. Routine questions give the speak
 **Follow-up work** after a campaign session with a station visit includes combining the seven ways to move supplies, assigning one cleaner per floor and one
 operator per gun, putting station jobs on the board and using one rule to decide when the boat is calm.
 
-## 2.28.0: enemy crews and PvP
+### Verify port handoffs
+
+Follow every dose to its recipient. Test interruption before and after starting the machine.
+
+### Production playtest
+
+Compare the quoted materials and actual ingredients. Check interruption and collection with a different maker.
+
+### Cooperation playtest
+
+Compare actual people, work keys and field outcomes in `cwp_board goals`. Exercise a shortage and a handoff during a flood, a fire, battle stations and an away party.
+
+### Station escort playtest
+
+Repeat the four-person docking test in a generated mining station with the full mod set. Check door access, the first fight, the medic's treatment log and all four positions on return. Repeat at a peaceful stop and around a submerged bend.
+
+## 2.28.1 Move Up and crew coordination
+
+[Crew Initiative and dispatch handoff](docs/design/CREW-INITIATIVE.md)
+
+### Move Up · One order, several jobs
+
+The security briefing advises the human leader. Validate a hostile station, multiplayer command changes, actual shortages and return counts. Automatic assault and room clearing remain outside this step.
+
+Next, check two volunteers for one cylinder, a generator brownout and changing doors. With Crew Initiative, verify equipment protection after return and decide who handles care and tidying.
+
+Can one gun cover the ship while the other is waiting for a box? Each station depends on a crew member at the controls, working equipment, power and ammunition. A spare box is useful but does not hold up a loaded gun. The crew share one board. Taking a job reports progress. Readiness follows what happens at the station.
+
+```mermaid
+flowchart LR
+  O[Battle stations] --> G[Take a post]
+  O --> A[Check compatible ammunition]
+  O --> M[Check equipment and power]
+  O --> D[Keep damage control available]
+  G & A & M --> R[Report this station]
+  R --> C[Report coverage across stations]
+```
+
+For expeditions the same distinction will matter at the airlock. Equipment, escort and a return route can be checked separately. The first slice covers shipboard stations. Enemy crews remain a separate opt-in plan.
+
 
 Planned for 2.27.0 until 2026-12-23, when the owner asked for the improved edition first.
 

@@ -11,6 +11,9 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void ExecutorSmoke()
         {
+            Check("執行器：入櫃、被接手、留在自己背包和落地分開判斷",
+                Executor.Trips.Placed(false, false, true) && Executor.Trips.Placed(true, false, false)
+                && !Executor.Trips.Placed(true, true, true) && !Executor.Trips.Placed(false, false, false));
             string outside = BoardJobs.OutsideNow();
             Check("執行器：只有一個行程表（Managed 已併入）", outside == null, outside ?? "");
             Check("執行器：沒有目標被同類目標默默取代", Executor.Trips.SilentReplaced == 0, $"{Executor.Trips.SilentReplaced} 個");

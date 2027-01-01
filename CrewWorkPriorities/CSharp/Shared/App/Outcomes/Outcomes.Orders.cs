@@ -68,7 +68,20 @@ namespace CrewWorkPriorities
                     PlayerDoing.Patient => Entity.FindEntityByID((ushort)PlayerWatch.DoingTarget(p)) as Character,
                     _ => null,
                 };
-                if (target == null || !aims.TryGetValue(target, out var bot)) { continue; }
+                if (target == null) { continue; }
+                Character bot = null;
+                if (target is Character patient)
+                {
+                    // Looking at a health window is not treatment. Urgency and CPR deliberately leave room for
+                    // another rescuer. Look past a runner who happens to be the first bot targeting this patient.
+                    if (!Patients.PlayerHolds(patient, out var treating) || treating != p) { continue; }
+                    foreach (var candidate in bots)
+                    {
+                        if (Aboard(candidate) && Patients.CompetingRescue(candidate, patient)) { bot = candidate; break; }
+                    }
+                    if (bot == null) { continue; }
+                }
+                else if (!aims.TryGetValue(target, out bot)) { continue; }
                 var key = (bot, p, target);
                 sharedNow.Add(key);
                 if (!shared.TryGetValue(key, out double since)) { shared[key] = since = now; }

@@ -119,7 +119,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool CarriesOffer(in WorkOffer o)
         {
-            if (OpenWork.LeaseDoes(Leases.Holder(o.Key), o) || OpenWork.TreatmentHand(o) != null) { return true; }
+            if (OpenWork.SeparateRole(o.Key)) { return OpenWork.CoveredRole(o); }
+            if (OpenWork.LeaseDoes(Leases.Holder(o.Key), o)) { return true; }
             foreach (var l in Leases.Table)
             {
                 if (OpenWork.LeaseDoes(l, o)) { return true; }

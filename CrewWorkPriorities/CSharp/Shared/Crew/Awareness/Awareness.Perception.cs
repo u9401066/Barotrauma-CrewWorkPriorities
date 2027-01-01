@@ -27,11 +27,12 @@ namespace CrewWorkPriorities
             }
             foreach (var e in events.Values)
             {
-                if (e.Knowers.Contains(c)) { continue; }
+                // One direct witness per scan is enough to keep an existing location current.
+                if (e.Knowers.Contains(c) && (e.Kind != Kind.Intruder || e.LocatedAt == now)) { continue; }
                 string how = Perceives(c, e, monitor);
                 if (how == null) { continue; }
-                e.Knowers.Add(c);
-                finders.Add((c, e, how));
+                if (e.Kind == Kind.Intruder) { e.LocatedAt = now; }
+                if (e.Knowers.Add(c)) { finders.Add((c, e, how)); }
             }
         }
 
@@ -113,7 +114,23 @@ namespace CrewWorkPriorities
             return map != null && map.HasPower ? map : null;
         }
 
-        private static void Observe(Hull hull, double now) => observed[hull] = (hull.WaterPercentage, hull.OxygenPercentage, now);
+        /// <summary>A water detector updates only water. Older air readings keep their original expiry.</summary>
+        internal readonly struct RoomReading
+        {
+            internal readonly float Water, Oxygen;
+            internal readonly double Time, AirAt;
+
+            internal RoomReading(float water, float oxygen, double now) =>
+                (Water, Oxygen, Time, AirAt) = (water, oxygen, now, now);
+
+            internal RoomReading(float water, double now, RoomReading? previous) =>
+                (Water, Oxygen, Time, AirAt) = (water, previous?.Oxygen ?? 100f, now, previous?.AirAt ?? double.NegativeInfinity);
+
+            internal bool AirKnown(double now, double kept) => now - AirAt < kept;
+        }
+
+        private static void Observe(Hull hull, double now) =>
+            observed[hull] = new RoomReading(hull.WaterPercentage, hull.OxygenPercentage, now);
 
         private static bool SameSub(Submarine a, Submarine b) => a != null && b != null && (a == b || a.IsConnectedTo(b));
     }

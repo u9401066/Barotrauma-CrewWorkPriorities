@@ -42,8 +42,9 @@ namespace CrewWorkPriorities
                 var hull = pair.Key;
                 var o = pair.Value;
                 double age = now - o.Time;
-                if (age < ObservationTtl || (o.Water < HeldWater && o.Oxygen >= HeldAir) || hull.IsWetRoom || !WorldState.IsCrewSub(hull.Submarine)) { continue; }
-                string air = o.Oxygen < HeldAir ? $"、氧氣 {o.Oxygen:0}%" : "";
+                bool thin = o.AirAt == o.Time && o.Oxygen < HeldAir;
+                if (age < ObservationTtl || (o.Water < HeldWater && !thin) || hull.IsWetRoom || !WorldState.IsCrewSub(hull.Submarine)) { continue; }
+                string air = thin ? $"、氧氣 {o.Oxygen:0}%" : "";
                 if (age < kept)
                 {
                     if (heldNoted.TryGetValue(hull, out double at) && at == o.Time) { continue; }

@@ -136,9 +136,22 @@ namespace CrewWorkPriorities
                 naloxone != null && naloxone.From == 30f && morphine != null && morphine.From == 30f && morphine.Strict && morphine.Temporary &&
                 Ids(morphine.Given).Contains("analgesia") && morphine.Forbids.Contains("opiateoverdose:10") && Row("traumaticshock", "opium")?.Strict == true,
                 $"{RowText(naloxone)}｜{RowText(morphine)}");
-            Check("medical.xml：不算數的宣告（from 999）：止血帶對主動脈、頸動脈，沒裝消毒水的噴霧器對傷口感染，Tonic Liquid 對內傷；支架要先有氣球",
-                Row("aorticrupture", "tourniquet")?.From >= 999f && Row("carotidarterialcut", "tourniquet")?.From >= 999f && Row("infectedwound", "antisepticspray")?.From >= 999f &&
-                Row("internaldamage", "tonicliquid")?.From >= 999f &&
+            // The raw table must retain the exclusion, and neither its declaration nor the row may be offered for care.
+            void CheckVeto(string affliction, string item)
+            {
+                var id = affliction.ToIdentifier();
+                var drug = item.ToIdentifier();
+                var veto = MedicalKnowledge.Of(id)?.Remedies.FirstOrDefault(r =>
+                    r.Item == drug && r.Source == MedicalKnowledge.Source.Table && r.From >= 999f);
+                Check($"medical.xml：不算數的宣告（from 999）{item} 對 {affliction}，查得到原始限制且急救不採用",
+                    veto != null && !MedicalKnowledge.RemediesFor(id).Any(r => r.Item == drug) &&
+                    !Resuscitation.SaversFor(id).Contains(drug) && MedicalKnowledge.NoUse(drug, id, null, null), RowText(veto));
+            }
+            CheckVeto("aorticrupture", "tourniquet");
+            CheckVeto("carotidarterialcut", "tourniquet");
+            CheckVeto("infectedwound", "antisepticspray");
+            CheckVeto("internaldamage", "tonicliquid");
+            Check("medical.xml：主動脈支架要先有氣球",
                 Ids(Row("aorticrupture", "medstent")?.Requires ?? "").Contains("balloonedaorta"), RowText(Row("aorticrupture", "medstent")));
             string Note(string id, float strength) => AfflictionPrefab.Prefabs.TryGet(id.ToIdentifier(), out var p) ? MedicalKnowledge.Chronic(p.Instantiate(strength)) : null;
             Check("「還剩」：中風 5 說自己會退、8 說要開顱；腎損傷 60 沒有固定的話（硫胺）", Note("stroke", 5f)?.Contains("退") == true && Note("stroke", 8f)?.Contains("開顱") == true &&

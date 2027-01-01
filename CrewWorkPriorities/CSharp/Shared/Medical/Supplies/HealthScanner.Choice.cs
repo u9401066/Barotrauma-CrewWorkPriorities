@@ -10,14 +10,31 @@ namespace CrewWorkPriorities
     internal static partial class HealthScanner
     {
         /// <summary>
-        /// From Loadout's restock pass, after what the profile asks for (its own scanner entries come first): one trip for
+        /// Only the first diagnostic kit can get a turn before routine restocking. Never displace an order or active trip.
+        /// A flat scanner is a battery job, not a reason to take a second one.
+        /// </summary>
+        internal static bool PrepareFirst(bool calm, bool ordered, bool hasScanner) => calm && !ordered && !hasScanner;
+
+        internal static bool PrepareKit(AIObjectiveManager manager, Character c, double now)
+        {
+            if (!Settings.Enabled || Settings.Priority <= 0f || !WorldState.IsCaregiver(c) ||
+                (nextKit.TryGetValue(c, out double next) && now < next)) { return false; }
+            bool calm = ShipMode.Gate(ShipGate.Calm) && !StationAlarm.At(c.Submarine);
+            if (!PrepareFirst(calm, manager.CurrentOrder != null || Escort.HasActiveOrders(manager), Carried(c) != null)) { return false; }
+            // A search for charged equipment must not starve the normal fetch-and-charge path.
+            nextKit[c] = now + ScanInterval;
+            return TryStart(manager, c, 0f, now, chargedOnly: true);
+        }
+
+        /// <summary>
+        /// From Loadout's restock pass, normally after what the profile asks for: one trip for
         /// the caregiver's scanner or helmet at <see cref="Settings.Priority"/>, when nothing it ranks higher is going on.
         /// </summary>
-        internal static bool TryStart(AIObjectiveManager manager, Character c, float above, double now)
+        internal static bool TryStart(AIObjectiveManager manager, Character c, float above, double now, bool chargedOnly = false)
         {
             if (!Settings.Enabled || !Config.Enabled || Settings.Priority <= above || c == null || !c.IsBot || !WorldState.IsCaregiver(c)) { return false; }
             if (nextScan.TryGetValue(c, out double next) && now < next) { return false; }
-            nextScan[c] = now + ScanInterval;
+            if (!chargedOnly) { nextScan[c] = now + ScanInterval; }
             // At home (our station while it is home too): the scanner is the sub's, fetched by name across the dock.
             if (c.Inventory is not CharacterInventory inv || c.CurrentHull == null || !HomeScope.IsHome(c.Submarine)) { return false; }
             // 2.21: the common part through the roster (2.22.9 D1: the roster's verdict alone; the 2.20.7 expression is gone).
@@ -25,7 +42,7 @@ namespace CrewWorkPriorities
             var head = inv.GetItemInLimbSlot(InvSlotType.Head);
             bool usable = Usable(c);
             var carried = Carried(c);
-            var scanners = Item.ItemList.Where(i => IsScanner(i) && Free(i, c)).ToList();
+            var scanners = Item.ItemList.Where(i => IsScanner(i) && (!chargedOnly || Charged(i)) && Free(i, c)).ToList();
             var helmet = HelmetNeeded(c) && Settings.Helmet ? BestHelmet(c, head) : null;
             // The head counts as free only when empty: a hat or a helmet on it stays (Outfit and the profile handle those).
             bool headFree = head == null;
@@ -82,12 +99,15 @@ namespace CrewWorkPriorities
 
         private static string Why(Character c) => c.CurrentHull == null ? "在船外" : WorldState.Boarded ? "有入侵者" : WorldState.InCombat ? "戰鬥中" : "平時";
 
+        internal static bool RetryAfter(TripEnd? end, double elapsed) =>
+            elapsed >= FailWait || (elapsed >= ScanInterval && end is TripEnd.Preempted or TripEnd.Replaced);
+
         private static bool Fetch(AIObjectiveManager manager, Character c, Item target, bool wear, double now, Plan plan)
         {
             if (target == null) { nextScan[c] = now + FailWait; return false; }
-            // The same item again so soon: the last trip didn't get it (unreachable, taken): wait instead of walking in circles.
-            if (tried.TryGetValue(c, out var last) && last.Item == target && now - last.At < FailWait) { return false; }
-            tried[c] = (target, now);
+            // A higher priority job can interrupt the walk without the device being unreachable.
+            if (tried.TryGetValue(c, out var last) && last.Item == target &&
+                !RetryAfter(Executor.Trips.EndOf(last.Objective, manager)?.End, now - last.At)) { return false; }
             var objective = new AIObjectiveGetItem(c, target, manager, equip: wear)
             {
                 AllowStealing = false,
@@ -99,7 +119,10 @@ namespace CrewWorkPriorities
                 objective.Wear = true;
                 objective.EquipSlotType = InvSlotType.Head;
             }
-            Executor.Trips.Add(manager, objective, new TripInfo(wear ? GearKind.Wear : GearKind.Carry, $"{PlanName(plan)}({target.Name})", Settings.Priority, Cond.None));
+            var trip = new TripInfo(wear ? GearKind.Wear : GearKind.Carry, $"{PlanName(plan)}({target.Name})", Settings.Priority, Cond.None);
+            if (!Executor.Trips.Add(manager, objective, trip)) { return false; }
+            tried[c] = (target, now, objective);
+            nextScan[c] = now + ScanInterval;
             fetched++;
             string battery = NeedsBattery(target) ? $"，電池 {(Battery(target)?.ConditionPercentage ?? 0f):0}%" : "";
             Log.Line($"[CWP 掃描器] {c.Name}：{PlanName(plan)} → 去拿 {target.Name}（{(HelmetNeeded(c) ? $"要戴頭盔：{Why(c)}" : "不用戴頭盔")}{battery}；優先度 {Settings.Priority:0}，排在驗血型、抽血之後）", Color.LightBlue);

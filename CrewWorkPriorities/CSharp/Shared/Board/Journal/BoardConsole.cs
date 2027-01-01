@@ -56,6 +56,15 @@ namespace CrewWorkPriorities
         /// <summary>The summary line of a check that ran by itself, red when something failed.</summary>
         internal static void SayCheck(string line) => Journal.Line(line, bad: Failed(line));
 
+        /// <summary>On-demand reports from the features wired at startup.</summary>
+        internal static Func<string> TeamReport;
+        /// <summary>Battle stations, with a temporary order available to the same managers as board switches.</summary>
+        internal static Func<string, string> BattleReport;
+        /// <summary>Pre-departure briefing, registered by App.</summary>
+        internal static Func<string, string> AssaultReport;
+        /// <summary>The retrieval job source registered by the medical feature at startup.</summary>
+        internal static int RetrievalSource = -1;
+
         /// <summary>The console's tag.</summary>
         private const string Tag = "[CWP 工作板] ";
 
@@ -85,12 +94,16 @@ namespace CrewWorkPriorities
                 case "legacy": return Tag + Lines.Get("board.legacy.retired", "cwp_board legacy 已在 2.22.9 退役：關掉某個功能現在就是原版行為。");
                 case "check": return Check();
                 case "emergency": return Emergency();
+                case "goals": return Tag + GoalView.Report(rest);
+                case "team": return Tag + TeamReport?.Invoke();
+                case "battle": return Tag + BattleReport?.Invoke(rest);
+                case "assault": return Tag + AssaultReport?.Invoke(rest);
                 case "minds":
                 case "trait": return Minds.Command(args);
                 case "dump": return Dump();
                 case "record": return Record(rest);
                 default:
-                    return $"{Tag}不認得「{verb}」：cwp_board [who | emergency | why <名字|工作> | log [n] | on|off|shadow [種類] | check | minds <0..1> | trait <名字> <特質> | dump | record on|off]";
+                    return $"{Tag}不認得「{verb}」：cwp_board [who | goals [類別] [目標編號] | team | battle [start|stop] | assault [ship|station|prepare ship|prepare station|stop] | emergency | why <名字|工作> | log [n] | on|off|shadow [種類] | check | minds <0..1> | trait <名字> <特質> | dump | record on|off]";
             }
         }
 
@@ -101,6 +114,7 @@ namespace CrewWorkPriorities
             double now = GameClock.Now;
             sb.Append(Tag).Append("模式：").Append(WorkBoard.ModeLine());
             sb.Append($"\n  待辦 {WorkFeed.Count} 件、租約 {Leases.Count} 個、排隊中的動作 {WorkBoard.Queued} 個、海圖第 {HullChart.Version} 版");
+            var attended = new HashSet<WorkKey>();
             foreach (var e in WorkFeed.Live().OrderBy(e => e.Offer.Class).ThenBy(e => e.Offer.Clock))
             {
                 var o = e.Offer;
@@ -108,6 +122,11 @@ namespace CrewWorkPriorities
                 string clock = o.HasClock ? $"，剩 {o.Clock:0} 秒" : "";
                 string status = holder != null ? $"{holder.Bot?.Name}{(holder.State == LeaseState.Parked ? $"（暫停：{holder.ParkWhy}）" : "")}"
                     : e.State == FeedState.Blocked ? $"做不了：{e.Why}" : "沒人";
+                if (OpenWork.TreatmentHand(o) is Character hand)
+                {
+                    status = $"{hand.Name} 治療中";
+                    attended.Add(o.Key);
+                }
                 sb.Append($"\n  {WorkKinds.Label(o.Key.Kind)}｜{o.Label}｜{Journal.ClassWords(o.Class)}{clock}，{now - e.FirstSeen:0} 秒前｜{status}");
             }
             foreach (var l in Leases.Table)
@@ -115,7 +134,8 @@ namespace CrewWorkPriorities
                 if (WorkFeed.TryGet(l.Key, out var e) && e.IsLive) { continue; }
                 sb.Append($"\n  （沒公告的租約）{l.Label}｜{l.Bot?.Name}｜{(l.State == LeaseState.Parked ? "暫停：" + l.ParkWhy : l.State.ToString())}");
             }
-            var backlog = WorkBoard.LastBacklog;
+            // A bedside handoff may be newer than the last forecast. Keep the other roles for the same casualty.
+            var backlog = WorkBoard.LastBacklog.Where(row => !attended.Contains(row.Key)).ToList();
             if (backlog.Count > 0)
             {
                 int unstaffed = backlog.Count(r => r.Status == BacklogStatus.Unstaffed), late = backlog.Count(r => r.Status == BacklogStatus.Late);

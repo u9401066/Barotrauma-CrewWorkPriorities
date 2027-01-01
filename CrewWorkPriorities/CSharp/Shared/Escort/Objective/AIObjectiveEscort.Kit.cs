@@ -13,10 +13,18 @@ namespace CrewWorkPriorities
     /// </summary>
     internal sealed partial class AIObjectiveEscort
     {
+        /// <summary>The kit cached for this order was chosen for the dry walk into a mission station.</summary>
+        private bool stationKit;
+
+        /// <summary>Shelf work and voluntary restocking stop together for a fight or damage control.</summary>
+        private static bool CanSortKit => WorldState.Holds(Cond.Peace) && !DamageControl.Active;
+
         private Job PickChore(double now, KitNeed missing)
         {
             haul.RemoveWhere(i => i.Removed || i.GetRootInventoryOwner() != character);
-            if (haul.Count > 0 && WorldState.Holds(Cond.Peace) && !DamageControl.Active && character.Inventory != null)
+            // A pending unload only goes ahead of a station departure when it has to free a slot.
+            bool unload = !stationKit || missing == null || !RoomFor(missing);
+            if (unload && haul.Count > 0 && CanSortKit && character.Inventory != null)
             {
                 if (stow != null && stowTarget != null && haul.Contains(stowTarget)) { return Job.Unload; }
                 var item = haul.FirstOrDefault(i => !(itemCooldown.TryGetValue(i, out double until) && now < until));
@@ -48,19 +56,39 @@ namespace CrewWorkPriorities
         /// </summary>
         private bool LeftAsIs => Armory.LeftBe(character, Auto ? double.NegativeInfinity : created) != null;
 
+        /// <summary>Do not delay a dry crossing for a spare or scooter. Keep worn air, weapons and the role's supplies.</summary>
+        internal static bool ForStationWalk(string key) => key is not ("sparetank" or "scooter");
+
         /// <summary>The first piece of kit the bot lacks that is aboard and not waiting out a failed trip.</summary>
         private KitNeed NextKit(double now)
         {
             // Only the air it breathes goes on then. A fetch under way is dropped with its job, no failure.
             bool left = LeftAsIs;
+            bool dry = missionStation != null && DryStationWalk(Charge);
+            if (dry != stationKit)
+            {
+                stationKit = dry;
+                kitCheckUntil = 0.0;
+                // The active objective closes over the old need and its original quantity. Re-evaluate it before
+                // assigning a different one, but never interrupt the oxygen swap on the suit being worn.
+                if (kitObjective != null && kitNeed?.Fill == null) { RemoveSubObjective(ref kitObjective); }
+            }
+            if (reserveDose == null && reserveNeed != null && (!double.IsNaN(excursionStart) || !StillRequested()))
+            {
+                if (kitNeed == reserveNeed) { RemoveSubObjective(ref kitObjective); }
+                kitCheckUntil = 0.0;
+                ForgetReserve();
+            }
             if (job == Job.Kit && kitObjective != null && kitNeed != null && (!left || kitNeed.Fill != null)) { return kitNeed; }
             // R20 instance: this escort objective's cached kit need
             if (now < kitCheckUntil) { return left && cachedNeed?.Fill == null ? null : cachedNeed; }
             kitCheckUntil = now + KitCheckInterval;
-            lastNeeds = BuildNeeds();
+            lastNeeds = BuildNeeds(dry);
             cachedNeed = null;
+            blockedDose = null;
             foreach (var need in lastNeeds)
             {
+                if (need.Count <= 0f) { continue; }
                 if (need.Have() >= need.Count || (left && need.Fill == null)) { continue; }
                 // Sent out as reinforcement: air, a gun and rounds; the rest of the kit would cost the minute that counts.
                 if (Auto && !RushKit(need.Key)) { continue; }
@@ -75,18 +103,21 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 // No slot for it: vanilla would take it into the hands and drop what's there (the gun), then go back for that.
-                if (!RoomFor(need) && !MakeRoom(need))
+                if (!RoomFor(need) && !Rearrange(need, now))
                 {
-                    kitBackoff[need.Key] = (now + NoRoomBackoff, backoff.Failures + 1);
+                    if (Role == EscortRole.Medic && need.Supply != null && need.Sample != null &&
+                        ItemCatalog.Of(need.Sample)?.IsMedicine == true) { blockedDose ??= need; }
                     if (Note($"noroom{need.Key}", now, 600.0))
                     {
                         Escort.Log(character, $"身上沒空位放 {need.Label}（口袋和背包都滿了，也找不到背包）→ 先不帶，有空位再拿", Color.Orange);
                     }
                     continue;
                 }
+                rearrangeAfter.Remove(need.Key);
                 cachedNeed = need;
                 break;
             }
+            if (!left && cachedNeed == null) { cachedNeed = VolunteerDose(now); }
             return cachedNeed;
         }
 
@@ -94,8 +125,8 @@ namespace CrewWorkPriorities
         private bool RoomFor(KitNeed need)
         {
             if (need.Fill != null || need.Wear != null) { return true; }
-            var item = need.Specific ?? need.Sample;
-            return item == null || Pockets.HasRoomFor(character, item);
+            if (need.Specific != null) { return FitsMain(character, need.Specific); }
+            return need.Sample == null || Pockets.HasRoomFor(character, need.Sample);
         }
 
         private bool Aboard(KitNeed need, double now)
@@ -104,8 +135,12 @@ namespace CrewWorkPriorities
             if (need.Wear != null) { return !need.Wear.Removed && need.Wear.GetRootInventoryOwner() is not Character; }
             if (aboard.TryGetValue(need.Key, out var cached) && now < cached.Until)
             {
-                need.Sample = cached.Sample;
-                return cached.Found;
+                if (!cached.Found || need.Fill != null) { return cached.Found; }
+                if (AvailableKit(need, cached.Sample))
+                {
+                    need.Sample = cached.Sample;
+                    return true;
+                }
             }
             bool found;
             Item sample = null;
@@ -116,7 +151,16 @@ namespace CrewWorkPriorities
             }
             else
             {
-                sample = Item.ItemList.FirstOrDefault(i => !i.Removed && !i.Illegitimate && i.HasIdentifierOrTags(need.Ids) && i.GetRootInventoryOwner() is not Character && need.Source(i));
+                // A filter may name several equivalent supplies. The first one in the world can be the wrong
+                // size or have the wrong tags for a dedicated pocket. Keep it only if nothing fits.
+                foreach (var item in Item.ItemList)
+                {
+                    if (!AvailableKit(need, item)) { continue; }
+                    sample ??= item;
+                    if (!Pockets.HasRoomFor(character, item)) { continue; }
+                    sample = item;
+                    break;
+                }
                 found = sample != null;
             }
             need.Sample = sample;
@@ -140,6 +184,8 @@ namespace CrewWorkPriorities
                 Outfit.Reserve(need.Wear, character, 90.0);
                 return new AIObjectiveChangeClothes(character, objectiveManager, need.Wear, InvSlotType.Bag);
             }
+            var sample = need.Specific ?? need.Sample;
+            if (sample != null && need.Specific == null && (need.ForMedic || !FitsMain(character, sample))) { return ReachKit(need, sample); }
             if (need.Specific != null)
             {
                 return new AIObjectiveGetItem(character, need.Specific, objectiveManager, equip: false)
@@ -172,7 +218,7 @@ namespace CrewWorkPriorities
                 TakeWholeStack = need.WholeStack,
                 // Vanilla counts what it carries through the same filter: a source filter that excludes carried items
                 // ("on a shelf") never counts the one it just took, and it picks up more until its pockets are full.
-                ItemFilter = i => i.GetRootInventoryOwner() == character || need.Source(i),
+                ItemFilter = i => i.GetRootInventoryOwner() == character || (FitsMain(character, i) && AvailableKit(need, i)),
                 GetItemPriority = need.Score
             };
         }
@@ -182,6 +228,7 @@ namespace CrewWorkPriorities
             RemoveSubObjective(ref kitObjective);
             double now = GameClock.Now;
             float have = need.Have();
+            CollectedReserve(need);
             kitCheckUntil = 0.0;
             JobDone();
             aboard.Remove(need.Key);

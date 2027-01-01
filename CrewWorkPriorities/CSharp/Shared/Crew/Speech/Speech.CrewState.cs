@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
         private sealed class CrewState : ModuleState
         {
             public const int Slot = 180;
-            public readonly Dictionary<string, (Character Bot, double Until)> events = new Dictionary<string, (Character, double)>(StringComparer.Ordinal);
+            public readonly Dictionary<string, (Character Bot, double Until, Line Pending)> events = new Dictionary<string, (Character, double, Line)>(StringComparer.Ordinal);
             public readonly Dictionary<Character, Queue<double>> botTimes = new Dictionary<Character, Queue<double>>();
             public readonly Queue<double> shipTimes = new Queue<double>();
             public int capSaid;

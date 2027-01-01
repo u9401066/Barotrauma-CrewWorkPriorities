@@ -143,14 +143,17 @@ namespace CrewWorkPriorities
             return null;
         }
 
-        private static void AnswerOre(OreBatch batch, byte answer)
+        /// <summary>A refusal or skip spends the offer. An outdated yes neither starts work nor spends a fresh offer.</summary>
+        private static bool AnswerOre(OreBatch batch, byte answer)
         {
-            if (answer != 1 || Mine.oreRun != null || !batch.Items.All(i => Quoted(batch, i))) { return; }
+            if (answer == 2 || answer == 3) { return true; }
+            if (answer != 1 || Mine.oreRun != null || !batch.Items.All(i => Quoted(batch, i))) { return false; }
             batch.Until = GameClock.Now + 300.0;
             Mine.oreRun = batch;
+            return true;
         }
 
-        /// <summary>Use the tag index at most every 15 seconds. Once accepted by the question service, never ask again this round.</summary>
+        /// <summary>Reconsider after a lost visit. Only a reply or a visible timeout spends the round's offer.</summary>
         internal static void OreJobs(double now)
         {
             var crew = Mine;
@@ -163,6 +166,8 @@ namespace CrewWorkPriorities
                 if (!ore.Removed && ore.Submarine == null && Escort.IsAttachedMineral(ore)) { crew.oreOutside.Add(ore); }
             }
             if (crew.oreOutside.Count < 2 || CrewDecisions.Busy || !QuietForOre) { return; }
+            var player = CargoSpace.PickPlayer(aboard: true);
+            if (player == null || !CrewDecisions.CanShow(player)) { return; }
             var batch = OfferOre(crew.oreOutside);
             if (batch == null) { return; }
             double checkedAt = now;
@@ -172,13 +177,17 @@ namespace CrewWorkPriorities
                 double time = GameClock.Now;
                 if (time - checkedAt < 1.0) { return true; }
                 checkedAt = time;
-                return batch.Items.All(i => Quoted(batch, i));
+                return player == CargoSpace.PickPlayer(aboard: true) && batch.Items.All(i => Quoted(batch, i));
             }
-            if (CrewDecisions.Ask("ore", null, batch.Question, Valid, choice => { if (Mine == crew) { AnswerOre(batch, choice); } }))
+            void Decide(byte choice)
             {
+                if (Mine != crew || player != CargoSpace.PickPlayer(aboard: true)) { return; }
+                if (!AnswerOre(batch, choice)) { return; }
                 crew.oreAsked = true;
                 crew.oreOutside.Clear();
             }
+            CrewDecisions.Ask("ore", null, batch.Question, Valid, Decide, recipient: player,
+                interrupted: () => crew.oreNext = GameClock.Now + 15.0);
         }
 
         /// <summary>At most one live chore for a batch. Once the machine has started, let its own watchdog finish.</summary>

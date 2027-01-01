@@ -77,6 +77,7 @@ namespace CrewWorkPriorities
             double now = GameClock.Now;
             if (!Cadence.Due(ref nextStep, now, StepEvery)) { return; }
             Follow(now);
+            CheckRequests(now);
             if (now >= nextCount)
             {
                 nextCount = now + CountEvery;

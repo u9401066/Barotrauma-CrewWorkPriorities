@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
                 job.SpareAt = now;
                 job.Spare = SupplySource.Pick(SupplyMatch, SupplyAsk.Delivery(medic, DrawNeed.Rescue, 0, SupplyKey(medic)), out _);
             }
-            if (job.Spare == null || job.Spare.Removed) { return; }
+            if (job.Spare == null || job.Spare.Removed || (!running && !SpareAvailable(job.Spare, SupplyKey(medic)))) { return; }
             job.Job.About = job.Spare; // 2.25.0: the next spare is another try
             job.Job.Offer = new WorkOffer(SupplyKey(medic), $"醫療補給 → {medic.Name}", "Teamwork",
                 LeaseRules.ClassValue(WorkClass.Support), siteHull: job.Spare.CurrentHull?.ID ?? 0, cls: WorkClass.Support, ttl: 3f);
@@ -127,6 +127,39 @@ namespace CrewWorkPriorities
 
         /// <summary>The resupply job's key: its offer, and (2.22.10.2 K1) its claim on the spare it brings.</summary>
         private static WorkKey SupplyKey(Character medic) => new WorkKey(WorkKind.Job, medic.ID, (int)ErrandSource.Teamwork);
+
+        /// <summary>Shared source, two different targets: a requested item or the caregiver to resupply.</summary>
+        internal static GoalLink GoalFor(WorkKey key)
+        {
+            if (key.Kind != WorkKind.Job || key.Sub != (int)ErrandSource.Teamwork || key.Target <= 0) { return default; }
+            foreach (var need in helpNeeds.Values)
+            {
+                if (need.Target == null || need.Target.Removed || need.Target.ID != key.Target || !need.Job.Offer.Key.Equals(key)) { continue; }
+                if (need.Client == null || need.Client.Removed || need.Client.IsDead) { return default; }
+                return HelpGoal(need.Kind, key.Target, need.Client.ID, need.Patient is { Removed: false, IsDead: false } p ? p.ID : 0);
+            }
+            foreach (var supply in supplyBoard.Values)
+            {
+                var medic = supply.Medic;
+                if (medic == null || medic.Removed || medic.IsDead || medic.ID != key.Target || !supply.Job.Offer.Key.Equals(key)) { continue; }
+                return new GoalLink(GoalKind.Supply, medic.ID, SupplyGroup);
+            }
+            return default;
+        }
+
+        internal static GoalLink HelpGoal(Kind kind, int target, int client, int patient) => kind switch
+        {
+            Kind.PlayerCare when patient > 0 => new GoalLink(GoalKind.Care, patient, KindNames[(int)kind]),
+            Kind.TakeOver => new GoalLink(GoalKind.Repair, target, KindNames[(int)kind]),
+            Kind.ClearPath => new GoalLink(GoalKind.Cleanup, target, KindNames[(int)kind]),
+            Kind.Supply or Kind.AmmoShare => new GoalLink(GoalKind.Supply, client, KindNames[(int)kind]),
+            _ => default
+        };
+
+        /// <summary>The cached pick may have entered a carried crate or been claimed by a different runner.</summary>
+        private static bool SpareAvailable(Item spare, WorkKey key) =>
+            spare != null && !spare.Removed && spare.GetRootInventoryOwner() is not Character && !Storage.InMovingCrate(spare) &&
+            (!SupplySource.Claimed(spare, out var owner) || owner.Equals(key));
 
         /// <summary>Medicine for the usual wounds, usable and not banned (ScanMedic's match).</summary>
         private static bool SupplyMatch(Item i) =>
@@ -164,7 +197,7 @@ namespace CrewWorkPriorities
             if (spare == null || spare.Removed) { return Appraisal.Blocked("找不到備用的醫療用品"); }
             if (bot == job.Medic) { return Appraisal.Blocked("是要補給的人"); }
             string why = HelperUnfit(bot);
-            if (why == null && (spare.GetRootInventoryOwner() == bot || !spare.IsInteractable(bot))) { why = "拿不到那份醫療用品"; }
+            if (why == null && (!SpareAvailable(spare, SupplyKey(job.Medic)) || !spare.IsInteractable(bot))) { why = "拿不到那份醫療用品"; }
             if (why == null && Distance(bot.WorldPosition, spare.WorldPosition) > Settings.Range) { why = "太遠"; }
             if (why != null) { return Appraisal.Blocked(why); }
             var hull = spare.CurrentHull ?? (spare.GetRootInventoryOwner() as Character)?.CurrentHull;
@@ -202,7 +235,7 @@ namespace CrewWorkPriorities
             var medic = job.Medic;
             var spare = job.Spare;
             if (helper?.AIController is not HumanAIController || !SupplyOnBoard || spare == null || spare.Removed || Running(key)) { return null; }
-            if (spare.GetRootInventoryOwner() is Character holder && holder != helper) { return null; }
+            if (!SpareAvailable(spare, SupplyKey(medic))) { return null; }
             if (medic.Removed || medic.IsDead || medic.IsIncapacitated || SpecificDelivery(medic)) { return null; }
             const string because = "身上沒有藥了，傷患還在等";
             return new Actuation
@@ -256,8 +289,7 @@ namespace CrewWorkPriorities
             if (Running(key)) { return null; }
             var destination = Destination(patient, out string why, out var bed);
             if (destination == null || (destination == patient.CurrentHull && bed == null)) { return null; }
-            // A dweller stays in the station (out of it they would be nobody's patient).
-            if (Patients.StaysInPlace(patient) && destination.Submarine != patient.CurrentHull.Submarine) { return null; }
+            if (!Patients.TransferAllowed(Patients.StaysInPlace(patient), patient.CurrentHull, destination)) { return null; }
             return new Actuation
             {
                 Make = (l, manager) =>

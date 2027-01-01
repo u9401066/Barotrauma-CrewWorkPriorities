@@ -87,8 +87,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>One line over the radio, by the station's manager (2.26.2), else by someone in the station first.</summary>
-        private static void Say(Talk kind, string text, string id) =>
-            Speech.Say(Speech.ForStation(HomeScope.InStation, HomeScope.Available), kind, Topic.Contact, text, id, 60f, crew: true);
+        private static void Say(Talk kind, string text, string id)
+        {
+            var speaker = AtHome ? Speech.ForStation(HomeScope.InStation, HomeScope.Available)
+                : Speech.Anyone(eligible: c => HomeScope.InStation(c) && HomeScope.Available(c) && Speech.OnRadio(c));
+            if (speaker != null) { Speech.Say(speaker, kind, Topic.Contact, text, id, 60f, crew: true); }
+        }
 
         /// <summary>Once a second during an alarm: the first armed fighter, and who died.</summary>
         private static void StepReport(double now)

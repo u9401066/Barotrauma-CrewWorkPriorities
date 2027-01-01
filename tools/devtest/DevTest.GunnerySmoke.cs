@@ -182,6 +182,23 @@ namespace CrewWorkPriorities
             var hands = Gunnery.HandsFor(crew, cand, now);
             float sw = Math.Max(Gunnery.Settings.SwitchCost, 1f);
             var wrong = new List<string>();
+            // Cross-check the real planner's accepted destinations against the board's walking estimates.
+            int routes = 0;
+            for (int i = 0; i < crew.Count; i++)
+            {
+                for (int j = 0; j < cand.Count; j++)
+                {
+                    var controls = cand[j].Controller.Item;
+                    float walk = hands[i].Walk[j];
+                    if (float.IsPositiveInfinity(walk) || controls.CurrentHull == null || crew[i].CurrentHull == null || crew[i].IsAnySelectedItem(controls)) { continue; }
+                    routes++;
+                    float board = HullChart.Seconds(crew[i], controls.CurrentHull);
+                    if (!Near(walk, board, 0.01f)) { wrong.Add($"{crew[i].Name} → {cand[j].Name}：砲位 {walk:0.0} 秒、派工板 {board:0.0} 秒"); }
+                }
+            }
+            if (routes > 0) { Check($"砲位：與派工板到控制器艙室的步行估時一致（{routes} 條）", wrong.Count == 0, string.Join("；", wrong.Take(4))); }
+            var parked = Leases.All().Where(l => l.Kind == WorkKind.Standby && l.Key.Sub == 1 && l.State == LeaseState.Parked).ToList();
+            if (parked.Count > 0) { Check($"戰鬥整備：暫停的 {parked.Count} 名損管待命者不計入可用人手", !parked.Any(Gunnery.OnDamageReserve)); }
             int seatedTried = 0;
             for (int k = 0; k < 8; k++)
             {

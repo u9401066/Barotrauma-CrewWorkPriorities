@@ -24,6 +24,7 @@ namespace CrewWorkPriorities
             RequestsCheck();
             FabHelpCheck();
             PlayerFirstCheck();
+            PlayerKitCheck();
             FabSeenCheck();
         }
 
@@ -145,6 +146,40 @@ namespace CrewWorkPriorities
                 var want = PlayerFirstVerdict.WithPlayer;
                 Check("playerfirst 玩家身上的東西不拿", verdict == want, $"{p.Name} 的 {item.Name}：{PlayerFirstRule.Words(verdict)}（應為 {PlayerFirstRule.Words(want)}）");
                 return;
+            }
+        }
+
+        /// <summary>Observe real bags and their untouched contents, with fixed storage and a trip at sea as controls.</summary>
+        private static void PlayerKitCheck()
+        {
+            var cabinets = ItemScan.Of(ScanBucket.FixedContainer).Where(c => !c.Removed && c.OwnInventory != null).Take(12).ToList();
+            if (cabinets.Count > 0) { Check("玩家放下工具包不會凍結整座固定櫃", !cabinets.Any(TakeGate.PortableKit)); }
+            double hold = Fixes.PlayerHold.Value;
+            int seen = 0;
+            foreach (var bag in ItemScan.Tagged("mobilecontainer".ToIdentifier()))
+            {
+                if (bag.Removed || bag.ParentInventory != null || bag.OwnInventory == null || bag.GetComponent<Pickable>() == null ||
+                    bag.GetComponent<Holdable>()?.Attached == true || !Ownership.PlayerTouched(bag)) { continue; }
+                var tool = bag.OwnInventory.AllItems.FirstOrDefault(i => !i.Removed && !Ownership.PlayerTouchedWithin(i, hold) && !TakeGate.PlayerMade(i));
+                if (tool == null) { continue; }
+                var verdict = TakeGate.Judge(tool);
+                if (verdict is not (PlayerFirstVerdict.Recent or PlayerFirstVerdict.Free or PlayerFirstVerdict.Hauled)) { continue; }
+                if (!TakeGate.AtHome || !Ownership.PlayerTouchedWithin(bag, hold))
+                {
+                    Check("離港或時間到，包內工具不再受整包保護", verdict != PlayerFirstVerdict.Recent, tool.Name);
+                }
+                else
+                {
+                    Check("玩家剛放下整包，包內未單獨碰過的工具也受保護", verdict == PlayerFirstVerdict.Recent, tool.Name);
+                    var owner = Ownership.PlayerToucher(bag);
+                    if (owner != null)
+                    {
+                        Check("本人可要求取用整包中的工具", TakeGate.Judge(tool, owner) == PlayerFirstVerdict.Free, tool.Name);
+                        var other = Character.CharacterList.FirstOrDefault(c => c != owner && Players.Present(c));
+                        if (other != null) { Check("其他玩家的要求不能解除整包保護", TakeGate.Judge(tool, other) == PlayerFirstVerdict.Recent, tool.Name); }
+                    }
+                }
+                if (++seen >= 12) { break; }
             }
         }
 

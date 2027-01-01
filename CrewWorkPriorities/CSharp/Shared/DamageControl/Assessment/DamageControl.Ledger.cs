@@ -41,6 +41,8 @@ namespace CrewWorkPriorities
 
         /// <summary>Game seconds of the clocks' last update (NaN: none this round).</summary>
         internal static double ClocksAt { get => Mine.ClocksAt; private set => Mine.ClocksAt = value; }
+        /// <summary>The independent minimum from UpdateAir at the time the room clocks were copied.</summary>
+        internal static (double At, float Seconds) LedgerAirSample { get => Mine.LedgerAirSample; private set => Mine.LedgerAirSample = value; }
 
         /// <summary>Game seconds a writer last ran (NaN: never): the live check compares only what was copied in the ledger's second.</summary>
         internal static double LedgerRan(LedgerPart part) => ledgerRan[(int)part];
@@ -143,6 +145,7 @@ namespace CrewWorkPriorities
         internal static void LedgerAir(double now)
         {
             ledgerRan[(int)LedgerPart.Air] = now;
+            LedgerAirSample = (ClocksAt, AirClock);
             foreach (var (hull, seconds) in airSeconds)
             {
                 var id = new StockId(StockKind.Air, hull.ID);

@@ -210,12 +210,12 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>Withdraws a job: resolved Gone on the feed (its lease ends), forgotten here.</summary>
-        internal static void Withdraw(WorkKey key, string why)
+        /// <summary>A withdrawal is not a successful run. Only the last confirmed run can finish a job.</summary>
+        internal static void Withdraw(WorkKey key, string why, WorkOutcome outcome = WorkOutcome.Gone)
         {
             if (!jobs.Remove(key)) { return; }
             Withdrawn++;
-            WorkFeed.Resolve(key, WorkOutcome.Gone, why);
+            WorkFeed.Resolve(key, outcome, why);
         }
 
         /// <summary>
@@ -295,6 +295,11 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Actuation Act(BoardLease lease)
         {
+            if (WorkFeed.TryGet(lease.Key, out var entry) && entry.Rule.Wait() is string wait)
+            {
+                if (lease.Live) { Leases.Release(lease, LeaseEnd.Preempted, wait); }
+                return null;
+            }
             var job = Of(lease.Key);
             Actuation act = null;
             if (job != null && (job.Act != null || job.ActFor != null))
@@ -339,7 +344,11 @@ namespace CrewWorkPriorities
                 NoteEnd(job, cause, why);
                 job.Closed(lease.Bot, cause, why);
             }
-            if (end != LeaseEnd.Reset) { WithdrawFinished(lease.Key); }
+            if (end != LeaseEnd.Reset)
+            {
+                bool done = end == LeaseEnd.Done && lease.EndCause == EndCause.Done && Of(lease.Key) == job;
+                WithdrawFinished(lease.Key, done);
+            }
         }
 
         /// <summary>
@@ -348,13 +357,13 @@ namespace CrewWorkPriorities
         /// Asked last, once the feature's own Ended and Closed have cleared what Wanted reads, and of the job that is on the
         /// key now (a source may have published it anew meanwhile). A key with more work stays: its Wanted holds.
         /// </summary>
-        private static void WithdrawFinished(WorkKey key)
+        private static void WithdrawFinished(WorkKey key, bool done = false)
         {
-            if (Of(key)?.Wanted is not Func<bool> wanted) { return; }
+            if (Leases.Holder(key) != null || Of(key)?.Wanted is not Func<bool> wanted) { return; }
             bool more;
             try { more = wanted(); }
             catch (Exception e) { ModLog.Error("BoardJobs.WithdrawFinished", e); return; }
-            if (!more) { Withdraw(key, "不需要了"); }
+            if (!more) { Withdraw(key, done ? "做完了" : "不需要了", done ? WorkOutcome.Done : WorkOutcome.Gone); }
         }
 
         /// <summary>The job a live lease carries out (null: none).</summary>

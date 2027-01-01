@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static float Factor(Identifier item, Affliction a, CharacterHealth health, Limb limb, Character user, bool steps)
         {
-            if (Efficacy.Useless(item, a.Identifier)) { return 0f; }
+            if (Efficacy.Useless(item, a.Identifier) || ExcludedByTable(item, a.Identifier)) { return 0f; }
             float f = Math.Max(Declared(item, a.Prefab), OwnEffect(a.Prefab, item, health, limb));
             if (steps && makerItems.Contains(item)) { f = Math.Max(f, StepEffect(a.Prefab, item, health, limb, user)); }
             return f;
@@ -158,6 +158,17 @@ namespace CrewWorkPriorities
             RankBelow(Efficacy.Origin.Derived, Settings.DerivedWeight, health, on, limb, suitability, Had);
         }
 
+        /// <summary>A kit can declare a live use and have a different use inferred from effects.</summary>
+        internal static Efficacy.Origin TreatmentOrigin(Identifier item, Identifier affliction)
+        {
+            if (derivedUsed.Contains(item) && Of(affliction) is Condition c &&
+                c.Remedies.Exists(r => r.Item == item && r.Source == Source.Derived && r.Effect > 0f))
+            {
+                return Efficacy.Origin.Derived;
+            }
+            return Efficacy.OriginOf(item);
+        }
+
         /// <summary>How far down an item's kind ranks: derived lowest, then foreign, then everything proven or declared.</summary>
         private static int Rank(Efficacy.Origin origin) => origin == Efficacy.Origin.Derived ? 0 : origin == Efficacy.Origin.Foreign ? 1 : 2;
 
@@ -169,7 +180,7 @@ namespace CrewWorkPriorities
             List<Identifier> low = null;
             foreach (var (item, value) in suitability)
             {
-                if (value > 0f && Efficacy.OriginOf(item) == kind) { (low ??= new List<Identifier>()).Add(item); }
+                if (value > 0f && (Efficacy.OriginOf(item) == kind || (kind == Efficacy.Origin.Derived && derivedUsed.Contains(item)))) { (low ??= new List<Identifier>()).Add(item); }
             }
             if (low == null) { return; }
             int rank = Rank(kind);
@@ -178,13 +189,13 @@ namespace CrewWorkPriorities
                 float scale = 1f;
                 foreach (var a in on)
                 {
-                    if (!Counted(a)) { continue; }
+                    if (!Counted(a) || TreatmentOrigin(f, a.Identifier) != kind) { continue; }
                     float own = Factor(f, a, health, limb, null, steps: false);
                     if (own <= 0f) { continue; }
                     float proven = 0f;
                     foreach (var (item, value) in suitability)
                     {
-                        if (value <= 0f || Rank(Efficacy.OriginOf(item)) <= rank) { continue; }
+                        if (value <= 0f || Rank(TreatmentOrigin(item, a.Identifier)) <= rank) { continue; }
                         float score = value * Factor(item, a, health, limb, null, steps: false);
                         if (score > proven && had(item)) { proven = score; }
                     }

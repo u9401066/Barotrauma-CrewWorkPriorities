@@ -38,10 +38,10 @@ namespace CrewWorkPriorities
             {
                 if (c.Removed || c.IsDead || c.IsIncapacitated || !c.IsBot) { continue; }
                 var escort = Of(c);
-                if (escort == null || escort.Charge != charge || !escort.IsOut) { continue; }
+                if (escort == null || escort.Charge != charge || !escort.OutsideWithTeam) { continue; }
                 caller ??= c;
                 partyGroup.Add(c);
-                if (escort.Role == EscortRole.Guard && escort.HasRounds && !Casualty.IsWounded(c)) { fighters++; }
+                if (escort.CanCover) { fighters++; }
             }
             partyGroup.Add(charge);
             foes?.Clear();

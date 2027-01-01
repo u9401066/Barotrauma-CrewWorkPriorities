@@ -17,9 +17,12 @@ namespace CrewWorkPriorities
         private sealed class CrewState : ModuleState
         {
             public const int Slot = 113;
+            public readonly HashSet<Identifier> portWait = new HashSet<Identifier>();
             public bool normalWanted;
             public bool normalPatient;
             public FabricationRecipe normalRecipe;
+            public DirectOrder direct;
+            public string directNote;
             public List<Fabricator> boardFabs;
             public List<Deconstructor> boardDecons;
             public double idleUntil;

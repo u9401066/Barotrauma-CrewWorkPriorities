@@ -2,6 +2,11 @@
 
 [繁體中文](COMPATIBILITY.zh-TW.md)
 
+## Bags in 2.28.1
+
+Accessible field and surgery kits can sit in the main inventory or one level inside a bag. Hidden slots,
+automatic injectors and weapon feeds stay out of pocket packing. Update both host and clients for request panels.
+
 ## Requirements
 
 | | Version |

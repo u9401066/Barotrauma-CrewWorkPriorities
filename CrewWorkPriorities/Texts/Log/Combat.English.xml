@@ -76,6 +76,8 @@
   <!-- Combat/Boarding/BattleDoors.cs -->
   <cwplog.407a05c3>closing doors in combat</cwplog.407a05c3>
   <cwplog.7c9e53b2>combat bulkheads</cwplog.7c9e53b2>
+  <!-- Combat/Boarding/Boarding.Assault.cs -->
+  <cwplog.0aa88f40>Security officer’s sortie briefing</cwplog.0aa88f40>
   <!-- Combat/Boarding/Boarding.Board.cs -->
   <cwplog.cba1c131>[0] is on the enemy sub [1] [2] ([3] enemies: [4]) → [5] follow ([6]; own risk [7])</cwplog.cba1c131>
   <!-- Combat/Boarding/Boarding.WaterLines.cs -->
@@ -194,8 +196,6 @@
   <!-- Combat/Turrets/FiringLanes.cs -->
   <cwplog.a214419d>muzzle</cwplog.a214419d>
   <cwplog.f0b89dd0>muzzle lines</cwplog.f0b89dd0>
-  <!-- Combat/Turrets/Gunnery.Board.cs -->
-  <cwplog.9e3f6259>got a player's order</cwplog.9e3f6259>
   <!-- Combat/Turrets/Gunnery.Draft.cs -->
   <cwplog.ce9fe8e7>turret watch</cwplog.ce9fe8e7>
   <!-- Combat/Turrets/Gunnery.Fight.cs -->

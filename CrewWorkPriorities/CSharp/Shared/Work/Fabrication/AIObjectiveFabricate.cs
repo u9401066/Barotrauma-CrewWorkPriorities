@@ -22,7 +22,11 @@ namespace CrewWorkPriorities
         public readonly FabricationRecipe Recipe;
         private readonly List<Item> ingredients;
         public string Failure;
+        /// <summary>Only a failed pickup before touching the machine can try another copy of the same material.</summary>
+        internal Item FailedPickup { get; private set; }
         public bool Started;
+        /// <summary>A consented order rechecks its authority at the machine, before placing or spending any items.</summary>
+        internal Func<bool> AuthorizeStart;
         /// <summary>Batches wanted (the ingredients hold that many sets); 1 for every caller before 2.20.7.</summary>
         public int Batches = 1;
         /// <summary>Batches the fabricator was set to make when it started (only the complete sets that fit in its input).</summary>
@@ -86,7 +90,7 @@ namespace CrewWorkPriorities
                         SpeakIfFails = false
                     },
                     onCompleted: () => RemoveSubObjective(ref getItem),
-                    onAbandon: () => Fail($"拿不到{next.Name}"));
+                    onAbandon: () => { FailedPickup = next; Fail($"拿不到{next.Name}"); });
                 return;
             }
             RemoveSubObjective(ref getItem);
@@ -108,6 +112,7 @@ namespace CrewWorkPriorities
             }
             RemoveSubObjective(ref goTo);
 
+            if (AuthorizeStart != null && !AuthorizeStart()) { Fail("請製條件已變更"); return; }
             bool allIn = true;
             foreach (var item in ingredients)
             {

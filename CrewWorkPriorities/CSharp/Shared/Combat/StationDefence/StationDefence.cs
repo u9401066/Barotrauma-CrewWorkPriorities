@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
             if (!Cadence.Due(ref nextStep, now, StepEvery)) { return; }
             if (!Fixes.HomeStationDefence.On)
             {
-                if (State != StationDefenceState.Quiet || StationAlarm.On) { Stand(); }
+                if (State != StationDefenceState.Quiet || StationAlarm.AtStation) { Stand(); }
                 return;
             }
             try { Step(now); }
@@ -126,9 +126,11 @@ namespace CrewWorkPriorities
         /// <summary>BoardJobs.Suspended: why this board job waits now (null: it doesn't): a chore with no life or ship at stake while the alarm is on.</summary>
         internal static string Suspends(WorkOffer offer)
         {
-            if (!StationAlarm.On || offer.Class < WorkClass.Upkeep || keepsGoing.Contains(offer.Key.Sub)) { return null; }
+            if (!StationAlarm.AtStation || offer.Class < WorkClass.Upkeep || keepsGoing.Contains(offer.Key.Sub)) { return null; }
+            var site = Leases.HullOf(offer.SiteHull);
+            if (!StationAlarm.At(site?.Submarine)) { return null; }
             // 2.26.2: air and power go on at any alarm, except into a room with an intruder (the appraisal weighs the way there).
-            if (offer.Key.Sub == (int)ErrandSource.Refuel && StationDefenceRules.GoesOn(Refuel.LifeSupport(offer.Key.Target), Leases.HullOf(offer.SiteHull) is Hull room && Occupied(room))) { return null; }
+            if (offer.Key.Sub == (int)ErrandSource.Refuel && StationDefenceRules.GoesOn(Refuel.LifeSupport(offer.Key.Target), site != null && Occupied(site))) { return null; }
             return offer.Stake.Explicit && offer.Stake.Layer != Layer.Rest && offer.Stake.Lives > 0f ? null : "哨站警報";
         }
 

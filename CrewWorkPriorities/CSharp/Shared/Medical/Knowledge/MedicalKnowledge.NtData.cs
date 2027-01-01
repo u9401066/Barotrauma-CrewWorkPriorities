@@ -1,5 +1,5 @@
 // 2.22.10.2 K4 (SPEC-2.22.10.2 §2 K4.1; the scope proposal's WP-C items 2 and 5): Neurotrauma's and the items' own data as
-// the source. AddNeurotrauma and its gates moved here from MedicalKnowledge.cs (unchanged). New: the skill a medical.xml row
+// the source. AddNeurotrauma reads effective rows from NtBridge. the skill a medical.xml row
 // needs comes from the item's own SkillRequirementHint (vanilla ItemPrefab.SkillRequirementHints, read from
 // <SkillRequirementHint identifier level>; the official source's ItemPrefab.cs), medical.xml only where it is stricter; and a
 // variant (ItemPrefab.VariantOf) of an item Neurotrauma runs code for, that has no code of its own and only that inherited
@@ -32,23 +32,6 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Entries of Neurotrauma's suture and drainage tables that only count with one of its settings (NTItemsData;
-        /// NT_HardmodeAorticRupture keeps suture from closing an aortic rupture). Kept when the setting (false when missing)
-        /// equals When. The tamponade changed twice: 2.0.13 suture with the setting off and drainage with it on; 2.0.14h1
-        /// both with it off; 2.0.18 drainage with it off, suture only with it on ("Open / Close Surgery" cures it). This is
-        /// 2.0.18's; until 2.20.1 it was 2.0.13's, which hid the drainage that works by default.
-        /// </summary>
-        private static readonly (string Affliction, bool Drainage, string Setting, bool When)[] NeurotraumaGates =
-        {
-            ("tamponade", false, "NT_OpenCloseTamponade", true),
-            ("tamponade", true, "NT_OpenCloseTamponade", false),
-            ("aorticrupture", false, "NT_HardmodeAorticRupture", false),
-        };
-
-        private static bool Gated(string affliction, bool drainage) =>
-            NeurotraumaGates.Any(g => g.Affliction == affliction && g.Drainage == drainage && (NtBridge.Setting(g.Setting) is true) != g.When);
-
-        /// <summary>
         /// What Neurotrauma says at run time: suture and drainage tables, blood packs, wrenches. Its tables' own conditions
         /// are code CWP can't read; what they share is the skin opened and held back there (retractedskin). A drainage
         /// entry's Case is what must be there for it, which for Neurotrauma's own is the affliction itself.
@@ -57,14 +40,14 @@ namespace CrewWorkPriorities
         {
             foreach (var (affliction, _) in NtBridge.Clears(drainage: false))
             {
-                if (!Gated(affliction, drainage: false) && conditions.TryGetValue(affliction.ToIdentifier(), out var c))
+                if (conditions.TryGetValue(affliction.ToIdentifier(), out var c))
                 {
                     Add(c, new Remedy { Item = "suture".ToIdentifier(), Effect = 100f, Source = Source.Neurotrauma, Requires = "retractedskin", Note = "開刀撐開後縫合時清除（一般傷口另有物品自己的宣告）" });
                 }
             }
             foreach (var (affliction, required) in NtBridge.Clears(drainage: true))
             {
-                if (Gated(affliction, drainage: true) || !conditions.TryGetValue(affliction.ToIdentifier(), out var c)) { continue; }
+                if (!conditions.TryGetValue(affliction.ToIdentifier(), out var c)) { continue; }
                 // With only the Case required (the affliction itself) drainage "held" on a closed chest, was picked over the
                 // needle (100 against 60) and did nothing, every 2 s (Neurotrauma neither drains then nor uses it up).
                 string requires = required.Length > 0 && required != affliction ? $"retractedskin,{required}" : "retractedskin";

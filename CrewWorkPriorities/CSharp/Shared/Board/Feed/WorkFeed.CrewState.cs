@@ -17,6 +17,10 @@ namespace CrewWorkPriorities
             public readonly Dictionary<WorkKey, FeedEntry> entries = new Dictionary<WorkKey, FeedEntry>();
             public readonly List<FeedEntry> order = new List<FeedEntry>();
             public int live;
+            public int version;
+            public int cursor;
+            public readonly WorkKey[] history = new WorkKey[Cap];
+            public readonly Dictionary<WorkKey, GoalEnd> ended = new Dictionary<WorkKey, GoalEnd>();
         }
     }
 }

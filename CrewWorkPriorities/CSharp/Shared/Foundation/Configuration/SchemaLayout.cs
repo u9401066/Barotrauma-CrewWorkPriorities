@@ -76,8 +76,8 @@ namespace CrewWorkPriorities
             // behaviour when false (vanilla decides, or the behaviour does not exist), so it keeps its key as a Feature on its
             // section's tab; homefixes.watch, homefixes.loop and gearfixes.combatgear failed the rule (false ran an older CWP
             // path) and are retired. The kept Restore switches (Fixes.KeptRestore, Tier B) stay on Advanced until 2.23 (2.22.10).
-            "actuatorfixes.labels", "incidentfixes.checklist", "incidentfixes.enemyvessel", "homefixes.requests", "homefixes.fabhelp",
-            "homefixes.craft", "homefixes.deconbin", "homefixes.stock", "homefixes.summary", "homefixes.rest", "shipfixes.ascend",
+            "actuatorfixes.labels", "incidentfixes.checklist", "incidentfixes.enemyvessel", "incidentfixes.assaultbrief", "homefixes.requests", "homefixes.fabhelp",
+            "homefixes.craft", "homefixes.gearorders", "homefixes.medorders", "homefixes.deconbin", "homefixes.stock", "homefixes.summary", "homefixes.rest", "shipfixes.ascend",
             "shipfixes.airalert", "gearfixes.approach",
             // 2.22.10 (C0, SPEC-2.22.10 §3.1, D-10.2, decisionLog "2.22.10 reclassification"): five batch-B keys whose false runs
             // no CWP code for their behaviour (no advice sentence, no round-end tags, no width folding, no station-patient clock,

@@ -81,6 +81,7 @@ namespace CrewWorkPriorities
 
             // Weapons, turrets and husks.
             Armory.Register(),
+            Boarding.Register(),
             Gunnery.Register(),
             // 2.27.0: who stays with the boat (its seat is the gunnery's).
             ShipWatch.Register(),

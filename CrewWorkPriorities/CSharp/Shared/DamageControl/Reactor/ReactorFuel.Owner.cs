@@ -248,6 +248,8 @@ namespace CrewWorkPriorities
                 Leases.Release(lease, LeaseEnd.Released, "反應爐不用人了");
                 return;
             }
+            // A Ship grant can run before the former holder's next safe point. The old lease retains its own objective.
+            if (seat.Lease?.Bot != lease.Bot) { seat.Operate = null; }
             seat.Lease = lease;
             seat.Exec = seat.Pending = NoExec;
             ownerGrants++;
@@ -322,7 +324,7 @@ namespace CrewWorkPriorities
         private static void OwnerParked(BoardLease lease, string why)
         {
             var watch = WatchOfKey(lease.Key);
-            if (watch == null || !OwnerOn) { return; }
+            if (watch == null || !OwnerOn || watch.Seat.Lease != lease || !lease.Live || lease.State != LeaseState.Parked) { return; }
             SwapBeforeLeaving(watch, lease);
             // 2.22.8 review (reactor-power-7): a yield only when the owner ran the controls.
             if (lease.Cause == Leases.ParkCause.Preempted && RanControls(watch.Seat)) { Yielded(watch, lease.Bot, why); }
@@ -334,7 +336,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool SwapBeforeLeaving(Watch watch, BoardLease lease)
         {
-            if (!jobs.TryGetValue(watch.Item, out var job) || !job.Owned || job.Bot != lease.Bot || job.Objective.Done) { return true; }
+            if (!jobs.TryGetValue(watch.Item, out var job) || !job.Owned || job.Bot != lease.Bot ||
+                job.Objective != lease.Objective || job.Objective.Done) { return true; }
             if (!job.Objective.SwapNow()) { return false; }
             Speech.Say(lease.Bot, Talk.Report, Topic.Damage, Lines.Get("fuel.early", "要走了，燃料棒我先提早換掉，剩的放回去。"), $"cwpfuelearly{watch.Item.ID}", 30f, fresh: true);
             return true;
@@ -347,7 +350,11 @@ namespace CrewWorkPriorities
         private static void OwnerEnded(BoardLease lease, LeaseEnd end, string why)
         {
             var watch = WatchOfKey(lease.Key);
-            if (watch == null) { return; }
+            if (watch?.Seat.Lease != lease)
+            {
+                RetireControls(lease, watch?.Seat.Operate);
+                if (watch == null) { return; }
+            }
             if (!SwapBeforeLeaving(watch, lease)) { DropOwnedJob(watch, why, leaveSpare: true); }
             var seat = watch.Seat;
             if (seat.Lease != lease) { return; }
@@ -356,6 +363,16 @@ namespace CrewWorkPriorities
             seat.Lease = null;
             seat.Exec = seat.Pending = NoExec;
             if (lease.EndCause == EndCause.Outranked && ran) { Yielded(watch, lease.Bot, why); }
+        }
+
+        /// <summary>At the old holder's safe point, retire only its detached objective. Keep new orders and selections intact.</summary>
+        internal static void RetireControls(BoardLease ended, AIObjectiveReactorOwner current)
+        {
+            if (ended == null || ended.Live || ended.Kind != WorkKind.Fuel || ended.Objective is not AIObjectiveReactorOwner old ||
+                old == current || old.character != ended.Bot || old.Component?.Item?.ID != ended.Key.Target ||
+                Executor.LeasesOf(old).Count != 0) { return; }
+            old.Abandon = true;
+            ManagerOf(ended.Bot)?.Objectives.Remove(old);
         }
 
         /// <summary>The owner's executor is an operate mode (Cool, PowerUp, Auto): it had the controls, so leaving is a yield.</summary>

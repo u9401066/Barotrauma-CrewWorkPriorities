@@ -89,7 +89,14 @@ namespace CrewWorkPriorities
                 sb.Append("｜下一件：").Append(NextWords(c));
                 sb.Append("｜拒絕：").Append(DeclineWords(c, now));
             }
-            return sb.Length == 0 ? "（現在沒有船員）" : sb.ToString();
+            if (sb.Length == 0) { sb.Append("（現在沒有船員）"); }
+            // Forecast rows can outlive their work until the next solve. Only show a reason that still holds.
+            foreach (var row in WorkBoard.LastBacklog)
+            {
+                if (row.Status != BacklogStatus.Blocked || !WorkFeed.TryGet(row.Key, out var entry) || entry.State != FeedState.Blocked) { continue; }
+                sb.Append($"\n受阻｜{entry.Offer.Label}（{entry.Why}）");
+            }
+            return sb.ToString();
         }
 
         /// <summary>Records a bot's last lease event for <see cref="Why"/>.</summary>

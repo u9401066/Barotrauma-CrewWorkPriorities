@@ -217,9 +217,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Null when the plan is exactly one Craft step of the remedy, else why not.</summary>
-        private static string OneBatch(CraftPlanner.Plan plan, Identifier remedy) =>
+        internal static string OneBatch(CraftPlanner.Plan plan, Identifier remedy) =>
             !plan.Ok ? CraftPlanner.DescribeLack(plan, Name)
-            : plan.Steps.Count != 1 || plan.Steps[0].Kind != CraftPlanner.StepKind.Craft || plan.Steps[0].Item != remedy ? "要先拆或先做材料（危機中只做一批）" : null;
+            : plan.Steps.Count != 1 || plan.Steps[0].Kind != CraftPlanner.StepKind.Craft || plan.Steps[0].Item != remedy ? "要先拆或先做材料，不能直接做一批" : null;
 
         /// <summary>The remedy as one medicine to make: one, none aboard, a patient's.</summary>
         private static Target CrisisTarget(Identifier remedy, string forWhom) =>

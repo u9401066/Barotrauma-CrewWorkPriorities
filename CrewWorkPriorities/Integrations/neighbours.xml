@@ -17,7 +17,6 @@
   <Integration key="enhancedreactors" name="Enhanced Reactors: Reactor Management" workshop="3354732876" packages="Enhanced Reactors: Reactor Management"><Problem line="mods.nobots" /></Integration>
   <Integration key="hazardousreactors" name="Hazardous Reactors" workshop="2547888957" packages="Hazardous Reactors"><Problem line="mods.nobots" /></Integration>
   <Integration key="advancedai" name="Advanced AI" workshop="3822006749" packages="Advanced AI"><Problem line="mods.crewai" /></Integration>
-  <Integration key="crewinitiative" name="Crew Initiative" workshop="3852883015" packages="Crew Initiative"><Problem line="mods.crewai" /></Integration>
   <Integration key="crewmining" name="Crew Mining" workshop="3850406123" packages="Crew Mining"><Problem line="mods.crewai" /></Integration>
   <Integration key="improvedbots" name="Improved Bots" workshop="3852045630" packages="Improved Bots"><Problem line="mods.crewai" /></Integration>
   <Integration key="pathfindingoverhaul" name="PathFinding Overhaul" workshop="3853853786" packages="PathFinding Overhaul"><Problem line="mods.crewai" /></Integration>

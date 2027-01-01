@@ -171,7 +171,7 @@ namespace CrewWorkPriorities
             {
                 var offer = entry.Offer;
                 var key = offer.Key;
-                if (offer.Advisory || !offer.HasClock || !IsOn(key.Kind) || Executor.Spec(key.Kind).Solver != KindSolver.Board) { continue; }
+                if (entry.Dependency != null || !offer.HasClock || OpenWork.ReadOnlyNow(offer) || !IsOn(key.Kind) || Executor.Spec(key.Kind).Solver != KindSolver.Board) { continue; }
                 var layer = layers.TryGetValue(key, out var l) ? l : offer.Class == WorkClass.Life ? Layer.Life : offer.Class == WorkClass.Ship ? Layer.Ship : Layer.Rest;
                 if (layer == Layer.Rest || LastGrants.ContainsKey(key) || Leases.Holder(key)?.Bot != null || TeamHeld(key)) { continue; }
                 string reason = DeadReason(entry, out var why);

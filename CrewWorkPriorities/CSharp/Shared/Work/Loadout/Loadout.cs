@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
                 stocks.Clear();
             }
             Executor.Trips.Prune(manager);
-            if (character.Inventory == null) { return; }
+            if (character.Inventory == null || Facts.Reserved(character)) { return; }
             long settleStarted = Perf.Begin();
             // 2.26.2: a player has just changed what it wears or fights with: nothing is fetched, put back on or tidied away for a while (the calm only).
             bool dressed = Ownership.Dressed(character) && WorldState.Holds(Cond.Peace);
@@ -118,7 +118,6 @@ namespace CrewWorkPriorities
                 Timed(PBack, () => StationSide(manager, character, profile, state, now));
                 return;
             }
-            long pickStarted = Perf.Begin();
             var carryList = CarryFor(character, profile);
             var current = Executor.Trips.Active(manager, out var currentInfo);
             if (current != null)
@@ -132,6 +131,9 @@ namespace CrewWorkPriorities
                 TaskSpawner.Forget(character, current);
             }
 
+            // A medic may otherwise restock, change outfits and run chores for minutes before being able to examine anyone.
+            if (current == null && WorldState.IsCaregiver(character) && Timed(PSmall, () => HealthScanner.PrepareKit(manager, character, now))) { return; }
+            long pickStarted = Perf.Begin();
             GearEntry best = null;
             bool bestFill = false;
             float bestPriority = float.NegativeInfinity;

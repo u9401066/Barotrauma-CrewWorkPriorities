@@ -22,6 +22,8 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Readiness
     {
+        private static int LivingCrew() => Character.CharacterList.Count(c => c.OnOurTeam() && c.IsHuman && !c.IsDead);
+
         internal static Module Register() => new Module("出港前整備")
         {
             Tick = (m, c) => Update(),
@@ -230,7 +232,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static IEnumerable<int> Build(List<string> problems, List<string> all)
         {
-            int crew = Character.CharacterList.Count(c => c.OnOurTeam() && c.IsHuman && !c.IsDead);
+            int crew = LivingCrew();
 
             // Fuel: the reactors and the usable spares together, and how long that lasts (always said, see Report).
             var fuel = ReactorFuel.FuelOutlook();
@@ -347,7 +349,7 @@ namespace CrewWorkPriorities
         internal static int SubKeeps(Item item)
         {
             if (item == null) { return 0; }
-            int crew = Character.CharacterList.Count(c => c.OnOurTeam() && c.IsHuman && !c.IsDead);
+            int crew = LivingCrew();
             int keep = 0;
             foreach (var need in Settings.Needs)
             {

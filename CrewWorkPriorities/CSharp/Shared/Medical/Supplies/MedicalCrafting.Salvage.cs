@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
         /// not stolen, not hidden from the AI. Review of 2.20.5: with saline short and no chlorine aboard, the cheapest
         /// source of chlorine was the mission's own pyromorphite, and one deconstructed made 8 into 7.
         /// </summary>
-        private static HashSet<Identifier> MissionGoods()
+        internal static HashSet<Identifier> MissionGoods()
         {
             var goods = new HashSet<Identifier>();
             if (GameMain.GameSession?.Missions is not IEnumerable<Mission> missions) { return goods; }

@@ -5,6 +5,18 @@
 The full description is [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md); the layer rules are checked from
 `tools/structure.txt`. Update this file and `systemPatterns.md` on every architecture change.
 
+## 2.28 integration review
+
+[Emergency handoffs](../docs/design/2.28-EMERGENCY.md) use the board's existing coverage query. The injury log owns combat evidence. The NT adapter owns the effect signature and the effective suture and drainage tables. The [offline tool](../tools/careplan/README.md) cannot assign a bot, register runtime code or deploy a plan.
+
+| Area to review next | Keep the decision here | Share these facts | Regression before migration |
+| --- | --- | --- | --- |
+| Battle stations | `Combat/Turrets/Gunnery.Posts.cs` | Report the requested count independently from the whole boat and use active reserves for both lists and totals | Four guns, one requested, ammo in transit, a parked reserve |
+| Escort supplies | `Escort/Objective/AIObjectiveEscort.KitNeeds.cs` | A read-only kit query for the team view, with compatible ammunition, scooter, cutter and fitted fuel | A timeout permits assembly while a missing item stays visible. Reading twice leaves equipment untouched. |
+| Clinic | `Medical/Surgery/Surgery.Supply.cs` | Missing resources for each operation, including shared opening and closure | With two operations, the clinic must identify which one needs drainage. |
+| Add-on diagnostics | `Foundation/Compatibility/Bindings.cs` | Group contract findings by owner | Reloading one adapter leaves a second adapter's warnings intact. |
+| Crew goals | `Board/Feed` and incident history | Group by patient and role while retaining independent assignments | A pickup or a disappearing offer cannot certify recovery. |
+
 ## Layers
 
 A folder uses its own layer and the ones below it, never above. The few calls upwards are delegates connected in
@@ -50,6 +62,8 @@ flowchart LR
 ```
 
 ## Runtime
+
+The board console reads progress through feature delegates registered in `BoardKinds`. An external provider declares its reservation and admission queries in `Facts`. The host consults them without handing over the board or adding a second scheduler.
 
 - **Start-up:** `Wiring.Connect` makes the crew's state objects (`Crews`) and hands `ModuleList` to the engine; `Modules.PatchAll` installs patches (a missing vanilla
   method skips only its own patch); `Config.Load` reads the settings once all mods are loaded; then `WarmUp` compiles CWP's methods on two

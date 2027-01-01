@@ -37,6 +37,8 @@ namespace CrewWorkPriorities
             public static float SlotValue = 4f;
             /// <summary>2.21.1: a &lt;Wear upgrade="true"&gt; with protective items is a floor for better armour, not a pin.</summary>
             public static bool OverProfile = true;
+            /// <summary>Ask before taking an otherwise eligible stocked bag from shared storage.</summary>
+            public static bool AskBags = true;
             /// <summary>2.21.1: a worn item that is worth clearly more to a crewmate is handed over.</summary>
             public static bool Yield = true;
             /// <summary>2.21.1: seconds a changed slot stays as it is.</summary>
@@ -54,6 +56,7 @@ namespace CrewWorkPriorities
                 Margin = r.Float("margin", 3f, 0f, 100f);
                 SlotValue = r.Float("slotvalue", 4f, 0f, 20f);
                 OverProfile = r.Bool("overprofile", true);
+                AskBags = r.Bool("askbags", true);
                 Yield = r.Bool("yield", true);
                 Hold = r.Float("hold", 600f, 0f, 3600f);
                 PlayerWait = r.Float("playerwait", 300f, 0f, 3600f);
@@ -176,12 +179,21 @@ namespace CrewWorkPriorities
             if (open.Count == 0) { return false; }
 
             var options = new List<(Item item, InvSlotType slot, float score, float gain)>();
+            Item ask = null;
+            float askScore = 0f;
             foreach (var item in Item.ItemList)
             {
                 if (item.Removed) { continue; }
                 var info = Info(item);
                 if (info.Slot == InvSlotType.None || !open.TryGetValue(info.Slot, out float current) || info.Protection < floors[info.Slot] - 0.01f) { continue; }
-                if (!Candidate(character, item, state, now)) { continue; }
+                if (!Candidate(character, item, state, now))
+                {
+                    if (info.Slot == InvSlotType.Bag && inv.GetItemInLimbSlot(InvSlotType.Bag) == null)
+                    {
+                        ConsiderBagOffer(character, item, null, ref ask, ref askScore);
+                    }
+                    continue;
+                }
                 // 2.21.3 C (firstpick): a fighter's top pick for a fight is left to that fighter.
                 if (KeptForFighters(item, character)) { continue; }
                 float score = Score(character, item, info);
@@ -195,7 +207,8 @@ namespace CrewWorkPriorities
                 }
                 options.Add((item, info.Slot, score, score - current));
             }
-            foreach (var option in options.OrderByDescending(o => o.gain).ThenBy(o => Vector2.DistanceSquared(o.item.WorldPosition, character.WorldPosition)))
+            foreach (var option in options.OrderByDescending(o => o.slot == InvSlotType.Bag && ReservedBy(o.item) == character)
+                .ThenByDescending(o => o.gain).ThenBy(o => Vector2.DistanceSquared(o.item.WorldPosition, character.WorldPosition)))
             {
                 if (Claimed(option.item, character) || WantedByOther(option.item, character)) { continue; }
                 if (BetterFor(option.item, character, option.gain, now) is Character other)
@@ -206,7 +219,9 @@ namespace CrewWorkPriorities
                 Begin(manager, character, state, option.item, option.slot, open[option.slot], option.score, null);
                 return true;
             }
-            return TryYield(manager, character, profile, inv, open, floors, state, now);
+            if (TryYield(manager, character, profile, inv, open, floors, state, now)) { return true; }
+            if (ask != null) { BagConsent.Suggest(character, ask); }
+            return false;
         }
 
         /// <summary>
@@ -248,47 +263,28 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The bag this bot would pick for its empty bag slot (same scoring as a normal outfit swap: slots, minus any
-        /// speed penalty), for an escort that is to carry its kit and the haul. Null with a bag on or none aboard.
-        /// </summary>
-        internal static Item FindBag(Character character, double now, ItemPrefab load = null)
-        {
-            if (!Settings.Enabled || character?.Inventory is not CharacterInventory inv) { return null; }
-            // With something to carry: an empty bag it wears may make way for one that takes clearly more of it.
-            var worn = inv.GetItemInLimbSlot(InvSlotType.Bag);
-            if (worn != null && (load == null || worn.OwnInventory == null || !worn.OwnInventory.IsEmpty() || !Swappable(worn, character))) { return null; }
-            var state = Get(character);
-            Item best = null;
-            float bestScore = BagMargin + (worn == null ? 0f : (Room(worn, load) + MoreRoom) * Settings.SlotValue);
-            float bestDistance = float.MaxValue;
-            foreach (var item in Item.ItemList)
-            {
-                if (item.Removed) { continue; }
-                var info = Info(item);
-                if (info.Slot != InvSlotType.Bag || !Candidate(character, item, state, now) || Claimed(item, character) || WantedByOther(item, character)) { continue; }
-                if (Unfit(character, info) != null) { continue; }
-                float score = load == null ? Score(character, item, info) : Room(item, load) * Settings.SlotValue + item.Quality * 0.5f;
-                float distance = Vector2.DistanceSquared(item.WorldPosition, character.WorldPosition);
-                if (score < bestScore - 0.5f || (score <= bestScore + 0.5f && distance >= bestDistance)) { continue; }
-                best = item;
-                bestScore = Math.Max(score, bestScore);
-                bestDistance = distance;
-            }
-            return best;
-        }
-
-        /// <summary>At least this many more places to swap an empty bag for another.</summary>
-        private const int MoreRoom = 3;
-
-        /// <summary>
         /// An item the bot may go and put on: usable, not out of a machine or a locked cabinet, empty, not in someone else's
         /// hands, not precious, not failed lately, and (2.21.1) not something a player took or put down a moment ago.
         /// </summary>
         private static bool Candidate(Character character, Item item, State state, double now)
         {
+            if (Info(item).Slot == InvSlotType.Bag)
+            {
+                // An approved pack emptied in the meantime must not silently become an ordinary spare.
+                if (HasContents(item) || (Mine.Bags.Pending is { } q && q.Bag == item && now < q.Until))
+                {
+                    return Settings.AskBags && BagConsent.Allowed(character, item) && CanOfferBag(character, item);
+                }
+                return BagSource(character, item) && Reachable(character, item, state, now);
+            }
+            return !HasContents(item) && Reachable(character, item, state, now);
+        }
+
+        /// <summary>The common source and access checks for a clothes trip, including an agreed bag.</summary>
+        private static bool Reachable(Character character, Item item, State state, double now)
+        {
             if (item.Condition <= 0f || item.IgnoreByAI(character) || Item.DeconstructItems.Contains(item) || item.HasTag(DespawnContainer)) { return false; }
             if (state.Ignored.TryGetValue(item, out double until) && now < until) { return false; }
-            if (HasContents(item)) { return false; }
             if (character.HasEquippedItem(item) || Precious.IsPrecious(item) || !Loadout.MayFetch(item, character)) { return false; }
             if (Ownership.PlayerTouchedWithin(item, Settings.PlayerWait)) { return false; }
             // Not out of a fabricator/deconstructor or a cabinet the bot can't open.

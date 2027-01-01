@@ -258,7 +258,7 @@ namespace CrewWorkPriorities
                 return;
             }
             // 2.23.0: nobody tidies while our station is under attack or being cleared; 2.26.0: nor while the crew's own chores wait.
-            if (__instance is AIObjectiveCleanupItems && (StationAlarm.On || FloorSweep.VanillaPaused)) { Set(__instance, ref __result, 0f); return; }
+            if (__instance is AIObjectiveCleanupItems && (StationAlarm.At(character.Submarine) || FloorSweep.VanillaPaused)) { Set(__instance, ref __result, 0f); return; }
             var reactor = (__instance as AIObjectiveOperateItem)?.Component as Reactor;
             var need = reactor == null ? DamageControl.ReactorNeed.None : DamageControl.Need(reactor.Item);
             var hand = need == DamageControl.ReactorNeed.None ? null : DamageControl.ReactorHand(reactor.Item);

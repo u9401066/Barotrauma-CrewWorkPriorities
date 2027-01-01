@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
             public double nextUpdate;
             public double nextResourceScan;
             public bool anyOut;
-            public readonly Dictionary<Character, double> treatedAt = new Dictionary<Character, double>();
+            public readonly Dictionary<Character, (Character Hand, double At)> treatedAt = new Dictionary<Character, (Character, double)>();
         }
     }
 }

@@ -24,7 +24,10 @@ namespace CrewWorkPriorities
         private static HashSet<Door> aborted => Mine.aborted;
 
         /// <summary>The job's key on the board.</summary>
-        private static WorkKey KeyOf(Door door) => new WorkKey(WorkKind.Job, door.Item.ID, (int)ErrandSource.PressureDoor);
+        private static WorkKey KeyOf(Door door) => CloseKey(door.Item.ID);
+
+        /// <summary>Only the pressure-door publisher defines what competes with a legacy restore on this door.</summary>
+        internal static WorkKey CloseKey(int id) => new WorkKey(WorkKind.Job, id, (int)ErrandSource.PressureDoor);
 
         /// <summary>The close jobs, once a second (BoardJobs' sources): one per closeable door, while the rules run and the board's jobs are on.</summary>
         public static void Offer(double now)
@@ -201,6 +204,10 @@ namespace CrewWorkPriorities
 
         /// <summary>2.22.3 recheck (r4b-4): a board close lease is on this door now (DoorControl's fire rule sends no second closer).</summary>
         internal static bool Closing(Door door) => door != null && leasedDoors.ContainsKey(door);
+
+        /// <summary>Legacy close jobs use the dry side for travel, but protect against water on the wet side.</summary>
+        internal static Hull WetSide(Door door) =>
+            door != null && boundaries.TryGetValue(door, out var boundary) ? boundary.Wet : null;
 
         /// <summary>For the live check: the close job's key of a door (a lease on it is a PressureDoors close; 2.22.8, the board deciding doors: the DoorJob key).</summary>
         internal static WorkKey JobKey(Door door) => DoorIntents.BoardDecides ? new WorkKey(WorkKind.DoorJob, door.Item.ID) : KeyOf(door);

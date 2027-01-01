@@ -27,6 +27,16 @@ is its own.
 
 ![In the game: a player orders a guard with the command wheel, the bot says Aye, then guard, medic and helper leave the airlock together](docs/images/demos/escort.gif)
 
+**Production status**. Check `cwp_board goals` for pending approvals, assigned makers, batch progress and actual pickup. An interrupted trip can be reassigned before fabrication starts.
+
+**Bags and departure (2.28.1)**. Crew without a bag have first pick. When the only suitable shared pack contains supplies, a crew member short of space or preparing to leave asks permission. Turn these requests off under Logistics, Outfit. Pockets can fill compatible kits in the main inventory or inside a bag. Use `cwp_carry` to inspect ordinary space and what each bot keeps.
+
+**Crew requests (2.28.1)**. A crew member can request a missing or preferred piece of equipment. At port a medic checks the kit before departure. Approve one batch, decline or defer in the decision window. A qualified crew member can take the job. Home settings control the two prompts separately.
+
+**Cooperation (2.28.1)**. Run `cwp_board goals` to see the tasks serving each active goal. Use `cwp_board goals care` for patients or `cwp_board goals battle` for battle stations. The report distinguishes travelling, at work, waiting for a prerequisite, parked, and ended.
+
+**Station missions (2.28.1)**. Order a party into a mission outpost even with *Into friendly outposts* off. Ordinary visits still use that setting. Run `cwp_board team` to see who is on the way, who has entered and who has reached you. Guards can depart with a loaded weapon. The medic keeps the assigned supplies.
+
 **Take people along.** Command wheel → Movement → *Escort me outside* → Guard, Medic or Helper, for each of them. Watch them fetch suits, guns and
 lamps by themselves and leave together. The water is lit brighter than in play.
 
@@ -73,7 +83,7 @@ flowchart LR
     subgraph C["CWP (server or host only)"]
         C1["Awareness: what the crew<br/>saw, heard or was told"]
         C2["Ship mode + incidents:<br/>breach, fire, enemy sub, casualty, departure"]
-        C3["Ship systems: damage, fire, power, medical,<br/>combat, outside, stock, home port, helm"]
+        C3["Ship systems: damage, fire, power, medical,<br/>combat, sortie briefings, station escorts, stock, port, helm"]
         C4["Integrations: one adapter per mod"]
         C5["Work board: offers priced in<br/>expected lives, one lease per task"]
         C6["Settings: priorities.xml +<br/>ModConfigs settings.xml"]
@@ -101,6 +111,7 @@ flowchart LR
     C6 --> C3
     C6 --> C5
     C3 -->|"radio lines, red F3 lines"| P
+    C3 -.-> ORQ["Crew requests one batch"] --> ORB["Confirm materials and assign a maker"] --> C5
 ```
 
 **What happens in a round when something goes wrong aboard, and where does it stop?**
@@ -129,6 +140,8 @@ flowchart TD
     L -->|"yes, once the ship is quiet"| M["Recovery checklist: doors, survey,<br/>suits, extinguishers, reload, armour"]
     L -->|"no"| N["Back to readiness"]
     M --> N
+    ORP{"Batch still approved?"} -->|"yes"| D
+    ORP -->|"declined or stale"| ORN["No production"]
 ```
 
 The [architecture notes](docs/ARCHITECTURE.md) have the detail behind each box.
@@ -218,6 +231,10 @@ switch, with its default and note, is in the [settings reference](docs/generated
   order you can audit, with one `[CWP 給藥]` line per dose and a red line only when a rule is broken. With Neurotrauma
   there is no opiate in arrest. A treatment put off is done in the next calm. In a crisis the one missing life-saver is
   made. Blood is drawn from fitting donors, typed and given.
+- **Move Up (2.28.1)**. On the host or with full admin rights, use `cwp_board battle start` for a temporary watch. Use `cwp_board battle` to check the order and all guns, `cwp_board team` to see escort equipment and returns, and `cwp_board emergency` to check each rescue role.
+- **Security briefing (2.28.1).** Run `cwp_board assault ship` for a vessel or `cwp_board assault station` for an outpost. Use `cwp_board assault prepare station` to follow a confirmed hostile station. The officer reports the watch, escorts, armory and gear. Choose the team with *Escort me outside*. [Usage and limits](docs/TESTING.md#security-briefing)
+- **Sharing air.** An escort keeps enough oxygen for the return trip. If the recipient changes tanks or reaches breathable air, the escort cancels the handoff.
+
 - **When breathing stops (2.27.1, with Neurotrauma):** a crewmate can fetch an Ambu Bag with a usable tank while the primary rescuer is on the way.
   If the transfer to a ventilator stalls for four seconds, the crew resumes care on the spot. Open F3 and type `cwp_board emergency` to see assignments and delays.
 - **When you go down (2.25.2):** first aid where you lie, then bots carry you to a bed or operating table, if there is time for

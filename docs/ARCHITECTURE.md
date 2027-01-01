@@ -4,6 +4,37 @@ How Crew Work Priorities (CWP) is put together, and why. What each class does, w
 use it is in the generated [module index](MODULES.md); how to change things is in
 [CONTRIBUTING](../CONTRIBUTING.md). [繁體中文](ARCHITECTURE.zh-TW.md)
 
+## Bags and tasks in 2.28.1
+
+Outfit compares needs between crew members who can communicate. A stocked pack request keeps the recipient, source
+and contents on the server for a second check on arrival. Pockets and the ledger share field-kit recognition.
+Packing admits one level of inserts. Ordinary capacity and actual fit are separate. The current holder owns a spare
+dose until the handoff succeeds.
+
+## Move Up in 2.28
+
+**Production handoff**. One decision window per crew. Track work by requester and machine. Retire an interrupted objective before taking a new bid. Medical collection confirms the identities of the received items.
+
+**Production**. CrewDecisions → crew-local approval → board job → fabrication event → equipment pickup or medical stock. Keep patient needs in the medical dispatcher. Check the same recipe and unreserved ingredients before assigning work.
+
+**Cooperation**. App maps work keys to goal identities. The board admits independent tasks in the same solve, checks dependencies before bidding, and rechecks before granting. A task can wait for another to release a resource or for a partner to take the lead. The feature still owns safety checks and the final outcome. The console joins the live feed with actual leases and field orders on demand. Short outcome history is local to this crew and this round.
+
+**Mission station**. The escort checks the leader's occupied room against the outpost chosen by the active mission. An ordered party can keep following and treating there while the station retains its normal ownership. Route fallback follows recorded steps without forcing doors. The follower checks conditions at both ends of a dry crossing and leaves intermediate gear checks to vanilla. The arrival call requires sight within 7.5 metres on the same station. Medical dispatch checks the rescue running inside the escort objective and actual patient contact. Medicine runs, other patients and uncovered arrests can still need a hand. When a dressing continues working after the rescue stops, the medic can monitor the conscious leader at close range for up to seven seconds. Losing sight, deterioration or a pause in improvement releases the case.
+
+**Sortie briefing.** A security officer prepares the report aboard and the human leader decides whether to go. Only known enemy vessels and positively hostile stations qualify. Keep recommendations separate from actual escorts. Report accessible communal weapons, rounds and unknown capacities separately. Advice uses recent visible gear for the same officer and player. Revalidate changes in contact, command and danger. The board keeps control of combat, cover and withdrawal.
+
+The board checks external reservations at grant and before execution. A failed query delays only that check for that character. A stale reply cannot halt rescue or ongoing work.
+
+A route keeps its geometry and the doors along it. The dispatch estimate and its audit read the current door states. The fresh search still has to agree within 25% or two seconds. A refill shelf has a local voltage requirement, and its oxygen generator has a separate operating threshold. Residual flow after a power loss cannot establish continuous supply.
+
+An escort offers a spare only after budgeting the return trip without that tank. The team checks who is in the field, can reach the recipient and still has enough air. A handoff in progress takes precedence over another volunteer. The carrier rechecks the recipient and its own reserve at arm’s length.
+
+A witness can act on a firsthand observation even when unable to speak. A spoken report needs a listener in range or a working radio link. Moving intruders need fresh observations. A water alarm supplies water information only. The same separation applies to actions. A pending question can be interrupted before the player sees it. Each rescue role needs its own evidence of work. A recalled crew member must actually board a crew vessel before the departure report counts them back.
+
+Battle readiness compares the intended watch with the usable stations. An escort can gather while missing supplies. Both views read the same obligations as the corresponding jobs without starting new work.
+
+A resident stays within the station during a transfer. When docked at home, moving a portable kit protects its contents for the player's hold interval. Other loose items in the same fixed cabinet remain available. A local station alarm after separation does not suspend ordinary work aboard.
+
 ## The short version
 
 - CWP is a C# plugin. LuaCs compiles every `.cs` under `CrewWorkPriorities/CSharp/Shared` when the game starts; there is
@@ -33,7 +64,7 @@ flowchart TB
     end
     subgraph C["CWP: CrewWorkPriorities/CSharp/Shared"]
         L6["6 App, Dev<br/>ModuleList, Wiring, Heartbeat,<br/>BoardKinds, RosterClaims, cwp_board check"]
-        L5["5 Features<br/>Work, Combat, Medical, DamageControl,<br/>Escort, Logistics, … Integrations"]
+        L5["5 Features<br/>Work, Combat (incl. briefings), Medical, DamageControl,<br/>Escort (including station missions), Logistics, … Integrations"]
         L4["4 Board<br/>WorkFeed, Roster, Leases, Executor,<br/>WorkBoard, ShipMode, Machines"]
         L3["3 Crew<br/>WorldState, ShipFacts, Awareness,<br/>Speech, Ledger"]
         L2["2 Foundation<br/>Modules, Config, ItemCatalog,<br/>Compatibility, FrameDriver, Phases"]
@@ -51,6 +82,7 @@ flowchart TB
     G2 -->|"FrameDriver.Frame: one phase a tick"| L2
     L4 -->|"WorkBoard.Apply: create, bind,<br/>remove objectives"| G1
     S -->|"Config.Load, PollForChanges"| L2
+    L5 -.-> ORQ["StockTargets and CrewDecisions"] --> ORB["Approved recipe to board"] --> L4
 ```
 
 | Layer | Folders | What's in it |
@@ -123,6 +155,8 @@ flowchart TD
     P6 -.->|"an invariant broken"| IV["Problem line, once per text per round"]
     MT -.->|"a feature's hook throws"| EX["Caught per feature, the others go on;<br/>cwp_status counts it, the first 3 printed in full"]
     P7 -.->|"spread jobs between phases"| SJ["Item walk, empties, departure, medical look, gathering look:<br/>never past framecap; a pass half done for > 0.5 s<br/>is dropped as stale"]
+    ORP{"Batch still approved?"} -->|"yes"| DQ
+    ORP -->|"declined or stale"| ORN["No production"]
 ```
 
 ```text
@@ -1008,6 +1042,10 @@ flowchart TD
 
 A Help lease tracks the physical delivery. The NT adapter checks the gas and observes a charged defibrillator's battery before delaying another shock for the same patient. The incident feed, open work and deadline checks also consult active bedside work when a Treat lease ends.
 
+In 2.28, `InjuryLog` asks the treatment adapter about a single effect only when there is no attack and damage is zero.
+`Integrations/Neurotrauma` recognizes a strength-one stun on a bot whose open incision was made by the same actor.
+If the adapter is absent or cannot confirm the source, the ordinary injury checks still run.
+
 - **The care plan (`Medical/Plan/CarePlan*`, `<CareFixes careplan>`).** The medical read model: one plan per patient with
   a Treat offer, its steps (to air, CPR, stop the bleeding, treat, transfuse, carry, retrieve from outside, surgery), one
   clock and one block reason in a fixed order (Player, Held, Unaware, Missing, Outside, Board, Surgery) with its source
@@ -1855,6 +1893,8 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `WorldState.Refreshed` (after the dispatch) | `ShipPicture.Tick` | The ship's ledger, from this second's clocks, before the board (2.22.0) |
 | `WorldState.Refreshed` (last) | `WorkBoard.Compute` | The board's tick runs on the fresh situation, after the dispatch (2.21.0) |
 | `Board`'s delegates (`KindSpec` per kind, `BoardConsole.Check`, `BoardConsole.CheckSteps` (2.26.0), `Minds.Boss`, `Journal.Describe`) | `App/BoardKinds.cs` | The board never names a feature: each kind's spec (need, cost, presence, grant/park/end), the live checks, the boss for the minds, the names of CWP trips in the journal (the legacy round was deleted in 2.22.9) |
+| `BoardConsole.TeamReport`, `BoardConsole.BattleReport`, `BoardConsole.RetrievalSource` (2.28) | `App/BoardKinds.cs` | The team view groups actual escorts by their current leader. The gunnery view reads each station separately. Only an explicit `battle start` or `battle stop` changes the temporary order. The emergency view recognizes outside rescue jobs by their source. |
+| `Facts.RegisterAssignments` (2.28) | Optional package adapter | A provider can reserve a bot or decline new work. A reservation excludes existing board work as well. Queries run on the host and are cleared when the package registry is rebuilt. |
 | `Roster.KeptAtPost` (default: nobody is kept) | `ShipWatch.Stays`, then `Gunnery.KeptAtPost`, in `App/RosterClaims.cs` | What the ship's watch isn't called off for (2.27.0); a gunner whose gun reaches the attacker isn't called to other work of the ship under fire (2.25.2) |
 | `Roster` claims (`RosterClaims.Connect`) | `App/RosterClaims.cs` | What the features claim (fire team, duties, escort, reflexes) for the roster's free test |
 | `HomeScope.Tethered` | `Roster.TetherReason` | A tethered bot (the ship's watch) refuses ordinary station work |

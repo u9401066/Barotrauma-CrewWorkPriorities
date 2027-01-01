@@ -151,14 +151,14 @@ namespace CrewWorkPriorities
             try { path = Compat.FindPath(finder, a.SimPosition, end, host, null, null, fromHull); }
             finally { Querying = false; }
             if (path == null) { failed++; }
-            Store(key, path, now, noPath: path == null);
+            Store(key, path, now, noPath: path == null, representativeId: rep.ID);
         }
 
-        /// <summary>Keeps a search's answer: its length, closed doors, rooms with their pixels, the outside part.</summary>
-        private static void Store((int From, int To, byte Class) key, SteeringPath path, double now, bool noPath)
+        /// <summary>Keeps a search's answer: its length, door steps, rooms with their pixels, the outside part.</summary>
+        private static void Store((int From, int To, byte Class) key, SteeringPath path, double now, bool noPath, int representativeId = 0)
         {
             if (routes.Count >= MaxRoutes) { routes.Clear(); }
-            var route = new Route { From = key.From, To = key.To, Class = key.Class, At = now, NoPath = noPath };
+            var route = new Route { From = key.From, To = key.To, Class = key.Class, At = now, NoPath = noPath, RepresentativeId = representativeId };
             routes[key] = route;
             if (noPath || path == null) { return; }
             if (path.Unreachable || path.Nodes.Count == 0) { route.Unreachable = true; return; }
@@ -168,11 +168,10 @@ namespace CrewWorkPriorities
             var main = Submarine.MainSub;
             var origin = main?.WorldPosition ?? Vector2.Zero;
             var nodes = path.Nodes;
-            int doors = 0;
             for (int i = 0; i < nodes.Count; i++)
             {
                 var wp = nodes[i];
-                if (wp.ConnectedDoor is Door door && !door.IsOpen) { doors++; }
+                if (wp.ConnectedDoor is Door door) { route.AddDoor(door); }
                 float step = i == 0 ? 0f : Vector2.Distance(nodes[i - 1].WorldPosition, wp.WorldPosition);
                 if (wp.CurrentHull is Hull h)
                 {
@@ -186,7 +185,6 @@ namespace CrewWorkPriorities
                 }
             }
             route.Length = path.TotalLength;
-            route.Doors = doors;
             route.Hulls = hullOrder.ToArray();
             route.Lengths = new float[route.Hulls.Length];
             for (int i = 0; i < route.Hulls.Length; i++) { route.Lengths[i] = perHull[route.Hulls[i]]; }
@@ -239,7 +237,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The comparison of a cached route with one fresh vanilla search (§15.3 "within 25 %"; 2.22.10 selfcheck-11, SPEC-2.22.10
         /// §3.8): both from the start room's anchor to the end room's, so the cache's straight leg to the anchor is not part
-        /// of the difference, with the node penalties the cache searched with: the class's representative's (2.22.10 recheck 4,
+        /// of the difference, with the class's current representative's node penalties (2.22.10 recheck 4,
         /// r4b-1: vanilla's penalties are per bot, e.g. the ID card a restricted door asks for, so <paramref name="bot"/>'s
         /// own made a route the representative found shorter miss every audit and be dropped and searched again all round). <paramref name="cached"/> and
         /// <paramref name="fresh"/> are that walk's seconds (route plus closed doors). A pair off by more than the tolerance
@@ -247,17 +245,20 @@ namespace CrewWorkPriorities
         /// compare (no route cached yet, no anchor, no path). Runs one search: from the live check and the audit only (set up as
         /// <see cref="Search"/> is, Ref R1: IndoorsSteeringManager.cs :209-216, PathFinder.cs :182).
         /// </summary>
-        internal static bool Verify(Character bot, Hull toHull, out float cached, out float fresh)
+        internal static bool Verify(Character bot, Hull toHull, out float cached, out float fresh,
+            out (Route Route, int RepresentativeId, float Speed, float Length, int Doors) sample)
         {
             cached = fresh = float.NaN;
+            sample = default;
             if (bot?.CurrentHull is not Hull fromHull || toHull == null || Querying) { return false; }
             var route = Find(bot, toHull.ID, running: false, out _, out float speed);
             if (route == null || route.Unreachable || route.NoPath) { return false; }
-            var own = (Representative(route.Class)?.AIController as HumanAIController)?.PathSteering?.PathFinder;
+            var rep = Representative(route.Class);
+            var own = (rep?.AIController as HumanAIController)?.PathSteering?.PathFinder;
             var a = Anchor(fromHull);
             var b = Anchor(toHull);
             if (own == null || a == null || b == null) { return false; }
-            cached = route.Length / speed + route.Doors * Weights.Default.DoorSeconds;
+            cached = Seconds(route, 0f, speed);
             finder ??= new PathFinder(WayPoint.WayPointList.FindAll(wp => wp.SpawnType == SpawnType.Path), isCharacter: true);
             finder.GetNodePenalty = own.GetNodePenalty;
             finder.GetSingleNodePenalty = own.GetSingleNodePenalty;
@@ -271,7 +272,8 @@ namespace CrewWorkPriorities
             try { path = Compat.FindPath(finder, a.SimPosition, end, host, null, null, fromHull); }
             finally { Querying = false; }
             if (path == null || path.Unreachable) { return false; }
-            fresh = path.TotalLength / speed + DoorsOn(path) * Weights.Default.DoorSeconds;
+            sample = (route, rep.ID, speed, path.TotalLength, DoorsOn(path));
+            fresh = sample.Length / speed + sample.Doors * Weights.Default.DoorSeconds;
             Note((route.From, route.To, route.Class), cached, fresh);
             return true;
         }
@@ -329,7 +331,7 @@ namespace CrewWorkPriorities
                 if (Leases.HullOf(lease.Offer.SiteHull) is not Hull site) { continue; }
                 auditAt = (auditAt + tried + 1) % Math.Max(1, table.Count);
                 long started = Perf.Now();
-                Verify(bot, site, out _, out _);
+                Verify(bot, site, out _, out _, out _);
                 frameTicks += Perf.Now() - started;
                 frameSearches++;
                 return;

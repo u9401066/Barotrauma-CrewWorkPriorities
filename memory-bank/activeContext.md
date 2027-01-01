@@ -1,8 +1,37 @@
 # Active Context
 
-> 中文摘要：2.27.1 補強救援交接與電擊判定，2.27.0 聚焦設定與分工，回合中的一次性決定另走船員請示。真人視窗、多人工坊組合和整晚效能仍待實玩。
+> 中文摘要：2.28.1 的出勤、背包與備藥已有隔離檢查。真人多人視窗、戰役及長時間負載待實玩。
+
+## 2027-01-01 · dev-2.28 · 2.28.1
+
+Check the path from a player's answer through Outfit, Pockets, the carry ledger and escort pickup. Try a stocked
+bag whose contents change on approach, a packed medic's kit and a cancelled departure. Next, compare a real
+multiplayer panel with the actual handoff. Multi-crew automation and player votes remain future work.
 
 ## Current focus
+
+- **Port supplies**. Test unavailable prompts, a maker called to an emergency, separate machines and same-recipe outputs. A medic must receive all doses before announcing success.
+
+- **Crew production**. Test two different makers, decline, defer, missing ingredients, the player taking the finished item and leaving port.
+
+- **Cooperation**. Compare `cwp_board goals` with who actually took each task. Check jobs sharing one patient, one vent, one leader or one request. A new target with the same numeric ID in another role must not inherit the first one's history. Check cancellation, expiry, relief and fresh rounds.
+
+- **Station care**. Check the patient's treatment log against the radio and incident record. An abandoned rescue should leave the case open for a new hand. Retest the generated mine with the player's mod set, including a broken dock route and the trip back through a flooded room. Verify the gap between the last dressing and stabilisation. A new wound must end observation.
+
+- **Station cave**. Compare three guards and one medic on a dry mining outpost mission with ordinary visits off. Check the leader's room, each escort's position, contact with enemies and casualty reports. Repeat after a real return and after cancellation. A follow transition alone proves no arrival. Check with radios off as well as on.
+
+- **Security officer**. The armory reports what can be issued from shared stores. Loaded magazines have no inferred round count. Test `cwp_board assault` against actual escort orders, a busy medic, a locked cabinet, hostile docking and a second player taking command. Keep the current playtest installation frozen.
+
+- **2027-01-01**. Keep the installed 2.28.0 candidate unchanged while the owner plays. Repeat the two-door walk, low-voltage refill, two escorts sharing one tank and delayed grant scenarios on a later isolated build. Keep the CI 3.2.1 package inactive in the campaign. Test its handoff separately.
+
+- **Move Up validation.** Use 2.27.1 as the base and keep the 2.27.2 corrections in both trees. Recheck the station and two clients with an interrupted question before release. The diagnostics are available via the privileged board console.
+
+- **2.28 architecture.** Preserve the existing board and feature owners. [Emergency roles](../docs/design/2.28-EMERGENCY.md) and [NT review](../docs/design/2.28-CARE.md) separate assignment from attendance and available treatments from authorized procedures.
+
+- **Care plan review** runs offline alongside Move Up. [Design](../docs/design/2.28-CARE.md) and [commands](../tools/careplan/README.md). Keep clinical state in the game integration and assignment ownership on the existing board. A successful action, readiness to continue and a stable patient are separate observations.
+
+- **2.28.0, Move Up.** Start with battle stations. Keep one board for the crew and separate work in progress from equipment and crew actually ready. Reuse this distinction for expeditions.
+  The console commands `cwp_board team`, `battle`, `emergency` and `who` expose different views of the same work. The public API contract was checked with a stand-in. Coexistence in play and squad-wide orders are still open.
 
 - **Workshop.** Preserve the bilingual 2.27.0 introduction, examples and diagram order. Keep the combined change note back to 2.26.2 for readers coming from 2.26.1. Verify the installed version before the owner uploads. Use footage from the published build.
 

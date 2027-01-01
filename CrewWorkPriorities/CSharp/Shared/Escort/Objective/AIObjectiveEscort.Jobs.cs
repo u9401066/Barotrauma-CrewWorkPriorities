@@ -44,26 +44,39 @@ namespace CrewWorkPriorities
         {
             var need = kitNeed;
             if (need == null) { ClearJobs(); return; }
-            if (kitObjective == null && (need.Have() >= need.Count || (kitBackoff.TryGetValue(need.Key, out var backoff) && GameClock.Now < backoff.NextTry)))
+            if (kitObjective != null && !subObjectives.Contains(kitObjective)) { kitObjective = null; }
+            if (kitObjective == null && ((need.ForMedic && (need != reserveNeed || !double.IsNaN(excursionStart) || !StillRequested())) ||
+                need.Have() >= need.Count || (kitBackoff.TryGetValue(need.Key, out var backoff) && GameClock.Now < backoff.NextTry)))
             {
+                if (need == reserveNeed && reserveDose == null) { ForgetReserve(); }
                 ClearJobs();
                 kitCheckUntil = 0.0;
                 JobDone();
                 return;
             }
             ClearJobs(Job.Kit);
-            if (kitObjective != null && !subObjectives.Contains(kitObjective)) { kitObjective = null; }
             if (kitObjective != null && need.Fill == null && need.Wear == null && need.Have() >= need.Count)
             {
                 // Got enough: stop before vanilla goes on picking up more of the same.
                 KitDone(need, true);
                 return;
             }
+            // The last main slot may have filled on the way. A fresh pass can approach the right pocket directly.
+            if (kitObjective is AIObjectiveGetItem get && get.TargetItem is Item target && target.GetRootInventoryOwner() != character &&
+                (!FitsMain(character, target) || (need.Specific == null && !AvailableKit(need, target))))
+            {
+                RemoveSubObjective(ref kitObjective);
+                aboard.Remove(need.Key);
+                kitCheckUntil = 0.0;
+                JobDone();
+                return;
+            }
             if (kitObjective == null && !RoomFor(need))
             {
+                if (need == reserveNeed) { ForgetReserve(); }
                 // Still no slot (the stray things couldn't be put away yet): wait instead of juggling it through the hands.
-                kitBackoff.TryGetValue(need.Key, out var wait);
-                kitBackoff[need.Key] = (GameClock.Now + 15.0, wait.Failures);
+                // Capacity can change on the very next pack, even while a previous trip would still be cooling.
+                aboard.Remove(need.Key);
                 kitCheckUntil = 0.0;
                 JobDone();
                 return;
@@ -83,15 +96,20 @@ namespace CrewWorkPriorities
                 RemoveSubObjective(ref treat);
             }
             if (treat != null && !subObjectives.Contains(treat)) { treat = null; }
+            // A rescuer can arrive between the field decision and the first treatment tick.
+            // A player carrying a downed charge still permits the original alongside rescue.
             if (patient == null || patient.Removed || patient.IsDead ||
-                (treat == null && treatCooldown.TryGetValue(patient, out double until) && GameClock.Now < until))
+                (treat == null && (CoolingDown(patient, GameClock.Now) ||
+                    (Casualty.Bedside(patient) is Character hand && hand != character) ||
+                    (!Players.Helpless(patient) && !CanAttend(patient, GameClock.Now)))))
             {
                 ClearJobs();
                 JobDone();
                 return;
             }
             ClearJobs(Job.Treat);
-            Escort.NoteTreating(patient);
+            Escort.NoteTreating(patient, character);
+            if (treat == null) { BeginCare(patient); }
             if (treat == null) { Escort.Log(character, $"治療 {patient.Name}（生命 {AIObjectiveRescueAll.GetVitalityFactor(patient):0}%{(patient.IsIncapacitated ? "，倒地" : "")}{(Triage.Describe(patient) is string left ? $"，{left}" : "")}）"); }
             TryAddSubObjective(ref treat, () => new AIObjectiveRescue(character, patient, objectiveManager),
                 onCompleted: () =>
@@ -107,6 +125,7 @@ namespace CrewWorkPriorities
                     RemoveSubObjective(ref treat);
                     LetGo(patient);
                     JobDone();
+                    if (WatchDressing(patient)) { return; }
                     treatCooldown[patient] = GameClock.Now + TreatCooldown;
                     if (patient == Charge && patient.IsIncapacitated) { Escort.GaveUpTreating(patient); }
                     Escort.Log(character, $"沒辦法繼續治療 {patient.Name}（{TreatCooldown:0} 秒後再看）", Color.Orange);
@@ -220,7 +239,7 @@ namespace CrewWorkPriorities
             TryAddSubObjective(ref reach,
                 () => new AIObjectiveEscortReach(character, objectiveManager, charge,
                     () => Vector2.DistanceSquared(character.WorldPosition, charge.WorldPosition) < HandRange * HandRange && character.CanSeeTarget(charge),
-                    GiveAir, 30f, HandRange * 0.6f),
+                    () => GiveAir(charge), 30f, HandRange * 0.6f),
                 onCompleted: () =>
                 {
                     RemoveSubObjective(ref reach);

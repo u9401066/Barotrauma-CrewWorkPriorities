@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Something is in one of the item's containers.</summary>
-        private static bool HasContents(Item item) =>
+        internal static bool HasContents(Item item) =>
             item != null && item.GetComponents<ItemContainer>().Any(c => c.Inventory != null && !c.Inventory.IsEmpty());
 
         /// <summary>
@@ -144,7 +144,7 @@ namespace CrewWorkPriorities
             var into = to == null ? new List<ItemInventory>() : to.GetComponents<ItemContainer>().Where(Open).Select(c => c.Inventory).ToList();
             if (inv is CharacterInventory worn)
             {
-                into.AddRange(Pockets.Bags(character, worn).Where(b => b.Item != from && b.Item != to).Select(b => b.Inventory));
+                into.AddRange(Pockets.Bags(character, worn).Where(b => SeparatePocket(b.Item, from, to)).Select(b => b.Inventory));
             }
             bool all = true;
             foreach (var container in from.GetComponents<ItemContainer>())

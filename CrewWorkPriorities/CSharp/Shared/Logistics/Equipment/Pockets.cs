@@ -39,8 +39,8 @@ namespace CrewWorkPriorities
         private const int MaxPerTick = 4;
         private const double LogHold = 300.0;
         private static readonly Identifier MobileContainer = "mobilecontainer".ToIdentifier();
-        private static readonly Identifier SmallItem = "smallitem".ToIdentifier();
-        private static readonly Identifier MediumItem = "mediumitem".ToIdentifier();
+        private static readonly Identifier Medical = "medical".ToIdentifier();
+        private static readonly Identifier Surgical = "surgerytool".ToIdentifier();
 
         private static Dictionary<Character, double> next => Mine.next;
         private static Dictionary<(Character, ItemPrefab), double> logged => Mine.logged;
@@ -87,10 +87,9 @@ namespace CrewWorkPriorities
                 if (!kept.Contains(stack[0])) { continue; }
                 foreach (var item in stack)
                 {
-                    if (moves >= max) { break; }
-                    var bag = BestBag(bags, item);
-                    if (bag == null) { break; }
-                    if (!bag.Inventory.TryPutItem(item, character)) { break; }
+                    if (moves >= max || !kept.Contains(item) || !Packable(item, character)) { break; }
+                    var bag = BestBag(bags, item, out int at);
+                    if (!Put(bag, item, at, character)) { break; }
                     moves++;
                     packed++;
                     Note(character, item, bag.Item, inv, now);
@@ -107,21 +106,19 @@ namespace CrewWorkPriorities
         {
             if (character?.Inventory is not CharacterInventory inv || item == null || item.Removed) { return false; }
             if (item.AllowedSlots.Contains(InvSlotType.Any) && inv.IsAnySlotAvailable(item)) { return true; }
-            return BestBag(Bags(character, inv), item) != null;
+            return Settings.Enabled && BestBag(Bags(character, inv), item, out _) != null;
         }
 
         /// <summary>Empty slots in the bot's bags that take ordinary small items.</summary>
         internal static int FreeBagSlots(Character character)
         {
-            if (character?.Inventory is not CharacterInventory inv) { return 0; }
+            if (!Settings.Enabled || character?.Inventory is not CharacterInventory inv) { return 0; }
             int free = 0;
             foreach (var bag in Bags(character, inv))
             {
-                var kinds = bag.ContainableItemIdentifiers;
-                if (kinds.Count > 0 && !kinds.Contains(SmallItem) && !kinds.Contains(MediumItem)) { continue; }
                 for (int i = 0; i < bag.Inventory.Capacity; i++)
                 {
-                    if (bag.Inventory.GetItemAt(i) == null) { free++; }
+                    if (bag.Inventory.GetItemAt(i) == null && Storage.Ordinary(bag, i)) { free++; }
                 }
             }
             return free;
@@ -138,26 +135,38 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The bot's own bags: anything carried directly in its inventory that holds small items and is meant to be
-        /// carried full (vanilla's mobilecontainer tag: belts, bandoliers, backpacks, toolboxes) or is worn clothing with
-        /// pockets; not diving gear (its slot is for the tank), not a weapon or tool with a magazine or fuel slot.
+        /// Admit portable field kits by the supplies their slots accept. Never open a tool's cell, a gun's
+        /// magazine or an injector as storage. Clothing has pockets only while worn.
         /// </summary>
+        internal static ItemContainer Pocket(Item item, Character wearer)
+        {
+            if (item == null || item.Removed || item.GetComponent<ItemContainer>() is not ItemContainer c ||
+                c.Inventory == null || c.Inventory.Locked || c.AutoInject || !c.DrawInventory || !c.AllowAccess || DivingGear.IsDivingGear(item) ||
+                item.GetComponent<RangedWeapon>() != null || item.GetComponent<RepairTool>() != null ||
+                item.GetComponent<Projectile>() != null) { return null; }
+            if (item.HasTag(MobileContainer)) { return c; }
+            if (item.GetComponent<Wearable>() != null) { return wearer != null && wearer.HasEquippedItem(item) ? c : null; }
+            if (c.Inventory.Capacity < 3 || !item.AllowedSlots.Contains(InvSlotType.Any)) { return null; }
+            var tags = c.ContainableItemIdentifiers;
+            return tags.Contains(Medical) || tags.Contains(Surgical) ? c : null;
+        }
+
+        /// <summary>One level of inserts, after the carried bags. The return ledger can look deeper for stray cargo.</summary>
         internal static List<ItemContainer> Bags(Character character, CharacterInventory inv)
         {
             var bags = new List<ItemContainer>();
-            foreach (var item in inv.AllItems)
+            void Add(Inventory source, Character wearer)
             {
-                if (item.ParentInventory != inv || item.Removed || DivingGear.IsDivingGear(item)) { continue; }
-                var container = item.GetComponent<ItemContainer>();
-                if (container?.Inventory == null || bags.Contains(container)) { continue; }
-                // Not something that uses what goes in (a gene splicer or autoinjector injects it), nor a hidden slot.
-                if (container.AutoInject || !container.DrawInventory || !container.AllowAccess) { continue; }
-                // A toolbox is a bag even though it can be swung; worn clothes count unless they're a gun or a tool.
-                bool worn = item.GetComponent<Wearable>() != null && character.HasEquippedItem(item) &&
-                    item.GetComponent<RangedWeapon>() == null && item.GetComponent<RepairTool>() == null;
-                if (!item.HasTag(MobileContainer) && !worn) { continue; }
-                bags.Add(container);
+                foreach (var item in source.AllItems)
+                {
+                    if (bags.Count >= 32) { break; }
+                    if (item.ParentInventory == source && Pocket(item, wearer) is ItemContainer bag && !bags.Contains(bag) &&
+                        bag.HasRequiredItems(character, addMessage: false)) { bags.Add(bag); }
+                }
             }
+            Add(inv, character);
+            int direct = bags.Count;
+            for (int i = 0; i < direct; i++) { Add(bags[i].Inventory, null); }
             return bags;
         }
 
@@ -165,14 +174,20 @@ namespace CrewWorkPriorities
         /// Loose in a backpack slot and fine in a bag: not a weapon (drawn in a hurry), not diving gear (put on in a
         /// hurry), not a bag itself, nothing the bot is to re-equip, nothing vanilla AI ignores.
         /// </summary>
-        private static bool Packable(Item item, Character character)
+        private static bool BagCargo(Item item)
         {
             // Tools with a fuel or battery slot (welder, cutter, lamp) go in the toolbelt like any tool; bags don't go in bags.
-            if (item.Removed || item.HasTag(MobileContainer) || item.AllowedSlots.Contains(InvSlotType.Bag) || DivingGear.IsDivingGear(item)) { return false; }
+            if (item.Removed || Pocket(item, null) != null || item.HasTag(MobileContainer) || Surgery.Keeps(item) || item.AllowedSlots.Contains(InvSlotType.Bag) || DivingGear.IsDivingGear(item)) { return false; }
             // A real weapon stays at hand. Syringes, wrenches and screwdrivers have a melee component too: those are packed.
+            if (!Weapons.IsWeapon(item)) { return true; }
             var facts = ItemCatalog.Of(item);
-            if (Weapons.IsWeapon(item) && facts?.IsMedicine != true && (facts?.ToolTags.Count ?? 0) == 0) { return false; }
-            if (item.IgnoreByAI(character) || character.HasEquippedItem(item)) { return false; }
+            return facts?.IsMedicine == true || (facts?.ToolTags.Count ?? 0) > 0;
+        }
+
+        /// <summary>Automatic tidying also leaves the hands and items vanilla intends to equip alone.</summary>
+        private static bool Packable(Item item, Character character)
+        {
+            if (!BagCargo(item) || item.IgnoreByAI(character) || character.HasEquippedItem(item)) { return false; }
             if (character.AIController is HumanAIController ai && ai.unequippedItems.Contains(item)) { return false; }
             return true;
         }
@@ -181,8 +196,9 @@ namespace CrewWorkPriorities
         internal static bool TryPack(Character character, Item item)
         {
             if (character?.Inventory is not CharacterInventory inv || item == null || item.Removed) { return false; }
-            var bag = BestBag(Bags(character, inv), item);
-            return bag != null && bag.Inventory.TryPutItem(item, character);
+            if (!Settings.Enabled) { return false; }
+            var bag = BestBag(Bags(character, inv), item, out int at);
+            return Put(bag, item, at, character);
         }
 
         /// <summary>
@@ -198,11 +214,11 @@ namespace CrewWorkPriorities
             {
                 if (inv.SlotTypes[slot] != InvSlotType.Any) { continue; }
                 var stack = inv.GetItemsAt(slot).ToList();
-                if (stack.Count == 0 || stack.Any(keep.Contains) || !Packable(stack[0], character) || BestBag(bags, stack[0]) == null) { continue; }
+                if (stack.Count == 0 || stack.Any(keep.Contains) || stack.Any(i => !Packable(i, character)) || BestBag(bags, stack[0], out _) == null) { continue; }
                 foreach (var item in stack)
                 {
-                    var bag = BestBag(bags, item);
-                    if (bag == null || !bag.Inventory.TryPutItem(item, character)) { break; }
+                    var bag = BestBag(bags, item, out int at);
+                    if (!Put(bag, item, at, character)) { break; }
                     packed++;
                 }
                 if (inv.GetItemAt(slot) == null) { return stack[0]; }
@@ -210,30 +226,40 @@ namespace CrewWorkPriorities
             return null;
         }
 
-        /// <summary>A bag only made for this kind of item (the bandolier for ammo) first, then the one with most room.</summary>
-        private static ItemContainer BestBag(List<ItemContainer> bags, Item item)
+        private static bool Put(ItemContainer bag, Item item, int slot, Character character) =>
+            bag != null && bag.Inventory.TryPutItem(item, slot, allowSwapping: false, allowCombine: false, user: character)
+            && item.ParentInventory == bag.Inventory;
+
+        /// <summary>Use the same actual slot for planning and placement. Fill matching stacks and dedicated slots first.
+        /// Prefer a dedicated insert to a mixed bag, preserving ordinary slots for supplies that need them.</summary>
+        private static ItemContainer BestBag(List<ItemContainer> bags, Item item, out int at)
         {
+            at = -1;
+            if (!BagCargo(item)) { return null; }
             ItemContainer best = null;
-            float bestScore = 0f;
+            int bestScore = -1;
             foreach (var bag in bags)
             {
-                if (bag.Item.Removed || !bag.Inventory.CanBePut(item) || !bag.ShouldBeContained(item, out _)) { continue; }
-                // A spare tank only counts as one in a proper bag (loose or in a mobilecontainer), not in a shirt pocket.
+                if (bag.Item.Removed || bag.Item == item || bag.Item.Container == item || item.ParentInventory == bag.Inventory ||
+                    !bag.ShouldBeContained(item, out _) || !bag.Inventory.CanBePut(item)) { continue; }
                 if (item.HasTag(Tags.OxygenSource) && !bag.Item.HasTag(MobileContainer)) { continue; }
-                // Made for a few kinds of things (the bandolier: ammo, grenades) rather than any small item.
-                var kinds = bag.ContainableItemIdentifiers;
-                bool restricted = kinds.Count > 0 && !kinds.Contains(SmallItem) && !kinds.Contains(MediumItem);
-                int free = 0;
+                int score = -1, slot = -1;
+                bool mixed = false;
                 for (int i = 0; i < bag.Inventory.Capacity; i++)
                 {
-                    if (bag.Inventory.GetItemAt(i) == null) { free++; }
+                    bool ordinary = Storage.Ordinary(bag, i);
+                    mixed |= ordinary;
+                    var first = bag.Inventory.GetItemAt(i);
+                    if ((first != null && first.Prefab != item.Prefab) || !bag.Inventory.CanBePutInSlot(item, i)) { continue; }
+                    int rank = (ordinary ? 0 : 4) + (first == null ? 0 : 2);
+                    if (rank > score) { score = rank; slot = i; }
                 }
-                // Joining a stack of the same thing beats an empty slot.
-                bool stacks = bag.Inventory.AllItems.Any(i => i.Prefab == item.Prefab);
-                float score = (restricted ? 100f : 1f) + (stacks ? 50f : 0f) + free;
+                if (slot < 0) { continue; }
+                if (!mixed) { score++; }
                 if (score <= bestScore) { continue; }
                 bestScore = score;
                 best = bag;
+                at = slot;
             }
             return best;
         }

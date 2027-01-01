@@ -47,6 +47,16 @@ namespace CrewWorkPriorities
 
         /// <summary>The move jobs by item id.</summary>
         private static Dictionary<int, MoveJob> moves => Mine.moves;
+
+        /// <summary>Several item moves and a craft at a different machine can serve the same measured shortage.</summary>
+        internal static string StockGoalKey(WorkKey key)
+        {
+            if (key.Sub == (int)ErrandSource.StockMove && moves.TryGetValue(key.Target, out var move) && move.Key.Equals(key))
+            {
+                return move.Row?.Count?.Target.Key;
+            }
+            return crafts.TryGetValue(key.Target, out var craft) && craft.Key.Equals(key) ? craft.Row?.Count?.Target.Key : null;
+        }
         /// <summary>The items whose move was published this second.</summary>
         private static HashSet<int> heardMoves => Mine.heardMoves;
         /// <summary>Scratch: the jobs to forget.</summary>

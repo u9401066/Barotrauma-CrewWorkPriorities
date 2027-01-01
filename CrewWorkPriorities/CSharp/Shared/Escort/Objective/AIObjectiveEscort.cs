@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
         private const float DangerGap = 800f;
         private const float OwnTankLow = 20f;
         private const float ChargeTankLow = 15f;
-        private const float SpareTankMin = 50f;
+        internal const float SpareTankMin = 50f;
         private const float ShelfTankMin = 80f;
         private const float SuitTankMin = 50f;
         private const float TeamCare = 60f;
@@ -118,6 +118,9 @@ namespace CrewWorkPriorities
             public Item Wear;
             /// <summary>One of the items aboard that would do: to check there is room for it before going to get it.</summary>
             public Item Sample;
+            /// <summary>One configured supply, also when it is carried as a second kit for a teammate.</summary>
+            public CarryEntry Supply;
+            public bool ForMedic;
         }
 
         private Phase phase = Phase.Prepare;
@@ -189,7 +192,8 @@ namespace CrewWorkPriorities
         private const int MaxRegets = 3;
         private const double RegetWindow = 90.0;
         private const double RegetBackoff = 300.0;
-        private const double NoRoomBackoff = 90.0;
+        // A full inventory is not a failed trip. Recheck fit each kit pass, throttle only the expensive rearrangement.
+        private readonly Dictionary<string, double> rearrangeAfter = new Dictionary<string, double>();
         private readonly HashSet<Item> departure = new HashSet<Item>();
         private bool departureTaken;
         private readonly HashSet<Item> haul = new HashSet<Item>();
@@ -243,13 +247,14 @@ namespace CrewWorkPriorities
             }
         }
 
-        public bool IsKit(Item item) => lastNeeds.Any(n => n.Has != null && n.Has(item));
+        public bool IsKit(Item item) => (item != null && item == reserveDose) || lastNeeds.Any(n => n.Has != null && n.Has(item));
 
         public bool IsHaul(Item item) => haul.Contains(item);
 
+        private bool CloseToCharge => Charge != null && Vector2.Distance(character.WorldPosition, Charge.WorldPosition) < Leash;
+
         /// <summary>A guard keeps fighting this enemy (instead of falling back to its charge).</summary>
-        public bool WithinLeash(Character enemy) =>
-            Charge != null && Vector2.Distance(enemy.WorldPosition, Charge.WorldPosition) < Leash && Vector2.Distance(character.WorldPosition, Charge.WorldPosition) < Leash;
+        public bool WithinLeash(Character enemy) => CloseToCharge && Vector2.Distance(enemy.WorldPosition, Charge.WorldPosition) < Leash;
 
         /// <summary>Shorter in the rooms of a wreck or ruin: 25 m there is several rooms away.</summary>
         private float Leash => character.CurrentHull != null && WorldState.IsSite(character.Submarine) ? Math.Min(Escort.Settings.Leash, SiteLeash) : Escort.Settings.Leash;

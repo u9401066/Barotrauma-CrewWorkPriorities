@@ -61,6 +61,9 @@ namespace CrewWorkPriorities
             ChoreBoard.Ran(Begin(bot, gun.Item, gun.Name, gun.Gunner, s, null));
         }
 
+        /// <summary>Loadout prunes Combat trips in peace. Only board preparations use the lease's own cancellation guard.</summary>
+        internal static Cond RunnerCondition(bool preparing, bool leased) => preparing && leased ? Cond.None : Cond.Combat;
+
         /// <summary>
         /// The run: <paramref name="bot"/> brings one box of the loader's ammo to the slot most in need (a spent box in it
         /// taken out). <paramref name="lease"/>: the board's grant (2.22.7; the lease is the claim); null: the old pick,
@@ -71,11 +74,13 @@ namespace CrewWorkPriorities
             var loader = s.Loader;
             notes.Remove($"none:{turret.ID}");
             var manager = ManagerOf(bot);
-            if (manager == null || loader == null) { return false; }
+            if (manager == null || loader == null || manager.CurrentObjective is AIObjectiveCombat || Gunnery.IsGunner(bot) || Escort.HasActiveOrders(manager) ||
+                Facts.Unavailable(bot) || (WorldState.IsCaregiver(bot) && Gunnery.SeriousPatient())) { return false; }
             // A lower-ranked fetch (restocking) waits; the game keeps one contain task per bot.
-            var current = Executor.Trips.Active(manager, out _);
+            var current = Executor.Trips.Active(manager, out var busy);
             if (current != null)
             {
+                if (busy.Kind == GearKind.Dive || busy.Medical || Executor.Trips.PriorityFor(busy) >= RunPriority) { return false; }
                 manager.Objectives.Remove(current);
                 TaskSpawner.Forget(bot, current);
             }
@@ -95,9 +100,10 @@ namespace CrewWorkPriorities
                 // Never robs another loader of the same kind.
                 ignoredContainerIdentifiers = ImmutableHashSet.Create(loader.Item.Prefab.Identifier)
             };
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Load, gunName, RunPriority, Cond.Combat));
+            var condition = RunnerCondition(Mine.preparing, lease != null);
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Load, gunName, RunPriority, condition));
             if (!manager.Objectives.Contains(objective)) { return false; }
-            var run = new Run { Bot = bot, Objective = objective, Gun = gunName, Lease = lease };
+            var run = new Run { Bot = bot, Objective = objective, Gun = gunName, Lease = lease, Preparation = condition == Cond.None };
             EntryFor(turret, gunName).Job.State = run; // 2.22.9 (K4, D-7.2): the run is the turret's job state
             if (lease == null)
             {
@@ -106,7 +112,8 @@ namespace CrewWorkPriorities
                     held: () => RunOf(turret) == run, lapse: () => run.Lapsed = true);
             }
             string who = gunner?.Name ?? "砲手";
-            Log($"[CWP] 彈藥：{bot.Name} 送彈藥到 {gunName}（剩 {s.Share * 100f:0}%，船上備彈 {s.Spare}，{who} 繼續射擊）{(lease != null ? "（工作板）" : "")}", Color.LightBlue);
+            string duty = run.Preparation ? "戰備補彈" : $"{who} 繼續射擊";
+            Log($"[CWP] 彈藥：{bot.Name} 送彈藥到 {gunName}（剩 {s.Share * 100f:0}%，船上備彈 {s.Spare}，{duty}）{(lease != null ? "（工作板）" : "")}", Color.LightBlue);
             if (!TellRunner(bot, turret, loader, gunName, s.Share) && !PreciousRounds.Say(bot, loader, gunName)) { Speech.Say(bot, Talk.Report, Topic.Ammo, $"我去幫{turret.Name}補彈藥！", "cwpammo", 15f, fresh: true); }
             return true;
         }

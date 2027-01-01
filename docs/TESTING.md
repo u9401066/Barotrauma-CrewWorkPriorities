@@ -11,6 +11,65 @@ round (the journal, the live leases, the objectives the bots hold). A check that
 A case worth keeping goes where it is run again: a de-identified log sample with its expected numbers in
 `tools/samples`, a recorded board round for `tools/replay`, or a group of `cwp_board check`. Never a throwaway script.
 
+## Backpacks and departure
+
+Use `cwp:scenario pockets packed` on an empty sandbox server for the final step at a shared locker.
+Check both an empty belt and a stocked belt in a shared locker. Give the same crew a bare carrier and an equipped
+one. Confirm that a new bag goes to unmet need before a discretionary upgrade. Check a field kit directly in an
+ordinary slot and one inside a pack. A bandage and a wrench must take compatible slots, each unit must have a single
+entry in the carry ledger, and the pack must never swallow itself. Compare with pockets off. Verify that tools,
+magazines and injectors keep their contents. For a departure with limited space, compare the manifest with the
+supplies actually carried. With the medical compatibility patch, check declared arrest treatments in the priority
+probe. Do not infer successful treatment from the inventory count.
+
+## 2.28 regressions
+
+### Mixed medical items
+
+Load Neurotrauma CS and Enhanced Armaments together. Verify each live declaration and each additional inferred use separately. Check that inferred uses never enter the departure kit. Compare assessments at 25, 29, 30 and 40 blood loss.
+
+### Interrupted production
+
+Check two units per batch, partial collection, duplicate callbacks, an absent HUD, a different maker, and losing a qualified worker to an emergency. A wait for a treatment threshold must remain distinct from a missing supply.
+
+### Crew requests
+
+At port, test an incomplete kit and a missing tool. Reject one and defer the other. Check that only approval produces a job. Remove a material before accepting, then repeat with a qualified maker. Check the actual output and the owner of the new tool. Interrupt the audit with an injured patient.
+
+### Multiple tasks per goal
+
+Compare `cwp_board goals` with the live assignments. Test two patients, a support task and a paused hand. Keep unrelated work open during a prerequisite wait, remove the prerequisite and check admission again. Withdrawal, failure and expiry must not count as success. Repeat after a crew change or a board restart.
+
+### Escort into a mission outpost
+
+The sandbox scenario `cwp:scenario stationwalk` needs a docked mission outpost and at least five bots. Only the leader is moved to a dry room. Three guards and a medic start on the boat with normal orders. Record who actually crosses the dock, who reaches the leader, combat and first aid separately, then bring the leader back and check the roster. The scenario does not open doors for the followers. Do not run it in a campaign. Add `combat care` to spawn a mudraptor after all four gather and injure the leader once danger passes. Require all three guards to engage, the board to identify the medic, bleeding to stop and all four to return. Cross-check doses and any shortage radio lines for that patient.
+
+With ordinary friendly-outpost visits off, give three guards and one medic *Escort me outside*. At the connected outpost hosting a combat or rescue mission, take the dry docking passage and stay in the station cave for longer than the return delay. Check `cwp_board team` from the host. Compare the leader's room with each follower's room. The order must remain active when the leader crosses the station threshold. A team that got the order has not necessarily reached the cave. Check the first fight, the player's return to the boat and a cancelled order separately.
+
+Repeat on a peaceful visit and at the crew's home station. The crew should still wait aboard under the normal setting. The mission alone sends nobody and changes no allegiance. Try an underwater bend where the leader is close behind rock. Keep the route around the wall. Check that a dry route does not demand a suit after an unrelated path failure, and that losing a dry connection restores the usual diving checks. A hunt without hostages should not trigger a briefing about bringing survivors home. With radios off, compare someone seeing the wounded leader and someone out of earshot. Change rooms and verify that an old sighting does not give away the new position. Repeat with a working radio.
+
+Check friendly docks, unknown targets and firing turrets before testing a hostile station, a known enemy ship, a new leader and loss of contact. Two guns sharing one spare cannot both claim it. Close a door, change characters and let a sighting expire. Ensure a report never treats stale observations as current, transfers items, changes orders or initiates combat.
+
+Reserve a bot externally after grant and before execution. Verify the action never starts and that a late callback cannot drop a replacement job. Follow the [interface checks](design/CREW-INITIATIVE.md) for routine and life-saving work.
+
+Compare a cached walk before and after opening two doors. Check a powered shelf during generator brownout and again after recovery. For an away team, put a cylinder in a tool and one in a bag. Keep the nearest donor short of air, then tie two eligible donors at equal range. Confirm that just one carries the right tank and that reaching fresh air or replacing the bottle cancels a pending swap.
+
+Run the NT dispatch, cargo delivery, decisions and ore tests. Compare a canceled prompt with an explicit skip. Interrupt a runner and keep the primary at the bedside. Check an unobserved intruder changing rooms, a silent witness and a water sensor without an oxygen reading. During recall move the last bot into the sea, then back to a connected crew hull. Check one staffed gun against a larger battery, and gather an escort with an incompatible magazine. While docked, move an old kit into a cabinet and compare it to loose items. Recheck with two live clients and a staffed home station.
+
+### Security briefing
+
+Enable the briefing in Combat (on by default) and the Boarding kind on the board. Ships also require enemy vessel incidents. Use singleplayer, the host or a fully authorized command console. The normal human listener order applies, starting with captain and host. Suppressing reports or muting Board should also prevent a walk for a briefing.
+
+| Action | Expected result |
+| --- | --- |
+| `cwp_board assault ship` | Compare with the active vessel incident. Hold during fighting or before suppression is confirmed. Without a contact only equipment and shared stock can be reviewed. |
+| `cwp_board assault station` | Require an opposing station and a current sighting of an able hostile of that station’s team from a crew vessel within 800 pixels. The officer must see the contact or be able to receive the witness report. Friendly docks, unknown teams, monsters and visiting hostiles alone never qualify. |
+| `cwp_board assault prepare ship` or `cwp_board assault prepare station` | Focus on a confirmed contact for at most 180 seconds. Lose the contact or replace the leader to end that focus. Automatic selection prefers vessels and the lowest ID per kind. Automatic detection remains on after focus expires. |
+| `cwp_board assault stop` | Suppress the current contacts and cancel any undelivered briefing. New contacts can still prompt reports. |
+| `cwp_board team` and `cwp_board emergency` | Compare actual orders and rescue roles with the proposed detail. Armed guards reduce the number needing an issue. Each public kit requires a loaded gun and a separate compatible spare. Keep magazines distinct from known loose rounds. |
+
+In calm conditions an officer can visit the leader privately. Otherwise delivery requires the same room or working radio. With a contained enemy still keeping the radio in crisis, verify a private report after combat when the ship is quiet and no onboard emergency remains. Resume fire and verify the report is withheld. Check facing and sight within 300 pixels. The 30-second memory must expire behind a closed door. Suppress unchanged reports and allow at most one update per 30 seconds. Look for the number of missing kits, then the suggested guards by name once supplied. A suggestion issues no escort order. Change equipment, then query again to compare outer clothing and held items. Assign the team with *Escort me outside*. Briefing never initiates combat, clears rooms, issues guns or starts a turret watch.
+
 ## Where the evidence comes from
 
 **Which check gives which evidence, and where does it run?**
@@ -23,7 +82,7 @@ flowchart LR
         CA["tools/check-all.ps1, by hand<br/>only after a game or LuaCs update,<br/>or when the owner asks"]
     end
     subgraph P["A real round: your crew, sub and mods"]
-        SC["cwp_board check<br/>read-only, also by itself at the round's end"]
+        SC["cwp_board check for live checks<br/>cwp_board assault for a briefing<br/>cwp_board team for escort locations"]
         RR["[CWP 回合] round report,<br/>[CWP 稽核] audit lines, [CWP RESULT]"]
     end
     L["ConsoleLogs/DebugConsoleLog_*.txt<br/>(the Server one when you host)"]
@@ -34,6 +93,7 @@ flowchart LR
     SC --> L
     RR --> L
     L --> D
+    SC -.-> ORQ["Empty sandbox production scenario"] --> ORB["Compare actual output and recipient"] --> L
 ```
 
 **In what order does a change go through these, and where does it stop?**
@@ -56,6 +116,8 @@ flowchart TD
     PL --> LG["Read the log: digest.py, the RESULT line,<br/>red [CWP 測試], [CWP 自檢]<br/>and [CWP 稽核] lines"]
     LG -->|"red line or failed check"| F
     LG -->|"clean"| OK["Report which checks ran; never claim a full pass"]
+    H --> ORP{"Batch tests pass?"}
+    ORP -->|"fail"| F
 ```
 
 ## Offline checks
@@ -677,6 +739,8 @@ Confirm a bag with standard oxygen, mannitol and a powered AutoPulse at setup. A
 In a separate round or after the five minutes, run `cwp:ntrescue`, `cwp:nttiming`, `cwp:ntresources`, `cwp:ntdispatch` and `cwp:scenario ntcare arrestsuit bagtest`. These exercise stalled transfers and care reports, compression timing, blood supplies, dispatch and actual bag inserts. For a treatment with two separate ranges check kidney damage at 74 and 100. Only the latter is past both ranges. An active dose prevents another.
 
 In a private sandbox with NT and one medic, run `cwp:scenario ntcare collapse` with a stocked boat. Start with a respiratory arrest, serious brain and torso injuries and moderate organ damage. Compare oxygen, arrest, brain and kidney damage at the start, during the drag and after five minutes. A stalled transfer must allow treatment at the scene. A runner accepting a bag, a medicine attempt and a surgery announcement are not evidence of recovery. Check for sustained spontaneous breathing, consciousness and absence of new organ failure. Keep the NT update marker active.
+
+The escort team self-check and the site scenarios share the Dev folder in a test build. Keep their filenames distinct. In the air scenario, take one reading of air left and the route home per crew member before computing the reserve.
 
 The test harness (scenarios, commands, `cwp:selftest`) is in `tools/devtest` and not part of the mod (2.27.0): what players
 get has only the self-check (`CSharp/Shared/Dev`). `build.ps1 -DevTest` and `install-to-game.ps1 -DevTest` copy the harness in
@@ -1333,3 +1397,12 @@ Use `cwp:decisions` to check one-use replies and `cwp:passengerchoice` on a fres
 Check the actual radio speaker and patient during first aid. An empty bag must never produce an oxygen report. Compare two real uses by one medic with a second helper taking over CPR. Disabling `MedReport.actions` silences these reports and leaves the care unchanged.
 
 In `cwp:scenario ntcare infection`, compare the named patient's treatment with the antibiotic effect marker and the infection trend. The doctor may examine the patient while a different responder gives the dose. Require the named doctor to take the rescue or record a new bedside diagnosis within 60 seconds. A change in a single medic's backpack cannot establish who treated this patient. The arrest case still requires the medic to take the rescue within 30 seconds.
+
+## Move Up checks for 2.28
+
+- Leave one escort aboard looking for a suit. Only the armed escort already outside can cover the team. Turn the leader back before the escort runs low on air. Check that they return together and that a stalled leader does not prevent an emergency retreat.
+- Use `cwp_board battle start` on the server or in single player. Check `cwp_board battle` after the next watch update and cancel with `cwp_board battle stop`. Verify automatic expiry after 60 seconds and continued coverage during a real alert.
+- At two stations, assign one gunner a working gun and leave the other loader empty. Watch the runner and compare the report with actual hands on the controls and ammunition delivered. Remove the compatible spare, interrupt the runner, then restore it. End the alert before the first shot.
+- Leave only blocked work on a small crew's board. Check the reason in `cwp_board who`. With a casualty outside, compare retrieval, extraction and delivery in `cwp_board emergency` against actual leases.
+- With no other crew mod, repeat after disabling integration. With a supported neighbour, reserve one bot while a job is open. Check admission again at the grant, the existing lease on the next sweep and the return after equipment restoration. A refused job must still be available to another bot.
+- Run `cwp_board team` with two leaders. Check each escort's position, phase, missing equipment and return against the game. Running out of things to fetch does not prove readiness. Keep a returning escort with the team until back aboard.

@@ -20,11 +20,22 @@ namespace CrewWorkPriorities
         /// else unconscious, else an acute Neurotrauma sign) and the offer's points for the Rest layer. <paramref name="clock"/>:
         /// the stake's clock (+infinity: none).
         /// </summary>
-        internal static Stake StakeOf(Character p, bool life, Triage.Outlook outlook, float points, out float clock, double deadline = double.PositiveInfinity)
+        internal static Stake StakeOf(Character p, bool life, Triage.Outlook outlook, float points, out float clock, double deadline = double.PositiveInfinity) =>
+            DispatchStake(p.IsIncapacitated, life, outlook, Triage.VitalsOf(p).Acute, points, deadline, out clock);
+
+        /// <summary>
+        /// Forecasting still records loss of consciousness in the first simulation step for a paralysed patient.
+        /// Once down, that event is past. Death, expiring aid, the round deadline and acute signs still count.
+        /// Keep a forecast on a lower class offer even when its stake uses points.
+        /// </summary>
+        internal static Stake DispatchStake(bool down, bool life, Triage.Outlook outlook, bool acute, float points, double deadline, out float clock)
         {
-            // 2.22.10.1: a sooner deadline than the death forecast (a hold's lapse) prices the life by it.
-            var o = new CareOutlook(life, Math.Min(outlook.Death, deadline), outlook.Unconscious, outlook.Trend, Triage.VitalsOf(p).Acute, points);
-            return CareStakes.Of(o, Weights.Default, out clock);
+            double faint = down ? double.PositiveInfinity : outlook.Unconscious;
+            var o = new CareOutlook(life, Math.Min(outlook.Death, deadline), faint, outlook.Trend, acute, points);
+            var stake = CareStakes.Of(o, Weights.Default, out clock);
+            double forecast = Math.Min(double.IsInfinity(outlook.Death) ? faint : outlook.Death, deadline);
+            if (double.IsFinite(forecast)) { clock = (float)forecast; }
+            return stake;
         }
 
         /// <summary>
@@ -33,12 +44,15 @@ namespace CrewWorkPriorities
         /// (recheck 3, r3b-1: only while someone is at work on it, Surgery.AtWork; an incision left alone keeps its Treat). 2.22.10.2
         /// C0 (SPEC K2.5): asked through Surgery.HandsOn, which K2 narrows to the hands at the patient (fetching tools doesn't count).
         /// 2.26.0: and while all their wounds are only being watched (<see cref="OnlyWatched"/>). 2.27.0: and while they are out in the
-        /// water (<see cref="BeyondReach"/>).
+        /// water (<see cref="BeyondReach"/>). A working escort already at their side also covers this pass only.
         /// </summary>
         internal static bool BoardOffer(Character p, out WorkOffer offer)
         {
             if (!TreatOffer(p, out offer)) { return false; }
-            if (PlayerHolds(p, out _) || Surgery.HandsOn(p) || OnlyWatched(p) || BeyondReach(p)) { offer = Advisory(offer); }
+            if (PlayerHolds(p, out _) || Surgery.HandsOn(p) || OnlyWatched(p) || BeyondReach(p) || MedicDuty.EscortHand(p) != null)
+            {
+                offer = Advisory(offer);
+            }
             return true;
         }
 

@@ -50,7 +50,6 @@ namespace CrewWorkPriorities
             float bestScore = float.MaxValue;
             float limit = MineReach * MineReach;
             var theirs = ChargeCutting();
-            bool? room = null;
             foreach (var item in Escort.MineralsNear(Charge, Escort.Settings.CollectRange))
             {
                 if (!cutter && !Gathering.ByHand(item)) { continue; }
@@ -59,10 +58,9 @@ namespace CrewWorkPriorities
                 // The player commands; the assistant mines. Only the one the player is cutting right now is left to them.
                 if (item == theirs || ChargesMineral(item)) { continue; }
                 // What comes off has to go somewhere: a backpack slot or a bag.
-                room ??= Pockets.HasRoomFor(character, item);
-                if (room == false) { break; }
+                // A dedicated slot or partial stack for this ore says nothing about the next mineral.
                 float score = Vector2.DistanceSquared(item.WorldPosition, character.WorldPosition);
-                if (score > limit || score >= bestScore || !Visible(item)) { continue; }
+                if (score > limit || score >= bestScore || !Pockets.HasRoomFor(character, item) || !Visible(item)) { continue; }
                 best = item;
                 bestScore = score;
             }

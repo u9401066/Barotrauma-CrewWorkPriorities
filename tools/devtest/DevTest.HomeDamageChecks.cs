@@ -57,6 +57,9 @@ namespace CrewWorkPriorities
             Check("出港召回：檢查時有人在船外 → 召回；沒有 → 待命出港",
                 Departure.NextEvent(DepartureState.Checking, true, 9, 0, 900, 999, true, 8f, 2) == DepartureEvent.Stepped &&
                 Departure.NextEvent(DepartureState.Checking, true, 9, 0, 900, 999, true, 8f, 0) == DepartureEvent.Checked);
+            Check("出港召回：落水或失聯仍待點名，只有登船或退出名冊才結清",
+                Departure.StillMissing(true, false) && !Departure.StillMissing(true, true) && !Departure.StillMissing(false, false)
+                && Departure.NextEvent(recalling, true, 9, 0, 900, 0, true, 8f, Departure.StillMissing(true, false) ? 1 : 0) == null);
             Check("出港召回：導航台沒人 14 秒還在召回；15 秒以上解除；都回船 → 待命出港",
                 Departure.NextEvent(recalling, true, 0, 14, 900, 0, true, 8f, 1) == null && Departure.NextEvent(recalling, true, 0, 16, 900, 0, true, 8f, 1) == DepartureEvent.HelmLeft &&
                 Departure.NextEvent(recalling, true, 9, 0, 900, 0, true, 8f, 0) == DepartureEvent.AllAboard);

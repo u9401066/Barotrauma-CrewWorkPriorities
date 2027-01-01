@@ -142,18 +142,31 @@ namespace CrewWorkPriorities
             return rec;
         }
 
-        /// <summary>The operate offer: Life with the patient's stated stake and clock, else Support (the class's default stake).</summary>
+        /// <summary>
+        /// Temporary relief can leave ordinary care at Support while the operation is still urgent.
+        /// Keep a stated Life prognosis, otherwise use the surgical offer's own class and deadline.
+        /// Price the surgeon's risk against the same stake the board will use.
+        /// </summary>
+        internal static WorkOffer SurgicalOffer(WorkKey key, string label, int site, WorkClass cls, float clock, Stake? care, out float lives)
+        {
+            Stake? stated = cls == WorkClass.Life && care is Stake s && s.Layer == Layer.Life ? s : (Stake?)null;
+            var offer = new WorkOffer(key, label, "Surgery", LeaseRules.ClassValue(cls), clock, site, cls,
+                WorkNeeds.BothHands, Continuity.Discrete, ttl: 3f, stake: stated);
+            var resolved = Stakes.Resolve(offer, 0);
+            lives = resolved.Lives * resolved.Q;
+            return offer;
+        }
+
+        /// <summary>The operate offer: urgent or elective according to the surgical plan.</summary>
         private static void PublishOperate(Record rec, bool life, double now)
         {
             var p = rec.Who;
             var cls = life ? WorkClass.Life : WorkClass.Support;
             Stake? stake = life ? CarePlan.LifeOf(p) : null;
-            rec.Lives = stake is Stake s ? s.Lives * s.Q : 0f;
             float clock = life ? CarePlan.ClockOf(p) : float.PositiveInfinity;
             double death = Triage.Of(p).Death;
             if (life && float.IsInfinity(clock) && !double.IsInfinity(death) && !double.IsNaN(death)) { clock = (float)System.Math.Max(1.0, death); }
-            rec.Operate.Offer = new WorkOffer(OperateKey(p), rec.OperateLabel, "Surgery", LeaseRules.ClassValue(cls), clock, p.CurrentHull?.ID ?? 0, cls,
-                WorkNeeds.BothHands, Continuity.Discrete, ttl: 3f, stake: stake);
+            rec.Operate.Offer = SurgicalOffer(OperateKey(p), rec.OperateLabel, p.CurrentHull?.ID ?? 0, cls, clock, stake, out rec.Lives);
             if (BoardJobs.Publish(rec.Operate) && Leases.Holder(rec.Operate.Offer.Key) == null && double.IsNaN(rec.OfferedSince)) { rec.OfferedSince = now; }
         }
 
@@ -161,10 +174,8 @@ namespace CrewWorkPriorities
         private static void PublishClose(Record rec)
         {
             var p = rec.Who;
-            var stake = CarePlan.LifeOf(p);
-            rec.Lives = stake.Lives * stake.Q;
-            rec.Close.Offer = new WorkOffer(CloseKey(p), rec.CloseLabel, "Surgery", LeaseRules.ClassValue(WorkClass.Life), CarePlan.ClockOf(p), p.CurrentHull?.ID ?? 0,
-                WorkClass.Life, WorkNeeds.BothHands, Continuity.Discrete, ttl: 3f, stake: stake);
+            rec.Close.Offer = SurgicalOffer(CloseKey(p), rec.CloseLabel, p.CurrentHull?.ID ?? 0, WorkClass.Life,
+                CarePlan.ClockOf(p), CarePlan.LifeOf(p), out rec.Lives);
             BoardJobs.Publish(rec.Close);
         }
 

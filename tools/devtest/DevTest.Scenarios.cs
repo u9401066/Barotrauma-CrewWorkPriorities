@@ -27,6 +27,9 @@ namespace CrewWorkPriorities
             ("brackets", "", "滅火器架一個空、一個快用完：有沒有補好", BracketsScenario),
 
             // The escort order: getting ready, getting out, getting back (DevTest.EscortPrep)
+            ("production", "", "空沙盒測試船員請製、派工、出料與領取", ProductionScenario),
+            ("goals", "", "空沙盒驗證並行分工、解除前置與撤回戰備", CooperationScenario),
+            ("stationwalk", "[combat] [care]", "空沙盒的友善任務站：三名護衛和一名救護自行過門，追蹤接敵、治療、歸隊", StationWalk),
             ("escortkit", "[guard|assist]", "口袋全滿、沒有袋子的新人接到陪同命令：準備得完嗎", EscortkitScenario),
             ("escortspace", "", "要求空出的格子比身上有的還多：留下什麼、會不會又補回來", EscortspaceScenario),
             ("escortout", "[flood]", "玩家先穿好出去，沒潛水衣的陪同者要跟上；flood：出口艙進水", EscortoutScenario),

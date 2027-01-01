@@ -150,7 +150,7 @@ namespace CrewWorkPriorities
             foreach (var from in boxes.Values)
             {
                 // The bot's own place only: the station's chores are the station's (its staffing is HomeScope's).
-                if (from.Place != place || from.Kit || from.Sled || DeconBins.IsBin(from.Item) || from.Item.Removed || from.Item.HasTag(SecureTag) || !from.Item.HasAccess(character) || !from.Item.IsInteractable(character)) { continue; }
+                if (from.Place != place || from.Kit || from.Sled || DeconBins.IsBin(from.Item) || !Stationary(from) || from.Item.HasTag(SecureTag) || !from.Item.HasAccess(character) || !from.Item.IsInteractable(character)) { continue; }
                 foreach (var item in from.Container.Inventory.AllItems)
                 {
                     if (!NeedsRefill(item, out bool battery) || item.ConditionPercentage >= RefillTripBelow || IsRefiller(from.Item, battery) || !Movable(item, character, now, spent: true)) { continue; }
@@ -324,7 +324,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool Movable(Item item, Character character, double now, bool spent = false)
         {
-            if (item.Removed || item.IgnoreByAI(character) || !item.IsInteractable(character)) { return false; }
+            if (item.Removed || item.GetRootInventoryOwner() is Character || item.IgnoreByAI(character) || !item.IsInteractable(character)) { return false; }
             if (skip.TryGetValue(item, out double until) && now < until) { return false; }
             if (placedByPlayer.ContainsKey(item) || (!spent && item.HasTag(PlacedTag))) { return false; }
             // 2.22.7: what lies in the players' sale pile stays there (nothing is taken out of it).

@@ -167,7 +167,7 @@ namespace CrewWorkPriorities
             if (x.Holders[o].Contains(member)) { reason = "繼續做"; }
             else if (drafted && x.AllDeclined[o]) { reason = $"沒人肯去，指派 {member}"; }
             else if (drafted) { reason = $"不能推的工作（{NoDeclineWhy(offer)}），指派 {member}"; }
-            else { reason = runnerUp != 0 ? $"出價最高 {Amount(bid)}（次高 {runnerUp}：{Amount(best)}）" : $"出價最高 {Amount(bid)}（只有他能做）"; }
+            else { reason = MatchReason(bid, runnerUp, best); }
             // 2.22.6.1 (H4 logging, outpost-2): a hand-over names why the old holder's own row didn't keep the task.
             int holder = 0;
             string holderWhy = null;
@@ -197,6 +197,12 @@ namespace CrewWorkPriorities
             ClearingMatrix.Block.Held => "照舊拿著",
             _ => why.ToString(),
         };
+
+        /// <summary>The best other raw bid can exceed this grant when that bidder is needed elsewhere in the same solve.</summary>
+        internal static string MatchReason(float bid, int other, float alternative) =>
+            other == 0 ? $"出價最高 {Amount(bid)}（只有他能做）" :
+            alternative >= bid ? $"全隊配對 {Amount(bid)}（其他人 {other}：{Amount(alternative)}）" :
+            $"出價最高 {Amount(bid)}（次高 {other}：{Amount(alternative)}）";
 
         /// <summary>A bid in words: whole points, or two decimals below one (2.22.2: the Life and Ship layers' cells are lives).</summary>
         private static string Amount(float v) => Math.Abs(v) >= 1f ? v.ToString("0") : v.ToString("0.00");

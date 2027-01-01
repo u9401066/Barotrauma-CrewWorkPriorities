@@ -1,0 +1,11 @@
+{
+  "recipes": [
+    {
+      "schema": 1,
+      "mod": "neurotrauma",
+      "operation": "drain",
+      "ranks": [3, 4, 5],
+      "sha256": "519333aa34012c59c8b2c3944e61f0c7707176e2e9474c04277b6fe4724d10de"
+    }
+  ]
+}

@@ -5,6 +5,13 @@
      needsmod 要求該模組啟用，owner 要求這個物品目前確實來自指定的 Workshop 覆寫。 -->
 <Medical>
   <Pack mod="enhancedarmaments">
+    <!-- 2.1.1 Medical/drugoverrides.xml 137–181。注射器只加狀態，成功時另降缺氧血症。
+         NTCS 2.1.2 的心跳停止處置僅註冊給 adrenaline。若新版補上實際作用，就不再排除。 -->
+    <Treat item="scp_adrenaline" needsmod="neurotrauma" owner="3857459586" backed="false"
+           affliction="cardiacarrest" from="999" effect="1" kit="false" note="注射器不會解除心跳停止" />
+    <Treat item="scp_adrenaline" needsmod="neurotrauma" owner="3857459586" backed="true"
+           affliction="hypoxemia" from="10" forbids="cardiacarrest,respiratoryarrest" given="afadrenaline"
+           skill="medical:35" strict="true" effect="20" kit="false" note="成功時每秒降低 1 點缺氧血症，持續 20 秒" />
     <Treat item="scp_condenseddeusizine" needsmod="neurotrauma" owner="3857459586" fix="deusizine"
            affliction="hypoxemia,bloodloss" type="bloodloss" from="40" forbids="bloodpressure:110"
            medic="true" skill="medical:75" strict="true" effect="30" kit="false" />

@@ -19,7 +19,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 名冊]` | roster |  | no literal (printed through a variable) |
 | `[CWP 執行器]` | actuator |  | `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs`, `Board/Execution/Executor.TripGuard.cs`, `Board/Execution/Labels.cs` |
 | `[CWP 工作]` | jobs |  | no literal (printed through a variable) |
-| `[CWP 工作板]` | work board |  | `Board/Chart/HullChart.Keys.cs`, `Board/Chart/HullChart.cs`, `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs` and 16 more |
+| `[CWP 工作板]` | work board |  | `Board/Chart/HullChart.Keys.cs`, `Board/Chart/HullChart.cs`, `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs` and 17 more |
 | `[CWP 心智]` | minds |  | `Board/Minds/Minds.Console.cs`, `Board/Minds/Minds.Cost.cs`, `Board/Minds/Minds.cs` |
 | `[CWP 性格]` | personality |  | `Board/Minds/Minds.Console.cs` |
 | `[CWP 狀態]` | states |  | `Board/Machines/Tracked.cs` |
@@ -75,7 +75,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 醫療]` | medical |  | `Medical/Briefing/MedBrief.Exam.cs`, `Medical/Briefing/MedBrief.cs`, `Medical/Efficacy/Efficacy.cs`, `Medical/Knowledge/BloodTypes.Board.cs` and 11 more |
 | `[CWP 醫療回報]` | medical report |  | `Medical/Briefing/MedBrief.Deaths.cs`, `Medical/Briefing/MedBrief.cs` |
 | `[CWP 醫療補丁]` | medical patches |  | `Medical/Patches/RescuePatches.cs` |
-| `[CWP 醫藥]` | medicines |  | `Medical/Briefing/MedBrief.Slices.cs`, `Medical/Clinic/OutpostClinic.Advice.cs`, `Medical/Patches/MemoSuitable.cs`, `Medical/Supplies/MedicalCrafting.Crisis.cs` and 2 more |
+| `[CWP 醫藥]` | medicines |  | `Medical/Briefing/MedBrief.Slices.cs`, `Medical/Clinic/OutpostClinic.Advice.cs`, `Medical/Patches/MemoSuitable.cs`, `Medical/Supplies/MedicalCrafting.Crisis.cs` and 3 more |
 | `[CWP 防疫]` | infection control |  | `Combat/Husks/HuskMeds.Doses.cs`, `Combat/Husks/HuskMeds.cs` |
 
 ## Combat

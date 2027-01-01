@@ -6,11 +6,39 @@ namespace CrewWorkPriorities
     /// <summary>Getting a diving suit.</summary>
     internal sealed partial class AIObjectiveEscort
     {
+        // WatchStuck also uses noSuitUntil. A change of destination must not erase its path backoff.
+        private double missingGearUntil;
+
+        /// <summary>Only the two occupied rooms are read. Vanilla still checks the path between them for diving gear.</summary>
+        internal static bool DryEscortFloor(bool wetRoom, bool immersed, float water, float oxygen, float pressure) =>
+            !wetRoom && !immersed && water < 10f && oxygen >= 30f && pressure <= 0f;
+
+        internal static bool WalkToStation(bool connected, bool fromDry, bool toDry) => connected && fromDry && toDry;
+
+        private bool DryStationWalk(Character charge)
+        {
+            if (character.CurrentHull is not Hull from || charge?.CurrentHull is not Hull to ||
+                from.Removed || to.Removed || from.Submarine is not { Removed: false } || to.Submarine is not { Removed: false } ||
+                to.Submarine.Info?.Type is not (SubmarineType.Outpost or SubmarineType.OutpostModule)) { return false; }
+            static bool Dry(Character c, Hull h) => DryEscortFloor(h.IsWetRoom,
+                c.AnimController?.InWater != false || c.AnimController.HeadInWater, h.WaterPercentage, h.OxygenPercentage, h.LethalPressure);
+            return WalkToStation(from.Submarine == to.Submarine || from.Submarine.IsConnectedTo(to.Submarine),
+                Dry(character, from), Dry(charge, to));
+        }
+
+        /// <summary>A dry crossing can resume after a missing suit, even when the leader kept their suit on.</summary>
+        internal static bool ClearSuitWait(double now, double hold, double missingGear) => hold > now && hold == missingGear;
+
         /// <summary>Aboard our sub (or in our station joined to it), about to go out, with no suit on (pressure-proof bots and ones already suited don't).</summary>
         private bool NeedsSuit(double now)
         {
-            if (character.IsImmuneToPressure || !character.NeedsAir) { return false; }
             if (character.CurrentHull == null || !HomeScope.IsHome(character.Submarine)) { return false; }
+            if (DryStationWalk(Charge))
+            {
+                if (ClearSuitWait(now, noSuitUntil, missingGearUntil)) { noSuitUntil = suitRetry = missingGearUntil = 0.0; }
+                return false;
+            }
+            if (character.IsImmuneToPressure || !character.NeedsAir) { return false; }
             // Wearing one: a tank it lacks is the kit's (or vanilla's) to fetch.
             if (HumanAIController.HasDivingSuit(character, 0f, requireOxygenTank: false, requireSuitablePressureProtection: false)) { return false; }
             // Only for the water: not to follow the charge through a docking hatch into an outpost or another sub.
@@ -63,7 +91,7 @@ namespace CrewWorkPriorities
         private void NoSuit(double now, string why)
         {
             suitRetry = now + 30.0;
-            noSuitUntil = now + 60.0;
+            missingGearUntil = noSuitUntil = now + 60.0;
             if (Note("nosuit", now))
             {
                 Speech.Say(character, Talk.Help, Topic.Escort, $"{Charge?.DisplayName}，我找不到能用的潛水衣，沒辦法跟你出去！", $"cwpescortnosuit{character.ID}", 60f);

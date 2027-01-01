@@ -142,6 +142,8 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 if (need.Started) { continue; }
+                if (need.Kind is Kind.Supply or Kind.AmmoShare or Kind.PlayerCare &&
+                    !SpareAvailable(need.Target, new WorkKey(WorkKind.Job, need.Target.ID, (int)ErrandSource.Teamwork))) { continue; }
                 var hull = need.Target.CurrentHull ?? (need.Target.GetRootInventoryOwner() as Character)?.CurrentHull;
                 need.Job.Offer = HelpOffer(need, hull?.ID ?? 0);
                 BoardJobs.Publish(need.Job);
@@ -161,6 +163,8 @@ namespace CrewWorkPriorities
             var target = need.Target;
             if (target.Removed) { return Appraisal.Blocked("東西不見了"); }
             if (bot == need.Client) { return Appraisal.Blocked("是要幫的人"); }
+            if (need.Kind is Kind.Supply or Kind.AmmoShare or Kind.PlayerCare &&
+                !SpareAvailable(target, need.Job.Offer.Key)) { return Appraisal.Blocked(AcceptWords(need.Kind)); }
             string why = HelperUnfit(bot);
             if (why == null && need.Kind == Kind.ClearPath && !WorldState.HasHands(bot, both: true)) { why = "手不空"; }
             if (why == null && need.Accept != null && !need.Accept(bot)) { why = AcceptWords(need.Kind); }
@@ -249,15 +253,18 @@ namespace CrewWorkPriorities
         {
             var spare = need.Target;
             var client = need.Client;
-            if (spare.GetRootInventoryOwner() is Character holder && holder != helper) { return null; }
+            var key = need.Job.Offer.Key;
+            if (!SpareAvailable(spare, key)) { return null; }
             return new Actuation
             {
                 Make = (l, manager) =>
                 {
+                    if (!SpareAvailable(spare, key) || !SupplySource.Claim(spare, key)) { return null; }
                     var objective = new AIObjectiveHandOver(helper, manager, spare, client, need.Priority);
                     // 2.22.10.2 review (spec-9): the start and the end lines name the same item #id.
                     Start(need.Kind, need.Key, helper, client, spare, objective, $"{need.What} {SupplySource.Name(spare)}", need.Hold, GameClock.Now, board: true);
-                    if (!manager.Objectives.Contains(objective)) { return null; }
+                    if (!manager.Objectives.Contains(objective)) { SupplySource.Unclaim(spare, key); return null; }
+                    SupplySource.Watch(objective, helper, spare, key);
                     need.Started = true;
                     Log.Key(LogArea.Board, $"[CWP 協作] {KindNames[(int)need.Kind]}：{client.Name} {need.Because}（{Room(client)}）→ {helper.Name} 拿 {SupplySource.Name(spare)} 送過去（工作板）", Color.LightBlue);
                     if (need.Kind == Kind.PlayerCare) { SayBrings(need, helper); }
@@ -265,6 +272,7 @@ namespace CrewWorkPriorities
                     return objective;
                 },
                 Abort = l => spare.Removed ? "東西沒了" : client.Removed || client.IsDead ? "要幫的人不在了" : null,
+                OnStop = (l, o) => SupplySource.Unclaim(spare, key),
             };
         }
 

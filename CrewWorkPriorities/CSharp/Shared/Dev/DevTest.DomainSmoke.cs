@@ -15,6 +15,12 @@ namespace CrewWorkPriorities
         /// <summary>Runs the domain checks on WorkBoard.Snapshot() and the live chart; each failure names the member and the task.</summary>
         private static void DomainSmoke()
         {
+            Check("全隊配對：別人的單項分數更高時不宣稱本次得分最高",
+                ClearingHouse.MatchReason(298f, 2, 299f).StartsWith("全隊配對") &&
+                ClearingHouse.MatchReason(299f, 2, 298f).StartsWith("出價最高"));
+            Check("站點：受阻剛解除，先前的空閒不算可做卻沒做",
+                Outcomes.AvailableSince(0, 191, false, 0) == 191 && Outcomes.AvailableSince(0, 251, true, 191) == 191 &&
+                Outcomes.AvailableSince(240, 251, true, 191) == 251);
             var s = WorkBoard.Snapshot();
             var graph = HullChart.Graph.Rooms.Length > 0 ? HullChart.Graph : DomainLocalChart(Submarine.MainSub);
             DomainBoardChecks(s, graph);

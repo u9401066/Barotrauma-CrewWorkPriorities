@@ -67,4 +67,16 @@
   <!-- 2.22.10 recheck 4 (r4a-2): someone could go, but the board found it not worth it now: no gain now / the stock is the largest cost. -->
   <cwpline.why.notnow>пока не срочно</cwpline.why.notnow>
   <cwpline.why.costly>уйдут редкие припасы</cwpline.why.costly>
+  <cwpline.assault.station>вражеская станция</cwpline.assault.station>
+  <cwpline.assault.ship>вражеская подлодка</cwpline.assault.ship>
+  <cwpline.assault.hold> Подождите проверки рисков и вахты.</cwpline.assault.hold>
+  <cwpline.assault.check> Перед выходом проверьте состав и путь назад.</cwpline.assault.check>
+  <cwpline.assault.issue> Не хватает [n] компл. Проверьте оружие и запасные боеприпасы.</cwpline.assault.issue>
+  <cwpline.assault.suggest> Предлагаю в охрану [names]. Жду приказа.</cwpline.assault.suggest>
+  <cwpline.assault.brief>[who], цель — [site]. Охрана [have]/[need]. В арсенале оружия [guns] ед. (заряжено [ready]), патронов [rounds], магазинов [mags]. Можно снарядить ещё [sets] чел. Не проверено боеприпасов [unknown] ед.[hold][tip]</cwpline.assault.brief>
+  <cwpline.assault.suit> Сначала наденьте скафандр для этой глубины.</cwpline.assault.suit>
+  <cwpline.assault.air> Проверьте кислород и оставьте запас на обратный путь.</cwpline.assault.air>
+  <cwpline.assault.armor> Советую усилить защиту корпуса.</cwpline.assault.armor>
+  <cwpline.assault.helmet> Советую надеть шлем.</cwpline.assault.helmet>
+  <cwpline.assault.gun> Держите наготове оружие и подходящие боеприпасы.</cwpline.assault.gun>
 </infotexts>

@@ -67,4 +67,16 @@
   <!-- 2.22.10 recheck 4 (r4a-2): someone could go, but the board found it not worth it now: no gain now / the stock is the largest cost. -->
   <cwpline.why.notnow>算起來還不急</cwpline.why.notnow>
   <cwpline.why.costly>要用掉的物資太珍貴</cwpline.why.costly>
+  <cwpline.assault.station>敵對站點</cwpline.assault.station>
+  <cwpline.assault.ship>敵船</cwpline.assault.ship>
+  <cwpline.assault.hold>先暫緩，請核對風險與留守。</cwpline.assault.hold>
+  <cwpline.assault.check>出發前請點名，確認撤回路線。</cwpline.assault.check>
+  <cwpline.assault.issue>公庫還缺 [n] 套，請核對槍枝和相容備彈。</cwpline.assault.issue>
+  <cwpline.assault.suggest>建議由 [names] 擔任護衛，等您下令。</cwpline.assault.suggest>
+  <cwpline.assault.brief>[who]，[site]行動，護衛已編 [have]/[need] 人。公庫有槍 [guns] 把（已裝 [ready]），[rounds] 發、[mags] 匣，可再配 [sets] 人，另有 [unknown] 件供彈未確認。[hold][tip]</cwpline.assault.brief>
+  <cwpline.assault.suit>請先穿好適合深度的潛水服。</cwpline.assault.suit>
+  <cwpline.assault.air>請確認供氧並預留返航用量。</cwpline.assault.air>
+  <cwpline.assault.armor>建議加強軀幹防護。</cwpline.assault.armor>
+  <cwpline.assault.helmet>建議先戴好頭盔。</cwpline.assault.helmet>
+  <cwpline.assault.gun>請確認武器和相容備彈都在手邊。</cwpline.assault.gun>
 </infotexts>

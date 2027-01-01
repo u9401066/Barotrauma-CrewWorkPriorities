@@ -118,7 +118,7 @@ namespace CrewWorkPriorities
         internal static int TellAlert(Character speaker, IReadOnlyList<(Kind Kind, Entity Target)> facts, out string told)
         {
             told = "";
-            if (!Enabled || speaker == null || facts == null || facts.Count == 0) { return 0; }
+            if (!Enabled || !CanReport(speaker) || facts == null || facts.Count == 0) { return 0; }
             if (crew.Count == 0) { GatherCrew(); }
             ChatMessage.CanUseRadio(speaker, out var radio);
             var heard = new HashSet<Character>();
@@ -126,11 +126,15 @@ namespace CrewWorkPriorities
             foreach (var (kind, target) in facts)
             {
                 if (target == null || target.Removed) { continue; }
+                if (kind == Kind.Intruder && !Known(kind, target)) { continue; }
                 if (!events.TryGetValue((kind, target), out var e))
                 {
                     Touch(kind, target, HullOf(target), target.WorldPosition, 0f);
                     e = events[(kind, target)];
                 }
+                // A status relay cannot turn a mute witness's private sighting into a radio report.
+                // The alert has its own casualty list, independent of witness reports.
+                if (kind != Kind.Patient && !e.Broadcast && !e.Knowers.Any(CanReport)) { continue; }
                 bool fresh = e.Knowers.Add(speaker);
                 int n = Tell(speaker, e, radio, heard);
                 if (radio != null) { e.Broadcast = e.Radioed = true; }

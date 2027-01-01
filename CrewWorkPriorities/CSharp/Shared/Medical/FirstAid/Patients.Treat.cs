@@ -149,7 +149,7 @@ namespace CrewWorkPriorities
         private static void AskCover(Character bot, Character p, in WorkOffer treat, double now)
         {
             if (Minds.Strength <= 0f || !WorkBoard.IsOn(WorkKind.Cover) || p.CurrentHull is not Hull hull) { return; }
-            if (!WorldState.Intruders.Any(x => (x.CurrentHull ?? x.AnimController?.CurrentHull) == hull && Awareness.Knows(bot, Awareness.Kind.Intruder, x))) { return; }
+            if (!WorldState.Intruders.Any(x => Awareness.KnowsIntruderAt(bot, x, hull))) { return; }
             Minds.KeepCover(bot, treat, now);
             if (coverSaid.TryGetValue((bot.ID, hull.ID), out double said) && now - said < 60.0) { return; }
             if (coverSaid.Count > 64) { coverSaid.Clear(); }

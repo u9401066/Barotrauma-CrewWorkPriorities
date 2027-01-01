@@ -27,6 +27,11 @@ namespace CrewWorkPriorities
 
         private static bool StandbyOn => WorkBoard.IsOn(WorkKind.Standby);
 
+        /// <summary>Only a present hand on an active damage reserve may be counted as standing by.</summary>
+        internal static bool OnDamageReserve(BoardLease lease) =>
+            lease != null && lease.Live && lease.Kind == WorkKind.Standby && lease.Key.Sub == 1 &&
+            lease.State != LeaseState.Parked && lease.Bot is Character bot && !bot.Removed && !bot.IsDead && !bot.IsIncapacitated;
+
         /// <summary>
         /// The damage reserve on the board during battle stations: keys (Standby, 1..k, 1), the ones above k resolved; with
         /// the kind on, a journal line whenever its holders change.
@@ -49,7 +54,7 @@ namespace CrewWorkPriorities
             if (!StandbyOn) { return; }
             try
             {
-                var names = Leases.All().Where(l => l.Kind == WorkKind.Standby && l.Key.Sub == 1 && l.Bot != null).Select(l => l.Bot.Name).OrderBy(n => n).ToList();
+                var names = Leases.All().Where(OnDamageReserve).Select(l => l.Bot.Name).OrderBy(n => n).ToList();
                 string note = k == 0 ? null : names.Count == 0 ? "沒有人（大家都在忙）" : string.Join("、", names);
                 if (note != null && note != reserveNote) { Journal.Note(Journal.Board, $"待命（損管）：{note}"); }
                 reserveNote = note;

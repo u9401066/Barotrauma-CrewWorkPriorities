@@ -67,4 +67,16 @@
   <!-- 2.22.10 recheck 4 (r4a-2): someone could go, but the board found it not worth it now: no gain now / the stock is the largest cost. -->
   <cwpline.why.notnow>aún no es urgente</cwpline.why.notnow>
   <cwpline.why.costly>se gastarían suministros escasos</cwpline.why.costly>
+  <cwpline.assault.station>puesto hostil</cwpline.assault.station>
+  <cwpline.assault.ship>submarino enemigo</cwpline.assault.ship>
+  <cwpline.assault.hold> Espera a que revisemos los riesgos y la guardia.</cwpline.assault.hold>
+  <cwpline.assault.check> Antes de salir, pasa lista y confirma la ruta de regreso.</cwpline.assault.check>
+  <cwpline.assault.issue> Faltan [n] equipos. Revise las armas y la munición de reserva.</cwpline.assault.issue>
+  <cwpline.assault.suggest> Propongo a [names] como escolta. Espero órdenes.</cwpline.assault.suggest>
+  <cwpline.assault.brief>[who], informe sobre el [site]. Escoltas asignados [have]/[need]. Armería con [guns] armas ([ready] cargadas), [rounds] cartuchos y [mags] cargadores. Podemos equipar a [sets] más. Munición sin verificar [unknown].[hold][tip]</cwpline.assault.brief>
+  <cwpline.assault.suit> Ponte un traje adecuado para esta profundidad.</cwpline.assault.suit>
+  <cwpline.assault.air> Comprueba el oxígeno y guarda suficiente para volver.</cwpline.assault.air>
+  <cwpline.assault.armor> Conviene reforzar la protección del torso.</cwpline.assault.armor>
+  <cwpline.assault.helmet> Ponte el casco.</cwpline.assault.helmet>
+  <cwpline.assault.gun> Ten a mano un arma y munición compatible.</cwpline.assault.gun>
 </infotexts>

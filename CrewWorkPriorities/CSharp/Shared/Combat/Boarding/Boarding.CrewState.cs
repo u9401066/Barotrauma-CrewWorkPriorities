@@ -15,6 +15,7 @@ namespace CrewWorkPriorities
         private sealed class CrewState : ModuleState
         {
             public const int Slot = 16;
+            public readonly AssaultWatch brief = new AssaultWatch();
             public readonly Dictionary<Character, Kit> kits = new Dictionary<Character, Kit>();
             public readonly Dictionary<Character, (double At, bool Armed)> armed = new Dictionary<Character, (double, bool)>();
             public readonly Dictionary<int, double> overSince = new Dictionary<int, double>();

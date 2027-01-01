@@ -136,7 +136,7 @@ namespace CrewWorkPriorities
         {
             if (bot?.Inventory is not CharacterInventory || blocker == null || blocker.Removed) { return false; }
             // A bag with things in it isn't stuffed into another bag.
-            if (blocker.HasTag(MobileContainer) || blocker.AllowedSlots.Contains(InvSlotType.Bag)) { return false; }
+            if (Pockets.Pocket(blocker, null) != null || blocker.HasTag("mobilecontainer".ToIdentifier()) || blocker.AllowedSlots.Contains(InvSlotType.Bag)) { return false; }
             string how = null;
             if (Pockets.TryPack(bot, blocker)) { how = $"收進 {blocker.Container?.Name}"; }
             else if (blocker.AllowedSlots.Contains(InvSlotType.Any) && Pockets.PackOne(bot, wanted, blocker) is Item moved)

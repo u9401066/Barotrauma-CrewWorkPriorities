@@ -26,6 +26,7 @@ namespace CrewWorkPriorities
                 bool blocked = now - post.ZeroSince >= BlockedTime;
                 bool dry = TurretAmmo.IsDry(post.Gun.Item);
                 string reason = !WorldState.IsAvailable(bot) || !Config.IsManagedBot(bot) ? "無法行動"
+                    : Facts.Reserved(bot) ? "其他模組已保留船員"
                     : manager != null && Escort.HasActiveOrders(manager) ? "收到玩家指令"
                     // Badly hurt, or unfit by Neurotrauma's signs at any vitality: off the gun, to the medic.
                     : Casualty.IsWounded(bot) || Triage.OffDuty(bot) ? $"傷勢嚴重（{Triage.SignsText(bot) ?? $"生命 {AIObjectiveRescueAll.GetVitalityFactor(bot):0}%"}），先去治療"
@@ -55,6 +56,12 @@ namespace CrewWorkPriorities
             wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g) && FieldsOfFire.Asked(g)));
             // 2.20.7: also the turrets that can aim at the lead threat, at any distance (manned before it comes in).
             if (FreshLead) { wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g) && CoversLead(g, 0f))); }
+            // A temporary order fills otherwise idle posts after live threats and requests for cover.
+            if (Mustering(now) && !balanced && DamageControl.Level < 2)
+            {
+                wanted.AddRange(guns.Where(g => !wanted.Contains(g) && Manable(g) && FieldsOfFire.CanShoot(g))
+                    .OrderBy(g => TurretAmmo.IsEmpty(g.Item)));
+            }
             // B4 (2.26.0): a gunner whose turret nothing is in the arc of any more keeps it for ColdTime, and must not use up the
             // place of one that can reach the enemy: a gun stood empty for 7 to 12 s on 12-23. Not while damage control needs the hands.
             int warm = !balanced && DamageControl.Level == 0 ? posts.Values.Count(p => !wanted.Contains(p.Gun) && Warm(p.Gun, now)) : 0;
@@ -67,6 +74,8 @@ namespace CrewWorkPriorities
                 target = BalancedTarget(target);
                 reserve = Math.Max(0, crew.Count - target);
             }
+            // The planner may keep extra posts briefly to avoid churn. They are not extra obligations.
+            Mine.stationGoal = target;
             // Fewer posts needed: only once that has lasted a few seconds (or the repairs are critical), no ping-pong.
             if (posts.Count <= target) { excessSince = double.NaN; }
             else if (double.IsNaN(excessSince)) { excessSince = now; }
@@ -221,6 +230,7 @@ namespace CrewWorkPriorities
 
         private static void ReleasePosts(string reason)
         {
+            Mine.stationGoal = null;
             NotePostStakes();
             ResolveGuns();
             PublishReserve(0);

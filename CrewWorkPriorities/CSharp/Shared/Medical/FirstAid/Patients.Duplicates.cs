@@ -8,8 +8,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// One patient, one caregiver (2.21.1, R-03, a check only): once a second, for every Treat lease that isn't parked, the
     /// other paths that may send someone else to the same patient: the wounded bot walking to its caregiver
-    /// (Casualty.Partner's fallback to Casualty.Caregiver), the walk to a bed judged by the nearest caregiver
-    /// (Surgery.Walk: Casualty.Caregiver(c) ?? c), and another bot treating them that isn't a designed assist (the free
+    /// (Casualty.Partner's fallback to Casualty.Caregiver), and another bot treating them that isn't a designed assist (the free
     /// medic of MedicDuty.HasFreeMedicFor, a first-aider). Two for more than 5 s: one audit line per patient per round.
     /// </summary>
     internal static partial class Patients
@@ -40,7 +39,7 @@ namespace CrewWorkPriorities
             int n = 0, leases = 0;
             foreach (var lease in Leases.All())
             {
-                if (lease == null || lease.Kind != WorkKind.Treat || lease.State == LeaseState.Parked || lease.Bot is not Character holder) { continue; }
+                if (lease == null || lease.Kind != WorkKind.Treat || lease.Key.Sub != 0 || OpenWork.CareHolder(lease) is not Character holder) { continue; }
                 leases++;
                 var p = PatientOf(lease);
                 if (p == null || p.Removed || p.IsDead) { continue; }
@@ -71,21 +70,20 @@ namespace CrewWorkPriorities
             {
                 yield return (partner, "傷兵後送去找的照顧者：Casualty.Caregiver 退回");
             }
-            if (Surgery.Walking(p) && Casualty.Caregiver(p) is Character judge && judge != holder)
-            {
-                yield return (judge, "走去病床時判斷的照顧者：Surgery.Walk");
-            }
+            // A walk to bed is the patient's own objective. AwakeNeed borrows a medic's knowledge for the
+            // assessment only. If that medic also runs a rescue, the same target check below still catches it.
             foreach (var c in Character.CharacterList)
             {
-                if (c == p || c == holder || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai || MedicDuty.RescueTarget(ai) != p) { continue; }
-                // Designed: a player's first-aid order, the proximity net's assist on a life, a carrier or a drag to a bed.
-                if (ai.ObjectiveManager.HasOrder<AIObjectiveRescueAll>() || (LifeAtStake(p) && Near(c, p)) || Surgery.Dragging(c, p) ||
-                    Leases.Holder(new WorkKey(WorkKind.Carry, p.ID))?.Bot == c)
-                {
-                    continue;
-                }
+                if (c == holder || !CompetingRescue(c, p)) { continue; }
                 yield return (c, WorldState.IsCaregiver(c) && MedicDuty.FreeFor(c, p) ? "空閒的醫官也去救：MedicDuty.HasFreeMedicFor" : "另一個 bot 也在救：急救規則");
             }
         }
+
+        /// <summary>A second autonomous rescue of this patient, excluding orders, emergency assistance and transfers.</summary>
+        internal static bool CompetingRescue(Character c, Character p) =>
+            p != null && c != p && Config.IsManagedBot(c) && !c.IsIncapacitated && c.AIController is HumanAIController ai &&
+            MedicDuty.RescueTarget(ai) == p && !ai.ObjectiveManager.HasOrder<AIObjectiveRescueAll>() &&
+            !(LifeAtStake(p) && Near(c, p)) && !Surgery.Dragging(c, p) &&
+            OpenWork.CareHolder(Leases.Holder(new WorkKey(WorkKind.Carry, p.ID))) != c;
     }
 }

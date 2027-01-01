@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
             /// <summary>Use the same lookup as the report, with bans, skill, contraindications and overdose protection.</summary>
             private bool StillIndicated()
             {
-                if (examining || CrewStock(Patient, Medicine) != 1 || !HasProblem()) { return false; }
+                if (examining || CrewStock(Patient, Medic, Medicine) != 1 || !HasProblem()) { return false; }
                 var health = Patient.CharacterHealth;
                 examining = true;
                 try
@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
             chart.Declined?.RemoveWhere(a => a.Strength <= 0f || !patient.CharacterHealth.GetAllAfflictions().Contains(a));
             foreach (var f in found)
             {
-                if (!Candidate(f) || chart.Declined?.Contains(f.Affliction) == true || CrewStock(patient, f.Item) != 1) { continue; }
+                if (!Candidate(f) || chart.Declined?.Contains(f.Affliction) == true || CrewStock(patient, medic, f.Item) != 1) { continue; }
                 var item = MedStock.Of(f.Item).FirstOrDefault(i => i.Prefab.Identifier == f.Item && MedicalKnowledge.InStock(i));
                 if (item == null) { continue; }
                 var dose = new DoseChoice(patient, medic, f, item);

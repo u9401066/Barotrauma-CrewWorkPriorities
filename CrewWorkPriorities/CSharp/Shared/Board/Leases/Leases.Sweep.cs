@@ -41,6 +41,11 @@ namespace CrewWorkPriorities
                 End(lease, LeaseEnd.Reset, "持有者不在了", silent: true, EndCause.Unfit, Audit.Mechanism.Sweep);
                 return;
             }
+            if (Facts.Reserved(bot))
+            {
+                End(lease, LeaseEnd.Released, "其他模組已保留船員", silent: false, EndCause.Handed, Audit.Mechanism.Sweep);
+                return;
+            }
             // 2.22.10 audit (departure-1): a job granted on its own free test without the Unfit claim (the departure recall's
             // walk aboard) keeps a wounded holder; being downed still ends it below. Audit 2 (a2a-1): the job is found by its
             // lease or key, not by Plan (the clearing's Grant sets Plan to the boxed Appraisal for a board-solved Job).

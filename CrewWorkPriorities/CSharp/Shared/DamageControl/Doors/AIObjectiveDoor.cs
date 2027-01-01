@@ -189,6 +189,9 @@ namespace CrewWorkPriorities
         /// <summary>The door is where the job wants it: passable in the stuck mode, open in <see cref="Opens"/> mode, else closed.</summary>
         private bool Done => Stuck != null ? Door.CanBeTraversed : Opens ? Door.IsOpen : Door.IsClosed;
 
+        /// <summary>Recheck recovery at the button. Water, fire or a conflicting close can appear after the last board tick.</summary>
+        internal bool MayReopen() => Opens && Door.IsClosed && (stillNeeded?.Invoke() ?? true);
+
         public override void Act(float deltaTime)
         {
             if (Stuck != null)
@@ -224,6 +227,7 @@ namespace CrewWorkPriorities
                     return;
                 }
                 WaitingSince = double.NaN;
+                if (Opens && !MayReopen()) { return; }
                 // A button wired to set_state may only open the door.
                 if (presses++ >= MaxPresses)
                 {

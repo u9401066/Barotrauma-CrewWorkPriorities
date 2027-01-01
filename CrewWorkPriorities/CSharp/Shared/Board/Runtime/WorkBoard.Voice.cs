@@ -91,8 +91,6 @@ namespace CrewWorkPriorities
                 leftAt = now;
                 text = Lines.Get("board.left", "人手不足！[left]我先放著。[rest]", ("left", waitWords), ("rest", main));
             }
-            Journal.Note(Journal.Hands, $"無線電：{speaker.Name} 說「{text}」｜說話的人：{how}{(left ? "｜含「先放著」（新的危急工作）" : "")}");
-            Audit.Count(Audit.Mechanism.Backlog, "說話的人：" + by);
             float gap = Settings.BacklogGap;
             var who = speaker;
             // 2.22.4 recheck (r2a-1, r2a-7; r3a-1, r3a-2): a delivered "nobody can get away" line for a breach or fire stands for
@@ -102,11 +100,25 @@ namespace CrewWorkPriorities
             Defer(who, () =>
             {
                 if (nobody && firstUnstaffed && IncidentBook.VoicesFor(said)) { return; }
-                if (!Speech.Say(who, Talk.Help, Topic.Board, text, "cwpbacklog", gap, crew: true)) { return; }
+                var words = BacklogWords(critical, main, text);
+                if (words == null || !Speech.Say(who, Talk.Help, Topic.Board, words, "cwpbacklog", gap, crew: true)) { return; }
+                Journal.Note(Journal.Hands, $"無線電：{who.Name} 說「{words}」｜說話的人：{how}{(left && words == text ? "｜含「先放著」（新的危急工作）" : "")}");
+                Audit.Count(Audit.Mechanism.Backlog, "說話的人：" + by);
                 // Asked only now: a line that was dropped asked nobody.
                 if (asked != null) { PlayerAsked(asked); }
                 if (nobody) { IncidentBook.BoardSaid(said); }
             });
+        }
+
+        /// <summary>At delivery, drop a stale primary call or just its preamble if another patient is already receiving care.</summary>
+        internal static string BacklogWords(IReadOnlyList<WorkOffer> critical, string main, string text)
+        {
+            if (OpenWork.TreatmentHand(critical[0]) != null) { return null; }
+            for (int i = 1; i < critical.Count && main != text; i++)
+            {
+                if (OpenWork.TreatmentHand(critical[i]) != null) { return main; }
+            }
+            return text;
         }
 
         /// <summary>The forecast's Late row of a task (null: none).</summary>

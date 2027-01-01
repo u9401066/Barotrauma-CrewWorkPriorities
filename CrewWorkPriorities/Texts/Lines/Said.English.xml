@@ -2,6 +2,10 @@
 <!-- 2.24.0: the crew's lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="English" nowhitespace="false">
+  <!-- App/BoardKinds.Goals.cs -->
+  <cwptext.3cd24b4a>Waiting for a nest removal team</cwptext.3cd24b4a>
+  <cwptext.841b0f73>Waiting for flood isolation to end</cwptext.841b0f73>
+  <cwptext.ab069631>Waiting for the gear change</cwptext.ab069631>
   <!-- App/BoardKinds.Logistics.cs -->
   <cwptext.9e7d1a1c>Face-to-face conversation</cwptext.9e7d1a1c>
   <!-- App/Incidents/EnemyVessel.cs -->
@@ -113,6 +117,7 @@
   <cwptext.378a6292>whoever asked is down or gone</cwptext.378a6292>
   <cwptext.861274a2>over 60 seconds</cwptext.861274a2>
   <cwptext.a4c87742>whoever asked is no longer doing it</cwptext.a4c87742>
+  <cwptext.d6998f4c>Cover position changed</cwptext.d6998f4c>
   <cwptext.fe3ca57b>cover [0] ([1])</cwptext.fe3ca57b>
   <!-- Board/Minds/Minds.Tick.cs -->
   <cwptext.69c02f52>the minds are off</cwptext.69c02f52>
@@ -502,6 +507,7 @@
   <cwptext.3d9c1d76>fighting</cwptext.3d9c1d76>
   <cwptext.5f80a93c>busy with something more important</cwptext.5f80a93c>
   <cwptext.87fdf4d0>can't reach the loader</cwptext.87fdf4d0>
+  <cwptext.cc8bacc0>Has orders or a patient to care for</cwptext.cc8bacc0>
   <cwptext.d8ba70ee>someone else is bringing it</cwptext.d8ba70ee>
   <cwptext.f2eec52c>bring ammo: [0]</cwptext.f2eec52c>
   <!-- Combat/Turrets/TurretAmmo.Runner.cs -->
@@ -993,14 +999,12 @@
   <cwptext.b419f061>too many enemies ([0])</cwptext.b419f061>
   <!-- Escort/Objective/AIObjectiveEscort.Evaluate.cs -->
   <cwptext.3e725f1d>Got it! I'm your [0], getting my gear first.</cwptext.3e725f1d>
+  <cwptext.411a76e7>[0], I'll follow you out as your [1][2].</cwptext.411a76e7>
   <cwptext.55acccab>[0], I'm with you ([1]).</cwptext.55acccab>
   <cwptext.6cef4074>We're back, I'll put away the [0] things I brought.</cwptext.6cef4074>
   <cwptext.9bb4f878> (not aboard or out of reach: [0])</cwptext.9bb4f878>
-  <cwptext.e61caca0>[0], your [1] is ready[2], I'll follow when you head out.</cwptext.e61caca0>
   <!-- Escort/Objective/AIObjectiveEscort.Field.cs -->
   <cwptext.11c45078>[0], I'm stuck in [1], working on it!</cwptext.11c45078>
-  <!-- Escort/Objective/AIObjectiveEscort.Follow.cs -->
-  <cwptext.f3ca59e6>[0], I can't find a usable suit, I can't come with you!</cwptext.f3ca59e6>
   <!-- Escort/Objective/AIObjectiveEscort.Formation.cs -->
   <cwptext.1ce98c90>[0] enemies (the nearest is [1])</cwptext.1ce98c90>
   <cwptext.26f942fd>they're gone</cwptext.26f942fd>
@@ -1032,6 +1036,8 @@
   <cwptext.80f9023f>Bag's full, no room for the ore here. If you want it on the sub, give me the mining order.</cwptext.80f9023f>
   <cwptext.b5fc8378>I have no cutter, so I can't help with ore, but I can pick plants by hand.</cwptext.b5fc8378>
   <cwptext.bd6e0d11>My [0] is out of [1], I can't cut ore.</cwptext.bd6e0d11>
+  <!-- Escort/Objective/AIObjectiveEscort.Suit.cs -->
+  <cwptext.f3ca59e6>[0], I can't find a usable suit, I can't come with you!</cwptext.f3ca59e6>
   <!-- Escort/Objective/AIObjectiveEscort.Threats.cs -->
   <cwptext.0172b725>[0] has paralysis poison, [1] we have no antidote with us and the sub is [2] m away. Back to the sub, now!</cwptext.0172b725>
   <cwptext.0b79b8d9>Look out! [1], [0]!</cwptext.0b79b8d9>
@@ -1734,6 +1740,7 @@
   <cwptext.61c69384>[0] is blocking the way, I'll move it.</cwptext.61c69384>
   <!-- Logistics/Storage/Storage.Access.cs -->
   <cwptext.17c459d4>[0] is about to wear it</cwptext.17c459d4>
+  <cwptext.1d059ced>Someone is already fetching supplies</cwptext.1d059ced>
   <cwptext.3a37039c>every cabinet for it is full or can't be opened; free a place or open one first</cwptext.3a37039c>
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwptext.0523fd31>for sale: [0]</cwptext.0523fd31>
@@ -1761,8 +1768,11 @@
   <!-- Logistics/Storage/Storage.Refill.cs -->
   <cwptext.0bb1e9dd>needs power and a link to an oxygen generator or vent</cwptext.0bb1e9dd>
   <cwptext.2115226a>broken or under water</cwptext.2115226a>
+  <cwptext.7fa9c4f0>Oxygen flow blocked</cwptext.7fa9c4f0>
   <cwptext.847b2e4e>needs a link to an oxygen generator or vent</cwptext.847b2e4e>
+  <cwptext.a0829939>Low voltage at both the tank shelf and the oxygen generator</cwptext.a0829939>
   <cwptext.cdac5c56>needs power</cwptext.cdac5c56>
+  <cwptext.e3fed053>Low voltage at the oxygen generator</cwptext.e3fed053>
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwptext.0f4a7aff>Putting the [0] together in one cabinet.</cwptext.0f4a7aff>
   <cwptext.34bae664>[0] is nearly spent, taking it away for [1].</cwptext.34bae664>
@@ -1924,8 +1934,8 @@
   <cwptext.60d3b12e>an integration says bots don't use it this way</cwptext.60d3b12e>
   <cwptext.6d559a52>across the dock, on its way</cwptext.6d559a52>
   <cwptext.78050e03>the station's</cwptext.78050e03>
-  <cwptext.7d566c19>nothing usable on me or within reach aboard: [0]</cwptext.7d566c19>
   <cwptext.7db2c39f>it doesn't reduce this affliction</cwptext.7db2c39f>
+  <cwptext.8508865f>Treatment conditions have changed. Waiting for reassessment.</cwptext.8508865f>
   <cwptext.c43630a6>the blood type isn't tested, so O- only, and none can be had aboard</cwptext.c43630a6>
   <cwptext.c448fcf3>lying next to a hazard</cwptext.c448fcf3>
   <cwptext.d3019fae>no known treatment[0]</cwptext.d3019fae>
@@ -2299,7 +2309,7 @@
   <cwptext.99d994d2>carries a health scanner</cwptext.99d994d2>
   <!-- Medical/Supplies/MedicalCrafting.Board.cs -->
   <cwptext.12e951b7>with a patient or on a round (nothing the patient needs now)</cwptext.12e951b7>
-  <cwptext.5304213c>medical supplies: make or fetch</cwptext.5304213c>
+  <cwptext.2fcf3e02>The assigned medic or the patient’s medication needs have changed</cwptext.2fcf3e02>
   <cwptext.e241ea02>not a medic aboard</cwptext.e241ea02>
   <cwptext.e9ad30cf>can't get to the fabricator</cwptext.e9ad30cf>
   <cwptext.f56b42f3>no fabricator</cwptext.f56b42f3>
@@ -2314,6 +2324,8 @@
   <cwptext.b3dc5172>this one is too slow at it</cwptext.b3dc5172>
   <cwptext.b7490b67>is the patient</cwptext.b7490b67>
   <cwptext.dfe14edb>busy saving someone or the sub</cwptext.dfe14edb>
+  <!-- Medical/Supplies/MedicalCrafting.Jobs.cs -->
+  <cwptext.d3f910f7>Collect</cwptext.d3f910f7>
   <!-- Medical/Supplies/MedicalCrafting.Plans.cs -->
   <cwptext.05706983>the fabricator's output is full (someone has to empty it)</cwptext.05706983>
   <cwptext.431d669a>We're short of [0], I'll make one.</cwptext.431d669a>
@@ -2321,6 +2333,10 @@
   <cwptext.8977b27a> (still working out how to make it)</cwptext.8977b27a>
   <!-- Medical/Supplies/MedicalCrafting.Salvage.cs -->
   <cwptext.1ab17c14>[0] needs [1], I'll scrap [2] for it.</cwptext.1ab17c14>
+  <!-- Medical/Supplies/MedicalCrafting.Standby.cs -->
+  <cwptext.11c97f34>Make one batch of</cwptext.11c97f34>
+  <cwptext.5304213c>medical supplies: make or fetch</cwptext.5304213c>
+  <cwptext.9b6a24d9>Medication for patient: [0] [1]</cwptext.9b6a24d9>
   <!-- Medical/Supplies/MedicalCrafting.cs -->
   <cwptext.a2b925d7>waited too long</cwptext.a2b925d7>
   <!-- Medical/Surgery/AIObjectiveOperate.cs -->
@@ -2725,6 +2741,17 @@
   <cwptext.649600e9>nothing to make</cwptext.649600e9>
   <cwptext.91c4cf88>the crew only makes things while docked at home (with the work board on)</cwptext.91c4cf88>
   <cwptext.db1aa080>it uses materials kept for life-saving stock (to be refilled later)</cwptext.db1aa080>
+  <!-- Work/StockTargets/StockTargets.Production.cs -->
+  <cwptext.0f75e535>A maker has taken the job</cwptext.0f75e535>
+  <cwptext.1043585d>Request production</cwptext.1043585d>
+  <cwptext.33b57e4b>Request canceled or timed out</cwptext.33b57e4b>
+  <cwptext.3ac2abd5>Request no longer valid</cwptext.3ac2abd5>
+  <cwptext.3b37436f>Waiting for the requester to collect it</cwptext.3b37436f>
+  <cwptext.43f50983>Make [1] for [0]</cwptext.43f50983>
+  <cwptext.4e3f014e>Skill, quality or recipe requirements unmet</cwptext.4e3f014e>
+  <cwptext.5b4111c1>Giving another crew member a chance to take over</cwptext.5b4111c1>
+  <cwptext.9ee96450>Collect [0]</cwptext.9ee96450>
+  <cwptext.a549a136>Collect</cwptext.a549a136>
   <!-- Work/StockTargets/StockTargets.Sea.cs -->
   <cwptext.76dd5294>[0] empties, [1] to recycle</cwptext.76dd5294>
   <!-- medical.xml -->

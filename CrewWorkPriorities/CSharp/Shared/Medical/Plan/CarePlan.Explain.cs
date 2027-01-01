@@ -171,10 +171,7 @@ namespace CrewWorkPriorities
             return $"{player.Name} 在處理";
         }
 
-        /// <summary>
-        /// A managed bot treats the patient at their side without the lease (vanilla's proximity or safety net; HolderGrace
-        /// gives it the lease at the next solve): a hand on the patient, not "nobody" (care-1). No allocation.
-        /// </summary>
+        /// <summary>Recognise vanilla and escort rescuers at the patient's side even before a lease arrives (care-1).</summary>
         private static bool BotAtSide(Character p)
         {
             var list = Character.CharacterList;
@@ -183,6 +180,7 @@ namespace CrewWorkPriorities
             {
                 var c = list[i];
                 if (c == null || c == p || c.Removed || c.IsDead || c.IsIncapacitated || c.AIController is not HumanAIController ai || !Config.IsManagedBot(c)) { continue; }
+                if (MedicDuty.EscortAtSide(c, p)) { return true; }
                 if (MedicDuty.RescueTarget(ai) != p) { continue; }
                 if ((c.CurrentHull != null && c.CurrentHull == p.CurrentHull) || Vector2.DistanceSquared(c.WorldPosition, p.WorldPosition) <= reach * reach) { return true; }
             }

@@ -40,11 +40,12 @@ namespace CrewWorkPriorities
                 return;
             }
             StepSelfTest();
+            NeedleGuardSelfTest();
             foreach (var (affliction, item, given) in new[]
             {
                 ("neurotrauma", "mannitol", "afmannitol"), ("heartdamage", "thiamine", "afthiamine"),
                 ("bloodloss", "antibloodloss1", "afsaline"), ("bloodloss", "ringerssolution", "afringerssolution"),
-                ("fracturedextremity", "gypsum", "plastercast"), ("pneumothorax", "needle", "needlec"),
+                ("fracturedextremity", "gypsum", "plastercast"),
                 ("fracturedribs", "antibleeding1", "bandaged"), ("dislocation", "antibleeding1", "bandaged"),
             })
             {

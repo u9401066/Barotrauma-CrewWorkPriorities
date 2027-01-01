@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
                     bots.Add(c);
                     rows.Add(BotRow(c, manager, out var signals));
                     Hold(c, signals, now);
-                    if (WorldState.IsAble(c) && (signals & (Signals.Unfit | Signals.Ordered)) == 0) { hands++; }
+                    if (WorldState.IsAble(c) && (signals & (Signals.Unfit | Signals.Ordered)) == 0 && !Facts.Unavailable(c)) { hands++; }
                 }
                 else if (PlayerWatch.IsHuman(c) && c.OnOurTeam())
                 {
@@ -160,7 +160,7 @@ namespace CrewWorkPriorities
                 int n = 0;
                 foreach (var c in Character.CharacterList)
                 {
-                    if (!Config.IsManagedBot(c) || !WorldState.IsAble(c) || Unfit(c)) { continue; }
+                    if (!Config.IsManagedBot(c) || !WorldState.IsAble(c) || Unfit(c) || Facts.Unavailable(c)) { continue; }
                     if ((c.AIController as HumanAIController)?.ObjectiveManager is AIObjectiveManager m && Ordered(m)) { continue; }
                     n++;
                 }

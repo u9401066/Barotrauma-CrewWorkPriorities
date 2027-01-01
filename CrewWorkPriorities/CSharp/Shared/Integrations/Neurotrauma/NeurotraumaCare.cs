@@ -62,8 +62,9 @@ namespace CrewWorkPriorities
 
         /// <summary>NT CS XML/Afflictions/Surgical.xml applies a periodic stun to bots with an open incision.
         /// Its source is the one who opened it, even if another medic has since taken over.</summary>
-        internal static bool IncisionBy(Character patient, Character actor)
+        internal static bool IncisionPulse(Character patient, Character actor, Affliction effect)
         {
+            if (effect == null || effect.Identifier != "stun" || effect.Strength != 1f) { return false; }
             if (!Present || patient?.IsBot != true || actor == null || patient.CharacterHealth == null) { return false; }
             foreach (var a in patient.CharacterHealth.GetAllAfflictions())
             {

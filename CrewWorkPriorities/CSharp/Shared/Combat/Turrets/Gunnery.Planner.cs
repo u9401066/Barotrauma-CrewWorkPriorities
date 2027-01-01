@@ -106,8 +106,10 @@ namespace CrewWorkPriorities
             return result;
         }
 
-        /// <summary>A held hand whose gun is in the plan and open must stay on it.</summary>
-        private static bool Pinned(PlanHand h, IReadOnlyList<PlanGun> guns, int m) => h.Held && h.Target >= 0 && h.Target < m && guns[h.Target].Open;
+        /// <summary>A held hand keeps a reachable open gun. A blocked route must not reserve it against a relief gunner.</summary>
+        private static bool Pinned(PlanHand h, IReadOnlyList<PlanGun> guns, int m) =>
+            h.Held && h.Target >= 0 && h.Target < m && guns[h.Target].Open &&
+            (h.Walk == null || h.Target >= h.Walk.Length || !float.IsPositiveInfinity(h.Walk[h.Target]));
 
         private static int[] Solve(IReadOnlyList<PlanGun> guns, IReadOnlyList<PlanHand> hands, int n, int m, int seats, float switchCost)
         {

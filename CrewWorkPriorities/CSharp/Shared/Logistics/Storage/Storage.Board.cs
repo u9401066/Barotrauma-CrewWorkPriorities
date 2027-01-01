@@ -55,7 +55,19 @@ namespace CrewWorkPriorities
 
         /// <summary>The move can still be made: the thing where it was found, and room where it goes that nobody else is about to fill.</summary>
         private static bool StillFits(Move m) =>
-            (m.Item.Container == m.From.Item || m.Item.RootContainer == m.From.Item) && HasPlace(m.To.Container, m.Item, m.Bot);
+            Stationary(m.From) && (m.Item.Container == m.From.Item || m.Item.RootContainer == m.From.Item) && HasPlace(m.To.Container, m.Item, m.Bot);
+
+        /// <summary>If an item move started first, the floor sweep waits for the crate to be free.</summary>
+        internal static bool UsingCrate(Item crate)
+        {
+            if (!IsCrate(crate)) { return false; }
+            foreach (var move in moves)
+            {
+                if (move.Bot == null || move.Item.Removed) { continue; }
+                if (move.To.Item == crate || (move.From.Item == crate && move.Item.Container == crate)) { return true; }
+            }
+            return false;
+        }
 
         /// <summary>Moves under way (by <paramref name="bot"/>; null: by anyone).</summary>
         private static int Running(Character bot)
@@ -78,10 +90,12 @@ namespace CrewWorkPriorities
             {
                 Offer = BoardJobs.ChoreOffer(job.Item.ID, Source, label, "Storage", Settings.ReshelvePriority, WorkClass.Chore, job.From.Item.CurrentHull),
                 Appraise = (bot, offer) => Appraise(bot, move),
-                Can = bot => move.Cargo ? CargoReady(move, bot) : move.From.Item.HasAccess(bot) && move.To.Item.HasAccess(bot) && !Unreachable(bot, move.To.Item),
+                Can = bot => move.Cargo ? CargoReady(move, bot) : Stationary(move.From) && Stationary(move.To) &&
+                    move.From.Item.HasAccess(bot) && move.To.Item.HasAccess(bot) && !Unreachable(bot, move.To.Item),
                 ActFor = bot => ActFor(bot, move),
                 Wanted = () => moves.Contains(move) && (move.Bot != null || (Settings.Enabled && Settings.Reshelve && ShipMode.Gate(ShipGate.Chores) &&
-                    !move.Item.Removed && (!move.Cargo || (CargoSpace.Clearing && move.Item.Container == move.From.Item)))),
+                    !move.Item.Removed && Stationary(move.From) && Stationary(move.To) &&
+                    (!move.Cargo || (CargoSpace.Clearing && move.Item.Container == move.From.Item)))),
                 Closed = (bot, cause, why) => Closed(move, bot, cause, why),
                 Group = Group,
                 AtOnce = MaxMoves,
@@ -157,6 +171,7 @@ namespace CrewWorkPriorities
         /// <summary>One bot's cell: at the move's home place with a free pocket and access to the cabinet; the walk to it.</summary>
         private static Appraisal Appraise(Character bot, Move m)
         {
+            if (!Stationary(m.From) || !Stationary(m.To)) { return Appraisal.Blocked("整箱搬運中"); }
             if (bot.CurrentHull == null || !HomeScope.IsHome(bot.Submarine) || HomeScope.PlaceOf(bot.Submarine) != m.From.Place) { return Appraisal.Blocked("不在這個家"); }
             if (bot.Inventory is not CharacterInventory inv || !HasFreeSlot(inv)) { return Appraisal.Blocked("口袋滿了"); }
             if (m.Cargo)
@@ -180,7 +195,8 @@ namespace CrewWorkPriorities
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null || m.Bot != null || !ShipMode.Gate(ShipGate.Chores) || !moves.Contains(m)) { return null; }
             if (Running(null) >= MaxMoves || bot.Inventory is not CharacterInventory inv || !HasFreeSlot(inv) || DivingGear.OrderKeepsGear(manager)) { return null; }
-            if (!(m.Item.Container == m.From.Item || m.Item.RootContainer == m.From.Item) || !m.From.Item.HasAccess(bot) || !m.From.Item.IsInteractable(bot)) { return null; }
+            if (!Stationary(m.From) || !Stationary(m.To) || !(m.Item.Container == m.From.Item || m.Item.RootContainer == m.From.Item) ||
+                !m.From.Item.HasAccess(bot) || !m.From.Item.IsInteractable(bot)) { return null; }
             if (m.Cargo ? !CargoReady(m, bot) : !Movable(m.Item, bot, now, spent: m.Refill) || !HasPlace(m.To.Container, m.Item, bot)) { return null; }
             AIObjectiveMoveItem objective = m.Cargo ? new AIObjectiveStockMove(bot, manager, m.Item, m.To.Container)
             {
@@ -216,6 +232,7 @@ namespace CrewWorkPriorities
         private static string AbortMove(Move m)
         {
             if (m.Bot == null) { return null; }
+            if (m.Item.Container == m.From.Item && !Stationary(m.From)) { return "整箱搬運中"; }
             if (m.Cargo && m.Item.Container != m.To.Item && !CargoReady(m, m.Bot)) { return "貨架搬運條件已變"; }
             if (double.IsNaN(m.HeldSince) && m.Item.GetRootInventoryOwner() == m.Bot) { m.HeldSince = GameClock.Now; }
             if (LostPlace(m.To.Item, m.Item, m.Bot) is string lost) { return lost; }

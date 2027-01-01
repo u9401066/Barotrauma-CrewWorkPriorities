@@ -146,6 +146,11 @@ namespace CrewWorkPriorities
             var protects = Protected(asker, task.Key, task);
             var offer = CoverOffer(asker, key, room, forPlayer, protects);
             bool standing = covers.TryGetValue(asker.ID, out var old) && old.Key.Equals(key);
+            if (old != null && !standing)
+            {
+                WorkFeed.Resolve(old.Key, WorkOutcome.Gone, "掩護位置已改變");
+                covers.Remove(asker.ID);
+            }
             if (!standing)
             {
                 var need = CoverNeed(offer);
@@ -173,6 +178,10 @@ namespace CrewWorkPriorities
             try { return AskCover(asker, task, now); }
             catch (Exception e) { ModLog.Error("Minds.KeepCover", e); return false; }
         }
+
+        /// <summary>The actual job that requested this guard. The asker and the beneficiary can be different people.</summary>
+        internal static WorkKey CoveredTask(WorkKey key) =>
+            key.Kind == WorkKind.Cover && covers.TryGetValue(key.Target, out var ask) && ask.Key.Equals(key) ? ask.Task : default;
 
         /// <summary>Keeps the requests published while the asker is on its task (at most 60 s); resolves the rest.</summary>
         private static void TickCovers(double now)

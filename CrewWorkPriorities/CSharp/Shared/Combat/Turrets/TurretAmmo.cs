@@ -40,6 +40,8 @@ namespace CrewWorkPriorities
             public string Gun;
             /// <summary>2.21: its Errand lease expired (the runner hasn't been at it for the class's limit): dropped like a failed run.</summary>
             public bool Lapsed;
+            /// <summary>This run can work without combat only while a board order still needs the post.</summary>
+            public bool Preparation;
             /// <summary>2.22.7 (K4, jobswave2): the board lease it carries out (null: the old pick and its errand claim).</summary>
             public BoardLease Lease;
         }
@@ -50,7 +52,7 @@ namespace CrewWorkPriorities
             /// <summary>Loaded ammo as a share of a full load.</summary>
             public float Share;
             /// <summary>Nothing left to shoot (vanilla: no contained item above 0 condition).</summary>
-            public bool Empty;
+            public bool Empty, HasLoader, Loaded;
             /// <summary>Fresh ammo aboard for this turret (-1: not counted).</summary>
             public int Spare = -1;
             /// <summary>Any ammo aboard with something left in it (-1: not counted).</summary>
@@ -78,9 +80,10 @@ namespace CrewWorkPriorities
         public static bool IsEmpty(Item turret) => states.TryGetValue(turret, out var s) && s.Empty;
 
         /// <summary>Every 2 s from <see cref="Gunnery.Update"/>, after the turrets were surveyed.</summary>
-        public static void Update(Submarine mainSub, List<Gunnery.Gun> guns, double now)
+        public static void Update(Submarine mainSub, List<Gunnery.Gun> guns, double now, bool stations)
         {
             combat = WorldState.InCombat;
+            Mine.preparing = stations && !combat;
             spareCache.Clear();
             loaders.Clear();
             foreach (var g in guns)
@@ -99,24 +102,36 @@ namespace CrewWorkPriorities
             }
             PreciousRounds.Watch(guns, now);
             pending = null;
-            // 2.25.2: a player's gun that is empty gets a runner of its own beside the one under way.
-            if (!Gunnery.Settings.AmmoRunner || !combat || Runs() >= 2) { return; }
-            bool second = AnyRun();
-            // Crisis: every hand to damage control, the gunners reload themselves. 2.25.2 (fightback): not under fire, a gun
-            // without ammunition ends nothing; the runner is one of the hands the balance counts.
-            if (DamageControl.Level >= 2 && !Gunnery.Balanced) { return; }
-            // Manned, running low, fresh ammo aboard, and the gunner not already off reloading.
-            var gun = guns.Where(g => (g.Gunner != null || g.Busy) && states[g.Item] is State s && s.Refill && s.Loader != null && s.Spare > 0 &&
-                    now >= s.NoRunnerUntil && g.Objective?.SubObjectives.Any() != true && RunOf(g.Item) == null && (!second || EmptyForPlayer(g.Item)))
-                .OrderByDescending(g => states[g.Item].Empty).ThenByDescending(g => EmptyForPlayer(g.Item)).ThenByDescending(g => g.Threat).ThenBy(g => states[g.Item].Share).FirstOrDefault();
+            // Combat reads the existing gunners before balancing. Preparation waits for this tick's confirmed posts.
+            if (!combat) { return; }
+            var gun = NextRun(guns);
             // 2.22.7 (K4, jobswave2): on the board the run is offered (TurretAmmo.Board.cs); off it the old pick sends someone.
             if (gun != null && ChoreBoard.On) { pending = gun; }
             // 2.22.9 recheck 2 (r2a-2): the old pick only with jobswave2 itself off (board off or isolated: vanilla).
             else if (gun != null && ChoreBoard.OldPick) { Send(mainSub, gun, states[gun.Item]); }
         }
 
+        /// <summary>Only an active board may send a runner ahead of the first shot.</summary>
+        internal static void PreparePosts(List<Gunnery.Gun> guns)
+        {
+            if (Mine.preparing && ChoreBoard.On) { pending = NextRun(guns); }
+        }
+
+        private static Gunnery.Gun NextRun(List<Gunnery.Gun> guns)
+        {
+            // 2.25.2: a player's gun that is empty gets a runner of its own beside the one under way.
+            if (!Dispatching || Runs() >= 2) { return null; }
+            bool second = AnyRun();
+            // Crisis: every hand to damage control, the gunners reload themselves. 2.25.2 (fightback): not under fire, a gun
+            // without ammunition ends nothing; the runner is one of the hands the balance counts.
+            if (DamageControl.Level >= 2 && !Gunnery.Balanced) { return null; }
+            // Manned, running low, fresh ammo aboard, and the gunner not already off reloading.
+            return guns.Where(g => Needs(g) && g.Objective?.SubObjectives.Any() != true && RunOf(g.Item) == null && (!second || EmptyForPlayer(g.Item)))
+                .OrderByDescending(g => states[g.Item].Empty).ThenByDescending(g => EmptyForPlayer(g.Item)).ThenByDescending(g => g.Threat).ThenBy(g => states[g.Item].Share).FirstOrDefault();
+        }
+
         /// <summary>A run is under way or one of these guns needs one now (the balance under fire counts its hand).</summary>
-        internal static bool WantsRunner(List<Gunnery.Gun> guns) => AnyRun() || (combat && guns.Any(g => Needs(g.Item)));
+        internal static bool WantsRunner(List<Gunnery.Gun> guns) => AnyRun() || (Dispatching && guns.Any(Needs));
 
         /// <summary>Load share, empty, the slot most in need and the spare ammo aboard.</summary>
         private static void Measure(Item turret, State s, double now)
@@ -126,6 +141,7 @@ namespace CrewWorkPriorities
             bool empty = true, spentLoader = false, anySpent = false;
             float worst = float.MaxValue;
             s.Loader = null;
+            s.Loaded = false;
             s.Slot = -1;
             foreach (var loader in Loaders(turret))
             {
@@ -135,7 +151,11 @@ namespace CrewWorkPriorities
                     capacity++;
                     var it = loader.Inventory.GetItemAt(i);
                     float condition = it?.ConditionPercentage ?? 0f;
-                    if (it != null && it.Condition > 0f) { empty = false; }
+                    if (it != null && it.Condition > 0f)
+                    {
+                        empty = false;
+                        if (loader.Item.Condition > 0f && it.HasIdentifierOrTags(loader.ContainableItemIdentifiers)) { s.Loaded = true; }
+                    }
                     load += Math.Min(condition, 100f) / 100f;
                     if (it != null && condition >= Gunnery.Settings.LowAmmo)
                     {
@@ -155,7 +175,8 @@ namespace CrewWorkPriorities
                 if (allSpent) { spentLoader = true; }
             }
             s.Share = capacity == 0 ? 1f : load / capacity;
-            s.Empty = capacity > 0 && empty;
+            s.HasLoader = capacity > 0;
+            s.Empty = s.HasLoader && empty;
             if (s.Empty) { if (double.IsNaN(s.EmptySince)) { s.EmptySince = now; } }
             else { s.EmptySince = double.NaN; }
             if (!anySpent) { s.Refill = false; }
@@ -190,13 +211,24 @@ namespace CrewWorkPriorities
                 if (entry.Job.State is not Run run) { continue; }
                 var manager = ManagerOf(run.Bot);
                 bool active = manager != null && manager.Objectives.Contains(run.Objective) && !run.Objective.Abandon;
-                bool able = WorldState.IsAvailable(run.Bot) && manager != null && !Escort.HasActiveOrders(manager);
-                if (active && able && !run.Lapsed) { continue; }
+                bool able = WorldState.IsAvailable(run.Bot) && manager != null;
+                bool reassigned = able && (Escort.HasActiveOrders(manager) || Facts.Reserved(run.Bot) || Gunnery.IsGunner(run.Bot) ||
+                    (WorldState.IsCaregiver(run.Bot) && Gunnery.SeriousPatient()));
+                bool recalled = run.Preparation && (!Dispatching || !ChoreBoard.On || turret.Removed ||
+                    (!combat && !Gunnery.Guns.Any(g => g.Item == turret && Gunnery.SupplyPost(g))));
+                if (active && able && !reassigned && !recalled && !run.Lapsed) { continue; }
                 entry.Job.State = null;
-                LetGo(run, "送彈結束");
+                string recall = recalled ? "整備解除或砲位撤回" : reassigned ? "另有任務" : null;
+                LetGo(run, recall ?? "送彈結束");
                 if (run.Objective.IsCompleted)
                 {
                     Log($"[CWP] 彈藥：{run.Bot.Name} 已把彈藥裝進 {run.Gun}", Color.LightGreen);
+                    continue;
+                }
+                if (recall != null)
+                {
+                    if (active) { Executor.Trips.Drop(manager, run.Objective, TripEnd.Preempted, recall); }
+                    Log($"[CWP] 彈藥：{run.Bot.Name} 停止送往 {run.Gun}（{recall}）", Color.LightBlue);
                     continue;
                 }
                 if (active) { manager.Objectives.Remove(run.Objective); }
@@ -206,8 +238,7 @@ namespace CrewWorkPriorities
                 if (ChoreBoard.On) { FailMemory.Note(run.Bot, new WorkKey(WorkKind.Job, turret.ID, (int)ErrandSource.TurretAmmo), EndCause.TurretRun, now); }
                 else if (states.TryGetValue(turret, out var s)) { s.NoRunnerUntil = now + RunCooldown; }
                 string why = !WorldState.IsAvailable(run.Bot) ? "無法行動"
-                    : Escort.HasActiveOrders(manager) ? "收到玩家指令"
-                    : !combat ? "戰鬥結束"
+                    : !combat && !Mine.preparing ? "戰鬥結束"
                     : run.Objective.Abandon ? "找不到彈藥或到不了"
                     : run.Lapsed ? "一直在做別的，租約逾時"
                     : "改做更急的事";
@@ -305,6 +336,19 @@ namespace CrewWorkPriorities
             }
             spareCache[key] = n;
             return n;
+        }
+
+        /// <summary>Use the last measured loader, independently of the pending offer or a runner's lease.</summary>
+        internal static (bool Loaded, string Detail) SupplyAt(Item turret)
+        {
+            if (!states.TryGetValue(turret, out var s) || !s.HasLoader) { return (false, "裝填狀態未知"); }
+            string text = s.Loaded ? $"有彈 {s.Share * 100f:0}%" : s.Empty ? "空彈" : "無可用彈藥，檢查裝填口";
+            if (RunOf(turret) is Run run && !run.Lapsed) { text += $"，{run.Bot.Name} 送彈中"; }
+            else if (pending?.Item == turret) { text += "，送彈待派"; }
+            else if (s.Leftover == 0) { text += "，無相容備彈"; }
+            else if (s.Spare == 0) { text += "，備彈未達補給門檻"; }
+            else if (!s.Loaded && !Gunnery.Settings.AmmoRunner) { text += "，送彈已關閉"; }
+            return (s.Loaded, text);
         }
 
         public static string Summary(List<Gunnery.Gun> guns)

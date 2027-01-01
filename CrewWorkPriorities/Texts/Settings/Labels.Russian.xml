@@ -115,6 +115,8 @@
   <cwp.setting.homefixes.restafter.desc>Если на станции столько секунд нет дел в очереди, экипаж переходит к отдыху.</cwp.setting.homefixes.restafter.desc>
   <cwp.setting.incidentfixes.enemyvessel>Происшествие: вражеское судно</cwp.setting.incidentfixes.enemyvessel>
   <cwp.setting.incidentfixes.enemyvessel.desc>Вражеская подлодка поблизости становится происшествием с этапами. Выкл.: ни одна функция о вражеских судах не действует.</cwp.setting.incidentfixes.enemyvessel.desc>
+  <cwp.setting.incidentfixes.assaultbrief>Инструктаж охранника перед вылазкой</cwp.setting.incidentfixes.assaultbrief>
+  <cwp.setting.incidentfixes.assaultbrief.desc>По умолчанию включено. Только при признаках враждебности судна или станции охранник сам сообщает игроку во главе отряда, кто готов к вылазке и какое оружие доступно. Он даёт советы по видимому снаряжению и не начинает бой автоматически.</cwp.setting.incidentfixes.assaultbrief.desc>
   <cwp.setting.incidentfixes.checklist>Чек-лист после боя</cwp.setting.incidentfixes.checklist>
   <cwp.setting.incidentfixes.checklist.desc>Когда судно зачищено: заделать пробоины и откачать воду, вылечить всех, перезарядить орудия, вернуть броню на место.</cwp.setting.incidentfixes.checklist.desc>
   <cwp.setting.incidentfixes.salvage>Трофеи с вражеского судна</cwp.setting.incidentfixes.salvage>
@@ -171,6 +173,8 @@
   <cwp.setting.integrations.ntmissions.desc>Медики поддерживают его пациентов в пути и не пытаются лечить то, что лечат только на месте. Пробные препараты остаются на ваше усмотрение.</cwp.setting.integrations.ntmissions.desc>
   <cwp.setting.integrations.ntgenes>Поддержка NTCS Gene Adaptation</cwp.setting.integrations.ntgenes>
   <cwp.setting.integrations.ntgenes.desc>Медики отличают действие хорошего гена от болезни и говорят, какой испорченный ген снять.</cwp.setting.integrations.ntgenes.desc>
+  <cwp.setting.integrations.crewinitiative>Назначения Crew Initiative</cwp.setting.integrations.crewinitiative>
+  <cwp.setting.integrations.crewinitiative.desc>В авторежиме CWP уступает занятых модом ботов и учитывает отказ от новых заданий (API v1). При отключении действует обычная раздача работ. Возможны другие конфликты.</cwp.setting.integrations.crewinitiative.desc>
   <cwp.setting.integrations.realsonar>Импульсы Real Sonar</cwp.setting.integrations.realsonar>
   <cwp.setting.integrations.realsonar.desc>В автоматическом режиме при включённом Real Sonar экипаж не принимает обычные и направленные импульсы за взрывы. Если отключить эту настройку, экипаж может уйти на проверку. Урон от сонара не меняется.</cwp.setting.integrations.realsonar.desc>
   <cwp.setting.facts.player>Читать ваши поправки</cwp.setting.facts.player>
@@ -275,6 +279,10 @@
   <cwp.setting.stationfixes.trackseconds.desc>Сколько секунд после обнаружения контакта станция ориентируется на его последнее известное положение.</cwp.setting.stationfixes.trackseconds.desc>
   <cwp.setting.homefixes.stock>Пополнять запасы дома</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>Когда подлодка стоит дома, запасы ниже цели пополняются.</cwp.setting.homefixes.stock.desc>
+  <cwp.setting.homefixes.gearorders>Заявки экипажа на снаряжение</cwp.setting.homefixes.gearorders>
+  <cwp.setting.homefixes.gearorders.desc>Включено по умолчанию. Нужны автопроизводство и второй этап доски задач. Если нет запасного предмета, но хватает материалов, экипаж просит изготовить недостающее или улучшенное снаряжение. Одно решение на партию.</cwp.setting.homefixes.gearorders.desc>
+  <cwp.setting.homefixes.medorders>Запрос медика перед отплытием</cwp.setting.homefixes.medorders>
+  <cwp.setting.homefixes.medorders.desc>Включено по умолчанию. Нужны изготовление лекарств и второй этап доски задач. На дружественной станции медик проверяет запасы и запрашивает разрешение на пополнение. Отключите для автопополнения. На лечение и операции не влияет.</cwp.setting.homefixes.medorders.desc>
   <cwp.setting.homefixes.craft>Автоизготовление (дома и в море)</cwp.setting.homefixes.craft>
   <cwp.setting.homefixes.craft.desc>Запас, которого все еще не хватает, изготавливается, если материалы есть и не нужны для чего-то жизненно важного: у домашней станции, а с 2.22.7 и в море в спокойное время, чтобы закрыть недостачу по учету запасов.</cwp.setting.homefixes.craft.desc>
   <cwp.setting.stockfixes.ledger>Учет запасов</cwp.setting.stockfixes.ledger>
@@ -506,7 +514,7 @@
   <cwp.setting.gunnery.crisisshare>Доля команды в кризис</cwp.setting.gunnery.crisisshare>
   <cwp.setting.gunnery.crisisshare.desc>Какую долю экипажа в критической ситуации оставить для борьбы за живучесть, когда нужны и стрелки.</cwp.setting.gunnery.crisisshare.desc>
   <cwp.setting.gunnery.ammorunner>Подносчик боеприпасов</cwp.setting.gunnery.ammorunner>
-  <cwp.setting.gunnery.ammorunner.desc>В бою свободный член команды подносит боеприпасы к орудию со стрелком, где их мало.</cwp.setting.gunnery.ammorunner.desc>
+  <cwp.setting.gunnery.ammorunner.desc>По боевой тревоге и в бою свободный член экипажа приносит подходящие боеприпасы к турели с назначенным стрелком, если запас на исходе. При отключении заряжает сам стрелок.</cwp.setting.gunnery.ammorunner.desc>
   <cwp.setting.gunnery.lowammo>Мало боеприпасов при (%)</cwp.setting.gunnery.lowammo>
   <cwp.setting.gunnery.lowammo.desc>При таком остатке боеприпасов в процентах стрелку пора запросить пополнение.</cwp.setting.gunnery.lowammo.desc>
   <cwp.setting.gunnery.shootrocks>Стрелять по камням</cwp.setting.gunnery.shootrocks>
@@ -762,7 +770,7 @@
   <cwp.setting.escort.enabled>Включено</cwp.setting.escort.enabled>
   <cwp.setting.escort.enabled.desc>Приказ о сопровождении: боты выходят наружу с игроком, охраняют его, помогают и лечат.</cwp.setting.escort.enabled.desc>
   <cwp.setting.escort.outposts>И на дружественные аванпосты</cwp.setting.escort.outposts>
-  <cwp.setting.escort.outposts.desc>Сопровождающие идут за игроком и на дружественный аванпост.</cwp.setting.escort.outposts.desc>
+  <cwp.setting.escort.outposts.desc>Сопровождать и при обычном посещении дружественных аванпостов. Даже если настройка выключена, по прямому приказу отряд пойдёт за вами на зачистку аванпоста или спасение заложников. Своя станция всегда считается домом.</cwp.setting.escort.outposts.desc>
   <cwp.setting.escort.guardrange>Дальность охраны</cwp.setting.escort.guardrange>
   <cwp.setting.escort.guardrange.desc>В этом радиусе вокруг игрока охрана вступает в бой с противником. Расстояние задаётся в пикселях.</cwp.setting.escort.guardrange.desc>
   <cwp.setting.escort.leash>Предел удаления</cwp.setting.escort.leash>
@@ -965,6 +973,8 @@
   <cwp.setting.outfit.margin.desc>Насколько должна вырасти оценка снаряжения, чтобы бот пошёл за обновкой.</cwp.setting.outfit.margin.desc>
   <cwp.setting.outfit.slotvalue>Ценность ячейки</cwp.setting.outfit.slotvalue>
   <cwp.setting.outfit.slotvalue.desc>Сколько очков к оценке одежды или сумки добавляет каждая обычная ячейка для вещей.</cwp.setting.outfit.slotvalue.desc>
+  <cwp.setting.outfit.askbags>Спрашивать разрешение взять сумку с вещами</cwp.setting.outfit.askbags>
+  <cwp.setting.outfit.askbags.desc>Если подходящей пустой сумки нет, экипаж может попросить сумку с вещами из общего шкафа. При отключении берут только пустые сумки.</cwp.setting.outfit.askbags.desc>
   <cwp.setting.outfit.overprofile>Профиль как минимум</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>Защитная одежда из профиля — это минимум: броню получше надеть можно.</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>Уступать другим</cwp.setting.outfit.yield>
@@ -1016,11 +1026,11 @@
   <cwp.setting.floorsweep.vanillawaits>Уборка игры по нашим правилам</cwp.setting.floorsweep.vanillawaits>
   <cwp.setting.floorsweep.vanillawaits.desc>В бою никто не убирает; только что положенное и то, за чем уже идёт другой, не трогают. Выкл.: как в самой игре.</cwp.setting.floorsweep.vanillawaits.desc>
   <cwp.setting.storage.suitsoncargo>Скафандры на грузовых стеллажах</cwp.setting.storage.suitsoncargo>
-  <cwp.setting.storage.suitsoncargo.desc>Разрешает экипажу оставлять скафандры на стеллажах для ящиков и поддонах. Если отключить, специальные шкафы всё равно используются.</cwp.setting.storage.suitsoncargo.desc>
+  <cwp.setting.storage.suitsoncargo.desc>По умолчанию выключено. Экипаж складывает скафандры в специальные шкафы и оставляет грузовые стеллажи и поддоны свободными от скафандров. Чтобы убрать уже лежащие там вещи, нужен отдельный приказ.</cwp.setting.storage.suitsoncargo.desc>
   <cwp.setting.storage.ammooncargo>Ящики с боеприпасами на грузовых стеллажах</cwp.setting.storage.ammooncargo>
-  <cwp.setting.storage.ammooncargo.desc>Разрешает хранить боеприпасы турелей на грузовых стеллажах и поддонах. Отдельные полки и загрузчики работают в любом случае.</cwp.setting.storage.ammooncargo.desc>
+  <cwp.setting.storage.ammooncargo.desc>По умолчанию выключено. Экипаж не ставит ящики с боеприпасами на грузовые стеллажи и поддоны. Полки для боеприпасов и загрузчики работают как обычно. Чтобы убрать уже сложенные вещи, нужен отдельный приказ.</cwp.setting.storage.ammooncargo.desc>
   <cwp.setting.storage.cargoprompt>Спрашивать об освобождении места в порту</cwp.setting.storage.cargoprompt>
-  <cwp.setting.storage.cargoprompt.desc>На аванпосте с магазином экипаж спросит одного игрока, если снаряжение заняло стеллажи. Проверка — !cargo status, убрать — !cargo clear, отменить — !cargo skip. Нужны запросы, хранение по зонам и возврат вещей.</cwp.setting.storage.cargoprompt.desc>
+  <cwp.setting.storage.cargoprompt.desc>По умолчанию включено. Если снаряжение заняло стеллажи, на торговом аванпосте спросят одного игрока. «Да» запускает уборку. «Нет» или «Пропустить» отменяет вопросы до отплытия. В чате доступны !cargo status, !cargo clear и !cargo skip. Нужны запросы, хранение по зонам, возврат вещей и распределение мелких работ через доску (jobswave2).</cwp.setting.storage.cargoprompt.desc>
   <cwp.setting.storage.enabled>Включено</cwp.setting.storage.enabled>
   <cwp.setting.storage.enabled.desc>Вещи убирают в шкафы по зонам. Чтобы оставить место для груза, откройте «Снабжение → Груз и стеллажи» во время раунда. Костюмы и ящики с боеприпасами для турелей настраиваются отдельно.</cwp.setting.storage.enabled.desc>
   <cwp.setting.storage.reshelve>Возвращать в свою зону</cwp.setting.storage.reshelve>

@@ -7,6 +7,12 @@ short memory of the patterns behind them.
 
 ## Code patterns
 
+- **Use the existing evidence for handoffs.** Ask the board who is treating this patient. Keep a runner and a parked assignment distinct from the person at the bedside. Inspecting progress must leave assignments, inventories and objectives unchanged.
+- **Read effective mod data.** Knowledge and its diagnostic display use the same setting-filtered NT table. The planner retains its own procedure permissions. Offline proposals are limited to adapters selected in code.
+- **Keep test files distinct.** The isolated build places scenarios and the shipped self-check in one Dev folder. Build with the harness when changing either side of a shared interface.
+
+- **Report physical progress separately.** A lease tells who is working. The gunner at the controls and a usable load determine station readiness alongside power and condition. An escort waiting for a leader may still be missing kit.
+
 - **Register, don't wire by hand.** A feature registers its patches, hook, steps at a round's start and settings in `Register()` and
   is listed in `App/ModuleList.cs`; the order there is the run order, never sorted.
 - **Patches through `p.Patch` only**, the third argument the class holding the patch methods. Patch methods catch their

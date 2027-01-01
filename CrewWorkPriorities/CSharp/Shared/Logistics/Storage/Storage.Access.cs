@@ -57,6 +57,8 @@ namespace CrewWorkPriorities
         {
             why = null;
             if (item == null || item.Removed) { why = "不見了"; }
+            else if (InMovingCrate(item)) { why = "整箱搬運中"; }
+            else if (SupplySource.Claimed(item, out _)) { why = "已有人去拿來補給"; }
             else if (FloorSweep.Kept(item)) { why = FloorSweep.KeptWords(item); }
             else if (TakeGate.Judge(item) is var verdict && verdict != PlayerFirstVerdict.Free) { why = PlayerFirstRule.Words(verdict); }
             else if (TakeGate.PlayerMovedWithin(item, Fixes.PlayerHold.Value)) { why = PlayerFirstRule.Words(PlayerFirstVerdict.Recent); }
@@ -131,7 +133,7 @@ namespace CrewWorkPriorities
             var zone = KindZone(KindOf(item.Prefab));
             foreach (var box in boxes.Values)
             {
-                if (box.Place != place || !Offers(box, item) || box.Item.Removed || box.Container?.Inventory == null || box.Item == item.Container) { continue; }
+                if (box.Place != place || !Offers(box, item) || !Stationary(box) || box.Container?.Inventory == null || box.Item == item.Container) { continue; }
                 if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item) || !HasRoom(box.Container, item) || !Takes(box, item, zone)) { continue; }
                 yield return box.Item;
             }

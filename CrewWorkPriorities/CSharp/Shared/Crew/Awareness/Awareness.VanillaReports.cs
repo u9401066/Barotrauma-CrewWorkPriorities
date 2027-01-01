@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
 
         private static void Reported(Character reporter, Order order, Hull hull)
         {
-            if (!Enabled || reporter == null || order == null || reporter.IsDead || !reporter.OnOurTeam()) { return; }
+            if (!Enabled || !CanReport(reporter) || order == null || !reporter.OnOurTeam()) { return; }
             int index = Array.IndexOf(ReportOrders, order.Identifier);
             if (index < 0 || ReportOrders[index].IsEmpty) { return; }
             var kind = (Kind)index;
@@ -44,6 +44,11 @@ namespace CrewWorkPriorities
             foreach (var e in events.Values)
             {
                 if (e.Kind != kind || !(InHulls(e, hulls) || e.Target == reporter)) { continue; }
+                if (kind == Kind.Intruder && e.Target is Character intruder)
+                {
+                    if (e.Hull != IntruderRoom(intruder)) { continue; }
+                    e.LocatedAt = GameClock.Now;
+                }
                 // Single player reports run through both AddOrder and ReportProblem: log it once.
                 bool fresh = e.Knowers.Add(reporter);
                 int told = Tell(reporter, e, radio, heard);

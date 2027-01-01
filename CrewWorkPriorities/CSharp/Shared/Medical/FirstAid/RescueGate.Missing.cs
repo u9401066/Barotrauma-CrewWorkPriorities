@@ -68,8 +68,8 @@ namespace CrewWorkPriorities
             aboardOnly = false;
             if (Reasons(bot, patient, count: false, out aboardOnly) is not string why)
             {
-                aboardOnly = false;
-                return $"身上和船上拿得到的地方都沒有能用的東西：{MedicalKnowledge.Brief(patient, bot) ?? "?"}";
+                aboardOnly = true;
+                return "治療條件已變，等待重新評估";
             }
             return why;
         }
@@ -97,7 +97,8 @@ namespace CrewWorkPriorities
                 var a = f.Affliction;
                 // A finding can also list surgery supplies. Keep the first-aid candidate filters intact.
                 var items = MedicalKnowledge.RemediesFor(a.Identifier)
-                    .Where(r => r.From < 999f && !MedicalKnowledge.IsSurgical(r) && FitsBlood(r.Item, patient))
+                    .Where(r => r.From < 999f && !MedicalKnowledge.IsSurgical(r) && FitsBlood(r.Item, patient) &&
+                        (!MedicalKnowledge.OptionalClaim(r, a, patient) || MedicalKnowledge.CountAboard(r.Item) > 0))
                     .Select(r => r.Item).Distinct().OrderByDescending(f.Missing.Contains).Take(MissRemedies).ToList();
                 var said = new List<(Miss Why, string Text)>();
                 if (items.Count == 0 && !f.Watched && MedicalKnowledge.RemediesFor(a.Identifier).Any(r => r.From < 999f && !FitsBlood(r.Item, patient)))
@@ -179,7 +180,7 @@ namespace CrewWorkPriorities
             if (ItemBans.Banned(item)) { return (Miss.Banned, "禁用"); }
             // A missing bottle cannot fix a contraindication, nor justify a second dose while the first is working.
             bool held = false;
-            string threshold = f.Missing.Contains(item) ? null : MedicalKnowledge.NotYet(item, a, patient.CharacterHealth, out held);
+            string threshold = MedicalKnowledge.NotYet(item, a, patient.CharacterHealth, out held);
             string notNow = (Fixes.CareBloodFit.On ? threshold : null) ?? f.Problem ?? "現在用不上";
             if (held) { return (Miss.NotNow, notNow); }
             // No stock, but it may lie in a cabinet the players keep: then that is the reason.

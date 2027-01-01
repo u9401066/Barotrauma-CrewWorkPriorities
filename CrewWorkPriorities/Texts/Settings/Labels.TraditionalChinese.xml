@@ -115,6 +115,8 @@
   <cwp.setting.homefixes.restafter.desc>待辦清單連續空著這麼久後，船員才會進入休息狀態。</cwp.setting.homefixes.restafter.desc>
   <cwp.setting.incidentfixes.enemyvessel>敵船事故</cwp.setting.incidentfixes.enemyvessel>
   <cwp.setting.incidentfixes.enemyvessel.desc>範圍內的敵船成為事故，照階段處理。關：下面的敵船功能都不動。</cwp.setting.incidentfixes.enemyvessel.desc>
+  <cwp.setting.incidentfixes.assaultbrief>安全官出擊簡報</cwp.setting.incidentfixes.assaultbrief>
+  <cwp.setting.incidentfixes.assaultbrief.desc>預設開啟。只有確認船隻或站點有敵對跡象，安全官才會主動向真人領隊回報可派人手和可用軍械，並根據看得見的裝備提出建議。不會自動開戰。</cwp.setting.incidentfixes.assaultbrief.desc>
   <cwp.setting.incidentfixes.checklist>戰後清單</cwp.setting.incidentfixes.checklist>
   <cwp.setting.incidentfixes.checklist.desc>敵船肅清後照清單做：補洞抽水、治療、補彈藥、換回裝備。</cwp.setting.incidentfixes.checklist.desc>
   <cwp.setting.incidentfixes.salvage>拾回敵船物資</cwp.setting.incidentfixes.salvage>
@@ -171,6 +173,8 @@
   <cwp.setting.integrations.ntmissions.desc>醫官讓它的運送病人撐到目的地，不去治只有那邊能治的病；臨床試驗藥留給你決定。</cwp.setting.integrations.ntmissions.desc>
   <cwp.setting.integrations.ntgenes>NTCS Gene Adaptation 轉接</cwp.setting.integrations.ntgenes>
   <cwp.setting.integrations.ntgenes.desc>醫官分得出好的基因效果和病，也會說該取下哪個受污染的基因。</cwp.setting.integrations.ntgenes.desc>
+  <cwp.setting.integrations.crewinitiative>Crew Initiative 派工讓權</cwp.setting.integrations.crewinitiative>
+  <cwp.setting.integrations.crewinitiative.desc>自動模式會讓出對方保留的船員，對方拒絕接單時不派新工作（需 API v1）。關閉後照原方式派工。雙開仍可能有其他衝突。</cwp.setting.integrations.crewinitiative.desc>
   <cwp.setting.integrations.realsonar>Real Sonar 聲納脈衝</cwp.setting.integrations.realsonar>
   <cwp.setting.integrations.realsonar.desc>自動時，啟用 Real Sonar 才會忽略一般和定向脈衝引起的爆炸誤報，船員不會為此離開崗位。關閉時，脈衝可能引發查看。兩種設定都保留聲納傷害。</cwp.setting.integrations.realsonar.desc>
   <cwp.setting.facts.player>讀你自己的更正</cwp.setting.facts.player>
@@ -275,6 +279,10 @@
   <cwp.setting.stationfixes.trackseconds.desc>聲納目標消失後，船員還會依照最後接觸的位置搜尋這麼久。</cwp.setting.stationfixes.trackseconds.desc>
   <cwp.setting.homefixes.stock>在家補到目標量</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>停靠在家時，低於目標量的庫存補滿。</cwp.setting.homefixes.stock.desc>
+  <cwp.setting.homefixes.gearorders>船員裝備請製</cwp.setting.homefixes.gearorders>
+  <cwp.setting.homefixes.gearorders.desc>預設開啟。須開啟自動製作與派工板第二階段。船員缺裝備或可升級時，確認沒有現貨且材料足夠才請示。每次同意只做一批。</cwp.setting.homefixes.gearorders.desc>
+  <cwp.setting.homefixes.medorders>醫官出航前備藥請示</cwp.setting.homefixes.medorders>
+  <cwp.setting.homefixes.medorders.desc>預設開啟。須開啟醫療製作與派工板第二階段。停靠友站時清點藥品，日常備藥先請示。關閉後恢復自動補藥。病患急需的用藥與手術照常。</cwp.setting.homefixes.medorders.desc>
   <cwp.setting.homefixes.craft>自動製作（在家與海上）</cwp.setting.homefixes.craft>
   <cwp.setting.homefixes.craft.desc>還不夠的庫存，材料夠而且救命的東西用不到時，就做出來：在家停靠時，以及 2.22.7 起在海上（平靜時）補庫存帳的缺口。</cwp.setting.homefixes.craft.desc>
   <cwp.setting.stockfixes.ledger>庫存帳</cwp.setting.stockfixes.ledger>
@@ -506,7 +514,7 @@
   <cwp.setting.gunnery.crisisshare>危急時留下的比例</cwp.setting.gunnery.crisisshare>
   <cwp.setting.gunnery.crisisshare.desc>船況危急時，改留這個比例的人手做損管和急救，減少投入砲塔的人數。</cwp.setting.gunnery.crisisshare.desc>
   <cwp.setting.gunnery.ammorunner>送彈藥</cwp.setting.gunnery.ammorunner>
-  <cwp.setting.gunnery.ammorunner.desc>戰鬥中有空的人送彈藥給快沒彈的砲塔。</cwp.setting.gunnery.ammorunner.desc>
+  <cwp.setting.gunnery.ammorunner.desc>戰鬥整備或交戰時，空閒船員可為已安排砲手且彈量偏低的砲位送相容彈藥。關閉後由砲手自行裝填。</cwp.setting.gunnery.ammorunner.desc>
   <cwp.setting.gunnery.lowammo>彈藥低於多少算用完（%）</cwp.setting.gunnery.lowammo>
   <cwp.setting.gunnery.lowammo.desc>戰鬥中彈藥箱或砲彈的剩餘狀況低於這個百分比，就當作用完並換掉。</cwp.setting.gunnery.lowammo.desc>
   <cwp.setting.gunnery.shootrocks>打岩石</cwp.setting.gunnery.shootrocks>
@@ -762,7 +770,7 @@
   <cwp.setting.escort.enabled>啟用</cwp.setting.escort.enabled>
   <cwp.setting.escort.enabled.desc>陪同出艙命令：bot 跟玩家出去，保護、幫忙和治療。</cwp.setting.escort.enabled.desc>
   <cwp.setting.escort.outposts>進友善前哨站</cwp.setting.escort.outposts>
-  <cwp.setting.escort.outposts.desc>陪同的人也跟玩家進友善前哨站。</cwp.setting.escort.outposts.desc>
+  <cwp.setting.escort.outposts.desc>開啟後，平常拜訪友善前哨站時也會跟進。親自指派的陪同會跟進清剿或救援的任務站，自家哨站除外。</cwp.setting.escort.outposts.desc>
   <cwp.setting.escort.guardrange>保護範圍</cwp.setting.escort.guardrange>
   <cwp.setting.escort.guardrange.desc>護衛會對付進入玩家周圍這個範圍的敵人，也會還擊攻擊小隊的目標。距離以像素計。</cwp.setting.escort.guardrange.desc>
   <cwp.setting.escort.leash>最遠距離</cwp.setting.escort.leash>
@@ -965,6 +973,8 @@
   <cwp.setting.outfit.margin.desc>新衣物至少要比現有穿著多出這麼多評分，船員才會特地去換。</cwp.setting.outfit.margin.desc>
   <cwp.setting.outfit.slotvalue>每格的價值</cwp.setting.outfit.slotvalue>
   <cwp.setting.outfit.slotvalue.desc>評估衣物和提袋時，每多一格一般收納空間就增加這麼多評分。</cwp.setting.outfit.slotvalue.desc>
+  <cwp.setting.outfit.askbags>領用有物資的背包前請示</cwp.setting.outfit.askbags>
+  <cwp.setting.outfit.askbags.desc>沒有合適空包時，船員可以請示領用共用櫃裡已裝物資的背包。關閉後只自動領空包。</cwp.setting.outfit.askbags.desc>
   <cwp.setting.outfit.overprofile>設定檔只是下限</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>設定檔裡的防護裝備是下限，有更好的可以換。</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>讓給更需要的人</cwp.setting.outfit.yield>
@@ -1016,11 +1026,11 @@
   <cwp.setting.floorsweep.vanillawaits>原版收拾也照規矩</cwp.setting.floorsweep.vanillawaits>
   <cwp.setting.floorsweep.vanillawaits.desc>戰鬥時沒人收東西；剛放下的、別人正在收的也不碰。關掉＝照原版。</cwp.setting.floorsweep.vanillawaits.desc>
   <cwp.setting.storage.suitsoncargo>把潛水衣放上貨架</cwp.setting.storage.suitsoncargo>
-  <cwp.setting.storage.suitsoncargo.desc>允許船員把潛水服收進箱子貨架（箱子貨櫃）或貨運棧板。關閉可把貨位留給運貨任務，潛水衣專用櫃照常使用。</cwp.setting.storage.suitsoncargo.desc>
+  <cwp.setting.storage.suitsoncargo.desc>預設關閉，船員不會把潛水衣放上箱子貨架（箱子貨櫃）或貨運棧板。潛水衣專用櫃照常使用。已放上去的裝備要另行騰位。</cwp.setting.storage.suitsoncargo.desc>
   <cwp.setting.storage.ammooncargo>把砲塔彈藥箱放上貨架</cwp.setting.storage.ammooncargo>
-  <cwp.setting.storage.ammooncargo.desc>允許船員把砲塔彈藥箱收進箱子貨架（箱子貨櫃）或棧板。關閉可為貨櫃留位，彈藥架和裝填器照常使用。</cwp.setting.storage.ammooncargo.desc>
+  <cwp.setting.storage.ammooncargo.desc>預設關閉，船員不會把砲塔彈藥箱放上箱子貨架（箱子貨櫃）或貨運棧板。彈藥架和裝填器照常使用。已放上去的裝備要另行騰位。</cwp.setting.storage.ammooncargo.desc>
   <cwp.setting.storage.cargoprompt>靠港時詢問是否清出貨位</cwp.setting.storage.cargoprompt>
-  <cwp.setting.storage.cargoprompt.desc>停靠有商店的前哨站，裝備佔了貨架才請示一位真人。輸入 !貨位 狀態、!貨位 清空 或 !貨位 略過。需要開啟玩家要求、分區收納和歸位。</cwp.setting.storage.cargoprompt.desc>
+  <cwp.setting.storage.cargoprompt.desc>預設開啟。停靠有商店的前哨站時，裝備佔用貨架才請示一位玩家。選「要」才搬，「不要」或「略過」本次停靠不再問。也可用 !貨位 狀態、!貨位 清空、!貨位 略過。需開啟玩家要求、分區收納、歸位，並由工作板派發雜務（jobswave2）。</cwp.setting.storage.cargoprompt.desc>
   <cwp.setting.storage.enabled>啟用</cwp.setting.storage.enabled>
   <cwp.setting.storage.enabled.desc>依區域把物品收進合適的櫃子。要保留貨位，請在回合內開啟「後勤 → 運貨與貨架」，分別調整潛水服和砲塔彈藥箱。</cwp.setting.storage.enabled.desc>
   <cwp.setting.storage.reshelve>歸位</cwp.setting.storage.reshelve>

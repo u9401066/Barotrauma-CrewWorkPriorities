@@ -106,6 +106,10 @@ namespace CrewWorkPriorities
             return w < 0 ? default : s.Intents[w];
         }
 
+        /// <summary>The source of the published walker, which can differ from the newest same-direction request.</summary>
+        internal static DoorIntent PublishedIntent(Door door) =>
+            door != null && slots.TryGetValue(door, out var slot) ? slot.Offered : default;
+
         /// <summary>The door has a live intent now (DoorTouch's traced lines only for these).</summary>
         internal static bool Watched(Door door) => door != null && slots.TryGetValue(door, out var s) && WinnerIndex(s, GameClock.Now) >= 0;
 

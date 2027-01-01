@@ -81,12 +81,23 @@ namespace CrewWorkPriorities
         internal static bool InStation(Character c) => c != null && Station != null && RoomOf(c)?.Submarine == Station;
 
         /// <summary>
-        /// One of the station's own people: a Home &amp; Harbor dweller (a human of the friendly NPC team) in our station.
+        /// One of the station's own people. Escort passengers and rescued hostages remain guests after entering the station.
         /// Never a managed bot (they are not on the crew's team) and never a pair of hands; people for the air and eyes.
         /// </summary>
         internal static bool IsDweller(Character c) =>
             c != null && !c.Removed && !c.IsDead && c.IsHuman && c.TeamID == CharacterTeamType.FriendlyNPC && Station != null &&
-            (RoomOf(c)?.Submarine ?? c.Submarine) == Station;
+            (RoomOf(c)?.Submarine ?? c.Submarine) == Station && !c.IsEscorted && !Hostage(c);
+
+        /// <summary>Vanilla does not mark rescued hostages as escorted. Use the rescue roster, never unrevealed allegiances.</summary>
+        internal static bool Hostage(Character c)
+        {
+            if (c == null || GameMain.GameSession?.Missions is not { } missions) { return false; }
+            foreach (var mission in missions)
+            {
+                if (mission is AbandonedOutpostMission outpost && outpost.requireRescue.Contains(c)) { return true; }
+            }
+            return false;
+        }
 
         /// <summary>The room someone is in (the ragdoll's when the character is disabled far from every client).</summary>
         internal static Hull RoomOf(Character c) => c == null ? null : Hull(c);

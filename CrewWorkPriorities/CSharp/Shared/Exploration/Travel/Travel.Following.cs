@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Steers along the route of the one being followed; false: vanilla's path (or nothing) will do.</summary>
-        private static bool FollowInside(AIObjectiveGoTo goTo, Character bot, float deltaTime)
+        private static bool FollowInside(AIObjectiveGoTo goTo, Character bot, float deltaTime, bool stationWalk = false)
         {
             if (!goTo.IsFollowOrder || goTo.Target is not Character lead || lead == bot || bot.AIController is not HumanAIController ai) { return false; }
             double now = GameClock.Now;
@@ -129,7 +129,7 @@ namespace CrewWorkPriorities
             // Vanilla's way out of here and round to another way in counts as none: with a door welded shut between them
             // a whole team swam off like that and got stuck outside, with cutters on them.
             bool noWay = ai.PathSteering?.CurrentPath?.Unreachable == true || (LeavesSite(ai.PathSteering?.CurrentPath, bot) && FarRound(bot, lead.WorldPosition, out _));
-            if ((noWay || now < s.Until) && CycleAirlock(goTo, bot, lead, deltaTime)) { return true; }
+            if (!stationWalk && (noWay || now < s.Until) && CycleAirlock(goTo, bot, lead, deltaTime)) { return true; }
             if (!TakesOver(bot, s, now, noWay) || !Trail.HasRoute(lead)) { return false; }
             if (!Trail.Ahead(bot, lead, ref s.Index, ref s.NextScan, TrailRange, ArriveRange, out Vector2 goal, out Vector2 beyond))
             {
@@ -154,7 +154,7 @@ namespace CrewWorkPriorities
                 Pause(bot, s, now, TrailPause);
                 return false;
             }
-            if (to.Length() < ArriveRange && beyond != goal && OpenAhead(bot, s, beyond, deltaTime, now)) { return true; }
+            if (!stationWalk && to.Length() < ArriveRange && beyond != goal && OpenAhead(bot, s, beyond, deltaTime, now)) { return true; }
             float distance = to.Length();
             if (distance < s.Best - ProgressStep)
             {
@@ -192,12 +192,11 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool FollowOutside(AIObjectiveGoTo goTo, Character bot, float deltaTime)
         {
-            if (!goTo.IsFollowOrder || goTo.Target is not Character lead || lead == bot || goTo.IsCloseEnough || bot.SelectedCharacter != null) { return false; }
+            if (!goTo.IsFollowOrder || goTo.Target is not Character lead || lead == bot || bot.SelectedCharacter != null) { return false; }
             var hull = lead.CurrentHull ?? lead.AnimController?.CurrentHull;
-            if (hull != null && !WorldState.IsSite(hull.Submarine)) { return false; }
-            if (hull == null && (Vector2.DistanceSquared(bot.WorldPosition, lead.WorldPosition) < 300f * 300f || Trail.InSight(bot, lead))) { return false; }
             if (hull != null)
             {
+                if (goTo.IsCloseEnough || !WorldState.IsSite(hull.Submarine)) { return false; }
                 // Gone in somewhere: vanilla knows doors; only where it has no way, or one all the way round. One owner
                 // with a hold (Travel.Outside), not 12 s turns with 4 s back to a vanilla that has no path.
                 var s = Of(bot);
@@ -211,7 +210,8 @@ namespace CrewWorkPriorities
                     return Settings.HoldSteer && TowardsEntry(bot, lead, hull.Submarine);
                 }
             }
-            else if (!Trail.SteerAfter(goTo, bot, lead, deltaTime)) { return false; }
+            else if (!ProbeWater(bot.Submarine == null && lead.Submarine == null, goTo.IsCloseEnough, Vector2.DistanceSquared(bot.WorldPosition, lead.WorldPosition))
+                || !Trail.SteerAfter(goTo, bot, lead, deltaTime)) { return false; }
             if (!chasing.TryGetValue(bot, out double said) || GameClock.Now - said > 60.0)
             {
                 chasing[bot] = GameClock.Now;
@@ -219,5 +219,9 @@ namespace CrewWorkPriorities
             }
             return true;
         }
+
+        /// <summary>In a cave even vanilla's close-enough distance can cross rock. Keep the old handoff at a hatch.</summary>
+        internal static bool ProbeWater(bool bothOutside, bool closeEnough, float distanceSquared) =>
+            bothOutside || (!closeEnough && distanceSquared >= 300f * 300f);
     }
 }

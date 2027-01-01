@@ -39,10 +39,17 @@ namespace CrewWorkPriorities
         /// be now (a fight, his last line too short ago, no radio between them, this line on its cooldown), and the caller asks
         /// again while it is still true.
         /// </summary>
-        internal static bool Tell(Character bot, Character player, Word word, Topic topic, string text, string id, float cooldown = 30f)
+        internal static bool Tell(Character bot, Character player, Word word, Topic topic, string text, string id, float cooldown = 30f) =>
+            TellCore(bot, player, word, topic, text, id, cooldown, false);
+
+        /// <summary>A verified post-action report. Keep the combat gap, the report level and the board mute.</summary>
+        internal static bool TellBoarding(Character bot, Character player, string text, bool afterAction) =>
+            TellCore(bot, player, Word.Other, Topic.Board, text, "cwpassault", 30f, afterAction);
+
+        private static bool TellCore(Character bot, Character player, Word word, Topic topic, string text, string id, float cooldown, bool afterAction)
         {
             double now = GameClock.Now;
-            if (!MayTell(player, word, now) || !Hears(bot, player)) { return false; }
+            if (!MayTell(player, word, now, afterAction) || !Hears(bot, player)) { return false; }
             var stake = word == Word.Life ? LifeWarning : default;
             bool said;
             // The event and the cooldown are this player's own: another player's line of the same words is no repetition.
@@ -58,14 +65,17 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A line about this may go to the player now: a life always; his gun, or in calm anything, after the gap since his last one.</summary>
-        internal static bool MayTell(Character player, Word word, double now)
+        internal static bool MayTell(Character player, Word word, double now, bool afterAction = false)
         {
             if (!Players.Present(player)) { return false; }
             if (word == Word.Life) { return true; }
             bool fight = Policy.InCrisis;
-            if (fight && word == Word.Other) { return false; }
+            if (fight && word == Word.Other && !afterAction) { return false; }
             return !toldAt.TryGetValue(player, out double at) || now - at >= (fight || word == Word.Gun ? TellGap : CalmTellGap);
         }
+
+        /// <summary>Check privacy and the report switch before arranging a visit for a private briefing.</summary>
+        internal static bool PrivateReportOn(Topic topic) => Enabled && Allows(Talk.Report) && !Muted.Contains(topic);
 
         /// <summary>The player hears this bot: near him in the same place, or a radio at both ends.</summary>
         internal static bool Hears(Character bot, Character player)

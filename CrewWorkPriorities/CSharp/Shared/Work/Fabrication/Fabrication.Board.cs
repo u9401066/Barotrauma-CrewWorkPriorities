@@ -86,6 +86,7 @@ namespace CrewWorkPriorities
                 var item = fab.OutputContainer.Inventory.AllItems.FirstOrDefault();
                 // Our station's own things in its fabricator stay where they are (the crew takes out only what it made there).
                 if (item == null || !Ours(item)) { wanted.Remove(fab); continue; }
+                if (Outfit.IsReserved(item, null)) { continue; }
                 if (!seenInOutput.TryGetValue(item, out double since)) { seenInOutput[item] = since = now; }
                 if (now - since < LeftFor) { continue; }
                 var c = StateOf(fab, item);

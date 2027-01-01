@@ -3,4 +3,18 @@
 <infotexts language="Castilian Spanish" nowhitespace="false">
   <cwpline.stock.craft>Nos falta [item]. Fabricaré [n] en [machine].</cwpline.stock.craft>
   <cwpline.stock.ready>[player], ya está listo lo que pediste. Encontrarás [item] en [machine].</cwpline.stock.ready>
+  <cwpline.order.kit>Para el viaje tenemos [have]/[need] de [item].</cwpline.order.kit>
+  <cwpline.order.missing>Me falta [item] y no hay repuestos.</cwpline.order.missing>
+  <cwpline.order.quality>Mi [item] tiene calidad [old]. Podemos fabricar uno de calidad [new] o superior.</cwpline.order.quality>
+  <cwpline.order.value>Según la valoración del equipo, [item] supera a mi [old] ([new] frente a [before]).</cwpline.order.value>
+  <cwpline.order.rank>Para mi puesto tiene prioridad [item]. Ahora uso [old].</cwpline.order.rank>
+  <cwpline.order.ask>[why] Hay materiales suficientes ([parts]). ¿Fabricamos [item] ×[n]?</cwpline.order.ask>
+  <cwpline.order.stocked>He revisado el botiquín. Tenemos suficientes existencias de los [n] suministros.</cwpline.order.stocked>
+  <cwpline.order.short>Faltan [n] suministros médicos, entre ellos [items]. Por ahora no podemos fabricar ninguno.</cwpline.order.short>
+  <cwpline.order.changed>Han cambiado las condiciones. Dejaré la fabricación de [item] para otro momento.</cwpline.order.changed>
+  <cwpline.order.start>Me encargo de fabricar [item] para [who].</cwpline.order.start>
+  <cwpline.order.prepared>Ya está listo el suministro de [item] para el viaje.</cwpline.order.prepared>
+  <cwpline.order.ready>[who], tu pedido de [item] está listo en [machine].</cwpline.order.ready>
+  <cwpline.order.got>Ya he recogido [item]. Gracias.</cwpline.order.got>
+  <cwpline.outfit.stocked>No tengo bolsa. ¿Puedo coger [bag] con su contenido? Lleva [items].</cwpline.outfit.stocked>
 </infotexts>

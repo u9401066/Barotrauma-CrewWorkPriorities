@@ -7,7 +7,7 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// The self-test's smoke part for 2.20.7's escorts and getting home. No made-up inputs: the content that is loaded, the
+    /// The self-test's smoke part for 2.20.7's escorts and getting home. The station policy first, then the loaded content, the
     /// level, sub and crew of the round it runs in. Every site's rooms against the home and away rules, every closed sea
     /// door of every site against the door finder and its outside button, the crew's inventories against the kit and the
     /// unload list, the scooter changes of the last minutes, the suit picks, the come-aboard and who steers whom into a
@@ -17,12 +17,46 @@ namespace CrewWorkPriorities
     {
         private static void EscortSmoke()
         {
+            MissionEscortChecks();
+            EscortCareChecks();
+            BattleGoalChecks();
+            DamageGoalChecks();
+            LogisticsCareChecks();
+            CooperationChecks();
+            ProductionChecks();
             SiteRoomSmoke();
             SiteDoorSmoke();
             CrewCarrySmoke();
             ScooterSmoke();
             SuitPickSmoke();
             ComingHomeSmoke();
+        }
+
+        /// <summary>Combat outpost with ordinary visits off, then the threshold and a real return.</summary>
+        private static void MissionEscortChecks()
+        {
+            Check("陪同：出發後經過對接濕艙不為備品掉頭，斷開、補氧或尚未完成初裝時仍檢查",
+                AIObjectiveEscort.CrossingDock(true, true, true, false) && !AIObjectiveEscort.CrossingDock(true, true, false, false) &&
+                !AIObjectiveEscort.CrossingDock(true, true, true, true) && !AIObjectiveEscort.CrossingDock(false, true, true, false) &&
+                !AIObjectiveEscort.CrossingDock(true, false, true, false));
+            Check("陪同：進站、靠近、看見領隊都滿足才回報會合",
+                AIObjectiveEscort.JoinedAtStation(true, true, 740f * 740f) && !AIObjectiveEscort.JoinedAtStation(false, true, 0) &&
+                !AIObjectiveEscort.JoinedAtStation(true, false, 0) && !AIObjectiveEscort.JoinedAtStation(true, true, 800f * 800f));
+            bool visit = Escort.Away(true, false, false, true, false);
+            bool ordered = Escort.OrderedStation(false, false, false, true);
+            Check("陪同：關閉平常友站訪問，親自指派的隊員仍跟進任務站",
+                !visit && ordered && Escort.Away(true, false, false, true, true));
+            Check("陪同：平常友站、其他站點、自動派員、自家站和主艦不套用例外",
+                !Escort.OrderedStation(false, false, false, false) && !Escort.OrderedStation(true, false, false, true) &&
+                !Escort.OrderedStation(false, false, true, true) && !Escort.OrderedStation(false, true, false, true));
+            Check("陪同：在任務站超過十三秒仍隨行，經過艙口或短暫踏回船內不算歸隊",
+                !AIObjectiveEscort.BackAboard(visit || ordered, false, true, 13.0) &&
+                !AIObjectiveEscort.BackAboard(false, true, true, 13.0) &&
+                !AIObjectiveEscort.BackAboard(false, false, true, 7.9) && AIObjectiveEscort.BackAboard(false, false, true, 8.0));
+            Check("陪同：乾路不為推進器和備用瓶耽擱，保留呼吸用氧氣、武器、彈藥與角色物品",
+                !AIObjectiveEscort.ForStationWalk("scooter") && !AIObjectiveEscort.ForStationWalk("sparetank") &&
+                AIObjectiveEscort.ForStationWalk("suittank") && AIObjectiveEscort.ForStationWalk("gun") &&
+                AIObjectiveEscort.ForStationWalk("ammo1") && AIObjectiveEscort.ForStationWalk("carry1"));
         }
 
         private static string Named(IEnumerable<string> names, int max = 8)

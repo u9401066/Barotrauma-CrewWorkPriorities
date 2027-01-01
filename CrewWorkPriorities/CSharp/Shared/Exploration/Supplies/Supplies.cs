@@ -80,14 +80,19 @@ namespace CrewWorkPriorities
         internal static bool IsLeaving(Character bot) => leaving.ContainsKey(bot);
 
         /// <summary>Seconds of air left in the gear it wears and the spares it carries; infinite when it needs none.</summary>
-        internal static float AirLeft(Character c)
+        internal static float AirLeft(Character c, Item giving = null)
         {
             if (!c.NeedsAir || c.Inventory == null) { return float.PositiveInfinity; }
             if (DivingGear.WornDivingGear(c, out float level) == null) { return c.CurrentHull != null && !c.AnimController.HeadInWater ? float.PositiveInfinity : 0f; }
             float rate = gauges.TryGetValue(c, out var g) ? g.Rate : DefaultRate;
-            var worn = new[] { InvSlotType.OuterClothes, InvSlotType.Head, InvSlotType.InnerClothes }.Select(s => c.Inventory.GetItemInLimbSlot(s)).Where(i => i != null).ToList();
-            float spare = c.Inventory.FindAllItems(i => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage > 5f && i.GetComponent<Holdable>() != null &&
-                    !worn.Any(w => w.OwnInventory?.Contains(i) == true), recursive: true).Sum(i => i.ConditionPercentage);
+            // An escort can only swap its usable spares. A player can use a partially filled spare manually.
+            float spare = 0f;
+            float minimum = c.IsBot ? AIObjectiveEscort.SpareTankMin : 5f;
+            foreach (var item in c.Inventory.FindAllItems(i => i != giving && Escort.UsableSpare(i, minimum), recursive: true))
+            {
+                if (!c.IsBot && (item.ConditionPercentage <= 5f || item.GetComponent<Holdable>() == null)) { continue; }
+                spare += item.ConditionPercentage;
+            }
             return (Math.Max(level, 0f) + spare) / rate;
         }
 
@@ -95,7 +100,17 @@ namespace CrewWorkPriorities
         internal static float WayHome(Character c) => Trail.LengthHome(c) / SwimSpeed;
 
         /// <summary>How long it can stay before it has to turn back (negative: too late to be comfortable).</summary>
-        internal static float Spare(Character c) => AirLeft(c) - WayHome(c) * Settings.Margin - Settings.Reserve;
+        internal static float Spare(float air, float wayHome) => air - wayHome * Settings.Margin - Settings.Reserve;
+
+        /// <summary>Charge the detour both ways. The recipient's old cylinder cannot be promised as a spare.</summary>
+        internal static bool CanDonate(Character bot, Item tank, float distance)
+        {
+            if (!Settings.Enabled || !bot.NeedsAir) { return true; }
+            return EnoughAfterDelivery(AirLeft(bot, tank), WayHome(bot), distance);
+        }
+
+        internal static bool EnoughAfterDelivery(float retainedAir, float homeSeconds, float distance) =>
+            Spare(retainedAir, homeSeconds + 2f * distance / SwimSpeed) >= 0f;
 
         /// <summary>From the per-bot tick; every two seconds for everyone out with escorts.</summary>
         public static void Update()
@@ -104,18 +119,31 @@ namespace CrewWorkPriorities
             if (now < nextUpdate || !Config.IsAuthority) { return; }
             nextUpdate = now + Interval;
             foreach (var c in leaving.Keys.Where(c => c.Removed || c.IsDead || (c.CurrentHull != null && HomeScope.IsHome(c.Submarine)) || Escort.Of(c) == null).ToList()) { leaving.Remove(c); }
-            if (!Settings.Enabled || !Config.Enabled) { leaving.Clear(); return; }
-            foreach (var c in Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.IsHuman && c.OnOurTeam())) { Measure(c, now); }
+            if (!Settings.Enabled || !Config.Enabled) { leaving.Clear(); progress.Clear(); return; }
+            foreach (var c in Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.IsHuman && Sides.IsCrew(c))) { Measure(c, now); }
             foreach (var c in gauges.Keys.Where(c => c.Removed || c.IsDead).ToList()) { gauges.Remove(c); }
             if (called.Count > 128) { called.Clear(); }
             foreach (var charge in Escort.Charges())
             {
-                if (!Escort.IsAway(charge) || charge.IsIncapacitated) { continue; }
-                var team = Escort.TeamOf(charge).Where(e => e.InField).ToList();
+                if (!Sides.IsCrew(charge) || !Escort.IsAway(charge) || charge.IsIncapacitated) { continue; }
+                var team = FieldTeam(charge);
                 if (team.Count == 0) { continue; }
                 Air(charge, team, now);
                 if (Settings.Ammo) { Ammo(charge, team, now); }
             }
+            // Do not carry a previous outing's inward swim over a return, a dismissal or a change of leader.
+            if (progress.Count > 0)
+            {
+                foreach (var old in progress.Where(p => p.Value.LastAt < now).Select(p => p.Key).ToList()) { progress.Remove(old); }
+            }
+        }
+
+        /// <summary>Follow starts when the leader leaves. A guard still looking for a suit aboard cannot supply rounds outside.</summary>
+        internal static List<AIObjectiveEscort> FieldTeam(Character charge)
+        {
+            var team = Escort.TeamOf(charge);
+            team.RemoveAll(e => !e.OutsideWithTeam);
+            return team;
         }
 
         private static void Measure(Character c, double now)
@@ -151,13 +179,23 @@ namespace CrewWorkPriorities
 
         private static void Air(Character charge, List<AIObjectiveEscort> team, double now)
         {
+            // Observe the whole excursion, including the part before the first air warning. A leader may already be
+            // returning by the time a guard has to choose between staying together and leaving alone.
+            float distance = Trail.LengthHome(charge);
+            float leaderHome = distance / SwimSpeed;
+            ReturnTrack track = null;
+            if (Settings.Leave)
+            {
+                if (!progress.TryGetValue(charge, out track)) { progress[charge] = track = new ReturnTrack(); }
+                track.Observe(distance, now);
+            }
             foreach (var bot in team.Select(e => e.character))
             {
                 // Given a tank on the way: enough again from where the leader is (not from here: that gets better all the
                 // way home, and it would turn round halfway only to set off again).
                 if (!leaving.TryGetValue(bot, out float had)) { continue; }
                 float air = AirLeft(bot);
-                if (air < had + MoreAir || air - WayHome(charge) * Settings.Margin - Settings.Reserve < Settings.Notice) { continue; }
+                if (air < had + MoreAir || Spare(air, leaderHome) < Settings.Notice) { continue; }
                 leaving.Remove(bot);
                 Escort.Log(bot, $"換到氧氣瓶了（還能撐 {air:0} 秒）→ 不用先回船，繼續跟著 {charge.Name}", Color.LightGreen);
             }
@@ -165,7 +203,7 @@ namespace CrewWorkPriorities
             float least = float.PositiveInfinity;
             foreach (var c in team.Select(e => e.character).Append(charge))
             {
-                float spare = Spare(c);
+                float spare = Spare(AirLeft(c), c == charge ? leaderHome : WayHome(c));
                 if (spare < least)
                 {
                     least = spare;
@@ -190,41 +228,54 @@ namespace CrewWorkPriorities
                 Escort.Log(speaker, $"{first.Name} {detail} → 該回頭了", Color.Orange);
                 Speech.Say(speaker, Talk.Alert, Topic.Escort, $"{charge.DisplayName}，{whose}只夠回船了，現在就回頭吧！", $"cwpsuppliesback{charge.ID}", 40f, crew: true, fresh: true);
             }
-            if (!Settings.Leave) { return; }
+            if (track == null) { return; }
             foreach (var escort in team)
             {
                 var bot = escort.character;
                 // Told a moment ago and still not on the way: on its own, with nearly all of the reserve (two of three
                 // died a few metres from the sub when only half of it was left for whatever goes wrong on the way).
-                if (leaving.ContainsKey(bot) || escort.IsDragging || Spare(bot) > -LeaveAfter || HeadingHome(charge)) { continue; }
-                leaving[bot] = AirLeft(bot);
+                if (leaving.ContainsKey(bot) || escort.IsDragging) { continue; }
+                float air = AirLeft(bot), home = WayHome(bot);
+                if (Spare(air, home) > -LeaveAfter || track.CanFollow(air, home, bot.IsLowInOxygen)) { continue; }
+                leaving[bot] = air;
                 left++;
-                Escort.Log(bot, $"氧氣還能撐 {AirLeft(bot):0} 秒，回船約 {WayHome(bot):0} 秒 → 自己先回船換氧氣，換好再出來", Color.Orange);
+                Escort.Log(bot, $"氧氣還能撐 {air:0} 秒，回船約 {home:0} 秒 → 自己先回船換氧氣，換好再出來", Color.Orange);
                 Speech.Say(bot, Talk.Alert, Topic.Escort, $"{charge.DisplayName}，我的氧氣再不走就回不去了，我先回船換瓶再來！", $"cwpsuppliesleave{bot.ID}", 60f, fresh: true);
             }
         }
 
-        private static Dictionary<Character, (float Distance, double At)> progress => Mine.progress;
+        private static Dictionary<Character, ReturnTrack> progress => Mine.progress;
 
-        /// <summary>The leader has got nearer to the sub over the last few seconds.</summary>
-        private static bool HeadingHome(Character charge)
+        /// <summary>One leader's short rolling history. A stop ages out without a periodic false stop during a long swim.</summary>
+        internal sealed class ReturnTrack
         {
-            double now = GameClock.Now;
-            float distance = Trail.LengthHome(charge);
-            if (progress.Count > 32) { progress.Clear(); }
-            if (!progress.TryGetValue(charge, out var before) || now - before.At > 20.0)
+            private const double Window = 8.0;
+            private const float Progress = 300f;
+            private readonly Queue<(float Distance, double At)> samples = new Queue<(float, double)>();
+            private bool closer;
+            internal double LastAt { get; private set; }
+
+            // Even a group heading home cannot wait for a lagging escort already short of the air for its own route.
+            internal bool CanFollow(float air, float home, bool lowInOxygen) => closer && air > home && !lowInOxygen;
+
+            internal void Observe(float distance, double now)
             {
-                progress[charge] = (distance, now);
-                return false;
+                LastAt = now;
+                while (samples.Count > 0 && now - samples.Peek().At > Window) { samples.Dequeue(); }
+                closer = false;
+                foreach (var sample in samples)
+                {
+                    if (distance < sample.Distance - Progress) { closer = true; break; }
+                }
+                samples.Enqueue((distance, now));
             }
-            return distance < before.Distance - 300f;
         }
 
         private static void Ammo(Character charge, List<AIObjectiveEscort> team, double now)
         {
             var guards = team.Where(e => e.Role == EscortRole.Guard && e.HasGun).ToList();
             if (guards.Count == 0) { return; }
-            var dry = guards.Where(e => !e.HasRounds).ToList();
+            var dry = guards.Where(e => !e.HasRounds && !e.UnknownAmmo).ToList();
             if (dry.Count == guards.Count)
             {
                 if (!Say($"dry{charge.ID}", now, 90.0)) { return; }

@@ -146,6 +146,7 @@ namespace CrewWorkPriorities
                 MarkMade(item, user, now);
                 return;
             }
+            if (StockTargets.CrewMade(fab, item, user)) { return; }
             if (!orders.TryGetValue(fab, out var order) || now > order.Until || item.Prefab.Identifier != order.Product) { return; }
             MarkMade(item, order.Player, now);
             // SPEC §5.4: the made item is brought to the player as a request (nothing while the board doesn't take it).

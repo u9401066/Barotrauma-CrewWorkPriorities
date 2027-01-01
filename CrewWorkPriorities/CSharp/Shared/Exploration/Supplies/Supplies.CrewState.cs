@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
             public double nextUpdate;
             public int notices;
             public int left;
-            public readonly Dictionary<Character, (float Distance, double At)> progress = new Dictionary<Character, (float, double)>();
+            public readonly Dictionary<Character, ReturnTrack> progress = new Dictionary<Character, ReturnTrack>();
         }
     }
 }

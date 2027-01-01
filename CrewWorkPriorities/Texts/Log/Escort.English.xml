@@ -29,7 +29,7 @@
   <cwplog.7674fcbe>following outside</cwplog.7674fcbe>
   <cwplog.db92e426>can't get out → 30 s of work first, then another try</cwplog.db92e426>
   <!-- Escort/Objective/AIObjectiveEscort.Follow.cs -->
-  <cwplog.55108246>can't follow: no diving suit (or oxygen tank) found → back to work, another try in a minute</cwplog.55108246>
+  <cwplog.464c8152>no diving suit or oxygen tank found</cwplog.464c8152>
   <cwplog.9f10baa5>swam for [0] s and still not in the opening of [1] → follows vanilla's way for now, another try in [2] s</cwplog.9f10baa5>
   <!-- Escort/Objective/AIObjectiveEscort.Jobs.cs -->
   <cwplog.133dd272>can't go on treating [0] (another look in [1] s)</cwplog.133dd272>

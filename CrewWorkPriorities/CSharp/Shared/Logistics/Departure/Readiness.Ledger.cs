@@ -13,6 +13,20 @@ namespace CrewWorkPriorities
     /// <summary>The checklist's ledger reads (2.22.7 §3.3): the wanted numbers of its stock lines and kit, and the purchase list.</summary>
     internal static partial class Readiness
     {
+        /// <summary>Only the configured medicine lines, with the same minimums as the departure report.</summary>
+        internal static IEnumerable<(Need Line, int Want)> PortMedicine()
+        {
+            if (!Settings.Enabled) { yield break; }
+            int crew = LivingCrew();
+            foreach (var n in Settings.Needs)
+            {
+                if (n.Treats.Length == 0 || n.Ids.Length == 0) { continue; }
+                int want = WantOf(n, crew);
+                if (want > 0) { yield return (n, want); }
+            }
+        }
+
+
         /// <summary>The reader's name in self-check 物流 (d).</summary>
         private const string Reader = "整備";
         /// <summary>Scratch: the purchase list's lines for cwp_ready.</summary>

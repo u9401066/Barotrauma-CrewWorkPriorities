@@ -36,7 +36,6 @@ namespace CrewWorkPriorities
             public int Count => In?.GetItemsAt(Slot).Count() ?? 1;
         }
 
-        private static readonly Identifier MobileContainer = "mobilecontainer".ToIdentifier();
         private static Dictionary<Item, double> logged => Mine.logged;
         private static Dictionary<Character, double> nextSummary => Mine.nextSummary;
         private static ref int returned => ref Mine.returned;
@@ -50,7 +49,13 @@ namespace CrewWorkPriorities
         {
             var units = new List<Unit>();
             if (bot?.Inventory is not CharacterInventory inv) { return units; }
-            var bags = new List<ItemContainer>(Pockets.Bags(bot, inv));
+            var bags = Pockets.Bags(bot, inv);
+            // Two-handed crates have no bag slot. Count their cargo without opening them to pocket packing.
+            foreach (var held in bot.HeldItems)
+            {
+                if (Storage.IsCrate(held) && held.GetComponent<ItemContainer>() is ItemContainer crate &&
+                    crate.DrawInventory && crate.AllowAccess && !crate.AutoInject) { bags.Add(crate); }
+            }
             for (int i = 0; i < inv.Capacity; i++)
             {
                 if (inv.SlotTypes[i] != InvSlotType.Any) { continue; }
@@ -69,7 +74,7 @@ namespace CrewWorkPriorities
                     if (first == null) { continue; }
                     units.Add(new Unit(first, bag.Item, bag.Inventory, i));
                     // A bag in the bag: what's in it is seen too (else a kept toolbox hides the strays inside it).
-                    if (first.HasTag(MobileContainer) && first.GetComponent<ItemContainer>() is ItemContainer inner && inner.Inventory != null && inner.DrawInventory && inner.AllowAccess && !inner.AutoInject)
+                    if (bags.Count < 32 && Pockets.Pocket(first, null) is ItemContainer inner && !bags.Contains(inner) && inner.HasRequiredItems(bot, addMessage: false))
                     {
                         bags.Add(inner);
                     }
@@ -82,19 +87,26 @@ namespace CrewWorkPriorities
         internal static string KeptBy(Character bot, Item item, IReadOnlyDictionary<Item, string> kept, double now, out CarryClaim claim)
         {
             claim = null;
-            if (Tidy.IsGiven(item, bot)) { return "玩家給的"; }
+            // The ledger can see deeper than the two levels we pack. Protect the contents of a gift at any depth.
+            for (var holder = item; holder != null; holder = holder.Container)
+            {
+                if (Tidy.IsGiven(holder, bot)) { return "玩家給的"; }
+            }
             if (Escort.IsHaul(item, bot)) { return "陪同帶回的（陪同自己收）"; }
             // 2.22.10.2 K3 (SPEC K3.2): a surgery tool an operation keeps is not carried back to a cabinet mid-operation (12-21:
             // Drainage and Tweezers went back to the cabinets during the operation, "歸還（沒有人要）" and vanilla's cleanup).
             if (Surgery.Keeps(item)) { return "開刀要用"; }
             // 2.23.0: the crate in its hands and what is in it are the haul's (no tidying, no carry-back in between).
-            if (BulkHaul.Claims(item)) { return "整箱搬運中"; }
+            if (BulkHaul.Claims(item) || Storage.InMovingCrate(item)) { return "整箱搬運中"; }
             claim = LiveClaim(bot, item, now);
             if (claim != null) { return $"{claim.Owner}：{claim.Reason}"; }
             if (kept.TryGetValue(item, out var why)) { return why; }
             // What it holds is kept (a medkit with the medic's medicine); a gun only for what a player mounted on it, not for its rounds or a battery (2.26.2).
             var gun = Weapons.IsWeapon(item) ? Weapons.Get(item) : null;
-            if (item.OwnInventory != null && item.OwnInventory.FindAllItems(i => gun != null ? Tidy.IsGiven(i, bot) && !Weapons.TaggedFor(i.Prefab, gun) : kept.ContainsKey(i), recursive: true).Count > 0) { return "裝著要留的東西"; }
+            if (item.OwnInventory != null && item.OwnInventory.FindAllItems(i => gun != null
+                ? Tidy.IsGiven(i, bot) && !Weapons.TaggedFor(i.Prefab, gun)
+                : kept.ContainsKey(i) || Surgery.Keeps(i) || LiveClaim(bot, i, now) != null || Tidy.IsGiven(i, bot),
+                recursive: true).Count > 0) { return "裝著要留的東西"; }
             return null;
         }
 

@@ -138,9 +138,13 @@ namespace CrewWorkPriorities
             Stow(bot, held, veto);
         }
 
+        /// <summary>One inventory predicate for the leader, the kit, the team view and swimming.</summary>
+        internal static bool Ready(Item item) => item != null && item.HasTag(Tags.Scooter) && Charged(item);
+
         /// <summary>A scooter that runs: not broken, with a battery that has charge.</summary>
         internal static bool Charged(Item scooter) =>
-            scooter != null && !scooter.Removed && scooter.Condition > 0f && scooter.ContainedItems.Any(b => b.Condition > 1f);
+            scooter != null && !scooter.Removed && scooter.Condition > 0f &&
+            scooter.ContainedItems.Any(b => !b.Removed && b.HasTag(Tags.MobileBattery) && b.Condition > 1f);
 
         /// <summary>
         /// Drives towards <paramref name="goal"/> if the rule wants the scooter out (<paramref name="remaining"/>: how far the
@@ -176,7 +180,7 @@ namespace CrewWorkPriorities
         /// <summary>A charged scooter from its pockets into its hands (vanilla's take, which puts what is held into a slot); null if none.</summary>
         private static Item TakeOut(Character bot, HumanAIController ai)
         {
-            var scooter = bot.Inventory?.FindItem(i => i.HasTag(Tags.Scooter) && Charged(i), recursive: true) ?? Recharged(bot);
+            var scooter = bot.Inventory?.FindItem(Ready, recursive: true) ?? Recharged(bot);
             if (scooter == null || !ai.TakeItem(scooter, bot.Inventory, equip: true, wear: false, dropOtherIfCannotMove: false, allowSwapping: true, storeUnequipped: true)) { return null; }
             var held = Held(bot);
             if (held != null) { Changed(bot, true, null); }

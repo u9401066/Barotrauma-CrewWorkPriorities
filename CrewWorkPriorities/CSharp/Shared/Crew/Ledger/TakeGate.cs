@@ -2,6 +2,7 @@
 // and the delegates are frozen). Callers: P3's takers (Fabrication's output clearing, MedicalCrafting, the stock jobs), P4's
 // (Storage, the station's tidying, the surplus), P2's own deliveries. The delegates are wired in App/Wiring.cs.
 using Barotrauma;
+using Barotrauma.Items.Components;
 using System;
 using System.Collections.Generic;
 
@@ -104,21 +105,14 @@ namespace CrewWorkPriorities
         {
             if (item == null || item.Removed || !On) { return PlayerFirstVerdict.Free; }
             if (forPlayer == null && IsKept(item)) { return PlayerFirstVerdict.Kept; }
-            var facts = Facts(item, AtHome);
-            var verdict = PlayerFirstRule.Judge(in facts, Fixes.PlayerHold.Value, ForThatPlayer(item, in facts, forPlayer), forDeconBin);
+            var facts = Facts(item, AtHome, forPlayer, out bool own);
+            var verdict = PlayerFirstRule.Judge(in facts, Fixes.PlayerHold.Value, own, forDeconBin);
             return verdict == PlayerFirstVerdict.Free && forPlayer == null && !forDeconBin && Hauled(item) ? PlayerFirstVerdict.Hauled : verdict;
         }
 
-        /// <summary>
-        /// The time hold is <paramref name="forPlayer"/>'s own: they made it or moved it themselves (2.22.1 review: player A's
-        /// request never lifts the hold on what player B just made or put down). Unknown who: not theirs.
-        /// </summary>
-        private static bool ForThatPlayer(Item item, in TakeFacts facts, Character forPlayer)
-        {
-            if (forPlayer == null) { return false; }
-            var who = facts.PlayerMade ? MadeFor(item) : MovedBy(item);
-            return who != null && who == forPlayer;
-        }
+        /// <summary>A portable kit can carry a short hold down its contents. Fixed and attached furniture never can.</summary>
+        internal static bool PortableKit(Item box) => box != null && !box.Removed && box.OwnInventory != null &&
+            box.GetComponent<Pickable>() != null && box.GetComponent<Holdable>()?.Attached != true;
 
         /// <summary>
         /// The takers' question: true when <paramref name="bot"/> may take <paramref name="item"/>; a refusal is journaled
@@ -141,14 +135,31 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The facts about the item (away from home only who holds it and who has it open).</summary>
-        private static TakeFacts Facts(Item item, bool home)
+        private static TakeFacts Facts(Item item, bool home, Character forPlayer, out bool own)
         {
+            own = false;
             var root = item.GetRootInventoryOwner();
             bool withPlayer = root is Character holder && IsPlayer(holder);
             bool playerOpen = InOpen(item);
             if (!home) { return new TakeFacts(withPlayer, playerOpen, double.PositiveInfinity, false, false, false); }
             bool made = PlayerMade(item);
-            double ago = made || PlayerMovedWithin(item, Fixes.PlayerHold.Value) ? 0.0 : double.PositiveInfinity;
+            double hold = Fixes.PlayerHold.Value;
+            bool recent = made || PlayerMovedWithin(item, hold);
+            own = forPlayer != null && (!recent || (made ? MadeFor(item) : MovedBy(item)) == forPlayer);
+            // Inspect the current chain only. Taking a tool out of a bag does not stamp its siblings, and a
+            // request cannot lift another player's hold on the tool or any enclosing kit. MarkOf stays item-only.
+            if (hold > 0 && root is not Character && (!recent || own))
+            {
+                for (var box = item.Container; PortableKit(box); box = box.Container)
+                {
+                    if (!PlayerMovedWithin(box, hold)) { continue; }
+                    recent = true;
+                    if (own && MovedBy(box) != forPlayer) { own = false; }
+                    if (!own) { break; }
+                }
+            }
+            own &= recent;
+            double ago = recent ? 0.0 : double.PositiveInfinity;
             return new TakeFacts(withPlayer, playerOpen, ago, made, Resident(item, root), InDeconBin(item));
         }
 

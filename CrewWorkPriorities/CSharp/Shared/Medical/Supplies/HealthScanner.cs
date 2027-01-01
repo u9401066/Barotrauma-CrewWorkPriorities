@@ -72,8 +72,9 @@ namespace CrewWorkPriorities
         /// <summary>When each scanner was first seen needing a cell (2.21.1: the spares and carried ones, HealthScanner.Upkeep.cs; cleared once it has one).</summary>
         private static Dictionary<Item, double> flat => Mine.flat;
         private static Dictionary<ItemPrefab, bool> prefabScanner => Mine.prefabScanner;
-        /// <summary>The last item each caregiver went for, and when (the same one isn't tried again within FailWait).</summary>
-        private static Dictionary<Character, (Item Item, double At)> tried => Mine.tried;
+        /// <summary>The last accepted trip. A preempted trip says nothing about whether the item is reachable.</summary>
+        private static Dictionary<Character, (Item Item, double At, AIObjective Objective)> tried => Mine.tried;
+        private static Dictionary<Character, double> nextKit => Mine.nextKit;
         private static ref int fetched => ref Mine.fetched;
         private static ref int helmets => ref Mine.helmets;
 

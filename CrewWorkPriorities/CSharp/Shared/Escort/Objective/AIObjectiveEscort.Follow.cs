@@ -18,9 +18,19 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>Failure to cross a dry dock is not evidence that diving gear is missing.</summary>
+        internal static bool MissingEscortSuit(bool needsProtection, bool suited, bool dryStation) =>
+            needsProtection && !suited && !dryStation;
+
+        /// <summary>Leave path protection to vanilla, but do not copy the leader's suit or scooter on a dry walk.</summary>
+        internal static bool MimicDiver(bool station, bool dry) => !station || !dry;
+
         private AIObjectiveGoTo EnsureFollow()
         {
             if (follow != null && !subObjectives.Contains(follow)) { follow = null; }
+            bool mimic = MimicDiver(missionStation != null, missionStation != null && DryStationWalk(Charge));
+            // Changing the flag alone would leave the old go-to's diving-gear subobjective running.
+            if (follow != null && follow.Mimic != mimic) { RemoveSubObjective(ref follow); }
             if (follow != null || GameClock.Now < followRetry) { return follow; }
             int index = Math.Max(0, Escort.TeamOf(Charge).OrderBy(e => e.character.ID).ToList().FindIndex(e => e == this));
             TryAddSubObjective(ref follow,
@@ -34,7 +44,7 @@ namespace CrewWorkPriorities
                     AllowGoingOutside = true,
                     IgnoreIfTargetDead = true,
                     IsFollowOrder = true,
-                    Mimic = true,
+                    Mimic = mimic,
                     DialogueIdentifier = AIObjectiveGoTo.DialogCannotReachPlace,
                     // CWP steers it right now (along the charge's route, to a site door from outside): vanilla's "沒法到那兒！"
                     // every few seconds was about its own missing path, not the bot's (2.20.5: said 8 times on one trip).
@@ -45,14 +55,12 @@ namespace CrewWorkPriorities
                     RemoveSubObjective(ref follow);
                     followRetry = GameClock.Now + 5.0;
                     double now = GameClock.Now;
-                    if (!HumanAIController.HasDivingSuit(character) && character.CurrentHull != null && HomeScope.IsHome(character.Submarine))
+                    // A failed walk through a dock may just be a hatch. Keep the path retry and vanilla's gear check.
+                    if (character.CurrentHull != null && HomeScope.IsHome(character.Submarine) &&
+                        MissingEscortSuit(character.NeedsAir && !character.IsImmuneToPressure,
+                            HumanAIController.HasDivingSuit(character), DryStationWalk(Charge)))
                     {
-                        noSuitUntil = now + 60.0;
-                        if (Note("nosuit", now))
-                        {
-                            Speech.Say(character, Talk.Help, Topic.Escort, $"{Charge?.DisplayName}，我找不到能用的潛水衣，沒辦法跟你出去！", $"cwpescortnosuit{character.ID}", 60f);
-                            Escort.Log(character, "跟不上：找不到潛水衣（或氧氣瓶）→ 先回去工作，1 分鐘後再試", Color.Orange);
-                        }
+                        NoSuit(now, "找不到潛水衣（或氧氣瓶）");
                     }
                 });
             return follow;
@@ -62,6 +70,8 @@ namespace CrewWorkPriorities
         {
             ClearJobs(Job.Follow);
             var charge = Charge;
+            // The destination may have become a dry docked room since this way out was started.
+            if (leave != null && DryStationWalk(charge)) { EndExit(); }
             // Vanilla only finds the way from a room to someone out in the water within 5 m of the hull (it swims to the
             // nearest gap); farther out it plans a path it never finds and stands there ("沒法到那兒！"). So first out
             // through a way out: the one the charge took, or the nearest to them. Once on the way out it goes all the way:
@@ -277,9 +287,9 @@ namespace CrewWorkPriorities
         /// <summary>Aboard (suited, or not needing a suit) while the charge is away and too far for vanilla's gap seeking.</summary>
         private bool NeedsWayOut(Character charge)
         {
-            if (charge == null || character.CurrentHull == null || !HomeScope.IsHome(character.Submarine) || !Escort.IsAway(charge)) { return false; }
+            if (charge == null || character.CurrentHull == null || !HomeScope.IsHome(character.Submarine) || !InSortie(charge)) { return false; }
             // Docked to where the charge is: the docking hatch joins the paths.
-            if (charge.Submarine != null && character.Submarine.IsConnectedTo(charge.Submarine)) { return false; }
+            if (charge.Submarine != null && (character.Submarine == charge.Submarine || character.Submarine.IsConnectedTo(charge.Submarine))) { return false; }
             // Vanilla gave up on the way to them a moment ago ("沒法到那兒"): out through the exit even when they're close.
             double now = GameClock.Now;
             if (now < followRetry && now >= noSuitUntil && HumanAIController.HasDivingSuit(character)) { return true; }
