@@ -10,7 +10,7 @@
     <Chronic affliction="tunnelvision,rigidjoints,hypersensitivity,xenobiology,outsideinfluence,glassjaw,decrepify,musculardystrophy"
              note="污染的基因造成的：把那個基因從基因拼接器取下" />
     <Procedure id="基因：錘頭鯊女王（healdamage）"
-               steps="骨折（四肢、肋骨、顱骨、頸椎）不再惡化，每分鐘癒合 6+39p；骨質損傷同速；器官損傷 0.25 倍、neurotrauma 0.2 倍、壞疽 0.35 倍（敗血症 &lt;5 時）；心跳停止或心室顫動時有很小機率自行解除"
+               steps="骨折（四肢、肋骨、顱骨、頸椎）不再惡化，每分鐘癒合 6+39p；脫臼在可修復的肢體上也會逐步減輕；骨質損傷同速；器官損傷 0.25 倍、neurotrauma 0.2 倍、壞疽 0.35 倍（敗血症 &lt;5 時）；心跳停止或心室顫動時有很小機率自行解除"
                note="不補失血；肋骨、顱骨、頸椎骨折可以等它好；不要同時打開 NT_DoExtraMatriarchHealing；摘過一顆腎的人會被治回正常" />
     <Procedure id="基因：殼蟲（husktransformimmunity）"
                steps="敗血症增加量 ×(1−0.7p)、腔內感染 ×(1−0.85p)、傷口感染 ×(1−0.9p)；免疫的淨下降退回 0.75p"

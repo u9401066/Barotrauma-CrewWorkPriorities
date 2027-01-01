@@ -13,7 +13,7 @@
   <cwpline.mods.crewai>[mod] da órdenes a los mismos bots que CWP. Las órdenes entrarán en conflicto. Elige uno de los dos mods.</cwpline.mods.crewai>
   <cwpline.mods.flood>[mod] aún está en desarrollo y escribe una línea cada dos segundos. Conviene desactivarlo para poder leer los demás mensajes.</cwpline.mods.flood>
   <cwpline.mods.nobots>El autor de [mod] advierte que solo un jugador puede manejar este reactor.</cwpline.mods.nobots>
-  <cwpline.mods.norecords>Los registros de [mod] se pierden al apagar el servidor.</cwpline.mods.norecords>
+  <cwpline.mods.norecords>[mod] solo guarda historiales en campaña. Comprueba los archivos guardados antes de reiniciar.</cwpline.mods.norecords>
   <cwpline.mods.partial>El programa de [mod] no compila en esta versión del juego. Sigue oscureciendo las salas y el mar. No funcionan el brillo de los personajes, los nombres ocultos ni la visión reducida de los monstruos.</cwpline.mods.partial>
   <cwpline.mods.redline>[mod] muestra un error al fabricar una caja de munición porque se diseñó para una versión anterior del juego. La caja se fabrica de todos modos.</cwpline.mods.redline>
 </infotexts>

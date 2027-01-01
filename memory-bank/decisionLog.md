@@ -2,7 +2,7 @@
 
 ## 2027-01-01 · Scope of medical integration
 
-The EK 3.4 rifle requires its magazine and inflicts burns even on successful cautery. Exclude automatic treatment in the EK pack. Keep combat and manual use available.
+Medical Records 1.4.1 attempts campaign saves. Report the scope and ask players to check persistence. The EK 3.4 rifle requires its magazine and inflicts burns even on successful cautery. Exclude automatic treatment in the EK pack. Keep combat and manual use available.
 
 ## 2027-01-01 · Mod update checks
 

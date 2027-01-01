@@ -18,7 +18,7 @@ See [2.25.2 through 2.26.2](docs/history/CHANGELOG-2.25-2.26.md) and
 
 ### Fixed
 
-- Checks cover named item and affliction elements. EK laser cautery causes burns even on success, so CWP leaves it to players. Barotraumatic infestation reports no longer quote the decay rate of individual parasites. Improved Husks warnings explain when calyxanide can reduce black toxin and the risk to symbiotic hosts.
+- Checks cover named item and affliction elements. EK laser cautery causes burns even on success, so CWP leaves it to players. Barotraumatic infestation reports no longer quote the decay rate of individual parasites. Improved Husks warnings explain when calyxanide can reduce black toxin and the risk to symbiotic hosts. Medical Records reports now distinguish campaign saves from temporary records.
 
 ## [2.28.4] - 2027-01-01
 

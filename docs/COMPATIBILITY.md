@@ -215,7 +215,7 @@ the first round's console, `<Facts neighbours="false">` keeps that quiet, and sh
 | --- | --- | --- | --- |
 | More Informative Descriptions 3647060108 | 0.0.89 | prints a line every 2 seconds | a played client log |
 | Complete Global Darkness 2874526487 | 1.0.6 | its program doesn't compile on this game version; rooms still go dark | every client log |
-| NT Medical Records 3843082391 | 1.4.1 | its records aren't saved | no file after weeks of play |
+| NT Medical Records 3843082391 | 1.4.1 | campaign records may be missing after restart | check for a campaign JSON file in ModConfigs/MedicalRecords before restarting. Sandbox and mission mode keep no file |
 | Quality Ammo Boxes LUA 2954460511 | 1.1.2 | a red line per ammunition box, which is made all the same | in play |
 | Advanced AI 3822006749, Crew Initiative 3852883015, Crew Mining 3850406123, Improved Bots 3852045630, PathFinding Overhaul 3853853786, NTCS Bot AI Support 3853158818, Smarter Bot AI 3343911734 and forks, AI NPCs 3074046183, AICRew 3850056821 | – | they command the same bots; the host is also told by a server message | their Workshop pages |
 | Enhanced Reactors: Reactor Management 3354732876, Hazardous Reactors 2547888957 | – | the author says bots can't run the reactor | their Workshop pages |

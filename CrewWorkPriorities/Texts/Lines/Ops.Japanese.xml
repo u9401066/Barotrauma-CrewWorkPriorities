@@ -13,7 +13,7 @@
   <cwpline.mods.crewai>[mod]もCWPと同じボットに指示を出すので、取り合いになります。どちらか一つだけ使ってください。どちらにするかはお任せします。</cwpline.mods.crewai>
   <cwpline.mods.flood>[mod]は未完成で、2 秒ごとに 1 行表示します。ほかの人のメッセージが流れてしまうので、オフにした方がいいです。</cwpline.mods.flood>
   <cwpline.mods.nobots>[mod]：作者によると、この原子炉はボットには扱えません。プレイヤーが見てください。</cwpline.mods.nobots>
-  <cwpline.mods.norecords>[mod]：カルテは保存されません。サーバーを止めると消えます。</cwpline.mods.norecords>
+  <cwpline.mods.norecords>[mod] はキャンペーンでのみカルテの保存を試みます。再起動前に保存ファイルを確認してください。</cwpline.mods.norecords>
   <cwpline.mods.partial>[mod]：プログラムがこのゲームバージョンではコンパイルできません。部屋と海は暗くなりますが、人の周りの光、暗い所での名前の非表示、モンスターの視界の制限は働きません。</cwpline.mods.partial>
   <cwpline.mods.redline>[mod]は弾薬箱が作られるたびに赤い行を表示します。古いゲームバージョン向けに作られているためで、弾薬箱はちゃんとできます。</cwpline.mods.redline>
 </infotexts>

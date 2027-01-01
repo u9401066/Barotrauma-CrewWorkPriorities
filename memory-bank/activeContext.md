@@ -1,6 +1,6 @@
 # Active Context
 
-Recheck the two optional medical packs when their item effects change. Automatic cautery needs a magazine check and a comparison with available dressings before it can be reconsidered.
+Check Medical Records persistence across a campaign restart. Recheck the optional medical packs when their item effects change. Automatic cautery needs a magazine check and a comparison with available dressings before it can be reconsidered.
 
 2.28.5 needs a player check of the Workshop image on mobile and a single-player restart after updating mods. Use cwp_mods to review affected features. A first run establishes a baseline.
 

@@ -13,7 +13,7 @@
   <cwpline.mods.crewai>[mod] commands the same bots as CWP. Both will pull at them. Use one of the two; which one is your choice.</cwpline.mods.crewai>
   <cwpline.mods.flood>[mod] is unfinished and prints a line every 2 seconds, so everyone else's messages drown. Better switch it off.</cwpline.mods.flood>
   <cwpline.mods.nobots>[mod]: its author says bots can't run this reactor. A player has to look after it.</cwpline.mods.nobots>
-  <cwpline.mods.norecords>[mod]: its records aren't saved; they are gone when the server stops.</cwpline.mods.norecords>
+  <cwpline.mods.norecords>[mod] only saves records in campaigns. Check the save folder before relying on them after a restart.</cwpline.mods.norecords>
   <cwpline.mods.partial>[mod]: its program doesn't compile on this game version. Rooms and the sea still go dark; no glow around people, hidden names and half-blind monsters don't work.</cwpline.mods.partial>
   <cwpline.mods.redline>[mod] prints a red line each time an ammunition box is made: it was written for an older game version. The box is made all the same.</cwpline.mods.redline>
 </infotexts>

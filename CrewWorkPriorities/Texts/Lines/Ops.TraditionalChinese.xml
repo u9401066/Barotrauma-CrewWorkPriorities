@@ -13,7 +13,7 @@
   <cwpline.mods.crewai>[mod]也在指揮同一批船員，兩邊會搶人。兩個只開一個，開哪個由你決定。</cwpline.mods.crewai>
   <cwpline.mods.flood>[mod]還沒做完，每 2 秒印一行，別人的訊息都被洗掉。建議先關。</cwpline.mods.flood>
   <cwpline.mods.nobots>[mod]：作者說 bot 顧不了這個反應爐，要玩家自己顧。</cwpline.mods.nobots>
-  <cwpline.mods.norecords>[mod]：病歷不會存檔，伺服器一關就沒了。</cwpline.mods.norecords>
+  <cwpline.mods.norecords>[mod] 只在戰役中嘗試保存病歷。若要重啟後繼續使用，請先核對存檔。</cwpline.mods.norecords>
   <cwpline.mods.partial>[mod]：它的程式在這版遊戲編不過。房間和海裡照樣變暗，人物光暈、暗處藏名字、怪物看不清都不會作用。</cwpline.mods.partial>
   <cwpline.mods.redline>[mod]每做好一箱彈藥就會印一行紅字：它是給舊版遊戲寫的。彈藥箱照樣會做出來。</cwpline.mods.redline>
 </infotexts>

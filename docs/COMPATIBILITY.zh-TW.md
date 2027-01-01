@@ -187,7 +187,7 @@ Neurotrauma 還會照它的程式找，所以換了名字的本機複本也行�
 | --- | --- | --- | --- |
 | More Informative Descriptions 3647060108 | 0.0.89 | 每 2 秒印一行 | 玩過的客戶端紀錄 |
 | Complete Global Darkness 2874526487 | 1.0.6 | 它的程式在這版遊戲編不過；房間照樣變暗 | 每一份客戶端紀錄 |
-| NT Medical Records 3843082391 | 1.4.1 | 病歷不會存檔 | 玩了幾週都沒有檔案 |
+| NT Medical Records 3843082391 | 1.4.1 | 只有戰役會嘗試存檔，重啟後可能找不到病歷 | 請先核對 ModConfigs/MedicalRecords 的戰役 JSON 檔。沙盒與任務模式不存檔 |
 | Quality Ammo Boxes LUA 2954460511 | 1.1.2 | 每做一箱彈藥印一行紅字，箱子照樣做好 | 遊玩時看到 |
 | Advanced AI 3822006749、Crew Initiative 3852883015、Crew Mining 3850406123、Improved Bots 3852045630、PathFinding Overhaul 3853853786、NTCS Bot AI Support 3853158818、Smarter Bot AI 3343911734 和分支、AI NPCs 3074046183、AICRew 3850056821 | – | 指揮同一批 bot；也會用伺服器訊息告訴房主 | 它們的工坊頁面 |
 | Enhanced Reactors: Reactor Management 3354732876、Hazardous Reactors 2547888957 | – | 作者說 bot 顧不了那個反應爐 | 它們的工坊頁面 |
