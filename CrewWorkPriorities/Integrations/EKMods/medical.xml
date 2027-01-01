@@ -6,5 +6,7 @@
        下面是內部用的門檻和效果標記（隱藏、自己退），type 是 burn／damage，原版會為它們挑燒傷藥、止痛藥。 -->
   <Pack mod="ekmods">
     <Ignore affliction="ek_burn_threshold,ek_stun_threshold,ek_deafened,ek_blinded,ek_explosivedart" why="EK 的內部門檻與效果標記（隱藏、自己退；會爆的飛鏢不是醫療能處理的）" />
+    <!-- EK 3.4, ek_weapons.xml. OnSuccess burns 10, OnFailure burns 33 and stuns. Medical use only. -->
+    <Avoid item="ek_vladlaserrifleweapon" why="雷射步槍止血需要彈匣，成功也會造成燒傷，由玩家決定是否使用" />
   </Pack>
 </Medical>

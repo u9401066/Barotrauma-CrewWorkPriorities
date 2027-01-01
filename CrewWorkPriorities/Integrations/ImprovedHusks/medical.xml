@@ -4,7 +4,8 @@
 <Medical>
   <!-- Improved Husks（Workshop 2085783214；2.21.1） -->
   <Pack mod="improvedhusks">
-    <Chronic affliction="blacktoxin" note="沒有解藥：約 3 分鐘後完全不能動；75 以上會帶來皮蟲感染（用 calyxanide）" />
-    <Chronic affliction="huskheadhijacking1,huskmutation" note="沒有藥；頭被附身要有人幫忙推開" />
+    <Chronic affliction="blacktoxin" note="皮蟲感染低於 100 時，皮蟲淨可能減輕黑毒，也可能傷害共生者" />
+    <Chronic affliction="huskheadhijacking1" note="頭部遭寄生，請立即呼叫同伴協助移除" />
+    <Chronic affliction="huskmutation" note="皮蟲正在變異，請提醒附近同伴" />
   </Pack>
 </Medical>

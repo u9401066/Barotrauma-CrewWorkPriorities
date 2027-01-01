@@ -3,6 +3,25 @@
 [CmdletBinding()]
 param()
 $ErrorActionPreference = 'Stop'
+
+# Both integration rules must stay inside their optional medical packs.
+$mod = Join-Path $PSScriptRoot '../../CrewWorkPriorities'
+$ek = [xml](Get-Content "$mod/Integrations/EKMods/medical.xml" -Raw -Encoding utf8)
+$parasites = [xml](Get-Content "$mod/Integrations/Barotraumatic/medical.xml" -Raw -Encoding utf8)
+if (-not $ek.SelectSingleNode("/Medical/Pack[@mod='ekmods']/Avoid[@item='ek_vladlaserrifleweapon' and @why]") -or
+    $ek.SelectSingleNode("//Ban[@item='ek_vladlaserrifleweapon']")) { throw 'EK cautery is excluded from automatic medical use only' }
+$rules = $parasites.SelectSingleNode("/Medical/Pack[@mod='barotraumatic']")
+$slugs = $rules.SelectSingleNode("Chronic[@affliction='tryposlugs']")
+$infestation = $rules.SelectSingleNode("Chronic[@affliction='tryposluginfestation']")
+if (-not $slugs.note -or -not $infestation.note -or $slugs.note -eq $infestation.note -or $infestation.note.Contains('0.1')) {
+    throw 'The infestation does not share the individual parasites decay rate'
+}
+$husks = [xml](Get-Content "$mod/Integrations/ImprovedHusks/medical.xml" -Raw -Encoding utf8)
+$pack = $husks.SelectSingleNode("/Medical/Pack[@mod='improvedhusks']")
+$toxin = $pack.SelectSingleNode("Chronic[@affliction='blacktoxin']")
+if ($toxin.note -notmatch '100' -or $toxin.note -notmatch '共生' -or
+    -not $pack.SelectSingleNode("Chronic[@affliction='huskheadhijacking1']") -or
+    -not $pack.SelectSingleNode("Chronic[@affliction='huskmutation']")) { throw 'Keep toxin risks and separate husk warnings' }
 $src = Join-Path $PSScriptRoot '../../CrewWorkPriorities/CSharp/Shared'
 $parts = foreach ($name in 'Domain/Mods/ModFacts.cs', 'Domain/Mods/ModImpact.cs', 'Foundation/Safety/ModAudit.cs') {
     Get-Content -LiteralPath (Join-Path $src $name) -Raw -Encoding utf8
@@ -51,6 +70,15 @@ namespace CrewWorkPriorities
                 "container preference changes sorting only");
             Check(Impact(One(stock), One("<Item identifier='tool' tags='wrenchitem'/>")).Contains("Storage"),
                 "removing a container preference");
+            const string specific = "<AntiRad identifier='antirad' category='Medical'><Deconstruct>" +
+                "<Item identifier='stabilozine'/></Deconstruct><Fabricate><RequiredItem identifier='salt'/></Fabricate></AntiRad>";
+            var supply = One("<Items><Override><Override>" + specific + "</Override></Override></Items>");
+            Check((string)supply.Attribute("id") == "antirad" && (string)supply.Attribute("kind") == "item" &&
+                (string)supply.Attribute("recipes") != "" && XNode.DeepEquals(supply, One(specific)) &&
+                ModFacts.SupportedRoot(XElement.Parse(specific)), "concrete item in overrides or at root, exclude ingredients");
+            Check(Changed(supply, One(specific.Replace("AntiRad", "ImmunityAid"))) == "parts", "item class changes");
+            Check((string)One("<Override><Items><SpecialGear identifier='fieldkit'/></Items></Override>").Attribute("kind") == "item",
+                "item collection supplies context even without an explicit category");
             var oldRecipe = "<Deconstruct time='5'><Item identifier='copper' outcondition='0.2'/></Deconstruct>";
             var newRecipe = "<Deconstruct time='1'/><Fabricate suitablefabricators='fabricator,electricianfabricator' displayname='recolor'>" +
                 "<RequiredItem tag='electricalwire'/></Fabricate>";

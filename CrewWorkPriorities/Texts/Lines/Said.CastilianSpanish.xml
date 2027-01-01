@@ -1183,13 +1183,16 @@
   <cwptext.e89096c2>sin efecto terapéutico: el escáner no afecta a las personas. El teletransportador devuelve al objetivo al submarino y causa mal de teletransporte</cwptext.e89096c2>
   <!-- Integrations/Barotraumatic/medical.xml -->
   <cwptext.9fd1a818>ningún objeto elimina este parásito. Con intensidad de 50 o menos, disminuye 0,1 por segundo sin intervención</cwptext.9fd1a818>
+  <cwptext.ed7ae94e>Un husk está mutando. Avisa a los compañeros cercanos.</cwptext.ed7ae94e>
+  <cwptext.9775f248>Un parásito se ha adherido a la cabeza. Pide ayuda a un compañero para retirarlo de inmediato.</cwptext.9775f248>
+  <cwptext.788f71ab>Con infección de husk inferior a 100, la calixanida puede reducir la toxina negra y dañar a los huéspedes simbióticos.</cwptext.788f71ab>
+  <cwptext.b3f1b9cf>El fusil láser necesita un cargador y causa quemaduras incluso si detiene la hemorragia. El jugador decide si lo usa.</cwptext.b3f1b9cf>
+  <cwptext.5ec56f48>La infestación puede persistir. Vigila la pérdida de sangre y las lesiones internas.</cwptext.5ec56f48>
   <!-- Integrations/DeepSeaWarfare/medical.xml -->
   <cwptext.2b12e771>pólvora: por error se puede usar desde la interfaz de salud. Al aplicarla a alguien, explota al instante (80 de quemaduras y 6 de aturdimiento en un radio de 2,5 m)</cwptext.2b12e771>
   <!-- Integrations/EnhancedArmaments/medical.xml -->
   <cwptext.e6003bd2>material para armas químicas que provoca quemaduras o infecciones (etiquetado como medical y utilizable desde la interfaz de salud). No es un medicamento</cwptext.e6003bd2>
   <!-- Integrations/ImprovedHusks/medical.xml -->
-  <cwptext.487a1388>no hay medicamento. Alguien debe ayudar a desprenderlo de la cabeza</cwptext.487a1388>
-  <cwptext.b66d3045>no hay antídoto. Tras unos 3 minutos provoca parálisis total. Por encima de 75 causa infección de vaina (usar calixanidato)</cwptext.b66d3045>
   <!-- Integrations/NTMedicalRecords/medical.xml -->
   <cwptext.fffed492>la tableta de historias clínicas no sirve como tratamiento. Al usarla con un paciente solo se abre su historial para quien la usa (los bots no tienen pantalla y no ocurre nada)</cwptext.fffed492>
   <!-- Integrations/NTMissionExpansion/medical.xml -->

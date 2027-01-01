@@ -3,6 +3,8 @@
 [b]Mod changes[/b]
 The host saves a baseline on first use. After mod updates, restart and run F3 → cwp_mods. Check reports/mod-impact.txt for item IDs, tags, recipes, medical effects, components and the CWP features worth testing. XML only. Scripts are outside its scope.
 
+EK laser cautery is left to players. Barotraumatic parasite reports now distinguish the two conditions. Improved Husks reports warn about symbiosis risks.
+
 [b]Gear comparison[/b]
 Hover over a shop purchase or fabrication recipe to compare base stats with similar gear in use. Disable the card under Logistics.
 
@@ -21,6 +23,8 @@ Use the same version on server and clients. Comparisons need client-side LuaCs C
 
 [b]模組變更[/b]
 單人遊戲或伺服器首次執行會建立基準。模組更新後重啟，在 F3 輸入 cwp_mods。reports/mod-impact.txt 列出物品 ID、標籤、配方、醫療效果與元件的變動，並建議複查相關 CWP 功能。只檢查 XML，未涵蓋腳本。
+
+船員不會自動拿 EK 雷射步槍止血，玩家仍可使用。Barotraumatic 的兩種寄生狀態分開說明。Improved Husks 的黑毒提示補充共生風險。
 
 [b]裝備比較[/b]
 滑鼠停在商店購買列或製造配方，對照身上同類裝備的基礎數值和差值。可在「後勤」關閉。

@@ -6,6 +6,8 @@ CWP checks only the item and affliction XML files the game activated (`ItemFile`
 
 Under `ModConfigs/CrewWorkPriorities/` on the server or single-player machine, `mods/impact/` holds the baselines and `reports/mod-impact.txt` shows the current results. Only a run with detected changes updates `reports/mod-impact-last.txt`.
 
+**[Integration guide](../workshop/mod-support.png)** shows the rules applied when each mod is enabled. Some rules only exclude unsuitable treatments. Players can still use the EK 3.4 laser rifle and it remains available in combat. With Crew Initiative 3.2.1, CWP queries bot reservations and task availability only. Both mods can still assign medical care, tidy the same items or move personal gear.
+
 **2.28.4 gear comparisons** require client-side LuaCs C#. The card reads loaded definitions and has no dependency on another preview mod. Incompatible regions or units have no delta. Scripts, talents and temporary effects can change actual results. If another tooltip overlaps, disable comparisons in the single-player Logistics settings.
 
 [繁體中文](COMPATIBILITY.zh-TW.md)

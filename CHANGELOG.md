@@ -16,6 +16,10 @@ See [2.25.2 through 2.26.2](docs/history/CHANGELOG-2.25-2.26.md) and
 - Use `cwp_mods` for a summary and suggested checks. Open `reports/mod-impact.txt` for this run or `reports/mod-impact-last.txt` for the most recent run with changes.
 - If CWP cannot read a mod, it keeps that mod's previous baseline and checks the others. The report excludes scripts and makes no changes to mods.
 
+### Fixed
+
+- Checks cover named item and affliction elements. EK laser cautery causes burns even on success, so CWP leaves it to players. Barotraumatic infestation reports no longer quote the decay rate of individual parasites. Improved Husks warnings explain when calyxanide can reduce black toxin and the risk to symbiotic hosts.
+
 ## [2.28.4] - 2027-01-01
 
 ### Added

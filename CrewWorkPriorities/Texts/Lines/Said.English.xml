@@ -1183,13 +1183,16 @@
   <cwptext.e89096c2>not a treatment: the scanner does nothing to people; the teleporter sends its target back to the sub and causes teleport sickness</cwptext.e89096c2>
   <!-- Integrations/Barotraumatic/medical.xml -->
   <cwptext.9fd1a818>nothing removes this parasite; at 50 or less it goes down by 0.1 a second by itself</cwptext.9fd1a818>
+  <cwptext.ed7ae94e>A husk is mutating. Warn nearby crewmates.</cwptext.ed7ae94e>
+  <cwptext.9775f248>A parasite has attached to the head. Call a crewmate to remove it immediately.</cwptext.9775f248>
+  <cwptext.788f71ab>Below 100 husk infection, calyxanide may reduce black toxin. It can harm symbiotic hosts.</cwptext.788f71ab>
+  <cwptext.b3f1b9cf>The laser rifle needs a magazine and causes burns even when it stops bleeding. Leave it to the player.</cwptext.b3f1b9cf>
+  <cwptext.5ec56f48>The infestation may persist. Watch for blood loss and internal damage.</cwptext.5ec56f48>
   <!-- Integrations/DeepSeaWarfare/medical.xml -->
   <cwptext.2b12e771>gunpowder: wrongly marked as usable in the health window, used on someone it explodes at once (burns 80 and stun 6 within 2.5 m)</cwptext.2b12e771>
   <!-- Integrations/EnhancedArmaments/medical.xml -->
   <cwptext.e6003bd2>chemical weapon material that burns or infects (marked medical, usable in the health window), not a medicine</cwptext.e6003bd2>
   <!-- Integrations/ImprovedHusks/medical.xml -->
-  <cwptext.487a1388>no medicine; someone has to help push it off the head</cwptext.487a1388>
-  <cwptext.b66d3045>no antidote: unable to move at all after about 3 minutes; above 75 it brings a husk infection (use calyxanide)</cwptext.b66d3045>
   <!-- Integrations/NTMedicalRecords/medical.xml -->
   <cwptext.fffed492>the medical records tablet is no treatment: used on a patient it only opens the record for the user (a bot has no screen, nothing happens)</cwptext.fffed492>
   <!-- Integrations/NTMissionExpansion/medical.xml -->

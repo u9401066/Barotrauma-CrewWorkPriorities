@@ -4,7 +4,8 @@
 <Medical>
   <!-- Barotraumatic（Workshop 2518816103；2.21.1） -->
   <Pack mod="barotraumatic">
-    <Chronic affliction="tryposlugs,tryposluginfestation" note="沒有任何物品清得掉這種寄生蟲；50 以下每秒自己退 0.1" />
+    <Chronic affliction="tryposlugs" note="沒有任何物品清得掉這種寄生蟲；50 以下每秒自己退 0.1" />
+    <Chronic affliction="tryposluginfestation" note="寄生蟲感染不一定會自行消退，請留意失血和內傷" />
     <Ignore affliction="jellystun,watcherscream,watcher_cephalopod2sgaze,mermaidscall" why="怪物造成的短暫效果，自己退（凝視類：拿掉耳機）；type damage／stun，不要拿藥" />
   </Pack>
 </Medical>

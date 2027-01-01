@@ -1183,13 +1183,16 @@
   <cwptext.e89096c2>治療ではない：スキャナーは人に効果がなく、転送装置は使われた人を潜水艦へ戻して転送酔いを起こす</cwptext.e89096c2>
   <!-- Integrations/Barotraumatic/medical.xml -->
   <cwptext.9fd1a818>この寄生虫を取り除ける物はない。50 以下なら毎秒 0.1 ずつ自然に減る</cwptext.9fd1a818>
+  <cwptext.ed7ae94e>ハスクが変異している。付近の仲間に知らせよう。</cwptext.ed7ae94e>
+  <cwptext.9775f248>頭に寄生されている。すぐに仲間を呼んで取り除いてもらおう。</cwptext.9775f248>
+  <cwptext.788f71ab>ハスク感染が100未満ならカリクサナイドで黒い毒を軽減できる可能性がある。共生者には危険。</cwptext.788f71ab>
+  <cwptext.b3f1b9cf>レーザーライフルでの止血にはマガジンが必要で、成功しても火傷を負う。使用はプレイヤーに任せる。</cwptext.b3f1b9cf>
+  <cwptext.5ec56f48>寄生虫の感染は自然に治まらない場合がある。失血と内部損傷に注意。</cwptext.5ec56f48>
   <!-- Integrations/DeepSeaWarfare/medical.xml -->
   <cwptext.2b12e771>火薬：健康画面で使えるよう誤設定されている。人に使うとその場で爆発する（半径 2.5 m に火傷 80、スタン 6）</cwptext.2b12e771>
   <!-- Integrations/EnhancedArmaments/medical.xml -->
   <cwptext.e6003bd2>人を焼いたり感染させたりする化学兵器の材料（medical タグ付きで健康画面で使える）。薬ではない</cwptext.e6003bd2>
   <!-- Integrations/ImprovedHusks/medical.xml -->
-  <cwptext.487a1388>薬はない。頭に取り付かれたら誰かに引きはがしてもらう</cwptext.487a1388>
-  <cwptext.b66d3045>解毒剤はない：約 3 分後に完全に動けなくなる。75 以上でハスク感染を伴う（calyxanide を使う）</cwptext.b66d3045>
   <!-- Integrations/NTMedicalRecords/medical.xml -->
   <cwptext.fffed492>カルテ端末は治療ではない：患者に使っても使用者にカルテが開くだけ（ボットには画面がなく何も起きない）</cwptext.fffed492>
   <!-- Integrations/NTMissionExpansion/medical.xml -->

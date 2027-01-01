@@ -6,6 +6,8 @@ CWP 只檢查遊戲已啟用的物品與病症 XML（`ItemFile` 和 `Afflictions
 
 在單人遊戲或伺服器的 `ModConfigs/CrewWorkPriorities/` 下，`mods/impact/` 儲存基準，`reports/mod-impact.txt` 列出本次結果。只有偵測到異動，才會更新 `reports/mod-impact-last.txt`。
 
+**[支援範圍圖](../workshop/mod-support.png)** 列出各模組啟用時才套用的規則。部分規則只協助船員排除不適用的治療。EK 3.4 的雷射步槍仍可由玩家操作，也可用於戰鬥。Crew Initiative 3.2.1 啟用時，CWP 只查詢人員預留與派工狀態。兩者仍可能同時派人急救、收納或移動個人配裝。
+
 **2.28.4 裝備比較**。需要用戶端啟用 LuaCs C#。只讀取目前載入的物品資料，不依賴其他預覽模組。無法對齊部位或單位時不計差值。腳本、天賦或臨時狀態可能改變實際效果。若其他提示視窗重疊，可在單人設定「後勤」關閉裝備比較。
 
 [English](COMPATIBILITY.md)

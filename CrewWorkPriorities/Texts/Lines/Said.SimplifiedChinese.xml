@@ -1183,13 +1183,16 @@
   <cwptext.e89096c2>不是治疗：扫描器对人没有作用；传送装置会把被使用的人传回潜艇并造成传送病</cwptext.e89096c2>
   <!-- Integrations/Barotraumatic/medical.xml -->
   <cwptext.9fd1a818>没有任何物品清得掉这种寄生虫；50 以下每秒自己退 0.1</cwptext.9fd1a818>
+  <cwptext.ed7ae94e>皮虫正在变异，请提醒附近同伴</cwptext.ed7ae94e>
+  <cwptext.9775f248>头部遭寄生，请立即呼叫同伴协助移除</cwptext.9775f248>
+  <cwptext.788f71ab>皮虫感染低于 100 时，皮虫净可能减轻黑毒，也可能伤害共生者</cwptext.788f71ab>
+  <cwptext.b3f1b9cf>激光步枪止血需要弹匣，成功也会造成烧伤，由玩家决定是否使用</cwptext.b3f1b9cf>
+  <cwptext.5ec56f48>寄生虫感染不一定会自行消退，请留意失血和内伤</cwptext.5ec56f48>
   <!-- Integrations/DeepSeaWarfare/medical.xml -->
   <cwptext.2b12e771>火药：物品误设成可以在健康界面使用，用在人身上会当场爆炸（半径 2.5 米烧伤 80、晕眩 6）</cwptext.2b12e771>
   <!-- Integrations/EnhancedArmaments/medical.xml -->
   <cwptext.e6003bd2>会烧人或感染的化学武器材料（标了 medical、可以在健康界面用），不是药</cwptext.e6003bd2>
   <!-- Integrations/ImprovedHusks/medical.xml -->
-  <cwptext.487a1388>没有药；头被附身要有人帮忙推开</cwptext.487a1388>
-  <cwptext.b66d3045>没有解药：约 3 分钟后完全不能动；75 以上会带来皮虫感染（用 calyxanide）</cwptext.b66d3045>
   <!-- Integrations/NTMedicalRecords/medical.xml -->
   <cwptext.fffed492>病历平板不是治疗：用在病人身上只会替使用者打开病历（bot 没有画面，什么都不会发生）</cwptext.fffed492>
   <!-- Integrations/NTMissionExpansion/medical.xml -->

@@ -1,5 +1,7 @@
 # Progress
 
+Checked named item definitions and treatment exclusions against active XML. Split the Barotraumatic parasite notes and left EK cautery to players.
+
 2.28.5 adds a host-side impact report. An isolated EK 3.3 to 3.4 replay identified the six changed wire duct IDs and flagged wiring and fabrication. The Workshop support graphic separates medical rules, equipment, station work and limited coordination.
 
 Reported a live conflict between boss precautions and a running reload. Added a bounded safe-room allowance to the existing suit check and coverage for the deadline and hazard overrides.

@@ -1,5 +1,9 @@
 # Decision Log
 
+## 2027-01-01 · Scope of medical integration
+
+The EK 3.4 rifle requires its magazine and inflicts burns even on successful cautery. Exclude automatic treatment in the EK pack. Keep combat and manual use available.
+
 ## 2027-01-01 · Mod update checks
 
 Copy active file paths and game hashes once on the authority. One background worker compares XML declarations by package and ID. Keep the last successful baseline on incomplete input and retain the most recent change report. Script behavior still needs play testing.

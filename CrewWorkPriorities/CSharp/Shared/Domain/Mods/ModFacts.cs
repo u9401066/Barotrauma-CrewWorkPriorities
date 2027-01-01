@@ -20,39 +20,46 @@ namespace CrewWorkPriorities
                 "afflictionpsychosis" or "buffdurationincrease" or "infection" ||
             (Attribute(node, "type").Length > 0 && (Attribute(node, "maxstrength").Length > 0 || Attribute(node, "limbspecific").Length > 0));
 
+        // Vanilla medical supplies use concrete names (e.g. <AntiRad>) directly in <Items>.
+        // A category also identifies a standalone mod item outside this collection.
+        private static bool ItemDefinition(XElement node, string kind, string collection) =>
+            kind == "item" || (collection != "afflictions" && kind != "affliction" &&
+            (collection == "items" || Attribute(node, "category").Length > 0));
+
         /// <summary>Accept a single definition as well as a collection. Reject unrelated root nodes before replacing a baseline.</summary>
         internal static bool SupportedRoot(XElement root)
         {
             if (root == null) { return false; }
             string kind = Key(root);
             return Wrapper(kind) || kind is "item" or "affliction" ||
-                (Attribute(root, "identifier").Length > 0 && Condition(root, kind));
+                (Attribute(root, "identifier").Length > 0 && (Condition(root, kind) || ItemDefinition(root, kind, "")));
         }
 
         /// <summary>Read definitions in document order. Never descend into a definition's ingredients or effects.</summary>
         internal static IEnumerable<XElement> Read(XElement root)
         {
             if (root == null) { yield break; }
-            var pending = new Stack<(XElement Node, bool Assembly, bool Conditions)>();
-            pending.Push((root, false, false));
+            var pending = new Stack<(XElement Node, bool Assembly, string Collection)>();
+            pending.Push((root, false, ""));
             while (pending.Count > 0)
             {
-                var (node, assembly, conditions) = pending.Pop();
+                var (node, assembly, collection) = pending.Pop();
                 string kind = Key(node);
                 if (!Wrapper(kind))
                 {
-                    if (kind != "item" && !conditions && !Condition(node, kind)) { continue; }
+                    bool item = ItemDefinition(node, kind, collection);
+                    if (!item && collection != "afflictions" && !Condition(node, kind)) { continue; }
                     string id = Attribute(node, "identifier").ToLowerInvariant();
                     // Saved assemblies place existing prefabs by entity ID rather than defining them.
                     if (id.Length > 0 && !(assembly && Attribute(node, "id").Length > 0))
                     {
-                        yield return Describe(node, kind == "item" ? "item" : "affliction", id);
+                        yield return Describe(node, item ? "item" : "affliction", id);
                     }
                     continue;
                 }
                 bool placed = assembly || kind is "itemassembly" or "itemassemblies";
-                bool nestedConditions = kind == "afflictions" || (conditions && kind is "override" or "overrides");
-                foreach (var part in node.Elements().Reverse()) { pending.Push((part, placed, nestedConditions)); }
+                string scope = kind is "override" or "overrides" ? collection : kind;
+                foreach (var part in node.Elements().Reverse()) { pending.Push((part, placed, scope)); }
             }
         }
 
@@ -177,6 +184,7 @@ namespace CrewWorkPriorities
             }
             else
             {
+                if (Key(item) != "item") { Field(parts, Key(item)); }
                 bool medicine = Medicine(item);
                 Properties(item, parts, definition: true, medical: medical);
                 foreach (var child in item.Elements())

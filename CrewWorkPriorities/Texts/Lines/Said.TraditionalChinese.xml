@@ -1183,13 +1183,16 @@
   <cwptext.e89096c2>不是治療：掃描器對人沒有作用；傳送裝置會把被使用的人傳回潛艇並造成傳送病</cwptext.e89096c2>
   <!-- Integrations/Barotraumatic/medical.xml -->
   <cwptext.9fd1a818>沒有任何物品清得掉這種寄生蟲；50 以下每秒自己退 0.1</cwptext.9fd1a818>
+  <cwptext.ed7ae94e>皮蟲正在變異，請提醒附近同伴</cwptext.ed7ae94e>
+  <cwptext.9775f248>頭部遭寄生，請立即呼叫同伴協助移除</cwptext.9775f248>
+  <cwptext.788f71ab>皮蟲感染低於 100 時，皮蟲淨可能減輕黑毒，也可能傷害共生者</cwptext.788f71ab>
+  <cwptext.b3f1b9cf>雷射步槍止血需要彈匣，成功也會造成燒傷，由玩家決定是否使用</cwptext.b3f1b9cf>
+  <cwptext.5ec56f48>寄生蟲感染不一定會自行消退，請留意失血和內傷</cwptext.5ec56f48>
   <!-- Integrations/DeepSeaWarfare/medical.xml -->
   <cwptext.2b12e771>火藥：物品誤設成可以在健康介面使用，用在人身上會當場爆炸（半徑 2.5 公尺燒傷 80、暈眩 6）</cwptext.2b12e771>
   <!-- Integrations/EnhancedArmaments/medical.xml -->
   <cwptext.e6003bd2>會燒人或感染的化學武器材料（標了 medical、可以在健康介面用），不是藥</cwptext.e6003bd2>
   <!-- Integrations/ImprovedHusks/medical.xml -->
-  <cwptext.487a1388>沒有藥；頭被附身要有人幫忙推開</cwptext.487a1388>
-  <cwptext.b66d3045>沒有解藥：約 3 分鐘後完全不能動；75 以上會帶來皮蟲感染（用 calyxanide）</cwptext.b66d3045>
   <!-- Integrations/NTMedicalRecords/medical.xml -->
   <cwptext.fffed492>病歷平板不是治療：用在病人身上只會替使用者打開病歷（bot 沒有畫面，什麼都不會發生）</cwptext.fffed492>
   <!-- Integrations/NTMissionExpansion/medical.xml -->
