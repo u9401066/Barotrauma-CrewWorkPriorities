@@ -236,7 +236,7 @@
   <cwp.setting.runtimefixes.warmup>Preparar CWP antes de la ronda</cwp.setting.runtimefixes.warmup>
   <cwp.setting.runtimefixes.warmup.desc>Compila CWP en segundo plano mientras estás en la sala de espera o se carga el nivel. Al desactivarlo, cada parte se compila al usarse por primera vez y puede causar tirones breves. Se aplica al volver a entrar en una sala o iniciar una partida.</cwp.setting.runtimefixes.warmup.desc>
   <cwp.setting.safetyfixes.modlist>Comprobar la lista de mods</cwp.setting.safetyfixes.modlist>
-  <cwp.setting.safetyfixes.modlist.desc>Registra los mods activos y avisa en rojo si falta alguno de la última sesión.</cwp.setting.safetyfixes.modlist.desc>
+  <cwp.setting.safetyfixes.modlist.desc>Registra los mods activos y marca en rojo los que faltan. El primer inicio del servidor o de la partida en solitario crea una referencia. En los siguientes se comprueban los cambios en objetos, recetas y datos médicos. Usa cwp_mods para consultar el posible impacto.</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>Objetos de mods ausentes</cwp.setting.safetyfixes.unknownitems>
   <cwp.setting.safetyfixes.unknownitems.desc>Al inicio de la primera ronda, cuenta por mod los objetos de la partida guardada cuyo mod no está cargado.</cwp.setting.safetyfixes.unknownitems.desc>
   <cwp.setting.safetyfixes.backups>Copias de seguridad de partidas</cwp.setting.safetyfixes.backups>

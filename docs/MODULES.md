@@ -243,6 +243,8 @@ Used by: Board/Execution, Board/Leases, Board/Minds, Board/Runtime, Combat/Kills
 
 | Class | What it does | Registers |
 |---|---|---|
+| `ModFacts` | Definition-level differences in a package's XML. No prefab resolution or game state is assumed. |  |
+| `ModImpact` | Compare two package snapshots. A suggested CWP feature is a place to check, never a verdict. |  |
 | `ModProblem` | Something known to go wrong with a mod: the line that says it, and the last version it is true for ("": every version). |  |
 | `ModRow` | One row of the table: how the mod is found, what CWP does with it, what is known to go wrong; and what was found this time. |  |
 | `ModTable` | The questions the table answers. |  |
@@ -590,6 +592,7 @@ Used by: App, App/Incidents, App/Reports, Board/Execution, Combat/AmmoStock, Com
 |---|---|---|
 | `HostFiles` | Invariant V9 (2.22.10 §3.2): CWP writes nothing into the save, and every host-side file lives under ModConfigs/CrewWorkPriorities/ (settings, logs, board records, mods, backups, campaigns). The one builder of those paths. |  |
 | `ItemLedger` | The item-removal ledger (2.22.2 §11.3): every item CWP deconstructs or combines away goes through here and is recorded (prefab, condition, room, who, why) before it is gone; cwp_items removed lists the last 200, every entry also goes to the log file, and the round line counts them. |  |
+| `ModAudit` | One serial background pass over the files already selected by Barotrauma. No game objects on this thread. |  |
 | `ModList` | The enabled-mod snapshot (2.22.2 §11.1): written at start next to the previous one, with the prefab owners; a package enabled last time and missing now is said in red, to the console and to the clients who manage the server. |  |
 | `SaveGuard` | Unknown items in the save and a backup before vanilla drops them (2.22.2 §11.2): at the first round start after a campaign load, items whose prefab is not loaded are counted by owner (prefab-owners.txt) and the save is copied once per save and set of unknown items; a red line and a server message to the managing clients say how to get them back. |  |
 

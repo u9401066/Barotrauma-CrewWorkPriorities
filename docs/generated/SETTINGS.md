@@ -773,7 +773,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 
 | Key | Kind | Default | Range / choices | Applies | English | 繁體中文 | Note / 說明 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `<SafetyFixes modlist>` | Ops | true |  | now / 立即 | Mod list check | 模組清單比對 | modlist：開局時記下啟用的模組 |
+| `<SafetyFixes modlist>` | Ops | true |  | now / 立即 | Mod list check | 模組清單比對 | modlist：比對啟用的模組，缺少時紅字提醒。 |
 | `<SafetyFixes unknownitems>` | Ops | true |  | now / 立即 | Items from missing mods | 存檔裡沒載入的物品 | unknownitems：第一次開局時，存檔裡屬於沒載入的模組的物品，按模組各算一行 |
 | `<SafetyFixes backups>` | Ops | true |  | now / 立即 | Save backups | 存檔備份 | backups：有這種物品時先把存檔複製到 ModConfigs/CrewWorkPriorities/backups（CWP 從不還原、也不刪除） |
 | `<SafetyFixes removals>` | Ops | true |  | now / 立即 | Record item removals | 物品移除記帳 | removals：CWP 拆解或合併掉的每件物品都記帳（cwp_items removed 看） |

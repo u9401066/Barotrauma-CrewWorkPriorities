@@ -2,6 +2,7 @@
 <!--
   Crew Work Priorities 設定檔（存檔後 5 秒內自動重新載入，或用 cwp_reload）
 
+  2.28.5：模組清單比對會在首次執行建立基準，之後重啟用 cwp_mods 查看變更與建議複查的功能。
   2.28.4：在商店或製造台查看裝備數值，與身上同部位裝備比較。可在設定中關閉 gearcompare。
   2.28.1：出勤分工、備藥與裝備請製。口袋收納會按格位用途放入隨身小包，也支援背包內一層。
   自動換裝在沒有合適空包時可以請示領用已有物資的共用背包。
@@ -3906,7 +3907,8 @@
   <Logging detail="" />
 
   <!-- 模組安全（2.22.2：只保護存檔，不改船員做的事）：
-       modlist：開局時記下啟用的模組；上次有開、這次沒開的用紅字說；
+       modlist：比對啟用的模組，缺少時紅字提醒。單人或伺服器首次建立物品和病症基準，後續啟動查變動，cwp_mods 看可能影響。
+       詳細記錄在 ModConfigs/CrewWorkPriorities/reports/mod-impact.txt，上一份有差異的報表在 mod-impact-last.txt。
        unknownitems：第一次開局時，存檔裡屬於沒載入的模組的物品，按模組各算一行；
        backups：有這種物品時先把存檔複製到 ModConfigs/CrewWorkPriorities/backups（CWP 從不還原、也不刪除）；
        removals：CWP 拆解或合併掉的每件物品都記帳（cwp_items removed 看）；只記錄；

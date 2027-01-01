@@ -236,7 +236,7 @@
   <cwp.setting.runtimefixes.warmup>開局前先準備好 CWP</cwp.setting.runtimefixes.warmup>
   <cwp.setting.runtimefixes.warmup.desc>在大廳和關卡載入時，先在背景把 CWP 的程式編譯好。關：玩的時候第一次用到才編譯，會一頓一頓的。下次進大廳或開始遊戲才生效。</cwp.setting.runtimefixes.warmup.desc>
   <cwp.setting.safetyfixes.modlist>模組清單比對</cwp.setting.safetyfixes.modlist>
-  <cwp.setting.safetyfixes.modlist.desc>記下啟用的模組；上次有、這次沒有的用紅字說。</cwp.setting.safetyfixes.modlist.desc>
+  <cwp.setting.safetyfixes.modlist.desc>記錄啟用的模組，缺少上次啟用的模組時以紅字提醒。伺服器或單人遊戲首次啟動時建立基準，之後每次啟動都比對物品、配方和醫療資料。輸入 cwp_mods 查看可能的影響。</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>存檔裡沒載入的物品</cwp.setting.safetyfixes.unknownitems>
   <cwp.setting.safetyfixes.unknownitems.desc>存檔裡模組沒載入的物品，在第一回合開始時依模組計數。</cwp.setting.safetyfixes.unknownitems.desc>
   <cwp.setting.safetyfixes.backups>存檔備份</cwp.setting.safetyfixes.backups>

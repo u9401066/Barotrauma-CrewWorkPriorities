@@ -1,5 +1,7 @@
 # Roadmap
 
+**2027-01-01 · 2.28.5** adds checks for mod updates. After a restart, use `cwp_mods` to find crew tasks worth retesting. Next, verify recipe, supply and treatment changes with the affected mods enabled together.
+
 **2027-01-01 · 2.28.4** brings shared goals, station escorts, production requests, medical supplies and bags together in Move Up. See the [release notes](CHANGELOG.md) and [繁體中文](ROADMAP.zh-TW.md).
 Next, verify multiplayer requests and expedition handoffs. Voting, enemy crews and PvP remain future work.
 
@@ -28,6 +30,7 @@ flowchart LR
   end
   B --> G["2.28.3 Handoffs, rescue and armory approvals"]
   G --> H["2.28.4 Gear comparisons, care goals and pickup checks"]
+  H --> I["2.28.5 Mod update checks<br/>Items, recipes and medical effects"]
   subgraph C["Future work on multiple crews"]
     C2["Crew 2: an enemy crew,<br/>or the other PvP team"]
     M["Messages: what happened,<br/>whose it is, who knows;<br/>each crew reads only<br/>what it knows"]

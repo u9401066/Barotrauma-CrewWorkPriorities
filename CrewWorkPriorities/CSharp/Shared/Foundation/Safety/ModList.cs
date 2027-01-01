@@ -70,8 +70,22 @@ namespace CrewWorkPriorities
             {
                 Directory.CreateDirectory(Folder);
                 string now = Path.Combine(Folder, "enabled.xml"), prev = Path.Combine(Folder, "enabled.prev.xml");
-                var before = File.Exists(now) ? XDocument.Load(now).Root : null;
-                if (File.Exists(now)) { File.Copy(now, prev, overwrite: true); }
+                XElement before = null;
+                if (File.Exists(now))
+                {
+                    try
+                    {
+                        before = XDocument.Load(now).Root;
+                        if (before?.Name != "EnabledMods") { throw new InvalidDataException(); }
+                        File.Copy(now, prev, overwrite: true);
+                    }
+                    catch (Exception e) when (e is System.Xml.XmlException or InvalidDataException)
+                    {
+                        // Never copy damaged history over the backup or compare against a stale session.
+                        before = null;
+                        ModLog.Error("ModList.History", e);
+                    }
+                }
                 var packages = Mods.All;
                 var root = new XElement("EnabledMods", new XAttribute("written", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")));
                 for (int i = 0; i < packages.Count; i++)
@@ -80,13 +94,59 @@ namespace CrewWorkPriorities
                     root.Add(new XElement("Mod", new XAttribute("name", p.Name), new XAttribute("steam", p.Id),
                         new XAttribute("version", p.Version), new XAttribute("hash", p.Package.Hash?.StringRepresentation ?? ""), new XAttribute("order", i)));
                 }
-                new XDocument(root).Save(now);
+                UserSettingsFile.WriteText(now, root.ToString());
                 missing = Missing(before, packages);
                 last = before;
-                MergeOwners();
                 if (missing.Length > 0) { Log.Problem(LogArea.Safety, MissingText()); }
             }
             catch (Exception e) { ModLog.Error("ModList.Snapshot", e); }
+
+            // An unreadable list or owner map must not disable the independent, per-package audit.
+            try { MergeOwners(); }
+            catch (Exception e) { ModLog.Error("ModList.MergeOwners", e); }
+            try { StartAudit(Mods.All); }
+            catch (Exception e)
+            {
+                impact = $"模組比對未完成 / Mod check incomplete ({e.GetType().Name})";
+                ModLog.Error("ModList.StartAudit", e);
+            }
+        }
+
+        // Only the immutable path/hash list is collected on the game thread. No polling or external network requests.
+        private static volatile string impact = "";
+        internal static string Impact => Fixes.SafetyModList.On && Config.IsAuthority ? impact : "";
+
+        private static void StartAudit(IReadOnlyList<EnabledMod> packages)
+        {
+            var inputs = new List<ModAudit.Source>();
+            foreach (var mod in packages)
+            {
+                if (mod.Package == ContentPackageManager.VanillaCorePackage || mod.Package == Config.Package ||
+                    CompatReport.IsLuaCsPackage(mod.Name)) { continue; }
+                var input = new ModAudit.Source
+                {
+                    Key = mod.Id.Length > 0 ? "steam-" + mod.Id : "local-" + mod.Name.ToLowerInvariant(),
+                    Name = mod.Name, Version = mod.Version, Hash = mod.Package.Hash?.StringRepresentation ?? ""
+                };
+                try
+                {
+                    foreach (var f in mod.Package.ActiveFiles)
+                    {
+                        if (f is ItemFile or AfflictionsFile) { input.Files.Add((f.Path?.FullPath, f.Hash?.StringRepresentation ?? "")); }
+                    }
+                }
+                catch (Exception) { input.Incomplete = true; }
+                inputs.Add(input);
+            }
+            string cache = HostFiles.Path("mods", "impact");
+            string report = HostFiles.Path("reports", "mod-impact.txt");
+            string latest = HostFiles.Path("reports", "mod-impact-last.txt");
+            impact = "檢查模組變更中 / Checking mod changes…";
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                try { impact = ModAudit.Run(inputs, cache, report, latest, UserSettingsFile.WriteText); }
+                catch (Exception e) { impact = $"模組比對未完成 / Mod check incomplete ({e.GetType().Name})"; }
+            });
         }
 
         /// <summary>The packages in the last snapshot that are not enabled now ("X (Steam 123), Y").</summary>
@@ -162,6 +222,8 @@ namespace CrewWorkPriorities
         /// <summary>Round start: the missing packages are said once more (console and the managing clients).</summary>
         internal static void RoundStarted()
         {
+            // A single-player load in the main menu had no writable session. Retry once the round exists.
+            Snapshot();
             if (missing.Length == 0 || roundTold || !Fixes.SafetyModList.On) { return; }
             roundTold = true;
             Log.Problem(LogArea.Safety, MissingText());

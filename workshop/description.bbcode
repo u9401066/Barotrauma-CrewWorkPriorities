@@ -1,4 +1,4 @@
-[h1]Crew Work Priorities 2.28.4｜船員工作優先度[/h1]
+[h1]Crew Work Priorities 2.28.5｜船員工作優先度[/h1]
 
 A work board coordinates your AI crew. A medic can treat a casualty while another crewmate brings supplies. The crew asks players for help and leaves the choice to you. [b]Your orders take priority.[/b]
 船員用工作板分工。醫官能留在傷患身邊急救，其他人把藥送過去。船員會向玩家求助，由你決定要不要幫忙。[b]你的命令優先。[/b]
@@ -7,7 +7,7 @@ A work board coordinates your AI crew. A medic can treat a casualty while anothe
 採買、製作前比較裝備。船員分工補給，拆解製藥先問。
 
 [b]Who gets a task｜工作怎麼分派[/b]
-[url=https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/work-board.png][img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/work-board.png[/img][/url]
+[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/work-board.png[/img]
 
 [h2]Requirements｜需求[/h2]
 [list]
@@ -15,15 +15,17 @@ A work board coordinates your AI crew. A medic can treat a casualty while anothe
 需要 Barotrauma 1.15.x 和 LuaCs。請啟用 LuaCs、[b]允許 C#[/b]，把 LuaCs 排在 CWP 上方。
 [*]Runs on the host or dedicated server. Players download it with the mod list. Single player is available. Disabled in PvP and tutorials.
 多人遊戲在房主或專用伺服器上執行，玩家隨模組清單下載。單人也能用，PvP 和教學時不作用。
-[*]Optional integrations include Neurotrauma, Enhanced Armaments, HaloWeapons/UNSC, Enhanced Immersion, Home & Harbor, Real Sonar and EK mods. See [b]Your mods[/b] for your setup.
-可搭配以上模組。打開「你的模組」查看 CWP 如何配合你的模組清單。
 [/list]
+
+[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/workshop/mod-support.png[/img]
+[url=https://steamcommunity.com/workshop/filedetails/discussions/3860369128/]Wish list｜願望清單[/url]  Post a mod link and your request. We'll do our best!
+想支援其他模組？請在討論區以「願望清單」開帖，附上模組連結和需求，我們會盡量試試！
 
 [h2]Settings｜設定[/h2]
 In a round or lobby, open [b]ESC → CWP Settings[/b]. Choose a category, filter with [b]Switches only[/b] or turn on [b]Show descriptions[/b]. Search across tabs by name, key or description. The main menu has a smaller selection under Settings → Mod Settings → Crew Work Priorities. Dedicated servers can use cwp_config.
 回合中或大廳按 [b]ESC → CWP 設定[/b]，可選分類、只看開關或開啟「顯示說明」。用名稱、鍵名或說明跨頁搜尋，試試「貨架」。主選單的「設定 → 模組設定 → Crew Work Priorities」也能調整常用項目。專用伺服器可用 cwp_config。
 
-[b]New in 2.27｜2.27 新功能[/b]
+[b]Care reports｜救治回報[/b]
 Each helper reports their own care actions. Toggle [b]Medical reports → Report care actions[/b].
 急救時由實際給藥、供氧、做心肺復甦、送藥或搬運傷員的船員回報。關閉「醫療報告 → 回報救治動作」後，船員照常救人。
 
@@ -58,13 +60,14 @@ An idle crewmate can walk over to talk. Alarms and calls for help go out immedia
 [/list]
 
 [h2]Console and bug reports｜主控台與回報問題[/h2]
+Review mod changes after a restart with [b]cwp_mods[/b]. 重啟後可查模組變更與建議複查的功能。
 F3 · cwp_status, cwp_board why <bot>, cwp_medreport, cwp_ready, cwp_mods, cwp_compat.
 Please include the CWP version and the [CWP 回合] and [CWP RESULT] lines at the end of the round. Check files for account details before sharing them.
 回報問題時請附上 CWP 版本及回合結束時的 [CWP 回合] 和 [CWP RESULT]。分享前請先檢查是否含有帳號資料。
 
 [h2]Campaign testing｜戰役測試[/h2]
-2.28.4 still needs campaign testing, especially long stops at Home & Harbor stations.
-2.28.4 仍待一般戰役實測，特別歡迎回報在 Home & Harbor 母港長時間停靠的情形。
+Please test long stays at Home & Harbor stations.
+歡迎回報在 Home & Harbor 母港長時間停靠的情形。
 
 [h2]Languages｜語言[/h2]
 Follows each player's game language. Use [b]Language / 語言[/b] or !lang to choose English, 繁體中文, 简体中文, 日本語, Русский, Español (España) or Español (Latinoamérica). Simplified Chinese, Japanese, Russian and Spanish still need native-speaker review. F3 uses Chinese or English.
@@ -72,5 +75,5 @@ Follows each player's game language. Use [b]Language / 語言[/b] or !lang to ch
 
 [h2]Source｜原始碼[/h2]
 https://github.com/u9401066/Barotrauma-CrewWorkPriorities (MIT)
-[url=https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/architecture.png][img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/architecture.png[/img][/url]
+[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/architecture.png[/img]
 Made with AI assistance｜以 AI 協助開發

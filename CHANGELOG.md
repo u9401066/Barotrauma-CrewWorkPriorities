@@ -8,6 +8,14 @@ See [2.25.2 through 2.26.2](docs/history/CHANGELOG-2.25-2.26.md) and
 
 ## [Unreleased]
 
+## [2.28.5] - 2027-01-01
+
+### Added
+
+- Mod list check saves a baseline on the first single-player or server launch. On later restarts it compares active item and affliction XML for changes to items, recipes and medical effects.
+- Use `cwp_mods` for a summary and suggested checks. Open `reports/mod-impact.txt` for this run or `reports/mod-impact-last.txt` for the most recent run with changes.
+- If CWP cannot read a mod, it keeps that mod's previous baseline and checks the others. The report excludes scripts and makes no changes to mods.
+
 ## [2.28.4] - 2027-01-01
 
 ### Added

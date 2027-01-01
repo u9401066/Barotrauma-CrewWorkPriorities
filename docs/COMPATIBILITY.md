@@ -1,5 +1,11 @@
 # Compatibility
 
+**Mod update checks (2.28.5)** use the existing Mod list check switch (`SafetyFixes modlist`). On the first single-player or server launch, CWP saves a baseline for each mod in the background. On later restarts it uses versions and game-provided hashes to skip unchanged mods. A missing file hash triggers a fresh read. If a mod cannot be read, CWP keeps its previous baseline and continues with the others.
+
+CWP checks only the item and affliction XML files the game activated (`ItemFile` and `AfflictionsFile`). Use `cwp_mods` to see which features might be affected by changes to items, recipes or medical effects. Verify any suspected conflict in play. The check neither runs nor predicts scripts and applies no patches.
+
+Under `ModConfigs/CrewWorkPriorities/` on the server or single-player machine, `mods/impact/` holds the baselines and `reports/mod-impact.txt` shows the current results. Only a run with detected changes updates `reports/mod-impact-last.txt`.
+
 **2.28.4 gear comparisons** require client-side LuaCs C#. The card reads loaded definitions and has no dependency on another preview mod. Incompatible regions or units have no delta. Scripts, talents and temporary effects can change actual results. If another tooltip overlaps, disable comparisons in the single-player Logistics settings.
 
 [繁體中文](COMPATIBILITY.zh-TW.md)

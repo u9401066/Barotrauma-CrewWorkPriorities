@@ -32,7 +32,7 @@ JOBS = [
 CHORES = [('mec', 'Repairs', '保養'), ('med', 'Medical stock', '補藥品'), ('ast', 'Haul the empties', '空罐裝箱搬'), ('eng', 'Refuel', '加燃料')]
 CLEAR, SPEED = 9.0, 150.0
 CAPTIONS = [(0.0, 'Calm: the crew keeps house', '平時：船員顧家'), (1.6, 'Trouble: every job goes on one board', '出事：工作都上同一塊板'),
-            (4.0, 'One job, one bot. Lives first.', '一件事一個人，人命優先'), (CLEAR, 'Done: back to the chores', '處理完，回去做家務')]
+            (4.0, 'One goal. Lives first.', '分工合作，人命優先'), (CLEAR, 'Done: back to the chores', '處理完，回去做家務')]
 
 
 def route(x0, d0, x1, d1):
@@ -157,12 +157,12 @@ def frame(t):
 
 def still(version):
     img = Image.new('RGB', (1280 * SS, 720 * SS), BG); p = Pen(img)
-    p.box(56, 78, 63, 214, fill=MINT); p.text(84, 106, 'Crew Work Priorities', 45, INK, True); p.text(85, 156, 'A coordinated AI crew for Barotrauma', 23, SOFT); p.text(85, 194, '會分工的 AI 船員：一個工作板，用人命計價', 22, MINT, True)
-    rows = [('One work board: one job, one bot', '一個工作板：一件事一個人'), ('Breaches, fire, power and the reactor', '破洞、火災、電力、反應爐'), ('Medical care, surgery, Neurotrauma', '急救、手術，支援 Neurotrauma'),
+    p.box(56, 78, 63, 214, fill=MINT); p.text(84, 106, 'Crew Work Priorities', 45, INK, True); p.text(85, 156, 'A coordinated AI crew for Barotrauma', 23, SOFT); p.text(85, 194, '會分工的 AI 船員，救人優先', 22, MINT, True)
+    rows = [('One goal, several crew tasks', '一個目標，多人分工'), ('Breaches, fire, power and the reactor', '破洞、火災、電力、反應爐'), ('Medical care, surgery, Neurotrauma', '急救、手術，支援 Neurotrauma'),
             ('Battle stations, boarding, escorts outside', '戰鬥崗位、登艦、陪同出艙'), ('Your station kept like a home', '把哨站當家照顧'), ('Your orders always win. Off = vanilla.', '你的命令永遠優先，關掉就是原版')]
     for i, (en, zh) in enumerate(rows):
         y = 262 + i * 62; p.dot(72, y + 14, 6, fill=MINT); p.text(92, y + 2, en, 20, INK, True); p.text(92, y + 28, zh, 17.5, SOFT)
-    p.text(56, 676, f'v{version} · needs LuaCs, C# enabled · English / 繁中 / 简中 / 日本語 / Русский', 15, SOFT)
+    p.text(56, 676, f'v{version} · needs LuaCs, C# enabled · 7 languages / 七種語言', 15, SOFT)
     pic = Image.new('RGB', (W * SS, H * SS), BG); q = Pen(pic); scene(q, 5.0); board(q, 5.0)
     img.paste(pic.crop((0, 92 * SS, W * SS, 574 * SS)).resize((int(700 * SS), int(700 * SS * 482 / 640)), Image.LANCZOS), (566 * SS, 84 * SS))
     p.text(916, 640, 'A diagram, not gameplay　示意圖，不是遊戲畫面', 14, SOFT, False, 'mm')

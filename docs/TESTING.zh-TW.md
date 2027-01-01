@@ -1,5 +1,7 @@
 # 測試說明
 
+**模組更新比對（2.28.5）**。執行 `pwsh -File tools/samples/mod-impact-tests.ps1`。在隔離環境啟用「模組清單比對」和測試模組，首次啟動後等背景檢查完成，用 `cwp_mods` 確認已建立基準。只改測試模組的一項配方，再重啟遊戲或伺服器，核對摘要和 `reports/mod-impact.txt` 中的物品識別碼。保持內容不變再重啟，確認略過未變動的模組，`reports/mod-impact-last.txt` 仍保留上次異動。
+
 **2.28.4 分工與請示**。無真人沙盒至少兩名船員。以 `cwp:scenario goals medicine` 驗證急製與取藥跟隨患者，日常備藥留在診所。以 `cwp:scenario fuelrelay reserve` 模擬站點焊料減少與船內補貨，確認撤銷認領。用 `cwp:decisions` 查請示條件，再在用戶端檢查一般請示先發話、緊急請示不等待，按鈕不被裝備比較遮住。
 
 **裝備比較**。以 `pwsh -File tools/samples/gear-compare-tests.ps1` 測差值。在客戶端分別檢查購買、購物籃、販售、製造配方和已選成品。停留時換裝，核對沒穿戴、數值未知、防護部位不同、隨機品質、長品名、關閉功能及不同解析度。預覽不得操作物品、扣款、消耗材料或抽取品質。

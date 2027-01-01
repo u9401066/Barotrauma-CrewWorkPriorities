@@ -236,7 +236,7 @@
   <cwp.setting.runtimefixes.warmup>Подготовить CWP до раунда</cwp.setting.runtimefixes.warmup>
   <cwp.setting.runtimefixes.warmup.desc>Код CWP компилируется в фоне, пока вы в лобби или загружается уровень. Выкл.: каждая часть компилируется в игре при первом использовании, из-за чего бывают короткие рывки. Вступает в силу при следующем входе в лобби или запуске игры.</cwp.setting.runtimefixes.warmup.desc>
   <cwp.setting.safetyfixes.modlist>Проверка списка модов</cwp.setting.safetyfixes.modlist>
-  <cwp.setting.safetyfixes.modlist.desc>Включенные моды записываются; о том, которого с прошлого раза не хватает, говорится красным.</cwp.setting.safetyfixes.modlist.desc>
+  <cwp.setting.safetyfixes.modlist.desc>Записывает активные моды и выделяет красным те, которых не хватает. При первом запуске сервера или одиночной игры сохраняет исходные данные. При следующих запусках проверяет изменения предметов, рецептов и медицинских данных. Команда cwp_mods покажет возможные последствия.</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>Предметы из отсутствующих модов</cwp.setting.safetyfixes.unknownitems>
   <cwp.setting.safetyfixes.unknownitems.desc>В начале первого раунда предметы в сохранении, чей мод не загружен, подсчитываются по модам.</cwp.setting.safetyfixes.unknownitems.desc>
   <cwp.setting.safetyfixes.backups>Резервные копии сохранения</cwp.setting.safetyfixes.backups>

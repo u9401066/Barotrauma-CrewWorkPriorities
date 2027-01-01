@@ -1,5 +1,7 @@
 # Active Context
 
+2.28.5 needs a player check of the Workshop image on mobile and a single-player restart after updating mods. Use cwp_mods to review affected features. A first run establishes a baseline.
+
 Check the physical box in a late-order drill. A direct order to the runner cannot prove a relay. A breach or unsafe air must still interrupt the run.
 
 2.28.4 needs a player pass with a live shop and fabricator, an incoming private question, and an occupied outpost. Check small HUD scales, language changes and two clients. The fuel reserve drill simulates station ownership.

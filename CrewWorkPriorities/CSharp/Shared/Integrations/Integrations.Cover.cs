@@ -97,6 +97,8 @@ namespace CrewWorkPriorities
         public static string Report()
         {
             var sb = new StringBuilder($"[CWP 整合] {Summary()}\n");
+            string impact = ModList.Impact;
+            if (impact.Length > 0) { sb.AppendLine(impact); }
             foreach (var group in Covers().GroupBy(c => c.Way).OrderBy(g => g.Key))
             {
                 sb.Append($"== {WayWords(group.Key)}（{group.Count()}）\n");

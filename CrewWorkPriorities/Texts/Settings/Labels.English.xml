@@ -236,7 +236,7 @@
   <cwp.setting.runtimefixes.warmup>Prepare CWP before the round</cwp.setting.runtimefixes.warmup>
   <cwp.setting.runtimefixes.warmup.desc>CWP's code is compiled in the background while you are in the lobby or the level loads. Off: during play, each part when it is first needed, which shows as short hitches. Takes effect the next time you enter a lobby or start a game.</cwp.setting.runtimefixes.warmup.desc>
   <cwp.setting.safetyfixes.modlist>Mod list check</cwp.setting.safetyfixes.modlist>
-  <cwp.setting.safetyfixes.modlist.desc>The enabled mods are recorded; one missing since last time is said in red.</cwp.setting.safetyfixes.modlist.desc>
+  <cwp.setting.safetyfixes.modlist.desc>Records enabled mods and flags missing ones in red. The first server or single-player launch sets a baseline. Later launches check for changes to items, recipes and medical data. Use cwp_mods to see what may be affected.</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>Items from missing mods</cwp.setting.safetyfixes.unknownitems>
   <cwp.setting.safetyfixes.unknownitems.desc>Items in the save whose mod is not loaded are counted by mod at the first round start.</cwp.setting.safetyfixes.unknownitems.desc>
   <cwp.setting.safetyfixes.backups>Save backups</cwp.setting.safetyfixes.backups>

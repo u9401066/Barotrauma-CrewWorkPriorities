@@ -1,6 +1,9 @@
-[b]2.28.4 · Move Up[/b]
+[b]2.28.5 · Mod update checks[/b]
 
-[b]New[/b]
+[b]Mod changes[/b]
+The host saves a baseline on first use. After mod updates, restart and run F3 → cwp_mods. Check reports/mod-impact.txt for item IDs, tags, recipes, medical effects, components and the CWP features worth testing. XML only. Scripts are outside its scope.
+
+[b]Gear comparison[/b]
 Hover over a shop purchase or fabrication recipe to compare base stats with similar gear in use. Disable the card under Logistics.
 
 [b]Crew coordination[/b]
@@ -14,9 +17,12 @@ Routine requests wait for a crew introduction. Urgent questions keep their exist
 [b]Before updating[/b]
 Use the same version on server and clients. Comparisons need client-side LuaCs C#. A dash means no reliable comparison. Talents and scripted effects can change actual results.
 
-[b]2.28.4 船員分工與裝備比較[/b]
+[b]2.28.5 模組更新檢查[/b]
 
-[b]新增[/b]
+[b]模組變更[/b]
+單人遊戲或伺服器首次執行會建立基準。模組更新後重啟，在 F3 輸入 cwp_mods。reports/mod-impact.txt 列出物品 ID、標籤、配方、醫療效果與元件的變動，並建議複查相關 CWP 功能。只檢查 XML，未涵蓋腳本。
+
+[b]裝備比較[/b]
 滑鼠停在商店購買列或製造配方，對照身上同類裝備的基礎數值和差值。可在「後勤」關閉。
 
 [b]分工[/b]

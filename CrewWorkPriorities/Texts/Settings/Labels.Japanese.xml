@@ -236,7 +236,7 @@
   <cwp.setting.runtimefixes.warmup>ラウンド前にCWPを準備</cwp.setting.runtimefixes.warmup>
   <cwp.setting.runtimefixes.warmup.desc>ロビーにいる間やレベルの読み込み中に、CWPのコードを裏でコンパイルしておきます。オフ：プレイ中に初めて使う時にコンパイルするため、短い引っかかりが出ます。次にロビーに入るかゲームを始めた時に反映されます。</cwp.setting.runtimefixes.warmup.desc>
   <cwp.setting.safetyfixes.modlist>MODリストの確認</cwp.setting.safetyfixes.modlist>
-  <cwp.setting.safetyfixes.modlist.desc>有効なMODを記録し、前回から見つからなくなったものを赤で知らせます。</cwp.setting.safetyfixes.modlist.desc>
+  <cwp.setting.safetyfixes.modlist.desc>有効なMODを記録し、前回から欠けているものを赤字で知らせます。サーバーまたはシングルプレイの初回起動時に基準を記録し、次回以降の起動時にアイテム、レシピ、医療データの変更を確認します。影響の可能性は cwp_mods で確認できます。</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>見つからないMODのアイテム</cwp.setting.safetyfixes.unknownitems>
   <cwp.setting.safetyfixes.unknownitems.desc>MODが読み込まれていないセーブ内のアイテムを、最初のラウンド開始時にMODごとに数えます。</cwp.setting.safetyfixes.unknownitems.desc>
   <cwp.setting.safetyfixes.backups>セーブのバックアップ</cwp.setting.safetyfixes.backups>

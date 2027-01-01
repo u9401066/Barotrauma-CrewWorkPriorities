@@ -1,5 +1,7 @@
 # Testing
 
+**Mod update checks (2.28.5)**. Run `pwsh -File tools/samples/mod-impact-tests.ps1`. In an isolated setup, enable Mod list check and a test mod. Wait for the first background check to finish and confirm the baseline with `cwp_mods`. Change one recipe in the test mod, restart the game or server, and check the item ID in the summary and `reports/mod-impact.txt`. Restart again without edits. Confirm the unchanged mod is skipped and `reports/mod-impact-last.txt` still shows the previous change.
+
 **2.28.4 coordination**. Use an empty sandbox with at least two bots. Run `cwp:scenario goals medicine` for patient-specific production and pickup versus clinic restocking. Run `cwp:scenario fuelrelay reserve` for claim release during simulated station stock changes. Run `cwp:decisions` for the speech gate. On a client check routine introductions, immediate urgent prompts and unobstructed reply buttons.
 
 **Equipment comparison.** Run `pwsh -File tools/samples/gear-compare-tests.ps1`. Check Buy and the cart separately from Sell, then hover the recipe list and selected output. Change equipment while hovering. Cover a missing counterpart, an unknown stat, mixed benefits, different armour regions, long mod names, random quality and a disabled comparison. No preview may spend resources, move equipment or roll a quality result.

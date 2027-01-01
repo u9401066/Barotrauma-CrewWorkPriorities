@@ -1,5 +1,9 @@
 # Decision Log
 
+## 2027-01-01 · Mod update checks
+
+Copy active file paths and game hashes once on the authority. One background worker compares XML declarations by package and ID. Keep the last successful baseline on incomplete input and retain the most recent change report. Script behavior still needs play testing.
+
 ## 2027-01-01 · Precautionary suit timing
 
 A boss warning removed a runner’s active loader objective twice in sandbox rounds. Keep that trip for at most 15 seconds per alarm when the room has no flood clock and the crew knows of no breaches. Recheck air, water and pressure before the delay can apply.
