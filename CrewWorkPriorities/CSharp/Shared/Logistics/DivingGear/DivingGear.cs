@@ -56,6 +56,8 @@ namespace CrewWorkPriorities
             public double LastNeeded = double.NegativeInfinity;
             /// <summary>Last time the bot's own room was about to flood (<see cref="CheckOwn"/>), which room, and whether by its own breach.</summary>
             public double OwnAt = double.NegativeInfinity;
+            /// <summary>A single short delay for an ammunition run during a precautionary boss alarm.</summary>
+            public double AmmoHoldUntil;
             public Hull OwnRoom;
             public bool OwnBreach;
             /// <summary>Already said the gear waits for a quiet moment to be put away.</summary>

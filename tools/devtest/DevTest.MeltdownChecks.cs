@@ -93,6 +93,14 @@ namespace CrewWorkPriorities
                 !DamageControl.FloodsSoon(DamageControl.FillSeconds(154112f, 0f, DamageControl.BreachInflow(32f, 0.1f)), 200f, 60f) && DamageControl.FloodsSoon(float.PositiveInfinity, 40f, 60f));
             Check("全船警報前自己房間破洞 10 秒前 → 要穿；31 秒前 → 不用；全船警報 → 要穿",
                 DivingGear.SuitsUp(false, 10, 30) && !DivingGear.SuitsUp(false, 31, 30) && DivingGear.SuitsUp(true, double.PositiveInfinity, 30));
+            Check("送彈途中只有預警且艙內安全時可先交彈，不能延長或壓過自救",
+                DivingGear.HoldForAmmo(true, false, true, true, float.PositiveInfinity, 15) &&
+                !DivingGear.HoldForAmmo(false, false, true, true, float.PositiveInfinity, 10) &&
+                !DivingGear.HoldForAmmo(true, true, true, true, float.PositiveInfinity, 10) &&
+                !DivingGear.HoldForAmmo(true, false, false, true, float.PositiveInfinity, 10) &&
+                !DivingGear.HoldForAmmo(true, false, true, false, float.PositiveInfinity, 10) &&
+                !DivingGear.HoldForAmmo(true, false, true, true, 5f, 10) &&
+                !DivingGear.HoldForAmmo(true, false, true, true, float.PositiveInfinity, 0));
             // The meltdown plan's line names who saves it (live run 128, hot save: the one at the controls was named while the automatic control saved it).
             string autoLine = Meltdown.PlanLine("核反應爐", 82f, "自動控溫", false, 34f, "A"), personLine = Meltdown.PlanLine("核反應爐", 89f, "B", true, 24f, null);
             Check("熔毀計畫：自動控溫救 → 寫自動控溫、控制台前的人只是在旁邊", autoLine.Contains("自動控溫來得及") && autoLine.Contains("A 在控制台前") && !autoLine.Contains("除了 A"), autoLine);

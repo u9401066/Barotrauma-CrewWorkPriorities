@@ -5,7 +5,7 @@ Next, verify multiplayer requests and expedition handoffs. Voting, enemy crews a
 
 Supply handoffs cover turret rounds, a change of caregiver during resuscitation and welding fuel. Check what nearby players hear, how other mods reserve crew and how a field team receives a retreat order after losing radio contact.
 
-**2.28.4** Check handoffs, authority over scarce materials and field radio loss in multiplayer. Voting and paid trade remain separate work.
+**2.28.4** Check reloads during boss warnings, handoffs, authority over scarce materials and field radio loss in multiplayer. Voting and paid trade remain separate work.
 
 **2.28.2 local verification**. Compare the items picked up, refilled, requested and handed over before multiplayer checks.
 

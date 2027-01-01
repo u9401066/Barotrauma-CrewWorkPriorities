@@ -1,5 +1,9 @@
 # Decision Log
 
+## 2027-01-01 · Precautionary suit timing
+
+A boss warning removed a runner’s active loader objective twice in sandbox rounds. Keep that trip for at most 15 seconds per alarm when the room has no flood clock and the crew knows of no breaches. Recheck air, water and pressure before the delay can apply.
+
 ## 2027-01-01 · 2.28.4 coordination
 
 Keep one patient key across treatment, production and pickup without introducing a second dispatch queue. Revalidate scarce fuel at claim and pickup. Let routine questions wait for speech submission and reserve HUD space for the reply. Urgent decisions retain their existing route.

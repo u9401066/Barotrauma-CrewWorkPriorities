@@ -1,5 +1,7 @@
 # Progress
 
+Reported a live conflict between boss precautions and a running reload. Added a bounded safe-room allowance to the existing suit check and coverage for the deadline and hazard overrides.
+
 2.28.4 links urgent medicine production and collection to the individual patient. Outpost fuel pickup rechecks the reserve. A client comparison yields to visible decision buttons. Added focused checks for patient grouping, stock changes, speech timing and prompt clearance.
 
 Added a client-only item comparison for the shop and fabricator with a local switch, seven sets of labels and a small row test.

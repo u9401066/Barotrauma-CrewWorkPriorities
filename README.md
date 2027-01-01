@@ -29,7 +29,7 @@ is its own.
 
 **Production status**. Check `cwp_board goals` for pending approvals, assigned makers, batch progress and actual pickup. An interrupted trip can be reassigned before fabrication starts.
 
-**Coordination (2.28.4)**. Track urgent production and collection under the patient's care goal. Runners check station fuel again before pickup. Routine prompts follow a crew introduction. Gear comparisons leave room for your reply.
+**Coordination (2.28.4)**. A runner already fetching a turret box can finish for up to 15 seconds in safe conditions after a boss warning. Track urgent production and collection under the patient's care goal. Runners check station fuel again before pickup. Routine prompts follow a crew introduction. Gear comparisons leave room for your reply.
 
 **Equipment comparison (2.28.4)**. With client-side C# enabled, hover a shop purchase or a fabrication recipe to see base attributes next to your equipped item. The difference is preview minus equipped, in percentage points for percentages. A dash means no reliable comparison. Change this local option in Logistics in single player before joining a server.
 

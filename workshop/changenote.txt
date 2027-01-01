@@ -6,6 +6,8 @@ Hover over a shop purchase or fabrication recipe to compare base stats with simi
 [b]Crew coordination[/b]
 Urgent crafting and medicine pickup now appear under the patient's care goal. Routine stock stays with the clinic. Runners recheck station welding fuel before pickup and release stale claims.
 
+A runner already carrying out a turret supply order gets up to 15 seconds to finish in a safe room after a boss warning. A known breach, flooding, poor air or pressure risk takes priority.
+
 [b]Decisions[/b]
 Routine requests wait for a crew introduction. Urgent questions keep their existing timing. Comparison cards leave the reply buttons clear.
 
@@ -19,6 +21,8 @@ Use the same version on server and clients. Comparisons need client-side LuaCs C
 
 [b]分工[/b]
 急製藥物、領取成品與救護按同一位患者追蹤，日常備藥仍歸診所。取用站點焊料前再查存量，條件改變就釋放認領。
+
+送彈途中響起強敵預警，若船艙安全，原送彈員最多可先用 15 秒完成交付。已知破口、進水、缺氧或壓力風險會讓自救優先。
 
 [b]請示[/b]
 一般請示先由船員發話，急件照原時機處理。比較卡會避開回覆按鈕。

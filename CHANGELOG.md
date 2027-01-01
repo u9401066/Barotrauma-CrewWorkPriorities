@@ -21,6 +21,7 @@ See [2.25.2 through 2.26.2](docs/history/CHANGELOG-2.25-2.26.md) and
 
 ### Fixed
 
+- A runner already carrying out a turret supply order gets up to 15 seconds to finish in a safe room after a boss warning. A known breach, flooding, poor air or pressure risk takes priority.
 - Runners recheck outpost fuel at claim and pickup. They release the claim if a spare becomes available on board or taking the tank would dip into the outpost reserve.
 
 ## [2.28.3] - 2027-01-01

@@ -80,11 +80,16 @@ namespace CrewWorkPriorities
         /// </summary>
         public static bool Ensure(AIObjectiveManager manager, Character character, double now) => Ensure(manager, character, Get(character), now);
 
+        /// <summary>Only an existing loader trip in safe air can finish before a precautionary suit search.</summary>
+        internal static bool HoldForAmmo(bool boss, bool flooding, bool airSafe, bool dry, float roomClock, double left) =>
+            boss && !flooding && airSafe && dry && float.IsPositiveInfinity(roomClock) && left > 0d;
+
         private static bool Ensure(AIObjectiveManager manager, Character character, DiveState state, double now)
         {
             Ration(now);
             CheckOwn(character, state, now);
             bool suitUp = SuitsUp(DamageControl.SuitUpAt(character), now - state.OwnAt, OwnHold);
+            if (!suitUp) { state.AmmoHoldUntil = 0d; }
             bool yielded = rationed.Contains(character);
             if (state.Dive != null)
             {
@@ -146,6 +151,17 @@ namespace CrewWorkPriorities
             // Survival first: whatever the bot was fetching can wait. Boarded, the gun comes first (a few seconds away,
             // and without it the intruders kill as surely as the water), unless the bot is already short of air.
             var current = Executor.Trips.Active(manager, out var currentInfo);
+            // A boss warning alone must not cancel the very box the guns are waiting for.
+            // Recheck the room and the runner every pass. Changing rooms or retrying cannot renew the delay.
+            if (current != null && currentInfo.Kind == GearKind.Load && character.CurrentHull is Hull room && Gunnery.BossActive)
+            {
+                bool airSafe = !lowTank && !character.IsLowInOxygen && character.OxygenAvailable >= 50f;
+                bool dry = !character.AnimController.InWater && !character.AnimController.HeadInWater &&
+                    character.PressureTimer <= 0f && room.LethalPressure <= 0f && room.WaterPercentage < 5f;
+                if (state.AmmoHoldUntil <= 0d) { state.AmmoHoldUntil = now + 15d; }
+                if (HoldForAmmo(Gunnery.BossActive, DamageControl.Flooding || DamageControl.Breaches > 0,
+                    airSafe, dry, RoomClock(character), state.AmmoHoldUntil - now)) { return true; }
+            }
             if (current != null && currentInfo.Kind is GearKind.Arm or GearKind.Ammo && WorldState.Boarded && !character.IsLowInOxygen) { return true; }
             if (current != null)
             {
